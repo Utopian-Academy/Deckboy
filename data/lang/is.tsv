@@ -5452,3 +5452,25 @@ only a video file has frames to keep	aðeins myndskeiðsskrá hefur ramma til a�
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: vænst er x y [HOLD|RIGHT], eða UP
 Round the colour wheel: 0 red, 120 green, 240 blue	Á litahringnum: 0 rautt, 120 grænt, 240 blátt
 couldn't keep that frame (ffmpeg wrote no picture)	ekki tókst að geyma þann ramma (ffmpeg skrifaði enga mynd)
+Try it	Prófa
+Numbers	Tölur
+SAY 3 2 1	SEGJA 3 2 1
+Numbers to say	Tölur til að segja
+SPOKEN COUNTDOWN	TÖLUÐ NIÐURTALNING
+Spoken countdown	Töluð niðurtalning
+spoken countdown on	töluð niðurtalning á
+spoken countdown off	töluð niðurtalning af
+the voice can't speak: {1}	röddin getur ekki talað: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH væntir 0-100
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME væntir 0-100
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE væntir 0.8-1.25
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH væntir 50-400 Hz
+spoken countdown: no sound device	töluð niðurtalning: ekkert hljóðtæki
+says {1} as the cue on air runs out	segir {1} þegar cue í loftinu rennur út
+spoken countdown: couldn't save its setup	töluð niðurtalning: ekki tókst að vista stillingar hennar
+{1} is not connected: on the system output	{1} er ótengt: á kerfisúttakinu
+the time left, said aloud; kept with this computer	tíminn sem eftir er, sagður upphátt; vistað með þessari tölvu
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Sekúndur sem eftir eru til að segja, stærst fyrst, t.d. 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS væntir sekúndna til að segja, t.d. 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE væntir persónu, CUSTOM eða system:<id> (SPOKEN VOICES listar þær)
+SPOKEN: STATUS | ON | OFF | VOICE <name> | VOICES | DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds> | PITCH | SIZE | BREATH | TRY	SPOKEN: STATUS | ON | OFF | VOICE <heiti> | VOICES | DEVICE <heiti>|DEFAULT | VOLUME <0-100> | NUMBERS <sekúndur> | PITCH | SIZE | BREATH | TRY

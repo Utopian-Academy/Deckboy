@@ -5472,3 +5472,25 @@ only a video file has frames to keep	ⵖⴰⵙ ⴰⴼⴰⵢⵍⵓ ⵏ ⵓⴱⵉ�
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: ⵉⵃⵡⴰⵊ x y [HOLD|RIGHT], ⵏⵖ UP
 Round the colour wheel: 0 red, 120 green, 240 blue	ⵖ ⵜⵡⵔⵉⵇⵜ ⵏ ⵉⵏⵉ: 0 ⴰⵣⴳⴳⴰⵖ, 120 ⴰⵣⴳⵣⴰⵡ, 240 ⴰⵏⵉⵍⵉ
 couldn't keep that frame (ffmpeg wrote no picture)	ⵓⵔ ⵉⵣⵎⵉⵔ ⵓⵟⵟⴰⴼ ⵏ ⵜⵡⵍⴰⴼⵜ ⴰⵏⵏ (ffmpeg ⵓⵔ ⵢⵓⵔⵉ ⵜⵓⴳⵏⴰ)
+Try it	ⴰⵔⵎ ⵜ
+Numbers	ⵉⵎⴹⴰⵏ
+SAY 3 2 1	ⵉⵏⵉ 3 2 1
+Numbers to say	ⵉⵎⴹⴰⵏ ⵉ ⵓⵏⵏⵉ
+SPOKEN COUNTDOWN	ⴰⵙⵙⵉⴹⵏ ⵙ ⴷⴼⴼⵉⵔ ⵙ ⵜⵖⵓⵛⵜ
+Spoken countdown	ⴰⵙⵙⵉⴹⵏ ⵙ ⴷⴼⴼⵉⵔ ⵙ ⵜⵖⵓⵛⵜ
+spoken countdown on	ⴰⵙⵙⵉⴹⵏ ⵙ ⴷⴼⴼⵉⵔ ⵙ ⵜⵖⵓⵛⵜ ⵉⵔⵎⴷ
+spoken countdown off	ⴰⵙⵙⵉⴹⵏ ⵙ ⴷⴼⴼⵉⵔ ⵙ ⵜⵖⵓⵛⵜ ⵉⵅⵙⴰ
+the voice can't speak: {1}	ⵜⴰⵖⵓⵛⵜ ⵓⵔ ⵜⵣⵎⵉⵔ ⴰⴷ ⵜⵙⵙⵉⵡⵍ: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH ⵉⵍⴰⵇ 0-100
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME ⵉⵍⴰⵇ 0-100
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE ⵉⵍⴰⵇ 0.8-1.25
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH ⵉⵍⴰⵇ 50-400 Hz
+spoken countdown: no sound device	ⴰⵙⵙⵉⴹⵏ ⵙ ⴷⴼⴼⵉⵔ ⵙ ⵜⵖⵓⵛⵜ: ⵓⵔ ⵉⵍⵍⵉ ⵓⵍⵍⴰⵍ ⵏ ⵉⵎⵙⵍⵉ
+says {1} as the cue on air runs out	ⵉⵏⵏⴰ {1} ⵎⵍⵎⵉ ⵉⴽⵎⵎⵍ cue ⵖ ⵜⵓⴼⴼⵖⴰ
+spoken countdown: couldn't save its setup	ⴰⵙⵙⵉⴹⵏ ⵙ ⴷⴼⴼⵉⵔ ⵙ ⵜⵖⵓⵛⵜ: ⵓⵔ ⵉⵣⵎⵉⵔ ⴰⴷ ⵉⵃⴹⵓ ⵜⴰⵙⵖⵏⵓⵢⵜ ⵏⵏⵙ
+{1} is not connected: on the system output	{1} ⵓⵔ ⵉⵇⵇⵉⵏ: ⵖ ⵜⵓⴼⴼⵖⴰ ⵏ ⵓⵏⴰⴳⵔⴰⵡ
+the time left, said aloud; kept with this computer	ⴰⴽⵓⴷ ⵉⵇⵇⵉⵎⵏ, ⵉⵜⵜⵓⵏⵏⴰ ⵙ ⵜⵖⵓⵛⵜ; ⵉⵃⴹⴰ ⴷ ⵓⵙⵍⴽⵉⵎ ⴰⴷ
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	ⵜⴰⵙⵉⵏⵉⵏ ⵉⵇⵇⵉⵎⵏⵉⵏ ⵉ ⵓⵏⵏⵉ, ⵜⴰⵎⵇⵔⴰⵏⵜ ⴷⴰⵜ, ⵎⴷⵢⴰ 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS ⵉⵍⴰⵇ ⵜⴰⵙⵉⵏⵉⵏ ⵉ ⵓⵏⵏⵉ, ⵎⴷⵢⴰ 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE ⵉⵍⴰⵇ ⴰⵡⴰⴷⴰⵎ, CUSTOM, ⵏⵖ system:<id> (SPOKEN VOICES ⴰⵔ ⵜⵏ ⵉⵙⵎⴰⵍ)
+SPOKEN: STATUS | ON | OFF | VOICE <name> | VOICES | DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds> | PITCH | SIZE | BREATH | TRY	SPOKEN: STATUS | ON | OFF | VOICE <ⵉⵙⵎ> | VOICES | DEVICE <ⵉⵙⵎ>|DEFAULT | VOLUME <0-100> | NUMBERS <ⵜⴰⵙⵉⵏⵉⵏ> | PITCH | SIZE | BREATH | TRY

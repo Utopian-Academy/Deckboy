@@ -5427,3 +5427,24 @@ only a video file has frames to keep	tylko plik wideo ma klatki do zachowania
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: oczekiwano x y [HOLD|RIGHT] lub UP
 Round the colour wheel: 0 red, 120 green, 240 blue	Na kole barw: 0 czerwony, 120 zielony, 240 niebieski
 couldn't keep that frame (ffmpeg wrote no picture)	nie udało się zachować tej klatki (ffmpeg nie zapisał obrazu)
+Try it	Wypróbuj
+Numbers	Liczby
+SAY 3 2 1	POWIEDZ 3 2 1
+Numbers to say	Liczby do wypowiedzenia
+SPOKEN COUNTDOWN	ODLICZANIE GŁOSOWE
+Spoken countdown	Odliczanie głosowe
+spoken countdown on	odliczanie głosowe wł.
+spoken countdown off	odliczanie głosowe wył.
+the voice can't speak: {1}	głos nie może mówić: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH oczekuje 0-100
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME oczekuje 0-100
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE oczekuje 0.8-1.25
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH oczekuje 50-400 Hz
+spoken countdown: no sound device	odliczanie głosowe: brak urządzenia dźwiękowego
+says {1} as the cue on air runs out	mówi {1}, gdy cue na antenie dobiega końca
+spoken countdown: couldn't save its setup	odliczanie głosowe: nie udało się zapisać ustawień
+{1} is not connected: on the system output	{1}: brak połączenia; gra na wyjściu systemowym
+the time left, said aloud; kept with this computer	pozostały czas czytany na głos; powiązany z tym komputerem
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Pozostałe sekundy do wypowiedzenia, od największej, np. 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS oczekuje sekund do wypowiedzenia, np. 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE oczekuje postaci, CUSTOM lub system:<id> (lista: SPOKEN VOICES)

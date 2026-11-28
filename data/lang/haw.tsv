@@ -5421,3 +5421,25 @@ only a video file has frames to keep	he faila wikiō wale nō ka mea i loaʻa n�
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: e hoʻokomo i x y [HOLD|RIGHT], a i ʻole UP
 Round the colour wheel: 0 red, 120 green, 240 blue	A puni ka huila waihoʻoluʻu: 0 ʻulaʻula, 120 ʻōmaʻomaʻo, 240 polū
 couldn't keep that frame (ffmpeg wrote no picture)	ʻaʻole i hiki ke mālama i kēlā kiʻi (ʻaʻohe kiʻi mai ffmpeg)
+Try it	E hoʻāʻo
+Numbers	Nā helu
+SAY 3 2 1	ʻŌLELO 3 2 1
+Numbers to say	Nā helu e ʻōlelo ai
+SPOKEN COUNTDOWN	HELU I HOPE ʻŌLELO ʻIA
+Spoken countdown	Helu i hope ʻōlelo ʻia
+spoken countdown on	helu i hope ʻōlelo ʻia ʻā
+spoken countdown off	helu i hope ʻōlelo ʻia pio
+the voice can't speak: {1}	ʻaʻole hiki i ka leo ke ʻōlelo: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH e hoʻokomo i 0-100
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME e hoʻokomo i 0-100
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE e hoʻokomo i 0.8-1.25
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH e hoʻokomo i 50-400 Hz
+spoken countdown: no sound device	helu i hope ʻōlelo ʻia: ʻaʻohe mea hana leo
+says {1} as the cue on air runs out	ʻōlelo i {1} ke pau ka cue ma ka lewa
+spoken countdown: couldn't save its setup	helu i hope ʻōlelo ʻia: ʻaʻole i mālama ʻia kona hoʻonohonoho
+{1} is not connected: on the system output	ʻaʻole i hoʻopili ʻia ʻo {1}: ma ka puka o ka ʻōnaehana
+the time left, said aloud; kept with this computer	ka manawa i koe, ʻōlelo ʻia me ka leo; mālama ʻia me kēia kamepiula
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Nā kekona i koe e ʻōlelo ai, ka nui loa ma mua, e laʻa 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS e hoʻokomo i nā kekona e ʻōlelo ai, e laʻa 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE e hoʻokomo i kanaka, CUSTOM, a i ʻole system:<id> (hōʻike ʻo SPOKEN VOICES iā lākou)
+SPOKEN: STATUS | ON | OFF | VOICE <name> | VOICES | DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds> | PITCH | SIZE | BREATH | TRY	SPOKEN: STATUS | ON | OFF | VOICE <inoa> | VOICES | DEVICE <inoa>|DEFAULT | VOLUME <0-100> | NUMBERS <kekona> | PITCH | SIZE | BREATH | TRY

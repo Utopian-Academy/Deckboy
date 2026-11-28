@@ -5422,3 +5422,25 @@ only a video file has frames to keep	solo un file video ha fotogrammi da salvare
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: previsto x y [HOLD|RIGHT], o UP
 Round the colour wheel: 0 red, 120 green, 240 blue	Sulla ruota dei colori: 0 rosso, 120 verde, 240 blu
 couldn't keep that frame (ffmpeg wrote no picture)	impossibile salvare quel fotogramma (ffmpeg non ha scritto nessuna immagine)
+Try it	Prova
+Numbers	Numeri
+SAY 3 2 1	DI' 3 2 1
+Numbers to say	Numeri da dire
+SPOKEN COUNTDOWN	CONTO ALLA ROVESCIA VOCALE
+Spoken countdown	Conto alla rovescia vocale
+spoken countdown on	conto alla rovescia vocale attivo
+spoken countdown off	conto alla rovescia vocale disattivato
+the voice can't speak: {1}	la voce non riesce a parlare: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH prevede 0-100
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME prevede 0-100
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE prevede 0.8-1.25
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH prevede 50-400 Hz
+spoken countdown: no sound device	conto alla rovescia vocale: nessun dispositivo audio
+says {1} as the cue on air runs out	dice {1} quando il cue in onda sta per finire
+spoken countdown: couldn't save its setup	conto alla rovescia vocale: impossibile salvarne la configurazione
+{1} is not connected: on the system output	{1} non connesso: sull'uscita di sistema
+the time left, said aloud; kept with this computer	il tempo rimasto, detto ad alta voce; salvato con questo computer
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Secondi rimasti da dire, dal più grande, es. 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS prevede i secondi da dire, es. 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE prevede un personaggio, CUSTOM o system:<id> (SPOKEN VOICES li elenca)
+SPOKEN: STATUS | ON | OFF | VOICE <name> | VOICES | DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds> | PITCH | SIZE | BREATH | TRY	SPOKEN: STATUS | ON | OFF | VOICE <nome> | VOICES | DEVICE <nome>|DEFAULT | VOLUME <0-100> | NUMBERS <secondi> | PITCH | SIZE | BREATH | TRY

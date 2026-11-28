@@ -5460,3 +5460,24 @@ only a video file has frames to keep	кадры для сохранения ес
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: ожидается x y [HOLD|RIGHT] или UP
 Round the colour wheel: 0 red, 120 green, 240 blue	По цветовому кругу: 0 красный, 120 зелёный, 240 синий
 couldn't keep that frame (ffmpeg wrote no picture)	не удалось сохранить кадр (ffmpeg не записал изображение)
+Try it	Попробовать
+Numbers	Числа
+SAY 3 2 1	СКАЗАТЬ 3 2 1
+Numbers to say	Числа для произнесения
+SPOKEN COUNTDOWN	ГОЛОСОВОЙ ОТСЧЁТ
+Spoken countdown	Голосовой отсчёт
+spoken countdown on	голосовой отсчёт: вкл.
+spoken countdown off	голосовой отсчёт: выкл.
+the voice can't speak: {1}	голос не может говорить: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH ожидает 0-100
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME ожидает 0-100
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE ожидает 0.8-1.25
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH ожидает 50-400 Гц
+spoken countdown: no sound device	голосовой отсчёт: нет звукового устройства
+says {1} as the cue on air runs out	говорит {1}, когда cue в эфире подходит к концу
+spoken countdown: couldn't save its setup	голосовой отсчёт: не удалось сохранить настройки
+{1} is not connected: on the system output	{1} не подключено: на системном выходе
+the time left, said aloud; kept with this computer	оставшееся время вслух; хранится на этом компьютере
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Оставшиеся секунды для произнесения, от большего, напр. 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS ожидает секунды для произнесения, напр. 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE ожидает персонажа, CUSTOM или system:<id> (список — SPOKEN VOICES)

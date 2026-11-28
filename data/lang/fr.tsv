@@ -5391,3 +5391,25 @@ only a video file has frames to keep	seul un fichier vidéo a des images à gard
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK : attendu x y [HOLD|RIGHT], ou UP
 Round the colour wheel: 0 red, 120 green, 240 blue	Sur le cercle chromatique : 0 rouge, 120 vert, 240 bleu
 couldn't keep that frame (ffmpeg wrote no picture)	impossible de garder cette image (ffmpeg n'a écrit aucune image)
+Try it	Essayer
+Numbers	Nombres
+SAY 3 2 1	DIRE 3 2 1
+Numbers to say	Nombres à dire
+SPOKEN COUNTDOWN	COMPTE À REBOURS PARLÉ
+Spoken countdown	Compte à rebours parlé
+spoken countdown on	compte à rebours parlé activé
+spoken countdown off	compte à rebours parlé désactivé
+the voice can't speak: {1}	la voix ne peut pas parler : {1}
+SPOKEN: BREATH expects 0-100	SPOKEN : BREATH attend 0-100
+SPOKEN: VOLUME expects 0-100	SPOKEN : VOLUME attend 0-100
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN : SIZE attend 0.8-1.25
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN : PITCH attend 50-400 Hz
+spoken countdown: no sound device	compte à rebours parlé : aucun périphérique de son
+says {1} as the cue on air runs out	dit {1} quand le cue à l'antenne se termine
+spoken countdown: couldn't save its setup	compte à rebours parlé : impossible d'enregistrer sa configuration
+{1} is not connected: on the system output	{1} non connecté : sur la sortie système
+the time left, said aloud; kept with this computer	le temps restant, dit à voix haute ; conservé sur cet ordinateur
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Secondes restantes à dire, la plus grande d'abord, ex. 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN : NUMBERS attend les secondes à dire, ex. 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN : VOICE attend un personnage, CUSTOM ou system:<id> (SPOKEN VOICES les liste)
+SPOKEN: STATUS | ON | OFF | VOICE <name> | VOICES | DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds> | PITCH | SIZE | BREATH | TRY	SPOKEN: STATUS | ON | OFF | VOICE <nom> | VOICES | DEVICE <nom>|DEFAULT | VOLUME <0-100> | NUMBERS <secondes> | PITCH | SIZE | BREATH | TRY

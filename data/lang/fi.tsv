@@ -5458,3 +5458,25 @@ only a video file has frames to keep	vain videotiedostossa on tallennettavia ruu
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: odotetaan x y [HOLD|RIGHT] tai UP
 Round the colour wheel: 0 red, 120 green, 240 blue	Väriympyrällä: 0 punainen, 120 vihreä, 240 sininen
 couldn't keep that frame (ffmpeg wrote no picture)	ruutua ei voitu tallentaa (ffmpeg ei kirjoittanut kuvaa)
+Try it	Kokeile
+Numbers	Luvut
+SAY 3 2 1	SANO 3 2 1
+Numbers to say	Sanottavat luvut
+SPOKEN COUNTDOWN	PUHUTTU LÄHTÖLASKENTA
+Spoken countdown	Puhuttu lähtölaskenta
+spoken countdown on	puhuttu lähtölaskenta päällä
+spoken countdown off	puhuttu lähtölaskenta pois
+the voice can't speak: {1}	ääni ei pysty puhumaan: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH odottaa arvoa 0-100
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME odottaa arvoa 0-100
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE odottaa arvoa 0.8-1.25
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH odottaa arvoa 50-400 Hz
+spoken countdown: no sound device	puhuttu lähtölaskenta: ei äänilaitetta
+says {1} as the cue on air runs out	sanoo {1}, kun lähetyksessä oleva cue loppuu
+spoken countdown: couldn't save its setup	puhuttu lähtölaskenta: asetuksia ei voitu tallentaa
+{1} is not connected: on the system output	{1}: ei yhteyttä: järjestelmän ulostulossa
+the time left, said aloud; kept with this computer	jäljellä oleva aika ääneen sanottuna; tallennetaan tähän koneeseen
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Sanottavat jäljellä olevat sekunnit, suurin ensin, esim. 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS odottaa sanottavia sekunteja, esim. 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE odottaa hahmoa, CUSTOM tai system:<id> (SPOKEN VOICES listaa ne)
+SPOKEN: STATUS | ON | OFF | VOICE <name> | VOICES | DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds> | PITCH | SIZE | BREATH | TRY	SPOKEN: STATUS | ON | OFF | VOICE <nimi> | VOICES | DEVICE <nimi>|DEFAULT | VOLUME <0-100> | NUMBERS <sekunnit> | PITCH | SIZE | BREATH | TRY

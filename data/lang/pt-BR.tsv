@@ -5414,3 +5414,24 @@ only a video file has frames to keep	só um arquivo de vídeo tem quadros para g
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: esperado x y [HOLD|RIGHT] ou UP
 Round the colour wheel: 0 red, 120 green, 240 blue	No círculo de cores: 0 vermelho, 120 verde, 240 azul
 couldn't keep that frame (ffmpeg wrote no picture)	não foi possível guardar esse quadro (o ffmpeg não gravou imagem)
+Try it	Experimente
+Numbers	Números
+SAY 3 2 1	FALAR 3 2 1
+Numbers to say	Números a falar
+SPOKEN COUNTDOWN	CONTAGEM FALADA
+Spoken countdown	Contagem falada
+spoken countdown on	contagem falada ligada
+spoken countdown off	contagem falada desligada
+the voice can't speak: {1}	a voz não consegue falar: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH espera 0-100
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME espera 0-100
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE espera 0.8-1.25
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH espera 50-400 Hz
+spoken countdown: no sound device	contagem falada: sem dispositivo de som
+says {1} as the cue on air runs out	diz {1} quando o cue no ar está acabando
+spoken countdown: couldn't save its setup	contagem falada: não foi possível salvar a configuração
+{1} is not connected: on the system output	{1} não conectado: na saída do sistema
+the time left, said aloud; kept with this computer	o tempo restante, dito em voz alta; guardado neste computador
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Segundos restantes a falar, do maior para o menor, ex.: 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS espera os segundos a falar, ex.: 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE espera um personagem, CUSTOM ou system:<id> (SPOKEN VOICES lista as opções)

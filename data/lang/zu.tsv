@@ -5447,3 +5447,25 @@ only a video file has frames to keep	yifayela levidiyo kuphela elinozimele okung
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: kulindelwe x y [HOLD|RIGHT], noma UP
 Round the colour wheel: 0 red, 120 green, 240 blue	Esondweni lemibala: 0 bomvu, 120 luhlaza, 240 okwesibhakabhaka
 couldn't keep that frame (ffmpeg wrote no picture)	ayikwazanga ukubamba lolo hlaka (i-ffmpeg ayibhalanga isithombe)
+Try it	Zama
+Numbers	Izinombolo
+SAY 3 2 1	SHO 3 2 1
+Numbers to say	Izinombolo okufanele zishiwo
+SPOKEN COUNTDOWN	UKUBALA PHANSI NGEZWI
+Spoken countdown	Ukubala phansi ngezwi
+spoken countdown on	ukubala phansi ngezwi kuvuliwe
+spoken countdown off	ukubala phansi ngezwi kuvaliwe
+the voice can't speak: {1}	izwi alikwazi ukukhuluma: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH ilindele 0-100
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME ilindele 0-100
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE ilindele 0.8-1.25
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH ilindele 50-400 Hz
+spoken countdown: no sound device	ukubala phansi ngezwi: ayikho idivayisi yomsindo
+says {1} as the cue on air runs out	ithi {1} njengoba i-cue esemoyeni iphela
+spoken countdown: couldn't save its setup	ukubala phansi ngezwi: ayikwazanga ukulondoloza ukusetha kwako
+{1} is not connected: on the system output	{1} akuxhunyiwe: kusetshenziswa okuphumayo kwesistimu
+the time left, said aloud; kept with this computer	isikhathi esisele, sishiwo ngokuzwakalayo; kugcinwa kule khompyutha
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Imizuzwana esele okufanele ishiwo, okukhulu kuqala, isb. 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS ilindele imizuzwana okufanele ishiwo, isb. 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE ilindele umlingiswa, CUSTOM, noma system:<id> (SPOKEN VOICES iyawabala)
+SPOKEN: STATUS | ON | OFF | VOICE <name> | VOICES | DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds> | PITCH | SIZE | BREATH | TRY	SPOKEN: STATUS | ON | OFF | VOICE <igama> | VOICES | DEVICE <igama>|DEFAULT | VOLUME <0-100> | NUMBERS <imizuzwana> | PITCH | SIZE | BREATH | TRY

@@ -4523,3 +4523,24 @@ only a video file has frames to keep	tik vaizdo failas turi išsaugotinų kadrų
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: tikėtasi x y [HOLD|RIGHT] arba UP
 Round the colour wheel: 0 red, 120 green, 240 blue	Aplink spalvų ratą: 0 raudona, 120 žalia, 240 mėlyna
 couldn't keep that frame (ffmpeg wrote no picture)	nepavyko išsaugoti to kadro (ffmpeg neįrašė vaizdo)
+Try it	Išbandyti
+Numbers	Skaičiai
+SAY 3 2 1	IŠTARTI 3 2 1
+Numbers to say	Skaičiai, kuriuos ištarti
+SPOKEN COUNTDOWN	ATGALINIS SKAIČIAVIMAS BALSU
+Spoken countdown	Atgalinis skaičiavimas balsu
+spoken countdown on	atgalinis skaičiavimas balsu įjungtas
+spoken countdown off	atgalinis skaičiavimas balsu išjungtas
+the voice can't speak: {1}	balsas negali kalbėti: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH tikimasi 0-100
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME tikimasi 0-100
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE tikimasi 0.8-1.25
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH tikimasi 50-400 Hz
+spoken countdown: no sound device	atgalinis skaičiavimas balsu: nėra garso įrenginio
+says {1} as the cue on air runs out	ištaria {1}, kai eteryje esantis ženklas baigiasi
+spoken countdown: couldn't save its setup	atgalinis skaičiavimas balsu: nepavyko išsaugoti nustatymų
+{1} is not connected: on the system output	{1} neprijungta: sistemos išvestyje
+the time left, said aloud; kept with this computer	likęs laikas, ištariamas garsiai; saugomas šiame kompiuteryje
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Ištariamos likusios sekundės, nuo didžiausios, pvz., 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS tikimasi ištariamų sekundžių, pvz., 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE tikimasi veikėjo, CUSTOM arba system:<id> (SPOKEN VOICES juos išvardija)

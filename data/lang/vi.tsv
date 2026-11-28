@@ -5442,3 +5442,24 @@ only a video file has frames to keep	chỉ tệp video mới có khung hình đ�
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: cần x y [HOLD|RIGHT], hoặc UP
 Round the colour wheel: 0 red, 120 green, 240 blue	Quanh vòng màu: 0 đỏ, 120 xanh lá, 240 xanh lam
 couldn't keep that frame (ffmpeg wrote no picture)	không giữ được khung hình đó (ffmpeg không có hình)
+Try it	Thử nghe
+Numbers	Các số
+SAY 3 2 1	NÓI 3 2 1
+Numbers to say	Các số sẽ nói
+SPOKEN COUNTDOWN	ĐẾM NGƯỢC BẰNG GIỌNG
+Spoken countdown	Đếm ngược bằng giọng
+spoken countdown on	đã bật đếm ngược bằng giọng
+spoken countdown off	đã tắt đếm ngược bằng giọng
+the voice can't speak: {1}	giọng không nói được: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH cần giá trị 0-100
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME cần giá trị 0-100
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE cần giá trị 0.8-1.25
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH cần giá trị 50-400 Hz
+spoken countdown: no sound device	đếm ngược bằng giọng: không có thiết bị âm thanh
+says {1} as the cue on air runs out	nói {1} khi cue đang lên sóng sắp hết
+spoken countdown: couldn't save its setup	đếm ngược bằng giọng: không lưu được thiết lập
+{1} is not connected: on the system output	{1} chưa kết nối: phát trên đầu ra hệ thống
+the time left, said aloud; kept with this computer	thời gian còn lại, đọc thành tiếng; lưu theo máy này
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Số giây còn lại cần nói, lớn nhất trước, vd. 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS cần số giây để nói, vd. 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE cần một nhân vật, CUSTOM, hoặc system:<id> (SPOKEN VOICES liệt kê chúng)

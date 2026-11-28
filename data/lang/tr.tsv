@@ -5450,3 +5450,24 @@ only a video file has frames to keep	saklanacak kareler yalnızca video dosyası
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: beklenen: x y [HOLD|RIGHT] veya UP
 Round the colour wheel: 0 red, 120 green, 240 blue	Renk çarkında: 0 kırmızı, 120 yeşil, 240 mavi
 couldn't keep that frame (ffmpeg wrote no picture)	o kare saklanamadı (ffmpeg görüntü yazmadı)
+Try it	Dene
+Numbers	Sayılar
+SAY 3 2 1	3 2 1 SÖYLE
+Numbers to say	Söylenecek sayılar
+SPOKEN COUNTDOWN	SESLİ GERİ SAYIM
+Spoken countdown	Sesli geri sayım
+spoken countdown on	sesli geri sayım açık
+spoken countdown off	sesli geri sayım kapalı
+the voice can't speak: {1}	ses konuşamıyor: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH 0-100 bekler
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME 0-100 bekler
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE 0.8-1.25 bekler
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH 50-400 Hz bekler
+spoken countdown: no sound device	sesli geri sayım: ses aygıtı yok
+says {1} as the cue on air runs out	yayındaki cue biterken {1} der
+spoken countdown: couldn't save its setup	sesli geri sayım: ayarlar kaydedilemedi
+{1} is not connected: on the system output	{1} bağlı değil: sistem çıkışında
+the time left, said aloud; kept with this computer	kalan zaman, sesli söylenir; bu bilgisayarda saklanır
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Söylenecek kalan saniyeler, büyükten küçüğe, ör. 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS söylenecek saniyeleri bekler, ör. 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE bir karakter, CUSTOM veya system:<id> bekler (SPOKEN VOICES listeler)

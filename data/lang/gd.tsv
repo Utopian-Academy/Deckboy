@@ -5455,3 +5455,25 @@ only a video file has frames to keep	chan eil frèamaichean ri an cumail ach aig
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: tha dùil ri x y [HOLD|RIGHT], no UP
 Round the colour wheel: 0 red, 120 green, 240 blue	Air cuibhle nan dathan: 0 dearg, 120 uaine, 240 gorm
 couldn't keep that frame (ffmpeg wrote no picture)	cha b’ urrainn dhomh am frèam sin a chumail (cha do sgrìobh ffmpeg dealbh)
+Try it	Feuch e
+Numbers	Àireamhan
+SAY 3 2 1	ABAIR 3 2 1
+Numbers to say	Àireamhan ri ràdh
+SPOKEN COUNTDOWN	CUNNTAS SÌOS LABHAIRTE
+Spoken countdown	Cunntas sìos labhairte
+spoken countdown on	cunntas sìos labhairte air
+spoken countdown off	cunntas sìos labhairte dheth
+the voice can't speak: {1}	chan urrainn dhan ghuth bruidhinn: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH ag iarraidh 0-100
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME ag iarraidh 0-100
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE ag iarraidh 0.8-1.25
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH ag iarraidh 50-400 Hz
+spoken countdown: no sound device	cunntas sìos labhairte: chan eil uidheam fuaime ann
+says {1} as the cue on air runs out	ag ràdh {1} nuair a tha an cue air an adhar a' ruith a-mach
+spoken countdown: couldn't save its setup	cunntas sìos labhairte: cha b' urrainn an rèiteachadh aige a shàbhaladh
+{1} is not connected: on the system output	{1} gun cheangal: air às-chur an t-siostaim
+the time left, said aloud; kept with this computer	an ùine air fhàgail, ga ràdh a-mach; air a chumail leis an coimpiutair seo
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Diogan air fhàgail ri ràdh, an tè as motha an toiseach, m.e. 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS ag iarraidh diogan ri ràdh, m.e. 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE ag iarraidh caractar, CUSTOM no system:<id> (seallaidh SPOKEN VOICES iad)
+SPOKEN: STATUS | ON | OFF | VOICE <name> | VOICES | DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds> | PITCH | SIZE | BREATH | TRY	SPOKEN: STATUS | ON | OFF | VOICE <ainm> | VOICES | DEVICE <ainm>|DEFAULT | VOLUME <0-100> | NUMBERS <diogan> | PITCH | SIZE | BREATH | TRY

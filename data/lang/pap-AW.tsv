@@ -5431,3 +5431,24 @@ only a video file has frames to keep	solamente un file di video tin frame-nan pa
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: ta spera x y [HOLD|RIGHT], of UP
 Round the colour wheel: 0 red, 120 green, 240 blue	Rond di e wiel di color: 0 cora, 120 berde, 240 blauw
 couldn't keep that frame (ffmpeg wrote no picture)	no por a tene e imagen ei (ffmpeg no a skirbi ningun portret)
+Try it	Purba
+Numbers	Numbernan
+SAY 3 2 1	BISA 3 2 1
+Numbers to say	Numbernan pa bisa
+SPOKEN COUNTDOWN	CONTEO CU VOZ
+Spoken countdown	Conteo cu voz
+spoken countdown on	conteo cu voz cende
+spoken countdown off	conteo cu voz paga
+the voice can't speak: {1}	e voz no por papia: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH ta spera 0-100
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME ta spera 0-100
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE ta spera 0.8-1.25
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH ta spera 50-400 Hz
+spoken countdown: no sound device	conteo cu voz: no tin aparato di zonido
+says {1} as the cue on air runs out	ta bisa {1} ora e cue bibu ta caba
+spoken countdown: couldn't save its setup	conteo cu voz: no a por warda su configuracion
+{1} is not connected: on the system output	{1} no conecta: riba salida di sistema
+the time left, said aloud; kept with this computer	e tempo cu ta resta, bisa na voz alta; warda cu e computer aki
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Seconde cu ta resta pa bisa, esun mas grandi prome, p.e. 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS ta spera seconde pa bisa, p.e. 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE ta spera un personahe, CUSTOM, of system:<id> (SPOKEN VOICES ta mustra nan)

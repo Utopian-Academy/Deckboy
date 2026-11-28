@@ -5443,3 +5443,24 @@ only a video file has frames to keep	ມີແຕ່ໄຟລ໌ວິດີໂ�
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: ຮູບແບບທີ່ຄາດໄວ້ x y [HOLD|RIGHT] ຫຼື UP
 Round the colour wheel: 0 red, 120 green, 240 blue	ອ້ອມວົງສີ: 0 ແດງ, 120 ຂຽວ, 240 ຟ້າ
 couldn't keep that frame (ffmpeg wrote no picture)	ເກັບເຟຣມນັ້ນບໍ່ໄດ້ (ffmpeg: ບໍ່ມີຮູບ)
+Try it	ລອງເບິ່ງ
+Numbers	ຕົວເລກ
+SAY 3 2 1	ເວົ້າ 3 2 1
+Numbers to say	ຕົວເລກທີ່ຈະເວົ້າ
+SPOKEN COUNTDOWN	ນັບຖອຍຫຼັງດ້ວຍສຽງເວົ້າ
+Spoken countdown	ນັບຖອຍຫຼັງດ້ວຍສຽງເວົ້າ
+spoken countdown on	ນັບຖອຍຫຼັງດ້ວຍສຽງເວົ້າ ເປີດ
+spoken countdown off	ນັບຖອຍຫຼັງດ້ວຍສຽງເວົ້າ ປິດ
+the voice can't speak: {1}	ສຽງເວົ້າ ເວົ້າບໍ່ໄດ້: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH ຕ້ອງເປັນ 0-100
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME ຕ້ອງເປັນ 0-100
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE ຕ້ອງເປັນ 0.8-1.25
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH ຕ້ອງເປັນ 50-400 Hz
+spoken countdown: no sound device	ນັບຖອຍຫຼັງດ້ວຍສຽງເວົ້າ: ບໍ່ມີອຸປະກອນສຽງ
+says {1} as the cue on air runs out	ເວົ້າວ່າ {1} ເມື່ອ cue ທີ່ສົດໃກ້ໝົດ
+spoken countdown: couldn't save its setup	ນັບຖອຍຫຼັງດ້ວຍສຽງເວົ້າ: ບັນທຶກການຕັ້ງຄ່າບໍ່ໄດ້
+{1} is not connected: on the system output	{1} ບໍ່ໄດ້ເຊື່ອມຕໍ່: ຢູ່ຂາອອກຂອງລະບົບ
+the time left, said aloud; kept with this computer	ເວລາທີ່ເຫຼືອ ເວົ້າອອກສຽງ; ເກັບໄວ້ກັບຄອມພິວເຕີນີ້
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	ວິນາທີທີ່ເຫຼືອທີ່ຈະເວົ້າ, ຈາກຫຼາຍຫາໜ້ອຍ, ເຊັ່ນ 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS ຕ້ອງເປັນວິນາທີທີ່ຈະເວົ້າ, ເຊັ່ນ 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE ຕ້ອງເປັນຕົວລະຄອນ, CUSTOM ຫຼື system:<id> (SPOKEN VOICES ສະແດງລາຍການ)

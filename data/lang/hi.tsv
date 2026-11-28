@@ -5463,3 +5463,25 @@ only a video file has frames to keep	रखने के लिए फ़्र�
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: अपेक्षित: x y [HOLD|RIGHT], या UP
 Round the colour wheel: 0 red, 120 green, 240 blue	रंग चक्र पर: 0 लाल, 120 हरा, 240 नीला
 couldn't keep that frame (ffmpeg wrote no picture)	वह फ़्रेम नहीं रखा जा सका (ffmpeg ने कोई चित्र नहीं लिखा)
+Try it	आज़माएँ
+Numbers	संख्याएँ
+SAY 3 2 1	3 2 1 बोलें
+Numbers to say	बोलने की संख्याएँ
+SPOKEN COUNTDOWN	बोली गई उलटी गिनती
+Spoken countdown	बोली गई उलटी गिनती
+spoken countdown on	बोली गई उलटी गिनती चालू
+spoken countdown off	बोली गई उलटी गिनती बंद
+the voice can't speak: {1}	वॉइस बोल नहीं सकता: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH के लिए 0-100 अपेक्षित
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME के लिए 0-100 अपेक्षित
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE के लिए 0.8-1.25 अपेक्षित
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH के लिए 50-400 Hz अपेक्षित
+spoken countdown: no sound device	बोली गई उलटी गिनती: कोई ध्वनि डिवाइस नहीं
+says {1} as the cue on air runs out	ऑन एयर क्यू के खत्म होते समय {1} कहता है
+spoken countdown: couldn't save its setup	बोली गई उलटी गिनती: इसकी सेटिंग सहेजी नहीं जा सकी
+{1} is not connected: on the system output	{1} कनेक्ट नहीं: सिस्टम आउटपुट पर
+the time left, said aloud; kept with this computer	बचा हुआ समय, ज़ोर से बोला गया; इस कंप्यूटर के साथ सहेजा जाता है
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	बोलने के लिए बचे सेकंड, सबसे बड़ा पहले, जैसे 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS के लिए बोलने के सेकंड अपेक्षित, जैसे 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE के लिए पात्र, CUSTOM, या system:<id> अपेक्षित (SPOKEN VOICES इनकी सूची देता है)
+SPOKEN: STATUS | ON | OFF | VOICE <name> | VOICES | DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds> | PITCH | SIZE | BREATH | TRY	SPOKEN: STATUS | ON | OFF | VOICE <नाम> | VOICES | DEVICE <नाम>|DEFAULT | VOLUME <0-100> | NUMBERS <सेकंड> | PITCH | SIZE | BREATH | TRY

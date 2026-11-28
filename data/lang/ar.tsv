@@ -5474,3 +5474,24 @@ only a video file has frames to keep	ملف الفيديو وحده فيه إط�
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: المتوقع: x y [HOLD|RIGHT]، أو UP
 Round the colour wheel: 0 red, 120 green, 240 blue	حول دائرة الألوان: 0 أحمر، 120 أخضر، 240 أزرق
 couldn't keep that frame (ffmpeg wrote no picture)	تعذّر الاحتفاظ بذلك الإطار (لم يكتب ffmpeg أي صورة)
+Try it	جرّبه
+Numbers	الأرقام
+SAY 3 2 1	قل 3 2 1
+Numbers to say	الأرقام المراد قولها
+SPOKEN COUNTDOWN	عدّ تنازلي منطوق
+Spoken countdown	عدّ تنازلي منطوق
+spoken countdown on	العدّ التنازلي المنطوق: تشغيل
+spoken countdown off	العدّ التنازلي المنطوق: إيقاف
+the voice can't speak: {1}	تعذّر على الصوت النطق: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH يتوقّع 0-100
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME يتوقّع 0-100
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE يتوقّع 0.8-1.25
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH يتوقّع 50-400 Hz
+spoken countdown: no sound device	العدّ التنازلي المنطوق: لا يوجد جهاز صوت
+says {1} as the cue on air runs out	يقول {1} مع اقتراب نهاية الكيو على الهواء
+spoken countdown: couldn't save its setup	العدّ التنازلي المنطوق: تعذّر حفظ إعداداته
+{1} is not connected: on the system output	{1} غير متصل: على خرج النظام
+the time left, said aloud; kept with this computer	الزمن المتبقي، يُقال بصوت عالٍ؛ يُحفظ مع هذا الحاسوب
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	الثواني المتبقية المراد قولها، الأكبر أولاً، مثل 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS يتوقّع الثواني المراد قولها، مثل 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE يتوقّع شخصية أو CUSTOM أو system:<id> (يسردها SPOKEN VOICES)

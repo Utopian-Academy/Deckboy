@@ -5460,3 +5460,24 @@ only a video file has frames to keep	само видеофайл има кадр
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: очаква се x y [HOLD|RIGHT] или UP
 Round the colour wheel: 0 red, 120 green, 240 blue	По цветния кръг: 0 червено, 120 зелено, 240 синьо
 couldn't keep that frame (ffmpeg wrote no picture)	кадърът не можа да се запази (ffmpeg не записа картина)
+Try it	Опитай
+Numbers	Числа
+SAY 3 2 1	КАЖИ 3 2 1
+Numbers to say	Числа за изговаряне
+SPOKEN COUNTDOWN	ГЛАСОВО ОБРАТНО БРОЕНЕ
+Spoken countdown	Гласово обратно броене
+spoken countdown on	гласово обратно броене: вкл.
+spoken countdown off	гласово обратно броене: изкл.
+the voice can't speak: {1}	гласът не може да говори: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH очаква 0-100
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME очаква 0-100
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE очаква 0.8-1.25
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH очаква 50-400 Hz
+spoken countdown: no sound device	гласово обратно броене: няма звуково устройство
+says {1} as the cue on air runs out	казва {1}, когато cue в ефир свършва
+spoken countdown: couldn't save its setup	гласово обратно броене: настройките не можаха да се запазят
+{1} is not connected: on the system output	{1} не е свързано: на системния изход
+the time left, said aloud; kept with this computer	оставащото време, изговорено на глас; пази се на този компютър
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Оставащи секунди за изговаряне, първо най-голямото, напр. 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS очаква секунди за изговаряне, напр. 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE очаква персонаж, CUSTOM или system:<id> (SPOKEN VOICES ги изброява)

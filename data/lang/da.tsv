@@ -5401,3 +5401,24 @@ only a video file has frames to keep	kun en videofil har billeder at gemme
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: forventer x y [HOLD|RIGHT] eller UP
 Round the colour wheel: 0 red, 120 green, 240 blue	Rundt på farvehjulet: 0 rød, 120 grøn, 240 blå
 couldn't keep that frame (ffmpeg wrote no picture)	kunne ikke gemme det billede (ffmpeg skrev intet billede)
+Try it	Prøv det
+Numbers	Tal
+SAY 3 2 1	SIG 3 2 1
+Numbers to say	Tal, der skal siges
+SPOKEN COUNTDOWN	OPLÆST NEDTÆLLING
+Spoken countdown	Oplæst nedtælling
+spoken countdown on	oplæst nedtælling til
+spoken countdown off	oplæst nedtælling fra
+the voice can't speak: {1}	stemmen kan ikke tale: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH forventer 0-100
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME forventer 0-100
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE forventer 0.8-1.25
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH forventer 50-400 Hz
+spoken countdown: no sound device	oplæst nedtælling: ingen lydenhed
+says {1} as the cue on air runs out	siger {1}, når cuen på luften løber ud
+spoken countdown: couldn't save its setup	oplæst nedtælling: kunne ikke gemme opsætningen
+{1} is not connected: on the system output	{1} er ikke tilsluttet: på systemudgangen
+the time left, said aloud; kept with this computer	den resterende tid, sagt højt; gemmes på denne computer
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Resterende sekunder, der skal siges, største først, fx 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS forventer sekunder, der skal siges, fx 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE forventer en figur, CUSTOM eller system:<id> (SPOKEN VOICES viser dem)

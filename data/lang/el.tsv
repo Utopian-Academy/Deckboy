@@ -5453,3 +5453,24 @@ only a video file has frames to keep	μόνο ένα αρχείο βίντεο �
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: αναμένεται x y [HOLD|RIGHT] ή UP
 Round the colour wheel: 0 red, 120 green, 240 blue	Στον χρωματικό κύκλο: 0 κόκκινο, 120 πράσινο, 240 μπλε
 couldn't keep that frame (ffmpeg wrote no picture)	δεν ήταν δυνατό να κρατηθεί το καρέ (το ffmpeg δεν έγραψε εικόνα)
+Try it	Δοκίμασέ το
+Numbers	Αριθμοί
+SAY 3 2 1	ΠΕΣ 3 2 1
+Numbers to say	Αριθμοί προς εκφώνηση
+SPOKEN COUNTDOWN	ΦΩΝΗΤΙΚΗ ΑΝΤΙΣΤΡΟΦΗ ΜΕΤΡΗΣΗ
+Spoken countdown	Φωνητική αντίστροφη μέτρηση
+spoken countdown on	φωνητική αντίστροφη μέτρηση ενεργή
+spoken countdown off	φωνητική αντίστροφη μέτρηση ανενεργή
+the voice can't speak: {1}	η φωνή δεν μπορεί να μιλήσει: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH αναμένει 0-100
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME αναμένει 0-100
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE αναμένει 0.8-1.25
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH αναμένει 50-400 Hz
+spoken countdown: no sound device	φωνητική αντίστροφη μέτρηση: καμία συσκευή ήχου
+says {1} as the cue on air runs out	λέει {1} καθώς τελειώνει το cue στον αέρα
+spoken countdown: couldn't save its setup	φωνητική αντίστροφη μέτρηση: οι ρυθμίσεις δεν αποθηκεύτηκαν
+{1} is not connected: on the system output	{1} δεν συνδέθηκε: στην έξοδο συστήματος
+the time left, said aloud; kept with this computer	ο χρόνος που απομένει, ειπωμένος φωναχτά· μένει σε αυτόν τον υπολογιστή
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Δευτερόλεπτα που απομένουν προς εκφώνηση, τα μεγαλύτερα πρώτα, π.χ. 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS αναμένει δευτερόλεπτα προς εκφώνηση, π.χ. 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE αναμένει χαρακτήρα, CUSTOM ή system:<id> (το SPOKEN VOICES τους εμφανίζει)

@@ -5472,3 +5472,24 @@ only a video file has frames to keep	solo vekagraka so vekaku go guri
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: peni x y [HOLD|RIGHT], alo UP
 Round the colour wheel: 0 red, 120 green, 240 blue	Kor lumareta: 0 lumnira, 120 verda, 240 blua
 couldn't keep that frame (ffmpeg wrote no picture)	va pel guri veka (ffmpeg gra vaveka)
+Try it	Lisi
+Numbers	Numaku
+SAY 3 2 1	HOLI 3 2 1
+Numbers to say	Numaku go holi
+SPOKEN COUNTDOWN	HOLSONATALA
+Spoken countdown	Holsonatala
+spoken countdown on	holsonatala pon
+spoken countdown off	holsonatala vap
+the voice can't speak: {1}	holsona va pel holi: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH peni 0-100
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME peni 0-100
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE peni 0.8-1.25
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH peni 50-400 Hz
+spoken countdown: no sound device	holsonatala: vasonajana
+says {1} as the cue on air runs out	holi {1} muna klua veka kae luma
+spoken countdown: couldn't save its setup	holsonatala: vapel guri setaku
+{1} is not connected: on the system output	{1} vakoro: kae korapata senadora
+the time left, said aloud; kept with this computer	toka halpeno, holo; guro so jana nakae
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Kistokaku halpeno go holi, tamo muna: 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS peni kistokaku go holi: 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE peni holiwia, CUSTOM, system:<id> (SPOKEN VOICES veki ala)

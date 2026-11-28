@@ -5388,3 +5388,24 @@ only a video file has frames to keep	alleen een videobestand heeft beelden om te
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: verwacht x y [HOLD|RIGHT], of UP
 Round the colour wheel: 0 red, 120 green, 240 blue	Op de kleurencirkel: 0 rood, 120 groen, 240 blauw
 couldn't keep that frame (ffmpeg wrote no picture)	kon dat beeld niet bewaren (ffmpeg schreef geen beeld)
+Try it	Uitproberen
+Numbers	Getallen
+SAY 3 2 1	ZEG 3 2 1
+Numbers to say	Te zeggen getallen
+SPOKEN COUNTDOWN	GESPROKEN AFTELLEN
+Spoken countdown	Gesproken aftellen
+spoken countdown on	gesproken aftellen aan
+spoken countdown off	gesproken aftellen uit
+the voice can't speak: {1}	de stem kan niet spreken: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH verwacht 0-100
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME verwacht 0-100
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE verwacht 0.8-1.25
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH verwacht 50-400 Hz
+spoken countdown: no sound device	gesproken aftellen: geen geluidsapparaat
+says {1} as the cue on air runs out	zegt {1} terwijl de cue in de lucht afloopt
+spoken countdown: couldn't save its setup	gesproken aftellen: kon de instellingen niet opslaan
+{1} is not connected: on the system output	{1} niet verbonden: op de systeemuitgang
+the time left, said aloud; kept with this computer	de resterende tijd, hardop gezegd; opgeslagen bij deze computer
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Resterende seconden om te zeggen, grootste eerst, bijv. 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS verwacht seconden om te zeggen, bijv. 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE verwacht een personage, CUSTOM of system:<id> (SPOKEN VOICES toont ze)

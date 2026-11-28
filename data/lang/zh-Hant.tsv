@@ -5458,3 +5458,24 @@ only a video file has frames to keep	只有視訊檔案才有可保留的影格
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK：所需格式：x y [HOLD|RIGHT]，或 UP
 Round the colour wheel: 0 red, 120 green, 240 blue	沿色環：0 紅，120 綠，240 藍
 couldn't keep that frame (ffmpeg wrote no picture)	無法保留該影格（ffmpeg 無畫面輸出）
+Try it	試聽
+Numbers	數字
+SAY 3 2 1	說 3 2 1
+Numbers to say	要說的數字
+SPOKEN COUNTDOWN	語音倒數
+Spoken countdown	語音倒數
+spoken countdown on	語音倒數已開啟
+spoken countdown off	語音倒數已關閉
+the voice can't speak: {1}	音色無法發聲：{1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH 需為 0-100
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME 需為 0-100
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE 需為 0.8-1.25
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH 需為 50-400 Hz
+spoken countdown: no sound device	語音倒數：沒有聲音裝置
+says {1} as the cue on air runs out	在播出中的 cue 即將結束時說 {1}
+spoken countdown: couldn't save its setup	語音倒數：無法儲存設定
+{1} is not connected: on the system output	{1} 未連線：改用系統輸出
+the time left, said aloud; kept with this computer	剩餘時間，大聲說出；隨這台電腦儲存
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	要說的剩餘秒數，由大到小，例如 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS 需為要說的秒數，例如 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE 需為角色名、CUSTOM 或 system:<id>（SPOKEN VOICES 可列出）

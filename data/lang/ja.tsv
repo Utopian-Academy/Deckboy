@@ -5461,3 +5461,25 @@ only a video file has frames to keep	保存できるフレームがあるのは�
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: 必要な形式: x y [HOLD|RIGHT] または UP
 Round the colour wheel: 0 red, 120 green, 240 blue	色相環上: 0 赤、120 緑、240 青
 couldn't keep that frame (ffmpeg wrote no picture)	そのフレームを保存できませんでした (ffmpegが映像を出力しませんでした)
+Try it	試す
+Numbers	数字
+SAY 3 2 1	3 2 1 と話す
+Numbers to say	話す数字
+SPOKEN COUNTDOWN	読み上げカウントダウン
+Spoken countdown	読み上げカウントダウン
+spoken countdown on	読み上げカウントダウン オン
+spoken countdown off	読み上げカウントダウン オフ
+the voice can't speak: {1}	音色で話せません: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH は 0-100 を指定
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME は 0-100 を指定
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE は 0.8-1.25 を指定
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH は 50-400 Hz を指定
+spoken countdown: no sound device	読み上げカウントダウン: サウンドデバイスがありません
+says {1} as the cue on air runs out	オンエア中のキューが終わる前に {1} を話す
+spoken countdown: couldn't save its setup	読み上げカウントダウン: 設定を保存できませんでした
+{1} is not connected: on the system output	{1} は未接続: システム出力で再生
+the time left, said aloud; kept with this computer	残り時間を声に出して話す。このコンピューターに保存されます
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	話す残り秒数、大きい順、例: 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS は話す秒数を指定、例: 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE はキャラクター、CUSTOM、または system:<id> を指定（SPOKEN VOICES で一覧）
+SPOKEN: STATUS | ON | OFF | VOICE <name> | VOICES | DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds> | PITCH | SIZE | BREATH | TRY	SPOKEN: STATUS | ON | OFF | VOICE <名前> | VOICES | DEVICE <名前>|DEFAULT | VOLUME <0-100> | NUMBERS <秒数> | PITCH | SIZE | BREATH | TRY

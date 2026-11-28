@@ -5451,3 +5451,24 @@ only a video file has frames to keep	tenê pelê vîdyoyê çarçoveyên ku bên
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: Forma bendewar: x y [HOLD|RIGHT], an UP
 Round the colour wheel: 0 red, 120 green, 240 blue	Li dora çerxa rengan: 0 sor, 120 kesk, 240 şîn
 couldn't keep that frame (ffmpeg wrote no picture)	ev çarçove nehat parastin (ffmpeg tu wêne nenivîsî)
+Try it	Biceribîne
+Numbers	Hejmar
+SAY 3 2 1	BÊJE 3 2 1
+Numbers to say	Hejmarên ku bêne gotin
+SPOKEN COUNTDOWN	HEJMARTINA PAŞVE BI DENG
+Spoken countdown	Hejmartina paşve bi deng
+spoken countdown on	hejmartina paşve bi deng çalak
+spoken countdown off	hejmartina paşve bi deng girtî
+the voice can't speak: {1}	deng nikare biaxive: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH 0-100 dixwaze
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME 0-100 dixwaze
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE 0.8-1.25 dixwaze
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH 50-400 Hz dixwaze
+spoken countdown: no sound device	hejmartina paşve bi deng: amûra deng tune
+says {1} as the cue on air runs out	dema cue ya li çapê diqede, {1} dibêje
+spoken countdown: couldn't save its setup	hejmartina paşve bi deng: sazkirina wê nehat tomarkirin
+{1} is not connected: on the system output	{1} ne girêdayî ye: li ser derketina pergalê
+the time left, said aloud; kept with this computer	dema mayî, bi deng tê gotin; bi vî kompîterî re tê tomarkirin
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Çirkeyên mayî yên ku bêne gotin, ya herî mezin pêşî, mînak 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS çirkeyên ku bêne gotin dixwaze, mînak 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE karakterek, CUSTOM an system:<id> dixwaze (SPOKEN VOICES wan rêz dike)

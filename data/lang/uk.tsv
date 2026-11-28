@@ -5460,3 +5460,24 @@ only a video file has frames to keep	кадри для збереження ма
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: очікується x y [HOLD|RIGHT] або UP
 Round the colour wheel: 0 red, 120 green, 240 blue	По колірному колу: 0 червоний, 120 зелений, 240 синій
 couldn't keep that frame (ffmpeg wrote no picture)	не вдалося зберегти кадр (ffmpeg не записав зображення)
+Try it	Спробувати
+Numbers	Числа
+SAY 3 2 1	СКАЗАТИ 3 2 1
+Numbers to say	Числа для вимови
+SPOKEN COUNTDOWN	ГОЛОСОВИЙ ВІДЛІК
+Spoken countdown	Голосовий відлік
+spoken countdown on	голосовий відлік: увімк.
+spoken countdown off	голосовий відлік: вимк.
+the voice can't speak: {1}	голос не може говорити: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH очікує 0-100
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME очікує 0-100
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE очікує 0.8-1.25
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH очікує 50-400 Гц
+spoken countdown: no sound device	голосовий відлік: немає звукового пристрою
+says {1} as the cue on air runs out	каже {1}, коли cue в ефірі добігає кінця
+spoken countdown: couldn't save its setup	голосовий відлік: не вдалося зберегти налаштування
+{1} is not connected: on the system output	{1} не підключено: на системному виході
+the time left, said aloud; kept with this computer	залишок часу вголос; зберігається на цьому комп'ютері
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Залишок секунд для вимови, від більшого, напр. 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS очікує секунди для вимови, напр. 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE очікує персонажа, CUSTOM або system:<id> (список — SPOKEN VOICES)

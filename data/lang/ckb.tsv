@@ -5461,3 +5461,24 @@ only a video file has frames to keep	تەنها فایلی ڤیدیۆ چوارچ
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: چاوەڕوانکراو: x y [HOLD|RIGHT]، یان UP
 Round the colour wheel: 0 red, 120 green, 240 blue	بە دەوری بازنەی ڕەنگ: 0 سوور، 120 سەوز، 240 شین
 couldn't keep that frame (ffmpeg wrote no picture)	نەتوانرا ئەو چوارچێوەیە هەڵبگیرێت (ffmpeg هیچ وێنەیەکی نەنووسی)
+Try it	تاقی بکەرەوە
+Numbers	ژمارەکان
+SAY 3 2 1	بڵێ 3 2 1
+Numbers to say	ئەو ژمارانەی دەبێت بوترێن
+SPOKEN COUNTDOWN	ژماردنی پێچەوانەی دەنگی
+Spoken countdown	ژماردنی پێچەوانەی دەنگی
+spoken countdown on	ژماردنی پێچەوانەی دەنگی: هەڵکراو
+spoken countdown off	ژماردنی پێچەوانەی دەنگی: کوژاوە
+the voice can't speak: {1}	دەنگەکە ناتوانێت قسە بکات: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH چاوەڕوانی 0-100 دەکات
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME چاوەڕوانی 0-100 دەکات
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE چاوەڕوانی 0.8-1.25 دەکات
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH چاوەڕوانی 50-400 Hz دەکات
+spoken countdown: no sound device	ژماردنی پێچەوانەی دەنگی: ئامێری دەنگ نییە
+says {1} as the cue on air runs out	{1} دەڵێت کاتێک cue ی لە پەخش تەواو دەبێت
+spoken countdown: couldn't save its setup	ژماردنی پێچەوانەی دەنگی: ڕێکخستنەکانی پاشەکەوت نەکران
+{1} is not connected: on the system output	{1} پەیوەست نییە: لەسەر دەرچوونی سیستەم
+the time left, said aloud; kept with this computer	کاتی ماوە، بە دەنگی بەرز دەوترێت؛ لەگەڵ ئەم کۆمپیوتەرە هەڵدەگیرێت
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	ئەو چرکانەی ماون و دەبێت بوترێن، گەورەترین یەکەم، بۆ نموونە 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS چاوەڕوانی ئەو چرکانە دەکات کە دەبێت بوترێن، بۆ نموونە 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE چاوەڕوانی کارەکتەرێک، CUSTOM یان system:<id> دەکات (SPOKEN VOICES لیستیان دەکات)

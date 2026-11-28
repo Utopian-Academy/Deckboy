@@ -5474,3 +5474,25 @@ only a video file has frames to keep	فقط فایل ویدیویی فریم ب�
 CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: قالب مورد انتظار: x y [HOLD|RIGHT]، یا UP
 Round the colour wheel: 0 red, 120 green, 240 blue	روی چرخهٔ رنگ: 0 قرمز، 120 سبز، 240 آبی
 couldn't keep that frame (ffmpeg wrote no picture)	نگه‌داشتن آن فریم ممکن نشد (ffmpeg تصویری ننوشت)
+Try it	امتحان کنید
+Numbers	اعداد
+SAY 3 2 1	بگو 3 2 1
+Numbers to say	اعدادی که گفته شوند
+SPOKEN COUNTDOWN	شمارش معکوس گفتاری
+Spoken countdown	شمارش معکوس گفتاری
+spoken countdown on	شمارش معکوس گفتاری روشن
+spoken countdown off	شمارش معکوس گفتاری خاموش
+the voice can't speak: {1}	صدا نمی‌تواند حرف بزند: {1}
+SPOKEN: BREATH expects 0-100	SPOKEN: BREATH مقدار 0-100 می‌خواهد
+SPOKEN: VOLUME expects 0-100	SPOKEN: VOLUME مقدار 0-100 می‌خواهد
+SPOKEN: SIZE expects 0.8-1.25	SPOKEN: SIZE مقدار 0.8-1.25 می‌خواهد
+SPOKEN: PITCH expects 50-400 Hz	SPOKEN: PITCH مقدار 50-400 Hz می‌خواهد
+spoken countdown: no sound device	شمارش معکوس گفتاری: دستگاه صدا وجود ندارد
+says {1} as the cue on air runs out	وقتی کیوی روی آنتن تمام می‌شود، {1} را می‌گوید
+spoken countdown: couldn't save its setup	شمارش معکوس گفتاری: تنظیماتش ذخیره نشد
+{1} is not connected: on the system output	{1} متصل نیست: روی خروجی سیستم
+the time left, said aloud; kept with this computer	زمان باقی‌مانده، با صدای بلند؛ روی این رایانه نگه داشته می‌شود
+Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	ثانیه‌های باقی‌مانده برای گفتن، از بزرگ به کوچک، مثلاً 30 10 5 4 3 2 1
+SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS ثانیه‌هایی برای گفتن می‌خواهد، مثلاً 30 10 5 4 3 2 1
+SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE یک شخصیت، CUSTOM یا system:<id> می‌خواهد (SPOKEN VOICES آن‌ها را فهرست می‌کند)
+SPOKEN: STATUS | ON | OFF | VOICE <name> | VOICES | DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds> | PITCH | SIZE | BREATH | TRY	SPOKEN: STATUS | ON | OFF | VOICE <نام> | VOICES | DEVICE <نام>|DEFAULT | VOLUME <0-100> | NUMBERS <ثانیه‌ها> | PITCH | SIZE | BREATH | TRY
