@@ -5480,3 +5480,11 @@ This computer's settings	Ρυθμίσεις αυτού του υπολογιστ
 desk settings reset; the show is not changed	επαναφορά ρυθμίσεων κονσόλας· η παράσταση δεν άλλαξε
 reset desk settings? the show is not changed: press again	επαναφορά ρυθμίσεων κονσόλας; η παράσταση δεν αλλάζει: πατήστε ξανά
 Theme, language, sounds and scale are this computer's: a show never changes them.	Θέμα, γλώσσα, ήχοι και κλίμακα ανήκουν σε αυτόν τον υπολογιστή: μια παράσταση δεν τα αλλάζει ποτέ.
+Desk name	Όνομα κονσόλας
+THIS DESK	ΑΥΤΗ Η ΚΟΝΣΟΛΑ
+not set (Deckboy)	δεν έχει οριστεί (Deckboy)
+this desk is now {1}	αυτή η κονσόλα είναι τώρα {1}
+desk name cleared: Deckboy	το όνομα κονσόλας διαγράφηκε: Deckboy
+the name other machines see; empty = Deckboy	το όνομα που βλέπουν άλλες συσκευές· κενό = Deckboy
+the name other machines see for this computer	το όνομα που βλέπουν άλλες συσκευές για αυτόν τον υπολογιστή
+Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Χρησιμοποιείται από NMOS, Ερώτημα OSC, το τηλέφωνο και ιστοσελίδες, FOLLOW και STATUS. Τα ονόματα NDI δεν αλλάζουν.

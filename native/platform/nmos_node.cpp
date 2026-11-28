@@ -829,7 +829,11 @@ bool NmosNode::start(const NmosConfig& config) {
         resolvedHost_ = "127.0.0.1";
       }
     }
-    nodeId_ = nmosDeterministicUuid("node:" + config_.label + ":" + resolvedHost_);
+    // The id is seeded with "Deckboy", what the label always was, not with the
+    // label: the label is this desk's name now (Settings > Network > THIS
+    // DESK), and renaming the desk must not make it a new node that every
+    // controller has lost. Same id as before for every existing node.
+    nodeId_ = nmosDeterministicUuid("node:Deckboy:" + resolvedHost_);
     deviceId_ = nmosDeterministicUuid("device:" + nodeId_);
     versionStamp_ = versionStampNow();
     rebuildResources();

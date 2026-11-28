@@ -460,6 +460,7 @@
            << " panic_fade_s=" << project_.panicFadeSeconds
            << " panic_restore=" << (project_.panicAutoRestore ? "on" : "off")
            << " find=\"" << lastCueFindToken_ << "\""
+           << " desk=\"" << deskLabel() << "\""   // THIS DESK'S NAME (cleanDeskName: no quotes)
            << " find_matches=" << lastCueFindMatches_.size()
            << " find_cursor=" << (lastCueFindCursor_ >= 0 ? lastCueFindCursor_ + 1 : 0)
            << " find_deck=" << (lastCueFindDeckIndex_ >= 0 ? lastCueFindDeckIndex_ + 1 : 0)
@@ -701,6 +702,7 @@
            << " panic_fade_s=" << project_.panicFadeSeconds
            << " panic_restore=" << (project_.panicAutoRestore ? "on" : "off")
            << " find=\"" << lastCueFindToken_ << "\""
+           << " desk=\"" << deskLabel() << "\""   // THIS DESK'S NAME (cleanDeskName: no quotes)
            << " find_matches=" << lastCueFindMatches_.size()
            << " find_cursor=" << (lastCueFindCursor_ >= 0 ? lastCueFindCursor_ + 1 : 0)
            << " find_deck=" << (lastCueFindDeckIndex_ >= 0 ? lastCueFindDeckIndex_ + 1 : 0)
@@ -836,6 +838,7 @@
            // What the ~ audio shapes hear: each source's level, bands and pitch.
            << "\"audioHeard\":" << lfoAudioHeardJson() << ","
            << "\"findToken\":\"" << escapeJson(lastCueFindToken_) << "\","
+           << "\"deskName\":\"" << escapeJson(deskLabel()) << "\","
            << "\"findMatchCount\":" << lastCueFindMatches_.size() << ","
            << "\"findCursor\":" << (lastCueFindCursor_ >= 0 ? lastCueFindCursor_ + 1 : 0) << ","
            << "\"findDeck\":" << (lastCueFindDeckIndex_ >= 0 ? lastCueFindDeckIndex_ + 1 : 0) << ","
@@ -2120,6 +2123,11 @@
   }
 
   void serviceDeskSettings() {
+    if (project_.deskName != deskNameSharedSeen_) {
+      deskNameSharedSeen_ = project_.deskName;
+      std::lock_guard<std::mutex> lock(deskNameSharedMutex_);
+      deskNameShared_ = project_.deskName;
+    }
     if (!deskLinesKnown_) return;
     const Uint64 now = SDL_GetTicks();
     if (now < deskSettingsCheckAtMs_) return;
@@ -2162,6 +2170,29 @@
     deskSettingsCheckAtMs_ = 0;
     serviceDeskSettings();
     triggerToast("desk settings reset; the show is not changed");
+  }
+
+  // THIS DESK'S NAME where a surface needs one: the operator's, or "Deckboy",
+  // which every surface said before there was a name to give.
+  std::string deskLabel() const {
+    return project_.deskName.empty() ? std::string("Deckboy") : project_.deskName;
+  }
+  // Set (or clear, with "") this desk's name. NMOS re-registers under it on
+  // its next service; the pages and OSC Query read it from the next request.
+  void setDeskName(const std::string& typed) {
+    const std::string name = cleanDeskName(typed);
+    if (name == project_.deskName) return;
+    project_.deskName = name;
+    markProjectDirty();
+    serviceDeskSettings();
+    triggerToast(name.empty() ? std::string("desk name cleared: Deckboy")
+                              : deckboy::core::i18n::format("this desk is now {1}", {name}));
+  }
+
+  // The same, from a server thread.
+  std::string sharedDeskLabel() const {
+    std::lock_guard<std::mutex> lock(deskNameSharedMutex_);
+    return deskNameShared_.empty() ? std::string("Deckboy") : deskNameShared_;
   }
 
   // ── MY DEFAULTS ───────────────────────────────────────────────────────

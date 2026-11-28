@@ -236,6 +236,7 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
   output << "ltc_out_device\t" << escapeField(project.ltcOutputDeviceName) << '\n';
   output << "midi_device\t" << escapeField(project.midiDeviceName) << '\n';
   output << "update_check\t" << (project.updateCheckEnabled ? 1 : 0) << '\n';
+  output << "desk_name\t" << escapeField(project.deskName) << '\n';
   output << "sync_lead\t" << (project.syncLead ? 1 : 0) << '\n';
   output << "sync_follow\t" << escapeField(project.syncFollowHost) << '\t' << escapeField(project.syncFollowRole)
          << '\t' << project.syncTakeoverMs << '\t' << project.syncBackupAtemInput << '\n';
@@ -497,7 +498,7 @@ inline const std::vector<std::string>& deskSettingKeyList() {
     "desk_layout", "desk_layout_splits", "clock_mode", "lesson_voice", "dashboard_mode",
     // how you work
     "space_takes", "go_guard_ms", "geometry_aspect_link", "synth_keyboard", "synth_octave",
-    "draw_brush", "browse_folder", "update_check",
+    "draw_brush", "browse_folder", "update_check", "desk_name",
     // this computer's hardware and folders
     "midi_device", "monitor_device", "monitor_deck", "recording_dir", "captions_model",
     // who may control this computer
@@ -516,6 +517,30 @@ inline const std::vector<std::string>& deskSettingKeyList() {
 inline bool isDeskSettingKey(const std::string& key) {
   static const std::set<std::string> kDesk(deskSettingKeyList().begin(), deskSettingKeyList().end());
   return kDesk.count(key) != 0;
+}
+
+// THIS DESK'S NAME, as it is kept: trimmed, one line (a tab or newline would
+// break the file and every page title), and at most kDeskNameMaxChars
+// characters, cut on a character boundary. 40 holds "Stage Left Backup Desk 2"
+// with room, and stays readable in a phone's title bar; it is not a protocol
+// limit (NMOS takes any label and makes its own hostname from it).
+constexpr std::size_t kDeskNameMaxChars = 40;
+inline std::string cleanDeskName(const std::string& raw) {
+  std::string kept;
+  for (char c : raw) {
+    const unsigned char u = static_cast<unsigned char>(c);
+    // Control characters become spaces; a double quote becomes an apostrophe,
+    // because STATUS quotes the name (desk="...").
+    kept += (u < 0x20 || u == 0x7f) ? ' ' : c == '"' ? '\'' : c;
+  }
+  kept = trim(kept);
+  std::size_t chars = 0, at = 0;
+  while (at < kept.size() && chars < kDeskNameMaxChars) {
+    const unsigned char u = static_cast<unsigned char>(kept[at]);
+    at += u < 0x80 ? 1 : (u >> 5) == 0x6 ? 2 : (u >> 4) == 0xe ? 3 : (u >> 3) == 0x1e ? 4 : 1;
+    ++chars;
+  }
+  return trim(kept.substr(0, std::min(at, kept.size())));
 }
 
 inline std::string scalarLineKey(const std::string& line) {
@@ -1997,6 +2022,8 @@ bool applyProjectScalarLinePart2(Project& project, const std::vector<std::string
     project.outputCanvasWidth = safeInt(fields, 1, 3840);
   } else if (fields[0] == "output_canvas_height") {
     project.outputCanvasHeight = safeInt(fields, 1, 2160);
+  } else if (fields[0] == "desk_name") {
+    project.deskName = cleanDeskName(safeString(fields, 1));
   } else if (fields[0] == "output_target") {
     int outputIndex = safeInt(fields, 1, static_cast<int>(project.outputs.size()));
     int normalizedIndex = std::clamp(outputIndex, 0, kMaxOutputs - 1);

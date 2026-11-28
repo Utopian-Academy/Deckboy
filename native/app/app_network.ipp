@@ -132,7 +132,7 @@
 
     std::ostringstream output;
     output << "{"
-           << "\"name\":\"Deckboy OSC Query\","
+           << "\"name\":" << "\"" << escapeJson(sharedDeskLabel() + " OSC Query") << "\"" << ","
            << "\"app\":\"DECKBOY_0.01\","
            << "\"oscUdpPort\":" << companionPort_ << ","
            << "\"httpPort\":" << project_.oscQueryPort << ","
@@ -161,7 +161,7 @@
   std::string buildOscQueryHtmlPage() {
     std::ostringstream html;
     html << "<!doctype html><html><head><meta charset='utf-8'>"
-         << "<title>Deckboy OSC Query</title>"
+         << "<title>" << escapeHtml(sharedDeskLabel()) << " OSC Query</title>"
          << "<style>"
          << "body{font-family:monospace;background:#0f380f;color:#9bbc0f;margin:0;padding:18px;}"
          << "h1{margin:0 0 6px 0;font-size:22px;}"
@@ -1996,6 +1996,13 @@
         std::lock_guard<std::mutex> lock(webMonitorDirMutex_);
         body = webRemoteStyleSnapshot_ + body;
       }
+      // The phone's tab and home-screen name: this desk's name, when it has one.
+      const std::string titleTag = "<title>Deckboy</title>";
+      if (fileName == std::string("remote.html")) {
+        if (const std::size_t at = body.find(titleTag); at != std::string::npos) {
+          body.replace(at, titleTag.size(), "<title>" + escapeHtml(sharedDeskLabel()) + "</title>");
+        }
+      }
       webMonitorSendPage(client, "200 OK", path == "/remote.js" ? "application/javascript; charset=utf-8"
         : path == "/remote.css" ? "text/css; charset=utf-8" : "text/html; charset=utf-8", body);
       return;
@@ -2374,7 +2381,7 @@
     }
     if (!pin.empty() && given != pin) {
       webMonitorSendPage(client, "401 Unauthorized", "text/html; charset=utf-8",
-        webMonitorPageShell("Deckboy", "<header>DECKBOY WEB MONITOR</header>"
+        webMonitorPageShell(sharedDeskLabel(), "<header>DECKBOY WEB MONITOR</header>"
           "<form method='get'><p>Enter the Web Monitor passphrase.</p>"
           "<input aria-label='Passphrase' name='pin' type='password' autocomplete='current-password' autofocus>"
           " <button>Open</button></form>"));
@@ -2414,14 +2421,14 @@
       // every screen shows the same moment to within a frame or two.
       if (lowLatency && sourceOutput >= 0 && sourceOutput < static_cast<int>(names.size())) {
         webMonitorSendPage(client, "200 OK", "text/html; charset=utf-8",
-          webMonitorPageShell("Deckboy - " + sourceLabel + " (low latency)",
+          webMonitorPageShell(sharedDeskLabel() + " - " + sourceLabel + " (low latency)",
             "<div class='full'><img src='/out/" + std::to_string(sourceOutput + 1) + pinQuery +
             "' alt='" + escapeHtml(sourceLabel) + "'></div>"));
         return;
       }
       if (programmeOutput >= 0) {
         webMonitorSendPage(client, "200 OK", "text/html; charset=utf-8",
-          webMonitorPlayerPage("Deckboy - " + sourceLabel,
+          webMonitorPlayerPage(sharedDeskLabel() + " - " + sourceLabel,
             "/av/" + std::to_string(programmeOutput + 1) + pinQuery,
             h264Codec));
       } else {
@@ -2442,7 +2449,7 @@
       if (names.empty()) body << "<p style='padding:16px'>No outputs.</p>";
       body << "</div>";
       webMonitorSendPage(client, "200 OK", "text/html; charset=utf-8",
-                         webMonitorPageShell("Deckboy monitor", body.str()));
+                         webMonitorPageShell(sharedDeskLabel() + " monitor", body.str()));
       return;
     }
     if (int out = outputFromPath("/view/"); out >= 0) {
@@ -3418,7 +3425,7 @@ html,body{width:100%;height:100%;overflow:hidden}
     // without something saying so.
     if (upper == "HELP ALL" || upper == "HELP FULL" || upper == "?? ") {
       sendSnapshot(
-        "DECKBOY_0.01 every verb (415)\n"
+        "DECKBOY_0.01 every verb (416)\n"
         "ADDTIMER ALLGO ALLPAUSE ALLPLAY ALLSTOP ALLTAKE ANIM ANIMATION ARM AUDITION\n"
         "ARTNET ARTNETEVENT ARTNETPORT ART_NET_PORT ASCII ATEM ATEMEVENT\n"
         "ATEMTRIGGER AUDIO AUDIOCUE AUDIOENABLED AUDIOFX AUDIOGAIN AUDIOMONO\n"
@@ -3426,7 +3433,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "MASK MOTION BUGSWAT LESSONS RENDER DRAW SLICE SLICES SCREENS CLICK HOVER PRESS KEY TYPE TESTTHROW TRUST COMPANIONPASS SCOPES MIDICLOCK OUTSNAP OUTPROBE UISNAP UIASSETS QUICK QUICKLIST DROPTEST\n"
         "MESH MESH3D SEQ NAME RIPPLE SURF\n"
         "OFFSET OFFSETX OFFSETY ROTATION CROP CROPLEFT CROPRIGHT CROPTOP CROPBOTTOM\n"
-        "AUTOID AUTONEXT AVJUMP BLACKOUT DEFAULTS DESKSETTINGS NEWSHOW LIMITER OUTPUTFX OUTPUTS PATCH\n"
+        "AUTOID AUTONEXT AVJUMP BLACKOUT DEFAULTS DESKNAME DESKSETTINGS NEWSHOW LIMITER OUTPUTFX OUTPUTS PATCH\n"
         "BACKDROP BLEND BROKEN BROWSE BROWSER CAMERACUE CANVAS CC CHECK CHIP CLEAR CLEAROVERLAY CODE COLOR\n"
         "CROSSFADE COLORTAG COMPOSITE CONTINUE CONVERT CUEAUDIO CUEAUTOID CUEFIND CUEFINDCLEAR\n"
         "DISARM DMXCUE FADE FADECUE MATRIX AUDIOALSO MIDICUE MIDIFILE MULTI MULTIVIEW NETCUE PFL PRELOAD SCRIPTCUE TARGET TARGETCUE TCCUE TEXTCUE TIMECODECUE\n"
@@ -3628,6 +3635,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "spoken countdown (this computer): SPOKEN [STATUS] | ON | OFF | VOICE <character>|CUSTOM|system:<id> | VOICES\n"
         "      SPOKEN DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds, e.g. 30 10 5 4 3 2 1> | PITCH|SIZE|BREATH | TRY\n"
         "desk settings (this computer's: theme, language, sounds, scale...): DESKSETTINGS [STATUS] | RESET\n"
+        "this desk's name (NMOS, OSC Query, web pages, FOLLOW, STATUS; not NDI): DESKNAME [<name> | CLEAR]\n"
         "swirl: SWIRL [STATUS] | SPEED <0-3> | TWIST <0-4> | PIXELS <64-960> | COLOUR <0-1>\n"
         "moire: MOIRE [STATUS] | SHAPE <0-5> | PALETTE <0-3> | DENSITY|SPEED|WARP|GREY|CENTREX|CENTREY <0-100>\n"
         "illusion: ILLUSION [STATUS] | SHAPE drift|ouchi|cafe|vanish|grid|dancer | FORM | FLOW | FLIP | PALETTE | SIZE|COUNT|EDGE|SPEED|CENTREX|CENTREY|GREY <0-100>\n"
@@ -7337,7 +7345,10 @@ bool looksLikeHttpRequestLine(const std::string& line) {
         }
         deskFollow_ = DeskFollow::Joining;
         char host[256] {};
-        std::string name = gethostname(host, sizeof(host) - 1) == 0 ? std::string(host) : std::string("desk");
+        // This desk's name when it has one (Settings > Network > THIS DESK),
+        // else the computer's. One word on the wire: spaces become hyphens.
+        std::string name = !project_.deskName.empty() ? project_.deskName
+          : gethostname(host, sizeof(host) - 1) == 0 ? std::string(host) : std::string("desk");
         for (char& c : name) if (std::isspace(static_cast<unsigned char>(c))) c = '-';
         deskFollowSend("FOLLOW " + name + " desk " + project_.syncFollowRole + "\n");
         deskFollowNextProbe_ = 0;

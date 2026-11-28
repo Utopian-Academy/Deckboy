@@ -5454,3 +5454,11 @@ This computer's settings	Ustawienia tego komputera
 desk settings reset; the show is not changed	ustawienia pulpitu zresetowane; spektakl bez zmian
 reset desk settings? the show is not changed: press again	zresetować ustawienia pulpitu? spektakl się nie zmieni: naciśnij ponownie
 Theme, language, sounds and scale are this computer's: a show never changes them.	Motyw, język, dźwięki i skala należą do tego komputera: spektakl nigdy ich nie zmienia.
+Desk name	Nazwa pulpitu
+THIS DESK	TEN PULPIT
+not set (Deckboy)	nie ustawiono (Deckboy)
+this desk is now {1}	ten pulpit to teraz {1}
+desk name cleared: Deckboy	nazwa pulpitu wyczyszczona: Deckboy
+the name other machines see; empty = Deckboy	nazwa widoczna dla innych maszyn; puste = Deckboy
+the name other machines see for this computer	nazwa tego komputera widoczna dla innych maszyn
+Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Używana przez: NMOS, Zapytanie OSC, telefon i strony WWW, FOLLOW i STATUS. Nazwy NDI się nie zmieniają.

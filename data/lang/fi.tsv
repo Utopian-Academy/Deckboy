@@ -5486,3 +5486,11 @@ This computer's settings	Tämän koneen asetukset
 desk settings reset; the show is not changed	pöydän asetukset nollattu; esitystä ei muutettu
 reset desk settings? the show is not changed: press again	nollataanko pöydän asetukset? esitystä ei muuteta: paina uudelleen
 Theme, language, sounds and scale are this computer's: a show never changes them.	Teema, kieli, ääniefektit ja skaala kuuluvat tähän koneeseen: esitys ei koskaan muuta niitä.
+Desk name	Pöydän nimi
+THIS DESK	TÄMÄ PÖYTÄ
+not set (Deckboy)	ei asetettu (Deckboy)
+this desk is now {1}	tämä pöytä on nyt {1}
+desk name cleared: Deckboy	pöydän nimi tyhjennetty: Deckboy
+the name other machines see; empty = Deckboy	nimi, jonka muut koneet näkevät; tyhjä = Deckboy
+the name other machines see for this computer	nimi, jolla muut koneet näkevät tämän tietokoneen
+Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Käytössä: NMOS, OSC-kysely, puhelin ja verkkosivut, FOLLOW ja STATUS. NDI-nimet eivät muutu.

@@ -5501,3 +5501,11 @@ This computer's settings	إعدادات هذا الحاسوب
 desk settings reset; the show is not changed	تمت إعادة ضبط إعدادات طاولة التحكم؛ لم يتغيّر العرض
 reset desk settings? the show is not changed: press again	إعادة ضبط إعدادات طاولة التحكم؟ لن يتغيّر العرض: اضغط مرة أخرى
 Theme, language, sounds and scale are this computer's: a show never changes them.	السمة واللغة والأصوات والمقياس خاصة بهذا الحاسوب: العرض لا يغيّرها أبدًا.
+Desk name	اسم طاولة التحكم
+THIS DESK	طاولة التحكم هذه
+not set (Deckboy)	غير محدد (Deckboy)
+this desk is now {1}	طاولة التحكم هذه الآن {1}
+desk name cleared: Deckboy	تم مسح اسم طاولة التحكم: Deckboy
+the name other machines see; empty = Deckboy	الاسم الذي تراه الأجهزة الأخرى؛ فارغ = Deckboy
+the name other machines see for this computer	الاسم الذي تراه الأجهزة الأخرى لهذا الحاسوب
+Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	يُستخدم في NMOS واستعلام OSC والهاتف وصفحات الويب وFOLLOW وSTATUS. لا تتغير أسماء NDI.

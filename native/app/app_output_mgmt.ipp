@@ -8505,7 +8505,7 @@
 
   std::string outputSt2110Sdp(int outputIndex) {
     return deckboy::platform::video::st2110BuildSdp(
-      st2110ConfigForOutput(outputIndex), "Deckboy " + outputLabel(outputIndex),
+      st2110ConfigForOutput(outputIndex), deskLabel() + " " + outputLabel(outputIndex),
       ptpClient_.locked(), ptpClient_.grandmasterIdentity(), project_.ptpDomain);
   }
 
@@ -8539,7 +8539,7 @@
       // would look like a brand new sender to every controller that has us
       // saved.
       video.key = "output-" + std::to_string(i) + "-video";
-      video.label = "Deckboy " + label;
+      video.label = deskLabel() + " " + label;
       video.description = "Deckboy programme output " + std::to_string(i + 1);
       video.format = NmosFormat::Video;
       video.destinationAddress = cfg.destinationAddress;
@@ -8561,7 +8561,7 @@
 
       NmosSenderInfo audio;
       audio.key = "output-" + std::to_string(i) + "-audio";
-      audio.label = "Deckboy " + label + " Audio";
+      audio.label = deskLabel() + " " + label + " Audio";
       audio.description = "Deckboy programme output " + std::to_string(i + 1) + " audio";
       audio.format = NmosFormat::Audio;
       audio.destinationAddress = audioCfg.destinationAddress;
@@ -8575,7 +8575,7 @@
       audio.channels = 2;
       audio.sampleRate = 48000;
       audio.sdp = deckboy::platform::video::st2110BuildAudioSdp(
-        audioCfg, "Deckboy " + label + " Audio", ptpClient_.locked(),
+        audioCfg, deskLabel() + " " + label + " Audio", ptpClient_.locked(),
         ptpClient_.grandmasterIdentity(), project_.ptpDomain);
       senders.push_back(std::move(audio));
     }
@@ -8744,7 +8744,8 @@
     // already bound and the registry client caches the parsed URL.
     const bool settingsMoved =
       nmosStarted_ && (wantPort != nmosLastPort_ || wantRegistry != nmosLastRegistry_ ||
-                      project_.allowRemoteNetwork != nmosLastAllowRemote_);
+                      project_.allowRemoteNetwork != nmosLastAllowRemote_ ||
+                      deskLabel() != nmosLastLabel_);   // re-register under the desk's new name
 
     if ((!wantRunning && nmosStarted_) || settingsMoved) {
       shutdownNmosNode();
@@ -8755,7 +8756,7 @@
       cfg.enabled = true;
       cfg.registryUrl = wantRegistry;
       cfg.nodePort = wantPort;
-      cfg.label = "Deckboy";
+      cfg.label = deskLabel();   // shown; the node's id does not follow it (nmos_node.cpp)
       cfg.interfaceName = trim(project_.nmosInterfaceName).empty()
         ? std::string("eth0") : trim(project_.nmosInterfaceName);
       cfg.allowRemote = project_.allowRemoteNetwork;
@@ -8785,6 +8786,7 @@
       nmosLastPort_ = wantPort;
       nmosLastRegistry_ = wantRegistry;
       nmosLastAllowRemote_ = project_.allowRemoteNetwork;
+      nmosLastLabel_ = cfg.label;
     }
 
     if (!nmosStarted_) {

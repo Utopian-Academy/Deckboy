@@ -5458,3 +5458,11 @@ This computer's settings	Configuracion di e computer aki
 desk settings reset; the show is not changed	settings di mesa reset; e show no a cambia
 reset desk settings? the show is not changed: press again	reset settings di mesa? e show no ta cambia: primi di nobo
 Theme, language, sounds and scale are this computer's: a show never changes them.	Tema, idioma, sonidonan y scala ta di e computer aki: un show nunca ta cambia nan.
+Desk name	Nomber di mesa
+THIS DESK	E MESA AKI
+not set (Deckboy)	no a pone (Deckboy)
+this desk is now {1}	e mesa aki ta awor {1}
+desk name cleared: Deckboy	nomber di mesa kita: Deckboy
+the name other machines see; empty = Deckboy	e nomber cu otro maquina ta mira; bashi = Deckboy
+the name other machines see for this computer	e nomber cu otro maquina ta mira pa e computer aki
+Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Ta uza pa NMOS, OSC Query, e telefon y paginanan web, FOLLOW y STATUS. Nomber NDI no ta cambia.

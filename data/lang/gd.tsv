@@ -5483,3 +5483,11 @@ This computer's settings	Roghainnean a' choimpiutair seo
 desk settings reset; the show is not changed	roghainnean an deasga air an ath-shuidheachadh; cha deach an taisbeanadh atharrachadh
 reset desk settings? the show is not changed: press again	ath-shuidhich roghainnean an deasga? cha tèid an taisbeanadh atharrachadh: brùth a-rithist
 Theme, language, sounds and scale are this computer's: a show never changes them.	Buinidh an t-ùrlar, an cànan, na fuaimean is an sgèile dhan choimpiutair seo: cha atharraich taisbeanadh iad a-chaoidh.
+Desk name	Ainm an deasga
+THIS DESK	AN DEASG SEO
+not set (Deckboy)	gun suidheachadh (Deckboy)
+this desk is now {1}	's e {1} an deasg seo a-nis
+desk name cleared: Deckboy	ainm an deasga air fhalamhachadh: Deckboy
+the name other machines see; empty = Deckboy	an t-ainm a chì innealan eile; falamh = Deckboy
+the name other machines see for this computer	an t-ainm a chì innealan eile airson a' choimpiutair seo
+Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Ga chleachdadh le NMOS, Ceist OSC, am fòn is duilleagan-lìn, FOLLOW is STATUS. Chan atharraich ainmean NDI.

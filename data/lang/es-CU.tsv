@@ -5454,3 +5454,11 @@ This computer's settings	Ajustes de este ordenador
 desk settings reset; the show is not changed	ajustes de mesa puestos de cero; el show no cambia
 reset desk settings? the show is not changed: press again	¿poner de cero los ajustes de mesa? el show no cambia: pulsa otra vez
 Theme, language, sounds and scale are this computer's: a show never changes them.	El look, el idioma, los sonidos y la escala son de este ordenador: un show nunca los cambia.
+Desk name	Nombre de la mesa
+THIS DESK	ESTA MESA
+not set (Deckboy)	sin definir (Deckboy)
+this desk is now {1}	esta mesa es ahora {1}
+desk name cleared: Deckboy	nombre de la mesa borrado: Deckboy
+the name other machines see; empty = Deckboy	el nombre que ven otras máquinas; vacío = Deckboy
+the name other machines see for this computer	el nombre que ven otras máquinas para este ordenador
+Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Lo usan NMOS, Consulta OSC, el teléfono y las páginas web, FOLLOW y STATUS. Los nombres NDI no cambian.

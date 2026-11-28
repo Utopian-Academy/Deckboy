@@ -5470,3 +5470,11 @@ This computer's settings	ການຕັ້ງຄ່າຂອງຄອມພິ�
 desk settings reset; the show is not changed	ຕັ້ງຄືນການຕັ້ງຄ່າໂຕະແລ້ວ; ໂຊບໍ່ໄດ້ປ່ຽນ
 reset desk settings? the show is not changed: press again	ຕັ້ງຄືນການຕັ້ງຄ່າໂຕະບໍ? ໂຊບໍ່ປ່ຽນ: ກົດອີກຄັ້ງ
 Theme, language, sounds and scale are this computer's: a show never changes them.	ຊຸດສີ, ພາສາ, ສຽງ ແລະ ຂະໜາດ ເປັນຂອງຄອມພິວເຕີນີ້: ໂຊບໍ່ເຄີຍປ່ຽນພວກມັນ.
+Desk name	ຊື່ໂຕະ
+THIS DESK	ໂຕະນີ້
+not set (Deckboy)	ຍັງບໍ່ໄດ້ຕັ້ງ (Deckboy)
+this desk is now {1}	ໂຕະນີ້ດຽວນີ້ແມ່ນ {1}
+desk name cleared: Deckboy	ລຶບຊື່ໂຕະແລ້ວ: Deckboy
+the name other machines see; empty = Deckboy	ຊື່ທີ່ເຄື່ອງອື່ນເຫັນ; ຫວ່າງ = Deckboy
+the name other machines see for this computer	ຊື່ທີ່ເຄື່ອງອື່ນເຫັນສຳລັບຄອມພິວເຕີນີ້
+Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	ໃຊ້ໂດຍ NMOS, OSC Query, ໂທລະສັບ ແລະ ໜ້າເວັບ, FOLLOW ແລະ STATUS. ຊື່ NDI ບໍ່ປ່ຽນ.

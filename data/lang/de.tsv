@@ -5444,3 +5444,11 @@ This computer's settings	Einstellungen dieses Computers
 desk settings reset; the show is not changed	Pulteinstellungen zurückgesetzt; die Show bleibt unverändert
 reset desk settings? the show is not changed: press again	Pulteinstellungen zurücksetzen? Die Show bleibt unverändert: nochmal drücken
 Theme, language, sounds and scale are this computer's: a show never changes them.	Thema, Sprache, Laute und Skalierung gehören diesem Computer: eine Show ändert sie nie.
+Desk name	Pultname
+THIS DESK	DIESES PULT
+not set (Deckboy)	nicht gesetzt (Deckboy)
+this desk is now {1}	dieses Pult ist jetzt {1}
+desk name cleared: Deckboy	Pultname gelöscht: Deckboy
+the name other machines see; empty = Deckboy	der Name, den andere Rechner sehen; leer = Deckboy
+the name other machines see for this computer	der Name, den andere Rechner für diesen Computer sehen
+Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Genutzt von NMOS, OSC-Abfrage, dem Telefon und Webseiten, FOLLOW und STATUS. NDI-Namen ändern sich nicht.

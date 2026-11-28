@@ -5450,3 +5450,11 @@ This computer's settings	Impostazioni di questo computer
 desk settings reset; the show is not changed	impostazioni console ripristinate; lo show non è cambiato
 reset desk settings? the show is not changed: press again	ripristinare le impostazioni console? lo show non cambia: premi di nuovo
 Theme, language, sounds and scale are this computer's: a show never changes them.	Tema, lingua, suoni e scala sono di questo computer: uno show non li cambia mai.
+Desk name	Nome console
+THIS DESK	QUESTA CONSOLE
+not set (Deckboy)	non impostato (Deckboy)
+this desk is now {1}	questa console ora è {1}
+desk name cleared: Deckboy	nome console cancellato: Deckboy
+the name other machines see; empty = Deckboy	il nome visto dalle altre macchine; vuoto = Deckboy
+the name other machines see for this computer	il nome con cui le altre macchine vedono questo computer
+Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Usato da NMOS, Query OSC, il telefono e le pagine web, FOLLOW e STATUS. I nomi NDI non cambiano.

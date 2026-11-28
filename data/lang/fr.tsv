@@ -5419,3 +5419,11 @@ This computer's settings	Réglages de cet ordinateur
 desk settings reset; the show is not changed	réglages du pupitre réinitialisés ; le spectacle n'est pas modifié
 reset desk settings? the show is not changed: press again	réinitialiser les réglages du pupitre ? le spectacle n'est pas modifié : appuyer encore
 Theme, language, sounds and scale are this computer's: a show never changes them.	Thème, langue, sons et échelle appartiennent à cet ordinateur : un spectacle ne les change jamais.
+Desk name	Nom du pupitre
+THIS DESK	CE PUPITRE
+not set (Deckboy)	non défini (Deckboy)
+this desk is now {1}	ce pupitre est maintenant {1}
+desk name cleared: Deckboy	nom du pupitre effacé : Deckboy
+the name other machines see; empty = Deckboy	le nom que voient les autres machines ; vide = Deckboy
+the name other machines see for this computer	le nom que les autres machines voient pour cet ordinateur
+Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Utilisé par NMOS, Requête OSC, le téléphone et les pages web, FOLLOW et STATUS. Les noms NDI ne changent pas.

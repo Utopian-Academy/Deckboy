@@ -329,6 +329,15 @@
     // DESKSETTINGS [STATUS] | RESET: this computer's own settings (theme,
     // language, sounds, scale, network control...; isDeskSettingKey). RESET
     // over the network needs no second press, like DEFAULTS FORGET.
+    // DESKNAME [<name> | CLEAR]: this desk's name on the network.
+    if (command == "DESKNAME") {
+      if (parts.size() > 1) {
+        const std::string value = joinParts(parts, 1);
+        setDeskName(toUpper(value) == "CLEAR" ? std::string() : value);
+      }
+      remoteCommandDetail_ = project_.deskName.empty() ? std::string("not set (Deckboy)") : project_.deskName;
+      return;
+    }
     if (command == "DESKSETTINGS") {
       const std::string sub = parts.size() > 1 ? toUpper(parts[1]) : std::string("STATUS");
       if (sub == "RESET") {

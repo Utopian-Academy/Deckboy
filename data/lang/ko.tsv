@@ -5485,3 +5485,11 @@ This computer's settings	이 컴퓨터의 설정
 desk settings reset; the show is not changed	콘솔 설정 초기화됨; 쇼는 바뀌지 않음
 reset desk settings? the show is not changed: press again	콘솔 설정을 초기화할까요? 쇼는 바뀌지 않습니다: 한 번 더 누르세요
 Theme, language, sounds and scale are this computer's: a show never changes them.	테마, 언어, 소리, 배율은 이 컴퓨터에 속합니다: 쇼는 이를 절대 바꾸지 않습니다.
+Desk name	콘솔 이름
+THIS DESK	이 콘솔
+not set (Deckboy)	설정 안 됨 (Deckboy)
+this desk is now {1}	이 콘솔은 현재 {1}
+desk name cleared: Deckboy	콘솔 이름 지움: Deckboy
+the name other machines see; empty = Deckboy	다른 기계에 보이는 이름; 비어 있음 = Deckboy
+the name other machines see for this computer	다른 기계에 보이는 이 컴퓨터의 이름
+Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	NMOS, OSC 질의, 전화 및 웹 페이지, FOLLOW, STATUS에서 사용합니다. NDI 이름은 바뀌지 않습니다.

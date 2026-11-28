@@ -5491,3 +5491,11 @@ This computer's settings	इस कंप्यूटर की सेटिं�
 desk settings reset; the show is not changed	डेस्क सेटिंग्स रीसेट हुईं; शो नहीं बदला
 reset desk settings? the show is not changed: press again	डेस्क सेटिंग्स रीसेट करें? शो नहीं बदलेगा: फिर दबाएँ
 Theme, language, sounds and scale are this computer's: a show never changes them.	थीम, भाषा, ध्वनियाँ और पैमाना इस कंप्यूटर के हैं: कोई शो इन्हें कभी नहीं बदलता।
+Desk name	डेस्क का नाम
+THIS DESK	यह डेस्क
+not set (Deckboy)	सेट नहीं (Deckboy)
+this desk is now {1}	यह डेस्क अभी {1} है
+desk name cleared: Deckboy	डेस्क का नाम हटाया गया: Deckboy
+the name other machines see; empty = Deckboy	दूसरी मशीनें जो नाम देखती हैं; खाली = Deckboy
+the name other machines see for this computer	इस कंप्यूटर का वह नाम जो दूसरी मशीनें देखती हैं
+Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	NMOS, OSC क्वेरी, फ़ोन और वेब पेज, FOLLOW और STATUS इसका उपयोग करते हैं। NDI नाम नहीं बदलते।

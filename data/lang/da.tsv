@@ -5428,3 +5428,11 @@ This computer's settings	Denne computers indstillinger
 desk settings reset; the show is not changed	pultindstillinger nulstillet; showet er ikke ændret
 reset desk settings? the show is not changed: press again	nulstil pultindstillinger? showet ændres ikke: tryk igen
 Theme, language, sounds and scale are this computer's: a show never changes them.	Tema, sprog, lyde og skala hører til denne computer: et show ændrer dem aldrig.
+Desk name	Pultnavn
+THIS DESK	DENNE PULT
+not set (Deckboy)	ikke valgt (Deckboy)
+this desk is now {1}	denne pult er nu {1}
+desk name cleared: Deckboy	pultnavn ryddet: Deckboy
+the name other machines see; empty = Deckboy	navnet andre maskiner ser; tomt = Deckboy
+the name other machines see for this computer	navnet andre maskiner ser for denne computer
+Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Bruges af NMOS, OSC-forespørgsel, telefonen og websider, FOLLOW og STATUS. NDI-navne ændres ikke.

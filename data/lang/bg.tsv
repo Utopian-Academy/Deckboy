@@ -5487,3 +5487,11 @@ This computer's settings	Настройки на този компютър
 desk settings reset; the show is not changed	настройките на пулта са нулирани; шоуто не е променено
 reset desk settings? the show is not changed: press again	нулиране на настройките на пулта? шоуто не се променя: натисни пак
 Theme, language, sounds and scale are this computer's: a show never changes them.	Темата, езикът, звуците и мащабът са на този компютър: шоуто никога не ги променя.
+Desk name	Име на пулта
+THIS DESK	ТОЗИ ПУЛТ
+not set (Deckboy)	не е зададено (Deckboy)
+this desk is now {1}	този пулт сега е {1}
+desk name cleared: Deckboy	името на пулта е изчистено: Deckboy
+the name other machines see; empty = Deckboy	името, което виждат другите машини; празно = Deckboy
+the name other machines see for this computer	името, с което другите машини виждат този компютър
+Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Използва се от NMOS, OSC запитване, телефона и уеб страниците, FOLLOW и STATUS. NDI имената не се променят.

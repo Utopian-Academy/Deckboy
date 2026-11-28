@@ -5485,3 +5485,11 @@ This computer's settings	這台電腦的設定
 desk settings reset; the show is not changed	控制台設定已重設；演出未變更
 reset desk settings? the show is not changed: press again	重設控制台設定？演出不會變更：請再按一次
 Theme, language, sounds and scale are this computer's: a show never changes them.	主題、語言、聲音和縮放屬於這台電腦：演出絕不會變更它們。
+Desk name	控制台名稱
+THIS DESK	此控制台
+not set (Deckboy)	未設定 (Deckboy)
+this desk is now {1}	此控制台目前為 {1}
+desk name cleared: Deckboy	控制台名稱已清除：Deckboy
+the name other machines see; empty = Deckboy	其他機器看到的名稱；空白 = Deckboy
+the name other machines see for this computer	其他機器看到的這台電腦的名稱
+Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	用於 NMOS、OSC 查詢、電話和網頁、FOLLOW 和 STATUS。NDI 名稱不變。

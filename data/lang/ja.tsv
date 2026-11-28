@@ -5489,3 +5489,11 @@ This computer's settings	このコンピューターの設定
 desk settings reset; the show is not changed	操作卓の設定をリセットしました。ショーは変更されていません
 reset desk settings? the show is not changed: press again	操作卓の設定をリセットしますか? ショーは変更されません: もう一度押してください
 Theme, language, sounds and scale are this computer's: a show never changes them.	テーマ、言語、サウンド、拡大率はこのコンピューターのものです。ショーで変わることはありません。
+Desk name	操作卓名
+THIS DESK	この操作卓
+not set (Deckboy)	未設定 (Deckboy)
+this desk is now {1}	この操作卓は現在 {1} です
+desk name cleared: Deckboy	操作卓名を消去しました: Deckboy
+the name other machines see; empty = Deckboy	他のマシンに表示される名前。空=Deckboy
+the name other machines see for this computer	他のマシンに表示されるこのコンピューターの名前
+Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	NMOS、OSCクエリ、電話とWebページ、FOLLOW、STATUSで使われます。NDI名は変わりません。

@@ -5469,3 +5469,11 @@ This computer's settings	Cài đặt của máy này
 desk settings reset; the show is not changed	đã đặt lại cài đặt bàn; show không bị đổi
 reset desk settings? the show is not changed: press again	đặt lại cài đặt bàn? show không bị đổi: nhấn lại
 Theme, language, sounds and scale are this computer's: a show never changes them.	Giao diện màu, ngôn ngữ, âm thanh và tỷ lệ là của máy này: show không bao giờ đổi chúng.
+Desk name	Tên bàn
+THIS DESK	BÀN NÀY
+not set (Deckboy)	chưa đặt (Deckboy)
+this desk is now {1}	bàn này hiện tại là {1}
+desk name cleared: Deckboy	đã xóa tên bàn: Deckboy
+the name other machines see; empty = Deckboy	tên mà các máy khác thấy; trống = Deckboy
+the name other machines see for this computer	tên của máy này mà các máy khác thấy
+Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Dùng cho NMOS, OSC Query, điện thoại và trang web, FOLLOW và STATUS. Tên NDI không thay đổi.

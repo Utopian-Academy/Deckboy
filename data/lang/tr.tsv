@@ -5477,3 +5477,11 @@ This computer's settings	Bu bilgisayarın ayarları
 desk settings reset; the show is not changed	masa ayarları sıfırlandı; gösteri değişmedi
 reset desk settings? the show is not changed: press again	masa ayarları sıfırlansın mı? gösteri değişmez: tekrar bas
 Theme, language, sounds and scale are this computer's: a show never changes them.	Tema, dil, sesler ve ölçek bu bilgisayara aittir: gösteri bunları asla değiştirmez.
+Desk name	Masa adı
+THIS DESK	BU OPERATÖR
+not set (Deckboy)	ayarlanmadı (Deckboy)
+this desk is now {1}	bu operatör şimdi {1}
+desk name cleared: Deckboy	masa adı temizlendi: Deckboy
+the name other machines see; empty = Deckboy	diğer makinelerin gördüğü ad; boş = Deckboy
+the name other machines see for this computer	diğer makinelerin bu bilgisayar için gördüğü ad
+Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	NMOS, OSC sorgusu, telefon ve web sayfaları, FOLLOW ve STATUS tarafından kullanılır. NDI adları değişmez.

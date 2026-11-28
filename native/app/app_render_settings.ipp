@@ -2433,7 +2433,9 @@
       // card here is ever found to drift the way that one did.
       // Two columns of about the same height: the remote and sync cards on the
       // left; the integrations, the browser-facing cards and the patch on the right.
-      const int leftNeeded = remoteH + oscH + vmixH + nmcH + notesH + 4 * kCardGap;
+      // THIS DESK: the name row and the line saying where it is used.
+      const int thisDeskH = stackH({sRowH, sLineH});
+      const int leftNeeded = thisDeskH + remoteH + oscH + vmixH + nmcH + notesH + 5 * kCardGap;
       // The fixture patch: a row a fixture, the ADD row and a note.
       const int fixturesH = stackH({sLineH, sRowH, sRowH}) +
                             static_cast<int>(project_.fixtures.size()) * (sRowH + sGap);
@@ -2456,6 +2458,8 @@
       const std::size_t networkButtonStart = settingsBtns_.size();
 
       int leftY = leftCol.y;
+      SDL_Rect thisDeskRect {leftCol.x, leftY, leftCol.w, thisDeskH};
+      leftY += thisDeskRect.h + kCardGap;
       SDL_Rect remoteRect {leftCol.x, leftY, leftCol.w, remoteH};
       leftY += remoteRect.h + kCardGap;
       SDL_Rect oscRect {leftCol.x, leftY, leftCol.w, oscH};
@@ -2477,6 +2481,24 @@
 
       const int netLineH = sLineH;
 
+      // THIS DESK (James 2026-11-28): one name for this computer on the
+      // network. A desk setting, so a show never brings one with it.
+      drawCard(thisDeskRect, "THIS DESK", "the name other machines see for this computer");
+      {
+        const int tdX = cardBodyX(thisDeskRect);
+        const int tdW = cardBodyW(thisDeskRect);
+        int tdY = cardBodyY(thisDeskRect);
+        const bool named = !project_.deskName.empty();
+        SDL_Rect nameRow = settingsRow(tdX, tdW, tdY, sRowH, "Desk name", sGap);
+        drawSettingsStateFill(nameRow, named);
+        drawCenteredTextSafe(controlRenderer_, fontSmall_, nameRow,
+                             named ? project_.deskName : std::string("not set (Deckboy)"),
+                             settingsStateInk(named));
+        settingsBtns_.push_back({nameRow, kSettingsActionDeskNamePrompt, "desk_name"});
+        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect{tdX, tdY, tdW, sLineH},
+                     "Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.",
+                     pal.inkSoft);
+      }
       drawCard(remoteRect, "REMOTE CONTROL", "Companion / OSC ingress and HyperDeck emulation");
       // Three questions, three rows, and the running state underneath them.
       // The controls used to sit on the LEFT with a sentence of explanation to
@@ -6644,6 +6666,14 @@
   // if-else-if chain short enough for MSVC's block-nesting limit.
   void handleSettingsClickPart3(const SettingsButton& sb) {
     if (handleMotionSettingsAction(sb.action, sb.rect)) return;
+    if (sb.action == kSettingsActionDeskNamePrompt) {   // Network > THIS DESK
+      settingsOpen_ = false;
+      openInlineTextEditor("settings.desk_name", "Desk name",
+                           "the name other machines see; empty = Deckboy",
+                           project_.deskName,
+                           [this](const std::string& value) { setDeskName(value); });
+      return;
+    }
     if (sb.action == kSettingsActionOpenScreens) {
       setScreensVisible(true);
       return;

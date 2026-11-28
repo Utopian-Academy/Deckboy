@@ -9021,6 +9021,7 @@ class App {
   static constexpr int kSettingsActionDefaultsSave = 735;
   static constexpr int kSettingsActionDefaultsReset = 737;
   static constexpr int kSettingsActionDeskSettingsReset = 60509;   // RESET DESK SETTINGS, same card
+  static constexpr int kSettingsActionDeskNamePrompt = 60510;      // Network > THIS DESK
   // OUTPUT LIMITER card (Settings > Audio): 736, 738 and 739 came free when the
   // encoder rows moved to 1540+. audit_actions.py check 4 is what says so.
   static constexpr int kSettingsActionOutputLimiterToggle = 736;
@@ -10948,6 +10949,12 @@ class App {
   bool nmosLocalOnlyBlocked_ = false;
   bool nmosLastEnabled_ = false;
   bool nmosLastAllowRemote_ = false;
+  std::string nmosLastLabel_;
+  // THIS DESK'S NAME for the server threads (OSC Query, the web pages), which
+  // never read Project: the main loop copies it here (serviceDeskSettings).
+  mutable std::mutex deskNameSharedMutex_;
+  std::string deskNameShared_;
+  std::string deskNameSharedSeen_;   // main thread only: what was last copied
   int nmosLastPort_ = 0;
   std::string nmosLastRegistry_;
   std::mutex nmosPatchMutex_;

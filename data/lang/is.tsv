@@ -5480,3 +5480,11 @@ This computer's settings	Stillingar þessarar tölvu
 desk settings reset; the show is not changed	stillingar stjórnborðs endurstilltar; sýningunni er ekki breytt
 reset desk settings? the show is not changed: press again	endurstilla stillingar stjórnborðs? sýningunni er ekki breytt: ýttu aftur
 Theme, language, sounds and scale are this computer's: a show never changes them.	Þema, tungumál, hljóð og kvarði tilheyra þessari tölvu: sýning breytir þeim aldrei.
+Desk name	Heiti stjórnborðs
+THIS DESK	ÞETTA STJÓRNBORÐ
+not set (Deckboy)	ekki stillt (Deckboy)
+this desk is now {1}	þetta stjórnborð er núna {1}
+desk name cleared: Deckboy	heiti stjórnborðs hreinsað: Deckboy
+the name other machines see; empty = Deckboy	heitið sem aðrar vélar sjá; tómt = Deckboy
+the name other machines see for this computer	heitið sem aðrar vélar sjá fyrir þessa tölvu
+Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Notað af NMOS, OSC-fyrirspurn, símanum og vefsíðum, FOLLOW og STATUS. NDI-heiti breytast ekki.

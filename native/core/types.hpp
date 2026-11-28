@@ -3062,6 +3062,12 @@ struct Project {
   // nobody asked it to. Checking never installs anything -- see
   // checkForUpdateAsync.
   bool updateCheckEnabled = false;
+  // THIS DESK'S NAME (James 2026-11-28): the name other machines see for this
+  // computer -- NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS.
+  // A desk setting (isDeskSettingKey). Empty = every surface keeps the name
+  // it had before ("Deckboy", the computer's name for FOLLOW). NDI names never
+  // follow it: switchers route by them.
+  std::string deskName;
   // SYNC: this desk leads other machines (Pockets, Minis, a backup desk) that
   // connect and FOLLOW it. Saved with the show so a restarted desk leads again.
   bool syncLead = false;

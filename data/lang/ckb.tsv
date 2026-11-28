@@ -5488,3 +5488,11 @@ This computer's settings	ڕێکخستنەکانی ئەم کۆمپیوتەرە
 desk settings reset; the show is not changed	ڕێکخستنەکانی مێزی کۆنترۆڵ ڕێکخرانەوە؛ نمایشەکە نەگۆڕدرا
 reset desk settings? the show is not changed: press again	ڕێکخستنەکانی مێزی کۆنترۆڵ ڕێکبخرێنەوە؟ نمایشەکە ناگۆڕدرێت: دووبارە دابگرە
 Theme, language, sounds and scale are this computer's: a show never changes them.	ڕووکار، زمان، دەنگەکان و پێوەر هی ئەم کۆمپیوتەرەن: نمایش هەرگیز نایانگۆڕێت.
+Desk name	ناوی مێزی کۆنترۆڵ
+THIS DESK	ئەم مێزی کۆنترۆڵە
+not set (Deckboy)	دیاری نەکراو (Deckboy)
+this desk is now {1}	ئەم مێزی کۆنترۆڵە ئێستا {1}
+desk name cleared: Deckboy	ناوی مێزی کۆنترۆڵ سڕایەوە: Deckboy
+the name other machines see; empty = Deckboy	ئەو ناوەی ئامێرەکانی تر دەیبینن؛ بەتاڵ = Deckboy
+the name other machines see for this computer	ئەو ناوەی ئامێرەکانی تر بۆ ئەم کۆمپیوتەرە دەیبینن
+Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	لەلایەن NMOS، پرسیاری OSC، تەلەفۆنەکە و پەڕەکانی وێب، FOLLOW و STATUS بەکاردێت. ناوەکانی NDI ناگۆڕێن.

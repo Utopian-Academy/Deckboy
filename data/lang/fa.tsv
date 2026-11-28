@@ -5502,3 +5502,11 @@ This computer's settings	تنظیمات این رایانه
 desk settings reset; the show is not changed	تنظیمات اپراتور بازنشانی شد؛ نمایش تغییر نکرد
 reset desk settings? the show is not changed: press again	تنظیمات اپراتور بازنشانی شود؟ نمایش تغییر نمی‌کند: دوباره فشار دهید
 Theme, language, sounds and scale are this computer's: a show never changes them.	پوسته، زبان، جلوه‌های صوتی و مقیاس مال این رایانه‌اند: هیچ نمایشی آن‌ها را تغییر نمی‌دهد.
+Desk name	نام اپراتور
+THIS DESK	این اپراتور
+not set (Deckboy)	تنظیم نشده (Deckboy)
+this desk is now {1}	این اپراتور اکنون {1} است
+desk name cleared: Deckboy	نام اپراتور پاک شد: Deckboy
+the name other machines see; empty = Deckboy	نامی که دستگاه‌های دیگر می‌بینند؛ خالی = Deckboy
+the name other machines see for this computer	نامی که دستگاه‌های دیگر برای این رایانه می‌بینند
+Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	مورد استفادهٔ NMOS، پرس‌وجوی OSC، تلفن و صفحه‌های وب، FOLLOW و STATUS. نام‌های NDI تغییر نمی‌کنند.

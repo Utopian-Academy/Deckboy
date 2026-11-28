@@ -5415,3 +5415,11 @@ This computer's settings	Instellingen van deze computer
 desk settings reset; the show is not changed	tafelinstellingen gereset; de show is niet gewijzigd
 reset desk settings? the show is not changed: press again	tafelinstellingen resetten? de show verandert niet: druk nogmaals
 Theme, language, sounds and scale are this computer's: a show never changes them.	Thema, taal, geluiden en schaal horen bij deze computer: een show verandert ze nooit.
+Desk name	Tafelnaam
+THIS DESK	DEZE REGIETAFEL
+not set (Deckboy)	niet ingesteld (Deckboy)
+this desk is now {1}	deze regietafel heet nu {1}
+desk name cleared: Deckboy	tafelnaam gewist: Deckboy
+the name other machines see; empty = Deckboy	de naam die andere machines zien; leeg = Deckboy
+the name other machines see for this computer	de naam die andere machines voor deze computer zien
+Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Gebruikt door NMOS, OSC-query, de telefoon en webpagina's, FOLLOW en STATUS. NDI-namen veranderen niet.
