@@ -72,7 +72,7 @@
     if (isLive) {
       const MediaEngine* engine = mediaEngineForDeck(deckIndex);
       if (engine && engine->duration() > 0.0) {
-        remStr = "-" + formatSeconds(std::max(0.0, engine->duration() - engine->position()));
+        remStr = "-" + formatSeconds(engine->roomSecondsLeft());
         int remTextW = 0, remTextH = 0;
         textSizeShown(fontMono_, remStr.c_str(), remStr.size(), &remTextW, &remTextH);
         // +12 for the badge fill and drawCenteredTextSafe's inset — measuring
@@ -2792,7 +2792,7 @@
     if (isLive) {
       const MediaEngine* engine = mediaEngineForDeck(deckIndex);
       if (engine && engine->duration() > 0.0) {
-        double remaining = std::max(0.0, engine->duration() - engine->position());
+        double remaining = engine->roomSecondsLeft();
         std::string remStr = "-" + formatSeconds(remaining);
         int remTextW = 0, remTextH = 0;
         textSizeShown(fontMono_, remStr.c_str(), remStr.size(), &remTextW, &remTextH);

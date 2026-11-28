@@ -9041,7 +9041,7 @@ class Pocket {
     if (showRemaining_ && active_ >= 0) {
       const Cue& c = cues_[static_cast<std::size_t>(active_)];
       if (cueHasTimeline(c)) {
-        const double left = std::max(0.0, cueOut(c) - engine_->position());
+        const double left = engine_->roomSecondsLeft(cueOut(c), engine_->position());
         const int whole = static_cast<int>(std::ceil(left));
         char t[24];
         std::snprintf(t, sizeof t, "-%d:%02d", whole / 60, whole % 60);

@@ -803,6 +803,8 @@
            << "\"settingsOpen\":" << (settingsOpen_ ? "true" : "false") << ","
            << "\"outputChipRect\":[" << outputBadgeRect_.x << "," << outputBadgeRect_.y << ","
            << outputBadgeRect_.w << "," << outputBadgeRect_.h << "],"
+           << "\"spokenChipRect\":[" << spokenBadgeRect_.x << "," << spokenBadgeRect_.y << ","
+           << spokenBadgeRect_.w << "," << spokenBadgeRect_.h << "],"
            // The monitor's picture and the focused playlist's first row, for
            // the check that drags a cue onto the monitor (Surf).
            << "\"monitorRect\":[" << warpMonitorInner_.x << "," << warpMonitorInner_.y << ","

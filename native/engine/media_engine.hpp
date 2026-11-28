@@ -325,6 +325,19 @@ class MediaEngine {
   // tape machine does. Main thread. Back to 1x for every new cue.
   void setTapeSpeed(double speed);
   double tapeSpeed() const { return userTapeSpeed_; }
+  // How many seconds of the file play in one second of the room: the cue's
+  // speed (Cue::playbackSpeed) times the tape speed (with lock-to-screen's
+  // trim). position() and duration() are FILE seconds; divide by this for
+  // the time left that a person hears (the spoken countdown).
+  double playbackRate() const { return playbackSpeed_ * tapeSpeed_; }
+  // Room seconds from `filePosition` to the file second `fileEnd`. Every
+  // "time left" a person reads or hears goes through this, so a cue at 2x
+  // counts down at the speed of the clock on the wall.
+  double roomSecondsLeft(double fileEnd, double filePosition) const {
+    const double rate = playbackRate() > 0.0 ? playbackRate() : 1.0;
+    return std::max(0.0, fileEnd - filePosition) / rate;
+  }
+  double roomSecondsLeft() const { return roomSecondsLeft(duration(), position()); }
   // LOCK TO THE SCREEN (Cue::lockToScreen): the speed trim in use, 1.0 when
   // the cue is not locked or the screen is not within reach; and how many
   // frames the scheduler has skipped (a missed refresh, or a clip faster than

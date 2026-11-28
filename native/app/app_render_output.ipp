@@ -1713,7 +1713,7 @@
           const double dur = rt->mediaEngine->duration();
           left = "elapsed  " + formatSeconds(pos);
           if (dur > 0.0) {
-            right = "remaining  " + formatSeconds(std::max(0.0, dur - pos));
+            right = "remaining  " + formatSeconds(rt->mediaEngine->roomSecondsLeft(dur, pos));
           }
         }
       }

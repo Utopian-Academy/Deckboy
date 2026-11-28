@@ -625,6 +625,9 @@ add_executable(deckboy-native
   # Pick a colour from anywhere on screen. Windows and Linux (libX11 and
   # libdbus opened at run time); the Mac's half is screen_colour_mac.mm.
   native/platform/screen_colour.cpp
+  # The computer's own speech voices, rendered to samples for the spoken
+  # countdown: SAPI, AVSpeechSynthesizer, espeak-ng (platform/system_voice.hpp).
+  native/platform/system_voice.cpp
   # ST 2110-20 sender: plain sockets only, no SDK, so it compiles unconditionally
   # on every platform (same reasoning as decklink.cpp above — a feature-guarded
   # translation unit whose symbols are referenced unguarded breaks the link).
@@ -830,14 +833,17 @@ if(APPLE)
   target_sources(deckboy-native PRIVATE native/platform/screen_colour_mac.mm)
   set_source_files_properties(native/platform/screen_colour_mac.mm
     PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
-  deckboy_target_link_frameworks(deckboy-native CoreAudio)
+  target_sources(deckboy-native PRIVATE native/platform/system_voice_mac.mm)
+  set_source_files_properties(native/platform/system_voice_mac.mm
+    PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+  deckboy_target_link_frameworks(deckboy-native CoreAudio AVFoundation)
 endif()
 
 if(WIN32)
   # WindowsApp.lib is the WinRT entry point. It is here for Windows.Data.Pdf,
   # which renders imported slide decks -- the same engine Edge uses, so a PDF
   # needs no bundled rasteriser and no third-party licence.
-  target_link_libraries(deckboy-native PRIVATE windowsapp)
+  target_link_libraries(deckboy-native PRIVATE windowsapp sapi ole32)
   set_target_properties(deckboy-native PROPERTIES WIN32_EXECUTABLE TRUE)
   # 16 MB main-thread stack, like the 8 MB macOS and Linux give by default.
   # Windows' 1 MB held about five nested remote commands (~195 KB each), so a
@@ -1508,6 +1514,35 @@ if(BUILD_TESTING)
     target_compile_options(deckboy-voice-check PRIVATE -Wall -Wextra -Wshadow -Werror)
   endif()
   add_test(NAME voice COMMAND deckboy-voice-check)
+  # The computer's own voices, rendered offline: no output device is opened.
+  # A machine with no voices passes; a voice that is listed must speak.
+  add_executable(deckboy-system-voice-check tools/system_voice_check.cpp
+    native/platform/system_voice.cpp)
+  target_include_directories(deckboy-system-voice-check PRIVATE native)
+  target_link_libraries(deckboy-system-voice-check PRIVATE Threads::Threads)
+  if(APPLE)
+    target_sources(deckboy-system-voice-check PRIVATE native/platform/system_voice_mac.mm)
+    deckboy_target_link_frameworks(deckboy-system-voice-check AVFoundation)
+  endif()
+  if(WIN32)
+    target_link_libraries(deckboy-system-voice-check PRIVATE sapi ole32)
+    target_compile_definitions(deckboy-system-voice-check PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+  endif()
+  if(MSVC)
+    target_compile_options(deckboy-system-voice-check PRIVATE /W4 /WX)
+  else()
+    target_compile_options(deckboy-system-voice-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+  endif()
+  add_test(NAME system_voice COMMAND deckboy-system-voice-check)
+  set_tests_properties(system_voice PROPERTIES TIMEOUT 180)
+  add_executable(deckboy-spoken-countdown-check tools/spoken_countdown_check.cpp)
+  target_include_directories(deckboy-spoken-countdown-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-spoken-countdown-check PRIVATE /W4 /WX)
+  else()
+    target_compile_options(deckboy-spoken-countdown-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+  endif()
+  add_test(NAME spoken_countdown COMMAND deckboy-spoken-countdown-check)
   # translate(): the rules for strings built at run time, and format().
   add_executable(deckboy-i18n-check tools/i18n_check.cpp native/core/i18n.cpp)
   target_include_directories(deckboy-i18n-check PRIVATE native)

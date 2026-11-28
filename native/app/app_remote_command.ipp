@@ -6949,6 +6949,10 @@
       handleMotionCommand(parts);
       return;
     }
+    if (command == "SPOKEN") {
+      handleSpokenCommand(parts);
+      return;
+    }
     if (command == "MASK") {
       handleMaskCommand(parts);
       return;

@@ -1854,7 +1854,7 @@
     };
     double engDuration = engine ? engine->duration() : 0.0;
     double engPosition = engine ? engine->position() : 0.0;
-    double remaining = engDuration > 0.0 ? std::max(0.0, engDuration - engPosition) : 0.0;
+    double remaining = engDuration > 0.0 ? engine->roomSecondsLeft(engDuration, engPosition) : 0.0;
     bool countdownActive = activeCue && engDuration > 0.0;
     bool liveDeleteWarnActive =
       pendingLiveDeleteConfirmDeckIndex_ == project_.focusedDeckIndex &&
@@ -2799,8 +2799,11 @@
         telemetryDeckIndex = std::clamp(project_.outputs[focOutIdx].hostDeckIndex,
                                         0, std::max(0, static_cast<int>(project_.decks.size()) - 1));
       }
-      std::array<std::string, 3> telemetryLabels {
+      // SPOKEN sits beside OUTPUT (James 2026-11-28): the spoken countdown's
+      // quick ON/OFF, set up in Settings > Audio (app_spoken_countdown.ipp).
+      std::array<std::string, 4> telemetryLabels {
         programMonitorOutputTelemetryLabel(focOutIdx),
+        std::string(spokenSettings().on ? "SPOKEN ON" : "SPOKEN OFF"),
         programMonitorDecodeTelemetryLabel(telemetryDeckIndex),
         programMonitorStreamTelemetryLabel(focOutIdx),
       };
@@ -2862,6 +2865,7 @@
       int availableTelemetryW = std::max(0, telemetryRightLimit - badgeX);
       int telemetryCount = 0;
       outputBadgeRect_ = SDL_Rect {};
+      spokenBadgeRect_ = SDL_Rect {};
       if (availableTelemetryW >= kTelemetryBadgeMinW) {
         telemetryCount = std::min<int>(
           static_cast<int>(telemetryLabels.size()),
@@ -2948,6 +2952,14 @@
                              : focusedOutput().enabled
                                ? "Click to turn off, or open Video Outputs"
                                : "Click to turn the output on",
+                           badge.x + badge.w / 2, badge.y + badge.h, true);
+            }
+          }
+          if (ti == 1) {
+            spokenBadgeRect_ = badge;
+            if (pointInRect(mouseX_, mouseY_, badge)) {
+              drawHoverTip(spokenSettings().on ? "Click to stop saying the time left"
+                                               : "Click to say the time left aloud (set it up in Settings > Audio)",
                            badge.x + badge.w / 2, badge.y + badge.h, true);
             }
           }

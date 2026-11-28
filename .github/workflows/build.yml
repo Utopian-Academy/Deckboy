@@ -291,6 +291,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # espeak-ng: the spoken countdown's system voices on Linux. Without it
+      # CTest system_voice and check_spoken_countdown pass with nothing tested.
       - name: Install base dependencies
         run: |
           sudo apt-get update
@@ -305,7 +307,7 @@ jobs:
             libasound2-dev libpulse-dev libudev-dev libdrm-dev libgbm-dev \
             libxss-dev libxfixes-dev libxinerama-dev libxtst-dev \
             libdbus-1-dev libibus-1.0-dev libgles2-mesa-dev libdecor-0-dev xvfb \
-            poppler-utils
+            poppler-utils espeak-ng
 
       # 22.04 defaults to gcc-11, which is short of C++20. gcc-12 is in the
       # distro's own archive, so the C++ runtime stays the one 22.04 ships --
@@ -575,6 +577,13 @@ jobs:
       - name: A still of a video's frame
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_still_frame.py --exe ./build/Deckboy
+
+      # The spoken countdown: the SPOKEN chip, each number said once as the
+      # time left passes it, a seek and a pause, TRY, the setup kept with the
+      # computer across a restart.
+      - name: The spoken countdown
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_spoken_countdown.py --exe ./build/Deckboy
 
       # Removing playlist 2 of 4 while all play: only it stops, the others
       # carry on (playheads, names, the output on playlist 4, a recording's
@@ -1802,6 +1811,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "the Colour cue failed" }
           python tools/check_still_frame.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "a still of a video's frame failed" }
+          python tools/check_spoken_countdown.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "the spoken countdown failed" }
           python tools/check_audio_patch.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "named outputs and the patch failed" }
           python tools/check_tape_speed.py --exe build\Release\Deckboy.exe

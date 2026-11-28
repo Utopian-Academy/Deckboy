@@ -108,6 +108,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/captioning.hpp"
 #include "core/live_captions.hpp"
 #include "core/vocal_tract.hpp"
+#include "core/spoken_countdown.hpp"
 #include "core/hdr_to_sdr.hpp"
 #include "core/test_card.hpp"
 #include "core/system_browser.hpp"
@@ -162,6 +163,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "platform/browser.hpp"
 #include "platform/pdf_import.hpp"
 #include "platform/screen_colour.hpp"
+#include "platform/system_voice.hpp"
 #include "core/named_colours.hpp"
 #include "core/system_fonts.hpp"
 #include "platform/decklink.hpp"
@@ -2747,6 +2749,7 @@ class App {
       uiAudioStream_ = nullptr;
     }
     closeLfoInput();
+    closeSpokenStream();
     if (songStream_) {
       SDL_DestroyAudioStream(songStream_);
       songStream_ = nullptr;
@@ -4108,6 +4111,7 @@ class App {
   // The mask editor: its inspector rows need InspectorCtx, declared just above.
 #include "app/app_mask_editor.ipp"
 #include "app/app_motion.ipp"
+#include "app/app_spoken_countdown.ipp"
 #include "app/app_draw.ipp"
 #include "app/app_render_file.ipp"
 #include "app/app_slices.ipp"
@@ -8955,6 +8959,16 @@ class App {
   static constexpr int kSettingsActionPhoneLeadOn = 60399;
   static constexpr int kSettingsActionPhonePlaysBase = 60400;      // 60400-60431, one per phone row
   static constexpr int kSettingsActionPhoneIdentifyBase = 60432;   // 60432-60463
+  // The spoken countdown card (Settings > Audio, app_spoken_countdown.ipp).
+  static constexpr int kSettingsActionSpokenToggle = 60500;
+  static constexpr int kSettingsActionSpokenVoice = 60501;
+  static constexpr int kSettingsActionSpokenDevice = 60502;
+  static constexpr int kSettingsActionSpokenVolume = 60503;
+  static constexpr int kSettingsActionSpokenNumbers = 60504;
+  static constexpr int kSettingsActionSpokenTry = 60505;
+  static constexpr int kSettingsActionSpokenPitch = 60506;
+  static constexpr int kSettingsActionSpokenSize = 60507;
+  static constexpr int kSettingsActionSpokenBreath = 60508;
   static constexpr int kMaxPhoneRows = 32;
   // The MIDI map page (app_midi_map.ipp). 1100-1179: the page's controls,
   // then one per visible table row from kSettingsActionMidiMapRowBase.
@@ -9962,6 +9976,7 @@ class App {
   std::vector<SDL_Rect> multiviewFaderRects_;
   std::vector<SDL_Rect> multiviewChipRects_;   // each window's "..." menu, by window
   SDL_Rect multiviewBtnRect_ {};
+  SDL_Rect spokenBadgeRect_ {};   // the SPOKEN chip beside it: the spoken countdown on/off
   SDL_Rect outputBadgeRect_ {};   // the OUTPUT chip in the programme header: a switch
 
   SDL_Texture* controlPreviewTex_ = nullptr;

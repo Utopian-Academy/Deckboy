@@ -502,6 +502,10 @@
       handleOutputBadgeClick();
       return;
     }
+    if (spokenBadgeRect_.w > 0 && pointInRect(x, y, spokenBadgeRect_)) {
+      setSpokenOn(!spokenSettings().on);
+      return;
+    }
 
     // ── THE MULTIVIEW ───────────────────────────────────────────────────
     //

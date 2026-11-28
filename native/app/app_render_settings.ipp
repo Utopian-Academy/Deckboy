@@ -2282,6 +2282,56 @@
                      : bypassed  ? std::string("bypassed: nothing here is processed or limited")
                                  : std::string("headphones, desk sounds and LTC stay out of it"),
                      bypassed ? paletteNotice(true).border : soft);
+
+        // SPOKEN COUNTDOWN (app_spoken_countdown.ipp): kept with this
+        // machine, not the show. Its quick ON/OFF is also the SPOKEN chip
+        // beside OUTPUT over the monitor.
+        {
+          auto& sc = spokenSettings();
+          const bool custom = sc.voice == "CUSTOM";
+          const int spokenH = custom ? stackH({sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sLineH})
+                                     : stackH({sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sLineH});
+          SDL_Rect spokenRect {rightX, limitRect.y + limitRect.h + uiScaled(10), rightW, spokenH};
+          drawCard(spokenRect, "SPOKEN COUNTDOWN", "the time left, said aloud; kept with this computer");
+          audioColumnsBottom = std::max(audioColumnsBottom, spokenRect.y + spokenRect.h);
+          const int sx = cardBodyX(spokenRect);
+          const int sw = cardBodyW(spokenRect);
+          int sy = cardBodyY(spokenRect);
+          SDL_Rect onBtn = settingsRow(sx, sw, sy, sRowH, "Spoken countdown", sGap);
+          drawPillToggle(onBtn, sc.on, "ON", "OFF");
+          settingsBtns_.push_back({onBtn, kSettingsActionSpokenToggle, "spoken_on"});
+          SDL_Rect voiceBtn = settingsRow(sx, sw, sy, sRowH, "Voice", sGap);
+          // A computer voice is saved by its id (a registry path on Windows);
+          // the list gives its name, so it is asked for as soon as one shows.
+          if (deckboy::countdown::isSystemVoice(sc.voice)) listSpokenSystemVoices();
+          drawUIValueControl(voiceBtn, spokenVoiceLabel());
+          settingsBtns_.push_back({voiceBtn, kSettingsActionSpokenVoice, "spoken_voice"});
+          if (custom) {
+            SDL_Rect pitchBtn = settingsRow(sx, sw, sy, sRowH, "Pitch", sGap);
+            drawUIValueControl(pitchBtn, std::to_string(static_cast<int>(std::lround(sc.pitchHz))) + " Hz");
+            settingsBtns_.push_back({pitchBtn, kSettingsActionSpokenPitch, "spoken_pitch"});
+            SDL_Rect sizeBtn = settingsRow(sx, sw, sy, sRowH, "Size", sGap);
+            drawUIValueControl(sizeBtn, fmtFloat(sc.size, 2));
+            settingsBtns_.push_back({sizeBtn, kSettingsActionSpokenSize, "spoken_size"});
+            SDL_Rect breathBtn = settingsRow(sx, sw, sy, sRowH, "Breath", sGap);
+            drawUIValueControl(breathBtn, std::to_string(static_cast<int>(std::lround(sc.breath * 100.0))) + "%");
+            settingsBtns_.push_back({breathBtn, kSettingsActionSpokenBreath, "spoken_breath"});
+          }
+          SDL_Rect spokenDevBtn = settingsRow(sx, sw, sy, sRowH, "Device", sGap);
+          drawUIValueControl(spokenDevBtn, sc.device.empty() ? std::string("(system default)") : sc.device);
+          settingsBtns_.push_back({spokenDevBtn, kSettingsActionSpokenDevice, "spoken_device"});
+          SDL_Rect volBtn = settingsRow(sx, sw, sy, sRowH, "Volume", sGap);
+          drawUIValueControl(volBtn, std::to_string(sc.volume) + "%");
+          settingsBtns_.push_back({volBtn, kSettingsActionSpokenVolume, "spoken_volume"});
+          SDL_Rect numBtn = settingsRow(sx, sw, sy, sRowH, "Numbers", sGap);
+          drawUIValueControl(numBtn, sc.numbers.empty() ? std::string("none")
+                                                        : deckboy::countdown::numbersText(sc.numbers));
+          settingsBtns_.push_back({numBtn, kSettingsActionSpokenNumbers, "spoken_numbers"});
+          SDL_Rect tryBtn = settingsRow(sx, sw, sy, sRowH, "Try it", sGap);
+          drawUIValueControl(tryBtn, "SAY 3 2 1");
+          settingsBtns_.push_back({tryBtn, kSettingsActionSpokenTry, "spoken_try"});
+          drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {sx, sy, sw, sLineH}, spokenStatusText(), soft);
+        }
       }
 
       // ── OUTPUTS AND THE PATCH ───────────────────────────────────────────
@@ -7261,6 +7311,8 @@
                          markProjectDirty();
                        } catch (...) {}
                      });
+      } else if (handleSpokenSettingsClick(sb.action, sb.rect)) {
+        // the spoken countdown card (app_spoken_countdown.ipp)
       } else if (sb.action == kSettingsActionSt2110Toggle) {
         OutputTarget& output = focusedOutputMutable();
         output.st2110Enabled = !output.st2110Enabled;
