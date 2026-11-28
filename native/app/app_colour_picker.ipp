@@ -55,6 +55,9 @@
   };
   ColourPickerState colourPicker_;
   std::vector<std::uint32_t> recentColours_;   // this session's picks, newest first
+  // The colour each Colour cue was last drawn with, by cue id (app_update.ipp):
+  // a still pattern is drawn once, so a change has to ask for a redraw.
+  std::unordered_map<std::string, std::array<double, 3>> colourFillDrawn_;
   std::vector<deckboy::colours::LibraryColour> colourLibraries_;
 
   enum ColourPickerHit {

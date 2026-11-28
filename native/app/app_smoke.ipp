@@ -2946,7 +2946,7 @@
           // Moire fields went in, only two of five checks were bumped, and the
           // other three trimmed nothing but Moire -- passing without testing
           // the show they were named for.
-          constexpr int kAfterTrackerFields = 76;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one)
+          constexpr int kAfterTrackerFields = 77;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one), a Colour cue's colour (one)
           // A show from immediately before the fixture patch (one tail field
           // fewer) keeps its mic channel and has no fixture levels.
           {
@@ -3117,6 +3117,32 @@
           expect(same, "a Surf keeps its waves, wind, sky, beach and what it throws in");
           fs::remove(surfPath);
         }
+        // A Colour cue keeps its colour and the oscillator on its hue (the
+        // field after Surf's, and Cue::paramLfo).
+        {
+          Project fillShow;
+          fillShow.decks.emplace_back();
+          Cue fc;
+          fc.kind = CueKind::Pattern;
+          fc.path = "pattern://colour-fill";
+          fc.colourFill.hue = 287.5;
+          fc.colourFill.saturation = 0.42;
+          fc.colourFill.brightness = 0.66;
+          fc.paramLfo[static_cast<int>(deckboy::params::NumericParam::ColourHue)].on = true;
+          fillShow.decks[0].cues.push_back(fc);
+          const fs::path fillPath = smokeDir / "deckboy-smoke-colour-fill.deckboy";
+          const bool saved = saveProject(fillPath, fillShow);
+          const Project fillBack = loadProject(fillPath);
+          bool same = saved && !fillBack.decks.empty() && fillBack.decks[0].cues.size() == 1;
+          if (same) {
+            const Cue& back = fillBack.decks[0].cues[0];
+            const auto lfo = back.paramLfo.find(static_cast<int>(deckboy::params::NumericParam::ColourHue));
+            same = std::fabs(back.colourFill.hue - 287.5) < 1e-6 && std::fabs(back.colourFill.saturation - 0.42) < 1e-6 &&
+                   std::fabs(back.colourFill.brightness - 0.66) < 1e-6 && lfo != back.paramLfo.end() && lfo->second.on;
+          }
+          expect(same, "a Colour cue keeps its hue, saturation, brightness and the oscillator on its hue");
+          fs::remove(fillPath);
+        }
         // A CUE LIST MUST NOT GROW A CONTINUE BY ITSELF. Simulated by taking
         // the file just written and cutting every field from preWaitSeconds
         // onward off each cue line, which is precisely what an older Deckboy
@@ -3130,7 +3156,7 @@
         // the spine and trimming 3 stopped reaching preWaitSeconds -- the test
         // failed loudly, which is the only reason this comment exists rather
         // than a silent hole in the backward-compatibility check.
-        constexpr int kSpineTailFields = 169;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, then a Surf, added the last four)
+        constexpr int kSpineTailFields = 170;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, then a Colour cue's colour, added the last five)
                                               // target id/deck/verb, armed, panel w/h,
                                               // fade secs/to/what/curve/stop,
                                               // fireside view, overlay lower-third

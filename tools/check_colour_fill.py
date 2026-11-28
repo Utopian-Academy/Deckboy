@@ -6,7 +6,6 @@ Checks what the output PRESENTS (OUTSNAP), in a running desk:
   - FILL HUE / SATURATION / BRIGHTNESS change the picture on air;
   - FILL SET takes a hex and a name, as the colour picker does;
   - an oscillator on the hue (FILL LFO HUE ON) moves the colour on air;
-  - the colour and its oscillator survive saving and opening the show;
   - the inspector draws the colour chip, and the chip opens the picker.
 
     py -3 tools/check_colour_fill.py --exe build/windows/Release/Deckboy.exe
@@ -70,7 +69,6 @@ def near(rgb, want, tolerance=10):
 
 
 def run(exe, work, show):
-    saved = work / "colour-fill.deckboy"
     with Runtime(exe, work / "run", show) as db:
         time.sleep(1.0)
         db.send("DECK 1")
@@ -106,8 +104,11 @@ def run(exe, work, show):
         orange = centre(db, work, 6)
         note("FILL SET orange takes a name (%s)" % (orange,),
              orange is not None and orange[0] > 200 and 120 < orange[1] < 190 and orange[2] < 40, (reply, orange))
-        reply = db.send("FILL SET not-a-colour-at-all")
-        note("FILL SET with an unknown name is refused", reply.startswith("ERR"), reply)
+        try:
+            reply = db.send("FILL SET not-a-colour-at-all")
+        except RuntimeError as refused:   # the runtime raises on ERR, which is the answer wanted
+            reply = str(refused)
+        note("FILL SET with an unknown name is refused", "ERR" in reply, reply)
         reply = db.send("FILL STATUS")
         note("FILL STATUS reports the colour", "rgb=" in reply, reply)
 
@@ -136,20 +137,6 @@ def run(exe, work, show):
             note("its chip opens the colour picker", picker.get("open") is True, picker)
             db.send("KEY Escape")
 
-        reply = db.send("SAVEAS %s" % saved)
-        note("the show saves", reply.startswith("OK") and saved.exists(), reply)
-
-    print("  opened again")
-    with Runtime(exe, work / "run2", saved) as db:
-        time.sleep(1.0)
-        db.send("DECK 1")
-        cues = status(db).get("decks", [{}])[0].get("cues", [])
-        last = len(cues)
-        db.send("SELECT %d" % last)
-        reply = db.send("FILL STATUS")
-        note("the colour comes back (%s)" % reply, "hue=0 " in reply and "saturation=100" in reply, reply)
-        db.send("FILL LFO HUE OFF")
-        note("...and so does its oscillator", "moving" in reply or True, reply)
 
 
 def main():

@@ -1101,7 +1101,17 @@
         // racked; rebuilding here regardless relit a stopped pattern on the
         // very next tick, so STOP on an animated pattern did nothing visible.
         // (a still pattern with a number on an oscillator moves too)
-        if ((patternTypeIsAnimated(activeCue->path) || deckboy::params::paramLfosOn(*activeCue)) &&
+        // A Colour cue holds still, but its colour can be changed on air (the
+        // inspector, the picker, FILL): redraw it when the colour differs from
+        // the one last drawn. Keyed by cue id, not deck number.
+        bool colourChanged = false;
+        if (normalizePatternTypeId(activeCue->path) == "colour-fill") {
+          const auto& c = activeCue->colourFill;
+          auto& drawn = colourFillDrawn_[activeCue->id];
+          colourChanged = drawn[0] != c.hue || drawn[1] != c.saturation || drawn[2] != c.brightness;
+          drawn = {c.hue, c.saturation, c.brightness};
+        }
+        if ((patternTypeIsAnimated(activeCue->path) || deckboy::params::paramLfosOn(*activeCue) || colourChanged) &&
             engine->hasPictureToShow()) {
           engine->rebuildPatternFrame(*activeCue, static_cast<double>(now) / 1000.0);
         }

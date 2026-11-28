@@ -5535,11 +5535,12 @@
       }
       if (selectedCue->kind == CueKind::Pattern &&
           normalizePatternTypeId(selectedCue->path) == "colour-fill") {
-        // Shares the Swirl section's open flag: a cue is only ever one of them.
-        auto cfSection = beginInspectorSection(ry, "COLOUR", cueSectionSwirlOpen_,
-          QuickAction::CueSectionSwirlToggle, "Collapse/expand the colour's controls");
+        // Shares the Moire section's open flag (open to begin with): a cue is
+        // only ever one of them, and the colour is the whole point of the cue.
+        auto cfSection = beginInspectorSection(ry, "COLOUR", cueSectionMoireOpen_,
+          QuickAction::CueSectionMoireToggle, "Collapse/expand the colour's controls");
         int cfY = cfSection.bodyStartY;
-        if (cueSectionSwirlOpen_) {
+        if (cueSectionMoireOpen_) {
           cfY = inspDrawColourFillRow(ix, cfY, *selectedCue);
           for (const auto& row : deckboy::params::paramRowsForCue(*selectedCue)) {
             double value = 0.0;
