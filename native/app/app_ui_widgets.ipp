@@ -866,6 +866,20 @@
         [this, deckIdx, cueIdx]() { splitCueNotesIntoCues(deckIdx, cueIdx); }
       });
     }
+    // A video's frame as a picture of its own: a PNG beside the show and an
+    // image cue after the video (makeStillOfCueFrame).
+    if (cue.kind == CueKind::Video && !pathLooksLikeUri(cue.path)) {
+      contextItems_.push_back({
+        "  still of this frame",
+        {0, 0, 0, 0},
+        [this, deckIdx, cueIdx]() {
+          std::string why;
+          if (!makeStillOfCueFrame(deckIdx, cueIdx, why)) {
+            triggerToast("no still: " + why, ToastKind::Warning, kToastReadableMs);
+          }
+        }
+      });
+    }
     // File-backed cues get a "reveal in the OS file manager" entry — the
     // fastest answer to "which file is this cue actually playing?"
     {

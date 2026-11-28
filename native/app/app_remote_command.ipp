@@ -7043,7 +7043,7 @@
         return;
       }
       if (parts.size() < 3) {
-        failRemoteCommand("CLICK: expected x y [HOLD], or UP");
+        failRemoteCommand("CLICK: expected x y [HOLD|RIGHT], or UP");
         return;
       }
       const bool hold = parts.size() > 3 && toUpper(parts[3]) == "HOLD";
@@ -7062,7 +7062,12 @@
         //
         // Mirroring the branch makes CLICK more faithful to the real path,
         // not less, which is the whole reason it enters at the event layer.
-        if (contextMenuOpen_) {
+        // CLICK x y RIGHT: the right button, which opens a cue's own menu
+        // (handleRightClick, the same call the event loop makes).
+        const bool right = parts.size() > 3 && toUpper(parts[3]) == "RIGHT";
+        if (right) {
+          handleRightClick(std::stoi(parts[1]), std::stoi(parts[2]));
+        } else if (contextMenuOpen_) {
           handleContextMenuClick(std::stoi(parts[1]), std::stoi(parts[2]));
         } else {
           handleMouseDown(std::stoi(parts[1]), std::stoi(parts[2]), SDL_BUTTON_LEFT);
@@ -7321,6 +7326,18 @@
           for (const auto& button : settingsBtns_) {
             if (toUpper(button.label) == wanted) {
               pressAt(button.rect, button.label);
+              return;
+            }
+          }
+        }
+        // An open right-click menu's items, by their words (the leading
+        // spaces and the "* " of a current choice are not part of them).
+        if (contextMenuOpen_) {
+          for (const auto& item : contextItems_) {
+            std::string words = trim(item.label);
+            if (words.rfind("* ", 0) == 0) words = trim(words.substr(2));
+            if (item.action && item.rect.w > 0 && toUpper(words) == wanted) {
+              pressAt(item.rect, words);
               return;
             }
           }
@@ -7787,6 +7804,30 @@
       } else {
         setSelectedEndAction(parseCueEndAction(toLower(endWord)));
       }
+      return;
+    }
+    // STILL: the frame the selected video cue is on, as a PNG in Stills/
+    // beside the show and an image cue after the video. The picture is made
+    // in the background; the cue arrives when it is written.
+    if (command == "STILL") {
+      const int deckIdx = project_.focusedDeckIndex;
+      const int cueIdx = (deckIdx >= 0 && deckIdx < static_cast<int>(project_.decks.size()))
+                           ? project_.decks[deckIdx].selectedIndex
+                           : -1;
+      std::string why;
+      if (cueIdx < 0) {
+        failRemoteCommand("STILL: select a video cue first");
+        return;
+      }
+      const auto src = stillSourceFor(deckIdx, cueIdx, why);
+      if (!src || !makeStillOfCueFrame(deckIdx, cueIdx, why)) {
+        failRemoteCommand("STILL: " + why);
+        return;
+      }
+      char at[32];
+      std::snprintf(at, sizeof(at), "%.3f", src->seconds);
+      remoteCommandDetail_ = std::string("still at ") + at + " s (" +
+                             (src->fromPlayhead ? "the playhead" : "where a take opens") + ")";
       return;
     }
     // FILL: the selected Colour cue (pattern "colour-fill"). STATUS; HUE

@@ -6529,6 +6529,188 @@
     return base / "_converted";
   }
 
+  // ── A STILL OF THIS FRAME ────────────────────────────────────────────────
+  //
+  // Right-click a video cue ("still of this frame") or send STILL: the frame
+  // the cue is on becomes a PNG in Stills/ beside the show, and an image cue
+  // of it goes in straight after the video. "The frame the cue is on" is where
+  // its playlist has it when it is the cue on air, then where the preview has
+  // it, and otherwise the frame a TAKE would open on.
+  //
+  // The frame is read from the FILE, by ffmpeg, not taken off the screen: the
+  // shown frame can be an NV12 surface on the graphics card or one reduced to
+  // the output's size, and a still is wanted at the file's own size, without
+  // the cue's look. A reversed or bounced cue is read from the copy it plays,
+  // at the position the engine has in that copy.
+  struct StillSource {
+    std::string file;
+    double seconds = 0.0;
+    bool fromPlayhead = false;
+  };
+
+  // A path as UTF-8 text (C++20's u8string() is char8_t).
+  static std::string utf8OfPath(const fs::path& p) {
+    const auto u8 = p.u8string();
+    return std::string(u8.begin(), u8.end());
+  }
+
+  std::optional<StillSource> stillSourceFor(int deckIdx, int cueIdx, std::string& why) const {
+    if (deckIdx < 0 || deckIdx >= static_cast<int>(project_.decks.size()) || cueIdx < 0 ||
+        cueIdx >= static_cast<int>(project_.decks[deckIdx].cues.size())) {
+      why = "no such cue";
+      return std::nullopt;
+    }
+    const Deck& deck = project_.decks[deckIdx];
+    const Cue& cue = deck.cues[cueIdx];
+    if (cue.kind != CueKind::Video || pathLooksLikeUri(cue.path)) {
+      why = "only a video file has frames to keep";
+      return std::nullopt;
+    }
+    StillSource src;
+    src.file = resolvedCueFilesystemPathString(cue, currentProjectFile_);
+    std::error_code ec;
+    if (src.file.empty() || !fs::exists(fs::u8path(src.file), ec)) {
+      why = "the video file is not there";
+      return std::nullopt;
+    }
+    const bool copyPlays = cueDirectionCopyFits(cue) && fs::exists(fs::u8path(cue.directionPath), ec);
+    auto readsThisCue = [&cue](const MediaEngine* engine) {
+      return engine && engine->activeCue() && engine->activeCue()->path == cue.path;
+    };
+    const MediaEngine* onAir = nullptr;
+    if (deck.activeIndex == cueIdx && deckIdx < static_cast<int>(deckRuntimes_.size())) {
+      onAir = deckRuntimes_[deckIdx].mediaEngine.get();
+    }
+    const MediaEngine* engine = readsThisCue(onAir) ? onAir
+                              : readsThisCue(previewMediaEngine_.get()) ? previewMediaEngine_.get()
+                              : nullptr;
+    if (engine) {
+      src.seconds = engine->position();
+      src.fromPlayhead = true;
+      if (copyPlays) src.file = cue.directionPath;
+    } else if (cue.playDirection == 1) {
+      // Reversed and not playing: a TAKE opens on the out point.
+      const double end = cue.outPointSeconds > cue.inPointSeconds ? cue.outPointSeconds : cue.duration;
+      src.seconds = std::max(0.0, end - 1.0 / std::max(1.0, cue.fps));
+    } else {
+      src.seconds = std::max(0.0, cue.inPointSeconds);
+    }
+    // ffmpeg's seek keeps the first frame AT OR AFTER the time it is given,
+    // while the screen shows the frame at or BEFORE the playhead. So the time
+    // goes down to the start of the frame it is in, less a quarter frame for
+    // rounding.
+    const double fps = cue.fps > 1.0 ? cue.fps : 30.0;
+    const double frameStart = std::floor(src.seconds * fps + 1e-3) / fps;
+    src.seconds = std::max(0.0, frameStart - 0.25 / fps);
+    return src;
+  }
+
+  // Where the still goes: Stills/ beside the show (or under the state folder
+  // before the show is saved), named after the video and the time, never over
+  // a file that is already there.
+  fs::path stillPathFor(const Cue& cue, double seconds) const {
+    const fs::path base = (!currentProjectFile_.empty() && currentProjectFile_.has_parent_path())
+      ? currentProjectFile_.parent_path()
+      : Paths::stateDir();
+    std::string stem = utf8OfPath(fs::u8path(cue.path).stem());
+    for (char& c : stem) {
+      if (c == '/' || c == '\\' || c == ':' || c == '*' || c == '?' || c == '"' || c == '<' ||
+          c == '>' || c == '|') {
+        c = '_';
+      }
+    }
+    if (stem.empty()) stem = "still";
+    const int totalCs = static_cast<int>(std::lround(seconds * 100.0));
+    char stamp[32];
+    std::snprintf(stamp, sizeof(stamp), "%02d.%02d.%02d", totalCs / 6000, (totalCs / 100) % 60, totalCs % 100);
+    const fs::path dir = base / "Stills";
+    fs::path out = dir / fs::u8path(stem + " " + stamp + ".png");
+    std::error_code ec;
+    for (int n = 2; fs::exists(out, ec) && n < 1000; ++n) {
+      out = dir / fs::u8path(stem + " " + stamp + " (" + std::to_string(n) + ").png");
+    }
+    return out;
+  }
+
+  // Starts the still; the image cue goes in when ffmpeg has written it. False
+  // (with the reason) when this cue has no frame to keep.
+  bool makeStillOfCueFrame(int deckIdx, int cueIdx, std::string& why) {
+    const auto src = stillSourceFor(deckIdx, cueIdx, why);
+    if (!src) return false;
+    const Cue& cue = project_.decks[deckIdx].cues[cueIdx];
+    const fs::path out = stillPathFor(cue, src->seconds);
+    std::error_code ec;
+    fs::create_directories(out.parent_path(), ec);
+    if (ec) {
+      why = "can't make " + utf8OfPath(out.parent_path()) + " (" + ec.message() + ")";
+      return false;
+    }
+    const std::string videoPath = cue.path;
+    const std::string outStr = utf8OfPath(out);
+    const StillSource from = *src;
+    std::thread([this, from, outStr, videoPath, deckIdx]() {
+      bool ok = false;
+      try {
+        char seconds[32];
+        std::snprintf(seconds, sizeof(seconds), "%.6f", from.seconds);
+        auto cancel = std::make_shared<std::atomic<bool>>(false);
+        ok = runFfmpegStep({"ffmpeg", "-y", "-ss", seconds, "-i", from.file, "-an", "-sn", "-dn",
+                            "-frames:v", "1", "-update", "1", outStr},
+                           cancel);
+        std::error_code fsEc;
+        ok = ok && fs::exists(fs::u8path(outStr), fsEc) && fs::file_size(fs::u8path(outStr), fsEc) > 0;
+      } catch (...) {
+        ok = false;
+      }
+      std::lock_guard<std::mutex> lock(sdlDialogMutex_);
+      sdlDialogActions_.emplace_back([this, ok, outStr, videoPath, deckIdx]() {
+        if (!ok) {
+          triggerToast("couldn't keep that frame (ffmpeg wrote no picture)", ToastKind::Warning,
+                       kToastReadableMs);
+          return;
+        }
+        addStillCueAfter(deckIdx, videoPath, outStr);
+      });
+    }).detach();
+    return true;
+  }
+
+  // The still's image cue, straight after the video it came from (found again
+  // by path: the list may have changed while ffmpeg ran). Selected, so the
+  // next thing done is to it.
+  void addStillCueAfter(int deckIdx, const std::string& videoPath, const std::string& stillPath) {
+    if (deckIdx < 0 || deckIdx >= static_cast<int>(project_.decks.size())) return;
+    pushUndoSnapshot();
+    const int focusWas = project_.focusedDeckIndex;
+    project_.focusedDeckIndex = deckIdx;
+    Deck& deck = project_.decks[deckIdx];
+    const std::size_t before = deck.cues.size();
+    importPaths({stillPath});
+    project_.focusedDeckIndex = focusWas;
+    if (deck.cues.size() != before + 1) return;   // importPaths has said why
+    const int added = static_cast<int>(before);
+    int video = -1;
+    for (int i = 0; i < added; ++i) {
+      if (deck.cues[i].path == videoPath) {
+        video = i;
+        break;
+      }
+    }
+    int place = video >= 0 ? video + 1 : added;
+    if (place < added) {
+      Cue still = std::move(deck.cues[added]);
+      deck.cues.erase(deck.cues.begin() + added);
+      deck.cues.insert(deck.cues.begin() + place, std::move(still));
+      remapDeckCueIndices(deckIdx, [place, added](int index) {
+        return index == added ? place : (index >= place && index < added) ? index + 1 : index;
+      });
+    }
+    selectOnlyCue(deck, place);
+    onSelectionChanged();
+    markProjectDirty();
+    triggerToast("still kept: " + utf8OfPath(fs::u8path(stillPath).filename()));
+  }
+
   bool isCueConverting(const std::string& path) const {
     for (const auto& job : conversionJobs_) {
       if (job.sourcePath == path) {
