@@ -6154,6 +6154,7 @@
       runtime.ndiSender = nullptr;
     }
     runtime.ndiSenderName.clear();
+    runtime.ndiTallySeen = false;
     runtime.ndiFrameBuffer.clear();
 #endif
     runtime.ndiAudioReadSamplesByDeck.clear();
@@ -7252,6 +7253,7 @@
       runtime->ndiSender = nullptr;
       runtime->ndiSenderName.clear();
       runtime->ndiFrameBuffer.clear();
+      runtime->ndiTallySeen = false;   // a new sender starts from its own first reading
       runtime->ndiAudioReadSamplesByDeck.clear();
       runtime->ndiAudioSampleRemainder = 0.0;
     };
@@ -7582,26 +7584,69 @@
   // Nothing here happens unless the operator asked for it. A machine that
   // silently starts rolling because a receiver glanced at it is a worse show
   // than one that does nothing.
+  //
+  // WHAT IS NOT A CUT. A receiver sends its tally the moment it connects, so
+  // a switcher that already has this source on program when the desk starts
+  // (or when it reconnects) reports ON as it joins. That is the state the
+  // switcher was in, not an operator putting the clip to air, and taking on
+  // it is how a rehearsal becomes a broadcast. In the same way a receiver
+  // that goes away (the network, a switcher restarting) takes its ON with it,
+  // and running "when taken off air" for that would stop a clip on air. So a
+  // change that arrives within kNdiTallyReceiverChangeMs of the receiver
+  // count changing is remembered, not acted on. The first reading after the sender is made or the watch is turned on
+  // is the starting state too. Before 2026-11-28 the "first reading" guard
+  // sat after the no-change return, so it swallowed the first real cut
+  // instead (a sender always reads OFF before anyone connects).
+  // Measured 2026-11-28 (tools/check_ndi_tally.py, the desk's own log): a
+  // receiver that joins or leaves on program changes the count and the tally
+  // in the SAME reading on one computer. Over a network the tally rides the
+  // connection right after it opens, so a few ms more. 500 ms covers that
+  // with room; a cut less than half a second after a switcher connects is
+  // read as its starting state.
+  static constexpr Uint64 kNdiTallyReceiverChangeMs = 500;
   void pollOutputNdiTally(int outputIndex, OutputRuntime& outputRuntime) {
 #if defined(DECKBOY_HAS_NDI_SDK)
     if (!project_.ndiTallyTriggerEnabled || !outputRuntime.ndiSender ||
         !ndiApi_.sendTallyFn) {
+      outputRuntime.ndiTallySeen = false;   // turned back on: start again
       return;
     }
     NDIlib_tally_t tally {};
     // Zero timeout: this is polled from the render loop and must never block a
-    // frame waiting on a receiver that has gone quiet.
+    // frame waiting on a receiver that has gone quiet. With no timeout the SDK
+    // fills in the current tally whatever it returns (Processing.NDI.Send.h).
     ndiApi_.sendTallyFn(outputRuntime.ndiSender, &tally, 0);
     const bool onProgram = tally.on_program;
+    const int receivers = ndiApi_.sendConnectionsFn
+      ? std::max(0, ndiApi_.sendConnectionsFn(outputRuntime.ndiSender, 0)) : 0;
+    const Uint64 now = SDL_GetTicks();
+    const bool changed = !outputRuntime.ndiTallySeen || onProgram != outputRuntime.ndiTallyOnProgram ||
+                         receivers != outputRuntime.ndiTallyReceivers;
+    if (changed) {
+      if (const char* logPath = std::getenv("DECKBOY_NDI_TALLY_LOG")) {
+        if (FILE* f = std::fopen(logPath, "a")) {
+          std::fprintf(f, "tally output %d program %d receivers %d ms %llu\n", outputIndex + 1,
+                       onProgram ? 1 : 0, receivers, static_cast<unsigned long long>(now));
+          std::fclose(f);
+        }
+      }
+    }
+    if (!outputRuntime.ndiTallySeen) {
+      outputRuntime.ndiTallySeen = true;
+      outputRuntime.ndiTallyOnProgram = onProgram;
+      outputRuntime.ndiTallyReceivers = receivers;
+      outputRuntime.ndiTallyQuietUntilMs = now + kNdiTallyReceiverChangeMs;
+      return;
+    }
+    if (receivers != outputRuntime.ndiTallyReceivers) {
+      outputRuntime.ndiTallyQuietUntilMs = now + kNdiTallyReceiverChangeMs;
+    }
+    outputRuntime.ndiTallyReceivers = receivers;
     if (onProgram == outputRuntime.ndiTallyOnProgram) {
       return;
     }
     outputRuntime.ndiTallyOnProgram = onProgram;
-    // FIRST READING IS NOT A TRANSITION. A sender that comes up already on
-    // program would otherwise fire a take during startup, which is how a
-    // rehearsal becomes a broadcast.
-    if (!outputRuntime.ndiTallySeen) {
-      outputRuntime.ndiTallySeen = true;
+    if (now < outputRuntime.ndiTallyQuietUntilMs) {
       return;
     }
     handleTallyTransition(onProgram, "NDI");

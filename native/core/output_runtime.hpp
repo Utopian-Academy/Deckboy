@@ -656,6 +656,10 @@ struct OutputRuntime {
   // different receivers, and the one that changed is the one that means it.
   bool ndiTallyOnProgram = false;
   bool ndiTallySeen = false;
+  // Receivers connected at the last reading, and until when a tally change is
+  // a receiver joining or leaving, not a cut (pollOutputNdiTally).
+  int ndiTallyReceivers = 0;
+  std::uint64_t ndiTallyQuietUntilMs = 0;
   std::string ndiSenderName;
   std::vector<std::uint8_t> ndiFrameBuffer;
   NDIlib_send_instance_t ndiKeySender = nullptr;
