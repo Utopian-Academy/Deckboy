@@ -5472,3 +5472,9 @@ the time left, said aloud; kept with this computer	dema mayî, bi deng tê gotin
 Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Çirkeyên mayî yên ku bêne gotin, ya herî mezin pêşî, mînak 30 10 5 4 3 2 1
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS çirkeyên ku bêne gotin dixwaze, mînak 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE karakterek, CUSTOM an system:<id> dixwaze (SPOKEN VOICES wan rêz dike)
+RESET DESK SETTINGS	MÎHENGÊN MASEYA KONTROLÊ VEGERÎNE
+PRESS AGAIN TO RESET	JI BO VEGERANDINÊ DÎSA BITIKÎNE
+This computer's settings	Mîhengên vî kompîterî
+desk settings reset; the show is not changed	mîhengên maseyê vegeriyan; pêşandan nehat guhertin
+reset desk settings? the show is not changed: press again	mîhengên maseyê vegerîne? pêşandan nayê guhertin: dîsa bitikîne
+Theme, language, sounds and scale are this computer's: a show never changes them.	Rûkar, ziman, deng û pîvan yên vî kompîterî ne: pêşandan qet wan naguherîne.

@@ -5464,3 +5464,9 @@ the time left, said aloud; kept with this computer	ເວລາທີ່ເຫ�
 Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	ວິນາທີທີ່ເຫຼືອທີ່ຈະເວົ້າ, ຈາກຫຼາຍຫາໜ້ອຍ, ເຊັ່ນ 30 10 5 4 3 2 1
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS ຕ້ອງເປັນວິນາທີທີ່ຈະເວົ້າ, ເຊັ່ນ 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE ຕ້ອງເປັນຕົວລະຄອນ, CUSTOM ຫຼື system:<id> (SPOKEN VOICES ສະແດງລາຍການ)
+RESET DESK SETTINGS	ຕັ້ງຄືນການຕັ້ງຄ່າໂຕະ
+PRESS AGAIN TO RESET	ກົດອີກຄັ້ງເພື່ອຕັ້ງຄືນ
+This computer's settings	ການຕັ້ງຄ່າຂອງຄອມພິວເຕີນີ້
+desk settings reset; the show is not changed	ຕັ້ງຄືນການຕັ້ງຄ່າໂຕະແລ້ວ; ໂຊບໍ່ໄດ້ປ່ຽນ
+reset desk settings? the show is not changed: press again	ຕັ້ງຄືນການຕັ້ງຄ່າໂຕະບໍ? ໂຊບໍ່ປ່ຽນ: ກົດອີກຄັ້ງ
+Theme, language, sounds and scale are this computer's: a show never changes them.	ຊຸດສີ, ພາສາ, ສຽງ ແລະ ຂະໜາດ ເປັນຂອງຄອມພິວເຕີນີ້: ໂຊບໍ່ເຄີຍປ່ຽນພວກມັນ.

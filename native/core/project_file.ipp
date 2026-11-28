@@ -472,6 +472,78 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
   output << "output_canvas_height\t" << project.outputCanvasHeight << '\n';
 }
 
+// ── DESK SETTINGS ───────────────────────────────────────────────────────
+//
+// Two kinds of setting (James, 2026-11-28). The DESK's belong to this
+// computer and its operator: how the desk looks and sounds, how you work, this
+// computer's own hardware and folders, who may control it over the network,
+// and the hidden unlocks. They are kept in the state folder (the app's
+// desk-settings.deckboy), stay until changed or RESET DESK SETTINGS, and are
+// never written into a show -- so opening a show someone sends you cannot
+// change your language, turn your sounds back on, or open your computer to
+// the network. Everything else is the SHOW's and travels with it; NEW starts
+// those from my defaults.
+//
+// The desk's settings are the show file's own scalar lines, filtered by key,
+// so a desk setting is read and written by exactly the code that always read
+// and wrote it (writeProjectScalars / applyProjectScalarLine). Every parser
+// for these keys SETS its field, so laying the lines over a show is safe to
+// repeat.
+inline const std::vector<std::string>& deskSettingKeyList() {
+  static const std::vector<std::string> kDesk {
+    // how the desk looks and sounds
+    "theme", "ui_scale", "language", "ui_sounds", "hover_tips", "ui_transitions", "miami_cursor",
+    "splash_character", "beast_mode", "creatures", "creatures_while_live", "interaction_mode",
+    "desk_layout", "desk_layout_splits", "clock_mode", "lesson_voice", "dashboard_mode",
+    // how you work
+    "space_takes", "go_guard_ms", "geometry_aspect_link", "synth_keyboard", "synth_octave",
+    "draw_brush", "browse_folder", "update_check",
+    // this computer's hardware and folders
+    "midi_device", "monitor_device", "monitor_deck", "recording_dir", "captions_model",
+    // who may control this computer
+    "allow_remote_network", "trusted_controllers", "companion_passphrase", "web_remote_enabled",
+    "web_remote_level", "web_remote_haptics", "web_monitor_enabled", "web_monitor_port",
+    "web_monitor_share", "web_monitor_pin", "web_monitor_max_height", "web_monitor_max_clients",
+    "web_monitor_low_latency", "osc_query_enabled", "osc_query_port", "vmix_api_enabled",
+    "vmix_http_port", "vmix_tcp_port", "nmos_enabled", "nmos_registry", "nmos_port",
+    "nmos_interface", "ptp_domain",
+    // the hidden unlocks
+    "terrarium_unlocked", "tabletop_unlocked", "surf_haunted",
+  };
+  return kDesk;
+}
+
+inline bool isDeskSettingKey(const std::string& key) {
+  static const std::set<std::string> kDesk(deskSettingKeyList().begin(), deskSettingKeyList().end());
+  return kDesk.count(key) != 0;
+}
+
+inline std::string scalarLineKey(const std::string& line) {
+  return line.substr(0, line.find('\t'));
+}
+
+// The project's scalar lines: the desk's (desk = true) or the show's.
+inline std::string projectScalarLines(const Project& project, bool desk) {
+  std::ostringstream all;
+  writeProjectScalars(all, project);
+  std::istringstream in(all.str());
+  std::string line, kept;
+  bool splits = false;
+  while (std::getline(in, line)) {
+    const std::string key = scalarLineKey(line);
+    if (isDeskSettingKey(key) != desk) continue;
+    splits = splits || key == "desk_layout_splits";
+    kept += line;
+    kept += '\n';
+  }
+  // The splits are written only when there are some; the desk says "none"
+  // out loud, or an old show's splits would survive the overlay.
+  if (desk && !splits) kept += "desk_layout_splits\t\n";
+  return kept;
+}
+
+inline std::string deskSettingLines(const Project& project) { return projectScalarLines(project, true); }
+
 
 fs::path projectSavingFile(const fs::path& file) {
   fs::path saving = file;
@@ -523,7 +595,7 @@ fs::path newerProjectRecoveryFile(const fs::path& file) {
 // compares it, so a snapshot is skipped only when the show truly has not
 // changed (see pushUndoSnapshot).
 void writeProjectRecords(std::ostream& output, const Project& project) {
-  writeProjectScalars(output, project);
+  output << projectScalarLines(project, false);   // the desk's settings are not the show's
   // ONE LINE PER SLOT, and none at all when the dashboard is empty -- which is
   // every show that predates it. A key/value record rather than a positional
   // one, so a field can be added later without shifting the ones after it.
@@ -2205,6 +2277,31 @@ bool applyProjectScalarLinePart2(Project& project, const std::vector<std::string
     return false;
   }
   return true;
+}
+
+// Lay the desk's lines (deskSettingLines, or the desk-settings file) over a
+// project. Lines that are not desk settings are ignored, so a hand-edited
+// file cannot reach into the show.
+inline void applyDeskSettingLines(Project& project, const std::string& text) {
+  auto ensureDeck = [&](int deckIndex) -> Deck& {
+    // No desk setting names a playlist; this only satisfies the parser.
+    const int index = std::clamp(deckIndex, 0, kMaxDecks - 1);
+    while (index >= static_cast<int>(project.decks.size())) {
+      Deck deck;
+      deck.name = deckDefaultName(static_cast<int>(project.decks.size()));
+      project.decks.push_back(deck);
+    }
+    return project.decks[static_cast<std::size_t>(index)];
+  };
+  std::istringstream in(text);
+  std::string line;
+  while (std::getline(in, line)) {
+    if (!line.empty() && line.back() == '\r') line.pop_back();
+    if (line.empty() || line[0] == '#') continue;
+    auto fields = splitEscapedTabs(line);
+    if (fields.empty() || !isDeskSettingKey(fields[0])) continue;
+    applyProjectScalarLine(project, fields, ensureDeck);
+  }
 }
 
 // TEXT MODE USED TO HAVE TWO SWITCHES. A video synth cue turned its own

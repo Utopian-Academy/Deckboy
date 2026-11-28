@@ -5471,3 +5471,9 @@ the time left, said aloud; kept with this computer	kalan zaman, sesli söylenir;
 Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Söylenecek kalan saniyeler, büyükten küçüğe, ör. 30 10 5 4 3 2 1
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS söylenecek saniyeleri bekler, ör. 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE bir karakter, CUSTOM veya system:<id> bekler (SPOKEN VOICES listeler)
+RESET DESK SETTINGS	OPERATÖR AYARLARINI SIFIRLA
+PRESS AGAIN TO RESET	SIFIRLAMAK İÇİN TEKRAR BAS
+This computer's settings	Bu bilgisayarın ayarları
+desk settings reset; the show is not changed	masa ayarları sıfırlandı; gösteri değişmedi
+reset desk settings? the show is not changed: press again	masa ayarları sıfırlansın mı? gösteri değişmez: tekrar bas
+Theme, language, sounds and scale are this computer's: a show never changes them.	Tema, dil, sesler ve ölçek bu bilgisayara aittir: gösteri bunları asla değiştirmez.

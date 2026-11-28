@@ -5409,3 +5409,9 @@ the time left, said aloud; kept with this computer	de resterende tijd, hardop ge
 Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Resterende seconden om te zeggen, grootste eerst, bijv. 30 10 5 4 3 2 1
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS verwacht seconden om te zeggen, bijv. 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE verwacht een personage, CUSTOM of system:<id> (SPOKEN VOICES toont ze)
+RESET DESK SETTINGS	REGIETAFELINSTELLINGEN RESETTEN
+PRESS AGAIN TO RESET	DRUK NOGMAALS OM TE RESETTEN
+This computer's settings	Instellingen van deze computer
+desk settings reset; the show is not changed	tafelinstellingen gereset; de show is niet gewijzigd
+reset desk settings? the show is not changed: press again	tafelinstellingen resetten? de show verandert niet: druk nogmaals
+Theme, language, sounds and scale are this computer's: a show never changes them.	Thema, taal, geluiden en schaal horen bij deze computer: een show verandert ze nooit.

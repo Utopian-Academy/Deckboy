@@ -5443,3 +5443,9 @@ Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Nā kekona i koe e ʻō
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS e hoʻokomo i nā kekona e ʻōlelo ai, e laʻa 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE e hoʻokomo i kanaka, CUSTOM, a i ʻole system:<id> (hōʻike ʻo SPOKEN VOICES iā lākou)
 SPOKEN: STATUS | ON | OFF | VOICE <name> | VOICES | DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds> | PITCH | SIZE | BREATH | TRY	SPOKEN: STATUS | ON | OFF | VOICE <inoa> | VOICES | DEVICE <inoa>|DEFAULT | VOLUME <0-100> | NUMBERS <kekona> | PITCH | SIZE | BREATH | TRY
+RESET DESK SETTINGS	HOʻIHOʻI I NĀ HOʻONOHONOHO PAPA
+PRESS AGAIN TO RESET	KAOMI HOU E HOʻIHOʻI
+This computer's settings	Nā hoʻonohonoho o kēia kamepiula
+desk settings reset; the show is not changed	ua hoʻihoʻi ʻia nā hoʻonohonoho papa; ʻaʻole i hoʻololi ʻia ka hōʻike
+reset desk settings? the show is not changed: press again	hoʻihoʻi i nā hoʻonohonoho papa? ʻaʻole e hoʻololi ʻia ka hōʻike: kaomi hou
+Theme, language, sounds and scale are this computer's: a show never changes them.	No kēia kamepiula ke kumuhana, ka ʻōlelo, nā kani a me ka nui: ʻaʻole loa e hoʻololi kekahi hōʻike iā lākou.

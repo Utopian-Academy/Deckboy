@@ -5483,3 +5483,9 @@ Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	話す残り秒数、�
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS は話す秒数を指定、例: 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE はキャラクター、CUSTOM、または system:<id> を指定（SPOKEN VOICES で一覧）
 SPOKEN: STATUS | ON | OFF | VOICE <name> | VOICES | DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds> | PITCH | SIZE | BREATH | TRY	SPOKEN: STATUS | ON | OFF | VOICE <名前> | VOICES | DEVICE <名前>|DEFAULT | VOLUME <0-100> | NUMBERS <秒数> | PITCH | SIZE | BREATH | TRY
+RESET DESK SETTINGS	操作卓の設定をリセット
+PRESS AGAIN TO RESET	もう一度押すとリセット
+This computer's settings	このコンピューターの設定
+desk settings reset; the show is not changed	操作卓の設定をリセットしました。ショーは変更されていません
+reset desk settings? the show is not changed: press again	操作卓の設定をリセットしますか? ショーは変更されません: もう一度押してください
+Theme, language, sounds and scale are this computer's: a show never changes them.	テーマ、言語、サウンド、拡大率はこのコンピューターのものです。ショーで変わることはありません。

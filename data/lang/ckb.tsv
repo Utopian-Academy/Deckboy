@@ -5482,3 +5482,9 @@ the time left, said aloud; kept with this computer	کاتی ماوە، بە دە
 Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	ئەو چرکانەی ماون و دەبێت بوترێن، گەورەترین یەکەم، بۆ نموونە 30 10 5 4 3 2 1
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS چاوەڕوانی ئەو چرکانە دەکات کە دەبێت بوترێن، بۆ نموونە 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE چاوەڕوانی کارەکتەرێک، CUSTOM یان system:<id> دەکات (SPOKEN VOICES لیستیان دەکات)
+RESET DESK SETTINGS	ڕێکخستنەوەی ڕێکخستنەکانی مێزی کۆنترۆڵ
+PRESS AGAIN TO RESET	دووبارە دابگرە بۆ ڕێکخستنەوە
+This computer's settings	ڕێکخستنەکانی ئەم کۆمپیوتەرە
+desk settings reset; the show is not changed	ڕێکخستنەکانی مێزی کۆنترۆڵ ڕێکخرانەوە؛ نمایشەکە نەگۆڕدرا
+reset desk settings? the show is not changed: press again	ڕێکخستنەکانی مێزی کۆنترۆڵ ڕێکبخرێنەوە؟ نمایشەکە ناگۆڕدرێت: دووبارە دابگرە
+Theme, language, sounds and scale are this computer's: a show never changes them.	ڕووکار، زمان، دەنگەکان و پێوەر هی ئەم کۆمپیوتەرەن: نمایش هەرگیز نایانگۆڕێت.

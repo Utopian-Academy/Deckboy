@@ -5495,3 +5495,9 @@ the time left, said aloud; kept with this computer	الزمن المتبقي، �
 Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	الثواني المتبقية المراد قولها، الأكبر أولاً، مثل 30 10 5 4 3 2 1
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS يتوقّع الثواني المراد قولها، مثل 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE يتوقّع شخصية أو CUSTOM أو system:<id> (يسردها SPOKEN VOICES)
+RESET DESK SETTINGS	إعادة ضبط إعدادات طاولة التحكم
+PRESS AGAIN TO RESET	اضغط مرة أخرى لإعادة الضبط
+This computer's settings	إعدادات هذا الحاسوب
+desk settings reset; the show is not changed	تمت إعادة ضبط إعدادات طاولة التحكم؛ لم يتغيّر العرض
+reset desk settings? the show is not changed: press again	إعادة ضبط إعدادات طاولة التحكم؟ لن يتغيّر العرض: اضغط مرة أخرى
+Theme, language, sounds and scale are this computer's: a show never changes them.	السمة واللغة والأصوات والمقياس خاصة بهذا الحاسوب: العرض لا يغيّرها أبدًا.

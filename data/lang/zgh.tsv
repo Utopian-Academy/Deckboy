@@ -5494,3 +5494,9 @@ Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	ⵜⴰⵙⵉⵏⵉⵏ �
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS ⵉⵍⴰⵇ ⵜⴰⵙⵉⵏⵉⵏ ⵉ ⵓⵏⵏⵉ, ⵎⴷⵢⴰ 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE ⵉⵍⴰⵇ ⴰⵡⴰⴷⴰⵎ, CUSTOM, ⵏⵖ system:<id> (SPOKEN VOICES ⴰⵔ ⵜⵏ ⵉⵙⵎⴰⵍ)
 SPOKEN: STATUS | ON | OFF | VOICE <name> | VOICES | DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds> | PITCH | SIZE | BREATH | TRY	SPOKEN: STATUS | ON | OFF | VOICE <ⵉⵙⵎ> | VOICES | DEVICE <ⵉⵙⵎ>|DEFAULT | VOLUME <0-100> | NUMBERS <ⵜⴰⵙⵉⵏⵉⵏ> | PITCH | SIZE | BREATH | TRY
+RESET DESK SETTINGS	ⵙⵙⵓⵖⵍ ⵜⵉⵙⵖⴰⵍ ⵏ ⵜⴼⵉⵍⵓⵜ
+PRESS AGAIN TO RESET	ⵙⵉⵜ ⵜⵉⴽⴽⵍ ⵏⴰⵜ ⵉ ⵓⵙⵙⵓⵖⵍ
+This computer's settings	ⵜⵉⵙⵖⴰⵍ ⵏ ⵓⵙⵍⴽⵉⵎ ⴰⴷ
+desk settings reset; the show is not changed	ⵜⵉⵙⵖⴰⵍ ⵏ ⵜⴼⵉⵍⵓⵜ ⵉⵙⵙⵓⵖⵍ; ⴰⵙⵙⴽⴰⵏ ⵓⵔ ⵉⵏⴼⵍ
+reset desk settings? the show is not changed: press again	ⵙⵙⵓⵖⵍ ⵜⵉⵙⵖⴰⵍ ⵏ ⵜⴼⵉⵍⵓⵜ? ⴰⵙⵙⴽⴰⵏ ⵓⵔ ⵉⵏⴼⵍ: ⵙⵉⵜ ⵜⵉⴽⴽⵍ ⵏⴰⵜ
+Theme, language, sounds and scale are this computer's: a show never changes them.	ⴰⵙⵏⵜⵍ, ⵜⵓⵜⵍⴰⵢⵜ, ⵉⵙⵙⵓⵜⵏ ⴷ ⵜⴰⵙⴽⴰⵍⴰ ⵏ ⵓⵙⵍⴽⵉⵎ ⴰⴷ: ⴰⵙⵙⴽⴰⵏ ⵓⵔ ⵊⵊⵓ ⵜⵏ ⵉⵙⵙⵏⴼⴰⵍ.

@@ -2568,9 +2568,11 @@ class App {
     // draw and present its own frames while this blocks.
     beginLoadingOverlay("OPENING SHOW", currentProjectFile_.filename().string());
     markShowOpening(currentProjectFile_);
+    loadDeskSettings();
     project_ = loadProject(currentProjectFile_, [this](double frac) {
       loadingOverlayProgress(frac * 0.9);
     });
+    overlayDeskSettings();
     if (!crashedShowSkipped_.empty()) {
       const std::string name = crashedShowSkipped_.filename().string();
       showLog("SHOW-SKIPPED", name + " closed Deckboy while it opened last time");
@@ -3138,6 +3140,10 @@ class App {
   // A show named on the command line — what the .deckboy file association and
   // "open with" hand us. Opening it is the whole point of the launch, so the
   // startup menu (which would offer to open something else) is skipped.
+  // A show named on the command line is opened after init: on a first start
+  // the desk's settings come from it, not from the show init opens first.
+  void deskSettingsFromCommandLineShow() { deskSettingsWaitForShow_ = true; }
+
   void openProjectFromCommandLine(const fs::path& projectPath) {
     showStartupDialog_ = false;
     showSplashOverlay_ = false;
@@ -9014,6 +9020,7 @@ class App {
   // DEFAULTS card (Settings > System).
   static constexpr int kSettingsActionDefaultsSave = 735;
   static constexpr int kSettingsActionDefaultsReset = 737;
+  static constexpr int kSettingsActionDeskSettingsReset = 60509;   // RESET DESK SETTINGS, same card
   // OUTPUT LIMITER card (Settings > Audio): 736, 738 and 739 came free when the
   // encoder rows moved to 1540+. audit_actions.py check 4 is what says so.
   static constexpr int kSettingsActionOutputLimiterToggle = 736;
@@ -13452,6 +13459,7 @@ int runDeckboyMain(int argc, char** argv) {
 #endif
 
   App app;
+  if (!startupProjectArg.empty()) app.deskSettingsFromCommandLineShow();
   if (!app.init()) {
     app.shutdown();
     return 1;

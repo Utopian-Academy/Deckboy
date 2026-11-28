@@ -5435,3 +5435,9 @@ the time left, said aloud; kept with this computer	o tempo restante, dito em voz
 Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Segundos restantes a falar, do maior para o menor, ex.: 30 10 5 4 3 2 1
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS espera os segundos a falar, ex.: 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE espera um personagem, CUSTOM ou system:<id> (SPOKEN VOICES lista as opções)
+RESET DESK SETTINGS	REDEFINIR AJUSTES DA MESA
+PRESS AGAIN TO RESET	APERTE DE NOVO PARA REDEFINIR
+This computer's settings	Ajustes deste computador
+desk settings reset; the show is not changed	ajustes da mesa redefinidos; o show não mudou
+reset desk settings? the show is not changed: press again	redefinir ajustes da mesa? o show não muda: aperte de novo
+Theme, language, sounds and scale are this computer's: a show never changes them.	Tema, idioma, sons e escala são deste computador: um show nunca os muda.

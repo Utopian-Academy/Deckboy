@@ -1032,7 +1032,9 @@
       expect(app.project_.decks[0].cues.size() == 1, "re-entering the code does not duplicate the cue");
       const fs::path saved = fs::temp_directory_path() / "deckboy-board-unlock-check.deckboy";
       expect(saveProject(saved, app.project_), "source unlock show saves");
-      const Project restored = loadProject(saved);
+      Project restored = loadProject(saved);
+      // The unlock is the desk's (kept in desk-settings.deckboy), the cue the show's.
+      applyDeskSettingLines(restored, deskSettingLines(app.project_));
       expect(restored.tabletopUnlocked && !restored.decks.empty() && !restored.decks[0].cues.empty() &&
              restored.decks[0].cues[0].path == "pattern://tabletop",
              "source unlock and cue survive a save/load round trip");
@@ -2904,6 +2906,11 @@
         expect(!isScratchProjectFile(smokePath), "a show saved under its own name is not scratch");
       }
       Project loaded = loadProject(smokePath);
+      // DESK SETTINGS are not in a show file (James 2026-11-28): they come
+      // back through the desk's own lines, as desk-settings.deckboy keeps them.
+      expect(loaded.midiDeviceName.empty() && !loaded.webRemoteEnabled && !loaded.oscQueryEnabled,
+             "the desk's settings are not in the show file");
+      applyDeskSettingLines(loaded, deskSettingLines(project));
       expect(loaded.normalizeTargetLufs == -23.0, "loudness target persists");
       expect(loaded.webMonitorMaxHeight == 2160, "web monitor quality persists");
       expect(loaded.webRemoteEnabled, "phone control opt-in persists");

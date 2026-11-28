@@ -5477,3 +5477,9 @@ Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Diogan air fhàgail ri 
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS ag iarraidh diogan ri ràdh, m.e. 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE ag iarraidh caractar, CUSTOM no system:<id> (seallaidh SPOKEN VOICES iad)
 SPOKEN: STATUS | ON | OFF | VOICE <name> | VOICES | DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds> | PITCH | SIZE | BREATH | TRY	SPOKEN: STATUS | ON | OFF | VOICE <ainm> | VOICES | DEVICE <ainm>|DEFAULT | VOLUME <0-100> | NUMBERS <diogan> | PITCH | SIZE | BREATH | TRY
+RESET DESK SETTINGS	ATH-SHUIDHICH ROGHAINNEAN DEASGA
+PRESS AGAIN TO RESET	BRÙTH A-RITHIST GUS ATH-SHUIDHEACHADH
+This computer's settings	Roghainnean a' choimpiutair seo
+desk settings reset; the show is not changed	roghainnean an deasga air an ath-shuidheachadh; cha deach an taisbeanadh atharrachadh
+reset desk settings? the show is not changed: press again	ath-shuidhich roghainnean an deasga? cha tèid an taisbeanadh atharrachadh: brùth a-rithist
+Theme, language, sounds and scale are this computer's: a show never changes them.	Buinidh an t-ùrlar, an cànan, na fuaimean is an sgèile dhan choimpiutair seo: cha atharraich taisbeanadh iad a-chaoidh.

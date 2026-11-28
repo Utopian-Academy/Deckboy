@@ -5479,3 +5479,9 @@ the time left, said aloud; kept with this computer	剩余时间，大声说出�
 Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	要说的剩余秒数，从大到小，例如 30 10 5 4 3 2 1
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS 需为要说的秒数，例如 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE 需为角色名、CUSTOM 或 system:<id>（SPOKEN VOICES 可列出）
+RESET DESK SETTINGS	重置控制台设置
+PRESS AGAIN TO RESET	再按一次可重置
+This computer's settings	这台电脑的设置
+desk settings reset; the show is not changed	控制台设置已重置；演出未更改
+reset desk settings? the show is not changed: press again	重置控制台设置？演出不会更改：请再按一次
+Theme, language, sounds and scale are this computer's: a show never changes them.	主题、语言、声音和缩放属于这台电脑：演出绝不会更改它们。

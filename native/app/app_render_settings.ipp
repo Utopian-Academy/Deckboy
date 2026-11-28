@@ -1026,7 +1026,7 @@
       int watchH = stackH({sLineH, sRowH});
       // DEFAULTS: where new shows start, the two buttons, and the line that
       // says the open show is not what they change.
-      int defaultsH = stackH({sRowH, sRowH, sRowH, sLineH});
+      int defaultsH = stackH({sRowH, sRowH, sRowH, sRowH, sLineH, sLineH});
 
       // At large UI scales the cards are genuinely taller than the window can
       // show, so the tab scrolls rather than silently cropping the bottom card.
@@ -1456,8 +1456,23 @@
                              forgetArmed ? "PRESS AGAIN TO FORGET" : "FORGET MY DEFAULTS",
                              mine ? settingsStateInk(forgetArmed) : pal.inkSoft);
         settingsBtns_.push_back({forget, kSettingsActionDefaultsReset, "defaults_reset"});
+        // DESK SETTINGS (James 2026-11-28): the theme, language, sounds, scale
+        // and the rest of isDeskSettingKey are this computer's. No show
+        // carries them, so NEW and OPEN leave them as they are; this puts
+        // them back to factory.
+        const bool deskArmed = SDL_GetTicks() <= pendingDeskResetUntilMs_;
+        SDL_Rect desk = settingsRow(defX, defW, defY, sRowH, "This computer's settings", sGap);
+        drawSettingsStateFill(desk, deskArmed);
+        drawCenteredTextSafe(controlRenderer_, fontSmall_, desk,
+                             deskArmed ? "PRESS AGAIN TO RESET" : "RESET DESK SETTINGS",
+                             settingsStateInk(deskArmed));
+        settingsBtns_.push_back({desk, kSettingsActionDeskSettingsReset, "desk_settings_reset"});
         drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect{defX, defY, defW, sLineH},
                      "Nothing here changes the show that is open.", pal.inkSoft);
+        defY += sLineH;
+        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect{defX, defY, defW, sLineH},
+                     "Theme, language, sounds and scale are this computer's: a show never changes them.",
+                     pal.inkSoft);
       }
 
       // UPDATES. Off by default and deliberately so: this is the only
@@ -7442,6 +7457,8 @@
         saveShowDefaults();
       } else if (sb.action == kSettingsActionDefaultsReset) {
         resetShowDefaults();
+      } else if (sb.action == kSettingsActionDeskSettingsReset) {
+        resetDeskSettings();
       } else if (sb.action == kSettingsActionOutputLimiterToggle) {
         const std::string device = deckLimiterDeviceName(project_.focusedDeckIndex);
         const OutputLimiterSetting* current = outputLimiterSetting(device);

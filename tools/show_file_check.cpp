@@ -120,6 +120,57 @@ int main(int argc, char** argv) {
       }
     }
     std::cout << "2 decks, 6 cues, 3 kinds: non-default fields preserved\n";
+
+    // DESK SETTINGS are this computer's: a show file never holds them, and
+    // laying the desk's lines over a show sets them and nothing else.
+    {
+      const auto keys = deckboy::showfile::deskSettingKeys();
+      const std::string factoryLines = deckboy::showfile::deskSettingLines(Project {});
+      for (const auto& key : keys) {
+        require(factoryLines.find("\n" + key + "\t") != std::string::npos ||
+                factoryLines.rfind(key + "\t", 0) == 0,
+                "desk key is a real setting the show file writes: " + key);
+      }
+      Project desk = loaded;
+      desk.theme = "desk-theme";
+      desk.language = "de";
+      desk.uiSoundsEnabled = false;
+      desk.allowRemoteNetwork = true;
+      desk.goGuardMs = 400;
+      desk.deskLayoutSplits = {{"left", 0.3}, {"right", 0.6}};
+      desk.jumpMode = "load";
+      const auto deskShow = dir / "desk-keys.deckboy";
+      require(deckboy::showfile::save(deskShow.string(), desk), "save with desk settings");
+      const std::string file = bytes(deskShow);
+      for (const auto& key : keys) {
+        require(file.find("\n" + key + "\t") == std::string::npos && file.rfind(key + "\t", 0) != 0,
+                "a show file leaves out desk setting " + key);
+      }
+      require(file.rfind("title\t", 0) == 0, "a show file still starts with its title");
+      require(file.find("\njump_mode\t") != std::string::npos, "a show setting stays in the show file");
+
+      const std::string lines = deckboy::showfile::deskSettingLines(desk);
+      require(lines.find("theme\tdesk-theme\n") != std::string::npos, "the desk's lines carry the theme");
+      require(lines.find("jump_mode") == std::string::npos, "the desk's lines carry no show setting");
+      Project show = loaded;
+      show.theme = "show-theme";
+      show.jumpMode = "trigger";
+      deckboy::showfile::applyDeskSettingLines(show, lines);
+      require(show.theme == "desk-theme" && show.language == "de" && !show.uiSoundsEnabled &&
+              show.allowRemoteNetwork && show.goGuardMs == 400 && show.deskLayoutSplits.size() == 2,
+              "the desk's lines set the desk's settings");
+      require(show.jumpMode == "trigger" && show.decks.size() == 2 && show.decks[0].cues.size() == 3,
+              "and leave the show's alone");
+      // A desk with no splits clears an old show's: written out as none.
+      Project noSplits = desk;
+      noSplits.deskLayoutSplits.clear();
+      deckboy::showfile::applyDeskSettingLines(show, deckboy::showfile::deskSettingLines(noSplits));
+      require(show.deskLayoutSplits.empty(), "a desk with no splits clears a show's");
+      // Only desk keys are read: a hand-edited line cannot reach into the show.
+      deckboy::showfile::applyDeskSettingLines(show, "# a comment\njump_mode\tcut\ntheme\tother\n");
+      require(show.jumpMode == "trigger" && show.theme == "other", "only desk keys are read from desk lines");
+      std::cout << keys.size() << " desk settings: kept out of the show file, laid over a show\n";
+    }
     if (argc == 3) roundTrip(fs::path(argv[2]), dir / "desk-again.deckboy");
     std::cout << "show-file failures: 0\n";
     return 0;

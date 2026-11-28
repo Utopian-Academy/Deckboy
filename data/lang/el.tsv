@@ -5474,3 +5474,9 @@ the time left, said aloud; kept with this computer	ο χρόνος που απο
 Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Δευτερόλεπτα που απομένουν προς εκφώνηση, τα μεγαλύτερα πρώτα, π.χ. 30 10 5 4 3 2 1
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS αναμένει δευτερόλεπτα προς εκφώνηση, π.χ. 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE αναμένει χαρακτήρα, CUSTOM ή system:<id> (το SPOKEN VOICES τους εμφανίζει)
+RESET DESK SETTINGS	ΕΠΑΝΑΦΟΡΑ ΡΥΘΜΙΣΕΩΝ ΚΟΝΣΟΛΑΣ
+PRESS AGAIN TO RESET	ΠΑΤΗΣΤΕ ΞΑΝΑ ΓΙΑ ΕΠΑΝΑΦΟΡΑ
+This computer's settings	Ρυθμίσεις αυτού του υπολογιστή
+desk settings reset; the show is not changed	επαναφορά ρυθμίσεων κονσόλας· η παράσταση δεν άλλαξε
+reset desk settings? the show is not changed: press again	επαναφορά ρυθμίσεων κονσόλας; η παράσταση δεν αλλάζει: πατήστε ξανά
+Theme, language, sounds and scale are this computer's: a show never changes them.	Θέμα, γλώσσα, ήχοι και κλίμακα ανήκουν σε αυτόν τον υπολογιστή: μια παράσταση δεν τα αλλάζει ποτέ.

@@ -585,6 +585,12 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_spoken_countdown.py --exe ./build/Deckboy
 
+      # Desk settings are this computer's: kept out of shows, laid over every
+      # show that opens, kept by NEW, reset by DESKSETTINGS RESET.
+      - name: Desk settings
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_desk_settings.py --exe ./build/Deckboy
+
       # Removing playlist 2 of 4 while all play: only it stops, the others
       # carry on (playheads, names, the output on playlist 4, a recording's
       # sound with no gap), and UNDO/REDO do the same.
@@ -1813,6 +1819,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "a still of a video's frame failed" }
           python tools/check_spoken_countdown.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "the spoken countdown failed" }
+          python tools/check_desk_settings.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "desk settings failed" }
           python tools/check_audio_patch.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "named outputs and the patch failed" }
           python tools/check_tape_speed.py --exe build\Release\Deckboy.exe

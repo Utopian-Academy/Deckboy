@@ -5474,3 +5474,9 @@ Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Sekúndur sem eftir eru
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS væntir sekúndna til að segja, t.d. 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE væntir persónu, CUSTOM eða system:<id> (SPOKEN VOICES listar þær)
 SPOKEN: STATUS | ON | OFF | VOICE <name> | VOICES | DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds> | PITCH | SIZE | BREATH | TRY	SPOKEN: STATUS | ON | OFF | VOICE <heiti> | VOICES | DEVICE <heiti>|DEFAULT | VOLUME <0-100> | NUMBERS <sekúndur> | PITCH | SIZE | BREATH | TRY
+RESET DESK SETTINGS	ENDURSTILLA STILLINGAR STJÓRNBORÐS
+PRESS AGAIN TO RESET	ÝTTU AFTUR TIL AÐ ENDURSTILLA
+This computer's settings	Stillingar þessarar tölvu
+desk settings reset; the show is not changed	stillingar stjórnborðs endurstilltar; sýningunni er ekki breytt
+reset desk settings? the show is not changed: press again	endurstilla stillingar stjórnborðs? sýningunni er ekki breytt: ýttu aftur
+Theme, language, sounds and scale are this computer's: a show never changes them.	Þema, tungumál, hljóð og kvarði tilheyra þessari tölvu: sýning breytir þeim aldrei.

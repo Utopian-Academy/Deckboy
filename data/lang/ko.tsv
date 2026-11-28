@@ -5479,3 +5479,9 @@ the time left, said aloud; kept with this computer	남은 시간을 소리 내�
 Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	말할 남은 초, 큰 수부터, 예: 30 10 5 4 3 2 1
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS 값은 말할 초여야 함, 예: 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE 값은 캐릭터, CUSTOM 또는 system:<id>여야 함(SPOKEN VOICES로 목록 확인)
+RESET DESK SETTINGS	콘솔 설정 초기화
+PRESS AGAIN TO RESET	초기화하려면 한 번 더 누르세요
+This computer's settings	이 컴퓨터의 설정
+desk settings reset; the show is not changed	콘솔 설정 초기화됨; 쇼는 바뀌지 않음
+reset desk settings? the show is not changed: press again	콘솔 설정을 초기화할까요? 쇼는 바뀌지 않습니다: 한 번 더 누르세요
+Theme, language, sounds and scale are this computer's: a show never changes them.	테마, 언어, 소리, 배율은 이 컴퓨터에 속합니다: 쇼는 이를 절대 바꾸지 않습니다.

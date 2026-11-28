@@ -5452,3 +5452,9 @@ the time left, said aloud; kept with this computer	e tempo cu ta resta, bisa na 
 Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Seconde cu ta resta pa bisa, esun mas grandi prome, p.e. 30 10 5 4 3 2 1
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS ta spera seconde pa bisa, p.e. 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE ta spera un personahe, CUSTOM, of system:<id> (SPOKEN VOICES ta mustra nan)
+RESET DESK SETTINGS	RESET CONFIGURACION DI MESA
+PRESS AGAIN TO RESET	PRIMI DI NOBO PA RESET
+This computer's settings	Configuracion di e computer aki
+desk settings reset; the show is not changed	settings di mesa reset; e show no a cambia
+reset desk settings? the show is not changed: press again	reset settings di mesa? e show no ta cambia: primi di nobo
+Theme, language, sounds and scale are this computer's: a show never changes them.	Tema, idioma, sonidonan y scala ta di e computer aki: un show nunca ta cambia nan.

@@ -38,4 +38,13 @@ bool save(const std::string& path, const Project& project) {
 Project load(const std::string& path) {
   return loadProject(fs::path(path));
 }
+std::vector<std::string> deskSettingKeys() {
+  return ::deskSettingKeyList();
+}
+std::string deskSettingLines(const Project& project) {
+  return ::deskSettingLines(project);
+}
+void applyDeskSettingLines(Project& project, const std::string& lines) {
+  ::applyDeskSettingLines(project, lines);
+}
 }

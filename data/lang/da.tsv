@@ -5422,3 +5422,9 @@ the time left, said aloud; kept with this computer	den resterende tid, sagt høj
 Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Resterende sekunder, der skal siges, største først, fx 30 10 5 4 3 2 1
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS forventer sekunder, der skal siges, fx 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE forventer en figur, CUSTOM eller system:<id> (SPOKEN VOICES viser dem)
+RESET DESK SETTINGS	NULSTIL PULTINDSTILLINGER
+PRESS AGAIN TO RESET	TRYK IGEN FOR AT NULSTILLE
+This computer's settings	Denne computers indstillinger
+desk settings reset; the show is not changed	pultindstillinger nulstillet; showet er ikke ændret
+reset desk settings? the show is not changed: press again	nulstil pultindstillinger? showet ændres ikke: tryk igen
+Theme, language, sounds and scale are this computer's: a show never changes them.	Tema, sprog, lyde og skala hører til denne computer: et show ændrer dem aldrig.

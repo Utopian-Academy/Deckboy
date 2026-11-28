@@ -5438,3 +5438,9 @@ the time left, said aloud; kept with this computer	die Restzeit, laut gesagt; bl
 Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Zu sprechende Restsekunden, größte zuerst, z. B. 30 10 5 4 3 2 1
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS erwartet zu sprechende Sekunden, z. B. 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE erwartet eine Figur, CUSTOM oder system:<id> (SPOKEN VOICES listet sie auf)
+RESET DESK SETTINGS	PULTEINSTELLUNGEN ZURÜCKSETZEN
+PRESS AGAIN TO RESET	NOCHMAL DRÜCKEN FÜR RESET
+This computer's settings	Einstellungen dieses Computers
+desk settings reset; the show is not changed	Pulteinstellungen zurückgesetzt; die Show bleibt unverändert
+reset desk settings? the show is not changed: press again	Pulteinstellungen zurücksetzen? Die Show bleibt unverändert: nochmal drücken
+Theme, language, sounds and scale are this computer's: a show never changes them.	Thema, Sprache, Laute und Skalierung gehören diesem Computer: eine Show ändert sie nie.

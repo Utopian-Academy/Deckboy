@@ -5463,3 +5463,9 @@ the time left, said aloud; kept with this computer	thời gian còn lại, đọ
 Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Số giây còn lại cần nói, lớn nhất trước, vd. 30 10 5 4 3 2 1
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS cần số giây để nói, vd. 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE cần một nhân vật, CUSTOM, hoặc system:<id> (SPOKEN VOICES liệt kê chúng)
+RESET DESK SETTINGS	ĐẶT LẠI CÀI ĐẶT BÀN
+PRESS AGAIN TO RESET	NHẤN LẠI ĐỂ ĐẶT LẠI
+This computer's settings	Cài đặt của máy này
+desk settings reset; the show is not changed	đã đặt lại cài đặt bàn; show không bị đổi
+reset desk settings? the show is not changed: press again	đặt lại cài đặt bàn? show không bị đổi: nhấn lại
+Theme, language, sounds and scale are this computer's: a show never changes them.	Giao diện màu, ngôn ngữ, âm thanh và tỷ lệ là của máy này: show không bao giờ đổi chúng.

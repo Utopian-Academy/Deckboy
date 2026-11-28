@@ -5480,3 +5480,9 @@ Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Sanottavat jäljellä o
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS odottaa sanottavia sekunteja, esim. 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE odottaa hahmoa, CUSTOM tai system:<id> (SPOKEN VOICES listaa ne)
 SPOKEN: STATUS | ON | OFF | VOICE <name> | VOICES | DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds> | PITCH | SIZE | BREATH | TRY	SPOKEN: STATUS | ON | OFF | VOICE <nimi> | VOICES | DEVICE <nimi>|DEFAULT | VOLUME <0-100> | NUMBERS <sekunnit> | PITCH | SIZE | BREATH | TRY
+RESET DESK SETTINGS	NOLLAA PÖYDÄN ASETUKSET
+PRESS AGAIN TO RESET	PAINA UUDELLEEN NOLLATAKSESI
+This computer's settings	Tämän koneen asetukset
+desk settings reset; the show is not changed	pöydän asetukset nollattu; esitystä ei muutettu
+reset desk settings? the show is not changed: press again	nollataanko pöydän asetukset? esitystä ei muuteta: paina uudelleen
+Theme, language, sounds and scale are this computer's: a show never changes them.	Teema, kieli, ääniefektit ja skaala kuuluvat tähän koneeseen: esitys ei koskaan muuta niitä.

@@ -5493,3 +5493,9 @@ the time left, said aloud; kept with this computer	toka halpeno, holo; guro so j
 Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Kistokaku halpeno go holi, tamo muna: 30 10 5 4 3 2 1
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS peni kistokaku go holi: 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE peni holiwia, CUSTOM, system:<id> (SPOKEN VOICES veki ala)
+RESET DESK SETTINGS	NOVASETI DEKADORASETAKU
+PRESS AGAIN TO RESET	BATI NOVTOK GO NOVASETI
+This computer's settings	Setaku jana nakae
+desk settings reset; the show is not changed	dekadorasetaku novaseto; vekarana vaseto
+reset desk settings? the show is not changed: press again	novaseti dekadorasetaku? vekarana vaseto: bati novtok
+Theme, language, sounds and scale are this computer's: a show never changes them.	Nirolumo, hola, sonaku so tamaseta guro so jana nakae: vekarana va seti.

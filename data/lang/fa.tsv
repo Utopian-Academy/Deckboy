@@ -5496,3 +5496,9 @@ Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	ثانیه‌های ب�
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS ثانیه‌هایی برای گفتن می‌خواهد، مثلاً 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE یک شخصیت، CUSTOM یا system:<id> می‌خواهد (SPOKEN VOICES آن‌ها را فهرست می‌کند)
 SPOKEN: STATUS | ON | OFF | VOICE <name> | VOICES | DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds> | PITCH | SIZE | BREATH | TRY	SPOKEN: STATUS | ON | OFF | VOICE <نام> | VOICES | DEVICE <نام>|DEFAULT | VOLUME <0-100> | NUMBERS <ثانیه‌ها> | PITCH | SIZE | BREATH | TRY
+RESET DESK SETTINGS	بازنشانی تنظیمات اپراتور
+PRESS AGAIN TO RESET	برای بازنشانی دوباره فشار دهید
+This computer's settings	تنظیمات این رایانه
+desk settings reset; the show is not changed	تنظیمات اپراتور بازنشانی شد؛ نمایش تغییر نکرد
+reset desk settings? the show is not changed: press again	تنظیمات اپراتور بازنشانی شود؟ نمایش تغییر نمی‌کند: دوباره فشار دهید
+Theme, language, sounds and scale are this computer's: a show never changes them.	پوسته، زبان، جلوه‌های صوتی و مقیاس مال این رایانه‌اند: هیچ نمایشی آن‌ها را تغییر نمی‌دهد.

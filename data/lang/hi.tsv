@@ -5485,3 +5485,9 @@ Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	बोलने के 
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS के लिए बोलने के सेकंड अपेक्षित, जैसे 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE के लिए पात्र, CUSTOM, या system:<id> अपेक्षित (SPOKEN VOICES इनकी सूची देता है)
 SPOKEN: STATUS | ON | OFF | VOICE <name> | VOICES | DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds> | PITCH | SIZE | BREATH | TRY	SPOKEN: STATUS | ON | OFF | VOICE <नाम> | VOICES | DEVICE <नाम>|DEFAULT | VOLUME <0-100> | NUMBERS <सेकंड> | PITCH | SIZE | BREATH | TRY
+RESET DESK SETTINGS	डेस्क सेटिंग्स रीसेट करें
+PRESS AGAIN TO RESET	रीसेट के लिए फिर दबाएँ
+This computer's settings	इस कंप्यूटर की सेटिंग्स
+desk settings reset; the show is not changed	डेस्क सेटिंग्स रीसेट हुईं; शो नहीं बदला
+reset desk settings? the show is not changed: press again	डेस्क सेटिंग्स रीसेट करें? शो नहीं बदलेगा: फिर दबाएँ
+Theme, language, sounds and scale are this computer's: a show never changes them.	थीम, भाषा, ध्वनियाँ और पैमाना इस कंप्यूटर के हैं: कोई शो इन्हें कभी नहीं बदलता।

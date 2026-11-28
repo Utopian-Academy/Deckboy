@@ -5469,3 +5469,9 @@ Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Imizuzwana esele okufan
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS ilindele imizuzwana okufanele ishiwo, isb. 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE ilindele umlingiswa, CUSTOM, noma system:<id> (SPOKEN VOICES iyawabala)
 SPOKEN: STATUS | ON | OFF | VOICE <name> | VOICES | DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds> | PITCH | SIZE | BREATH | TRY	SPOKEN: STATUS | ON | OFF | VOICE <igama> | VOICES | DEVICE <igama>|DEFAULT | VOLUME <0-100> | NUMBERS <imizuzwana> | PITCH | SIZE | BREATH | TRY
+RESET DESK SETTINGS	SETHA KABUSHA IZILUNGISELELO ZEDESKI
+PRESS AGAIN TO RESET	CINDEZELA FUTHI UKUZE USETHE KABUSHA
+This computer's settings	Izilungiselelo zale khompyutha
+desk settings reset; the show is not changed	izilungiselelo zedeski zisethwe kabusha; umbukiso awushintshiwe
+reset desk settings? the show is not changed: press again	setha kabusha izilungiselelo zedeski? umbukiso awushintshwa: cindezela futhi
+Theme, language, sounds and scale are this computer's: a show never changes them.	Itimu, ulimi, imisindo nesikali kungokwale khompyutha: umbukiso awukaze ukushintshe.

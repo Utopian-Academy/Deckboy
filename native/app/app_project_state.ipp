@@ -2055,14 +2055,125 @@
     return startNewShow(withToast);
   }
 
+  // ── DESK SETTINGS ─────────────────────────────────────────────────────
+  //
+  // This computer's own settings (which ones: isDeskSettingKey, in
+  // core/project_file.ipp). They live in the state folder, are laid over every
+  // show that comes into project_ -- opened, NEW, recovered, undone -- and are
+  // saved within a quarter second of changing, from wherever they changed
+  // (a Settings control, SET over the network, a shortcut).
+  //
+  // THE FIRST START WITH THIS VERSION has no file yet. The desk's settings
+  // are then taken from the show it opens, so nothing on the desk changes.
+  fs::path deskSettingsFile() const { return Paths::stateDir() / "desk-settings.deckboy"; }
+  std::string deskLines_;              // the desk's settings as they are now
+  std::string deskSavedLines_;         // ... and as the file has them
+  bool deskLinesKnown_ = false;
+  bool deskSettingsWaitForShow_ = false;   // first start: take them from the next show, not this one
+  Uint64 deskSettingsCheckAtMs_ = 0;
+
+  // At start, before the first show is read.
+  void loadDeskSettings() {
+    std::ifstream in(deskSettingsFile(), std::ios::binary);
+    if (!in) return;
+    std::ostringstream text;
+    text << in.rdbuf();
+    deskLines_ = text.str();
+    deskLinesKnown_ = true;
+  }
+
+  // Just before a show replaces project_: the desk as it is this instant,
+  // not as the last quarter-second check saw it.
+  void holdDeskSettings() {
+    if (deskLinesKnown_) deskLines_ = deskSettingLines(project_);
+  }
+
+  // Just after: the desk's settings over whatever the show said.
+  void overlayDeskSettings() {
+    if (!deskLinesKnown_ && deskSettingsWaitForShow_) {
+      deskSettingsWaitForShow_ = false;   // the show named on the command line is next
+      return;
+    }
+    if (!deskLinesKnown_) {
+      deskLinesKnown_ = true;   // first start: this show's become the desk's
+    } else {
+      applyDeskSettingLines(project_, deskLines_);
+    }
+    deskLines_ = deskSettingLines(project_);
+  }
+
+  bool saveDeskSettingsFile(const std::string& lines) {
+    std::error_code ec;
+    fs::create_directories(deskSettingsFile().parent_path(), ec);
+    fs::path temp = deskSettingsFile();
+    temp += ".tmp";
+    {
+      std::ofstream out(temp, std::ios::binary | std::ios::trunc);
+      if (!out) return false;
+      out << "# Deckboy desk settings: this computer's, not a show's. "
+             "Settings > System > RESET DESK SETTINGS puts them back.\n"
+          << lines;
+      out.close();
+      if (!out) return false;
+    }
+    return renameProjectWithRetry(temp, deskSettingsFile(), false);
+  }
+
+  void serviceDeskSettings() {
+    if (!deskLinesKnown_) return;
+    const Uint64 now = SDL_GetTicks();
+    if (now < deskSettingsCheckAtMs_) return;
+    deskSettingsCheckAtMs_ = now + 250;
+    deskLines_ = deskSettingLines(project_);
+    if (deskLines_ == deskSavedLines_) return;
+    if (saveDeskSettingsFile(deskLines_)) {
+      deskSavedLines_ = deskLines_;
+    } else {
+      deskSettingsCheckAtMs_ = now + 2000;   // a held or full disk: try again shortly
+    }
+  }
+
+  // RESET DESK SETTINGS: factory values for the desk's settings, now. The
+  // show is not touched. Twice within a few seconds, like NEW.
+  Uint64 pendingDeskResetUntilMs_ = 0;
+  void resetDeskSettings(bool confirmed = false) {
+    const Uint64 now = SDL_GetTicks();
+    if (!confirmed && now > pendingDeskResetUntilMs_) {
+      pendingDeskResetUntilMs_ = now + 2500;
+      triggerToast("reset desk settings? the show is not changed: press again",
+                   ToastKind::Help, 2500);
+      return;
+    }
+    pendingDeskResetUntilMs_ = 0;
+    const bool oscWasOn = project_.oscQueryEnabled;
+    const bool webWasOn = project_.webMonitorEnabled || project_.webRemoteEnabled;
+    const bool vmixWasOn = project_.vmixApiEnabled;
+    applyDeskSettingLines(project_, deskSettingLines(Project {}));
+    if (project_.theme.empty()) project_.theme = "gameboy";   // what NEW has always started in
+    loadTheme(project_.theme);
+    applyProjectLanguage();
+    applyUiScale();
+    refreshMiamiCursor();
+    refreshSplashAsset();
+    // The network listeners follow their settings only when told.
+    if (oscWasOn && !project_.oscQueryEnabled) stopOscQueryServer();
+    if (webWasOn && !project_.webMonitorEnabled && !project_.webRemoteEnabled) stopWebMonitor();
+    if (vmixWasOn && !project_.vmixApiEnabled) stopVmixServer();
+    deskSettingsCheckAtMs_ = 0;
+    serviceDeskSettings();
+    triggerToast("desk settings reset; the show is not changed");
+  }
+
   // ── MY DEFAULTS ───────────────────────────────────────────────────────
   //
   // What a new show starts from: this computer's own show file with no cues
-  // in it. Everything else a show carries comes with it -- theme, language,
-  // sounds, scale, the network, audio, recording, captions, the outputs and
-  // their screens, the decks with their routing and fades, DASH and the
-  // fixture patch (James, 2026-10-16). It lives in the state folder, never in
-  // a show, so passing a show on does not pass on how this desk is set up.
+  // in it, for the SHOW's settings -- the network integrations, audio,
+  // recording, captions, the outputs and their screens, the decks with their
+  // routing and fades, DASH and the fixture patch (James, 2026-10-16). The
+  // desk's own settings (theme, language, sounds, scale...) are not in it:
+  // they stay as they are (DESK SETTINGS above, James 2026-11-28). It lives in
+  // the state folder, never in a show, so passing a show on does not pass on
+  // how this desk is set up.
   fs::path showDefaultsFile() const { return Paths::stateDir() / "defaults.deckboy"; }
 
   bool haveShowDefaults() const {
@@ -2090,8 +2201,7 @@
   }
 
   bool saveShowDefaults() {
-    Project defaults = project_;
-    defaults.tabletopUnlocked = false;
+    Project defaults = project_;   // saveProject leaves the desk's settings out
     for (auto& deck : defaults.decks) {
       deck.cues.clear();
       deck.selectedIndex = deck.activeIndex = deck.standbyIndex = -1;
@@ -2138,6 +2248,7 @@
     projectSaveRetryAt_ = {};
     clearPendingNewShowConfirmation();
     resetTransientPreviewState();
+    holdDeskSettings();
     project_ = Project {};
     const bool fromDefaults = haveShowDefaults();
     if (fromDefaults) {
@@ -2147,9 +2258,10 @@
       project_.trackerSteps.clear();
       project_.presets.clear();
     }
-    // A fresh show resets to its starting skin rather than carrying over the
-    // colorway of whatever was loaded before.
-    project_.tabletopUnlocked = false;
+    // The desk's own settings (theme, language, sounds, scale, the unlocks...)
+    // stay as they are: a new show is new cues and show settings, not a new
+    // desk (James, 2026-11-28).
+    overlayDeskSettings();
     if (project_.theme.empty()) project_.theme = "gameboy";
     loadTheme(project_.theme);
     normalizeProject(project_);
@@ -2224,7 +2336,9 @@
     if (candidate.empty() || candidate != pendingProjectRecoveryFile_) return false;
     Project recovered = loadProject(candidate);
     if (!recovered.loadedCleanly || newerProjectRecoveryFile(currentProjectFile_) != candidate) return false;
+    holdDeskSettings();
     project_ = std::move(recovered);
+    overlayDeskSettings();
     clearProjectRecovery();
     markProjectDirty();
     return true;
@@ -2503,7 +2617,9 @@
       clearProjectRecovery();
       projectSaveFailed_ = false;
       projectSaveRetryAt_ = {};
+      holdDeskSettings();
       project_ = std::move(restored);
+      overlayDeskSettings();
       currentProjectFile_ = file.empty() ? defaultProjectFile() : file;
       rememberLastOpenedProjectFile(currentProjectFile_);
       settleIncomingShow();
@@ -2512,7 +2628,9 @@
       return;
     }
     const Project live = project_;
+    holdDeskSettings();
     project_ = std::move(restored);
+    overlayDeskSettings();   // an undo is a show edit; the desk stays as it is
     keepLiveStateAcrossRestore(live);
     syncRuntimesAfterSnapshotRestore();
     markProjectDirty();

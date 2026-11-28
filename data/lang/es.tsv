@@ -5448,3 +5448,9 @@ Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Segundos restantes a de
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS espera los segundos a decir, p. ej. 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE espera un personaje, CUSTOM o system:<id> (SPOKEN VOICES los lista)
 SPOKEN: STATUS | ON | OFF | VOICE <name> | VOICES | DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds> | PITCH | SIZE | BREATH | TRY	SPOKEN: STATUS | ON | OFF | VOICE <nombre> | VOICES | DEVICE <nombre>|DEFAULT | VOLUME <0-100> | NUMBERS <segundos> | PITCH | SIZE | BREATH | TRY
+RESET DESK SETTINGS	RESET AJUSTES DE MESA
+PRESS AGAIN TO RESET	PULSA DE NUEVO PARA RESET
+This computer's settings	Ajustes de este ordenador
+desk settings reset; the show is not changed	ajustes de mesa restablecidos; el show no cambia
+reset desk settings? the show is not changed: press again	¿restablecer los ajustes de mesa? el show no cambia: pulsa otra vez
+Theme, language, sounds and scale are this computer's: a show never changes them.	Tema, idioma, sonidos y escala son de este ordenador: un show nunca los cambia.

@@ -4544,3 +4544,9 @@ the time left, said aloud; kept with this computer	likęs laikas, ištariamas ga
 Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Ištariamos likusios sekundės, nuo didžiausios, pvz., 30 10 5 4 3 2 1
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS tikimasi ištariamų sekundžių, pvz., 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE tikimasi veikėjo, CUSTOM arba system:<id> (SPOKEN VOICES juos išvardija)
+RESET DESK SETTINGS	ATSTATYTI PULTO NUSTATYMUS
+PRESS AGAIN TO RESET	SPAUSKITE DAR KARTĄ, KAD ATSTATYTUMĖTE
+This computer's settings	Šio kompiuterio nustatymai
+desk settings reset; the show is not changed	pulto nustatymai atstatyti; šou nepakeistas
+reset desk settings? the show is not changed: press again	atstatyti pulto nustatymus? šou nebus pakeistas: spauskite dar kartą
+Theme, language, sounds and scale are this computer's: a show never changes them.	Tema, kalba, garsai ir mastelis priklauso šiam kompiuteriui: šou jų niekada nekeičia.

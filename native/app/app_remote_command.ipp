@@ -326,6 +326,25 @@
     // DEFAULTS [STATUS] | SAVE | FORGET: what NEW starts from (this show
     // without its cues). FORGET over the network needs no second press, and
     // RESET, its old name, still works. Neither touches the open show.
+    // DESKSETTINGS [STATUS] | RESET: this computer's own settings (theme,
+    // language, sounds, scale, network control...; isDeskSettingKey). RESET
+    // over the network needs no second press, like DEFAULTS FORGET.
+    if (command == "DESKSETTINGS") {
+      const std::string sub = parts.size() > 1 ? toUpper(parts[1]) : std::string("STATUS");
+      if (sub == "RESET") {
+        resetDeskSettings(true);
+        return;
+      }
+      if (sub != "STATUS") {
+        failRemoteCommand("DESKSETTINGS: STATUS | RESET");
+        return;
+      }
+      serviceDeskSettings();
+      remoteCommandDetail_ = "theme=" + project_.theme + " language=" + project_.language +
+                             " sounds=" + std::string(project_.uiSoundsEnabled ? "on" : "off") +
+                             " file=" + deskSettingsFile().string();
+      return;
+    }
     if (command == "DEFAULTS") {
       const std::string sub = parts.size() > 1 ? toUpper(parts[1]) : std::string("STATUS");
       if (sub == "SAVE") {

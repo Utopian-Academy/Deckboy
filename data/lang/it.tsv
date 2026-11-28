@@ -5444,3 +5444,9 @@ Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Secondi rimasti da dire
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS prevede i secondi da dire, es. 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE prevede un personaggio, CUSTOM o system:<id> (SPOKEN VOICES li elenca)
 SPOKEN: STATUS | ON | OFF | VOICE <name> | VOICES | DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds> | PITCH | SIZE | BREATH | TRY	SPOKEN: STATUS | ON | OFF | VOICE <nome> | VOICES | DEVICE <nome>|DEFAULT | VOLUME <0-100> | NUMBERS <secondi> | PITCH | SIZE | BREATH | TRY
+RESET DESK SETTINGS	RIPRISTINA IMPOSTAZIONI CONSOLE
+PRESS AGAIN TO RESET	PREMI DI NUOVO PER RIPRISTINARE
+This computer's settings	Impostazioni di questo computer
+desk settings reset; the show is not changed	impostazioni console ripristinate; lo show non è cambiato
+reset desk settings? the show is not changed: press again	ripristinare le impostazioni console? lo show non cambia: premi di nuovo
+Theme, language, sounds and scale are this computer's: a show never changes them.	Tema, lingua, suoni e scala sono di questo computer: uno show non li cambia mai.

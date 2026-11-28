@@ -5466,3 +5466,9 @@ Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Tasinin i d-yegran ara 
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS yettraǧu tasinin ara yettwaqqaren, md. 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE yettraǧu awadem, CUSTOM, neɣ system:<id> (SPOKEN VOICES yesskan-iten-id)
 SPOKEN: STATUS | ON | OFF | VOICE <name> | VOICES | DEVICE <name>|DEFAULT | VOLUME <0-100> | NUMBERS <seconds> | PITCH | SIZE | BREATH | TRY	SPOKEN: STATUS | ON | OFF | VOICE <isem> | VOICES | DEVICE <isem>|DEFAULT | VOLUME <0-100> | NUMBERS <tasinin> | PITCH | SIZE | BREATH | TRY
+RESET DESK SETTINGS	WENNEZ IƔEWWAREN N ṬṬABLA
+PRESS AGAIN TO RESET	SIT TIKKELT NNIḌEN AKKEN AD TWENNZEḌ
+This computer's settings	Iɣewwaren n uselkim-agi
+desk settings reset; the show is not changed	iɣewwaren n ṭṭabla ttwawennzen; askan ur yettwabeddel ara
+reset desk settings? the show is not changed: press again	ad twennzeḍ iɣewwaren n ṭṭabla? askan ur yettwabeddel ara: sit tikkelt nniḍen
+Theme, language, sounds and scale are this computer's: a show never changes them.	Asentel, tutlayt, imesliyen d taskala d ayla n uselkim-agi: askan ur ten-ibeddel ara laɛmer.

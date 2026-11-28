@@ -5481,3 +5481,9 @@ the time left, said aloud; kept with this computer	оставащото врем
 Seconds left to say, largest first, e.g. 30 10 5 4 3 2 1	Оставащи секунди за изговаряне, първо най-голямото, напр. 30 10 5 4 3 2 1
 SPOKEN: NUMBERS expects seconds to say, e.g. 30 10 5 4 3 2 1	SPOKEN: NUMBERS очаква секунди за изговаряне, напр. 30 10 5 4 3 2 1
 SPOKEN: VOICE expects a character, CUSTOM, or system:<id> (SPOKEN VOICES lists them)	SPOKEN: VOICE очаква персонаж, CUSTOM или system:<id> (SPOKEN VOICES ги изброява)
+RESET DESK SETTINGS	НУЛИРАЙ НАСТРОЙКИТЕ НА ПУЛТА
+PRESS AGAIN TO RESET	НАТИСНИ ПАК ЗА НУЛИРАНЕ
+This computer's settings	Настройки на този компютър
+desk settings reset; the show is not changed	настройките на пулта са нулирани; шоуто не е променено
+reset desk settings? the show is not changed: press again	нулиране на настройките на пулта? шоуто не се променя: натисни пак
+Theme, language, sounds and scale are this computer's: a show never changes them.	Темата, езикът, звуците и мащабът са на този компютър: шоуто никога не ги променя.

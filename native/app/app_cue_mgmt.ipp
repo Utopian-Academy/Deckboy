@@ -1978,10 +1978,12 @@
     // that finish inside 250 ms, which is most of them.
     beginLoadingOverlay("OPENING SHOW", normalized.filename().string());
     markShowOpening(normalized);
+    holdDeskSettings();
     project_ = loadProject(normalized, [this](double frac) {
       // Parsing is the bulk of the wait, so give it most of the bar.
       loadingOverlayProgress(frac * 0.8);
     });
+    overlayDeskSettings();
     loadingOverlayProgress(0.82, "checking the show");
     settleIncomingShow(true);
     loadingOverlayProgress(1.0, "ready");
