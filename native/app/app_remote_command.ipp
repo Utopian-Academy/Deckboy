@@ -7789,6 +7789,75 @@
       }
       return;
     }
+    // FILL: the selected Colour cue (pattern "colour-fill"). STATUS; HUE
+    // <0-360>, SATURATION or BRIGHTNESS <0-100>; or SET <colour>, a hex, three
+    // numbers or a name as the colour picker takes them. (COLOR is the cue's
+    // tag in the list, so this is not COLOUR.)
+    if (command == "FILL") {
+      Cue* cue = selectedCueMutable();
+      if (!cue || !cueIsColourFill(*cue)) {
+        failRemoteCommand("FILL: select a Colour cue first");
+        return;
+      }
+      const std::string sub = parts.size() > 1 ? toUpper(parts[1]) : "STATUS";
+      if (sub == "STATUS" && parts.size() <= 2) {
+        std::ostringstream status;
+        status << "fill hue=" << std::lround(cue->colourFill.hue)
+               << " saturation=" << std::lround(cue->colourFill.saturation * 100.0)
+               << " brightness=" << std::lround(cue->colourFill.brightness * 100.0)
+               << " rgb=" << hexOfColour(colourFillRgb(cue->colourFill));
+        remoteCommandDetail_ = status.str();
+        return;
+      }
+      if (sub == "SET") {
+        std::string wanted;
+        for (std::size_t i = 2; i < parts.size(); ++i) wanted += (i > 2 ? " " : "") + parts[i];
+        const auto match = deckboy::colours::findColour(wanted, colourLibraries_);
+        if (wanted.empty() || !match) {
+          failRemoteCommand("FILL SET: no colour called \"" + wanted + "\" (a hex, three numbers or a name)");
+          return;
+        }
+        pushUndoSnapshot();
+        forEachFocusedSelectedCueMutable([&](Cue& each, int) {
+          if (cueIsColourFill(each)) setColourFillFromRgb(each.colourFill, match->rgb);
+        });
+        remoteCommandDetail_ = "fill " + hexOfColour(match->rgb);
+        markProjectDirty();
+        return;
+      }
+      auto fillId = [](const std::string& name) {
+        return name == "HUE" ? NumericParam::ColourHue
+             : name == "SATURATION" || name == "SAT" ? NumericParam::ColourSaturation
+             : name == "BRIGHTNESS" ? NumericParam::ColourBrightness : NumericParam::None;
+      };
+      // FILL LFO <HUE|SATURATION|BRIGHTNESS> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]
+      if (sub == "LFO") {
+        const NumericParam lfoId = parts.size() > 2 ? fillId(toUpper(parts[2])) : NumericParam::None;
+        deckboy::effects::ParamLfo* lfo = lfoId == NumericParam::None ? nullptr : deckboy::params::paramLfoFor(*cue, lfoId);
+        if (!lfo) {
+          failRemoteCommand("FILL LFO <HUE|SATURATION|BRIGHTNESS> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]");
+          return;
+        }
+        if (setLfoFromRemote(*lfo, parts, 3, "FILL LFO")) {
+          markProjectDirty();
+          remoteCommandDetail_ = toLower(parts[2]) + (lfo->on ? " moving" : " still");
+        }
+        return;
+      }
+      const NumericParam id = fillId(sub);
+      const NumericParamSpec* spec = numericParamSpec(id);
+      const auto value = parseNumber(2);
+      if (parts.size() != 3 || !spec || !value || !std::isfinite(*value) || *value < spec->lo || *value > spec->hi) {
+        failRemoteCommand("FILL: STATUS | HUE <0-360> | SATURATION <0-100> | BRIGHTNESS <0-100> | SET <colour>");
+        return;
+      }
+      forEachFocusedSelectedCueMutable([&](Cue& each, int) {
+        double ignored = 0.0;
+        if (readNumericParam(each, id, ignored)) writeNumericParam(each, id, *value);
+      });
+      markProjectDirty();
+      return;
+    }
     if (command == "SWIRL") {
       Cue* cue = selectedCueMutable();
       if (!cue || cue->kind != CueKind::Pattern || normalizePatternTypeId(cue->path) != "swirl") {

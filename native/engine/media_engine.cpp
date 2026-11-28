@@ -18206,6 +18206,27 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
     fillPixelRect(frame, 0, 0, frame.width, frame.height, {0, 255, 0, 255});
   } else if (basePatternType == "full-blue") {
     fillPixelRect(frame, 0, 0, frame.width, frame.height, {0, 0, 255, 255});
+  } else if (basePatternType == "colour-fill") {
+    // A plain colour from the cue's hue, saturation and brightness (HSV, the
+    // numbers as the inspector shows them). Their oscillators have already
+    // been applied to this copy of the cue, so a moving colour is drawn here.
+    const double h = std::fmod(std::fmod(cue.colourFill.hue, 360.0) + 360.0, 360.0) / 60.0;
+    const double sat = std::clamp(cue.colourFill.saturation, 0.0, 1.0);
+    const double val = std::clamp(cue.colourFill.brightness, 0.0, 1.0);
+    const int sector = static_cast<int>(h) % 6;
+    const double f = h - std::floor(h);
+    const double p = val * (1.0 - sat), q = val * (1.0 - sat * f), t = val * (1.0 - sat * (1.0 - f));
+    double r = val, g = t, b = p;
+    switch (sector) {
+      case 1: r = q; g = val; b = p; break;
+      case 2: r = p; g = val; b = t; break;
+      case 3: r = p; g = q; b = val; break;
+      case 4: r = t; g = p; b = val; break;
+      case 5: r = val; g = p; b = q; break;
+      default: break;
+    }
+    auto byte = [](double v) { return static_cast<Uint8>(std::lround(std::clamp(v, 0.0, 1.0) * 255.0)); };
+    fillPixelRect(frame, 0, 0, frame.width, frame.height, {byte(r), byte(g), byte(b), 255});
   // The engineering set. None of them animates: a reference that moves is not
   // a reference, so there is no -motion variant and the flag is ignored.
   } else if (basePatternType == "panel-map") {

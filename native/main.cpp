@@ -5159,6 +5159,21 @@ class App {
   // 2026-10-30): a solid colour to key out, on every cue meant to sit over
   // another; this replaces the timer's stepper through named colours, which
   // had no way to give an exact key green.
+  // A Colour cue's colour: the label and one wide chip that opens the picker.
+  int inspDrawColourFillRow(const InspectorCtx& ix, int rowY, const Cue& cue) {
+    const int gap = 4;
+    const int contentW = ix.ctrlW - ix.inset * 2;
+    const int labelW = inspLabelColumnWidth(ix, contentW, gap + uiScaled(60));
+    const int rx = ix.ctrl.x + ix.inset;
+    drawTextSafe(controlRenderer_, ix.labelFont, SDL_Rect {rx, rowY, labelW, ix.rowH}, "colour", pal.fg);
+    const SDL_Rect chip {rx + labelW + gap, rowY, contentW - labelW - gap, ix.rowH};
+    const std::uint32_t rgb = colourFillRgb(cue.colourFill);
+    drawUIPanel(chip, sdlColourOf(rgb), colourPicker_.open && colourPicker_.colourFill ? pal.light : pal.deep, pal.mid);
+    quickButtons_.push_back({chip, QuickAction::CueColourFillPick,
+                             "Any colour: from the palette, the screen, a hex or a name"});
+    return rowY + ix.rowStep;
+  }
+
   int inspDrawBackdropRow(const InspectorCtx& ix, int rowY, int stored) {
     const int gap = 4;
     const int contentW = ix.ctrlW - ix.inset * 2;

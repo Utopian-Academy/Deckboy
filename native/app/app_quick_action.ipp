@@ -1278,6 +1278,7 @@
       case QuickAction::TimerLogoSizeDec:       nudgeTimerLogoSize(-2); break;
       case QuickAction::TimerLogoSizeInc:       nudgeTimerLogoSize(+2); break;
       case QuickAction::CueBackdropPick:        openBackdropPicker(); break;
+      case QuickAction::CueColourFillPick:      openColourFillPicker(); break;
       case QuickAction::TimerCycleColorNormal:
         cycleTimerColor(&TimerSettings::colorNormal, "colour"); break;
       case QuickAction::TimerCycleColorAmber:

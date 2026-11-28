@@ -500,6 +500,32 @@ std::string serializeGeometryLfos(const std::array<deckboy::effects::ParamLfo, N
   return out.str();
 }
 
+// A Colour cue's colour, one field: "hue|saturation|brightness" (degrees, 0-1,
+// 0-1). A missing or unreadable part keeps its default.
+std::string serializeColourFill(const Cue::ColourFill& c) {
+  std::ostringstream out;
+  out << c.hue << '|' << c.saturation << '|' << c.brightness;
+  return out.str();
+}
+
+void parseColourFill(const std::string& field, Cue::ColourFill& c) {
+  if (field.empty()) return;
+  double v[3] = {c.hue, c.saturation, c.brightness};
+  std::size_t at = 0;
+  for (int i = 0; i < 3 && at <= field.size(); ++i) {
+    const std::size_t bar = field.find('|', at);
+    const std::string part = field.substr(at, bar == std::string::npos ? std::string::npos : bar - at);
+    char* end = nullptr;
+    const double d = std::strtod(part.c_str(), &end);
+    if (!part.empty() && end && *end == '\0' && std::isfinite(d)) v[i] = d;
+    if (bar == std::string::npos) break;
+    at = bar + 1;
+  }
+  c.hue = std::fmod(std::fmod(v[0], 360.0) + 360.0, 360.0);
+  c.saturation = std::clamp(v[1], 0.0, 1.0);
+  c.brightness = std::clamp(v[2], 0.0, 1.0);
+}
+
 // Cue::paramLfo, one field: "id@lfo" entries split by ';' (only those that
 // differ from a fresh oscillator).
 std::string serializeParamLfoMap(const std::map<int, deckboy::effects::ParamLfo>& lfos) {

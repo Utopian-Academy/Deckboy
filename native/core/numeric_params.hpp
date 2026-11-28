@@ -156,6 +156,10 @@ enum class NumericParam : int {
   SurfWind,
   SurfSky,
   SurfThrowEvery,
+  // A plain colour (Cue::colourFill). At the END, as above.
+  ColourHue,
+  ColourSaturation,
+  ColourBrightness,
 };
 
 struct NumericParamSpec {
@@ -409,6 +413,18 @@ inline const NumericParamSpec* numericParamSpec(NumericParam id, const Cue* cue 
     }
     case NumericParam::IllusionSpeed: {
       static const NumericParamSpec s {"illusion.speed", "Speed", "0-100%: 0 holds it still", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::ColourHue: {
+      static const NumericParamSpec s {"colour.hue", "Hue", "Degrees round the colour wheel, 0-360", 0, 360, 0, false, 5};
+      return &s;
+    }
+    case NumericParam::ColourSaturation: {
+      static const NumericParamSpec s {"colour.sat", "Saturation", "0-100%: 0 is grey", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::ColourBrightness: {
+      static const NumericParamSpec s {"colour.bright", "Brightness", "0-100%: 0 is black", 0, 100, 0, false, 2};
       return &s;
     }
     case NumericParam::SurfWaveHeight: {
@@ -833,6 +849,15 @@ inline bool readNumericParam(const Cue& cue, NumericParam id, double& out) {
           : m.hue * 360.0;
       return true;
     }
+    case NumericParam::ColourHue:
+    case NumericParam::ColourSaturation:
+    case NumericParam::ColourBrightness: {
+      if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "colour-fill") return false;
+      out = id == NumericParam::ColourHue ? cue.colourFill.hue
+          : id == NumericParam::ColourSaturation ? cue.colourFill.saturation * 100.0
+          : cue.colourFill.brightness * 100.0;
+      return true;
+    }
     case NumericParam::SurfWaveHeight:
     case NumericParam::SurfPeriod:
     case NumericParam::SurfWind:
@@ -1071,6 +1096,9 @@ inline void writeNumericParam(Cue& cue, NumericParam id, double value) {
     case NumericParam::IllusionCount: cue.illusion.count = std::clamp(value / 100.0, 0.0, 1.0); break;
     case NumericParam::IllusionEdge: cue.illusion.edge = std::clamp(value / 100.0, 0.0, 1.0); break;
     case NumericParam::IllusionSpeed: cue.illusion.speed = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::ColourHue: cue.colourFill.hue = std::fmod(std::fmod(value, 360.0) + 360.0, 360.0); break;
+    case NumericParam::ColourSaturation: cue.colourFill.saturation = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::ColourBrightness: cue.colourFill.brightness = std::clamp(value / 100.0, 0.0, 1.0); break;
     case NumericParam::SurfWaveHeight: cue.surf.waveHeight = std::clamp(value / 100.0, 0.0, 1.0); break;
     case NumericParam::SurfPeriod: cue.surf.period = std::clamp(value / 100.0, 0.0, 1.0); break;
     case NumericParam::SurfWind: cue.surf.wind = std::clamp(value / 100.0, 0.0, 1.0); break;
@@ -1189,6 +1217,13 @@ inline std::vector<ParamRow> paramRowsForCue(const Cue& cue, bool includeHeading
     };
     rows.erase(std::remove_if(rows.begin(), rows.end(), [&](const ParamRow& row) { return (row.id == NumericParam::MoireGrey && cue.moire.palette == 1) || (row.id == NumericParam::MoireHue && cue.moire.palette == 3); }), rows.end());
     return rows;
+  }
+  if (cue.kind == CueKind::Pattern && type == "colour-fill") {
+    return {
+      {"hue", NumericParam::ColourHue, "Round the colour wheel: 0 red, 120 green, 240 blue"},
+      {"saturation", NumericParam::ColourSaturation, "How strong the colour is: 0 is grey"},
+      {"brightness", NumericParam::ColourBrightness, "How bright it is: 0 is black"},
+    };
   }
   if (cue.kind == CueKind::Pattern && type == "surf") {
     return {

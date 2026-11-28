@@ -162,6 +162,7 @@ inline const std::vector<std::pair<std::string, std::string>>& patternTestSignal
     {"full-red",     "Full Red"},
     {"full-green",   "Full Green"},
     {"full-blue",    "Full Blue"},
+    {"colour-fill",  "Colour (any colour)"},
     // The engineering set, the same charts Deckboy's own LED page generates.
     // Grouped after the broadcast basics because an operator reaching for
     // bars is not reaching for a multiburst.

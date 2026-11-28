@@ -1169,6 +1169,9 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
         // vs + 225: a Surf's settings (core/surf.hpp); empty on every other cue
         << '\t' << escapeField(cue.kind == CueKind::Pattern && cue.path.find("surf") != std::string::npos
                                    ? deckboy::surf::serialize(cue.surf) : std::string())
+        // vs + 226: a Colour cue's hue|saturation|brightness; empty on every other cue
+        << '\t' << escapeField(cue.kind == CueKind::Pattern && cue.path.find("colour-fill") != std::string::npos
+                                   ? serializeColourFill(cue.colourFill) : std::string())
         << '\n';
   };
   for (size_t deckIndex = 0; deckIndex < project.decks.size(); ++deckIndex) {
@@ -3218,6 +3221,9 @@ Project loadProject(const fs::path& projectFile,
           cue.paramLfo = parseParamLfoMap(safeString(fields, vs + 224));
         }
         // Absent before Surf (0.99.430).
+        if (fields.size() >= static_cast<std::size_t>(vs + 227)) {
+          parseColourFill(safeString(fields, vs + 226), cue.colourFill);
+        }
         if (fields.size() >= static_cast<std::size_t>(vs + 226)) {
           cue.surf = deckboy::surf::parse(safeString(fields, vs + 225));
         }

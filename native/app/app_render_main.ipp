@@ -5534,6 +5534,29 @@
         ry = codeY + kInspectorSectionGap;
       }
       if (selectedCue->kind == CueKind::Pattern &&
+          normalizePatternTypeId(selectedCue->path) == "colour-fill") {
+        // Shares the Swirl section's open flag: a cue is only ever one of them.
+        auto cfSection = beginInspectorSection(ry, "COLOUR", cueSectionSwirlOpen_,
+          QuickAction::CueSectionSwirlToggle, "Collapse/expand the colour's controls");
+        int cfY = cfSection.bodyStartY;
+        if (cueSectionSwirlOpen_) {
+          cfY = inspDrawColourFillRow(ix, cfY, *selectedCue);
+          for (const auto& row : deckboy::params::paramRowsForCue(*selectedCue)) {
+            double value = 0.0;
+            readNumericParam(*selectedCue, row.id, value);
+            char text[24];
+            if (row.id == NumericParam::ColourHue) std::snprintf(text, sizeof(text), "%.0f", value);
+            else std::snprintf(text, sizeof(text), "%.0f%%", value);
+            cfY += inspDrawQuickRow(ix, cfY, row.key, QuickAction::NumericParamDec, text,
+              QuickAction::NumericParamInc, QuickAction::ToggleLoop, false, false,
+              row.tip, true, QuickAction::EditNumericParam, static_cast<int>(row.id));
+            cfY += kInspectorRowStep;
+          }
+        }
+        finishInspectorSection(cfSection, cfY);
+        ry = cfY + kInspectorSectionGap;
+      }
+      if (selectedCue->kind == CueKind::Pattern &&
           normalizePatternTypeId(selectedCue->path) == "swirl") {
         auto swSection = beginInspectorSection(ry, "SWIRL", cueSectionSwirlOpen_,
           QuickAction::CueSectionSwirlToggle, "Collapse/expand the swirl's controls");

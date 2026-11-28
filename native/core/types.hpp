@@ -2162,6 +2162,15 @@ struct Cue {
   // to a copy of the cue where its picture is built (params::applyParamLfos),
   // so the desk and Pocket move it alike. Saved at the end of the cue record.
   std::map<int, deckboy::effects::ParamLfo> paramLfo;
+  // A COLOUR source ("colour-fill" pattern): one plain colour filling the
+  // picture, any colour, each number with its own oscillator through paramLfo.
+  // Hue in degrees round the wheel, saturation and brightness 0-1. Saved only
+  // on a colour cue (the field after Surf's).
+  struct ColourFill {
+    double hue = 210.0;
+    double saturation = 0.8;
+    double brightness = 0.9;
+  } colourFill;
   // A Portal source's controls. Only meaningful on a "portal" pattern cue.
   PortalSettings portal;
   // A DRAW cue's strokes (core/drawing.hpp): what was drawn, frame by frame,
@@ -3926,6 +3935,7 @@ enum class QuickAction {
   TimerLogoSizeDec, TimerLogoSizeInc,
   CueBackdropPreset,   // param: 0 transparent, 1 black, 2 key green, 3 key blue
   CueBackdropPick,     // the backdrop's colour chip: opens the colour picker
+  CueColourFillPick,   // a Colour cue's colour chip: opens the colour picker
   TimerNudgeSecUp, TimerNudgeSecDown,
   CueSectionToneToggle,
   ToneCycleWaveform,

@@ -3136,6 +3136,18 @@
       {0, 0, 0, 0},
       [this]() { addIllusionCue(); }
     });
+    // Surf was in no menu in 0.99.430: only a remote PATTERN ADD surf, Pocket
+    // or an older show could make one (James 11-27: "where is surf?").
+    contextItems_.push_back({
+      "  Surf (a sea to throw things into)",
+      {0, 0, 0, 0},
+      [this]() { addGeneratorCue("surf"); }
+    });
+    contextItems_.push_back({
+      "  Colour (any colour, and it can move)",
+      {0, 0, 0, 0},
+      [this]() { addGeneratorCue("colour-fill"); }
+    });
     contextItems_.push_back({
       "  Lumia (laser light and mirrors)",
       {0, 0, 0, 0},

@@ -34,6 +34,7 @@
     int slot = -1;              // the parameter row the chip sits on
     bool whole = false;         // CueEffect::colour, not a hue slot
     bool backdrop = false;      // the cue's own backdrop (cueBackdropField), not an effect
+    bool colourFill = false;    // a Colour cue's colour (Cue::colourFill), not an effect
     int isfInput = -1;          // a shader cue's colour input (app_isf.ipp), not an effect
     SDL_Rect anchor {};         // the chip that opened it
     SDL_Rect panel {};
@@ -123,10 +124,67 @@
     return nullptr;
   }
 
+  // A Colour cue (the "colour-fill" pattern) the picker can set.
+  static bool cueIsColourFill(const Cue& cue) {
+    return cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "colour-fill";
+  }
+
+  // Its colour as 0xRRGGBB, and back: hue, saturation, brightness (HSV).
+  static std::uint32_t colourFillRgb(const Cue::ColourFill& c) {
+    const double h = std::fmod(std::fmod(c.hue, 360.0) + 360.0, 360.0) / 60.0;
+    const double s = std::clamp(c.saturation, 0.0, 1.0), v = std::clamp(c.brightness, 0.0, 1.0);
+    const int sector = static_cast<int>(h) % 6;
+    const double f = h - std::floor(h);
+    const double p = v * (1.0 - s), q = v * (1.0 - s * f), t = v * (1.0 - s * (1.0 - f));
+    double r = v, g = t, b = p;
+    switch (sector) {
+      case 1: r = q; g = v; b = p; break;
+      case 2: r = p; g = v; b = t; break;
+      case 3: r = p; g = q; b = v; break;
+      case 4: r = t; g = p; b = v; break;
+      case 5: r = v; g = p; b = q; break;
+      default: break;
+    }
+    auto byte = [](double x) { return static_cast<std::uint32_t>(std::lround(std::clamp(x, 0.0, 1.0) * 255.0)); };
+    return (byte(r) << 16) | (byte(g) << 8) | byte(b);
+  }
+
+  static void setColourFillFromRgb(Cue::ColourFill& c, std::uint32_t rgb) {
+    const double r = ((rgb >> 16) & 0xFF) / 255.0, g = ((rgb >> 8) & 0xFF) / 255.0, b = (rgb & 0xFF) / 255.0;
+    const double mx = std::max({r, g, b}), mn = std::min({r, g, b}), d = mx - mn;
+    c.brightness = mx;
+    c.saturation = mx > 0.0 ? d / mx : 0.0;
+    if (d > 0.0) {   // a grey keeps the hue it had, so turning its saturation up brings that colour back
+      double h = mx == r ? std::fmod((g - b) / d, 6.0) : mx == g ? (b - r) / d + 2.0 : (r - g) / d + 4.0;
+      c.hue = std::fmod(h * 60.0 + 360.0, 360.0);
+    }
+  }
+
+  void openColourFillPicker() {
+    Cue* cue = selectedCueMutable();
+    if (!cue || !cueIsColourFill(*cue)) return;
+    const bool same = colourPicker_.open && colourPicker_.colourFill && colourPicker_.cue == cue;
+    closeColourPicker();
+    if (same) return;
+    colourPicker_.open = true;
+    colourPicker_.cue = cue;
+    colourPicker_.colourFill = true;
+    colourPicker_.whole = true;
+    colourPicker_.anchor = lastInlineEditorAnchorRect_;
+    lastInlineEditorAnchorRect_ = SDL_Rect {};
+    std::error_code madeEc;
+    dbfs::create_directories(colourLibraryFolder(), madeEc);
+    colourLibraries_ = deckboy::colours::loadColourLibraries(colourLibraryFolder());
+  }
+
   // The picker is still pointing at something that exists.
   bool colourPickerTargetValid() {
     if (!colourPicker_.open) return false;
     if (colourPicker_.isfInput >= 0) return isfColourTarget() != nullptr;
+    if (colourPicker_.colourFill) {
+      Cue* cue = selectedCueMutable();
+      return cue && cue == colourPicker_.cue && cueIsColourFill(*cue);
+    }
     if (colourPicker_.backdrop) {
       Cue* cue = selectedCueMutable();
       return cue && cue == colourPicker_.cue && cueBackdropField(*cue);
@@ -140,6 +198,7 @@
       return set ? set->name : std::string("colour");
     }
     if (colourPicker_.backdrop) return "backdrop";
+    if (colourPicker_.colourFill) return "colour";
     const deckboy::effects::CueEffect* fx = colourPickerEffect();
     const char* label = fx ? deckboy::effects::cueEffectParamLabel(fx->kind, colourPicker_.slot) : nullptr;
     return label ? label : "colour";
@@ -147,6 +206,7 @@
 
   std::string colourPickerTitle() {
     if (colourPicker_.isfInput >= 0) return "Shader - " + colourPickerLabel();
+    if (colourPicker_.colourFill) return "Colour";
     if (colourPicker_.backdrop) {
       const Cue* cue = selectedCueMutable();
       return (cue ? cueKindLabel(cue->kind) : std::string("cue")) + " - backdrop";
@@ -252,6 +312,16 @@
       markProjectDirty();
       return true;
     }
+    if (colourPicker_.colourFill) {
+      pushUndoSnapshot();
+      setColourFillFromRgb(selectedCueMutable()->colourFill, rgb);
+      recentColours_.erase(std::remove(recentColours_.begin(), recentColours_.end(), rgb), recentColours_.end());
+      recentColours_.insert(recentColours_.begin(), rgb);
+      if (recentColours_.size() > 10) recentColours_.resize(10);
+      triggerToast("colour " + said);
+      markProjectDirty();
+      return true;
+    }
     deckboy::effects::CueEffect* fx = colourPicker_.backdrop ? nullptr : colourPickerEffect();
     if (colourPicker_.backdrop) {
       pushUndoSnapshot();
@@ -290,6 +360,10 @@
       Cue* cue = selectedCueMutable();
       const int* field = cue ? cueBackdropField(*cue) : nullptr;
       return field && *field >= 0 ? static_cast<std::uint32_t>(*field) : 0x000000;
+    }
+    if (colourPicker_.colourFill) {
+      const Cue* cue = selectedCueMutable();
+      return cue && cueIsColourFill(*cue) ? colourFillRgb(cue->colourFill) : 0xFFFFFF;
     }
     const deckboy::effects::CueEffect* fx = colourPickerEffect();
     if (!fx) return 0xFFFFFF;
@@ -634,8 +708,10 @@
 
     // What this row does with a colour.
     const char* note1 = colourPicker_.backdrop ? "the colour behind it: key it out"
+                        : colourPicker_.colourFill ? "fills the picture; hue, saturation"
                         : colourPicker_.whole ? "uses the whole colour" : "uses the hue only, so the";
     const char* note2 = colourPicker_.backdrop ? "on a mixer, or pick transparent"
+                        : colourPicker_.colourFill ? "and brightness each have a ~"
                         : colourPicker_.whole ? "" : "picture keeps its own shading";
     drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {left, cy, contentW, smallH}, note1, pal.inkSoft);
     if (*note2) {
@@ -738,8 +814,11 @@
     bool first = true;
     for (const auto& qb : quickButtons_) {
       // The backdrop chip is listed as -1: it has no effect slot.
-      if (qb.action != QuickAction::EffectColourPick && qb.action != QuickAction::CueBackdropPick) continue;
-      const int packed = qb.action == QuickAction::CueBackdropPick ? -1 : qb.param;
+      // A Colour cue's chip is -2.
+      if (qb.action != QuickAction::EffectColourPick && qb.action != QuickAction::CueBackdropPick &&
+          qb.action != QuickAction::CueColourFillPick) continue;
+      const int packed = qb.action == QuickAction::CueBackdropPick ? -1
+                       : qb.action == QuickAction::CueColourFillPick ? -2 : qb.param;
       out << (first ? "" : ",") << "[" << packed << "," << qb.rect.x << "," << qb.rect.y << ","
           << qb.rect.w << "," << qb.rect.h << "]";
       first = false;
