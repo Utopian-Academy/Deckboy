@@ -5445,3 +5445,13 @@ DOWN HALF	LETH SÌOS
 LEFT HALF	LETH CLÌ
 RIGHT HALF	LETH DEAS
 not a sum yet	chan e suim a th' ann fhathast
+no such cue	chan eil an cue sin ann
+0-100%: 0 is grey	0-100%: tha 0 liath
+0-100%: 0 is black	0-100%: tha 0 dubh
+the video file is not there	chan eil am faidhle bhidio ann
+How bright it is: 0 is black	Dè cho soilleir ’s a tha e: tha 0 dubh
+How strong the colour is: 0 is grey	Dè cho làidir ’s a tha an dath: tha 0 liath
+only a video file has frames to keep	chan eil frèamaichean ri an cumail ach aig faidhle bhidio
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: tha dùil ri x y [HOLD|RIGHT], no UP
+Round the colour wheel: 0 red, 120 green, 240 blue	Air cuibhle nan dathan: 0 dearg, 120 uaine, 240 gorm
+couldn't keep that frame (ffmpeg wrote no picture)	cha b’ urrainn dhomh am frèam sin a chumail (cha do sgrìobh ffmpeg dealbh)

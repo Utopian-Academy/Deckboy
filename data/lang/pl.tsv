@@ -5417,3 +5417,13 @@ DOWN HALF	DOLNA POŁOWA
 LEFT HALF	LEWA POŁOWA
 RIGHT HALF	PRAWA POŁOWA
 not a sum yet	to jeszcze nie suma
+no such cue	nie ma takiego cue
+0-100%: 0 is grey	0-100%: 0 to szary
+0-100%: 0 is black	0-100%: 0 to czarny
+the video file is not there	brak pliku wideo
+How bright it is: 0 is black	Jasność: 0 to czarny
+How strong the colour is: 0 is grey	Siła koloru: 0 to szary
+only a video file has frames to keep	tylko plik wideo ma klatki do zachowania
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: oczekiwano x y [HOLD|RIGHT] lub UP
+Round the colour wheel: 0 red, 120 green, 240 blue	Na kole barw: 0 czerwony, 120 zielony, 240 niebieski
+couldn't keep that frame (ffmpeg wrote no picture)	nie udało się zachować tej klatki (ffmpeg nie zapisał obrazu)

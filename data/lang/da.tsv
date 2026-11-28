@@ -5391,3 +5391,13 @@ DOWN HALF	HALVT NED
 LEFT HALF	HALVT VENSTRE
 RIGHT HALF	HALVT HØJRE
 not a sum yet	ikke en beregning endnu
+no such cue	ingen sådan cue
+0-100%: 0 is grey	0-100%: 0 er grå
+0-100%: 0 is black	0-100%: 0 er sort
+the video file is not there	videofilen er der ikke
+How bright it is: 0 is black	Hvor lyst det er: 0 er sort
+How strong the colour is: 0 is grey	Hvor stærk farven er: 0 er grå
+only a video file has frames to keep	kun en videofil har billeder at gemme
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: forventer x y [HOLD|RIGHT] eller UP
+Round the colour wheel: 0 red, 120 green, 240 blue	Rundt på farvehjulet: 0 rød, 120 grøn, 240 blå
+couldn't keep that frame (ffmpeg wrote no picture)	kunne ikke gemme det billede (ffmpeg skrev intet billede)

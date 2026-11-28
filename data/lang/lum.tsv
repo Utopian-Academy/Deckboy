@@ -5462,3 +5462,13 @@ DOWN HALF	DOPNIRA DUAKISO
 LEFT HALF	DOPA RAN DUAKISO
 RIGHT HALF	DOPA NOV DUAKISO
 not a sum yet	va taltama nakaetoka
+no such cue	va so veka
+0-100%: 0 is grey	0-100%: 0 esa nirlumo
+0-100%: 0 is black	0-100%: 0 esa nira
+the video file is not there	vekagraka va esa
+How bright it is: 0 is black	Tal lumo: 0 esa nira
+How strong the colour is: 0 is grey	Tal lumtam: 0 esa nirlumo
+only a video file has frames to keep	solo vekagraka so vekaku go guri
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: peni x y [HOLD|RIGHT], alo UP
+Round the colour wheel: 0 red, 120 green, 240 blue	Kor lumareta: 0 lumnira, 120 verda, 240 blua
+couldn't keep that frame (ffmpeg wrote no picture)	va pel guri veka (ffmpeg gra vaveka)

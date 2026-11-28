@@ -5448,3 +5448,13 @@ DOWN HALF	ALAPUOLISKO
 LEFT HALF	VASEN PUOLISKO
 RIGHT HALF	OIKEA PUOLISKO
 not a sum yet	ei vielä summa
+no such cue	tällaista cuea ei ole
+0-100%: 0 is grey	0-100%: 0 on harmaa
+0-100%: 0 is black	0-100%: 0 on musta
+the video file is not there	videotiedostoa ei löydy
+How bright it is: 0 is black	Kirkkaus: 0 on musta
+How strong the colour is: 0 is grey	Värin voimakkuus: 0 on harmaa
+only a video file has frames to keep	vain videotiedostossa on tallennettavia ruutuja
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: odotetaan x y [HOLD|RIGHT] tai UP
+Round the colour wheel: 0 red, 120 green, 240 blue	Väriympyrällä: 0 punainen, 120 vihreä, 240 sininen
+couldn't keep that frame (ffmpeg wrote no picture)	ruutua ei voitu tallentaa (ffmpeg ei kirjoittanut kuvaa)

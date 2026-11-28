@@ -5448,3 +5448,13 @@ DOWN HALF	아래로 절반
 LEFT HALF	왼쪽 절반
 RIGHT HALF	오른쪽 절반
 not a sum yet	아직 수식이 아님
+no such cue	해당 큐 없음
+0-100%: 0 is grey	0-100%: 0은 회색
+0-100%: 0 is black	0-100%: 0은 검정
+the video file is not there	동영상 파일이 없습니다
+How bright it is: 0 is black	밝기: 0은 검정
+How strong the colour is: 0 is grey	색의 강도: 0은 회색
+only a video file has frames to keep	보관할 프레임은 동영상 파일에만 있음
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: 필요한 형식: x y [HOLD|RIGHT] 또는 UP
+Round the colour wheel: 0 red, 120 green, 240 blue	색상환 위치: 0 빨강, 120 초록, 240 파랑
+couldn't keep that frame (ffmpeg wrote no picture)	그 프레임을 보관하지 못함 (ffmpeg 출력 영상 없음)

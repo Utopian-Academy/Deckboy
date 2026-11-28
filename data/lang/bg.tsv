@@ -5450,3 +5450,13 @@ DOWN HALF	НАПОЛОВИНА НАДОЛУ
 LEFT HALF	НАПОЛОВИНА ВЛЯВО
 RIGHT HALF	НАПОЛОВИНА ВДЯСНО
 not a sum yet	още не е сметка
+no such cue	няма такъв cue
+0-100%: 0 is grey	0-100%: 0 е сиво
+0-100%: 0 is black	0-100%: 0 е черно
+the video file is not there	видеофайлът го няма
+How bright it is: 0 is black	Колко е светло: 0 е черно
+How strong the colour is: 0 is grey	Колко силен е цветът: 0 е сиво
+only a video file has frames to keep	само видеофайл има кадри за запазване
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: очаква се x y [HOLD|RIGHT] или UP
+Round the colour wheel: 0 red, 120 green, 240 blue	По цветния кръг: 0 червено, 120 зелено, 240 синьо
+couldn't keep that frame (ffmpeg wrote no picture)	кадърът не можа да се запази (ffmpeg не записа картина)

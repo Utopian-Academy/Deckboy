@@ -5450,3 +5450,13 @@ DOWN HALF	ПОЛОВИНА ЗНИЗУ
 LEFT HALF	ПОЛОВИНА ЛІВОРУЧ
 RIGHT HALF	ПОЛОВИНА ПРАВОРУЧ
 not a sum yet	ще не сума
+no such cue	немає такого cue
+0-100%: 0 is grey	0-100%: 0 — сірий
+0-100%: 0 is black	0-100%: 0 — чорний
+the video file is not there	відеофайлу немає на місці
+How bright it is: 0 is black	Яскравість: 0 — чорний
+How strong the colour is: 0 is grey	Сила кольору: 0 — сірий
+only a video file has frames to keep	кадри для збереження має лише відеофайл
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: очікується x y [HOLD|RIGHT] або UP
+Round the colour wheel: 0 red, 120 green, 240 blue	По колірному колу: 0 червоний, 120 зелений, 240 синій
+couldn't keep that frame (ffmpeg wrote no picture)	не вдалося зберегти кадр (ffmpeg не записав зображення)

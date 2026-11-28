@@ -5451,3 +5451,13 @@ DOWN HALF	下へ半分
 LEFT HALF	左へ半分
 RIGHT HALF	右へ半分
 not a sum yet	まだ式になっていません
+no such cue	そのキューはありません
+0-100%: 0 is grey	0-100%: 0はグレー
+0-100%: 0 is black	0-100%: 0は黒
+the video file is not there	動画ファイルが見つかりません
+How bright it is: 0 is black	明るさ: 0は黒
+How strong the colour is: 0 is grey	色の強さ: 0はグレー
+only a video file has frames to keep	保存できるフレームがあるのは動画ファイルだけです
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: 必要な形式: x y [HOLD|RIGHT] または UP
+Round the colour wheel: 0 red, 120 green, 240 blue	色相環上: 0 赤、120 緑、240 青
+couldn't keep that frame (ffmpeg wrote no picture)	そのフレームを保存できませんでした (ffmpegが映像を出力しませんでした)

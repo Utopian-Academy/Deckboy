@@ -5378,3 +5378,13 @@ DOWN HALF	HALF OMLAAG
 LEFT HALF	HALF LINKS
 RIGHT HALF	HALF RECHTS
 not a sum yet	nog geen som
+no such cue	cue bestaat niet
+0-100%: 0 is grey	0-100%: 0 is grijs
+0-100%: 0 is black	0-100%: 0 is zwart
+the video file is not there	het videobestand ontbreekt
+How bright it is: 0 is black	Hoe helder het is: 0 is zwart
+How strong the colour is: 0 is grey	Hoe sterk de kleur is: 0 is grijs
+only a video file has frames to keep	alleen een videobestand heeft beelden om te bewaren
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: verwacht x y [HOLD|RIGHT], of UP
+Round the colour wheel: 0 red, 120 green, 240 blue	Op de kleurencirkel: 0 rood, 120 groen, 240 blauw
+couldn't keep that frame (ffmpeg wrote no picture)	kon dat beeld niet bewaren (ffmpeg schreef geen beeld)

@@ -5407,3 +5407,13 @@ DOWN HALF	HALB RUNTER
 LEFT HALF	HALB LINKS
 RIGHT HALF	HALB RECHTS
 not a sum yet	noch keine Rechnung
+no such cue	kein solcher Cue
+0-100%: 0 is grey	0-100%: 0 ist grau
+0-100%: 0 is black	0-100%: 0 ist schwarz
+the video file is not there	die Videodatei ist nicht da
+How bright it is: 0 is black	Wie hell es ist: 0 ist schwarz
+How strong the colour is: 0 is grey	Wie stark die Farbe ist: 0 ist grau
+only a video file has frames to keep	nur eine Videodatei hat Bilder zum Behalten
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: erwartet x y [HOLD|RIGHT] oder UP
+Round the colour wheel: 0 red, 120 green, 240 blue	Auf dem Farbkreis: 0 Rot, 120 Grün, 240 Blau
+couldn't keep that frame (ffmpeg wrote no picture)	Bild konnte nicht behalten werden (ffmpeg schrieb kein Bild)

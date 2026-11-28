@@ -5464,3 +5464,13 @@ DOWN HALF	نیمهٔ پایین
 LEFT HALF	نیمهٔ چپ
 RIGHT HALF	نیمهٔ راست
 not a sum yet	هنوز جمع نیست
+no such cue	چنین کیویی وجود ندارد
+0-100%: 0 is grey	0-100%: 0 یعنی خاکستری
+0-100%: 0 is black	0-100%: 0 یعنی سیاه
+the video file is not there	فایل ویدیو وجود ندارد
+How bright it is: 0 is black	میزان روشنایی: 0 یعنی سیاه
+How strong the colour is: 0 is grey	شدت رنگ: 0 یعنی خاکستری
+only a video file has frames to keep	فقط فایل ویدیویی فریم برای نگه‌داشتن دارد
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: قالب مورد انتظار: x y [HOLD|RIGHT]، یا UP
+Round the colour wheel: 0 red, 120 green, 240 blue	روی چرخهٔ رنگ: 0 قرمز، 120 سبز، 240 آبی
+couldn't keep that frame (ffmpeg wrote no picture)	نگه‌داشتن آن فریم ممکن نشد (ffmpeg تصویری ننوشت)

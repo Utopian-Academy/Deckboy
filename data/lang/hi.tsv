@@ -5453,3 +5453,13 @@ DOWN HALF	आधा नीचे
 LEFT HALF	आधा बाएँ
 RIGHT HALF	आधा दाएँ
 not a sum yet	अभी योग नहीं बना
+no such cue	ऐसा कोई क्यू नहीं
+0-100%: 0 is grey	0-100%: 0 धूसर है
+0-100%: 0 is black	0-100%: 0 काला है
+the video file is not there	वीडियो फ़ाइल मौजूद नहीं है
+How bright it is: 0 is black	यह कितना उज्ज्वल है: 0 काला है
+How strong the colour is: 0 is grey	रंग कितना तीव्र है: 0 धूसर है
+only a video file has frames to keep	रखने के लिए फ़्रेम केवल वीडियो फ़ाइल में होते हैं
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: अपेक्षित: x y [HOLD|RIGHT], या UP
+Round the colour wheel: 0 red, 120 green, 240 blue	रंग चक्र पर: 0 लाल, 120 हरा, 240 नीला
+couldn't keep that frame (ffmpeg wrote no picture)	वह फ़्रेम नहीं रखा जा सका (ffmpeg ने कोई चित्र नहीं लिखा)

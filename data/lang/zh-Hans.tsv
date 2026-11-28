@@ -5448,3 +5448,13 @@ DOWN HALF	向下一半
 LEFT HALF	向左一半
 RIGHT HALF	向右一半
 not a sum yet	尚未构成算式
+no such cue	没有这个 cue
+0-100%: 0 is grey	0-100%：0 为灰色
+0-100%: 0 is black	0-100%：0 为黑
+the video file is not there	找不到视频文件
+How bright it is: 0 is black	亮度：0 为黑
+How strong the colour is: 0 is grey	颜色浓度：0 为灰色
+only a video file has frames to keep	只有视频文件才有可保留的帧
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK：所需格式：x y [HOLD|RIGHT]，或 UP
+Round the colour wheel: 0 red, 120 green, 240 blue	沿色环：0 红，120 绿，240 蓝
+couldn't keep that frame (ffmpeg wrote no picture)	无法保留该帧（ffmpeg 无画面输出）

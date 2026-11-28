@@ -5441,3 +5441,13 @@ DOWN HALF	NÎV JÊR
 LEFT HALF	NÎV ÇEP
 RIGHT HALF	NÎV RAST
 not a sum yet	hêj ne hesabek e
+no such cue	cueyek wisa tune
+0-100%: 0 is grey	0-100%: 0 gewr e
+0-100%: 0 is black	0-100%: 0 reş e
+the video file is not there	pelê vîdyoyê tune
+How bright it is: 0 is black	Çiqas geş e: 0 reş e
+How strong the colour is: 0 is grey	Reng çiqas xurt e: 0 gewr e
+only a video file has frames to keep	tenê pelê vîdyoyê çarçoveyên ku bên parastin hene
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: Forma bendewar: x y [HOLD|RIGHT], an UP
+Round the colour wheel: 0 red, 120 green, 240 blue	Li dora çerxa rengan: 0 sor, 120 kesk, 240 şîn
+couldn't keep that frame (ffmpeg wrote no picture)	ev çarçove nehat parastin (ffmpeg tu wêne nenivîsî)

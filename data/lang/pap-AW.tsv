@@ -5421,3 +5421,13 @@ DOWN HALF	MITAR ABOU
 LEFT HALF	MITAR ROBES
 RIGHT HALF	MITAR DRECHI
 not a sum yet	ainda no ta un suma
+no such cue	e cue no ta existi
+0-100%: 0 is grey	0-100%: 0 ta grijs
+0-100%: 0 is black	0-100%: 0 ta preto
+the video file is not there	e file di video no ta einan
+How bright it is: 0 is black	Con cla e ta: 0 ta preto
+How strong the colour is: 0 is grey	Con fuerte e color ta: 0 ta grijs
+only a video file has frames to keep	solamente un file di video tin frame-nan pa tene
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: ta spera x y [HOLD|RIGHT], of UP
+Round the colour wheel: 0 red, 120 green, 240 blue	Rond di e wiel di color: 0 cora, 120 berde, 240 blauw
+couldn't keep that frame (ffmpeg wrote no picture)	no por a tene e imagen ei (ffmpeg no a skirbi ningun portret)

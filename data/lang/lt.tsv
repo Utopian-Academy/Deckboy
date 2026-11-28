@@ -4510,3 +4510,16 @@ DOWN HALF	PUSĘ ŽEMYN
 LEFT HALF	PUSĘ KAIRĖN
 RIGHT HALF	PUSĘ DEŠINĖN
 not a sum yet	dar ne suma
+Saturation	Sodrumas
+saturation	sodrumas
+no such cue	tokio ženklo nėra
+0-100%: 0 is grey	0-100%: 0 yra pilka
+0-100%: 0 is black	0-100%: 0 yra juoda
+the video file is not there	vaizdo failo nėra
+How bright it is: 0 is black	Kiek šviesu: 0 yra juoda
+FILL: select a Colour cue first	FILL: pirmiausia pasirinkite Spalvos ženklą
+How strong the colour is: 0 is grey	Kokia stipri spalva: 0 yra pilka
+only a video file has frames to keep	tik vaizdo failas turi išsaugotinų kadrų
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: tikėtasi x y [HOLD|RIGHT] arba UP
+Round the colour wheel: 0 red, 120 green, 240 blue	Aplink spalvų ratą: 0 raudona, 120 žalia, 240 mėlyna
+couldn't keep that frame (ffmpeg wrote no picture)	nepavyko išsaugoti to kadro (ffmpeg neįrašė vaizdo)

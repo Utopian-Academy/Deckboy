@@ -5416,3 +5416,13 @@ DOWN HALF	MITAD ABAJO
 LEFT HALF	MITAD IZQUIERDA
 RIGHT HALF	MITAD DERECHA
 not a sum yet	aún no es una suma
+no such cue	no existe ese cue
+0-100%: 0 is grey	0-100%: 0 es gris
+0-100%: 0 is black	0-100%: 0 es negro
+the video file is not there	el archivo de vídeo no está
+How bright it is: 0 is black	Brillo: 0 es negro
+How strong the colour is: 0 is grey	Intensidad del color: 0 es gris
+only a video file has frames to keep	solo un archivo de vídeo tiene fotogramas que guardar
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: se espera x y [HOLD|RIGHT], o UP
+Round the colour wheel: 0 red, 120 green, 240 blue	En el círculo cromático: 0 rojo, 120 verde, 240 azul
+couldn't keep that frame (ffmpeg wrote no picture)	no se pudo guardar ese fotograma (ffmpeg no escribió imagen)

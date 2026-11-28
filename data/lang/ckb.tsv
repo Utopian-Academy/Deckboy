@@ -5451,3 +5451,13 @@ DOWN HALF	نیوە بۆ خوارەوە
 LEFT HALF	نیوە بۆ چەپ
 RIGHT HALF	نیوە بۆ ڕاست
 not a sum yet	هێشتا حیساب نییە
+no such cue	هیچ cue یەکی وا نییە
+0-100%: 0 is grey	0-100%: 0 خۆڵەمێشییە
+0-100%: 0 is black	0-100%: 0 ڕەشە
+the video file is not there	فایلی ڤیدیۆکە لەوێ نییە
+How bright it is: 0 is black	چەند ڕووناکە: 0 ڕەشە
+How strong the colour is: 0 is grey	ڕەنگەکە چەند بەهێزە: 0 خۆڵەمێشییە
+only a video file has frames to keep	تەنها فایلی ڤیدیۆ چوارچێوەی هەیە بۆ هەڵگرتن
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: چاوەڕوانکراو: x y [HOLD|RIGHT]، یان UP
+Round the colour wheel: 0 red, 120 green, 240 blue	بە دەوری بازنەی ڕەنگ: 0 سوور، 120 سەوز، 240 شین
+couldn't keep that frame (ffmpeg wrote no picture)	نەتوانرا ئەو چوارچێوەیە هەڵبگیرێت (ffmpeg هیچ وێنەیەکی نەنووسی)

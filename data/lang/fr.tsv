@@ -5381,3 +5381,13 @@ DOWN HALF	MOITIÉ BASSE
 LEFT HALF	MOITIÉ GAUCHE
 RIGHT HALF	MOITIÉ DROITE
 not a sum yet	pas encore une somme
+no such cue	ce cue n'existe pas
+0-100%: 0 is grey	0-100% : 0 est gris
+0-100%: 0 is black	0-100% : 0 est noir
+the video file is not there	le fichier vidéo est introuvable
+How bright it is: 0 is black	Luminosité : 0 est noir
+How strong the colour is: 0 is grey	Intensité de la couleur : 0 est gris
+only a video file has frames to keep	seul un fichier vidéo a des images à garder
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK : attendu x y [HOLD|RIGHT], ou UP
+Round the colour wheel: 0 red, 120 green, 240 blue	Sur le cercle chromatique : 0 rouge, 120 vert, 240 bleu
+couldn't keep that frame (ffmpeg wrote no picture)	impossible de garder cette image (ffmpeg n'a écrit aucune image)

@@ -5442,3 +5442,13 @@ DOWN HALF	NIÐUR UM HÁLFT
 LEFT HALF	TIL VINSTRI UM HÁLFT
 RIGHT HALF	TIL HÆGRI UM HÁLFT
 not a sum yet	ekki summa enn
+no such cue	ekkert slíkt cue
+0-100%: 0 is grey	0-100%: 0 er grátt
+0-100%: 0 is black	0-100%: 0 er svart
+the video file is not there	myndskeiðsskráin er ekki til staðar
+How bright it is: 0 is black	Hve bjart það er: 0 er svart
+How strong the colour is: 0 is grey	Hve sterkur liturinn er: 0 er grátt
+only a video file has frames to keep	aðeins myndskeiðsskrá hefur ramma til að geyma
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: vænst er x y [HOLD|RIGHT], eða UP
+Round the colour wheel: 0 red, 120 green, 240 blue	Á litahringnum: 0 rautt, 120 grænt, 240 blátt
+couldn't keep that frame (ffmpeg wrote no picture)	ekki tókst að geyma þann ramma (ffmpeg skrifaði enga mynd)

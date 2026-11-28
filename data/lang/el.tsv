@@ -5443,3 +5443,13 @@ DOWN HALF	ΜΙΣΟ ΚΑΤΩ
 LEFT HALF	ΜΙΣΟ ΑΡΙΣΤΕΡΑ
 RIGHT HALF	ΜΙΣΟ ΔΕΞΙΑ
 not a sum yet	δεν είναι ακόμη πράξη
+no such cue	δεν υπάρχει τέτοιο cue
+0-100%: 0 is grey	0-100%: 0 είναι γκρι
+0-100%: 0 is black	0-100%: 0 είναι μαύρο
+the video file is not there	το αρχείο βίντεο δεν υπάρχει
+How bright it is: 0 is black	Πόσο φωτεινό είναι: 0 είναι μαύρο
+How strong the colour is: 0 is grey	Πόσο έντονο είναι το χρώμα: 0 είναι γκρι
+only a video file has frames to keep	μόνο ένα αρχείο βίντεο έχει καρέ για κράτημα
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: αναμένεται x y [HOLD|RIGHT] ή UP
+Round the colour wheel: 0 red, 120 green, 240 blue	Στον χρωματικό κύκλο: 0 κόκκινο, 120 πράσινο, 240 μπλε
+couldn't keep that frame (ffmpeg wrote no picture)	δεν ήταν δυνατό να κρατηθεί το καρέ (το ffmpeg δεν έγραψε εικόνα)

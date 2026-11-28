@@ -5432,3 +5432,13 @@ DOWN HALF	XUỐNG NỬA
 LEFT HALF	TRÁI NỬA
 RIGHT HALF	PHẢI NỬA
 not a sum yet	chưa thành phép tính
+no such cue	không có cue này
+0-100%: 0 is grey	0-100%: 0 là xám
+0-100%: 0 is black	0-100%: 0 là đen
+the video file is not there	không tìm thấy tệp video
+How bright it is: 0 is black	Độ sáng: 0 là đen
+How strong the colour is: 0 is grey	Độ đậm của màu: 0 là xám
+only a video file has frames to keep	chỉ tệp video mới có khung hình để giữ
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: cần x y [HOLD|RIGHT], hoặc UP
+Round the colour wheel: 0 red, 120 green, 240 blue	Quanh vòng màu: 0 đỏ, 120 xanh lá, 240 xanh lam
+couldn't keep that frame (ffmpeg wrote no picture)	không giữ được khung hình đó (ffmpeg không có hình)

@@ -5433,3 +5433,13 @@ DOWN HALF	ລົງເຄິ່ງ
 LEFT HALF	ຊ້າຍເຄິ່ງ
 RIGHT HALF	ຂວາເຄິ່ງ
 not a sum yet	ຍັງບໍ່ແມ່ນການຄິດໄລ່
+no such cue	ບໍ່ມີ cue ນີ້
+0-100%: 0 is grey	0-100%: 0 ແມ່ນສີເທົາ
+0-100%: 0 is black	0-100%: 0 ແມ່ນດຳ
+the video file is not there	ບໍ່ພົບໄຟລ໌ວິດີໂອ
+How bright it is: 0 is black	ຄວາມສະຫວ່າງ: 0 ແມ່ນດຳ
+How strong the colour is: 0 is grey	ຄວາມເຂັ້ມຂອງສີ: 0 ແມ່ນສີເທົາ
+only a video file has frames to keep	ມີແຕ່ໄຟລ໌ວິດີໂອທີ່ມີເຟຣມໃຫ້ເກັບ
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: ຮູບແບບທີ່ຄາດໄວ້ x y [HOLD|RIGHT] ຫຼື UP
+Round the colour wheel: 0 red, 120 green, 240 blue	ອ້ອມວົງສີ: 0 ແດງ, 120 ຂຽວ, 240 ຟ້າ
+couldn't keep that frame (ffmpeg wrote no picture)	ເກັບເຟຣມນັ້ນບໍ່ໄດ້ (ffmpeg: ບໍ່ມີຮູບ)

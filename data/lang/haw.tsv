@@ -5411,3 +5411,13 @@ DOWN HALF	HAPALUA I LALO
 LEFT HALF	HAPALUA I KA HEMA
 RIGHT HALF	HAPALUA I KA ʻĀKAU
 not a sum yet	ʻaʻole he huina i kēia manawa
+no such cue	ʻaʻohe cue pēlā
+0-100%: 0 is grey	0-100%: ʻāhinahina ka 0
+0-100%: 0 is black	0-100%: ʻeleʻele ka 0
+the video file is not there	ʻaʻohe faila wikiō ma laila
+How bright it is: 0 is black	Ka mālamalama: ʻeleʻele ka 0
+How strong the colour is: 0 is grey	Ka ikaika o ka waihoʻoluʻu: ʻāhinahina ka 0
+only a video file has frames to keep	he faila wikiō wale nō ka mea i loaʻa nā mōlina e mālama ai
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: e hoʻokomo i x y [HOLD|RIGHT], a i ʻole UP
+Round the colour wheel: 0 red, 120 green, 240 blue	A puni ka huila waihoʻoluʻu: 0 ʻulaʻula, 120 ʻōmaʻomaʻo, 240 polū
+couldn't keep that frame (ffmpeg wrote no picture)	ʻaʻole i hiki ke mālama i kēlā kiʻi (ʻaʻohe kiʻi mai ffmpeg)

@@ -5434,3 +5434,13 @@ DOWN HALF	ADDA S UZGEN
 LEFT HALF	ƔER ZELMAḌ S UZGEN
 RIGHT HALF	ƔER YEFFUS S UZGEN
 not a sum yet	mazal mačči d timernit
+no such cue	ulac cue-a
+0-100%: 0 is grey	0-100%: 0 d aɣiɣdan
+0-100%: 0 is black	0-100%: 0 d aberkan
+the video file is not there	afaylu n uvidyu ulac-it dinna
+How bright it is: 0 is black	Acḥal yceɛlel: 0 d aberkan
+How strong the colour is: 0 is grey	Acḥal yeǧhed yini: 0 d aɣiɣdan
+only a video file has frames to keep	ala afaylu n uvidyu i yesɛan tugniwin ara yettwaḥerzen
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: yettṛaǧu x y [HOLD|RIGHT], neɣ UP
+Round the colour wheel: 0 red, 120 green, 240 blue	Ɣef tewriqt n yini: 0 azeggaɣ, 120 azegzaw, 240 amidadi
+couldn't keep that frame (ffmpeg wrote no picture)	ur tettwaḥrez ara tugna-nni (ffmpeg ur yura ara tugna)

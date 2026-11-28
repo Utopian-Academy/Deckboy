@@ -5464,3 +5464,13 @@ DOWN HALF	نصف للأسفل
 LEFT HALF	نصف لليسار
 RIGHT HALF	نصف لليمين
 not a sum yet	ليست عملية حسابية بعد
+no such cue	لا يوجد كيو كهذا
+0-100%: 0 is grey	0-100%: 0 رمادي
+0-100%: 0 is black	0-100%: 0 أسود
+the video file is not there	ملف الفيديو غير موجود
+How bright it is: 0 is black	مدى السطوع: 0 أسود
+How strong the colour is: 0 is grey	قوة اللون: 0 رمادي
+only a video file has frames to keep	ملف الفيديو وحده فيه إطارات للاحتفاظ بها
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: المتوقع: x y [HOLD|RIGHT]، أو UP
+Round the colour wheel: 0 red, 120 green, 240 blue	حول دائرة الألوان: 0 أحمر، 120 أخضر، 240 أزرق
+couldn't keep that frame (ffmpeg wrote no picture)	تعذّر الاحتفاظ بذلك الإطار (لم يكتب ffmpeg أي صورة)

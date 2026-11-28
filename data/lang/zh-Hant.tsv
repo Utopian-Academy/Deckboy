@@ -5448,3 +5448,13 @@ DOWN HALF	向下一半
 LEFT HALF	向左一半
 RIGHT HALF	向右一半
 not a sum yet	尚未構成算式
+no such cue	沒有這個 cue
+0-100%: 0 is grey	0-100%：0 為灰色
+0-100%: 0 is black	0-100%：0 為黑
+the video file is not there	找不到視訊檔案
+How bright it is: 0 is black	亮度：0 為黑
+How strong the colour is: 0 is grey	顏色濃度：0 為灰色
+only a video file has frames to keep	只有視訊檔案才有可保留的影格
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK：所需格式：x y [HOLD|RIGHT]，或 UP
+Round the colour wheel: 0 red, 120 green, 240 blue	沿色環：0 紅，120 綠，240 藍
+couldn't keep that frame (ffmpeg wrote no picture)	無法保留該影格（ffmpeg 無畫面輸出）

@@ -5437,3 +5437,13 @@ DOWN HALF	PHANSI INGXENYE
 LEFT HALF	KWESOBUNXELE INGXENYE
 RIGHT HALF	KWESOKUDLA INGXENYE
 not a sum yet	akukabi yisamba
+no such cue	ayikho i-cue enjalo
+0-100%: 0 is grey	0-100%: 0 kusho okumpunga
+0-100%: 0 is black	0-100%: 0 kusho okumnyama
+the video file is not there	ifayela levidiyo alikho
+How bright it is: 0 is black	Ukukhanya: 0 kusho okumnyama
+How strong the colour is: 0 is grey	Amandla ombala: 0 kusho okumpunga
+only a video file has frames to keep	yifayela levidiyo kuphela elinozimele okungabanjwa
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: kulindelwe x y [HOLD|RIGHT], noma UP
+Round the colour wheel: 0 red, 120 green, 240 blue	Esondweni lemibala: 0 bomvu, 120 luhlaza, 240 okwesibhakabhaka
+couldn't keep that frame (ffmpeg wrote no picture)	ayikwazanga ukubamba lolo hlaka (i-ffmpeg ayibhalanga isithombe)

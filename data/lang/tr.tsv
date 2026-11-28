@@ -5440,3 +5440,13 @@ DOWN HALF	ALT YARI
 LEFT HALF	SOL YARI
 RIGHT HALF	SAĞ YARI
 not a sum yet	henüz bir toplam değil
+no such cue	böyle bir cue yok
+0-100%: 0 is grey	0-100%: 0 gri
+0-100%: 0 is black	0-100%: 0 siyah
+the video file is not there	video dosyası yerinde yok
+How bright it is: 0 is black	Parlaklık: 0 siyah
+How strong the colour is: 0 is grey	Rengin gücü: 0 gri
+only a video file has frames to keep	saklanacak kareler yalnızca video dosyasında olur
+CLICK: expected x y [HOLD|RIGHT], or UP	CLICK: beklenen: x y [HOLD|RIGHT] veya UP
+Round the colour wheel: 0 red, 120 green, 240 blue	Renk çarkında: 0 kırmızı, 120 yeşil, 240 mavi
+couldn't keep that frame (ffmpeg wrote no picture)	o kare saklanamadı (ffmpeg görüntü yazmadı)
