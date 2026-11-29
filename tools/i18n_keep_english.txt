@@ -1997,3 +1997,6 @@ kab	LAYERS
 zgh	LAYERS
 da	Monitor
 de	Monitor
+es-CU	Control
+es	Control
+pap-AW	Control
