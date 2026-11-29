@@ -9232,6 +9232,7 @@ class Pocket {
         sliderStartX_ = x;
         sliderStartY_ = y;
         sliderStartValue_ = sliders_[k].spec.get();
+        sliderPos_ = sliderPosOf(sliders_[k].spec, sliderStartValue_);
         return;
       }
     }
@@ -9355,9 +9356,12 @@ class Pocket {
       const Slider& sl = sliders_[static_cast<std::size_t>(activeSlider_)];
       const float away = std::fabs(y - (sl.track.y + sl.track.h / 2));
       const double fine = std::clamp(1.0 - static_cast<double>(away / (40 * unit_)) * 0.9, 0.1, 1.0);
-      const double perPx = (sl.spec.max - sl.spec.min) / std::max(1.0f, sl.track.w);
-      setNum(sl.spec, sliderStartValue_ + (x - sliderStartX_) * perPx * fine);
-      // re-anchor, so changing fineness mid-drag does not jump the value
+      // The PLACE on the track moves, unrounded, and the value is read from
+      // it: re-anchoring on the rounded value lost every move smaller than
+      // one step, which by ratio is most of them near the bottom.
+      sliderPos_ = std::clamp(sliderPos_ + static_cast<double>((x - sliderStartX_) / std::max(1.0f, sl.track.w)) * fine,
+                              0.0, 1.0);
+      setNum(sl.spec, sliderValueAt(sl.spec, sliderPos_));
       sliderStartValue_ = sl.spec.get();
       sliderStartX_ = x;
       return;
@@ -9611,6 +9615,24 @@ class Pocket {
     return n.unit.empty() ? t : t + " " + n.unit;
   }
 
+  // WHERE A VALUE SITS ON ITS SLIDER (0..1). A setting whose top is 100 or
+  // more times its bottom, both above zero, is spread by RATIO (James
+  // 2026-11-29: an LED tile, 8-8192, put 8 and 128 fourteen pixels apart, so
+  // the knob at 128 looked like the bottom). Each length of the track then
+  // moves the value by the same share: 8 at the left, 128 at 40%, 8192 at
+  // the right. Every other slider stays straight.
+  static bool sliderByRatio(const NumSpec& n) { return n.min > 0.0 && n.max >= n.min * 100.0; }
+  static double sliderPosOf(const NumSpec& n, double v) {
+    if (!(n.max > n.min)) return 0.0;
+    if (sliderByRatio(n)) return std::clamp(std::log(std::max(v, n.min) / n.min) / std::log(n.max / n.min), 0.0, 1.0);
+    return std::clamp((v - n.min) / (n.max - n.min), 0.0, 1.0);
+  }
+  static double sliderValueAt(const NumSpec& n, double pos) {
+    pos = std::clamp(pos, 0.0, 1.0);
+    if (sliderByRatio(n)) return n.min * std::pow(n.max / n.min, pos);
+    return n.min + pos * (n.max - n.min);
+  }
+
   void setNum(const NumSpec& n, double v) {
     if (!(v == v)) return;
     v = std::clamp(v, n.min, n.max);
@@ -9643,9 +9665,7 @@ class Pocket {
     const SDL_FRect track {row.x + 1.5f * u, row.y + half + 0.6f * u, row.w - 3 * u, half - 1.2f * u};
     const float mid = track.y + track.h / 2;
     fillRect(r, kDark, {track.x, mid - 0.15f * u, track.w, 0.3f * u});
-    auto at = [&](double val) {
-      return track.x + track.w * static_cast<float>(std::clamp((val - n.min) / (n.max - n.min), 0.0, 1.0));
-    };
+    auto at = [&](double val) { return track.x + track.w * static_cast<float>(sliderPosOf(n, val)); };
     const float xz = at(n.zero), xv = at(v);
     fillRect(r, kDark, {xz - 0.15f * u, track.y + 0.4f * u, 0.3f * u, track.h - 0.8f * u});
     fillRect(r, kDeep, {std::min(xz, xv), mid - 0.5f * u, std::fabs(xv - xz), u});
@@ -11655,6 +11675,7 @@ class Pocket {
   int activeSlider_ = -1;
   float sliderStartX_ = 0, sliderStartY_ = 0;
   double sliderStartValue_ = 0;
+  double sliderPos_ = 0;   // the drag's place on the track, 0..1 (sliderPosOf)
   bool linkScale_ = true;
   bool calcOpen_ = false;
   int lfoSlot_ = -1;   // the cue sheet's LFO page is open: a Cue::geometryLfo slot, or kOtherLfo
