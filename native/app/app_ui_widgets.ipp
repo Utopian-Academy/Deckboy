@@ -831,6 +831,15 @@
         }
       });
     }
+    // A heading or a wait around this cue (competitor gap #8).
+    contextItems_.push_back({"  add separator above", {0, 0, 0, 0},
+                             [this, deckIdx, cueIdx]() { promptSeparatorAt(deckIdx, cueIdx); }});
+    contextItems_.push_back({"  add separator below", {0, 0, 0, 0},
+                             [this, deckIdx, cueIdx]() { promptSeparatorAt(deckIdx, cueIdx + 1); }});
+    contextItems_.push_back({"  add delay before...", {0, 0, 0, 0},
+                             [this, deckIdx, cueIdx]() { promptWaitAt(deckIdx, cueIdx); }});
+    contextItems_.push_back({"  add delay after...", {0, 0, 0, 0},
+                             [this, deckIdx, cueIdx]() { promptWaitAt(deckIdx, cueIdx + 1); }});
     // Color tag items
     static const std::vector<std::pair<std::string, SDL_Color>> kTagOpts = {
       {"no color",  {48,  98,  48,  255}},

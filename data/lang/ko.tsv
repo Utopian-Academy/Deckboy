@@ -5493,3 +5493,11 @@ desk name cleared: Deckboy	콘솔 이름 지움: Deckboy
 the name other machines see; empty = Deckboy	다른 기계에 보이는 이름; 비어 있음 = Deckboy
 the name other machines see for this computer	다른 기계에 보이는 이 컴퓨터의 이름
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	NMOS, OSC 질의, 전화 및 웹 페이지, FOLLOW, STATUS에서 사용합니다. NDI 이름은 바뀌지 않습니다.
+Wait	대기
+Separator	구분선
+TBAR RUN: no transition is held	TBAR RUN: 유지된 전환이 없음
+TBAR HOLD: no transition is running	TBAR HOLD: 실행 중인 전환이 없음
+wait: a number of seconds, more than 0	대기: 0보다 큰 초 단위 숫자
+a heading in the running order, e.g. ACT 2	진행 순서의 제목, 예: 2막
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <초, 0보다 큼>
+seconds to wait, keeping the picture, before the next cue	다음 큐 전, 영상을 유지하며 대기할 시간(초)

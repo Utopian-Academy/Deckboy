@@ -5508,3 +5508,11 @@ desk name cleared: Deckboy	ⵉⵙⵎ ⵏ ⵜⴼⵉⵍⵓⵜ ⵉⵜⵜⵓⴽⴽ�
 the name other machines see; empty = Deckboy	ⵉⵙⵎ ⵏⵏⴰ ⵜ ⵥⵕⵕⴰⵏⵜ ⵜⵎⴰⵛⵉⵏⵉⵏ ⵢⴰⴹⵏ; ⵉⵍⵎ = Deckboy
 the name other machines see for this computer	ⵉⵙⵎ ⵏ ⵓⵙⵍⴽⵉⵎ ⴰⴷ ⵏⵏⴰ ⵜ ⵥⵕⵕⴰⵏⵜ ⵜⵎⴰⵛⵉⵏⵉⵏ ⵢⴰⴹⵏ
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	ⵙⵙⵎⵔⴰⵙⵏ ⵜ NMOS, ⴰⵙⵓⵜⴻⵔ OSC, ⵜⵉⵍⵉⵖⵔⵉ ⴷ ⵜⴰⵙⵏⵉⵡⵉⵏ web, FOLLOW ⴷ STATUS. ⵉⵙⵎⴰⵡⵏ NDI ⵓⵔ ⵜⵜⵏⴼⴰⵍⵏ.
+Wait	ⵔⵊⵓ
+Separator	ⴰⵙⴱⴹⴰⵢ
+TBAR RUN: no transition is held	TBAR RUN: ⵓⵔ ⵉⵍⵍⵉ ⴽⵔⴰ ⵏ ⵓⵎⵓⵜⵜⵉ ⵉⵜⵜⵓⵟⵟⴼⵏ
+TBAR HOLD: no transition is running	TBAR HOLD: ⵓⵔ ⵉⵍⵍⵉ ⴽⵔⴰ ⵏ ⵓⵎⵓⵜⵜⵉ ⵉⵜⴷⴷⵓⵏ
+wait: a number of seconds, more than 0	ⵔⵊⵓ: ⴰⵎⴹⴰⵏ ⵏ ⵜⵙⵉⵏⴰ, ⵓⴳⴳⴰⵔ ⵏ 0
+a heading in the running order, e.g. ACT 2	ⴰⵣⵡⵍ ⵖ ⵓⵙⵎⵎⵉⵥⵍ ⵏ ⵓⵙⴷⴷⵓ, ⴰⵎ ⴰⵙⵓⵔⵉⴼ 2
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <ⵜⵉⵙⵉⵏⴰ, ⵓⴳⴳⴰⵔ ⵏ 0>
+seconds to wait, keeping the picture, before the next cue	ⵜⵉⵙⵉⵏⴰ ⵏ ⵓⵔⵊⵓ, ⵙ ⵓⵟⵟⴰⴼ ⵏ ⵜⵡⵍⴰⴼⵜ, ⵣⵡⴰⵔ cue ⵢⴰⴹⵏ

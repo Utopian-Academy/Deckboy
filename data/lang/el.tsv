@@ -5488,3 +5488,11 @@ desk name cleared: Deckboy	το όνομα κονσόλας διαγράφηκε
 the name other machines see; empty = Deckboy	το όνομα που βλέπουν άλλες συσκευές· κενό = Deckboy
 the name other machines see for this computer	το όνομα που βλέπουν άλλες συσκευές για αυτόν τον υπολογιστή
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Χρησιμοποιείται από NMOS, Ερώτημα OSC, το τηλέφωνο και ιστοσελίδες, FOLLOW και STATUS. Τα ονόματα NDI δεν αλλάζουν.
+Wait	Αναμονή
+Separator	Διαχωριστικό
+TBAR RUN: no transition is held	TBAR RUN: καμία μετάβαση σε αναμονή
+TBAR HOLD: no transition is running	TBAR HOLD: δεν τρέχει καμία μετάβαση
+wait: a number of seconds, more than 0	αναμονή: αριθμός δευτερολέπτων, πάνω από 0
+a heading in the running order, e.g. ACT 2	επικεφαλίδα στη σειρά, π.χ. ΠΡΑΞΗ 2
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <δευτερόλεπτα, πάνω από 0>
+seconds to wait, keeping the picture, before the next cue	δευτερόλεπτα αναμονής, κρατώντας την εικόνα, πριν το επόμενο cue

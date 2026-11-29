@@ -5457,3 +5457,11 @@ desk name cleared: Deckboy	ua holoi ʻia ka inoa papa: Deckboy
 the name other machines see; empty = Deckboy	ka inoa e ʻike ai nā mīkini ʻē; hakahaka = Deckboy
 the name other machines see for this computer	ka inoa e ʻike ai nā mīkini ʻē no kēia kamepiula
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Hoʻohana ʻia e NMOS, Nīnau OSC, ke kelepona a me nā ʻaoʻao pūnaewele, FOLLOW a me STATUS. ʻAʻole hoʻololi ʻia nā inoa NDI.
+Wait	Kali
+Separator	Mea hoʻokaʻawale
+TBAR RUN: no transition is held	TBAR RUN: ʻaʻohe hoʻololi i paʻa
+TBAR HOLD: no transition is running	TBAR HOLD: ʻaʻohe hoʻololi e holo ana
+wait: a number of seconds, more than 0	wait: he helu kekona, ʻoi aku ma mua o 0
+a heading in the running order, e.g. ACT 2	he poʻomanaʻo ma ke kaʻina holo, e laʻa MOKUNA 2
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <kekona, ʻoi aku ma mua o 0>
+seconds to wait, keeping the picture, before the next cue	kekona e kali ai, me ka mālama i ke kiʻi, ma mua o ka cue aʻe

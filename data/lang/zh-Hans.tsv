@@ -5493,3 +5493,11 @@ desk name cleared: Deckboy	控制台名称已清除：Deckboy
 the name other machines see; empty = Deckboy	其他机器看到的名称；空 = Deckboy
 the name other machines see for this computer	其他机器看到的这台电脑的名称
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	用于 NMOS、OSC 查询、电话和网页、FOLLOW 和 STATUS。NDI 名称不变。
+Wait	等待
+Separator	分隔符
+TBAR RUN: no transition is held	TBAR RUN：当前没有保持的转场
+TBAR HOLD: no transition is running	TBAR HOLD：当前没有运行中的转场
+wait: a number of seconds, more than 0	等待：秒数，大于 0
+a heading in the running order, e.g. ACT 2	运行顺序中的标题，如 第二幕
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <秒，大于 0>
+seconds to wait, keeping the picture, before the next cue	下一个 cue 前等待的秒数，保持画面

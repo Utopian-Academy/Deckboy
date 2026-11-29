@@ -5494,3 +5494,11 @@ desk name cleared: Deckboy	pöydän nimi tyhjennetty: Deckboy
 the name other machines see; empty = Deckboy	nimi, jonka muut koneet näkevät; tyhjä = Deckboy
 the name other machines see for this computer	nimi, jolla muut koneet näkevät tämän tietokoneen
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Käytössä: NMOS, OSC-kysely, puhelin ja verkkosivut, FOLLOW ja STATUS. NDI-nimet eivät muutu.
+Wait	Odotus
+Separator	Erotin
+TBAR RUN: no transition is held	TBAR RUN: mikään siirtymä ei ole pidossa
+TBAR HOLD: no transition is running	TBAR HOLD: mikään siirtymä ei ole käynnissä
+wait: a number of seconds, more than 0	odotus: sekuntimäärä, yli 0
+a heading in the running order, e.g. ACT 2	otsikko ajojärjestyksessä, esim. NÄYTÖS 2
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <sekuntia, yli 0>
+seconds to wait, keeping the picture, before the next cue	odotettavat sekunnit kuvaa pitäen ennen seuraavaa cuea

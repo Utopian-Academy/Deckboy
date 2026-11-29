@@ -1262,6 +1262,50 @@
     presenterDragL_ = presenterDragT_ = presenterDragR_ = presenterDragB_ = false;
   }
 
+  // THE TRANSITION STRIP (competitor gap #10, James 2026-11-28 chose it over
+  // buttons on the bottom bar, which would have moved TAKE, STOP and RERACK
+  // twice a take). Along the bottom of the program monitor, only while the
+  // focused playlist's transition runs or is held: how far through it is,
+  // HOLD (RUN when held) and CUT. Nothing else on the desk moves.
+  void drawTransitionStrip(const SDL_Rect& monitor) {
+    transitionHoldBtnRect_ = SDL_Rect {};
+    transitionCutBtnRect_ = SDL_Rect {};
+    const int deckIndex = std::clamp(project_.focusedDeckIndex, 0, static_cast<int>(project_.decks.size()) - 1);
+    if (monitor.w <= 0 || monitor.h <= 0 || presenterLayoutEditMode_ || !transitionCanBeCut(deckIndex)) return;
+    const MediaEngine* engine = transitionEngine(deckIndex);
+    const bool held = engine->transitionHeld();
+    const double progress = engine->outgoingProgress01();
+    const int pad = uiScaled(4);
+    const int btnH = std::max(uiScaled(22), textLineHeight(fontSmall_) + uiScaled(6));
+    const int btnW = std::max(uiScaled(56), measuredTextWidth(fontSmall_, "HOLD") + uiScaled(20));
+    SDL_Rect strip {monitor.x, monitor.y + monitor.h - btnH - 2 * pad, monitor.w, btnH + 2 * pad};
+    SDL_SetRenderDrawBlendMode(controlRenderer_, SDL_BLENDMODE_BLEND);
+    Primitives::fillRect(controlRenderer_, strip, SDL_Color {15, 15, 15, 190});
+    transitionCutBtnRect_ = {strip.x + strip.w - pad - btnW, strip.y + pad, btnW, btnH};
+    transitionHoldBtnRect_ = {transitionCutBtnRect_.x - pad - btnW, strip.y + pad, btnW, btnH};
+    SDL_Rect bar {strip.x + pad, strip.y + pad + btnH / 3, std::max(0, transitionHoldBtnRect_.x - 2 * pad - strip.x),
+                  std::max(uiScaled(4), btnH / 3)};
+    Primitives::fillRect(controlRenderer_, bar, SDL_Color {60, 60, 60, 220});
+    SDL_Rect done = bar;
+    done.w = static_cast<int>(std::lround(bar.w * progress));
+    Primitives::fillRect(controlRenderer_, done, held ? SDL_Color {242, 179, 61, 255} : pal.light);
+    drawUIPanel(transitionHoldBtnRect_, paletteToggleFill(held), pal.deep, pal.light);
+    drawCenteredTextSafe(controlRenderer_, fontSmall_, transitionHoldBtnRect_, held ? "RUN" : "HOLD",
+                         paletteToggleInk(held));
+    drawUIPanel(transitionCutBtnRect_, pal.light, pal.deep, pal.light);
+    drawCenteredTextSafe(controlRenderer_, fontSmall_, transitionCutBtnRect_, "CUT", pal.deep);
+    float mx = 0.0f, my = 0.0f;
+    SDL_GetMouseState(&mx, &my);
+    const int ix = static_cast<int>(mx), iy = static_cast<int>(my);
+    if (pointInRect(ix, iy, transitionCutBtnRect_)) {
+      drawHoverTip("Shift+Enter: finish the transition now",
+                   transitionCutBtnRect_.x + transitionCutBtnRect_.w / 2, transitionCutBtnRect_.y);
+    } else if (pointInRect(ix, iy, transitionHoldBtnRect_)) {
+      drawHoverTip(held ? "Let the transition go on from here" : "Stop the transition with the two pictures mixed",
+                   transitionHoldBtnRect_.x + transitionHoldBtnRect_.w / 2, transitionHoldBtnRect_.y);
+    }
+  }
+
   void drawPresenterLayoutEditor(const SDL_Rect& monitorRect) {
     if (!presenterLayoutEditMode_) {
       presenterLayoutMonitorRect_ = SDL_Rect {0, 0, 0, 0};
@@ -3493,6 +3537,7 @@
     warpRecallBtnRect_ = {};
     warpCopyBtnRect_ = {};
     warpPasteBtnRect_ = {};
+    drawTransitionStrip(warpMonitorInner_);
     // The presenter arranger covers the monitor entirely, so it goes on last
     // and the warp overlay under it never both draws.
     drawPresenterLayoutEditor(programMonitorRect);

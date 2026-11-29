@@ -5436,3 +5436,10 @@ desk name cleared: Deckboy	pultnavn ryddet: Deckboy
 the name other machines see; empty = Deckboy	navnet andre maskiner ser; tomt = Deckboy
 the name other machines see for this computer	navnet andre maskiner ser for denne computer
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Bruges af NMOS, OSC-forespørgsel, telefonen og websider, FOLLOW og STATUS. NDI-navne ændres ikke.
+Wait	Vent
+TBAR RUN: no transition is held	TBAR RUN: ingen overgang er holdt
+TBAR HOLD: no transition is running	TBAR HOLD: ingen overgang kører
+wait: a number of seconds, more than 0	vent: et antal sekunder, mere end 0
+a heading in the running order, e.g. ACT 2	en overskrift i rækkefølgen, fx AKT 2
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <sekunder, mere end 0>
+seconds to wait, keeping the picture, before the next cue	sekunder at vente med billedet holdt, før næste cue

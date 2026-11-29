@@ -5497,3 +5497,11 @@ desk name cleared: Deckboy	操作卓名を消去しました: Deckboy
 the name other machines see; empty = Deckboy	他のマシンに表示される名前。空=Deckboy
 the name other machines see for this computer	他のマシンに表示されるこのコンピューターの名前
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	NMOS、OSCクエリ、電話とWebページ、FOLLOW、STATUSで使われます。NDI名は変わりません。
+Wait	待機
+Separator	区切り
+TBAR RUN: no transition is held	TBAR RUN: 保持中のトランジションはありません
+TBAR HOLD: no transition is running	TBAR HOLD: 実行中のトランジションはありません
+wait: a number of seconds, more than 0	wait: 秒数、0より大きい値
+a heading in the running order, e.g. ACT 2	進行順の見出し、例 第2幕
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <秒、0より大>
+seconds to wait, keeping the picture, before the next cue	映像を保持したまま次のキューまで待つ秒数

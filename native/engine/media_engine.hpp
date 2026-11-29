@@ -941,6 +941,25 @@ class MediaEngine {
     if (p >= 1.0) letTransitionRun();   // at the end: nothing left to hold
     return p;
   }
+  // THE DESK'S HOLD / RUN / CUT. The output blends from the OUTGOING picture
+  // (heldFrame_, outgoingProgress01) -- a frozen hold, or the frames a live
+  // tail feeds -- and on the desk a take out of a playing clip never starts
+  // the engine's own transition above, so these work on that blend. The
+  // same tbarElapsed_ holds both clocks, and letTransitionRun lets both go.
+  bool outgoingInProgress() const {
+    return outgoingSeconds_ > 0.0001 && heldFrame_.has_value() && outgoingProgress01() < 1.0;
+  }
+  void holdOutgoing() {
+    if (tbarHeld_ || !outgoingInProgress()) return;
+    tbarElapsed_ = heldElapsed();
+    tbarHeld_ = true;
+  }
+  void cutOutgoing() {
+    if (!tbarHeld_ && !outgoingInProgress()) return;
+    tbarElapsed_ = std::max(outgoingSeconds_, transitionDurationSeconds_);   // both blends at their end
+    tbarHeld_ = true;
+    letTransitionRun();
+  }
   void letTransitionRun() {
     if (!tbarHeld_) return;
     const auto now = std::chrono::steady_clock::now();
@@ -1093,6 +1112,15 @@ class MediaEngine {
   // engine owns the deck's VU meter and stream/recording feed now, and a
   // second writer into either would interleave two programmes.
   void beginTailFade(double seconds);
+  // The deck's transition can be HELD, RUN on or CUT (the desk's T-bar), and
+  // the tail's sound follows it, not the clock it was given at the take.
+  // holdTailFade freezes the fade where it is; releaseTailFade goes on from
+  // there at the same rate; cutTailFade finishes it in `seconds` from the
+  // gain it has now. None of them steps the gain: the audio thread draws
+  // each chunk from its start gain, so a jump would click between chunks.
+  void holdTailFade();
+  void releaseTailFade();
+  void cutTailFade(double seconds);
   // What a fresh engine for the SAME deck must start with: the settings the
   // app pushes into an engine on events rather than every tick (deck volume,
   // mutes, the pixel-frame request, the rate), and the frame serial, so the
@@ -1648,6 +1676,9 @@ class MediaEngine {
   // that is not a tail.
   std::atomic<std::int64_t> tailFadeStartNs_ {0};
   std::atomic<std::int64_t> tailFadeLengthNs_ {0};
+  // Where a held tail's fade stands (0..1 of it), or -1 when it runs.
+  std::atomic<double> tailFadeHeldAt_ {-1.0};
+  double tailFadeProgressAtNs(std::int64_t ns) const;
   std::atomic<bool> audioTapMuted_ {false};
   double tailFadeGainAtNs(std::int64_t ns) const;
   int textureWidth_ = 0;                     // texture dimensions (match decoded frame)

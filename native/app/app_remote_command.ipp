@@ -329,6 +329,61 @@
     // DESKSETTINGS [STATUS] | RESET: this computer's own settings (theme,
     // language, sounds, scale, network control...; isDeskSettingKey). RESET
     // over the network needs no second press, like DEFAULTS FORGET.
+    // SEPARATOR [ABOVE|BELOW] <text> and WAIT [BEFORE|AFTER] <seconds>: a
+    // heading, or a wait that keeps the picture, beside the selected cue on
+    // the focused playlist (below / after when not said).
+    if (command == "SEPARATOR" || command == "WAIT") {
+      const bool separatorCmd = command == "SEPARATOR";
+      std::size_t first = 1;
+      bool before = false;
+      if (parts.size() > 1) {
+        const std::string where = toUpper(parts[1]);
+        if (where == "ABOVE" || where == "BEFORE") { before = true; first = 2; }
+        else if (where == "BELOW" || where == "AFTER") { first = 2; }
+      }
+      const int deckIndex = std::clamp(project_.focusedDeckIndex, 0, static_cast<int>(project_.decks.size()) - 1);
+      const Deck& deck = project_.decks[static_cast<std::size_t>(deckIndex)];
+      const int at = deck.selectedIndex < 0 ? static_cast<int>(deck.cues.size())
+                                            : deck.selectedIndex + (before ? 0 : 1);
+      const std::string rest = parts.size() > first ? joinParts(parts, first) : std::string();
+      if (separatorCmd) {
+        addSeparatorCue(deckIndex, at, rest);
+      } else {
+        char* end = nullptr;
+        const double seconds = std::strtod(trim(rest).c_str(), &end);
+        if (trim(rest).empty() || !end || *end != '\0' || !(seconds > 0.0) || !std::isfinite(seconds)) {
+          failRemoteCommand("WAIT: [BEFORE|AFTER] <seconds, more than 0>");
+          return;
+        }
+        addWaitCue(deckIndex, at, seconds);
+      }
+      remoteCommandDetail_ = std::string(separatorCmd ? "separator" : "wait") + " at " + std::to_string(at + 1);
+      return;
+    }
+    // TBAR [STATUS] | HOLD | RUN | CUT, and CUT on its own: a running
+    // transition on the focused playlist (Pocket's verb, the desk's half).
+    if (command == "TBAR" || command == "CUT") {
+      const int deckIndex = std::clamp(project_.focusedDeckIndex, 0, static_cast<int>(project_.decks.size()) - 1);
+      const std::string sub = command == "CUT" ? std::string("CUT")
+                            : parts.size() > 1 ? toUpper(parts[1]) : std::string("STATUS");
+      if (sub == "HOLD") {
+        if (!holdRunningTransition(deckIndex)) { failRemoteCommand("TBAR HOLD: no transition is running"); return; }
+      } else if (sub == "RUN") {
+        if (!runHeldTransition(deckIndex)) { failRemoteCommand("TBAR RUN: no transition is held"); return; }
+      } else if (sub == "CUT") {
+        if (!cutRunningTransition(deckIndex)) { failRemoteCommand("CUT: no transition is running"); return; }
+      } else if (sub != "STATUS") {
+        failRemoteCommand("TBAR: STATUS | HOLD | RUN | CUT");
+        return;
+      }
+      const MediaEngine* engine = transitionEngine(deckIndex);
+      char line[128];
+      std::snprintf(line, sizeof line, "held=%d progress=%.3f seconds=%.2f active=%d",
+                    engine && engine->transitionHeld() ? 1 : 0, engine ? engine->outgoingProgress01() : 1.0,
+                    engine ? engine->outgoingSeconds() : 0.0, transitionCanBeCut(deckIndex) ? 1 : 0);
+      remoteCommandDetail_ = line;
+      return;
+    }
     // DESKNAME [<name> | CLEAR]: this desk's name on the network.
     if (command == "DESKNAME") {
       if (parts.size() > 1) {

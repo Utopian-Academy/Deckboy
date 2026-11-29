@@ -4580,6 +4580,79 @@
     }
   }
 
+  // ── SEPARATORS AND WAITS (competitor gap #8, James 2026-11-28) ──────────
+  //
+  // Both are Memo cues, so everything that does not know them -- Pocket,
+  // Mini, an older desk -- does nothing with them, which is right for both.
+  // A SEPARATOR is a heading in the running order that nothing ever plays
+  // (cueIsSeparator). A WAIT keeps the picture and sound that are on air and
+  // goes on to the next cue by itself after its seconds (an auto-continue
+  // whose post-wait is the wait).
+  void insertCueAt(int deckIndex, int at, Cue cue) {
+    Deck& deck = project_.decks[static_cast<std::size_t>(deckIndex)];
+    at = std::clamp(at, 0, static_cast<int>(deck.cues.size()));
+    deck.cues.insert(deck.cues.begin() + at, std::move(cue));
+    remapDeckCueIndices(deckIndex, [at](int index) { return index >= at ? index + 1 : index; });
+    deck.selectedIndex = at;
+    deck.selectedIndices.clear();
+    normalizeProject(project_);
+    onSelectionChanged();
+    markProjectDirty();
+    playUiSound(UiSoundEffect::Import);
+  }
+
+  void addSeparatorCue(int deckIndex, int at, const std::string& text, const std::string& colourTag = std::string()) {
+    if (deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size())) return;
+    Cue cue;
+    cue.kind = CueKind::Memo;
+    cue.separator = true;
+    const std::string said = trim(text);
+    cue.name = said.empty() ? std::string("SEPARATOR") : said.substr(0, 48);
+    cue.colorTag = colourTag;
+    cue.color = {150, 130, 60, 255};
+    cue.formatName = "separator";
+    insertCueAt(deckIndex, at, std::move(cue));
+  }
+
+  static std::string waitCueName(double seconds) {
+    char text[32];
+    std::snprintf(text, sizeof text, "WAIT %g s", seconds);
+    return text;
+  }
+
+  void addWaitCue(int deckIndex, int at, double seconds) {
+    if (deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size())) return;
+    Cue cue;
+    cue.kind = CueKind::Memo;
+    cue.name = waitCueName(seconds);
+    cue.continueMode = CueContinueMode::AutoContinue;
+    cue.postWaitSeconds = seconds;
+    cue.color = {150, 130, 60, 255};
+    cue.formatName = "wait";
+    insertCueAt(deckIndex, at, std::move(cue));
+  }
+
+  void promptSeparatorAt(int deckIndex, int at) {
+    openInlineTextEditor("cue.separator", "Separator", "a heading in the running order, e.g. ACT 2",
+                         std::string(), [this, deckIndex, at](const std::string& value) {
+      addSeparatorCue(deckIndex, at, value);
+    });
+  }
+
+  void promptWaitAt(int deckIndex, int at) {
+    openInlineTextEditor("cue.wait", "Wait", "seconds to wait, keeping the picture, before the next cue",
+                         "5", [this, deckIndex, at](const std::string& value) {
+      char* end = nullptr;
+      const double seconds = std::strtod(trim(value).c_str(), &end);
+      // Any length a post-wait can be: no ceiling, as for every other continue.
+      if (!end || *end != '\0' || !(seconds > 0.0) || !std::isfinite(seconds)) {
+        triggerToast("wait: a number of seconds, more than 0", ToastKind::Warning, kToastReadableMs);
+        return;
+      }
+      addWaitCue(deckIndex, at, seconds);
+    });
+  }
+
   void editSelectedMemoText() {
     const Cue* cue = selectedCuePtr();
     if (!cue || cue->kind != CueKind::Memo) {

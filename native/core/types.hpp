@@ -1871,6 +1871,13 @@ struct Cue {
   std::string compositeLayoutPreset;      // preset name ("2up"/"quad"/"7030") for Composite cue
   std::string compositeAudioSlotId;       // which CompositeSlot's audio to route to output
   std::string colorTag;                   // operator color label for cue list ("red","blue",etc.)
+  // A SEPARATOR (competitor gap #8, James 2026-11-28): a Memo drawn as a
+  // full-width heading in the running order ("ACT 2", "INTERVAL") -- its
+  // name the text, colorTag its colour. It never plays: GO, NEXT, the
+  // continues and auto-next all step over it (cueIsSeparator). Only a Memo
+  // can be one, so a Pocket or Mini that does not know the flag still does
+  // nothing with it.
+  bool separator = false;
   std::string notes;                      // free-form operator notes shown in inspector
   std::string cueNumber;                  // traditional show cue number (e.g. "Q1.5")
   std::string subtitlePath;               // path to external .srt file (empty = use embedded)

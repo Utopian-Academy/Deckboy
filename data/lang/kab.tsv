@@ -5480,3 +5480,11 @@ desk name cleared: Deckboy	isem n ṭṭabla yettwakkes: Deckboy
 the name other machines see; empty = Deckboy	isem i walan yiselkimen nniḍen; d ilem = Deckboy
 the name other machines see for this computer	isem i walan yiselkimen nniḍen i uselkim-agi
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Yettwaseqdac sɣur NMOS, Asuter OSC, tiliɣri d yisebtar web, FOLLOW d STATUS. Ismawen NDI ur ttbeddilen ara.
+Wait	Araǧu
+Separator	Amsebḍa
+TBAR RUN: no transition is held	TBAR RUN: ulac aɛeddi yettwaṭṭfen
+TBAR HOLD: no transition is running	TBAR HOLD: ulac aɛeddi yetteddun
+wait: a number of seconds, more than 0	wait: amḍan n tsinin, ugar n 0
+a heading in the running order, e.g. ACT 2	azwel deg umyizwer, md. AḤRIC 2
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <tisinin, ugar n 0>
+seconds to wait, keeping the picture, before the next cue	tisinin n uraǧu, s uṭṭaf n tugna, uqbel cue d-iteddun

@@ -5507,3 +5507,11 @@ desk name cleared: Deckboy	dekadorahola vano: Deckboy
 the name other machines see; empty = Deckboy	korhola seto janaku miri; vano = Deckboy
 the name other machines see for this computer	korhola seto janaku miri sov jana nakae
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	NMOS, OSC mira, sonajana so retafenaku, FOLLOW so STATUS miri korhola nakae. Holaku NDI vaseti.
+Wait	Pentoka
+Separator	Ranwia
+TBAR RUN: no transition is held	TBAR RUN: va seta halo
+TBAR HOLD: no transition is running	TBAR HOLD: va seta zaro
+wait: a number of seconds, more than 0	pentoka: numa sekundaku, maro 0
+a heading in the running order, e.g. ACT 2	hola dora ranaku zaro, sov PATAKORA 2
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <sekundaku, maro 0>
+seconds to wait, keeping the picture, before the next cue	sekundaku peni, guri veka, muna veka novtok

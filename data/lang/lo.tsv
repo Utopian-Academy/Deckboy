@@ -5478,3 +5478,11 @@ desk name cleared: Deckboy	ລຶບຊື່ໂຕະແລ້ວ: Deckboy
 the name other machines see; empty = Deckboy	ຊື່ທີ່ເຄື່ອງອື່ນເຫັນ; ຫວ່າງ = Deckboy
 the name other machines see for this computer	ຊື່ທີ່ເຄື່ອງອື່ນເຫັນສຳລັບຄອມພິວເຕີນີ້
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	ໃຊ້ໂດຍ NMOS, OSC Query, ໂທລະສັບ ແລະ ໜ້າເວັບ, FOLLOW ແລະ STATUS. ຊື່ NDI ບໍ່ປ່ຽນ.
+Wait	ລໍຖ້າ
+Separator	ຕົວແບ່ງ
+TBAR RUN: no transition is held	TBAR RUN: ບໍ່ມີການປ່ຽນພາບທີ່ຖືຢູ່
+TBAR HOLD: no transition is running	TBAR HOLD: ບໍ່ມີການປ່ຽນພາບທີ່ກຳລັງແລ່ນ
+wait: a number of seconds, more than 0	ລໍຖ້າ: ຈຳນວນວິນາທີ, ຫຼາຍກວ່າ 0
+a heading in the running order, e.g. ACT 2	ຫົວຂໍ້ໃນລຳດັບການແລ່ນ, ເຊັ່ນ ອົງທີ 2
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <ວິນາທີ, ຫຼາຍກວ່າ 0>
+seconds to wait, keeping the picture, before the next cue	ວິນາທີທີ່ລໍຖ້າ, ຄ້າງຮູບໄວ້, ກ່ອນ cue ຕໍ່ໄປ

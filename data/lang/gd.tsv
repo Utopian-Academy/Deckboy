@@ -5491,3 +5491,11 @@ desk name cleared: Deckboy	ainm an deasga air fhalamhachadh: Deckboy
 the name other machines see; empty = Deckboy	an t-ainm a chì innealan eile; falamh = Deckboy
 the name other machines see for this computer	an t-ainm a chì innealan eile airson a' choimpiutair seo
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Ga chleachdadh le NMOS, Ceist OSC, am fòn is duilleagan-lìn, FOLLOW is STATUS. Chan atharraich ainmean NDI.
+Wait	Feitheamh
+Separator	Sgaradair
+TBAR RUN: no transition is held	TBAR RUN: chan eil gluasad air chumail
+TBAR HOLD: no transition is running	TBAR HOLD: chan eil gluasad a' ruith
+wait: a number of seconds, more than 0	feitheamh: àireamh dhiogan, nas motha na 0
+a heading in the running order, e.g. ACT 2	ceann-sgrìobhadh san òrdugh-ruith, m.e. EARRANN 2
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <diogan, nas motha na 0>
+seconds to wait, keeping the picture, before the next cue	diogan feitheamh, a' cumail an deilbh, ron ath chue

@@ -5499,3 +5499,11 @@ desk name cleared: Deckboy	डेस्क का नाम हटाया ग�
 the name other machines see; empty = Deckboy	दूसरी मशीनें जो नाम देखती हैं; खाली = Deckboy
 the name other machines see for this computer	इस कंप्यूटर का वह नाम जो दूसरी मशीनें देखती हैं
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	NMOS, OSC क्वेरी, फ़ोन और वेब पेज, FOLLOW और STATUS इसका उपयोग करते हैं। NDI नाम नहीं बदलते।
+Wait	इंतज़ार
+Separator	विभाजक
+TBAR RUN: no transition is held	TBAR RUN: कोई संक्रमण रोका नहीं गया है
+TBAR HOLD: no transition is running	TBAR HOLD: कोई संक्रमण नहीं चल रहा
+wait: a number of seconds, more than 0	wait: सेकंड की संख्या, 0 से अधिक
+a heading in the running order, e.g. ACT 2	चलने के क्रम में एक शीर्षक, जैसे अंक 2
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <सेकंड, 0 से अधिक>
+seconds to wait, keeping the picture, before the next cue	अगले क्यू से पहले चित्र रखते हुए इंतज़ार के सेकंड

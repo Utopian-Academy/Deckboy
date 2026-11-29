@@ -502,6 +502,16 @@
       handleOutputBadgeClick();
       return;
     }
+    // The transition strip over the program monitor (drawTransitionStrip).
+    if (transitionCutBtnRect_.w > 0 && pointInRect(x, y, transitionCutBtnRect_)) {
+      cutRunningTransition(std::clamp(project_.focusedDeckIndex, 0, static_cast<int>(project_.decks.size()) - 1));
+      return;
+    }
+    if (transitionHoldBtnRect_.w > 0 && pointInRect(x, y, transitionHoldBtnRect_)) {
+      const int deckIndex = std::clamp(project_.focusedDeckIndex, 0, static_cast<int>(project_.decks.size()) - 1);
+      if (!runHeldTransition(deckIndex)) holdRunningTransition(deckIndex);
+      return;
+    }
     if (spokenBadgeRect_.w > 0 && pointInRect(x, y, spokenBadgeRect_)) {
       setSpokenOn(!spokenSettings().on);
       return;
@@ -2423,6 +2433,13 @@
         break;
       case SDLK_RETURN:
       case SDLK_KP_ENTER:
+        // Shift+Enter CUTS a running transition (the strip on the monitor
+        // says so); with none running it is a TAKE, as it always was.
+        if ((mod & SDL_KMOD_SHIFT) &&
+            cutRunningTransition(std::clamp(project_.focusedDeckIndex, 0,
+                                            static_cast<int>(project_.decks.size()) - 1))) {
+          break;
+        }
         operatorTake();
         break;
       case SDLK_SPACE:

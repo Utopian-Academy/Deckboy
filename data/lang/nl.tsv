@@ -5423,3 +5423,11 @@ desk name cleared: Deckboy	tafelnaam gewist: Deckboy
 the name other machines see; empty = Deckboy	de naam die andere machines zien; leeg = Deckboy
 the name other machines see for this computer	de naam die andere machines voor deze computer zien
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Gebruikt door NMOS, OSC-query, de telefoon en webpagina's, FOLLOW en STATUS. NDI-namen veranderen niet.
+Wait	Wachten
+Separator	Scheiding
+TBAR RUN: no transition is held	TBAR RUN: geen overgang vastgehouden
+TBAR HOLD: no transition is running	TBAR HOLD: er loopt geen overgang
+wait: a number of seconds, more than 0	wachten: een aantal seconden, meer dan 0
+a heading in the running order, e.g. ACT 2	een kop in de speelvolgorde, bijv. AKTE 2
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <seconden, meer dan 0>
+seconds to wait, keeping the picture, before the next cue	seconden wachten, met behoud van het beeld, voor de volgende cue

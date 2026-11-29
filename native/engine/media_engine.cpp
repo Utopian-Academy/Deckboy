@@ -349,6 +349,7 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   if (displayFrame_.has_value()) {
     heldFrame_ = std::move(displayFrame_);
     heldFrameSince_ = std::chrono::steady_clock::now();
+    tbarHeld_ = false;   // a new held picture lets go of the T-bar
     // What the operator asked for, so the compositor can honour it. Kept here
     // rather than read from the cue later: by the time the blend runs, the cue
     // being replaced is gone.
@@ -871,6 +872,7 @@ void MediaEngine::refreshActiveCueRuntime(const Cue* updatedCue) {
   if (displayFrame_.has_value()) {
     heldFrame_ = std::move(displayFrame_);
     heldFrameSince_ = std::chrono::steady_clock::now();
+    tbarHeld_ = false;   // a new held picture lets go of the T-bar
   }
 
   stopDecoderThreads();
@@ -6229,6 +6231,7 @@ void MediaEngine::beginLiveOutgoing(const MediaEngine& outgoing, double seconds,
   // style, the outgoing cue's own geometry, and how faded it already was.
   heldFrame_ = *picture;
   heldFrameSince_ = std::chrono::steady_clock::now();
+  tbarHeld_ = false;   // a new held picture lets go of the T-bar
   outgoingSeconds_ = std::clamp(seconds, 0.0, 10.0);
   outgoingStyle_ = style;
   outgoingCueSnapshot_ = outgoing.activeCueSnapshot_;
@@ -6245,6 +6248,7 @@ void MediaEngine::beginFrozenOutgoing(DecodedFrame picture, double seconds,
   }
   heldFrame_ = std::move(picture);
   heldFrameSince_ = std::chrono::steady_clock::now();
+  tbarHeld_ = false;   // a new held picture lets go of the T-bar
   outgoingSeconds_ = std::clamp(seconds, 0.0, 10.0);
   outgoingStyle_ = style;
   // The picture is the whole layer as it was drawn, so it goes back exactly
@@ -6268,23 +6272,65 @@ void MediaEngine::feedLiveOutgoingFrame(const DecodedFrame& frame) {
 
 void MediaEngine::beginTailFade(double seconds) {
   audioTapMuted_.store(true, std::memory_order_relaxed);
+  tailFadeHeldAt_.store(-1.0, std::memory_order_relaxed);
   tailFadeStartNs_.store(steadyNowNs(), std::memory_order_relaxed);
   const auto lengthNs = static_cast<std::int64_t>(std::max(0.0, seconds) * 1e9);
   tailFadeLengthNs_.store(std::max<std::int64_t>(1, lengthNs), std::memory_order_release);
+}
+
+// How far through its fade the tail is at `ns` (0..1); held, where it stopped.
+double MediaEngine::tailFadeProgressAtNs(std::int64_t ns) const {
+  const double held = tailFadeHeldAt_.load(std::memory_order_acquire);
+  if (held >= 0.0) return held;
+  const std::int64_t length = tailFadeLengthNs_.load(std::memory_order_acquire);
+  if (length <= 0) return 0.0;
+  return std::clamp(static_cast<double>(ns - tailFadeStartNs_.load(std::memory_order_relaxed)) /
+                      static_cast<double>(length), 0.0, 1.0);
+}
+
+void MediaEngine::holdTailFade() {
+  if (tailFadeLengthNs_.load(std::memory_order_acquire) <= 0) return;   // not a tail
+  if (tailFadeHeldAt_.load(std::memory_order_acquire) >= 0.0) return;
+  tailFadeHeldAt_.store(tailFadeProgressAtNs(steadyNowNs()), std::memory_order_release);
+}
+
+void MediaEngine::releaseTailFade() {
+  const double held = tailFadeHeldAt_.load(std::memory_order_acquire);
+  const std::int64_t length = tailFadeLengthNs_.load(std::memory_order_acquire);
+  if (held < 0.0 || length <= 0) return;
+  // Anchor first, then let go: the audio thread sees either the held point
+  // or the clock that starts from it, never a jump.
+  tailFadeStartNs_.store(steadyNowNs() - static_cast<std::int64_t>(held * static_cast<double>(length)),
+                         std::memory_order_relaxed);
+  tailFadeHeldAt_.store(-1.0, std::memory_order_release);
+}
+
+void MediaEngine::cutTailFade(double seconds) {
+  const std::int64_t length = tailFadeLengthNs_.load(std::memory_order_acquire);
+  if (length <= 0) return;
+  const std::int64_t now = steadyNowNs();
+  const double p = tailFadeProgressAtNs(now);
+  if (p >= 1.0) return;
+  // The same point on the same curve, with the rest of it squeezed into
+  // `seconds`: the gain now is unchanged and reaches zero on time.
+  // Held at p while the two halves change, so the audio thread never pairs
+  // a new start with the old length.
+  tailFadeHeldAt_.store(p, std::memory_order_release);
+  const auto newLength = static_cast<std::int64_t>(std::max(0.001, seconds) * 1e9 / (1.0 - p));
+  tailFadeStartNs_.store(now - static_cast<std::int64_t>(p * static_cast<double>(newLength)),
+                         std::memory_order_relaxed);
+  tailFadeLengthNs_.store(newLength, std::memory_order_release);
+  tailFadeHeldAt_.store(-1.0, std::memory_order_release);
 }
 
 // Equal power: the outgoing sound falls along a quarter of a cosine, so it
 // and an incoming cue fading in sum to a steady loudness across the blend
 // rather than dipping in the middle the way two straight lines do.
 double MediaEngine::tailFadeGainAtNs(std::int64_t ns) const {
-  const std::int64_t length = tailFadeLengthNs_.load(std::memory_order_acquire);
-  if (length <= 0) {
+  if (tailFadeLengthNs_.load(std::memory_order_acquire) <= 0) {
     return 1.0;
   }
-  const double t = std::clamp(
-    static_cast<double>(ns - tailFadeStartNs_.load(std::memory_order_relaxed)) /
-      static_cast<double>(length), 0.0, 1.0);
-  return std::cos(t * 1.5707963267948966);
+  return std::cos(tailFadeProgressAtNs(ns) * 1.5707963267948966);
 }
 
 void MediaEngine::inheritDeckSettingsFrom(const MediaEngine& other) {

@@ -4558,3 +4558,12 @@ desk name cleared: Deckboy	pulto pavadinimas išvalytas: Deckboy
 the name other machines see; empty = Deckboy	pavadinimas, kurį mato kiti įrenginiai; tuščia = Deckboy
 the name other machines see for this computer	pavadinimas, kuriuo šį kompiuterį mato kiti įrenginiai
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Naudoja NMOS, OSC užklausa, telefonas ir žiniatinklio puslapiai, FOLLOW ir STATUS. NDI pavadinimai nesikeičia.
+RUN	VYKDYTI
+Wait	Laukimas
+Separator	Skirtukas
+TBAR RUN: no transition is held	TBAR RUN: nėra sulaikyto perėjimo
+TBAR HOLD: no transition is running	TBAR HOLD: nėra vykdomo perėjimo
+wait: a number of seconds, more than 0	laukimas: sekundžių skaičius, daugiau nei 0
+a heading in the running order, e.g. ACT 2	antraštė eigos tvarkoje, pvz., 2 VEIKSMAS
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <sekundės, daugiau nei 0>
+seconds to wait, keeping the picture, before the next cue	kiek sekundžių laukti, išlaikant vaizdą, prieš kitą ženklą

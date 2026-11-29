@@ -5496,3 +5496,11 @@ desk name cleared: Deckboy	ناوی مێزی کۆنترۆڵ سڕایەوە: Deck
 the name other machines see; empty = Deckboy	ئەو ناوەی ئامێرەکانی تر دەیبینن؛ بەتاڵ = Deckboy
 the name other machines see for this computer	ئەو ناوەی ئامێرەکانی تر بۆ ئەم کۆمپیوتەرە دەیبینن
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	لەلایەن NMOS، پرسیاری OSC، تەلەفۆنەکە و پەڕەکانی وێب، FOLLOW و STATUS بەکاردێت. ناوەکانی NDI ناگۆڕێن.
+Wait	چاوەڕوانی
+Separator	جیاکەرەوە
+TBAR RUN: no transition is held	TBAR RUN: هیچ گواستنەوەیەک ڕاگیراو نییە
+TBAR HOLD: no transition is running	TBAR HOLD: هیچ گواستنەوەیەک لە کاردا نییە
+wait: a number of seconds, more than 0	چاوەڕوانی: ژمارەیەک چرکە، زیاتر لە 0
+a heading in the running order, e.g. ACT 2	سەردێڕێک لە ڕیزبەندی نمایشدا، بۆ نموونە پەردەی 2
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <چرکە، زیاتر لە 0>
+seconds to wait, keeping the picture, before the next cue	چرکەکانی چاوەڕوانی، بە هێشتنەوەی وێنە، پێش cue ی داهاتوو

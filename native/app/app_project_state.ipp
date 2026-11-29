@@ -805,6 +805,10 @@
            << "\"settingsOpen\":" << (settingsOpen_ ? "true" : "false") << ","
            << "\"outputChipRect\":[" << outputBadgeRect_.x << "," << outputBadgeRect_.y << ","
            << outputBadgeRect_.w << "," << outputBadgeRect_.h << "],"
+           << "\"transitionHoldRect\":[" << transitionHoldBtnRect_.x << "," << transitionHoldBtnRect_.y << ","
+           << transitionHoldBtnRect_.w << "," << transitionHoldBtnRect_.h << "],"
+           << "\"transitionCutRect\":[" << transitionCutBtnRect_.x << "," << transitionCutBtnRect_.y << ","
+           << transitionCutBtnRect_.w << "," << transitionCutBtnRect_.h << "],"
            << "\"spokenChipRect\":[" << spokenBadgeRect_.x << "," << spokenBadgeRect_.y << ","
            << spokenBadgeRect_.w << "," << spokenBadgeRect_.h << "],"
            // The monitor's picture and the focused playlist's first row, for

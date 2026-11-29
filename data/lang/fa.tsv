@@ -5510,3 +5510,11 @@ desk name cleared: Deckboy	نام اپراتور پاک شد: Deckboy
 the name other machines see; empty = Deckboy	نامی که دستگاه‌های دیگر می‌بینند؛ خالی = Deckboy
 the name other machines see for this computer	نامی که دستگاه‌های دیگر برای این رایانه می‌بینند
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	مورد استفادهٔ NMOS، پرس‌وجوی OSC، تلفن و صفحه‌های وب، FOLLOW و STATUS. نام‌های NDI تغییر نمی‌کنند.
+Wait	انتظار
+Separator	جداکننده
+TBAR RUN: no transition is held	TBAR RUN: هیچ گذاری نگه‌داشته نشده است
+TBAR HOLD: no transition is running	TBAR HOLD: هیچ گذاری در حال اجرا نیست
+wait: a number of seconds, more than 0	انتظار: تعداد ثانیه، بیشتر از 0
+a heading in the running order, e.g. ACT 2	یک سرتیتر در ترتیب اجرا، مانند پردهٔ 2
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <ثانیه، بیشتر از 0>
+seconds to wait, keeping the picture, before the next cue	ثانیه‌های انتظار، با نگه داشتن تصویر، پیش از کیوی بعدی

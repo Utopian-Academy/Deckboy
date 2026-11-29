@@ -5466,3 +5466,11 @@ desk name cleared: Deckboy	nomber di mesa kita: Deckboy
 the name other machines see; empty = Deckboy	e nomber cu otro maquina ta mira; bashi = Deckboy
 the name other machines see for this computer	e nomber cu otro maquina ta mira pa e computer aki
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Ta uza pa NMOS, OSC Query, e telefon y paginanan web, FOLLOW y STATUS. Nomber NDI no ta cambia.
+Wait	Wardamento
+Separator	Separador
+TBAR RUN: no transition is held	TBAR RUN: no tin transicion tene
+TBAR HOLD: no transition is running	TBAR HOLD: no tin transicion coriendo
+wait: a number of seconds, more than 0	warda: un number di seconde, mas cu 0
+a heading in the running order, e.g. ACT 2	un titulo den e orden di e show, p.e. ACTO 2
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <seconde, mas cu 0>
+seconds to wait, keeping the picture, before the next cue	seconde pa warda, tenendo e portret, prome cu e siguiente cue

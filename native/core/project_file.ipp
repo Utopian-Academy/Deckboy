@@ -1269,6 +1269,8 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
         // vs + 226: a Colour cue's hue|saturation|brightness; empty on every other cue
         << '\t' << escapeField(cue.kind == CueKind::Pattern && cue.path.find("colour-fill") != std::string::npos
                                    ? serializeColourFill(cue.colourFill) : std::string())
+        // vs + 227: a Memo that is a separator heading (Cue::separator)
+        << '\t' << ((cue.kind == CueKind::Memo && cue.separator) ? 1 : 0)
         << '\n';
   };
   for (size_t deckIndex = 0; deckIndex < project.decks.size(); ++deckIndex) {
@@ -3350,6 +3352,10 @@ Project loadProject(const fs::path& projectFile,
         }
         if (fields.size() >= static_cast<std::size_t>(vs + 226)) {
           cue.surf = deckboy::surf::parse(safeString(fields, vs + 225));
+        }
+        // Absent before separators (2026-11-28): no cue is one.
+        if (fields.size() >= static_cast<std::size_t>(vs + 228)) {
+          cue.separator = cue.kind == CueKind::Memo && safeBool(fields, vs + 227, false);
         }
       }
       // A MASTER CUE HAS NO PATH, and this gate would have dropped it on load

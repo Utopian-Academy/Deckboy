@@ -2150,6 +2150,33 @@
     const Deck& deck = project_.decks[deckIndex];
     const auto& cue = deck.cues[index];
 
+    // A SEPARATOR is a heading, not a cue (competitor gap #8): its text
+    // between two rules in its colour, and nothing a cue row has -- no
+    // number, picture, time or buttons, because there is nothing to play.
+    if (cueIsSeparator(cue)) {
+      Primitives::fillRect(controlRenderer_, rowIn, pal.tile);
+      const SDL_Color ink = !cue.colorTag.empty() ? colorTagToSdl(cue.colorTag) : pal.fg;
+      const std::string text = toUpper(cue.name);
+      int tw = 0, th = 0;
+      textSizeShown(fontSmall_, text.c_str(), text.size(), &tw, &th);
+      const int pad = uiScaled(8);
+      const int textW = std::min(tw + 2 * pad, std::max(0, rowIn.w - 4 * pad));
+      SDL_Rect textRect {rowIn.x + (rowIn.w - textW) / 2, rowIn.y, textW, rowIn.h};
+      const int ruleH = std::max(1, uiScaled(2));
+      const int mid = rowIn.y + rowIn.h / 2 - ruleH / 2;
+      Primitives::fillRect(controlRenderer_, SDL_Rect {rowIn.x + pad, mid, std::max(0, textRect.x - rowIn.x - pad), ruleH}, ink);
+      const int rightX = textRect.x + textRect.w;
+      Primitives::fillRect(controlRenderer_, SDL_Rect {rightX, mid, std::max(0, rowIn.x + rowIn.w - pad - rightX), ruleH}, ink);
+      drawCenteredTextSafe(controlRenderer_, fontSmall_, textRect, text, ink);
+      if (cueIndexSelected(deck, index)) {
+        SDL_SetRenderDrawColor(controlRenderer_, pal.deep.r, pal.deep.g, pal.deep.b, 255);
+        const SDL_FRect outline {static_cast<float>(rowIn.x), static_cast<float>(rowIn.y),
+                                 static_cast<float>(rowIn.w), static_cast<float>(rowIn.h)};
+        SDL_RenderRect(controlRenderer_, &outline);
+      }
+      return;
+    }
+
     // ── IT SAID IT COULD, AND IT DOES ───────────────────────────────────
     //
     // The WHOLE CUE leaves -- thumbnail, name, buttons, the panel itself --

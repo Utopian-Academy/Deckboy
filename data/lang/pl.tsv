@@ -5462,3 +5462,10 @@ desk name cleared: Deckboy	nazwa pulpitu wyczyszczona: Deckboy
 the name other machines see; empty = Deckboy	nazwa widoczna dla innych maszyn; puste = Deckboy
 the name other machines see for this computer	nazwa tego komputera widoczna dla innych maszyn
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Używana przez: NMOS, Zapytanie OSC, telefon i strony WWW, FOLLOW i STATUS. Nazwy NDI się nie zmieniają.
+Wait	Czekanie
+TBAR RUN: no transition is held	TBAR RUN: żadne przejście nie jest wstrzymane
+TBAR HOLD: no transition is running	TBAR HOLD: żadne przejście nie działa
+wait: a number of seconds, more than 0	czekanie: liczba sekund, większa od 0
+a heading in the running order, e.g. ACT 2	nagłówek w kolejności pokazu, np. AKT 2
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <sekundy, więcej niż 0>
+seconds to wait, keeping the picture, before the next cue	sekundy czekania z zachowaniem obrazu przed następnym cue

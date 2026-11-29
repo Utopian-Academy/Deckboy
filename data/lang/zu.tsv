@@ -5483,3 +5483,11 @@ desk name cleared: Deckboy	igama ledeski lisuliwe: Deckboy
 the name other machines see; empty = Deckboy	igama elibonwa yeminye imishini; akunalutho = Deckboy
 the name other machines see for this computer	igama lale khompyutha elibonwa yeminye imishini
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Lisetshenziswa yi-NMOS, Umbuzo we-OSC, ucingo namakhasi ewebhu, FOLLOW kanye ne-STATUS. Amagama e-NDI awashintshi.
+Wait	Linda
+Separator	Isehlukanisi
+TBAR RUN: no transition is held	TBAR RUN: akukho ukuguqula okubanjiwe
+TBAR HOLD: no transition is running	TBAR HOLD: akukho ukuguqula okusebenzayo
+wait: a number of seconds, more than 0	linda: inombolo yemizuzwana, engaphezu kuka-0
+a heading in the running order, e.g. ACT 2	isihloko ekuhlelekeni kokuqhuba, isib. ISENZO 2
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <imizuzwana, engaphezu kuka-0>
+seconds to wait, keeping the picture, before the next cue	imizuzwana yokulinda, kubanjwe isithombe, ngaphambi kwe-cue elandelayo

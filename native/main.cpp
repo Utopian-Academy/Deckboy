@@ -9984,6 +9984,8 @@ class App {
   std::vector<SDL_Rect> multiviewFaderRects_;
   std::vector<SDL_Rect> multiviewChipRects_;   // each window's "..." menu, by window
   SDL_Rect multiviewBtnRect_ {};
+  SDL_Rect transitionHoldBtnRect_ {};   // the transition strip on the monitor: HOLD / RUN
+  SDL_Rect transitionCutBtnRect_ {};    // ... and CUT
   SDL_Rect spokenBadgeRect_ {};   // the SPOKEN chip beside it: the spoken countdown on/off
   SDL_Rect outputBadgeRect_ {};   // the OUTPUT chip in the programme header: a switch
 

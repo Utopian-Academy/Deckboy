@@ -5477,3 +5477,11 @@ desk name cleared: Deckboy	đã xóa tên bàn: Deckboy
 the name other machines see; empty = Deckboy	tên mà các máy khác thấy; trống = Deckboy
 the name other machines see for this computer	tên của máy này mà các máy khác thấy
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Dùng cho NMOS, OSC Query, điện thoại và trang web, FOLLOW và STATUS. Tên NDI không thay đổi.
+Wait	Chờ
+Separator	Dấu phân cách
+TBAR RUN: no transition is held	TBAR RUN: không có chuyển cảnh nào đang giữ
+TBAR HOLD: no transition is running	TBAR HOLD: không có chuyển cảnh nào đang chạy
+wait: a number of seconds, more than 0	chờ: số giây, lớn hơn 0
+a heading in the running order, e.g. ACT 2	tiêu đề trong thứ tự chạy, ví dụ HỒI 2
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <giây, lớn hơn 0>
+seconds to wait, keeping the picture, before the next cue	số giây chờ, giữ hình ảnh, trước cue tiếp theo

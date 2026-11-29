@@ -5486,3 +5486,11 @@ desk name cleared: Deckboy	navê maseyê hat paqijkirin: Deckboy
 the name other machines see; empty = Deckboy	navê ku makîneyên din dibînin; vala = Deckboy
 the name other machines see for this computer	navê ku makîneyên din ji bo vê kompîterê dibînin
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Ji hêla NMOS, Pirsa OSC, telefon û rûpelên webê, FOLLOW û STATUS ve tê bikaranîn. Navên NDI nayên guhertin.
+Wait	Bendewarî
+Separator	Veqetîner
+TBAR RUN: no transition is held	TBAR RUN: tu derbasbûn nehatiye girtin
+TBAR HOLD: no transition is running	TBAR HOLD: tu derbasbûn naxebite
+wait: a number of seconds, more than 0	bendewarî: hejmareke çirkeyan, ji 0 zêdetir
+a heading in the running order, e.g. ACT 2	sernivîsek di rêza meşandinê de, mînak PERDE 2
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <çirke, ji 0 zêdetir>
+seconds to wait, keeping the picture, before the next cue	çirkeyên bendewariyê, wêne tê girtin, berî cue ya din

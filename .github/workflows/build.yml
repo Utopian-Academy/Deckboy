@@ -597,6 +597,18 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_desk_name.py --exe ./build/Deckboy
 
+      # HOLD, RUN and CUT a running transition: the strip on the program
+      # monitor and TBAR / CUT.
+      - name: Hold, run and cut a transition
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_transition_hold.py --exe ./build/Deckboy
+
+      # Separators (headings GO steps over) and waits (keep the picture, then
+      # the next cue) in the running order.
+      - name: Separators and waits
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_separators.py --exe ./build/Deckboy
+
       # Removing playlist 2 of 4 while all play: only it stops, the others
       # carry on (playheads, names, the output on playlist 4, a recording's
       # sound with no gap), and UNDO/REDO do the same.
@@ -1829,6 +1841,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "desk settings failed" }
           python tools/check_desk_name.py --exe build/Release/Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "this desk's name failed" }
+          python tools/check_transition_hold.py --exe build/Release/Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "hold, run and cut a transition failed" }
+          python tools/check_separators.py --exe build/Release/Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "separators and waits failed" }
           python tools/check_audio_patch.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "named outputs and the patch failed" }
           python tools/check_tape_speed.py --exe build\Release\Deckboy.exe

@@ -95,6 +95,10 @@
     }
     if (nextIndex < 0) {
       auto playableIndices = cueIndicesForOverlayRole(deck, false);
+      // A heading is never shuffled to (cueIsSeparator).
+      playableIndices.erase(std::remove_if(playableIndices.begin(), playableIndices.end(),
+                                           [&deck](int i) { return cueIsSeparator(deck.cues[static_cast<std::size_t>(i)]); }),
+                            playableIndices.end());
       if (deck.shuffle && shouldAdvance && !playableIndices.empty()) {
         std::vector<int> shuffleChoices;
         shuffleChoices.reserve(playableIndices.size());
@@ -712,7 +716,14 @@
     if (cue.continueMode != CueContinueMode::AutoContinue) {
       return;
     }
-    const int next = continueTargetIndex(deck, cue);
+    int next = continueTargetIndex(deck, cue);
+    // A CUE THAT NEVER GOES ON AIR (a memo, a WAIT, MIDI, DMX...) continues
+    // to the cue after ITSELF. Resolved from the cue on air, a WAIT taken
+    // below it found itself as "next" and its continue never fired.
+    if (cueKindNeverOnAir(cue.kind) && trim(cue.gotoTarget).empty() && !deck.shuffle &&
+        deck.activeIndex != cueIndex) {
+      next = adjacentCueIndexForOverlayRole(deck, cueIndex, 1, false, deck.playlistLoop);
+    }
     if (next < 0 || next == cueIndex) {
       return;                            // nowhere to go, or it would re-fire itself
     }
@@ -5383,6 +5394,18 @@
     }
     DeckRuntime::OutgoingTail& tail = rt->outgoingTail;
     MediaEngine* deckEngine = rt->mediaEngine.get();
+    // THE TAIL FOLLOWS THE TRANSITION (HOLD / RUN / CUT on the desk): its
+    // sound holds while the transition is held, and it lives until the
+    // transition ends, not only for the time it was given at the take.
+    if (deckEngine && deckEngine->outgoingInProgress()) {
+      if (deckEngine->transitionHeld()) {
+        tail.engine->holdTailFade();
+      } else {
+        tail.engine->releaseTailFade();
+      }
+      const double left = (1.0 - deckEngine->outgoingProgress01()) * deckEngine->outgoingSeconds();
+      tail.endsAtMs = std::max(tail.endsAtMs, SDL_GetTicks() + static_cast<Uint64>(left * 1000.0) + 100);
+    }
     if (!deckEngine || SDL_GetTicks() >= tail.endsAtMs ||
         deckEngine->state() == TransportState::Stopped) {
       finishOutgoingTail(*rt);
@@ -5409,6 +5432,56 @@
     if (DeckRuntime* rt = runtimeForDeck(deckIndex)) {
       finishOutgoingTail(*rt);
     }
+  }
+
+  // ── HOLD, RUN AND CUT A RUNNING TRANSITION (competitor gap #10) ────────
+  //
+  // The desk's half of Pocket's T-bar, on the focused playlist, where TAKE
+  // acts. HOLD stops the transition with the two pictures mixed (a playing
+  // outgoing clip keeps playing at that mix, its sound held with it); RUN
+  // lets it go on from there; CUT finishes it now. The strip on the program
+  // monitor shows them while a transition runs (James 2026-11-28, option 1).
+  // The engine does the work on the blend the output draws (holdOutgoing /
+  // letTransitionRun / cutOutgoing); serviceOutgoingTail makes the tail
+  // follow it.
+  static constexpr double kCutTailSoundSeconds = 0.03;   // the tail's sound out on a CUT: short, no click
+
+  MediaEngine* transitionEngine(int deckIndex) {
+    DeckRuntime* rt = runtimeForDeck(deckIndex);
+    return rt ? rt->mediaEngine.get() : nullptr;
+  }
+
+  bool transitionCanBeCut(int deckIndex) {
+    MediaEngine* engine = transitionEngine(deckIndex);
+    return engine && engine->outgoingInProgress();
+  }
+
+  bool holdRunningTransition(int deckIndex) {
+    MediaEngine* engine = transitionEngine(deckIndex);
+    if (!engine || !engine->outgoingInProgress() || engine->transitionHeld()) return false;
+    engine->holdOutgoing();
+    showLog("TRANSITION", "held at " + std::to_string(static_cast<int>(engine->outgoingProgress01() * 100.0)) + "%");
+    return true;
+  }
+
+  bool runHeldTransition(int deckIndex) {
+    MediaEngine* engine = transitionEngine(deckIndex);
+    if (!engine || !engine->transitionHeld()) return false;
+    engine->letTransitionRun();
+    showLog("TRANSITION", "run on");
+    return true;
+  }
+
+  bool cutRunningTransition(int deckIndex) {
+    MediaEngine* engine = transitionEngine(deckIndex);
+    if (!transitionCanBeCut(deckIndex)) return false;
+    engine->cutOutgoing();
+    if (DeckRuntime* rt = runtimeForDeck(deckIndex); rt && rt->outgoingTail.engine) {
+      rt->outgoingTail.engine->cutTailFade(kCutTailSoundSeconds);
+      rt->outgoingTail.endsAtMs = SDL_GetTicks() + 100;   // after its sound is out
+    }
+    showLog("TRANSITION", "cut");
+    return true;
   }
 
   void finishOutgoingTail(DeckRuntime& rt) {
@@ -5444,6 +5517,12 @@
     MediaEngine* engine = focusedMediaEngine();
     if (deck.selectedIndex < 0 || deck.selectedIndex >= static_cast<int>(deck.cues.size())) {
       return;
+    }
+    // A SEPARATOR IS NEVER TAKEN: the first real cue after it is.
+    if (cueIsSeparator(deck.cues[deck.selectedIndex])) {
+      const int next = adjacentCueIndexForOverlayRole(deck, deck.selectedIndex, 1, false, false);
+      if (next < 0 || next == deck.selectedIndex) return;
+      selectOnlyCue(deck, next);
     }
     // A PHONE'S OWN LIST: the phone takes its own cue and plays its own media.
     if (deckIsPhone(deckIndex)) {
@@ -5757,11 +5836,15 @@
     if (taken < 0 || taken >= static_cast<int>(deck.cues.size())) return;
     const Cue& was = deck.cues[static_cast<std::size_t>(taken)];
     const PendingTake& waiting = pendingTakeFor(di);
-    const bool tookIt = was.armed && (deck.activeIndex == taken || was.kind == CueKind::Master ||
+    // A cue that never goes on air (a memo, a WAIT, MIDI...) was taken when
+    // it fired; without this the selection stayed on it and the next TAKE
+    // fired it again.
+    const bool tookIt = was.armed && (deck.activeIndex == taken || cueKindNeverOnAir(was.kind) ||
                                       (waiting.armed && waiting.cueIndex == taken));
     if (!tookIt) return;   // refused (disarmed): the selection stays where the operator put it
     for (int k = taken + 1; k < static_cast<int>(deck.cues.size()); ++k) {
       if (!deck.cues[static_cast<std::size_t>(k)].armed) continue;
+      if (cueIsSeparator(deck.cues[static_cast<std::size_t>(k)])) continue;   // a heading is never next
       selectOnlyCue(deck, k);
       onSelectionChanged();
       return;

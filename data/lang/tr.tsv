@@ -5485,3 +5485,11 @@ desk name cleared: Deckboy	masa adı temizlendi: Deckboy
 the name other machines see; empty = Deckboy	diğer makinelerin gördüğü ad; boş = Deckboy
 the name other machines see for this computer	diğer makinelerin bu bilgisayar için gördüğü ad
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	NMOS, OSC sorgusu, telefon ve web sayfaları, FOLLOW ve STATUS tarafından kullanılır. NDI adları değişmez.
+Wait	Bekleme
+Separator	Ayırıcı
+TBAR RUN: no transition is held	TBAR RUN: tutulan geçiş yok
+TBAR HOLD: no transition is running	TBAR HOLD: çalışan geçiş yok
+wait: a number of seconds, more than 0	bekleme: 0'dan büyük bir saniye sayısı
+a heading in the running order, e.g. ACT 2	akış listesinde bir başlık, örn. 2. PERDE
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <saniye, 0'dan büyük>
+seconds to wait, keeping the picture, before the next cue	sonraki cue'dan önce görüntüyü tutarak beklenecek saniye

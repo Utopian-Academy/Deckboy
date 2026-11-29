@@ -5427,3 +5427,11 @@ desk name cleared: Deckboy	nom du pupitre effacé : Deckboy
 the name other machines see; empty = Deckboy	le nom que voient les autres machines ; vide = Deckboy
 the name other machines see for this computer	le nom que les autres machines voient pour cet ordinateur
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Utilisé par NMOS, Requête OSC, le téléphone et les pages web, FOLLOW et STATUS. Les noms NDI ne changent pas.
+Wait	Attente
+Separator	Séparateur
+TBAR RUN: no transition is held	TBAR RUN : aucune transition n'est maintenue
+TBAR HOLD: no transition is running	TBAR HOLD : aucune transition n'est en cours
+wait: a number of seconds, more than 0	attente : un nombre de secondes, supérieur à 0
+a heading in the running order, e.g. ACT 2	un intertitre dans le conducteur, ex. ACTE 2
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT : [BEFORE|AFTER] <secondes, plus de 0>
+seconds to wait, keeping the picture, before the next cue	secondes d'attente, en maintenant l'image, avant le cue suivant

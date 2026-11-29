@@ -11297,6 +11297,15 @@
            cueIsOverlayOnly(deck.cues[cueIndex]) == overlayOnly;
   }
 
+  // ...and one that can be STEPPED TO. A separator is a row in the list (the
+  // drawing and the clicks use the predicate above) that nothing steps to:
+  // first / last / adjacent -- and so GO, NEXT/PREV, auto-next, continues
+  // and SKIP -- go over it.
+  bool cueIndexSteppableInOverlayRole(const Deck& deck, int cueIndex, bool overlayOnly) const {
+    return cueIndexMatchesOverlayRole(deck, cueIndex, overlayOnly) &&
+           !cueIsSeparator(deck.cues[static_cast<std::size_t>(cueIndex)]);
+  }
+
   std::vector<int> cueIndicesForOverlayRole(const Deck& deck, bool overlayOnly) const {
     std::vector<int> indices;
     indices.reserve(deck.cues.size());
@@ -11310,7 +11319,7 @@
 
   int firstCueIndexForOverlayRole(const Deck& deck, bool overlayOnly) const {
     for (int cueIndex = 0; cueIndex < static_cast<int>(deck.cues.size()); ++cueIndex) {
-      if (cueIndexMatchesOverlayRole(deck, cueIndex, overlayOnly)) {
+      if (cueIndexSteppableInOverlayRole(deck, cueIndex, overlayOnly)) {
         return cueIndex;
       }
     }
@@ -11319,7 +11328,7 @@
 
   int lastCueIndexForOverlayRole(const Deck& deck, bool overlayOnly) const {
     for (int cueIndex = static_cast<int>(deck.cues.size()) - 1; cueIndex >= 0; --cueIndex) {
-      if (cueIndexMatchesOverlayRole(deck, cueIndex, overlayOnly)) {
+      if (cueIndexSteppableInOverlayRole(deck, cueIndex, overlayOnly)) {
         return cueIndex;
       }
     }
@@ -11339,26 +11348,26 @@
 
     if (direction > 0) {
       for (int cueIndex = currentIndex + 1; cueIndex < static_cast<int>(deck.cues.size()); ++cueIndex) {
-        if (cueIndexMatchesOverlayRole(deck, cueIndex, overlayOnly)) {
+        if (cueIndexSteppableInOverlayRole(deck, cueIndex, overlayOnly)) {
           return cueIndex;
         }
       }
       if (wrap) {
         for (int cueIndex = 0; cueIndex < currentIndex; ++cueIndex) {
-          if (cueIndexMatchesOverlayRole(deck, cueIndex, overlayOnly)) {
+          if (cueIndexSteppableInOverlayRole(deck, cueIndex, overlayOnly)) {
             return cueIndex;
           }
         }
       }
     } else {
       for (int cueIndex = currentIndex - 1; cueIndex >= 0; --cueIndex) {
-        if (cueIndexMatchesOverlayRole(deck, cueIndex, overlayOnly)) {
+        if (cueIndexSteppableInOverlayRole(deck, cueIndex, overlayOnly)) {
           return cueIndex;
         }
       }
       if (wrap) {
         for (int cueIndex = static_cast<int>(deck.cues.size()) - 1; cueIndex > currentIndex; --cueIndex) {
-          if (cueIndexMatchesOverlayRole(deck, cueIndex, overlayOnly)) {
+          if (cueIndexSteppableInOverlayRole(deck, cueIndex, overlayOnly)) {
             return cueIndex;
           }
         }
@@ -11375,6 +11384,11 @@
     int cueCount = static_cast<int>(deck.cues.size());
     if (cueCount <= 0) {
       return -1;
+    }
+    // A separator selected: the next is the first real cue after it.
+    if (deck.selectedIndex >= 0 && deck.selectedIndex < cueCount &&
+        cueIsSeparator(deck.cues[deck.selectedIndex])) {
+      return adjacentCueIndexForOverlayRole(deck, deck.selectedIndex, 1, false, deck.playlistLoop);
     }
     if (deck.selectedIndex >= 0 &&
         deck.selectedIndex < cueCount &&

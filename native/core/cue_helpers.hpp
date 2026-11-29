@@ -252,6 +252,25 @@ inline CueEndAction resolvedCueEndAction(const Cue& cue) {
   return CueEndAction::AutoNext;  // default: advance to next cue
 }
 
+// A SEPARATOR heading in the running order (Cue::separator): never played,
+// stepped over by everything that moves to the next cue.
+inline bool cueIsSeparator(const Cue& cue) {
+  return cue.kind == CueKind::Memo && cue.separator;
+}
+
+// Cue kinds that act and are done, never becoming the deck's cue on air
+// (takeSelected hands none of them to an engine): what is on air stays.
+inline bool cueKindNeverOnAir(CueKind kind) {
+  switch (kind) {
+    case CueKind::Master: case CueKind::Target: case CueKind::Dmx: case CueKind::Script:
+    case CueKind::Timecode: case CueKind::Network: case CueKind::Midi: case CueKind::Memo:
+    case CueKind::Fade:
+      return true;
+    default:
+      return false;
+  }
+}
+
 // Quick check: will this cue auto-advance to the next cue when it finishes?
 // Used by the transition system to decide whether to prepare the next cue.
 inline bool cueAdvancesWhenFinished(const Cue& cue) {

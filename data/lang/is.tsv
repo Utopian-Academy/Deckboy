@@ -5488,3 +5488,11 @@ desk name cleared: Deckboy	heiti stjórnborðs hreinsað: Deckboy
 the name other machines see; empty = Deckboy	heitið sem aðrar vélar sjá; tómt = Deckboy
 the name other machines see for this computer	heitið sem aðrar vélar sjá fyrir þessa tölvu
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Notað af NMOS, OSC-fyrirspurn, símanum og vefsíðum, FOLLOW og STATUS. NDI-heiti breytast ekki.
+Wait	Bið
+Separator	Skil
+TBAR RUN: no transition is held	TBAR RUN: engum umskiptum haldið
+TBAR HOLD: no transition is running	TBAR HOLD: engin umskipti í gangi
+wait: a number of seconds, more than 0	wait: fjöldi sekúndna, meira en 0
+a heading in the running order, e.g. ACT 2	fyrirsögn í keyrsluröðinni, t.d. ÞÁTTUR 2
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <sekúndur, meira en 0>
+seconds to wait, keeping the picture, before the next cue	sekúndur að bíða og halda myndinni, á undan næsta cue

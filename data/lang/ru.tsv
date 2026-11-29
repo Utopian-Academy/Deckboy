@@ -5495,3 +5495,11 @@ desk name cleared: Deckboy	имя пульта сброшено: Deckboy
 the name other machines see; empty = Deckboy	имя, которое видят другие устройства; пусто = Deckboy
 the name other machines see for this computer	имя этого компьютера для других устройств
 Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.	Используется в: NMOS, Запрос OSC, телефон и веб-страницы, FOLLOW и STATUS. Имена NDI не меняются.
+Wait	Ожидание
+Separator	Разделитель
+TBAR RUN: no transition is held	TBAR RUN: нет удержанного перехода
+TBAR HOLD: no transition is running	TBAR HOLD: нет активного перехода
+wait: a number of seconds, more than 0	ожидание: число секунд, больше 0
+a heading in the running order, e.g. ACT 2	заголовок в порядке шоу, напр. АКТ 2
+WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <секунды, больше 0>
+seconds to wait, keeping the picture, before the next cue	секунды ожидания с удержанием изображения перед следующим cue
