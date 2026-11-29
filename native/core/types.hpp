@@ -2277,6 +2277,35 @@ inline bool cueHasGeometryLfo(const Cue& cue) {
   return false;
 }
 
+// Is ANY ~ on this cue turned on: an effect's, the geometry's, a source's
+// own (any number, a tone, Moire, Illusion, Lumia, a shader input), a
+// fixture's? The lesson that says "every control with a ~ beside it can
+// follow an oscillator. Press one." asked only about effects, so pressing
+// any other ~ never passed it (James 2026-11-29).
+inline bool cueHasAnyLfo(const Cue& cue) {
+  auto any = [](const auto& lfos) {
+    for (const auto& lfo : lfos) {
+      if (lfo.on) return true;
+    }
+    return false;
+  };
+  for (const auto& fx : cue.effects) {
+    if (any(fx.lfo)) return true;
+  }
+  for (const auto& [id, lfo] : cue.paramLfo) {
+    (void) id;
+    if (lfo.on) return true;
+  }
+  for (const auto& input : cue.isf) {
+    if (input.lfo.on) return true;
+  }
+  for (const auto& level : cue.dmxFixtures) {
+    if (level.intensityLfo.on || level.colourLfo.on) return true;
+  }
+  return any(cue.geometryLfo) || any(cue.toneLfo) || any(cue.moire.lfo) || any(cue.illusion.lfo) ||
+         any(cue.lumia.lfo);
+}
+
 // ---------------------------------------------------------------------------
 // Deck — A playlist of cues with transport state and output configuration.
 //

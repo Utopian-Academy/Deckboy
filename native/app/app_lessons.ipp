@@ -1570,15 +1570,10 @@
          "Every control with a ~ beside it can follow an oscillator. Press one. The knob starts to breathe.",
          "A low-frequency oscillator: slow, so the eye can follow it. A quarter of a hertz is a four-second breath.",
          "MR. SALTY", "Now it MOVES. Okay. Okay. I'm listening.",
+         // ANY ~, as the card says: not only an effect's (cueHasAnyLfo).
          [selected] {
            const Cue* cue = selected();
-           if (!cue) return false;
-           for (const auto& fx : cue->effects) {
-             for (const auto& lfo : fx.lfo) {
-               if (lfo.on) return true;
-             }
-           }
-           return false;
+           return cue && cueHasAnyLfo(*cue);
          },
          [this] {
            const Cue* cue = selectedCueMutable();

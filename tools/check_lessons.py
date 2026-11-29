@@ -254,6 +254,23 @@ def run(exe, work, keep):
         note("...but one built by an older Deckboy starts again on step 1", step == 1, reply)
         db.send("TUTORIAL EXIT")
 
+        # "Every control with a ~ beside it" passes A ~ ON ITS KNOB, not only an
+        # effect's (James 2026-11-29: a ~ elsewhere and it never moved on).
+        print("  Effects: any ~ passes step 3")
+        db.send("LESSONS START effects")
+        db.send("TUTORIAL SHOWME")
+        time.sleep(1.0)
+        db.send("TUTORIAL SHOWME")
+        time.sleep(1.0)
+        step, _, reply = step_of(db)
+        db.send("GEOLFO X ON")
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline and step == 3:
+            time.sleep(0.2)
+            step, _, reply = step_of(db)
+        note("a ~ on position X passes 'A ~ ON ITS KNOB'", step == 4, reply)
+        db.send("TUTORIAL EXIT")
+
         # Caroline sings with the music video, in every voice type but OFF.
         print("  Caroline sings with the music video")
         db.send("LESSONS START datamosh")
