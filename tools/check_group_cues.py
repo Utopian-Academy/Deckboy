@@ -83,6 +83,163 @@ class Desk:
         self.out.close()
 
 
+def rgb_at(port, x, y, output=1):
+    reply = send(port, "OUTPROBE %d %.3f %.3f" % (output, x, y))
+    m = re.search(r"r=([\d.]+) g=([\d.]+) b=([\d.]+)", reply)
+    return tuple(round(float(v), 2) for v in m.groups()) if m else reply
+
+
+def name_of(rgb):
+    if not isinstance(rgb, tuple):
+        return rgb
+    r, g, b = rgb
+    hi = lambda v: v > 0.75  # noqa: E731
+    lo = lambda v: v < 0.2  # noqa: E731
+    for name, want in (("red", (1, 0, 0)), ("green", (0, 1, 0)), ("blue", (0, 0, 1)), ("white", (1, 1, 1)),
+                       ("black", (0, 0, 0))):
+        if all(hi(v) if w else lo(v) for v, w in zip(rgb, want)):
+            return name
+    return "mix"
+
+
+def settle_at(port, x, y, want, timeout=4.0):
+    end = time.time() + timeout
+    got = name_of(rgb_at(port, x, y))
+    while time.time() < end and got != want:
+        time.sleep(0.1)
+        got = name_of(rgb_at(port, x, y))
+    return got
+
+
+def stage2(exe, root, port):
+    """LAYERS and MOSAIC: the cues together on one output, dissolving in and
+    out, and the group's own end action when they have all ended."""
+    print("\n  -- stage 2: LAYERS and MOSAIC --")
+    show = os.path.join(root, "groups2.deckboy")
+    with open(show, "w", encoding="utf-8") as f:
+        f.write("title\tGroups 2\nupdate_check\t0\n")
+    desk = Desk(exe, root, port, show)
+    try:
+        for cmd in ("PATTERN ADD full-white", "PATTERN ADD full-red", "PATTERN ADD full-green",
+                    "PATTERN ADD full-blue", "PATTERN ADD full-white", "TRANSITION CUT",
+                    "OUTPUT SELECT 1", "OUTPUT ON"):
+            send(port, cmd)
+        for n in (2, 3, 4):
+            send(port, "SELECT %d" % n)
+            send(port, "DURATION 30")
+        send(port, "CUEGROUP MAKE 2 4")   # group 2: red 3, green 4, blue 5; white 6
+
+        # LAYERS: all three over the whole picture, the first on top.
+        send(port, "SELECT 2")
+        reply = send(port, "CUEGROUP MODE LAYERS")
+        check("mode=layers" in reply, "CUEGROUP MODE LAYERS", reply)
+        send(port, "TAKE")
+        check(settle_at(port, 0.5, 0.5, "red") == "red", "LAYERS: the first cue (red) is on top",
+              rgb_at(port, 0.5, 0.5))
+        reply = send(port, "CUEGROUP")
+        check("layers=1:3,2:4,3:5" in reply, "layers 1:3,2:4,3:5", reply)
+
+        # MOSAIC, GRID: three cues in a 2x2 grid, the fourth place black.
+        send(port, "CUEGROUP MODE MOSAIC")
+        send(port, "TAKE")
+        places = {(0.25, 0.25): "red", (0.75, 0.25): "green", (0.25, 0.75): "blue", (0.75, 0.75): "black"}
+        got = {p: settle_at(port, p[0], p[1], want) for p, want in places.items()}
+        check(got == places, "MOSAIC GRID: red, green / blue, black", got)
+
+        # MOSAIC, 2-UP: two places; the third cue is not shown.
+        reply = send(port, "CUEGROUP LAYOUT 2UP")
+        check("layout=2up" in reply, "CUEGROUP LAYOUT 2UP", reply)
+        send(port, "TAKE")
+        a, b = settle_at(port, 0.25, 0.5, "red"), settle_at(port, 0.75, 0.5, "green")
+        check((a, b) == ("red", "green"), "2-UP: red left, green right", (a, b))
+        check("layers=1:3,2:4 " in send(port, "CUEGROUP"), "2-UP plays two", send(port, "CUEGROUP"))
+        send(port, "CUEGROUP LAYOUT GRID")
+
+        # A DISSOLVE IN: white on air, then the group with a 2 s dissolve.
+        send(port, "SELECT 1")
+        send(port, "TAKE")
+        settle_at(port, 0.75, 0.75, "white")
+        send(port, "TRANSITION 2")
+        send(port, "TRANSITION DISSOLVE")
+        send(port, "SELECT 2")
+        send(port, "TAKE")
+        time.sleep(1.0)
+        empty, red = rgb_at(port, 0.75, 0.75), rgb_at(port, 0.25, 0.25)
+        check(isinstance(empty, tuple) and 0.2 < empty[0] < 0.8, "1 s in: white fading off the empty place", empty)
+        check(isinstance(red, tuple) and red[0] > 0.9 and 0.2 < red[1] < 0.8,
+              "1 s in: red showing through the white", red)
+        check(settle_at(port, 0.75, 0.75, "black", 3.0) == "black", "after: the empty place is black",
+              rgb_at(port, 0.75, 0.75))
+        time.sleep(0.3)
+        check(deck_field(port, "active") in ("0", "none", "-", "", None), "after: the white cue is off air",
+              deck_field(port, "active"))
+
+        # A DISSOLVE OUT: the white cue after the group, the same 2 s.
+        send(port, "SELECT 6")
+        send(port, "TAKE")
+        time.sleep(1.0)
+        red = rgb_at(port, 0.25, 0.25)
+        check(isinstance(red, tuple) and red[0] > 0.9 and 0.2 < red[1] < 0.8,
+              "1 s out: red fading off the white", red)
+        check(settle_at(port, 0.25, 0.25, "white", 3.0) == "white", "after: all white", rgb_at(port, 0.25, 0.25))
+        time.sleep(0.3)
+        send(port, "SELECT 2")
+        reply = send(port, "CUEGROUP")
+        check("layers= " in reply and "leaving=0" in reply, "after: no layers left", reply)
+
+        # THE GROUP'S END: 1.2 s cues, the group set to FOLLOW: white comes next.
+        send(port, "TRANSITION CUT")
+        for n in (3, 4, 5):
+            send(port, "SELECT %d" % n)
+            send(port, "DURATION 1.2")
+        send(port, "SELECT 1")
+        send(port, "TAKE")
+        settle_at(port, 0.75, 0.75, "white")
+        send(port, "SELECT 2")
+        reply = send(port, "CONTINUE FOLLOW")
+        check(reply.startswith("OK"), "CONTINUE FOLLOW on the group", reply)
+        send(port, "TAKE")
+        check(settle_at(port, 0.75, 0.75, "black", 2.0) == "black", "the group is on (the empty place black)")
+        check(settle_at(port, 0.75, 0.75, "white", 4.0) == "white", "when its cues end, the next cue (white)",
+              rgb_at(port, 0.75, 0.75))
+
+        # A group NOT set to go on holds its cues' last frames after they end.
+        send(port, "SELECT 2")
+        send(port, "CONTINUE OFF")
+        send(port, "TAKE")
+        settle_at(port, 0.25, 0.25, "red")
+        time.sleep(2.5)
+        held = {p: name_of(rgb_at(port, p[0], p[1])) for p in ((0.25, 0.25), (0.75, 0.25), (0.25, 0.75))}
+        check(list(held.values()) == ["red", "green", "blue"], "held: after their end, still red, green, blue", held)
+        check(deck_field(port, "active") in ("0", None), "held: nothing new taken", deck_field(port, "active"))
+
+        # A SEQUENCE follows the GROUP's continue after its last cue (not the
+        # last cue's own): FOLLOW on the group, white after blue.
+        send(port, "SELECT 1")
+        send(port, "TAKE")
+        settle_at(port, 0.5, 0.5, "white")
+        send(port, "SELECT 2")
+        send(port, "CUEGROUP MODE SEQUENCE")
+        send(port, "CONTINUE FOLLOW")
+        send(port, "TAKE")
+        check(settle_at(port, 0.5, 0.5, "blue", 4.0) == "blue", "SEQUENCE + FOLLOW: reaches blue")
+        check(settle_at(port, 0.5, 0.5, "white", 3.0) == "white", "then the cue after the group (white)",
+              rgb_at(port, 0.5, 0.5))
+        send(port, "SELECT 2")
+        send(port, "CUEGROUP MODE MOSAIC")
+        time.sleep(1.0)   # the autosave
+    finally:
+        desk.close()
+
+    desk = Desk(exe, root, port + 1, show)
+    try:
+        send(port + 1, "SELECT 2")
+        reply = send(port + 1, "CUEGROUP")
+        check("mode=mosaic" in reply and "layout=grid" in reply, "after a restart: MOSAIC, GRID", reply)
+    finally:
+        desk.close()
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--exe", default=os.path.join(HERE, "..", "build", "windows", "Release", "Deckboy.exe"))
@@ -187,6 +344,8 @@ def main():
         check(send(port + 1, "CUEGROUP").startswith("ERR"), "cue 2 is no longer in a group")
     finally:
         desk.close()
+
+    stage2(exe, root, port + 2)
 
     print()
     if failures:

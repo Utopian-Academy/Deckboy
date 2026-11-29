@@ -5484,3 +5484,9 @@ select two or more cues to make a group	seleziona due o più cue per creare un g
 CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: due numeri di cue da 1 a {1}, il primo più basso
 this group has {1} cues and {2} outputs: the rest are not shown	questo gruppo ha {1} cue e {2} uscite: gli altri non sono mostrati
 CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: seleziona un gruppo o un suo cue (CUEGROUP MAKE raggruppa la selezione)
+LAYERS	LIVELLI
+could not play {1}	impossibile riprodurre {1}
+CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 o QUAD
+this group has {1} cues: it plays the first {2}	questo gruppo contiene {1} cue: suona i primi {2}
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC o MULTIOUT
+this group has {1} cues and {2} places: the rest are not shown	questo gruppo contiene {1} cue e {2} posti: gli altri non sono mostrati

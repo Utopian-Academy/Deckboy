@@ -1195,23 +1195,25 @@
           // about the next cue, so it wins over a cue that would otherwise
           // hold. With no continue set this is byte-identical to before, which
           // is what keeps every existing show behaving as it did.
-          const bool autoFollow = endedCue.continueMode == CueContinueMode::AutoFollow;
-          bool shouldAdvance = cueAdvancesWhenFinished(endedCue) || autoFollow;
           // A SEQUENCE GROUP (app_groups.ipp): a child goes on to the next
           // child whatever its own end action; after the last, the GROUP's
-          // end action decides, and the next cue is the one after the group.
+          // end action, continue, post-wait and transition decide (`rule`),
+          // and the next cue is the one after the group.
           const int nextChild = sequenceNextChild(deck, deck.activeIndex);
+          const Cue* rule = &endedCue;
           if (nextChild < 0 && !endedCue.groupId.empty()) {
             const int group = groupIndexOf(deck, endedCue.groupId);
             if (group >= 0 && deck.cues[static_cast<std::size_t>(group)].groupMode == "sequence") {
-              shouldAdvance = cueAdvancesWhenFinished(deck.cues[static_cast<std::size_t>(group)]) || autoFollow;
+              rule = &deck.cues[static_cast<std::size_t>(group)];
             }
           }
+          const bool autoFollow = rule->continueMode == CueContinueMode::AutoFollow;
+          bool shouldAdvance = cueAdvancesWhenFinished(*rule) || autoFollow;
           if (nextChild >= 0) shouldAdvance = true;
 
           // Goto target / shuffle / adjacent + missing-media walk — shared
           // with the manual SKIP action (resolveAutoAdvanceIndex).
-          int nextIndex = nextChild >= 0 ? nextChild : resolveAutoAdvanceIndex(deck, endedCue, shouldAdvance);
+          int nextIndex = nextChild >= 0 ? nextChild : resolveAutoAdvanceIndex(deck, *rule, shouldAdvance);
 
           // A sequence's next child is taken without moving the operator's
           // selection, which TAKE already put after the group.
@@ -1225,13 +1227,13 @@
               }
             }
             markProjectDirty();
-            if (shouldAdvance && autoFollow && endedCue.postWaitSeconds > 0.0) {
+            if (shouldAdvance && autoFollow && rule->postWaitSeconds > 0.0) {
               // Hold the ended frame while the post-wait runs, so the screen
               // shows the last frame rather than going black between two cues
               // that the operator asked to run together.
               keepEndedFrameVisible = true;
-              schedulePendingTake(deckIndex, nextIndex, endedCue.postWaitSeconds,
-                                  endedCue.transitionToNext, "continue");
+              schedulePendingTake(deckIndex, nextIndex, rule->postWaitSeconds,
+                                  rule->transitionToNext, "continue");
             } else if (shouldAdvance) {
               keepEndedFrameVisible = true;
               int previousFocus = project_.focusedDeckIndex;
@@ -1240,7 +1242,8 @@
               // is the visible transition on the output path (the legacy
               // crossfade inside MediaEngine::render() is not visible on
               // output — see v0.76.4 / v0.76.7 DEVNOTES).
-              takeSelected(true, endedCue.transitionToNext, false);
+              const bool transitionToNext = rule->transitionToNext;   // a take may move the list
+              takeSelected(true, transitionToNext, false);
               if (nextChild >= 0) markSequenceChildOnAir(deckIndex);
               project_.focusedDeckIndex = previousFocus;
             }

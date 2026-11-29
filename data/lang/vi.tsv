@@ -5503,3 +5503,9 @@ select two or more cues to make a group	chọn hai cue trở lên để tạo nh
 CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: hai số cue từ 1 đến {1}, số đầu nhỏ hơn
 this group has {1} cues and {2} outputs: the rest are not shown	nhóm này có {1} cue và {2} đầu ra: phần còn lại không hiển thị
 CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: chọn một nhóm hoặc một cue trong nhóm (CUEGROUP MAKE nhóm các mục đã chọn)
+LAYERS	LAYER
+could not play {1}	không phát được {1}
+CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 hoặc QUAD
+this group has {1} cues: it plays the first {2}	nhóm này có {1} cue: phát {2} cue đầu tiên
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC hoặc MULTIOUT
+this group has {1} cues and {2} places: the rest are not shown	nhóm này có {1} cue và {2} vị trí: phần còn lại không hiện

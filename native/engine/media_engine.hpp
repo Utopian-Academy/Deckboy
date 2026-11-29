@@ -1115,6 +1115,10 @@ class MediaEngine {
   // engine owns the deck's VU meter and stream/recording feed now, and a
   // second writer into either would interleave two programmes.
   void beginTailFade(double seconds);
+  // No fade any more, and the tap open again: every loadCue and clear()
+  // calls it, so the playlist's OWN engine can fade a cue out (a group taken
+  // over it, app_groups.ipp) and still play the next cue at full.
+  void endTailFade();
   // The deck's transition can be HELD, RUN on or CUT (the desk's T-bar), and
   // the tail's sound follows it, not the clock it was given at the take.
   // holdTailFade freezes the fade where it is; releaseTailFade goes on from

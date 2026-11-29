@@ -5523,3 +5523,9 @@ select two or more cues to make a group	グループを作るにはキューを2
 CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: 1～{1}のキュー番号を2つ（小さい方を先に）
 this group has {1} cues and {2} outputs: the rest are not shown	このグループには{1}個のキューと{2}個の出力があります：残りは表示されません
 CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: グループまたはその中のキューを選択（CUEGROUP MAKEで選択範囲をグループ化）
+LAYERS	レイヤー
+could not play {1}	{1} を再生できませんでした
+CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 または QUAD
+this group has {1} cues: it plays the first {2}	このグループには{1}個のキューがあります：最初の{2}個を演奏します
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC または MULTIOUT
+this group has {1} cues and {2} places: the rest are not shown	このグループには{1}個のキューと{2}個の枠があります：残りは表示されません

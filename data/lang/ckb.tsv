@@ -5521,3 +5521,9 @@ select two or more cues to make a group	دوو cue یان زیاتر هەڵبژ�
 CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: دوو ژمارەی cue لە 1 بۆ {1}، یەکەمیان بچووکتر
 this group has {1} cues and {2} outputs: the rest are not shown	ئەم گرووپە {1} cue و {2} دەرچوونی هەیە: ئەوانی تر پیشان نادرێن
 CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: گرووپێک یان cue یەک لەناو گرووپێکدا هەڵبژێرە (CUEGROUP MAKE هەڵبژاردنەکە گرووپ دەکات)
+LAYERS	چینەکان
+could not play {1}	نەتوانرا {1} پەخش بکرێت
+CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 یان QUAD
+this group has {1} cues: it plays the first {2}	ئەم گرووپە {1} cue ی تێدایە: یەکەم {2} لێ دەدات
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC یان MULTIOUT
+this group has {1} cues and {2} places: the rest are not shown	ئەم گرووپە {1} cue و {2} شوێنی تێدایە: ئەوانی تر پیشان نادرێن

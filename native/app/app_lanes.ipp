@@ -70,7 +70,7 @@
         deckIndex >= static_cast<int>(project_.decks.size())) return -1;
     const Deck& deck = project_.decks[static_cast<std::size_t>(deckIndex)];
     for (const auto& entry : deckRuntimes_[static_cast<std::size_t>(deckIndex)].lanes) {
-      if (entry.second.rt && laneCueIndexNow(deck, entry.second) == cueIndex) return entry.first;
+      if (entry.second.rt && !entry.second.leaving && laneCueIndexNow(deck, entry.second) == cueIndex) return entry.first;
     }
     return -1;
   }
@@ -96,10 +96,12 @@
     lane.cueIndex = -1;
   }
 
+  // By KEY: an output's lane, or a group layer's (isLayerKey).
   DeckRuntime::Lane* ensureLane(int deckIndex, int outputIndex) {
     if (DeckRuntime::Lane* lane = laneFor(deckIndex, outputIndex)) return lane;
-    if (deckIndex < 0 || deckIndex >= static_cast<int>(deckRuntimes_.size()) ||
-        outputIndex < 0 || outputIndex >= std::min(kMaxOutputs, static_cast<int>(project_.outputs.size()))) {
+    const bool validKey = isLayerKey(outputIndex) ||
+      (outputIndex >= 0 && outputIndex < std::min(kMaxOutputs, static_cast<int>(project_.outputs.size())));
+    if (deckIndex < 0 || deckIndex >= static_cast<int>(deckRuntimes_.size()) || !validKey) {
       return nullptr;
     }
     DeckRuntime& parent = deckRuntimes_[static_cast<std::size_t>(deckIndex)];
@@ -124,13 +126,58 @@
     return &lane;
   }
 
-  void endLanesOfDeck(int deckIndex) {
-    if (deckIndex < 0 || deckIndex >= static_cast<int>(deckRuntimes_.size())) return;
-    deckRuntimes_[static_cast<std::size_t>(deckIndex)].orderIndex = -1;
+  // A group layer LEAVES: drawn over what replaced it, its picture and sound
+  // fading over `seconds`, then destroyed by serviceLanes. The sound fade is
+  // the outgoing tail's (MediaEngine::beginTailFade): this engine is thrown
+  // away after, as a tail's is.
+  void retireLane(DeckRuntime::Lane& lane, double seconds) {
+    lane.leaving = true;
+    lane.voice = -1;
+    lane.leaveStartMs = SDL_GetTicks();
+    lane.leaveMs = static_cast<Uint32>(std::lround(std::max(0.0, seconds) * 1000.0));
+    if (lane.rt && lane.rt->mediaEngine) lane.rt->mediaEngine->beginTailFade(seconds);
+  }
+
+  // A free group-layer key, or -1. When every one is taken, the oldest
+  // leaving layer gives its own up early.
+  int freeLayerKey(int deckIndex) {
     auto& lanes = deckRuntimes_[static_cast<std::size_t>(deckIndex)].lanes;
-    if (lanes.empty()) return;
-    for (auto& entry : lanes) destroyLane(entry.second);
-    lanes.clear();
+    for (int key = kMaxOutputs; key < kLaneKeys; ++key) {
+      if (lanes.find(key) == lanes.end()) return key;
+    }
+    int oldest = -1;
+    Uint64 oldestAt = 0;
+    for (auto& [key, lane] : lanes) {
+      if (isLayerKey(key) && lane.leaving && (oldest < 0 || lane.leaveStartMs < oldestAt)) {
+        oldest = key;
+        oldestAt = lane.leaveStartMs;
+      }
+    }
+    if (oldest < 0) return -1;
+    destroyLane(lanes[oldest]);
+    lanes.erase(oldest);
+    return oldest;
+  }
+
+  // A cue for ALL (or STOP, CLEAR) ends the playlist's lanes. Outputs' lanes
+  // end at once (James's rules); a group's layers LEAVE over `fadeSeconds`
+  // when the take has a transition, so a group dissolves into the next cue.
+  void endLanesOfDeck(int deckIndex, double fadeSeconds = 0.0) {
+    if (deckIndex < 0 || deckIndex >= static_cast<int>(deckRuntimes_.size())) return;
+    DeckRuntime& runtime = deckRuntimes_[static_cast<std::size_t>(deckIndex)];
+    runtime.orderIndex = -1;
+    runtime.groupLiveId.clear();
+    runtime.mainLeaveCueId.clear();
+    if (runtime.lanes.empty()) return;
+    for (auto it = runtime.lanes.begin(); it != runtime.lanes.end();) {
+      if (isLayerKey(it->first) && fadeSeconds > 0.0001 && it->second.rt) {
+        if (!it->second.leaving) retireLane(it->second, fadeSeconds);
+        ++it;
+        continue;
+      }
+      destroyLane(it->second);
+      it = runtime.lanes.erase(it);
+    }
     refreshOutputSoundLists();
   }
 
@@ -138,6 +185,8 @@
     bool any = false;
     for (DeckRuntime& runtime : deckRuntimes_) {
       runtime.orderIndex = -1;
+      runtime.groupLiveId.clear();
+      runtime.mainLeaveCueId.clear();
       for (auto& entry : runtime.lanes) {
         destroyLane(entry.second);
         any = true;
@@ -157,10 +206,14 @@
                     bool suppressIncomingFadeIn, bool honourPreWait) {
     DeckRuntime::Lane* lane = ensureLane(deckIndex, outputIndex);
     if (!lane) {
-      triggerToast(deckboy::core::i18n::format("could not play on {1}", {outputLabel(outputIndex)}),
+      const Deck& d = project_.decks[static_cast<std::size_t>(deckIndex)];
+      triggerToast(isLayerKey(outputIndex)
+                     ? deckboy::core::i18n::format("could not play {1}", {d.cues[static_cast<std::size_t>(d.selectedIndex)].name})
+                     : deckboy::core::i18n::format("could not play on {1}", {outputLabel(outputIndex)}),
                    ToastKind::Warning, kToastReadableMs);
       return;
     }
+    lane->ended = false;
     Deck& deck = project_.decks[static_cast<std::size_t>(deckIndex)];
     DeckRuntime& parent = deckRuntimes_[static_cast<std::size_t>(deckIndex)];
     const int savedActive = deck.activeIndex;
@@ -182,8 +235,36 @@
   // paths, the engine, its outgoing tail, and the playlist's level and
   // mutes, which reach a playlist's engine on events rather than per tick.
   void serviceLanes() {
+    const Uint64 now = SDL_GetTicks();
+    std::vector<int> groupsEnded;
     for (int d = 0; d < static_cast<int>(deckRuntimes_.size()); ++d) {
       DeckRuntime& parent = deckRuntimes_[static_cast<std::size_t>(d)];
+      // Layers that have finished leaving go.
+      bool removed = false;
+      for (auto it = parent.lanes.begin(); it != parent.lanes.end();) {
+        if (it->second.leaving && now >= it->second.leaveStartMs + it->second.leaveMs) {
+          destroyLane(it->second);
+          it = parent.lanes.erase(it);
+          removed = true;
+        } else {
+          ++it;
+        }
+      }
+      if (removed) refreshOutputSoundLists();
+      // The playlist's own cue, faded out under a group: cleared at the end,
+      // if it is still the one on air.
+      if (!parent.mainLeaveCueId.empty() && now >= parent.mainLeaveStartMs + parent.mainLeaveMs &&
+          d < static_cast<int>(project_.decks.size())) {
+        Deck& deck = project_.decks[static_cast<std::size_t>(d)];
+        const bool stillOnAir = deck.activeIndex >= 0 && deck.activeIndex < static_cast<int>(deck.cues.size()) &&
+                                deck.cues[static_cast<std::size_t>(deck.activeIndex)].id == parent.mainLeaveCueId;
+        parent.mainLeaveCueId.clear();
+        if (stillOnAir) {
+          if (parent.mediaEngine) parent.mediaEngine->clear();
+          deck.activeIndex = -1;
+          notifyTallyStateChange();
+        }
+      }
       for (auto& entry : parent.lanes) {
         DeckRuntime::Lane& lane = entry.second;
         if (!lane.rt || !lane.rt->mediaEngine) continue;
@@ -202,10 +283,29 @@
         // output black (the engine marks it; the playlist's transport handler
         // finalizes its own, so this one finalizes the lane's). A lane does
         // not advance by itself: auto-next from one output's cue is v2.
-        if (engine.reachedEnd()) engine.finalizeReachedEnd(false);
+        if (engine.reachedEnd()) {
+          engine.finalizeReachedEnd(false);
+          lane.ended = true;
+        }
         serviceOutgoingTail(laneIndex);
       }
+      // THE GROUP'S END: every one of its cues still in a lane has ended
+      // (a cue that holds never does, so the group holds with it).
+      if (!parent.groupLiveId.empty() && d < static_cast<int>(project_.decks.size())) {
+        const Deck& deck = project_.decks[static_cast<std::size_t>(d)];
+        int playing = 0, ended = 0;
+        for (const auto& entry : parent.lanes) {
+          if (!entry.second.rt || entry.second.leaving) continue;
+          const int ci = laneCueIndexNow(deck, entry.second);
+          if (ci < 0 || deck.cues[static_cast<std::size_t>(ci)].groupId != parent.groupLiveId) continue;
+          ++playing;
+          if (entry.second.ended) ++ended;
+        }
+        if (playing == 0) parent.groupLiveId.clear();
+        else if (ended == playing) groupsEnded.push_back(d);
+      }
     }
+    for (const int d : groupsEnded) groupEnded(d);
   }
 
   // PLAY / PAUSE / STOP on a playlist reach its lanes too (James: "like a
@@ -214,7 +314,7 @@
   void pauseLanesOfDeck(int deckIndex, bool pause) {
     if (deckIndex < 0 || deckIndex >= static_cast<int>(deckRuntimes_.size())) return;
     for (auto& entry : deckRuntimes_[static_cast<std::size_t>(deckIndex)].lanes) {
-      if (!entry.second.rt || !entry.second.rt->mediaEngine) continue;
+      if (!entry.second.rt || !entry.second.rt->mediaEngine || entry.second.leaving) continue;
       if (pause) entry.second.rt->mediaEngine->pause();
       else entry.second.rt->mediaEngine->play();
     }
@@ -225,11 +325,35 @@
     std::string out;
     if (deckIndex < 0 || deckIndex >= static_cast<int>(deckRuntimes_.size())) return out;
     for (const auto& entry : deckRuntimes_[static_cast<std::size_t>(deckIndex)].lanes) {
-      if (!entry.second.rt) continue;
+      if (!entry.second.rt || isLayerKey(entry.first)) continue;
       if (!out.empty()) out += ',';
       const int cue = deckIndex < static_cast<int>(project_.decks.size())
         ? laneCueIndexNow(project_.decks[static_cast<std::size_t>(deckIndex)], entry.second) : -1;
       out += std::to_string(entry.first + 1) + ":" + std::to_string(cue + 1);
     }
+    return out;
+  }
+
+  // STATUS: layers="1:3,2:4" (place in the group:cue, both from 1; 1 is on
+  // top), and how many are still leaving.
+  std::string layerStatusField(int deckIndex, int* leaving = nullptr) const {
+    std::vector<std::pair<int, int>> rows;
+    int gone = 0;
+    if (deckIndex >= 0 && deckIndex < static_cast<int>(deckRuntimes_.size()) &&
+        deckIndex < static_cast<int>(project_.decks.size())) {
+      for (const auto& entry : deckRuntimes_[static_cast<std::size_t>(deckIndex)].lanes) {
+        if (!entry.second.rt || !isLayerKey(entry.first)) continue;
+        if (entry.second.leaving) {
+          ++gone;
+          continue;
+        }
+        rows.emplace_back(entry.second.voice,
+                          laneCueIndexNow(project_.decks[static_cast<std::size_t>(deckIndex)], entry.second));
+      }
+    }
+    std::sort(rows.begin(), rows.end());
+    std::string out;
+    for (const auto& r : rows) out += (out.empty() ? "" : ",") + std::to_string(r.first + 1) + ":" + std::to_string(r.second + 1);
+    if (leaving) *leaving = gone;
     return out;
   }

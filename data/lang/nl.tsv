@@ -5447,3 +5447,9 @@ select two or more cues to make a group	kies twee of meer cues om een groep te m
 CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: twee cue-nummers van 1 tot {1}, de eerste lager
 this group has {1} cues and {2} outputs: the rest are not shown	deze groep heeft {1} cues en {2} uitgangen: de rest wordt niet getoond
 CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: kies een groep of een cue daarin (CUEGROUP MAKE groepeert de selectie)
+LAYERS	LAGEN
+could not play {1}	kon {1} niet afspelen
+CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 of QUAD
+this group has {1} cues: it plays the first {2}	deze groep bevat {1} cues: hij speelt de eerste {2}
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC of MULTIOUT
+this group has {1} cues and {2} places: the rest are not shown	deze groep bevat {1} cues en {2} plekken: de rest wordt niet getoond

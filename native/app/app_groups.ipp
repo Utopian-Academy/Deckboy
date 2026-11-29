@@ -60,7 +60,8 @@
     const int group = groupIndexOf(deck, onAir.groupId);
     if (group < 0 || deck.cues[static_cast<std::size_t>(group)].groupMode != "sequence") return;
     const bool last = sequenceNextChild(deck, deck.activeIndex) < 0;
-    engine->setSignalEndOnHold(!last || cueAdvancesWhenFinished(deck.cues[static_cast<std::size_t>(group)]));
+    const Cue& g = deck.cues[static_cast<std::size_t>(group)];
+    engine->setSignalEndOnHold(!last || cueAdvancesWhenFinished(g) || g.continueMode == CueContinueMode::AutoFollow);
   }
 
   // In a SEQUENCE group: the child after this one, or -1 after the last.
@@ -91,7 +92,55 @@
   }
 
   static std::string groupModeLabel(const std::string& mode) {
-    return mode == "multiout" ? "MULTI-OUT" : "SEQUENCE";
+    if (mode == "multiout") return "MULTI-OUT";
+    if (mode == "layers") return "LAYERS";
+    if (mode == "mosaic") return "MOSAIC";
+    return "SEQUENCE";
+  }
+  static const char* nextGroupMode(const std::string& mode) {
+    if (mode == "sequence") return "layers";
+    if (mode == "layers") return "mosaic";
+    if (mode == "mosaic") return "multiout";
+    return "sequence";
+  }
+
+  // MOSAIC's layouts. GRID (the default) fits the cues in rows and columns;
+  // the other three are the Composite cue's (core/show_helpers.ipp), so a
+  // group lays out exactly as one did.
+  static std::string mosaicLayoutOf(const Cue& group) {
+    const std::string& p = group.compositeLayoutPreset;
+    return (p == "2up" || p == "7030" || p == "quad") ? p : std::string("grid");
+  }
+  static std::string mosaicLayoutLabel(const std::string& layout) {
+    if (layout == "2up") return "2-UP";
+    if (layout == "7030") return "70/30";
+    if (layout == "quad") return "QUAD";
+    return "GRID";
+  }
+  static const char* nextMosaicLayout(const std::string& layout) {
+    if (layout == "grid") return "2up";
+    if (layout == "2up") return "7030";
+    if (layout == "7030") return "quad";
+    return "grid";
+  }
+  // The places, as fractions of the output, for `count` cues.
+  static std::vector<SDL_FRect> mosaicSlots(const std::string& layout, int count) {
+    std::vector<SDL_FRect> slots;
+    if (layout != "grid") {
+      Cue shape;
+      applyCompositePresetToCue(shape, layout);
+      for (const CompositeSlot& s : shape.compositeSlots) slots.push_back({s.normX, s.normY, s.normW, s.normH});
+      return slots;
+    }
+    const int n = std::max(1, count);
+    const int cols = static_cast<int>(std::ceil(std::sqrt(static_cast<double>(n))));
+    const int rows = (n + cols - 1) / cols;
+    for (int i = 0; i < n; ++i) {
+      slots.push_back({static_cast<float>(i % cols) / static_cast<float>(cols),
+                       static_cast<float>(i / cols) / static_cast<float>(rows),
+                       1.0f / static_cast<float>(cols), 1.0f / static_cast<float>(rows)});
+    }
+    return slots;
   }
 
   // MAKE GROUP from the selection (Mitti: "Make Playback Group"): a group cue
@@ -119,6 +168,11 @@
     pushUndoSnapshot();
     Cue group;
     group.kind = CueKind::Group;
+    // The playlist's defaults, as every new cue has: its end (HOLD, unless
+    // the playlist says otherwise) is the group's, after its last cue. Never
+    // a loop: a group does not go round.
+    applyDeckDefaultsToCue(group, deck);
+    group.loop = false;
     group.name = "Group";
     group.groupMode = "sequence";
     group.color = {120, 100, 160, 255};
@@ -202,6 +256,14 @@
     cueRowDisplayCache_.clear();
   }
 
+  void setGroupLayout(int deckIndex, int groupIndex, const std::string& layout) {
+    Cue& group = project_.decks[static_cast<std::size_t>(deckIndex)].cues[static_cast<std::size_t>(groupIndex)];
+    if (!cueIsGroup(group) || mosaicLayoutOf(group) == layout) return;
+    pushUndoSnapshot();
+    group.compositeLayoutPreset = layout == "grid" ? std::string() : layout;
+    markProjectDirty();
+  }
+
   void setGroupMode(int deckIndex, int groupIndex, const std::string& mode) {
     Deck& deck = project_.decks[static_cast<std::size_t>(deckIndex)];
     Cue& group = deck.cues[static_cast<std::size_t>(groupIndex)];
@@ -223,19 +285,39 @@
       triggerToast("this group has no cues in it", ToastKind::Warning, kToastReadableMs);
       return;
     }
-    if (group.groupMode == "multiout") {
-      // Every output its own child, together, each in its output's lane.
+    const std::string groupId = group.id;
+    const std::string mode = group.groupMode;
+    DeckRuntime& runtime = deckRuntimes_[static_cast<std::size_t>(deckIndex)];
+    if (mode == "multiout") {
+      // Every output its own child, together, each in its output's lane. A
+      // group's layers end (each output's lane is drawn in their place).
+      for (auto it = runtime.lanes.begin(); it != runtime.lanes.end();) {
+        if (isLayerKey(it->first)) {
+          destroyLane(it->second);
+          it = runtime.lanes.erase(it);
+        } else {
+          ++it;
+        }
+      }
       const int outputs = static_cast<int>(project_.outputs.size());
       for (int n = 0; n < static_cast<int>(children.size()) && n < outputs; ++n) {
         selectOnlyCue(deck, children[static_cast<std::size_t>(n)]);
         takeIntoLane(deckIndex, n, autoplay, useTransition, suppressIncomingFadeIn, false);
+        markGroupLaneEnds(deckIndex, n);
       }
       if (static_cast<int>(children.size()) > outputs) {
         triggerToast(deckboy::core::i18n::format("this group has {1} cues and {2} outputs: the rest are not shown",
                                                  {std::to_string(children.size()), std::to_string(outputs)}),
                      ToastKind::Warning, kToastReadableMs);
       }
+      runtime.orderIndex = groupIndex;   // the order goes on after the group
+      runtime.orderCueId = groupId;
+      runtime.groupLiveId = groupId;
       selectOnlyCue(deck, groupIndex);
+      return;
+    }
+    if (mode == "layers" || mode == "mosaic") {
+      takeGroupLayers(deckIndex, groupIndex, children, autoplay, useTransition, suppressIncomingFadeIn);
       return;
     }
     // SEQUENCE: the first child, on the playlist's own engine; the rest follow
@@ -244,6 +326,111 @@
     takeSelected(autoplay, useTransition, suppressIncomingFadeIn, true);
     markSequenceChildOnAir(deckIndex);
     selectOnlyCue(deck, groupIndex);
+  }
+
+  // A group's cue in a lane says when it reaches its end even if it then
+  // holds its last frame (the default for a picture), so the GROUP ends with
+  // its longest cue and its own end action decides (groupEnded). The held
+  // frame stays: a hold never marks its picture to clear.
+  void markGroupLaneEnds(int deckIndex, int key) {
+    DeckRuntime::Lane* lane = laneFor(deckIndex, key);
+    if (lane && lane->rt && lane->rt->mediaEngine) lane->rt->mediaEngine->setSignalEndOnHold(true);
+  }
+
+  // LAYERS and MOSAIC: every cue at once, each in a group layer (a lane of
+  // its own, drawn on every output the playlist is): LAYERS over the whole
+  // picture, the group's first cue on top (Mitti's order); MOSAIC each in
+  // its place. Whatever was on air -- the playlist's own cue, or the layers
+  // of a group before -- LEAVES over the group's transition, drawn over the
+  // new picture and fading out (app_accessors.ipp, outputSourceEntries), so
+  // a group dissolves in. Each cue starts as a cut inside its layer.
+  void takeGroupLayers(int deckIndex, int groupIndex, const std::vector<int>& children, bool autoplay,
+                       bool useTransition, bool suppressIncomingFadeIn) {
+    Deck& deck = project_.decks[static_cast<std::size_t>(deckIndex)];
+    const Cue group = deck.cues[static_cast<std::size_t>(groupIndex)];
+    double transSecs = 0.0;
+    if (useTransition) {
+      transSecs = group.cueTransitionSeconds >= 0.0 ? group.cueTransitionSeconds : deck.transitionSeconds;
+      const std::string style = !group.cueTransitionStyle.empty() ? group.cueTransitionStyle : deck.transitionStyle;
+      if (parseTransitionStyleToken(style) == TransitionStyle::Cut) transSecs = 0.0;
+    }
+    // Outputs' own lanes end; the layers on air now leave.
+    endLanesOfDeck(deckIndex, transSecs);
+    DeckRuntime& runtime = deckRuntimes_[static_cast<std::size_t>(deckIndex)];
+    // The playlist's own cue leaves too.
+    if (deck.activeIndex >= 0 && deck.activeIndex < static_cast<int>(deck.cues.size())) {
+      if (transSecs > 0.0001 && runtime.mediaEngine) {
+        runtime.mainLeaveCueId = deck.cues[static_cast<std::size_t>(deck.activeIndex)].id;
+        runtime.mainLeaveStartMs = SDL_GetTicks();
+        runtime.mainLeaveMs = static_cast<Uint32>(std::lround(transSecs * 1000.0));
+        runtime.mediaEngine->beginTailFade(transSecs);   // its sound; endTailFade on its next cue
+      } else {
+        if (runtime.mediaEngine) runtime.mediaEngine->clear();
+        deck.activeIndex = -1;
+      }
+    }
+    const bool mosaic = group.groupMode == "mosaic";
+    const std::string layout = mosaicLayoutOf(group);
+    const int count = static_cast<int>(children.size());
+    const std::vector<SDL_FRect> slots = mosaic ? mosaicSlots(layout, std::min(count, kMaxGroupLayers))
+                                                : std::vector<SDL_FRect> {};
+    const int shown = std::min({count, kMaxGroupLayers, mosaic ? static_cast<int>(slots.size()) : kMaxGroupLayers});
+    for (int n = 0; n < shown; ++n) {
+      const int key = freeLayerKey(deckIndex);
+      if (key < 0) break;
+      selectOnlyCue(deck, children[static_cast<std::size_t>(n)]);
+      takeIntoLane(deckIndex, key, autoplay, false, suppressIncomingFadeIn, false);
+      markGroupLaneEnds(deckIndex, key);
+      if (DeckRuntime::Lane* lane = laneFor(deckIndex, key)) {
+        lane->voice = n;
+        lane->slot = mosaic ? slots[static_cast<std::size_t>(n)] : SDL_FRect {0.0f, 0.0f, 1.0f, 1.0f};
+      }
+    }
+    if (count > shown) {
+      triggerToast(mosaic && shown < std::min(count, kMaxGroupLayers)
+                     ? deckboy::core::i18n::format("this group has {1} cues and {2} places: the rest are not shown",
+                                                   {std::to_string(count), std::to_string(shown)})
+                     : deckboy::core::i18n::format("this group has {1} cues: it plays the first {2}",
+                                                   {std::to_string(count), std::to_string(shown)}),
+                   ToastKind::Warning, kToastReadableMs);
+    }
+    runtime.orderIndex = groupIndex;   // the order goes on after the group
+    runtime.orderCueId = group.id;
+    runtime.groupLiveId = group.id;
+    refreshOutputSoundLists();
+    notifyTallyStateChange();
+    selectOnlyCue(deck, groupIndex);
+  }
+
+  // A group in lanes (LAYERS, MOSAIC, MULTI-OUT) has ended: every cue of it
+  // reached its end (serviceLanes). Its OWN end action decides, as a cue's
+  // does (app_update.ipp): go on to the next cue, after a post-wait if it
+  // has one, or stay where it is.
+  void groupEnded(int deckIndex) {
+    if (deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size())) return;
+    Deck& deck = project_.decks[static_cast<std::size_t>(deckIndex)];
+    DeckRuntime& runtime = deckRuntimes_[static_cast<std::size_t>(deckIndex)];
+    const int groupIndex = groupIndexOf(deck, runtime.groupLiveId);
+    runtime.groupLiveId.clear();
+    if (groupIndex < 0) return;
+    const Cue group = deck.cues[static_cast<std::size_t>(groupIndex)];
+    showLog("GROUP END", showLogCueRef(deckIndex, groupIndex));
+    const bool autoFollow = group.continueMode == CueContinueMode::AutoFollow;
+    const bool advance = cueAdvancesWhenFinished(group) || autoFollow;
+    if (!advance) return;
+    const int nextIndex = resolveAutoAdvanceIndex(deck, group, true);
+    if (nextIndex < 0) return;
+    selectOnlyCue(deck, nextIndex);
+    if (deckIndex == project_.focusedDeckIndex) onSelectionChanged();
+    markProjectDirty();
+    if (autoFollow && group.postWaitSeconds > 0.0) {
+      schedulePendingTake(deckIndex, nextIndex, group.postWaitSeconds, group.transitionToNext, "continue");
+      return;
+    }
+    const int previousFocus = project_.focusedDeckIndex;
+    project_.focusedDeckIndex = deckIndex;
+    takeSelected(true, group.transitionToNext, false);
+    project_.focusedDeckIndex = previousFocus;
   }
 
   // CUEGROUP [STATUS] | MAKE | UNGROUP | MODE SEQUENCE|MULTIOUT | FOLD | OPEN:
@@ -287,20 +474,32 @@
     }
     if (sub == "MODE") {
       const std::string mode = parts.size() > 2 ? toUpper(parts[2]) : std::string();
-      if (mode != "SEQUENCE" && mode != "MULTIOUT") {
-        failRemoteCommand("CUEGROUP MODE: SEQUENCE or MULTIOUT");
+      if (mode != "SEQUENCE" && mode != "LAYERS" && mode != "MOSAIC" && mode != "MULTIOUT") {
+        failRemoteCommand("CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT");
         return;
       }
-      setGroupMode(deckIndex, group, mode == "MULTIOUT" ? "multiout" : "sequence");
+      std::string token = mode;
+      for (char& c : token) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+      setGroupMode(deckIndex, group, token);
+    } else if (sub == "LAYOUT") {
+      const std::string layout = parts.size() > 2 ? toUpper(parts[2]) : std::string();
+      if (layout != "GRID" && layout != "2UP" && layout != "7030" && layout != "QUAD") {
+        failRemoteCommand("CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD");
+        return;
+      }
+      setGroupLayout(deckIndex, group, layout == "GRID" ? "grid" : layout == "2UP" ? "2up" : layout == "7030" ? "7030" : "quad");
     } else if (sub == "FOLD" || sub == "OPEN") {
       setGroupFolded(deckIndex, group, sub == "FOLD");
     } else if (sub != "STATUS") {
-      failRemoteCommand("CUEGROUP: STATUS | MAKE | UNGROUP | MODE SEQUENCE|MULTIOUT | FOLD | OPEN");
+      failRemoteCommand("CUEGROUP: STATUS | MAKE | UNGROUP | MODE SEQUENCE|LAYERS|MOSAIC|MULTIOUT | LAYOUT GRID|2UP|7030|QUAD | FOLD | OPEN");
       return;
     }
     const Cue& g = deck.cues[static_cast<std::size_t>(group)];
     std::string list;
     for (const int i : groupChildren(deck, group)) list += (list.empty() ? "" : ",") + std::to_string(i + 1);
+    int leaving = 0;
+    const std::string layers = layerStatusField(deckIndex, &leaving);
     remoteCommandDetail_ = "group " + std::to_string(group + 1) + " mode=" + g.groupMode + " cues=" + list +
-                           " folded=" + (collapsedGroups_.count(g.id) ? "1" : "0");
+                           " folded=" + (collapsedGroups_.count(g.id) ? "1" : "0") + " layout=" + mosaicLayoutOf(g) +
+                           " layers=" + layers + " leaving=" + std::to_string(leaving);
   }

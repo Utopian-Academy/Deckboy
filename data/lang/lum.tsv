@@ -5532,3 +5532,9 @@ select two or more cues to make a group	piki vauna vekaku go novi pata
 CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: dua vekanumaku mun 1 go {1}, una kiso
 this group has {1} cues and {2} outputs: the rest are not shown	pata nakae hali {1} vekaku so {2} senadoraku: ala va veki
 CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: piki pata nu veka dora pata (CUEGROUP MAKE pati pika)
+LAYERS	LAYERKU
+could not play {1}	Va pel lumakori {1}
+CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 nu QUAD
+this group has {1} cues: it plays the first {2}	pata nakae hali {1} vekaku: soni {2} vekaku muna
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC nu MULTIOUT
+this group has {1} cues and {2} places: the rest are not shown	pata nakae hali {1} vekaku so {2} kaeaku: ala kae va veki

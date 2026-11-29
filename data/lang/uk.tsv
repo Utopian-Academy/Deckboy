@@ -5520,3 +5520,9 @@ select two or more cues to make a group	виберіть два або біль�
 CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: два номери cue від 1 до {1}, перший менший
 this group has {1} cues and {2} outputs: the rest are not shown	у групі cue: {1}, виходів: {2}; решту не показано
 CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: виберіть групу або cue у групі (CUEGROUP MAKE групує виділене)
+LAYERS	ШАРИ
+could not play {1}	не вдалося відтворити {1}
+CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 або QUAD
+this group has {1} cues: it plays the first {2}	у цій групі {1} cue: грає перші {2}
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC або MULTIOUT
+this group has {1} cues and {2} places: the rest are not shown	у цій групі {1} cue і {2} місць: решту не показано

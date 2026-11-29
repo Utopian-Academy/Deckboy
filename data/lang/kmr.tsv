@@ -5511,3 +5511,9 @@ select two or more cues to make a group	du an zêdetir cue hilbijêre da ku kome
 CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: du hejmarên cue ji 1 heta {1}, ya yekem biçûktir
 this group has {1} cues and {2} outputs: the rest are not shown	di vê komê de {1} cue û {2} derketin hene: yên din nayên nîşandan
 CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: komekê an cueyek di komekê de hilbijêre (CUEGROUP MAKE hilbijartinê dike kom)
+LAYERS	LAYER
+could not play {1}	{1} nehat lîstin
+CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 an QUAD
+this group has {1} cues: it plays the first {2}	di vê komê de {1} cue hene: ew {2} yên pêşîn lê dide
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC an MULTIOUT
+this group has {1} cues and {2} places: the rest are not shown	di vê komê de {1} cue û {2} cih hene: yên din nayên nîşandan

@@ -5513,3 +5513,9 @@ select two or more cues to make a group	επιλέξτε δύο ή περισσ�
 CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: δύο αριθμοί cue από 1 έως {1}, ο πρώτος μικρότερος
 this group has {1} cues and {2} outputs: the rest are not shown	αυτή η ομάδα έχει {1} cue και {2} εξόδους: τα υπόλοιπα δεν εμφανίζονται
 CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: επιλέξτε ομάδα ή cue μέσα σε ομάδα (το CUEGROUP MAKE ομαδοποιεί την επιλογή)
+LAYERS	ΕΠΙΠΕΔΑ
+could not play {1}	αδυναμία αναπαραγωγής {1}
+CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 ή QUAD
+this group has {1} cues: it plays the first {2}	αυτή η ομάδα έχει {1} cue: παίζει τα πρώτα {2}
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC ή MULTIOUT
+this group has {1} cues and {2} places: the rest are not shown	αυτή η ομάδα έχει {1} cue και {2} θέσεις: τα υπόλοιπα δεν εμφανίζονται

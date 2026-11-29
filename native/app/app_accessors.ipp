@@ -85,19 +85,26 @@
   // ring grows a vector to the highest index pushed, so the numbers are kept
   // small. Anything that reads the PLAYLIST's own data for an index reads it
   // through laneParentDeck (deckData).
+  //
+  // A lane's KEY (DeckRuntime::lanes) is its output (0..kMaxOutputs-1), or
+  // past that a group layer's (kMaxOutputs..kLaneKeys-1): room for a group's
+  // eight and the ones still leaving. Indices 16..783.
   static constexpr int kLaneIndexBase = kMaxDecks;
-  static int laneIndexFor(int deckIndex, int outputIndex) {
-    return kLaneIndexBase + deckIndex * kMaxOutputs + outputIndex;
+  static constexpr int kMaxGroupLayers = 8;             // Mitti's limit too
+  static constexpr int kLaneKeys = kMaxOutputs + 32;
+  static int laneIndexFor(int deckIndex, int key) {
+    return kLaneIndexBase + deckIndex * kLaneKeys + key;
   }
   static bool isLaneIndex(int index) {
-    return index >= kLaneIndexBase && index < kLaneIndexBase + kMaxDecks * kMaxOutputs;
+    return index >= kLaneIndexBase && index < kLaneIndexBase + kMaxDecks * kLaneKeys;
   }
   static int laneParentDeck(int index) {
-    return isLaneIndex(index) ? (index - kLaneIndexBase) / kMaxOutputs : index;
+    return isLaneIndex(index) ? (index - kLaneIndexBase) / kLaneKeys : index;
   }
-  static int laneOutputOf(int index) {
-    return isLaneIndex(index) ? (index - kLaneIndexBase) % kMaxOutputs : -1;
+  static int laneKeyOf(int index) {
+    return isLaneIndex(index) ? (index - kLaneIndexBase) % kLaneKeys : -1;
   }
+  static bool isLayerKey(int key) { return key >= kMaxOutputs && key < kLaneKeys; }
   const Deck& deckData(int index) const {
     return project_.decks[static_cast<std::size_t>(laneParentDeck(index))];
   }
@@ -134,7 +141,7 @@
   // The cue a lane plays, or nullptr when it is empty.
   const Cue* laneCuePtr(int laneIndex) const {
     const int deckIndex = laneParentDeck(laneIndex);
-    const DeckRuntime::Lane* lane = laneFor(deckIndex, laneOutputOf(laneIndex));
+    const DeckRuntime::Lane* lane = laneFor(deckIndex, laneKeyOf(laneIndex));
     if (!lane || deckIndex >= static_cast<int>(project_.decks.size())) return nullptr;
     const Deck& deck = project_.decks[static_cast<std::size_t>(deckIndex)];
     const int index = laneCueIndexNow(deck, *lane);
@@ -143,7 +150,7 @@
 
   DeckRuntime* runtimeForDeck(int deckIndex) {
     if (isLaneIndex(deckIndex)) {
-      DeckRuntime::Lane* lane = laneFor(laneParentDeck(deckIndex), laneOutputOf(deckIndex));
+      DeckRuntime::Lane* lane = laneFor(laneParentDeck(deckIndex), laneKeyOf(deckIndex));
       return lane ? lane->rt.get() : nullptr;
     }
     if (deckIndex < 0 || deckIndex >= static_cast<int>(deckRuntimes_.size())) {
@@ -154,7 +161,7 @@
 
   const DeckRuntime* runtimeForDeck(int deckIndex) const {
     if (isLaneIndex(deckIndex)) {
-      const DeckRuntime::Lane* lane = laneFor(laneParentDeck(deckIndex), laneOutputOf(deckIndex));
+      const DeckRuntime::Lane* lane = laneFor(laneParentDeck(deckIndex), laneKeyOf(deckIndex));
       return lane ? lane->rt.get() : nullptr;
     }
     if (deckIndex < 0 || deckIndex >= static_cast<int>(deckRuntimes_.size())) {
@@ -167,12 +174,76 @@
   // its lane for this output when it has one. Only the compositor and the
   // output's sound use this; everything that lists PLAYLISTS (the stack the
   // desk draws, the transport) keeps layeredDeckEntriesForOutput.
+  //
+  // A playlist with a group's LAYERS (app_groups.ipp) draws, in this order:
+  // its own picture, the layers (the group's first cue last, so on top),
+  // then whatever is LEAVING -- the playlist's own cue under a group just
+  // taken, or the layers of the group before -- fading out over the new
+  // picture, which is already at full. A dissolve, whichever way round:
+  // a take from an empty playlist cuts in at full (measured 2026-11-29).
   std::vector<std::pair<int, int>> outputSourceEntries(int outputIndex) const {
-    auto entries = layeredDeckEntriesForOutput(outputIndex);
-    for (auto& entry : entries) {
-      if (laneFor(entry.second, outputIndex)) entry.second = laneIndexFor(entry.second, outputIndex);
+    const auto layered = layeredDeckEntriesForOutput(outputIndex);
+    std::vector<std::pair<int, int>> entries;
+    entries.reserve(layered.size());
+    for (const auto& entry : layered) {
+      const int d = entry.second;
+      if (laneFor(d, outputIndex)) {
+        entries.emplace_back(entry.first, laneIndexFor(d, outputIndex));
+        continue;
+      }
+      if (d < 0 || d >= static_cast<int>(deckRuntimes_.size())) {
+        entries.push_back(entry);
+        continue;
+      }
+      const DeckRuntime& runtime = deckRuntimes_[static_cast<std::size_t>(d)];
+      std::vector<std::pair<int, int>> layers, leaving;   // (order, key)
+      for (const auto& [key, lane] : runtime.lanes) {
+        if (!isLayerKey(key) || !lane.rt) continue;
+        if (lane.leaving) leaving.emplace_back(key, key);
+        else layers.emplace_back(-lane.voice, key);
+      }
+      const bool mainLeaving = !runtime.mainLeaveCueId.empty();
+      if (!mainLeaving) entries.push_back(entry);
+      std::sort(layers.begin(), layers.end());
+      for (const auto& l : layers) entries.emplace_back(entry.first, laneIndexFor(d, l.second));
+      if (mainLeaving) entries.push_back(entry);
+      std::sort(leaving.begin(), leaving.end());
+      for (const auto& l : leaving) entries.emplace_back(entry.first, laneIndexFor(d, l.second));
     }
     return entries;
+  }
+
+  // Where a playlist or lane is drawn on an output: a group layer in its
+  // slot, anything else over the whole of it.
+  SDL_Rect laneDrawRect(int index, const SDL_Rect& bounds) const {
+    if (!isLaneIndex(index) || !isLayerKey(laneKeyOf(index))) return bounds;
+    const DeckRuntime::Lane* lane = laneFor(laneParentDeck(index), laneKeyOf(index));
+    if (!lane) return bounds;
+    const SDL_FRect& s = lane->slot;
+    const int x0 = bounds.x + static_cast<int>(std::lround(s.x * bounds.w));
+    const int y0 = bounds.y + static_cast<int>(std::lround(s.y * bounds.h));
+    const int x1 = bounds.x + static_cast<int>(std::lround((s.x + s.w) * bounds.w));
+    const int y1 = bounds.y + static_cast<int>(std::lround((s.y + s.h) * bounds.h));
+    return SDL_Rect {x0, y0, std::max(1, x1 - x0), std::max(1, y1 - y0)};
+  }
+
+  // A playlist's or lane's opacity: the playlist's own, times how far
+  // through LEAVING it is (a group layer, or the playlist's cue under a group).
+  float layerOpacity(int index) const {
+    float opacity = std::clamp(deckData(index).playlistOpacity, 0.0f, 1.0f);
+    const Uint64 now = SDL_GetTicks();
+    auto leftOf = [now](Uint64 start, Uint32 ms) {
+      if (ms == 0) return 0.0f;
+      return 1.0f - std::clamp(static_cast<float>(now - start) / static_cast<float>(ms), 0.0f, 1.0f);
+    };
+    if (isLaneIndex(index)) {
+      const DeckRuntime::Lane* lane = laneFor(laneParentDeck(index), laneKeyOf(index));
+      if (lane && lane->leaving) opacity *= leftOf(lane->leaveStartMs, lane->leaveMs);
+    } else if (index >= 0 && index < static_cast<int>(deckRuntimes_.size())) {
+      const DeckRuntime& runtime = deckRuntimes_[static_cast<std::size_t>(index)];
+      if (!runtime.mainLeaveCueId.empty()) opacity *= leftOf(runtime.mainLeaveStartMs, runtime.mainLeaveMs);
+    }
+    return opacity;
   }
 
   DeckRuntime* focusedRuntime() {

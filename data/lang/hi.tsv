@@ -5525,3 +5525,9 @@ select two or more cues to make a group	समूह बनाने के ल�
 CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: 1 से {1} तक की दो क्यू संख्याएँ, पहली छोटी
 this group has {1} cues and {2} outputs: the rest are not shown	इस समूह में {1} क्यू और {2} आउटपुट हैं: बाकी नहीं दिखाए गए
 CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: समूह या उसमें का कोई क्यू चुनें (CUEGROUP MAKE चयन का समूह बनाता है)
+LAYERS	लेयर
+could not play {1}	{1} चला नहीं सके
+CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 या QUAD
+this group has {1} cues: it plays the first {2}	इस समूह में {1} क्यू हैं: यह पहले {2} बजाता है
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC या MULTIOUT
+this group has {1} cues and {2} places: the rest are not shown	इस समूह में {1} क्यू और {2} जगहें हैं: बाकी नहीं दिखते

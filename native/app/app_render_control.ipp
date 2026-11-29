@@ -2269,6 +2269,12 @@
     bool isSelected = cueIndexSelected(deck, index);
     // Live on the playlist, or in one output's lane (per-cue output).
     bool isLive = index == deck.activeIndex || laneOutputPlaying(deckIndex, index) >= 0;
+    // A GROUP is live while its cues are: in lanes, or one on the playlist's own engine.
+    if (!isLive && cue.kind == CueKind::Group && deckIndex < static_cast<int>(deckRuntimes_.size())) {
+      isLive = deckRuntimes_[static_cast<std::size_t>(deckIndex)].groupLiveId == cue.id ||
+               (deck.activeIndex >= 0 && deck.activeIndex < static_cast<int>(deck.cues.size()) &&
+                deck.cues[static_cast<std::size_t>(deck.activeIndex)].groupId == cue.id);
+    }
     bool isQueued = !isLive && index == nextCueIndexForDeck(deckIndex);
     // THE STANDBY: the cue GO will fire. Deliberately its own state and not a
     // shade of "selected" -- the whole point of a standby is that it is NOT

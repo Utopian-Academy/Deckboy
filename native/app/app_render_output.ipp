@@ -4075,7 +4075,7 @@
     if (cue.kind == CueKind::Timer || cue.backdrop < 0) return;
     const DeckRuntime* runtime = runtimeForDeck(deckIndex);
     SDL_BlendMode blend = SDL_BLENDMODE_BLEND;
-    double opacity = std::clamp(deckData(deckIndex).playlistOpacity, 0.0f, 1.0f) *
+    double opacity = static_cast<double>(layerOpacity(deckIndex)) *
                      outputCrossfadeGain(stackOutputIndex, stackIndex, blend);
     if (runtime && runtime->mediaEngine) opacity *= runtime->mediaEngine->currentVisualFadeGain();
     const Uint8 alpha = static_cast<Uint8>(std::lround(std::clamp(opacity, 0.0, 1.0) * 255.0));
@@ -4476,7 +4476,7 @@
             sourceFrame->index;
         }
         if (wrapped) {
-          float pbOpacity = std::clamp(deckData(sourceDeckIndex).playlistOpacity, 0.0f, 1.0f);
+          float pbOpacity = layerOpacity(sourceDeckIndex);
           const float pbFade = static_cast<float>(sourceRuntime->mediaEngine->currentVisualFadeGain());
           SDL_BlendMode pbBlend = SDL_BLENDMODE_BLEND;
           pbOpacity *= static_cast<float>(
@@ -4540,7 +4540,7 @@
             }
           }
           if (zeroCopyDraw) {
-          float gpuDeckOpacity = std::clamp(deckData(sourceDeckIndex).playlistOpacity, 0.0f, 1.0f);
+          float gpuDeckOpacity = layerOpacity(sourceDeckIndex);
           float gpuFadeGain = static_cast<float>(sourceRuntime->mediaEngine->currentVisualFadeGain());
           // THE CROSSFADER, on the zero-copy path as well.
           //
@@ -4607,7 +4607,7 @@
           }
         }
         if (done) {
-          float doneOpacity = std::clamp(deckData(sourceDeckIndex).playlistOpacity, 0.0f, 1.0f);
+          float doneOpacity = layerOpacity(sourceDeckIndex);
           const float doneFade = static_cast<float>(sourceRuntime->mediaEngine->currentVisualFadeGain());
           SDL_BlendMode doneBlend = SDL_BLENDMODE_BLEND;
           doneOpacity *= static_cast<float>(outputCrossfadeGain(stackOutputIndex, stackIndex, doneBlend));
@@ -4918,7 +4918,7 @@
       outputRuntime->layerBridgePixelPointers[sourceDeckIndex] = pixelsAddress;
       outputRuntime->layerBridgeCueKeys[sourceDeckIndex] = std::move(cueKey);
     }
-    float deckOpacity = std::clamp(deckData(sourceDeckIndex).playlistOpacity, 0.0f, 1.0f);
+    float deckOpacity = layerOpacity(sourceDeckIndex);
     float fadeGain = static_cast<float>(sourceRuntime->mediaEngine->currentVisualFadeGain());
     // THE CROSSFADER, folded into the opacity this deck already had rather than
     // replacing it -- a deck faded down or mid cue-fade must stay faded down.
@@ -4993,7 +4993,7 @@
     if (!deckRuntime || !deckRuntime->mediaEngine) return;
     const int compositionIndex = layerSourceOutputIndex >= 0 ? layerSourceOutputIndex : outputIndex;
     SDL_BlendMode transitionBlend = SDL_BLENDMODE_BLEND;
-    const float deckGain = std::clamp(deckData(sourceDeckIndex).playlistOpacity, 0.0f, 1.0f) *
+    const float deckGain = layerOpacity(sourceDeckIndex) *
       static_cast<float>(outputCrossfadeGain(compositionIndex,
         stackPositionFor(compositionIndex, sourceDeckIndex), transitionBlend));
     if (deckGain <= 0.0f) return;
@@ -6635,10 +6635,12 @@
         // It used to live in MediaEngine::render(), which nothing calls, so
         // every transition in the program was silently a cut no matter what
         // the operator chose.
-        if (renderMaskedDeckLayer(outputIndex, entry.second, bounds, compositionOutputIndex)) {
+        // A group layer is drawn in its slot (laneDrawRect); all else fills.
+        const SDL_Rect place = laneDrawRect(entry.second, bounds);
+        if (renderMaskedDeckLayer(outputIndex, entry.second, place, compositionOutputIndex)) {
           continue;
         }
-        renderDeckWithTransitionIntoOutput(outputIndex, entry.second, bounds,
+        renderDeckWithTransitionIntoOutput(outputIndex, entry.second, place,
                                           compositionOutputIndex);
       }
 

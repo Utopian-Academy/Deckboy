@@ -5483,3 +5483,9 @@ select two or more cues to make a group	koho i ʻelua a ʻoi aku cue e hana ai i
 CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: ʻelua helu cue mai 1 a {1}, ʻoi aku ka haʻahaʻa o ka mua
 this group has {1} cues and {2} outputs: the rest are not shown	he {1} cue a me {2} puka ko kēia pūʻulu: ʻaʻole hōʻike ʻia ke koena
 CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: koho i pūʻulu a i ʻole i cue i loko ona (hoʻopūʻulu ʻo CUEGROUP MAKE i ka mea i koho ʻia)
+LAYERS	NĀ PAPA
+could not play {1}	ʻaʻole hiki ke hoʻokani i {1}
+CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 a i ʻole QUAD
+this group has {1} cues: it plays the first {2}	he {1} cue ko kēia pūʻulu: hoʻokani ia i nā {2} mua
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC a i ʻole MULTIOUT
+this group has {1} cues and {2} places: the rest are not shown	he {1} cue a me {2} wahi ko kēia pūʻulu: ʻaʻole i hōʻike ʻia ke koena

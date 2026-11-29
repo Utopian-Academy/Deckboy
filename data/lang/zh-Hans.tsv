@@ -5519,3 +5519,9 @@ select two or more cues to make a group	请选择两个或更多 cue 以组成�
 CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE：两个 1 到 {1} 的 cue 编号，第一个较小
 this group has {1} cues and {2} outputs: the rest are not shown	此组有 {1} 个 cue 和 {2} 个输出：其余不显示
 CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP：请选择一个组或组中的一个 cue（CUEGROUP MAKE 将所选项编组）
+LAYERS	图层
+could not play {1}	无法播放 {1}
+CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT：GRID、2UP、7030 或 QUAD
+this group has {1} cues: it plays the first {2}	此组有 {1} 个 cue：只播放前 {2} 个
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE：SEQUENCE、LAYERS、MOSAIC 或 MULTIOUT
+this group has {1} cues and {2} places: the rest are not shown	此组有 {1} 个 cue 和 {2} 个位置：其余的不显示

@@ -1858,12 +1858,33 @@ struct DeckRuntime {
   // own sound, and is known everywhere by its LANE INDEX (App::laneIndexFor),
   // so every per-deck cache and the audio ring keep it apart. cueIndex is
   // the playlist cue it plays, -1 once it is empty (the output shows black).
+  //
+  // A lane keyed past kMaxOutputs is a GROUP LAYER (app_groups.ipp): one of
+  // a LAYERS or MOSAIC group's cues, drawn on every output the playlist is,
+  // in `slot` (fractions of the output). `voice` is its place in the group
+  // (0 = the group's first cue, drawn on top), -1 once it is LEAVING: drawn
+  // over whatever replaced it, fading out over leaveMs, then destroyed.
   struct Lane {
     std::unique_ptr<DeckRuntime> rt;
     int cueIndex = -1;
     std::string cueId;   // the same cue by id: an undo swaps the cue list without remapping
+    SDL_FRect slot {0.0f, 0.0f, 1.0f, 1.0f};
+    int voice = -1;
+    bool leaving = false;
+    Uint64 leaveStartMs = 0;
+    Uint32 leaveMs = 0;
+    bool ended = false;   // its cue reached its end (not a hold): the group's end counts these
   };
   std::map<int, Lane> lanes;
+  // The group whose cues play in this playlist's lanes now (its id), so its
+  // end can be seen; empty when none.
+  std::string groupLiveId;
+  // THE PLAYLIST'S OWN CUE LEAVING under a group's layers: drawn over them,
+  // fading out (picture and sound) over mainLeaveMs, then cleared. Only
+  // while mainLeaveCueId is still the cue on air.
+  std::string mainLeaveCueId;
+  Uint64 mainLeaveStartMs = 0;
+  Uint32 mainLeaveMs = 0;
   // The running order's place: the last cue taken on ANY output, when that
   // was a lane's (James: the order goes on from the last cue taken). -1: the
   // playlist's own cue on air, which is every show with no lanes.

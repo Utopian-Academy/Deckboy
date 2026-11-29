@@ -3373,7 +3373,7 @@ Project loadProject(const fs::path& projectFile,
         // Absent before group cues (2026-11-28): no groups.
         if (fields.size() >= static_cast<std::size_t>(vs + 231)) {
           const std::string mode = safeString(fields, vs + 229);
-          if (cue.kind == CueKind::Group && (mode == "sequence" || mode == "multiout")) cue.groupMode = mode;
+          if (cue.kind == CueKind::Group && (mode == "sequence" || mode == "layers" || mode == "mosaic" || mode == "multiout")) cue.groupMode = mode;
           cue.groupId = safeString(fields, vs + 230);
         }
       }

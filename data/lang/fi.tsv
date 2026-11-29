@@ -5520,3 +5520,9 @@ select two or more cues to make a group	valitse vähintään kaksi cueta ryhmän
 CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: kaksi cue-numeroa väliltä 1–{1}, ensimmäinen pienempi
 this group has {1} cues and {2} outputs: the rest are not shown	tässä ryhmässä on {1} cueta ja {2} ulostuloa: loput eivät näy
 CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: valitse ryhmä tai sen cue (CUEGROUP MAKE ryhmittää valinnan)
+LAYERS	TASOT
+could not play {1}	kohdetta {1} ei voitu soittaa
+CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 tai QUAD
+this group has {1} cues: it plays the first {2}	tässä ryhmässä on {1} cueta: se soittaa ensimmäiset {2}
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC tai MULTIOUT
+this group has {1} cues and {2} places: the rest are not shown	tässä ryhmässä on {1} cueta ja {2} paikkaa: loput eivät näy

@@ -652,7 +652,14 @@
         const int di = project_.focusedDeckIndex;
         const Cue* g = selectedCuePtr();
         if (g && g->kind == CueKind::Group) {
-          setGroupMode(di, focusedDeck().selectedIndex, g->groupMode == "sequence" ? "multiout" : "sequence");
+          setGroupMode(di, focusedDeck().selectedIndex, nextGroupMode(g->groupMode));
+        }
+        break;
+      }
+      case QuickAction::CueGroupLayoutCycle: {
+        const Cue* g = selectedCuePtr();
+        if (g && g->kind == CueKind::Group) {
+          setGroupLayout(project_.focusedDeckIndex, focusedDeck().selectedIndex, nextMosaicLayout(mosaicLayoutOf(*g)));
         }
         break;
       }

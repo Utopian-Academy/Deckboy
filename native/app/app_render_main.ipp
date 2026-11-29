@@ -6857,8 +6857,14 @@
       if (cueSectionGroupOpen_) {
         const int groupIndex = focusedDeck().selectedIndex;
         drawChoiceRow(grY, "plays", groupModeLabel(selectedCue->groupMode), QuickAction::CueGroupModeCycle,
-                      "SEQUENCE: its cues in order from one GO. MULTI-OUT: cue 1 on output 1, cue 2 on output 2, together");
+                      "SEQUENCE: its cues in order. LAYERS: all at once, one over another, cue 1 on top. "
+                      "MOSAIC: all at once, side by side. MULTI-OUT: cue 1 on output 1, cue 2 on output 2");
         grY += kInspectorRowStep;
+        if (selectedCue->groupMode == "mosaic") {
+          drawChoiceRow(grY, "layout", mosaicLayoutLabel(mosaicLayoutOf(*selectedCue)), QuickAction::CueGroupLayoutCycle,
+                        "GRID: rows and columns for any number. 2-UP: two side by side. 70/30: one big, one small. QUAD: four");
+          grY += kInspectorRowStep;
+        }
         drawInspectorMessageRow(grY, deckboy::core::i18n::format("{1} cues",
                                   {std::to_string(groupChildren(focusedDeck(), groupIndex).size())}));
         grY += kInspectorRowStep;

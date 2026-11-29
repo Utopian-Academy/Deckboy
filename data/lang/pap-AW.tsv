@@ -5491,3 +5491,9 @@ select two or more cues to make a group	scoge dos of mas cue pa haci un grupo
 CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: dos number di cue di 1 te {1}, esun promé mas abou
 this group has {1} cues and {2} outputs: the rest are not shown	e grupo aki tin {1} cue y {2} salida: e restu no ta wordo mustra
 CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: scoge un grupo of un cue den un grupo (CUEGROUP MAKE ta agrupa e seleccion)
+LAYERS	LAYERNAN
+could not play {1}	no por a toca {1}
+CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 of QUAD
+this group has {1} cues: it plays the first {2}	e grupo aki tin {1} cue: e ta toca e prome {2}
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC of MULTIOUT
+this group has {1} cues and {2} places: the rest are not shown	e grupo aki tin {1} cue y {2} lugar: e resto no ta wordo mustra

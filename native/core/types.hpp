@@ -4186,7 +4186,8 @@ enum class QuickAction {
   // remote QUICK ids must not move).
   CueOutputDec, CueOutputInc, CueSectionOutputToggle,
   // A GROUP's mode and its section (appended: remote QUICK ids must not move).
-  CueGroupModeCycle, CueSectionGroupToggle
+  CueGroupModeCycle, CueSectionGroupToggle,
+  CueGroupLayoutCycle
 };
 
 // ---------------------------------------------------------------------------

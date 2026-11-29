@@ -5544,7 +5544,15 @@
         // When the cue starts, not when its pre-wait begins: the pending take
         // comes back through here with the wait already honoured.
         if (!(honourPreWait && picked.preWaitSeconds > 0.0)) {
-          endLanesOfDeck(deckIndex);
+          // A group's layers dissolve away over this cue's own transition.
+          double leaveSecs = 0.0;
+          if (useTransition) {
+            const std::string style = !picked.cueTransitionStyle.empty() ? picked.cueTransitionStyle : deck.transitionStyle;
+            if (parseTransitionStyleToken(style) != TransitionStyle::Cut) {
+              leaveSecs = picked.cueTransitionSeconds >= 0.0 ? picked.cueTransitionSeconds : deck.transitionSeconds;
+            }
+          }
+          endLanesOfDeck(deckIndex, leaveSecs);
           deckRuntimes_[static_cast<std::size_t>(deckIndex)].orderIndex = -1;   // the order is this cue's again
         }
       }

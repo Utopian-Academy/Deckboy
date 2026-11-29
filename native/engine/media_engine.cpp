@@ -398,6 +398,7 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   playedToEnd_ = false;
   clearVisualOnReachedEnd_ = false;
   signalEndOnHold_ = false;   // a new cue: set again by the app if it is in a sequence
+  endTailFade();              // a cue faded out by a group: this one plays at full
   // Per-cue fadeInSeconds/fadeOutSeconds apply uniformly to all cue kinds via
   // `currentVisualFadeGain()` → bridge texture alpha in `renderDeckLayerIntoOutput`.
   // Previously this branched on cue kind to avoid "double-fading" the crossfade
@@ -1198,6 +1199,7 @@ void MediaEngine::stop(bool clearVisual) {
 // Clear everything — equivalent to "no cue loaded". Output goes to black.
 void MediaEngine::clear() {
   stopAll();
+  endTailFade();
 }
 
 // Seek to a specific position (in seconds relative to the cue's in-point).
@@ -6269,6 +6271,12 @@ void MediaEngine::feedLiveOutgoingFrame(const DecodedFrame& frame) {
   // from the incoming cue's first frame (renderDeckLayerIntoOutput), and the
   // pixel buffer's capacity is reused frame to frame.
   *heldFrame_ = frame;
+}
+
+void MediaEngine::endTailFade() {
+  tailFadeLengthNs_.store(0, std::memory_order_release);
+  tailFadeHeldAt_.store(-1.0, std::memory_order_release);
+  audioTapMuted_.store(false, std::memory_order_release);
 }
 
 void MediaEngine::beginTailFade(double seconds) {

@@ -3754,7 +3754,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "a running transition (focused playlist): TBAR [STATUS] | HOLD | RUN | CUT; CUT = TBAR CUT\n"
         "beside the selected cue: SEPARATOR [ABOVE|BELOW] <text> (a heading GO skips) | WAIT [BEFORE|AFTER] <seconds> (keeps the picture, then the next cue)\n"
         "one output per cue: CUEOUTPUT [ALL | <output>] - the selected cue plays there only; the others keep what they had\n"
-        "group cues: CUEGROUP [STATUS] | MAKE [<first> <last>] (else the selection) | UNGROUP | MODE SEQUENCE|MULTIOUT | FOLD | OPEN\n"
+        "group cues: CUEGROUP [STATUS] | MAKE [<first> <last>] (else the selection) | UNGROUP | MODE SEQUENCE|LAYERS|MOSAIC|MULTIOUT | LAYOUT GRID|2UP|7030|QUAD | FOLD | OPEN\n"
         "swirl: SWIRL [STATUS] | SPEED <0-3> | TWIST <0-4> | PIXELS <64-960> | COLOUR <0-1>\n"
         "moire: MOIRE [STATUS] | SHAPE <0-5> | PALETTE <0-3> | DENSITY|SPEED|WARP|GREY|CENTREX|CENTREY <0-100>\n"
         "illusion: ILLUSION [STATUS] | SHAPE drift|ouchi|cafe|vanish|grid|dancer | FORM | FLOW | FLIP | PALETTE | SIZE|COUNT|EDGE|SPEED|CENTREX|CENTREY|GREY <0-100>\n"

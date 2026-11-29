@@ -4587,3 +4587,9 @@ CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: du 
 this group has {1} cues and {2} outputs: the rest are not shown	šioje grupėje ženklų: {1}, išvesčių: {2}; kiti nerodomi
 CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: pasirinkite grupę arba jos ženklą (CUEGROUP MAKE sugrupuoja pasirinkimą)
 SEQUENCE: its cues in order from one GO. MULTI-OUT: cue 1 on output 1, cue 2 on output 2, together	SEKA: jos ženklai iš eilės nuo vieno GO. KELIOS IŠVESTYS: ženklas 1 į išvestį 1, ženklas 2 į išvestį 2, kartu
+LAYERS	SLUOKSNIAI
+could not play {1}	nepavyko leisti {1}
+CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 arba QUAD
+this group has {1} cues: it plays the first {2}	šioje grupėje ženklų: {1}; leidžiami pirmieji {2}
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC arba MULTIOUT
+this group has {1} cues and {2} places: the rest are not shown	šioje grupėje ženklų: {1}, vietų: {2}; kiti nerodomi
