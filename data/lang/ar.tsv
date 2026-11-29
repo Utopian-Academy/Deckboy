@@ -5553,3 +5553,6 @@ MIDI port	منفذ MIDI
 Phone control is in PHONE & TABLET	التحكم بالهاتف في هاتف ولوحي
 the device's name, as --devices lists it	اسم الجهاز كما يعرضه --devices
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	طاولة التحكم هذه لا تقود (SYNC LEAD ON، أو الإعدادات > التحكم > قيادة الأجهزة الأخرى)
+Control	تحكم
+type a name...	اكتب اسمًا...
+Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion، أو نغمة MIDI، أو رسالة OSC: القائمة، ثم تحكم، يقول أين يتصل كل منها.

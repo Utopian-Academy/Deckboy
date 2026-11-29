@@ -5533,3 +5533,6 @@ CUEGROUP START: seconds from 0 to 3600	CUEGROUP START：0 到 3600 秒
 CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START：請在 TIMELINE 群組中選取一個 cue
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE：SEQUENCE、LAYERS、MOSAIC、TIMELINE 或 MULTIOUT
 When this cue starts, in seconds after the group's GO. Click to type it	此 cue 的開始時間，即群組 GO 之後的秒數。點選輸入
+Control	控制
+type a name...	輸入名稱...
+Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion、MIDI 音符、OSC 訊息：選單，然後 控制，會說明各自連接到哪裡。

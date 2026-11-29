@@ -5523,3 +5523,6 @@ CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: imizuzwana kusuka ku-0 ku
 CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: khetha i-cue eqenjini le-TIMELINE
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE noma MULTIOUT
 When this cue starts, in seconds after the group's GO. Click to type it	Lapho le cue iqala khona, ngemizuzwana ngemuva kwe-GO yeqembu. Chofoza ukuze uthayiphe
+Control	Ukulawula
+type a name...	thayipha igama...
+Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, inothi le-MIDI, umlayezo we-OSC: IMENYU, bese Ukulawula, ithi ngayinye ixhumeka kuphi.

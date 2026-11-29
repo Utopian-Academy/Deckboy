@@ -5539,3 +5539,6 @@ MIDI port	MIDI порт
 Phone control is in PHONE & TABLET	Управлението от телефон е в ТЕЛЕФОН И ТАБЛЕТ
 the device's name, as --devices lists it	името на устройството, както го показва --devices
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	този пулт не води (SYNC LEAD ON или Настройки > Управление > Води другите машини)
+Control	Управление
+type a name...	въведи име...
+Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, нота MIDI, OSC съобщение: МЕНЮ, после Управление, казва къде се свързва всяко.

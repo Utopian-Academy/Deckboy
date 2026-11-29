@@ -5519,3 +5519,6 @@ CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: tasinin seg 0 ar 3600
 CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: fren cue deg ugraw TIMELINE
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE neɣ MULTIOUT
 When this cue starts, in seconds after the group's GO. Click to type it	Melmi ara yebdu cue-agi, s tasinin deffir GO n ugraw. Sit i tira-s
+Control	Asenqed
+type a name...	aru isem...
+Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, tazmilt MIDI, izen OSC: UMUƔ, sakin Asenqed, yenna-d anida yeqqen yal yiwen.

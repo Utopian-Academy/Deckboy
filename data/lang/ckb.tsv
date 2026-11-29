@@ -5540,3 +5540,6 @@ MIDI port	دەرچەی MIDI
 Phone control is in PHONE & TABLET	کۆنترۆڵی تەلەفۆن لە تەلەفۆن و تابلێت دایە
 the device's name, as --devices lists it	ناوی ئامێرەکە، وەک --devices پیشانی دەدات
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	ئەم مێزی کۆنترۆڵە ڕابەر نییە (SYNC LEAD ON، یان ڕێکخستنەکان > کۆنترۆڵ > ڕابەرایەتی ئامێرەکانی تر بکە)
+Control	کۆنترۆڵ
+type a name...	ناوێک بنووسە...
+Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion، نۆتی MIDI، پەیامی OSC: مێنیو، پاشان کۆنترۆڵ، دەڵێت هەر یەکێک لە کوێ پەیوەست دەبێت.

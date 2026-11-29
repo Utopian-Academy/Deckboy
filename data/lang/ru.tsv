@@ -5534,3 +5534,6 @@ CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: секунды от 0 д�
 CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: выберите cue в группе TIMELINE
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE или MULTIOUT
 When this cue starts, in seconds after the group's GO. Click to type it	Когда стартует этот cue, в секундах после GO группы. Щёлкните для ввода
+Control	Управление
+type a name...	введите имя...
+Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, нота MIDI, сообщение OSC: МЕНЮ, затем Управление, говорит, куда подключается каждое.

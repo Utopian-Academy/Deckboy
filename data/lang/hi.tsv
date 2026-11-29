@@ -5539,3 +5539,6 @@ CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: 0 से 3600 तक स�
 CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: TIMELINE समूह में एक क्यू चुनें
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE या MULTIOUT
 When this cue starts, in seconds after the group's GO. Click to type it	यह क्यू कब शुरू होता है, समूह के GO के बाद सेकंड में। लिखने को क्लिक करें
+Control	नियंत्रण
+type a name...	नाम लिखें...
+Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, MIDI नोट, OSC संदेश: मेनू, फिर नियंत्रण, कहता है कि हर एक कहाँ जुड़ता है।

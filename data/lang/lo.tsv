@@ -5517,3 +5517,6 @@ CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: ວິນາທີ ຈາ
 CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: ເລືອກ cue ໃນກຸ່ມ TIMELINE
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE ຫຼື MULTIOUT
 When this cue starts, in seconds after the group's GO. Click to type it	ເວລາທີ່ cue ນີ້ເລີ່ມ, ເປັນວິນາທີຫຼັງ GO ຂອງກຸ່ມ. ຄລິກເພື່ອພິມ
+Control	ຄວບຄຸມ
+type a name...	ພິມຊື່...
+Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, ໂນດ MIDI, ຂໍ້ຄວາມ OSC: ເມນູ, ແລ້ວ ຄວບຄຸມ, ເວົ້າວ່າແຕ່ລະອັນເຊື່ອມຕໍ່ໄປໃສ.

@@ -5532,3 +5532,6 @@ MIDI port	Θύρα MIDI
 Phone control is in PHONE & TABLET	Ο έλεγχος από τηλέφωνο είναι στο ΤΗΛΕΦΩΝΟ ΚΑΙ TABLET
 the device's name, as --devices lists it	το όνομα της συσκευής, όπως το εμφανίζει το --devices
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	αυτή η κονσόλα δεν οδηγεί (SYNC LEAD ON, ή Ρυθμίσεις > Έλεγχος > Οδήγηση άλλων συσκευών)
+Control	Έλεγχος
+type a name...	πληκτρολόγησε ένα όνομα...
+Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, μια νότα MIDI, ένα μήνυμα OSC: το ΜΕΝΟΥ, μετά Έλεγχος, λέει πού συνδέεται το καθένα.

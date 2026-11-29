@@ -5477,3 +5477,6 @@ MIDI port	MIDI-port
 Phone control is in PHONE & TABLET	Telefonstyring er i TELEFON OG TABLET
 the device's name, as --devices lists it	enhedens navn, som --devices viser det
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	denne pult fører ikke (SYNC LEAD ON, eller Indstillinger > Styring > Før andre maskiner)
+Control	Styring
+type a name...	skriv et navn...
+Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, en MIDI-tone, en OSC-besked: MENU og så Styring siger, hvor hver af dem forbinder.

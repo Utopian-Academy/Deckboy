@@ -5525,3 +5525,6 @@ CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: çirke ji 0 heta 3600
 CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: di koma TIMELINE de cue yekê hilbijêre
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE an MULTIOUT
 When this cue starts, in seconds after the group's GO. Click to type it	Dema ev cue dest pê dike, bi çirkeyan piştî GO ya komê. Bitikîne û binivîse
+Control	Kontrol
+type a name...	navekî binivîse...
+Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, nota MIDI, peyama OSC: MENÛ, paşê Kontrol, dibêje her yek bi ku ve tê girêdan.

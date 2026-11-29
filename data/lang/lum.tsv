@@ -5546,3 +5546,6 @@ CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: sekundaku mun 0 go 3600
 CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: piki veka dora pata TIMELINE
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE nu MULTIOUT
 When this cue starts, in seconds after the group's GO. Click to type it	Toka veka nakae tiri, sekundaku dop GO pata. Bati go grai
+Control	Seta
+type a name...	grai hola...
+Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, sona MIDI, hola OSC: MENU, novtok Seta, holi kaea ala una dori.

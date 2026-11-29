@@ -5532,3 +5532,6 @@ CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: 0~3600초
 CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: TIMELINE 그룹의 큐를 선택하세요
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE 또는 MULTIOUT
 When this cue starts, in seconds after the group's GO. Click to type it	이 큐의 시작 시점(그룹 GO 이후 초). 클릭하여 입력
+Control	컨트롤
+type a name...	이름 입력...
+Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, MIDI 노트, OSC 메시지: 메뉴, 그다음 컨트롤이 각각 어디에 연결되는지 말해 줍니다.
