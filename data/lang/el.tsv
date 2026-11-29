@@ -5519,3 +5519,11 @@ CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 ή QUA
 this group has {1} cues: it plays the first {2}	αυτή η ομάδα έχει {1} cue: παίζει τα πρώτα {2}
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC ή MULTIOUT
 this group has {1} cues and {2} places: the rest are not shown	αυτή η ομάδα έχει {1} cue και {2} θέσεις: τα υπόλοιπα δεν εμφανίζονται
+Starts at	Ξεκινά στο
+starts at	ξεκινά στο
+Seconds after the group's GO	Δευτερόλεπτα μετά το GO της ομάδας
+starts at: a number of seconds	ξεκινά στο: αριθμός δευτερολέπτων
+CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: δευτερόλεπτα από 0 έως 3600
+CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: επιλέξτε ένα cue σε ομάδα TIMELINE
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE ή MULTIOUT
+When this cue starts, in seconds after the group's GO. Click to type it	Πότε ξεκινά αυτό το cue, σε δευτερόλεπτα μετά το GO της ομάδας. Κλικ για πληκτρολόγηση

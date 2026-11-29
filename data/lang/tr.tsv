@@ -5516,3 +5516,11 @@ CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 veya Q
 this group has {1} cues: it plays the first {2}	bu grupta {1} cue var: ilk {2} tanesini çalar
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC veya MULTIOUT
 this group has {1} cues and {2} places: the rest are not shown	bu grupta {1} cue ve {2} yer var: geri kalanı gösterilmez
+Starts at	Başlangıç
+starts at	başlangıç
+Seconds after the group's GO	Grubun GO'sundan sonraki saniye
+starts at: a number of seconds	başlangıç: saniye cinsinden bir sayı
+CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: 0 ile 3600 arası saniye
+CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: bir TIMELINE grubunda cue seç
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE veya MULTIOUT
+When this cue starts, in seconds after the group's GO. Click to type it	Bu cue'nun başladığı an, grubun GO'sundan sonra saniye olarak. Yazmak için tıkla

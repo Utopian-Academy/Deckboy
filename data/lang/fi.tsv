@@ -5526,3 +5526,11 @@ CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 tai QU
 this group has {1} cues: it plays the first {2}	tässä ryhmässä on {1} cueta: se soittaa ensimmäiset {2}
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC tai MULTIOUT
 this group has {1} cues and {2} places: the rest are not shown	tässä ryhmässä on {1} cueta ja {2} paikkaa: loput eivät näy
+Starts at	Alkaa kohdassa
+starts at	alkaa kohdassa
+Seconds after the group's GO	Sekunteja ryhmän GO:n jälkeen
+starts at: a number of seconds	alkaa kohdassa: luku sekunteina
+CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: sekunteja välillä 0–3600
+CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: valitse cue TIMELINE-ryhmästä
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE tai MULTIOUT
+When this cue starts, in seconds after the group's GO. Click to type it	Milloin tämä cue alkaa, sekunteina ryhmän GO:n jälkeen. Kirjoita napsauttamalla

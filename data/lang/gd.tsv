@@ -5523,3 +5523,11 @@ CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 no QUA
 this group has {1} cues: it plays the first {2}	tha {1} cuean sa bhuidheann seo: cluichidh e a' chiad {2}
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC no MULTIOUT
 this group has {1} cues and {2} places: the rest are not shown	tha {1} cuean is {2} àitichean sa bhuidheann seo: chan eil an còrr ga shealltainn
+Starts at	Tòisichidh aig
+starts at	tòisichidh aig
+Seconds after the group's GO	Diogan às dèidh GO a' bhuidhinn
+starts at: a number of seconds	tòisichidh aig: àireamh dhiogan
+CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: diogan bho 0 gu 3600
+CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: tagh cue ann am buidheann TIMELINE
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE no MULTIOUT
+When this cue starts, in seconds after the group's GO. Click to type it	Cuin a thòisicheas an cue seo, ann an diogan às dèidh GO a' bhuidhinn. Briog gus sgrìobhadh

@@ -1146,6 +1146,16 @@
       return;
     }
 
+    // A TIMELINE bar, for the same reason: it is picked AND dragged
+    // (app_groups.ipp, beginTimelineDrag).
+    for (size_t i = 0; i < quickButtons_.size(); ++i) {
+      const auto& qb = quickButtons_[i];
+      if (qb.action != QuickAction::CueGroupTimelineBar || !pointInRect(x, y, qb.rect)) continue;
+      if (i >= cueSettingsQuickButtonStartIndex_ && !pointInRect(x, y, cueSettingsViewportRect_)) continue;
+      beginTimelineDrag(qb.param, x);
+      return;
+    }
+
     for (size_t i = 0; i < quickButtons_.size(); ++i) {
       const auto& qb = quickButtons_[i];
       bool isCueSettingsButton = i >= cueSettingsQuickButtonStartIndex_;
@@ -1623,6 +1633,10 @@
     }
     if (lfoDrawActive_) {
       lfoDrawInto(x, y);
+      return;
+    }
+    if (timelineDragActive_) {
+      moveTimelineDrag(x);
       return;
     }
     // Where the cursor is, for the mascot to look at. Recorded before every

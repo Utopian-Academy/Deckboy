@@ -5539,3 +5539,11 @@ CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 ⵏⵖ
 this group has {1} cues: it plays the first {2}	ⴰⴳⵔⴰⵡ ⴰⴷ ⵖⵓⵔⵙ {1} cue: ⵉⵜⵜⵖⵔⴰ {2} ⵉⵎⵣⵡⵓⵔⴰ
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC ⵏⵖ MULTIOUT
 this group has {1} cues and {2} places: the rest are not shown	ⴰⴳⵔⴰⵡ ⴰⴷ ⵖⵓⵔⵙ {1} cue ⴷ {2} ⵏ ⵉⴷⵖⴰⵔⵏ: ⵡⵉⵢⵢⴰⴹ ⵓⵔ ⵜⵜⵓⵎⵎⴰⵍⵏ
+Starts at	ⵉⵜⵜⴱⴷⴰ ⴳ
+starts at	ⵉⵜⵜⴱⴷⴰ ⴳ
+Seconds after the group's GO	ⵜⵉⵙⵉⵏⵉⵏ ⴷⴼⴼⵉⵔ GO ⵏ ⵓⴳⵔⴰⵡ
+starts at: a number of seconds	ⵉⵜⵜⴱⴷⴰ ⴳ: ⴰⵎⴹⴰⵏ ⵏ ⵜⵙⵉⵏⵉⵏ
+CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: ⵜⵉⵙⵉⵏⵉⵏ ⵣⵖ 0 ⵙ 3600
+CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: ⵙⵜⵉ cue ⵖ ⵓⴳⵔⴰⵡ TIMELINE
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE ⵏⵖ MULTIOUT
+When this cue starts, in seconds after the group's GO. Click to type it	ⴰⴽⵓⴷ ⵏ ⵓⴱⴷⴰ ⵏ cue ⴰⴷ, ⵙ ⵜⵙⵉⵏⵉⵏ ⴷⴼⴼⵉⵔ GO ⵏ ⵓⴳⵔⴰⵡ. ⵙⵉⵜ ⵉ ⵜⵉⵔⴰ

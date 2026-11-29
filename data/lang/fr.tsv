@@ -5458,3 +5458,11 @@ CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT : GRID, 2UP, 7030 ou QU
 this group has {1} cues: it plays the first {2}	ce groupe contient {1} cues : il joue les {2} premiers
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE : SEQUENCE, LAYERS, MOSAIC ou MULTIOUT
 this group has {1} cues and {2} places: the rest are not shown	ce groupe contient {1} cues et {2} emplacements : le reste n'est pas affiché
+Starts at	Démarre à
+starts at	démarre à
+Seconds after the group's GO	Secondes après le GO du groupe
+starts at: a number of seconds	démarre à : un nombre de secondes
+CUEGROUP START: seconds from 0 to 3600	CUEGROUP START : secondes de 0 à 3600
+CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START : choisissez un cue dans un groupe TIMELINE
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE : SEQUENCE, LAYERS, MOSAIC, TIMELINE ou MULTIOUT
+When this cue starts, in seconds after the group's GO. Click to type it	Quand ce cue démarre, en secondes après le GO du groupe. Cliquez pour saisir

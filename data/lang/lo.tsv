@@ -5509,3 +5509,11 @@ CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 ຫຼ
 this group has {1} cues: it plays the first {2}	ກຸ່ມນີ້ມີ {1} cue: ມັນຫຼິ້ນ {2} ອັນທຳອິດ
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC ຫຼື MULTIOUT
 this group has {1} cues and {2} places: the rest are not shown	ກຸ່ມນີ້ມີ {1} cue ແລະ {2} ບ່ອນ: ສ່ວນທີ່ເຫຼືອບໍ່ໄດ້ສະແດງ
+Starts at	ເລີ່ມທີ່
+starts at	ເລີ່ມທີ່
+Seconds after the group's GO	ວິນາທີຫຼັງ GO ຂອງກຸ່ມ
+starts at: a number of seconds	ເລີ່ມທີ່: ຕົວເລກວິນາທີ
+CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: ວິນາທີ ຈາກ 0 ຫາ 3600
+CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: ເລືອກ cue ໃນກຸ່ມ TIMELINE
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE ຫຼື MULTIOUT
+When this cue starts, in seconds after the group's GO. Click to type it	ເວລາທີ່ cue ນີ້ເລີ່ມ, ເປັນວິນາທີຫຼັງ GO ຂອງກຸ່ມ. ຄລິກເພື່ອພິມ

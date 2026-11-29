@@ -168,6 +168,8 @@
     runtime.orderIndex = -1;
     runtime.groupLiveId.clear();
     runtime.mainLeaveCueId.clear();
+    runtime.timelinePending.clear();
+    runtime.timelinePausedAtMs = 0;
     if (runtime.lanes.empty()) return;
     for (auto it = runtime.lanes.begin(); it != runtime.lanes.end();) {
       if (isLayerKey(it->first) && fadeSeconds > 0.0001 && it->second.rt) {
@@ -187,6 +189,8 @@
       runtime.orderIndex = -1;
       runtime.groupLiveId.clear();
       runtime.mainLeaveCueId.clear();
+      runtime.timelinePending.clear();
+      runtime.timelinePausedAtMs = 0;
       for (auto& entry : runtime.lanes) {
         destroyLane(entry.second);
         any = true;
@@ -265,6 +269,19 @@
           notifyTallyStateChange();
         }
       }
+      // A TIMELINE group's cues whose start has come (not while paused).
+      if (!parent.timelinePending.empty() && parent.timelinePausedAtMs == 0) {
+        std::vector<DeckRuntime::TimelineStart> due;
+        for (auto it = parent.timelinePending.begin(); it != parent.timelinePending.end();) {
+          if (now >= it->dueMs) {
+            due.push_back(*it);
+            it = parent.timelinePending.erase(it);
+          } else {
+            ++it;
+          }
+        }
+        for (const auto& start : due) launchTimelineCue(d, start.cueId, start.voice);
+      }
       for (auto& entry : parent.lanes) {
         DeckRuntime::Lane& lane = entry.second;
         if (!lane.rt || !lane.rt->mediaEngine) continue;
@@ -301,11 +318,34 @@
           ++playing;
           if (entry.second.ended) ++ended;
         }
-        if (playing == 0) parent.groupLiveId.clear();
-        else if (ended == playing) groupsEnded.push_back(d);
+        // A TIMELINE cue still to start keeps the group going.
+        if (!parent.timelinePending.empty()) {
+        } else if (playing == 0) {
+          parent.groupLiveId.clear();
+        } else if (ended == playing) {
+          groupsEnded.push_back(d);
+        }
       }
     }
     for (const int d : groupsEnded) groupEnded(d);
+  }
+
+  // A group's layers are what this playlist has on air: its own engine was
+  // cleared for them (app_groups.ipp), so PLAY and PLAY/PAUSE act on them
+  // rather than taking the next cue.
+  bool layersOnAir(int deckIndex) const {
+    if (deckIndex < 0 || deckIndex >= static_cast<int>(deckRuntimes_.size())) return false;
+    const DeckRuntime& runtime = deckRuntimes_[static_cast<std::size_t>(deckIndex)];
+    if (runtime.groupLiveId.empty()) return false;
+    if (!runtime.timelinePending.empty()) return true;
+    for (const auto& [key, lane] : runtime.lanes) {
+      if (isLayerKey(key) && lane.rt && !lane.leaving) return true;
+    }
+    return false;
+  }
+  bool lanesPaused(int deckIndex) const {
+    return deckIndex >= 0 && deckIndex < static_cast<int>(deckRuntimes_.size()) &&
+           deckRuntimes_[static_cast<std::size_t>(deckIndex)].timelinePausedAtMs != 0;
   }
 
   // PLAY / PAUSE / STOP on a playlist reach its lanes too (James: "like a
@@ -313,6 +353,16 @@
   // own picture again, which STOP has just stopped.
   void pauseLanesOfDeck(int deckIndex, bool pause) {
     if (deckIndex < 0 || deckIndex >= static_cast<int>(deckRuntimes_.size())) return;
+    // A TIMELINE's clock stops with them: the cues still to start start as
+    // much later as the pause lasted.
+    DeckRuntime& runtime = deckRuntimes_[static_cast<std::size_t>(deckIndex)];
+    const Uint64 now = SDL_GetTicks();
+    if (pause && runtime.timelinePausedAtMs == 0) {
+      runtime.timelinePausedAtMs = now;
+    } else if (!pause && runtime.timelinePausedAtMs != 0) {
+      for (auto& start : runtime.timelinePending) start.dueMs += now - runtime.timelinePausedAtMs;
+      runtime.timelinePausedAtMs = 0;
+    }
     for (auto& entry : deckRuntimes_[static_cast<std::size_t>(deckIndex)].lanes) {
       if (!entry.second.rt || !entry.second.rt->mediaEngine || entry.second.leaving) continue;
       if (pause) entry.second.rt->mediaEngine->pause();

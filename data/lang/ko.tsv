@@ -5524,3 +5524,11 @@ CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 또는
 this group has {1} cues: it plays the first {2}	이 그룹에 큐 {1}개가 있음: 처음 {2}개를 재생
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC 또는 MULTIOUT
 this group has {1} cues and {2} places: the rest are not shown	이 그룹에 큐 {1}개, 자리 {2}개가 있음: 나머지는 표시되지 않음
+Starts at	시작 시점
+starts at	시작 시점
+Seconds after the group's GO	그룹 GO 이후 초
+starts at: a number of seconds	시작 시점: 초 단위 숫자
+CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: 0~3600초
+CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: TIMELINE 그룹의 큐를 선택하세요
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE 또는 MULTIOUT
+When this cue starts, in seconds after the group's GO. Click to type it	이 큐의 시작 시점(그룹 GO 이후 초). 클릭하여 입력

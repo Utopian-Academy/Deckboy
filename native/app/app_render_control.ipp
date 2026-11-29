@@ -2572,7 +2572,17 @@
     std::size_t groupCount = 0;
     if (cue.kind == CueKind::Group) groupCount = groupChildren(deck, index).size();
     const double groupLength = cue.kind == CueKind::Group ? groupDurationSeconds(deck, index) : 0.0;
-    const std::string rowOutputTag = cue.kind == CueKind::Group
+    // A cue in a TIMELINE group shows when it starts.
+    std::string timelineTag;
+    if (!cue.groupId.empty()) {
+      const int g = groupIndexOf(deck, cue.groupId);
+      if (g >= 0 && deck.cues[static_cast<std::size_t>(g)].groupMode == "timeline") {
+        std::ostringstream t;
+        t << "+" << std::fixed << std::setprecision(1) << cue.groupStartSeconds << "s";
+        timelineTag = t.str();
+      }
+    }
+    const std::string rowOutputTag = !timelineTag.empty() ? timelineTag : cue.kind == CueKind::Group
       ? deckboy::core::i18n::format("{1} cues", {std::to_string(groupCount)}) +
           (groupLength > 0.0 ? "  " + formatSeconds(groupLength) : std::string())
       : rowOutput >= 0 ? "OUT " + std::to_string(rowOutput + 1) : std::string();

@@ -239,6 +239,7 @@
               masterFaderDragActive_ = false;
               motionDriverScrubActive_ = false;
               lfoDrawActive_ = false;
+              timelineDragActive_ = false;
               cueSettingsScrollDragActive_ = false;
               deckListScrollDragDeck_ = -1;
               vjCrossfaderDragActive_ = false;

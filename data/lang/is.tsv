@@ -5520,3 +5520,11 @@ CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 eða Q
 this group has {1} cues: it plays the first {2}	þessi hópur hefur {1} cue: hann spilar fyrstu {2}
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC eða MULTIOUT
 this group has {1} cues and {2} places: the rest are not shown	þessi hópur hefur {1} cue og {2} pláss: hin eru ekki sýnd
+Starts at	Byrjar á
+starts at	byrjar á
+Seconds after the group's GO	Sekúndur eftir GO hópsins
+starts at: a number of seconds	byrjar á: fjöldi sekúndna
+CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: sekúndur frá 0 til 3600
+CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: veldu cue í TIMELINE-hópi
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE eða MULTIOUT
+When this cue starts, in seconds after the group's GO. Click to type it	Hvenær þetta cue byrjar, í sekúndum eftir GO hópsins. Smelltu til að skrifa

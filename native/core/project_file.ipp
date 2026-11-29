@@ -1277,6 +1277,8 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
         // vs + 229, 230: a group's mode; on a cue in a group, its group's id
         << '\t' << escapeField(cue.kind == CueKind::Group ? cue.groupMode : std::string())
         << '\t' << escapeField(cue.groupId)
+        // vs + 231: on a cue in a TIMELINE group, its start after the group's GO
+        << '\t' << cue.groupStartSeconds
         << '\n';
   };
   for (size_t deckIndex = 0; deckIndex < project.decks.size(); ++deckIndex) {
@@ -3373,8 +3375,12 @@ Project loadProject(const fs::path& projectFile,
         // Absent before group cues (2026-11-28): no groups.
         if (fields.size() >= static_cast<std::size_t>(vs + 231)) {
           const std::string mode = safeString(fields, vs + 229);
-          if (cue.kind == CueKind::Group && (mode == "sequence" || mode == "layers" || mode == "mosaic" || mode == "multiout")) cue.groupMode = mode;
+          if (cue.kind == CueKind::Group && (mode == "sequence" || mode == "layers" || mode == "mosaic" || mode == "timeline" || mode == "multiout")) cue.groupMode = mode;
           cue.groupId = safeString(fields, vs + 230);
+        }
+        // Absent before timeline groups (2026-11-29): every cue starts at GO.
+        if (fields.size() >= static_cast<std::size_t>(vs + 232)) {
+          cue.groupStartSeconds = std::clamp(safeDouble(fields, vs + 231, 0.0), 0.0, 86400.0);
         }
       }
       // A MASTER CUE HAS NO PATH, and this gate would have dropped it on load

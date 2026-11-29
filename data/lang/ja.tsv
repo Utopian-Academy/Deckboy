@@ -5529,3 +5529,11 @@ CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 また
 this group has {1} cues: it plays the first {2}	このグループには{1}個のキューがあります：最初の{2}個を演奏します
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC または MULTIOUT
 this group has {1} cues and {2} places: the rest are not shown	このグループには{1}個のキューと{2}個の枠があります：残りは表示されません
+Starts at	開始時刻
+starts at	開始時刻
+Seconds after the group's GO	グループのGOからの秒数
+starts at: a number of seconds	開始時刻: 秒数
+CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: 0〜3600の秒数
+CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: TIMELINEグループ内のキューを選択
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE または MULTIOUT
+When this cue starts, in seconds after the group's GO. Click to type it	このキューの開始時刻（グループのGOからの秒数）。クリックして入力

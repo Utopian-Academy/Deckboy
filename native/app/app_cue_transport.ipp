@@ -275,6 +275,12 @@
     MediaEngine* engine = focusedMediaEngine();
     DeckRuntime* runtime = focusedRuntime();
     const Cue* activeCue = activeCuePtr();
+    if (!activeCue && layersOnAir(project_.focusedDeckIndex)) {   // a group's layers (app_groups.ipp)
+      pauseLanesOfDeck(project_.focusedDeckIndex, false);
+      triggerToast("rolling");
+      playUiSound(UiSoundEffect::Toggle);
+      return;
+    }
     if (!activeCue && selectedCuePtr()) {
       takeSelected(true);
       return;
@@ -506,6 +512,13 @@
     MediaEngine* engine = focusedMediaEngine();
     DeckRuntime* runtime = focusedRuntime();
     const Cue* activeCue = activeCuePtr();
+    if (!activeCue && layersOnAir(project_.focusedDeckIndex)) {   // a group's layers (app_groups.ipp)
+      const bool pause = !lanesPaused(project_.focusedDeckIndex);
+      pauseLanesOfDeck(project_.focusedDeckIndex, pause);
+      triggerToast(pause ? "paused" : "playing");
+      playUiSound(UiSoundEffect::Toggle);
+      return;
+    }
     if (!activeCue && selectedCuePtr()) {
       takeSelected(true);
       return;

@@ -5525,3 +5525,11 @@ CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT：GRID、2UP、7030 或
 this group has {1} cues: it plays the first {2}	此群組有 {1} 個 cue：只播放前 {2} 個
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE：SEQUENCE、LAYERS、MOSAIC 或 MULTIOUT
 this group has {1} cues and {2} places: the rest are not shown	此群組有 {1} 個 cue 和 {2} 個位置：其餘的不顯示
+Starts at	開始於
+starts at	開始於
+Seconds after the group's GO	群組 GO 之後的秒數
+starts at: a number of seconds	開始於：秒數
+CUEGROUP START: seconds from 0 to 3600	CUEGROUP START：0 到 3600 秒
+CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START：請在 TIMELINE 群組中選取一個 cue
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE：SEQUENCE、LAYERS、MOSAIC、TIMELINE 或 MULTIOUT
+When this cue starts, in seconds after the group's GO. Click to type it	此 cue 的開始時間，即群組 GO 之後的秒數。點選輸入

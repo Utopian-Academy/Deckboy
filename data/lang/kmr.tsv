@@ -5517,3 +5517,11 @@ CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 an QUA
 this group has {1} cues: it plays the first {2}	di vê komê de {1} cue hene: ew {2} yên pêşîn lê dide
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC an MULTIOUT
 this group has {1} cues and {2} places: the rest are not shown	di vê komê de {1} cue û {2} cih hene: yên din nayên nîşandan
+Starts at	Dest pê dike li
+starts at	dest pê dike li
+Seconds after the group's GO	Çirke piştî GO ya komê
+starts at: a number of seconds	dest pê dike li: hejmarek çirkeyan
+CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: çirke ji 0 heta 3600
+CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: di koma TIMELINE de cue yekê hilbijêre
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE an MULTIOUT
+When this cue starts, in seconds after the group's GO. Click to type it	Dema ev cue dest pê dike, bi çirkeyan piştî GO ya komê. Bitikîne û binivîse

@@ -1885,6 +1885,16 @@ struct DeckRuntime {
   std::string mainLeaveCueId;
   Uint64 mainLeaveStartMs = 0;
   Uint32 mainLeaveMs = 0;
+  // A TIMELINE group's cues still to start: each is taken into a group layer
+  // at dueMs (serviceLanes). While the playlist is paused the clock stops:
+  // timelinePausedAtMs is when, and a resume moves every dueMs on by as long.
+  struct TimelineStart {
+    std::string cueId;
+    int voice = 0;
+    Uint64 dueMs = 0;
+  };
+  std::vector<TimelineStart> timelinePending;
+  Uint64 timelinePausedAtMs = 0;
   // The running order's place: the last cue taken on ANY output, when that
   // was a lane's (James: the order goes on from the last cue taken). -1: the
   // playlist's own cue on air, which is every show with no lanes.

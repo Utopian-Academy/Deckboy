@@ -5540,3 +5540,11 @@ CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 أو Q
 this group has {1} cues: it plays the first {2}	هذه المجموعة تحتوي على {1} كيو: تعزف أول {2}
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC أو MULTIOUT
 this group has {1} cues and {2} places: the rest are not shown	هذه المجموعة فيها {1} كيو و{2} موضع: الباقي لا يُعرض
+Starts at	يبدأ عند
+starts at	يبدأ عند
+Seconds after the group's GO	الثواني بعد GO المجموعة
+starts at: a number of seconds	يبدأ عند: عدد من الثواني
+CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: ثوانٍ من 0 إلى 3600
+CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: اختر كيو في مجموعة TIMELINE
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE أو MULTIOUT
+When this cue starts, in seconds after the group's GO. Click to type it	متى يبدأ هذا الكيو، بالثواني بعد GO المجموعة. انقر للكتابة

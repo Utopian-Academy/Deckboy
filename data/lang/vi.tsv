@@ -5509,3 +5509,11 @@ CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 hoặc
 this group has {1} cues: it plays the first {2}	nhóm này có {1} cue: phát {2} cue đầu tiên
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC hoặc MULTIOUT
 this group has {1} cues and {2} places: the rest are not shown	nhóm này có {1} cue và {2} vị trí: phần còn lại không hiện
+Starts at	Bắt đầu lúc
+starts at	bắt đầu lúc
+Seconds after the group's GO	Số giây sau GO của nhóm
+starts at: a number of seconds	bắt đầu lúc: một số giây
+CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: số giây từ 0 đến 3600
+CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: chọn một cue trong nhóm TIMELINE
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE hoặc MULTIOUT
+When this cue starts, in seconds after the group's GO. Click to type it	Thời điểm cue này bắt đầu, tính bằng giây sau GO của nhóm. Bấm để gõ

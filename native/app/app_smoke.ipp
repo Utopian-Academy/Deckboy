@@ -2953,7 +2953,7 @@
           // Moire fields went in, only two of five checks were bumped, and the
           // other three trimmed nothing but Moire -- passing without testing
           // the show they were named for.
-          constexpr int kAfterTrackerFields = 81;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one), a Colour cue's colour (one), the separator flag (one), the output target (one), a group's mode and a cue's group (two)
+          constexpr int kAfterTrackerFields = 82;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one), a Colour cue's colour (one), the separator flag (one), the output target (one), a group's mode and a cue's group (two), a cue's start in a timeline group (one)
           // A show from immediately before the fixture patch (one tail field
           // fewer) keeps its mic channel and has no fixture levels.
           {
@@ -3163,7 +3163,7 @@
         // the spine and trimming 3 stopped reaching preWaitSeconds -- the test
         // failed loudly, which is the only reason this comment exists rather
         // than a silent hole in the backward-compatibility check.
-        constexpr int kSpineTailFields = 174;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, the separator flag, the output target, then a group's mode and a cue's group, added the last nine)
+        constexpr int kSpineTailFields = 175;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, the separator flag, the output target, then a group's mode and a cue's group, then a cue's start in a timeline group, added the last ten)
                                               // target id/deck/verb, armed, panel w/h,
                                               // fade secs/to/what/curve/stop,
                                               // fireside view, overlay lower-third
@@ -5363,22 +5363,45 @@
                g.stingSweepSemitones == -5.0 && std::fabs(g.stingBody - 0.8) < 1e-9,
                "a Sting's four settings survive a save (they never did)");
       }
-      // An old show: cut the ten new fields off each cue record, and the
-      // sixteen Illusion fields appended after them.
+      // An old show: every cue record cut off where the voice fields begin,
+      // so the voice and everything appended after it is absent. FOUND, not
+      // counted from the end: a count went stale with every field added after
+      // them (2026-11-29, the timeline start moved it past the voice fields).
       {
         std::ifstream in(voicePath);
-        std::ostringstream cut;
+        std::vector<std::string> lines;
         std::string line;
-        while (std::getline(in, line)) {
-          if (line.rfind("cue\t", 0) == 0) {
-            for (int i = 0; i < 10 + 16; ++i) {
-              const std::size_t tab = line.rfind('\t');
-              if (tab != std::string::npos) line.erase(tab);
-            }
-          }
-          cut << line << '\n';
-        }
+        while (std::getline(in, line)) lines.push_back(line);
         in.close();
+        auto fieldsOf = [](const std::string& record) {
+          std::vector<std::string> out;
+          std::size_t start = 0;
+          for (std::size_t tab; (tab = record.find('\t', start)) != std::string::npos; start = tab + 1) {
+            out.push_back(record.substr(start, tab - start));
+          }
+          out.push_back(record.substr(start));
+          return out;
+        };
+        std::size_t voiceAt = 0;
+        for (const std::string& l : lines) {
+          if (l.rfind("cue\t", 0) != 0) continue;
+          const std::vector<std::string> fields = fieldsOf(l);
+          for (std::size_t i = 0; i < fields.size(); ++i) {
+            if (fields[i] == escapeField(spoken)) voiceAt = i;
+          }
+          break;
+        }
+        expect(voiceAt > 0, "the voice text is found in the saved cue record");
+        std::ostringstream cut;
+        for (const std::string& l : lines) {
+          if (voiceAt > 0 && l.rfind("cue\t", 0) == 0) {
+            const std::vector<std::string> fields = fieldsOf(l);
+            for (std::size_t i = 0; i < voiceAt && i < fields.size(); ++i) cut << (i ? "\t" : "") << fields[i];
+            cut << '\n';
+          } else {
+            cut << l << '\n';
+          }
+        }
         std::ofstream out(voicePath, std::ios::trunc);
         out << cut.str();
       }

@@ -5538,3 +5538,11 @@ CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 nu QUA
 this group has {1} cues: it plays the first {2}	pata nakae hali {1} vekaku: soni {2} vekaku muna
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC nu MULTIOUT
 this group has {1} cues and {2} places: the rest are not shown	pata nakae hali {1} vekaku so {2} kaeaku: ala kae va veki
+Starts at	Tiri kae
+starts at	tiri kae
+Seconds after the group's GO	Sekundaku dop GO pata
+starts at: a number of seconds	tiri kae: numa sekundaku
+CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: sekundaku mun 0 go 3600
+CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: piki veka dora pata TIMELINE
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE nu MULTIOUT
+When this cue starts, in seconds after the group's GO. Click to type it	Toka veka nakae tiri, sekundaku dop GO pata. Bati go grai

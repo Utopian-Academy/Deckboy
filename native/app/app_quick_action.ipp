@@ -36,6 +36,11 @@
     }
     switch (action) {
       case QuickAction::EditNumericParam: editNumericParam(param); return;
+      case QuickAction::CueGroupTimelineBar: {   // a TIMELINE bar (param = its cue): picked
+        const Deck& d = focusedDeck();
+        if (param >= 0 && param < static_cast<int>(d.cues.size())) timelinePickedId_ = d.cues[static_cast<std::size_t>(param)].id;
+        return;
+      }
       case QuickAction::RunExtraDeskCommand:   // a private extra's inspector button
         if (param >= 0 && param < static_cast<int>(extraDeskCommands_.size())) {
           playUiSound(UiSoundEffect::Navigate);
@@ -656,6 +661,17 @@
         }
         break;
       }
+      case QuickAction::CueGroupStartDec:
+      case QuickAction::CueGroupStartInc: {
+        const int target = timelineStartTarget();
+        if (target >= 0) {
+          const double now = focusedDeck().cues[static_cast<std::size_t>(target)].groupStartSeconds;
+          setTimelineStart(project_.focusedDeckIndex, target,
+                           now + (action == QuickAction::CueGroupStartInc ? 0.1 : -0.1));
+        }
+        break;
+      }
+      case QuickAction::CueGroupStartEdit: editTimelineStart(); break;
       case QuickAction::CueGroupLayoutCycle: {
         const Cue* g = selectedCuePtr();
         if (g && g->kind == CueKind::Group) {

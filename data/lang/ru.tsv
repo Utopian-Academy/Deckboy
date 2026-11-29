@@ -5526,3 +5526,11 @@ CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 или
 this group has {1} cues: it plays the first {2}	в этой группе {1} cue: играет первые {2}
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC или MULTIOUT
 this group has {1} cues and {2} places: the rest are not shown	в этой группе {1} cue и {2} мест: остальные не показаны
+Starts at	Старт через
+starts at	старт через
+Seconds after the group's GO	Секунды после GO группы
+starts at: a number of seconds	старт через: число секунд
+CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: секунды от 0 до 3600
+CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: выберите cue в группе TIMELINE
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE или MULTIOUT
+When this cue starts, in seconds after the group's GO. Click to type it	Когда стартует этот cue, в секундах после GO группы. Щёлкните для ввода

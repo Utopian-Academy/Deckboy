@@ -240,6 +240,89 @@ def stage2(exe, root, port):
         desk.close()
 
 
+def stage3(exe, root, port):
+    """TIMELINE: each cue at its own start, the first cue on top. The group
+    is BLUE (starts at 2 s), GREEN (1 s), RED (0 s), so the centre of the
+    output turns red, green, blue as each one starts over the others."""
+    print("\n  -- stage 3: TIMELINE --")
+    show = os.path.join(root, "groups3.deckboy")
+    with open(show, "w", encoding="utf-8") as f:
+        f.write("title\tGroups 3\nupdate_check\t0\n")
+    desk = Desk(exe, root, port, show)
+    try:
+        for cmd in ("PATTERN ADD full-white", "PATTERN ADD full-blue", "PATTERN ADD full-green",
+                    "PATTERN ADD full-red", "PATTERN ADD full-white", "TRANSITION CUT",
+                    "OUTPUT SELECT 1", "OUTPUT ON"):
+            send(port, cmd)
+        for n in (2, 3, 4):
+            send(port, "SELECT %d" % n)
+            send(port, "DURATION 30")
+        send(port, "CUEGROUP MAKE 2 4")   # group 2: blue 3, green 4, red 5; white 6
+        send(port, "SELECT 2")
+        reply = send(port, "CUEGROUP MODE TIMELINE")
+        check("mode=timeline" in reply, "CUEGROUP MODE TIMELINE", reply)
+        send(port, "SELECT 3")
+        r1 = send(port, "CUEGROUP START 2")
+        send(port, "SELECT 4")
+        r2 = send(port, "CUEGROUP START 1")
+        check(r1.startswith("OK") and "starts=2,1,0" in r2, "CUEGROUP START: blue 2 s, green 1 s, red 0", (r1, r2))
+        send(port, "SELECT 2")
+        check(send(port, "CUEGROUP START 1").startswith("ERR"), "START on the group itself is refused")
+
+        # The starts, by the clock here (+/- 0.4 s).
+        send(port, "TAKE")
+        t0 = time.time()
+        seen = []
+        while time.time() - t0 < 3.2:
+            c = name_of(rgb_at(port, 0.5, 0.5))
+            if not seen or seen[-1][0] != c:
+                seen.append((c, round(time.time() - t0, 2)))
+            time.sleep(0.05)
+        order = [c for c, _ in seen if c in ("red", "green", "blue")]
+        check(order == ["red", "green", "blue"], "red, then green, then blue on top", seen)
+        at = dict(seen)
+        if "green" in at and "blue" in at:
+            check(abs(at["green"] - 1.0) <= 0.4 and abs(at["blue"] - 2.0) <= 0.4,
+                  "green at about 1 s, blue at about 2 s (%.2f, %.2f)" % (at["green"], at["blue"]), seen)
+
+        # PAUSE stops the clock: green waits for PLAY.
+        send(port, "TAKE")
+        settle_at(port, 0.5, 0.5, "red")
+        time.sleep(0.4)
+        reply = send(port, "PAUSE")
+        time.sleep(1.5)
+        check(name_of(rgb_at(port, 0.5, 0.5)) == "red", "paused at 0.4 s: 1.5 s later green has not started", reply)
+        reply = send(port, "PLAY")
+        check(reply.startswith("OK") and send(port, "CUEGROUP").count("waiting=") == 1, "PLAY", reply)
+        check(settle_at(port, 0.5, 0.5, "green", 1.5) == "green", "after PLAY, green starts (0.6 s left)",
+              rgb_at(port, 0.5, 0.5))
+        check(deck_field(port, "active") == "0", "PLAY took no cue: nothing on the playlist's own engine",
+              deck_field(port, "active"))
+
+        # The end: the last start (2 s) plus its 1.2 s, then FOLLOW to white.
+        for n in (3, 4, 5):
+            send(port, "SELECT %d" % n)
+            send(port, "DURATION 1.2")
+        send(port, "SELECT 2")
+        send(port, "CONTINUE FOLLOW")
+        send(port, "TAKE")
+        t0 = time.time()
+        got = settle_at(port, 0.5, 0.5, "white", 6.0)
+        check(got == "white" and 2.8 <= time.time() - t0 <= 4.4,
+              "FOLLOW: white after the last cue ends (at %.1f s, about 3.2)" % (time.time() - t0), got)
+        time.sleep(1.0)   # the autosave
+    finally:
+        desk.close()
+
+    desk = Desk(exe, root, port + 1, show)
+    try:
+        send(port + 1, "SELECT 2")
+        reply = send(port + 1, "CUEGROUP")
+        check("mode=timeline" in reply and "starts=2,1,0" in reply, "after a restart: TIMELINE, starts 2,1,0", reply)
+    finally:
+        desk.close()
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--exe", default=os.path.join(HERE, "..", "build", "windows", "Release", "Deckboy.exe"))
@@ -346,6 +429,7 @@ def main():
         desk.close()
 
     stage2(exe, root, port + 2)
+    stage3(exe, root, port + 4)
 
     print()
     if failures:

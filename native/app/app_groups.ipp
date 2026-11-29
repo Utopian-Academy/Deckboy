@@ -21,6 +21,21 @@
   std::set<std::string> collapsedGroups_;
   bool cueSectionGroupOpen_ = true;
 
+  // THE TIMELINE EDITOR (James 2026-11-29, "Bars + a number"): a bar per cue
+  // on a time ruler in the GROUP section. The bars drawn this frame (screen
+  // rects, by cue id), the bar picked (its "starts at" row edits it), and a
+  // drag in progress: grabbed at grabX on a cue starting at grabStart, at a
+  // scale frozen for the drag so the bars do not slide under the pointer.
+  std::vector<std::pair<SDL_Rect, std::string>> timelineBarRects_;
+  std::string timelinePickedId_;
+  bool timelineDragActive_ = false;
+  std::string timelineDragId_;
+  int timelineGrabX_ = 0;
+  double timelineGrabStart_ = 0.0;
+  double timelineSecondsPerPx_ = 0.0;
+  bool timelineDragPushed_ = false;          // its one undo step, taken on the first move
+  double timelineRulerSecondsPerPx_ = 0.0;   // the scale drawn last, for a drag to start from
+
   static bool cueIsGroup(const Cue& cue) { return cue.kind == CueKind::Group; }
 
   // The cues in a group, in list order.
@@ -80,27 +95,37 @@
   // longest child. 0 while any child holds (no length of its own).
   double groupDurationSeconds(const Deck& deck, int groupIndex) const {
     const std::vector<int> children = groupChildren(deck, groupIndex);
-    const bool sequence = deck.cues[static_cast<std::size_t>(groupIndex)].groupMode == "sequence";
+    const std::string& mode = deck.cues[static_cast<std::size_t>(groupIndex)].groupMode;
     double total = 0.0;
     for (const int i : children) {
       const Cue& c = deck.cues[static_cast<std::size_t>(i)];
-      const double length = (c.kind == CueKind::Video || c.kind == CueKind::Audio) ? c.duration : c.stillDurationSeconds;
+      const double length = cueLengthSeconds(c);
       if (length <= 0.0) return 0.0;
-      total = sequence ? total + length : std::max(total, length);
+      if (mode == "sequence") total += length;
+      else if (mode == "timeline") total = std::max(total, c.groupStartSeconds + length);
+      else total = std::max(total, length);
     }
     return total;
+  }
+
+  // A cue's own length, or 0 when it holds with none (a source, a still
+  // with no duration).
+  static double cueLengthSeconds(const Cue& c) {
+    return (c.kind == CueKind::Video || c.kind == CueKind::Audio) ? c.duration : c.stillDurationSeconds;
   }
 
   static std::string groupModeLabel(const std::string& mode) {
     if (mode == "multiout") return "MULTI-OUT";
     if (mode == "layers") return "LAYERS";
     if (mode == "mosaic") return "MOSAIC";
+    if (mode == "timeline") return "TIMELINE";
     return "SEQUENCE";
   }
   static const char* nextGroupMode(const std::string& mode) {
     if (mode == "sequence") return "layers";
     if (mode == "layers") return "mosaic";
-    if (mode == "mosaic") return "multiout";
+    if (mode == "mosaic") return "timeline";
+    if (mode == "timeline") return "multiout";
     return "sequence";
   }
 
@@ -316,7 +341,7 @@
       selectOnlyCue(deck, groupIndex);
       return;
     }
-    if (mode == "layers" || mode == "mosaic") {
+    if (mode == "layers" || mode == "mosaic" || mode == "timeline") {
       takeGroupLayers(deckIndex, groupIndex, children, autoplay, useTransition, suppressIncomingFadeIn);
       return;
     }
@@ -375,7 +400,16 @@
     const std::vector<SDL_FRect> slots = mosaic ? mosaicSlots(layout, std::min(count, kMaxGroupLayers))
                                                 : std::vector<SDL_FRect> {};
     const int shown = std::min({count, kMaxGroupLayers, mosaic ? static_cast<int>(slots.size()) : kMaxGroupLayers});
+    // TIMELINE: like LAYERS, each cue from its own start; a later one waits
+    // in timelinePending for serviceLanes.
+    const bool timeline = group.groupMode == "timeline";
+    const Uint64 goMs = SDL_GetTicks();
     for (int n = 0; n < shown; ++n) {
+      const Cue& child = deck.cues[static_cast<std::size_t>(children[static_cast<std::size_t>(n)])];
+      if (timeline && child.groupStartSeconds > 0.0005) {
+        runtime.timelinePending.push_back({child.id, n, goMs + static_cast<Uint64>(std::llround(child.groupStartSeconds * 1000.0))});
+        continue;
+      }
       const int key = freeLayerKey(deckIndex);
       if (key < 0) break;
       selectOnlyCue(deck, children[static_cast<std::size_t>(n)]);
@@ -400,6 +434,219 @@
     refreshOutputSoundLists();
     notifyTallyStateChange();
     selectOnlyCue(deck, groupIndex);
+  }
+
+  // A TIMELINE cue's start has come (serviceLanes): taken into a group
+  // layer of its own, as LAYERS takes one at GO. The operator's selection
+  // and focus are left as they were.
+  void launchTimelineCue(int deckIndex, const std::string& cueId, int voice) {
+    Deck& deck = project_.decks[static_cast<std::size_t>(deckIndex)];
+    int childIndex = -1;
+    for (int i = 0; i < static_cast<int>(deck.cues.size()); ++i) {
+      if (deck.cues[static_cast<std::size_t>(i)].id == cueId) childIndex = i;
+    }
+    if (childIndex < 0) return;   // deleted since the GO
+    const int key = freeLayerKey(deckIndex);
+    if (key < 0) return;
+    const int keepSelected = deck.selectedIndex;
+    const std::vector<int> keepSelection = deck.selectedIndices;
+    const int previousFocus = project_.focusedDeckIndex;
+    project_.focusedDeckIndex = deckIndex;
+    selectOnlyCue(deck, childIndex);
+    takeIntoLane(deckIndex, key, true, false, false, false);
+    markGroupLaneEnds(deckIndex, key);
+    if (DeckRuntime::Lane* lane = laneFor(deckIndex, key)) {
+      lane->voice = voice;
+      lane->slot = SDL_FRect {0.0f, 0.0f, 1.0f, 1.0f};
+    }
+    project_.focusedDeckIndex = previousFocus;
+    deck.selectedIndex = keepSelected;
+    deck.selectedIndices = keepSelection;
+    if (deckIndex == project_.focusedDeckIndex) onSelectionChanged();
+    // The order goes on after the GROUP, not after this cue.
+    DeckRuntime& runtime = deckRuntimes_[static_cast<std::size_t>(deckIndex)];
+    const int groupIndex = groupIndexOf(deck, deck.cues[static_cast<std::size_t>(childIndex)].groupId);
+    if (groupIndex >= 0) {
+      runtime.orderIndex = groupIndex;
+      runtime.orderCueId = deck.cues[static_cast<std::size_t>(groupIndex)].id;
+    }
+    refreshOutputSoundLists();
+  }
+
+  // The cue whose start the "starts at" row and its steppers change: the bar
+  // picked in a TIMELINE group's section, or the selected cue when it is in
+  // a TIMELINE group. -1 when there is none.
+  int timelineStartTarget() const {
+    const Deck& deck = focusedDeck();
+    if (deck.selectedIndex < 0 || deck.selectedIndex >= static_cast<int>(deck.cues.size())) return -1;
+    const Cue& sel = deck.cues[static_cast<std::size_t>(deck.selectedIndex)];
+    if (cueIsGroup(sel)) {
+      if (sel.groupMode != "timeline") return -1;
+      for (const int i : groupChildren(deck, deck.selectedIndex)) {
+        if (deck.cues[static_cast<std::size_t>(i)].id == timelinePickedId_) return i;
+      }
+      const std::vector<int> children = groupChildren(deck, deck.selectedIndex);
+      return children.empty() ? -1 : children.front();
+    }
+    const int group = groupIndexOf(deck, sel.groupId);
+    if (group < 0 || deck.cues[static_cast<std::size_t>(group)].groupMode != "timeline") return -1;
+    return deck.selectedIndex;
+  }
+
+  // Snapped to a tenth, never before the GO. `undoable` is false during a
+  // drag, which took its one undo step when it grabbed the bar.
+  void setTimelineStart(int deckIndex, int cueIndex, double seconds, bool undoable = true) {
+    Cue& cue = project_.decks[static_cast<std::size_t>(deckIndex)].cues[static_cast<std::size_t>(cueIndex)];
+    const double snapped = std::clamp(std::round(seconds * 10.0) / 10.0, 0.0, 3600.0);
+    if (std::abs(cue.groupStartSeconds - snapped) < 0.0001) return;
+    if (undoable) pushUndoSnapshot();
+    cue.groupStartSeconds = snapped;
+    cueRowDisplayCache_.clear();
+    markProjectDirty();
+  }
+
+  static std::string timelineStartText(double seconds) {
+    std::ostringstream o;
+    o << std::fixed << std::setprecision(1) << seconds << " s";
+    return o.str();
+  }
+
+  // THE EDITOR (GROUP section of a TIMELINE group): a ruler, a bar per cue
+  // (where it starts, how long it is; a cue that holds runs to the end of
+  // the ruler), and "starts at" for the picked bar. Returns the y below it.
+  int drawTimelineEditor(const InspectorCtx& ix, int y, int groupIndex) {
+    const Deck& deck = focusedDeck();
+    const std::vector<int> children = groupChildren(deck, groupIndex);
+    if (children.empty()) return y;
+    const int left = ix.ctrl.x + ix.inset;
+    const int width = ix.ctrlW - 2 * ix.inset;
+    const int nameW = width * 3 / 10;
+    const int barX = left + nameW + uiScaled(4);
+    const int barW = std::max(uiScaled(40), left + width - barX);
+    // The scale: the group's end and a tenth more, frozen while a bar is dragged.
+    double total = 0.0;
+    if (timelineDragActive_ && timelineSecondsPerPx_ > 0.0) {
+      total = timelineSecondsPerPx_ * barW;
+    } else {
+      for (const int i : children) {
+        const Cue& c = deck.cues[static_cast<std::size_t>(i)];
+        const double length = cueLengthSeconds(c);
+        total = std::max(total, c.groupStartSeconds + (length > 0.0 ? length : 1.0));
+      }
+      total = std::max(1.0, total * 1.1);
+    }
+    timelineRulerSecondsPerPx_ = total / barW;
+    // The ruler: a tick every 0.5, 1, 2, 5 ... seconds, at most five.
+    static constexpr double kSteps[] = {0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1800};
+    double step = kSteps[sizeof(kSteps) / sizeof(kSteps[0]) - 1];
+    for (const double s : kSteps) {
+      if (total / s <= 5.0) {
+        step = s;
+        break;
+      }
+    }
+    const int lineH = textLineHeight(ix.labelFont);
+    for (double t = 0.0; t <= total + 0.0001; t += step) {
+      const int tx = barX + static_cast<int>(std::lround(t / total * barW));
+      Primitives::fillRect(controlRenderer_, SDL_Rect {tx, y + lineH, 1, uiScaled(4)}, pal.fgSoft);
+      std::ostringstream label;
+      label << t << "s";
+      // A label that would run past the ruler's end is left off; its tick stays.
+      const int labelW = measuredTextWidth(ix.labelFont, label.str());
+      if (tx + uiScaled(2) + labelW <= barX + barW) {
+        drawTextSafe(controlRenderer_, ix.labelFont, SDL_Rect {tx + uiScaled(2), y, labelW + uiScaled(2), lineH},
+                     label.str(), pal.fgSoft);
+      }
+    }
+    Primitives::fillRect(controlRenderer_, SDL_Rect {barX, y + lineH + uiScaled(4), barW, 1}, pal.fgSoft);
+    y += lineH + uiScaled(8);
+    const int target = timelineStartTarget();
+    for (std::size_t k = 0; k < children.size(); ++k) {
+      const int ci = children[k];
+      const Cue& c = deck.cues[static_cast<std::size_t>(ci)];
+      const double length = cueLengthSeconds(c);
+      const int x0 = barX + static_cast<int>(std::lround(std::min(c.groupStartSeconds, total) / total * barW));
+      const int x1 = length > 0.0
+        ? barX + static_cast<int>(std::lround(std::min(c.groupStartSeconds + length, total) / total * barW))
+        : barX + barW;   // it holds: on to the end
+      const SDL_Rect bar {x0, y, std::max(uiScaled(6), x1 - x0), ix.rowH};
+      const bool picked = ci == target;
+      drawTextSafe(controlRenderer_, ix.labelFont, SDL_Rect {left, y, nameW, ix.rowH},
+                   std::to_string(k + 1) + " " + c.name, pal.fg);
+      Primitives::fillRect(controlRenderer_, bar, picked ? pal.deep : pal.light);
+      Primitives::strokeRect(controlRenderer_, bar, pal.dark);
+      quickButtons_.push_back({bar, QuickAction::CueGroupTimelineBar,
+                               "Drag to move when this cue starts. Pick it to type its start below", ci});
+      y += ix.rowH + uiScaled(4);
+    }
+    if (target >= 0) {
+      inspDrawQuickRow(ix, y, "starts at", QuickAction::CueGroupStartDec,
+                       timelineStartText(deck.cues[static_cast<std::size_t>(target)].groupStartSeconds),
+                       QuickAction::CueGroupStartInc, QuickAction::ToggleLoop, false, false,
+                       "When this cue starts, in seconds after the group's GO. Click to type it",
+                       true, QuickAction::CueGroupStartEdit);
+      y += ix.rowStep;
+    }
+    return y;
+  }
+
+  // A press on a bar (app_input.ipp, before the button list): pick it, and
+  // take hold of it at the scale it was drawn at.
+  void beginTimelineDrag(int cueIndex, int x) {
+    const Deck& deck = focusedDeck();
+    if (cueIndex < 0 || cueIndex >= static_cast<int>(deck.cues.size())) return;
+    const Cue& c = deck.cues[static_cast<std::size_t>(cueIndex)];
+    timelinePickedId_ = c.id;
+    timelineDragActive_ = true;
+    timelineDragId_ = c.id;
+    timelineGrabX_ = x;
+    timelineGrabStart_ = c.groupStartSeconds;
+    timelineSecondsPerPx_ = timelineRulerSecondsPerPx_;
+    timelineDragPushed_ = false;
+  }
+
+  void moveTimelineDrag(int x) {
+    const int deckIndex = project_.focusedDeckIndex;
+    const Deck& deck = focusedDeck();
+    int cueIndex = -1;
+    for (int i = 0; i < static_cast<int>(deck.cues.size()); ++i) {
+      if (deck.cues[static_cast<std::size_t>(i)].id == timelineDragId_) cueIndex = i;
+    }
+    if (cueIndex < 0) {
+      timelineDragActive_ = false;
+      return;
+    }
+    const double seconds = timelineGrabStart_ + (x - timelineGrabX_) * timelineSecondsPerPx_;
+    const double snapped = std::clamp(std::round(seconds * 10.0) / 10.0, 0.0, 3600.0);
+    if (std::abs(snapped - deck.cues[static_cast<std::size_t>(cueIndex)].groupStartSeconds) < 0.0001) return;
+    if (!timelineDragPushed_) {
+      pushUndoSnapshot(true);
+      timelineDragPushed_ = true;
+    }
+    setTimelineStart(deckIndex, cueIndex, snapped, false);
+  }
+
+  void editTimelineStart() {
+    const int target = timelineStartTarget();
+    if (target < 0) return;
+    const int deckIndex = project_.focusedDeckIndex;
+    const std::string id = focusedDeck().cues[static_cast<std::size_t>(target)].id;
+    std::ostringstream current;
+    current << focusedDeck().cues[static_cast<std::size_t>(target)].groupStartSeconds;
+    openInlineTextEditor("group_start", "Starts at", "Seconds after the group's GO", current.str(),
+      [this, deckIndex, id](const std::string& value) {
+        if (deckIndex >= static_cast<int>(project_.decks.size())) return;
+        const Deck& d = project_.decks[static_cast<std::size_t>(deckIndex)];
+        for (int i = 0; i < static_cast<int>(d.cues.size()); ++i) {
+          if (d.cues[static_cast<std::size_t>(i)].id != id) continue;
+          try {
+            setTimelineStart(deckIndex, i, std::stod(value));
+          } catch (...) {
+            triggerToast("starts at: a number of seconds", ToastKind::Warning, kToastReadableMs);
+          }
+          return;
+        }
+      });
   }
 
   // A group in lanes (LAYERS, MOSAIC, MULTI-OUT) has ended: every cue of it
@@ -474,13 +721,31 @@
     }
     if (sub == "MODE") {
       const std::string mode = parts.size() > 2 ? toUpper(parts[2]) : std::string();
-      if (mode != "SEQUENCE" && mode != "LAYERS" && mode != "MOSAIC" && mode != "MULTIOUT") {
-        failRemoteCommand("CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT");
+      if (mode != "SEQUENCE" && mode != "LAYERS" && mode != "MOSAIC" && mode != "TIMELINE" && mode != "MULTIOUT") {
+        failRemoteCommand("CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT");
         return;
       }
       std::string token = mode;
       for (char& c : token) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
       setGroupMode(deckIndex, group, token);
+    } else if (sub == "START") {
+      // START <seconds>: the selected cue's start in its TIMELINE group.
+      const Cue& sel = deck.cues[static_cast<std::size_t>(deck.selectedIndex)];
+      if (cueIsGroup(sel) || deck.cues[static_cast<std::size_t>(group)].groupMode != "timeline") {
+        failRemoteCommand("CUEGROUP START: select a cue in a TIMELINE group");
+        return;
+      }
+      double seconds = -1.0;
+      try {
+        seconds = parts.size() > 2 ? std::stod(parts[2]) : -1.0;
+      } catch (...) {
+        seconds = -1.0;
+      }
+      if (seconds < 0.0 || seconds > 3600.0) {
+        failRemoteCommand("CUEGROUP START: seconds from 0 to 3600");
+        return;
+      }
+      setTimelineStart(deckIndex, deck.selectedIndex, seconds);
     } else if (sub == "LAYOUT") {
       const std::string layout = parts.size() > 2 ? toUpper(parts[2]) : std::string();
       if (layout != "GRID" && layout != "2UP" && layout != "7030" && layout != "QUAD") {
@@ -491,15 +756,21 @@
     } else if (sub == "FOLD" || sub == "OPEN") {
       setGroupFolded(deckIndex, group, sub == "FOLD");
     } else if (sub != "STATUS") {
-      failRemoteCommand("CUEGROUP: STATUS | MAKE | UNGROUP | MODE SEQUENCE|LAYERS|MOSAIC|MULTIOUT | LAYOUT GRID|2UP|7030|QUAD | FOLD | OPEN");
+      failRemoteCommand("CUEGROUP: STATUS | MAKE | UNGROUP | MODE SEQUENCE|LAYERS|MOSAIC|TIMELINE|MULTIOUT | LAYOUT GRID|2UP|7030|QUAD | START <seconds> | FOLD | OPEN");
       return;
     }
     const Cue& g = deck.cues[static_cast<std::size_t>(group)];
-    std::string list;
-    for (const int i : groupChildren(deck, group)) list += (list.empty() ? "" : ",") + std::to_string(i + 1);
+    std::string list, starts;
+    for (const int i : groupChildren(deck, group)) {
+      list += (list.empty() ? "" : ",") + std::to_string(i + 1);
+      std::ostringstream s;
+      s << deck.cues[static_cast<std::size_t>(i)].groupStartSeconds;
+      starts += (starts.empty() ? "" : ",") + s.str();
+    }
     int leaving = 0;
     const std::string layers = layerStatusField(deckIndex, &leaving);
     remoteCommandDetail_ = "group " + std::to_string(group + 1) + " mode=" + g.groupMode + " cues=" + list +
                            " folded=" + (collapsedGroups_.count(g.id) ? "1" : "0") + " layout=" + mosaicLayoutOf(g) +
-                           " layers=" + layers + " leaving=" + std::to_string(leaving);
+                           " layers=" + layers + " leaving=" + std::to_string(leaving) + " starts=" + starts +
+                           " waiting=" + std::to_string(deckRuntimes_[static_cast<std::size_t>(deckIndex)].timelinePending.size());
   }

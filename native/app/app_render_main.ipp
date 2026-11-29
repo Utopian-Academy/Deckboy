@@ -6858,8 +6858,10 @@
         const int groupIndex = focusedDeck().selectedIndex;
         drawChoiceRow(grY, "plays", groupModeLabel(selectedCue->groupMode), QuickAction::CueGroupModeCycle,
                       "SEQUENCE: its cues in order. LAYERS: all at once, one over another, cue 1 on top. "
-                      "MOSAIC: all at once, side by side. MULTI-OUT: cue 1 on output 1, cue 2 on output 2");
+                      "MOSAIC: all at once, side by side. TIMELINE: each at its own start, one over another. "
+                      "MULTI-OUT: cue 1 on output 1, cue 2 on output 2");
         grY += kInspectorRowStep;
+        if (selectedCue->groupMode == "timeline") grY = drawTimelineEditor(ix, grY, groupIndex);
         if (selectedCue->groupMode == "mosaic") {
           drawChoiceRow(grY, "layout", mosaicLayoutLabel(mosaicLayoutOf(*selectedCue)), QuickAction::CueGroupLayoutCycle,
                         "GRID: rows and columns for any number. 2-UP: two side by side. 70/30: one big, one small. QUAD: four");
@@ -6870,6 +6872,22 @@
         grY += kInspectorRowStep;
       }
       finishInspectorSection(grSection, grY);
+    }
+    // A cue IN a TIMELINE group: when it starts (the group's editor sets it too).
+    if (selectedCue && !selectedCue->groupId.empty() && timelineStartTarget() >= 0) {
+      int gsY = inspectorSectionBottomMax_ + kInspectorSectionGap;
+      auto gsSection = beginInspectorSection(gsY, "GROUP", cueSectionGroupOpen_,
+                                             QuickAction::CueSectionGroupToggle,
+                                             "Collapse/expand when this cue starts in its group");
+      gsY = gsSection.bodyStartY;
+      if (cueSectionGroupOpen_) {
+        drawQuickRow(gsY, "starts at", QuickAction::CueGroupStartDec, timelineStartText(selectedCue->groupStartSeconds),
+                     QuickAction::CueGroupStartInc, QuickAction::ToggleLoop, false, false,
+                     "When this cue starts, in seconds after the group's GO. Click to type it",
+                     true, QuickAction::CueGroupStartEdit);
+        gsY += kInspectorRowStep;
+      }
+      finishInspectorSection(gsSection, gsY);
     }
     // OUTPUT, on every cue that puts a picture on air (competitor gap #2):
     // ALL, or one output, where it plays in a lane of its own.

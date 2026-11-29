@@ -5515,3 +5515,11 @@ CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 noma Q
 this group has {1} cues: it plays the first {2}	leli qembu linama-cue angu-{1}: lidlala angu-{2} okuqala
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC noma MULTIOUT
 this group has {1} cues and {2} places: the rest are not shown	leli qembu linama-cue angu-{1} nezindawo ezingu-{2}: amanye awaboniswa
+Starts at	Iqala ngesikhathi
+starts at	iqala ngesikhathi
+Seconds after the group's GO	Imizuzwana ngemuva kwe-GO yeqembu
+starts at: a number of seconds	iqala ngesikhathi: inombolo yemizuzwana
+CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: imizuzwana kusuka ku-0 kuya ku-3600
+CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: khetha i-cue eqenjini le-TIMELINE
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE noma MULTIOUT
+When this cue starts, in seconds after the group's GO. Click to type it	Lapho le cue iqala khona, ngemizuzwana ngemuva kwe-GO yeqembu. Chofoza ukuze uthayiphe

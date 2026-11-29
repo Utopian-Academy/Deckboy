@@ -5489,3 +5489,11 @@ CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 a i ʻ
 this group has {1} cues: it plays the first {2}	he {1} cue ko kēia pūʻulu: hoʻokani ia i nā {2} mua
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC a i ʻole MULTIOUT
 this group has {1} cues and {2} places: the rest are not shown	he {1} cue a me {2} wahi ko kēia pūʻulu: ʻaʻole i hōʻike ʻia ke koena
+Starts at	Hoʻomaka ma
+starts at	hoʻomaka ma
+Seconds after the group's GO	Nā kekona ma hope o ka GO o ka pūʻulu
+starts at: a number of seconds	hoʻomaka ma: he helu kekona
+CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: nā kekona mai 0 a i 3600
+CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: koho i cue ma kekahi pūʻulu TIMELINE
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE a i ʻole MULTIOUT
+When this cue starts, in seconds after the group's GO. Click to type it	Ka manawa e hoʻomaka ai kēia cue, ma nā kekona ma hope o ka GO o ka pūʻulu. Kaomi e kikokiko

@@ -5511,3 +5511,11 @@ CUEGROUP LAYOUT: GRID, 2UP, 7030 or QUAD	CUEGROUP LAYOUT: GRID, 2UP, 7030 neɣ Q
 this group has {1} cues: it plays the first {2}	agraw-agi yesɛa {1} n cue: yettwaurar {2} imezwura
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC neɣ MULTIOUT
 this group has {1} cues and {2} places: the rest are not shown	agraw-agi yesɛa {1} n cue d {2} n yimukan: ayen nniḍen ur d-yettwaskan ara
+Starts at	Yettebdu deg
+starts at	yettebdu deg
+Seconds after the group's GO	Tasinin deffir GO n ugraw
+starts at: a number of seconds	yettebdu deg: amḍan n tasinin
+CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: tasinin seg 0 ar 3600
+CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: fren cue deg ugraw TIMELINE
+CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE neɣ MULTIOUT
+When this cue starts, in seconds after the group's GO. Click to type it	Melmi ara yebdu cue-agi, s tasinin deffir GO n ugraw. Sit i tira-s

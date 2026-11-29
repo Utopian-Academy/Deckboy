@@ -1894,6 +1894,8 @@ struct Cue {
   // On a cue IN a group: the group cue's id. The children sit directly under
   // their group in the list; GO steps the group, never a child.
   std::string groupId;
+  // On a cue in a TIMELINE group: when it starts, seconds after the group's GO.
+  double groupStartSeconds = 0.0;
   std::string notes;                      // free-form operator notes shown in inspector
   std::string cueNumber;                  // traditional show cue number (e.g. "Q1.5")
   std::string subtitlePath;               // path to external .srt file (empty = use embedded)
@@ -4187,7 +4189,9 @@ enum class QuickAction {
   CueOutputDec, CueOutputInc, CueSectionOutputToggle,
   // A GROUP's mode and its section (appended: remote QUICK ids must not move).
   CueGroupModeCycle, CueSectionGroupToggle,
-  CueGroupLayoutCycle
+  CueGroupLayoutCycle,
+  // A TIMELINE group's editor: a bar (param = its cue), its start's steppers.
+  CueGroupTimelineBar, CueGroupStartDec, CueGroupStartInc, CueGroupStartEdit
 };
 
 // ---------------------------------------------------------------------------
