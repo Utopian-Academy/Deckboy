@@ -782,6 +782,14 @@
     one(deck.standbyIndex);
     many(deck.selectedIndices);
     many(deck.overlayActiveIndices);
+    // A LANE's cue (one output per cue) and the running order's place move
+    // with the cues too. A lane whose cue is removed goes black (no cue to
+    // draw) until STOP or a cue for ALL, as a removed cue on air stops.
+    if (deckIndex < static_cast<int>(deckRuntimes_.size())) {
+      DeckRuntime& runtime = deckRuntimes_[static_cast<std::size_t>(deckIndex)];
+      one(runtime.orderIndex);
+      for (auto& entry : runtime.lanes) one(entry.second.cueIndex);
+    }
     if (deckIndex < static_cast<int>(deckPendingTakes_.size()) &&
         deckPendingTakes_[deckIndex].armed) {
       const int moved = map(deckPendingTakes_[deckIndex].cueIndex);

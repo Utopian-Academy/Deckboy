@@ -42,8 +42,18 @@
     if (project_.decks.empty()) return deck.activeIndex;
     const std::ptrdiff_t d = &deck - project_.decks.data();
     if (d < 0 || d >= static_cast<std::ptrdiff_t>(deckRuntimes_.size())) return deck.activeIndex;
-    const int order = deckRuntimes_[static_cast<std::size_t>(d)].orderIndex;
-    return order >= 0 && order < static_cast<int>(deck.cues.size()) ? order : deck.activeIndex;
+    const DeckRuntime& runtime = deckRuntimes_[static_cast<std::size_t>(d)];
+    const int count = static_cast<int>(deck.cues.size());
+    if (runtime.orderIndex < 0) return deck.activeIndex;
+    if (runtime.orderIndex < count &&
+        deck.cues[static_cast<std::size_t>(runtime.orderIndex)].id == runtime.orderCueId) {
+      return runtime.orderIndex;
+    }
+    // Found again by id (an undo replaced the list); gone: the cue on air.
+    for (int i = 0; i < count; ++i) {
+      if (deck.cues[static_cast<std::size_t>(i)].id == runtime.orderCueId) return i;
+    }
+    return deck.activeIndex;
   }
 
   bool deckHasLanes(int deckIndex) const {
@@ -56,9 +66,11 @@
 
   // The output whose lane plays this cue now, or -1.
   int laneOutputPlaying(int deckIndex, int cueIndex) const {
-    if (deckIndex < 0 || deckIndex >= static_cast<int>(deckRuntimes_.size())) return -1;
+    if (deckIndex < 0 || deckIndex >= static_cast<int>(deckRuntimes_.size()) ||
+        deckIndex >= static_cast<int>(project_.decks.size())) return -1;
+    const Deck& deck = project_.decks[static_cast<std::size_t>(deckIndex)];
     for (const auto& entry : deckRuntimes_[static_cast<std::size_t>(deckIndex)].lanes) {
-      if (entry.second.rt && entry.second.cueIndex == cueIndex) return entry.first;
+      if (entry.second.rt && laneCueIndexNow(deck, entry.second) == cueIndex) return entry.first;
     }
     return -1;
   }
@@ -153,12 +165,15 @@
     DeckRuntime& parent = deckRuntimes_[static_cast<std::size_t>(deckIndex)];
     const int savedActive = deck.activeIndex;
     parent.orderIndex = deck.selectedIndex;   // the order goes on from here, set before any continue is armed
+    parent.orderCueId = deck.cues[static_cast<std::size_t>(deck.selectedIndex)].id;
     swapRuntimePlayback(parent, *lane->rt);
     deck.activeIndex = lane->cueIndex;
     inLaneTake_ = true;
     takeSelected(autoplay, useTransition, suppressIncomingFadeIn, honourPreWait);
     inLaneTake_ = false;
     lane->cueIndex = deck.activeIndex;
+    lane->cueId = lane->cueIndex >= 0 && lane->cueIndex < static_cast<int>(deck.cues.size())
+      ? deck.cues[static_cast<std::size_t>(lane->cueIndex)].id : std::string();
     deck.activeIndex = savedActive;
     swapRuntimePlayback(parent, *lane->rt);
   }
@@ -212,7 +227,9 @@
     for (const auto& entry : deckRuntimes_[static_cast<std::size_t>(deckIndex)].lanes) {
       if (!entry.second.rt) continue;
       if (!out.empty()) out += ',';
-      out += std::to_string(entry.first + 1) + ":" + std::to_string(entry.second.cueIndex + 1);
+      const int cue = deckIndex < static_cast<int>(project_.decks.size())
+        ? laneCueIndexNow(project_.decks[static_cast<std::size_t>(deckIndex)], entry.second) : -1;
+      out += std::to_string(entry.first + 1) + ":" + std::to_string(cue + 1);
     }
     return out;
   }

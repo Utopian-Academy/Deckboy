@@ -168,6 +168,30 @@ def main():
               "frame time with a lane no worse than 1 ms (%s -> %s ms)" % (
                   "%.2f" % base_ms if base_ms else "?", "%.2f" % lane_ms if lane_ms else "?"))
 
+        # 2b. The lane follows its cue when the list changes under it: a
+        # heading inserted above everything moves it to 4; deleting the
+        # heading moves it back to 3 (remapped); UNDO of the delete brings the
+        # whole earlier list back without a remap, and the lane finds its cue
+        # by id at 4 again.
+        send(port, "SELECT 1")
+        send(port, "SEPARATOR ABOVE top")
+        time.sleep(0.3)
+        check(deck_field(port, "lanes") == "2:4" and colour(port, 2) == "green",
+              "a cue inserted above: the lane's cue is now 4, still green", (deck_field(port, "lanes"), colour(port, 2)))
+        send(port, "SELECT 1")
+        reply = send(port, "DELETE")
+        time.sleep(0.3)
+        check(reply.startswith("OK") and deck_field(port, "lanes") == "2:3" and colour(port, 2) == "green",
+              "the heading deleted: back to 3, still green", (reply, deck_field(port, "lanes"), colour(port, 2)))
+        send(port, "UNDO")
+        time.sleep(0.5)
+        check(deck_field(port, "lanes") == "2:4" and colour(port, 2) == "green",
+              "UNDO of the delete: the lane finds its cue by id at 4", (deck_field(port, "lanes"), colour(port, 2)))
+        send(port, "SELECT 1")
+        send(port, "DELETE")
+        time.sleep(0.3)
+        send(port, "SELECT 3")
+
         # 3. The order goes on from the last cue taken: SKIP takes cue 4.
         send(port, "SKIP")
         a, b = settle(port, 1, "blue"), settle(port, 2, "blue")

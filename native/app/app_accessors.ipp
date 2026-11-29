@@ -115,14 +115,30 @@
     return (it == lanes.end() || !it->second.rt) ? nullptr : &it->second;
   }
 
+  // Where a lane's cue is in its playlist now: its index while that still
+  // holds the same cue, else found again by id (an undo replaces the whole
+  // cue list without remapping), else -1.
+  int laneCueIndexNow(const Deck& deck, const DeckRuntime::Lane& lane) const {
+    const int count = static_cast<int>(deck.cues.size());
+    if (lane.cueIndex >= 0 && lane.cueIndex < count &&
+        (lane.cueId.empty() || deck.cues[static_cast<std::size_t>(lane.cueIndex)].id == lane.cueId)) {
+      return lane.cueIndex;
+    }
+    if (lane.cueId.empty()) return -1;
+    for (int i = 0; i < count; ++i) {
+      if (deck.cues[static_cast<std::size_t>(i)].id == lane.cueId) return i;
+    }
+    return -1;
+  }
+
   // The cue a lane plays, or nullptr when it is empty.
   const Cue* laneCuePtr(int laneIndex) const {
     const int deckIndex = laneParentDeck(laneIndex);
     const DeckRuntime::Lane* lane = laneFor(deckIndex, laneOutputOf(laneIndex));
     if (!lane || deckIndex >= static_cast<int>(project_.decks.size())) return nullptr;
     const Deck& deck = project_.decks[static_cast<std::size_t>(deckIndex)];
-    if (lane->cueIndex < 0 || lane->cueIndex >= static_cast<int>(deck.cues.size())) return nullptr;
-    return &deck.cues[static_cast<std::size_t>(lane->cueIndex)];
+    const int index = laneCueIndexNow(deck, *lane);
+    return index < 0 ? nullptr : &deck.cues[static_cast<std::size_t>(index)];
   }
 
   DeckRuntime* runtimeForDeck(int deckIndex) {

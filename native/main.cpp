@@ -1861,12 +1861,14 @@ struct DeckRuntime {
   struct Lane {
     std::unique_ptr<DeckRuntime> rt;
     int cueIndex = -1;
+    std::string cueId;   // the same cue by id: an undo swaps the cue list without remapping
   };
   std::map<int, Lane> lanes;
   // The running order's place: the last cue taken on ANY output, when that
   // was a lane's (James: the order goes on from the last cue taken). -1: the
   // playlist's own cue on air, which is every show with no lanes.
   int orderIndex = -1;
+  std::string orderCueId;   // the same cue by id: an undo swaps the cue list without remapping
   // When to next re-apply the hide-scrollbars rule, and when to stop bothering.
   Uint64 browserScrollbarNextMs = 0;
   Uint64 browserScrollbarUntilMs = 0;
