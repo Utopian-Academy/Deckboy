@@ -625,6 +625,11 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_group_cues.py --exe ./build/Deckboy
 
+      # Every add is undoable: each add verb, a drop, a watch folder's arrival.
+      - name: Undo of every add
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_undo_add.py --exe ./build/Deckboy
+
       # Removing playlist 2 of 4 while all play: only it stops, the others
       # carry on (playheads, names, the output on playlist 4, a recording's
       # sound with no gap), and UNDO/REDO do the same.
@@ -1867,6 +1872,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "one output per cue failed" }
           python tools/check_group_cues.py --exe build/Release/Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "group cues failed" }
+          python tools/check_undo_add.py --exe build/Release/Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "undo of every add failed" }
           python tools/check_audio_patch.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "named outputs and the patch failed" }
           python tools/check_tape_speed.py --exe build\Release\Deckboy.exe

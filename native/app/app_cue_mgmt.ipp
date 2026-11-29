@@ -2404,6 +2404,7 @@
     cue.hasAudio = true;
     Deck& deck = focusedDeckMutable();
     applyDeckDefaultsToCue(cue, deck);
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.push_back(cue);
     deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
     deck.selectedIndices.clear();   // the new cue alone
@@ -2455,6 +2456,7 @@
     cue.color = SDL_Color {72, 130, 180, 255};
     Deck& deck = focusedDeckMutable();
     applyDeckDefaultsToCue(cue, deck);
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.push_back(cue);
     deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
     deck.selectedIndices.clear();   // the new cue alone
@@ -2583,6 +2585,7 @@
     cue.color = SDL_Color {180, 72, 72, 255};
     Deck& deck = focusedDeckMutable();
     applyDeckDefaultsToCue(cue, deck);
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.push_back(cue);
     deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
     deck.selectedIndices.clear();   // the new cue alone
@@ -2620,6 +2623,7 @@
     cue.color = SDL_Color {72, 120, 190, 255};
     Deck& deck = focusedDeckMutable();
     applyDeckDefaultsToCue(cue, deck);
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.push_back(cue);
     deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
     deck.selectedIndices.clear();   // the new cue alone
@@ -2965,6 +2969,7 @@
     cue.color = SDL_Color {139, 172, 15, 255};
     Deck& deck = focusedDeckMutable();
     applyDeckDefaultsToCue(cue, deck);
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.push_back(cue);
     deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
     deck.selectedIndices.clear();   // the new cue alone
@@ -3426,6 +3431,7 @@
     cue.formatName = "graphic";
     Deck& deck = focusedDeckMutable();
     applyDeckDefaultsToCue(cue, deck);
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.push_back(cue);
     deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
     deck.selectedIndices.clear();   // the new cue alone
@@ -3488,6 +3494,7 @@
     cue.pauseOnLastFrame = true;
     cue.stillDurationSeconds = 0.0;
     cue.formatName = "overlay";
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.push_back(cue);
     deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
     deck.selectedIndices.clear();   // the new cue alone
@@ -3519,6 +3526,7 @@
     cue.path = "graphic://composite";
     cue.compositeBackgroundColor = SDL_Color {18, 24, 18, 255};
     applyCompositePresetToCue(cue, cue.compositeLayoutPreset.empty() ? "2up" : cue.compositeLayoutPreset);
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.push_back(cue);
     deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
     deck.selectedIndices.clear();   // the new cue alone
@@ -3914,6 +3922,7 @@
   void addVoiceCue(const std::string& text = "Hello. This is Deckboy.") {
     Cue cue = makeVoiceCue(text);
     Deck& deck = focusedDeckMutable();
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.push_back(cue);
     deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
     deck.selectedIndices.clear();   // the new cue alone
@@ -4480,6 +4489,7 @@
     cue.pauseOnLastFrame = true;
     cue.stillDurationSeconds = 0.0;
     cue.endAction = CueEndAction::Stop;
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.push_back(cue);
     deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
     deck.selectedIndices.clear();   // the new cue alone
@@ -4513,6 +4523,7 @@
     cue.name = "DMX " + std::to_string(deck.cues.size() + 1);
     cue.color = {130, 110, 40, 255};
     cue.formatName = "control";
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.push_back(cue);
     deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
     deck.selectedIndices.clear();   // the new cue alone
@@ -4529,6 +4540,7 @@
     cue.name = "Script " + std::to_string(deck.cues.size() + 1);
     cue.color = {100, 100, 60, 255};
     cue.formatName = "control";
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.push_back(cue);
     deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
     deck.selectedIndices.clear();   // the new cue alone
@@ -4545,6 +4557,7 @@
     cue.name = "Timecode " + std::to_string(deck.cues.size() + 1);
     cue.color = {60, 120, 90, 255};
     cue.formatName = "control";
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.push_back(cue);
     deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
     deck.selectedIndices.clear();   // the new cue alone
@@ -4561,6 +4574,7 @@
     cue.name = "Network " + std::to_string(deck.cues.size() + 1);
     cue.color = {60, 90, 120, 255};
     cue.formatName = "control";
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.push_back(cue);
     deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
     deck.selectedIndices.clear();   // the new cue alone
@@ -4577,6 +4591,7 @@
     cue.name = "MIDI " + std::to_string(deck.cues.size() + 1);
     cue.color = {120, 60, 90, 255};
     cue.formatName = "control";
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.push_back(cue);
     deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
     deck.selectedIndices.clear();   // the new cue alone
@@ -4593,6 +4608,7 @@
     cue.name = "Fade " + std::to_string(deck.cues.size() + 1);
     cue.color = {90, 60, 120, 255};
     cue.formatName = "control";
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.push_back(cue);
     deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
     deck.selectedIndices.clear();   // the new cue alone
@@ -4614,6 +4630,7 @@
     cue.formatName = "memo";
     const int at = deck.selectedIndex >= 0 ? deck.selectedIndex + 1
                                            : static_cast<int>(deck.cues.size());
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.insert(deck.cues.begin() + at, cue);
     remapDeckCueIndices(project_.focusedDeckIndex, [at](int index) {
       return index >= at ? index + 1 : index;
@@ -4640,6 +4657,7 @@
   void insertCueAt(int deckIndex, int at, Cue cue) {
     Deck& deck = project_.decks[static_cast<std::size_t>(deckIndex)];
     at = std::clamp(at, 0, static_cast<int>(deck.cues.size()));
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.insert(deck.cues.begin() + at, std::move(cue));
     remapDeckCueIndices(deckIndex, [at](int index) { return index >= at ? index + 1 : index; });
     deck.selectedIndex = at;
@@ -4726,6 +4744,7 @@
     cue.name = "Target " + std::to_string(deck.cues.size() + 1);
     cue.color = {30, 90, 120, 255};
     cue.formatName = "control";
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.push_back(cue);
     deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
     deck.selectedIndices.clear();   // the new cue alone
@@ -4751,6 +4770,7 @@
     cue.pauseOnLastFrame = true;
     cue.stillDurationSeconds = 0.0;
     cue.endAction = CueEndAction::Stop;
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.push_back(cue);
     deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
     deck.selectedIndices.clear();   // the new cue alone
@@ -4866,6 +4886,7 @@
     cue.pauseOnLastFrame = true;
     cue.stillDurationSeconds = 0.0;
     cue.endAction = CueEndAction::Stop;
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.push_back(cue);
     deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
     deck.selectedIndices.clear();   // the new cue alone
@@ -4904,6 +4925,7 @@
     // cut a word in half.
     cue.audioFadeInSeconds = 0.5f;
     cue.audioFadeOutSeconds = 1.0f;
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.push_back(cue);
     deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
     deck.selectedIndices.clear();   // the new cue alone
@@ -5210,6 +5232,7 @@
     // that was audibly playing. Reported from the trailer, where the music was
     // asked to run through Deckboy's own delay and reverb and came out dry.
     cue.hasAudio = true;
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.push_back(cue);
     deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
     deck.selectedIndices.clear();   // the new cue alone
@@ -5238,6 +5261,7 @@
     cue.pauseOnLastFrame = true;
     cue.stillDurationSeconds = 0.0;
     cue.endAction = CueEndAction::Stop;
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.push_back(cue);
     deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
     deck.selectedIndices.clear();   // the new cue alone
@@ -5295,6 +5319,7 @@
     cue.audioEnabled = (typeId == "pocket-test");
     // A SURF starts on a beach of its own.
     if (typeId == "surf") cue.surf.seed = static_cast<std::uint32_t>(SDL_GetTicksNS() * 2654435761ull) | 1u;
+    pushUndoSnapshot();   // every add is undoable
     deck.cues.push_back(cue);
     deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
     deck.selectedIndices.clear();   // the new cue alone
@@ -6590,6 +6615,9 @@
         }
       }
       const bool midiFile = placeholder.kind == CueKind::MidiFile;
+      // One undo step for the whole import, as for every add (and a watch
+      // folder's arrivals: their own step, so UNDO never takes an edit with them).
+      if (addedCount == 0) pushUndoSnapshot();
       deck.cues.push_back(std::move(placeholder));
       changed = true;
       addedCount += 1;

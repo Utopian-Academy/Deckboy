@@ -2531,15 +2531,10 @@
         return;
       }
       if (sub == "NEW") {
-        Cue cue;
-        cue.kind = CueKind::Dmx;
-        cue.name = "DMX " + std::to_string(deck.cues.size() + 1);
-        deck.cues.push_back(cue);
-        deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
-        deck.selectedIndices.clear();   // the new cue alone
-        onSelectionChanged();
-        markProjectDirty();
-        remoteCommandDetail_ = "dmx cue " + std::to_string(deck.cues.size());
+        // The menu's own add (its colour, its undo step): this verb kept a copy
+        // of it that had neither (2026-11-29).
+        addDmxCue();
+        remoteCommandDetail_ = "dmx cue " + std::to_string(focusedDeck().cues.size());
         return;
       }
 
@@ -2734,15 +2729,10 @@
       const std::string sub = parts.size() > 1 ? toUpper(parts[1]) : std::string();
 
       if (sub == "NEW") {
-        Cue cue;
-        cue.kind = CueKind::Script;
-        cue.name = "Script " + std::to_string(deck.cues.size() + 1);
-        deck.cues.push_back(cue);
-        deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
-        deck.selectedIndices.clear();   // the new cue alone
-        onSelectionChanged();
-        markProjectDirty();
-        remoteCommandDetail_ = "script cue " + std::to_string(deck.cues.size());
+        // The menu's own add (its colour, its undo step): this verb kept a copy
+        // of it that had neither (2026-11-29).
+        addScriptCue();
+        remoteCommandDetail_ = "script cue " + std::to_string(focusedDeck().cues.size());
         return;
       }
 
@@ -2814,15 +2804,10 @@
       const std::string sub = parts.size() > 1 ? toUpper(parts[1]) : std::string();
 
       if (sub == "NEW") {
-        Cue cue;
-        cue.kind = CueKind::Timecode;
-        cue.name = "Timecode " + std::to_string(deck.cues.size() + 1);
-        deck.cues.push_back(cue);
-        deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
-        deck.selectedIndices.clear();   // the new cue alone
-        onSelectionChanged();
-        markProjectDirty();
-        remoteCommandDetail_ = "timecode cue " + std::to_string(deck.cues.size());
+        // The menu's own add (its colour, its undo step): this verb kept a copy
+        // of it that had neither (2026-11-29).
+        addTimecodeCue();
+        remoteCommandDetail_ = "timecode cue " + std::to_string(focusedDeck().cues.size());
         return;
       }
 
@@ -2903,15 +2888,10 @@
       const std::string sub = parts.size() > 1 ? toUpper(parts[1]) : std::string();
 
       if (sub == "NEW") {
-        Cue cue;
-        cue.kind = CueKind::Network;
-        cue.name = "Network " + std::to_string(deck.cues.size() + 1);
-        deck.cues.push_back(cue);
-        deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
-        deck.selectedIndices.clear();   // the new cue alone
-        onSelectionChanged();
-        markProjectDirty();
-        remoteCommandDetail_ = "network cue " + std::to_string(deck.cues.size());
+        // The menu's own add (its colour, its undo step): this verb kept a copy
+        // of it that had neither (2026-11-29).
+        addNetworkCue();
+        remoteCommandDetail_ = "network cue " + std::to_string(focusedDeck().cues.size());
         return;
       }
 
@@ -3041,15 +3021,10 @@
         return;
       }
       if (sub == "NEW") {
-        Cue cue;
-        cue.kind = CueKind::Midi;
-        cue.name = "MIDI " + std::to_string(deck.cues.size() + 1);
-        deck.cues.push_back(cue);
-        deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
-        deck.selectedIndices.clear();   // the new cue alone
-        onSelectionChanged();
-        markProjectDirty();
-        remoteCommandDetail_ = "midi cue " + std::to_string(deck.cues.size());
+        // The menu's own add (its colour, its undo step): this verb kept a copy
+        // of it that had neither (2026-11-29).
+        addMidiCue();
+        remoteCommandDetail_ = "midi cue " + std::to_string(focusedDeck().cues.size());
         return;
       }
 
@@ -3266,15 +3241,10 @@
       const std::string sub = parts.size() > 1 ? toUpper(parts[1]) : std::string();
 
       if (sub == "NEW") {
-        Cue cue;
-        cue.kind = CueKind::Fade;
-        cue.name = "Fade " + std::to_string(deck.cues.size() + 1);
-        deck.cues.push_back(cue);
-        deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
-        deck.selectedIndices.clear();   // the new cue alone
-        onSelectionChanged();
-        markProjectDirty();
-        remoteCommandDetail_ = "fade cue " + std::to_string(deck.cues.size());
+        // The menu's own add (its colour, its undo step): this verb kept a copy
+        // of it that had neither (2026-11-29).
+        addFadeCue();
+        remoteCommandDetail_ = "fade cue " + std::to_string(focusedDeck().cues.size());
         return;
       }
       if (sub == "RUNNING" || sub == "ACTIVE") {
@@ -3492,15 +3462,10 @@
       const std::string sub = parts.size() > 1 ? toUpper(parts[1]) : std::string();
 
       if (sub == "NEW") {
-        Cue cue;
-        cue.kind = CueKind::Target;
-        cue.name = "Target " + std::to_string(deck.cues.size() + 1);
-        deck.cues.push_back(cue);
-        deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
-        deck.selectedIndices.clear();   // the new cue alone
-        onSelectionChanged();
-        markProjectDirty();
-        remoteCommandDetail_ = "target cue " + std::to_string(deck.cues.size());
+        // The menu's own add (its colour, its undo step): this verb kept a copy
+        // of it that had neither (2026-11-29).
+        addTargetCue();
+        remoteCommandDetail_ = "target cue " + std::to_string(focusedDeck().cues.size());
         return;
       }
 
