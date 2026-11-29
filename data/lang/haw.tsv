@@ -5465,3 +5465,12 @@ wait: a number of seconds, more than 0	wait: he helu kekona, ʻoi aku ma mua o 0
 a heading in the running order, e.g. ACT 2	he poʻomanaʻo ma ke kaʻina holo, e laʻa MOKUNA 2
 WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <kekona, ʻoi aku ma mua o 0>
 seconds to wait, keeping the picture, before the next cue	kekona e kali ai, me ka mālama i ke kiʻi, ma mua o ka cue aʻe
+Crew pages	Nā ʻaoʻao poʻe hana
+Crew pages on: {1}	Nā ʻaoʻao poʻe hana ʻā: {1}
+Crew pages off: {1}	Nā ʻaoʻao poʻe hana pio: {1}
+could not play on {1}	ʻaʻole hiki ke hoʻokani ma {1}
+CREW: STATUS | ON | OFF	CREW: KŪLANA | ʻĀ | PIO
+CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: A PAU a i ʻole he puka mai 1 a i {1}
+crew pages need an 8+ character passphrase	pono nā ʻaoʻao poʻe hana i huaʻōlelo hūnā me 8+ huapalapala
+Crew pages waiting for the phone server: {1}	Ke kali nei nā ʻaoʻao poʻe hana i ke kikowaena kelepona: {1}
+CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: ʻaʻohe kiʻi o kēia cue e hoʻouna ai i hoʻokahi puka

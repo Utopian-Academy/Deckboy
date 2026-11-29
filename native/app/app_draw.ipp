@@ -1137,6 +1137,7 @@
       {QuickAction::CueSectionAudioToggle, &cueSectionAudioOpen_},
       {QuickAction::CueSectionMicToggle, &cueSectionMicOpen_},
       {QuickAction::CueSectionMaskToggle, &cueSectionMaskOpen_},
+      {QuickAction::CueSectionOutputToggle, &cueSectionOutputOpen_},
     };
   }
 

@@ -77,7 +77,59 @@
   }
 
 
+  // ── LANE INDICES (per-cue output, DeckRuntime::lanes) ─────────────────
+  //
+  // A lane is drawn, mixed and cached exactly like a playlist, under an index
+  // of its own just past the playlists': kMaxDecks + deck * kMaxOutputs +
+  // output (16..271). Every per-deck cache is keyed by int, and the audio
+  // ring grows a vector to the highest index pushed, so the numbers are kept
+  // small. Anything that reads the PLAYLIST's own data for an index reads it
+  // through laneParentDeck (deckData).
+  static constexpr int kLaneIndexBase = kMaxDecks;
+  static int laneIndexFor(int deckIndex, int outputIndex) {
+    return kLaneIndexBase + deckIndex * kMaxOutputs + outputIndex;
+  }
+  static bool isLaneIndex(int index) {
+    return index >= kLaneIndexBase && index < kLaneIndexBase + kMaxDecks * kMaxOutputs;
+  }
+  static int laneParentDeck(int index) {
+    return isLaneIndex(index) ? (index - kLaneIndexBase) / kMaxOutputs : index;
+  }
+  static int laneOutputOf(int index) {
+    return isLaneIndex(index) ? (index - kLaneIndexBase) % kMaxOutputs : -1;
+  }
+  const Deck& deckData(int index) const {
+    return project_.decks[static_cast<std::size_t>(laneParentDeck(index))];
+  }
+
+  DeckRuntime::Lane* laneFor(int deckIndex, int outputIndex) {
+    if (deckIndex < 0 || deckIndex >= static_cast<int>(deckRuntimes_.size())) return nullptr;
+    auto& lanes = deckRuntimes_[static_cast<std::size_t>(deckIndex)].lanes;
+    auto it = lanes.find(outputIndex);
+    return (it == lanes.end() || !it->second.rt) ? nullptr : &it->second;
+  }
+  const DeckRuntime::Lane* laneFor(int deckIndex, int outputIndex) const {
+    if (deckIndex < 0 || deckIndex >= static_cast<int>(deckRuntimes_.size())) return nullptr;
+    const auto& lanes = deckRuntimes_[static_cast<std::size_t>(deckIndex)].lanes;
+    auto it = lanes.find(outputIndex);
+    return (it == lanes.end() || !it->second.rt) ? nullptr : &it->second;
+  }
+
+  // The cue a lane plays, or nullptr when it is empty.
+  const Cue* laneCuePtr(int laneIndex) const {
+    const int deckIndex = laneParentDeck(laneIndex);
+    const DeckRuntime::Lane* lane = laneFor(deckIndex, laneOutputOf(laneIndex));
+    if (!lane || deckIndex >= static_cast<int>(project_.decks.size())) return nullptr;
+    const Deck& deck = project_.decks[static_cast<std::size_t>(deckIndex)];
+    if (lane->cueIndex < 0 || lane->cueIndex >= static_cast<int>(deck.cues.size())) return nullptr;
+    return &deck.cues[static_cast<std::size_t>(lane->cueIndex)];
+  }
+
   DeckRuntime* runtimeForDeck(int deckIndex) {
+    if (isLaneIndex(deckIndex)) {
+      DeckRuntime::Lane* lane = laneFor(laneParentDeck(deckIndex), laneOutputOf(deckIndex));
+      return lane ? lane->rt.get() : nullptr;
+    }
     if (deckIndex < 0 || deckIndex >= static_cast<int>(deckRuntimes_.size())) {
       return nullptr;
     }
@@ -85,10 +137,26 @@
   }
 
   const DeckRuntime* runtimeForDeck(int deckIndex) const {
+    if (isLaneIndex(deckIndex)) {
+      const DeckRuntime::Lane* lane = laneFor(laneParentDeck(deckIndex), laneOutputOf(deckIndex));
+      return lane ? lane->rt.get() : nullptr;
+    }
     if (deckIndex < 0 || deckIndex >= static_cast<int>(deckRuntimes_.size())) {
       return nullptr;
     }
     return &deckRuntimes_[deckIndex];
+  }
+
+  // WHAT AN OUTPUT DRAWS AND MIXES: its layered playlists, each replaced by
+  // its lane for this output when it has one. Only the compositor and the
+  // output's sound use this; everything that lists PLAYLISTS (the stack the
+  // desk draws, the transport) keeps layeredDeckEntriesForOutput.
+  std::vector<std::pair<int, int>> outputSourceEntries(int outputIndex) const {
+    auto entries = layeredDeckEntriesForOutput(outputIndex);
+    for (auto& entry : entries) {
+      if (laneFor(entry.second, outputIndex)) entry.second = laneIndexFor(entry.second, outputIndex);
+    }
+    return entries;
   }
 
   DeckRuntime* focusedRuntime() {
@@ -1663,6 +1731,7 @@
   }
 
   bool removeOutput(int outputIndex) {
+    endAllLanes();   // lanes are by output number, which this moves
     normalizeProject(project_);
     int outputCount = static_cast<int>(project_.outputs.size());
     if (outputCount <= 1) {

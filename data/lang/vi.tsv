@@ -5485,3 +5485,12 @@ wait: a number of seconds, more than 0	chờ: số giây, lớn hơn 0
 a heading in the running order, e.g. ACT 2	tiêu đề trong thứ tự chạy, ví dụ HỒI 2
 WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <giây, lớn hơn 0>
 seconds to wait, keeping the picture, before the next cue	số giây chờ, giữ hình ảnh, trước cue tiếp theo
+Crew pages	Trang ê-kíp
+Crew pages on: {1}	Trang ê-kíp đã bật: {1}
+Crew pages off: {1}	Trang ê-kíp đã tắt: {1}
+could not play on {1}	không phát được trên {1}
+CREW: STATUS | ON | OFF	CREW: TRẠNG THÁI | BẬT | TẮT
+CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: TẤT CẢ hoặc một đầu ra từ 1 đến {1}
+crew pages need an 8+ character passphrase	trang ê-kíp cần cụm mật khẩu từ 8 ký tự trở lên
+Crew pages waiting for the phone server: {1}	Trang ê-kíp đang chờ máy chủ điện thoại: {1}
+CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: cue này không có hình để gửi đến một đầu ra

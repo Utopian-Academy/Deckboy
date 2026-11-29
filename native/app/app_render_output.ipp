@@ -4075,7 +4075,7 @@
     if (cue.kind == CueKind::Timer || cue.backdrop < 0) return;
     const DeckRuntime* runtime = runtimeForDeck(deckIndex);
     SDL_BlendMode blend = SDL_BLENDMODE_BLEND;
-    double opacity = std::clamp(project_.decks[deckIndex].playlistOpacity, 0.0f, 1.0f) *
+    double opacity = std::clamp(deckData(deckIndex).playlistOpacity, 0.0f, 1.0f) *
                      outputCrossfadeGain(stackOutputIndex, stackIndex, blend);
     if (runtime && runtime->mediaEngine) opacity *= runtime->mediaEngine->currentVisualFadeGain();
     const Uint8 alpha = static_cast<Uint8>(std::lround(std::clamp(opacity, 0.0, 1.0) * 255.0));
@@ -4132,8 +4132,8 @@
     // -- held the picture at the start of playback (a loop seam check caught
     // it). The whole playlist, not just the live cue, so a cue with effects
     // is opened NV12 at its own TAKE.
-    if (deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size())) return false;
-    const auto& cues = project_.decks[static_cast<std::size_t>(deckIndex)].cues;
+    if (laneParentDeck(deckIndex) < 0 || laneParentDeck(deckIndex) >= static_cast<int>(project_.decks.size())) return false;
+    const auto& cues = deckData(deckIndex).cues;   // a lane: its playlist's cues
     if (std::none_of(cues.begin(), cues.end(), [](const Cue& c) {
           return deckboy::effects::cueEffectStackActive(c.effects);
         })) {
@@ -4159,8 +4159,9 @@
       const char* v = std::getenv("DECKBOY_CPU_SOURCES");
       return v && *v && *v != '0';
     }();
-    if (cpuOnly || deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size())) return false;
-    const auto& cues = project_.decks[static_cast<std::size_t>(deckIndex)].cues;
+    if (cpuOnly || laneParentDeck(deckIndex) < 0 ||
+        laneParentDeck(deckIndex) >= static_cast<int>(project_.decks.size())) return false;
+    const auto& cues = deckData(deckIndex).cues;   // a lane: its playlist's cues
     if (std::none_of(cues.begin(), cues.end(), [](const Cue& c) {
           return c.kind == CueKind::Pattern && MediaEngine::patternMadeOnGpu(c.path);
         })) {
@@ -4342,7 +4343,9 @@
     if (!outputRuntime || !outputRuntime->outputRenderer) {
       return;
     }
-    if (sourceDeckIndex < 0 || sourceDeckIndex >= static_cast<int>(project_.decks.size())) {
+    // A lane index (per-cue output) is its playlist's, for the bounds.
+    if (laneParentDeck(sourceDeckIndex) < 0 ||
+        laneParentDeck(sourceDeckIndex) >= static_cast<int>(project_.decks.size())) {
       return;
     }
     const Cue* sourceCue = activeCuePtr(sourceDeckIndex);
@@ -4473,7 +4476,7 @@
             sourceFrame->index;
         }
         if (wrapped) {
-          float pbOpacity = std::clamp(project_.decks[sourceDeckIndex].playlistOpacity, 0.0f, 1.0f);
+          float pbOpacity = std::clamp(deckData(sourceDeckIndex).playlistOpacity, 0.0f, 1.0f);
           const float pbFade = static_cast<float>(sourceRuntime->mediaEngine->currentVisualFadeGain());
           SDL_BlendMode pbBlend = SDL_BLENDMODE_BLEND;
           pbOpacity *= static_cast<float>(
@@ -4537,7 +4540,7 @@
             }
           }
           if (zeroCopyDraw) {
-          float gpuDeckOpacity = std::clamp(project_.decks[sourceDeckIndex].playlistOpacity, 0.0f, 1.0f);
+          float gpuDeckOpacity = std::clamp(deckData(sourceDeckIndex).playlistOpacity, 0.0f, 1.0f);
           float gpuFadeGain = static_cast<float>(sourceRuntime->mediaEngine->currentVisualFadeGain());
           // THE CROSSFADER, on the zero-copy path as well.
           //
@@ -4604,7 +4607,7 @@
           }
         }
         if (done) {
-          float doneOpacity = std::clamp(project_.decks[sourceDeckIndex].playlistOpacity, 0.0f, 1.0f);
+          float doneOpacity = std::clamp(deckData(sourceDeckIndex).playlistOpacity, 0.0f, 1.0f);
           const float doneFade = static_cast<float>(sourceRuntime->mediaEngine->currentVisualFadeGain());
           SDL_BlendMode doneBlend = SDL_BLENDMODE_BLEND;
           doneOpacity *= static_cast<float>(outputCrossfadeGain(stackOutputIndex, stackIndex, doneBlend));
@@ -4915,7 +4918,7 @@
       outputRuntime->layerBridgePixelPointers[sourceDeckIndex] = pixelsAddress;
       outputRuntime->layerBridgeCueKeys[sourceDeckIndex] = std::move(cueKey);
     }
-    float deckOpacity = std::clamp(project_.decks[sourceDeckIndex].playlistOpacity, 0.0f, 1.0f);
+    float deckOpacity = std::clamp(deckData(sourceDeckIndex).playlistOpacity, 0.0f, 1.0f);
     float fadeGain = static_cast<float>(sourceRuntime->mediaEngine->currentVisualFadeGain());
     // THE CROSSFADER, folded into the opacity this deck already had rather than
     // replacing it -- a deck faded down or mid cue-fade must stay faded down.
@@ -4981,15 +4984,16 @@
                                       const SDL_Rect& target, int layerSourceOutputIndex = -1) {
     OutputRuntime* outputRuntime = runtimeForOutput(outputIndex);
     if (!outputRuntime || !outputRuntime->outputRenderer) return;
-    if (sourceDeckIndex < 0 ||
-        sourceDeckIndex >= static_cast<int>(project_.decks.size())) {
+    // A lane index (per-cue output) is its playlist's, for the bounds.
+    if (laneParentDeck(sourceDeckIndex) < 0 ||
+        laneParentDeck(sourceDeckIndex) >= static_cast<int>(project_.decks.size())) {
       return;
     }
     DeckRuntime* deckRuntime = runtimeForDeck(sourceDeckIndex);
     if (!deckRuntime || !deckRuntime->mediaEngine) return;
     const int compositionIndex = layerSourceOutputIndex >= 0 ? layerSourceOutputIndex : outputIndex;
     SDL_BlendMode transitionBlend = SDL_BLENDMODE_BLEND;
-    const float deckGain = std::clamp(project_.decks[sourceDeckIndex].playlistOpacity, 0.0f, 1.0f) *
+    const float deckGain = std::clamp(deckData(sourceDeckIndex).playlistOpacity, 0.0f, 1.0f) *
       static_cast<float>(outputCrossfadeGain(compositionIndex,
         stackPositionFor(compositionIndex, sourceDeckIndex), transitionBlend));
     if (deckGain <= 0.0f) return;
@@ -6419,7 +6423,7 @@
     }
     const double displayHz = outputDisplayRefreshHz(outputIndex);
     double fpsHint = displayHz > 1.0 ? displayHz : 30.0;
-    const auto layers = layeredDeckEntriesForOutput(compositionOutputIndex);
+    const auto layers = outputSourceEntries(compositionOutputIndex);   // a lane's cue sets the rate on its output
     for (auto it = layers.rbegin(); it != layers.rend(); ++it) {
       const Cue* layerCue = activeCuePtr(it->second);
       if (layerCue && layerCue->kind == CueKind::Video) {
@@ -6576,7 +6580,7 @@
     SDL_RenderClear(runtime->outputRenderer);
 
     SDL_Rect bounds {0, 0, renderW, renderH};
-    auto outputLayers = layeredDeckEntriesForOutput(compositionOutputIndex);
+    auto outputLayers = outputSourceEntries(compositionOutputIndex);   // lanes in place of their playlists
     if (outputLayers.empty()) {
       outputLayers.emplace_back(0, hostDeckIndex);
     }

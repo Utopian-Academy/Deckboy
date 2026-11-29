@@ -912,6 +912,7 @@
     serviceLiveCaptions();
     serviceSpokenCountdown();
     serviceDeskSettings();
+    serviceLanes();   // per-cue output: each lane's engine and tail (app_lanes.ipp)
     // A full-screen output stays over the macOS menu bar whatever has focus;
     // SDL lowers it on every focus change, so it is put back every tick.
     for (auto& runtime : outputRuntimes_) {

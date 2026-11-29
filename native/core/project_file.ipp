@@ -409,6 +409,7 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
   output << "osc_query_enabled\t" << (project.oscQueryEnabled ? 1 : 0) << '\n';
   output << "osc_query_port\t" << project.oscQueryPort << '\n';
   output << "web_monitor_enabled\t" << (project.webMonitorEnabled ? 1 : 0) << '\n';
+  output << "crew_pages\t" << (project.crewPagesEnabled ? 1 : 0) << '\n';
   output << "web_remote_enabled\t" << (project.webRemoteEnabled ? 1 : 0) << '\n';
   output << "web_remote_level\t" << project.webRemoteLevel << '\n';
   output << "go_guard_ms\t" << project.goGuardMs << '\n';
@@ -503,7 +504,7 @@ inline const std::vector<std::string>& deskSettingKeyList() {
     "midi_device", "monitor_device", "monitor_deck", "recording_dir", "captions_model",
     // who may control this computer
     "allow_remote_network", "trusted_controllers", "companion_passphrase", "web_remote_enabled",
-    "web_remote_level", "web_remote_haptics", "web_monitor_enabled", "web_monitor_port",
+    "crew_pages", "web_remote_level", "web_remote_haptics", "web_monitor_enabled", "web_monitor_port",
     "web_monitor_share", "web_monitor_pin", "web_monitor_max_height", "web_monitor_max_clients",
     "web_monitor_low_latency", "osc_query_enabled", "osc_query_port", "vmix_api_enabled",
     "vmix_http_port", "vmix_tcp_port", "nmos_enabled", "nmos_registry", "nmos_port",
@@ -1271,6 +1272,8 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
                                    ? serializeColourFill(cue.colourFill) : std::string())
         // vs + 227: a Memo that is a separator heading (Cue::separator)
         << '\t' << ((cue.kind == CueKind::Memo && cue.separator) ? 1 : 0)
+        // vs + 228: the output it plays on, -1 = every output (Cue::outputTarget)
+        << '\t' << cue.outputTarget
         << '\n';
   };
   for (size_t deckIndex = 0; deckIndex < project.decks.size(); ++deckIndex) {
@@ -1906,6 +1909,8 @@ bool applyProjectScalarLinePart2(Project& project, const std::vector<std::string
     project.oscQueryEnabled = safeBool(fields, 1, false);
   } else if (fields[0] == "osc_query_port") {
     project.oscQueryPort = safeInt(fields, 1, 5511);
+  } else if (fields[0] == "crew_pages") {
+    project.crewPagesEnabled = safeBool(fields, 1, false);
   } else if (fields[0] == "web_remote_enabled") {
     project.webRemoteEnabled = safeBool(fields, 1, false);
   } else if (fields[0] == "go_guard_ms") {
@@ -3356,6 +3361,10 @@ Project loadProject(const fs::path& projectFile,
         // Absent before separators (2026-11-28): no cue is one.
         if (fields.size() >= static_cast<std::size_t>(vs + 228)) {
           cue.separator = cue.kind == CueKind::Memo && safeBool(fields, vs + 227, false);
+        }
+        // Absent before per-cue output (2026-11-28): every output.
+        if (fields.size() >= static_cast<std::size_t>(vs + 229)) {
+          cue.outputTarget = std::clamp(safeInt(fields, vs + 228, -1), -1, kMaxOutputs - 1);
         }
       }
       // A MASTER CUE HAS NO PATH, and this gate would have dropped it on load

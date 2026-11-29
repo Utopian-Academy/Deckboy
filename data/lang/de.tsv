@@ -5460,3 +5460,11 @@ wait: a number of seconds, more than 0	Warten: eine Anzahl Sekunden, größer al
 a heading in the running order, e.g. ACT 2	eine Überschrift im Ablauf, z. B. AKT 2
 WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <Sekunden, größer als 0>
 seconds to wait, keeping the picture, before the next cue	Sekunden Wartezeit mit stehendem Bild vor dem nächsten Cue
+Crew pages	Crew-Seiten
+Crew pages on: {1}	Crew-Seiten EIN: {1}
+Crew pages off: {1}	Crew-Seiten AUS: {1}
+could not play on {1}	konnte auf {1} nicht abspielen
+CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: ALL oder ein Ausgang von 1 bis {1}
+crew pages need an 8+ character passphrase	Crew-Seiten brauchen eine Passphrase mit 8+ Zeichen
+Crew pages waiting for the phone server: {1}	Crew-Seiten warten auf den Telefon-Server: {1}
+CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: dieser Cue hat kein Bild zum Senden an einen Ausgang

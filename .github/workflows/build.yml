@@ -609,6 +609,17 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_separators.py --exe ./build/Deckboy
 
+      # Crew pages: countdown, playlist and API pages behind the passphrase.
+      # The page cases say SKIPPED, not pass, on a runner with no LAN address.
+      - name: Crew pages
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_crew_pages.py --exe ./build/Deckboy
+
+      # One output per cue: a lane per output, read with OUTPROBE.
+      - name: One output per cue
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_cue_output.py --exe ./build/Deckboy
+
       # Removing playlist 2 of 4 while all play: only it stops, the others
       # carry on (playheads, names, the output on playlist 4, a recording's
       # sound with no gap), and UNDO/REDO do the same.
@@ -1845,6 +1856,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "hold, run and cut a transition failed" }
           python tools/check_separators.py --exe build/Release/Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "separators and waits failed" }
+          python tools/check_crew_pages.py --exe build/Release/Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "crew pages failed" }
+          python tools/check_cue_output.py --exe build/Release/Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "one output per cue failed" }
           python tools/check_audio_patch.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "named outputs and the patch failed" }
           python tools/check_tape_speed.py --exe build\Release\Deckboy.exe

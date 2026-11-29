@@ -5431,3 +5431,11 @@ wait: a number of seconds, more than 0	wachten: een aantal seconden, meer dan 0
 a heading in the running order, e.g. ACT 2	een kop in de speelvolgorde, bijv. AKTE 2
 WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <seconden, meer dan 0>
 seconds to wait, keeping the picture, before the next cue	seconden wachten, met behoud van het beeld, voor de volgende cue
+Crew pages	Crewpagina's
+Crew pages on: {1}	Crewpagina's aan: {1}
+Crew pages off: {1}	Crewpagina's uit: {1}
+could not play on {1}	kon niet afspelen op {1}
+CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: ALL of een uitgang van 1 tot {1}
+crew pages need an 8+ character passphrase	crewpagina's hebben een wachtwoordzin van 8+ tekens nodig
+Crew pages waiting for the phone server: {1}	Crewpagina's wachten op de telefoonserver: {1}
+CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: deze cue heeft geen beeld om naar één uitgang te sturen

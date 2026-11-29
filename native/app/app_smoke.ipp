@@ -2953,7 +2953,7 @@
           // Moire fields went in, only two of five checks were bumped, and the
           // other three trimmed nothing but Moire -- passing without testing
           // the show they were named for.
-          constexpr int kAfterTrackerFields = 78;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one), a Colour cue's colour (one), the separator flag (one)
+          constexpr int kAfterTrackerFields = 79;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one), a Colour cue's colour (one), the separator flag (one), the output target (one)
           // A show from immediately before the fixture patch (one tail field
           // fewer) keeps its mic channel and has no fixture levels.
           {
@@ -3163,7 +3163,7 @@
         // the spine and trimming 3 stopped reaching preWaitSeconds -- the test
         // failed loudly, which is the only reason this comment exists rather
         // than a silent hole in the backward-compatibility check.
-        constexpr int kSpineTailFields = 171;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, then the separator flag, added the last six)
+        constexpr int kSpineTailFields = 172;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, the separator flag, then the output target, added the last seven)
                                               // target id/deck/verb, armed, panel w/h,
                                               // fade secs/to/what/curve/stop,
                                               // fireside view, overlay lower-third

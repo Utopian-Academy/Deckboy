@@ -2402,8 +2402,8 @@
       int vmixH = stackH({sLineH, sRowH, sRowH, sRowH});
       // Web monitor: address, ten controls and the remote page path.
       int webMonH = stackH({sLineH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sLineH});
-      // Phone & tablet: a status line and six rows.
-      int phoneH = stackH({sLineH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH});
+      // Phone & tablet: a status line and seven rows.
+      int phoneH = stackH({sLineH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH});
       int nmcH = stackH({sRowH, sRowH, sRowH, sRowH, sLineH});
       int notesH = sCardHeaderH + sLineH * 3 + sPad;
       // The adapter grid no longer carries the tally controls, so it needs
@@ -2749,7 +2749,7 @@
         const int phX = cardBodyX(phoneRect);
         const int phW = cardBodyW(phoneRect);
         int phY = cardBodyY(phoneRect);
-        const std::string phStatus = !project_.webRemoteEnabled ? std::string("off")
+        const std::string phStatus = !project_.webRemoteEnabled ? (project_.crewPagesEnabled ? crewPagesStatus() : std::string("off"))
           : webMonitorReady_ ? webRemoteUrl()
           : project_.webMonitorPin.size() < 8 ? std::string("needs an 8+ character passphrase")
           : webMonitorLanAddress().empty() ? std::string("no active private Ethernet/Wi-Fi address")
@@ -2758,6 +2758,8 @@
         phY += sLineH + sGap;
         SDL_Rect phOn = settingsRow(phX, phW, phY, sRowH, "Phone control", sGap);
         drawPill(phOn, project_.webRemoteEnabled, "ON", "OFF", kSettingsActionWebRemoteToggle);
+        SDL_Rect phCrew = settingsRow(phX, phW, phY, sRowH, "Crew pages", sGap);
+        drawPill(phCrew, project_.crewPagesEnabled, "ON", "OFF", kSettingsActionCrewPages);
         SDL_Rect phPin = settingsRow(phX, phW, phY, sRowH, "Passphrase (shared)", sGap);
         drawUIValueControl(phPin, project_.webMonitorPin.empty() ? std::string("none") : std::string("set"));
         settingsBtns_.push_back({phPin, kSettingsActionWebMonitorPinPrompt, "web_monitor_pin"});
@@ -6666,6 +6668,10 @@
   // if-else-if chain short enough for MSVC's block-nesting limit.
   void handleSettingsClickPart3(const SettingsButton& sb) {
     if (handleMotionSettingsAction(sb.action, sb.rect)) return;
+    if (sb.action == kSettingsActionCrewPages) {        // Network > PHONE & TABLET
+      setCrewPagesEnabled(!project_.crewPagesEnabled);
+      return;
+    }
     if (sb.action == kSettingsActionDeskNamePrompt) {   // Network > THIS DESK
       settingsOpen_ = false;
       openInlineTextEditor("settings.desk_name", "Desk name",

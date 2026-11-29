@@ -329,6 +329,34 @@
     // DESKSETTINGS [STATUS] | RESET: this computer's own settings (theme,
     // language, sounds, scale, network control...; isDeskSettingKey). RESET
     // over the network needs no second press, like DEFAULTS FORGET.
+    // CUEOUTPUT [ALL | <output number>]: which output the selected cue plays
+    // on (one output per cue: app_lanes.ipp). Bare: say what it is.
+    if (command == "CUEOUTPUT") {
+      Cue* cue = selectedCueMutable();
+      if (!cue) { failRemoteCommand("CUEOUTPUT: select a cue first"); return; }
+      if (parts.size() > 1) {
+        if (!cueCanTargetOneOutput(*cue)) {
+          failRemoteCommand("CUEOUTPUT: this cue has no picture to send to one output");
+          return;
+        }
+        const std::string want = toUpper(parts[1]);
+        int target = -1;
+        if (want != "ALL") {
+          const auto n = parseNumber(1);
+          const int count = static_cast<int>(project_.outputs.size());
+          if (!n || *n < 1 || *n > count || std::floor(*n) != *n) {
+            failRemoteCommand(deckboy::core::i18n::format("CUEOUTPUT: ALL or an output from 1 to {1}",
+                                                          {std::to_string(count)}));
+            return;
+          }
+          target = static_cast<int>(*n) - 1;
+        }
+        cue->outputTarget = target;
+        markProjectDirty();
+      }
+      remoteCommandDetail_ = "output " + cueOutputLabel(*cue);
+      return;
+    }
     // SEPARATOR [ABOVE|BELOW] <text> and WAIT [BEFORE|AFTER] <seconds>: a
     // heading, or a wait that keeps the picture, beside the selected cue on
     // the focused playlist (below / after when not said).
@@ -382,6 +410,17 @@
                     engine && engine->transitionHeld() ? 1 : 0, engine ? engine->outgoingProgress01() : 1.0,
                     engine ? engine->outgoingSeconds() : 0.0, transitionCanBeCut(deckIndex) ? 1 : 0);
       remoteCommandDetail_ = line;
+      return;
+    }
+    // CREW [STATUS] | ON | OFF: the crew pages (/crew) on the phone's server.
+    if (command == "CREW") {
+      const std::string sub = parts.size() > 1 ? toUpper(parts[1]) : "STATUS";
+      if (parts.size() > 2 || (sub != "STATUS" && sub != "ON" && sub != "OFF")) {
+        failRemoteCommand("CREW: STATUS | ON | OFF");
+        return;
+      }
+      if (sub != "STATUS" && !setCrewPagesEnabled(sub == "ON")) return;   // refused: the reason is sent
+      remoteCommandDetail_ = crewPagesStatus();
       return;
     }
     // DESKNAME [<name> | CLEAR]: this desk's name on the network.

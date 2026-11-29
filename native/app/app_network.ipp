@@ -1104,6 +1104,17 @@
       return;
     }
     const Uint64 now = SDL_GetTicks();
+    // No playlist walk, allocation or lock while nobody is watching.
+    if (project_.crewPagesEnabled) {
+      const Uint64 requested = crewLastRequestMs_.load(std::memory_order_relaxed);
+      if (requested && now - requested <= 10000 &&
+          (!crewLastSnapshotMs_ || now - crewLastSnapshotMs_ >= 250)) {
+        crewLastSnapshotMs_ = now;
+        std::string state = buildCrewState();
+        std::lock_guard<std::mutex> lock(webMonitorDirMutex_);
+        crewStateSnapshot_ = std::move(state);
+      }
+    }
     if (webMonitorDirSyncedMs_ != 0 && now - webMonitorDirSyncedMs_ < 1000) {
       return;
     }
@@ -1128,6 +1139,7 @@
                             .mirrorSourceOutputIndex);
     webMonitorPinSnapshot_ = project_.webMonitorPin;
     webRemoteEnabledSnapshot_ = project_.webRemoteEnabled;
+    crewPagesEnabledSnapshot_ = project_.crewPagesEnabled;
     webTabletopUnlockedSnapshot_ = project_.tabletopUnlocked;
     webMonitorEnabledSnapshot_ = project_.webMonitorEnabled;
     webMonitorShareSnapshot_ = project_.webMonitorShareLan;
@@ -1535,7 +1547,7 @@
       "CLICK", "HOVER", "PRESS", "KEY", "TYPE", "SCROLL", "SCROLLBAR", "DROPTEST", "TESTTHROW",
       "UISNAP", "OUTSNAP", "OUTPROBE", "TRUST", "COMPANIONPASS", "MIDIIN",
       // Pairing a phone or raising what phones may do widens access.
-      "PHONE"};
+      "PHONE", "CREW"};
     if (kLocalOnly.count(verb)) return true;
     if (verb == "SUBTITLE" && parts.size() > 1 && toUpper(parts[1]) == "CONVERT") return true;
     // Writes a file at a path the caller names.
@@ -1614,6 +1626,71 @@
       known = w.size() == 4 && upper(1) == "TESTCARD" && upper(2) == "ALL" && (upper(3) == "ON" || upper(3) == "OFF");
     }
     return known ? command : std::string("custom");
+  }
+
+  // The focused playlist only; the HTTP threads never touch cues or engines.
+  std::string buildCrewState() const {
+    std::ostringstream out;
+    out << "{\"desk\":\"" << escapeJson(sharedDeskLabel()) << "\",\"focus\":" << project_.focusedDeckIndex + 1;
+    const int d = project_.focusedDeckIndex;
+    if (d < 0 || d >= static_cast<int>(project_.decks.size())) {
+      out << ",\"active\":0,\"next\":0,\"remaining\":null,\"cues\":[]}";
+      return out.str();
+    }
+    const Deck& deck = project_.decks[d];
+    const MediaEngine* engine = mediaEngineForDeck(d);
+    const bool active = engine && deck.activeIndex >= 0 && deck.activeIndex < static_cast<int>(deck.cues.size());
+    out << ",\"playlist\":\"" << escapeJson(deck.name) << "\",\"active\":" << (active ? deck.activeIndex + 1 : 0)
+        << ",\"next\":" << nextCueIndexForDeck(d) + 1 << ",\"remaining\":";
+    if (active && engine->duration() > 0.0) out << std::max(0.0, engine->roomSecondsLeft());
+    else out << "null";
+    out << ",\"cues\":[";
+    int number = 0;
+    for (std::size_t i = 0; i < deck.cues.size(); ++i) {
+      const Cue& cue = deck.cues[i];
+      const bool heading = cueIsSeparator(cue);
+      const bool wait = cue.kind == CueKind::Memo && cue.continueMode == CueContinueMode::AutoContinue && cue.postWaitSeconds > 0.0;
+      if (i) out << ',';
+      out << "{\"index\":" << i + 1 << ",\"number\":" << (heading ? 0 : ++number)
+          << ",\"name\":\"" << escapeJson(cue.name) << "\",\"separator\":" << (heading ? "true" : "false")
+          << ",\"wait\":" << (wait ? cue.postWaitSeconds : 0.0)
+          << ",\"duration\":" << std::max(0.0, wait ? cue.postWaitSeconds : cue.duration > 0.0 ? cue.duration : cue.stillDurationSeconds) << '}';
+    }
+    out << "]}";
+    return out.str();
+  }
+
+  std::string crewPagesStatus() const {
+    const std::string address = webMonitorLanAddress();
+    const std::string url = "http://" + (address.empty() ? std::string("127.0.0.1") : address) + ":" +
+                            std::to_string(project_.webMonitorPort) + "/crew";
+    if (project_.crewPagesEnabled && !webMonitorReady_)
+      return deckboy::core::i18n::format("Crew pages waiting for the phone server: {1}", {url});
+    return deckboy::core::i18n::format(project_.crewPagesEnabled ? "Crew pages on: {1}" : "Crew pages off: {1}", {url});
+  }
+
+  // Refused without the 8+ character passphrase, as phone control is: the
+  // pages put the show's running order on the network.
+  bool setCrewPagesEnabled(bool enabled) {
+    if (enabled && project_.webMonitorPin.size() < 8) {
+      failRemoteCommand("crew pages need an 8+ character passphrase");
+      return false;
+    }
+    project_.crewPagesEnabled = enabled;
+    // Re-enabling must never expose an old show's snapshot.
+    {
+      std::lock_guard<std::mutex> lock(webMonitorDirMutex_);
+      crewPagesEnabledSnapshot_ = enabled;
+      crewStateSnapshot_ = "{}";
+    }
+    crewLastRequestMs_.store(0, std::memory_order_relaxed);
+    crewLastSnapshotMs_ = 0;
+    stopWebMonitor();
+    startWebMonitor();
+    markProjectDirty();
+    serviceDeskSettings();
+    triggerToast(crewPagesStatus(), enabled && !webMonitorReady_ ? ToastKind::Warning : ToastKind::Help);
+    return true;
   }
 
   // Built on the main thread only. No paths, PIN or output credentials, and no
@@ -1793,7 +1870,7 @@
   // never served at all. Every 3 s: a server that should be up and is not is
   // started, and one on an address this computer no longer has is moved.
   void serviceWebServerAddress(Uint64 now) {
-    if (!project_.webMonitorEnabled && !project_.webRemoteEnabled) return;
+    if (!project_.webMonitorEnabled && !project_.webRemoteEnabled && !project_.crewPagesEnabled) return;
     if (now - webServerAddressCheckedMs_ < 3000) return;
     webServerAddressCheckedMs_ = now;
     const bool lan = webServerOnNetwork();
@@ -1939,6 +2016,16 @@
     auto reply = [&](const std::string& status, const std::string& body) {
       webMonitorSendPage(client, status, "text/plain; charset=utf-8", body + "\n");
     };
+    const bool crew = path == "/crew" || path.rfind("/crew/", 0) == 0;
+    if (crew) {
+      bool enabled = false;
+      {
+        std::lock_guard<std::mutex> lock(webMonitorDirMutex_);
+        enabled = crewPagesEnabledSnapshot_;
+      }
+      if (!enabled) { reply("404 Not Found", "not found"); return; }
+      crewLastRequestMs_.store(SDL_GetTicks(), std::memory_order_relaxed);
+    }
     sockaddr_in peer {};
     socklen_t peerSize = sizeof(peer);
     if (getpeername(client, reinterpret_cast<sockaddr*>(&peer), &peerSize) != 0) return;
@@ -2007,7 +2094,19 @@
         : path == "/remote.css" ? "text/css; charset=utf-8" : "text/html; charset=utf-8", body);
       return;
     }
-    if (method != "POST") { reply("405 Method Not Allowed", "ERR remote: POST required"); return; }
+    // Like /remote, this is only a login shell; show data needs credentials.
+    if (crew && method == "GET" && (path == "/crew" || path == "/crew/" || path == "/crew/countdown" ||
+                                    path == "/crew/playlist" || path == "/crew/api")) {
+      std::ifstream file(Paths::dataDir() / "web" / "crew.html", std::ios::binary);
+      if (!file) { reply("404 Not Found", "Crew page unavailable"); return; }
+      std::string body((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+      const std::string tag = "<title>Deckboy</title>";
+      if (const auto at = body.find(tag); at != std::string::npos)
+        body.replace(at, tag.size(), "<title>" + escapeHtml(sharedDeskLabel()) + "</title>");
+      webMonitorSendPage(client, "200 OK", "text/html; charset=utf-8", body);
+      return;
+    }
+    if (!(crew && method == "GET") && method != "POST") { reply("405 Method Not Allowed", "ERR remote: POST required"); return; }
     if (path == "/remote/pair") {
       const std::size_t pairHeadEnd = request.find("\r\n\r\n");
       std::string token;
@@ -2045,7 +2144,7 @@
       webMonitorSendPage(client, "200 OK", "text/plain; charset=utf-8", deviceKey);
       return;
     }
-    if (path != "/remote/state" && path != "/remote/command" && path != "/remote/pair") {
+    if (path != "/crew/state" && path != "/crew/help" && path != "/remote/state" && path != "/remote/command" && path != "/remote/pair") {
       // (assets are GETs above; anything else under /remote is unknown)
       reply("404 Not Found", "ERR remote: unknown endpoint"); return;
     }
@@ -2089,7 +2188,9 @@
     bool paired = false;
     {
       std::lock_guard<std::mutex> lock(webMonitorDirMutex_);
-      enabled = webRemoteEnabledSnapshot_ && webMonitorPinSnapshot_.size() >= 8;
+      // Crew pages are behind the same 8+ character passphrase as phone
+      // control (James 2026-11-28): the running order is the show's.
+      enabled = (crew ? crewPagesEnabledSnapshot_ : webRemoteEnabledSnapshot_) && webMonitorPinSnapshot_.size() >= 8;
       const auto now = std::chrono::steady_clock::now();
       if (enabled) {
         loadWebRemoteKeysLocked();
@@ -2104,7 +2205,7 @@
         authenticated = paired || (!givenPin.empty() && givenPin == webMonitorPinSnapshot_);
         if (!paired && !givenPin.empty()) webPinResultLocked(peerIp, authenticated, now);
       }
-      snapshot = webRemoteStateSnapshot_;
+      snapshot = crew ? crewStateSnapshot_ : webRemoteStateSnapshot_;
     }
     if (throttled) { reply("429 Too Many Requests", "ERR remote: too many wrong passphrases; wait before retrying"); return; }
     if (!enabled) {
@@ -2113,6 +2214,19 @@
     if (!authenticated) {
       reply("401 Unauthorized", givenKey.empty() ? "ERR remote: incorrect passphrase"
                                                  : "ERR remote: this phone is no longer paired; scan the desk's code again");
+      return;
+    }
+    if (crew) {
+      if (method != "GET") { reply("405 Method Not Allowed", "GET required"); return; }
+      if (path == "/crew/help") {
+        std::string listing, help;
+        auto listReply = [&](const std::string& text) { listing = text; };
+        auto helpReply = [&](const std::string& text) { help = text; };
+        maybeRespondToCompanionQueryPart2("HELP ALL", "HELP ALL", listReply);
+        maybeRespondToCompanionQueryPart2("HELP", "HELP", helpReply);
+        snapshot = "{\"listing\":\"" + escapeJson(listing) + "\",\"help\":\"" + escapeJson(help) + "\"}";
+      }
+      webMonitorSendPage(client, "200 OK", "application/json; charset=utf-8", snapshot);
       return;
     }
     const std::string length = headers["content-length"];
@@ -2264,7 +2378,7 @@
     }
     const std::size_t lineEnd = request.find("\r\n");
     const auto parts = splitWhitespace(lineEnd == std::string::npos ? request : request.substr(0, lineEnd));
-    if (parts.size() == 3 && parts[1].rfind("/remote", 0) == 0) {
+    if (parts.size() == 3 && (parts[1].rfind("/remote", 0) == 0 || parts[1] == "/crew" || parts[1].rfind("/crew/", 0) == 0)) {
       handleWebRemoteClient(client, parts[0], parts[1], std::move(request));
       // An early rejection can leave a POST body in the receive buffer. Send
       // FIN and drain briefly before close, otherwise Windows may reset the
@@ -2996,11 +3110,11 @@ html,body{width:100%;height:100%;overflow:hidden}
   // shared or phone control is on (a phone is on the network by definition);
   // each request is then held to its own feature's rules.
   bool webServerOnNetwork() const {
-    return (project_.webMonitorEnabled && project_.webMonitorShareLan) || project_.webRemoteEnabled;
+    return (project_.webMonitorEnabled && project_.webMonitorShareLan) || project_.webRemoteEnabled || project_.crewPagesEnabled;
   }
 
   bool startWebMonitor() {
-    if (!project_.webMonitorEnabled && !project_.webRemoteEnabled) {
+    if (!project_.webMonitorEnabled && !project_.webRemoteEnabled && !project_.crewPagesEnabled) {
       webMonitorReady_ = false;
       return false;
     }
@@ -3097,7 +3211,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         out.streamEnabled = false;
       }
       stopWebMonitor();
-      if (project_.webRemoteEnabled) startWebMonitor();   // the phone keeps its server
+      if (project_.webRemoteEnabled || project_.crewPagesEnabled) startWebMonitor();   // the phone keeps its server
       webMonitorDirSyncedMs_ = 0;
       syncWebMonitorDirectory();
       triggerToast("web monitor: off");
@@ -3161,7 +3275,7 @@ html,body{width:100%;height:100%;overflow:hidden}
 
   void setWebMonitorPin(const std::string& pin) {
     const std::string cleaned = trim(pin);
-    if ((project_.webMonitorShareLan || project_.webRemoteEnabled) && cleaned.size() < 8) {
+    if ((project_.webMonitorShareLan || project_.webRemoteEnabled || project_.crewPagesEnabled) && cleaned.size() < 8) {
       triggerToast("network sharing and phone control require an 8+ character passphrase");
       return;
     }
@@ -3425,7 +3539,7 @@ html,body{width:100%;height:100%;overflow:hidden}
     // without something saying so.
     if (upper == "HELP ALL" || upper == "HELP FULL" || upper == "?? ") {
       sendSnapshot(
-        "DECKBOY_0.01 every verb (420)\n"
+        "DECKBOY_0.01 every verb (422)\n"
         "ADDTIMER ALLGO ALLPAUSE ALLPLAY ALLSTOP ALLTAKE ANIM ANIMATION ARM AUDITION\n"
         "ARTNET ARTNETEVENT ARTNETPORT ART_NET_PORT ASCII ATEM ATEMEVENT\n"
         "ATEMTRIGGER AUDIO AUDIOCUE AUDIOENABLED AUDIOFX AUDIOGAIN AUDIOMONO\n"
@@ -3433,7 +3547,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "MASK MOTION BUGSWAT LESSONS RENDER DRAW SLICE SLICES SCREENS CLICK HOVER PRESS KEY TYPE TESTTHROW TRUST COMPANIONPASS SCOPES MIDICLOCK OUTSNAP OUTPROBE UISNAP UIASSETS QUICK QUICKLIST DROPTEST\n"
         "MESH MESH3D SEQ NAME RIPPLE SURF\n"
         "OFFSET OFFSETX OFFSETY ROTATION CROP CROPLEFT CROPRIGHT CROPTOP CROPBOTTOM\n"
-        "AUTOID AUTONEXT AVJUMP BLACKOUT CUT DEFAULTS DESKNAME DESKSETTINGS NEWSHOW SEPARATOR TBAR WAIT LIMITER OUTPUTFX OUTPUTS PATCH\n"
+        "AUTOID AUTONEXT AVJUMP BLACKOUT CUT CREW CUEOUTPUT DEFAULTS DESKNAME DESKSETTINGS NEWSHOW SEPARATOR TBAR WAIT LIMITER OUTPUTFX OUTPUTS PATCH\n"
         "BACKDROP BLEND BROKEN BROWSE BROWSER CAMERACUE CANVAS CC CHECK CHIP CLEAR CLEAROVERLAY CODE COLOR\n"
         "CROSSFADE COLORTAG COMPOSITE CONTINUE CONVERT CUEAUDIO CUEAUTOID CUEFIND CUEFINDCLEAR\n"
         "DISARM DMXCUE FADE FADECUE MATRIX AUDIOALSO MIDICUE MIDIFILE MULTI MULTIVIEW NETCUE PFL PRELOAD SCRIPTCUE TARGET TARGETCUE TCCUE TEXTCUE TIMECODECUE\n"
@@ -3481,6 +3595,7 @@ html,body{width:100%;height:100%;overflow:hidden}
       // exactly like a broken command.
       sendSnapshot(
         "DECKBOY_0.01 help\n"
+        "crew: CREW [STATUS] | ON | OFF - crew pages at /crew, on this computer\n"
         "queries (answered immediately): STATUS | STATUS JSON | STATUS CUES | STATUS <deck> | FINDSTATUS | HELP\n"
         "transport: TAKE GO PLAY PAUSE STOP TOGGLE RERACK CLEAR SKIP SKIPBACK GOEND NEXT PREV SEEK <s> LOOP <on|off>\n"
         "standby:   STANDBY [<cue>|NEXT|PREV|CLEAR] - the cue GO will fire, kept apart from the selection\n"
@@ -3638,6 +3753,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "this desk's name (NMOS, OSC Query, web pages, FOLLOW, STATUS; not NDI): DESKNAME [<name> | CLEAR]\n"
         "a running transition (focused playlist): TBAR [STATUS] | HOLD | RUN | CUT; CUT = TBAR CUT\n"
         "beside the selected cue: SEPARATOR [ABOVE|BELOW] <text> (a heading GO skips) | WAIT [BEFORE|AFTER] <seconds> (keeps the picture, then the next cue)\n"
+        "one output per cue: CUEOUTPUT [ALL | <output>] - the selected cue plays there only; the others keep what they had\n"
         "swirl: SWIRL [STATUS] | SPEED <0-3> | TWIST <0-4> | PIXELS <64-960> | COLOUR <0-1>\n"
         "moire: MOIRE [STATUS] | SHAPE <0-5> | PALETTE <0-3> | DENSITY|SPEED|WARP|GREY|CENTREX|CENTREY <0-100>\n"
         "illusion: ILLUSION [STATUS] | SHAPE drift|ouchi|cafe|vanish|grid|dancer | FORM | FLOW | FLIP | PALETTE | SIZE|COUNT|EDGE|SPEED|CENTREX|CENTREY|GREY <0-100>\n"

@@ -114,7 +114,8 @@
           nextIndex = playableIndices.front();
         }
       } else {
-        nextIndex = adjacentCueIndexForOverlayRole(deck, deck.activeIndex, 1, false, deck.playlistLoop);
+        // From the last cue taken on any output (runningOrderIndex: a lane's).
+        nextIndex = adjacentCueIndexForOverlayRole(deck, runningOrderIndex(deck), 1, false, deck.playlistLoop);
       }
     }
     if (nextIndex >= 0 && shouldAdvance) {
@@ -292,6 +293,7 @@
       return;
     }
     engine->play();
+    pauseLanesOfDeck(project_.focusedDeckIndex, false);   // every output of the playlist
     triggerToast("rolling");
     playUiSound(UiSoundEffect::Toggle);
   }
@@ -314,6 +316,7 @@
       return;
     }
     engine->pause();
+    pauseLanesOfDeck(project_.focusedDeckIndex, true);   // every output of the playlist
     triggerToast("paused");
     playUiSound(UiSoundEffect::Toggle);
   }
@@ -324,6 +327,7 @@
       return;
     }
     showLog("STOP", showLogCueRef(project_.focusedDeckIndex, focusedDeck().activeIndex));
+    endLanesOfDeck(project_.focusedDeckIndex);   // STOP is every output of the playlist
     // STOP is a decision. Anything this deck was about to take -- a pre-wait
     // counting down, a continue waiting -- dies with it, or it fires seconds
     // later on top of an operator who thought they had stopped the show.
@@ -519,6 +523,7 @@
       return;
     }
     engine->toggle();
+    pauseLanesOfDeck(project_.focusedDeckIndex, engine->state() != TransportState::Playing);
     triggerToast(engine->state() == TransportState::Playing ? "playing" : "paused");
     playUiSound(UiSoundEffect::Toggle);
   }
@@ -530,6 +535,7 @@
   }
 
   void finishClearOutput() {
+    endAllLanes();   // CLEAR stops everything, every output's own cue included
     runPanicOutputsOff(false, 0, false);
     for (int deckIndex = 0; deckIndex < static_cast<int>(project_.decks.size()); ++deckIndex) {
       Deck& deck = project_.decks[deckIndex];
@@ -5524,6 +5530,25 @@
       if (next < 0 || next == deck.selectedIndex) return;
       selectOnlyCue(deck, next);
     }
+    // ONE OUTPUT PER CUE (app_lanes.ipp): a cue set to one output plays in
+    // that output's lane; a cue for ALL ends every lane of its playlist, so
+    // those outputs follow this take again.
+    if (!inLaneTake_) {
+      const Cue& picked = deck.cues[static_cast<std::size_t>(deck.selectedIndex)];
+      if (cueCanTargetOneOutput(picked)) {
+        const int toOutput = effectiveCueOutput(picked);
+        if (toOutput >= 0) {
+          takeIntoLane(deckIndex, toOutput, autoplay, useTransition, suppressIncomingFadeIn, honourPreWait);
+          return;
+        }
+        // When the cue starts, not when its pre-wait begins: the pending take
+        // comes back through here with the wait already honoured.
+        if (!(honourPreWait && picked.preWaitSeconds > 0.0)) {
+          endLanesOfDeck(deckIndex);
+          deckRuntimes_[static_cast<std::size_t>(deckIndex)].orderIndex = -1;   // the order is this cue's again
+        }
+      }
+    }
     // A PHONE'S OWN LIST: the phone takes its own cue and plays its own media.
     if (deckIsPhone(deckIndex)) {
       takeOnPhone(deckIndex);
@@ -5545,7 +5570,9 @@
     // racked at its position, so re-loading it here would throw away the very
     // spin-up the preload paid for and put a decoder stall between GO and the
     // first frame -- the opposite of the feature.
-    if (!preloadStarting_ && releasePreloadIfTaking(deckIndex, deck.selectedIndex)) {
+    // Not into a lane: a preload is the PLAYLIST's engine with the cue racked,
+    // and the lane's engine is the one swapped in here (takeIntoLane).
+    if (!preloadStarting_ && !inLaneTake_ && releasePreloadIfTaking(deckIndex, deck.selectedIndex)) {
       return;
     }
     // Taking anything ELSE abandons the preload; it is no longer what is next.
@@ -5840,6 +5867,7 @@
     // it fired; without this the selection stayed on it and the next TAKE
     // fired it again.
     const bool tookIt = was.armed && (deck.activeIndex == taken || cueKindNeverOnAir(was.kind) ||
+                                      laneOutputPlaying(di, taken) >= 0 ||   // went to one output's lane
                                       (waiting.armed && waiting.cueIndex == taken));
     if (!tookIt) return;   // refused (disarmed): the selection stays where the operator put it
     for (int k = taken + 1; k < static_cast<int>(deck.cues.size()); ++k) {

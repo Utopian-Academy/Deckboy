@@ -644,6 +644,9 @@
       case QuickAction::OutInc:          adjustSelectedOut( 0.5); break;
       case QuickAction::TransDec:        adjustSelectedCueTransition(-0.25); break;
       case QuickAction::TransInc:        adjustSelectedCueTransition( 0.25); break;
+      case QuickAction::CueOutputDec:    stepSelectedCueOutput(-1); break;
+      case QuickAction::CueOutputInc:    stepSelectedCueOutput( 1); break;
+      case QuickAction::CueSectionOutputToggle: cueSectionOutputOpen_ = !cueSectionOutputOpen_; break;
       case QuickAction::LowerBgDec:      adjustSelectedLowerAlpha(-16); break;
       case QuickAction::LowerBgInc:      adjustSelectedLowerAlpha( 16); break;
       case QuickAction::DurDec:          adjustSelectedStillDuration(-1.0); break;

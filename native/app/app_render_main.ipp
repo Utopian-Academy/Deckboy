@@ -6847,6 +6847,22 @@
     // the same mistake as one, just harder to notice.
     //
     // Continues from inspectorSectionBottomMax_, wherever the branch finished.
+    // OUTPUT, on every cue that puts a picture on air (competitor gap #2):
+    // ALL, or one output, where it plays in a lane of its own.
+    if (selectedCue && cueCanTargetOneOutput(*selectedCue)) {
+      int opY = inspectorSectionBottomMax_ + kInspectorSectionGap;
+      auto opSection = beginInspectorSection(opY, "OUTPUT", cueSectionOutputOpen_,
+                                             QuickAction::CueSectionOutputToggle,
+                                             "Collapse/expand where this cue plays");
+      opY = opSection.bodyStartY;
+      if (cueSectionOutputOpen_) {
+        drawQuickRow(opY, "output", QuickAction::CueOutputDec, cueOutputLabel(*selectedCue),
+                     QuickAction::CueOutputInc, QuickAction::ToggleLoop, false, false,
+                     "ALL: every output its playlist feeds. One output: only there; the others keep what they had");
+        opY += kInspectorRowStep;
+      }
+      finishInspectorSection(opSection, opY);
+    }
     // MASK, on every cue: what is masked, which mask, and its controls. Drawn
     // after the per-kind chain, like EFFECTS, so no kind goes without it.
     if (selectedCue) {

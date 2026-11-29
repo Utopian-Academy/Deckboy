@@ -5443,3 +5443,11 @@ wait: a number of seconds, more than 0	vent: et antal sekunder, mere end 0
 a heading in the running order, e.g. ACT 2	en overskrift i rækkefølgen, fx AKT 2
 WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <sekunder, mere end 0>
 seconds to wait, keeping the picture, before the next cue	sekunder at vente med billedet holdt, før næste cue
+Crew pages	Crew-sider
+Crew pages on: {1}	Crew-sider TIL: {1}
+Crew pages off: {1}	Crew-sider FRA: {1}
+could not play on {1}	kunne ikke afspille på {1}
+CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: ALL eller en udgang fra 1 til {1}
+crew pages need an 8+ character passphrase	crew-sider kræver en adgangsfrase på 8+ tegn
+Crew pages waiting for the phone server: {1}	Crew-sider venter på telefonserveren: {1}
+CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: denne cue har intet billede at sende til én udgang

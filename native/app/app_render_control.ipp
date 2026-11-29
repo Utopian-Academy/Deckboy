@@ -2261,7 +2261,8 @@
     bool isOverlay = std::any_of(deck.overlayActiveIndices.begin(), deck.overlayActiveIndices.end(),
                                   [&](int i) { return i == index; });
     bool isSelected = cueIndexSelected(deck, index);
-    bool isLive = index == deck.activeIndex;
+    // Live on the playlist, or in one output's lane (per-cue output).
+    bool isLive = index == deck.activeIndex || laneOutputPlaying(deckIndex, index) >= 0;
     bool isQueued = !isLive && index == nextCueIndexForDeck(deckIndex);
     // THE STANDBY: the cue GO will fire. Deliberately its own state and not a
     // shade of "selected" -- the whole point of a standby is that it is NOT
@@ -2551,6 +2552,13 @@
     // It now sits on the metadata line, so the name gets the full row width and
     // the toggles read as a group under it rather than floating beside it.
     int nameW = row.w - nameX - 10 + row.x;
+    // ONE OUTPUT PER CUE: a short tag at the end of the name line ("OUT 2"),
+    // the output's own name being in the inspector; the name gives way. On
+    // the top line it squeezed the kind icon out of a narrow playlist.
+    const int rowOutput = cueCanTargetOneOutput(cue) ? effectiveCueOutput(cue) : -1;
+    const std::string rowOutputTag = rowOutput >= 0 ? "OUT " + std::to_string(rowOutput + 1) : std::string();
+    const int rowOutputTagW = rowOutputTag.empty() ? 0 : measuredTextWidth(fontSmall_, rowOutputTag) + uiScaled(8);
+    nameW = std::max(uiScaled(40), nameW - rowOutputTagW);
 
     // Cached display strings — avoids TTF loop in ellipsizeToPixelWidth every frame
     bool isProbing = cue.width == 0 && cue.height == 0 && !cue.path.empty()
@@ -2558,12 +2566,14 @@
                      && cue.kind != CueKind::Mic
                      && cue.path.rfind("phone://", 0) != 0;   // a phone's cue: the phone knows its size
     auto& dc = cueRowDisplayCache_[cue.id];
-    if (dc.name != cue.name || dc.nameW != nameW || dc.cueId != cue.cueId
+    const std::string& rowOutputLabel = rowOutputTag;
+    if (dc.name != cue.name || dc.nameW != nameW || dc.cueId != cue.cueId || dc.outputLabel != rowOutputLabel
         || dc.cueNumber != cue.cueNumber || dc.index != index || dc.kind != cue.kind
         || dc.duration != cue.duration || dc.stillDurationSeconds != cue.stillDurationSeconds
         || dc.endAction != cue.endAction || dc.width != cue.width || dc.height != cue.height
         || dc.pathEmpty != cue.path.empty()) {
       dc.name = cue.name;
+      dc.outputLabel = rowOutputLabel;
       dc.nameW = nameW;
       dc.cueId = cue.cueId;
       dc.cueNumber = cue.cueNumber;
@@ -2632,6 +2642,11 @@
     {
 
       drawTextSafe(controlRenderer_, fontSmall_, nameRect, dc.ellipsizedName, ink, /*localise=*/false);
+      if (rowOutputTagW > 0) {
+        drawTextSafe(controlRenderer_, fontSmall_,
+                     SDL_Rect {nameX + nameW + uiScaled(4), nameY, rowOutputTagW, nameRect.h},
+                     rowOutputTag, subInk, /*localise=*/false);
+      }
     }
 
     // Metadata — line 3 (bottom of row, within bounds)

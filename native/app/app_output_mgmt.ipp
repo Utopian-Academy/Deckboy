@@ -1542,6 +1542,10 @@
   }
 
   void destroyDeckRuntime(DeckRuntime& runtime) {
+    // Its LANES first: their engines' textures live on this runtime's hidden
+    // renderer, which a lane shares and must never destroy (destroyLane).
+    for (auto& entry : runtime.lanes) destroyLane(entry.second);
+    runtime.lanes.clear();
     finishOutgoingTail(runtime);   // its engine and streams first, same rules
     if (runtime.mediaEngine) {
       // Take the device back BEFORE tearing the engine down. Without this the
@@ -2305,8 +2309,12 @@
         output.mirrorSourceOutputIndex < static_cast<int>(project_.outputs.size())) {
       routedOutputIndex = output.mirrorSourceOutputIndex;
     }
-    for (const auto& entry : layeredDeckEntriesForOutput(routedOutputIndex)) {
-      if (entry.second >= 0 && entry.second < static_cast<int>(project_.decks.size())) {
+    // A lane in place of its playlist: an output playing a cue of its own
+    // (per-cue output) records and sends that cue's sound, as it shows its
+    // picture.
+    for (const auto& entry : outputSourceEntries(routedOutputIndex)) {
+      if ((entry.second >= 0 && entry.second < static_cast<int>(project_.decks.size())) ||
+          isLaneIndex(entry.second)) {
         deckIndices.push_back(entry.second);
       }
     }
@@ -6961,8 +6969,12 @@
     }
   }
 
+  // A LANE (per-cue output) opens its sound here too, under its lane index:
+  // the playlist's own devices, patch and settings, its own streams and
+  // engine, and its tap writes the ring under the lane's slot, so the output
+  // it plays on records and sends that cue's sound.
   bool reopenDeckAudioOutput(int deckIndex, const std::string& preferredDeviceName) {
-    Deck& deck = project_.decks[deckIndex];
+    Deck& deck = project_.decks[static_cast<std::size_t>(laneParentDeck(deckIndex))];
     DeckRuntime* runtime = runtimeForDeck(deckIndex);
     if (!runtime) {
       return false;
@@ -6971,7 +6983,7 @@
     // IN THE PATCH, the patch opens the devices; under ASIO every playlist
     // plays through the driver whatever it is patched to, so there the patch
     // only routes inside it and the streams are opened the old way.
-    DeckPatchPlan plan = deckPatchPlan(deckIndex);
+    DeckPatchPlan plan = deckPatchPlan(laneParentDeck(deckIndex));
 #if defined(DECKBOY_HAS_ASIO)
     const bool openByPatch = plan.routing.active && !asioArmed();
 #else
@@ -10177,6 +10189,9 @@
   // take, opacity, timecode lock, scroll and preview -- and the removed one's
   // would pass to whichever moved into its place.
   void permuteDeckIndexedState(const std::vector<int>& oldToNew, std::size_t deckCount) {
+    // Lanes end when the playlists change shape: their indices name a
+    // playlist by number, and the ring below is cut to the new count.
+    endAllLanes();
     // The sound the recorders, streams and NDI mix: each playlist's buffer and
     // every reader's place in it, with the engines' slots moved in the same
     // lock so no block lands between the two.
@@ -11396,8 +11411,10 @@
         !cueIsOverlayOnly(deck.cues[deck.selectedIndex])) {
       return deck.selectedIndex;
     }
-    if (deck.activeIndex >= 0 && deck.activeIndex < cueCount && !cueIsOverlayOnly(deck.cues[deck.activeIndex])) {
-      int nextPlayable = adjacentCueIndexForOverlayRole(deck, deck.activeIndex, 1, false, deck.playlistLoop);
+    // From the last cue taken on any output (runningOrderIndex: a lane's).
+    if (const int from = runningOrderIndex(deck);
+        from >= 0 && from < cueCount && !cueIsOverlayOnly(deck.cues[static_cast<std::size_t>(from)])) {
+      int nextPlayable = adjacentCueIndexForOverlayRole(deck, from, 1, false, deck.playlistLoop);
       if (nextPlayable >= 0) {
         return nextPlayable;
       }

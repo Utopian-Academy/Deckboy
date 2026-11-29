@@ -498,6 +498,7 @@
              << " status=" << transportStatusLabel(deckIndex)
              << " selected=" << (deck.selectedIndex >= 0 ? deck.selectedIndex + 1 : 0)
              << " active=" << (deck.activeIndex >= 0 ? deck.activeIndex + 1 : 0)
+             << " lanes=\"" << laneStatusField(deckIndex) << "\""   // one output per cue: output:cue
              << " selected_num=\"" << selectedNum << "\""
              << " selected_id=\"" << selectedId << "\""
              << " active_num=\"" << activeNum << "\""
@@ -2158,7 +2159,7 @@
     }
     pendingDeskResetUntilMs_ = 0;
     const bool oscWasOn = project_.oscQueryEnabled;
-    const bool webWasOn = project_.webMonitorEnabled || project_.webRemoteEnabled;
+    const bool webWasOn = project_.webMonitorEnabled || project_.webRemoteEnabled || project_.crewPagesEnabled;
     const bool vmixWasOn = project_.vmixApiEnabled;
     applyDeskSettingLines(project_, deskSettingLines(Project {}));
     if (project_.theme.empty()) project_.theme = "gameboy";   // what NEW has always started in
@@ -2169,7 +2170,7 @@
     refreshSplashAsset();
     // The network listeners follow their settings only when told.
     if (oscWasOn && !project_.oscQueryEnabled) stopOscQueryServer();
-    if (webWasOn && !project_.webMonitorEnabled && !project_.webRemoteEnabled) stopWebMonitor();
+    if (webWasOn && !project_.webMonitorEnabled && !project_.webRemoteEnabled && !project_.crewPagesEnabled) stopWebMonitor();
     if (vmixWasOn && !project_.vmixApiEnabled) stopVmixServer();
     deskSettingsCheckAtMs_ = 0;
     serviceDeskSettings();

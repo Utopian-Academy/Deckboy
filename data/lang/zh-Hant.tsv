@@ -5501,3 +5501,12 @@ wait: a number of seconds, more than 0	等待：秒數，大於 0
 a heading in the running order, e.g. ACT 2	執行順序中的標題，如 第二幕
 WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <秒，大於 0>
 seconds to wait, keeping the picture, before the next cue	下一個 cue 前等待的秒數，保持畫面
+Crew pages	工作人員頁面
+Crew pages on: {1}	工作人員頁面已開：{1}
+Crew pages off: {1}	工作人員頁面已關：{1}
+could not play on {1}	無法在 {1} 上播放
+CREW: STATUS | ON | OFF	CREW: 狀態 | 開 | 關
+CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: 全部，或從 1 到 {1} 的某個輸出
+crew pages need an 8+ character passphrase	工作人員頁面需要 8 個以上字元的通關語
+Crew pages waiting for the phone server: {1}	工作人員頁面正在等待電話伺服器：{1}
+CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT：此 cue 無畫面可傳送至單一輸出

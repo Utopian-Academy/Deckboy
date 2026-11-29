@@ -5486,3 +5486,11 @@ wait: a number of seconds, more than 0	ລໍຖ້າ: ຈຳນວນວິນ
 a heading in the running order, e.g. ACT 2	ຫົວຂໍ້ໃນລຳດັບການແລ່ນ, ເຊັ່ນ ອົງທີ 2
 WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <ວິນາທີ, ຫຼາຍກວ່າ 0>
 seconds to wait, keeping the picture, before the next cue	ວິນາທີທີ່ລໍຖ້າ, ຄ້າງຮູບໄວ້, ກ່ອນ cue ຕໍ່ໄປ
+Crew pages	ໜ້າທີມງານ
+Crew pages on: {1}	ໜ້າທີມງານ ເປີດ: {1}
+Crew pages off: {1}	ໜ້າທີມງານ ປິດ: {1}
+could not play on {1}	ຫຼິ້ນຢູ່ {1} ບໍ່ໄດ້
+CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: ALL ຫຼື ຂາອອກຈາກ 1 ໄປ {1}
+crew pages need an 8+ character passphrase	ໜ້າທີມງານຕ້ອງມີວະລີລະຫັດ 8 ຕົວອັກສອນຂຶ້ນໄປ
+Crew pages waiting for the phone server: {1}	ໜ້າທີມງານກຳລັງລໍຖ້າເຊີບເວີໂທລະສັບ: {1}
+CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: cue ນີ້ບໍ່ມີຮູບທີ່ຈະສົ່ງໄປຂາອອກໜຶ່ງ

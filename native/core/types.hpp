@@ -1878,6 +1878,12 @@ struct Cue {
   // can be one, so a Pocket or Mini that does not know the flag still does
   // nothing with it.
   bool separator = false;
+  // WHICH OUTPUT IT PLAYS ON (competitor gap #2, James 2026-11-28): -1, every
+  // output its playlist feeds; N, output N only, in a LANE of its own while the
+  // other outputs keep what they had (App: lanes, takeSelected). An index
+  // past the outputs there are means ALL, so a show moved to a desk with fewer
+  // outputs still plays.
+  int outputTarget = -1;
   std::string notes;                      // free-form operator notes shown in inspector
   std::string cueNumber;                  // traditional show cue number (e.g. "Q1.5")
   std::string subtitlePath;               // path to external .srt file (empty = use embedded)
@@ -3334,6 +3340,7 @@ struct Project {
   int webMonitorMaxHeight = 1080;       // encoded maximum picture height; 2160 is available
   int webMonitorMaxClients = 8;         // simultaneous browser connections, 1-64
   bool webMonitorLowLatency = false;    // picture only, no buffer: screens stay in step
+  bool crewPagesEnabled = false;      // crew surfaces on the phone server
   bool webRemoteEnabled = false;       // /remote controls; always requires an 8+ character PIN
   // What a phone may do: 0 GO + STOP (decks, DASH, tracker), 1 show control
   // (+ blackout, test card), 2 full (+ outputs on/off, recording). The desk
@@ -4164,7 +4171,10 @@ enum class QuickAction {
   EffectLfoHighDec, EffectLfoHighInc,
   // Saved effect chains (appended: remote QUICK ids must not move).
   EffectChainSave, EffectChainPresetsToggle,
-  EffectChainPresetLoad, EffectChainPresetAdd, EffectChainPresetMenu
+  EffectChainPresetLoad, EffectChainPresetAdd, EffectChainPresetMenu,
+  // The cue's OUTPUT (Cue::outputTarget): ALL, or one output (appended:
+  // remote QUICK ids must not move).
+  CueOutputDec, CueOutputInc, CueSectionOutputToggle
 };
 
 // ---------------------------------------------------------------------------

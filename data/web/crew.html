@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deckboy</title>
+<style>
+:root{color-scheme:dark;font:18px system-ui,sans-serif;background:#101318;color:#f6f8fc}
+*{box-sizing:border-box}body{margin:0;padding:clamp(1rem,3vw,3rem)}
+nav{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}a{color:#9dd7ff}
+h1{font-size:clamp(1.5rem,4vw,3rem)}button,input{font:inherit;padding:.7rem;border:1px solid #8e9bad;border-radius:.4rem;background:#202832;color:inherit}
+button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #9dd7ff}
+[hidden]{display:none!important}#message{min-height:1.5em;color:#ffd177}#login{display:flex;flex-wrap:wrap;gap:.5rem}
+#countdown{text-align:center}#digits{font:700 clamp(5rem,24vw,20rem)/1.2 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+#digits.warn{color:#ffc04d}#digits.critical{color:#ff7373}#onair{font-size:clamp(1.5rem,5vw,4rem);overflow-wrap:anywhere}
+#next{font-size:clamp(1.2rem,3vw,2.5rem)}#clock{font:2rem ui-monospace,monospace}#clock-label{margin-top:2rem;color:#b9c5d6}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.8rem;border-bottom:1px solid #48515f}td:nth-child(2){overflow-wrap:anywhere}
+tr.live{background:#164839}tr.next{background:#253e5c}tr.heading th{font-size:1.4rem;background:#303746}caption{text-align:left;padding:1rem 0}
+#api article{border-top:1px solid #48515f;padding:1rem 0}#api form{display:flex;gap:.5rem;flex-wrap:wrap}#api input{flex:1;min-width:12rem}pre{white-space:pre-wrap;overflow-wrap:anywhere}#filter{width:100%;margin:1rem 0}
+</style>
+<nav aria-label="Crew pages"><a href="/crew">Crew</a><a href="/crew/countdown">Countdown</a><a href="/crew/playlist">Playlist</a><a href="/crew/api">API</a><a href="/remote">Control</a><button id="fullscreen">Full screen</button></nav>
+<h1 id="title"></h1>
+<form id="login"><label>Passphrase <input id="pin" type="password" autocomplete="current-password"></label><button>Connect</button></form>
+<p id="message" role="status"></p>
+<main>
+<section id="index" hidden><p>Live views of the focused playlist. Countdown and Playlist are read-only.</p><p>Choose a page above. API commands require Phone control and use its existing access rules.</p></section>
+<section id="countdown" hidden><div id="onair">Nothing on air</div><div id="digits">--:--</div><div id="next">NEXT: --</div><div id="clock-label">WALL CLOCK</div><div id="clock"></div></section>
+<section id="playlist" hidden><table><caption id="playlist-name"></caption><thead><tr><th scope="col">#</th><th scope="col">Cue</th><th scope="col">Duration</th><th scope="col">State</th></tr></thead><tbody id="rows"></tbody></table></section>
+<section id="api" hidden><p>Commands run on the desk. A refusal is shown unchanged. Review arguments before trying a command.</p><label>Find a verb <input id="filter" type="search"></label><div id="verbs"></div></section>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const page=location.pathname.replace(/\/$/,'').split('/')[2]||'index';
+const name=document.title;
+el('title').textContent=name+' / '+({index:'Crew',countdown:'Countdown',playlist:'Playlist',api:'API'}[page]||'Crew');
+let pin='',connected=false,helpLoaded=false,lastRows='';
+try{pin=sessionStorage.getItem('deckboy-crew-pin')||''}catch{}
+el('pin').value=pin;
+const headers=()=>({'X-Deckboy-Pin':encodeURIComponent(pin)});
+async function get(path){const r=await fetch(path,{headers:headers(),cache:'no-store'});if(!r.ok){const e=new Error(await r.text());e.status=r.status;throw e}return r.json()}
+const duration=s=>{if(s===null||s===undefined||!Number.isFinite(s))return '--:--';s=Math.max(0,Math.ceil(s));return Math.floor(s/60).toString().padStart(2,'0')+':'+(s%60).toString().padStart(2,'0')};
+function render(s){
+ if(!s.cues)return;
+ const active=s.cues.find(c=>c.index===s.active),next=s.cues.find(c=>c.index===s.next);
+ el('onair').textContent=active?active.name:'Nothing on air';
+ el('digits').textContent=duration(s.remaining);
+ el('digits').className=s.remaining===null?'':s.remaining<=5?'critical':s.remaining<=10?'warn':'';
+ el('next').textContent='NEXT: '+(next?next.name:'--');
+ el('playlist-name').textContent=s.playlist||'Focused playlist';
+ const signature=JSON.stringify([s.active,s.next,s.cues]);
+ if(page!=='playlist'||signature===lastRows)return;
+ lastRows=signature;const fragment=document.createDocumentFragment();
+ for(const cue of s.cues){const row=document.createElement('tr');
+  if(cue.separator){row.className='heading';const cell=document.createElement('th');cell.colSpan=4;cell.scope='row';const heading=document.createElement('h2');heading.textContent=cue.name;cell.append(heading);row.append(cell)}
+  else{const live=cue.index===s.active,queued=cue.index===s.next;row.className=live?'live':queued?'next':'';
+   for(const value of [cue.number,cue.name,cue.wait?'WAIT '+cue.wait+' s':duration(cue.duration),live?'ON AIR':queued?'NEXT':'']){const cell=document.createElement('td');cell.textContent=value;row.append(cell)}}fragment.append(row)}
+ el('rows').replaceChildren(fragment);
+}
+async function loadHelp(){
+ const data=await get('/crew/help');
+ const lines=data.help.split('\n');
+ const verbs=[...new Set(data.listing.split('\n').slice(1,-2).join(' ').split(/\s+/).filter(Boolean).concat(['STATUS']))].sort();
+ const fragment=document.createDocumentFragment();
+ for(const verb of verbs){const article=document.createElement('article');article.dataset.verb=verb;
+  const heading=document.createElement('h2');heading.textContent=verb;
+  const help=document.createElement('pre');help.textContent=lines.filter(line=>new RegExp('\\b'+verb+'\\b').test(line)).join('\n')||'Listed in HELP ALL. No detailed HELP line is supplied by this version of the desk.';
+  const form=document.createElement('form'),input=document.createElement('input'),button=document.createElement('button'),reply=document.createElement('pre');
+  input.value=verb;input.maxLength=128;input.setAttribute('aria-label',verb+' command');button.textContent='Try it';reply.setAttribute('role','status');
+  form.append(input,button);form.addEventListener('submit',async event=>{event.preventDefault();button.disabled=true;try{const r=await fetch('/remote/command',{method:'POST',headers:headers(),body:input.value});reply.textContent=await r.text()}catch(e){reply.textContent=e.message}finally{button.disabled=false}});
+  article.append(heading,help,form,reply);fragment.append(article)}
+ el('verbs').replaceChildren(fragment);helpLoaded=true;
+}
+el('filter').addEventListener('input',()=>{const q=el('filter').value.toUpperCase();for(const row of el('verbs').children)row.hidden=!row.dataset.verb.includes(q)});
+el('login').addEventListener('submit',event=>{event.preventDefault();pin=el('pin').value;try{sessionStorage.setItem('deckboy-crew-pin',pin)}catch{}connected=true});
+el('fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){el('message').textContent=e.message}});
+async function poll(){
+ if(document.hidden){setTimeout(poll,250);return}
+ try{const s=await get('/crew/state');connected=true;el('login').hidden=true;el(page).hidden=false;el('message').textContent='';render(s);if(page==='api'&&!helpLoaded)await loadHelp()}
+ catch(e){el('message').textContent=e.message;el('digits').textContent='--:--';if(e.status===401||e.status===403||e.status===429){connected=false;el('login').hidden=false;el(page).hidden=true}}
+ // A completed request schedules the next one: a slow desk never accumulates polls.
+ setTimeout(poll,connected?250:2000);
+}
+setInterval(()=>{el('clock').textContent=new Date().toLocaleTimeString()},250);
+poll();
+</script>
+</html>

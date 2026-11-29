@@ -1851,6 +1851,22 @@ struct DeckRuntime {
     std::uint64_t lastFedIndex = ~std::uint64_t{0};
   } outgoingTail;
   std::unique_ptr<deckboy::platform::browser::BrowserRenderer> browserRenderer;  // For Browser/LowerThird cues
+  // LANES (competitor gap #2): a cue set to one output plays here, in a
+  // runtime of its own for that output, while the other outputs keep what
+  // the playlist's own engine shows. By output index. A lane's runtime
+  // shares this one's hidden renderer (as the outgoing tail does), has its
+  // own sound, and is known everywhere by its LANE INDEX (App::laneIndexFor),
+  // so every per-deck cache and the audio ring keep it apart. cueIndex is
+  // the playlist cue it plays, -1 once it is empty (the output shows black).
+  struct Lane {
+    std::unique_ptr<DeckRuntime> rt;
+    int cueIndex = -1;
+  };
+  std::map<int, Lane> lanes;
+  // The running order's place: the last cue taken on ANY output, when that
+  // was a lane's (James: the order goes on from the last cue taken). -1: the
+  // playlist's own cue on air, which is every show with no lanes.
+  int orderIndex = -1;
   // When to next re-apply the hide-scrollbars rule, and when to stop bothering.
   Uint64 browserScrollbarNextMs = 0;
   Uint64 browserScrollbarUntilMs = 0;
@@ -2663,7 +2679,7 @@ class App {
     if (project_.oscQueryEnabled) {
       startOscQueryServer();
     }
-    if (project_.webMonitorEnabled || project_.webRemoteEnabled) {
+    if (project_.webMonitorEnabled || project_.webRemoteEnabled || project_.crewPagesEnabled) {
       startWebMonitor();
     }
     // A show saved with the vMix surface on comes back with it on. It binds
@@ -4118,6 +4134,7 @@ class App {
 #include "app/app_mask_editor.ipp"
 #include "app/app_motion.ipp"
 #include "app/app_spoken_countdown.ipp"
+#include "app/app_lanes.ipp"
 #include "app/app_draw.ipp"
 #include "app/app_render_file.ipp"
 #include "app/app_slices.ipp"
@@ -9254,6 +9271,7 @@ class App {
   static constexpr int kSettingsActionTallySwitchOffPick = 752;
   static constexpr int kSettingsActionReportProblem = 753;  // next free: 754
   static constexpr int kSettingsActionAboutVersion = 799;   // the About version line
+  static constexpr int kSettingsActionCrewPages = 60101;
   static constexpr int kSettingsActionRenderFile = 60100;   // RECORDING card: RENDER TO FILE...
   // 730/731 are the encoder's -- the audit caught that collision.
   static constexpr int kSettingsActionOutputDisplayFocusBase = 32000;
@@ -10850,6 +10868,10 @@ class App {
   bool webRemoteDeviceKeysLoaded_ = false;
   bool webMonitorEnabledSnapshot_ = false;  // same mutex: the server can run for the phone alone
   bool webMonitorShareSnapshot_ = false;    // same mutex
+  bool crewPagesEnabledSnapshot_ = false; // guarded by webMonitorDirMutex_
+  std::string crewStateSnapshot_ = "{}";
+  std::atomic<Uint64> crewLastRequestMs_ {0};
+  Uint64 crewLastSnapshotMs_ = 0; // main thread only
   std::string webRemoteStateSnapshot_;
   std::string webRemoteStyleSnapshot_;
   // Wrong passphrases by the address that sent them (webMonitorDirMutex_).
@@ -11154,6 +11176,7 @@ class App {
   struct CueRowDisplayCache {
     // Inputs (for staleness check)
     std::string name;
+    std::string outputLabel;   // the one output it plays on (per-cue output), "" for ALL
     int nameW = 0;
     std::string cueId;
     std::string cueNumber;

@@ -5503,3 +5503,11 @@ wait: a number of seconds, more than 0	ожидание: число секунд
 a heading in the running order, e.g. ACT 2	заголовок в порядке шоу, напр. АКТ 2
 WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <секунды, больше 0>
 seconds to wait, keeping the picture, before the next cue	секунды ожидания с удержанием изображения перед следующим cue
+Crew pages	Страницы команды
+Crew pages on: {1}	Страницы команды включены: {1}
+Crew pages off: {1}	Страницы команды выключены: {1}
+could not play on {1}	не удалось воспроизвести на {1}
+CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: ALL или выход от 1 до {1}
+crew pages need an 8+ character passphrase	для страниц команды нужен пароль не короче 8 символов
+Crew pages waiting for the phone server: {1}	Страницы команды ждут сервер телефона: {1}
+CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: у этого cue нет изображения для отправки на один выход

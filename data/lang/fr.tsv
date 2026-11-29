@@ -5435,3 +5435,12 @@ wait: a number of seconds, more than 0	attente : un nombre de secondes, supérie
 a heading in the running order, e.g. ACT 2	un intertitre dans le conducteur, ex. ACTE 2
 WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT : [BEFORE|AFTER] <secondes, plus de 0>
 seconds to wait, keeping the picture, before the next cue	secondes d'attente, en maintenant l'image, avant le cue suivant
+Crew pages	Pages de l'équipe
+Crew pages on: {1}	Pages de l'équipe activées : {1}
+Crew pages off: {1}	Pages de l'équipe désactivées : {1}
+could not play on {1}	impossible de jouer sur {1}
+CREW: STATUS | ON | OFF	CREW : ÉTAT | OUI | NON
+CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT : TOUT ou une sortie de 1 à {1}
+crew pages need an 8+ character passphrase	les pages de l'équipe exigent une phrase secrète d'au moins 8 caractères
+Crew pages waiting for the phone server: {1}	Pages de l'équipe en attente du serveur téléphone : {1}
+CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT : ce cue n'a pas d'image à envoyer vers une sortie

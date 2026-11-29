@@ -1311,6 +1311,47 @@
     markProjectDirty();
   }
 
+  // ── WHICH OUTPUT A CUE PLAYS ON (Cue::outputTarget, competitor gap #2) ──
+  bool cueSectionOutputOpen_ = true;
+
+  // A cue that puts a picture on air: not a control cue that never goes on
+  // air, not sound alone, not an overlay drawn over the playlist.
+  bool cueCanTargetOneOutput(const Cue& cue) const {
+    return !cueKindNeverOnAir(cue.kind) && cue.kind != CueKind::Audio && !cueIsSeparator(cue) &&
+           !cueIsOverlayOnly(cue);
+  }
+
+  // The output a cue plays on now: -1 for ALL, or for an output this show no
+  // longer has (a show moved to a desk with fewer outputs still plays).
+  int effectiveCueOutput(const Cue& cue) const {
+    return cue.outputTarget >= 0 && cue.outputTarget < static_cast<int>(project_.outputs.size())
+      ? cue.outputTarget : -1;
+  }
+
+  std::string cueOutputLabel(const Cue& cue) const {
+    const int o = effectiveCueOutput(cue);
+    return o < 0 ? std::string("ALL") : outputLabel(o);
+  }
+
+  // ALL, output 1, output 2, ... and round again.
+  void stepSelectedCueOutput(int direction) {
+    const int count = static_cast<int>(project_.outputs.size());
+    std::string said;
+    bool changed = false;
+    forEachFocusedSelectedCueMutable([&](Cue& cue, int) {
+      if (!cueCanTargetOneOutput(cue)) return;
+      int next = effectiveCueOutput(cue) + direction;   // -1 .. count-1
+      if (next > count - 1) next = -1;
+      if (next < -1) next = count - 1;
+      cue.outputTarget = next;
+      said = cueOutputLabel(cue);
+      changed = true;
+    });
+    if (!changed) return;
+    markProjectDirty();
+    triggerToast(deckboy::core::i18n::format("output: {1}", {said}));
+  }
+
   void adjustSelectedCueTransition(double delta) {
     double sample = 0.0;
     bool changed = false;
@@ -8489,6 +8530,7 @@
   }
 
   const Cue* activeCuePtr(int deckIndex) const {
+    if (isLaneIndex(deckIndex)) return laneCuePtr(deckIndex);   // a lane's cue (per-cue output)
     if (deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size())) {
       return nullptr;
     }

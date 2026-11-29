@@ -5501,3 +5501,11 @@ wait: a number of seconds, more than 0	대기: 0보다 큰 초 단위 숫자
 a heading in the running order, e.g. ACT 2	진행 순서의 제목, 예: 2막
 WAIT: [BEFORE|AFTER] <seconds, more than 0>	WAIT: [BEFORE|AFTER] <초, 0보다 큼>
 seconds to wait, keeping the picture, before the next cue	다음 큐 전, 영상을 유지하며 대기할 시간(초)
+Crew pages	크루 페이지
+Crew pages on: {1}	크루 페이지 켜짐: {1}
+Crew pages off: {1}	크루 페이지 꺼짐: {1}
+could not play on {1}	{1}에서 재생할 수 없음
+CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: ALL 또는 1부터 {1}까지의 출력
+crew pages need an 8+ character passphrase	크루 페이지에는 8문자 이상의 암호문이 필요합니다
+Crew pages waiting for the phone server: {1}	크루 페이지가 전화 서버를 기다리는 중: {1}
+CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: 이 큐에는 출력 하나로 보낼 영상이 없습니다
