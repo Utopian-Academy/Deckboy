@@ -259,6 +259,10 @@ def run(exe, work, keep):
         db.send("LESSONS START datamosh")
         walk(db, "datamosh", work, None, stop_at=3)   # WATCH THE CUTS: the reel is taken
         db.send("TUTORIAL SHOWME")
+        # UI sounds are the DESK's (2026-11-28): the lesson's practice show no
+        # longer turns them back on over this run's seed (ui_sounds 0), and
+        # she only sings with them on. On for the song; off again after.
+        db.send("SFX ON")
         for voice in ("CHIP", "WORDS", "SOUNDS"):
             db.send("LESSONS VOICE " + voice)
             reply = ""
@@ -286,6 +290,7 @@ def run(exe, work, keep):
         reply = db.send("LESSONS SONG")
         note("...and is quiet with lesson voices OFF", "OFF" in reply and "song=off" in reply, reply)
         db.send("LESSONS VOICE CHIP")
+        db.send("SFX OFF")
         db.send("TUTORIAL EXIT")
 
         # RESTART is on every lesson card after the first, Draw's twelve dots

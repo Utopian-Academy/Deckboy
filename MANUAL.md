@@ -794,7 +794,7 @@ TRIGGER KEY OFF
 
 Any MIDI key, pad, knob, fader, pitch wheel, aftertouch or program change,
 and any OSC address, can run any command: the same lines a DASH button or
-Companion sends. Open it from **Settings > Audio > MIDI CONTROL > OPEN THE
+Companion sends. Open it from **Settings > Control > MIDI CONTROL > OPEN THE
 MAP**.
 
 Each row says four things: what comes in, what it runs, what it runs on, and
@@ -2313,7 +2313,7 @@ Over the wire: `DECKLINK KEYFILL ON|OFF|TOGGLE [device]`, `DECKLINK KEYDEVICE <n
 
 ### Panels built for a vMix rig
 
-**Settings → Network → vMix API** makes Deckboy answer the two APIs vMix
+**Settings → Control → vMix API** makes Deckboy answer the two APIs vMix
 speaks: the HTTP one on **8088** and the text protocol on **8099**. Those are
 vMix's own ports, so a Stream Deck plugin, Companion module, touch panel or
 show-control system already set up for a vMix rig drives Deckboy with nothing
@@ -3923,14 +3923,14 @@ All remote inputs normalise to plain-text commands.
   on the module from an earlier Deckboy release until you have upgraded.
   A one-way *Generic TCP/UDP* mapping is still available in
   `docs/streamdeck/` for setups that can't install a module.
-  **Deckboy listens on localhost only until Settings → Network → REMOTE is on** —
+  **Deckboy listens on localhost only until Settings → Control → REMOTE is on** —
   leave it off and only Companion on the same machine can connect.
 
 ### Who may control Deckboy from another machine
 
 With **Listen on** set to all interfaces, Companion, OSC, OSC Query, the
 HyperDeck emulation and the vMix API answer only this computer and the
-machines in **Settings → Network → Trusted controllers**. (The phone remote
+machines in **Settings → Control → Trusted controllers**. (The phone remote
 has its own door: a paired key or the passphrase.) Entries are IPv4 addresses or
 ranges such as `192.168.1.0/24`, comma separated. Anyone else is refused, and
 a warning names the address. **Last refused** shows the most recent one with
@@ -4163,7 +4163,7 @@ computer only. `WEBMONITOR CONTROL ON|OFF` still works.
 ### Following a desk: a backup desk, and phones
 
 Another Deckboy, or Deckboy Pocket on a phone, can **follow** this desk and play
-in step with it (`Settings → Network → Follow a desk` on the follower; on
+in step with it (`Settings → Control → Follow a desk` on the follower; on
 Pocket, `MENU → SYNC`). Put the same media on both.
 
 **A backup desk.** Set the follower to **BACKUP**. It plays the show in step on

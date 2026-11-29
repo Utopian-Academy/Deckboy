@@ -840,9 +840,12 @@
     int tabY = modal.y + std::max(uiScaled(44), titleH + uiScaled(12));
     settingsBtns_.clear();
     settingsPatchCells_.clear();
-    const std::vector<std::string> tabs {"System", "Audio", "Network", "Video Outputs", "About", "Encoder"};
+    // By number, shown in this order: Control (6, 2026-11-29) sits after Audio
+    // without renumbering the tabs every check and --settings already use.
+    const std::vector<std::string> tabs {"System", "Audio", "Network", "Video Outputs", "About", "Encoder", "Control"};
+    static constexpr int kTabOrder[] = {0, 1, 6, 2, 3, 4, 5};
     int tabX = modal.x + uiScaled(16);
-    for (int t = 0; t < (int)tabs.size(); ++t) {
+    for (const int t : kTabOrder) {
       bool active = (t == settingsTab_);
       int recess = active ? 0 : uiScaled(6);
       int labelW = 0;
@@ -1676,7 +1679,6 @@
       const int leftW = (fullW - colGap) / 2;
       const int rightW = fullW - colGap - leftW;
       const int rightX = cx + leftW + colGap;
-      const int smallLineH = sLineH;
 
       const bool micLive = audioInputRunning();
 
@@ -2085,60 +2087,8 @@
         settingsBtns_.push_back({gameBtn, kSettingsActionBugSwat, "bug_swat"});
       }
 
-      // Right column: MIDI, then LTC as its own card.
-      const int midiH = stackH({sRowH, sRowH,               // enable, port
-                                sRowH,                       // the map
-                                sLineH, sLineH,              // MMC, MSC
-                                sRowH});                     // MSC id
-      SDL_Rect midiRect {rightX, cy, rightW, midiH};
-      drawCard(midiRect, "MIDI CONTROL", "Optional external transport and cue control");
-      const int midiX = cardBodyX(midiRect);
-      const int midiW = cardBodyW(midiRect);
-      int midiY = cardBodyY(midiRect);
-
-      SDL_Rect midiEnBtn = settingsRow(midiX, midiW, midiY, sRowH, "MIDI input", sGap);
-      drawPillToggle(midiEnBtn, midiEnabled_, "ON", "OFF");
-      settingsBtns_.push_back({midiEnBtn, 210, "midi_toggle"});
-
-      SDL_Rect midiPortBtn = settingsRow(midiX, midiW, midiY, sRowH, "Port", sGap);
-      drawUIValueControl(midiPortBtn,
-                         midiDeviceName_().empty() ? std::string("set a port...")
-                                                   : midiDeviceName_());
-      settingsBtns_.push_back({midiPortBtn, 211, "midi_port"});
-
-      // What notes, knobs and OSC addresses do: the MIDI map (its own page).
-      {
-        refreshMidiMapEngine();
-        const std::size_t rows = midiMap_.rows(deckboy::midimap::Origin::Computer).size() +
-                                 midiMap_.rows(deckboy::midimap::Origin::Show).size();
-        SDL_Rect mapBtn = settingsRow(midiX, midiW, midiY, sRowH, "Map", sGap);
-        drawUIValueControl(mapBtn, "OPEN THE MAP  (" + std::to_string(rows) + (rows == 1 ? " row)" : " rows)"));
-        settingsBtns_.push_back({mapBtn, kSettingsActionMidiMapOpen, "midimap_open"});
-      }
-      // Show control is not in the map: it has its own fixed meaning.
-      const char* kMidiMappings[] = {
-        "MMC Play / Stop / Goto -> transport",
-        "MSC Trigger -> cue by id",
-      };
-      for (const char* line : kMidiMappings) {
-        drawTextSafe(controlRenderer_, fontSmall_,
-                     SDL_Rect{midiX, midiY, midiW, sLineH}, line, soft);
-        midiY += smallLineH;
-      }
-      midiY += sGap;
-
-      // WHICH device on the rig we answer to. 127 is all-call; anything else
-      // has to match exactly, because acting on a GO meant for the lighting
-      // desk is worse than missing one. Saved in the show, previously with no
-      // way to set it.
-      {
-        SDL_Rect idBtn = settingsRow(midiX, midiW, midiY, sRowH, "MSC device id", sGap);
-        drawUIValueControl(idBtn,
-          project_.showControlDeviceId >= 127
-            ? std::string("127 (all-call)")
-            : std::to_string(project_.showControlDeviceId));
-        settingsBtns_.push_back({idBtn, kSettingsActionShowControlId, "show_control_device_id"});
-      }
+      // Right column: LTC as its own card. MIDI CONTROL is on the Control tab
+      // (2026-11-29), with the other control surfaces.
 
       // SMPTE LTC generator (timecode OUT). Deckboy can chase timecode; this is
       // what lets it BE the master. Individually routable on purpose: LTC is a
@@ -2150,7 +2100,7 @@
       // both wider than its parent and laid on top of the MSC id button.
       {
         const int ltcH = stackH({sRowH, sRowH, sRowH, sRowH, sRowH, sLineH});
-        SDL_Rect ltcRect {rightX, midiRect.y + midiRect.h + uiScaled(10), rightW, ltcH};
+        SDL_Rect ltcRect {rightX, cy, rightW, ltcH};
         drawCard(ltcRect, "SMPTE LTC OUTPUT", "generate timecode for the rig to chase");
         const int lx = cardBodyX(ltcRect);
         const int lw = cardBodyW(ltcRect);
@@ -2375,7 +2325,13 @@
       }
       cy += settingsAudioScroll_;
 
-    } else if (settingsTab_ == 2) {
+    } else if (settingsTab_ == 2 || settingsTab_ == 6) {
+      // NETWORK and CONTROL (James 2026-11-29, a tester's note: MIDI sat under
+      // Audio, away from OSC and Companion). One block draws both, each card
+      // on its own tab: Control has the control surfaces -- MIDI, REMOTE
+      // CONTROL, OSC QUERY / FEEDBACK, vMix, TALLY TRIGGERS -- and Network
+      // keeps what is about the network.
+      const bool controlTab = settingsTab_ == 6;
       auto drawCard = [&](const SDL_Rect& rect, const std::string& title, const std::string& subtitle = std::string()) {
         drawSettingsCard(rect, title, subtitle);
       };
@@ -2431,15 +2387,18 @@
       // drift case on this tab the way APPEARANCE did on System. The
       // predicted sum is what protects this tab; add the refinement if a
       // card here is ever found to drift the way that one did.
-      // Two columns of about the same height: the remote and sync cards on the
-      // left; the integrations, the browser-facing cards and the patch on the right.
+      // Two columns of about the same height on each tab.
       // THIS DESK: the name row and the line saying where it is used.
       const int thisDeskH = stackH({sRowH, sLineH});
-      const int leftNeeded = thisDeskH + remoteH + oscH + vmixH + nmcH + notesH + 5 * kCardGap;
       // The fixture patch: a row a fixture, the ADD row and a note.
       const int fixturesH = stackH({sLineH, sRowH, sRowH}) +
                             static_cast<int>(project_.fixtures.size()) * (sRowH + sGap);
-      const int rightNeeded = integrationH + tallyCardH + webMonH + phoneH + fixturesH + 4 * kCardGap;
+      // MIDI: on/off, port, map, monitor, the two show-control lines, MSC id.
+      const int midiH = stackH({sRowH, sRowH, sRowH, sRowH, sLineH, sLineH, sRowH});
+      const int leftNeeded = controlTab ? midiH + remoteH + kCardGap
+                                        : thisDeskH + webMonH + nmcH + notesH + 3 * kCardGap;
+      const int rightNeeded = controlTab ? oscH + vmixH + tallyCardH + 2 * kCardGap
+                                         : integrationH + phoneH + fixturesH + 2 * kCardGap;
       settingsNetworkScrollMax_ = std::max(0, std::max(leftNeeded, rightNeeded) - colH);
       settingsNetworkScroll_ = std::clamp(settingsNetworkScroll_, 0, settingsNetworkScrollMax_);
       settingsNetworkViewport_ = content;
@@ -2458,29 +2417,35 @@
       const std::size_t networkButtonStart = settingsBtns_.size();
 
       int leftY = leftCol.y;
-      SDL_Rect thisDeskRect {leftCol.x, leftY, leftCol.w, thisDeskH};
-      leftY += thisDeskRect.h + kCardGap;
-      SDL_Rect remoteRect {leftCol.x, leftY, leftCol.w, remoteH};
-      leftY += remoteRect.h + kCardGap;
-      SDL_Rect oscRect {leftCol.x, leftY, leftCol.w, oscH};
-      leftY += oscRect.h + kCardGap;
-      SDL_Rect vmixRect {leftCol.x, leftY, leftCol.w, vmixH};
-      leftY += vmixRect.h + kCardGap;
-      SDL_Rect nmcRect {leftCol.x, leftY, leftCol.w, nmcH};
-      leftY += nmcRect.h + kCardGap;
-      SDL_Rect notesRect {leftCol.x, leftY, leftCol.w,
-                          networkScrolls ? notesH
-                                         : std::max(notesH, leftCol.y + leftCol.h - leftY)};
-
-      SDL_Rect integrationRect {rightCol.x, rightCol.y, rightCol.w, integrationH};
-      SDL_Rect tallyRect {rightCol.x, rightCol.y + integrationH + kCardGap,
-                          rightCol.w, tallyCardH};
-      SDL_Rect webMonRect {rightCol.x, tallyRect.y + tallyRect.h + kCardGap, rightCol.w, webMonH};
-      SDL_Rect phoneRect {rightCol.x, webMonRect.y + webMonRect.h + kCardGap, rightCol.w, phoneH};
-      SDL_Rect fixturesRect {rightCol.x, phoneRect.y + phoneRect.h + kCardGap, rightCol.w, fixturesH};
+      int rightY = rightCol.y;
+      auto place = [&](int& y, const SDL_Rect& col, int h) {
+        const SDL_Rect r {col.x, y, col.w, h};
+        y += h + kCardGap;
+        return r;
+      };
+      SDL_Rect midiRect {}, remoteRect {}, oscRect {}, vmixRect {}, tallyRect {};
+      SDL_Rect thisDeskRect {}, webMonRect {}, nmcRect {}, notesRect {}, integrationRect {}, phoneRect {},
+               fixturesRect {};
+      if (controlTab) {
+        midiRect = place(leftY, leftCol, midiH);
+        remoteRect = place(leftY, leftCol, remoteH);
+        oscRect = place(rightY, rightCol, oscH);
+        vmixRect = place(rightY, rightCol, vmixH);
+        tallyRect = place(rightY, rightCol, tallyCardH);
+      } else {
+        thisDeskRect = place(leftY, leftCol, thisDeskH);
+        webMonRect = place(leftY, leftCol, webMonH);
+        nmcRect = place(leftY, leftCol, nmcH);
+        notesRect = SDL_Rect {leftCol.x, leftY, leftCol.w,
+                              networkScrolls ? notesH : std::max(notesH, leftCol.y + leftCol.h - leftY)};
+        integrationRect = place(rightY, rightCol, integrationH);
+        phoneRect = place(rightY, rightCol, phoneH);
+        fixturesRect = place(rightY, rightCol, fixturesH);
+      }
 
       const int netLineH = sLineH;
 
+      if (!controlTab) {   // NETWORK: this desk
       // THIS DESK (James 2026-11-28): one name for this computer on the
       // network. A desk setting, so a show never brings one with it.
       drawCard(thisDeskRect, "THIS DESK", "the name other machines see for this computer");
@@ -2498,6 +2463,70 @@
         drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect{tdX, tdY, tdW, sLineH},
                      "Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.",
                      pal.inkSoft);
+      }
+      }   // NETWORK: this desk
+      if (controlTab) {   // CONTROL: MIDI, remote control, OSC query, vMix
+      // MIDI CONTROL (from the Audio tab, 2026-11-29).
+      {
+      drawCard(midiRect, "MIDI CONTROL", "Optional external transport and cue control");
+      const int midiX = cardBodyX(midiRect);
+      const int midiW = cardBodyW(midiRect);
+      int midiY = cardBodyY(midiRect);
+
+      SDL_Rect midiEnBtn = settingsRow(midiX, midiW, midiY, sRowH, "MIDI input", sGap);
+      drawSettingsToggle(midiEnBtn, midiEnabled_, "ON", "OFF");
+      settingsBtns_.push_back({midiEnBtn, 210, "midi_toggle"});
+
+      // A LIST of the inputs connected now (a tester, 2026-11-29: having to
+      // run --devices to learn what is connected was cumbersome). Opened by
+      // the click (action 211), read fresh each time.
+      SDL_Rect midiPortBtn = settingsRow(midiX, midiW, midiY, sRowH, "Port", sGap);
+      drawUIDropdownValue(midiPortBtn,
+                          midiDeviceName_().empty() ? std::string("set a port...") : midiDeviceName_(),
+                          "settings.midi_port");
+      settingsBtns_.push_back({midiPortBtn, 211, "midi_port"});
+
+      // What notes, knobs and OSC addresses do: the MIDI map (its own page).
+      {
+        refreshMidiMapEngine();
+        const std::size_t rows = midiMap_.rows(deckboy::midimap::Origin::Computer).size() +
+                                 midiMap_.rows(deckboy::midimap::Origin::Show).size();
+        SDL_Rect mapBtn = settingsRow(midiX, midiW, midiY, sRowH, "Map", sGap);
+        drawUIValueControl(mapBtn, "OPEN THE MAP  (" + std::to_string(rows) + (rows == 1 ? " row)" : " rows)"));
+        settingsBtns_.push_back({mapBtn, kSettingsActionMidiMapOpen, "midimap_open"});
+      }
+      // The monitor, here as well as under REMOTE CONTROL: setting up a
+      // controller is when you want to see what it sends (the same tester).
+      {
+        SDL_Rect monBtn = settingsRow(midiX, midiW, midiY, sRowH, "Monitor", sGap);
+        drawUIValueControl(monBtn, "open the monitor");
+        settingsBtns_.push_back({monBtn, kSettingsActionInputMonitor, "input_monitor"});
+      }
+      // Show control is not in the map: it has its own fixed meaning.
+      const char* kMidiMappings[] = {
+        "MMC Play / Stop / Goto -> transport",
+        "MSC Trigger -> cue by id",
+      };
+      for (const char* line : kMidiMappings) {
+        drawTextSafe(controlRenderer_, fontSmall_,
+                     SDL_Rect{midiX, midiY, midiW, sLineH}, line, soft);
+        midiY += sLineH;
+      }
+      midiY += sGap;
+
+      // WHICH device on the rig we answer to. 127 is all-call; anything else
+      // has to match exactly, because acting on a GO meant for the lighting
+      // desk is worse than missing one. Saved in the show, previously with no
+      // way to set it.
+      {
+        SDL_Rect idBtn = settingsRow(midiX, midiW, midiY, sRowH, "MSC device id", sGap);
+        drawUIValueControl(idBtn,
+          project_.showControlDeviceId >= 127
+            ? std::string("127 (all-call)")
+            : std::to_string(project_.showControlDeviceId));
+        settingsBtns_.push_back({idBtn, kSettingsActionShowControlId, "show_control_device_id"});
+      }
+
       }
       drawCard(remoteRect, "REMOTE CONTROL", "Companion / OSC ingress and HyperDeck emulation");
       // Three questions, three rows, and the running state underneath them.
@@ -2675,6 +2704,8 @@
                                  "vmix_tcp_port"});
       }
 
+      }   // CONTROL: MIDI, remote control, OSC query, vMix
+      if (!controlTab) {   // NETWORK: web monitor, phone, NMC, notes, adapters
       // ── WEB MONITOR ─────────────────────────────────────────────────────
       //
       // Every output, live, in a browser. The address is printed here, in
@@ -2735,7 +2766,7 @@
         drawCenteredTextSafe(controlRenderer_, fontSmall_, wmQr, "QR CODE", settingsStateInk(false));
         settingsBtns_.push_back({wmQr, kSettingsActionWebMonitorQr, "web_monitor_qr"});
         drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect{wmX, wmY, wmW, sLineH},
-                     "Phone control is in PHONE & TABLET, below", soft);
+                     "Phone control is in PHONE & TABLET", soft);
       }
 
       // ── PHONE & TABLET ──────────────────────────────────────────────────
@@ -2944,6 +2975,8 @@
       // Label on the left, control on the right, one row per question -- so it
       // reads as the sentence it is: watch THIS switcher, on THIS input, and
       // when we come off air, do THIS.
+      }   // NETWORK: web monitor, phone, NMC, notes, adapters
+      if (controlTab) {   // CONTROL: tally triggers
       drawCard(tallyRect, "TALLY TRIGGERS", "Roll when the show cuts to you");
       {
         const int tX = cardBodyX(tallyRect);
@@ -3017,6 +3050,8 @@
       // name, type, universe, address, FIND, remove -- with an overlap shown
       // in the danger colour rather than refused, because re-patching passes
       // through a clash on its way to fixing one.
+      }   // CONTROL: tally triggers
+      if (!controlTab) {   // NETWORK: fixtures
       drawCard(fixturesRect, "FIXTURES",
                std::to_string(project_.fixtures.size()) + " patched - DMX cues set them by name");
       {
@@ -3077,6 +3112,7 @@
                      "Click a value to change it. A red address overlaps another fixture.", soft);
       }
 
+      }   // NETWORK: fixtures
       SDL_SetRenderClipRect(controlRenderer_, hadSettingsClip ? &previousSettingsClip : nullptr);
       // Same reason as the System tab's identical block: a control clipped
       // out of view by the scroll must also stop taking clicks meant for
@@ -5257,7 +5293,7 @@
     }
   }
 
-  // SYNC's rows in Settings > Network (leading, following, the backup).
+  // SYNC's rows in Settings > Control (leading, following, the backup).
   // Their own function: one more branch in the click chain is past MSVC's
   // nesting limit (C1061).
   // Settings > Video Outputs > Phones: every phone following this desk, one
@@ -5555,7 +5591,7 @@
         importWithPicker();  // native async dialog, same as the IMPORT button
         continue;
       }
-      if (sb.action >= 100 && sb.action <= 105) {
+      if (sb.action >= 100 && sb.action <= 106) {
         // Tab switch
         settingsTab_ = sb.action - 100;
         settingsVideoSubTab_ = 0;
@@ -5733,8 +5769,37 @@
         midiEnabled_ = !midiEnabled_;
         if (midiEnabled_) startMidiInput(); else stopMidiInput();
       } else if (sb.action == 211) {
-        settingsOpen_ = false;
-        openInlineMidiPortEditor();
+        // The inputs connected now, in the order Deckboy would pick them
+        // (as --devices lists them); a port that is set but unplugged, so
+        // it can be seen and kept; and the text box, for a name not here.
+        std::vector<std::pair<std::string, std::string>> choices;
+        bool setOneListed = midiDeviceName_().empty();
+#if defined(DECKBOY_HAS_MIDI)
+        for (const auto& dev : deckboy::platform::midi::MidiInput::listDevices()) {
+          choices.emplace_back(dev.name, dev.name);
+          if (dev.name == midiDeviceName_()) setOneListed = true;
+        }
+#endif
+        if (!setOneListed) {
+          choices.emplace_back(midiDeviceName_(), midiDeviceName_() + "  (not connected)");
+        }
+        static const std::string kTypeAName = std::string("\x01type");
+        choices.emplace_back(kTypeAName, "type a name...");
+        openDropdown("settings.midi_port", sb.rect, choices, midiDeviceName_(),
+                     [this](const std::string& value) {
+                       if (value == kTypeAName) {
+                         settingsOpen_ = false;
+                         openInlineMidiPortEditor();
+                         return;
+                       }
+                       midiDeviceName_() = value;
+                       markProjectDirty();
+                       if (midiEnabled_) {
+                         stopMidiInput();
+                         startMidiInput();
+                       }
+                     });
+        return;
       } else if (sb.action == 220) {
         settingsOpen_ = false;
         openInlineCompanionPortEditor();

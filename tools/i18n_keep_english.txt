@@ -1995,3 +1995,5 @@ nl	{1} cues
 pt-BR	{1} cues
 kab	LAYERS
 zgh	LAYERS
+da	Monitor
+de	Monitor

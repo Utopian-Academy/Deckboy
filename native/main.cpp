@@ -3446,7 +3446,7 @@ class App {
     showStartupDialog_ = false;
     showSplashOverlay_ = false;
     settingsOpen_ = true;
-    settingsTab_ = std::clamp(tab, 0, 5);
+    settingsTab_ = std::clamp(tab, 0, 6);   // 6: Control
     settingsVideoSubTab_ = std::clamp(videoSubTab, 0, 4);
   }
 
@@ -11675,7 +11675,7 @@ class App {
   std::map<std::string, deckboy::core::SubtitleTrack> subtitleCache_;
   // Settings modal
   bool settingsOpen_ = false;
-  int settingsTab_ = 0; // 0=System 1=Audio 2=Network 3=Video Outputs 4=About
+  int settingsTab_ = 0; // 0=System 1=Audio 2=Network 3=Video Outputs 4=About 5=Encoder 6=Control
   int settingsVideoSubTab_ = 0; // 0=Display 1=Processing 2=Backends 3=Streaming 4=Phones
   bool videoOutputsAdvanced_ = false;
   bool routingMoveMode_ = true; // true=single-output move, false=add/remove fan-out

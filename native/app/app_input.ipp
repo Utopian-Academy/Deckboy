@@ -1564,7 +1564,7 @@
         0, settingsAudioScrollMax_);
       return;
     }
-    if (settingsOpen_ && settingsTab_ == 2 &&
+    if (settingsOpen_ && (settingsTab_ == 2 || settingsTab_ == 6) &&
         settingsNetworkViewport_.w > 0 && settingsNetworkViewport_.h > 0 &&
         pointInRect(mouseX_, mouseY_, settingsNetworkViewport_) &&
         settingsNetworkScrollMax_ > 0) {

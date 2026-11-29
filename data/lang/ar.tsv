@@ -5548,3 +5548,8 @@ CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: ثوانٍ من 0 إلى 
 CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: اختر كيو في مجموعة TIMELINE
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE أو MULTIOUT
 When this cue starts, in seconds after the group's GO. Click to type it	متى يبدأ هذا الكيو، بالثواني بعد GO المجموعة. انقر للكتابة
+Monitor	الشاشة
+MIDI port	منفذ MIDI
+Phone control is in PHONE & TABLET	التحكم بالهاتف في هاتف ولوحي
+the device's name, as --devices lists it	اسم الجهاز كما يعرضه --devices
+this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	طاولة التحكم هذه لا تقود (SYNC LEAD ON، أو الإعدادات > التحكم > قيادة الأجهزة الأخرى)

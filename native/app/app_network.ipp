@@ -1398,7 +1398,7 @@
   // HyperDeck and vMix emulations all took commands from ANY machine on the
   // network, with no question asked, and the command set can import files,
   // open web pages and fire every cue. Now, with remote listening on, only
-  // this computer and the addresses in Settings > Network > Trusted
+  // this computer and the addresses in Settings > Control > Trusted
   // controllers get through. Everyone else is refused and NAMED, so a desk
   // that stops answering a new tablet says why, with the address to allow.
   //
@@ -1506,7 +1506,7 @@
       told = now;
       showLog("CONTROL-REFUSED", address + " on " + port);
       triggerToast("refused " + port + " control from " + address +
-                     " - trust it in Settings > Network (TRUST " + address + ")",
+                     " - trust it in Settings > Control (TRUST " + address + ")",
                    ToastKind::Warning, kToastReadableMs);
     }
   }
@@ -6467,7 +6467,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
         return;
       }
       if (!project_.syncLead) {
-        failRemoteCommand("this desk is not leading (SYNC LEAD ON, or Settings > Network > SYNC)");
+        failRemoteCommand("this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)");
         return;
       }
       SyncFollower f;
@@ -7292,7 +7292,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
 
   // ── SYNC: this desk as a FOLLOWER of another desk ──
   //
-  // Settings > Network "Follow a desk", or SYNC FOLLOW <ip[:port]> [BACKUP|
+  // Settings > Control "Follow a desk", or SYNC FOLLOW <ip[:port]> [BACKUP|
   // FLEET]. The protocol Mini and Pocket follow with (FOLLOW, TIME, SYNC), on
   // every playlist: a leader sends a desk one SYNC line per playlist. As a
   // BACKUP this desk plays the show in step with every output black and its

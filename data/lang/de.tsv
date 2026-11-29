@@ -5491,3 +5491,7 @@ CUEGROUP START: seconds from 0 to 3600	CUEGROUP START: Sekunden von 0 bis 3600
 CUEGROUP START: select a cue in a TIMELINE group	CUEGROUP START: einen Cue in einer TIMELINE-Gruppe wählen
 CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE oder MULTIOUT
 When this cue starts, in seconds after the group's GO. Click to type it	Wann dieser Cue startet, in Sekunden nach dem GO der Gruppe. Klicken zum Tippen
+MIDI port	MIDI-Port
+Phone control is in PHONE & TABLET	Telefonsteuerung ist unter HANDY & TABLET
+the device's name, as --devices lists it	der Gerätename, wie --devices ihn auflistet
+this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	dieses Pult führt nicht (SYNC LEAD ON, oder Einstellungen > Steuerung > Andere Rechner führen)

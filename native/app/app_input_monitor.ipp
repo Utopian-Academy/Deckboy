@@ -1,5 +1,5 @@
 // ============================================================================
-// app_input_monitor.ipp -- the MIDI and OSC monitor (MENU > Network > MONITOR)
+// app_input_monitor.ipp -- the MIDI and OSC monitor (MENU > Control: MIDI CONTROL and REMOTE CONTROL)
 //
 // Every message that arrives by MIDI, OSC, the remote port or the phone, and
 // what Deckboy did with it: DID, NOTHING and why, or REFUSED and why. "My

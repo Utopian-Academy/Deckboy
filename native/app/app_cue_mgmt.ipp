@@ -2716,9 +2716,14 @@
   }
 
   void openInlineMidiPortEditor() {
+    // ALSA's own words only on Linux, where the port is an ALSA client.
     openInlineTextEditor("settings.midi_port",
-                         "ALSA MIDI Port",
+                         "MIDI port",
+#if defined(DECKBOY_HAS_ALSA)
                          "e.g. 20:0 or client name",
+#else
+                         "the device's name, as --devices lists it",
+#endif
                          midiDeviceName_(),
                          [this](const std::string& value) {
                            midiDeviceName_() = trim(value);
