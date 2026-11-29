@@ -1138,6 +1138,7 @@
       {QuickAction::CueSectionMicToggle, &cueSectionMicOpen_},
       {QuickAction::CueSectionMaskToggle, &cueSectionMaskOpen_},
       {QuickAction::CueSectionOutputToggle, &cueSectionOutputOpen_},
+      {QuickAction::CueSectionGroupToggle, &cueSectionGroupOpen_},
     };
   }
 
@@ -1155,6 +1156,7 @@
       case CueKind::MidiFile:   return QuickAction::CueSectionMidiFileToggle;
       case CueKind::Network:    return QuickAction::CueSectionNetworkToggle;
       case CueKind::Timecode:   return QuickAction::CueSectionTimecodeToggle;
+      case CueKind::Group:      return QuickAction::CueSectionGroupToggle;
       case CueKind::Script:     return QuickAction::CueSectionScriptToggle;
       case CueKind::Dmx:        return QuickAction::CueSectionDmxToggle;
       case CueKind::Mic:        return QuickAction::CueSectionMicToggle;

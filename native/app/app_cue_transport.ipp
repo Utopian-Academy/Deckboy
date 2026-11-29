@@ -5601,6 +5601,12 @@
       return;
     }
 
+    // A GROUP plays its cues (app_groups.ipp), after its own pre-wait above.
+    if (deck.cues[static_cast<std::size_t>(deck.selectedIndex)].kind == CueKind::Group) {
+      takeGroup(deckIndex, deck.selectedIndex, autoplay, useTransition, suppressIncomingFadeIn);
+      return;
+    }
+
     // A MASTER FIRES OTHER DECKS and is never handed to this deck's engine --
     // it has no media. Intercepted before the engine check below, because a
     // master deck legitimately has no engine of its own to speak of.
@@ -5868,11 +5874,13 @@
     // fired it again.
     const bool tookIt = was.armed && (deck.activeIndex == taken || cueKindNeverOnAir(was.kind) ||
                                       laneOutputPlaying(di, taken) >= 0 ||   // went to one output's lane
+                                      was.kind == CueKind::Group ||          // played its cues
                                       (waiting.armed && waiting.cueIndex == taken));
     if (!tookIt) return;   // refused (disarmed): the selection stays where the operator put it
     for (int k = taken + 1; k < static_cast<int>(deck.cues.size()); ++k) {
       if (!deck.cues[static_cast<std::size_t>(k)].armed) continue;
       if (cueIsSeparator(deck.cues[static_cast<std::size_t>(k)])) continue;   // a heading is never next
+      if (!deck.cues[static_cast<std::size_t>(k)].groupId.empty()) continue;   // nor a cue in a group
       selectOnlyCue(deck, k);
       onSelectionChanged();
       return;

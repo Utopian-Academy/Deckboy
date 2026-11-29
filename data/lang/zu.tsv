@@ -5500,3 +5500,12 @@ CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: KONKE noma okuphumayo okuko
 crew pages need an 8+ character passphrase	amakhasi abasebenzi adinga iphasiwedi enezinhlamvu ezi-8 noma ngaphezulu
 Crew pages waiting for the phone server: {1}	Amakhasi abasebenzi alinde iseva yocingo: {1}
 CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: le cue ayinaso isithombe sokuthumela kokuphumayo okukodwa
+{1} cues	ama-cue angu-{1}
+MULTI-OUT	OKUPHUMAYO OKUNINGI
+group of {1} cues	iqembu lama-cue angu-{1}
+this group has no cues in it	leli qembu alinawo ama-cue
+CUEGROUP MODE: SEQUENCE or MULTIOUT	CUEGROUP MODE: SEQUENCE noma MULTIOUT
+select two or more cues to make a group	khetha ama-cue amabili noma ngaphezulu ukuze wenze iqembu
+CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: izinombolo ze-cue ezimbili kusuka ku-1 kuya ku-{1}, eyokuqala incane
+this group has {1} cues and {2} outputs: the rest are not shown	leli qembu linama-cue angu-{1} nokuphumayo okungu-{2}: okunye akuboniswa
+CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: khetha iqembu noma i-cue eseqenjini (CUEGROUP MAKE yenza iqembu ngokukhethiwe)

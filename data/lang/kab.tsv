@@ -5497,3 +5497,12 @@ CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: AKK neɣ tuffɣa seg 1 ɣer
 crew pages need an 8+ character passphrase	isebtar n terbaɛt ḥwaǧen tafyirt n uɛessi s 8+ isekkilen
 Crew pages waiting for the phone server: {1}	Isebtar n terbaɛt ttraǧun aqeddac n tiliɣri: {1}
 CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: cue-agi ulac tugna ara yazen ɣer yiwet n tuffɣa
+{1} cues	{1} n cue
+MULTI-OUT	AGET-TUFFƔA
+group of {1} cues	agraw n {1} n cue
+this group has no cues in it	agraw-agi ulac deg-s cue
+CUEGROUP MODE: SEQUENCE or MULTIOUT	CUEGROUP MODE: SEQUENCE neɣ MULTIOUT
+select two or more cues to make a group	fren sin n cue neɣ ugar akken ad tesnulfuḍ agraw
+CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: sin n wuṭṭunen n cue seg 1 ar {1}, amezwaru d amecṭuḥ
+this group has {1} cues and {2} outputs: the rest are not shown	agraw-agi yesɛa {1} n cue d {2} n tuffɣiwin: wiyaḍ ur d-ttbanen ara
+CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: fren agraw neɣ cue deg-s (CUEGROUP MAKE yerra afran d agraw)

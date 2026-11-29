@@ -107,9 +107,13 @@ enum class CueKind {
   Memo,          // does NOTHING when GO reaches it but put its notes in front of
                  // the operator: "stand by sound", "wait for the speech to end".
                  // A note that lives in the running order rather than beside it
-  Mic            // a LIVE INPUT played through the deck: a microphone or a line
+  Mic,           // a LIVE INPUT played through the deck: a microphone or a line
                  // in, with the deck's fades, routing and the cue's audio chain.
                  // path = "mic://<device>", empty = the input chosen in Settings
+  Group          // A GROUP (competitor gap #1, James 2026-11-28): one row that
+                 // plays the cues under it (Cue::groupId) from one GO, by its
+                 // Cue::groupMode -- in order, or one per output. No media of
+                 // its own; the children are ordinary cues in the list.
 };
 
 // Which part of the input a Mic cue plays. Most interfaces put mic 1 on the
@@ -1884,6 +1888,12 @@ struct Cue {
   // past the outputs there are means ALL, so a show moved to a desk with fewer
   // outputs still plays.
   int outputTarget = -1;
+  // A GROUP's mode (CueKind::Group): "sequence" plays its cues in order from
+  // one GO; "multiout" plays cue 1 on output 1, cue 2 on output 2 ... at once.
+  std::string groupMode = "sequence";
+  // On a cue IN a group: the group cue's id. The children sit directly under
+  // their group in the list; GO steps the group, never a child.
+  std::string groupId;
   std::string notes;                      // free-form operator notes shown in inspector
   std::string cueNumber;                  // traditional show cue number (e.g. "Q1.5")
   std::string subtitlePath;               // path to external .srt file (empty = use embedded)
@@ -4174,7 +4184,9 @@ enum class QuickAction {
   EffectChainPresetLoad, EffectChainPresetAdd, EffectChainPresetMenu,
   // The cue's OUTPUT (Cue::outputTarget): ALL, or one output (appended:
   // remote QUICK ids must not move).
-  CueOutputDec, CueOutputInc, CueSectionOutputToggle
+  CueOutputDec, CueOutputInc, CueSectionOutputToggle,
+  // A GROUP's mode and its section (appended: remote QUICK ids must not move).
+  CueGroupModeCycle, CueSectionGroupToggle
 };
 
 // ---------------------------------------------------------------------------

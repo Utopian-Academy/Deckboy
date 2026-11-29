@@ -5525,3 +5525,12 @@ CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: ALL أو خرج من 1 إل
 crew pages need an 8+ character passphrase	صفحات الطاقم تحتاج عبارة مرور من 8 محارف أو أكثر
 Crew pages waiting for the phone server: {1}	صفحات الطاقم بانتظار خادم الهاتف: {1}
 CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: هذا الكيو بلا صورة لإرسالها إلى خرج واحد
+{1} cues	{1} كيو
+MULTI-OUT	متعدد المخارج
+group of {1} cues	مجموعة من {1} كيو
+this group has no cues in it	هذه المجموعة لا تحتوي على أي كيو
+CUEGROUP MODE: SEQUENCE or MULTIOUT	CUEGROUP MODE: SEQUENCE أو MULTIOUT
+select two or more cues to make a group	اختر اثنين أو أكثر من الكيو لإنشاء مجموعة
+CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: رقما كيو من 1 إلى {1}، والأول أصغر
+this group has {1} cues and {2} outputs: the rest are not shown	في هذه المجموعة {1} كيو و{2} من المخارج: الباقي غير معروض
+CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: اختر مجموعة أو كيو داخل مجموعة (CUEGROUP MAKE يجمع التحديد في مجموعة)

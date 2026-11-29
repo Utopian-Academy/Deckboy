@@ -5494,3 +5494,12 @@ CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: ALL ຫຼື ຂາອອ�
 crew pages need an 8+ character passphrase	ໜ້າທີມງານຕ້ອງມີວະລີລະຫັດ 8 ຕົວອັກສອນຂຶ້ນໄປ
 Crew pages waiting for the phone server: {1}	ໜ້າທີມງານກຳລັງລໍຖ້າເຊີບເວີໂທລະສັບ: {1}
 CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: cue ນີ້ບໍ່ມີຮູບທີ່ຈະສົ່ງໄປຂາອອກໜຶ່ງ
+{1} cues	{1} cue
+MULTI-OUT	ຫຼາຍຂາອອກ
+group of {1} cues	ກຸ່ມ {1} cue
+this group has no cues in it	ກຸ່ມນີ້ບໍ່ມີ cue
+CUEGROUP MODE: SEQUENCE or MULTIOUT	CUEGROUP MODE: SEQUENCE ຫຼື MULTIOUT
+select two or more cues to make a group	ເລືອກ cue ສອງອັນຂຶ້ນໄປເພື່ອສ້າງກຸ່ມ
+CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: ເລກ cue ສອງຕົວຈາກ 1 ຫາ {1}, ຕົວທຳອິດນ້ອຍກວ່າ
+this group has {1} cues and {2} outputs: the rest are not shown	ກຸ່ມນີ້ມີ {1} cue ແລະ {2} ຂາອອກ: ສ່ວນທີ່ເຫຼືອບໍ່ໄດ້ສະແດງ
+CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: ເລືອກກຸ່ມ ຫຼື cue ໃນກຸ່ມ (CUEGROUP MAKE ຈັດກຸ່ມສິ່ງທີ່ເລືອກ)

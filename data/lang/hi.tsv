@@ -5516,3 +5516,12 @@ CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: सभी या 1 से {
 crew pages need an 8+ character passphrase	क्रू पेज के लिए 8+ अक्षर का पासफ़्रेज़ चाहिए
 Crew pages waiting for the phone server: {1}	क्रू पेज फ़ोन सर्वर की प्रतीक्षा में: {1}
 CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: इस क्यू में एक आउटपुट पर भेजने के लिए कोई चित्र नहीं
+{1} cues	{1} क्यू
+MULTI-OUT	मल्टी-आउट
+group of {1} cues	{1} क्यू का समूह
+this group has no cues in it	इस समूह में कोई क्यू नहीं है
+CUEGROUP MODE: SEQUENCE or MULTIOUT	CUEGROUP MODE: SEQUENCE या MULTIOUT
+select two or more cues to make a group	समूह बनाने के लिए दो या अधिक क्यू चुनें
+CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: 1 से {1} तक की दो क्यू संख्याएँ, पहली छोटी
+this group has {1} cues and {2} outputs: the rest are not shown	इस समूह में {1} क्यू और {2} आउटपुट हैं: बाकी नहीं दिखाए गए
+CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: समूह या उसमें का कोई क्यू चुनें (CUEGROUP MAKE चयन का समूह बनाता है)

@@ -5512,3 +5512,12 @@ CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: ALL یان دەرچوونێ
 crew pages need an 8+ character passphrase	پەڕەکانی تیم پێویستیان بە دەستەواژەی نهێنی 8+ نووسەیی هەیە
 Crew pages waiting for the phone server: {1}	پەڕەکانی تیم چاوەڕێی ڕاژەکاری تەلەفۆنەکەن: {1}
 CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: ئەم cue یە وێنەی نییە بۆ ناردن بۆ یەک دەرچوون
+{1} cues	{1} cue
+MULTI-OUT	فرە-دەرچوون
+group of {1} cues	گرووپێک لە {1} cue
+this group has no cues in it	ئەم گرووپە هیچ cue یەکی تێدا نییە
+CUEGROUP MODE: SEQUENCE or MULTIOUT	CUEGROUP MODE: SEQUENCE یان MULTIOUT
+select two or more cues to make a group	دوو cue یان زیاتر هەڵبژێرە بۆ دروستکردنی گرووپێک
+CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: دوو ژمارەی cue لە 1 بۆ {1}، یەکەمیان بچووکتر
+this group has {1} cues and {2} outputs: the rest are not shown	ئەم گرووپە {1} cue و {2} دەرچوونی هەیە: ئەوانی تر پیشان نادرێن
+CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: گرووپێک یان cue یەک لەناو گرووپێکدا هەڵبژێرە (CUEGROUP MAKE هەڵبژاردنەکە گرووپ دەکات)

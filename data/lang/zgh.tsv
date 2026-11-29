@@ -5525,3 +5525,12 @@ CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: ⴰⴽⴽ ⵏⵖ ⵢⴰⵜ 
 crew pages need an 8+ character passphrase	ⵜⵉⵙⴱⵜⴰⵔ ⵏ ⵜⵔⴰⴱⴱⵓⵜ ⵜⵜⵔⵏⵜ ⵜⴰⵡⴰⵍⵜ ⵏ ⵓⵣⵔⵉ ⵏ 8 ⵉⵙⴽⴽⵉⵍⵏ ⵏⵖ ⵓⴳⴳⴰⵔ
 Crew pages waiting for the phone server: {1}	ⵜⵉⵙⴱⵜⴰⵔ ⵏ ⵜⵔⴰⴱⴱⵓⵜ ⴰⵔ ⵜⵜⵔⴰⵊⵓⵏⵜ ⴰⵙⵉⵔⴼⵉⵔ ⵏ ⵜⵉⵍⵉⵖⵔⵉ: {1}
 CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: cue ⴰⴷ ⵓⵔ ⵖⵓⵔⵙ ⵜⵓⴳⵏⴰ ⴰⴷ ⵜⵜ ⵢⴰⵣⵏ ⵙ ⵢⴰⵜ ⵜⵓⴼⴼⵖⴰ
+{1} cues	{1} cue
+MULTI-OUT	ⵜⵓⴼⴼⵖⴰⵜⵉⵏ ⴳⴳⵓⵜⵏⵉⵏ
+group of {1} cues	ⴰⴳⵔⴰⵡ ⵏ {1} cue
+this group has no cues in it	ⴰⴳⵔⴰⵡ ⴰⴷ ⵓⵔ ⵖⵓⵔⵙ ⴽⵔⴰ ⵏ cue
+CUEGROUP MODE: SEQUENCE or MULTIOUT	CUEGROUP MODE: SEQUENCE ⵏⵖ MULTIOUT
+select two or more cues to make a group	ⵙⵜⵉ ⵙⵉⵏ ⵏ cue ⵏⵖ ⵓⴳⴳⴰⵔ ⴰⴷ ⵜⵙⴽⵔⴷ ⴰⴳⵔⴰⵡ
+CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: ⵙⵉⵏ ⵉⵎⴹⴰⵏⵏ ⵏ cue ⵙⴳ 1 ⴰⵔ {1}, ⴰⵎⵣⵡⴰⵔⵓ ⵉⵎⵥⵥⵉ
+this group has {1} cues and {2} outputs: the rest are not shown	ⴰⴳⵔⴰⵡ ⴰⴷ ⵖⵓⵔⵙ {1} cue ⴷ {2} ⵜⵓⴼⴼⵖⴰⵜⵉⵏ: ⵡⵉⵢⵢⴰⴹ ⵓⵔ ⴷ ⵜⵜⵓⵎⵎⵍⵏ
+CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: ⵙⵜⵉ ⴰⴳⵔⴰⵡ ⵏⵖ cue ⴳ ⵢⴰⵏ ⵓⴳⵔⴰⵡ (CUEGROUP MAKE ⴰⵔ ⵉⵙⴳⵔⴰⵡ ⴰⵙⵜⵉ)

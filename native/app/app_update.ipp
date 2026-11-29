@@ -1197,11 +1197,26 @@
           // is what keeps every existing show behaving as it did.
           const bool autoFollow = endedCue.continueMode == CueContinueMode::AutoFollow;
           bool shouldAdvance = cueAdvancesWhenFinished(endedCue) || autoFollow;
+          // A SEQUENCE GROUP (app_groups.ipp): a child goes on to the next
+          // child whatever its own end action; after the last, the GROUP's
+          // end action decides, and the next cue is the one after the group.
+          const int nextChild = sequenceNextChild(deck, deck.activeIndex);
+          if (nextChild < 0 && !endedCue.groupId.empty()) {
+            const int group = groupIndexOf(deck, endedCue.groupId);
+            if (group >= 0 && deck.cues[static_cast<std::size_t>(group)].groupMode == "sequence") {
+              shouldAdvance = cueAdvancesWhenFinished(deck.cues[static_cast<std::size_t>(group)]) || autoFollow;
+            }
+          }
+          if (nextChild >= 0) shouldAdvance = true;
 
           // Goto target / shuffle / adjacent + missing-media walk — shared
           // with the manual SKIP action (resolveAutoAdvanceIndex).
-          int nextIndex = resolveAutoAdvanceIndex(deck, endedCue, shouldAdvance);
+          int nextIndex = nextChild >= 0 ? nextChild : resolveAutoAdvanceIndex(deck, endedCue, shouldAdvance);
 
+          // A sequence's next child is taken without moving the operator's
+          // selection, which TAKE already put after the group.
+          const int keepSelected = deck.selectedIndex;
+          const std::vector<int> keepSelection = deck.selectedIndices;
           if (nextIndex >= 0) {
             if (deck.selectedIndex != nextIndex) {
               selectOnlyCue(deck, nextIndex);
@@ -1226,7 +1241,13 @@
               // crossfade inside MediaEngine::render() is not visible on
               // output — see v0.76.4 / v0.76.7 DEVNOTES).
               takeSelected(true, endedCue.transitionToNext, false);
+              if (nextChild >= 0) markSequenceChildOnAir(deckIndex);
               project_.focusedDeckIndex = previousFocus;
+            }
+            if (nextChild >= 0 && keepSelected >= 0 && keepSelected < static_cast<int>(deck.cues.size())) {
+              deck.selectedIndex = keepSelected;
+              deck.selectedIndices = keepSelection;
+              if (deckIndex == project_.focusedDeckIndex) onSelectionChanged();
             }
           }
         }

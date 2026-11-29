@@ -5504,3 +5504,12 @@ CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: ALL ή μια έξοδος 
 crew pages need an 8+ character passphrase	οι σελίδες συνεργείου χρειάζονται φράση πρόσβασης 8+ χαρακτήρων
 Crew pages waiting for the phone server: {1}	Οι σελίδες συνεργείου περιμένουν τον διακομιστή του τηλεφώνου: {1}
 CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: αυτό το cue δεν έχει εικόνα για αποστολή σε μία έξοδο
+{1} cues	{1} cue
+MULTI-OUT	ΠΟΛΛΑΠΛΗ ΕΞΟΔΟΣ
+group of {1} cues	ομάδα {1} cue
+this group has no cues in it	αυτή η ομάδα δεν έχει cue
+CUEGROUP MODE: SEQUENCE or MULTIOUT	CUEGROUP MODE: SEQUENCE ή MULTIOUT
+select two or more cues to make a group	επιλέξτε δύο ή περισσότερα cue για να φτιάξετε ομάδα
+CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: δύο αριθμοί cue από 1 έως {1}, ο πρώτος μικρότερος
+this group has {1} cues and {2} outputs: the rest are not shown	αυτή η ομάδα έχει {1} cue και {2} εξόδους: τα υπόλοιπα δεν εμφανίζονται
+CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: επιλέξτε ομάδα ή cue μέσα σε ομάδα (το CUEGROUP MAKE ομαδοποιεί την επιλογή)

@@ -4575,3 +4575,15 @@ CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: ALL arba išvestis nuo 1 ik
 crew pages need an 8+ character passphrase	ekipos puslapiams reikia 8+ simbolių slaptafrazės
 Crew pages waiting for the phone server: {1}	Ekipos puslapiai laukia telefono serverio: {1}
 CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: šiame signale nėra vaizdo, kurį būtų galima siųsti į vieną išvestį
+Group	Grupė
+SEQUENCE	SEKA
+{1} cues	ženklų: {1}
+MULTI-OUT	KELIOS IŠVESTYS
+group of {1} cues	grupė iš {1} ženklų
+this group has no cues in it	šioje grupėje nėra ženklų
+CUEGROUP MODE: SEQUENCE or MULTIOUT	CUEGROUP MODE: SEQUENCE arba MULTIOUT
+select two or more cues to make a group	grupei sukurti pasirinkite du ar daugiau ženklų
+CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: du ženklų numeriai nuo 1 iki {1}, pirmasis mažesnis
+this group has {1} cues and {2} outputs: the rest are not shown	šioje grupėje ženklų: {1}, išvesčių: {2}; kiti nerodomi
+CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: pasirinkite grupę arba jos ženklą (CUEGROUP MAKE sugrupuoja pasirinkimą)
+SEQUENCE: its cues in order from one GO. MULTI-OUT: cue 1 on output 1, cue 2 on output 2, together	SEKA: jos ženklai iš eilės nuo vieno GO. KELIOS IŠVESTYS: ženklas 1 į išvestį 1, ženklas 2 į išvestį 2, kartu

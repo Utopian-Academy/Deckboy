@@ -5505,3 +5505,12 @@ CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: ALLT eða úttak frá 1 til
 crew pages need an 8+ character passphrase	starfsliðssíður þurfa aðgangsfrasa með 8+ stöfum
 Crew pages waiting for the phone server: {1}	Starfsliðssíður bíða eftir símaþjóninum: {1}
 CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: þetta cue hefur enga mynd til að senda til eins úttaks
+{1} cues	{1} cue
+MULTI-OUT	MULTI-ÚT
+group of {1} cues	hópur {1} cue
+this group has no cues in it	þessi hópur hefur engin cue
+CUEGROUP MODE: SEQUENCE or MULTIOUT	CUEGROUP MODE: SEQUENCE eða MULTIOUT
+select two or more cues to make a group	veldu tvö eða fleiri cue til að búa til hóp
+CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: tvö cue-númer frá 1 til {1}, það fyrra lægra
+this group has {1} cues and {2} outputs: the rest are not shown	þessi hópur hefur {1} cue og {2} úttök: hin eru ekki sýnd
+CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: veldu hóp eða cue í hópi (CUEGROUP MAKE setur valið í hóp)

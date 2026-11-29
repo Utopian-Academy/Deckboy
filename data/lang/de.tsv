@@ -5468,3 +5468,12 @@ CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: ALL oder ein Ausgang von 1 
 crew pages need an 8+ character passphrase	Crew-Seiten brauchen eine Passphrase mit 8+ Zeichen
 Crew pages waiting for the phone server: {1}	Crew-Seiten warten auf den Telefon-Server: {1}
 CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: dieser Cue hat kein Bild zum Senden an einen Ausgang
+{1} cues	{1} Cues
+MULTI-OUT	MULTI-AUSGANG
+group of {1} cues	Gruppe aus {1} Cues
+this group has no cues in it	diese Gruppe enthält keine Cues
+CUEGROUP MODE: SEQUENCE or MULTIOUT	CUEGROUP MODE: SEQUENCE oder MULTIOUT
+select two or more cues to make a group	zwei oder mehr Cues wählen, um eine Gruppe zu bilden
+CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: zwei Cue-Nummern von 1 bis {1}, die erste kleiner
+this group has {1} cues and {2} outputs: the rest are not shown	diese Gruppe hat {1} Cues und {2} Ausgänge: der Rest wird nicht angezeigt
+CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: eine Gruppe oder einen Cue darin wählen (CUEGROUP MAKE gruppiert die Auswahl)

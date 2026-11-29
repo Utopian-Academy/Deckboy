@@ -5508,3 +5508,12 @@ CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: UILE no às-chur bho 1 gu {
 crew pages need an 8+ character passphrase	feumaidh duilleagan an sgioba facal-faire le co-dhiù 8 caractaran
 Crew pages waiting for the phone server: {1}	Duilleagan an sgioba a' feitheamh ri frithealaiche an fhòn: {1}
 CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: chan eil dealbh aig a' cue seo ri chur gu aon às-chur
+{1} cues	{1} cuean
+MULTI-OUT	IOMADH-A-MACH
+group of {1} cues	buidheann le {1} cuean
+this group has no cues in it	chan eil cuean sa bhuidheann seo
+CUEGROUP MODE: SEQUENCE or MULTIOUT	CUEGROUP MODE: SEQUENCE no MULTIOUT
+select two or more cues to make a group	tagh dà cue no barrachd airson buidheann a dhèanamh
+CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: dà àireamh cue bho 1 gu {1}, a' chiad tè nas lugha
+this group has {1} cues and {2} outputs: the rest are not shown	tha {1} cuean is {2} às-chuir aig a' bhuidheann seo: chan eilear a' sealltainn a' chòrr
+CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: tagh buidheann no cue ann am buidheann (cuiridh CUEGROUP MAKE an taghadh na bhuidheann)

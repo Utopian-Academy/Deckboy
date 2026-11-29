@@ -5511,3 +5511,12 @@ CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: ALL или выход от 
 crew pages need an 8+ character passphrase	для страниц команды нужен пароль не короче 8 символов
 Crew pages waiting for the phone server: {1}	Страницы команды ждут сервер телефона: {1}
 CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: у этого cue нет изображения для отправки на один выход
+{1} cues	{1} cue
+MULTI-OUT	МУЛЬТИ-ВЫХОД
+group of {1} cues	группа из {1} cue
+this group has no cues in it	в этой группе нет cue
+CUEGROUP MODE: SEQUENCE or MULTIOUT	CUEGROUP MODE: SEQUENCE или MULTIOUT
+select two or more cues to make a group	выберите два или больше cue, чтобы создать группу
+CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: два номера cue от 1 до {1}, первый меньше
+this group has {1} cues and {2} outputs: the rest are not shown	в группе cue: {1}, выходов: {2}; остальные не показаны
+CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: выберите группу или cue в группе (CUEGROUP MAKE группирует выделенное)

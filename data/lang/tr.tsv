@@ -5501,3 +5501,12 @@ CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: ALL veya 1 ile {1} arası b
 crew pages need an 8+ character passphrase	ekip sayfaları için en az 8 karakterlik parola gerekir
 Crew pages waiting for the phone server: {1}	Ekip sayfaları telefon sunucusunu bekliyor: {1}
 CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: bu cue'da tek bir çıkışa gönderilecek görüntü yok
+{1} cues	{1} cue
+MULTI-OUT	ÇOKLU ÇIKIŞ
+group of {1} cues	{1} cue'dan oluşan grup
+this group has no cues in it	bu grupta cue yok
+CUEGROUP MODE: SEQUENCE or MULTIOUT	CUEGROUP MODE: SEQUENCE veya MULTIOUT
+select two or more cues to make a group	grup oluşturmak için iki veya daha fazla cue seç
+CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: 1 ile {1} arasında iki cue numarası, ilki daha küçük
+this group has {1} cues and {2} outputs: the rest are not shown	bu grupta {1} cue ve {2} çıkış var: gerisi gösterilmiyor
+CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: bir grup veya gruptaki bir cue'yu seç (CUEGROUP MAKE seçimi gruplar)

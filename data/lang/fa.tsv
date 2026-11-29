@@ -5527,3 +5527,12 @@ CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: همه یا یک خروجی
 crew pages need an 8+ character passphrase	صفحه‌های گروه به گذرعبارتی با دست‌کم 8 نویسه نیاز دارند
 Crew pages waiting for the phone server: {1}	صفحه‌های گروه در انتظار سرور تلفن: {1}
 CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: این کیو تصویری برای ارسال به یک خروجی ندارد
+{1} cues	{1} کیو
+MULTI-OUT	چندگانه-خروجی
+group of {1} cues	گروهی از {1} کیو
+this group has no cues in it	این گروه کیویی ندارد
+CUEGROUP MODE: SEQUENCE or MULTIOUT	CUEGROUP MODE: SEQUENCE یا MULTIOUT
+select two or more cues to make a group	دو کیو یا بیشتر انتخاب کنید تا گروه بسازید
+CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: دو شمارهٔ کیو از 1 تا {1}، اولی کوچک‌تر
+this group has {1} cues and {2} outputs: the rest are not shown	این گروه {1} کیو و {2} خروجی دارد: بقیه نشان داده نمی‌شوند
+CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: یک گروه یا کیویی درون آن انتخاب کنید (CUEGROUP MAKE انتخاب را گروه می‌کند)

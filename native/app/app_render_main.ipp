@@ -6824,7 +6824,7 @@
                selectedCue->kind != CueKind::Fade && selectedCue->kind != CueKind::Midi &&
                selectedCue->kind != CueKind::Network && selectedCue->kind != CueKind::Script &&
                selectedCue->kind != CueKind::Target && selectedCue->kind != CueKind::Timecode &&
-               selectedCue->kind != CueKind::Memo) {
+               selectedCue->kind != CueKind::Memo && selectedCue->kind != CueKind::Group) {
       // NOT FOR A KIND WITH A SECTION OF ITS OWN FURTHER DOWN. Those are drawn
       // after this chain, so saying "no per-cue settings" was false for every
       // one of them -- and it is drawn at a fixed place, not in the scrolled
@@ -6847,6 +6847,24 @@
     // the same mistake as one, just harder to notice.
     //
     // Continues from inspectorSectionBottomMax_, wherever the branch finished.
+    // GROUP (app_groups.ipp): how it plays its cues, and how many it has.
+    if (selectedCue && selectedCue->kind == CueKind::Group) {
+      int grY = inspectorSectionBottomMax_ + kInspectorSectionGap;
+      auto grSection = beginInspectorSection(grY, "GROUP", cueSectionGroupOpen_,
+                                             QuickAction::CueSectionGroupToggle,
+                                             "Collapse/expand how this group plays its cues");
+      grY = grSection.bodyStartY;
+      if (cueSectionGroupOpen_) {
+        const int groupIndex = focusedDeck().selectedIndex;
+        drawChoiceRow(grY, "plays", groupModeLabel(selectedCue->groupMode), QuickAction::CueGroupModeCycle,
+                      "SEQUENCE: its cues in order from one GO. MULTI-OUT: cue 1 on output 1, cue 2 on output 2, together");
+        grY += kInspectorRowStep;
+        drawInspectorMessageRow(grY, deckboy::core::i18n::format("{1} cues",
+                                  {std::to_string(groupChildren(focusedDeck(), groupIndex).size())}));
+        grY += kInspectorRowStep;
+      }
+      finishInspectorSection(grSection, grY);
+    }
     // OUTPUT, on every cue that puts a picture on air (competitor gap #2):
     // ALL, or one output, where it plays in a lane of its own.
     if (selectedCue && cueCanTargetOneOutput(*selectedCue)) {

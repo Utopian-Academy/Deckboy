@@ -5509,3 +5509,12 @@ CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: ALL 또는 1부터 {1}까�
 crew pages need an 8+ character passphrase	크루 페이지에는 8문자 이상의 암호문이 필요합니다
 Crew pages waiting for the phone server: {1}	크루 페이지가 전화 서버를 기다리는 중: {1}
 CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: 이 큐에는 출력 하나로 보낼 영상이 없습니다
+{1} cues	큐 {1}개
+MULTI-OUT	멀티 출력
+group of {1} cues	큐 {1}개 그룹
+this group has no cues in it	이 그룹에 큐가 없음
+CUEGROUP MODE: SEQUENCE or MULTIOUT	CUEGROUP MODE: SEQUENCE 또는 MULTIOUT
+select two or more cues to make a group	그룹을 만들려면 큐를 두 개 이상 선택하세요
+CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: 1부터 {1}까지 큐 번호 두 개, 앞 번호가 더 작게
+this group has {1} cues and {2} outputs: the rest are not shown	이 그룹은 큐 {1}개, 출력 {2}개: 나머지는 표시되지 않음
+CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: 그룹이나 그룹 안의 큐를 선택하세요(CUEGROUP MAKE로 선택 항목을 그룹화)

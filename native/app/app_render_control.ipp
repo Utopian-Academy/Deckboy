@@ -2193,7 +2193,13 @@
     // up: rename the cue and it settles back onto the perch, delete it and it
     // is gone. And it does not come back -- a cue that circles is a cue you
     // are still looking at, and this one has left.
+    // A cue IN a group sits indented under its group (app_groups.ipp).
     SDL_Rect row = rowIn;
+    if (!cue.groupId.empty()) {
+      const int indent = uiScaled(16);
+      row.x += indent;
+      row.w = std::max(uiScaled(60), row.w - indent);
+    }
     double flightAlpha = 1.0;
     double flap = 0.0;
     bool flying = false;
@@ -2556,9 +2562,17 @@
     // the output's own name being in the inspector; the name gives way. On
     // the top line it squeezed the kind icon out of a narrow playlist.
     const int rowOutput = cueCanTargetOneOutput(cue) ? effectiveCueOutput(cue) : -1;
-    const std::string rowOutputTag = rowOutput >= 0 ? "OUT " + std::to_string(rowOutput + 1) : std::string();
+    // A GROUP's tag is how many cues and how long (its top line is its mode).
+    std::size_t groupCount = 0;
+    if (cue.kind == CueKind::Group) groupCount = groupChildren(deck, index).size();
+    const double groupLength = cue.kind == CueKind::Group ? groupDurationSeconds(deck, index) : 0.0;
+    const std::string rowOutputTag = cue.kind == CueKind::Group
+      ? deckboy::core::i18n::format("{1} cues", {std::to_string(groupCount)}) +
+          (groupLength > 0.0 ? "  " + formatSeconds(groupLength) : std::string())
+      : rowOutput >= 0 ? "OUT " + std::to_string(rowOutput + 1) : std::string();
     const int rowOutputTagW = rowOutputTag.empty() ? 0 : measuredTextWidth(fontSmall_, rowOutputTag) + uiScaled(8);
-    nameW = std::max(uiScaled(40), nameW - rowOutputTagW);
+    // Only the NAME's text gives way to the tag: the top line keeps nameW.
+    const int nameTextW = std::max(uiScaled(40), nameW - rowOutputTagW);
 
     // Cached display strings — avoids TTF loop in ellipsizeToPixelWidth every frame
     bool isProbing = cue.width == 0 && cue.height == 0 && !cue.path.empty()
@@ -2567,14 +2581,21 @@
                      && cue.path.rfind("phone://", 0) != 0;   // a phone's cue: the phone knows its size
     auto& dc = cueRowDisplayCache_[cue.id];
     const std::string& rowOutputLabel = rowOutputTag;
-    if (dc.name != cue.name || dc.nameW != nameW || dc.cueId != cue.cueId || dc.outputLabel != rowOutputLabel
+    // A GROUP's top line: its mode, and "+" when folded.
+    std::string groupSig;
+    if (cue.kind == CueKind::Group) {
+      groupSig = cue.groupMode + ":" + std::to_string(groupCount) + ":" +
+                 (collapsedGroups_.count(cue.id) ? "folded" : "open");
+    }
+    if (dc.groupSig != groupSig || dc.name != cue.name || dc.nameW != nameTextW || dc.cueId != cue.cueId || dc.outputLabel != rowOutputLabel
         || dc.cueNumber != cue.cueNumber || dc.index != index || dc.kind != cue.kind
         || dc.duration != cue.duration || dc.stillDurationSeconds != cue.stillDurationSeconds
         || dc.endAction != cue.endAction || dc.width != cue.width || dc.height != cue.height
         || dc.pathEmpty != cue.path.empty()) {
       dc.name = cue.name;
       dc.outputLabel = rowOutputLabel;
-      dc.nameW = nameW;
+      dc.groupSig = groupSig;
+      dc.nameW = nameTextW;
       dc.cueId = cue.cueId;
       dc.cueNumber = cue.cueNumber;
       dc.index = index;
@@ -2588,8 +2609,10 @@
       // Recompute cached strings
       dc.token = cueDisplayToken(cue, index);
       dc.kindUpper = toUpper(cueDisplayKindLabel(cue));
-      dc.ellipsizedName = ellipsizeToPixelWidth(fontSmall_, cue.name, nameW);
-      if (isProbing) {
+      dc.ellipsizedName = ellipsizeToPixelWidth(fontSmall_, cue.name, nameTextW);
+      if (cue.kind == CueKind::Group) {
+        dc.meta = groupModeLabel(cue.groupMode) + (collapsedGroups_.count(cue.id) ? " +" : "");
+      } else if (isProbing) {
         dc.meta = "probing...";
       } else if (cue.kind == CueKind::Mic) {
         dc.meta = "LIVE";   // a live input has no length
@@ -2638,13 +2661,13 @@
 
     // Name — line 2 (middle of row, prominent)
     int nameY = row.y + uiScaled(26);
-    SDL_Rect nameRect {nameX, nameY, nameW, std::max(uiScaled(24), lineH)};
+    SDL_Rect nameRect {nameX, nameY, nameTextW, std::max(uiScaled(24), lineH)};
     {
 
       drawTextSafe(controlRenderer_, fontSmall_, nameRect, dc.ellipsizedName, ink, /*localise=*/false);
       if (rowOutputTagW > 0) {
         drawTextSafe(controlRenderer_, fontSmall_,
-                     SDL_Rect {nameX + nameW + uiScaled(4), nameY, rowOutputTagW, nameRect.h},
+                     SDL_Rect {nameX + nameTextW + uiScaled(4), nameY, rowOutputTagW, nameRect.h},
                      rowOutputTag, subInk, /*localise=*/false);
       }
     }

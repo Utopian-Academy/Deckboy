@@ -5451,3 +5451,11 @@ CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: ALL eller en udgang fra 1 t
 crew pages need an 8+ character passphrase	crew-sider kræver en adgangsfrase på 8+ tegn
 Crew pages waiting for the phone server: {1}	Crew-sider venter på telefonserveren: {1}
 CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: denne cue har intet billede at sende til én udgang
+MULTI-OUT	MULTI-UDGANG
+group of {1} cues	gruppe med {1} cues
+this group has no cues in it	denne gruppe har ingen cues
+CUEGROUP MODE: SEQUENCE or MULTIOUT	CUEGROUP MODE: SEQUENCE eller MULTIOUT
+select two or more cues to make a group	vælg to eller flere cues for at lave en gruppe
+CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: to cue-numre fra 1 til {1}, det første lavest
+this group has {1} cues and {2} outputs: the rest are not shown	denne gruppe har {1} cues og {2} udgange: resten vises ikke
+CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: vælg en gruppe eller en cue i en (CUEGROUP MAKE grupperer valget)

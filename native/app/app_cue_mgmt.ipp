@@ -1326,7 +1326,7 @@
   // air, not sound alone, not an overlay drawn over the playlist.
   bool cueCanTargetOneOutput(const Cue& cue) const {
     return !cueKindNeverOnAir(cue.kind) && cue.kind != CueKind::Audio && !cueIsSeparator(cue) &&
-           !cueIsOverlayOnly(cue);
+           cue.kind != CueKind::Group && !cueIsOverlayOnly(cue);
   }
 
   // The output a cue plays on now: -1 for ALL, or for an output this show no

@@ -5514,3 +5514,12 @@ CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: すべて、または 1〜{
 crew pages need an 8+ character passphrase	スタッフページには8文字以上のパスフレーズが必要です
 Crew pages waiting for the phone server: {1}	スタッフページは電話サーバーを待機中: {1}
 CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: このキューには1つの出力に送る映像がありません
+{1} cues	{1}個のキュー
+MULTI-OUT	マルチアウト
+group of {1} cues	{1}個のキューのグループ
+this group has no cues in it	このグループにはキューがありません
+CUEGROUP MODE: SEQUENCE or MULTIOUT	CUEGROUP MODE: SEQUENCE または MULTIOUT
+select two or more cues to make a group	グループを作るにはキューを2つ以上選択
+CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: 1～{1}のキュー番号を2つ（小さい方を先に）
+this group has {1} cues and {2} outputs: the rest are not shown	このグループには{1}個のキューと{2}個の出力があります：残りは表示されません
+CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: グループまたはその中のキューを選択（CUEGROUP MAKEで選択範囲をグループ化）

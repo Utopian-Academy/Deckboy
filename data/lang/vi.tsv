@@ -5494,3 +5494,12 @@ CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: TẤT CẢ hoặc một đ�
 crew pages need an 8+ character passphrase	trang ê-kíp cần cụm mật khẩu từ 8 ký tự trở lên
 Crew pages waiting for the phone server: {1}	Trang ê-kíp đang chờ máy chủ điện thoại: {1}
 CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: cue này không có hình để gửi đến một đầu ra
+{1} cues	{1} cue
+MULTI-OUT	ĐA OUTPUT
+group of {1} cues	nhóm {1} cue
+this group has no cues in it	nhóm này không có cue nào
+CUEGROUP MODE: SEQUENCE or MULTIOUT	CUEGROUP MODE: SEQUENCE hoặc MULTIOUT
+select two or more cues to make a group	chọn hai cue trở lên để tạo nhóm
+CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: hai số cue từ 1 đến {1}, số đầu nhỏ hơn
+this group has {1} cues and {2} outputs: the rest are not shown	nhóm này có {1} cue và {2} đầu ra: phần còn lại không hiển thị
+CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: chọn một nhóm hoặc một cue trong nhóm (CUEGROUP MAKE nhóm các mục đã chọn)

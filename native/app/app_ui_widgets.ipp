@@ -831,6 +831,19 @@
         }
       });
     }
+    // GROUPS (app_groups.ipp): the selected cues into one, and a group's own.
+    if (deck.selectedIndices.size() >= 2 &&
+        std::find(deck.selectedIndices.begin(), deck.selectedIndices.end(), cueIdx) != deck.selectedIndices.end()) {
+      contextItems_.push_back({"  make group", {0, 0, 0, 0},
+                               [this, deckIdx]() { makeGroupFromSelection(deckIdx); }});
+    }
+    if (cue.kind == CueKind::Group) {
+      const bool folded = collapsedGroups_.count(cue.id) != 0;
+      contextItems_.push_back({folded ? "  open group" : "  fold group", {0, 0, 0, 0},
+                               [this, deckIdx, cueIdx, folded]() { setGroupFolded(deckIdx, cueIdx, !folded); }});
+      contextItems_.push_back({"  ungroup", {0, 0, 0, 0},
+                               [this, deckIdx, cueIdx]() { ungroup(deckIdx, cueIdx); }});
+    }
     // A heading or a wait around this cue (competitor gap #8).
     contextItems_.push_back({"  add separator above", {0, 0, 0, 0},
                              [this, deckIdx, cueIdx]() { promptSeparatorAt(deckIdx, cueIdx); }});

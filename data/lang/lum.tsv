@@ -5523,3 +5523,12 @@ CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: ALL nu senadora mun 1 go {1
 crew pages need an 8+ character passphrase	korawiaholapataku: holkora 8+ holaku
 Crew pages waiting for the phone server: {1}	Korawiaholapataku pena sonajanasenajana: {1}
 CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: veka nakae vaveka seni kae una senadora
+{1} cues	{1} vekaku
+MULTI-OUT	ALAVEKA-BRA
+group of {1} cues	pata {1} vekaku
+this group has no cues in it	pata nakae va hali vekaku
+CUEGROUP MODE: SEQUENCE or MULTIOUT	CUEGROUP MODE: SEQUENCE nu MULTIOUT
+select two or more cues to make a group	piki vauna vekaku go novi pata
+CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: dua vekanumaku mun 1 go {1}, una kiso
+this group has {1} cues and {2} outputs: the rest are not shown	pata nakae hali {1} vekaku so {2} senadoraku: ala va veki
+CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: piki pata nu veka dora pata (CUEGROUP MAKE pati pika)

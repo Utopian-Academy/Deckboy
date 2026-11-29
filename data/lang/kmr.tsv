@@ -5502,3 +5502,12 @@ CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: ALL an derketinek ji 1 heta
 crew pages need an 8+ character passphrase	ji bo rûpelên ekîbê hevoka şîfreyê ya 8+ tîpan pêwîst e
 Crew pages waiting for the phone server: {1}	Rûpelên ekîbê li benda servera telefonê ne: {1}
 CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: ev cue wêne tune ku ji bo yek derketinê bişîne
+{1} cues	{1} cue
+MULTI-OUT	PIRANÎ-DERKETIN
+group of {1} cues	koma {1} cueyan
+this group has no cues in it	di vê komê de cue tune
+CUEGROUP MODE: SEQUENCE or MULTIOUT	CUEGROUP MODE: SEQUENCE an MULTIOUT
+select two or more cues to make a group	du an zêdetir cue hilbijêre da ku komekê çêbikî
+CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: du hejmarên cue ji 1 heta {1}, ya yekem biçûktir
+this group has {1} cues and {2} outputs: the rest are not shown	di vê komê de {1} cue û {2} derketin hene: yên din nayên nîşandan
+CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: komekê an cueyek di komekê de hilbijêre (CUEGROUP MAKE hilbijartinê dike kom)

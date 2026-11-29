@@ -11307,8 +11307,10 @@
   }
 
   bool cueIndexMatchesOverlayRole(const Deck& deck, int cueIndex, bool overlayOnly) const {
+    // A cue in a FOLDED group is not drawn or clicked in the list.
     return cueIndex >= 0 &&
            cueIndex < static_cast<int>(deck.cues.size()) &&
+           !cueHiddenInFoldedGroup(deck.cues[static_cast<std::size_t>(cueIndex)]) &&
            cueIsOverlayOnly(deck.cues[cueIndex]) == overlayOnly;
   }
 
@@ -11317,8 +11319,10 @@
   // first / last / adjacent -- and so GO, NEXT/PREV, auto-next, continues
   // and SKIP -- go over it.
   bool cueIndexSteppableInOverlayRole(const Deck& deck, int cueIndex, bool overlayOnly) const {
+    // ...nor a cue IN a group: GO steps the group, which plays its cues.
     return cueIndexMatchesOverlayRole(deck, cueIndex, overlayOnly) &&
-           !cueIsSeparator(deck.cues[static_cast<std::size_t>(cueIndex)]);
+           !cueIsSeparator(deck.cues[static_cast<std::size_t>(cueIndex)]) &&
+           deck.cues[static_cast<std::size_t>(cueIndex)].groupId.empty();
   }
 
   std::vector<int> cueIndicesForOverlayRole(const Deck& deck, bool overlayOnly) const {

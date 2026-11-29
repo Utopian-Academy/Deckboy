@@ -397,6 +397,7 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   reachedEnd_ = false;
   playedToEnd_ = false;
   clearVisualOnReachedEnd_ = false;
+  signalEndOnHold_ = false;   // a new cue: set again by the app if it is in a sequence
   // Per-cue fadeInSeconds/fadeOutSeconds apply uniformly to all cue kinds via
   // `currentVisualFadeGain()` → bridge texture alpha in `renderDeckLayerIntoOutput`.
   // Previously this branched on cue kind to avoid "double-fading" the crossfade
@@ -6843,6 +6844,12 @@ void MediaEngine::handlePlaybackEnd() {
     playedToEnd_ = true;
     if (audioStream_) {
       setOutputPaused(true);
+    }
+    // A CUE IN A SEQUENCE GROUP still ends when it holds (setSignalEndOnHold):
+    // the group goes on to its next cue whatever each cue's own end action.
+    if (signalEndOnHold_) {
+      reachedEnd_ = true;
+      return;
     }
     // A HOLDING CUE SET TO CONTINUE FOLLOW STILL ENDS. The transport only
     // advances on reachedEnd(), and a hold never raised it -- so FOLLOW, whose

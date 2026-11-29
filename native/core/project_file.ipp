@@ -1274,6 +1274,9 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
         << '\t' << ((cue.kind == CueKind::Memo && cue.separator) ? 1 : 0)
         // vs + 228: the output it plays on, -1 = every output (Cue::outputTarget)
         << '\t' << cue.outputTarget
+        // vs + 229, 230: a group's mode; on a cue in a group, its group's id
+        << '\t' << escapeField(cue.kind == CueKind::Group ? cue.groupMode : std::string())
+        << '\t' << escapeField(cue.groupId)
         << '\n';
   };
   for (size_t deckIndex = 0; deckIndex < project.decks.size(); ++deckIndex) {
@@ -2687,6 +2690,7 @@ Project loadProject(const fs::path& projectFile,
         kind == "fade" ? CueKind::Fade :
         kind == "memo" ? CueKind::Memo :
         kind == "mic" ? CueKind::Mic :
+        kind == "group" ? CueKind::Group :
         kind == "midi" ? CueKind::Midi :
         kind == "network" ? CueKind::Network :
         kind == "timecode" ? CueKind::Timecode :
@@ -3366,6 +3370,12 @@ Project loadProject(const fs::path& projectFile,
         if (fields.size() >= static_cast<std::size_t>(vs + 229)) {
           cue.outputTarget = std::clamp(safeInt(fields, vs + 228, -1), -1, kMaxOutputs - 1);
         }
+        // Absent before group cues (2026-11-28): no groups.
+        if (fields.size() >= static_cast<std::size_t>(vs + 231)) {
+          const std::string mode = safeString(fields, vs + 229);
+          if (cue.kind == CueKind::Group && (mode == "sequence" || mode == "multiout")) cue.groupMode = mode;
+          cue.groupId = safeString(fields, vs + 230);
+        }
       }
       // A MASTER CUE HAS NO PATH, and this gate would have dropped it on load
       // without a word -- the show would come back one cue shorter every time
@@ -3374,7 +3384,7 @@ Project loadProject(const fs::path& projectFile,
       // now.
       if (!cue.path.empty() || cue.kind == CueKind::Master ||
           cue.kind == CueKind::Target || cue.kind == CueKind::Fade ||
-          cue.kind == CueKind::Memo ||
+          cue.kind == CueKind::Memo || cue.kind == CueKind::Group ||
           cue.kind == CueKind::Midi || cue.kind == CueKind::Network ||
           cue.kind == CueKind::Timecode || cue.kind == CueKind::Script ||
           cue.kind == CueKind::Dmx || cue.kind == CueKind::Text) {

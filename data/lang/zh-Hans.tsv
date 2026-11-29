@@ -5510,3 +5510,12 @@ CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: 全部，或从 1 到 {1} �
 crew pages need an 8+ character passphrase	工作人员页面需要 8 个以上字符的口令
 Crew pages waiting for the phone server: {1}	工作人员页面正在等待电话服务器：{1}
 CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT：此 cue 无画面可发送至单个输出
+{1} cues	{1} 个 cue
+MULTI-OUT	多输出
+group of {1} cues	{1} 个 cue 的组
+this group has no cues in it	此组中没有 cue
+CUEGROUP MODE: SEQUENCE or MULTIOUT	CUEGROUP MODE：SEQUENCE 或 MULTIOUT
+select two or more cues to make a group	请选择两个或更多 cue 以组成组
+CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE：两个 1 到 {1} 的 cue 编号，第一个较小
+this group has {1} cues and {2} outputs: the rest are not shown	此组有 {1} 个 cue 和 {2} 个输出：其余不显示
+CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP：请选择一个组或组中的一个 cue（CUEGROUP MAKE 将所选项编组）

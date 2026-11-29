@@ -329,6 +329,12 @@
     // DESKSETTINGS [STATUS] | RESET: this computer's own settings (theme,
     // language, sounds, scale, network control...; isDeskSettingKey). RESET
     // over the network needs no second press, like DEFAULTS FORGET.
+    // CUEGROUP [STATUS] | MAKE | UNGROUP | MODE SEQUENCE|MULTIOUT | FOLD | OPEN
+    // (app_groups.ipp). GROUP is the saved-selection verb, hence the name.
+    if (command == "CUEGROUP") {
+      handleCueGroupCommand(parts);
+      return;
+    }
     // CUEOUTPUT [ALL | <output number>]: which output the selected cue plays
     // on (one output per cue: app_lanes.ipp). Bare: say what it is.
     if (command == "CUEOUTPUT") {

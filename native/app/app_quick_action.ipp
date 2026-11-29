@@ -647,6 +647,15 @@
       case QuickAction::CueOutputDec:    stepSelectedCueOutput(-1); break;
       case QuickAction::CueOutputInc:    stepSelectedCueOutput( 1); break;
       case QuickAction::CueSectionOutputToggle: cueSectionOutputOpen_ = !cueSectionOutputOpen_; break;
+      case QuickAction::CueSectionGroupToggle: cueSectionGroupOpen_ = !cueSectionGroupOpen_; break;
+      case QuickAction::CueGroupModeCycle: {
+        const int di = project_.focusedDeckIndex;
+        const Cue* g = selectedCuePtr();
+        if (g && g->kind == CueKind::Group) {
+          setGroupMode(di, focusedDeck().selectedIndex, g->groupMode == "sequence" ? "multiout" : "sequence");
+        }
+        break;
+      }
       case QuickAction::LowerBgDec:      adjustSelectedLowerAlpha(-16); break;
       case QuickAction::LowerBgInc:      adjustSelectedLowerAlpha( 16); break;
       case QuickAction::DurDec:          adjustSelectedStillDuration(-1.0); break;

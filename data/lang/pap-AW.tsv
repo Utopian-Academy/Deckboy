@@ -5482,3 +5482,12 @@ CUEOUTPUT: ALL or an output from 1 to {1}	CUEOUTPUT: ALL of un salida di 1 pa {1
 crew pages need an 8+ character passphrase	paginanan di ekipo mester un frase di entrada di 8 caracter of mas
 Crew pages waiting for the phone server: {1}	Paginanan di ekipo ta warda e server di telefon: {1}
 CUEOUTPUT: this cue has no picture to send to one output	CUEOUTPUT: e cue aki no tin portret pa manda na un salida so
+{1} cues	{1} cue
+MULTI-OUT	SALIDA MULTIPLE
+group of {1} cues	grupo di {1} cue
+this group has no cues in it	e grupo aki no tin cue paden
+CUEGROUP MODE: SEQUENCE or MULTIOUT	CUEGROUP MODE: SEQUENCE of MULTIOUT
+select two or more cues to make a group	scoge dos of mas cue pa haci un grupo
+CUEGROUP MAKE: two cue numbers from 1 to {1}, the first lower	CUEGROUP MAKE: dos number di cue di 1 te {1}, esun promé mas abou
+this group has {1} cues and {2} outputs: the rest are not shown	e grupo aki tin {1} cue y {2} salida: e restu no ta wordo mustra
+CUEGROUP: select a group or a cue in one (CUEGROUP MAKE groups the selection)	CUEGROUP: scoge un grupo of un cue den un grupo (CUEGROUP MAKE ta agrupa e seleccion)

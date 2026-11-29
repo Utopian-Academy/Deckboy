@@ -620,6 +620,11 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_cue_output.py --exe ./build/Deckboy
 
+      # Group cues: make, the order, sequence, multi-out, fold, restart, ungroup.
+      - name: Group cues
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_group_cues.py --exe ./build/Deckboy
+
       # Removing playlist 2 of 4 while all play: only it stops, the others
       # carry on (playheads, names, the output on playlist 4, a recording's
       # sound with no gap), and UNDO/REDO do the same.
@@ -1860,6 +1865,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "crew pages failed" }
           python tools/check_cue_output.py --exe build/Release/Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "one output per cue failed" }
+          python tools/check_group_cues.py --exe build/Release/Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "group cues failed" }
           python tools/check_audio_patch.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "named outputs and the patch failed" }
           python tools/check_tape_speed.py --exe build\Release\Deckboy.exe

@@ -1985,3 +1985,11 @@ pt-BR	CREW: STATUS | ON | OFF
 ru	CREW: STATUS | ON | OFF
 tr	CREW: STATUS | ON | OFF
 uk	CREW: STATUS | ON | OFF
+*	multiout
+*	CUEGROUP: STATUS | MAKE | UNGROUP | MODE SEQUENCE|MULTIOUT | FOLD | OPEN
+da	{1} cues
+es-CU	{1} cues
+es	{1} cues
+fr	{1} cues
+nl	{1} cues
+pt-BR	{1} cues

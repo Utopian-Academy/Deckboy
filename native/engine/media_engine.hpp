@@ -797,6 +797,9 @@ class MediaEngine {
   double avSyncErrorSeconds() const { return clockDriftFiltered_; }
   double clockTrimRatio() const { return clockTrim_; }
   bool reachedEnd();                      // true once playback reached the end
+  // The cue is in a SEQUENCE group: a hold at its end still signals the end,
+  // so the group goes on to its next cue. Cleared by every loadCue.
+  void setSignalEndOnHold(bool on) { signalEndOnHold_ = on; }
   // The same question without CONSUMING the answer: reachedEnd() clears the
   // latch, and the transport handler is the one caller that may do that.
   bool reachedEndPending() const { return reachedEnd_; }
@@ -2243,6 +2246,7 @@ class MediaEngine {
 
   // -- State: fade control -----------------------------------------------------
   bool clearVisualOnReachedEnd_ = false;     // go to black when cue ends (vs hold last frame)
+  bool signalEndOnHold_ = false;             // a sequence group's cue: a hold still ends it
   bool suppressFadeInForCurrentCue_ = false; // skip fade-in (e.g. mid-transition load)
   bool suppressVisualFadeOutForCurrentCue_ = false; // skip visual fade-out (auto-advance handles it)
 

@@ -4137,6 +4137,7 @@ class App {
 #include "app/app_motion.ipp"
 #include "app/app_spoken_countdown.ipp"
 #include "app/app_lanes.ipp"
+#include "app/app_groups.ipp"
 #include "app/app_draw.ipp"
 #include "app/app_render_file.ipp"
 #include "app/app_slices.ipp"
@@ -5940,6 +5941,7 @@ class App {
       case CueKind::Timecode:
       case CueKind::Script:
       case CueKind::Memo:
+      case CueKind::Group:   // its cues have pixels; the group row has none
       case CueKind::MidiFile:
         return false;
       case CueKind::Tone:
@@ -11179,6 +11181,7 @@ class App {
     // Inputs (for staleness check)
     std::string name;
     std::string outputLabel;   // the one output it plays on (per-cue output), "" for ALL
+    std::string groupSig;      // a group's mode, cue count and fold (app_groups.ipp)
     int nameW = 0;
     std::string cueId;
     std::string cueNumber;
