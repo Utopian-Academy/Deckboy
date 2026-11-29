@@ -5532,3 +5532,19 @@ MIDI port	MIDI portu
 Phone control is in PHONE & TABLET	Telefon kontrolü TELEFON VE TABLET içinde
 the device's name, as --devices lists it	aygıtın adı, --devices'ın listelediği gibi
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	bu operatör lider değil (SYNC LEAD ON ya da Ayarlar > Denetim > Diğer makinelere liderlik et)
+Row pictures	Satır resimleri
+row picture set	satır resmi ayarlandı
+row pictures on	satır resimleri açık
+row pictures off	satır resimleri kapalı
+no picture at {1}	{1} konumunda görüntü yok
+not a picture: {1}	resim değil: {1}
+can't make {1} ({2})	{1} oluşturulamadı ({2})
+row picture: automatic	satır resmi: otomatik
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON veya OFF
+can't copy it into {1} ({2})	{1} içine kopyalanamadı ({2})
+a picture cue already shows itself	resim cue'su zaten kendini gösterir
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: resmin yolu
+this pattern did not draw a picture	bu desen resim çizmedi
+this cue has no frame here: take it first	bu cue'nun burada karesi yok: önce TAKE yapın
+couldn't take that frame (ffmpeg wrote no picture)	o kare alınamadı (ffmpeg görüntü yazmadı)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <yol> | FRAME | ROWS [ON|OFF]

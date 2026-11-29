@@ -5536,3 +5536,19 @@ MIDI port	MIDI-tengi
 Phone control is in PHONE & TABLET	Símastýring er í SÍMI OG SPJALDTÖLVA
 the device's name, as --devices lists it	heiti tækisins, eins og --devices birtir það
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	þetta stjórnborð er ekki í forystu (SYNC LEAD ON, eða Stillingar > Stýring > Leiða aðrar vélar)
+Row pictures	Línumyndir
+row picture set	línumynd stillt
+row pictures on	línumyndir á
+row pictures off	línumyndir af
+no picture at {1}	engin mynd á {1}
+not a picture: {1}	ekki mynd: {1}
+can't make {1} ({2})	ekki tókst að búa til {1} ({2})
+row picture: automatic	línumynd: sjálfvirk
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON eða OFF
+can't copy it into {1} ({2})	ekki tókst að afrita það í {1} ({2})
+a picture cue already shows itself	myndar-cue sýnir sig nú þegar sjálft
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: slóð myndarinnar
+this pattern did not draw a picture	þetta mynstur teiknaði enga mynd
+this cue has no frame here: take it first	þetta cue hefur engan ramma hér: settu það fyrst í TAKE
+couldn't take that frame (ffmpeg wrote no picture)	ekki tókst að taka þann ramma (ffmpeg skrifaði enga mynd)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <slóð> | FRAME | ROWS [ON|OFF]

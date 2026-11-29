@@ -5540,3 +5540,19 @@ MIDI port	MIDI 포트
 Phone control is in PHONE & TABLET	휴대폰 제어는 휴대폰과 태블릿에 있음
 the device's name, as --devices lists it	--devices에 나오는 그대로의 장치 이름
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	이 콘솔은 리드 안 함 (SYNC LEAD ON 또는 설정 > 컨트롤 > 다른 기계 리드하기)
+Row pictures	행 영상
+row picture set	행 영상 설정됨
+row pictures on	행 영상 켜짐
+row pictures off	행 영상 꺼짐
+no picture at {1}	{1}에 영상 없음
+not a picture: {1}	영상이 아님: {1}
+can't make {1} ({2})	{1}을(를) 만들 수 없음 ({2})
+row picture: automatic	행 영상: 자동
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON 또는 OFF
+can't copy it into {1} ({2})	{1}에 복사할 수 없음 ({2})
+a picture cue already shows itself	영상 큐는 이미 자기 영상을 표시함
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: 영상 경로
+this pattern did not draw a picture	이 패턴이 영상을 그리지 않음
+this cue has no frame here: take it first	이 큐에는 여기 프레임이 없음: 먼저 TAKE하세요
+couldn't take that frame (ffmpeg wrote no picture)	그 프레임을 캡처하지 못함 (ffmpeg 출력 영상 없음)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <경로> | FRAME | ROWS [ON|OFF]

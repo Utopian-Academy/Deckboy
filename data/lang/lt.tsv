@@ -4610,3 +4610,19 @@ MIDI port	MIDI prievadas
 Phone control is in PHONE & TABLET	Valdymas telefonu – skiltyje TELEFONAS IR PLANŠETĖ
 the device's name, as --devices lists it	įrenginio pavadinimas, kaip jį pateikia --devices
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	šis pultas nevadovauja (SYNC LEAD ON arba Nustatymai > Valdymas > Vadovauti kitiems įrenginiams)
+Row pictures	Eilučių vaizdai
+row picture set	eilutės vaizdas nustatytas
+row pictures on	eilučių vaizdai įj.
+row pictures off	eilučių vaizdai išj.
+no picture at {1}	nėra vaizdo ties {1}
+not a picture: {1}	ne vaizdas: {1}
+can't make {1} ({2})	nepavyko sukurti {1} ({2})
+row picture: automatic	eilutės vaizdas: automatinis
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON arba OFF
+can't copy it into {1} ({2})	nepavyko nukopijuoti į {1} ({2})
+a picture cue already shows itself	vaizdo ženklas jau rodo save
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: vaizdo kelias
+this pattern did not draw a picture	šis raštas nenupiešė vaizdo
+this cue has no frame here: take it first	šis signalas čia neturi kadro: pirma atlikite TAKE
+couldn't take that frame (ffmpeg wrote no picture)	nepavyko užfiksuoti to kadro (ffmpeg neįrašė vaizdo)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <kelias> | FRAME | ROWS [ON|OFF]

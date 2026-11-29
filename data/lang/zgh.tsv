@@ -5555,3 +5555,19 @@ MIDI port	ⵜⴰⵡⵡⵓⵔⵜ MIDI
 Phone control is in PHONE & TABLET	ⴰⵟⵉⵍⵉⴼⵓⵏ ⴰⵏⴱⴱⴰⴹ ⵉⵍⵍⴰ ⵖ ⴰⵙⴰⵡⴰⵍ ⴷ ⵜⴰⴼⵍⵡⵉⵜ
 the device's name, as --devices lists it	ⵉⵙⵎ ⵏ ⵓⵍⵍⴰⵍ, ⴰⵎⵎ ⵉⵍⵍⴰ ⴳ --devices
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	ⵜⴰⴼⵉⵍⵓⵜ ⴰⴷ ⵓⵔ ⵜⵜⵣⵡⵉⵔ (SYNC LEAD ON, ⵏⵖ ⵜⵉⵙⵖⴰⵍ > ⴰⵙⵏⵇⴷ > ⵣⵡⵓⵔ ⵉ ⵜⵎⴰⵛⵉⵏⵉⵏ ⵢⴰⴹⵏ)
+Row pictures	ⵜⵓⴳⵏⵉⵡⵉⵏ ⵏ ⵉⵣⵉⵔⴰⴳ
+row picture set	ⵜⵓⴳⵏⴰ ⵏ ⵉⵣⵉⵔⵉⴳ ⵜⵜⵓⵙⴱⴷⴷ
+row pictures on	ⵜⵓⴳⵏⵉⵡⵉⵏ ⵏ ⵉⵣⵉⵔⴰⴳ ⵉⵔⵎⴷ
+row pictures off	ⵜⵓⴳⵏⵉⵡⵉⵏ ⵏ ⵉⵣⵉⵔⴰⴳ ⵉⵅⵙⴰ
+no picture at {1}	ⵓⵔ ⵉⵍⵍⵉ ⵜⵓⴳⵏⴰ ⵖ {1}
+not a picture: {1}	ⵓⵔ ⵉⴳⵉ ⵜⵓⴳⵏⴰ: {1}
+can't make {1} ({2})	ⵓⵔ ⵉⵣⵎⵉⵔ ⴰⴷ ⵉⵙⴽⵔ {1} ({2})
+row picture: automatic	ⵜⵓⴳⵏⴰ ⵏ ⵉⵣⵉⵔⵉⴳ: ⴰⵡⵓⵔⵎⴰⵏ
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON ⵏⵖ OFF
+can't copy it into {1} ({2})	ⵓⵔ ⵉⵣⵎⵉⵔ ⴰⴷ ⵜ ⵉⵙⵏⵖⵍ ⵖ {1} ({2})
+a picture cue already shows itself	cue ⵏ ⵜⵓⴳⵏⴰ ⵉⵙⵙⴽⴰⵏ ⵙⵖⵉⵍ ⵉⵎⴰⵏ ⵏⵏⵙ
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: ⴰⴱⵔⵉⴷ ⵏ ⵜⵓⴳⵏⴰ
+this pattern did not draw a picture	ⴰⵍⴳⵓⵖ ⴰⴷ ⵓⵔ ⵉⵙⵓⵏⵖⴷ ⵜⵓⴳⵏⴰ
+this cue has no frame here: take it first	cue ⴰⴷ ⵓⵔ ⵖⵓⵔⵙ ⵜⴰⵡⵍⴰⴼⵜ ⵖⵉⴷ: TAKE ⵜ ⴷⴰⵜ
+couldn't take that frame (ffmpeg wrote no picture)	ⵓⵔ ⵉⵣⵎⵉⵔ ⴰⴷ ⵢⴰⵎⵥ ⵜⴰⵡⵍⴰⴼⵜ ⴰⵏⵏ (ffmpeg ⵓⵔ ⵢⵓⵔⵉ ⵜⵓⴳⵏⴰ)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <ⴰⴱⵔⵉⴷ> | FRAME | ROWS [ON|OFF]

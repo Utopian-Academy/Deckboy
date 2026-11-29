@@ -278,6 +278,7 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
   output << "ltc_out_fps\t" << project.ltcOutputFps << '\n';
   output << "ui_sounds\t" << (project.uiSoundsEnabled ? 1 : 0) << '\n';
   output << "hover_tips\t" << (project.hoverTipsEnabled ? 1 : 0) << '\n';
+  output << "row_pictures\t" << (project.rowPicturesEnabled ? 1 : 0) << '\n';
   output << "browser_scrollbars\t" << (project.browserScrollbars ? 1 : 0) << '\n';
   output << "midi_clock_slave\t" << (project.midiClockSlave ? 1 : 0) << '\n';
   output << "ui_sounds\t" << (project.uiSoundsEnabled ? 1 : 0) << '\n';
@@ -494,7 +495,7 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
 inline const std::vector<std::string>& deskSettingKeyList() {
   static const std::vector<std::string> kDesk {
     // how the desk looks and sounds
-    "theme", "ui_scale", "language", "ui_sounds", "hover_tips", "ui_transitions", "miami_cursor",
+    "theme", "ui_scale", "language", "ui_sounds", "hover_tips", "row_pictures", "ui_transitions", "miami_cursor",
     "splash_character", "beast_mode", "creatures", "creatures_while_live", "interaction_mode",
     "desk_layout", "desk_layout_splits", "clock_mode", "lesson_voice", "dashboard_mode",
     // how you work
@@ -1279,6 +1280,8 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
         << '\t' << escapeField(cue.groupId)
         // vs + 231: on a cue in a TIMELINE group, its start after the group's GO
         << '\t' << cue.groupStartSeconds
+        // vs + 232: the cue's own row picture (a file), empty for automatic
+        << '\t' << escapeField(cue.thumbnailPath)
         << '\n';
   };
   for (size_t deckIndex = 0; deckIndex < project.decks.size(); ++deckIndex) {
@@ -1527,6 +1530,8 @@ bool applyProjectScalarLine(Project& project, const std::vector<std::string>& fi
     project.lessonVoice = std::clamp(safeInt(fields, 1, 0), 0, 3);
   } else if (fields[0] == "hover_tips") {
     project.hoverTipsEnabled = safeBool(fields, 1, true);
+  } else if (fields[0] == "row_pictures") {
+    project.rowPicturesEnabled = safeBool(fields, 1, true);
   } else if (fields[0] == "midimap_row") {
     if (fields.size() > 1) {
       project.midiMapRows.push_back(deckboy::midimap::unescapeValue(fields[1]));
@@ -3381,6 +3386,10 @@ Project loadProject(const fs::path& projectFile,
         // Absent before timeline groups (2026-11-29): every cue starts at GO.
         if (fields.size() >= static_cast<std::size_t>(vs + 232)) {
           cue.groupStartSeconds = std::clamp(safeDouble(fields, vs + 231, 0.0), 0.0, 86400.0);
+        }
+        // Absent before row pictures (2026-11-29): the automatic picture.
+        if (fields.size() >= static_cast<std::size_t>(vs + 233)) {
+          cue.thumbnailPath = safeString(fields, vs + 232);
         }
       }
       // A MASTER CUE HAS NO PATH, and this gate would have dropped it on load

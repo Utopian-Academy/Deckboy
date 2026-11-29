@@ -5558,3 +5558,19 @@ MIDI port	درگاه MIDI
 Phone control is in PHONE & TABLET	کنترل با تلفن در تلفن و تبلت است
 the device's name, as --devices lists it	نام دستگاه، همان‌طور که --devices فهرست می‌کند
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	این اپراتور رهبری نمی‌کند (SYNC LEAD ON، یا تنظیمات > کنترل > رهبری دستگاه‌های دیگر)
+Row pictures	تصاویر ردیف
+row picture set	تصویر ردیف تنظیم شد
+row pictures on	تصاویر ردیف روشن
+row pictures off	تصاویر ردیف خاموش
+no picture at {1}	بدون تصویر در {1}
+not a picture: {1}	تصویر نیست: {1}
+can't make {1} ({2})	ساخت {1} ممکن نیست ({2})
+row picture: automatic	تصویر ردیف: خودکار
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON یا OFF
+can't copy it into {1} ({2})	کپی آن در {1} ممکن نیست ({2})
+a picture cue already shows itself	کیوی تصویری از قبل خودش را نشان می‌دهد
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: مسیر تصویر
+this pattern did not draw a picture	این الگو تصویری نکشید
+this cue has no frame here: take it first	این کیو اینجا فریمی ندارد: ابتدا آن را TAKE کنید
+couldn't take that frame (ffmpeg wrote no picture)	گرفتن آن فریم ممکن نشد (ffmpeg تصویری ننوشت)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <مسیر> | FRAME | ROWS [ON|OFF]

@@ -1643,6 +1643,22 @@
 
     for (auto& deck : bundledProject.decks) {
       for (auto& cue : deck.cues) {
+        // A cue's OWN row picture (app_thumbnails.ipp) goes to the bundle's
+        // Thumbnails/, under its own name, and the cue points there.
+        if (!cue.thumbnailPath.empty()) {
+          const fs::path picture = cueOwnPicturePath(cue);
+          std::error_code picEc;
+          if (fs::is_regular_file(picture, picEc)) {
+            const fs::path relative = fs::path("Thumbnails") / picture.filename();
+            const fs::path into = bundleProjectFile.parent_path() / relative;
+            fs::create_directories(into.parent_path(), picEc);
+            std::error_code sameEc;
+            if (!fs::equivalent(picture, into, sameEc)) {
+              fs::copy_file(picture, into, fs::copy_options::overwrite_existing, picEc);
+            }
+            if (!picEc) cue.thumbnailPath = relative.generic_string();
+          }
+        }
         if (!cueUsesFilesystemMedia(cue)) {
           continue;
         }
@@ -4303,7 +4319,10 @@
   // two jobs are named apart: `forSelection` is the only difference, and it
   // decides whether the finished frame is published to the preview or only
   // left in the cache for the rows to find.
-  void requestRowThumbnail(const Cue& cue) { requestThumbnailFor(cue, false); }
+  // A row with its OWN picture asks for that file (app_thumbnails.ipp).
+  void requestRowThumbnail(const Cue& cue) {
+    requestThumbnailFor(cueOwnPictureStamp(cue) != 0 ? ownPictureCue(cue) : cue, false);
+  }
 
   void requestThumbnailFor(const Cue& cue, bool forSelection) {
     if (cue.kind != CueKind::Video && cue.kind != CueKind::Image) {

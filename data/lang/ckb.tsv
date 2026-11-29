@@ -5543,3 +5543,19 @@ this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machi
 Control	کۆنترۆڵ
 type a name...	ناوێک بنووسە...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion، نۆتی MIDI، پەیامی OSC: مێنیو، پاشان کۆنترۆڵ، دەڵێت هەر یەکێک لە کوێ پەیوەست دەبێت.
+Row pictures	وێنەی ڕیزەکان
+row picture set	وێنەی ڕیز دیاریکرا
+row pictures on	وێنەی ڕیزەکان: هەڵکراو
+row pictures off	وێنەی ڕیزەکان: کوژاوە
+no picture at {1}	وێنە نییە لە {1}
+not a picture: {1}	ئەمە وێنە نییە: {1}
+can't make {1} ({2})	نەتوانرا {1} دروست بکرێت ({2})
+row picture: automatic	وێنەی ڕیز: خۆکار
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON یان OFF
+can't copy it into {1} ({2})	نەتوانرا لەبەری بگیرێتەوە بۆ ناو {1} ({2})
+a picture cue already shows itself	cue ی وێنە پێشتر خۆی نیشان دەدات
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: ڕێڕەوی وێنەکە
+this pattern did not draw a picture	ئەم نەخشە هیچ وێنەیەکی نەکێشا
+this cue has no frame here: take it first	ئەم cue یە لێرە چوارچێوەی نییە: سەرەتا وەری بگرە
+couldn't take that frame (ffmpeg wrote no picture)	نەتوانرا ئەو چوارچێوەیە وەربگیرێت (ffmpeg هیچ وێنەیەکی نەنووسی)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <ڕێڕەو> | FRAME | ROWS [ON|OFF]

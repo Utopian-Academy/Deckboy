@@ -5468,3 +5468,19 @@ MIDI port	MIDI-poort
 Phone control is in PHONE & TABLET	Telefoonbediening staat bij TELEFOON EN TABLET
 the device's name, as --devices lists it	de apparaatnaam, zoals --devices die vermeldt
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	deze regietafel is niet leidend (SYNC LEAD ON, of Instellingen > Bediening > Andere machines leiden)
+Row pictures	Rijbeelden
+row picture set	rijbeeld ingesteld
+row pictures on	rijbeelden aan
+row pictures off	rijbeelden uit
+no picture at {1}	geen beeld op {1}
+not a picture: {1}	is geen beeld: {1}
+can't make {1} ({2})	kan {1} niet maken ({2})
+row picture: automatic	rijbeeld: automatisch
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON of OFF
+can't copy it into {1} ({2})	kan het niet naar {1} kopiëren ({2})
+a picture cue already shows itself	een beeldcue toont zichzelf al
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: het pad van het beeld
+this pattern did not draw a picture	dit testbeeld heeft geen beeld getekend
+this cue has no frame here: take it first	deze cue heeft hier geen beeld: eerst TAKE
+couldn't take that frame (ffmpeg wrote no picture)	kon dat beeld niet vastleggen (ffmpeg schreef geen beeld)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <pad> | FRAME | ROWS [ON|OFF]

@@ -5525,3 +5525,19 @@ MIDI port	Cổng MIDI
 Phone control is in PHONE & TABLET	Điều khiển bằng điện thoại ở ĐIỆN THOẠI VÀ MÁY TÍNH BẢNG
 the device's name, as --devices lists it	tên thiết bị, như --devices liệt kê
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	bàn này không dẫn (SYNC LEAD ON, hoặc Cài đặt > Điều khiển > Dẫn các máy khác)
+Row pictures	Hình hàng
+row picture set	đã đặt hình hàng
+row pictures on	đã bật hình hàng
+row pictures off	đã tắt hình hàng
+no picture at {1}	không có hình tại {1}
+not a picture: {1}	không phải hình: {1}
+can't make {1} ({2})	không thể tạo {1} ({2})
+row picture: automatic	hình hàng: tự động
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON hoặc OFF
+can't copy it into {1} ({2})	không thể sao chép vào {1} ({2})
+a picture cue already shows itself	cue hình đã tự hiện chính nó
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: đường dẫn của hình
+this pattern did not draw a picture	mẫu này không vẽ ra hình
+this cue has no frame here: take it first	cue này không có khung hình ở đây: hãy TAKE trước
+couldn't take that frame (ffmpeg wrote no picture)	không lấy được khung hình đó (ffmpeg không có hình)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <đường dẫn> | FRAME | ROWS [ON|OFF]

@@ -5480,3 +5480,19 @@ this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machi
 Control	Styring
 type a name...	skriv et navn...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, en MIDI-tone, en OSC-besked: MENU og så Styring siger, hvor hver af dem forbinder.
+Row pictures	Rækkebilleder
+row picture set	rækkebillede indstillet
+row pictures on	rækkebilleder til
+row pictures off	rækkebilleder fra
+no picture at {1}	intet billede på {1}
+not a picture: {1}	ikke et billede: {1}
+can't make {1} ({2})	kan ikke oprette {1} ({2})
+row picture: automatic	rækkebillede: automatisk
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON eller OFF
+can't copy it into {1} ({2})	kan ikke kopiere den til {1} ({2})
+a picture cue already shows itself	en billedcue viser allerede sig selv
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: billedets sti
+this pattern did not draw a picture	dette mønster tegnede intet billede
+this cue has no frame here: take it first	denne cue har intet billede her: tag den først
+couldn't take that frame (ffmpeg wrote no picture)	kunne ikke tage det billede (ffmpeg skrev intet billede)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <sti> | FRAME | ROWS [ON|OFF]

@@ -5527,3 +5527,19 @@ MIDI port	Tawwurt MIDI
 Phone control is in PHONE & TABLET	Asefrek s tiliɣri yella deg TILIƔRI D TAFELWIT
 the device's name, as --devices lists it	isem n yibenk, akken i t-id-yesskan --devices
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	ṭṭabla-agi ur yettwellih ara (SYNC LEAD ON, neɣ Iɣewwaren > Asenqed > Wellah iselkimen nniḍen)
+Row pictures	Tugniwin n yizirig
+row picture set	tugna n yizirig tettwasbadu
+row pictures on	tugniwin n yizirig rmedent
+row pictures off	tugniwin n yizirig nsant
+no picture at {1}	ulac tugna deg {1}
+not a picture: {1}	mačči d tugna: {1}
+can't make {1} ({2})	ur izmir ara ad yexdem {1} ({2})
+row picture: automatic	tugna n yizirig: tawurmant
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON neɣ OFF
+can't copy it into {1} ({2})	ur izmir ara ad t-yenɣel ɣer {1} ({2})
+a picture cue already shows itself	cue n tugna yesskan yakan iman-is
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: abrid n tugna
+this pattern did not draw a picture	amudel-agi ur d-isuneɣ ara tugna
+this cue has no frame here: take it first	cue-agi ulac tugna da: sedduy-it s TAKE deg tazwara
+couldn't take that frame (ffmpeg wrote no picture)	ur tettwaṭṭef ara tugna-nni (ffmpeg ur yura ara tugna)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <abrid> | FRAME | ROWS [ON|OFF]

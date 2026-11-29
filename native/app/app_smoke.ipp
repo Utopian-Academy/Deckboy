@@ -2953,7 +2953,7 @@
           // Moire fields went in, only two of five checks were bumped, and the
           // other three trimmed nothing but Moire -- passing without testing
           // the show they were named for.
-          constexpr int kAfterTrackerFields = 82;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one), a Colour cue's colour (one), the separator flag (one), the output target (one), a group's mode and a cue's group (two), a cue's start in a timeline group (one)
+          constexpr int kAfterTrackerFields = 83;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one), a Colour cue's colour (one), the separator flag (one), the output target (one), a group's mode and a cue's group (two), a cue's start in a timeline group (one), its own row picture (one)
           // A show from immediately before the fixture patch (one tail field
           // fewer) keeps its mic channel and has no fixture levels.
           {
@@ -3163,7 +3163,7 @@
         // the spine and trimming 3 stopped reaching preWaitSeconds -- the test
         // failed loudly, which is the only reason this comment exists rather
         // than a silent hole in the backward-compatibility check.
-        constexpr int kSpineTailFields = 175;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, the separator flag, the output target, then a group's mode and a cue's group, then a cue's start in a timeline group, added the last ten)
+        constexpr int kSpineTailFields = 176;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, the separator flag, the output target, then a group's mode and a cue's group, then a cue's start in a timeline group, then its own row picture, added the last eleven)
                                               // target id/deck/verb, armed, panel w/h,
                                               // fade secs/to/what/curve/stop,
                                               // fireside view, overlay lower-third
@@ -5414,6 +5414,40 @@
              "a show saved before these fields loads with the defaults");
       std::error_code removeError;
       fs::remove(voicePath, removeError);
+    }
+
+    // ── A ROW PICTURE IN A BUNDLE (app_thumbnails.ipp) ─────────────────────
+    // A cue's own picture is copied to the bundle's Thumbnails/, and the cue
+    // there points at it relatively, so the bundle opens with it anywhere.
+    {
+      const fs::path work = fs::temp_directory_path() / "deckboy-smoke-row-picture";
+      std::error_code ec;
+      fs::remove_all(work, ec);
+      fs::create_directories(work, ec);
+      const fs::path picture = work / "own.png";
+      std::string error;
+      const std::vector<std::uint8_t> pixels(4 * 4 * 4, 200);
+      expect(writeRgbaPng(utf8OfPath(picture), pixels, 4, 4, error), "a row picture for the bundle case is written");
+      App app;
+      app.showSplashOverlay_ = false;
+      app.showStartupDialog_ = false;
+      app.project_.decks = {Deck {}};
+      {
+        app.project_.decks[0].cues.clear();
+        Cue own;
+        own.kind = CueKind::Pattern;
+        own.path = "full-red";
+        own.name = "own picture";
+        own.thumbnailPath = utf8OfPath(picture);
+        app.project_.decks[0].cues.push_back(own);
+        const fs::path bundle = work / "bundle" / "show.deckboy";
+        expect(app.exportProjectBundleTo(bundle, false), "a show with a cue's own picture bundles");
+        const Project back = loadProject(bundle);
+        expect(fs::exists(work / "bundle" / "Thumbnails" / "own.png", ec) && !back.decks.empty() &&
+                 !back.decks[0].cues.empty() && back.decks[0].cues[0].thumbnailPath == "Thumbnails/own.png",
+               "the bundle carries the picture in Thumbnails/, and the cue points there");
+      }
+      fs::remove_all(work, ec);
     }
 
     // ── THE X/Y PAD ────────────────────────────────────────────────────────

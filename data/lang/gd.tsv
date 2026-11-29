@@ -5539,3 +5539,19 @@ MIDI port	Port MIDI
 Phone control is in PHONE & TABLET	Tha smachd fòn ann am FÒN & TAILEAS
 the device's name, as --devices lists it	ainm an uidheim, mar a liostaicheas --devices e
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	chan eil an deasg seo a' stiùireadh (SYNC LEAD ON, no Roghainnean > Smachd > Stiùir innealan eile)
+Row pictures	Dealbhan ràgh
+row picture set	dealbh ràgh suidhichte
+row pictures on	dealbhan ràgh air
+row pictures off	dealbhan ràgh dheth
+no picture at {1}	gun dealbh aig {1}
+not a picture: {1}	chan e dealbh a th’ ann: {1}
+can't make {1} ({2})	cha ghabh {1} a dhèanamh ({2})
+row picture: automatic	dealbh ràgh: fèin-obrachail
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON no OFF
+can't copy it into {1} ({2})	cha ghabh lethbhreac dheth a chur gu {1} ({2})
+a picture cue already shows itself	tha cue deilbh a’ sealltainn fhèin mu thràth
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: slighe an deilbh
+this pattern did not draw a picture	cha do tharraing am pàtran seo dealbh
+this cue has no frame here: take it first	chan eil frèam aig a’ cue seo an-seo: dèan TAKE air an toiseach
+couldn't take that frame (ffmpeg wrote no picture)	cha b’ urrainn dhomh am frèam sin a ghlacadh (cha do sgrìobh ffmpeg dealbh)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <slighe> | FRAME | ROWS [ON|OFF]

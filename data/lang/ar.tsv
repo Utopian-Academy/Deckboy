@@ -5556,3 +5556,19 @@ this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machi
 Control	تحكم
 type a name...	اكتب اسمًا...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion، أو نغمة MIDI، أو رسالة OSC: القائمة، ثم تحكم، يقول أين يتصل كل منها.
+Row pictures	صور الصفوف
+row picture set	تم تعيين صورة الصف
+row pictures on	صور الصفوف: تشغيل
+row pictures off	صور الصفوف: إيقاف
+no picture at {1}	لا صورة في {1}
+not a picture: {1}	ليست صورة: {1}
+can't make {1} ({2})	تعذّر إنشاء {1} ({2})
+row picture: automatic	صورة الصف: تلقائي
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON أو OFF
+can't copy it into {1} ({2})	تعذّر نسخه إلى {1} ({2})
+a picture cue already shows itself	كيو الصورة يعرض نفسه أصلاً
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: مسار الصورة
+this pattern did not draw a picture	لم يرسم نمط الاختبار هذا أي صورة
+this cue has no frame here: take it first	لا إطار لهذا الكيو هنا: نفّذ take أولاً
+couldn't take that frame (ffmpeg wrote no picture)	تعذّر التقاط ذلك الإطار (لم يكتب ffmpeg أي صورة)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <مسار> | FRAME | ROWS [ON|OFF]

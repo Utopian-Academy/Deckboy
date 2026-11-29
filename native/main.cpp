@@ -2811,6 +2811,7 @@ class App {
       thumbnailThread_.join();
       thumbnailProcess_.stop();
     }
+    stopRowPictureWork();   // a pattern's row picture being drawn
     if (selectedThumbnailTex_) {
       SDL_DestroyTexture(selectedThumbnailTex_);
       selectedThumbnailTex_ = nullptr;
@@ -4169,6 +4170,7 @@ class App {
 #include "app/app_spoken_countdown.ipp"
 #include "app/app_lanes.ipp"
 #include "app/app_groups.ipp"
+#include "app/app_thumbnails.ipp"
 #include "app/app_draw.ipp"
 #include "app/app_render_file.ipp"
 #include "app/app_slices.ipp"
@@ -9004,6 +9006,7 @@ class App {
   // first in the chain, so AOI CENTRE toggled the pointer and the AOI size
   // dropdown toggled the tips. Named here so audit_actions can see them.
   static constexpr int kSettingsActionHoverTipsToggle = 883;
+  static constexpr int kSettingsActionRowPicturesToggle = 892;   // APPEARANCE: row pictures (app_thumbnails.ipp)
   static constexpr int kSettingsActionMiamiCursorToggle = 884;
   static constexpr int kSettingsActionLessonVoice = 60200;   // CHIP / EXPERIMENTAL / OFF
   static constexpr int kSettingsActionBeastModeToggle = 885;

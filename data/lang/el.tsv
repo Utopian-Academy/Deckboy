@@ -5535,3 +5535,19 @@ this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machi
 Control	Έλεγχος
 type a name...	πληκτρολόγησε ένα όνομα...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, μια νότα MIDI, ένα μήνυμα OSC: το ΜΕΝΟΥ, μετά Έλεγχος, λέει πού συνδέεται το καθένα.
+Row pictures	Εικόνες γραμμών
+row picture set	ορίστηκε εικόνα γραμμής
+row pictures on	εικόνες γραμμών ΝΑΙ
+row pictures off	εικόνες γραμμών ΟΧΙ
+no picture at {1}	χωρίς εικόνα στο {1}
+not a picture: {1}	δεν είναι εικόνα: {1}
+can't make {1} ({2})	δεν είναι δυνατή η δημιουργία του {1} ({2})
+row picture: automatic	εικόνα γραμμής: αυτόματη
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON ή OFF
+can't copy it into {1} ({2})	δεν είναι δυνατή η αντιγραφή στο {1} ({2})
+a picture cue already shows itself	ένα cue εικόνας ήδη δείχνει τον εαυτό του
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: η διαδρομή της εικόνας
+this pattern did not draw a picture	αυτό το μοτίβο δεν σχεδίασε εικόνα
+this cue has no frame here: take it first	αυτό το cue δεν έχει καρέ εδώ: κάνε πρώτα take
+couldn't take that frame (ffmpeg wrote no picture)	δεν ήταν δυνατό να ληφθεί το καρέ (το ffmpeg δεν έγραψε εικόνα)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <διαδρομή> | FRAME | ROWS [ON|OFF]

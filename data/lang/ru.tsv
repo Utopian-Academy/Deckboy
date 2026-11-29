@@ -5542,3 +5542,19 @@ MIDI port	Порт MIDI
 Phone control is in PHONE & TABLET	Управление с телефона в ТЕЛЕФОН И ПЛАНШЕТ
 the device's name, as --devices lists it	имя устройства, как его показывает --devices
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	этот оператор не ведущий (SYNC LEAD ON или Настройки > Управление > Вести другие устройства)
+Row pictures	Изображения строк
+row picture set	изображение строки задано
+row pictures on	изображения строк включены
+row pictures off	изображения строк выключены
+no picture at {1}	нет картинки в {1}
+not a picture: {1}	не изображение: {1}
+can't make {1} ({2})	не удалось создать {1} ({2})
+row picture: automatic	изображение строки: автоматическое
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON или OFF
+can't copy it into {1} ({2})	не удалось скопировать в {1} ({2})
+a picture cue already shows itself	cue изображения уже показывает сам себя
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: путь к изображению
+this pattern did not draw a picture	этот шаблон не нарисовал изображение
+this cue has no frame here: take it first	у этого cue здесь нет кадра: сначала сделайте TAKE
+couldn't take that frame (ffmpeg wrote no picture)	не удалось захватить кадр (ffmpeg не записал изображение)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <путь> | FRAME | ROWS [ON|OFF]

@@ -2386,8 +2386,20 @@
       return row.w - nameOffset - kCueMinNameW - 8 - kCueStripMargin
                >= cueStripWidthFor(bw);
     };
-    const bool showRowThumb = !compactRow && stripFits(kNameXWithThumb, kCueActionBtnMinW);
-    const int nameXOffset = compactRow ? uiScaled(14)
+    // The desk switch (Settings > APPEARANCE > Row pictures) takes them off.
+    const bool wideRowThumb = project_.rowPicturesEnabled && !compactRow &&
+                              stripFits(kNameXWithThumb, kCueActionBtnMinW);
+    // A PICTURE IN A COMPACT ROW (James 2026-11-29, "draft a for SURE"), the
+    // form the default layout always uses, which had none: 16:9, as tall as
+    // the number line and the name line, beside them; the buttons keep the
+    // whole bottom line. On a row too narrow for it and a name, it yields
+    // first, as the wide row's picture does.
+    const int compactPicH = uiScaled(46);
+    const int compactPicW = compactPicH * 16 / 9;
+    const bool compactPic = compactRow && project_.rowPicturesEnabled &&
+                            row.w - compactPicW - uiScaled(18) >= kCueMinNameW + uiScaled(40);
+    const bool showRowThumb = wideRowThumb || compactPic;
+    const int nameXOffset = compactRow ? (compactPic ? uiScaled(12) + compactPicW + uiScaled(6) : uiScaled(14))
                             : (showRowThumb ? kNameXWithThumb : kNameXNoThumb);
 
     int cueActionBtnW = kCueActionBtnW;
@@ -2412,12 +2424,15 @@
     // 68x38 in a row that now scales, so at a 1.5x desktop it was a postage
     // stamp beside text half again as large.
     const int thumbH = uiScaled(38);
-    SDL_Rect thumbBox {row.x + uiScaled(50), row.y + (row.h - thumbH) / 2,
-                       thumbH * 16 / 9, thumbH};
-    if (showRowThumb && cueUsesFilesystemMedia(cue) &&
-        (cue.kind == CueKind::Video || cue.kind == CueKind::Image) &&
-        thumbBox.w > 8 && thumbBox.h > 6) {
-      const std::string key = cueVisualCacheKey(cue);
+    const SDL_Rect thumbBox = compactPic
+      ? SDL_Rect {row.x + uiScaled(12), row.y + uiScaled(4), compactPicW, compactPicH}
+      : SDL_Rect {row.x + uiScaled(50), row.y + (row.h - thumbH) / 2, thumbH * 16 / 9, thumbH};
+    // THE ROW PICTURE (app_thumbnails.ipp): its own, a file's still, a
+    // pattern drawn small, or a live source's snapshot; none of those, and
+    // the branch below draws its waveform or its icon.
+    const std::string pictureKey = showRowThumb ? rowPictureKey(cue) : std::string();
+    if (showRowThumb && !pictureKey.empty() && thumbBox.w > 8 && thumbBox.h > 6) {
+      const std::string& key = pictureKey;
       SDL_Texture* tex = nullptr;
       auto found = rowThumbTex_.find(key);
       if (found != rowThumbTex_.end()) {
@@ -2447,7 +2462,9 @@
         SDL_RenderTexture(controlRenderer_, tex, nullptr, &fitted);
       } else {
         Primitives::fillRect(controlRenderer_, thumbBox, pal.dark);
-        if (rowThumbWantedKey_.empty()) {
+        if (key.rfind("pattern|", 0) == 0) {
+          requestPatternPicture(cue, key);
+        } else if (rowThumbWantedKey_.empty()) {
           rowThumbWantedKey_ = key;
           rowThumbWantedDeck_ = deckIndex;
           rowThumbWantedCue_ = index;
@@ -2529,7 +2546,8 @@
                             indSize, indSize};
     if (compactRow) {
       indSize = uiScaled(18);
-      indicatorRect = {row.x + uiScaled(10), row.y + uiScaled(4), indSize, indSize};
+      indicatorRect = {row.x + (compactPic ? uiScaled(12) + compactPicW + uiScaled(6) : uiScaled(10)),
+                       row.y + uiScaled(4), indSize, indSize};
     }
     if (isLive) {
       drawUIPanel(indicatorRect, pal.dark, pal.light, pal.mid);

@@ -5542,3 +5542,19 @@ MIDI port	Порт MIDI
 Phone control is in PHONE & TABLET	Керування з телефона є в ТЕЛЕФОН І ПЛАНШЕТ
 the device's name, as --devices lists it	назва пристрою, як її показує --devices
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	цей оператор не ведучий (SYNC LEAD ON або Налаштування > Керування > Вести інші пристрої)
+Row pictures	Зображення рядків
+row picture set	зображення рядка задано
+row pictures on	зображення рядків увімкнено
+row pictures off	зображення рядків вимкнено
+no picture at {1}	немає зображення в {1}
+not a picture: {1}	не зображення: {1}
+can't make {1} ({2})	не вдалося створити {1} ({2})
+row picture: automatic	зображення рядка: автоматичне
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON або OFF
+can't copy it into {1} ({2})	не вдалося скопіювати в {1} ({2})
+a picture cue already shows itself	cue зображення вже показує сам себе
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: шлях до зображення
+this pattern did not draw a picture	цей шаблон не намалював зображення
+this cue has no frame here: take it first	цей cue не має тут кадру: спершу зробіть TAKE
+couldn't take that frame (ffmpeg wrote no picture)	не вдалося захопити кадр (ffmpeg не записав зображення)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <шлях> | FRAME | ROWS [ON|OFF]

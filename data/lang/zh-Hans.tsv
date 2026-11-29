@@ -5541,3 +5541,19 @@ MIDI port	MIDI 端口
 Phone control is in PHONE & TABLET	手机控制在 手机和平板 中
 the device's name, as --devices lists it	设备名称，与 --devices 列出的一致
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	此控制台未主导（SYNC LEAD ON，或 设置 > 控制 > 主导其他机器）
+Row pictures	行画面
+row picture set	已设置行画面
+row pictures on	行画面已开
+row pictures off	行画面已关
+no picture at {1}	{1} 处无画面
+not a picture: {1}	不是画面：{1}
+can't make {1} ({2})	无法生成 {1}（{2}）
+row picture: automatic	行画面：自动
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS：ON 或 OFF
+can't copy it into {1} ({2})	无法复制到 {1}（{2}）
+a picture cue already shows itself	画面 cue 已经显示自身
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE：画面的路径
+this pattern did not draw a picture	此图案未绘制出画面
+this cue has no frame here: take it first	此 cue 在此处没有帧：请先 TAKE
+couldn't take that frame (ffmpeg wrote no picture)	无法截取该帧（ffmpeg 无画面输出）
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <路径> | FRAME | ROWS [ON|OFF]

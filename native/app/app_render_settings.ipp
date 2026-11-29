@@ -1007,7 +1007,7 @@
       // here, so Pocket 3 / touch hung off the card's bottom (James,
       // 2026-11-23) -- the third time this card has been a row short.
       int appearanceH = stackH({sRowH, sRowH, sRowH, sRowH, sRowH, sRowH,
-                                sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH});
+                                sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH});
       int safetyH = stackH({sRowH, sRowH, sRowH, sRowH});
       // SHOW FLOW: vj mode, jump mode, global crossfade, TAKE selects next,
       // the Space key, double-GO guard, panic profile, panic now. Eight rows, one each.
@@ -1170,6 +1170,10 @@
       SDL_Rect tipsBtn = settingsRow(appX, appW, appY, sRowH, "Hover tips", sGap);
       drawPillToggle(tipsBtn, project_.hoverTipsEnabled, "ON", "OFF");
       settingsBtns_.push_back({tipsBtn, kSettingsActionHoverTipsToggle, "hover_tips_toggle"});
+      // A picture at the left of each playlist row (app_thumbnails.ipp).
+      SDL_Rect picturesBtn = settingsRow(appX, appW, appY, sRowH, "Row pictures", sGap);
+      drawPillToggle(picturesBtn, project_.rowPicturesEnabled, "ON", "OFF");
+      settingsBtns_.push_back({picturesBtn, kSettingsActionRowPicturesToggle, "row_pictures_toggle"});
       // The pointer, beside the tips: both are "what the desk shows you while
       // you are looking for something", and both are taste.
       SDL_Rect cursorBtn = settingsRow(appX, appW, appY, sRowH, "Miami cursor", sGap);
@@ -6733,6 +6737,13 @@
   // if-else-if chain short enough for MSVC's block-nesting limit.
   void handleSettingsClickPart3(const SettingsButton& sb) {
     if (handleMotionSettingsAction(sb.action, sb.rect)) return;
+    if (sb.action == kSettingsActionRowPicturesToggle) {   // System > APPEARANCE (app_thumbnails.ipp)
+      project_.rowPicturesEnabled = !project_.rowPicturesEnabled;
+      cueRowDisplayCache_.clear();
+      markProjectDirty();
+      triggerToast(project_.rowPicturesEnabled ? "row pictures on" : "row pictures off");
+      return;
+    }
     if (sb.action == kSettingsActionCrewPages) {        // Network > PHONE & TABLET
       setCrewPagesEnabled(!project_.crewPagesEnabled);
       return;

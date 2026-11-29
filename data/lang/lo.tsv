@@ -5525,3 +5525,19 @@ MIDI port	ພອດ MIDI
 Phone control is in PHONE & TABLET	ການຄວບຄຸມດ້ວຍໂທລະສັບຢູ່ໃນ ໂທລະສັບ & ແທັບເລັດ
 the device's name, as --devices lists it	ຊື່ອຸປະກອນ, ຕາມທີ່ --devices ສະແດງ
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	ໂຕະນີ້ບໍ່ໄດ້ນຳ (SYNC LEAD ON ຫຼື ຕັ້ງຄ່າ > ຄວບຄຸມ > ນຳເຄື່ອງອື່ນ)
+Row pictures	ຮູບແຖວ
+row picture set	ຕັ້ງຮູບແຖວແລ້ວ
+row pictures on	ຮູບແຖວ ເປີດ
+row pictures off	ຮູບແຖວ ປິດ
+no picture at {1}	ບໍ່ມີຮູບຢູ່ {1}
+not a picture: {1}	ບໍ່ແມ່ນຮູບ: {1}
+can't make {1} ({2})	ສ້າງ {1} ບໍ່ໄດ້ ({2})
+row picture: automatic	ຮູບແຖວ: ອັດຕະໂນມັດ
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON ຫຼື OFF
+can't copy it into {1} ({2})	ສຳເນົາເຂົ້າ {1} ບໍ່ໄດ້ ({2})
+a picture cue already shows itself	cue ຮູບສະແດງຕົວເອງຢູ່ແລ້ວ
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: ເສັ້ນທາງຂອງຮູບ
+this pattern did not draw a picture	ຮູບແບບນີ້ບໍ່ໄດ້ແຕ້ມຮູບ
+this cue has no frame here: take it first	cue ນີ້ບໍ່ມີເຟຣມຢູ່ນີ້: TAKE ກ່ອນ
+couldn't take that frame (ffmpeg wrote no picture)	ຈັບເຟຣມນັ້ນບໍ່ໄດ້ (ffmpeg: ບໍ່ມີຮູບ)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <ເສັ້ນທາງ> | FRAME | ROWS [ON|OFF]

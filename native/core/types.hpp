@@ -1896,6 +1896,9 @@ struct Cue {
   std::string groupId;
   // On a cue in a TIMELINE group: when it starts, seconds after the group's GO.
   double groupStartSeconds = 0.0;
+  // The cue's OWN row picture (app_thumbnails.ipp): a file, stored whole like
+  // its media, relative only in a bundle. Empty: the automatic picture.
+  std::string thumbnailPath;
   std::string notes;                      // free-form operator notes shown in inspector
   std::string cueNumber;                  // traditional show cue number (e.g. "Q1.5")
   std::string subtitlePath;               // path to external .srt file (empty = use embedded)
@@ -2979,6 +2982,7 @@ struct Project {
   // 2 silent, 3 the Experimental voice in each character's own sounds.
   int lessonVoice = 0;
   bool hoverTipsEnabled = true;    // show the little explainer under the pointer
+  bool rowPicturesEnabled = true;  // a picture at the left of each playlist row (a desk setting)
   bool miamiCursorEnabled = true;  // Deckboy's own pointer, not the system arrow
   // Browser cues hide their scrollbars by default. A scrollbar is chrome, and
   // a cue is a picture the audience sees -- BROWSER SCROLL moves the page.

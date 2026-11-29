@@ -5554,3 +5554,19 @@ MIDI port	MIDI pora
 Phone control is in PHONE & TABLET	Hupa telefona kae TELEFONA & KARKIS
 the device's name, as --devices lists it	jananama, sov --devices veki
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	dekadora nakae vamuni (SYNC LEAD ON, o Setaku > Seta > Muni seto janaku)
+Row pictures	Ranavekaku
+row picture set	ranaveka seti
+row pictures on	ranavekaku pon
+row pictures off	ranavekaku vap
+no picture at {1}	vaveka kae {1}
+not a picture: {1}	va esa veka: {1}
+can't make {1} ({2})	va pel grali {1} ({2})
+row picture: automatic	ranaveka: koro
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON / OFF
+can't copy it into {1} ({2})	va pel veli kae {1} ({2})
+a picture cue already shows itself	vekaveka veki veka muna
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: vekadora
+this pattern did not draw a picture	vekareta nakae va veki veka
+this cue has no frame here: take it first	veka nakae va hali veka kae nakae: seni muna
+couldn't take that frame (ffmpeg wrote no picture)	va pel tiri veka (ffmpeg gra vaveka)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <dora> | FRAME | ROWS [ON|OFF]

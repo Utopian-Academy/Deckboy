@@ -5498,3 +5498,19 @@ this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machi
 Control	Steuerung
 type a name...	Namen eingeben...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, eine MIDI-Note, eine OSC-Nachricht: MENÜ, dann Steuerung, sagt, wohin sich jedes verbindet.
+Row pictures	Zeilenbilder
+row picture set	Zeilenbild gesetzt
+row pictures on	Zeilenbilder ein
+row pictures off	Zeilenbilder aus
+no picture at {1}	kein Bild unter {1}
+not a picture: {1}	kein Bild: {1}
+can't make {1} ({2})	kann {1} nicht anlegen ({2})
+row picture: automatic	Zeilenbild: automatisch
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON oder OFF
+can't copy it into {1} ({2})	kann es nicht nach {1} kopieren ({2})
+a picture cue already shows itself	ein Bild-Cue zeigt sich schon selbst
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: Pfad des Bildes
+this pattern did not draw a picture	dieses Testbild hat kein Bild gezeichnet
+this cue has no frame here: take it first	dieser Cue hat hier kein Bild: zuerst nehmen
+couldn't take that frame (ffmpeg wrote no picture)	Bild konnte nicht genommen werden (ffmpeg schrieb kein Bild)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <Pfad> | FRAME | ROWS [ON|OFF]

@@ -5547,3 +5547,19 @@ MIDI port	MIDI पोर्ट
 Phone control is in PHONE & TABLET	फ़ोन नियंत्रण फ़ोन और टैबलेट में है
 the device's name, as --devices lists it	डिवाइस का नाम, जैसा --devices सूची में दिखाता है
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	यह डेस्क अग्रणी नहीं है (SYNC LEAD ON, या सेटिंग्स > नियंत्रण > दूसरी मशीनों का नेतृत्व करें)
+Row pictures	पंक्ति चित्र
+row picture set	पंक्ति चित्र तय हो गया
+row pictures on	पंक्ति चित्र चालू
+row pictures off	पंक्ति चित्र बंद
+no picture at {1}	{1} पर कोई चित्र नहीं
+not a picture: {1}	चित्र नहीं: {1}
+can't make {1} ({2})	{1} नहीं बन सका ({2})
+row picture: automatic	पंक्ति चित्र: स्वचालित
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON या OFF
+can't copy it into {1} ({2})	{1} में इसकी प्रतिलिपि नहीं बन सकी ({2})
+a picture cue already shows itself	चित्र क्यू पहले से ख़ुद को दिखाता है
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: चित्र का पथ
+this pattern did not draw a picture	इस पैटर्न ने कोई चित्र नहीं बनाया
+this cue has no frame here: take it first	इस क्यू का यहाँ कोई फ़्रेम नहीं: पहले इसे TAKE करें
+couldn't take that frame (ffmpeg wrote no picture)	वह फ़्रेम नहीं लिया जा सका (ffmpeg ने कोई चित्र नहीं लिखा)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <पथ> | FRAME | ROWS [ON|OFF]

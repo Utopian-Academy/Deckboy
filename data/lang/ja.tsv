@@ -5545,3 +5545,19 @@ MIDI port	MIDI ポート
 Phone control is in PHONE & TABLET	電話操作はスマホとタブレットにあります
 the device's name, as --devices lists it	--devices の一覧に表示されるデバイス名
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	この操作卓は主導していません (SYNC LEAD ON、または 設定 > コントロール > 他のマシンを主導する)
+Row pictures	行の映像
+row picture set	行の映像を設定しました
+row pictures on	行の映像：オン
+row pictures off	行の映像：オフ
+no picture at {1}	{1} に映像なし
+not a picture: {1}	映像ではありません: {1}
+can't make {1} ({2})	{1} を作成できません ({2})
+row picture: automatic	行の映像：自動
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON または OFF
+can't copy it into {1} ({2})	{1} にコピーできません ({2})
+a picture cue already shows itself	映像キューはすでに自身を表示します
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: 映像のパス
+this pattern did not draw a picture	このパターンは映像を描画しませんでした
+this cue has no frame here: take it first	このキューにはここにフレームがありません：先にTAKEしてください
+couldn't take that frame (ffmpeg wrote no picture)	そのフレームを取得できませんでした (ffmpegが映像を出力しませんでした)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <パス> | FRAME | ROWS [ON|OFF]

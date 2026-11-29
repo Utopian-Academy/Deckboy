@@ -844,6 +844,22 @@
       contextItems_.push_back({"  ungroup", {0, 0, 0, 0},
                                [this, deckIdx, cueIdx]() { ungroup(deckIdx, cueIdx); }});
     }
+    // ITS ROW PICTURE (app_thumbnails.ipp): a file, this frame, or back to
+    // the automatic one.
+    contextItems_.push_back({"  picture: from a file...", {0, 0, 0, 0},
+                             [this, deckIdx, cueIdx]() { chooseOwnPictureFile(deckIdx, cueIdx); }});
+    if (cue.kind == CueKind::Video || cue.kind == CueKind::Pattern || cueTakesSnapshot(cue)) {
+      contextItems_.push_back({"  picture: this frame", {0, 0, 0, 0}, [this, deckIdx, cueIdx]() {
+                                 std::string why;
+                                 if (!setOwnPictureFromFrame(deckIdx, cueIdx, why)) {
+                                   triggerToast(why, ToastKind::Warning, kToastReadableMs);
+                                 }
+                               }});
+    }
+    if (!cue.thumbnailPath.empty()) {
+      contextItems_.push_back({"  picture: automatic", {0, 0, 0, 0},
+                               [this, deckIdx, cueIdx]() { clearOwnPicture(deckIdx, cueIdx); }});
+    }
     // A heading or a wait around this cue (competitor gap #8).
     contextItems_.push_back({"  add separator above", {0, 0, 0, 0},
                              [this, deckIdx, cueIdx]() { promptSeparatorAt(deckIdx, cueIdx); }});

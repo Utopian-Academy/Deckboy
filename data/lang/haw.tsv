@@ -5505,3 +5505,19 @@ MIDI port	Awa MIDI
 Phone control is in PHONE & TABLET	Aia ke kāohi kelepona ma KELEPONA A PAPA
 the device's name, as --devices lists it	ka inoa o ka mea hana, e like me ka hōʻike ʻana o --devices
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	ʻaʻole e alakaʻi ana kēia papa (SYNC LEAD ON, a i ʻole Kā hoʻonohonoho > Kāohi > Alakaʻi i nā mīkini ʻē)
+Row pictures	Nā kiʻi lalani
+row picture set	ua hoʻonoho ʻia ke kiʻi lalani
+row pictures on	ʻā nā kiʻi lalani
+row pictures off	pio nā kiʻi lalani
+no picture at {1}	ʻaʻohe kiʻi ma {1}
+not a picture: {1}	ʻaʻole he kiʻi: {1}
+can't make {1} ({2})	ʻaʻole hiki ke hana i {1} ({2})
+row picture: automatic	kiʻi lalani: ʻakomi
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON a i ʻole OFF
+can't copy it into {1} ({2})	ʻaʻole hiki ke kope iā ia i loko o {1} ({2})
+a picture cue already shows itself	ua hōʻike ʻē ke cue kiʻi iā ia iho
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: ke ala o ke kiʻi
+this pattern did not draw a picture	ʻaʻole i kaha kēia kāpoʻe i kekahi kiʻi
+this cue has no frame here: take it first	ʻaʻohe kiʻi o kēia cue ma ʻaneʻi: e lawe mua iā ia
+couldn't take that frame (ffmpeg wrote no picture)	ʻaʻole i hiki ke lawe i kēlā kiʻi (ʻaʻohe kiʻi mai ffmpeg)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <ala> | FRAME | ROWS [ON|OFF]

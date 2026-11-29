@@ -331,6 +331,12 @@
     // over the network needs no second press, like DEFAULTS FORGET.
     // CUEGROUP [STATUS] | MAKE | UNGROUP | MODE SEQUENCE|MULTIOUT | FOLD | OPEN
     // (app_groups.ipp). GROUP is the saved-selection verb, hence the name.
+    // CUEPICTURE [STATUS] | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]
+    // (app_thumbnails.ipp): the selected cue's row picture, the desk switch.
+    if (command == "CUEPICTURE") {
+      handleCuePictureCommand(parts);
+      return;
+    }
     if (command == "CUEGROUP") {
       handleCueGroupCommand(parts);
       return;

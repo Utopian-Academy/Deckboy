@@ -5533,3 +5533,19 @@ MIDI port	Porta MIDI
 Phone control is in PHONE & TABLET	Kontrola telefonê di TELEFON & TABLET de ye
 the device's name, as --devices lists it	navê amûrê, wek ku --devices lîste dike
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	ev maseya kontrolê ne pêşeng e (SYNC LEAD ON, an jî Mîheng > Kontrol > Pêşengiya makîneyên din bike)
+Row pictures	Wêneyên rêzê
+row picture set	wêneyê rêzê hat diyarkirin
+row pictures on	wêneyên rêzê çalak
+row pictures off	wêneyên rêzê girtî
+no picture at {1}	li {1} wêne tune
+not a picture: {1}	ne wêne ye: {1}
+can't make {1} ({2})	{1} nehat çêkirin ({2})
+row picture: automatic	wêneyê rêzê: otomatîk
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON an OFF
+can't copy it into {1} ({2})	nayê kopîkirin nav {1} ({2})
+a picture cue already shows itself	cueyek wêneyê jixwe xwe nîşan dide
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: rêya wêneyê
+this pattern did not draw a picture	vê nexşeyê tu wêne xêz nekir
+this cue has no frame here: take it first	ev cue li vir çarçove tune: pêşî TAKE bike
+couldn't take that frame (ffmpeg wrote no picture)	ev çarçove nehat girtin (ffmpeg tu wêne nenivîsî)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <rê> | FRAME | ROWS [ON|OFF]

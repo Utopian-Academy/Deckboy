@@ -5511,3 +5511,19 @@ MIDI port	Port di MIDI
 Phone control is in PHONE & TABLET	Control pa telefon ta den TELEFON & TABLET
 the device's name, as --devices lists it	e nomber di e aparato, manera --devices ta mustr'é
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	e mesa aki no ta guia (SYNC LEAD ON, of Configuracion > Control > Guia otro maquina)
+Row pictures	Portretnan di rij
+row picture set	portret di rij a wordo pone
+row pictures on	portretnan di rij cende
+row pictures off	portretnan di rij paga
+no picture at {1}	sin portret na {1}
+not a picture: {1}	no ta un portret: {1}
+can't make {1} ({2})	no por traha {1} ({2})
+row picture: automatic	portret di rij: automatico
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON of OFF
+can't copy it into {1} ({2})	no por copi'e den {1} ({2})
+a picture cue already shows itself	un cue di portret ta mustra su mes caba
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: e ruta di e portret
+this pattern did not draw a picture	e patron aki no a dibuha un portret
+this cue has no frame here: take it first	e cue aki no tin imagen na e punto aki: TAKE e promé
+couldn't take that frame (ffmpeg wrote no picture)	no por a captura e imagen ei (ffmpeg no a skirbi ningun portret)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <ruta> | FRAME | ROWS [ON|OFF]

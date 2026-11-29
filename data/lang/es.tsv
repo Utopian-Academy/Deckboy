@@ -5507,3 +5507,19 @@ MIDI port	Puerto MIDI
 Phone control is in PHONE & TABLET	El control por teléfono está en MÓVIL Y TABLETA
 the device's name, as --devices lists it	el nombre del dispositivo, como lo muestra --devices
 this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	esta mesa no lidera (SYNC LEAD ON, o Ajustes > Control > Liderar otras máquinas)
+Row pictures	Imágenes de fila
+row picture set	imagen de fila definida
+row pictures on	imágenes de fila encendidas
+row pictures off	imágenes de fila apagadas
+no picture at {1}	sin imagen en {1}
+not a picture: {1}	no es una imagen: {1}
+can't make {1} ({2})	no se puede crear {1} ({2})
+row picture: automatic	imagen de fila: automática
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON u OFF
+can't copy it into {1} ({2})	no se puede copiar en {1} ({2})
+a picture cue already shows itself	un cue de imagen ya se muestra a sí mismo
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: la ruta de la imagen
+this pattern did not draw a picture	este patrón no dibujó ninguna imagen
+this cue has no frame here: take it first	este cue no tiene fotograma aquí: lánzalo primero
+couldn't take that frame (ffmpeg wrote no picture)	no se pudo capturar ese fotograma (ffmpeg no escribió imagen)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <ruta> | FRAME | ROWS [ON|OFF]

@@ -5542,3 +5542,19 @@ this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machi
 Control	Управление
 type a name...	въведи име...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, нота MIDI, OSC съобщение: МЕНЮ, после Управление, казва къде се свързва всяко.
+Row pictures	Картини на редовете
+row picture set	картината на реда е зададена
+row pictures on	картините на редовете са ВКЛ
+row pictures off	картините на редовете са ИЗКЛ
+no picture at {1}	няма картина в {1}
+not a picture: {1}	не е картина: {1}
+can't make {1} ({2})	{1} не може да се създаде ({2})
+row picture: automatic	картина на реда: автоматично
+CUEPICTURE ROWS: ON or OFF	CUEPICTURE ROWS: ON или OFF
+can't copy it into {1} ({2})	не може да се копира в {1} ({2})
+a picture cue already shows itself	cue с картина вече показва себе си
+CUEPICTURE FILE: the picture's path	CUEPICTURE FILE: пътят до картината
+this pattern did not draw a picture	този шаблон не начерта картина
+this cue has no frame here: take it first	този cue няма кадър тук: първо направете take
+couldn't take that frame (ffmpeg wrote no picture)	кадърът не можа да се вземе (ffmpeg не записа картина)
+CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <път> | FRAME | ROWS [ON|OFF]
