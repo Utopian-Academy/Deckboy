@@ -50,6 +50,20 @@ if not m:
 elif m.group(1) != version:
     print(f"README.md: \"What's new in\" says {m.group(1)}, the newest release is {version}")
     bad += 1
+# EVERY "CURRENT RELEASE" ON THE SITE, not only the homepage's. The FAQ, the
+# press page, the feature list and the specifications each said which release
+# was current, and four releases later they still said 0.99.420 or 0.99.422
+# (James, 2026-11-29). Each must name the newest release.
+for html in sorted((root / "docs").glob("*.html")):
+    if html.name == "manual.html":
+        continue
+    text = html.read_text(encoding="utf-8")
+    for m in re.finditer(r"[Cc]urrent (?:Deckboy )?release(?:</h2>|\?</h2>|[^0-9<]|<[^>]*>){0,240}?v?(0\.\d+\.\d+)",
+                         text, re.S):
+        if m.group(1) != version:
+            line = text.count("\n", 0, m.start()) + 1
+            print(f"docs/{html.name}:{line}: the current release is given as {m.group(1)}, the newest is {version}")
+            bad += 1
 for tag in re.findall(r"releases/tag/v([0-9.]+)", readme + page):
     if tag not in changes:
         print(f"a release link names v{tag}, which has no CHANGES heading")
