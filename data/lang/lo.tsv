@@ -5520,3 +5520,8 @@ When this cue starts, in seconds after the group's GO. Click to type it	ເວ�
 Control	ຄວບຄຸມ
 type a name...	ພິມຊື່...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, ໂນດ MIDI, ຂໍ້ຄວາມ OSC: ເມນູ, ແລ້ວ ຄວບຄຸມ, ເວົ້າວ່າແຕ່ລະອັນເຊື່ອມຕໍ່ໄປໃສ.
+Monitor	ຈໍຕິດຕາມ
+MIDI port	ພອດ MIDI
+Phone control is in PHONE & TABLET	ການຄວບຄຸມດ້ວຍໂທລະສັບຢູ່ໃນ ໂທລະສັບ & ແທັບເລັດ
+the device's name, as --devices lists it	ຊື່ອຸປະກອນ, ຕາມທີ່ --devices ສະແດງ
+this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	ໂຕະນີ້ບໍ່ໄດ້ນຳ (SYNC LEAD ON ຫຼື ຕັ້ງຄ່າ > ຄວບຄຸມ > ນຳເຄື່ອງອື່ນ)

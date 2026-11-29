@@ -5507,3 +5507,7 @@ CUEGROUP MODE: SEQUENCE, LAYERS, MOSAIC, TIMELINE or MULTIOUT	CUEGROUP MODE: SEQ
 When this cue starts, in seconds after the group's GO. Click to type it	Ora e cue aki ta cuminsa, den segundo despues di GO di e grupo. Click pa tipea
 type a name...	tipa un nomber...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, un nota MIDI, un mensahe OSC: MENU, despues Control, ta bisa unda cada un ta conecta.
+MIDI port	Port di MIDI
+Phone control is in PHONE & TABLET	Control pa telefon ta den TELEFON & TABLET
+the device's name, as --devices lists it	e nomber di e aparato, manera --devices ta mustr'é
+this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	e mesa aki no ta guia (SYNC LEAD ON, of Configuracion > Control > Guia otro maquina)

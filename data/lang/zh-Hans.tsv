@@ -5536,3 +5536,8 @@ When this cue starts, in seconds after the group's GO. Click to type it	此 cue 
 Control	控制
 type a name...	输入名称...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion、MIDI 音符、OSC 消息：菜单，然后 控制，会说明各自连接到哪里。
+Monitor	监视器
+MIDI port	MIDI 端口
+Phone control is in PHONE & TABLET	手机控制在 手机和平板 中
+the device's name, as --devices lists it	设备名称，与 --devices 列出的一致
+this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	此控制台未主导（SYNC LEAD ON，或 设置 > 控制 > 主导其他机器）

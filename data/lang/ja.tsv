@@ -5540,3 +5540,8 @@ When this cue starts, in seconds after the group's GO. Click to type it	この�
 Control	コントロール
 type a name...	名前を入力...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion、MIDIノート、OSCメッセージ: メニュー、次にコントロールで、それぞれの接続先が表示されます。
+Monitor	モニター
+MIDI port	MIDI ポート
+Phone control is in PHONE & TABLET	電話操作はスマホとタブレットにあります
+the device's name, as --devices lists it	--devices の一覧に表示されるデバイス名
+this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	この操作卓は主導していません (SYNC LEAD ON、または 設定 > コントロール > 他のマシンを主導する)

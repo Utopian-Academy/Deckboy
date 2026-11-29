@@ -5501,3 +5501,7 @@ When this cue starts, in seconds after the group's GO. Click to type it	Quando p
 Control	Controllo
 type a name...	scrivi un nome...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, una nota MIDI, un messaggio OSC: MENU, poi Controllo, dice dove si collega ognuno.
+MIDI port	Porta MIDI
+Phone control is in PHONE & TABLET	Il controllo da telefono è in TELEFONO E TABLET
+the device's name, as --devices lists it	il nome del dispositivo, come lo elenca --devices
+this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	questa console non guida (SYNC LEAD ON, o Impostazioni > Controllo > Guida altre macchine)

@@ -5531,3 +5531,8 @@ When this cue starts, in seconds after the group's GO. Click to type it	Hvenær 
 Control	Stýring
 type a name...	sláðu inn nafn...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, MIDI-nóta, OSC-skilaboð: VALMYND, svo Stýring, segir hvar hvert og eitt tengist.
+Monitor	Skjár
+MIDI port	MIDI-tengi
+Phone control is in PHONE & TABLET	Símastýring er í SÍMI OG SPJALDTÖLVA
+the device's name, as --devices lists it	heiti tækisins, eins og --devices birtir það
+this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	þetta stjórnborð er ekki í forystu (SYNC LEAD ON, eða Stillingar > Stýring > Leiða aðrar vélar)

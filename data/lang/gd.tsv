@@ -5534,3 +5534,8 @@ When this cue starts, in seconds after the group's GO. Click to type it	Cuin a t
 Control	Smachd
 type a name...	sgrìobh ainm...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, nòta MIDI, teachdaireachd OSC: tha CLÀR, an uairsin Smachd, ag ràdh càite a bheil gach fear a' ceangal.
+Monitor	Sgrùdair
+MIDI port	Port MIDI
+Phone control is in PHONE & TABLET	Tha smachd fòn ann am FÒN & TAILEAS
+the device's name, as --devices lists it	ainm an uidheim, mar a liostaicheas --devices e
+this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	chan eil an deasg seo a' stiùireadh (SYNC LEAD ON, no Roghainnean > Smachd > Stiùir innealan eile)

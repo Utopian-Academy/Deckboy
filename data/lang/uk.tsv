@@ -5537,3 +5537,8 @@ When this cue starts, in seconds after the group's GO. Click to type it	Коли
 Control	Керування
 type a name...	введіть назву...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, нота MIDI, повідомлення OSC: МЕНЮ, потім Керування, каже, куди підключається кожне.
+Monitor	Монітор
+MIDI port	Порт MIDI
+Phone control is in PHONE & TABLET	Керування з телефона є в ТЕЛЕФОН І ПЛАНШЕТ
+the device's name, as --devices lists it	назва пристрою, як її показує --devices
+this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	цей оператор не ведучий (SYNC LEAD ON або Налаштування > Керування > Вести інші пристрої)

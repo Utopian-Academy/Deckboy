@@ -5526,3 +5526,8 @@ When this cue starts, in seconds after the group's GO. Click to type it	Lapho le
 Control	Ukulawula
 type a name...	thayipha igama...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, inothi le-MIDI, umlayezo we-OSC: IMENYU, bese Ukulawula, ithi ngayinye ixhumeka kuphi.
+Monitor	Isiqaphi
+MIDI port	Imbobo ye-MIDI
+Phone control is in PHONE & TABLET	Ukulawula ngefoni kuku-IFONI NETHEBHULETHI
+the device's name, as --devices lists it	igama ledivayisi, njengoba --devices ilibhala
+this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	leli deski aliholi (SYNC LEAD ON, noma Izilungiselelo > Ukulawula > Hola eminye imishini)

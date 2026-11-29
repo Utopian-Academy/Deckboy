@@ -5528,3 +5528,8 @@ When this cue starts, in seconds after the group's GO. Click to type it	Dema ev 
 Control	Kontrol
 type a name...	navekî binivîse...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, nota MIDI, peyama OSC: MENÛ, paşê Kontrol, dibêje her yek bi ku ve tê girêdan.
+Monitor	Çavdêr
+MIDI port	Porta MIDI
+Phone control is in PHONE & TABLET	Kontrola telefonê di TELEFON & TABLET de ye
+the device's name, as --devices lists it	navê amûrê, wek ku --devices lîste dike
+this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	ev maseya kontrolê ne pêşeng e (SYNC LEAD ON, an jî Mîheng > Kontrol > Pêşengiya makîneyên din bike)

@@ -5553,3 +5553,8 @@ When this cue starts, in seconds after the group's GO. Click to type it	زمان
 Control	کنترل
 type a name...	نامی وارد کن...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion، یک نت MIDI، یک پیام OSC: منو، سپس کنترل، می‌گوید هر کدام کجا وصل می‌شود.
+Monitor	مانیتور
+MIDI port	درگاه MIDI
+Phone control is in PHONE & TABLET	کنترل با تلفن در تلفن و تبلت است
+the device's name, as --devices lists it	نام دستگاه، همان‌طور که --devices فهرست می‌کند
+this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	این اپراتور رهبری نمی‌کند (SYNC LEAD ON، یا تنظیمات > کنترل > رهبری دستگاه‌های دیگر)

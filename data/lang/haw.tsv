@@ -5500,3 +5500,8 @@ When this cue starts, in seconds after the group's GO. Click to type it	Ka manaw
 Control	Kāohi
 type a name...	kikokiko i kekahi inoa...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, he noka MIDI, he leka OSC: ʻōlelo ʻo PAPA KUHIKUHI, a laila Kāohi, i kahi e hoʻopili ai kēlā me kēia.
+Monitor	Papakaumaka
+MIDI port	Awa MIDI
+Phone control is in PHONE & TABLET	Aia ke kāohi kelepona ma KELEPONA A PAPA
+the device's name, as --devices lists it	ka inoa o ka mea hana, e like me ka hōʻike ʻana o --devices
+this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	ʻaʻole e alakaʻi ana kēia papa (SYNC LEAD ON, a i ʻole Kā hoʻonohonoho > Kāohi > Alakaʻi i nā mīkini ʻē)

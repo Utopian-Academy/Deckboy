@@ -5522,3 +5522,8 @@ When this cue starts, in seconds after the group's GO. Click to type it	Melmi ar
 Control	Asenqed
 type a name...	aru isem...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, tazmilt MIDI, izen OSC: UMUƔ, sakin Asenqed, yenna-d anida yeqqen yal yiwen.
+Monitor	Amwali
+MIDI port	Tawwurt MIDI
+Phone control is in PHONE & TABLET	Asefrek s tiliɣri yella deg TILIƔRI D TAFELWIT
+the device's name, as --devices lists it	isem n yibenk, akken i t-id-yesskan --devices
+this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	ṭṭabla-agi ur yettwellih ara (SYNC LEAD ON, neɣ Iɣewwaren > Asenqed > Wellah iselkimen nniḍen)

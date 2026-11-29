@@ -5535,3 +5535,8 @@ When this cue starts, in seconds after the group's GO. Click to type it	이 큐�
 Control	컨트롤
 type a name...	이름 입력...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, MIDI 노트, OSC 메시지: 메뉴, 그다음 컨트롤이 각각 어디에 연결되는지 말해 줍니다.
+Monitor	모니터
+MIDI port	MIDI 포트
+Phone control is in PHONE & TABLET	휴대폰 제어는 휴대폰과 태블릿에 있음
+the device's name, as --devices lists it	--devices에 나오는 그대로의 장치 이름
+this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	이 콘솔은 리드 안 함 (SYNC LEAD ON 또는 설정 > 컨트롤 > 다른 기계 리드하기)

@@ -5542,3 +5542,8 @@ When this cue starts, in seconds after the group's GO. Click to type it	यह �
 Control	नियंत्रण
 type a name...	नाम लिखें...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, MIDI नोट, OSC संदेश: मेनू, फिर नियंत्रण, कहता है कि हर एक कहाँ जुड़ता है।
+Monitor	मॉनिटर
+MIDI port	MIDI पोर्ट
+Phone control is in PHONE & TABLET	फ़ोन नियंत्रण फ़ोन और टैबलेट में है
+the device's name, as --devices lists it	डिवाइस का नाम, जैसा --devices सूची में दिखाता है
+this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	यह डेस्क अग्रणी नहीं है (SYNC LEAD ON, या सेटिंग्स > नियंत्रण > दूसरी मशीनों का नेतृत्व करें)

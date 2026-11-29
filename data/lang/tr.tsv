@@ -5527,3 +5527,8 @@ When this cue starts, in seconds after the group's GO. Click to type it	Bu cue'n
 Control	Denetim
 type a name...	bir ad yaz...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, bir MIDI notası, bir OSC mesajı: MENÜ, sonra Denetim, her birinin nereye bağlandığını der.
+Monitor	Monitör
+MIDI port	MIDI portu
+Phone control is in PHONE & TABLET	Telefon kontrolü TELEFON VE TABLET içinde
+the device's name, as --devices lists it	aygıtın adı, --devices'ın listelediği gibi
+this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	bu operatör lider değil (SYNC LEAD ON ya da Ayarlar > Denetim > Diğer makinelere liderlik et)

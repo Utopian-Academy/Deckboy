@@ -5550,3 +5550,8 @@ When this cue starts, in seconds after the group's GO. Click to type it	ⴰⴽ�
 Control	ⴰⵙⵏⵇⴷ
 type a name...	ⴰⵔⵓ ⵉⵙⵎ...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, ⵜⴰⵣⵎⴰⵎⵜ MIDI, ⵜⵓⵣⵉⵏⵜ OSC: ⵓⵎⵓⵖ, ⴷⴼⴼⵉⵔ ⴰⵙⵏⵇⴷ, ⵉⵏⵏⴰ ⵎⴰⵏⵉⵖ ⵉⵇⵇⵏ ⴽⵔⴰⵢⴳⴰⵜⵜ ⵢⴰⵏ.
+Monitor	ⴰⵎⵙⵎⵏ
+MIDI port	ⵜⴰⵡⵡⵓⵔⵜ MIDI
+Phone control is in PHONE & TABLET	ⴰⵟⵉⵍⵉⴼⵓⵏ ⴰⵏⴱⴱⴰⴹ ⵉⵍⵍⴰ ⵖ ⴰⵙⴰⵡⴰⵍ ⴷ ⵜⴰⴼⵍⵡⵉⵜ
+the device's name, as --devices lists it	ⵉⵙⵎ ⵏ ⵓⵍⵍⴰⵍ, ⴰⵎⵎ ⵉⵍⵍⴰ ⴳ --devices
+this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	ⵜⴰⴼⵉⵍⵓⵜ ⴰⴷ ⵓⵔ ⵜⵜⵣⵡⵉⵔ (SYNC LEAD ON, ⵏⵖ ⵜⵉⵙⵖⴰⵍ > ⴰⵙⵏⵇⴷ > ⵣⵡⵓⵔ ⵉ ⵜⵎⴰⵛⵉⵏⵉⵏ ⵢⴰⴹⵏ)

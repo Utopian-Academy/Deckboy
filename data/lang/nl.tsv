@@ -5464,3 +5464,7 @@ When this cue starts, in seconds after the group's GO. Click to type it	Wanneer 
 Control	Bediening
 type a name...	typ een naam...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, een MIDI-noot, een OSC-bericht: MENU, dan Bediening, zegt waar elk ervan op aansluit.
+MIDI port	MIDI-poort
+Phone control is in PHONE & TABLET	Telefoonbediening staat bij TELEFOON EN TABLET
+the device's name, as --devices lists it	de apparaatnaam, zoals --devices die vermeldt
+this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	deze regietafel is niet leidend (SYNC LEAD ON, of Instellingen > Bediening > Andere machines leiden)

@@ -5549,3 +5549,8 @@ When this cue starts, in seconds after the group's GO. Click to type it	Toka vek
 Control	Seta
 type a name...	grai hola...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, sona MIDI, hola OSC: MENU, novtok Seta, holi kaea ala una dori.
+Monitor	Mirajana
+MIDI port	MIDI pora
+Phone control is in PHONE & TABLET	Hupa telefona kae TELEFONA & KARKIS
+the device's name, as --devices lists it	jananama, sov --devices veki
+this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	dekadora nakae vamuni (SYNC LEAD ON, o Setaku > Seta > Muni seto janaku)

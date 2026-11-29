@@ -5520,3 +5520,8 @@ When this cue starts, in seconds after the group's GO. Click to type it	Thời �
 Control	Điều khiển
 type a name...	nhập tên...
 Companion, a MIDI note, an OSC message: MENU, then Control, says where each one connects.	Companion, nốt MIDI, tín hiệu OSC: DANH MỤC, rồi Điều khiển, nói mỗi cái kết nối ở đâu.
+Monitor	Giám sát
+MIDI port	Cổng MIDI
+Phone control is in PHONE & TABLET	Điều khiển bằng điện thoại ở ĐIỆN THOẠI VÀ MÁY TÍNH BẢNG
+the device's name, as --devices lists it	tên thiết bị, như --devices liệt kê
+this desk is not leading (SYNC LEAD ON, or Settings > Control > Lead other machines)	bàn này không dẫn (SYNC LEAD ON, hoặc Cài đặt > Điều khiển > Dẫn các máy khác)

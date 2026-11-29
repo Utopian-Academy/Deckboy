@@ -2000,3 +2000,10 @@ de	Monitor
 es-CU	Control
 es	Control
 pap-AW	Control
+es-CU	Monitor
+es	Monitor
+it	Monitor
+nl	Monitor
+pap-AW	Monitor
+pl	Monitor
+pt-BR	Monitor
