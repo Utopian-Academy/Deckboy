@@ -374,6 +374,108 @@ int main() {
              std::to_string(clashes) + " clashes");
   }
 
+  // ── GAME CONTROLLERS (2026-11-29) ──
+  {
+    auto press = [](Source s, int n, bool on, const std::string& port = "Pad") {
+      Message m;
+      m.source = s;
+      m.number = n;
+      m.on = on;
+      m.value = on ? 127 : 0;
+      m.port = port;
+      return m;
+    };
+    // A Repeat row: once on the press, then again while held, never after.
+    Engine e;
+    Row r;
+    r.source = Source::PadButton;
+    r.number = pad::DpadDown;
+    r.read = Read::Repeat;
+    r.command = "NEXT";
+    e.setRows({}, {}, {r});
+    auto first = e.process({press(Source::PadButton, pad::DpadDown, true)}, 10.0);
+    expect(first.size() == 1 && first[0].command == "NEXT", "a repeat row runs on the press");
+    expect(e.tick(10.2).empty(), "and not again before 0.4 s");
+    expect(e.tick(10.45).size() == 1, "then again at 0.4 s");
+    expect(e.tick(10.50).empty() && e.tick(10.58).size() == 1, "and every 0.12 s after");
+    auto letGo = e.process({press(Source::PadButton, pad::DpadDown, false)}, 10.6);
+    expect(letGo.empty() || letGo[0].command.empty(), "the release runs nothing");
+    expect(e.tick(11.5).empty(), "and no repeat after the release");
+
+    // A controller's release of a press row runs nothing; a hold row waits.
+    Row go;
+    go.source = Source::JoyButton;
+    go.number = 0;
+    go.command = "GO";
+    e.setRows({}, {}, {go});
+    expect(!e.process({press(Source::JoyButton, 0, true, "Stick")}, 1.0).empty(), "a stick's button press runs");
+    auto up = e.process({press(Source::JoyButton, 0, false, "Stick")}, 1.1);
+    expect(up.empty() || up[0].command.empty(), "and its release does not");
+
+    // An axis is a fader, 0-16383 as the pitch wheel.
+    Row fader;
+    fader.source = Source::JoyAxis;
+    fader.number = 3;
+    fader.read = Read::Knob;
+    fader.command = "MASTERVOL {value}";
+    fader.from = 0.0;
+    fader.to = 100.0;
+    fader.decimals = 0;
+    e.setRows({}, {}, {fader});
+    Message axis;
+    axis.source = Source::JoyAxis;
+    axis.number = 3;
+    axis.value = 16383;
+    auto full = e.process({axis}, 2.0);
+    expect(full.size() == 1 && full[0].command == "MASTERVOL 100", "an axis all the way: " +
+           (full.empty() ? std::string("nothing") : full[0].command));
+
+    // The gamepad map: GO on the pad's own confirm button.
+    auto nintendo = gamepadMapRows("Pro Controller", true);
+    auto xbox = gamepadMapRows("Xbox", false);
+    auto goOn = [](const std::vector<Row>& rows) {
+      for (const Row& row : rows) {
+        if (row.command == "GO") return row.number;
+      }
+      return -1;
+    };
+    expect(goOn(nintendo) == pad::East && goOn(xbox) == pad::South,
+           "GO is A: on the right on a Nintendo pad, at the bottom on an Xbox pad");
+
+    // Each flight map is found, by its USB id or by its name, saves and comes
+    // back the same, and has no two rows answering one control.
+    struct Stick {
+      const char* label;
+      std::string name;
+      unsigned vendor, product;
+    };
+    const Stick sticks[] = {
+      {"Extreme 3D Pro", "Logitech Extreme 3D", 0x046d, 0xc215},
+      {"X56 stick", "Saitek Pro Flight X-56 Rhino Stick", 0x0738, 0x2221},
+      {"X56 throttle", "Saitek Pro Flight X-56 Rhino Throttle", 0x0738, 0xa221},
+      {"X56 stick by name", "Logitech X56 H.O.T.A.S. Stick", 0x046d, 0x9999},
+      {"X52", "Saitek X52 Flight Control System", 0x06a3, 0x0255},
+      {"X52 Pro", "Saitek X52 Pro Flight Control System", 0x06a3, 0x0762},
+      {"T.16000M", "T.16000M", 0x044f, 0xb10a},
+    };
+    for (const Stick& s : sticks) {
+      const auto rows = joystickMapRows(s.name, s.vendor, s.product);
+      bool saved = true;
+      int clashes = 0;
+      for (std::size_t i = 0; i < rows.size(); ++i) {
+        auto back = rowFromLine(rowToLine(rows[i]));
+        if (!back || rowToLine(*back) != rowToLine(rows[i])) saved = false;
+        for (std::size_t j = i + 1; j < rows.size(); ++j) {
+          if (overlaps(rows[i], rows[j])) ++clashes;
+        }
+      }
+      expect(!rows.empty() && saved && clashes == 0,
+             std::string(s.label) + ": " + std::to_string(rows.size()) + " rows, " + std::to_string(clashes) +
+               " clashes");
+    }
+    expect(joystickMapRows("Some Wheel", 0x1234, 0x5678).empty(), "an unknown stick has no ready-made rows");
+  }
+
   std::printf("midi_map: %d failure%s\n", failures, failures == 1 ? "" : "s");
   return failures == 0 ? 0 : 1;
 }

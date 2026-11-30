@@ -5572,3 +5572,19 @@ this pattern did not draw a picture	لم يرسم نمط الاختبار هذا
 this cue has no frame here: take it first	لا إطار لهذا الكيو هنا: نفّذ take أولاً
 couldn't take that frame (ffmpeg wrote no picture)	تعذّر التقاط ذلك الإطار (لم يكتب ffmpeg أي صورة)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <مسار> | FRAME | ROWS [ON|OFF]
+axis	محور
+button	زر
+not open	غير مفتوح
+CONTROLLERS	وحدات التحكم
+fly: landed	fly: هبط
+Rumble on GO	اهتزاز عند GO
+press, repeats	ضغط، التكرارات
+{1} connected.	{1} متصل.
+controller gone: {1}	انفصلت وحدة التحكم: {1}
+controller connected: {1}	اتصلت وحدة التحكم: {1}
+my own (copied into the map)	خاصتي (منسوخة إلى الخريطة)
+CONTROLLERS RUMBLE: ON or OFF	CONTROLLERS RUMBLE: ON أو OFF
+fly: the stick moves the picture	fly: العصا تحرّك الصورة
+FLY: nothing on air in this playlist	FLY: لا شيء على الهواء في قائمة التشغيل هذه
+Gamepads and flight sticks run the desk	أذرع الألعاب وعصي الطيران تدير الطاولة
+None connected. Pair a gamepad or plug in a stick.	لا شيء متصل. أقرن ذراع ألعاب أو وصّل عصا.

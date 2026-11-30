@@ -5551,3 +5551,19 @@ this pattern did not draw a picture	αυτό το μοτίβο δεν σχεδί
 this cue has no frame here: take it first	αυτό το cue δεν έχει καρέ εδώ: κάνε πρώτα take
 couldn't take that frame (ffmpeg wrote no picture)	δεν ήταν δυνατό να ληφθεί το καρέ (το ffmpeg δεν έγραψε εικόνα)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <διαδρομή> | FRAME | ROWS [ON|OFF]
+axis	άξονας
+button	κουμπί
+not open	δεν είναι ανοιχτό
+CONTROLLERS	ΧΕΙΡΙΣΤΗΡΙΑ
+fly: landed	fly: προσγειώθηκε
+Rumble on GO	Δόνηση στο GO
+press, repeats	πάτημα, επαναλήψεις
+{1} connected.	{1} συνδέθηκε.
+controller gone: {1}	το χειριστήριο χάθηκε: {1}
+controller connected: {1}	το χειριστήριο συνδέθηκε: {1}
+my own (copied into the map)	δική μου (αντιγραμμένη στον χάρτη)
+CONTROLLERS RUMBLE: ON or OFF	CONTROLLERS RUMBLE: ON ή OFF
+fly: the stick moves the picture	fly: ο μοχλός κινεί την εικόνα
+FLY: nothing on air in this playlist	FLY: τίποτα στον αέρα σε αυτό το playlist
+Gamepads and flight sticks run the desk	Gamepad και joystick πτήσης χειρίζονται την κονσόλα
+None connected. Pair a gamepad or plug in a stick.	Κανένα συνδεδεμένο. Αντιστοιχίστε ένα gamepad ή συνδέστε ένα joystick.

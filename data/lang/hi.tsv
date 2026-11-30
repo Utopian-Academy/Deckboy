@@ -5563,3 +5563,20 @@ this pattern did not draw a picture	इस पैटर्न ने कोई �
 this cue has no frame here: take it first	इस क्यू का यहाँ कोई फ़्रेम नहीं: पहले इसे TAKE करें
 couldn't take that frame (ffmpeg wrote no picture)	वह फ़्रेम नहीं लिया जा सका (ffmpeg ने कोई चित्र नहीं लिखा)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <पथ> | FRAME | ROWS [ON|OFF]
+axis	अक्ष
+button	बटन
+not open	खुला नहीं
+CONTROLLERS	कंट्रोलर
+fly: landed	फ़्लाई: उतर गया
+Rumble on GO	GO पर कंपन
+press, repeats	दबाएँ, दोहराव
+{1} connected.	{1} जुड़ गया।
+controller gone: {1}	कंट्रोलर हट गया: {1}
+controller connected: {1}	कंट्रोलर जुड़ा: {1}
+my own (copied into the map)	मेरा अपना (मैप में कॉपी किया गया)
+CONTROLLERS RUMBLE: ON or OFF	CONTROLLERS RUMBLE: ON या OFF
+fly: the stick moves the picture	फ़्लाई: स्टिक चित्र को हिलाती है
+FLY: nothing on air in this playlist	FLY: इस प्लेलिस्ट में ऑन एयर कुछ नहीं
+Gamepads and flight sticks run the desk	गेमपैड और फ़्लाइट स्टिक डेस्क चलाते हैं
+None connected. Pair a gamepad or plug in a stick.	कोई नहीं जुड़ा। गेमपैड की जोड़ी बनाएँ या स्टिक लगाएँ।
+CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLLERS VIRTUAL ADD <विक्रेता> <उत्पाद> <बटन> <अक्ष> <हैट> [GAMEPAD]

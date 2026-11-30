@@ -95,6 +95,7 @@
         }
       }
       noteDrawPenEvent(event);   // the pen's pressure, for the Draw source
+      if (handleControllerEvent(event)) continue;   // a game controller (app_controllers.ipp)
       switch (event.type) {
         case SDL_EVENT_QUIT:
           // OS/app close request should quit immediately.

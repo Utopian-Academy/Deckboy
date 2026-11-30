@@ -5510,3 +5510,23 @@ this pattern did not draw a picture	este padrão não desenhou uma imagem
 this cue has no frame here: take it first	este cue não tem quadro aqui: dê TAKE nele primeiro
 couldn't take that frame (ffmpeg wrote no picture)	não foi possível capturar esse quadro (o ffmpeg não gravou imagem)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <caminho> | FRAME | ROWS [ON|OFF]
+axis	eixo
+button	botão
+not open	não aberto
+CONTROLLERS	CONTROLADORES
+fly: landed	voo: pousou
+Rumble on GO	Vibrar no GO
+press, repeats	apertar, repetições
+{1} connected.	{1} conectado.
+controller gone: {1}	controlador removido: {1}
+controller connected: {1}	controlador conectado: {1}
+my own (copied into the map)	meu próprio (copiado para o mapa)
+CONTROLLERS RUMBLE: ON or OFF	CONTROLADORES VIBRAÇÃO: LIGADO ou DESLIGADO
+fly: the stick moves the picture	voo: o manche move a imagem
+CONTROLLERS MAP <n> READY|OFF|OWN	CONTROLADORES MAPA <n> PRONTO|DESLIGADO|PRÓPRIO
+FLY: nothing on air in this playlist	VOO: nada no ar nesta playlist
+Gamepads and flight sticks run the desk	Gamepads e manches comandam a mesa
+FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	VOO: LIGADO | DESLIGADO | ALTERNAR | X|Y|GIRO <-1..1> | ESTADO
+None connected. Pair a gamepad or plug in a stick.	Nenhum conectado. Pareie um gamepad ou conecte um manche.
+CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	CONTROLADORES: LISTA | MAPA <n> PRONTO|DESLIGADO|PRÓPRIO | VIBRAÇÃO LIGADO|DESLIGADO | VIRTUAL ...
+CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLADORES VIRTUAL ADICIONAR <fabricante> <produto> <botões> <eixos> <hats> [GAMEPAD]

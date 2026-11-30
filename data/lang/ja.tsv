@@ -5561,3 +5561,20 @@ this pattern did not draw a picture	このパターンは映像を描画しま�
 this cue has no frame here: take it first	このキューにはここにフレームがありません：先にTAKEしてください
 couldn't take that frame (ffmpeg wrote no picture)	そのフレームを取得できませんでした (ffmpegが映像を出力しませんでした)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <パス> | FRAME | ROWS [ON|OFF]
+axis	軸
+button	ボタン
+not open	開いていません
+CONTROLLERS	コントローラー
+fly: landed	フライ: 着陸
+Rumble on GO	GOで振動
+press, repeats	押す、繰り返し数
+{1} connected.	{1} が接続されました。
+controller gone: {1}	コントローラー切断: {1}
+controller connected: {1}	コントローラー接続: {1}
+my own (copied into the map)	自分用（マップにコピー）
+CONTROLLERS RUMBLE: ON or OFF	CONTROLLERS RUMBLE: ON または OFF
+fly: the stick moves the picture	フライ: スティックで映像を動かす
+FLY: nothing on air in this playlist	FLY: このプレイリストにオンエアなし
+Gamepads and flight sticks run the desk	ゲームパッドとフライトスティックでデスクを操作
+None connected. Pair a gamepad or plug in a stick.	接続なし。ゲームパッドをペアリングするか、スティックを接続してください。
+CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLLERS VIRTUAL ADD <ベンダー> <製品> <ボタン数> <軸数> <ハット数> [GAMEPAD]

@@ -5574,3 +5574,19 @@ this pattern did not draw a picture	این الگو تصویری نکشید
 this cue has no frame here: take it first	این کیو اینجا فریمی ندارد: ابتدا آن را TAKE کنید
 couldn't take that frame (ffmpeg wrote no picture)	گرفتن آن فریم ممکن نشد (ffmpeg تصویری ننوشت)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <مسیر> | FRAME | ROWS [ON|OFF]
+axis	محور
+button	دکمه
+not open	باز نیست
+CONTROLLERS	کنترلرها
+fly: landed	fly: فرود آمد
+Rumble on GO	لرزش با GO
+press, repeats	فشار، تکرار می‌شود
+{1} connected.	{1} وصل شد.
+controller gone: {1}	کنترلر قطع شد: {1}
+controller connected: {1}	کنترلر وصل شد: {1}
+my own (copied into the map)	مال خودم (در نقشه کپی شد)
+CONTROLLERS RUMBLE: ON or OFF	CONTROLLERS RUMBLE: ON یا OFF
+fly: the stick moves the picture	fly: دسته تصویر را حرکت می‌دهد
+FLY: nothing on air in this playlist	FLY: هیچ‌چیز در این فهرست پخش روی آنتن نیست
+Gamepads and flight sticks run the desk	گیم‌پدها و دسته‌های پرواز میز را می‌گردانند
+None connected. Pair a gamepad or plug in a stick.	هیچ‌کدام وصل نیست. یک گیم‌پد جفت کنید یا یک دسته وصل کنید.

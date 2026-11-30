@@ -2401,7 +2401,10 @@
       const int midiH = stackH({sRowH, sRowH, sRowH, sRowH, sLineH, sLineH, sRowH});
       const int leftNeeded = controlTab ? midiH + remoteH + kCardGap
                                         : thisDeskH + webMonH + nmcH + notesH + 3 * kCardGap;
-      const int rightNeeded = controlTab ? oscH + vmixH + tallyCardH + 2 * kCardGap
+      // CONTROLLERS: a line, a row a connected controller (up to 8), rumble.
+      const int controllerRows = std::min(static_cast<int>(controllers_.size()), kControllerMapSlots);
+      const int controllersH = stackH({sLineH, sRowH}) + controllerRows * (sRowH + sGap);
+      const int rightNeeded = controlTab ? oscH + vmixH + tallyCardH + controllersH + 3 * kCardGap
                                          : integrationH + phoneH + fixturesH + 2 * kCardGap;
       settingsNetworkScrollMax_ = std::max(0, std::max(leftNeeded, rightNeeded) - colH);
       settingsNetworkScroll_ = std::clamp(settingsNetworkScroll_, 0, settingsNetworkScrollMax_);
@@ -2427,7 +2430,7 @@
         y += h + kCardGap;
         return r;
       };
-      SDL_Rect midiRect {}, remoteRect {}, oscRect {}, vmixRect {}, tallyRect {};
+      SDL_Rect midiRect {}, remoteRect {}, oscRect {}, vmixRect {}, tallyRect {}, controllersRect {};
       SDL_Rect thisDeskRect {}, webMonRect {}, nmcRect {}, notesRect {}, integrationRect {}, phoneRect {},
                fixturesRect {};
       if (controlTab) {
@@ -2436,6 +2439,7 @@
         oscRect = place(rightY, rightCol, oscH);
         vmixRect = place(rightY, rightCol, vmixH);
         tallyRect = place(rightY, rightCol, tallyCardH);
+        controllersRect = place(rightY, rightCol, controllersH);
       } else {
         thisDeskRect = place(leftY, leftCol, thisDeskH);
         webMonRect = place(leftY, leftCol, webMonH);
@@ -3054,6 +3058,37 @@
       // name, type, universe, address, FIND, remove -- with an overlap shown
       // in the danger colour rather than refused, because re-patching passes
       // through a clash on its way to fixing one.
+      // CONTROLLERS (app_controllers.ipp): what is connected, each one's map,
+      // and the buzz on GO.
+      if (controlTab) {
+        drawCard(controllersRect, "CONTROLLERS", "Gamepads and flight sticks run the desk");
+        const int cx2 = cardBodyX(controllersRect);
+        const int cw2 = cardBodyW(controllersRect);
+        int cy2 = cardBodyY(controllersRect);
+        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {cx2, cy2, cw2, sLineH},
+                     controllers_.empty()
+                       ? std::string("None connected. Pair a gamepad or plug in a stick.")
+                       : deckboy::core::i18n::format("{1} connected.",
+                                                     {std::to_string(controllers_.size())}),
+                     soft);
+        cy2 += sLineH + sGap;
+        int index = 0;
+        for (const auto& [id, slot] : controllers_) {
+          (void) id;
+          if (index >= kControllerMapSlots) break;
+          const std::string mode = controllerMapMode(slot.name);
+          SDL_Rect mapBtn = settingsRow(cx2, cw2, cy2, sRowH, slot.name, sGap);
+          drawUIDropdownValue(mapBtn,
+                              mode == "off" ? std::string("off") : mode == "own" ? std::string("my own (in the map)")
+                                                                                 : std::string("ready-made"),
+                              "settings.controller_map");
+          settingsBtns_.push_back({mapBtn, kSettingsActionControllerMapBase + index, "controller_map"});
+          ++index;
+        }
+        SDL_Rect rumbleBtn = settingsRow(cx2, cw2, cy2, sRowH, "Rumble on GO", sGap);
+        drawSettingsToggle(rumbleBtn, project_.controllerRumble, "ON", "OFF");
+        settingsBtns_.push_back({rumbleBtn, kSettingsActionControllerRumble, "controller_rumble"});
+      }
       }   // CONTROL: tally triggers
       if (!controlTab) {   // NETWORK: fixtures
       drawCard(fixturesRect, "FIXTURES",
@@ -6737,6 +6772,34 @@
   // if-else-if chain short enough for MSVC's block-nesting limit.
   void handleSettingsClickPart3(const SettingsButton& sb) {
     if (handleMotionSettingsAction(sb.action, sb.rect)) return;
+    if (sb.action == kSettingsActionControllerRumble) {   // Control > CONTROLLERS
+      project_.controllerRumble = !project_.controllerRumble;
+      markProjectDirty();
+      return;
+    }
+    if (sb.action >= kSettingsActionControllerMapBase &&
+        sb.action < kSettingsActionControllerMapBase + kControllerMapSlots) {
+      // The controller in that place of the list, by name.
+      int index = sb.action - kSettingsActionControllerMapBase;
+      std::string name;
+      for (const auto& [id, slot] : controllers_) {
+        (void) id;
+        if (index-- == 0) {
+          name = slot.name;
+          break;
+        }
+      }
+      if (name.empty()) return;
+      const std::vector<std::pair<std::string, std::string>> choices = {
+        {"ready", "ready-made"}, {"off", "off"}, {"own", "my own (copied into the map)"}};
+      openDropdown("settings.controller_map", sb.rect, choices, controllerMapMode(name),
+                   [this, name](const std::string& value) {
+                     if (value == controllerMapMode(name)) return;
+                     if (value == "own") makeControllerMapOwn(name);
+                     else setControllerMapMode(name, value);
+                   });
+      return;
+    }
     if (sb.action == kSettingsActionRowPicturesToggle) {   // System > APPEARANCE (app_thumbnails.ipp)
       project_.rowPicturesEnabled = !project_.rowPicturesEnabled;
       cueRowDisplayCache_.clear();

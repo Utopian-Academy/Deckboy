@@ -279,6 +279,8 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
   output << "ui_sounds\t" << (project.uiSoundsEnabled ? 1 : 0) << '\n';
   output << "hover_tips\t" << (project.hoverTipsEnabled ? 1 : 0) << '\n';
   output << "row_pictures\t" << (project.rowPicturesEnabled ? 1 : 0) << '\n';
+  output << "controller_maps\t" << escapeField(project.controllerMapModes) << '\n';
+  output << "controller_rumble\t" << (project.controllerRumble ? 1 : 0) << '\n';
   output << "browser_scrollbars\t" << (project.browserScrollbars ? 1 : 0) << '\n';
   output << "midi_clock_slave\t" << (project.midiClockSlave ? 1 : 0) << '\n';
   output << "ui_sounds\t" << (project.uiSoundsEnabled ? 1 : 0) << '\n';
@@ -496,6 +498,7 @@ inline const std::vector<std::string>& deskSettingKeyList() {
   static const std::vector<std::string> kDesk {
     // how the desk looks and sounds
     "theme", "ui_scale", "language", "ui_sounds", "hover_tips", "row_pictures", "ui_transitions", "miami_cursor",
+    "controller_maps", "controller_rumble",
     "splash_character", "beast_mode", "creatures", "creatures_while_live", "interaction_mode",
     "desk_layout", "desk_layout_splits", "clock_mode", "lesson_voice", "dashboard_mode",
     // how you work
@@ -1532,6 +1535,10 @@ bool applyProjectScalarLine(Project& project, const std::vector<std::string>& fi
     project.hoverTipsEnabled = safeBool(fields, 1, true);
   } else if (fields[0] == "row_pictures") {
     project.rowPicturesEnabled = safeBool(fields, 1, true);
+  } else if (fields[0] == "controller_maps") {
+    project.controllerMapModes = safeString(fields, 1);
+  } else if (fields[0] == "controller_rumble") {
+    project.controllerRumble = safeBool(fields, 1, true);
   } else if (fields[0] == "midimap_row") {
     if (fields.size() > 1) {
       project.midiMapRows.push_back(deckboy::midimap::unescapeValue(fields[1]));

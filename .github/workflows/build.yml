@@ -635,6 +635,12 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_row_pictures.py --exe ./build/Deckboy
 
+      # Game controllers, through SDL's virtual gamepad and stick: the ready-made
+      # maps, repeat, hold, MAP OFF / OWN, FLY, and the desk settings kept.
+      - name: Game controllers
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_controllers.py --exe ./build/Deckboy
+
       # Removing playlist 2 of 4 while all play: only it stops, the others
       # carry on (playheads, names, the output on playlist 4, a recording's
       # sound with no gap), and UNDO/REDO do the same.
@@ -1881,6 +1887,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "undo of every add failed" }
           python tools/check_row_pictures.py --exe build/Release/Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "row pictures failed" }
+          python tools/check_controllers.py --exe build/Release/Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "game controllers failed" }
+          python tools/check_mini_pads.py --exe build/Release/deckboy-mini.exe
+          if ($LASTEXITCODE -ne 0) { throw "Mini game controllers failed" }
           python tools/check_audio_patch.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "named outputs and the patch failed" }
           python tools/check_tape_speed.py --exe build\Release\Deckboy.exe

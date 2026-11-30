@@ -5543,3 +5543,20 @@ this pattern did not draw a picture	amudel-agi ur d-isuneɣ ara tugna
 this cue has no frame here: take it first	cue-agi ulac tugna da: sedduy-it s TAKE deg tazwara
 couldn't take that frame (ffmpeg wrote no picture)	ur tettwaṭṭef ara tugna-nni (ffmpeg ur yura ara tugna)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <abrid> | FRAME | ROWS [ON|OFF]
+axis	agellus
+button	taqeffalt
+not open	ur yeldi ara
+CONTROLLERS	IMSEFRAK
+fly: landed	afug: yers
+Rumble on GO	Tirgigit ɣef GO
+press, repeats	asiti, allus
+{1} connected.	{1} yeqqen.
+controller gone: {1}	amsefrek iruḥ: {1}
+controller connected: {1}	amsefrek yeqqen: {1}
+my own (copied into the map)	ayla-w (yettwanɣel ɣer tkarḍa)
+CONTROLLERS RUMBLE: ON or OFF	CONTROLLERS RUMBLE: ON neɣ OFF
+fly: the stick moves the picture	afug: ajoystick yessmussu tugna
+FLY: nothing on air in this playlist	FLY: ulac deg tuffɣa deg tbdart-a
+Gamepads and flight sticks run the desk	Igamepaden d yijoystiken n wafug sseddayen ṭṭabla
+None connected. Pair a gamepad or plug in a stick.	Ulac ayen yeqqnen. Qqen gamepad neɣ sekcem ajoystick.
+CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLLERS VIRTUAL ADD <amsenzi> <afaris> <tiqeffalin> <igellusen> <hats> [GAMEPAD]

@@ -5559,3 +5559,19 @@ this pattern did not draw a picture	ئەم نەخشە هیچ وێنەیەکی ن
 this cue has no frame here: take it first	ئەم cue یە لێرە چوارچێوەی نییە: سەرەتا وەری بگرە
 couldn't take that frame (ffmpeg wrote no picture)	نەتوانرا ئەو چوارچێوەیە وەربگیرێت (ffmpeg هیچ وێنەیەکی نەنووسی)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <ڕێڕەو> | FRAME | ROWS [ON|OFF]
+axis	تەوەر
+button	دوگمە
+not open	کراوە نییە
+CONTROLLERS	کۆنترۆڵەرەکان
+fly: landed	fly: نیشتەوە
+Rumble on GO	لەرینەوە لە کاتی GO
+press, repeats	دابگرە، دووبارەکان
+{1} connected.	{1} پەیوەست بوو.
+controller gone: {1}	کۆنترۆڵەر ڕۆیشت: {1}
+controller connected: {1}	کۆنترۆڵەر پەیوەست بوو: {1}
+my own (copied into the map)	هی خۆم (کۆپی کراوە بۆ ناو نەخشەکە)
+CONTROLLERS RUMBLE: ON or OFF	CONTROLLERS RUMBLE: ON یان OFF
+fly: the stick moves the picture	fly: دەستەکە وێنەکە دەجووڵێنێت
+FLY: nothing on air in this playlist	FLY: هیچ لە پەخش نییە لەم لیستی لێدانە
+Gamepads and flight sticks run the desk	گەیمپاد و دەستەی فڕین مێز بەڕێوە دەبەن
+None connected. Pair a gamepad or plug in a stick.	هیچ پەیوەست نییە. گەیمپادێک جووت بکە یان دەستەیەک بخەرە ناو.

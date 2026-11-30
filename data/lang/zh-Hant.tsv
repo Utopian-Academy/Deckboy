@@ -5557,3 +5557,20 @@ this pattern did not draw a picture	此圖案未繪製出畫面
 this cue has no frame here: take it first	此 cue 在此處沒有影格：請先 TAKE
 couldn't take that frame (ffmpeg wrote no picture)	無法擷取該影格（ffmpeg 無畫面輸出）
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <路徑> | FRAME | ROWS [ON|OFF]
+axis	軸
+button	按鈕
+not open	未開啟
+CONTROLLERS	控制器
+fly: landed	飛行：已著陸
+Rumble on GO	GO 時震動
+press, repeats	按下，重複
+{1} connected.	{1} 已連線。
+controller gone: {1}	控制器已斷線：{1}
+controller connected: {1}	控制器已連線：{1}
+my own (copied into the map)	我自己的（已複製到對應）
+CONTROLLERS RUMBLE: ON or OFF	CONTROLLERS RUMBLE：ON 或 OFF
+fly: the stick moves the picture	飛行：搖桿移動畫面
+FLY: nothing on air in this playlist	FLY：此播放清單中無播出內容
+Gamepads and flight sticks run the desk	遊戲手把和飛行搖桿操控控台
+None connected. Pair a gamepad or plug in a stick.	無已連線裝置。請配對遊戲手把或插入搖桿。
+CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLLERS VIRTUAL ADD <廠商> <產品> <按鈕數> <軸數> <苦力帽數> [GAMEPAD]

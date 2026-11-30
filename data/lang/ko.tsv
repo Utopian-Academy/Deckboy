@@ -5556,3 +5556,23 @@ this pattern did not draw a picture	이 패턴이 영상을 그리지 않음
 this cue has no frame here: take it first	이 큐에는 여기 프레임이 없음: 먼저 TAKE하세요
 couldn't take that frame (ffmpeg wrote no picture)	그 프레임을 캡처하지 못함 (ffmpeg 출력 영상 없음)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <경로> | FRAME | ROWS [ON|OFF]
+axis	축
+button	버튼
+not open	열리지 않음
+CONTROLLERS	컨트롤러
+fly: landed	비행: 착륙함
+Rumble on GO	GO 시 진동
+press, repeats	누르기, 반복
+{1} connected.	{1} 연결됨.
+controller gone: {1}	컨트롤러 끊김: {1}
+controller connected: {1}	컨트롤러 연결됨: {1}
+my own (copied into the map)	내 것 (맵에 복사됨)
+CONTROLLERS RUMBLE: ON or OFF	컨트롤러 진동: 켜짐 또는 꺼짐
+fly: the stick moves the picture	비행: 스틱이 영상을 움직임
+CONTROLLERS MAP <n> READY|OFF|OWN	컨트롤러 맵 <n> 준비됨|꺼짐|내 것
+FLY: nothing on air in this playlist	비행: 이 재생 목록에 온에어 없음
+Gamepads and flight sticks run the desk	게임패드와 비행 스틱으로 데스크 조작
+FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	비행: 켜짐 | 꺼짐 | 전환 | X|Y|돌리기 <-1..1> | 상태
+None connected. Pair a gamepad or plug in a stick.	연결된 것 없음. 게임패드를 페어하거나 스틱을 꽂으세요.
+CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	컨트롤러: 목록 | 맵 <n> 준비됨|꺼짐|내 것 | 진동 켜짐|꺼짐 | 가상 ...
+CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	컨트롤러 가상 추가 <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]

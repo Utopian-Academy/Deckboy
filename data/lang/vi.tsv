@@ -5541,3 +5541,20 @@ this pattern did not draw a picture	mẫu này không vẽ ra hình
 this cue has no frame here: take it first	cue này không có khung hình ở đây: hãy TAKE trước
 couldn't take that frame (ffmpeg wrote no picture)	không lấy được khung hình đó (ffmpeg không có hình)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <đường dẫn> | FRAME | ROWS [ON|OFF]
+axis	trục
+button	nút
+not open	chưa mở
+CONTROLLERS	BỘ ĐIỀU KHIỂN
+fly: landed	bay: đã hạ cánh
+Rumble on GO	Rung khi GO
+press, repeats	nhấn, lặp lại
+{1} connected.	{1} đã kết nối.
+controller gone: {1}	đã mất bộ điều khiển: {1}
+controller connected: {1}	đã kết nối bộ điều khiển: {1}
+my own (copied into the map)	của riêng tôi (đã chép vào bản đồ)
+CONTROLLERS RUMBLE: ON or OFF	CONTROLLERS RUMBLE: ON hoặc OFF
+fly: the stick moves the picture	bay: cần lái làm hình ảnh chuyển động
+FLY: nothing on air in this playlist	FLY: không có gì lên sóng trong playlist này
+Gamepads and flight sticks run the desk	Tay cầm game và cần lái điều khiển bàn
+None connected. Pair a gamepad or plug in a stick.	Không có thiết bị nào kết nối. Ghép tay cầm game hoặc cắm cần lái.
+CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLLERS VIRTUAL ADD <hãng> <sản phẩm> <số nút> <số trục> <số hat> [GAMEPAD]

@@ -4626,3 +4626,23 @@ this pattern did not draw a picture	šis raštas nenupiešė vaizdo
 this cue has no frame here: take it first	šis signalas čia neturi kadro: pirma atlikite TAKE
 couldn't take that frame (ffmpeg wrote no picture)	nepavyko užfiksuoti to kadro (ffmpeg neįrašė vaizdo)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <kelias> | FRAME | ROWS [ON|OFF]
+axis	ašis
+button	mygtukas
+not open	neatidaryta
+CONTROLLERS	VALDIKLIAI
+fly: landed	skrydis: nusileido
+Rumble on GO	Vibracija paspaudus GO
+press, repeats	paspausti, kartojimai
+{1} connected.	{1} prijungta.
+controller gone: {1}	valdiklis dingo: {1}
+controller connected: {1}	valdiklis prijungtas: {1}
+my own (copied into the map)	mano (nukopijuota į susiejimą)
+CONTROLLERS RUMBLE: ON or OFF	VALDIKLIAI VIBRACIJA: ĮJ. arba IŠJ.
+fly: the stick moves the picture	skrydis: vairalazdė judina vaizdą
+CONTROLLERS MAP <n> READY|OFF|OWN	VALDIKLIAI SUSIETI <n> PARENGTA|IŠJ.|MANO
+FLY: nothing on air in this playlist	SKRYDIS: šiame grojaraštyje eteryje nieko nėra
+Gamepads and flight sticks run the desk	Žaidimų valdikliai ir vairalazdės valdo pultą
+FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	SKRYDIS: ĮJ. | IŠJ. | PERJUNGTI | X|Y|PASUKTI <-1..1> | BŪSENA
+None connected. Pair a gamepad or plug in a stick.	Nėra prijungtų. Susiekite žaidimų valdiklį arba prijunkite vairalazdę.
+CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	VALDIKLIAI: SĄRAŠAS | SUSIETI <n> PARENGTA|IŠJ.|MANO | VIBRACIJA ĮJ.|IŠJ. | VIRTUALUS ...
+CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	VALDIKLIAI VIRTUALUS PRIDĖTI <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]

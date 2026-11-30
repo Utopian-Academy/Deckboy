@@ -169,9 +169,11 @@
       sig += '\x1f';
       sig += line;
     }
+    // The connected controllers' ready-made rows (app_controllers.ipp).
+    sig += '\x1e' + std::to_string(controllersVersion_) + '\x1e' + project_.controllerMapModes;
     if (sig == midiMapSignature_) return;
     midiMapSignature_ = std::move(sig);
-    midiMap_.setRows(showMidiMapRows(), midiMapComputerRows_);
+    midiMap_.setRows(showMidiMapRows(), midiMapComputerRows_, controllerMapRows());
     std::vector<std::string> osc;
     for (auto origin : {deckboy::midimap::Origin::Show, deckboy::midimap::Origin::Computer}) {
       for (const auto& row : midiMap_.rows(origin)) {
@@ -503,6 +505,9 @@
   }
 
   static std::string midiMapRowLabel(deckboy::midimap::Origin origin, int row) {
+    if (origin == deckboy::midimap::Origin::Controller) {
+      return "a controller's ready-made map, row " + std::to_string(row + 1);
+    }
     return std::string(origin == deckboy::midimap::Origin::Show ? "show" : "computer") +
            " map row " + std::to_string(row + 1);
   }
@@ -571,7 +576,11 @@
       // with it -- learning a key must not also fire what it used to do.
       if (midiMapLearnArmed_) {
         for (const auto& q : batch) {
-          const bool noise = q.msg.source == mm::Source::Note && !q.msg.on;
+          // A let-go key, button or stick is not the answer; nor is an axis,
+          // which a resting stick's noise would send (LEARN a press).
+          const bool noise = (q.msg.source == mm::Source::Note && !q.msg.on) ||
+                             (mm::isControllerSource(q.msg.source) &&
+                              (!q.msg.on || mm::continuousSource(q.msg.source)));
           if (noise) continue;
           midiMapLearnArmed_ = false;
           midiMapLearned_ = q.msg;
@@ -640,7 +649,8 @@
   void runMidiMapAction(const deckboy::midimap::Action& action, const MidiMapQueued* q) {
     namespace mm = deckboy::midimap;
     InputMonitorEntry e;
-    e.kind = q && q->msg.source == mm::Source::Osc ? "OSC" : "MIDI";
+    e.kind = q && q->msg.source == mm::Source::Osc ? "OSC"
+           : q && mm::isControllerSource(q->msg.source) ? "PAD" : "MIDI";
     e.from = q ? q->from : midiMonitorPort();
     const mm::Row* row = nullptr;
     if (action.row >= 0 && action.row < static_cast<int>(midiMap_.rows(action.origin).size())) {
@@ -652,6 +662,9 @@
     if (row) midiMapRowHitMs_[{static_cast<int>(action.origin), action.row}] = SDL_GetTicks();
     const std::string where = row ? " \xC2\xB7 " + midiMapRowLabel(action.origin, action.row) : std::string();
     if (action.command.empty() || !row) {
+      // A controller's axis that no row takes says nothing: a stick at rest
+      // still sends, and would fill the monitor.
+      if (!row && q && mm::isControllerSource(q->msg.source) && mm::continuousSource(q->msg.source)) return;
       e.outcome = 'N';
       e.what = action.note + where;
       if (!e.what.empty()) recordInputMonitor(std::move(e));
@@ -660,6 +673,7 @@
     e.command = action.command;
     std::string outcome;
     const bool ok = runMidiMapCommand(*row, action.command, q && q->fromPeer, outcome);
+    if (ok && q) controllerAnswered(q->msg, action.command);   // rumble on GO
     e.outcome = ok ? 'D' : 'R';
     // A command with nothing to report (MASTERVOL answers with no detail)
     // still says what it ran.
@@ -994,7 +1008,7 @@
       r.read = m.hasOscValue ? mm::Read::Knob : mm::Read::Press;
     } else {
       r.port = m.port;
-      r.channel = m.channel;
+      r.channel = mm::isControllerSource(m.source) ? 0 : m.channel;   // a controller has no channels
       if (m.source != mm::Source::PitchBend && m.source != mm::Source::Pressure) r.number = m.number;
       r.read = (m.source == mm::Source::Cc || mm::continuousSource(m.source)) ? mm::Read::Knob
                                                                               : mm::Read::Press;

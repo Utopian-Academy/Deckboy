@@ -5558,3 +5558,19 @@ this pattern did not draw a picture	tämä kuvio ei piirtänyt kuvaa
 this cue has no frame here: take it first	tällä cuella ei ole tässä ruutua: tee sille ensin TAKE
 couldn't take that frame (ffmpeg wrote no picture)	ruutua ei voitu kaapata (ffmpeg ei kirjoittanut kuvaa)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <polku> | FRAME | ROWS [ON|OFF]
+axis	akseli
+button	painike
+not open	ei auki
+CONTROLLERS	OHJAIMET
+fly: landed	fly: laskeutunut
+Rumble on GO	Tärinä GO:lla
+press, repeats	paina, toistuu
+{1} connected.	{1} yhdistetty.
+controller gone: {1}	ohjain poistui: {1}
+controller connected: {1}	ohjain yhdistetty: {1}
+my own (copied into the map)	oma (kopioitu karttaan)
+CONTROLLERS RUMBLE: ON or OFF	CONTROLLERS RUMBLE: ON tai OFF
+fly: the stick moves the picture	fly: sauva liikuttaa kuvaa
+FLY: nothing on air in this playlist	FLY: tässä soittolistassa ei mitään lähetyksessä
+Gamepads and flight sticks run the desk	Peliohjaimet ja lentosauvat ohjaavat pöytää
+None connected. Pair a gamepad or plug in a stick.	Ei yhtään yhdistettynä. Pariuta peliohjain tai kytke sauva.

@@ -5552,3 +5552,20 @@ this pattern did not draw a picture	þetta mynstur teiknaði enga mynd
 this cue has no frame here: take it first	þetta cue hefur engan ramma hér: settu það fyrst í TAKE
 couldn't take that frame (ffmpeg wrote no picture)	ekki tókst að taka þann ramma (ffmpeg skrifaði enga mynd)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <slóð> | FRAME | ROWS [ON|OFF]
+axis	ás
+button	hnappur
+not open	ekki opið
+CONTROLLERS	STÝRINGAR
+fly: landed	flug: lent
+Rumble on GO	Titringur á GO
+press, repeats	ýta, endurtekningar
+{1} connected.	{1} tengt.
+controller gone: {1}	stýring aftengd: {1}
+controller connected: {1}	stýring tengd: {1}
+my own (copied into the map)	mitt eigið (afritað í kortið)
+CONTROLLERS RUMBLE: ON or OFF	CONTROLLERS RUMBLE: ON eða OFF
+fly: the stick moves the picture	flug: stýripinninn hreyfir myndina
+FLY: nothing on air in this playlist	FLY: ekkert í loftinu í þessum spilunarlista
+Gamepads and flight sticks run the desk	Leikjastýringar og flugstýripinnar keyra borðið
+None connected. Pair a gamepad or plug in a stick.	Ekkert tengt. Paraðu leikjastýringu eða stingdu stýripinna í samband.
+CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLLERS VIRTUAL ADD <framleiðandi> <vara> <hnappar> <ásar> <hattar> [GAMEPAD]

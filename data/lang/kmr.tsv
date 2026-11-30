@@ -5549,3 +5549,23 @@ this pattern did not draw a picture	vê nexşeyê tu wêne xêz nekir
 this cue has no frame here: take it first	ev cue li vir çarçove tune: pêşî TAKE bike
 couldn't take that frame (ffmpeg wrote no picture)	ev çarçove nehat girtin (ffmpeg tu wêne nenivîsî)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <rê> | FRAME | ROWS [ON|OFF]
+axis	tewer
+button	bişkok
+not open	ne vekirî
+CONTROLLERS	KONTROLKER
+fly: landed	firîn: daket
+Rumble on GO	Lerizîn li ser GO
+press, repeats	bitikîne, dubare
+{1} connected.	{1} hat girêdan.
+controller gone: {1}	kontrolker çû: {1}
+controller connected: {1}	kontrolker hat girêdan: {1}
+my own (copied into the map)	ya xwe (nav nexşeyê hat kopîkirin)
+CONTROLLERS RUMBLE: ON or OFF	KONTROLKER LERIZÎN: ÇALAK an GIRTÎ
+fly: the stick moves the picture	firîn: destik wêneyê dilivîne
+CONTROLLERS MAP <n> READY|OFF|OWN	KONTROLKER NEXŞE <n> AMADE|GIRTÎ|XWE
+FLY: nothing on air in this playlist	FIRÎN: di vê lîsteya lêxistinê de li çapê tiştek tune
+Gamepads and flight sticks run the desk	Gamepad û destikên firînê maseyê dimeşînin
+FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	FIRÎN: ÇALAK | GIRTÎ | VEGUHERÎNE | X|Y|ZIVIRÎN <-1..1> | REWŞ
+None connected. Pair a gamepad or plug in a stick.	Tu yek ne girêdayî ye. Gamepadekê cot bike an destikekê têxe.
+CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	KONTROLKER: LÎSTE | NEXŞE <n> AMADE|GIRTÎ|XWE | LERIZÎN ÇALAK|GIRTÎ | VIRTÛAL ...
+CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	KONTROLKER VIRTÛAL ZÊDE BIKE <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]

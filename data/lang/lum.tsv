@@ -5570,3 +5570,23 @@ this pattern did not draw a picture	vekareta nakae va veki veka
 this cue has no frame here: take it first	veka nakae va hali veka kae nakae: seni muna
 couldn't take that frame (ffmpeg wrote no picture)	va pel tiri veka (ffmpeg gra vaveka)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <dora> | FRAME | ROWS [ON|OFF]
+axis	tirdora
+button	bata
+not open	vafeso
+CONTROLLERS	SETAJANAKU
+fly: landed	tirveka: lano
+Rumble on GO	Zartira go GO
+press, repeats	bati, novtokaku
+{1} connected.	{1} duo.
+controller gone: {1}	setajana vakae: {1}
+controller connected: {1}	setajana duo: {1}
+my own (copied into the map)	mio (velo dora kaemira)
+CONTROLLERS RUMBLE: ON or OFF	SETAJANAKU ZARTIRA: PON va VAP
+fly: the stick moves the picture	tirveka: tirjana tiriseti veka
+CONTROLLERS MAP <n> READY|OFF|OWN	SETAJANAKU KAEMIRA <n> PONO|VAP|MIO
+FLY: nothing on air in this playlist	TIRVEKA: vaala kae luma dora vekaku nakae
+Gamepads and flight sticks run the desk	Batjanaku o tirjanaku zari dekapata
+FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	TIRVEKA: PON | VAP | SETI | X|Y|KOROTIRI <-1..1> | MIRI
+None connected. Pair a gamepad or plug in a stick.	Vaala duo. Dui batjana va lani tirjana dora.
+CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	SETAJANAKU: RETA | KAEMIRA <n> PONO|VAP|MIO | ZARTIRA PON|VAP | VAPATO ...
+CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	SETAJANAKU VAPATO LANI <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]

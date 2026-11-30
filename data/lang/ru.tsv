@@ -5558,3 +5558,23 @@ this pattern did not draw a picture	этот шаблон не нарисова�
 this cue has no frame here: take it first	у этого cue здесь нет кадра: сначала сделайте TAKE
 couldn't take that frame (ffmpeg wrote no picture)	не удалось захватить кадр (ffmpeg не записал изображение)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <путь> | FRAME | ROWS [ON|OFF]
+axis	ось
+button	кнопка
+not open	не открыт
+CONTROLLERS	КОНТРОЛЛЕРЫ
+fly: landed	полёт: посадка
+Rumble on GO	Вибрация при GO
+press, repeats	нажатие, повторы
+{1} connected.	{1} подключён.
+controller gone: {1}	контроллер пропал: {1}
+controller connected: {1}	контроллер подключён: {1}
+my own (copied into the map)	своя (скопирована в карту)
+CONTROLLERS RUMBLE: ON or OFF	КОНТРОЛЛЕРЫ ВИБРАЦИЯ: ВКЛ или ВЫКЛ
+fly: the stick moves the picture	полёт: джойстик двигает изображение
+CONTROLLERS MAP <n> READY|OFF|OWN	КОНТРОЛЛЕРЫ КАРТА <n> ГОТОВ|ВЫКЛ|СВОЯ
+FLY: nothing on air in this playlist	ПОЛЁТ: в этом плейлисте в эфире ничего
+Gamepads and flight sticks run the desk	Геймпады и джойстики управляют пультом
+FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	ПОЛЁТ: ВКЛ | ВЫКЛ | ПЕРЕКЛЮЧИТЬ | X|Y|ПОВОРОТ <-1..1> | СТАТУС
+None connected. Pair a gamepad or plug in a stick.	Нет подключённых. Сопрягите геймпад или подключите джойстик.
+CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	КОНТРОЛЛЕРЫ: СПИСОК | КАРТА <n> ГОТОВ|ВЫКЛ|СВОЯ | ВИБРАЦИЯ ВКЛ|ВЫКЛ | ВИРТУАЛЬНЫЙ ...
+CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	КОНТРОЛЛЕРЫ ВИРТУАЛЬНЫЙ ДОБАВИТЬ <производитель> <продукт> <кнопки> <оси> <хатки> [GAMEPAD]

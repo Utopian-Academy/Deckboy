@@ -5555,3 +5555,19 @@ this pattern did not draw a picture	cha do tharraing am pàtran seo dealbh
 this cue has no frame here: take it first	chan eil frèam aig a’ cue seo an-seo: dèan TAKE air an toiseach
 couldn't take that frame (ffmpeg wrote no picture)	cha b’ urrainn dhomh am frèam sin a ghlacadh (cha do sgrìobh ffmpeg dealbh)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <slighe> | FRAME | ROWS [ON|OFF]
+axis	aiseal
+button	putan
+not open	gun fhosgladh
+CONTROLLERS	SMACHDAIREAN
+fly: landed	fly: air tighinn air làr
+Rumble on GO	Crith air GO
+press, repeats	brùth, ath-chluich
+{1} connected.	Tha {1} ceangailte.
+controller gone: {1}	dh'fhalbh an smachdair: {1}
+controller connected: {1}	smachdair ceangailte: {1}
+my own (copied into the map)	mo chuid fhèin (air a lethbhreacadh dhan mhapa)
+CONTROLLERS RUMBLE: ON or OFF	CONTROLLERS RUMBLE: ON no OFF
+fly: the stick moves the picture	fly: gluaisidh am maide an dealbh
+FLY: nothing on air in this playlist	FLY: dad air an adhar san liosta seo
+Gamepads and flight sticks run the desk	Bidh padaichean-geama is maidean-itealaich a' ruith an deasga
+None connected. Pair a gamepad or plug in a stick.	Chan eil gin ceangailte. Paidhrich pada-geama no cuir maide a-steach.

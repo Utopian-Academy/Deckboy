@@ -5490,3 +5490,19 @@ this pattern did not draw a picture	cette mire n'a dessiné aucune image
 this cue has no frame here: take it first	ce cue n'a pas d'image ici : lancez-le d'abord
 couldn't take that frame (ffmpeg wrote no picture)	impossible de capturer cette image (ffmpeg n'a écrit aucune image)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <chemin> | FRAME | ROWS [ON|OFF]
+axis	axe
+button	bouton
+not open	non ouvert
+CONTROLLERS	CONTRÔLEURS
+fly: landed	fly : atterri
+Rumble on GO	Vibration au GO
+press, repeats	appui, répété
+{1} connected.	{1} connecté.
+controller gone: {1}	contrôleur déconnecté : {1}
+controller connected: {1}	contrôleur connecté : {1}
+my own (copied into the map)	le mien (copié dans la carte)
+CONTROLLERS RUMBLE: ON or OFF	CONTROLLERS RUMBLE: ON ou OFF
+fly: the stick moves the picture	fly : le manche déplace l'image
+FLY: nothing on air in this playlist	FLY : rien à l'antenne dans cette playlist
+Gamepads and flight sticks run the desk	Manettes et manches de vol pilotent la régie
+None connected. Pair a gamepad or plug in a stick.	Aucun connecté. Appairez une manette ou branchez un manche.

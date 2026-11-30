@@ -5484,3 +5484,22 @@ this pattern did not draw a picture	dit testbeeld heeft geen beeld getekend
 this cue has no frame here: take it first	deze cue heeft hier geen beeld: eerst TAKE
 couldn't take that frame (ffmpeg wrote no picture)	kon dat beeld niet vastleggen (ffmpeg schreef geen beeld)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <pad> | FRAME | ROWS [ON|OFF]
+axis	as
+button	knop
+not open	niet open
+fly: landed	vliegen: geland
+Rumble on GO	Trillen bij GO
+press, repeats	drukken, herhalingen
+{1} connected.	{1} verbonden.
+controller gone: {1}	controller weg: {1}
+controller connected: {1}	controller verbonden: {1}
+my own (copied into the map)	mijn eigen (gekopieerd naar de kaart)
+CONTROLLERS RUMBLE: ON or OFF	CONTROLLERS TRILLEN: AAN of UIT
+fly: the stick moves the picture	vliegen: de stick beweegt het beeld
+CONTROLLERS MAP <n> READY|OFF|OWN	CONTROLLERS KAART <n> GEREED|UIT|EIGEN
+FLY: nothing on air in this playlist	VLIEGEN: niets in de lucht in deze afspeellijst
+Gamepads and flight sticks run the desk	Gamepads en flightsticks bedienen de tafel
+FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	VLIEGEN: AAN | UIT | SCHAKELEN | X|Y|DRAAI <-1..1> | STATUS
+None connected. Pair a gamepad or plug in a stick.	Geen verbonden. Koppel een gamepad of sluit een stick aan.
+CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	CONTROLLERS: LIJST | KAART <n> GEREED|UIT|EIGEN | TRILLEN AAN|UIT | VIRTUEEL ...
+CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLLERS VIRTUEEL TOEVOEGEN <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]

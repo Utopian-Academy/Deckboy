@@ -5523,3 +5523,23 @@ this pattern did not draw a picture	ten wzór nie narysował obrazu
 this cue has no frame here: take it first	ten cue nie ma tu klatki: najpierw wykonaj TAKE
 couldn't take that frame (ffmpeg wrote no picture)	nie udało się pobrać tej klatki (ffmpeg nie zapisał obrazu)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <ścieżka> | FRAME | ROWS [ON|OFF]
+axis	oś
+button	przycisk
+not open	nie otwarty
+CONTROLLERS	KONTROLERY
+fly: landed	lot: wylądowano
+Rumble on GO	Wibracja przy GO
+press, repeats	naciśnij, powtórzenia
+{1} connected.	{1} podłączony.
+controller gone: {1}	kontroler odłączony: {1}
+controller connected: {1}	kontroler podłączony: {1}
+my own (copied into the map)	własna (skopiowana do mapy)
+CONTROLLERS RUMBLE: ON or OFF	KONTROLERY WIBRACJA: WL. lub WYŁ.
+fly: the stick moves the picture	lot: joystick przesuwa obraz
+CONTROLLERS MAP <n> READY|OFF|OWN	KONTROLERY MAPA <n> GOTOWY|WYŁ.|WŁASNA
+FLY: nothing on air in this playlist	LOT: nic na antenie w tej playliście
+Gamepads and flight sticks run the desk	Gamepady i joysticki obsługują stół
+FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	LOT: WL. | WYŁ. | PRZEŁĄCZ | X|Y|OBRÓT <-1..1> | STAN
+None connected. Pair a gamepad or plug in a stick.	Brak połączonych. Paruj gamepad lub podłącz joystick.
+CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	KONTROLERY: LISTA | MAPA <n> GOTOWY|WYŁ.|WŁASNA | WIBRACJA WL.|WYŁ. | WIRTUALNY ...
+CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	KONTROLERY WIRTUALNY DODAJ <producent> <produkt> <przyciski> <osie> <hat> [GAMEPAD]

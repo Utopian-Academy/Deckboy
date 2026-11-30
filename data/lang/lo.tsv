@@ -5541,3 +5541,23 @@ this pattern did not draw a picture	ຮູບແບບນີ້ບໍ່ໄດ�
 this cue has no frame here: take it first	cue ນີ້ບໍ່ມີເຟຣມຢູ່ນີ້: TAKE ກ່ອນ
 couldn't take that frame (ffmpeg wrote no picture)	ຈັບເຟຣມນັ້ນບໍ່ໄດ້ (ffmpeg: ບໍ່ມີຮູບ)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <ເສັ້ນທາງ> | FRAME | ROWS [ON|OFF]
+axis	ແກນ
+button	ປຸ່ມ
+not open	ບໍ່ໄດ້ເປີດ
+CONTROLLERS	ຕົວຄວບຄຸມ
+fly: landed	ບິນ: ລົງຈອດແລ້ວ
+Rumble on GO	ສັ່ນເມື່ອ GO
+press, repeats	ກົດ, ຊ້ຳ
+{1} connected.	{1} ເຊື່ອມຕໍ່ແລ້ວ.
+controller gone: {1}	ຕົວຄວບຄຸມຫາຍໄປ: {1}
+controller connected: {1}	ຕົວຄວບຄຸມເຊື່ອມຕໍ່ແລ້ວ: {1}
+my own (copied into the map)	ຂອງຂ້ອຍເອງ (ສຳເນົາໃສ່ແຜນທີ່)
+CONTROLLERS RUMBLE: ON or OFF	ຕົວຄວບຄຸມ ສັ່ນ: ເປີດ ຫຼື ປິດ
+fly: the stick moves the picture	ບິນ: ຄັນບັງຄັບຍ້າຍຮູບ
+CONTROLLERS MAP <n> READY|OFF|OWN	ຕົວຄວບຄຸມ ແຜນທີ່ <n> ພ້ອມ|ປິດ|ຂອງເອງ
+FLY: nothing on air in this playlist	ບິນ: ບໍ່ມີຫຍັງສົດຢູ່ໃນ PLAYLIST ນີ້
+Gamepads and flight sticks run the desk	ເກມແພດ ແລະ ຄັນບັງຄັບການບິນ ຄວບຄຸມໂຕະ
+FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	ບິນ: ເປີດ | ປິດ | ສະຫຼັບ | X|Y|ໝຸນ <-1..1> | ສະຖານະ
+None connected. Pair a gamepad or plug in a stick.	ບໍ່ມີການເຊື່ອມຕໍ່. ຈັບຄູ່ເກມແພດ ຫຼື ສຽບຄັນບັງຄັບ.
+CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	ຕົວຄວບຄຸມ: ລາຍການ | ແຜນທີ່ <n> ພ້ອມ|ປິດ|ຂອງເອງ | ສັ່ນ ເປີດ|ປິດ | ສະເໝືອນ ...
+CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	ຕົວຄວບຄຸມ ສະເໝືອນ ເພີ່ມ <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]

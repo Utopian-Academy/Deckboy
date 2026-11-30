@@ -5521,3 +5521,20 @@ this pattern did not draw a picture	questo monoscopio non ha disegnato un'immagi
 this cue has no frame here: take it first	questo cue non ha un fotogramma qui: fai prima il TAKE
 couldn't take that frame (ffmpeg wrote no picture)	impossibile catturare quel fotogramma (ffmpeg non ha scritto nessuna immagine)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <percorso> | FRAME | ROWS [ON|OFF]
+axis	asse
+button	pulsante
+not open	non aperto
+CONTROLLERS	CONTROLLER
+fly: landed	volo: atterrato
+Rumble on GO	Vibrazione su GO
+press, repeats	premi, ripetizioni
+{1} connected.	{1} connesso.
+controller gone: {1}	controller scollegato: {1}
+controller connected: {1}	controller connesso: {1}
+my own (copied into the map)	la mia (copiata nella mappa)
+CONTROLLERS RUMBLE: ON or OFF	CONTROLLERS RUMBLE: ON o OFF
+fly: the stick moves the picture	volo: il joystick muove l'immagine
+FLY: nothing on air in this playlist	FLY: niente in onda in questa playlist
+Gamepads and flight sticks run the desk	Gamepad e joystick di volo comandano il banco
+None connected. Pair a gamepad or plug in a stick.	Nessuno connesso. Accoppia un gamepad o collega un joystick.
+CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLLERS VIRTUAL ADD <produttore> <prodotto> <pulsanti> <assi> <hat> [GAMEPAD]

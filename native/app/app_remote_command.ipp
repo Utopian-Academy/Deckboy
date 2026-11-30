@@ -333,6 +333,16 @@
     // (app_groups.ipp). GROUP is the saved-selection verb, hence the name.
     // CUEPICTURE [STATUS] | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]
     // (app_thumbnails.ipp): the selected cue's row picture, the desk switch.
+    // FLY (app_controllers.ipp): a stick moves the picture on air.
+    if (command == "FLY") {
+      handleFlyCommand(parts);
+      return;
+    }
+    // CONTROLLERS (app_controllers.ipp): game controllers and their maps.
+    if (command == "CONTROLLERS") {
+      handleControllersCommand(parts);
+      return;
+    }
     if (command == "CUEPICTURE") {
       handleCuePictureCommand(parts);
       return;
@@ -12078,6 +12088,25 @@
         return;
       }
       std::string token = parts[1];
+      // +N / -N: a step in percent from where it is (a controller's stick
+      // nudging the level, James 2026-11-29), held to 0-200%. A step is the
+      // only form that is held to the range: an absolute value out of range
+      // is still refused, as below.
+      if (token.size() > 1 && (token[0] == '+' || token[0] == '-')) {
+        double step = 0.0;
+        try {
+          step = std::stod(token);
+        } catch (...) {
+          failRemoteCommand("master vol: not a number (" + parts[1] + ")");
+          return;
+        }
+        project_.masterVolume = std::clamp(project_.masterVolume + step / 100.0, 0.0, 2.0);
+        const int stepped = static_cast<int>(std::round(project_.masterVolume * 100.0));
+        triggerToast("master vol " + std::to_string(stepped) + "%");
+        remoteCommandDetail_ = std::to_string(stepped) + "%";
+        markProjectDirty();
+        return;
+      }
       bool asMultiplier = false;
       bool asPercent = false;
       if (!token.empty() && (token.back() == 'x' || token.back() == 'X')) {

@@ -5548,3 +5548,23 @@ this pattern did not draw a picture	bu desen resim çizmedi
 this cue has no frame here: take it first	bu cue'nun burada karesi yok: önce TAKE yapın
 couldn't take that frame (ffmpeg wrote no picture)	o kare alınamadı (ffmpeg görüntü yazmadı)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <yol> | FRAME | ROWS [ON|OFF]
+axis	eksen
+button	düğme
+not open	açık değil
+CONTROLLERS	DENETLEYİCİLER
+fly: landed	uçuş: indi
+Rumble on GO	GO'da titreşim
+press, repeats	bas, tekrarlar
+{1} connected.	{1} bağlandı.
+controller gone: {1}	denetleyici gitti: {1}
+controller connected: {1}	denetleyici bağlandı: {1}
+my own (copied into the map)	kendiminki (haritaya kopyalandı)
+CONTROLLERS RUMBLE: ON or OFF	DENETLEYİCİLER TİTREŞİM: AÇIK ya da KAPALI
+fly: the stick moves the picture	uçuş: joystick resmi hareket ettirir
+CONTROLLERS MAP <n> READY|OFF|OWN	DENETLEYİCİLER HARİTA <n> HAZIR|KAPALI|KENDİ
+FLY: nothing on air in this playlist	UÇUŞ: bu çalma listesinde yayında hiçbir şey yok
+Gamepads and flight sticks run the desk	Gamepad'ler ve joystick'ler masayı yönetir
+FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	UÇUŞ: AÇIK | KAPALI | DEĞİŞTİR | X|Y|DÖNDÜR <-1..1> | DURUM
+None connected. Pair a gamepad or plug in a stick.	Bağlı cihaz yok. Bir gamepad eşle ya da joystick tak.
+CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	DENETLEYİCİLER: LİSTE | HARİTA <n> HAZIR|KAPALI|KENDİ | TİTREŞİM AÇIK|KAPALI | SANAL ...
+CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	DENETLEYİCİLER SANAL EKLE <üretici> <ürün> <düğmeler> <eksenler> <hat'ler> [GAMEPAD]

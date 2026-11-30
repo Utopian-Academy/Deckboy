@@ -2983,6 +2983,11 @@ struct Project {
   int lessonVoice = 0;
   bool hoverTipsEnabled = true;    // show the little explainer under the pointer
   bool rowPicturesEnabled = true;  // a picture at the left of each playlist row (a desk setting)
+  // Game controllers (app_controllers.ipp), desk settings: each controller's
+  // map by name, "Name=off;Other=own" (ready-made when not listed), and a
+  // buzz on the pad that pressed GO.
+  std::string controllerMapModes;
+  bool controllerRumble = true;
   bool miamiCursorEnabled = true;  // Deckboy's own pointer, not the system arrow
   // Browser cues hide their scrollbars by default. A scrollbar is chrome, and
   // a cue is a picture the audience sees -- BROWSER SCROLL moves the page.

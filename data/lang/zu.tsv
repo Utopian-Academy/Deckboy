@@ -5547,3 +5547,20 @@ this pattern did not draw a picture	le phethini ayidwebanga isithombe
 this cue has no frame here: take it first	le cue ayinalo uhlaka lapha: qala uyi-TAKE
 couldn't take that frame (ffmpeg wrote no picture)	ayikwazanga ukuthatha lolo hlaka (i-ffmpeg ayibhalanga isithombe)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <indlela> | FRAME | ROWS [ON|OFF]
+axis	i-eksisi
+button	inkinobho
+not open	akuvuliwe
+CONTROLLERS	IZILAWULI
+fly: landed	ukundiza: kwehlile
+Rumble on GO	Ukudlidliza ku-GO
+press, repeats	cindezela, iyaphinda
+{1} connected.	{1} ixhunyiwe.
+controller gone: {1}	isilawuli sihambile: {1}
+controller connected: {1}	isilawuli sixhunyiwe: {1}
+my own (copied into the map)	okwami (kukopishelwe emephini)
+CONTROLLERS RUMBLE: ON or OFF	CONTROLLERS RUMBLE: ON noma OFF
+fly: the stick moves the picture	ukundiza: induku inyakazisa isithombe
+FLY: nothing on air in this playlist	FLY: akukho lutho emoyeni kulolu hlu
+Gamepads and flight sticks run the desk	Ama-gamepad nezinduku zendiza zisebenzisa ideski
+None connected. Pair a gamepad or plug in a stick.	Akukho okuxhunyiwe. Bheqa i-gamepad noma ufake induku.
+CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLLERS VIRTUAL ADD <umenzi> <umkhiqizo> <izinkinobho> <ama-eksisi> <ama-hat> [GAMEPAD]

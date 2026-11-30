@@ -21,6 +21,7 @@
 // coalescing -- without a MIDI port.
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -34,8 +35,21 @@
 namespace deckboy::midimap {
 
 // Pressure is aftertouch: one value for the channel, or one per key (poly).
-enum class Source { Note, Cc, PitchBend, Program, Osc, Pressure, PolyPressure };
-enum class Read { Knob, Encoder, Fine, Press, Hold, PressRelease, Play };
+// GAME CONTROLLERS (James 2026-11-29): a gamepad's buttons, axes (sticks and
+// triggers as faders) and stick directions (a stick pushed one way, as a
+// button); a joystick's (flight stick, HOTAS, wheel) buttons, axes, hat
+// directions and axis directions. The number is SDL's: a gamepad's by
+// POSITION (pad:: below), a joystick's by its own index from 0. The port is
+// the controller's name.
+enum class Source { Note, Cc, PitchBend, Program, Osc, Pressure, PolyPressure,
+                    PadButton, PadAxis, PadStick, JoyButton, JoyAxis, JoyHat, JoyStick };
+// Repeat: a press, then again while it is held (a D-pad stepping a list).
+enum class Read { Knob, Encoder, Fine, Press, Hold, PressRelease, Play, Repeat };
+
+inline bool isControllerSource(Source s) {
+  return s == Source::PadButton || s == Source::PadAxis || s == Source::PadStick || s == Source::JoyButton ||
+         s == Source::JoyAxis || s == Source::JoyHat || s == Source::JoyStick;
+}
 enum class Target { Desk, Selected, OnAir, Named };
 // How an endless encoder says "one step left / right". Auto reads the three
 // common kinds from the value itself (see encoderDelta).
@@ -84,6 +98,7 @@ struct Message {
   std::string oscAddress;
   bool hasOscValue = false;
   double oscValue = 0.0;       // the first numeric argument
+  int device = -1;             // a controller's SDL instance id (rumble answers it), else -1
 };
 
 // ── Text forms ────────────────────────────────────────────────────────────
@@ -96,6 +111,13 @@ inline const char* sourceToken(Source s) {
     case Source::Osc: return "osc";
     case Source::Pressure: return "pressure";
     case Source::PolyPressure: return "polypressure";
+    case Source::PadButton: return "padbutton";
+    case Source::PadAxis: return "padaxis";
+    case Source::PadStick: return "padstick";
+    case Source::JoyButton: return "joybutton";
+    case Source::JoyAxis: return "joyaxis";
+    case Source::JoyHat: return "joyhat";
+    case Source::JoyStick: return "joystick";
     case Source::Note: break;
   }
   return "note";
@@ -108,6 +130,13 @@ inline std::optional<Source> sourceFromToken(const std::string& t) {
   if (t == "osc") return Source::Osc;
   if (t == "pressure") return Source::Pressure;
   if (t == "polypressure") return Source::PolyPressure;
+  if (t == "padbutton") return Source::PadButton;
+  if (t == "padaxis") return Source::PadAxis;
+  if (t == "padstick") return Source::PadStick;
+  if (t == "joybutton") return Source::JoyButton;
+  if (t == "joyaxis") return Source::JoyAxis;
+  if (t == "joyhat") return Source::JoyHat;
+  if (t == "joystick") return Source::JoyStick;
   return std::nullopt;
 }
 inline const char* readToken(Read r) {
@@ -118,6 +147,7 @@ inline const char* readToken(Read r) {
     case Read::Hold: return "hold";
     case Read::PressRelease: return "pressrelease";
     case Read::Play: return "play";
+    case Read::Repeat: return "repeat";
     case Read::Knob: break;
   }
   return "knob";
@@ -130,6 +160,7 @@ inline std::optional<Read> readFromToken(const std::string& t) {
   if (t == "hold") return Read::Hold;
   if (t == "pressrelease") return Read::PressRelease;
   if (t == "play") return Read::Play;
+  if (t == "repeat") return Read::Repeat;
   return std::nullopt;
 }
 // What the MAP page calls each way of reading.
@@ -141,6 +172,7 @@ inline const char* readLabel(Read r) {
     case Read::Hold: return "hold";
     case Read::PressRelease: return "press + release";
     case Read::Play: return "play";
+    case Read::Repeat: return "press, repeats";
     case Read::Knob: break;
   }
   return "knob 0-127";
@@ -183,7 +215,58 @@ inline bool isContinuous(Read r) {
 }
 // Sources that only ever carry a value, never a press.
 inline bool continuousSource(Source s) {
-  return s == Source::PitchBend || s == Source::Pressure || s == Source::PolyPressure;
+  return s == Source::PitchBend || s == Source::Pressure || s == Source::PolyPressure ||
+         s == Source::PadAxis || s == Source::JoyAxis;
+}
+
+// ── A gamepad's controls, by SDL3's numbers (SDL_GamepadButton, _Axis) ──
+// The app checks these against SDL's own (static_assert in app_controllers).
+namespace pad {
+constexpr int South = 0, East = 1, West = 2, North = 3, Back = 4, Guide = 5, Start = 6, LeftStick = 7,
+              RightStick = 8, LeftShoulder = 9, RightShoulder = 10, DpadUp = 11, DpadDown = 12,
+              DpadLeft = 13, DpadRight = 14, Misc1 = 15, RightPaddle1 = 16, LeftPaddle1 = 17,
+              RightPaddle2 = 18, LeftPaddle2 = 19, Touchpad = 20, ButtonCount = 21;
+constexpr int LeftX = 0, LeftY = 1, RightX = 2, RightY = 3, LeftTrigger = 4, RightTrigger = 5, AxisCount = 6;
+// A stick (or trigger) pushed one way, as a button: axis * 2, + 1 for the
+// positive way. Up on a stick is NEGATIVE (SDL's Y grows downwards).
+inline int stick(int axis, bool positive) { return axis * 2 + (positive ? 1 : 0); }
+inline const char* buttonName(int b) {
+  static const char* const kNames[ButtonCount] = {
+    "bottom face button", "right face button", "left face button", "top face button",
+    "Back / View / Minus", "Guide / Home", "Start / Menu / Plus", "left stick press", "right stick press",
+    "left bumper", "right bumper", "D-pad up", "D-pad down", "D-pad left", "D-pad right",
+    "Share / Capture", "right paddle 1", "left paddle 1", "right paddle 2", "left paddle 2", "touchpad"};
+  return b >= 0 && b < ButtonCount ? kNames[b] : "button";
+}
+inline const char* axisName(int a) {
+  static const char* const kNames[AxisCount] = {"left stick X", "left stick Y", "right stick X",
+                                                "right stick Y", "left trigger", "right trigger"};
+  return a >= 0 && a < AxisCount ? kNames[a] : "axis";
+}
+inline std::string stickName(int n) {
+  const int axis = n / 2;
+  const bool positive = n % 2 == 1;
+  if (axis == LeftTrigger || axis == RightTrigger) return std::string(axisName(axis)) + " pressed";
+  const char* stickWord = axis <= LeftY ? "left stick " : "right stick ";
+  const bool vertical = axis == LeftY || axis == RightY;
+  return std::string(stickWord) + (vertical ? (positive ? "down" : "up") : (positive ? "right" : "left"));
+}
+}  // namespace pad
+
+// A controller's control, in words: "D-pad up", "button 3", "hat 1 left".
+inline std::string controllerControlName(Source s, int n) {
+  static const char* const kHat[4] = {"up", "right", "down", "left"};
+  switch (s) {
+    case Source::PadButton: return pad::buttonName(n);
+    case Source::PadAxis: return pad::axisName(n);
+    case Source::PadStick: return pad::stickName(n);
+    case Source::JoyButton: return "button " + std::to_string(n + 1);
+    case Source::JoyAxis: return "axis " + std::to_string(n + 1);
+    case Source::JoyHat: return "hat " + std::to_string(n / 4 + 1) + " " + kHat[n % 4];
+    case Source::JoyStick: return "axis " + std::to_string(n / 2 + 1) + (n % 2 ? " +" : " -");
+    default: break;
+  }
+  return "control";
 }
 
 static const char* const kNoteNames[12] = {"C", "C#", "D", "D#", "E", "F",
@@ -196,6 +279,10 @@ inline std::string noteName(int note) {
 // "ch 1 · CC 16", "any · note 36-60", "OSC /deckboy/speed". The MAP page's
 // left column and the monitor's "map row" both use it.
 inline std::string describeSource(const Row& row) {
+  if (isControllerSource(row.source)) {
+    return (row.port.empty() ? std::string("any controller") : row.port) + " \xC2\xB7 " +
+           (row.number < 0 ? std::string("any control") : controllerControlName(row.source, row.number));
+  }
   if (row.source == Source::Osc) {
     return "OSC " + (row.oscAddress.empty() ? std::string("(any)") : row.oscAddress);
   }
@@ -232,11 +319,23 @@ inline std::string describeSource(const Row& row) {
       s += row.number < 0 ? std::string("program any") : "program " + std::to_string(row.number);
       break;
     case Source::Osc: break;
+    default: break;
   }
   return s;
 }
 
 inline std::string describeMessage(const Message& m) {
+  if (isControllerSource(m.source)) {
+    std::string s = controllerControlName(m.source, m.number);
+    if (continuousSource(m.source)) {
+      char buf[24];
+      std::snprintf(buf, sizeof buf, " = %.0f%%", m.value / 163.83);
+      s += buf;
+    } else {
+      s += m.on ? " pressed" : " released";
+    }
+    return s + (m.port.empty() ? std::string() : " \xC2\xB7 " + m.port);
+  }
   switch (m.source) {
     case Source::Osc: {
       std::string s = "OSC " + m.oscAddress;
@@ -263,6 +362,7 @@ inline std::string describeMessage(const Message& m) {
     case Source::PolyPressure:
       return "key pressure " + std::to_string(m.number) + " (" + noteName(m.number) + ") = " +
              std::to_string(m.value) + " \xC2\xB7 ch " + std::to_string(m.channel);
+    default: break;
   }
   return {};
 }
@@ -641,6 +741,217 @@ inline Row presetSpeed(int channel, int cc, int playlist) {
   return r;
 }
 
+// ── A GAMEPAD's ready-made map (James 2026-11-29, board 8F7dCzSrRHz7iHobvqNS6B) ──
+// One map for every pad SDL knows (Switch Pro, Joy-Con pair, Xbox,
+// PlayStation, 8BitDo, Logitech F310/F710, Steam Deck), aimed at the pad by
+// its name. GO is on each pad's own CONFIRM button (James: "Pad's confirm"):
+// A on a Switch pad is on the RIGHT, on an Xbox pad at the BOTTOM, and
+// PlayStation's Cross is at the bottom too -- the app asks SDL which side A is
+// on (confirmIsEast). Anything that clears the screen is a one-second hold.
+inline std::vector<Row> gamepadMapRows(const std::string& port, bool confirmIsEast) {
+  auto row = [&port](Source s, int n, Read read, const std::string& command,
+                     const std::string& release = std::string()) {
+    Row r;
+    r.port = port;
+    r.source = s;
+    r.number = n;
+    r.read = read;
+    r.command = command;
+    r.releaseCommand = release;
+    r.feedback = false;
+    return r;
+  };
+  using pad::stick;
+  std::vector<Row> rows;
+  rows.push_back(row(Source::PadButton, confirmIsEast ? pad::East : pad::South, Read::Press, "GO"));
+  rows.push_back(row(Source::PadButton, confirmIsEast ? pad::South : pad::East, Read::Press, "STOP"));
+  rows.push_back(row(Source::PadButton, pad::West, Read::Press, "TOGGLE"));
+  rows.push_back(row(Source::PadButton, pad::North, Read::Press, "TAKE"));
+  rows.push_back(row(Source::PadButton, pad::DpadUp, Read::Repeat, "PREV"));
+  rows.push_back(row(Source::PadButton, pad::DpadDown, Read::Repeat, "NEXT"));
+  rows.push_back(row(Source::PadButton, pad::DpadLeft, Read::Press, "DECKPREV"));
+  rows.push_back(row(Source::PadButton, pad::DpadRight, Read::Press, "DECKNEXT"));
+  rows.push_back(row(Source::PadButton, pad::LeftShoulder, Read::Press, "SKIPBACK"));
+  rows.push_back(row(Source::PadButton, pad::RightShoulder, Read::Press, "SKIP"));
+  rows.push_back(row(Source::PadStick, stick(pad::LeftTrigger, true), Read::Press, "TBAR CUT"));
+  rows.push_back(row(Source::PadStick, stick(pad::RightTrigger, true), Read::PressRelease, "TBAR HOLD", "TBAR RUN"));
+  rows.push_back(row(Source::PadStick, stick(pad::RightY, false), Read::Repeat, "MASTERVOL +2"));
+  rows.push_back(row(Source::PadStick, stick(pad::RightY, true), Read::Repeat, "MASTERVOL -2"));
+  rows.push_back(row(Source::PadStick, stick(pad::LeftY, false), Read::Repeat, "PREV"));
+  rows.push_back(row(Source::PadStick, stick(pad::LeftY, true), Read::Repeat, "NEXT"));
+  rows.push_back(row(Source::PadButton, pad::Start, Read::Press, "ALLTAKE"));
+  Row black = row(Source::PadButton, pad::Back, Read::Hold, "BLACKOUT");
+  black.holdSeconds = 1.0;
+  rows.push_back(black);
+  return rows;
+}
+
+// ── A JOYSTICK's ready-made map, by its USB vendor and product ──────────
+// Buttons by SDL's index from 0 (the number printed on the stick, less one,
+// where the maker prints them); axes and hats likewise. FLY X / Y / TURN move
+// the picture on air only while FLY is on (the app's FLY verb). Empty for a
+// stick with no ready-made map: LEARN maps it.
+inline Row joyRow(const std::string& port, Source s, int n, Read read, const std::string& command) {
+  Row r;
+  r.port = port;
+  r.source = s;
+  r.number = n;
+  r.read = read;
+  r.command = command;
+  r.feedback = false;
+  return r;
+}
+inline Row joyFader(const std::string& port, int axis, const std::string& command, double from, double to,
+                    bool centred, bool pickup) {
+  Row r = joyRow(port, Source::JoyAxis, axis, Read::Knob, command);
+  r.from = from;
+  r.to = to;
+  r.hasCentre = centred;
+  r.centre = (from + to) / 2.0;
+  r.decimals = centred ? 2 : 0;
+  r.pickup = pickup;
+  return r;
+}
+
+inline std::vector<Row> joystickMapRows(const std::string& port, unsigned vendor, unsigned product) {
+  std::vector<Row> rows;
+  auto hat = [&](int hatIndex) {
+    rows.push_back(joyRow(port, Source::JoyHat, hatIndex * 4 + 0, Read::Repeat, "PREV"));
+    rows.push_back(joyRow(port, Source::JoyHat, hatIndex * 4 + 2, Read::Repeat, "NEXT"));
+    rows.push_back(joyRow(port, Source::JoyHat, hatIndex * 4 + 3, Read::Press, "DECKPREV"));
+    rows.push_back(joyRow(port, Source::JoyHat, hatIndex * 4 + 1, Read::Press, "DECKNEXT"));
+  };
+  auto black = [&](int button) {
+    Row r = joyRow(port, Source::JoyButton, button, Read::Hold, "BLACKOUT");
+    r.holdSeconds = 1.0;
+    rows.push_back(r);
+  };
+  // Logitech Extreme 3D Pro (046d:c215): 12 buttons numbered on the stick
+  // (1 trigger, 2 thumb, 3-6 on the head, 7-12 on the base), X, Y, twist and
+  // the throttle slider as axes 1-4, one hat. The throttle reads LOW pushed
+  // forward, so forward is 100%.
+  if (vendor == 0x046d && product == 0xc215) {
+    const char* buttons[12] = {"GO", "STOP", "PREV", "NEXT", "DECKPREV", "DECKNEXT",
+                               "TOGGLE", "ALLTAKE", "SKIPBACK", "SKIP", nullptr, "FLY TOGGLE"};
+    for (int b = 0; b < 12; ++b) {
+      if (!buttons[b]) continue;
+      rows.push_back(joyRow(port, Source::JoyButton, b, (b == 2 || b == 3) ? Read::Repeat : Read::Press, buttons[b]));
+    }
+    black(10);
+    hat(0);
+    rows.push_back(joyFader(port, 0, "FLY X {value}", -1.0, 1.0, true, false));
+    rows.push_back(joyFader(port, 1, "FLY Y {value}", -1.0, 1.0, true, false));
+    rows.push_back(joyFader(port, 2, "FLY TURN {value}", -1.0, 1.0, true, false));
+    rows.push_back(joyFader(port, 3, "MASTERVOL {value}", 100.0, 0.0, false, true));
+    return rows;
+  }
+  // By NAME too, where a maker has shipped one controller under more than one
+  // USB id (Saitek, then Mad Catz, then Logitech).
+  auto named = [&port](const char* a, const char* b = nullptr) {
+    std::string lower = port;
+    for (char& c : lower) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return lower.find(a) != std::string::npos && (!b || lower.find(b) != std::string::npos);
+  };
+  auto pressRow = [&](int button, const char* command) {
+    rows.push_back(joyRow(port, Source::JoyButton, button, Read::Press, command));
+  };
+  auto buttonsAsHat = [&](int up) {   // a hat that comes as four buttons: up, right, down, left
+    rows.push_back(joyRow(port, Source::JoyButton, up + 0, Read::Repeat, "PREV"));
+    rows.push_back(joyRow(port, Source::JoyButton, up + 1, Read::Press, "DECKNEXT"));
+    rows.push_back(joyRow(port, Source::JoyButton, up + 2, Read::Repeat, "NEXT"));
+    rows.push_back(joyRow(port, Source::JoyButton, up + 3, Read::Press, "DECKPREV"));
+  };
+  auto playlistLevel = [&](int axis, int playlist) {
+    Row r = joyFader(port, axis, "PLAYLISTOPACITY {value}", 0.0, 100.0, false, true);
+    r.target = Target::Selected;
+    r.playlist = playlist;
+    rows.push_back(r);
+  };
+  // Logitech / Saitek X56 HOTAS STICK (0738:2221). Numbers from Logitech's
+  // own X56 sheet for Flight Simulator 2020 (hosted by Sporty's,
+  // buttonconfig.pdf, read 2026-11-29), less one: 1 trigger, 2 A, 3 B, 4 C
+  // (the thumb knob pressed), 5 D (pinky button), 6 pinky trigger, 7-10 the
+  // H1 hat up/right/down/left. Axes X, Y, the C knob's X and Y, twist.
+  if ((vendor == 0x0738 && product == 0x2221) || named("x-56", "stick") || named("x56", "stick")) {
+    pressRow(0, "GO");
+    pressRow(1, "STOP");
+    pressRow(2, "TOGGLE");
+    pressRow(3, "TAKE");
+    pressRow(4, "FLY TOGGLE");
+    pressRow(5, "ALLTAKE");
+    buttonsAsHat(6);
+    rows.push_back(joyFader(port, 0, "FLY X {value}", -1.0, 1.0, true, false));
+    rows.push_back(joyFader(port, 1, "FLY Y {value}", -1.0, 1.0, true, false));
+    rows.push_back(joyFader(port, 4, "FLY TURN {value}", -1.0, 1.0, true, false));
+    return rows;
+  }
+  // Logitech / Saitek X56 HOTAS THROTTLE (0738:a221), the same sheet: 1 E,
+  // 4 I, 5 H, 20-23 the H3 hat up/right/down/left. Axes: the left lever, the
+  // right lever, the F knob, the black knob's X and Y, the G knob, then the
+  // RTY3 and RTY4 knobs. The levers read LOW pushed forward (James: the
+  // throttle crossfades, playlist 1 pulled back to playlist 2 forward).
+  if ((vendor == 0x0738 && product == 0xa221) || named("x-56", "throttle") || named("x56", "throttle")) {
+    pressRow(0, "SKIPBACK");
+    pressRow(3, "SKIP");
+    {
+      Row r = joyRow(port, Source::JoyButton, 4, Read::Hold, "BLACKOUT");
+      r.holdSeconds = 1.0;
+      rows.push_back(r);
+    }
+    pressRow(19, "TBAR HOLD");
+    pressRow(21, "TBAR RUN");
+    pressRow(20, "TBAR CUT");
+    rows.push_back(joyFader(port, 0, "CROSSFADE {value}", 100.0, 0.0, false, true));
+    playlistLevel(6, 1);
+    playlistLevel(7, 2);
+    return rows;
+  }
+  // Saitek / Logitech X52 and X52 Pro (06a3:0255, 06a3:075c, 06a3:0762):
+  // ONLY the buttons published lists agree on (FlightGear's forum, a
+  // Battlezone profile, counted from 0): 0 trigger, 1 fire, 2 A, 3 B, 4 C,
+  // 5 pinkie, 30 the clutch (i). D and E differ between the X52 and the Pro
+  // and between sources, so they are left for LEARN. The POV hat is hat 1.
+  // Axes X, Y, the throttle, the two rotaries, twist.
+  if ((vendor == 0x06a3 && (product == 0x0255 || product == 0x075c || product == 0x0762)) || named("x52")) {
+    pressRow(0, "GO");
+    pressRow(1, "STOP");
+    pressRow(2, "TOGGLE");
+    pressRow(3, "TAKE");
+    pressRow(4, "ALLTAKE");
+    pressRow(5, "FLY TOGGLE");
+    {
+      Row r = joyRow(port, Source::JoyButton, 30, Read::Hold, "BLACKOUT");
+      r.holdSeconds = 1.0;
+      rows.push_back(r);
+    }
+    hat(0);
+    rows.push_back(joyFader(port, 0, "FLY X {value}", -1.0, 1.0, true, false));
+    rows.push_back(joyFader(port, 1, "FLY Y {value}", -1.0, 1.0, true, false));
+    rows.push_back(joyFader(port, 2, "CROSSFADE {value}", 100.0, 0.0, false, true));
+    playlistLevel(3, 1);
+    playlistLevel(4, 2);
+    rows.push_back(joyFader(port, 5, "FLY TURN {value}", -1.0, 1.0, true, false));
+    return rows;
+  }
+  // Thrustmaster T.16000M FCS (044f:b10a), by the numbers printed in its
+  // manual: 1 trigger, 2-4 on the head, 5-16 on the base. Axes X, Y, twist,
+  // the throttle wheel; one hat. Laid out as the Extreme 3D Pro.
+  if ((vendor == 0x044f && product == 0xb10a) || named("t.16000m")) {
+    const char* buttons[8] = {"GO", "STOP", "PREV", "NEXT", "TOGGLE", "ALLTAKE", "SKIPBACK", "SKIP"};
+    for (int b = 0; b < 8; ++b) {
+      rows.push_back(joyRow(port, Source::JoyButton, b, (b == 2 || b == 3) ? Read::Repeat : Read::Press, buttons[b]));
+    }
+    black(8);
+    pressRow(9, "FLY TOGGLE");
+    hat(0);
+    rows.push_back(joyFader(port, 0, "FLY X {value}", -1.0, 1.0, true, false));
+    rows.push_back(joyFader(port, 1, "FLY Y {value}", -1.0, 1.0, true, false));
+    rows.push_back(joyFader(port, 2, "FLY TURN {value}", -1.0, 1.0, true, false));
+    rows.push_back(joyFader(port, 3, "MASTERVOL {value}", 100.0, 0.0, false, true));
+  }
+  return rows;
+}
+
 inline std::vector<ControllerMap> controllerMaps() {
   std::vector<ControllerMap> maps;
   // KORG nanoKONTROL2, CC mode (its default), channel 1. Buttons are CCs
@@ -755,7 +1066,10 @@ inline std::vector<ControllerMap> controllerMaps() {
 
 // ── The engine ────────────────────────────────────────────────────────────
 
-enum class Origin { Show, Computer };
+// Controller: the ready-made rows of the game controllers connected now
+// (gamepadMapRows ...), made by the app and never saved; a controller whose
+// map was made your own has its rows in the computer's map instead.
+enum class Origin { Show, Computer, Controller };
 
 struct Action {
   Origin origin = Origin::Computer;
@@ -775,12 +1089,15 @@ class Engine {
  public:
   // Show rows first, then the computer's -- both answer, as Resolume's two
   // maps do; overlaps are the MAP page's amber, not a silent winner.
-  void setRows(std::vector<Row> show, std::vector<Row> computer) {
+  void setRows(std::vector<Row> show, std::vector<Row> computer, std::vector<Row> controller = {}) {
     show_ = std::move(show);
     computer_ = std::move(computer);
+    controller_ = std::move(controller);
     states_.clear();
   }
-  const std::vector<Row>& rows(Origin o) const { return o == Origin::Show ? show_ : computer_; }
+  const std::vector<Row>& rows(Origin o) const {
+    return o == Origin::Show ? show_ : o == Origin::Computer ? computer_ : controller_;
+  }
 
   // One frame's messages, in order. Presses are never dropped; a knob that
   // sent forty values this frame produces ONE action, the latest, so a fast
@@ -800,12 +1117,12 @@ class Engine {
       // fallbacks (today's "note N takes cue N+1") stand aside, as the old
       // rule only ever applied to a note nothing else claimed.
       bool answered = false;
-      for (Origin o : {Origin::Show, Origin::Computer}) {
+      for (Origin o : {Origin::Show, Origin::Computer, Origin::Controller}) {
         for (const Row& r : this->rows(o)) {
           if (!r.unclaimed && matches(r, m)) answered = true;
         }
       }
-      for (Origin o : {Origin::Show, Origin::Computer}) {
+      for (Origin o : {Origin::Show, Origin::Computer, Origin::Controller}) {
         const auto& rows = this->rows(o);
         for (int i = 0; i < static_cast<int>(rows.size()); ++i) {
           const Row& r = rows[static_cast<std::size_t>(i)];
@@ -843,15 +1160,23 @@ class Engine {
     return out;
   }
 
-  // Holds that have now been held long enough.
+  // Holds that have now been held long enough, and repeats that are due.
   std::vector<Action> tick(double nowSec) {
     std::vector<Action> out;
     for (auto& [key, st] : states_) {
-      if (st.holdStart < 0.0 || st.holdFired) continue;
       const Origin o = static_cast<Origin>(key.first);
       const auto& rows = this->rows(o);
       if (key.second >= static_cast<int>(rows.size())) continue;
       const Row& r = rows[static_cast<std::size_t>(key.second)];
+      if (st.repeatNext >= 0.0 && nowSec >= st.repeatNext && r.read == Read::Repeat) {
+        st.repeatNext = nowSec + kRepeatEvery;
+        Action a;
+        a.origin = o;
+        a.row = key.second;
+        a.command = expandCommand(r.command, st.holdMessage, "");
+        out.push_back(a);
+      }
+      if (st.holdStart < 0.0 || st.holdFired) continue;
       if (nowSec - st.holdStart >= r.holdSeconds) {
         st.holdFired = true;
         Action a;
@@ -884,8 +1209,11 @@ class Engine {
     int lsb = 0;
     double holdStart = -1.0;
     bool holdFired = false;
-    Message holdMessage;
+    Message holdMessage;       // a hold's or a repeat's message
+    double repeatNext = -1.0;  // when a held Repeat row runs again, -1 when let go
   };
+  static constexpr double kRepeatFirst = 0.40;
+  static constexpr double kRepeatEvery = 0.12;
 
   std::optional<Action> handle(Origin o, int i, const Row& r, const Message& m, double now,
                                const CurrentValue& current) {
@@ -898,6 +1226,7 @@ class Engine {
       const bool press = m.source == Source::Note ? m.on
                        : m.source == Source::Cc ? m.value >= 64
                        : m.source == Source::Osc ? (!m.hasOscValue || m.oscValue > 0.5)
+                       : isControllerSource(m.source) ? m.on
                        : true;  // a program change is a press
       switch (r.read) {
         case Read::Hold:
@@ -918,6 +1247,17 @@ class Engine {
             st.holdStart = -1.0;
           }
           return a;
+        case Read::Repeat:
+          // A press, then again every kRepeatEvery after kRepeatFirst while
+          // it is held (tick), until it is let go.
+          if (press) {
+            st.repeatNext = now + kRepeatFirst;
+            st.holdMessage = m;
+            a.command = expandCommand(r.command, m, "");
+            return a;
+          }
+          st.repeatNext = -1.0;
+          return std::nullopt;
         case Read::PressRelease:
         case Read::Play:
           if (press) {
@@ -936,8 +1276,8 @@ class Engine {
     }
     // Continuous.
     double p = st.pos < 0.0 ? 0.5 : st.pos;
-    if (m.source == Source::PitchBend) {
-      p = position14(m.value);
+    if (m.source == Source::PitchBend || m.source == Source::PadAxis || m.source == Source::JoyAxis) {
+      p = position14(m.value);   // a controller's axis arrives as 0-16383, as the wheel does
     } else if (m.source == Source::Osc) {
       p = std::clamp(m.hasOscValue ? m.oscValue : 0.0, 0.0, 1.0);
     } else if (m.source == Source::Pressure || m.source == Source::PolyPressure) {
@@ -1003,6 +1343,7 @@ class Engine {
 
   std::vector<Row> show_;
   std::vector<Row> computer_;
+  std::vector<Row> controller_;
   std::map<std::pair<int, int>, State> states_;
 };
 

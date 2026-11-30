@@ -5496,3 +5496,19 @@ this pattern did not draw a picture	dette mønster tegnede intet billede
 this cue has no frame here: take it first	denne cue har intet billede her: tag den først
 couldn't take that frame (ffmpeg wrote no picture)	kunne ikke tage det billede (ffmpeg skrev intet billede)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <sti> | FRAME | ROWS [ON|OFF]
+axis	akse
+button	knap
+not open	ikke åben
+CONTROLLERS	CONTROLLERE
+fly: landed	fly: landet
+Rumble on GO	Vibration ved GO
+press, repeats	tryk, gentagelser
+{1} connected.	{1} tilsluttet.
+controller gone: {1}	controller væk: {1}
+controller connected: {1}	controller tilsluttet: {1}
+my own (copied into the map)	min egen (kopieret ind i kortet)
+CONTROLLERS RUMBLE: ON or OFF	CONTROLLERS RUMBLE: ON eller OFF
+fly: the stick moves the picture	fly: pinden flytter billedet
+FLY: nothing on air in this playlist	FLY: intet på luften i denne playliste
+Gamepads and flight sticks run the desk	Gamepads og flight sticks styrer pulten
+None connected. Pair a gamepad or plug in a stick.	Ingen tilsluttet. Par en gamepad, eller sæt en stick i.

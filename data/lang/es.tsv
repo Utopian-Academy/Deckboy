@@ -5523,3 +5523,19 @@ this pattern did not draw a picture	este patrón no dibujó ninguna imagen
 this cue has no frame here: take it first	este cue no tiene fotograma aquí: lánzalo primero
 couldn't take that frame (ffmpeg wrote no picture)	no se pudo capturar ese fotograma (ffmpeg no escribió imagen)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <ruta> | FRAME | ROWS [ON|OFF]
+axis	eje
+button	botón
+not open	no abierto
+CONTROLLERS	CONTROLADORES
+fly: landed	fly: aterrizado
+Rumble on GO	Vibrar con GO
+press, repeats	pulsar, se repite
+{1} connected.	{1} conectado.
+controller gone: {1}	controlador desconectado: {1}
+controller connected: {1}	controlador conectado: {1}
+my own (copied into the map)	el mío (copiado en el mapa)
+CONTROLLERS RUMBLE: ON or OFF	CONTROLLERS RUMBLE: ON o OFF
+fly: the stick moves the picture	fly: la palanca mueve la imagen
+FLY: nothing on air in this playlist	FLY: nada al aire en esta playlist
+Gamepads and flight sticks run the desk	Los mandos y joysticks de vuelo controlan la mesa
+None connected. Pair a gamepad or plug in a stick.	Ninguno conectado. Empareja un mando o conecta una palanca.

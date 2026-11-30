@@ -5558,3 +5558,23 @@ this pattern did not draw a picture	цей шаблон не намалював 
 this cue has no frame here: take it first	цей cue не має тут кадру: спершу зробіть TAKE
 couldn't take that frame (ffmpeg wrote no picture)	не вдалося захопити кадр (ffmpeg не записав зображення)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <шлях> | FRAME | ROWS [ON|OFF]
+axis	вісь
+button	кнопка
+not open	не відкрито
+CONTROLLERS	КОНТРОЛЕРИ
+fly: landed	політ: посадка
+Rumble on GO	Вібрація при GO
+press, repeats	натиск, повтори
+{1} connected.	{1} підключено.
+controller gone: {1}	контролер зник: {1}
+controller connected: {1}	контролер підключено: {1}
+my own (copied into the map)	своя (скопійована в мапу)
+CONTROLLERS RUMBLE: ON or OFF	КОНТРОЛЕРИ ВІБРАЦІЯ: УВІМ або ВИМ
+fly: the stick moves the picture	політ: джойстик рухає зображення
+CONTROLLERS MAP <n> READY|OFF|OWN	КОНТРОЛЕРИ МАПА <n> ГОТОВО|ВИМ|СВОЯ
+FLY: nothing on air in this playlist	ПОЛІТ: у цьому плейлисті в ефірі нічого
+Gamepads and flight sticks run the desk	Геймпади й джойстики керують пультом
+FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	ПОЛІТ: УВІМ | ВИМ | ПЕРЕМКНУТИ | X|Y|ПОВОРОТ <-1..1> | СТАН
+None connected. Pair a gamepad or plug in a stick.	Немає підключених. Сполучіть геймпад або під’єднайте джойстик.
+CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	КОНТРОЛЕРИ: СПИСОК | МАПА <n> ГОТОВО|ВИМ|СВОЯ | ВІБРАЦІЯ УВІМ|ВИМ | ВІРТУАЛЬНИЙ ...
+CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	КОНТРОЛЕРИ ВІРТУАЛЬНИЙ ДОДАТИ <виробник> <продукт> <кнопки> <осі> <хатки> [GAMEPAD]

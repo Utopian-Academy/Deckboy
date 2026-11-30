@@ -5571,3 +5571,20 @@ this pattern did not draw a picture	ⴰⵍⴳⵓⵖ ⴰⴷ ⵓⵔ ⵉⵙⵓⵏ�
 this cue has no frame here: take it first	cue ⴰⴷ ⵓⵔ ⵖⵓⵔⵙ ⵜⴰⵡⵍⴰⴼⵜ ⵖⵉⴷ: TAKE ⵜ ⴷⴰⵜ
 couldn't take that frame (ffmpeg wrote no picture)	ⵓⵔ ⵉⵣⵎⵉⵔ ⴰⴷ ⵢⴰⵎⵥ ⵜⴰⵡⵍⴰⴼⵜ ⴰⵏⵏ (ffmpeg ⵓⵔ ⵢⵓⵔⵉ ⵜⵓⴳⵏⴰ)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <ⴰⴱⵔⵉⴷ> | FRAME | ROWS [ON|OFF]
+axis	ⴰⴳⵍⵍⵓⵙ
+button	ⵜⴰⵇⴼⴰⵍⵜ
+not open	ⵓⵔ ⵉⵕⵥⵉⵎ
+CONTROLLERS	ⵉⵎⵙⴼⵔⴽⵏ
+fly: landed	ⴰⴼⵓⴳ: ⵉⵍⴽⵎ ⴰⴽⴰⵍ
+Rumble on GO	ⴰⵔⴳⴰⴳⴳⵉ ⵙ GO
+press, repeats	ⵙⵉⵜ, ⵉⵜⵜⴰⵍⴰⵙ
+{1} connected.	{1} ⵉⵜⵜⵓⵇⵇⵏ.
+controller gone: {1}	ⴰⵎⵙⴼⵔⴽ ⵉⴷⴷⴰ: {1}
+controller connected: {1}	ⴰⵎⵙⴼⵔⴽ ⵉⵜⵜⵓⵇⵇⵏ: {1}
+my own (copied into the map)	ⵉⵏⵓ (ⵉⵜⵜⵓⵙⵏⵖⵍ ⵖ ⵜⴳⵔⵜⵉⵍⵜ)
+CONTROLLERS RUMBLE: ON or OFF	CONTROLLERS RUMBLE: ON ⵏⵖ OFF
+fly: the stick moves the picture	ⴰⴼⵓⴳ: ⴰⵄⴽⴽⴰⵣ ⵉⵙⵙⵎⵓⵙⵙⵓ ⵜⴰⵡⵍⴰⴼⵜ
+FLY: nothing on air in this playlist	FLY: ⵡⴰⵍⵓ ⵖ ⵜⵓⴼⴼⵖⴰ ⵖ ⵜⴱⴷⴰⵔⵜ ⴰⴷ
+Gamepads and flight sticks run the desk	ⵉⵎⵙⴼⵔⴽⵏ ⵏ ⵓⵔⴰⵔ ⴷ ⵉⵄⴽⴽⴰⵣⵏ ⵏ ⵓⴼⵓⴳ ⴰⵔ ⵙⵙⵍⴽⴰⵎⵏ ⵜⴰⴼⵉⵍⵓⵜ
+None connected. Pair a gamepad or plug in a stick.	ⵡⴰⵍⵓ ⵉⵜⵜⵓⵇⵇⵏⵏ. ⵙⵎⵢⵓⴳⴰ ⴰⵎⵙⴼⵔⴽ ⵏ ⵓⵔⴰⵔ ⵏⵖ ⵙⴽⵛⵎ ⴰⵄⴽⴽⴰⵣ.
+CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLLERS VIRTUAL ADD <ⴰⵎⵙⵏⵓⵔⴰⵢ> <ⴰⴼⴰⵔⵙ> <ⵜⵉⵇⴼⴰⵍⵉⵏ> <ⵉⴳⵍⵍⵓⵙⵏ> <hat> [GAMEPAD]

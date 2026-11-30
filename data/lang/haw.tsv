@@ -5521,3 +5521,20 @@ this pattern did not draw a picture	ʻaʻole i kaha kēia kāpoʻe i kekahi kiʻ
 this cue has no frame here: take it first	ʻaʻohe kiʻi o kēia cue ma ʻaneʻi: e lawe mua iā ia
 couldn't take that frame (ffmpeg wrote no picture)	ʻaʻole i hiki ke lawe i kēlā kiʻi (ʻaʻohe kiʻi mai ffmpeg)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <ala> | FRAME | ROWS [ON|OFF]
+axis	iho
+button	pihi
+not open	ʻaʻole i wehe ʻia
+CONTROLLERS	NĀ MEA KĀOHI
+fly: landed	lele: ua pae
+Rumble on GO	Haʻalulu ma GO
+press, repeats	kaomi, nā hana hou
+{1} connected.	Ua pili ʻo {1}.
+controller gone: {1}	ua hala ka mea kāohi: {1}
+controller connected: {1}	ua pili ka mea kāohi: {1}
+my own (copied into the map)	koʻu ponoʻī (kope ʻia i loko o ka palapala ʻāina)
+CONTROLLERS RUMBLE: ON or OFF	CONTROLLERS RUMBLE: ON a i ʻole OFF
+fly: the stick moves the picture	lele: hoʻoneʻe ka lāʻau i ke kiʻi
+FLY: nothing on air in this playlist	FLY: ʻaʻohe mea ma ka lewa ma kēia papa helu
+Gamepads and flight sticks run the desk	Holo ka papa me nā gamepad a me nā lāʻau lele
+None connected. Pair a gamepad or plug in a stick.	ʻAʻohe mea i pili. E hoʻopili i kekahi gamepad a i ʻole e hoʻokomo i kekahi lāʻau.
+CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLLERS VIRTUAL ADD <mea hana> <huahana> <nā pihi> <nā iho> <nā hat> [GAMEPAD]

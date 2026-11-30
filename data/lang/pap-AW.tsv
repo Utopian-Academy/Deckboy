@@ -5527,3 +5527,23 @@ this pattern did not draw a picture	e patron aki no a dibuha un portret
 this cue has no frame here: take it first	e cue aki no tin imagen na e punto aki: TAKE e promé
 couldn't take that frame (ffmpeg wrote no picture)	no por a captura e imagen ei (ffmpeg no a skirbi ningun portret)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <ruta> | FRAME | ROWS [ON|OFF]
+axis	eje
+button	boton
+not open	no ta habri
+CONTROLLERS	CONTROLNAN
+fly: landed	bula: a aterisa
+Rumble on GO	Vibra na GO
+press, repeats	primi, ripiticion
+{1} connected.	{1} conecta.
+controller gone: {1}	control a bai: {1}
+controller connected: {1}	control conecta: {1}
+my own (copied into the map)	di mi mes (copia den e mapa)
+CONTROLLERS RUMBLE: ON or OFF	CONTROLNAN VIBRA: CENDE of PAGA
+fly: the stick moves the picture	bula: e joystick ta move e portret
+CONTROLLERS MAP <n> READY|OFF|OWN	CONTROLNAN MAPA <n> CLA PA BAI|PAGA|PROPIO
+FLY: nothing on air in this playlist	BULA: nada no ta bibu den e playlist aki
+Gamepads and flight sticks run the desk	Gamepad i joystick ta core e mesa
+FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	BULA: CENDE | PAGA | CAMBIA | X|Y|GIRA <-1..1> | ESTADO
+None connected. Pair a gamepad or plug in a stick.	Ningun conecta. Conecta un gamepad of mete un joystick.
+CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	CONTROLNAN: LISTA | MAPA <n> CLA PA BAI|PAGA|PROPIO | VIBRA CENDE|PAGA | VIRTUAL ...
+CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLNAN VIRTUAL AGREGA <fabricante> <producto> <botonnan> <ejenan> <hatnan> [GAMEPAD]

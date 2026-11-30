@@ -5557,3 +5557,20 @@ this pattern did not draw a picture	此图案未绘制出画面
 this cue has no frame here: take it first	此 cue 在此处没有帧：请先 TAKE
 couldn't take that frame (ffmpeg wrote no picture)	无法截取该帧（ffmpeg 无画面输出）
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <路径> | FRAME | ROWS [ON|OFF]
+axis	轴
+button	按钮
+not open	未打开
+CONTROLLERS	控制器
+fly: landed	飞行：已着陆
+Rumble on GO	GO 时震动
+press, repeats	按下，重复
+{1} connected.	{1} 已连接。
+controller gone: {1}	控制器已断开：{1}
+controller connected: {1}	控制器已连接：{1}
+my own (copied into the map)	我自己的（已复制到映射）
+CONTROLLERS RUMBLE: ON or OFF	CONTROLLERS RUMBLE：ON 或 OFF
+fly: the stick moves the picture	飞行：摇杆移动画面
+FLY: nothing on air in this playlist	FLY：此播放列表中无播出内容
+Gamepads and flight sticks run the desk	游戏手柄和飞行摇杆操控控台
+None connected. Pair a gamepad or plug in a stick.	无已连接设备。请配对游戏手柄或插入摇杆。
+CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLLERS VIRTUAL ADD <厂商> <产品> <按钮数> <轴数> <苦力帽数> [GAMEPAD]

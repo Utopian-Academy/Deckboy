@@ -5558,3 +5558,19 @@ this pattern did not draw a picture	този шаблон не начерта к
 this cue has no frame here: take it first	този cue няма кадър тук: първо направете take
 couldn't take that frame (ffmpeg wrote no picture)	кадърът не можа да се вземе (ffmpeg не записа картина)
 CUEPICTURE: STATUS | AUTO | FILE <path> | FRAME | ROWS [ON|OFF]	CUEPICTURE: STATUS | AUTO | FILE <път> | FRAME | ROWS [ON|OFF]
+axis	ос
+button	бутон
+not open	не е отворен
+CONTROLLERS	КОНТРОЛЕРИ
+fly: landed	fly: кацна
+Rumble on GO	Вибрация при GO
+press, repeats	натисни, повторения
+{1} connected.	{1} е свързан.
+controller gone: {1}	контролерът изчезна: {1}
+controller connected: {1}	контролерът е свързан: {1}
+my own (copied into the map)	моя (копирана в картата)
+CONTROLLERS RUMBLE: ON or OFF	CONTROLLERS RUMBLE: ON или OFF
+fly: the stick moves the picture	fly: лостът движи картината
+FLY: nothing on air in this playlist	FLY: нищо в ефир в този плейлист
+Gamepads and flight sticks run the desk	Геймпадове и джойстици управляват пулта
+None connected. Pair a gamepad or plug in a stick.	Няма свързани. Сдвоете геймпад или включете джойстик.

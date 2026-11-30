@@ -2398,6 +2398,7 @@ class App {
       std::cerr << "SDL_Init failed: " << SDL_GetError() << '\n';
       return false;
     }
+    initControllers();   // gamepads and joysticks (app_controllers.ipp); none is not an error
     if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) {
       std::cerr << "audio: no audio subsystem (" << SDL_GetError()
                 << ") -- Deckboy runs without sound\n";
@@ -2890,6 +2891,7 @@ class App {
     // call into SDL. A field crash on macOS was exactly that — ~MediaEngine ->
     // stopAll -> SDL_ClearAudioStream, from runDeckboyMain's frame, i.e. after
     // shutdown() had already returned.
+    shutdownControllers();
     MediaEngine::setSdlTornDown(true);
     SDL_Quit();
 #ifdef _WIN32
@@ -4171,6 +4173,7 @@ class App {
 #include "app/app_lanes.ipp"
 #include "app/app_groups.ipp"
 #include "app/app_thumbnails.ipp"
+#include "app/app_controllers.ipp"
 #include "app/app_draw.ipp"
 #include "app/app_render_file.ipp"
 #include "app/app_slices.ipp"
@@ -9007,6 +9010,11 @@ class App {
   // dropdown toggled the tips. Named here so audit_actions can see them.
   static constexpr int kSettingsActionHoverTipsToggle = 883;
   static constexpr int kSettingsActionRowPicturesToggle = 892;   // APPEARANCE: row pictures (app_thumbnails.ipp)
+  // Control > CONTROLLERS (app_controllers.ipp): rumble, and each connected
+  // controller's map (a dropdown), Base + its place in the list, up to 8.
+  static constexpr int kSettingsActionControllerRumble = 893;
+  static constexpr int kSettingsActionControllerMapBase = 894;
+  static constexpr int kControllerMapSlots = 8;
   static constexpr int kSettingsActionMiamiCursorToggle = 884;
   static constexpr int kSettingsActionLessonVoice = 60200;   // CHIP / EXPERIMENTAL / OFF
   static constexpr int kSettingsActionBeastModeToggle = 885;
