@@ -5590,3 +5590,44 @@ FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	TIRVEKA: PON | VAP | SETI | X
 None connected. Pair a gamepad or plug in a stick.	Vaala duo. Dui batjana va lani tirjana dora.
 CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	SETAJANAKU: RETA | KAEMIRA <n> PONO|VAP|MIO | ZARTIRA PON|VAP | VAPATO ...
 CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	SETAJANAKU VAPATO LANI <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]
+ready-made	ponoku
+my own (in the map)	mio (dora kaemira)
+ungroup	vapati
+fold group	ranadui pata
+make group	novi pata
+open group	fesi pata
+add delay after...	lani pena novtok...
+add delay before...	lani pena muna...
+add separator above	lani ranwia ala
+add separator below	lani ranwia nirakae
+SHADERS	VEKAGRAWIAKU
+WINDOWS	FENAKU
+PLAYLISTS	VEKAKU
+LIVE SOUND	LUMO SONA
+LIVE PICTURE	LUMO VEKA
+TEST SIGNALS	MIRHOLAKU
+Browser / URL	Retamira / URL
+Shader (.fs)...	Vekagrawia (.fs)...
+TEXT AND TIMERS	HOLA, TOKAWIAKU
+move to deck...	tiriseti dop deka...
+Mic / line input	Lisjana / ranapora
+SYNTHS AND VOICE	SONJANAKU, HOLSONA
+split notes into	pati dua holaku
+CUES THAT DO THINGS	PATAKORADEKKAEAKU
+still of this frame	halveka mun veka
+2A03 Synth (the NES sound chip)	2A03 Sonjana (NES sonkiskara)
+MIDI Cue (sends a message on GO)	MIDI Dekkaea (seni hola dop GO)
+Target Cue (acts on another cue)	Pikkaeadekkaea (patakori dop dekkaea)
+reset to one window per playlist	novaseti dop una fena sov ala vekaku
+Fade Cue (ramps a level over time)	Lumdekkaea (seti numa sov toka)
+Script Cue (runs Deckboy commands)	Korholadekkaea (tiri Deckboy holaku)
+Network Cue (OSC / UDP / TCP on GO)	Retadekkaea (OSC / UDP / TCP dop GO)
+Tracker Step (fires decks together)	Tirwiabeta (tiri ala dekaku)
+Timecode Cue (start / stop / jam LTC)	Tokaholadekkaea (tiri / hali / veli LTC)
+DMX Cue (lights by fixture or channel)	DMX Dekkaea (lumaku sov luma / kana)
+Memo Cue (a note in the running order)	Holadekkaea (una hola sov zaro ranaku)
+Stage Timer (a countdown for the stage)	Mirkaeatokawia (tala nu sov mirkaea)
+MediaMTX Stream (from the router's list)	MediaMTX Retaseni (mun dorwia reta)
+no monitor device set (Settings > Audio)	vaseto mirajana (Setaku > Sona)
+Browse media... (add without the file dialog)	Retamiri vekadora... (lani vaholkara)
+Test Tone (line-up, pink noise, channel walk)	Mirunasona (ranaseta, rozavasona, kanatira)

@@ -5560,3 +5560,44 @@ FLY: nothing on air in this playlist	FLY: ulac deg tuffɣa deg tbdart-a
 Gamepads and flight sticks run the desk	Igamepaden d yijoystiken n wafug sseddayen ṭṭabla
 None connected. Pair a gamepad or plug in a stick.	Ulac ayen yeqqnen. Qqen gamepad neɣ sekcem ajoystick.
 CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLLERS VIRTUAL ADD <amsenzi> <afaris> <tiqeffalin> <igellusen> <hats> [GAMEPAD]
+ready-made	yewjed
+my own (in the map)	ayla-w (deg tkarḍa)
+ungroup	kkes agraw
+fold group	ḍḍef agraw
+make group	snulfu-d agraw
+open group	ldi agraw
+add delay after...	rnu aɛetteb deffir...
+add delay before...	rnu aɛetteb uqbel...
+add separator above	rnu amsebḍa nnig
+add separator below	rnu amsebḍa ddaw
+SHADERS	IMSIƔEN
+WINDOWS	ISFUYLA
+PLAYLISTS	TIBDARIN
+LIVE SOUND	IMESLI S TIDET
+LIVE PICTURE	TUGNA S TIDET
+TEST SIGNALS	TIMATARIN N USEKYED
+Browser / URL	Iminig / URL
+Shader (.fs)...	Amsiɣ (.fs)...
+TEXT AND TIMERS	AḌRIS D IMAKUDEN
+move to deck...	smenyef ɣer deck...
+Mic / line input	Amikru / anekcum n yizirig
+SYNTHS AND VOICE	SYNTH D TAƔECT
+split notes into	bḍu tizmilin ɣer
+CUES THAT DO THINGS	CUE YETTGEN KRA
+still of this frame	tugna seg tugna-agi
+2A03 Synth (the NES sound chip)	Synth 2A03 (tacip n imesli n NES)
+MIDI Cue (sends a message on GO)	Cue MIDI (yettazen izen ɣef GO)
+Target Cue (acts on another cue)	Cue Iswi (yettḥerrik ɣef cue nniḍen)
+reset to one window per playlist	wennez ɣer yiwen usfaylu i yal tabdart
+Fade Cue (ramps a level over time)	Cue Asader (ibeddel aswir s wakud)
+Script Cue (runs Deckboy commands)	Cue Askript (yesnekkar tiludna n Deckboy)
+Network Cue (OSC / UDP / TCP on GO)	Cue Aẓeṭṭa (OSC / UDP / TCP ɣef GO)
+Tracker Step (fires decks together)	Asurif n umeḍfar (yessekker deck akken)
+Timecode Cue (start / stop / jam LTC)	Cue n tangalt n wakud (bdu / seḥbes / semtew LTC)
+DMX Cue (lights by fixture or channel)	Cue DMX (tafat s usaru neɣ s ubadu)
+Memo Cue (a note in the running order)	Cue Tazmilt (tazmilt deg umyizwer n uselkem)
+Stage Timer (a countdown for the stage)	Amakud n usayes (asiḍen ɣer deffir i usayes)
+MediaMTX Stream (from the router's list)	Asuddem MediaMTX (seg tebdart n router)
+no monitor device set (Settings > Audio)	ulac ibenk n usefli yettwasbadu (Iɣewwaren > Ameslaw)
+Browse media... (add without the file dialog)	Snirem allalen... (rnu war adiwenni n ufaylu)
+Test Tone (line-up, pink noise, channel walk)	Imesli n usekyed (aseggem, aseɣru awardi, tikli n ibuda)

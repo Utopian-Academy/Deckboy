@@ -5558,3 +5558,44 @@ FLY: nothing on air in this playlist	FLY: không có gì lên sóng trong playli
 Gamepads and flight sticks run the desk	Tay cầm game và cần lái điều khiển bàn
 None connected. Pair a gamepad or plug in a stick.	Không có thiết bị nào kết nối. Ghép tay cầm game hoặc cắm cần lái.
 CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLLERS VIRTUAL ADD <hãng> <sản phẩm> <số nút> <số trục> <số hat> [GAMEPAD]
+ready-made	có sẵn
+my own (in the map)	của riêng tôi (trong bản đồ)
+ungroup	bỏ nhóm
+fold group	gập nhóm
+make group	tạo nhóm
+open group	mở nhóm
+add delay after...	thêm trễ sau...
+add delay before...	thêm trễ trước...
+add separator above	thêm dấu phân cách ở trên
+add separator below	thêm dấu phân cách ở dưới
+SHADERS	TRÌNH TÔ BÓNG
+WINDOWS	CỬA SỔ
+PLAYLISTS	PLAYLIST
+LIVE SOUND	ÂM THANH TRỰC TIẾP
+LIVE PICTURE	HÌNH ẢNH TRỰC TIẾP
+TEST SIGNALS	TÍN HIỆU THỬ
+Browser / URL	Trình duyệt / URL
+Shader (.fs)...	Trình tô bóng (.fs)...
+TEXT AND TIMERS	CHỮ VÀ BỘ ĐẾM GIỜ
+move to deck...	di chuyển sang deck...
+Mic / line input	Micro / đầu vào line
+SYNTHS AND VOICE	TỔNG HỢP VÀ GIỌNG
+split notes into	chia ghi chú thành
+CUES THAT DO THINGS	CUE THỰC HIỆN THAO TÁC
+still of this frame	ảnh tĩnh của khung hình này
+2A03 Synth (the NES sound chip)	Bộ tổng hợp 2A03 (chip âm thanh NES)
+MIDI Cue (sends a message on GO)	Cue MIDI (gửi tín hiệu khi GO)
+Target Cue (acts on another cue)	Cue Đích (tác động lên cue khác)
+reset to one window per playlist	đặt lại thành một cửa sổ cho mỗi playlist
+Fade Cue (ramps a level over time)	Cue Mờ dần (đổi mức theo thời gian)
+Script Cue (runs Deckboy commands)	Cue Kịch bản (chạy lệnh Deckboy)
+Network Cue (OSC / UDP / TCP on GO)	Cue Mạng (OSC / UDP / TCP khi GO)
+Tracker Step (fires decks together)	Bước Tracker (kích hoạt các deck cùng lúc)
+Timecode Cue (start / stop / jam LTC)	Cue Mã thời gian (bắt đầu / dừng / đồng bộ LTC)
+DMX Cue (lights by fixture or channel)	Cue DMX (đèn theo thiết bị đèn hoặc kênh)
+Memo Cue (a note in the running order)	Cue Ghi chú (một ghi chú trong thứ tự chạy)
+Stage Timer (a countdown for the stage)	Bộ đếm giờ sân khấu (đếm ngược cho sân khấu)
+MediaMTX Stream (from the router's list)	STREAM MediaMTX (từ danh sách của router)
+no monitor device set (Settings > Audio)	chưa đặt thiết bị nghe kiểm (Cài đặt > Âm thanh)
+Browse media... (add without the file dialog)	Duyệt nội dung... (thêm không qua hộp thoại tệp)
+Test Tone (line-up, pink noise, channel walk)	Âm thử (căn mức, nhiễu hồng, lần lượt từng kênh)

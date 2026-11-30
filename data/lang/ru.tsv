@@ -5578,3 +5578,44 @@ FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	ПОЛЁТ: ВКЛ | ВЫКЛ
 None connected. Pair a gamepad or plug in a stick.	Нет подключённых. Сопрягите геймпад или подключите джойстик.
 CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	КОНТРОЛЛЕРЫ: СПИСОК | КАРТА <n> ГОТОВ|ВЫКЛ|СВОЯ | ВИБРАЦИЯ ВКЛ|ВЫКЛ | ВИРТУАЛЬНЫЙ ...
 CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	КОНТРОЛЛЕРЫ ВИРТУАЛЬНЫЙ ДОБАВИТЬ <производитель> <продукт> <кнопки> <оси> <хатки> [GAMEPAD]
+ready-made	готовая
+my own (in the map)	своя (в карте)
+ungroup	разгруппировать
+fold group	свернуть группу
+make group	создать группу
+open group	открыть группу
+add delay after...	добавить задержку после...
+add delay before...	добавить задержку перед...
+add separator above	добавить разделитель выше
+add separator below	добавить разделитель ниже
+SHADERS	ШЕЙДЕРЫ
+WINDOWS	ОКНА
+PLAYLISTS	ПЛЕЙЛИСТЫ
+LIVE SOUND	ЗВУК В ЭФИРЕ
+LIVE PICTURE	ИЗОБРАЖЕНИЕ В ЭФИРЕ
+TEST SIGNALS	ТЕСТОВЫЕ СИГНАЛЫ
+Browser / URL	Браузер / URL
+Shader (.fs)...	Шейдер (.fs)...
+TEXT AND TIMERS	ТЕКСТ И ТАЙМЕРЫ
+move to deck...	переместить в деку...
+Mic / line input	Микрофон / линейный вход
+SYNTHS AND VOICE	СИНТЕЗАТОРЫ И ГОЛОС
+split notes into	разделить заметки на
+CUES THAT DO THINGS	КЬЮ-ДЕЙСТВИЯ
+still of this frame	стоп-кадр этого кадра
+2A03 Synth (the NES sound chip)	Синтезатор 2A03 (звуковой чип NES)
+MIDI Cue (sends a message on GO)	Кью MIDI (шлёт сообщение по GO)
+Target Cue (acts on another cue)	Кью-цель (действует на другое кью)
+reset to one window per playlist	сброс: одно окно на плейлист
+Fade Cue (ramps a level over time)	Кью затухания (плавно меняет уровень во времени)
+Script Cue (runs Deckboy commands)	Кью скрипта (выполняет команды Deckboy)
+Network Cue (OSC / UDP / TCP on GO)	Сетевое кью (OSC / UDP / TCP по GO)
+Tracker Step (fires decks together)	Шаг трекера (запускает деки вместе)
+Timecode Cue (start / stop / jam LTC)	Кью таймкода (старт / стоп / синхронизация LTC)
+DMX Cue (lights by fixture or channel)	Кью DMX (свет по прибору или каналу)
+Memo Cue (a note in the running order)	Кью-заметка (заметка в порядке показа)
+Stage Timer (a countdown for the stage)	Таймер сцены (обратный отсчёт для сцены)
+MediaMTX Stream (from the router's list)	Поток MediaMTX (из списка маршрутизатора)
+no monitor device set (Settings > Audio)	устройство контроля не задано (Настройки > Звук)
+Browse media... (add without the file dialog)	Обзор медиа... (добавить без диалога файлов)
+Test Tone (line-up, pink noise, channel walk)	Тестовый тон (настройка уровня, розовый шум, обход каналов)

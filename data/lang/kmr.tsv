@@ -5569,3 +5569,44 @@ FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	FIRÎN: ÇALAK | GIRTÎ | VEG
 None connected. Pair a gamepad or plug in a stick.	Tu yek ne girêdayî ye. Gamepadekê cot bike an destikekê têxe.
 CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	KONTROLKER: LÎSTE | NEXŞE <n> AMADE|GIRTÎ|XWE | LERIZÎN ÇALAK|GIRTÎ | VIRTÛAL ...
 CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	KONTROLKER VIRTÛAL ZÊDE BIKE <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]
+ready-made	amade
+my own (in the map)	ya xwe (di nexşeyê de)
+ungroup	komê hilweşîne
+fold group	komê qat bike
+make group	komekê çêbike
+open group	komê veke
+add delay after...	derengî piştî zêde bike...
+add delay before...	derengî berî zêde bike...
+add separator above	li jor veqetînerekê zêde bike
+add separator below	li jêr veqetînerekê zêde bike
+SHADERS	ŞEYDER
+WINDOWS	PACE
+PLAYLISTS	LÎSTEYÊN LÊXISTINÊ
+LIVE SOUND	DENGÊ ZINDÎ
+LIVE PICTURE	WÊNEYÊ ZINDÎ
+TEST SIGNALS	SÎNYALÊN TESTÊ
+Browser / URL	Gerok / URL
+Shader (.fs)...	Şeyder (.fs)...
+TEXT AND TIMERS	NIVÎS Û DEMJIMÊR
+move to deck...	veguhezîne bo deckê...
+Mic / line input	Mîkrofon / têketina xêzê
+SYNTHS AND VOICE	SENTEZKER Û DENG
+split notes into	têbîniyan parçe bike bo
+CUES THAT DO THINGS	CUEYÊN KU KARAN DIKIN
+still of this frame	wêneyê vê çarçoveyê
+2A03 Synth (the NES sound chip)	Sentezkera 2A03 (çîpa dengê NES)
+MIDI Cue (sends a message on GO)	Cue ya MIDI (li ser GO peyamekê dişîne)
+Target Cue (acts on another cue)	Cue ya Armancê (li ser cueyeke din kar dike)
+reset to one window per playlist	vegerîne bo paceyekê ji bo her lîsteya lêxistinê
+Fade Cue (ramps a level over time)	Cue ya Hêdîbûnê (astê bi demê re diguherîne)
+Script Cue (runs Deckboy commands)	Cue ya Skrîptê (fermanên Deckboy dimeşîne)
+Network Cue (OSC / UDP / TCP on GO)	Cue ya Torê (OSC / UDP / TCP li ser GO)
+Tracker Step (fires decks together)	Gava şopîner (deckan bi hev re dide destpêkirin)
+Timecode Cue (start / stop / jam LTC)	Cue ya Koda demê (LTC dest pê bike / rawestîne / hevdem bike)
+DMX Cue (lights by fixture or channel)	Cue ya DMX (ronahî li gor ronahiyê an kanalê)
+Memo Cue (a note in the running order)	Cue ya Not (notek di rêza xebatê de)
+Stage Timer (a countdown for the stage)	Demjimêra sehneyê (jimartina paşve ji bo sehneyê)
+MediaMTX Stream (from the router's list)	Weşana MediaMTX (ji lîsteya routerê)
+no monitor device set (Settings > Audio)	amûra çavdêriyê nehatiye danîn (Mîheng > Deng)
+Browse media... (add without the file dialog)	Medyayê bigere... (bêyî diyaloga pelê lê zêde bike)
+Test Tone (line-up, pink noise, channel walk)	Tona testê (rêzkirin, şawişa pembe, gera kanalan)

@@ -5538,3 +5538,45 @@ FLY: nothing on air in this playlist	FLY: ʻaʻohe mea ma ka lewa ma kēia papa 
 Gamepads and flight sticks run the desk	Holo ka papa me nā gamepad a me nā lāʻau lele
 None connected. Pair a gamepad or plug in a stick.	ʻAʻohe mea i pili. E hoʻopili i kekahi gamepad a i ʻole e hoʻokomo i kekahi lāʻau.
 CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLLERS VIRTUAL ADD <mea hana> <huahana> <nā pihi> <nā iho> <nā hat> [GAMEPAD]
+ready-made	mākaukau
+my own (in the map)	koʻu ponoʻī (i loko o ka palapala ʻāina)
+ungroup	hoʻopau i ka pūʻulu
+fold group	pelu i ka pūʻulu
+make group	hana i pūʻulu
+open group	wehe i ka pūʻulu
+add delay after...	hoʻohui i ka lohi ma hope...
+add delay before...	hoʻohui i ka lohi ma mua...
+add separator above	hoʻohui i ka mea hoʻokaʻawale ma luna
+add separator below	hoʻohui i ka mea hoʻokaʻawale ma lalo
+SHADERS	NĀ MEA HOʻOMALUMALU
+WINDOWS	NĀ PUKA ANIANI
+PLAYLISTS	NĀ PAPA HELU
+LIVE SOUND	LEO OLA
+LIVE PICTURE	KIʻI OLA
+TEST SIGNALS	NĀ HŌʻAILONA HOʻĀʻO
+Browser / URL	Polokalamu kele / URL
+Shader (.fs)...	Mea hoʻomalumalu (.fs)...
+TEXT AND TIMERS	HUAʻŌLELO A ME NĀ UAKI
+move to deck...	hoʻoneʻe i ka papa...
+Mic / line input	Mīkini leo / laina komo
+SYNTHS AND VOICE	NĀ MĪKINI KANI A ME KA LEO
+split notes into	māhele i nā memo i
+CUES THAT DO THINGS	NĀ HŌʻAILONA HANA
+still of this frame	paʻa o kēia kiʻi
+2A03 Synth (the NES sound chip)	2A03 Mīkini kani (ka ʻāpana leo NES)
+MIDI Cue (sends a message on GO)	Hōʻailona MIDI (hoʻouna i kahi leka ma GO)
+Target Cue (acts on another cue)	Hōʻailona Pahuhopu (hana ma kekahi hōʻailona ʻē aʻe)
+reset to one window per playlist	hoʻihoʻi i hoʻokahi puka aniani no kēlā me kēia papa helu
+Fade Cue (ramps a level over time)	Hōʻailona Hala (hoʻololi mālie i ka pae ma ka manawa)
+Script Cue (runs Deckboy commands)	Hōʻailona Pāʻālua (holo i nā kauoha Deckboy)
+Lower Third (over another playlist)	Lower Third (ma luna o kekahi papa helu ʻē aʻe)
+Network Cue (OSC / UDP / TCP on GO)	Hōʻailona Pūnaewele (OSC / UDP / TCP ma GO)
+Tracker Step (fires decks together)	Kaʻina Tracker (hoʻomaka like i nā papa)
+Timecode Cue (start / stop / jam LTC)	Hōʻailona Code manawa (hoʻomaka / hoʻōki / jam LTC)
+DMX Cue (lights by fixture or channel)	Hōʻailona DMX (nā kukui ma ka kukui a i ʻole ma ke kahawai)
+Memo Cue (a note in the running order)	Hōʻailona Memo hoʻomanaʻo (he noka ma ke kaʻina holo)
+Stage Timer (a countdown for the stage)	Uaki Kahua (he helu i lalo no ke kahua)
+MediaMTX Stream (from the router's list)	Kahe MediaMTX (mai ka papa helu o ke alalele)
+no monitor device set (Settings > Audio)	ʻaʻohe mea nānā i hoʻonoho ʻia (Kā hoʻonohonoho > Leo)
+Browse media... (add without the file dialog)	Kele i ka pāpaho... (hoʻohui me ka ʻole o ka puka aniani faila)
+Test Tone (line-up, pink noise, channel walk)	Leo kani hoʻāʻo (hoʻoponopono, halulu ʻākala, hele kahawai)

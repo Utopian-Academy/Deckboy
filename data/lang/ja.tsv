@@ -5578,3 +5578,44 @@ FLY: nothing on air in this playlist	FLY: このプレイリストにオンエ�
 Gamepads and flight sticks run the desk	ゲームパッドとフライトスティックでデスクを操作
 None connected. Pair a gamepad or plug in a stick.	接続なし。ゲームパッドをペアリングするか、スティックを接続してください。
 CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLLERS VIRTUAL ADD <ベンダー> <製品> <ボタン数> <軸数> <ハット数> [GAMEPAD]
+ready-made	既製
+my own (in the map)	自分用（マップ内）
+ungroup	グループ解除
+fold group	グループを折りたたむ
+make group	グループを作る
+open group	グループを開く
+add delay after...	後にディレイを追加...
+add delay before...	前にディレイを追加...
+add separator above	上に区切りを追加
+add separator below	下に区切りを追加
+SHADERS	シェーダー
+WINDOWS	ウィンドウ
+PLAYLISTS	プレイリスト
+LIVE SOUND	ライブサウンド
+LIVE PICTURE	ライブ映像
+TEST SIGNALS	テスト信号
+Browser / URL	ブラウザー / URL
+Shader (.fs)...	シェーダー (.fs)...
+TEXT AND TIMERS	テキストとタイマー
+move to deck...	デッキへ移動...
+Mic / line input	マイク / 線入力
+SYNTHS AND VOICE	シンセと音色
+split notes into	メモを分割
+CUES THAT DO THINGS	動作するキュー
+still of this frame	このフレームの静止画
+2A03 Synth (the NES sound chip)	2A03シンセ（NESのサウンドチップ）
+MIDI Cue (sends a message on GO)	MIDIキュー（GOでメッセージを送信）
+Target Cue (acts on another cue)	ターゲットキュー（別のキューに作用）
+reset to one window per playlist	プレイリストごとに1ウィンドウにリセット
+Fade Cue (ramps a level over time)	フェードキュー（レベルを時間で変化）
+Script Cue (runs Deckboy commands)	スクリプトキュー（Deckboyコマンドを実行）
+Network Cue (OSC / UDP / TCP on GO)	ネットワークキュー（GOでOSC / UDP / TCP）
+Tracker Step (fires decks together)	トラッカーステップ（デッキを同時に発動）
+Timecode Cue (start / stop / jam LTC)	タイムコードキュー（LTCを開始 / 停止 / ジャム）
+DMX Cue (lights by fixture or channel)	DMXキュー（機器別またはチャンネル別に照明）
+Memo Cue (a note in the running order)	メモキュー（進行順のノート）
+Stage Timer (a countdown for the stage)	ステージタイマー（ステージ用カウントダウン）
+MediaMTX Stream (from the router's list)	MediaMTXストリーム（ルーターのリストから）
+no monitor device set (Settings > Audio)	モニターデバイス未設定（設定 > オーディオ）
+Browse media... (add without the file dialog)	メディアを参照...（ファイルダイアログなしで追加）
+Test Tone (line-up, pink noise, channel walk)	テストトーン（ラインアップ、ピンクノイズ、チャンネルウォーク）

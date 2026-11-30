@@ -5512,3 +5512,45 @@ fly: the stick moves the picture	fly: pinden flytter billedet
 FLY: nothing on air in this playlist	FLY: intet på luften i denne playliste
 Gamepads and flight sticks run the desk	Gamepads og flight sticks styrer pulten
 None connected. Pair a gamepad or plug in a stick.	Ingen tilsluttet. Par en gamepad, eller sæt en stick i.
+ready-made	færdige
+my own (in the map)	min egen (i kortet)
+ungroup	opløs gruppe
+fold group	fold gruppe sammen
+make group	lav gruppe
+open group	åbn gruppe
+add delay after...	tilføj forsinkelse efter...
+add delay before...	tilføj forsinkelse før...
+add separator above	tilføj separator ovenfor
+add separator below	tilføj separator nedenfor
+SHADERS	SHADERE
+WINDOWS	VINDUER
+PLAYLISTS	AFSPILNINGSLISTER
+LIVE SOUND	DIREKTE LYD
+LIVE PICTURE	DIREKTE BILLEDE
+TEST SIGNALS	TESTSIGNALER
+TEXT AND TIMERS	TEKST OG TIMERE
+move to deck...	flyt til deck...
+Mic / line input	Mikrofon / linjeindgang
+SYNTHS AND VOICE	SYNTHS OG STEMME
+split notes into	opdel noter i
+CUES THAT DO THINGS	CUES DER GØR TING
+still of this frame	stillbillede af dette billede
+Terrarium (a living ecosystem)	Terrarium (et levende økosystem)
+2A03 Synth (the NES sound chip)	2A03-synth (NES' lydchip)
+MIDI Cue (sends a message on GO)	MIDI-cue (sender en besked ved GO)
+Target Cue (acts on another cue)	Mål-cue (virker på en anden cue)
+reset to one window per playlist	nulstil til ét vindue pr. playliste
+Fade Cue (ramps a level over time)	Blændings-cue (ændrer et niveau over tid)
+Script Cue (runs Deckboy commands)	Script-cue (kører Deckboy-kommandoer)
+Network Cue (OSC / UDP / TCP on GO)	Netværks-cue (OSC / UDP / TCP ved GO)
+Terrarium Pico (one pixel per cell)	Terrarium Pico (én pixel pr. celle)
+Tracker Step (fires decks together)	Tracker-trin (starter decks samtidig)
+Timecode Cue (start / stop / jam LTC)	Tidskode-cue (start / stop / synk LTC)
+DMX Cue (lights by fixture or channel)	DMX-cue (lys efter armatur eller kanal)
+Memo Cue (a note in the running order)	Memo-cue (en note i kørselsrækkefølgen)
+Portal (deep-space blobs, for a layer)	Portal (klumper fra det dybe rum, til et lag)
+Stage Timer (a countdown for the stage)	Scenetimer (en nedtælling til scenen)
+MediaMTX Stream (from the router's list)	MediaMTX-stream (fra routerens liste)
+no monitor device set (Settings > Audio)	ingen medhørsenhed valgt (Indstillinger > Lyd)
+Browse media... (add without the file dialog)	Gennemse medier... (tilføj uden fildialogen)
+Test Tone (line-up, pink noise, channel walk)	Testtone (line-up, lyserød støj, kanalgennemløb)

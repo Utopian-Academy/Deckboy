@@ -5576,3 +5576,44 @@ FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	비행: 켜짐 | 꺼짐 | 전
 None connected. Pair a gamepad or plug in a stick.	연결된 것 없음. 게임패드를 페어하거나 스틱을 꽂으세요.
 CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	컨트롤러: 목록 | 맵 <n> 준비됨|꺼짐|내 것 | 진동 켜짐|꺼짐 | 가상 ...
 CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	컨트롤러 가상 추가 <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]
+ready-made	준비된 것
+my own (in the map)	내 것 (맵에 있음)
+ungroup	그룹 해제
+fold group	그룹 접기
+make group	그룹 만들기
+open group	그룹 열기
+add delay after...	뒤에 딜레이 추가...
+add delay before...	앞에 딜레이 추가...
+add separator above	위에 구분선 추가
+add separator below	아래에 구분선 추가
+SHADERS	셰이더
+WINDOWS	창
+PLAYLISTS	재생 목록
+LIVE SOUND	라이브 사운드
+LIVE PICTURE	라이브 영상
+TEST SIGNALS	테스트 신호
+Browser / URL	브라우저 / URL
+Shader (.fs)...	셰이더 (.fs)...
+TEXT AND TIMERS	텍스트 및 타이머
+move to deck...	덱으로 이동...
+Mic / line input	마이크 / 라인 입력
+SYNTHS AND VOICE	신스 및 음색
+split notes into	메모를 다음으로 분할
+CUES THAT DO THINGS	동작하는 큐
+still of this frame	이 프레임의 정지 화면
+2A03 Synth (the NES sound chip)	2A03 신스 (NES 사운드 칩)
+MIDI Cue (sends a message on GO)	MIDI 큐 (GO 시 메시지 보냄)
+Target Cue (acts on another cue)	대상 큐 (다른 큐에 작용)
+reset to one window per playlist	플레이리스트당 창 하나로 초기화
+Fade Cue (ramps a level over time)	페이드 큐 (시간에 따라 레벨 변경)
+Script Cue (runs Deckboy commands)	스크립트 큐 (Deckboy 명령 실행)
+Network Cue (OSC / UDP / TCP on GO)	네트워크 큐 (GO 시 OSC / UDP / TCP)
+Tracker Step (fires decks together)	트래커 스텝 (덱 동시 실행)
+Timecode Cue (start / stop / jam LTC)	타임코드 큐 (LTC 시작 / 정지 / 동기화)
+DMX Cue (lights by fixture or channel)	DMX 큐 (기기별 또는 채널별 조명)
+Memo Cue (a note in the running order)	메모 큐 (진행 순서의 메모)
+Stage Timer (a countdown for the stage)	무대 타이머 (무대용 카운트다운)
+MediaMTX Stream (from the router's list)	MediaMTX 스트리밍 (라우터 목록에서)
+no monitor device set (Settings > Audio)	모니터 장치 미설정 (설정 > 오디오)
+Browse media... (add without the file dialog)	미디어 찾아보기... (파일 대화 상자 없이 추가)
+Test Tone (line-up, pink noise, channel walk)	테스트 톤 (라인업, 핑크 노이즈, 채널 순회)

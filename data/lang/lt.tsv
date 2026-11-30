@@ -4646,3 +4646,46 @@ FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	SKRYDIS: ĮJ. | IŠJ. | PERJU
 None connected. Pair a gamepad or plug in a stick.	Nėra prijungtų. Susiekite žaidimų valdiklį arba prijunkite vairalazdę.
 CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	VALDIKLIAI: SĄRAŠAS | SUSIETI <n> PARENGTA|IŠJ.|MANO | VIBRACIJA ĮJ.|IŠJ. | VIRTUALUS ...
 CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	VALDIKLIAI VIRTUALUS PRIDĖTI <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]
+ready-made	paruošti
+my own (in the map)	mano (susiejime)
+ungroup	išgrupuoti
+fold group	sulankstyti grupę
+make group	sukurti grupę
+open group	atidaryti grupę
+add delay after...	pridėti delsą po...
+add delay before...	pridėti delsą prieš...
+add separator above	pridėti skirtuką viršuje
+add separator below	pridėti skirtuką apačioje
+SHADERS	ŠEŠĖLIUOKLIAI
+WINDOWS	LANGAI
+PLAYLISTS	GROJARAŠČIAI
+LIVE SOUND	TIESIOGINIS GARSAS
+LIVE PICTURE	TIESIOGINIS VAIZDAS
+TEST SIGNALS	BANDOMIEJI SIGNALAI
+Browser / URL	Naršyklė / URL
+Shader (.fs)...	Šešėliuoklis (.fs)...
+TEXT AND TIMERS	TEKSTAS IR LAIKMAČIAI
+move to deck...	perkelti į rinkinį...
+Mic / line input	Mikrofonas / linijinė įvestis
+SYNTHS AND VOICE	SINTEZĖS IR BALSAS
+split notes into	skaidyti pastabas į
+CUES THAT DO THINGS	VEIKIANTYS ŽENKLAI
+still of this frame	kadras iš šio kadro
+2A03 Synth (the NES sound chip)	2A03 sintezė (NES garso lustas)
+MIDI Cue (sends a message on GO)	MIDI ženklas (paspaudus GO siunčia pranešimą)
+Target Cue (acts on another cue)	Tikslo ženklas (veikia kitą ženklą)
+reset to one window per playlist	atstatyti po vieną langą grojaraščiui
+Fade Cue (ramps a level over time)	Blukimo ženklas (laipsniškai keičia lygį)
+Script Cue (runs Deckboy commands)	Scenarijaus ženklas (vykdo Deckboy komandas)
+Lower Third (over another playlist)	Lower Third (virš kito grojaraščio)
+Network Cue (OSC / UDP / TCP on GO)	Tinklo ženklas (OSC / UDP / TCP paspaudus GO)
+Terrarium Pico (one pixel per cell)	Terariumas Pico (vienas pikselis langeliui)
+Tracker Step (fires decks together)	Sekiklio žingsnis (paleidžia rinkinius kartu)
+Timecode Cue (start / stop / jam LTC)	Laiko kodo ženklas (LTC pradėti / stabdyti / sinchronizuoti)
+DMX Cue (lights by fixture or channel)	DMX ženklas (šviesos pagal prietaisą ar kanalą)
+Memo Cue (a note in the running order)	Atmintinės ženklas (pastaba eigos tvarkoje)
+Stage Timer (a countdown for the stage)	Scenos laikmatis (atgalinis skaičiavimas scenai)
+MediaMTX Stream (from the router's list)	MediaMTX srautas (iš maršruto parinktuvo sąrašo)
+no monitor device set (Settings > Audio)	nenustatytas monitoriaus įrenginys (Nustatymai > Garsas)
+Browse media... (add without the file dialog)	Naršyti mediją... (pridėti be failų lango)
+Test Tone (line-up, pink noise, channel walk)	Bandomasis tonas (lygiavimas, rožinis triukšmas, kanalų perėjimas)

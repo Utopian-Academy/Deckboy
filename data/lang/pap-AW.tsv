@@ -5547,3 +5547,43 @@ FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	BULA: CENDE | PAGA | CAMBIA |
 None connected. Pair a gamepad or plug in a stick.	Ningun conecta. Conecta un gamepad of mete un joystick.
 CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	CONTROLNAN: LISTA | MAPA <n> CLA PA BAI|PAGA|PROPIO | VIBRA CENDE|PAGA | VIRTUAL ...
 CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLNAN VIRTUAL AGREGA <fabricante> <producto> <botonnan> <ejenan> <hatnan> [GAMEPAD]
+ready-made	kla pa usa
+my own (in the map)	di mi mes (den e mapa)
+ungroup	deshaci grupo
+fold group	dobla grupo
+make group	haci grupo
+open group	habri grupo
+add delay after...	agrega atraso despues...
+add delay before...	agrega atraso promer...
+add separator above	agrega separador ariba
+add separator below	agrega separador abou
+SHADERS	SOMBREADORNAN
+WINDOWS	BENTANANAN
+PLAYLISTS	PLAYLISTNAN
+LIVE SOUND	ZONIDO BIBU
+LIVE PICTURE	PORTRET BIBU
+TEST SIGNALS	SEÑALNAN DI PRUEBA
+Shader (.fs)...	Sombreador (.fs)...
+TEXT AND TIMERS	TEXTO I CRONOMETRONAN
+move to deck...	muebe pa deck...
+Mic / line input	Microfon / entrada di liña
+SYNTHS AND VOICE	SINTETISADORNAN I VOZ
+split notes into	parti nota den
+CUES THAT DO THINGS	CUENAN CU TA HASI COSA
+still of this frame	portret di e imagen aki
+2A03 Synth (the NES sound chip)	Sintetisador 2A03 (e chip di zonido di NES)
+MIDI Cue (sends a message on GO)	Cue di MIDI (ta manda un mensahe na GO)
+Target Cue (acts on another cue)	Cue di Meta (ta actua riba otro cue)
+reset to one window per playlist	reset na un bentana pa cada playlist
+Fade Cue (ramps a level over time)	Cue di Fade (ta cambia un nivel den tempo)
+Script Cue (runs Deckboy commands)	Cue di Script (ta core comando di Deckboy)
+Network Cue (OSC / UDP / TCP on GO)	Cue di Red (OSC / UDP / TCP na GO)
+Tracker Step (fires decks together)	Paso di Rastreador (ta dispara deck huntu)
+Timecode Cue (start / stop / jam LTC)	Cue di Codigo di tempu (cuminsa / stop / sincronisa LTC)
+DMX Cue (lights by fixture or channel)	Cue di DMX (luznan pa luz of pa canal)
+Memo Cue (a note in the running order)	Cue di Nota (un nota den e orden di show)
+Stage Timer (a countdown for the stage)	Cronometro di Esenario (conta bec pa e esenario)
+MediaMTX Stream (from the router's list)	Stream di MediaMTX (di e lista di router)
+no monitor device set (Settings > Audio)	no tin aparato di monitor (Configuracion > Audio)
+Browse media... (add without the file dialog)	Busca medio... (agrega sin e dialogo di archivo)
+Test Tone (line-up, pink noise, channel walk)	Tono di Prueba (alineacion, ruido ros, canal pa canal)

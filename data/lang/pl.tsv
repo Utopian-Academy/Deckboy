@@ -5543,3 +5543,46 @@ FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	LOT: WL. | WYŁ. | PRZEŁĄCZ
 None connected. Pair a gamepad or plug in a stick.	Brak połączonych. Paruj gamepad lub podłącz joystick.
 CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	KONTROLERY: LISTA | MAPA <n> GOTOWY|WYŁ.|WŁASNA | WIBRACJA WL.|WYŁ. | WIRTUALNY ...
 CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	KONTROLERY WIRTUALNY DODAJ <producent> <produkt> <przyciski> <osie> <hat> [GAMEPAD]
+ready-made	gotowa
+my own (in the map)	własna (w mapie)
+ungroup	rozgrupuj
+fold group	zwiń grupę
+make group	utwórz grupę
+open group	otwórz grupę
+add delay after...	dodaj opóźnienie po...
+add delay before...	dodaj opóźnienie przed...
+add separator above	dodaj separator powyżej
+add separator below	dodaj separator poniżej
+SHADERS	SHADERY
+WINDOWS	OKNA
+PLAYLISTS	PLAYLISTY
+LIVE SOUND	DŹWIĘK NA ŻYWO
+LIVE PICTURE	OBRAZ NA ŻYWO
+TEST SIGNALS	SYGNAŁY TESTOWE
+Browser / URL	Przeglądarka / URL
+TEXT AND TIMERS	TEKST I MINUTNIKI
+move to deck...	przesuń do decka...
+Mic / line input	Mikrofon / wejście liniowe
+SYNTHS AND VOICE	SYNTEZATORY I GŁOS
+split notes into	podziel notatki na
+CUES THAT DO THINGS	CUE, KTÓRE COŚ ROBIĄ
+still of this frame	stopklatka z tej klatki
+Terrarium (a living ecosystem)	Terrarium (żywy ekosystem)
+2A03 Synth (the NES sound chip)	Syntezator 2A03 (układ dźwiękowy NES)
+MIDI Cue (sends a message on GO)	Cue MIDI (wysyła komunikat przy GO)
+Target Cue (acts on another cue)	Cue celu (działa na inne cue)
+reset to one window per playlist	resetuj do jednego okna na playlistę
+Fade Cue (ramps a level over time)	Cue wygaszenia (płynnie zmienia poziom w czasie)
+Script Cue (runs Deckboy commands)	Cue skryptu (uruchamia polecenia Deckboy)
+Network Cue (OSC / UDP / TCP on GO)	Cue sieciowe (OSC / UDP / TCP przy GO)
+Terrarium Pico (one pixel per cell)	Terrarium Pico (jeden piksel na komórkę)
+Tracker Step (fires decks together)	Krok trackera (odpala decki razem)
+Timecode Cue (start / stop / jam LTC)	Cue kodu czasowego (start / stop / synchro LTC)
+DMX Cue (lights by fixture or channel)	Cue DMX (światła według urządzenia lub kanału)
+Memo Cue (a note in the running order)	Cue notatki (notatka w kolejności pokazu)
+Portal (deep-space blobs, for a layer)	Portal (plamy z głębokiego kosmosu, na warstwę)
+Stage Timer (a countdown for the stage)	Minutnik sceniczny (odliczanie dla sceny)
+MediaMTX Stream (from the router's list)	Strumień MediaMTX (z listy routera)
+no monitor device set (Settings > Audio)	brak urządzenia odsłuchu (Ustawienia > Dźwięk)
+Browse media... (add without the file dialog)	Przeglądaj media... (dodaj bez okna pliku)
+Test Tone (line-up, pink noise, channel walk)	Ton testowy (kalibracja, szum różowy, obejście kanałów)

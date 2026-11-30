@@ -5580,3 +5580,44 @@ FLY: nothing on air in this playlist	FLY: इस प्लेलिस्ट म
 Gamepads and flight sticks run the desk	गेमपैड और फ़्लाइट स्टिक डेस्क चलाते हैं
 None connected. Pair a gamepad or plug in a stick.	कोई नहीं जुड़ा। गेमपैड की जोड़ी बनाएँ या स्टिक लगाएँ।
 CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLLERS VIRTUAL ADD <विक्रेता> <उत्पाद> <बटन> <अक्ष> <हैट> [GAMEPAD]
+ready-made	तैयार
+my own (in the map)	मेरा अपना (मैप में)
+ungroup	समूह तोड़ें
+fold group	समूह तह करें
+make group	समूह बनाएँ
+open group	समूह खोलें
+add delay after...	बाद में विलंब जोड़ें...
+add delay before...	पहले विलंब जोड़ें...
+add separator above	ऊपर विभाजक जोड़ें
+add separator below	नीचे विभाजक जोड़ें
+SHADERS	शेडर
+WINDOWS	विंडो
+PLAYLISTS	सूचियाँ
+LIVE SOUND	लाइव ध्वनि
+LIVE PICTURE	लाइव चित्र
+TEST SIGNALS	परीक्षण सिग्नल
+Browser / URL	ब्राउज़र / URL
+Shader (.fs)...	शेडर (.fs)...
+TEXT AND TIMERS	टेक्स्ट और टाइमर
+move to deck...	डेक में ले जाएँ...
+Mic / line input	माइक / रेखा इनपुट
+SYNTHS AND VOICE	सिंथ और वॉइस
+split notes into	नोट्स को इनमें विभाजित करें
+CUES THAT DO THINGS	काम करने वाले क्यू
+still of this frame	इस फ़्रेम का स्थिर चित्र
+2A03 Synth (the NES sound chip)	2A03 सिंथ (NES की ध्वनि चिप)
+MIDI Cue (sends a message on GO)	MIDI क्यू (GO पर संदेश भेजें)
+Target Cue (acts on another cue)	लक्ष्य क्यू (दूसरे क्यू पर काम करता है)
+reset to one window per playlist	प्रति प्लेलिस्ट एक विंडो पर रीसेट करें
+Fade Cue (ramps a level over time)	फेड क्यू (समय के साथ स्तर बदलता है)
+Script Cue (runs Deckboy commands)	स्क्रिप्ट क्यू (Deckboy कमांड चलाता है)
+Network Cue (OSC / UDP / TCP on GO)	नेटवर्क क्यू (GO पर OSC / UDP / TCP)
+Tracker Step (fires decks together)	ट्रैकर चरण (डेक एक साथ चलाता है)
+Timecode Cue (start / stop / jam LTC)	टाइमकोड क्यू (LTC शुरू करें / रोकें / जैम)
+DMX Cue (lights by fixture or channel)	DMX क्यू (फ़िक्सचर या चैनल के अनुसार लाइट)
+Memo Cue (a note in the running order)	नोट क्यू (चल रहे क्रम में एक नोट)
+Stage Timer (a countdown for the stage)	स्टेज टाइमर (मंच के लिए एक उल्टी गिनती)
+MediaMTX Stream (from the router's list)	MediaMTX स्ट्रीम (राउटर की सूची से)
+no monitor device set (Settings > Audio)	कोई मॉनिटर डिवाइस सेट नहीं (सेटिंग्स > ऑडियो)
+Browse media... (add without the file dialog)	मीडिया ब्राउज़ करें... (फ़ाइल डायलॉग के बिना जोड़ें)
+Test Tone (line-up, pink noise, channel walk)	टेस्ट टोन (लाइन-अप, गुलाबी नॉइज़, चैनल वॉक)

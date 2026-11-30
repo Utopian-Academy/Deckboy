@@ -5561,3 +5561,43 @@ FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	ບິນ: ເປີດ | ປ
 None connected. Pair a gamepad or plug in a stick.	ບໍ່ມີການເຊື່ອມຕໍ່. ຈັບຄູ່ເກມແພດ ຫຼື ສຽບຄັນບັງຄັບ.
 CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	ຕົວຄວບຄຸມ: ລາຍການ | ແຜນທີ່ <n> ພ້ອມ|ປິດ|ຂອງເອງ | ສັ່ນ ເປີດ|ປິດ | ສະເໝືອນ ...
 CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	ຕົວຄວບຄຸມ ສະເໝືອນ ເພີ່ມ <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]
+ready-made	ສຳເລັດຮູບ
+my own (in the map)	ຂອງຂ້ອຍເອງ (ໃນແຜນທີ່)
+ungroup	ຍົກເລີກກຸ່ມ
+fold group	ພັບກຸ່ມ
+make group	ສ້າງກຸ່ມ
+open group	ເປີດກຸ່ມ
+add delay after...	ເພີ່ມການໜ່ວງຫຼັງ...
+add delay before...	ເພີ່ມການໜ່ວງກ່ອນ...
+add separator above	ເພີ່ມຕົວແບ່ງທາງເທິງ
+add separator below	ເພີ່ມຕົວແບ່ງທາງລຸ່ມ
+SHADERS	ໂປຣແກຣມສ້າງພາບ
+WINDOWS	ໜ້າຕ່າງ
+LIVE SOUND	ສຽງສົດ
+LIVE PICTURE	ຮູບສົດ
+TEST SIGNALS	ສັນຍານທົດສອບ
+Browser / URL	ບຣາວເຊີ / URL
+Shader (.fs)...	ໂປຣແກຣມສ້າງພາບ (.fs)...
+TEXT AND TIMERS	ຂໍ້ຄວາມ ແລະ ໂມງນັບ
+move to deck...	ເຄື່ອນໄປ deck...
+Mic / line input	ໄມ / ຂາເຂົ້າເສັ້ນ
+SYNTHS AND VOICE	ຊິນທ໌ ແລະ ສຽງເວົ້າ
+split notes into	ແຍກບັນທຶກເປັນ
+CUES THAT DO THINGS	ຄິວທີ່ເຮັດວຽກ
+still of this frame	ຮູບນິ່ງຂອງພາບນີ້
+2A03 Synth (the NES sound chip)	ຊິນທ໌ 2A03 (ຊິບສຽງຂອງ NES)
+MIDI Cue (sends a message on GO)	ຄິວ MIDI (ສົ່ງຂໍ້ຄວາມເມື່ອ GO)
+Target Cue (acts on another cue)	ຄິວເປົ້າໝາຍ (ສັ່ງງານຄິວອື່ນ)
+reset to one window per playlist	ຕັ້ງຄືນເປັນໜ້າຕ່າງດຽວຕໍ່ playlist
+Fade Cue (ramps a level over time)	ຄິວຄ່ອຍໆ (ປັບລະດັບຕາມເວລາ)
+Script Cue (runs Deckboy commands)	ຄິວສະຄຣິບ (ແລ່ນຄຳສັ່ງ Deckboy)
+Network Cue (OSC / UDP / TCP on GO)	ຄິວເຄືອຂ່າຍ (OSC / UDP / TCP ເມື່ອ GO)
+Tracker Step (fires decks together)	ຂັ້ນຕົວຕິດຕາມ (ຍິງ deck ພ້ອມກັນ)
+Timecode Cue (start / stop / jam LTC)	ຄິວລະຫັດເວລາ (ເລີ່ມ / ຢຸດ / ຊິງ LTC)
+DMX Cue (lights by fixture or channel)	ຄິວ DMX (ແສງໄຟ ຕາມໄຟ ຫຼື ຕາມຊ່ອງ)
+Memo Cue (a note in the running order)	ຄິວບັນທຶກ (ບັນທຶກໃນລຳດັບການສະແດງ)
+Stage Timer (a countdown for the stage)	ໂມງນັບເວທີ (ນັບຖອຍຫຼັງສຳລັບເວທີ)
+MediaMTX Stream (from the router's list)	MediaMTX Stream (ຈາກລາຍການຂອງເຣົາເຕີ)
+no monitor device set (Settings > Audio)	ບໍ່ໄດ້ຕັ້ງອຸປະກອນຟັງກວດ (ຕັ້ງຄ່າ > ສຽງ)
+Browse media... (add without the file dialog)	ທ່ອງສື່... (ເພີ່ມໂດຍບໍ່ໃຊ້ກ່ອງໄຟລ໌)
+Test Tone (line-up, pink noise, channel walk)	ໂທນທົດສອບ (ຈັດແນວ, ສັນຍານລົບກວນສີບົວ, ໄລ່ຊ່ອງ)

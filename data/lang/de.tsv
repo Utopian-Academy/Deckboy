@@ -5530,3 +5530,45 @@ fly: the stick moves the picture	fly: der Stick bewegt das Bild
 FLY: nothing on air in this playlist	FLY: nichts auf Sendung in dieser Playlist
 Gamepads and flight sticks run the desk	Gamepads und Flugsticks steuern das Pult
 None connected. Pair a gamepad or plug in a stick.	Keiner verbunden. Gamepad koppeln oder Stick einstecken.
+ready-made	fertige
+my own (in the map)	meine eigene (in der Karte)
+ungroup	Gruppierung aufheben
+fold group	Gruppe falten
+make group	Gruppe bilden
+open group	Gruppe öffnen
+add delay after...	Verzögerung danach hinzufügen...
+add delay before...	Verzögerung davor hinzufügen...
+add separator above	Trenner darüber hinzufügen
+add separator below	Trenner darunter hinzufügen
+SHADERS	SHADER
+WINDOWS	FENSTER
+PLAYLISTS	LISTEN
+LIVE SOUND	LIVE-KLANG
+LIVE PICTURE	LIVE-BILD
+TEST SIGNALS	TESTSIGNALE
+TEXT AND TIMERS	TEXT UND TIMER
+move to deck...	zu Deck bewegen...
+Mic / line input	Mikro / Line-Eingang
+SYNTHS AND VOICE	SYNTHS UND STIMME
+split notes into	Notizen teilen in
+CUES THAT DO THINGS	CUES, DIE ETWAS TUN
+still of this frame	Standbild dieses Bilds
+Terrarium (a living ecosystem)	Terrarium (ein lebendes Ökosystem)
+2A03 Synth (the NES sound chip)	2A03-Synth (der Soundchip des NES)
+MIDI Cue (sends a message on GO)	MIDI-Cue (sendet bei GO eine Nachricht)
+Target Cue (acts on another cue)	Ziel-Cue (wirkt auf einen anderen Cue)
+reset to one window per playlist	auf ein Fenster pro Liste zurücksetzen
+Fade Cue (ramps a level over time)	Blenden-Cue (ändert einen Pegel über Zeit)
+Script Cue (runs Deckboy commands)	Skript-Cue (führt Deckboy-Befehle aus)
+Network Cue (OSC / UDP / TCP on GO)	Netzwerk-Cue (OSC / UDP / TCP bei GO)
+Terrarium Pico (one pixel per cell)	Terrarium Pico (ein Pixel pro Zelle)
+Tracker Step (fires decks together)	Tracker-Schritt (feuert Decks gemeinsam)
+Timecode Cue (start / stop / jam LTC)	Timecode-Cue (Start / Stopp / Jam LTC)
+DMX Cue (lights by fixture or channel)	DMX-Cue (Licht nach Gerät oder Kanal)
+Memo Cue (a note in the running order)	Notiz-Cue (eine Notiz im Ablauf)
+Portal (deep-space blobs, for a layer)	Portal (Flecken aus dem tiefen All, für eine Ebene)
+Stage Timer (a countdown for the stage)	Bühnentimer (ein Countdown für die Bühne)
+MediaMTX Stream (from the router's list)	MediaMTX-Stream (aus der Liste des Routers)
+no monitor device set (Settings > Audio)	kein Monitorgerät gesetzt (Einstellungen > Audio)
+Browse media... (add without the file dialog)	Medien durchsuchen... (ohne Dateidialog hinzufügen)
+Test Tone (line-up, pink noise, channel walk)	Testton (Einmessen, Rosa Rauschen, Kanaldurchlauf)

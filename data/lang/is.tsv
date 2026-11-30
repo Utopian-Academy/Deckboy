@@ -5569,3 +5569,44 @@ FLY: nothing on air in this playlist	FLY: ekkert í loftinu í þessum spilunarl
 Gamepads and flight sticks run the desk	Leikjastýringar og flugstýripinnar keyra borðið
 None connected. Pair a gamepad or plug in a stick.	Ekkert tengt. Paraðu leikjastýringu eða stingdu stýripinna í samband.
 CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLLERS VIRTUAL ADD <framleiðandi> <vara> <hnappar> <ásar> <hattar> [GAMEPAD]
+ready-made	tilbúið
+my own (in the map)	mitt eigið (í kortinu)
+ungroup	leysa upp hóp
+fold group	brjóta saman hóp
+make group	búa til hóp
+open group	opna hóp
+add delay after...	bæta við seinkun á eftir...
+add delay before...	bæta við seinkun á undan...
+add separator above	bæta við skilum fyrir ofan
+add separator below	bæta við skilum fyrir neðan
+SHADERS	SKYGGJAR
+WINDOWS	GLUGGAR
+PLAYLISTS	SPILUNARLISTAR
+LIVE SOUND	HLJÓÐ Í BEINNI
+LIVE PICTURE	MYND Í BEINNI
+TEST SIGNALS	PRÓFUNARMERKI
+Browser / URL	Vafri / URL
+Shader (.fs)...	Skyggir (.fs)...
+TEXT AND TIMERS	TEXTI OG TÍMAMÆLAR
+move to deck...	færa í deck...
+Mic / line input	Hljóðnemi / línuinntak
+SYNTHS AND VOICE	HLJÓÐGERVLAR OG RÖDD
+split notes into	skipta athugasemdum í
+CUES THAT DO THINGS	KJÚ SEM GERA HLUTI
+still of this frame	kyrrmynd af þessum ramma
+2A03 Synth (the NES sound chip)	2A03 hljóðgervill (hljóðkubbur NES)
+MIDI Cue (sends a message on GO)	MIDI-kjú (senda skilaboð við GO)
+Target Cue (acts on another cue)	Mark-kjú (virkar á annað kjú)
+reset to one window per playlist	endurstilla á einn glugga á hvern spilunarlista
+Fade Cue (ramps a level over time)	Deyfingarkjú (breytir stigi yfir tíma)
+Script Cue (runs Deckboy commands)	Skriftukjú (keyrir Deckboy-skipanir)
+Network Cue (OSC / UDP / TCP on GO)	Netkjú (OSC / UDP / TCP við GO)
+Tracker Step (fires decks together)	Raknaraskref (ræsir deck saman)
+Timecode Cue (start / stop / jam LTC)	Tímakóðakjú (byrja / stöðva / samstilla LTC)
+DMX Cue (lights by fixture or channel)	DMX-kjú (ljós eftir ljósi eða rás)
+Memo Cue (a note in the running order)	Minnispunktskjú (nóta í keyrsluröð)
+Stage Timer (a countdown for the stage)	Sviðstímamælir (niðurtalning fyrir sviðið)
+MediaMTX Stream (from the router's list)	MediaMTX-streymi (af lista beinisins)
+no monitor device set (Settings > Audio)	ekkert eftirlitstæki valið (Stillingar > Hljóð)
+Browse media... (add without the file dialog)	Skoða miðla... (bæta við án skráaglugga)
+Test Tone (line-up, pink noise, channel walk)	Prufutónn (stilling, bleikt suð, rásaganga)

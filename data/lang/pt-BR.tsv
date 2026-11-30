@@ -5530,3 +5530,43 @@ FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	VOO: LIGADO | DESLIGADO | ALT
 None connected. Pair a gamepad or plug in a stick.	Nenhum conectado. Pareie um gamepad ou conecte um manche.
 CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	CONTROLADORES: LISTA | MAPA <n> PRONTO|DESLIGADO|PRÓPRIO | VIBRAÇÃO LIGADO|DESLIGADO | VIRTUAL ...
 CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLADORES VIRTUAL ADICIONAR <fabricante> <produto> <botões> <eixos> <hats> [GAMEPAD]
+ready-made	pronto
+my own (in the map)	meu próprio (no mapa)
+ungroup	desagrupar
+fold group	recolher grupo
+make group	criar grupo
+open group	abrir grupo
+add delay after...	adicionar atraso após...
+add delay before...	adicionar atraso antes...
+add separator above	adicionar separador acima
+add separator below	adicionar separador abaixo
+WINDOWS	JANELAS
+PLAYLISTS	LISTAS
+LIVE SOUND	SOM AO VIVO
+LIVE PICTURE	IMAGEM AO VIVO
+TEST SIGNALS	SINAIS DE TESTE
+Browser / URL	Navegador / URL
+TEXT AND TIMERS	TEXTO E TEMPORIZADORES
+move to deck...	mover para o deck...
+Mic / line input	Microfone / entrada de linha
+SYNTHS AND VOICE	SINTETIZADORES E VOZ
+split notes into	dividir notas em
+CUES THAT DO THINGS	CUES QUE FAZEM COISAS
+still of this frame	imagem fixa deste quadro
+2A03 Synth (the NES sound chip)	Sintetizador 2A03 (o chip de som do NES)
+MIDI Cue (sends a message on GO)	Cue MIDI (envia uma mensagem no GO)
+Target Cue (acts on another cue)	Cue Alvo (atua em outro cue)
+reset to one window per playlist	redefinir para uma janela por lista
+Fade Cue (ramps a level over time)	Cue de Fade (varia um nível ao longo do tempo)
+Script Cue (runs Deckboy commands)	Cue de Script (executa comandos do Deckboy)
+Network Cue (OSC / UDP / TCP on GO)	Cue de Rede (OSC / UDP / TCP no GO)
+Tracker Step (fires decks together)	Passo do Tracker (dispara decks juntos)
+Timecode Cue (start / stop / jam LTC)	Cue de Timecode (iniciar / parar / sincronizar LTC)
+DMX Cue (lights by fixture or channel)	Cue DMX (luzes por aparelho ou canal)
+Memo Cue (a note in the running order)	Cue de Lembrete (uma nota na ordem do show)
+Portal (deep-space blobs, for a layer)	Portal (manchas do espaço profundo, para uma camada)
+Stage Timer (a countdown for the stage)	Temporizador de Palco (uma contagem regressiva para o palco)
+MediaMTX Stream (from the router's list)	Transmissão MediaMTX (da lista do roteador)
+no monitor device set (Settings > Audio)	nenhum dispositivo de escuta definido (Ajustes > Áudio)
+Browse media... (add without the file dialog)	Procurar mídia... (adicionar sem a janela de arquivos)
+Test Tone (line-up, pink noise, channel walk)	Tom de teste (alinhamento, ruído rosa, varredura de canais)

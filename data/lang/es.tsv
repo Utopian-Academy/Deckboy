@@ -5539,3 +5539,43 @@ fly: the stick moves the picture	fly: la palanca mueve la imagen
 FLY: nothing on air in this playlist	FLY: nada al aire en esta playlist
 Gamepads and flight sticks run the desk	Los mandos y joysticks de vuelo controlan la mesa
 None connected. Pair a gamepad or plug in a stick.	Ninguno conectado. Empareja un mando o conecta una palanca.
+ready-made	listo para usar
+my own (in the map)	el mío (en el mapa)
+ungroup	desagrupar
+fold group	plegar grupo
+make group	formar grupo
+open group	abrir grupo
+add delay after...	añadir retardo después...
+add delay before...	añadir retardo antes...
+add separator above	añadir separador arriba
+add separator below	añadir separador debajo
+WINDOWS	VENTANAS
+PLAYLISTS	LISTAS
+LIVE SOUND	SONIDO EN VIVO
+LIVE PICTURE	IMAGEN EN VIVO
+TEST SIGNALS	SEÑALES DE PRUEBA
+Browser / URL	Navegador / URL
+TEXT AND TIMERS	TEXTO Y TEMPORIZADORES
+move to deck...	mover al deck...
+Mic / line input	Micrófono / entrada de línea
+SYNTHS AND VOICE	SINTES Y VOZ
+split notes into	dividir notas en
+CUES THAT DO THINGS	CUES QUE HACEN COSAS
+still of this frame	imagen fija de este fotograma
+2A03 Synth (the NES sound chip)	Sinte 2A03 (el chip de sonido de la NES)
+MIDI Cue (sends a message on GO)	Cue MIDI (envía un mensaje con GO)
+Target Cue (acts on another cue)	Cue de destino (actúa sobre otro cue)
+reset to one window per playlist	reset a una ventana por lista
+Fade Cue (ramps a level over time)	Cue de fundido (cambia un nivel con el tiempo)
+Script Cue (runs Deckboy commands)	Cue de script (ejecuta comandos de Deckboy)
+Network Cue (OSC / UDP / TCP on GO)	Cue de red (OSC / UDP / TCP con GO)
+Tracker Step (fires decks together)	Paso de tracker (lanza decks a la vez)
+Timecode Cue (start / stop / jam LTC)	Cue de código de tiempo (iniciar / parar / sincronizar LTC)
+DMX Cue (lights by fixture or channel)	Cue DMX (luces por aparato o canal)
+Memo Cue (a note in the running order)	Cue de nota (una nota en el orden de marcha)
+Portal (deep-space blobs, for a layer)	Portal (manchas del espacio profundo, para una capa)
+Stage Timer (a countdown for the stage)	Temporizador de escena (una cuenta atrás para el escenario)
+MediaMTX Stream (from the router's list)	Emisión MediaMTX (de la lista del router)
+no monitor device set (Settings > Audio)	ningún dispositivo de escucha configurado (Ajustes > Audio)
+Browse media... (add without the file dialog)	Explorar medios... (añadir sin el diálogo de archivos)
+Test Tone (line-up, pink noise, channel walk)	Tono de prueba (alineación, ruido rosa, recorrido de canales)

@@ -5568,3 +5568,44 @@ FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	UÇUŞ: AÇIK | KAPALI | DEĞ
 None connected. Pair a gamepad or plug in a stick.	Bağlı cihaz yok. Bir gamepad eşle ya da joystick tak.
 CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	DENETLEYİCİLER: LİSTE | HARİTA <n> HAZIR|KAPALI|KENDİ | TİTREŞİM AÇIK|KAPALI | SANAL ...
 CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	DENETLEYİCİLER SANAL EKLE <üretici> <ürün> <düğmeler> <eksenler> <hat'ler> [GAMEPAD]
+ready-made	hazır
+my own (in the map)	kendiminki (haritada)
+ungroup	grubu çöz
+fold group	grubu katla
+make group	grup oluştur
+open group	grubu aç
+add delay after...	sonrasına gecikme ekle...
+add delay before...	öncesine gecikme ekle...
+add separator above	üstüne ayırıcı ekle
+add separator below	altına ayırıcı ekle
+SHADERS	GÖLGELENDİRİCİLER
+WINDOWS	PENCERELER
+PLAYLISTS	ÇALMA LİSTELERİ
+LIVE SOUND	CANLI SES
+LIVE PICTURE	CANLI RESİM
+TEST SIGNALS	TEST SİNYALLERİ
+Browser / URL	Tarayıcı / URL
+Shader (.fs)...	Gölgelendirici (.fs)...
+TEXT AND TIMERS	METİN VE ZAMANLAYICILAR
+move to deck...	deck'e taşı...
+Mic / line input	Mikrofon / hat girişi
+SYNTHS AND VOICE	SENTEZLEYİCİLER VE SES
+split notes into	notları şuna böl
+CUES THAT DO THINGS	BİR ŞEY YAPAN CUE'LAR
+still of this frame	bu kareden durağan görüntü
+2A03 Synth (the NES sound chip)	2A03 Sentezleyici (NES ses yongası)
+MIDI Cue (sends a message on GO)	MIDI Cue (GO'da mesaj gönderir)
+Target Cue (acts on another cue)	Hedef Cue (başka bir cue'ya etki eder)
+reset to one window per playlist	çalma listesi başına bir pencereye sıfırla
+Fade Cue (ramps a level over time)	Solma Cue (bir seviyeyi zamanla değiştirir)
+Script Cue (runs Deckboy commands)	Betik Cue (Deckboy komutlarını çalıştırır)
+Network Cue (OSC / UDP / TCP on GO)	Ağ Cue (GO'da OSC / UDP / TCP)
+Tracker Step (fires decks together)	İzleyici Adımı (deck'leri birlikte tetikler)
+Timecode Cue (start / stop / jam LTC)	Zaman kodu Cue (LTC başlat / dur / senkronla)
+DMX Cue (lights by fixture or channel)	DMX Cue (armatüre veya kanala göre ışıklar)
+Memo Cue (a note in the running order)	Not Cue (akış sırasında bir not)
+Stage Timer (a countdown for the stage)	Sahne Zamanlayıcısı (sahne için bir geri sayım)
+MediaMTX Stream (from the router's list)	MediaMTX Yayını (yönlendiricinin listesinden)
+no monitor device set (Settings > Audio)	dinleme aygıtı ayarlanmadı (Ayarlar > Ses)
+Browse media... (add without the file dialog)	Ortama göz at... (dosya penceresi olmadan ekle)
+Test Tone (line-up, pink noise, channel walk)	Test Tonu (hizalama, pembe gürültü, kanal turu)

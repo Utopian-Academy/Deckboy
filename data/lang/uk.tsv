@@ -5578,3 +5578,44 @@ FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	ПОЛІТ: УВІМ | ВИМ
 None connected. Pair a gamepad or plug in a stick.	Немає підключених. Сполучіть геймпад або під’єднайте джойстик.
 CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	КОНТРОЛЕРИ: СПИСОК | МАПА <n> ГОТОВО|ВИМ|СВОЯ | ВІБРАЦІЯ УВІМ|ВИМ | ВІРТУАЛЬНИЙ ...
 CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	КОНТРОЛЕРИ ВІРТУАЛЬНИЙ ДОДАТИ <виробник> <продукт> <кнопки> <осі> <хатки> [GAMEPAD]
+ready-made	готова
+my own (in the map)	своя (у мапі)
+ungroup	розгрупувати
+fold group	згорнути групу
+make group	створити групу
+open group	відкрити групу
+add delay after...	додати затримку після...
+add delay before...	додати затримку перед...
+add separator above	додати роздільник вище
+add separator below	додати роздільник нижче
+SHADERS	ШЕЙДЕРИ
+WINDOWS	ВІКНА
+PLAYLISTS	ПЛЕЙЛИСТИ
+LIVE SOUND	ЗВУК В ЕФІРІ
+LIVE PICTURE	ЗОБРАЖЕННЯ В ЕФІРІ
+TEST SIGNALS	ТЕСТОВІ СИГНАЛИ
+Browser / URL	Браузер / URL
+Shader (.fs)...	Шейдер (.fs)...
+TEXT AND TIMERS	ТЕКСТ І ТАЙМЕРИ
+move to deck...	перемістити в деку...
+Mic / line input	Мікрофон / лінійний вхід
+SYNTHS AND VOICE	СИНТЕЗАТОРИ І ГОЛОС
+split notes into	розділити нотатки на
+CUES THAT DO THINGS	К'Ю-ДІЇ
+still of this frame	стоп-кадр цього кадру
+2A03 Synth (the NES sound chip)	Синтезатор 2A03 (звуковий чип NES)
+MIDI Cue (sends a message on GO)	К'ю MIDI (надсилає повідомлення за GO)
+Target Cue (acts on another cue)	К'ю-ціль (діє на інше к'ю)
+reset to one window per playlist	скинути до одного вікна на плейлист
+Fade Cue (ramps a level over time)	К'ю згасання (плавно змінює рівень у часі)
+Script Cue (runs Deckboy commands)	К'ю скрипту (виконує команди Deckboy)
+Network Cue (OSC / UDP / TCP on GO)	Мережеве к'ю (OSC / UDP / TCP за GO)
+Tracker Step (fires decks together)	Крок трекера (запускає деки разом)
+Timecode Cue (start / stop / jam LTC)	К'ю таймкоду (почати / стоп / синхронізувати LTC)
+DMX Cue (lights by fixture or channel)	К'ю DMX (світло за приладом або каналом)
+Memo Cue (a note in the running order)	К'ю-нотатка (нотатка в порядку показу)
+Stage Timer (a countdown for the stage)	Таймер сцени (зворотний відлік для сцени)
+MediaMTX Stream (from the router's list)	Потік MediaMTX (зі списку маршрутизатора)
+no monitor device set (Settings > Audio)	пристрій контролю не задано (Налаштування > Звук)
+Browse media... (add without the file dialog)	Огляд медіа... (додати без діалогу файлів)
+Test Tone (line-up, pink noise, channel walk)	Тестовий тон (вирівнювання, рожевий шум, обхід каналів)

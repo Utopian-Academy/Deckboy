@@ -5503,3 +5503,43 @@ FLY: ON | OFF | TOGGLE | X|Y|TURN <-1..1> | STATUS	VLIEGEN: AAN | UIT | SCHAKELE
 None connected. Pair a gamepad or plug in a stick.	Geen verbonden. Koppel een gamepad of sluit een stick aan.
 CONTROLLERS: LIST | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ...	CONTROLLERS: LIJST | KAART <n> GEREED|UIT|EIGEN | TRILLEN AAN|UIT | VIRTUEEL ...
 CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLLERS VIRTUEEL TOEVOEGEN <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]
+ready-made	kant-en-klaar
+my own (in the map)	mijn eigen (in de kaart)
+ungroup	groep opheffen
+fold group	groep vouwen
+make group	groep maken
+open group	groep openen
+add delay after...	vertraging erna toevoegen...
+add delay before...	vertraging ervoor toevoegen...
+add separator above	scheiding erboven toevoegen
+add separator below	scheiding eronder toevoegen
+WINDOWS	VENSTERS
+PLAYLISTS	AFSPEELLIJSTEN
+LIVE SOUND	LIVEGELUID
+LIVE PICTURE	LIVEBEELD
+TEST SIGNALS	TESTSIGNALEN
+TEXT AND TIMERS	TEKST EN TIMERS
+move to deck...	verplaats naar deck...
+Mic / line input	Microfoon / lijningang
+SYNTHS AND VOICE	SYNTHS EN STEM
+split notes into	notities splitsen in
+CUES THAT DO THINGS	CUES DIE IETS DOEN
+still of this frame	stilstaand beeld van dit beeld
+Terrarium (a living ecosystem)	Terrarium (een levend ecosysteem)
+2A03 Synth (the NES sound chip)	2A03-synth (de NES-geluidschip)
+MIDI Cue (sends a message on GO)	MIDI-cue (verstuurt een bericht bij GO)
+Target Cue (acts on another cue)	Doelcue (werkt op een andere cue)
+reset to one window per playlist	reset naar één venster per afspeellijst
+Fade Cue (ramps a level over time)	Fade-cue (verandert een niveau geleidelijk)
+Script Cue (runs Deckboy commands)	Scriptcue (voert Deckboy-commando's uit)
+Network Cue (OSC / UDP / TCP on GO)	Netwerkcue (OSC / UDP / TCP bij GO)
+Terrarium Pico (one pixel per cell)	Terrarium Pico (één pixel per cel)
+Tracker Step (fires decks together)	Trackerstap (start decks tegelijk)
+Timecode Cue (start / stop / jam LTC)	Tijdcodecue (LTC starten / stoppen / syncen)
+DMX Cue (lights by fixture or channel)	DMX-cue (licht per armatuur of kanaal)
+Memo Cue (a note in the running order)	Memocue (een notitie in het draaiboek)
+Stage Timer (a countdown for the stage)	Podiumtimer (een aftelling voor het podium)
+MediaMTX Stream (from the router's list)	MediaMTX-stream (uit de lijst van de router)
+no monitor device set (Settings > Audio)	geen meeluisterapparaat ingesteld (Instellingen > Audio)
+Browse media... (add without the file dialog)	Media bladeren... (toevoegen zonder bestandsvenster)
+Test Tone (line-up, pink noise, channel walk)	Testtoon (line-up, roze ruis, kanaalloop)

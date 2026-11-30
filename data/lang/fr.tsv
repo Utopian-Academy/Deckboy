@@ -5506,3 +5506,44 @@ fly: the stick moves the picture	fly : le manche déplace l'image
 FLY: nothing on air in this playlist	FLY : rien à l'antenne dans cette playlist
 Gamepads and flight sticks run the desk	Manettes et manches de vol pilotent la régie
 None connected. Pair a gamepad or plug in a stick.	Aucun connecté. Appairez une manette ou branchez un manche.
+ready-made	tout prêt
+my own (in the map)	le mien (dans la carte)
+ungroup	dégrouper
+fold group	replier le groupe
+make group	former un groupe
+open group	ouvrir le groupe
+add delay after...	ajouter un délai après...
+add delay before...	ajouter un délai avant...
+add separator above	ajouter un séparateur au-dessus
+add separator below	ajouter un séparateur en dessous
+WINDOWS	FENÊTRES
+PLAYLISTS	LISTES
+LIVE SOUND	SON EN DIRECT
+LIVE PICTURE	IMAGE EN DIRECT
+TEST SIGNALS	SIGNAUX DE TEST
+Browser / URL	Navigateur / URL
+TEXT AND TIMERS	TEXTE ET MINUTEURS
+move to deck...	déplacer vers le deck...
+Mic / line input	Micro / entrée ligne
+SYNTHS AND VOICE	SYNTHÉS ET VOIX
+split notes into	séparer les notes en
+CUES THAT DO THINGS	CUES QUI AGISSENT
+still of this frame	image fixe de cette image
+Terrarium (a living ecosystem)	Terrarium (un écosystème vivant)
+2A03 Synth (the NES sound chip)	Synthé 2A03 (la puce son de la NES)
+MIDI Cue (sends a message on GO)	Cue MIDI (envoie un message au GO)
+Target Cue (acts on another cue)	Cue cible (agit sur un autre cue)
+reset to one window per playlist	reset : une fenêtre par liste
+Fade Cue (ramps a level over time)	Cue de fondu (fait varier un niveau dans le temps)
+Script Cue (runs Deckboy commands)	Cue script (lance des commandes Deckboy)
+Network Cue (OSC / UDP / TCP on GO)	Cue réseau (OSC / UDP / TCP au GO)
+Terrarium Pico (one pixel per cell)	Terrarium Pico (un pixel par cellule)
+Tracker Step (fires decks together)	Pas de tracker (lance des decks ensemble)
+Timecode Cue (start / stop / jam LTC)	Cue code temporel (démarrer / arrêter / caler LTC)
+DMX Cue (lights by fixture or channel)	Cue DMX (lumières par appareil ou canal)
+Memo Cue (a note in the running order)	Cue mémo (une note dans l'ordre de passage)
+Stage Timer (a countdown for the stage)	Minuteur de scène (un compte à rebours pour la scène)
+MediaMTX Stream (from the router's list)	Flux MediaMTX (depuis la liste du routeur)
+no monitor device set (Settings > Audio)	aucun périphérique d'écoute défini (Réglages > Audio)
+Browse media... (add without the file dialog)	Parcourir les médias... (ajouter sans la boîte de dialogue)
+Test Tone (line-up, pink noise, channel walk)	Tonalité de test (calage, bruit rose, tour des canaux)

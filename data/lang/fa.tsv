@@ -5590,3 +5590,44 @@ fly: the stick moves the picture	fly: دسته تصویر را حرکت می‌�
 FLY: nothing on air in this playlist	FLY: هیچ‌چیز در این فهرست پخش روی آنتن نیست
 Gamepads and flight sticks run the desk	گیم‌پدها و دسته‌های پرواز میز را می‌گردانند
 None connected. Pair a gamepad or plug in a stick.	هیچ‌کدام وصل نیست. یک گیم‌پد جفت کنید یا یک دسته وصل کنید.
+ready-made	آماده
+my own (in the map)	مال خودم (در نقشه)
+ungroup	لغو گروه‌بندی
+fold group	تا کردن گروه
+make group	ساختن گروه
+open group	باز کردن گروه
+add delay after...	افزودن تأخیر پس از...
+add delay before...	افزودن تأخیر پیش از...
+add separator above	افزودن جداکننده در بالا
+add separator below	افزودن جداکننده در پایین
+SHADERS	شیدرها
+WINDOWS	پنجره‌ها
+PLAYLISTS	فهرست‌های پخش
+LIVE SOUND	صدای زنده
+LIVE PICTURE	تصویر زنده
+TEST SIGNALS	سیگنال‌های آزمایشی
+Browser / URL	مرورگر / URL
+Shader (.fs)...	شیدر (.fs)...
+TEXT AND TIMERS	متن و زمان‌سنج‌ها
+move to deck...	جابه‌جایی به دک...
+Mic / line input	میکروفون / ورودی خط
+SYNTHS AND VOICE	سینتی‌سایزرها و صدا
+split notes into	تقسیم یادداشت‌ها به
+CUES THAT DO THINGS	کیوهایی که کاری می‌کنند
+still of this frame	تصویر ثابت از این فریم
+2A03 Synth (the NES sound chip)	سینتی‌سایزر 2A03 (تراشه صدای NES)
+MIDI Cue (sends a message on GO)	کیو MIDI (با GO پیام می‌فرستد)
+Target Cue (acts on another cue)	کیو هدف (روی کیو دیگری عمل می‌کند)
+reset to one window per playlist	بازنشانی به یک پنجره برای هر فهرست پخش
+Fade Cue (ramps a level over time)	کیو محو شدن (سطح را در طول زمان تغییر می‌دهد)
+Script Cue (runs Deckboy commands)	کیو اسکریپت (فرمان‌های Deckboy را اجرا می‌کند)
+Network Cue (OSC / UDP / TCP on GO)	کیو شبکه (OSC / UDP / TCP با GO)
+Tracker Step (fires decks together)	گام ردیاب (دک‌ها را با هم اجرا می‌کند)
+Timecode Cue (start / stop / jam LTC)	کیو تایم‌کد (شروع / توقف / همگام‌سازی LTC)
+DMX Cue (lights by fixture or channel)	کیو DMX (نور بر اساس دستگاه یا کانال)
+Memo Cue (a note in the running order)	کیو یادداشت (یادداشتی در ترتیب اجرا)
+Stage Timer (a countdown for the stage)	زمان‌سنج صحنه (یک شمارش معکوس برای صحنه)
+MediaMTX Stream (from the router's list)	استریم MediaMTX (از فهرست روتر)
+no monitor device set (Settings > Audio)	دستگاه مانیتور تنظیم نشده (تنظیمات > صدا)
+Browse media... (add without the file dialog)	مرور رسانه... (افزودن بدون پنجره فایل)
+Test Tone (line-up, pink noise, channel walk)	تون آزمایشی (تنظیم سطح، نویز صورتی، پیمایش کانال‌ها)

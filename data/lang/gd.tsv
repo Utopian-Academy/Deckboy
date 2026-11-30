@@ -5571,3 +5571,44 @@ fly: the stick moves the picture	fly: gluaisidh am maide an dealbh
 FLY: nothing on air in this playlist	FLY: dad air an adhar san liosta seo
 Gamepads and flight sticks run the desk	Bidh padaichean-geama is maidean-itealaich a' ruith an deasga
 None connected. Pair a gamepad or plug in a stick.	Chan eil gin ceangailte. Paidhrich pada-geama no cuir maide a-steach.
+ready-made	deiseil mu thràth
+my own (in the map)	mo chuid fhèin (sa mhapa)
+ungroup	sgaoil am buidheann
+fold group	paisg am buidheann
+make group	dèan buidheann
+open group	fosgail am buidheann
+add delay after...	cuir dàil ris às dèidh...
+add delay before...	cuir dàil ris ro...
+add separator above	cuir sgaradair ris gu h-àrd
+add separator below	cuir sgaradair ris gu h-ìosal
+SHADERS	SGÀILEADAIREAN
+WINDOWS	UINNEAGAN
+PLAYLISTS	LIOSTAICHEAN
+LIVE SOUND	FUAIM BEÒ
+LIVE PICTURE	DEALBH BEÒ
+TEST SIGNALS	COMHARRAN DEUCHAINN
+Browser / URL	Brabhsair / URL
+Shader (.fs)...	Sgàileadair (.fs)...
+TEXT AND TIMERS	TEACSA IS UAIREADAIREAN
+move to deck...	gluais gu deck...
+Mic / line input	Micreofon / ion-chur loidhne
+SYNTHS AND VOICE	SINTEASAIDHEARAN IS GUTH
+split notes into	sgolt nòtaichean gu
+CUES THAT DO THINGS	CUES A NÌ RUDAN
+still of this frame	dealbh dhen frèam seo
+2A03 Synth (the NES sound chip)	Sinteasaidhear 2A03 (sliseag fuaime an NES)
+MIDI Cue (sends a message on GO)	Cue MIDI (cuiridh e teachdaireachd air GO)
+Target Cue (acts on another cue)	Cue targaid (obraichidh e air cue eile)
+reset to one window per playlist	ath-shuidhich gu aon uinneag do gach liosta
+Fade Cue (ramps a level over time)	Cue fad (atharraichidh e ìre thar ùine)
+Script Cue (runs Deckboy commands)	Cue sgriobt (ruithidh e àitheantan Deckboy)
+Network Cue (OSC / UDP / TCP on GO)	Cue lìonra (OSC / UDP / TCP air GO)
+Tracker Step (fires decks together)	Ceum lorgair (loisgidh e decks còmhla)
+Timecode Cue (start / stop / jam LTC)	Cue còd-ama (tòisich / stad / sioncronaich LTC)
+DMX Cue (lights by fixture or channel)	Cue DMX (solais a rèir inneal no seanail)
+Memo Cue (a note in the running order)	Cue meòrachan (nòta san òrdugh ruith)
+Stage Timer (a countdown for the stage)	Uaireadair àrd-ùrlair (cunntadh sìos airson an àrd-ùrlair)
+MediaMTX Stream (from the router's list)	Sruth MediaMTX (bho liosta an rùtair)
+no monitor device set (Settings > Audio)	cha deach uidheam sgrùdaidh a shuidheachadh (Roghainnean > Fuaim)
+Browse media... (add without the file dialog)	Brabhsaich meadhanan... (cuir ris gun chòmhradh nam faidhlichean)
+Test Tone (line-up, pink noise, channel walk)	Tòna deuchainn (co-thaobhadh, fuaim phinc, cuairt nan seanail)

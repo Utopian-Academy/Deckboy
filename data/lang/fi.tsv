@@ -5574,3 +5574,44 @@ fly: the stick moves the picture	fly: sauva liikuttaa kuvaa
 FLY: nothing on air in this playlist	FLY: tässä soittolistassa ei mitään lähetyksessä
 Gamepads and flight sticks run the desk	Peliohjaimet ja lentosauvat ohjaavat pöytää
 None connected. Pair a gamepad or plug in a stick.	Ei yhtään yhdistettynä. Pariuta peliohjain tai kytke sauva.
+ready-made	valmis
+my own (in the map)	oma (kartassa)
+ungroup	pura ryhmä
+fold group	taita ryhmä
+make group	luo ryhmä
+open group	avaa ryhmä
+add delay after...	lisää viive jälkeen...
+add delay before...	lisää viive ennen...
+add separator above	lisää erotin yläpuolelle
+add separator below	lisää erotin alapuolelle
+SHADERS	VARJOSTIMET
+WINDOWS	IKKUNAT
+PLAYLISTS	SOITTOLISTAT
+LIVE SOUND	SUORA ÄÄNI
+LIVE PICTURE	SUORA KUVA
+TEST SIGNALS	TESTISIGNAALIT
+Browser / URL	Selain / URL
+Shader (.fs)...	Varjostin (.fs)...
+TEXT AND TIMERS	TEKSTI JA AJASTIMET
+move to deck...	siirrä deckiin...
+Mic / line input	Mikrofoni / linjatulo
+SYNTHS AND VOICE	SYNAT JA ÄÄNI
+split notes into	jaa muistiinpanot osiin
+CUES THAT DO THINGS	CUET JOTKA TEKEVÄT JOTAIN
+still of this frame	pysäytyskuva tästä ruudusta
+2A03 Synth (the NES sound chip)	2A03-syna (NES:n äänipiiri)
+MIDI Cue (sends a message on GO)	MIDI-cue (lähettää viestin GO:lla)
+Target Cue (acts on another cue)	Kohde-cue (vaikuttaa toiseen cueen)
+reset to one window per playlist	nollaa: yksi ikkuna per soittolista
+Fade Cue (ramps a level over time)	Häivytys-cue (muuttaa tasoa ajan kuluessa)
+Script Cue (runs Deckboy commands)	Skripti-cue (ajaa Deckboy-komentoja)
+Network Cue (OSC / UDP / TCP on GO)	Verkko-cue (OSC / UDP / TCP GO:lla)
+Tracker Step (fires decks together)	Seuranta-askel (laukaisee deckit yhtä aikaa)
+Timecode Cue (start / stop / jam LTC)	Aikakoodi-cue (aloita / seis / tahdista LTC)
+DMX Cue (lights by fixture or channel)	DMX-cue (valot valaisimen tai kanavan mukaan)
+Memo Cue (a note in the running order)	Muistio-cue (muistiinpano ajojärjestyksessä)
+Stage Timer (a countdown for the stage)	Lavan ajastin (lähtölaskenta lavalle)
+MediaMTX Stream (from the router's list)	MediaMTX-lähetys (reitittimen listalta)
+no monitor device set (Settings > Audio)	kuuntelulaitetta ei ole asetettu (Asetukset > Ääni)
+Browse media... (add without the file dialog)	Selaa medioita... (lisää ilman tiedostoikkunaa)
+Test Tone (line-up, pink noise, channel walk)	Testiääni (linjaus, vaaleanpunakohina, kanavakierros)

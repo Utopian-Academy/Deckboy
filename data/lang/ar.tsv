@@ -5588,3 +5588,44 @@ fly: the stick moves the picture	fly: العصا تحرّك الصورة
 FLY: nothing on air in this playlist	FLY: لا شيء على الهواء في قائمة التشغيل هذه
 Gamepads and flight sticks run the desk	أذرع الألعاب وعصي الطيران تدير الطاولة
 None connected. Pair a gamepad or plug in a stick.	لا شيء متصل. أقرن ذراع ألعاب أو وصّل عصا.
+ready-made	جاهزة
+my own (in the map)	خاصتي (في الخريطة)
+ungroup	فك المجموعة
+fold group	طي المجموعة
+make group	إنشاء مجموعة
+open group	فتح المجموعة
+add delay after...	إضافة تأخير بعد...
+add delay before...	إضافة تأخير قبل...
+add separator above	إضافة فاصل أعلاه
+add separator below	إضافة فاصل أدناه
+SHADERS	المظلّلات
+WINDOWS	النوافذ
+PLAYLISTS	قوائم التشغيل
+LIVE SOUND	الصوت المباشر
+LIVE PICTURE	الصورة المباشرة
+TEST SIGNALS	إشارات الاختبار
+Browser / URL	متصفح / URL
+Shader (.fs)...	مظلّل (.fs)...
+TEXT AND TIMERS	النص والمؤقّتات
+move to deck...	تحريك إلى ديك...
+Mic / line input	ميكروفون / دخل خط
+SYNTHS AND VOICE	المُركِّبات والصوت
+split notes into	تقسيم الملاحظات إلى
+CUES THAT DO THINGS	إشارات تنفّذ إجراءات
+still of this frame	صورة ثابتة من هذا الإطار
+2A03 Synth (the NES sound chip)	مُركِّب 2A03 (شريحة صوت NES)
+MIDI Cue (sends a message on GO)	إشارة MIDI (إرسال رسالة عند GO)
+Target Cue (acts on another cue)	إشارة هدف (تعمل على إشارة أخرى)
+reset to one window per playlist	إعادة ضبط إلى نافذة واحدة لكل قائمة تشغيل
+Fade Cue (ramps a level over time)	إشارة تلاشي (تغيّر المستوى تدريجيًا)
+Script Cue (runs Deckboy commands)	إشارة برنامج نصي (تشغّل أوامر Deckboy)
+Network Cue (OSC / UDP / TCP on GO)	إشارة الشبكة (OSC / UDP / TCP عند GO)
+Tracker Step (fires decks together)	خطوة المتتبع (تطلق اللوحات معًا)
+Timecode Cue (start / stop / jam LTC)	إشارة الكود الزمني (بدء / إيقاف / مزامنة LTC)
+DMX Cue (lights by fixture or channel)	إشارة DMX (إضاءة حسب الجهاز أو القناة)
+Memo Cue (a note in the running order)	إشارة مذكرة (ملاحظة في ترتيب العرض)
+Stage Timer (a countdown for the stage)	مؤقّت المسرح (عدّ تنازلي للمسرح)
+MediaMTX Stream (from the router's list)	بث MediaMTX (من قائمة الموجّه)
+no monitor device set (Settings > Audio)	لم يتم تعيين جهاز المراقبة (الإعدادات > الصوت)
+Browse media... (add without the file dialog)	استعراض الوسائط... (إضافة بدون نافذة الملفات)
+Test Tone (line-up, pink noise, channel walk)	نغمة اختبار (معايرة، ضجيج وردي، تنقّل القنوات)

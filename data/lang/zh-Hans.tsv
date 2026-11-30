@@ -5574,3 +5574,44 @@ FLY: nothing on air in this playlist	FLY：此播放列表中无播出内容
 Gamepads and flight sticks run the desk	游戏手柄和飞行摇杆操控控台
 None connected. Pair a gamepad or plug in a stick.	无已连接设备。请配对游戏手柄或插入摇杆。
 CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLLERS VIRTUAL ADD <厂商> <产品> <按钮数> <轴数> <苦力帽数> [GAMEPAD]
+ready-made	现成的
+my own (in the map)	我自己的（在映射中）
+ungroup	解散组
+fold group	折叠组
+make group	创建组
+open group	打开组
+add delay after...	在此之后添加延迟...
+add delay before...	在此之前添加延迟...
+add separator above	在上方添加分隔符
+add separator below	在下方添加分隔符
+SHADERS	着色器
+WINDOWS	窗口
+PLAYLISTS	播放列表
+LIVE SOUND	直播声音
+LIVE PICTURE	直播画面
+TEST SIGNALS	测试信号
+Browser / URL	浏览器 / URL
+Shader (.fs)...	着色器 (.fs)...
+TEXT AND TIMERS	文字与计时器
+move to deck...	移到卡座...
+Mic / line input	麦克风 / 线路输入
+SYNTHS AND VOICE	合成器与音色
+split notes into	将备注分割为
+CUES THAT DO THINGS	执行操作的提示点
+still of this frame	此帧的静帧
+2A03 Synth (the NES sound chip)	2A03 合成器（NES 音效芯片）
+MIDI Cue (sends a message on GO)	MIDI 提示点（GO 时发送消息）
+Target Cue (acts on another cue)	目标提示点（作用于另一个提示点）
+reset to one window per playlist	重置为每个播放列表一个窗口
+Fade Cue (ramps a level over time)	渐变提示点（随时间渐变电平）
+Script Cue (runs Deckboy commands)	脚本提示点（执行 Deckboy 命令）
+Network Cue (OSC / UDP / TCP on GO)	网络提示点（GO 时发送 OSC / UDP / TCP）
+Tracker Step (fires decks together)	追踪器步进（同时触发多个卡座）
+Timecode Cue (start / stop / jam LTC)	时间码提示点（开始 / 停止 / 同步 LTC）
+DMX Cue (lights by fixture or channel)	DMX 提示点（按灯具或通道控制灯光）
+Memo Cue (a note in the running order)	备忘提示点（演出顺序中的一条备注）
+Stage Timer (a countdown for the stage)	舞台计时器（为舞台倒计时）
+MediaMTX Stream (from the router's list)	MediaMTX 推流（从路由器列表）
+no monitor device set (Settings > Audio)	未设置监听设备（设置 > 音频）
+Browse media... (add without the file dialog)	浏览媒体...（无需文件对话框即可添加）
+Test Tone (line-up, pink noise, channel walk)	测试音调（校准、粉红噪声、逐声道）

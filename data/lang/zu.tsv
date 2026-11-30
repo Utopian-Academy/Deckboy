@@ -5564,3 +5564,44 @@ FLY: nothing on air in this playlist	FLY: akukho lutho emoyeni kulolu hlu
 Gamepads and flight sticks run the desk	Ama-gamepad nezinduku zendiza zisebenzisa ideski
 None connected. Pair a gamepad or plug in a stick.	Akukho okuxhunyiwe. Bheqa i-gamepad noma ufake induku.
 CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLLERS VIRTUAL ADD <umenzi> <umkhiqizo> <izinkinobho> <ama-eksisi> <ama-hat> [GAMEPAD]
+ready-made	osekulungile
+my own (in the map)	okwami (emephini)
+ungroup	hlakaza iqembu
+fold group	goqa iqembu
+make group	yenza iqembu
+open group	vula iqembu
+add delay after...	engeza ukulibazisa ngemuva...
+add delay before...	engeza ukulibazisa ngaphambi...
+add separator above	engeza isehlukanisi ngenhla
+add separator below	engeza isehlukanisi ngezansi
+SHADERS	IZITHUNZI
+WINDOWS	AMAWINDI
+PLAYLISTS	IZINHLU
+LIVE SOUND	UMSINDO BUKHOMA
+LIVE PICTURE	ISITHOMBE BUKHOMA
+TEST SIGNALS	IZIGNALI ZOKUHLOLA
+Browser / URL	Isiphequluli / URL
+Shader (.fs)...	Isithunzi (.fs)...
+TEXT AND TIMERS	UMBHALO NAMAWASHI
+move to deck...	hambisa ku-deck...
+Mic / line input	Imakrofoni / okokufaka komugqa
+SYNTHS AND VOICE	AMA-SYNTH NEZWI
+split notes into	hlukanisa amanothi abe
+CUES THAT DO THINGS	AMA-CUE ENZA IZINTO
+still of this frame	isithombe salolu hlaka
+2A03 Synth (the NES sound chip)	I-synth ye-2A03 (ishiphu yomsindo ye-NES)
+MIDI Cue (sends a message on GO)	I-cue ye-MIDI (ithumela umlayezo ku-GO)
+Target Cue (acts on another cue)	I-cue Okuqondiwe (isebenza kwenye i-cue)
+reset to one window per playlist	setha kabusha ibe yiwindi elilodwa ohlwini ngalunye
+Fade Cue (ramps a level over time)	I-cue yokufiphaza (ishintsha izinga ngokuhamba kwesikhathi)
+Script Cue (runs Deckboy commands)	I-cue yesikripthi (igijimisa imiyalo ye-Deckboy)
+Network Cue (OSC / UDP / TCP on GO)	I-cue yenethiwekhi (OSC / UDP / TCP ku-GO)
+Tracker Step (fires decks together)	Isinyathelo somlandeleli (siqalisa ama-deck ndawonye)
+Timecode Cue (start / stop / jam LTC)	I-cue yekhodi yesikhathi (qala / misa / vumelanisa LTC)
+DMX Cue (lights by fixture or channel)	I-cue ye-DMX (izibani ngesibani noma ngesiteshi)
+Memo Cue (a note in the running order)	I-cue yenothi (inothi ekuhlelekeni kombukiso)
+Stage Timer (a countdown for the stage)	Iwashi lasesiteji (ukubala phansi kwesiteji)
+MediaMTX Stream (from the router's list)	Ukusakaza kwe-MediaMTX (kusuka ohlwini lwe-router)
+no monitor device set (Settings > Audio)	ayikho idivayisi yokulalela esethiwe (Izilungiselelo > Umsindo)
+Browse media... (add without the file dialog)	Phequlula imidiya... (engeza ngaphandle kwebhokisi lamafayela)
+Test Tone (line-up, pink noise, channel walk)	Ithoni yokuhlola (ukulinganisa, umsindo ophinki, ukuhamba kweziteshi)

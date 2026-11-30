@@ -5575,3 +5575,44 @@ fly: the stick moves the picture	fly: دەستەکە وێنەکە دەجووڵێ
 FLY: nothing on air in this playlist	FLY: هیچ لە پەخش نییە لەم لیستی لێدانە
 Gamepads and flight sticks run the desk	گەیمپاد و دەستەی فڕین مێز بەڕێوە دەبەن
 None connected. Pair a gamepad or plug in a stick.	هیچ پەیوەست نییە. گەیمپادێک جووت بکە یان دەستەیەک بخەرە ناو.
+ready-made	ئامادەکراو
+my own (in the map)	هی خۆم (لە ناو نەخشەکە)
+ungroup	هەڵوەشاندنەوەی گرووپ
+fold group	چەمانەوەی گرووپ
+make group	دروستکردنی گرووپ
+open group	کردنەوەی گرووپ
+add delay after...	زیادکردنی دواخستن دوای...
+add delay before...	زیادکردنی دواخستن پێش...
+add separator above	زیادکردنی جیاکەرەوە لە سەرەوە
+add separator below	زیادکردنی جیاکەرەوە لە خوارەوە
+SHADERS	شەیدەرەکان
+WINDOWS	پەنجەرەکان
+PLAYLISTS	لیستەکانی لێدان
+LIVE SOUND	دەنگی ڕاستەوخۆ
+LIVE PICTURE	وێنەی ڕاستەوخۆ
+TEST SIGNALS	سیگناڵەکانی تاقیکردنەوە
+Browser / URL	وێبگەڕ / URL
+Shader (.fs)...	شەیدەر (.fs)...
+TEXT AND TIMERS	دەق و کاتژمێرەکان
+move to deck...	جوڵاندن بۆ دێک...
+Mic / line input	مایکرۆفۆن / تێخستنی هێڵ
+SYNTHS AND VOICE	سینثەکان و دەنگ
+split notes into	دابەشکردنی تێبینیەکان بۆ
+CUES THAT DO THINGS	ئەو کیوانەی کار دەکەن
+still of this frame	وێنەی جێگیری ئەم چوارچێوەیە
+2A03 Synth (the NES sound chip)	سینثی 2A03 (چیپی دەنگی NES)
+MIDI Cue (sends a message on GO)	کیوی MIDI (پەیامێک دەنێرێت لەکاتی GO)
+Target Cue (acts on another cue)	کیوی ئامانج (کار لەسەر کیویەکی تر دەکات)
+reset to one window per playlist	ڕێکخستنەوە بۆ یەک پەنجەرە بۆ هەر لیستێکی لێدان
+Fade Cue (ramps a level over time)	کیوی کاڵبوونەوە (ئاستێک بەرەبەرە دەگۆڕێت)
+Script Cue (runs Deckboy commands)	کیوی سکریپت (فەرمانەکانی Deckboy کار پێدەکات)
+Network Cue (OSC / UDP / TCP on GO)	کیوی تۆڕ (OSC / UDP / TCP لەکاتی GO)
+Tracker Step (fires decks together)	هەنگاوی بەدواداچوو (دێکەکان پێکەوە دەخاتە کار)
+Timecode Cue (start / stop / jam LTC)	کیوی کۆدی کات (دەستپێکردن / وەستاندن / هاوکاتکردنی LTC)
+DMX Cue (lights by fixture or channel)	کیوی DMX (ڕووناککردنەوە بەپێی ڕووناکی یان کەناڵ)
+Memo Cue (a note in the running order)	کیوی یادداشت (تێبینییەک لە ڕیزبەندی نمایشدا)
+Stage Timer (a countdown for the stage)	کاتژمێری شانۆ (ژماردنی پێچەوانە بۆ شانۆ)
+MediaMTX Stream (from the router's list)	پەخشی MediaMTX (لە لیستی ڕاوتەرەکەوە)
+no monitor device set (Settings > Audio)	هیچ ئامێری چاودێری دانەنراوە (ڕێکخستنەکان > دەنگ)
+Browse media... (add without the file dialog)	گەڕان لە میدیا... (زیادکردن بەبێ پەنجەرەی فایل)
+Test Tone (line-up, pink noise, channel walk)	تۆنی تاقیکردنەوە (ڕێکخستن، ژاوەژاوی پەمەیی، گەڕان بە کەناڵەکان)

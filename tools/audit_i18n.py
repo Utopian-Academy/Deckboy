@@ -225,6 +225,10 @@ OPTION_PAIRS = (
 )
 
 
+CONTEXT_ITEM = re.compile(r'contextItems_\.(?:push_back|emplace_back)\(\s*\{\s*([^{};]*?),\s*\{')
+LITERAL_IN_EXPR = re.compile(r'"((?:[^"\\]|\\.)*)"')
+
+
 # Pairs that are not menu rows: a glyph set written as byte escapes, an
 # expression for the code editor, an ffmpeg flag or filter. And main.cpp's
 # command-line options, whose help goes to the console and is never drawn:
@@ -253,6 +257,21 @@ def option_labels():
                     for m in pattern.finditer(text):
                         s = m.group(1)
                         if TOKENISH.match(s) or FORMATTY.search(s) or not is_prose(s):
+                            continue
+                        if not_a_label(s):
+                            continue
+                        found.setdefault(s, rel)
+                # A right-click menu's items: the label is the first thing in
+                # the brace, a literal or `cond ? "a" : "b"`, indented with
+                # spaces that translate() keeps and looks past. Found
+                # 2026-11-29: "make group", "ungroup", the row-picture and the
+                # separator items were in no catalogue, and the gate was quiet.
+                for m in CONTEXT_ITEM.finditer(text):
+                    for lit in LITERAL_IN_EXPR.finditer(m.group(1)):
+                        s = lit.group(1).strip()
+                        if s.startswith("* "):
+                            s = s[2:].strip()
+                        if not s or TOKENISH.match(s) or FORMATTY.search(s) or not is_prose(s):
                             continue
                         if not_a_label(s):
                             continue

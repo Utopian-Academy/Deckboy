@@ -5588,3 +5588,44 @@ FLY: nothing on air in this playlist	FLY: ⵡⴰⵍⵓ ⵖ ⵜⵓⴼⴼⵖⴰ �
 Gamepads and flight sticks run the desk	ⵉⵎⵙⴼⵔⴽⵏ ⵏ ⵓⵔⴰⵔ ⴷ ⵉⵄⴽⴽⴰⵣⵏ ⵏ ⵓⴼⵓⴳ ⴰⵔ ⵙⵙⵍⴽⴰⵎⵏ ⵜⴰⴼⵉⵍⵓⵜ
 None connected. Pair a gamepad or plug in a stick.	ⵡⴰⵍⵓ ⵉⵜⵜⵓⵇⵇⵏⵏ. ⵙⵎⵢⵓⴳⴰ ⴰⵎⵙⴼⵔⴽ ⵏ ⵓⵔⴰⵔ ⵏⵖ ⵙⴽⵛⵎ ⴰⵄⴽⴽⴰⵣ.
 CONTROLLERS VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD]	CONTROLLERS VIRTUAL ADD <ⴰⵎⵙⵏⵓⵔⴰⵢ> <ⴰⴼⴰⵔⵙ> <ⵜⵉⵇⴼⴰⵍⵉⵏ> <ⵉⴳⵍⵍⵓⵙⵏ> <hat> [GAMEPAD]
+ready-made	ⵉⵡⵊⴷ
+my own (in the map)	ⵉⵏⵓ (ⵖ ⵜⴳⵔⵜⵉⵍⵜ)
+ungroup	ⴽⴽⵙ ⴰⴳⵔⴰⵡ
+fold group	ⴹⴹⴼ ⴰⴳⵔⴰⵡ
+make group	ⵙⴽⵔ ⴰⴳⵔⴰⵡ
+open group	ⵕⵥⵎ ⴰⴳⵔⴰⵡ
+add delay after...	ⵔⵏⵓ ⴰⵎⴰⵣⵓⵣ ⴷⴼⴼⵉⵔ...
+add delay before...	ⵔⵏⵓ ⴰⵎⴰⵣⵓⵣ ⴷⴰⵜ...
+add separator above	ⵔⵏⵓ ⴰⵙⴱⴹⴰⵢ ⵖ ⵓⴼⴰⵍⵍⴰ
+add separator below	ⵔⵏⵓ ⴰⵙⴱⴹⴰⵢ ⵖ ⵡⴰⴷⴷⴰⵢ
+SHADERS	ⵉⵎⵙⵉⵖⵏ
+WINDOWS	ⵉⵙⵓⵜⵎⴰ
+PLAYLISTS	ⵜⵉⴱⴷⴰⵔⵉⵏ
+LIVE SOUND	ⵉⵎⵙⵍⵉ ⵙ ⵜⵓⴷⵔⵜ
+LIVE PICTURE	ⵜⴰⵡⵍⴰⴼⵜ ⵙ ⵜⵓⴷⵔⵜ
+TEST SIGNALS	ⵉⵙⵎⵍⵏ ⵏ ⵓⵔⵎ
+Browser / URL	ⴰⵙⵙⴰⵔⴰ / URL
+Shader (.fs)...	ⴰⵎⵙⵉⵖ (.fs)...
+TEXT AND TIMERS	ⴰⴹⵕⵉⵚ ⴷ ⵉⵙⵎⵣⴰⵢⵏ
+move to deck...	ⵙⵎⵓⵜⵜⵉ ⵖⵔ deck...
+Mic / line input	ⴰⵎⵉⴽⵔⵓ / ⴰⵙⵏⴽⵛⵎ ⵏ ⵉⵣⵉⵔⵉ
+SYNTHS AND VOICE	ⵉⵙⵎⵓⵏⵏ ⴷ ⵜⵖⵓⵛⵜ
+split notes into	ⴱⴹⵓ ⵜⵉⵣⵎⵉⵍⵉⵏ ⵖⵔ
+CUES THAT DO THINGS	ⵉⵙⵎⴽⵜⵉⵢⵏ ⵉⵙⴽⴰⵔⵏ ⵜⵉⵖⴰⵡⵙⵉⵡⵉⵏ
+still of this frame	ⵜⴰⵡⵍⴰⴼⵜ ⵏ ⵜⵡⵍⴰⴼⵜ ⴰ
+2A03 Synth (the NES sound chip)	ⴰⵙⵎⵓⵏ 2A03 (ⵜⴰⵔⵓⵙⵉⵜ ⵏ ⵉⵎⵙⵍⵉ ⵏ NES)
+MIDI Cue (sends a message on GO)	ⴰⵙⵎⴽⵜⵉ MIDI (ⵉⵜⵜⴰⵣⵏ ⵜⵓⵣⵉⵏⵜ ⴳ GO)
+Target Cue (acts on another cue)	ⴰⵙⵎⴽⵜⵉ ⵏ ⵓⵏⵉⵛⵛⴰ (ⵉⵙⴽⴰⵔ ⴼ ⵢⴰⵏ ⵓⵙⵎⴽⵜⵉ ⵢⴰⴹⵏ)
+reset to one window per playlist	ⵙⵙⵓⵖⵍ ⵖⵔ ⵢⴰⵏ ⵓⵙⴰⵜⵎ ⵉ ⴽⵓ ⵜⴰⴱⴷⴰⵔⵜ
+Fade Cue (ramps a level over time)	ⴰⵙⵎⴽⵜⵉ ⵏ ⵓⵙⴼⵙⵉ (ⵉⵙⵏⴼⴰⵍ ⴰⵙⵡⵉⵔ ⵙ ⵓⵣⵎⵣ)
+Script Cue (runs Deckboy commands)	ⴰⵙⵎⴽⵜⵉ ⵏ ⵓⵙⴽⵔⵉⴱⵜ (ⵉⵙⵙⵡⵓⵔⵓ ⵜⵉⵏⴰⴹⵉⵏ ⵏ Deckboy)
+Network Cue (OSC / UDP / TCP on GO)	ⴰⵙⵎⴽⵜⵉ ⵏ ⵓⵥⵟⵟⴰ (OSC / UDP / TCP ⴳ GO)
+Tracker Step (fires decks together)	ⵜⴰⵙⵙⵔⴰⵡⵜ ⵏ ⵓⵎⴹⴼⴰⵔ (ⵜⵙⵙⵏⵜⴰⵢ deck ⵙ ⵜⵉⵎⵓⵏⵉ)
+Timecode Cue (start / stop / jam LTC)	ⴰⵙⵎⴽⵜⵉ ⵏ ⵜⵏⴳⴰⵍⵜ ⵏ ⵓⴽⵓⴷ (ⴱⴷⵓ / ⵃⴱⵙ / ⵙⵎⵙⴰⵙⴰ LTC)
+DMX Cue (lights by fixture or channel)	ⴰⵙⵎⴽⵜⵉ DMX (ⵜⵉⴼⴰⵡⵉⵏ ⵙ ⵓⴼⴰⵔⵉⵙ ⵏⵖ ⵙ ⵓⴱⴰⴷⵓ)
+Memo Cue (a note in the running order)	ⴰⵙⵎⴽⵜⵉ ⵏ ⵜⵣⵎⵉⵍⵜ (ⵜⴰⵣⵎⵉⵍⵜ ⴳ ⵓⵙⵎⵎⵉⵥⵍ ⵏ ⵓⵙⴷⴷⵓ)
+Stage Timer (a countdown for the stage)	ⴰⵙⵎⵣⴰⵢ ⵏ ⵓⵙⴰⵢⵙ (ⴰⵙⵉⴹⵏ ⵙ ⵜⴷⴼⵔⵉⵜ ⵉ ⵓⵙⴰⵢⵙ)
+MediaMTX Stream (from the router's list)	ⴰⵙⵓⴷⴷⵎ MediaMTX (ⵣⵖ ⵜⴱⴷⴰⵔⵜ ⵏ ⵓⵎⵙⵉⵔⵉ)
+no monitor device set (Settings > Audio)	ⵓⵔ ⵉⵍⵍⵉ ⵓⵍⵍⴰⵍ ⵏ ⵓⵎⵙⵎⵏ (ⵜⵉⵙⵖⴰⵍ > ⵉⵎⵙⵍⵉ)
+Browse media... (add without the file dialog)	ⵙⵙⴰⵔⴰ ⴰⵍⵍⴰⵍⵏ... (ⵔⵏⵓ ⴱⵍⴰ ⴰⵙⴰⵜⵎ ⵏ ⵉⴼⵓⵢⵍⴰ)
+Test Tone (line-up, pink noise, channel walk)	ⴰⵎⵙⵍⵉ ⵏ ⵓⵔⵎ (ⴰⵙⵎⵙⴰⵙⴰ, ⴰⵙⵖⵔⵓ ⴰⵡⴰⵔⴷⵉ, ⴰⵎⵓⵔⵔⵓ ⵅⴼ ⵉⴱⵓⴷⴰ)

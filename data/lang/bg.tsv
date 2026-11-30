@@ -5574,3 +5574,44 @@ fly: the stick moves the picture	fly: лостът движи картината
 FLY: nothing on air in this playlist	FLY: нищо в ефир в този плейлист
 Gamepads and flight sticks run the desk	Геймпадове и джойстици управляват пулта
 None connected. Pair a gamepad or plug in a stick.	Няма свързани. Сдвоете геймпад или включете джойстик.
+ready-made	готови
+my own (in the map)	моя (в картата)
+ungroup	разгрупирай
+fold group	сгъни групата
+make group	създай група
+open group	отвори групата
+add delay after...	добави закъснение след...
+add delay before...	добави закъснение преди...
+add separator above	добави разделител отгоре
+add separator below	добави разделител отдолу
+SHADERS	ШЕЙДЪРИ
+WINDOWS	ПРОЗОРЦИ
+PLAYLISTS	СПИСЪЦИ
+LIVE SOUND	ЗВУК НА ЖИВО
+LIVE PICTURE	КАРТИНА НА ЖИВО
+TEST SIGNALS	ТЕСТОВИ СИГНАЛИ
+Browser / URL	Браузър / URL
+Shader (.fs)...	Шейдър (.fs)...
+TEXT AND TIMERS	ТЕКСТ И ТАЙМЕРИ
+move to deck...	премести в дек...
+Mic / line input	Микрофон / линеен вход
+SYNTHS AND VOICE	СИНТОВЕ И ГЛАС
+split notes into	раздели бележки на
+CUES THAT DO THINGS	КЮТА, КОИТО ДЕЙСТВАТ
+still of this frame	стоп кадър от този кадър
+2A03 Synth (the NES sound chip)	Синт 2A03 (звуковият чип на NES)
+MIDI Cue (sends a message on GO)	MIDI кю (праща съобщение при GO)
+Target Cue (acts on another cue)	Кю за цел (действа върху друго кю)
+reset to one window per playlist	нулирай до един прозорец на плейлист
+Fade Cue (ramps a level over time)	Кю за преливане (плавно променя ниво)
+Script Cue (runs Deckboy commands)	Кю за скрипт (изпълнява команди на Deckboy)
+Network Cue (OSC / UDP / TCP on GO)	Мрежово кю (OSC / UDP / TCP при GO)
+Tracker Step (fires decks together)	Стъпка на тракера (пуска пултове заедно)
+Timecode Cue (start / stop / jam LTC)	Кю за тайм код (старт / стоп / синхронизирай LTC)
+DMX Cue (lights by fixture or channel)	DMX кю (светлини по уред или канал)
+Memo Cue (a note in the running order)	Кю бележка (бележка в реда на изпълнение)
+Stage Timer (a countdown for the stage)	Сценичен таймер (обратно броене за сцената)
+MediaMTX Stream (from the router's list)	MediaMTX излъчване (от списъка на рутера)
+no monitor device set (Settings > Audio)	няма зададено устройство за прослушване (Настройки > Звук)
+Browse media... (add without the file dialog)	Преглед на медия... (добавяне без файлов диалог)
+Test Tone (line-up, pink noise, channel walk)	Тестов тон (калибриране, розов шум, обхождане на канали)

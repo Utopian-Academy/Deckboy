@@ -5567,3 +5567,44 @@ fly: the stick moves the picture	fly: ο μοχλός κινεί την εικό
 FLY: nothing on air in this playlist	FLY: τίποτα στον αέρα σε αυτό το playlist
 Gamepads and flight sticks run the desk	Gamepad και joystick πτήσης χειρίζονται την κονσόλα
 None connected. Pair a gamepad or plug in a stick.	Κανένα συνδεδεμένο. Αντιστοιχίστε ένα gamepad ή συνδέστε ένα joystick.
+ready-made	έτοιμοι
+my own (in the map)	δική μου (στον χάρτη)
+ungroup	κατάργηση ομάδας
+fold group	δίπλωση ομάδας
+make group	δημιουργία ομάδας
+open group	άνοιγμα ομάδας
+add delay after...	προσθήκη καθυστέρησης μετά...
+add delay before...	προσθήκη καθυστέρησης πριν...
+add separator above	προσθήκη διαχωριστικού πάνω
+add separator below	προσθήκη διαχωριστικού κάτω
+SHADERS	ΣΚΙΑΣΤΕΣ
+WINDOWS	ΠΑΡΑΘΥΡΑ
+PLAYLISTS	ΛΙΣΤΕΣ
+LIVE SOUND	ΖΩΝΤΑΝΟΣ ΗΧΟΣ
+LIVE PICTURE	ΖΩΝΤΑΝΗ ΕΙΚΟΝΑ
+TEST SIGNALS	ΣΗΜΑΤΑ ΔΟΚΙΜΗΣ
+Browser / URL	Περιηγητής / URL
+Shader (.fs)...	Σκιαστής (.fs)...
+TEXT AND TIMERS	ΚΕΙΜΕΝΟ ΚΑΙ ΧΡΟΝΟΜΕΤΡΑ
+move to deck...	μετακίνηση σε deck...
+Mic / line input	Μικρόφωνο / είσοδος γραμμής
+SYNTHS AND VOICE	ΣΥΝΘ ΚΑΙ ΦΩΝΗ
+split notes into	διαίρεση σημειώσεων σε
+CUES THAT DO THINGS	CUE ΠΟΥ ΕΚΤΕΛΟΥΝ ΕΝΕΡΓΕΙΕΣ
+still of this frame	ακίνητη εικόνα αυτού του καρέ
+2A03 Synth (the NES sound chip)	Συνθ 2A03 (το ηχητικό τσιπ του NES)
+MIDI Cue (sends a message on GO)	Cue MIDI (στέλνει μήνυμα στο GO)
+Target Cue (acts on another cue)	Cue στόχου (δρα σε άλλο cue)
+reset to one window per playlist	επαναφορά σε ένα παράθυρο ανά λίστα
+Fade Cue (ramps a level over time)	Cue σβησίματος (μεταβάλλει μια στάθμη στον χρόνο)
+Script Cue (runs Deckboy commands)	Cue σεναρίου (εκτελεί εντολές Deckboy)
+Network Cue (OSC / UDP / TCP on GO)	Cue δικτύου (OSC / UDP / TCP στο GO)
+Tracker Step (fires decks together)	Βήμα TRACKER (πυροδοτεί κονσόλες μαζί)
+Timecode Cue (start / stop / jam LTC)	Cue χρονοκώδικα (έναρξη / στοπ / συγχρονισμός LTC)
+DMX Cue (lights by fixture or channel)	Cue DMX (φώτα ανά φωτιστικό ή κανάλι)
+Memo Cue (a note in the running order)	Cue σημειώματος (μια σημείωση στη σειρά εκτέλεσης)
+Stage Timer (a countdown for the stage)	Χρονόμετρο σκηνής (αντίστροφη μέτρηση για τη σκηνή)
+MediaMTX Stream (from the router's list)	Μετάδοση MediaMTX (από τη λίστα του δρομολογητή)
+no monitor device set (Settings > Audio)	δεν έχει οριστεί συσκευή ακρόασης (Ρυθμίσεις > Ήχος)
+Browse media... (add without the file dialog)	Περιήγηση μέσων... (προσθήκη χωρίς διάλογο αρχείων)
+Test Tone (line-up, pink noise, channel walk)	Τόνος δοκιμής (ευθυγράμμιση, ροζ θόρυβος, διέλευση καναλιών)

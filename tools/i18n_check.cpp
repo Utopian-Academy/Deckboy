@@ -75,6 +75,9 @@ int main() {
   expect("Source: C:\\shows\\recordings", "SRC: C:\\shows\\recordings");
   // Columns keep their spacing.
   expect("Deck 1  to Out 1", "DECK-1  TO-OUT-1");
+  // A right-click menu indents its items with two spaces: the indent stays,
+  // the words are looked up.
+  expect("  Apply", "  APPLIQUER");
   expect("Deck 3   |   to Out 2", "DECK-3   |   TO-OUT-2");
   // A name and its qualifier, now through the other rules as well.
   expect("Full White (motion)", "BLANC (MOUVEMENT)");
