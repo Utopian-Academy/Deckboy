@@ -5608,3 +5608,32 @@ MediaMTX Stream (from the router's list)	Μετάδοση MediaMTX (από τη 
 no monitor device set (Settings > Audio)	δεν έχει οριστεί συσκευή ακρόασης (Ρυθμίσεις > Ήχος)
 Browse media... (add without the file dialog)	Περιήγηση μέσων... (προσθήκη χωρίς διάλογο αρχείων)
 Test Tone (line-up, pink noise, channel walk)	Τόνος δοκιμής (ευθυγράμμιση, ροζ θόρυβος, διέλευση καναλιών)
+Profile	Προφίλ
+Keys for	Πλήκτρα για
+{1}: no key	{1}: χωρίς πλήκτρο
+Its new name.	Το νέο του όνομα.
+New key profile	Νέο προφίλ πλήκτρων
+cannot read {1}	αδυναμία ανάγνωσης {1}
+cannot write {1}	αδυναμία εγγραφής {1}
+keys saved to {1}	τα πλήκτρα αποθηκεύτηκαν στο {1}
+Rename key profile	Μετονομασία προφίλ πλήκτρων
+Factory cannot be deleted	Το Factory δεν διαγράφεται
+no shortcuts in that file	καμία συντόμευση σε αυτό το αρχείο
+{1}: the factory keys again	{1}: ξανά τα πλήκτρα του Factory
+Factory keys are in use already	Τα πλήκτρα του Factory ήδη χρησιμοποιούνται
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: το πλήκτρο είναι 1 ή 2
+key profile {1} added and in use	το προφίλ πλήκτρων {1} προστέθηκε και είναι σε χρήση
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: το Esc μένει ως έχει
+Click a key, then press the new one	Κάνε κλικ σε πλήκτρο, μετά πάτα το νέο
+A name for a copy of the keys in use.	Όνομα για αντίγραφο των πλήκτρων σε χρήση.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <ενέργεια> <1|2> <πλήκτρο|NONE>
+key profile: a new, unused name, please	προφίλ πλήκτρων: ένα νέο, αχρησιμοποίητο όνομα, παρακαλώ
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: το Factory κρατά το όνομά του
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: ένα νέο, αχρησιμοποίητο όνομα, παρακαλώ
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: το Factory δεν διαγράφεται
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: το Factory είναι ήδη Factory
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: ένα νέο, αχρησιμοποίητο όνομα, παρακαλώ
+Factory keeps its name: NEW makes a copy to name	Το Factory κρατά το όνομά του: το ΝΕΟ φτιάχνει αντίγραφο για ονομασία
+Esc, text fields and frame steps keep their keys.	Το Esc, τα πεδία κειμένου και τα βήματα καρέ κρατούν τα πλήκτρα τους.
+A key another action has moves to the new one. UNDO puts it back.	Πλήκτρο άλλης ενέργειας μεταφέρεται στη νέα. Η ΑΝΑΙΡΕΣΗ το επαναφέρει.
+press the new key for "{1}" (Esc: no change, click again: no key)	πάτα το νέο πλήκτρο για «{1}» (Esc: καμία αλλαγή, νέο κλικ: χωρίς πλήκτρο)

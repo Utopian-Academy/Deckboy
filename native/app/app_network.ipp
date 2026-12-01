@@ -3756,6 +3756,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "one output per cue: CUEOUTPUT [ALL | <output>] - the selected cue plays there only; the others keep what they had\n"
         "game controllers: CONTROLLERS [LIST] | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD] | VIRTUAL BUTTON|AXIS|HAT <i> <value> | VIRTUAL REMOVE\n"
         "fly the picture: FLY ON|OFF|TOGGLE | X|Y|TURN <-1..1> (moves the picture on air while on; OFF puts it back)\n"
+        "keyboard shortcuts: SHORTCUTS SHOW|HIDE|TOGGLE (the sheet) | LIST | PROFILE [<name>|FACTORY] | SET <action> <1|2> <key|NONE> (a key another action has moves) | NEW <name> | RENAME <name> | DELETE | RESET | EXPORT <file> | IMPORT <file>\n"
         "row pictures: CUEPICTURE [STATUS] | AUTO | FILE <path> | FRAME | ROWS [ON|OFF] - the selected cue's own picture, or the automatic one\n"
         "group cues: CUEGROUP [STATUS] | MAKE [<first> <last>] (else the selection) | UNGROUP | MODE SEQUENCE|LAYERS|MOSAIC|TIMELINE|MULTIOUT | LAYOUT GRID|2UP|7030|QUAD | START <seconds> (a cue in a TIMELINE group) | FOLD | OPEN\n"
         "swirl: SWIRL [STATUS] | SPEED <0-3> | TWIST <0-4> | PIXELS <64-960> | COLOUR <0-1>\n"

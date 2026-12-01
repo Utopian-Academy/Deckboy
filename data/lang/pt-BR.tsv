@@ -5570,3 +5570,32 @@ MediaMTX Stream (from the router's list)	Transmissão MediaMTX (da lista do rote
 no monitor device set (Settings > Audio)	nenhum dispositivo de escuta definido (Ajustes > Áudio)
 Browse media... (add without the file dialog)	Procurar mídia... (adicionar sem a janela de arquivos)
 Test Tone (line-up, pink noise, channel walk)	Tom de teste (alinhamento, ruído rosa, varredura de canais)
+Profile	Perfil
+Keys for	Teclas para
+{1}: no key	{1}: sem tecla
+Its new name.	O novo nome.
+New key profile	Novo perfil de teclas
+cannot read {1}	não foi possível ler {1}
+cannot write {1}	não foi possível gravar {1}
+keys saved to {1}	teclas salvas em {1}
+Rename key profile	Renomear perfil de teclas
+Factory cannot be deleted	O perfil Fábrica não pode ser apagado
+no shortcuts in that file	nenhum atalho nesse arquivo
+{1}: the factory keys again	{1}: teclas de fábrica de novo
+Factory keys are in use already	As teclas de fábrica já estão em uso
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: a tecla é 1 ou 2
+key profile {1} added and in use	perfil de teclas {1} adicionado e em uso
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc fica como está
+Click a key, then press the new one	Clique em uma tecla e aperte a nova
+A name for a copy of the keys in use.	Um nome para uma cópia das teclas em uso.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <ação> <1|2> <tecla|NONE>
+key profile: a new, unused name, please	perfil de teclas: um nome novo, não usado, por favor
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: Fábrica mantém o nome
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: um nome novo, não usado, por favor
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: o perfil Fábrica não pode ser apagado
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: Fábrica já é Fábrica
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: um nome novo, não usado, por favor
+Factory keeps its name: NEW makes a copy to name	Fábrica mantém o nome: NOVO cria uma cópia para nomear
+Esc, text fields and frame steps keep their keys.	Esc, campos de texto e passos de quadro mantêm suas teclas.
+A key another action has moves to the new one. UNDO puts it back.	Uma tecla de outra ação passa para a nova. DESFAZER a devolve.
+press the new key for "{1}" (Esc: no change, click again: no key)	aperte a nova tecla para "{1}" (Esc: sem alteração, clique de novo: sem tecla)

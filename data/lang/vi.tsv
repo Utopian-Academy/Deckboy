@@ -5599,3 +5599,31 @@ MediaMTX Stream (from the router's list)	STREAM MediaMTX (từ danh sách của 
 no monitor device set (Settings > Audio)	chưa đặt thiết bị nghe kiểm (Cài đặt > Âm thanh)
 Browse media... (add without the file dialog)	Duyệt nội dung... (thêm không qua hộp thoại tệp)
 Test Tone (line-up, pink noise, channel walk)	Âm thử (căn mức, nhiễu hồng, lần lượt từng kênh)
+Profile	Hồ sơ
+Keys for	Phím cho
+{1}: no key	{1}: không có phím
+Its new name.	Tên mới của nó.
+New key profile	Hồ sơ phím mới
+cannot read {1}	không đọc được {1}
+cannot write {1}	không ghi được {1}
+keys saved to {1}	đã lưu phím vào {1}
+Rename key profile	Đổi tên hồ sơ phím
+Factory cannot be deleted	Không thể xóa Gốc
+no shortcuts in that file	tệp đó không có phím tắt
+{1}: the factory keys again	{1}: dùng lại phím gốc
+Factory keys are in use already	Đang dùng phím Gốc rồi
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: phím là 1 hoặc 2
+key profile {1} added and in use	đã thêm hồ sơ phím {1} và đang dùng
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc giữ nguyên
+Click a key, then press the new one	Bấm một phím, rồi nhấn phím mới
+A name for a copy of the keys in use.	Tên cho bản sao của các phím đang dùng.
+key profile: a new, unused name, please	hồ sơ phím: hãy dùng tên mới, chưa dùng
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: Gốc giữ nguyên tên
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: hãy dùng tên mới, chưa dùng
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: không thể xóa Gốc
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: Gốc vẫn đang là Gốc
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: hãy dùng tên mới, chưa dùng
+Factory keeps its name: NEW makes a copy to name	Gốc giữ nguyên tên: MỚI tạo bản sao để đặt tên
+Esc, text fields and frame steps keep their keys.	Esc, ô chữ và bước khung hình giữ nguyên phím.
+A key another action has moves to the new one. UNDO puts it back.	Phím đang thuộc hành động khác sẽ chuyển sang chỗ mới. HOÀN TÁC trả lại.
+press the new key for "{1}" (Esc: no change, click again: no key)	nhấn phím mới cho "{1}" (Esc: không đổi, bấm lại: không có phím)

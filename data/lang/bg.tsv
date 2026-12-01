@@ -5615,3 +5615,32 @@ MediaMTX Stream (from the router's list)	MediaMTX излъчване (от сп�
 no monitor device set (Settings > Audio)	няма зададено устройство за прослушване (Настройки > Звук)
 Browse media... (add without the file dialog)	Преглед на медия... (добавяне без файлов диалог)
 Test Tone (line-up, pink noise, channel walk)	Тестов тон (калибриране, розов шум, обхождане на канали)
+Profile	Профил
+Keys for	Клавиши за
+{1}: no key	{1}: без клавиш
+Its new name.	Новото му име.
+New key profile	Нов профил на клавишите
+cannot read {1}	{1} не може да се прочете
+cannot write {1}	{1} не може да се запише
+keys saved to {1}	клавишите са запазени в {1}
+Rename key profile	Преименуване на профил на клавишите
+Factory cannot be deleted	Factory не може да се изтрие
+no shortcuts in that file	във файла няма клавишни комбинации
+{1}: the factory keys again	{1}: отново клавишите на Factory
+Factory keys are in use already	Клавишите на Factory вече се ползват
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: клавишът е 1 или 2
+key profile {1} added and in use	профилът на клавишите {1} е добавен и активен
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc остава непроменен
+Click a key, then press the new one	Щракни клавиш, после натисни новия
+A name for a copy of the keys in use.	Име за копие на текущите клавиши.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <действие> <1|2> <клавиш|NONE>
+key profile: a new, unused name, please	профил на клавишите: ново, незаето име, моля
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: Factory запазва името си
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: ново, незаето име, моля
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: Factory не може да се изтрие
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: Factory вече е Factory
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: ново, незаето име, моля
+Factory keeps its name: NEW makes a copy to name	Factory запазва името си: НОВ прави копие, което да наименуваш
+Esc, text fields and frame steps keep their keys.	Esc, текстовите полета и стъпките по кадър запазват клавишите си.
+A key another action has moves to the new one. UNDO puts it back.	Клавиш, зает от друго действие, минава към новото. ОТМЕНИ го връща.
+press the new key for "{1}" (Esc: no change, click again: no key)	натисни новия клавиш за „{1}“ (Esc: без промяна, щракни пак: без клавиш)

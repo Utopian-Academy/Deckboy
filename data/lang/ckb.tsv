@@ -5616,3 +5616,32 @@ MediaMTX Stream (from the router's list)	پەخشی MediaMTX (لە لیستی ڕ
 no monitor device set (Settings > Audio)	هیچ ئامێری چاودێری دانەنراوە (ڕێکخستنەکان > دەنگ)
 Browse media... (add without the file dialog)	گەڕان لە میدیا... (زیادکردن بەبێ پەنجەرەی فایل)
 Test Tone (line-up, pink noise, channel walk)	تۆنی تاقیکردنەوە (ڕێکخستن، ژاوەژاوی پەمەیی، گەڕان بە کەناڵەکان)
+Profile	پرۆفایل
+Keys for	کلیلەکان بۆ
+{1}: no key	{1}: بێ کلیل
+Its new name.	ناوە نوێیەکەی.
+New key profile	پرۆفایلی کلیلی نوێ
+cannot read {1}	ناتوانرێت {1} بخوێنرێتەوە
+cannot write {1}	ناتوانرێت {1} بنووسرێت
+keys saved to {1}	کلیلەکان لە {1} پاشەکەوت کران
+Rename key profile	ناوگۆڕینی پرۆفایلی کلیل
+Factory cannot be deleted	Factory ناسڕدرێتەوە
+no shortcuts in that file	هیچ کورتەڕێیەک لەو فایلەدا نییە
+{1}: the factory keys again	{1}: دووبارە کلیلەکانی Factory
+Factory keys are in use already	کلیلەکانی Factory پێشتر بەکاردێن
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: کلیلەکە 1 یان 2یە
+key profile {1} added and in use	پرۆفایلی کلیل {1} زیادکرا و لە بەکارهێنانەدایە
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc وەک خۆی دەمێنێتەوە
+Click a key, then press the new one	کلیک لە کلیلێک بکە، پاشان کلیلە نوێیەکە دابگرە
+A name for a copy of the keys in use.	ناوێک بۆ لەبەرگیراوەیەکی کلیلە بەکارهاتووەکان.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <کردار> <1|2> <کلیل|NONE>
+key profile: a new, unused name, please	پرۆفایلی کلیل: تکایە ناوێکی نوێ و بەکارنەهاتوو
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: Factory ناوەکەی خۆی دەهێڵێتەوە
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: تکایە ناوێکی نوێ و بەکارنەهاتوو
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: Factory ناسڕدرێتەوە
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: Factory هەر Factoryیە
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: تکایە ناوێکی نوێ و بەکارنەهاتوو
+Factory keeps its name: NEW makes a copy to name	Factory ناوەکەی دەهێڵێتەوە: نوێ لەبەرگیراوەیەک دروست دەکات بۆ ناونان
+Esc, text fields and frame steps keep their keys.	Esc، خانەکانی دەق و هەنگاوەکانی چوارچێوە کلیلەکانی خۆیان دەهێڵنەوە.
+A key another action has moves to the new one. UNDO puts it back.	کلیلێک کە هی کردارێکی ترە دەچێتە سەر نوێیەکە. گەڕانەوە دەیگەڕێنێتەوە.
+press the new key for "{1}" (Esc: no change, click again: no key)	کلیلە نوێیەکە بۆ «{1}» دابگرە (Esc: بێ گۆڕان، دووبارە کلیک: بێ کلیل)

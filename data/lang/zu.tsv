@@ -5605,3 +5605,31 @@ MediaMTX Stream (from the router's list)	Ukusakaza kwe-MediaMTX (kusuka ohlwini 
 no monitor device set (Settings > Audio)	ayikho idivayisi yokulalela esethiwe (Izilungiselelo > Umsindo)
 Browse media... (add without the file dialog)	Phequlula imidiya... (engeza ngaphandle kwebhokisi lamafayela)
 Test Tone (line-up, pink noise, channel walk)	Ithoni yokuhlola (ukulinganisa, umsindo ophinki, ukuhamba kweziteshi)
+Profile	Iphrofayili
+Keys for	Okhiye be-
+{1}: no key	{1}: ayikho inkinobho
+Its new name.	Igama layo elisha.
+New key profile	Iphrofayili entsha yezinkinobho
+cannot read {1}	ayikwazi ukufunda {1}
+cannot write {1}	ayikwazi ukubhala {1}
+keys saved to {1}	izinkinobho zigcinwe ku-{1}
+Rename key profile	Shintsha igama lephrofayili yezinkinobho
+Factory cannot be deleted	Okwasefekthri akunakususwa
+no shortcuts in that file	azikho izinqamuleli kulelo fayela
+{1}: the factory keys again	{1}: izinkinobho zasefekthri futhi
+Factory keys are in use already	Okwasefekthri sekuyasetshenziswa kakade
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: inkinobho ingu-1 noma 2
+key profile {1} added and in use	iphrofayili yezinkinobho {1} yengeziwe futhi iyasetshenziswa
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc ihlala injalo
+Click a key, then press the new one	Chofoza inkinobho, bese ucindezela entsha
+A name for a copy of the keys in use.	Igama lekhophi yezinkinobho ezisetshenziswayo.
+key profile: a new, unused name, please	iphrofayili yezinkinobho: sicela igama elisha elingasetshenziswanga
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: Okwasefekthri kugcina igama lakho
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: sicela igama elisha elingasetshenziswanga
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: Okwasefekthri akunakususwa
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: Okwasefekthri sekuvele kungokwasefekthri
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: sicela igama elisha elingasetshenziswanga
+Factory keeps its name: NEW makes a copy to name	Okwasefekthri kugcina igama lakho: OKUSHA kwenza ikhophi ongayiqamba
+Esc, text fields and frame steps keep their keys.	Esc, izinkambu zombhalo nezinyathelo zohlaka kuhlala nezinkinobho zakho.
+A key another action has moves to the new one. UNDO puts it back.	Inkinobho yesinye isenzo ithuthela kokusha. HLEHLISA iyayibuyisela.
+press the new key for "{1}" (Esc: no change, click again: no key)	cindezela inkinobho entsha ye-"{1}" (Esc: akushintshi, chofoza futhi: ayikho inkinobho)

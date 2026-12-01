@@ -5619,3 +5619,32 @@ MediaMTX Stream (from the router's list)	MediaMTXストリーム（ルーター�
 no monitor device set (Settings > Audio)	モニターデバイス未設定（設定 > オーディオ）
 Browse media... (add without the file dialog)	メディアを参照...（ファイルダイアログなしで追加）
 Test Tone (line-up, pink noise, channel walk)	テストトーン（ラインアップ、ピンクノイズ、チャンネルウォーク）
+Profile	プロファイル
+Keys for	キーの対象
+{1}: no key	{1}: キーなし
+Its new name.	新しい名前。
+New key profile	新規キープロファイル
+cannot read {1}	{1} を読み込めません
+cannot write {1}	{1} を書き込めません
+keys saved to {1}	キーを {1} に保存しました
+Rename key profile	キープロファイルの名前変更
+Factory cannot be deleted	初期設定は削除できません
+no shortcuts in that file	そのファイルにショートカットはありません
+{1}: the factory keys again	{1}: 初期設定のキーに戻しました
+Factory keys are in use already	初期設定のキーはすでに使用中です
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: キーは1か2
+key profile {1} added and in use	キープロファイル {1} を追加して使用中
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc は変更できません
+Click a key, then press the new one	キーをクリックし、新しいキーを押す
+A name for a copy of the keys in use.	使用中のキーのコピーの名前。
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <操作> <1|2> <キー|NONE>
+key profile: a new, unused name, please	キープロファイル: 未使用の新しい名前にしてください
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: 初期設定の名前は変更できません
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: 未使用の新しい名前にしてください
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: 初期設定は削除できません
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: 初期設定はすでに初期設定です
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: 未使用の新しい名前にしてください
+Factory keeps its name: NEW makes a copy to name	初期設定の名前は変更できません: 新規で名前を付けるコピーを作成
+Esc, text fields and frame steps keep their keys.	Esc、テキスト欄、フレームのステップはキーが固定です。
+A key another action has moves to the new one. UNDO puts it back.	他の操作のキーは新しい方へ移ります。元に戻すで戻せます。
+press the new key for "{1}" (Esc: no change, click again: no key)	「{1}」の新しいキーを押す（Esc: 変更なし、再クリック: キーなし）

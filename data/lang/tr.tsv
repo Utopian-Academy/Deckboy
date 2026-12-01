@@ -5609,3 +5609,32 @@ MediaMTX Stream (from the router's list)	MediaMTX Yayını (yönlendiricinin lis
 no monitor device set (Settings > Audio)	dinleme aygıtı ayarlanmadı (Ayarlar > Ses)
 Browse media... (add without the file dialog)	Ortama göz at... (dosya penceresi olmadan ekle)
 Test Tone (line-up, pink noise, channel walk)	Test Tonu (hizalama, pembe gürültü, kanal turu)
+Profile	Profil
+Keys for	Tuşlar:
+{1}: no key	{1}: tuş yok
+Its new name.	Yeni adı.
+New key profile	Yeni tuş profili
+cannot read {1}	{1} okunamıyor
+cannot write {1}	{1} yazılamıyor
+keys saved to {1}	tuşlar kaydedildi: {1}
+Rename key profile	Tuş profilini yeniden adlandır
+Factory cannot be deleted	Fabrika silinemez
+no shortcuts in that file	bu dosyada kısayol yok
+{1}: the factory keys again	{1}: yine fabrika tuşları
+Factory keys are in use already	Fabrika tuşları zaten kullanımda
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: tuş 1 veya 2 olmalı
+key profile {1} added and in use	tuş profili {1} eklendi ve kullanımda
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc olduğu gibi kalır
+Click a key, then press the new one	Bir tuşa tıkla, sonra yenisine bas
+A name for a copy of the keys in use.	Kullanımdaki tuşların kopyası için bir ad.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <eylem> <1|2> <tuş|NONE>
+key profile: a new, unused name, please	tuş profili: lütfen yeni, kullanılmayan bir ad
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: Fabrika adını korur
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: lütfen yeni, kullanılmayan bir ad
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: Fabrika silinemez
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: Fabrika zaten Fabrika
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: lütfen yeni, kullanılmayan bir ad
+Factory keeps its name: NEW makes a copy to name	Fabrika adını korur: YENİ, adlandırılacak bir kopya oluşturur
+Esc, text fields and frame steps keep their keys.	Esc, metin alanları ve kare adımları tuşlarını korur.
+A key another action has moves to the new one. UNDO puts it back.	Başka eylemin tuşu yenisine geçer. GERİ AL onu geri getirir.
+press the new key for "{1}" (Esc: no change, click again: no key)	"{1}" için yeni tuşa bas (Esc: değişiklik yok, tekrar tıkla: tuş yok)

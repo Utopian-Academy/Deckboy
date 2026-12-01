@@ -2113,3 +2113,183 @@ pap-AW	Browser / URL
 pl	Shader (.fs)...
 pt-BR	SHADERS
 pt-BR	Shader (.fs)...
+ar	Esc
+ar	Bksp
+ar	PgDn
+ar	PgUp
+ar	Num Enter
+bg	Esc
+bg	Bksp
+bg	PgDn
+bg	PgUp
+bg	Num Enter
+ckb	Esc
+ckb	Bksp
+ckb	PgDn
+ckb	PgUp
+ckb	Num Enter
+da	Esc
+da	Bksp
+da	PgDn
+da	PgUp
+da	Num Enter
+de	Esc
+de	Bksp
+de	PgDn
+de	PgUp
+de	Num Enter
+el	Esc
+el	Bksp
+el	PgDn
+el	PgUp
+el	Num Enter
+es-CU	Esc
+es-CU	Bksp
+es-CU	PgDn
+es-CU	PgUp
+es-CU	Num Enter
+es	Esc
+es	Bksp
+es	PgDn
+es	PgUp
+es	Num Enter
+fa	Esc
+fa	Bksp
+fa	PgDn
+fa	PgUp
+fa	Num Enter
+fi	Esc
+fi	Bksp
+fi	PgDn
+fi	PgUp
+fi	Num Enter
+fr	Esc
+fr	Bksp
+fr	PgDn
+fr	PgUp
+fr	Num Enter
+gd	Esc
+gd	Bksp
+gd	PgDn
+gd	PgUp
+gd	Num Enter
+haw	Esc
+haw	Bksp
+haw	PgDn
+haw	PgUp
+haw	Num Enter
+hi	Esc
+hi	Bksp
+hi	PgDn
+hi	PgUp
+hi	Num Enter
+is	Esc
+is	Bksp
+is	PgDn
+is	PgUp
+is	Num Enter
+it	Esc
+it	Bksp
+it	PgDn
+it	PgUp
+it	Num Enter
+ja	Esc
+ja	Bksp
+ja	PgDn
+ja	PgUp
+ja	Num Enter
+kab	Esc
+kab	Bksp
+kab	PgDn
+kab	PgUp
+kab	Num Enter
+kmr	Esc
+kmr	Bksp
+kmr	PgDn
+kmr	PgUp
+kmr	Num Enter
+ko	Esc
+ko	Bksp
+ko	PgDn
+ko	PgUp
+ko	Num Enter
+lo	Esc
+lo	Bksp
+lo	PgDn
+lo	PgUp
+lo	Num Enter
+lum	Esc
+lum	Bksp
+lum	PgDn
+lum	PgUp
+lum	Num Enter
+nl	Esc
+nl	Bksp
+nl	PgDn
+nl	PgUp
+nl	Num Enter
+lt	Esc
+lt	Bksp
+lt	PgDn
+lt	PgUp
+lt	Num Enter
+pap-AW	Esc
+pap-AW	Bksp
+pap-AW	PgDn
+pap-AW	PgUp
+pap-AW	Num Enter
+pl	Esc
+pl	Bksp
+pl	PgDn
+pl	PgUp
+pl	Num Enter
+pt-BR	Esc
+pt-BR	Bksp
+pt-BR	PgDn
+pt-BR	PgUp
+pt-BR	Num Enter
+ru	Esc
+ru	Bksp
+ru	PgDn
+ru	PgUp
+ru	Num Enter
+tr	Esc
+tr	Bksp
+tr	PgDn
+tr	PgUp
+tr	Num Enter
+uk	Esc
+uk	Bksp
+uk	PgDn
+uk	PgUp
+uk	Num Enter
+vi	Esc
+vi	Bksp
+vi	PgDn
+vi	PgUp
+vi	Num Enter
+vi	SHORTCUTS SET <action> <1|2> <key|NONE>
+zgh	Esc
+zgh	Bksp
+zgh	PgDn
+zgh	PgUp
+zgh	Num Enter
+zgh	SHORTCUTS SET <action> <1|2> <key|NONE>
+zh-Hans	Esc
+zh-Hans	Bksp
+zh-Hans	PgDn
+zh-Hans	PgUp
+zh-Hans	Num Enter
+zh-Hans	SHORTCUTS SET <action> <1|2> <key|NONE>
+zh-Hant	Esc
+zh-Hant	Bksp
+zh-Hant	PgDn
+zh-Hant	PgUp
+zh-Hant	Num Enter
+zh-Hant	SHORTCUTS SET <action> <1|2> <key|NONE>
+zu	Esc
+zu	Bksp
+zu	PgDn
+zu	PgUp
+zu	Num Enter
+zu	SHORTCUTS SET <action> <1|2> <key|NONE>

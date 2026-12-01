@@ -5610,3 +5610,32 @@ MediaMTX Stream (from the router's list)	Weşana MediaMTX (ji lîsteya routerê)
 no monitor device set (Settings > Audio)	amûra çavdêriyê nehatiye danîn (Mîheng > Deng)
 Browse media... (add without the file dialog)	Medyayê bigere... (bêyî diyaloga pelê lê zêde bike)
 Test Tone (line-up, pink noise, channel walk)	Tona testê (rêzkirin, şawişa pembe, gera kanalan)
+Profile	Profîl
+Keys for	Kilît ji bo
+{1}: no key	{1}: bişkok tune
+Its new name.	Navê wê yê nû.
+New key profile	Profîla nû ya bişkokan
+cannot read {1}	{1} nayê xwendin
+cannot write {1}	{1} nayê nivîsandin
+keys saved to {1}	bişkok di {1} de hatin tomarkirin
+Rename key profile	Navê profîla bişkokan biguhere
+Factory cannot be deleted	Fabrîka nayê jêbirin
+no shortcuts in that file	di wî pelî de tu kurtebir tune
+{1}: the factory keys again	{1}: dîsa bişkokên Fabrîkayê
+Factory keys are in use already	Bişkokên Fabrîkayê jixwe têne bikaranîn
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: bişkok 1 an 2 ye
+key profile {1} added and in use	profîla bişkokan {1} hat zêdekirin û tê bikaranîn
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc wekî xwe dimîne
+Click a key, then press the new one	Bişkokekê bitikîne, paşê ya nû bitikîne
+A name for a copy of the keys in use.	Navek ji bo kopiyeke bişkokên ku têne bikaranîn.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <çalakî> <1|2> <bişkok|NONE>
+key profile: a new, unused name, please	profîla bişkokan: ji kerema xwe navekî nû û nebikaranî
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: Fabrîka navê xwe diparêze
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: ji kerema xwe navekî nû û nebikaranî
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: Fabrîka nayê jêbirin
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: Fabrîka jixwe Fabrîka ye
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: ji kerema xwe navekî nû û nebikaranî
+Factory keeps its name: NEW makes a copy to name	Fabrîka navê xwe diparêze: NÛ kopiyekê çêdike ku tu nav lê bikî
+Esc, text fields and frame steps keep their keys.	Esc, qadên nivîsê û gavên çarçoveyê bişkokên xwe diparêzin.
+A key another action has moves to the new one. UNDO puts it back.	Bişkoka çalakiyeke din derbasî ya nû dibe. VEGERÎNE wê paş vedigerîne.
+press the new key for "{1}" (Esc: no change, click again: no key)	ji bo "{1}" bişkoka nû bitikîne (Esc: tu guhertin tune, dîsa bitikîne: bişkok tune)

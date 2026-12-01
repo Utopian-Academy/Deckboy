@@ -641,6 +641,12 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_controllers.py --exe ./build/Deckboy
 
+      # Editable keyboard shortcuts: keys pressed through the KEY verb, a key
+      # that moves, UNDO, the moved panic key, export / import, a restart.
+      - name: Keyboard shortcuts
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_shortcuts.py --exe ./build/Deckboy
+
       # Removing playlist 2 of 4 while all play: only it stops, the others
       # carry on (playheads, names, the output on playlist 4, a recording's
       # sound with no gap), and UNDO/REDO do the same.
@@ -1889,6 +1895,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "row pictures failed" }
           python tools/check_controllers.py --exe build/Release/Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "game controllers failed" }
+          python tools/check_shortcuts.py --exe build/Release/Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "keyboard shortcuts failed" }
           python tools/check_mini_pads.py --exe build/Release/deckboy-mini.exe
           if ($LASTEXITCODE -ne 0) { throw "Mini game controllers failed" }
           python tools/check_audio_patch.py --exe build\Release\Deckboy.exe

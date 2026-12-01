@@ -1193,6 +1193,12 @@
           failRemoteCommand("TRIGGER KEY: F1-F10, F12, NUM0-NUM9 or OFF");
           return;
         }
+        if (!off) {
+          // A shortcut on this key moves to the cue, as learning it does.
+          const int n = std::atoi(k.c_str() + (k[0] == 'F' ? 1 : 3));
+          takeShortcutKeyForCue(k[0] == 'F' ? (n == 12 ? SDLK_F12 : static_cast<SDL_Keycode>(SDLK_F1 + n - 1))
+                                            : (n == 0 ? SDLK_KP_0 : static_cast<SDL_Keycode>(SDLK_KP_1 + n - 1)));
+        }
         cue->triggerHotkey = off ? std::string() : k;
       } else if (sub == "MIDI" && !arg.empty()) {
         const int note = off ? -1 : std::atoi(arg.c_str());
@@ -10961,6 +10967,9 @@
       return;
     }
     if (command == "SHORTCUTS" || command == "KEYS") {
+      if (handleShortcutsRemote(parts)) {
+        return;
+      }
       const std::string sub = parts.size() < 2 ? std::string("TOGGLE") : toUpper(parts[1]);
       if (sub != "SHOW" && sub != "HIDE" && sub != "TOGGLE") {
         failRemoteCommand("SHORTCUTS: expected show|hide|toggle, got " + parts[1]);

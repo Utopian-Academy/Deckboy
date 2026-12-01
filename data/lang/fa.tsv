@@ -5631,3 +5631,32 @@ MediaMTX Stream (from the router's list)	استریم MediaMTX (از فهرست 
 no monitor device set (Settings > Audio)	دستگاه مانیتور تنظیم نشده (تنظیمات > صدا)
 Browse media... (add without the file dialog)	مرور رسانه... (افزودن بدون پنجره فایل)
 Test Tone (line-up, pink noise, channel walk)	تون آزمایشی (تنظیم سطح، نویز صورتی، پیمایش کانال‌ها)
+Profile	نمایه
+Keys for	کلیدهای
+{1}: no key	{1}: بدون کلید
+Its new name.	نام تازه‌اش.
+New key profile	نمایهٔ کلید جدید
+cannot read {1}	خواندن {1} ممکن نیست
+cannot write {1}	نوشتن {1} ممکن نیست
+keys saved to {1}	کلیدها در {1} ذخیره شد
+Rename key profile	تغییر نام نمایهٔ کلید
+Factory cannot be deleted	کارخانه قابل حذف نیست
+no shortcuts in that file	هیچ میان‌بری در آن فایل نیست
+{1}: the factory keys again	{1}: دوباره کلیدهای کارخانه
+Factory keys are in use already	کلیدهای کارخانه از قبل در حال استفاده‌اند
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: کلید 1 یا 2 است
+key profile {1} added and in use	نمایهٔ کلید {1} افزوده شد و در حال استفاده است
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc همان‌طور می‌ماند
+Click a key, then press the new one	روی یک کلید کلیک کن، سپس کلید جدید را فشار بده
+A name for a copy of the keys in use.	نامی برای کپی کلیدهای در حال استفاده.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <عمل> <1|2> <کلید|NONE>
+key profile: a new, unused name, please	نمایهٔ کلید: لطفاً نامی تازه و استفاده‌نشده
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: کارخانه نامش را نگه می‌دارد
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: لطفاً نامی تازه و استفاده‌نشده
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: کارخانه قابل حذف نیست
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: کارخانه از قبل کارخانه است
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: لطفاً نامی تازه و استفاده‌نشده
+Factory keeps its name: NEW makes a copy to name	کارخانه نامش را نگه می‌دارد: جدید یک کپی برای نام‌گذاری می‌سازد
+Esc, text fields and frame steps keep their keys.	Esc، فیلدهای متن و گام‌های فریم کلیدهایشان را نگه می‌دارند.
+A key another action has moves to the new one. UNDO puts it back.	کلیدی که مال عمل دیگری است به عمل جدید منتقل می‌شود. واگرد آن را برمی‌گرداند.
+press the new key for "{1}" (Esc: no change, click again: no key)	کلید جدید را برای «{1}» فشار دهید (Esc: بدون تغییر، کلیک دوباره: بدون کلید)

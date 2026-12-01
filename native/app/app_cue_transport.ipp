@@ -9110,6 +9110,7 @@
         for (Cue& cue : deck.cues) {
           if (cue.id == learning) {
             pushUndoSnapshot();
+            takeShortcutKeyForCue(key);   // a shortcut on this key moves to the cue
             cue.triggerHotkey = name;
             markProjectDirty();
             triggerToast("hotkey " + name + ": " + cue.name);

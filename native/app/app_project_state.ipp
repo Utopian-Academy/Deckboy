@@ -2680,9 +2680,17 @@
       return;
     }
     const Project live = project_;
+    // THE KEYBOARD SHORTCUTS ARE THE ONE DESK SETTING AN UNDO TAKES BACK
+    // (James 2026-11-30: a key that moved to another action, "UNDO puts it
+    // back"). Every change to them pushes its own step (app_shortcuts.ipp),
+    // so the step's keys are the keys before that change.
+    std::string keyProfile = restored.keyProfile;
+    std::string keyProfiles = restored.keyProfiles;
     holdDeskSettings();
     project_ = std::move(restored);
     overlayDeskSettings();   // an undo is a show edit; the desk stays as it is
+    project_.keyProfile = std::move(keyProfile);
+    project_.keyProfiles = std::move(keyProfiles);
     keepLiveStateAcrossRestore(live);
     syncRuntimesAfterSnapshotRestore();
     markProjectDirty();

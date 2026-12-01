@@ -5580,3 +5580,32 @@ MediaMTX Stream (from the router's list)	Kahe MediaMTX (mai ka papa helu o ke al
 no monitor device set (Settings > Audio)	ʻaʻohe mea nānā i hoʻonoho ʻia (Kā hoʻonohonoho > Leo)
 Browse media... (add without the file dialog)	Kele i ka pāpaho... (hoʻohui me ka ʻole o ka puka aniani faila)
 Test Tone (line-up, pink noise, channel walk)	Leo kani hoʻāʻo (hoʻoponopono, halulu ʻākala, hele kahawai)
+Profile	Hoʻonohonoho
+Keys for	Nā pihi no
+{1}: no key	{1}: ʻaʻohe kī
+Its new name.	Kona inoa hou.
+New key profile	Hoʻonohonoho kī hou
+cannot read {1}	ʻaʻole hiki ke heluhelu i {1}
+cannot write {1}	ʻaʻole hiki ke kākau i {1}
+keys saved to {1}	ua mālama ʻia nā kī i {1}
+Rename key profile	Hoʻololi inoa o ka hoʻonohonoho kī
+Factory cannot be deleted	ʻAʻole hiki ke holoi ʻia ʻo Kumu
+no shortcuts in that file	ʻaʻohe ala pōkole ma kēlā waihona
+{1}: the factory keys again	{1}: hoʻi i nā kī Kumu
+Factory keys are in use already	Ke hoʻohana ʻia nei nā kī Kumu
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: he 1 a i ʻole 2 ke kī
+key profile {1} added and in use	ua hoʻohui ʻia ka hoʻonohonoho kī {1} a ke hoʻohana ʻia nei
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: noho mau ʻo Esc
+Click a key, then press the new one	Kaomi i kekahi kī, a laila kaomi i ka mea hou
+A name for a copy of the keys in use.	He inoa no ke kope o nā kī e hoʻohana ʻia nei.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <hana> <1|2> <kī|NONE>
+key profile: a new, unused name, please	hoʻonohonoho kī: he inoa hou i hoʻohana ʻole ʻia, e ʻoluʻolu
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: mālama ʻo Kumu i kona inoa
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: he inoa hou i hoʻohana ʻole ʻia, e ʻoluʻolu
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: ʻaʻole hiki ke holoi ʻia ʻo Kumu
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: ʻo Kumu nō ʻo Kumu
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: he inoa hou i hoʻohana ʻole ʻia, e ʻoluʻolu
+Factory keeps its name: NEW makes a copy to name	Mālama ʻo Kumu i kona inoa: hana ʻo HOU i kope e kapa inoa ai
+Esc, text fields and frame steps keep their keys.	Mālama ʻo Esc, nā kahua huaʻōlelo a me nā ʻanuʻu kiʻi i ko lākou mau kī.
+A key another action has moves to the new one. UNDO puts it back.	Inā no kekahi hana ʻē aʻe ke kī, neʻe ia i ka mea hou. Hoʻihoʻi ʻo HOʻIHOʻI iā ia.
+press the new key for "{1}" (Esc: no change, click again: no key)	kaomi i ke kī hou no "{1}" (Esc: ʻaʻohe hoʻololi, kaomi hou: ʻaʻohe kī)

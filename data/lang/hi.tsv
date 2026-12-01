@@ -5621,3 +5621,32 @@ MediaMTX Stream (from the router's list)	MediaMTX स्ट्रीम (रा�
 no monitor device set (Settings > Audio)	कोई मॉनिटर डिवाइस सेट नहीं (सेटिंग्स > ऑडियो)
 Browse media... (add without the file dialog)	मीडिया ब्राउज़ करें... (फ़ाइल डायलॉग के बिना जोड़ें)
 Test Tone (line-up, pink noise, channel walk)	टेस्ट टोन (लाइन-अप, गुलाबी नॉइज़, चैनल वॉक)
+Profile	प्रोफ़ाइल
+Keys for	कुंजियाँ इसके लिए
+{1}: no key	{1}: कोई कुंजी नहीं
+Its new name.	इसका नया नाम।
+New key profile	नई कुंजी प्रोफ़ाइल
+cannot read {1}	{1} को पढ़ा नहीं जा सका
+cannot write {1}	{1} को लिखा नहीं जा सका
+keys saved to {1}	कुंजियाँ {1} में सहेजी गईं
+Rename key profile	कुंजी प्रोफ़ाइल का नाम बदलें
+Factory cannot be deleted	फ़ैक्टरी हटाई नहीं जा सकती
+no shortcuts in that file	उस फ़ाइल में कोई शॉर्टकट नहीं
+{1}: the factory keys again	{1}: फिर से फ़ैक्टरी कुंजियाँ
+Factory keys are in use already	फ़ैक्टरी कुंजियाँ पहले से उपयोग में हैं
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: कुंजी 1 या 2 है
+key profile {1} added and in use	कुंजी प्रोफ़ाइल {1} जोड़ी गई और उपयोग में है
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc जैसा है वैसा ही रहता है
+Click a key, then press the new one	कोई कुंजी क्लिक करें, फिर नई दबाएँ
+A name for a copy of the keys in use.	उपयोग में कुंजियों की प्रतिलिपि का नाम।
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <क्रिया> <1|2> <कुंजी|NONE>
+key profile: a new, unused name, please	कुंजी प्रोफ़ाइल: कृपया नया, अप्रयुक्त नाम दें
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: फ़ैक्टरी का नाम नहीं बदलता
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: कृपया नया, अप्रयुक्त नाम दें
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: फ़ैक्टरी हटाई नहीं जा सकती
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: फ़ैक्टरी पहले से फ़ैक्टरी है
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: कृपया नया, अप्रयुक्त नाम दें
+Factory keeps its name: NEW makes a copy to name	फ़ैक्टरी का नाम नहीं बदलता: नया एक प्रतिलिपि बनाता है, उसे नाम दें
+Esc, text fields and frame steps keep their keys.	Esc, टेक्स्ट फ़ील्ड और फ़्रेम चरण अपनी कुंजियाँ रखते हैं।
+A key another action has moves to the new one. UNDO puts it back.	दूसरी क्रिया की कुंजी नई क्रिया पर चली जाती है। पूर्ववत करें उसे वापस लाता है।
+press the new key for "{1}" (Esc: no change, click again: no key)	"{1}" के लिए नई कुंजी दबाएँ (Esc: कोई बदलाव नहीं, फिर क्लिक: कोई कुंजी नहीं)

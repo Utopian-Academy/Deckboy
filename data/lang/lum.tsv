@@ -5631,3 +5631,32 @@ MediaMTX Stream (from the router's list)	MediaMTX Retaseni (mun dorwia reta)
 no monitor device set (Settings > Audio)	vaseto mirajana (Setaku > Sona)
 Browse media... (add without the file dialog)	Retamiri vekadora... (lani vaholkara)
 Test Tone (line-up, pink noise, channel walk)	Mirunasona (ranaseta, rozavasona, kanatira)
+Profile	Batseta
+Keys for	Batku go
+{1}: no key	{1}: va bata
+Its new name.	Hola novo.
+New key profile	Batseta novo
+cannot read {1}	vapel miri {1}
+cannot write {1}	va pel grai {1}
+keys saved to {1}	bataku gurito kae {1}
+Rename key profile	Seti hola batseta
+Factory cannot be deleted	Munseta vapel niri
+no shortcuts in that file	va batranaku dora se gura
+{1}: the factory keys again	{1}: munbataku novtok
+Factory keys are in use already	Munbataku pato muna
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: bata 1 alo 2
+key profile {1} added and in use	batseta {1} lano so pato
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc vaseto
+Click a key, then press the new one	Bati una bata, novtok bati bata novo
+A name for a copy of the keys in use.	Hola go vela sov bataku pato.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <patakora> <1|2> <bata|NONE>
+key profile: a new, unused name, please	batseta: hola novo so vapato
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: Munseta guri ta hola
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: hola novo so vapato
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: Munseta vapel niri
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: Munseta muna Munseta
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: hola novo so vapato
+Factory keeps its name: NEW makes a copy to name	Munseta guri ta hola: NOVA novi vela go holi
+Esc, text fields and frame steps keep their keys.	Esc, holakaraku so vekapatakaku guri ta Batku.
+A key another action has moves to the new one. UNDO puts it back.	Pato bata tiriseti go patakora nova. VASETI dopi ta.
+press the new key for "{1}" (Esc: no change, click again: no key)	bati bata novo go "{1}" (Esc: vaseto, bati novtok: va bata)

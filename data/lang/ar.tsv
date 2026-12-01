@@ -5629,3 +5629,32 @@ MediaMTX Stream (from the router's list)	بث MediaMTX (من قائمة المو
 no monitor device set (Settings > Audio)	لم يتم تعيين جهاز المراقبة (الإعدادات > الصوت)
 Browse media... (add without the file dialog)	استعراض الوسائط... (إضافة بدون نافذة الملفات)
 Test Tone (line-up, pink noise, channel walk)	نغمة اختبار (معايرة، ضجيج وردي، تنقّل القنوات)
+Profile	ملف التعريف
+Keys for	المفاتيح لـ
+{1}: no key	{1}: بلا مفتاح
+Its new name.	اسمه الجديد.
+New key profile	ملف تعريف مفاتيح جديد
+cannot read {1}	تعذّرت قراءة {1}
+cannot write {1}	تعذّرت كتابة {1}
+keys saved to {1}	حُفظت المفاتيح في {1}
+Rename key profile	إعادة تسمية ملف تعريف المفاتيح
+Factory cannot be deleted	لا يمكن حذف Factory
+no shortcuts in that file	لا اختصارات في ذلك الملف
+{1}: the factory keys again	{1}: عادت مفاتيح Factory
+Factory keys are in use already	مفاتيح Factory مستخدمة بالفعل
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: المفتاح هو 1 أو 2
+key profile {1} added and in use	أُضيف ملف تعريف المفاتيح {1} وهو قيد الاستخدام
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: يبقى Esc كما هو
+Click a key, then press the new one	انقر مفتاحًا، ثم اضغط المفتاح الجديد
+A name for a copy of the keys in use.	اسم لنسخة من المفاتيح المستخدمة.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <إجراء> <1|2> <مفتاح|NONE>
+key profile: a new, unused name, please	ملف تعريف المفاتيح: اسم جديد غير مستخدم من فضلك
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: يحتفظ Factory باسمه
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: اسم جديد غير مستخدم من فضلك
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: لا يمكن حذف Factory
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: Factory هو Factory أصلًا
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: اسم جديد غير مستخدم من فضلك
+Factory keeps its name: NEW makes a copy to name	يحتفظ Factory باسمه: جديد ينشئ نسخة لتسميتها
+Esc, text fields and frame steps keep their keys.	Esc وحقول النص وخطوات الإطار تحتفظ بمفاتيحها.
+A key another action has moves to the new one. UNDO puts it back.	مفتاح يستخدمه إجراء آخر ينتقل إلى الإجراء الجديد. تراجع يعيده.
+press the new key for "{1}" (Esc: no change, click again: no key)	اضغط المفتاح الجديد لـ «{1}» (Esc: بلا تغيير، انقر مجددًا: بلا مفتاح)

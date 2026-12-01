@@ -5572,3 +5572,32 @@ MediaMTX Stream (from the router's list)	MediaMTX-Stream (aus der Liste des Rout
 no monitor device set (Settings > Audio)	kein Monitorgerät gesetzt (Einstellungen > Audio)
 Browse media... (add without the file dialog)	Medien durchsuchen... (ohne Dateidialog hinzufügen)
 Test Tone (line-up, pink noise, channel walk)	Testton (Einmessen, Rosa Rauschen, Kanaldurchlauf)
+Profile	Profil
+Keys for	Tasten für
+{1}: no key	{1}: keine Taste
+Its new name.	Sein neuer Name.
+New key profile	Neues Tastenprofil
+cannot read {1}	{1} nicht lesbar
+cannot write {1}	{1} nicht schreibbar
+keys saved to {1}	Tasten in {1} gespeichert
+Rename key profile	Tastenprofil umbenennen
+Factory cannot be deleted	Factory kann nicht gelöscht werden
+no shortcuts in that file	keine Tastenkürzel in dieser Datei
+{1}: the factory keys again	{1}: wieder die Factory-Tasten
+Factory keys are in use already	Factory-Tasten sind schon aktiv
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: die Taste ist 1 oder 2
+key profile {1} added and in use	Tastenprofil {1} angelegt und aktiv
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc bleibt, wie es ist
+Click a key, then press the new one	Taste anklicken, dann die neue drücken
+A name for a copy of the keys in use.	Name für eine Kopie der aktiven Tasten.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <Aktion> <1|2> <Taste|NONE>
+key profile: a new, unused name, please	Tastenprofil: bitte einen neuen, freien Namen
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: Factory behält seinen Namen
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: bitte einen neuen, freien Namen
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: Factory kann nicht gelöscht werden
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: Factory ist schon Factory
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: bitte einen neuen, freien Namen
+Factory keeps its name: NEW makes a copy to name	Factory behält seinen Namen: NEU legt eine Kopie zum Benennen an
+Esc, text fields and frame steps keep their keys.	Esc, Textfelder und Bildschritte behalten ihre Tasten.
+A key another action has moves to the new one. UNDO puts it back.	Eine Taste, die eine andere Aktion hat, wandert zur neuen. RÜCKGÄNGIG holt sie zurück.
+press the new key for "{1}" (Esc: no change, click again: no key)	neue Taste für „{1}“ drücken (Esc: keine Änderung, erneut klicken: keine Taste)

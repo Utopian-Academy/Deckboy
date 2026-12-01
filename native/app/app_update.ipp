@@ -294,12 +294,13 @@
             // STOP EVERY DECK comes through from any Deckboy window: an
             // output that took the focus, or the Monitors window. Stopping is
             // the one thing a stray press can never make worse.
-            const bool stopAllChord = deckboyStopAllShortcut(event.key.key, event.key.mod);
+            const bool stopAllChord = shortcutIs(event.key.key, event.key.mod, "stop_all");
             const bool fromMonitorsWindow =
               monitorsWindow_ && event.key.windowID == SDL_GetWindowID(monitorsWindow_);
             bool allowFromOutputWindow = fromOutputWindow &&
-              (event.key.key == SDLK_ESCAPE || isClickerKey(event.key.key, event.key.mod) ||
-               clickerBlankKey(event.key.key, event.key.mod) || stopAllChord);
+              (event.key.key == SDLK_ESCAPE || shortcutIs(event.key.key, event.key.mod, "take_next") ||
+               shortcutIs(event.key.key, event.key.mod, "take_prev") ||
+               shortcutIs(event.key.key, event.key.mod, "blackout") || stopAllChord);
             // ...except while the tour's output has eaten the desk: then
             // any key at all gives it back.
             if (fromOutputWindow && event.key.repeat == 0 && tutorial_.active &&

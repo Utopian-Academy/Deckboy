@@ -5601,3 +5601,32 @@ MediaMTX Stream (from the router's list)	Asuddem MediaMTX (seg tebdart n router)
 no monitor device set (Settings > Audio)	ulac ibenk n usefli yettwasbadu (Iɣewwaren > Ameslaw)
 Browse media... (add without the file dialog)	Snirem allalen... (rnu war adiwenni n ufaylu)
 Test Tone (line-up, pink noise, channel walk)	Imesli n usekyed (aseggem, aseɣru awardi, tikli n ibuda)
+Profile	Amaɣnu
+Keys for	Tisura i
+{1}: no key	{1}: ulac tasarut
+Its new name.	Isem-is amaynut.
+New key profile	Amaɣnu amaynut n tsura
+cannot read {1}	ur izmir ara ad yeɣṛ {1}
+cannot write {1}	ur izmir ara ad yaru {1}
+keys saved to {1}	tisura ttwaskelsent deg {1}
+Rename key profile	Snifel isem n umaɣnu n tsura
+Factory cannot be deleted	Amezwer ur yettwakkes ara
+no shortcuts in that file	ulac inegzumen deg ufaylu-nni
+{1}: the factory keys again	{1}: uɣalent tisura n Umezwer
+Factory keys are in use already	Tisura n Umezwer ttwaseqdacent yakan
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: tasarut d 1 neɣ 2
+key profile {1} added and in use	amaɣnu n tsura {1} yettwarna, yettwaseqdac
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc ad yeqqim akken yella
+Click a key, then press the new one	Sit ɣef tsarut, sakin sit ɣef tamaynut
+A name for a copy of the keys in use.	Isem i unɣal n tsura yettwaseqdacen.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <tigawt> <1|2> <tasarut|NONE>
+key profile: a new, unused name, please	amaɣnu n tsura: isem amaynut ur nettwaseqdec ara, ma ulac aɣilif
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: Amezwer yettḥaraz isem-is
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: isem amaynut ur nettwaseqdec ara, ma ulac aɣilif
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: Amezwer ur yettwakkes ara
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: Amezwer d Amezwer yakan
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: isem amaynut ur nettwaseqdec ara, ma ulac aɣilif
+Factory keeps its name: NEW makes a copy to name	Amezwer yettḥaraz isem-is: AMAYNUT ad yexdem anɣal ara tsemmiḍ
+Esc, text fields and frame steps keep their keys.	Esc, urtiyen n uḍris d isurifen n tugna ḥerzen tisura-nsen.
+A key another action has moves to the new one. UNDO puts it back.	Tasarut n tigawt nniḍen ad tɛeddi ɣer tamaynut. SEFSEX ad tt-id-yerr.
+press the new key for "{1}" (Esc: no change, click again: no key)	sit ɣef tsarut tamaynut i "{1}" (Esc: ulac abeddel, sit tikkelt nniḍen: ulac tasarut)

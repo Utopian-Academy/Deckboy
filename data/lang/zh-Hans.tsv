@@ -5615,3 +5615,31 @@ MediaMTX Stream (from the router's list)	MediaMTX 推流（从路由器列表）
 no monitor device set (Settings > Audio)	未设置监听设备（设置 > 音频）
 Browse media... (add without the file dialog)	浏览媒体...（无需文件对话框即可添加）
 Test Tone (line-up, pink noise, channel walk)	测试音调（校准、粉红噪声、逐声道）
+Profile	配置
+Keys for	按键用于
+{1}: no key	{1}：无按键
+Its new name.	新名称。
+New key profile	新建按键配置
+cannot read {1}	无法读取 {1}
+cannot write {1}	无法写入 {1}
+keys saved to {1}	按键已保存到 {1}
+Rename key profile	重命名按键配置
+Factory cannot be deleted	出厂配置无法删除
+no shortcuts in that file	该文件中没有快捷键
+{1}: the factory keys again	{1}：已恢复出厂按键
+Factory keys are in use already	已在使用出厂配置
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET：键位为 1 或 2
+key profile {1} added and in use	已添加按键配置 {1} 并启用
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET：Esc 保持不变
+Click a key, then press the new one	点击一个键，再按新键
+A name for a copy of the keys in use.	当前按键副本的名称。
+key profile: a new, unused name, please	按键配置：请用一个未使用的新名称
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME：出厂配置不能改名
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW：请用一个未使用的新名称
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE：出厂配置无法删除
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET：出厂配置已是出厂状态
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME：请用一个未使用的新名称
+Factory keeps its name: NEW makes a copy to name	出厂配置不能改名：新建 会复制一份供命名
+Esc, text fields and frame steps keep their keys.	Esc、文本框和帧步进保留其按键。
+A key another action has moves to the new one. UNDO puts it back.	若该键已被其他操作占用，会移到这里。撤销 可恢复。
+press the new key for "{1}" (Esc: no change, click again: no key)	为“{1}”按下新键（Esc：不更改，再次点击：无按键）

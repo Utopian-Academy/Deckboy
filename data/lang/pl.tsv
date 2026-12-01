@@ -5586,3 +5586,32 @@ MediaMTX Stream (from the router's list)	Strumień MediaMTX (z listy routera)
 no monitor device set (Settings > Audio)	brak urządzenia odsłuchu (Ustawienia > Dźwięk)
 Browse media... (add without the file dialog)	Przeglądaj media... (dodaj bez okna pliku)
 Test Tone (line-up, pink noise, channel walk)	Ton testowy (kalibracja, szum różowy, obejście kanałów)
+Profile	Profil
+Keys for	Klawisze dla
+{1}: no key	{1}: brak klawisza
+Its new name.	Nowa nazwa.
+New key profile	Nowy profil klawiszy
+cannot read {1}	nie można odczytać {1}
+cannot write {1}	nie można zapisać {1}
+keys saved to {1}	klawisze zapisano w {1}
+Rename key profile	Zmień nazwę profilu klawiszy
+Factory cannot be deleted	Profilu Fabryczny nie można usunąć
+no shortcuts in that file	brak skrótów w tym pliku
+{1}: the factory keys again	{1}: znów klawisze fabryczne
+Factory keys are in use already	Klawisze fabryczne są już w użyciu
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: klawisz to 1 lub 2
+key profile {1} added and in use	dodano profil klawiszy {1}, jest w użyciu
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc pozostaje bez zmian
+Click a key, then press the new one	Kliknij klawisz, potem naciśnij nowy
+A name for a copy of the keys in use.	Nazwa kopii używanych klawiszy.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <akcja> <1|2> <klawisz|NONE>
+key profile: a new, unused name, please	profil klawiszy: podaj nową, nieużywaną nazwę
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: Fabryczny zachowuje nazwę
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: podaj nową, nieużywaną nazwę
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: profilu Fabryczny nie można usunąć
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: Fabryczny to już Fabryczny
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: podaj nową, nieużywaną nazwę
+Factory keeps its name: NEW makes a copy to name	Fabryczny zachowuje nazwę: NOWY tworzy kopię do nazwania
+Esc, text fields and frame steps keep their keys.	Esc, pola tekstowe i kroki klatek zachowują swoje klawisze.
+A key another action has moves to the new one. UNDO puts it back.	Klawisz innej akcji przechodzi do nowej. COFNIJ go przywraca.
+press the new key for "{1}" (Esc: no change, click again: no key)	naciśnij nowy klawisz dla „{1}” (Esc: bez zmian, kliknij ponownie: brak klawisza)

@@ -5612,3 +5612,32 @@ MediaMTX Stream (from the router's list)	Sruth MediaMTX (bho liosta an rùtair)
 no monitor device set (Settings > Audio)	cha deach uidheam sgrùdaidh a shuidheachadh (Roghainnean > Fuaim)
 Browse media... (add without the file dialog)	Brabhsaich meadhanan... (cuir ris gun chòmhradh nam faidhlichean)
 Test Tone (line-up, pink noise, channel walk)	Tòna deuchainn (co-thaobhadh, fuaim phinc, cuairt nan seanail)
+Profile	Pròifil
+Keys for	Iuchraichean airson
+{1}: no key	{1}: gun iuchair
+Its new name.	An t-ainm ùr aige.
+New key profile	Pròifil iuchraichean ùr
+cannot read {1}	cha ghabh {1} a leughadh
+cannot write {1}	cha ghabh {1} a sgrìobhadh
+keys saved to {1}	iuchraichean air an sàbhaladh gu {1}
+Rename key profile	Ath-ainmich pròifil nan iuchraichean
+Factory cannot be deleted	Cha ghabh Factaraidh a sguabadh às
+no shortcuts in that file	chan eil ath-ghoiridean san fhaidhle sin
+{1}: the factory keys again	{1}: iuchraichean an fhactaraidh a-rithist
+Factory keys are in use already	Tha iuchraichean an fhactaraidh gan cleachdadh mu thràth
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: 's e 1 no 2 an iuchair
+key profile {1} added and in use	pròifil iuchraichean {1} air a chur ris is ga chleachdadh
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: fanaidh Esc mar a tha e
+Click a key, then press the new one	Briog air iuchair, an uairsin brùth an tè ùr
+A name for a copy of the keys in use.	Ainm do lethbhreac de na h-iuchraichean a tha gan cleachdadh.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <gnìomh> <1|2> <iuchair|NONE>
+key profile: a new, unused name, please	pròifil iuchraichean: ainm ùr nach eil ga chleachdadh, mas e do thoil e
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: cumaidh Factaraidh an t-ainm aige
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: ainm ùr nach eil ga chleachdadh, mas e do thoil e
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: cha ghabh Factaraidh a sguabadh às
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: tha Factaraidh mar a bha e mu thràth
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: ainm ùr nach eil ga chleachdadh, mas e do thoil e
+Factory keeps its name: NEW makes a copy to name	Cumaidh Factaraidh an t-ainm aige: nì ÙR lethbhreac ri ainmeachadh
+Esc, text fields and frame steps keep their keys.	Cumaidh Esc, raointean teacsa is ceumannan frèam na h-iuchraichean aca.
+A key another action has moves to the new one. UNDO puts it back.	Gluaisidh iuchair aig gnìomh eile dhan fhear ùr. Cuiridh NEO-DHÈAN air ais i.
+press the new key for "{1}" (Esc: no change, click again: no key)	brùth an iuchair ùr airson "{1}" (Esc: gun atharrachadh, briog a-rithist: gun iuchair)

@@ -5601,3 +5601,32 @@ MediaMTX Stream (from the router's list)	MediaMTX Stream (ຈາກລາຍກ�
 no monitor device set (Settings > Audio)	ບໍ່ໄດ້ຕັ້ງອຸປະກອນຟັງກວດ (ຕັ້ງຄ່າ > ສຽງ)
 Browse media... (add without the file dialog)	ທ່ອງສື່... (ເພີ່ມໂດຍບໍ່ໃຊ້ກ່ອງໄຟລ໌)
 Test Tone (line-up, pink noise, channel walk)	ໂທນທົດສອບ (ຈັດແນວ, ສັນຍານລົບກວນສີບົວ, ໄລ່ຊ່ອງ)
+Profile	ໂປຣໄຟລ໌
+Keys for	ປຸ່ມສຳລັບ
+{1}: no key	{1}: ບໍ່ມີປຸ່ມ
+Its new name.	ຊື່ໃໝ່ຂອງມັນ.
+New key profile	ໂປຣໄຟລ໌ປຸ່ມໃໝ່
+cannot read {1}	ອ່ານ {1} ບໍ່ໄດ້
+cannot write {1}	ຂຽນ {1} ບໍ່ໄດ້
+keys saved to {1}	ບັນທຶກປຸ່ມໄວ້ໃນ {1} ແລ້ວ
+Rename key profile	ປ່ຽນຊື່ໂປຣໄຟລ໌ປຸ່ມ
+Factory cannot be deleted	ລຶບ ຄ່າໂຮງງານ ບໍ່ໄດ້
+no shortcuts in that file	ບໍ່ມີປຸ່ມລັດໃນໄຟລ໌ນັ້ນ
+{1}: the factory keys again	{1}: ກັບເປັນປຸ່ມ ຄ່າໂຮງງານ ອີກ
+Factory keys are in use already	ກຳລັງໃຊ້ປຸ່ມ ຄ່າໂຮງງານ ຢູ່ແລ້ວ
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: ປຸ່ມແມ່ນ 1 ຫຼື 2
+key profile {1} added and in use	ເພີ່ມໂປຣໄຟລ໌ປຸ່ມ {1} ແລະ ກຳລັງໃຊ້
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc ຄົງເດີມ
+Click a key, then press the new one	ຄລິກປຸ່ມ ແລ້ວກົດປຸ່ມໃໝ່
+A name for a copy of the keys in use.	ຊື່ສຳລັບສຳເນົາຂອງປຸ່ມທີ່ກຳລັງໃຊ້.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <ການກະທຳ> <1|2> <ປຸ່ມ|NONE>
+key profile: a new, unused name, please	ໂປຣໄຟລ໌ປຸ່ມ: ກະລຸນາໃສ່ຊື່ໃໝ່ທີ່ຍັງບໍ່ໄດ້ໃຊ້
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: ຄ່າໂຮງງານ ຄົງຊື່ເດີມ
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: ກະລຸນາໃສ່ຊື່ໃໝ່ທີ່ຍັງບໍ່ໄດ້ໃຊ້
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: ລຶບ ຄ່າໂຮງງານ ບໍ່ໄດ້
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: ຄ່າໂຮງງານ ເປັນ ຄ່າໂຮງງານ ຢູ່ແລ້ວ
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: ກະລຸນາໃສ່ຊື່ໃໝ່ທີ່ຍັງບໍ່ໄດ້ໃຊ້
+Factory keeps its name: NEW makes a copy to name	ຄ່າໂຮງງານ ຄົງຊື່ເດີມ: ໃໝ່ ສ້າງສຳເນົາໃຫ້ຕັ້ງຊື່
+Esc, text fields and frame steps keep their keys.	Esc, ຊ່ອງຂໍ້ຄວາມ ແລະ ຂັ້ນພາບ ຮັກສາປຸ່ມຂອງມັນໄວ້.
+A key another action has moves to the new one. UNDO puts it back.	ປຸ່ມທີ່ການກະທຳອື່ນໃຊ້ຢູ່ຈະຍ້າຍມາອັນໃໝ່. ຍ້ອນກັບ ເອົາຄືນ.
+press the new key for "{1}" (Esc: no change, click again: no key)	ກົດປຸ່ມໃໝ່ສຳລັບ "{1}" (Esc: ບໍ່ປ່ຽນ, ຄລິກອີກ: ບໍ່ມີປຸ່ມ)

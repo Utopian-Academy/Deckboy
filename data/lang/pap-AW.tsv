@@ -5587,3 +5587,32 @@ MediaMTX Stream (from the router's list)	Stream di MediaMTX (di e lista di route
 no monitor device set (Settings > Audio)	no tin aparato di monitor (Configuracion > Audio)
 Browse media... (add without the file dialog)	Busca medio... (agrega sin e dialogo di archivo)
 Test Tone (line-up, pink noise, channel walk)	Tono di Prueba (alineacion, ruido ros, canal pa canal)
+Profile	Perfil
+Keys for	Tecla pa
+{1}: no key	{1}: sin tecla
+Its new name.	Su nomber nobo.
+New key profile	Perfil di tecla nobo
+cannot read {1}	no por lesa {1}
+cannot write {1}	no por skirbi {1}
+keys saved to {1}	tecla warda den {1}
+Rename key profile	Renombra perfil di tecla
+Factory cannot be deleted	Fabrica no por wordo kita
+no shortcuts in that file	no tin atajo den e archivo ey
+{1}: the factory keys again	{1}: e teclanan di fabrica atrobe
+Factory keys are in use already	E teclanan di fabrica ta den uso caba
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: e tecla ta 1 of 2
+key profile {1} added and in use	perfil di tecla {1} agrega i den uso
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc ta keda manera e ta
+Click a key, then press the new one	Click riba un tecla, despues primi e nobo
+A name for a copy of the keys in use.	Un nomber pa un copia di e teclanan den uso.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <accion> <1|2> <tecla|NONE>
+key profile: a new, unused name, please	perfil di tecla: un nomber nobo, no usa, por fabor
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: Fabrica ta keda cu su nomber
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: un nomber nobo, no usa, por fabor
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: Fabrica no por wordo kita
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: Fabrica ta Fabrica caba
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: un nomber nobo, no usa, por fabor
+Factory keeps its name: NEW makes a copy to name	Fabrica ta keda cu su nomber: NOBO ta traha un copia pa nombra
+Esc, text fields and frame steps keep their keys.	Esc, campo di texto i paso di imagen ta keda cu nan tecla.
+A key another action has moves to the new one. UNDO puts it back.	Un tecla cu otro accion tin ta pasa pa e nobo. DESHACI ta pon'é bek.
+press the new key for "{1}" (Esc: no change, click again: no key)	primi e tecla nobo pa "{1}" (Esc: sin cambio, click atrobe: sin tecla)

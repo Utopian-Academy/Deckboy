@@ -5619,3 +5619,32 @@ MediaMTX Stream (from the router's list)	Потік MediaMTX (зі списку 
 no monitor device set (Settings > Audio)	пристрій контролю не задано (Налаштування > Звук)
 Browse media... (add without the file dialog)	Огляд медіа... (додати без діалогу файлів)
 Test Tone (line-up, pink noise, channel walk)	Тестовий тон (вирівнювання, рожевий шум, обхід каналів)
+Profile	Профіль
+Keys for	Клавіші для
+{1}: no key	{1}: немає клавіші
+Its new name.	Нова назва.
+New key profile	Новий профіль клавіш
+cannot read {1}	не вдається прочитати {1}
+cannot write {1}	не вдається записати {1}
+keys saved to {1}	клавіші збережено в {1}
+Rename key profile	Перейменувати профіль клавіш
+Factory cannot be deleted	Профіль Заводський не можна видалити
+no shortcuts in that file	у цьому файлі немає гарячих клавіш
+{1}: the factory keys again	{1}: знову заводські клавіші
+Factory keys are in use already	Заводські клавіші вже використовуються
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: клавіша — 1 або 2
+key profile {1} added and in use	профіль клавіш {1} додано й використовується
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc не змінюється
+Click a key, then press the new one	Клацніть клавішу, потім натисніть нову
+A name for a copy of the keys in use.	Назва для копії поточних клавіш.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <дія> <1|2> <клавіша|NONE>
+key profile: a new, unused name, please	профіль клавіш: потрібна нова, вільна назва
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: Заводський зберігає назву
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: потрібна нова, вільна назва
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: профіль Заводський не можна видалити
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: Заводський уже заводський
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: потрібна нова, вільна назва
+Factory keeps its name: NEW makes a copy to name	Заводський зберігає назву: НОВИЙ створює копію з новою назвою
+Esc, text fields and frame steps keep their keys.	Esc, текстові поля й кроки по кадрах зберігають свої клавіші.
+A key another action has moves to the new one. UNDO puts it back.	Клавіша іншої дії переходить до нової. СКАСУВАТИ повертає її.
+press the new key for "{1}" (Esc: no change, click again: no key)	натисніть нову клавішу для «{1}» (Esc: без змін, клацніть ще раз: без клавіші)

@@ -5617,3 +5617,32 @@ MediaMTX Stream (from the router's list)	MediaMTX 스트리밍 (라우터 목록
 no monitor device set (Settings > Audio)	모니터 장치 미설정 (설정 > 오디오)
 Browse media... (add without the file dialog)	미디어 찾아보기... (파일 대화 상자 없이 추가)
 Test Tone (line-up, pink noise, channel walk)	테스트 톤 (라인업, 핑크 노이즈, 채널 순회)
+Profile	프로필
+Keys for	키 대상
+{1}: no key	{1}: 키 없음
+Its new name.	새 이름.
+New key profile	새 키 프로필
+cannot read {1}	{1}을(를) 읽을 수 없음
+cannot write {1}	{1}을(를) 쓸 수 없음
+keys saved to {1}	키를 {1}에 저장함
+Rename key profile	키 프로필 이름 바꾸기
+Factory cannot be deleted	공장 기본값은 삭제할 수 없음
+no shortcuts in that file	해당 파일에 단축키 없음
+{1}: the factory keys again	{1}: 다시 공장 기본값 키
+Factory keys are in use already	이미 공장 기본값 키를 사용 중
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: 키는 1 또는 2
+key profile {1} added and in use	키 프로필 {1} 추가됨, 사용 중
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc는 그대로 유지
+Click a key, then press the new one	키를 클릭한 다음 새 키를 누르세요
+A name for a copy of the keys in use.	사용 중인 키 사본의 이름.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <동작> <1|2> <키|NONE>
+key profile: a new, unused name, please	키 프로필: 사용하지 않은 새 이름을 입력하세요
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: 공장 기본값은 이름을 유지함
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: 사용하지 않은 새 이름을 입력하세요
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: 공장 기본값은 삭제할 수 없음
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: 공장 기본값은 이미 공장 기본값임
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: 사용하지 않은 새 이름을 입력하세요
+Factory keeps its name: NEW makes a copy to name	공장 기본값은 이름 유지: 새로 만들기로 이름 붙일 사본 생성
+Esc, text fields and frame steps keep their keys.	Esc, 텍스트 필드, 프레임 단계는 키가 그대로 유지됩니다.
+A key another action has moves to the new one. UNDO puts it back.	다른 동작에 쓰인 키는 새 동작으로 옮겨집니다. 실행 취소로 되돌립니다.
+press the new key for "{1}" (Esc: no change, click again: no key)	"{1}"의 새 키를 누르세요 (Esc: 변경 없음, 다시 클릭: 키 없음)

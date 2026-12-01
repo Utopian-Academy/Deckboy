@@ -155,11 +155,14 @@ def size_limits(root):
     main_cpp = read(os.path.join(root, "native", "main.cpp"))
     phones = re.search(r"constexpr\s+int\s+kMaxPhoneRows\s*=\s*(\d+)", main_cpp)
     controllers = re.search(r"constexpr\s+int\s+kControllerMapSlots\s*=\s*(\d+)", main_cpp)
+    key_rows = re.search(r"constexpr\s+int\s+kKeysRowSlots\s*=\s*(\d+)", main_cpp)
     return {
         # Settings > Video Outputs > Phones: one row per phone, at most this many.
         "kMaxPhoneRows": int(phones.group(1)) if phones else None,
         # Settings > Control > CONTROLLERS: one row per connected controller, at most this many.
         "kControllerMapSlots": int(controllers.group(1)) if controllers else None,
+        # Settings > Control > KEYBOARD SHORTCUTS: two key buttons a row, at most this many rows.
+        "kKeysRowSlots": int(key_rows.group(1)) if key_rows else None,
         "project_.decks.size()": limits.get("kMaxDecks"),
         "project_.outputs.size()": limits.get("kMaxOutputs"),
         "encoderFormatCatalog().size()": limits.get("formats"),

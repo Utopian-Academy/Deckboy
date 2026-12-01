@@ -5619,3 +5619,32 @@ MediaMTX Stream (from the router's list)	Поток MediaMTX (из списка 
 no monitor device set (Settings > Audio)	устройство контроля не задано (Настройки > Звук)
 Browse media... (add without the file dialog)	Обзор медиа... (добавить без диалога файлов)
 Test Tone (line-up, pink noise, channel walk)	Тестовый тон (настройка уровня, розовый шум, обход каналов)
+Profile	Профиль
+Keys for	Клавиши для
+{1}: no key	{1}: нет клавиши
+Its new name.	Новое имя.
+New key profile	Новый профиль клавиш
+cannot read {1}	не удаётся прочитать {1}
+cannot write {1}	не удаётся записать {1}
+keys saved to {1}	клавиши сохранены в {1}
+Rename key profile	Переименовать профиль клавиш
+Factory cannot be deleted	Профиль Заводской нельзя удалить
+no shortcuts in that file	в этом файле нет горячих клавиш
+{1}: the factory keys again	{1}: снова заводские клавиши
+Factory keys are in use already	Заводские клавиши уже используются
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: клавиша — 1 или 2
+key profile {1} added and in use	профиль клавиш {1} добавлен и используется
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc не меняется
+Click a key, then press the new one	Щёлкните клавишу, затем нажмите новую
+A name for a copy of the keys in use.	Имя для копии текущих клавиш.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <действие> <1|2> <клавиша|NONE>
+key profile: a new, unused name, please	профиль клавиш: нужно новое, свободное имя
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: Заводской сохраняет имя
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: нужно новое, свободное имя
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: профиль Заводской нельзя удалить
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: Заводской уже заводской
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: нужно новое, свободное имя
+Factory keeps its name: NEW makes a copy to name	Заводской сохраняет имя: НОВЫЙ создаёт копию с новым именем
+Esc, text fields and frame steps keep their keys.	Esc, текстовые поля и шаги по кадрам сохраняют свои клавиши.
+A key another action has moves to the new one. UNDO puts it back.	Клавиша другого действия переходит к новому. ОТМЕНИТЬ возвращает её.
+press the new key for "{1}" (Esc: no change, click again: no key)	нажмите новую клавишу для «{1}» (Esc: без изменений, щелчок ещё раз: без клавиши)

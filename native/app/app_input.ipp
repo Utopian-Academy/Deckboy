@@ -1971,8 +1971,17 @@
   }
 
   void handleKeyDown(SDL_Keycode key, Uint16 mod, Uint32 sourceWindowId = 0, bool keyRepeat = false) {
-    bool ctrl = deckboyShortcutHeld(mod);
-    bool shift = (mod & SDL_KMOD_SHIFT) != 0;
+    // A KEY BUTTON IN Settings > Control > KEYBOARD takes the next key, any
+    // key, the panic key's included (app_shortcuts.ipp).
+    if (handleShortcutListenKey(key, mod, keyRepeat)) {
+      return;
+    }
+    // Where the profile in use put them (app_shortcuts.ipp). Over a text
+    // field a key that types stays typing.
+    const bool typing = inlineEditor_.open || codeEditor_.open;
+    const auto earlyShortcut = [&](const char* id) {
+      return shortcutIs(key, mod, id) && !(typing && shortcutChordTypes(chordFromEvent(key, mod)));
+    };
 
     // STOP EVERY DECK ALWAYS REACHES THE SHOW. It sat in the shortcut table
     // below, after Settings, the shortcuts sheet, the input monitor, a text
@@ -1980,12 +1989,14 @@
     // every key for themselves -- so with any of them open Ctrl+Shift+Space did
     // nothing at all (reported against 0.99.422). None of them uses the chord.
     // Held down, it stops once.
-    if (deckboyStopAllShortcut(key, mod)) {
+    if (earlyShortcut("stop_all")) {
       if (!keyRepeat) {
         allStop();
       }
       return;
     }
+    bool ctrl = deckboyShortcutHeld(mod);
+    bool shift = (mod & SDL_KMOD_SHIFT) != 0;
 
     if (projectRecoveryPromptShown_) {
       if (!keyRepeat && key == SDLK_ESCAPE) {
@@ -2041,9 +2052,9 @@
     // Right / Left pass through only the shortcuts sheet: in a text field
     // they move the caret.
     {
-      bool forward = false;
+      const bool forward = shortcutIs(key, mod, "take_next");
       const bool pageKey = key == SDLK_PAGEDOWN || key == SDLK_PAGEUP;
-      if (isClickerKey(key, mod, &forward) && !keyRepeat &&
+      if ((forward || shortcutIs(key, mod, "take_prev")) && !keyRepeat &&
           (shortcutsOverlayOpen_ || (pageKey && (settingsOpen_ || inlineEditor_.open)))) {
         clickerStep(forward);
         return;
@@ -2061,7 +2072,7 @@
 
     // F11 — toggle borderless fullscreen on the control window. The renderer's
     // logical size scales the fixed-grid UI to fill the screen automatically.
-    if (key == SDLK_F11 && !keyRepeat && controlWindow_) {
+    if (earlyShortcut("desk_fullscreen") && !keyRepeat && controlWindow_) {
       SDL_WindowFlags winFlags = SDL_GetWindowFlags(controlWindow_);
       bool isFullscreen =
         (winFlags & SDL_WINDOW_FULLSCREEN) != 0;
@@ -2256,6 +2267,16 @@
       }
       return;
     }
+
+    // THE SHORTCUTS BEGIN HERE. Every dialog and text field above has had
+    // its keys; from here the key pressed is its action's factory key, which
+    // is what the code below tests (app_shortcuts.ipp). A factory key the
+    // profile in use moved away does nothing.
+    if (!shortcutTranslate(key, mod)) {
+      return;
+    }
+    ctrl = deckboyShortcutHeld(mod);
+    shift = (mod & SDL_KMOD_SHIFT) != 0;
 
     if (ctrl && key == SDLK_Q) {
       confirmQuit_ = true;

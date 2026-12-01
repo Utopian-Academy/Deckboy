@@ -5547,3 +5547,32 @@ MediaMTX Stream (from the router's list)	Flux MediaMTX (depuis la liste du route
 no monitor device set (Settings > Audio)	aucun périphérique d'écoute défini (Réglages > Audio)
 Browse media... (add without the file dialog)	Parcourir les médias... (ajouter sans la boîte de dialogue)
 Test Tone (line-up, pink noise, channel walk)	Tonalité de test (calage, bruit rose, tour des canaux)
+Profile	Profil
+Keys for	Touches pour
+{1}: no key	{1} : aucune touche
+Its new name.	Son nouveau nom.
+New key profile	Nouveau profil de touches
+cannot read {1}	impossible de lire {1}
+cannot write {1}	impossible d'écrire {1}
+keys saved to {1}	touches enregistrées dans {1}
+Rename key profile	Renommer le profil de touches
+Factory cannot be deleted	Impossible de supprimer Usine
+no shortcuts in that file	aucun raccourci dans ce fichier
+{1}: the factory keys again	{1} : de nouveau les touches d'usine
+Factory keys are in use already	Les touches d'usine sont déjà utilisées
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET : la touche est 1 ou 2
+key profile {1} added and in use	profil de touches {1} ajouté et utilisé
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET : Esc reste inchangé
+Click a key, then press the new one	Cliquez sur une touche, puis appuyez sur la nouvelle
+A name for a copy of the keys in use.	Un nom pour une copie des touches utilisées.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <action> <1|2> <touche|NONE>
+key profile: a new, unused name, please	profil de touches : un nouveau nom inutilisé, s'il vous plaît
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME : Usine garde son nom
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW : un nouveau nom inutilisé, s'il vous plaît
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE : impossible de supprimer Usine
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET : Usine est déjà Usine
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME : un nouveau nom inutilisé, s'il vous plaît
+Factory keeps its name: NEW makes a copy to name	Usine garde son nom : NOUVEAU en fait une copie à nommer
+Esc, text fields and frame steps keep their keys.	Esc, les champs de texte et les pas d'image gardent leurs touches.
+A key another action has moves to the new one. UNDO puts it back.	Une touche prise par une autre action passe à la nouvelle. ANNULER la remet.
+press the new key for "{1}" (Esc: no change, click again: no key)	appuyez sur la nouvelle touche pour « {1} » (Esc : inchangée, nouveau clic : aucune touche)

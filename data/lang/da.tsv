@@ -5554,3 +5554,32 @@ MediaMTX Stream (from the router's list)	MediaMTX-stream (fra routerens liste)
 no monitor device set (Settings > Audio)	ingen medhørsenhed valgt (Indstillinger > Lyd)
 Browse media... (add without the file dialog)	Gennemse medier... (tilføj uden fildialogen)
 Test Tone (line-up, pink noise, channel walk)	Testtone (line-up, lyserød støj, kanalgennemløb)
+Profile	Profil
+Keys for	Taster for
+{1}: no key	{1}: ingen tast
+Its new name.	Dens nye navn.
+New key profile	Ny tasteprofil
+cannot read {1}	kan ikke læse {1}
+cannot write {1}	kan ikke skrive {1}
+keys saved to {1}	taster gemt i {1}
+Rename key profile	Omdøb tasteprofil
+Factory cannot be deleted	Factory kan ikke slettes
+no shortcuts in that file	ingen genveje i den fil
+{1}: the factory keys again	{1}: Factory-tasterne igen
+Factory keys are in use already	Factory-tasterne er allerede i brug
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: tasten er 1 eller 2
+key profile {1} added and in use	tasteprofil {1} tilføjet og i brug
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc forbliver, som den er
+Click a key, then press the new one	Klik på en tast, og tryk så på den nye
+A name for a copy of the keys in use.	Et navn til en kopi af tasterne i brug.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <handling> <1|2> <tast|NONE>
+key profile: a new, unused name, please	tasteprofil: et nyt, ubrugt navn, tak
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: Factory beholder sit navn
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: et nyt, ubrugt navn, tak
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: Factory kan ikke slettes
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: Factory er allerede Factory
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: et nyt, ubrugt navn, tak
+Factory keeps its name: NEW makes a copy to name	Factory beholder sit navn: NY laver en kopi, du kan navngive
+Esc, text fields and frame steps keep their keys.	Esc, tekstfelter og billedtrin beholder deres taster.
+A key another action has moves to the new one. UNDO puts it back.	En tast, som en anden handling har, flytter til den nye. FORTRYD sætter den tilbage.
+press the new key for "{1}" (Esc: no change, click again: no key)	tryk på den nye tast for »{1}« (Esc: ingen ændring, klik igen: ingen tast)

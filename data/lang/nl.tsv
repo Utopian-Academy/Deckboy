@@ -5543,3 +5543,32 @@ MediaMTX Stream (from the router's list)	MediaMTX-stream (uit de lijst van de ro
 no monitor device set (Settings > Audio)	geen meeluisterapparaat ingesteld (Instellingen > Audio)
 Browse media... (add without the file dialog)	Media bladeren... (toevoegen zonder bestandsvenster)
 Test Tone (line-up, pink noise, channel walk)	Testtoon (line-up, roze ruis, kanaalloop)
+Profile	Profiel
+Keys for	Toetsen voor
+{1}: no key	{1}: geen toets
+Its new name.	De nieuwe naam.
+New key profile	Nieuw toetsprofiel
+cannot read {1}	kan {1} niet lezen
+cannot write {1}	kan {1} niet schrijven
+keys saved to {1}	toetsen opgeslagen in {1}
+Rename key profile	Toetsprofiel hernoemen
+Factory cannot be deleted	Fabriek kan niet worden verwijderd
+no shortcuts in that file	geen sneltoetsen in dat bestand
+{1}: the factory keys again	{1}: weer de fabriekstoetsen
+Factory keys are in use already	De fabriekstoetsen zijn al in gebruik
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: de toets is 1 of 2
+key profile {1} added and in use	toetsprofiel {1} toegevoegd en in gebruik
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc blijft zoals hij is
+Click a key, then press the new one	Klik op een toets en druk dan de nieuwe in
+A name for a copy of the keys in use.	Een naam voor een kopie van de huidige toetsen.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <actie> <1|2> <toets|NONE>
+key profile: a new, unused name, please	toetsprofiel: graag een nieuwe, ongebruikte naam
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: Fabriek houdt zijn naam
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: graag een nieuwe, ongebruikte naam
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: Fabriek kan niet worden verwijderd
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: Fabriek is al Fabriek
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: graag een nieuwe, ongebruikte naam
+Factory keeps its name: NEW makes a copy to name	Fabriek houdt zijn naam: NIEUW maakt een kopie om te benoemen
+Esc, text fields and frame steps keep their keys.	Esc, tekstvelden en beeldstappen houden hun toetsen.
+A key another action has moves to the new one. UNDO puts it back.	Een toets van een andere actie gaat naar de nieuwe. ONGEDAAN MAKEN zet hem terug.
+press the new key for "{1}" (Esc: no change, click again: no key)	druk de nieuwe toets voor "{1}" (Esc: ongewijzigd, nogmaals klikken: geen toets)

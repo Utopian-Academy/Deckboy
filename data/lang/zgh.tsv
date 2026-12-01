@@ -5629,3 +5629,31 @@ MediaMTX Stream (from the router's list)	ⴰⵙⵓⴷⴷⵎ MediaMTX (ⵣⵖ ⵜ
 no monitor device set (Settings > Audio)	ⵓⵔ ⵉⵍⵍⵉ ⵓⵍⵍⴰⵍ ⵏ ⵓⵎⵙⵎⵏ (ⵜⵉⵙⵖⴰⵍ > ⵉⵎⵙⵍⵉ)
 Browse media... (add without the file dialog)	ⵙⵙⴰⵔⴰ ⴰⵍⵍⴰⵍⵏ... (ⵔⵏⵓ ⴱⵍⴰ ⴰⵙⴰⵜⵎ ⵏ ⵉⴼⵓⵢⵍⴰ)
 Test Tone (line-up, pink noise, channel walk)	ⴰⵎⵙⵍⵉ ⵏ ⵓⵔⵎ (ⴰⵙⵎⵙⴰⵙⴰ, ⴰⵙⵖⵔⵓ ⴰⵡⴰⵔⴷⵉ, ⴰⵎⵓⵔⵔⵓ ⵅⴼ ⵉⴱⵓⴷⴰ)
+Profile	ⴰⵎⴰⵖⵏⵓ
+Keys for	ⵜⵉⵙⵓⵔⴰ ⵉ
+{1}: no key	{1}: ⵡⴰⵍⵓ ⵜⴰⵙⴰⵔⵓⵜ
+Its new name.	ⵉⵙⵎ ⵏⵏⵙ ⴰⵎⴰⵢⵏⵓ.
+New key profile	ⴰⵎⴰⵖⵏⵓ ⴰⵎⴰⵢⵏⵓ ⵏ ⵜⵙⵓⵔⴰ
+cannot read {1}	ⵓⵔ ⵉⵣⵎⵉⵔ ⴰⴷ ⵉⵖⵔ {1}
+cannot write {1}	ⵓⵔ ⵉⵣⵎⵉⵔ ⴰⴷ ⵢⴰⵔⵓ {1}
+keys saved to {1}	ⵜⵉⵙⵓⵔⴰ ⵜⵜⵓⵃⴹⴰⵏⵜ ⵖ {1}
+Rename key profile	ⵙⵏⴼⵍ ⵉⵙⵎ ⵏ ⵓⵎⴰⵖⵏⵓ ⵏ ⵜⵙⵓⵔⴰ
+Factory cannot be deleted	ⴰⵏⵚⵍⵉ ⵓⵔ ⵉⵜⵜⵓⴽⴽⴰⵙ
+no shortcuts in that file	ⵡⴰⵍⵓ ⵜⵉⵙⵓⵔⴰ ⵖ ⵓⴼⴰⵢⵍⵓ ⴰⵏⵏ
+{1}: the factory keys again	{1}: ⵜⵓⵖⴰⵍⵉⵏ ⵜⵙⵓⵔⴰ ⵜⵉⵏⵚⵍⵉⵢⵉⵏ
+Factory keys are in use already	ⵜⵉⵙⵓⵔⴰ ⵏ ⴰⵏⵚⵍⵉ ⵜⵜⵓⵙⵎⵔⵙⵏⵜ ⵢⴰⴷ
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: ⵜⴰⵙⴰⵔⵓⵜ ⴷ 1 ⵏⵖ 2
+key profile {1} added and in use	ⴰⵎⴰⵖⵏⵓ ⵏ ⵜⵙⵓⵔⴰ {1} ⵉⵜⵜⵓⵔⵏⵓ, ⵉⵜⵜⵓⵙⵎⵔⵙ
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc ⵜⵇⵇⵉⵎ ⵎⴽ ⵜⵍⵍⴰ
+Click a key, then press the new one	ⵙⵉⵜ ⵅⴼ ⵢⴰⵜ ⵜⵙⴰⵔⵓⵜ, ⴷⴼⴼⵉⵔ ⵙⵉⵜ ⵜⴰⵎⴰⵢⵏⵓⵜ
+A name for a copy of the keys in use.	ⵉⵙⵎ ⵉ ⵜⵏⵖⵍⵜ ⵏ ⵜⵙⵓⵔⴰ ⵏⵏⴰ ⵜⵜⵓⵙⵎⵔⵙⵏⵉⵏ.
+key profile: a new, unused name, please	ⴰⵎⴰⵖⵏⵓ ⵏ ⵜⵙⵓⵔⴰ: ⵙⵙⵎⵔⵙ ⵉⵙⵎ ⴰⵎⴰⵢⵏⵓ ⵓⵔ ⵉⵜⵜⵓⵙⵎⵔⵙⵏ
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: ⴰⵏⵚⵍⵉ ⵉⵇⵇⵉⵎ ⵙ ⵉⵙⵎ ⵏⵏⵙ
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: ⵙⵙⵎⵔⵙ ⵉⵙⵎ ⴰⵎⴰⵢⵏⵓ ⵓⵔ ⵉⵜⵜⵓⵙⵎⵔⵙⵏ
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: ⴰⵏⵚⵍⵉ ⵓⵔ ⵉⵜⵜⵓⴽⴽⴰⵙ
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: ⴰⵏⵚⵍⵉ ⵉⵍⵍⴰ ⴷ ⴰⵏⵚⵍⵉ ⵢⴰⴷ
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: ⵙⵙⵎⵔⵙ ⵉⵙⵎ ⴰⵎⴰⵢⵏⵓ ⵓⵔ ⵉⵜⵜⵓⵙⵎⵔⵙⵏ
+Factory keeps its name: NEW makes a copy to name	ⴰⵏⵚⵍⵉ ⵉⵇⵇⵉⵎ ⵙ ⵉⵙⵎ ⵏⵏⵙ: ⴰⵎⴰⵢⵏⵓ ⵉⵙⴽⴰⵔ ⵜⴰⵏⵖⵍⵜ ⵉ ⵓⵙⵎⵎⵉ
+Esc, text fields and frame steps keep their keys.	Esc, ⵉⴳⵔⴰⵏ ⵏ ⵓⴹⵕⵉⵚ ⴷ ⵉⵙⵓⵔⵉⴼⵏ ⵏ ⵜⵡⵍⴰⴼⵜ ⵇⵇⵉⵎⵏ ⵙ ⵜⵙⵓⵔⴰ ⵏⵏⵙⵏ.
+A key another action has moves to the new one. UNDO puts it back.	ⵜⴰⵙⴰⵔⵓⵜ ⵏ ⵜⵉⴳⴰⵡⵜ ⵢⴰⴹⵏ ⵜⵜⵎⵓⵜⵜⵓ ⵙ ⵜⵎⴰⵢⵏⵓⵜ. ⵙⴼⵙⵅ ⵉⵔⵓⵔⴰ ⵜⵜ.
+press the new key for "{1}" (Esc: no change, click again: no key)	ⵙⵉⵜ ⵜⴰⵙⴰⵔⵓⵜ ⵜⴰⵎⴰⵢⵏⵓⵜ ⵉ "{1}" (Esc: ⵡⴰⵍⵓ ⴰⵙⵏⴼⵍ, ⵙⵉⵜ ⴷⵖⵉ: ⵡⴰⵍⵓ ⵜⴰⵙⴰⵔⵓⵜ)

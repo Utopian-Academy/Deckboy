@@ -4689,3 +4689,33 @@ MediaMTX Stream (from the router's list)	MediaMTX srautas (iš maršruto parinkt
 no monitor device set (Settings > Audio)	nenustatytas monitoriaus įrenginys (Nustatymai > Garsas)
 Browse media... (add without the file dialog)	Naršyti mediją... (pridėti be failų lango)
 Test Tone (line-up, pink noise, channel walk)	Bandomasis tonas (lygiavimas, rožinis triukšmas, kanalų perėjimas)
+Profile	Profilis
+Keys for	Klavišai veiksmui
+{1}: no key	{1}: nėra klavišo
+Its new name.	Naujas pavadinimas.
+key: no change	klavišas: be pakeitimų
+New key profile	Naujas klavišų profilis
+cannot read {1}	nepavyksta nuskaityti {1}
+cannot write {1}	nepavyksta įrašyti {1}
+keys saved to {1}	klavišai įrašyti į {1}
+Rename key profile	Pervadinti klavišų profilį
+Factory cannot be deleted	Gamyklinio ištrinti negalima
+no shortcuts in that file	tame faile nėra sparčiųjų klavišų
+{1}: the factory keys again	{1}: vėl gamykliniai klavišai
+Factory keys are in use already	Gamykliniai klavišai jau naudojami
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: klavišas yra 1 arba 2
+key profile {1} added and in use	klavišų profilis {1} pridėtas ir naudojamas
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc lieka nepakitęs
+Click a key, then press the new one	Spustelėkite klavišą, tada paspauskite naują
+A name for a copy of the keys in use.	Pavadinimas naudojamų klavišų kopijai.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <veiksmas> <1|2> <klavišas|NONE>
+key profile: a new, unused name, please	klavišų profilis: įveskite naują, nenaudotą pavadinimą
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: Gamyklinis išlaiko savo pavadinimą
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: įveskite naują, nenaudotą pavadinimą
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: Gamyklinio ištrinti negalima
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: Gamyklinis jau yra Gamyklinis
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: įveskite naują, nenaudotą pavadinimą
+Factory keeps its name: NEW makes a copy to name	Gamyklinis išlaiko pavadinimą: NAUJAS sukuria kopiją, kurią galima pavadinti
+Esc, text fields and frame steps keep their keys.	Esc, teksto laukai ir kadrų žingsniai išlaiko savo klavišus.
+A key another action has moves to the new one. UNDO puts it back.	Kito veiksmo klavišas pereina naujam. ATŠAUKTI jį grąžina.
+press the new key for "{1}" (Esc: no change, click again: no key)	paspauskite naują klavišą veiksmui "{1}" (Esc: be pakeitimų, spustelėkite dar kartą: nėra klavišo)

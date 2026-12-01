@@ -2988,6 +2988,10 @@ struct Project {
   // buzz on the pad that pressed GO.
   std::string controllerMapModes;
   bool controllerRumble = true;
+  // Keyboard shortcuts (app_shortcuts.ipp, desk settings): the profile in use
+  // (empty = Factory) and the operator's own profiles, one line each.
+  std::string keyProfile;
+  std::string keyProfiles;
   bool miamiCursorEnabled = true;  // Deckboy's own pointer, not the system arrow
   // Browser cues hide their scrollbars by default. A scrollbar is chrome, and
   // a cue is a picture the audience sees -- BROWSER SCROLL moves the page.

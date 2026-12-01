@@ -5577,3 +5577,32 @@ MediaMTX Stream (from the router's list)	Flusso MediaMTX (dalla lista del router
 no monitor device set (Settings > Audio)	nessun dispositivo di ascolto impostato (Impostazioni > Audio)
 Browse media... (add without the file dialog)	Sfoglia media... (aggiungi senza la finestra dei file)
 Test Tone (line-up, pink noise, channel walk)	Tono di prova (allineamento, rumore rosa, giro dei canali)
+Profile	Profilo
+Keys for	Tasti per
+{1}: no key	{1}: nessun tasto
+Its new name.	Il suo nuovo nome.
+New key profile	Nuovo profilo tasti
+cannot read {1}	impossibile leggere {1}
+cannot write {1}	impossibile scrivere {1}
+keys saved to {1}	tasti salvati in {1}
+Rename key profile	Rinomina profilo tasti
+Factory cannot be deleted	Predefinito non si può eliminare
+no shortcuts in that file	nessuna scorciatoia in quel file
+{1}: the factory keys again	{1}: di nuovo i tasti predefiniti
+Factory keys are in use already	I tasti predefiniti sono già in uso
+SHORTCUTS SET: the key is 1 or 2	SHORTCUTS SET: il tasto è 1 o 2
+key profile {1} added and in use	profilo tasti {1} aggiunto e in uso
+SHORTCUTS SET: Esc stays as it is	SHORTCUTS SET: Esc resta com'è
+Click a key, then press the new one	Clicca un tasto, poi premi quello nuovo
+A name for a copy of the keys in use.	Un nome per una copia dei tasti in uso.
+SHORTCUTS SET <action> <1|2> <key|NONE>	SHORTCUTS SET <azione> <1|2> <tasto|NONE>
+key profile: a new, unused name, please	profilo tasti: un nome nuovo e non usato, per favore
+SHORTCUTS RENAME: Factory keeps its name	SHORTCUTS RENAME: Predefinito mantiene il suo nome
+SHORTCUTS NEW: a new, unused name, please	SHORTCUTS NEW: un nome nuovo e non usato, per favore
+SHORTCUTS DELETE: Factory cannot be deleted	SHORTCUTS DELETE: Predefinito non si può eliminare
+SHORTCUTS RESET: Factory is already Factory	SHORTCUTS RESET: Predefinito è già predefinito
+SHORTCUTS RENAME: a new, unused name, please	SHORTCUTS RENAME: un nome nuovo e non usato, per favore
+Factory keeps its name: NEW makes a copy to name	Predefinito mantiene il nome: NUOVO crea una copia da rinominare
+Esc, text fields and frame steps keep their keys.	Esc, campi di testo e passi di fotogramma mantengono i loro tasti.
+A key another action has moves to the new one. UNDO puts it back.	Un tasto usato da un'altra azione passa a quella nuova. ANNULLA lo rimette a posto.
+press the new key for "{1}" (Esc: no change, click again: no key)	premi il nuovo tasto per "{1}" (Esc: nessuna modifica, clicca di nuovo: nessun tasto)

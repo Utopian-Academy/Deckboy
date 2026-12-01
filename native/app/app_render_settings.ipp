@@ -2399,7 +2399,11 @@
                             static_cast<int>(project_.fixtures.size()) * (sRowH + sGap);
       // MIDI: on/off, port, map, monitor, the two show-control lines, MSC id.
       const int midiH = stackH({sRowH, sRowH, sRowH, sRowH, sLineH, sLineH, sRowH});
-      const int leftNeeded = controlTab ? midiH + remoteH + kCardGap
+      // KEYBOARD SHORTCUTS: a line, the profile, two rows of buttons, the
+      // group, a row an action of that group, and a closing line.
+      const int keysRows = std::min(static_cast<int>(shortcutRowsOfGroup(shortcutGroupShown_).size()), kKeysRowSlots);
+      const int keysH = stackH({sLineH, sRowH, sRowH, sRowH, sRowH, sLineH}) + keysRows * (sRowH + sGap);
+      const int leftNeeded = controlTab ? midiH + remoteH + keysH + 2 * kCardGap
                                         : thisDeskH + webMonH + nmcH + notesH + 3 * kCardGap;
       // CONTROLLERS: a line, a row a connected controller (up to 8), rumble.
       const int controllerRows = std::min(static_cast<int>(controllers_.size()), kControllerMapSlots);
@@ -2430,12 +2434,13 @@
         y += h + kCardGap;
         return r;
       };
-      SDL_Rect midiRect {}, remoteRect {}, oscRect {}, vmixRect {}, tallyRect {}, controllersRect {};
+      SDL_Rect midiRect {}, remoteRect {}, oscRect {}, vmixRect {}, tallyRect {}, controllersRect {}, keysRect {};
       SDL_Rect thisDeskRect {}, webMonRect {}, nmcRect {}, notesRect {}, integrationRect {}, phoneRect {},
                fixturesRect {};
       if (controlTab) {
         midiRect = place(leftY, leftCol, midiH);
         remoteRect = place(leftY, leftCol, remoteH);
+        keysRect = place(leftY, leftCol, keysH);
         oscRect = place(rightY, rightCol, oscH);
         vmixRect = place(rightY, rightCol, vmixH);
         tallyRect = place(rightY, rightCol, tallyCardH);
@@ -3088,6 +3093,65 @@
         SDL_Rect rumbleBtn = settingsRow(cx2, cw2, cy2, sRowH, "Rumble on GO", sGap);
         drawSettingsToggle(rumbleBtn, project_.controllerRumble, "ON", "OFF");
         settingsBtns_.push_back({rumbleBtn, kSettingsActionControllerRumble, "controller_rumble"});
+      }
+      // KEYBOARD SHORTCUTS (app_shortcuts.ipp). James 2026-11-30: a card on
+      // this tab; a change while Factory is in use makes "My keys"; a key
+      // another action has moves here.
+      if (controlTab) {
+        drawCard(keysRect, "KEYBOARD SHORTCUTS", "Click a key, then press the new one");
+        const int kx = cardBodyX(keysRect);
+        const int kw = cardBodyW(keysRect);
+        int ky = cardBodyY(keysRect);
+        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {kx, ky, kw, sLineH},
+                     "A key another action has moves to the new one. UNDO puts it back.", soft);
+        ky += sLineH + sGap;
+        auto button = [&](const SDL_Rect& r, const std::string& label, int action, const char* name, bool lit = false) {
+          Primitives::drawFramedPanel(controlRenderer_, r, lit ? pal.light : pal.mid, pal.deep, pal.light);
+          drawCenteredText(controlRenderer_, fontSmall_, label, ink, r);
+          settingsBtns_.push_back({r, action, name});
+        };
+        SDL_Rect profileBtn = settingsRow(kx, kw, ky, sRowH, "Profile", sGap);
+        drawUIDropdownValue(profileBtn, activeShortcutProfile().name, "settings.key_profile");
+        settingsBtns_.push_back({profileBtn, kSettingsActionKeysProfile, "key_profile"});
+        {
+          const int w4 = (kw - 3 * sGap) / 4;
+          const char* labels[4] = {"NEW", "RENAME", "DELETE", "RESET ALL"};
+          const int actions[4] = {kSettingsActionKeysNew, kSettingsActionKeysRename, kSettingsActionKeysDelete,
+                                  kSettingsActionKeysReset};
+          const char* names[4] = {"keys_new", "keys_rename", "keys_delete", "keys_reset"};
+          for (int b = 0; b < 4; ++b) {
+            button(SDL_Rect {kx + b * (w4 + sGap), ky, w4, sChipH}, labels[b], actions[b], names[b]);
+          }
+          ky += sRowH + sGap;
+          const int w2 = (kw - sGap) / 2;
+          button(SDL_Rect {kx, ky, w2, sChipH}, "EXPORT...", kSettingsActionKeysExport, "keys_export");
+          button(SDL_Rect {kx + w2 + sGap, ky, kw - w2 - sGap, sChipH}, "IMPORT...", kSettingsActionKeysImport,
+                 "keys_import");
+          ky += sRowH + sGap;
+        }
+        const auto& groups = shortcutGroupNames();
+        SDL_Rect groupBtn = settingsRow(kx, kw, ky, sRowH, "Keys for", sGap);
+        drawUIDropdownValue(groupBtn, groups[static_cast<std::size_t>(std::clamp(shortcutGroupShown_, 0,
+                                                                                    static_cast<int>(groups.size()) - 1))],
+                            "settings.key_group");
+        settingsBtns_.push_back({groupBtn, kSettingsActionKeysGroup, "key_group"});
+        const auto& profile = activeShortcutProfile();
+        const auto rows = shortcutRowsOfGroup(shortcutGroupShown_);
+        for (int r = 0; r < static_cast<int>(rows.size()) && r < kKeysRowSlots; ++r) {
+          const int action = rows[static_cast<std::size_t>(r)];
+          SDL_Rect keysRow = settingsRow(kx, kw, ky, sRowH, shortcutActions()[static_cast<std::size_t>(action)].label, sGap);
+          const int half = (keysRow.w - sGap) / 2;
+          for (int slot = 0; slot < 2; ++slot) {
+            const SDL_Rect chip {keysRow.x + slot * (half + sGap), keysRow.y, slot == 0 ? half : keysRow.w - half - sGap,
+                                 sChipH};
+            const bool listening = shortcutListenAction_ == action && shortcutListenSlot_ == slot;
+            const std::string name = shortcutChordName(profile.keys[static_cast<std::size_t>(action)][static_cast<std::size_t>(slot)]);
+            button(chip, listening ? std::string("press a key...") : name.empty() ? std::string("-") : name,
+                   kSettingsActionKeysChipBase + r * 2 + slot, "key_chip", listening);
+          }
+        }
+        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {kx, ky, kw, sLineH},
+                     "Esc, text fields and frame steps keep their keys.", soft);
       }
       }   // CONTROL: tally triggers
       if (!controlTab) {   // NETWORK: fixtures
@@ -6772,6 +6836,7 @@
   // if-else-if chain short enough for MSVC's block-nesting limit.
   void handleSettingsClickPart3(const SettingsButton& sb) {
     if (handleMotionSettingsAction(sb.action, sb.rect)) return;
+    if (handleKeysSettingsAction(sb.action, sb.rect)) return;   // Control > KEYBOARD SHORTCUTS
     if (sb.action == kSettingsActionControllerRumble) {   // Control > CONTROLLERS
       project_.controllerRumble = !project_.controllerRumble;
       markProjectDirty();

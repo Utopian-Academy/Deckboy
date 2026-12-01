@@ -1890,85 +1890,27 @@
                            keysHintW, uiScaled(18)},
                  "Ctrl+/ to close", pal.inkSoft);
 
-    // These MUST match handleKeyDown in app_input.ipp. Audited v0.81.5, where
-    // seven entries were found to be fiction: Ctrl+O was listed twice (it sets
-    // the out point and returns early, so it never opened a project — that is
-    // bare O), H/N/B/P named actions their keys do not perform (hold is E, N is
-    // NDI send, B adds a browser cue, P adds a pattern cue), G advertised an
-    // overlay feature that is parked, and Backspace was described as "clear all
-    // overlays" while it silently DELETES THE SELECTED CUE when no overlay is
-    // active. If you add or move a key binding, update this table in the same
-    // commit.
-    struct ShortcutEntry { const char* key; const char* desc; };
-    // Not static: the Space row follows SHOW FLOW's Space key setting.
-    const ShortcutEntry shortcuts[] = {
-      {"Enter",           "Take selected cue live"},
-      {project_.spaceTakes ? "Space / Shift+Space" : "Space",
-       project_.spaceTakes ? "Take selected cue live / Play / Pause" : "Play / Pause"},
-      {". / ,",           "Skip to next / previous cue"},
-      {"PgDn / PgUp",     "Take next / previous with the transition, even from an output"},
-      {"Right / Left",    "The same as PgDn / PgUp (a clicker set to arrows)"},
-      {"S",               "Stop active cue"},
-      // EVERY DECK AT ONCE. These three are the whole point of running more
-      // than one playlist, and none of them was listed -- so the operator who
-      // needed them most had no way to find out they exist.
-      {"Ctrl+Enter",      "Take on every deck at once"},
-      {"Ctrl+Space",      "Play / Pause every deck"},
-      {"Ctrl+Shift+Space", "Stop every deck"},
-      {"Ctrl+R",          "Rerack (rewind to start)"},
-      {"Up / Down",       "Navigate cue list"},
-      {"Ctrl+A",          "Select every cue in the focused playlist"},
-      {"Shift+Left / Right", "Step a paused video one frame (Ctrl: 10, Alt: 1 s)"},
-      {"Home / End",      "Skip to start/end"},
-      {"I",               "Import media files"},
-      {"Ctrl+I",          "Set in point at playhead"},
-      {"Ctrl+O",          "Set out point at playhead"},
-      {"Delete / Bksp",   "Delete selected cue(s)"},
-      {"Ctrl+C",          "Copy selected cue settings"},
-      {"Ctrl+V",          "Paste cue settings to selection"},
-      {"Ctrl+Shift+C",    "Copy focused warp settings"},
-      {"Ctrl+Shift+V",    "Paste focused warp settings"},
-      {"Ctrl+Z",          "Undo"},
-      {"Ctrl+Shift+Z",    "Redo"},
-      {"Ctrl+G",          "GOTO cue number"},
-      {"Ctrl+F",          "Find cue by name/number"},
-      {"Ctrl+Shift+F",    "Find the next match"},
-      {"Ctrl+Shift+R",    "Renumber cues"},
-      {"Ctrl+S",          "Save project"},
-      {"Ctrl+Shift+S",    "Save project as..."},
-      {"Ctrl+Shift+E",    "Export bundled project"},
-      {"O",               "Open project"},
-      {"Ctrl+N",          "New project"},
-      {"L",               "Toggle loop"},
-      {"E",               "Toggle hold (pause at end)"},
-      {"X",               "Cycle end action"},
-      {"K",               "Cycle color tag"},
-      {"J",               "Jump to the live cue"},
-      {"B",               "Blackout - instant, playback continues"},
-      {"C",               "Clear instantly - stop all decks, disarm output"},
-      {"U",               "Clear overlays"},
-      {"N",               "Toggle NDI send"},
-      {"F",               "Toggle fullscreen output"},
-      {"F11",             "Fullscreen the control window"},
-      {"Shift+B",         "Add browser cue"},
-      {"P",               "Add pattern cue"},
-      {"A / D",           "Cycle audio device / display"},
-      {"T",               "Run timecode"},
-      {"Shift+O",         "Toggle time overlay"},
-      {"[ / ]",           "Shorten / lengthen fade"},
-      {"Esc",             "Desk, then clear output, then quit"},
-      {"Ctrl+Q",          "Quit (asks first)"},
-      // THE DASHBOARD, and with it the master tracker -- the grid that fires
-      // one cue on every playlist per step, with its own lengths and
-      // transport. It was reachable only by already knowing this key: the
-      // dashboard tells you "Ctrl+D to close" once you are inside it, and
-      // nothing anywhere told you how to get in.
-      {"Ctrl+D",          "Dashboard: tiles and the master tracker"},
-      {"Ctrl+/",          "This shortcut overlay"},
-      {"Ctrl+,",          "Preferences"},
-      {"+/-",             "Volume up/down"},
-      {"Shift+drag",      "Snap warp corners to grid"},
-    };
+    // FROM THE SHORTCUT TABLE (app_shortcuts.ipp), in the profile in use, so
+    // the sheet cannot drift from what the keys do. It was a hand-kept copy
+    // of handleKeyDown: audited v0.81.5 with seven entries that were fiction,
+    // and by 2026-11-30 it listed Home / End, which only work in the tracker.
+    // Then the keys no profile changes.
+    struct ShortcutEntry { std::string key; std::string desc; };
+    std::vector<ShortcutEntry> shortcuts;
+    {
+      const auto& p = activeShortcutProfile();
+      const auto& actions = shortcutActions();
+      for (std::size_t i = 0; i < actions.size(); ++i) {
+        std::string keys = shortcutChordName(p.keys[i][0]);
+        const std::string second = shortcutChordName(p.keys[i][1]);
+        if (!second.empty()) keys += (keys.empty() ? "" : " / ") + second;
+        if (keys.empty()) continue;   // an action left with no key
+        shortcuts.push_back({keys, actions[i].label});
+      }
+      shortcuts.push_back({"Esc", "Desk, then clear output, then quit"});
+      shortcuts.push_back({"Shift+Left / Right", "Step a paused video one frame (Ctrl: 10, Alt: 1 s)"});
+      shortcuts.push_back({"Shift+drag", "Snap warp corners to grid"});
+    }
     // THE KEY COLUMN IS AS WIDE AS THE WIDEST KEY, measured in the font
     // actually in use -- "Ctrl+Shift+Z" is the long one, and a fixed 130px was
     // tuned to a font nobody is necessarily running.

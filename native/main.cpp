@@ -4174,6 +4174,7 @@ class App {
 #include "app/app_groups.ipp"
 #include "app/app_thumbnails.ipp"
 #include "app/app_controllers.ipp"
+#include "app/app_shortcuts.ipp"
 #include "app/app_draw.ipp"
 #include "app/app_render_file.ipp"
 #include "app/app_slices.ipp"
@@ -9015,6 +9016,19 @@ class App {
   static constexpr int kSettingsActionControllerRumble = 893;
   static constexpr int kSettingsActionControllerMapBase = 894;
   static constexpr int kControllerMapSlots = 8;
+  // Control > KEYBOARD SHORTCUTS (app_shortcuts.ipp): the profile, its
+  // buttons, the group shown, then two key buttons a row of that group (Base +
+  // row * 2 + slot), up to kKeysRowSlots rows.
+  static constexpr int kSettingsActionKeysProfile = 902;
+  static constexpr int kSettingsActionKeysNew = 903;
+  static constexpr int kSettingsActionKeysRename = 904;
+  static constexpr int kSettingsActionKeysDelete = 905;
+  static constexpr int kSettingsActionKeysReset = 906;
+  static constexpr int kSettingsActionKeysExport = 907;
+  static constexpr int kSettingsActionKeysImport = 908;
+  static constexpr int kSettingsActionKeysGroup = 909;
+  static constexpr int kSettingsActionKeysChipBase = 910;
+  static constexpr int kKeysRowSlots = 16;
   static constexpr int kSettingsActionMiamiCursorToggle = 884;
   static constexpr int kSettingsActionLessonVoice = 60200;   // CHIP / EXPERIMENTAL / OFF
   static constexpr int kSettingsActionBeastModeToggle = 885;
