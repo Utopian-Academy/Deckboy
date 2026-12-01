@@ -718,7 +718,10 @@ class Pocket {
     SDL_SetHint(SDL_HINT_ANDROID_BLOCK_ON_PAUSE, "0");
     // Turn with the phone: portrait for one hand, landscape for the Advance-style layout.
     SDL_SetHint(SDL_HINT_ORIENTATIONS, "Portrait LandscapeLeft LandscapeRight");
-    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_EVENTS)) {
+    // A gamepad keeps working when another window has the focus (the desktop
+    // build; on a phone Pocket is the window).
+    SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_EVENTS | SDL_INIT_GAMEPAD | SDL_INIT_JOYSTICK)) {
       SDL_Log("pocket: SDL_Init failed: %s", SDL_GetError());
       return false;
     }
@@ -1006,6 +1009,7 @@ class Pocket {
     fetchStop_ = true;
     if (fetchThread_.joinable()) fetchThread_.join();
     dropFollowSocket();
+    closePads();
     if (shellTex_) SDL_DestroyTexture(shellTex_);
     for (RemoteClient& c : clients_) closeSocket(c.socket);
     if (listen_ != kInvalidSocket) closeSocket(listen_);
@@ -1041,18 +1045,20 @@ class Pocket {
   }
 
   void waitIfIdle() {
-    if (idle()) SDL_WaitEventTimeout(nullptr, 100);
+    if (idle() && padHeld_ == 0 && !padBackDown_) SDL_WaitEventTimeout(nullptr, 100);   // a held pad repeats
   }
 
   bool event(const SDL_Event& e) {
     switch (e.type) {   // a person doing something, not the system
       case SDL_EVENT_FINGER_DOWN: case SDL_EVENT_FINGER_MOTION: case SDL_EVENT_FINGER_UP:
       case SDL_EVENT_KEY_DOWN: case SDL_EVENT_TEXT_INPUT: case SDL_EVENT_MOUSE_BUTTON_DOWN: case SDL_EVENT_MOUSE_WHEEL:
+      case SDL_EVENT_GAMEPAD_BUTTON_DOWN: case SDL_EVENT_JOYSTICK_BUTTON_DOWN: case SDL_EVENT_JOYSTICK_HAT_MOTION:
         lastInputMs_ = SDL_GetTicks();
         break;
       default:
         break;
     }
+    if (padEvent(e)) return true;
     switch (e.type) {
       case SDL_EVENT_QUIT:
         autosaveList();
@@ -1185,6 +1191,7 @@ class Pocket {
   }
 
   void frame() {
+    servicePads();
     const Uint64 t0 = SDL_GetPerformanceCounter();
     if (splashPending_) {
       splashPending_ = false;
@@ -5886,6 +5893,7 @@ class Pocket {
       }
       return ok();
     }
+    if (verb == "PADS") return padsCommand(rest);
     if (verb == "SYNC") {
       std::istringstream args(rest);
       std::string sub, host;
@@ -11304,6 +11312,219 @@ class Pocket {
     fillRoundAlpha(r, Ink {235, 225, 160}, 0.9f, {track.x, track.y, track.w * p, track.h}, 0.8f * u);
     const float kx = track.x + track.w * p;
     fillRound(r, Ink {245, 240, 225}, {kx - 0.8f * u, track.y - 1.2f * u, 1.6f * u, track.h + 2.4f * u}, 0.5f * u);
+  }
+
+  // ── Game controllers ──
+  //
+  // A gamepad or a flight stick runs Pocket by one fixed map, through the same
+  // commands as the remote (so following a desk still locks GO, BACK, TAKE):
+  //   confirm (A, where the pad puts it) GO  |  the other face button STOP
+  //   West  play/pause  |  North  TAKE the picked cue
+  //   D-pad up/down  pick (held, it repeats)  |  left BACK, right GO
+  //   LB / RB  10 s back / on  |  Start  MENU  |  Back held 1 s  BLACK
+  // A stick that is not a gamepad: button 1 GO, button 2 STOP, the hat as the
+  // D-pad. GO buzzes the pad that pressed it while HAPTICS is on.
+  struct Pad {
+    SDL_Gamepad* pad = nullptr;
+    SDL_Joystick* joy = nullptr;
+    std::string name;
+    bool confirmIsEast = false;
+  };
+  std::map<SDL_JoystickID, Pad> pads_;
+  SDL_JoystickID virtualPad_ = 0;
+  int padHeld_ = 0;             // -1 up, +1 down while held; 0 none
+  Uint64 padHeldNext_ = 0;
+  Uint64 padBackDown_ = 0;      // when Back went down; 0 when up
+  Uint8 padHat_ = SDL_HAT_CENTERED;
+
+  void padNotice(const std::string& text) {
+    notice_ = text;
+    noticeUntil_ = SDL_GetTicks() + 2500;
+  }
+
+  void padAdded(SDL_JoystickID id) {
+    if (pads_.count(id)) return;
+    Pad pad;
+    if (SDL_IsGamepad(id)) {
+      pad.pad = SDL_OpenGamepad(id);
+      if (!pad.pad) return;
+      const char* n = SDL_GetGamepadName(pad.pad);
+      pad.name = n ? n : "gamepad";
+      pad.confirmIsEast = SDL_GetGamepadButtonLabel(pad.pad, SDL_GAMEPAD_BUTTON_SOUTH) == SDL_GAMEPAD_BUTTON_LABEL_B;
+    } else {
+      pad.joy = SDL_OpenJoystick(id);
+      if (!pad.joy) return;
+      const char* n = SDL_GetJoystickName(pad.joy);
+      pad.name = n ? n : "joystick";
+    }
+    padNotice(deckboy::core::i18n::format("Controller connected: {1}", {pad.name}));
+    pads_[id] = pad;
+  }
+
+  void padRemoved(SDL_JoystickID id) {
+    auto it = pads_.find(id);
+    if (it == pads_.end()) return;
+    padNotice(deckboy::core::i18n::format("Controller gone: {1}", {it->second.name}));
+    if (it->second.pad) SDL_CloseGamepad(it->second.pad);
+    if (it->second.joy) SDL_CloseJoystick(it->second.joy);
+    pads_.erase(it);
+    padHeld_ = 0;
+    padBackDown_ = 0;
+  }
+
+  void closePads() {
+    for (auto& [id, pad] : pads_) {
+      (void) id;
+      if (pad.pad) SDL_CloseGamepad(pad.pad);
+      if (pad.joy) SDL_CloseJoystick(pad.joy);
+    }
+    pads_.clear();
+    if (virtualPad_) SDL_DetachVirtualJoystick(virtualPad_);
+    virtualPad_ = 0;
+  }
+
+  void padGo(const Pad& pad) {
+    remoteCommand("GO");
+    if (haptics_ && pad.pad) SDL_RumbleGamepad(pad.pad, 0x6000, 0x6000, 90);
+  }
+
+  void padStep(int direction, bool down) {
+    if (!down) {
+      if (padHeld_ == direction) padHeld_ = 0;
+      return;
+    }
+    select(selected_ + direction);
+    padHeld_ = direction;
+    padHeldNext_ = SDL_GetTicks() + 400;
+  }
+
+  void padButton(const Pad& pad, int button, bool down) {
+    switch (button) {
+      case SDL_GAMEPAD_BUTTON_DPAD_UP: padStep(-1, down); return;
+      case SDL_GAMEPAD_BUTTON_DPAD_DOWN: padStep(1, down); return;
+      case SDL_GAMEPAD_BUTTON_BACK: padBackDown_ = down ? std::max<Uint64>(SDL_GetTicks(), 1) : 0; return;
+      default: break;
+    }
+    if (!down) return;
+    const int confirm = pad.confirmIsEast ? SDL_GAMEPAD_BUTTON_EAST : SDL_GAMEPAD_BUTTON_SOUTH;
+    const int cancel = pad.confirmIsEast ? SDL_GAMEPAD_BUTTON_SOUTH : SDL_GAMEPAD_BUTTON_EAST;
+    if (button == confirm) padGo(pad);
+    else if (button == cancel) remoteCommand("STOP");
+    else if (button == SDL_GAMEPAD_BUTTON_WEST) {
+      if (active_ >= 0) remoteCommand(engine_->state() == TransportState::Playing ? "PAUSE" : "PLAY");
+    } else if (button == SDL_GAMEPAD_BUTTON_NORTH) remoteCommand("TAKE");
+    else if (button == SDL_GAMEPAD_BUTTON_DPAD_LEFT) remoteCommand("BACK");
+    else if (button == SDL_GAMEPAD_BUTTON_DPAD_RIGHT) padGo(pad);
+    else if (button == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER) { if (active_ >= 0) remoteCommand("SEEK -10"); }
+    else if (button == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER) { if (active_ >= 0) remoteCommand("SEEK +10"); }
+    else if (button == SDL_GAMEPAD_BUTTON_START) menuOpen_ = !menuOpen_;
+  }
+
+  bool padEvent(const SDL_Event& e) {
+    switch (e.type) {
+      case SDL_EVENT_GAMEPAD_ADDED: padAdded(e.gdevice.which); return true;
+      case SDL_EVENT_JOYSTICK_ADDED:
+        if (!SDL_IsGamepad(e.jdevice.which)) padAdded(e.jdevice.which);
+        return true;
+      case SDL_EVENT_GAMEPAD_REMOVED: case SDL_EVENT_JOYSTICK_REMOVED: padRemoved(e.jdevice.which); return true;
+      case SDL_EVENT_GAMEPAD_BUTTON_DOWN: case SDL_EVENT_GAMEPAD_BUTTON_UP: {
+        auto it = pads_.find(e.gbutton.which);
+        if (it != pads_.end() && it->second.pad) padButton(it->second, e.gbutton.button, e.gbutton.down);
+        return true;
+      }
+      case SDL_EVENT_JOYSTICK_BUTTON_DOWN: {
+        auto it = pads_.find(e.jbutton.which);
+        if (it == pads_.end() || it->second.pad) return true;   // a gamepad's own events carry it
+        if (e.jbutton.button == 0) padGo(it->second);
+        else if (e.jbutton.button == 1) remoteCommand("STOP");
+        return true;
+      }
+      case SDL_EVENT_JOYSTICK_HAT_MOTION: {
+        auto it = pads_.find(e.jhat.which);
+        if (it == pads_.end() || it->second.pad || e.jhat.hat != 0) return true;
+        const Uint8 was = padHat_, is = e.jhat.value;
+        padHat_ = is;
+        if ((was ^ is) & SDL_HAT_UP) padStep(-1, (is & SDL_HAT_UP) != 0);
+        if ((was ^ is) & SDL_HAT_DOWN) padStep(1, (is & SDL_HAT_DOWN) != 0);
+        if ((is & ~was) & SDL_HAT_LEFT) remoteCommand("BACK");
+        if ((is & ~was) & SDL_HAT_RIGHT) padGo(it->second);
+        return true;
+      }
+      case SDL_EVENT_GAMEPAD_AXIS_MOTION: case SDL_EVENT_JOYSTICK_AXIS_MOTION:
+        return true;   // no axis is mapped; never let one reach the touch code
+      default: return false;
+    }
+  }
+
+  // Each frame: a held direction repeats; Back held one second is BLACK.
+  void servicePads() {
+    const Uint64 now = SDL_GetTicks();
+    if (padHeld_ != 0 && now >= padHeldNext_) {
+      select(selected_ + padHeld_);
+      padHeldNext_ = now + 120;
+    }
+    if (padBackDown_ && now - padBackDown_ >= 1000) {
+      padBackDown_ = 0;
+      remoteCommand("BLACK");
+    }
+  }
+
+  // PADS: what is connected. PADS VIRTUAL ... (this computer only) drives SDL's
+  // virtual controller, so a check with no controller presses the same buttons.
+  std::string padsCommand(const std::string& rest) {
+    std::istringstream in(rest);
+    std::string sub;
+    in >> sub;
+    for (char& c : sub) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+    if (sub.empty() || sub == "LIST") {
+      std::string out = "OK PADS: " + std::to_string(pads_.size()) + " connected";
+      for (const auto& [id, pad] : pads_) {
+        (void) id;
+        out += " | " + pad.name + (pad.pad ? (pad.confirmIsEast ? " (gamepad, A right)" : " (gamepad, A bottom)")
+                                           : " (joystick)");
+      }
+      return out + "\n";
+    }
+    if (sub != "VIRTUAL") return "ERR PADS: LIST or VIRTUAL\n";
+    if (!remoteCallerLocal_) return "ERR PADS: local connections only\n";
+    std::string what;
+    in >> what;
+    for (char& c : what) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+    if (what == "ADD") {
+      if (virtualPad_) return "ERR PADS: one virtual controller at a time\n";
+      std::string kind;
+      in >> kind;
+      for (char& c : kind) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+      const bool gamepad = kind == "GAMEPAD";
+      SDL_VirtualJoystickDesc desc;
+      SDL_INIT_INTERFACE(&desc);
+      desc.type = gamepad ? SDL_JOYSTICK_TYPE_GAMEPAD : SDL_JOYSTICK_TYPE_FLIGHT_STICK;
+      desc.nbuttons = gamepad ? SDL_GAMEPAD_BUTTON_COUNT : 12;
+      desc.naxes = gamepad ? SDL_GAMEPAD_AXIS_COUNT : 4;
+      desc.nhats = gamepad ? 0 : 1;
+      if (gamepad) {
+        desc.button_mask = (1u << SDL_GAMEPAD_BUTTON_COUNT) - 1u;
+        desc.axis_mask = (1u << SDL_GAMEPAD_AXIS_COUNT) - 1u;
+      }
+      desc.name = gamepad ? "Deckboy test gamepad" : "Deckboy test stick";
+      virtualPad_ = SDL_AttachVirtualJoystick(&desc);
+      if (!virtualPad_) return std::string("ERR PADS: ") + SDL_GetError() + "\n";
+      return "OK PADS\n";
+    }
+    if (what == "REMOVE") {
+      if (!virtualPad_) return "ERR PADS: no virtual controller\n";
+      SDL_DetachVirtualJoystick(virtualPad_);
+      virtualPad_ = 0;
+      return "OK PADS\n";
+    }
+    SDL_Joystick* joy = virtualPad_ ? SDL_GetJoystickFromID(virtualPad_) : nullptr;
+    int index = 0, value = 0;
+    if (!(in >> index >> value)) return "ERR PADS: VIRTUAL BUTTON|HAT <index> <value>\n";
+    if (!joy) return "ERR PADS: no virtual controller\n";
+    const bool done = what == "BUTTON" ? SDL_SetJoystickVirtualButton(joy, index, value != 0)
+                      : what == "HAT"  ? SDL_SetJoystickVirtualHat(joy, index, static_cast<Uint8>(value))
+                                       : false;
+    return done ? "OK PADS\n" : "ERR PADS: VIRTUAL BUTTON|HAT <index> <value>\n";
   }
 
   void go() {
