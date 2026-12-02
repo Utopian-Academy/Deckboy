@@ -3359,15 +3359,17 @@
       default:
         break;
     }
-    // ARCADE BREATHES. Once it is fully in and until it starts to leave, a slow
-    // bob and a small tilt, on the cue's own clock -- so it scrubs, and two
-    // outputs showing it tilt together. Measured from the end of the move in,
-    // so the move itself is untouched.
+    // ARCADE BREATHES. Once it is fully in, a slow bob and a small tilt, on the
+    // cue's own clock -- so it scrubs, and two outputs showing it tilt
+    // together. Measured from the end of the move in, so the move in is
+    // untouched. It KEEPS GOING THROUGH THE MOVE OUT: it used to stop the
+    // moment the strap began to leave, so the tilt and the bob snapped to zero
+    // mid-swing and the strap jumped as it went (James, 2026-12-02).
     scale *= lookScale;
     dx += lookDx * layoutFit;
     dy += lookDy * layoutFit;
     double angle = lookAngle;
-    if ((arcade || d.wiggle) && !leaving && p >= 1.0) {
+    if ((arcade || d.wiggle) && (leaving || p >= 1.0)) {
       const double idle = std::max(0.0, seconds - std::max(0.0, d.inSeconds));
       const double w = 2.0 * 3.14159265358979 * idle / 1.2;
       const double ramp = std::clamp(idle / 0.3, 0.0, 1.0);   // eases into the wobble
