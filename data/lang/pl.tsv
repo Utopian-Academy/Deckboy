@@ -5615,3 +5615,18 @@ Factory keeps its name: NEW makes a copy to name	Fabryczny zachowuje nazwę: NOW
 Esc, text fields and frame steps keep their keys.	Esc, pola tekstowe i kroki klatek zachowują swoje klawisze.
 A key another action has moves to the new one. UNDO puts it back.	Klawisz innej akcji przechodzi do nowej. COFNIJ go przywraca.
 press the new key for "{1}" (Esc: no change, click again: no key)	naciśnij nowy klawisz dla „{1}” (Esc: bez zmian, kliknij ponownie: brak klawisza)
+subtitles	napisy
+From the edge	Od krawędzi
+subtitles: top	napisy: góra
+subtitles: white	napisy: biały
+subtitles: bottom	napisy: dół
+subtitles: yellow	napisy: żółty
+Subtitles - colour	Napisy - kolor
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: wybierz cue
+0-45% of the picture's height	0-45% wysokości obrazu
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM lub TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE lub SHADOW
+A line's height, 1-20% of the picture's height	Wysokość linii, 1-20% wysokości obrazu
+Click: at the bottom or the top of the picture	Kliknij: na dole lub na górze obrazu
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE lub COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Kliknij: ciemny prostokąt za słowami, czarna krawędź wokół każdej litery lub miękki cień

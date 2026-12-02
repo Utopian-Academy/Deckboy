@@ -5639,3 +5639,19 @@ Factory keeps its name: NEW makes a copy to name	Fabrîka navê xwe diparêze: N
 Esc, text fields and frame steps keep their keys.	Esc, qadên nivîsê û gavên çarçoveyê bişkokên xwe diparêzin.
 A key another action has moves to the new one. UNDO puts it back.	Bişkoka çalakiyeke din derbasî ya nû dibe. VEGERÎNE wê paş vedigerîne.
 press the new key for "{1}" (Esc: no change, click again: no key)	ji bo "{1}" bişkoka nû bitikîne (Esc: tu guhertin tune, dîsa bitikîne: bişkok tune)
+LOOK	XUYANG
+subtitles	binnivîs
+From the edge	Ji qeraxê
+subtitles: top	binnivîs: jor
+subtitles: white	binnivîs: spî
+subtitles: bottom	binnivîs: jêr
+subtitles: yellow	binnivîs: zer
+Subtitles - colour	Binnivîs - reng
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: cue hilbijêre
+0-45% of the picture's height	0-45% ji bilindahiya wêneyê
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM an TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE an SHADOW
+A line's height, 1-20% of the picture's height	Bilindahiya rêzekê, 1-20% ji bilindahiya wêneyê
+Click: at the bottom or the top of the picture	Bitikîne: li jêr an li jora wêneyê
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE an COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Bitikîne: çargoşeyeke tarî li pişt peyvan, qeraxeke reş li dora her tîpê, an siyeke nerm

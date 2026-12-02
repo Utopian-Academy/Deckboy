@@ -517,6 +517,11 @@
                 cue.audioSampleRate = probed->audioSampleRate;
                 cue.audioTrackCount = probed->audioTrackCount;
                 cue.subtitleTrackCount = probed->subtitleTrackCount;
+                // ITS OWN SUBTITLES. The probe finds a file's first subtitle
+                // track (media_probe), and this copy left it behind, so a file
+                // that carried subtitles came in without them -- not the
+                // "found automatically" the changes promised in March.
+                if (cue.subtitleStreamId.empty()) cue.subtitleStreamId = probed->subtitleStreamId;
                 cue.sizeBytes = probed->sizeBytes;
                 cue.kind = probed->kind;
                 if (cue.hasAudio && !cue.audioEnabled) {

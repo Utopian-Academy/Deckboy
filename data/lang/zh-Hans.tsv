@@ -5643,3 +5643,19 @@ Factory keeps its name: NEW makes a copy to name	出厂配置不能改名：新�
 Esc, text fields and frame steps keep their keys.	Esc、文本框和帧步进保留其按键。
 A key another action has moves to the new one. UNDO puts it back.	若该键已被其他操作占用，会移到这里。撤销 可恢复。
 press the new key for "{1}" (Esc: no change, click again: no key)	为“{1}”按下新键（Esc：不更改，再次点击：无按键）
+LOOK	外观
+subtitles	字幕
+From the edge	从边缘
+subtitles: top	字幕：上
+subtitles: white	字幕：白色
+subtitles: bottom	字幕：下
+subtitles: yellow	字幕：黄色
+Subtitles - colour	字幕 - 颜色
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: 请选择一个 cue
+0-45% of the picture's height	画面高度的 0-45%
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM 或 TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX、OUTLINE 或 SHADOW
+A line's height, 1-20% of the picture's height	单行高度，画面高度的 1-20%
+Click: at the bottom or the top of the picture	点击：位于画面下方或上方
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE、PLACE、EDGE、STYLE 或 COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	点击：文字后的暗色矩形、每个字母的黑色边缘，或柔和阴影

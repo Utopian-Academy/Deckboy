@@ -5658,3 +5658,19 @@ Factory keeps its name: NEW makes a copy to name	يحتفظ Factory باسمه: 
 Esc, text fields and frame steps keep their keys.	Esc وحقول النص وخطوات الإطار تحتفظ بمفاتيحها.
 A key another action has moves to the new one. UNDO puts it back.	مفتاح يستخدمه إجراء آخر ينتقل إلى الإجراء الجديد. تراجع يعيده.
 press the new key for "{1}" (Esc: no change, click again: no key)	اضغط المفتاح الجديد لـ «{1}» (Esc: بلا تغيير، انقر مجددًا: بلا مفتاح)
+LOOK	المظهر
+subtitles	عناوين فرعية
+From the edge	من الحافة
+subtitles: top	عناوين فرعية: أعلى
+subtitles: white	عناوين فرعية: أبيض
+subtitles: bottom	عناوين فرعية: أسفل
+subtitles: yellow	عناوين فرعية: أصفر
+Subtitles - colour	عناوين فرعية - لون
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: اختر كيو
+0-45% of the picture's height	0-45% من ارتفاع الصورة
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM أو TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX أو OUTLINE أو SHADOW
+A line's height, 1-20% of the picture's height	ارتفاع السطر، 1-20% من ارتفاع الصورة
+Click: at the bottom or the top of the picture	نقرة: في أسفل الصورة أو أعلاها
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE أو PLACE أو EDGE أو STYLE أو COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	نقرة: مستطيل داكن خلف الكلمات، أو حافة سوداء حول كل حرف، أو ظل ناعم

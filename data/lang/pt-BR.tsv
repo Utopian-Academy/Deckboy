@@ -5599,3 +5599,18 @@ Factory keeps its name: NEW makes a copy to name	Fábrica mantém o nome: NOVO c
 Esc, text fields and frame steps keep their keys.	Esc, campos de texto e passos de quadro mantêm suas teclas.
 A key another action has moves to the new one. UNDO puts it back.	Uma tecla de outra ação passa para a nova. DESFAZER a devolve.
 press the new key for "{1}" (Esc: no change, click again: no key)	aperte a nova tecla para "{1}" (Esc: sem alteração, clique de novo: sem tecla)
+subtitles	legendas
+From the edge	Da borda
+subtitles: top	legendas: topo
+subtitles: white	legendas: branco
+subtitles: bottom	legendas: base
+subtitles: yellow	legendas: amarelo
+Subtitles - colour	Legendas - cor
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: selecione um cue
+0-45% of the picture's height	0-45% da altura da imagem
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM ou TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE ou SHADOW
+A line's height, 1-20% of the picture's height	Altura de uma linha, 1-20% da altura da imagem
+Click: at the bottom or the top of the picture	Clique: na base ou no topo da imagem
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE ou COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Clique: um retângulo escuro atrás das palavras, uma borda preta em volta de cada letra ou uma sombra suave

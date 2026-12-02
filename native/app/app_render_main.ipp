@@ -3260,6 +3260,15 @@
       // The raw decoder frame has no mask in it; the composite tap does.
       if (!controlPreviewIsComposite_ && activeCue) {
         drawMonitorCueMaskCover(previewDeck, *activeCue, incoming);
+        // Nor its subtitles: the composite tap has them, the raw frame does
+        // not, so with no output on the monitor drew none.
+        if (activeCue->subtitleEnabled && (!activeCue->subtitlePath.empty() || !activeCue->subtitleStreamId.empty())) {
+          const MediaEngine* subEngine = mediaEngineForDeck(previewDeck);
+          const SDL_Rect pic = cuePlacementFor(activeCue, controlPreviewTexW_, controlPreviewTexH_, incoming,
+                                               previewRasterW).destination;
+          drawCueSubtitles(controlRenderer_, *activeCue, pic, incoming, subEngine ? subEngine->position() : 0.0,
+                           subEngine ? static_cast<float>(subEngine->currentVisualFadeGain()) : 1.0f);
+        }
       }
       if (previewTransition) {
         renderPreviewTransition(previewDeck, inner, previewRasterW);
@@ -7042,6 +7051,39 @@
           cpY, "captions",
           has ? what + (selectedCue->subtitleEnabled ? "  (on)" : "  (off)") : what,
           QuickAction::CaptionsToggle, "Click to show or hide this cue's captions");
+        // LOOK (James 2026-12-02, board XpuKJjxtGDk7zCrwaXpwp9): sizes are a
+        // share of the PICTURE's height, and the words go with the picture.
+        if (has) {
+          const SDL_Rect head {ix.ctrl.x + ix.inset, cpY, ix.ctrlW - ix.inset * 2, ix.rowH};
+          drawTextSafe(controlRenderer_, fontSmall_, head, "LOOK", pal.fgSoft);
+          cpY += kInspectorRowStep;
+          auto numberRow = [&](const char* key, NumericParam id, const char* tip) {
+            double value = 0.0;
+            readNumericParam(*selectedCue, id, value);
+            char text[24];
+            std::snprintf(text, sizeof(text), "%.1f%%", value);
+            cpY += inspDrawQuickRow(ix, cpY, key, QuickAction::NumericParamDec, text, QuickAction::NumericParamInc,
+                                    QuickAction::ToggleLoop, false, false, tip, true, QuickAction::EditNumericParam,
+                                    static_cast<int>(id));
+            cpY += kInspectorRowStep;
+            const auto lfo = selectedCue->paramLfo.find(static_cast<int>(id));
+            if (lfo != selectedCue->paramLfo.end() && lfo->second.on) {
+              cpY = inspDrawLfoRowFor(ix, cpY, lfo->second, kParamLfoPackBase + static_cast<int>(id));
+            }
+          };
+          numberRow("size", NumericParam::SubtitleSize, "A line's height, as a share of the picture's height");
+          drawChoiceRow(cpY, "place", selectedCue->subtitlePlace == 1 ? "TOP" : "BOTTOM",
+                        QuickAction::SubtitlePlaceCycle, "Click: at the bottom or the top of the picture");
+          cpY += kInspectorRowStep;
+          numberRow("from the edge", NumericParam::SubtitleEdge,
+                    "How far from that edge, as a share of the picture's height");
+          static const char* kStyles[3] = {"BOX", "OUTLINE", "SHADOW"};
+          drawChoiceRow(cpY, "style", kStyles[std::clamp(selectedCue->subtitleStyle, 0, 2)],
+                        QuickAction::SubtitleStyleCycle,
+                        "Click: a dark box behind the words, a black edge round each letter, or a soft shadow");
+          cpY += kInspectorRowStep;
+          cpY = inspDrawSubtitleColourRow(ix, cpY, selectedCue->subtitleColour);
+        }
         const auto& model = deckboy::captioning::modelChoice(project_.captionsModel);
         drawChoiceRow(cpY, "language", model.label, QuickAction::CaptionsModelCycle,
                       "Which speech model makes the captions: English, any language, or the "

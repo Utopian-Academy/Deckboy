@@ -5648,3 +5648,18 @@ Factory keeps its name: NEW makes a copy to name	Заводський збері
 Esc, text fields and frame steps keep their keys.	Esc, текстові поля й кроки по кадрах зберігають свої клавіші.
 A key another action has moves to the new one. UNDO puts it back.	Клавіша іншої дії переходить до нової. СКАСУВАТИ повертає її.
 press the new key for "{1}" (Esc: no change, click again: no key)	натисніть нову клавішу для «{1}» (Esc: без змін, клацніть ще раз: без клавіші)
+subtitles	субтитри
+From the edge	Від краю
+subtitles: top	субтитри: угорі
+subtitles: white	субтитри: білий
+subtitles: bottom	субтитри: унизу
+subtitles: yellow	субтитри: жовтий
+Subtitles - colour	Субтитри - колір
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: виберіть cue
+0-45% of the picture's height	0-45% висоти зображення
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM або TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE або SHADOW
+A line's height, 1-20% of the picture's height	Висота рядка, 1-20% висоти зображення
+Click: at the bottom or the top of the picture	Клікніть: унизу або вгорі зображення
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE або COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Клікніть: темний прямокутник за словами, чорний край навколо кожної літери або м'яка тінь

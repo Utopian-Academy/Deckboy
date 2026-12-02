@@ -5572,3 +5572,18 @@ Factory keeps its name: NEW makes a copy to name	Fabriek houdt zijn naam: NIEUW 
 Esc, text fields and frame steps keep their keys.	Esc, tekstvelden en beeldstappen houden hun toetsen.
 A key another action has moves to the new one. UNDO puts it back.	Een toets van een andere actie gaat naar de nieuwe. ONGEDAAN MAKEN zet hem terug.
 press the new key for "{1}" (Esc: no change, click again: no key)	druk de nieuwe toets voor "{1}" (Esc: ongewijzigd, nogmaals klikken: geen toets)
+subtitles	ondertitels
+From the edge	Van de rand
+subtitles: top	ondertitels: boven
+subtitles: white	ondertitels: wit
+subtitles: bottom	ondertitels: onder
+subtitles: yellow	ondertitels: geel
+Subtitles - colour	Ondertitels - kleur
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: kies een cue
+0-45% of the picture's height	0-45% van de beeldhoogte
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM of TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE of SHADOW
+A line's height, 1-20% of the picture's height	Regelhoogte, 1-20% van de beeldhoogte
+Click: at the bottom or the top of the picture	Klik: onder of boven in beeld
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE of COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Klik: een donkere rechthoek achter de woorden, een zwarte rand om elke letter, of een zachte schaduw

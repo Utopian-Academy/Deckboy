@@ -5660,3 +5660,19 @@ Factory keeps its name: NEW makes a copy to name	کارخانه نامش را ن
 Esc, text fields and frame steps keep their keys.	Esc، فیلدهای متن و گام‌های فریم کلیدهایشان را نگه می‌دارند.
 A key another action has moves to the new one. UNDO puts it back.	کلیدی که مال عمل دیگری است به عمل جدید منتقل می‌شود. واگرد آن را برمی‌گرداند.
 press the new key for "{1}" (Esc: no change, click again: no key)	کلید جدید را برای «{1}» فشار دهید (Esc: بدون تغییر، کلیک دوباره: بدون کلید)
+LOOK	ظاهر
+subtitles	زیرعنوان‌ها
+From the edge	از لبه
+subtitles: top	زیرعنوان‌ها: بالا
+subtitles: white	زیرعنوان‌ها: سفید
+subtitles: bottom	زیرعنوان‌ها: پایین
+subtitles: yellow	زیرعنوان‌ها: زرد
+Subtitles - colour	زیرعنوان‌ها - رنگ
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: یک کیو انتخاب کنید
+0-45% of the picture's height	0-45% ارتفاع تصویر
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM یا TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX، OUTLINE یا SHADOW
+A line's height, 1-20% of the picture's height	ارتفاع یک خط، 1-20% ارتفاع تصویر
+Click: at the bottom or the top of the picture	کلیک: در پایین یا بالای تصویر
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE، PLACE، EDGE، STYLE یا COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	کلیک: مستطیلی تیره پشت واژه‌ها، لبه‌ای سیاه دور هر حرف، یا سایه‌ای نرم

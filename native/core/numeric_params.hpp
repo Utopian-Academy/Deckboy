@@ -160,6 +160,9 @@ enum class NumericParam : int {
   ColourHue,
   ColourSaturation,
   ColourBrightness,
+  // A cue's subtitle look (Cue::subtitleSize / subtitleEdge). At the END, as above.
+  SubtitleSize,
+  SubtitleEdge,
 };
 
 struct NumericParamSpec {
@@ -247,6 +250,14 @@ inline void writeIsfParam(Cue& cue, NumericParam id, double value) {
 
 inline const NumericParamSpec* numericParamSpec(NumericParam id, const Cue* cue = nullptr) {
   switch (id) {
+    case NumericParam::SubtitleSize: {
+      static const NumericParamSpec s {"subtitle.size", "Size", "A line's height, 1-20% of the picture's height", 1, 20, 1, false, 0.5};
+      return &s;
+    }
+    case NumericParam::SubtitleEdge: {
+      static const NumericParamSpec s {"subtitle.edge", "From the edge", "0-45% of the picture's height", 0, 45, 1, false, 1};
+      return &s;
+    }
     case NumericParam::SynthReference: { static const NumericParamSpec s {"synth.reference", "A =", "Reference pitch. 440 is modern standard, 432 the common "
                      "alternative, and older instruments sat lower still.", 380, 480, 0, false, 1}; return &s; }
 
@@ -782,6 +793,11 @@ inline const NumericParamSpec* numericParamSpec(NumericParam id, const Cue* cue 
 inline bool readNumericParam(const Cue& cue, NumericParam id, double& out) {
   const VideoSynthSettings& v = cue.videoSynth;
   switch (id) {
+    case NumericParam::SubtitleSize:
+    case NumericParam::SubtitleEdge:
+      if (cue.kind != CueKind::Video && cue.kind != CueKind::Audio) return false;
+      out = (id == NumericParam::SubtitleSize ? cue.subtitleSize : cue.subtitleEdge) * 100.0;
+      return true;
     case NumericParam::SynthReference: out = cue.tone.synth.referenceHz; return true;
 
     case NumericParam::StingPitch: out = cue.tone.stingPitchHz * 1.0; return true;
@@ -1099,6 +1115,8 @@ inline void writeNumericParam(Cue& cue, NumericParam id, double value) {
     case NumericParam::ColourHue: cue.colourFill.hue = std::fmod(std::fmod(value, 360.0) + 360.0, 360.0); break;
     case NumericParam::ColourSaturation: cue.colourFill.saturation = std::clamp(value / 100.0, 0.0, 1.0); break;
     case NumericParam::ColourBrightness: cue.colourFill.brightness = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::SubtitleSize: cue.subtitleSize = std::clamp(value, 1.0, 20.0) / 100.0; break;
+    case NumericParam::SubtitleEdge: cue.subtitleEdge = std::clamp(value, 0.0, 45.0) / 100.0; break;
     case NumericParam::SurfWaveHeight: cue.surf.waveHeight = std::clamp(value / 100.0, 0.0, 1.0); break;
     case NumericParam::SurfPeriod: cue.surf.period = std::clamp(value / 100.0, 0.0, 1.0); break;
     case NumericParam::SurfWind: cue.surf.wind = std::clamp(value / 100.0, 0.0, 1.0); break;

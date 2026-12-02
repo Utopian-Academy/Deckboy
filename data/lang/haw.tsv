@@ -5609,3 +5609,19 @@ Factory keeps its name: NEW makes a copy to name	Mālama ʻo Kumu i kona inoa: h
 Esc, text fields and frame steps keep their keys.	Mālama ʻo Esc, nā kahua huaʻōlelo a me nā ʻanuʻu kiʻi i ko lākou mau kī.
 A key another action has moves to the new one. UNDO puts it back.	Inā no kekahi hana ʻē aʻe ke kī, neʻe ia i ka mea hou. Hoʻihoʻi ʻo HOʻIHOʻI iā ia.
 press the new key for "{1}" (Esc: no change, click again: no key)	kaomi i ke kī hou no "{1}" (Esc: ʻaʻohe hoʻololi, kaomi hou: ʻaʻohe kī)
+LOOK	HIʻOHIʻONA
+subtitles	nā lalani lua
+From the edge	Mai ka lihi
+subtitles: top	nā lalani lua: luna
+subtitles: white	nā lalani lua: keʻokeʻo
+subtitles: bottom	nā lalani lua: lalo
+subtitles: yellow	nā lalani lua: melemele
+Subtitles - colour	Nā lalani lua - waihoʻoluʻu
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: koho i cue
+0-45% of the picture's height	0-45% o ke kiʻekiʻe kiʻi
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM a i ʻole TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE a i ʻole SHADOW
+A line's height, 1-20% of the picture's height	Kiʻekiʻe o ka laina, 1-20% o ke kiʻekiʻe kiʻi
+Click: at the bottom or the top of the picture	Kaomi: ma lalo a i ʻole ma luna o ke kiʻi
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE a i ʻole COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Kaomi: he pahu pouli ma hope o nā huaʻōlelo, he lihi ʻeleʻele a puni kēlā me kēia hua palapala, a i ʻole he aka palupalu

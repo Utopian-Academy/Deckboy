@@ -1287,6 +1287,9 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
         << '\t' << cue.groupStartSeconds
         // vs + 232: the cue's own row picture (a file), empty for automatic
         << '\t' << escapeField(cue.thumbnailPath)
+        // vs + 233-237: the subtitles' look (size, place, from the edge, style, colour)
+        << '\t' << cue.subtitleSize << '\t' << cue.subtitlePlace << '\t' << cue.subtitleEdge
+        << '\t' << cue.subtitleStyle << '\t' << cue.subtitleColour
         << '\n';
   };
   for (size_t deckIndex = 0; deckIndex < project.decks.size(); ++deckIndex) {
@@ -3403,6 +3406,14 @@ Project loadProject(const fs::path& projectFile,
         // Absent before row pictures (2026-11-29): the automatic picture.
         if (fields.size() >= static_cast<std::size_t>(vs + 233)) {
           cue.thumbnailPath = safeString(fields, vs + 232);
+        }
+        // Absent before the subtitle look (2026-12-02): the look every cue had.
+        if (fields.size() >= static_cast<std::size_t>(vs + 238)) {
+          cue.subtitleSize = std::clamp(safeDouble(fields, vs + 233, 0.045), 0.01, 0.20);
+          cue.subtitlePlace = std::clamp(safeInt(fields, vs + 234, 0), 0, 1);
+          cue.subtitleEdge = std::clamp(safeDouble(fields, vs + 235, 0.06), 0.0, 0.45);
+          cue.subtitleStyle = std::clamp(safeInt(fields, vs + 236, 0), 0, 2);
+          cue.subtitleColour = std::clamp(safeInt(fields, vs + 237, 0xFFFFFF), 0, 0xFFFFFF);
         }
       }
       // A MASTER CUE HAS NO PATH, and this gate would have dropped it on load

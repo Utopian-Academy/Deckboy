@@ -5644,3 +5644,19 @@ Factory keeps its name: NEW makes a copy to name	Factory запазва имет
 Esc, text fields and frame steps keep their keys.	Esc, текстовите полета и стъпките по кадър запазват клавишите си.
 A key another action has moves to the new one. UNDO puts it back.	Клавиш, зает от друго действие, минава към новото. ОТМЕНИ го връща.
 press the new key for "{1}" (Esc: no change, click again: no key)	натисни новия клавиш за „{1}“ (Esc: без промяна, щракни пак: без клавиш)
+LOOK	ВИД
+subtitles	подзаглавия
+From the edge	От ръба
+subtitles: top	подзаглавия: горе
+subtitles: white	подзаглавия: бяло
+subtitles: bottom	подзаглавия: долу
+subtitles: yellow	подзаглавия: жълто
+Subtitles - colour	Подзаглавия - цвят
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: изберете cue
+0-45% of the picture's height	0-45% от височината на картината
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM или TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE или SHADOW
+A line's height, 1-20% of the picture's height	Височина на реда, 1-20% от височината на картината
+Click: at the bottom or the top of the picture	Щракване: долу или горе в картината
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE или COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Щракване: тъмен правоъгълник зад думите, черен ръб около всяка буква или мека сянка

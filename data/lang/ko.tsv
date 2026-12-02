@@ -5646,3 +5646,19 @@ Factory keeps its name: NEW makes a copy to name	공장 기본값은 이름 유�
 Esc, text fields and frame steps keep their keys.	Esc, 텍스트 필드, 프레임 단계는 키가 그대로 유지됩니다.
 A key another action has moves to the new one. UNDO puts it back.	다른 동작에 쓰인 키는 새 동작으로 옮겨집니다. 실행 취소로 되돌립니다.
 press the new key for "{1}" (Esc: no change, click again: no key)	"{1}"의 새 키를 누르세요 (Esc: 변경 없음, 다시 클릭: 키 없음)
+LOOK	모양
+subtitles	자막
+From the edge	가장자리부터
+subtitles: top	자막: 위
+subtitles: white	자막: 흰색
+subtitles: bottom	자막: 아래
+subtitles: yellow	자막: 노란색
+Subtitles - colour	자막 - 색
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: 큐를 선택하세요
+0-45% of the picture's height	영상 높이의 0-45%
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM 또는 TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE 또는 SHADOW
+A line's height, 1-20% of the picture's height	줄 높이, 영상 높이의 1-20%
+Click: at the bottom or the top of the picture	클릭: 영상의 아래 또는 위
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE 또는 COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	클릭: 단어 뒤의 어두운 사각형, 글자마다 검정 가장자리, 또는 부드러운 그림자

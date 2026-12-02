@@ -8126,6 +8126,7 @@
     cue.audioTrack = 0;   // a new file: its own first track
     cue.audioTrackCount = probed->audioTrackCount;
     cue.subtitleTrackCount = probed->subtitleTrackCount;
+    cue.subtitleStreamId = probed->subtitleStreamId;   // a new file: its own subtitle track, if it has one
     cue.pipTargetCue.clear();
     refreshAutoName("media");
     return true;

@@ -5644,3 +5644,18 @@ Factory keeps its name: NEW makes a copy to name	Tehdas pitää nimensä: UUSI t
 Esc, text fields and frame steps keep their keys.	Esc, tekstikentät ja ruutuaskeleet pitävät näppäimensä.
 A key another action has moves to the new one. UNDO puts it back.	Toisen toiminnon näppäin siirtyy uudelle. KUMOA palauttaa sen.
 press the new key for "{1}" (Esc: no change, click again: no key)	paina uutta näppäintä kohteelle "{1}" (Esc: ei muutosta, uusi napsautus: ei näppäintä)
+subtitles	alaotsikot
+From the edge	Reunasta
+subtitles: top	alaotsikot: ylä
+subtitles: white	alaotsikot: valkoinen
+subtitles: bottom	alaotsikot: ala
+subtitles: yellow	alaotsikot: keltainen
+Subtitles - colour	Alaotsikot - väri
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: valitse cue
+0-45% of the picture's height	0-45% kuvan korkeudesta
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM tai TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE tai SHADOW
+A line's height, 1-20% of the picture's height	Rivin korkeus, 1-20% kuvan korkeudesta
+Click: at the bottom or the top of the picture	Napsauta: kuvan alareunassa tai yläreunassa
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE tai COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Napsauta: tumma suorakulmio sanojen takana, musta reuna joka kirjaimen ympärillä tai pehmeä varjo

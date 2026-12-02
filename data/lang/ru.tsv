@@ -5648,3 +5648,18 @@ Factory keeps its name: NEW makes a copy to name	Заводской сохран
 Esc, text fields and frame steps keep their keys.	Esc, текстовые поля и шаги по кадрам сохраняют свои клавиши.
 A key another action has moves to the new one. UNDO puts it back.	Клавиша другого действия переходит к новому. ОТМЕНИТЬ возвращает её.
 press the new key for "{1}" (Esc: no change, click again: no key)	нажмите новую клавишу для «{1}» (Esc: без изменений, щелчок ещё раз: без клавиши)
+subtitles	субтитры
+From the edge	От края
+subtitles: top	субтитры: сверху
+subtitles: white	субтитры: белый
+subtitles: bottom	субтитры: снизу
+subtitles: yellow	субтитры: жёлтый
+Subtitles - colour	Субтитры - цвет
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: выберите cue
+0-45% of the picture's height	0-45% высоты изображения
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM или TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE или SHADOW
+A line's height, 1-20% of the picture's height	Высота строки, 1-20% высоты изображения
+Click: at the bottom or the top of the picture	Щёлкните: внизу или вверху изображения
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE или COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Щёлкните: тёмный прямоугольник за словами, чёрный край вокруг каждой буквы или мягкая тень

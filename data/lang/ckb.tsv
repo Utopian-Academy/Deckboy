@@ -5645,3 +5645,19 @@ Factory keeps its name: NEW makes a copy to name	Factory ناوەکەی دەهێ
 Esc, text fields and frame steps keep their keys.	Esc، خانەکانی دەق و هەنگاوەکانی چوارچێوە کلیلەکانی خۆیان دەهێڵنەوە.
 A key another action has moves to the new one. UNDO puts it back.	کلیلێک کە هی کردارێکی ترە دەچێتە سەر نوێیەکە. گەڕانەوە دەیگەڕێنێتەوە.
 press the new key for "{1}" (Esc: no change, click again: no key)	کلیلە نوێیەکە بۆ «{1}» دابگرە (Esc: بێ گۆڕان، دووبارە کلیک: بێ کلیل)
+LOOK	ڕووکار
+subtitles	ژێرنووسەکان
+From the edge	لە لێوارەوە
+subtitles: top	ژێرنووسەکان: سەرەوە
+subtitles: white	ژێرنووسەکان: سپی
+subtitles: bottom	ژێرنووسەکان: خوارەوە
+subtitles: yellow	ژێرنووسەکان: زەرد
+Subtitles - colour	ژێرنووسەکان - ڕەنگ
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: cue یەک هەڵبژێرە
+0-45% of the picture's height	0-45% ی بەرزی وێنە
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM یان TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX، OUTLINE یان SHADOW
+A line's height, 1-20% of the picture's height	بەرزی هەر هێڵێک، 1-20% ی بەرزی وێنە
+Click: at the bottom or the top of the picture	کرتە: لە خوارەوە یان سەرەوەی وێنە
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE، PLACE، EDGE، STYLE یان COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	کرتە: چوارگۆشەیەکی تاریک لە پشت وشەکان، لێوارێکی ڕەش بە دەوری هەر پیتێک، یان سێبەرێکی نەرم

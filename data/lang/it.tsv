@@ -5606,3 +5606,19 @@ Factory keeps its name: NEW makes a copy to name	Predefinito mantiene il nome: N
 Esc, text fields and frame steps keep their keys.	Esc, campi di testo e passi di fotogramma mantengono i loro tasti.
 A key another action has moves to the new one. UNDO puts it back.	Un tasto usato da un'altra azione passa a quella nuova. ANNULLA lo rimette a posto.
 press the new key for "{1}" (Esc: no change, click again: no key)	premi il nuovo tasto per "{1}" (Esc: nessuna modifica, clicca di nuovo: nessun tasto)
+LOOK	ASPETTO
+subtitles	sottotitoli
+From the edge	Dal bordo
+subtitles: top	sottotitoli: alto
+subtitles: white	sottotitoli: bianco
+subtitles: bottom	sottotitoli: basso
+subtitles: yellow	sottotitoli: giallo
+Subtitles - colour	Sottotitoli - colore
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: seleziona un cue
+0-45% of the picture's height	0-45% dell'altezza dell'immagine
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM o TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE o SHADOW
+A line's height, 1-20% of the picture's height	Altezza di una riga, 1-20% dell'altezza dell'immagine
+Click: at the bottom or the top of the picture	Clic: in basso o in alto nell'immagine
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE o COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Clic: un rettangolo scuro dietro le parole, un bordo nero attorno a ogni lettera o un'ombra morbida

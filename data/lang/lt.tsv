@@ -4719,3 +4719,21 @@ Factory keeps its name: NEW makes a copy to name	Gamyklinis išlaiko pavadinimą
 Esc, text fields and frame steps keep their keys.	Esc, teksto laukai ir kadrų žingsniai išlaiko savo klavišus.
 A key another action has moves to the new one. UNDO puts it back.	Kito veiksmo klavišas pereina naujam. ATŠAUKTI jį grąžina.
 press the new key for "{1}" (Esc: no change, click again: no key)	paspauskite naują klavišą veiksmui "{1}" (Esc: be pakeitimų, spustelėkite dar kartą: nėra klavišo)
+TOP	VIRŠUS
+LOOK	IŠVAIZDA
+BOTTOM	APAČIA
+subtitles	subtitrai
+From the edge	Nuo krašto
+subtitles: top	subtitrai: viršus
+subtitles: white	subtitrai: balta
+subtitles: bottom	subtitrai: apačia
+subtitles: yellow	subtitrai: geltona
+Subtitles - colour	Subtitrai - spalva
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: pasirinkite ženklą
+0-45% of the picture's height	0-45% vaizdo aukščio
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM arba TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE arba SHADOW
+A line's height, 1-20% of the picture's height	Eilutės aukštis, 1-20% vaizdo aukščio
+Click: at the bottom or the top of the picture	Spustelėkite: vaizdo apačioje arba viršuje
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE arba COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Spustelėkite: tamsus langelis už žodžių, juodas kraštas aplink kiekvieną raidę arba minkštas šešėlis

@@ -5641,3 +5641,18 @@ Factory keeps its name: NEW makes a copy to name	Cumaidh Factaraidh an t-ainm ai
 Esc, text fields and frame steps keep their keys.	Cumaidh Esc, raointean teacsa is ceumannan frèam na h-iuchraichean aca.
 A key another action has moves to the new one. UNDO puts it back.	Gluaisidh iuchair aig gnìomh eile dhan fhear ùr. Cuiridh NEO-DHÈAN air ais i.
 press the new key for "{1}" (Esc: no change, click again: no key)	brùth an iuchair ùr airson "{1}" (Esc: gun atharrachadh, briog a-rithist: gun iuchair)
+subtitles	fo-thiotalan
+From the edge	Bhon oir
+subtitles: top	fo-thiotalan: mullach
+subtitles: white	fo-thiotalan: geal
+subtitles: bottom	fo-thiotalan: bonn
+subtitles: yellow	fo-thiotalan: buidhe
+Subtitles - colour	Fo-thiotalan - dath
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: tagh cue
+0-45% of the picture's height	0-45% de dh'àirde an deilbh
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM no TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE no SHADOW
+A line's height, 1-20% of the picture's height	Àirde loidhne, 1-20% de dh'àirde an deilbh
+Click: at the bottom or the top of the picture	Briog: aig bonn no aig mullach an deilbh
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE no COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Briog: bogsa dorcha air cùl nam faclan, oir dhubh mu gach litir, no faileas bog

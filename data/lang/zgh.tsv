@@ -5657,3 +5657,19 @@ Factory keeps its name: NEW makes a copy to name	ⴰⵏⵚⵍⵉ ⵉⵇⵇⵉⵎ
 Esc, text fields and frame steps keep their keys.	Esc, ⵉⴳⵔⴰⵏ ⵏ ⵓⴹⵕⵉⵚ ⴷ ⵉⵙⵓⵔⵉⴼⵏ ⵏ ⵜⵡⵍⴰⴼⵜ ⵇⵇⵉⵎⵏ ⵙ ⵜⵙⵓⵔⴰ ⵏⵏⵙⵏ.
 A key another action has moves to the new one. UNDO puts it back.	ⵜⴰⵙⴰⵔⵓⵜ ⵏ ⵜⵉⴳⴰⵡⵜ ⵢⴰⴹⵏ ⵜⵜⵎⵓⵜⵜⵓ ⵙ ⵜⵎⴰⵢⵏⵓⵜ. ⵙⴼⵙⵅ ⵉⵔⵓⵔⴰ ⵜⵜ.
 press the new key for "{1}" (Esc: no change, click again: no key)	ⵙⵉⵜ ⵜⴰⵙⴰⵔⵓⵜ ⵜⴰⵎⴰⵢⵏⵓⵜ ⵉ "{1}" (Esc: ⵡⴰⵍⵓ ⴰⵙⵏⴼⵍ, ⵙⵉⵜ ⴷⵖⵉ: ⵡⴰⵍⵓ ⵜⴰⵙⴰⵔⵓⵜ)
+LOOK	ⴰⵎⵏⵉⴷ
+subtitles	ⵉⵣⵡⵍⵏ ⵉⵎⵣⵢⴰⵏⵏ
+From the edge	ⵣⵖ ⵢⵉⵔⵉ
+subtitles: top	ⵉⵣⵡⵍⵏ ⵉⵎⵣⵢⴰⵏⵏ: ⴰⴼⵍⵍⴰ
+subtitles: white	ⵉⵣⵡⵍⵏ ⵉⵎⵣⵢⴰⵏⵏ: ⴰⵎⵍⵍⴰⵍ
+subtitles: bottom	ⵉⵣⵡⵍⵏ ⵉⵎⵣⵢⴰⵏⵏ: ⴰⴷⴷⴰⵢ
+subtitles: yellow	ⵉⵣⵡⵍⵏ ⵉⵎⵣⵢⴰⵏⵏ: ⴰⵡⵔⴰⵖ
+Subtitles - colour	ⵉⵣⵡⵍⵏ ⵉⵎⵣⵢⴰⵏⵏ - ⵉⵏⵉ
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: ⵙⵜⵉ cue
+0-45% of the picture's height	0-45% ⵏ ⵜⵉⴷⴷⵉ ⵏ ⵜⵡⵍⴰⴼⵜ
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM ⵏⵖ TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE ⵏⵖ SHADOW
+A line's height, 1-20% of the picture's height	ⵜⵉⴷⴷⵉ ⵏ ⵢⵉⵣⵉⵔⵉ, 1-20% ⵏ ⵜⵉⴷⴷⵉ ⵏ ⵜⵡⵍⴰⴼⵜ
+Click: at the bottom or the top of the picture	ⵙⵉⵜ: ⵖ ⵡⴰⴷⴷⴰⵢ ⵏⵖ ⵖ ⵓⴼⵍⵍⴰ ⵏ ⵜⵡⵍⴰⴼⵜ
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE ⵏⵖ COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	ⵙⵉⵜ: ⴰⵏⴰⵎⴽⴰⴹ ⴰⴱⵔⵓⴽ ⴷⴼⴼⵉⵔ ⵏ ⵉⵡⴰⵍⵏ, ⵉⵔⵉ ⴰⵙⴳⵏⵓ ⵖ ⵜⴰⵎⴰ ⵏ ⴽⵔⴰⵢⴳⴰⵜⵜ ⴰⵙⴽⴽⵉⵍ, ⵏⵖ ⴰⵎⴰⵍⵓ ⴰⵍⵡⴰⵖ

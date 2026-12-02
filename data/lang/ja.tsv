@@ -5648,3 +5648,19 @@ Factory keeps its name: NEW makes a copy to name	初期設定の名前は変更�
 Esc, text fields and frame steps keep their keys.	Esc、テキスト欄、フレームのステップはキーが固定です。
 A key another action has moves to the new one. UNDO puts it back.	他の操作のキーは新しい方へ移ります。元に戻すで戻せます。
 press the new key for "{1}" (Esc: no change, click again: no key)	「{1}」の新しいキーを押す（Esc: 変更なし、再クリック: キーなし）
+LOOK	外観
+subtitles	サブタイトル
+From the edge	エッジから
+subtitles: top	サブタイトル: 上
+subtitles: white	サブタイトル: 白
+subtitles: bottom	サブタイトル: 下
+subtitles: yellow	サブタイトル: 黄
+Subtitles - colour	サブタイトル - カラー
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: キューを選択
+0-45% of the picture's height	画像の高さの0-45%
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM または TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX、OUTLINE または SHADOW
+A line's height, 1-20% of the picture's height	1行の高さ、画像の高さの1-20%
+Click: at the bottom or the top of the picture	クリック: 映像の下または上
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE、PLACE、EDGE、STYLE または COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	クリック: 文字の背後に暗い四角、各文字を囲む黒いエッジ、またはソフトな影

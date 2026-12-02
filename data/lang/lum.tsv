@@ -5660,3 +5660,19 @@ Factory keeps its name: NEW makes a copy to name	Munseta guri ta hola: NOVA novi
 Esc, text fields and frame steps keep their keys.	Esc, holakaraku so vekapatakaku guri ta Batku.
 A key another action has moves to the new one. UNDO puts it back.	Pato bata tiriseti go patakora nova. VASETI dopi ta.
 press the new key for "{1}" (Esc: no change, click again: no key)	bati bata novo go "{1}" (Esc: vaseto, bati novtok: va bata)
+LOOK	MIRA
+subtitles	kisholaku
+From the edge	Mun rana
+subtitles: top	kisholaku: ala
+subtitles: white	kisholaku: tamlumo
+subtitles: bottom	kisholaku: nira
+subtitles: yellow	kisholaku: flavo
+Subtitles - colour	Kisholaku - luma
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: Piki veka
+0-45% of the picture's height	0-45% sov vekatara
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM o TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE o SHADOW
+A line's height, 1-20% of the picture's height	Holarana tara, 1-20% sov vekatara
+Click: at the bottom or the top of the picture	Bati: kae nira o ala sov veka
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE o COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Bati: niro kara dop holaku, tamniro rana kor ala grakisa, o lumo nirveka

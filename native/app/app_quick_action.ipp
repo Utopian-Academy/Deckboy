@@ -538,6 +538,14 @@
       case QuickAction::EffectLfoToggle:    effectLfoToggle(param); return;
       case QuickAction::EffectColourPick:   openColourPicker(param); return;
       case QuickAction::CueBackdropPreset:  setCueBackdropPreset(param); return;
+      case QuickAction::SubtitleColourPreset:   // CAPTIONS > LOOK: white (0) or yellow (1)
+        if (Cue* cue = selectedCueMutable()) {
+          pushUndoSnapshot();
+          cue->subtitleColour = param == 1 ? 0xFFE24A : 0xFFFFFF;
+          markProjectDirty();
+          triggerToast(param == 1 ? "subtitles: yellow" : "subtitles: white");
+        }
+        return;
       case QuickAction::DmxFixtureInclude:  toggleDmxFixtureIncluded(param); return;
       case QuickAction::DmxFixtureLevelDec: nudgeDmxFixtureLevel(param, -0.05f); return;
       case QuickAction::DmxFixtureLevelInc: nudgeDmxFixtureLevel(param, 0.05f); return;
@@ -1526,6 +1534,24 @@
         }
         break;
       case QuickAction::CaptionsGenerate: generateCaptionsForSelected(); break;
+      case QuickAction::SubtitlePlaceCycle:
+        if (Cue* cue = selectedCueMutable()) {
+          pushUndoSnapshot();
+          cue->subtitlePlace = cue->subtitlePlace == 1 ? 0 : 1;
+          markProjectDirty();
+          triggerToast(cue->subtitlePlace == 1 ? "subtitles: top" : "subtitles: bottom");
+        }
+        break;
+      case QuickAction::SubtitleStyleCycle:
+        if (Cue* cue = selectedCueMutable()) {
+          pushUndoSnapshot();
+          cue->subtitleStyle = (std::clamp(cue->subtitleStyle, 0, 2) + 1) % 3;
+          markProjectDirty();
+          static const char* kSaid[3] = {"subtitles: box", "subtitles: outline", "subtitles: shadow"};
+          triggerToast(kSaid[cue->subtitleStyle]);
+        }
+        break;
+      case QuickAction::SubtitleColourPick: openSubtitleColourPicker(); break;
       case QuickAction::AudioTrackCycle: cycleSelectedAudioTrack(); break;
       case QuickAction::CaptionsModelCycle: cycleCaptionsModel(); break;
       case QuickAction::TargetDeckPrev:  stepTargetDeck(-1); break;

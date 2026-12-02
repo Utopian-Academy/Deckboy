@@ -5638,3 +5638,19 @@ Factory keeps its name: NEW makes a copy to name	Fabrika adını korur: YENİ, a
 Esc, text fields and frame steps keep their keys.	Esc, metin alanları ve kare adımları tuşlarını korur.
 A key another action has moves to the new one. UNDO puts it back.	Başka eylemin tuşu yenisine geçer. GERİ AL onu geri getirir.
 press the new key for "{1}" (Esc: no change, click again: no key)	"{1}" için yeni tuşa bas (Esc: değişiklik yok, tekrar tıkla: tuş yok)
+LOOK	GÖRÜNÜM
+subtitles	altyazılar
+From the edge	Kenardan
+subtitles: top	altyazılar: üst
+subtitles: white	altyazılar: beyaz
+subtitles: bottom	altyazılar: alt
+subtitles: yellow	altyazılar: sarı
+Subtitles - colour	Altyazılar - renk
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: bir cue seç
+0-45% of the picture's height	Görüntü yüksekliğinin %0-45'i
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM ya da TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE ya da SHADOW
+A line's height, 1-20% of the picture's height	Satır yüksekliği, görüntü yüksekliğinin %1-20'si
+Click: at the bottom or the top of the picture	Tıkla: görüntünün altında ya da üstünde
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE ya da COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Tıkla: sözcüklerin arkasında koyu bir dikdörtgen, her harfin etrafında siyah bir kenar ya da yumuşak bir gölge

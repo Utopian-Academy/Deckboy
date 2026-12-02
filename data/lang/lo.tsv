@@ -5630,3 +5630,19 @@ Factory keeps its name: NEW makes a copy to name	ຄ່າໂຮງງານ ຄ
 Esc, text fields and frame steps keep their keys.	Esc, ຊ່ອງຂໍ້ຄວາມ ແລະ ຂັ້ນພາບ ຮັກສາປຸ່ມຂອງມັນໄວ້.
 A key another action has moves to the new one. UNDO puts it back.	ປຸ່ມທີ່ການກະທຳອື່ນໃຊ້ຢູ່ຈະຍ້າຍມາອັນໃໝ່. ຍ້ອນກັບ ເອົາຄືນ.
 press the new key for "{1}" (Esc: no change, click again: no key)	ກົດປຸ່ມໃໝ່ສຳລັບ "{1}" (Esc: ບໍ່ປ່ຽນ, ຄລິກອີກ: ບໍ່ມີປຸ່ມ)
+LOOK	ຮູບລັກ
+subtitles	ຄຳບັນຍາຍ
+From the edge	ຈາກຂອບ
+subtitles: top	ຄຳບັນຍາຍ: ເທິງ
+subtitles: white	ຄຳບັນຍາຍ: ຂາວ
+subtitles: bottom	ຄຳບັນຍາຍ: ລຸ່ມ
+subtitles: yellow	ຄຳບັນຍາຍ: ເຫຼືອງ
+Subtitles - colour	ຄຳບັນຍາຍ - ສີ
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: ເລືອກ cue
+0-45% of the picture's height	0-45% ຂອງຄວາມສູງຮູບ
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM ຫຼື TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE ຫຼື SHADOW
+A line's height, 1-20% of the picture's height	ຄວາມສູງຂອງແຖວ, 1-20% ຂອງຄວາມສູງຮູບ
+Click: at the bottom or the top of the picture	ຄລິກ: ຢູ່ລຸ່ມ ຫຼື ເທິງຂອງຮູບ
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE ຫຼື COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	ຄລິກ: ກ່ອງມືດຫຼັງຄຳ, ຂອບດຳອ້ອມແຕ່ລະຕົວອັກສອນ, ຫຼື ເງົາອ່ອນ

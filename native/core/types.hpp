@@ -1903,6 +1903,16 @@ struct Cue {
   std::string cueNumber;                  // traditional show cue number (e.g. "Q1.5")
   std::string subtitlePath;               // path to external .srt file (empty = use embedded)
   std::string subtitleStreamId;           // embedded subtitle stream index (e.g. "0:s:0")
+  // THE SUBTITLES' LOOK (CAPTIONS > LOOK, James 2026-12-02, board
+  // XpuKJjxtGDk7zCrwaXpwp9). Every size is a share of the cue's PICTURE
+  // height, so a cue looks the same at 720p and on a 4K wall, and the words
+  // move, scale and fade with the picture. The defaults are the look every
+  // cue had before: a box, white, 4.5% high, 6% from the bottom.
+  double subtitleSize = 0.045;            // a line's height, share of the picture's height
+  int subtitlePlace = 0;                  // 0 bottom, 1 top
+  double subtitleEdge = 0.06;             // distance from that edge, share of the picture's height
+  int subtitleStyle = 0;                  // 0 box, 1 outline, 2 shadow
+  int subtitleColour = 0xFFFFFF;          // 0xRRGGBB
 
   // -- 8-byte aligned: vectors ------------------------------------------------
   std::vector<CompositeSlot> compositeSlots; // sub-regions for Composite cue layout
@@ -4010,6 +4020,10 @@ enum class QuickAction {
   CueBackdropPreset,   // param: 0 transparent, 1 black, 2 key green, 3 key blue
   CueBackdropPick,     // the backdrop's colour chip: opens the colour picker
   CueColourFillPick,   // a Colour cue's colour chip: opens the colour picker
+  SubtitlePlaceCycle,  // CAPTIONS > LOOK: bottom / top
+  SubtitleStyleCycle,  // CAPTIONS > LOOK: box / outline / shadow
+  SubtitleColourPreset,  // CAPTIONS > LOOK: white (0) or yellow (1)
+  SubtitleColourPick,  // CAPTIONS > LOOK: the colour chip, opens the picker
   TimerNudgeSecUp, TimerNudgeSecDown,
   CueSectionToneToggle,
   ToneCycleWaveform,

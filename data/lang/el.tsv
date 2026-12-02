@@ -5637,3 +5637,19 @@ Factory keeps its name: NEW makes a copy to name	Το Factory κρατά το ό
 Esc, text fields and frame steps keep their keys.	Το Esc, τα πεδία κειμένου και τα βήματα καρέ κρατούν τα πλήκτρα τους.
 A key another action has moves to the new one. UNDO puts it back.	Πλήκτρο άλλης ενέργειας μεταφέρεται στη νέα. Η ΑΝΑΙΡΕΣΗ το επαναφέρει.
 press the new key for "{1}" (Esc: no change, click again: no key)	πάτα το νέο πλήκτρο για «{1}» (Esc: καμία αλλαγή, νέο κλικ: χωρίς πλήκτρο)
+LOOK	ΕΜΦΑΝΙΣΗ
+subtitles	υπότιτλοι
+From the edge	Από την ακμή
+subtitles: top	υπότιτλοι: πάνω
+subtitles: white	υπότιτλοι: λευκό
+subtitles: bottom	υπότιτλοι: κάτω
+subtitles: yellow	υπότιτλοι: κίτρινο
+Subtitles - colour	Υπότιτλοι - χρώμα
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: επιλέξτε cue
+0-45% of the picture's height	0-45% του ύψους της εικόνας
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM ή TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE ή SHADOW
+A line's height, 1-20% of the picture's height	Ύψος γραμμής, 1-20% του ύψους της εικόνας
+Click: at the bottom or the top of the picture	Κλικ: στο κάτω ή στο πάνω μέρος της εικόνας
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE ή COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Κλικ: σκοτεινό ορθογώνιο πίσω από τις λέξεις, μαύρη ακμή γύρω από κάθε γράμμα ή απαλή σκιά

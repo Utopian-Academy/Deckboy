@@ -2293,3 +2293,16 @@ zu	PgDn
 zu	PgUp
 zu	Num Enter
 zu	SHORTCUTS SET <action> <1|2> <key|NONE>
+de	LOOK
+es-CU	LOOK
+es	LOOK
+fi	LOOK
+fr	LOOK
+gd	LOOK
+nl	LOOK
+pap-AW	LOOK
+pl	LOOK
+pt-BR	LOOK
+ru	LOOK
+uk	LOOK
+vi	LOOK

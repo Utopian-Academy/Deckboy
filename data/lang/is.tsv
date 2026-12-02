@@ -5639,3 +5639,19 @@ Factory keeps its name: NEW makes a copy to name	Sjálfgefið heldur nafni sínu
 Esc, text fields and frame steps keep their keys.	Esc, textareitir og rammaskref halda sínum lyklum.
 A key another action has moves to the new one. UNDO puts it back.	Lykill annarrar aðgerðar færist yfir á þá nýju. AFTURKALLA setur hann aftur.
 press the new key for "{1}" (Esc: no change, click again: no key)	ýttu á nýja lykilinn fyrir „{1}“ (Esc: engin breyting, smella aftur: enginn lykill)
+LOOK	ÚTLIT
+subtitles	undirtitlar
+From the edge	Frá jaðri
+subtitles: top	undirtitlar: efst
+subtitles: white	undirtitlar: hvítt
+subtitles: bottom	undirtitlar: neðst
+subtitles: yellow	undirtitlar: gult
+Subtitles - colour	Undirtitlar - litur
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: veldu cue
+0-45% of the picture's height	0-45% af hæð myndar
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM eða TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE eða SHADOW
+A line's height, 1-20% of the picture's height	Hæð línu, 1-20% af hæð myndar
+Click: at the bottom or the top of the picture	Klikk: neðst eða efst á myndinni
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE eða COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Klikk: dökkur rétthyrningur bak við orðin, svartur jaðar um hvern staf eða mjúkur skuggi

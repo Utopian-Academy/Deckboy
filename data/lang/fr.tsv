@@ -5576,3 +5576,18 @@ Factory keeps its name: NEW makes a copy to name	Usine garde son nom : NOUVEAU e
 Esc, text fields and frame steps keep their keys.	Esc, les champs de texte et les pas d'image gardent leurs touches.
 A key another action has moves to the new one. UNDO puts it back.	Une touche prise par une autre action passe à la nouvelle. ANNULER la remet.
 press the new key for "{1}" (Esc: no change, click again: no key)	appuyez sur la nouvelle touche pour « {1} » (Esc : inchangée, nouveau clic : aucune touche)
+subtitles	sous-titres
+From the edge	Du bord
+subtitles: top	sous-titres : haut
+subtitles: white	sous-titres : blanc
+subtitles: bottom	sous-titres : bas
+subtitles: yellow	sous-titres : jaune
+Subtitles - colour	Sous-titres - couleur
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK : choisir un cue
+0-45% of the picture's height	0-45% de la hauteur de l'image
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE : BOTTOM ou TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE : BOX, OUTLINE ou SHADOW
+A line's height, 1-20% of the picture's height	Hauteur d'une ligne, 1-20% de la hauteur de l'image
+Click: at the bottom or the top of the picture	Clic : en bas ou en haut de l'image
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK : SIZE, PLACE, EDGE, STYLE ou COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Clic : un rectangle sombre derrière les mots, un bord noir autour de chaque lettre ou une ombre douce

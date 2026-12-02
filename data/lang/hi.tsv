@@ -5650,3 +5650,19 @@ Factory keeps its name: NEW makes a copy to name	फ़ैक्टरी का
 Esc, text fields and frame steps keep their keys.	Esc, टेक्स्ट फ़ील्ड और फ़्रेम चरण अपनी कुंजियाँ रखते हैं।
 A key another action has moves to the new one. UNDO puts it back.	दूसरी क्रिया की कुंजी नई क्रिया पर चली जाती है। पूर्ववत करें उसे वापस लाता है।
 press the new key for "{1}" (Esc: no change, click again: no key)	"{1}" के लिए नई कुंजी दबाएँ (Esc: कोई बदलाव नहीं, फिर क्लिक: कोई कुंजी नहीं)
+LOOK	रूप
+subtitles	उपशीर्षक
+From the edge	किनारे से
+subtitles: top	उपशीर्षक: ऊपर
+subtitles: white	उपशीर्षक: सफ़ेद
+subtitles: bottom	उपशीर्षक: नीचे
+subtitles: yellow	उपशीर्षक: पीला
+Subtitles - colour	उपशीर्षक - रंग
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: क्यू चुनें
+0-45% of the picture's height	चित्र की ऊँचाई का 0-45%
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM या TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE या SHADOW
+A line's height, 1-20% of the picture's height	पंक्ति की ऊँचाई, चित्र की ऊँचाई का 1-20%
+Click: at the bottom or the top of the picture	क्लिक: चित्र के नीचे या ऊपर
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE या COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	क्लिक: शब्दों के पीछे गहरा आयत, हर अक्षर के चारों ओर काला किनारा, या मुलायम छाया

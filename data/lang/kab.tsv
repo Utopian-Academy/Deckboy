@@ -5630,3 +5630,19 @@ Factory keeps its name: NEW makes a copy to name	Amezwer yettḥaraz isem-is: AM
 Esc, text fields and frame steps keep their keys.	Esc, urtiyen n uḍris d isurifen n tugna ḥerzen tisura-nsen.
 A key another action has moves to the new one. UNDO puts it back.	Tasarut n tigawt nniḍen ad tɛeddi ɣer tamaynut. SEFSEX ad tt-id-yerr.
 press the new key for "{1}" (Esc: no change, click again: no key)	sit ɣef tsarut tamaynut i "{1}" (Esc: ulac abeddel, sit tikkelt nniḍen: ulac tasarut)
+LOOK	UDEM
+subtitles	addaden n ddaw
+From the edge	Seg yiri
+subtitles: top	addaden n ddaw: afella
+subtitles: white	addaden n ddaw: amellal
+subtitles: bottom	addaden n ddaw: akessar
+subtitles: yellow	addaden n ddaw: awraɣ
+Subtitles - colour	Addaden n ddaw - ini
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: fren cue
+0-45% of the picture's height	0-45% n teɣzi n tugna
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM neɣ TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE neɣ SHADOW
+A line's height, 1-20% of the picture's height	Teɣzi n yizirig, 1-20% n teɣzi n tugna
+Click: at the bottom or the top of the picture	Sit: deg wakessar neɣ deg ufella n tugna
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE neɣ COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Sit: tanaka tabrukt deffir n wawalen, iri aberkan i d-yezzin i yal asekkil, neɣ tili taleqqaqt

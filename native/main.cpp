@@ -4400,7 +4400,8 @@ class App {
     if (trailParam < 0 && paramId >= 0 && valueAction == QuickAction::EditNumericParam && !isToggle) {
       if (Cue* cue = selectedCueMutable()) {
         const auto id = static_cast<NumericParam>(paramId);
-        if (deckboy::params::generalParamLfoKind(*cue) && !deckboy::params::isfParamIs(id) &&
+        const bool subtitleNumber = id == NumericParam::SubtitleSize || id == NumericParam::SubtitleEdge;
+        if ((deckboy::params::generalParamLfoKind(*cue) || subtitleNumber) && !deckboy::params::isfParamIs(id) &&
             deckboy::params::numericParamSpec(id, cue)) {
           const auto it = cue->paramLfo.find(paramId);
           static const deckboy::effects::ParamLfo kOff {};
@@ -5237,6 +5238,34 @@ class App {
     const std::uint32_t rgb = colourFillRgb(cue.colourFill);
     drawUIPanel(chip, sdlColourOf(rgb), colourPicker_.open && colourPicker_.colourFill ? pal.light : pal.deep, pal.mid);
     quickButtons_.push_back({chip, QuickAction::CueColourFillPick,
+                             "Any colour: from the palette, the screen, a hex or a name"});
+    return rowY + ix.rowStep;
+  }
+
+  // CAPTIONS > LOOK: white and yellow, then a chip for any colour.
+  int inspDrawSubtitleColourRow(const InspectorCtx& ix, int rowY, int stored) {
+    const int gap = 4;
+    const int contentW = ix.ctrlW - ix.inset * 2;
+    const int labelW = inspLabelColumnWidth(ix, contentW, gap * 3 + uiScaled(34));
+    const int rx = ix.ctrl.x + ix.inset;
+    drawTextSafe(controlRenderer_, ix.labelFont, SDL_Rect {rx, rowY, labelW, ix.rowH}, "colour", pal.fg);
+    const int chipW = uiScaled(34);
+    const int cellW = std::max(uiScaled(20), (contentW - labelW - gap * 3 - chipW) / 2);
+    static const char* kNames[2] = {"white", "yellow"};
+    static const int kValues[2] = {0xFFFFFF, 0xFFE24A};
+    int cx = rx + labelW + gap;
+    for (int i = 0; i < 2; ++i) {
+      const SDL_Rect r {cx, rowY, cellW, ix.rowH};
+      const bool lit = stored == kValues[i];
+      drawUIPanel(r, paletteToggleFill(lit), pal.deep, pal.mid);
+      drawCenteredTextSafe(controlRenderer_, fontSmall_, r, kNames[i], paletteToggleInk(lit));
+      quickButtons_.push_back({r, QuickAction::SubtitleColourPreset, i == 0 ? "White words" : "Yellow words", i});
+      cx += cellW + gap;
+    }
+    const SDL_Rect chip {cx, rowY, chipW, ix.rowH};
+    drawUIPanel(chip, sdlColourOf(static_cast<std::uint32_t>(stored)),
+                colourPicker_.open && colourPicker_.subtitle ? pal.light : pal.deep, pal.mid);
+    quickButtons_.push_back({chip, QuickAction::SubtitleColourPick,
                              "Any colour: from the palette, the screen, a hex or a name"});
     return rowY + ix.rowStep;
   }
