@@ -5646,3 +5646,9 @@ A line's height, 1-20% of the picture's height	ຄວາມສູງຂອງແ
 Click: at the bottom or the top of the picture	ຄລິກ: ຢູ່ລຸ່ມ ຫຼື ເທິງຂອງຮູບ
 SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE ຫຼື COLOUR
 Click: a dark box behind the words, a black edge round each letter, or a soft shadow	ຄລິກ: ກ່ອງມືດຫຼັງຄຳ, ຂອບດຳອ້ອມແຕ່ລະຕົວອັກສອນ, ຫຼື ເງົາອ່ອນ
+INFO	ຂໍ້ມູນ
+slower than its screen	ຊ້າກວ່າໜ້າຈໍຂອງມັນ
+frames missed in the last seconds	ເຟຣມຕົກໃນບໍ່ກີ່ວິນາທີຜ່ານມາ
+a frame missed in the last seconds	ໜຶ່ງເຟຣມຕົກໃນບໍ່ກີ່ວິນາທີຜ່ານມາ
+INFO: OPEN, CLOSE, TOGGLE or nothing	ຂໍ້ມູນ: ເປີດ, ປິດ, ສະຫຼັບ ຫຼື ບໍ່ມີຫຍັງ
+Click a line to open its settings. Shift+I or Esc closes.	ຄລິກແຖວເພື່ອເປີດຕັ້ງຄ່າຂອງມັນ. Shift+I ຫຼື Esc ເພື່ອປິດ.

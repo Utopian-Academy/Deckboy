@@ -4024,6 +4024,8 @@ enum class QuickAction {
   SubtitleStyleCycle,  // CAPTIONS > LOOK: box / outline / shadow
   SubtitleColourPreset,  // CAPTIONS > LOOK: white (0) or yellow (1)
   SubtitleColourPick,  // CAPTIONS > LOOK: the colour chip, opens the picker
+  InfoToggle,          // the monitor's INFO button: the info panel over the monitor
+  InfoOpenSettings,    // a line of the info panel: its settings tab (param)
   TimerNudgeSecUp, TimerNudgeSecDown,
   CueSectionToneToggle,
   ToneCycleWaveform,

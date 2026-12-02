@@ -5676,3 +5676,9 @@ A line's height, 1-20% of the picture's height	ارتفاع یک خط، 1-20% ا
 Click: at the bottom or the top of the picture	کلیک: در پایین یا بالای تصویر
 SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE، PLACE، EDGE، STYLE یا COLOUR
 Click: a dark box behind the words, a black edge round each letter, or a soft shadow	کلیک: مستطیلی تیره پشت واژه‌ها، لبه‌ای سیاه دور هر حرف، یا سایه‌ای نرم
+INFO	اطلاعات
+slower than its screen	کندتر از صفحه‌نمایش خود
+frames missed in the last seconds	فریم ازدست‌رفته در ثانیه‌های اخیر
+a frame missed in the last seconds	یک فریم ازدست‌رفته در ثانیه‌های اخیر
+INFO: OPEN, CLOSE, TOGGLE or nothing	اطلاعات: باز کردن، بستن، تغییر وضعیت یا هیچ‌چیز
+Click a line to open its settings. Shift+I or Esc closes.	برای باز کردن تنظیمات هر خط روی آن کلیک کنید. Shift+I یا Esc می‌بندد.

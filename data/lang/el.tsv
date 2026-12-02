@@ -5653,3 +5653,9 @@ A line's height, 1-20% of the picture's height	Ύψος γραμμής, 1-20% τ
 Click: at the bottom or the top of the picture	Κλικ: στο κάτω ή στο πάνω μέρος της εικόνας
 SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE ή COLOUR
 Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Κλικ: σκοτεινό ορθογώνιο πίσω από τις λέξεις, μαύρη ακμή γύρω από κάθε γράμμα ή απαλή σκιά
+INFO	ΠΛΗΡΟΦΟΡΙΕΣ
+slower than its screen	πιο αργό από την οθόνη του
+frames missed in the last seconds	χαμένα καρέ στα τελευταία δευτερόλεπτα
+a frame missed in the last seconds	ένα χαμένο καρέ στα τελευταία δευτερόλεπτα
+INFO: OPEN, CLOSE, TOGGLE or nothing	ΠΛΗΡΟΦΟΡΙΕΣ: ΑΝΟΙΓΜΑ, ΚΛΕΙΣΙΜΟ, ΕΝΑΛΛΑΓΗ ή τίποτα
+Click a line to open its settings. Shift+I or Esc closes.	Κάνε κλικ σε γραμμή για να ανοίξεις τις ρυθμίσεις της. Shift+I ή Esc για κλείσιμο.

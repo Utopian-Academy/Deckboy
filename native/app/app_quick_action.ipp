@@ -538,6 +538,7 @@
       case QuickAction::EffectLfoToggle:    effectLfoToggle(param); return;
       case QuickAction::EffectColourPick:   openColourPicker(param); return;
       case QuickAction::CueBackdropPreset:  setCueBackdropPreset(param); return;
+      case QuickAction::InfoOpenSettings:   openSettingsOnTab(param); return;
       case QuickAction::SubtitleColourPreset:   // CAPTIONS > LOOK: white (0) or yellow (1)
         if (Cue* cue = selectedCueMutable()) {
           pushUndoSnapshot();
@@ -1552,6 +1553,7 @@
         }
         break;
       case QuickAction::SubtitleColourPick: openSubtitleColourPicker(); break;
+      case QuickAction::InfoToggle: infoPanelOpen_ = !infoPanelOpen_; break;
       case QuickAction::AudioTrackCycle: cycleSelectedAudioTrack(); break;
       case QuickAction::CaptionsModelCycle: cycleCaptionsModel(); break;
       case QuickAction::TargetDeckPrev:  stepTargetDeck(-1); break;

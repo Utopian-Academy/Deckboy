@@ -3539,7 +3539,7 @@ html,body{width:100%;height:100%;overflow:hidden}
     // without something saying so.
     if (upper == "HELP ALL" || upper == "HELP FULL" || upper == "?? ") {
       sendSnapshot(
-        "DECKBOY_0.01 every verb (426)\n"
+        "DECKBOY_0.01 every verb (427)\n"
         "ADDTIMER ALLGO ALLPAUSE ALLPLAY ALLSTOP ALLTAKE ANIM ANIMATION ARM AUDITION\n"
         "ARTNET ARTNETEVENT ARTNETPORT ART_NET_PORT ASCII ATEM ATEMEVENT\n"
         "ATEMTRIGGER AUDIO AUDIOCUE AUDIOENABLED AUDIOFX AUDIOGAIN AUDIOMONO\n"
@@ -3559,7 +3559,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "ENCODEPRESET ENDACTION FADEIN FADEOUT FIND FINDCLEAR FINDNEXT\n"
         "FINDPREV FINDPREVIOUS FINDRESET FINDSTATUS FINDTAKE FULLSCREEN FX\n"
         "GO GOEND GOGUARD GOTO GOTOTARGET GRAPHIC GROUP GROUPPRESET HEIGHT HOLD\n"
-        "HOLDLAST IN INPUTMONITOR INTEGRATION INTEGRATIONS JUMPMODE JUMPTRANS\n"
+        "HOLDLAST IN INFO INPUTMONITOR INTEGRATION INTEGRATIONS JUMPMODE JUMPTRANS\n"
         "JUMPTRANSITION JUMP_MODE JUMP_XFADE LANG LANGUAGE LAYER LAYERNAME LAYOUT LOCKSCREEN LOOP LOOPCOUNT\n"
         "LOWERALPHA LOWERANIM LOWERSTYLE LOWERSUB LOWERTEXT LOWERTHIRD LTC LTCEXT LTCINGEST\n"
         "LTCOUT LTC_INGEST MARK MARKER MASTER MASTERCUE MASTERVOL\n"
@@ -3757,6 +3757,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "game controllers: CONTROLLERS [LIST] | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD] | VIRTUAL BUTTON|AXIS|HAT <i> <value> | VIRTUAL REMOVE\n"
         "fly the picture: FLY ON|OFF|TOGGLE | X|Y|TURN <-1..1> (moves the picture on air while on; OFF puts it back)\n"
         "subtitles' look (selected cue): SUBTITLE LOOK [SIZE <1-20> | PLACE BOTTOM|TOP | EDGE <0-45> | STYLE BOX|OUTLINE|SHADOW | COLOUR <colour>] - sizes are a percent of the picture's height\n"
+        "info panel: INFO [OPEN|CLOSE|TOGGLE] - every reading of the info panel over the monitor: column, ok|warn|bad|off, label=value (why)\n"
         "keyboard shortcuts: SHORTCUTS SHOW|HIDE|TOGGLE (the sheet) | LIST | PROFILE [<name>|FACTORY] | SET <action> <1|2> <key|NONE> (a key another action has moves) | NEW <name> | RENAME <name> | DELETE | RESET | EXPORT <file> | IMPORT <file>\n"
         "row pictures: CUEPICTURE [STATUS] | AUTO | FILE <path> | FRAME | ROWS [ON|OFF] - the selected cue's own picture, or the automatic one\n"
         "group cues: CUEGROUP [STATUS] | MAKE [<first> <last>] (else the selection) | UNGROUP | MODE SEQUENCE|LAYERS|MOSAIC|TIMELINE|MULTIOUT | LAYOUT GRID|2UP|7030|QUAD | START <seconds> (a cue in a TIMELINE group) | FOLD | OPEN\n"

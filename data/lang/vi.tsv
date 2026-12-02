@@ -5642,3 +5642,9 @@ A line's height, 1-20% of the picture's height	Chiều cao một dòng, 1-20% ch
 Click: at the bottom or the top of the picture	Bấm: ở dưới hoặc ở trên hình
 SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE hoặc COLOUR
 Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Bấm: hình chữ nhật tối sau các từ, viền đen quanh từng chữ cái, hoặc bóng mềm
+INFO	THÔNG TIN
+slower than its screen	chậm hơn màn hình của nó
+frames missed in the last seconds	khung hình bị lỡ trong vài giây qua
+a frame missed in the last seconds	một khung hình bị lỡ trong vài giây qua
+INFO: OPEN, CLOSE, TOGGLE or nothing	THÔNG TIN: MỞ, ĐÓNG, BẬT/TẮT hoặc không gì
+Click a line to open its settings. Shift+I or Esc closes.	Bấm một dòng để mở cài đặt của nó. Shift+I hoặc Esc để đóng.

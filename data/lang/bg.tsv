@@ -5660,3 +5660,9 @@ A line's height, 1-20% of the picture's height	Височина на реда, 1
 Click: at the bottom or the top of the picture	Щракване: долу или горе в картината
 SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE или COLOUR
 Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Щракване: тъмен правоъгълник зад думите, черен ръб около всяка буква или мека сянка
+INFO	ИНФО
+slower than its screen	по-бавно от екрана си
+frames missed in the last seconds	пропуснати кадри в последните секунди
+a frame missed in the last seconds	пропуснат кадър в последните секунди
+INFO: OPEN, CLOSE, TOGGLE or nothing	ИНФО: ОТВОРИ, ЗАТВОРИ, ПРЕВКЛЮЧИ или нищо
+Click a line to open its settings. Shift+I or Esc closes.	Щракни ред, за да отвориш настройките му. Shift+I или Esc затваря.

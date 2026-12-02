@@ -5663,3 +5663,9 @@ A line's height, 1-20% of the picture's height	Висота рядка, 1-20% в
 Click: at the bottom or the top of the picture	Клікніть: унизу або вгорі зображення
 SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE або COLOUR
 Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Клікніть: темний прямокутник за словами, чорний край навколо кожної літери або м'яка тінь
+INFO	ІНФО
+slower than its screen	повільніше за свій екран
+frames missed in the last seconds	пропущені кадри за останні секунди
+a frame missed in the last seconds	пропущено кадр за останні секунди
+INFO: OPEN, CLOSE, TOGGLE or nothing	ІНФО: ВІДКРИТИ, ЗАКРИТИ, ПЕРЕМКНУТИ або нічого
+Click a line to open its settings. Shift+I or Esc closes.	Клацніть рядок, щоб відкрити його налаштування. Shift+I або Esc закриває.

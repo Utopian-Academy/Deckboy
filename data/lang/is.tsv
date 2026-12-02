@@ -5655,3 +5655,9 @@ A line's height, 1-20% of the picture's height	Hæð línu, 1-20% af hæð mynda
 Click: at the bottom or the top of the picture	Klikk: neðst eða efst á myndinni
 SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE eða COLOUR
 Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Klikk: dökkur rétthyrningur bak við orðin, svartur jaðar um hvern staf eða mjúkur skuggi
+INFO	UPPLÝSINGAR
+slower than its screen	hægari en skjárinn
+frames missed in the last seconds	rammar töpuðust á síðustu sekúndum
+a frame missed in the last seconds	rammi tapaðist á síðustu sekúndum
+INFO: OPEN, CLOSE, TOGGLE or nothing	UPPLÝSINGAR: OPNA, LOKA, SKIPTA eða ekkert
+Click a line to open its settings. Shift+I or Esc closes.	Smelltu á línu til að opna stillingar hennar. Shift+I eða Esc lokar.

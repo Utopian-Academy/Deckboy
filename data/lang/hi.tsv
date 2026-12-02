@@ -5666,3 +5666,9 @@ A line's height, 1-20% of the picture's height	पंक्ति की ऊँ�
 Click: at the bottom or the top of the picture	क्लिक: चित्र के नीचे या ऊपर
 SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE या COLOUR
 Click: a dark box behind the words, a black edge round each letter, or a soft shadow	क्लिक: शब्दों के पीछे गहरा आयत, हर अक्षर के चारों ओर काला किनारा, या मुलायम छाया
+INFO	जानकारी
+slower than its screen	अपनी स्क्रीन से धीमा
+frames missed in the last seconds	फ़्रेम पिछले कुछ सेकंड में छूटे
+a frame missed in the last seconds	पिछले कुछ सेकंड में एक फ़्रेम छूटा
+INFO: OPEN, CLOSE, TOGGLE or nothing	जानकारी: खोलें, बंद करें, बदलें या कुछ नहीं
+Click a line to open its settings. Shift+I or Esc closes.	सेटिंग्स खोलने के लिए किसी पंक्ति पर क्लिक करें। Shift+I या Esc से बंद होता है।

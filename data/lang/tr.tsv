@@ -5654,3 +5654,9 @@ A line's height, 1-20% of the picture's height	Satır yüksekliği, görüntü y
 Click: at the bottom or the top of the picture	Tıkla: görüntünün altında ya da üstünde
 SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE ya da COLOUR
 Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Tıkla: sözcüklerin arkasında koyu bir dikdörtgen, her harfin etrafında siyah bir kenar ya da yumuşak bir gölge
+INFO	BİLGİ
+slower than its screen	ekranından daha yavaş
+frames missed in the last seconds	son saniyelerde kaçan kareler
+a frame missed in the last seconds	son saniyelerde bir kare kaçtı
+INFO: OPEN, CLOSE, TOGGLE or nothing	BİLGİ: AÇ, KAPAT, DEĞİŞTİR veya hiçbir şey
+Click a line to open its settings. Shift+I or Esc closes.	Ayarlarını açmak için bir satıra tıkla. Shift+I veya Esc kapatır.

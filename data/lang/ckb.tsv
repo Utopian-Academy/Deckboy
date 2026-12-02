@@ -5661,3 +5661,9 @@ A line's height, 1-20% of the picture's height	بەرزی هەر هێڵێک، 1-
 Click: at the bottom or the top of the picture	کرتە: لە خوارەوە یان سەرەوەی وێنە
 SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE، PLACE، EDGE، STYLE یان COLOUR
 Click: a dark box behind the words, a black edge round each letter, or a soft shadow	کرتە: چوارگۆشەیەکی تاریک لە پشت وشەکان، لێوارێکی ڕەش بە دەوری هەر پیتێک، یان سێبەرێکی نەرم
+INFO	زانیاری
+slower than its screen	خاوتر لە شاشەکەی
+frames missed in the last seconds	چوارچێوەی لەدەستچوو لە دوا چرکەکاندا
+a frame missed in the last seconds	چوارچێوەیەکی لەدەستچوو لە دوا چرکەکاندا
+INFO: OPEN, CLOSE, TOGGLE or nothing	زانیاری: کردنەوە، داخستن، گۆڕینەوە یان هیچ
+Click a line to open its settings. Shift+I or Esc closes.	کلیک لە هێڵێک بکە بۆ کردنەوەی ڕێکخستنەکانی. Shift+I یان Esc بۆ داخستن.

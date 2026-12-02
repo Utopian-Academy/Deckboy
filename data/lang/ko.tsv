@@ -5662,3 +5662,9 @@ A line's height, 1-20% of the picture's height	줄 높이, 영상 높이의 1-20
 Click: at the bottom or the top of the picture	클릭: 영상의 아래 또는 위
 SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE 또는 COLOUR
 Click: a dark box behind the words, a black edge round each letter, or a soft shadow	클릭: 단어 뒤의 어두운 사각형, 글자마다 검정 가장자리, 또는 부드러운 그림자
+INFO	정보
+slower than its screen	화면보다 느림
+frames missed in the last seconds	프레임 누락 (최근 몇 초)
+a frame missed in the last seconds	프레임 하나 누락 (최근 몇 초)
+INFO: OPEN, CLOSE, TOGGLE or nothing	정보: 열기, 닫기, 전환 또는 없음
+Click a line to open its settings. Shift+I or Esc closes.	줄을 클릭하면 해당 설정이 열립니다. Shift+I 또는 Esc로 닫기.

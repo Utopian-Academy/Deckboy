@@ -5646,3 +5646,9 @@ A line's height, 1-20% of the picture's height	Teɣzi n yizirig, 1-20% n teɣzi 
 Click: at the bottom or the top of the picture	Sit: deg wakessar neɣ deg ufella n tugna
 SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE neɣ COLOUR
 Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Sit: tanaka tabrukt deffir n wawalen, iri aberkan i d-yezzin i yal asekkil, neɣ tili taleqqaqt
+INFO	TALƔUT
+slower than its screen	yettɛeṭṭil ɣef ugdil-is
+frames missed in the last seconds	tugniwin iruḥen deg tasinin tineggura
+a frame missed in the last seconds	yiwet n tugna truḥ deg tasinin tineggura
+INFO: OPEN, CLOSE, TOGGLE or nothing	TALƔUT: LDI, MDEL, BEDDEL ADDAD neɣ ulac
+Click a line to open its settings. Shift+I or Esc closes.	Sit ɣef yizirig i ulday n yiɣewwaren-is. Shift+I neɣ Esc i umdal.

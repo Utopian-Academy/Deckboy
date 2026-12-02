@@ -5664,3 +5664,9 @@ A line's height, 1-20% of the picture's height	1行の高さ、画像の高さ�
 Click: at the bottom or the top of the picture	クリック: 映像の下または上
 SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE、PLACE、EDGE、STYLE または COLOUR
 Click: a dark box behind the words, a black edge round each letter, or a soft shadow	クリック: 文字の背後に暗い四角、各文字を囲む黒いエッジ、またはソフトな影
+INFO	情報
+slower than its screen	画面より遅い
+frames missed in the last seconds	フレーム落ち（直近数秒）
+a frame missed in the last seconds	1フレーム落ち（直近数秒）
+INFO: OPEN, CLOSE, TOGGLE or nothing	情報: 開く、閉じる、切り替え、またはなし
+Click a line to open its settings. Shift+I or Esc closes.	行をクリックするとその設定が開きます。Shift+IまたはEscで閉じます。

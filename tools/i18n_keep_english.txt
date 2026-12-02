@@ -2306,3 +2306,15 @@ pt-BR	LOOK
 ru	LOOK
 uk	LOOK
 vi	LOOK
+da	INFO
+de	INFO
+es-CU	INFO
+es	INFO
+fi	INFO
+fr	INFO
+it	INFO
+nl	INFO
+lt	INFO
+pap-AW	INFO
+pl	INFO
+pt-BR	INFO

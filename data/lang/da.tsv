@@ -5599,3 +5599,8 @@ A line's height, 1-20% of the picture's height	En linjes højde, 1-20% af billed
 Click: at the bottom or the top of the picture	Klik: i bunden eller toppen af billedet
 SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE eller COLOUR
 Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Klik: et mørkt rektangel bag ordene, en sort kant om hvert bogstav eller en blød skygge
+slower than its screen	langsommere end sin skærm
+frames missed in the last seconds	billeder tabt i de sidste sekunder
+a frame missed in the last seconds	et billede tabt i de sidste sekunder
+INFO: OPEN, CLOSE, TOGGLE or nothing	INFO: ÅBN, LUK, SKIFT eller intet
+Click a line to open its settings. Shift+I or Esc closes.	Klik på en linje for at åbne dens indstillinger. Shift+I eller Esc lukker.

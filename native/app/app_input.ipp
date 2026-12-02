@@ -2278,6 +2278,12 @@
     ctrl = deckboyShortcutHeld(mod);
     shift = (mod & SDL_KMOD_SHIFT) != 0;
 
+    // Esc closes INFO first, before it does anything to the show.
+    if (infoPanelOpen_ && key == SDLK_ESCAPE && !keyRepeat) {
+      infoPanelOpen_ = false;
+      return;
+    }
+
     if (ctrl && key == SDLK_Q) {
       confirmQuit_ = true;
       return;
@@ -2498,7 +2504,8 @@
         }
         break;
       case SDLK_I:
-        importWithPicker();
+        if (shift) infoPanelOpen_ = !infoPanelOpen_;   // INFO over the monitor (app_info_panel.ipp)
+        else importWithPicker();
         break;
       case SDLK_B:
         // B is BLACKOUT. Every lighting desk in the world puts blackout on B,

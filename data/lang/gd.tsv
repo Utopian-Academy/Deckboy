@@ -5656,3 +5656,9 @@ A line's height, 1-20% of the picture's height	Àirde loidhne, 1-20% de dh'àird
 Click: at the bottom or the top of the picture	Briog: aig bonn no aig mullach an deilbh
 SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE no COLOUR
 Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Briog: bogsa dorcha air cùl nam faclan, oir dhubh mu gach litir, no faileas bog
+INFO	FIOS
+slower than its screen	nas slaodaiche na an sgrìn aige
+frames missed in the last seconds	frèamaichean a chaidh a chall sna diogan mu dheireadh
+a frame missed in the last seconds	frèam a chaidh a chall sna diogan mu dheireadh
+INFO: OPEN, CLOSE, TOGGLE or nothing	FIOS: FOSGAIL, DÙIN, TOGAIL no dad
+Click a line to open its settings. Shift+I or Esc closes.	Briog air loidhne gus na roghainnean aice fhosgladh. Shift+I no Esc gus dùnadh.

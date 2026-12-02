@@ -5591,3 +5591,8 @@ A line's height, 1-20% of the picture's height	Hauteur d'une ligne, 1-20% de la 
 Click: at the bottom or the top of the picture	Clic : en bas ou en haut de l'image
 SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK : SIZE, PLACE, EDGE, STYLE ou COLOUR
 Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Clic : un rectangle sombre derrière les mots, un bord noir autour de chaque lettre ou une ombre douce
+slower than its screen	moins rapide que son écran
+frames missed in the last seconds	images manquées ces dernières secondes
+a frame missed in the last seconds	une image manquée ces dernières secondes
+INFO: OPEN, CLOSE, TOGGLE or nothing	INFO : OUVRIR, FERMER, BASCULER ou rien
+Click a line to open its settings. Shift+I or Esc closes.	Cliquez sur une ligne pour ouvrir ses réglages. Shift+I ou Esc pour fermer.

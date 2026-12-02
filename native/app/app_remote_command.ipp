@@ -10966,6 +10966,10 @@
       remoteCommandDetail_ = had ? "dismissed" : "nothing was up";
       return;
     }
+    if (command == "INFO") {   // the info panel over the monitor (app_info_panel.ipp)
+      handleInfoCommand(parts);
+      return;
+    }
     if (command == "SHORTCUTS" || command == "KEYS") {
       if (handleShortcutsRemote(parts)) {
         return;

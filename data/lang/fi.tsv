@@ -5659,3 +5659,8 @@ A line's height, 1-20% of the picture's height	Rivin korkeus, 1-20% kuvan korkeu
 Click: at the bottom or the top of the picture	Napsauta: kuvan alareunassa tai yläreunassa
 SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE tai COLOUR
 Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Napsauta: tumma suorakulmio sanojen takana, musta reuna joka kirjaimen ympärillä tai pehmeä varjo
+slower than its screen	hitaampi kuin näyttönsä
+frames missed in the last seconds	ruutua jäi väliin viime sekunteina
+a frame missed in the last seconds	ruutu jäi väliin viime sekunteina
+INFO: OPEN, CLOSE, TOGGLE or nothing	INFO: AVAA, SULJE, VAIHDA tai ei mitään
+Click a line to open its settings. Shift+I or Esc closes.	Avaa rivin asetukset napsauttamalla sitä. Shift+I tai Esc sulkee.

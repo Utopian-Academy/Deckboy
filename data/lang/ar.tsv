@@ -5674,3 +5674,9 @@ A line's height, 1-20% of the picture's height	ارتفاع السطر، 1-20% �
 Click: at the bottom or the top of the picture	نقرة: في أسفل الصورة أو أعلاها
 SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE أو PLACE أو EDGE أو STYLE أو COLOUR
 Click: a dark box behind the words, a black edge round each letter, or a soft shadow	نقرة: مستطيل داكن خلف الكلمات، أو حافة سوداء حول كل حرف، أو ظل ناعم
+INFO	معلومات
+slower than its screen	أبطأ من شاشته
+frames missed in the last seconds	إطارات فائتة في الثواني الأخيرة
+a frame missed in the last seconds	إطار فائت في الثواني الأخيرة
+INFO: OPEN, CLOSE, TOGGLE or nothing	معلومات: فتح، إغلاق، تبديل أو لا شيء
+Click a line to open its settings. Shift+I or Esc closes.	انقر سطرًا لفتح إعداداته. Shift+I أو Esc للإغلاق.

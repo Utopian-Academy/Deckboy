@@ -2905,6 +2905,23 @@
         drawCenteredTextSafe(controlRenderer_, fontSmall_, motionLampRect_, "MOTION",
                              SDL_Color {255, 228, 160, 255});
       }
+      // INFO (app_info_panel.ipp): lit while open; RED while a line is red
+      // and the panel is closed (James 2026-12-02).
+      {
+        const int infoW = std::max(uiScaled(56), measuredTextWidth(fontSmall_, "INFO") + uiScaled(20));
+        warpBtnLeft -= infoW + uiScaled(4);
+        infoButtonRect_ = SDL_Rect {warpBtnLeft, hdrBtnY, infoW, hdrBtnH};
+        const bool red = !infoPanelOpen_ && infoWorstLevel(infoLines()) == InfoBad;
+        if (red) {
+          drawUIPanel(infoButtonRect_, SDL_Color {160, 40, 34, 255}, pal.deep, SDL_Color {240, 120, 110, 255});
+          drawCenteredTextSafe(controlRenderer_, fontSmall_, infoButtonRect_, "INFO", SDL_Color {255, 236, 230, 255});
+        } else {
+          drawUIPanel(infoButtonRect_, paletteToggleFill(infoPanelOpen_), pal.deep, pal.light);
+          drawCenteredTextSafe(controlRenderer_, fontSmall_, infoButtonRect_, "INFO", paletteToggleInk(infoPanelOpen_));
+        }
+        quickButtons_.push_back({infoButtonRect_, QuickAction::InfoToggle,
+                                 red ? "Something will fail the show: open INFO" : "Picture, outputs and control at a glance (Shift+I)"});
+      }
       int telemetryRightLimit = std::max(badgeX, warpBtnLeft - kProgramLabelMinW - hdrPad);
       int availableTelemetryW = std::max(0, telemetryRightLimit - badgeX);
       int telemetryCount = 0;
@@ -3376,6 +3393,9 @@
                    SDL_Rect {programMonitorRect.x + 16, programMonitorRect.y + programMonitorRect.h / 2 - 10, programMonitorRect.w - 32, 20},
                    activeCue->name, pal.deep);
     }
+
+    // INFO over the monitor (app_info_panel.ipp), the picture dimmed under it.
+    drawInfoPanel(warpMonitorInner_);
 
     // THE SCOPES GO OVER THE PICTURE, after it, in this frame's monitor rect.
     // Drawn up beside the header they used last frame's rect and the picture

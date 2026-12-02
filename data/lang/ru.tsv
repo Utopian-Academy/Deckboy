@@ -5663,3 +5663,9 @@ A line's height, 1-20% of the picture's height	Высота строки, 1-20% 
 Click: at the bottom or the top of the picture	Щёлкните: внизу или вверху изображения
 SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE или COLOUR
 Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Щёлкните: тёмный прямоугольник за словами, чёрный край вокруг каждой буквы или мягкая тень
+INFO	ИНФО
+slower than its screen	медленнее своего экрана
+frames missed in the last seconds	пропущенные кадры за последние секунды
+a frame missed in the last seconds	пропущен кадр за последние секунды
+INFO: OPEN, CLOSE, TOGGLE or nothing	ИНФО: ОТКРЫТЬ, ЗАКРЫТЬ, ПЕРЕКЛЮЧИТЬ или ничего
+Click a line to open its settings. Shift+I or Esc closes.	Щёлкните строку, чтобы открыть её настройки. Shift+I или Esc закрывает.

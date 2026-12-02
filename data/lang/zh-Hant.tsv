@@ -5659,3 +5659,9 @@ A line's height, 1-20% of the picture's height	單行高度，畫面高度的 1-
 Click: at the bottom or the top of the picture	點擊：位於畫面下方或上方
 SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE、PLACE、EDGE、STYLE 或 COLOUR
 Click: a dark box behind the words, a black edge round each letter, or a soft shadow	點擊：文字後的暗色矩形、每個字母的黑色邊緣，或柔和陰影
+INFO	資訊
+slower than its screen	比其螢幕慢
+frames missed in the last seconds	影格在最近幾秒內遺失
+a frame missed in the last seconds	一個影格在最近幾秒內遺失
+INFO: OPEN, CLOSE, TOGGLE or nothing	資訊：開啟、關閉、切換或無
+Click a line to open its settings. Shift+I or Esc closes.	點選一行開啟其設定。按 Shift+I 或 Esc 關閉。
