@@ -276,7 +276,31 @@ def option_labels():
                         if not_a_label(s):
                             continue
                         found.setdefault(s, rel)
+    # THE FACE'S LINES (Pocket's sayings, and what any face says when poked,
+    # shaken, tired or leaving). They are typed out a letter at a time, so
+    # Pocket translates each one whole before it types it (faceSays) -- and
+    # each needs its own catalogue line. None had one until 2026-12-02: a
+    # Spanish Pocket's face spoke English.
+    for rel, arrays in FACE_LINE_SOURCES:
+        text = open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace").read()
+        for name in arrays:
+            m = re.search(r"\b%s\s*\[\]\s*=\s*\{(.*?)\};" % re.escape(name), text, re.S)
+            if not m:
+                continue
+            body = re.sub(r"//[^\n]*", "", m.group(1))
+            for lit in LITERAL_IN_EXPR.finditer(body):
+                s = lit.group(1)
+                if s and is_prose(s):
+                    found.setdefault(s, rel)
     return found
+
+
+# Where the face's lines live, and the arrays that hold them.
+FACE_LINE_SOURCES = (
+    ("native/core/pocket_face_lines.hpp", ("kPocketFaceLines",)),
+    ("native/core/face.hpp", ("kLines", "kCheeky", "kTired", "kStressed")),
+    ("native/pocket/pocket_main.cpp", ("kDizzy", "kCross")),
+)
 
 
 # STRINGS THAT TRAVEL IN A VARIABLE. drawn_strings() only sees a literal written

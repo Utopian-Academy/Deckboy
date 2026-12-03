@@ -164,6 +164,7 @@
         {"ui_transitions", "Interface animations on / off", 6, {chordOf(SDLK_2), none}},
         {"playlist_loop", "Loop the playlist", 6, {chordOf(SDLK_4), none}},
         {"shuffle", "Shuffle", 6, {chordOf(SDLK_6), none}},
+        {"info", "Info: picture, outputs and control", 6, {chordOf(SDLK_I, false, true), none}},
       };
       return a;
     }();

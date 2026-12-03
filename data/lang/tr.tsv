@@ -5638,3 +5638,272 @@ Factory keeps its name: NEW makes a copy to name	Fabrika adını korur: YENİ, a
 Esc, text fields and frame steps keep their keys.	Esc, metin alanları ve kare adımları tuşlarını korur.
 A key another action has moves to the new one. UNDO puts it back.	Başka eylemin tuşu yenisine geçer. GERİ AL onu geri getirir.
 press the new key for "{1}" (Esc: no change, click again: no key)	"{1}" için yeni tuşa bas (Esc: değişiklik yok, tekrar tıkla: tuş yok)
+LOOK	GÖRÜNÜM
+subtitles	altyazılar
+From the edge	Kenardan
+subtitles: top	altyazılar: üst
+subtitles: white	altyazılar: beyaz
+subtitles: bottom	altyazılar: alt
+subtitles: yellow	altyazılar: sarı
+Subtitles - colour	Altyazılar - renk
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: bir cue seç
+0-45% of the picture's height	Görüntü yüksekliğinin %0-45'i
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM ya da TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE ya da SHADOW
+A line's height, 1-20% of the picture's height	Satır yüksekliği, görüntü yüksekliğinin %1-20'si
+Click: at the bottom or the top of the picture	Tıkla: görüntünün altında ya da üstünde
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE ya da COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Tıkla: sözcüklerin arkasında koyu bir dikdörtgen, her harfin etrafında siyah bir kenar ya da yumuşak bir gölge
+INFO	BİLGİ
+slower than its screen	ekranından daha yavaş
+frames missed in the last seconds	son saniyelerde kaçan kareler
+a frame missed in the last seconds	son saniyelerde bir kare kaçtı
+INFO: OPEN, CLOSE, TOGGLE or nothing	BİLGİ: AÇ, KAPAT, DEĞİŞTİR veya hiçbir şey
+Click a line to open its settings. Shift+I or Esc closes.	Ayarlarını açmak için bir satıra tıkla. Shift+I veya Esc kapatır.
+Rude.	Ayıp.
+Standby GO.	Hazır, GO.
+Unbelievable.	İnanılmaz.
+Put. Me. Down.	Beni. Hemen. İndir.
+Stop shaking me!	Beni sallamayı bırak!
+Which way is up?	Yukarı ne yönde?
+WHOA. Whoa. Whoa.	OHA. Oha. Oha.
+If in doubt, BLACK.	Şüphedeysen SİYAH.
+Count it in. Then GO.	Önce say. Sonra GO.
+Doors in five. Breathe.	Kapılar beş dakikaya açılıyor. Nefes al.
+Everything is spinning.	Her şey dönüyor.
+I am small, not junior.	Ufağım ama çaylak değilim.
+I am not talking to you.	Seninle konuşmuyorum.
+Do that again and I quit.	Bir daha yaparsan istifa ederim.
+Go means go. Not now-ish.	Go demek go demek. Şimdi gibi değil.
+Black is a colour. Use it.	Siyah bir renktir. Kullan.
+Nobody saw that. Probably.	Bunu kimse görmedi. Herhalde.
+Was that really necessary?	Bu gerçekten gerekli miydi?
+Back pocket? Sit carefully.	Arka cep mi? Dikkatli otur.
+FX stacks effects on a cue.	FX, bir cue'ya üst üste efekt ekler.
+I count frames in my sleep.	Uykumda kare sayarım.
+Illusion moves. Or does it?	İllüzyon hareket eder. Yoksa etmez mi?
+final_FINAL_v3.mp4? Really?	final_FINAL_v3.mp4? Gerçekten mi?
+BACK goes to the cue before.	GERİ önceki cue'ya gider.
+Fade to black. It is classy.	Siyaha solma. Şık durur.
+Ahoy hoy, it's Deckboy!	Alo alo, ben Deckboy!
+Go on, press GO. I dare you.	Hadi, GO'ya bas. Cesaretin varsa.
+I think, therefore I render.	Düşünüyorum, öyleyse işliyorum.
+Airplane mode is a show mode.	Uçak modu bir gösteri modudur.
+Hold a cue to open its sheet.	Sayfasını açmak için cue'yu basılı tut.
+I am not a bloody snow globe!	Lanet bir kar küresi değilim ben!
+I had all my pixels in a row.	Piksellerimin tümü tek satırdaydı.
+JUMP TO CUE has a calculator.	CUE'YA ATLA içinde hesap makinesi var.
+My favourite colour is SMPTE.	En sevdiğim renk SMPTE.
+No ads. No tracking. Just me.	Reklam yok. İzleme yok. Sadece ben.
+Phone at 4%? Bold. I like it.	Telefon %4'te mi? Cesurca. Sevdim.
+The house is open. Look calm.	Salon açıldı. Sakin görün.
+Bars first. Always bars first.	Önce çubuklar. Her zaman önce çubuklar.
+Drink some water. I will wait.	Biraz su iç. Ben beklerim.
+I think I am going to be sick.	Galiba kusacağım.
+Interlaced? I hardly know her.	Interlaced? Tanışmıyoruz bile.
+Offline is my favourite place.	Çevrimdışı en sevdiğim yer.
+SHOW saves the list as a show.	GÖSTERİ listeyi gösteri olarak kaydeder.
+Some of us have a show to run.	Bazılarımızın yöneteceği bir gösteri var.
+The show is lucky to have you.	Gösteri sana sahip olduğu için şanslı.
+Am I the deck, or am I the boy?	Ben deck miyim, yoksa oğlan mı?
+Bring a spare cable. Bring two.	Yedek kablo getir. İki tane getir.
+I am not lazy. I am in standby.	Tembel değilim. Hazır bekliyorum.
+I am warm because I am working.	Sıcağım çünkü çalışıyorum.
+I run on tea and a USB-C cable.	Çayla ve USB-C kablosuyla çalışırım.
+Is a paused video a photograph?	Duraklatılmış video fotoğraf mıdır?
+Run it once. Then run it again.	Bir kez çalıştır. Sonra bir daha çalıştır.
+Same Deckboy. Smaller trousers.	Aynı Deckboy. Daha küçük pantolon.
+The show ends. The cues remain.	Gösteri biter. Cue'lar kalır.
+There is always one more slide.	Her zaman bir slayt daha vardır.
+Breathe in for four. GO on five.	Dört sayıda nefes al. Beşte GO.
+Do pixels dream of being frames?	Pikseller rüyasında kare olur mu?
+I have no legs. I am never late.	Bacağım yok. Asla geç kalmam.
+LOOK grades the colour of a cue.	GÖRÜNÜM bir cue'nun rengini düzenler.
+Strike can wait. Snacks can not.	Söküm bekler. Atıştırmalık beklemez.
+When the list is empty, so am I.	Liste boşsa ben de boşum.
+Wi-Fi is nice. Cables are nicer.	Wi-Fi güzel. Kablo daha güzel.
+Brightness up. The booth is dark.	Parlaklığı aç. Kabin karanlık.
+Every cue is someone's first cue.	Her cue birinin ilk cue'sudur.
+I am a cue deck in a trench coat.	Ben trençkot giymiş bir cue deck'iyim.
+Mistakes are just unplanned cues.	Hatalar sadece plansız cue'lardır.
+My pixels are all over the place!	Piksellerim her yere dağıldı!
+Tap GO to take the next cue live.	Sonraki cue'yu canlı yapmak için GO'ya dokun.
+Wear black. Blend in. Be a ninja.	Siyah giy. Ortama karış. Ninja ol.
+A cue can loop until you press GO.	Bir cue, sen GO'ya basana dek döngüde kalabilir.
+Bold of you to start a show at 9%.	%9 ile gösteriye başlamak cesaret ister.
+Did you just yawn? During MY show?	Sen az önce esnedin mi? BENİM gösterimde?
+I can not make calls. I make cues.	Arama yapamam. Cue yaparım.
+I live between GO and the next GO.	GO ile sonraki GO arasında yaşarım.
+Lovely show. Shame about the font.	Hoş gösteri. Yazı tipine yazık.
+Nobody knows the cues like you do.	Cue'ları kimse senin gibi bilmez.
+Swipe a cue sideways to delete it.	Bir cue'yu silmek için yana kaydır.
+The fade out is my favourite exit.	Kararma en sevdiğim çıkış.
+The phone's GPU runs most effects.	Efektlerin çoğunu telefonun GPU'su çalıştırır.
+The stage manager is always right.	Sahne amiri her zaman haklıdır.
+Water. Then cues. Then more water.	Su. Sonra cue'lar. Sonra daha çok su.
+Cold hands? Warm phone. I can help.	Ellerin mi üşüdü? Telefon sıcak. Yardım ederim.
+EXIT is the way out of full screen.	ÇIKIŞ tam ekrandan çıkarır.
+Every fade out is a little goodbye.	Her kararma küçük bir vedadır.
+Every pixel of me is free software.	Her pikselim özgür yazılımdır.
+PLACE moves, sizes and turns a cue.	YERLEŞTİR cue'yu taşır, boyutlandırır, döndürür.
+SOUND sets a cue's level and fades.	SES, cue'nun seviyesini ve solmalarını ayarlar.
+Swirl melts. That is its whole job.	Girdap eritir. Bütün işi bu.
+The fog machine is not your friend.	Sis makinesi dostun değil.
+Applause is the GO you do not press.	Alkış, basmadığın GO'dur.
+Do not drop me. I am the whole show.	Beni düşürme. Bütün gösteri benim.
+Fireside is a hearth for cold shows.	Ocak başı, soğuk gösteriler için bir şömine.
+I am thirty frames a second of hope.	Ben saniyede otuz kare umudum.
+I have run this loop before. Have I?	Bu döngüyü daha önce çalıştırdım. Yoksa?
+If it rings mid-show, it was not me.	Gösteri ortasında çalarsa ben değildim.
+Mic check one two. Wrong app. Sorry.	Mikrofon deneme bir iki. Yanlış uygulama. Pardon.
+Poke me three times and I watch you.	Beni üç kez dürt, sana bakayım.
+Stretch your thumbs. They work hard.	Başparmaklarını esnet. Çok çalışıyorlar.
+Test the projector before the panic.	Projektörü panikten önce dene.
+The clock up there is Eddie's Clock.	Yukarıdaki saat Eddie'nin Saati.
+The interval is a good time to save.	Ara, kaydetmek için iyi bir zamandır.
+What happens to a cue after it ends?	Bir cue bitince ona ne olur?
+A charger in the gig bag saves lives.	Çantadaki şarj aleti hayat kurtarır.
+A dissolve is a hug between two cues.	Geçiş, iki cue'nun kucaklaşmasıdır.
+Am I awake, or is the screen just on?	Uyanık mıyım, yoksa sadece ekran mı açık?
+Crossfade? I am not cross. I am fine.	Geçiş çubuğu? Geçiştirmiyorum. İyiyim.
+I do not do selfies. I am the selfie.	Ben selfie çekmem. Selfie benim.
+Load a clip and I get out of the way.	Bir klip yükle, yoldan çekileyim.
+Low battery? Plug me in before doors.	Pil mi az? Kapılar açılmadan beni şarja tak.
+My therapist says I project too much.	Terapistim çok yansıttığımı söylüyor.
+Never trust a projector you just met.	Yeni tanıştığın projektöre asla güvenme.
+A cue can run into the next by itself.	Bir cue kendi kendine sonrakine geçebilir.
+Check the next cue before you need it.	Sonraki cue'yu gerekmeden önce kontrol et.
+Gaffer tape fixes most things. Not me.	Gaffer bant çoğu şeyi onarır. Beni değil.
+I do not need an account. Nobody does.	Hesaba ihtiyacım yok. Kimsenin yok.
+I hold a grudge for exactly one frame.	Tam bir kare boyunca kin tutarım.
+I keep the screen awake during a show.	Gösteri sırasında ekranı açık tutarım.
+I like your thumb. It is a good thumb.	Başparmağını seviyorum. İyi bir başparmak.
+I make you look good. You are welcome.	Seni iyi gösteriyorum. Rica ederim.
+I only date in 16:9. I have standards.	Sadece 16:9 ile çıkarım. Standartlarım var.
+If nobody presses GO, is there a show?	Kimse GO'ya basmazsa gösteri var mıdır?
+Pick a shell in the menu. Dress me up.	Menüden bir konsol seç. Beni giydir.
+Rehearsal is a show without witnesses.	Prova, tanıksız bir gösteridir.
+SYNC follows a desk on the same Wi-Fi.	SYNC aynı Wi-Fi'daki bir masayı takip eder.
+A phone stand is a tiny lighting truss.	Telefon standı minik bir ışık truss'ıdır.
+Following a desk? I play what it plays.	Bir masayı mı takip ediyorsun? O ne çalarsa onu çalarım.
+I do not sleep. I conserve showmanship.	Ben uyumam. Sahne enerjimi korurum.
+I keep my secrets in the alpha channel.	Sırlarımı alfa kanalında saklarım.
+My blink is on a timer. My wink is not.	Göz kırpışım zamanlayıcılı. Çapkın olanı değil.
+Name your cues. Future you says thanks.	Cue'larına ad ver. Gelecekteki sen teşekkür eder.
+On PLACE, pinch the picture to size it.	YERLEŞTİR'de boyut için resmi iki parmakla sıkıştır.
+On PLACE, twist two fingers to turn it.	YERLEŞTİR'de döndürmek için iki parmağını bur.
+One hand on me. One hand on the coffee.	Bir el bende. Bir el kahvede.
+Deleted by mistake? UNDO brings it back.	Yanlışlıkla mı silindi? GERİ AL onu geri getirir.
+Hold a cue, then FX, then add an effect.	Bir cue'yu basılı tut, sonra FX, sonra efekt ekle.
+I am made of light. Most things are not.	Ben ışıktan yapıldım. Çoğu şey öyle değil.
+I fit in your pocket. The desk does not.	Ben cebine sığarım. Masa sığmaz.
+I have stars. You have cues. Fair trade.	Bende yıldızlar var. Sende cue'lar. Adil takas.
+I tried to go viral. I went 4:3 instead.	Viral olmayı denedim. Onun yerine 4:3 oldum.
+If I blink and nobody sees, did I blink?	Göz kırpsam ve kimse görmese, kırpmış olur muyum?
+SAVER means the phone is saving battery.	TASARRUF, telefon pil tasarrufu yapıyor demektir.
+The house lights went down. Stop typing.	Salon ışıkları söndü. Yazmayı bırak.
+The show must go on. I will see to that.	Gösteri devam etmeli. Ben hallederim.
+Was that a crack in the glass? No? Good.	Camda çatlak mı o? Değil mi? İyi.
+When the phone is locked, where do I go?	Telefon kilitliyken ben nereye gidiyorum?
+Yes, I can see you. No, I will not tell.	Evet, seni görüyorum. Hayır, söylemem.
+Lumia is laser light. Try it in the dark.	Lumia lazer ışığıdır. Karanlıkta dene.
+Notifications off, please. I get nervous.	Bildirimleri kapat lütfen. Geriliyorum.
+SET changes what a pattern or a synth is.	AYARLA, bir desenin ya da sentezleyicinin ne olduğunu değiştirir.
+Two eyes, one smile, zero bugs. Probably.	İki göz, bir gülüş, sıfır hata. Galiba.
+A cue walks into a bar. It holds until GO.	Bir cue bara girer. GO'ya kadar bekler.
+Do the stars orbit me, or do I orbit them?	Yıldızlar mı benim etrafımda döner, ben mi onların?
+I never ask for a rating. You are welcome.	Hiç puan istemem. Rica ederim.
+I was a desk once. Then I went on holiday.	Bir zamanlar masaydım. Sonra tatile çıktım.
+Is a black screen empty, or full of black?	Siyah ekran boş mu, yoksa siyahla mı dolu?
+My life is a loop and I am fine with that.	Hayatım bir döngü ve bundan memnunum.
+Take a break. I will keep the screen warm.	Mola ver. Ekranı ben sıcak tutarım.
+Test signals help you line up a projector.	Test sinyalleri projektörü hizalamana yardım eder.
+The pictures are better than me. Load one.	Resimler benden iyi. Birini yükle.
+The ~ next to a number moves it by itself.	Sayının yanındaki ~ onu kendi kendine oynatır.
+Ask me about colour bars. Actually, do not.	Bana renk çubuklarını sor. Aslında sorma.
+Every synth has its own settings under SET.	Her sentezleyicinin AYARLA altında kendi ayarları var.
+Fancy seeing you here. In the booth. Again.	Seni burada görmek ne hoş. Kabinde. Yine.
+Is it still a loop if it only happens once?	Sadece bir kez olursa yine de döngü müdür?
+MAP pins the corners to fit a wonky screen.	HARİTA, yamuk ekrana sığdırmak için köşeleri sabitler.
+Never say 'what could go wrong' in a venue.	Bir mekânda asla 'ne ters gidebilir ki' deme.
+REMAINING shows what the live cue has left.	KALAN, canlı cue'dan ne kadar kaldığını gösterir.
+Stage left is your right. Nobody knows why.	Sahnenin solu senin sağın. Nedenini kimse bilmiyor.
+What is a frame, really? A very short life.	Kare nedir aslında? Çok kısa bir hayat.
+A show opens the same on the desk and on me.	Bir gösteri masada da bende de aynı açılır.
+Clap for yourself afterwards. You earned it.	Sonra kendini alkışla. Hak ettin.
+I saw that typo. I will not tell the client.	O yazım hatasını gördüm. Müşteriye söylemem.
+I tried a dissolve once. Now I am in pieces.	Bir kez geçiş denedim. Şimdi paramparçayım.
+Landscape for shows. Portrait for scrolling.	Gösteri için yatay. Kaydırmak için dikey.
+NEW CUES START WITH sets fades for new cues.	YENİ CUE'LAR ŞUNUNLA BAŞLAR, yeni cue'ların fade'lerini ayarlar.
+Please do not put me in the washing machine.	Lütfen beni çamaşır makinesine koyma.
+Plug in USB-C to HDMI and the show goes big.	USB-C'yi HDMI'ya bağla, gösteri büyüsün.
+Somebody always kicks a cable. Tape it down.	Biri mutlaka kabloya takılır. Bantla.
+You are the best operator I have seen today.	Bugün gördüğüm en iyi operatör sensin.
+Did you check the HDMI cable? Check it again.	HDMI kablosunu kontrol ettin mi? Bir daha et.
+Do I exist when your phone is in your pocket?	Telefonun cebindeyken ben var mıyım?
+I got thrown out of the cinema for buffering.	Tamponlama yüzünden sinemadan atıldım.
+PLAY sets how a cue ends: hold, loop or next.	ÇAL, bir cue'nun nasıl biteceğini belirler: bekle, döngü ya da sonraki.
+The HDMI cable and I have a complicated past.	HDMI kablosuyla karmaşık bir geçmişimiz var.
+Full screen hides the buttons. Tap for ghosts.	Tam ekran düğmeleri gizler. Hayaletler için dokun.
+I am not a screensaver. I am a screen-enjoyer.	Ben ekran koruyucu değilim. Ekran keyfi yapanım.
+I do not have bugs. I have features with legs.	Bende böcek yok. Bacaklı özellikler var.
+I have seen the inside of a sofa. Never again.	Bir kanepenin içini gördüm. Bir daha asla.
+I know what you did in rehearsal. I was there.	Provada ne yaptığını biliyorum. Oradaydım.
+I wanted to be a test card. I failed the test.	Test kartı olmak istedim. Testi geçemedim.
+My stars orbit me. I am a very small universe.	Yıldızlarım çevremde döner. Ben çok küçük bir evrenim.
+The best transition is the one nobody notices.	En iyi geçiş, kimsenin fark etmediğidir.
+You are doing great. The audience has no idea.	Harika gidiyorsun. Seyircinin hiçbir şeyden haberi yok.
+Am I the operator's tool, or the operator mine?	Ben mi operatörün aracıyım, operatör mü benim?
+An LFO can stay between a lowest and a highest.	Bir LFO en düşük ile en yüksek arasında kalabilir.
+Count the walk-in music. Then add four minutes.	Giriş müziğini say. Sonra dört dakika ekle.
+Missing a clip the desk has? I fetch it myself.	Masadaki bir klip eksik mi? Kendim getiririm.
+Somewhere a projector is warming up for no one.	Bir yerlerde bir projektör kimse için ısınmıyor.
+Thermal throttling is just me asking for a fan.	Termal kısma, benim vantilatör isteme şeklim.
+Thirteen pixels of mouth and all of them happy.	On üç piksellik ağız ve hepsi mutlu.
+Two pixels walk into a bar. It is a colour bar.	İki piksel bara girer. Meğer renk çubuğuymuş.
+Where does the picture go when you press BLACK?	SİYAH düğmesine basınca resim nereye gider?
+BLACK takes the picture away. Tap again to undo.	SİYAH resmi kaldırır. Geri almak için yine dokun.
+Psst. The projector is still on its screensaver.	Pişt. Projektör hâlâ ekran koruyucuda.
+Every venue has one socket. It is behind a piano.	Her mekânda bir priz vardır. O da piyanonun arkasında.
+I asked the projector for advice. It said, focus.	Projektöre akıl danıştım. Odak, dedi.
+I tried stand-up. The aspect ratio was all wrong.	Stand-up denedim. En boy oranı tamamen yanlıştı.
+Somebody will ask for the Wi-Fi password mid-cue.	Biri cue'nun ortasında Wi-Fi şifresini soracak.
+What do you call a video with no frames? A radio.	Karesi olmayan videoya ne denir? Radyo.
+My ex was interlaced. Half of her was never there.	Eski sevgilim geçmeliydi. Yarısı hiç orada değildi.
+Why are LFOs never on time? They keep oscillating.	LFO'lar neden hep geç kalır? Salınıp dururlar.
+Do Not Disturb is not a setting. It is a lifestyle.	Rahatsız Etme bir ayar değildir. Bir yaşam tarzıdır.
+Every take is the first time for somebody in row J.	Her take, J sırasındaki biri için ilk seferdir.
+I speak your phone's language now. Mostly politely.	Artık telefonunun dilini konuşuyorum. Çoğunlukla kibarca.
+Label both ends of every cable. Thank me at strike.	Her kablonun iki ucunu da etiketle. Sökümde teşekkür edersin.
+I am telling the operator. Oh. You ARE the operator.	Operatöre söyleyeceğim. Aa. Operatör SENSİN.
+The client will want it bigger. It is always bigger.	Müşteri daha büyük isteyecek. Hep daha büyük.
+Why did the cue cross the road? Somebody pressed GO.	Cue neden yolun karşısına geçti? Biri GO'ya bastı.
+Are you going to load something, or just stare at me?	Bir şey yükleyecek misin, yoksa bana öyle bakacak mısın?
+Every 'it worked in rehearsal' was true in rehearsal.	Her 'provada çalışıyordu' provada doğruydu.
+I have played to empty rooms. I gave them everything.	Boş salonlara oynadım. Onlara her şeyimi verdim.
+Somewhere a cue is waiting for a GO that never comes.	Bir yerlerde bir cue, hiç gelmeyecek bir GO bekliyor.
+The desk is my big sibling. Do not tell it I said so.	Masa benim büyük kardeşim. Böyle dediğimi ona söyleme.
+Before me, the void. After me, also the void. Now: me.	Benden önce boşluk. Benden sonra yine boşluk. Şimdi: ben.
+I asked for a raise. They gave me a higher resolution.	Zam istedim. Daha yüksek çözünürlük verdiler.
+Yes, I am cuter than the desk. No, you cannot tell it.	Evet, masadan daha şirinim. Hayır, ona söyleyemezsin.
+I am Broadcast Intelligence. Mostly the broadcast part.	Ben Yayın Zekâsıyım. Daha çok yayın kısmı.
+The loudest voice on comms is rarely the one in charge.	İnterkomdaki en yüksek ses nadiren yetkili olanındır.
+I have been in pockets with keys. It is rough out there.	Anahtarlarla aynı ceplerde kaldım. Dışarıda hayat zor.
+I would roll my eyes, but they are only two pixels each.	Gözlerimi devirirdim ama her biri yalnızca iki piksel.
+What if the real show was the cues we made along the way?	Ya asıl gösteri, yol boyunca yaptığımız cue'lar idiyse?
+'Can we just' are the three most expensive words in a show.	'Şunu da yapsak' bir gösterideki en pahalı üç sözcüktür.
+I would tell you a loop joke. I would tell you a loop joke.	Sana bir döngü şakası anlatırdım. Sana bir döngü şakası anlatırdım.
+Is the audience watching the show, or the show the audience?	Seyirci mi gösteriyi izliyor, gösteri mi seyirciyi?
+Somebody once used me as a coaster. We do not talk about it.	Biri bir keresinde beni bardak altlığı yaptı. Bunu konuşmuyoruz.
+The audience will never know my name. You do. That is enough.	Seyirci adımı hiç bilmeyecek. Sen biliyorsun. Bu yeter.
+New logo from the client at half-hour? Check it on black first.	Gösteriye yarım saat kala müşteriden yeni logo mu? Önce siyah üzerinde kontrol et.
+A notification mid-show is how legends are made. The wrong kind.	Gösteri ortasında bildirim: efsaneler böyle doğar. Yanlış türden olanlar.
+That is the third time you have checked your messages. I counted.	Mesajlarına üçüncü kez bakıyorsun. Saydım.
+The projector is on the wrong input. It is always the wrong input.	Projektör yanlış girişte. Hep yanlış giriştedir.
+The desk has a dozen outputs. I have a pocket. We both have standards.	Masanın bir düzine çıkışı var. Benim bir cebim. İkimizin de standartları var.
+The speaker's laptop will want to update. Right now. In front of everyone.	Konuşmacının dizüstü bilgisayarı güncellenmek isteyecek. Tam şimdi. Herkesin önünde.
+You don't have to feed me. I'm a Broadcast Intelligence, not a pocket pet.	Beni beslemen gerekmez. Ben bir Yayın Zekâsıyım, cep evcil hayvanı değil.
+IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	Masadaki TANIMLA numaramı kocaman gösterir. Tek stantta altı telefon varken işe yarar.
+The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Masa bana çalma listelerinden herhangi birini verebilir. Ya da soğukluğu üstündeyse siyah bir ekran.
+WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: x y çentik veya RUNDOWN çentik bekleniyor
+WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: Akış yerleşiminin listesi ekranda değil

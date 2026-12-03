@@ -74,7 +74,6 @@
   }
 
   void handleMouseDown(int x, int y, Uint8 button) {
-    tabletopCodeIndex_ = 0;
     sealedTyped_.clear(); shipTyped_.clear();
     // Before anything else: the middle button has its own meaning now, and must
     // never fall through to the left-button paths below.
@@ -1591,6 +1590,11 @@
         cueSettingsScrollMax_);
       return;
     }
+    // The Rundown layout's own list (app_layouts.ipp): a row a notch.
+    if (deskLayoutIs("rundown") && rundownListRect_.w > 0 && pointInRect(mouseX_, mouseY_, rundownListRect_)) {
+      rundownWheelRows_ -= wheelY;
+      return;
+    }
     for (int di = 0; di < static_cast<int>(deckColumnRects_.size()); ++di) {
       if (di < static_cast<int>(deckOverlayClipRects_.size()) &&
           pointInRect(mouseX_, mouseY_, deckOverlayClipRects_[di])) {
@@ -2010,7 +2014,6 @@
     }
 
     if (!settingsOpen_ || settingsTab_ != 4 || inlineEditor_.open || codeEditor_.open || dropdown_.open) {
-      tabletopCodeIndex_ = 0;
       sealedTyped_.clear(); shipTyped_.clear();
     }
 
@@ -2168,32 +2171,6 @@
       return;
     }
 
-    // ↑ ↑ ↓ ↓ ← → ← → B A Start. The directional prefix rides along with
-    // normal navigation (harmless selection moves). From the first ← on, the
-    // code's keys are swallowed: ← → are the clicker, and B/A are hotkeys.
-    if (!keyRepeat) {
-      static const SDL_Keycode kKonami[] = {
-        SDLK_UP, SDLK_UP, SDLK_DOWN, SDLK_DOWN,
-        SDLK_LEFT, SDLK_RIGHT, SDLK_LEFT, SDLK_RIGHT,
-        SDLK_B, SDLK_A, SDLK_RETURN
-      };
-      constexpr int kKonamiLen = static_cast<int>(sizeof(kKonami) / sizeof(kKonami[0]));
-      if (key == kKonami[konamiIndex_]) {
-        ++konamiIndex_;
-        if (konamiIndex_ >= kKonamiLen) {
-          konamiIndex_ = 0;
-          unlockTerrariumSource();
-          return;
-        }
-        if (konamiIndex_ > 4) {
-          // Swallow ← → ← → and B/A while the code is in progress: arrows are
-          // the clicker now, and the code must not take cues.
-          return;
-        }
-      } else {
-        konamiIndex_ = (key == kKonami[0]) ? 1 : 0;
-      }
-    }
     if (!slideJobs_.empty() && key == SDLK_ESCAPE && !keyRepeat) {
       cancelSlideJobs();
       return;
@@ -2231,23 +2208,9 @@
       // change audio routing, blackout, or the selected cue.
       if (settingsTab_ == 4 && !keyRepeat &&
           (mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT | SDL_KMOD_GUI)) == 0) {
-        static constexpr SDL_Keycode code[] = {SDLK_A, SDLK_B, SDLK_A, SDLK_C, SDLK_A, SDLK_B, SDLK_B};
-        static constexpr int fallback[] = {0, 0, 1, 0, 1, 2, 0};
-        const Uint64 now = SDL_GetTicks();
-        if (now - tabletopCodeLastKeyMs_ > 2000) tabletopCodeIndex_ = 0;
-        tabletopCodeLastKeyMs_ = now;
-        while (tabletopCodeIndex_ > 0 && key != code[tabletopCodeIndex_]) {
-          tabletopCodeIndex_ = fallback[tabletopCodeIndex_ - 1];
-        }
-        if (key == code[tabletopCodeIndex_]) ++tabletopCodeIndex_;
-        if (tabletopCodeIndex_ == 7) {
-          tabletopCodeIndex_ = 0;
-          unlockTabletopSource();
-          return;
-        }
+        noteSealTKey(key);
         noteSealedKey(key);
       } else if (!keyRepeat) {
-        tabletopCodeIndex_ = 0;
         sealedTyped_.clear(); shipTyped_.clear();
       }
       // Ctrl+, (Cmd+, on macOS) closes as well as opens, the way every other
@@ -2277,6 +2240,12 @@
     }
     ctrl = deckboyShortcutHeld(mod);
     shift = (mod & SDL_KMOD_SHIFT) != 0;
+
+    // Esc closes INFO first, before it does anything to the show.
+    if (infoPanelOpen_ && key == SDLK_ESCAPE && !keyRepeat) {
+      infoPanelOpen_ = false;
+      return;
+    }
 
     if (ctrl && key == SDLK_Q) {
       confirmQuit_ = true;
@@ -2498,7 +2467,8 @@
         }
         break;
       case SDLK_I:
-        importWithPicker();
+        if (shift) infoPanelOpen_ = !infoPanelOpen_;   // INFO over the monitor (app_info_panel.ipp)
+        else importWithPicker();
         break;
       case SDLK_B:
         // B is BLACKOUT. Every lighting desk in the world puts blackout on B,

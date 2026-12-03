@@ -22,6 +22,11 @@
 - New: **game controllers**. A gamepad (Xbox, PlayStation, the Nintendo Switch Pro Controller and other gamepads that SDL knows) or a flight stick runs the desk with no setup. On a gamepad, A is GO and B is STOP. On a Nintendo pad, A is the button on the right, as on the Switch. The left face button plays or pauses, and the top face button is TAKE. The D-pad up and down move the selection (hold to repeat), and left and right select the playlist. LB and RB skip back and on. LT is CUT. Hold RT to stop a transition with the two pictures mixed (HOLD), and release it to RUN. The right stick moves the master level. Start takes all the playlists, and Back held for 1 second is BLACKOUT. There are also maps for the Logitech Extreme 3D Pro, the Logitech/Saitek X56 stick and throttle, the Saitek X52 and X52 Pro and the Thrustmaster T.16000M, from the button numbers that the makers publish. On a throttle, the lever crossfades. On a flight stick, the FLY button lets the stick move the picture on air, and a second push puts the picture back. Each controller's buttons are in the MIDI map, so LEARN and the monitor work with them. Settings > Control > CONTROLLERS lists the connected controllers. For each one, select ready-made, off or my own. My own copies its map into the computer's map, where you can change each button. Rumble on GO makes the gamepad that pressed GO buzz. Remote: `CONTROLLERS [LIST] | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF`, `FLY ON|OFF|TOGGLE | X|Y|TURN <-1..1>`. `MASTERVOL +N` and `MASTERVOL -N` change the level by N.
 - New: **editable keyboard shortcuts**. Settings > Control > KEYBOARD SHORTCUTS shows the desk's keys in groups: GO, SELECT, CUES, EDIT, SHOW FILE, OUTPUT and DESK. Click a key, then press the new key. Each action can have two keys. To remove a key, click it again while it waits for a key. The keys that Deckboy had before are the Factory profile, which does not change. Your first change makes a profile called "My keys". NEW, RENAME, DELETE and RESET ALL work on profiles. EXPORT writes a text file that you can read and edit, and IMPORT adds a file as a profile. When you give an action a key that another action has, the key moves and the other action has no key. A cue's hotkey on that key also moves. UNDO puts it back. Esc, the keys in text fields and the frame steps do not change. The panic key (stop every deck) can move, and on its new key it also works when a dialog is open. The profile is a desk setting. Ctrl+/ shows the keys of the profile that is in use. Remote: `SHORTCUTS LIST | PROFILE [<name>|FACTORY] | SET <action> <1|2> <key|NONE> | NEW <name> | RENAME <name> | DELETE | RESET | EXPORT <file> | IMPORT <file>`.
 - Fixed an issue where the shortcut sheet (Ctrl+/) showed Home / End. These keys work only in the tracker.
+- New: **INFO over the program monitor**. Click INFO above the monitor, or press Shift+I, to see the show's health in three columns: PICTURE (the renderer, the decode of each playlist, the free disk space for recordings), OUTPUTS (each output's refresh against its screen and its faults, the recording, the sound device of each playlist) and CONTROL (MIDI, game controllers, remote clients, phone control, OSC, timecode chase, the desks that follow this one). Each line has a light: green works, amber needs a look, red will stop the show, grey is off. Amber and red say why. Click a line to open its settings. When a line is red and the panel is closed, the INFO button is red. Shift+I or Esc closes the panel, and Shift+I can be changed in KEYBOARD SHORTCUTS. The lines show only what the desk measures. Remote: `INFO [OPEN | CLOSE | TOGGLE]` gives every line as text.
+- New: **the subtitles' look**. In a video cue's CAPTIONS section, LOOK sets the size of the words, the place (BOTTOM or TOP), the distance from that edge, the style (BOX, OUTLINE or SHADOW) and the colour (white, yellow or any colour from the colour picker). The size and the distance are a percentage of the picture's height, so a cue looks the same on a 720p screen and on a 4K wall, and each can have an LFO. The subtitles are now part of the cue's picture: when you make the picture smaller or move it, the subtitles move with it, and they fade with the cue. A line that is wider than the picture becomes smaller. The program monitor shows the subtitles also when no output is on. A cue from an older show keeps the look that it had: a box, white, 4.5% high, 6% from the bottom. Remote: `SUBTITLE LOOK [SIZE <1-20> | PLACE BOTTOM|TOP | EDGE <0-45> | STYLE BOX|OUTLINE|SHADOW | COLOUR <colour>]`.
+- Fixed an issue where a video file with its own subtitle track came in without its subtitles. The track is now found when the file is added or when a cue's file is replaced.
+- Fixed an issue where the list in the Rundown layout did not scroll with the mouse wheel. The wheel now moves the list one row a notch, and the next TAKE brings it back to the cue on air.
+- Changed: the greeting is now "Ahoy hoy, it's Deckboy!".
 - Fixed an issue where a Lower Third with Wiggle on, or with the Arcade look, stopped wiggling when it began to move out, so it jumped as it left. It now wiggles until it is gone.
 - Fixed an issue where a memo, MIDI, DMX or other control cue with a continue went to the cue after the cue on air, not to the cue after itself. When the control cue was after the cue on air, its continue did not fire. Also, after a TAKE of a control cue, the selection now moves to the next cue, so that the next TAKE does not fire the same control cue again.
 - Fixed an issue where the Surf section of the inspector started folded when a Surf cue was selected.
@@ -31,6 +36,8 @@
 - New: **game controllers**. A gamepad runs Mini: A is GO and B is STOP (on a Nintendo pad, A is the button on the right). The left face button plays or pauses, and the top face button takes the selected cue. The D-pad up and down select a cue (hold to repeat), and left and right take the cue before or after the cue on air. LB and RB go 10 seconds back or on. Back held for 1 second turns BLACKOUT on or off. On a flight stick, button 1 is GO, button 2 is STOP and the hat is the D-pad. Mini's map cannot be changed. Remote: `PADS`.
 
 ### Deckboy Pocket
+- Fixed an issue where Pocket's face spoke English when Pocket was set to another language. Every line the face says is now in Pocket's language.
+- New: Pocket's language list has the cyphers that the desk has: ROT13, Atbash, 1337, Morse, Alienese II and Backwards.
 - New: **game controllers**. A gamepad or a flight stick runs Pocket. On a gamepad, A is GO and B is STOP (on a Nintendo pad, A is the button on the right). The left face button plays or pauses, and the top face button takes the selected cue. The D-pad up and down select a cue (hold to repeat), left is BACK and right is GO. LB and RB go 10 seconds back or on. Start opens MENU. Back held for 1 second turns BLACK on or off. On a flight stick, button 1 is GO, button 2 is STOP and the hat is the D-pad. While HAPTICS is on, GO makes the gamepad buzz. While Pocket follows a desk, the controller cannot do GO, BACK or TAKE, the same as the screen. Remote: `PADS`.
 
 ### Integrations
@@ -220,7 +227,7 @@
 
 ### Render to a file
 - New: **RENDER TO FILE** (MENU > RECORDING). It makes a file frame by frame: each frame is drawn when the last is written, so a 4K60 file comes out perfect on a laptop that cannot play it live. It is not a screen recording. Choose this cue, cues N to M, or an output's whole show; 1080p, 4K or the output's size; 25, 30, 50 or 60 frames a second; ProRes 4444 with alpha, H.264 or PNG frames. A bar shows `frame 1,368 of 3,600`, the frames a second and the time left.
-- The show's clock steps by exact frames while it renders: generated sources, LFOs, effects and video files all use it, and a video file is read at the render's rate with no dropped frames. The same render gives the same file twice. Not frame-exact yet, so the dialog refuses them and says why: live inputs, browser pages, timers, the Terrarium, rotation and the size and position oscillators, Text mode, the motion puppet and Audioprint. Masks, slices, a layer's corner pin and the output's crossfader are refused with a reason. Not drawn: sound.
+- The show's clock steps by exact frames while it renders: generated sources, LFOs, effects and video files all use it, and a video file is read at the render's rate with no dropped frames. The same render gives the same file twice. Not frame-exact yet, so the dialog refuses them and says why: live inputs, browser pages, timers, rotation and the size and position oscillators, Text mode, the motion puppet and Audioprint. Masks, slices, a layer's corner pin and the output's crossfader are refused with a reason. Not drawn: sound.
 - Transitions are drawn between the cues of a range or a whole show, each cue's own style and length (crossfade, dips, push, wipe, iris, portal, shatter, clouds, ghastly), frame-exact. An output's whole show draws every layer of the output with its opacity, blend and rect. Both give the same bytes twice.
 - Companion: `RENDER START <CUE|CUES a-b|OUTPUT> <1080P|4K|OUTPUT> <25|30|50|60> <PRORES|H264|PNG> <file>`, `RENDER STATUS`, `RENDER CANCEL`, `RENDER DIALOG`.
 
@@ -1589,15 +1596,14 @@ Deckboy now reads right to left, borrows a font for any script on any Linux, kee
   joined. Deckboy Mini's subtitles follow the same rules.
 
 ### Sources and patterns
-- SOURCE > MADE BY DECKBOY: Fireside, Portal, Swirl, Terrarium and Terrarium
-  Pico (once unlocked), Video Synth, Code, Text, Lower Third, Stage Timer,
+- SOURCE > MADE BY DECKBOY: Fireside, Portal, Swirl, Video Synth, Code, Text,
+  Lower Third, Stage Timer,
   2A03 Synth, FDS Synth.
 - New SOURCE > TEST SIGNALS: Test Pattern (cards and charts), Test Tone
   (line-up, pink noise, channel walk).
 - PATTERN (P) lists test cards and charts only; Fireside and Swirl moved to
   SOURCE.
-- Generated cues are named Fireside, Portal, Swirl, Code, Terrarium or
-  Terrarium Pico. The inspector's source line reads "<name>  made by
+- Generated cues are named Fireside, Portal, Swirl or Code. The inspector's source line reads "<name>  made by
   Deckboy", and the PLAYBACK pattern picker is hidden for these cues. The
   motion row appears only for patterns that have a motion variant.
 - Bottom bar: DASH and MENU moved from OUTPUT into a new DESK group.
@@ -5113,10 +5119,6 @@ First macOS field run and first release with installers for all 3 platforms.
 
 ### Patterns
 
-- Updated Terrarium from upstream revision `4931aa0`, with recorded
-  provenance.
-- New: `terrarium-pico` renders the Raspberry Pi panel's one-pixel-per-cell
-  picture.
 - Fixed an issue where `--pattern-dump` ignored its size argument for some
   patterns.
 
@@ -5329,7 +5331,7 @@ First macOS field run and first release with installers for all 3 platforms.
 - Normalization reports `normalize: selection has no file-backed audio` when
   no selected cue has file-backed audio.
 
-## 2026-07-18 — v0.80.1 (fast on slow drives, a DMG sound pack, vivid Terrarium)
+## 2026-07-18 — v0.80.1 (fast on slow drives, a DMG sound pack)
 
 ### Desk
 
@@ -5339,22 +5341,6 @@ First macOS field run and first release with installers for all 3 platforms.
 - Changed: the missing-media scan runs in the background at startup and when
   opening a show, allowing the splash to appear immediately. The
   `N media missing (RELINK)` toast appears when scanning finishes.
-
-### Patterns
-
-- Changed: Terrarium uses more vivid colours in both the standalone executable
-  and in-app pattern.
-- Foliage uses spring-to-forest greens with varied saturation and brightness;
-  desert foliage uses sage and olive. Alien foliage retains the full hue
-  range.
-- Blooms favour yellow and white, followed by violet, red and orange, with
-  uncommon blue and rare magenta; accent colours dominate the petals.
-- Fauna uses russet, tan and chestnut, with bird- and beetle-inspired
-  iridescent accents. One in eight uses a full-colour tropical or wetland
-  palette.
-- Large flowers use a round rosette and stem. Mushroom caps use cream, tan and
-  fly-agaric red; ambient flowers use poppy, marigold, orchid and thistle
-  colours.
 
 ### Audio
 
@@ -5790,8 +5776,6 @@ First macOS field run and first release with installers for all 3 platforms.
   bars use a `12 s` diagonal sweep instead of scan lines.
 - Changed: solid-colour patterns remain static, including when loading older
   shows that requested motion.
-- Terrarium is omitted from pattern pickers until discovered; saved Terrarium
-  cues still load.
 
 ## 2026-07-09 — v0.78.6 (Pocket Test: audible for real, strobe defused)
 
@@ -5829,21 +5813,9 @@ First macOS field run and first release with installers for all 3 platforms.
 - The battle-style status panel's HP bar drains green to yellow to red across
   each `14 s` scene. Its EXP bar fills each second in step with the sync pop.
 
-## 2026-07-09 — v0.78.4 (Terrarium goes native)
+## 2026-07-09 — v0.78.4 (internal)
 
-### Patterns
-
-- New: `pattern://terrarium` runs the full ecosystem simulation inside Deckboy
-  without a companion process or window capture.
-- Runs at `9 ticks/s`, rendering a `200x112` glyph world into `1600x896` with
-  the standalone app's `8x8` font, palettes, seasons, weather, clouds and
-  creatures.
-- Each show shares one world across decks and previews, retaining simulation
-  state across cue reloads. New shows start with an established ecosystem.
-- `Terrarium (living ecosystem)` appears in the pattern picker; the purple
-  Terrarium cue uses the native pattern.
-- The standalone `terrarium.exe` remains available and shares the simulation.
-- `--smoke` checks that the native pattern renders a living world.
+- Internal changes.
 
 ## 2026-07-09 — v0.78.3 (Pocket Test A/V sync pop)
 
@@ -5949,7 +5921,7 @@ First macOS field run and first release with installers for all 3 platforms.
   texture import for future in-process zero-copy video decoding.
 - Retained integer-based layout and existing display-index behaviour through
   the migration.
-- Migrated the Terrarium companion executable; the zip ships one SDL3 runtime.
+- The zip ships one SDL3 runtime.
 - Verified a clean build, successful `--self-check`, `--smoke` with zero
   failures, and live control/output checks using an HDMI dongle with video,
   audio and VU meters active.
@@ -6068,13 +6040,7 @@ First macOS field run and first release with installers for all 3 platforms.
   half-second pauses, while finishing within the approximately `5 s` splash.
 - `Enter`, `Esc` or a click skips immediately.
 
-## 2026-07-03 — v0.76.28 (Terrarium wired in, richer boot console)
-
-### Patterns
-
-- Added Terrarium `v0.46` as a bundled companion executable.
-- Its launch sequence opens a window and adds a `TERRARIUM (secret)` Window
-  Source cue to the playlist. `TAKE` sends the ecosystem to program.
+## 2026-07-03 — v0.76.28 (richer boot console)
 
 ### Interface
 
@@ -6082,10 +6048,6 @@ First macOS field run and first release with installers for all 3 platforms.
   shelved decks/cues, active Companion port and NDI runtime state.
 - Retained startup tasks and added fictional checks such as rubber-chicken
   calibration.
-
-### Packaging
-
-- Packages include `terrarium.exe`.
 
 ## 2026-07-03 — v0.76.27 (Window picker, boot log, layer fader)
 

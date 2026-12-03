@@ -5660,3 +5660,273 @@ Factory keeps its name: NEW makes a copy to name	کارخانه نامش را ن
 Esc, text fields and frame steps keep their keys.	Esc، فیلدهای متن و گام‌های فریم کلیدهایشان را نگه می‌دارند.
 A key another action has moves to the new one. UNDO puts it back.	کلیدی که مال عمل دیگری است به عمل جدید منتقل می‌شود. واگرد آن را برمی‌گرداند.
 press the new key for "{1}" (Esc: no change, click again: no key)	کلید جدید را برای «{1}» فشار دهید (Esc: بدون تغییر، کلیک دوباره: بدون کلید)
+LOOK	ظاهر
+subtitles	زیرعنوان‌ها
+From the edge	از لبه
+subtitles: top	زیرعنوان‌ها: بالا
+subtitles: white	زیرعنوان‌ها: سفید
+subtitles: bottom	زیرعنوان‌ها: پایین
+subtitles: yellow	زیرعنوان‌ها: زرد
+Subtitles - colour	زیرعنوان‌ها - رنگ
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: یک کیو انتخاب کنید
+0-45% of the picture's height	0-45% ارتفاع تصویر
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM یا TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX، OUTLINE یا SHADOW
+A line's height, 1-20% of the picture's height	ارتفاع یک خط، 1-20% ارتفاع تصویر
+Click: at the bottom or the top of the picture	کلیک: در پایین یا بالای تصویر
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE، PLACE، EDGE، STYLE یا COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	کلیک: مستطیلی تیره پشت واژه‌ها، لبه‌ای سیاه دور هر حرف، یا سایه‌ای نرم
+INFO	اطلاعات
+slower than its screen	کندتر از صفحه‌نمایش خود
+frames missed in the last seconds	فریم ازدست‌رفته در ثانیه‌های اخیر
+a frame missed in the last seconds	یک فریم ازدست‌رفته در ثانیه‌های اخیر
+INFO: OPEN, CLOSE, TOGGLE or nothing	اطلاعات: باز کردن، بستن، تغییر وضعیت یا هیچ‌چیز
+Click a line to open its settings. Shift+I or Esc closes.	برای باز کردن تنظیمات هر خط روی آن کلیک کنید. Shift+I یا Esc می‌بندد.
+Rude.	چه بی‌ادب.
+Zzz...	خررر پف...
+Standby GO.	آماده، GO.
+Unbelievable.	باورم نمی‌شه.
+Put. Me. Down.	بذار. منو. زمین.
+Stop shaking me!	این‌قدر تکونم نده!
+Which way is up?	بالا کدوم طرفه؟
+WHOA. Whoa. Whoa.	وای. وای. وای.
+If in doubt, BLACK.	اگه شک داری، سیاه.
+Count it in. Then GO.	اول بشمار. بعد GO.
+Doors in five. Breathe.	پنج دقیقه تا باز شدن درها. نفس بکش.
+Everything is spinning.	همه‌چیز دور سرم می‌چرخه.
+I am small, not junior.	کوچیکم، ولی تازه‌کار نیستم.
+I am not talking to you.	باهات قهرم.
+Do that again and I quit.	یه بار دیگه این کارو بکنی، استعفا می‌دم.
+Go means go. Not now-ish.	Go یعنی go. نه یه کم دیگه.
+Black is a colour. Use it.	سیاه هم رنگه. ازش استفاده کن.
+Nobody saw that. Probably.	هیچ‌کس ندید. احتمالاً.
+Was that really necessary?	واقعاً لازم بود؟
+Back pocket? Sit carefully.	جیب عقب؟ با احتیاط بشین.
+FX stacks effects on a cue.	FX افکت‌ها را روی کیو می‌چیند.
+I count frames in my sleep.	تو خواب هم فریم‌ها رو می‌شمرم.
+Illusion moves. Or does it?	خطای دید حرکت می‌کنه. یا نه؟
+final_FINAL_v3.mp4? Really?	final_FINAL_v3.mp4؟ واقعاً؟
+BACK goes to the cue before.	بازگشت به کیوی قبلی می‌رود.
+Fade to black. It is classy.	محو شدن به سیاه. باکلاسه.
+Go on, press GO. I dare you.	یالا، GO را بزن. اگر جرئت داری.
+I think, therefore I render.	می‌اندیشم، پس رندر می‌کنم.
+Airplane mode is a show mode.	حالت هواپیما یک حالت نمایش است.
+Hold a cue to open its sheet.	کیو را نگه دار تا برگه‌اش باز شود.
+I am not a bloody snow globe!	من گوی برفی لعنتی نیستم!
+I had all my pixels in a row.	همهٔ پیکسل‌هایم را ردیف کرده بودم.
+JUMP TO CUE has a calculator.	پرش به کیو ماشین‌حساب دارد.
+My favourite colour is SMPTE.	رنگ محبوب من SMPTE است.
+No ads. No tracking. Just me.	نه تبلیغ. نه ردگیری. فقط من.
+Phone at 4%? Bold. I like it.	تلفن روی ۴٪؟ چه جسور. خوشم آمد.
+The house is open. Look calm.	درِ سالن باز است. آرام به نظر برس.
+Bars first. Always bars first.	اول نوارهای رنگ. همیشه اول نوارها.
+Drink some water. I will wait.	کمی آب بخور. منتظر می‌مانم.
+I think I am going to be sick.	فکر کنم دارم بالا می‌آورم.
+Interlaced? I hardly know her.	درهم‌تنیده؟ ما که تازه آشنا شدیم.
+Offline is my favourite place.	آفلاین جای محبوب من است.
+SHOW saves the list as a show.	نمایش فهرست را به‌عنوان نمایش ذخیره می‌کند.
+Some of us have a show to run.	بعضی از ما نمایشی برای اجرا داریم.
+The show is lucky to have you.	نمایش خوش‌شانس است که تو را دارد.
+Am I the deck, or am I the boy?	من دک هستم یا بوی؟
+Bring a spare cable. Bring two.	یک کابل یدک بیاور. دو تا بیاور.
+I am not lazy. I am in standby.	تنبل نیستم. در حالت آماده هستم.
+I am warm because I am working.	گرمم چون دارم کار می‌کنم.
+I run on tea and a USB-C cable.	با چای و یک کابل USB-C کار می‌کنم.
+Is a paused video a photograph?	ویدیوی مکث‌شده عکس است؟
+Run it once. Then run it again.	یک بار اجرا کن. بعد دوباره اجرا کن.
+Same Deckboy. Smaller trousers.	همان Deckboy. شلوار کوچک‌تر.
+The show ends. The cues remain.	نمایش تمام می‌شود. کیوها می‌مانند.
+There is always one more slide.	همیشه یک اسلاید دیگر هم هست.
+Breathe in for four. GO on five.	تا چهار نفس بکش. روی پنج GO.
+Do pixels dream of being frames?	پیکسل‌ها رؤیای فریم شدن می‌بینند؟
+I have no legs. I am never late.	پا ندارم. هیچ‌وقت دیر نمی‌رسم.
+LOOK grades the colour of a cue.	ظاهر رنگ کیو را تنظیم می‌کند.
+Strike can wait. Snacks can not.	جمع‌کردن صحنه صبر می‌کند. خوراکی نه.
+When the list is empty, so am I.	وقتی فهرست خالی است، من هم خالی‌ام.
+Wi-Fi is nice. Cables are nicer.	Wi-Fi خوب است. کابل بهتر است.
+Brightness up. The booth is dark.	روشنایی بالا. اتاق فرمان تاریک است.
+Ahoy hoy, it's Deckboy!	آهوی هوی، Deckboy اینجاست!
+Every cue is someone's first cue.	هر کیو، اولین کیوی یک نفره.
+I am a cue deck in a trench coat.	من یه دک کیو هستم توی بارانی.
+Mistakes are just unplanned cues.	اشتباه‌ها فقط کیوهای بی‌برنامه‌ان.
+My pixels are all over the place!	پیکسل‌هام همه‌جا پخش شده!
+Tap GO to take the next cue live.	روی GO ضربه بزن تا کیوی بعدی زنده شود.
+Wear black. Blend in. Be a ninja.	سیاه بپوش. محو شو. نینجا باش.
+A cue can loop until you press GO.	کیو می‌تواند تا فشار دادن GO در حلقه بماند.
+Bold of you to start a show at 9%.	چه دلی داری که با ۹٪ نمایش رو شروع می‌کنی.
+Did you just yawn? During MY show?	الان خمیازه کشیدی؟ وسط نمایشِ من؟
+I can not make calls. I make cues.	تماس نمی‌تونم بگیرم. کیو می‌سازم.
+I live between GO and the next GO.	من بین یه GO و GO بعدی زندگی می‌کنم.
+Lovely show. Shame about the font.	نمایش قشنگی بود. حیف از قلمش.
+Nobody knows the cues like you do.	هیچ‌کس کیوها رو مثل تو نمی‌شناسه.
+Swipe a cue sideways to delete it.	برای حذف کیو، آن را به پهلو بکش.
+The fade out is my favourite exit.	محوشدن تدریجی، خروج محبوب منه.
+The phone's GPU runs most effects.	GPU تلفن بیشتر افکت‌ها را اجرا می‌کند.
+The stage manager is always right.	همیشه حق با مدیر صحنه است.
+Water. Then cues. Then more water.	آب. بعد کیو. بعد باز هم آب.
+Cold hands? Warm phone. I can help.	دستات سرده؟ تلفن گرمه. کمکت می‌کنم.
+EXIT is the way out of full screen.	خروج، راه بیرون آمدن از تمام‌صفحه است.
+Every fade out is a little goodbye.	هر محوشدن تدریجی یه خداحافظی کوچیکه.
+Every pixel of me is free software.	تک‌تک پیکسل‌های من نرم‌افزار آزاده.
+PLACE moves, sizes and turns a cue.	جای‌گذاری کیو را جابه‌جا می‌کند، اندازه می‌دهد و می‌چرخاند.
+SOUND sets a cue's level and fades.	صدا سطح و محو شدن کیو را تنظیم می‌کند.
+Swirl melts. That is its whole job.	گرداب ذوب می‌کنه. کل کارش همینه.
+The fog machine is not your friend.	دستگاه مه دوست تو نیست.
+Applause is the GO you do not press.	تشویق همون GO‌ای‌یه که تو نمی‌زنی.
+Do not drop me. I am the whole show.	منو نندازی. کل نمایش منم.
+Fireside is a hearth for cold shows.	کنار آتش، اجاقی برای نمایش‌های سرده.
+I am thirty frames a second of hope.	من سی فریم در ثانیه امیدم.
+I have run this loop before. Have I?	این حلقه رو قبلاً اجرا کرده‌م. کرده‌م؟
+If it rings mid-show, it was not me.	اگه وسط نمایش زنگ خورد، من نبودم.
+Mic check one two. Wrong app. Sorry.	امتحان می‌کنیم، یک، دو. برنامه اشتباهه. ببخشید.
+Poke me three times and I watch you.	سه بار بهم بزن تا نگاهت کنم.
+Stretch your thumbs. They work hard.	شست‌هات رو بکش. خیلی کار می‌کنن.
+Test the projector before the panic.	پیش از هول شدن، پروژکتور را امتحان کن.
+The clock up there is Eddie's Clock.	ساعت آن بالا ساعت ادی است.
+The interval is a good time to save.	آنتراکت وقت خوبی برای ذخیره است.
+What happens to a cue after it ends?	بعد از پایان یک کیو چه می‌شود؟
+A charger in the gig bag saves lives.	شارژر توی کیف کار جان آدم را نجات می‌دهد.
+A dissolve is a hug between two cues.	محو تدریجی آغوشی است بین دو کیو.
+Am I awake, or is the screen just on?	من بیدارم یا فقط صفحه‌نمایش روشن است؟
+Crossfade? I am not cross. I am fine.	کراس‌فیدر؟ من عصبانی نیستم. خوبم.
+I do not do selfies. I am the selfie.	من سلفی نمی‌گیرم. من خودِ سلفی‌ام.
+Load a clip and I get out of the way.	یک کلیپ بارگذاری کن تا از سر راه کنار بروم.
+Low battery? Plug me in before doors.	باتری کم است؟ قبل از باز شدن درها مرا به برق بزن.
+My therapist says I project too much.	روان‌درمانگرم می‌گوید زیادی فرافکنی می‌کنم.
+Never trust a projector you just met.	به پروژکتوری که تازه دیده‌ای اعتماد نکن.
+A cue can run into the next by itself.	یک کیو می‌تواند خودش به بعدی برود.
+Check the next cue before you need it.	کیوی بعدی را پیش از نیاز بررسی کن.
+Gaffer tape fixes most things. Not me.	نوار گفر بیشتر چیزها را درست می‌کند. مرا نه.
+I do not need an account. Nobody does.	من حساب کاربری لازم ندارم. هیچ‌کس ندارد.
+I hold a grudge for exactly one frame.	من دقیقاً یک فریم کینه به دل می‌گیرم.
+I keep the screen awake during a show.	هنگام نمایش صفحه‌نمایش را بیدار نگه می‌دارم.
+I like your thumb. It is a good thumb.	از شستت خوشم می‌آید. شست خوبی است.
+I make you look good. You are welcome.	من تو را خوب جلوه می‌دهم. قابلی ندارد.
+I only date in 16:9. I have standards.	فقط با 16:9 قرار می‌گذارم. معیار دارم.
+If nobody presses GO, is there a show?	اگر کسی GO را نزند، نمایشی هست؟
+Pick a shell in the menu. Dress me up.	از منو یک پوسته انتخاب کن. لباس تنم کن.
+Rehearsal is a show without witnesses.	تمرین، نمایشی بدون شاهد است.
+SYNC follows a desk on the same Wi-Fi.	SYNC میزی را در همان Wi-Fi دنبال می‌کند.
+A phone stand is a tiny lighting truss.	پایهٔ تلفن یک تراس نور کوچولوست.
+Following a desk? I play what it plays.	میزی را دنبال می‌کنی؟ هرچه پخش کند پخش می‌کنم.
+I do not sleep. I conserve showmanship.	من نمی‌خوابم. هنر نمایشم را ذخیره می‌کنم.
+I keep my secrets in the alpha channel.	رازهایم را در کانال آلفا نگه می‌دارم.
+My blink is on a timer. My wink is not.	پلک زدنم با زمان‌سنج است. چشمکم نه.
+Name your cues. Future you says thanks.	روی کیوهایت اسم بگذار. خودِ آینده‌ات می‌گوید سپاس.
+On PLACE, pinch the picture to size it.	در جای‌گذاری، با دو انگشت تصویر را اندازه کن.
+On PLACE, twist two fingers to turn it.	در جای‌گذاری، دو انگشت را بپیچان تا بچرخد.
+One hand on me. One hand on the coffee.	یک دست روی من. یک دست روی قهوه.
+Deleted by mistake? UNDO brings it back.	اشتباهی حذف شد؟ واگرد برش می‌گرداند.
+Hold a cue, then FX, then add an effect.	کیو را نگه دار، بعد FX، بعد یک افکت بیفزا.
+I am made of light. Most things are not.	من از نور ساخته شده‌ام. بیشتر چیزها نه.
+I fit in your pocket. The desk does not.	من در جیبت جا می‌شوم. میز نه.
+I have stars. You have cues. Fair trade.	من ستاره‌ها را دارم. شما کیوها را. معاملهٔ منصفانه‌ای است.
+I tried to go viral. I went 4:3 instead.	خواستم وایرال شوم. به جایش 4:3 شدم.
+If I blink and nobody sees, did I blink?	اگر پلک بزنم و کسی نبیند، آیا پلک زده‌ام؟
+SAVER means the phone is saving battery.	صرفه‌جویی یعنی تلفن دارد در مصرف باتری صرفه‌جویی می‌کند.
+The house lights went down. Stop typing.	چراغ‌های سالن خاموش شد. دیگر تایپ نکنید.
+The show must go on. I will see to that.	نمایش باید ادامه یابد. خودم حواسم هست.
+Was that a crack in the glass? No? Good.	این ترک شیشه بود؟ نه؟ خوب است.
+When the phone is locked, where do I go?	وقتی تلفن قفل است، من کجا می‌روم؟
+Yes, I can see you. No, I will not tell.	بله، شما را می‌بینم. نه، به کسی نمی‌گویم.
+Lumia is laser light. Try it in the dark.	لومیا نور لیزر است. در تاریکی امتحان کنید.
+Notifications off, please. I get nervous.	اعلان‌ها خاموش، لطفاً. من مضطرب می‌شوم.
+SET changes what a pattern or a synth is.	تنظیم تعیین می‌کند الگو یا سینتی‌سایزر چه باشد.
+Two eyes, one smile, zero bugs. Probably.	دو چشم، یک لبخند، صفر باگ. احتمالاً.
+A cue walks into a bar. It holds until GO.	یک کیو وارد بار می‌شود. تا GO منتظر می‌ماند.
+Do the stars orbit me, or do I orbit them?	ستاره‌ها دور من می‌گردند یا من دور آن‌ها؟
+I never ask for a rating. You are welcome.	هیچ‌وقت امتیاز نمی‌خواهم. خواهش می‌کنم.
+I was a desk once. Then I went on holiday.	زمانی میز بودم. بعد به تعطیلات رفتم.
+Is a black screen empty, or full of black?	صفحه‌نمایش سیاه خالی است یا پر از سیاه؟
+My life is a loop and I am fine with that.	زندگی من یک حلقه است و با آن مشکلی ندارم.
+Take a break. I will keep the screen warm.	کمی استراحت کنید. من صفحه‌نمایش را گرم نگه می‌دارم.
+Test signals help you line up a projector.	سیگنال‌های آزمایشی به تنظیم پروژکتور کمک می‌کنند.
+The pictures are better than me. Load one.	تصویرها از من بهترند. یکی را بارگذاری کنید.
+The ~ next to a number moves it by itself.	علامت ~ کنار عدد، آن را خودکار حرکت می‌دهد.
+Ask me about colour bars. Actually, do not.	از من دربارهٔ نوارهای رنگی بپرسید. راستش، نپرسید.
+Every synth has its own settings under SET.	هر سینتی‌سایزر تنظیمات خودش را در تنظیم دارد.
+Fancy seeing you here. In the booth. Again.	چه عجب شما اینجا. در اتاق فرمان. باز هم.
+Is it still a loop if it only happens once?	اگر فقط یک بار اتفاق بیفتد، باز هم حلقه است؟
+MAP pins the corners to fit a wonky screen.	نقشه گوشه‌ها را ثابت می‌کند تا در صفحه‌نمایش کج جا شود.
+Never say 'what could go wrong' in a venue.	هرگز در سالن نگویید 'مگر چه می‌شود'.
+REMAINING shows what the live cue has left.	باقی‌مانده نشان می‌دهد از کیو زنده چقدر مانده است.
+Stage left is your right. Nobody knows why.	چپ صحنه، راست شماست. هیچ‌کس نمی‌داند چرا.
+What is a frame, really? A very short life.	فریم واقعاً چیست؟ یک عمر خیلی کوتاه.
+A show opens the same on the desk and on me.	نمایش روی میز و روی من یکسان باز می‌شود.
+Clap for yourself afterwards. You earned it.	بعدش برای خودتان کف بزنید. حقتان است.
+I saw that typo. I will not tell the client.	آن غلط تایپی را دیدم. به مشتری نمی‌گویم.
+I tried a dissolve once. Now I am in pieces.	یک بار محو تدریجی را امتحان کردم. حالا تکه‌تکه‌ام.
+Landscape for shows. Portrait for scrolling.	افقی برای نمایش. عمودی برای اسکرول.
+NEW CUES START WITH sets fades for new cues.	گزینهٔ «کیوهای جدید شروع می‌شوند با» محو کیوهای جدید را تعیین می‌کند.
+Please do not put me in the washing machine.	لطفاً مرا در ماشین لباس‌شویی نیندازید.
+Plug in USB-C to HDMI and the show goes big.	USB-C را به HDMI وصل کنید تا نمایش بزرگ شود.
+Somebody always kicks a cable. Tape it down.	همیشه یکی پاش به کابل می‌گیره. با نوار بچسبونش.
+You are the best operator I have seen today.	تو بهترین اپراتوری هستی که امروز دیدم.
+Did you check the HDMI cable? Check it again.	کابل HDMI رو چک کردی؟ دوباره چک کن.
+Do I exist when your phone is in your pocket?	وقتی تلفنت تو جیبته، من وجود دارم؟
+I got thrown out of the cinema for buffering.	به خاطر بافر کردن از سینما بیرونم کردن.
+PLAY sets how a cue ends: hold, loop or next.	نواختن پایان کیو را تعیین می‌کند: نگه داشتن، حلقه یا بعدی.
+The HDMI cable and I have a complicated past.	من و کابل HDMI گذشته‌ی پیچیده‌ای داریم.
+Full screen hides the buttons. Tap for ghosts.	تمام‌صفحه دکمه‌ها را پنهان می‌کند. برای دیدن اشباح ضربه بزن.
+I am not a screensaver. I am a screen-enjoyer.	من محافظ صفحه‌نمایش نیستم. عاشق صفحه‌نمایشم.
+I do not have bugs. I have features with legs.	من باگ ندارم. قابلیت‌های پادار دارم.
+I have seen the inside of a sofa. Never again.	داخل مبل رو دیده‌ام. دیگه هرگز.
+I know what you did in rehearsal. I was there.	می‌دونم تو تمرین چی کار کردی. من اونجا بودم.
+I wanted to be a test card. I failed the test.	می‌خواستم تصویر آزمایشی بشم. تو آزمایش رد شدم.
+My stars orbit me. I am a very small universe.	ستاره‌هام دورم می‌چرخن. من یه جهان خیلی کوچیکم.
+The best transition is the one nobody notices.	بهترین گذار اونه که هیچ‌کس متوجهش نشه.
+You are doing great. The audience has no idea.	کارت عالیه. تماشاگرها خبر ندارن.
+Am I the operator's tool, or the operator mine?	من ابزار اپراتورم، یا اپراتور ابزار من؟
+An LFO can stay between a lowest and a highest.	یک LFO می‌تواند بین کمترین و بیشترین مقدار بماند.
+Count the walk-in music. Then add four minutes.	موسیقی ورود رو حساب کن. بعد چهار دقیقه اضافه کن.
+Missing a clip the desk has? I fetch it myself.	کلیپی که میز دارد ناموجود است؟ خودم می‌آورمش.
+Somewhere a projector is warming up for no one.	یه جایی یه پروژکتور داره برای هیچ‌کس گرم می‌شه.
+Thermal throttling is just me asking for a fan.	افت سرعت از گرما یعنی دارم پنکه می‌خوام.
+Thirteen pixels of mouth and all of them happy.	سیزده پیکسل دهن و همه‌شون خوشحال.
+Two pixels walk into a bar. It is a colour bar.	دو پیکسل می‌رن تو یه بار. معلوم می‌شه نوار رنگه.
+Where does the picture go when you press BLACK?	وقتی سیاه رو فشار می‌دی، تصویر کجا می‌ره؟
+BLACK takes the picture away. Tap again to undo.	سیاه تصویر را برمی‌دارد. برای واگرد دوباره ضربه بزن.
+Psst. The projector is still on its screensaver.	پیس. پروژکتور هنوز روی محافظ صفحه‌نمایشه.
+Every venue has one socket. It is behind a piano.	هر سالن یه پریز داره. پشت پیانوئه.
+I asked the projector for advice. It said, focus.	از پروژکتور نصیحت خواستم. گفت: فوکوس.
+I tried stand-up. The aspect ratio was all wrong.	استندآپ رو امتحان کردم. نسبت تصویر کلاً غلط بود.
+Somebody will ask for the Wi-Fi password mid-cue.	یکی وسط کیو رمز Wi-Fi رو می‌پرسه.
+What do you call a video with no frames? A radio.	به ویدیوی بدون فریم چی می‌گن؟ رادیو.
+My ex was interlaced. Half of her was never there.	اکسم اینترلیس بود. نصفش هیچ‌وقت نبود.
+Why are LFOs never on time? They keep oscillating.	چرا LFOها هیچ‌وقت سر وقت نیستن؟ مدام نوسان دارن.
+Do Not Disturb is not a setting. It is a lifestyle.	مزاحم نشوید یه تنظیم نیست. یه سبک زندگیه.
+Every take is the first time for somebody in row J.	هر TAKE برای یکی تو ردیف J بار اوله.
+I speak your phone's language now. Mostly politely.	حالا زبان تلفنت رو بلدم. بیشتر وقت‌ها مؤدبانه.
+Label both ends of every cable. Thank me at strike.	دو سر هر کابل رو برچسب بزن. موقع جمع کردن تشکر کن.
+I am telling the operator. Oh. You ARE the operator.	به اپراتور می‌گم. آها. اپراتور خودِ تویی.
+The client will want it bigger. It is always bigger.	مشتری بزرگ‌ترش رو می‌خواد. همیشه بزرگ‌تر.
+Why did the cue cross the road? Somebody pressed GO.	چرا کیو از خیابان رد شد؟ یک نفر GO را زد.
+Are you going to load something, or just stare at me?	می‌خواهی چیزی بارگذاری کنی یا فقط به من زل بزنی؟
+Every 'it worked in rehearsal' was true in rehearsal.	هر 'در تمرین کار می‌کرد' در تمرین راست بود.
+I have played to empty rooms. I gave them everything.	برای سالن‌های خالی اجرا کرده‌ام. همه‌چیزم را دادم.
+Somewhere a cue is waiting for a GO that never comes.	جایی کیویی منتظر GO است که هرگز نمی‌آید.
+The desk is my big sibling. Do not tell it I said so.	میز خواهر بزرگ من است. به او نگو من گفتم.
+Before me, the void. After me, also the void. Now: me.	پیش از من، خلأ. پس از من، باز هم خلأ. اکنون: من.
+I asked for a raise. They gave me a higher resolution.	اضافه‌حقوق خواستم. وضوح بالاتر دادند.
+Yes, I am cuter than the desk. No, you cannot tell it.	بله، من از میز بانمک‌ترم. نه، نمی‌توانی به او بگویی.
+I am Broadcast Intelligence. Mostly the broadcast part.	من هوش پخش هستم. بیشتر بخش پخشش.
+The loudest voice on comms is rarely the one in charge.	بلندترین صدای اینترکام به‌ندرت صدای مسئول است.
+I have been in pockets with keys. It is rough out there.	در جیب‌هایی پر از کلید بوده‌ام. آن بیرون سخت است.
+I would roll my eyes, but they are only two pixels each.	چشم‌هایم را می‌چرخاندم، ولی هر کدام فقط دو پیکسل است.
+What if the real show was the cues we made along the way?	نکند نمایش واقعی همان کیوهایی بود که در راه ساختیم؟
+'Can we just' are the three most expensive words in a show.	'می‌شود فقط یک' گران‌ترین سه واژهٔ هر نمایش است.
+I would tell you a loop joke. I would tell you a loop joke.	یک لطیفهٔ حلقه برایت می‌گفتم. یک لطیفهٔ حلقه برایت می‌گفتم.
+Is the audience watching the show, or the show the audience?	تماشاگران نمایش را می‌بینند یا نمایش تماشاگران را؟
+Somebody once used me as a coaster. We do not talk about it.	یک بار کسی مرا زیرلیوانی کرد. حرفش را نمی‌زنیم.
+The audience will never know my name. You do. That is enough.	تماشاگران هرگز نامم را نمی‌دانند. تو می‌دانی. همین بس است.
+New logo from the client at half-hour? Check it on black first.	نیم ساعت مانده، لوگوی جدید از مشتری؟ اول روی سیاه بررسی‌اش کن.
+A notification mid-show is how legends are made. The wrong kind.	اعلانِ وسط نمایش افسانه می‌سازد. از نوع بدش.
+That is the third time you have checked your messages. I counted.	این سومین بار است که پیام‌هایت را نگاه کردی. شمردم.
+The projector is on the wrong input. It is always the wrong input.	پروژکتور روی ورودی اشتباه است. همیشه روی ورودی اشتباه است.
+The desk has a dozen outputs. I have a pocket. We both have standards.	میز یک دوجین خروجی دارد. من یک جیب دارم. هردو معیارهایی داریم.
+The speaker's laptop will want to update. Right now. In front of everyone.	لپ‌تاپ سخنران به‌روزرسانی می‌خواهد. همین اکنون. جلوی همه.
+You don't have to feed me. I'm a Broadcast Intelligence, not a pocket pet.	لازم نیست به من غذا بدهی. من هوش پخش هستم، نه حیوان خانگی جیبی.
+IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	شناسایی روی میز شمارهٔ مرا بزرگ نشان می‌دهد. با شش گوشی روی یک پایه به کار می‌آید.
+The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	میز می‌تواند هر یک از فهرست‌های پخش خود را به من بدهد. یا صفحه‌نمایش سیاه، اگر سرد باشد.
+WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: x y به پله، یا RUNDOWN و تعداد پله لازم است
+WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: فهرست چیدمان ترتیب اجرا روی صفحه نیست

@@ -1005,21 +1005,15 @@
       const auto type = [&](const std::string& keys, Uint16 modifiers = 0) {
         for (const char key : keys) app.handleKeyDown(static_cast<SDL_Keycode>(key), modifiers);
       };
-      type("abacabb", SDL_KMOD_CTRL);
-      expect(!app.project_.tabletopUnlocked, "modified shortcut chords do not enter the source code");
-      app.settingsTab_ = 0;
-      type("abacabb");
-      expect(!app.project_.tabletopUnlocked, "source code only belongs to About");
-      app.settingsTab_ = 4;
-      type("abaca");
-      app.handleKeyDown(SDLK_B, 0, 0, true);
-      type("b");
-      expect(!app.project_.tabletopUnlocked, "key repeat cannot complete the source code");
-      type("x");
-      type("abacabx");
+      // THE CODE IS NOT TYPED HERE: this file is public, and the code is kept
+      // only as a hash (core/seal.hpp). Its check is tested where the code
+      // may be written down; here, keys that are not it, and the unlock's
+      // effects, through the call the check makes.
+      type("qwertyu");
+      type("zzzzzzz", SDL_KMOD_CTRL);
       expect(!app.project_.tabletopUnlocked && app.project_.decks[0].cues.empty(),
-             "a wrong final key cannot unlock or add a source");
-      type("abacabb");
+             "other keys on About unlock nothing and add nothing");
+      app.unlockTabletopSource();
       expect(app.project_.tabletopUnlocked && !app.settingsOpen_, "complete code unlocks the source and returns to the desk");
       expect(app.project_.decks[0].cues.size() == 1 &&
              app.project_.decks[0].cues[0].path == "pattern://tabletop", "unlock adds the usable source cue");
@@ -1028,7 +1022,7 @@
       expect(source && app.generatorAvailable(*source) && app.isKnownPatternType("tabletop"),
              "unlocked source is available to the source menu and commands");
       app.settingsOpen_ = true;
-      type("abacabb");
+      app.unlockTabletopSource();
       expect(app.project_.decks[0].cues.size() == 1, "re-entering the code does not duplicate the cue");
       const fs::path saved = fs::temp_directory_path() / "deckboy-board-unlock-check.deckboy";
       expect(saveProject(saved, app.project_), "source unlock show saves");
@@ -2953,7 +2947,7 @@
           // Moire fields went in, only two of five checks were bumped, and the
           // other three trimmed nothing but Moire -- passing without testing
           // the show they were named for.
-          constexpr int kAfterTrackerFields = 83;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one), a Colour cue's colour (one), the separator flag (one), the output target (one), a group's mode and a cue's group (two), a cue's start in a timeline group (one), its own row picture (one)
+          constexpr int kAfterTrackerFields = 88;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one), a Colour cue's colour (one), the separator flag (one), the output target (one), a group's mode and a cue's group (two), a cue's start in a timeline group (one), its own row picture (one), the subtitle look (five)
           // A show from immediately before the fixture patch (one tail field
           // fewer) keeps its mic channel and has no fixture levels.
           {
@@ -3163,7 +3157,7 @@
         // the spine and trimming 3 stopped reaching preWaitSeconds -- the test
         // failed loudly, which is the only reason this comment exists rather
         // than a silent hole in the backward-compatibility check.
-        constexpr int kSpineTailFields = 176;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, the separator flag, the output target, then a group's mode and a cue's group, then a cue's start in a timeline group, then its own row picture, added the last eleven)
+        constexpr int kSpineTailFields = 181;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, the separator flag, the output target, then a group's mode and a cue's group, then a cue's start in a timeline group, then its own row picture, then the subtitle look (five), added the last sixteen)
                                               // target id/deck/verb, armed, panel w/h,
                                               // fade secs/to/what/curve/stop,
                                               // fireside view, overlay lower-third

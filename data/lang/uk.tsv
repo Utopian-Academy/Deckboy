@@ -5648,3 +5648,272 @@ Factory keeps its name: NEW makes a copy to name	Заводський збері
 Esc, text fields and frame steps keep their keys.	Esc, текстові поля й кроки по кадрах зберігають свої клавіші.
 A key another action has moves to the new one. UNDO puts it back.	Клавіша іншої дії переходить до нової. СКАСУВАТИ повертає її.
 press the new key for "{1}" (Esc: no change, click again: no key)	натисніть нову клавішу для «{1}» (Esc: без змін, клацніть ще раз: без клавіші)
+subtitles	субтитри
+From the edge	Від краю
+subtitles: top	субтитри: угорі
+subtitles: white	субтитри: білий
+subtitles: bottom	субтитри: унизу
+subtitles: yellow	субтитри: жовтий
+Subtitles - colour	Субтитри - колір
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: виберіть cue
+0-45% of the picture's height	0-45% висоти зображення
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM або TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE або SHADOW
+A line's height, 1-20% of the picture's height	Висота рядка, 1-20% висоти зображення
+Click: at the bottom or the top of the picture	Клікніть: унизу або вгорі зображення
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE або COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Клікніть: темний прямокутник за словами, чорний край навколо кожної літери або м'яка тінь
+INFO	ІНФО
+slower than its screen	повільніше за свій екран
+frames missed in the last seconds	пропущені кадри за останні секунди
+a frame missed in the last seconds	пропущено кадр за останні секунди
+INFO: OPEN, CLOSE, TOGGLE or nothing	ІНФО: ВІДКРИТИ, ЗАКРИТИ, ПЕРЕМКНУТИ або нічого
+Click a line to open its settings. Shift+I or Esc closes.	Клацніть рядок, щоб відкрити його налаштування. Shift+I або Esc закриває.
+Rude.	Нечемно.
+Zzz...	Хр-р...
+Standby GO.	Готовність, GO.
+Unbelievable.	Неймовірно.
+Put. Me. Down.	Постав. Мене. Униз.
+Stop shaking me!	Годі мене трясти!
+Which way is up?	Де тут верх?
+WHOA. Whoa. Whoa.	ОЙ-ОЙ. Ой-ой. Ой-ой.
+If in doubt, BLACK.	Сумніваєшся? ЧОРНИЙ.
+Count it in. Then GO.	Відлічи. Потім GO.
+Doors in five. Breathe.	Двері за п'ять хвилин. Дихай.
+Everything is spinning.	Усе обертається.
+I am small, not junior.	Я маленький, але не стажер.
+I am not talking to you.	Я з тобою не розмовляю.
+Do that again and I quit.	Ще раз, і я звільняюся.
+Go means go. Not now-ish.	Go значить go. А не майже зараз.
+Black is a colour. Use it.	Чорний – це колір. Користуйся.
+Nobody saw that. Probably.	Ніхто цього не бачив. Мабуть.
+Was that really necessary?	Це справді було необхідно?
+Back pocket? Sit carefully.	Задня кишеня? Сідай обережно.
+FX stacks effects on a cue.	FX накладає ефекти на cue.
+I count frames in my sleep.	Я рахую кадри уві сні.
+Illusion moves. Or does it?	Ілюзія рухається. Чи ні?
+final_FINAL_v3.mp4? Really?	final_FINAL_v3.mp4? Справді?
+BACK goes to the cue before.	НАЗАД переходить до попереднього cue.
+Fade to black. It is classy.	Згасання в чорний. Це стильно.
+Ahoy hoy, it's Deckboy!	Агой-гой, це Deckboy!
+Go on, press GO. I dare you.	Ну ж бо, натисни GO. Слабо?
+I think, therefore I render.	Мислю, отже, рендерю.
+Airplane mode is a show mode.	Режим польоту — це режим шоу.
+Hold a cue to open its sheet.	Утримуйте cue, щоб відкрити його аркуш.
+I am not a bloody snow globe!	Я вам не клята снігова куля!
+I had all my pixels in a row.	Усі мої пікселі стояли в рядок.
+JUMP TO CUE has a calculator.	СТРИБОК ДО CUE має калькулятор.
+My favourite colour is SMPTE.	Мій улюблений колір — SMPTE.
+No ads. No tracking. Just me.	Ні реклами. Ні трекінгу. Тільки я.
+Phone at 4%? Bold. I like it.	Телефон на 4%? Сміливо. Мені подобається.
+The house is open. Look calm.	Зал відкрито. Зберігай спокійний вигляд.
+Bars first. Always bars first.	Спершу смуги. Завжди спершу смуги.
+Drink some water. I will wait.	Випий води. Я зачекаю.
+I think I am going to be sick.	Здається, мене зараз знудить.
+Interlaced? I hardly know her.	Інтерлейс? Ми ледь знайомі.
+Offline is my favourite place.	Поза мережею — моє улюблене місце.
+SHOW saves the list as a show.	ШОУ зберігає список як шоу.
+Some of us have a show to run.	Декому тут ще шоу вести.
+The show is lucky to have you.	Шоу пощастило, що в нього є ти.
+Am I the deck, or am I the boy?	Я дека чи я хлопець?
+Bring a spare cable. Bring two.	Візьми запасний кабель. Візьми два.
+I am not lazy. I am in standby.	Я не лінивий. Я в готовності.
+I am warm because I am working.	Я теплий, бо працюю.
+I run on tea and a USB-C cable.	Я працюю на чаї та кабелі USB-C.
+Is a paused video a photograph?	Відео на паузі — це фотографія?
+Run it once. Then run it again.	Зроби прогін один раз. Потім ще раз.
+Same Deckboy. Smaller trousers.	Той самий Deckboy. Менші штани.
+The show ends. The cues remain.	Шоу закінчується. Cue лишаються.
+There is always one more slide.	Завжди є ще один слайд.
+Breathe in for four. GO on five.	Вдих на чотири. На п’ять — GO.
+Do pixels dream of being frames?	Чи мріють пікселі стати кадрами?
+I have no legs. I am never late.	Я не маю ніг. Я не спізнююся.
+LOOK grades the colour of a cue.	LOOK коригує колір cue.
+Strike can wait. Snacks can not.	Демонтаж зачекає. Перекус — ні.
+When the list is empty, so am I.	Коли в списку порожньо, у мені теж.
+Wi-Fi is nice. Cables are nicer.	Wi-Fi — добре. Кабелі — краще.
+Brightness up. The booth is dark.	Додай яскравість. У рубці темно.
+Every cue is someone's first cue.	Кожне к’ю для когось перше.
+I am a cue deck in a trench coat.	Я дека к’ю, перевдягнена в плащ.
+Mistakes are just unplanned cues.	Помилки — це просто незаплановані к’ю.
+My pixels are all over the place!	Мої пікселі розлетілися всюди!
+Tap GO to take the next cue live.	Торкнися GO, і наступне к’ю в ефірі.
+Wear black. Blend in. Be a ninja.	Одягни чорне. Злийся з тлом. Будь ніндзя.
+A cue can loop until you press GO.	К’ю може йти по циклу, доки не натиснеш GO.
+Bold of you to start a show at 9%.	Сміливо — починати шоу з 9%.
+Did you just yawn? During MY show?	Це було позіхання? Під час МОГО шоу?
+I can not make calls. I make cues.	Дзвонити не вмію. Вмію робити к’ю.
+I live between GO and the next GO.	Я живу між GO та наступним GO.
+Lovely show. Shame about the font.	Чудове шоу. Шкода, що такий шрифт.
+Nobody knows the cues like you do.	Ніхто не знає к’ю так, як ти.
+Swipe a cue sideways to delete it.	Змахни к’ю вбік, щоб видалити.
+The fade out is my favourite exit.	Згасання — мій улюблений вихід.
+The phone's GPU runs most effects.	Більшість ефектів виконує GPU телефона.
+The stage manager is always right.	Помреж завжди має рацію.
+Water. Then cues. Then more water.	Вода. Потім к’ю. Потім ще вода.
+Cold hands? Warm phone. I can help.	Змерзли руки? Телефон теплий. Допоможу.
+EXIT is the way out of full screen.	ВИХІД закриває повний екран.
+Every fade out is a little goodbye.	Кожне згасання — маленьке прощання.
+Every pixel of me is free software.	Кожен мій піксель — вільне ПЗ.
+PLACE moves, sizes and turns a cue.	РОЗМІСТИТИ рухає, масштабує й обертає к’ю.
+SOUND sets a cue's level and fades.	ЗВУК задає рівень і згасання к’ю.
+Swirl melts. That is its whole job.	Вихор плавить. Це вся його робота.
+The fog machine is not your friend.	Дим-машина тобі не друг.
+Applause is the GO you do not press.	Оплески — це GO, якого не натискаєш.
+Do not drop me. I am the whole show.	Не впусти мене. Я — усе шоу.
+Fireside is a hearth for cold shows.	Біля каміна — вогнище для холодних шоу.
+I am thirty frames a second of hope.	Я — тридцять кадрів надії за секунду.
+I have run this loop before. Have I?	Цей цикл уже був. Чи ні?
+If it rings mid-show, it was not me.	Якщо задзвонить посеред шоу, то не я.
+Mic check one two. Wrong app. Sorry.	Мікрофон, раз, два. Не той застосунок. Вибач.
+Poke me three times and I watch you.	Тицьни мене тричі, і я подивлюся на тебе.
+Stretch your thumbs. They work hard.	Розімни великі пальці. Вони тяжко працюють.
+Test the projector before the panic.	Перевір проєктор до паніки.
+The clock up there is Eddie's Clock.	Годинник там угорі — це Годинник Едді.
+The interval is a good time to save.	Антракт — гарний час зберегтися.
+What happens to a cue after it ends?	Що буде з к’ю, коли він закінчиться?
+A charger in the gig bag saves lives.	Зарядка в сумці рятує життя.
+A dissolve is a hug between two cues.	Розчинення — це обійми двох к’ю.
+Am I awake, or is the screen just on?	Я не сплю чи просто екран увімкнено?
+Crossfade? I am not cross. I am fine.	Кросфейдер? Крос не біжу. Усе гаразд.
+I do not do selfies. I am the selfie.	Я не роблю селфі. Я і є селфі.
+Load a clip and I get out of the way.	Завантаж кліп, і я відійду з дороги.
+Low battery? Plug me in before doors.	Батарея сідає? Заряди мене до впуску глядачів.
+My therapist says I project too much.	Мій терапевт каже, що я забагато проєктую.
+Never trust a projector you just met.	Не довіряй щойно зустрінутому проєктору.
+A cue can run into the next by itself.	К’ю може сам перейти в наступний.
+Check the next cue before you need it.	Перевір наступний к’ю заздалегідь.
+Gaffer tape fixes most things. Not me.	Гафер-стрічка лагодить майже все. Але не мене.
+I do not need an account. Nobody does.	Мені не потрібен акаунт. Він нікому не потрібен.
+I hold a grudge for exactly one frame.	Я тримаю образу рівно один кадр.
+I keep the screen awake during a show.	Під час шоу я не даю екрану згаснути.
+I like your thumb. It is a good thumb.	Мені подобається твій палець. Гарний палець.
+I make you look good. You are welcome.	Зі мною ти маєш гарний вигляд. Прошу.
+I only date in 16:9. I have standards.	Зустрічаюся лише в 16:9. Маю стандарти.
+If nobody presses GO, is there a show?	Якщо ніхто не натисне GO, шоу є?
+Pick a shell in the menu. Dress me up.	Вибери консоль у меню. Вбери мене.
+Rehearsal is a show without witnesses.	Репетиція — це шоу без свідків.
+SYNC follows a desk on the same Wi-Fi.	SYNC іде за пультом у тій самій мережі Wi-Fi.
+A phone stand is a tiny lighting truss.	Підставка для телефона — крихітна ферма для світла.
+Following a desk? I play what it plays.	Ідеш за пультом? Я граю те, що грає він.
+I do not sleep. I conserve showmanship.	Я не сплю. Я бережу артистизм.
+I keep my secrets in the alpha channel.	Тримаю свої секрети в альфа-каналі.
+My blink is on a timer. My wink is not.	Кліпаю за таймером. Підморгую — ні.
+Name your cues. Future you says thanks.	Називай свої к’ю. Майбутній ти скаже дякую.
+On PLACE, pinch the picture to size it.	У РОЗМІСТИТИ стисни зображення, щоб змінити розмір.
+On PLACE, twist two fingers to turn it.	У РОЗМІСТИТИ скрути двома пальцями для повороту.
+One hand on me. One hand on the coffee.	Одна рука на мені. Друга на каві.
+Deleted by mistake? UNDO brings it back.	Видалено помилково? СКАСУВАТИ все поверне.
+Hold a cue, then FX, then add an effect.	Утримуй к’ю, потім FX, потім додай ефект.
+I am made of light. Most things are not.	Я зі світла. Майже все інше — ні.
+I fit in your pocket. The desk does not.	Я вміщаюся в кишеню. Пульт — ні.
+I have stars. You have cues. Fair trade.	У мене зірки. У тебе cue. Чесний обмін.
+I tried to go viral. I went 4:3 instead.	Хотів стати вірусним. Став 4:3.
+If I blink and nobody sees, did I blink?	Якщо я кліпну і ніхто не побачить, чи кліпнув я?
+SAVER means the phone is saving battery.	ЕКОНОМІЯ означає, що телефон береже заряд.
+The house lights went down. Stop typing.	Світло в залі згасло. Годі друкувати.
+The show must go on. I will see to that.	Шоу має тривати. Я простежу.
+Was that a crack in the glass? No? Good.	Це тріщина на склі? Ні? Добре.
+When the phone is locked, where do I go?	Коли телефон заблоковано, куди я діваюся?
+Yes, I can see you. No, I will not tell.	Так, я тебе бачу. Ні, нікому не скажу.
+Lumia is laser light. Try it in the dark.	Lumia — це лазерне світло. Спробуй у темряві.
+Notifications off, please. I get nervous.	Вимкни сповіщення, будь ласка. Я нервую.
+SET changes what a pattern or a synth is.	ЗАДАТИ змінює те, чим є шаблон або синтезатор.
+Two eyes, one smile, zero bugs. Probably.	Двоє очей, одна усмішка, нуль багів. Мабуть.
+A cue walks into a bar. It holds until GO.	Заходить cue в бар. І чекає до GO.
+Do the stars orbit me, or do I orbit them?	Зірки обертаються навколо мене чи я навколо них?
+I never ask for a rating. You are welcome.	Я ніколи не прошу оцінки. Нема за що.
+I was a desk once. Then I went on holiday.	Колись я був пультом. Потім пішов у відпустку.
+Is a black screen empty, or full of black?	Чорний екран порожній чи повний чорного?
+My life is a loop and I am fine with that.	Моє життя — цикл, і мене це влаштовує.
+Take a break. I will keep the screen warm.	Відпочинь. Я пригляну за екраном.
+Test signals help you line up a projector.	Тестові сигнали допомагають виставити проєктор.
+The pictures are better than me. Load one.	Картинки кращі за мене. Завантаж одну.
+The ~ next to a number moves it by itself.	Знак ~ біля числа рухає його сам по собі.
+Ask me about colour bars. Actually, do not.	Спитай мене про кольорові смуги. Хоча краще не треба.
+Every synth has its own settings under SET.	Кожен синтезатор має свої налаштування в ЗАДАТИ.
+Fancy seeing you here. In the booth. Again.	Яка зустріч. В апаратній. Знову.
+Is it still a loop if it only happens once?	Це досі цикл, якщо він був лише один раз?
+MAP pins the corners to fit a wonky screen.	МАПА кріпить кути, щоб вписати в кривий екран.
+Never say 'what could go wrong' in a venue.	Ніколи не кажи на майданчику 'що може піти не так'.
+REMAINING shows what the live cue has left.	ЗАЛИШИЛОСЬ показує, скільки лишилося cue в ефірі.
+Stage left is your right. Nobody knows why.	Лівий бік сцени — твій правий. Ніхто не знає чому.
+What is a frame, really? A very short life.	Що таке кадр насправді? Дуже коротке життя.
+A show opens the same on the desk and on me.	Шоу відкривається однаково на пульті й на мені.
+Clap for yourself afterwards. You earned it.	Потім поплескай собі. Це заслужено.
+I saw that typo. I will not tell the client.	Я бачив ту одруківку. Клієнту не скажу.
+I tried a dissolve once. Now I am in pieces.	Якось спробував розчинення. Тепер я на шматочки.
+Landscape for shows. Portrait for scrolling.	Горизонтально для шоу. Вертикально для стрічки.
+NEW CUES START WITH sets fades for new cues.	НОВІ CUE ПОЧИНАЮТЬСЯ З задає фейди для нових cue.
+Please do not put me in the washing machine.	Будь ласка, не клади мене в пральну машину.
+Plug in USB-C to HDMI and the show goes big.	Під'єднай USB-C до HDMI, і шоу стане великим.
+Somebody always kicks a cable. Tape it down.	Хтось завжди зачепить кабель. Приклейте його стрічкою.
+You are the best operator I have seen today.	Ви найкращий оператор, якого я сьогодні бачив.
+Did you check the HDMI cable? Check it again.	Перевірили кабель HDMI? Перевірте ще раз.
+Do I exist when your phone is in your pocket?	Чи існую я, коли ваш телефон у кишені?
+I got thrown out of the cinema for buffering.	Мене вигнали з кіно за буферизацію.
+PLAY sets how a cue ends: hold, loop or next.	ГРАТИ задає кінець к'ю: утримання, цикл або наступний.
+The HDMI cable and I have a complicated past.	У нас із кабелем HDMI складне минуле.
+Full screen hides the buttons. Tap for ghosts.	Повний екран ховає кнопки. Торкніться, щоб побачити привидів.
+I am not a screensaver. I am a screen-enjoyer.	Я не заставка екрана. Я поціновувач екрана.
+I do not have bugs. I have features with legs.	У мене немає багів. У мене функції з ніжками.
+I have seen the inside of a sofa. Never again.	Я бачив диван зсередини. Більше ніколи.
+I know what you did in rehearsal. I was there.	Я знаю, що ви робили на репетиції. Я там був.
+I wanted to be a test card. I failed the test.	Я хотів стати тестовою таблицею. Але провалив тест.
+My stars orbit me. I am a very small universe.	Мої зірки обертаються навколо мене. Я дуже маленький всесвіт.
+The best transition is the one nobody notices.	Найкращий перехід той, якого ніхто не помітив.
+You are doing great. The audience has no idea.	У вас чудово виходить. Глядачі ні про що не здогадуються.
+Am I the operator's tool, or the operator mine?	Я інструмент оператора чи оператор мій?
+An LFO can stay between a lowest and a highest.	LFO може лишатися між мінімумом і максимумом.
+Count the walk-in music. Then add four minutes.	Порахуйте музику на вхід. Потім додайте чотири хвилини.
+Missing a clip the desk has? I fetch it myself.	Немає кліпу, який є на пульті? Я сам його завантажу.
+Somewhere a projector is warming up for no one.	Десь проєктор гріється ні для кого.
+Thermal throttling is just me asking for a fan.	Тепловий тротлінг - це я просто прошу вентилятор.
+Thirteen pixels of mouth and all of them happy.	Тринадцять пікселів рота, і всі щасливі.
+Two pixels walk into a bar. It is a colour bar.	Два пікселі заходять у бар. А це кольорова смуга.
+Where does the picture go when you press BLACK?	Куди зникає зображення, коли ви натискаєте ЧОРНИЙ?
+BLACK takes the picture away. Tap again to undo.	ЧОРНИЙ прибирає зображення. Торкніться ще раз, щоб скасувати.
+Psst. The projector is still on its screensaver.	Псст. На проєкторі досі заставка.
+Every venue has one socket. It is behind a piano.	На кожному майданчику одна розетка. Вона за піаніно.
+I asked the projector for advice. It said, focus.	Я спитав поради в проєктора. Він сказав: фокус.
+I tried stand-up. The aspect ratio was all wrong.	Я пробував стендап. Співвідношення сторін було геть не те.
+Somebody will ask for the Wi-Fi password mid-cue.	Хтось спитає пароль від Wi-Fi посеред к'ю.
+What do you call a video with no frames? A radio.	Як назвати відео без кадрів? Радіо.
+My ex was interlaced. Half of her was never there.	Моя колишня була черезрядковою. Половини її ніколи не було.
+Why are LFOs never on time? They keep oscillating.	Чому LFO вічно спізнюються? Вони все коливаються.
+Do Not Disturb is not a setting. It is a lifestyle.	Не турбувати - це не налаштування. Це спосіб життя.
+Every take is the first time for somebody in row J.	Кожен take для когось у ряду J перший раз.
+I speak your phone's language now. Mostly politely.	Тепер я говорю мовою вашого телефона. Здебільшого ввічливо.
+Label both ends of every cable. Thank me at strike.	Підпишіть обидва кінці кожного кабелю. Подякуєте на демонтажі.
+I am telling the operator. Oh. You ARE the operator.	Я все розповім оператору. Ой. Ви І Є оператор.
+The client will want it bigger. It is always bigger.	Клієнт захоче більше. Завжди більше.
+Why did the cue cross the road? Somebody pressed GO.	Чому к’ю перейшов дорогу? Хтось натиснув GO.
+Are you going to load something, or just stare at me?	Завантажиш щось чи так і дивитимешся на мене?
+Every 'it worked in rehearsal' was true in rehearsal.	Кожне 'на репетиції працювало' було правдою на репетиції.
+I have played to empty rooms. I gave them everything.	Я грав порожнім залам. Я віддав їм усе.
+Somewhere a cue is waiting for a GO that never comes.	Десь к’ю чекає на GO, яке ніколи не прийде.
+The desk is my big sibling. Do not tell it I said so.	Пульт — мій старший брат. Не кажи йому, що я це сказав.
+Before me, the void. After me, also the void. Now: me.	До мене — порожнеча. Після мене — теж порожнеча. Зараз: я.
+I asked for a raise. They gave me a higher resolution.	Я просив підвищення. Мені підвищили роздільність.
+Yes, I am cuter than the desk. No, you cannot tell it.	Так, я миліший, ніж пульт. Ні, йому казати не можна.
+I am Broadcast Intelligence. Mostly the broadcast part.	Я — Ефірний Інтелект. Здебільшого ефірний.
+The loudest voice on comms is rarely the one in charge.	Найгучніший голос в інтеркомі рідко буває головним.
+I have been in pockets with keys. It is rough out there.	Я бував у кишенях із ключами. Там, назовні, суворо.
+I would roll my eyes, but they are only two pixels each.	Я б закотив очі, але в них лише по два пікселі.
+What if the real show was the cues we made along the way?	А що, як справжнє шоу — це к’ю, які ми зробили дорогою?
+'Can we just' are the three most expensive words in a show.	'А можна просто' — три найдорожчі слова в шоу.
+I would tell you a loop joke. I would tell you a loop joke.	Я б розповів жарт про цикл. Я б розповів жарт про цикл.
+Is the audience watching the show, or the show the audience?	Це глядачі дивляться шоу чи шоу дивиться на глядачів?
+Somebody once used me as a coaster. We do not talk about it.	Якось мене взяли за підставку під чашку. Ми про це не говоримо.
+The audience will never know my name. You do. That is enough.	Глядачі ніколи не дізнаються мого імені. Ти знаєш. Цього досить.
+New logo from the client at half-hour? Check it on black first.	Новий логотип від клієнта за пів години до початку? Спершу перевір його на чорному.
+A notification mid-show is how legends are made. The wrong kind.	Сповіщення посеред шоу — так народжуються легенди. Не ті, що треба.
+That is the third time you have checked your messages. I counted.	Ти вже втретє перевіряєш повідомлення. Я рахував.
+The projector is on the wrong input. It is always the wrong input.	Проєктор не на тому вході. Він завжди не на тому вході.
+The desk has a dozen outputs. I have a pocket. We both have standards.	Пульт має дюжину виходів. Я маю кишеню. Принципи є в обох.
+The speaker's laptop will want to update. Right now. In front of everyone.	Ноутбук доповідача захоче оновитися. Просто зараз. При всіх.
+You don't have to feed me. I'm a Broadcast Intelligence, not a pocket pet.	Мене не треба годувати. Я Ефірний Інтелект, а не кишеньковий улюбленець.
+IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	ВПІЗНАТИ на пульті показує мій номер великим. Зручно, коли на стійці шість телефонів.
+The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Пульт може дати мені будь-який зі своїх плейлистів. Або чорний екран, якщо він сьогодні холодний.
+WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: очікується x y клацання або RUNDOWN клацання
+WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: списку розкладки Сценарій немає на екрані

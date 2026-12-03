@@ -5599,3 +5599,270 @@ Factory keeps its name: NEW makes a copy to name	Fábrica mantém o nome: NOVO c
 Esc, text fields and frame steps keep their keys.	Esc, campos de texto e passos de quadro mantêm suas teclas.
 A key another action has moves to the new one. UNDO puts it back.	Uma tecla de outra ação passa para a nova. DESFAZER a devolve.
 press the new key for "{1}" (Esc: no change, click again: no key)	aperte a nova tecla para "{1}" (Esc: sem alteração, clique de novo: sem tecla)
+subtitles	legendas
+From the edge	Da borda
+subtitles: top	legendas: topo
+subtitles: white	legendas: branco
+subtitles: bottom	legendas: base
+subtitles: yellow	legendas: amarelo
+Subtitles - colour	Legendas - cor
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: selecione um cue
+0-45% of the picture's height	0-45% da altura da imagem
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM ou TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE ou SHADOW
+A line's height, 1-20% of the picture's height	Altura de uma linha, 1-20% da altura da imagem
+Click: at the bottom or the top of the picture	Clique: na base ou no topo da imagem
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE ou COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Clique: um retângulo escuro atrás das palavras, uma borda preta em volta de cada letra ou uma sombra suave
+slower than its screen	mais lento que a sua tela
+frames missed in the last seconds	quadros perdidos nos últimos segundos
+a frame missed in the last seconds	um quadro perdido nos últimos segundos
+INFO: OPEN, CLOSE, TOGGLE or nothing	INFO: ABRIR, FECHAR, ALTERNAR ou nada
+Click a line to open its settings. Shift+I or Esc closes.	Clique em uma linha para abrir seus ajustes. Shift+I ou Esc fecha.
+Rude.	Que grosseria.
+Standby GO.	Em espera, GO.
+Unbelievable.	Inacreditável.
+Put. Me. Down.	Me. Põe. No chão.
+Stop shaking me!	Para de me sacudir!
+Which way is up?	Pra que lado é pra cima?
+WHOA. Whoa. Whoa.	EITA. Eita. Eita.
+If in doubt, BLACK.	Na dúvida, PRETO.
+Count it in. Then GO.	Faz a contagem. Depois GO.
+Doors in five. Breathe.	Portas em cinco minutos. Respira.
+Everything is spinning.	Está tudo girando.
+I am small, not junior.	Sou pequeno, não júnior.
+I am not talking to you.	Não estou falando com você.
+Do that again and I quit.	Faz isso de novo e eu me demito.
+Go means go. Not now-ish.	Go é go. Não é quase agora.
+Black is a colour. Use it.	Preto é uma cor. Use.
+Nobody saw that. Probably.	Ninguém viu isso. Provavelmente.
+Was that really necessary?	Precisava mesmo disso?
+Back pocket? Sit carefully.	Bolso de trás? Senta com cuidado.
+FX stacks effects on a cue.	FX empilha efeitos em um cue.
+I count frames in my sleep.	Eu conto quadros dormindo.
+Illusion moves. Or does it?	Ilusão se move. Ou não?
+final_FINAL_v3.mp4? Really?	final_FINAL_v3.mp4? Jura?
+BACK goes to the cue before.	VOLTAR vai para o cue anterior.
+Fade to black. It is classy.	Fade para preto. É chique.
+Ahoy hoy, it's Deckboy!	Alô, alô, é o Deckboy!
+Go on, press GO. I dare you.	Vai, aperta GO. Duvido.
+I think, therefore I render.	Penso, logo renderizo.
+Airplane mode is a show mode.	Modo avião é modo show.
+Hold a cue to open its sheet.	Segure um cue para abrir a ficha dele.
+I am not a bloody snow globe!	Eu não sou um maldito globo de neve!
+I had all my pixels in a row.	Eu tinha todos os pixels em linha.
+JUMP TO CUE has a calculator.	SALTO PARA CUE tem calculadora.
+My favourite colour is SMPTE.	Minha cor favorita é SMPTE.
+No ads. No tracking. Just me.	Sem anúncios. Sem rastreamento. Só eu.
+Phone at 4%? Bold. I like it.	Telefone com 4%? Ousado. Gostei.
+The house is open. Look calm.	A casa abriu. Faz cara de calmo.
+Bars first. Always bars first.	Primeiro as barras. Sempre as barras.
+Drink some water. I will wait.	Bebe uma água. Eu espero.
+I think I am going to be sick.	Acho que vou passar mal.
+Interlaced? I hardly know her.	Entrelaçado? Mal conheço.
+Offline is my favourite place.	Desconectado é meu lugar favorito.
+SHOW saves the list as a show.	SHOW salva a lista como um show.
+Some of us have a show to run.	Alguns aqui têm um show para conduzir.
+The show is lucky to have you.	O show tem sorte de ter você.
+Am I the deck, or am I the boy?	Eu sou o deck ou sou o boy?
+Bring a spare cable. Bring two.	Traz um cabo reserva. Traz dois.
+I am not lazy. I am in standby.	Não sou preguiçoso. Estou em espera.
+I am warm because I am working.	Estou quente porque estou trabalhando.
+I run on tea and a USB-C cable.	Funciono a chá e um cabo USB-C.
+Is a paused video a photograph?	Um vídeo pausado é uma fotografia?
+Run it once. Then run it again.	Roda uma vez. Depois roda de novo.
+Same Deckboy. Smaller trousers.	O mesmo Deckboy. Calças menores.
+The show ends. The cues remain.	O show acaba. Os cues ficam.
+There is always one more slide.	Sempre tem mais um slide.
+Breathe in for four. GO on five.	Inspira em quatro. GO no cinco.
+Do pixels dream of being frames?	Os pixels sonham em ser quadros?
+I have no legs. I am never late.	Não tenho pernas. Nunca me atraso.
+LOOK grades the colour of a cue.	LOOK ajusta a cor de um cue.
+Strike can wait. Snacks can not.	A desmontagem pode esperar. O lanche não.
+When the list is empty, so am I.	Quando a lista está vazia, eu também.
+Wi-Fi is nice. Cables are nicer.	Wi-Fi é legal. Cabo é mais legal.
+Brightness up. The booth is dark.	Aumente o brilho. A cabine está escura.
+Every cue is someone's first cue.	Toda cue é a primeira cue de alguém.
+I am a cue deck in a trench coat.	Sou um deck de cues de sobretudo.
+Mistakes are just unplanned cues.	Erros são só cues não planejadas.
+My pixels are all over the place!	Meus pixels estão por toda parte!
+Tap GO to take the next cue live.	Toque em GO para pôr a próxima cue ao vivo.
+Wear black. Blend in. Be a ninja.	Vista preto. Misture-se. Seja ninja.
+A cue can loop until you press GO.	Uma cue pode ficar em loop até você apertar GO.
+Bold of you to start a show at 9%.	Que coragem, começar um show com 9%.
+Did you just yawn? During MY show?	Você bocejou? Durante o MEU show?
+I can not make calls. I make cues.	Não faço ligações. Faço cues.
+I live between GO and the next GO.	Eu vivo entre um GO e o próximo GO.
+Lovely show. Shame about the font.	Belo show. Pena a fonte.
+Nobody knows the cues like you do.	Ninguém conhece as cues como você.
+Swipe a cue sideways to delete it.	Deslize uma cue na lateral para apagar.
+The fade out is my favourite exit.	O fade de saída é minha despedida favorita.
+The phone's GPU runs most effects.	A GPU do telefone executa a maioria dos efeitos.
+The stage manager is always right.	O diretor de palco sempre tem razão.
+Water. Then cues. Then more water.	Água. Depois cues. Depois mais água.
+Cold hands? Warm phone. I can help.	Mãos frias? Telefone quente. Eu ajudo.
+EXIT is the way out of full screen.	SAIR é a saída da tela cheia.
+Every fade out is a little goodbye.	Todo fade de saída é um pequeno adeus.
+Every pixel of me is free software.	Cada pixel meu é software livre.
+PLACE moves, sizes and turns a cue.	POSICIONAR move, redimensiona e gira uma cue.
+SOUND sets a cue's level and fades.	SOM ajusta o nível e os fades de uma cue.
+Swirl melts. That is its whole job.	Redemoinho derrete. É só o que ele faz.
+The fog machine is not your friend.	A máquina de fumaça não é sua amiga.
+Applause is the GO you do not press.	Aplauso é o GO que você não aperta.
+Do not drop me. I am the whole show.	Não me derrube. Eu sou o show inteiro.
+Fireside is a hearth for cold shows.	Lareira é um foguinho para shows frios.
+I am thirty frames a second of hope.	Sou trinta quadros por segundo de esperança.
+I have run this loop before. Have I?	Já executei este loop antes. Será?
+If it rings mid-show, it was not me.	Se tocar no meio do show, não fui eu.
+Mic check one two. Wrong app. Sorry.	Teste de microfone, um, dois. App errado. Foi mal.
+Poke me three times and I watch you.	Me cutuque três vezes e eu olho para você.
+Stretch your thumbs. They work hard.	Estique os polegares. Eles trabalham muito.
+Test the projector before the panic.	Teste o projetor antes do pânico.
+The clock up there is Eddie's Clock.	O relógio ali em cima é o relógio do Eddie.
+The interval is a good time to save.	O intervalo é uma boa hora para salvar.
+What happens to a cue after it ends?	O que acontece com um cue depois que acaba?
+A charger in the gig bag saves lives.	Um carregador na mochila salva vidas.
+A dissolve is a hug between two cues.	Dissolver é um abraço entre dois cues.
+Am I awake, or is the screen just on?	Tô consciente ou é só a tela ligada?
+Crossfade? I am not cross. I am fine.	Crossfade? Nada de crossfit. Tô bem.
+I do not do selfies. I am the selfie.	Eu não tiro selfie. Eu sou a selfie.
+Load a clip and I get out of the way.	Carregue um clipe e eu saio da frente.
+Low battery? Plug me in before doors.	Bateria fraca? Me ligue na tomada antes de abrir as portas.
+My therapist says I project too much.	Meu terapeuta diz que eu projeto demais.
+Never trust a projector you just met.	Nunca confie num projetor que acabou de conhecer.
+A cue can run into the next by itself.	Um cue pode emendar no próximo sozinho.
+Check the next cue before you need it.	Confira o próximo cue antes de precisar dele.
+Gaffer tape fixes most things. Not me.	Fita gaffer conserta quase tudo. Eu não.
+I do not need an account. Nobody does.	Não preciso de conta. Ninguém precisa.
+I hold a grudge for exactly one frame.	Guardo rancor por exatamente um quadro.
+I keep the screen awake during a show.	Mantenho a tela acesa durante o show.
+I like your thumb. It is a good thumb.	Gosto do seu polegar. É um bom polegar.
+I make you look good. You are welcome.	Eu faço você brilhar. De nada.
+I only date in 16:9. I have standards.	Só namoro em 16:9. Tenho padrões.
+If nobody presses GO, is there a show?	Se ninguém aperta GO, existe show?
+Pick a shell in the menu. Dress me up.	Escolha um terminal no menu. Me vista bem.
+Rehearsal is a show without witnesses.	Ensaio é um show sem testemunhas.
+SYNC follows a desk on the same Wi-Fi.	O SYNC segue uma mesa no mesmo Wi-Fi.
+A phone stand is a tiny lighting truss.	Um suporte de telefone é uma mini treliça de luz.
+Following a desk? I play what it plays.	Seguindo uma mesa? Eu toco o que ela toca.
+I do not sleep. I conserve showmanship.	Eu não durmo. Economizo talento de palco.
+I keep my secrets in the alpha channel.	Guardo meus segredos no canal alfa.
+My blink is on a timer. My wink is not.	Minha piscada tem temporizador. Minha piscadela não.
+Name your cues. Future you says thanks.	Dê nome aos cues. Seu eu do futuro agradece.
+On PLACE, pinch the picture to size it.	Em POSICIONAR, pince a imagem para mudar o tamanho.
+On PLACE, twist two fingers to turn it.	Em POSICIONAR, torça dois dedos para girar.
+One hand on me. One hand on the coffee.	Uma mão em mim. Outra no café.
+Deleted by mistake? UNDO brings it back.	Apagou sem querer? DESFAZER traz de volta.
+Hold a cue, then FX, then add an effect.	Segure um cue, depois FX, depois adicione um efeito.
+I am made of light. Most things are not.	Eu sou feito de luz. Quase nada mais é.
+I fit in your pocket. The desk does not.	Eu caibo no seu bolso. A mesa não.
+I have stars. You have cues. Fair trade.	Eu tenho estrelas. Você tem cues. Troca justa.
+I tried to go viral. I went 4:3 instead.	Tentei viralizar. Acabei em 4:3.
+If I blink and nobody sees, did I blink?	Se eu pisco e ninguém vê, eu pisquei?
+SAVER means the phone is saving battery.	ECONOMIA quer dizer que o telefone está poupando bateria.
+The house lights went down. Stop typing.	As luzes da plateia baixaram. Pare de digitar.
+The show must go on. I will see to that.	O show tem que continuar. Eu cuido disso.
+Was that a crack in the glass? No? Good.	Isso foi uma rachadura no vidro? Não? Que bom.
+When the phone is locked, where do I go?	Com o telefone bloqueado, para onde eu vou?
+Yes, I can see you. No, I will not tell.	Sim, eu vejo você. Não, não vou contar.
+Lumia is laser light. Try it in the dark.	Lumia é luz de laser. Experimente no escuro.
+Notifications off, please. I get nervous.	Sem notificações, por favor. Fico nervoso.
+SET changes what a pattern or a synth is.	DEFINIR muda o que um padrão ou sintetizador é.
+Two eyes, one smile, zero bugs. Probably.	Dois olhos, um sorriso, zero bugs. Provavelmente.
+A cue walks into a bar. It holds until GO.	Um cue entra num bar. Ele espera até o GO.
+Do the stars orbit me, or do I orbit them?	As estrelas me orbitam ou eu orbito as estrelas?
+I never ask for a rating. You are welcome.	Eu nunca peço avaliação. De nada.
+I was a desk once. Then I went on holiday.	Já fui uma mesa. Depois saí de férias.
+Is a black screen empty, or full of black?	Uma tela preta está vazia ou cheia de preto?
+My life is a loop and I am fine with that.	Minha vida é um loop e tudo bem por mim.
+Take a break. I will keep the screen warm.	Faça uma pausa. Eu mantenho a tela quentinha.
+Test signals help you line up a projector.	Sinais de teste ajudam a alinhar um projetor.
+The pictures are better than me. Load one.	As imagens são melhores que eu. Carregue uma.
+The ~ next to a number moves it by itself.	O ~ ao lado de um número faz ele se mover sozinho.
+Ask me about colour bars. Actually, do not.	Me pergunte sobre barras de cor. Pensando bem, não.
+Every synth has its own settings under SET.	Cada sintetizador tem seus ajustes em DEFINIR.
+Fancy seeing you here. In the booth. Again.	Que surpresa ver você aqui. Na cabine. De novo.
+Is it still a loop if it only happens once?	Ainda é um loop se só acontece uma vez?
+MAP pins the corners to fit a wonky screen.	MAPA fixa os cantos para ajustar a uma tela torta.
+Never say 'what could go wrong' in a venue.	Nunca diga 'o que pode dar errado' numa casa de shows.
+REMAINING shows what the live cue has left.	RESTANTE mostra o que falta do cue ao vivo.
+Stage left is your right. Nobody knows why.	A esquerda do palco é a sua direita. Ninguém sabe por quê.
+What is a frame, really? A very short life.	O que é um quadro, afinal? Uma vida bem curta.
+A show opens the same on the desk and on me.	Um show abre igual na mesa e em mim.
+Clap for yourself afterwards. You earned it.	Depois, aplauda você mesmo. Você mereceu.
+I saw that typo. I will not tell the client.	Vi esse erro de digitação. Não conto ao cliente.
+I tried a dissolve once. Now I am in pieces.	Tentei dissolver uma vez. Agora estou em pedaços.
+Landscape for shows. Portrait for scrolling.	Horizontal para shows. Vertical para rolar o feed.
+NEW CUES START WITH sets fades for new cues.	NOVOS CUES INICIAM COM define os fades dos novos cues.
+Please do not put me in the washing machine.	Por favor, não me ponha na máquina de lavar.
+Plug in USB-C to HDMI and the show goes big.	Conecte USB-C a HDMI e o show fica grande.
+Somebody always kicks a cable. Tape it down.	Alguém sempre chuta um cabo. Prenda com fita.
+You are the best operator I have seen today.	Você é o melhor operador que eu vi hoje.
+Did you check the HDMI cable? Check it again.	Você conferiu o cabo HDMI? Confira de novo.
+Do I exist when your phone is in your pocket?	Eu existo quando seu telefone está no bolso?
+I got thrown out of the cinema for buffering.	Me expulsaram do cinema por buffering.
+PLAY sets how a cue ends: hold, loop or next.	TOCAR define como a cue termina: segurar, loop ou próximo.
+The HDMI cable and I have a complicated past.	O cabo HDMI e eu temos um passado complicado.
+Full screen hides the buttons. Tap for ghosts.	A tela cheia esconde os botões. Toque para ver fantasmas.
+I am not a screensaver. I am a screen-enjoyer.	Não sou um protetor de tela. Sou um apreciador de tela.
+I do not have bugs. I have features with legs.	Eu não tenho bugs. Tenho recursos com pernas.
+I have seen the inside of a sofa. Never again.	Já vi um sofá por dentro. Nunca mais.
+I know what you did in rehearsal. I was there.	Eu sei o que você fez no ensaio. Eu estava lá.
+I wanted to be a test card. I failed the test.	Eu queria ser uma carta de teste. Não passei no teste.
+My stars orbit me. I am a very small universe.	Minhas estrelas giram ao meu redor. Sou um universo bem pequeno.
+The best transition is the one nobody notices.	A melhor transição é a que ninguém percebe.
+You are doing great. The audience has no idea.	Você está indo muito bem. A plateia nem imagina.
+Am I the operator's tool, or the operator mine?	Eu sou a ferramenta do operador, ou o operador é a minha?
+An LFO can stay between a lowest and a highest.	Um LFO pode ficar entre um mínimo e um máximo.
+Count the walk-in music. Then add four minutes.	Conte a música de entrada. Depois adicione quatro minutos.
+Missing a clip the desk has? I fetch it myself.	Falta um clipe que a mesa tem? Deixa que eu busco.
+Somewhere a projector is warming up for no one.	Em algum lugar um projetor está aquecendo para ninguém.
+Thermal throttling is just me asking for a fan.	Thermal throttling sou só eu pedindo um ventilador.
+Thirteen pixels of mouth and all of them happy.	Treze pixels de boca e todos felizes.
+Two pixels walk into a bar. It is a colour bar.	Dois pixels entram num bar. É uma barra de cor.
+Where does the picture go when you press BLACK?	Para onde vai a imagem quando você aperta PRETO?
+BLACK takes the picture away. Tap again to undo.	PRETO tira a imagem. Toque de novo para desfazer.
+Psst. The projector is still on its screensaver.	Psst. O projetor ainda está no protetor de tela.
+Every venue has one socket. It is behind a piano.	Todo local tem uma tomada. Fica atrás de um piano.
+I asked the projector for advice. It said, focus.	Pedi um conselho ao projetor. Ele disse: foco.
+I tried stand-up. The aspect ratio was all wrong.	Tentei fazer stand-up. A razão de aspecto estava toda errada.
+Somebody will ask for the Wi-Fi password mid-cue.	Alguém vai pedir a senha do Wi-Fi no meio da cue.
+What do you call a video with no frames? A radio.	Como se chama um vídeo sem quadros? Rádio.
+My ex was interlaced. Half of her was never there.	Minha ex era entrelaçada. Metade dela nunca estava lá.
+Why are LFOs never on time? They keep oscillating.	Por que os LFOs nunca chegam na hora? Vivem oscilando.
+Do Not Disturb is not a setting. It is a lifestyle.	Não Perturbe não é um ajuste. É um estilo de vida.
+Every take is the first time for somebody in row J.	Todo take é a primeira vez para alguém na fila J.
+I speak your phone's language now. Mostly politely.	Agora eu falo o idioma do seu telefone. Quase sempre com educação.
+Label both ends of every cable. Thank me at strike.	Etiquete as duas pontas de cada cabo. Me agradeça na desmontagem.
+I am telling the operator. Oh. You ARE the operator.	Vou contar para o operador. Ah. Você É o operador.
+The client will want it bigger. It is always bigger.	O cliente vai querer maior. É sempre maior.
+Why did the cue cross the road? Somebody pressed GO.	Por que o cue atravessou a rua? Alguém apertou GO.
+Are you going to load something, or just stare at me?	Você vai carregar alguma coisa ou só ficar me olhando?
+Every 'it worked in rehearsal' was true in rehearsal.	Todo 'funcionou no ensaio' era verdade no ensaio.
+I have played to empty rooms. I gave them everything.	Já toquei para salas vazias. Dei tudo de mim a elas.
+Somewhere a cue is waiting for a GO that never comes.	Em algum lugar, um cue espera um GO que nunca vem.
+The desk is my big sibling. Do not tell it I said so.	A mesa é minha irmã mais velha. Não conte que eu disse isso.
+Before me, the void. After me, also the void. Now: me.	Antes de mim, o vazio. Depois de mim, também o vazio. Agora: eu.
+I asked for a raise. They gave me a higher resolution.	Pedi um aumento. Aumentaram minha resolução.
+Yes, I am cuter than the desk. No, you cannot tell it.	Sim, sou mais fofo que a mesa. Não, você não pode contar a ela.
+I am Broadcast Intelligence. Mostly the broadcast part.	Sou Inteligência de Transmissão. Principalmente a parte da transmissão.
+The loudest voice on comms is rarely the one in charge.	A voz mais alta no intercom raramente é a de quem manda.
+I have been in pockets with keys. It is rough out there.	Já estive em bolsos com chaves. A coisa é feia lá fora.
+I would roll my eyes, but they are only two pixels each.	Eu reviraria os olhos, mas eles só têm dois pixels cada.
+What if the real show was the cues we made along the way?	E se o verdadeiro show foram os cues que fizemos pelo caminho?
+'Can we just' are the three most expensive words in a show.	'Dá pra só' são as três palavras mais caras de um show.
+I would tell you a loop joke. I would tell you a loop joke.	Eu contaria uma piada de loop. Eu contaria uma piada de loop.
+Is the audience watching the show, or the show the audience?	É o público que assiste ao show, ou o show ao público?
+Somebody once used me as a coaster. We do not talk about it.	Uma vez me usaram de porta-copos. A gente não fala disso.
+The audience will never know my name. You do. That is enough.	O público nunca vai saber meu nome. Você sabe. Isso basta.
+New logo from the client at half-hour? Check it on black first.	Logo novo do cliente a meia hora do show? Confira primeiro no preto.
+A notification mid-show is how legends are made. The wrong kind.	Uma notificação no meio do show: assim nascem as lendas. Do tipo errado.
+That is the third time you have checked your messages. I counted.	É a terceira vez que você olha suas mensagens. Eu contei.
+The projector is on the wrong input. It is always the wrong input.	O projetor está na entrada errada. Está sempre na entrada errada.
+The desk has a dozen outputs. I have a pocket. We both have standards.	A mesa tem uma dúzia de saídas. Eu tenho um bolso. Ambos temos padrões.
+The speaker's laptop will want to update. Right now. In front of everyone.	O laptop do palestrante vai querer atualizar. Agora mesmo. Na frente de todos.
+You don't have to feed me. I'm a Broadcast Intelligence, not a pocket pet.	Não precisa me alimentar. Sou uma Inteligência de Transmissão, não um bichinho de bolso.
+IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	IDENTIFICAR na mesa mostra meu número bem grande. Útil com seis celulares em um suporte.
+The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	A mesa pode me dar qualquer uma das suas listas. Ou uma tela preta, se estiver se sentindo fria.
+WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: esperado x y passos ou RUNDOWN passos
+WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: a lista da disposição Roteiro não está na tela

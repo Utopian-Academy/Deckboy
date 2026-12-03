@@ -5648,3 +5648,272 @@ Factory keeps its name: NEW makes a copy to name	Заводской сохран
 Esc, text fields and frame steps keep their keys.	Esc, текстовые поля и шаги по кадрам сохраняют свои клавиши.
 A key another action has moves to the new one. UNDO puts it back.	Клавиша другого действия переходит к новому. ОТМЕНИТЬ возвращает её.
 press the new key for "{1}" (Esc: no change, click again: no key)	нажмите новую клавишу для «{1}» (Esc: без изменений, щелчок ещё раз: без клавиши)
+subtitles	субтитры
+From the edge	От края
+subtitles: top	субтитры: сверху
+subtitles: white	субтитры: белый
+subtitles: bottom	субтитры: снизу
+subtitles: yellow	субтитры: жёлтый
+Subtitles - colour	Субтитры - цвет
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: выберите cue
+0-45% of the picture's height	0-45% высоты изображения
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM или TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE или SHADOW
+A line's height, 1-20% of the picture's height	Высота строки, 1-20% высоты изображения
+Click: at the bottom or the top of the picture	Щёлкните: внизу или вверху изображения
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE или COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Щёлкните: тёмный прямоугольник за словами, чёрный край вокруг каждой буквы или мягкая тень
+INFO	ИНФО
+slower than its screen	медленнее своего экрана
+frames missed in the last seconds	пропущенные кадры за последние секунды
+a frame missed in the last seconds	пропущен кадр за последние секунды
+INFO: OPEN, CLOSE, TOGGLE or nothing	ИНФО: ОТКРЫТЬ, ЗАКРЫТЬ, ПЕРЕКЛЮЧИТЬ или ничего
+Click a line to open its settings. Shift+I or Esc closes.	Щёлкните строку, чтобы открыть её настройки. Shift+I или Esc закрывает.
+Rude.	Грубо.
+Zzz...	Хр-р...
+Standby GO.	Готовность, GO.
+Unbelievable.	Невероятно.
+Put. Me. Down.	Поставь. Меня. Вниз.
+Stop shaking me!	Хватит меня трясти!
+Which way is up?	Где тут верх?
+WHOA. Whoa. Whoa.	ОЙ-ОЙ. Ой-ой. Ой-ой.
+If in doubt, BLACK.	Сомневаешься? ЧЁРНЫЙ.
+Count it in. Then GO.	Отсчитай. Потом GO.
+Doors in five. Breathe.	Двери через пять минут. Дыши.
+Everything is spinning.	Всё вращается.
+I am small, not junior.	Я маленький, но не стажёр.
+I am not talking to you.	Я с тобой не разговариваю.
+Do that again and I quit.	Ещё раз, и я увольняюсь.
+Go means go. Not now-ish.	Go значит go. А не почти сейчас.
+Black is a colour. Use it.	Чёрный – это цвет. Пользуйся.
+Nobody saw that. Probably.	Никто этого не видел. Наверное.
+Was that really necessary?	Это было так необходимо?
+Back pocket? Sit carefully.	Задний карман? Садись осторожно.
+FX stacks effects on a cue.	FX накладывает эффекты на cue.
+I count frames in my sleep.	Я считаю кадры во сне.
+Illusion moves. Or does it?	Иллюзия движется. Или нет?
+final_FINAL_v3.mp4? Really?	final_FINAL_v3.mp4? Правда?
+BACK goes to the cue before.	НАЗАД переходит к предыдущему cue.
+Fade to black. It is classy.	Затухание в чёрный. Это стильно.
+Ahoy hoy, it's Deckboy!	Ахой-хой, это Deckboy!
+Go on, press GO. I dare you.	Давай, нажми GO. Слабо?
+I think, therefore I render.	Мыслю, следовательно, рендерю.
+Airplane mode is a show mode.	Режим полёта — это режим шоу.
+Hold a cue to open its sheet.	Удерживайте cue, чтобы открыть его лист.
+I am not a bloody snow globe!	Я вам не чёртов снежный шар!
+I had all my pixels in a row.	Все мои пиксели стояли в строку.
+JUMP TO CUE has a calculator.	СКАЧОК К CUE — с калькулятором.
+My favourite colour is SMPTE.	Мой любимый цвет — SMPTE.
+No ads. No tracking. Just me.	Ни рекламы. Ни трекинга. Только я.
+Phone at 4%? Bold. I like it.	Телефон на 4%? Смело. Мне нравится.
+The house is open. Look calm.	Зал открыт. Сохраняй спокойный вид.
+Bars first. Always bars first.	Сначала полосы. Всегда сначала полосы.
+Drink some water. I will wait.	Попей воды. Я подожду.
+I think I am going to be sick.	Кажется, меня сейчас стошнит.
+Interlaced? I hardly know her.	Интерлейс? Мы едва знакомы.
+Offline is my favourite place.	Не в сети — моё любимое место.
+SHOW saves the list as a show.	ШОУ сохраняет список как шоу.
+Some of us have a show to run.	Кое-кому тут ещё шоу вести.
+The show is lucky to have you.	Шоу повезло, что у него есть ты.
+Am I the deck, or am I the boy?	Я дека или я мальчик?
+Bring a spare cable. Bring two.	Возьми запасной кабель. Возьми два.
+I am not lazy. I am in standby.	Я не ленивый. Я в готовности.
+I am warm because I am working.	Я тёплый, потому что работаю.
+I run on tea and a USB-C cable.	Я работаю на чае и кабеле USB-C.
+Is a paused video a photograph?	Видео на паузе — это фотография?
+Run it once. Then run it again.	Прогони один раз. Потом прогони ещё.
+Same Deckboy. Smaller trousers.	Тот же Deckboy. Штаны поменьше.
+The show ends. The cues remain.	Шоу кончается. Cue остаются.
+There is always one more slide.	Всегда есть ещё один слайд.
+Breathe in for four. GO on five.	Вдох на четыре счёта. На пять — GO.
+Do pixels dream of being frames?	Мечтают ли пиксели стать кадрами?
+I have no legs. I am never late.	У меня нет ног. Я не опаздываю.
+LOOK grades the colour of a cue.	LOOK корректирует цвет cue.
+Strike can wait. Snacks can not.	Демонтаж подождёт. Перекус — нет.
+When the list is empty, so am I.	Когда в списке пусто, во мне тоже пусто.
+Wi-Fi is nice. Cables are nicer.	Wi-Fi — хорошо. Кабели — лучше.
+Brightness up. The booth is dark.	Прибавь яркость. В рубке темно.
+Every cue is someone's first cue.	Каждое кью для кого-то первое.
+I am a cue deck in a trench coat.	Я дека кью, переодетая в плащ.
+Mistakes are just unplanned cues.	Ошибки — это просто незапланированные кью.
+My pixels are all over the place!	Мои пиксели разлетелись повсюду!
+Tap GO to take the next cue live.	Тапни GO, и следующее кью в эфире.
+Wear black. Blend in. Be a ninja.	Оденься в чёрное. Слейся с фоном. Будь ниндзя.
+A cue can loop until you press GO.	Кью может идти по циклу, пока не нажмёшь GO.
+Bold of you to start a show at 9%.	Смело — начинать шоу с 9%.
+Did you just yawn? During MY show?	Это был зевок? Во время МОЕГО шоу?
+I can not make calls. I make cues.	Звонить не умею. Умею делать кью.
+I live between GO and the next GO.	Я живу между GO и следующим GO.
+Lovely show. Shame about the font.	Чудесное шоу. Жаль, шрифт подвёл.
+Nobody knows the cues like you do.	Никто не знает кью так, как ты.
+Swipe a cue sideways to delete it.	Смахни кью вбок, чтобы удалить.
+The fade out is my favourite exit.	Затухание — мой любимый уход.
+The phone's GPU runs most effects.	Большинство эффектов выполняет GPU телефона.
+The stage manager is always right.	Помреж всегда прав.
+Water. Then cues. Then more water.	Вода. Потом кью. Потом ещё вода.
+Cold hands? Warm phone. I can help.	Руки мёрзнут? Телефон тёплый. Помогу.
+EXIT is the way out of full screen.	ВЫХОД закрывает полный экран.
+Every fade out is a little goodbye.	Каждое затухание — маленькое прощание.
+Every pixel of me is free software.	Каждый мой пиксель — свободное ПО.
+PLACE moves, sizes and turns a cue.	РАЗМЕСТИТЬ двигает, масштабирует и вращает кью.
+SOUND sets a cue's level and fades.	ЗВУК задаёт уровень и затухания кью.
+Swirl melts. That is its whole job.	Вихрь плавит. В этом вся его работа.
+The fog machine is not your friend.	Дым-машина тебе не друг.
+Applause is the GO you do not press.	Аплодисменты — это GO, которое не нажимаешь.
+Do not drop me. I am the whole show.	Не урони меня. Я — всё шоу.
+Fireside is a hearth for cold shows.	У камина — очаг для холодных шоу.
+I am thirty frames a second of hope.	Я — тридцать кадров надежды в секунду.
+I have run this loop before. Have I?	Этот цикл уже был. Или нет?
+If it rings mid-show, it was not me.	Если зазвонит посреди шоу, это не я.
+Mic check one two. Wrong app. Sorry.	Микрофон, раз, два. Не то приложение. Прости.
+Poke me three times and I watch you.	Ткни меня три раза, и я посмотрю на тебя.
+Stretch your thumbs. They work hard.	Разомни большие пальцы. Они трудятся.
+Test the projector before the panic.	Проверь проектор до паники.
+The clock up there is Eddie's Clock.	Часы там наверху — это Часы Эдди.
+The interval is a good time to save.	Антракт — хорошее время сохраниться.
+What happens to a cue after it ends?	Что будет с кью, когда он закончится?
+A charger in the gig bag saves lives.	Зарядка в сумке спасает жизни.
+A dissolve is a hug between two cues.	Растворение — это объятие двух кью.
+Am I awake, or is the screen just on?	Я не сплю или просто экран включён?
+Crossfade? I am not cross. I am fine.	Кроссфейд? Кросс не бегу. Всё хорошо.
+I do not do selfies. I am the selfie.	Я не делаю селфи. Я и есть селфи.
+Load a clip and I get out of the way.	Загрузи клип, и я уйду с дороги.
+Low battery? Plug me in before doors.	Батарея садится? Заряди меня до впуска зрителей.
+My therapist says I project too much.	Мой терапевт говорит, что я слишком много проецирую.
+Never trust a projector you just met.	Не доверяй едва знакомому проектору.
+A cue can run into the next by itself.	Кью может сам перейти в следующий.
+Check the next cue before you need it.	Проверь следующий кью заранее.
+Gaffer tape fixes most things. Not me.	Гаффер-лента чинит почти всё. Но не меня.
+I do not need an account. Nobody does.	Мне не нужен аккаунт. Он никому не нужен.
+I hold a grudge for exactly one frame.	Я держу обиду ровно один кадр.
+I keep the screen awake during a show.	Во время шоу я не даю экрану погаснуть.
+I like your thumb. It is a good thumb.	Мне нравится твой палец. Хороший палец.
+I make you look good. You are welcome.	Со мной ты хорошо выглядишь. Не за что.
+I only date in 16:9. I have standards.	Встречаюсь только в 16:9. У меня стандарты.
+If nobody presses GO, is there a show?	Если никто не нажмёт GO, шоу есть?
+Pick a shell in the menu. Dress me up.	Выбери консоль в меню. Наряди меня.
+Rehearsal is a show without witnesses.	Репетиция — это шоу без свидетелей.
+SYNC follows a desk on the same Wi-Fi.	SYNC следует за пультом в той же сети Wi-Fi.
+A phone stand is a tiny lighting truss.	Подставка для телефона — крошечная ферма для света.
+Following a desk? I play what it plays.	Следуешь за пультом? Я играю то же, что и он.
+I do not sleep. I conserve showmanship.	Я не сплю. Я берегу артистизм.
+I keep my secrets in the alpha channel.	Храню свои секреты в альфа-канале.
+My blink is on a timer. My wink is not.	Моргаю по таймеру. Подмигиваю — нет.
+Name your cues. Future you says thanks.	Называй свои кью. Будущий ты скажет спасибо.
+On PLACE, pinch the picture to size it.	В РАЗМЕСТИТЬ сожми изображение, чтобы изменить размер.
+On PLACE, twist two fingers to turn it.	В РАЗМЕСТИТЬ скрути двумя пальцами для поворота.
+One hand on me. One hand on the coffee.	Одна рука на мне. Другая на кофе.
+Deleted by mistake? UNDO brings it back.	Удалено по ошибке? ОТМЕНИТЬ всё вернёт.
+Hold a cue, then FX, then add an effect.	Удерживай кью, затем FX, затем добавь эффект.
+I am made of light. Most things are not.	Я из света. Почти всё остальное — нет.
+I fit in your pocket. The desk does not.	Я помещаюсь в карман. Пульт — нет.
+I have stars. You have cues. Fair trade.	У меня звёзды. У тебя cue. Честный обмен.
+I tried to go viral. I went 4:3 instead.	Хотел стать вирусным. Стал 4:3.
+If I blink and nobody sees, did I blink?	Если я моргну и никто не увидит, моргнул ли я?
+SAVER means the phone is saving battery.	ЭКОНОМИЯ значит, что телефон бережёт заряд.
+The house lights went down. Stop typing.	Свет в зале погас. Хватит печатать.
+The show must go on. I will see to that.	Шоу должно продолжаться. Я прослежу.
+Was that a crack in the glass? No? Good.	Это трещина на стекле? Нет? Хорошо.
+When the phone is locked, where do I go?	Когда телефон заблокирован, куда я деваюсь?
+Yes, I can see you. No, I will not tell.	Да, я тебя вижу. Нет, никому не скажу.
+Lumia is laser light. Try it in the dark.	Lumia — это лазерный свет. Попробуй в темноте.
+Notifications off, please. I get nervous.	Выключи уведомления, пожалуйста. Я нервничаю.
+SET changes what a pattern or a synth is.	ЗАДАТЬ меняет то, чем является шаблон или синтезатор.
+Two eyes, one smile, zero bugs. Probably.	Два глаза, одна улыбка, ноль багов. Наверное.
+A cue walks into a bar. It holds until GO.	Заходит cue в бар. И ждёт до GO.
+Do the stars orbit me, or do I orbit them?	Звёзды вращаются вокруг меня или я вокруг них?
+I never ask for a rating. You are welcome.	Я никогда не прошу оценку. Не за что.
+I was a desk once. Then I went on holiday.	Когда-то я был пультом. Потом ушёл в отпуск.
+Is a black screen empty, or full of black?	Чёрный экран пуст или полон чёрного?
+My life is a loop and I am fine with that.	Моя жизнь — цикл, и меня это устраивает.
+Take a break. I will keep the screen warm.	Отдохни. Я пригляжу за экраном.
+Test signals help you line up a projector.	Тестовые сигналы помогают выставить проектор.
+The pictures are better than me. Load one.	Картинки лучше меня. Загрузи одну.
+The ~ next to a number moves it by itself.	Знак ~ рядом с числом двигает его сам по себе.
+Ask me about colour bars. Actually, do not.	Спроси меня про цветные полосы. Хотя лучше не надо.
+Every synth has its own settings under SET.	У каждого синтезатора свои настройки в ЗАДАТЬ.
+Fancy seeing you here. In the booth. Again.	Какая встреча. В аппаратной. Опять.
+Is it still a loop if it only happens once?	Это всё ещё цикл, если он был только один раз?
+MAP pins the corners to fit a wonky screen.	КАРТА крепит углы, чтобы вписать в кривой экран.
+Never say 'what could go wrong' in a venue.	Никогда не говори на площадке 'что может пойти не так'.
+REMAINING shows what the live cue has left.	ОСТАЛОСЬ показывает, сколько осталось у cue в эфире.
+Stage left is your right. Nobody knows why.	Левая сторона сцены — твоя правая. Никто не знает почему.
+What is a frame, really? A very short life.	Что такое кадр на самом деле? Очень короткая жизнь.
+A show opens the same on the desk and on me.	Шоу открывается одинаково на пульте и на мне.
+Clap for yourself afterwards. You earned it.	Потом похлопай себе. Это заслуженно.
+I saw that typo. I will not tell the client.	Я видел эту опечатку. Клиенту не скажу.
+I tried a dissolve once. Now I am in pieces.	Однажды попробовал растворение. Теперь я по кусочкам.
+Landscape for shows. Portrait for scrolling.	Горизонтально для шоу. Вертикально для ленты.
+NEW CUES START WITH sets fades for new cues.	НОВЫЕ CUE НАЧИНАЮТСЯ С задаёт фейды для новых cue.
+Please do not put me in the washing machine.	Пожалуйста, не клади меня в стиральную машину.
+Plug in USB-C to HDMI and the show goes big.	Подключи USB-C к HDMI, и шоу станет большим.
+Somebody always kicks a cable. Tape it down.	Кто-нибудь всегда заденет кабель. Приклейте его лентой.
+You are the best operator I have seen today.	Вы лучший оператор, которого я сегодня видел.
+Did you check the HDMI cable? Check it again.	Проверили кабель HDMI? Проверьте ещё раз.
+Do I exist when your phone is in your pocket?	Существую ли я, когда ваш телефон в кармане?
+I got thrown out of the cinema for buffering.	Меня выгнали из кино за буферизацию.
+PLAY sets how a cue ends: hold, loop or next.	ИГРА задаёт конец кью: удержание, цикл или следующий.
+The HDMI cable and I have a complicated past.	У нас с кабелем HDMI сложное прошлое.
+Full screen hides the buttons. Tap for ghosts.	Полный экран прячет кнопки. Тапните, чтобы увидеть призраков.
+I am not a screensaver. I am a screen-enjoyer.	Я не заставка экрана. Я ценитель экрана.
+I do not have bugs. I have features with legs.	У меня нет багов. У меня функции с ножками.
+I have seen the inside of a sofa. Never again.	Я видел диван изнутри. Больше никогда.
+I know what you did in rehearsal. I was there.	Я знаю, что вы делали на репетиции. Я там был.
+I wanted to be a test card. I failed the test.	Я хотел стать тестовой таблицей. Но провалил тест.
+My stars orbit me. I am a very small universe.	Мои звёзды вращаются вокруг меня. Я очень маленькая вселенная.
+The best transition is the one nobody notices.	Лучший переход тот, которого никто не заметил.
+You are doing great. The audience has no idea.	У вас отлично получается. Зрители ни о чём не догадываются.
+Am I the operator's tool, or the operator mine?	Я инструмент оператора или оператор мой?
+An LFO can stay between a lowest and a highest.	LFO может оставаться между минимумом и максимумом.
+Count the walk-in music. Then add four minutes.	Посчитайте музыку на вход. Потом добавьте четыре минуты.
+Missing a clip the desk has? I fetch it myself.	Нет клипа, который есть на пульте? Я сам его скачаю.
+Somewhere a projector is warming up for no one.	Где-то проектор греется ни для кого.
+Thermal throttling is just me asking for a fan.	Тепловой троттлинг - это я просто прошу вентилятор.
+Thirteen pixels of mouth and all of them happy.	Тринадцать пикселей рта, и все счастливы.
+Two pixels walk into a bar. It is a colour bar.	Два пикселя заходят в бар. А это цветная полоса.
+Where does the picture go when you press BLACK?	Куда уходит изображение, когда вы нажимаете ЧЁРНЫЙ?
+BLACK takes the picture away. Tap again to undo.	ЧЁРНЫЙ убирает изображение. Тапните ещё раз, чтобы отменить.
+Psst. The projector is still on its screensaver.	Псст. На проекторе всё ещё заставка.
+Every venue has one socket. It is behind a piano.	На каждой площадке одна розетка. Она за пианино.
+I asked the projector for advice. It said, focus.	Я спросил совета у проектора. Он сказал: фокус.
+I tried stand-up. The aspect ratio was all wrong.	Я пробовал стендап. Соотношение сторон было совсем не то.
+Somebody will ask for the Wi-Fi password mid-cue.	Кто-нибудь спросит пароль от Wi-Fi посреди кью.
+What do you call a video with no frames? A radio.	Как назвать видео без кадров? Радио.
+My ex was interlaced. Half of her was never there.	Моя бывшая была чересстрочной. Половины её никогда не было.
+Why are LFOs never on time? They keep oscillating.	Почему LFO вечно опаздывают? Они всё колеблются.
+Do Not Disturb is not a setting. It is a lifestyle.	Не беспокоить - это не настройка. Это образ жизни.
+Every take is the first time for somebody in row J.	Каждый take для кого-то в ряду J первый раз.
+I speak your phone's language now. Mostly politely.	Теперь я говорю на языке вашего телефона. В основном вежливо.
+Label both ends of every cable. Thank me at strike.	Подпишите оба конца каждого кабеля. Спасибо скажете на демонтаже.
+I am telling the operator. Oh. You ARE the operator.	Я всё расскажу оператору. Ой. Вы И ЕСТЬ оператор.
+The client will want it bigger. It is always bigger.	Клиент захочет крупнее. Всегда крупнее.
+Why did the cue cross the road? Somebody pressed GO.	Почему кью перешёл дорогу? Кто-то нажал GO.
+Are you going to load something, or just stare at me?	Загрузишь что-нибудь или так и будешь на меня смотреть?
+Every 'it worked in rehearsal' was true in rehearsal.	Каждое 'на репетиции работало' было правдой на репетиции.
+I have played to empty rooms. I gave them everything.	Я играл пустым залам. Я отдал им всё.
+Somewhere a cue is waiting for a GO that never comes.	Где-то кью ждёт GO, которое никогда не придёт.
+The desk is my big sibling. Do not tell it I said so.	Пульт — мой старший брат. Не говори ему, что я это сказал.
+Before me, the void. After me, also the void. Now: me.	До меня — пустота. После меня — тоже пустота. Сейчас: я.
+I asked for a raise. They gave me a higher resolution.	Я просил повышения. Мне повысили разрешение.
+Yes, I am cuter than the desk. No, you cannot tell it.	Да, я милее, чем пульт. Нет, ему говорить нельзя.
+I am Broadcast Intelligence. Mostly the broadcast part.	Я — Вещательный Интеллект. В основном вещательный.
+The loudest voice on comms is rarely the one in charge.	Самый громкий голос в интеркоме редко бывает главным.
+I have been in pockets with keys. It is rough out there.	Я бывал в карманах с ключами. Там, снаружи, сурово.
+I would roll my eyes, but they are only two pixels each.	Я бы закатил глаза, но в них всего по два пикселя.
+What if the real show was the cues we made along the way?	А вдруг настоящее шоу — это кью, которые мы сделали по пути?
+'Can we just' are the three most expensive words in a show.	'А можно просто' — три самых дорогих слова в шоу.
+I would tell you a loop joke. I would tell you a loop joke.	Я бы рассказал шутку про цикл. Я бы рассказал шутку про цикл.
+Is the audience watching the show, or the show the audience?	Это зрители смотрят шоу или шоу смотрит на зрителей?
+Somebody once used me as a coaster. We do not talk about it.	Однажды меня взяли подставкой под кружку. Мы об этом не говорим.
+The audience will never know my name. You do. That is enough.	Зрители никогда не узнают моего имени. Ты знаешь. Этого достаточно.
+New logo from the client at half-hour? Check it on black first.	Новый логотип от клиента за полчаса до начала? Сначала проверь его на чёрном.
+A notification mid-show is how legends are made. The wrong kind.	Уведомление посреди шоу — так рождаются легенды. Не те, что надо.
+That is the third time you have checked your messages. I counted.	Ты уже в третий раз проверяешь сообщения. Я считал.
+The projector is on the wrong input. It is always the wrong input.	Проектор не на том входе. Он всегда не на том входе.
+The desk has a dozen outputs. I have a pocket. We both have standards.	У пульта дюжина выходов. У меня карман. Принципы есть у обоих.
+The speaker's laptop will want to update. Right now. In front of everyone.	Ноутбук докладчика захочет обновиться. Прямо сейчас. При всех.
+You don't have to feed me. I'm a Broadcast Intelligence, not a pocket pet.	Меня не надо кормить. Я Вещательный Интеллект, а не карманный питомец.
+IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	ОПОЗНАТЬ на пульте крупно показывает мой номер. Удобно, когда на стойке шесть телефонов.
+The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Пульт может дать мне любой из своих плейлистов. Или чёрный экран, если он сегодня холоден.
+WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: ожидается x y щелчки или RUNDOWN щелчки
+WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: списка раскладки Сценарий нет на экране

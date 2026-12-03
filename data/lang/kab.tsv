@@ -5630,3 +5630,272 @@ Factory keeps its name: NEW makes a copy to name	Amezwer yettḥaraz isem-is: AM
 Esc, text fields and frame steps keep their keys.	Esc, urtiyen n uḍris d isurifen n tugna ḥerzen tisura-nsen.
 A key another action has moves to the new one. UNDO puts it back.	Tasarut n tigawt nniḍen ad tɛeddi ɣer tamaynut. SEFSEX ad tt-id-yerr.
 press the new key for "{1}" (Esc: no change, click again: no key)	sit ɣef tsarut tamaynut i "{1}" (Esc: ulac abeddel, sit tikkelt nniḍen: ulac tasarut)
+LOOK	UDEM
+subtitles	addaden n ddaw
+From the edge	Seg yiri
+subtitles: top	addaden n ddaw: afella
+subtitles: white	addaden n ddaw: amellal
+subtitles: bottom	addaden n ddaw: akessar
+subtitles: yellow	addaden n ddaw: awraɣ
+Subtitles - colour	Addaden n ddaw - ini
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: fren cue
+0-45% of the picture's height	0-45% n teɣzi n tugna
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM neɣ TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE neɣ SHADOW
+A line's height, 1-20% of the picture's height	Teɣzi n yizirig, 1-20% n teɣzi n tugna
+Click: at the bottom or the top of the picture	Sit: deg wakessar neɣ deg ufella n tugna
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE neɣ COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Sit: tanaka tabrukt deffir n wawalen, iri aberkan i d-yezzin i yal asekkil, neɣ tili taleqqaqt
+INFO	TALƔUT
+slower than its screen	yettɛeṭṭil ɣef ugdil-is
+frames missed in the last seconds	tugniwin iruḥen deg tasinin tineggura
+a frame missed in the last seconds	yiwet n tugna truḥ deg tasinin tineggura
+INFO: OPEN, CLOSE, TOGGLE or nothing	TALƔUT: LDI, MDEL, BEDDEL ADDAD neɣ ulac
+Click a line to open its settings. Shift+I or Esc closes.	Sit ɣef yizirig i ulday n yiɣewwaren-is. Shift+I neɣ Esc i umdal.
+Rude.	D aqejjar.
+Standby GO.	Di tuzzya, BDU.
+Unbelievable.	Ur yettwamen ara.
+Put. Me. Down.	Sers-iyi. Ɣer. Adda.
+Stop shaking me!	Ḥbes, ur iyi-tthuzzu ara!
+Which way is up?	Anta tanila n ufella?
+WHOA. Whoa. Whoa.	WAH. Wah. Wah.
+If in doubt, BLACK.	Ma tcukkeḍ, aberkan.
+Count it in. Then GO.	Ḥseb. Sakin BDU.
+Doors in five. Breathe.	Tiwwura deg 5 n tesdatin. Err nnefs.
+Everything is spinning.	Kullec yettezzi.
+I am small, not junior.	Meẓẓiyeɣ, mačči d anelmad.
+I am not talking to you.	Ur ttmeslayeɣ ara yid-k.
+Do that again and I quit.	Ma tɛawdeḍ-as, ad ǧǧeɣ axeddim.
+Go means go. Not now-ish.	Bdu d bdu. Mačči qrib tura.
+Black is a colour. Use it.	Aberkan d ini. Seqdec-it.
+Nobody saw that. Probably.	Ula yiwen ur t-iwala. Ahat.
+Was that really necessary?	Yessefk s tidet waya?
+Back pocket? Sit carefully.	Lǧib n deffir? Qqim s leɛqel.
+FX stacks effects on a cue.	FX yessers isemda ɣef cue.
+I count frames in my sleep.	Ḥessbeɣ tugniwin deg yiḍes.
+Illusion moves. Or does it?	Awham yettembiwil. Neɣ ala?
+final_FINAL_v3.mp4? Really?	final_FINAL_v3.mp4? S tidet?
+BACK goes to the cue before.	UƔAL yettawi ɣer cue yezrin.
+Fade to black. It is classy.	Asader ɣer uberkan. Yecbeḥ.
+Go on, press GO. I dare you.	Aya, senned GO. Wali ma tzemreḍ.
+I think, therefore I render.	Ttxemmimeɣ, ihi ssuffuɣeɣ.
+Airplane mode is a show mode.	Askar n usafag d askar n uskan.
+Hold a cue to open its sheet.	Ṭṭef cue akken ad teldiḍ tiferkit-is.
+I am not a bloody snow globe!	Nekk mačči d tabult n udfel, a yemcumen!
+I had all my pixels in a row.	Llan akk ipiksilen-iw deg yizirig.
+JUMP TO CUE has a calculator.	NEGGEZ ƔER CUE yesɛa tamsiḍent.
+My favourite colour is SMPTE.	Ini-w amenyaf d SMPTE.
+No ads. No tracking. Just me.	Ulac adellel. Ulac aḍfar. D nekk kan.
+Phone at 4%? Bold. I like it.	Tiliɣri deg 4%? D tabɣest. Yeɛǧeb-iyi waya.
+The house is open. Look calm.	Tazeqqa teldi. Sken-d talwit.
+Bars first. Always bars first.	Ifeggagen d imezwura. Dima ifeggagen d imezwura.
+Drink some water. I will wait.	Sew cwiṭ n waman. Ad k-rǧuɣ.
+I think I am going to be sick.	Ɣileɣ ad rreɣ.
+Interlaced? I hardly know her.	Interlaced? Ur tt-ssineɣ ara mliḥ.
+Offline is my favourite place.	Berra n uẓeṭṭa d amkan-iw amenyaf.
+SHOW saves the list as a show.	ASKAN yessekles tabdart d askan.
+Some of us have a show to run.	Kra seg-neɣ ɣur-sen askan ara skren.
+The show is lucky to have you.	Askan yesɛa zzher imi telliḍ.
+Am I the deck, or am I the boy?	Nekk d deck, neɣ nekk d aqcic?
+Bring a spare cable. Bring two.	Awi-d akabel nniḍen. Awi-d sin.
+I am not lazy. I am in standby.	Ur meɛgazeɣ ara. Aqli di tuzzya.
+I am warm because I am working.	Ḥmiɣ acku xeddmeɣ.
+I run on tea and a USB-C cable.	Tedduɣ s latay d ukabel USB-C.
+Is a paused video a photograph?	Tavidyut yesteɛfan, d tawlaft?
+Run it once. Then run it again.	Sker-it tikkelt. Syin sker-it tikkelt nniḍen.
+Same Deckboy. Smaller trousers.	D Deckboy-nni kan. Aserwal meẓẓi ugar.
+The show ends. The cues remain.	Askan ad yekfu. Ad qqimen cue.
+There is always one more slide.	Dima yella yiwen slide nniḍen.
+Breathe in for four. GO on five.	Nefs ɣer daxel alamma d ukkuẓ. GO deg semmus.
+Do pixels dream of being frames?	Ttargun ipiksilen ad uɣalen d tugniwin?
+I have no legs. I am never late.	Ur sɛiɣ ara iḍarren. Werǧin ɛeṭṭleɣ.
+LOOK grades the colour of a cue.	UDEM iseggem ini n cue.
+Strike can wait. Snacks can not.	Tukksa n usayes tezmer ad terǧu. Učči ur yezmir ara.
+When the list is empty, so am I.	Mi tilem tebdart, ula d nekk ilmeɣ.
+Wi-Fi is nice. Cables are nicer.	Wi-Fi yelha. Ikablen xir.
+Brightness up. The booth is dark.	Ssali tafat. Abruk di tkabint.
+Ahoy hoy, it's Deckboy!	Azul azul, d Deckboy!
+Every cue is someone's first cue.	Yal cue d cue amezwaru n walbaɛḍ.
+I am a cue deck in a trench coat.	Nekk d deck n cue yelsan abalṭu.
+Mistakes are just unplanned cues.	Tuccḍiwin d cue kan ur nettwaheyya ara.
+My pixels are all over the place!	Ipiksilen-iw zerɛen deg yal amkan!
+Tap GO to take the next cue live.	Sit GO akken cue i d-iteddun ad yili s tidet.
+Wear black. Blend in. Be a ninja.	Els aberkan. Ffer. Uɣal d ninja.
+A cue can loop until you press GO.	Cue yezmer ad yili d tineḍt alamma tsitiḍ GO.
+Bold of you to start a show at 9%.	Tesɛiḍ tabɣest: tebdiḍ askan s 9%.
+Did you just yawn? During MY show?	Yusa-d nnuddam? Deg uskan INU?
+I can not make calls. I make cues.	Ur zmireɣ ara ad siwleɣ. Xeddmeɣ cue.
+I live between GO and the next GO.	Ttidireɣ gar GO d GO i d-iteddun.
+Lovely show. Shame about the font.	Yelha uskan. Tasefsit, ala.
+Nobody knows the cues like you do.	Ula yiwen ur yessin cue am wakken i ten-tessneḍ.
+Swipe a cue sideways to delete it.	Zuɣer cue ɣer tama akken ad t-tekkseḍ.
+The fade out is my favourite exit.	Asader n tuffɣa i d tuffɣa i ḥemmleɣ akk.
+The phone's GPU runs most effects.	GPU n tiliɣri yesnekkar tuget n yisemda.
+The stage manager is always right.	Amsefrak n usayes yesɛa dima lḥeqq.
+Water. Then cues. Then more water.	Aman. Sakin cue. Sakin aman nniḍen.
+Cold hands? Warm phone. I can help.	Ifassen semmḍen? Tiliɣri teḥma. Zemreɣ ad ɛawneɣ.
+EXIT is the way out of full screen.	FFEƔ d tanila n tuffɣa seg ugdil ačuran.
+Every fade out is a little goodbye.	Yal asader n tuffɣa d ar tufat tamecṭuḥt.
+Every pixel of me is free software.	Yal apiksil deg-i d aseɣẓan ilelli.
+PLACE moves, sizes and turns a cue.	SERS yessenqal cue, yettbeddil tiddi-s, yessezzay-it.
+SOUND sets a cue's level and fades.	IMESLI yesbadu aswir d usader n cue.
+Swirl melts. That is its whole job.	Tuzzya tessefsay. D aya kan i d ccɣel-is.
+The fog machine is not your friend.	Tamacint n wagu mačči d tameddakelt-ik.
+Applause is the GO you do not press.	Aṣeffeq d GO ur tsitiḍ ara.
+Do not drop me. I am the whole show.	Ur iyi-sseɣlay ara. Nekk d askan akk.
+Fireside is a hearth for cold shows.	Ɣer tmes d lkanun i yiskanen isemmaḍen.
+I am thirty frames a second of hope.	Nekk d tlatin n tugniwin n usirem di tasint.
+I have run this loop before. Have I?	Skreɣ yakan tineḍt-a. Neɣ ala?
+If it rings mid-show, it was not me.	Ma tessawel di tlemmast n uskan, mačči d nekk.
+Mic check one two. Wrong app. Sorry.	Asekyed n umikru, yiwen sin. Mačči d asnas-a. Suref-iyi.
+Poke me three times and I watch you.	Nnal-iyi tlata n tikkal, ad d-muqleɣ.
+Stretch your thumbs. They work hard.	Ẓuɣer ikemzan-ik. Xeddmen aṭas.
+Test the projector before the panic.	Ɛreḍ aprujiktur uqbel lxelɛa.
+The clock up there is Eddie's Clock.	Tamrilt-nni ufella d Tamrilt n Eddie.
+The interval is a good time to save.	Asteɛfu d akud yelhan i usekles.
+What happens to a cue after it ends?	D acu i iḍerrun i cue mi ara yekfu?
+A charger in the gig bag saves lives.	Acarjur deg uqrab n uxeddim yessellak tudrin.
+A dissolve is a hug between two cues.	Asfeḍ d amɛaneq gar sin n cue.
+Am I awake, or is the screen just on?	Ukiɣ, neɣ d agdil kan i yermeden?
+Crossfade? I am not cross. I am fine.	Asader yemlalen? Ur rfiɣ ara. Aql-i labas.
+I do not do selfies. I am the selfie.	Ur xeddmeɣ ara selfie. D nekk i d selfie.
+Load a clip and I get out of the way.	Sali afmiz, ad kkseɣ iman-iw seg ubrid.
+Low battery? Plug me in before doors.	Batri txuṣ? Qqen-iyi send ad ldint tewwura.
+My therapist says I project too much.	Amsujji-w yenna: ssenfareɣ aṭas.
+Never trust a projector you just met.	Ur ttamen ara aprujektur i temlaleḍ akka tura.
+A cue can run into the next by itself.	Cue yezmer ad iɛeddi ɣer win i d-iteddun weḥd-s.
+Check the next cue before you need it.	Senqed cue i d-iteddun send ad t-teḥwiǧeḍ.
+Gaffer tape fixes most things. Not me.	Tasfift gaffer tseggem aṭas n tɣawsiwin. Nekk ala.
+I do not need an account. Nobody does.	Ur ḥwaǧeɣ ara amiḍan. Ula yiwen ur t-yeḥwaǧ.
+I hold a grudge for exactly one frame.	Ṭṭafeɣ lɣecc i yiwet n tugna kan.
+I keep the screen awake during a show.	Ttaǧǧaɣ agdil yuki deg uskan.
+I like your thumb. It is a good thumb.	Yeɛǧeb-iyi yikmez-ik. D ikmez yelhan.
+I make you look good. You are welcome.	Ttarraɣ-k tecbeḥeḍ. Ulac aɣilif.
+I only date in 16:9. I have standards.	Tteffɣeɣ kan akked 16:9. Sɛiɣ ilugan.
+If nobody presses GO, is there a show?	Ma ula yiwen ur yessenned GO, yella uskan?
+Pick a shell in the menu. Dress me up.	Fren shell deg wumuɣ. Sels-iyi.
+Rehearsal is a show without witnesses.	Allus d askan war inigan.
+SYNC follows a desk on the same Wi-Fi.	SYNC iṭṭafar ṭṭabla deg yiwen n Wi-Fi.
+A phone stand is a tiny lighting truss.	Asebdad n tiliɣri d truss n tafat amecṭuḥ.
+Following a desk? I play what it plays.	Teṭṭafareḍ ṭṭabla? Tturareɣ ayen i tetturar.
+I do not sleep. I conserve showmanship.	Ur gganeɣ ara. Ḥerzeɣ taẓuri n uskan.
+I keep my secrets in the alpha channel.	Ḥerzeɣ lesrar-iw deg ubadu alpha.
+My blink is on a timer. My wink is not.	Amermec-iw s umakud. Aɣmaz-iw ala.
+Name your cues. Future you says thanks.	Semmi i cue-inek. Azekka ad tiniḍ tanemmirt.
+On PLACE, pinch the picture to size it.	Deg SERS, qres tugna i tiddi.
+On PLACE, twist two fingers to turn it.	Deg SERS, zleg sin yiḍudan akken ad tt-tezziḍ.
+One hand on me. One hand on the coffee.	Yiwen ufus fell-i. Yiwen ufus ɣef lqahwa.
+Deleted by mistake? UNDO brings it back.	Yettwakkes s tuccḍa? SEFSEX yettarra-t-id.
+Hold a cue, then FX, then add an effect.	Aṭṭaf cue, syin FX, syin rnu asemda.
+I am made of light. Most things are not.	Ttwaxedmeɣ s tafat. Aṭas n tɣawsiwin ala.
+I fit in your pocket. The desk does not.	Kecmeɣ deg lǧib-ik. Ṭṭabla ala.
+I have stars. You have cues. Fair trade.	Sɛiɣ itran. Tesɛiḍ cue. D ambaddel yelhan.
+I tried to go viral. I went 4:3 instead.	Ɛerḍeɣ ad uɣaleɣ d viral. Uɣaleɣ d 4:3.
+If I blink and nobody sees, did I blink?	Ma qemceɣ u ula yiwen ur iwala, qemceɣ?
+SAVER means the phone is saving battery.	SAVER: tiliɣri tettḥerriz lbaṭri.
+The house lights went down. Stop typing.	Xsint tafatin n tzeqqa. Ḥbes tira.
+The show must go on. I will see to that.	Askan ilaq ad ikemmel. Ad lhuɣ yid-s.
+Was that a crack in the glass? No? Good.	D aceqqiq deg lkas? Ala? Igerrez.
+When the phone is locked, where do I go?	Mi tergel tiliɣri, anda ttruḥuɣ?
+Yes, I can see you. No, I will not tell.	Ih, walaɣ-k. Ala, ur d-qqareɣ ara.
+Lumia is laser light. Try it in the dark.	Lumia d tafat laser. Ɛreḍ-it deg ṭṭlam.
+Notifications off, please. I get nervous.	Sens ilɣa, ttxil-k. Ttqelliqeɣ.
+SET changes what a pattern or a synth is.	SBADU yettbeddil d acu-t umudel neɣ synth.
+Two eyes, one smile, zero bugs. Probably.	Snat n wallen, yiwen n uzmumeg, ulac bug. Ahat.
+A cue walks into a bar. It holds until GO.	Cue yekcem ɣer lbar. Yettraǧu alamma GO.
+Do the stars orbit me, or do I orbit them?	D itran i d-yezzin fell-i, neɣ d nekk i d-yezzin fell-asen?
+I never ask for a rating. You are welcome.	Werǧin ssutreɣ aktazal. Ulac aɣilif.
+I was a desk once. Then I went on holiday.	Zik lliɣ d ṭṭabla. Syin ruḥeɣ ɣer yimuras.
+Is a black screen empty, or full of black?	Agdil aberkan d ilem, neɣ yeččur d aberkan?
+My life is a loop and I am fine with that.	Tudert-iw d tineḍt, yerna yelha waya ɣur-i.
+Take a break. I will keep the screen warm.	Steɛfu. Ad ǧǧeɣ agdil yeḥma.
+Test signals help you line up a projector.	Timatarin n usekyed ttɛawanent ad tseggmeḍ projecteur.
+The pictures are better than me. Load one.	Tugniwin xir-iw. Sali-d yiwet.
+The ~ next to a number moves it by itself.	~ ɣer tama n umḍan yessenhaz-it weḥd-s.
+Ask me about colour bars. Actually, do not.	Steqsi-yi-d ɣef tifeggagin n yini. Ala, xas eǧǧ-it.
+Every synth has its own settings under SET.	Yal synth yesɛa iɣewwaren-is ddaw SBADU.
+Fancy seeing you here. In the booth. Again.	Mlaleɣ-k-id dagi. Deg tkabint. Tikkelt-nniḍen.
+Is it still a loop if it only happens once?	Mazal-itt d tineḍt ma teḍra tikkelt kan?
+MAP pins the corners to fit a wonky screen.	TAKARḌA tesbeddad tiɣmar i ugdil yeɛewǧen.
+Never say 'what could go wrong' in a venue.	Ur qqar ara 'd acu i izemren ad yexser' deg tzeqqa.
+REMAINING shows what the live cue has left.	YEQQIMEN yesskan-d ayen i d-yeqqimen deg cue s tidet.
+Stage left is your right. Nobody knows why.	Azelmaḍ n usayes d ayeffus-ik. Ula yiwen ur yeẓri ayɣer.
+What is a frame, really? A very short life.	D acu-tt tugna, s tidet? D tudert wezzilen mliḥ.
+A show opens the same on the desk and on me.	Askan yettwaldi kifkif ɣef ṭṭabla akked ɣur-i.
+Clap for yourself afterwards. You earned it.	Ṣeffeq i yiman-ik umbeɛd. Tuklaleḍ-t.
+I saw that typo. I will not tell the client.	Walaɣ tuccḍa-nni n tira. Ur tt-qqareɣ ara i umsaɣ.
+I tried a dissolve once. Now I am in pieces.	Ɛerḍeɣ asfeḍ tikkelt. Tura aql-i d iceqfan.
+Landscape for shows. Portrait for scrolling.	S tehri i yiskanen. S ubeddi i udrurem.
+NEW CUES START WITH sets fades for new cues.	CUE IMAYNUTEN BDAN S yesbadu fade i cue imaynuten.
+Please do not put me in the washing machine.	Ttxil-k ur iyi-ttgar ara ɣer tmacint n tarda.
+Plug in USB-C to HDMI and the show goes big.	Qqen USB-C ɣer HDMI, askan ad yuɣal d ameqqran.
+Somebody always kicks a cable. Tape it down.	Dima yella win ara yewten akabel s uḍar. Senteḍ-it s tesfift.
+You are the best operator I have seen today.	D kečč i d amsefrek yifen akk wid ẓriɣ ass-a.
+Did you check the HDMI cable? Check it again.	Tesneqdeḍ akabel HDMI? Senqed-it tikkelt nniḍen.
+Do I exist when your phone is in your pocket?	Lliɣ neɣ ala mi ara tili tiliɣri-k deg lǧib-ik?
+I got thrown out of the cinema for buffering.	Suffɣen-iyi-d si ssinima acku ttɛeṭṭileɣ.
+PLAY sets how a cue ends: hold, loop or next.	URAR yesbadu amek ara yekfu cue: aṭṭaf, tineḍt neɣ win i d-iteddun.
+The HDMI cable and I have a complicated past.	Nekk d ukabel HDMI ɣur-neɣ amezruy yewɛer.
+Full screen hides the buttons. Tap for ghosts.	Agdil ačuran yeffer tiqeffalin. Sit i lexyalat.
+I am not a screensaver. I am a screen-enjoyer.	Nekk mačči d amaḥraz n ugdil. Nekk d amaḥbab n ugdil.
+I do not have bugs. I have features with legs.	Ur sɛiɣ ara ibeɛɛac. Sɛiɣ timahilin s yiḍarren.
+I have seen the inside of a sofa. Never again.	Ẓriɣ daxel n ukanapi. Werǧin ad ɛawdeɣ.
+I know what you did in rehearsal. I was there.	Ẓriɣ d acu txedmeḍ deg usluɣmu. Lliɣ dinna.
+I wanted to be a test card. I failed the test.	Bɣiɣ ad uɣaleɣ d takarḍa n usekyed. Ɣliɣ deg usekyed.
+My stars orbit me. I am a very small universe.	Itran-iw ttezzin fell-i. Nekk d ameɣrad d amecṭuḥ aṭas.
+The best transition is the one nobody notices.	Aɛeddi yifen akk d win ur yeẓri ula yiwen.
+You are doing great. The audience has no idea.	Txeddmeḍ akken iwata. Imferrjen ur ẓrin kra.
+Am I the operator's tool, or the operator mine?	Nekk d allal n umsefrek, neɣ amsefrek d allal-iw?
+An LFO can stay between a lowest and a highest.	LFO yezmer ad yeqqim gar wazal adday d wazal afellay.
+Count the walk-in music. Then add four minutes.	Ḥseb aẓawan n unekcum. Syin rnu kuẓ n tesdatin.
+Missing a clip the desk has? I fetch it myself.	Ixuṣ ufmiz i tesɛa ṭṭabla? Ad t-id-awiɣ s timmad-iw.
+Somewhere a projector is warming up for no one.	Deg kra n umkan, aprujiktur yettaḥmay i ula yiwen.
+Thermal throttling is just me asking for a fan.	Ma ẓẓayeɣ seg uẓɣal, d lmerwaḥa kan i ssutureɣ.
+Thirteen pixels of mouth and all of them happy.	Mraw d kraḍ n yipiksilen n yimi, akk ferḥen.
+Two pixels walk into a bar. It is a colour bar.	Sin n yipiksilen kecmen ɣer lbar. D afeggag n yini.
+Where does the picture go when you press BLACK?	Sani tettruḥu tugna mi ara tsiteḍ ɣef ABERKAN?
+BLACK takes the picture away. Tap again to undo.	ABERKAN yettekkes tugna. Sit tikkelt nniḍen i wakken ad tsefsxeḍ.
+Psst. The projector is still on its screensaver.	Psst. Aprujiktur mazal-it deg umaḥraz n ugdil.
+Every venue has one socket. It is behind a piano.	Yal amkan ɣur-s yiwet n lpriz. Deffir n upyanu i tella.
+I asked the projector for advice. It said, focus.	Ssutreɣ awal n lɛali i uprujiktur. Yenna-d: asaḍas.
+I tried stand-up. The aspect ratio was all wrong.	Ɛerḍeɣ stand-up. Assaɣ n tugna yeɣleḍ akk.
+Somebody will ask for the Wi-Fi password mid-cue.	Yiwen ad d-yessuter awal n uɛeddi n Wi-Fi deg tlemmast n cue.
+What do you call a video with no frames? A radio.	Amek i as-qqaren i tvidyut ur nesɛi tugniwin? D aradyu.
+My ex was interlaced. Half of her was never there.	Tameddakelt-iw n zik tella d interlaced. Azgen-is werǧin yelli dinna.
+Why are LFOs never on time? They keep oscillating.	Acuɣer LFO ur d-ttasen ara deg wakud? Ttḥuzzun dima.
+Do Not Disturb is not a setting. It is a lifestyle.	Ur ttqelliq ara mačči d aɣewwar. D talɣa n tudert.
+Every take is the first time for somebody in row J.	Yal TAKE d tikkelt tamezwarut i yiwen deg yizirig J.
+I speak your phone's language now. Mostly politely.	Ttmeslayeɣ tura tutlayt n tiliɣri-k. Deg tuget s leqder.
+Label both ends of every cable. Thank me at strike.	Rcem i sin yixfawen n yal akabel. Ini-yi tanemmirt mi ara nekkes kullec.
+I am telling the operator. Oh. You ARE the operator.	Ad as-iniɣ i umsefrek. Ah. D KEČČ i d amsefrek.
+The client will want it bigger. It is always bigger.	Amsaɣ ad t-yebɣu meqqer ugar. Dima meqqer ugar.
+Why did the cue cross the road? Somebody pressed GO.	Acuɣer i yezger cue abrid? Yiwen yessenned ɣef GO.
+Are you going to load something, or just stare at me?	Ad d-tsaliḍ kra, neɣ ad tettmuquleḍ kan deg-i?
+Every 'it worked in rehearsal' was true in rehearsal.	Yal 'yedda deg uɛeṛṛeḍ' d tidet deg uɛeṛṛeḍ.
+I have played to empty rooms. I gave them everything.	Urareɣ i texxamin tilmawin. Fkiɣ-asent kullec.
+Somewhere a cue is waiting for a GO that never comes.	Deg kra n wadeg, yella cue yettrajun GO ur d-nettas ara.
+The desk is my big sibling. Do not tell it I said so.	Ṭṭabla d weltma tameqqrant. Ur as-qqar ara nniɣ-t-id.
+Before me, the void. After me, also the void. Now: me.	Uqbel-iw, d ilem. Deffir-i, d ilem daɣen. Tura: d nekk.
+I asked for a raise. They gave me a higher resolution.	Ssutreɣ timerniwt n lexlaṣ. Fkan-iyi-d tabadut tunnigt.
+Yes, I am cuter than the desk. No, you cannot tell it.	Ih, cebḥeɣ ugar n ṭṭabla. Ala, ur tezmireḍ ara ad as-tiniḍ.
+I am Broadcast Intelligence. Mostly the broadcast part.	Nekk d Tigzi n Uzuzer. Aṭas deg-s d azuzer.
+The loudest voice on comms is rarely the one in charge.	Taɣect iɛlayen akk deg comms drus i tettili d tin n win iḥekmen.
+I have been in pockets with keys. It is rough out there.	Lliɣ deg leǧyub akked tsura. Yewɛer lḥal berra.
+I would roll my eyes, but they are only two pixels each.	Tili ad zziɣ allen-iw, maca sin ipiksilen kan i yal yiwet.
+What if the real show was the cues we made along the way?	Ahat askan n tidet d cues i nexdem deg ubrid?
+'Can we just' are the three most expensive words in a show.	'Nezmer kan ad' d tlata n wawalen ɣlayen akk deg uskan.
+I would tell you a loop joke. I would tell you a loop joke.	Ad ak-d-iniɣ awal n taḍsa ɣef tineḍt. Ad ak-d-iniɣ awal n taḍsa ɣef tineḍt.
+Is the audience watching the show, or the show the audience?	Imferrǧen ttwalin askan, neɣ d askan i yettwalin imferrǧen?
+Somebody once used me as a coaster. We do not talk about it.	Tikkelt, yella win i yi-yerran ddaw n lkas. Ur nettmeslay ara fell-as.
+The audience will never know my name. You do. That is enough.	Imferrǧen werǧin ad issinen isem-iw. Kečč tessneḍ-t. Berka-yi.
+New logo from the client at half-hour? Check it on black first.	Ulugu amaynut sɣur umsaɣ azgen n ssaɛa send askan? Senqed-it qbel ɣef uberkan.
+A notification mid-show is how legends are made. The wrong kind.	Alɣu deg tlemmast n uskan, akka i d-ttlalent tmucuha. Tid n diri.
+That is the third time you have checked your messages. I counted.	Ta d tikkelt tis kraḍet i tessenqdeḍ iznan-ik. Ḥesbeɣ-tent.
+The projector is on the wrong input. It is always the wrong input.	Projector-nni yella deg unekcum yeɣleḍen. Dima deg unekcum yeɣleḍen.
+The desk has a dozen outputs. I have a pocket. We both have standards.	Ṭṭabla ɣur-s tnac n tuffɣiwin. Nekk ɣur-i lǧib. I sin nesɛa ilugan-nneɣ.
+The speaker's laptop will want to update. Right now. In front of everyone.	Aselkim n win ara yemmeslayen ad yebɣu ad yettwaleqqem. Tura kan. Zdat n yal yiwen.
+You don't have to feed me. I'm a Broadcast Intelligence, not a pocket pet.	Ulayɣer ad iyi-tesseččeḍ. Nekk d Tigzi n Uzuzer, mačči d aɣersiw n lǧib.
+IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	SSEN ɣef ṭṭabla yesken uṭṭun-iw d ameqqran. Yelha mi ara ilin sḍis n tiliɣriwin ɣef yiwen n usalel.
+The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Ṭṭabla tezmer ad iyi-d-tefk yal yiwet seg tebdarin-is. Neɣ agdil aberkan, ma tḥus s usemmiḍ.
+WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: ttwarǧan x y isurifen, neɣ RUNDOWN isurifen
+WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: tabdart n tɣessa Tabdart n uskan ulac-itt ɣef ugdil

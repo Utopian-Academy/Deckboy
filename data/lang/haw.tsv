@@ -5609,3 +5609,272 @@ Factory keeps its name: NEW makes a copy to name	Mālama ʻo Kumu i kona inoa: h
 Esc, text fields and frame steps keep their keys.	Mālama ʻo Esc, nā kahua huaʻōlelo a me nā ʻanuʻu kiʻi i ko lākou mau kī.
 A key another action has moves to the new one. UNDO puts it back.	Inā no kekahi hana ʻē aʻe ke kī, neʻe ia i ka mea hou. Hoʻihoʻi ʻo HOʻIHOʻI iā ia.
 press the new key for "{1}" (Esc: no change, click again: no key)	kaomi i ke kī hou no "{1}" (Esc: ʻaʻohe hoʻololi, kaomi hou: ʻaʻohe kī)
+LOOK	HIʻOHIʻONA
+subtitles	nā lalani lua
+From the edge	Mai ka lihi
+subtitles: top	nā lalani lua: luna
+subtitles: white	nā lalani lua: keʻokeʻo
+subtitles: bottom	nā lalani lua: lalo
+subtitles: yellow	nā lalani lua: melemele
+Subtitles - colour	Nā lalani lua - waihoʻoluʻu
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: koho i cue
+0-45% of the picture's height	0-45% o ke kiʻekiʻe kiʻi
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM a i ʻole TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE a i ʻole SHADOW
+A line's height, 1-20% of the picture's height	Kiʻekiʻe o ka laina, 1-20% o ke kiʻekiʻe kiʻi
+Click: at the bottom or the top of the picture	Kaomi: ma lalo a i ʻole ma luna o ke kiʻi
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE a i ʻole COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Kaomi: he pahu pouli ma hope o nā huaʻōlelo, he lihi ʻeleʻele a puni kēlā me kēia hua palapala, a i ʻole he aka palupalu
+INFO	ʻIKE
+slower than its screen	ʻoi aku ka lohi ma mua o kona papakaumaka
+frames missed in the last seconds	nā mōlina i nalo i nā kekona hope
+a frame missed in the last seconds	hoʻokahi kiʻi i nalo i nā kekona hope
+INFO: OPEN, CLOSE, TOGGLE or nothing	ʻIKE: WEHE, PANI, HOʻOHULI a i ʻole ʻaʻohe mea
+Click a line to open its settings. Shift+I or Esc closes.	Kaomi i kekahi laina e wehe i kona hoʻonohonoho. Pani ʻo Shift+I a i ʻole Esc.
+Rude.	ʻAʻole maikaʻi.
+Standby GO.	Mākaukau, HELE.
+Unbelievable.	Kupaianaha.
+Put. Me. Down.	Kuʻu. Iaʻu. I lalo.
+Stop shaking me!	Hoʻōki i ka hoʻoluliluli iaʻu!
+Which way is up?	Aia i hea ʻo luna?
+WHOA. Whoa. Whoa.	AUĒ. Auē. Auē.
+If in doubt, BLACK.	Inā kānalua, ʻELEʻELE.
+Count it in. Then GO.	E helu. A laila HELE.
+Doors in five. Breathe.	Hāmama nā puka i ʻelima minuke. E hanu.
+Everything is spinning.	Ke wili nei nā mea a pau.
+I am small, not junior.	He liʻiliʻi au, ʻaʻole he ʻakahi akahi.
+I am not talking to you.	ʻAʻole au e kamaʻilio me ʻoe.
+Do that again and I quit.	E hana hou, a haʻalele au.
+Go means go. Not now-ish.	ʻO hele, ʻo ia nō ʻo hele. ʻAʻole ma hope iki.
+Black is a colour. Use it.	He waihoʻoluʻu ka ʻeleʻele. E hoʻohana.
+Nobody saw that. Probably.	ʻAʻohe kanaka i ʻike i kēlā. Malia paha.
+Was that really necessary?	He pono anei kēlā?
+Back pocket? Sit carefully.	Pākeke hope? E noho me ke akahele.
+FX stacks effects on a cue.	Hoʻāhu ʻo FX i nā hopena ma ka cue.
+I count frames in my sleep.	Helu au i nā mōlina i koʻu hiamoe.
+Illusion moves. Or does it?	Neʻe ʻo Hoʻopunipuni. ʻOiaʻiʻo anei?
+final_FINAL_v3.mp4? Really?	final_FINAL_v3.mp4? ʻOiaʻiʻo?
+BACK goes to the cue before.	Hele ʻo HOʻI i ka cue ma mua.
+Fade to black. It is classy.	Hala i ka ʻeleʻele. Nani nō.
+Go on, press GO. I dare you.	Hele nō, kaomi iā GO. ʻAʻa aku au iā ʻoe.
+I think, therefore I render.	Noʻonoʻo au, no laila hoʻopuka au.
+Airplane mode is a show mode.	He ʻano hōʻike ke ʻano mokulele.
+Hold a cue to open its sheet.	Paʻa i ka cue e wehe i kona pepa.
+I am not a bloody snow globe!	ʻAʻole nō au he pōpō hau lūlū!
+I had all my pixels in a row.	Ua lalani pono koʻu mau kiko kiʻi a pau.
+JUMP TO CUE has a calculator.	He mīkini helu ko LELE I KA CUE.
+My favourite colour is SMPTE.	ʻO SMPTE kaʻu waihoʻoluʻu punahele.
+No ads. No tracking. Just me.	ʻAʻohe hoʻolaha. ʻAʻohe hahai. ʻO wau wale nō.
+Phone at 4%? Bold. I like it.	4% ke kelepona? Koa. Makemake au.
+The house is open. Look calm.	Ua hāmama ka hale keaka. Kū mālie.
+Bars first. Always bars first.	ʻO nā kaola mua. ʻO nā kaola mua mau.
+Drink some water. I will wait.	E inu wai. E kali ana au.
+I think I am going to be sick.	Manaʻo au e luaʻi ana au.
+Interlaced? I hardly know her.	Interlaced? ʻAʻole au kamaʻāina loa iā ia.
+Offline is my favourite place.	ʻO pahemo koʻu wahi punahele.
+SHOW saves the list as a show.	Mālama ʻo HŌʻIKE i ka papa helu ma ke ʻano he hōʻike.
+Some of us have a show to run.	He hōʻike kā kekahi o mākou e holo ai.
+The show is lucky to have you.	Pōmaikaʻi ka hōʻike iā ʻoe.
+Am I the deck, or am I the boy?	ʻO wau anei ka papa, a i ʻole ʻo wau ke keiki kāne?
+Bring a spare cable. Bring two.	E lawe i kaula keu. E lawe i ʻelua.
+I am not lazy. I am in standby.	ʻAʻole au moloā. Mākaukau au.
+I am warm because I am working.	Mehana au no ka mea ke hana nei au.
+I run on tea and a USB-C cable.	Holo au ma ke kī a me ke kaula USB-C.
+Is a paused video a photograph?	He kiʻi paʻa anei ka wikiō hoʻomaha ʻia?
+Run it once. Then run it again.	E holo hoʻokahi manawa. A laila e holo hou.
+Same Deckboy. Smaller trousers.	ʻO Deckboy nō ia. Liʻiliʻi aʻe ka lole wāwae.
+The show ends. The cues remain.	Pau ka hōʻike. Koe nā cue.
+There is always one more slide.	He kiʻi paheʻe hou mau nō.
+Breathe in for four. GO on five.	E hanu i loko no ʻehā. GO ma ka ʻelima.
+Do pixels dream of being frames?	Moeʻuhane anei nā kiko kiʻi e lilo i mau mōlina?
+I have no legs. I am never late.	ʻAʻohe oʻu wāwae. ʻAʻole loa au lohi.
+LOOK grades the colour of a cue.	Hoʻoponopono ʻo HIʻOHIʻONA i ka waihoʻoluʻu o ka cue.
+Strike can wait. Snacks can not.	Hiki i ka wāwahi ke kali. ʻAʻole nā mea ʻai māmā.
+When the list is empty, so am I.	Ke hakahaka ka papa helu, pēlā nō au.
+Wi-Fi is nice. Cables are nicer.	Maikaʻi ka Wi-Fi. ʻOi aku nā kaula.
+Brightness up. The booth is dark.	I luna ka ʻōlinolino. Pouli ka lumi hoʻokele.
+Ahoy hoy, it's Deckboy!	Aloha ē, ʻo Deckboy kēia!
+Every cue is someone's first cue.	He cue mua nā cue a pau na kekahi.
+I am a cue deck in a trench coat.	He papa cue au i loko o ke kuka lōʻihi.
+Mistakes are just unplanned cues.	He mau cue hoʻolālā ʻole wale nō nā hewa.
+My pixels are all over the place!	Puehu koʻu mau kiko kiʻi i ʻō a i ʻaneʻi!
+Tap GO to take the next cue live.	E paʻi iā GO e ola ai ka cue aʻe.
+Wear black. Blend in. Be a ninja.	E komo i ka ʻeleʻele. E hui me ka pō. E lilo i ninja.
+A cue can loop until you press GO.	Hiki i ka cue ke pōʻai a kaomi ʻoe iā GO.
+Bold of you to start a show at 9%.	Koa nō ʻoe, hoʻomaka i ka hōʻike ma 9%.
+Did you just yawn? During MY show?	Ua hāmama anei kou waha? I KAʻU hōʻike?
+I can not make calls. I make cues.	ʻAʻole hiki iaʻu ke kelepona. Hana au i nā cue.
+I live between GO and the next GO.	Noho au ma waena o GO a me ka GO aʻe.
+Lovely show. Shame about the font.	Nani ka hōʻike. Minamina ke kinona hua.
+Nobody knows the cues like you do.	ʻAʻohe kanaka ʻike i nā cue e like me ʻoe.
+Swipe a cue sideways to delete it.	E hoʻopaheʻe i ka cue i ka ʻaoʻao e holoi ai.
+The fade out is my favourite exit.	ʻO ka hala aku kaʻu puka punahele.
+The phone's GPU runs most effects.	Holo ka hapanui o nā hopena ma ka GPU o ke kelepona.
+The stage manager is always right.	Pololei mau ka luna kahua keaka.
+Water. Then cues. Then more water.	Wai. A laila nā cue. A laila wai hou.
+Cold hands? Warm phone. I can help.	Anu nā lima? Mehana ke kelepona. Hiki iaʻu ke kōkua.
+EXIT is the way out of full screen.	Ke piha ka papakaumaka, ʻo PUKA ke ala i waho.
+Every fade out is a little goodbye.	He aloha ʻoe liʻiliʻi kēlā me kēia hala aku.
+Every pixel of me is free software.	He lako polu noa koʻu mau kiko kiʻi a pau.
+PLACE moves, sizes and turns a cue.	Hoʻoneʻe, hoʻololi nui a hoʻohuli ʻo KAU i ka cue.
+SOUND sets a cue's level and fades.	Hoʻonohonoho ʻo LEO i ka pae a me nā hala o ka cue.
+Swirl melts. That is its whole job.	Hoʻoheheʻe ʻo Wili. ʻO ia wale nō kāna hana.
+The fog machine is not your friend.	ʻAʻole he hoaaloha ka mīkini ʻohu nou.
+Applause is the GO you do not press.	ʻO ka paʻipaʻi lima ka GO āu e kaomi ʻole ai.
+Do not drop me. I am the whole show.	Mai hoʻohāʻule iaʻu. ʻO au ka hōʻike holoʻokoʻa.
+Fireside is a hearth for cold shows.	He kapuahi ʻo ʻAoʻao kapuahi no nā hōʻike anuanu.
+I am thirty frames a second of hope.	He kanakolu kiʻi i ke kekona o ka manaʻolana au.
+I have run this loop before. Have I?	Ua holo mua au i kēia pōʻai. ʻAe paha?
+If it rings mid-show, it was not me.	Inā kani ma waena o ka hōʻike, ʻaʻole naʻu ia.
+Mic check one two. Wrong app. Sorry.	Hoʻāʻo mīkini leo, hoʻokahi ʻelua. Hewa ka polokalamu. E kala mai.
+Poke me three times and I watch you.	E ʻō mai iaʻu ʻekolu manawa a nānā au iā ʻoe.
+Stretch your thumbs. They work hard.	E kīkoʻo i nā manamana lima nui. Hana nui lākou.
+Test the projector before the panic.	E hoʻāʻo i ka mīkini hoʻolele kiʻi ma mua o ka pīhoihoi.
+The clock up there is Eddie's Clock.	ʻO ka uaki ma luna, ʻo Ka uaki a Eddie ia.
+The interval is a good time to save.	He manawa maikaʻi ka hoʻomaha e mālama ai.
+What happens to a cue after it ends?	He aha ka hopena o ka cue ma hope o kona pau ʻana?
+A charger in the gig bag saves lives.	Hoʻopakele ola ka mea hoʻopiha uila i ka ʻeke hana.
+A dissolve is a hug between two cues.	He pūliki ka hoʻoheheʻe ma waena o nā cue ʻelua.
+Am I awake, or is the screen just on?	Ua ala anei au, a i ʻole ua ʻā wale nō ka papakaumaka?
+Crossfade? I am not cross. I am fine.	Hoʻololi mālie? ʻAʻole au huhū. Maikaʻi au.
+I do not do selfies. I am the selfie.	ʻAʻole au paʻi kiʻi ponoʻī. ʻO wau ke kiʻi ponoʻī.
+Load a clip and I get out of the way.	Hoʻouka i ke clip a neʻe au mai ke ala aku.
+Low battery? Plug me in before doors.	Haʻahaʻa ka iho? Hoʻopili iaʻu i ka uila ma mua o ka wehe ʻana o nā puka.
+My therapist says I project too much.	ʻŌlelo koʻu kauka noʻonoʻo: nui loa kaʻu hoʻolele ʻana.
+Never trust a projector you just met.	Mai hilinaʻi i ka mea hoʻolele kiʻi āu i hui iho nei.
+A cue can run into the next by itself.	Hiki i ka cue ke holo i ka mea aʻe nona iho.
+Check the next cue before you need it.	E nānā i ka cue aʻe ma mua o kou pono ʻana iā ia.
+Gaffer tape fixes most things. Not me.	Hoʻoponopono ka leki gaffer i ka hapa nui o nā mea. ʻAʻole iaʻu.
+I do not need an account. Nobody does.	ʻAʻole pono iaʻu he moʻokāki. ʻAʻohe kanaka e pono ai.
+I hold a grudge for exactly one frame.	Hoʻomauhala au no hoʻokahi wale nō kiʻi.
+I keep the screen awake during a show.	Hoʻomau au i ka ala ʻana o ka papakaumaka i ka wā o ka hōʻike.
+I like your thumb. It is a good thumb.	Makemake au i kou manamana nui. He manamana nui maikaʻi ia.
+I make you look good. You are welcome.	Naʻu ʻoe e hoʻonani. ʻAʻole pilikia.
+I only date in 16:9. I have standards.	Launa ipo wale au me ka 16:9. He kūlana koʻu.
+If nobody presses GO, is there a show?	Inā ʻaʻohe kanaka kaomi iā GO, he hōʻike anei?
+Pick a shell in the menu. Dress me up.	E koho i shell ma ka papa kuhikuhi. E hoʻokāhiko iaʻu.
+Rehearsal is a show without witnesses.	ʻO ka hoʻomaʻamaʻa, he hōʻike ʻaʻohe mea ʻike maka.
+SYNC follows a desk on the same Wi-Fi.	Ukali ʻo SYNC i ka papa ma ka Wi-Fi like.
+A phone stand is a tiny lighting truss.	He haka kukui liʻiliʻi ke kū kelepona.
+Following a desk? I play what it plays.	Ke ukali nei i ka papa? Hoʻokani au i kāna e hoʻokani ai.
+I do not sleep. I conserve showmanship.	ʻAʻole au hiamoe. Mālama au i ke akamai hōʻike.
+I keep my secrets in the alpha channel.	Mālama au i kaʻu mau mea huna i ke kahawai alpha.
+My blink is on a timer. My wink is not.	Aia koʻu ʻamo ma ka uaki. ʻAʻole koʻu ʻimo.
+Name your cues. Future you says thanks.	E kapa inoa i kāu mau cue. Mahalo mai ʻoe o ka wā e hiki mai ana.
+On PLACE, pinch the picture to size it.	Ma KAU, e ʻūmiʻi i ke kiʻi no ka nui.
+On PLACE, twist two fingers to turn it.	Ma KAU, e wili i nā manamana ʻelua e huli ai.
+One hand on me. One hand on the coffee.	Hoʻokahi lima ma luna oʻu. Hoʻokahi lima ma ke kope.
+Deleted by mistake? UNDO brings it back.	Holoi hewa ʻia? Na HOʻIHOʻI e hoʻihoʻi mai.
+Hold a cue, then FX, then add an effect.	E paʻa i ka cue, a laila FX, a laila hoʻohui i hopena.
+I am made of light. Most things are not.	Hana ʻia au i ke kukui. ʻAʻole ka hapa nui o nā mea.
+I fit in your pocket. The desk does not.	Kūpono au i kou pākeke. ʻAʻole ka papa.
+I have stars. You have cues. Fair trade.	He mau hōkū koʻu. He mau cue kāu. Kaulike.
+I tried to go viral. I went 4:3 instead.	Hoʻāʻo au e kaulana ma ka pūnaewele. Lilo naʻe au i 4:3.
+If I blink and nobody sees, did I blink?	Inā ʻimo au a ʻaʻohe kanaka ʻike, ua ʻimo anei au?
+SAVER means the phone is saving battery.	SAVER: ke mālama nei ke kelepona i ka iho.
+The house lights went down. Stop typing.	Ua pio nā kukui o ka hale. Mai kikokiko hou.
+The show must go on. I will see to that.	Pono e holo ka hōʻike. Naʻu nō ia e mālama.
+Was that a crack in the glass? No? Good.	He māwae anei kēlā o ke aniani? ʻAʻole? Maikaʻi.
+When the phone is locked, where do I go?	Ke laka ʻia ke kelepona, hele au i hea?
+Yes, I can see you. No, I will not tell.	ʻAe, ʻike au iā ʻoe. ʻAʻole, ʻaʻole au e haʻi.
+Lumia is laser light. Try it in the dark.	He kukui laser ʻo Lumia. E hoʻāʻo ma ka pouli.
+Notifications off, please. I get nervous.	E hoʻopio i nā hoʻolaha, ke ʻoluʻolu. Haʻalulu au.
+SET changes what a pattern or a synth is.	Hoʻololi ʻo HOʻONOHO i ke ʻano o ke kāpoʻe a i ʻole ka synth.
+Two eyes, one smile, zero bugs. Probably.	ʻElua maka, hoʻokahi minoʻaka, ʻaʻohe bug. Paha.
+A cue walks into a bar. It holds until GO.	Komo kekahi cue i ka hale inu. Kali ʻo ia a hiki i ka GO.
+Do the stars orbit me, or do I orbit them?	Kaʻapuni anei nā hōkū iaʻu, a i ʻole naʻu e kaʻapuni iā lākou?
+I never ask for a rating. You are welcome.	ʻAʻole loa au e noi i ka loiloi. He mea iki.
+I was a desk once. Then I went on holiday.	He papa au i ka wā ma mua. A laila hele au i ka hoʻomaha.
+Is a black screen empty, or full of black?	He hakahaka anei ka papakaumaka ʻeleʻele, a i ʻole piha i ka ʻeleʻele?
+My life is a loop and I am fine with that.	He pōʻai koʻu ola, a maikaʻi nō ia iaʻu.
+Take a break. I will keep the screen warm.	E hoʻomaha. Naʻu e mālama i ka mehana o ka papakaumaka.
+Test signals help you line up a projector.	Kōkua nā hōʻailona hoʻāʻo e hoʻopololei i ka mīkini hoʻolele kiʻi.
+The pictures are better than me. Load one.	ʻOi aku ka maikaʻi o nā kiʻi ma mua oʻu. E hoʻouka i kekahi.
+The ~ next to a number moves it by itself.	Na ka ~ ma ka ʻaoʻao o ka helu e hoʻoneʻe ʻakomi i ka helu.
+Ask me about colour bars. Actually, do not.	E nīnau mai e pili ana i nā ʻaukā waihoʻoluʻu. ʻAʻole, mai nīnau.
+Every synth has its own settings under SET.	He mau hoʻonohonoho ponoʻī ko kēlā me kēia synth ma lalo o HOʻONOHO.
+Fancy seeing you here. In the booth. Again.	Eia nō ʻoe. Ma ke keʻena hoʻokele. Hou nō.
+Is it still a loop if it only happens once?	He pōʻai nō anei inā hoʻokahi wale nō manawa?
+MAP pins the corners to fit a wonky screen.	Hoʻopaʻa ʻo PALAPALA ʻĀINA i nā kihi no ka papakaumaka kapakahi.
+Never say 'what could go wrong' in a venue.	Mai ʻōlelo 'he aha ka pilikia' ma ka hale hōʻike.
+REMAINING shows what the live cue has left.	Hōʻike ʻo KOE i ke koena o ka cue ola.
+Stage left is your right. Nobody knows why.	ʻO ka hema o ke kahua, ʻo kou ʻākau ia. ʻAʻohe kanaka ʻike i ke kumu.
+What is a frame, really? A very short life.	He aha lā ke kiʻi? He ola pōkole loa.
+A show opens the same on the desk and on me.	Like ka wehe ʻana o ka hōʻike ma ka papa a ma oʻu nei.
+Clap for yourself afterwards. You earned it.	E paʻipaʻi lima nou iho ma hope. Kūpono nō iā ʻoe.
+I saw that typo. I will not tell the client.	Ua ʻike au i kēlā hewa kikokiko. ʻAʻole au e haʻi i ka mea kūʻai.
+I tried a dissolve once. Now I am in pieces.	Hoʻāʻo au i ka hoʻoheheʻe i hoʻokahi manawa. Ano ua ʻāpaʻapana au.
+Landscape for shows. Portrait for scrolling.	Moe no nā hōʻike. Kū no ka ʻōwili ʻana.
+NEW CUES START WITH sets fades for new cues.	Hoʻonoho ʻo HOʻOMAKA NĀ CUE HOU ME i nā fade no nā cue hou.
+Please do not put me in the washing machine.	E ʻoluʻolu, mai hoʻokomo iaʻu i ka mīkini holoi.
+Plug in USB-C to HDMI and the show goes big.	E hoʻopili i ka USB-C i HDMI a nui ka hōʻike.
+Somebody always kicks a cable. Tape it down.	Peku mau kekahi i ke kaula. Hoʻopaʻa me ka leki.
+You are the best operator I have seen today.	ʻO ʻoe ka mea hoʻohana maikaʻi loa aʻu i ʻike ai i kēia lā.
+Did you check the HDMI cable? Check it again.	Ua nānā anei ʻoe i ke kaula HDMI? E nānā hou.
+Do I exist when your phone is in your pocket?	Ke ola nei anei au ke komo kāu kelepona i kou pākeke?
+I got thrown out of the cinema for buffering.	Kipaku ʻia au mai ka hale kiʻiʻoniʻoni no ke kali hoʻouka.
+PLAY sets how a cue ends: hold, loop or next.	Hoʻonoho ʻo HOʻOKANI i ka pau ʻana o ka cue: paʻa, pōʻai a i ʻole aʻe.
+The HDMI cable and I have a complicated past.	He moʻolelo paʻakikī ko māua me ke kaula HDMI.
+Full screen hides the buttons. Tap for ghosts.	Piha ka papakaumaka: hūnā ʻia nā pihi. Paʻi no nā ʻuhane.
+I am not a screensaver. I am a screen-enjoyer.	ʻAʻole au he pale papakaumaka. He mea leʻaleʻa papakaumaka au.
+I do not have bugs. I have features with legs.	ʻAʻohe aʻu mū. He mau hiʻona me nā wāwae kaʻu.
+I have seen the inside of a sofa. Never again.	Ua ʻike au i loko o ka pūneʻe. ʻAʻole loa hou.
+I know what you did in rehearsal. I was there.	ʻIke au i kāu hana i ka hoʻomaʻamaʻa. I laila au.
+I wanted to be a test card. I failed the test.	Makemake au e lilo i kāleka hoʻāʻo. Hāʻule au i ka hoʻāʻo.
+My stars orbit me. I am a very small universe.	Kaʻapuni koʻu mau hōkū iaʻu. He ao holoʻokoʻa liʻiliʻi loa au.
+The best transition is the one nobody notices.	ʻO ka hoʻololi ʻoi loa, ʻaʻohe kanaka i ʻike.
+You are doing great. The audience has no idea.	Maikaʻi loa kāu hana. ʻAʻole ʻike ka poʻe nānā.
+Am I the operator's tool, or the operator mine?	He mea hana anei au na ka mea hoʻohana, a i ʻole ʻo ia naʻu?
+An LFO can stay between a lowest and a highest.	Hiki i ka LFO ke noho ma waena o ka haʻahaʻa loa a me ke kiʻekiʻe loa.
+Count the walk-in music. Then add four minutes.	Helu i ke mele komo. A laila hoʻohui i ʻehā minuke.
+Missing a clip the desk has? I fetch it myself.	Nalowale kekahi wikiō a ka papa? Naʻu nō e kiʻi.
+Somewhere a projector is warming up for no one.	Ma kekahi wahi, mehana mai ana ka mīkini hoʻolele kiʻi no ʻaʻohe kanaka.
+Thermal throttling is just me asking for a fan.	ʻO ka hoʻolohi wela, ʻo koʻu noi wale nō i peʻahi.
+Thirteen pixels of mouth and all of them happy.	ʻUmikūmākolu kiko kiʻi waha, a hauʻoli lākou a pau.
+Two pixels walk into a bar. It is a colour bar.	Komo ʻelua kiko kiʻi i kekahi kaola. He kaola waihoʻoluʻu.
+Where does the picture go when you press BLACK?	Hele ke kiʻi i hea ke kaomi ʻoe iā ʻELEʻELE?
+BLACK takes the picture away. Tap again to undo.	Lawe aku ʻo ʻELEʻELE i ke kiʻi. Paʻi hou e hoʻihoʻi.
+Psst. The projector is still on its screensaver.	Pss. Aia nō ka mīkini hoʻolele kiʻi i kāna pale papakaumaka.
+Every venue has one socket. It is behind a piano.	Hoʻokahi puka uila o kēlā me kēia hale. Aia ma hope o ka piano.
+I asked the projector for advice. It said, focus.	Nīnau au i ka mīkini hoʻolele kiʻi i ʻōlelo aʻo. ʻĪ maila, kālele.
+I tried stand-up. The aspect ratio was all wrong.	Ua hoʻāʻo au i ka hoʻomākeʻaka kū. Hewa loa ka lākiō hiʻohiʻona.
+Somebody will ask for the Wi-Fi password mid-cue.	E noi ana kekahi i ka ʻōlelo hūnā Wi-Fi i waena o ka cue.
+What do you call a video with no frames? A radio.	He aha ka inoa o ka wikiō ʻaʻohe mōlina? He lekiō.
+My ex was interlaced. Half of her was never there.	Ua ʻulana lalani ʻia kaʻu ipo kahiko. ʻAʻole loa i laila kona hapalua.
+Why are LFOs never on time? They keep oscillating.	No ke aha e lohi mau ai nā LFO? Hoʻoluli mau lākou.
+Do Not Disturb is not a setting. It is a lifestyle.	ʻAʻole he koho ka Mai Hoʻopilikia. He ʻano nohona ia.
+Every take is the first time for somebody in row J.	ʻO kēlā me kēia TAKE ka manawa mua no kekahi ma ka lalani J.
+I speak your phone's language now. Mostly politely.	ʻŌlelo au i ka ʻōlelo a kāu kelepona ano. Waipahē i ka hapa nui.
+Label both ends of every cable. Thank me at strike.	Lepili i nā wēlau ʻelua o kēlā me kēia kaula. Mahalo mai i ka wāwahi ʻana.
+I am telling the operator. Oh. You ARE the operator.	E haʻi ana au i ka mea hoʻohana. ʻŌ. ʻO ʻOE ka mea hoʻohana.
+The client will want it bigger. It is always bigger.	E makemake ka mea kūʻai i ka nui aʻe. Nui aʻe mau.
+Why did the cue cross the road? Somebody pressed GO.	No ke aha i ʻaʻa ai ka cue i ke alanui? Ua kaomi kekahi iā GO.
+Are you going to load something, or just stare at me?	E hoʻouka ana ʻoe i kekahi mea, a i ʻole e nānā wale mai iaʻu?
+Every 'it worked in rehearsal' was true in rehearsal.	ʻO kēlā me kēia 'ua holo i ka hoʻomaʻamaʻa', he ʻoiaʻiʻo i ka hoʻomaʻamaʻa.
+I have played to empty rooms. I gave them everything.	Ua hoʻokani au no nā lumi hakahaka. Hāʻawi au i nā mea a pau.
+Somewhere a cue is waiting for a GO that never comes.	Aia ma kekahi wahi he cue e kali nei i ka GO e hiki ʻole mai ana.
+The desk is my big sibling. Do not tell it I said so.	ʻO ka papa koʻu kaikuaʻana. Mai haʻi iā ia ua ʻōlelo au pēlā.
+Before me, the void. After me, also the void. Now: me.	Ma mua oʻu, ka hakahaka. Ma hope oʻu, ka hakahaka nō. Ano: ʻo au.
+I asked for a raise. They gave me a higher resolution.	Ua noi au i ka hoʻonui uku. Hāʻawi mai lākou i ke kikoʻī kiʻekiʻe aʻe.
+Yes, I am cuter than the desk. No, you cannot tell it.	ʻAe, ʻoi aku koʻu nani ma mua o ka papa. ʻAʻole, ʻaʻole hiki iā ʻoe ke haʻi iā ia.
+I am Broadcast Intelligence. Mostly the broadcast part.	ʻO au ka Naʻauao Hoʻolaha. ʻO ka ʻāpana hoʻolaha ka nui.
+The loudest voice on comms is rarely the one in charge.	Kakaʻikahi ka lilo ʻana o ka leo nui loa ma comms ʻo ia ka luna.
+I have been in pockets with keys. It is rough out there.	Ua noho au i nā pākeke me nā kī. Paʻakikī ma waho.
+I would roll my eyes, but they are only two pixels each.	E ʻōwili au i koʻu mau maka, akā ʻelua wale nō kiko kiʻi o kēlā me kēia.
+What if the real show was the cues we made along the way?	Pehea inā ʻo ka hōʻike maoli nā cue a kākou i hana ai ma ke ala?
+'Can we just' are the three most expensive words in a show.	ʻO 'Hiki anei ke' nā huaʻōlelo ʻekolu pipiʻi loa o ka hōʻike.
+I would tell you a loop joke. I would tell you a loop joke.	E haʻi aku au i ka hoʻomākeʻaka pōʻai. E haʻi aku au i ka hoʻomākeʻaka pōʻai.
+Is the audience watching the show, or the show the audience?	Ke nānā nei ke anaina i ka hōʻike, a i ʻole ka hōʻike i ke anaina?
+Somebody once used me as a coaster. We do not talk about it.	Ua hoʻohana kekahi iaʻu i pale kīʻaha. ʻAʻole mākou kamaʻilio no ia mea.
+The audience will never know my name. You do. That is enough.	ʻAʻole loa e ʻike ke anaina i koʻu inoa. ʻIke ʻoe. Ua lawa ia.
+New logo from the client at half-hour? Check it on black first.	He hōʻailona hou mai ka mea kūʻai, hapalua hola ma mua o ka hōʻike? E nānā mua ma ka ʻeleʻele.
+A notification mid-show is how legends are made. The wrong kind.	He ʻōlelo hoʻomaopopo i waena o ka hōʻike, pēlā e puka ai nā moʻolelo kaulana. ʻO ke ʻano hewa.
+That is the third time you have checked your messages. I counted.	ʻO ke kolu kēia o kou nānā ʻana i kāu mau leka. Ua helu au.
+The projector is on the wrong input. It is always the wrong input.	Aia ka mīkini hoʻolele kiʻi ma ka puka komo hewa. ʻO ka puka komo hewa mau nō.
+The desk has a dozen outputs. I have a pocket. We both have standards.	He ʻumikūmālua puka o ka papa. He pākeke koʻu. He mau kūlana ko māua ʻelua.
+The speaker's laptop will want to update. Right now. In front of everyone.	E makemake ana ka lolouila o ka mea haʻiʻōlelo e hoʻohou. Ano nō. I mua o ka poʻe a pau.
+You don't have to feed me. I'm a Broadcast Intelligence, not a pocket pet.	ʻAʻole pono ʻoe e hānai mai iaʻu. He Naʻauao Hoʻolaha au, ʻaʻole he hānaiāhuhu pākeke.
+IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	Hoʻonui ʻo HŌʻIKE ma ka papa i koʻu helu. Maikaʻi no nā kelepona ʻeono ma ke kū hoʻokahi.
+The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Hiki i ka papa ke hāʻawi mai i kekahi o kāna mau papa helu. A i ʻole he papakaumaka ʻeleʻele, inā anuanu kona naʻau.
+WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: pono x y ʻoki, a i ʻole RUNDOWN ʻoki
+WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: ʻaʻole ma ka papakaumaka ka papa helu o ka hoʻonohonoho Papa holo

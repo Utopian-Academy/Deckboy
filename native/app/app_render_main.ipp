@@ -828,7 +828,7 @@
   void drawStartupMascot(const SDL_Rect& area, Uint64 nowMs,
                          const char* overrideTip = nullptr) {
     static const char* kTips[] = {
-      "Ahoy hoy! I am Deckboy.",
+      "Ahoy hoy, it's Deckboy!",
       "Press I to import a clip.",
       "Enter takes a cue live.",
       "S stops the live cue.",
@@ -2905,6 +2905,23 @@
         drawCenteredTextSafe(controlRenderer_, fontSmall_, motionLampRect_, "MOTION",
                              SDL_Color {255, 228, 160, 255});
       }
+      // INFO (app_info_panel.ipp): lit while open; RED while a line is red
+      // and the panel is closed (James 2026-12-02).
+      {
+        const int infoW = std::max(uiScaled(56), measuredTextWidth(fontSmall_, "INFO") + uiScaled(20));
+        warpBtnLeft -= infoW + uiScaled(4);
+        infoButtonRect_ = SDL_Rect {warpBtnLeft, hdrBtnY, infoW, hdrBtnH};
+        const bool red = !infoPanelOpen_ && infoWorstLevel(infoLines()) == InfoBad;
+        if (red) {
+          drawUIPanel(infoButtonRect_, SDL_Color {160, 40, 34, 255}, pal.deep, SDL_Color {240, 120, 110, 255});
+          drawCenteredTextSafe(controlRenderer_, fontSmall_, infoButtonRect_, "INFO", SDL_Color {255, 236, 230, 255});
+        } else {
+          drawUIPanel(infoButtonRect_, paletteToggleFill(infoPanelOpen_), pal.deep, pal.light);
+          drawCenteredTextSafe(controlRenderer_, fontSmall_, infoButtonRect_, "INFO", paletteToggleInk(infoPanelOpen_));
+        }
+        quickButtons_.push_back({infoButtonRect_, QuickAction::InfoToggle,
+                                 red ? "Something will fail the show: open INFO" : "Picture, outputs and control at a glance (Shift+I)"});
+      }
       int telemetryRightLimit = std::max(badgeX, warpBtnLeft - kProgramLabelMinW - hdrPad);
       int availableTelemetryW = std::max(0, telemetryRightLimit - badgeX);
       int telemetryCount = 0;
@@ -3260,6 +3277,15 @@
       // The raw decoder frame has no mask in it; the composite tap does.
       if (!controlPreviewIsComposite_ && activeCue) {
         drawMonitorCueMaskCover(previewDeck, *activeCue, incoming);
+        // Nor its subtitles: the composite tap has them, the raw frame does
+        // not, so with no output on the monitor drew none.
+        if (activeCue->subtitleEnabled && (!activeCue->subtitlePath.empty() || !activeCue->subtitleStreamId.empty())) {
+          const MediaEngine* subEngine = mediaEngineForDeck(previewDeck);
+          const SDL_Rect pic = cuePlacementFor(activeCue, controlPreviewTexW_, controlPreviewTexH_, incoming,
+                                               previewRasterW).destination;
+          drawCueSubtitles(controlRenderer_, *activeCue, pic, incoming, subEngine ? subEngine->position() : 0.0,
+                           subEngine ? static_cast<float>(subEngine->currentVisualFadeGain()) : 1.0f);
+        }
       }
       if (previewTransition) {
         renderPreviewTransition(previewDeck, inner, previewRasterW);
@@ -3367,6 +3393,9 @@
                    SDL_Rect {programMonitorRect.x + 16, programMonitorRect.y + programMonitorRect.h / 2 - 10, programMonitorRect.w - 32, 20},
                    activeCue->name, pal.deep);
     }
+
+    // INFO over the monitor (app_info_panel.ipp), the picture dimmed under it.
+    drawInfoPanel(warpMonitorInner_);
 
     // THE SCOPES GO OVER THE PICTURE, after it, in this frame's monitor rect.
     // Drawn up beside the header they used last frame's rect and the picture
@@ -7042,6 +7071,39 @@
           cpY, "captions",
           has ? what + (selectedCue->subtitleEnabled ? "  (on)" : "  (off)") : what,
           QuickAction::CaptionsToggle, "Click to show or hide this cue's captions");
+        // LOOK (James 2026-12-02, board XpuKJjxtGDk7zCrwaXpwp9): sizes are a
+        // share of the PICTURE's height, and the words go with the picture.
+        if (has) {
+          const SDL_Rect head {ix.ctrl.x + ix.inset, cpY, ix.ctrlW - ix.inset * 2, ix.rowH};
+          drawTextSafe(controlRenderer_, fontSmall_, head, "LOOK", pal.fgSoft);
+          cpY += kInspectorRowStep;
+          auto numberRow = [&](const char* key, NumericParam id, const char* tip) {
+            double value = 0.0;
+            readNumericParam(*selectedCue, id, value);
+            char text[24];
+            std::snprintf(text, sizeof(text), "%.1f%%", value);
+            cpY += inspDrawQuickRow(ix, cpY, key, QuickAction::NumericParamDec, text, QuickAction::NumericParamInc,
+                                    QuickAction::ToggleLoop, false, false, tip, true, QuickAction::EditNumericParam,
+                                    static_cast<int>(id));
+            cpY += kInspectorRowStep;
+            const auto lfo = selectedCue->paramLfo.find(static_cast<int>(id));
+            if (lfo != selectedCue->paramLfo.end() && lfo->second.on) {
+              cpY = inspDrawLfoRowFor(ix, cpY, lfo->second, kParamLfoPackBase + static_cast<int>(id));
+            }
+          };
+          numberRow("size", NumericParam::SubtitleSize, "A line's height, as a share of the picture's height");
+          drawChoiceRow(cpY, "place", selectedCue->subtitlePlace == 1 ? "TOP" : "BOTTOM",
+                        QuickAction::SubtitlePlaceCycle, "Click: at the bottom or the top of the picture");
+          cpY += kInspectorRowStep;
+          numberRow("from the edge", NumericParam::SubtitleEdge,
+                    "How far from that edge, as a share of the picture's height");
+          static const char* kStyles[3] = {"BOX", "OUTLINE", "SHADOW"};
+          drawChoiceRow(cpY, "style", kStyles[std::clamp(selectedCue->subtitleStyle, 0, 2)],
+                        QuickAction::SubtitleStyleCycle,
+                        "Click: a dark box behind the words, a black edge round each letter, or a soft shadow");
+          cpY += kInspectorRowStep;
+          cpY = inspDrawSubtitleColourRow(ix, cpY, selectedCue->subtitleColour);
+        }
         const auto& model = deckboy::captioning::modelChoice(project_.captionsModel);
         drawChoiceRow(cpY, "language", model.label, QuickAction::CaptionsModelCycle,
                       "Which speech model makes the captions: English, any language, or the "

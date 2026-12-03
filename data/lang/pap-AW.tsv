@@ -5616,3 +5616,270 @@ Factory keeps its name: NEW makes a copy to name	Fabrica ta keda cu su nomber: N
 Esc, text fields and frame steps keep their keys.	Esc, campo di texto i paso di imagen ta keda cu nan tecla.
 A key another action has moves to the new one. UNDO puts it back.	Un tecla cu otro accion tin ta pasa pa e nobo. DESHACI ta pon'é bek.
 press the new key for "{1}" (Esc: no change, click again: no key)	primi e tecla nobo pa "{1}" (Esc: sin cambio, click atrobe: sin tecla)
+subtitles	subtitulonan
+From the edge	Di e rand
+subtitles: top	subtitulonan: ariba
+subtitles: white	subtitulonan: blanco
+subtitles: bottom	subtitulonan: abou
+subtitles: yellow	subtitulonan: geel
+Subtitles - colour	Subtitulonan - color
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: scogi un cue
+0-45% of the picture's height	0-45% di haltura di e imagen
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM of TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE of SHADOW
+A line's height, 1-20% of the picture's height	Haltura di un liña, 1-20% di haltura di e imagen
+Click: at the bottom or the top of the picture	Click: na parti abou of ariba di e imagen
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE of COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Click: un caha scuro tras di e palabranan, un rand preto rond di cada letter, of un sombra suave
+slower than its screen	mas lento cu su pantaya
+frames missed in the last seconds	frame-nan perdi den e ultimo secondenan
+a frame missed in the last seconds	un imagen perdi den e ultimo secondenan
+INFO: OPEN, CLOSE, TOGGLE or nothing	INFO: HABRI, SERA, CAMBIA of nada
+Click a line to open its settings. Shift+I or Esc closes.	Clic riba un liña pa habri su configuracion. Shift+I of Esc ta sera.
+Rude.	Malcria.
+Standby GO.	Wardando GO.
+Unbelievable.	Increibel.
+Put. Me. Down.	Pone. Mi. Abou.
+Stop shaking me!	Stop di sacudi mi!
+Which way is up?	Cua direccion ta ariba?
+WHOA. Whoa. Whoa.	WO. Wo. Wo.
+If in doubt, BLACK.	Si bo ta duda, PRETO.
+Count it in. Then GO.	Conta promé. Despues GO.
+Doors in five. Breathe.	Porta ta habri den cinco minuut. Hala rosea.
+Everything is spinning.	Tur cos ta girando.
+I am small, not junior.	Mi ta chikito, no junior.
+I am not talking to you.	Mi no ta papia cu bo.
+Do that again and I quit.	Hasi esei un biaha mas y mi ta stop.
+Go means go. Not now-ish.	Go ta nifica go. No mas o menos awor.
+Black is a colour. Use it.	Preto ta un color. Us'e.
+Nobody saw that. Probably.	Ningun hende no a mira esei. Probablemente.
+Was that really necessary?	Esei tabata necesario di berdad?
+Back pocket? Sit carefully.	Saco patras? Sinta cu cuidao.
+FX stacks effects on a cue.	FX ta stapel efecto riba un cue.
+I count frames in my sleep.	Mi ta conta frame-nan den mi soño.
+Illusion moves. Or does it?	Ilusion ta move. Of no?
+final_FINAL_v3.mp4? Really?	final_FINAL_v3.mp4? Di berdad?
+BACK goes to the cue before.	BEK ta bai na e cue anterior.
+Fade to black. It is classy.	Fade pa preto. Esei tin clase.
+Ahoy hoy, it's Deckboy!	Ahoy hoy, ta Deckboy!
+Go on, press GO. I dare you.	Ban, primi GO. Mi ta desafia bo.
+I think, therefore I render.	Mi ta pensa, pesey mi ta renderisa.
+Airplane mode is a show mode.	Modo avion ta un modo di show.
+Hold a cue to open its sheet.	Tene un cue pa habri su hoja.
+I am not a bloody snow globe!	Mi no ta un bol di sneeuw, caramba!
+I had all my pixels in a row.	Mi tabatin tur mi pixelnan den un rij.
+JUMP TO CUE has a calculator.	BULA PA CUE tin un calculator.
+My favourite colour is SMPTE.	Mi color faborito ta SMPTE.
+No ads. No tracking. Just me.	No tin propaganda. No tin seguimento. Ami so.
+Phone at 4%? Bold. I like it.	Telefon na 4%? Brabo. Mi ta gusta esey.
+The house is open. Look calm.	E sala ta habri. Mustra trankil.
+Bars first. Always bars first.	Barra prome. Semper barra prome.
+Drink some water. I will wait.	Bebe un poco awa. Mi ta warda.
+I think I am going to be sick.	Mi ta kere mi ta bay bira malo.
+Interlaced? I hardly know her.	Interlaced? Apenas mi conoce e.
+Offline is my favourite place.	Desconecta ta mi lugar faborito.
+SHOW saves the list as a show.	SHOW ta warda e lista como un show.
+Some of us have a show to run.	Algun di nos tin un show pa controla.
+The show is lucky to have you.	E show tin suerte cu e tin bo.
+Am I the deck, or am I the boy?	Mi ta e deck, of mi ta e boy?
+Bring a spare cable. Bring two.	Trece un cabel di reserva. Trece dos.
+I am not lazy. I am in standby.	Mi no ta floho. Mi ta wardando.
+I am warm because I am working.	Mi ta cayente pasobra mi ta trahando.
+I run on tea and a USB-C cable.	Mi ta core riba te y un cabel USB-C.
+Is a paused video a photograph?	Un video pousa ta un potret?
+Run it once. Then run it again.	Core e un biaha. Despues core e atrobe.
+Same Deckboy. Smaller trousers.	E mes Deckboy. Carson mas chikito.
+The show ends. The cues remain.	E show ta caba. E cuenan ta keda.
+There is always one more slide.	Semper tin un slide mas.
+Breathe in for four. GO on five.	Hala rosea te cuater. GO na cinco.
+Do pixels dream of being frames?	Pixelnan ta soña di bira frame-nan?
+I have no legs. I am never late.	Mi no tin pia. Nunca mi ta laat.
+LOOK grades the colour of a cue.	LOOK ta corigi e color di un cue.
+Strike can wait. Snacks can not.	Desmontahe por warda. Snacknan no por.
+When the list is empty, so am I.	Ora e lista ta bashi, ami tambe.
+Wi-Fi is nice. Cables are nicer.	Wi-Fi ta bon. Cabelnan ta mihor.
+Brightness up. The booth is dark.	Subi e claridad. E cabina ta scuro.
+Every cue is someone's first cue.	Cada cue ta e prome cue di un hende.
+I am a cue deck in a trench coat.	Mi ta un deck di cue den un regenjas.
+Mistakes are just unplanned cues.	Erornan ta djis cue no plania.
+My pixels are all over the place!	Mi pixelnan ta tur caminda!
+Tap GO to take the next cue live.	Tok GO pa pone e siguiente cue bibu.
+Wear black. Blend in. Be a ninja.	Bisti preto. Mescla cu scuro. Sea un ninja.
+A cue can loop until you press GO.	Un cue por ripiti te ora bo primi GO.
+Bold of you to start a show at 9%.	Bo tin curashi di cuminsa un show cu 9%.
+Did you just yawn? During MY show?	Bo a caba di hap? Durante MI show?
+I can not make calls. I make cues.	Mi no por yama. Mi ta hasi cue.
+I live between GO and the next GO.	Mi ta biba entre GO y e siguiente GO.
+Lovely show. Shame about the font.	Bunita show. Lastima di e tipo di letra.
+Nobody knows the cues like you do.	Ningun hende conoce e cuenan manera bo.
+Swipe a cue sideways to delete it.	Swipe un cue di banda pa kita.
+The fade out is my favourite exit.	E fade afo ta mi salida favorito.
+The phone's GPU runs most effects.	E GPU di e telefon ta core mayoria di efectonan.
+The stage manager is always right.	E stage manager semper tin rason.
+Water. Then cues. Then more water.	Awa. Despues cue. Despues mas awa.
+Cold hands? Warm phone. I can help.	Man friu? Telefon cayente. Mi por yuda.
+EXIT is the way out of full screen.	SALI ta e salida for di pantaya completo.
+Every fade out is a little goodbye.	Cada fade afo ta un ayo chikito.
+Every pixel of me is free software.	Cada pixel di mi ta software liber.
+PLACE moves, sizes and turns a cue.	PON ta move, cambia tamaño y draai un cue.
+SOUND sets a cue's level and fades.	ZONIDO ta pone e nivel y fade-nan di un cue.
+Swirl melts. That is its whole job.	Remolino ta smelt. Esey ta su unico trabou.
+The fog machine is not your friend.	E mashin di neblina no ta bo amigo.
+Applause is the GO you do not press.	Aplauso ta e GO cu bo no ta primi.
+Do not drop me. I am the whole show.	No laga mi cay. Mi ta henter e show.
+Fireside is a hearth for cold shows.	Canto di candela ta un fogon pa show friu.
+I am thirty frames a second of hope.	Mi ta trinta imagen pa segundo di speransa.
+I have run this loop before. Have I?	Mi a core e ripiti aki caba. Of no?
+If it rings mid-show, it was not me.	Si algo rinchi mei-mei di e show, no tabata mi.
+Mic check one two. Wrong app. Sorry.	Test di microfon un dos. App robes. Sorry.
+Poke me three times and I watch you.	Hinca mi tres biaha y mi ta wak bo.
+Stretch your thumbs. They work hard.	Rek bo dede grandinan. Nan ta traha duro.
+Test the projector before the panic.	Test e projector prome cu e panico.
+The clock up there is Eddie's Clock.	E oloshi ey ariba ta Orloshi di Eddie.
+The interval is a good time to save.	E pauza ta un bon momento pa warda.
+What happens to a cue after it ends?	Kico ta pasa cu un cue despues cu e caba?
+A charger in the gig bag saves lives.	Un charger den e tas di show ta salba bida.
+A dissolve is a hug between two cues.	Un disolve ta un braza entre dos cue.
+Am I awake, or is the screen just on?	Mi ta lanta, of ta e pantaya so ta cendi?
+Crossfade? I am not cross. I am fine.	Crossfade? Mi no ta rabia. Mi ta bon.
+I do not do selfies. I am the selfie.	Mi no ta saca selfie. Ami ta e selfie.
+Load a clip and I get out of the way.	Carga un clip y mi ta kita for di caminda.
+Low battery? Plug me in before doors.	Bateria abou? Conecta mi prome cu e portanan habri.
+My therapist says I project too much.	Mi terapista ta bisa cu mi ta proyecta di mas.
+Never trust a projector you just met.	Nunca confia un projector cu bo a caba di conoce.
+A cue can run into the next by itself.	Un cue por sigui den esun siguiente su mes.
+Check the next cue before you need it.	Check e siguiente cue prome cu bo tin mester di dje.
+Gaffer tape fixes most things. Not me.	Cinta gaffer ta drecha casi tur cos. Ami no.
+I do not need an account. Nobody does.	Mi no tin mester di cuenta. Ningun hende tin.
+I hold a grudge for exactly one frame.	Mi ta keda rabia exactamente un imagen.
+I keep the screen awake during a show.	Mi ta tene e pantaya cendi durante un show.
+I like your thumb. It is a good thumb.	Mi gusta bo dede gordo. E ta un bon dede.
+I make you look good. You are welcome.	Mi ta laga bo luci bon. Di nada.
+I only date in 16:9. I have standards.	Mi ta sali so cu 16:9. Mi tin mi standard.
+If nobody presses GO, is there a show?	Si ningun hende primi GO, tin show?
+Pick a shell in the menu. Dress me up.	Cohe un consola den e menu. Bisti mi bunita.
+Rehearsal is a show without witnesses.	Ensayo ta un show sin testigo.
+SYNC follows a desk on the same Wi-Fi.	SYNC ta sigui un mesa riba e mesun Wi-Fi.
+A phone stand is a tiny lighting truss.	Un stand di telefon ta un truss di luz chikito.
+Following a desk? I play what it plays.	Siguiendo un mesa? Mi ta toca loke e ta toca.
+I do not sleep. I conserve showmanship.	Mi no ta drumi. Mi ta spaar mi talento di show.
+I keep my secrets in the alpha channel.	Mi ta warda mi secretonan den e canal alfa.
+My blink is on a timer. My wink is not.	Mi pestañeo tin cronometro. Mi guiño no.
+Name your cues. Future you says thanks.	Duna bo cuenan nomber. Bo mes di mañan ta bisa danki.
+On PLACE, pinch the picture to size it.	Riba PON, primi e portret pa cambia su tamaño.
+On PLACE, twist two fingers to turn it.	Riba PON, torci dos dede pa gira e.
+One hand on me. One hand on the coffee.	Un man riba mi. Un man riba e koffie.
+Deleted by mistake? UNDO brings it back.	Kita pa eror? DESHACI ta trece e bek.
+Hold a cue, then FX, then add an effect.	Tene un cue, despues FX, despues agrega un efecto.
+I am made of light. Most things are not.	Mi ta traha di luz. Mayoria cos no.
+I fit in your pocket. The desk does not.	Mi ta pas den bo saco. E mesa no.
+I have stars. You have cues. Fair trade.	Mi tin streanan. Bo tin cuenan. Trato husto.
+I tried to go viral. I went 4:3 instead.	Mi a purba bira viral. Mi a bira 4:3 na su luga.
+If I blink and nobody sees, did I blink?	Si mi cera wowo y ningun hende no mira, mi a cera wowo?
+SAVER means the phone is saving battery.	SPAAR ta nifica cu e telefon ta spaar bateria.
+The house lights went down. Stop typing.	E luznan di sala a paga. Stop di type.
+The show must go on. I will see to that.	E show mester sigui. Mi ta percura pa esey.
+Was that a crack in the glass? No? Good.	Esey tabata un krak den e glas? No? Bon.
+When the phone is locked, where do I go?	Ora e telefon ta lock, unda mi ta bay?
+Yes, I can see you. No, I will not tell.	Si, mi por mira bo. No, mi no ta bay conta.
+Lumia is laser light. Try it in the dark.	Lumia ta luz di laser. Purba e den scuro.
+Notifications off, please. I get nervous.	Paga notificacion, por fabor. Mi ta bira nervioso.
+SET changes what a pattern or a synth is.	PONE ta cambia loke un patron of un sintetisador ta.
+Two eyes, one smile, zero bugs. Probably.	Dos wowo, un sonrisa, zero bug. Probablemente.
+A cue walks into a bar. It holds until GO.	Un cue ta drenta un bar. E ta wanta te GO.
+Do the stars orbit me, or do I orbit them?	E streanan ta draai rond di mi, of mi ta draai rond di nan?
+I never ask for a rating. You are welcome.	Mi nunca ta pidi un puntuacion. Di nada.
+I was a desk once. Then I went on holiday.	Un tempo mi tabata un mesa. Despues mi a bay vakantie.
+Is a black screen empty, or full of black?	Un pantaya preto ta bashi, of yen di preto?
+My life is a loop and I am fine with that.	Mi bida ta ripiti y mi ta bon cu esey.
+Take a break. I will keep the screen warm.	Tuma un pausa. Mi ta tene e pantaya cayente.
+Test signals help you line up a projector.	Señalnan di prueba ta yuda bo alinia un proyector.
+The pictures are better than me. Load one.	E portretnan ta mihor cu mi. Carga un.
+The ~ next to a number moves it by itself.	E ~ banda di un number ta laga e move su mes.
+Ask me about colour bars. Actually, do not.	Puntra mi tocante barranan di color. En realidad, mihor no.
+Every synth has its own settings under SET.	Cada sintetisador tin su mes configuracion bou di PONE.
+Fancy seeing you here. In the booth. Again.	Ki sorpresa mira bo aki. Den e cabina. Atrobe.
+Is it still a loop if it only happens once?	Ainda e ta ripiti si e ta pasa un biaha so?
+MAP pins the corners to fit a wonky screen.	MAPA ta fiha e hukinan pa pas riba un pantaya scheef.
+Never say 'what could go wrong' in a venue.	Nunca bisa 'kico por bay malo' den un sala.
+REMAINING shows what the live cue has left.	FALTA ta mustra cuanto e cue bibu tin ainda.
+Stage left is your right. Nobody knows why.	Robes riba stage ta bo drechi. Ningun hende no sa pakico.
+What is a frame, really? A very short life.	Kico un imagen ta, realmente? Un bida masha cortico.
+A show opens the same on the desk and on me.	Un show ta habri mescos riba e mesa y riba mi.
+Clap for yourself afterwards. You earned it.	Aplaudi pa bo mes despues. Bo ta merece esey.
+I saw that typo. I will not tell the client.	Mi a mira e typo ey. Mi no ta bay bisa e cliente.
+I tried a dissolve once. Now I am in pieces.	Un biaha mi a purba un disolve. Awor mi ta na pida pida.
+Landscape for shows. Portrait for scrolling.	Horizontal pa show. Vertical pa scroll.
+NEW CUES START WITH sets fades for new cues.	CUENAN NOBO TA CUMINSA CU ta pone fade pa cuenan nobo.
+Please do not put me in the washing machine.	Por fabor no pone mi den e mashin di laba.
+Plug in USB-C to HDMI and the show goes big.	Conecta USB-C na HDMI y e show ta bira grandi.
+Somebody always kicks a cable. Tape it down.	Semper tin un hende ta scop un cabel. Peg'e cu cinta.
+You are the best operator I have seen today.	Bo ta e miho operado cu mi a mira awe.
+Did you check the HDMI cable? Check it again.	Bo a controla e cabel HDMI? Control'e atrobe.
+Do I exist when your phone is in your pocket?	Mi ta existi ora bo telefon ta den bo saco?
+I got thrown out of the cinema for buffering.	Nan a tira mi for di cine pa buffering.
+PLAY sets how a cue ends: hold, loop or next.	TOCA ta pone con un cue ta caba: tene, ripiti of siguiente.
+The HDMI cable and I have a complicated past.	E cabel HDMI y ami tin un pasado complica.
+Full screen hides the buttons. Tap for ghosts.	Pantaya completo ta sconde e botonnan. Tok pa spirito.
+I am not a screensaver. I am a screen-enjoyer.	Mi no ta un screensaver. Mi ta un gosado di pantaya.
+I do not have bugs. I have features with legs.	Mi no tin bug. Mi tin funcion cu pia.
+I have seen the inside of a sofa. Never again.	Mi a mira paden di un sofa. Nunca mas.
+I know what you did in rehearsal. I was there.	Mi sa kico bo a hasi den ensayo. Mi tabata ey.
+I wanted to be a test card. I failed the test.	Mi kier a bira un karta di prueba. Mi a faya e prueba.
+My stars orbit me. I am a very small universe.	Mi streanan ta draai rond di mi. Mi ta un universo masha chikito.
+The best transition is the one nobody notices.	E miho transicion ta esun cu ningun hende ta ripara.
+You are doing great. The audience has no idea.	Bo ta hasi'e masha bon. E publico no tin idea.
+Am I the operator's tool, or the operator mine?	Mi ta e herment di e operado, of e operado ta di mi?
+An LFO can stay between a lowest and a highest.	Un LFO por keda entre un minimo y un maximo.
+Count the walk-in music. Then add four minutes.	Conta e musica di entrada. Despues agrega cuater minuut.
+Missing a clip the desk has? I fetch it myself.	Ta falta un clip cu e mesa tin? Mi mes ta busk'e.
+Somewhere a projector is warming up for no one.	Na un luga un projector ta keinta pa ningun hende.
+Thermal throttling is just me asking for a fan.	Thermal throttling ta djis ami ta pidi un fan.
+Thirteen pixels of mouth and all of them happy.	Diestres pixel di boca y tur ta contento.
+Two pixels walk into a bar. It is a colour bar.	Dos pixel ta drenta un bar. Ta un barra di color.
+Where does the picture go when you press BLACK?	Unda e portret ta bai ora bo primi PRETO?
+BLACK takes the picture away. Tap again to undo.	PRETO ta kita e portret. Tok atrobe pa deshaci.
+Psst. The projector is still on its screensaver.	Psst. E projector ta riba su screensaver ainda.
+Every venue has one socket. It is behind a piano.	Cada local tin un stopcontact. E ta patras di un piano.
+I asked the projector for advice. It said, focus.	Mi a pidi e projector conseho. El a bisa: enfoke.
+I tried stand-up. The aspect ratio was all wrong.	Mi a purba stand-up. E proporcion tabata completamente robes.
+Somebody will ask for the Wi-Fi password mid-cue.	Un hende lo puntra pa e password di Wi-Fi meimei di un cue.
+What do you call a video with no frames? A radio.	Con bo ta yama un video sin frame-nan? Radiofonia.
+My ex was interlaced. Half of her was never there.	Mi ex tabata interlaced. Mitar di dje nunca tabata ey.
+Why are LFOs never on time? They keep oscillating.	Pakico LFO nunca ta na ora? Nan ta keda oscila.
+Do Not Disturb is not a setting. It is a lifestyle.	No Molestia no ta un setting. Ta un estilo di bida.
+Every take is the first time for somebody in row J.	Cada take ta e prome biaha pa un hende den rij J.
+I speak your phone's language now. Mostly politely.	Awor mi ta papia e idioma di bo telefon. Mayoria biaha cu educacion.
+Label both ends of every cable. Thank me at strike.	Pone label na tur dos punta di cada cabel. Gradici mi ora di desmonta.
+I am telling the operator. Oh. You ARE the operator.	Mi ta bai bisa e operado. Oh. Bo TA e operado.
+The client will want it bigger. It is always bigger.	E cliente lo kier e mas grandi. Semper ta mas grandi.
+Why did the cue cross the road? Somebody pressed GO.	Dikon e cue a cruza caminda? Un hende a primi GO.
+Are you going to load something, or just stare at me?	Bo ta bay carga algo, of djis keda mira mi?
+Every 'it worked in rehearsal' was true in rehearsal.	Tur 'e tabata funciona den ensayo' tabata berdad den ensayo.
+I have played to empty rooms. I gave them everything.	Mi a toca pa sala bashi. Mi a duna nan tur cos.
+Somewhere a cue is waiting for a GO that never comes.	Un caminda un cue ta warda un GO cu nunca ta yega.
+The desk is my big sibling. Do not tell it I said so.	E mesa ta mi ruman grandi. No bis'e cu mi a bisa esaki.
+Before me, the void. After me, also the void. Now: me.	Prome cu mi, e vacio. Despues di mi, tambe e vacio. Awor: ami.
+I asked for a raise. They gave me a higher resolution.	Mi a pidi un aumento. Nan a duna mi un resolucion mas halto.
+Yes, I am cuter than the desk. No, you cannot tell it.	Si, mi ta mas dushi cu e mesa. No, bo no por bis'e.
+I am Broadcast Intelligence. Mostly the broadcast part.	Mi ta Inteligencia di Transmision. Mas tanto e parti di transmision.
+The loudest voice on comms is rarely the one in charge.	E voz di mas duro riba intercom ta poco biaha esun na mando.
+I have been in pockets with keys. It is rough out there.	Mi a yega di ta den saco hunto cu yabi. Ta duro ey pafo.
+I would roll my eyes, but they are only two pixels each.	Lo mi a rol mi wowonan, pero nan ta dos pixel so cada un.
+What if the real show was the cues we made along the way?	Y si e berdadero show tabata e cuenan cu nos a traha na caminda?
+'Can we just' are the three most expensive words in a show.	'Nos por djis' ta e tres palabranan mas caro den un show.
+I would tell you a loop joke. I would tell you a loop joke.	Lo mi a conta bo un chiste di ripiti. Lo mi a conta bo un chiste di ripiti.
+Is the audience watching the show, or the show the audience?	E publico ta mira e show, of e show ta mira e publico?
+Somebody once used me as a coaster. We do not talk about it.	Un hende a yega di pone su glas riba mi. Nos no ta papia di esey.
+The audience will never know my name. You do. That is enough.	E publico nunca lo sa mi nomber. Abo si. Esey ta basta.
+New logo from the client at half-hour? Check it on black first.	Logo nobo di e cliente mei ora prome cu e show? Check e prome riba preto.
+A notification mid-show is how legends are made. The wrong kind.	Un notificacion meimei di show: asina leyenda ta nace. Di e tipo robes.
+That is the third time you have checked your messages. I counted.	Esaki ta di tres biaha cu bo ta check bo mensahenan. Mi a conta.
+The projector is on the wrong input. It is always the wrong input.	E proyektor ta riba e entrada robes. Semper ta e entrada robes.
+The desk has a dozen outputs. I have a pocket. We both have standards.	E mesa tin diesdos salida. Ami tin un saco. Nos tur dos tin standard.
+The speaker's laptop will want to update. Right now. In front of everyone.	E laptop di e orador lo kier update. Awor mesora. Dilanti tur hende.
+You don't have to feed me. I'm a Broadcast Intelligence, not a pocket pet.	Bo no mester duna mi cuminda. Mi ta un Inteligencia di Transmision, no un mascota di saco.
+IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	IDENTIFICA riba e mesa ta mustra mi number grandi. Util cu seis telefon riba un stand.
+The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	E mesa por duna mi cualkier di su playlistnan. Of un pantaya preto, si e ta sinti su mes friu.
+WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: ta spera x y paso, of RUNDOWN paso
+WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: e lista di e distribucion Orden di show no ta riba pantaya

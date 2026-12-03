@@ -5658,3 +5658,273 @@ Factory keeps its name: NEW makes a copy to name	يحتفظ Factory باسمه: 
 Esc, text fields and frame steps keep their keys.	Esc وحقول النص وخطوات الإطار تحتفظ بمفاتيحها.
 A key another action has moves to the new one. UNDO puts it back.	مفتاح يستخدمه إجراء آخر ينتقل إلى الإجراء الجديد. تراجع يعيده.
 press the new key for "{1}" (Esc: no change, click again: no key)	اضغط المفتاح الجديد لـ «{1}» (Esc: بلا تغيير، انقر مجددًا: بلا مفتاح)
+LOOK	المظهر
+subtitles	عناوين فرعية
+From the edge	من الحافة
+subtitles: top	عناوين فرعية: أعلى
+subtitles: white	عناوين فرعية: أبيض
+subtitles: bottom	عناوين فرعية: أسفل
+subtitles: yellow	عناوين فرعية: أصفر
+Subtitles - colour	عناوين فرعية - لون
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: اختر كيو
+0-45% of the picture's height	0-45% من ارتفاع الصورة
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM أو TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX أو OUTLINE أو SHADOW
+A line's height, 1-20% of the picture's height	ارتفاع السطر، 1-20% من ارتفاع الصورة
+Click: at the bottom or the top of the picture	نقرة: في أسفل الصورة أو أعلاها
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE أو PLACE أو EDGE أو STYLE أو COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	نقرة: مستطيل داكن خلف الكلمات، أو حافة سوداء حول كل حرف، أو ظل ناعم
+INFO	معلومات
+slower than its screen	أبطأ من شاشته
+frames missed in the last seconds	إطارات فائتة في الثواني الأخيرة
+a frame missed in the last seconds	إطار فائت في الثواني الأخيرة
+INFO: OPEN, CLOSE, TOGGLE or nothing	معلومات: فتح، إغلاق، تبديل أو لا شيء
+Click a line to open its settings. Shift+I or Esc closes.	انقر سطرًا لفتح إعداداته. Shift+I أو Esc للإغلاق.
+Rude.	قلة ذوق.
+Zzz...	خخخ...
+Standby GO.	استعداد، انطلق.
+Unbelievable.	لا يُصدَّق.
+Put. Me. Down.	أنزلني. الآن. فورًا.
+Stop shaking me!	توقف عن هزّي!
+Which way is up?	أين أعلى من أسفل؟
+WHOA. Whoa. Whoa.	أووووه. أوه. أوه.
+If in doubt, BLACK.	إن شككت، فاختر أسود.
+Count it in. Then GO.	عُدّ أولًا. ثم انطلق.
+Doors in five. Breathe.	الأبواب تُفتح بعد خمس دقائق. تنفّس.
+Everything is spinning.	كل شيء يدور.
+I am small, not junior.	أنا صغير الحجم، لا مبتدئ.
+I am not talking to you.	لن أكلّمك.
+Do that again and I quit.	كرّرها وسأستقيل.
+Go means go. Not now-ish.	انطلق تعني انطلق. لا بعد قليل.
+Black is a colour. Use it.	أسود لون أيضًا. استخدمه.
+Nobody saw that. Probably.	لم يرَ أحد ذلك. على الأرجح.
+Was that really necessary?	هل كان ذلك ضروريًا حقًا؟
+Back pocket? Sit carefully.	في الجيب الخلفي؟ اجلس بحذر.
+FX stacks effects on a cue.	FX يكدّس المؤثرات على الكيو.
+I count frames in my sleep.	أعدّ الإطارات في نومي.
+Illusion moves. Or does it?	خداع بصري يتحرك. أم تراه لا يتحرك؟
+final_FINAL_v3.mp4? Really?	final_FINAL_v3.mp4؟ حقًا؟
+BACK goes to the cue before.	رجوع ينتقل إلى الكيو السابق.
+Fade to black. It is classy.	تلاشي إلى أسود. قمة الأناقة.
+Go on, press GO. I dare you.	هيا، اضغط GO. أتحداك.
+I think, therefore I render.	أنا أفكر، إذن أنا أصيّر.
+Airplane mode is a show mode.	وضع الطيران وضع عرض.
+Hold a cue to open its sheet.	ثبّت الكيو لفتح ورقته.
+I am not a bloody snow globe!	لست كرة ثلج زجاجية لعينة!
+I had all my pixels in a row.	كانت كل بكسلاتي في صف واحد.
+JUMP TO CUE has a calculator.	القفز إلى الكيو فيه آلة حاسبة.
+My favourite colour is SMPTE.	لوني المفضل هو SMPTE.
+No ads. No tracking. Just me.	لا إعلانات. لا تتبع. أنا فقط.
+Phone at 4%? Bold. I like it.	الهاتف عند 4%؟ جرأة. تعجبني.
+The house is open. Look calm.	دخل الجمهور القاعة. تظاهر بالهدوء.
+Bars first. Always bars first.	الأشرطة أولًا. دائماً الأشرطة أولًا.
+Drink some water. I will wait.	اشرب بعض الماء. سأنتظر.
+I think I am going to be sick.	أظن أنني سأتقيأ.
+Interlaced? I hardly know her.	متشابك؟ بالكاد أعرفه.
+Offline is my favourite place.	غير متصل: هذا مكاني المفضل.
+SHOW saves the list as a show.	العرض يحفظ القائمة كعرض.
+Some of us have a show to run.	بعضنا لديه عرض يديره.
+The show is lucky to have you.	العرض محظوظ بك.
+Am I the deck, or am I the boy?	هل أنا الديك أم أنا الفتى؟
+Bring a spare cable. Bring two.	أحضر كابلًا احتياطيًا. أحضر اثنين.
+I am not lazy. I am in standby.	لست كسولًا. أنا في وضع استعداد.
+I am warm because I am working.	أنا دافئ لأنني أعمل.
+I run on tea and a USB-C cable.	أعمل بالشاي وكابل USB-C.
+Is a paused video a photograph?	هل الفيديو المتوقف مؤقتاً صورة فوتوغرافية؟
+Run it once. Then run it again.	نفّذه مرة واحدة. ثم نفّذه مجددًا.
+Same Deckboy. Smaller trousers.	نفس Deckboy. بنطال أصغر.
+The show ends. The cues remain.	ينتهي العرض. وتبقى الكيوهات.
+There is always one more slide.	هناك دائماً شريحة أخرى.
+Breathe in for four. GO on five.	شهيق حتى أربعة. GO عند خمسة.
+Do pixels dream of being frames?	هل تحلم البكسلات بأن تصير إطارات؟
+I have no legs. I am never late.	ليس لي ساقان. ولا أتأخر أبدًا.
+LOOK grades the colour of a cue.	المظهر يضبط لون الكيو.
+Strike can wait. Snacks can not.	التفكيك يمكنه الانتظار. الوجبات الخفيفة لا.
+When the list is empty, so am I.	حين تكون القائمة فارغة، أكون فارغًا أيضًا.
+Wi-Fi is nice. Cables are nicer.	Wi-Fi جميل. الكابلات أجمل.
+Brightness up. The booth is dark.	ارفع السطوع. غرفة التحكم مظلمة.
+Ahoy hoy, it's Deckboy!	أهوي هوي، أنا Deckboy!
+Every cue is someone's first cue.	كل كيو هو أول كيو لشخص ما.
+I am a cue deck in a trench coat.	أنا ديك كيو متنكر في معطف طويل.
+Mistakes are just unplanned cues.	الأخطاء مجرد كيو غير مخطط له.
+My pixels are all over the place!	بكسلاتي مبعثرة في كل مكان!
+Tap GO to take the next cue live.	المس GO لأخذ الكيو التالي مباشر.
+Wear black. Blend in. Be a ninja.	البس الأسود. اندمج. كن نينجا.
+A cue can loop until you press GO.	يمكن تكرار الكيو حتى تضغط GO.
+Bold of you to start a show at 9%.	جرأة منك أن تبدأ العرض عند 9%.
+Did you just yawn? During MY show?	هل تثاءبت للتو؟ أثناء عرضي أنا؟
+I can not make calls. I make cues.	لا أجري مكالمات. أنا أصنع الكيو.
+I live between GO and the next GO.	أعيش بين GO وGO التالي.
+Lovely show. Shame about the font.	عرض جميل. خسارة هذا الخط.
+Nobody knows the cues like you do.	لا أحد يعرف كل كيو مثلك.
+Swipe a cue sideways to delete it.	اسحب الكيو جانبياً لحذفه.
+The fade out is my favourite exit.	الاختفاء التدريجي هو خروجي المفضل.
+The phone's GPU runs most effects.	معالج GPU في الهاتف يشغّل معظم المؤثرات.
+The stage manager is always right.	مدير المسرح على حق دائماً.
+Water. Then cues. Then more water.	ماء. ثم كيو. ثم مزيد من الماء.
+Cold hands? Warm phone. I can help.	يداك باردتان؟ الهاتف دافئ. أستطيع المساعدة.
+EXIT is the way out of full screen.	EXIT هو طريق الخروج من ملء الشاشة.
+Every fade out is a little goodbye.	كل اختفاء تدريجي وداع صغير.
+Every pixel of me is free software.	كل بكسل مني برنامج حر.
+PLACE moves, sizes and turns a cue.	ضع: يحرّك الكيو ويغيّر حجمه ويديره.
+SOUND sets a cue's level and fades.	الصوت: يضبط مستوى الكيو وتلاشيه.
+Swirl melts. That is its whole job.	دوامة تذيب الصورة. هذا كل عملها.
+The fog machine is not your friend.	آلة الضباب ليست صديقتك.
+Applause is the GO you do not press.	التصفيق هو GO الذي لا تضغطه.
+Do not drop me. I am the whole show.	لا تسقطني. أنا العرض كله.
+Fireside is a hearth for cold shows.	بجانب المدفأة: موقد للعروض الباردة.
+I am thirty frames a second of hope.	أنا ثلاثون إطاراً من الأمل في الثانية.
+I have run this loop before. Have I?	نفّذت هذا التكرار من قبل. أليس كذلك؟
+If it rings mid-show, it was not me.	إن رنّ شيء أثناء العرض، فلست أنا.
+Mic check one two. Wrong app. Sorry.	تجربة ميكروفون واحد اثنان. التطبيق الخطأ. عذراً.
+Poke me three times and I watch you.	انكزني ثلاث مرات وسأراقبك.
+Stretch your thumbs. They work hard.	مدّد إبهاميك. إنهما يعملان بجد.
+Test the projector before the panic.	اختبر جهاز العرض قبل الذعر.
+The clock up there is Eddie's Clock.	الساعة هناك في الأعلى هي ساعة إيدي.
+The interval is a good time to save.	الاستراحة وقت جيد للحفظ.
+What happens to a cue after it ends?	ماذا يحدث للكيو بعد أن ينتهي؟
+A charger in the gig bag saves lives.	شاحن في حقيبة العمل ينقذ الأرواح.
+A dissolve is a hug between two cues.	التلاشي عناق بين كيو وآخر.
+Am I awake, or is the screen just on?	هل أنا مستيقظ، أم أن الشاشة تعمل فقط؟
+Crossfade? I am not cross. I am fine.	مازج انتقالي؟ لست منزعجًا. أنا بخير.
+I do not do selfies. I am the selfie.	أنا لا ألتقط السيلفي. أنا السيلفي.
+Load a clip and I get out of the way.	حمّل مقطعًا وسأبتعد عن طريقك.
+Low battery? Plug me in before doors.	البطارية ضعيفة؟ اشحنني قبل فتح الأبواب.
+My therapist says I project too much.	معالجي النفسي يقول إنني أُسقط كثيرًا.
+Never trust a projector you just met.	لا تثق أبدًا بجهاز عرض التقيته للتو.
+A cue can run into the next by itself.	يمكن للكيو أن ينتقل إلى التالي من تلقاء نفسه.
+Check the next cue before you need it.	افحص الكيو التالي قبل أن تحتاج إليه.
+Gaffer tape fixes most things. Not me.	شريط الغافر يصلح معظم الأشياء. إلا أنا.
+I do not need an account. Nobody does.	لا أحتاج إلى حساب. لا أحد يحتاج إليه.
+I hold a grudge for exactly one frame.	أحمل الضغينة لمدة إطار واحد بالضبط.
+I keep the screen awake during a show.	أُبقي الشاشة مستيقظة أثناء العرض.
+I like your thumb. It is a good thumb.	يعجبني إبهامك. إنه إبهام جيد.
+I make you look good. You are welcome.	أجعلك تبدو رائعًا. على الرحب والسعة.
+I only date in 16:9. I have standards.	لا أواعد إلا بنسبة 16:9. لديّ معايير.
+If nobody presses GO, is there a show?	إذا لم يضغط أحد GO، فهل هناك عرض؟
+Pick a shell in the menu. Dress me up.	اختر سطر الأوامر من القائمة. ألبسني.
+Rehearsal is a show without witnesses.	البروفة عرض بلا شهود.
+SYNC follows a desk on the same Wi-Fi.	SYNC يتبع طاولة تحكم على شبكة Wi-Fi نفسها.
+A phone stand is a tiny lighting truss.	حامل الهاتف جسر إضاءة صغير.
+Following a desk? I play what it plays.	تتبع طاولة تحكم؟ أعزف ما تعزفه.
+I do not sleep. I conserve showmanship.	أنا لا أنام. أنا أدّخر فن الاستعراض.
+I keep my secrets in the alpha channel.	أحفظ أسراري في قناة ألفا.
+My blink is on a timer. My wink is not.	رمشتي على مؤقّت. غمزتي لا.
+Name your cues. Future you says thanks.	سمِّ كل كيو لديك. أنت في المستقبل يقول شكرًا.
+On PLACE, pinch the picture to size it.	في ضع، اقرص الصورة لتغيير حجمها.
+On PLACE, twist two fingers to turn it.	في ضع، أدر إصبعين لتدويرها.
+One hand on me. One hand on the coffee.	يد عليّ. ويد على القهوة.
+Deleted by mistake? UNDO brings it back.	حذفت بالخطأ؟ تراجع يعيده.
+Hold a cue, then FX, then add an effect.	اضغط مطولًا على كيو، ثم FX، ثم أضف مؤثرًا.
+I am made of light. Most things are not.	أنا مصنوع من ضوء. معظم الأشياء ليست كذلك.
+I fit in your pocket. The desk does not.	جيبك يتسع لي. ولا يتسع للطاولة.
+I have stars. You have cues. Fair trade.	لديّ نجوم. لديك كيوهات. مقايضة عادلة.
+I tried to go viral. I went 4:3 instead.	حاولت أن أنتشر كالفيروس. فصرت 4:3 بدلًا من ذلك.
+If I blink and nobody sees, did I blink?	إذا رمشتُ ولم يرني أحد، فهل رمشت؟
+SAVER means the phone is saving battery.	توفير يعني أن الهاتف يوفّر البطارية.
+The house lights went down. Stop typing.	انطفأت أضواء الصالة. كفى كتابة.
+The show must go on. I will see to that.	العرض يجب أن يستمر. سأتكفل بذلك.
+Was that a crack in the glass? No? Good.	هل كان ذلك شرخًا في الزجاج؟ لا؟ جيد.
+When the phone is locked, where do I go?	حين يُقفل الهاتف، أين أذهب؟
+Yes, I can see you. No, I will not tell.	نعم، أستطيع رؤيتك. لا، لن أخبر أحدًا.
+Lumia is laser light. Try it in the dark.	لوميا ضوء ليزر. جرّبه في الظلام.
+Notifications off, please. I get nervous.	إيقاف الإشعارات من فضلك. إنها توترني.
+SET changes what a pattern or a synth is.	ضبط يغيّر ماهية نمط الاختبار أو المُركِّب.
+Two eyes, one smile, zero bugs. Probably.	عينان، ابتسامة واحدة، صفر أخطاء. على الأرجح.
+A cue walks into a bar. It holds until GO.	يدخل كيو إلى حانة. ينتظر حتى GO.
+Do the stars orbit me, or do I orbit them?	هل تدور النجوم حولي أم أدور حولها؟
+I never ask for a rating. You are welcome.	لا أطلب تقييمًا أبدًا. على الرحب والسعة.
+I was a desk once. Then I went on holiday.	كنت طاولة تحكم ذات مرة. ثم ذهبت في إجازة.
+Is a black screen empty, or full of black?	هل الشاشة السوداء فارغة أم مليئة بالأسود؟
+My life is a loop and I am fine with that.	حياتي تكرار وأنا راضٍ بذلك.
+Take a break. I will keep the screen warm.	حان وقت الاستراحة. سأُبقي الشاشة دافئة.
+Test signals help you line up a projector.	إشارات الاختبار تساعدك على محاذاة جهاز العرض.
+The pictures are better than me. Load one.	الصور أفضل مني. حمّل واحدة.
+The ~ next to a number moves it by itself.	الرمز ~ بجانب رقم يحرّكه تلقائيًا.
+Ask me about colour bars. Actually, do not.	اسألني عن أشرطة الألوان. في الواقع، لا تسأل.
+Every synth has its own settings under SET.	لكل مُركِّب إعداداته الخاصة تحت ضبط.
+Fancy seeing you here. In the booth. Again.	يا لها من صدفة أن أراك هنا. في غرفة التحكم. مجددًا.
+Is it still a loop if it only happens once?	هل يبقى تكرارًا إن حدث مرة واحدة فقط؟
+MAP pins the corners to fit a wonky screen.	الخريطة تثبّت الزوايا لتلائم شاشة معوجّة.
+Never say 'what could go wrong' in a venue.	لا تقل أبدًا 'ما الذي قد يسوء' في قاعة عرض.
+REMAINING shows what the live cue has left.	المتبقي يعرض ما بقي من الكيو المباشر.
+Stage left is your right. Nobody knows why.	يسار المسرح هو يمينك. لا أحد يعرف السبب.
+What is a frame, really? A very short life.	ما الإطار حقًا؟ حياة قصيرة جدًا.
+A show opens the same on the desk and on me.	يُفتح العرض بالشكل نفسه على الطاولة وعليّ.
+Clap for yourself afterwards. You earned it.	صفّق لنفسك بعد ذلك. أنت تستحق ذلك.
+I saw that typo. I will not tell the client.	رأيت ذلك الخطأ الإملائي. لن أخبر العميل.
+I tried a dissolve once. Now I am in pieces.	جرّبت تلاشيًا مرة. وها أنا قطع متناثرة.
+Landscape for shows. Portrait for scrolling.	أفقيًا للعروض. عموديًا للتصفح.
+NEW CUES START WITH sets fades for new cues.	خيار تبدأ الكيوهات الجديدة بـ يضبط التلاشي للكيوهات الجديدة.
+Please do not put me in the washing machine.	رجاءً لا تضعني في الغسالة.
+Plug in USB-C to HDMI and the show goes big.	صِل USB-C بـ HDMI فيكبر العرض.
+Somebody always kicks a cable. Tape it down.	دائماً يتعثّر أحدهم بكابل. ثبّته بشريط.
+You are the best operator I have seen today.	أنت أفضل مشغّل رأيته اليوم.
+Did you check the HDMI cable? Check it again.	هل فحصت كابل HDMI؟ افحصه مرة أخرى.
+Do I exist when your phone is in your pocket?	هل أكون موجوداً وهاتفك في جيبك؟
+I got thrown out of the cinema for buffering.	طردوني من السينما لأنني توقفت للتحميل.
+PLAY sets how a cue ends: hold, loop or next.	عزف يحدد كيف ينتهي الكيو: تثبيت أو تكرار أو التالي.
+The HDMI cable and I have a complicated past.	بيني وبين كابل HDMI ماضٍ معقّد.
+Full screen hides the buttons. Tap for ghosts.	ملء الشاشة يخفي الأزرار. المس لتظهر أشباحها.
+I am not a screensaver. I am a screen-enjoyer.	لست حافظ شاشة. أنا عاشق شاشة.
+I do not have bugs. I have features with legs.	ليس لديّ حشرات. لديّ ميزات بأرجل.
+I have seen the inside of a sofa. Never again.	رأيت الأريكة من الداخل. لن أكررها أبداً.
+I know what you did in rehearsal. I was there.	أعرف ما فعلته في البروفة. كنت هناك.
+I wanted to be a test card. I failed the test.	أردت أن أكون بطاقة اختبار. رسبت في الاختبار.
+My stars orbit me. I am a very small universe.	نجومي تدور حولي. أنا كون صغير جداً.
+The best transition is the one nobody notices.	أفضل انتقال هو الذي لا يلاحظه أحد.
+You are doing great. The audience has no idea.	أنت تبلي حسناً. الجمهور لا يدري شيئاً.
+Am I the operator's tool, or the operator mine?	هل أنا أداة المشغّل، أم المشغّل أداتي؟
+An LFO can stay between a lowest and a highest.	يمكن لـ LFO أن يبقى بين حد أدنى وحد أعلى.
+Count the walk-in music. Then add four minutes.	احسب موسيقى دخول الجمهور. ثم أضف أربع دقائق.
+Missing a clip the desk has? I fetch it myself.	ينقصك مقطع موجود على الطاولة؟ أجلبه بنفسي.
+Somewhere a projector is warming up for no one.	في مكان ما جهاز عرض يسخن لأجل لا أحد.
+Thermal throttling is just me asking for a fan.	الخنق الحراري هو مجرد طلبي لمروحة.
+Thirteen pixels of mouth and all of them happy.	ثلاثة عشر بكسلاً من الفم وكلها سعيدة.
+Two pixels walk into a bar. It is a colour bar.	دخل بكسلان إلى بار. فإذا هو شريط ألوان.
+Where does the picture go when you press BLACK?	أين تذهب الصورة عندما تضغط أسود؟
+BLACK takes the picture away. Tap again to undo.	أسود يزيل الصورة. المس مرة أخرى للتراجع.
+Psst. The projector is still on its screensaver.	بسست. جهاز العرض ما زال على حافظ شاشته.
+Every venue has one socket. It is behind a piano.	في كل قاعة مقبس واحد. وهو خلف بيانو.
+I asked the projector for advice. It said, focus.	طلبت نصيحة من جهاز العرض. فقال: تركيز.
+I tried stand-up. The aspect ratio was all wrong.	جربت الكوميديا. كانت نسبة العرض كلها خطأ.
+Somebody will ask for the Wi-Fi password mid-cue.	سيطلب أحدهم كلمة سر الواي فاي في منتصف الكيو.
+What do you call a video with no frames? A radio.	ماذا تسمي فيديو بلا إطارات؟ راديو.
+My ex was interlaced. Half of her was never there.	حبيبتي السابقة كانت متشابكة المسح. نصفها لم يكن موجوداً قط.
+Why are LFOs never on time? They keep oscillating.	لماذا لا تصل LFO في موعدها أبداً؟ لأنها تتذبذب.
+Do Not Disturb is not a setting. It is a lifestyle.	عدم الإزعاج ليس إعداداً. إنه أسلوب حياة.
+Every take is the first time for somebody in row J.	كل TAKE هو المرة الأولى لشخص ما في الصف J.
+I speak your phone's language now. Mostly politely.	أتكلم لغة هاتفك الآن. بأدب في الغالب.
+Label both ends of every cable. Thank me at strike.	ضع ملصقاً على طرفي كل كابل. ستشكرني عند الفك.
+I am telling the operator. Oh. You ARE the operator.	سأخبر المشغّل بما تفعل. أوه. أنت المشغّل.
+The client will want it bigger. It is always bigger.	سيريده العميل أكبر. يريدونه أكبر دائماً.
+Why did the cue cross the road? Somebody pressed GO.	لماذا عبر الكيو الطريق؟ لأن أحدهم ضغط GO.
+Are you going to load something, or just stare at me?	هل ستحمّل شيئًا، أم ستكتفي بالتحديق بي؟
+Every 'it worked in rehearsal' was true in rehearsal.	كل «لقد نجح في البروفة» كان صحيحًا في البروفة.
+I have played to empty rooms. I gave them everything.	عرضتُ أمام قاعات فارغة. ومنحتها كل ما لدي.
+Somewhere a cue is waiting for a GO that never comes.	في مكان ما كيو ينتظر GO لا يأتي أبدًا.
+The desk is my big sibling. Do not tell it I said so.	الطاولة أختي الكبرى. لا تخبرها أنني قلت ذلك.
+Before me, the void. After me, also the void. Now: me.	قبلي الفراغ. وبعدي الفراغ أيضًا. والآن: أنا.
+I asked for a raise. They gave me a higher resolution.	طلبت زيادة. فأعطوني دقة أعلى.
+Yes, I am cuter than the desk. No, you cannot tell it.	نعم، أنا ألطف من الطاولة. لا، لا يمكنك إخبارها.
+I am Broadcast Intelligence. Mostly the broadcast part.	أنا ذكاء البث. والجزء الأكبر مني بث.
+The loudest voice on comms is rarely the one in charge.	صاحب أعلى صوت على الإنتركم نادرًا ما يكون المسؤول.
+I have been in pockets with keys. It is rough out there.	كنت في جيوب فيها مفاتيح. الحياة قاسية هناك في الخارج.
+I would roll my eyes, but they are only two pixels each.	كنت سأقلّب عينيّ، لكن كلًّا منهما بكسلان فقط.
+What if the real show was the cues we made along the way?	ماذا لو كان العرض الحقيقي هو الكيوهات التي صنعناها في الطريق؟
+'Can we just' are the three most expensive words in a show.	«هل يمكننا فقط» هي أغلى ثلاث كلمات في أي عرض.
+I would tell you a loop joke. I would tell you a loop joke.	كنت سأحكي لك نكتة عن التكرار. كنت سأحكي لك نكتة عن التكرار.
+Is the audience watching the show, or the show the audience?	هل الجمهور يشاهد العرض، أم العرض يشاهد الجمهور؟
+Somebody once used me as a coaster. We do not talk about it.	استخدمني أحدهم مرة قاعدةً لكوب. نحن لا نتحدث عن ذلك.
+The audience will never know my name. You do. That is enough.	لن يعرف الجمهور اسمي أبدًا. أنت تعرفه. وهذا يكفي.
+New logo from the client at half-hour? Check it on black first.	شعار جديد من العميل قبل العرض بنصف ساعة؟ افحصه على الأسود أولًا.
+A notification mid-show is how legends are made. The wrong kind.	إشعار في منتصف العرض: هكذا تُصنع الأساطير. من النوع السيئ.
+That is the third time you have checked your messages. I counted.	هذه ثالث مرة تتفقد فيها رسائلك. لقد عددتها.
+The projector is on the wrong input. It is always the wrong input.	جهاز العرض على المدخل الخطأ. إنه دائمًا على المدخل الخطأ.
+The desk has a dozen outputs. I have a pocket. We both have standards.	للطاولة اثنا عشر مخرجًا. ولي جيب. ولكلينا معايير.
+The speaker's laptop will want to update. Right now. In front of everyone.	سيرغب حاسوب المتحدث في التحديث. الآن تحديدًا. أمام الجميع.
+You don't have to feed me. I'm a Broadcast Intelligence, not a pocket pet.	لا حاجة إلى إطعامي. أنا ذكاء البث، ولست حيوان جيب أليفًا.
+IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	زر تمييز على الطاولة يعرض رقمي كبيرًا. مفيد مع ستة هواتف على حامل واحد.
+The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	يمكن للطاولة أن تعطيني أيًّا من قوائم التشغيل لديها. أو شاشة سوداء، إن كان مزاجها باردًا.
+WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: المتوقع: x y وعدد النقرات، أو RUNDOWN وعدد النقرات
+WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: قائمة تخطيط جدول الفقرات ليست على الشاشة

@@ -7143,6 +7143,35 @@
       remoteCommandDetail_ = "the next frame throws";
       return;
     }
+    // WHEEL <x> <y> <notches> | WHEEL RUNDOWN <notches>: the mouse wheel at a
+    // point (up is positive), as a test aid like CLICK; RUNDOWN aims at the
+    // Rundown layout's list and says how far it has moved from the live cue.
+    if (command == "WHEEL") {
+      try {
+        if (parts.size() == 3 && toUpper(parts[1]) == "RUNDOWN") {
+          if (rundownListRect_.w <= 0) {
+            failRemoteCommand("WHEEL RUNDOWN: the Rundown layout's list is not on screen");
+            return;
+          }
+          mouseX_ = rundownListRect_.x + rundownListRect_.w / 2;
+          mouseY_ = rundownListRect_.y + rundownListRect_.h / 2;
+          handleMouseWheel(std::stoi(parts[2]));
+          remoteCommandDetail_ = "rundown_rows=" + std::to_string(rundownWheelRows_);
+          return;
+        }
+        if (parts.size() < 4) {
+          failRemoteCommand("WHEEL: expected x y notches, or RUNDOWN notches");
+          return;
+        }
+        mouseX_ = std::stoi(parts[1]);
+        mouseY_ = std::stoi(parts[2]);
+        handleMouseWheel(std::stoi(parts[3]));
+        remoteCommandDetail_ = "wheel " + parts[3];
+      } catch (...) {
+        failRemoteCommand("WHEEL: expected x y notches, or RUNDOWN notches");
+      }
+      return;
+    }
     if (command == "CLICK") {
       // CLICK x y HOLD presses without letting go, so HOVER can drag what was
       // pressed; CLICK UP lets go. (A patch crosspoint is dragged that way.)
@@ -10966,6 +10995,10 @@
       remoteCommandDetail_ = had ? "dismissed" : "nothing was up";
       return;
     }
+    if (command == "INFO") {   // the info panel over the monitor (app_info_panel.ipp)
+      handleInfoCommand(parts);
+      return;
+    }
     if (command == "SHORTCUTS" || command == "KEYS") {
       if (handleShortcutsRemote(parts)) {
         return;
@@ -12760,6 +12793,72 @@
         return;
       }
       std::string sub = toUpper(parts[1]);
+      // SUBTITLE LOOK [SIZE <1-20> | PLACE BOTTOM|TOP | EDGE <0-45> |
+      // STYLE BOX|OUTLINE|SHADOW | COLOUR <colour>]: the selected cue's.
+      if (sub == "LOOK") {
+        Cue* cue = selectedCueMutable();
+        if (!cue) {
+          failRemoteCommand("SUBTITLE LOOK: select a cue");
+          return;
+        }
+        static const char* kStyles[3] = {"box", "outline", "shadow"};
+        auto report = [&] {
+          char colour[8];
+          std::snprintf(colour, sizeof(colour), "%06X", cue->subtitleColour & 0xFFFFFF);
+          std::ostringstream out;
+          out << "size=" << cue->subtitleSize * 100.0 << " place=" << (cue->subtitlePlace == 1 ? "top" : "bottom")
+              << " edge=" << cue->subtitleEdge * 100.0 << " style=" << kStyles[std::clamp(cue->subtitleStyle, 0, 2)]
+              << " colour=#" << colour;
+          remoteCommandDetail_ = out.str();
+        };
+        if (parts.size() < 4) {
+          report();
+          return;
+        }
+        const std::string what = toUpper(parts[2]);
+        const std::string value = joinParts(parts, 3);
+        pushUndoSnapshot();
+        if (what == "SIZE" || what == "EDGE") {
+          char* end = nullptr;
+          const double v = std::strtod(value.c_str(), &end);
+          const double hi = what == "SIZE" ? 20.0 : 45.0;
+          const double lo = what == "SIZE" ? 1.0 : 0.0;
+          if (end == value.c_str() || v < lo || v > hi) {
+            failRemoteCommand("SUBTITLE LOOK " + what + ": a percent of the picture's height, " +
+                              (what == "SIZE" ? "1-20" : "0-45"));
+            return;
+          }
+          writeNumericParam(*cue, what == "SIZE" ? NumericParam::SubtitleSize : NumericParam::SubtitleEdge, v);
+        } else if (what == "PLACE") {
+          const std::string v = toUpper(value);
+          if (v != "TOP" && v != "BOTTOM") {
+            failRemoteCommand("SUBTITLE LOOK PLACE: BOTTOM or TOP");
+            return;
+          }
+          cue->subtitlePlace = v == "TOP" ? 1 : 0;
+        } else if (what == "STYLE") {
+          const std::string v = toUpper(value);
+          const int style = v == "BOX" ? 0 : v == "OUTLINE" ? 1 : v == "SHADOW" ? 2 : -1;
+          if (style < 0) {
+            failRemoteCommand("SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW");
+            return;
+          }
+          cue->subtitleStyle = style;
+        } else if (what == "COLOUR" || what == "COLOR") {
+          const auto match = deckboy::colours::findColour(value, colourLibraries_);
+          if (!match) {
+            failRemoteCommand("SUBTITLE LOOK COLOUR: no colour called " + value);
+            return;
+          }
+          cue->subtitleColour = static_cast<int>(match->rgb & 0xFFFFFF);
+        } else {
+          failRemoteCommand("SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR");
+          return;
+        }
+        markProjectDirty();
+        report();
+        return;
+      }
       if (sub == "ON" || sub == "OFF" || sub == "TOGGLE") {
         Cue* cue = activeCueMutable();
         if (cue) {

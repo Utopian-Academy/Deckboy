@@ -430,6 +430,116 @@
   // cue's size, offset and rotation, and the geometry oscillators. One function,
   // because the compositor draws with it and the corner-pin editor puts its
   // handles with it -- two copies would put the handles where the picture is not.
+  // ── SUBTITLES (CAPTIONS > LOOK, James 2026-12-02) ──────────────────────
+  //
+  // One look, drawn by the output and by the monitor alike, on the cue's
+  // PICTURE: `pic` is where the picture lands, so the words move and scale
+  // with it, and `fade` is the picture's own fade. Every size is a share of
+  // the picture's height (Cue::subtitleSize, subtitleEdge), each with an
+  // oscillator through Cue::paramLfo, on the frame's one LFO clock. A line
+  // wider than the picture is drawn smaller rather than spilling past it.
+  // `clip` is the raster: a picture moved half off the screen keeps its
+  // words with it, cut where the screen ends.
+  double subtitleLookNow(const Cue& cue, deckboy::params::NumericParam id) const {
+    double value = 0.0;
+    readNumericParam(cue, id, value);
+    const auto it = cue.paramLfo.find(static_cast<int>(id));
+    const deckboy::params::NumericParamSpec* spec = deckboy::params::numericParamSpec(id, &cue);
+    if (it != cue.paramLfo.end() && it->second.on && spec) {
+      const auto& lfo = it->second;
+      const double unit = deckboy::effects::lfoUnitValue(lfo, lfoSeconds_, lfoBeats_, std::clamp(reactiveAudioLevel_, 0.0, 1.0));
+      const double swing = deckboy::effects::lfoShapeIsPhone(lfo.shape) && deckboy::effects::lfoShapeIsOneSided(lfo.shape)
+                             ? unit : unit - 0.5;
+      value = std::clamp(value + swing * static_cast<double>(lfo.depth) * (spec->hi - spec->lo), spec->lo, spec->hi);
+    }
+    return value / 100.0;
+  }
+
+  void drawCueSubtitles(SDL_Renderer* renderer, const Cue& cue, const SDL_Rect& pic, const SDL_Rect& clip,
+                        double seconds, float fade) {
+    if (!renderer || pic.w <= 0 || pic.h <= 0 || fade <= 0.003f) return;
+    const std::string key = cue.subtitlePath.empty() ? (cue.path + "::" + cue.subtitleStreamId) : cue.subtitlePath;
+    const auto cacheIt = subtitleCache_.find(key);
+    if (cacheIt == subtitleCache_.end()) return;
+    const auto* entry = cacheIt->second.entryAtTime(seconds);
+    if (!entry) return;
+    const auto lines = splitLines(deckboy::core::stripSubtitleTags(entry->text));
+    const SDL_Color ink {static_cast<Uint8>((cue.subtitleColour >> 16) & 0xFF),
+                        static_cast<Uint8>((cue.subtitleColour >> 8) & 0xFF),
+                        static_cast<Uint8>(cue.subtitleColour & 0xFF), 255};
+    std::vector<std::pair<const TextTextureEntry*, const TextTextureEntry*>> rows;
+    for (const std::string& line : lines) {
+      if (line.empty()) continue;
+      const TextTextureEntry* words = cachedTextTexture(renderer, fontBase_, line, ink);
+      const TextTextureEntry* shade = cachedTextTexture(renderer, fontBase_, line, SDL_Color {0, 0, 0, 255});
+      if (!words || !words->texture || words->h <= 0) continue;
+      rows.emplace_back(words, shade);
+    }
+    if (rows.empty()) return;
+    float lineH = std::max(6.0f, static_cast<float>(pic.h * subtitleLookNow(cue, deckboy::params::NumericParam::SubtitleSize)));
+    float widest = 0.0f;
+    for (const auto& row : rows) widest = std::max(widest, static_cast<float>(scaledLabelWidth(*row.first, lineH)));
+    const int style = std::clamp(cue.subtitleStyle, 0, 2);
+    const float padX = style == 0 ? lineH * 0.45f : lineH * 0.15f;
+    const float room = static_cast<float>(pic.w) * 0.96f - padX * 2.0f;
+    if (widest > room && widest > 0.0f) {   // too wide for the picture: smaller, not past its edge
+      lineH *= room / widest;
+      widest = room;
+    }
+    const float padY = lineH * 0.2f;
+    const float boxW = widest + padX * 2.0f;
+    const float boxH = static_cast<float>(rows.size()) * lineH + padY * 2.0f;
+    const float edge = static_cast<float>(pic.h * subtitleLookNow(cue, deckboy::params::NumericParam::SubtitleEdge));
+    const float boxX = pic.x + (pic.w - boxW) / 2.0f;
+    const float boxY = cue.subtitlePlace == 1 ? pic.y + edge : pic.y + pic.h - edge - boxH;
+    const Uint8 alpha = static_cast<Uint8>(std::lround(std::clamp(fade, 0.0f, 1.0f) * 255.0f));
+
+    SDL_Rect previousClip {};
+    const bool hadClip = SDL_RenderClipEnabled(renderer);
+    if (hadClip) SDL_GetRenderClipRect(renderer, &previousClip);
+    SDL_Rect cut = clip;
+    if (hadClip) SDL_GetRectIntersection(&cut, &previousClip, &cut);
+    SDL_SetRenderClipRect(renderer, &cut);
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+    if (style == 0) {   // BOX: the look every cue had before
+      SDL_SetRenderDrawColor(renderer, 0, 0, 0, static_cast<Uint8>(std::lround(160.0f * alpha / 255.0f)));
+      const SDL_FRect box {boxX, boxY, boxW, boxH};
+      SDL_RenderFillRect(renderer, &box);
+    }
+    const float unit = std::max(1.0f, lineH * 0.05f);
+    for (std::size_t li = 0; li < rows.size(); ++li) {
+      const auto* words = rows[li].first;
+      const auto* shade = rows[li].second;
+      const SDL_FRect at = scaledLabelRect(*words, 0.0, boxY + padY + li * lineH, lineH);
+      const SDL_FRect dst {pic.x + (pic.w - at.w) / 2.0f, at.y, at.w, at.h};
+      auto stamp = [&](float dx, float dy, Uint8 a) {
+        if (!shade || !shade->texture) return;
+        SDL_SetTextureAlphaMod(shade->texture, a);
+        const SDL_FRect r {dst.x + dx, dst.y + dy, dst.w, dst.h};
+        SDL_RenderTexture(renderer, shade->texture, nullptr, &r);
+        SDL_SetTextureAlphaMod(shade->texture, 255);
+      };
+      if (style == 0) {
+        stamp(unit, unit, alpha);
+      } else if (style == 1) {   // OUTLINE: a black edge all round each letter
+        const float r = std::max(1.0f, lineH * 0.06f);
+        for (int k = 0; k < 16; ++k) {
+          const double a = k * 3.14159265358979 / 8.0;
+          stamp(static_cast<float>(std::cos(a) * r), static_cast<float>(std::sin(a) * r), alpha);
+        }
+      } else {   // SHADOW: soft, below and to the right
+        stamp(unit * 2.4f, unit * 2.4f, static_cast<Uint8>(alpha * 0.35f));
+        stamp(unit * 1.6f, unit * 1.6f, static_cast<Uint8>(alpha * 0.5f));
+        stamp(unit * 1.0f, unit * 1.0f, static_cast<Uint8>(alpha * 0.6f));
+      }
+      SDL_SetTextureAlphaMod(words->texture, alpha);
+      SDL_RenderTexture(renderer, words->texture, nullptr, &dst);
+      SDL_SetTextureAlphaMod(words->texture, 255);
+    }
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
+    SDL_SetRenderClipRect(renderer, hadClip ? &previousClip : nullptr);
+  }
+
   struct CuePlacement {
     SDL_Rect source {};
     SDL_Rect destination {};
@@ -6763,65 +6873,17 @@
         }
       }
 
-      // Subtitle overlay
+      // Subtitles: drawn on the cue's PICTURE, so they move, scale and fade
+      // with it (drawCueSubtitles).
       if (activeCue && activeCue->subtitleEnabled &&
           (!activeCue->subtitlePath.empty() || !activeCue->subtitleStreamId.empty())) {
         const MediaEngine* subEngine = mediaEngineForDeck(hostDeckIndex);
-        double playheadSec = subEngine ? subEngine->position() : 0.0;
-        std::string subtitleKey = activeCue->subtitlePath.empty()
-          ? (activeCue->path + "::" + activeCue->subtitleStreamId)
-          : activeCue->subtitlePath;
-        auto cacheIt = subtitleCache_.find(subtitleKey);
-        if (cacheIt != subtitleCache_.end()) {
-          const auto* entry = cacheIt->second.entryAtTime(playheadSec);
-          if (entry) {
-            std::string cleanText = deckboy::core::stripSubtitleTags(entry->text);
-            auto lines = splitLines(cleanText);
-            // SIZED TO THE PICTURE, not to the desk. This drew with the UI
-            // font at its UI size and a fixed 28px line -- on a 2160-line
-            // output, captions one percent of the frame high that nobody in
-            // the room could read. Now a line is 4.5% of the frame, drawn
-            // from the cached text texture scaled up, on a box that fits the
-            // words rather than a band across the whole picture.
-            const float lineH = std::max(18.0f, static_cast<float>(renderH) * 0.045f);
-            const float padX = lineH * 0.45f;
-            const float padY = lineH * 0.2f;
-            std::vector<std::pair<const TextTextureEntry*, const TextTextureEntry*>> rows;
-            float widest = 0.0f;
-            for (const std::string& line : lines) {
-              if (line.empty()) continue;
-              const TextTextureEntry* ink = cachedTextTexture(runtime->outputRenderer, fontBase_, line,
-                                                              SDL_Color {255, 255, 255, 255});
-              const TextTextureEntry* shade = cachedTextTexture(runtime->outputRenderer, fontBase_, line,
-                                                                SDL_Color {0, 0, 0, 255});
-              if (!ink || !ink->texture || ink->h <= 0) continue;
-              rows.emplace_back(ink, shade);
-              widest = std::max(widest, static_cast<float>(scaledLabelWidth(*ink, lineH)));
-            }
-            if (!rows.empty()) {
-              const float boxW = std::min(static_cast<float>(renderW), widest + padX * 2.0f);
-              const float boxH = rows.size() * lineH + padY * 2.0f;
-              const float boxY = static_cast<float>(renderH) - boxH - static_cast<float>(renderH) * 0.06f;
-              SDL_FRect box {(renderW - boxW) / 2.0f, boxY, boxW, boxH};
-              SDL_SetRenderDrawBlendMode(runtime->outputRenderer, SDL_BLENDMODE_BLEND);
-              SDL_SetRenderDrawColor(runtime->outputRenderer, 0, 0, 0, 160);
-              SDL_RenderFillRect(runtime->outputRenderer, &box);
-              const float shadowOff = std::max(1.0f, lineH * 0.05f);
-              for (std::size_t li = 0; li < rows.size(); ++li) {
-                const auto* ink = rows[li].first;
-                const auto* shade = rows[li].second;
-                const SDL_FRect at = scaledLabelRect(*ink, 0.0, boxY + padY + li * lineH, lineH);
-                SDL_FRect dst {(renderW - at.w) / 2.0f, at.y, at.w, at.h};
-                if (shade && shade->texture) {
-                  SDL_FRect drop {dst.x + shadowOff, dst.y + shadowOff, dst.w, dst.h};
-                  SDL_RenderTexture(runtime->outputRenderer, shade->texture, nullptr, &drop);
-                }
-                SDL_RenderTexture(runtime->outputRenderer, ink->texture, nullptr, &dst);
-              }
-              SDL_SetRenderDrawBlendMode(runtime->outputRenderer, SDL_BLENDMODE_NONE);
-            }
-          }
-        }
+        const SDL_Rect pic = activeCue->kind == CueKind::Audio
+          ? SDL_Rect {0, 0, renderW, renderH}
+          : cueMaskRect(hostDeckIndex, *activeCue, SDL_Rect {0, 0, renderW, renderH});
+        const float fade = subEngine ? static_cast<float>(subEngine->currentVisualFadeGain()) : 1.0f;
+        drawCueSubtitles(runtime->outputRenderer, *activeCue, pic, SDL_Rect {0, 0, renderW, renderH},
+                         subEngine ? subEngine->position() : 0.0, fade);
       }
 
       if (output.outputTimeOverlayEnabled || hostDeck.timeOverlayEnabled) {

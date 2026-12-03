@@ -545,6 +545,27 @@ inline bool deckboyShortcutHeld(Uint16 mod) {
 // STOP EVERY DECK: Ctrl+Shift+Space (Cmd+Shift+Space on a Mac). One test, used
 // by the key handler and by the event loop, which lets this chord through from
 // any Deckboy window.
+// THE COMPUTER'S (OR PHONE'S) OWN LANGUAGE, as a catalogue code: the first
+// preferred locale, with the codes Deckboy names its catalogues by (Chinese
+// by script, Brazilian Portuguese, Cuban Spanish, Papiamento of Aruba).
+// "en" when the system says nothing. Pocket and Mini start in it.
+inline std::string deckboyPreferredLanguageCode() {
+  int count = 0;
+  SDL_Locale** locales = SDL_GetPreferredLocales(&count);
+  std::string code = "en";
+  if (locales && count > 0 && locales[0] && locales[0]->language) {
+    const std::string lang = locales[0]->language;
+    const std::string country = locales[0]->country ? locales[0]->country : "";
+    if (lang == "zh") code = (country == "TW" || country == "HK" || country == "MO") ? "zh-Hant" : "zh-Hans";
+    else if (lang == "pt") code = "pt-BR";
+    else if (lang == "es" && country == "CU") code = "es-CU";
+    else if (lang == "pap") code = "pap-AW";
+    else code = lang;
+  }
+  SDL_free(locales);
+  return code;
+}
+
 inline bool deckboyStopAllShortcut(SDL_Keycode key, Uint16 mod) {
   return key == SDLK_SPACE && deckboyShortcutHeld(mod) && (mod & SDL_KMOD_SHIFT) != 0;
 }

@@ -5637,3 +5637,273 @@ Factory keeps its name: NEW makes a copy to name	Το Factory κρατά το ό
 Esc, text fields and frame steps keep their keys.	Το Esc, τα πεδία κειμένου και τα βήματα καρέ κρατούν τα πλήκτρα τους.
 A key another action has moves to the new one. UNDO puts it back.	Πλήκτρο άλλης ενέργειας μεταφέρεται στη νέα. Η ΑΝΑΙΡΕΣΗ το επαναφέρει.
 press the new key for "{1}" (Esc: no change, click again: no key)	πάτα το νέο πλήκτρο για «{1}» (Esc: καμία αλλαγή, νέο κλικ: χωρίς πλήκτρο)
+LOOK	ΕΜΦΑΝΙΣΗ
+subtitles	υπότιτλοι
+From the edge	Από την ακμή
+subtitles: top	υπότιτλοι: πάνω
+subtitles: white	υπότιτλοι: λευκό
+subtitles: bottom	υπότιτλοι: κάτω
+subtitles: yellow	υπότιτλοι: κίτρινο
+Subtitles - colour	Υπότιτλοι - χρώμα
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: επιλέξτε cue
+0-45% of the picture's height	0-45% του ύψους της εικόνας
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM ή TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE ή SHADOW
+A line's height, 1-20% of the picture's height	Ύψος γραμμής, 1-20% του ύψους της εικόνας
+Click: at the bottom or the top of the picture	Κλικ: στο κάτω ή στο πάνω μέρος της εικόνας
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE ή COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Κλικ: σκοτεινό ορθογώνιο πίσω από τις λέξεις, μαύρη ακμή γύρω από κάθε γράμμα ή απαλή σκιά
+INFO	ΠΛΗΡΟΦΟΡΙΕΣ
+slower than its screen	πιο αργό από την οθόνη του
+frames missed in the last seconds	χαμένα καρέ στα τελευταία δευτερόλεπτα
+a frame missed in the last seconds	ένα χαμένο καρέ στα τελευταία δευτερόλεπτα
+INFO: OPEN, CLOSE, TOGGLE or nothing	ΠΛΗΡΟΦΟΡΙΕΣ: ΑΝΟΙΓΜΑ, ΚΛΕΙΣΙΜΟ, ΕΝΑΛΛΑΓΗ ή τίποτα
+Click a line to open its settings. Shift+I or Esc closes.	Κάνε κλικ σε γραμμή για να ανοίξεις τις ρυθμίσεις της. Shift+I ή Esc για κλείσιμο.
+Rude.	Αγένεια.
+Zzz...	Ζζζ...
+Standby GO.	Αναμονή. ΠΑΜΕ.
+Unbelievable.	Απίστευτο.
+Put. Me. Down.	Άσε. Με. Κάτω.
+Stop shaking me!	Σταμάτα να με κουνάς!
+Which way is up?	Προς τα πού είναι το πάνω;
+WHOA. Whoa. Whoa.	ΩΠΑ. Ώπα. Ώπα.
+If in doubt, BLACK.	Αν αμφιβάλλεις, ΜΑΥΡΟ.
+Count it in. Then GO.	Μέτρα πρώτα. Μετά ΠΑΜΕ.
+Doors in five. Breathe.	Ανοίγουν οι πόρτες σε πέντε λεπτά. Ανάσα.
+Everything is spinning.	Όλα γυρίζουν.
+I am small, not junior.	Είμαι μικρός, όχι μαθητευόμενος.
+I am not talking to you.	Δεν σου μιλάω.
+Do that again and I quit.	Κάν' το ξανά και παραιτούμαι.
+Go means go. Not now-ish.	Πάμε σημαίνει πάμε. Όχι σε λίγο.
+Black is a colour. Use it.	Το μαύρο είναι χρώμα. Χρησιμοποίησέ το.
+Nobody saw that. Probably.	Δεν το είδε κανείς. Μάλλον.
+Was that really necessary?	Ήταν πραγματικά απαραίτητο;
+Back pocket? Sit carefully.	Πίσω τσέπη; Κάτσε προσεκτικά.
+FX stacks effects on a cue.	Το FX στοιβάζει εφέ σε ένα cue.
+I count frames in my sleep.	Μετράω καρέ στον ύπνο μου.
+Illusion moves. Or does it?	Η Οφθαλμαπάτη κινείται. Ή μήπως όχι;
+final_FINAL_v3.mp4? Really?	final_FINAL_v3.mp4; Αλήθεια;
+BACK goes to the cue before.	Το ΠΙΣΩ πάει στο προηγούμενο cue.
+Fade to black. It is classy.	Σβήσιμο σε μαύρο. Έχει κλάση.
+Go on, press GO. I dare you.	Έλα, πάτα GO. Σε προκαλώ.
+I think, therefore I render.	Σκέφτομαι, άρα αποδίδω.
+Airplane mode is a show mode.	Η λειτουργία πτήσης είναι λειτουργία παράστασης.
+Hold a cue to open its sheet.	Κράτα ένα cue για να ανοίξει το φύλλο του.
+I am not a bloody snow globe!	Δεν είμαι καμιά παλιοχιονόμπαλα!
+I had all my pixels in a row.	Είχα όλα μου τα πίξελ στη γραμμή.
+JUMP TO CUE has a calculator.	Το ΑΛΜΑ ΣΕ CUE έχει αριθμομηχανή.
+My favourite colour is SMPTE.	Το αγαπημένο μου χρώμα είναι το SMPTE.
+No ads. No tracking. Just me.	Όχι διαφημίσεις. Όχι παρακολούθηση. Μόνο εγώ.
+Phone at 4%? Bold. I like it.	Τηλέφωνο στο 4%; Τολμηρό. Μου αρέσει.
+The house is open. Look calm.	Μπαίνει το κοινό. Δείξε ψυχραιμία.
+Bars first. Always bars first.	Πρώτα οι μπάρες. Πάντα πρώτα οι μπάρες.
+Drink some water. I will wait.	Πιες λίγο νερό. Θα περιμένω.
+I think I am going to be sick.	Νομίζω πως θα κάνω εμετό.
+Interlaced? I hardly know her.	Interlaced; Ούτε που την ξέρω.
+Offline is my favourite place.	Το εκτός σύνδεσης είναι το αγαπημένο μου μέρος.
+SHOW saves the list as a show.	Το ΠΑΡΑΣΤΑΣΗ αποθηκεύει τη λίστα ως παράσταση.
+Some of us have a show to run.	Μερικοί από εμάς έχουμε παράσταση να τρέξουμε.
+The show is lucky to have you.	Η παράσταση είναι τυχερή που σε έχει.
+Am I the deck, or am I the boy?	Είμαι το deck ή είμαι το αγόρι;
+Bring a spare cable. Bring two.	Φέρε ένα εφεδρικό καλώδιο. Φέρε δύο.
+I am not lazy. I am in standby.	Δεν είμαι τεμπέλης. Είμαι σε αναμονή.
+I am warm because I am working.	Είμαι ζεστός γιατί δουλεύω.
+I run on tea and a USB-C cable.	Δουλεύω με τσάι και ένα καλώδιο USB-C.
+Is a paused video a photograph?	Ένα βίντεο σε παύση είναι φωτογραφία;
+Run it once. Then run it again.	Τρέξε το μία φορά. Μετά τρέξε το ξανά.
+Same Deckboy. Smaller trousers.	Ίδιος Deckboy. Μικρότερο παντελόνι.
+The show ends. The cues remain.	Η παράσταση τελειώνει. Τα cue μένουν.
+There is always one more slide.	Υπάρχει πάντα άλλη μία διαφάνεια.
+Breathe in for four. GO on five.	Εισπνοή ως το τέσσερα. GO στο πέντε.
+Do pixels dream of being frames?	Ονειρεύονται τα πίξελ να γίνουν καρέ;
+I have no legs. I am never late.	Δεν έχω πόδια. Δεν αργώ ποτέ.
+LOOK grades the colour of a cue.	Το ΕΜΦΑΝΙΣΗ διορθώνει το χρώμα ενός cue.
+Strike can wait. Snacks can not.	Το ξεστήσιμο μπορεί να περιμένει. Τα σνακ όχι.
+When the list is empty, so am I.	Όταν η λίστα είναι κενή, είμαι κι εγώ.
+Wi-Fi is nice. Cables are nicer.	Το Wi-Fi είναι καλό. Τα καλώδια καλύτερα.
+Brightness up. The booth is dark.	Πάνω η φωτεινότητα. Ο θάλαμος είναι σκοτεινός.
+Ahoy hoy, it's Deckboy!	Αχόι χόι, εδώ Deckboy!
+Every cue is someone's first cue.	Κάθε cue είναι το πρώτο cue κάποιου.
+I am a cue deck in a trench coat.	Είμαι ένα deck με cue μέσα σε καμπαρντίνα.
+Mistakes are just unplanned cues.	Τα λάθη είναι απλώς απρογραμμάτιστα cue.
+My pixels are all over the place!	Τα πίξελ μου είναι σκορπισμένα παντού!
+Tap GO to take the next cue live.	Πάτησε GO για να βγει το επόμενο cue ζωντανά.
+Wear black. Blend in. Be a ninja.	Φόρα μαύρα. Γίνε ένα με το σκοτάδι. Γίνε νίντζα.
+A cue can loop until you press GO.	Ένα cue μπορεί να παίζει σε βρόχο ώσπου να πατήσεις GO.
+Bold of you to start a show at 9%.	Θέλει θάρρος να ξεκινάς παράσταση με 9%.
+Did you just yawn? During MY show?	Μόλις χασμουρήθηκες; Στη ΔΙΚΗ ΜΟΥ παράσταση;
+I can not make calls. I make cues.	Δεν κάνω κλήσεις. Κάνω cue.
+I live between GO and the next GO.	Ζω ανάμεσα στο GO και το επόμενο GO.
+Lovely show. Shame about the font.	Ωραία παράσταση. Κρίμα η γραμματοσειρά.
+Nobody knows the cues like you do.	Κανείς δεν ξέρει τα cue όπως εσύ.
+Swipe a cue sideways to delete it.	Σύρε ένα cue πλάγια για να το διαγράψεις.
+The fade out is my favourite exit.	Το σβήσιμο είναι η αγαπημένη μου έξοδος.
+The phone's GPU runs most effects.	Η GPU του τηλεφώνου εκτελεί τα περισσότερα εφέ.
+The stage manager is always right.	Η διεύθυνση σκηνής έχει πάντα δίκιο.
+Water. Then cues. Then more water.	Νερό. Μετά cue. Μετά κι άλλο νερό.
+Cold hands? Warm phone. I can help.	Κρύα χέρια; Ζεστό τηλέφωνο. Μπορώ να βοηθήσω.
+EXIT is the way out of full screen.	Το EXIT σε βγάζει από την πλήρη οθόνη.
+Every fade out is a little goodbye.	Κάθε σβήσιμο είναι ένα μικρό αντίο.
+Every pixel of me is free software.	Κάθε πίξελ μου είναι ελεύθερο λογισμικό.
+PLACE moves, sizes and turns a cue.	ΤΟΠΟΘΕΤΗΣΗ: μετακινεί, αλλάζει μέγεθος και στρέφει ένα cue.
+SOUND sets a cue's level and fades.	ΗΧΟΣ: ορίζει τη στάθμη και τα σβησίματα ενός cue.
+Swirl melts. That is its whole job.	Η Δίνη λιώνει. Αυτή είναι όλη της η δουλειά.
+The fog machine is not your friend.	Η μηχανή ομίχλης δεν είναι φίλη σου.
+Applause is the GO you do not press.	Το χειροκρότημα είναι το GO που δεν πατάς.
+Do not drop me. I am the whole show.	Μη με ρίξεις. Είμαι όλη η παράσταση.
+Fireside is a hearth for cold shows.	Δίπλα στη φωτιά: ένα τζάκι για κρύες παραστάσεις.
+I am thirty frames a second of hope.	Είμαι τριάντα καρέ ελπίδας ανά δευτερόλεπτο.
+I have run this loop before. Have I?	Τον έχω ξανατρέξει αυτόν τον βρόχο. Ή όχι;
+If it rings mid-show, it was not me.	Αν χτυπήσει μέσα στην παράσταση, δεν ήμουν εγώ.
+Mic check one two. Wrong app. Sorry.	Δοκιμή μικροφώνου, ένα, δύο. Λάθος εφαρμογή. Συγγνώμη.
+Poke me three times and I watch you.	Σκούντα με τρεις φορές και θα σε παρακολουθώ.
+Stretch your thumbs. They work hard.	Τέντωσε τους αντίχειρες. Δουλεύουν σκληρά.
+Test the projector before the panic.	Δοκίμασε τον προβολέα πριν τον πανικό.
+The clock up there is Eddie's Clock.	Το ρολόι εκεί πάνω είναι Το ρολόι του Eddie.
+The interval is a good time to save.	Το διάλειμμα είναι καλή ώρα για αποθήκευση.
+What happens to a cue after it ends?	Τι γίνεται ένα cue αφού τελειώσει;
+A charger in the gig bag saves lives.	Ένας φορτιστής στην τσάντα σώζει ζωές.
+A dissolve is a hug between two cues.	Η διάλυση είναι μια αγκαλιά ανάμεσα σε δύο cue.
+Am I awake, or is the screen just on?	Είμαι ξύπνιος ή απλώς είναι αναμμένη η οθόνη;
+Crossfade? I am not cross. I am fine.	Crossfader; Δεν είμαι θυμωμένος. Μια χαρά είμαι.
+I do not do selfies. I am the selfie.	Δεν βγάζω selfie. Εγώ είμαι η selfie.
+Load a clip and I get out of the way.	Φόρτωσε ένα κλιπ και φεύγω από τη μέση.
+Low battery? Plug me in before doors.	Χαμηλή μπαταρία; Βάλε με στην πρίζα πριν ανοίξουν οι πόρτες.
+My therapist says I project too much.	Ο ψυχολόγος μου λέει ότι προβάλλω υπερβολικά.
+Never trust a projector you just met.	Μην εμπιστεύεσαι προβολέα που μόλις γνώρισες.
+A cue can run into the next by itself.	Ένα cue μπορεί να περάσει μόνο του στο επόμενο.
+Check the next cue before you need it.	Έλεγξε το επόμενο cue πριν το χρειαστείς.
+Gaffer tape fixes most things. Not me.	Η ταινία gaffer φτιάχνει σχεδόν τα πάντα. Όχι εμένα.
+I do not need an account. Nobody does.	Δεν χρειάζομαι λογαριασμό. Κανείς δεν χρειάζεται.
+I hold a grudge for exactly one frame.	Κρατάω κακία για ένα ακριβώς καρέ.
+I keep the screen awake during a show.	Κρατάω την οθόνη ξύπνια στην παράσταση.
+I like your thumb. It is a good thumb.	Μου αρέσει ο αντίχειράς σου. Είναι καλός αντίχειρας.
+I make you look good. You are welcome.	Σε κάνω να δείχνεις ωραία. Παρακαλώ.
+I only date in 16:9. I have standards.	Βγαίνω ραντεβού μόνο σε 16:9. Έχω απαιτήσεις.
+If nobody presses GO, is there a show?	Αν κανείς δεν πατήσει GO, υπάρχει παράσταση;
+Pick a shell in the menu. Dress me up.	Διάλεξε κέλυφος στο μενού. Ντύσε με.
+Rehearsal is a show without witnesses.	Η πρόβα είναι παράσταση χωρίς μάρτυρες.
+SYNC follows a desk on the same Wi-Fi.	Το SYNC ακολουθεί μια κονσόλα στο ίδιο Wi-Fi.
+A phone stand is a tiny lighting truss.	Η βάση τηλεφώνου είναι μια μικρή τράσα φωτισμού.
+Following a desk? I play what it plays.	Ακολουθείς κονσόλα; Παίζω ό,τι παίζει.
+I do not sleep. I conserve showmanship.	Δεν κοιμάμαι. Εξοικονομώ θέαμα.
+I keep my secrets in the alpha channel.	Κρατάω τα μυστικά μου στο κανάλι άλφα.
+My blink is on a timer. My wink is not.	Το βλεφάρισμά μου έχει χρονόμετρο. Το κλείσιμο του ματιού όχι.
+Name your cues. Future you says thanks.	Δώσε όνομα στα cue σου. Ο μελλοντικός σου εαυτός λέει ευχαριστώ.
+On PLACE, pinch the picture to size it.	Στην ΤΟΠΟΘΕΤΗΣΗ, κάνε σύσφιξη στην εικόνα για το μέγεθος.
+On PLACE, twist two fingers to turn it.	Στην ΤΟΠΟΘΕΤΗΣΗ, στρίψε δύο δάχτυλα για στροφή.
+One hand on me. One hand on the coffee.	Ένα χέρι σε εμένα. Ένα χέρι στον καφέ.
+Deleted by mistake? UNDO brings it back.	Διαγράφηκε κατά λάθος; Η ΑΝΑΙΡΕΣΗ το φέρνει πίσω.
+Hold a cue, then FX, then add an effect.	Κράτα ένα cue, μετά FX, μετά πρόσθεσε ένα εφέ.
+I am made of light. Most things are not.	Είμαι φτιαγμένος από φως. Τα περισσότερα πράγματα όχι.
+I fit in your pocket. The desk does not.	Εγώ χωράω στην τσέπη σου. Η κονσόλα όχι.
+I have stars. You have cues. Fair trade.	Εγώ έχω άστρα. Εσύ έχεις cue. Δίκαιη ανταλλαγή.
+I tried to go viral. I went 4:3 instead.	Προσπάθησα να γίνω viral. Έγινα 4:3.
+If I blink and nobody sees, did I blink?	Αν ανοιγοκλείσω τα μάτια και δεν με δει κανείς, το έκανα;
+SAVER means the phone is saving battery.	ΕΞΟΙΚΟΝΟΜΗΣΗ σημαίνει ότι το τηλέφωνο εξοικονομεί μπαταρία.
+The house lights went down. Stop typing.	Τα φώτα της αίθουσας έσβησαν. Σταμάτα να γράφεις.
+The show must go on. I will see to that.	Η παράσταση πρέπει να συνεχιστεί. Θα το φροντίσω.
+Was that a crack in the glass? No? Good.	Ράγισμα στο γυαλί ήταν αυτό; Όχι; Ωραία.
+When the phone is locked, where do I go?	Όταν το τηλέφωνο είναι κλειδωμένο, πού πάω;
+Yes, I can see you. No, I will not tell.	Ναι, σε βλέπω. Όχι, δεν θα το πω.
+Lumia is laser light. Try it in the dark.	Το Lumia είναι φως λέιζερ. Δοκίμασέ το στο σκοτάδι.
+Notifications off, please. I get nervous.	Κλείσε τις ειδοποιήσεις, παρακαλώ. Αγχώνομαι.
+SET changes what a pattern or a synth is.	Το ΟΡΙΣΜΟΣ αλλάζει τι είναι ένα μοτίβο ή ένα συνθ.
+Two eyes, one smile, zero bugs. Probably.	Δύο μάτια, ένα χαμόγελο, μηδέν σφάλματα. Μάλλον.
+A cue walks into a bar. It holds until GO.	Μπαίνει ένα cue σε ένα μπαρ. Περιμένει μέχρι το GO.
+Do the stars orbit me, or do I orbit them?	Τα άστρα γυρίζουν γύρω μου ή εγώ γύρω τους;
+I never ask for a rating. You are welcome.	Ποτέ δεν ζητάω βαθμολογία. Παρακαλώ.
+I was a desk once. Then I went on holiday.	Κάποτε ήμουν κονσόλα. Μετά πήγα διακοπές.
+Is a black screen empty, or full of black?	Μια μαύρη οθόνη είναι κενή ή γεμάτη μαύρο;
+My life is a loop and I am fine with that.	Η ζωή μου είναι βρόχος και μου αρέσει έτσι.
+Take a break. I will keep the screen warm.	Κάνε ένα διάλειμμα. Θα κρατάω ζεστή την οθόνη.
+Test signals help you line up a projector.	Τα σήματα δοκιμής βοηθούν να ευθυγραμμίσεις έναν προβολέα.
+The pictures are better than me. Load one.	Οι εικόνες είναι καλύτερες από μένα. Φόρτωσε μία.
+The ~ next to a number moves it by itself.	Το ~ δίπλα σε έναν αριθμό τον κινεί μόνο του.
+Ask me about colour bars. Actually, do not.	Ρώτα με για τις χρωματικές μπάρες. Ή μάλλον, μη.
+Every synth has its own settings under SET.	Κάθε συνθ έχει δικές του ρυθμίσεις στο ΟΡΙΣΜΟΣ.
+Fancy seeing you here. In the booth. Again.	Τι σύμπτωση να σε βρω εδώ. Στην καμπίνα. Πάλι.
+Is it still a loop if it only happens once?	Είναι ακόμα βρόχος αν συμβεί μόνο μία φορά;
+MAP pins the corners to fit a wonky screen.	Το ΧΑΡΤΗΣ καρφώνει τις γωνίες για μια στραβή οθόνη.
+Never say 'what could go wrong' in a venue.	Ποτέ μη λες 'τι μπορεί να πάει στραβά' σε έναν χώρο.
+REMAINING shows what the live cue has left.	Το ΑΠΟΜΕΝΟΥΝ δείχνει τι μένει στο ζωντανό cue.
+Stage left is your right. Nobody knows why.	Αριστερά της σκηνής είναι τα δεξιά σου. Κανείς δεν ξέρει γιατί.
+What is a frame, really? A very short life.	Τι είναι ένα καρέ, αλήθεια; Μια πολύ σύντομη ζωή.
+A show opens the same on the desk and on me.	Μια παράσταση ανοίγει ίδια στην κονσόλα και σε μένα.
+Clap for yourself afterwards. You earned it.	Χειροκρότησε τον εαυτό σου μετά. Το αξίζεις.
+I saw that typo. I will not tell the client.	Είδα το τυπογραφικό λάθος. Δεν θα το πω στον πελάτη.
+I tried a dissolve once. Now I am in pieces.	Δοκίμασα μια διάλυση κάποτε. Τώρα είμαι κομμάτια.
+Landscape for shows. Portrait for scrolling.	Οριζόντια για παραστάσεις. Κατακόρυφα για σκρολάρισμα.
+NEW CUES START WITH sets fades for new cues.	Το ΤΑ ΝΕΑ CUE ΞΕΚΙΝΟΥΝ ΜΕ ορίζει τα fade για νέα cue.
+Please do not put me in the washing machine.	Παρακαλώ, μη με βάλεις στο πλυντήριο.
+Plug in USB-C to HDMI and the show goes big.	Σύνδεσε USB-C σε HDMI και η παράσταση μεγαλώνει.
+Somebody always kicks a cable. Tape it down.	Πάντα κάποιος κλωτσάει ένα καλώδιο. Κόλλησέ το με ταινία.
+You are the best operator I have seen today.	Είσαι ο καλύτερος χειριστής που είδα σήμερα.
+Did you check the HDMI cable? Check it again.	Έλεγξες το καλώδιο HDMI; Έλεγξέ το ξανά.
+Do I exist when your phone is in your pocket?	Υπάρχω όταν το τηλέφωνό σου είναι στην τσέπη;
+I got thrown out of the cinema for buffering.	Με πέταξαν από το σινεμά γιατί έκανα buffering.
+PLAY sets how a cue ends: hold, loop or next.	Το ΠΑΙΞΙΜΟ ορίζει πώς τελειώνει ένα cue: κράτημα, βρόχος ή επόμενο.
+The HDMI cable and I have a complicated past.	Το καλώδιο HDMI κι εγώ έχουμε περίπλοκο παρελθόν.
+Full screen hides the buttons. Tap for ghosts.	Η πλήρης οθόνη κρύβει τα κουμπιά. Πάτησε για φαντάσματα.
+I am not a screensaver. I am a screen-enjoyer.	Δεν είμαι προφύλαξη οθόνης. Είμαι απόλαυση οθόνης.
+I do not have bugs. I have features with legs.	Δεν έχω bugs. Έχω λειτουργίες με πόδια.
+I have seen the inside of a sofa. Never again.	Έχω δει έναν καναπέ από μέσα. Ποτέ ξανά.
+I know what you did in rehearsal. I was there.	Ξέρω τι έκανες στην πρόβα. Ήμουν εκεί.
+I wanted to be a test card. I failed the test.	Ήθελα να γίνω κάρτα δοκιμής. Απέτυχα στη δοκιμή.
+My stars orbit me. I am a very small universe.	Τα άστρα μου γυρίζουν γύρω μου. Είμαι ένα πολύ μικρό σύμπαν.
+The best transition is the one nobody notices.	Η καλύτερη μετάβαση είναι αυτή που δεν προσέχει κανείς.
+You are doing great. The audience has no idea.	Τα πας περίφημα. Το κοινό δεν έχει ιδέα.
+Am I the operator's tool, or the operator mine?	Είμαι εργαλείο του χειριστή ή ο χειριστής δικό μου;
+An LFO can stay between a lowest and a highest.	Ένα LFO μπορεί να μένει ανάμεσα σε ελάχιστο και μέγιστο.
+Count the walk-in music. Then add four minutes.	Μέτρα τη μουσική προσέλευσης. Μετά πρόσθεσε τέσσερα λεπτά.
+Missing a clip the desk has? I fetch it myself.	Λείπει ένα κλιπ που έχει η κονσόλα; Το φέρνω μόνος μου.
+Somewhere a projector is warming up for no one.	Κάπου ένας προβολέας ζεσταίνεται για κανέναν.
+Thermal throttling is just me asking for a fan.	Ο θερμικός περιορισμός είναι απλώς ο τρόπος μου να ζητώ ανεμιστήρα.
+Thirteen pixels of mouth and all of them happy.	Δεκατρία πίξελ στόμα και όλα χαρούμενα.
+Two pixels walk into a bar. It is a colour bar.	Δύο πίξελ μπαίνουν σε ένα μπαρ. Είναι μπάρα χρώματος.
+Where does the picture go when you press BLACK?	Πού πάει η εικόνα όταν πατάς ΜΑΥΡΟ;
+BLACK takes the picture away. Tap again to undo.	Το ΜΑΥΡΟ παίρνει την εικόνα. Πάτησε ξανά για αναίρεση.
+Psst. The projector is still on its screensaver.	Ψιτ. Ο προβολέας δείχνει ακόμα την προφύλαξη οθόνης.
+Every venue has one socket. It is behind a piano.	Κάθε χώρος έχει μία πρίζα. Είναι πίσω από ένα πιάνο.
+I asked the projector for advice. It said, focus.	Ζήτησα συμβουλή από τον προβολέα. Είπε: εστίαση.
+I tried stand-up. The aspect ratio was all wrong.	Δοκίμασα stand-up. Η αναλογία εικόνας ήταν τελείως λάθος.
+Somebody will ask for the Wi-Fi password mid-cue.	Κάποιος θα ζητήσει τον κωδικό Wi-Fi στη μέση του cue.
+What do you call a video with no frames? A radio.	Πώς λέγεται ένα βίντεο χωρίς καρέ; Ραδιόφωνο.
+My ex was interlaced. Half of her was never there.	Η πρώην μου ήταν interlaced. Η μισή δεν ήταν ποτέ εκεί.
+Why are LFOs never on time? They keep oscillating.	Γιατί τα LFO δεν είναι ποτέ στην ώρα τους; Όλο ταλαντεύονται.
+Do Not Disturb is not a setting. It is a lifestyle.	Το Μην ενοχλείτε δεν είναι ρύθμιση. Είναι τρόπος ζωής.
+Every take is the first time for somebody in row J.	Κάθε TAKE είναι η πρώτη φορά για κάποιον στη σειρά J.
+I speak your phone's language now. Mostly politely.	Τώρα μιλάω τη γλώσσα του τηλεφώνου σου. Συνήθως ευγενικά.
+Label both ends of every cable. Thank me at strike.	Βάλε ετικέτα και στις δύο άκρες κάθε καλωδίου. Θα με ευχαριστείς στο ξεστήσιμο.
+I am telling the operator. Oh. You ARE the operator.	Θα το πω στον χειριστή. Α. ΕΣΥ είσαι ο χειριστής.
+The client will want it bigger. It is always bigger.	Ο πελάτης θα το θέλει μεγαλύτερο. Πάντα μεγαλύτερο.
+Why did the cue cross the road? Somebody pressed GO.	Γιατί το cue πέρασε τον δρόμο; Κάποιος πάτησε GO.
+Are you going to load something, or just stare at me?	Θα φορτώσεις κάτι ή απλώς θα με κοιτάς;
+Every 'it worked in rehearsal' was true in rehearsal.	Κάθε «στην πρόβα δούλευε» ήταν αλήθεια στην πρόβα.
+I have played to empty rooms. I gave them everything.	Έχω παίξει σε άδειες αίθουσες. Τους τα έδωσα όλα.
+Somewhere a cue is waiting for a GO that never comes.	Κάπου ένα cue περιμένει ένα GO που δεν έρχεται ποτέ.
+The desk is my big sibling. Do not tell it I said so.	Η κονσόλα είναι η μεγάλη μου αδελφή. Μην της πεις ότι το είπα.
+Before me, the void. After me, also the void. Now: me.	Πριν από μένα, το κενό. Μετά από μένα, πάλι το κενό. Τώρα: εγώ.
+I asked for a raise. They gave me a higher resolution.	Ζήτησα αύξηση. Μου έδωσαν μεγαλύτερη ανάλυση.
+Yes, I am cuter than the desk. No, you cannot tell it.	Ναι, είμαι πιο χαριτωμένος από την κονσόλα. Όχι, δεν μπορείς να της το πεις.
+I am Broadcast Intelligence. Mostly the broadcast part.	Είμαι Νοημοσύνη Μετάδοσης. Κυρίως το κομμάτι της μετάδοσης.
+The loudest voice on comms is rarely the one in charge.	Η πιο δυνατή φωνή στην ενδοεπικοινωνία σπάνια είναι του υπεύθυνου.
+I have been in pockets with keys. It is rough out there.	Έχω βρεθεί σε τσέπες με κλειδιά. Είναι δύσκολα εκεί έξω.
+I would roll my eyes, but they are only two pixels each.	Θα στριφογύριζα τα μάτια μου, αλλά είναι μόνο δύο πίξελ το καθένα.
+What if the real show was the cues we made along the way?	Κι αν η αληθινή παράσταση ήταν τα cue που φτιάξαμε στην πορεία;
+'Can we just' are the three most expensive words in a show.	«Μπορούμε απλώς να» είναι οι τρεις πιο ακριβές λέξεις σε μια παράσταση.
+I would tell you a loop joke. I would tell you a loop joke.	Θα σου έλεγα ένα αστείο για βρόχο. Θα σου έλεγα ένα αστείο για βρόχο.
+Is the audience watching the show, or the show the audience?	Το κοινό βλέπει την παράσταση ή η παράσταση το κοινό;
+Somebody once used me as a coaster. We do not talk about it.	Κάποτε κάποιος με χρησιμοποίησε για σουβέρ. Δεν μιλάμε γι' αυτό.
+The audience will never know my name. You do. That is enough.	Το κοινό δεν θα μάθει ποτέ το όνομά μου. Εσύ το ξέρεις. Αρκεί.
+New logo from the client at half-hour? Check it on black first.	Νέο λογότυπο από τον πελάτη μισή ώρα πριν; Έλεγξέ το πρώτα σε μαύρο.
+A notification mid-show is how legends are made. The wrong kind.	Μια ειδοποίηση στη μέση της παράστασης: έτσι γεννιούνται οι θρύλοι. Του λάθος είδους.
+That is the third time you have checked your messages. I counted.	Είναι η τρίτη φορά που κοιτάς τα μηνύματά σου. Μέτρησα.
+The projector is on the wrong input. It is always the wrong input.	Ο προβολέας είναι σε λάθος είσοδο. Πάντα είναι σε λάθος είσοδο.
+The desk has a dozen outputs. I have a pocket. We both have standards.	Η κονσόλα έχει μια ντουζίνα εξόδους. Εγώ έχω μια τσέπη. Έχουμε και οι δύο επίπεδο.
+The speaker's laptop will want to update. Right now. In front of everyone.	Το λάπτοπ του ομιλητή θα θελήσει ενημέρωση. Τώρα αμέσως. Μπροστά σε όλους.
+You don't have to feed me. I'm a Broadcast Intelligence, not a pocket pet.	Δεν χρειάζεται να με ταΐζεις. Είμαι Νοημοσύνη Μετάδοσης, όχι κατοικίδιο τσέπης.
+IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	Το ΑΝΑΓΝΩΡΙΣΗ στην κονσόλα δείχνει τον αριθμό μου μεγάλο. Βολικό με έξι κινητά σε μία βάση.
+The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Η κονσόλα μπορεί να μου δώσει οποιαδήποτε από τις λίστες της. Ή μια μαύρη οθόνη, αν είναι στις ψυχρές της.
+WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: αναμένονται x y βήματα ή RUNDOWN βήματα
+WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: η λίστα της διάταξης Ροή εκπομπής δεν είναι στην οθόνη

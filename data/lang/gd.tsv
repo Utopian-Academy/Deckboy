@@ -5641,3 +5641,271 @@ Factory keeps its name: NEW makes a copy to name	Cumaidh Factaraidh an t-ainm ai
 Esc, text fields and frame steps keep their keys.	Cumaidh Esc, raointean teacsa is ceumannan frèam na h-iuchraichean aca.
 A key another action has moves to the new one. UNDO puts it back.	Gluaisidh iuchair aig gnìomh eile dhan fhear ùr. Cuiridh NEO-DHÈAN air ais i.
 press the new key for "{1}" (Esc: no change, click again: no key)	brùth an iuchair ùr airson "{1}" (Esc: gun atharrachadh, briog a-rithist: gun iuchair)
+subtitles	fo-thiotalan
+From the edge	Bhon oir
+subtitles: top	fo-thiotalan: mullach
+subtitles: white	fo-thiotalan: geal
+subtitles: bottom	fo-thiotalan: bonn
+subtitles: yellow	fo-thiotalan: buidhe
+Subtitles - colour	Fo-thiotalan - dath
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: tagh cue
+0-45% of the picture's height	0-45% de dh'àirde an deilbh
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM no TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE no SHADOW
+A line's height, 1-20% of the picture's height	Àirde loidhne, 1-20% de dh'àirde an deilbh
+Click: at the bottom or the top of the picture	Briog: aig bonn no aig mullach an deilbh
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE no COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Briog: bogsa dorcha air cùl nam faclan, oir dhubh mu gach litir, no faileas bog
+INFO	FIOS
+slower than its screen	nas slaodaiche na an sgrìn aige
+frames missed in the last seconds	frèamaichean a chaidh a chall sna diogan mu dheireadh
+a frame missed in the last seconds	frèam a chaidh a chall sna diogan mu dheireadh
+INFO: OPEN, CLOSE, TOGGLE or nothing	FIOS: FOSGAIL, DÙIN, TOGAIL no dad
+Click a line to open its settings. Shift+I or Esc closes.	Briog air loidhne gus na roghainnean aice fhosgladh. Shift+I no Esc gus dùnadh.
+Rude.	Mì-mhodhail.
+Standby GO.	A' feitheamh, GO.
+Unbelievable.	Do-chreidsinneach.
+Put. Me. Down.	Cuir. Sìos. Mi.
+Stop shaking me!	Sguir gam chrathadh!
+Which way is up?	Dè an t-slighe suas?
+WHOA. Whoa. Whoa.	ÒBH. Òbh. Òbh.
+If in doubt, BLACK.	Ma tha teagamh ann, dubh.
+Count it in. Then GO.	Cunnt a-steach e. An uair sin GO.
+Doors in five. Breathe.	Dorsan ann an còig. Gabh anail.
+Everything is spinning.	Tha a h-uile rud a’ cuairteachadh.
+I am small, not junior.	Tha mi beag, ach chan e neach-tòiseachaidh a th’ annam.
+I am not talking to you.	Chan eil mi a’ bruidhinn riut.
+Do that again and I quit.	Dèan sin a-rithist is fàgaidh mi.
+Go means go. Not now-ish.	Tha go a’ ciallachadh go. Chan ann an ceann greis.
+Black is a colour. Use it.	’S e dath a th’ ann an dubh. Cleachd e.
+Nobody saw that. Probably.	Chan fhaca duine sin. ’S dòcha.
+Was that really necessary?	An robh feum air sin?
+Back pocket? Sit carefully.	Pòcaid-cùil? Suidh gu faiceallach.
+FX stacks effects on a cue.	Bidh FX a’ càrnadh èifeachdan air cue.
+I count frames in my sleep.	Bidh mi a’ cunntadh fhrèamaichean nam chadal.
+Illusion moves. Or does it?	Bidh Mealladh a’ gluasad. No am bi?
+final_FINAL_v3.mp4? Really?	final_FINAL_v3.mp4? Dha-rìribh?
+BACK goes to the cue before.	Thèid AIR AIS dhan cue roimhe.
+Fade to black. It is classy.	Fad gu dubh. Tha e snasail.
+Go on, press GO. I dare you.	Siuthad, brùth GO. Tha mi gad dhùbhlanachadh.
+I think, therefore I render.	Smaoinichidh mi, mar sin reandaraidh mi.
+Airplane mode is a show mode.	'S e modh taisbeanaidh a th' ann am modh itealain.
+Hold a cue to open its sheet.	Cùm cue gus an duilleag aige fhosgladh.
+I am not a bloody snow globe!	Chan e cruinne sneachda dhiabhalta a th' annam!
+I had all my pixels in a row.	Bha na piogsailean agam uile ann an ràgh.
+JUMP TO CUE has a calculator.	Tha àireamhair aig LEUM GU CUE.
+My favourite colour is SMPTE.	'S e SMPTE an dath as fheàrr leam.
+No ads. No tracking. Just me.	Gun sanasan. Gun tracadh. Dìreach mise.
+Phone at 4%? Bold. I like it.	Fòn aig 4%? Dàna. Is toil leam e.
+The house is open. Look calm.	Tha an talla fosgailte. Coimhead ciùin.
+Bars first. Always bars first.	Bàraichean an toiseach. An-còmhnaidh an toiseach.
+Drink some water. I will wait.	Òl beagan uisge. Fuirichidh mi.
+I think I am going to be sick.	Tha mi a' smaoineachadh gun cuir mi a-mach.
+Interlaced? I hardly know her.	Eadar-fhighte? 'S gann gu bheil mi eòlach oirre.
+Offline is my favourite place.	'S e far loidhne an t-àite as fheàrr leam.
+SHOW saves the list as a show.	Sàbhailidh TAISBEANADH an liosta mar thaisbeanadh.
+Some of us have a show to run.	Tha taisbeanadh aig cuid againn ri ruith.
+The show is lucky to have you.	Tha an taisbeanadh fortanach gu bheil thu aige.
+Am I the deck, or am I the boy?	An mise an deck, no an mise am boy?
+Bring a spare cable. Bring two.	Thoir leat càball a bharrachd. Thoir leat dhà.
+I am not lazy. I am in standby.	Chan eil mi leisg. Tha mi a' feitheamh.
+I am warm because I am working.	Tha mi blàth oir tha mi ag obair.
+I run on tea and a USB-C cable.	Tha mi a' ruith air tì agus càball USB-C.
+Is a paused video a photograph?	An e dealbh a th' ann am bhideo na thàmh?
+Run it once. Then run it again.	Ruith e aon turas. An uairsin ruith e a-rithist.
+Same Deckboy. Smaller trousers.	An aon Deckboy. Briogais nas lugha.
+The show ends. The cues remain.	Thig crìoch air an taisbeanadh. Fuirichidh na cues.
+There is always one more slide.	Tha aon sleamhnag eile ann an-còmhnaidh.
+Breathe in for four. GO on five.	Tarraing anail gu ceithir. GO air còig.
+Do pixels dream of being frames?	Am bi piogsailean a' bruadar air a bhith nam frèamaichean?
+I have no legs. I am never late.	Chan eil casan agam. Cha bhi mi fadalach gu bràth.
+LOOK grades the colour of a cue.	Ceartaichidh LOOK dath cue.
+Strike can wait. Snacks can not.	Faodaidh an toirt às a chèile feitheamh. Chan fhaod na greimeagan.
+When the list is empty, so am I.	Nuair a tha an liosta falamh, tha mise cuideachd.
+Wi-Fi is nice. Cables are nicer.	Tha Wi-Fi snog. Tha càballan nas snoga.
+Brightness up. The booth is dark.	Soilleireachd suas. Tha am bothan dorcha.
+Ahoy hoy, it's Deckboy!	Ahoy hoy, 's e Deckboy a th' ann!
+Every cue is someone's first cue.	'S e a' chiad chue aig cuideigin a th' anns gach cue.
+I am a cue deck in a trench coat.	'S e deck cue ann an còta mòr a th' annam.
+Mistakes are just unplanned cues.	Chan eil ann am mearachdan ach cueichean gun phlana.
+My pixels are all over the place!	Tha na piogsailean agam air feadh an àite!
+Tap GO to take the next cue live.	Buail GO gus an ath chue a chur beò.
+Wear black. Blend in. Be a ninja.	Cuir ort dubh. Falaich thu fhèin. Bi nad ninja.
+A cue can loop until you press GO.	Faodaidh cue lùbadh gus am brùth thu GO.
+Bold of you to start a show at 9%.	Nach tu tha dàna, taisbeanadh a thòiseachadh aig 9%.
+Did you just yawn? During MY show?	An do rinn thu mèaran? Rè an taisbeanaidh AGAMSA?
+I can not make calls. I make cues.	Cha dèan mi fònadh. Nì mi cueichean.
+I live between GO and the next GO.	Tha mi beò eadar GO agus an ath GO.
+Lovely show. Shame about the font.	Taisbeanadh brèagha. Bechd air a' chruth-chlò.
+Nobody knows the cues like you do.	Chan eil duine eòlach air na cueichean mar thusa.
+Swipe a cue sideways to delete it.	Slaod cue gu taobh gus a sguabadh às.
+The fade out is my favourite exit.	'S e crìonadh a-mach an dòigh fàgail as fheàrr leam.
+The phone's GPU runs most effects.	Ruithidh GPU an fòn a' mhòr-chuid de na h-èifeachdan.
+The stage manager is always right.	Tha manaidsear an àrd-ùrlair ceart an-còmhnaidh.
+Water. Then cues. Then more water.	Uisge. Cueichean an uair sin. Barrachd uisge an uair sin.
+Cold hands? Warm phone. I can help.	Làmhan fuara? Fòn blàth. 'S urrainn dhomh cuideachadh.
+EXIT is the way out of full screen.	'S e FÀG an t-slighe a-mach à làn-sgrìn.
+Every fade out is a little goodbye.	'S e soraidh bheag a th' anns gach crìonadh a-mach.
+Every pixel of me is free software.	'S e bathar-bog saor a th' anns gach piogsail dhìom.
+PLACE moves, sizes and turns a cue.	Gluaisidh SUIDHICH cue, atharraichidh e a mheud is tionndaidhidh e e.
+SOUND sets a cue's level and fades.	Suidhichidh FUAIM ìre agus fadaichean cue.
+Swirl melts. That is its whole job.	Leaghaidh Cuairteag. Sin a h-obair air fad.
+The fog machine is not your friend.	Chan e do charaid a th' anns an inneal-ceò.
+Applause is the GO you do not press.	'S e bualadh bhasan an GO nach brùth thu.
+Do not drop me. I am the whole show.	Na leig às mi. 'S mise an taisbeanadh air fad.
+Fireside is a hearth for cold shows.	'S e teallach do thaisbeanaidhean fuara a th' ann an Ri taobh an teine.
+I am thirty frames a second of hope.	'S mise trithead frèam gach diog de dhòchas.
+I have run this loop before. Have I?	Ruith mi an lùb seo roimhe. An do ruith?
+If it rings mid-show, it was not me.	Ma sheirmeas e rè an taisbeanaidh, cha b' e mise a bh' ann.
+Mic check one two. Wrong app. Sorry.	Deuchainn mic, aon, dhà. Aplacaid cheàrr. Duilich.
+Poke me three times and I watch you.	Brod mi trì tursan agus cumaidh mi sùil ort.
+Stretch your thumbs. They work hard.	Sìn na h-òrdagan agad. Tha iad ag obair gu cruaidh.
+Test the projector before the panic.	Cuir am proiseactar gu deuchainn ron phanaig.
+The clock up there is Eddie's Clock.	’S e gleoc Eddie a tha sa ghleoc shuas an sin.
+The interval is a good time to save.	Tha an t-eadar-ùine na àm math airson sàbhaladh.
+What happens to a cue after it ends?	Dè thachras do cue an dèidh dha crìochnachadh?
+A charger in the gig bag saves lives.	Sàbhailidh teàirdsear sa bhaga beatha dhaoine.
+A dissolve is a hug between two cues.	’S e cudail eadar dà cue a th’ ann an leaghadh.
+Am I awake, or is the screen just on?	A bheil mi nam dhùisg, no a bheil an sgrìn dìreach air?
+Crossfade? I am not cross. I am fine.	Tar-fhad? Chan eil mi crosta. Tha mi ceart gu leòr.
+I do not do selfies. I am the selfie.	Cha bhi mi a’ togail selfies. Is mise an selfie.
+Load a clip and I get out of the way.	Luchdaich cliop agus thèid mi às an rathad.
+Low battery? Plug me in before doors.	Bataraidh ìosal? Plugaich a-steach mi mus fosgail na dorsan.
+My therapist says I project too much.	Tha an leasaiche agam ag ràdh gu bheil mi a’ teilgeadh cus.
+Never trust a projector you just met.	Na cuir earbsa ann am proiseactar ùr-choinnichte.
+A cue can run into the next by itself.	Faodaidh cue ruith a-steach dhan ath fhear leis fhèin.
+Check the next cue before you need it.	Thoir sùil air an ath cue mus bi feum agad air.
+Gaffer tape fixes most things. Not me.	Càraichidh teip gaffer a’ mhòr-chuid. Chan e mise.
+I do not need an account. Nobody does.	Chan eil feum agam air cunntas. Chan eil aig duine.
+I hold a grudge for exactly one frame.	Cumaidh mi diomb fad dìreach aon fhrèam.
+I keep the screen awake during a show.	Cumaidh mi an sgrìn na dùisg rè taisbeanaidh.
+I like your thumb. It is a good thumb.	Is toil leam d’ òrdag. ’S e òrdag mhath a th’ innte.
+I make you look good. You are welcome.	Bheir mi ort coimhead math. ’S e do bheatha.
+I only date in 16:9. I have standards.	Cha tèid mi a-mach ach le 16:9. Tha inbhean agam.
+If nobody presses GO, is there a show?	Mura brùth duine GO, a bheil taisbeanadh ann?
+Pick a shell in the menu. Dress me up.	Tagh slige sa chlàr. Cuir aodach orm.
+Rehearsal is a show without witnesses.	’S e taisbeanadh gun fhianaisean a th’ ann an ruith-thairis.
+SYNC follows a desk on the same Wi-Fi.	Leanaidh SYNC deasg air an aon Wi-Fi.
+A phone stand is a tiny lighting truss.	’S e truss solais beag bìodach a th’ ann an seasamh fòn.
+Following a desk? I play what it plays.	A’ leantainn deasg? Cluichidh mi na chluicheas e.
+I do not sleep. I conserve showmanship.	Cha chaidil mi. Glèidhidh mi mo chuid taisbeanachd.
+I keep my secrets in the alpha channel.	Cumaidh mi mo rùintean-dìomhair san t-seanail alpha.
+My blink is on a timer. My wink is not.	Tha mo phriobadh air uaireadair. Chan eil mo chaogadh.
+Name your cues. Future you says thanks.	Ainmich na cues agad. Their thusa san àm ri teachd taing.
+On PLACE, pinch the picture to size it.	Ann an SUIDHICH, teannaich an dealbh gus a mheud atharrachadh.
+On PLACE, twist two fingers to turn it.	Ann an SUIDHICH, toinn dà chorraig gus a thionndadh.
+One hand on me. One hand on the coffee.	Aon làmh ormsa. Aon làmh air a’ chofaidh.
+Deleted by mistake? UNDO brings it back.	Air a sguabadh às le mearachd? Bheir NEO-DHÈAN air ais e.
+Hold a cue, then FX, then add an effect.	Cùm cue, an uair sin FX, an uair sin cuir buaidh ris.
+I am made of light. Most things are not.	Tha mi dèanta de sholas. Chan eil a’ mhòr-chuid.
+I fit in your pocket. The desk does not.	Tha mise a’ freagairt nad phòcaid. Chan eil an deasg.
+I have stars. You have cues. Fair trade.	Tha rionnagan agamsa. Tha cues agadsa. Malairt chothromach.
+I tried to go viral. I went 4:3 instead.	Dh'fheuch mi ri dhol bhìorasach. Chaidh mi gu 4:3 na àite.
+If I blink and nobody sees, did I blink?	Ma phriobas mi 's nach fhaic duine, an do phriob mi?
+SAVER means the phone is saving battery.	Tha CAOMHNADH a' ciallachadh gu bheil am fòn a' caomhnadh bataraidh.
+The house lights went down. Stop typing.	Chaidh solais an talla sìos. Sguir a thaidhpeadh.
+The show must go on. I will see to that.	Feumaidh an taisbeanadh a dhol air adhart. Nì mise cinnteach à sin.
+Was that a crack in the glass? No? Good.	An e sgàineadh sa ghlainne a bha sin? Chan e? Math.
+When the phone is locked, where do I go?	Nuair a tha am fòn glaiste, càit an tèid mi?
+Yes, I can see you. No, I will not tell.	Chì mi thu, chì. Chan innis mi do dhuine.
+Lumia is laser light. Try it in the dark.	'S e solas leusair a th' ann an Lumia. Feuch e san dorchadas.
+Notifications off, please. I get nervous.	Brathan dheth, mas e do thoil e. Fàsaidh mi iomagaineach.
+SET changes what a pattern or a synth is.	Atharraichidh SUIDHICH dè th' ann am pàtran no sinteasaidhear.
+Two eyes, one smile, zero bugs. Probably.	Dà shùil, aon fhiamh-ghàire, gun bhuga. 'S dòcha.
+A cue walks into a bar. It holds until GO.	Coisichidh cue a-steach do bhàr. Fuirichidh e gu GO.
+Do the stars orbit me, or do I orbit them?	A bheil na rionnagan a' dol timcheall ormsa, no mise orrasan?
+I never ask for a rating. You are welcome.	Cha bhi mi ag iarraidh rangachadh. 'S e do bheatha.
+I was a desk once. Then I went on holiday.	Bha mi nam dheasg uair. An uair sin ghabh mi saor-làithean.
+Is a black screen empty, or full of black?	A bheil sgrìn dhubh falamh, no làn de dhubh?
+My life is a loop and I am fine with that.	'S e lùb a th' ann am mo bheatha agus tha mi dòigheil le sin.
+Take a break. I will keep the screen warm.	Gabh fois. Cumaidh mise an sgrìn blàth.
+Test signals help you line up a projector.	Cuidichidh comharran deuchainn thu gus proiseactar a cho-thaobhadh.
+The pictures are better than me. Load one.	Tha na dealbhan nas fheàrr na mise. Luchdaich fear.
+The ~ next to a number moves it by itself.	Gluaisidh an ~ ri taobh àireimh an àireamh leatha fhèin.
+Ask me about colour bars. Actually, do not.	Faighnich dhìom mu bhàraichean dath. No 's dòcha na faighnich.
+Every synth has its own settings under SET.	Tha a roghainnean fhèin aig gach sinteasaidhear fo SUIDHICH.
+Fancy seeing you here. In the booth. Again.	Nach neònach d' fhaicinn an seo. Sa bhothan. A-rithist.
+Is it still a loop if it only happens once?	An e lùb a th' ann fhathast mura tachair e ach aon turas?
+MAP pins the corners to fit a wonky screen.	Prìnichidh MAPA na h-oiseanan gus freagairt air sgrìn cham.
+Never say 'what could go wrong' in a venue.	Na can 'dè dh'fhaodadh a dhol ceàrr' ann an talla gu bràth.
+REMAINING shows what the live cue has left.	Seallaidh AIR FHÀGAIL na tha air fhàgail den chue bheò.
+Stage left is your right. Nobody knows why.	'S e clì an àrd-ùrlair do làmh dheas. Chan eil fhios aig duine carson.
+What is a frame, really? A very short life.	Dè th' ann am frèam, dha-rìribh? Beatha ghlè ghoirid.
+A show opens the same on the desk and on me.	Fosglaidh taisbeanadh san aon dòigh air an deasg agus ormsa.
+Clap for yourself afterwards. You earned it.	Buail do bhasan dhut fhèin an dèidh làimhe. Choisinn thu e.
+I saw that typo. I will not tell the client.	Chunnaic mi a' mhearachd thaidhpidh sin. Chan innis mi dhan neach-dèiligidh.
+I tried a dissolve once. Now I am in pieces.	Dh'fheuch mi leaghadh uair. A-nis tha mi nam phìosan.
+Landscape for shows. Portrait for scrolling.	Dreach-tìre airson thaisbeanaidhean. Portraid airson sgroladh.
+NEW CUES START WITH sets fades for new cues.	Suidhichidh TÒISICHIDH CUES ÙRA LE na seargaidhean airson cues ùra.
+Please do not put me in the washing machine.	Na cuir mi san inneal-nighe, mas e do thoil e.
+Plug in USB-C to HDMI and the show goes big.	Ceangail USB-C ri HDMI agus fàsaidh an taisbeanadh mòr.
+Somebody always kicks a cable. Tape it down.	Breabaidh cuideigin càball an-còmhnaidh. Cuir teip air.
+You are the best operator I have seen today.	'S tusa an t-obraiche as fheàrr a chunnaic mi an-diugh.
+Did you check the HDMI cable? Check it again.	An tug thu sùil air a' chàball HDMI? Thoir sùil eile air.
+Do I exist when your phone is in your pocket?	A bheil mi ann nuair a tha am fòn agad nad phòcaid?
+I got thrown out of the cinema for buffering.	Chaidh mo thilgeil a-mach às an taigh-dhealbh airson bufaireadh.
+PLAY sets how a cue ends: hold, loop or next.	Suidhichidh CLUICH mar a chrìochnaicheas cue: cùm, lùb no an ath fhear.
+The HDMI cable and I have a complicated past.	Tha eachdraidh iom-fhillte aig a' chàball HDMI agus agamsa.
+Full screen hides the buttons. Tap for ghosts.	Falaichidh làn-sgrìn na putanan. Buail airson taibhsean.
+I am not a screensaver. I am a screen-enjoyer.	Chan e sàbhalaiche-sgrìn a th' annam. 'S e mealadair-sgrìn a th' annam.
+I do not have bugs. I have features with legs.	Chan eil biastagan agam. Tha feartan le casan agam.
+I have seen the inside of a sofa. Never again.	Chunnaic mi an taobh a-staigh de shòfa. Chan ann a-rithist.
+I know what you did in rehearsal. I was there.	Tha fios agam dè rinn thu san ruith-thairis. Bha mi ann.
+I wanted to be a test card. I failed the test.	Bha mi airson a bhith nam chairt deuchainn. Dh'fhàillig mi an deuchainn.
+My stars orbit me. I am a very small universe.	Bidh mo rionnagan a' dol mun cuairt orm. 'S e cruinne-cè glè bheag a th' annam.
+The best transition is the one nobody notices.	'S e an gluasad as fheàrr am fear nach mothaich duine.
+You are doing great. The audience has no idea.	Tha thu a' dèanamh glè mhath. Chan eil fios aig an luchd-èisteachd.
+Am I the operator's tool, or the operator mine?	An e inneal an obraiche a th' annam, no an e m' inneal-sa an t-obraiche?
+An LFO can stay between a lowest and a highest.	Faodaidh LFO fuireach eadar luach as ìsle is luach as àirde.
+Count the walk-in music. Then add four minutes.	Cunnt an ceòl a-steach. An uairsin cuir ris ceithir mionaidean.
+Missing a clip the desk has? I fetch it myself.	A bheil cliop a dhìth a th' aig an deasg? Gheibh mi fhìn e.
+Somewhere a projector is warming up for no one.	Am badeigin tha pròiseactar a' blàthachadh gun duine ann.
+Thermal throttling is just me asking for a fan.	Chan eil ann am mùchadh teirmeach ach mise ag iarraidh gaotharan.
+Thirteen pixels of mouth and all of them happy.	Trì piogsailean deug de bheul, 's iad uile toilichte.
+Two pixels walk into a bar. It is a colour bar.	Tha dà phiogsail a' coiseachd a-steach do bhàr. 'S e bàr datha a th' ann.
+Where does the picture go when you press BLACK?	Càit an tèid an dealbh nuair a bhrùthas tu DUBH?
+BLACK takes the picture away. Tap again to undo.	Bheir DUBH an dealbh air falbh. Buail a-rithist gus a neo-dhèanamh.
+Psst. The projector is still on its screensaver.	Psst. Tha am pròiseactar fhathast air an t-sàbhalaiche-sgrìn.
+Every venue has one socket. It is behind a piano.	Tha aon bhun-dealain anns gach àite. Tha e air cùl piàna.
+I asked the projector for advice. It said, focus.	Dh'iarr mi comhairle air a' phròiseactar. Thuirt e: fòcas.
+I tried stand-up. The aspect ratio was all wrong.	Dh'fheuch mi stand-up. Bha an co-mheas deilbh ceàrr buileach.
+Somebody will ask for the Wi-Fi password mid-cue.	Iarraidh cuideigin facal-faire an Wi-Fi am meadhan cue.
+What do you call a video with no frames? A radio.	Dè chanas tu ri bhideo gun fhrèamaichean? Rèidio.
+My ex was interlaced. Half of her was never there.	Bha mo sheann leannan eadar-fhighte. Cha robh a leth a-riamh ann.
+Why are LFOs never on time? They keep oscillating.	Carson nach bi LFOan uair sam bith ris an uair? Bidh iad a' sìor luasgadh.
+Do Not Disturb is not a setting. It is a lifestyle.	Chan e roghainn a th' ann an Na Cuir Dragh. 'S e dòigh-beatha a th' ann.
+Every take is the first time for somebody in row J.	'S e gach TAKE a' chiad turas do chuideigin ann an ràgh J.
+I speak your phone's language now. Mostly politely.	Tha cànan an fhòn agad agam a-nis. Gu modhail, mar as trice.
+Label both ends of every cable. Thank me at strike.	Cuir leubail air dà cheann gach càbaill. Thoir taing dhomh aig an deireadh.
+I am telling the operator. Oh. You ARE the operator.	Innsidh mi don ghnìomhaiche. O. 'S TUSA an gnìomhaiche.
+The client will want it bigger. It is always bigger.	Bidh an neach-dèiligidh ga iarraidh nas motha. Bidh e an-còmhnaidh nas motha.
+Why did the cue cross the road? Somebody pressed GO.	Carson a chaidh an cue tarsainn an rathaid? Bhrùth cuideigin GO.
+Are you going to load something, or just stare at me?	A bheil thu a' dol a luchdachadh rudeigin, no dìreach a' spleuchdadh orm?
+Every 'it worked in rehearsal' was true in rehearsal.	Bha gach 'bha e ag obair san ath-aithris' fìor san ath-aithris.
+I have played to empty rooms. I gave them everything.	Chluich mi ann an seòmraichean falamh. Thug mi a h-uile rud dhaibh.
+Somewhere a cue is waiting for a GO that never comes.	An àiteigin tha cue a' feitheamh ri GO nach tig a-chaoidh.
+The desk is my big sibling. Do not tell it I said so.	'S e an deasg mo bhràthair mòr. Na inns dha gun tuirt mi sin.
+Before me, the void. After me, also the void. Now: me.	Romham, an fhalamhachd. Às mo dhèidh, an fhalamhachd cuideachd. A-nis: mise.
+I asked for a raise. They gave me a higher resolution.	Dh'iarr mi àrdachadh. Thug iad dhomh dùmhlachd nas àirde.
+Yes, I am cuter than the desk. No, you cannot tell it.	Tha, tha mi nas grinne na an deasg. Chan fhaod thu innse dha.
+I am Broadcast Intelligence. Mostly the broadcast part.	Is mise Inntleachd Craolaidh. Am pàirt craolaidh sa mhòr-chuid.
+The loudest voice on comms is rarely the one in charge.	Is ainneamh gur e an guth as àirde air an intercom a tha os cionn chùisean.
+I have been in pockets with keys. It is rough out there.	Bha mi ann am pòcaidean le iuchraichean. Tha e garbh a-muigh an sin.
+I would roll my eyes, but they are only two pixels each.	Thionndaidhinn mo shùilean, ach chan eil annta ach dà phiogsail gach tè.
+What if the real show was the cues we made along the way?	Saoil an e na cues a rinn sinn air an t-slighe an fhìor thaisbeanadh?
+'Can we just' are the three most expensive words in a show.	Is iad 'Am faod sinn' na trì faclan as daoire ann an taisbeanadh.
+I would tell you a loop joke. I would tell you a loop joke.	Dh'innsinn fealla-dhà mu lùb dhut. Dh'innsinn fealla-dhà mu lùb dhut.
+Is the audience watching the show, or the show the audience?	A bheil an luchd-amhairc a' coimhead an taisbeanaidh, no an taisbeanadh a' coimhead an luchd-amhairc?
+Somebody once used me as a coaster. We do not talk about it.	Chleachd cuideigin mi mar bhrat fo chupa uair. Cha bhi sinn a' bruidhinn air.
+The audience will never know my name. You do. That is enough.	Cha bhi m' ainm aig an luchd-amhairc gu bràth. Tha e agadsa. Tha sin gu leòr.
+New logo from the client at half-hour? Check it on black first.	Suaicheantas ùr bhon neach-dèiligidh leth-uair ron taisbeanadh? Feuch e air dubh an toiseach.
+A notification mid-show is how legends are made. The wrong kind.	'S ann le brath am meadhan taisbeanaidh a nithear uirsgeulan. An seòrsa ceàrr.
+That is the third time you have checked your messages. I counted.	Sin an treas turas a sheall thu air do theachdaireachdan. Chunnt mi.
+The projector is on the wrong input. It is always the wrong input.	Tha am proiseactair air an ion-chur cheàrr. Tha e an-còmhnaidh air an ion-chur cheàrr.
+The desk has a dozen outputs. I have a pocket. We both have standards.	Tha dusan às-chur aig an deasg. Tha pòcaid agamsa. Tha inbhean againn le chèile.
+The speaker's laptop will want to update. Right now. In front of everyone.	Bidh laptop an neach-labhairt ag iarraidh ùrachadh. An-dràsta fhèin. Air beulaibh a h-uile duine.
+You don't have to feed me. I'm a Broadcast Intelligence, not a pocket pet.	Cha leig thu leas mo bhiathadh. 'S e Inntleachd Craolaidh a th' annam, chan e peata pòcaid.
+IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	Cuiridh COMHARRAICH air an deasg m' àireamh suas gu mòr. Feumail le sia fònaichean air aon taic.
+The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Faodaidh an deasg gin de na liostaichean aige a thoirt dhomh. No sgrìn dhubh, ma tha e a' faireachdainn fuar.
+WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: bhathar an dùil ri eagan x y, no RUNDOWN eagan
+WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: chan eil liosta na co-dhealbhachd Clàr-ruith air an sgrìn

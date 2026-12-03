@@ -115,6 +115,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "engine/media_engine.hpp"
 #include "core/isf_cue.hpp"
 #include "core/sha256.hpp"
+#include "core/seal.hpp"
 #include "core/caroline_song.hpp"
 #include "engine/stage_timings.hpp"
 #include "engine/hap_decoder.hpp"
@@ -4175,6 +4176,7 @@ class App {
 #include "app/app_thumbnails.ipp"
 #include "app/app_controllers.ipp"
 #include "app/app_shortcuts.ipp"
+#include "app/app_info_panel.ipp"
 #include "app/app_draw.ipp"
 #include "app/app_render_file.ipp"
 #include "app/app_slices.ipp"
@@ -4400,7 +4402,8 @@ class App {
     if (trailParam < 0 && paramId >= 0 && valueAction == QuickAction::EditNumericParam && !isToggle) {
       if (Cue* cue = selectedCueMutable()) {
         const auto id = static_cast<NumericParam>(paramId);
-        if (deckboy::params::generalParamLfoKind(*cue) && !deckboy::params::isfParamIs(id) &&
+        const bool subtitleNumber = id == NumericParam::SubtitleSize || id == NumericParam::SubtitleEdge;
+        if ((deckboy::params::generalParamLfoKind(*cue) || subtitleNumber) && !deckboy::params::isfParamIs(id) &&
             deckboy::params::numericParamSpec(id, cue)) {
           const auto it = cue->paramLfo.find(paramId);
           static const deckboy::effects::ParamLfo kOff {};
@@ -5237,6 +5240,34 @@ class App {
     const std::uint32_t rgb = colourFillRgb(cue.colourFill);
     drawUIPanel(chip, sdlColourOf(rgb), colourPicker_.open && colourPicker_.colourFill ? pal.light : pal.deep, pal.mid);
     quickButtons_.push_back({chip, QuickAction::CueColourFillPick,
+                             "Any colour: from the palette, the screen, a hex or a name"});
+    return rowY + ix.rowStep;
+  }
+
+  // CAPTIONS > LOOK: white and yellow, then a chip for any colour.
+  int inspDrawSubtitleColourRow(const InspectorCtx& ix, int rowY, int stored) {
+    const int gap = 4;
+    const int contentW = ix.ctrlW - ix.inset * 2;
+    const int labelW = inspLabelColumnWidth(ix, contentW, gap * 3 + uiScaled(34));
+    const int rx = ix.ctrl.x + ix.inset;
+    drawTextSafe(controlRenderer_, ix.labelFont, SDL_Rect {rx, rowY, labelW, ix.rowH}, "colour", pal.fg);
+    const int chipW = uiScaled(34);
+    const int cellW = std::max(uiScaled(20), (contentW - labelW - gap * 3 - chipW) / 2);
+    static const char* kNames[2] = {"white", "yellow"};
+    static const int kValues[2] = {0xFFFFFF, 0xFFE24A};
+    int cx = rx + labelW + gap;
+    for (int i = 0; i < 2; ++i) {
+      const SDL_Rect r {cx, rowY, cellW, ix.rowH};
+      const bool lit = stored == kValues[i];
+      drawUIPanel(r, paletteToggleFill(lit), pal.deep, pal.mid);
+      drawCenteredTextSafe(controlRenderer_, fontSmall_, r, kNames[i], paletteToggleInk(lit));
+      quickButtons_.push_back({r, QuickAction::SubtitleColourPreset, i == 0 ? "White words" : "Yellow words", i});
+      cx += cellW + gap;
+    }
+    const SDL_Rect chip {cx, rowY, chipW, ix.rowH};
+    drawUIPanel(chip, sdlColourOf(static_cast<std::uint32_t>(stored)),
+                colourPicker_.open && colourPicker_.subtitle ? pal.light : pal.deep, pal.mid);
+    quickButtons_.push_back({chip, QuickAction::SubtitleColourPick,
                              "Any colour: from the palette, the screen, a hex or a name"});
     return rowY + ix.rowStep;
   }
@@ -11100,9 +11131,6 @@ class App {
   bool projectRecoveryPromptShown_ = false;
   bool engineCueSyncPending_ = false;  // refresh engine cue snapshots next tick (set by markProjectDirty)
   bool masterFaderDragActive_ = false; // header master fader is being dragged
-  int konamiIndex_ = 0;                // progress through the Konami sequence (easter egg)
-  int tabletopCodeIndex_ = 0;
-  Uint64 tabletopCodeLastKeyMs_ = 0;
   std::string sealedTyped_;   // the About page's last letters, for the napkin's answer (app_tutorial.ipp)
   Uint64 sealedTypedAtMs_ = 0;
   std::string shipTyped_;     // the About page's last letters, spaces skipped, for Surf's haunting (app_tutorial.ipp)

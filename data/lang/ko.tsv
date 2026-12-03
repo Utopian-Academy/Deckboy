@@ -5646,3 +5646,273 @@ Factory keeps its name: NEW makes a copy to name	공장 기본값은 이름 유�
 Esc, text fields and frame steps keep their keys.	Esc, 텍스트 필드, 프레임 단계는 키가 그대로 유지됩니다.
 A key another action has moves to the new one. UNDO puts it back.	다른 동작에 쓰인 키는 새 동작으로 옮겨집니다. 실행 취소로 되돌립니다.
 press the new key for "{1}" (Esc: no change, click again: no key)	"{1}"의 새 키를 누르세요 (Esc: 변경 없음, 다시 클릭: 키 없음)
+LOOK	모양
+subtitles	자막
+From the edge	가장자리부터
+subtitles: top	자막: 위
+subtitles: white	자막: 흰색
+subtitles: bottom	자막: 아래
+subtitles: yellow	자막: 노란색
+Subtitles - colour	자막 - 색
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: 큐를 선택하세요
+0-45% of the picture's height	영상 높이의 0-45%
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM 또는 TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE 또는 SHADOW
+A line's height, 1-20% of the picture's height	줄 높이, 영상 높이의 1-20%
+Click: at the bottom or the top of the picture	클릭: 영상의 아래 또는 위
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE 또는 COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	클릭: 단어 뒤의 어두운 사각형, 글자마다 검정 가장자리, 또는 부드러운 그림자
+INFO	정보
+slower than its screen	화면보다 느림
+frames missed in the last seconds	프레임 누락 (최근 몇 초)
+a frame missed in the last seconds	프레임 하나 누락 (최근 몇 초)
+INFO: OPEN, CLOSE, TOGGLE or nothing	정보: 열기, 닫기, 전환 또는 없음
+Click a line to open its settings. Shift+I or Esc closes.	줄을 클릭하면 해당 설정이 열립니다. Shift+I 또는 Esc로 닫기.
+Rude.	무례하네.
+Zzz...	쿨쿨...
+Standby GO.	대기, GO.
+Unbelievable.	말도 안 돼.
+Put. Me. Down.	나. 좀. 내려놔.
+Stop shaking me!	그만 좀 흔들어!
+Which way is up?	어느 방향이 위야?
+WHOA. Whoa. Whoa.	워어. 워. 워.
+If in doubt, BLACK.	헷갈리면 검정.
+Count it in. Then GO.	박자 세고. 그다음 GO.
+Doors in five. Breathe.	5분 뒤 입장. 숨 쉬어.
+Everything is spinning.	모든 게 빙글빙글 돌아.
+I am small, not junior.	작은 거지, 신입은 아니야.
+I am not talking to you.	너랑 말 안 해.
+Do that again and I quit.	한 번만 더 하면 그만둔다.
+Go means go. Not now-ish.	Go는 go야. 지금쯤이 아니고.
+Black is a colour. Use it.	검정도 색이야. 써먹어.
+Nobody saw that. Probably.	아무도 못 봤어. 아마도.
+Was that really necessary?	꼭 그래야만 했어?
+Back pocket? Sit carefully.	뒷주머니? 조심히 앉아.
+FX stacks effects on a cue.	FX는 큐에 효과를 쌓아.
+I count frames in my sleep.	자면서도 프레임을 세.
+Illusion moves. Or does it?	착시가 움직여. 아닌가?
+final_FINAL_v3.mp4? Really?	final_FINAL_v3.mp4? 진심이야?
+BACK goes to the cue before.	뒤로 버튼은 이전 큐로 가.
+Fade to black. It is classy.	검정으로 페이드. 품격 있잖아.
+Ahoy hoy, it's Deckboy!	어이 어이, Deckboy야!
+Go on, press GO. I dare you.	자, GO 눌러 봐. 할 수 있으면.
+I think, therefore I render.	나는 생각한다, 고로 렌더링한다.
+Airplane mode is a show mode.	비행기 모드는 쇼 모드야.
+Hold a cue to open its sheet.	큐를 길게 누르면 시트가 열려.
+I am not a bloody snow globe!	난 망할 스노볼이 아니라고!
+I had all my pixels in a row.	내 픽셀을 다 줄 세워 놨었는데.
+JUMP TO CUE has a calculator.	큐로 점프에는 계산기가 있어.
+My favourite colour is SMPTE.	내가 제일 좋아하는 색은 SMPTE야.
+No ads. No tracking. Just me.	광고 없음. 트래킹 없음. 나뿐이야.
+Phone at 4%? Bold. I like it.	전화 배터리가 4%? 대담하네. 마음에 들어.
+The house is open. Look calm.	객석이 열렸어. 침착한 척해.
+Bars first. Always bars first.	컬러 바 먼저. 항상 컬러 바 먼저.
+Drink some water. I will wait.	물 좀 마셔. 기다릴게.
+I think I am going to be sick.	나 토할 것 같아.
+Interlaced? I hardly know her.	인터레이스? 걔랑 별로 안 친해.
+Offline is my favourite place.	오프라인이 내가 제일 좋아하는 곳이야.
+SHOW saves the list as a show.	쇼는 목록을 쇼로 저장해.
+Some of us have a show to run.	누군가는 쇼를 돌려야 하거든.
+The show is lucky to have you.	네가 있어서 쇼는 운이 좋아.
+Am I the deck, or am I the boy?	나는 덱일까, 보이일까?
+Bring a spare cable. Bring two.	예비 케이블을 챙겨. 두 개 챙겨.
+I am not lazy. I am in standby.	게으른 게 아니야. 대기 중이야.
+I am warm because I am working.	일하고 있어서 따뜻한 거야.
+I run on tea and a USB-C cable.	나는 차와 USB-C 케이블로 돌아가.
+Is a paused video a photograph?	일시 정지한 비디오는 사진일까?
+Run it once. Then run it again.	한 번 실행해. 그리고 또 실행해.
+Same Deckboy. Smaller trousers.	같은 Deckboy. 더 작은 바지.
+The show ends. The cues remain.	쇼는 끝나도 큐는 남는다.
+There is always one more slide.	슬라이드는 항상 한 장 더 있어.
+Breathe in for four. GO on five.	넷까지 숨을 들이쉬어. 다섯에 GO.
+Do pixels dream of being frames?	픽셀은 프레임이 되는 꿈을 꿀까?
+I have no legs. I am never late.	난 다리가 없어. 그래도 절대 안 늦어.
+LOOK grades the colour of a cue.	모양은 큐의 색을 보정해.
+Strike can wait. Snacks can not.	철수는 미뤄도 돼. 간식은 안 돼.
+When the list is empty, so am I.	목록이 비면 나도 비어.
+Wi-Fi is nice. Cables are nicer.	Wi-Fi도 좋지. 케이블은 더 좋아.
+Brightness up. The booth is dark.	밝기 올려. 부스가 어두워.
+Every cue is someone's first cue.	모든 큐는 누군가의 첫 큐야.
+I am a cue deck in a trench coat.	난 트렌치코트를 입은 큐 덱이야.
+Mistakes are just unplanned cues.	실수는 그저 계획에 없던 큐일 뿐.
+My pixels are all over the place!	내 픽셀이 사방에 흩어졌어!
+Tap GO to take the next cue live.	GO를 탭하면 다음 큐가 라이브로 나가요.
+Wear black. Blend in. Be a ninja.	검정 옷을 입어. 어둠에 섞여. 닌자가 돼.
+A cue can loop until you press GO.	큐는 GO를 누를 때까지 반복할 수 있어요.
+Bold of you to start a show at 9%.	9%로 쇼를 시작하다니, 대담한데.
+Did you just yawn? During MY show?	방금 하품했어? 내 쇼 중에?
+I can not make calls. I make cues.	난 전화는 못 걸어. 큐를 걸지.
+I live between GO and the next GO.	난 GO와 다음 GO 사이에 살아.
+Lovely show. Shame about the font.	멋진 쇼야. 글꼴은 아쉽네.
+Nobody knows the cues like you do.	너만큼 큐를 잘 아는 사람은 없어.
+Swipe a cue sideways to delete it.	큐를 옆으로 밀면 삭제돼요.
+The fade out is my favourite exit.	내가 제일 좋아하는 퇴장은 페이드 아웃.
+The phone's GPU runs most effects.	효과는 대부분 전화의 GPU가 실행해요.
+The stage manager is always right.	무대 감독은 항상 옳아.
+Water. Then cues. Then more water.	물. 그다음 큐. 그다음 또 물.
+Cold hands? Warm phone. I can help.	손이 시려? 전화는 따뜻해. 내가 도와줄게.
+EXIT is the way out of full screen.	나가기를 누르면 전체 화면에서 나가요.
+Every fade out is a little goodbye.	모든 페이드 아웃은 작은 작별 인사야.
+Every pixel of me is free software.	내 픽셀은 하나하나 다 자유 소프트웨어야.
+PLACE moves, sizes and turns a cue.	배치는 큐를 옮기고, 크기를 바꾸고, 돌려요.
+SOUND sets a cue's level and fades.	사운드는 큐의 레벨과 페이드를 정해요.
+Swirl melts. That is its whole job.	소용돌이는 녹여. 그게 하는 일의 전부야.
+The fog machine is not your friend.	포그 머신은 네 친구가 아니야.
+Applause is the GO you do not press.	박수는 네가 누르지 않는 GO야.
+Do not drop me. I am the whole show.	떨어뜨리지 마. 내가 쇼 전체야.
+Fireside is a hearth for cold shows.	난롯가는 추운 쇼를 위한 벽난로야.
+I am thirty frames a second of hope.	난 초당 30프레임짜리 희망이야.
+I have run this loop before. Have I?	이 루프, 전에도 돌렸는데. 그랬나?
+If it rings mid-show, it was not me.	쇼 도중에 벨이 울려도 난 아니야.
+Mic check one two. Wrong app. Sorry.	마이크 테스트 하나 둘. 앱을 잘못 켰네. 미안.
+Poke me three times and I watch you.	세 번 찌르면 내가 널 지켜봐.
+Stretch your thumbs. They work hard.	엄지를 스트레칭해. 고생이 많거든.
+Test the projector before the panic.	패닉이 오기 전에 프로젝터를 테스트해.
+The clock up there is Eddie's Clock.	저 위의 시계가 에디의 시계야.
+The interval is a good time to save.	인터미션은 저장하기 좋은 시간이야.
+What happens to a cue after it ends?	큐가 끝나면 어떻게 될까?
+A charger in the gig bag saves lives.	장비 가방 속 충전기가 목숨을 구해.
+A dissolve is a hug between two cues.	디졸브는 두 큐의 포옹이야.
+Am I awake, or is the screen just on?	나 깨어 있는 거야, 화면만 켜진 거야?
+Crossfade? I am not cross. I am fine.	크로스페이드? 나 안 삐졌어. 괜찮아.
+I do not do selfies. I am the selfie.	난 셀카 안 찍어. 내가 바로 셀카야.
+Load a clip and I get out of the way.	클립을 불러오면 난 비켜 줄게.
+Low battery? Plug me in before doors.	배터리 부족? 관객 입장 전에 충전해 줘.
+My therapist says I project too much.	상담사가 나더러 투사를 너무 한대.
+Never trust a projector you just met.	방금 만난 프로젝터는 절대 믿지 마.
+A cue can run into the next by itself.	큐는 알아서 다음 큐로 이어질 수 있어.
+Check the next cue before you need it.	필요해지기 전에 다음 큐를 확인해.
+Gaffer tape fixes most things. Not me.	개퍼 테이프면 거의 다 고쳐. 나만 빼고.
+I do not need an account. Nobody does.	난 계정 필요 없어. 누구도 필요 없지.
+I hold a grudge for exactly one frame.	내 뒤끝은 정확히 한 프레임이야.
+I keep the screen awake during a show.	쇼 중에는 내가 화면을 켜 둬.
+I like your thumb. It is a good thumb.	네 엄지 마음에 들어. 좋은 엄지야.
+I make you look good. You are welcome.	내 덕에 네가 멋져 보여. 천만에.
+I only date in 16:9. I have standards.	난 16:9하고만 사귀어. 기준이 있거든.
+If nobody presses GO, is there a show?	아무도 GO를 안 누르면, 쇼가 있는 걸까?
+Pick a shell in the menu. Dress me up.	메뉴에서 셸을 선택해. 날 꾸며 줘.
+Rehearsal is a show without witnesses.	리허설은 목격자 없는 쇼야.
+SYNC follows a desk on the same Wi-Fi.	SYNC는 같은 Wi-Fi의 데스크를 따라가.
+A phone stand is a tiny lighting truss.	전화기 거치대는 아주 작은 조명 트러스야.
+Following a desk? I play what it plays.	데스크를 따라가는 중? 난 그게 재생하는 걸 재생해.
+I do not sleep. I conserve showmanship.	난 안 자. 쇼맨십을 아끼는 거야.
+I keep my secrets in the alpha channel.	내 비밀은 알파 채널에 보관해.
+My blink is on a timer. My wink is not.	내 깜빡임은 타이머야. 윙크는 아니고.
+Name your cues. Future you says thanks.	큐에 이름을 붙여. 미래의 네가 감사할 거야.
+On PLACE, pinch the picture to size it.	배치에서 영상을 오므려 크기를 조절해.
+On PLACE, twist two fingers to turn it.	배치에서 두 손가락을 비틀어 돌려.
+One hand on me. One hand on the coffee.	한 손은 나에게. 한 손은 커피에.
+Deleted by mistake? UNDO brings it back.	실수로 삭제했어? 실행 취소로 되돌려.
+Hold a cue, then FX, then add an effect.	큐를 길게 누르고, FX, 그다음 이펙트 추가.
+I am made of light. Most things are not.	난 빛으로 만들어졌어. 대부분은 아니지.
+I fit in your pocket. The desk does not.	난 네 주머니에 들어가. 데스크는 안 되지.
+I have stars. You have cues. Fair trade.	저는 별, 당신은 큐. 공정한 거래죠.
+I tried to go viral. I went 4:3 instead.	바이럴이 되려다 4:3이 됐어요.
+If I blink and nobody sees, did I blink?	눈을 깜빡여도 아무도 못 보면, 깜빡인 걸까요?
+SAVER means the phone is saving battery.	절전은 전화가 배터리를 아끼는 중이라는 뜻이에요.
+The house lights went down. Stop typing.	객석 조명이 꺼졌어요. 타이핑은 그만.
+The show must go on. I will see to that.	쇼는 계속되어야 해요. 제가 챙길게요.
+Was that a crack in the glass? No? Good.	방금 유리에 금 갔나요? 아니라고요? 다행이네요.
+When the phone is locked, where do I go?	전화가 잠기면 저는 어디로 가나요?
+Yes, I can see you. No, I will not tell.	예, 보여요. 아니요, 말하지 않을게요.
+Lumia is laser light. Try it in the dark.	루미아는 레이저 빛이에요. 어두운 곳에서 써 보세요.
+Notifications off, please. I get nervous.	알림은 꺼 주세요. 긴장되거든요.
+SET changes what a pattern or a synth is.	설정은 패턴이나 신스의 내용을 바꿔요.
+Two eyes, one smile, zero bugs. Probably.	눈 둘, 미소 하나, 버그 0. 아마도요.
+A cue walks into a bar. It holds until GO.	큐가 바에 들어갑니다. GO까지 대기합니다.
+Do the stars orbit me, or do I orbit them?	별이 제 둘레를 도나요, 제가 별 둘레를 도나요?
+I never ask for a rating. You are welcome.	저는 별점을 달라고 안 해요. 천만에요.
+I was a desk once. Then I went on holiday.	저도 한때 데스크였어요. 그러다 휴가를 갔죠.
+Is a black screen empty, or full of black?	검정 화면은 비어 있을까요, 검정으로 가득할까요?
+My life is a loop and I am fine with that.	제 인생은 루프지만 괜찮아요.
+Take a break. I will keep the screen warm.	좀 쉬세요. 화면은 따뜻하게 지킬게요.
+Test signals help you line up a projector.	테스트 신호는 프로젝터를 맞추는 데 도움이 돼요.
+The pictures are better than me. Load one.	저보다 그림이 나아요. 하나 불러오세요.
+The ~ next to a number moves it by itself.	숫자 옆의 ~는 그 값을 저절로 움직여요.
+Ask me about colour bars. Actually, do not.	컬러 바에 대해 물어보세요. 아니, 묻지 마세요.
+Every synth has its own settings under SET.	모든 신스는 설정에 저마다의 값이 있어요.
+Fancy seeing you here. In the booth. Again.	여기서 만나네요. 부스에서. 또.
+Is it still a loop if it only happens once?	한 번만 돌아도 루프일까요?
+MAP pins the corners to fit a wonky screen.	맵은 모서리를 고정해 삐뚤어진 화면에 맞춰요.
+Never say 'what could go wrong' in a venue.	공연장에서는 절대 '설마 잘못되겠어'라고 하지 마세요.
+REMAINING shows what the live cue has left.	남음은 라이브 큐의 남은 시간을 표시해요.
+Stage left is your right. Nobody knows why.	무대 왼쪽은 당신의 오른쪽. 이유는 아무도 몰라요.
+What is a frame, really? A very short life.	프레임이란 뭘까요? 아주 짧은 삶이죠.
+A show opens the same on the desk and on me.	쇼는 데스크에서도 저에게서도 똑같이 열려요.
+Clap for yourself afterwards. You earned it.	끝나면 스스로에게 박수를. 그럴 만해요.
+I saw that typo. I will not tell the client.	그 오타 봤어요. 고객에겐 말 안 할게요.
+I tried a dissolve once. Now I am in pieces.	디졸브를 한 번 해 봤어요. 지금은 산산조각이에요.
+Landscape for shows. Portrait for scrolling.	쇼는 가로로. 스크롤은 세로로.
+NEW CUES START WITH sets fades for new cues.	새 큐의 시작값은 새 큐의 페이드를 정해요.
+Please do not put me in the washing machine.	제발 저를 세탁기에 넣지 마세요.
+Plug in USB-C to HDMI and the show goes big.	USB-C를 HDMI에 연결하면 쇼가 커져요.
+Somebody always kicks a cable. Tape it down.	항상 누군가 케이블을 걷어차. 테이프로 고정해.
+You are the best operator I have seen today.	오늘 본 오퍼레이터 중에 네가 최고야.
+Did you check the HDMI cable? Check it again.	HDMI 케이블 확인했어? 다시 확인해.
+Do I exist when your phone is in your pocket?	네 전화기가 주머니에 있을 때 나는 존재할까?
+I got thrown out of the cinema for buffering.	버퍼링하다가 영화관에서 쫓겨났어.
+PLAY sets how a cue ends: hold, loop or next.	연주는 큐가 끝나는 방식을 정해: 유지, 루프 또는 다음.
+The HDMI cable and I have a complicated past.	HDMI 케이블과 나는 과거가 복잡해.
+Full screen hides the buttons. Tap for ghosts.	전체 화면은 버튼을 숨겨. 탭하면 유령이 나와.
+I am not a screensaver. I am a screen-enjoyer.	나는 화면 보호기가 아니야. 화면 애호가야.
+I do not have bugs. I have features with legs.	나한테 버그는 없어. 다리 달린 기능이 있을 뿐.
+I have seen the inside of a sofa. Never again.	소파 속을 본 적 있어. 다시는 싫어.
+I know what you did in rehearsal. I was there.	네가 리허설 때 한 일을 알아. 나도 거기 있었거든.
+I wanted to be a test card. I failed the test.	테스트 카드가 되고 싶었어. 테스트에서 떨어졌지.
+My stars orbit me. I am a very small universe.	내 별들이 나를 돌아. 난 아주 작은 우주야.
+The best transition is the one nobody notices.	최고의 전환은 아무도 눈치채지 못하는 전환이야.
+You are doing great. The audience has no idea.	아주 잘하고 있어. 관객은 전혀 몰라.
+Am I the operator's tool, or the operator mine?	내가 오퍼레이터의 도구일까, 오퍼레이터가 내 도구일까?
+An LFO can stay between a lowest and a highest.	LFO는 최저와 최고 사이에 머물 수 있어.
+Count the walk-in music. Then add four minutes.	입장 음악 시간을 재. 그다음 4분을 추가해.
+Missing a clip the desk has? I fetch it myself.	데스크에 있는 클립이 누락됐어? 내가 직접 가져올게.
+Somewhere a projector is warming up for no one.	어딘가에서 프로젝터가 아무도 없이 예열 중이야.
+Thermal throttling is just me asking for a fan.	서멀 스로틀링은 선풍기 달라는 말일 뿐이야.
+Thirteen pixels of mouth and all of them happy.	입은 열세 픽셀, 모두 행복해.
+Two pixels walk into a bar. It is a colour bar.	픽셀 둘이 바에 들어갔어. 알고 보니 색 막대였어.
+Where does the picture go when you press BLACK?	검정을 누르면 영상은 어디로 갈까?
+BLACK takes the picture away. Tap again to undo.	검정은 영상을 없애. 다시 탭하면 실행 취소.
+Psst. The projector is still on its screensaver.	저기. 프로젝터가 아직 화면 보호기야.
+Every venue has one socket. It is behind a piano.	공연장마다 콘센트는 하나야. 피아노 뒤에 있어.
+I asked the projector for advice. It said, focus.	프로젝터에게 조언을 구했어. 초점을 맞추래.
+I tried stand-up. The aspect ratio was all wrong.	스탠드업을 해 봤어. 화면 비율이 엉망이었어.
+Somebody will ask for the Wi-Fi password mid-cue.	큐 도중에 누군가 Wi-Fi 비밀번호를 물어볼 거야.
+What do you call a video with no frames? A radio.	프레임 없는 비디오를 뭐라고 할까? 라디오.
+My ex was interlaced. Half of her was never there.	전 여친은 인터레이스였어. 절반은 늘 없었지.
+Why are LFOs never on time? They keep oscillating.	LFO는 왜 늘 시간을 못 지킬까? 계속 왔다 갔다 하거든.
+Do Not Disturb is not a setting. It is a lifestyle.	방해 금지는 설정이 아니야. 라이프스타일이야.
+Every take is the first time for somebody in row J.	모든 TAKE는 J행 누군가에게는 처음이야.
+I speak your phone's language now. Mostly politely.	이제 네 전화기의 언어를 해. 대체로 공손하게.
+Label both ends of every cable. Thank me at strike.	모든 케이블 양쪽 끝에 라벨을 붙여. 철수 때 고마울 거야.
+I am telling the operator. Oh. You ARE the operator.	오퍼레이터한테 이를 거야. 아. 네가 바로 오퍼레이터구나.
+The client will want it bigger. It is always bigger.	클라이언트는 더 크게 해 달라고 할 거야. 항상 더 크게.
+Why did the cue cross the road? Somebody pressed GO.	큐는 왜 길을 건넜을까? 누가 GO를 눌러서.
+Are you going to load something, or just stare at me?	뭐라도 불러올 거예요, 아니면 그냥 저만 쳐다볼 거예요?
+Every 'it worked in rehearsal' was true in rehearsal.	'리허설 땐 됐는데'는 리허설 때는 다 사실이었어요.
+I have played to empty rooms. I gave them everything.	텅 빈 객석 앞에서도 공연해 봤어요. 모든 걸 바쳤죠.
+Somewhere a cue is waiting for a GO that never comes.	어딘가에서 큐 하나가 오지 않을 GO를 기다리고 있어요.
+The desk is my big sibling. Do not tell it I said so.	데스크는 제 큰형이에요. 제가 그랬다고 말하지 마세요.
+Before me, the void. After me, also the void. Now: me.	제 앞에는 공허. 제 뒤에도 공허. 현재: 저.
+I asked for a raise. They gave me a higher resolution.	월급을 올려 달라고 했더니 해상도를 올려 줬어요.
+Yes, I am cuter than the desk. No, you cannot tell it.	예, 제가 데스크보다 귀여워요. 아니요, 데스크에겐 말하면 안 돼요.
+I am Broadcast Intelligence. Mostly the broadcast part.	저는 방송 지능이에요. 주로 방송 쪽이요.
+The loudest voice on comms is rarely the one in charge.	인터컴에서 제일 목소리 큰 사람이 책임자인 경우는 드물어요.
+I have been in pockets with keys. It is rough out there.	열쇠랑 같은 주머니에 있어 봤어요. 바깥세상은 험해요.
+I would roll my eyes, but they are only two pixels each.	눈을 굴리고 싶지만, 한쪽에 2픽셀뿐이에요.
+What if the real show was the cues we made along the way?	진짜 쇼는 우리가 함께 만든 큐들이 아니었을까요?
+'Can we just' are the three most expensive words in a show.	'그냥 이것만 좀'은 쇼에서 가장 비싼 세 단어예요.
+I would tell you a loop joke. I would tell you a loop joke.	루프 농담 하나 해 줄게요. 루프 농담 하나 해 줄게요.
+Is the audience watching the show, or the show the audience?	관객이 쇼를 보는 걸까요, 쇼가 관객을 보는 걸까요?
+Somebody once used me as a coaster. We do not talk about it.	누가 저를 컵 받침으로 쓴 적이 있어요. 그 얘긴 안 해요.
+The audience will never know my name. You do. That is enough.	관객은 제 이름을 영영 모르겠죠. 당신은 알아요. 그걸로 충분해요.
+New logo from the client at half-hour? Check it on black first.	공연 30분 전에 고객이 새 로고를 줬나요? 먼저 검정 위에서 확인하세요.
+A notification mid-show is how legends are made. The wrong kind.	쇼 도중의 알림은 전설을 만들어요. 나쁜 쪽으로요.
+That is the third time you have checked your messages. I counted.	메시지 확인이 벌써 세 번째예요. 제가 셌어요.
+The projector is on the wrong input. It is always the wrong input.	프로젝터 입력이 잘못됐어요. 항상 입력이 잘못돼 있죠.
+The desk has a dozen outputs. I have a pocket. We both have standards.	데스크엔 출력이 열두 개. 저에겐 주머니 하나. 둘 다 기준은 있어요.
+The speaker's laptop will want to update. Right now. In front of everyone.	발표자 노트북은 업데이트하려 들 거예요. 바로 지금. 모두의 앞에서.
+You don't have to feed me. I'm a Broadcast Intelligence, not a pocket pet.	밥은 안 줘도 돼요. 저는 방송 지능이지, 주머니 속 펫이 아니에요.
+IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	데스크에서 식별을 누르면 제 번호가 크게 떠요. 거치대 하나에 폰이 여섯 대일 때 편해요.
+The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	데스크는 자기 재생 목록 중 무엇이든 저에게 줄 수 있어요. 기분이 차가우면 검정 화면을 주고요.
+WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: x y 눈금 또는 RUNDOWN 눈금이 필요해요
+WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: 런다운 레이아웃의 목록이 화면에 없음

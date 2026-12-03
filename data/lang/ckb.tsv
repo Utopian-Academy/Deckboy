@@ -5645,3 +5645,273 @@ Factory keeps its name: NEW makes a copy to name	Factory ناوەکەی دەهێ
 Esc, text fields and frame steps keep their keys.	Esc، خانەکانی دەق و هەنگاوەکانی چوارچێوە کلیلەکانی خۆیان دەهێڵنەوە.
 A key another action has moves to the new one. UNDO puts it back.	کلیلێک کە هی کردارێکی ترە دەچێتە سەر نوێیەکە. گەڕانەوە دەیگەڕێنێتەوە.
 press the new key for "{1}" (Esc: no change, click again: no key)	کلیلە نوێیەکە بۆ «{1}» دابگرە (Esc: بێ گۆڕان، دووبارە کلیک: بێ کلیل)
+LOOK	ڕووکار
+subtitles	ژێرنووسەکان
+From the edge	لە لێوارەوە
+subtitles: top	ژێرنووسەکان: سەرەوە
+subtitles: white	ژێرنووسەکان: سپی
+subtitles: bottom	ژێرنووسەکان: خوارەوە
+subtitles: yellow	ژێرنووسەکان: زەرد
+Subtitles - colour	ژێرنووسەکان - ڕەنگ
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: cue یەک هەڵبژێرە
+0-45% of the picture's height	0-45% ی بەرزی وێنە
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM یان TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX، OUTLINE یان SHADOW
+A line's height, 1-20% of the picture's height	بەرزی هەر هێڵێک، 1-20% ی بەرزی وێنە
+Click: at the bottom or the top of the picture	کرتە: لە خوارەوە یان سەرەوەی وێنە
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE، PLACE، EDGE، STYLE یان COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	کرتە: چوارگۆشەیەکی تاریک لە پشت وشەکان، لێوارێکی ڕەش بە دەوری هەر پیتێک، یان سێبەرێکی نەرم
+INFO	زانیاری
+slower than its screen	خاوتر لە شاشەکەی
+frames missed in the last seconds	چوارچێوەی لەدەستچوو لە دوا چرکەکاندا
+a frame missed in the last seconds	چوارچێوەیەکی لەدەستچوو لە دوا چرکەکاندا
+INFO: OPEN, CLOSE, TOGGLE or nothing	زانیاری: کردنەوە، داخستن، گۆڕینەوە یان هیچ
+Click a line to open its settings. Shift+I or Esc closes.	کلیک لە هێڵێک بکە بۆ کردنەوەی ڕێکخستنەکانی. Shift+I یان Esc بۆ داخستن.
+Rude.	بێڕێزی.
+Zzz...	خخخ...
+Standby GO.	چاوەڕوان. بڕۆ.
+Unbelievable.	باوەڕناکرێت.
+Put. Me. Down.	دامبنێ. هەر. ئێستا.
+Stop shaking me!	ڕامەوەشێنە!
+Which way is up?	سەرەوە بە کام ئاراستەیە؟
+WHOA. Whoa. Whoa.	وایییی. وای. وای.
+If in doubt, BLACK.	ئەگەر دوودڵیت، ڕەش.
+Count it in. Then GO.	بژمێرە. پاشان بڕۆ.
+Doors in five. Breathe.	دەرگاکان دوای پێنج خولەک دەکرێنەوە. هەناسە بدە.
+Everything is spinning.	هەموو شتێک دەسووڕێتەوە.
+I am small, not junior.	من بچووکم، نەک تازەکار.
+I am not talking to you.	قسەت لەگەڵ ناکەم.
+Do that again and I quit.	جارێکی تر وا بکەیت، واز دەهێنم.
+Go means go. Not now-ish.	بڕۆ واتە بڕۆ. نەک دوای کەمێک.
+Black is a colour. Use it.	ڕەش ڕەنگە. بەکاری بهێنە.
+Nobody saw that. Probably.	هیچ کەس ئەوەی نەبینی. ڕەنگە.
+Was that really necessary?	بەڕاستی ئەوە پێویست بوو؟
+Back pocket? Sit carefully.	گیرفانی دواوە؟ بە ئاگاییەوە دابنیشە.
+FX stacks effects on a cue.	FX کاریگەریەکان لەسەر cue یەک کەڵەکە دەکات.
+I count frames in my sleep.	لە خەودا چوارچێوەکان دەژمێرم.
+Illusion moves. Or does it?	وەهمی بینین دەجووڵێت. یان ناجووڵێت؟
+final_FINAL_v3.mp4? Really?	final_FINAL_v3.mp4؟ بەڕاستی؟
+BACK goes to the cue before.	گەڕانەوە دەچێتە cue ی پێشوو.
+Fade to black. It is classy.	کاڵبوونەوە بۆ ڕەش. شیکە.
+Go on, press GO. I dare you.	دەی، GO دابگرە. ئەگەر دەوێریت.
+I think, therefore I render.	بیر دەکەمەوە، کەواتە ڕێندەر دەکەم.
+Airplane mode is a show mode.	دۆخی فڕین دۆخی نمایشە.
+Hold a cue to open its sheet.	cue ڕابگرە بۆ کردنەوەی پەڕەکەی.
+I am not a bloody snow globe!	من تۆپی شووشەیی بەفری نەفرەتی نیم!
+I had all my pixels in a row.	هەموو پیکسڵەکانم لە یەک ڕیزدا بوون.
+JUMP TO CUE has a calculator.	بازدان بۆ CUE ژمێرەری هەیە.
+My favourite colour is SMPTE.	ڕەنگی دڵخوازم SMPTE ـە.
+No ads. No tracking. Just me.	بێ ڕیکلام. بێ بەدواداچوون. تەنها من.
+Phone at 4%? Bold. I like it.	تەلەفۆن لە 4%؟ ئازایانەیە. بەدڵمە.
+The house is open. Look calm.	هۆڵەکە کراوەیە. ئارام دەربکەوە.
+Bars first. Always bars first.	سەرەتا شریتەکان. هەمیشە سەرەتا شریتەکان.
+Drink some water. I will wait.	کەمێک ئاو بخۆرەوە. چاوەڕێ دەکەم.
+I think I am going to be sick.	وابزانم دەڕشێمەوە.
+Interlaced? I hardly know her.	ئینتەرلەیس؟ بە زەحمەت دەیناسم.
+Offline is my favourite place.	ئۆفلاین شوێنی دڵخوازمە.
+SHOW saves the list as a show.	نمایش لیستەکە وەک نمایش پاشەکەوت دەکات.
+Some of us have a show to run.	هەندێکمان نمایشێکمان هەیە بەڕێوەی ببەین.
+The show is lucky to have you.	نمایشەکە بەختەوەرە کە تۆی هەیە.
+Am I the deck, or am I the boy?	ئایا من دێکەکەم یان کوڕەکە؟
+Bring a spare cable. Bring two.	کێبڵێکی یەدەگ بهێنە. دووان بهێنە.
+I am not lazy. I am in standby.	من تەمبەڵ نیم. من چاوەڕوانم.
+I am warm because I am working.	گەرمم چونکە کار دەکەم.
+I run on tea and a USB-C cable.	بە چا و کێبڵێکی USB-C کار دەکەم.
+Is a paused video a photograph?	ئایا ڤیدیۆی ڕاگیراو فۆتۆیە؟
+Run it once. Then run it again.	یەک جار جێبەجێی بکە. پاشان دووبارە جێبەجێی بکە.
+Same Deckboy. Smaller trousers.	هەمان Deckboy. پانتۆڵی بچووکتر.
+The show ends. The cues remain.	نمایشەکە کۆتایی دێت. cue ـەکان دەمێننەوە.
+There is always one more slide.	هەمیشە سلایدێکی تر هەیە.
+Breathe in for four. GO on five.	تا چوار هەناسە هەڵبمژە. لە پێنجدا GO.
+Do pixels dream of being frames?	ئایا پیکسڵەکان خەون دەبینن ببنە چوارچێوە؟
+I have no legs. I am never late.	قاچم نییە. هەرگیز دواناکەوم.
+LOOK grades the colour of a cue.	ڕووکار ڕەنگی cue ڕێکدەخات.
+Strike can wait. Snacks can not.	هەڵوەشاندنەوە دەتوانێت چاوەڕێ بکات. خواردنی سووک ناتوانێت.
+When the list is empty, so am I.	کاتێک لیستەکە بەتاڵە، منیش بەتاڵم.
+Wi-Fi is nice. Cables are nicer.	Wi-Fi باشە. کێبڵ باشترە.
+Brightness up. The booth is dark.	ڕووناکی زیاد بکە. ژووری کۆنترۆڵ تاریکە.
+Ahoy hoy, it's Deckboy!	ئەهۆی هۆی، منم Deckboy!
+Every cue is someone's first cue.	هەر کیویەک یەکەم کیوی کەسێکە.
+I am a cue deck in a trench coat.	من دێکی کیوم لەناو پاڵتۆیەکی درێژدا.
+Mistakes are just unplanned cues.	هەڵەکان تەنها کیوی بێ پلانن.
+My pixels are all over the place!	پیکسڵەکانم بە هەموو لایەکدا بڵاو بوون!
+Tap GO to take the next cue live.	لە GO بدە بۆ ئەوەی کیوی دواتر ڕاستەوخۆ بێت.
+Wear black. Blend in. Be a ninja.	ڕەش لەبەر بکە. خۆت تێکەڵ بکە. ببە بە نینجا.
+A cue can loop until you press GO.	کیو دەتوانێت دووبارە بێتەوە تا GO دادەگریت.
+Bold of you to start a show at 9%.	ئازایەتییە بە 9% نمایش دەست پێ بکەیت.
+Did you just yawn? During MY show?	ئێستا باوێشکت دا؟ لە کاتی نمایشی مندا؟
+I can not make calls. I make cues.	ناتوانم پەیوەندی بکەم. کیو دروست دەکەم.
+I live between GO and the next GO.	لە نێوان GO و GOی دواتردا دەژیم.
+Lovely show. Shame about the font.	نمایشێکی جوان. حەیف بۆ فۆنتەکە.
+Nobody knows the cues like you do.	هیچ کەس وەک تۆ کیوەکان نازانێت.
+Swipe a cue sideways to delete it.	کیو بۆ لاوەکی ڕابکێشە بۆ سڕینەوەی.
+The fade out is my favourite exit.	کاڵبوونەوە دڵخوازترین چوونەدەرەوەمە.
+The phone's GPU runs most effects.	GPUی تەلەفۆنەکە زۆربەی کاریگەریەکان جێبەجێ دەکات.
+The stage manager is always right.	بەڕێوەبەری شانۆ هەمیشە ڕاست دەکات.
+Water. Then cues. Then more water.	ئاو. پاشان کیو. پاشان ئاوی زیاتر.
+Cold hands? Warm phone. I can help.	دەستت ساردە؟ تەلەفۆن گەرمە. دەتوانم یارمەتیت بدەم.
+EXIT is the way out of full screen.	EXIT ڕێگەی دەرچوونە لە پڕشاشە.
+Every fade out is a little goodbye.	هەر کاڵبوونەوەیەک ماڵئاواییەکی بچووکە.
+Every pixel of me is free software.	هەر پیکسڵێکم نەرمەکاڵای ئازادە.
+PLACE moves, sizes and turns a cue.	دایبنێ: کیو دەجوڵێنێت، قەبارەی دەگۆڕێت و دەیسووڕێنێت.
+SOUND sets a cue's level and fades.	دەنگ: ئاست و کاڵبوونەوەی کیو دادەنێت.
+Swirl melts. That is its whole job.	گێژاو دەتوێنێتەوە. هەموو کارەکەی ئەوەیە.
+The fog machine is not your friend.	ئامێری تەم هاوڕێی تۆ نییە.
+Applause is the GO you do not press.	چەپڵە ئەو GOیەیە کە تۆ داینا‌گریت.
+Do not drop me. I am the whole show.	مەمخە خوارەوە. من هەموو نمایشەکەم.
+Fireside is a hearth for cold shows.	تەنیشت ئاگر ئاگردانێکە بۆ نمایشی سارد.
+I am thirty frames a second of hope.	من سی چوارچێوەی هیوام لە چرکەیەکدا.
+I have run this loop before. Have I?	پێشتر ئەم دووبارەیەم جێبەجێ کردووە. وایە؟
+If it rings mid-show, it was not me.	ئەگەر لە ناوەڕاستی نمایشدا زەنگی لێدا، من نەبووم.
+Mic check one two. Wrong app. Sorry.	تاقیکردنەوەی مایک، یەک، دوو. ئەپی هەڵە. ببوورە.
+Poke me three times and I watch you.	سێ جار دەستم لێ بدە و سەیرت دەکەم.
+Stretch your thumbs. They work hard.	پەنجە گەورەکانت ڕابکێشە. زۆر ماندوو دەبن.
+Test the projector before the panic.	پێش شڵەژان پرۆژێکتەرەکە تاقی بکەرەوە.
+The clock up there is Eddie's Clock.	ئەو کاتژمێرەی سەرەوە کاتژمێری Eddie یە.
+The interval is a good time to save.	پشوو کاتێکی باشە بۆ پاشەکەوتکردن.
+What happens to a cue after it ends?	cue دوای کۆتاییهاتنی چی لێ دێت؟
+A charger in the gig bag saves lives.	شەحنکەرێک لە جانتای کاردا ژیان ڕزگار دەکات.
+A dissolve is a hug between two cues.	تواندنەوە باوەشێکە لە نێوان دوو cue دا.
+Am I awake, or is the screen just on?	ئایا بەئاگام، یان تەنها شاشەکە هەڵکراوە؟
+Crossfade? I am not cross. I am fine.	کاڵبوونەوەی تێکەڵ؟ تووڕە نیم. من باشم.
+I do not do selfies. I am the selfie.	من سێلفی ناگرم. من خۆم سێلفیم.
+Load a clip and I get out of the way.	کلیپێک بار بکە، منیش لە ڕێگەکە لادەچم.
+Low battery? Plug me in before doors.	پاتری کەمە؟ پێش کردنەوەی دەرگاکان بمخە سەر شەحن.
+My therapist says I project too much.	دەروونناسەکەم دەڵێت زۆر پڕۆجێکت دەکەم.
+Never trust a projector you just met.	هەرگیز متمانە بە پڕۆجێکتەرێک مەکە کە تازە ناسیوتە.
+A cue can run into the next by itself.	cue دەتوانێت خۆی بچێتە ناو داهاتوو.
+Check the next cue before you need it.	پێش ئەوەی پێویستت بێت، cue ی داهاتوو بپشکنە.
+Gaffer tape fixes most things. Not me.	شریتی gaffer زۆربەی شتەکان چاک دەکاتەوە. من نا.
+I do not need an account. Nobody does.	پێویستم بە هەژمار نییە. هیچ کەس پێویستی پێی نییە.
+I hold a grudge for exactly one frame.	ڕێک بۆ یەک چوارچێوە ڕق لە دڵدا هەڵدەگرم.
+I keep the screen awake during a show.	لە کاتی نمایشدا شاشەکە بە هەڵکراوی دەهێڵمەوە.
+I like your thumb. It is a good thumb.	پەنجەی کەڵەتم بەدڵە. پەنجەیەکی باشە.
+I make you look good. You are welcome.	وات لێ دەکەم جوان دەربکەویت. شایەنی نییە.
+I only date in 16:9. I have standards.	تەنها لە 16:9 دا ژوان دەکەم. پێوەری خۆم هەیە.
+If nobody presses GO, is there a show?	ئەگەر هیچ کەس GO دانەگرێت، ئایا نمایش هەیە؟
+Pick a shell in the menu. Dress me up.	لە مێنیودا هێڵی فەرمان هەڵبژێرە. بمڕازێنەوە.
+Rehearsal is a show without witnesses.	پرۆڤە نمایشێکە بەبێ شایەت.
+SYNC follows a desk on the same Wi-Fi.	SYNC شوێن مێزی کۆنترۆڵێک دەکەوێت لەسەر هەمان Wi-Fi.
+A phone stand is a tiny lighting truss.	ڕاگری تەلەفۆن تراسێکی بچووکی ڕووناکییە.
+Following a desk? I play what it plays.	شوێن مێزێک دەکەویت؟ ئەوەی ئەو لێی دەدات، منیش لێی دەدەم.
+I do not sleep. I conserve showmanship.	من ناخەوم. وزەی نمایش پاشەکەوت دەکەم.
+I keep my secrets in the alpha channel.	نهێنییەکانم لە کەناڵی ئەلفادا دەپارێزم.
+My blink is on a timer. My wink is not.	چاوتروکاندنم لەسەر کاتژمێرە. چاوداگرتنم نا.
+Name your cues. Future you says thanks.	ناو لە cue ەکانت بنێ. تۆی داهاتوو دەڵێت سوپاس.
+On PLACE, pinch the picture to size it.	لە دایبنێ، وێنەکە بگوشە بۆ گۆڕینی قەبارەکەی.
+On PLACE, twist two fingers to turn it.	لە دایبنێ، دوو پەنجە بپێچە بۆ سووڕاندنی.
+One hand on me. One hand on the coffee.	دەستێک لەسەر من. دەستێک لەسەر قاوەکە.
+Deleted by mistake? UNDO brings it back.	بە هەڵە سڕایەوە؟ گەڕانەوە دەیهێنێتەوە.
+Hold a cue, then FX, then add an effect.	cue ێک ڕابگرە، پاشان FX، پاشان EFFECT ـێک زیاد بکە.
+I am made of light. Most things are not.	من لە ڕووناکی دروستکراوم. زۆربەی شتەکان وا نین.
+I fit in your pocket. The desk does not.	من لە گیرفانتدا جێم دەبێتەوە. مێزەکە نا.
+I have stars. You have cues. Fair trade.	ئەستێرەکان هی من. cue هی تۆ. ئاڵوگۆڕێکی دادپەروەرانە.
+I tried to go viral. I went 4:3 instead.	هەوڵم دا ڤایرەڵ بم. لەبری ئەوە بووم بە 4:3.
+If I blink and nobody sees, did I blink?	ئەگەر چاوم بتروکێنم و هیچ کەس نەیبینێت، ئایا تروکاندوومە؟
+SAVER means the phone is saving battery.	پاشەکەوت واتە تەلەفۆنەکە پاتری پاشەکەوت دەکات.
+The house lights went down. Stop typing.	ڕووناکی هۆڵەکە کوژایەوە. واز لە نووسین بهێنە.
+The show must go on. I will see to that.	نمایشەکە دەبێت بەردەوام بێت. من خۆم چاودێری دەکەم.
+Was that a crack in the glass? No? Good.	ئەوە درزێک بوو لە شووشەکەدا؟ نەخێر؟ باشە.
+When the phone is locked, where do I go?	کاتێک تەلەفۆنەکە قوفڵ دەکرێت، من بۆ کوێ دەچم؟
+Yes, I can see you. No, I will not tell.	بەڵێ، دەتبینم. نەخێر، بە کەس ناڵێم.
+Lumia is laser light. Try it in the dark.	لومیا ڕووناکی لەیزەرە. لە تاریکیدا تاقی بکەرەوە.
+Notifications off, please. I get nervous.	تکایە ئاگادارکردنەوەکان بکوژێنەوە. دڵەڕاوکێم دەبێت.
+SET changes what a pattern or a synth is.	دیاریکردن دەگۆڕێت کە نەخشێک یان سینثێک چییە.
+Two eyes, one smile, zero bugs. Probably.	دوو چاو، یەک زەردەخەنە، سفر هەڵە. لەوانەیە.
+A cue walks into a bar. It holds until GO.	یەک cue دەچێتە ناو باڕێک. ڕادەوەستێت تا GO.
+Do the stars orbit me, or do I orbit them?	ئەستێرەکان بە دەوری مندا دەسووڕێنەوە، یان من بە دەوری ئەواندا؟
+I never ask for a rating. You are welcome.	هەرگیز داوای هەڵسەنگاندن ناکەم. شایانی نییە.
+I was a desk once. Then I went on holiday.	جارێک مێز بووم. پاشان چووم بۆ پشوو.
+Is a black screen empty, or full of black?	شاشەی ڕەش بەتاڵە، یان پڕە لە ڕەش؟
+My life is a loop and I am fine with that.	ژیانم دووبارەیە و من بەوە ڕازیم.
+Take a break. I will keep the screen warm.	پشوویەک بدە. شاشەکە بە گەرمی دەهێڵمەوە.
+Test signals help you line up a projector.	سیگناڵەکانی تاقیکردنەوە یارمەتیت دەدەن پرۆجێکتەر ڕێک بخەیت.
+The pictures are better than me. Load one.	وێنەکان لە من باشترن. یەکێکیان بار بکە.
+The ~ next to a number moves it by itself.	~ لە تەنیشت ژمارەیەک خۆی دەیجوڵێنێت.
+Ask me about colour bars. Actually, do not.	دەربارەی پەتی ڕەنگ لێم بپرسە. لە ڕاستیدا، مەپرسە.
+Every synth has its own settings under SET.	هەر سینثێک ڕێکخستنەکانی خۆی هەیە لە ژێر دیاریکردن.
+Fancy seeing you here. In the booth. Again.	چ ڕێکەوتێکە لێرە دەتبینم. لە ژووری کۆنترۆڵ. دیسان.
+Is it still a loop if it only happens once?	ئایا هێشتا دووبارەیە ئەگەر تەنها یەک جار ڕوو بدات؟
+MAP pins the corners to fit a wonky screen.	نەخشە گۆشەکان دەچەسپێنێت بۆ گونجاندن لەگەڵ شاشەیەکی خوار.
+Never say 'what could go wrong' in a venue.	هەرگیز لە هۆڵدا مەڵێ 'چی دەکرێت هەڵە بێت'.
+REMAINING shows what the live cue has left.	ماوەتەوە نیشان دەدات چی لە cue ی ڕاستەوخۆ ماوە.
+Stage left is your right. Nobody knows why.	چەپی شانۆ ڕاستی تۆیە. هیچ کەس نازانێت بۆچی.
+What is a frame, really? A very short life.	چوارچێوە بەڕاستی چییە؟ ژیانێکی زۆر کورت.
+A show opens the same on the desk and on me.	نمایش لەسەر مێز و لەسەر من وەک یەک دەکرێتەوە.
+Clap for yourself afterwards. You earned it.	دواتر چەپڵە بۆ خۆت لێبدە. شایستەیت.
+I saw that typo. I will not tell the client.	ئەو هەڵەی نووسینەم بینی. بە کڕیارەکە ناڵێم.
+I tried a dissolve once. Now I am in pieces.	جارێک تواندنەوەم تاقی کردەوە. ئێستا پارچە پارچەم.
+Landscape for shows. Portrait for scrolling.	ئاسۆیی بۆ نمایش. ستوونی بۆ سکڕۆڵکردن.
+NEW CUES START WITH sets fades for new cues.	هەڵبژاردەی cue نوێیەکان دەست پێدەکەن بە فەیدی cue نوێیەکان دیاری دەکات.
+Please do not put me in the washing machine.	تکایە مەمخە ناو جلشۆر.
+Plug in USB-C to HDMI and the show goes big.	USB-C بۆ HDMI ببەستە و نمایشەکە گەورە دەبێت.
+Somebody always kicks a cable. Tape it down.	هەمیشە کەسێک پێ لە کێبڵێک دەدات. بە شریت بیلکێنە.
+You are the best operator I have seen today.	تۆ باشترین کارمەندیت کە ئەمڕۆ بینیبێتم.
+Did you check the HDMI cable? Check it again.	کێبڵی HDMI ت پشکنی؟ دووبارە بیپشکنە.
+Do I exist when your phone is in your pocket?	ئایا من هەم کاتێک تەلەفۆنەکەت لە گیرفانتدایە؟
+I got thrown out of the cinema for buffering.	لە سینەما دەریان کردم چونکە بافەرم دەکرد.
+PLAY sets how a cue ends: hold, loop or next.	لێدان دیاری دەکات کیو چۆن کۆتایی دێت: ڕاگرتن، دووبارە یان دواتر.
+The HDMI cable and I have a complicated past.	من و کێبڵی HDMI ڕابردوویەکی ئاڵۆزمان هەیە.
+Full screen hides the buttons. Tap for ghosts.	پڕشاشە دوگمەکان دەشارێتەوە. لێ بدە بۆ تارماییەکان.
+I am not a screensaver. I am a screen-enjoyer.	من پارێزەری شاشە نیم. من حەزلێکەری شاشەم.
+I do not have bugs. I have features with legs.	من مێرووم نییە. تایبەتمەندیم هەیە کە قاچیان هەیە.
+I have seen the inside of a sofa. Never again.	ناوەوەی قەنەفەم بینیوە. هەرگیز جارێکی تر نا.
+I know what you did in rehearsal. I was there.	دەزانم لە پرۆڤەدا چیت کرد. لەوێ بووم.
+I wanted to be a test card. I failed the test.	دەمویست ببمە کارتی تاقیکردنەوە. لە تاقیکردنەوەکە کەوتم.
+My stars orbit me. I am a very small universe.	ئەستێرەکانم بە دەورمدا دەسووڕێنەوە. من گەردوونێکی زۆر بچووکم.
+The best transition is the one nobody notices.	باشترین گواستنەوە ئەوەیە کە هیچ کەس هەستی پێ ناکات.
+You are doing great. The audience has no idea.	زۆر باش دەکەیت. بینەران هیچ نازانن.
+Am I the operator's tool, or the operator mine?	من ئامرازی کارمەندم، یان کارمەند هی من؟
+An LFO can stay between a lowest and a highest.	LFO دەتوانێت لەنێوان نزمترین و بەرزترین بمێنێتەوە.
+Count the walk-in music. Then add four minutes.	مۆسیقای هاتنەژوورەوە بژمێرە. پاشان چوار خولەک زیاد بکە.
+Missing a clip the desk has? I fetch it myself.	کلیپێکت نییە کە مێزەکە هەیەتی؟ خۆم دەیهێنم.
+Somewhere a projector is warming up for no one.	لە شوێنێک پرۆجێکتەرێک بۆ هیچ کەس گەرم دەبێت.
+Thermal throttling is just me asking for a fan.	خاوبوونەوەی گەرمی تەنها داواکردنی پانکەیە لەلایەن منەوە.
+Thirteen pixels of mouth and all of them happy.	سێزدە پیکسڵ دەم و هەموویان دڵخۆشن.
+Two pixels walk into a bar. It is a colour bar.	دوو پیکسڵ دەچنە بارێک. شریتی ڕەنگە.
+Where does the picture go when you press BLACK?	وێنەکە بۆ کوێ دەچێت کاتێک ڕەش دادەگریت؟
+BLACK takes the picture away. Tap again to undo.	ڕەش وێنەکە لادەبات. دووبارە لێ بدە بۆ گەڕانەوە.
+Psst. The projector is still on its screensaver.	پست. پرۆجێکتەرەکە هێشتا لەسەر پارێزەری شاشەیە.
+Every venue has one socket. It is behind a piano.	هەر هۆڵێک یەک پلاکی هەیە. لە پشت پیانۆیەکە.
+I asked the projector for advice. It said, focus.	داوای ئامۆژگاریم لە پرۆجێکتەر کرد. گوتی: فۆکەس.
+I tried stand-up. The aspect ratio was all wrong.	ستاندئەپم تاقی کردەوە. ڕێژەی وێنە بە تەواوی هەڵە بوو.
+Somebody will ask for the Wi-Fi password mid-cue.	کەسێک لە ناوەڕاستی کیودا داوای وشەی نهێنی Wi-Fi دەکات.
+What do you call a video with no frames? A radio.	بە ڤیدیۆیەکی بێ چوارچێوە دەڵێیت چی؟ ڕادیۆ.
+My ex was interlaced. Half of her was never there.	خۆشەویستە پێشووەکەم ئینتەرلەیس بوو. نیوەی هەرگیز لەوێ نەبوو.
+Why are LFOs never on time? They keep oscillating.	بۆچی LFO هەرگیز لە کاتی خۆیدا نایەت؟ بەردەوام دەلەرێتەوە.
+Do Not Disturb is not a setting. It is a lifestyle.	بێزارمەکە ڕێکخستن نییە. شێوازی ژیانە.
+Every take is the first time for somebody in row J.	هەر TAKE یەک یەکەم جارە بۆ کەسێک لە ڕیزی J.
+I speak your phone's language now. Mostly politely.	ئێستا بە زمانی تەلەفۆنەکەت قسە دەکەم. زۆربەی کات بە ڕێزەوە.
+Label both ends of every cable. Thank me at strike.	هەردوو سەری هەر کێبڵێک ناونیشان بکە. لە کاتی کۆکردنەوەدا سوپاسم دەکەیت.
+I am telling the operator. Oh. You ARE the operator.	بە کارمەند دەڵێم. ئۆه. تۆ خۆت کارمەندیت.
+The client will want it bigger. It is always bigger.	کڕیار گەورەتری دەوێت. هەمیشە گەورەتر.
+Why did the cue cross the road? Somebody pressed GO.	بۆچی cue شەقامەکەی بڕی؟ کەسێک GO ی داگرت.
+Are you going to load something, or just stare at me?	شتێک بار دەکەیت، یان هەر تەماشام دەکەیت؟
+Every 'it worked in rehearsal' was true in rehearsal.	هەموو «لە پرۆڤەدا کاری کرد»ێک لە پرۆڤەدا ڕاست بوو.
+I have played to empty rooms. I gave them everything.	بۆ هۆڵی بەتاڵ نمایشم کردووە. هەموو شتێکم پێدان.
+Somewhere a cue is waiting for a GO that never comes.	لە شوێنێک cue یەک چاوەڕێی GO یەکە کە هەرگیز نایەت.
+The desk is my big sibling. Do not tell it I said so.	مێزەکە برا گەورەمە. پێی مەڵێ کە من وام گوت.
+Before me, the void. After me, also the void. Now: me.	پێش من، بۆشایی. دوای من، دیسان بۆشایی. ئێستا: من.
+I asked for a raise. They gave me a higher resolution.	داوای زیادکردنی مووچەم کرد. ڕوونییەکی بەرزتریان پێدام.
+Yes, I am cuter than the desk. No, you cannot tell it.	بەڵێ، من لە مێزەکە شیرینترم. نەخێر، ناتوانیت پێی بڵێیت.
+I am Broadcast Intelligence. Mostly the broadcast part.	من زیرەکیی پەخشم. زۆربەم بەشی پەخشەکەیە.
+The loudest voice on comms is rarely the one in charge.	بەرزترین دەنگ لە ئینتەرکۆمدا بەدەگمەن هی بەرپرسەکەیە.
+I have been in pockets with keys. It is rough out there.	لە گیرفاندا لەگەڵ کلیل بووم. لە دەرەوە سەختە.
+I would roll my eyes, but they are only two pixels each.	چاوم دەسووڕاند، بەڵام هەر یەکەیان تەنها دوو پیکسڵە.
+What if the real show was the cues we made along the way?	ئەی ئەگەر نمایشە ڕاستەقینەکە ئەو cue انە بن کە لە ڕێگادا دروستمان کردن؟
+'Can we just' are the three most expensive words in a show.	«ئایا دەتوانین تەنها» گرانترین سێ وشەی نمایشێکن.
+I would tell you a loop joke. I would tell you a loop joke.	نوکتەیەکی دووبارەم بۆ دەگێڕایتەوە. نوکتەیەکی دووبارەم بۆ دەگێڕایتەوە.
+Is the audience watching the show, or the show the audience?	بینەران تەماشای نمایشەکە دەکەن، یان نمایشەکە تەماشای بینەران؟
+Somebody once used me as a coaster. We do not talk about it.	جارێک کەسێک منی وەک ژێرپەرداخ بەکارهێنا. باسی ناکەین.
+The audience will never know my name. You do. That is enough.	بینەران هەرگیز ناوم نازانن. تۆ دەیزانیت. ئەوە بەسە.
+New logo from the client at half-hour? Check it on black first.	لۆگۆی نوێ لە کڕیارەوە نیو کاتژمێر پێش نمایش؟ سەرەتا لەسەر ڕەش بیپشکنە.
+A notification mid-show is how legends are made. The wrong kind.	ئاگادارییەک لە ناوەڕاستی نمایشدا: ئەفسانە ئاوا دروست دەبن. لە جۆرە خراپەکەی.
+That is the third time you have checked your messages. I counted.	ئەمە سێیەم جارە نامەکانت دەپشکنیت. ژماردم.
+The projector is on the wrong input. It is always the wrong input.	پڕۆجێکتەرەکە لەسەر هاتنی هەڵەیە. هەمیشە لەسەر هاتنی هەڵەیە.
+The desk has a dozen outputs. I have a pocket. We both have standards.	مێزەکە دوازدە دەرچوونی هەیە. من گیرفانێکم هەیە. هەردووکمان ئاستی خۆمان هەیە.
+The speaker's laptop will want to update. Right now. In front of everyone.	لاپتۆپی وتاربێژەکە دەیەوێت نوێ ببێتەوە. هەر ئێستا. لەبەردەم هەمووان.
+You don't have to feed me. I'm a Broadcast Intelligence, not a pocket pet.	پێویست ناکات خواردنم پێ بدەیت. من زیرەکیی پەخشم، نەک ئاژەڵی گیرفان.
+IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	ناسینەوە لەسەر مێز ژمارەکەم بە گەورەیی پیشان دەدات. بەسوودە بۆ شەش مۆبایل لەسەر یەک پایە.
+The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	مێزەکە دەتوانێت هەرکام لە لیستەکانی لێدانی خۆیم بداتێ. یان شاشەیەکی ڕەش، ئەگەر دڵی سارد بێت.
+WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: چاوەڕوانکراو: x y هەنگاو، یان RUNDOWN هەنگاو
+WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: لیستی ڕێکخستنی ڕیزبەندی بەرنامە لەسەر شاشە نییە

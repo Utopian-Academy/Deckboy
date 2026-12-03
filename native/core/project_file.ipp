@@ -283,6 +283,7 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
   output << "controller_rumble\t" << (project.controllerRumble ? 1 : 0) << '\n';
   output << "key_profile\t" << escapeField(project.keyProfile) << '\n';
   output << "key_profiles\t" << escapeField(project.keyProfiles) << '\n';
+  output << "seal_b\t" << project.sealB << '\n';
   output << "browser_scrollbars\t" << (project.browserScrollbars ? 1 : 0) << '\n';
   output << "midi_clock_slave\t" << (project.midiClockSlave ? 1 : 0) << '\n';
   output << "ui_sounds\t" << (project.uiSoundsEnabled ? 1 : 0) << '\n';
@@ -500,7 +501,7 @@ inline const std::vector<std::string>& deskSettingKeyList() {
   static const std::vector<std::string> kDesk {
     // how the desk looks and sounds
     "theme", "ui_scale", "language", "ui_sounds", "hover_tips", "row_pictures", "ui_transitions", "miami_cursor",
-    "controller_maps", "controller_rumble", "key_profile", "key_profiles",
+    "controller_maps", "controller_rumble", "key_profile", "key_profiles", "seal_b",
     "splash_character", "beast_mode", "creatures", "creatures_while_live", "interaction_mode",
     "desk_layout", "desk_layout_splits", "clock_mode", "lesson_voice", "dashboard_mode",
     // how you work
@@ -1287,6 +1288,9 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
         << '\t' << cue.groupStartSeconds
         // vs + 232: the cue's own row picture (a file), empty for automatic
         << '\t' << escapeField(cue.thumbnailPath)
+        // vs + 233-237: the subtitles' look (size, place, from the edge, style, colour)
+        << '\t' << cue.subtitleSize << '\t' << cue.subtitlePlace << '\t' << cue.subtitleEdge
+        << '\t' << cue.subtitleStyle << '\t' << cue.subtitleColour
         << '\n';
   };
   for (size_t deckIndex = 0; deckIndex < project.decks.size(); ++deckIndex) {
@@ -1543,6 +1547,8 @@ bool applyProjectScalarLine(Project& project, const std::vector<std::string>& fi
     project.keyProfile = safeString(fields, 1);
   } else if (fields[0] == "key_profiles") {
     project.keyProfiles = safeString(fields, 1);
+  } else if (fields[0] == "seal_b") {
+    project.sealB = safeString(fields, 1);
   } else if (fields[0] == "controller_rumble") {
     project.controllerRumble = safeBool(fields, 1, true);
   } else if (fields[0] == "midimap_row") {
@@ -3403,6 +3409,14 @@ Project loadProject(const fs::path& projectFile,
         // Absent before row pictures (2026-11-29): the automatic picture.
         if (fields.size() >= static_cast<std::size_t>(vs + 233)) {
           cue.thumbnailPath = safeString(fields, vs + 232);
+        }
+        // Absent before the subtitle look (2026-12-02): the look every cue had.
+        if (fields.size() >= static_cast<std::size_t>(vs + 238)) {
+          cue.subtitleSize = std::clamp(safeDouble(fields, vs + 233, 0.045), 0.01, 0.20);
+          cue.subtitlePlace = std::clamp(safeInt(fields, vs + 234, 0), 0, 1);
+          cue.subtitleEdge = std::clamp(safeDouble(fields, vs + 235, 0.06), 0.0, 0.45);
+          cue.subtitleStyle = std::clamp(safeInt(fields, vs + 236, 0), 0, 2);
+          cue.subtitleColour = std::clamp(safeInt(fields, vs + 237, 0xFFFFFF), 0, 0xFFFFFF);
         }
       }
       // A MASTER CUE HAS NO PATH, and this gate would have dropped it on load

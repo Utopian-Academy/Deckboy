@@ -5660,3 +5660,272 @@ Factory keeps its name: NEW makes a copy to name	Munseta guri ta hola: NOVA novi
 Esc, text fields and frame steps keep their keys.	Esc, holakaraku so vekapatakaku guri ta Batku.
 A key another action has moves to the new one. UNDO puts it back.	Pato bata tiriseti go patakora nova. VASETI dopi ta.
 press the new key for "{1}" (Esc: no change, click again: no key)	bati bata novo go "{1}" (Esc: vaseto, bati novtok: va bata)
+LOOK	MIRA
+subtitles	kisholaku
+From the edge	Mun rana
+subtitles: top	kisholaku: ala
+subtitles: white	kisholaku: tamlumo
+subtitles: bottom	kisholaku: nira
+subtitles: yellow	kisholaku: flavo
+Subtitles - colour	Kisholaku - luma
+SUBTITLE LOOK: select a cue	SUBTITLE LOOK: Piki veka
+0-45% of the picture's height	0-45% sov vekatara
+SUBTITLE LOOK PLACE: BOTTOM or TOP	SUBTITLE LOOK PLACE: BOTTOM o TOP
+SUBTITLE LOOK STYLE: BOX, OUTLINE or SHADOW	SUBTITLE LOOK STYLE: BOX, OUTLINE o SHADOW
+A line's height, 1-20% of the picture's height	Holarana tara, 1-20% sov vekatara
+Click: at the bottom or the top of the picture	Bati: kae nira o ala sov veka
+SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE or COLOUR	SUBTITLE LOOK: SIZE, PLACE, EDGE, STYLE o COLOUR
+Click: a dark box behind the words, a black edge round each letter, or a soft shadow	Bati: niro kara dop holaku, tamniro rana kor ala grakisa, o lumo nirveka
+INFO	MIRHOLA
+slower than its screen	vazaro dop vekadeka
+frames missed in the last seconds	vekaku tiro dora sekundaku tamuna
+a frame missed in the last seconds	una veka tiro dora sekundaku tamuna
+INFO: OPEN, CLOSE, TOGGLE or nothing	MIRHOLA: FESI, KLUI, SETI va vaala
+Click a line to open its settings. Shift+I or Esc closes.	Bati una hola go fesi setaku. Shift+I va Esc go klui.
+Rude.	Vaguro.
+Standby GO.	Peno GO.
+Unbelievable.	Vapelo.
+Put. Me. Down.	Lani. Mi. Dopnira.
+Stop shaking me!	Hali tiriseti mi!
+Which way is up?	Kae dora go ala?
+WHOA. Whoa. Whoa.	HALI. Hali. Hali.
+If in doubt, BLACK.	Si va pel piki, NIRA.
+Count it in. Then GO.	Tali. So GO.
+Doors in five. Breathe.	Doraku fesi, 5 kistokaku. Halpeni.
+Everything is spinning.	Ala korotiro.
+I am small, not junior.	Mi kiso, va novo.
+I am not talking to you.	Mi va holi go tu.
+Do that again and I quit.	Pati novtok, so mi hali.
+Go means go. Not now-ish.	GO ta GO. Va nakaetoka kiso.
+Black is a colour. Use it.	Nira ta luma. Pati nira.
+Nobody saw that. Probably.	Va wia miri nakae. Pelo.
+Was that really necessary?	Nakae tamo hupo?
+Back pocket? Sit carefully.	Dopkara? Halpeni vazaro.
+FX stacks effects on a cue.	FX lani setapataku go veka.
+I count frames in my sleep.	Mi tali vekaku dora halpena.
+Illusion moves. Or does it?	Vamira tiriseti. So va?
+final_FINAL_v3.mp4? Really?	final_FINAL_v3.mp4? Tamo?
+BACK goes to the cue before.	DOPA tiriseti go veka muna.
+Fade to black. It is classy.	Lum go nira. Tamo lumo.
+Ahoy hoy, it's Deckboy!	Ahoy hoy, Deckboy kae!
+Go on, press GO. I dare you.	Bati GO. Mi holi: tu va pel.
+I think, therefore I render.	Mi doramiri, so mi vekagri.
+Airplane mode is a show mode.	Varetadopa esa vekaranadopa.
+Hold a cue to open its sheet.	Hali veka go fesi fena koro.
+I am not a bloody snow globe!	Ni! Mi va esa nivokara!
+I had all my pixels in a row.	Muna mi hali ala kisvekaku dora rana.
+JUMP TO CUE has a calculator.	ZARTIRI GO VEKA hali taljana.
+My favourite colour is SMPTE.	Mi pikluma esa SMPTE.
+No ads. No tracking. Just me.	Va reklamaku. Va tirmiri. Una mi.
+Phone at 4%? Bold. I like it.	Sonajana kae 4%? Vanio. Mi lumo.
+The house is open. Look calm.	Vekaranakara feso. Miri vatiriseto.
+Bars first. Always bars first.	Lumaranaku una. Alatoka lumaranaku una.
+Drink some water. I will wait.	Dori wata. Mi peni.
+I think I am going to be sick.	Ni. Mi novtok vatamo.
+Interlaced? I hardly know her.	Interlaced? Mi va miri kora muna.
+Offline is my favourite place.	Vareto esa mi lumo kaea.
+SHOW saves the list as a show.	VEKARANA bufi reta go vekarana.
+Some of us have a show to run.	Moderoku mi hupi zari vekarana.
+The show is lucky to have you.	Vekarana lumo: tu kae.
+Am I the deck, or am I the boy?	Mi esa deka? Mi esa boya?
+Bring a spare cable. Bring two.	Tiri gurkabla. Tiri dua.
+I am not lazy. I am in standby.	Mi va vazaro. Mi peno.
+I am warm because I am working.	Mi kalo sov patakora.
+I run on tea and a USB-C cable.	Mi zari kae teya so USB-C kabla.
+Is a paused video a photograph?	Veka halo esa gurveka?
+Run it once. Then run it again.	Zari unatok. Novtok zari.
+Same Deckboy. Smaller trousers.	Una Deckboy. Trosaku kiso.
+The show ends. The cues remain.	Vekarana klui. Vekaku guri.
+There is always one more slide.	Alatoka una novo tirveka.
+Breathe in for four. GO on five.	Dori aira, tali kwara. GO kae 5.
+Do pixels dream of being frames?	Kisvekaku nirveki go vekaku?
+I have no legs. I am never late.	Mi va hali zarpataku. Mi alatoka zaro.
+LOOK grades the colour of a cue.	MIRA seti luma veka.
+Strike can wait. Snacks can not.	Tirklua pel peni. Kisnamaku va pel.
+When the list is empty, so am I.	Tok reta vano, mi vano.
+Wi-Fi is nice. Cables are nicer.	Wi-Fi lumo. Kablaku tamlumo.
+Brightness up. The booth is dark.	Lumazara tamo. Vekaranakara niro.
+Every cue is someone's first cue.	Ala veka: una veka wia.
+I am a cue deck in a trench coat.	Mi deka vekaku, klupata lano.
+Mistakes are just unplanned cues.	Vapatakoraku, kiso vapono vekaku.
+My pixels are all over the place!	Mi kisvekaku ala kaea!
+Tap GO to take the next cue live.	Bati GO, seni novtoka veka lumo.
+Wear black. Blend in. Be a ninja.	Lani nira. Alaseti. Nirwia.
+A cue can loop until you press GO.	Veka pel novtoki, muna tu bati GO.
+Bold of you to start a show at 9%.	Tu tiri vekarana, 9%. Zaro tu.
+Did you just yawn? During MY show?	Tu halpenfesi? Dopo MI vekarana?
+I can not make calls. I make cues.	Mi vapel sonaseni. Mi ponwi vekaku.
+I live between GO and the next GO.	Mi hali, GO so novtoka GO.
+Lovely show. Shame about the font.	Lumo vekarana. Ni, holapata.
+Nobody knows the cues like you do.	Va wia miri vekaku. Tu miri.
+Swipe a cue sideways to delete it.	Tiri veka ranadoro, niri veka.
+The fade out is my favourite exit.	Lumi-hali mi piko bradora.
+The phone's GPU runs most effects.	Sonajana GPU tiri talo setapataku.
+The stage manager is always right.	Vekaranagurwia alatoka pono.
+Water. Then cues. Then more water.	Wata. So vekaku. So novo wata.
+Cold hands? Warm phone. I can help.	Valumnaro batpataku? Lumnaro sonajana. Mi pel hupi.
+EXIT is the way out of full screen.	BRADORA: dora bra tamvekadeka.
+Every fade out is a little goodbye.	Ala lumi-hali kiso brahola.
+Every pixel of me is free software.	Ala mi kisveka feso grapata.
+PLACE moves, sizes and turns a cue.	LANI tiriseti, tamseti so kori veka.
+SOUND sets a cue's level and fades.	SONA seti veka numa so lumku.
+Swirl melts. That is its whole job.	Kori watseti. Tamo patakora.
+The fog machine is not your friend.	Nirwatajana va tu hupwia.
+Applause is the GO you do not press.	Wiasona: GO, tu vabati.
+Do not drop me. I am the whole show.	Hali mi. Mi tamo vekarana.
+Fireside is a hearth for cold shows.	Lumnarakaea: lumnara go valumnaro vekaranaku.
+I am thirty frames a second of hope.	Mi 30 vekaku kistok, ala lumpena.
+I have run this loop before. Have I?	Muna mi zari novtoki. Zari mi?
+If it rings mid-show, it was not me.	Soni dopo vekarana? Va mi.
+Mic check one two. Wrong app. Sorry.	Sonatira: una, dua. Vapono grapata. Ni.
+Poke me three times and I watch you.	Bati mi tria toka, so mi miri tu.
+Stretch your thumbs. They work hard.	Tamtiri tu batpataku. Alatoka ponwi.
+Test the projector before the panic.	Miri lumsenjana muna PANIC.
+The clock up there is Eddie's Clock.	Tokajana kae ala, Toka go Eddie.
+The interval is a good time to save.	Halpena, toka lumo go guri.
+What happens to a cue after it ends?	Veka klui. Patakora novtoko?
+A charger in the gig bag saves lives.	Lumtirjana kae halkara guri wiaku.
+A dissolve is a hug between two cues.	Kula, pathala go dua vekaku.
+Am I awake, or is the screen just on?	Mi miri? Una vekadeka pon?
+Crossfade? I am not cross. I am fine.	Lum kula? Mi vaniro. Mi lumo.
+I do not do selfies. I am the selfie.	Mi vaveki miveka. Mi miveka.
+Load a clip and I get out of the way.	Tiri vekisa, mi tiriseti bra.
+Low battery? Plug me in before doors.	Luma kiso? Tiri luma go mi muna doraku fesi.
+My therapist says I project too much.	Hupwia go mi holi: mi lumseni tamo.
+Never trust a projector you just met.	Vahalholi lumsenjana novo.
+A cue can run into the next by itself.	Veka pel zari go veka novtoko.
+Check the next cue before you need it.	Miri veka novtoko muna tu piki.
+Gaffer tape fixes most things. Not me.	Gaffer sonarana poni ala. Va mi.
+I do not need an account. Nobody does.	Mi vapiki wiakara. Va wia piki.
+I hold a grudge for exactly one frame.	Mi hali nira una veka tamo.
+I keep the screen awake during a show.	Mi guri vekadeka pon kae vekarana.
+I like your thumb. It is a good thumb.	Mi lumpiki batpata go tu. Batpata lumo.
+I make you look good. You are welcome.	Mi seti tu lumo. Luma go tu.
+I only date in 16:9. I have standards.	Mi miri una 16:9. Mi hali talranaku.
+If nobody presses GO, is there a show?	Va wia bati GO: vekarana pon?
+Pick a shell in the menu. Dress me up.	Piki patakorakara kae MENU. Seti mi lumo.
+Rehearsal is a show without witnesses.	Munavekarana, vekarana va mirwiaku.
+SYNC follows a desk on the same Wi-Fi.	SYNC followi dekapata kae una Wi-Fi.
+A phone stand is a tiny lighting truss.	Sonajanahala, lumhalrana kiso.
+Following a desk? I play what it plays.	Followi dekapata? Dekapata soni, mi soni.
+I do not sleep. I conserve showmanship.	Mi vanirpeni. Mi guri vekaranaluma.
+I keep my secrets in the alpha channel.	Mi guri kluholaku kae kana alpha.
+My blink is on a timer. My wink is not.	Mirklua go mi kae tokawia. Unamirklua va.
+Name your cues. Future you says thanks.	Seti hola go vekaku. Tu novtoko holi: lumi tu.
+On PLACE, pinch the picture to size it.	Kae LANI, kistiri veka, seti tama.
+On PLACE, twist two fingers to turn it.	Kae LANI, ranaveli dua pataranaku, korotiri veka.
+One hand on me. One hand on the coffee.	Una halpata kae mi. Una halpata kae kafa.
+Deleted by mistake? UNDO brings it back.	Vaguri vapiko? VASETI tiri dopa.
+Hold a cue, then FX, then add an effect.	Hali veka, novtok FX, novtok lani effect.
+I am made of light. Most things are not.	Mi pata go luma. Janaku ala va.
+I fit in your pocket. The desk does not.	Mi kaeseti kae kiskara go tu. Dekapata va.
+I have stars. You have cues. Fair trade.	Mi hali stelaku. Tu hali vekaku. Tamo dopsena.
+I tried to go viral. I went 4:3 instead.	Muna mi lisi alamiro. Nakaetoka mi 4:3.
+If I blink and nobody sees, did I blink?	Mi mirklui, va wia miri. Mi mirklui?
+SAVER means the phone is saving battery.	GURWIA: sonajana guri ponbufa.
+The house lights went down. Stop typing.	Karalumaku niro. Hali grasa.
+The show must go on. I will see to that.	Vekarana vahali. Mi guri vekarana.
+Was that a crack in the glass? No? Good.	Fesrana kae kara lumo? Va? Tamo.
+When the phone is locked, where do I go?	Sonajana kluo, mi tiriseti kae?
+Yes, I can see you. No, I will not tell.	Nu, mi miri tu. Va, mi vaholi.
+Lumia is laser light. Try it in the dark.	Lumia laserluma. Lisi kae nira.
+Notifications off, please. I get nervous.	Holsenaku vap, hupi. Mi vahalpeno.
+SET changes what a pattern or a synth is.	SETI seti vekareta, sonjana.
+Two eyes, one smile, zero bugs. Probably.	Dua miraku, una lumdopa, va bugaku. Pel nu.
+A cue walks into a bar. It holds until GO.	Veka tiriseti kae bara. Hali peni GO.
+Do the stars orbit me, or do I orbit them?	Stelaku novtoki mi, mi novtoki stelaku?
+I never ask for a rating. You are welcome.	Mi vapeni stelnumaku. Mi hupi tu.
+I was a desk once. Then I went on holiday.	Muna mi dekapata. Novtok mi halpen.
+Is a black screen empty, or full of black?	Niro vekadeka vano, tamo so nira?
+My life is a loop and I am fine with that.	Mi toka novtoki, mi tamo.
+Take a break. I will keep the screen warm.	Tokispen. Mi guri vekadeka lumo.
+Test signals help you line up a projector.	Mirholaku hupi kaeseti lumvekajana.
+The pictures are better than me. Load one.	Vekaku tamo, mi kiso. Tiri una.
+The ~ next to a number moves it by itself.	~ kae numa tiriseti numa, va wia hupi.
+Ask me about colour bars. Actually, do not.	Holi sov kolorranaku. Va, vaholi.
+Every synth has its own settings under SET.	Ala sonjana hali setaku kae SETI.
+Fancy seeing you here. In the booth. Again.	Mi miri tu nakae. Kae dekakara. Novtok.
+Is it still a loop if it only happens once?	So unatok, nu novtoki?
+MAP pins the corners to fit a wonky screen.	KAEMIRA hali rankaeku, kaeseti vatamo vekadeka.
+Never say 'what could go wrong' in a venue.	Kae vekarankara vaholi 'ala tamo'.
+REMAINING shows what the live cue has left.	TOKA VASENO veki vaseno toka sov lumo veka.
+Stage left is your right. Nobody knows why.	Vekarana dopa ran, tu dopa nov. Va wia miri muna.
+What is a frame, really? A very short life.	Kora veka, nu? Alakiso toka.
+A show opens the same on the desk and on me.	Vekarana fesi uno kae deka, kae mi.
+Clap for yourself afterwards. You earned it.	Novtok batsoni sov tu. Tu tamo.
+I saw that typo. I will not tell the client.	Mi miri vatamo hola. Mi vaholi dop pikwia.
+I tried a dissolve once. Now I am in pieces.	Unatok mi lisi kula. Nakaetoka mi kispataku.
+Landscape for shows. Portrait for scrolling.	Lanveka sov vekaranaku. Dopveka sov tirisaku.
+NEW CUES START WITH sets fades for new cues.	NOVO VEKAKU TIRI SO seti nirkulaku sov novo vekaku.
+Please do not put me in the washing machine.	Valani mi kae wasjana, hupi.
+Plug in USB-C to HDMI and the show goes big.	Lani USB-C dop HDMI: vekarana vakiso.
+Somebody always kicks a cable. Tape it down.	Una wia alatoka bati senrana. Lani sonarana.
+You are the best operator I have seen today.	Tu alalumo setawia mi miri nalumtoka.
+Did you check the HDMI cable? Check it again.	Tu miri HDMI senrana? Novtok miri.
+Do I exist when your phone is in your pocket?	Mi kaei tok tuo sonajana dora tuo kiskara?
+I got thrown out of the cinema for buffering.	Vekakaea seni mi bra sov bufpena.
+PLAY sets how a cue ends: hold, loop or next.	LUMAKORI seti vekaklua: hali, novtoki o novtoka.
+The HDMI cable and I have a complicated past.	HDMI senrana so mi guri niro munatoka.
+Full screen hides the buttons. Tap for ghosts.	Tamvekadeka niri bataku. Bati go nirwiaku.
+I am not a screensaver. I am a screen-enjoyer.	Mi va vekadekagurwia. Mi vekadekalumwia.
+I do not have bugs. I have features with legs.	Mi vaguri vaponaku. Mi guri patakoraku so setpataku.
+I have seen the inside of a sofa. Never again.	Mi miri dora halpenkara. Va novtok.
+I know what you did in rehearsal. I was there.	Mi miri ke tu pati dora munaveka. Mi kaei dora.
+I wanted to be a test card. I failed the test.	Mi piki: mi veka mirada. Mirada vapiki mi.
+My stars orbit me. I am a very small universe.	Mio stelaku tiriseti sov mi. Mi kiskiso alakaea.
+The best transition is the one nobody notices.	Alalumo seta: va wia miri.
+You are doing great. The audience has no idea.	Tu lumo pati. Mirawiaku vamiri.
+Am I the operator's tool, or the operator mine?	Mi setawia jana, o setawia mio jana?
+An LFO can stay between a lowest and a highest.	LFO pel hali dora kisnuma so alanuma.
+Count the walk-in music. Then add four minutes.	Tali dorsona. Novtok lani kwara kistokaku.
+Missing a clip the desk has? I fetch it myself.	Vekisa vakae, dekapata guri? Mi tiri.
+Somewhere a projector is warming up for no one.	Dora una kaea lumajana poni go va wia.
+Thermal throttling is just me asking for a fan.	Lumvazara: mi piki zarjana.
+Thirteen pixels of mouth and all of them happy.	13 kisvekaku dora holpora, so ala lumo.
+Two pixels walk into a bar. It is a colour bar.	Dua kisvekaku tiriseti dora tirarana. Luma tirarana.
+Where does the picture go when you press BLACK?	Go ke kaea veka seti tok tu bati nira?
+BLACK takes the picture away. Tap again to undo.	Bati nira: veka bra. Novtok bati go vaseti.
+Psst. The projector is still on its screensaver.	Psst. Lumajana hali vekadekagurwia.
+Every venue has one socket. It is behind a piano.	Alo wiakaea guri una pora. Vadop batsona.
+I asked the projector for advice. It said, focus.	Mi piki hupa mun lumajana. Lumajana holi, kormira.
+I tried stand-up. The aspect ratio was all wrong.	Mi holi lumhola. Veka duatala tamo vapono.
+Somebody will ask for the Wi-Fi password mid-cue.	Dora veka una wia piki Wi-Fi porhola.
+What do you call a video with no frames? A radio.	Veka va vekaku: ke hola? Retasona.
+My ex was interlaced. Half of her was never there.	Mio munwia duarano. Duakiso vatok kaei.
+Why are LFOs never on time? They keep oscillating.	Sov ke LFO vatok dora toka? Alatoka novseti.
+Do Not Disturb is not a setting. It is a lifestyle.	Vasoni va seta. Lumtokapata.
+Every take is the first time for somebody in row J.	Alo seni una toka go una wia dora rana J.
+I speak your phone's language now. Mostly politely.	Nakaetoka mi holi tuo sonajana hola. Vatamo lumo.
+Label both ends of every cable. Thank me at strike.	Grai dua kluaku go alo senrana. Lumi mi dora klutoka.
+I am telling the operator. Oh. You ARE the operator.	Mi holi go setawia. Oh. TU setawia.
+The client will want it bigger. It is always bigger.	Pikwia piki vakiso. Alatoka vakiso.
+Why did the cue cross the road? Somebody pressed GO.	Sovka veka tiriseti dop dora? Unawia bati GO.
+Are you going to load something, or just stare at me?	Tu tiri kora, piko tu miri mi?
+Every 'it worked in rehearsal' was true in rehearsal.	Ala 'tami kae munavekarana' tamo kae munavekarana.
+I have played to empty rooms. I gave them everything.	Mi veki go vano kaeku. Mi seni ala go kaeku.
+Somewhere a cue is waiting for a GO that never comes.	Kae una kaea veka peni GO ma vadori.
+The desk is my big sibling. Do not tell it I said so.	Dekapata vakiso patwia go mi. Vaholi go dekapata ma mi holi.
+Before me, the void. After me, also the void. Now: me.	Muna mi, vana. Novtok mi, novtok vana. Nakaetoka: mi.
+I asked for a raise. They gave me a higher resolution.	Mi piki alo tala. Wiaku seni alo vekatama.
+Yes, I am cuter than the desk. No, you cannot tell it.	Nu, mi kistamo, dekapata va. Va, tu vapel holi.
+I am Broadcast Intelligence. Mostly the broadcast part.	Mi Senamira. Vakiso kara sena.
+The loudest voice on comms is rarely the one in charge.	Alasono holsona kae holkana kisotoko halwia.
+I have been in pockets with keys. It is rough out there.	Mi kae kiskaraku so fesjanaku. Ar vatamo.
+I would roll my eyes, but they are only two pixels each.	Mi piki tiriseti mirjanaku, una kara dua kisvekaku, va novtok.
+What if the real show was the cues we made along the way?	Tamo vekarana vekaku ma mi so tu seti kae dora?
+'Can we just' are the three most expensive words in a show.	'Pel mi korsono' tria alotalo holaku kae vekarana.
+I would tell you a loop joke. I would tell you a loop joke.	Mi piki holi novtoka lumhola go tu. Mi piki holi novtoka lumhola go tu.
+Is the audience watching the show, or the show the audience?	Mirwiaku miri vekarana, piko vekarana miri mirwiaku?
+Somebody once used me as a coaster. We do not talk about it.	Unatok unawia piki mi landeka. Mi so tu vaholi sov landeka.
+The audience will never know my name. You do. That is enough.	Mirwiaku vatoko miri mihola. Tu miri. Tamo.
+New logo from the client at half-hour? Check it on black first.	Novo lumdeka mun pikwia, duakiso toka muna vekarana? Muna miri kae nira.
+A notification mid-show is how legends are made. The wrong kind.	Holsena kae vekarana: mun alaholaku. Vatamo alaholaku.
+That is the third time you have checked your messages. I counted.	Nakae triatok ma tu miri holsenaku. Mi tali.
+The projector is on the wrong input. It is always the wrong input.	Vekasenjana kae vatamo tiradora. Alatoka vatamo tiradora.
+The desk has a dozen outputs. I have a pocket. We both have standards.	Dekapata hali 12 senadoraku. Mi hali kiskara. Dua hali tamaku.
+The speaker's laptop will want to update. Right now. In front of everyone.	Holwia kisjana piki novseti. Nakaetoka. Dop ala mirwiaku.
+You don't have to feed me. I'm a Broadcast Intelligence, not a pocket pet.	Tu vapiki seni tamkora go mi. Mi Senamira, va kiskara halpata.
+IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	MIRI kae deka veki vakiso numa go mi. Hupo so 6 holjanaku kae una lana.
+The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Dekapata pel seni ala piko vekaku go mi. Piko niro vekadeka, dekapata vahupo.
+WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: peni x y kistiraku / RUNDOWN kistiraku
+WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: reta sov Taldora kaepata va esa kae vekadeka
