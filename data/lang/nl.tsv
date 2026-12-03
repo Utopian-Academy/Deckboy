@@ -5816,3 +5816,10 @@ WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: de lijs
 {1} is in MENU > SOURCES	{1} staat in MENU > BRONNEN
 {1} is in SOURCE > MADE BY DECKBOY	{1} staat in BRON > GEMAAKT DOOR DECKBOY
 {1} added - SOURCE > MADE BY DECKBOY	{1} toegevoegd - BRON > GEMAAKT DOOR DECKBOY
+Keep source channels ({1})	Bronkanalen behouden ({1})
+All mono tracks ({1} channels)	Alle monosporen ({1} kanalen)
+MATRIX SET: source channel is out of range	MATRIX SET: bronkanaal buiten bereik
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: spoor of kanaalmodus niet beschikbaar
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: verwacht <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Kies een geluidsspoor, alle monosporen of de bronkanalen van het gekozen spoor
+Click to open the matrix, starting from exactly this routing	Klik om de matrix te openen, direct uit deze routering

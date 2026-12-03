@@ -5885,3 +5885,10 @@ WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: listinn
 {1} is in MENU > SOURCES	{1} er í VALMYND > GJAFAR
 {1} is in SOURCE > MADE BY DECKBOY	{1} er í UPPSPRETTA > GERT MEÐ DECKBOY
 {1} added - SOURCE > MADE BY DECKBOY	bætti við {1} - UPPSPRETTA > GERT MEÐ DECKBOY
+Keep source channels ({1})	Halda uppspretturásum ({1})
+All mono tracks ({1} channels)	Allar einrása hljóðrásir ({1} rásir)
+MATRIX SET: source channel is out of range	MATRIX SET: uppspretturás utan marka
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: ótiltæk hljóðrás eða rásahamur
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: vænst er <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Veldu hljóðrás, allar einrása hljóðrásir eða uppspretturásir valinnar hljóðrásar
+Click to open the matrix, starting from exactly this routing	Smelltu til að opna fylkið og byrja beint úr þessari beiningu

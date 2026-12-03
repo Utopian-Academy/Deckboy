@@ -5843,3 +5843,10 @@ WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: a lista
 {1} is in MENU > SOURCES	{1} está em MENU > FONTES
 {1} is in SOURCE > MADE BY DECKBOY	{1} está em FONTE > FEITO PELO DECKBOY
 {1} added - SOURCE > MADE BY DECKBOY	adicionado {1} - FONTE > FEITO PELO DECKBOY
+Keep source channels ({1})	Manter canais da fonte ({1})
+All mono tracks ({1} channels)	Todas as faixas mono ({1} canais)
+MATRIX SET: source channel is out of range	MATRIX SET: canal da fonte fora do intervalo
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: faixa ou modo de canal indisponível
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: esperado <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Escolha uma faixa de som, todas as faixas mono ou os canais da fonte da faixa selecionada
+Click to open the matrix, starting from exactly this routing	Clique para abrir a matriz, partindo exatamente deste roteamento

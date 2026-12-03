@@ -5885,3 +5885,10 @@ WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: lîstey
 {1} is in MENU > SOURCES	{1} di MENÛ > ÇAVKANÎ de ye
 {1} is in SOURCE > MADE BY DECKBOY	{1} di ÇAVKANÎ > JI HÊLA DECKBOY VE HATIYE ÇÊKIRIN de ye
 {1} added - SOURCE > MADE BY DECKBOY	{1} hat zêdekirin - ÇAVKANÎ > JI HÊLA DECKBOY VE HATIYE ÇÊKIRIN
+Keep source channels ({1})	Kanalên çavkaniyê biparêze ({1})
+All mono tracks ({1} channels)	Hemû şopên mono deng ({1} kanal)
+MATRIX SET: source channel is out of range	MATRIX SET: kanala çavkaniyê derveyî navberê ye
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: şop an moda kanalê ne berdest e
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: Forma bendewar: <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Şopeke dengê, hemû şopên mono deng an kanalên çavkaniyê yên şopa hilbijartî hilbijêre
+Click to open the matrix, starting from exactly this routing	Bitikîne ji bo vekirina matrixê, ku rast ji vê rêkirinê dest pê dike

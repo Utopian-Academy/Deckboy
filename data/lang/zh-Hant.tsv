@@ -5889,3 +5889,10 @@ WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN：流程
 {1} is in MENU > SOURCES	{1} 在 選單 > 來源 中
 {1} is in SOURCE > MADE BY DECKBOY	{1} 在 訊號源 > 由 DECKBOY 製作 中
 {1} added - SOURCE > MADE BY DECKBOY	已新增 {1} - 訊號源 > 由 DECKBOY 製作
+Keep source channels ({1})	保留來源聲道（{1}）
+All mono tracks ({1} channels)	全部單聲道音軌（{1} 個聲道）
+MATRIX SET: source channel is out of range	MATRIX SET: 來源聲道超出範圍
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK：音軌或聲道模式無法使用
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: 所需格式：<source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	選擇一條音軌、全部單聲道音軌，或所選音軌的來源聲道
+Click to open the matrix, starting from exactly this routing	點選開啟矩陣，完全依此路由開始

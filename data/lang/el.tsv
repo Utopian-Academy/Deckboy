@@ -5884,3 +5884,10 @@ WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: η λί
 {1} is in MENU > SOURCES	{1} είναι στο ΜΕΝΟΥ > ΠΗΓΕΣ
 {1} is in SOURCE > MADE BY DECKBOY	{1} είναι στο ΠΗΓΗ > ΦΤΙΑΓΜΕΝΟ ΜΕ DECKBOY
 {1} added - SOURCE > MADE BY DECKBOY	προστέθηκε {1} - ΠΗΓΗ > ΦΤΙΑΓΜΕΝΟ ΜΕ DECKBOY
+Keep source channels ({1})	Διατήρηση καναλιών πηγής ({1})
+All mono tracks ({1} channels)	Όλα τα μονοφωνικά κομμάτια ({1} κανάλια)
+MATRIX SET: source channel is out of range	MATRIX SET: το κανάλι πηγής είναι εκτός εύρους
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: μη διαθέσιμο κομμάτι ή λειτουργία καναλιού
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: αναμένεται <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Διάλεξε κομμάτι ήχου, όλα τα μονοφωνικά κομμάτια ή τα κανάλια πηγής του επιλεγμένου κομματιού
+Click to open the matrix, starting from exactly this routing	Κλικ για άνοιγμα της μήτρας, ακριβώς από αυτή τη δρομολόγηση

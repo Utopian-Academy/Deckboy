@@ -5904,3 +5904,10 @@ WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: ⵜⴰ�
 {1} is in MENU > SOURCES	{1} ⵉⵍⵍⴰ ⴳ ⵓⵎⵓⵖ > ⵉⵖⴱⵓⵍⴰ
 {1} is in SOURCE > MADE BY DECKBOY	{1} ⵉⵍⵍⴰ ⴳ ⴰⵖⴱⴰⵍⵓ > ⵉⵙⴽⵔ ⵜ DECKBOY
 {1} added - SOURCE > MADE BY DECKBOY	ⵉⵜⵜⵓⵔⵏⴰ {1} - ⴰⵖⴱⴰⵍⵓ > ⵉⵙⴽⵔ ⵜ DECKBOY
+Keep source channels ({1})	ⵃⴹⵓ ⵉⴱⵓⴷⴰ ⵏ ⵓⵖⴱⴰⵍⵓ ({1})
+All mono tracks ({1} channels)	ⵉⴱⵔⵉⴷⵏ ⴰⴽⴽ ⵏ ⵢⴰⵏ ⵓⴱⴰⴷⵓ ({1} ⵏ ⵉⴱⵓⴷⴰ)
+MATRIX SET: source channel is out of range	MATRIX SET: ⴰⴱⴰⴷⵓ ⵏ ⵓⵖⴱⴰⵍⵓ ⴱⵕⵕⴰ ⵏ ⵓⵣⵉⵍⴰⵍ
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: ⴰⴱⵔⵉⴷ ⵏⵖ ⴰⵙⴽⴰⵔ ⵏ ⵓⴱⴰⴷⵓ ⵓⵔ ⵉⵍⵍⵉ
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: ⵉⵜⵜⵓⵔⴰⵊⴰ <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	ⵙⵜⵉ ⴰⴱⵔⵉⴷ ⵏ ⵉⵎⵙⵍⵉ, ⵉⴱⵔⵉⴷⵏ ⴰⴽⴽ ⵏ ⵢⴰⵏ ⵓⴱⴰⴷⵓ, ⵏⵖ ⵉⴱⵓⴷⴰ ⵏ ⵓⵖⴱⴰⵍⵓ ⵏ ⵓⴱⵔⵉⴷ ⵉⵜⵜⵓⵙⵜⴰⵢⵏ
+Click to open the matrix, starting from exactly this routing	ⵙⵉⵜ ⵉ ⵓⵕⵥⵎ ⵏ ⵜⵎⴰⵜⵔⵉⵙⵜ, ⵙ ⵓⴱⴷⵓ ⵣⵖ ⵓⴱⵔⵉⴷ ⴰⴷ ⵙ ⵏⵏⵉⵖ

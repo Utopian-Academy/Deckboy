@@ -5,6 +5,7 @@
 #include <fstream>
 #include <iostream>
 #include <iterator>
+#include <sstream>
 #include <stdexcept>
 
 namespace fs = dbfs;
@@ -49,6 +50,8 @@ int main(int argc, char** argv) {
     project.title = "Codec\tfixture\\with\nUnicode \xc3\xa9";
     for (auto& deck : project.decks) {
       for (auto& cue : deck.cues) {
+        cue.audioChannelMode = cue.kind == CueKind::Video ? 1 : 2;
+        cue.audioMatrix = {{0, 7, 0.5f}, {7, 0, 1.0f}};
         cue.duration = 12.0;
         cue.inPointSeconds = cue.kind == CueKind::Video ? 1.25 : 0.0;
         cue.outPointSeconds = cue.kind == CueKind::Video ? 8.5 : 0.0;
@@ -119,7 +122,27 @@ int main(int argc, char** argv) {
                 "non-default fields preserved");
       }
     }
+    for (const auto& deck : loaded.decks) for (const auto& cue : deck.cues) {
+      require(cue.audioChannelMode == (cue.kind == CueKind::Video ? 1 : 2), "discrete audio mode roundtrip");
+      require(cue.audioMatrix.size() == 2 && cue.audioMatrix[1].source == 7, "eight-source matrix roundtrip");
+    }
     std::cout << "2 decks, 6 cues, 3 kinds: non-default fields preserved\n";
+
+    // A pre-mode show has no trailing field and must keep selected-track stereo.
+    {
+      const auto oldFile = dir / "legacy-audio.deckboy";
+      std::istringstream input(bytes(seed));
+      std::ofstream old(oldFile, std::ios::binary);
+      std::string line;
+      while (std::getline(input, line)) {
+        if (line.rfind("cue\t", 0) == 0) line.erase(line.find_last_of('\t'));
+        old << line << '\n';
+      }
+      old.close();
+      const auto legacy = deckboy::showfile::load(oldFile.string());
+      for (const auto& deck : legacy.decks) for (const auto& cue : deck.cues)
+        require(cue.audioChannelMode == 0, "old show retains selected-track stereo");
+    }
 
     // DESK SETTINGS are this computer's: a show file never holds them, and
     // laying the desk's lines over a show sets them and nothing else.

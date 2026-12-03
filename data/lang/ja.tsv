@@ -5895,3 +5895,10 @@ WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN：進行
 {1} is in MENU > SOURCES	{1} は メニュー > ソース にあります
 {1} is in SOURCE > MADE BY DECKBOY	{1} は ソース > DECKBOYで作成 にあります
 {1} added - SOURCE > MADE BY DECKBOY	{1} を追加 - ソース > DECKBOYで作成
+Keep source channels ({1})	ソースチャンネルを維持 ({1})
+All mono tracks ({1} channels)	すべてのモノラルトラック ({1}チャンネル)
+MATRIX SET: source channel is out of range	MATRIX SET: ソースチャンネルが範囲外
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: トラックまたはチャンネルモードが利用不可
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: 必要な形式: <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	サウンドトラック、すべてのモノラルトラック、または選択中のトラックのソースチャンネルを選択
+Click to open the matrix, starting from exactly this routing	クリックでマトリクスを開く。このルーティングから正確に開始

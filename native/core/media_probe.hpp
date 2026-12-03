@@ -16,10 +16,24 @@
 #include "fs.hpp"
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "core/types.hpp"
 
 namespace deckboy::core::media {
+
+// Audio stream order is the source-channel order when mono tracks are combined.
+// These describe the file, not a saved routing choice.
+struct AudioStreamInfo {
+  int index = -1;
+  int channels = 0;
+  int sampleRate = 0;
+  double startSeconds = 0.0;
+  double durationSeconds = 0.0;
+  std::string layout;
+  std::string name;
+};
+std::optional<std::vector<AudioStreamInfo>> probeAudioStreams(const dbfs::path& path);
 
 bool isImagePath(const dbfs::path& path);
 bool isMidiFilePath(const dbfs::path& path);

@@ -234,6 +234,60 @@ std::optional<InProcessProbe> probeInProcess(const fs::path& mediaPath) {
 }  // namespace
 #endif
 
+std::optional<std::vector<AudioStreamInfo>> probeAudioStreams(const fs::path& path) {
+  auto text = readAllText({"ffprobe", "-v", "error", "-select_streams", "a",
+    "-show_entries", "stream=index,channels,sample_rate,start_time,duration,channel_layout:stream_tags=title,handler_name",
+    "-of", "default", path.string()});
+  std::vector<AudioStreamInfo> result;
+  if (text) {
+    AudioStreamInfo current;
+    bool inside = false;
+    for (const auto& line : splitLines(*text)) {
+      if (line == "[STREAM]") { current = {}; inside = true; continue; }
+      if (line == "[/STREAM]") { if (inside) result.push_back(current); inside = false; continue; }
+      const auto at = line.find('=');
+      if (!inside || at == std::string::npos) continue;
+      const auto key = line.substr(0, at), value = line.substr(at + 1);
+      if (key == "index") current.index = std::atoi(value.c_str());
+      else if (key == "channels") current.channels = std::atoi(value.c_str());
+      else if (key == "sample_rate") current.sampleRate = std::atoi(value.c_str());
+      else if (key == "start_time") current.startSeconds = std::atof(value.c_str());
+      else if (key == "duration") current.durationSeconds = std::atof(value.c_str());
+      else if (key == "channel_layout") current.layout = value;
+      else if (key == "TAG:title" || (key == "TAG:handler_name" && current.name.empty())) current.name = value;
+    }
+    return result;
+  }
+#if DECKBOY_INPROC_DECODE
+  AVFormatContext* fmt = nullptr;
+  const auto u8 = path.u8string();
+  const std::string name(u8.begin(), u8.end());
+  if (avformat_open_input(&fmt, name.c_str(), nullptr, nullptr) < 0) return std::nullopt;
+  if (avformat_find_stream_info(fmt, nullptr) < 0) {
+    avformat_close_input(&fmt); return std::nullopt;
+  }
+  for (unsigned i = 0; i < fmt->nb_streams; ++i) {
+    const auto* st = fmt->streams[i];
+    if (st->codecpar->codec_type != AVMEDIA_TYPE_AUDIO) continue;
+    AudioStreamInfo info;
+    info.index = static_cast<int>(i); info.channels = st->codecpar->ch_layout.nb_channels;
+    info.sampleRate = st->codecpar->sample_rate;
+    if (st->start_time != AV_NOPTS_VALUE) info.startSeconds = st->start_time * av_q2d(st->time_base);
+    if (st->duration != AV_NOPTS_VALUE) info.durationSeconds = st->duration * av_q2d(st->time_base);
+    char layout[128] {};
+    av_channel_layout_describe(&st->codecpar->ch_layout, layout, sizeof(layout)); info.layout = layout;
+    auto* title = av_dict_get(st->metadata, "title", nullptr, 0);
+    if (!title) title = av_dict_get(st->metadata, "handler_name", nullptr, 0);
+    if (title) info.name = title->value;
+    result.push_back(std::move(info));
+  }
+  avformat_close_input(&fmt);
+  return result;
+#else
+  return std::nullopt;
+#endif
+}
+
 std::optional<Cue> probeCue(const fs::path& mediaPath) {
   auto output = readAllText({
     "ffprobe",
@@ -349,6 +403,7 @@ std::optional<Cue> probeCue(const fs::path& mediaPath) {
       }
     } else if (key == "channels" && lastCodecType == "audio") {
       cue.audioChannels = std::max(0, std::atoi(value.c_str()));
+      cue.audioStreamChannels.push_back(cue.audioChannels);
     } else if (key == "sample_rate" && lastCodecType == "audio") {
       cue.audioSampleRate = std::max(0, std::atoi(value.c_str()));
     } else if (key == "nb_frames" && lastCodecType == "video") {

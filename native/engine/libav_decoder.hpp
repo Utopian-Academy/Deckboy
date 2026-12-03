@@ -222,6 +222,8 @@ struct AudioOpenParams {
   // which is the one fault in this file that would be obvious instantly.
   int sampleRate = 48000;
   int audioTrack = 0;                  // the Nth sound track in the file (0 = first)
+  bool allMonoTracks = false;          // interleave all mono streams, at most eight
+  bool preserveChannels = false;       // keep the selected stream, at most eight
 };
 
 class AudioPipeline {
@@ -235,7 +237,9 @@ class AudioPipeline {
   // simply runs without audio (same as a failed CLI spawn today).
   bool open(const AudioOpenParams& params);
 
-  // Fill up to maxSamples int16 values, interleaved stereo at the rate the
+  int channels() const;                // valid after open; legacy playback is stereo
+
+  // Fill up to maxSamples int16 values, whole interleaved frames at the rate the
   // caller asked for in AudioOpenParams::sampleRate.
   // Returns the count written, 0 on EOF, <0 on unrecoverable error.
   int read(std::int16_t* out, int maxSamples);

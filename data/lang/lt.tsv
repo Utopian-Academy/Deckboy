@@ -4987,3 +4987,10 @@ WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: Eigos i
 {1} is in MENU > SOURCES	{1} yra MENIU > ŠALTINIAI
 {1} is in SOURCE > MADE BY DECKBOY	{1} yra skiltyje ŠALTINIS > SUKURTA DECKBOY
 {1} added - SOURCE > MADE BY DECKBOY	pridėta {1} - ŠALTINIS > SUKURTA DECKBOY
+Keep source channels ({1})	Palikti šaltinio kanalus ({1})
+All mono tracks ({1} channels)	Visi mono takeliai (kanalų: {1})
+MATRIX SET: source channel is out of range	MATRIX SET: šaltinio kanalas už ribų
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: takelis arba kanalų režimas nepasiekiamas
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: tikėtasi <šaltinis 1-8> <tikslas> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Pasirinkite garso takelį, visus mono takelius arba pasirinkto takelio šaltinio kanalus
+Click to open the matrix, starting from exactly this routing	Spustelėkite, kad atvertumėte matricą, pradedant būtent nuo šio maršruto

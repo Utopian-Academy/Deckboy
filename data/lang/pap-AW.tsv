@@ -5860,3 +5860,10 @@ WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: e lista
 {1} is in MENU > SOURCES	{1} ta den MENU > FUENTENAN
 {1} is in SOURCE > MADE BY DECKBOY	{1} ta den FUENTE > TRAHA PA DECKBOY
 {1} added - SOURCE > MADE BY DECKBOY	{1} agrega - FUENTE > TRAHA PA DECKBOY
+Keep source channels ({1})	Mantene canalnan di fuente ({1})
+All mono tracks ({1} channels)	Tur pista di un canal ({1} canal)
+MATRIX SET: source channel is out of range	MATRIX SET: canal di fuente ta fo'i di rango
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: pista of modo di canal no disponibel
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: ta spera <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Cohe un pista di zonido, tur pista di un canal, of e canalnan di fuente di e pista scogi
+Click to open the matrix, starting from exactly this routing	Click pa habri e matrix, cuminsando for di exactamente e ruta aki

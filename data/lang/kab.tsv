@@ -5876,3 +5876,10 @@ WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: tabdart
 {1} is in MENU > SOURCES	{1} yella deg UMUƔ > IƔBULA
 {1} is in SOURCE > MADE BY DECKBOY	{1} yella deg AƔBALU > YETTWAXDEM S DECKBOY
 {1} added - SOURCE > MADE BY DECKBOY	yettwarna {1} - AƔBALU > YETTWAXDEM S DECKBOY
+Keep source channels ({1})	Eǧǧ ibaduten n uɣbalu ({1})
+All mono tracks ({1} channels)	Akk ibriden n yiwen ubadu ({1} ibaduten)
+MATRIX SET: source channel is out of range	MATRIX SET: abadu n uɣbalu berra n uzilal
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: abrid neɣ askar n ubadu ulac-it
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: yettṛaǧǧu <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Fren abrid n yimesli, akk ibriden n yiwen ubadu, neɣ ibaduten n uɣbalu n ubrid yettwafernen
+Click to open the matrix, starting from exactly this routing	Sit i ulday n tmatrist, bdu seg ubrid-agi s tidet

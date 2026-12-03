@@ -5894,3 +5894,10 @@ WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: спи�
 {1} is in MENU > SOURCES	{1} знаходиться в МЕНЮ > ДЖЕРЕЛА
 {1} is in SOURCE > MADE BY DECKBOY	{1} знаходиться в ДЖЕРЕЛО > ЗРОБЛЕНО В DECKBOY
 {1} added - SOURCE > MADE BY DECKBOY	додано: {1} - ДЖЕРЕЛО > ЗРОБЛЕНО В DECKBOY
+Keep source channels ({1})	Зберегти канали джерела ({1})
+All mono tracks ({1} channels)	Усі доріжки моно (каналів: {1})
+MATRIX SET: source channel is out of range	MATRIX SET: канал джерела поза діапазоном
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: недоступна доріжка або режим каналів
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: очікується <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Виберіть звукову доріжку, усі доріжки моно або канали джерела вибраної доріжки
+Click to open the matrix, starting from exactly this routing	Клацніть, щоб відкрити матрицю, починаючи прямо з цієї маршрутизації

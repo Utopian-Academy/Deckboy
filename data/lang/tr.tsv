@@ -5884,3 +5884,10 @@ WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: Akış 
 {1} is in MENU > SOURCES	{1}, MENÜ > KAYNAKLAR içinde
 {1} is in SOURCE > MADE BY DECKBOY	{1}, KAYNAK > DECKBOY İLE YAPILDI içinde
 {1} added - SOURCE > MADE BY DECKBOY	eklendi: {1} - KAYNAK > DECKBOY İLE YAPILDI
+Keep source channels ({1})	Kaynak kanallarını koru ({1})
+All mono tracks ({1} channels)	Tüm tek kanal izler ({1} kanal)
+MATRIX SET: source channel is out of range	MATRIX SET: kaynak kanalı aralık dışında
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: kullanılamayan iz veya kanal modu
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: beklenen: <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Bir ses izi, tüm tek kanal izleri veya seçili izin kaynak kanallarını seç
+Click to open the matrix, starting from exactly this routing	Matrisi doğrudan bu yönlendirmeden başlayarak açmak için tıkla

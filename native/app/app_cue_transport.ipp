@@ -2799,7 +2799,7 @@
   // How much of a cue's left and right reaches each channel of the deck's
   // audio device. QLab's signature audio feature, and the thing that makes a
   // 64-channel Dante or ASIO interface worth having.
-  static constexpr int kMatrixSources = 2;
+  static constexpr int kMatrixSources = 8;
 
   // `output` names a named output (the playlist is in the patch), and `dest`
   // is then its channel, 0 or 1; empty is a channel of the deck's device.
@@ -2938,7 +2938,12 @@
         const AudioPatchPoint* point = audioPatchPoint(deck, named.name);
         if (!point) continue;
         const float gain = static_cast<float>(std::pow(10.0, point->gainDb / 20.0));
-        if (named.width >= 2) {
+        if (cue->audioChannelMode) {
+          for (int c = 0; c < named.width; ++c) {
+            const int source = named.firstChannel - 1 + c;
+            if (source < cueAudioSourceCount(*cue)) cue->audioMatrix.push_back(AudioCrosspoint {source, c, gain, named.name});
+          }
+        } else if (named.width >= 2) {
           cue->audioMatrix.push_back(AudioCrosspoint {0, 0, gain, named.name});
           cue->audioMatrix.push_back(AudioCrosspoint {1, 1, gain, named.name});
         } else {
@@ -2949,6 +2954,13 @@
       markProjectDirty();
       refreshLiveCueAudioMatrix();
       triggerToast("matrix on, routed as the patch had it");
+      return;
+    }
+    if (cue->audioChannelMode) {
+      for (int c = 0; c < cueAudioSourceCount(*cue); ++c)
+        cue->audioMatrix.push_back(AudioCrosspoint {c, c, 1.0f});
+      markProjectDirty();
+      refreshLiveCueAudioMatrix();
       return;
     }
     const int pair = std::clamp(cue->audioOutputPair, 0, 31);
@@ -8123,6 +8135,8 @@
     cue.sizeBytes = probed->sizeBytes;
     cue.audioChannels = probed->audioChannels;
     cue.audioSampleRate = probed->audioSampleRate;
+    cue.audioChannelMode = 0;
+    cue.audioStreamChannels = probed->audioStreamChannels;
     cue.audioTrack = 0;   // a new file: its own first track
     cue.audioTrackCount = probed->audioTrackCount;
     cue.subtitleTrackCount = probed->subtitleTrackCount;

@@ -5888,3 +5888,10 @@ WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: Ajojär
 {1} is in MENU > SOURCES	{1} on kohdassa VALIKKO > LÄHTEET
 {1} is in SOURCE > MADE BY DECKBOY	{1} on kohdassa LÄHDE > TEHTY DECKBOYLLA
 {1} added - SOURCE > MADE BY DECKBOY	{1} lisätty - LÄHDE > TEHTY DECKBOYLLA
+Keep source channels ({1})	Säilytä lähteen kanavat ({1})
+All mono tracks ({1} channels)	Kaikki monofoniset raidat ({1} kanavaa)
+MATRIX SET: source channel is out of range	MATRIX SET: lähteen kanava alueen ulkopuolella
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: raita tai kanavatila ei käytettävissä
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: odotetaan <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Valitse ääniraita, kaikki monofoniset raidat tai valitun raidan lähdekanavat
+Click to open the matrix, starting from exactly this routing	Avaa matriisi napsauttamalla, alkaen suoraan tästä reitityksestä

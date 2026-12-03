@@ -5855,3 +5855,10 @@ WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: ʻaʻol
 {1} is in MENU > SOURCES	Aia {1} ma PAPA KUHIKUHI > NĀ KUMU
 {1} is in SOURCE > MADE BY DECKBOY	Aia {1} ma KUMU > HANA ʻIA E DECKBOY
 {1} added - SOURCE > MADE BY DECKBOY	hoʻohui ʻia {1} - KUMU > HANA ʻIA E DECKBOY
+Keep source channels ({1})	Mālama i nā kahawai kumu ({1})
+All mono tracks ({1} channels)	Nā meheu leo hoʻokahi a pau ({1} kahawai)
+MATRIX SET: source channel is out of range	MATRIX SET: ma waho o ka laulā ke kahawai kumu
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: ʻaʻole loaʻa ka meheu a i ʻole ke ʻano kahawai
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: e hoʻokomo i <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	E koho i kekahi meheu leo, i nā meheu leo hoʻokahi a pau, a i ʻole i nā kahawai kumu o ka meheu i koho ʻia
+Click to open the matrix, starting from exactly this routing	Kaomi e wehe i ka matrix, e hoʻomaka ana mai kēia ala pololei

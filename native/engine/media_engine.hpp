@@ -382,7 +382,7 @@ class MediaEngine {
   // there a matrix at all" question is one more atomic so the common case
   // (no matrix, use the pair) costs a single load.
   static constexpr int kMaxAudioMatrixOuts = kMaxAudioOutputs;
-  static constexpr int kAudioMatrixSources = 2;
+  static constexpr int kAudioMatrixSources = 8;
 
   // Install the extra destinations. UNDER THE AUDIO LOCK, like the primary:
   // the audio thread holds it for a whole write, so once this returns it can
@@ -1327,13 +1327,13 @@ class MediaEngine {
   // tap, queue to the SDL stream, advance the audio clock counters. Used by
   // both the CLI pipe thread and the in-process thread so the audio-master
   // clock semantics stay identical.
-  void applyGainAndQueueAudio(std::vector<std::int16_t>& samples, double& audioTime);
+  void applyGainAndQueueAudio(std::vector<std::int16_t>& samples, double& audioTime, int channels = 2);
   // Peak limiter, applied in place to the gained float scratch between the
   // gain stage and int16 quantisation. See media_engine.cpp for the design.
-  void applyPeakLimiter();
+  void applyPeakLimiter(int channels = 2);
   // Final stage: delay FIFO (chain A/V offset) → tap → SDL stream. Shared by
   // decode audio and the pocket-test sync pop.
-  void queueDelayedAudio(std::vector<std::int16_t>& samples);
+  void queueDelayedAudio(std::vector<std::int16_t>& samples, int channels = 2);
   // Park samples handed to the device and release to audioTap_ only what the
   // device has actually played. See tapFifo_ for why.
   void tapPlayedAudio(const std::vector<std::int16_t>& sentToDevice);
@@ -1342,7 +1342,7 @@ class MediaEngine {
   void flushTappedAudio();
   // Last write: expand processed stereo onto the cue's output pair when the
   // stream is open with >2 channels, then SDL_PutAudioStreamData.
-  void putAudioToStream(const std::vector<std::int16_t>& stereo);
+  void putAudioToStream(const std::vector<std::int16_t>& stereo, int sourceChannels = 2);
   // Every write to a device goes through here, so a destination cannot be
   // added to one code path and missed by the other three.
   void queueToDevices(const void* data, int bytes);
@@ -1622,18 +1622,18 @@ class MediaEngine {
   // the main stream gets.
   static constexpr int kMaxExtraMatrixChannels = 8;
   std::array<std::atomic<int>, kMaxExtraAudioOuts> extraChannels_ {};
-  std::array<std::array<std::atomic<float>, 2 * kMaxExtraMatrixChannels>, kMaxExtraAudioOuts>
+  std::array<std::array<std::atomic<float>, kAudioMatrixSources * kMaxExtraMatrixChannels>, kMaxExtraAudioOuts>
     extraMatrixGain_ {};
   std::atomic<bool> patchRoutingActive_ {false};
   PatchRouting patchRouting_;                // main thread only; see setPatchRouting
   std::string patchCapturePrefix_;           // tests only, under audioStreamMutex_
-  std::array<std::FILE*, 8> patchCaptureFiles_ {};
+  std::array<std::FILE*, 9> patchCaptureFiles_ {};
   void capturePatchBuffer(int dest, const std::int16_t* data, std::size_t frames, int channels);
   void publishPatchGains(const Cue* cue);    // main thread: routing + cue matrix -> the atomics
-  void queuePatched(const std::vector<std::int16_t>& stereo);   // audio thread, under the lock
+  void queuePatched(const std::vector<std::int16_t>& stereo, int sourceChannels = 2);   // audio thread, under the lock
   static void mixThroughGains(const std::int16_t* stereo, std::size_t frames, int channels,
                               const std::atomic<float>* gainL, const std::atomic<float>* gainR,
-                              std::int16_t* out);
+                              std::int16_t* out, int sourceChannels = 2);
   // The monitor, and the two gates. Muted by default both ways round: a deck
   // that has never been told it is monitored must not arrive in somebody's
   // headphones, and a deck that has never been muted must still reach the
@@ -2004,6 +2004,8 @@ class MediaEngine {
   // so a new cue never starts ducked by the previous one's transient.
   double limiterGain_ = 1.0;                 // current gain reduction, 1.0 = open
   deckboy::audiofx::TruePeak4x limiterTruePeak_;
+  std::array<deckboy::audiofx::TruePeak4x, 3> discreteTruePeak_;
+  std::array<deckboy::audiofx::AudioEffectState, 3> discreteEffectState_;
   std::vector<double> limiterScratch_;       // gained interleaved stereo, pre-quantise
   std::vector<double> limiterFramePeak_;     // max(|L|,|R|) per frame
   std::deque<std::size_t> limiterWindow_;    // monotonic deque → look-ahead window min

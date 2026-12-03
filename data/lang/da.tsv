@@ -5828,3 +5828,10 @@ WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: listen 
 {1} is in MENU > SOURCES	{1} er i MENU > KILDER
 {1} is in SOURCE > MADE BY DECKBOY	{1} er i KILDE > LAVET MED DECKBOY
 {1} added - SOURCE > MADE BY DECKBOY	tilføjede {1} - KILDE > LAVET MED DECKBOY
+Keep source channels ({1})	Behold kildekanaler ({1})
+All mono tracks ({1} channels)	Alle monospor ({1} kanaler)
+MATRIX SET: source channel is out of range	MATRIX SET: kildekanal uden for område
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: utilgængeligt spor eller kanaltilstand
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: forventer <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Vælg et lydspor, alle monospor eller det valgte spors kildekanaler
+Click to open the matrix, starting from exactly this routing	Klik for at åbne matrixen, direkte fra denne routing

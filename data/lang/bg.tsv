@@ -5891,3 +5891,10 @@ WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: спи�
 {1} is in MENU > SOURCES	{1} е в МЕНЮ > ИЗТОЧНИЦИ
 {1} is in SOURCE > MADE BY DECKBOY	{1} е в ИЗТОЧНИК > НАПРАВЕНО С DECKBOY
 {1} added - SOURCE > MADE BY DECKBOY	добавено {1} - ИЗТОЧНИК > НАПРАВЕНО С DECKBOY
+Keep source channels ({1})	Запази каналите на източника ({1})
+All mono tracks ({1} channels)	Всички моно писти ({1} канала)
+MATRIX SET: source channel is out of range	MATRIX SET: каналът на източника е извън обхват
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: недостъпна писта или режим на канал
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: очаква се <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Избери звукова писта, всички моно писти или каналите на източника на избраната писта
+Click to open the matrix, starting from exactly this routing	Щракни за отваряне на матрицата, започвайки точно от това маршрутизиране

@@ -5892,3 +5892,10 @@ WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: لیس�
 {1} is in MENU > SOURCES	{1} لە مێنیو > سەرچاوەکان دایە
 {1} is in SOURCE > MADE BY DECKBOY	{1} لە سەرچاوە > دروستکراوە بە Deckboy دایە
 {1} added - SOURCE > MADE BY DECKBOY	{1} زیادکرا - سەرچاوە > دروستکراوە بە Deckboy
+Keep source channels ({1})	کەناڵەکانی سەرچاوە بهێڵەوە ({1})
+All mono tracks ({1} channels)	هەموو تراکە مۆنۆکان ({1} کەناڵ)
+MATRIX SET: source channel is out of range	MATRIX SET: کەناڵی سەرچاوە لە دەرەوەی مەودایە
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: تراک یان دۆخی کەناڵ بەردەست نییە
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: چاوەڕوانکراو: <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	تراکێکی دەنگ، هەموو تراکە مۆنۆکان، یان کەناڵەکانی سەرچاوەی تراکی هەڵبژێردراو هەڵبژێرە
+Click to open the matrix, starting from exactly this routing	کلیک بکە بۆ کردنەوەی ماتریکس، ڕاست لەم ئاڕاستەکردنەوە دەست پێ دەکات
