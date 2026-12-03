@@ -857,11 +857,9 @@ SHOW FLOW	RENGINIO EIGA
 SPOUT: ON	SPOUT: ĮJ.
 SVG paths	SVG kontūrai
 Scroll up	Slinkti aukštyn
-TERRARIUM	TERARIUMAS
 TEST CARD	TESTINĖ LENTELĖ
 TIMERS ON	LAIKMAČIAI ĮJ.
 TSL Tally	TSL indikacija
-Terrarium	Terariumas
 WHEN IDLE	NEVEIKIANT
 Which cue	Kuris signalas
 Wipe down	Nubraukimas žemyn
@@ -2487,7 +2485,6 @@ SYNTH ADD takes no arguments	SYNTH ADD nepriima argumentų
 SYPHON / SPOUT TEXTURE SHARE	SYPHON / SPOUT TEKSTŪRŲ BENDRINIMAS
 Swirl (melting pixel greens)	Sūkurys (tirpstanti pikselių žaluma)
 TEXTCUE CARD: expected 0-255	TEXTCUE CARD: tikėtasi 0-255
-Terrarium (living ecosystem)	Terariumas (gyva ekosistema)
 UISNAP: expected a .bmp path	UISNAP: tikėtasi .bmp kelio
 VOICE BREATH: expected 0-100	VOICE BREATH: tikėtasi 0-100
 Window 10% (peak brightness)	Langas 10% (didžiausias ryškumas)
@@ -2513,7 +2510,6 @@ the clicker advances the cue	pultelis perjungia signalą
 video dip fade: 0-30 seconds	vaizdo užtemdymas: 0-30 sekundžių
 warp point: expected numbers	deformavimo taškas: tikėtasi skaičių
 what is on air in a playlist	kas rodoma eteryje grojaraštyje
-* KONAMI * terrarium unlocked	* KONAMI * terariumas atrakintas
 1-16, as the desk counts them	1–16, kaip skaičiuoja pultas
 Art-Net port address, 0-32767	Art-Net prievado adresas, 0-32767
 CHIP ADD: expected NES or FDS	CHIP ADD: tikėtasi NES arba FDS
@@ -2540,7 +2536,6 @@ TAKE waits for the bar: {1} s	TAKE laukia takto: {1} s
 TEXTCUE SCALE: expected 0.5-2	TEXTCUE SCALE: tikėtasi 0.5-2
 TRIGGER AT: HH:MM[:SS] or OFF	TRIGGER AT: HH:MM[:SS] arba OFF
 TRIGGER: KEY, MIDI, OSC or AT	TRIGGER: KEY, MIDI, OSC arba AT
-Terrarium Pico (1px per cell)	Terrarium Pico (1 px langeliui)
 Thickness of the glowing edge	Švytinčio krašto storis
 Toggle loop for selected cues	Perjungti pažymėtų signalų kartojimą
 Toggle the live input's audio	Perjungti tiesioginio įėjimo garsą
@@ -4238,7 +4233,6 @@ New playlist: {1}	Naujas grojaraštis: {1}
 Song {1}/{2}: {3}	Daina {1}/{2}: {3}
 Into the surf: {1}	Į mūšą: {1}
 Reverse ready: {1}	Atbulai parengta: {1}
-TERRARIUM UNLOCKED	TERARIUMAS ATRAKINTAS
 There is no cue {1}	Ženklo {1} nėra
 Starting the camera...	Paleidžiama kamera...
 Added {1} cues from {2}	Pridėta ženklų iš {2}: {1}
@@ -4674,7 +4668,6 @@ Fade Cue (ramps a level over time)	Blukimo ženklas (laipsniškai keičia lygį)
 Script Cue (runs Deckboy commands)	Scenarijaus ženklas (vykdo Deckboy komandas)
 Lower Third (over another playlist)	Lower Third (virš kito grojaraščio)
 Network Cue (OSC / UDP / TCP on GO)	Tinklo ženklas (OSC / UDP / TCP paspaudus GO)
-Terrarium Pico (one pixel per cell)	Terariumas Pico (vienas pikselis langeliui)
 Tracker Step (fires decks together)	Sekiklio žingsnis (paleidžia rinkinius kartu)
 Timecode Cue (start / stop / jam LTC)	Laiko kodo ženklas (LTC pradėti / stabdyti / sinchronizuoti)
 DMX Cue (lights by fixture or channel)	DMX ženklas (šviesos pagal prietaisą ar kanalą)

@@ -729,16 +729,6 @@ it	STREAM --.-
 nl	STREAM --.-
 fr	Second jet
 *	Syphon/Spout
-da	Terrarium
-de	Terrarium
-fr	Terrarium
-nl	Terrarium
-pl	Terrarium
-da	Terrarium Pico
-de	Terrarium Pico
-fr	Terrarium Pico
-nl	Terrarium Pico
-pl	Terrarium Pico
 de	Timecode
 it	Timecode
 pt-BR	Timecode
@@ -1256,12 +1246,10 @@ da	LFO
 da	SYNTH
 da	glitch
 da	ROTATION
-da	TERRARIUM
 da	1x (normal)
 de	LFO
 de	crt
 de	SYNTH
-de	TERRARIUM
 de	1x (normal)
 el	LFO
 es-CU	LFO
@@ -1277,7 +1265,6 @@ fr	glitch
 fr	lasers
 fr	pixels
 fr	ROTATION
-fr	TERRARIUM
 fr	second jet
 fr	1x (normal)
 gd	LFO
@@ -1306,7 +1293,6 @@ nl	detail
 nl	glitch
 nl	lasers
 nl	pixels
-nl	TERRARIUM
 pap-AW	LFO
 pap-AW	1x (normal)
 lt	JAM
@@ -1346,7 +1332,6 @@ lt	4:2:2  8-BIT
 lt	sACN (E1.31)
 lt	bohlen-pierce
 lt	Syphon / Spout
-lt	Terrarium Pico
 lt	DECKBOY  POCKET
 lt	25 fps (PAL/EBU)
 lt	29.97 fps (NTSC)
@@ -1361,7 +1346,6 @@ lt	OUTPUT TESTCARD: ON | OFF | TOGGLE | ALL [ON|OFF]
 lt	DASH: LIST | <n> | SET <n> <label> | <command> | CLEAR <n>
 pl	LFO
 pl	crt
-pl	TERRARIUM
 pt-BR	LFO
 pt-BR	lasers
 pt-BR	pixels

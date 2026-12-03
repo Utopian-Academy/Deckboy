@@ -2032,11 +2032,9 @@ Test Clock (sync + latency)	Horloge de test (sync + latence)
 auto (reads the common two)	auto (lit les deux courants)
 Panel Map (LED tile numbers)	Carte de dalles (numéros des dalles LED)
 Portal (blobs of deep space)	Portail (bulles d'espace profond)
-Terrarium (living ecosystem)	Terrarium (écosystème vivant)
 Window 10% (peak brightness)	Fenêtre 10 % (luminosité de crête)
 Window 50% (peak at mid APL)	Fenêtre 50 % (crête à APL moyen)
 Frame Count (drops + latency)	Compteur d'images (pertes + latence)
-Terrarium Pico (1px per cell)	Terrarium Pico (1 px par cellule)
 Banding Ramps (real bit depth)	Rampes de banding (vraie profondeur de bits)
 Fireside (a hearth that burns)	Coin du feu (un âtre qui brûle)
 HLG - live broadcast (BT.2100)	HLG - direct broadcast (BT.2100)
@@ -2848,7 +2846,6 @@ st2110 sdp written to stdout	sdp st2110 écrit sur stdout
 the clicker advances the cue	la télécommande avance le cue
 video dip fade: 0-30 seconds	fondu du dip vidéo : 0-30 secondes
 warp point: expected numbers	point de déformation : nombres attendus
-* KONAMI * terrarium unlocked	* KONAMI * terrarium débloqué
 DMXCUE PORT: expected 1-65535	DMXCUE PORT : 1-65535 attendu
 ENDACTION: select a cue first	ENDACTION : choisir d'abord un cue
 LOWERANIM: select a cue first	LOWERANIM : choisir d'abord un cue
@@ -5093,7 +5090,6 @@ New playlist: {1}	Nouvelle liste : {1}
 Song {1}/{2}: {3}	Chanson {1}/{2} : {3}
 Into the surf: {1}	Dans le ressac : {1}
 Reverse ready: {1}	Inverse prêt : {1}
-TERRARIUM UNLOCKED	TERRARIUM DÉBLOQUÉ
 There is no cue {1}	Il n'y a pas de cue {1}
 Starting the camera...	Démarrage de la caméra...
 Added {1} cues from {2}	{1} cues ajoutés depuis {2}
@@ -5524,7 +5520,6 @@ SYNTHS AND VOICE	SYNTHÉS ET VOIX
 split notes into	séparer les notes en
 CUES THAT DO THINGS	CUES QUI AGISSENT
 still of this frame	image fixe de cette image
-Terrarium (a living ecosystem)	Terrarium (un écosystème vivant)
 2A03 Synth (the NES sound chip)	Synthé 2A03 (la puce son de la NES)
 MIDI Cue (sends a message on GO)	Cue MIDI (envoie un message au GO)
 Target Cue (acts on another cue)	Cue cible (agit sur un autre cue)
@@ -5532,7 +5527,6 @@ reset to one window per playlist	reset : une fenêtre par liste
 Fade Cue (ramps a level over time)	Cue de fondu (fait varier un niveau dans le temps)
 Script Cue (runs Deckboy commands)	Cue script (lance des commandes Deckboy)
 Network Cue (OSC / UDP / TCP on GO)	Cue réseau (OSC / UDP / TCP au GO)
-Terrarium Pico (one pixel per cell)	Terrarium Pico (un pixel par cellule)
 Tracker Step (fires decks together)	Pas de tracker (lance des decks ensemble)
 Timecode Cue (start / stop / jam LTC)	Cue code temporel (démarrer / arrêter / caler LTC)
 DMX Cue (lights by fixture or channel)	Cue DMX (lumières par appareil ou canal)

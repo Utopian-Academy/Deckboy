@@ -77,10 +77,7 @@ void deckboy::engine::DrmPrimeImporterDeleter::operator()(DrmPrimeImporter* impo
 #include "core/subprocess.hpp"        // spawnProcess, ChildProcess
 #include "core/hdr_to_sdr.hpp"        // an HDR stream's own SDR conversion
 #include "core/utils.hpp"             // trim, splitLines, formatTimecode
-// Native Terrarium sim (pattern://terrarium, pattern://terrarium-pico).
-// The sim itself is vendored untouched under extras/upstream/; the namespace
-// wrapper and the RGBA renderer are Deckboy's. See extras/upstream/UPSTREAM.md.
-#include "extras/terrarium_render_rgba.hpp"
+#include "extras/vat/vat.hpp"
 #include "platform/capture_backend.hpp" // source capture for camera/window cues
 
 #include <memory>
@@ -121,72 +118,6 @@ std::atomic<bool> g_inprocDecodeDisabled {false};
 // Latched immediately before SDL_Quit(); after that no engine may call SDL.
 std::atomic<bool> g_sdlTornDown {false};
 
-// ---------------------------------------------------------------------------
-// buildTerrariumFrame — Stateful pattern source for pattern://terrarium.
-//
-// One shared world per process (deliberate: every deck and preview shows THE
-// terrarium, and its ecosystem persists across cue reloads for the whole
-// show). Ticks at the sim's native 9 TPS off the wall clock; the expensive
-// 1600x896 re-render only happens when the sim actually stepped. Guarded by
-// a mutex because pattern builds can come from preview paths too.
-// ---------------------------------------------------------------------------
-void buildTerrariumFrame(DecodedFrame& frame, double wallSeconds, int cellPx) {
-  static std::mutex mutex;
-  static terra::World world;
-  static terra::Rng rng {0xDECB0Fu};
-  static std::string banner;
-  static int tick = 0;
-  static double lastStepSeconds = -1.0;
-  static bool seeded = false;
-  // Cached per cell size: the two patterns share ONE world (that is the point —
-  // pico and the full-size view are the same terrarium seen at two scales) but
-  // they rasterise to different rasters, so they cannot share a pixel buffer.
-  static std::vector<std::uint8_t> cached[2];
-  static float cachedAnimT[2] = {-1.0f, -1.0f};
-  const int cacheSlot = (cellPx <= 1) ? 0 : 1;
-
-  std::lock_guard<std::mutex> lock(mutex);
-  constexpr double kStepSeconds = 1.0 / 9.0;  // DEFAULT_TPS
-  bool dirty = false;
-  if (!seeded) {
-    terra::seedWorld(world, rng, terra::MEADOW);
-    // Warm the ecosystem up (~13 sim-seconds) so the first TAKE shows a
-    // grown, lived-in world instead of freshly raked dirt.
-    for (int i = 0; i < 120; ++i) {
-      terra::step(world, rng, banner, tick);
-      ++tick;
-    }
-    seeded = true;
-    lastStepSeconds = wallSeconds;
-    dirty = true;
-  }
-  int steps = 0;
-  while (wallSeconds - lastStepSeconds >= kStepSeconds && steps < 5) {
-    terra::step(world, rng, banner, tick);
-    ++tick;
-    lastStepSeconds += kStepSeconds;
-    ++steps;
-    dirty = true;
-  }
-  if (wallSeconds - lastStepSeconds >= kStepSeconds) {
-    lastStepSeconds = wallSeconds;  // fell far behind — drop the backlog
-  }
-  // Surf, motes and fireflies move on wall-clock time, not on sim ticks — the
-  // sim only steps at 9 TPS, so animating from `tick` alone makes the water
-  // lurch. Re-render when the sim stepped OR when animT has moved enough to be
-  // worth a frame (~12 fps, matching the Pi panel's repaint rate).
-  const float animT = static_cast<float>(wallSeconds);
-  const bool animMoved = cachedAnimT[cacheSlot] < 0.0f ||
-                         (animT - cachedAnimT[cacheSlot]) >= (1.0f / 12.0f);
-  if (dirty || animMoved || cached[cacheSlot].empty()) {
-    terra::renderWorldRgba(world, tick, animT, cellPx, cached[cacheSlot]);
-    cachedAnimT[cacheSlot] = animT;
-  }
-  frame.width = terra::frameWidthForCellPx(cellPx);
-  frame.height = terra::frameHeightForCellPx(cellPx);
-  frame.format = FramePixelFormat::RGBA32;
-  frame.pixels = cached[cacheSlot];
-}
 
 } // namespace
 
@@ -4877,9 +4808,9 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
   // the project's explicit refresh override — the app's mode provider
   // decides), never the render-loop rate (240 Hz floor): a full-raster CPU
   // rebuild + texture upload per loop tick pegs a core and lags the app.
-  // Terrarium is slower still: it only changes on its 9 TPS sim tick.
-  const std::string terraBase = stripPatternMotionSuffix(normalizePatternTypeId(cue.path));
-  const bool isTerrarium = terraBase == "terrarium" || terraBase == "terrarium-pico";
+  // A source with its own slower clock (9 steps a second) rebuilds at that.
+  const std::string slowBase = stripPatternMotionSuffix(normalizePatternTypeId(cue.path));
+  const bool slowClock = slowBase == "vat" || slowBase == "vat-pico";
   double refreshHz = 60.0;
   if (outputSizeProvider_) {
     OutputModeHint mode = outputSizeProvider_();
@@ -4887,7 +4818,7 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
       refreshHz = std::clamp(mode.refreshHz, 23.0, 240.0);
     }
   }
-  const double minInterval = isTerrarium ? (1.0 / 9.0) : (1.0 / refreshHz);
+  const double minInterval = slowClock ? (1.0 / 9.0) : (1.0 / refreshHz);
   if (displayFrame_ && wallSeconds - lastPatternRebuildSeconds_ < minInterval * 0.98) {
     return;
   }
@@ -4897,7 +4828,7 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
   // starts when the cue is taken -- and only rebuilds when what it shows
   // has changed.
   double animTime = wallSeconds;
-  if (terraBase == "draw") {
+  if (slowBase == "draw") {
     // Every rebuild advances it, like every other generator's clock: a held
     // generator never reaches the Playing state, so that cannot gate it.
     if (drawClockWall_ >= 0.0) {
@@ -18139,6 +18070,25 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
   frame.index  = 0;
   frame.pixels.assign(static_cast<size_t>(frame.width) * static_cast<size_t>(frame.height) * 4u, 255);
 
+  // A source with a cell grid of its own: whole pixels per cell, at the size
+  // nearest the one asked for (1 for the small one); black while closed.
+  if (basePatternType == "vat" || basePatternType == "vat-pico") {
+    namespace vat = deckboy::extras::vat;
+    const int cellPx = basePatternType == "vat-pico" ? 1 : std::clamp(frame.width / vat::columns(), 1, 24);
+    std::vector<std::uint8_t> pixels;
+    int w = 0, h = 0;
+    if (vat::frame(animTime, cellPx, pixels, w, h)) {
+      frame.pixels = std::move(pixels);
+    } else {
+      frame.pixels.assign(static_cast<std::size_t>(w) * static_cast<std::size_t>(h) * 4u, 0);
+      for (std::size_t i = 3; i < frame.pixels.size(); i += 4) frame.pixels[i] = 255;
+    }
+    frame.width = w;
+    frame.height = h;
+    frame.format = FramePixelFormat::RGBA32;
+    return;
+  }
+
   // A generator this build carries as a private extra draws the whole frame.
   if (const auto* extra = deckboy::extras::findGenerator(basePatternType)) {
     extra->render(frame.pixels.data(), frame.width, frame.height, animTime);
@@ -18451,23 +18401,6 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
   } else if (basePatternType == "test-clock") {
     // Sync/latency card — always animated, no -motion variant.
     buildTestClock(frame, animTime);
-  } else if (basePatternType == "terrarium") {
-    // Native Terrarium — the living ecosystem, ticking at its own 9 TPS.
-    //
-    // The world is a fixed 200x112 CELL grid, so the raster can only be a whole
-    // number of pixels per cell. Derive that from the requested width instead
-    // of hardcoding 8: this pattern used to ignore the size it was asked for
-    // entirely (--pattern-dump terrarium out.ppm 320x180 produced 1600x896,
-    // while every other pattern honoured the argument), and on a 4K output it
-    // was upscaling a 1600px image rather than rendering closer to native.
-    // Still quantised to whole cells — 200x112 is the grid, not a suggestion.
-    const int terraCellPx = std::clamp(frame.width / terra::W, 1, 24);
-    buildTerrariumFrame(frame, animTime, terraCellPx);
-  } else if (basePatternType == "terrarium-pico") {
-    // The same world, one pixel per cell — exactly the picture on the Pi's LED
-    // panel. Deliberately tiny (200x112); Deckboy's textures are nearest-
-    // filtered, so it scales up to the output as crisp hard-edged pixels.
-    buildTerrariumFrame(frame, animTime, 1);
   // Pocket scene variants: force a specific scene index (0=day, 1=sunset, 2=night, 3=storm)
   } else if (basePatternType == "pocket-day") {
     buildPocketTest(frame, animTime, 0);

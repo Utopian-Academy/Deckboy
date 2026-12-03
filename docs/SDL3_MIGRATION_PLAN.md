@@ -33,7 +33,7 @@ is what makes decode zero-copy trivial afterward.
 
 ## 2. Call-surface inventory (measured, v0.76.29)
 
-Real counts across `native/**` (terrarium.cpp excluded — it's a companion exe,
+Real counts across `native/**` (one companion exe excluded — it's a separate program,
 migrate separately or leave on SDL2):
 
 | Area | Volume | Nature | Where |
@@ -168,7 +168,7 @@ Then → Session 2: in-process GPU decode on the SDL3 base (GPU_DECODE_PLAN §7�
 
 ## 7. Open questions
 
-1. **Migrate `extras/terrarium.cpp` too, or leave on SDL2?** It's a separate exe;
+1. **Migrate the companion exe too, or leave on SDL2?** It's a separate exe;
    leaving it on SDL2 means shipping both runtimes. Leaning: migrate for a single
    SDL3 runtime, low priority.
 2. **Hard swap vs `DECKBOY_SDL3` option build?** A parallel option doubles the

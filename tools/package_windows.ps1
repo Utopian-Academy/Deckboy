@@ -104,11 +104,6 @@ if (-not (Test-Path $MiniExe)) {
     throw "deckboy-mini.exe not found at $MiniExe. It builds with Deckboy unless DECKBOY_BUILD_MINI is OFF."
 }
 Copy-Item $MiniExe -Destination $StageDir
-# Bundled companion apps (terrarium easter egg)
-$TerrariumExe = Join-Path $BuildDir "terrarium.exe"
-if (Test-Path $TerrariumExe) {
-    Copy-Item $TerrariumExe -Destination $StageDir
-}
 
 # --- Copy ffmpeg / ffprobe --------------------------------------------------
 Copy-Item (Join-Path $FfmpegDir "ffmpeg.exe")  -Destination $StageDir

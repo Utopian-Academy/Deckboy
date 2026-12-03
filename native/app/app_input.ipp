@@ -445,7 +445,7 @@
         openDropdown(
           "cue.pattern",
           cuePatternTypeDropdownRect_,
-          patternPickerTypes(),  // base types (+ Terrarium once unlocked) — motion is the row toggle's job
+          patternPickerTypes(),  // base types — motion is the row toggle's job
           normalizePatternTypeId(cue->path),
           [this](const std::string& nextType) {
             applyPatternTypeToSelectedCue(nextType, true);

@@ -2066,11 +2066,9 @@ Test Clock (sync + latency)	Тестов часовник (синхрон + за
 auto (reads the common two)	авто (чете двата обичайни)
 Panel Map (LED tile numbers)	Карта на панелите (номера на LED панелите)
 Portal (blobs of deep space)	Портал (мехури от дълбокия космос)
-Terrarium (living ecosystem)	Терариум (жива екосистема)
 Window 10% (peak brightness)	Прозорец 10% (пикова яркост)
 Window 50% (peak at mid APL)	Прозорец 50% (пик при среден APL)
 Frame Count (drops + latency)	Брояч на кадри (изпуснати + закъснение)
-Terrarium Pico (1px per cell)	Терариум Pico (1 px на клетка)
 Banding Ramps (real bit depth)	Рампи за бандинг (истинска битова дълбочина)
 Fireside (a hearth that burns)	Огнище (огън, който гори)
 HLG - live broadcast (BT.2100)	HLG - пряко излъчване (BT.2100)
@@ -2864,7 +2862,6 @@ st2110 sdp written to stdout	st2110 sdp е записан в stdout
 the clicker advances the cue	дистанционното придвижва cue
 video dip fade: 0-30 seconds	video dip fade: 0-30 секунди
 warp point: expected numbers	warp point: очакват се числа
-* KONAMI * terrarium unlocked	* KONAMI * терариумът е отключен
 DMXCUE PORT: expected 1-65535	DMXCUE PORT: очаква се 1-65535
 ENDACTION: select a cue first	ENDACTION: първо изберете cue
 FADE STOP: expected on or off	FADE STOP: очаква се ВКЛ или ИЗКЛ
@@ -4414,7 +4411,6 @@ Listens	Слуша
 Mirrors	Огледала
 Shimmer	Блещукане
 FDS synth	FDS синтезатор
-Terrarium	Терариум
 (bypassed)	(заобиколен)
 Second jet	Втора струя
 %, 1 to 100	%, от 1 до 100
@@ -4427,7 +4423,6 @@ Top / bottom	Горе / долу
 Amount 0-100%	Сила 0-100%
 ALSA MIDI Port	ALSA MIDI порт
 Degrees, 0-360	Градуси, 0-360
-Terrarium Pico	Терариум Pico
 ASIOInit failed	Неуспешен ASIOInit
 Hertz, 20-20000	Херци, 20-20000
 Pixels, 64-2160	Пиксели, 64-2160
@@ -5161,7 +5156,6 @@ New playlist: {1}	Нов плейлист: {1}
 Song {1}/{2}: {3}	Песен {1}/{2}: {3}
 Into the surf: {1}	Към прибоя: {1}
 Reverse ready: {1}	Обратно готово: {1}
-TERRARIUM UNLOCKED	ТЕРАРИУМ ОТКЛЮЧЕН
 There is no cue {1}	Няма реплика {1}
 Starting the camera...	Камерата се стартира...
 Added {1} cues from {2}	Добавени {1} реплики от {2}

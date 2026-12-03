@@ -3002,6 +3002,7 @@ struct Project {
   // (empty = Factory) and the operator's own profiles, one line each.
   std::string keyProfile;
   std::string keyProfiles;
+  std::string sealT;   // the same for seal T
   std::string sealB;   // core/seal.hpp: the key seal B opened with, hex; empty while closed
   bool miamiCursorEnabled = true;  // Deckboy's own pointer, not the system arrow
   // Browser cues hide their scrollbars by default. A scrollbar is chrome, and
@@ -3212,10 +3213,7 @@ struct Project {
   // like. The unattended auto-save refuses to write over a file in that state;
   // an explicit Save still does, because that is the operator deciding.
   bool loadedCleanly = true;
-  // Terrarium is the Konami-code secret: it only appears in pattern pickers
-  // once unlocked, and the unlock belongs to the SAVE (cheeky secrets don't
-  // leak across shows). Saved cues load fine either way.
-  bool terrariumUnlocked = false;
+  bool vatOpen = false;
   bool plinthOpen = false;
   bool surfHaunted = false;       // the night sea's ship has been found: Rat Dad tells sea tales (app_rat_dad.ipp)
   // UI scale factor — multiplies every font point size at load time so text

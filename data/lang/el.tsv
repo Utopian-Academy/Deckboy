@@ -2062,11 +2062,9 @@ Test Clock (sync + latency)	Ρολόι δοκιμής (συγχρονισμός 
 auto (reads the common two)	αυτόματα (διαβάζει τα δύο συνήθη)
 Panel Map (LED tile numbers)	Χάρτης πάνελ (αριθμοί πάνελ LED)
 Portal (blobs of deep space)	Πύλη (φυσαλίδες βαθέος διαστήματος)
-Terrarium (living ecosystem)	Terrarium (ζωντανό οικοσύστημα)
 Window 10% (peak brightness)	Παράθυρο 10% (μέγιστη φωτεινότητα)
 Window 50% (peak at mid APL)	Παράθυρο 50% (μέγιστο σε μέσο APL)
 Frame Count (drops + latency)	Μετρητής καρέ (απώλειες + καθυστέρηση)
-Terrarium Pico (1px per cell)	Terrarium Pico (1 px ανά κελί)
 Banding Ramps (real bit depth)	Ράμπες banding (πραγματικό βάθος bit)
 Fireside (a hearth that burns)	Τζάκι (μια εστία που καίει)
 HLG - live broadcast (BT.2100)	HLG - ζωντανή μετάδοση (BT.2100)
@@ -2859,7 +2857,6 @@ st2110 sdp written to stdout	st2110 sdp γράφτηκε στο stdout
 the clicker advances the cue	το τηλεχειριστήριο προχωρά το cue
 video dip fade: 0-30 seconds	video dip fade: 0-30 δευτερόλεπτα
 warp point: expected numbers	warp point: αναμένονταν αριθμοί
-* KONAMI * terrarium unlocked	* KONAMI * το terrarium ξεκλειδώθηκε
 DMXCUE PORT: expected 1-65535	DMXCUE PORT: αναμενόταν 1-65535
 ENDACTION: select a cue first	ENDACTION: επιλέξτε πρώτα ένα cue
 FADE STOP: expected on or off	FADE STOP: αναμενόταν ΝΑΙ ή ΟΧΙ
@@ -4408,7 +4405,6 @@ Listens	Ακούει
 Mirrors	Κάτοπτρα
 Shimmer	Τρεμόφως
 FDS synth	Συνθετητής FDS
-Terrarium	Τεράριουμ
 (bypassed)	(παράκαμψη)
 Second jet	Δεύτερη δέσμη
 %, 1 to 100	%, 1 έως 100
@@ -4421,7 +4417,6 @@ Top / bottom	Πάνω / κάτω
 Amount 0-100%	Ένταση 0-100%
 ALSA MIDI Port	Θύρα ALSA MIDI
 Degrees, 0-360	Μοίρες, 0-360
-Terrarium Pico	Τεράριουμ Pico
 ASIOInit failed	Αποτυχία ASIOInit
 Hertz, 20-20000	Χερτζ, 20-20000
 Pixels, 64-2160	Εικονοστοιχεία, 64-2160
@@ -5154,7 +5149,6 @@ New playlist: {1}	Νέα λίστα: {1}
 Song {1}/{2}: {3}	Τραγούδι {1}/{2}: {3}
 Into the surf: {1}	Στο κύμα: {1}
 Reverse ready: {1}	Αντίστροφα έτοιμο: {1}
-TERRARIUM UNLOCKED	ΤΕΡΑΡΙΟΥΜ ΞΕΚΛΕΙΔΩΘΗΚΕ
 There is no cue {1}	Δεν υπάρχει cue {1}
 Starting the camera...	Εκκίνηση κάμερας...
 Added {1} cues from {2}	Προστέθηκαν {1} cue από {2}

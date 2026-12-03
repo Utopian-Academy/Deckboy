@@ -36,14 +36,34 @@ inline Sha256::Digest keyB(const std::string& letters) {
 
 // Seal T opens on eleven keys, on the About pages only: a hashed sequence
 // cannot be recognised part-way, so it is typed where keys do nothing else.
-// The desk spells arrows and letters (letterOfKey), Pocket its buttons.
+// It is checked in the desk's spelling (noteSealTKey: arrows u d l r, Enter
+// e, letters as themselves); Pocket's buttons are respelled first.
 inline constexpr std::size_t kTLength = 11;
 
 inline bool opensT(const std::string& letters) {
   if (letters.size() != kTLength) return false;
-  const std::string h = Sha256::hex(sha256Stretched("deckboy:seal-t-check:v1:" + letters, kRounds));
-  return h == "e818a5f7988888e2f89d962f9b37c72f57531d9d15e880b196dc12be0fe69e78" ||
-         h == "612e9314515ca3d52b7d7cf5e226c005f22eb412b00ca4c3fae73511348cc352";
+  return Sha256::hex(sha256Stretched("deckboy:seal-t-check:v2:" + letters, kRounds)) ==
+         "1eae1bb8396db2c2c71bfc392bad7574651ff1c005cc5ef18938f477c4dff1af";
+}
+
+inline Sha256::Digest keyT(const std::string& letters) {
+  return sha256Stretched("deckboy:seal-t-key:v1:" + letters, kRounds);
+}
+
+// Pocket's buttons (a GO, b BACK, c UP, d DOWN, e LEFT, f RIGHT, g BLACK,
+// h MENU) in the desk's spelling.
+inline std::string deskSpelling(const std::string& pocket) {
+  std::string out = pocket;
+  for (char& ch : out) {
+    switch (ch) {
+      case 'c': ch = 'u'; break;
+      case 'e': ch = 'l'; break;
+      case 'f': ch = 'r'; break;
+      case 'h': ch = 'e'; break;
+      default: break;
+    }
+  }
+  return out;
 }
 
 }  // namespace deckboy::core::seal

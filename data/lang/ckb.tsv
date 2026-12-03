@@ -2085,7 +2085,6 @@ Listening on all interfaces.	گوێ لە هەموو ڕووکارەکان دەگ�
 Panel Map (LED tile numbers)	نەخشەی پانێڵ (ژمارەی تایلەکانی LED)
 Portal (blobs of deep space)	Portal (پەڵەکانی بۆشایی قووڵ)
 Set cue ID for selected cues	ID ی cue بۆ cue هەڵبژێردراوەکان دابنێ
-Terrarium (living ecosystem)	Terrarium (ژینگەی زیندوو)
 Trim with Ctrl+I and Ctrl+O.	بە Ctrl+I و Ctrl+O ببڕە.
 Window 10% (peak brightness)	پەنجەرە 10% (بەرزترین ڕووناکی)
 Window 50% (peak at mid APL)	پەنجەرە 50% (بەرزترین لە APL ی ناوەند)
@@ -2094,7 +2093,6 @@ reads the same on any screen	لەسەر هەموو شاشەیەک وەک یەک 
 reported rather than swapped	ڕاپۆرت دەکرێت نەک گۆڕین
 what is on air in a playlist	چی لە پەخشدایە لە لیستێکدا
 Frame Count (drops + latency)	ژمێرەری وێنە (کەوتن + دواکەوتن)
-Terrarium Pico (1px per cell)	Terrarium Pico (1px بۆ هەر خانەیەک)
 A whole day. I need a restart.	ڕۆژێکی تەواو. پێویستم بە دەستپێکردنەوەیە.
 Banding Ramps (real bit depth)	ڕامپی banding (قووڵی bit ی ڕاستەقینە)
 Clear the live PIP overlay now	سەرخستنی PIP ی ڕاستەوخۆ ئێستا پاک بکەرەوە
@@ -2867,7 +2865,6 @@ st2110 sdp written to stdout	st2110 sdp نووسرا بۆ stdout
 the clicker advances the cue	کۆنترۆڵی دوور cue پێش دەخات
 video dip fade: 0-30 seconds	video dip fade: 0-30 چرکە
 warp point: expected numbers	warp point: ژمارە پێویستە
-* KONAMI * terrarium unlocked	* KONAMI * تێراریۆم کرایەوە
 DMXCUE PORT: expected 1-65535	DMXCUE PORT: 1-65535 پێویستە
 ENDACTION: select a cue first	ENDACTION: سەرەتا cue یەک هەڵبژێرە
 FADE STOP: expected on or off	FADE STOP: هەڵکراو یان کوژاوە پێویستە
@@ -4413,7 +4410,6 @@ Listens	گوێدەگرێت
 Mirrors	ئاوێنەکان
 Shimmer	بریسکە
 FDS synth	سینتیسایزەری FDS
-Terrarium	باخچەی شووشەیی
 (bypassed)	(تێپەڕێنراو)
 Second jet	فووارەی دووەم
 %, 1 to 100	%، لە 1 بۆ 100
@@ -4426,7 +4422,6 @@ Top / bottom	سەرەوە / خوارەوە
 Amount 0-100%	بڕ 0-100%
 ALSA MIDI Port	دەرچەی ALSA MIDI
 Degrees, 0-360	پلە، 0-360
-Terrarium Pico	باخچەی شووشەیی پیکۆ
 ASIOInit failed	ASIOInit سەرکەوتوو نەبوو
 Hertz, 20-20000	هێرتز، 20-20000
 Pixels, 64-2160	پیکسڵ، 64-2160
@@ -5162,7 +5157,6 @@ New playlist: {1}	لیستی لێدانی نوێ: {1}
 Song {1}/{2}: {3}	گۆرانی {1}/{2}: {3}
 Into the surf: {1}	بۆ ناو شەپۆل: {1}
 Reverse ready: {1}	پێچەوانە ئامادەیە: {1}
-TERRARIUM UNLOCKED	باخچەی شووشەیی کرایەوە
 There is no cue {1}	کیوی {1} نییە
 Starting the camera...	کامێرا دەکرێتەوە...
 Added {1} cues from {2}	{1} کیو لە {2} زیادکرا

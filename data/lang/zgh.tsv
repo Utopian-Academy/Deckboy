@@ -2198,11 +2198,9 @@ Test Clock (sync + latency)	ⵜⴰⵎⵔⵉⵍⵜ ⵏ ⵓⵙⵎⵔⵙ (ⴰⵎⵜ
 auto (reads the common two)	ⴰⵡⵓⵔⵎⴰⵏ (ⴰⵔ ⵉⵇⵇⵔⴰ ⵙⵏⴰⵜ ⵉⵎⵇⵇⵓⵔⵏⵉⵏ)
 Panel Map (LED tile numbers)	ⵜⴰⵙⵏⴰⵢⵜ ⵏ ⵜⴼⵍⵍⴰⵡⵉⵏ (ⵓⵟⵟⵓⵏⵏ ⵏ ⵜⵣⵍⵍⵉⵡⵉⵏ LED)
 Portal (blobs of deep space)	ⵜⴰⵡⵡⵓⵔⵜ (ⵜⵉⵡⵍⵍⵉⵡⵉⵏ ⵏ ⵓⴳⵏⵙⵓ)
-Terrarium (living ecosystem)	Terrarium (ⴰⵏⴰⴳⵔⴰⵡ ⵓⴷⵎⵉⵔ)
 Window 10% (peak brightness)	ⴰⵙⴼⴰⵢⵍⵓ 10% (ⵜⴰⴼⴰⵜ ⵜⴰⵎⵇⵇⵔⴰⵏⵜ)
 Window 50% (peak at mid APL)	ⴰⵙⴼⴰⵢⵍⵓ 50% (ⵜⴰⴼⴰⵜ ⵖ APL ⴰⵎⵎⴰⵙ)
 Frame Count (drops + latency)	ⴰⵎⵙⵉⴹⵏ ⵏ ⵜⵓⴳⵏⵉⵡⵉⵏ (ⵜⵉⵖⵍⵉⵏ + ⴰⵄⵟⵟⵍ)
-Terrarium Pico (1px per cell)	Terrarium Pico (1px ⵉ ⵢⴰⵍ ⵜⴰⵙⴷⴷⴰⵔⵜ)
 Banding Ramps (real bit depth)	ⵉⵙⴰⵡⵏ ⵏ banding (ⵜⵉⵣⵣⵓⵔⵜ ⵏ ⵉⴱⵉⵜⵏ ⵙ ⵜⵉⴷⵜ)
 Fireside (a hearth that burns)	ⵜⴰⴽⴰⵜ (ⵍⴽⴰⵏⵓⵏ ⵉⵜⵜⵖⴰⵏ)
 Test Bars (motion diagnostics)	ⵉⴼⴳⴳⴰⴳⵏ ⵏ ⵓⵙⵎⵔⵙ (ⴰⵙⵏⵇⵇⴷ ⵏ ⵓⵎⵓⵙⵙⵓ)
@@ -2888,7 +2886,6 @@ st2110 sdp written to stdout	st2110 sdp ⵉⵜⵜⵓⴽⵜⴱ ⵖ stdout
 the clicker advances the cue	ⴰⵙⵓⴷⴷⵓ ⵏ ⵜⵉⴳⴳⵓⴷⵉ ⵉⵙⵙⵉⴷⴷ cue
 video dip fade: 0-30 seconds	video dip fade: 0-30 ⵜⵉⵙⵉⵏⵉⵢⵉⵏ
 warp point: expected numbers	ⵜⴰⵏⵇⵇⵉⴹⵜ ⵏ ⵙⵙⵏⴼⵍ: ⵉⵙⵙⵓⵜⵔ ⵉⵟⵟⵓⵏⵏ
-* KONAMI * terrarium unlocked	* KONAMI * terrarium ⵉⵕⵥⵎ
 DMXCUE PORT: expected 1-65535	DMXCUE PORT: ⵉⵙⵙⵓⵜⵔ 1-65535
 ENDACTION: select a cue first	ENDACTION: ⵙⵜⵉ cue ⴷⴰⵜ
 FADE STOP: expected on or off	FADE STOP: ⵉⵙⵙⵓⵜⵔ ⵉⵔⵎⴷ ⵏⵖ ⵉⵅⵙⴰ
@@ -4421,7 +4418,6 @@ Pixels	ⵉⴱⵉⴽⵙⵉⵍⵏ
 Listens	ⵉⵙⴼⵍⵉⴷ
 Mirrors	ⵜⵉⵙⵉⵜⵉⵡⵉⵏ
 Shimmer	ⴰⵙⴼⵊⵊⴰⵊ
-Terrarium	ⴰⵙⵏⴷⵓⵇ ⵏ ⵜⴰⴳⴰⵏⵜ
 (bypassed)	(ⵉⵜⵜⵓⵣⴳⵍ)
 Second jet	ⴰⵙⵙⵓⴼⵖ ⵡⵉⵙ ⵙⵉⵏ
 %, 1 to 100	%, 1 ⴰⵔ 100
@@ -4434,7 +4430,6 @@ Top / bottom	ⴰⴼⵍⵍⴰ / ⴰⴷⴷⴰ
 Amount 0-100%	ⵜⴰⵙⵎⴽⵜⴰ 0-100%
 ALSA MIDI Port	ⵜⴰⵡⵡⵓⵔⵜ ALSA MIDI
 Degrees, 0-360	ⵜⵉⴼⵙⵏⴰ, 0-360
-Terrarium Pico	ⴰⵙⵏⴷⵓⵇ ⵏ ⵜⴰⴳⴰⵏⵜ Pico
 ASIOInit failed	ASIOInit ⵓⵔ ⵉⴷⴷⵉ
 Hertz, 20-20000	ⵀⵉⵔⵜⵣ, 20-20000
 Pixels, 64-2160	ⵉⴱⵉⴽⵙⵉⵍⵏ, 64-2160
@@ -5174,7 +5169,6 @@ New playlist: {1}	ⵜⴰⴱⴷⴰⵔⵜ ⵜⴰⵎⴰⵢⵏⵓⵜ: {1}
 Song {1}/{2}: {3}	ⵜⴰⵣⵍⵉⵜ {1}/{2}: {3}
 Into the surf: {1}	ⵖ ⵉⵎⵓⵊⵏ: {1}
 Reverse ready: {1}	ⵜⵜⵉ ⵢⵓⵊⴰⴷ: {1}
-TERRARIUM UNLOCKED	ⴰⵙⵏⴷⵓⵇ ⵏ ⵜⴰⴳⴰⵏⵜ ⵉⵜⵜⵓⵕⵥⵎ
 There is no cue {1}	ⵓⵔ ⵉⵍⵍⵉ cue {1}
 Starting the camera...	ⴰⵙⵏⵜⵉ ⵏ ⵜⴽⴰⵎⵉⵕⵜ...
 Added {1} cues from {2}	ⵉⵜⵜⵓⵔⵏⴰ {1} cue ⵣⵖ {2}

@@ -2068,11 +2068,9 @@ Test Clock (sync + latency)	Тестовий годинник (синхро + з
 auto (reads the common two)	авто (читає два звичайні)
 Panel Map (LED tile numbers)	Мапа панелей (номери LED-панелей)
 Portal (blobs of deep space)	Портал (бульбашки глибокого космосу)
-Terrarium (living ecosystem)	Тераріум (жива екосистема)
 Window 10% (peak brightness)	Вікно 10% (пікова яскравість)
 Window 50% (peak at mid APL)	Вікно 50% (пік за середнього APL)
 Frame Count (drops + latency)	Лічильник кадрів (пропуски + затримка)
-Terrarium Pico (1px per cell)	Тераріум Pico (1 px на клітинку)
 Banding Ramps (real bit depth)	Рампи бандингу (справжня бітність)
 Fireside (a hearth that burns)	Камін (вогнище, що горить)
 HLG - live broadcast (BT.2100)	HLG - пряма трансляція (BT.2100)
@@ -2866,7 +2864,6 @@ st2110 sdp written to stdout	st2110 sdp записано в stdout
 the clicker advances the cue	пульт просуває cue
 video dip fade: 0-30 seconds	згасання відео-діпа: 0-30 секунд
 warp point: expected numbers	точка спотворення: очікувалися числа
-* KONAMI * terrarium unlocked	* KONAMI * тераріум розблоковано
 DMXCUE PORT: expected 1-65535	DMXCUE PORT: очікувалося 1-65535
 ENDACTION: select a cue first	ENDACTION: спершу виберіть cue
 FADE STOP: expected on or off	FADE STOP: очікувалося увімк. або вимк.
@@ -4415,7 +4412,6 @@ Listens	Слухає
 Mirrors	Дзеркала
 Shimmer	Мерехтіння
 FDS synth	Синтезатор FDS
-Terrarium	Тераріум
 (bypassed)	(обхід)
 Second jet	Другий струмінь
 %, 1 to 100	%, від 1 до 100
@@ -4428,7 +4424,6 @@ Top / bottom	Верх / низ
 Amount 0-100%	Сила 0-100%
 ALSA MIDI Port	Порт ALSA MIDI
 Degrees, 0-360	Градуси, 0-360
-Terrarium Pico	Тераріум Pico
 ASIOInit failed	Збій ASIOInit
 Hertz, 20-20000	Герци, 20-20000
 Pixels, 64-2160	Пікселі, 64-2160
@@ -5161,7 +5156,6 @@ New playlist: {1}	Новий плейлист: {1}
 Song {1}/{2}: {3}	Пісня {1}/{2}: {3}
 Into the surf: {1}	У прибій: {1}
 Reverse ready: {1}	Зворотно готово: {1}
-TERRARIUM UNLOCKED	ТЕРАРІУМ РОЗБЛОКОВАНО
 There is no cue {1}	Немає кью {1}
 Starting the camera...	Запуск камери...
 Added {1} cues from {2}	Додано кью з {2}: {1}

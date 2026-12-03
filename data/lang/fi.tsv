@@ -2055,11 +2055,9 @@ Test Clock (sync + latency)	Testikello (tahdistus + viive)
 auto (reads the common two)	auto (lukee kaksi tavallista)
 Panel Map (LED tile numbers)	Paneelikartta (LED-paneelien numerot)
 Portal (blobs of deep space)	Portaali (syvän avaruuden kuplia)
-Terrarium (living ecosystem)	Terraario (elävä ekosysteemi)
 Window 10% (peak brightness)	Ikkuna 10 % (huippukirkkaus)
 Window 50% (peak at mid APL)	Ikkuna 50 % (huippu keskimääräisellä APL:llä)
 Frame Count (drops + latency)	Ruutulaskuri (pudotukset + viive)
-Terrarium Pico (1px per cell)	Terraario Pico (1 px solua kohden)
 Banding Ramps (real bit depth)	Raitaramppi (todellinen bittisyvyys)
 Fireside (a hearth that burns)	Takkatuli (palava tulisija)
 HLG - live broadcast (BT.2100)	HLG - suora lähetys (BT.2100)
@@ -2857,7 +2855,6 @@ st2110 sdp written to stdout	st2110-sdp kirjoitettu stdoutiin
 the clicker advances the cue	esitysohjain siirtää cuen eteenpäin
 video dip fade: 0-30 seconds	video-dipin häivytys: 0-30 sekuntia
 warp point: expected numbers	vääntöpiste: odotettiin numeroita
-* KONAMI * terrarium unlocked	* KONAMI * terraario avattu
 DMXCUE PORT: expected 1-65535	DMXCUE PORTTI: odotettiin 1-65535
 ENDACTION: select a cue first	ENDACTION: valitse ensin cue
 LOWERANIM: select a cue first	LOWERANIM: valitse ensin cue
@@ -4411,7 +4408,6 @@ Listens	Kuuntelee
 Mirrors	Peilit
 Shimmer	Välke
 FDS synth	FDS-syntikka
-Terrarium	Terraario
 (bypassed)	(ohitettu)
 Second jet	Toinen suihku
 %, 1 to 100	%, 1–100
@@ -4424,7 +4420,6 @@ Top / bottom	Ylä / ala
 Amount 0-100%	Määrä 0-100%
 ALSA MIDI Port	ALSA MIDI -portti
 Degrees, 0-360	Asteet, 0-360
-Terrarium Pico	Terraario Pico
 ASIOInit failed	ASIOInit epäonnistui
 Hertz, 20-20000	Hertsit, 20-20000
 Pixels, 64-2160	Pikselit, 64-2160
@@ -5159,7 +5154,6 @@ New playlist: {1}	Uusi soittolista: {1}
 Song {1}/{2}: {3}	Kappale {1}/{2}: {3}
 Into the surf: {1}	Tyrskyyn: {1}
 Reverse ready: {1}	Käänteinen valmis: {1}
-TERRARIUM UNLOCKED	TERRAARIO AVATTU
 There is no cue {1}	Cuea {1} ei ole
 Starting the camera...	Käynnistetään kameraa...
 Added {1} cues from {2}	Lisätty {1} cuea lähteestä {2}

@@ -3877,20 +3877,16 @@
     }
 
     {
-      // Native Terrarium pattern. This used to assert a FIXED 1600x896 raster
-      // regardless of the size asked for — which was the bug, not the contract:
-      // terrarium was the only pattern that ignored --pattern-dump's size.
-      // The world is a 200x112 CELL grid, so the raster is now the requested
-      // size quantised DOWN to whole pixels-per-cell. The world must also
-      // actually contain life (non-black pixels).
-      // The terrarium world grid (TERRA_W/TERRA_H in the vendored core). Spelled
-      // out because the vendored header is only included by media_engine.cpp.
-      constexpr int kTerraW = 200;
-      constexpr int kTerraH = 112;
-      auto buildTerr = [](int w, int h) {
+      // A source on a cell grid of its own: the raster is the asked-for size
+      // quantised DOWN to whole pixels per cell, and the small one is always
+      // one pixel per cell. Closed (CI has no key) it draws nothing; open (a
+      // desk holding its key) it draws a world with something in it.
+      namespace vat = deckboy::extras::vat;
+      const int cols = vat::columns(), rws = vat::rows();
+      auto build = [](const char* path, int w, int h) {
         Cue c;
         c.kind = CueKind::Pattern;
-        c.path = "pattern://terrarium";
+        c.path = path;
         c.width = w;
         c.height = h;
         return MediaEngine::buildPatternFrame(c, 1.0, w, h);
@@ -3898,31 +3894,19 @@
       auto countLit = [](const DecodedFrame& f) {
         std::size_t lit = 0;
         for (std::size_t i = 0; i + 3 < f.pixels.size(); i += 4) {
-          if (f.pixels[i] || f.pixels[i + 1] || f.pixels[i + 2]) {
-            ++lit;
-          }
+          if (f.pixels[i] || f.pixels[i + 1] || f.pixels[i + 2]) ++lit;
         }
         return lit;
       };
-      // Small ask -> 1 px per cell.
-      auto terrSmall = buildTerr(320, 180);
-      bool terrOk = terrSmall.has_value() && terrSmall->width == kTerraW &&
-                    terrSmall->height == kTerraH && countLit(*terrSmall) > 1000;
-      // Large ask -> more pixels per cell, still a whole multiple of the grid.
-      auto terrBig = buildTerr(1600, 900);
-      terrOk = terrOk && terrBig.has_value() &&
-               terrBig->width == kTerraW * 8 && terrBig->height == kTerraH * 8 &&
-               countLit(*terrBig) > 1000;
-      expect(terrOk, "native terrarium pattern renders a living world at the asked-for size");
-
-      // Pico is the Pi panel's picture: ALWAYS 1 px per cell, whatever it is
-      // asked for. If this ever tracks the request, the pico look is gone.
-      Cue picoCue;
-      picoCue.kind = CueKind::Pattern;
-      picoCue.path = "pattern://terrarium-pico";
-      auto pico = MediaEngine::buildPatternFrame(picoCue, 1.0, 1920, 1080);
-      expect(pico.has_value() && pico->width == kTerraW && pico->height == kTerraH,
-             "terrarium-pico stays 1px per cell");
+      const bool open = vat::isOpen();
+      auto fine = build("pattern://vat", 320, 180);
+      auto coarse = build("pattern://vat", 1600, 900);
+      bool ok = fine && fine->width == cols && fine->height == rws &&
+                coarse && coarse->width == cols * 8 && coarse->height == rws * 8;
+      ok = ok && (open ? countLit(*fine) > 1000 && countLit(*coarse) > 1000 : countLit(*fine) == 0 && countLit(*coarse) == 0);
+      expect(ok, open ? "the grid source draws a world at the asked-for size" : "the grid source keeps its size and draws nothing while closed");
+      auto pico = build("pattern://vat-pico", 1920, 1080);
+      expect(pico && pico->width == cols && pico->height == rws, "its small one stays 1px per cell");
     }
 
     {

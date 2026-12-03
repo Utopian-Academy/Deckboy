@@ -2144,14 +2144,12 @@ one big, the rest beside it	okukhulu kukodwa, okunye eceleni
 Panel Map (LED tile numbers)	Imephu yamaphaneli (izinombolo zamathayela e-LED)
 Portal (blobs of deep space)	I-portal (amabhamuza omkhathi ojulile)
 Set cue ID for selected cues	Setha i-ID ye-cue kuma-cue akhethiwe
-Terrarium (living ecosystem)	I-terrarium (uhlelo lwemvelo oluphilayo)
 Window 10% (peak brightness)	Iwindi 10% (ukukhanya okuphezulu)
 Window 50% (peak at mid APL)	Iwindi 50% (okuphezulu ku-APL ephakathi)
 on the header to add another	esihlokweni ukuze wengeze enye
 reads the same on any screen	kufundeka ngendlela efanayo kunoma yisiphi isikrini
 reported rather than swapped	kuyabikwa esikhundleni sokushintshwa
 Frame Count (drops + latency)	Isibali sezithombe (okulahlekile + ukulibala)
-Terrarium Pico (1px per cell)	I-terrarium Pico (1px iseli ngalinye)
 Banding Ramps (real bit depth)	Ama-ramp e-banding (ukujula kwe-bit kwangempela)
 Fireside (a hearth that burns)	Eziko (umlilo ovuthayo)
 Nothing to see here. Probably.	Akukho okubonwayo lapha. Mhlawumbe.
@@ -2864,7 +2862,6 @@ st2110 sdp written to stdout	st2110 sdp ibhalwe ku-stdout
 the clicker advances the cue	isichofozi siqhubekisela i-cue
 video dip fade: 0-30 seconds	video dip fade: imizuzwana engu-0-30
 warp point: expected numbers	warp point: kulindeke izinombolo
-* KONAMI * terrarium unlocked	* KONAMI * i-terrarium ivuliwe
 DMXCUE PORT: expected 1-65535	DMXCUE PORT: kulindeke 1-65535
 ENDACTION: select a cue first	ENDACTION: khetha i-cue kuqala
 FADE STOP: expected on or off	FADE STOP: kulindeke VULIWE noma VALIWE
@@ -4395,7 +4392,6 @@ Pixels	Amaphikiseli
 Listens	Iyalalela
 Mirrors	Izibuko
 Shimmer	Ukucwazimula
-Terrarium	Ingadi yengilazi
 (bypassed)	(kudluliwe)
 Second jet	Ijethi 2
 %, 1 to 100	%, 1 kuya ku-100
@@ -4408,7 +4404,6 @@ Top / bottom	Phezulu / phansi
 Amount 0-100%	Izinga 0-100%
 ALSA MIDI Port	Imbobo ye-ALSA MIDI
 Degrees, 0-360	Amadigri, 0-360
-Terrarium Pico	Ingadi yengilazi Pico
 ASIOInit failed	I-ASIOInit yehlulekile
 Hertz, 20-20000	Ama-hertz, 20-20000
 Pixels, 64-2160	Amaphikiseli, 64-2160
@@ -5149,7 +5144,6 @@ New playlist: {1}	Uhlu olusha: {1}
 Song {1}/{2}: {3}	Ingoma {1}/{2}: {3}
 Into the surf: {1}	Emagagasini: {1}
 Reverse ready: {1}	Hlehla kulungile: {1}
-TERRARIUM UNLOCKED	INGADI YENGILAZI IVULIWE
 There is no cue {1}	Ayikho i-cue {1}
 Starting the camera...	Kuqaliswa ikhamera...
 Added {1} cues from {2}	Kungeziwe ama-cue angu-{1} kusuka ku-{2}

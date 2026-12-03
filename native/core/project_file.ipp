@@ -291,6 +291,7 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
   output << "key_profile\t" << escapeField(project.keyProfile) << '\n';
   output << "key_profiles\t" << escapeField(project.keyProfiles) << '\n';
   output << "seal_b\t" << project.sealB << '\n';
+  output << "seal_t\t" << project.sealT << '\n';
   output << "browser_scrollbars\t" << (project.browserScrollbars ? 1 : 0) << '\n';
   output << "midi_clock_slave\t" << (project.midiClockSlave ? 1 : 0) << '\n';
   output << "ui_sounds\t" << (project.uiSoundsEnabled ? 1 : 0) << '\n';
@@ -388,7 +389,7 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
     }
     output << '\n';
   }
-  output << "terrarium_unlocked\t" << (project.terrariumUnlocked ? 1 : 0) << '\n';
+  output << "vat_open\t" << (project.vatOpen ? 1 : 0) << '\n';
   output << "plinth_open\t" << (project.plinthOpen ? 1 : 0) << '\n';
   output << "surf_haunted\t" << (project.surfHaunted ? 1 : 0) << '\n';
   output << "geometry_aspect_link\t" << (project.geometryAspectLinked ? 1 : 0) << '\n';
@@ -508,7 +509,7 @@ inline const std::vector<std::string>& deskSettingKeyList() {
   static const std::vector<std::string> kDesk {
     // how the desk looks and sounds
     "theme", "ui_scale", "language", "ui_sounds", "hover_tips", "row_pictures", "ui_transitions", "miami_cursor",
-    "controller_maps", "controller_rumble", "key_profile", "key_profiles", "seal_b",
+    "controller_maps", "controller_rumble", "key_profile", "key_profiles", "seal_b", "seal_t",
     "splash_character", "beast_mode", "creatures", "creatures_while_live", "interaction_mode",
     "desk_layout", "desk_layout_splits", "clock_mode", "lesson_voice", "dashboard_mode",
     // how you work
@@ -524,7 +525,7 @@ inline const std::vector<std::string>& deskSettingKeyList() {
     "vmix_http_port", "vmix_tcp_port", "nmos_enabled", "nmos_registry", "nmos_port",
     "nmos_interface", "ptp_domain",
     // the hidden unlocks
-    "terrarium_unlocked", "plinth_open", "surf_haunted",
+    "vat_open", "plinth_open", "surf_haunted",
   };
   return kDesk;
 }
@@ -1554,6 +1555,8 @@ bool applyProjectScalarLine(Project& project, const std::vector<std::string>& fi
     project.keyProfile = safeString(fields, 1);
   } else if (fields[0] == "key_profiles") {
     project.keyProfiles = safeString(fields, 1);
+  } else if (fields[0] == "seal_t") {
+    project.sealT = safeString(fields, 1);
   } else if (fields[0] == "seal_b") {
     project.sealB = safeString(fields, 1);
   } else if (fields[0] == "controller_rumble") {
@@ -1881,8 +1884,8 @@ bool applyProjectScalarLinePart2(Project& project, const std::vector<std::string
   } else if (fields[0] == "desk_layout") {
     project.deskLayout = safeString(fields, 1);
     if (project.deskLayout.empty()) project.deskLayout = "classic";
-  } else if (fields[0] == "terrarium_unlocked") {
-    project.terrariumUnlocked = safeBool(fields, 1, false);
+  } else if (fields[0] == "vat_open" || oldNameIs(fields[0], "d4465933c641b726710ae103d4cecc5b798a0d3ab17ab38d3f3bbb847bfa2dca")) {
+    project.vatOpen = safeBool(fields, 1, false);
   } else if (fields[0] == "plinth_open" || oldNameIs(fields[0], "817cec642453d71a889aa07f222ce0be989cf24158bd6407d0a700873a865034")) {
     project.plinthOpen = safeBool(fields, 1, false);
   } else if (fields[0] == "surf_haunted") {
@@ -2697,6 +2700,10 @@ Project loadProject(const fs::path& projectFile,
       cue.path = safeString(fields, offset + 0);
       if (cue.path.rfind("pattern://", 0) == 0 && oldNameIs(cue.path.substr(10), "fb5ac14c5465bf99ff77094b08ad72175aa94d907b1d96910644539ef6d64ec8")) {
         cue.path = "pattern://plinth";
+      } else if (cue.path.rfind("pattern://", 0) == 0 && oldNameIs(cue.path.substr(10), "e9092043fcdfecd2d2d09f057f38dce6aa38715848f8946a7b8ac59e9dc46b58")) {
+        cue.path = "pattern://vat";
+      } else if (cue.path.rfind("pattern://", 0) == 0 && oldNameIs(cue.path.substr(10), "77e211636140dd8081f533ce5b4729d96c7099da64b445843ead0de12378cf54")) {
+        cue.path = "pattern://vat-pico";
       }
       cue.name = safeString(fields, offset + 1);
       std::string kind = safeString(fields, offset + 2);

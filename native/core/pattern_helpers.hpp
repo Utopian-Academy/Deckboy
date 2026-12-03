@@ -15,7 +15,6 @@
 //   Static:    smpte-bars, crosshatch, checkerboard, gradient,
 //              full-white, full-black, full-red, full-green, full-blue
 //   Animated:  pocket-test, pocket-day, pocket-sunset, pocket-night, pocket-storm,
-//              terrarium (native living-ecosystem sim, v0.78.4)
 //              (plus "-motion" variants of the static patterns)
 //
 // This file handles:
@@ -140,7 +139,7 @@ inline bool patternTypeSupportsMotion(const std::string& typeId) {
 inline bool patternTypeIsGenerator(const std::string& typeId) {
   const std::string t = normalizePatternTypeId(typeId);
   return t == "fireside" || t == "portal" || t == "swirl" || t == "code" || t == "moire-field" || t == "illusion" || t == "lumia" || t == "isf" || t == "draw" || t == "surf" ||
-         t == "terrarium" || t == "terrarium-pico" || deckboy::extras::findGenerator(t) != nullptr;
+         deckboy::extras::findGenerator(t) != nullptr;
 }
 
 // THE TEST SIGNALS, as a picker offers them: the cards and charts a rig is
@@ -198,8 +197,6 @@ inline std::string generatorPatternName(const std::string& typeId) {
   if (t == "lumia") return "Lumia";
   if (t == "isf") return "Shader";
   if (t == "code") return "Code";
-  if (t == "terrarium") return "Terrarium";
-  if (t == "terrarium-pico") return "Terrarium Pico";
   if (const auto* extra = deckboy::extras::findGenerator(t)) return extra->name;
   return {};
 }
@@ -211,9 +208,7 @@ inline std::string generatorPatternName(const std::string& typeId) {
 inline bool patternTypeIsAnimated(const std::string& typeId) {
   std::string normalized = normalizePatternTypeId(typeId);
   return normalized.rfind("pocket-", 0) == 0 ||       // pocket scenes: always animated
-         normalized == "terrarium" ||                  // living ecosystem: always animated
          deckboy::extras::findGenerator(normalized) != nullptr ||  // a build's own generators
-         normalized == "terrarium-pico" ||             // same world, 1px per cell
          normalized == "test-bars" ||                  // motion diagnostics: the point IS motion
          normalized == "test-clock" ||                 // sync card: a frozen clock proves nothing
          normalized == "critters" ||                   // the critters bloom and shrink

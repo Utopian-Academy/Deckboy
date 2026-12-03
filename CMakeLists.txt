@@ -664,11 +664,7 @@ add_executable(deckboy-native
   native/platform/nmc_sync.cpp
   native/platform/nmos_node.cpp
   native/platform/nmos_mdns.cpp
-  # Vendored Terrarium sim. This shim compiles upstream/terrarium_core.cpp
-  # INSIDE `namespace terra` — do not add that .cpp here directly, or its
-  # definitions land at global scope and fail to link. See
-  # native/extras/upstream/UPSTREAM.md.
-  native/extras/terrarium_vendor.cpp
+  native/extras/vat/vat.cpp
   native/extras/plinth/plinth.cpp
   native/extras/upstream/qrcodegen/qrcodegen.cpp
   native/render/primitives.cpp
@@ -1268,16 +1264,7 @@ else()
   message(STATUS "ISF shaders: off (DECKBOY_ISF=OFF)")
 endif()
 
-# The bundled `terrarium` companion exe was RETIRED in v0.81.5.
-#
-# It existed so the Konami egg could launch a windowed sim and capture it via
-# gdigrab. That has been unnecessary since v0.78.4, when the sim moved
-# in-process as pattern://terrarium — nothing has needed the exe since. It also
-# built against the old forked copy of the sim, which is exactly the file this
-# release replaced with a clean vendored upstream, so keeping it would have
-# meant maintaining two divergent copies of Terrarium inside Deckboy.
-#
-# The real standalone app lives in its own repo (Utopian-Academy/terrarium).
+# (A companion executable that used to be built here was retired in v0.81.5.)
 
 if(UNIX AND NOT APPLE)
   target_link_libraries(deckboy-native PRIVATE dl)

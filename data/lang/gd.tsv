@@ -2136,14 +2136,12 @@ one big, the rest beside it	fear mòr, càch ri thaobh
 Panel Map (LED tile numbers)	Mapa phannalan (àireamhan leacan LED)
 Portal (blobs of deep space)	Portal (blobaichean fànais dhomhainn)
 Set cue ID for selected cues	Suidhich ID cue airson cues taghte
-Terrarium (living ecosystem)	Terrarium (eag-shiostam beò)
 Window 10% (peak brightness)	Uinneag 10% (soilleireachd as àirde)
 Window 50% (peak at mid APL)	Uinneag 50% (as àirde aig APL meadhanach)
 on the header to add another	air a' cheann gus fear eile a chur ris
 reads the same on any screen	a' leughadh mar an ceudna air sgrìn sam bith
 reported rather than swapped	air aithris seach air atharrachadh
 Frame Count (drops + latency)	Cunntair frèam (call + dàil)
-Terrarium Pico (1px per cell)	Terrarium Pico (1px gach cealla)
 Banding Ramps (real bit depth)	Rampaichean banding (fìor dhoimhneachd bit)
 Fireside (a hearth that burns)	Taobh an teine (teallach a' losgadh)
 Nothing to see here. Probably.	Chan eil dad ri fhaicinn an seo. Is dòcha.
@@ -2857,7 +2855,6 @@ st2110 sdp written to stdout	sdp st2110 sgrìobhte gu stdout
 the clicker advances the cue	bidh an cliceair a' gluasad an cue air adhart
 video dip fade: 0-30 seconds	fad video dip: 0-30 diogan
 warp point: expected numbers	puing fhiar: dùil ri àireamhan
-* KONAMI * terrarium unlocked	* KONAMI * terrarium air fhuasgladh
 DMXCUE PORT: expected 1-65535	DMXCUE PORT: dùil ri 1-65535
 ENDACTION: select a cue first	ENDACTION: tagh cue an toiseach
 LOWERANIM: select a cue first	LOWERANIM: tagh cue an toiseach
@@ -4409,7 +4406,6 @@ Listens	Èisteachd
 Mirrors	Sgàthanan
 Shimmer	Boillsgeadh
 FDS synth	Sint FDS
-Terrarium	Tearàrium
 (bypassed)	(seachnaichte)
 Second jet	Dàrna steall
 %, 1 to 100	%, 1 gu 100
@@ -4422,7 +4418,6 @@ Top / bottom	Barr / bonn
 Amount 0-100%	Meud 0-100%
 ALSA MIDI Port	Port ALSA MIDI
 Degrees, 0-360	Ceuman, 0-360
-Terrarium Pico	Tearàrium Pico
 ASIOInit failed	Dh'fhàillig ASIOInit
 Hertz, 20-20000	Heirts, 20-20000
 Pixels, 64-2160	Piogsailean, 64-2160
@@ -5156,7 +5151,6 @@ New playlist: {1}	Liosta ùr: {1}
 Song {1}/{2}: {3}	Òran {1}/{2}: {3}
 Into the surf: {1}	Dha na tonnan: {1}
 Reverse ready: {1}	Air ais deiseil: {1}
-TERRARIUM UNLOCKED	TEARÀRIUM FOSGAILTE
 There is no cue {1}	Chan eil cue {1} ann
 Starting the camera...	A' tòiseachadh a' chamara...
 Added {1} cues from {2}	Chaidh {1} cue a chur ris bho {2}

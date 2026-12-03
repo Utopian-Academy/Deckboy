@@ -42,6 +42,7 @@
 #include "render/text_shaper.hpp"     // every label: bidi and fallback faces, as on the desk
 #include "core/audio_effects.hpp"
 #include "core/i18n.hpp"
+#include "extras/vat/vat.hpp"
 #include "render/font_fallbacks.hpp"
 #if defined(DECKBOY_INPROC_DECODE)
 #include "engine/libav_decoder.hpp"   // the rendered shells' JPEGs
@@ -2342,7 +2343,7 @@ class Pocket {
       // gets a button of its own here -- the reward for finding it.
       static const std::pair<const char*, const char*> kMade[] = {{"smpte-bars", "PATTERN"}, {"swirl", "SYNTH"}, {"camera", "CAMERA"}};
       std::vector<std::pair<const char*, const char*>> made(std::begin(kMade), std::end(kMade));
-      if (terrariumUnlocked_) made.push_back({"terrarium", "TERRARIUM"});
+      if (vatOpen_ && !vatLabel_.empty()) made.push_back({"vat", vatLabel_.c_str()});
       if (plinthOpen_ && !plinthLabel_.empty()) made.push_back({"plinth", plinthLabel_.c_str()});
       if (lavaFound_) made.push_back({"lava-lamp", "LAVA LAMP"});
       const float bw = (lw - u) / 2;
@@ -3287,10 +3288,10 @@ class Pocket {
     std::vector<std::pair<std::string, std::string>> out = {
         {"swirl", "Swirl"}, {"lumia", "Lumia"}, {"illusion", "Illusion"}, {"fireside", "Fireside"},
         {"portal", "Portal"}, {"moire-field", "Moire"}, {"surf", "Surf"}, {"video-synth", "Video Synth"}};
-    if (terrariumUnlocked_) out.emplace_back("terrarium", "Terrarium");
     for (const auto& g : deckboy::extras::generators()) {
       if (g.id == "lava-lamp" && !lavaFound_) continue;
       if (g.id == "plinth" && (!plinthOpen_ || g.name.empty())) continue;
+      if ((g.id == "vat" || g.id == "vat-pico") && (!vatOpen_ || g.name.empty())) continue;
       const std::size_t cut = g.name.find(" (");
       out.emplace_back(g.id, cut == std::string::npos ? g.name : g.name.substr(0, cut));
     }
@@ -7608,7 +7609,11 @@ class Pocket {
         SealFound found;
         const std::string b = letters.substr(letters.size() - deckboy::core::seal::kBLength);
         if (deckboy::core::seal::opensB(b)) found.keyB = deckboy::core::seal::keyB(b);
-        found.openedT = deckboy::core::seal::opensT(letters);
+        const std::string t = deckboy::core::seal::deskSpelling(letters);
+        if (deckboy::core::seal::opensT(t)) {
+          found.openedT = true;
+          found.keyT = deckboy::core::seal::keyT(t);
+        }
         return found;
       });
     }
@@ -7628,7 +7633,8 @@ class Pocket {
     }
     if (found.openedT) {
       code2Letters_.clear();
-      unlockTerrarium();
+      sealTKey_ = deckboy::core::Sha256::hex(found.keyT);
+      openVat();
     }
   }
 
@@ -7661,19 +7667,34 @@ class Pocket {
 
 
 
-  void unlockTerrarium() {
-    terrariumUnlocked_ = true;
+  // Seal T opened: the same, for its source.
+  std::string vatLabel_;
+  void openHeldSealT() {
+    if (sealTKey_.size() != 64) return;
+    std::array<std::uint8_t, 32> key {};
+    for (std::size_t i = 0; i < key.size(); ++i) key[i] = static_cast<std::uint8_t>(std::stoi(sealTKey_.substr(i * 2, 2), nullptr, 16));
+    deckboy::extras::openSeal("t", key);
+    if (const auto* g = deckboy::extras::findGenerator("vat")) {
+      vatLabel_ = g->name.substr(0, g->name.find(" ("));
+      for (auto& ch : vatLabel_) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+    }
+  }
+  void openVat() {
+    openHeldSealT();
+    vatOpen_ = true;
     saveUnlocks();
-    addGenerator("terrarium");
-    if (selected_ >= 0 && selected_ < static_cast<int>(cues_.size())) cues_[static_cast<std::size_t>(selected_)].name = "TERRARIUM (secret)";
-    notice_ = "TERRARIUM UNLOCKED";
+    addGenerator("vat");
+    if (selected_ >= 0 && selected_ < static_cast<int>(cues_.size())) {
+      cues_[static_cast<std::size_t>(selected_)].name = deckboy::extras::vat::text(deckboy::extras::vat::Text::CueName);
+    }
+    notice_ = deckboy::core::i18n::format("{1} UNLOCKED", {vatLabel_});
     noticeUntil_ = SDL_GetTicks() + 4000;
     buzz("go");
   }
 
   void saveUnlocks() {
     const char* state = SDL_getenv("DECKBOY_STATE_DIR");
-    const std::string text = std::string("terrarium\t") + (terrariumUnlocked_ ? "1" : "0") + "\nplinth\t" + (plinthOpen_ ? "1" : "0") + "\nlava\t" + (lavaFound_ ? "1" : "0") + "\nseal_b\t" + sealBKey_ + "\n";
+    const std::string text = std::string("vat\t") + (vatOpen_ ? "1" : "0") + "\nplinth\t" + (plinthOpen_ ? "1" : "0") + "\nlava\t" + (lavaFound_ ? "1" : "0") + "\nseal_b\t" + sealBKey_ + "\nseal_t\t" + sealTKey_ + "\n";
     SDL_SaveFile((std::string(state ? state : ".") + "/pocket_unlocks.txt").c_str(), text.data(), text.size());
   }
 
@@ -9138,7 +9159,7 @@ class Pocket {
     if (!saved) return;
     const std::string text(saved, n);
     SDL_free(saved);
-    terrariumUnlocked_ = text.find("terrarium\t1") != std::string::npos;
+    vatOpen_ = text.find("vat\t1") != std::string::npos;
     plinthOpen_ = text.find("plinth\t1") != std::string::npos;
     {
       // An older file named it otherwise: known by the name's hash.
@@ -9149,12 +9170,18 @@ class Pocket {
         if (tab == std::string::npos || line.substr(tab + 1) != "1") continue;
         if (deckboy::core::Sha256::hex(deckboy::core::Sha256::of("deckboy:old-name:" + line.substr(0, tab))) ==
             "fb5ac14c5465bf99ff77094b08ad72175aa94d907b1d96910644539ef6d64ec8") plinthOpen_ = true;
+        if (deckboy::core::Sha256::hex(deckboy::core::Sha256::of("deckboy:old-name:" + line.substr(0, tab))) ==
+            "e9092043fcdfecd2d2d09f057f38dce6aa38715848f8946a7b8ac59e9dc46b58") vatOpen_ = true;
       }
     }
     lavaFound_ = text.find("lava\t1") != std::string::npos;
     if (const std::size_t at = text.find("seal_b\t"); at != std::string::npos) {
       sealBKey_ = text.substr(at + 7, text.find('\n', at) - at - 7);
       openHeldSealB();
+    }
+    if (const std::size_t at = text.find("seal_t\t"); at != std::string::npos) {
+      sealTKey_ = text.substr(at + 7, text.find('\n', at) - at - 7);
+      openHeldSealT();
     }
   }
 
@@ -11934,14 +11961,16 @@ class Pocket {
   bool haptics_ = true;
   Defaults defaults_;
   Pill pill_ = Pill::Black;
-  bool terrariumUnlocked_ = false, plinthOpen_ = false, lavaFound_ = false;
+  bool vatOpen_ = false, plinthOpen_ = false, lavaFound_ = false;
   std::string code2Letters_;
   struct SealFound {
     deckboy::core::Sha256::Digest keyB {};
     bool openedT = false;
+    deckboy::core::Sha256::Digest keyT {};
   };
   std::future<SealFound> seal2Check_;
   std::string sealBKey_;   // core/seal.hpp: seal B's key once opened (saved with the unlocks)
+  std::string sealTKey_;   // and seal T's
   Uint64 code2LastMs_ = 0;
   // ghost controls over full screen
   Uint64 ghostUntil_ = 0;

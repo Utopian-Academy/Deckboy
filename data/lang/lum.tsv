@@ -2167,14 +2167,12 @@ type a length in seconds...	grai tok kistokku...
 Panel Map (LED tile numbers)	Kara vekakar (numku LED)
 Portal (blobs of deep space)	Portal (karkis nira tama)
 Set cue ID for selected cues	Seti ID veka pika
-Terrarium (living ecosystem)	Terrarium (kae lumso)
 Window 10% (peak brightness)	Fena 10% (luma tama)
 Window 50% (peak at mid APL)	Fena 50% (luma kora)
 on the header to add another	kae ala dop novi
 reads the same on any screen	mira una kae ala vekafena
 reported rather than swapped	holi va seti
 Frame Count (drops + latency)	Tal veka (tira + pena)
-Terrarium Pico (1px per cell)	Terrarium Pico (1px kara)
 Banding Ramps (real bit depth)	Ranka banding (bit tamo)
 Clear the live PIP overlay now	Niri PIP nu
 Fireside (a hearth that burns)	Fella luma (tamluma)
@@ -2887,7 +2885,6 @@ st2110 sdp written to stdout	st2110 sdp grao go stdout
 the clicker advances the cue	Batjana seti veka go novtok
 video dip fade: 0-30 seconds	video dip fade: 0-30 sek
 warp point: expected numbers	warp point: Mi peni numaku
-* KONAMI * terrarium unlocked	* KONAMI * terrarium feso
 ENDACTION: select a cue first	ENDACTION: Piki veka muna
 FADE STOP: expected on or off	FADE STOP: Mi peni on nu off
 LOWERANIM: select a cue first	LOWERANIM: Piki veka muna
@@ -4420,7 +4417,6 @@ Pixels	Kisvekaku
 Listens	Lisi
 Mirrors	Vekvelaku
 Shimmer	Kisluma
-Terrarium	Gardakara
 (bypassed)	(vadoro)
 Second jet	Duatira
 %, 1 to 100	%, 1 dor 100
@@ -4433,7 +4429,6 @@ Top / bottom	Upla / duna
 Amount 0-100%	Tala 0-100%
 ALSA MIDI Port	ALSA MIDI pora
 Degrees, 0-360	Ranatalaku, 0-360
-Terrarium Pico	Gardakara Pico
 ASIOInit failed	ASIOInit vapeli
 Hertz, 20-20000	Sontalaku, 20-20000
 Pixels, 64-2160	Kisvekaku, 64-2160
@@ -5173,7 +5168,6 @@ New playlist: {1}	Novo vekaku: {1}
 Song {1}/{2}: {3}	Sona {1}/{2}: {3}
 Into the surf: {1}	Dora ransea: {1}
 Reverse ready: {1}	Vadori pono: {1}
-TERRARIUM UNLOCKED	GARDAKARA VAKLUO
 There is no cue {1}	Va veka {1}
 Starting the camera...	Vekagrajana fesi...
 Added {1} cues from {2}	{1} vekaku mun {2} lano

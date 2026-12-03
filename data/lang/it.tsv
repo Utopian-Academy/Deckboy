@@ -2041,11 +2041,9 @@ Test Clock (sync + latency)	Orologio di test (sync + latenza)
 auto (reads the common two)	auto (legge i due comuni)
 Panel Map (LED tile numbers)	Mappa pannelli (numeri dei pannelli LED)
 Portal (blobs of deep space)	Portale (bolle di spazio profondo)
-Terrarium (living ecosystem)	Terrario (ecosistema vivente)
 Window 10% (peak brightness)	Finestra 10% (luminanza di picco)
 Window 50% (peak at mid APL)	Finestra 50% (picco con APL medio)
 Frame Count (drops + latency)	Contafotogrammi (perdite + latenza)
-Terrarium Pico (1px per cell)	Terrario Pico (1 px per cella)
 Banding Ramps (real bit depth)	Rampe di banding (vera profondità di bit)
 Fireside (a hearth that burns)	Focolare (un camino che arde)
 HLG - live broadcast (BT.2100)	HLG - diretta broadcast (BT.2100)
@@ -2852,7 +2850,6 @@ st2110 sdp written to stdout	st2110 sdp scritto su stdout
 the clicker advances the cue	il presenter avanza il cue
 video dip fade: 0-30 seconds	dissolvenza dip video: 0-30 secondi
 warp point: expected numbers	warp point: attesi numeri
-* KONAMI * terrarium unlocked	* KONAMI * terrarium sbloccato
 DMXCUE PORT: expected 1-65535	DMXCUE PORT: atteso 1-65535
 ENDACTION: select a cue first	ENDACTION: seleziona prima un cue
 FADE STOP: expected on or off	FADE STOP: atteso SI o NO
@@ -4381,7 +4378,6 @@ Mirrors	Specchi
 Shimmer	Scintillio
 purkinje	Purkinje
 FDS synth	Sintetizz. FDS
-Terrarium	Terrario
 lissajous	Lissajous
 schlieren	strie
 (bypassed)	(escluso)
@@ -4396,7 +4392,6 @@ Top / bottom	Alto / basso
 Amount 0-100%	Intensità 0-100%
 ALSA MIDI Port	Porta ALSA MIDI
 Degrees, 0-360	Gradi, 0-360
-Terrarium Pico	Terrario Pico
 ASIOInit failed	ASIOInit non riuscito
 Pixels, 64-2160	Pixel, 64-2160
 Pixels, 64-3840	Pixel, 64-3840
@@ -5123,7 +5118,6 @@ New playlist: {1}	Nuova scaletta: {1}
 Song {1}/{2}: {3}	Brano {1}/{2}: {3}
 Into the surf: {1}	Nella risacca: {1}
 Reverse ready: {1}	Inverso pronto: {1}
-TERRARIUM UNLOCKED	TERRARIO SBLOCCATO
 There is no cue {1}	Non esiste il cue {1}
 Starting the camera...	Avvio della videocamera...
 Added {1} cues from {2}	Aggiunti {1} cue da {2}

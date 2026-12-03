@@ -2056,11 +2056,9 @@ Test Clock (sync + latency)	Test saati (eşleme + gecikme)
 auto (reads the common two)	otomatik (yaygın ikisini okur)
 Panel Map (LED tile numbers)	Panel haritası (LED panel numaraları)
 Portal (blobs of deep space)	Portal (derin uzay kabarcıkları)
-Terrarium (living ecosystem)	Teraryum (canlı ekosistem)
 Window 10% (peak brightness)	Pencere %10 (tepe parlaklık)
 Window 50% (peak at mid APL)	Pencere %50 (orta APL'de tepe)
 Frame Count (drops + latency)	Kare sayacı (kayıplar + gecikme)
-Terrarium Pico (1px per cell)	Teraryum Pico (hücre başına 1 px)
 Banding Ramps (real bit depth)	Bantlaşma rampaları (gerçek bit derinliği)
 Fireside (a hearth that burns)	Ocak başı (yanan bir şömine)
 HLG - live broadcast (BT.2100)	HLG - canlı yayın (BT.2100)
@@ -2859,7 +2857,6 @@ st2110 sdp written to stdout	st2110 sdp stdout'a yazıldı
 the clicker advances the cue	sunum kumandası cue'yu ilerletir
 video dip fade: 0-30 seconds	video geçişi solması: 0-30 saniye
 warp point: expected numbers	biçim bozma noktası: sayı bekleniyordu
-* KONAMI * terrarium unlocked	* KONAMI * teraryum açıldı
 DMXCUE PORT: expected 1-65535	DMXCUE PORT: 1-65535 bekleniyordu
 ENDACTION: select a cue first	ENDACTION: önce bir cue seç
 FADE STOP: expected on or off	FADE STOP: açık veya kapalı bekleniyordu
@@ -4407,7 +4404,6 @@ Listens	Dinler
 Mirrors	Aynalar
 Shimmer	Işıltı
 FDS synth	FDS sentez
-Terrarium	Teraryum
 (bypassed)	(atlandı)
 Second jet	İkinci jet
 %, 1 to 100	%, 1 ile 100
@@ -4420,7 +4416,6 @@ Top / bottom	Üst / alt
 Amount 0-100%	Miktar 0-100%
 ALSA MIDI Port	ALSA MIDI Portu
 Degrees, 0-360	Derece, 0-360
-Terrarium Pico	Teraryum Pico
 ASIOInit failed	ASIOInit başarısız
 Pixels, 64-2160	Piksel, 64-2160
 Pixels, 64-3840	Piksel, 64-3840
@@ -5151,7 +5146,6 @@ New playlist: {1}	Yeni çalma listesi: {1}
 Song {1}/{2}: {3}	Şarkı {1}/{2}: {3}
 Into the surf: {1}	Dalgaya: {1}
 Reverse ready: {1}	Ters hazır: {1}
-TERRARIUM UNLOCKED	TERARYUM AÇILDI
 There is no cue {1}	Cue {1} yok
 Starting the camera...	Kamera başlatılıyor...
 Added {1} cues from {2}	{2} içinden {1} cue eklendi

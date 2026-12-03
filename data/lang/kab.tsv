@@ -2078,7 +2078,6 @@ I'm not tired. You're tired.	Ur ɛyiɣ ara. D kečč i yeɛyan.
 Panel Map (LED tile numbers)	Takarḍa n tfelwin (uṭṭunen n yiẓelliyen LED)
 Portal (blobs of deep space)	Tawwurt (tibuqqiyin n tallunt)
 Set cue ID for selected cues	Sbadu asulay n cue i cue yettwafernen
-Terrarium (living ecosystem)	Terrarium (taɣamsa tuddirt)
 The timeline can be resized.	Azrar n wakud yezmer ad yettwabeddel tiddi.
 Trim with Ctrl+I and Ctrl+O.	Gzem s Ctrl+I d Ctrl+O.
 Window 10% (peak brightness)	Asfaylu 10% (tafat tafellayt)
@@ -2089,7 +2088,6 @@ reported rather than swapped	yettwacehed, ur yettwabeddel ara
 what is on air in a playlist	ayen yellan deg usiɣel deg tbdart
 Click to seek — drag to scrub	Sit i uneggez — zuɣer i usikel
 Frame Count (drops + latency)	Amḍan n tugniwin (tiɣlin + aɛetteb)
-Terrarium Pico (1px per cell)	Terrarium Pico (1px i yal tasddart)
 A whole day. I need a restart.	Ass akk. Bɣiɣ ad ɛawdeɣ asekker.
 Banding Ramps (real bit depth)	Tisuḍaf n tirruẓ (tazurt n ibiten s tidet)
 Clear the live PIP overlay now	Sfeḍ asnejmaɛ PIP s tidet tura
@@ -2863,7 +2861,6 @@ st2110 sdp written to stdout	st2110 sdp yettwaru deg stdout
 the clicker advances the cue	anneqqar yesnerni cue
 video dip fade: 0-30 seconds	video dip asader: 0-30 n tasinin
 warp point: expected numbers	warp point: yettwaṛǧa yimḍanen
-* KONAMI * terrarium unlocked	* KONAMI * terrarium yeldi
 DMXCUE PORT: expected 1-65535	DMXCUE PORT: yettwaṛǧa 1-65535
 ENDACTION: select a cue first	ENDACTION: fren cue qbel
 FADE STOP: expected on or off	FADE STOP: yettwaṛǧa yermed neɣ yensa
@@ -4395,7 +4392,6 @@ Pixels	Ipiksilen
 Listens	Isell
 Mirrors	Tisitiwin
 Shimmer	Asfeǧǧeǧ
-Terrarium	Aqerrab n teẓgi
 (bypassed)	(yettwazgel)
 Second jet	Asuffeɣ wis sin
 %, 1 to 100	%, 1 ar 100
@@ -4408,7 +4404,6 @@ Top / bottom	Afella / adda
 Amount 0-100%	Tasmekta 0-100%
 ALSA MIDI Port	Tawwurt ALSA MIDI
 Degrees, 0-360	Tifesniyin, 0-360
-Terrarium Pico	Aqerrab n teẓgi Pico
 ASIOInit failed	ASIOInit ur yeddi ara
 Pixels, 64-2160	Ipiksilen, 64-2160
 Pixels, 64-3840	Ipiksilen, 64-3840
@@ -5145,7 +5140,6 @@ New playlist: {1}	Tabdart tamaynut: {1}
 Song {1}/{2}: {3}	Tizlit {1}/{2}: {3}
 Into the surf: {1}	Ɣer lemwaj: {1}
 Reverse ready: {1}	Tti ihegga: {1}
-TERRARIUM UNLOCKED	AQERRAB N TEẒGI YETTWALDI
 There is no cue {1}	Ulac cue {1}
 Starting the camera...	Asekker n tkamirat...
 Added {1} cues from {2}	Ttwarnan {1} cue seg {2}

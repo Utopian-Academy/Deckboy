@@ -2069,11 +2069,9 @@ Test Clock (sync + latency)	테스트 시계 (동기 + 지연)
 auto (reads the common two)	자동 (흔한 두 가지를 읽음)
 Panel Map (LED tile numbers)	패널 맵 (LED 패널 번호)
 Portal (blobs of deep space)	포털 (깊은 우주의 거품)
-Terrarium (living ecosystem)	테라리움 (살아 있는 생태계)
 Window 10% (peak brightness)	윈도 10% (최대 밝기)
 Window 50% (peak at mid APL)	윈도 50% (중간 APL에서 최대)
 Frame Count (drops + latency)	프레임 카운터 (누락 + 지연)
-Terrarium Pico (1px per cell)	테라리움 Pico (칸당 1px)
 Banding Ramps (real bit depth)	밴딩 램프 (실제 비트 심도)
 Fireside (a hearth that burns)	벽난로 (타오르는 화로)
 HLG - live broadcast (BT.2100)	HLG - 생방송 (BT.2100)
@@ -2868,7 +2866,6 @@ st2110 sdp written to stdout	st2110 sdp를 stdout으로 출력했습니다
 the clicker advances the cue	프레젠터로 큐를 넘깁니다
 video dip fade: 0-30 seconds	video dip fade: 0-30초
 warp point: expected numbers	warp point: 숫자가 필요합니다
-* KONAMI * terrarium unlocked	* KONAMI * 테라리움 해금
 DMXCUE PORT: expected 1-65535	DMXCUE PORT: 1-65535 필요
 ENDACTION: select a cue first	ENDACTION: 먼저 큐를 선택하세요
 FADE STOP: expected on or off	FADE STOP: on 또는 off 필요
@@ -4407,7 +4404,6 @@ Listens	오디오 반응
 Mirrors	거울
 Shimmer	반짝임
 FDS synth	FDS 신시사이저
-Terrarium	테라리움
 (bypassed)	(바이패스됨)
 Second jet	두 번째 분사
 %, 1 to 100	%, 1~100
@@ -4420,7 +4416,6 @@ Top / bottom	위 / 아래
 Amount 0-100%	양 0-100%
 ALSA MIDI Port	ALSA MIDI 포트
 Degrees, 0-360	도, 0-360
-Terrarium Pico	테라리움 피코
 ASIOInit failed	ASIOInit 실패
 Hertz, 20-20000	헤르츠, 20-20000
 Pixels, 64-2160	픽셀, 64-2160
@@ -5159,7 +5154,6 @@ New playlist: {1}	새 플레이리스트: {1}
 Song {1}/{2}: {3}	노래 {1}/{2}: {3}
 Into the surf: {1}	파도 속으로: {1}
 Reverse ready: {1}	반전 준비됨: {1}
-TERRARIUM UNLOCKED	테라리움 잠금 해제
 There is no cue {1}	큐 {1}이(가) 없음
 Starting the camera...	카메라 시작 중...
 Added {1} cues from {2}	{2}에서 큐 {1}개 추가됨

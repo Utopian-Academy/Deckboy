@@ -5,7 +5,6 @@ ar	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an outp
 ar	' is not a deck number
 ar	' is not a number
 ar	(default)
-ar	* KONAMI * terrarium unlocked
 ar	+10s
 ar	+now
 ar	, fetched once)
@@ -974,7 +973,6 @@ bg	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an outp
 bg	' is not a deck number
 bg	' is not a number
 bg	(default)
-bg	* KONAMI * terrarium unlocked
 bg	+10s
 bg	+now
 bg	, fetched once)
@@ -1944,7 +1942,6 @@ ckb	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an out
 ckb	' is not a deck number
 ckb	' is not a number
 ckb	(default)
-ckb	* KONAMI * terrarium unlocked
 ckb	+10s
 ckb	+now
 ckb	, fetched once)
@@ -2913,7 +2910,6 @@ da	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an outp
 da	' is not a deck number
 da	' is not a number
 da	(default)
-da	* KONAMI * terrarium unlocked
 da	+10s
 da	+now
 da	, fetched once)
@@ -3886,7 +3882,6 @@ de	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an outp
 de	' is not a deck number
 de	' is not a number
 de	(default)
-de	* KONAMI * terrarium unlocked
 de	+10s
 de	+now
 de	, fetched once)
@@ -4860,7 +4855,6 @@ el	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an outp
 el	' is not a deck number
 el	' is not a number
 el	(default)
-el	* KONAMI * terrarium unlocked
 el	+10s
 el	+now
 el	, fetched once)
@@ -5830,7 +5824,6 @@ es	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an outp
 es	' is not a deck number
 es	' is not a number
 es	(default)
-es	* KONAMI * terrarium unlocked
 es	+10s
 es	+now
 es	, fetched once)
@@ -6800,7 +6793,6 @@ es-CU	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an o
 es-CU	' is not a deck number
 es-CU	' is not a number
 es-CU	(default)
-es-CU	* KONAMI * terrarium unlocked
 es-CU	+10s
 es-CU	+now
 es-CU	, fetched once)
@@ -7770,7 +7762,6 @@ fa	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an outp
 fa	' is not a deck number
 fa	' is not a number
 fa	(default)
-fa	* KONAMI * terrarium unlocked
 fa	+10s
 fa	+now
 fa	, fetched once)
@@ -8739,7 +8730,6 @@ fi	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an outp
 fi	' is not a deck number
 fi	' is not a number
 fi	(default)
-fi	* KONAMI * terrarium unlocked
 fi	+10s
 fi	+now
 fi	, fetched once)
@@ -9709,7 +9699,6 @@ fr	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an outp
 fr	' is not a deck number
 fr	' is not a number
 fr	(default)
-fr	* KONAMI * terrarium unlocked
 fr	+10s
 fr	+now
 fr	, fetched once)
@@ -10681,7 +10670,6 @@ gd	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an outp
 gd	' is not a deck number
 gd	' is not a number
 gd	(default)
-gd	* KONAMI * terrarium unlocked
 gd	+10s
 gd	+now
 gd	, fetched once)
@@ -11651,7 +11639,6 @@ haw	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an out
 haw	' is not a deck number
 haw	' is not a number
 haw	(default)
-haw	* KONAMI * terrarium unlocked
 haw	+10s
 haw	+now
 haw	, fetched once)
@@ -12680,7 +12667,6 @@ hi	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an outp
 hi	' is not a deck number
 hi	' is not a number
 hi	(default)
-hi	* KONAMI * terrarium unlocked
 hi	+10s
 hi	+now
 hi	, fetched once)
@@ -13649,7 +13635,6 @@ is	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an outp
 is	' is not a deck number
 is	' is not a number
 is	(default)
-is	* KONAMI * terrarium unlocked
 is	+10s
 is	+now
 is	, fetched once)
@@ -14619,7 +14604,6 @@ it	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an outp
 it	' is not a deck number
 it	' is not a number
 it	(default)
-it	* KONAMI * terrarium unlocked
 it	+10s
 it	+now
 it	, fetched once)
@@ -15594,7 +15578,6 @@ ja	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an outp
 ja	' is not a deck number
 ja	' is not a number
 ja	(default)
-ja	* KONAMI * terrarium unlocked
 ja	+10s
 ja	+now
 ja	, fetched once)
@@ -16560,7 +16543,6 @@ kab	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an out
 kab	' is not a deck number
 kab	' is not a number
 kab	(default)
-kab	* KONAMI * terrarium unlocked
 kab	+10s
 kab	+now
 kab	, fetched once)
@@ -17532,7 +17514,6 @@ kmr	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an out
 kmr	' is not a deck number
 kmr	' is not a number
 kmr	(default)
-kmr	* KONAMI * terrarium unlocked
 kmr	+10s
 kmr	+now
 kmr	, fetched once)
@@ -18501,7 +18482,6 @@ ko	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an outp
 ko	' is not a deck number
 ko	' is not a number
 ko	(default)
-ko	* KONAMI * terrarium unlocked
 ko	+10s
 ko	+now
 ko	, fetched once)
@@ -19467,7 +19447,6 @@ lo	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an outp
 lo	' is not a deck number
 lo	' is not a number
 lo	(default)
-lo	* KONAMI * terrarium unlocked
 lo	+10s
 lo	+now
 lo	, fetched once)
@@ -20436,7 +20415,6 @@ lum	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an out
 lum	' is not a deck number
 lum	' is not a number
 lum	(default)
-lum	* KONAMI * terrarium unlocked
 lum	+10s
 lum	+now
 lum	, fetched once)
@@ -21407,7 +21385,6 @@ nl	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an outp
 nl	' is not a deck number
 nl	' is not a number
 nl	(default)
-nl	* KONAMI * terrarium unlocked
 nl	+10s
 nl	+now
 nl	, fetched once)
@@ -22381,7 +22358,6 @@ pap-AW	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an 
 pap-AW	' is not a deck number
 pap-AW	' is not a number
 pap-AW	(default)
-pap-AW	* KONAMI * terrarium unlocked
 pap-AW	+10s
 pap-AW	+now
 pap-AW	, fetched once)
@@ -23352,7 +23328,6 @@ pl	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an outp
 pl	' is not a deck number
 pl	' is not a number
 pl	(default)
-pl	* KONAMI * terrarium unlocked
 pl	+10s
 pl	+now
 pl	, fetched once)
@@ -24323,7 +24298,6 @@ pt-BR	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an o
 pt-BR	' is not a deck number
 pt-BR	' is not a number
 pt-BR	(default)
-pt-BR	* KONAMI * terrarium unlocked
 pt-BR	+10s
 pt-BR	+now
 pt-BR	, fetched once)
@@ -25295,7 +25269,6 @@ ru	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an outp
 ru	' is not a deck number
 ru	' is not a number
 ru	(default)
-ru	* KONAMI * terrarium unlocked
 ru	+10s
 ru	+now
 ru	, fetched once)
@@ -26265,7 +26238,6 @@ tr	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an outp
 tr	' is not a deck number
 tr	' is not a number
 tr	(default)
-tr	* KONAMI * terrarium unlocked
 tr	+10s
 tr	+now
 tr	, fetched once)
@@ -27235,7 +27207,6 @@ uk	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an outp
 uk	' is not a deck number
 uk	' is not a number
 uk	(default)
-uk	* KONAMI * terrarium unlocked
 uk	+10s
 uk	+now
 uk	, fetched once)
@@ -28205,7 +28176,6 @@ vi	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an outp
 vi	' is not a deck number
 vi	' is not a number
 vi	(default)
-vi	* KONAMI * terrarium unlocked
 vi	+10s
 vi	+now
 vi	, fetched once)
@@ -29177,7 +29147,6 @@ zgh	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an out
 zgh	' is not a deck number
 zgh	' is not a number
 zgh	(default)
-zgh	* KONAMI * terrarium unlocked
 zgh	+10s
 zgh	+now
 zgh	, fetched once)
@@ -30148,7 +30117,6 @@ zh-Hans	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an
 zh-Hans	' is not a deck number
 zh-Hans	' is not a number
 zh-Hans	(default)
-zh-Hans	* KONAMI * terrarium unlocked
 zh-Hans	+10s
 zh-Hans	+now
 zh-Hans	, fetched once)
@@ -31115,7 +31083,6 @@ zh-Hant	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an
 zh-Hant	' is not a deck number
 zh-Hant	' is not a number
 zh-Hant	(default)
-zh-Hant	* KONAMI * terrarium unlocked
 zh-Hant	+10s
 zh-Hant	+now
 zh-Hant	, fetched once)
@@ -32082,7 +32049,6 @@ zu	' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an outp
 zu	' is not a deck number
 zu	' is not a number
 zu	(default)
-zu	* KONAMI * terrarium unlocked
 zu	+10s
 zu	+now
 zu	, fetched once)

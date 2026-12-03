@@ -2195,7 +2195,7 @@ class MediaEngine {
   // keep time here.
   double drawClock_ = 0.0;
   double drawClockWall_ = -1.0;
-  double lastPatternRebuildSeconds_ = -1.0;  // animated-pattern rebuild throttle (30 fps; terrarium 9)
+  double lastPatternRebuildSeconds_ = -1.0;  // animated-pattern rebuild throttle (30 fps; a slow source 9)
   // Persistent workers for the synth's row loops. Creating a pool per frame
   // is what ran the machine out of committed memory: 31 threads a rebuild on
   // a 32-core box, thousands a second, each committing a stack the OS could

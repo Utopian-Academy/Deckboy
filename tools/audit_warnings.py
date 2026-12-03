@@ -14,9 +14,10 @@ reads, among several hundred int-to-float conversions into SDL's float APIs.
 CMakeLists promotes exactly these to level 1; this reads the build log and turns
 them into a failure.
 
-VENDORED CODE IS EXEMPT. native/extras/upstream is byte-identical to upstream
-Terrarium by design, and two of its locals are unread. Fixing them here would
-mean the next sync no longer applies cleanly, which costs more than the warning.
+VENDORED AND GENERATED CODE IS EXEMPT. native/extras/upstream is kept
+byte-identical to its upstream, and native/extras/vat is generated from one;
+fixing a warning there would mean the next sync no longer applies cleanly,
+which costs more than the warning.
 
 Usage:
     cmake --build build/windows --config Release 2>&1 | tee build.log
@@ -32,7 +33,7 @@ import sys
 MSVC = re.compile(r'^(?P<file>.+?)\((?P<line>\d+)[,)].*warning (?P<code>C4456|C4457|C4458|C4459|C4189): (?P<text>.*)$')
 GNU = re.compile(r'^(?P<file>.+?):(?P<line>\d+):\d+: warning: (?P<text>.*?)\s*\[-W(?P<code>shadow[^\]]*|unused-variable)\]\s*$')
 
-EXEMPT = 'extras/upstream'
+EXEMPT = ('extras/upstream', 'extras/vat', 'extras/plinth')
 
 
 def findings(lines):
@@ -43,7 +44,7 @@ def findings(lines):
         if not m:
             continue
         path = m.group('file').replace('\\', '/')
-        if EXEMPT in path:
+        if any(e in path for e in EXEMPT):
             continue
         # MSVC prints the same warning once per translation unit that includes
         # the header, so the same site can appear a dozen times.

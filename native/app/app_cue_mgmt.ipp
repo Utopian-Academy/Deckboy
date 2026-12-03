@@ -3019,27 +3019,27 @@
     markProjectDirty();
   }
 
-  // Konami-code easter egg: adds a secret NATIVE Terrarium pattern cue —
-  // the ecosystem sim runs in-process as a generator (pattern://terrarium,
-  // v0.78.4), no companion exe or window capture involved. The pattern is
-  // also available openly in the pattern picker; the egg keeps the ritual.
-  // ↑↑↓↓←→←→BA + Start on the control window.
-  void unlockTerrariumSource() {
-    project_.terrariumUnlocked = true;  // persists with the save; picker lists it now
-    addPatternCue("terrarium");
+  // Seal T opened (core/seal.hpp): its source joins the playlist once.
+  void openVatSource() {
+    namespace vat = deckboy::extras::vat;
+    if (!project_.vatOpen) pushUndoSnapshot(true);
+    project_.vatOpen = true;  // persists with the save; picker lists it now
+    addPatternCue("vat");
     Deck& deck = focusedDeckMutable();
     if (!deck.cues.empty()) {
-      Cue& secret = deck.cues.back();
-      secret.name = "TERRARIUM (secret)";
-      secret.colorTag = "purple";
+      Cue& found = deck.cues.back();
+      found.name = vat::text(vat::Text::CueName);
+      found.colorTag = "purple";
     }
-    triggerToast("* KONAMI * terrarium unlocked");
+    settingsOpen_ = false;
+    triggerToast(vat::text(vat::Text::Opened));
     playUiSound(UiSoundEffect::Import);
     markProjectDirty();
   }
 
   bool generatorAvailable(const deckboy::extras::Generator& extra) const {
     if (extra.id == "plinth") return project_.plinthOpen && !extra.name.empty();   // named once its key opens it
+    if (extra.id == "vat" || extra.id == "vat-pico") return project_.vatOpen && !extra.name.empty();
     return !extra.hidden || hiddenSourcesFound_;
   }
 
@@ -3218,19 +3218,6 @@
       {0, 0, 0, 0},
       [this]() { addLumiaCue(); }
     });
-    // The Konami secret, once this save has unlocked it.
-    if (project_.terrariumUnlocked) {
-      contextItems_.push_back({
-        "  Terrarium (a living ecosystem)",
-        {0, 0, 0, 0},
-        [this]() { addGeneratorCue("terrarium"); }
-      });
-      contextItems_.push_back({
-        "  Terrarium Pico (one pixel per cell)",
-        {0, 0, 0, 0},
-        [this]() { addGeneratorCue("terrarium-pico"); }
-      });
-    }
     // A build's own generators (core/private_extras.hpp).
     for (const auto& extra : deckboy::extras::generators()) {
       if (!generatorAvailable(extra)) continue;
@@ -3549,7 +3536,7 @@
   static const std::vector<std::pair<std::string, std::string>>& patternBaseTypes() {
     // Operator-facing picker list: TEST SIGNALS ONLY, the cards and charts a
     // rig is lined up with. What Deckboy makes for the show -- Fireside,
-    // Portal, Swirl, Terrarium, Code -- is offered from SOURCE > MADE BY
+    // Portal, Swirl, Code -- is offered from SOURCE > MADE BY
     // DECKBOY and is never in this list, so a Portal cannot be turned into
     // colour bars from its own inspector. One pocket entry only -- it cycles
     // day/sunset/night/storm itself; the forced-scene ids stay loadable as
@@ -3560,8 +3547,8 @@
   }
 
   // What the operator actually sees in the inspector's pattern list: the test
-  // signals. The Terrarium secret, once unlocked, appears under SOURCE with
-  // the other things Deckboy makes, not here.
+  // signals. Generated sources appear under SOURCE with the other things
+  // Deckboy makes, not here.
   std::vector<std::pair<std::string, std::string>> patternPickerTypes() const {
     return patternBaseTypes();
   }
@@ -3590,8 +3577,6 @@
       list.emplace_back("lumia",          "Lumia (laser light and mirrors)");
       list.emplace_back("isf",            "Shader (an ISF .fs file)");
       list.emplace_back("code",           "Code (live expression)");
-      list.emplace_back("terrarium",      "Terrarium (living ecosystem)");
-      list.emplace_back("terrarium-pico", "Terrarium Pico (1px per cell)");
       for (const auto& extra : deckboy::extras::generators()) list.emplace_back(extra.id, extra.name);
       list.emplace_back("pocket-day",    "Pocket Test (day)");
       list.emplace_back("pocket-sunset", "Pocket Test (sunset)");

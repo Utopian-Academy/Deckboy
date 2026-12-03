@@ -2029,11 +2029,9 @@ Test Clock (sync + latency)	Testur (synk + forsinkelse)
 auto (reads the common two)	auto (læser de to almindelige)
 Panel Map (LED tile numbers)	Panelkort (LED-panelnumre)
 Portal (blobs of deep space)	Portal (bobler af det dybe rum)
-Terrarium (living ecosystem)	Terrarium (levende økosystem)
 Window 10% (peak brightness)	Vindue 10 % (spidslysstyrke)
 Window 50% (peak at mid APL)	Vindue 50 % (spids ved middel APL)
 Frame Count (drops + latency)	Billedtæller (tab + forsinkelse)
-Terrarium Pico (1px per cell)	Terrarium Pico (1 px pr. celle)
 Banding Ramps (real bit depth)	Banding-ramper (ægte bitdybde)
 Fireside (a hearth that burns)	Pejs (et ildsted der brænder)
 Test Bars (motion diagnostics)	Testbjælker (bevægelsesdiagnose)
@@ -2851,7 +2849,6 @@ st2110 sdp written to stdout	st2110 sdp skrevet til stdout
 the clicker advances the cue	presenteren rykker cuet frem
 video dip fade: 0-30 seconds	video dip fade: 0-30 sekunder
 warp point: expected numbers	warp point: forventede tal
-* KONAMI * terrarium unlocked	* KONAMI * terrarium låst op
 DMXCUE PORT: expected 1-65535	DMXCUE PORT: forventede 1-65535
 ENDACTION: select a cue first	ENDACTION: vælg et cue først
 FADE STOP: expected on or off	FADE STOP: forventede TIL eller FRA
@@ -5102,7 +5099,6 @@ New playlist: {1}	Ny playliste: {1}
 Song {1}/{2}: {3}	Sang {1}/{2}: {3}
 Into the surf: {1}	Ud i brændingen: {1}
 Reverse ready: {1}	Omvendt klar: {1}
-TERRARIUM UNLOCKED	TERRARIUM LÅST OP
 There is no cue {1}	Der er intet cue {1}
 Starting the camera...	Starter kameraet...
 Added {1} cues from {2}	Tilføjede {1} cues fra {2}
@@ -5530,7 +5526,6 @@ SYNTHS AND VOICE	SYNTHS OG STEMME
 split notes into	opdel noter i
 CUES THAT DO THINGS	CUES DER GØR TING
 still of this frame	stillbillede af dette billede
-Terrarium (a living ecosystem)	Terrarium (et levende økosystem)
 2A03 Synth (the NES sound chip)	2A03-synth (NES' lydchip)
 MIDI Cue (sends a message on GO)	MIDI-cue (sender en besked ved GO)
 Target Cue (acts on another cue)	Mål-cue (virker på en anden cue)
@@ -5538,7 +5533,6 @@ reset to one window per playlist	nulstil til ét vindue pr. playliste
 Fade Cue (ramps a level over time)	Blændings-cue (ændrer et niveau over tid)
 Script Cue (runs Deckboy commands)	Script-cue (kører Deckboy-kommandoer)
 Network Cue (OSC / UDP / TCP on GO)	Netværks-cue (OSC / UDP / TCP ved GO)
-Terrarium Pico (one pixel per cell)	Terrarium Pico (én pixel pr. celle)
 Tracker Step (fires decks together)	Tracker-trin (starter decks samtidig)
 Timecode Cue (start / stop / jam LTC)	Tidskode-cue (start / stop / synk LTC)
 DMX Cue (lights by fixture or channel)	DMX-cue (lys efter armatur eller kanal)

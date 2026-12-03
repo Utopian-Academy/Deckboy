@@ -2223,21 +2223,26 @@
     deckboy::core::Sha256::Digest key {};
     bool openedB = false;                    // seal B (core/seal.hpp)
     bool openedT = false;                    // seal T
+    deckboy::core::Sha256::Digest keyT {};
     deckboy::core::Sha256::Digest keyB {};
   };
   std::future<SealedFind> sealedCheck_;
   Uint64 sealedCheckDueMs_ = 0;
 
   // A key the desk already holds (desk settings) opens its seal once.
-  std::string sealBOpenedFor_;
-  void serviceHeldSeals() {
-    if (project_.sealB.size() != 64 || sealBOpenedFor_ == project_.sealB) return;
-    sealBOpenedFor_ = project_.sealB;
+  std::string sealBOpenedFor_, sealTOpenedFor_;
+  static void openHeldSeal(const char* id, const std::string& hex, std::string& openedFor) {
+    if (hex.size() != 64 || openedFor == hex) return;
+    openedFor = hex;
     std::array<std::uint8_t, 32> key {};
     for (std::size_t i = 0; i < key.size(); ++i) {
-      key[i] = static_cast<std::uint8_t>(std::stoi(project_.sealB.substr(i * 2, 2), nullptr, 16));
+      key[i] = static_cast<std::uint8_t>(std::stoi(hex.substr(i * 2, 2), nullptr, 16));
     }
-    deckboy::extras::openSeal("b", key);
+    deckboy::extras::openSeal(id, key);
+  }
+  void serviceHeldSeals() {
+    openHeldSeal("b", project_.sealB, sealBOpenedFor_);
+    openHeldSeal("t", project_.sealT, sealTOpenedFor_);
   }
 
   void serviceSealedCheck() {
@@ -2250,7 +2255,9 @@
       }
       if (found.openedT) {
         sealTTyped_.clear();
-        unlockTerrariumSource();
+        project_.sealT = deckboy::core::Sha256::hex(found.keyT);
+        deckboy::extras::openSeal("t", found.keyT);
+        openVatSource();
       }
       if (found.openedB) {
         sealedTyped_.clear();
@@ -2278,7 +2285,10 @@
           break;
         }
       }
-      if (deckboy::core::seal::opensT(typedT)) found.openedT = true;
+      if (deckboy::core::seal::opensT(typedT)) {
+        found.openedT = true;
+        found.keyT = deckboy::core::seal::keyT(typedT);
+      }
       if (typed.size() >= kBLength) {
         const std::string tail = typed.substr(typed.size() - kBLength);
         if (deckboy::core::seal::opensB(tail)) {

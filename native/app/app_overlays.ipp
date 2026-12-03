@@ -2183,7 +2183,7 @@
       //
       // Deliberately harmless: it swaps a string in a decorative log. Nothing
       // downstream parses these lines, nothing on the output changes, and a
-      // show does not care. The Konami secret stays the real one.
+      // show does not care.
       {
         struct WhimsyTwin { const char* ordinary; const char* uncanny; };
         static const WhimsyTwin kTwins[] = {
@@ -2224,7 +2224,7 @@
         }
       }
 
-      // Konami hint + A/V clock line ride near the end every boot, then the
+      // A hint + A/V clock line ride near the end every boot, then the
       // handoff to the operator.
       // The one line that is news: whether a newer Deckboy is out (James,
       // 2026-10-28). Its answer is filled in as it is drawn, because the

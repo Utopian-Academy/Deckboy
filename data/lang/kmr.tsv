@@ -2075,7 +2075,6 @@ Listening on all interfaces.	Li ser hemû navrûyan guhdarî dike.
 Panel Map (LED tile numbers)	Nexşeya panelan (hejmarên kaşiyên LED)
 Portal (blobs of deep space)	Portal (lekeyên fezaya kûr)
 Set cue ID for selected cues	ID ya cue ji bo cue yên hilbijartî bide
-Terrarium (living ecosystem)	Terrarium (ekosîstema zindî)
 Trim with Ctrl+I and Ctrl+O.	Bi Ctrl+I û Ctrl+O bibire.
 Window 10% (peak brightness)	Pencere 10% (ronahiya herî zêde)
 Window 50% (peak at mid APL)	Pencere 50% (herî zêde li APL a navîn)
@@ -2084,7 +2083,6 @@ reads the same on any screen	li ser her ekranê wekî hev tê xwendin
 reported rather than swapped	tê ragihandin ne guhertin
 what is on air in a playlist	çi di lîsteyekê de li weşanê ye
 Frame Count (drops + latency)	Hejmara wêneyan (ketin + derengî)
-Terrarium Pico (1px per cell)	Terrarium Pico (1px ji bo her şaneyê)
 A whole day. I need a restart.	Rojek tevahî. Divê ez ji nû ve dest pê bikim.
 Banding Ramps (real bit depth)	Rampên bandingê (kûrahiya bit a rastîn)
 Clear the live PIP overlay now	Serdana PIP a zindî niha paqij bike
@@ -2861,7 +2859,6 @@ st2110 sdp written to stdout	st2110 sdp li stdout hat nivîsandin
 the clicker advances the cue	kontrola dûr cue pêş dixe
 video dip fade: 0-30 seconds	video dip fade: 0-30 çirke
 warp point: expected numbers	warp point: hejmar lazim in
-* KONAMI * terrarium unlocked	* KONAMI * terrarium vebû
 ENDACTION: select a cue first	ENDACTION: pêşî cue hilbijêre
 FADE STOP: expected on or off	FADE STOP: on an off lazim e
 LOWERANIM: select a cue first	LOWERANIM: pêşî cue hilbijêre
@@ -4401,7 +4398,6 @@ Listens	Guh dide
 Mirrors	Neynik
 Shimmer	Birûsk
 FDS synth	Senteza FDS
-Terrarium	Baxçeya camê
 (bypassed)	(derbasbûyî)
 Second jet	Avreşa duyem
 %, 1 to 100	%, ji 1 heta 100
@@ -4414,7 +4410,6 @@ Top / bottom	Jor / jêr
 Amount 0-100%	Mîqdar 0-100%
 ALSA MIDI Port	Porta ALSA MIDI
 Degrees, 0-360	Pîle, 0-360
-Terrarium Pico	Baxçeya camê Pîko
 ASIOInit failed	ASIOInit bi ser neket
 Hertz, 20-20000	Hertz, 20 heta 20000
 Pixels, 64-2160	Pîksel, 64-2160
@@ -5152,7 +5147,6 @@ New playlist: {1}	Lîsteya lêxistinê ya nû: {1}
 Song {1}/{2}: {3}	Stran {1}/{2}: {3}
 Into the surf: {1}	Nav Pêlê: {1}
 Reverse ready: {1}	Berevajî amade ye: {1}
-TERRARIUM UNLOCKED	BAXÇEYA CAMÊ VEKIRÎ
 There is no cue {1}	Cue {1} tune
 Starting the camera...	Kamera dest pê dike...
 Added {1} cues from {2}	{1} cue ji {2} hatin zêdekirin

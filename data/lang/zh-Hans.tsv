@@ -2068,11 +2068,9 @@ Test Clock (sync + latency)	测试时钟 (同步 + 延迟)
 auto (reads the common two)	自动 (读取常见的两种)
 Panel Map (LED tile numbers)	面板映射 (LED 面板编号)
 Portal (blobs of deep space)	传送门 (深空气泡)
-Terrarium (living ecosystem)	生态缸 (活的生态系统)
 Window 10% (peak brightness)	窗口 10% (峰值亮度)
 Window 50% (peak at mid APL)	窗口 50% (中等 APL 下的峰值)
 Frame Count (drops + latency)	帧计数器 (丢帧 + 延迟)
-Terrarium Pico (1px per cell)	生态缸 Pico (每格 1 像素)
 Banding Ramps (real bit depth)	色带渐变 (真实位深)
 Fireside (a hearth that burns)	壁炉 (燃烧的炉火)
 HLG - live broadcast (BT.2100)	HLG - 现场直播 (BT.2100)
@@ -2866,7 +2864,6 @@ st2110 sdp written to stdout	st2110 sdp 已写入 stdout
 the clicker advances the cue	翻页笔可推进 cue
 video dip fade: 0-30 seconds	video dip fade：0-30 秒
 warp point: expected numbers	变形点：需要数字
-* KONAMI * terrarium unlocked	* KONAMI * 生态瓶已解锁
 DMXCUE PORT: expected 1-65535	DMXCUE PORT：需要 1-65535
 ENDACTION: select a cue first	ENDACTION：请先选择一个 cue
 FADE STOP: expected on or off	FADE STOP：需要 开 或 关
@@ -4409,7 +4406,6 @@ Listens	跟随声音
 Mirrors	镜面
 Shimmer	闪烁
 FDS synth	FDS 合成器
-Terrarium	生态缸
 (bypassed)	(已旁通)
 Second jet	第二道喷流
 %, 1 to 100	%，1 至 100
@@ -4422,7 +4418,6 @@ Top / bottom	上 / 下
 Amount 0-100%	强度 0-100%
 ALSA MIDI Port	ALSA MIDI 端口
 Degrees, 0-360	度，0-360
-Terrarium Pico	微型生态缸
 ASIOInit failed	ASIOInit 失败
 Hertz, 20-20000	赫兹，20-20000
 Pixels, 64-2160	像素，64-2160
@@ -5160,7 +5155,6 @@ New playlist: {1}	新建播放列表：{1}
 Song {1}/{2}: {3}	歌曲 {1}/{2}：{3}
 Into the surf: {1}	进入海浪：{1}
 Reverse ready: {1}	反向已就绪：{1}
-TERRARIUM UNLOCKED	生态缸已解锁
 There is no cue {1}	没有 cue {1}
 Starting the camera...	正在启动摄像头...
 Added {1} cues from {2}	已从 {2} 添加 {1} 个 cue

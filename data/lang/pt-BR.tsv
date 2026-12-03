@@ -2049,11 +2049,9 @@ Test Clock (sync + latency)	Relógio de teste (sync + latência)
 auto (reads the common two)	auto (lê os dois comuns)
 Panel Map (LED tile numbers)	Mapa de painéis (números dos painéis de LED)
 Portal (blobs of deep space)	Portal (bolhas de espaço profundo)
-Terrarium (living ecosystem)	Terrário (ecossistema vivo)
 Window 10% (peak brightness)	Janela 10% (brilho de pico)
 Window 50% (peak at mid APL)	Janela 50% (pico em APL médio)
 Frame Count (drops + latency)	Contador de quadros (perdas + latência)
-Terrarium Pico (1px per cell)	Terrário Pico (1 px por célula)
 Banding Ramps (real bit depth)	Rampas de banding (profundidade de bits real)
 Fireside (a hearth that burns)	Lareira (um fogo que arde)
 HLG - live broadcast (BT.2100)	HLG - transmissão ao vivo (BT.2100)
@@ -2852,7 +2850,6 @@ st2110 sdp written to stdout	sdp st2110 gravado no stdout
 the clicker advances the cue	o passador avança o cue
 video dip fade: 0-30 seconds	dip de vídeo, fade: 0-30 segundos
 warp point: expected numbers	ponto de deformação: esperados números
-* KONAMI * terrarium unlocked	* KONAMI * terrário desbloqueado
 DMXCUE PORT: expected 1-65535	DMXCUE PORT: esperado 1-65535
 ENDACTION: select a cue first	ENDACTION: selecione um cue primeiro
 FADE STOP: expected on or off	FADE STOP: esperado ligado ou desligado
@@ -4376,7 +4373,6 @@ Mirrors	Espelhos
 Shimmer	Cintilação
 purkinje	Purkinje
 FDS synth	Sintetiz. FDS
-Terrarium	Terrário
 lissajous	Lissajous
 ping-pong	pingue-pongue
 schlieren	estrias
@@ -4392,7 +4388,6 @@ Top / bottom	Cima / baixo
 Amount 0-100%	Intensidade 0-100%
 ALSA MIDI Port	Porta ALSA MIDI
 Degrees, 0-360	Graus, 0-360
-Terrarium Pico	Terrário Pico
 ASIOInit failed	Falha em ASIOInit
 Colour steps, 2-8	Níveis de cor, 2-8
 Degrees -180..180	Graus -180..180
@@ -5115,7 +5110,6 @@ New playlist: {1}	Nova lista: {1}
 Song {1}/{2}: {3}	Música {1}/{2}: {3}
 Into the surf: {1}	Para a onda: {1}
 Reverse ready: {1}	Inverso pronto: {1}
-TERRARIUM UNLOCKED	TERRÁRIO DESBLOQUEADO
 There is no cue {1}	Não existe o cue {1}
 Starting the camera...	Iniciando a câmera...
 Added {1} cues from {2}	Adicionados {1} cues de {2}

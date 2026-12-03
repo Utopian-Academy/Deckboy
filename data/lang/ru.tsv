@@ -2069,11 +2069,9 @@ Test Clock (sync + latency)	Тестовые часы (синхро + задер
 auto (reads the common two)	авто (читает два обычных)
 Panel Map (LED tile numbers)	Карта панелей (номера LED-панелей)
 Portal (blobs of deep space)	Портал (пузыри глубокого космоса)
-Terrarium (living ecosystem)	Террариум (живая экосистема)
 Window 10% (peak brightness)	Окно 10% (пиковая яркость)
 Window 50% (peak at mid APL)	Окно 50% (пик при среднем APL)
 Frame Count (drops + latency)	Счётчик кадров (пропуски + задержка)
-Terrarium Pico (1px per cell)	Террариум Pico (1 px на клетку)
 Banding Ramps (real bit depth)	Рампы бандинга (реальная битность)
 Fireside (a hearth that burns)	Камин (очаг, который горит)
 HLG - live broadcast (BT.2100)	HLG - прямой эфир (BT.2100)
@@ -2866,7 +2864,6 @@ st2110 sdp written to stdout	st2110 sdp записан в stdout
 the clicker advances the cue	пульт продвигает cue
 video dip fade: 0-30 seconds	затухание видео-дипа: 0-30 секунд
 warp point: expected numbers	точка искажения: ожидались числа
-* KONAMI * terrarium unlocked	* KONAMI * террариум открыт
 DMXCUE PORT: expected 1-65535	DMXCUE PORT: ожидалось 1-65535
 ENDACTION: select a cue first	ENDACTION: сначала выберите cue
 FADE STOP: expected on or off	FADE STOP: ожидалось вкл или выкл
@@ -4415,7 +4412,6 @@ Listens	Слушает
 Mirrors	Зеркала
 Shimmer	Мерцание
 FDS synth	Синтезатор FDS
-Terrarium	Террариум
 (bypassed)	(обход)
 Second jet	Вторая струя
 %, 1 to 100	%, от 1 до 100
@@ -4428,7 +4424,6 @@ Top / bottom	Верх / низ
 Amount 0-100%	Сила 0-100%
 ALSA MIDI Port	Порт ALSA MIDI
 Degrees, 0-360	Градусы, 0-360
-Terrarium Pico	Террариум Pico
 ASIOInit failed	Сбой ASIOInit
 Hertz, 20-20000	Герцы, 20-20000
 Pixels, 64-2160	Пиксели, 64-2160
@@ -5161,7 +5156,6 @@ New playlist: {1}	Новый плейлист: {1}
 Song {1}/{2}: {3}	Песня {1}/{2}: {3}
 Into the surf: {1}	В прибой: {1}
 Reverse ready: {1}	Обратно готово: {1}
-TERRARIUM UNLOCKED	ТЕРРАРИУМ РАЗБЛОКИРОВАН
 There is no cue {1}	Нет кью {1}
 Starting the camera...	Запуск камеры...
 Added {1} cues from {2}	Добавлено кью из {2}: {1}

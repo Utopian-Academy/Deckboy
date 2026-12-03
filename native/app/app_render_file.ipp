@@ -20,7 +20,7 @@
 //
 // NOT FRAME-EXACT YET, and refused with a reason in the dialog rather than
 // drawn wrong: live sources (camera, window, NDI, stream, capture), browser
-// pages, Timer, Terrarium (its simulation keeps its own clock), rotation and
+// pages, Timer, a source with its own clock, rotation and
 // geometry LFOs, text mode, the motion puppet and Audioprint, masks, slices, a
 // layer's corner pin and the output's crossfader. Not drawn at all: sound.
 // Transitions between cues and an output's layers ARE drawn (see RenderLayerRunner).
@@ -121,7 +121,7 @@
         if (cue.width <= 0 || cue.height <= 0) return "its picture size is not known";
         break;
       case CueKind::Pattern:
-        if (cue.path.find("terrarium") != std::string::npos) return "the Terrarium keeps its own clock";
+        if (cue.path.rfind("pattern://vat", 0) == 0) return deckboy::extras::vat::text(deckboy::extras::vat::Text::Clock);
         break;
       default:
         return cueKindLabel(cue.kind) + " cues cannot be drawn by frames yet";

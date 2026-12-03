@@ -116,6 +116,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/isf_cue.hpp"
 #include "core/sha256.hpp"
 #include "core/seal.hpp"
+#include "extras/vat/vat.hpp"
 #include "core/caroline_song.hpp"
 #include "engine/stage_timings.hpp"
 #include "engine/hap_decoder.hpp"
@@ -10779,7 +10780,7 @@ class App {
   //
   // Poke the startup face and it stops being a face. It looks back at the
   // cursor, then shies away from it, then gives up and wanders off out of the
-  // monitor. Konami stays the real secret (Terrarium); this is the one that
+  // monitor. This is the one that
   // finds YOU, because it is discoverable by exactly the kind of person who
   // idly clicks the thing on the screen while waiting for a show to load.
   //
@@ -12443,7 +12444,7 @@ static void prependExecutableDirToPath() {
 //     ("--decode-bench clip.mp4 --no-inproc-decode" ignored the modifier, and
 //     swapping the order launched the GUI instead);
 //   * "--flag=value" is accepted as well as "--flag value"
-//     ("--pattern-bench=terrarium" launched the GUI);
+//     ("--pattern-bench=<id>" launched the GUI);
 //   * an unknown flag, or a mode flag missing its operands, is an ERROR with a
 //     message — never a fall-through into the GUI.
 // A bare path is the show (or media) to open, which is what the Windows

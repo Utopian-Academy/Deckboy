@@ -2022,11 +2022,9 @@ Test Clock (sync + latency)	Testklok (sync + latentie)
 auto (reads the common two)	auto (leest de twee gangbare)
 Panel Map (LED tile numbers)	Paneelkaart (LED-paneelnummers)
 Portal (blobs of deep space)	Portaal (bellen van de diepe ruimte)
-Terrarium (living ecosystem)	Terrarium (levend ecosysteem)
 Window 10% (peak brightness)	Venster 10% (piekhelderheid)
 Window 50% (peak at mid APL)	Venster 50% (piek bij gemiddelde APL)
 Frame Count (drops + latency)	Beeldteller (uitval + latentie)
-Terrarium Pico (1px per cell)	Terrarium Pico (1 px per cel)
 Banding Ramps (real bit depth)	Banding-hellingen (echte bitdiepte)
 Fireside (a hearth that burns)	Haardvuur (een haard die brandt)
 HLG - live broadcast (BT.2100)	HLG - live uitzending (BT.2100)
@@ -2850,7 +2848,6 @@ st2110 sdp written to stdout	st2110 sdp naar stdout geschreven
 the clicker advances the cue	de presenter zet de cue door
 video dip fade: 0-30 seconds	video-dip fade: 0-30 seconden
 warp point: expected numbers	warp point: getallen verwacht
-* KONAMI * terrarium unlocked	* KONAMI * terrarium ontgrendeld
 DMXCUE PORT: expected 1-65535	DMXCUE PORT: 1-65535 verwacht
 ENDACTION: select a cue first	ENDACTION: kies eerst een cue
 FADE STOP: expected on or off	FADE STOP: aan of uit verwacht
@@ -5090,7 +5087,6 @@ New playlist: {1}	Nieuwe afspeellijst: {1}
 Song {1}/{2}: {3}	Nummer {1}/{2}: {3}
 Into the surf: {1}	De branding in: {1}
 Reverse ready: {1}	Omgekeerd gereed: {1}
-TERRARIUM UNLOCKED	TERRARIUM ONTGRENDELD
 There is no cue {1}	Er is geen cue {1}
 Starting the camera...	Camera wordt gestart...
 Added {1} cues from {2}	{1} cues toegevoegd uit {2}
@@ -5520,7 +5516,6 @@ SYNTHS AND VOICE	SYNTHS EN STEM
 split notes into	notities splitsen in
 CUES THAT DO THINGS	CUES DIE IETS DOEN
 still of this frame	stilstaand beeld van dit beeld
-Terrarium (a living ecosystem)	Terrarium (een levend ecosysteem)
 2A03 Synth (the NES sound chip)	2A03-synth (de NES-geluidschip)
 MIDI Cue (sends a message on GO)	MIDI-cue (verstuurt een bericht bij GO)
 Target Cue (acts on another cue)	Doelcue (werkt op een andere cue)
@@ -5528,7 +5523,6 @@ reset to one window per playlist	reset naar één venster per afspeellijst
 Fade Cue (ramps a level over time)	Fade-cue (verandert een niveau geleidelijk)
 Script Cue (runs Deckboy commands)	Scriptcue (voert Deckboy-commando's uit)
 Network Cue (OSC / UDP / TCP on GO)	Netwerkcue (OSC / UDP / TCP bij GO)
-Terrarium Pico (one pixel per cell)	Terrarium Pico (één pixel per cel)
 Tracker Step (fires decks together)	Trackerstap (start decks tegelijk)
 Timecode Cue (start / stop / jam LTC)	Tijdcodecue (LTC starten / stoppen / syncen)
 DMX Cue (lights by fixture or channel)	DMX-cue (licht per armatuur of kanaal)

@@ -2058,11 +2058,9 @@ Test Clock (sync + latency)	Prófunarklukka (samstilling + töf)
 auto (reads the common two)	sjálfvirkt (les algengu tvö)
 Panel Map (LED tile numbers)	Flísakort (númer LED-flísa)
 Portal (blobs of deep space)	Gátt (bólur úr djúpgeimnum)
-Terrarium (living ecosystem)	Terrarium (lifandi vistkerfi)
 Window 10% (peak brightness)	Gluggi 10% (hámarksbirta)
 Window 50% (peak at mid APL)	Gluggi 50% (hámark við miðlungs APL)
 Frame Count (drops + latency)	Rammateljari (tap + töf)
-Terrarium Pico (1px per cell)	Terrarium Pico (1 px á reit)
 Banding Ramps (real bit depth)	Banding-rampar (raunveruleg bitadýpt)
 Fireside (a hearth that burns)	Arineldur (eldstæði sem logar)
 HLG - live broadcast (BT.2100)	HLG - bein útsending (BT.2100)
@@ -2860,7 +2858,6 @@ st2110 sdp written to stdout	st2110 sdp skrifað á stdout
 the clicker advances the cue	fjarstýringin færir cue áfram
 video dip fade: 0-30 seconds	video dip deyfing: 0-30 sekúndur
 warp point: expected numbers	warp point: búist við tölum
-* KONAMI * terrarium unlocked	* KONAMI * terrarium opnað
 DMXCUE PORT: expected 1-65535	DMXCUE PORT: búist við 1-65535
 ENDACTION: select a cue first	ENDACTION: veldu cue fyrst
 FADE STOP: expected on or off	FADE STOP: búist við á eða af
@@ -4408,7 +4405,6 @@ Listens	Hlýðir
 Mirrors	Speglar
 Shimmer	Tif
 FDS synth	FDS-hljóðgervill
-Terrarium	Terraríum
 (bypassed)	(sniðgengið)
 Second jet	Annar strókur
 %, 1 to 100	%, 1 til 100
@@ -4421,7 +4417,6 @@ Top / bottom	Efst / neðst
 Amount 0-100%	Magn 0-100%
 ALSA MIDI Port	ALSA MIDI-tengi
 Degrees, 0-360	Gráður, 0-360
-Terrarium Pico	Terraríum Pico
 ASIOInit failed	ASIOInit mistókst
 Pixels, 64-2160	Mynddílar, 64-2160
 Pixels, 64-3840	Mynddílar, 64-3840
@@ -5154,7 +5149,6 @@ New playlist: {1}	Nýr spilunarlisti: {1}
 Song {1}/{2}: {3}	Lag {1}/{2}: {3}
 Into the surf: {1}	Út í brimið: {1}
 Reverse ready: {1}	Öfugt tilbúið: {1}
-TERRARIUM UNLOCKED	TERRARÍUM OPNAÐ
 There is no cue {1}	Ekkert cue {1} er til
 Starting the camera...	Ræsi myndavélina...
 Added {1} cues from {2}	Bætti við {1} cue úr {2}

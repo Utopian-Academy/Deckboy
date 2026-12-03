@@ -2143,14 +2143,12 @@ one big, the rest beside it	ອັນໃຫຍ່ອັນໜຶ່ງ, ທີ�
 Panel Map (LED tile numbers)	ແຜນທີ່ແຜງ (ເລກແຜ່ນ LED)
 Portal (blobs of deep space)	Portal (ກ້ອນອະວະກາດເລິກ)
 Set cue ID for selected cues	ຕັ້ງ ID cue ສຳລັບ cue ທີ່ເລືອກ
-Terrarium (living ecosystem)	Terrarium (ລະບົບນິເວດທີ່ມີຊີວິດ)
 Window 10% (peak brightness)	ໜ້າຕ່າງ 10% (ຄວາມສະຫວ່າງສູງສຸດ)
 Window 50% (peak at mid APL)	ໜ້າຕ່າງ 50% (ສູງສຸດທີ່ APL ກາງ)
 on the header to add another	ທີ່ຫົວເພື່ອເພີ່ມອີກອັນ
 reads the same on any screen	ອ່ານຄືກັນທຸກໜ້າຈໍ
 reported rather than swapped	ລາຍງານແທນທີ່ຈະປ່ຽນ
 Frame Count (drops + latency)	ຕົວນັບເຟຣມ (ຕົກ + ຄວາມໜ່ວງ)
-Terrarium Pico (1px per cell)	Terrarium Pico (1px ຕໍ່ຊ່ອງ)
 Banding Ramps (real bit depth)	Banding ramps (ຄວາມເລິກ bit ແທ້)
 Fireside (a hearth that burns)	ເຕົາໄຟ (ເຕົາທີ່ລຸກ)
 Nothing to see here. Probably.	ບໍ່ມີຫຍັງໃຫ້ເບິ່ງ. ອາດຈະ.
@@ -2866,7 +2864,6 @@ st2110 sdp written to stdout	st2110 sdp ຂຽນໄປ stdout ແລ້ວ
 the clicker advances the cue	ຣີໂມດນຳສະເໜີເລື່ອນ cue ໄປຕໍ່
 video dip fade: 0-30 seconds	video dip fade: 0-30 ວິນາທີ
 warp point: expected numbers	warp point: ຕ້ອງມີຕົວເລກ
-* KONAMI * terrarium unlocked	* KONAMI * ປົດລັອກ terrarium ແລ້ວ
 DMXCUE PORT: expected 1-65535	DMXCUE PORT: ຕ້ອງມີ 1-65535
 ENDACTION: select a cue first	ENDACTION: ເລືອກ cue ກ່ອນ
 FADE STOP: expected on or off	FADE STOP: ຕ້ອງມີ on ຫຼື off
@@ -4392,7 +4389,6 @@ Pixels	ພິກເຊວ
 Listens	ຟັງສຽງ
 Mirrors	ແວ່ນ
 Shimmer	ປະກາຍ
-Terrarium	ຕູ້ສວນ
 (bypassed)	(ຂ້າມ)
 Second jet	ສາຍທີສອງ
 %, 1 to 100	%, 1 ຫາ 100
@@ -4405,7 +4401,6 @@ Top / bottom	ເທິງ / ລຸ່ມ
 Amount 0-100%	ລະດັບ 0-100%
 ALSA MIDI Port	ພອດ ALSA MIDI
 Degrees, 0-360	ອົງສາ, 0-360
-Terrarium Pico	ຕູ້ສວນ Pico
 ASIOInit failed	ASIOInit ລົ້ມເຫຼວ
 Hertz, 20-20000	ເຮີດ, 20-20000
 Pixels, 64-2160	ພິກເຊວ, 64-2160
@@ -5144,7 +5139,6 @@ New playlist: {1}	playlist ໃໝ່: {1}
 Song {1}/{2}: {3}	ເພງ {1}/{2}: {3}
 Into the surf: {1}	ລົງຄື້ນ: {1}
 Reverse ready: {1}	ປີ້ນກັບ ພ້ອມ: {1}
-TERRARIUM UNLOCKED	ປົດລັອກ ຕູ້ສວນ ແລ້ວ
 There is no cue {1}	ບໍ່ມີຄິວ {1}
 Starting the camera...	ກຳລັງເປີດກ້ອງ...
 Added {1} cues from {2}	ເພີ່ມ {1} ຄິວ ຈາກ {2} ແລ້ວ

@@ -2116,11 +2116,9 @@ Uniformity (flat fields)	Like ʻana (nā kahua pālahalaha)
 Test Clock (sync + latency)	Uaki hoʻāʻo (kūlike + lohi)
 Panel Map (LED tile numbers)	Palapala ʻāina papa (nā helu tile LED)
 Portal (blobs of deep space)	Puka (nā pōpō o ka lewa hohonu)
-Terrarium (living ecosystem)	Terrarium (kaiaola ola)
 Window 10% (peak brightness)	Puka aniani 10% (ʻōlinolino kiʻekiʻe)
 Window 50% (peak at mid APL)	Puka aniani 50% (kiʻekiʻe ma APL waena)
 Frame Count (drops + latency)	Helu kiʻi (hāʻule + lohi)
-Terrarium Pico (1px per cell)	Terrarium Pico (1px no ka pahu)
 Banding Ramps (real bit depth)	Nā piʻina banding (hohonu bit maoli)
 Fireside (a hearth that burns)	Kapuahi (he kapuahi e ʻā ana)
 Test Bars (motion diagnostics)	Nā kaola hoʻāʻo (nānā neʻe)
@@ -2824,7 +2822,6 @@ st2110 sdp written to stdout	st2110 sdp i kākau ʻia i stdout
 the clicker advances the cue	hoʻomua ka mea kaomi i ka cue
 video dip fade: 0-30 seconds	hala hāʻule wikiō: 0-30 kekona
 warp point: expected numbers	kiko hoʻokekeʻe: he mau helu ka mea i manaʻo ʻia
-* KONAMI * terrarium unlocked	* KONAMI * ua wehe ʻia ka terrarium
 DMXCUE PORT: expected 1-65535	DMXCUE PORT: 1-65535 ka mea i manaʻo ʻia
 ENDACTION: select a cue first	ENDACTION: koho mua i cue
 FADE STOP: expected on or off	FADE STOP: ma a i ʻole pio ka mea i manaʻo ʻia
@@ -4373,7 +4370,6 @@ Pixels	Nā kiko kiʻi
 Listens	Hoʻolohe
 Mirrors	Nā aniani
 Shimmer	ʻŌlinolino
-Terrarium	Māla aniani
 (bypassed)	(kāʻalo ʻia)
 Second jet	Kahawai lua
 %, 1 to 100	%, 1 a 100
@@ -4386,7 +4382,6 @@ Top / bottom	Luna / lalo
 Amount 0-100%	Ka nui 0-100%
 ALSA MIDI Port	Awa ALSA MIDI
 Degrees, 0-360	Kēkelē, 0-360
-Terrarium Pico	Māla aniani Pico
 ASIOInit failed	Hāʻule ʻo ASIOInit
 Hertz, 20-20000	Heki, 20-20000
 Pixels, 64-2160	Nā kiko kiʻi, 64-2160
@@ -5125,7 +5120,6 @@ New playlist: {1}	Papa helu hou: {1}
 Song {1}/{2}: {3}	Mele {1}/{2}: {3}
 Into the surf: {1}	I loko o ka nalu: {1}
 Reverse ready: {1}	Hoʻohuli mākaukau: {1}
-TERRARIUM UNLOCKED	UA WEHE ʻIA KA MĀLA ANIANI
 There is no cue {1}	ʻAʻohe cue {1}
 Starting the camera...	Ke hoʻomaka nei ka Pahupaʻikiʻi...
 Added {1} cues from {2}	Hoʻohui ʻia {1} cue mai {2}

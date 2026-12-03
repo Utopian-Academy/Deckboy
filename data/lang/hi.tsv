@@ -2065,11 +2065,9 @@ Test Clock (sync + latency)	परीक्षण घड़ी (सिंक + �
 auto (reads the common two)	स्वतः (दो आम वाले पढ़ता है)
 Panel Map (LED tile numbers)	पैनल नक्शा (LED पैनल संख्याएँ)
 Portal (blobs of deep space)	पोर्टल (गहरे अंतरिक्ष के बुलबुले)
-Terrarium (living ecosystem)	Terrarium (जीवित पारिस्थितिकी)
 Window 10% (peak brightness)	विंडो 10% (शिखर चमक)
 Window 50% (peak at mid APL)	विंडो 50% (मध्य APL पर शिखर)
 Frame Count (drops + latency)	फ़्रेम गणक (छूटे + विलंब)
-Terrarium Pico (1px per cell)	Terrarium Pico (प्रति खाना 1 px)
 Banding Ramps (real bit depth)	बैंडिंग रैंप (असली बिट गहराई)
 Fireside (a hearth that burns)	अलाव (जलता हुआ चूल्हा)
 HLG - live broadcast (BT.2100)	HLG - लाइव प्रसारण (BT.2100)
@@ -2865,7 +2863,6 @@ st2110 sdp written to stdout	st2110 sdp stdout पर लिखा गया
 the clicker advances the cue	क्लिकर क्यू को आगे बढ़ाता है
 video dip fade: 0-30 seconds	video dip फ़ेड: 0-30 सेकंड
 warp point: expected numbers	warp point: संख्याएँ चाहिए
-* KONAMI * terrarium unlocked	* KONAMI * terrarium खुल गया
 DMXCUE PORT: expected 1-65535	DMXCUE PORT: 1-65535 चाहिए
 ENDACTION: select a cue first	ENDACTION: पहले क्यू चुनें
 FADE STOP: expected on or off	FADE STOP: चालू या बंद चाहिए
@@ -4411,7 +4408,6 @@ Listens	ध्वनि अनुसरण
 Mirrors	दर्पण
 Shimmer	झिलमिलाहट
 FDS synth	FDS सिंथ
-Terrarium	काँच उद्यान
 (bypassed)	(बायपास)
 Second jet	दूसरी धार
 %, 1 to 100	%, 1 से 100
@@ -4424,7 +4420,6 @@ Top / bottom	ऊपर / नीचे
 Amount 0-100%	मात्रा 0-100%
 ALSA MIDI Port	ALSA MIDI पोर्ट
 Degrees, 0-360	डिग्री, 0-360
-Terrarium Pico	लघु काँच उद्यान
 ASIOInit failed	ASIOInit विफल
 Hertz, 20-20000	हर्ट्ज़, 20-20000
 Pixels, 64-2160	पिक्सेल, 64-2160
@@ -5164,7 +5159,6 @@ New playlist: {1}	नई प्लेलिस्ट: {1}
 Song {1}/{2}: {3}	गाना {1}/{2}: {3}
 Into the surf: {1}	लहर में: {1}
 Reverse ready: {1}	उलटा तैयार: {1}
-TERRARIUM UNLOCKED	काँच उद्यान अनलॉक
 There is no cue {1}	क्यू {1} मौजूद नहीं है
 Starting the camera...	कैमरा शुरू हो रहा है...
 Added {1} cues from {2}	{2} से {1} क्यू जोड़े गए

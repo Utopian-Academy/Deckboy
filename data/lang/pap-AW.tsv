@@ -2124,14 +2124,12 @@ one big, the rest beside it	un grandi, e restu banda dje
 Panel Map (LED tile numbers)	Mapa di panel (number di tegel LED)
 Portal (blobs of deep space)	Portal (bulpa di espacio profundo)
 Set cue ID for selected cues	Pone ID di cue pa cues scogi
-Terrarium (living ecosystem)	Terrarium (ecosistema bibo)
 Window 10% (peak brightness)	Bentana 10% (brio maximo)
 Window 50% (peak at mid APL)	Bentana 50% (maximo na APL medio)
 on the header to add another	riba e cabes pa agrega otro
 reads the same on any screen	ta lesa igual riba cualkier pantaya
 reported rather than swapped	reporta en bes di cambia
 Frame Count (drops + latency)	Contador di imagen (perdi + latencia)
-Terrarium Pico (1px per cell)	Terrarium Pico (1px pa cel)
 Banding Ramps (real bit depth)	Rampa di banding (profundidad di bit real)
 Fireside (a hearth that burns)	Candela (un fogon cu ta kima)
 Nothing to see here. Probably.	Nada pa mira aki. Podisé.
@@ -2860,7 +2858,6 @@ st2110 sdp written to stdout	st2110 sdp scirbi na stdout
 the clicker advances the cue	e control remoto ta avansa e cue
 video dip fade: 0-30 seconds	video dip fade: 0-30 sekundo
 warp point: expected numbers	warp point: mester number
-* KONAMI * terrarium unlocked	* KONAMI * terrarium habri
 DMXCUE PORT: expected 1-65535	DMXCUE PORTA: mester 1-65535
 ENDACTION: select a cue first	ENDACTION: scogi un cue prome
 FADE STOP: expected on or off	FADE STOP: mester on of off
@@ -4387,7 +4384,6 @@ Pixels	Pixelnan
 Listens	Ta scucha
 Mirrors	Spilnan
 Shimmer	Briyo
-Terrarium	Terario
 (bypassed)	(pasa banda)
 Second jet	Di dos chorro
 %, 1 to 100	%, 1 te 100
@@ -4400,7 +4396,6 @@ Top / bottom	Ariba / abou
 Amount 0-100%	Cantidad 0-100%
 ALSA MIDI Port	Port di ALSA MIDI
 Degrees, 0-360	Grado, 0-360
-Terrarium Pico	Terario Pico
 ASIOInit failed	ASIOInit a faya
 Pixels, 64-2160	Pixelnan, 64-2160
 Pixels, 64-3840	Pixelnan, 64-3840
@@ -5133,7 +5128,6 @@ New playlist: {1}	Playlist nobo: {1}
 Song {1}/{2}: {3}	Cancion {1}/{2}: {3}
 Into the surf: {1}	Den e ola: {1}
 Reverse ready: {1}	Reversa ta cla: {1}
-TERRARIUM UNLOCKED	TERARIO DESBLOKIA
 There is no cue {1}	No tin cue {1}
 Starting the camera...	Ta cuminsa e camara...
 Added {1} cues from {2}	{1} cue agrega di {2}

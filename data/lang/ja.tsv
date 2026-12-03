@@ -2070,11 +2070,9 @@ Test Clock (sync + latency)	テストクロック (同期 + 遅延)
 auto (reads the common two)	自動 (よく使う2つを読む)
 Panel Map (LED tile numbers)	パネルマップ (LEDパネル番号)
 Portal (blobs of deep space)	ポータル (深宇宙の泡)
-Terrarium (living ecosystem)	テラリウム (生きた生態系)
 Window 10% (peak brightness)	ウィンドウ 10% (ピーク輝度)
 Window 50% (peak at mid APL)	ウィンドウ 50% (中間APLでのピーク)
 Frame Count (drops + latency)	フレームカウンター (落ち + 遅延)
-Terrarium Pico (1px per cell)	テラリウム Pico (1セル1px)
 Banding Ramps (real bit depth)	バンディング ランプ (本当のビット深度)
 Fireside (a hearth that burns)	暖炉 (燃える炉辺)
 HLG - live broadcast (BT.2100)	HLG - 生放送 (BT.2100)
@@ -2866,7 +2864,6 @@ st2110 sdp written to stdout	st2110 sdp を stdout に書き出しました
 the clicker advances the cue	プレゼンターでキューを進めます
 video dip fade: 0-30 seconds	ビデオディップ フェード: 0〜30秒
 warp point: expected numbers	warp point: 数値を指定してください
-* KONAMI * terrarium unlocked	* KONAMI * テラリウムが解放されました
 DMXCUE PORT: expected 1-65535	DMXCUE PORT: 1-65535 を指定してください
 ENDACTION: select a cue first	ENDACTION: 先にキューを選択してください
 FADE STOP: expected on or off	FADE STOP: オン または オフ を指定してください
@@ -4409,7 +4406,6 @@ Listens	音声追従
 Mirrors	ミラー
 Shimmer	きらめき
 FDS synth	FDS シンセ
-Terrarium	テラリウム
 (bypassed)	(バイパス中)
 Second jet	第2噴流
 %, 1 to 100	%、1～100
@@ -4422,7 +4418,6 @@ Top / bottom	上 / 下
 Amount 0-100%	量 0-100%
 ALSA MIDI Port	ALSA MIDI ポート
 Degrees, 0-360	度、0-360
-Terrarium Pico	テラリウム・ピコ
 ASIOInit failed	ASIOInit に失敗
 Hertz, 20-20000	ヘルツ、20-20000
 Pixels, 64-2160	ピクセル、64-2160
@@ -5162,7 +5157,6 @@ New playlist: {1}	新規プレイリスト: {1}
 Song {1}/{2}: {3}	曲 {1}/{2}: {3}
 Into the surf: {1}	サーフへ: {1}
 Reverse ready: {1}	逆方向 準備完了: {1}
-TERRARIUM UNLOCKED	テラリウム解放
 There is no cue {1}	キュー {1} はありません
 Starting the camera...	カメラを起動中...
 Added {1} cues from {2}	{2} から {1} 個のキューを追加

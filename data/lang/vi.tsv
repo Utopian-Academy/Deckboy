@@ -2052,11 +2052,9 @@ Test Clock (sync + latency)	Đồng hồ thử (đồng bộ + độ trễ)
 auto (reads the common two)	tự động (đọc hai loại phổ biến)
 Panel Map (LED tile numbers)	Bản đồ tấm (số tấm LED)
 Portal (blobs of deep space)	Cổng không gian (bong bóng vũ trụ sâu)
-Terrarium (living ecosystem)	Terrarium (hệ sinh thái sống)
 Window 10% (peak brightness)	Cửa sổ 10% (độ sáng đỉnh)
 Window 50% (peak at mid APL)	Cửa sổ 50% (đỉnh ở APL trung bình)
 Frame Count (drops + latency)	Bộ đếm khung hình (mất khung + độ trễ)
-Terrarium Pico (1px per cell)	Terrarium Pico (1 px mỗi ô)
 Banding Ramps (real bit depth)	Dải chuyển màu (độ sâu bit thật)
 Fireside (a hearth that burns)	Lò sưởi (một bếp lửa đang cháy)
 HLG - live broadcast (BT.2100)	HLG - phát sóng trực tiếp (BT.2100)
@@ -2861,7 +2859,6 @@ st2110 sdp written to stdout	st2110 sdp đã ghi ra stdout
 the clicker advances the cue	bút trình chiếu chuyển cue tiếp
 video dip fade: 0-30 seconds	mờ dần dip video: 0-30 giây
 warp point: expected numbers	điểm warp: cần số
-* KONAMI * terrarium unlocked	* KONAMI * đã mở khóa terrarium
 DMXCUE PORT: expected 1-65535	DMXCUE PORT: cần 1-65535
 ENDACTION: select a cue first	ENDACTION: hãy chọn một cue trước
 FADE STOP: expected on or off	FADE STOP: cần bật hoặc tắt
@@ -4393,7 +4390,6 @@ Pixels	Điểm ảnh
 Listens	Theo âm
 Mirrors	Gương
 Shimmer	Lấp lánh
-Terrarium	Bể sinh cảnh
 (bypassed)	(bỏ qua)
 Second jet	Tia thứ hai
 %, 1 to 100	%, 1 đến 100
@@ -4406,7 +4402,6 @@ Top / bottom	Trên / dưới
 Amount 0-100%	Mức 0-100%
 ALSA MIDI Port	Cổng ALSA MIDI
 Degrees, 0-360	Độ, 0-360
-Terrarium Pico	Bể sinh cảnh Pico
 ASIOInit failed	ASIOInit thất bại
 Hertz, 20-20000	Héc, 20-20000
 Pixels, 64-2160	Điểm ảnh, 64-2160
@@ -5144,7 +5139,6 @@ New playlist: {1}	Playlist mới: {1}
 Song {1}/{2}: {3}	Bài {1}/{2}: {3}
 Into the surf: {1}	Vào Sóng vỗ: {1}
 Reverse ready: {1}	Đảo ngược đã sẵn sàng: {1}
-TERRARIUM UNLOCKED	ĐÃ MỞ KHÓA BỂ SINH CẢNH
 There is no cue {1}	Không có cue {1}
 Starting the camera...	Đang khởi động máy quay...
 Added {1} cues from {2}	Đã thêm {1} cue từ {2}

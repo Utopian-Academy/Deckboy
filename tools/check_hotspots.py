@@ -32,7 +32,7 @@ ON_OUT = ["SELECT 1", "SCALE 0.5", "OFFSETX 400", "OFFSETY 200", "VIDEO OUTPUT A
 SCENARIOS = [
     ("4K video alone", [], {}, None),
     ("+ animated pattern layer", LAYER + ["PATTERN ADD test-bars"] + ON_OUT, {}, None),
-    ("+ terrarium layer", LAYER + ["PATTERN ADD terrarium"] + ON_OUT, {}, None),
+    ("+ surf layer", LAYER + ["PATTERN ADD surf"] + ON_OUT, {}, None),
     ("+ video synth layer", LAYER + ["SYNTH ADD"] + ON_OUT, {}, None),
     ("+ text cue layer", LAYER + ["TEXTCUE NEW"] + ON_OUT, {}, None),
     ("+ lower third layer", LAYER + ["TEXTCUE LOWERNEW"] + ON_OUT, {}, None),

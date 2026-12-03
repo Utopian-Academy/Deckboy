@@ -2077,11 +2077,9 @@ Test Clock (sync + latency)	ساعت آزمون (همگامی + تأخیر)
 auto (reads the common two)	خودکار (دو مورد رایج را می‌خواند)
 Panel Map (LED tile numbers)	نقشهٔ پنل‌ها (شمارهٔ پنل‌های LED)
 Portal (blobs of deep space)	دروازه (حباب‌های فضای ژرف)
-Terrarium (living ecosystem)	Terrarium (زیست‌بوم زنده)
 Window 10% (peak brightness)	پنجرهٔ ۱۰٪ (روشنایی اوج)
 Window 50% (peak at mid APL)	پنجرهٔ ۵۰٪ (اوج در APL میانه)
 Frame Count (drops + latency)	شمارندهٔ فریم (افتادگی + تأخیر)
-Terrarium Pico (1px per cell)	Terrarium Pico (۱ پیکسل در هر خانه)
 Banding Ramps (real bit depth)	شیب‌های نوارشدگی (عمق بیت واقعی)
 Fireside (a hearth that burns)	آتشدان (اجاقی که می‌سوزد)
 HLG - live broadcast (BT.2100)	HLG - پخش زنده (BT.2100)
@@ -2870,7 +2868,6 @@ st2110 sdp written to stdout	sdp st2110 در stdout نوشته شد
 the clicker advances the cue	کنترل از راه دور کیو را جلو می‌برد
 video dip fade: 0-30 seconds	محو شدن فروافت ویدیو: 0-30 ثانیه
 warp point: expected numbers	نقطهٔ تصحیح هندسی: عدد لازم است
-* KONAMI * terrarium unlocked	* KONAMI * تراریوم باز شد
 ENDACTION: select a cue first	ENDACTION: ابتدا یک کیو انتخاب کنید
 LOWERANIM: select a cue first	LOWERANIM: ابتدا یک کیو انتخاب کنید
 MATRIX SET: destination is 1-	MATRIX SET: مقصد 1- است
@@ -4424,7 +4421,6 @@ Listens	پیروی از صدا
 Mirrors	آینه‌ها
 Shimmer	سوسو
 FDS synth	سینتی‌سایزر FDS
-Terrarium	تراریوم
 (bypassed)	(کنارگذر)
 Second jet	فوارهٔ دوم
 %, 1 to 100	%، از 1 تا 100
@@ -4437,7 +4433,6 @@ Top / bottom	بالا / پایین
 Amount 0-100%	مقدار 0-100%
 ALSA MIDI Port	درگاه ALSA MIDI
 Degrees, 0-360	درجه، 0-360
-Terrarium Pico	تراریوم پیکو
 ASIOInit failed	ASIOInit ناموفق بود
 Hertz, 20-20000	هرتز، 20-20000
 Pixels, 64-2160	پیکسل، 64-2160
@@ -5175,7 +5170,6 @@ New playlist: {1}	فهرست پخش جدید: {1}
 Song {1}/{2}: {3}	آهنگ {1}/{2}: {3}
 Into the surf: {1}	به خیزاب: {1}
 Reverse ready: {1}	معکوس آماده: {1}
-TERRARIUM UNLOCKED	تراریوم باز شد
 There is no cue {1}	کیوی {1} وجود ندارد
 Starting the camera...	در حال راه‌اندازی دوربین...
 Added {1} cues from {2}	{1} کیو از {2} افزوده شد
