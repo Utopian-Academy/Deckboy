@@ -10154,13 +10154,14 @@
       }
       if (value == "BLEND") {
         if (parts.size() <= 2) {
+          // Said over the wire too, not only shown: a script can read it.
           const OutputTarget& focused = focusedOutput();
-          triggerToast(
+          remoteCommandDetail_ =
             "blend: L" + std::to_string(static_cast<int>(std::lround(focused.edgeBlendLeft * 100.0f))) +
             " R" + std::to_string(static_cast<int>(std::lround(focused.edgeBlendRight * 100.0f))) +
             " T" + std::to_string(static_cast<int>(std::lround(focused.edgeBlendTop * 100.0f))) +
-            " B" + std::to_string(static_cast<int>(std::lround(focused.edgeBlendBottom * 100.0f)))
-          );
+            " B" + std::to_string(static_cast<int>(std::lround(focused.edgeBlendBottom * 100.0f)));
+          triggerToast(remoteCommandDetail_);
           return;
         }
         std::string edge = toUpper(parts[2]);
