@@ -4994,3 +4994,5 @@ AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: takelis arba kanalų r
 MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: tikėtasi <šaltinis 1-8> <tikslas> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	Pasirinkite garso takelį, visus mono takelius arba pasirinkto takelio šaltinio kanalus
 Click to open the matrix, starting from exactly this routing	Spustelėkite, kad atvertumėte matricą, pradedant būtent nuo šio maršruto
+PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: valdymas telefonu išjungtas
+PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: puslapio kelias, raidės, skaitmenys ir / . - _

@@ -5823,3 +5823,5 @@ AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: spoor of kanaalmodus n
 MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: verwacht <source 1-8> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	Kies een geluidsspoor, alle monosporen of de bronkanalen van het gekozen spoor
 Click to open the matrix, starting from exactly this routing	Klik om de matrix te openen, direct uit deze routering
+PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: telefoonbediening staat uit
+PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: een paginapad, letters, cijfers en / . - _

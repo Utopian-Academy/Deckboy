@@ -5912,3 +5912,5 @@ AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: المسار أو وض
 MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: المتوقع: <source 1-8> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	اختر مسارًا صوتيًا أو كل المسارات أحادي أو قنوات مصدر المسار المختار
 Click to open the matrix, starting from exactly this routing	انقر لفتح المصفوفة، بدءًا من هذا التوجيه بالضبط
+PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: التحكم بالهاتف متوقف
+PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: مسار صفحة، أحرف وأرقام و / . - _

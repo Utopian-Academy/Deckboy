@@ -5867,3 +5867,5 @@ AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: pista of modo di canal
 MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: ta spera <source 1-8> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	Cohe un pista di zonido, tur pista di un canal, of e canalnan di fuente di e pista scogi
 Click to open the matrix, starting from exactly this routing	Click pa habri e matrix, cuminsando for di exactamente e ruta aki
+PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: control pa telefon ta paga
+PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: un ruta di pagina, letter, cifra i / . - _

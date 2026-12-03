@@ -5880,3 +5880,5 @@ AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: đường âm hoặc c
 MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: cần <source 1-8> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	Chọn một đường âm, tất cả đường đơn âm, hoặc các kênh nguồn của đường âm đang chọn
 Click to open the matrix, starting from exactly this routing	Bấm để mở ma trận, bắt đầu trực tiếp từ định tuyến này
+PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: điều khiển bằng điện thoại tắt
+PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: cần đường dẫn trang, gồm chữ cái, chữ số và / . - _

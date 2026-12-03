@@ -5899,3 +5899,5 @@ AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: تراک یان دۆخ
 MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: چاوەڕوانکراو: <source 1-8> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	تراکێکی دەنگ، هەموو تراکە مۆنۆکان، یان کەناڵەکانی سەرچاوەی تراکی هەڵبژێردراو هەڵبژێرە
 Click to open the matrix, starting from exactly this routing	کلیک بکە بۆ کردنەوەی ماتریکس، ڕاست لەم ئاڕاستەکردنەوە دەست پێ دەکات
+PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: کۆنترۆڵی تەلەفۆن کوژاوە
+PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: ڕێڕەوی پەڕە، پیت و ژمارە و / . - _

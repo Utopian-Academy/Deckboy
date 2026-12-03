@@ -5892,3 +5892,5 @@ AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: ótiltæk hljóðrás 
 MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: vænst er <source 1-8> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	Veldu hljóðrás, allar einrása hljóðrásir eða uppspretturásir valinnar hljóðrásar
 Click to open the matrix, starting from exactly this routing	Smelltu til að opna fylkið og byrja beint úr þessari beiningu
+PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: símastýring er af
+PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: síðuslóð, bókstafir, tölustafir og / . - _

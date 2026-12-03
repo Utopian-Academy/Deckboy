@@ -5913,3 +5913,5 @@ AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: rana o kana dopa vapon
 MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: peni <source 1-8> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	Piki sona rana, ala unasono ranaku, o munga kanaku go rana piko
 Click to open the matrix, starting from exactly this routing	Bati fesi kanareta, tiri kae dor nakae
+PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: hupa telefona vap
+PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: holapatadora, holkisaku, numaku so / . - _

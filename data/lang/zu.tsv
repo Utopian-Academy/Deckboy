@@ -5886,3 +5886,5 @@ AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: umzila noma indlela ye
 MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: kulindelwe <source 1-8> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	Khetha umzila womsindo, yonke imizila yeshaneli eyodwa, noma iziteshi zomthombo zomzila okhethiwe
 Click to open the matrix, starting from exactly this routing	Chofoza ukuvula i-matrix, iqale kusukela kulo mzila ngqo
+PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: ukulawula ngefoni kuvaliwe
+PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: indlela yekhasi, izinhlamvu, izinombolo kanye no- / . - _

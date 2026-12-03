@@ -5892,3 +5892,5 @@ AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: şop an moda kanalê n
 MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: Forma bendewar: <source 1-8> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	Şopeke dengê, hemû şopên mono deng an kanalên çavkaniyê yên şopa hilbijartî hilbijêre
 Click to open the matrix, starting from exactly this routing	Bitikîne ji bo vekirina matrixê, ku rast ji vê rêkirinê dest pê dike
+PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: kontrola telefonê girtî ye
+PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: rêya rûpelê, tîp, hejmar û / . - _

@@ -5901,3 +5901,5 @@ AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: недоступная
 MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: ожидается <source 1-8> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	Выберите звуковую дорожку, все дорожки моно или каналы источника выбранной дорожки
 Click to open the matrix, starting from exactly this routing	Щёлкните, чтобы открыть матрицу, исходя именно из этой маршрутизации
+PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: управление с телефона выключено
+PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: путь к странице, буквы, цифры и / . - _

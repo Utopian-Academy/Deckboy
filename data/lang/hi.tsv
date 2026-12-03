@@ -5904,3 +5904,5 @@ AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: ट्रैक या
 MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: अपेक्षित: <source 1-8> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	कोई ध्वनि ट्रैक, सभी मोनो ट्रैक या चुने हुए ट्रैक के स्रोत चैनल चुनें
 Click to open the matrix, starting from exactly this routing	मैट्रिक्स खोलने को क्लिक करें, ठीक इसी रूटिंग से शुरू
+PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: फ़ोन नियंत्रण बंद है
+PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: पृष्ठ पथ, अक्षर, अंक और / . - _

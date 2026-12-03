@@ -5883,3 +5883,5 @@ AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: ແທຣັກ ຫຼ
 MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: ຕ້ອງເປັນ <source 1-8> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	ເລືອກແທຣັກສຽງ, ແທຣັກສຽງຊ່ອງດຽວທັງໝົດ ຫຼື ຊ່ອງແຫຼ່ງຂອງແທຣັກທີ່ເລືອກ
 Click to open the matrix, starting from exactly this routing	ຄລິກເພື່ອເປີດ matrix, ເລີ່ມຈາກເສັ້ນທາງນີ້ພໍດີ
+PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: ການຄວບຄຸມດ້ວຍໂທລະສັບ ປິດ
+PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: ທີ່ຢູ່ໜ້າ, ຕົວອັກສອນ, ຕົວເລກ ແລະ / . - _

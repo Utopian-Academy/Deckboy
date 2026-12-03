@@ -3614,7 +3614,7 @@
                              deck.cues[index].name;
       return;
     }
-    // PHONE ON|OFF|STATUS | HAPTICS ON|OFF | PAIR [ANYWHERE] | FORGET
+    // PHONE ON|OFF|STATUS | HAPTICS ON|OFF | PAIR [ANYWHERE] | PAIR LINK [<page>] | PAIR SPENT | FORGET
     // -- the phone and tablet controller. Local only (remoteVerbIsLocalOnly):
     // each of these widens or narrows what a phone may do.
     if (command == "PHONE") {
@@ -3627,6 +3627,32 @@
         return;
       } else if (sub == "HAPTICS" && parts.size() > 2) {
         setPhoneHaptics(toUpper(parts[2]) == "ON");
+      } else if (sub == "PAIR" && parts.size() > 2 && toUpper(parts[2]) == "LINK") {
+        // PHONE PAIR LINK [<page>]: a fresh one-time code as an address, and
+        // nothing shown: for something that shows its own code (a page of
+        // the phone server's, e.g. x/<name>). PHONE PAIR SPENT: whether the
+        // last code has been used or has run out.
+        std::string page = parts.size() > 3 ? parts[3] : std::string();
+        for (char ch : page) {
+          if (!std::isalnum(static_cast<unsigned char>(ch)) && ch != '/' && ch != '.' && ch != '-' && ch != '_') {
+            failRemoteCommand("PHONE PAIR LINK: a page path, letters, digits and / . - _");
+            return;
+          }
+        }
+        if (!project_.webRemoteEnabled || !webMonitorReady_) {
+          failRemoteCommand("PHONE PAIR LINK: phone control is off");
+          return;
+        }
+        const std::string base = webRemoteUrl();
+        if (base.rfind("http://", 0) != 0) {
+          failRemoteCommand("PHONE PAIR LINK: " + base);
+          return;
+        }
+        remoteCommandDetail_ = base + (page.empty() ? std::string() : "/" + page) + "#pair=" + mintPhonePairToken();
+        return;
+      } else if (sub == "PAIR" && parts.size() > 2 && toUpper(parts[2]) == "SPENT") {
+        remoteCommandDetail_ = phonePairTokenSpent() ? "spent" : "waiting";
+        return;
       } else if (sub == "PAIR") {
         // Answers with the pairing address too: a local caller (Companion on
         // this computer, a script) can hand it on; the screen shows the QR.

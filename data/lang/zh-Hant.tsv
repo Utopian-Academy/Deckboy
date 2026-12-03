@@ -5896,3 +5896,5 @@ AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK：音軌或聲道模式
 MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: 所需格式：<source 1-8> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	選擇一條音軌、全部單聲道音軌，或所選音軌的來源聲道
 Click to open the matrix, starting from exactly this routing	點選開啟矩陣，完全依此路由開始
+PHONE PAIR LINK: phone control is off	PHONE PAIR LINK：手機控制已關
+PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK：應為頁面路徑，可用字母、數字和 / . - _

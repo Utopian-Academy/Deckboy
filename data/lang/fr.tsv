@@ -5827,3 +5827,5 @@ AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK : piste ou mode de cana
 MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET : attendu <source 1-8> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	Choisir une piste son, toutes les pistes mono ou les canaux source de la piste choisie
 Click to open the matrix, starting from exactly this routing	Cliquez pour ouvrir la matrice, en partant exactement de ce routage
+PHONE PAIR LINK: phone control is off	PHONE PAIR LINK : le contrôle par téléphone est coupé
+PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK : un chemin de page, lettres, chiffres et / . - _

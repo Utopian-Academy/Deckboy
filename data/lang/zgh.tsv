@@ -5911,3 +5911,5 @@ AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: ⴰⴱⵔⵉⴷ ⵏⵖ
 MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: ⵉⵜⵜⵓⵔⴰⵊⴰ <source 1-8> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	ⵙⵜⵉ ⴰⴱⵔⵉⴷ ⵏ ⵉⵎⵙⵍⵉ, ⵉⴱⵔⵉⴷⵏ ⴰⴽⴽ ⵏ ⵢⴰⵏ ⵓⴱⴰⴷⵓ, ⵏⵖ ⵉⴱⵓⴷⴰ ⵏ ⵓⵖⴱⴰⵍⵓ ⵏ ⵓⴱⵔⵉⴷ ⵉⵜⵜⵓⵙⵜⴰⵢⵏ
 Click to open the matrix, starting from exactly this routing	ⵙⵉⵜ ⵉ ⵓⵕⵥⵎ ⵏ ⵜⵎⴰⵜⵔⵉⵙⵜ, ⵙ ⵓⴱⴷⵓ ⵣⵖ ⵓⴱⵔⵉⴷ ⴰⴷ ⵙ ⵏⵏⵉⵖ
+PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: ⴰⵟⵉⵍⵉⴼⵓⵏ ⴰⵏⴱⴱⴰⴹ ⵉⵅⵙⴰ
+PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: ⴰⴱⵔⵉⴷ ⵏ ⵜⵙⴱⵜⵔⵜ, ⵜⵉⵙⴽⴽⵉⵡⵉⵏ, ⵉⵣⵡⵉⵍⵏ ⴷ / . - _

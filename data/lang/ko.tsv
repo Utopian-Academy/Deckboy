@@ -5900,3 +5900,5 @@ AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: 사용할 수 없는 �
 MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: 필요한 형식: <source 1-8> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	사운드 트랙, 모든 모노 트랙 또는 선택한 트랙의 소스 채널 선택
 Click to open the matrix, starting from exactly this routing	클릭하여 매트릭스 열기, 바로 이 라우팅에서 시작
+PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: 휴대폰 제어 꺼짐
+PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: 페이지 경로, 문자, 숫자 및 / . - _

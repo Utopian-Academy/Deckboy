@@ -1839,6 +1839,22 @@
     triggerToast("paired phones removed: they need the QR code or the passphrase again");
   }
 
+  // A fresh one-time pairing code: works once, for two minutes. A new one
+  // replaces the last.
+  std::string mintPhonePairToken() {
+    const std::string token = webRemoteRandomHex(16);
+    std::lock_guard<std::mutex> lock(webMonitorDirMutex_);
+    webRemotePairToken_ = token;
+    webRemotePairExpiry_ = std::chrono::steady_clock::now() + std::chrono::minutes(2);
+    return token;
+  }
+
+  // Whether the last code has been used (or has run out).
+  bool phonePairTokenSpent() {
+    std::lock_guard<std::mutex> lock(webMonitorDirMutex_);
+    return webRemotePairToken_.empty() || std::chrono::steady_clock::now() >= webRemotePairExpiry_;
+  }
+
   // SCAN TO PAIR: a fresh one-time code, and the QR that carries it.
   void openPhonePairQr(bool tailnet = false) {
     if (!project_.webRemoteEnabled || !webMonitorReady_) {
@@ -1850,12 +1866,7 @@
       triggerToast("phone control: " + base, ToastKind::Warning, kToastReadableMs);
       return;
     }
-    const std::string token = webRemoteRandomHex(16);
-    {
-      std::lock_guard<std::mutex> lock(webMonitorDirMutex_);
-      webRemotePairToken_ = token;
-      webRemotePairExpiry_ = std::chrono::steady_clock::now() + std::chrono::minutes(2);
-    }
+    const std::string token = mintPhonePairToken();
     showQrOverlay(base + "#pair=" + token, base,
                   "Point a phone camera at the code: it connects, no typing. Works once, for 2 minutes");
   }

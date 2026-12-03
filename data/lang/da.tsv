@@ -5835,3 +5835,5 @@ AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: utilgængeligt spor el
 MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: forventer <source 1-8> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	Vælg et lydspor, alle monospor eller det valgte spors kildekanaler
 Click to open the matrix, starting from exactly this routing	Klik for at åbne matrixen, direkte fra denne routing
+PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: telefonstyring er slået fra
+PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: en sidesti, bogstaver, cifre og / . - _

@@ -5862,3 +5862,5 @@ AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: ʻaʻole loaʻa ka meh
 MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: e hoʻokomo i <source 1-8> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	E koho i kekahi meheu leo, i nā meheu leo hoʻokahi a pau, a i ʻole i nā kahawai kumu o ka meheu i koho ʻia
 Click to open the matrix, starting from exactly this routing	Kaomi e wehe i ka matrix, e hoʻomaka ana mai kēia ala pololei
+PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: ua pio ke kāohi kelepona
+PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: he ala ʻaoʻao, nā hua palapala, nā huahelu a me / . - _
