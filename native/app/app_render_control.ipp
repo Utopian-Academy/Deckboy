@@ -3234,7 +3234,16 @@
       std::string shownLabel = button.label;
       if (button.label == "TAKE") {
         const Deck& focused = focusedDeck();
-        if (cueNumberLabelForStatus(focused, focused.selectedIndex) == "420") shownLabel = "TOKE";
+        // Seal L's number reads otherwise (checked once per number shown).
+        const std::string number = cueNumberLabelForStatus(focused, focused.selectedIndex);
+        if (number != sealLCheckedNumber_) {
+          sealLCheckedNumber_ = number;
+          sealLNumberOpens_ = deckboy::core::seal::opensL(number);
+          if (sealLNumberOpens_ && !deckboy::extras::kiln::isOpen()) {
+            deckboy::extras::openSeal("l", deckboy::core::seal::keyL(number));
+          }
+        }
+        if (sealLNumberOpens_ && deckboy::extras::kiln::isOpen()) shownLabel = deckboy::extras::kiln::text(deckboy::extras::kiln::Text::Label);
       }
       bool emphasized = button.label == "TAKE";
       UiImageAsset* icon = buttonIconForLabel(button.label);

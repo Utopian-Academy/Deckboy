@@ -4343,7 +4343,6 @@ SLICE GRID: <cols> <rows> (2-9), OFF, SMOOTH ON|OFF, or POINT col row dx dy	SLIC
 SLICE LFO: X, Y, ROTATION or OPACITY, then ON, OFF, SHAPE, RATE, DEPTH...	SLICE LFO: X, Y, ROTATION або OPACITY, потім ON, OFF, SHAPE, RATE, DEPTH...
 SLICE ROTATE: IN (the crop) or OUT (the placed picture), then degrees	SLICE ROTATE: IN (кадрування) або OUT (розміщена картинка), потім градуси
 SMPTE hh:mm:ss:ff or seconds (blank = 00:00:00:00)	SMPTE hh:mm:ss:ff або секунди (порожньо = 00:00:00:00)
-something mellow appeared in SOURCE > MADE BY DECKBOY	Щось м’яке з’явилося у SOURCE > MADE BY DECKBOY
 Something near the deck: a phone's buzz, a light dimmer's herringbone, a radio's slow bars.	Перешкоди поруч із декою: тріск телефона, ялинка димера, повільні смуги радіо.
 Sorts the runs the other way, so they pour from light to dark.	Сортує смуги навпаки: вони течуть від світлого до темного.
 sound scopes: integrated loudness and true peak start again	Звукові вимірювачі: інтегральну гучність та істинний пік скинуто
@@ -5164,7 +5163,6 @@ Could not save the show	Не вдалося зберегти шоу
 Could not open the PDF {1}	Не вдалося відкрити PDF {1}
 Opened {1} ({2} playlists)	Відкрито: {1} (плейлистів: {2})
 The camera did not open: {1}	Камера не відкрилася: {1}
-Something mellow is in SOURCES	Щось спокійне є в розділі ДЖЕРЕЛА
 Song {1}/{2}: {3} ({4} of {5})	Пісня {1}/{2}: {3} ({4} з {5})
 That show is not there any more	Цього шоу там більше немає
 Choose what the left button does	Вибрати дію лівої кнопки

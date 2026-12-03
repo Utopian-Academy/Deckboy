@@ -4233,7 +4233,6 @@ phones need THE NETWORK: set 'Who can see it' first	ໂທລະສັບຕ້�
 pip: retired -- scale a second deck over this one instead	pip: ເລີກໃຊ້ແລ້ວ -- ປັບຂະໜາດເດັກທີສອງວາງທັບອັນນີ້ແທນ
 save failed - retrying; still open, use SAVE AS if needed	ບັນທຶກບໍ່ໄດ້ - ກຳລັງລອງໃໝ່; ຍັງເປີດຢູ່, ໃຊ້ SAVE AS ຖ້າຈຳເປັນ
 select a Draw cue first (SOURCE > MADE BY DECKBOY > Draw)	ເລືອກຄິວວາດກ່ອນ (SOURCE > MADE BY DECKBOY > Draw)
-something mellow appeared in SOURCE > MADE BY DECKBOY	ມີສິ່ງທີ່ນຸ່ມນວນປາກົດໃນ SOURCE > MADE BY DECKBOY
 sound scopes: integrated loudness and true peak start again	ມາດວັດສຽງ: ເລີ່ມວັດຄວາມດັງສະສົມແລະພີກແທ້ໃໝ່
 that key drives the desk - use F1-F10, F12 or the number pad	ປຸ່ມນັ້ນຄວບຄຸມໂຕະ - ໃຊ້ F1-F10, F12 ຫຼືແປ້ນເລກ
 update: cannot find this app bundle to replace	ອັບເດດ: ບໍ່ພົບຊຸດແອັບນີ້ເພື່ອປ່ຽນແທນ
@@ -5147,7 +5146,6 @@ Could not save the show	ບັນທຶກໂຊບໍ່ໄດ້
 Could not open the PDF {1}	ເປີດ PDF {1} ບໍ່ໄດ້
 Opened {1} ({2} playlists)	ເປີດ {1} ແລ້ວ ({2} playlist)
 The camera did not open: {1}	ກ້ອງບໍ່ເປີດ: {1}
-Something mellow is in SOURCES	ມີສິ່ງນຸ່ມນວນຢູ່ໃນ ແຫຼ່ງ
 Song {1}/{2}: {3} ({4} of {5})	ເພງ {1}/{2}: {3} ({4} ຈາກ {5})
 That show is not there any more	ໂຊນັ້ນບໍ່ມີແລ້ວ
 Choose what the left button does	ເລືອກວ່າປຸ່ມຊ້າຍເຮັດຫຍັງ

@@ -665,6 +665,7 @@ add_executable(deckboy-native
   native/platform/nmos_node.cpp
   native/platform/nmos_mdns.cpp
   native/extras/vat/vat.cpp
+  native/extras/kiln/kiln.cpp
   native/extras/plinth/plinth.cpp
   native/extras/upstream/qrcodegen/qrcodegen.cpp
   native/render/primitives.cpp

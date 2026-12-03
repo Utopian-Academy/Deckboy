@@ -4356,7 +4356,6 @@ PowerPoint could not open the file (it gave up waiting for it). If it is in OneD
 saved as my defaults: NEW starts like this show, without the cues	به‌عنوان پیش‌فرض ذخیره شد: NEW مانند این اجرا، بدون کیوها شروع می‌شود
 Seconds for new image/pattern/browser/Lower Third cues (0 = hold)	ثانیه برای کیوهای جدید تصویر/الگو/مرورگر/Lower Third (0 = نگه‌داشتن)
 select a Draw cue first (SOURCE > MADE BY DECKBOY > Draw)	ابتدا کیوی رسم انتخاب کنید (SOURCE > MADE BY DECKBOY > Draw)
-something mellow appeared in SOURCE > MADE BY DECKBOY	چیزی ملایم در SOURCE > MADE BY DECKBOY ظاهر شد
 sound scopes: integrated loudness and true peak start again	سنجش صوت: بلندی یکپارچه و قلهٔ واقعی از نو شروع می‌شوند
 splitnotes: that cue's notes have no parts (separate them with a line of ---)	splitnotes: یادداشت‌های کیو بخش ندارند (با خط --- جدا کنید)
 still reading the last folder -- one at a time	هنوز پوشهٔ قبلی خوانده می‌شود -- هر بار یکی
@@ -5178,7 +5177,6 @@ Could not save the show	ذخیرهٔ نمایش ممکن نشد
 Could not open the PDF {1}	باز کردن PDF {1} ممکن نشد
 Opened {1} ({2} playlists)	{1} باز شد ({2} فهرست پخش)
 The camera did not open: {1}	دوربین باز نشد: {1}
-Something mellow is in SOURCES	چیزی آرام در منابع است
 Song {1}/{2}: {3} ({4} of {5})	آهنگ {1}/{2}: {3} ({4} از {5})
 That show is not there any more	آن نمایش دیگر آنجا نیست
 Choose what the left button does	انتخاب کن دکمه چپ چه کند

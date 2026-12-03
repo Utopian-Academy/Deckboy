@@ -117,6 +117,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/sha256.hpp"
 #include "core/seal.hpp"
 #include "extras/vat/vat.hpp"
+#include "extras/kiln/kiln.hpp"
 #include "core/caroline_song.hpp"
 #include "engine/stage_timings.hpp"
 #include "engine/hap_decoder.hpp"
@@ -10797,6 +10798,8 @@ class App {
   // Hidden sources (core/private_extras.hpp, Generator::hidden) the desk has
   // found. Remembered in the state folder, so finding them is once per machine.
   bool hiddenSourcesFound_ = false;
+  std::string sealLCheckedNumber_;   // the cue number TAKE last checked (seal L)
+  bool sealLNumberOpens_ = false;
   // Three clicks on the About version line set the art swinging.
   int aboutVersionClicks_ = 0;
   Uint64 aboutVersionLastClickMs_ = 0;

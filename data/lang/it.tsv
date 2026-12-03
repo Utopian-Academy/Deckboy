@@ -4323,7 +4323,6 @@ PHONE LEVEL: removed -- a paired phone or the passphrase can do everything; BLAC
 presenter panel: expected <live|prev|next|notes> <x> <y> <w> <h> in percent	pannello relatore: previsti <live|prev|next|notes> <x> <y> <w> <h> in percentuale
 presenter panel: the panel must fit on the screen (x+w and y+h no more than 100)	pannello relatore: deve stare nello schermo (x+w e y+h non oltre 100)
 select a Draw cue first (SOURCE > MADE BY DECKBOY > Draw)	seleziona prima un cue disegno (SOURCE > MADE BY DECKBOY > Draw)
-something mellow appeared in SOURCE > MADE BY DECKBOY	qualcosa di tranquillo è apparso in SOURCE > MADE BY DECKBOY
 Something near the deck: a phone's buzz, a light dimmer's herringbone, a radio's slow bars.	Qualcosa vicino al deck: ronzio di telefono, spina di pesce di un dimmer, barre lente di una radio.
 SOURCE WINDOW: name the window, e.g. title:Firefox (or "desktop")	SOURCE WINDOW: indica la finestra, es. title:Firefox (o "desktop")
 Tape speed: SP is the best picture, LP and EP fit more on a tape and lose detail and colour.	Velocità nastro: SP dà l'immagine migliore; LP ed EP contengono di più ma perdono dettagli e colore.
@@ -5126,7 +5125,6 @@ Could not save the show	Impossibile salvare lo show
 Could not open the PDF {1}	Impossibile aprire il PDF {1}
 Opened {1} ({2} playlists)	Aperto {1} ({2} scalette)
 The camera did not open: {1}	La videocamera non si è aperta: {1}
-Something mellow is in SOURCES	Qualcosa di tranquillo è in SORGENTI
 Song {1}/{2}: {3} ({4} of {5})	Brano {1}/{2}: {3} ({4} di {5})
 That show is not there any more	Quello show non c'è più
 Choose what the left button does	Scegli cosa fa il tasto sinistro

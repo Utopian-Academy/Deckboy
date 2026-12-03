@@ -4358,7 +4358,6 @@ PowerPoint could not open the file (it gave up waiting for it). If it is in OneD
 saved as my defaults: NEW starts like this show, without the cues	حُفظت كإعداداتي الافتراضية: يبدأ NEW كهذا العرض، دون الإشارات
 Seconds for new image/pattern/browser/Lower Third cues (0 = hold)	ثوانٍ لإشارات الصور/الأنماط/المتصفح/Lower Third الجديدة (0 = تثبيت)
 select a Draw cue first (SOURCE > MADE BY DECKBOY > Draw)	اختر إشارة رسم أولاً (SOURCE > MADE BY DECKBOY > Draw)
-something mellow appeared in SOURCE > MADE BY DECKBOY	ظهر شيء هادئ في SOURCE > MADE BY DECKBOY
 sound scopes: integrated loudness and true peak start again	مقاييس الصوت: أُعيد بدء الجهارة المتكاملة والذروة الحقيقية
 splitnotes: that cue's notes have no parts (separate them with a line of ---)	splitnotes: ملاحظات الإشارة بلا أجزاء (افصلها بسطر ---)
 still reading the last folder -- one at a time	ما زالت قراءة المجلد السابق جارية -- واحد في كل مرة
@@ -5178,7 +5177,6 @@ Could not save the show	تعذر حفظ العرض
 Could not open the PDF {1}	تعذر فتح PDF {1}
 Opened {1} ({2} playlists)	فُتح {1} ({2} قوائم تشغيل)
 The camera did not open: {1}	لم تُفتح الكاميرا: {1}
-Something mellow is in SOURCES	شيء هادئ في المصادر
 Song {1}/{2}: {3} ({4} of {5})	الأغنية {1}/{2}: {3} ({4} من {5})
 That show is not there any more	ذلك العرض لم يعد موجوداً
 Choose what the left button does	اختر إجراء الزر الأيسر

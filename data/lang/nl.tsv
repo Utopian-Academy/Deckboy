@@ -4307,7 +4307,6 @@ PHONE LEVEL: removed -- a paired phone or the passphrase can do everything; BLAC
 presenter panel: expected <live|prev|next|notes> <x> <y> <w> <h> in percent	presentatorpaneel: <live|prev|next|notes> <x> <y> <w> <h> in procenten verwacht
 presenter panel: the panel must fit on the screen (x+w and y+h no more than 100)	presentatorpaneel: het paneel moet op het scherm passen (x+w en y+h maximaal 100)
 select a Draw cue first (SOURCE > MADE BY DECKBOY > Draw)	selecteer eerst een tekencue (SOURCE > MADE BY DECKBOY > Draw)
-something mellow appeared in SOURCE > MADE BY DECKBOY	er verscheen iets rustigs in SOURCE > MADE BY DECKBOY
 Something near the deck: a phone's buzz, a light dimmer's herringbone, a radio's slow bars.	Iets bij het deck: telefoongebrom, visgraat van een lichtdimmer, trage radiobalken.
 SOURCE WINDOW: name the window, e.g. title:Firefox (or "desktop")	SOURCE WINDOW: geef het venster op, bijv. title:Firefox (of "desktop")
 Tape speed: SP is the best picture, LP and EP fit more on a tape and lose detail and colour.	Bandsnelheid: SP geeft het beste beeld; LP en EP passen meer op een band maar verliezen detail en kleur.
@@ -5095,7 +5094,6 @@ Could not save the show	Kon de show niet opslaan
 Could not open the PDF {1}	Kon de PDF {1} niet openen
 Opened {1} ({2} playlists)	{1} geopend ({2} afspeellijsten)
 The camera did not open: {1}	De camera ging niet open: {1}
-Something mellow is in SOURCES	Iets rustigs staat in BRONNEN
 Song {1}/{2}: {3} ({4} of {5})	Nummer {1}/{2}: {3} ({4} van {5})
 That show is not there any more	Die show is er niet meer
 Choose what the left button does	Kies wat de linkerknop doet

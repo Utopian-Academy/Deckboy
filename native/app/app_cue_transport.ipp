@@ -8626,15 +8626,17 @@
     }
     findCueToken(typedCueSearchBuffer_, 1, false);
     triggerToast("id: " + typedCueSearchBuffer_);
-    // 4-2-0, with no cue of that number to jump to, finds something.
-    if (!hiddenSourcesFound_ && typedCueSearchBuffer_.size() >= 3 &&
-        typedCueSearchBuffer_.compare(typedCueSearchBuffer_.size() - 3, 3, "420") == 0 &&
-        !cueIndexByToken(focusedDeck(), "420")) {
-      hiddenSourcesFound_ = true;
-      std::error_code ec;
-      fs::create_directories(Paths::stateDir(), ec);
-      std::ofstream(Paths::stateDir() / "found-sources") << "lava-lamp" << std::endl;
-      triggerToast("something mellow appeared in SOURCE > MADE BY DECKBOY");
+    // Seal L (core/seal.hpp): a number with no cue to jump to finds something.
+    if (!hiddenSourcesFound_ && typedCueSearchBuffer_.size() >= 3) {
+      const std::string tail = typedCueSearchBuffer_.substr(typedCueSearchBuffer_.size() - 3);
+      if (!cueIndexByToken(focusedDeck(), tail) && deckboy::core::seal::opensL(tail)) {
+        hiddenSourcesFound_ = true;
+        deckboy::extras::openSeal("l", deckboy::core::seal::keyL(tail));
+        std::error_code ec;
+        fs::create_directories(Paths::stateDir(), ec);
+        std::ofstream(Paths::stateDir() / "found-sources") << "lava-lamp" << std::endl;
+        triggerToast(deckboy::extras::kiln::text(deckboy::extras::kiln::Text::Found));
+      }
     }
     return true;
   }

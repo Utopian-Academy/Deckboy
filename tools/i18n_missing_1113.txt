@@ -893,7 +893,6 @@ SMPTE hh:mm:ss:ff or seconds (blank = 00:00:00:00)
 Softens the fold so it ramps instead of creasing.
 softness
 solarise
-something mellow appeared in SOURCE > MADE BY DECKBOY
 Something near the deck: a phone's buzz, a light dimmer's herringbone, a radio's slow bars.
 Sorts the runs the other way, so they pour from light to dark.
 sound scopes: integrated loudness and true peak start again

@@ -3389,7 +3389,6 @@ no picture - shorts run on a timer instead of on cuts	nėra vaizdo - trumpi klip
 nothing to mask here: select a cue, or change MASK ON	nėra ko maskuoti: pasirinkite įrašą arba pakeiskite MASK ON
 one expression: the same value in red, green and blue	viena išraiška: ta pati reikšmė raudonai, žaliai ir mėlynai
 rectc: expected <hh:mm:ss:ff|timeofday> [df|ndf|auto]	rectc: tikėtasi <hh:mm:ss:ff|timeofday> [df|ndf|auto]
-something mellow appeared in SOURCE > MADE BY DECKBOY	skiltyje ŠALTINIS > SUKURTA DECKBOY atsirado kai kas ramaus
 web monitor: no active private Ethernet/Wi-Fi address	žiniatinklio monitorius: nėra aktyvaus privataus Ethernet/Wi-Fi adreso
 what the operator should be told when GO reaches here	ką pranešti operatoriui, kai GO pasieks šią vietą
 AUDIOALSO: expected ADD <name>, REMOVE <name> or CLEAR	AUDIOALSO: tikėtasi ADD <name>, REMOVE <name> arba CLEAR
@@ -4241,7 +4240,6 @@ Could not save the show	Nepavyko išsaugoti šou
 Could not open the PDF {1}	Nepavyko atidaryti PDF {1}
 Opened {1} ({2} playlists)	Atidaryta {1} (grojaraščių: {2})
 The camera did not open: {1}	Kamera neatsidarė: {1}
-Something mellow is in SOURCES	Kažkas ramaus yra skiltyje ŠALTINIAI
 Song {1}/{2}: {3} ({4} of {5})	Daina {1}/{2}: {3} ({4} iš {5})
 That show is not there any more	To šou nebėra
 Choose what the left button does	Pasirinkite, ką daro kairysis mygtukas

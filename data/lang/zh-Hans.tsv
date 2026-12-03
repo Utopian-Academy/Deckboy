@@ -4321,7 +4321,6 @@ PowerPoint could not open the file (it gave up waiting for it). If it is in OneD
 saved as my defaults: NEW starts like this show, without the cues	已保存为我的默认值：NEW 以此演出设置开始，但不含提示项
 Seconds for new image/pattern/browser/Lower Third cues (0 = hold)	新建图像/图案/浏览器/Lower Third 提示项的秒数（0＝保持）
 select a Draw cue first (SOURCE > MADE BY DECKBOY > Draw)	请先选择绘图提示项（SOURCE > MADE BY DECKBOY > Draw）
-something mellow appeared in SOURCE > MADE BY DECKBOY	SOURCE > MADE BY DECKBOY 中出现了柔和的东西
 sound scopes: integrated loudness and true peak start again	声音示波器：综合响度和真峰值重新计量
 splitnotes: that cue's notes have no parts (separate them with a line of ---)	splitnotes: 该提示项备注没有分段（用单独一行 --- 分隔）
 still reading the last folder -- one at a time	仍在读取上一个文件夹 -- 每次一个
@@ -5163,7 +5162,6 @@ Could not save the show	无法保存演出
 Could not open the PDF {1}	无法打开 PDF {1}
 Opened {1} ({2} playlists)	已打开 {1}（{2} 个播放列表）
 The camera did not open: {1}	摄像头未能打开：{1}
-Something mellow is in SOURCES	一段舒缓的内容已在 信号源 中
 Song {1}/{2}: {3} ({4} of {5})	歌曲 {1}/{2}：{3}（{4}/{5}）
 That show is not there any more	那个演出已不存在
 Choose what the left button does	选择左键的动作

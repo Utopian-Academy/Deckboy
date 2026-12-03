@@ -4236,7 +4236,6 @@ phones need THE NETWORK: set 'Who can see it' first	Amafoni adinga INETHIWEKHI: 
 pip: retired -- scale a second deck over this one instead	pip: isusiwe -- shintsha usayizi wedekhi yesibili phezu kwalena
 save failed - retrying; still open, use SAVE AS if needed	Ukulondoloza kwehlulekile - izama futhi; isavuliwe, sebenzisa SAVE AS uma kudingeka
 select a Draw cue first (SOURCE > MADE BY DECKBOY > Draw)	Khetha i-cue yokudweba kuqala (SOURCE > MADE BY DECKBOY > Draw)
-something mellow appeared in SOURCE > MADE BY DECKBOY	Kuvele okuthile okuthambile ku-SOURCE > MADE BY DECKBOY
 sound scopes: integrated loudness and true peak start again	Izilinganiso zomsindo: ubukhulu obuhlanganisiwe nenani eliphakeme langempela kuqala phansi
 that key drives the desk - use F1-F10, F12 or the number pad	Lowo khiye ulawula ideski - sebenzisa F1-F10, F12 noma iphedi yezinombolo
 update: cannot find this app bundle to replace	Isibuyekezo: ayikwazi ukuthola iphakheji yalolu hlelo ukuze ilishintshe
@@ -5152,7 +5151,6 @@ Could not save the show	Ayikwazanga ukulondoloza umbukiso
 Could not open the PDF {1}	Ayikwazanga ukuvula i-PDF {1}
 Opened {1} ({2} playlists)	Kuvulwe {1} (izinhlu ezingu-{2})
 The camera did not open: {1}	Ikhamera ayivulekanga: {1}
-Something mellow is in SOURCES	Okuthile okuthambile kutholakala ku-IMITHOMBO
 Song {1}/{2}: {3} ({4} of {5})	Ingoma {1}/{2}: {3} ({4} kwe-{5})
 That show is not there any more	Lowo mbukiso awusekho
 Choose what the left button does	Khetha ukuthi inkinobho yesobunxele yenzani

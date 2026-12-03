@@ -832,7 +832,6 @@ ar	shuffle off
 ar	shuffle on
 ar	skip back: nothing previous
 ar	skip back: playlist is empty
-ar	something mellow appeared in SOURCE > MADE BY DECKBOY
 ar	sound scopes: integrated loudness and true peak start again
 ar	source live
 ar	source loaded
@@ -1801,7 +1800,6 @@ bg	shuffle off
 bg	shuffle on
 bg	skip back: nothing previous
 bg	skip back: playlist is empty
-bg	something mellow appeared in SOURCE > MADE BY DECKBOY
 bg	sound scopes: integrated loudness and true peak start again
 bg	source live
 bg	source loaded
@@ -2769,7 +2767,6 @@ ckb	shuffle off
 ckb	shuffle on
 ckb	skip back: nothing previous
 ckb	skip back: playlist is empty
-ckb	something mellow appeared in SOURCE > MADE BY DECKBOY
 ckb	sound scopes: integrated loudness and true peak start again
 ckb	source live
 ckb	source loaded
@@ -3741,7 +3738,6 @@ da	shuffle off
 da	shuffle on
 da	skip back: nothing previous
 da	skip back: playlist is empty
-da	something mellow appeared in SOURCE > MADE BY DECKBOY
 da	sound scopes: integrated loudness and true peak start again
 da	source live
 da	source loaded
@@ -4713,7 +4709,6 @@ de	shuffle off
 de	shuffle on
 de	skip back: nothing previous
 de	skip back: playlist is empty
-de	something mellow appeared in SOURCE > MADE BY DECKBOY
 de	sound scopes: integrated loudness and true peak start again
 de	source live
 de	source loaded
@@ -5683,7 +5678,6 @@ el	shuffle off
 el	shuffle on
 el	skip back: nothing previous
 el	skip back: playlist is empty
-el	something mellow appeared in SOURCE > MADE BY DECKBOY
 el	sound scopes: integrated loudness and true peak start again
 el	source live
 el	source loaded
@@ -6652,7 +6646,6 @@ es	shuffle off
 es	shuffle on
 es	skip back: nothing previous
 es	skip back: playlist is empty
-es	something mellow appeared in SOURCE > MADE BY DECKBOY
 es	sound scopes: integrated loudness and true peak start again
 es	source live
 es	source loaded
@@ -7621,7 +7614,6 @@ es-CU	shuffle off
 es-CU	shuffle on
 es-CU	skip back: nothing previous
 es-CU	skip back: playlist is empty
-es-CU	something mellow appeared in SOURCE > MADE BY DECKBOY
 es-CU	sound scopes: integrated loudness and true peak start again
 es-CU	source live
 es-CU	source loaded
@@ -8589,7 +8581,6 @@ fa	shuffle off
 fa	shuffle on
 fa	skip back: nothing previous
 fa	skip back: playlist is empty
-fa	something mellow appeared in SOURCE > MADE BY DECKBOY
 fa	sound scopes: integrated loudness and true peak start again
 fa	source live
 fa	source loaded
@@ -9558,7 +9549,6 @@ fi	shuffle off
 fi	shuffle on
 fi	skip back: nothing previous
 fi	skip back: playlist is empty
-fi	something mellow appeared in SOURCE > MADE BY DECKBOY
 fi	sound scopes: integrated loudness and true peak start again
 fi	source live
 fi	source loaded
@@ -10529,7 +10519,6 @@ fr	shuffle off
 fr	shuffle on
 fr	skip back: nothing previous
 fr	skip back: playlist is empty
-fr	something mellow appeared in SOURCE > MADE BY DECKBOY
 fr	sound scopes: integrated loudness and true peak start again
 fr	source live
 fr	source loaded
@@ -11498,7 +11487,6 @@ gd	shuffle off
 gd	shuffle on
 gd	skip back: nothing previous
 gd	skip back: playlist is empty
-gd	something mellow appeared in SOURCE > MADE BY DECKBOY
 gd	sound scopes: integrated loudness and true peak start again
 gd	source live
 gd	source loaded
@@ -12522,7 +12510,6 @@ haw	shuffle off
 haw	shuffle on
 haw	skip back: nothing previous
 haw	skip back: playlist is empty
-haw	something mellow appeared in SOURCE > MADE BY DECKBOY
 haw	sound scopes: integrated loudness and true peak start again
 haw	source live
 haw	source loaded
@@ -13494,7 +13481,6 @@ hi	shuffle off
 hi	shuffle on
 hi	skip back: nothing previous
 hi	skip back: playlist is empty
-hi	something mellow appeared in SOURCE > MADE BY DECKBOY
 hi	sound scopes: integrated loudness and true peak start again
 hi	source live
 hi	source loaded
@@ -14463,7 +14449,6 @@ is	shuffle off
 is	shuffle on
 is	skip back: nothing previous
 is	skip back: playlist is empty
-is	something mellow appeared in SOURCE > MADE BY DECKBOY
 is	sound scopes: integrated loudness and true peak start again
 is	source live
 is	source loaded
@@ -15436,7 +15421,6 @@ it	shuffle off
 it	shuffle on
 it	skip back: nothing previous
 it	skip back: playlist is empty
-it	something mellow appeared in SOURCE > MADE BY DECKBOY
 it	sound scopes: integrated loudness and true peak start again
 it	source live
 it	source loaded
@@ -16402,7 +16386,6 @@ ja	shuffle off
 ja	shuffle on
 ja	skip back: nothing previous
 ja	skip back: playlist is empty
-ja	something mellow appeared in SOURCE > MADE BY DECKBOY
 ja	sound scopes: integrated loudness and true peak start again
 ja	source live
 ja	source loaded
@@ -17373,7 +17356,6 @@ kab	shuffle off
 kab	shuffle on
 kab	skip back: nothing previous
 kab	skip back: playlist is empty
-kab	something mellow appeared in SOURCE > MADE BY DECKBOY
 kab	sound scopes: integrated loudness and true peak start again
 kab	source live
 kab	source loaded
@@ -18341,7 +18323,6 @@ kmr	shuffle off
 kmr	shuffle on
 kmr	skip back: nothing previous
 kmr	skip back: playlist is empty
-kmr	something mellow appeared in SOURCE > MADE BY DECKBOY
 kmr	sound scopes: integrated loudness and true peak start again
 kmr	source live
 kmr	source loaded
@@ -19306,7 +19287,6 @@ ko	shuffle off
 ko	shuffle on
 ko	skip back: nothing previous
 ko	skip back: playlist is empty
-ko	something mellow appeared in SOURCE > MADE BY DECKBOY
 ko	sound scopes: integrated loudness and true peak start again
 ko	source live
 ko	source loaded
@@ -20274,7 +20254,6 @@ lo	shuffle off
 lo	shuffle on
 lo	skip back: nothing previous
 lo	skip back: playlist is empty
-lo	something mellow appeared in SOURCE > MADE BY DECKBOY
 lo	sound scopes: integrated loudness and true peak start again
 lo	source live
 lo	source loaded
@@ -21243,7 +21222,6 @@ lum	shuffle off
 lum	shuffle on
 lum	skip back: nothing previous
 lum	skip back: playlist is empty
-lum	something mellow appeared in SOURCE > MADE BY DECKBOY
 lum	sound scopes: integrated loudness and true peak start again
 lum	source live
 lum	source loaded
@@ -22217,7 +22195,6 @@ nl	shuffle off
 nl	shuffle on
 nl	skip back: nothing previous
 nl	skip back: playlist is empty
-nl	something mellow appeared in SOURCE > MADE BY DECKBOY
 nl	sound scopes: integrated loudness and true peak start again
 nl	source live
 nl	source loaded
@@ -23187,7 +23164,6 @@ pap-AW	shuffle off
 pap-AW	shuffle on
 pap-AW	skip back: nothing previous
 pap-AW	skip back: playlist is empty
-pap-AW	something mellow appeared in SOURCE > MADE BY DECKBOY
 pap-AW	sound scopes: integrated loudness and true peak start again
 pap-AW	source live
 pap-AW	source loaded
@@ -24157,7 +24133,6 @@ pl	shuffle off
 pl	shuffle on
 pl	skip back: nothing previous
 pl	skip back: playlist is empty
-pl	something mellow appeared in SOURCE > MADE BY DECKBOY
 pl	sound scopes: integrated loudness and true peak start again
 pl	source live
 pl	source loaded
@@ -25127,7 +25102,6 @@ pt-BR	shuffle off
 pt-BR	shuffle on
 pt-BR	skip back: nothing previous
 pt-BR	skip back: playlist is empty
-pt-BR	something mellow appeared in SOURCE > MADE BY DECKBOY
 pt-BR	sound scopes: integrated loudness and true peak start again
 pt-BR	source live
 pt-BR	source loaded
@@ -26097,7 +26071,6 @@ ru	shuffle off
 ru	shuffle on
 ru	skip back: nothing previous
 ru	skip back: playlist is empty
-ru	something mellow appeared in SOURCE > MADE BY DECKBOY
 ru	sound scopes: integrated loudness and true peak start again
 ru	source live
 ru	source loaded
@@ -27066,7 +27039,6 @@ tr	shuffle off
 tr	shuffle on
 tr	skip back: nothing previous
 tr	skip back: playlist is empty
-tr	something mellow appeared in SOURCE > MADE BY DECKBOY
 tr	sound scopes: integrated loudness and true peak start again
 tr	source live
 tr	source loaded
@@ -28035,7 +28007,6 @@ uk	shuffle off
 uk	shuffle on
 uk	skip back: nothing previous
 uk	skip back: playlist is empty
-uk	something mellow appeared in SOURCE > MADE BY DECKBOY
 uk	sound scopes: integrated loudness and true peak start again
 uk	source live
 uk	source loaded
@@ -29006,7 +28977,6 @@ vi	shuffle off
 vi	shuffle on
 vi	skip back: nothing previous
 vi	skip back: playlist is empty
-vi	something mellow appeared in SOURCE > MADE BY DECKBOY
 vi	sound scopes: integrated loudness and true peak start again
 vi	source live
 vi	source loaded
@@ -29976,7 +29946,6 @@ zgh	shuffle off
 zgh	shuffle on
 zgh	skip back: nothing previous
 zgh	skip back: playlist is empty
-zgh	something mellow appeared in SOURCE > MADE BY DECKBOY
 zgh	sound scopes: integrated loudness and true peak start again
 zgh	source live
 zgh	source loaded
@@ -30942,7 +30911,6 @@ zh-Hans	shuffle off
 zh-Hans	shuffle on
 zh-Hans	skip back: nothing previous
 zh-Hans	skip back: playlist is empty
-zh-Hans	something mellow appeared in SOURCE > MADE BY DECKBOY
 zh-Hans	sound scopes: integrated loudness and true peak start again
 zh-Hans	source live
 zh-Hans	source loaded
@@ -31908,7 +31876,6 @@ zh-Hant	shuffle off
 zh-Hant	shuffle on
 zh-Hant	skip back: nothing previous
 zh-Hant	skip back: playlist is empty
-zh-Hant	something mellow appeared in SOURCE > MADE BY DECKBOY
 zh-Hant	sound scopes: integrated loudness and true peak start again
 zh-Hant	source live
 zh-Hant	source loaded
@@ -32876,7 +32843,6 @@ zu	shuffle off
 zu	shuffle on
 zu	skip back: nothing previous
 zu	skip back: playlist is empty
-zu	something mellow appeared in SOURCE > MADE BY DECKBOY
 zu	sound scopes: integrated loudness and true peak start again
 zu	source live
 zu	source loaded

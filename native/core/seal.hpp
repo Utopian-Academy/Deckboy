@@ -66,4 +66,18 @@ inline std::string deskSpelling(const std::string& pocket) {
   return out;
 }
 
+// Seal L opens on a number typed as a cue number. It is checked as it is
+// typed, so it is stretched less.
+inline constexpr int kLRounds = 20000;
+
+inline bool opensL(const std::string& digits) {
+  if (digits.empty() || digits.size() > 6) return false;
+  return Sha256::hex(sha256Stretched("deckboy:seal-l-check:v1:" + digits, kLRounds)) ==
+         "517d25403fb84af3d8d4835d0b7f1ed90cb8631979c4b9611c479d11a4f758a0";
+}
+
+inline Sha256::Digest keyL(const std::string& digits) {
+  return sha256Stretched("deckboy:seal-l-key:v1:" + digits, kRounds);
+}
+
 }  // namespace deckboy::core::seal

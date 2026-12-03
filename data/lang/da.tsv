@@ -4316,7 +4316,6 @@ PHONE LEVEL: removed -- a paired phone or the passphrase can do everything; BLAC
 presenter panel: expected <live|prev|next|notes> <x> <y> <w> <h> in percent	præsentationspanel: forventede <live|prev|next|notes> <x> <y> <w> <h> i procent
 presenter panel: the panel must fit on the screen (x+w and y+h no more than 100)	præsentationspanel: panelet skal passe på skærmen (x+w og y+h højst 100)
 select a Draw cue first (SOURCE > MADE BY DECKBOY > Draw)	vælg først et tegnecue (SOURCE > MADE BY DECKBOY > Draw)
-something mellow appeared in SOURCE > MADE BY DECKBOY	noget afslappet dukkede op i SOURCE > MADE BY DECKBOY
 Something near the deck: a phone's buzz, a light dimmer's herringbone, a radio's slow bars.	Noget nær decket: en telefons summen, en lysdæmpers sildeben, en radios langsomme striber.
 SOURCE WINDOW: name the window, e.g. title:Firefox (or "desktop")	SOURCE WINDOW: angiv vinduet, f.eks. title:Firefox (eller "desktop")
 Tape speed: SP is the best picture, LP and EP fit more on a tape and lose detail and colour.	Båndhastighed: SP giver det bedste billede; LP og EP får mere på båndet, men mister detaljer og farve.
@@ -5107,7 +5106,6 @@ Could not save the show	Kunne ikke gemme showet
 Could not open the PDF {1}	Kunne ikke åbne PDF'en {1}
 Opened {1} ({2} playlists)	Åbnede {1} ({2} playlister)
 The camera did not open: {1}	Kameraet åbnede ikke: {1}
-Something mellow is in SOURCES	Noget roligt ligger i KILDER
 Song {1}/{2}: {3} ({4} of {5})	Sang {1}/{2}: {3} ({4} af {5})
 That show is not there any more	Det show findes ikke længere
 Choose what the left button does	Vælg, hvad venstre knap gør

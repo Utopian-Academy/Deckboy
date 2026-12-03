@@ -4323,7 +4323,6 @@ PowerPoint could not open the file (it gave up waiting for it). If it is in OneD
 saved as my defaults: NEW starts like this show, without the cues	मेरे डिफ़ॉल्ट सहेजे गए: NEW इस शो जैसा शुरू होगा, क्यू के बिना
 Seconds for new image/pattern/browser/Lower Third cues (0 = hold)	नए चित्र/पैटर्न/ब्राउज़र/Lower Third क्यू के सेकंड (0 = होल्ड)
 select a Draw cue first (SOURCE > MADE BY DECKBOY > Draw)	पहले ड्रॉ क्यू चुनें (SOURCE > MADE BY DECKBOY > Draw)
-something mellow appeared in SOURCE > MADE BY DECKBOY	SOURCE > MADE BY DECKBOY में कुछ मधुर आया
 sound scopes: integrated loudness and true peak start again	ध्वनि स्कोप: एकीकृत लाउडनेस और ट्रू पीक फिर शुरू
 splitnotes: that cue's notes have no parts (separate them with a line of ---)	splitnotes: उस क्यू के नोट में भाग नहीं (--- की पंक्ति से अलग करें)
 still reading the last folder -- one at a time	पिछला फ़ोल्डर अभी पढ़ रहे हैं -- एक बार में एक
@@ -5167,7 +5166,6 @@ Could not save the show	शो सहेजा नहीं जा सका
 Could not open the PDF {1}	PDF {1} खुल नहीं सकी
 Opened {1} ({2} playlists)	{1} खोला गया ({2} प्लेलिस्ट)
 The camera did not open: {1}	कैमरा नहीं खुला: {1}
-Something mellow is in SOURCES	स्रोत में कुछ सुकून भरा है
 Song {1}/{2}: {3} ({4} of {5})	गाना {1}/{2}: {3} ({5} में से {4})
 That show is not there any more	वह शो अब वहाँ नहीं है
 Choose what the left button does	चुनें कि बायाँ बटन क्या करता है

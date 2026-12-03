@@ -43,6 +43,7 @@
 #include "core/audio_effects.hpp"
 #include "core/i18n.hpp"
 #include "extras/vat/vat.hpp"
+#include "extras/kiln/kiln.hpp"
 #include "render/font_fallbacks.hpp"
 #if defined(DECKBOY_INPROC_DECODE)
 #include "engine/libav_decoder.hpp"   // the rendered shells' JPEGs
@@ -6869,10 +6870,11 @@ class Pocket {
       noticeUntil_ = SDL_GetTicks() + 2500;
       return;
     }
-    if (n == 420 && !lavaFound_) {
+    if (!lavaFound_ && deckboy::core::seal::opensL(std::to_string(n))) {
       lavaFound_ = true;
       saveUnlocks();
-      notice_ = "Something mellow is in SOURCES";
+      deckboy::extras::openSeal("l", deckboy::core::seal::keyL(std::to_string(n)));
+      notice_ = deckboy::extras::kiln::text(deckboy::extras::kiln::Text::FoundPocket);
       noticeUntil_ = SDL_GetTicks() + 4000;
       buzz("go");
       return;

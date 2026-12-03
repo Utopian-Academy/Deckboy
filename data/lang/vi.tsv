@@ -4244,7 +4244,6 @@ SLICE LFO: X, Y, ROTATION or OPACITY, then ON, OFF, SHAPE, RATE, DEPTH...	SLICE 
 SLICE ROTATE: IN (the crop) or OUT (the placed picture), then degrees	SLICE ROTATE: IN (vùng cắt) hoặc OUT (hình đã đặt), rồi số độ
 SMPTE hh:mm:ss:ff or seconds (blank = 00:00:00:00)	SMPTE hh:mm:ss:ff hoặc giây (trống = 00:00:00:00)
 Softens the fold so it ramps instead of creasing.	Làm mềm nếp gập thành dốc thay vì gãy sắc.
-something mellow appeared in SOURCE > MADE BY DECKBOY	có thứ dịu nhẹ vừa xuất hiện trong SOURCE > MADE BY DECKBOY
 Something near the deck: a phone's buzz, a light dimmer's herringbone, a radio's slow bars.	Vật gần máy băng: tiếng rè điện thoại, vân xương cá từ dimmer đèn, dải chậm từ radio.
 Sorts the runs the other way, so they pour from light to dark.	Xếp dải theo chiều ngược để chảy từ sáng sang tối.
 sound scopes: integrated loudness and true peak start again	máy đo âm thanh: đo lại độ lớn tích hợp và đỉnh thực từ đầu
@@ -5147,7 +5146,6 @@ Could not save the show	Không lưu được show
 Could not open the PDF {1}	Không mở được PDF {1}
 Opened {1} ({2} playlists)	Đã mở {1} ({2} playlist)
 The camera did not open: {1}	Máy quay không mở được: {1}
-Something mellow is in SOURCES	Một thứ êm dịu có trong NGUỒN
 Song {1}/{2}: {3} ({4} of {5})	Bài {1}/{2}: {3} ({4} trên {5})
 That show is not there any more	Show đó không còn nữa
 Choose what the left button does	Chọn hành động của nút trái

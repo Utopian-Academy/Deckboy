@@ -4,9 +4,8 @@
 // LAVA LAMP: a slow, warm generator. Blobs rise as they warm, sink as they
 // cool, and merge and split on the way, in the desk theme's own colours.
 //
-// It is a secret: SOURCE > MADE BY DECKBOY lists it only once it has been
-// found (the desk's type-ahead, 4-2-0, with no cue of that number). Once
-// found it is an ordinary source.
+// SOURCE > MADE BY DECKBOY lists it only once it has been found (seal L,
+// core/seal.hpp). Once found it is an ordinary source.
 //
 // A smear can be computed small (CLAUDE.md, "Writing an effect"): the field is
 // sampled on a grid a quarter of the raster in each direction and read back

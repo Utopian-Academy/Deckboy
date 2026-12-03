@@ -4338,7 +4338,6 @@ SLICE GRID: <cols> <rows> (2-9), OFF, SMOOTH ON|OFF, or POINT col row dx dy	SLIC
 SLICE LFO: X, Y, ROTATION or OPACITY, then ON, OFF, SHAPE, RATE, DEPTH...	SLICE LFO: X, Y, ROTATION tai OPACITY, sitten ON, OFF, SHAPE, RATE, DEPTH...
 SLICE ROTATE: IN (the crop) or OUT (the placed picture), then degrees	SLICE ROTATE: IN (rajaus) tai OUT (sijoitettu kuva), sitten asteet
 SMPTE hh:mm:ss:ff or seconds (blank = 00:00:00:00)	SMPTE hh:mm:ss:ff tai sekunnit (tyhjä = 00:00:00:00)
-something mellow appeared in SOURCE > MADE BY DECKBOY	Jotain leppoisaa ilmestyi kohtaan SOURCE > MADE BY DECKBOY
 Something near the deck: a phone's buzz, a light dimmer's herringbone, a radio's slow bars.	Laitteen lähellä: puhelimen surina, himmentimen kalanruoto, radion hitaat palkit.
 Sorts the runs the other way, so they pour from light to dark.	Lajittelee jaksot toisin päin, vaaleasta tummaan.
 sound scopes: integrated loudness and true peak start again	Äänimittarit: integroitu äänekkyys ja todellinen huippu aloitetaan alusta
@@ -5162,7 +5161,6 @@ Could not save the show	Esitystä ei voitu tallentaa
 Could not open the PDF {1}	PDF:ää {1} ei voitu avata
 Opened {1} ({2} playlists)	Avattu {1} ({2} soittolistaa)
 The camera did not open: {1}	Kamera ei auennut: {1}
-Something mellow is in SOURCES	LÄHTEISSÄ on jotain rauhallista
 Song {1}/{2}: {3} ({4} of {5})	Kappale {1}/{2}: {3} ({4}/{5})
 That show is not there any more	Sitä esitystä ei ole enää
 Choose what the left button does	Valitse, mitä vasen painike tekee
