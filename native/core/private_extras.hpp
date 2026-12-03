@@ -79,6 +79,13 @@ inline std::vector<Seal>& seals() { static std::vector<Seal> list; return list; 
 inline std::vector<Command>& commands() { static std::vector<Command> list; return list; }
 inline std::vector<WebPage>& webPages() { static std::vector<WebPage> list; return list; }
 
+// A desk command run from an extra's own verb, as if it came over the wire.
+// The desk sets it at start; false with the reason in `reply` when it fails.
+inline std::function<bool(const std::string& line, std::string& reply)>& deskCommand() {
+  static std::function<bool(const std::string&, std::string&)> run;
+  return run;
+}
+
 inline void openSeal(const std::string& id, const std::array<std::uint8_t, 32>& key) {
   for (const auto& s : seals()) if (s.id == id && s.open) s.open(key);
 }

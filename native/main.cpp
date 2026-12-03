@@ -2315,6 +2315,22 @@ class App {
   // Initialize SDL, create windows/renderers, load fonts, set up audio.
   bool init() {
     deckboy::lava::registerGenerator();
+    // An extra's verb may run desk commands (core/private_extras.hpp); the
+    // command that called it keeps its own reply.
+    deckboy::extras::deskCommand() = [this](const std::string& line, std::string& reply) {
+      const bool keepRecognized = remoteCommandRecognized_;
+      const std::string keepDetail = remoteCommandDetail_, keepError = remoteCommandError_;
+      remoteCommandRecognized_ = true;
+      remoteCommandDetail_.clear();
+      remoteCommandError_.clear();
+      handleRemoteCommand(line);
+      const bool ok = remoteCommandRecognized_ && remoteCommandError_.empty();
+      reply = ok ? remoteCommandDetail_ : (remoteCommandError_.empty() ? std::string("unknown command") : remoteCommandError_);
+      remoteCommandRecognized_ = keepRecognized;
+      remoteCommandDetail_ = keepDetail;
+      remoteCommandError_ = keepError;
+      return ok;
+    };
     {
       std::error_code ec;
       hiddenSourcesFound_ = fs::exists(Paths::stateDir() / "found-sources", ec);

@@ -10211,37 +10211,67 @@
         // across exactly it. Each shows a = 1 / (2 - o/P) of the picture's
         // width, P the projector's width: two of them minus the shared strip
         // (a * o/P of the picture) is the whole picture.
-        if (edge == "PAIR") {
-          const int left = project_.focusedOutputIndex;
+        //
+        // BLEND STACK <output> <overlap>: the same, one above the other (the
+        // focused output on top). Either overlap may be given as a share of
+        // the PICTURE instead, "<n>%": a part strip o of the picture is
+        // shared when s / (2 - s) = o, so s = 2o / (1 + o).
+        if (edge == "PAIR" || edge == "STACK") {
+          const bool across = edge == "PAIR";
+          const char* verb = across ? "BLEND PAIR" : "BLEND STACK";
+          const int first = project_.focusedOutputIndex;
           const auto other = parseNumber(3);
+          const int second = other ? static_cast<int>(*other) - 1 : -1;
+          const std::string overlapText = parts.size() > 4 ? parts[4] : std::string();
+          const bool percent = !overlapText.empty() && overlapText.back() == '%';
           const auto overlap = parseNumber(4);
-          const int right = other ? static_cast<int>(*other) - 1 : -1;
-          if (right < 0 || right >= static_cast<int>(project_.outputs.size()) || right == left || !overlap) {
-            failRemoteCommand("BLEND PAIR: expected <other output number> <overlap in pixels>");
+          if (second < 0 || second >= static_cast<int>(project_.outputs.size()) || second == first || !overlap) {
+            failRemoteCommand(std::string(verb) + ": expected <other output number> <overlap in pixels, or n% of the picture>");
             return;
           }
           // In the output's own raster: the projector's pixels.
-          const int projectorW = std::max(16, outputRenderSizeForOutput(left).first);
-          const double share = *overlap / projectorW;
+          const auto size = outputRenderSizeForOutput(first);
+          const int projectorSide = std::max(16, across ? size.first : size.second);
+          double share = 0.0;
+          if (percent) {
+            const double o = *overlap / 100.0;
+            share = o > 0.0 ? 2.0 * o / (1.0 + o) : 0.0;
+          } else {
+            share = *overlap / projectorSide;
+          }
           if (share <= 0.0 || share > 0.49) {
-            failRemoteCommand("BLEND PAIR: the overlap must be 1 to " + std::to_string(projectorW * 49 / 100) + " pixels");
+            failRemoteCommand(std::string(verb) + ": the overlap must be 1 to " + std::to_string(projectorSide * 49 / 100) +
+                              " pixels (or up to 32% of the picture)");
             return;
           }
           const float crop = static_cast<float>(1.0 - 1.0 / (2.0 - share));
-          OutputTarget& a = project_.outputs[static_cast<std::size_t>(left)];
-          OutputTarget& b = project_.outputs[static_cast<std::size_t>(right)];
-          a.aoiLeft = 0.0f;  a.aoiRight = crop;
-          b.aoiLeft = crop;  b.aoiRight = 0.0f;
-          a.edgeBlendLeft = 0.0f;  a.edgeBlendRight = static_cast<float>(share);
-          b.edgeBlendLeft = static_cast<float>(share);  b.edgeBlendRight = 0.0f;
+          OutputTarget& a = project_.outputs[static_cast<std::size_t>(first)];
+          OutputTarget& b = project_.outputs[static_cast<std::size_t>(second)];
+          if (across) {
+            a.aoiLeft = 0.0f;  a.aoiRight = crop;
+            b.aoiLeft = crop;  b.aoiRight = 0.0f;
+            a.edgeBlendLeft = 0.0f;  a.edgeBlendRight = static_cast<float>(share);
+            b.edgeBlendLeft = static_cast<float>(share);  b.edgeBlendRight = 0.0f;
+            a.aoiTop = a.aoiBottom = b.aoiTop = b.aoiBottom = 0.0f;
+            a.edgeBlendTop = a.edgeBlendBottom = b.edgeBlendTop = b.edgeBlendBottom = 0.0f;
+          } else {
+            a.aoiTop = 0.0f;  a.aoiBottom = crop;
+            b.aoiTop = crop;  b.aoiBottom = 0.0f;
+            a.edgeBlendTop = 0.0f;  a.edgeBlendBottom = static_cast<float>(share);
+            b.edgeBlendTop = static_cast<float>(share);  b.edgeBlendBottom = 0.0f;
+            a.aoiLeft = a.aoiRight = b.aoiLeft = b.aoiRight = 0.0f;
+            a.edgeBlendLeft = a.edgeBlendRight = b.edgeBlendLeft = b.edgeBlendRight = 0.0f;
+          }
           b.edgeBlendProjectorCurve = a.edgeBlendProjectorCurve;
           b.edgeBlendGamma = a.edgeBlendGamma;
           b.edgeBlendBlackLift = a.edgeBlendBlackLift;
           normalizeProject(project_);
           markProjectDirty();
-          remoteCommandDetail_ = "output " + std::to_string(left + 1) + " left, output " + std::to_string(right + 1) +
-                                 " right, overlap " + std::to_string(static_cast<int>(std::lround(*overlap))) + " px";
-          triggerToast("blend pair: " + remoteCommandDetail_);
+          const int overlapPx = static_cast<int>(std::lround(share * projectorSide));
+          remoteCommandDetail_ = "output " + std::to_string(first + 1) + (across ? " left, output " : " top, output ") +
+                                 std::to_string(second + 1) + (across ? " right" : " bottom") + ", overlap " +
+                                 std::to_string(overlapPx) + " px";
+          triggerToast((across ? "blend pair: " : "blend stack: ") + remoteCommandDetail_);
           return;
         }
         // BLEND ROW <first output> <count> <overlap px>: PAIR for a row --

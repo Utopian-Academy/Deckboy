@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Desk
+- New: two projectors one above the other. `VIDEO BLEND STACK <output> <overlap>` sets the areas and blends of the focused output (on top) and `<output>` (below) together, as `VIDEO BLEND PAIR` does side by side. Either overlap can now be given as a share of the picture, e.g. `10%`, as well as in projector pixels.
 - New: choose all mono tracks in a media file as one multichannel source, or keep the channels of a selected surround track. Route up to eight source channels with the cue matrix, with a stereo mix at the desk.
 - New: the **Colour** source (SOURCE > MADE BY DECKBOY) fills the picture with one colour. Set the colour with hue (0-360), saturation and brightness (0-100%), or from the colour picker: the palette, the screen, a hex value or a name. Each of the three can have an LFO. Remote: `FILL STATUS | HUE | SATURATION | BRIGHTNESS | SET <colour> | LFO`.
 - New: **still of this frame**. Right-click a video cue to keep the frame it is on as a PNG in a `Stills` folder beside the show. An image cue of that picture goes in after the video. The frame is the one on the playhead when the cue is on air or in the preview; otherwise it is the frame a TAKE opens on. The picture is read from the file at its full size, without the cue's effects. A reversed or bounced cue gives the frame that is on the screen. Remote: `STILL`.

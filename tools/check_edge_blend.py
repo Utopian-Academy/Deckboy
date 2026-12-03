@@ -188,6 +188,42 @@ def main():
             note("black lift leaves the overlap alone", abs(inside - inside0) < 0.01,
                  "%.3f -> %.3f" % (inside0, inside))
 
+        # -- STACK: the same seam one above the other, its overlap given as a
+        # share of the picture. Output 1 on top: its bottom rows and output
+        # 2's top rows show the same strip, and their light adds up to one.
+        db.send("VIDEO BLEND LIFT 0")
+        reply = db.send("VIDEO BLEND STACK 2 10%")
+        print("stack:", reply)
+        import re
+        m = re.search(r"overlap (\d+) px", reply)
+        note("STACK answers with its overlap in pixels", bool(m), reply)
+        if m:
+            ov = int(m.group(1))
+            time.sleep(1.0)
+            a, b = snap(1), snap(2)
+            if a and b:
+                w, h = a[0], a[1]
+                x0, x1 = w // 3, 2 * w // 3
+
+                def row(snap_, y):
+                    sw, sh, bpp, stride, px = snap_
+                    r = sh - 1 - y
+                    tot = sum(px[r * stride + x * bpp + c] for x in range(x0, x1) for c in range(3))
+                    return tot / (3 * (x1 - x0)) / 255.0
+
+                ref = row(a, h - ov - 2) ** GAMMA
+                worst = 0.0
+                for i in range(2, ov - 2, 4):
+                    total = row(a, h - ov + i) ** GAMMA + row(b, i) ** GAMMA
+                    worst = max(worst, abs(total / ref - 1.0))
+                note("STACK: the seam sums to one projector (within 3%)", worst <= 0.03, "worst %.1f%% off" % (worst * 100))
+                # 10% of the picture shared: s / (2 - s) = 0.10, s = 0.2 / 1.1
+                want = round(0.2 / 1.1 * h)
+                note("STACK n%: the shared strip is that share of the picture", abs(ov - want) <= 2, "%d px, want %d" % (ov, want))
+            else:
+                note("STACK: both outputs snapped", False, "no snapshot")
+        db.send("VIDEO BLEND PAIR 2 %d" % OVERLAP)
+
         # -- the show file keeps all three
         db.send("VIDEO BLEND GAMMA 2.4")
         db.send("VIDEO BLEND LIFT 3")
