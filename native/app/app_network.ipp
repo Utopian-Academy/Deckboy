@@ -3716,6 +3716,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "        VIDEO OUTPUT LAYERBLEND [<mode> | NEXT | LIST] - how the focused layer combines with what is under it\n"
         "        VIDEO OUTPUT LAYERWARP [OFF | <8 corner OFFSETS> | MODE linear/perspective] - map a layer onto a surface\n"
         "        WARP EDIT [ON|OFF] | WARP SELECT TL|TR|BR|BL|<col> <row> | WARP AT <x> <y> - place a warp point to the pixel\n"
+        "        WARP MOVE TL|TR|BR|BL <dx> <dy> - nudge a corner, in output pixels or n% of the picture\n"
         "        VIDEO BLEND L|R|T|B|ALL <0-49%> | RESET | CURVE PROJECTOR|LINEAR | GAMMA <1-3> | LIFT <0-20%>\n"
         "        VIDEO BLEND PAIR <output> <overlap px | n%> - this output left, <output> right, areas and blends set together\n"
         "        VIDEO BLEND STACK <output> <overlap px | n%> - the same, this output on top, <output> below\n"

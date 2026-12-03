@@ -10147,6 +10147,11 @@
         try {
           float dx = static_cast<float>(std::stod(parts[deltaIndex]));
           float dy = static_cast<float>(std::stod(parts[deltaIndex + 1]));
+          // "<n>%": a share of the output's own picture, for a controller
+          // that does not know the projector's pixels (a phone's drag).
+          const auto size = outputRenderSizeForOutput(project_.focusedOutputIndex);
+          if (!parts[deltaIndex].empty() && parts[deltaIndex].back() == '%') dx = dx / 100.0f * static_cast<float>(size.first);
+          if (!parts[deltaIndex + 1].empty() && parts[deltaIndex + 1].back() == '%') dy = dy / 100.0f * static_cast<float>(size.second);
           adjustFocusedDeckWarpCorner(corner, dx, dy);
         } catch (...) {
         }
