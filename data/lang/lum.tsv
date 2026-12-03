@@ -5929,3 +5929,9 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Dekapata pel seni ala piko vekaku go mi. Piko niro vekadeka, dekapata vahupo.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: peni x y kistiraku / RUNDOWN kistiraku
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: reta sov Taldora kaepata va esa kae vekadeka
+Keep source channels ({1})	Guri munga kanaku ({1})
+All mono tracks ({1} channels)	Ala unasono ranaku ({1} kanaku)
+MATRIX SET: source channel is out of range	MATRIX SET: munga kana bra ran
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: rana o kana dopa vapono
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: peni <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Piki sona rana, ala unasono ranaku, o munga kanaku go rana piko

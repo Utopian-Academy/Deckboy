@@ -7108,7 +7108,7 @@
       // Stereo in the patch: the monitor is the playlist's own sound,
       // whatever the patch spreads it across.
       SDL_AudioStream* monitor =
-        openMainAudioDevice(monitorWanted, monitorGot, openByPatch ? 2 : deck.audioOutputChannels, false);
+        openMainAudioDevice(monitorWanted, monitorGot, 2, false);
       if (monitor && monitorGot == monitorWanted) {
         deckboySetAudioPaused(monitor, false);   // see the extras above: paused, it was silent from v0.99.376
         runtime->monitorAudioStream = monitor;

@@ -5915,3 +5915,9 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	مێزەکە دەتوانێت هەرکام لە لیستەکانی لێدانی خۆیم بداتێ. یان شاشەیەکی ڕەش، ئەگەر دڵی سارد بێت.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: چاوەڕوانکراو: x y هەنگاو، یان RUNDOWN هەنگاو
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: لیستی ڕێکخستنی ڕیزبەندی بەرنامە لەسەر شاشە نییە
+Keep source channels ({1})	کەناڵەکانی سەرچاوە بهێڵەوە ({1})
+All mono tracks ({1} channels)	هەموو تراکە مۆنۆکان ({1} کەناڵ)
+MATRIX SET: source channel is out of range	MATRIX SET: کەناڵی سەرچاوە لە دەرەوەی مەودایە
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: تراک یان دۆخی کەناڵ بەردەست نییە
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: چاوەڕوانکراو: <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	تراکێکی دەنگ، هەموو تراکە مۆنۆکان، یان کەناڵەکانی سەرچاوەی تراکی هەڵبژێردراو هەڵبژێرە

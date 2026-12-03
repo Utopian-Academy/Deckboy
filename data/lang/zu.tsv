@@ -5902,3 +5902,9 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Ideski lingangipha noma yiluphi uhlu lwalo. Noma isikrini esimnyama, uma lizizwa libanda.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: kulindeleke x y izinyathelo, noma RUNDOWN izinyathelo
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: uhlu lwesakhiwo Uhlu lohlelo alukho esikrinini
+Keep source channels ({1})	Gcina iziteshi zomthombo ({1})
+All mono tracks ({1} channels)	Yonke imizila yeshaneli eyodwa (iziteshi {1})
+MATRIX SET: source channel is out of range	MATRIX SET: isiteshi somthombo singaphandle kobubanzi
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: umzila noma indlela yesiteshi akutholakali
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: kulindelwe <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Khetha umzila womsindo, yonke imizila yeshaneli eyodwa, noma iziteshi zomthombo zomzila okhethiwe

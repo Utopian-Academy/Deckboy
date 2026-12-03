@@ -5883,3 +5883,9 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	E mesa por duna mi cualkier di su playlistnan. Of un pantaya preto, si e ta sinti su mes friu.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: ta spera x y paso, of RUNDOWN paso
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: e lista di e distribucion Orden di show no ta riba pantaya
+Keep source channels ({1})	Mantene canalnan di fuente ({1})
+All mono tracks ({1} channels)	Tur pista di un canal ({1} canal)
+MATRIX SET: source channel is out of range	MATRIX SET: canal di fuente ta fo'i di rango
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: pista of modo di canal no disponibel
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: ta spera <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Cohe un pista di zonido, tur pista di un canal, of e canalnan di fuente di e pista scogi

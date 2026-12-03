@@ -5908,3 +5908,9 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Borðið getur gefið mér hvaða spilunarlista sinn sem er. Eða svartan skjá, ef það er í kuldalegu skapi.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: bjóst við x y þrepum, eða RUNDOWN þrepum
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: listinn í uppsetningunni Keyrsluröð er ekki á skjánum
+Keep source channels ({1})	Halda uppspretturásum ({1})
+All mono tracks ({1} channels)	Allar einrása hljóðrásir ({1} rásir)
+MATRIX SET: source channel is out of range	MATRIX SET: uppspretturás utan marka
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: ótiltæk hljóðrás eða rásahamur
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: vænst er <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Veldu hljóðrás, allar einrása hljóðrásir eða uppspretturásir valinnar hljóðrásar

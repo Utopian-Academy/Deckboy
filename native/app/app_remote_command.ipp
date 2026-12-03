@@ -981,15 +981,15 @@
 
       if (sub.empty()) {
         if (cue.audioMatrix.empty()) {
-          remoteCommandDetail_ = "off - stereo pair on outs " +
-            std::to_string(cue.audioOutputPair * 2 + 1) + "-" +
-            std::to_string(cue.audioOutputPair * 2 + 2);
+          remoteCommandDetail_ = "off - outs " +
+            std::to_string(cue.audioChannelMode ? 1 : cue.audioOutputPair * 2 + 1) + "-" +
+            std::to_string(cue.audioChannelMode ? cueAudioSourceCount(cue) : cue.audioOutputPair * 2 + 2);
           return;
         }
         std::ostringstream out;
         out << cue.audioMatrix.size() << " point(s)";
         for (const AudioCrosspoint& p : cue.audioMatrix) {
-          out << " | " << (p.source == 0 ? "L" : "R") << "->";
+          out << " | " << (cue.audioChannelMode ? std::to_string(p.source + 1) : (p.source == 0 ? "L" : "R")) << "->";
           if (p.output.empty()) {
             out << (p.dest + 1);
           } else {
@@ -1008,7 +1008,7 @@
       }
       if (sub == "CLEAR" || sub == "OFF") {
         clearCueMatrix();
-        remoteCommandDetail_ = "off - back to the output pair";
+        remoteCommandDetail_ = "off";
         return;
       }
       // MATRIX SET <src> <output name> [L|R] <0-100>: by name, on a playlist
@@ -1016,8 +1016,8 @@
       if (sub == "SET" && parts.size() >= 5 && !parts[3].empty() &&
           !std::isdigit(static_cast<unsigned char>(parts[3][0]))) {
         const int src = std::atoi(parts[2].c_str());
-        if (src < 1 || src > 2) {
-          failRemoteCommand("MATRIX SET: source is 1 (left) or 2 (right)");
+        if (src < 1 || src > cueAudioSourceCount(cue)) {
+          failRemoteCommand("MATRIX SET: source channel is out of range");
           return;
         }
         std::vector<std::string> nameParts(parts.begin() + 3, parts.end() - 1);
@@ -1050,7 +1050,7 @@
         }
         setCueMatrixGain(cue, src - 1, channel, static_cast<float>(pct / 100.0), name);
         refreshLiveCueAudioMatrix();
-        remoteCommandDetail_ = std::string(src == 1 ? "L" : "R") + "->" + name +
+        remoteCommandDetail_ = (cue.audioChannelMode ? std::to_string(src) : std::string(src == 1 ? "L" : "R")) + "->" + name +
                                (named->width >= 2 ? (channel == 0 ? " L " : " R ") : " ") +
                                std::to_string(static_cast<int>(std::lround(pct))) + "%";
         return;
@@ -1064,14 +1064,14 @@
           dest = std::stoi(parts[3]);
           pct = std::stod(parts[4]);
         } catch (...) {
-          failRemoteCommand("MATRIX SET: expected <source 1-2> <dest> <0-100>");
+          failRemoteCommand("MATRIX SET: expected <source 1-8> <dest> <0-100>");
           return;
         }
         // ONE-BASED ON THE WIRE, both of them, because that is how an operator
         // counts a channel and how every desk labels one. Refused rather than
         // clamped, the same rule MASTERVOL had to learn.
-        if (src < 1 || src > 2) {
-          failRemoteCommand("MATRIX SET: source is 1 (left) or 2 (right)");
+        if (src < 1 || src > cueAudioSourceCount(cue)) {
+          failRemoteCommand("MATRIX SET: source channel is out of range");
           return;
         }
         if (dest < 1 || dest > kMaxAudioOutputs) {
@@ -1084,7 +1084,7 @@
         }
         setCueMatrixGain(cue, src - 1, dest - 1, static_cast<float>(pct / 100.0));
         refreshLiveCueAudioMatrix();
-        remoteCommandDetail_ = std::string(src == 1 ? "L" : "R") + "->" +
+        remoteCommandDetail_ = (cue.audioChannelMode ? std::to_string(src) : std::string(src == 1 ? "L" : "R")) + "->" +
                                std::to_string(dest) + " " +
                                std::to_string(static_cast<int>(std::lround(pct))) + "%";
         return;
@@ -1263,20 +1263,16 @@
       }
       if (parts.size() > 1) {
         const std::string arg = toUpper(parts[1]);
-        const int count = std::max(1, cue->audioTrackCount);
-        const int want = arg == "NEXT" ? (cue->audioTrack + 1) % count : std::atoi(arg.c_str()) - 1;
-        if (want < 0 || want >= count) {
-          failRemoteCommand("AUDIOTRACK: this file has " + std::to_string(count) + " sound track" +
-                            (count == 1 ? "" : "s"));
-          return;
-        }
-        if (want != cue->audioTrack) {
-          cue->audioTrack = (want + count - 1) % count;   // cycle lands on want
-          cycleSelectedAudioTrack();
+        if (arg == "NEXT") cycleSelectedAudioTrack();
+        else {
+          const int mode = arg == "ALL" ? 1 : arg == "CHANNELS" ? 2 : 0;
+          const int track = mode ? cue->audioTrack : std::atoi(arg.c_str()) - 1;
+          if (!selectAudioTrackMode(track, mode)) {
+            failRemoteCommand("AUDIOTRACK: unavailable track or channel mode"); return;
+          }
         }
       }
-      remoteCommandDetail_ = std::to_string(cue->audioTrack + 1) + " of " +
-                             std::to_string(std::max(1, cue->audioTrackCount));
+      remoteCommandDetail_ = selectedAudioTrackLabel(*cue);
       return;
     }
     // MEDIAMTX                -> where it is and what it carries

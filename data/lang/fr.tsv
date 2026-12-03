@@ -5843,3 +5843,9 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	La régie peut me donner n'importe laquelle de ses listes. Ou un écran noir, si elle est d'humeur froide.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL : crans x y attendus, ou RUNDOWN crans
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN : la liste de la disposition Conducteur n'est pas à l'écran
+Keep source channels ({1})	Garder les canaux source ({1})
+All mono tracks ({1} channels)	Toutes les pistes mono ({1} canaux)
+MATRIX SET: source channel is out of range	MATRIX SET : canal source hors plage
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK : piste ou mode de canal indisponible
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET : attendu <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Choisir une piste son, toutes les pistes mono ou les canaux source de la piste choisie

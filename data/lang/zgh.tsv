@@ -5927,3 +5927,9 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	ⵜⵣⵎⵔ ⵜⴼⵉⵍⵓⵜ ⴰⴷ ⵉⵢⵉ ⵜⴼⴽ ⴽⵔⴰ ⵖ ⵜⴱⴷⴰⵔⵉⵏ ⵏⵏⵙ. ⵏⵖⴷ ⴰⴳⴷⵉⵍ ⴰⵙⴳⵏⵓ, ⵉⵖ ⵜⵙⵎⵎⴹ.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: ⵉⵜⵜⵓⵔⵊⴰ x y ⵉⵙⵓⵔⵉⴼⵏ, ⵏⵖⴷ RUNDOWN ⵉⵙⵓⵔⵉⴼⵏ
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: ⵜⴰⴱⴷⴰⵔⵜ ⵏ ⵓⵙⵔⵔⵙ ⴰⵙⵍⵙⵍ ⵓⵔ ⵜⵍⵍⵉ ⴼ ⵓⴳⴷⵉⵍ
+Keep source channels ({1})	ⵃⴹⵓ ⵉⴱⵓⴷⴰ ⵏ ⵓⵖⴱⴰⵍⵓ ({1})
+All mono tracks ({1} channels)	ⵉⴱⵔⵉⴷⵏ ⴰⴽⴽ ⵏ ⵢⴰⵏ ⵓⴱⴰⴷⵓ ({1} ⵏ ⵉⴱⵓⴷⴰ)
+MATRIX SET: source channel is out of range	MATRIX SET: ⴰⴱⴰⴷⵓ ⵏ ⵓⵖⴱⴰⵍⵓ ⴱⵕⵕⴰ ⵏ ⵓⵣⵉⵍⴰⵍ
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: ⴰⴱⵔⵉⴷ ⵏⵖ ⴰⵙⴽⴰⵔ ⵏ ⵓⴱⴰⴷⵓ ⵓⵔ ⵉⵍⵍⵉ
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: ⵉⵜⵜⵓⵔⴰⵊⴰ <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	ⵙⵜⵉ ⴰⴱⵔⵉⴷ ⵏ ⵉⵎⵙⵍⵉ, ⵉⴱⵔⵉⴷⵏ ⴰⴽⴽ ⵏ ⵢⴰⵏ ⵓⴱⴰⴷⵓ, ⵏⵖ ⵉⴱⵓⴷⴰ ⵏ ⵓⵖⴱⴰⵍⵓ ⵏ ⵓⴱⵔⵉⴷ ⵉⵜⵜⵓⵙⵜⴰⵢⵏ

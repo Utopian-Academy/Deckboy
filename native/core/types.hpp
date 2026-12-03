@@ -1981,6 +1981,8 @@ struct Cue {
   // before this), 1 the second -- a film with a commentary or a second
   // language. Out of range falls back to the first rather than going silent.
   int audioTrack = 0;
+  int audioChannelMode = 0;              // 0: legacy stereo, 1: all mono tracks, 2: selected channels
+  std::vector<int> audioStreamChannels;   // probe metadata, refreshed on track selection
   int audioTrackCount = 0;                 // sound tracks in the file (from ffprobe; 0 = not probed)
   int subtitleTrackCount = 0;              // subtitle tracks inside the file
   std::uintmax_t sizeBytes = 0;           // file size in bytes (from ffprobe, for display)

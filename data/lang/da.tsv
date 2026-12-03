@@ -5851,3 +5851,9 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Pulten kan give mig enhver af sine afspilningslister. Eller en sort skærm, hvis den er i det kolde hjørne.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: forventede x y hak eller RUNDOWN hak
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: listen i layoutet Køreplan er ikke på skærmen
+Keep source channels ({1})	Behold kildekanaler ({1})
+All mono tracks ({1} channels)	Alle monospor ({1} kanaler)
+MATRIX SET: source channel is out of range	MATRIX SET: kildekanal uden for område
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: utilgængeligt spor eller kanaltilstand
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: forventer <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Vælg et lydspor, alle monospor eller det valgte spors kildekanaler

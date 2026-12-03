@@ -5878,3 +5878,9 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Hiki i ka papa ke hāʻawi mai i kekahi o kāna mau papa helu. A i ʻole he papakaumaka ʻeleʻele, inā anuanu kona naʻau.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: pono x y ʻoki, a i ʻole RUNDOWN ʻoki
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: ʻaʻole ma ka papakaumaka ka papa helu o ka hoʻonohonoho Papa holo
+Keep source channels ({1})	Mālama i nā kahawai kumu ({1})
+All mono tracks ({1} channels)	Nā meheu leo hoʻokahi a pau ({1} kahawai)
+MATRIX SET: source channel is out of range	MATRIX SET: ma waho o ka laulā ke kahawai kumu
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: ʻaʻole loaʻa ka meheu a i ʻole ke ʻano kahawai
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: e hoʻokomo i <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	E koho i kekahi meheu leo, i nā meheu leo hoʻokahi a pau, a i ʻole i nā kahawai kumu o ka meheu i koho ʻia

@@ -1291,6 +1291,8 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
         // vs + 233-237: the subtitles' look (size, place, from the edge, style, colour)
         << '\t' << cue.subtitleSize << '\t' << cue.subtitlePlace << '\t' << cue.subtitleEdge
         << '\t' << cue.subtitleStyle << '\t' << cue.subtitleColour
+        // vs + 238: opt-in discrete audio; absent in old shows means stereo
+        << '\t' << cue.audioChannelMode
         << '\n';
   };
   for (size_t deckIndex = 0; deckIndex < project.decks.size(); ++deckIndex) {
@@ -3417,6 +3419,9 @@ Project loadProject(const fs::path& projectFile,
           cue.subtitleEdge = std::clamp(safeDouble(fields, vs + 235, 0.06), 0.0, 0.45);
           cue.subtitleStyle = std::clamp(safeInt(fields, vs + 236, 0), 0, 2);
           cue.subtitleColour = std::clamp(safeInt(fields, vs + 237, 0xFFFFFF), 0, 0xFFFFFF);
+        }
+        if (fields.size() >= static_cast<std::size_t>(vs + 239)) {
+          cue.audioChannelMode = std::clamp(safeInt(fields, vs + 238, 0), 0, 2);
         }
       }
       // A MASTER CUE HAS NO PATH, and this gate would have dropped it on load

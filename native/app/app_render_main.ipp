@@ -4510,12 +4510,11 @@
                        QuickAction::ToggleCueAudio, QuickAction::ToggleCueAudio, true,
                        selectedCue->audioEnabled, "Toggle cue audio track for this cue");
           ay += kInspectorRowStep;
-          if (selectedCue->audioTrackCount > 1) {
+          if (selectedCue->audioTrackCount > 0) {
             drawChoiceRow(ay, "track",
-                          std::to_string(selectedCue->audioTrack + 1) + " of " +
-                            std::to_string(selectedCue->audioTrackCount),
+                          selectedAudioTrackLabel(*selectedCue),
                           QuickAction::AudioTrackCycle,
-                          "Which of the file's sound tracks plays: a second language, a commentary");
+                          "Choose a sound track, all mono tracks, or the selected track's source channels");
             ay += kInspectorRowStep;
           }
           // A SELECTION OF MANY SAYS SO. The rows draw the primary cue, and
@@ -4552,7 +4551,7 @@
                        QuickAction::ToggleCueMono, QuickAction::ToggleCueMono, true,
                        selectedCue->audioMono, "Downmix this cue to mono (mono sources / mono PA)");
           ay += kInspectorRowStep;
-          if (focusedDeck().audioOutputChannels > 2) {
+          if (focusedDeck().audioOutputChannels > 2 && !selectedCue->audioChannelMode) {
             std::string outsLabel = std::to_string(selectedCue->audioOutputPair * 2 + 1)
               + "-" + std::to_string(selectedCue->audioOutputPair * 2 + 2);
             drawQuickRow(ay, "outs", QuickAction::AudioOutPairDec, outsLabel,
@@ -7263,10 +7262,10 @@
                           "open the matrix by name, starting from exactly that");
           } else {
             drawChoiceRow(mxY, "routing", std::string("outs ") +
-                           std::to_string(selectedCue->audioOutputPair * 2 + 1) + "-" +
-                           std::to_string(selectedCue->audioOutputPair * 2 + 2),
+                           std::to_string(selectedCue->audioChannelMode ? 1 : selectedCue->audioOutputPair * 2 + 1) + "-" +
+                           std::to_string(selectedCue->audioChannelMode ? cueAudioSourceCount(*selectedCue) : selectedCue->audioOutputPair * 2 + 2),
                         QuickAction::MatrixSeed,
-                        "A plain stereo pair. Click to open the matrix, starting "
+                        "Click to open the matrix, starting "
                          "from exactly this routing");
           }
           mxY += kInspectorRowStep;
@@ -7323,10 +7322,10 @@
           }
           mxY += lineH + uiScaled(2);
 
-          for (int s = 0; s < kMatrixSources; ++s) {
+          for (int s = 0; s < cueAudioSourceCount(*selectedCue); ++s) {
             drawCenteredTextSafe(controlRenderer_, fontSmall_,
                                  SDL_Rect {inset, mxY, labelW, cellH},
-                                 s == 0 ? "L" : "R", pal.fg);
+                                 selectedCue->audioChannelMode ? std::to_string(s + 1) : (s == 0 ? "L" : "R"), pal.fg);
             for (int d = 0; d < outs; ++d) {
               const SDL_Rect box {inset + labelW + d * step, mxY, cell, cellH};
               const MatrixNamedColumn* column = byName ? &named[static_cast<std::size_t>(d)] : nullptr;

@@ -5916,3 +5916,9 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	데스크는 자기 재생 목록 중 무엇이든 저에게 줄 수 있어요. 기분이 차가우면 검정 화면을 주고요.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: x y 눈금 또는 RUNDOWN 눈금이 필요해요
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: 런다운 레이아웃의 목록이 화면에 없음
+Keep source channels ({1})	소스 채널 유지 ({1})
+All mono tracks ({1} channels)	모든 모노 트랙 ({1}채널)
+MATRIX SET: source channel is out of range	MATRIX SET: 소스 채널이 범위를 벗어남
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: 사용할 수 없는 트랙 또는 채널 모드
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: 필요한 형식: <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	사운드 트랙, 모든 모노 트랙 또는 선택한 트랙의 소스 채널 선택

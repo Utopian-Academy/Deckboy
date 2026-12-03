@@ -403,6 +403,7 @@ std::optional<Cue> probeCue(const fs::path& mediaPath) {
       }
     } else if (key == "channels" && lastCodecType == "audio") {
       cue.audioChannels = std::max(0, std::atoi(value.c_str()));
+      cue.audioStreamChannels.push_back(cue.audioChannels);
     } else if (key == "sample_rate" && lastCodecType == "audio") {
       cue.audioSampleRate = std::max(0, std::atoi(value.c_str()));
     } else if (key == "nb_frames" && lastCodecType == "video") {

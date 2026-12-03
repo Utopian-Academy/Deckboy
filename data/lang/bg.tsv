@@ -5914,3 +5914,9 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Пултът може да ми даде всеки от своите списъци. Или черен екран, ако е в студено настроение.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: очаква се x y стъпки или RUNDOWN стъпки
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: списъкът на подредбата Сценарий не е на екрана
+Keep source channels ({1})	Запази каналите на източника ({1})
+All mono tracks ({1} channels)	Всички моно писти ({1} канала)
+MATRIX SET: source channel is out of range	MATRIX SET: каналът на източника е извън обхват
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: недостъпна писта или режим на канал
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: очаква се <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Избери звукова писта, всички моно писти или каналите на източника на избраната писта

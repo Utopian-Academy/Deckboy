@@ -5899,3 +5899,9 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	ໂຕະສົ່ງ playlist ໃດກໍໄດ້ຂອງມັນໃຫ້ຂ້ອຍໄດ້. ຫຼືໜ້າຈໍດຳ, ຖ້າມັນໃຈເຢັນຊາ.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: ຕ້ອງໃສ່ x y ຂັ້ນ, ຫຼື RUNDOWN ຂັ້ນ
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: ລາຍການຂອງການຈັດວາງລຳດັບລາຍການບໍ່ຢູ່ເທິງໜ້າຈໍ
+Keep source channels ({1})	ຮັກສາຊ່ອງແຫຼ່ງ ({1})
+All mono tracks ({1} channels)	ແທຣັກສຽງຊ່ອງດຽວທັງໝົດ ({1} ຊ່ອງ)
+MATRIX SET: source channel is out of range	MATRIX SET: ຊ່ອງແຫຼ່ງນອກຂອບເຂດ
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: ແທຣັກ ຫຼື ໂໝດຊ່ອງບໍ່ພ້ອມໃຊ້
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: ຕ້ອງເປັນ <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	ເລືອກແທຣັກສຽງ, ແທຣັກສຽງຊ່ອງດຽວທັງໝົດ ຫຼື ຊ່ອງແຫຼ່ງຂອງແທຣັກທີ່ເລືອກ

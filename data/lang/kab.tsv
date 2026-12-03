@@ -5899,3 +5899,9 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Ṭṭabla tezmer ad iyi-d-tefk yal yiwet seg tebdarin-is. Neɣ agdil aberkan, ma tḥus s usemmiḍ.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: ttwarǧan x y isurifen, neɣ RUNDOWN isurifen
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: tabdart n tɣessa Tabdart n uskan ulac-itt ɣef ugdil
+Keep source channels ({1})	Eǧǧ ibaduten n uɣbalu ({1})
+All mono tracks ({1} channels)	Akk ibriden n yiwen ubadu ({1} ibaduten)
+MATRIX SET: source channel is out of range	MATRIX SET: abadu n uɣbalu berra n uzilal
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: abrid neɣ askar n ubadu ulac-it
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: yettṛaǧǧu <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Fren abrid n yimesli, akk ibriden n yiwen ubadu, neɣ ibaduten n uɣbalu n ubrid yettwafernen

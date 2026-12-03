@@ -5908,3 +5908,9 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Mase dikare her yek ji lîsteyên lêxistinê yên xwe bide min. An ekraneke reş, heke dilê wê sar be.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: x y gav, an RUNDOWN gav dihat hêvîkirin
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: lîsteya rêkxistina Rêzname ne li ser ekranê ye
+Keep source channels ({1})	Kanalên çavkaniyê biparêze ({1})
+All mono tracks ({1} channels)	Hemû şopên mono deng ({1} kanal)
+MATRIX SET: source channel is out of range	MATRIX SET: kanala çavkaniyê derveyî navberê ye
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: şop an moda kanalê ne berdest e
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: Forma bendewar: <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Şopeke dengê, hemû şopên mono deng an kanalên çavkaniyê yên şopa hilbijartî hilbijêre

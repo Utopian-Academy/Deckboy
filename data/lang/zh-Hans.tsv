@@ -5912,3 +5912,9 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	控台可以把它的任意播放列表给我。或者给个黑屏幕，如果它心情冷淡。
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL：应输入 x y 格数，或 RUNDOWN 格数
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN：串联单布局的列表不在屏幕上
+Keep source channels ({1})	保留源声道（{1}）
+All mono tracks ({1} channels)	全部单声道音轨（{1} 个声道）
+MATRIX SET: source channel is out of range	MATRIX SET: 源声道超出范围
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK：音轨或声道模式不可用
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: 所需格式：<source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	选择一条音轨、全部单声道音轨，或所选音轨的源声道

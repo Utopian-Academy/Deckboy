@@ -291,7 +291,7 @@ std::vector<AudioCrosspoint> parseAudioMatrix(const std::string& text) {
     }
     // Clamped on the way IN, so a hand-edited or corrupted show cannot put a
     // gain of 900 on the audio thread.
-    if (p.source < 0 || p.source > 1 || p.dest < 0 || p.dest >= kMaxAudioOutputs) continue;
+    if (p.source < 0 || p.source >= 8 || p.dest < 0 || p.dest >= kMaxAudioOutputs) continue;
     p.gain = p.gain < 0.0f ? 0.0f : (p.gain > 4.0f ? 4.0f : p.gain);
     if (p.gain <= 0.0f) continue;
     out.push_back(p);

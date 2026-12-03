@@ -43,6 +43,7 @@ void deckboy::engine::DrmPrimeImporterDeleter::operator()(DrmPrimeImporter* impo
 #endif
 
 #include "core/sdl_compat.hpp"
+#include "core/media_probe.hpp"
 #include <SDL3_ttf/SDL_ttf.h>
 #include "core/code_source.hpp"
 #include "core/critter_card.hpp"
@@ -5679,7 +5680,7 @@ void MediaEngine::syncAudioFadeParams() {
   audioCuePan_.store(cue ? std::clamp(cue->audioPan, -1.0f, 1.0f) : 0.0f,
                      std::memory_order_relaxed);
   audioCueMono_.store(cue != nullptr && cue->audioMono, std::memory_order_relaxed);
-  audioCuePairOffset_.store(cue ? std::clamp(cue->audioOutputPair, 0, 7) : 0,
+  audioCuePairOffset_.store(cue && !cue->audioChannelMode ? std::clamp(cue->audioOutputPair, 0, 7) : 0,
                             std::memory_order_relaxed);
   micChannel_.store(cue ? static_cast<int>(cue->micChannel) : 0, std::memory_order_relaxed);
   // AND THE MATRIX, from the same place and at the same moment as everything
@@ -6045,6 +6046,7 @@ void MediaEngine::refreshAudioEffectStack() {
   if (shapeChanged) {
     audioEffectState_.slots.assign(audioEffectsActive_.size(),
                                    deckboy::audiofx::AudioEffectSlotState {});
+    for (auto& state : discreteEffectState_) state.clear();
   }
 }
 
@@ -7525,6 +7527,8 @@ void MediaEngine::clearAudio() {
   // transient the previous one ended on.
   limiterGain_ = 1.0;
   limiterTruePeak_ = {};
+  discreteTruePeak_ = {};
+  for (auto& state : discreteEffectState_) state.clear();
   // And empty the effect tails for the same reason -- the previous cue's delay
   // repeats arriving over the top of the next one is worse than no delay.
   audioEffectState_.clear();
@@ -8226,49 +8230,76 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
     // Live streams have no deterministic mapping from queued samples to cue
     // position — leave the wall clock in charge for them.
     audioClockValid_ = !isLiveStream;
-    std::vector<std::string> audioArgs = {
-      "ffmpeg", "-hide_banner", "-loglevel", "error"
-    };
-    if (!isLiveStream) {
+    int sourceChannels = 2;
+    std::vector<deckboy::core::media::AudioStreamInfo> streams;
+    if (cue.audioChannelMode) {
+      const auto info = deckboy::core::media::probeAudioStreams(mediaPath);
+      if (!info || info->empty()) {
+        latchAudioStartFailure("cannot read discrete audio streams"); return;
+      }
+      streams = *info;
+      if (cue.audioChannelMode == 1) {
+        if (streams.size() > 8 || !std::all_of(streams.begin(), streams.end(),
+              [](const auto& stream) { return stream.channels == 1; })) {
+          latchAudioStartFailure("all mono tracks requires 1 to 8 mono streams"); return;
+        }
+        sourceChannels = static_cast<int>(streams.size());
+      } else {
+        if (cue.audioTrack < 0 || cue.audioTrack >= static_cast<int>(streams.size())) {
+          latchAudioStartFailure("selected audio stream is unavailable"); return;
+        }
+        sourceChannels = streams[cue.audioTrack].channels;
+        if (sourceChannels < 1 || sourceChannels > 8) {
+          latchAudioStartFailure("discrete audio supports 1 to 8 channels"); return;
+        }
+      }
+    }
+    std::vector<std::string> audioArgs = {"ffmpeg", "-hide_banner", "-loglevel", "error"};
+    if (cue.audioChannelMode == 1) {
+      audioArgs.insert(audioArgs.end(), {"-copyts", "-start_at_zero"});
+    } else if (!isLiveStream) {
       audioArgs.insert(audioArgs.end(), {"-ss", std::to_string(mediaStartSeconds)});
     }
-    if (isNdiSource) {
-      std::string ndiName = mediaPath.substr(6);
-      audioArgs.insert(audioArgs.end(), {"-f", "libndi_newtek", "-i", ndiName, "-vn"});
+    if (isNdiSource) audioArgs.insert(audioArgs.end(), {"-f", "libndi_newtek"});
+    audioArgs.insert(audioArgs.end(), {"-i", isNdiSource ? mediaPath.substr(6) : mediaPath, "-vn"});
+    std::string tempo;
+    double remaining = speed;
+    while (remaining < 0.5) { tempo += ",atempo=0.5"; remaining /= 0.5; }
+    while (remaining > 2.0) { tempo += ",atempo=2.0"; remaining /= 2.0; }
+    if (std::abs(remaining - 1.0) > 0.00001) tempo += ",atempo=" + std::to_string(remaining);
+    if (cue.audioChannelMode == 1) {
+      const char* layouts[] = {"", "mono", "stereo", "2.1", "4.0", "5.0", "5.1", "6.1", "7.1"};
+      const std::vector<std::vector<std::string>> lanes = {{}, {"FC"}, {"FL","FR"},
+        {"FL","FR","LFE"}, {"FL","FR","FC","BC"}, {"FL","FR","FC","BL","BR"},
+        {"FL","FR","FC","LFE","BL","BR"}, {"FL","FR","FC","LFE","BC","SL","SR"},
+        {"FL","FR","FC","LFE","BL","BR","SL","SR"}};
+      double end = cue.duration;
+      for (const auto& stream : streams) end = std::max(end, stream.startSeconds + stream.durationSeconds);
+      std::string graph;
+      for (int c = 0; c < sourceChannels; ++c) {
+        graph += "[0:a:" + std::to_string(c) + "]aresample=" + std::to_string(audioRate_)
+          + ":async=1:first_pts=0,apad=whole_dur=" + std::to_string(end)
+          + ",atrim=start=" + std::to_string(mediaStartSeconds) + ":end=" + std::to_string(end)
+          + ",asetpts=PTS-STARTPTS,asetnsamples=n=1024:p=1[a" + std::to_string(c) + "];";
+      }
+      for (int c = 0; c < sourceChannels; ++c) graph += "[a" + std::to_string(c) + "]";
+      graph += "join=inputs=" + std::to_string(sourceChannels) + ":channel_layout=" + layouts[sourceChannels] + ":map=";
+      for (int c = 0; c < sourceChannels; ++c)
+        graph += (c ? "|" : "") + std::to_string(c) + ".0-" + lanes[sourceChannels][c];
+      graph += ",atrim=duration=" + std::to_string(std::max(0.0, end - mediaStartSeconds)) + tempo + "[out]";
+      audioArgs.insert(audioArgs.end(), {"-filter_complex", graph, "-map", "[out]"});
     } else {
-      audioArgs.insert(audioArgs.end(), {"-i", mediaPath, "-vn"});
-      if (activeCue_ && activeCue_->audioTrack > 0) {
-        audioArgs.insert(audioArgs.end(), {"-map", "0:a:" + std::to_string(activeCue_->audioTrack) + "?"});
-      }
+      audioArgs.insert(audioArgs.end(), {"-map", "0:a:" + std::to_string(cue.audioTrack) + "?"});
+      if (!tempo.empty()) audioArgs.insert(audioArgs.end(), {"-af", tempo.substr(1)});
     }
-    if (std::abs(speed - 1.0) > 0.01) {
-      std::string atempoChain;
-      double remaining = speed;
-      while (remaining < 0.5 - 0.001) {
-        atempoChain += (atempoChain.empty() ? "" : ",") + std::string("atempo=0.5");
-        remaining /= 0.5;
-      }
-      while (remaining > 2.0 + 0.001) {
-        atempoChain += (atempoChain.empty() ? "" : ",") + std::string("atempo=2.0");
-        remaining /= 2.0;
-      }
-      {
-        std::ostringstream ss;
-        ss << std::fixed << std::setprecision(4) << remaining;
-        atempoChain += (atempoChain.empty() ? std::string("") : std::string(",")) + "atempo=" + ss.str();
-      }
-      audioArgs.push_back("-af");
-      audioArgs.push_back(atempoChain);
-    }
-    audioArgs.insert(audioArgs.end(), {
-      "-f", "s16le", "-acodec", "pcm_s16le", "-ac", "2",
-      "-ar", std::to_string(audioRate_), "pipe:1"
-    });
+    audioArgs.insert(audioArgs.end(), {"-f", "s16le", "-acodec", "pcm_s16le", "-ac",
+      std::to_string(sourceChannels), "-ar", std::to_string(audioRate_), "pipe:1"});
     if (spawnPipeProcess(audioProcess_, audioArgs)) {
       int audioFd = audioProcess_.readFd;
-      audioThread_ = std::thread([this, cueStartSeconds, audioFd]() {
+      audioThread_ = std::thread([this, cueStartSeconds, audioFd, sourceChannels]() {
         deckboyReleaseSdlStateAtThreadExit();
-        std::vector<std::uint8_t> buffer(8192);
+        std::vector<std::uint8_t> buffer(8192 * sourceChannels);
+        std::size_t carried = 0;
         double audioTime = cueStartSeconds;
         while (!decoderStop_.load()) {
           // Backpressure: ~120 ms queued (5760 frames), whatever the stream's
@@ -8278,22 +8309,19 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
             continue;
           }
 
-          int bytesRead = readSome(audioFd, buffer.data(), buffer.size());
+          int bytesRead = readSome(audioFd, buffer.data() + carried, buffer.size() - carried);
           if (bytesRead <= 0) {
             break;
           }
-          // Align to s16le sample boundary: a stray trailing byte from a short
-          // read would size `scaled` too small for the subsequent memcpy and
-          // overflow by one byte. Drop the stray byte rather than paper over
-          // it — the decoder pipe will deliver it on the next iteration.
-          size_t alignedBytes = static_cast<size_t>(bytesRead) & ~size_t{1};
-          if (alignedBytes == 0) {
-            continue;
-          }
+          const std::size_t total = carried + static_cast<std::size_t>(bytesRead);
+          const std::size_t frameBytes = sourceChannels * sizeof(std::int16_t);
+          const std::size_t alignedBytes = total - total % frameBytes;
 
           std::vector<std::int16_t> scaled(alignedBytes / sizeof(std::int16_t));
           std::memcpy(scaled.data(), buffer.data(), alignedBytes);
-          applyGainAndQueueAudio(scaled, audioTime);
+          applyGainAndQueueAudio(scaled, audioTime, sourceChannels);
+          carried = total - alignedBytes;
+          if (carried) std::memmove(buffer.data(), buffer.data() + alignedBytes, carried);
         }
       });
     }
@@ -8363,7 +8391,7 @@ void MediaEngine::noteProgrammeAudio(const std::int16_t* stereo, std::size_t fra
   programLevel_.store(static_cast<float>(programLevelState_), std::memory_order_relaxed);
 }
 
-void MediaEngine::applyGainAndQueueAudio(std::vector<std::int16_t>& scaled, double& audioTime) {
+void MediaEngine::applyGainAndQueueAudio(std::vector<std::int16_t>& scaled, double& audioTime, int channels) {
   const double cueGain = audioCueGain_.load(std::memory_order_relaxed);
   const double pan = static_cast<double>(audioCuePan_.load(std::memory_order_relaxed));
   const bool mono = audioCueMono_.load(std::memory_order_relaxed);
@@ -8374,9 +8402,9 @@ void MediaEngine::applyGainAndQueueAudio(std::vector<std::int16_t>& scaled, doub
     return static_cast<std::int16_t>(std::clamp(
       static_cast<int>(std::lround(v)), -32768, 32767));
   };
-  const std::size_t frames = scaled.size() / 2;
+  const std::size_t frames = scaled.size() / channels;
   const double chunkStartTime = audioTime;   // the gain loop advances audioTime
-  limiterScratch_.resize(frames * 2);
+  limiterScratch_.resize(frames * channels);
   limiterFramePeak_.resize(frames);
   // An outgoing tail's fade (beginTailFade), 1 on every other engine. Taken at
   // both ends of the chunk and drawn as a line between them per frame, so a
@@ -8390,7 +8418,7 @@ void MediaEngine::applyGainAndQueueAudio(std::vector<std::int16_t>& scaled, doub
   // peak the limiter needs. Quantising here (as this loop used to) would throw
   // away the overshoot the limiter exists to catch.
   for (std::size_t f = 0; f < frames; ++f) {
-    const std::size_t index = f * 2;
+    const std::size_t index = f * channels;
     const double tail = frames > 1
       ? tailFrom + (tailTo - tailFrom) * static_cast<double>(f) / static_cast<double>(frames - 1)
       : tailTo;
@@ -8399,16 +8427,17 @@ void MediaEngine::applyGainAndQueueAudio(std::vector<std::int16_t>& scaled, doub
                 * cueGain
                 * audioFadeGainAt(audioTime)
                 * tail;
-    double left = static_cast<double>(scaled[index]);
-    double right = static_cast<double>(scaled[index + 1]);
+    double mean = 0.0;
     if (mono) {
-      left = right = (left + right) * 0.5;
+      for (int c = 0; c < channels; ++c) mean += scaled[index + c];
+      mean /= channels;
     }
-    left *= gain * panL;
-    right *= gain * panR;
-    limiterScratch_[index] = left;
-    limiterScratch_[index + 1] = right;
-    limiterFramePeak_[f] = std::max(std::fabs(left), std::fabs(right));
+    limiterFramePeak_[f] = 0.0;
+    for (int c = 0; c < channels; ++c) {
+      const double value = (mono ? mean : scaled[index + c]) * gain * (c % 2 ? panR : panL);
+      limiterScratch_[index + c] = value;
+      limiterFramePeak_[f] = std::max(limiterFramePeak_[f], std::fabs(value));
+    }
     audioTime += 1.0 / static_cast<double>(audioRate_);
   }
   // Stage 1b: the cue's effect chain, on the gained float scratch. HERE, and
@@ -8456,8 +8485,25 @@ void MediaEngine::applyGainAndQueueAudio(std::vector<std::int16_t>& scaled, doub
     // without one, and a plugin slot there passes the audio straight through.
     audioPluginHost_.engine = this;
     ctx.host = &audioPluginHost_;
-    deckboy::audiofx::applyAudioEffectStack(limiterScratch_, audioEffectsActive_,
-                                            audioEffectState_, ctx);
+    if (channels == 2) {
+      deckboy::audiofx::applyAudioEffectStack(limiterScratch_, audioEffectsActive_, audioEffectState_, ctx);
+    } else {
+      // Existing effects are stereo processors. Each adjacent source pair has
+      // independent history; an odd final channel is duplicated only inside its processor.
+      std::vector<double> pair(frames * 2);
+      for (int c = 0; c < channels; c += 2) {
+        for (std::size_t f = 0; f < frames; ++f) {
+          pair[f * 2] = limiterScratch_[f * channels + c];
+          pair[f * 2 + 1] = limiterScratch_[f * channels + std::min(c + 1, channels - 1)];
+        }
+        auto& state = c == 0 ? audioEffectState_ : discreteEffectState_[c / 2 - 1];
+        deckboy::audiofx::applyAudioEffectStack(pair, audioEffectsActive_, state, ctx);
+        for (std::size_t f = 0; f < frames; ++f) {
+          limiterScratch_[f * channels + c] = pair[f * 2];
+          if (c + 1 < channels) limiterScratch_[f * channels + c + 1] = pair[f * 2 + 1];
+        }
+      }
+    }
     // A NON-FINITE SAMPLE MUST NEVER REACH THE QUANTISER. clip() rounds with
     // std::lround, whose result for NaN is unspecified -- on Windows' 32-bit
     // long it is typically INT_MIN, which the clamp turns into -32768: a
@@ -8468,33 +8514,35 @@ void MediaEngine::applyGainAndQueueAudio(std::vector<std::int16_t>& scaled, doub
     // costs one ~40ms dropout instead of a thump through a PA.
     {
       bool finite = true;
-      for (std::size_t i = 0; i < frames * 2 && finite; ++i) {
+      for (std::size_t i = 0; i < frames * channels && finite; ++i) {
         finite = std::isfinite(limiterScratch_[i]);
       }
       if (!finite) {
         std::fill(limiterScratch_.begin(),
-                  limiterScratch_.begin() + static_cast<std::ptrdiff_t>(frames * 2),
+                  limiterScratch_.begin() + static_cast<std::ptrdiff_t>(frames * channels),
                   0.0);
         audioEffectState_.clear();   // resets slots in place; no allocation here
+        for (auto& state : discreteEffectState_) state.clear();
       }
     }
     // The peaks the gain stage measured describe the samples BEFORE the chain.
     // Feeding those to the limiter would leave it guarding a waveform that no
     // longer exists.
     for (std::size_t f = 0; f < frames; ++f) {
-      limiterFramePeak_[f] = std::max(std::fabs(limiterScratch_[f * 2]),
-                                      std::fabs(limiterScratch_[f * 2 + 1]));
+      limiterFramePeak_[f] = 0.0;
+      for (int c = 0; c < channels; ++c)
+        limiterFramePeak_[f] = std::max(limiterFramePeak_[f], std::fabs(limiterScratch_[f * channels + c]));
     }
   }
   // Stage 2: hold the peaks under the ceiling by reducing gain, not by
   // truncating the waveform.
-  applyPeakLimiter();
+  applyPeakLimiter(channels);
   // Stage 3: quantise. The hard clamp stays as the last-resort safety net —
   // the limiter should mean it never actually binds.
-  for (std::size_t i = 0; i < frames * 2; ++i) {
+  for (std::size_t i = 0; i < frames * channels; ++i) {
     scaled[i] = clip(limiterScratch_[i]);
   }
-  queueDelayedAudio(scaled);
+  queueDelayedAudio(scaled, channels);
 }
 
 // ── Peak limiter (v0.81.5) ──────────────────────────────────────────────────
@@ -8512,7 +8560,7 @@ void MediaEngine::applyGainAndQueueAudio(std::vector<std::int16_t>& scaled, doub
 // the exponential attack is what the −1 dBFS ceiling (rather than 0) absorbs.
 //
 // Operates on limiterScratch_/limiterFramePeak_, filled by the gain stage.
-void MediaEngine::applyPeakLimiter() {
+void MediaEngine::applyPeakLimiter(int channels) {
   constexpr int kLookaheadFrames = 72;         // 1.5 ms @ 48 kHz
   constexpr double kAttackFrames = 24.0;       // ~0.5 ms time constant
   constexpr double kReleaseFrames = 7200.0;    // 150 ms
@@ -8526,7 +8574,12 @@ void MediaEngine::applyPeakLimiter() {
   // The FIR peak is delayed by six input samples. Assign it to the samples
   // that contributed to it so the existing lookahead sees inter-sample peaks.
   for (std::size_t f = 0; f < frames; ++f) {
-    const double peak = limiterTruePeak_.push(limiterScratch_[f * 2], limiterScratch_[f * 2 + 1]);
+    double peak = 0.0;
+    for (int c = 0; c < channels; c += 2) {
+      auto& meter = c == 0 ? limiterTruePeak_ : discreteTruePeak_[c / 2 - 1];
+      peak = std::max(peak, meter.push(limiterScratch_[f * channels + c],
+        limiterScratch_[f * channels + std::min(c + 1, channels - 1)]));
+    }
     const std::size_t first = f > 11 ? f - 11 : 0;
     for (std::size_t at = first; at <= f; ++at)
       limiterFramePeak_[at] = std::max(limiterFramePeak_[at], peak);
@@ -8561,8 +8614,7 @@ void MediaEngine::applyPeakLimiter() {
     const double coef = target < limiterGain_ ? attackCoef : releaseCoef;
     limiterGain_ += (target - limiterGain_) * coef;
     limiterGain_ = std::min(limiterGain_, target);
-    limiterScratch_[f * 2] *= limiterGain_;
-    limiterScratch_[f * 2 + 1] *= limiterGain_;
+    for (int c = 0; c < channels; ++c) limiterScratch_[f * channels + c] *= limiterGain_;
   }
 }
 
@@ -8632,14 +8684,31 @@ bool MediaEngine::copyScopeSamples(std::vector<std::int16_t>& left,
   return true;
 }
 
-void MediaEngine::queueDelayedAudio(std::vector<std::int16_t>& samples) {
+static std::vector<std::int16_t> audioStereoMix(const std::vector<std::int16_t>& samples, int channels) {
+  if (channels == 2) return samples;
+  const std::size_t frames = samples.size() / channels;
+  std::vector<std::int16_t> stereo(frames * 2);
+  for (std::size_t f = 0; f < frames; ++f) {
+    for (int side = 0; side < 2; ++side) {
+      int sum = 0, count = 0;
+      for (int c = channels == 1 ? 0 : side; c < channels; c += 2) {
+        sum += samples[f * channels + c]; ++count;
+      }
+      stereo[f * 2 + side] = static_cast<std::int16_t>(sum / std::max(1, count));
+    }
+  }
+  return stereo;
+}
+
+void MediaEngine::queueDelayedAudio(std::vector<std::int16_t>& samples, int channels) {
   // WHAT THE PICTURE FOLLOWS, published here for the same reason the frame
   // counter is: every producer that uses the delay line passes through this
   // one function. The pocket test card generates its own samples and would
   // otherwise drive neither audioprint nor an Audio LFO, exactly as the tone
   // cue did. The tone generator bypasses the delay line deliberately (it
   // addresses device channels itself) and calls this directly.
-  noteProgrammeAudio(samples.data(), samples.size() / 2);
+  const auto mix = audioStereoMix(samples, channels);
+  noteProgrammeAudio(mix.data(), mix.size() / 2);
   // The A/V master clock counts frames at PROCESS time, before the delay
   // line: video must anchor to the undelayed timeline so the configured
   // audio delay produces a real skew at the device (audio late vs video)
@@ -8654,39 +8723,40 @@ void MediaEngine::queueDelayedAudio(std::vector<std::int16_t>& samples) {
   // came out of the speakers and was missing from every recording of it --
   // MEASURED, a ten-second take of the card whose audio track was digital
   // silence end to end.
-  audioFramesQueued_.fetch_add(samples.size() / 2, std::memory_order_relaxed);
+  audioFramesQueued_.fetch_add(samples.size() / channels, std::memory_order_relaxed);
   // Frames per millisecond at the running rate, not a hardcoded 48. A 200ms
   // delay would have been 90ms at 96k and 217ms at 44.1k.
   const std::size_t framesPerMs = static_cast<std::size_t>(audioRate_) / 1000u;
   const std::size_t holdValues =
     static_cast<std::size_t>(audioDelayMs_.load(std::memory_order_relaxed)) *
-    framesPerMs * 2u;
+    framesPerMs * channels;
   if (holdValues == 0 && audioDelayFifo_.empty()) {
     // Scope first and undelayed: the VU and waveform show what is being sent
     // to the device, which is what the operator is riding. Only the TAP -- the
     // recorder, the streams, NDI -- has to wait for the device to catch up.
-    pushScopeSamples(samples.data(), samples.size() / 2, 2);
-    putAudioToStream(samples);
-    tapPlayedAudio(samples);
+    pushScopeSamples(mix.data(), mix.size() / 2, 2);
+    putAudioToStream(samples, channels);
+    tapPlayedAudio(mix);
     return;
   }
   audioDelayFifo_.insert(audioDelayFifo_.end(), samples.begin(), samples.end());
-  audioDelayHeldFrames_.store(audioDelayFifo_.size() / 2,
+  audioDelayHeldFrames_.store(audioDelayFifo_.size() / channels,
                               std::memory_order_relaxed);
   if (audioDelayFifo_.size() <= holdValues) {
     return;  // still filling the delay line
   }
   std::size_t emitCount = audioDelayFifo_.size() - holdValues;
-  emitCount -= emitCount % 2;  // keep stereo pairs intact
+  emitCount -= emitCount % channels;  // keep stereo pairs intact
   std::vector<std::int16_t> emit(audioDelayFifo_.begin(),
                                  audioDelayFifo_.begin() + static_cast<std::ptrdiff_t>(emitCount));
   audioDelayFifo_.erase(audioDelayFifo_.begin(),
                         audioDelayFifo_.begin() + static_cast<std::ptrdiff_t>(emitCount));
-  audioDelayHeldFrames_.store(audioDelayFifo_.size() / 2,
+  audioDelayHeldFrames_.store(audioDelayFifo_.size() / channels,
                               std::memory_order_relaxed);
-  pushScopeSamples(emit.data(), emit.size() / 2, 2);
-  putAudioToStream(emit);
-  tapPlayedAudio(emit);
+  const auto emittedMix = audioStereoMix(emit, channels);
+  pushScopeSamples(emittedMix.data(), emittedMix.size() / 2, 2);
+  putAudioToStream(emit, channels);
+  tapPlayedAudio(emittedMix);
 }
 
 // Hand the tap what the DEVICE HAS PLAYED, not what has been queued to it.
@@ -8708,7 +8778,7 @@ void MediaEngine::tapPlayedAudio(const std::vector<std::int16_t>& sentToDevice) 
     static_cast<std::size_t>(bytesPerFrame);
   const std::uint64_t processedFrames =
     audioFramesQueued_.load(std::memory_order_relaxed);
-  const std::size_t delayedFrames = audioDelayFifo_.size() / 2;
+  const std::size_t delayedFrames = audioDelayHeldFrames_.load(std::memory_order_relaxed);
   const std::uint64_t unplayed =
     static_cast<std::uint64_t>(bufferedFrames) +
     static_cast<std::uint64_t>(delayedFrames);
@@ -8857,7 +8927,10 @@ void MediaEngine::queueToDevices(const void* data, int bytes) {
   // playlist you are listening to costs a store, not a device reopen.
   if (SDL_AudioStream* monitor = monitorStream_.load(std::memory_order_relaxed)) {
     if (!monitorMuted_.load(std::memory_order_relaxed)) {
-      SDL_PutAudioStreamData(monitor, data, bytes);
+      const int channels = std::max(1, audioDeviceChannels_.load());
+      const auto* first = static_cast<const std::int16_t*>(data);
+      const auto mix = audioStereoMix(std::vector<std::int16_t>(first, first + bytes / sizeof(std::int16_t)), channels);
+      SDL_PutAudioStreamData(monitor, mix.data(), static_cast<int>(mix.size() * sizeof(std::int16_t)));
     }
   }
   for (auto& slot : extraAudioStreams_) {
@@ -8867,18 +8940,25 @@ void MediaEngine::queueToDevices(const void* data, int bytes) {
   }
 }
 
-void MediaEngine::putAudioToStream(const std::vector<std::int16_t>& stereo) {
+void MediaEngine::putAudioToStream(const std::vector<std::int16_t>& stereo, int sourceChannels) {
   // Runs on the audio decode thread. The lock is what makes a device swap or a
   // detach on the main thread safe: the owner cannot free the stream while a
   // write to it is in flight, and after detachAudioDevice() the pointer reads
   // null here instead of dangling.
   std::lock_guard<std::mutex> lock(audioStreamMutex_);
+  auto* monitor = monitorStream_.load(std::memory_order_relaxed);
+  if (!patchCapturePrefix_.empty() || (monitor && !monitorMuted_.load())) {
+    const auto mix = audioStereoMix(stereo, sourceChannels);
+    capturePatchBuffer(8, mix.data(), mix.size() / 2, 2);
+    if (monitor && !monitorMuted_.load())
+      SDL_PutAudioStreamData(monitor, mix.data(), static_cast<int>(mix.size() * sizeof(std::int16_t)));
+  }
   // An armed external sink takes precedence over SDL. Checked FIRST so an ASIO
   // device works even when no SDL stream was ever opened -- otherwise the early
   // return below would silently discard every sample.
   if (externalSink_.write) {
     const int sinkChannels = std::max(2, externalSink_.channels);
-    const std::size_t frames = stereo.size() / 2;
+    const std::size_t frames = stereo.size() / sourceChannels;
     std::vector<std::int16_t> wide(frames * static_cast<std::size_t>(sinkChannels), 0);
     // THE MATRIX AND THE PATCH REACH ASIO TOO. Only the pair ever did, so a
     // cue's matrix did nothing through an ASIO driver -- the one route with
@@ -8888,15 +8968,16 @@ void MediaEngine::putAudioToStream(const std::vector<std::int16_t>& stereo) {
                                audioMatrixActive_.load(std::memory_order_acquire));
     if (throughGains) {
       mixThroughGains(stereo.data(), frames, sinkChannels, &audioMatrixGain_[0],
-                      &audioMatrixGain_[kMaxAudioMatrixOuts], wide.data());
+                      &audioMatrixGain_[kMaxAudioMatrixOuts], wide.data(), sourceChannels);
     } else {
       int pair = audioCuePairOffset_.load(std::memory_order_relaxed);
       if (pair < 0 || pair * 2 + 1 >= sinkChannels) pair = 0;
       const std::size_t off = static_cast<std::size_t>(pair) * 2;
       for (std::size_t f = 0; f < frames; ++f) {
         std::int16_t* out = wide.data() + f * static_cast<std::size_t>(sinkChannels);
-        out[off] = stereo[f * 2];
-        out[off + 1] = stereo[f * 2 + 1];
+        const std::size_t offset = sourceChannels == 2 ? off : 0;
+        for (int c = 0; c < sourceChannels && offset + c < static_cast<std::size_t>(sinkChannels); ++c)
+          out[offset + c] = stereo[f * sourceChannels + c];
       }
     }
     // NEVER BLOCK HERE. This runs on the decode thread while holding the audio
@@ -8935,63 +9016,35 @@ void MediaEngine::putAudioToStream(const std::vector<std::int16_t>& stereo) {
   }
   // IN THE PATCH: every destination at its own width, through its own gains.
   if (patchRoutingActive_.load(std::memory_order_acquire)) {
-    queuePatched(stereo);
+    queuePatched(stereo, sourceChannels);
     return;
   }
   if (!audioStream_) {
     return;
   }
   const int deviceChannels = audioDeviceChannels_.load(std::memory_order_relaxed);
-  if (deviceChannels <= 2) {
-    queueToDevices(stereo.data(),
-                           static_cast<int>(stereo.size() * sizeof(std::int16_t)));
-    return;
+  const std::size_t frames = stereo.size() / sourceChannels;
+  const bool matrix = audioMatrixActive_.load(std::memory_order_acquire);
+  std::vector<std::int16_t> wide(frames * deviceChannels, 0);
+  if (matrix) {
+    mixThroughGains(stereo.data(), frames, deviceChannels, &audioMatrixGain_[0],
+                    &audioMatrixGain_[kMaxAudioMatrixOuts], wide.data(), sourceChannels);
+  } else {
+    int offset = sourceChannels == 2 ? audioCuePairOffset_.load(std::memory_order_relaxed) * 2 : 0;
+    if (offset < 0 || offset + sourceChannels > deviceChannels) offset = 0;
+    for (std::size_t f = 0; f < frames; ++f)
+      for (int c = 0; c < sourceChannels && offset + c < deviceChannels; ++c)
+        wide[f * deviceChannels + offset + c] = stereo[f * sourceChannels + c];
   }
-  const std::size_t frames = stereo.size() / 2;
-  std::vector<std::int16_t> wide(frames * static_cast<std::size_t>(deviceChannels), 0);
-
-  // THE CROSSPOINT MATRIX, when the cue has one.
-  //
-  // Read straight out of the atomics published by setAudioMatrix -- no vector,
-  // no cue pointer, nothing that can be reallocated under the audio thread.
-  // Acquire pairs with the release in setAudioMatrix so the gains are visible
-  // whenever the flag is.
-  if (audioMatrixActive_.load(std::memory_order_acquire)) {
-    for (std::size_t frame = 0; frame < frames; ++frame) {
-      std::int16_t* out = wide.data() + frame * static_cast<std::size_t>(deviceChannels);
-      const float left = static_cast<float>(stereo[frame * 2]);
-      const float right = static_cast<float>(stereo[frame * 2 + 1]);
-      for (int dest = 0; dest < deviceChannels && dest < kMaxAudioMatrixOuts; ++dest) {
-        const float gl = audioMatrixGain_[static_cast<std::size_t>(dest)]
-                           .load(std::memory_order_relaxed);
-        const float gr = audioMatrixGain_[static_cast<std::size_t>(kMaxAudioMatrixOuts + dest)]
-                           .load(std::memory_order_relaxed);
-        if (gl == 0.0f && gr == 0.0f) {
-          continue;
-        }
-        out[dest] = mixCrosspointSample(left, right, gl, gr);
-      }
-    }
-    queueToDevices(wide.data(),
-                           static_cast<int>(wide.size() * sizeof(std::int16_t)));
-    return;
+  // Physical channels stay discrete. The monitor is fed from the sources,
+  // before the output matrix, so it includes channels absent on this device.
+  if (!mainDeviceMuted_.load(std::memory_order_relaxed))
+    SDL_PutAudioStreamData(audioStream_, wide.data(), static_cast<int>(wide.size() * sizeof(std::int16_t)));
+  capturePatchBuffer(0, wide.data(), frames, deviceChannels);
+  for (auto& slot : extraAudioStreams_) {
+    if (auto* extra = slot.load(std::memory_order_relaxed))
+      SDL_PutAudioStreamData(extra, wide.data(), static_cast<int>(wide.size() * sizeof(std::int16_t)));
   }
-
-  // NO MATRIX: the stereo pair, exactly as before. This is what every show
-  // saved before the matrix existed asks for, and it has to stay byte for
-  // byte what it was.
-  int pair = audioCuePairOffset_.load(std::memory_order_relaxed);
-  if (pair < 0 || pair * 2 + 1 >= deviceChannels) {
-    pair = 0;
-  }
-  const std::size_t offset = static_cast<std::size_t>(pair) * 2;
-  for (std::size_t frame = 0; frame < frames; ++frame) {
-    std::int16_t* out = wide.data() + frame * static_cast<std::size_t>(deviceChannels);
-    out[offset] = stereo[frame * 2];
-    out[offset + 1] = stereo[frame * 2 + 1];
-  }
-  queueToDevices(wide.data(),
-                         static_cast<int>(wide.size() * sizeof(std::int16_t)));
 }
 
 // ── TAPE SPEED ──────────────────────────────────────────────────────────────
@@ -9119,8 +9172,8 @@ void MediaEngine::mixThroughGains(const std::int16_t* samples, std::size_t frame
 // On the audio thread, under audioStreamMutex_. Each destination gets a buffer
 // of its own width through its own gains; the monitor gets the playlist's
 // stereo, because headphones are what it is for whatever the patch does.
-void MediaEngine::queuePatched(const std::vector<std::int16_t>& stereo) {
-  const std::size_t frames = stereo.size() / 2;
+void MediaEngine::queuePatched(const std::vector<std::int16_t>& stereo, int sourceChannels) {
+  const std::size_t frames = stereo.size() / sourceChannels;
   if (frames == 0) {
     return;
   }
@@ -9129,16 +9182,10 @@ void MediaEngine::queuePatched(const std::vector<std::int16_t>& stereo) {
                                     kMaxAudioMatrixOuts);
     std::vector<std::int16_t> wide(frames * static_cast<std::size_t>(channels), 0);
     mixThroughGains(stereo.data(), frames, channels, &audioMatrixGain_[0],
-                    &audioMatrixGain_[kMaxAudioMatrixOuts], wide.data());
+                    &audioMatrixGain_[kMaxAudioMatrixOuts], wide.data(), sourceChannels);
     SDL_PutAudioStreamData(audioStream_, wide.data(),
                            static_cast<int>(wide.size() * sizeof(std::int16_t)));
     capturePatchBuffer(0, wide.data(), frames, channels);
-  }
-  if (SDL_AudioStream* monitor = monitorStream_.load(std::memory_order_relaxed)) {
-    if (!monitorMuted_.load(std::memory_order_relaxed)) {
-      SDL_PutAudioStreamData(monitor, stereo.data(),
-                             static_cast<int>(stereo.size() * sizeof(std::int16_t)));
-    }
   }
   for (int k = 0; k < kMaxExtraAudioOuts; ++k) {
     SDL_AudioStream* extra = extraAudioStreams_[static_cast<std::size_t>(k)].load(std::memory_order_relaxed);
@@ -9149,7 +9196,7 @@ void MediaEngine::queuePatched(const std::vector<std::int16_t>& stereo) {
     const auto& gains = extraMatrixGain_[static_cast<std::size_t>(k)];
     std::vector<std::int16_t> wide(frames * static_cast<std::size_t>(channels), 0);
     mixThroughGains(stereo.data(), frames, channels, &gains[0], &gains[kMaxExtraMatrixChannels],
-                    wide.data());
+                    wide.data(), sourceChannels);
     SDL_PutAudioStreamData(extra, wide.data(), static_cast<int>(wide.size() * sizeof(std::int16_t)));
     capturePatchBuffer(k + 1, wide.data(), frames, channels);
   }
@@ -9221,7 +9268,12 @@ void MediaEngine::publishPatchGains(const Cue* cue) {
     for (const PatchRouting::Output& o : patchRouting_.outputs) {
       if (!o.on || o.dest < 0) continue;
       const float gain = static_cast<float>(std::pow(10.0, o.gainDb / 20.0));
-      if (o.width >= 2) {
+      if (cue && cue->audioChannelMode) {
+        for (int c = 0; c < o.width; ++c) {
+          const int source = o.firstChannel + c;
+          if (source < cueAudioSourceCount(*cue)) add(o.dest, source, source, gain);
+        }
+      } else if (o.width >= 2) {
         add(o.dest, 0, o.firstChannel, gain);
         add(o.dest, 1, o.firstChannel + 1, gain);
       } else {
@@ -9510,6 +9562,8 @@ bool MediaEngine::startInprocDecoders(const Cue& cue, const std::string& mediaPa
     pending->audioParams.startSeconds = mediaStartSeconds;
     pending->audioParams.speed = speed;
     pending->audioParams.audioTrack = std::max(0, cue.audioTrack);
+    pending->audioParams.allMonoTracks = cue.audioChannelMode == 1;
+    pending->audioParams.preserveChannels = cue.audioChannelMode == 2;
     pending->audio = std::make_unique<deckboy::libav::AudioPipeline>();
   }
   PendingInprocOpen* job = pending.get();
@@ -9760,7 +9814,8 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
       audioDecodeEnded_.store(false);
       audioThread_ = std::thread([this, cueStartSeconds, speed]() {
         deckboyReleaseSdlStateAtThreadExit();
-        std::vector<std::int16_t> samples(4096);
+        const int channels = audioPipeline_->channels();
+        std::vector<std::int16_t> samples(2048 * channels);
         double audioTime = cueStartSeconds;
         std::uint64_t produced = 0;
         // Where this pass is, in audio frames, and how much silence is still
@@ -9787,9 +9842,9 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
             continue;
           }
           if (silenceOwed > 0) {
-            const std::uint64_t n = std::min<std::uint64_t>(silenceOwed, samples.size() / 2);
-            std::vector<std::int16_t> silence(static_cast<std::size_t>(n) * 2, 0);
-            applyGainAndQueueAudio(silence, audioTime);
+            const std::uint64_t n = std::min<std::uint64_t>(silenceOwed, samples.size() / channels);
+            std::vector<std::int16_t> silence(static_cast<std::size_t>(n) * channels, 0);
+            applyGainAndQueueAudio(silence, audioTime, channels);
             silenceOwed -= n;
             passPos += n;
             if (silenceOwed == 0 && !goRound()) {
@@ -9822,7 +9877,7 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
             break;
           }
           produced += static_cast<std::uint64_t>(got);
-          std::size_t frames = static_cast<std::size_t>(got) / 2;
+          std::size_t frames = static_cast<std::size_t>(got) / channels;
           // PAST THE END OF THE PASS (an out-point, or a track longer than the
           // picture) on a cue that goes round: keep exactly what belongs to
           // this pass, then start the next.
@@ -9833,8 +9888,8 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
           }
           if (frames > 0) {
             std::vector<std::int16_t> scaled(samples.begin(),
-                                             samples.begin() + static_cast<std::ptrdiff_t>(frames * 2));
-            applyGainAndQueueAudio(scaled, audioTime);
+                                             samples.begin() + static_cast<std::ptrdiff_t>(frames * channels));
+            applyGainAndQueueAudio(scaled, audioTime, channels);
             passPos += frames;
           }
           if (cut && !goRound()) {

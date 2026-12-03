@@ -5930,3 +5930,9 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	میز می‌تواند هر یک از فهرست‌های پخش خود را به من بدهد. یا صفحه‌نمایش سیاه، اگر سرد باشد.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: x y به پله، یا RUNDOWN و تعداد پله لازم است
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: فهرست چیدمان ترتیب اجرا روی صفحه نیست
+Keep source channels ({1})	حفظ کانال‌های منبع ({1})
+All mono tracks ({1} channels)	همهٔ مسیرهای مونو ({1} کانال)
+MATRIX SET: source channel is out of range	MATRIX SET: کانال منبع خارج از بازه است
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: مسیر یا حالت کانال در دسترس نیست
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: قالب مورد انتظار: <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	یک مسیر صدا، همهٔ مسیرهای مونو یا کانال‌های منبع مسیر انتخاب‌شده را انتخاب کنید

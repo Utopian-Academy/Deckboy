@@ -5928,3 +5928,9 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	يمكن للطاولة أن تعطيني أيًّا من قوائم التشغيل لديها. أو شاشة سوداء، إن كان مزاجها باردًا.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: المتوقع: x y وعدد النقرات، أو RUNDOWN وعدد النقرات
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: قائمة تخطيط جدول الفقرات ليست على الشاشة
+Keep source channels ({1})	الاحتفاظ بقنوات المصدر ({1})
+All mono tracks ({1} channels)	كل المسارات أحادي ({1} قنوات)
+MATRIX SET: source channel is out of range	MATRIX SET: قناة المصدر خارج النطاق
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: المسار أو وضع القناة غير متاح
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: المتوقع: <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	اختر مسارًا صوتيًا أو كل المسارات أحادي أو قنوات مصدر المسار المختار

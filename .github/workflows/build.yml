@@ -664,6 +664,16 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_rundown_wheel.py --exe ./build/Deckboy
 
+      # Separate mono tracks as one source: the decoder (silent, exact lengths)
+      # and the engine's routing through the matrix, both decode paths.
+      - name: Multitrack mono
+        if: matrix.features == 'all'
+        run: |
+          if [ -x ./build/deckboy-audio-decode-check ]; then
+            python3 tools/check_multitrack_mono.py --decoder ./build/deckboy-audio-decode-check --out build/multitrack-mono
+          fi
+          xvfb-run -a python3 tools/check_multitrack_routing.py --exe ./build/Deckboy --out build/multitrack-routing
+
       # Removing playlist 2 of 4 while all play: only it stops, the others
       # carry on (playheads, names, the output on playlist 4, a recording's
       # sound with no gap), and UNDO/REDO do the same.

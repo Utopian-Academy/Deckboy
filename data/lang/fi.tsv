@@ -5911,3 +5911,9 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Pöytä voi antaa minulle minkä tahansa soittolistoistaan. Tai mustan näytön, jos se on kylmällä tuulella.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: odotettiin x y pykälinä tai RUNDOWN ja pykälät
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: Ajojärjestys-asettelun lista ei ole ruudulla
+Keep source channels ({1})	Säilytä lähteen kanavat ({1})
+All mono tracks ({1} channels)	Kaikki monofoniset raidat ({1} kanavaa)
+MATRIX SET: source channel is out of range	MATRIX SET: lähteen kanava alueen ulkopuolella
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: raita tai kanavatila ei käytettävissä
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: odotetaan <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Valitse ääniraita, kaikki monofoniset raidat tai valitun raidan lähdekanavat

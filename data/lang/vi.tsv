@@ -5896,3 +5896,9 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Bàn có thể đưa tôi bất kỳ playlist nào của nó. Hoặc một màn hình đen, nếu nó thấy lạnh lùng.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: cần x y số nấc, hoặc RUNDOWN số nấc
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: danh sách của bố cục Trình tự không có trên màn hình
+Keep source channels ({1})	Giữ kênh nguồn ({1})
+All mono tracks ({1} channels)	Tất cả đường đơn âm ({1} kênh)
+MATRIX SET: source channel is out of range	MATRIX SET: kênh nguồn ngoài phạm vi
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: đường âm hoặc chế độ kênh không khả dụng
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: cần <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Chọn một đường âm, tất cả đường đơn âm, hoặc các kênh nguồn của đường âm đang chọn

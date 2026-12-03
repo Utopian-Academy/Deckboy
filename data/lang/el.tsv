@@ -5907,3 +5907,9 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Η κονσόλα μπορεί να μου δώσει οποιαδήποτε από τις λίστες της. Ή μια μαύρη οθόνη, αν είναι στις ψυχρές της.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: αναμένονται x y βήματα ή RUNDOWN βήματα
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: η λίστα της διάταξης Ροή εκπομπής δεν είναι στην οθόνη
+Keep source channels ({1})	Διατήρηση καναλιών πηγής ({1})
+All mono tracks ({1} channels)	Όλα τα μονοφωνικά κομμάτια ({1} κανάλια)
+MATRIX SET: source channel is out of range	MATRIX SET: το κανάλι πηγής είναι εκτός εύρους
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: μη διαθέσιμο κομμάτι ή λειτουργία καναλιού
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: αναμένεται <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Διάλεξε κομμάτι ήχου, όλα τα μονοφωνικά κομμάτια ή τα κανάλια πηγής του επιλεγμένου κομματιού

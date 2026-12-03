@@ -5920,3 +5920,9 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	डेस्क मुझे अपनी कोई भी सूची दे सकता है। या काली स्क्रीन, अगर मिज़ाज ठंडा हो।
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: x y नॉच, या RUNDOWN नॉच अपेक्षित
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: रनडाउन लेआउट की सूची स्क्रीन पर नहीं है
+Keep source channels ({1})	स्रोत चैनल रखें ({1})
+All mono tracks ({1} channels)	सभी मोनो ट्रैक ({1} चैनल)
+MATRIX SET: source channel is out of range	MATRIX SET: स्रोत चैनल सीमा से बाहर
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: ट्रैक या चैनल मोड अनुपलब्ध
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: अपेक्षित: <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	कोई ध्वनि ट्रैक, सभी मोनो ट्रैक या चुने हुए ट्रैक के स्रोत चैनल चुनें

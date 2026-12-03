@@ -5917,3 +5917,9 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Пульт может дать мне любой из своих плейлистов. Или чёрный экран, если он сегодня холоден.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: ожидается x y щелчки или RUNDOWN щелчки
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: списка раскладки Сценарий нет на экране
+Keep source channels ({1})	Сохранить каналы источника ({1})
+All mono tracks ({1} channels)	Все дорожки моно (каналов: {1})
+MATRIX SET: source channel is out of range	MATRIX SET: канал источника вне диапазона
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: недоступная дорожка или режим каналов
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: ожидается <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	Выберите звуковую дорожку, все дорожки моно или каналы источника выбранной дорожки

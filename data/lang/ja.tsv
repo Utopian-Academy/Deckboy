@@ -5918,3 +5918,9 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	デスクはどのプレイリストでもぼくに渡せる。冷たい気分なら、黒い画面も。
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL：x y ノッチ数、または RUNDOWN ノッチ数が必要
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN：進行表レイアウトのリストが画面にありません
+Keep source channels ({1})	ソースチャンネルを維持 ({1})
+All mono tracks ({1} channels)	すべてのモノラルトラック ({1}チャンネル)
+MATRIX SET: source channel is out of range	MATRIX SET: ソースチャンネルが範囲外
+AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: トラックまたはチャンネルモードが利用不可
+MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: 必要な形式: <source 1-8> <dest> <0-100>
+Choose a sound track, all mono tracks, or the selected track's source channels	サウンドトラック、すべてのモノラルトラック、または選択中のトラックのソースチャンネルを選択
