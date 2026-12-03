@@ -42,7 +42,7 @@ EXPECT_UNDOCUMENTED = {
 
 # Handled verbs kept out of HELP ALL too: each answers only once its source is
 # unlocked, and a line in the listing would announce it.
-EXPECT_UNLISTED = {'TABLE'}
+EXPECT_UNLISTED = {'PLINTH'}
 
 
 def handled_verbs(text):
