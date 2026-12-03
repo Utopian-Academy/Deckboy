@@ -622,11 +622,14 @@ const double w = textWidth(s, cell) + cell * 4, h = 7 * cell + cell * 3;
 for (int y = static_cast<int>(cy - h / 2); y < static_cast<int>(cy + h / 2); ++y)
 for (int x = static_cast<int>(cx - w / 2); x < static_cast<int>(cx + w / 2); ++x) c.blend(x, y, 0, 0, 0, a);
 }
+thread_local std::vector<std::array<double, 4>> tl_keepOut;
 void text(Canvas& c, const std::string& s, double cx, double cy, double cell, Rgb col, double a, bool flipped = false) {
 const double w = textWidth(s, cell), h = 7 * cell;
+for (const auto& k : tl_keepOut)
+if (cx + w / 2 > k[0] && cx - w / 2 < k[2] && cy + h / 2 > k[1] && cy - h / 2 < k[3]) return;
 const double pad = 1.5 * cell;
 for (int yy = static_cast<int>(cy - h / 2 - pad); yy < static_cast<int>(cy + h / 2 + pad); ++yy)
-for (int xx = static_cast<int>(cx - w / 2 - pad); xx < static_cast<int>(cx + w / 2 + pad); ++xx) c.blend(xx, yy, 0, 0, 0, 0.8 * a);
+for (int xx = static_cast<int>(cx - w / 2 - pad); xx < static_cast<int>(cx + w / 2 + pad); ++xx) c.blend(xx, yy, 0, 0, 0, a);
 for (std::size_t i = 0; i < s.size(); ++i) {
 const auto* g = glyph(s[i]);
 if (!g) continue;
@@ -864,6 +867,7 @@ if (d < 1.0) c.blend(px, py, 150, 150, 150, a * (1.0 - d));
 }
 void drawJoin(Canvas& c, const Zaq& zaq, const Join& j) {
 if (!j.on || j.size <= 0) return;
+tl_keepOut.clear();
 const double side = 8.0, quiet = 4.0;
 const double cell = side / (j.size + 2 * quiet);
 const double x0 = zaq.w / 2 - side / 2, y0 = zaq.h - side - 4.5;
@@ -1031,6 +1035,12 @@ join = g_join;
 std::fill(rgba, rgba + static_cast<std::size_t>(w) * h * 4, std::uint8_t {0});
 for (std::size_t i = 3; i < static_cast<std::size_t>(w) * h * 4; i += 4) rgba[i] = 255;
 Canvas c = zatCanvas(rgba, w, h, zaq);
+tl_keepOut.clear();
+if (join.on && join.size > 0) {
+const double side = 8.0, x0 = zaq.w / 2 - side / 2, y0 = zaq.h - side - 4.5;
+tl_keepOut.push_back({static_cast<double>(c.X(x0 - 1.5)), static_cast<double>(c.Y(y0 - 2.4)),
+static_cast<double>(c.X(x0 + side + 1.5)), static_cast<double>(c.Y(y0 + side + 1.8))});
+}
 if (zba.calibrate || lineup.step > 0) {
 drawCalibration(c, zaq, lineup.step, projectors.two ? 4 : 2);
 drawLineUp(c, zaq, lineup, projectors);
