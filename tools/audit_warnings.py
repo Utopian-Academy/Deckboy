@@ -33,7 +33,7 @@ import sys
 MSVC = re.compile(r'^(?P<file>.+?)\((?P<line>\d+)[,)].*warning (?P<code>C4456|C4457|C4458|C4459|C4189): (?P<text>.*)$')
 GNU = re.compile(r'^(?P<file>.+?):(?P<line>\d+):\d+: warning: (?P<text>.*?)\s*\[-W(?P<code>shadow[^\]]*|unused-variable)\]\s*$')
 
-EXEMPT = ('extras/upstream', 'extras/vat', 'extras/plinth')
+EXEMPT = ('extras/upstream', 'extras/vat', 'extras/plinth', 'third_party')
 
 
 def findings(lines):
