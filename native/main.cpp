@@ -118,6 +118,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/seal.hpp"
 #include "extras/vat/vat.hpp"
 #include "extras/kiln/kiln.hpp"
+#include "extras/tide/tide.hpp"
 #include "core/caroline_song.hpp"
 #include "engine/stage_timings.hpp"
 #include "engine/hap_decoder.hpp"
@@ -11137,7 +11138,7 @@ class App {
   bool masterFaderDragActive_ = false; // header master fader is being dragged
   std::string sealedTyped_;   // the About page's last letters, for the napkin's answer (app_tutorial.ipp)
   Uint64 sealedTypedAtMs_ = 0;
-  std::string shipTyped_;     // the About page's last letters, spaces skipped, for Surf's haunting (app_tutorial.ipp)
+  std::string crossTyped_;   // the About page's last letters, spaces skipped (app_tutorial.ipp)
   int sealedShown_ = 0;
   SDL_Scancode lastKeyScancode_ = SDL_SCANCODE_UNKNOWN;   // of the key event being handled
   std::vector<std::string> startupBootLog_;  // splash boot-console lines (built once per boot)

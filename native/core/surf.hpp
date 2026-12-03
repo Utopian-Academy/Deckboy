@@ -46,7 +46,7 @@ struct Settings {
   std::vector<std::string> throwList;   // what it throws in by itself: names or "cue:<id>"
   // MUSIC (James 11-26: OFF / ON). ON: the surf song, the take following the
   // sky (day and sunset: the dub mix; night: the ghost take), and while the
-  // ship sails (shipSailingNow) its own take. MediaEngine::queueSurfMusic.
+  // ship sails (crossingNow) its own take. MediaEngine::queueSurfMusic.
   bool music = false;
 };
 
@@ -237,15 +237,7 @@ inline PicturePtr builtinPicture(const std::string& name) {
   return p;
 }
 
-// ── THE HAUNTING (James 2026-11-26, board MjgVbM1CjLMdeWfCNScE7W) ─────────
-// Ghosts drift over every night beach. On a real full-moon night (the actual
-// date) a ghost ship sails across all night and the ghosts follow it. A code
-// calls it on any night, two ways: a secret word (thrown in by name from
-// Companion's SURF DROP, or as a text cue's words; the desk turns it into the
-// drop "#ship"), or a cheat code -- a sequence of things thrown in, one after
-// another, each within a few seconds of the last. Both are kept as hashes, so
-// the public source does not give them away.
-
+// ── NIGHT CROSSINGS ───────────────────────────────────────────────────────
 // Days since the last new moon at time t (mean synodic month, from the new
 // moon of 2000-01-06 18:14 UTC). DECKBOY_SURF_MOON_AGE=<days> stands in for
 // the date, for tests.
@@ -280,21 +272,21 @@ inline bool wordMatches(const std::string& s, std::size_t length, const char* ha
   if (w.size() != length) return false;
   return deckboy::core::Sha256::hex(deckboy::core::sha256Stretched("deckboy:seal-h-check:v1:" + w, kWordRounds)) == hash;
 }
-inline constexpr std::size_t kShipWordLength = 9;
-inline constexpr const char* kShipWordHash = "474393c8237d827612d7589d02b2f6aae481e7cedd85650a0f26053a3bacd823";
-inline constexpr std::size_t kShipCodeLetters = 0;
-inline constexpr const char* kShipCodeHash = "";
-inline constexpr int kShipCodeLength = 0;
-inline bool isShipWord(const std::string& s) { return wordMatches(s, kShipWordLength, kShipWordHash); }
+inline constexpr std::size_t kCrossWordLength = 9;
+inline constexpr const char* kCrossWordHash = "474393c8237d827612d7589d02b2f6aae481e7cedd85650a0f26053a3bacd823";
+inline constexpr std::size_t kCrossCodeLetters = 0;
+inline constexpr const char* kCrossCodeHash = "";
+inline constexpr int kCrossCodeLength = 0;
+inline bool isCrossingWord(const std::string& s) { return wordMatches(s, kCrossWordLength, kCrossWordHash); }
 
-// Whether a ghost ship is sailing on any Surf, for the music (the full-moon take while it is).
+// Whether a crossing is on any Surf, for the music (its own take while it is).
 namespace detail {
-inline std::atomic<bool>& shipFlag() { static std::atomic<bool> f {false}; return f; }
-inline std::atomic<bool>& shipSeenFlag() { static std::atomic<bool> f {false}; return f; }
+inline std::atomic<bool>& crossingFlag() { static std::atomic<bool> f {false}; return f; }
+inline std::atomic<bool>& crossingSeenFlag() { static std::atomic<bool> f {false}; return f; }
 }  // namespace detail
-inline bool shipSailingNow() { return detail::shipFlag().load(std::memory_order_relaxed); }
-// Whether a ship has been on screen at all this run (the desk keeps it: Project::surfHaunted).
-inline bool shipSeenThisRun() { return detail::shipSeenFlag().load(std::memory_order_relaxed); }
+inline bool crossingNow() { return detail::crossingFlag().load(std::memory_order_relaxed); }
+// Whether a crossing has been on screen at all this run (the desk keeps it: Project::surfCrossed).
+inline bool crossingSeenThisRun() { return detail::crossingSeenFlag().load(std::memory_order_relaxed); }
 
 // ── THE SIMULATION ──────────────────────────────────────────────────────
 //
@@ -349,11 +341,11 @@ class Sim {
     bushes_.clear();
     for (int n = 3 + static_cast<int>(r() * 5); n > 0; --n) bushes_.push_back(r());
     for (int x = 0; x <= kW; ++x) tuft_[x] = r();
-    shoreX_ = kW;                                        // where the ghost ship fades: the water turns shallow
+    shoreX_ = kW;                                        // where a crossing fades: the water turns shallow
     for (int x = 0; x < kW; ++x) if (bed_[x + kOff] > kSea - 8) { shoreX_ = static_cast<float>(x); break; }
     landKey_ = -1;
     paddle_ = 6; paddleV_ = 0; t_ = 0; restDensity_ = 0;
-    summoned_ = false; shipT_ = 0; follow_ = 0; recent_.clear();
+    summoned_ = false; crossT_ = 0; follow_ = 0; recent_.clear();
     ghostPh_ = r() * 6.2831853f;
     fill();
   }
@@ -365,8 +357,8 @@ class Sim {
 
   // A thing into the water: by name, or a picture already registered.
   void drop(const std::string& what, float x01, std::uint32_t salt) {
-    if (what == "#ship") { summoned_ = true; return; }   // the secret word (see THE HAUNTING)
-    heardThrow(what);                                    // the cheat code (see THE HAUNTING)
+    if (what == "#x") { summoned_ = true; return; }
+    heardThrow(what);                                 
     PicturePtr pic;
     bool art = true;
     std::string name = what;
@@ -434,12 +426,12 @@ class Sim {
     }
     const float sx = static_cast<float>(W) / kW, sy = static_cast<float>(H) / kH;
     const bool night = sky == 2;
-    if (night && shipVisible()) drawShip(out, W, H, sx, sy);
+    if (night && crossingVisible()) drawCrossing(out, W, H, sx, sy);
     for (const Thing& t : things_) drawThing(out, W, H, t, sx, sy);
     if (night) drawGhosts(out, W, H, sx, sy);
   }
 
-  bool shipSailing() const { return shipOn_; }
+  bool crossingOn() const { return crossOn_; }
 
   int thingCount() const { return static_cast<int>(things_.size()); }
   const std::vector<Thing>& things() const { return things_; }
@@ -644,13 +636,13 @@ class Sim {
 
   void step(float dt, const Settings& s) {
     t_ += dt;
-    // the ghost ship: all night on a full moon, or once called by a code
-    shipOn_ = s.sky == 2 && (summoned_ || (moonAge_ >= 0 && moonIsFull(moonAge_)));
-    if (shipOn_ || shipVisible()) shipT_ += dt;         // a ship already out finishes its crossing
-    else shipT_ = 0;
-    follow_ = std::clamp(follow_ + (shipVisible() ? dt * 0.4f : -dt * 0.4f), 0.0f, 1.0f);
-    detail::shipFlag().store(shipOn_ && shipVisible(), std::memory_order_relaxed);
-    if (shipOn_ && shipVisible() && s.sky == 2) detail::shipSeenFlag().store(true, std::memory_order_relaxed);
+    // a crossing: on some nights, or once called
+    crossOn_ = s.sky == 2 && (summoned_ || (moonAge_ >= 0 && moonIsFull(moonAge_)));
+    if (crossOn_ || crossingVisible()) crossT_ += dt;         // one already out finishes
+    else crossT_ = 0;
+    follow_ = std::clamp(follow_ + (crossingVisible() ? dt * 0.4f : -dt * 0.4f), 0.0f, 1.0f);
+    detail::crossingFlag().store(crossOn_ && crossingVisible(), std::memory_order_relaxed);
+    if (crossOn_ && crossingVisible() && s.sky == 2) detail::crossingSeenFlag().store(true, std::memory_order_relaxed);
     // the paddle: a long quick push and a slow return, in sets
     const float period = 3.8f - static_cast<float>(s.period) * 1.8f, amp = 10 + static_cast<float>(s.waveHeight) * 46;
     const float set = 0.55f + 0.45f * std::max(0.0f, std::sin(t_ * 6.2831853f / (period * 4)));
@@ -867,28 +859,28 @@ class Sim {
     }
   }
 
-  // ── the haunting ──
+  // ── crossings ──
   // The cheat code: the last few names thrown in, on the cue's clock; a gap of
   // more than 4 seconds starts a new sequence.
   void heardThrow(const std::string& what) {
-    if constexpr (kShipCodeLength <= 0) return;
+    if constexpr (kCrossCodeLength <= 0) return;
     if (!recent_.empty() && t_ - lastThrowAt_ > 4.0f) recent_.clear();
     lastThrowAt_ = t_;
     recent_.push_back(what);
-    if (static_cast<int>(recent_.size()) > kShipCodeLength) recent_.erase(recent_.begin());
-    if (static_cast<int>(recent_.size()) == kShipCodeLength) {
+    if (static_cast<int>(recent_.size()) > kCrossCodeLength) recent_.erase(recent_.begin());
+    if (static_cast<int>(recent_.size()) == kCrossCodeLength) {
       std::string joined;
       for (const auto& n : recent_) joined += (joined.empty() ? "" : " ") + n;
-      if (wordMatches(joined, kShipCodeLetters, kShipCodeHash)) { summoned_ = true; recent_.clear(); }
+      if (wordMatches(joined, kCrossCodeLetters, kCrossCodeHash)) { summoned_ = true; recent_.clear(); }
     }
   }
 
   // A crossing: 50 s from off the left until it fades away where the water
-  // turns shallow (a ghost ship never runs aground), then 12 s of empty sea.
+  // turns shallow , then 12 s of empty sea.
   static constexpr float kCross = 50.0f, kGap = 12.0f, kShipW = 55.0f;
-  bool shipVisible() const { return shipT_ > 0 && std::fmod(shipT_, kCross + kGap) < kCross; }
+  bool crossingVisible() const { return crossT_ > 0 && std::fmod(crossT_, kCross + kGap) < kCross; }
   float shipEnd() const { return std::max(40.0f, shoreX_ - kShipW * 0.6f); }
-  float shipX() const { return -64.0f + std::fmod(shipT_, kCross + kGap) / kCross * (shipEnd() + 64.0f); }   // view x of its left edge
+  float shipX() const { return -64.0f + std::fmod(crossT_, kCross + kGap) / kCross * (shipEnd() + 64.0f); }   // view x of its left edge
   float shipFade() const { return std::clamp((shipEnd() - shipX()) / 45.0f, 0.0f, 1.0f); }
 
   // Pixel art ('#'): the body at `alpha`, a one-art-pixel glow at `glow`, each output pixel blended once.
@@ -934,7 +926,7 @@ class Sim {
     return surfaceTop_[x] > kH ? static_cast<float>(kH) - kSea : surfaceTop_[x];
   }
 
-  void drawShip(std::uint8_t* out, int W, int H, float sx, float sy) const {
+  void drawCrossing(std::uint8_t* out, int W, int H, float sx, float sy) const {
     static const char* const kShip[] = {
       "..........#...........", ".........##...#.......", "........#.#...##......", ".......##.#..#.#......",
       "......#.#.#..#..#.....", ".....##.#.#..##.#.....", "....#...#.#..#.#.#....", "...######.#..######...",
@@ -997,11 +989,11 @@ class Sim {
   float paddle_ = 6, paddleV_ = 0, t_ = 0, restDensity_ = 0;
   double lastSeconds_ = -1.0;
   std::vector<Thing> things_;
-  // the haunting
+  // crossings
   std::array<float, kW> surfaceTop_ = [] { std::array<float, kW> a {}; a.fill(kH + 10.0f); return a; }();
   double moonAge_ = -1.0, moonAt_ = 0.0;
-  bool summoned_ = false, shipOn_ = false;
-  float shipT_ = 0, follow_ = 0, ghostPh_ = 0, lastThrowAt_ = 0, shoreX_ = kW;
+  bool summoned_ = false, crossOn_ = false;
+  float crossT_ = 0, follow_ = 0, ghostPh_ = 0, lastThrowAt_ = 0, shoreX_ = kW;
   std::vector<std::string> recent_;
 };
 

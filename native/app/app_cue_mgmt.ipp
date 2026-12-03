@@ -5360,9 +5360,9 @@
   // A beach thing or critter by name ("surprise" for anything). False for a name it does not know.
   bool surfThrowName(std::string name, float x01) {
     name = toLower(trim(name));
-    if (deckboy::surf::isShipWord(name)) {   // the haunting's word (core/surf.hpp): never named in the log
-      deckboy::surf::pushDrop({std::string(), "#ship", x01}, surfNowSeconds());
-      ratDadHaunted(false);
+    if (deckboy::surf::isCrossingWord(name)) {   // core/surf.hpp: never named in the log
+      deckboy::surf::pushDrop({std::string(), "#x", x01}, surfNowSeconds());
+      ratDadCrossed(false);
       showLog("SURF", "threw in something");
       return true;
     }
@@ -5378,12 +5378,12 @@
   // One of the show's cues. False (with the reason) when it has no picture to give.
   bool surfThrowCue(const Cue& thing, float x01, std::string& why) {
     if (surfPatternCue(thing)) { why = "a Surf cannot be thrown into a Surf"; return false; }
-    if (thing.kind == CueKind::Text || thing.kind == CueKind::LowerThird) {   // the haunting's word, written on a cue
+    if (thing.kind == CueKind::Text || thing.kind == CueKind::LowerThird) {   // the same, written on a cue
       std::string words = thing.kind == CueKind::Text ? thing.textBody : thing.lowerThirdText;
       if (const auto nl = words.find('\n'); nl != std::string::npos) words.resize(nl);
-      if (deckboy::surf::isShipWord(words)) {
-        deckboy::surf::pushDrop({std::string(), "#ship", x01}, surfNowSeconds());
-        ratDadHaunted(false);
+      if (deckboy::surf::isCrossingWord(words)) {
+        deckboy::surf::pushDrop({std::string(), "#x", x01}, surfNowSeconds());
+        ratDadCrossed(false);
         return true;
       }
     }

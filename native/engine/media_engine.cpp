@@ -7642,7 +7642,7 @@ void MediaEngine::queueSurfMusic(const Cue& cue) {
   if (queuedSeconds > 0.15) return;
   setOutputPaused(false);
   const int kFade = kRate * 2;
-  const int want = deckboy::surf::shipSailingNow() ? 2 : cue.surf.sky == 2 ? 1 : 0;
+  const int want = deckboy::surf::crossingNow() ? 2 : cue.surf.sky == 2 ? 1 : 0;
   if (surfMusicTake_ < 0) {
     surfMusicTake_ = want;
     surfMusicPos_[want] = 0;

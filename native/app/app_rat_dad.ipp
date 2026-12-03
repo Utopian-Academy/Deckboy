@@ -198,48 +198,37 @@
     return kJokes;
   }
 
-  // THE SEA TALES (James, 2026-11-26: "rat dad can start telling worrysome
-  // sea tales just after its unlocked"). Once the night sea's ship has been
-  // found (Project::surfHaunted, core/surf.hpp) they join the bag; typing the
-  // word on his page brings him out with one at once. Like everything about
-  // him and the haunting, never in published text.
-  static const std::vector<RatDadJoke>& ratDadSeaTales() {
-    static const std::vector<RatDadJoke> kTales = {
-      {"Kiddo. Sit down. Your great-grandfather sailed on a ship with no crew. He was the crew. He was a rat.", nullptr},
-      {"Never whistle on the beach at night. The water whistles back.", nullptr},
-      {"I saw a ship once with green sails. Didn't need wind. Didn't need water either.", nullptr},
-      {"Your uncle went looking for that ship. He came back. Mostly.", nullptr},
-      {"The tide came in last night and didn't go out. I'm keeping an eye on it.", nullptr},
-      {"Sailors say if you hear singing under the waves, don't hum along. I hummed along. Long story.", nullptr},
-      {"Every full moon I hear oars in the ceiling. Your mother says it's the pipes. Pipes don't row, kiddo.", nullptr},
-      {"Keep a candle in the window and a sandwich in the rack. The ship takes one. Pray it's the candle.", nullptr},
-      {"That ship's been sailing four hundred years. Still hasn't found anywhere to park.", nullptr},
-      {"Why can't the ghost ship ever dock?", "It keeps missing its cue. ...Forever. That's the scary part."},
-      {"Ghosts don't scare me. Ghosts who want to borrow cheese, though. Different story.", nullptr},
-      {"Don't take the last cue on a full moon, kiddo. Something else might want it.", nullptr},
-    };
-    return kTales;
+  // The late lines (native/extras/tide), once the beach has been crossed.
+  static const std::vector<RatDadJoke>& ratDadLateLines() {
+    static std::vector<RatDadJoke> lines;
+    if (lines.empty()) {
+      deckboy::extras::tide::open();
+      for (int i = 0; i < deckboy::extras::tide::count(); ++i) {
+        lines.push_back({deckboy::extras::tide::line(i), deckboy::extras::tide::punch(i)});
+      }
+    }
+    return lines;
   }
 
-  // What he can say now: the jokes, and the tales once the sea is haunted.
+  // What he can say now: the jokes, and the late lines once crossed.
   int ratDadLineCount() const {
-    return static_cast<int>(ratDadJokes().size() + (project_.surfHaunted ? ratDadSeaTales().size() : 0));
+    return static_cast<int>(ratDadJokes().size() + (project_.surfCrossed ? ratDadLateLines().size() : 0));
   }
   const RatDadJoke& ratDadLineAt(int i) const {
     const int jokes = static_cast<int>(ratDadJokes().size());
-    return i < jokes ? ratDadJokes()[static_cast<std::size_t>(i)] : ratDadSeaTales()[static_cast<std::size_t>(i - jokes)];
+    return i < jokes ? ratDadJokes()[static_cast<std::size_t>(i)] : ratDadLateLines()[static_cast<std::size_t>(i - jokes)];
   }
 
-  // The night sea has been found: the tales from now on, and one at once if he is home.
-  void ratDadHaunted(bool tellOneNow) {
-    if (!project_.surfHaunted) {
-      project_.surfHaunted = true;
+  // Crossed: the late lines from now on, and one at once if he is home.
+  void ratDadCrossed(bool tellOneNow) {
+    if (!project_.surfCrossed) {
+      project_.surfCrossed = true;
       markProjectDirty();
     }
-    ratDad_.bag.clear();   // refilled with the tales in it
+    ratDad_.bag.clear();   // refilled with them in it
     if (!tellOneNow) return;
     static std::mt19937 rng {std::random_device {}()};
-    ratDad_.joke = static_cast<int>(ratDadJokes().size() + rng() % ratDadSeaTales().size());
+    ratDad_.joke = static_cast<int>(ratDadJokes().size() + rng() % ratDadLateLines().size());
     ratDad_.onPunchline = false;
     ratDadComeOut();
   }
@@ -307,7 +296,7 @@
   }
 
   void serviceRatDad() {
-    if (!project_.surfHaunted && deckboy::surf::shipSeenThisRun()) ratDadHaunted(false);   // seen on a full moon, or called
+    if (!project_.surfCrossed && deckboy::surf::crossingSeenThisRun()) ratDadCrossed(false);
     const Uint64 now = SDL_GetTicks();
     if (now - ratDad_.drawnAtMs > 250) {
       // Just arrived on the page: he stays in, and peeks out by himself only

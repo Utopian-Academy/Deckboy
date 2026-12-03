@@ -391,7 +391,7 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
   }
   output << "vat_open\t" << (project.vatOpen ? 1 : 0) << '\n';
   output << "plinth_open\t" << (project.plinthOpen ? 1 : 0) << '\n';
-  output << "surf_haunted\t" << (project.surfHaunted ? 1 : 0) << '\n';
+  output << "surf_crossed\t" << (project.surfCrossed ? 1 : 0) << '\n';
   output << "geometry_aspect_link\t" << (project.geometryAspectLinked ? 1 : 0) << '\n';
   {
     const StagePlan& sp = project.stagePlan;
@@ -525,7 +525,7 @@ inline const std::vector<std::string>& deskSettingKeyList() {
     "vmix_http_port", "vmix_tcp_port", "nmos_enabled", "nmos_registry", "nmos_port",
     "nmos_interface", "ptp_domain",
     // the hidden unlocks
-    "vat_open", "plinth_open", "surf_haunted",
+    "vat_open", "plinth_open", "surf_crossed",
   };
   return kDesk;
 }
@@ -1888,8 +1888,8 @@ bool applyProjectScalarLinePart2(Project& project, const std::vector<std::string
     project.vatOpen = safeBool(fields, 1, false);
   } else if (fields[0] == "plinth_open" || oldNameIs(fields[0], "817cec642453d71a889aa07f222ce0be989cf24158bd6407d0a700873a865034")) {
     project.plinthOpen = safeBool(fields, 1, false);
-  } else if (fields[0] == "surf_haunted") {
-    project.surfHaunted = safeBool(fields, 1, false);
+  } else if (fields[0] == "surf_crossed" || oldNameIs(fields[0], "880b57b363366b078108752714da9ae08d43c17b17c456910f8acef6142a2061")) {
+    project.surfCrossed = safeBool(fields, 1, false);
   } else if (fields[0] == "geometry_aspect_link") {
     project.geometryAspectLinked = safeBool(fields, 1, true);
   } else if (fields[0] == "stage_plan") {
