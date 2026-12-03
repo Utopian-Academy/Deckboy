@@ -1140,7 +1140,7 @@
     webMonitorPinSnapshot_ = project_.webMonitorPin;
     webRemoteEnabledSnapshot_ = project_.webRemoteEnabled;
     crewPagesEnabledSnapshot_ = project_.crewPagesEnabled;
-    webTabletopUnlockedSnapshot_ = project_.tabletopUnlocked;
+    webPlinthOpenSnapshot_ = project_.plinthOpen;
     webMonitorEnabledSnapshot_ = project_.webMonitorEnabled;
     webMonitorShareSnapshot_ = project_.webMonitorShareLan;
     if (project_.webRemoteEnabled) {
@@ -2055,11 +2055,11 @@
     // A private extra's page: static, and its commands go through
     // /remote/command, so they need the phone's key or passphrase like any.
     if (method == "GET" && path.rfind("/remote/x/", 0) == 0) {
-      if (path == "/remote/x/table" || path == "/remote/x/table.js") {
+      if (path == "/remote/x/plinth" || path == "/remote/x/plinth.js") {
         bool unlocked = false;
         {
           std::lock_guard<std::mutex> lock(webMonitorDirMutex_);
-          unlocked = webTabletopUnlockedSnapshot_;
+          unlocked = webPlinthOpenSnapshot_;
         }
         if (!unlocked) {
           webMonitorSendPage(client, "404 Not Found", "text/plain; charset=utf-8", "not found\n");

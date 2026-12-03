@@ -207,7 +207,7 @@ if (Test-Path $DataSrc) {
     # The three packagers had also drifted apart — Linux stripped the crash and
     # soak logs and these two did not. One list, kept the same in all three.
     foreach ($StaleName in @("last_project.txt", "opening_show.txt", "recent_projects.txt", "defaults.deckboy",
-                             "default.deckboy", "deckboy-first-run", "found-sources", "tabletop", "effect-chains", "logs",
+                             "default.deckboy", "deckboy-first-run", "found-sources", "plinth", "effect-chains", "logs",
                              "deckboy-crash.log", "deckboy-soak.log",
                              "deckboy-render.log", "deckboy-show.log",
                              "deckboy-live-frame.bmp", "paired-phones.txt",
@@ -216,7 +216,7 @@ if (Test-Path $DataSrc) {
                              "bugswat-highscore.txt", "bugswat-practice.deckboy", "sealed")) {
         $StaleState = Join-Path (Join-Path $StageDir "data") $StaleName
         if (Test-Path $StaleState) {
-            Remove-Item $StaleState -Force -Recurse   # some are folders (tabletop, lesson-road)
+            Remove-Item $StaleState -Force -Recurse   # some are folders (plinth, lesson-road)
             Write-Host "  - stripped data\$StaleName (build-machine state)"
         }
     }

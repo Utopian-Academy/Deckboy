@@ -10949,7 +10949,7 @@ class App {
   int webEncodeEase_ = 0;                            // 0 as chosen; 1-3 lighter steps
   std::string webMonitorPinSnapshot_;
   bool webRemoteEnabledSnapshot_ = false; // guarded by webMonitorDirMutex_
-  bool webTabletopUnlockedSnapshot_ = false; // same mutex; the HTTP thread never reads Project
+  bool webPlinthOpenSnapshot_ = false; // same mutex; the HTTP thread never reads Project
   // PAIRING (same mutex): the one-time code the desk's QR carries, and the keys
   // of phones that have paired. Keys live in the state folder, never the show
   // file -- a show file gets shared, and a key in it would open the desk.

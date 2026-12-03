@@ -992,15 +992,15 @@
       app.project_.decks = {Deck {}};
       app.settingsOpen_ = true;
       app.settingsTab_ = 4;
-      const auto* source = deckboy::extras::findGenerator("tabletop");
+      const auto* source = deckboy::extras::findGenerator("plinth");
       expect(source != nullptr, "built-in board source is registered");
       app.hiddenSourcesFound_ = true;
       expect(source && !app.generatorAvailable(*source), "other source discovery does not reveal the board");
-      expect(!app.isKnownPatternType("tabletop"), "locked source cannot be added by a pattern command");
-      app.handleRemoteCommand("PATTERN ADD tabletop");
+      expect(!app.isKnownPatternType("plinth"), "locked source cannot be added by a pattern command");
+      app.handleRemoteCommand("PATTERN ADD plinth");
       expect(app.project_.decks[0].cues.empty() && !app.remoteCommandError_.empty(),
              "remote add cannot bypass the source unlock");
-      app.handleRemoteCommand("TABLE STATUS");
+      app.handleRemoteCommand("PLINTH STATUS");
       expect(!app.remoteCommandRecognized_, "locked board command is not exposed");
       const auto type = [&](const std::string& keys, Uint16 modifiers = 0) {
         for (const char key : keys) app.handleKeyDown(static_cast<SDL_Keycode>(key), modifiers);
@@ -1011,32 +1011,36 @@
       // effects, through the call the check makes.
       type("qwertyu");
       type("zzzzzzz", SDL_KMOD_CTRL);
-      expect(!app.project_.tabletopUnlocked && app.project_.decks[0].cues.empty(),
+      expect(!app.project_.plinthOpen && app.project_.decks[0].cues.empty(),
              "other keys on About unlock nothing and add nothing");
-      app.unlockTabletopSource();
-      expect(app.project_.tabletopUnlocked && !app.settingsOpen_, "complete code unlocks the source and returns to the desk");
+      // Its key would open it and it would name itself; CI has no key, so
+      // a stand-in name does that part here.
+      deckboy::extras::renameGenerator("plinth", "Stand-in");
+      app.openPlinthSource();
+      expect(app.project_.plinthOpen && !app.settingsOpen_, "complete code unlocks the source and returns to the desk");
       expect(app.project_.decks[0].cues.size() == 1 &&
-             app.project_.decks[0].cues[0].path == "pattern://tabletop", "unlock adds the usable source cue");
+             app.project_.decks[0].cues[0].path == "pattern://plinth", "unlock adds the usable source cue");
       expect(app.masterDimmerTarget_ == 1.0 && app.project_.decks[0].activeIndex == -1 &&
              !app.project_.outputs[0].enabled, "code does not black out, take a cue, or enable an output");
-      expect(source && app.generatorAvailable(*source) && app.isKnownPatternType("tabletop"),
+      expect(source && app.generatorAvailable(*source) && app.isKnownPatternType("plinth"),
              "unlocked source is available to the source menu and commands");
       app.settingsOpen_ = true;
-      app.unlockTabletopSource();
+      app.openPlinthSource();
       expect(app.project_.decks[0].cues.size() == 1, "re-entering the code does not duplicate the cue");
-      const fs::path saved = fs::temp_directory_path() / "deckboy-board-unlock-check.deckboy";
+      const fs::path saved = fs::temp_directory_path() / "deckboy-seal-b-check.deckboy";
       expect(saveProject(saved, app.project_), "source unlock show saves");
       Project restored = loadProject(saved);
       // The unlock is the desk's (kept in desk-settings.deckboy), the cue the show's.
       applyDeskSettingLines(restored, deskSettingLines(app.project_));
-      expect(restored.tabletopUnlocked && !restored.decks.empty() && !restored.decks[0].cues.empty() &&
-             restored.decks[0].cues[0].path == "pattern://tabletop",
+      expect(restored.plinthOpen && !restored.decks.empty() && !restored.decks[0].cues.empty() &&
+             restored.decks[0].cues[0].path == "pattern://plinth",
              "source unlock and cue survive a save/load round trip");
       std::error_code ignored;
       fs::remove(saved, ignored);
       app.project_ = Project {};
-      expect(!app.project_.tabletopUnlocked && source && !app.generatorAvailable(*source),
+      expect(!app.project_.plinthOpen && source && !app.generatorAvailable(*source),
              "another show starts with the source hidden");
+      deckboy::extras::renameGenerator("plinth", "");
     }
     // MASKS survive a save: the library (paths, flags, controls, an
     // oscillator) and every place one can be put -- a cue, a layer, the base

@@ -9,7 +9,7 @@
 //
 // An extra can bring three things:
 //   - a generator: a source under SOURCE > MADE BY DECKBOY, drawn as pixels
-//     (pattern://<id>), like Terrarium;
+//     (pattern://<id>);
 //   - remote verbs, answered like any other (and, when marked, allowed from a
 //     paired phone);
 //   - web pages, served by the phone server under /remote/x/<name>, so they
@@ -17,6 +17,7 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <string>
@@ -53,7 +54,7 @@ struct Generator {
 };
 
 struct Command {
-  std::string verb;            // upper case, e.g. "TABLE"
+  std::string verb;            // upper case
   bool phoneAllowed = false;   // may a paired phone send it
   // parts[0] is the verb. Returns false with `reply` as the reason when it
   // cannot act; on success `reply` is the detail after "OK <VERB>".
@@ -66,9 +67,25 @@ struct WebPage {
   std::function<std::string()> body;
 };
 
+// Something an extra keeps closed until the desk holds its key (core/seal.hpp).
+// `open` gets the key; it may be called more than once.
+struct Seal {
+  std::string id;
+  std::function<void(const std::array<std::uint8_t, 32>& key)> open;
+};
+
 inline std::vector<Generator>& generators() { static std::vector<Generator> list; return list; }
+inline std::vector<Seal>& seals() { static std::vector<Seal> list; return list; }
 inline std::vector<Command>& commands() { static std::vector<Command> list; return list; }
 inline std::vector<WebPage>& webPages() { static std::vector<WebPage> list; return list; }
+
+inline void openSeal(const std::string& id, const std::array<std::uint8_t, 32>& key) {
+  for (const auto& s : seals()) if (s.id == id && s.open) s.open(key);
+}
+// An extra that learns its shown name when it opens.
+inline void renameGenerator(const std::string& id, const std::string& name) {
+  for (auto& g : generators()) if (g.id == id) g.name = name;
+}
 
 inline const Generator* findGenerator(const std::string& id) {
   for (const auto& g : generators()) if (g.id == id) return &g;
@@ -88,6 +105,7 @@ struct Registration {
   explicit Registration(Generator g) { generators().push_back(std::move(g)); }
   explicit Registration(Command c) { commands().push_back(std::move(c)); }
   explicit Registration(WebPage p) { webPages().push_back(std::move(p)); }
+  explicit Registration(Seal s) { seals().push_back(std::move(s)); }
 };
 
 }  // namespace deckboy::extras

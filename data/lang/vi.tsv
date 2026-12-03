@@ -3033,7 +3033,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: cần <id> <param> <value>
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: cửa sổ cuối cùng được giữ lại
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: cần PIXEL hoặc FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: cần không gì hoặc RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop nằm ở NGUỒN > LÀM BỞI DECKBOY
 can't read media - CONVERT in inspector	không đọc được media - CHUYỂN ĐỔI trong inspector
 cleared: all decks stopped, outputs off	đã xóa: tất cả deck đã dừng, output tắt
 datamosh: classic, full effect (MPEG-4)	datamosh: cổ điển, hiệu ứng đầy đủ (MPEG-4)
@@ -3068,7 +3067,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: cần từ -24 đến 24 
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: cần start, stop hoặc jam
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: cần mã thời gian hoặc giây
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: cần PATTERN hoặc CLASSIC
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop đã thêm - NGUỒN > LÀM BỞI DECKBOY
 browser window open - click, type, log in	cửa sổ trình duyệt đã mở - nhấp, gõ, đăng nhập
 contrast check: something needs attention	kiểm tra tương phản: có mục cần chú ý
 drag the corners on the programme monitor	kéo các góc trên màn hình chương trình
@@ -4846,7 +4844,6 @@ MUTE	TẮT TIẾNG
 pace	nhịp độ
 SYNTH	TỔNG HỢP
 New list	Danh sách mới
-TABLETOP	MẶT BÀN
 LAVA LAMP	ĐÈN DUNG NHAM
 PLAY NEXT	PHÁT TIẾP
 PLAY/PAUSE	PHÁT/TẠM DỪNG
@@ -5145,7 +5142,6 @@ Added Video Synth	Đã thêm Bộ tổng hợp video
 Bounce ready: {1}	Qua lại đã sẵn sàng: {1}
 New playlist: {1}	Playlist mới: {1}
 Song {1}/{2}: {3}	Bài {1}/{2}: {3}
-TABLETOP UNLOCKED	ĐÃ MỞ KHÓA MẶT BÀN
 Into the surf: {1}	Vào Sóng vỗ: {1}
 Reverse ready: {1}	Đảo ngược đã sẵn sàng: {1}
 TERRARIUM UNLOCKED	ĐÃ MỞ KHÓA BỂ SINH CẢNH
@@ -5157,7 +5153,6 @@ Could not save the show	Không lưu được show
 Could not open the PDF {1}	Không mở được PDF {1}
 Opened {1} ({2} playlists)	Đã mở {1} ({2} playlist)
 The camera did not open: {1}	Máy quay không mở được: {1}
-Tabletop is in MENU > SOURCES	Mặt bàn có trong DANH MỤC > NGUỒN
 Something mellow is in SOURCES	Một thứ êm dịu có trong NGUỒN
 Song {1}/{2}: {3} ({4} of {5})	Bài {1}/{2}: {3} ({4} trên {5})
 That show is not there any more	Show đó không còn nữa
@@ -5896,3 +5891,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Bàn có thể đưa tôi bất kỳ playlist nào của nó. Hoặc một màn hình đen, nếu nó thấy lạnh lùng.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: cần x y số nấc, hoặc RUNDOWN số nấc
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: danh sách của bố cục Trình tự không có trên màn hình
+{1} UNLOCKED	ĐÃ MỞ KHÓA {1}
+{1} is in MENU > SOURCES	{1} ở trong DANH MỤC > NGUỒN
+{1} is in SOURCE > MADE BY DECKBOY	{1} ở trong NGUỒN > LÀM BỞI DECKBOY
+{1} added - SOURCE > MADE BY DECKBOY	đã thêm {1} - NGUỒN > LÀM BỞI DECKBOY

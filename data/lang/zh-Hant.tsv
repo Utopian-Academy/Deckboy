@@ -3037,7 +3037,6 @@ MASK SET: expected <id> <param> <value>	MASK SET：應為 <id> <param> <value>
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW：最後一個視窗會保留
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE：應為 PIXEL 或 FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND：應為無或 RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop 位於 訊號源 > 由 DECKBOY 製作
 can't read media - CONVERT in inspector	無法讀取媒體 - 在檢查器中點 轉換
 cleared: all decks stopped, outputs off	已清除：所有卡座已停止，輸出關閉
 datamosh: classic, full effect (MPEG-4)	datamosh：經典，完整效果 (MPEG-4)
@@ -3071,7 +3070,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: 需要 -24 到 24 個半�
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: 需要 start、stop 或 jam
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: 需要時間碼或秒數
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: 需要 PATTERN 或 CLASSIC
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop 已新增 - 訊號源 > 由 DECKBOY 製作
 browser window open - click, type, log in	瀏覽器視窗已開啟 - 點擊、輸入、登入
 contrast check: something needs attention	對比檢查: 有項目需要注意
 drag the corners on the programme monitor	在節目監看器上拖曳四個角
@@ -4859,7 +4857,6 @@ MUTE	靜音
 pace	節奏
 SYNTH	合成器
 New list	新增清單
-TABLETOP	桌面
 LAVA LAMP	熔岩燈
 PLAY NEXT	播放下一個
 PLAY/PAUSE	播放/暫停
@@ -5161,7 +5158,6 @@ Added Video Synth	已新增視訊合成器
 Bounce ready: {1}	往返已就緒：{1}
 New playlist: {1}	新增播放清單：{1}
 Song {1}/{2}: {3}	歌曲 {1}/{2}：{3}
-TABLETOP UNLOCKED	桌面已解鎖
 Into the surf: {1}	進入海浪：{1}
 Reverse ready: {1}	反向已就緒：{1}
 TERRARIUM UNLOCKED	生態缸已解鎖
@@ -5173,7 +5169,6 @@ Could not save the show	無法儲存演出
 Could not open the PDF {1}	無法開啟 PDF {1}
 Opened {1} ({2} playlists)	已開啟 {1}（{2} 個播放清單）
 The camera did not open: {1}	攝影機未能開啟：{1}
-Tabletop is in MENU > SOURCES	桌面在 選單 > 訊號源 中
 Something mellow is in SOURCES	一段舒緩的內容已在 訊號源 中
 Song {1}/{2}: {3} ({4} of {5})	歌曲 {1}/{2}：{3}（{4}/{5}）
 That show is not there any more	那個演出已不存在
@@ -5912,3 +5907,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	控台可以把它的任何播放清單給我。或者給個黑螢幕，如果它心情冷淡。
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL：應輸入 x y 格數，或 RUNDOWN 格數
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN：流程表版面的清單不在螢幕上
+{1} UNLOCKED	{1} 已解鎖
+{1} is in MENU > SOURCES	{1} 在 選單 > 來源 中
+{1} is in SOURCE > MADE BY DECKBOY	{1} 在 訊號源 > 由 DECKBOY 製作 中
+{1} added - SOURCE > MADE BY DECKBOY	已新增 {1} - 訊號源 > 由 DECKBOY 製作

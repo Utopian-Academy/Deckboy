@@ -3038,7 +3038,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: چاوەڕوان دەکرێت 
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: دوایین پەنجەرە دەمێنێتەوە
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: چاوەڕوان دەکرێت PIXEL یان FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: چاوەڕوان دەکرێت هیچ یان RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop لە سەرچاوە > دروستکراوە بە Deckboy دایە
 can't read media - CONVERT in inspector	میدیا ناخوێندرێتەوە - لە پشکنەر گۆڕین بکە
 cleared: all decks stopped, outputs off	پاککرایەوە: هەموو دێکەکان وەستاون، دەرچوونەکان داخراو
 datamosh: classic, full effect (MPEG-4)	datamosh: کلاسیک، کاریگەری تەواو (MPEG-4)
@@ -3075,7 +3074,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: چاوەڕوانی -24 ب
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: چاوەڕوانی start، stop یان jam
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: چاوەڕوانی کۆدی کات یان چرکە
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: چاوەڕوانی PATTERN یان CLASSIC
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop زیادکرا - سەرچاوە > دروستکراوە بە DECKBOY
 browser window open - click, type, log in	پەنجەرەی وێبگەڕ کراوەیە - کرتە بکە، بنووسە، بچۆ ژوورەوە
 contrast check: something needs attention	پشکنینی کۆنتراست: شتێک پێویستی بە سەرنجە
 drag the corners on the programme monitor	گۆشەکان ڕابکێشە لەسەر مۆنیتەری بەرنامە
@@ -4862,7 +4860,6 @@ MUTE	بێدەنگ
 pace	خێرایی
 SYNTH	سینث
 New list	لیستی نوێ
-TABLETOP	سەر مێز
 LAVA LAMP	چرای لاڤا
 PLAY NEXT	لێدانی دواتر
 PLAY/PAUSE	لێدان/ڕاگرتن
@@ -5163,7 +5160,6 @@ Added Video Synth	synth ی ڤیدیۆ زیادکرا
 Bounce ready: {1}	چوون و هاتنەوە ئامادەیە: {1}
 New playlist: {1}	لیستی لێدانی نوێ: {1}
 Song {1}/{2}: {3}	گۆرانی {1}/{2}: {3}
-TABLETOP UNLOCKED	سەر مێز کرایەوە
 Into the surf: {1}	بۆ ناو شەپۆل: {1}
 Reverse ready: {1}	پێچەوانە ئامادەیە: {1}
 TERRARIUM UNLOCKED	باخچەی شووشەیی کرایەوە
@@ -5175,7 +5171,6 @@ Could not save the show	نمایشەکە پاشەکەوت نەکرا
 Could not open the PDF {1}	PDF ی {1} نەکرایەوە
 Opened {1} ({2} playlists)	{1} کرایەوە ({2} لیستی لێدان)
 The camera did not open: {1}	کامێرا نەکرایەوە: {1}
-Tabletop is in MENU > SOURCES	سەر مێز لە مێنیو > سەرچاوەکان دایە
 Something mellow is in SOURCES	شتێکی ئارام لە سەرچاوەکان دایە
 Song {1}/{2}: {3} ({4} of {5})	گۆرانی {1}/{2}: {3} ({4} لە {5})
 That show is not there any more	ئەو نمایشە چیتر لەوێ نییە
@@ -5915,3 +5910,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	مێزەکە دەتوانێت هەرکام لە لیستەکانی لێدانی خۆیم بداتێ. یان شاشەیەکی ڕەش، ئەگەر دڵی سارد بێت.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: چاوەڕوانکراو: x y هەنگاو، یان RUNDOWN هەنگاو
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: لیستی ڕێکخستنی ڕیزبەندی بەرنامە لەسەر شاشە نییە
+{1} UNLOCKED	{1} کرایەوە
+{1} is in MENU > SOURCES	{1} لە مێنیو > سەرچاوەکان دایە
+{1} is in SOURCE > MADE BY DECKBOY	{1} لە سەرچاوە > دروستکراوە بە Deckboy دایە
+{1} added - SOURCE > MADE BY DECKBOY	{1} زیادکرا - سەرچاوە > دروستکراوە بە Deckboy

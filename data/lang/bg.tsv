@@ -3037,7 +3037,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: очаква се <id> <param>
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: последният прозорец остава
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: очаква се PIXEL или FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: очаква се нищо или RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop е в ИЗТОЧНИК > НАПРАВЕНО С DECKBOY
 can't read media - CONVERT in inspector	медията не може да се прочете - КОНВЕРТИРАЙ в инспектора
 cleared: all decks stopped, outputs off	изчистено: всички декове са спрени, изходи изкл.
 datamosh: classic, full effect (MPEG-4)	datamosh: класически, пълен ефект (MPEG-4)
@@ -3072,7 +3071,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: очакват се от 
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: очаква се start, stop или jam
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: очаква се тайм код или секунди
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: очаква се PATTERN или CLASSIC
-Tabletop added - SOURCE > MADE BY DECKBOY	Добавена е Tabletop - ИЗТОЧНИК > НАПРАВЕНО С DECKBOY
 browser window open - click, type, log in	прозорецът на браузъра е отворен - кликнете, пишете, влезте
 contrast check: something needs attention	проверка на контраста: нещо иска внимание
 drag the corners on the programme monitor	плъзнете ъглите върху монитора на програмата
@@ -4861,7 +4859,6 @@ MUTE	БЕЗ ЗВУК
 pace	темпо
 SYNTH	СИНТ
 New list	Нов списък
-TABLETOP	НА МАСАТА
 LAVA LAMP	ЛАВА ЛАМПА
 PLAY NEXT	ПУСНИ СЛЕДВАЩ
 PLAY/PAUSE	ПУСНИ/ПАУЗА
@@ -5162,7 +5159,6 @@ Added Video Synth	Добавен Видео синтезатор
 Bounce ready: {1}	Напред-назад готово: {1}
 New playlist: {1}	Нов плейлист: {1}
 Song {1}/{2}: {3}	Песен {1}/{2}: {3}
-TABLETOP UNLOCKED	НА МАСАТА ОТКЛЮЧЕНО
 Into the surf: {1}	Към прибоя: {1}
 Reverse ready: {1}	Обратно готово: {1}
 TERRARIUM UNLOCKED	ТЕРАРИУМ ОТКЛЮЧЕН
@@ -5174,7 +5170,6 @@ Could not save the show	Шоуто не може да се запази
 Could not open the PDF {1}	PDF {1} не може да се отвори
 Opened {1} ({2} playlists)	Отворено {1} ({2} плейлиста)
 The camera did not open: {1}	Камерата не се отвори: {1}
-Tabletop is in MENU > SOURCES	На масата: МЕНЮ > ИЗТОЧНИЦИ
 Something mellow is in SOURCES	Нещо спокойно има в ИЗТОЧНИЦИ
 Song {1}/{2}: {3} ({4} of {5})	Песен {1}/{2}: {3} ({4} от {5})
 That show is not there any more	Това шоу вече го няма
@@ -5914,3 +5909,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Пултът може да ми даде всеки от своите списъци. Или черен екран, ако е в студено настроение.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: очаква се x y стъпки или RUNDOWN стъпки
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: списъкът на подредбата Сценарий не е на екрана
+{1} UNLOCKED	ОТКЛЮЧЕНО: {1}
+{1} is in MENU > SOURCES	{1} е в МЕНЮ > ИЗТОЧНИЦИ
+{1} is in SOURCE > MADE BY DECKBOY	{1} е в ИЗТОЧНИК > НАПРАВЕНО С DECKBOY
+{1} added - SOURCE > MADE BY DECKBOY	добавено {1} - ИЗТОЧНИК > НАПРАВЕНО С DECKBOY

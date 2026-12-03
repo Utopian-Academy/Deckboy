@@ -7,6 +7,7 @@
 #include "core/midi_map.hpp"
 #include "core/fs.hpp"
 #include "core/paths.hpp"
+#include "core/sha256.hpp"
 #include <chrono>
 #include <functional>
 #include <set>

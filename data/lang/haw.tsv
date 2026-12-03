@@ -3002,7 +3002,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: makemake ʻia <id> <param> <va
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: ke noho nei ka puka aniani hope loa
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: makemake ʻia PIXEL a i ʻole FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: makemake ʻia ʻaʻohe mea a i ʻole RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Aia ʻo Tabletop ma KUMU > HANA ʻIA E DECKBOY
 can't read media - CONVERT in inspector	ʻaʻole hiki ke heluhelu i ka media - HOʻOLOLI ma ka inspector
 cleared: all decks stopped, outputs off	ua hoʻomaʻemaʻe ʻia: ua hoʻōki ʻia nā papa a pau, pio nā puka
 datamosh: classic, full effect (MPEG-4)	datamosh: kuʻuna, hopena piha (MPEG-4)
@@ -3039,7 +3038,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: ua manaʻo ʻia -24 a 24 
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: ua manaʻo ʻia start, stop a i ʻole jam
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: ua manaʻo ʻia he timecode a i ʻole nā kekona
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: ua manaʻo ʻia PATTERN a i ʻole CLASSIC
-Tabletop added - SOURCE > MADE BY DECKBOY	Ua hoʻohui ʻia ʻo Tabletop - KUMU > HANA ʻIA E DECKBOY
 browser window open - click, type, log in	ua wehe ʻia ka puka aniani polokalamu kele - kaomi, kikokiko, komo
 contrast check: something needs attention	nānā ʻokoʻa: pono kekahi mea i ka nānā
 drag the corners on the programme monitor	kauō i nā kihi ma ka mōnihina papahana
@@ -4825,7 +4823,6 @@ Flat	Palahalaha
 MUTE	HĀMAU
 pace	māmā
 New list	Papa hou
-TABLETOP	LUNA PĀKAUKAU
 LAVA LAMP	KUKUI PELE
 PLAY NEXT	HOʻOKANI AʻE
 PLAY/PAUSE	HOʻOKANI/HOʻOMAHA
@@ -5126,7 +5123,6 @@ Added Video Synth	Hoʻohui ʻia Synth wikiō
 Bounce ready: {1}	Holo a hoʻi mākaukau: {1}
 New playlist: {1}	Papa helu hou: {1}
 Song {1}/{2}: {3}	Mele {1}/{2}: {3}
-TABLETOP UNLOCKED	UA WEHE ʻIA KA LUNA PĀKAUKAU
 Into the surf: {1}	I loko o ka nalu: {1}
 Reverse ready: {1}	Hoʻohuli mākaukau: {1}
 TERRARIUM UNLOCKED	UA WEHE ʻIA KA MĀLA ANIANI
@@ -5138,7 +5134,6 @@ Could not save the show	ʻAʻole i mālama ʻia ka hōʻike
 Could not open the PDF {1}	ʻAʻole hiki ke wehe i ka PDF {1}
 Opened {1} ({2} playlists)	Ua wehe ʻia {1} ({2} papa helu)
 The camera did not open: {1}	ʻAʻole i wehe ka Pahupaʻikiʻi: {1}
-Tabletop is in MENU > SOURCES	Aia ka Luna pākaukau ma PAPA KUHIKUHI > NĀ KUMU
 Something mellow is in SOURCES	Aia kekahi mea mālie ma NĀ KUMU
 Song {1}/{2}: {3} ({4} of {5})	Mele {1}/{2}: {3} ({4} o {5})
 That show is not there any more	ʻAʻole i laila kēlā hōʻike
@@ -5878,3 +5873,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Hiki i ka papa ke hāʻawi mai i kekahi o kāna mau papa helu. A i ʻole he papakaumaka ʻeleʻele, inā anuanu kona naʻau.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: pono x y ʻoki, a i ʻole RUNDOWN ʻoki
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: ʻaʻole ma ka papakaumaka ka papa helu o ka hoʻonohonoho Papa holo
+{1} UNLOCKED	UA WEHE ʻIA {1}
+{1} is in MENU > SOURCES	Aia {1} ma PAPA KUHIKUHI > NĀ KUMU
+{1} is in SOURCE > MADE BY DECKBOY	Aia {1} ma KUMU > HANA ʻIA E DECKBOY
+{1} added - SOURCE > MADE BY DECKBOY	hoʻohui ʻia {1} - KUMU > HANA ʻIA E DECKBOY

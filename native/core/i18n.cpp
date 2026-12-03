@@ -37,6 +37,8 @@ const std::unordered_map<std::string, std::string>* gActive = nullptr;
 // APPLY. Rebuilt whenever gActive is. See translate() for why the value
 // comes back as written rather than re-cased.
 std::unordered_map<std::string, std::string> gActiveLower;
+// addLines' lines by language, merged into a catalogue when it loads.
+std::map<std::string, std::vector<std::pair<std::string, std::string>>> gLateLines;
 std::string gCode = "en";
 std::string gName = "English";
 std::string gFontFile;      // empty = the bundled face is fine
@@ -432,6 +434,7 @@ bool setLanguage(const std::string& code, const fs::path& dataDir, std::string& 
         for (auto& entry : filler) loaded.try_emplace(entry.first, std::move(entry.second));
       }
     }
+    for (const auto& line : gLateLines[want]) loaded[line.first] = line.second;
     loaded.emplace("\x01" "font", font);
     loaded.emplace("\x01" "rtl", rtl ? "1" : "0");
     // The display name rides along with the catalogue so the picker can show
@@ -731,6 +734,18 @@ void clearComposed() {
 }
 
 }  // namespace
+
+void addLines(const std::string& code, const std::vector<std::pair<std::string, std::string>>& lines) {
+  auto& kept = gLateLines[code];
+  kept.insert(kept.end(), lines.begin(), lines.end());
+  const auto cached = gCatalogues.find(code);
+  if (cached == gCatalogues.end()) return;
+  for (const auto& line : lines) cached->second[line.first] = line.second;
+  if (gActive == &cached->second) {
+    for (const auto& line : lines) gActiveLower[lower(line.first)] = line.second;
+    clearComposed();
+  }
+}
 
 std::string translate(const std::string& source) {
   if (gCypher != 0) {

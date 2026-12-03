@@ -270,7 +270,7 @@
     }
     // A verb a private extra brought (see core/private_extras.hpp).
     if (const auto* extra = deckboy::extras::findCommand(command)) {
-      if (command == "TABLE" && !project_.tabletopUnlocked) {
+      if (command == "PLINTH" && !project_.plinthOpen) {
         remoteCommandRecognized_ = false;
         return;
       }

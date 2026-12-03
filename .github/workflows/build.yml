@@ -2337,9 +2337,7 @@ jobs:
           print("release title: " + title)
 
           # The title is GENERATED from the changelog heading, and a heading may
-          # legitimately name something the release pages must not. "(vivid
-          # Terrarium)" is a fine changelog line and was a terrible release title,
-          # which is exactly what shipped before this check existed. Fall back to
+          # legitimately name something the release pages must not. Fall back to
           # the bare version rather than failing the release over a summary.
           import subprocess, sys
           # sys.executable, not "python3" -- the interpreter already running this

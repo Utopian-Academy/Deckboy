@@ -3035,7 +3035,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: <id> <param> <value> 필요
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: 마지막 창은 유지됨
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: PIXEL 또는 FILL 필요
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: 없음 또는 RESET 필요
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop은 소스 > Deckboy 제작에 있습니다
 can't read media - CONVERT in inspector	미디어를 읽을 수 없음 - 인스펙터에서 변환
 cleared: all decks stopped, outputs off	초기화됨: 모든 덱 정지됨, 출력 끔
 datamosh: classic, full effect (MPEG-4)	datamosh: 클래식, 전체 효과 (MPEG-4)
@@ -3070,7 +3069,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: -24~24 반음이 필요�
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: start, stop 또는 jam이 필요합니다
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: 타임코드 또는 초가 필요합니다
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: PATTERN 또는 CLASSIC이 필요합니다
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop 추가됨 - 소스 > DECKBOY 제작
 browser window open - click, type, log in	브라우저 창 열림 - 클릭, 입력, 로그인
 contrast check: something needs attention	대비 확인: 확인이 필요한 항목이 있습니다
 drag the corners on the programme monitor	프로그램 모니터에서 모서리를 드래그하세요
@@ -4858,7 +4856,6 @@ MUTE	음소거
 pace	속도
 SYNTH	신스
 New list	새 목록
-TABLETOP	테이블 위
 LAVA LAMP	라바 램프
 PLAY NEXT	다음 재생
 PLAY/PAUSE	재생/일시 정지
@@ -5160,7 +5157,6 @@ Added Video Synth	비디오 신시사이저 추가됨
 Bounce ready: {1}	왕복 준비됨: {1}
 New playlist: {1}	새 플레이리스트: {1}
 Song {1}/{2}: {3}	노래 {1}/{2}: {3}
-TABLETOP UNLOCKED	테이블 위 잠금 해제
 Into the surf: {1}	파도 속으로: {1}
 Reverse ready: {1}	반전 준비됨: {1}
 TERRARIUM UNLOCKED	테라리움 잠금 해제
@@ -5172,7 +5168,6 @@ Could not save the show	쇼를 저장할 수 없음
 Could not open the PDF {1}	PDF {1}을(를) 열 수 없음
 Opened {1} ({2} playlists)	{1} 열림 (플레이리스트 {2}개)
 The camera did not open: {1}	카메라가 열리지 않음: {1}
-Tabletop is in MENU > SOURCES	테이블 위는 메뉴 > 소스에 있음
 Something mellow is in SOURCES	잔잔한 것이 소스에 있음
 Song {1}/{2}: {3} ({4} of {5})	노래 {1}/{2}: {3} ({5} 중 {4})
 That show is not there any more	그 쇼는 이제 없음
@@ -5916,3 +5911,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	데스크는 자기 재생 목록 중 무엇이든 저에게 줄 수 있어요. 기분이 차가우면 검정 화면을 주고요.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: x y 눈금 또는 RUNDOWN 눈금이 필요해요
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: 런다운 레이아웃의 목록이 화면에 없음
+{1} UNLOCKED	{1} 잠금 해제
+{1} is in MENU > SOURCES	{1}: 메뉴 > 소스에 있음
+{1} is in SOURCE > MADE BY DECKBOY	{1}: 소스 > DECKBOY 제작에 있음
+{1} added - SOURCE > MADE BY DECKBOY	{1} 추가됨 - 소스 > DECKBOY 제작

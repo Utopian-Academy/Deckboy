@@ -3033,7 +3033,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: ຕ້ອງໃສ່ <id> <pa
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: ໜ້າຕ່າງສຸດທ້າຍຍັງຢູ່
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: ຕ້ອງໃສ່ PIXEL ຫຼື FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: ຕ້ອງໃສ່ ບໍ່ມີຫຍັງ ຫຼື RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop ຢູ່ໃນ ແຫຼ່ງ > ສ້າງໂດຍ DECKBOY
 can't read media - CONVERT in inspector	ອ່ານສື່ບໍ່ໄດ້ - ແປງ ໃນຕົວກວດສອບ
 cleared: all decks stopped, outputs off	ລ້າງແລ້ວ: ທຸກ deck ຢຸດແລ້ວ, ຂາອອກປິດ
 datamosh: classic, full effect (MPEG-4)	datamosh: ຄລາສສິກ, FX ເຕັມ (MPEG-4)
@@ -3070,7 +3069,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: ຕ້ອງການ -24
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: ຕ້ອງການ start, stop ຫຼື jam
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: ຕ້ອງການລະຫັດເວລາ ຫຼື ວິນາທີ
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: ຕ້ອງການ PATTERN ຫຼື CLASSIC
-Tabletop added - SOURCE > MADE BY DECKBOY	ເພີ່ມ Tabletop ແລ້ວ - ແຫຼ່ງ > ສ້າງໂດຍ DECKBOY
 browser window open - click, type, log in	ເປີດໜ້າຕ່າງບຣາວເຊີແລ້ວ - ກົດ, ພິມ, ເຂົ້າສູ່ລະບົບ
 contrast check: something needs attention	ກວດຄວາມຄົມຊັດ: ມີບາງຢ່າງຕ້ອງເອົາໃຈໃສ່
 drag the corners on the programme monitor	ລາກແຈຢູ່ໜ້າຈໍໂປຣແກຣມ
@@ -4845,7 +4843,6 @@ MUTE	ປິດສຽງ
 pace	ຈັງຫວະ
 SYNTH	ຊິນທ໌
 New list	ລາຍການໃໝ່
-TABLETOP	ເທິງໂຕະ
 LAVA LAMP	ໂຄມໄຟລາວາ
 PLAY NEXT	ຫຼິ້ນຖັດໄປ
 PLAY/PAUSE	ຫຼິ້ນ/ພັກ
@@ -5145,7 +5142,6 @@ Added Video Synth	ເພີ່ມ synth ວິດີໂອ ແລ້ວ
 Bounce ready: {1}	ໄປກັບ ພ້ອມ: {1}
 New playlist: {1}	playlist ໃໝ່: {1}
 Song {1}/{2}: {3}	ເພງ {1}/{2}: {3}
-TABLETOP UNLOCKED	ປົດລັອກ ເທິງໂຕະ ແລ້ວ
 Into the surf: {1}	ລົງຄື້ນ: {1}
 Reverse ready: {1}	ປີ້ນກັບ ພ້ອມ: {1}
 TERRARIUM UNLOCKED	ປົດລັອກ ຕູ້ສວນ ແລ້ວ
@@ -5157,7 +5153,6 @@ Could not save the show	ບັນທຶກໂຊບໍ່ໄດ້
 Could not open the PDF {1}	ເປີດ PDF {1} ບໍ່ໄດ້
 Opened {1} ({2} playlists)	ເປີດ {1} ແລ້ວ ({2} playlist)
 The camera did not open: {1}	ກ້ອງບໍ່ເປີດ: {1}
-Tabletop is in MENU > SOURCES	ເທິງໂຕະ ຢູ່ໃນ ເມນູ > ແຫຼ່ງ
 Something mellow is in SOURCES	ມີສິ່ງນຸ່ມນວນຢູ່ໃນ ແຫຼ່ງ
 Song {1}/{2}: {3} ({4} of {5})	ເພງ {1}/{2}: {3} ({4} ຈາກ {5})
 That show is not there any more	ໂຊນັ້ນບໍ່ມີແລ້ວ
@@ -5899,3 +5894,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	ໂຕະສົ່ງ playlist ໃດກໍໄດ້ຂອງມັນໃຫ້ຂ້ອຍໄດ້. ຫຼືໜ້າຈໍດຳ, ຖ້າມັນໃຈເຢັນຊາ.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: ຕ້ອງໃສ່ x y ຂັ້ນ, ຫຼື RUNDOWN ຂັ້ນ
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: ລາຍການຂອງການຈັດວາງລຳດັບລາຍການບໍ່ຢູ່ເທິງໜ້າຈໍ
+{1} UNLOCKED	ປົດລັອກ {1} ແລ້ວ
+{1} is in MENU > SOURCES	{1} ຢູ່ໃນ ເມນູ > ແຫຼ່ງ
+{1} is in SOURCE > MADE BY DECKBOY	{1} ຢູ່ໃນ ແຫຼ່ງ > ສ້າງໂດຍ DECKBOY
+{1} added - SOURCE > MADE BY DECKBOY	ເພີ່ມ {1} ແລ້ວ - ແຫຼ່ງ > ສ້າງໂດຍ DECKBOY

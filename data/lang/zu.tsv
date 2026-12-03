@@ -3035,7 +3035,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: kulindeleke <id> <param> <valu
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: iwindi lokugcina liyahlala
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: kulindeleke PIXEL noma FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: kulindeleke lutho noma RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	I-Tabletopise-UMTHOMBO > YENZIWE YI-DECKBOY
 can't read media - CONVERT in inspector	ayikwazi ukufunda imidiya - GUQULA ku-inspector
 cleared: all decks stopped, outputs off	kuhlanjululwe: wonke ama-deck amisiwe, okuphumayo kuvaliwe
 datamosh: classic, full effect (MPEG-4)	datamosh: classic, umphumela ogcwele (MPEG-4)
@@ -3072,7 +3071,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: kulindeleke -24 kuya ku-2
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: kulindeleke start, stop noma jam
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: kulindeleke ikhodi yesikhathi noma amasekhondi
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: kulindeleke PATTERN noma CLASSIC
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop yengeziwe - UMTHOMBO > YENZIWE YI-DECKBOY
 browser window open - click, type, log in	iwindi lesiphequluli livuliwe - chofoza, thayipha, ngena
 contrast check: something needs attention	ukuhlola ukuhluka: kunento edinga ukunakwa
 drag the corners on the programme monitor	hudula amakhona kumonitha yohlelo
@@ -4847,7 +4845,6 @@ MUTE	THULISA
 pace	isivinini
 SYNTH	I-SYNTH
 New list	Uhlu olusha
-TABLETOP	PHEZU KWETAFULA
 LAVA LAMP	ISIBANI SELAVA
 PLAY NEXT	DLALA OKULANDELAYO
 PLAY/PAUSE	DLALA/MISA KANCANE
@@ -5150,7 +5147,6 @@ Added Video Synth	Kungeziwe i-synth yevidiyo
 Bounce ready: {1}	Iya ubuye kulungile: {1}
 New playlist: {1}	Uhlu olusha: {1}
 Song {1}/{2}: {3}	Ingoma {1}/{2}: {3}
-TABLETOP UNLOCKED	PHEZU KWETAFULA KUVULIWE
 Into the surf: {1}	Emagagasini: {1}
 Reverse ready: {1}	Hlehla kulungile: {1}
 TERRARIUM UNLOCKED	INGADI YENGILAZI IVULIWE
@@ -5162,7 +5158,6 @@ Could not save the show	Ayikwazanga ukulondoloza umbukiso
 Could not open the PDF {1}	Ayikwazanga ukuvula i-PDF {1}
 Opened {1} ({2} playlists)	Kuvulwe {1} (izinhlu ezingu-{2})
 The camera did not open: {1}	Ikhamera ayivulekanga: {1}
-Tabletop is in MENU > SOURCES	Phezu kwetafula itholakala ku-IMENYU > IMITHOMBO
 Something mellow is in SOURCES	Okuthile okuthambile kutholakala ku-IMITHOMBO
 Song {1}/{2}: {3} ({4} of {5})	Ingoma {1}/{2}: {3} ({4} kwe-{5})
 That show is not there any more	Lowo mbukiso awusekho
@@ -5902,3 +5897,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Ideski lingangipha noma yiluphi uhlu lwalo. Noma isikrini esimnyama, uma lizizwa libanda.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: kulindeleke x y izinyathelo, noma RUNDOWN izinyathelo
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: uhlu lwesakhiwo Uhlu lohlelo alukho esikrinini
+{1} UNLOCKED	KUVULIWE {1}
+{1} is in MENU > SOURCES	{1} iku-IMENYU > IMITHOMBO
+{1} is in SOURCE > MADE BY DECKBOY	{1} iku-UMTHOMBO > YENZIWE YI-DECKBOY
+{1} added - SOURCE > MADE BY DECKBOY	kungeziwe {1} - UMTHOMBO > YENZIWE YI-DECKBOY

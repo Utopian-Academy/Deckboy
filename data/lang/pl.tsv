@@ -3032,7 +3032,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: oczekiwano <id> <param> <value
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: ostatnie okno zostaje
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: oczekiwano PIXEL lub FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: oczekiwano nic lub RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop jest w ŹRÓDŁO > ZROBIONE W DECKBOY
 can't read media - CONVERT in inspector	nie można odczytać mediów - KONWERTUJ w inspektorze
 cleared: all decks stopped, outputs off	wyczyszczono: wszystkie decki zatrzymane, wyjścia wył.
 datamosh: classic, full effect (MPEG-4)	datamosh: klasyczny, pełny efekt (MPEG-4)
@@ -3067,7 +3066,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: oczekiwano od -24 do 24 p
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: oczekiwano start, stop lub jam
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: oczekiwano kodu czasowego lub sekund
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: oczekiwano PATTERN lub CLASSIC
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop dodany - ŹRÓDŁO > ZROBIONE W DECKBOY
 browser window open - click, type, log in	okno przeglądarki otwarte - klikaj, pisz, loguj się
 contrast check: something needs attention	kontrola kontrastu: coś wymaga uwagi
 drag the corners on the programme monitor	przeciągnij rogi na monitorze program
@@ -4832,7 +4830,6 @@ MUTE	WYCISZ
 pace	tempo
 SYNTH	SYNTEZATOR
 New list	Nowa lista
-TABLETOP	BLAT
 LAVA LAMP	LAMPA LAWOWA
 PLAY NEXT	GRAJ NASTĘPNY
 PLAY/PAUSE	GRAJ/PAUZA
@@ -5129,7 +5126,6 @@ Added Video Synth	Dodano Syntezator wideo
 Bounce ready: {1}	Wahadło gotowe: {1}
 New playlist: {1}	Nowa playlista: {1}
 Song {1}/{2}: {3}	Utwór {1}/{2}: {3}
-TABLETOP UNLOCKED	BLAT ODBLOKOWANY
 Into the surf: {1}	W przybój: {1}
 Reverse ready: {1}	Odwrotnie gotowe: {1}
 TERRARIUM UNLOCKED	TERRARIUM ODBLOKOWANE
@@ -5141,7 +5137,6 @@ Could not save the show	Nie udało się zapisać spektaklu
 Could not open the PDF {1}	Nie można otworzyć PDF {1}
 Opened {1} ({2} playlists)	Otwarto {1} (playlisty: {2})
 The camera did not open: {1}	Kamera się nie otworzyła: {1}
-Tabletop is in MENU > SOURCES	Blat jest w MENU > ŹRÓDŁA
 Something mellow is in SOURCES	Coś spokojnego jest w zakładce ŹRÓDŁA
 Song {1}/{2}: {3} ({4} of {5})	Utwór {1}/{2}: {3} ({4} z {5})
 That show is not there any more	Tego spektaklu już tam nie ma
@@ -5882,3 +5877,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Stół może mi dać dowolną ze swoich playlist. Albo czarny ekran, jeśli jest w chłodnym nastroju.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: oczekiwano x y skoki lub RUNDOWN skoki
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: listy układu Scenariusz nie ma na ekranie
+{1} UNLOCKED	ODBLOKOWANO: {1}
+{1} is in MENU > SOURCES	{1} jest w MENU > ŹRÓDŁA
+{1} is in SOURCE > MADE BY DECKBOY	{1} jest w ŹRÓDŁO > ZROBIONE W DECKBOY
+{1} added - SOURCE > MADE BY DECKBOY	dodano {1} - ŹRÓDŁO > ZROBIONE W DECKBOY

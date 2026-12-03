@@ -3028,7 +3028,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: ta spera <id> <param> <value>
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: ultimo bentana ta keda
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: ta spera PIXEL o FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: ta spera nada o RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop ta den FUENTE > TRAHA PA DECKBOY
 can't read media - CONVERT in inspector	no por lesa media - CONVERTI den inspector
 cleared: all decks stopped, outputs off	limpia: tur deck para, salida paga
 datamosh: classic, full effect (MPEG-4)	datamosh: clasico, efecto completo (MPEG-4)
@@ -3065,7 +3064,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: ta spera -24 te 24 semito
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: ta spera start, stop of jam
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: ta spera un codigo di tempu of sekundo
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: ta spera PATTERN of CLASSIC
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop agrega - FUENTE > TRAHA PA DECKBOY
 browser window open - click, type, log in	bentana di browser habri - click, skirbi, log in
 contrast check: something needs attention	verificacion di contraste: algo mester atencion
 drag the corners on the programme monitor	hala e skinanan riba e monitor di programa
@@ -4840,7 +4838,6 @@ MUTE	SIN ZONIDO
 pace	ritmo
 SYNTH	SINTETISADOR
 New list	Lista nobo
-TABLETOP	RIBA MESA
 LAVA LAMP	LAMPI DI LAVA
 PLAY NEXT	TOCA SIGUIENTE
 PLAY/PAUSE	TOCA/POUSA
@@ -5134,7 +5131,6 @@ Added Video Synth	Synth di video agrega
 Bounce ready: {1}	Bai bin ta cla: {1}
 New playlist: {1}	Playlist nobo: {1}
 Song {1}/{2}: {3}	Cancion {1}/{2}: {3}
-TABLETOP UNLOCKED	RIBA MESA DESBLOKIA
 Into the surf: {1}	Den e ola: {1}
 Reverse ready: {1}	Reversa ta cla: {1}
 TERRARIUM UNLOCKED	TERARIO DESBLOKIA
@@ -5146,7 +5142,6 @@ Could not save the show	No a por warda e show
 Could not open the PDF {1}	No por habri e PDF {1}
 Opened {1} ({2} playlists)	{1} habri ({2} playlist)
 The camera did not open: {1}	E camara no a habri: {1}
-Tabletop is in MENU > SOURCES	Riba mesa ta den MENU > FUENTE
 Something mellow is in SOURCES	Algo trankil ta den FUENTE
 Song {1}/{2}: {3} ({4} of {5})	Cancion {1}/{2}: {3} ({4} di {5})
 That show is not there any more	E show ei no ta einan mas
@@ -5883,3 +5878,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	E mesa por duna mi cualkier di su playlistnan. Of un pantaya preto, si e ta sinti su mes friu.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: ta spera x y paso, of RUNDOWN paso
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: e lista di e distribucion Orden di show no ta riba pantaya
+{1} UNLOCKED	{1} DESBLOKIA
+{1} is in MENU > SOURCES	{1} ta den MENU > FUENTENAN
+{1} is in SOURCE > MADE BY DECKBOY	{1} ta den FUENTE > TRAHA PA DECKBOY
+{1} added - SOURCE > MADE BY DECKBOY	{1} agrega - FUENTE > TRAHA PA DECKBOY

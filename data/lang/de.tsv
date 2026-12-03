@@ -3027,7 +3027,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: erwartet <id> <param> <value>
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: das letzte Fenster bleibt
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: erwartet PIXEL oder FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: erwartet nichts oder RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop ist unter QUELLE > ERSTELLT MIT DECKBOY
 can't read media - CONVERT in inspector	Medium nicht lesbar - UMWANDELN im Inspektor
 cleared: all decks stopped, outputs off	geleert: alle Decks gestoppt, Ausgänge aus
 datamosh: classic, full effect (MPEG-4)	datamosh: klassisch, voller Effekt (MPEG-4)
@@ -3062,7 +3061,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: -24 bis 24 Halbtöne erwa
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: start, stop oder jam erwartet
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: Timecode oder Sekunden erwartet
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: PATTERN oder CLASSIC erwartet
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop hinzugefügt - QUELLE > ERSTELLT MIT DECKBOY
 browser window open - click, type, log in	Browserfenster offen - klicken, tippen, anmelden
 contrast check: something needs attention	Kontrastprüfung: etwas braucht Aufmerksamkeit
 drag the corners on the programme monitor	Ecken am Programm-Monitor ziehen
@@ -4828,7 +4826,6 @@ Flat	Flach
 MUTE	STUMM
 pace	Tempo
 New list	Neue Liste
-TABLETOP	TISCHPLATTE
 LAVA LAMP	LAVALAMPE
 PLAY NEXT	NÄCHSTEN ABSPIELEN
 PLAY/PAUSE	WIEDERGABE/PAUSE
@@ -5120,7 +5117,6 @@ Playlist deleted	Playlist gelöscht
 Added Video Synth	Videosynth hinzugefügt
 Bounce ready: {1}	Pendeln bereit: {1}
 New playlist: {1}	Neue Playlist: {1}
-TABLETOP UNLOCKED	TISCHPLATTE FREIGESCHALTET
 Into the surf: {1}	In die Brandung: {1}
 Reverse ready: {1}	Rückwärts bereit: {1}
 TERRARIUM UNLOCKED	TERRARIUM FREIGESCHALTET
@@ -5132,7 +5128,6 @@ Could not save the show	Show konnte nicht gesichert werden
 Could not open the PDF {1}	PDF {1} konnte nicht geöffnet werden
 Opened {1} ({2} playlists)	{1} geöffnet ({2} Playlists)
 The camera did not open: {1}	Kamera ließ sich nicht öffnen: {1}
-Tabletop is in MENU > SOURCES	Tischplatte liegt unter MENÜ > QUELLEN
 Something mellow is in SOURCES	Etwas Ruhiges liegt unter QUELLEN
 Song {1}/{2}: {3} ({4} of {5})	Song {1}/{2}: {3} ({4} von {5})
 That show is not there any more	Diese Show gibt es nicht mehr
@@ -5868,3 +5863,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Das Pult kann mir jede seiner Listen geben. Oder einen schwarzen Bildschirm, wenn es gerade kühl drauf ist.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: x y Rasten oder RUNDOWN Rasten erwartet
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: die Liste der Anordnung Ablaufplan ist nicht auf dem Bildschirm
+{1} UNLOCKED	{1} FREIGESCHALTET
+{1} is in MENU > SOURCES	{1} ist in MENÜ > QUELLEN
+{1} is in SOURCE > MADE BY DECKBOY	{1} ist in QUELLE > ERSTELLT MIT DECKBOY
+{1} added - SOURCE > MADE BY DECKBOY	{1} hinzugefügt - QUELLE > ERSTELLT MIT DECKBOY

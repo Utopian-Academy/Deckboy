@@ -3039,7 +3039,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: ожидалось <id> <param
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: последнее окно остаётся
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: ожидалось PIXEL или FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: ожидалось ничего или RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop находится в ИСТОЧНИК > СДЕЛАНО В DECKBOY
 can't read media - CONVERT in inspector	не удаётся прочитать медиа - ПРЕОБРАЗОВАТЬ в инспекторе
 cleared: all decks stopped, outputs off	очищено: все деки остановлены, выходы выкл
 datamosh: classic, full effect (MPEG-4)	datamosh: классический, полный эффект (MPEG-4)
@@ -3074,7 +3073,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: ожидалось от -
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: ожидалось start, stop или jam
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: ожидался таймкод или секунды
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: ожидалось PATTERN или CLASSIC
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop добавлен - ИСТОЧНИК > СДЕЛАНО В DECKBOY
 browser window open - click, type, log in	окно браузера открыто - щёлкайте, печатайте, входите в систему
 contrast check: something needs attention	проверка контраста: что-то требует внимания
 drag the corners on the programme monitor	перетащите углы на мониторе программы
@@ -4862,7 +4860,6 @@ MUTE	БЕЗ ЗВУКА
 pace	темп
 SYNTH	СИНТЕЗАТОР
 New list	Новый список
-TABLETOP	СТОЛЕШНИЦА
 LAVA LAMP	ЛАВОВАЯ ЛАМПА
 PLAY NEXT	ИГРАТЬ СЛЕДУЮЩИЙ
 PLAY/PAUSE	ИГРАТЬ/ПАУЗА
@@ -5162,7 +5159,6 @@ Added Video Synth	Добавлено: Видеосинтезатор
 Bounce ready: {1}	Туда-сюда готово: {1}
 New playlist: {1}	Новый плейлист: {1}
 Song {1}/{2}: {3}	Песня {1}/{2}: {3}
-TABLETOP UNLOCKED	СТОЛЕШНИЦА РАЗБЛОКИРОВАНА
 Into the surf: {1}	В прибой: {1}
 Reverse ready: {1}	Обратно готово: {1}
 TERRARIUM UNLOCKED	ТЕРРАРИУМ РАЗБЛОКИРОВАН
@@ -5174,7 +5170,6 @@ Could not save the show	Не удалось сохранить шоу
 Could not open the PDF {1}	Не удалось открыть PDF {1}
 Opened {1} ({2} playlists)	Открыто: {1} (плейлистов: {2})
 The camera did not open: {1}	Камера не открылась: {1}
-Tabletop is in MENU > SOURCES	Столешница — в МЕНЮ > ИСТОЧНИКИ
 Something mellow is in SOURCES	Что-то спокойное есть в разделе ИСТОЧНИКИ
 Song {1}/{2}: {3} ({4} of {5})	Песня {1}/{2}: {3} ({4} из {5})
 That show is not there any more	Этого шоу там больше нет
@@ -5917,3 +5912,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Пульт может дать мне любой из своих плейлистов. Или чёрный экран, если он сегодня холоден.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: ожидается x y щелчки или RUNDOWN щелчки
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: списка раскладки Сценарий нет на экране
+{1} UNLOCKED	РАЗБЛОКИРОВАНО: {1}
+{1} is in MENU > SOURCES	{1} находится в МЕНЮ > ИСТОЧНИКИ
+{1} is in SOURCE > MADE BY DECKBOY	{1} находится в ИСТОЧНИК > СДЕЛАНО В DECKBOY
+{1} added - SOURCE > MADE BY DECKBOY	добавлено: {1} - ИСТОЧНИК > СДЕЛАНО В DECKBOY

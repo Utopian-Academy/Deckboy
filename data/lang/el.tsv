@@ -3032,7 +3032,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: αναμένεται <id> <par
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: το τελευταίο παράθυρο μένει
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: αναμένεται PIXEL ή FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: αναμένεται τίποτα ή RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Το Tabletop είναι στο ΠΗΓΗ > ΦΤΙΑΓΜΕΝΟ ΜΕ DECKBOY
 can't read media - CONVERT in inspector	δεν διαβάζεται το μέσο - ΜΕΤΑΤΡΟΠΗ στον επιθεωρητή
 cleared: all decks stopped, outputs off	καθαρίστηκε: όλα τα deck σταμάτησαν, έξοδοι σβηστές
 datamosh: classic, full effect (MPEG-4)	datamosh: κλασικό, πλήρες εφέ (MPEG-4)
@@ -3067,7 +3066,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: αναμενόταν -24 
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: αναμενόταν start, stop ή jam
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: αναμενόταν χρονοκώδικας ή δευτερόλεπτα
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: αναμενόταν PATTERN ή CLASSIC
-Tabletop added - SOURCE > MADE BY DECKBOY	Προστέθηκε Tabletop - ΠΗΓΗ > ΦΤΙΑΓΜΕΝΟ ΜΕ DECKBOY
 browser window open - click, type, log in	παράθυρο περιηγητή ανοιχτό - κλικ, πληκτρολόγηση, σύνδεση
 contrast check: something needs attention	έλεγχος αντίθεσης: κάτι θέλει προσοχή
 drag the corners on the programme monitor	σύρετε τις γωνίες στο μόνιτορ του προγράμματος
@@ -4855,7 +4853,6 @@ MUTE	ΣΙΓΑΣΗ
 pace	ρυθμός
 SYNTH	ΣΥΝΘ
 New list	Νέα λίστα
-TABLETOP	ΕΠΙΤΡΑΠΕΖΙΟ
 LAVA LAMP	ΛΑΜΠΑ ΛΑΒΑΣ
 PLAY NEXT	ΠΑΙΞΕ ΕΠΟΜΕΝΟ
 PLAY/PAUSE	ΠΑΙΞΕ/ΠΑΥΣΗ
@@ -5155,7 +5152,6 @@ Added Video Synth	Προστέθηκε Συνθεσάιζερ βίντεο
 Bounce ready: {1}	Μπρος-πίσω έτοιμο: {1}
 New playlist: {1}	Νέα λίστα: {1}
 Song {1}/{2}: {3}	Τραγούδι {1}/{2}: {3}
-TABLETOP UNLOCKED	ΕΠΙΤΡΑΠΕΖΙΟ ΞΕΚΛΕΙΔΩΘΗΚΕ
 Into the surf: {1}	Στο κύμα: {1}
 Reverse ready: {1}	Αντίστροφα έτοιμο: {1}
 TERRARIUM UNLOCKED	ΤΕΡΑΡΙΟΥΜ ΞΕΚΛΕΙΔΩΘΗΚΕ
@@ -5167,7 +5163,6 @@ Could not save the show	Η παράσταση δεν αποθηκεύτηκε
 Could not open the PDF {1}	Αδυναμία ανοίγματος του PDF {1}
 Opened {1} ({2} playlists)	Άνοιξε {1} ({2} λίστες)
 The camera did not open: {1}	Η κάμερα δεν άνοιξε: {1}
-Tabletop is in MENU > SOURCES	Το Επιτραπέζιο είναι στο ΜΕΝΟΥ > ΠΗΓΕΣ
 Something mellow is in SOURCES	Κάτι ήρεμο υπάρχει στις ΠΗΓΕΣ
 Song {1}/{2}: {3} ({4} of {5})	Τραγούδι {1}/{2}: {3} ({4} από {5})
 That show is not there any more	Αυτή η παράσταση δεν υπάρχει πια
@@ -5907,3 +5902,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Η κονσόλα μπορεί να μου δώσει οποιαδήποτε από τις λίστες της. Ή μια μαύρη οθόνη, αν είναι στις ψυχρές της.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: αναμένονται x y βήματα ή RUNDOWN βήματα
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: η λίστα της διάταξης Ροή εκπομπής δεν είναι στην οθόνη
+{1} UNLOCKED	{1} ΞΕΚΛΕΙΔΩΘΗΚΕ
+{1} is in MENU > SOURCES	{1} είναι στο ΜΕΝΟΥ > ΠΗΓΕΣ
+{1} is in SOURCE > MADE BY DECKBOY	{1} είναι στο ΠΗΓΗ > ΦΤΙΑΓΜΕΝΟ ΜΕ DECKBOY
+{1} added - SOURCE > MADE BY DECKBOY	προστέθηκε {1} - ΠΗΓΗ > ΦΤΙΑΓΜΕΝΟ ΜΕ DECKBOY

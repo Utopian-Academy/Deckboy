@@ -3032,7 +3032,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: beklenen <id> <param> <value>
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: son pencere kalır
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: beklenen PIXEL veya FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: beklenen hiçbir şey veya RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop, KAYNAK > DECKBOY İLE YAPILDI altında
 can't read media - CONVERT in inspector	ortam okunamıyor - inspector'da DÖNÜŞTÜR
 cleared: all decks stopped, outputs off	temizlendi: tüm deck'ler durdu, çıkışlar kapalı
 datamosh: classic, full effect (MPEG-4)	datamosh: klasik, tam etki (MPEG-4)
@@ -3067,7 +3066,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: -24 ile 24 arası yarım 
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: start, stop veya jam bekleniyordu
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: bir zaman kodu veya saniye bekleniyordu
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: PATTERN veya CLASSIC bekleniyordu
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop eklendi - KAYNAK > DECKBOY İLE YAPILDI
 browser window open - click, type, log in	tarayıcı penceresi açık - tıkla, yaz, giriş yap
 contrast check: something needs attention	kontrast kontrolü: bir şey dikkat gerektiriyor
 drag the corners on the programme monitor	köşeleri program monitöründe sürükle
@@ -4853,7 +4851,6 @@ MUTE	SESSİZ
 pace	tempo
 SYNTH	SENTEZLEYİCİ
 New list	Yeni liste
-TABLETOP	MASA ÜSTÜ
 LAVA LAMP	LAV LAMBASI
 PLAY NEXT	SONRAKİNİ ÇAL
 PLAY/PAUSE	ÇAL/DURAKLAT
@@ -5152,7 +5149,6 @@ Added Video Synth	Eklendi: Video sentezleyici
 Bounce ready: {1}	Git-gel hazır: {1}
 New playlist: {1}	Yeni çalma listesi: {1}
 Song {1}/{2}: {3}	Şarkı {1}/{2}: {3}
-TABLETOP UNLOCKED	MASA ÜSTÜ AÇILDI
 Into the surf: {1}	Dalgaya: {1}
 Reverse ready: {1}	Ters hazır: {1}
 TERRARIUM UNLOCKED	TERARYUM AÇILDI
@@ -5164,7 +5160,6 @@ Could not save the show	Gösteri kaydedilemedi
 Could not open the PDF {1}	PDF açılamadı: {1}
 Opened {1} ({2} playlists)	Açıldı: {1} ({2} çalma listesi)
 The camera did not open: {1}	Kamera açılmadı: {1}
-Tabletop is in MENU > SOURCES	Masa üstü MENÜ > KAYNAKLAR içinde
 Something mellow is in SOURCES	Sakin bir şey KAYNAKLAR içinde
 Song {1}/{2}: {3} ({4} of {5})	Şarkı {1}/{2}: {3} ({4}/{5})
 That show is not there any more	O gösteri artık orada değil
@@ -5907,3 +5902,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Masa bana çalma listelerinden herhangi birini verebilir. Ya da soğukluğu üstündeyse siyah bir ekran.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: x y çentik veya RUNDOWN çentik bekleniyor
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: Akış yerleşiminin listesi ekranda değil
+{1} UNLOCKED	{1} AÇILDI
+{1} is in MENU > SOURCES	{1}, MENÜ > KAYNAKLAR içinde
+{1} is in SOURCE > MADE BY DECKBOY	{1}, KAYNAK > DECKBOY İLE YAPILDI içinde
+{1} added - SOURCE > MADE BY DECKBOY	eklendi: {1} - KAYNAK > DECKBOY İLE YAPILDI

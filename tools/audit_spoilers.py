@@ -1,19 +1,13 @@
 #!/usr/bin/env python3
-"""Fail if anything published gives away a secret.
+"""Fail if anything published announces that something is hidden.
 
 Deckboy hides a few things on purpose. They stop being worth hiding the moment
-the changelog explains where they are -- and a changelog is not a private note,
-it becomes the GitHub release body verbatim.
+the changelog says where they are -- and a changelog is not a private note, it
+becomes the GitHub release body verbatim.
 
-This has already happened twice. The Konami sequence for Terrarium was printed
-in full in a release, key by key; and the mascot easter egg shipped in the
-v0.99.335 notes complete with how to trigger it and what it does. Neither was
-caught by a person reading the file, because by then it reads like any other
-entry.
-
-So it is checked by machine, over every file that is published: CHANGES.md,
-README.md and anything under docs/. Source comments are deliberately NOT
-checked -- they are where this knowledge belongs.
+These rules name nothing in particular: a list of what to hide would be a map
+of what is hidden. The specific checks are kept with the maintainers' notes and
+run by the commit hook where those notes are present.
 
 Run:  python tools/audit_spoilers.py
 """
@@ -44,38 +38,17 @@ PUBLISHED += sorted(ROOT.glob("docs/*.html"))
 FRONT_DOOR = {ROOT / "README.md", ROOT / "MANUAL.md"}
 FRONT_DOOR |= set(ROOT.glob("docs/*.html"))
 
-# What must never appear anywhere. Each is a phrase that tells a reader HOW to
-# reach something hidden, or that there is something hidden to reach.
+# What must never appear anywhere: phrases that announce a hidden thing or
+# point at the way in.
 FORBIDDEN = [
-    (r"a[\s-]*b[\s-]*a[\s-]*c[\s-]*a[\s-]*b[\s-]*b", "prints a hidden source input"),
-    (r"tabletop|warboy", "names a hidden source in published text"),
-    (r"gremlin.{0,60}(escape|breach)|DECKBOY_MINI_GREMLIN|re-contained by",
-     "gives away the terminal containment event or its test hook"),
-    (r"konami", "names the door to a hidden feature"),
-    (r"[↑↓←→]{4}", "prints an arrow key sequence"),
+    (r"[\u2191\u2193\u2190\u2192]{4}", "prints an arrow key sequence"),
     (r"easter\s*egg", "announces that something is hidden"),
-    (r"poke the (face|mascot)", "explains how to trigger the mascot"),
-    (r"mascot notices you", "gives away the mascot behaviour"),
-    (r"grows wings|believe i can fly", "gives away the flying cue"),
     (r"secret (code|key|sequence|combination)", "points at a hidden input"),
-    (r"napkin", "gives away the riddle at the end of the lesson hunt"),
-    (r"rakia.{0,60}(every|each|all the) (lesson|lessons)|(every|each) lesson.{0,60}rakia",
-     "explains the lesson hunt"),
-    (r"sealed.{0,40}(splash|panel|art)|(splash|panel|art).{0,40}sealed", "names the sealed splash art"),
-    # Surf's haunting (2026-11-26): the changelog may say the beach is haunted, nothing more.
-    (r"ghost[\s-]*ship|full[\s-]*moon", "gives away what haunts Surf's beach, or when"),
 ]
 
-# The answer to the lesson riddle is not checked here: a hash of it in a
-# public file would be a fast way to guess it. A private check covers it.
-
-# What must never appear in the front door, on top of the above. The manual
-# listed Terrarium among the test patterns as "a hidden ecosystem simulation,
-# unlocked per-save as a secret" -- the whole thing in one sentence, on the page
-# the metainfo points at as the help URL.
+# What must never appear in the front door, on top of the above.
 FRONT_DOOR_FORBIDDEN = [
-    (r"terrarium", "names the hidden feature in current documentation"),
-    (r"hidden (feature|mode|pattern|simulation|ecosystem)", "announces a hidden thing"),
+    (r"hidden (feature|mode|pattern|simulation|source)", "announces a hidden thing"),
     (r"unlocked? per[- ]save", "explains how the hidden thing is kept"),
 ]
 
@@ -84,9 +57,8 @@ def check_text(text):
     """Check one string against the FRONT DOOR rules.
 
     Used for anything generated rather than written -- the release title is
-    built from the changelog heading, and a heading like "(vivid Terrarium)"
-    is fine in a changelog and NOT fine as the title of a page a search engine
-    indexes. That exact one shipped, in a title, before this existed.
+    built from the changelog heading, and a heading may be fine in a changelog
+    and NOT fine as the title of a page a search engine indexes.
     """
     problems = []
     for pattern, why in FORBIDDEN + FRONT_DOOR_FORBIDDEN:

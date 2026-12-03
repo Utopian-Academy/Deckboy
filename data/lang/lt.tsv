@@ -702,7 +702,6 @@ SHOW SDP	RODYTI SDP
 STRAIGHT	TIESIAI
 Spectrum	Spektras
 Stop all	Stabdyti viską
-TABLETOP	STALVIRŠIS
 TCP port	TCP prievadas
 THE SHOW	ŠOU
 THIS CUE	ŠIS SIGNALAS
@@ -2984,7 +2983,6 @@ Port the Node + Connection API serve on	Prievadas, kuriuo veikia Node + Connecti
 SCALEMODE: selected cue has no geometry	SCALEMODE: pasirinktas įrašas neturi geometrijos
 SET: needs a value -- SET <key> <value>	SET: reikia reikšmės -- SET <key> <value>
 Slide the grid slowly. 0 holds it still	Lėtai slinkti tinklelį. 0 laiko jį vietoje
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop rasite: ŠALTINIS > SUKURTA DECKBOY
 Turbulence: 0 is still ripples, 3 boils	Turbulencija: 0 – ramūs raibuliai, 3 – verda
 VJ LINK: this build has no Ableton Link	VJ LINK: šioje versijoje nėra Ableton Link
 can't read media - CONVERT in inspector	nepavyksta nuskaityti medijos - KONVERTUOTI inspektoriuje
@@ -3051,7 +3049,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: tikėtasi nuo -24 iki 24 
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: tikėtasi start, stop arba jam
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: tikėtasi laiko kodo arba sekundžių
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: tikėtasi PATTERN arba CLASSIC
-Tabletop added - SOURCE > MADE BY DECKBOY	Stalviršis pridėtas – ŠALTINIS > SUKŪRĖ DECKBOY
 The gap under it, as a share of the frame	Tarpas po juo, kaip kadro dalis
 The second colour, round the colour wheel	Antroji spalva, toliau spalvų rate
 Zone, twin, flow, saddle, ripple or shear	Zona, dvynys, srautas, balnas, raibuliai arba šlytis
@@ -4239,7 +4236,6 @@ Added Video Synth	Pridėtas vaizdo sintezatorius
 Bounce ready: {1}	Atšokimas parengtas: {1}
 New playlist: {1}	Naujas grojaraštis: {1}
 Song {1}/{2}: {3}	Daina {1}/{2}: {3}
-TABLETOP UNLOCKED	STALVIRŠIS ATRAKINTAS
 Into the surf: {1}	Į mūšą: {1}
 Reverse ready: {1}	Atbulai parengta: {1}
 TERRARIUM UNLOCKED	TERARIUMAS ATRAKINTAS
@@ -4251,7 +4247,6 @@ Could not save the show	Nepavyko išsaugoti šou
 Could not open the PDF {1}	Nepavyko atidaryti PDF {1}
 Opened {1} ({2} playlists)	Atidaryta {1} (grojaraščių: {2})
 The camera did not open: {1}	Kamera neatsidarė: {1}
-Tabletop is in MENU > SOURCES	Stalviršis yra skiltyje MENIU > ŠALTINIAI
 Something mellow is in SOURCES	Kažkas ramaus yra skiltyje ŠALTINIAI
 Song {1}/{2}: {3} ({4} of {5})	Daina {1}/{2}: {3} ({4} iš {5})
 That show is not there any more	To šou nebėra
@@ -5011,3 +5006,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Pultas gali duoti man bet kurį savo grojaraštį. Arba juodą ekraną, jei nusiteikęs šaltai.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: tikėtasi x y padalų arba RUNDOWN padalų
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: Eigos išdėstymo sąrašo nėra ekrane
+{1} UNLOCKED	ATRAKINTA: {1}
+{1} is in MENU > SOURCES	{1} yra MENIU > ŠALTINIAI
+{1} is in SOURCE > MADE BY DECKBOY	{1} yra skiltyje ŠALTINIS > SUKURTA DECKBOY
+{1} added - SOURCE > MADE BY DECKBOY	pridėta {1} - ŠALTINIS > SUKURTA DECKBOY

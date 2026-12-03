@@ -3059,7 +3059,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: ⵉⵜⵜⵓⵔⵊⴰ <id> <pa
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: ⴰⵙⴰⵜⵎ ⴰⵎⴳⴳⴰⵔⵓ ⵉⵇⵇⵉⵎ
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: ⵉⵜⵜⵓⵔⵊⴰ PIXEL ⵏⵖ FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: ⵉⵜⵜⵓⵔⵊⴰ ⵡⴰⵍⵓ ⵏⵖ RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop ⵍⵍⴰⵏ ⴳ ⴰⵖⴱⴰⵍⵓ > ⵉⵙⴽⵔ ⵜ Deckboy
 can't read media - CONVERT in inspector	ⵓⵔ ⵜⵜⵓⵖⵔⴰ media - ⵙⵙⵏⴼⵍ ⴳ inspector
 cleared: all decks stopped, outputs off	ⵉⵜⵜⵓⵙⴼⴹ: deck ⴰⴽⴽ ⵉⴱⴷⴷⵏ, ⵜⵓⴼⴼⵖⵉⵡⵉⵏ ⵅⵙⴰⵏⵜ
 datamosh: classic, full effect (MPEG-4)	datamosh: classic, ⴰⵙⴽⵔ ⴰⴽⴽ (MPEG-4)
@@ -3094,7 +3093,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: ⵉⵜⵜⵓⵔⴰⵊⵓ 
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: ⵉⵜⵜⵓⵔⴰⵊⵓ start, stop ⵏⵖ jam
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: ⵉⵜⵜⵓⵔⴰⵊⵓ ⵜⴰⵏⴳⴰⵍⵜ ⵏ ⵓⴽⵓⴷ ⵏⵖ ⵜⵉⵙⵉⵏⵜⵉⵏ
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: ⵉⵜⵜⵓⵔⴰⵊⵓ PATTERN ⵏⵖ CLASSIC
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop ⵉⵜⵜⵓⵔⵏⴰ - ⴰⵖⴱⴰⵍⵓ > ⵉⵙⴽⵔ ⵜ DECKBOY
 browser window open - click, type, log in	ⴰⵙⴰⵜⵎ ⵏ ⵓⵙⵙⴰⵔⴰ ⵉⵕⵥⵎ - ⵔⵙ, ⴰⵔⵔⵉ, ⴽⵛⵎ
 contrast check: something needs attention	ⴰⵙⵙⴰⵍ ⵏ ⵓⵎⴳⴰⵔⴰⴷ: ⵉⵍⵍⴰ ⵢⴰⵏ ⵉⵙⵙⵓⵜⵔ ⴰⴼⵔⴰⵔ
 drag the corners on the programme monitor	ⵣⵓⵖⵔ ⵉⵏⵖⵎⵉⵙⵏ ⵅⴼ monitor ⵏ ⴰⵀⵉⵍ
@@ -4873,7 +4871,6 @@ MUTE	ⵙⵙⵓⵙⵎ
 pace	ⵜⴰⵖⴰⵡⵍⴰ
 SYNTH	ⴰⵙⵎⵓⵏ
 New list	ⵜⴰⴱⴷⴰⵔⵜ ⵜⴰⵎⴰⵢⵏⵓⵜ
-TABLETOP	ⴰⴼⵍⵍⴰ ⵏ ⵜⴷⴰⴱⵓⵜ
 LAVA LAMP	ⵜⴰⴼⵜⵉⵍⵜ ⵏ ⵍⴰⴼⴰ
 PLAY NEXT	ⵖⵔ ⵡⵉⵏ ⴷ ⵉⴷⴷⵏ
 PLAY/PAUSE	ⵖⵔ/ⴰⵃⴱⴰⵙ
@@ -5175,7 +5172,6 @@ Added Video Synth	ⵉⵜⵜⵓⵔⵏⴰ ⵓⵙⵏⴼⵍⵓⵍ ⵏ ⵜⴼⵉⴷ�
 Bounce ready: {1}	ⴷⴷⵓ-ⴷ ⵓⵖⵓⵍ ⵢⵓⵊⴰⴷ: {1}
 New playlist: {1}	ⵜⴰⴱⴷⴰⵔⵜ ⵜⴰⵎⴰⵢⵏⵓⵜ: {1}
 Song {1}/{2}: {3}	ⵜⴰⵣⵍⵉⵜ {1}/{2}: {3}
-TABLETOP UNLOCKED	ⴰⴼⵍⵍⴰ ⵏ ⵜⴷⴰⴱⵓⵜ ⵉⵜⵜⵓⵕⵥⵎ
 Into the surf: {1}	ⵖ ⵉⵎⵓⵊⵏ: {1}
 Reverse ready: {1}	ⵜⵜⵉ ⵢⵓⵊⴰⴷ: {1}
 TERRARIUM UNLOCKED	ⴰⵙⵏⴷⵓⵇ ⵏ ⵜⴰⴳⴰⵏⵜ ⵉⵜⵜⵓⵕⵥⵎ
@@ -5187,7 +5183,6 @@ Could not save the show	ⵓⵔ ⵉⵣⵎⵉⵔ ⴰⴷ ⵉⵃⴹⵓ ⴰⵙⵙⴽ�
 Could not open the PDF {1}	ⵓⵔ ⵉⵣⵎⵉⵔ ⴰⴷ ⵉⵕⵥⵎ PDF {1}
 Opened {1} ({2} playlists)	ⵉⵜⵜⵓⵕⵥⵎ {1} ({2} ⵜⴱⴷⴰⵔⵉⵏ)
 The camera did not open: {1}	ⵜⴰⴽⴰⵎⵉⵕⵜ ⵓⵔ ⵜⵜⵓⵕⵥⵎ: {1}
-Tabletop is in MENU > SOURCES	ⴰⴼⵍⵍⴰ ⵏ ⵜⴷⴰⴱⵓⵜ ⵉⵍⵍⴰ ⵖ ⵓⵎⵓⵖ > ⵉⵙⴰⴳⵎⵏ
 Something mellow is in SOURCES	ⴽⵔⴰ ⵉⵍⵡⴰⵏ ⵉⵍⵍⴰ ⵖ ⵉⵙⴰⴳⵎⵏ
 Song {1}/{2}: {3} ({4} of {5})	ⵜⴰⵣⵍⵉⵜ {1}/{2}: {3} ({4} ⵙⴳ {5})
 That show is not there any more	ⴰⵙⵙⴽⴰⵏ ⴰⵏⵏ ⵓⵔ ⵙⵓⵍ ⵉⵍⵍⵉ
@@ -5927,3 +5922,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	ⵜⵣⵎⵔ ⵜⴼⵉⵍⵓⵜ ⴰⴷ ⵉⵢⵉ ⵜⴼⴽ ⴽⵔⴰ ⵖ ⵜⴱⴷⴰⵔⵉⵏ ⵏⵏⵙ. ⵏⵖⴷ ⴰⴳⴷⵉⵍ ⴰⵙⴳⵏⵓ, ⵉⵖ ⵜⵙⵎⵎⴹ.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: ⵉⵜⵜⵓⵔⵊⴰ x y ⵉⵙⵓⵔⵉⴼⵏ, ⵏⵖⴷ RUNDOWN ⵉⵙⵓⵔⵉⴼⵏ
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: ⵜⴰⴱⴷⴰⵔⵜ ⵏ ⵓⵙⵔⵔⵙ ⴰⵙⵍⵙⵍ ⵓⵔ ⵜⵍⵍⵉ ⴼ ⵓⴳⴷⵉⵍ
+{1} UNLOCKED	{1} ⵉⵜⵜⵓⵔⵥⵎ
+{1} is in MENU > SOURCES	{1} ⵉⵍⵍⴰ ⴳ ⵓⵎⵓⵖ > ⵉⵖⴱⵓⵍⴰ
+{1} is in SOURCE > MADE BY DECKBOY	{1} ⵉⵍⵍⴰ ⴳ ⴰⵖⴱⴰⵍⵓ > ⵉⵙⴽⵔ ⵜ DECKBOY
+{1} added - SOURCE > MADE BY DECKBOY	ⵉⵜⵜⵓⵔⵏⴰ {1} - ⴰⵖⴱⴰⵍⵓ > ⵉⵙⴽⵔ ⵜ DECKBOY

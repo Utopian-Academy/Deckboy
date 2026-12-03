@@ -3025,7 +3025,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: forventede <id> <param> <value
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: det sidste vindue bliver
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: forventede PIXEL eller FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: forventede intet eller RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop findes i KILDE > LAVET MED DECKBOY
 can't read media - CONVERT in inspector	kan ikke læse medie - KONVERTER i inspektøren
 cleared: all decks stopped, outputs off	ryddet: alle decks stoppet, udgange fra
 datamosh: classic, full effect (MPEG-4)	datamosh: klassisk, fuld effekt (MPEG-4)
@@ -3060,7 +3059,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: forventede -24 til 24 hal
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: forventede start, stop eller jam
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: forventede en tidskode eller sekunder
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: forventede PATTERN eller CLASSIC
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop tilføjet - KILDE > LAVET MED DECKBOY
 browser window open - click, type, log in	browservindue åbent - klik, skriv, log ind
 contrast check: something needs attention	kontrastkontrol: noget kræver opmærksomhed
 drag the corners on the programme monitor	træk i hjørnerne på programmonitoren
@@ -4811,7 +4809,6 @@ Flat	Flad
 MUTE	LYD FRA
 pace	tempo
 New list	Ny liste
-TABLETOP	BORDPLADE
 LAVA LAMP	LAVALAMPE
 PLAY NEXT	AFSPIL NÆSTE
 PLAY/PAUSE	AFSPIL/PAUSE
@@ -5103,7 +5100,6 @@ Added Video Synth	Tilføjede Videosynth
 Bounce ready: {1}	Pendul klar: {1}
 New playlist: {1}	Ny playliste: {1}
 Song {1}/{2}: {3}	Sang {1}/{2}: {3}
-TABLETOP UNLOCKED	BORDPLADE LÅST OP
 Into the surf: {1}	Ud i brændingen: {1}
 Reverse ready: {1}	Omvendt klar: {1}
 TERRARIUM UNLOCKED	TERRARIUM LÅST OP
@@ -5115,7 +5111,6 @@ Could not save the show	Kunne ikke gemme showet
 Could not open the PDF {1}	Kunne ikke åbne PDF'en {1}
 Opened {1} ({2} playlists)	Åbnede {1} ({2} playlister)
 The camera did not open: {1}	Kameraet åbnede ikke: {1}
-Tabletop is in MENU > SOURCES	Bordplade findes i MENU > KILDER
 Something mellow is in SOURCES	Noget roligt ligger i KILDER
 Song {1}/{2}: {3} ({4} of {5})	Sang {1}/{2}: {3} ({4} af {5})
 That show is not there any more	Det show findes ikke længere
@@ -5851,3 +5846,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Pulten kan give mig enhver af sine afspilningslister. Eller en sort skærm, hvis den er i det kolde hjørne.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: forventede x y hak eller RUNDOWN hak
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: listen i layoutet Køreplan er ikke på skærmen
+{1} UNLOCKED	{1} LÅST OP
+{1} is in MENU > SOURCES	{1} er i MENU > KILDER
+{1} is in SOURCE > MADE BY DECKBOY	{1} er i KILDE > LAVET MED DECKBOY
+{1} added - SOURCE > MADE BY DECKBOY	tilføjede {1} - KILDE > LAVET MED DECKBOY

@@ -3025,7 +3025,6 @@ MASK SET: expected <id> <param> <value>	MASK SET : attendu <id> <param> <value>
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW : la dernière fenêtre reste
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE : attendu PIXEL ou FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND : attendu rien ou RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop est dans SOURCE > FAIT AVEC DECKBOY
 can't read media - CONVERT in inspector	lecture du média impossible - CONVERTIR dans l'inspecteur
 cleared: all decks stopped, outputs off	effacé : tous les decks arrêtés, sorties coupées
 datamosh: classic, full effect (MPEG-4)	datamosh : classique, effet plein (MPEG-4)
@@ -3061,7 +3060,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP : -24 à 24 demi-tons atte
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION : start, stop ou jam attendu
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM : code temporel ou secondes attendus
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW : PATTERN ou CLASSIC attendu
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop ajouté - SOURCE > FAIT AVEC DECKBOY
 browser window open - click, type, log in	fenêtre de navigateur ouverte - cliquez, tapez, connectez-vous
 contrast check: something needs attention	vérification du contraste : quelque chose demande attention
 drag the corners on the programme monitor	faites glisser les coins sur le moniteur programme
@@ -4796,7 +4794,6 @@ MUTE	MUET
 pace	rythme
 SYNTH	SYNTHÉ
 New list	Nouvelle liste
-TABLETOP	SUR TABLE
 LAVA LAMP	LAMPE À LAVE
 PLAY NEXT	LIRE LE SUIVANT
 PLAY/PAUSE	LECTURE/PAUSE
@@ -5094,7 +5091,6 @@ Added Video Synth	Synthé vidéo ajouté
 Bounce ready: {1}	Va-et-vient prêt : {1}
 New playlist: {1}	Nouvelle liste : {1}
 Song {1}/{2}: {3}	Chanson {1}/{2} : {3}
-TABLETOP UNLOCKED	SUR TABLE DÉBLOQUÉ
 Into the surf: {1}	Dans le ressac : {1}
 Reverse ready: {1}	Inverse prêt : {1}
 TERRARIUM UNLOCKED	TERRARIUM DÉBLOQUÉ
@@ -5106,7 +5102,6 @@ Could not save the show	Impossible d'enregistrer le spectacle
 Could not open the PDF {1}	Impossible d'ouvrir le PDF {1}
 Opened {1} ({2} playlists)	{1} ouvert ({2} listes)
 The camera did not open: {1}	La caméra ne s'est pas ouverte : {1}
-Tabletop is in MENU > SOURCES	Sur table se trouve dans MENU > SOURCES
 Something mellow is in SOURCES	Il y a quelque chose de doux dans SOURCES
 Song {1}/{2}: {3} ({4} of {5})	Chanson {1}/{2} : {3} ({4} sur {5})
 That show is not there any more	Ce spectacle n'est plus là
@@ -5843,3 +5838,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	La régie peut me donner n'importe laquelle de ses listes. Ou un écran noir, si elle est d'humeur froide.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL : crans x y attendus, ou RUNDOWN crans
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN : la liste de la disposition Conducteur n'est pas à l'écran
+{1} UNLOCKED	{1} DÉBLOQUÉ
+{1} is in MENU > SOURCES	{1} est dans MENU > SOURCES
+{1} is in SOURCE > MADE BY DECKBOY	{1} est dans SOURCE > FAIT AVEC DECKBOY
+{1} added - SOURCE > MADE BY DECKBOY	{1} ajouté - SOURCE > FAIT AVEC DECKBOY

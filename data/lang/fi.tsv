@@ -3035,7 +3035,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: odotettiin <id> <param> <value
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: viimeinen ikkuna jää
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: odotettiin PIXEL tai FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: odotettiin ei mitään tai RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop on kohdassa LÄHDE > TEHTY DECKBOYLLA
 can't read media - CONVERT in inspector	mediaa ei voi lukea - MUUNNA tarkastimessa
 cleared: all decks stopped, outputs off	tyhjennetty: kaikki deckit pysäytetty, ulostulot pois
 datamosh: classic, full effect (MPEG-4)	datamosh: klassinen, täysi efekti (MPEG-4)
@@ -3071,7 +3070,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: odotettiin -24...24 puoli
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: odotettiin start, stop tai jam
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: odotettiin aikakoodia tai sekunteja
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: odotettiin PATTERN tai CLASSIC
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop lisätty - LÄHDE > TEHTY DECKBOYLLA
 browser window open - click, type, log in	selainikkuna auki - napsauta, kirjoita, kirjaudu sisään
 contrast check: something needs attention	kontrastitarkistus: jokin vaatii huomiota
 drag the corners on the programme monitor	vedä kulmia ohjelmamonitorissa
@@ -4859,7 +4857,6 @@ MUTE	MYKISTÄ
 pace	tahti
 SYNTH	SYNA
 New list	Uusi lista
-TABLETOP	PÖYTÄ
 LAVA LAMP	LAAVALAMPPU
 PLAY NEXT	TOISTA SEURAAVA
 PLAY/PAUSE	TOISTO/TAUKO
@@ -5160,7 +5157,6 @@ Added Video Synth	Videosyntetisaattori lisätty
 Bounce ready: {1}	Edestakaisin valmis: {1}
 New playlist: {1}	Uusi soittolista: {1}
 Song {1}/{2}: {3}	Kappale {1}/{2}: {3}
-TABLETOP UNLOCKED	PÖYTÄ AVATTU
 Into the surf: {1}	Tyrskyyn: {1}
 Reverse ready: {1}	Käänteinen valmis: {1}
 TERRARIUM UNLOCKED	TERRAARIO AVATTU
@@ -5172,7 +5168,6 @@ Could not save the show	Esitystä ei voitu tallentaa
 Could not open the PDF {1}	PDF:ää {1} ei voitu avata
 Opened {1} ({2} playlists)	Avattu {1} ({2} soittolistaa)
 The camera did not open: {1}	Kamera ei auennut: {1}
-Tabletop is in MENU > SOURCES	Pöytä on kohdassa VALIKKO > LÄHTEET
 Something mellow is in SOURCES	LÄHTEISSÄ on jotain rauhallista
 Song {1}/{2}: {3} ({4} of {5})	Kappale {1}/{2}: {3} ({4}/{5})
 That show is not there any more	Sitä esitystä ei ole enää
@@ -5911,3 +5906,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Pöytä voi antaa minulle minkä tahansa soittolistoistaan. Tai mustan näytön, jos se on kylmällä tuulella.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: odotettiin x y pykälinä tai RUNDOWN ja pykälät
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: Ajojärjestys-asettelun lista ei ole ruudulla
+{1} UNLOCKED	{1} AVATTU
+{1} is in MENU > SOURCES	{1} on kohdassa VALIKKO > LÄHTEET
+{1} is in SOURCE > MADE BY DECKBOY	{1} on kohdassa LÄHDE > TEHTY DECKBOYLLA
+{1} added - SOURCE > MADE BY DECKBOY	{1} lisätty - LÄHDE > TEHTY DECKBOYLLA

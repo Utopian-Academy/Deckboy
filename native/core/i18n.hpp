@@ -58,6 +58,7 @@
 
 #include "fs.hpp"
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace deckboy {
@@ -187,6 +188,10 @@ bool passthrough();
 // The operator-facing form of `source`. Returns `source` itself when there is
 // nothing to do, so this is safe to call on anything, including text that is
 // already a filename, a number or a cue name.
+// Lines that arrive while running (an extra's own strings, opened late):
+// added to the catalogue of `code` now and whenever it loads again.
+void addLines(const std::string& code, const std::vector<std::pair<std::string, std::string>>& lines);
+
 std::string translate(const std::string& source);
 
 // A sentence with something the code fills in: `tmpl` is translated as a

@@ -3059,7 +3059,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: grai <id> <param> <value>
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: una fena guro
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: grai PIXEL / FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: grai vaala / RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop kae MUNGA > GO DECKBOY GRAO
 can't read media - CONVERT in inspector	vekadora vapel miri - PATASETI mirjana kae
 cleared: all decks stopped, outputs off	novaseto: ala dekaku halo, senadoraku klua
 datamosh: classic, full effect (MPEG-4)	datamosh: klasiko, tamo efeka (MPEG-4)
@@ -3096,7 +3095,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: mi pen -24 fe 24 semitona
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: mi pen start, stop o jam
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: mi pen koratoka o sekaku
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: mi pen PATTERN o CLASSIC
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop lani - MUNGA > go Deckboy grao
 browser window open - click, type, log in	retamira fena fesi - bati, gri, fesi-dora
 contrast check: something needs attention	niralum mira: ala pen mir
 drag the corners on the programme monitor	tiri ranaku na koraveka mirjana
@@ -4873,7 +4871,6 @@ MUTE	VASONI
 pace	zara
 SYNTH	SONJANA
 New list	Novo reta
-TABLETOP	LANKARA
 LAVA LAMP	LAVALUMJANA
 PLAY NEXT	LUMAKORI NOVTOKA
 PLAY/PAUSE	LUMAKORI/TOKISPENI
@@ -5174,7 +5171,6 @@ Added Video Synth	Synth veka lano
 Bounce ready: {1}	Dorvadori pono: {1}
 New playlist: {1}	Novo vekaku: {1}
 Song {1}/{2}: {3}	Sona {1}/{2}: {3}
-TABLETOP UNLOCKED	LANKARA VAKLUO
 Into the surf: {1}	Dora ransea: {1}
 Reverse ready: {1}	Vadori pono: {1}
 TERRARIUM UNLOCKED	GARDAKARA VAKLUO
@@ -5186,7 +5182,6 @@ Could not save the show	Vapel guri vekarana
 Could not open the PDF {1}	Vapel fesi PDF {1}
 Opened {1} ({2} playlists)	{1} feso ({2} vekaku)
 The camera did not open: {1}	Vekagrajana vafesi: {1}
-Tabletop is in MENU > SOURCES	Lankara dora PIKRETA > MUNAKU
 Something mellow is in SOURCES	Una vazaro dora MUNAKU
 Song {1}/{2}: {3} ({4} of {5})	Sona {1}/{2}: {3} ({4} mun {5})
 That show is not there any more	Vekarana vakaeo
@@ -5929,3 +5924,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Dekapata pel seni ala piko vekaku go mi. Piko niro vekadeka, dekapata vahupo.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: peni x y kistiraku / RUNDOWN kistiraku
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: reta sov Taldora kaepata va esa kae vekadeka
+{1} UNLOCKED	{1} VAKLUO
+{1} is in MENU > SOURCES	{1} en MENU > MUNGAKU
+{1} is in SOURCE > MADE BY DECKBOY	{1} en MUNGA > GO DECKBOY GRAO
+{1} added - SOURCE > MADE BY DECKBOY	{1} lano - MUNGA > GO DECKBOY GRAO

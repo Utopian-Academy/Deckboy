@@ -3037,7 +3037,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: <id> <param> <value> が必要
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: 最後のウィンドウは残ります
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: PIXEL または FILL が必要です
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: なし または RESET が必要です
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop は ソース > Deckboyで作成 にあります
 can't read media - CONVERT in inspector	メディアを読み込めません - インスペクターで変換
 cleared: all decks stopped, outputs off	クリア: すべてのデッキを停止、出力オフ
 datamosh: classic, full effect (MPEG-4)	datamosh: クラシック、フルエフェクト (MPEG-4)
@@ -3073,7 +3072,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: -24〜24セミトーン�
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: start、stop、jam のいずれかを指定してください
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: タイムコードまたは秒を指定してください
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: PATTERN または CLASSIC を指定してください
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletopを追加しました - ソース > Deckboyで作成
 browser window open - click, type, log in	ブラウザーウィンドウが開いています - クリック、入力、ログイン
 contrast check: something needs attention	コントラストチェック: 確認が必要な項目があります
 drag the corners on the programme monitor	プログラムモニターの角をドラッグ
@@ -4860,7 +4858,6 @@ MUTE	ミュート
 pace	ペース
 SYNTH	シンセ
 New list	新規リスト
-TABLETOP	テーブルトップ
 LAVA LAMP	ラバランプ
 PLAY NEXT	次を再生
 PLAY/PAUSE	再生/一時停止
@@ -5163,7 +5160,6 @@ Added Video Synth	ビデオシンセを追加
 Bounce ready: {1}	往復 準備完了: {1}
 New playlist: {1}	新規プレイリスト: {1}
 Song {1}/{2}: {3}	曲 {1}/{2}: {3}
-TABLETOP UNLOCKED	テーブルトップ解放
 Into the surf: {1}	サーフへ: {1}
 Reverse ready: {1}	逆方向 準備完了: {1}
 TERRARIUM UNLOCKED	テラリウム解放
@@ -5175,7 +5171,6 @@ Could not save the show	ショーを保存できません
 Could not open the PDF {1}	PDF {1} を開けません
 Opened {1} ({2} playlists)	{1} を開きました（プレイリスト {2} 個）
 The camera did not open: {1}	カメラを開けません: {1}
-Tabletop is in MENU > SOURCES	テーブルトップは メニュー > ソース にあります
 Something mellow is in SOURCES	ソース にまったりしたものがあります
 Song {1}/{2}: {3} ({4} of {5})	曲 {1}/{2}: {3}（{5} 中 {4}）
 That show is not there any more	そのショーはもうありません
@@ -5918,3 +5913,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	デスクはどのプレイリストでもぼくに渡せる。冷たい気分なら、黒い画面も。
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL：x y ノッチ数、または RUNDOWN ノッチ数が必要
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN：進行表レイアウトのリストが画面にありません
+{1} UNLOCKED	{1} 解放
+{1} is in MENU > SOURCES	{1} は メニュー > ソース にあります
+{1} is in SOURCE > MADE BY DECKBOY	{1} は ソース > DECKBOYで作成 にあります
+{1} added - SOURCE > MADE BY DECKBOY	{1} を追加 - ソース > DECKBOYで作成

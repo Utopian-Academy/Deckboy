@@ -3034,7 +3034,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: yettwarǧa <id> <param> <value
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: asfaylu aneggaru yeqqim
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: yettwarǧa PIXEL neɣ FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: yettwarǧa ulac neɣ RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop yella deg AƔBALU > YETTWAXDEM S DECKBOY
 can't read media - CONVERT in inspector	ur izmir ara ad yeɣri amidya - ABDIL deg inspector
 cleared: all decks stopped, outputs off	yettwasfeḍ: akk deck ḥebsen, tuffɣiwin nsant
 datamosh: classic, full effect (MPEG-4)	datamosh: aklasik, yeččur (MPEG-4)
@@ -3071,7 +3070,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: ttraǧun -24 ɣer 24 n se
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: yettraǧu start, stop neɣ jam
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: yettraǧu tangalt n wakud neɣ tisinin
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: yettraǧu PATTERN neɣ CLASSIC
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop yettwarna - AƔBALU > YETTWAXDEM S DECKBOY
 browser window open - click, type, log in	asfaylu n yiminig yeldi - ssed, aru, kcem
 contrast check: something needs attention	askan n umgirred: kra yesra tamawt
 drag the corners on the programme monitor	zuɣer iɣuraf ɣef umeẓẓi n wahil
@@ -4846,7 +4844,6 @@ Flat	Amsawi
 MUTE	SSUSEM
 pace	arured
 New list	Tabdart tamaynut
-TABLETOP	AFELLA N TDABUT
 LAVA LAMP	TAFTILT N LAVA
 PLAY NEXT	URAR WIN I D-ITEDDUN
 PLAY/PAUSE	URAR/ASTEƐFU
@@ -5146,7 +5143,6 @@ Added Video Synth	Yettwarna Asinti n tvidyut
 Bounce ready: {1}	Aṛuḥ-tuɣal ihegga: {1}
 New playlist: {1}	Tabdart tamaynut: {1}
 Song {1}/{2}: {3}	Tizlit {1}/{2}: {3}
-TABLETOP UNLOCKED	AFELLA N TDABUT YETTWALDI
 Into the surf: {1}	Ɣer lemwaj: {1}
 Reverse ready: {1}	Tti ihegga: {1}
 TERRARIUM UNLOCKED	AQERRAB N TEẒGI YETTWALDI
@@ -5158,7 +5154,6 @@ Could not save the show	Ur yezmir ara ad yeskles askan
 Could not open the PDF {1}	Ur yezmir ara ad yeldi PDF {1}
 Opened {1} ({2} playlists)	Yettwaldi {1} ({2} tebdarin)
 The camera did not open: {1}	Takamirat ur teldi ara: {1}
-Tabletop is in MENU > SOURCES	Afella n tdabut atan deg UMUƔ > TIƔBULA
 Something mellow is in SOURCES	Kra n wayen ihennan atan deg TIƔBULA
 Song {1}/{2}: {3} ({4} of {5})	Tizlit {1}/{2}: {3} ({4} seg {5})
 That show is not there any more	Askan-nni ulac-it tura
@@ -5899,3 +5894,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Ṭṭabla tezmer ad iyi-d-tefk yal yiwet seg tebdarin-is. Neɣ agdil aberkan, ma tḥus s usemmiḍ.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: ttwarǧan x y isurifen, neɣ RUNDOWN isurifen
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: tabdart n tɣessa Tabdart n uskan ulac-itt ɣef ugdil
+{1} UNLOCKED	{1} YETTWALDI
+{1} is in MENU > SOURCES	{1} yella deg UMUƔ > IƔBULA
+{1} is in SOURCE > MADE BY DECKBOY	{1} yella deg AƔBALU > YETTWAXDEM S DECKBOY
+{1} added - SOURCE > MADE BY DECKBOY	yettwarna {1} - AƔBALU > YETTWAXDEM S DECKBOY

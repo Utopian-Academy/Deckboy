@@ -3039,7 +3039,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: очікувалося <id> <p
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: останнє вікно залишається
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: очікувалося PIXEL або FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: очікувалося нічого або RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop у ДЖЕРЕЛО > ЗРОБЛЕНО В DECKBOY
 can't read media - CONVERT in inspector	не вдається прочитати медіа - ПЕРЕТВОРИТИ в інспекторі
 cleared: all decks stopped, outputs off	очищено: усі деки зупинено, виходи вимк.
 datamosh: classic, full effect (MPEG-4)	datamosh: класичний, повний ефект (MPEG-4)
@@ -3074,7 +3073,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: очікувалось в
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: очікувалось start, stop або jam
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: очікувався таймкод або секунди
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: очікувалось PATTERN або CLASSIC
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop додано - ДЖЕРЕЛО > ЗРОБЛЕНО В DECKBOY
 browser window open - click, type, log in	вікно браузера відкрито - клацайте, друкуйте, входьте
 contrast check: something needs attention	перевірка контрасту: дещо потребує уваги
 drag the corners on the programme monitor	перетягніть кути на моніторі програми
@@ -4862,7 +4860,6 @@ MUTE	БЕЗ ЗВУКУ
 pace	темп
 SYNTH	СИНТЕЗАТОР
 New list	Новий список
-TABLETOP	СТІЛЬНИЦЯ
 LAVA LAMP	ЛАВОВА ЛАМПА
 PLAY NEXT	ГРАТИ НАСТУПНИЙ
 PLAY/PAUSE	ГРАТИ/ПАУЗА
@@ -5162,7 +5159,6 @@ Added Video Synth	Додано: Відеосинтезатор
 Bounce ready: {1}	Туди-сюди готово: {1}
 New playlist: {1}	Новий плейлист: {1}
 Song {1}/{2}: {3}	Пісня {1}/{2}: {3}
-TABLETOP UNLOCKED	СТІЛЬНИЦЮ РОЗБЛОКОВАНО
 Into the surf: {1}	У прибій: {1}
 Reverse ready: {1}	Зворотно готово: {1}
 TERRARIUM UNLOCKED	ТЕРАРІУМ РОЗБЛОКОВАНО
@@ -5174,7 +5170,6 @@ Could not save the show	Не вдалося зберегти шоу
 Could not open the PDF {1}	Не вдалося відкрити PDF {1}
 Opened {1} ({2} playlists)	Відкрито: {1} (плейлистів: {2})
 The camera did not open: {1}	Камера не відкрилася: {1}
-Tabletop is in MENU > SOURCES	Стільниця — у МЕНЮ > ДЖЕРЕЛА
 Something mellow is in SOURCES	Щось спокійне є в розділі ДЖЕРЕЛА
 Song {1}/{2}: {3} ({4} of {5})	Пісня {1}/{2}: {3} ({4} з {5})
 That show is not there any more	Цього шоу там більше немає
@@ -5917,3 +5912,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Пульт може дати мені будь-який зі своїх плейлистів. Або чорний екран, якщо він сьогодні холодний.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: очікується x y клацання або RUNDOWN клацання
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: списку розкладки Сценарій немає на екрані
+{1} UNLOCKED	РОЗБЛОКОВАНО: {1}
+{1} is in MENU > SOURCES	{1} знаходиться в МЕНЮ > ДЖЕРЕЛА
+{1} is in SOURCE > MADE BY DECKBOY	{1} знаходиться в ДЖЕРЕЛО > ЗРОБЛЕНО В DECKBOY
+{1} added - SOURCE > MADE BY DECKBOY	додано: {1} - ДЖЕРЕЛО > ЗРОБЛЕНО В DECKBOY

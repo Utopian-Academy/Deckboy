@@ -16,6 +16,25 @@
 # Installed once per clone:   git config core.hooksPath tools/hooks
 # Skipped for one commit:     DECKBOY_NO_TRANSLATE=1 git commit ...
 
+# The maintainers' own checks, where their notes are checked out beside the
+# repository (private-notes/, never part of it). A finding stops the commit.
+root=$(git rev-parse --show-toplevel)
+common=$(cd "$(git rev-parse --git-common-dir)/.." && pwd)
+for notes in "$root/private-notes" "$common/private-notes"; do
+  if [ -f "$notes/tools/check_spoilers.py" ]; then
+    for candidate in python3 python "py -3"; do
+      if $candidate -c "import sys" >/dev/null 2>&1; then
+        $candidate "$notes/tools/check_spoilers.py" --repo "$root" >/dev/null || {
+          $candidate "$notes/tools/check_spoilers.py" --repo "$root" | tail -20
+          exit 1
+        }
+        break
+      fi
+    done
+    break
+  fi
+done
+
 [ -n "$DECKBOY_NO_TRANSLATE" ] && exit 0
 # Nothing in native/ staged: nothing new to translate.
 git diff --cached --quiet -- native && exit 0

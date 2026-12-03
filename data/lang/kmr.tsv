@@ -3029,7 +3029,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: <id> <param> <value> hewce ye
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: paceya dawî dimîne
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: PIXEL an FILL hewce ye
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: tiştek tune an RESET hewce ye
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop di ÇAVKANÎ > JI HÊLA DECKBOY VE HATIYE ÇÊKIRIN de ye
 can't read media - CONVERT in inspector	medya nayê xwendin - di inspector de VEGUHERÎNE
 cleared: all decks stopped, outputs off	paqijkirî: hemû deck rawestiyayî, derketin girtî
 datamosh: classic, full effect (MPEG-4)	datamosh: klasîk, bandora tije (MPEG-4)
@@ -3066,7 +3065,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: -24 heta 24 nîvdeng hat 
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: start, stop an jam hat hêvîkirin
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: koda demê an çirke hat hêvîkirin
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: PATTERN an CLASSIC hat hêvîkirin
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop zêde bû - ÇAVKANÎ > JI HÊLA DECKBOY VE HATIYE ÇÊKIRIN
 browser window open - click, type, log in	pacoya gerokê vekirî ye - bitikîne, binivîse, têkeve
 contrast check: something needs attention	kontrol a kontrastê: tiştek bala te dixwaze
 drag the corners on the programme monitor	goşeyan li ser monîtora bernameyê bikişîne
@@ -4853,7 +4851,6 @@ MUTE	BÊDENG
 pace	lez
 SYNTH	SENTEZKER
 New list	Lîsteya nû
-TABLETOP	SER MASÊ
 LAVA LAMP	ÇIRAYA LAVAYÊ
 PLAY NEXT	PAŞTIR BILÎZE
 PLAY/PAUSE	BILÎZE/BISEKINÎNE
@@ -5153,7 +5150,6 @@ Added Video Synth	Synth a vîdyoyê hat zêdekirin
 Bounce ready: {1}	Çûn û hatin amade ye: {1}
 New playlist: {1}	Lîsteya lêxistinê ya nû: {1}
 Song {1}/{2}: {3}	Stran {1}/{2}: {3}
-TABLETOP UNLOCKED	SER MASÊ VEKIRÎ
 Into the surf: {1}	Nav Pêlê: {1}
 Reverse ready: {1}	Berevajî amade ye: {1}
 TERRARIUM UNLOCKED	BAXÇEYA CAMÊ VEKIRÎ
@@ -5165,7 +5161,6 @@ Could not save the show	Pêşandan nehat tomarkirin
 Could not open the PDF {1}	PDF {1} venebû
 Opened {1} ({2} playlists)	{1} hat vekirin ({2} lîsteyên lêxistinê)
 The camera did not open: {1}	Kamera venebû: {1}
-Tabletop is in MENU > SOURCES	Ser masê di MENÛ > ÇAVKANÎ de ye
 Something mellow is in SOURCES	Tiştekî nerm di ÇAVKANÎ de ye
 Song {1}/{2}: {3} ({4} of {5})	Stran {1}/{2}: {3} ({4} ji {5})
 That show is not there any more	Ew pêşandan êdî ne li wir e
@@ -5908,3 +5903,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Mase dikare her yek ji lîsteyên lêxistinê yên xwe bide min. An ekraneke reş, heke dilê wê sar be.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: x y gav, an RUNDOWN gav dihat hêvîkirin
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: lîsteya rêkxistina Rêzname ne li ser ekranê ye
+{1} UNLOCKED	{1} VEKIRÎ
+{1} is in MENU > SOURCES	{1} di MENÛ > ÇAVKANÎ de ye
+{1} is in SOURCE > MADE BY DECKBOY	{1} di ÇAVKANÎ > JI HÊLA DECKBOY VE HATIYE ÇÊKIRIN de ye
+{1} added - SOURCE > MADE BY DECKBOY	{1} hat zêdekirin - ÇAVKANÎ > JI HÊLA DECKBOY VE HATIYE ÇÊKIRIN

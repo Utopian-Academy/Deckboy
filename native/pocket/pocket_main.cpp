@@ -2343,7 +2343,7 @@ class Pocket {
       static const std::pair<const char*, const char*> kMade[] = {{"smpte-bars", "PATTERN"}, {"swirl", "SYNTH"}, {"camera", "CAMERA"}};
       std::vector<std::pair<const char*, const char*>> made(std::begin(kMade), std::end(kMade));
       if (terrariumUnlocked_) made.push_back({"terrarium", "TERRARIUM"});
-      if (tabletopUnlocked_) made.push_back({"tabletop", "TABLETOP"});
+      if (plinthOpen_ && !plinthLabel_.empty()) made.push_back({"plinth", plinthLabel_.c_str()});
       if (lavaFound_) made.push_back({"lava-lamp", "LAVA LAMP"});
       const float bw = (lw - u) / 2;
       for (int i = 0; i < static_cast<int>(made.size()); ++i) {
@@ -3290,7 +3290,7 @@ class Pocket {
     if (terrariumUnlocked_) out.emplace_back("terrarium", "Terrarium");
     for (const auto& g : deckboy::extras::generators()) {
       if (g.id == "lava-lamp" && !lavaFound_) continue;
-      if (g.id == "tabletop" && !tabletopUnlocked_) continue;
+      if (g.id == "plinth" && (!plinthOpen_ || g.name.empty())) continue;
       const std::size_t cut = g.name.find(" (");
       out.emplace_back(g.id, cut == std::string::npos ? g.name : g.name.substr(0, cut));
     }
@@ -7624,7 +7624,7 @@ class Pocket {
     if (opened) {
       code2Letters_.clear();
       sealBKey_ = deckboy::core::Sha256::hex(found.keyB);
-      unlockTabletop();
+      openPlinth();
     }
     if (found.openedT) {
       code2Letters_.clear();
@@ -7632,16 +7632,29 @@ class Pocket {
     }
   }
 
-  void unlockTabletop() {
-    if (tabletopUnlocked_) {
-      notice_ = "Tabletop is in MENU > SOURCES";
+  // Seal B opened: the key opens the source's strings, which also name it.
+  std::string plinthLabel_;
+  void openHeldSealB() {
+    if (sealBKey_.size() != 64) return;
+    std::array<std::uint8_t, 32> key {};
+    for (std::size_t i = 0; i < key.size(); ++i) key[i] = static_cast<std::uint8_t>(std::stoi(sealBKey_.substr(i * 2, 2), nullptr, 16));
+    deckboy::extras::openSeal("b", key);
+    if (const auto* g = deckboy::extras::findGenerator("plinth")) {
+      plinthLabel_ = g->name.substr(0, g->name.find(" ("));
+      for (auto& ch : plinthLabel_) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+    }
+  }
+  void openPlinth() {
+    openHeldSealB();
+    if (plinthOpen_) {
+      notice_ = deckboy::core::i18n::format("{1} is in MENU > SOURCES", {plinthLabel_});
       noticeUntil_ = SDL_GetTicks() + 3000;
       return;
     }
-    tabletopUnlocked_ = true;
+    plinthOpen_ = true;
     saveUnlocks();
-    addGenerator("tabletop");
-    notice_ = "TABLETOP UNLOCKED";
+    addGenerator("plinth");
+    notice_ = deckboy::core::i18n::format("{1} UNLOCKED", {plinthLabel_});
     noticeUntil_ = SDL_GetTicks() + 4000;
     buzz("go");
   }
@@ -7660,7 +7673,7 @@ class Pocket {
 
   void saveUnlocks() {
     const char* state = SDL_getenv("DECKBOY_STATE_DIR");
-    const std::string text = std::string("terrarium\t") + (terrariumUnlocked_ ? "1" : "0") + "\ntabletop\t" + (tabletopUnlocked_ ? "1" : "0") + "\nlava\t" + (lavaFound_ ? "1" : "0") + "\nseal_b\t" + sealBKey_ + "\n";
+    const std::string text = std::string("terrarium\t") + (terrariumUnlocked_ ? "1" : "0") + "\nplinth\t" + (plinthOpen_ ? "1" : "0") + "\nlava\t" + (lavaFound_ ? "1" : "0") + "\nseal_b\t" + sealBKey_ + "\n";
     SDL_SaveFile((std::string(state ? state : ".") + "/pocket_unlocks.txt").c_str(), text.data(), text.size());
   }
 
@@ -9126,10 +9139,22 @@ class Pocket {
     const std::string text(saved, n);
     SDL_free(saved);
     terrariumUnlocked_ = text.find("terrarium\t1") != std::string::npos;
-    tabletopUnlocked_ = text.find("tabletop\t1") != std::string::npos;
+    plinthOpen_ = text.find("plinth\t1") != std::string::npos;
+    {
+      // An older file named it otherwise: known by the name's hash.
+      std::istringstream lines(text);
+      std::string line;
+      while (std::getline(lines, line)) {
+        const auto tab = line.find('\t');
+        if (tab == std::string::npos || line.substr(tab + 1) != "1") continue;
+        if (deckboy::core::Sha256::hex(deckboy::core::Sha256::of("deckboy:old-name:" + line.substr(0, tab))) ==
+            "fb5ac14c5465bf99ff77094b08ad72175aa94d907b1d96910644539ef6d64ec8") plinthOpen_ = true;
+      }
+    }
     lavaFound_ = text.find("lava\t1") != std::string::npos;
     if (const std::size_t at = text.find("seal_b\t"); at != std::string::npos) {
       sealBKey_ = text.substr(at + 7, text.find('\n', at) - at - 7);
+      openHeldSealB();
     }
   }
 
@@ -11909,7 +11934,7 @@ class Pocket {
   bool haptics_ = true;
   Defaults defaults_;
   Pill pill_ = Pill::Black;
-  bool terrariumUnlocked_ = false, tabletopUnlocked_ = false, lavaFound_ = false;
+  bool terrariumUnlocked_ = false, plinthOpen_ = false, lavaFound_ = false;
   std::string code2Letters_;
   struct SealFound {
     deckboy::core::Sha256::Digest keyB {};

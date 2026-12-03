@@ -3034,7 +3034,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: bha dùil ri <id> <param> <val
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: fuirichidh an uinneag mu dheireadh
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: bha dùil ri PIXEL no FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: bha dùil ri dad no RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Tha Tabletop ann an TÙS > AIR A DHÈANAMH LE DECKBOY
 can't read media - CONVERT in inspector	chan urrainn dhuinn na meadhanan a leughadh - IOMPAICH san inspector
 cleared: all decks stopped, outputs off	air a ghlanadh: gach deck air stad, às-chuir dheth
 datamosh: classic, full effect (MPEG-4)	datamosh: clasaigeach, buaidh làn (MPEG-4)
@@ -3071,7 +3070,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: bha dùil ri -24 gu 24 se
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: bha dùil ri start, stop no jam
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: bha dùil ri còd-ama no diogan
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: bha dùil ri PATTERN no CLASSIC
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop air a chur ris - TÙS > AIR A DHÈANAMH LE DECKBOY
 browser window open - click, type, log in	uinneag brabhsair fosgailte - briog, taidhp, log a-steach
 contrast check: something needs attention	sgrùdadh iomsgaraidh: tha rudeigin feumach air aire
 drag the corners on the programme monitor	slaod na h-oiseanan air monatair a' phrògraim
@@ -4857,7 +4855,6 @@ MUTE	MÙCH
 pace	astar
 SYNTH	SINTEASAIDHEAR
 New list	Liosta ùr
-TABLETOP	MULLACH-BÙIRD
 LAVA LAMP	LAMPA LÀBHA
 PLAY NEXT	CLUICH AN ATH FHEAR
 PLAY/PAUSE	CLUICH/CUIR NA STAD
@@ -5157,7 +5154,6 @@ Added Video Synth	Chaidh Synth bhidio a chur ris
 Bounce ready: {1}	Ping-pong deiseil: {1}
 New playlist: {1}	Liosta ùr: {1}
 Song {1}/{2}: {3}	Òran {1}/{2}: {3}
-TABLETOP UNLOCKED	MULLACH-BÙIRD FOSGAILTE
 Into the surf: {1}	Dha na tonnan: {1}
 Reverse ready: {1}	Air ais deiseil: {1}
 TERRARIUM UNLOCKED	TEARÀRIUM FOSGAILTE
@@ -5169,7 +5165,6 @@ Could not save the show	Cha b' urrainn an taisbeanadh a shàbhaladh
 Could not open the PDF {1}	Cha b' urrainn am PDF {1} fhosgladh
 Opened {1} ({2} playlists)	Chaidh {1} fhosgladh ({2} liostaichean)
 The camera did not open: {1}	Cha do dh'fhosgail an camara: {1}
-Tabletop is in MENU > SOURCES	Tha Mullach-bùird ann an CLÀR > TÙSAN
 Something mellow is in SOURCES	Tha rudeigin socair ann an TÙSAN
 Song {1}/{2}: {3} ({4} of {5})	Òran {1}/{2}: {3} ({4} de {5})
 That show is not there any more	Chan eil an taisbeanadh sin ann tuilleadh
@@ -5909,3 +5904,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Faodaidh an deasg gin de na liostaichean aige a thoirt dhomh. No sgrìn dhubh, ma tha e a' faireachdainn fuar.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: bhathar an dùil ri eagan x y, no RUNDOWN eagan
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: chan eil liosta na co-dhealbhachd Clàr-ruith air an sgrìn
+{1} UNLOCKED	{1} FOSGAILTE
+{1} is in MENU > SOURCES	Tha {1} ann an CLÀR > TÙSAN
+{1} is in SOURCE > MADE BY DECKBOY	Tha {1} ann an TÙS > AIR A DHÈANAMH LE DECKBOY
+{1} added - SOURCE > MADE BY DECKBOY	chaidh {1} a chur ris - TÙS > AIR A DHÈANAMH LE DECKBOY

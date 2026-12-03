@@ -380,8 +380,6 @@ ar	TRIGGER MIDI: a note 0-127 or OFF
 ar	TRUST LAST: nothing has been refused
 ar	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 ar	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-ar	Tabletop added - SOURCE > MADE BY DECKBOY
-ar	Tabletop is in SOURCE > MADE BY DECKBOY
 ar	UISNAP: expected a .bmp path
 ar	UPDATE: expected check|download|install|status
 ar	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -1352,8 +1350,6 @@ bg	TRIGGER MIDI: a note 0-127 or OFF
 bg	TRUST LAST: nothing has been refused
 bg	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 bg	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-bg	Tabletop added - SOURCE > MADE BY DECKBOY
-bg	Tabletop is in SOURCE > MADE BY DECKBOY
 bg	UISNAP: expected a .bmp path
 bg	UPDATE: expected check|download|install|status
 bg	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -2323,8 +2319,6 @@ ckb	TRIGGER MIDI: a note 0-127 or OFF
 ckb	TRUST LAST: nothing has been refused
 ckb	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 ckb	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-ckb	Tabletop added - SOURCE > MADE BY DECKBOY
-ckb	Tabletop is in SOURCE > MADE BY DECKBOY
 ckb	UISNAP: expected a .bmp path
 ckb	UPDATE: expected check|download|install|status
 ckb	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -3295,8 +3289,6 @@ da	TRIGGER MIDI: a note 0-127 or OFF
 da	TRUST LAST: nothing has been refused
 da	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 da	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-da	Tabletop added - SOURCE > MADE BY DECKBOY
-da	Tabletop is in SOURCE > MADE BY DECKBOY
 da	UISNAP: expected a .bmp path
 da	UPDATE: expected check|download|install|status
 da	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -4270,8 +4262,6 @@ de	TRIGGER MIDI: a note 0-127 or OFF
 de	TRUST LAST: nothing has been refused
 de	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 de	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-de	Tabletop added - SOURCE > MADE BY DECKBOY
-de	Tabletop is in SOURCE > MADE BY DECKBOY
 de	UISNAP: expected a .bmp path
 de	UPDATE: expected check|download|install|status
 de	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -5246,8 +5236,6 @@ el	TRIGGER MIDI: a note 0-127 or OFF
 el	TRUST LAST: nothing has been refused
 el	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 el	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-el	Tabletop added - SOURCE > MADE BY DECKBOY
-el	Tabletop is in SOURCE > MADE BY DECKBOY
 el	UISNAP: expected a .bmp path
 el	UPDATE: expected check|download|install|status
 el	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -6218,8 +6206,6 @@ es	TRIGGER MIDI: a note 0-127 or OFF
 es	TRUST LAST: nothing has been refused
 es	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 es	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-es	Tabletop added - SOURCE > MADE BY DECKBOY
-es	Tabletop is in SOURCE > MADE BY DECKBOY
 es	UISNAP: expected a .bmp path
 es	UPDATE: expected check|download|install|status
 es	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -7190,8 +7176,6 @@ es-CU	TRIGGER MIDI: a note 0-127 or OFF
 es-CU	TRUST LAST: nothing has been refused
 es-CU	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 es-CU	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-es-CU	Tabletop added - SOURCE > MADE BY DECKBOY
-es-CU	Tabletop is in SOURCE > MADE BY DECKBOY
 es-CU	UISNAP: expected a .bmp path
 es-CU	UPDATE: expected check|download|install|status
 es-CU	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -8161,8 +8145,6 @@ fa	TRIGGER MIDI: a note 0-127 or OFF
 fa	TRUST LAST: nothing has been refused
 fa	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 fa	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-fa	Tabletop added - SOURCE > MADE BY DECKBOY
-fa	Tabletop is in SOURCE > MADE BY DECKBOY
 fa	UISNAP: expected a .bmp path
 fa	UPDATE: expected check|download|install|status
 fa	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -9133,8 +9115,6 @@ fi	TRIGGER MIDI: a note 0-127 or OFF
 fi	TRUST LAST: nothing has been refused
 fi	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 fi	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-fi	Tabletop added - SOURCE > MADE BY DECKBOY
-fi	Tabletop is in SOURCE > MADE BY DECKBOY
 fi	UISNAP: expected a .bmp path
 fi	UPDATE: expected check|download|install|status
 fi	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -10105,8 +10085,6 @@ fr	TRIGGER MIDI: a note 0-127 or OFF
 fr	TRUST LAST: nothing has been refused
 fr	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 fr	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-fr	Tabletop added - SOURCE > MADE BY DECKBOY
-fr	Tabletop is in SOURCE > MADE BY DECKBOY
 fr	UISNAP: expected a .bmp path
 fr	UPDATE: expected check|download|install|status
 fr	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -11078,8 +11056,6 @@ gd	TRIGGER MIDI: a note 0-127 or OFF
 gd	TRUST LAST: nothing has been refused
 gd	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 gd	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-gd	Tabletop added - SOURCE > MADE BY DECKBOY
-gd	Tabletop is in SOURCE > MADE BY DECKBOY
 gd	UISNAP: expected a .bmp path
 gd	UPDATE: expected check|download|install|status
 gd	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -12088,8 +12064,6 @@ haw	TRIGGER MIDI: a note 0-127 or OFF
 haw	TRUST LAST: nothing has been refused
 haw	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 haw	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-haw	Tabletop added - SOURCE > MADE BY DECKBOY
-haw	Tabletop is in SOURCE > MADE BY DECKBOY
 haw	Tally port
 haw	Twitch
 haw	Twitch: paste your stream key next
@@ -13081,8 +13055,6 @@ hi	TRIGGER MIDI: a note 0-127 or OFF
 hi	TRUST LAST: nothing has been refused
 hi	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 hi	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-hi	Tabletop added - SOURCE > MADE BY DECKBOY
-hi	Tabletop is in SOURCE > MADE BY DECKBOY
 hi	UISNAP: expected a .bmp path
 hi	UPDATE: expected check|download|install|status
 hi	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -14053,8 +14025,6 @@ is	TRIGGER MIDI: a note 0-127 or OFF
 is	TRUST LAST: nothing has been refused
 is	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 is	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-is	Tabletop added - SOURCE > MADE BY DECKBOY
-is	Tabletop is in SOURCE > MADE BY DECKBOY
 is	UISNAP: expected a .bmp path
 is	UPDATE: expected check|download|install|status
 is	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -15025,8 +14995,6 @@ it	TRIGGER MIDI: a note 0-127 or OFF
 it	TRUST LAST: nothing has been refused
 it	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 it	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-it	Tabletop added - SOURCE > MADE BY DECKBOY
-it	Tabletop is in SOURCE > MADE BY DECKBOY
 it	UISNAP: expected a .bmp path
 it	UPDATE: expected check|download|install|status
 it	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -16000,8 +15968,6 @@ ja	TRIGGER MIDI: a note 0-127 or OFF
 ja	TRUST LAST: nothing has been refused
 ja	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 ja	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-ja	Tabletop added - SOURCE > MADE BY DECKBOY
-ja	Tabletop is in SOURCE > MADE BY DECKBOY
 ja	UISNAP: expected a .bmp path
 ja	UPDATE: expected check|download|install|status
 ja	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -16969,8 +16935,6 @@ kab	TRIGGER MIDI: a note 0-127 or OFF
 kab	TRUST LAST: nothing has been refused
 kab	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 kab	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-kab	Tabletop added - SOURCE > MADE BY DECKBOY
-kab	Tabletop is in SOURCE > MADE BY DECKBOY
 kab	UISNAP: expected a .bmp path
 kab	UPDATE: expected check|download|install|status
 kab	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -17943,8 +17907,6 @@ kmr	TRIGGER MIDI: a note 0-127 or OFF
 kmr	TRUST LAST: nothing has been refused
 kmr	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 kmr	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-kmr	Tabletop added - SOURCE > MADE BY DECKBOY
-kmr	Tabletop is in SOURCE > MADE BY DECKBOY
 kmr	UISNAP: expected a .bmp path
 kmr	UPDATE: expected check|download|install|status
 kmr	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -18913,8 +18875,6 @@ ko	TRIGGER MIDI: a note 0-127 or OFF
 ko	TRUST LAST: nothing has been refused
 ko	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 ko	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-ko	Tabletop added - SOURCE > MADE BY DECKBOY
-ko	Tabletop is in SOURCE > MADE BY DECKBOY
 ko	UISNAP: expected a .bmp path
 ko	UPDATE: expected check|download|install|status
 ko	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -19882,8 +19842,6 @@ lo	TRIGGER MIDI: a note 0-127 or OFF
 lo	TRUST LAST: nothing has been refused
 lo	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 lo	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-lo	Tabletop added - SOURCE > MADE BY DECKBOY
-lo	Tabletop is in SOURCE > MADE BY DECKBOY
 lo	UISNAP: expected a .bmp path
 lo	UPDATE: expected check|download|install|status
 lo	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -20852,8 +20810,6 @@ lum	TRIGGER MIDI: a note 0-127 or OFF
 lum	TRUST LAST: nothing has been refused
 lum	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 lum	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-lum	Tabletop added - SOURCE > MADE BY DECKBOY
-lum	Tabletop is in SOURCE > MADE BY DECKBOY
 lum	UISNAP: expected a .bmp path
 lum	UPDATE: expected check|download|install|status
 lum	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -21827,8 +21783,6 @@ nl	TRIGGER MIDI: a note 0-127 or OFF
 nl	TRUST LAST: nothing has been refused
 nl	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 nl	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-nl	Tabletop added - SOURCE > MADE BY DECKBOY
-nl	Tabletop is in SOURCE > MADE BY DECKBOY
 nl	UISNAP: expected a .bmp path
 nl	UPDATE: expected check|download|install|status
 nl	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -22802,8 +22756,6 @@ pap-AW	TRIGGER MIDI: a note 0-127 or OFF
 pap-AW	TRUST LAST: nothing has been refused
 pap-AW	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 pap-AW	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-pap-AW	Tabletop added - SOURCE > MADE BY DECKBOY
-pap-AW	Tabletop is in SOURCE > MADE BY DECKBOY
 pap-AW	UISNAP: expected a .bmp path
 pap-AW	UPDATE: expected check|download|install|status
 pap-AW	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -23776,8 +23728,6 @@ pl	TRIGGER MIDI: a note 0-127 or OFF
 pl	TRUST LAST: nothing has been refused
 pl	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 pl	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-pl	Tabletop added - SOURCE > MADE BY DECKBOY
-pl	Tabletop is in SOURCE > MADE BY DECKBOY
 pl	UISNAP: expected a .bmp path
 pl	UPDATE: expected check|download|install|status
 pl	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -24749,8 +24699,6 @@ pt-BR	TRIGGER MIDI: a note 0-127 or OFF
 pt-BR	TRUST LAST: nothing has been refused
 pt-BR	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 pt-BR	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-pt-BR	Tabletop added - SOURCE > MADE BY DECKBOY
-pt-BR	Tabletop is in SOURCE > MADE BY DECKBOY
 pt-BR	UISNAP: expected a .bmp path
 pt-BR	UPDATE: expected check|download|install|status
 pt-BR	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -25723,8 +25671,6 @@ ru	TRIGGER MIDI: a note 0-127 or OFF
 ru	TRUST LAST: nothing has been refused
 ru	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 ru	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-ru	Tabletop added - SOURCE > MADE BY DECKBOY
-ru	Tabletop is in SOURCE > MADE BY DECKBOY
 ru	UISNAP: expected a .bmp path
 ru	UPDATE: expected check|download|install|status
 ru	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -26695,8 +26641,6 @@ tr	TRIGGER MIDI: a note 0-127 or OFF
 tr	TRUST LAST: nothing has been refused
 tr	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 tr	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-tr	Tabletop added - SOURCE > MADE BY DECKBOY
-tr	Tabletop is in SOURCE > MADE BY DECKBOY
 tr	UISNAP: expected a .bmp path
 tr	UPDATE: expected check|download|install|status
 tr	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -27667,8 +27611,6 @@ uk	TRIGGER MIDI: a note 0-127 or OFF
 uk	TRUST LAST: nothing has been refused
 uk	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 uk	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-uk	Tabletop added - SOURCE > MADE BY DECKBOY
-uk	Tabletop is in SOURCE > MADE BY DECKBOY
 uk	UISNAP: expected a .bmp path
 uk	UPDATE: expected check|download|install|status
 uk	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -28639,8 +28581,6 @@ vi	TRIGGER MIDI: a note 0-127 or OFF
 vi	TRUST LAST: nothing has been refused
 vi	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 vi	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-vi	Tabletop added - SOURCE > MADE BY DECKBOY
-vi	Tabletop is in SOURCE > MADE BY DECKBOY
 vi	UISNAP: expected a .bmp path
 vi	UPDATE: expected check|download|install|status
 vi	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -29613,8 +29553,6 @@ zgh	TRIGGER MIDI: a note 0-127 or OFF
 zgh	TRUST LAST: nothing has been refused
 zgh	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 zgh	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-zgh	Tabletop added - SOURCE > MADE BY DECKBOY
-zgh	Tabletop is in SOURCE > MADE BY DECKBOY
 zgh	UISNAP: expected a .bmp path
 zgh	UPDATE: expected check|download|install|status
 zgh	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -30585,8 +30523,6 @@ zh-Hans	TRIGGER MIDI: a note 0-127 or OFF
 zh-Hans	TRUST LAST: nothing has been refused
 zh-Hans	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 zh-Hans	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-zh-Hans	Tabletop added - SOURCE > MADE BY DECKBOY
-zh-Hans	Tabletop is in SOURCE > MADE BY DECKBOY
 zh-Hans	UISNAP: expected a .bmp path
 zh-Hans	UPDATE: expected check|download|install|status
 zh-Hans	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -31554,8 +31490,6 @@ zh-Hant	TRIGGER MIDI: a note 0-127 or OFF
 zh-Hant	TRUST LAST: nothing has been refused
 zh-Hant	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 zh-Hant	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-zh-Hant	Tabletop added - SOURCE > MADE BY DECKBOY
-zh-Hant	Tabletop is in SOURCE > MADE BY DECKBOY
 zh-Hant	UISNAP: expected a .bmp path
 zh-Hant	UPDATE: expected check|download|install|status
 zh-Hant	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER
@@ -32523,8 +32457,6 @@ zu	TRIGGER MIDI: a note 0-127 or OFF
 zu	TRUST LAST: nothing has been refused
 zu	TUTORIAL SCREENS: expected a count, MIRRORED or REAL
 zu	TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS
-zu	Tabletop added - SOURCE > MADE BY DECKBOY
-zu	Tabletop is in SOURCE > MADE BY DECKBOY
 zu	UISNAP: expected a .bmp path
 zu	UPDATE: expected check|download|install|status
 zu	VIDEO OUTPUT ADD: WINDOW | STREAM | MULTIVIEW | PRESENTER | PROMPTER

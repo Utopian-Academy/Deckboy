@@ -3038,7 +3038,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: अपेक्षित <id> 
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: आख़िरी विंडो बनी रहती है
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: अपेक्षित PIXEL या FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: अपेक्षित कुछ नहीं या RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop यहाँ है: स्रोत > DECKBOY द्वारा बनाया गया
 can't read media - CONVERT in inspector	मीडिया पढ़ा नहीं जा सका - इंस्पेक्टर में बदलें
 cleared: all decks stopped, outputs off	साफ़ किया: सभी डेक रुके, आउटपुट बंद
 datamosh: classic, full effect (MPEG-4)	datamosh: क्लासिक, पूर्ण प्रभाव (MPEG-4)
@@ -3075,7 +3074,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: -24 से 24 सेम�
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: start, stop या jam अपेक्षित है
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: टाइमकोड या सेकंड अपेक्षित है
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: PATTERN या CLASSIC अपेक्षित है
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop जोड़ा गया - स्रोत > Deckboy द्वारा बनाया गया
 browser window open - click, type, log in	ब्राउज़र विंडो खुली है - क्लिक करें, टाइप करें, लॉग इन करें
 contrast check: something needs attention	कंट्रास्ट जाँच: कुछ ध्यान देने योग्य है
 drag the corners on the programme monitor	प्रोग्राम मॉनिटर पर कोने खींचें
@@ -4862,7 +4860,6 @@ MUTE	म्यूट
 pace	गति
 SYNTH	सिंथ
 New list	नई सूची
-TABLETOP	टेबलटॉप
 LAVA LAMP	लावा लैंप
 PLAY NEXT	अगला चलाएँ
 PLAY/PAUSE	चलाएँ/विराम
@@ -5165,7 +5162,6 @@ Added Video Synth	वीडियो सिंथ जोड़ा गया
 Bounce ready: {1}	आगे-पीछे तैयार: {1}
 New playlist: {1}	नई प्लेलिस्ट: {1}
 Song {1}/{2}: {3}	गाना {1}/{2}: {3}
-TABLETOP UNLOCKED	टेबलटॉप अनलॉक
 Into the surf: {1}	लहर में: {1}
 Reverse ready: {1}	उलटा तैयार: {1}
 TERRARIUM UNLOCKED	काँच उद्यान अनलॉक
@@ -5177,7 +5173,6 @@ Could not save the show	शो सहेजा नहीं जा सका
 Could not open the PDF {1}	PDF {1} खुल नहीं सकी
 Opened {1} ({2} playlists)	{1} खोला गया ({2} प्लेलिस्ट)
 The camera did not open: {1}	कैमरा नहीं खुला: {1}
-Tabletop is in MENU > SOURCES	टेबलटॉप मेनू > स्रोत में है
 Something mellow is in SOURCES	स्रोत में कुछ सुकून भरा है
 Song {1}/{2}: {3} ({4} of {5})	गाना {1}/{2}: {3} ({5} में से {4})
 That show is not there any more	वह शो अब वहाँ नहीं है
@@ -5920,3 +5915,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	डेस्क मुझे अपनी कोई भी सूची दे सकता है। या काली स्क्रीन, अगर मिज़ाज ठंडा हो।
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: x y नॉच, या RUNDOWN नॉच अपेक्षित
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: रनडाउन लेआउट की सूची स्क्रीन पर नहीं है
+{1} UNLOCKED	{1} अनलॉक
+{1} is in MENU > SOURCES	{1} मेनू > स्रोत में है
+{1} is in SOURCE > MADE BY DECKBOY	{1} यहाँ है: स्रोत > DECKBOY द्वारा बनाया गया
+{1} added - SOURCE > MADE BY DECKBOY	{1} जोड़ा गया - स्रोत > DECKBOY द्वारा बनाया गया

@@ -3049,7 +3049,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: انتظار می‌رفت <id
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: آخرین پنجره می‌ماند
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: انتظار می‌رفت PIXEL یا FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: انتظار می‌رفت هیچ‌چیز یا RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop در منبع > ساخته‌شده با Deckboy است
 can't read media - CONVERT in inspector	خواندن رسانه ممکن نیست - در بازرس تبدیل کنید
 cleared: all decks stopped, outputs off	پاک شد: همهٔ دک‌ها متوقف شدند، خروجی‌ها خاموش
 datamosh: classic, full effect (MPEG-4)	datamosh: کلاسیک، جلوهٔ کامل (MPEG-4)
@@ -3085,7 +3084,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: -24 تا 24 نیم‌پر
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: start، stop یا jam مورد انتظار است
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: تایم‌کد یا ثانیه مورد انتظار است
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: PATTERN یا CLASSIC مورد انتظار است
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop اضافه شد - منبع > ساخته‌شده با DECKBOY
 browser window open - click, type, log in	پنجره مرورگر باز است - کلیک، تایپ، ورود
 contrast check: something needs attention	بررسی کنتراست: چیزی نیاز به توجه دارد
 drag the corners on the programme monitor	گوشه‌ها را روی مانیتور برنامه بکشید
@@ -4874,7 +4872,6 @@ MUTE	بی‌صدا
 pace	آهنگ
 SYNTH	سینتی‌سایزر
 New list	فهرست جدید
-TABLETOP	رومیزی
 LAVA LAMP	چراغ لاوا
 PLAY NEXT	پخش بعدی
 PLAY/PAUSE	پخش/مکث
@@ -5176,7 +5173,6 @@ Added Video Synth	سینت ویدئو افزوده شد
 Bounce ready: {1}	رفت‌وبرگشت آماده: {1}
 New playlist: {1}	فهرست پخش جدید: {1}
 Song {1}/{2}: {3}	آهنگ {1}/{2}: {3}
-TABLETOP UNLOCKED	رومیزی باز شد
 Into the surf: {1}	به خیزاب: {1}
 Reverse ready: {1}	معکوس آماده: {1}
 TERRARIUM UNLOCKED	تراریوم باز شد
@@ -5188,7 +5184,6 @@ Could not save the show	ذخیرهٔ نمایش ممکن نشد
 Could not open the PDF {1}	باز کردن PDF {1} ممکن نشد
 Opened {1} ({2} playlists)	{1} باز شد ({2} فهرست پخش)
 The camera did not open: {1}	دوربین باز نشد: {1}
-Tabletop is in MENU > SOURCES	رومیزی در منو > منابع است
 Something mellow is in SOURCES	چیزی آرام در منابع است
 Song {1}/{2}: {3} ({4} of {5})	آهنگ {1}/{2}: {3} ({4} از {5})
 That show is not there any more	آن نمایش دیگر آنجا نیست
@@ -5930,3 +5925,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	میز می‌تواند هر یک از فهرست‌های پخش خود را به من بدهد. یا صفحه‌نمایش سیاه، اگر سرد باشد.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: x y به پله، یا RUNDOWN و تعداد پله لازم است
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: فهرست چیدمان ترتیب اجرا روی صفحه نیست
+{1} UNLOCKED	{1} باز شد
+{1} is in MENU > SOURCES	{1} در منو > منابع است
+{1} is in SOURCE > MADE BY DECKBOY	{1} در منبع > ساخته‌شده با Deckboy است
+{1} added - SOURCE > MADE BY DECKBOY	{1} افزوده شد - منبع > ساخته‌شده با Deckboy

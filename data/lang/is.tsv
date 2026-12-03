@@ -3033,7 +3033,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: búist við <id> <param> <valu
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: síðasti glugginn helst
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: búist við PIXEL eða FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: búist við ekkert eða RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop er í UPPSPRETTA > GERT MEÐ DECKBOY
 can't read media - CONVERT in inspector	get ekki lesið miðil - UMBREYTA í skoðara
 cleared: all decks stopped, outputs off	hreinsað: öll deck stöðvuð, úttök af
 datamosh: classic, full effect (MPEG-4)	datamosh: klassískt, full áhrif (MPEG-4)
@@ -3070,7 +3069,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: búist var við -24 til 2
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: búist var við start, stop eða jam
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: búist var við tímakóða eða sekúndum
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: búist var við PATTERN eða CLASSIC
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop bætt við - UPPSPRETTA > GERT MEÐ DECKBOY
 browser window open - click, type, log in	vafraglugginn er opinn - smelltu, skrifaðu, skráðu þig inn
 contrast check: something needs attention	birtuskilaathugun: eitthvað þarfnast athygli
 drag the corners on the programme monitor	dragðu hornin á dagskrárskjánum
@@ -4852,7 +4850,6 @@ Flat	Flatt
 MUTE	ÞAGGA
 pace	hraði
 New list	Nýr listi
-TABLETOP	BORÐPLATA
 LAVA LAMP	HRAUNLAMPI
 PLAY NEXT	SPILA NÆSTA
 PLAY/PAUSE	SPILA/HLÉ
@@ -5155,7 +5152,6 @@ Added Video Synth	Bætti við myndgervli
 Bounce ready: {1}	Sveifla tilbúin: {1}
 New playlist: {1}	Nýr spilunarlisti: {1}
 Song {1}/{2}: {3}	Lag {1}/{2}: {3}
-TABLETOP UNLOCKED	BORÐPLATA OPNUÐ
 Into the surf: {1}	Út í brimið: {1}
 Reverse ready: {1}	Öfugt tilbúið: {1}
 TERRARIUM UNLOCKED	TERRARÍUM OPNAÐ
@@ -5167,7 +5163,6 @@ Could not save the show	Ekki tókst að vista sýninguna
 Could not open the PDF {1}	Ekki tókst að opna PDF {1}
 Opened {1} ({2} playlists)	Opnaði {1} ({2} spilunarlistar)
 The camera did not open: {1}	Myndavélin opnaðist ekki: {1}
-Tabletop is in MENU > SOURCES	Borðplata er í VALMYND > HEIMILDIR
 Something mellow is in SOURCES	Eitthvað rólegt er í HEIMILDIR
 Song {1}/{2}: {3} ({4} of {5})	Lag {1}/{2}: {3} ({4} af {5})
 That show is not there any more	Sú sýning er ekki lengur til
@@ -5908,3 +5903,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Borðið getur gefið mér hvaða spilunarlista sinn sem er. Eða svartan skjá, ef það er í kuldalegu skapi.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: bjóst við x y þrepum, eða RUNDOWN þrepum
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: listinn í uppsetningunni Keyrsluröð er ekki á skjánum
+{1} UNLOCKED	{1} OPNAÐ
+{1} is in MENU > SOURCES	{1} er í VALMYND > GJAFAR
+{1} is in SOURCE > MADE BY DECKBOY	{1} er í UPPSPRETTA > GERT MEÐ DECKBOY
+{1} added - SOURCE > MADE BY DECKBOY	bætti við {1} - UPPSPRETTA > GERT MEÐ DECKBOY

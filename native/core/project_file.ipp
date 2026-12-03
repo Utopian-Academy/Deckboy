@@ -222,6 +222,13 @@ inline bool cueHasTextModeEffect(const Cue& cue) {
 // Sharing the writer is what keeps the two honest. A second list of keys for
 // the protocol would drift from this one the first time a setting was added,
 // and drift here means a command that silently sets nothing.
+
+// A name an older version saved that said too much, known now by its hash
+// (SHA-256 of "deckboy:old-name:" and the name).
+bool oldNameIs(const std::string& name, const char* hash) {
+  return deckboy::core::Sha256::hex(deckboy::core::Sha256::of("deckboy:old-name:" + name)) == hash;
+}
+
 void writeProjectScalars(std::ostream& output, const Project& project) {
   output << "title\t" << escapeField(project.title) << '\n';
   output << "focused_deck\t" << project.focusedDeckIndex << '\n';
@@ -382,7 +389,7 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
     output << '\n';
   }
   output << "terrarium_unlocked\t" << (project.terrariumUnlocked ? 1 : 0) << '\n';
-  output << "tabletop_unlocked\t" << (project.tabletopUnlocked ? 1 : 0) << '\n';
+  output << "plinth_open\t" << (project.plinthOpen ? 1 : 0) << '\n';
   output << "surf_haunted\t" << (project.surfHaunted ? 1 : 0) << '\n';
   output << "geometry_aspect_link\t" << (project.geometryAspectLinked ? 1 : 0) << '\n';
   {
@@ -517,7 +524,7 @@ inline const std::vector<std::string>& deskSettingKeyList() {
     "vmix_http_port", "vmix_tcp_port", "nmos_enabled", "nmos_registry", "nmos_port",
     "nmos_interface", "ptp_domain",
     // the hidden unlocks
-    "terrarium_unlocked", "tabletop_unlocked", "surf_haunted",
+    "terrarium_unlocked", "plinth_open", "surf_haunted",
   };
   return kDesk;
 }
@@ -1876,8 +1883,8 @@ bool applyProjectScalarLinePart2(Project& project, const std::vector<std::string
     if (project.deskLayout.empty()) project.deskLayout = "classic";
   } else if (fields[0] == "terrarium_unlocked") {
     project.terrariumUnlocked = safeBool(fields, 1, false);
-  } else if (fields[0] == "tabletop_unlocked") {
-    project.tabletopUnlocked = safeBool(fields, 1, false);
+  } else if (fields[0] == "plinth_open" || oldNameIs(fields[0], "817cec642453d71a889aa07f222ce0be989cf24158bd6407d0a700873a865034")) {
+    project.plinthOpen = safeBool(fields, 1, false);
   } else if (fields[0] == "surf_haunted") {
     project.surfHaunted = safeBool(fields, 1, false);
   } else if (fields[0] == "geometry_aspect_link") {
@@ -2688,6 +2695,9 @@ Project loadProject(const fs::path& projectFile,
 
       Cue cue;
       cue.path = safeString(fields, offset + 0);
+      if (cue.path.rfind("pattern://", 0) == 0 && oldNameIs(cue.path.substr(10), "fb5ac14c5465bf99ff77094b08ad72175aa94d907b1d96910644539ef6d64ec8")) {
+        cue.path = "pattern://plinth";
+      }
       cue.name = safeString(fields, offset + 1);
       std::string kind = safeString(fields, offset + 2);
       cue.kind =

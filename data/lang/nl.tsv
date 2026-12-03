@@ -3019,7 +3019,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: verwacht <id> <param> <value>
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: het laatste venster blijft
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: verwacht PIXEL of FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: verwacht niets of RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop staat in BRON > GEMAAKT DOOR DECKBOY
 can't read media - CONVERT in inspector	media onleesbaar - OMZETTEN in de inspector
 cleared: all decks stopped, outputs off	gewist: alle decks gestopt, uitgangen uit
 datamosh: classic, full effect (MPEG-4)	datamosh: klassiek, vol effect (MPEG-4)
@@ -3055,7 +3054,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: verwacht -24 tot 24 halve
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: verwacht start, stop of jam
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: verwacht een tijdcode of seconden
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: verwacht PATTERN of CLASSIC
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop toegevoegd - BRON > GEMAAKT DOOR DECKBOY
 browser window open - click, type, log in	browservenster open - klik, typ, log in
 contrast check: something needs attention	contrastcontrole: er is aandacht nodig
 drag the corners on the programme monitor	sleep de hoeken in de programmamonitor
@@ -4800,7 +4798,6 @@ Flat	Vlak
 MUTE	DEMPEN
 pace	tempo
 New list	Nieuwe lijst
-TABLETOP	TAFELBLAD
 LAVA LAMP	LAVALAMP
 PLAY NEXT	SPEEL VOLGENDE
 PLAY/PAUSE	SPELEN/PAUZE
@@ -5091,7 +5088,6 @@ Added Video Synth	Videosynth toegevoegd
 Bounce ready: {1}	Pendelen gereed: {1}
 New playlist: {1}	Nieuwe afspeellijst: {1}
 Song {1}/{2}: {3}	Nummer {1}/{2}: {3}
-TABLETOP UNLOCKED	TAFELBLAD ONTGRENDELD
 Into the surf: {1}	De branding in: {1}
 Reverse ready: {1}	Omgekeerd gereed: {1}
 TERRARIUM UNLOCKED	TERRARIUM ONTGRENDELD
@@ -5103,7 +5099,6 @@ Could not save the show	Kon de show niet opslaan
 Could not open the PDF {1}	Kon de PDF {1} niet openen
 Opened {1} ({2} playlists)	{1} geopend ({2} afspeellijsten)
 The camera did not open: {1}	De camera ging niet open: {1}
-Tabletop is in MENU > SOURCES	Tafelblad staat in MENU > BRONNEN
 Something mellow is in SOURCES	Iets rustigs staat in BRONNEN
 Song {1}/{2}: {3} ({4} of {5})	Nummer {1}/{2}: {3} ({4} van {5})
 That show is not there any more	Die show is er niet meer
@@ -5839,3 +5834,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	De tafel kan me elk van haar afspeellijsten geven. Of een zwart scherm, als ze een kille bui heeft.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: x y stappen verwacht, of RUNDOWN stappen
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: de lijst van de indeling Draaiboek staat niet op het scherm
+{1} UNLOCKED	{1} ONTGRENDELD
+{1} is in MENU > SOURCES	{1} staat in MENU > BRONNEN
+{1} is in SOURCE > MADE BY DECKBOY	{1} staat in BRON > GEMAAKT DOOR DECKBOY
+{1} added - SOURCE > MADE BY DECKBOY	{1} toegevoegd - BRON > GEMAAKT DOOR DECKBOY

@@ -3039,20 +3039,24 @@
   }
 
   bool generatorAvailable(const deckboy::extras::Generator& extra) const {
-    if (extra.id == "tabletop") return project_.tabletopUnlocked;
+    if (extra.id == "plinth") return project_.plinthOpen && !extra.name.empty();   // named once its key opens it
     return !extra.hidden || hiddenSourcesFound_;
   }
 
-  void unlockTabletopSource() {
-    if (project_.tabletopUnlocked) {
-      triggerToast("Tabletop is in SOURCE > MADE BY DECKBOY");
+  // Seal B opened (core/seal.hpp): its source is added once, and named by
+  // the source itself.
+  void openPlinthSource() {
+    const auto* extra = deckboy::extras::findGenerator("plinth");
+    const std::string name = extra && !extra->name.empty() ? extra->name.substr(0, extra->name.find(" (")) : std::string("?");
+    if (project_.plinthOpen) {
+      triggerToast(deckboy::core::i18n::format("{1} is in SOURCE > MADE BY DECKBOY", {name}));
       return;
     }
     pushUndoSnapshot(true);
-    project_.tabletopUnlocked = true;
-    addGeneratorCue("tabletop");
+    project_.plinthOpen = true;
+    addGeneratorCue("plinth");
     settingsOpen_ = false;
-    triggerToast("Tabletop added - SOURCE > MADE BY DECKBOY");
+    triggerToast(deckboy::core::i18n::format("{1} added - SOURCE > MADE BY DECKBOY", {name}));
   }
 
   void addSourceCueFromMenu() {
@@ -3609,7 +3613,7 @@
 
   bool isKnownPatternType(const std::string& rawTypeId) const {
     std::string typeId = normalizePatternTypeId(rawTypeId);
-    if (stripPatternMotionSuffix(typeId) == "tabletop" && !project_.tabletopUnlocked) return false;
+    if (stripPatternMotionSuffix(typeId) == "plinth" && !project_.plinthOpen) return false;
     if (typeId == "checker") {
       typeId = "checkerboard";
     }

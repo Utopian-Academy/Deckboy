@@ -3026,7 +3026,6 @@ MASK SET: expected <id> <param> <value>	MASK SET: atteso <id> <param> <value>
 MULTIVIEW WINDOW: the last window stays	MULTIVIEW WINDOW: l'ultima finestra resta
 OUTPUT AOI MODE: expected PIXEL or FILL	OUTPUT AOI MODE: atteso PIXEL o FILL
 SCOPES SOUND: expected nothing or RESET	SCOPES SOUND: atteso niente o RESET
-Tabletop is in SOURCE > MADE BY DECKBOY	Tabletop è in SORGENTE > CREATO CON DECKBOY
 can't read media - CONVERT in inspector	impossibile leggere il media - CONVERTI nell'inspector
 cleared: all decks stopped, outputs off	azzerato: tutti i deck fermati, uscite spente
 datamosh: classic, full effect (MPEG-4)	datamosh: classico, effetto pieno (MPEG-4)
@@ -3063,7 +3062,6 @@ STING SWEEP: expected -24 to 24 semitones	STING SWEEP: attesi da -24 a 24 semito
 TCCUE ACTION: expected start, stop or jam	TCCUE ACTION: atteso start, stop o jam
 TCCUE JAM: expected a timecode or seconds	TCCUE JAM: atteso un timecode o secondi
 TRACKER VIEW: expected PATTERN or CLASSIC	TRACKER VIEW: atteso PATTERN o CLASSIC
-Tabletop added - SOURCE > MADE BY DECKBOY	Tabletop aggiunto - SORGENTE > CREATO CON DECKBOY
 browser window open - click, type, log in	finestra del browser aperta - clicca, scrivi, accedi
 contrast check: something needs attention	controllo del contrasto: qualcosa richiede attenzione
 drag the corners on the programme monitor	trascina gli angoli sul monitor programma
@@ -4828,7 +4826,6 @@ Flat	Piatto
 MUTE	MUTO
 pace	ritmo
 New list	Nuova lista
-TABLETOP	SUL TAVOLO
 LAVA LAMP	LAMPADA LAVA
 PLAY NEXT	RIPRODUCI IL PROSSIMO
 PLAY/PAUSE	RIPRODUCI/PAUSA
@@ -5124,7 +5121,6 @@ Added Video Synth	Aggiunto Sintetizzatore video
 Bounce ready: {1}	Ping-pong pronto: {1}
 New playlist: {1}	Nuova scaletta: {1}
 Song {1}/{2}: {3}	Brano {1}/{2}: {3}
-TABLETOP UNLOCKED	SUL TAVOLO SBLOCCATO
 Into the surf: {1}	Nella risacca: {1}
 Reverse ready: {1}	Inverso pronto: {1}
 TERRARIUM UNLOCKED	TERRARIO SBLOCCATO
@@ -5136,7 +5132,6 @@ Could not save the show	Impossibile salvare lo show
 Could not open the PDF {1}	Impossibile aprire il PDF {1}
 Opened {1} ({2} playlists)	Aperto {1} ({2} scalette)
 The camera did not open: {1}	La videocamera non si è aperta: {1}
-Tabletop is in MENU > SOURCES	Sul tavolo è in MENU > SORGENTI
 Something mellow is in SOURCES	Qualcosa di tranquillo è in SORGENTI
 Song {1}/{2}: {3} ({4} of {5})	Brano {1}/{2}: {3} ({4} di {5})
 That show is not there any more	Quello show non c'è più
@@ -5874,3 +5869,7 @@ IDENTIFY on the desk puts my number up big. Handy with six phones on one stand.	
 The desk can give me any of its playlists. Or a black screen, if it is feeling cold.	Il banco può darmi una qualsiasi delle sue scalette. O uno schermo nero, se è di umore gelido.
 WHEEL: expected x y notches, or RUNDOWN notches	WHEEL: attesi x y scatti, oppure RUNDOWN scatti
 WHEEL RUNDOWN: the Rundown layout's list is not on screen	WHEEL RUNDOWN: la lista della disposizione Scaletta non è sullo schermo
+{1} UNLOCKED	{1} SBLOCCATO
+{1} is in MENU > SOURCES	{1} è in MENU > SORGENTI
+{1} is in SOURCE > MADE BY DECKBOY	{1} è in SORGENTE > CREATO CON DECKBOY
+{1} added - SOURCE > MADE BY DECKBOY	aggiunto {1} - SORGENTE > CREATO CON DECKBOY

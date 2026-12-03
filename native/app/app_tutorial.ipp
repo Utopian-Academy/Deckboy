@@ -2094,7 +2094,7 @@
   }
 
   // ── The napkin's answer (noteRakiaGlass, app_lessons.ipp) ───────────────
-  // The About page listens for it, as it does for the Tabletop code. The
+  // The About page listens for it, as it does for the other codes. The
   // source holds only a STRETCHED hash of the answer (sha256Stretched, so a
   // guess costs real time), and the panels' key is derived from the answer,
   // so neither the answer nor the panels can be read from the repo or the
@@ -2228,7 +2228,20 @@
   std::future<SealedFind> sealedCheck_;
   Uint64 sealedCheckDueMs_ = 0;
 
+  // A key the desk already holds (desk settings) opens its seal once.
+  std::string sealBOpenedFor_;
+  void serviceHeldSeals() {
+    if (project_.sealB.size() != 64 || sealBOpenedFor_ == project_.sealB) return;
+    sealBOpenedFor_ = project_.sealB;
+    std::array<std::uint8_t, 32> key {};
+    for (std::size_t i = 0; i < key.size(); ++i) {
+      key[i] = static_cast<std::uint8_t>(std::stoi(project_.sealB.substr(i * 2, 2), nullptr, 16));
+    }
+    deckboy::extras::openSeal("b", key);
+  }
+
   void serviceSealedCheck() {
+    serviceHeldSeals();
     if (sealedCheck_.valid() && sealedCheck_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
       const SealedFind found = sealedCheck_.get();
       if (!found.answer.empty()) {
@@ -2242,7 +2255,8 @@
       if (found.openedB) {
         sealedTyped_.clear();
         project_.sealB = deckboy::core::Sha256::hex(found.keyB);
-        unlockTabletopSource();
+        deckboy::extras::openSeal("b", found.keyB);
+        openPlinthSource();
       }
     }
     if (sealedCheckDueMs_ == 0 || SDL_GetTicks() < sealedCheckDueMs_ || sealedCheck_.valid()) return;
