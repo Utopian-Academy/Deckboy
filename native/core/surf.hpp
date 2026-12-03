@@ -24,6 +24,8 @@
 #include <cstring>
 #include <ctime>
 #include <map>
+
+#include "core/sha256.hpp"
 #include <memory>
 #include <mutex>
 #include <string>
@@ -259,21 +261,31 @@ inline double moonAgeNow() {
 // Full: within about a day either side of the middle of the month (two nights).
 inline bool moonIsFull(double ageDays) { return std::abs(ageDays - 29.530588853 / 2) < 1.1; }
 
-inline std::uint32_t wordHash(const std::string& s) {   // FNV-1a over the lower-cased letters and digits
-  std::uint32_t h = 2166136261u;
+// The lower-cased letters and digits of `s`: how a word is compared.
+inline std::string wordLetters(const std::string& s) {
+  std::string out;
   for (char c : s) {
     if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
-    if ((c < 'a' || c > 'z') && (c < '0' || c > '9')) continue;
-    h = (h ^ static_cast<std::uint8_t>(c)) * 16777619u;
+    if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) out.push_back(c);
   }
-  return h;
+  return out;
 }
-// Set from James's choices (0: not set). The cheat code is the thrown-in names
-// joined by spaces, e.g. "duck duck ball", hashed the same way.
-inline constexpr std::uint32_t kShipWordHash = 0xd0c6d270u;
-inline constexpr std::uint32_t kShipCodeHash = 0u;
+// Words are kept only as a stretched hash (core/sha256.hpp), lightly, as they
+// are checked while typing. Set from James's choices (empty: not set). The
+// cheat code is the thrown-in names joined by spaces, e.g. "duck duck ball".
+inline constexpr int kWordRounds = 20000;
+inline bool wordMatches(const std::string& s, std::size_t length, const char* hash) {
+  if (!hash || !*hash) return false;
+  const std::string w = wordLetters(s);
+  if (w.size() != length) return false;
+  return deckboy::core::Sha256::hex(deckboy::core::sha256Stretched("deckboy:seal-h-check:v1:" + w, kWordRounds)) == hash;
+}
+inline constexpr std::size_t kShipWordLength = 9;
+inline constexpr const char* kShipWordHash = "474393c8237d827612d7589d02b2f6aae481e7cedd85650a0f26053a3bacd823";
+inline constexpr std::size_t kShipCodeLetters = 0;
+inline constexpr const char* kShipCodeHash = "";
 inline constexpr int kShipCodeLength = 0;
-inline bool isShipWord(const std::string& s) { return kShipWordHash != 0 && wordHash(s) == kShipWordHash; }
+inline bool isShipWord(const std::string& s) { return wordMatches(s, kShipWordLength, kShipWordHash); }
 
 // Whether a ghost ship is sailing on any Surf, for the music (the full-moon take while it is).
 namespace detail {
@@ -859,7 +871,7 @@ class Sim {
   // The cheat code: the last few names thrown in, on the cue's clock; a gap of
   // more than 4 seconds starts a new sequence.
   void heardThrow(const std::string& what) {
-    if constexpr (kShipCodeLength <= 0 || kShipCodeHash == 0u) return;
+    if constexpr (kShipCodeLength <= 0) return;
     if (!recent_.empty() && t_ - lastThrowAt_ > 4.0f) recent_.clear();
     lastThrowAt_ = t_;
     recent_.push_back(what);
@@ -867,7 +879,7 @@ class Sim {
     if (static_cast<int>(recent_.size()) == kShipCodeLength) {
       std::string joined;
       for (const auto& n : recent_) joined += (joined.empty() ? "" : " ") + n;
-      if (wordHash(joined) == kShipCodeHash) { summoned_ = true; recent_.clear(); }
+      if (wordMatches(joined, kShipCodeLetters, kShipCodeHash)) { summoned_ = true; recent_.clear(); }
     }
   }
 
