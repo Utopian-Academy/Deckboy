@@ -74,7 +74,7 @@
   }
 
   void handleMouseDown(int x, int y, Uint8 button) {
-    sealedTyped_.clear(); shipTyped_.clear();
+    sealedTyped_.clear(); crossTyped_.clear();
     // Before anything else: the middle button has its own meaning now, and must
     // never fall through to the left-button paths below.
     if (beginAutoScrollIfMiddle(x, y, button)) {
@@ -2014,7 +2014,7 @@
     }
 
     if (!settingsOpen_ || settingsTab_ != 4 || inlineEditor_.open || codeEditor_.open || dropdown_.open) {
-      sealedTyped_.clear(); shipTyped_.clear();
+      sealedTyped_.clear(); crossTyped_.clear();
     }
 
     if (showSplashOverlay_) {
@@ -2211,7 +2211,7 @@
         noteSealTKey(key);
         noteSealedKey(key);
       } else if (!keyRepeat) {
-        sealedTyped_.clear(); shipTyped_.clear();
+        sealedTyped_.clear(); crossTyped_.clear();
       }
       // Ctrl+, (Cmd+, on macOS) closes as well as opens, the way every other
       // application's preferences shortcut does. Escape still closes too.
