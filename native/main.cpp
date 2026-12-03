@@ -5064,13 +5064,28 @@ class App {
     quickButtons_.push_back({pickRect, QuickAction::PickKeyColor, "Sample key color from program or preview monitor"});
   }
 
+  // Set while the inspector draws one set of rows for SEVERAL selected cues:
+  // a row whose value differs between them reads "mixed" instead of showing
+  // the first cue's number as if it were everyone's (James 12-03).
+  const std::vector<const Cue*>* inspMixedCues_ = nullptr;
+  template <typename Get>
+  std::string inspMixedOr(const Cue& cue, Get get, std::string shown) const {
+    if (inspMixedCues_ == nullptr) return shown;
+    const auto mine = get(cue);
+    for (const Cue* other : *inspMixedCues_) {
+      if (get(*other) != mine) return "mixed";
+    }
+    return shown;
+  }
+
   int inspDrawGeometryRows(const InspectorCtx& ix, int startY, const Cue& cue, bool includeScaleOffset) {
     int rowY = startY;
     auto geoLfoOn = [&](int slot) {
       return cue.geometryLfo[static_cast<std::size_t>(slot)].on;
     };
     if (includeScaleOffset) {
-      rowY += inspDrawQuickRow(ix, rowY, "mode", QuickAction::CycleScaleModePrevious, fmtScaleMode(cue.scaleMode), QuickAction::CycleScaleMode,
+      rowY += inspDrawQuickRow(ix, rowY, "mode", QuickAction::CycleScaleModePrevious,
+                       inspMixedOr(cue, [](const Cue& c) { return c.scaleMode; }, fmtScaleMode(cue.scaleMode)), QuickAction::CycleScaleMode,
                        QuickAction::ToggleLoop, false, false, "Fit/Fill/Stretch/Unscaled");
       rowY += ix.rowStep;
       rowY += inspDrawQuickRow(ix, rowY, "link aspect", QuickAction::ToggleAspectLink,
@@ -5080,10 +5095,12 @@ class App {
                        "Changing width also scales height (and vice versa)");
       rowY += ix.rowStep;
       {
-        auto [baseW, baseH] = cueBaseRenderSize(cue);
-        int finalW = std::max(1, static_cast<int>(std::lround(baseW * cue.outputScaleX)));
-        int finalH = std::max(1, static_cast<int>(std::lround(baseH * cue.outputScaleY)));
-        rowY += inspDrawQuickRow(ix, rowY, "width", QuickAction::ScaleXDec, std::to_string(finalW) + "px",
+        // Compared as the pixels shown, so two cues of different sources at the
+        // same drawn size do not read "mixed".
+        auto pxW = [this](const Cue& c) { return std::max(1, static_cast<int>(std::lround(cueBaseRenderSize(c).first * c.outputScaleX))); };
+        auto pxH = [this](const Cue& c) { return std::max(1, static_cast<int>(std::lround(cueBaseRenderSize(c).second * c.outputScaleY))); };
+        const int finalW = pxW(cue), finalH = pxH(cue);
+        rowY += inspDrawQuickRow(ix, rowY, "width", QuickAction::ScaleXDec, inspMixedOr(cue, pxW, std::to_string(finalW) + "px"),
                          QuickAction::ScaleXInc, QuickAction::ToggleLoop, false, false,
                          "Output width in pixels | click value to type exact px", true, QuickAction::EditScaleX,
                          -1, QuickAction::EffectLfoToggle, geoLfoOn(kGeoLfoScaleX),
@@ -5092,7 +5109,7 @@ class App {
                          "together; give height its own ~ to squash and stretch");
         rowY += ix.rowStep;
         rowY = inspDrawGeometryLfoRow(ix, rowY, cue, kGeoLfoScaleX);
-        rowY += inspDrawQuickRow(ix, rowY, "height", QuickAction::ScaleYDec, std::to_string(finalH) + "px",
+        rowY += inspDrawQuickRow(ix, rowY, "height", QuickAction::ScaleYDec, inspMixedOr(cue, pxH, std::to_string(finalH) + "px"),
                          QuickAction::ScaleYInc, QuickAction::ToggleLoop, false, false,
                          "Output height in pixels | click value to type exact px", true, QuickAction::EditScaleY,
                          -1, QuickAction::EffectLfoToggle, geoLfoOn(kGeoLfoScaleY),
@@ -5101,14 +5118,18 @@ class App {
         rowY += ix.rowStep;
         rowY = inspDrawGeometryLfoRow(ix, rowY, cue, kGeoLfoScaleY);
       }
-      rowY += inspDrawQuickRow(ix, rowY, "offset X", QuickAction::OffsetXDec, std::to_string(static_cast<int>(cue.outputOffsetX)) + "px", QuickAction::OffsetXInc,
+      rowY += inspDrawQuickRow(ix, rowY, "offset X", QuickAction::OffsetXDec,
+                       inspMixedOr(cue, [](const Cue& c) { return static_cast<int>(c.outputOffsetX); },
+                                   std::to_string(static_cast<int>(cue.outputOffsetX)) + "px"), QuickAction::OffsetXInc,
                        QuickAction::ToggleLoop, false, false, "Horizontal output offset in pixels", true, QuickAction::EditOffsetX,
                        -1, QuickAction::EffectLfoToggle, geoLfoOn(kGeoLfoOffsetX),
                        kGeometryLfoPackBase + kGeoLfoOffsetX, "~",
                        "Sway sideways. Depth 1 is half the frame either way");
       rowY += ix.rowStep;
       rowY = inspDrawGeometryLfoRow(ix, rowY, cue, kGeoLfoOffsetX);
-      rowY += inspDrawQuickRow(ix, rowY, "offset Y", QuickAction::OffsetYDec, std::to_string(static_cast<int>(cue.outputOffsetY)) + "px", QuickAction::OffsetYInc,
+      rowY += inspDrawQuickRow(ix, rowY, "offset Y", QuickAction::OffsetYDec,
+                       inspMixedOr(cue, [](const Cue& c) { return static_cast<int>(c.outputOffsetY); },
+                                   std::to_string(static_cast<int>(cue.outputOffsetY)) + "px"), QuickAction::OffsetYInc,
                        QuickAction::ToggleLoop, false, false, "Vertical output offset in pixels", true, QuickAction::EditOffsetY,
                        -1, QuickAction::EffectLfoToggle, geoLfoOn(kGeoLfoOffsetY),
                        kGeometryLfoPackBase + kGeoLfoOffsetY, "~",
@@ -5116,7 +5137,9 @@ class App {
       rowY += ix.rowStep;
       rowY = inspDrawGeometryLfoRow(ix, rowY, cue, kGeoLfoOffsetY);
     }
-    rowY += inspDrawQuickRow(ix, rowY, "rotation", QuickAction::RotDec, fmtFloat(cue.outputRotationDegrees, 1) + " deg", QuickAction::RotInc,
+    rowY += inspDrawQuickRow(ix, rowY, "rotation", QuickAction::RotDec,
+                     inspMixedOr(cue, [](const Cue& c) { return std::lround(c.outputRotationDegrees * 10.0); },
+                                 fmtFloat(cue.outputRotationDegrees, 1) + " deg"), QuickAction::RotInc,
                      QuickAction::ToggleLoop, false, false, "Output rotation angle (-180..180)", true, QuickAction::EditRotation,
                      -1, QuickAction::EffectLfoToggle, geoLfoOn(kGeoLfoRotation),
                      kGeometryLfoPackBase + kGeoLfoRotation, "~",
@@ -5137,19 +5160,21 @@ class App {
       int dim;
       int slot;
       const char* tip;
+      float Cue::*field;
     };
     const CropRow crops[] = {
       {"crop left", QuickAction::CropLDec, QuickAction::CropLInc, cue.cropLeft, cue.width,
-       kGeoLfoCropLeft, "Crop from left"},
+       kGeoLfoCropLeft, "Crop from left", &Cue::cropLeft},
       {"crop right", QuickAction::CropRDec, QuickAction::CropRInc, cue.cropRight, cue.width,
-       kGeoLfoCropRight, "Crop from right"},
+       kGeoLfoCropRight, "Crop from right", &Cue::cropRight},
       {"crop top", QuickAction::CropTDec, QuickAction::CropTInc, cue.cropTop, cue.height,
-       kGeoLfoCropTop, "Crop from top"},
+       kGeoLfoCropTop, "Crop from top", &Cue::cropTop},
       {"crop bottom", QuickAction::CropBDec, QuickAction::CropBInc, cue.cropBottom, cue.height,
-       kGeoLfoCropBottom, "Crop from bottom"},
+       kGeoLfoCropBottom, "Crop from bottom", &Cue::cropBottom},
     };
     for (const CropRow& c : crops) {
-      rowY += inspDrawQuickRow(ix, rowY, c.label, c.dec, fmtCropPx(c.value, c.dim), c.inc,
+      rowY += inspDrawQuickRow(ix, rowY, c.label, c.dec,
+                       inspMixedOr(cue, [&c](const Cue& o) { return o.*c.field; }, fmtCropPx(c.value, c.dim)), c.inc,
                        QuickAction::ToggleLoop, false, false, c.tip, false,
                        QuickAction::ToggleLoop, -1, QuickAction::EffectLfoToggle,
                        geoLfoOn(c.slot), kGeometryLfoPackBase + c.slot, "~",
@@ -5163,16 +5188,20 @@ class App {
   int inspDrawColorRows(const InspectorCtx& ix, int startY, const Cue& cue) {
     int rowY = startY;
     if (!cueSupportsColorControls(&cue)) return rowY;
-    rowY += inspDrawQuickRow(ix, rowY, "brightness", QuickAction::BrightnessDec, fmtFloat(cue.brightness, 2) + "x", QuickAction::BrightnessInc,
+    rowY += inspDrawQuickRow(ix, rowY, "brightness", QuickAction::BrightnessDec,
+                     inspMixedOr(cue, [](const Cue& c) { return c.brightness; }, fmtFloat(cue.brightness, 2) + "x"), QuickAction::BrightnessInc,
                      QuickAction::ToggleLoop, false, false, "Brightness multiplier (0.0-2.0x)");
     rowY += ix.rowStep;
-    rowY += inspDrawQuickRow(ix, rowY, "contrast", QuickAction::ContrastDec, fmtFloat(cue.contrast, 2) + "x", QuickAction::ContrastInc,
+    rowY += inspDrawQuickRow(ix, rowY, "contrast", QuickAction::ContrastDec,
+                     inspMixedOr(cue, [](const Cue& c) { return c.contrast; }, fmtFloat(cue.contrast, 2) + "x"), QuickAction::ContrastInc,
                      QuickAction::ToggleLoop, false, false, "Contrast multiplier (0.0-2.0x)");
     rowY += ix.rowStep;
-    rowY += inspDrawQuickRow(ix, rowY, "saturation", QuickAction::SaturationDec, fmtFloat(cue.saturation, 2) + "x", QuickAction::SaturationInc,
+    rowY += inspDrawQuickRow(ix, rowY, "saturation", QuickAction::SaturationDec,
+                     inspMixedOr(cue, [](const Cue& c) { return c.saturation; }, fmtFloat(cue.saturation, 2) + "x"), QuickAction::SaturationInc,
                      QuickAction::ToggleLoop, false, false, "Saturation multiplier (0.0-2.0x)");
     rowY += ix.rowStep;
-    rowY += inspDrawQuickRow(ix, rowY, "hue", QuickAction::HueShiftDec, fmtFloat(cue.hueShift, 0) + " deg", QuickAction::HueShiftInc,
+    rowY += inspDrawQuickRow(ix, rowY, "hue", QuickAction::HueShiftDec,
+                     inspMixedOr(cue, [](const Cue& c) { return c.hueShift; }, fmtFloat(cue.hueShift, 0) + " deg"), QuickAction::HueShiftInc,
                      QuickAction::ToggleLoop, false, false, "Hue rotation (-180 to +180 degrees)");
     rowY += ix.rowStep;
     return rowY;

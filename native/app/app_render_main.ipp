@@ -5080,8 +5080,10 @@
       ry = geometrySection.bodyStartY;
       if (cueSectionGeometryOpen_) {
         if (allSupportsGeometry) {
+          inspMixedCues_ = &panelSelectedCues;
           ry = drawGeometryRows(ry, *selectedCue, true);
           ry = drawColorRows(ry, *selectedCue);
+          inspMixedCues_ = nullptr;
         } else {
           drawTextSafe(controlRenderer_, fontSmall_,
                        SDL_Rect {ctrl.x + 10, ry, kCtrlW - 20, kInspectorRowH},
