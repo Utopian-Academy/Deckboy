@@ -115,6 +115,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "engine/media_engine.hpp"
 #include "core/isf_cue.hpp"
 #include "core/sha256.hpp"
+#include "core/seal.hpp"
 #include "core/caroline_song.hpp"
 #include "engine/stage_timings.hpp"
 #include "engine/hap_decoder.hpp"
@@ -11130,9 +11131,6 @@ class App {
   bool projectRecoveryPromptShown_ = false;
   bool engineCueSyncPending_ = false;  // refresh engine cue snapshots next tick (set by markProjectDirty)
   bool masterFaderDragActive_ = false; // header master fader is being dragged
-  int konamiIndex_ = 0;                // progress through the Konami sequence (easter egg)
-  int tabletopCodeIndex_ = 0;
-  Uint64 tabletopCodeLastKeyMs_ = 0;
   std::string sealedTyped_;   // the About page's last letters, for the napkin's answer (app_tutorial.ipp)
   Uint64 sealedTypedAtMs_ = 0;
   std::string shipTyped_;     // the About page's last letters, spaces skipped, for Surf's haunting (app_tutorial.ipp)

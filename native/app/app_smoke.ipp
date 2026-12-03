@@ -1005,21 +1005,15 @@
       const auto type = [&](const std::string& keys, Uint16 modifiers = 0) {
         for (const char key : keys) app.handleKeyDown(static_cast<SDL_Keycode>(key), modifiers);
       };
-      type("abacabb", SDL_KMOD_CTRL);
-      expect(!app.project_.tabletopUnlocked, "modified shortcut chords do not enter the source code");
-      app.settingsTab_ = 0;
-      type("abacabb");
-      expect(!app.project_.tabletopUnlocked, "source code only belongs to About");
-      app.settingsTab_ = 4;
-      type("abaca");
-      app.handleKeyDown(SDLK_B, 0, 0, true);
-      type("b");
-      expect(!app.project_.tabletopUnlocked, "key repeat cannot complete the source code");
-      type("x");
-      type("abacabx");
+      // THE CODE IS NOT TYPED HERE: this file is public, and the code is kept
+      // only as a hash (core/seal.hpp). Its check is tested where the code
+      // may be written down; here, keys that are not it, and the unlock's
+      // effects, through the call the check makes.
+      type("qwertyu");
+      type("zzzzzzz", SDL_KMOD_CTRL);
       expect(!app.project_.tabletopUnlocked && app.project_.decks[0].cues.empty(),
-             "a wrong final key cannot unlock or add a source");
-      type("abacabb");
+             "other keys on About unlock nothing and add nothing");
+      app.unlockTabletopSource();
       expect(app.project_.tabletopUnlocked && !app.settingsOpen_, "complete code unlocks the source and returns to the desk");
       expect(app.project_.decks[0].cues.size() == 1 &&
              app.project_.decks[0].cues[0].path == "pattern://tabletop", "unlock adds the usable source cue");
@@ -1028,7 +1022,7 @@
       expect(source && app.generatorAvailable(*source) && app.isKnownPatternType("tabletop"),
              "unlocked source is available to the source menu and commands");
       app.settingsOpen_ = true;
-      type("abacabb");
+      app.unlockTabletopSource();
       expect(app.project_.decks[0].cues.size() == 1, "re-entering the code does not duplicate the cue");
       const fs::path saved = fs::temp_directory_path() / "deckboy-board-unlock-check.deckboy";
       expect(saveProject(saved, app.project_), "source unlock show saves");

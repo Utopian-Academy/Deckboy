@@ -1167,6 +1167,11 @@
     }
   }
 
+  // The Rundown list's wheel: rows moved from following the live cue.
+  int rundownWheelRows_ = 0;
+  int rundownFollowedActive_ = -2;
+  SDL_Rect rundownListRect_ {};
+
   // ── RUNDOWN ───────────────────────────────────────────────────────────────
   //
   // A newsroom's desk (the board's "Rundown"): preview and programme with a
@@ -1448,8 +1453,17 @@
     row(head.y, head.h, "PAGE", "SLUG", "SOURCE", "LENGTH", "BACK-TIME", "STATUS", SDL_Color {0, 0, 0, 0}, "THEN",
         fontSmall_, pal.fgSoft, pal.fgSoft);
     const int rowsFit = std::max(1, (list.h - headH - uiScaled(4)) / rowH);
-    int first = std::max(0, deck.activeIndex - 2);
+    // It FOLLOWS THE LIVE CUE (two rows above it), and the wheel moves it
+    // from there (James 2026-12-02: "you cant even mousewheel up or down to
+    // see all the cues"); the next take brings it back to following.
+    if (deck.activeIndex != rundownFollowedActive_) {
+      rundownFollowedActive_ = deck.activeIndex;
+      rundownWheelRows_ = 0;
+    }
+    int first = std::max(0, deck.activeIndex - 2) + rundownWheelRows_;
     first = std::clamp(first, 0, std::max(0, count - rowsFit));
+    rundownWheelRows_ = first - std::max(0, deck.activeIndex - 2);   // held at the ends, so the wheel never piles up
+    rundownListRect_ = list;
     SDL_Rect clip {list.x + 1, list.y + headH + 1, list.w - 2, list.h - headH - 2};
     SDL_SetRenderClipRect(controlRenderer_, &clip);
     layoutHabitatUnder(list, headH + 1, std::min(count - first, rowsFit) * rowH);   // creatures live under the last row

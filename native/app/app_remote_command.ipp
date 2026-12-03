@@ -7143,6 +7143,35 @@
       remoteCommandDetail_ = "the next frame throws";
       return;
     }
+    // WHEEL <x> <y> <notches> | WHEEL RUNDOWN <notches>: the mouse wheel at a
+    // point (up is positive), as a test aid like CLICK; RUNDOWN aims at the
+    // Rundown layout's list and says how far it has moved from the live cue.
+    if (command == "WHEEL") {
+      try {
+        if (parts.size() == 3 && toUpper(parts[1]) == "RUNDOWN") {
+          if (rundownListRect_.w <= 0) {
+            failRemoteCommand("WHEEL RUNDOWN: the Rundown layout's list is not on screen");
+            return;
+          }
+          mouseX_ = rundownListRect_.x + rundownListRect_.w / 2;
+          mouseY_ = rundownListRect_.y + rundownListRect_.h / 2;
+          handleMouseWheel(std::stoi(parts[2]));
+          remoteCommandDetail_ = "rundown_rows=" + std::to_string(rundownWheelRows_);
+          return;
+        }
+        if (parts.size() < 4) {
+          failRemoteCommand("WHEEL: expected x y notches, or RUNDOWN notches");
+          return;
+        }
+        mouseX_ = std::stoi(parts[1]);
+        mouseY_ = std::stoi(parts[2]);
+        handleMouseWheel(std::stoi(parts[3]));
+        remoteCommandDetail_ = "wheel " + parts[3];
+      } catch (...) {
+        failRemoteCommand("WHEEL: expected x y notches, or RUNDOWN notches");
+      }
+      return;
+    }
     if (command == "CLICK") {
       // CLICK x y HOLD presses without letting go, so HOVER can drag what was
       // pressed; CLICK UP lets go. (A patch crosspoint is dragged that way.)

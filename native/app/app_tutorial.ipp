@@ -2195,9 +2195,35 @@
   // pauses, over every ending from 4 to 16 letters -- so the source does not
   // give away the answer's length either. About a second of one core.
   static constexpr int kSealedRounds = 200000;
+  // Seal T's keys on the About page: arrows, Enter and letters, as letters.
+  std::string sealTTyped_;
+  void noteSealTKey(SDL_Keycode key) {
+    char c = 0;
+    switch (key) {
+      case SDLK_UP: c = 'u'; break;
+      case SDLK_DOWN: c = 'd'; break;
+      case SDLK_LEFT: c = 'l'; break;
+      case SDLK_RIGHT: c = 'r'; break;
+      case SDLK_RETURN: case SDLK_KP_ENTER: c = 'e'; break;
+      default:
+        if (key >= SDLK_A && key <= SDLK_Z) c = static_cast<char>('a' + (key - SDLK_A));
+        break;
+    }
+    if (!c) {
+      sealTTyped_.clear();
+      return;
+    }
+    sealTTyped_ += c;
+    if (sealTTyped_.size() > deckboy::core::seal::kTLength) sealTTyped_.erase(0, 1);
+    sealedCheckDueMs_ = SDL_GetTicks() + 350;   // checked once the typing pauses
+  }
+
   struct SealedFind {
     std::string answer;
     deckboy::core::Sha256::Digest key {};
+    bool openedB = false;                    // seal B (core/seal.hpp)
+    bool openedT = false;                    // seal T
+    deckboy::core::Sha256::Digest keyB {};
   };
   std::future<SealedFind> sealedCheck_;
   Uint64 sealedCheckDueMs_ = 0;
@@ -2209,12 +2235,23 @@
         sealedTyped_.clear();
         unsealPanels(found.key);
       }
+      if (found.openedT) {
+        sealTTyped_.clear();
+        unlockTerrariumSource();
+      }
+      if (found.openedB) {
+        sealedTyped_.clear();
+        project_.sealB = deckboy::core::Sha256::hex(found.keyB);
+        unlockTabletopSource();
+      }
     }
     if (sealedCheckDueMs_ == 0 || SDL_GetTicks() < sealedCheckDueMs_ || sealedCheck_.valid()) return;
     sealedCheckDueMs_ = 0;
-    if (sealedTyped_.size() < 4) return;
+    if (sealedTyped_.size() < 4 && sealTTyped_.size() < deckboy::core::seal::kTLength) return;
     const std::string typed = sealedTyped_;
-    sealedCheck_ = std::async(std::launch::async, [typed]() {
+    const std::string typedT = sealTTyped_;
+    using deckboy::core::seal::kBLength;
+    sealedCheck_ = std::async(std::launch::async, [typed, typedT]() {
       using deckboy::core::Sha256;
       using deckboy::core::sha256Stretched;
       static const char* kCheck = "aea64648603fc8dd83b5ed7430d9f7b49bee59a0166f7bfee5486275a4a4a121";
@@ -2225,6 +2262,14 @@
           found.answer = tail;
           found.key = sha256Stretched("deckboy:sealed-key:v2:" + tail, kSealedRounds);
           break;
+        }
+      }
+      if (deckboy::core::seal::opensT(typedT)) found.openedT = true;
+      if (typed.size() >= kBLength) {
+        const std::string tail = typed.substr(typed.size() - kBLength);
+        if (deckboy::core::seal::opensB(tail)) {
+          found.openedB = true;
+          found.keyB = deckboy::core::seal::keyB(tail);
         }
       }
       return found;

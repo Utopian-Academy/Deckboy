@@ -3002,6 +3002,7 @@ struct Project {
   // (empty = Factory) and the operator's own profiles, one line each.
   std::string keyProfile;
   std::string keyProfiles;
+  std::string sealB;   // core/seal.hpp: the key seal B opened with, hex; empty while closed
   bool miamiCursorEnabled = true;  // Deckboy's own pointer, not the system arrow
   // Browser cues hide their scrollbars by default. A scrollbar is chrome, and
   // a cue is a picture the audience sees -- BROWSER SCROLL moves the page.

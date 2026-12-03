@@ -32,6 +32,8 @@
 #include "core/face.hpp"
 #include "pocket/android_camera.hpp"
 #include "core/pocket_face_lines.hpp"
+#include "core/seal.hpp"
+#include <future>
 #include "engine/gpu_effects.hpp"
 #include "deckboy_version.hpp"
 #include "core/types.hpp"
@@ -217,19 +219,7 @@ std::string joinPath(const std::string& a, const std::string& b) {
 // desk's own catalogues: the APK carries them all, and only the one in use
 // is copied out, afresh at every start, so an update brings its new words.
 std::string phoneLanguageCode() {
-  int count = 0;
-  SDL_Locale** locales = SDL_GetPreferredLocales(&count);
-  std::string code = "en";
-  if (locales && count > 0 && locales[0] && locales[0]->language) {
-    const std::string lang = locales[0]->language;
-    const std::string country = locales[0]->country ? locales[0]->country : "";
-    if (lang == "zh") code = (country == "TW" || country == "HK" || country == "MO") ? "zh-Hant" : "zh-Hans";
-    else if (lang == "pt") code = "pt-BR";
-    else if (lang == "es" && country == "CU") code = "es-CU";
-    else if (lang == "pap") code = "pap-AW";
-    else code = lang;
-  }
-  SDL_free(locales);
+  std::string code = deckboyPreferredLanguageCode();   // core/sdl_compat.hpp, shared with Mini
   if (const char* forced = SDL_getenv("DECKBOY_POCKET_LANGUAGE")) code = forced;   // tests, and a desktop build
   return code;
 }
@@ -260,6 +250,11 @@ void applyLanguage(const std::string& data, TTF_Font* probeFont, const std::stri
   }
   const std::string code = chosen.empty() ? phoneLanguageCode() : chosen;
   std::string error;
+  if (code.rfind("cy-", 0) == 0) {   // a cypher: no catalogue to copy
+    if (!deckboy::core::i18n::setLanguage(code, data, error)) SDL_Log("pocket: language %s: %s", code.c_str(), error.c_str());
+    deckboy::render::shaping::setFallbackChain(deckboy::render::scriptFallbacks("en"));
+    return;
+  }
   if (code == "en" || !copyCatalogue(data, code)) {
     deckboy::core::i18n::setLanguage("en", data, error);   // (back to English from another)
     deckboy::render::shaping::setFallbackChain(deckboy::render::scriptFallbacks("en"));
@@ -1192,6 +1187,7 @@ class Pocket {
 
   void frame() {
     servicePads();
+    serviceSeal2();
     const Uint64 t0 = SDL_GetPerformanceCounter();
     if (splashPending_) {
       splashPending_ = false;
@@ -2782,6 +2778,13 @@ class Pocket {
       // in its own words, and in English (a script this face cannot draw yet
       // is read by its English name until it is chosen)
       languages_.push_back({code, english.empty() || english == name ? name : name + "  " + english});
+    }
+    // THE CYPHERS, last, as the desk lists them (1337, Backwards, ROT13...).
+    // They are transforms of the English, not catalogue files, so the scan
+    // above never found one and Pocket had none (James 2026-11-29: "is
+    // pocket missing 1337 etc?").
+    for (const auto& info : deckboy::core::i18n::availableLanguages(dbfs::path("no-catalogues-here"))) {
+      if (info.cypher) languages_.push_back({info.code, info.name});
     }
     return languages_;
   }
@@ -7568,25 +7571,65 @@ class Pocket {
   }
 
   // Returns true when the press must do nothing else.
+  // The codes are typed on MENU > PHONE > ABOUT only (seals B and T,
+  // core/seal.hpp), where the shell's buttons do nothing else.
   bool codeKey(Pressed p) {
-    const bool other = aboutPage() && codeKey2(p);
-    return codeKey1(p) || other;
+    return aboutPage() && codeKey2(p);
+  }
+
+  // Seal B (core/seal.hpp): the shell's buttons spell letters, and the last
+  // seven are checked against the stretched hash, off the main thread (a
+  // check takes a moment on a phone). Nothing here says what opens it.
+  static char letterOfButton(Pressed p) {
+    switch (p) {
+      case Pressed::Go: return 'a';
+      case Pressed::Back: return 'b';
+      case Pressed::Up: return 'c';
+      case Pressed::Down: return 'd';
+      case Pressed::Left: return 'e';
+      case Pressed::Right: return 'f';
+      case Pressed::Black: return 'g';
+      case Pressed::Menu: return 'h';
+      default: return 0;
+    }
   }
 
   bool codeKey2(Pressed p) {
-    static constexpr Pressed kCode[] = {Pressed::Go, Pressed::Back, Pressed::Go, Pressed::Up, Pressed::Go, Pressed::Back, Pressed::Back};
-    constexpr std::size_t kLen = sizeof(kCode) / sizeof(kCode[0]);
+    const char letter = letterOfButton(p);
+    if (!letter) return false;
     const Uint64 now = SDL_GetTicks();
-    if (now - code2LastMs_ > 3000) code2Seen_.clear();
+    if (now - code2LastMs_ > 3000) code2Letters_.clear();
     code2LastMs_ = now;
-    code2Seen_.push_back(p);
-    if (code2Seen_.size() > kLen) code2Seen_.erase(code2Seen_.begin());
-    if (code2Seen_.size() == kLen && std::equal(code2Seen_.begin(), code2Seen_.end(), kCode)) {
-      code2Seen_.clear();
-      unlockTabletop();
-      return true;
+    code2Letters_ += letter;
+    if (code2Letters_.size() > deckboy::core::seal::kTLength) code2Letters_.erase(0, 1);
+    if (code2Letters_.size() >= deckboy::core::seal::kBLength && !seal2Check_.valid()) {
+      const std::string letters = code2Letters_;
+      seal2Check_ = std::async(std::launch::async, [letters]() {
+        SealFound found;
+        const std::string b = letters.substr(letters.size() - deckboy::core::seal::kBLength);
+        if (deckboy::core::seal::opensB(b)) found.keyB = deckboy::core::seal::keyB(b);
+        found.openedT = deckboy::core::seal::opensT(letters);
+        return found;
+      });
     }
     return false;
+  }
+
+  // Each frame: a seal check that has come back.
+  void serviceSeal2() {
+    if (!seal2Check_.valid() || seal2Check_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
+    const SealFound found = seal2Check_.get();
+    bool opened = false;
+    for (std::uint8_t b : found.keyB) opened = opened || b != 0;
+    if (opened) {
+      code2Letters_.clear();
+      sealBKey_ = deckboy::core::Sha256::hex(found.keyB);
+      unlockTabletop();
+    }
+    if (found.openedT) {
+      code2Letters_.clear();
+      unlockTerrarium();
+    }
   }
 
   void unlockTabletop() {
@@ -7603,25 +7646,7 @@ class Pocket {
     buzz("go");
   }
 
-  bool codeKey1(Pressed p) {
-    static constexpr Pressed kCode[] = {Pressed::Up, Pressed::Up, Pressed::Down, Pressed::Down, Pressed::Left, Pressed::Right,
-                                        Pressed::Left, Pressed::Right, Pressed::Back, Pressed::Go, Pressed::Menu};
-    constexpr int kLen = static_cast<int>(sizeof(kCode) / sizeof(kCode[0]));
-    const Uint64 now = SDL_GetTicks();
-    if (now - codeLastMs_ > 3000) codeIndex_ = 0;
-    codeLastMs_ = now;
-    if (p == kCode[codeIndex_]) {
-      ++codeIndex_;
-      if (codeIndex_ >= kLen) {
-        codeIndex_ = 0;
-        unlockTerrarium();
-        return true;
-      }
-      return codeIndex_ > 4;
-    }
-    codeIndex_ = p == kCode[0] ? (codeIndex_ == 2 ? 2 : 1) : 0;
-    return false;
-  }
+
 
   void unlockTerrarium() {
     terrariumUnlocked_ = true;
@@ -7635,7 +7660,7 @@ class Pocket {
 
   void saveUnlocks() {
     const char* state = SDL_getenv("DECKBOY_STATE_DIR");
-    const std::string text = std::string("terrarium\t") + (terrariumUnlocked_ ? "1" : "0") + "\ntabletop\t" + (tabletopUnlocked_ ? "1" : "0") + "\nlava\t" + (lavaFound_ ? "1" : "0") + "\n";
+    const std::string text = std::string("terrarium\t") + (terrariumUnlocked_ ? "1" : "0") + "\ntabletop\t" + (tabletopUnlocked_ ? "1" : "0") + "\nlava\t" + (lavaFound_ ? "1" : "0") + "\nseal_b\t" + sealBKey_ + "\n";
     SDL_SaveFile((std::string(state ? state : ".") + "/pocket_unlocks.txt").c_str(), text.data(), text.size());
   }
 
@@ -8156,8 +8181,15 @@ class Pocket {
 
   // What she says now (typed so far), and the whole line in `full`, so the
   // wrap is worked out once and a line does not jump as it is typed.
+  // EVERY LINE IN POCKET'S OWN LANGUAGE. A line is translated WHOLE, here,
+  // before it is typed out letter by letter: the draw cannot, because it only
+  // ever sees part of a sentence, and no catalogue has half a sentence. They
+  // all reached the screen untranslated, so a Spanish Pocket's face spoke
+  // English (James 2026-11-29).
+  static std::string faceSays(const char* line) { return deckboy::core::i18n::translate(line); }
+
   std::string faceLine(Uint64 now, const deckboy::face::Mood& mood, std::string& full) const {
-    if (facePokes_.fleeStartedMs != 0) return full = deckboy::face::kFleeLine;
+    if (facePokes_.fleeStartedMs != 0) return full = faceSays(deckboy::face::kFleeLine);
     if (faceShakeAt_ != 0 && now - faceShakeAt_ < 9000) {   // shaken: dizzy, then cross
       static const char* kDizzy[] = {"WHOA. Whoa. Whoa.", "Stop shaking me!", "I am not a bloody snow globe!",
                                      "Everything is spinning.", "Which way is up?", "Put. Me. Down.",
@@ -8168,12 +8200,12 @@ class Pocket {
                                      "I had all my pixels in a row."};
       const bool dizzy = now - faceShakeAt_ < 3500;
       const int k = faceShakes_ - 1;
-      full = dizzy ? kDizzy[k % 8] : kCross[k % 8];
+      full = faceSays(dizzy ? kDizzy[k % 8] : kCross[k % 8]);
       return dizzy ? full : deckboy::face::typed(full, now - faceShakeAt_ - 3500, 38, now);
     }
-    if (facePokes_.count > 0 && facePokes_.atMs != 0 && now - facePokes_.atMs < 1800) return full = deckboy::face::pokeLine(facePokes_.count);
+    if (facePokes_.count > 0 && facePokes_.atMs != 0 && now - facePokes_.atMs < 1800) return full = faceSays(deckboy::face::pokeLine(facePokes_.count));
     if (mood.asleep) {
-      full = "Zzz...";
+      full = faceSays("Zzz...");
       return deckboy::face::typed(full, (now / 1000) % 4 * 1000, 600, now);
     }
     constexpr Uint64 kLineMs = 6200, kMsPerChar = 38;
@@ -8190,9 +8222,9 @@ class Pocket {
     // greeted as a telephone once was (James 11-26), or as the language's own
     // catalogue greets (@hello), as the desk does
     const std::string ownHello = deckboy::core::i18n::translate("@hello");
-    full = turn == 0 ? (!ownHello.empty() && ownHello != "@hello" ? ownHello : std::string("Ahoy hoy! I am Deckboy."))
-                                 : deckboy::core::kPocketFaceLines[kOrder[static_cast<std::size_t>(faceDealt_ + turn - 1) % kOrder.size()]];
-    if (turn > 0 && mood.level > 0.0 && (turn % 10) < static_cast<int>(2 + 6 * mood.level)) full = deckboy::face::moodLine(mood, turn / 10);
+    full = turn == 0 ? (!ownHello.empty() && ownHello != "@hello" ? ownHello : faceSays("Ahoy hoy, it's Deckboy!"))
+                                 : faceSays(deckboy::core::kPocketFaceLines[kOrder[static_cast<std::size_t>(faceDealt_ + turn - 1) % kOrder.size()]]);
+    if (turn > 0 && mood.level > 0.0 && (turn % 10) < static_cast<int>(2 + 6 * mood.level)) full = faceSays(deckboy::face::moodLine(mood, turn / 10));
     return deckboy::face::typed(full, since % kLineMs, kMsPerChar, now);
   }
 
@@ -9096,6 +9128,9 @@ class Pocket {
     terrariumUnlocked_ = text.find("terrarium\t1") != std::string::npos;
     tabletopUnlocked_ = text.find("tabletop\t1") != std::string::npos;
     lavaFound_ = text.find("lava\t1") != std::string::npos;
+    if (const std::size_t at = text.find("seal_b\t"); at != std::string::npos) {
+      sealBKey_ = text.substr(at + 7, text.find('\n', at) - at - 7);
+    }
   }
 
   // The left pill (SELECT on a handheld): BLACK unless you choose otherwise.
@@ -11874,10 +11909,14 @@ class Pocket {
   bool haptics_ = true;
   Defaults defaults_;
   Pill pill_ = Pill::Black;
-  int codeIndex_ = 0;
-  Uint64 codeLastMs_ = 0;
   bool terrariumUnlocked_ = false, tabletopUnlocked_ = false, lavaFound_ = false;
-  std::vector<Pressed> code2Seen_;
+  std::string code2Letters_;
+  struct SealFound {
+    deckboy::core::Sha256::Digest keyB {};
+    bool openedT = false;
+  };
+  std::future<SealFound> seal2Check_;
+  std::string sealBKey_;   // core/seal.hpp: seal B's key once opened (saved with the unlocks)
   Uint64 code2LastMs_ = 0;
   // ghost controls over full screen
   Uint64 ghostUntil_ = 0;

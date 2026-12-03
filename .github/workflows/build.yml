@@ -659,6 +659,11 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_info_panel.py --exe ./build/Deckboy
 
+      # The Rundown layout's list scrolls with the mouse wheel.
+      - name: Rundown wheel
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_rundown_wheel.py --exe ./build/Deckboy
+
       # Removing playlist 2 of 4 while all play: only it stops, the others
       # carry on (playheads, names, the output on playlist 4, a recording's
       # sound with no gap), and UNDO/REDO do the same.
@@ -1913,6 +1918,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "subtitle look failed" }
           python tools/check_info_panel.py --exe build/Release/Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "info panel failed" }
+          python tools/check_rundown_wheel.py --exe build/Release/Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "rundown wheel failed" }
           python tools/check_mini_pads.py --exe build/Release/deckboy-mini.exe
           if ($LASTEXITCODE -ne 0) { throw "Mini game controllers failed" }
           python tools/check_audio_patch.py --exe build\Release\Deckboy.exe
