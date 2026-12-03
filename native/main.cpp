@@ -10971,6 +10971,7 @@ class App {
   std::string webMonitorPinSnapshot_;
   bool webRemoteEnabledSnapshot_ = false; // guarded by webMonitorDirMutex_
   bool webPlinthOpenSnapshot_ = false; // same mutex; the HTTP thread never reads Project
+  std::string webHelloSnapshot_;        // same mutex: /remote/hello's answer (app_network.ipp)
   // PAIRING (same mutex): the one-time code the desk's QR carries, and the keys
   // of phones that have paired. Keys live in the state folder, never the show
   // file -- a show file gets shared, and a key in it would open the desk.

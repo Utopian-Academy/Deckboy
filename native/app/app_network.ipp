@@ -1141,6 +1141,7 @@
     webRemoteEnabledSnapshot_ = project_.webRemoteEnabled;
     crewPagesEnabledSnapshot_ = project_.crewPagesEnabled;
     webPlinthOpenSnapshot_ = project_.plinthOpen;
+    webHelloSnapshot_ = webHelloJson();
     webMonitorEnabledSnapshot_ = project_.webMonitorEnabled;
     webMonitorShareSnapshot_ = project_.webMonitorShareLan;
     if (project_.webRemoteEnabled) {
@@ -1291,7 +1292,8 @@
   }
 
   void webMonitorSendPage(SocketHandle client, const std::string& status,
-                          const std::string& type, const std::string& body) {
+                          const std::string& type, const std::string& body,
+                          const std::string& extraHeaders = {}, const std::string& connectSrc = {}) {
     std::ostringstream header;
     header << "HTTP/1.1 " << status << "\r\n"
            << "Content-Type: " << type << "\r\n"
@@ -1299,8 +1301,10 @@
            << "Cache-Control: no-store\r\n"
            << "X-Content-Type-Options: nosniff\r\n"
            << "Referrer-Policy: no-referrer\r\n"
+           << extraHeaders
            << "Content-Security-Policy: default-src 'self'; img-src 'self'; media-src 'self' blob:; "
-              "style-src 'self' 'unsafe-inline'; script-src 'self'; "
+           << (connectSrc.empty() ? std::string() : "connect-src 'self' " + connectSrc + "; ")
+           << "style-src 'self' 'unsafe-inline'; script-src 'self'; "
               "base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'\r\n"
            << "Connection: close\r\n\r\n";
     const std::string head = header.str();
@@ -1782,6 +1786,34 @@
     return out.str();
   }
 
+  // This install's own id: random, made once, kept in the state folder. It
+  // tells a page that the desk it has found is the one it was paired with.
+  std::string deskInstallId() {
+    static std::string id;
+    if (!id.empty()) return id;
+    const dbfs::path file = Paths::stateDir() / "desk-id";
+    std::ifstream in(file);
+    std::getline(in, id);
+    if (id.size() != 16 || id.find_first_not_of("0123456789abcdef") != std::string::npos) {
+      id = webRemoteRandomHex(8);
+      std::error_code ec;
+      dbfs::create_directories(file.parent_path(), ec);
+      std::ofstream(file, std::ios::trunc) << id << '\n';
+    }
+    return id;
+  }
+
+  // /remote/hello's answer, made on the main thread.
+  std::string webHelloJson() {
+    if (!project_.webRemoteEnabled) return {};
+    char host[256] {};
+    std::string name = gethostname(host, sizeof(host) - 1) == 0 ? std::string(host) : std::string();
+    for (char& c : name) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    if (name.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789-") != std::string::npos) name.clear();
+    return "{\"desk\":\"" + deskInstallId() + "\",\"name\":\"" + (name.empty() ? std::string() : name + ".local") +
+           "\",\"port\":" + std::to_string(project_.webMonitorPort) + "}";
+  }
+
   // ── PAIRING ──────────────────────────────────────────────────────────────
   //
   // One step: the desk shows a QR code holding the controller's address and a
@@ -2063,6 +2095,21 @@
       webMonitorSendPage(client, "200 OK", path == "/remote/font.ttf" ? "font/ttf" : "image/png", body);
       return;
     }
+    // WHO IS HERE: a page of this phone server, open at an address that has
+    // stopped working (a new DHCP lease), looks for the same desk at its
+    // .local name or elsewhere on the network, and must be able to read the
+    // answer from there. So this one answers anyone (it says nothing secret:
+    // a random id of this install, the computer's .local name, the port).
+    if (method == "GET" && path == "/remote/hello") {
+      std::string hello;
+      {
+        std::lock_guard<std::mutex> lock(webMonitorDirMutex_);
+        hello = webHelloSnapshot_;
+      }
+      webMonitorSendPage(client, hello.empty() ? "404 Not Found" : "200 OK", "application/json; charset=utf-8",
+                         hello.empty() ? std::string("{}") : hello, "Access-Control-Allow-Origin: *\r\n");
+      return;
+    }
     // A private extra's page: static, and its commands go through
     // /remote/command, so they need the phone's key or passphrase like any.
     if (method == "GET" && path.rfind("/remote/x/", 0) == 0) {
@@ -2078,7 +2125,15 @@
         }
       }
       if (const auto* page = deckboy::extras::findWebPage(path.substr(10))) {
-        webMonitorSendPage(client, "200 OK", page->contentType, page->body());
+        // It may ask this same port on another address (see /remote/hello).
+        std::string port;
+        {
+          std::lock_guard<std::mutex> lock(webMonitorDirMutex_);
+          const auto at = webHelloSnapshot_.find("\"port\":");
+          if (at != std::string::npos) port = webHelloSnapshot_.substr(at + 7, webHelloSnapshot_.find('}', at) - at - 7);
+        }
+        webMonitorSendPage(client, "200 OK", page->contentType, page->body(), {},
+                           port.empty() ? std::string() : "http://*:" + port);
       } else {
         webMonitorSendPage(client, "404 Not Found", "text/plain; charset=utf-8", "not found\n");
       }
@@ -2185,7 +2240,17 @@
     const std::string port = ":" + std::to_string(ntohs(local.sin_port));
     const std::string host = toLower(headers["host"]);
     const bool localHost = address == "127.0.0.1" && (host == "localhost" + port || (port == ":80" && host == "localhost"));
-    if (!(host == address + port || (port == ":80" && host == address) || localHost) ||
+    // This computer's own .local name too, on this port: a phone page moves
+    // there so a new address does not lose it (/remote/hello). A rebinding
+    // page arrives under a name of its own, never this one.
+    static const std::string ownLocal = [] {
+      char name[256] {};
+      std::string n = gethostname(name, sizeof(name) - 1) == 0 ? std::string(name) : std::string();
+      for (char& c : n) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+      return n.empty() ? std::string() : n + ".local";
+    }();
+    const bool ownName = !ownLocal.empty() && host == ownLocal + port;
+    if (!(host == address + port || (port == ":80" && host == address) || localHost || ownName) ||
         (headers.count("origin") && toLower(headers["origin"]) != "http://" + host) ||
         (headers.count("sec-fetch-site") && headers["sec-fetch-site"] != "same-origin")) {
       reply("403 Forbidden", "ERR remote: same-origin LAN access required"); return;
