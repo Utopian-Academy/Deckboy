@@ -1,0 +1,112 @@
+﻿#!/usr/bin/env python3
+"""Silent #13 decoder regression. Requires FFmpeg and deckboy-audio-decode-check.
+No devices/windows; fixtures and measured JSON are retained in --out.
+"""
+import argparse
+import array
+import json
+import math
+import subprocess
+import sys
+from pathlib import Path
+
+
+def run(args):
+    try:
+        return subprocess.check_output([str(x) for x in args], stderr=subprocess.PIPE, timeout=60)
+    except subprocess.CalledProcessError as error:
+        raise RuntimeError(error.stderr.decode('utf-8', errors='replace')) from error
+
+
+def read_pcm(path):
+    data = array.array('h', path.read_bytes())
+    if sys.byteorder != 'little':
+        data.byteswap()
+    return data
+
+
+def level(samples, channels, channel, hz, start, duration=0.2):
+    first, count = round(start * 48000), round(duration * 48000)
+    data = samples[first * channels + channel:(first + count) * channels:channels]
+    assert len(data) == count, (len(data), count)
+    real = sum(v * math.cos(2 * math.pi * hz * i / 48000) for i, v in enumerate(data))
+    imag = sum(v * math.sin(2 * math.pi * hz * i / 48000) for i, v in enumerate(data))
+    return 20 * math.log10(max(1e-12, 2 * math.hypot(real, imag) / count / 32768))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--decoder', type=Path, required=True)
+    ap.add_argument('--out', type=Path, default=Path('build/multitrack-mono-check'))
+    args = ap.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    decoder = args.decoder.resolve()
+    results = []
+    for channels in (2, 4, 8):
+        for offset_short in (False, True):
+            name = f'mono-{channels}' + ('-offset-short' if offset_short else '')
+            path = args.out / (name + '.mov')
+            cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i',
+                   'color=size=32x32:rate=25:duration=4']
+            for ch in range(channels):
+                if offset_short and ch == 1:
+                    cmd += ['-itsoffset', '0.5']
+                duration = 2 if offset_short and ch == channels - 1 else 4
+                rate = 44100 if offset_short and ch == channels - 1 else 48000
+                cmd += ['-f', 'lavfi', '-i',
+                        f'aevalsrc=0.1*sin(2*PI*{400 + ch*200}*t):s={rate}:d={duration}:c=mono']
+            cmd += ['-map', '0:v']
+            for ch in range(channels):
+                cmd += ['-map', f'{ch+1}:a', f'-metadata:s:a:{ch}', f'handler_name=Recorder {ch+1}']
+            cmd += ['-c:v', 'mpeg4', '-c:a', 'pcm_s16le', path]
+            run(cmd)
+            for seek, speed, rewind in ((0, 1, 0), (1, 1, 0), (0, 1, 1), (0, 1.25, 0)):
+                raw = args.out / f'{name}-{seek}-{speed}-{rewind}.raw'
+                stats = json.loads(run([decoder, path, raw, 'mono', seek, speed, rewind]))
+                data = read_pcm(raw)
+                assert stats['channels'] == channels, stats
+                expected = (4.5 if offset_short and channels > 2 else 4) - seek
+                # Format length includes the delayed full-length second stream.
+                duration_error = stats['frames'] / 48000 - expected / speed * (1 + rewind)
+                assert abs(duration_error) < (1 / 48000 if speed == 1 else 0.08), stats
+                levels = []
+                leaks = []
+                for ch in range(channels):
+                    db = level(data, channels, ch, 400 + ch * 200, 0.8)
+                    assert abs(db + 20) < 0.35, (name, seek, speed, ch, db)
+                    leak = max(level(data, channels, ch, 400 + other * 200, 0.8)
+                               for other in range(channels) if other != ch)
+                    assert leak < -65, (name, ch, leak)
+                    levels.append(round(db, 4))
+                    leaks.append(round(leak, 4))
+                if offset_short and seek == 0 and speed == 1:
+                    assert max(abs(v) for v in data[1:round(.4*48000)*channels:channels]) == 0
+                    assert max(abs(v) for v in data[round(3*48000)*channels+channels-1:round(3.2*48000)*channels:channels]) == 0
+                    if channels > 2:
+                        assert abs(level(data, channels, 1, 600, 4.2) + 20) < .05
+                if rewind:
+                    half = len(data) // 2
+                    assert data[:half] == data[half:], name
+                results.append(dict(fixture=name, seek=seek, speed=speed, rewind=rewind,
+                                    levels_dbfs=levels, leakage_dbfs=leaks,
+                                    duration_error_seconds=duration_error, **stats))
+    # One multichannel stream retains every source, including LFE.
+    path = args.out / 'single-8ch.mov'
+    signal = '|'.join(f'0.1*sin(2*PI*{400+200*i}*t)' for i in range(8))
+    run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i',
+         f'aevalsrc={signal}:s=48000:d=4:c=7.1', '-c:a', 'pcm_s16le', path])
+    for mode in ('keep', 'legacy'):
+        raw = args.out / f'single-{mode}.raw'
+        stats = json.loads(run([decoder, path, raw, mode, 0, 1, 0]))
+        assert stats['channels'] == (8 if mode == 'keep' else 2)
+        data = read_pcm(raw)
+        if mode == 'keep':
+            for ch in range(8):
+                assert abs(level(data, 8, ch, 400 + 200*ch, 0.8) + 20) < .05
+        results.append(dict(fixture='single-8ch', mode=mode, **stats))
+    (args.out / 'results.json').write_text(json.dumps(results, indent=2), encoding='utf-8')
+    print(f'PASS: {len(results)} silent decoder runs; results: {args.out / "results.json"}')
+
+
+if __name__ == '__main__':
+    main()

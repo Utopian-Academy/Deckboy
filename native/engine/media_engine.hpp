@@ -382,7 +382,7 @@ class MediaEngine {
   // there a matrix at all" question is one more atomic so the common case
   // (no matrix, use the pair) costs a single load.
   static constexpr int kMaxAudioMatrixOuts = kMaxAudioOutputs;
-  static constexpr int kAudioMatrixSources = 2;
+  static constexpr int kAudioMatrixSources = 8;
 
   // Install the extra destinations. UNDER THE AUDIO LOCK, like the primary:
   // the audio thread holds it for a whole write, so once this returns it can
@@ -1622,7 +1622,7 @@ class MediaEngine {
   // the main stream gets.
   static constexpr int kMaxExtraMatrixChannels = 8;
   std::array<std::atomic<int>, kMaxExtraAudioOuts> extraChannels_ {};
-  std::array<std::array<std::atomic<float>, 2 * kMaxExtraMatrixChannels>, kMaxExtraAudioOuts>
+  std::array<std::array<std::atomic<float>, kAudioMatrixSources * kMaxExtraMatrixChannels>, kMaxExtraAudioOuts>
     extraMatrixGain_ {};
   std::atomic<bool> patchRoutingActive_ {false};
   PatchRouting patchRouting_;                // main thread only; see setPatchRouting
@@ -1633,7 +1633,7 @@ class MediaEngine {
   void queuePatched(const std::vector<std::int16_t>& stereo);   // audio thread, under the lock
   static void mixThroughGains(const std::int16_t* stereo, std::size_t frames, int channels,
                               const std::atomic<float>* gainL, const std::atomic<float>* gainR,
-                              std::int16_t* out);
+                              std::int16_t* out, int sourceChannels = 2);
   // The monitor, and the two gates. Muted by default both ways round: a deck
   // that has never been told it is monitored must not arrive in somebody's
   // headphones, and a deck that has never been muted must still reach the

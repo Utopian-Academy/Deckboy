@@ -1690,3 +1690,25 @@ if(BUILD_TESTING)
   endif()
   add_test(NAME numeric_params COMMAND deckboy-numeric-params-check)
 endif()
+
+# Silent multitrack fixture runner, also usable by CI without an audio device.
+if(BUILD_TESTING AND DECKBOY_INPROC_DECODE_ACTIVE)
+  add_executable(deckboy-audio-decode-check tools/audio_decode_check.cpp
+    native/engine/libav_decoder.cpp native/engine/hap_decoder.cpp)
+  target_include_directories(deckboy-audio-decode-check PRIVATE native
+    "${CMAKE_CURRENT_BINARY_DIR}/generated" ${DECKBOY_AVCODEC_INCLUDE_DIR} ${DECKBOY_SDL_INCLUDE_DIRS})
+  target_compile_definitions(deckboy-audio-decode-check PRIVATE DECKBOY_INPROC_DECODE=1)
+  target_link_libraries(deckboy-audio-decode-check PRIVATE
+    ${DECKBOY_SDL_TARGET} ${DECKBOY_SDL_LINK_LIBS}
+    ${DECKBOY_AVCODEC_LIBRARY} ${DECKBOY_AVFORMAT_LIBRARY} ${DECKBOY_AVUTIL_LIBRARY}
+    ${DECKBOY_AVFILTER_LIBRARY} ${DECKBOY_SWSCALE_LIBRARY} ${DECKBOY_SWRESAMPLE_LIBRARY})
+  if(WIN32)
+    target_compile_definitions(deckboy-audio-decode-check PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(deckboy-audio-decode-check PRIVATE d3d11 dxgi)
+  elseif(APPLE)
+    target_link_libraries(deckboy-audio-decode-check PRIVATE "-framework CoreVideo")
+  endif()
+  if(MSVC)
+    target_compile_options(deckboy-audio-decode-check PRIVATE /EHsc /utf-8)
+  endif()
+endif()

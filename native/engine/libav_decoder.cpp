@@ -1307,7 +1307,170 @@ void VideoPipeline::close() { impl_->closeAll(); }
 // AudioPipeline
 // ============================================================================
 
+// One demuxer and one clock for split mono. The graph pads timestamp gaps and
+// short streams before joining; atempo runs ONCE on the joined channels.
+struct MonoAudioJoin {
+  struct Track { int index; AVCodecContext* decoder; AVFilterContext* source; };
+  AudioOpenParams params;
+  std::atomic<bool> interrupted {false};
+  AVFormatContext* format = nullptr;
+  AVFilterGraph* graph = nullptr;
+  AVFilterContext* sink = nullptr;
+  AVPacket* packet = nullptr;
+  AVFrame* frame = nullptr;
+  std::vector<Track> tracks;
+  std::vector<std::int16_t> pending;
+  std::size_t offset = 0;
+  bool eof = false;
+  double origin = 0.0;
+  ~MonoAudioJoin() { close(); }
+  void close() {
+    for (auto& t : tracks) avcodec_free_context(&t.decoder);
+    tracks.clear();
+    av_frame_free(&frame);
+    av_packet_free(&packet);
+    avfilter_graph_free(&graph);
+    sink = nullptr;
+    avformat_close_input(&format);
+    pending.clear(); offset = 0; eof = false;
+  }
+  bool open(const AudioOpenParams& p) {
+    close(); params = p;
+    format = avformat_alloc_context();
+    if (!format) return false;
+    format->interrupt_callback = {[](void* ctx) {
+      return static_cast<MonoAudioJoin*>(ctx)->interrupted.load() ? 1 : 0;
+    }, this};
+    if (avformat_open_input(&format, p.path.c_str(), nullptr, nullptr) < 0 ||
+        avformat_find_stream_info(format, nullptr) < 0) return false;
+    origin = format->start_time == AV_NOPTS_VALUE ? 0.0
+      : static_cast<double>(format->start_time) / AV_TIME_BASE;
+    for (unsigned i = 0; i < format->nb_streams; ++i) {
+      const auto* par = format->streams[i]->codecpar;
+      if (par->codec_type != AVMEDIA_TYPE_AUDIO) continue;
+      if (par->ch_layout.nb_channels != 1 || tracks.size() == 8) return false;
+      const AVCodec* codec = avcodec_find_decoder(par->codec_id);
+      AVCodecContext* decoder = codec ? avcodec_alloc_context3(codec) : nullptr;
+      if (!decoder) return false;
+      tracks.push_back({static_cast<int>(i), decoder, nullptr});
+      if (avcodec_parameters_to_context(decoder, par) < 0 ||
+          avcodec_open2(decoder, codec, nullptr) < 0) return false;
+    }
+    if (tracks.size() < 2 || format->duration == AV_NOPTS_VALUE) return false;
+    const double duration = static_cast<double>(format->duration) / AV_TIME_BASE;
+    if (!(duration > p.startSeconds)) return false;
+    graph = avfilter_graph_alloc();
+    if (!graph) return false;
+    graph->nb_threads = 1;
+    if (avfilter_graph_create_filter(&sink, avfilter_get_by_name("abuffersink"),
+                                     "joined", nullptr, nullptr, graph) < 0) return false;
+    AVFilterInOut* outputs = nullptr;
+    AVFilterInOut* inputs = avfilter_inout_alloc();
+    if (!inputs) return false;
+    inputs->name = av_strdup("out"); inputs->filter_ctx = sink; inputs->pad_idx = 0;
+    std::string chain;
+    bool valid = true;
+    for (std::size_t i = 0; i < tracks.size() && valid; ++i) {
+      auto& t = tracks[i];
+      const auto tb = format->streams[t.index]->time_base;
+      const char* sample = av_get_sample_fmt_name(t.decoder->sample_fmt);
+      if (!sample) { valid = false; break; }
+      const std::string name = "in" + std::to_string(i);
+      const std::string args = "time_base=" + std::to_string(tb.num) + "/" + std::to_string(tb.den)
+        + ":sample_rate=" + std::to_string(t.decoder->sample_rate)
+        + ":sample_fmt=" + sample + ":channel_layout=mono";
+      if (avfilter_graph_create_filter(&t.source, avfilter_get_by_name("abuffer"),
+                                       name.c_str(), args.c_str(), nullptr, graph) < 0) {
+        valid = false; break;
+      }
+      AVFilterInOut* out = avfilter_inout_alloc();
+      if (!out) { valid = false; break; }
+      out->name = av_strdup(name.c_str()); out->filter_ctx = t.source;
+      out->pad_idx = 0; out->next = outputs; outputs = out;
+      chain += "[" + name + "]asetpts=PTS-" + std::to_string(origin) + "/TB,aresample="
+        + std::to_string(p.sampleRate) + ":async=1:first_pts=0,apad=whole_dur="
+        + std::to_string(duration) + ",atrim=start=" + std::to_string(p.startSeconds)
+        + ":end=" + std::to_string(duration)
+        + ",asetpts=PTS-STARTPTS,asetnsamples=n=1024:p=1[a" + std::to_string(i) + "];";
+    }
+    AVChannelLayout layout {};
+    av_channel_layout_default(&layout, static_cast<int>(tracks.size()));
+    char layoutName[128] {};
+    av_channel_layout_describe(&layout, layoutName, sizeof(layoutName));
+    for (std::size_t i = 0; i < tracks.size(); ++i) chain += "[a" + std::to_string(i) + "]";
+    chain += "join=inputs=" + std::to_string(tracks.size()) + ":channel_layout=" + layoutName + ":map=";
+    for (std::size_t i = 0; i < tracks.size(); ++i) {
+      char channel[32] {};
+      av_channel_name(channel, sizeof(channel), av_channel_layout_channel_from_index(&layout, static_cast<unsigned>(i)));
+      chain += (i ? "|" : "") + std::to_string(i) + ".0-" + channel;
+    }
+    av_channel_layout_uninit(&layout);
+    // Equal-sized input blocks keep join from losing the last partial block of
+    // a shorter/resampled track. Remove that block's padding after the join.
+    chain += ",atrim=duration=" + std::to_string(duration - p.startSeconds);
+    double speed = std::clamp(p.speed, 0.01, 100.0);
+    while (speed < 0.5) { chain += ",atempo=0.5"; speed /= 0.5; }
+    while (speed > 2.0) { chain += ",atempo=2.0"; speed /= 2.0; }
+    if (std::abs(speed - 1.0) > 0.00001) chain += ",atempo=" + std::to_string(speed);
+    chain += ",aformat=sample_fmts=s16:sample_rates=" + std::to_string(p.sampleRate) + "[out]";
+    const int parsed = valid ? avfilter_graph_parse_ptr(graph, chain.c_str(), &inputs, &outputs, nullptr) : -1;
+    avfilter_inout_free(&inputs); avfilter_inout_free(&outputs);
+    if (parsed < 0 || avfilter_graph_config(graph, nullptr) < 0) return false;
+    packet = av_packet_alloc(); frame = av_frame_alloc();
+    return packet && frame;
+  }
+  bool receive(Track& t) {
+    while (!interrupted.load()) {
+      const int err = avcodec_receive_frame(t.decoder, frame);
+      if (err == AVERROR(EAGAIN) || err == AVERROR_EOF) return true;
+      if (err < 0) return false;
+      frame->pts = frame->best_effort_timestamp;
+      const int added = av_buffersrc_add_frame_flags(t.source, frame, AV_BUFFERSRC_FLAG_KEEP_REF);
+      av_frame_unref(frame);
+      if (added < 0) return false;
+    }
+    return false;
+  }
+  int read(std::int16_t* out, int maximum) {
+    const int width = static_cast<int>(tracks.size());
+    maximum -= maximum % width;
+    if (maximum <= 0) return 0;
+    while (pending.empty() && !interrupted.load()) {
+      int err = av_buffersink_get_frame(sink, frame);
+      if (err == 0) {
+        const auto* data = reinterpret_cast<const std::int16_t*>(frame->data[0]);
+        pending.assign(data, data + static_cast<std::size_t>(frame->nb_samples) * width);
+        av_frame_unref(frame); offset = 0; break;
+      }
+      if (err == AVERROR_EOF) return 0;
+      if (err != AVERROR(EAGAIN) || eof) return -1;
+      err = av_read_frame(format, packet);
+      if (err == AVERROR_EOF) {
+        for (auto& t : tracks) {
+          if (avcodec_send_packet(t.decoder, nullptr) < 0 || !receive(t) ||
+              av_buffersrc_add_frame_flags(t.source, nullptr, 0) < 0) return -1;
+        }
+        eof = true;
+      } else if (err < 0) { return -1;
+      } else {
+        bool ok = true;
+        for (auto& t : tracks) if (t.index == packet->stream_index) {
+          ok = avcodec_send_packet(t.decoder, packet) >= 0 && receive(t); break;
+        }
+        av_packet_unref(packet);
+        if (!ok) return -1;
+      }
+    }
+    const std::size_t count = std::min(pending.size() - offset, static_cast<std::size_t>(maximum));
+    std::memcpy(out, pending.data() + offset, count * sizeof(*out));
+    offset += count;
+    if (offset == pending.size()) { pending.clear(); offset = 0; }
+    return static_cast<int>(count);
+  }
+};
+
 struct AudioPipeline::Impl {
+  std::unique_ptr<MonoAudioJoin> monoJoin;
   AudioOpenParams params;
   std::atomic<bool> interrupt {false};
 
@@ -1323,6 +1486,7 @@ struct AudioPipeline::Impl {
   AVFilterContext* filterSink = nullptr;
   bool useFilter = false;
 
+  int outputChannels = 2;
   int streamIndex = -1;
   AVRational timeBase {1, 1};
   bool drainSent = false;
@@ -1341,6 +1505,7 @@ struct AudioPipeline::Impl {
   }
 
   void closeAll() {
+    monoJoin.reset();
     if (filterGraph) { avfilter_graph_free(&filterGraph); filterSrc = filterSink = nullptr; }
     if (swrCtx) { swr_free(&swrCtx); }
     if (filtFrame) { av_frame_free(&filtFrame); }
@@ -1363,6 +1528,7 @@ struct AudioPipeline::Impl {
   // or tempo chain starts clean: the previous pass's tail was flushed into
   // `staged` at its end, and anything still staged past a cut is discarded.
   bool rewind() {
+    if (monoJoin) return monoJoin->open(params);
     if (interrupt.load() || !fmtCtx || !codecCtx || streamIndex < 0) {
       return false;
     }
@@ -1384,6 +1550,12 @@ struct AudioPipeline::Impl {
 
   bool open() {
     closeAll();
+    if (params.allMonoTracks) {
+      monoJoin = std::make_unique<MonoAudioJoin>();
+      if (!monoJoin->open(params)) return false;
+      outputChannels = static_cast<int>(monoJoin->tracks.size());
+      return true;
+    }
     fmtCtx = avformat_alloc_context();
     if (!fmtCtx) {
       return false;
@@ -1402,7 +1574,7 @@ struct AudioPipeline::Impl {
     // Not found -- a file with fewer tracks than the cue remembers -- falls
     // back to the best one, so a wrong number never means silence.
     int wanted = -1;
-    if (params.audioTrack > 0) {
+    if (params.audioTrack > 0 || params.preserveChannels) {
       int seen = 0;
       for (unsigned i = 0; i < fmtCtx->nb_streams; ++i) {
         if (fmtCtx->streams[i]->codecpar->codec_type != AVMEDIA_TYPE_AUDIO) continue;
@@ -1412,10 +1584,14 @@ struct AudioPipeline::Impl {
         }
       }
     }
+    if (params.preserveChannels && wanted < 0) return false;
     streamIndex = av_find_best_stream(fmtCtx, AVMEDIA_TYPE_AUDIO, wanted, -1, &codec, 0);
     if (streamIndex < 0 || !codec) {
       return false;
     }
+    outputChannels = params.preserveChannels
+      ? fmtCtx->streams[streamIndex]->codecpar->ch_layout.nb_channels : 2;
+    if (outputChannels < 1 || outputChannels > 8) return false;
     timeBase = fmtCtx->streams[streamIndex]->time_base;
     codecCtx = avcodec_alloc_context3(codec);
     if (!codecCtx ||
@@ -1485,11 +1661,14 @@ struct AudioPipeline::Impl {
                                      "out", nullptr, nullptr, filterGraph) < 0) {
       return false;
     }
+    char outputLayout[128] = "stereo";
+    if (params.preserveChannels)
+      av_channel_layout_describe(&first->ch_layout, outputLayout, sizeof(outputLayout));
     // aformat pins the sink output to the exact stream format the engine
     // expects, so no sink option plumbing is needed.
     std::string chain = buildAtempoChain(params.speed) +
       ",aformat=sample_fmts=s16:sample_rates=" +
-      std::to_string(params.sampleRate) + ":channel_layouts=stereo";
+      std::to_string(params.sampleRate) + ":channel_layouts=" + outputLayout;
     AVFilterInOut* outputs = avfilter_inout_alloc();
     AVFilterInOut* inputs = avfilter_inout_alloc();
     if (!outputs || !inputs) {
@@ -1516,7 +1695,8 @@ struct AudioPipeline::Impl {
 
   bool initSwr(const AVFrame* first) {
     AVChannelLayout outLayout = AV_CHANNEL_LAYOUT_STEREO;
-    if (swr_alloc_set_opts2(&swrCtx, &outLayout, AV_SAMPLE_FMT_S16,
+    const AVChannelLayout* requested = params.preserveChannels ? &first->ch_layout : &outLayout;
+    if (swr_alloc_set_opts2(&swrCtx, requested, AV_SAMPLE_FMT_S16,
                             params.sampleRate,
                             &first->ch_layout,
                             static_cast<AVSampleFormat>(first->format),
@@ -1555,7 +1735,7 @@ struct AudioPipeline::Impl {
           lead /= std::max(0.01, params.speed);  // atempo rescales time
         }
         skipOutValues = static_cast<std::int64_t>(
-          std::llround(lead * static_cast<double>(params.sampleRate))) * 2;
+          std::llround(lead * static_cast<double>(params.sampleRate))) * outputChannels;
       }
       trimPending = false;
     }
@@ -1579,7 +1759,7 @@ struct AudioPipeline::Impl {
           return false;
         }
         stageSamples(reinterpret_cast<const std::int16_t*>(filtFrame->data[0]),
-                     static_cast<std::size_t>(filtFrame->nb_samples) * 2);
+                     static_cast<std::size_t>(filtFrame->nb_samples) * outputChannels);
         av_frame_unref(filtFrame);
       }
       return true;
@@ -1597,7 +1777,7 @@ struct AudioPipeline::Impl {
     int maxOut = static_cast<int>(av_rescale_rnd(delay + inCount, params.sampleRate,
                                                  input ? input->sample_rate : fallbackRate,
                                                  AV_ROUND_UP)) + 64;
-    std::vector<std::int16_t> buf(static_cast<std::size_t>(maxOut) * 2);
+    std::vector<std::int16_t> buf(static_cast<std::size_t>(maxOut) * outputChannels);
     std::uint8_t* outPlanes[1] = {reinterpret_cast<std::uint8_t*>(buf.data())};
     int converted = swr_convert(swrCtx, outPlanes, maxOut,
                                 input ? const_cast<const std::uint8_t**>(input->extended_data)
@@ -1606,7 +1786,7 @@ struct AudioPipeline::Impl {
     if (converted < 0) {
       return false;
     }
-    stageSamples(buf.data(), static_cast<std::size_t>(converted) * 2);
+    stageSamples(buf.data(), static_cast<std::size_t>(converted) * outputChannels);
     return true;
   }
 
@@ -1691,6 +1871,7 @@ int AudioPipeline::read(std::int16_t* out, int maxSamples) {
     return 0;
   }
   auto& im = *impl_;
+  if (im.monoJoin) return im.monoJoin->read(out, maxSamples);
   while (im.staged.size() - im.stagedOffset == 0) {
     if (im.interrupt.load()) {
       return 0;
@@ -1701,6 +1882,7 @@ int AudioPipeline::read(std::int16_t* out, int maxSamples) {
   }
   std::size_t available = im.staged.size() - im.stagedOffset;
   std::size_t take = std::min<std::size_t>(available, static_cast<std::size_t>(maxSamples));
+  take -= take % static_cast<std::size_t>(im.outputChannels);
   std::memcpy(out, im.staged.data() + im.stagedOffset, take * sizeof(std::int16_t));
   im.stagedOffset += take;
   if (im.stagedOffset >= im.staged.size()) {
@@ -1714,9 +1896,14 @@ int AudioPipeline::read(std::int16_t* out, int maxSamples) {
   return static_cast<int>(take);
 }
 
+int AudioPipeline::channels() const { return impl_->outputChannels; }
+
 bool AudioPipeline::rewind() { return impl_->rewind(); }
 
-void AudioPipeline::requestStop() { impl_->interrupt.store(true); }
+void AudioPipeline::requestStop() {
+  impl_->interrupt.store(true);
+  if (impl_->monoJoin) impl_->monoJoin->interrupted.store(true);
+}
 
 void AudioPipeline::close() { impl_->closeAll(); }
 

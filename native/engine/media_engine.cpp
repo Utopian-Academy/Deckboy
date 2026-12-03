@@ -9099,19 +9099,19 @@ std::vector<std::int16_t> MediaEngine::tapAtTapeSpeed(std::vector<std::int16_t> 
 
 // ── THE PATCH ───────────────────────────────────────────────────────────────
 
-void MediaEngine::mixThroughGains(const std::int16_t* stereo, std::size_t frames, int channels,
+void MediaEngine::mixThroughGains(const std::int16_t* samples, std::size_t frames, int channels,
                                   const std::atomic<float>* gainL, const std::atomic<float>* gainR,
-                                  std::int16_t* out) {
+                                  std::int16_t* out, int sourceChannels) {
+  const auto stride = gainR - gainL;
   for (int dest = 0; dest < channels; ++dest) {
-    const float gl = gainL[dest].load(std::memory_order_relaxed);
-    const float gr = gainR[dest].load(std::memory_order_relaxed);
-    if (gl == 0.0f && gr == 0.0f) {
-      continue;                 // the buffer arrives zeroed: silence costs nothing
-    }
     for (std::size_t frame = 0; frame < frames; ++frame) {
-      out[frame * static_cast<std::size_t>(channels) + static_cast<std::size_t>(dest)] =
-        mixCrosspointSample(static_cast<float>(stereo[frame * 2]),
-                            static_cast<float>(stereo[frame * 2 + 1]), gl, gr);
+      float sum = 0.0f;
+      for (int source = 0; source < sourceChannels; ++source) {
+        sum += samples[frame * static_cast<std::size_t>(sourceChannels) + source] *
+          gainL[source * stride + dest].load(std::memory_order_relaxed);
+      }
+      out[frame * static_cast<std::size_t>(channels) + dest] =
+        static_cast<std::int16_t>(std::clamp(static_cast<int>(std::lround(sum)), -32768, 32767));
     }
   }
 }
@@ -9185,7 +9185,7 @@ void MediaEngine::setPatchRouting(PatchRouting routing) {
 // skipped -- its sound goes nowhere, never somewhere else.
 void MediaEngine::publishPatchGains(const Cue* cue) {
   std::array<float, kAudioMatrixSources * kMaxAudioMatrixOuts> mainGains {};
-  std::array<std::array<float, 2 * kMaxExtraMatrixChannels>, kMaxExtraAudioOuts> extraGains {};
+  std::array<std::array<float, kAudioMatrixSources * kMaxExtraMatrixChannels>, kMaxExtraAudioOuts> extraGains {};
   const auto add = [&](int dest, int source, int channel, float gain) {
     if (dest == 0) {
       if (channel >= 0 && channel < kMaxAudioMatrixOuts) {
