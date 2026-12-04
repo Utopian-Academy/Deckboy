@@ -3819,7 +3819,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "         FX PARAM <n> <A-F> <0-1>   (each effect's own shaping controls)\n"
         "         FX CHOICE <n> <A|B> <name>   (a setting from a list: Melt direction, Tape speed...)\n"
         "         FX COLOUR <n> [A-D] #rrggbb   (the effect's colour, or a hue slot's)\n"
-        "         FX LFO <n> <A-G> on|off|shape|rate|depth|phase|sync|beats|listen [v]   (E = amount)\n"
+        "         FX LFO <n> <A-G> on|off|shape|rate|depth|phase|sync|beats|listen|amount [v]   (E = the effect amount)\n"
         "         FX LFO <n> <A-D> SPIN [RIGHT|LEFT]   (an angle: round and round, no jump)\n"
         "         FX COPY | FX PASTE   (the chain only, not geometry or fades)\n"
         "         FX SAVE <name> | FX LOAD <name> [ADD] | FX PRESETS   (saved chains, for any show)\n"

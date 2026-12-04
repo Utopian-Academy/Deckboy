@@ -119,10 +119,22 @@
       if (found < 0) {
         failRemoteCommand(std::string(verb) + " SHAPE: sine, triangle, saw, ramp, square, sample, "
                           "drawn, audio, motion, motion-x, motion-y, midi-note, midi-velocity, "
-                          "midi-cc, aftertouch, audio-pitch, audio-low, audio-mid or audio-high");
+                          "midi-cc, aftertouch, audio-pitch, audio-low, audio-mid, audio-high, "
+                          "wander, pulse, bounce, spring, heartbeat, breathe, stairs, rise, fall, "
+                          "stutter, chaos, once or clock");
         return false;
       }
       lfo.shape = static_cast<deckboy::effects::LfoShape>(found);
+    } else if (what == "AMOUNT") {
+      // The setting five shapes have: a pulse's width, how springy, how many
+      // stairs, how often a stutter cuts, which clock hand. 0-100.
+      char* end = nullptr;
+      const double v = std::strtod(valueText.c_str(), &end);
+      if (valueText.empty() || end == valueText.c_str() || *end != '\0' || v < 0.0 || v > 100.0) {
+        failRemoteCommand(std::string(verb) + " AMOUNT: 0-100");
+        return false;
+      }
+      lfo.amount = static_cast<float>(v / 100.0);
     } else if (what == "ZONE") {
       // Which part of the camera's picture a Motion shape follows: 0 the
       // whole picture, 1-8 a zone.

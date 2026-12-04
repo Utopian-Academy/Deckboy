@@ -5905,3 +5905,19 @@ GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN：RIGHT 或 LEFT
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN：仅旋转可自转
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN：该参数不是角度
 Turn the whole field round its centre. SPIN on its ~ turns it round and round	绕中心转动整个场。自转上的 ~ 让它一圈圈转个不停
+LOW	低
+HIGH	高
+Drawn	手绘
+Stairs	阶梯
+Breathe	呼吸
+Stutter	断续
+Heartbeat	心跳
+hour hand	时针
+{1} steps	{1} 步
+minute hand	分针
+second hand	秒针
+springy {1}%	弹性 {1}%
+MIDI: velocity	MIDI：力度
+MIDI: aftertouch	MIDI：触后
+on {1}% of the time	{1}% 的时间为开
+on for {1}% of each cycle	每周期 {1}% 为开

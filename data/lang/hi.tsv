@@ -5913,3 +5913,19 @@ GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT या LEFT
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: केवल घूर्णन घूमता है
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: वह पैरामीटर कोण नहीं है
 Turn the whole field round its centre. SPIN on its ~ turns it round and round	पूरे क्षेत्र को उसके बीच से घुमाएँ। घुमाव पर ~ लगाने से यह गोल-गोल घूमता रहता है
+LOW	निम्न
+HIGH	उच्च
+Drawn	खींचा गया
+Stairs	सीढ़ियाँ
+Breathe	साँस
+Stutter	हकलाहट
+Heartbeat	धड़कन
+hour hand	घंटे की सुई
+{1} steps	{1} चरण
+minute hand	मिनट की सुई
+second hand	सेकंड की सुई
+springy {1}%	लचीला {1}%
+MIDI: velocity	MIDI: वेलोसिटी
+MIDI: aftertouch	MIDI: आफ्टरटच
+on {1}% of the time	{1}% समय चालू
+on for {1}% of each cycle	हर चक्र के {1}% तक चालू

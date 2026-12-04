@@ -5901,3 +5901,19 @@ GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT eða LEFT
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: aðeins snúningur snýst
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: sú færibreyta er ekki horn
 Turn the whole field round its centre. SPIN on its ~ turns it round and round	Snúa öllu sviðinu um miðju þess. SNÚNINGUR með ~ snýr því hring eftir hring
+LOW	LÁGT
+HIGH	HÁTT
+Drawn	Teiknað
+Stairs	Tröppur
+Breathe	Anda
+Stutter	Stam
+Heartbeat	Hjartsláttur
+hour hand	klukkustundavísir
+{1} steps	{1} skref
+minute hand	mínútuvísir
+second hand	sekúnduvísir
+springy {1}%	fjaðrandi {1}%
+MIDI: velocity	MIDI: slagstyrkur
+MIDI: aftertouch	MIDI: eftirþrýstingur
+on {1}% of the time	á {1}% tímans
+on for {1}% of each cycle	á í {1}% hverrar lotu

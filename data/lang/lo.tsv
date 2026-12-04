@@ -5892,3 +5892,19 @@ GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT ຫຼື LEFT
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: ມີແຕ່ການໝຸນທີ່ໝຸນໄດ້
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: ພາລາມິເຕີນັ້ນບໍ່ແມ່ນມຸມ
 Turn the whole field round its centre. SPIN on its ~ turns it round and round	ໝຸນສະໜາມທັງໝົດອ້ອມຈຸດກາງ. ໝຸນ ເທິງ ~ ຂອງມັນ ເຮັດໃຫ້ມັນໝຸນວົນໄປເລື້ອຍໆ
+LOW	ຕ່ຳ
+HIGH	ສູງ
+Drawn	ແຕ້ມເອງ
+Stairs	ຂັ້ນໄດ
+Breathe	ຫາຍໃຈ
+Stutter	ສະດຸດ
+Heartbeat	ຈັງຫວະຫົວໃຈ
+hour hand	ເຂັມຊົ່ວໂມງ
+{1} steps	{1} ຂັ້ນ
+minute hand	ເຂັມນາທີ
+second hand	ເຂັມວິນາທີ
+springy {1}%	ຢືດຢຸ່ນ {1}%
+MIDI: velocity	MIDI: ຄວາມແຮງ
+MIDI: aftertouch	MIDI: ແຮງກົດຫຼັງ
+on {1}% of the time	ເປີດ {1}% ຂອງເວລາ
+on for {1}% of each cycle	ເປີດ {1}% ຂອງແຕ່ລະຮອບ

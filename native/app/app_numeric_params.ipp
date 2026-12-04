@@ -572,13 +572,118 @@ void effectLfoToggle(int packed) {
   }
 }
 
+// The shape, picked from a list (James 2026-12-04: thirty-six shapes are too
+// many to click through). Oscillators first, then what it can listen to.
+static const char* lfoShapeMenuLabel(deckboy::effects::LfoShape s) {
+  using deckboy::effects::LfoShape;
+  switch (s) {
+    case LfoShape::Sine: return "Sine";
+    case LfoShape::Triangle: return "Triangle";
+    case LfoShape::Saw: return "Saw (up)";
+    case LfoShape::Ramp: return "Ramp (down)";
+    case LfoShape::Square: return "Square";
+    case LfoShape::Sample: return "Steps (random, held)";
+    case LfoShape::Drawn: return "Drawn";
+    case LfoShape::Wander: return "Wander";
+    case LfoShape::Pulse: return "Pulse";
+    case LfoShape::Bounce: return "Bounce";
+    case LfoShape::Spring: return "Spring";
+    case LfoShape::Heartbeat: return "Heartbeat";
+    case LfoShape::Breathe: return "Breathe";
+    case LfoShape::Stairs: return "Stairs";
+    case LfoShape::Rise: return "Rise";
+    case LfoShape::Fall: return "Fall";
+    case LfoShape::Stutter: return "Stutter";
+    case LfoShape::Chaos: return "Chaos";
+    case LfoShape::Once: return "Once";
+    case LfoShape::Clock: return "Clock";
+    case LfoShape::Audio: return "Sound: level";
+    case LfoShape::AudioPitch: return "Sound: pitch";
+    case LfoShape::AudioLow: return "Sound: low";
+    case LfoShape::AudioMid: return "Sound: mid";
+    case LfoShape::AudioHigh: return "Sound: high";
+    case LfoShape::Motion: return "Motion: how much";
+    case LfoShape::MotionX: return "Motion: across";
+    case LfoShape::MotionY: return "Motion: down";
+    case LfoShape::MidiNote: return "MIDI: note";
+    case LfoShape::MidiVelocity: return "MIDI: velocity";
+    case LfoShape::MidiCc: return "MIDI: CC";
+    case LfoShape::MidiPressure: return "MIDI: aftertouch";
+    case LfoShape::Tilt: return "Phone: tilt";
+    case LfoShape::Turn: return "Phone: turn";
+    case LfoShape::Shake: return "Phone: shake";
+    case LfoShape::Mic: return "Phone: mic";
+    default: return deckboy::effects::lfoShapeToken(s);
+  }
+}
+
 void effectLfoCycleShape(int packed) {
-  if (auto* lfo = effectLfoAt(packed)) {
-    const int count = static_cast<int>(deckboy::effects::LfoShape::Count);
-    lfo->shape = static_cast<deckboy::effects::LfoShape>(
-      (static_cast<int>(lfo->shape) + 1) % count);
-    triggerToast(deckboy::effects::lfoShapeToken(lfo->shape));
+  using deckboy::effects::LfoShape;
+  auto* lfo = effectLfoAt(packed);
+  if (!lfo) return;
+  static const LfoShape kOrder[] = {
+    LfoShape::Sine, LfoShape::Triangle, LfoShape::Saw, LfoShape::Ramp, LfoShape::Square,
+    LfoShape::Sample, LfoShape::Wander, LfoShape::Pulse, LfoShape::Bounce, LfoShape::Spring,
+    LfoShape::Heartbeat, LfoShape::Breathe, LfoShape::Stairs, LfoShape::Rise, LfoShape::Fall,
+    LfoShape::Stutter, LfoShape::Chaos, LfoShape::Once, LfoShape::Clock, LfoShape::Drawn,
+    LfoShape::Audio, LfoShape::AudioPitch, LfoShape::AudioLow, LfoShape::AudioMid, LfoShape::AudioHigh,
+    LfoShape::Motion, LfoShape::MotionX, LfoShape::MotionY,
+    LfoShape::MidiNote, LfoShape::MidiVelocity, LfoShape::MidiCc, LfoShape::MidiPressure,
+    LfoShape::Tilt, LfoShape::Turn, LfoShape::Shake, LfoShape::Mic,
+  };
+  std::vector<std::pair<std::string, std::string>> choices;
+  for (const LfoShape s : kOrder) {
+    choices.push_back({deckboy::effects::lfoShapeToken(s), deckboy::core::i18n::translate(lfoShapeMenuLabel(s))});
+  }
+  openDropdown("lfo.shape." + std::to_string(packed), lastInlineEditorAnchorRect_, choices,
+               deckboy::effects::lfoShapeToken(lfo->shape),
+               [this, packed](const std::string& token) {
+    auto* live = effectLfoAt(packed);
+    if (!live) return;
+    for (int s = 0; s < static_cast<int>(LfoShape::Count); ++s) {
+      if (token == deckboy::effects::lfoShapeToken(static_cast<LfoShape>(s))) {
+        live->shape = static_cast<LfoShape>(s);
+        live->on = true;   // picking a shape means wanting it to run
+        break;
+      }
+    }
     markProjectDirty();
+  });
+}
+
+// The setting five shapes have (lfoShapeUsesAmount). Clock steps through its
+// three hands; the others move 5% a press, 1% a drag step.
+void effectLfoNudgeAmount(int packed, int direction) {
+  auto* lfo = effectLfoAt(packed);
+  if (!lfo) return;
+  if (lfo->shape == deckboy::effects::LfoShape::Clock) {
+    const int hand = (deckboy::effects::lfoClockHand(lfo->amount) + (direction > 0 ? 1 : 2)) % 3;
+    lfo->amount = hand == 0 ? 0.0f : hand == 1 ? 0.5f : 1.0f;
+  } else {
+    lfo->amount = std::clamp(lfo->amount + (direction > 0 ? 1.0f : -1.0f) * dragOr(0.05f, 0.01f), 0.0f, 1.0f);
+  }
+  markProjectDirty();
+}
+
+// What the amount row says, in the shape's own terms.
+std::string lfoAmountLabel(const deckboy::effects::ParamLfo& lfo) {
+  using deckboy::effects::LfoShape;
+  const std::string pct = std::to_string(std::lround(lfo.amount * 100.0f));
+  switch (lfo.shape) {
+    case LfoShape::Pulse: {
+      const float a = std::clamp(lfo.amount, 0.0f, 1.0f);
+      return deckboy::core::i18n::format("on for {1}% of each cycle",
+                                         {std::to_string(std::lround((0.02f + 0.96f * a * a) * 100.0f))});
+    }
+    case LfoShape::Spring: return deckboy::core::i18n::format("springy {1}%", {pct});
+    case LfoShape::Stairs: return deckboy::core::i18n::format("{1} steps", {std::to_string(deckboy::effects::lfoStairSteps(lfo.amount))});
+    case LfoShape::Stutter: return deckboy::core::i18n::format("on {1}% of the time",
+                                                               {std::to_string(std::lround((0.1f + 0.8f * lfo.amount) * 100.0f))});
+    case LfoShape::Clock: {
+      const int hand = deckboy::effects::lfoClockHand(lfo.amount);
+      return hand == 0 ? "second hand" : hand == 1 ? "minute hand" : "hour hand";
+    }
+    default: return pct + "%";
   }
 }
 
@@ -726,6 +831,11 @@ double semitoneStep() const { return valueScrubEngaged_ ? std::pow(1.059463, 0.2
 // from a list -- because there is nothing between 2 and 3 of those.
 bool isFluidScrub(QuickAction inc, int param) const {
   switch (inc) {
+    case QuickAction::EffectLfoAmountInc: {
+      // Clock's hands are three choices: one a step.
+      auto* lfo = const_cast<App*>(this)->effectLfoAt(param);
+      return !lfo || lfo->shape != deckboy::effects::LfoShape::Clock;
+    }
     case QuickAction::NumericParamInc: {
       const NumericParamSpec* spec = numericParamSpec(static_cast<NumericParam>(param));
       return spec && !spec->integral;

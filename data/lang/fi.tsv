@@ -5904,3 +5904,19 @@ GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: OIKEA tai VASEN
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: vain kierto pyörii
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: parametri ei ole kulma
 Turn the whole field round its centre. SPIN on its ~ turns it round and round	Käännä koko kenttää keskikohtansa ympäri. PYÖRITYS ja sen ~ pyörittävät sitä yhä uudelleen
+LOW	MATALA
+HIGH	KORKEA
+Drawn	Piirretty
+Stairs	Portaat
+Breathe	Hengitys
+Stutter	Änkytys
+Heartbeat	Sydämenlyönti
+hour hand	tuntiviisari
+{1} steps	{1} askelta
+minute hand	minuuttiviisari
+second hand	sekuntiviisari
+springy {1}%	joustava {1}%
+MIDI: velocity	MIDI: voimakkuus
+MIDI: aftertouch	MIDI: jälkipaine
+on {1}% of the time	päällä {1}% ajasta
+on for {1}% of each cycle	päällä {1}% jokaisesta jaksosta

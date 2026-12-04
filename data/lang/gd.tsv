@@ -5902,3 +5902,18 @@ GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: DEAS no CLÌ
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: cha chuairtich ach an cuairteachadh
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: chan e ceàrn a th’ anns a’ pharamadair sin
 Turn the whole field round its centre. SPIN on its ~ turns it round and round	Tionndaidh an raon gu lèir timcheall a mheadhain. Le ~ air, cuiridh CUAIRTEACHADH e mun cuairt ’s mun cuairt
+LOW	ÌOSAL
+HIGH	ÀRD
+Drawn	Tarraingte
+Stairs	Staidhre
+Breathe	Anail
+Stutter	Gagachd
+Heartbeat	Buille-cridhe
+hour hand	snàthad nan uairean
+{1} steps	{1} ceumannan
+minute hand	snàthad nam mionaidean
+second hand	snàthad nan diogan
+springy {1}%	sùbailte {1}%
+MIDI: velocity	MIDI: luaths
+on {1}% of the time	air {1}% den ùine
+on for {1}% of each cycle	air airson {1}% de gach cuairt

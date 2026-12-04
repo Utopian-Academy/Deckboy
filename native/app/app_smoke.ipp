@@ -4677,6 +4677,69 @@
              "and the ones left off stay off");
     }
     {
+      // MORE SHAPES (James 2026-12-04, all twelve). Each new shape stays in
+      // 0-1, gives the same value at the same moment, and moves.
+      using deckboy::effects::LfoShape;
+      using deckboy::effects::ParamLfo;
+      const LfoShape added[] = {LfoShape::Wander, LfoShape::Pulse, LfoShape::Bounce, LfoShape::Spring,
+                                LfoShape::Heartbeat, LfoShape::Breathe, LfoShape::Stairs, LfoShape::Rise,
+                                LfoShape::Fall, LfoShape::Stutter, LfoShape::Chaos, LfoShape::Once};
+      for (const LfoShape shape : added) {
+        ParamLfo l;
+        l.on = true;
+        l.shape = shape;
+        l.rateHz = 0.5f;
+        double lo = 1e9, hi = -1e9;
+        bool inRange = true, same = true;
+        for (int i = 0; i < 2000; ++i) {
+          const double t = i * 0.013 + 3.0;
+          const double v = deckboy::effects::lfoUnitValue(l, t, 0.0);
+          inRange = inRange && std::isfinite(v) && v >= -1e-9 && v <= 1.0 + 1e-9;
+          same = same && v == deckboy::effects::lfoUnitValue(l, t, 0.0);
+          lo = std::min(lo, v);
+          hi = std::max(hi, v);
+        }
+        expect(inRange && same && hi - lo > 0.5,
+               std::string("the ") + deckboy::effects::lfoShapeToken(shape) + " shape stays in 0-1, repeats, and moves (" +
+               std::to_string(lo) + " to " + std::to_string(hi) + ")");
+      }
+      {
+        ParamLfo l;
+        l.shape = LfoShape::Stairs;
+        l.rateHz = 1.0f;
+        l.amount = 0.25f;   // 2 + round(3.5) = 6 steps
+        std::set<long> levels;
+        for (int i = 0; i < 1000; ++i) levels.insert(std::lround(deckboy::effects::lfoUnitValue(l, i * 0.001, 0.0) * 1000.0));
+        expect(static_cast<int>(levels.size()) == deckboy::effects::lfoStairSteps(l.amount) && levels.size() == 6,
+               "Stairs makes as many levels as it says (" + std::to_string(levels.size()) + ")");
+        l.shape = LfoShape::Pulse;
+        l.amount = 0.5f;    // on for 0.02 + 0.96 * 0.25 = 26% of the cycle
+        int up = 0;
+        for (int i = 0; i < 1000; ++i) up += deckboy::effects::lfoUnitValue(l, i * 0.001, 0.0) > 0.5 ? 1 : 0;
+        expect(up >= 255 && up <= 265, "a Pulse at the middle is on for about a quarter (" + std::to_string(up) + " of 1000)");
+      }
+      {
+        ParamLfo l;
+        l.on = true;
+        l.shape = LfoShape::Clock;
+        l.amount = 1.0f;
+        const double v = deckboy::effects::lfoUnitValue(l, 0.0, 0.0);
+        expect(v >= 0.0 && v < 1.0, "the Clock's hour hand reads the time of day (" + std::to_string(v) + ")");
+        std::ostringstream text;
+        l.shape = LfoShape::Spring;
+        l.amount = 0.8f;
+        writeParamLfo(text, l);
+        ParamLfo back;
+        readParamLfo(text.str(), back);
+        expect(back.shape == LfoShape::Spring && std::fabs(back.amount - 0.8f) < 1e-6f,
+               "a shape's own setting survives a save (" + text.str() + ")");
+        std::ostringstream plain;
+        l.amount = 0.5f;
+        writeParamLfo(plain, l);
+        expect(plain.str().find(",K") == std::string::npos, "and the middle is not written at all");
+      }
+    }
+    {
       // SMOOTH VALUES (James 2026-12-02): a DRAG moves a continuous number by
       // a fine step; the - and + buttons keep theirs. Each action pressed
       // once as a button and once as a drag step, on a video cue and a Sting.

@@ -10943,8 +10943,15 @@ class Pocket {
     const std::vector<std::pair<const char*, LfoShape>> shapes = {
         {"SINE", LfoShape::Sine}, {"TRI", LfoShape::Triangle}, {"SAW", LfoShape::Saw}, {"RAMP", LfoShape::Ramp},
         {"SQUARE", LfoShape::Square}, {"STEPS", LfoShape::Sample}, {"SOUND", LfoShape::Audio}, {"TILT", LfoShape::Tilt},
-        {"TURN", LfoShape::Turn}, {"SHAKE", LfoShape::Shake}, {"MIC", LfoShape::Mic}};
-    for (int line = 0; line < 3; ++line) {
+        {"TURN", LfoShape::Turn}, {"SHAKE", LfoShape::Shake}, {"MIC", LfoShape::Mic},
+        // The twelve added 2026-12-04 (Rise and Fall are two).
+        {"WANDER", LfoShape::Wander}, {"PULSE", LfoShape::Pulse}, {"BOUNCE", LfoShape::Bounce},
+        {"SPRING", LfoShape::Spring}, {"HEART", LfoShape::Heartbeat}, {"BREATHE", LfoShape::Breathe},
+        {"STAIRS", LfoShape::Stairs}, {"RISE", LfoShape::Rise}, {"FALL", LfoShape::Fall},
+        {"STUTTER", LfoShape::Stutter}, {"CHAOS", LfoShape::Chaos}, {"ONCE", LfoShape::Once},
+        {"CLOCK", LfoShape::Clock}};
+    const int shapeLines = static_cast<int>((shapes.size() + 3) / 4);
+    for (int line = 0; line < shapeLines; ++line) {
       std::vector<std::pair<std::string, std::function<void()>>> chips;
       std::vector<bool> on;
       for (std::size_t k = static_cast<std::size_t>(line * 4); k < std::min(shapes.size(), static_cast<std::size_t>((line + 1) * 4)); ++k) {
@@ -10957,6 +10964,38 @@ class Pocket {
         on.push_back(L.shape == sh);
       }
       chipRow(row(1), chips, on);
+    }
+    // The setting five shapes have (ParamLfo::amount).
+    if (L.shape == LfoShape::Clock) {
+      auto hand = [this, i, slot](float a) { return [this, i, slot, a] { (*lfoRef_()).amount = a; }; };
+      const int h = deckboy::effects::lfoClockHand(L.amount);
+      chipRow(row(1), {{"SECONDS", hand(0.0f)}, {"MINUTES", hand(0.5f)}, {"HOURS", hand(1.0f)}},
+              {h == 0, h == 1, h == 2});
+    } else if (deckboy::effects::lfoShapeUsesAmount(L.shape)) {
+      NumSpec n;
+      if (L.shape == LfoShape::Stairs) {
+        n.label = "STEPS";
+        n.unit = "";
+        n.decimals = 0;
+        n.min = 2;
+        n.max = 16;
+        n.step = 1;
+        n.reset = 9;
+        n.presets = {{"3", 3}, {"5", 5}, {"8", 8}};
+        n.get = [this, i, slot] { return static_cast<double>(deckboy::effects::lfoStairSteps((*lfoRef_()).amount)); };
+        n.set = [this, i, slot](double v) { (*lfoRef_()).amount = static_cast<float>(std::clamp((v - 2.0) / 14.0, 0.0, 1.0)); };
+      } else {
+        n.label = L.shape == LfoShape::Pulse ? "WIDTH" : L.shape == LfoShape::Spring ? "SPRINGY" : "HOW OFTEN";
+        n.unit = "%";
+        n.min = 0;
+        n.max = 100;
+        n.step = 1;
+        n.reset = 50;
+        n.presets = {{"LOW", 15}, {"HALF", 50}, {"HIGH", 85}};
+        n.get = [this, i, slot] { return static_cast<double>((*lfoRef_()).amount) * 100.0; };
+        n.set = [this, i, slot](double v) { (*lfoRef_()).amount = static_cast<float>(std::clamp(v / 100.0, 0.0, 1.0)); };
+      }
+      numberRow(row(1.3f), n);
     }
     if (slot == kGeoLfoRotation) {
       // A whole turn every cycle, round and round: a ramp across the full

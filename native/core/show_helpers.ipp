@@ -411,6 +411,11 @@ void writeParamLfo(std::ostream& one, const deckboy::effects::ParamLfo& lfo) {
   if (lfo.lo > 0.0005f || lfo.hi < 0.9995f) {
     one << ",L" << lfo.lo << ':' << lfo.hi;
   }
+  // The shape's own setting (a pulse's width...), tagged "K", only on a
+  // shape that has one and only when it is not the middle.
+  if (deckboy::effects::lfoShapeUsesAmount(lfo.shape) && std::fabs(lfo.amount - 0.5f) > 0.0005f) {
+    one << ",K" << lfo.amount;
+  }
 }
 
 void readParamLfo(const std::string& one, deckboy::effects::ParamLfo& lfo) {
@@ -422,6 +427,13 @@ void readParamLfo(const std::string& one, deckboy::effects::ParamLfo& lfo) {
                                  ? std::string::npos : comma - c0));
     if (comma == std::string::npos) break;
     c0 = comma + 1;
+  }
+  // the shape's own setting, tagged, taken out the same way
+  for (std::size_t i = 1; i < f.size(); ++i) {
+    if (f[i].empty() || f[i][0] != 'K') continue;
+    lfo.amount = std::clamp(static_cast<float>(std::atof(f[i].c_str() + 1)), 0.0f, 1.0f);
+    f.erase(f.begin() + static_cast<std::ptrdiff_t>(i));
+    break;
   }
   // the limits, tagged, taken out before the positional fields are read
   for (std::size_t i = 1; i < f.size(); ++i) {

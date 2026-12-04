@@ -5909,3 +5909,19 @@ GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT 또는 LEFT
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: 회전만 스핀할 수 있음
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: 해당 매개변수는 각도가 아님
 Turn the whole field round its centre. SPIN on its ~ turns it round and round	필드 전체를 중앙 기준으로 돌리기. ~의 스핀은 필드를 계속 빙글빙글 돌립니다
+LOW	낮음
+HIGH	높음
+Drawn	그리기
+Stairs	계단
+Breathe	숨쉬기
+Stutter	끊김
+Heartbeat	심장 박동
+hour hand	시침
+{1} steps	{1}단계
+minute hand	분침
+second hand	초침
+springy {1}%	탄성 {1}%
+MIDI: velocity	MIDI: 벨로시티
+MIDI: aftertouch	MIDI: 애프터터치
+on {1}% of the time	전체 시간의 {1}% 켜짐
+on for {1}% of each cycle	주기마다 {1}% 켜짐

@@ -5921,3 +5921,19 @@ GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: يمين أو يسار
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: لا يدور إلا الدوران
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: هذا المعامل ليس زاوية
 Turn the whole field round its centre. SPIN on its ~ turns it round and round	تدوير الحقل كله حول وسطه. دوران مع ~ عليه يديره بلا توقف
+LOW	منخفض
+HIGH	مرتفع
+Drawn	مرسوم
+Stairs	درج
+Breathe	تنفّس
+Stutter	تقطّع
+Heartbeat	نبض القلب
+hour hand	عقرب الساعات
+{1} steps	{1} خطوات
+minute hand	عقرب الدقائق
+second hand	عقرب الثواني
+springy {1}%	مرن {1}%
+MIDI: velocity	MIDI: السرعة
+MIDI: aftertouch	MIDI: الضغط اللاحق
+on {1}% of the time	تشغيل {1}% من الزمن
+on for {1}% of each cycle	تشغيل لمدة {1}% من كل دورة

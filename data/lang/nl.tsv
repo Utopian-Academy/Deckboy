@@ -5832,3 +5832,18 @@ GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT of LEFT
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: alleen rotatie draait
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: die parameter is geen hoek
 Turn the whole field round its centre. SPIN on its ~ turns it round and round	Draai het hele veld rond zijn midden. DRAAI op de ~ laat het steeds rond draaien
+LOW	LAAG
+HIGH	HOOG
+Drawn	Getekend
+Stairs	Trap
+Breathe	Ademen
+Stutter	Haperen
+Heartbeat	Hartslag
+hour hand	urenwijzer
+{1} steps	{1} stappen
+minute hand	minutenwijzer
+second hand	secondewijzer
+springy {1}%	verend {1}%
+MIDI: velocity	MIDI: aanslag
+on {1}% of the time	{1}% van de tijd aan
+on for {1}% of each cycle	{1}% van elke cyclus aan

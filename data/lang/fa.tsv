@@ -5923,3 +5923,19 @@ GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: راست یا چپ
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: فقط چرخش می‌چرخد
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: آن پارامتر زاویه نیست
 Turn the whole field round its centre. SPIN on its ~ turns it round and round	گردش کل میدان حول میانه‌اش. چرخش با ~ خودش آن را پیوسته می‌چرخاند
+LOW	پایین
+HIGH	بالا
+Drawn	ترسیمی
+Stairs	پله‌ای
+Breathe	تنفس
+Stutter	لکنت
+Heartbeat	ضربان قلب
+hour hand	عقربهٔ ساعت‌شمار
+{1} steps	{1} گام
+minute hand	عقربهٔ دقیقه‌شمار
+second hand	عقربهٔ ثانیه‌شمار
+springy {1}%	فنری {1}%
+MIDI: velocity	MIDI: شدت
+MIDI: aftertouch	MIDI: افترتاچ
+on {1}% of the time	روشن در {1}% از زمان
+on for {1}% of each cycle	روشن در {1}% از هر چرخه

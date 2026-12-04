@@ -5892,3 +5892,18 @@ GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT neɣ LEFT
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: d tuzzya kan i yettezzin
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: aɣewwar-nni mačči d tiɣmert
 Turn the whole field round its centre. SPIN on its ~ turns it round and round	Zzi urti meṛṛa ɣef ulemmas-is. ZZI s ~-ines yessezzay-it war aḥbas
+LOW	ADDAY
+HIGH	AFELLAY
+Drawn	Yettwasuneɣ
+Stairs	Adruj
+Breathe	Nnefs
+Stutter	Aqeṭṭeɛ
+Heartbeat	Akkat n wul
+hour hand	tisegnit n wesrag
+{1} steps	{1} isurifen
+minute hand	tisegnit n tesdat
+second hand	tisegnit n tasint
+springy {1}%	yettneggiz {1}%
+MIDI: velocity	MIDI: tazzla
+on {1}% of the time	yermed {1}% n wakud
+on for {1}% of each cycle	yermed {1}% n yal tuzzya

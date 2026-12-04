@@ -30,6 +30,7 @@
 #include <atomic>
 #include <algorithm>
 #include <chrono>
+#include <ctime>
 #include <cmath>
 #include <cstdint>
 #include <climits>
@@ -1166,8 +1167,35 @@ enum class LfoShape : std::uint8_t {
   Turn,
   Shake,
   Mic,
+  // MORE OSCILLATORS (James 2026-12-04 picked all twelve from the board).
+  // Appended, so every saved shape number keeps its meaning. Five of them
+  // read ParamLfo::amount (lfoShapeUsesAmount).
+  Wander,     // glides between random values: a drift, no steps
+  Pulse,      // a square whose ON part is short or long (amount)
+  Bounce,     // a ball's hop: quick at the bottom, slow at the top
+  Spring,     // jumps, overshoots and settles (amount: how springy)
+  Heartbeat,  // two quick beats and a rest
+  Breathe,    // in, hold, out, hold
+  Stairs,     // a ramp in even steps (amount: how many)
+  Rise,       // slow then fast up, snap back: a charge-up
+  Fall,       // snap up, then decay like a plucked string
+  Stutter,    // random on and off in bursts (amount: how often)
+  Chaos,      // never repeats: calm stretches and wild bursts
+  Once,       // rises and falls once at the start of each cycle, then rests
+  Clock,      // the time of day, like a clock hand (amount: seconds, minutes, hours)
   Count
 };
+
+// The shapes that read ParamLfo::amount, and what it means on each (the
+// oscillator row's label for it).
+inline bool lfoShapeUsesAmount(LfoShape shape) {
+  return shape == LfoShape::Pulse || shape == LfoShape::Spring || shape == LfoShape::Stairs ||
+         shape == LfoShape::Stutter || shape == LfoShape::Clock;
+}
+// Clock's three hands, from the amount.
+inline int lfoClockHand(float amount) { return amount < 0.34f ? 0 : amount < 0.67f ? 1 : 2; }
+// Stairs' step count, from the amount: 2-16, 9 at the middle.
+inline int lfoStairSteps(float amount) { return 2 + static_cast<int>(std::lround(std::clamp(amount, 0.0f, 1.0f) * 14.0f)); }
 
 // Pocket publishes these once per frame. Other hosts keep neutral readings.
 // Future XY pad sources belong here too, with their own appended shape indices.
@@ -1390,6 +1418,19 @@ inline const char* lfoShapeToken(LfoShape shape) {
     case LfoShape::Turn: return "phone-turn";
     case LfoShape::Shake: return "phone-shake";
     case LfoShape::Mic: return "phone-mic";
+    case LfoShape::Wander: return "wander";
+    case LfoShape::Pulse: return "pulse";
+    case LfoShape::Bounce: return "bounce";
+    case LfoShape::Spring: return "spring";
+    case LfoShape::Heartbeat: return "heartbeat";
+    case LfoShape::Breathe: return "breathe";
+    case LfoShape::Stairs: return "stairs";
+    case LfoShape::Rise: return "rise";
+    case LfoShape::Fall: return "fall";
+    case LfoShape::Stutter: return "stutter";
+    case LfoShape::Chaos: return "chaos";
+    case LfoShape::Once: return "once";
+    case LfoShape::Clock: return "clock";
     default:                 return "sine";
   }
 }
@@ -1412,6 +1453,10 @@ struct ParamLfo {
   // changes, which is every LFO saved before they existed.
   float lo = 0.0f;
   float hi = 1.0f;
+  // The one extra setting five shapes have (lfoShapeUsesAmount): a pulse's
+  // width, a spring's springiness, how many stairs, how often a stutter
+  // cuts, which clock hand. 0-1; the middle is each shape's usual look.
+  float amount = 0.5f;
   // Follow the tempo instead of the clock. The tap tempo already exists for VJ
   // mode, so an LFO that ignored it would be the second, disagreeing clock in a
   // machine that already knows what the music is doing.
@@ -1481,6 +1526,14 @@ inline double lfoPhase01(const ParamLfo& lfo, double seconds, double beats01) {
 inline int lfoAudioSource(const ParamLfo& lfo) {
   if (lfo.listen == 1 || lfo.listen == 2) return lfo.listen;
   return lfoAudioAutoHearsInput().load(std::memory_order_relaxed) ? 2 : 1;
+}
+
+// A random 0-1 from a whole number: the same number always gives the same
+// value (Steps, Wander, Stutter, Chaos), so a show repeats in rehearsal.
+inline double lfoHash01(std::uint64_t n) {
+  std::uint64_t h = n * 6364136223846793005ull + 1442695040888963407ull;
+  h ^= h >> 33; h *= 0xff51afd7ed558ccdull; h ^= h >> 33;
+  return static_cast<double>(h >> 11) / static_cast<double>(1ull << 53);
 }
 
 inline double lfoUnitValueRaw(const ParamLfo& lfo, double seconds, double beats01,
@@ -1570,6 +1623,98 @@ inline double lfoUnitValueRaw(const ParamLfo& lfo, double seconds, double beats0
       const double a = static_cast<double>(lfo.curve[static_cast<std::size_t>(i0)]);
       const double b = static_cast<double>(lfo.curve[static_cast<std::size_t>(i1)]);
       return std::clamp(a + (b - a) * frac, 0.0, 1.0);
+    }
+    case LfoShape::Wander: {
+      // Glides from one held random value to the next: Steps, smoothed.
+      const double k = std::floor(lfo.beatSync ? beats01 / std::max(0.25, static_cast<double>(lfo.beats))
+                                               : seconds * std::max(0.001, static_cast<double>(lfo.rateHz)));
+      const double a = lfoHash01(static_cast<std::uint64_t>(static_cast<std::int64_t>(k)));
+      const double b = lfoHash01(static_cast<std::uint64_t>(static_cast<std::int64_t>(k) + 1));
+      const double e = phase * phase * (3.0 - 2.0 * phase);
+      return a + (b - a) * e;
+    }
+    case LfoShape::Pulse: {
+      const double a = std::clamp(static_cast<double>(lfo.amount), 0.0, 1.0);
+      const double width = 0.02 + 0.96 * a * a;   // the middle: on a quarter of the cycle
+      return phase < width ? 1.0 : 0.0;
+    }
+    case LfoShape::Bounce:
+      return std::sin(phase * 3.141592653589793);
+    case LfoShape::Spring: {
+      // Jumps to 1 and rings round it, then jumps again next cycle. Scaled so
+      // the first overshoot just reaches the top.
+      const double a = std::clamp(static_cast<double>(lfo.amount), 0.0, 1.0);
+      const double w = 10.0 + 30.0 * a, damp = 9.0 - 6.0 * a;
+      const double v = 1.0 - std::exp(-damp * phase) * std::cos(w * phase);
+      const double peak = 1.0 + std::exp(-damp * 3.141592653589793 / w);
+      return std::clamp(v / peak, 0.0, 1.0);
+    }
+    case LfoShape::Heartbeat: {
+      auto beat = [&](double at, double width) { const double d = phase - at; return std::exp(-(d * d) / width); };
+      return std::min(1.0, beat(0.12, 0.0018) + 0.7 * beat(0.30, 0.0025));
+    }
+    case LfoShape::Breathe: {
+      auto ease = [](double x) { return x * x * (3.0 - 2.0 * x); };
+      return phase < 0.35 ? ease(phase / 0.35) : phase < 0.5 ? 1.0
+           : phase < 0.85 ? 1.0 - ease((phase - 0.5) / 0.35) : 0.0;
+    }
+    case LfoShape::Stairs: {
+      const int n = lfoStairSteps(lfo.amount);
+      return std::floor(phase * n) / static_cast<double>(n - 1);
+    }
+    case LfoShape::Rise:
+      return (std::exp(3.0 * phase) - 1.0) / (std::exp(3.0) - 1.0);
+    case LfoShape::Fall:
+      return (std::exp(-4.0 * phase) - std::exp(-4.0)) / (1.0 - std::exp(-4.0));
+    case LfoShape::Stutter: {
+      // Sixteen slots a cycle, each on or off by a hash: amount is how many are on.
+      const double k = std::floor((lfo.beatSync ? beats01 / std::max(0.25, static_cast<double>(lfo.beats))
+                                                : seconds * std::max(0.001, static_cast<double>(lfo.rateHz))) * 16.0);
+      const double on = 0.1 + 0.8 * std::clamp(static_cast<double>(lfo.amount), 0.0, 1.0);
+      return lfoHash01(static_cast<std::uint64_t>(static_cast<std::int64_t>(k)) ^ 0x9e3779b97f4a7c15ull) < on ? 1.0 : 0.0;
+    }
+    case LfoShape::Chaos: {
+      // The logistic map at the edge of order (r = 3.8285: long calm
+      // stretches broken by wild bursts), one step a cycle, glided between.
+      // Restarted from a hashed seed every 64 steps, so a value never takes
+      // more than 64 iterations to find and the same moment always gives
+      // the same number.
+      const double c = lfo.beatSync ? beats01 / std::max(0.25, static_cast<double>(lfo.beats))
+                                    : seconds * std::max(0.001, static_cast<double>(lfo.rateHz));
+      const std::int64_t k = static_cast<std::int64_t>(std::floor(c));
+      auto at = [](std::int64_t step) {
+        const std::int64_t block = step >= 0 ? step / 64 : (step - 63) / 64;
+        double x = 0.2 + 0.6 * lfoHash01(static_cast<std::uint64_t>(block) * 2654435761ull + 17ull);
+        for (std::int64_t i = block * 64; i < step; ++i) x = 3.8285 * x * (1.0 - x);
+        return x;
+      };
+      const double a = at(k), b = at(k + 1);
+      const double e = phase * phase * (3.0 - 2.0 * phase);
+      return std::clamp(a + (b - a) * e, 0.0, 1.0);
+    }
+    case LfoShape::Once:
+      // One swell in the first 40% of the cycle, then still: once a bar on
+      // the tempo lock, or once in a long cycle.
+      return phase < 0.4 ? std::sin(phase / 0.4 * 3.141592653589793) : 0.0;
+    case LfoShape::Clock: {
+      // The time of day on this computer: a second hand, a minute hand or
+      // an hour hand (a 12-hour face). Rate and tempo do not apply.
+      const auto now = std::chrono::system_clock::now();
+      const std::time_t tt = std::chrono::system_clock::to_time_t(now);
+      std::tm local {};
+#ifdef _WIN32
+      localtime_s(&local, &tt);
+#else
+      localtime_r(&tt, &local);
+#endif
+      const double ms = static_cast<double>(std::chrono::duration_cast<std::chrono::milliseconds>(
+                          now.time_since_epoch()).count() % 1000) / 1000.0;
+      const double sec = local.tm_sec + ms;
+      switch (lfoClockHand(lfo.amount)) {
+        case 0: return sec / 60.0;
+        case 1: return (local.tm_min + sec / 60.0) / 60.0;
+        default: return ((local.tm_hour % 12) + local.tm_min / 60.0 + sec / 3600.0) / 12.0;
+      }
     }
     case LfoShape::Sine:
     default:

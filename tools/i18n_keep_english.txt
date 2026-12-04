@@ -2324,3 +2324,57 @@ tr	Zzz...
 zh-Hans	Zzz...
 zh-Hant	Zzz...
 zu	Zzz...
+ar	MIDI: CC
+bg	MIDI: CC
+ckb	MIDI: CC
+da	MIDI: CC
+da	MIDI: aftertouch
+de	Chaos
+de	MIDI: CC
+el	MIDI: CC
+es-CU	MIDI: CC
+es-CU	MIDI: aftertouch
+es	MIDI: CC
+es	MIDI: aftertouch
+fa	MIDI: CC
+fi	MIDI: CC
+fr	Chaos
+fr	Triangle
+gd	MIDI: CC
+gd	MIDI: aftertouch
+haw	MIDI: CC
+hi	MIDI: CC
+is	MIDI: CC
+it	MIDI: CC
+it	MIDI: aftertouch
+ja	MIDI: CC
+kab	MIDI: CC
+kab	MIDI: aftertouch
+kmr	MIDI: CC
+kmr	MIDI: aftertouch
+ko	MIDI: CC
+lo	MIDI: CC
+lum	MIDI: CC
+nl	Chaos
+nl	MIDI: CC
+nl	MIDI: aftertouch
+lt	MIDI: CC
+lt	MIDI: aftertouch
+pap-AW	MIDI: CC
+pap-AW	MIDI: aftertouch
+pl	Chaos
+pl	MIDI: CC
+pl	MIDI: aftertouch
+pt-BR	MIDI: CC
+pt-BR	MIDI: aftertouch
+ru	MIDI: CC
+ru	MIDI: aftertouch
+tr	MIDI: CC
+tr	MIDI: aftertouch
+uk	MIDI: CC
+uk	MIDI: aftertouch
+vi	MIDI: CC
+zgh	MIDI: CC
+zh-Hans	MIDI: CC
+zh-Hant	MIDI: CC
+zu	MIDI: CC

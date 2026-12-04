@@ -5895,3 +5895,19 @@ GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT noma LEFT
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: ukujikeleza kuphela okungajika
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: leyo pharamitha ayiyona i-engeli
 Turn the whole field round its centre. SPIN on its ~ turns it round and round	Jika inkundla yonke ngasemaphakathi ayo. U-~ ku-JIKA uyizungezisa njalonjalo
+LOW	PHANSI
+HIGH	PHEZULU
+Drawn	Okudwetshiwe
+Stairs	Izitebhisi
+Breathe	Phefumula
+Stutter	Ukungingiza
+Heartbeat	Ukushaya kwenhliziyo
+hour hand	isikhombi sehora
+{1} steps	izinyathelo ezingu-{1}
+minute hand	isikhombi semizuzu
+second hand	isikhombi semizuzwana
+springy {1}%	ukunwebeka {1}%
+MIDI: velocity	MIDI: amandla okushaya
+MIDI: aftertouch	MIDI: ingcindezi yangemuva
+on {1}% of the time	kuvuliwe {1}% wesikhathi
+on for {1}% of each cycle	kuvuliwe {1}% womjikelezo ngamunye

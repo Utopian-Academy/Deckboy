@@ -4593,13 +4593,12 @@ class App {
     SDL_Rect shapeBtn {x0, rowY, cellW, ix.rowH};
     drawUIPanel(shapeBtn, pal.tile, pal.deep, pal.mid);
     drawCenteredTextSafe(controlRenderer_, fontSmall_, shapeBtn,
-                         deckboy::effects::lfoShapeToken(lfo.shape), pal.fg);
+                         ellipsizeToPixelWidth(fontSmall_, deckboy::core::i18n::translate(lfoShapeMenuLabel(lfo.shape)),
+                                               shapeBtn.w - 8), pal.fg);
     quickButtons_.push_back({shapeBtn, QuickAction::EffectLfoShape,
-                             "sine, triangle, saw, ramp, square, sample (one random value per "
-                             "cycle, held), drawn, audio: the sound's level, its pitch, or its "
-                             "low, mid or high band (bass, voices, cymbals), motion: how much a "
-                             "camera sees moving, and where (motion x, motion y), or MIDI: the "
-                             "last key's pitch, how hard it was played, a CC, or aftertouch", packed});
+                             "Pick its shape: a wave (sine, saw, pulse, bounce, spring, heartbeat, "
+                             "wander, chaos...), a clock, a curve you draw, or something to follow: "
+                             "the sound, a camera's motion, MIDI or the phone", packed});
 
     // Rate, and whether it is free-running or locked to the tempo. The tap
     // tempo already exists for VJ mode; an LFO that could not use it would be
@@ -4621,6 +4620,8 @@ class App {
       if (lfo.shape == deckboy::effects::LfoShape::MidiCc) rate << "CC " << lfo.midiNumber;
       else if (lfo.midiChannel <= 0) rate << "any channel";
       else rate << "channel " << lfo.midiChannel;
+    } else if (lfo.shape == deckboy::effects::LfoShape::Clock) {
+      rate << "time of day";   // a clock hand has no rate
     } else if (lfo.beatSync) {
       rate << std::fixed << std::setprecision(lfo.beats < 1.0f ? 2 : 0)
            << lfo.beats << (lfo.beats == 1.0f ? " beat" : " beats");
@@ -4690,6 +4691,22 @@ class App {
         quickButtons_.push_back({rect, inc, "Keep it between a lowest and a highest point of its swing -- drag to scrub", packed});
         valueScrubZones_.push_back({rect, dec, inc, QuickAction::ToggleLoop, false, packed});
       }
+      rowY += ix.rowStep;
+    }
+
+    // The setting five shapes have (a pulse's width, how springy, how many
+    // stairs, how often a stutter cuts, which clock hand), under the limits.
+    if (deckboy::effects::lfoShapeUsesAmount(lfo.shape)) {
+      const SDL_Rect amountBtn {x0, rowY, w, std::max(16, ix.rowH - 6)};
+      drawUIPanel(amountBtn, pal.tile, pal.deep, pal.mid);
+      drawCenteredTextSafe(controlRenderer_, fontSmall_, amountBtn,
+                           ellipsizeToPixelWidth(fontSmall_, lfoAmountLabel(lfo), amountBtn.w - 8), pal.fg);
+      quickButtons_.push_back({amountBtn, QuickAction::EffectLfoAmountInc,
+                               lfo.shape == deckboy::effects::LfoShape::Clock
+                                 ? "Which hand it follows: seconds, minutes or hours"
+                                 : "The shape's own setting -- drag to scrub", packed});
+      valueScrubZones_.push_back({amountBtn, QuickAction::EffectLfoAmountDec, QuickAction::EffectLfoAmountInc,
+                                  QuickAction::ToggleLoop, false, packed});
       rowY += ix.rowStep;
     }
 

@@ -564,6 +564,8 @@
       case QuickAction::EffectLfoSync:      effectLfoToggleSync(param); return;
       case QuickAction::EffectLfoSpinRight: effectLfoSpin(param, true); return;
       case QuickAction::EffectLfoSpinLeft:  effectLfoSpin(param, false); return;
+      case QuickAction::EffectLfoAmountDec: effectLfoNudgeAmount(param, -1); return;
+      case QuickAction::EffectLfoAmountInc: effectLfoNudgeAmount(param, +1); return;
       case QuickAction::EffectChladniListen: effectChladniListen(param); return;
       // The pad draws on press and on drag, both handled in the input layer
       // where the pointer position is known. A plain click on it has already

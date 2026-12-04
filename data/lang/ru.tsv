@@ -5910,3 +5910,18 @@ GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT или LEFT
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: вращать можно только поворот
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: этот параметр не угол
 Turn the whole field round its centre. SPIN on its ~ turns it round and round	Повернуть всё поле вокруг центра. ~ на ВРАЩЕНИИ крутит его снова и снова
+LOW	НИЗКИЙ
+HIGH	ВЫСОКИЙ
+Drawn	Рисованная
+Stairs	Лесенка
+Breathe	Дыхание
+Stutter	Заикание
+Heartbeat	Сердцебиение
+hour hand	часовая стрелка
+{1} steps	шаги: {1}
+minute hand	минутная стрелка
+second hand	секундная стрелка
+springy {1}%	упругость {1}%
+MIDI: velocity	MIDI: велосити
+on {1}% of the time	включено {1}% времени
+on for {1}% of each cycle	включено {1}% каждого цикла

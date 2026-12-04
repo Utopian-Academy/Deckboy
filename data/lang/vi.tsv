@@ -5889,3 +5889,19 @@ GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT hoặc LEFT
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: chỉ xoay mới quay được
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: tham số đó không phải góc
 Turn the whole field round its centre. SPIN on its ~ turns it round and round	Xoay toàn bộ trường quanh điểm giữa. ~ trên QUAY làm nó quay vòng liên tục
+LOW	THẤP
+HIGH	CAO
+Drawn	Vẽ tay
+Stairs	Bậc thang
+Breathe	Thở
+Stutter	Giật cục
+Heartbeat	Nhịp tim
+hour hand	kim giờ
+{1} steps	{1} bước
+minute hand	kim phút
+second hand	kim giây
+springy {1}%	độ nảy {1}%
+MIDI: velocity	MIDI: lực đánh
+MIDI: aftertouch	MIDI: lực nhấn giữ
+on {1}% of the time	bật {1}% thời gian
+on for {1}% of each cycle	bật {1}% mỗi chu kỳ

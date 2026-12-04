@@ -5920,3 +5920,19 @@ GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT ⵏⵖ LEFT
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: ⵜⵓⵣⵣⵢⴰ ⴽⴰⵏ ⴰⵢ ⵉⵜⵜⵣⵣⵉⵏ
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: ⴰⵎⵙⴽⵉⵍ ⴰⵏⵏ ⵓⵔ ⵉⴳⵉ ⵜⵉⵖⵎⵔⵜ
 Turn the whole field round its centre. SPIN on its ~ turns it round and round	ⵣⵣⵉ ⵉⴳⵔ ⴰⴽⴽ ⵖ ⵓⵍⵓⵎⵎⴰⵙ ⵏⵏⵙ. ~ ⴼ ⵣⵣⵉ ⴰⵔ ⵜ ⵉⵙⵙⵓⵜⵜⵍ ⵜⵉⴽⴽⴰⵍ ⴷ ⵜⵉⴽⴽⴰⵍ
+LOW	ⴰⴷⴷⴰⵢ
+HIGH	ⴰⴼⵍⵍⴰⵢ
+Drawn	ⵉⵜⵜⵓⵙⵓⵏⵖⵏ
+Stairs	ⵜⵉⵙⵙⵓⵢⴰ
+Breathe	ⵙⵓⵏⴼⵓ
+Stutter	ⵜⴰⵎⵓⵖⵎⵓⵖⵜ
+Heartbeat	ⴰⴹⴱⵙⵉ ⵏ ⵓⵍ
+hour hand	ⵜⴰⵙⵎⴽⵜ ⵏ ⵜⵙⵔⴰⴳⵜ
+{1} steps	{1} ⵉⵙⵓⵔⵉⴼⵏ
+minute hand	ⵜⴰⵙⵎⴽⵜ ⵏ ⵜⵓⵙⴷⵉⴷⵜ
+second hand	ⵜⴰⵙⵎⴽⵜ ⵏ ⵜⵙⵉⵏⵜ
+springy {1}%	ⴰⵏⵇⵇⵣ {1}%
+MIDI: velocity	MIDI: ⵜⴰⵣⵣⵍⴰ
+MIDI: aftertouch	MIDI: ⴰⴹⵖⴰⵟ ⴷⴼⴼⵉⵔ
+on {1}% of the time	ⵉⵔⵎⴷ {1}% ⵏ ⵓⴽⵓⴷ
+on for {1}% of each cycle	ⵉⵔⵎⴷ {1}% ⵖ ⴽⵓ ⵜⵓⵣⵣⵉⵜ

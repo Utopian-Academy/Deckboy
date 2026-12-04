@@ -5868,3 +5868,18 @@ GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: DERECHA o IZQUIERDA
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: solo la rotación gira
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: ese parámetro no es un ángulo
 Turn the whole field round its centre. SPIN on its ~ turns it round and round	Gira todo el campo sobre su centro. GIRO con su ~ lo hace girar una y otra vez
+LOW	BAJO
+HIGH	ALTO
+Drawn	A mano
+Stairs	Escalera
+Breathe	Respirar
+Stutter	Tartamudeo
+Heartbeat	Latido
+hour hand	horario
+{1} steps	{1} pasos
+minute hand	minutero
+second hand	segundero
+springy {1}%	elástico {1}%
+MIDI: velocity	MIDI: velocidad
+on {1}% of the time	activo el {1}% del tiempo
+on for {1}% of each cycle	activo el {1}% de cada ciclo

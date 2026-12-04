@@ -5901,3 +5901,18 @@ GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT an LEFT
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: tenê zivirîn dizivire
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: ew parametre ne goşe ye
 Turn the whole field round its centre. SPIN on its ~ turns it round and round	Qadê tevahî li dora navenda wê bizivirîne. ZIVIRÎN li ser ~ ya wê, wê bê rawestan dizivirîne
+LOW	NIZM
+HIGH	BILIND
+Drawn	Xêzkirî
+Stairs	Pêlekan
+Breathe	Nefes
+Stutter	Kekeleşîn
+Heartbeat	Lêdana dil
+hour hand	mîla saetê
+{1} steps	{1} gav
+minute hand	mîla deqîqeyê
+second hand	mîla çirkeyê
+springy {1}%	lastîkî {1}%
+MIDI: velocity	MIDI: lez
+on {1}% of the time	{1}% ji demê çalak
+on for {1}% of each cycle	{1}% ji her dewrê çalak
