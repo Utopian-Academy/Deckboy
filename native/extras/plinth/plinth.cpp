@@ -569,6 +569,18 @@ const Pt& p = poly[i]; const Pt& q = poly[(i + 1) % poly.size()];
 segment(c, c.X(p.x), c.Y(p.y), c.X(q.x), c.Y(q.y), t, col, a, dash, zap);
 }
 }
+void discGlow(Canvas& c, double cx, double cy, double r, Rgb col, double a) {
+if (a <= 0.002 || r < 1) return;
+const int y0 = std::max(0, static_cast<int>(cy - r)), y1 = std::min(c.h - 1, static_cast<int>(cy + r));
+for (int y = y0; y <= y1; ++y) {
+const double dy = y - cy, half = std::sqrt(std::max(0.0, r * r - dy * dy));
+for (int x = std::max(0, static_cast<int>(cx - half)); x <= std::min(c.w - 1, static_cast<int>(cx + half)); ++x) {
+const double d = std::hypot(x - cx, dy) / r;
+const double w = (0.35 + 0.65 * d * d) * std::min(1.0, (1.0 - d) * 8.0);
+c.blend(x, y, col.r, col.g, col.b, a * w);
+}
+}
+}
 void ring(Canvas& c, double cx, double cy, double r, double t, Rgb col, double a, double glow,
 int segments = 0, double rot = 0, double duty = 0.5) {
 const double reach = t / 2 + 0.7 + (glow > 0 ? glow * 1.5 : 0.0);
@@ -1798,14 +1810,22 @@ text(c, o.kind, cx, clearOfEdges(o.kind, cx, ly + c.s * 0.9, ly - c.s * 0.9, cel
 continue;
 }
 if (zbc) {
-ring(c, cx, cy, r, line * 2.2, c1, 1.0, 0, 8, ts * 0.15, 0.5);
-ring(c, cx, cy, r, line * 2.2, c2, 1.0, 0, 8, ts * 0.15 + 3.141592653589793 / 8, 0.5);
+const double flick = std::floor(ts * 2.5 + noise(i * 3.0, ts * 1.5) * 1.5);
+const double swap = std::fmod(flick, 2.0) * 3.141592653589793 / 8;
+ring(c, cx, cy, r, line * 2.2, c1, 1.0, 0, 8, ts * 0.15 + swap, 0.5);
+ring(c, cx, cy, r, line * 2.2, c2, 1.0, 0, 8, ts * 0.15 + 3.141592653589793 / 8 + swap, 0.5);
+const bool first = std::fmod(flick, 2.0) < 1.0;
+discGlow(c, cx, cy, r, first ? c1 : c2, 0.16 + 0.08 * noise(i * 5.0, ts * 4.0));
 const bool above = o.p.y + o.range + o.zbg + 3.5 > zaq.h;
 const double up = cy - r - c.s * 0.9, down = cy + r + c.s * 0.9;
 const double ty = clearOfEdges(S(241), cx, above ? up : down, above ? down : up, cell * 0.6);
 plate(c, S(241), cx, ty, cell * 0.6, 0.8);
 text(c, S(241), cx, ty, cell * 0.6, white, 0.95);
 } else {
+if (o.owner) {
+const double breathe = 0.5 + 0.5 * std::sin(ts * 1.6 + i * 1.3);
+discGlow(c, cx, cy, r, col, 0.14 + 0.14 * breathe);
+}
 ring(c, cx, cy, r, line * (lit ? 1.6 : 1.2), col, o.owner || lit ? 1.0 : 0.7, o.owner || lit ? c.s * 0.6 * pulse : 0);
 }
 if (o.zbg > 0) ring(c, cx, cy, o.zbg * c.s, line, white, 0.9, 0);
@@ -1824,6 +1844,10 @@ const double since = std::chrono::duration<double>(now - o.changed).count();
 if (o.changed != Clock::time_point {} && since < 1.5) {
 const double k = since / 1.5;
 ring(c, cx, cy, r + c.s * 4.0 * k, line * 2.0, zbc ? c2 : col, 0.8 * (1 - k), c.s * 0.4);
+}
+if (o.changed != Clock::time_point {} && since < 1.6 && o.owner) {
+const double k = std::min(1.0, since / 1.2), fadeOut = since > 1.2 ? 1.0 - (since - 1.2) / 0.4 : 1.0;
+ring(c, cx, cy, r, line * 3.5, zbc ? c1 : col, 0.95 * fadeOut, c.s * 0.35, 1, -1.5707963267948966, k);
 }
 text(c, o.label, cx, clearOfEdges(o.label, cx, cy, cy, cell * 1.3), cell * 1.3, col, 1.0);
 if (zba.showLabels && !o.kind.empty()) {
