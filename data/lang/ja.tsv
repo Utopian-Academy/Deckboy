@@ -5904,3 +5904,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	�
 Click to open the matrix, starting from exactly this routing	クリックでマトリクスを開く。このルーティングから正確に開始
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: 電話操作はオフです
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: ページのパス、文字、数字と / . - _
+spinning left	左に回転中
+spinning right	右に回転中
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: RIGHT または LEFT
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT または LEFT
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN: スピンできるのは回転のみです
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: そのパラメーターは角度ではありません

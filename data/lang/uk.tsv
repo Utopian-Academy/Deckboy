@@ -5903,3 +5903,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	�
 Click to open the matrix, starting from exactly this routing	Клацніть, щоб відкрити матрицю, починаючи прямо з цієї маршрутизації
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: керування з телефона вимкнено
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: шлях до сторінки, літери, цифри та / . - _
+spinning left	обертається вліво
+spinning right	обертається вправо
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: RIGHT або LEFT
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT або LEFT
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN: обертати можна лише обертання
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: цей параметр не є кутом

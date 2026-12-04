@@ -4676,6 +4676,41 @@
       expect(!back[kGeoLfoOffsetX].on && !back[kGeoLfoScaleY].on,
              "and the ones left off stay off");
     }
+    {
+      // SPIN (James 2026-12-04): an oscillator on an ANGLE wraps round, so a
+      // saw at full depth turns it for ever. Sampled finely across several
+      // cycles from an off-centre setting, no step may be bigger than the
+      // saw's own movement -- measured on the circle, where 0 and 1 meet.
+      using deckboy::effects::LfoShape;
+      deckboy::effects::CueEffect fx;
+      fx.kind = deckboy::effects::CueEffectKind::Kaleidoscope;
+      fx.paramB = 0.8f;
+      fx.lfo[1].on = true;
+      fx.lfo[1].shape = LfoShape::Saw;
+      fx.lfo[1].rateHz = 1.0f;
+      fx.lfo[1].depth = 1.0f;
+      std::vector<deckboy::effects::CueEffect> out;
+      double worst = 0.0, travelled = 0.0, last = -1.0;
+      for (int i = 0; i <= 3000; ++i) {
+        const double t = i * 0.001;   // 3 cycles, 1 ms apart
+        deckboy::effects::modulateCueEffectStack({fx}, t, 0.0, out);
+        const double v = out[0].paramB;
+        if (last >= 0.0) {
+          double d = std::fabs(v - last);
+          d = std::min(d, 1.0 - d);
+          worst = std::max(worst, d);
+          travelled += d;
+        }
+        last = v;
+      }
+      expect(worst < 0.003, "a spinning angle never jumps (largest step " + std::to_string(worst) + ")");
+      expect(std::fabs(travelled - 3.0) < 0.02, "and turns once a cycle (" + std::to_string(travelled) + " turns in 3)");
+      // A parameter that is not an angle still stops at its ends.
+      fx.kind = deckboy::effects::CueEffectKind::Blur;
+      deckboy::effects::modulateCueEffectStack({fx}, 0.95, 0.0, out);
+      expect(out[0].paramB >= 0.0f && out[0].paramB <= 1.0f && out[0].paramB > 0.99f,
+             "a parameter that is not an angle still holds at its top");
+    }
 
 
     // ── STANDARD MIDI FILE PARSING ──────────────────────────────────────

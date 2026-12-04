@@ -5860,3 +5860,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	S
 Click to open the matrix, starting from exactly this routing	Clicca per aprire la matrice, partendo proprio da questo instradamento
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: il controllo da telefono è spento
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: un percorso pagina, lettere, cifre e / . - _
+spinning left	rotante a sinistra
+spinning right	rotante a destra
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: RIGHT o LEFT
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT o LEFT
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN: solo la rotazione può ruotare
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: quel parametro non è un angolo

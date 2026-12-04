@@ -5864,3 +5864,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	E
 Click to open the matrix, starting from exactly this routing	Kaomi e wehe i ka matrix, e hoʻomaka ana mai kēia ala pololei
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: ua pio ke kāohi kelepona
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: he ala ʻaoʻao, nā hua palapala, nā huahelu a me / . - _
+spinning left	ke wili nei i ka hema
+spinning right	ke wili nei i ka ʻākau
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: RIGHT a i ʻole LEFT
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT a i ʻole LEFT
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN: ʻo ka huli wale nō ka mea wili
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: ʻaʻole he huina kēlā ʻāpana

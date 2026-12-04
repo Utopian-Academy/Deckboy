@@ -5893,3 +5893,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	�
 Click to open the matrix, starting from exactly this routing	Κλικ για άνοιγμα της μήτρας, ακριβώς από αυτή τη δρομολόγηση
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: ο έλεγχος από τηλέφωνο είναι ανενεργός
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: διαδρομή σελίδας, γράμματα, ψηφία και / . - _
+spinning left	περιστρεφόμενο αριστερά
+spinning right	περιστρεφόμενο δεξιά
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: ΔΕΞΙΑ ή ΑΡΙΣΤΕΡΑ
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: ΔΕΞΙΑ ή ΑΡΙΣΤΕΡΑ
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN: μόνο η περιστροφή περιστρέφεται
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: αυτή η παράμετρος δεν είναι γωνία

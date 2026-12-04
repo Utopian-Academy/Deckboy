@@ -572,6 +572,12 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_colour_fill.py --exe ./build/Deckboy
 
+      # SPIN: GEOLFO ROTATION SPIN and FX LFO <n> <slot> SPIN on an angle,
+      # and the refusals (not an angle, a way that is not RIGHT or LEFT).
+      - name: Spin on an angle
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_lfo_spin.py --exe ./build/Deckboy
+
       # A still of a video's frame: the frame number read back out of the PNG
       # (in point, playhead, the right-click menu, a reversed cue).
       - name: A still of a video's frame
@@ -1898,6 +1904,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "fades on effect knobs failed" }
           python tools/check_colour_fill.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "the Colour cue failed" }
+          python tools/check_lfo_spin.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "spin on an angle failed" }
           python tools/check_still_frame.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "a still of a video's frame failed" }
           python tools/check_spoken_countdown.py --exe build\Release\Deckboy.exe

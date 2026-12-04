@@ -5901,3 +5901,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	�
 Click to open the matrix, starting from exactly this routing	کلیک بکە بۆ کردنەوەی ماتریکس، ڕاست لەم ئاڕاستەکردنەوە دەست پێ دەکات
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: کۆنترۆڵی تەلەفۆن کوژاوە
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: ڕێڕەوی پەڕە، پیت و ژمارە و / . - _
+spinning left	سووڕاو بۆ چەپ
+spinning right	سووڕاو بۆ ڕاست
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: ڕاست یان چەپ
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: ڕاست یان چەپ
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN: تەنها سووڕان دەسووڕێت
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: ئەو پارامیتەرە گۆشە نییە

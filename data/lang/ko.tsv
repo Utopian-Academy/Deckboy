@@ -5902,3 +5902,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	�
 Click to open the matrix, starting from exactly this routing	클릭하여 매트릭스 열기, 바로 이 라우팅에서 시작
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: 휴대폰 제어 꺼짐
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: 페이지 경로, 문자, 숫자 및 / . - _
+spinning left	왼쪽으로 회전 중
+spinning right	오른쪽으로 회전 중
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: RIGHT 또는 LEFT
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT 또는 LEFT
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN: 회전만 스핀할 수 있음
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: 해당 매개변수는 각도가 아님

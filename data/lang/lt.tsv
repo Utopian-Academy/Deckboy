@@ -4996,3 +4996,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	P
 Click to open the matrix, starting from exactly this routing	Spustelėkite, kad atvertumėte matricą, pradedant būtent nuo šio maršruto
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: valdymas telefonu išjungtas
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: puslapio kelias, raidės, skaitmenys ir / . - _
+spinning left	sukasi į kairę
+spinning right	sukasi į dešinę
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: RIGHT arba LEFT
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT arba LEFT
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN: sukasi tik sukimas
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: šis parametras nėra kampas

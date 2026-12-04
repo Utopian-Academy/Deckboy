@@ -4250,7 +4250,9 @@ enum class QuickAction {
   CueGroupModeCycle, CueSectionGroupToggle,
   CueGroupLayoutCycle,
   // A TIMELINE group's editor: a bar (param = its cue), its start's steppers.
-  CueGroupTimelineBar, CueGroupStartDec, CueGroupStartInc, CueGroupStartEdit
+  CueGroupTimelineBar, CueGroupStartDec, CueGroupStartInc, CueGroupStartEdit,
+  // SPIN RIGHT / LEFT under an oscillator on an angle (appended).
+  EffectLfoSpinRight, EffectLfoSpinLeft
 };
 
 // ---------------------------------------------------------------------------

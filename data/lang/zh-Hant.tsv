@@ -5898,3 +5898,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	�
 Click to open the matrix, starting from exactly this routing	點選開啟矩陣，完全依此路由開始
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK：手機控制已關
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK：應為頁面路徑，可用字母、數字和 / . - _
+spinning left	向左旋轉中
+spinning right	向右旋轉中
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN：RIGHT 或 LEFT
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN：RIGHT 或 LEFT
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN：僅旋轉可自轉
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN：該參數不是角度

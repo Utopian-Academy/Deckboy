@@ -5885,3 +5885,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	F
 Click to open the matrix, starting from exactly this routing	Sit i ulday n tmatrist, bdu seg ubrid-agi s tidet
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: asefrek s tiliɣri yensa
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: abrid n tsebter, isekkilen, izwilen d / . - _
+spinning left	yettezzi ɣer zelmaḍ
+spinning right	yettezzi ɣer yeffus
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: RIGHT neɣ LEFT
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT neɣ LEFT
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN: d tuzzya kan i yettezzin
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: aɣewwar-nni mačči d tiɣmert

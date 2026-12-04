@@ -6270,7 +6270,22 @@
         }
         auto& lfo = cue->effects[static_cast<std::size_t>(index)].lfo[slot];
         const std::string what = toLower(parts[4]);
-        if (what == "on" || what == "off") {
+        if (what == "spin") {
+          // FX LFO <index> <slot> SPIN [RIGHT|LEFT]: round and round, on an
+          // angle only (a parameter with ends would jump back at the end).
+          if (slot >= 4 || !deckboy::effects::cueEffectParamIsTurn(
+                cue->effects[static_cast<std::size_t>(index)].kind, slot)) {
+            failRemoteCommand("FX LFO SPIN: that parameter is not an angle");
+            return;
+          }
+          const std::string way = parts.size() >= 6 ? toLower(parts[5]) : std::string("right");
+          if (way != "right" && way != "left") {
+            failRemoteCommand("FX LFO SPIN: RIGHT or LEFT");
+            return;
+          }
+          spinLfo(lfo, way == "right");
+          remoteCommandDetail_ = way == "right" ? "spinning right" : "spinning left";
+        } else if (what == "on" || what == "off") {
           lfo.on = (what == "on");
         } else if (what == "shape" && parts.size() >= 6) {
           const std::string want = toLower(parts[5]);
@@ -6556,6 +6571,7 @@
     if (command == "GEOLFO") {
       // GEOLFO                              -> which geometry is moving
       // GEOLFO <param> <on|off|shape|rate|depth|phase|sync|beats> [value]
+      // GEOLFO ROTATION SPIN [RIGHT|LEFT]
       //   params: X Y WIDTH HEIGHT ROTATION CROPLEFT CROPRIGHT CROPTOP CROPBOTTOM
       // On the selected cue, like every other geometry verb.
       static const std::pair<const char*, int> kParams[] = {
@@ -6599,6 +6615,19 @@
       if (slot < 0) {
         failRemoteCommand("GEOLFO: x, y, width, height, rotation, cropleft, "
                           "cropright, croptop or cropbottom");
+        return;
+      }
+      if (parts.size() > 2 && toUpper(parts[2]) == "SPIN") {
+        // GEOLFO ROTATION SPIN [RIGHT|LEFT]: a whole turn every cycle.
+        const std::string way = parts.size() > 3 ? toUpper(parts[3]) : std::string("RIGHT");
+        if (slot != kGeoLfoRotation || (way != "RIGHT" && way != "LEFT")) {
+          failRemoteCommand(slot != kGeoLfoRotation ? "GEOLFO SPIN: only rotation spins"
+                                                    : "GEOLFO SPIN: RIGHT or LEFT");
+          return;
+        }
+        spinLfo(cue->geometryLfo[static_cast<std::size_t>(slot)], way == "RIGHT");
+        markProjectDirty();
+        remoteCommandDetail_ = way == "RIGHT" ? "rotation spinning right" : "rotation spinning left";
         return;
       }
       if (setLfoFromRemote(cue->geometryLfo[static_cast<std::size_t>(slot)], parts, 2,

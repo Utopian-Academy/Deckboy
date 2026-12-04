@@ -5893,3 +5893,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	B
 Click to open the matrix, starting from exactly this routing	Matrisi doğrudan bu yönlendirmeden başlayarak açmak için tıkla
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: telefon kontrolü kapalı
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: bir sayfa yolu, harfler, rakamlar ve / . - _
+spinning left	sola dönen
+spinning right	sağa dönen
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: RIGHT veya LEFT
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT veya LEFT
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN: yalnızca döndürme döner
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: bu parametre bir açı değil

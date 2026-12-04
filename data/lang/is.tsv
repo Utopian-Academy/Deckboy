@@ -5894,3 +5894,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	V
 Click to open the matrix, starting from exactly this routing	Smelltu til að opna fylkið og byrja beint úr þessari beiningu
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: símastýring er af
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: síðuslóð, bókstafir, tölustafir og / . - _
+spinning left	snýst til vinstri
+spinning right	snýst til hægri
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: RIGHT eða LEFT
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT eða LEFT
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN: aðeins snúningur snýst
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: sú færibreyta er ekki horn

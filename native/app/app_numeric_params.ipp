@@ -519,6 +519,45 @@ deckboy::effects::ParamLfo* effectLfoAt(int packed) {
   return &(*stack)[index].lfo[slot];
 }
 
+// Is this oscillator on an ANGLE -- the picture's rotation, or an effect
+// parameter that spans a whole turn? Those get SPIN RIGHT / SPIN LEFT.
+bool effectLfoIsTurn(int packed) {
+  if (packed == kGeometryLfoPackBase + kGeoLfoRotation) return true;
+  if (packed >= kGeometryLfoPackBase || packed < 0) return false;
+  auto* stack = selectedEffectStack();
+  const int index = packed / 8;
+  const int slot = packed % 8;
+  return effectIndexValid(stack, index) && slot < 4 &&
+         deckboy::effects::cueEffectParamIsTurn((*stack)[static_cast<std::size_t>(index)].kind, slot);
+}
+
+// SPIN: a whole turn every cycle, round and round, as Pocket's SPIN does. A
+// saw (right) or ramp (left) at full depth over the full swing: its two ends
+// are the same angle, so it never jumps. Rate and tempo lock are kept.
+void effectLfoSpin(int packed, bool right) {
+  auto* lfo = effectLfoAt(packed);
+  if (!lfo || !effectLfoIsTurn(packed)) return;
+  spinLfo(*lfo, right);
+  triggerToast(right ? "spinning right" : "spinning left");
+  markProjectDirty();
+}
+
+static void spinLfo(deckboy::effects::ParamLfo& lfo, bool right) {
+  lfo.on = true;
+  lfo.shape = right ? deckboy::effects::LfoShape::Saw : deckboy::effects::LfoShape::Ramp;
+  lfo.depth = 1.0f;
+  lfo.lo = 0.0f;
+  lfo.hi = 1.0f;
+}
+
+// Whether the oscillator is spinning now, and which way (0 = not spinning).
+int effectLfoSpinning(const deckboy::effects::ParamLfo& lfo) {
+  if (!lfo.on || lfo.depth < 0.999f || lfo.lo > 0.0005f || lfo.hi < 0.9995f) return 0;
+  if (lfo.shape == deckboy::effects::LfoShape::Saw) return 1;
+  if (lfo.shape == deckboy::effects::LfoShape::Ramp) return -1;
+  return 0;
+}
+
 void effectLfoToggle(int packed) {
   if (auto* lfo = effectLfoAt(packed)) {
     lfo->on = !lfo->on;

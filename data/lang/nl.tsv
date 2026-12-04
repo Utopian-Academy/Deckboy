@@ -5825,3 +5825,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	K
 Click to open the matrix, starting from exactly this routing	Klik om de matrix te openen, direct uit deze routering
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: telefoonbediening staat uit
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: een paginapad, letters, cijfers en / . - _
+spinning left	linksom draaiend
+spinning right	rechtsom draaiend
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: RIGHT of LEFT
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT of LEFT
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN: alleen rotatie draait
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: die parameter is geen hoek

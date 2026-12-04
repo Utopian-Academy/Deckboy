@@ -5895,3 +5895,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	T
 Click to open the matrix, starting from exactly this routing	Briog gus am maitris fhosgladh, a' tòiseachadh bhon dearbh shlighe seo
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: tha smachd fòn dheth
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: slighe duilleige, litrichean, àireamhan is / . - _
+spinning left	a’ cuairteachadh gu clì
+spinning right	a’ cuairteachadh gu deas
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: DEAS no CLÌ
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: DEAS no CLÌ
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN: cha chuairtich ach an cuairteachadh
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: chan e ceàrn a th’ anns a’ pharamadair sin

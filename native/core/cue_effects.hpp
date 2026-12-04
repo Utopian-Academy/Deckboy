@@ -445,6 +445,25 @@ inline std::uint32_t hueColour(double hue01) {
   return (byte(r) << 16) | (byte(g) << 8) | byte(b);
 }
 
+// A parameter that is an ANGLE over a whole turn: 0 and 1 are the same
+// direction, so an oscillator on it wraps round instead of stopping at the
+// ends, and a saw at full depth turns it round and round without a jump
+// (James 2026-12-04: "a parameter like rotation to loop seamlessly"). Only
+// the ones measured to span exactly one turn (or, for a streak's direction,
+// half a turn, whose two ends draw the same line) are listed.
+inline bool cueEffectParamIsTurn(CueEffectKind kind, int which) {
+  switch (kind) {
+    case CueEffectKind::ChannelOffset: return which == 0;   // (A-0.5) * 2 pi
+    case CueEffectKind::Kaleidoscope:  return which == 1;   // B * 2 pi
+    case CueEffectKind::Colour:        return which == 0;   // hue turn, (A-0.5) * 2 pi
+    case CueEffectKind::Blur:          return which == 2;   // streak angle, C * pi
+    case CueEffectKind::Schlieren:     return which == 0;   // knife, A * 2 pi
+    case CueEffectKind::Relight:       return which == 1;   // light angle, B * 2 pi
+    case CueEffectKind::TimeCube:      return which == 0;   // yaw, (A-0.5) * 2 pi
+    default:                           return false;
+  }
+}
+
 inline const char* cueEffectParamLabel(CueEffectKind kind, int which) {
   // The fifth and sixth sliders exist only where an effect names them; the
   // chains below were written for four and some end in a catch-all.
@@ -1593,6 +1612,20 @@ inline float lfoApply(const ParamLfo& lfo, float base, double seconds,
   const double swing = (unit - 0.5) * 2.0 * static_cast<double>(lfo.depth);
   const double out = static_cast<double>(base) + swing * 0.5;
   return static_cast<float>(out < 0.0 ? 0.0 : (out > 1.0 ? 1.0 : out));
+}
+
+// lfoApply for an angle (cueEffectParamIsTurn): the same swing, wrapped round
+// into 0-1 instead of held at the ends, so it can turn for ever.
+inline float lfoApplyTurn(const ParamLfo& lfo, float base, double seconds,
+                          double beats01, double audio01 = 0.0) {
+  if (!lfo.on) {
+    return base;
+  }
+  const double unit = lfoUnitValue(lfo, seconds, beats01, audio01);
+  const double out = lfoShapeIsOneSided(lfo.shape)
+    ? static_cast<double>(base) + unit * static_cast<double>(lfo.depth)
+    : static_cast<double>(base) + (unit - 0.5) * static_cast<double>(lfo.depth);
+  return static_cast<float>(out - std::floor(out));
 }
 
 // THE SHOW'S LFO CLOCK, for the oscillators evaluated off the main thread.
@@ -7971,7 +8004,9 @@ inline bool modulateCueEffectStack(const std::vector<CueEffect>& stack,
     // In LFO order: A-D, the amount, then E and F.
     float* slots[7] = {&fx.paramA, &fx.paramB, &fx.paramC, &fx.paramD, &fx.amount, &fx.paramE, &fx.paramF};
     for (int i = 0; i < 7; ++i) {
-      *slots[i] = lfoApply(fx.lfo[i], *slots[i], seconds, beats01, audio01);
+      *slots[i] = i < 4 && cueEffectParamIsTurn(fx.kind, i)
+        ? lfoApplyTurn(fx.lfo[i], *slots[i], seconds, beats01, audio01)
+        : lfoApply(fx.lfo[i], *slots[i], seconds, beats01, audio01);
     }
   }
   return true;

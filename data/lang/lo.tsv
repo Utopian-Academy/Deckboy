@@ -5885,3 +5885,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	�
 Click to open the matrix, starting from exactly this routing	ຄລິກເພື່ອເປີດ matrix, ເລີ່ມຈາກເສັ້ນທາງນີ້ພໍດີ
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: ການຄວບຄຸມດ້ວຍໂທລະສັບ ປິດ
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: ທີ່ຢູ່ໜ້າ, ຕົວອັກສອນ, ຕົວເລກ ແລະ / . - _
+spinning left	ກຳລັງໝຸນຊ້າຍ
+spinning right	ກຳລັງໝຸນຂວາ
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: RIGHT ຫຼື LEFT
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT ຫຼື LEFT
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN: ມີແຕ່ການໝຸນທີ່ໝຸນໄດ້
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: ພາລາມິເຕີນັ້ນບໍ່ແມ່ນມຸມ

@@ -5882,3 +5882,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	C
 Click to open the matrix, starting from exactly this routing	Bấm để mở ma trận, bắt đầu trực tiếp từ định tuyến này
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: điều khiển bằng điện thoại tắt
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: cần đường dẫn trang, gồm chữ cái, chữ số và / . - _
+spinning left	đang quay sang trái
+spinning right	đang quay sang phải
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: RIGHT hoặc LEFT
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT hoặc LEFT
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN: chỉ xoay mới quay được
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: tham số đó không phải góc

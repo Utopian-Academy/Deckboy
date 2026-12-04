@@ -5915,3 +5915,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	P
 Click to open the matrix, starting from exactly this routing	Bati fesi kanareta, tiri kae dor nakae
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: hupa telefona vap
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: holapatadora, holkisaku, numaku so / . - _
+spinning left	korotiro dopa ran
+spinning right	korotiro dopa nov
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: RIGHT o LEFT
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT o LEFT
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN: korotira solo korotiri
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: ta setnuma va ranakora

@@ -4693,6 +4693,26 @@ class App {
       rowY += ix.rowStep;
     }
 
+    // SPIN RIGHT / SPIN LEFT on an angle (James 2026-12-04): round and round
+    // without a jump, one whole turn a cycle, as Pocket's rotation has.
+    if (effectLfoIsTurn(packed)) {
+      const int halfW = (w - gap) / 2;
+      const int spinning = effectLfoSpinning(lfo);
+      const SDL_Rect rightBtn {x0, rowY, halfW, std::max(16, ix.rowH - 6)};
+      const SDL_Rect leftBtn {x0 + halfW + gap, rowY, w - halfW - gap, rightBtn.h};
+      for (const auto& [rect, text, action, lit] :
+           {std::tuple {rightBtn, "SPIN RIGHT", QuickAction::EffectLfoSpinRight, spinning > 0},
+            std::tuple {leftBtn, "SPIN LEFT", QuickAction::EffectLfoSpinLeft, spinning < 0}}) {
+        drawUIPanel(rect, lit ? pal.dark : pal.tile, pal.deep, lit ? pal.light : pal.mid);
+        drawCenteredTextSafe(controlRenderer_, fontSmall_, rect,
+                             ellipsizeToPixelWidth(fontSmall_, text, rect.w - 8),
+                             lit ? pal.light : pal.fg);
+        quickButtons_.push_back({rect, action,
+                                 "Turn it all the way round, again and again, one turn a cycle, with no jump", packed});
+      }
+      rowY += ix.rowStep;
+    }
+
     // The tempo switch, its own narrow row, because it changes what the middle
     // cell above MEANS and that is worth its own control rather than a
     // modifier-click nobody would find. Not for Audio or Motion, which follow

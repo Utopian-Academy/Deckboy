@@ -5900,3 +5900,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	�
 Click to open the matrix, starting from exactly this routing	Щракни за отваряне на матрицата, започвайки точно от това маршрутизиране
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: управлението от телефон е изключено
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: път до страница, букви, цифри и / . - _
+spinning left	въртене наляво
+spinning right	въртене надясно
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: НАДЯСНО или НАЛЯВО
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: НАДЯСНО или НАЛЯВО
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN: само завъртането се върти
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: този параметър не е ъгъл

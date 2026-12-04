@@ -5906,3 +5906,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	�
 Click to open the matrix, starting from exactly this routing	मैट्रिक्स खोलने को क्लिक करें, ठीक इसी रूटिंग से शुरू
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: फ़ोन नियंत्रण बंद है
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: पृष्ठ पथ, अक्षर, अंक और / . - _
+spinning left	बाएँ घूमता
+spinning right	दाएँ घूमता
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: RIGHT या LEFT
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT या LEFT
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN: केवल घूर्णन घूमता है
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: वह पैरामीटर कोण नहीं है

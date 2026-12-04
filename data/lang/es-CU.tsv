@@ -5861,3 +5861,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	E
 Click to open the matrix, starting from exactly this routing	Clic para abrir la matriz, empezando exactamente desde este ruteo
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: el control por teléfono está apagado
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: una ruta de página, letras, dígitos y / . - _
+spinning left	girando a la izquierda
+spinning right	girando a la derecha
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: DERECHA o IZQUIERDA
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: DERECHA o IZQUIERDA
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN: solo la rotación gira
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: ese parámetro no es un ángulo

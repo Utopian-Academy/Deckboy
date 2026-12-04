@@ -5897,3 +5897,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	V
 Click to open the matrix, starting from exactly this routing	Avaa matriisi napsauttamalla, alkaen suoraan tästä reitityksestä
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: puhelinohjaus on pois päältä
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: sivun polku, kirjaimia, numeroita ja / . - _
+spinning left	pyörivä vasemmalle
+spinning right	pyörivä oikealle
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: OIKEA tai VASEN
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: OIKEA tai VASEN
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN: vain kierto pyörii
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: parametri ei ole kulma

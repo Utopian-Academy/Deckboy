@@ -5916,3 +5916,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	�
 Click to open the matrix, starting from exactly this routing	برای باز کردن ماتریس کلیک کنید، با شروع مستقیم از همین مسیر
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: کنترل با تلفن خاموش است
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: یک مسیر صفحه، حروف، ارقام و / . - _
+spinning left	چرخان به چپ
+spinning right	چرخان به راست
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: راست یا چپ
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: راست یا چپ
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN: فقط چرخش می‌چرخد
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: آن پارامتر زاویه نیست

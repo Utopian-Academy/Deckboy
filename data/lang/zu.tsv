@@ -5888,3 +5888,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	K
 Click to open the matrix, starting from exactly this routing	Chofoza ukuvula i-matrix, iqale kusukela kulo mzila ngqo
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: ukulawula ngefoni kuvaliwe
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: indlela yekhasi, izinhlamvu, izinombolo kanye no- / . - _
+spinning left	okujikelezayo kwesobunxele
+spinning right	okujikelezayo kwesokudla
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: RIGHT noma LEFT
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT noma LEFT
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN: ukujikeleza kuphela okungajika
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: leyo pharamitha ayiyona i-engeli

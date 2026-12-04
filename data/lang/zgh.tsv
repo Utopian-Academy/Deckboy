@@ -5913,3 +5913,9 @@ Choose a sound track, all mono tracks, or the selected track's source channels	�
 Click to open the matrix, starting from exactly this routing	ⵙⵉⵜ ⵉ ⵓⵕⵥⵎ ⵏ ⵜⵎⴰⵜⵔⵉⵙⵜ, ⵙ ⵓⴱⴷⵓ ⵣⵖ ⵓⴱⵔⵉⴷ ⴰⴷ ⵙ ⵏⵏⵉⵖ
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: ⴰⵟⵉⵍⵉⴼⵓⵏ ⴰⵏⴱⴱⴰⴹ ⵉⵅⵙⴰ
 PHONE PAIR LINK: a page path, letters, digits and / . - _	PHONE PAIR LINK: ⴰⴱⵔⵉⴷ ⵏ ⵜⵙⴱⵜⵔⵜ, ⵜⵉⵙⴽⴽⵉⵡⵉⵏ, ⵉⵣⵡⵉⵍⵏ ⴷ / . - _
+spinning left	ⵉⵜⵜⵣⵣⵉ ⵙ ⵓⵥⵍⵎⴰⴹ
+spinning right	ⵉⵜⵜⵣⵣⵉ ⵙ ⵓⴼⴰⵙⵙⵉ
+FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: RIGHT ⵏⵖ LEFT
+GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT ⵏⵖ LEFT
+GEOLFO SPIN: only rotation spins	GEOLFO SPIN: ⵜⵓⵣⵣⵢⴰ ⴽⴰⵏ ⴰⵢ ⵉⵜⵜⵣⵣⵉⵏ
+FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: ⴰⵎⵙⴽⵉⵍ ⴰⵏⵏ ⵓⵔ ⵉⴳⵉ ⵜⵉⵖⵎⵔⵜ
