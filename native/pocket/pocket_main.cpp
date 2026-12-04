@@ -4020,6 +4020,7 @@ class Pocket {
         ctx.pixelScale = scale;
         ctx.effectState = &fxState_;
         std::vector<deckboy::effects::CueEffect> modulated;
+        const deckboy::effects::LfoTakeScope onceFrom(c.id);
         const bool moving = deckboy::effects::modulateCueEffectStack(c.effects, ctx.seconds, ctx.seconds * 2.0, modulated,
                                                                      engine_->programAudioLevel01());
         deckboy::effects::applyCueEffectStack(f.pixels, moving ? modulated : c.effects, ctx);
@@ -9956,6 +9957,7 @@ class Pocket {
         ctx.pixelScale = scale;
         ctx.effectState = &state;
         std::vector<deckboy::effects::CueEffect> modulated;
+        const deckboy::effects::LfoTakeScope onceFrom(cue.id);
         const bool moving = deckboy::effects::modulateCueEffectStack(cue.effects, t, t * 2.0, modulated, audio);
         deckboy::effects::applyCueEffectStack(f.pixels, moving ? modulated : cue.effects, ctx);
       }
@@ -10006,6 +10008,7 @@ class Pocket {
     if (fxState_.size() < c.effects.size()) fxState_.resize(c.effects.size());
     ctx.effectState = &fxState_;
     std::vector<deckboy::effects::CueEffect> modulated;
+    const deckboy::effects::LfoTakeScope onceFrom(c.id);
     const bool moving = deckboy::effects::modulateCueEffectStack(c.effects, secs, secs * 2.0, modulated, engine_->programAudioLevel01());
     const Uint64 started = SDL_GetPerformanceCounter();
     SDL_Texture* t = deckboy::gpu::runGpuEffects(gpuFx_, 0, px, w, h, moving ? modulated : c.effects, ctx);
@@ -10073,6 +10076,7 @@ class Pocket {
     ctx.seconds = secs;
     ctx.effectState = &fxState_;
     std::vector<deckboy::effects::CueEffect> modulated;
+    const deckboy::effects::LfoTakeScope onceFrom(c.id);
     const bool moving = deckboy::effects::modulateCueEffectStack(c.effects, secs, secs * 2.0, modulated, engine_->programAudioLevel01());
     deckboy::effects::applyCueEffectStack(px, moving ? modulated : c.effects, ctx);
     // the time effects take, averaged over about a second (STATUS fx_ms=)

@@ -1567,6 +1567,7 @@
           const double previewAudio =
             (previewRuntime && previewRuntime->mediaEngine)
               ? previewRuntime->mediaEngine->programAudioLevel01() : 0.0;
+          const deckboy::effects::LfoTakeScope onceFrom(previewCue->id);
           const bool previewMoving = deckboy::effects::modulateCueEffectStack(
             previewCue->effects, lfoSeconds_, lfoBeats_, previewModulated,
             previewAudio);

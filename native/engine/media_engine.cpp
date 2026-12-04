@@ -216,6 +216,8 @@ void MediaEngine::stopAll() {
 // ---------------------------------------------------------------------------
 void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSeconds,
                            TransitionStyle transitionStyle, bool suppressFadeIn) {
+  // ONCE counts from here (deckboy::effects::noteLfoCueTaken).
+  if (cue && autoplay) deckboy::effects::noteLfoCueTaken(cue->id, deckboy::effects::readLfoClock().seconds);
   devampRequested_ = false;   // a devamp belonged to the cue it was aimed at
   externalAudioTime_ = 0.0;   // outside sound's fades count from this take
   drawClock_ = 0.0;           // a drawing replays from its start at every TAKE
@@ -918,6 +920,9 @@ void MediaEngine::detachAudioDevice() {
 
 void MediaEngine::play() {
   if (!activeCue_) return;
+  // A cue racked and then started: ONCE counts from the start.
+  if (state_ != TransportState::Playing && state_ != TransportState::Paused)
+    deckboy::effects::noteLfoCueTaken(activeCue_->id, deckboy::effects::readLfoClock().seconds);
   if (isSourceCueKind(activeCue_->kind)) {
     if (isSourceCapturing_) {
       state_ = TransportState::Playing;
@@ -4177,6 +4182,7 @@ void MediaEngine::renderTextMode(const std::uint8_t* src, int srcW, int srcH,
 
 void MediaEngine::rebuildVideoSynthFrame(const Cue& cue, double wallSeconds,
                                          double audioLevel) {
+  const deckboy::effects::LfoTakeScope onceFrom(cue.id);
   // Oscillators on its numbers: build from a copy with them applied.
   if (!cue.paramLfo.empty() && deckboy::params::paramLfosOn(cue)) {
     Cue moved = cue;
@@ -4797,6 +4803,7 @@ void buildLumiaAt(DecodedFrame& frame, double animTime, const LumiaSettings& bas
                   int q);
 
 void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
+  const deckboy::effects::LfoTakeScope onceFrom(cue.id);
   if (!cue.paramLfo.empty() && deckboy::params::paramLfosOn(cue)) {
     Cue moved = cue;
     const auto clock = deckboy::effects::readLfoClock();   // tempo, Link and sound, as every ~ reads
@@ -6514,6 +6521,7 @@ void MediaEngine::drawTransitionOverlay(const SDL_Rect& target, bool drewCurrent
 // engine's own programme.
 double MediaEngine::geometryLfoSwing(const deckboy::effects::ParamLfo& lfo) const {
   if (!lfo.on) return 0.0;
+  const deckboy::effects::LfoTakeScope onceFrom(activeCue_ ? activeCue_->id : std::string());
   const auto clock = deckboy::effects::readLfoClock();
   const double unit = deckboy::effects::lfoUnitValue(lfo, clock.seconds, clock.beats, programAudioLevel01());
   return deckboy::effects::lfoShapeIsOneSided(lfo.shape) ? unit * static_cast<double>(lfo.depth)
@@ -18142,6 +18150,7 @@ void MediaEngine::buildFrameCount(DecodedFrame& frame, double t,
 // so once the raster settles this allocates nothing at all.
 void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, double animTime,
                                         int fallbackWidth, int fallbackHeight) {
+  const deckboy::effects::LfoTakeScope onceFrom(cue.id);
   if (!cue.paramLfo.empty() && deckboy::params::paramLfosOn(cue)) {
     Cue moved = cue;
     // The same clock as the output's copy, so the desk's picture is the same moment.

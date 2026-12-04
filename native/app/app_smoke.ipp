@@ -4738,6 +4738,27 @@
         writeParamLfo(plain, l);
         expect(plain.str().find(",K") == std::string::npos, "and the middle is not written at all");
       }
+      {
+        // ONCE from the take: noted at 10 s, a 0.5 Hz swell peaks at 11 s and
+        // is over by 12 s; before the take and long after, nothing.
+        deckboy::effects::noteLfoCueTaken("smoke-once", 10.0);
+        ParamLfo l;
+        l.on = true;
+        l.shape = LfoShape::Once;
+        l.rateHz = 0.5f;
+        double before = 0, peak = 0, after = 0, late = 0;
+        {
+          const deckboy::effects::LfoTakeScope scope("smoke-once");
+          before = deckboy::effects::lfoUnitValue(l, 9.5, 0.0);
+          peak = deckboy::effects::lfoUnitValue(l, 11.0, 0.0);
+          after = deckboy::effects::lfoUnitValue(l, 12.5, 0.0);
+          late = deckboy::effects::lfoUnitValue(l, 31.0, 0.0);
+        }
+        expect(before == 0.0 && peak > 0.999 && after == 0.0 && late == 0.0,
+               "Once swells once from the take and then stays still (" + std::to_string(before) + " " +
+               std::to_string(peak) + " " + std::to_string(after) + " " + std::to_string(late) + ")");
+        expect(!std::isfinite(deckboy::effects::lfoTakeSecondsHere()), "and the take is forgotten outside its scope");
+      }
     }
     {
       // SMOOTH VALUES (James 2026-12-02): a DRAG moves a continuous number by

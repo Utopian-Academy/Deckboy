@@ -567,6 +567,7 @@
     // effect parameter on one cue stay in step.
     const bool geoLfo = cue && cueHasGeometryLfo(*cue);
     if (geoLfo) {
+      const deckboy::effects::LfoTakeScope onceFrom(cue->id);
       const auto& L = cue->geometryLfo;
       cropLeft = lfoApplyGeo(L[kGeoLfoCropLeft], cropLeft);
       cropRight = lfoApplyGeo(L[kGeoLfoCropRight], cropRight);
@@ -616,6 +617,7 @@
     float offsetY = cue ? static_cast<float>(cue->outputOffsetY * previewScale) : 0.0f;
     float rotationDegrees = cue ? cue->outputRotationDegrees : 0.0f;
     if (geoLfo) {
+      const deckboy::effects::LfoTakeScope onceFrom(cue->id);
       const auto& L = cue->geometryLfo;
       // Position: depth 1 is half the frame either way.
       offsetX += static_cast<float>(geoLfoSwing(L[kGeoLfoOffsetX]) * target.w);
@@ -4311,6 +4313,7 @@
     }
     const DeckRuntime* deckRuntime = runtimeForDeck(deckIndex);
     std::vector<deckboy::effects::CueEffect> modulated;
+    const deckboy::effects::LfoTakeScope onceFrom(cue.id);
     const bool moving = deckboy::effects::modulateCueEffectStack(
       cue.effects, lfoSeconds_, lfoBeats_, modulated,
       deckRuntime && deckRuntime->mediaEngine ? deckRuntime->mediaEngine->programAudioLevel01() : 0.0);
@@ -4952,6 +4955,7 @@
             // Any armed LFO, evaluated for this frame. Returns false and costs
             // nothing when the cue has none, which is almost every cue.
             std::vector<deckboy::effects::CueEffect> modulated;
+            const deckboy::effects::LfoTakeScope onceFrom(sourceCue->id);
             // The deck's own sound feeds any LFO set to Audio -- the picture
             // half of the loop the Ouroboros audio effect closes.
             const bool moving = deckboy::effects::modulateCueEffectStack(

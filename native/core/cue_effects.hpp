@@ -31,6 +31,8 @@
 #include <algorithm>
 #include <chrono>
 #include <ctime>
+#include <limits>
+#include <unordered_map>
 #include <cmath>
 #include <cstdint>
 #include <climits>
@@ -1528,6 +1530,36 @@ inline int lfoAudioSource(const ParamLfo& lfo) {
   return lfoAudioAutoHearsInput().load(std::memory_order_relaxed) ? 2 : 1;
 }
 
+// WHEN THE CUE WAS TAKEN, on the show's LFO clock, for ONCE (James
+// 2026-12-04: "Once, yes?" -- one swell from the take). Oscillators are pure
+// functions of the show clock and know nothing of cues, so the engine notes
+// each cue's take time by id (noteLfoCueTaken, in MediaEngine::loadCue and
+// play) and the code that evaluates a cue's oscillators opens an
+// LfoTakeScope for that cue around them. With no scope -- or on the tempo
+// lock -- Once swells at the start of every cycle instead.
+inline std::mutex& lfoTakeMutex() { static std::mutex m; return m; }
+inline std::unordered_map<std::string, double>& lfoTakeTimes() { static std::unordered_map<std::string, double> t; return t; }
+inline double& lfoTakeSecondsHere() { thread_local double s = std::numeric_limits<double>::quiet_NaN(); return s; }
+inline void noteLfoCueTaken(const std::string& cueId, double showSeconds) {
+  if (cueId.empty()) return;
+  std::lock_guard<std::mutex> lock(lfoTakeMutex());
+  lfoTakeTimes()[cueId] = showSeconds;
+}
+inline double lfoCueTakenAt(const std::string& cueId) {
+  std::lock_guard<std::mutex> lock(lfoTakeMutex());
+  const auto it = lfoTakeTimes().find(cueId);
+  return it == lfoTakeTimes().end() ? std::numeric_limits<double>::quiet_NaN() : it->second;
+}
+struct LfoTakeScope {
+  double previous;
+  explicit LfoTakeScope(const std::string& cueId) : previous(lfoTakeSecondsHere()) {
+    lfoTakeSecondsHere() = lfoCueTakenAt(cueId);
+  }
+  ~LfoTakeScope() { lfoTakeSecondsHere() = previous; }
+  LfoTakeScope(const LfoTakeScope&) = delete;
+  LfoTakeScope& operator=(const LfoTakeScope&) = delete;
+};
+
 // A random 0-1 from a whole number: the same number always gives the same
 // value (Steps, Wander, Stutter, Chaos), so a show repeats in rehearsal.
 inline double lfoHash01(std::uint64_t n) {
@@ -1692,10 +1724,18 @@ inline double lfoUnitValueRaw(const ParamLfo& lfo, double seconds, double beats0
       const double e = phase * phase * (3.0 - 2.0 * phase);
       return std::clamp(a + (b - a) * e, 0.0, 1.0);
     }
-    case LfoShape::Once:
-      // One swell in the first 40% of the cycle, then still: once a bar on
-      // the tempo lock, or once in a long cycle.
+    case LfoShape::Once: {
+      // From the TAKE: one swell lasting one cycle, then still until the
+      // cue is taken again.
+      const double taken = lfoTakeSecondsHere();
+      if (!lfo.beatSync && std::isfinite(taken)) {
+        const double e = (seconds - taken) * std::max(0.001, static_cast<double>(lfo.rateHz));
+        return e >= 0.0 && e < 1.0 ? std::sin(e * 3.141592653589793) : 0.0;
+      }
+      // On the tempo lock (or where no cue is known): one swell in the first
+      // 40% of each cycle, then still -- once a bar.
       return phase < 0.4 ? std::sin(phase / 0.4 * 3.141592653589793) : 0.0;
+    }
     case LfoShape::Clock: {
       // The time of day on this computer: a second hand, a minute hand or
       // an hour hand (a 12-hour face). Rate and tempo do not apply.
