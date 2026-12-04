@@ -774,6 +774,7 @@ enum IllusionLfoSlot : int {
   kIllusionLfoTone,       // cafe: the mortar's grey
   kIllusionLfoHue1,       // the "hues" palette's two colours
   kIllusionLfoHue2,
+  kIllusionLfoAngle,      // drift: the whole field turned round its centre (appended)
   kIllusionLfoSlots
 };
 inline constexpr int kIllusionShapeCount = 6;
@@ -811,6 +812,7 @@ struct IllusionSettings {
   double tone = 0.5;        // mid grey mortar
   double hue1 = 0.05;       // orange
   double hue2 = 0.25;       // green
+  double angle = 0.0;       // drift: the whole field turned round its centre, a whole turn over 0-1
   // The "theme" palette's four inks, dark to light, captured from the desk's
   // theme when it is picked (as Moire's). 0xRRGGBB.
   std::array<std::uint32_t, 4> themeInks {0x0f3518u, 0x306230u, 0x9fb81au, 0xd4e05au};

@@ -5907,3 +5907,4 @@ FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: ڕاست یان چەپ
 GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: ڕاست یان چەپ
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: تەنها سووڕان دەسووڕێت
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: ئەو پارامیتەرە گۆشە نییە
+Turn the whole field round its centre. SPIN on its ~ turns it round and round	سووڕاندنی هەموو مەیدانەکە بە دەوری ناوەڕاستەکەیدا. ~ لەسەر سووڕان بەردەوام دەیسووڕێنێتەوە

@@ -5900,3 +5900,4 @@ FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: RIGHT eða LEFT
 GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT eða LEFT
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: aðeins snúningur snýst
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: sú færibreyta er ekki horn
+Turn the whole field round its centre. SPIN on its ~ turns it round and round	Snúa öllu sviðinu um miðju þess. SNÚNINGUR með ~ snýr því hring eftir hring

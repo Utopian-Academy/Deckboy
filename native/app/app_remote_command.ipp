@@ -8225,6 +8225,7 @@
         {"PALETTE", NumericParam::IllusionPalette}, {"SIZE", NumericParam::IllusionSize},
         {"COUNT", NumericParam::IllusionCount}, {"EDGE", NumericParam::IllusionEdge},
         {"SPEED", NumericParam::IllusionSpeed}, {"CENTREX", NumericParam::IllusionCentreX},
+        {"ROTATION", NumericParam::IllusionAngle},
         {"CENTERX", NumericParam::IllusionCentreX}, {"CENTREY", NumericParam::IllusionCentreY},
         {"CENTERY", NumericParam::IllusionCentreY}, {"GREY", NumericParam::IllusionTone},
         {"GRAY", NumericParam::IllusionTone}, {"HUE1", NumericParam::IllusionHue1},

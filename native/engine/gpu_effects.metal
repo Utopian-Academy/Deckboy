@@ -1089,14 +1089,18 @@ kernel void illusionMain(LARGS) {
     const float aspect = p.i1 == 0 ? 0.53f : (p.i1 == 1 ? 0.75f : 1.0f);
     const float ry = rx * aspect;
     const float e = rx * (0.05f + 0.3f * edge);
-    const int r0 = int(floor(float(id.y) / rowH)) + 1;
+    // ROTATION: the pixel turned back into the field's own frame (tab 26).
+    const float rot = tabAt(p, 26);
+    const float cr = cos(rot), sr = sin(rot);
+    const float qx = cx + (px - cx) * cr + (py - cy) * sr;
+    const float qy = cy - (px - cx) * sr + (py - cy) * cr;
+    const int r0 = int(floor((qy - 0.5f) / rowH)) + 1;
     float bestD = 1e30f, bx = 0.0f, by = 0.0f;
     for (int r = r0 - 1; r <= r0 + 1; ++r) {
-      if (r < 0) continue;
       const float off = ((r - 1) & 1) != 0 ? pitch * 0.5f : 0.0f;
-      const int c = illusionRound((px - off) / pitch) + 1;
+      const int c = illusionRound((qx - off) / pitch) + 1;
       const float ex = float(c - 1) * pitch + off, ey = float(r - 1) * rowH;
-      const float d = (px - ex) * (px - ex) + (py - ey) * (py - ey);
+      const float d = (qx - ex) * (qx - ex) + (qy - ey) * (qy - ey);
       if (d < bestD) { bestD = d; bx = ex; by = ey; }
     }
     const float ddx = bx - cx, ddy = by - cy;
@@ -1106,7 +1110,7 @@ kernel void illusionMain(LARGS) {
     if (p.i2 != 3) a += t;
     if (p.i3 != 0) a += 3.14159265f;
     const float ca = cos(a), sa = sin(a);
-    const float dx = px - bx, dy = py - by;
+    const float dx = qx - bx, dy = qy - by;
     const float u = dx * ca + dy * sa, v = -dx * sa + dy * ca;
     col = illusionInk(p, 3);
     col += (float3(0.0f) - col) * illusionCover(u - e, v, rx, ry);

@@ -5909,3 +5909,4 @@ FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: RIGHT или LEFT
 GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT или LEFT
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: вращать можно только поворот
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: этот параметр не угол
+Turn the whole field round its centre. SPIN on its ~ turns it round and round	Повернуть всё поле вокруг центра. ~ на ВРАЩЕНИИ крутит его снова и снова

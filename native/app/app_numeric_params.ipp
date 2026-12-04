@@ -523,6 +523,9 @@ deckboy::effects::ParamLfo* effectLfoAt(int packed) {
 // parameter that spans a whole turn? Those get SPIN RIGHT / SPIN LEFT.
 bool effectLfoIsTurn(int packed) {
   if (packed == kGeometryLfoPackBase + kGeoLfoRotation) return true;
+  // A source's whole-turn angles: an Illusion drift field's rotation, Moire's turn.
+  if (packed == kIllusionLfoPackBase + kIllusionLfoAngle) return true;
+  if (packed == kMoireLfoPackBase + kMoireLfoTurn) return true;
   if (packed >= kGeometryLfoPackBase || packed < 0) return false;
   auto* stack = selectedEffectStack();
   const int index = packed / 8;

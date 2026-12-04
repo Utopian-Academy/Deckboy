@@ -5910,3 +5910,4 @@ FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: RIGHT または LEFT
 GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT または LEFT
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: スピンできるのは回転のみです
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: そのパラメーターは角度ではありません
+Turn the whole field round its centre. SPIN on its ~ turns it round and round	フィールド全体を中央を軸に回す。スピンに~を付けるとぐるぐる回り続ける

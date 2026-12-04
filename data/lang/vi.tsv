@@ -5888,3 +5888,4 @@ FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: RIGHT hoặc LEFT
 GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT hoặc LEFT
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: chỉ xoay mới quay được
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: tham số đó không phải góc
+Turn the whole field round its centre. SPIN on its ~ turns it round and round	Xoay toàn bộ trường quanh điểm giữa. ~ trên QUAY làm nó quay vòng liên tục

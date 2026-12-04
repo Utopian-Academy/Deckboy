@@ -5904,3 +5904,4 @@ FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN：RIGHT 或 LEFT
 GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN：RIGHT 或 LEFT
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN：仅旋转可自转
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN：该参数不是角度
+Turn the whole field round its centre. SPIN on its ~ turns it round and round	绕中心转动整个场。自转上的 ~ 让它一圈圈转个不停

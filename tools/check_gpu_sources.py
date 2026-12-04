@@ -45,6 +45,9 @@ CASES = [
     ("illusion:drift,ring,size=1,edge=1,count=0.1", 1),
     ("illusion:drift,wave,flip,palette=2,hue1=0.6", 2),
     ("illusion:drift,petal,out,speed=0.5", 3),
+    # ROTATION: the whole field turned round its centre (an eighth, and most of a turn off centre).
+    ("illusion:drift,angle=0.125", 1),
+    ("illusion:drift,scale,in,angle=0.8,cx=0.3,cy=0.7,speed=0.4", 2),
     ("illusion:ouchi,speed=0.5,cx=0.3", 2),
     ("illusion:ouchi,scale,count=0.9,edge=0.9", 1),
     ("illusion:cafe,count=1,grey=0.3", 1),

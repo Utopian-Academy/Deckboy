@@ -5906,3 +5906,4 @@ FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: НАДЯСНО или НАЛЯВО
 GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: НАДЯСНО или НАЛЯВО
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: само завъртането се върти
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: този параметър не е ъгъл
+Turn the whole field round its centre. SPIN on its ~ turns it round and round	Завъртане на цялото поле около центъра му. ВЪРТЕНЕ с ~ го върти отново и отново

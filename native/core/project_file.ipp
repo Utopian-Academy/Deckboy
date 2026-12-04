@@ -1301,6 +1301,11 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
         << '\t' << cue.subtitleStyle << '\t' << cue.subtitleColour
         // vs + 238: opt-in discrete audio; absent in old shows means stereo
         << '\t' << cue.audioChannelMode
+        // vs + 239-241: reserved (239 for #13, 240-241 for the Pro Player's
+        // comment and section, codex/STATUS.md); written empty until then.
+        << '\t' << '\t' << '\t'
+        // vs + 242: an Illusion drift field's rotation, a whole turn over 0-1
+        << '\t' << cue.illusion.angle
         << '\n';
   };
   for (size_t deckIndex = 0; deckIndex < project.decks.size(); ++deckIndex) {
@@ -3389,7 +3394,7 @@ Project loadProject(const fs::path& projectFile,
           il.hue1 = std::clamp(safeDouble(fields, vs + 218, fresh.hue1), 0.0, 1.0);
           il.hue2 = std::clamp(safeDouble(fields, vs + 219, fresh.hue2), 0.0, 1.0);
           il.themeInks = parseMoireInks(safeString(fields, vs + 220), fresh.themeInks);
-          il.lfo = parseGeometryLfos(safeString(fields, vs + 221));
+          il.lfo = parseLfoList<kIllusionLfoSlots>(safeString(fields, vs + 221));   // 9 before ROTATION
         }
         // FLIP (2026-11-19): absent before, so a show saved earlier is unflipped.
         if (fields.size() >= static_cast<std::size_t>(vs + 224)) {
@@ -3439,6 +3444,9 @@ Project loadProject(const fs::path& projectFile,
         }
         if (fields.size() >= static_cast<std::size_t>(vs + 239)) {
           cue.audioChannelMode = std::clamp(safeInt(fields, vs + 238, 0), 0, 2);
+        }
+        if (fields.size() >= static_cast<std::size_t>(vs + 243)) {
+          cue.illusion.angle = std::clamp(safeDouble(fields, vs + 242, 0.0), 0.0, 1.0);
         }
       }
       // A MASTER CUE HAS NO PATH, and this gate would have dropped it on load

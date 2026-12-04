@@ -5899,3 +5899,4 @@ FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: RIGHT veya LEFT
 GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: RIGHT veya LEFT
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: yalnızca döndürme döner
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: bu parametre bir açı değil
+Turn the whole field round its centre. SPIN on its ~ turns it round and round	Tüm alanı ortası etrafında döndür. DÖNÜŞ üzerindeki ~ onu durmadan döndürür

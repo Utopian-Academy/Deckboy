@@ -1241,14 +1241,18 @@ void illusionMain(uint3 id : SV_DispatchThreadID) {
     const float aspect = i1 == 0 ? 0.53 : (i1 == 1 ? 0.75 : 1.0);
     const float ry = rx * aspect;
     const float e = rx * (0.05 + 0.3 * edge);
-    const int r0 = int(floor((float(id.y)) / rowH)) + 1;
+    // ROTATION: the pixel turned back into the field's own frame (tab 26).
+    const float rot = tabAt(26);
+    const float cr = cos(rot), sr = sin(rot);
+    const float qx = cx + (px - cx) * cr + (py - cy) * sr;
+    const float qy = cy - (px - cx) * sr + (py - cy) * cr;
+    const int r0 = int(floor((qy - 0.5) / rowH)) + 1;
     float bestD = 1e30, bx = 0.0, by = 0.0;
     for (int r = r0 - 1; r <= r0 + 1; ++r) {
-      if (r < 0) continue;
       const float off = ((r - 1) & 1) != 0 ? pitch * 0.5 : 0.0;
-      const int c = lroundf((px - off) / pitch) + 1;
+      const int c = lroundf((qx - off) / pitch) + 1;
       const float ex = float(c - 1) * pitch + off, ey = float(r - 1) * rowH;
-      const float d = (px - ex) * (px - ex) + (py - ey) * (py - ey);
+      const float d = (qx - ex) * (qx - ex) + (qy - ey) * (qy - ey);
       if (d < bestD) { bestD = d; bx = ex; by = ey; }
     }
     const float ddx = bx - cx, ddy = by - cy;
@@ -1257,7 +1261,7 @@ void illusionMain(uint3 id : SV_DispatchThreadID) {
     if (i2 != 3) a += t;
     if (i3 != 0) a += 3.14159265;
     const float ca = cos(a), sa = sin(a);
-    const float dx = px - bx, dy = py - by;
+    const float dx = qx - bx, dy = qy - by;
     const float u = dx * ca + dy * sa, v = -dx * sa + dy * ca;
     col = illusionInk(3);
     col += (float3(0.0, 0.0, 0.0) - col) * illusionCover(u - e, v, rx, ry);

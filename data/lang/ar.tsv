@@ -5920,3 +5920,4 @@ FX LFO SPIN: RIGHT or LEFT	FX LFO SPIN: يمين أو يسار
 GEOLFO SPIN: RIGHT or LEFT	GEOLFO SPIN: يمين أو يسار
 GEOLFO SPIN: only rotation spins	GEOLFO SPIN: لا يدور إلا الدوران
 FX LFO SPIN: that parameter is not an angle	FX LFO SPIN: هذا المعامل ليس زاوية
+Turn the whole field round its centre. SPIN on its ~ turns it round and round	تدوير الحقل كله حول وسطه. دوران مع ~ عليه يديره بلا توقف

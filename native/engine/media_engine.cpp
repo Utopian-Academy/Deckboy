@@ -13778,7 +13778,10 @@ void buildMoireField(DecodedFrame& frame, double animTime, const MoireSettings& 
   const double density = mod(kMoireLfoDensity, base.density);
   const double speed = mod(kMoireLfoSpeed, base.speed);
   const double warp = mod(kMoireLfoWarp, base.warp) * 2.0;     // 1 = the prototype
-  const double turn = mod(kMoireLfoTurn, base.turn) * 6.283185307179586;
+  // An angle: its oscillator wraps round, so SPIN turns it for ever.
+  const double turn = static_cast<double>(deckboy::effects::lfoApplyTurn(
+      base.lfo[static_cast<std::size_t>(kMoireLfoTurn)], static_cast<float>(std::clamp(base.turn, 0.0, 1.0)),
+      clock.seconds, clock.beats, clock.audio01)) * 6.283185307179586;
   const double centreX = mod(kMoireLfoCentreX, base.centreX);
   const double centreY = mod(kMoireLfoCentreY, base.centreY);
   const double grey = mod(kMoireLfoGrey, base.grey) * 0.9;
@@ -14802,6 +14805,7 @@ struct IllusionStep {
   bool flip = false;
   double size = 0, count = 0, edge = 0, centreX = 0.5, centreY = 0.5, tone = 0.5;
   double t = 0;   // the integrated clock: turn, wander, slide, spin
+  double angle = 0;   // drift: the whole field turned round its centre, radians
   IllusionInks ink {};
   // The dancer, turned and flattened: each limb's two ends and radius, as
   // shares of the short side from the centre (x right, y down).
@@ -14827,6 +14831,10 @@ IllusionStep illusionStep(const IllusionSettings& base, double animTime, const s
   s.centreY = mod(kIllusionLfoCentreY, base.centreY);
   s.tone = mod(kIllusionLfoTone, base.tone);
   s.ink = illusionInks(base, mod(kIllusionLfoHue1, base.hue1), mod(kIllusionLfoHue2, base.hue2));
+  // The field's rotation is an angle: its oscillator wraps (SPIN goes round).
+  s.angle = static_cast<double>(deckboy::effects::lfoApplyTurn(
+      base.lfo[static_cast<std::size_t>(kIllusionLfoAngle)], static_cast<float>(std::clamp(base.angle, 0.0, 1.0)),
+      clock.seconds, clock.beats, clock.audio01)) * 6.283185307179586;
   // Integrated, as Moire's: an oscillating speed never jumps the picture.
   // The card's plan and the desk's copy ask for the same moment; a second
   // call at the same time adds nothing. The vanishing dots and the dancer
@@ -14915,7 +14923,90 @@ void buildIllusion(DecodedFrame& frame, double animTime, const IllusionSettings&
     for (std::size_t i = 0; i < 3; ++i) c[i] = ink3[i];
   };
 
-  if (st.shape == 0) {
+  if (st.shape == 0 && st.angle != 0.0) {
+    // ---- Drift field, TURNED round its centre ----------------------------------
+    // Each pixel is turned back into the field's own frame and drawn from
+    // the shape nearest it there -- illusionMain's arithmetic, line for line,
+    // so the card and this agree. (The shape-by-shape drawing below assumes
+    // the honeycomb's rows run across the screen, which a turned field's do
+    // not.)
+    const float Sf = static_cast<float>(S);
+    const float pitch = Sf / (6.0f + static_cast<float>(st.count) * 34.0f);
+    const float rowH = pitch * 0.866f;
+    const float rx = pitch * 0.5f * (0.45f + 0.55f * static_cast<float>(st.size));
+    const float aspect = st.form == 0 ? 0.53f : (st.form == 1 ? 0.75f : 1.0f);
+    const float ry = rx * aspect;
+    const float e = rx * (0.05f + 0.3f * static_cast<float>(st.edge));
+    const float cxf = static_cast<float>(cx), cyf = static_cast<float>(cy), tf = static_cast<float>(t);
+    const float cr = static_cast<float>(std::cos(st.angle)), sr = static_cast<float>(std::sin(st.angle));
+    const std::array<std::uint8_t, 3> black {0, 0, 0}, white {255, 255, 255};
+    // Each shape's turn, worked out once per shape rather than per pixel
+    // (three trig calls a pixel were most of the frame): the screen's four
+    // corners in the field's frame bound the rows and columns any pixel can
+    // reach, one either side for the nearest-centre search.
+    float qMinX = 1e30f, qMaxX = -1e30f, qMinY = 1e30f, qMaxY = -1e30f;
+    for (const float px : {0.0f, static_cast<float>(W)}) {
+      for (const float py : {0.0f, static_cast<float>(H)}) {
+        const float ox = px - cxf, oy = py - cyf;
+        const float qx = cxf + ox * cr + oy * sr, qy = cyf - ox * sr + oy * cr;
+        qMinX = std::min(qMinX, qx); qMaxX = std::max(qMaxX, qx);
+        qMinY = std::min(qMinY, qy); qMaxY = std::max(qMaxY, qy);
+      }
+    }
+    const int rLo = static_cast<int>(std::floor((qMinY - 0.5f) / rowH)) - 1;
+    const int rHi = static_cast<int>(std::floor((qMaxY - 0.5f) / rowH)) + 3;
+    const int cLo = static_cast<int>(std::floor(qMinX / pitch)) - 2;
+    const int cHi = static_cast<int>(std::ceil(qMaxX / pitch)) + 3;
+    const int tRows = rHi - rLo + 1, tCols = cHi - cLo + 1;
+    std::vector<float> turnCos(static_cast<std::size_t>(tRows) * static_cast<std::size_t>(tCols));
+    std::vector<float> turnSin(turnCos.size());
+    for (int r = rLo; r <= rHi; ++r) {
+      for (int c = cLo; c <= cHi; ++c) {
+        const float off = ((r - 1) & 1) != 0 ? pitch * 0.5f : 0.0f;
+        const float ddx = static_cast<float>(c - 1) * pitch + off - cxf, ddy = static_cast<float>(r - 1) * rowH - cyf;
+        const float radial = std::atan2(ddy, ddx);
+        float a = st.flow == 0 ? radial + 1.5707963f
+                : (st.flow == 1 ? radial : (st.flow == 2 ? radial + 3.14159265f : std::sin(ddy / Sf * 12.0f + tf) * 1.2f));
+        if (st.flow != 3) a += tf;
+        if (st.flip) a += 3.14159265f;
+        const std::size_t at = static_cast<std::size_t>(r - rLo) * static_cast<std::size_t>(tCols) + static_cast<std::size_t>(c - cLo);
+        turnCos[at] = std::cos(a);
+        turnSin[at] = std::sin(a);
+      }
+    }
+    deckboy::effects::detail::parallelRows(H, W * 8, [&](int y0, int y1) {
+      for (int y = y0; y < y1; ++y) {
+        for (int x = 0; x < W; ++x) {
+          const float ox = x + 0.5f - cxf, oy = y + 0.5f - cyf;
+          const float qx = cxf + ox * cr + oy * sr, qy = cyf - ox * sr + oy * cr;
+          const int r0 = static_cast<int>(std::floor((qy - 0.5f) / rowH)) + 1;
+          float bestD = 1e30f, bx = 0.0f, by = 0.0f;
+          int br = r0, bc = 1;
+          for (int r = r0 - 1; r <= r0 + 1; ++r) {
+            const float off = ((r - 1) & 1) != 0 ? pitch * 0.5f : 0.0f;
+            const float fc = (qx - off) / pitch;
+            const int c = static_cast<int>((fc < 0.0f ? -1.0f : 1.0f) * std::floor(std::fabs(fc) + 0.5f)) + 1;
+            const float ex = static_cast<float>(c - 1) * pitch + off, ey = static_cast<float>(r - 1) * rowH;
+            const float d = (qx - ex) * (qx - ex) + (qy - ey) * (qy - ey);
+            if (d < bestD) { bestD = d; bx = ex; by = ey; br = r; bc = c; }
+          }
+          const std::size_t at = static_cast<std::size_t>(std::clamp(br - rLo, 0, tRows - 1)) * static_cast<std::size_t>(tCols) +
+                                 static_cast<std::size_t>(std::clamp(bc - cLo, 0, tCols - 1));
+          const float ca = turnCos[at], sa = turnSin[at];
+          const float dx = qx - bx, dy = qy - by;
+          const float u = dx * ca + dy * sa, v = -dx * sa + dy * ca;
+          float col[3];
+          fill(col, ink.ground);
+          illusionBlend(col, black, illusionEllipse(u - e, v, rx, ry));
+          illusionBlend(col, white, illusionEllipse(u + e, v, rx, ry));
+          illusionBlend(col, ink.body, illusionEllipse(u, v, rx * 0.97f, ry * 0.85f));
+          if (st.form == 3) illusionBlend(col, ink.ground, illusionEllipse(u, v, rx * 0.45f, ry * 0.45f));
+          put((static_cast<std::size_t>(y) * static_cast<std::size_t>(W) + static_cast<std::size_t>(x)) * 4u, col);
+        }
+      }
+    });
+    return;
+  } else if (st.shape == 0) {
     // ---- Drift field ---------------------------------------------------------
     const double across = 6.0 + st.count * 34.0;         // shapes across the short side
     const double pitch = S / across;
@@ -15293,6 +15384,7 @@ static bool planIllusionSource(const Cue& cue, double animTime, int width, int h
     plan.tab[22 + c] = static_cast<float>(st.ink.grid[static_cast<std::size_t>(c)]);
   }
   plan.tab[25] = static_cast<float>(kIllusionLimbs);
+  plan.tab[26] = static_cast<float>(st.angle);
   for (int k = 0; k < kIllusionLimbs; ++k) {
     for (int c = 0; c < 5; ++c) plan.tab[32 + k * 5 + c] = st.limb[k][c];
   }

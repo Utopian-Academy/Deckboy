@@ -163,6 +163,8 @@ enum class NumericParam : int {
   // A cue's subtitle look (Cue::subtitleSize / subtitleEdge). At the END, as above.
   SubtitleSize,
   SubtitleEdge,
+  // An Illusion drift field's rotation (IllusionSettings::angle). At the END, as above.
+  IllusionAngle,
 };
 
 struct NumericParamSpec {
@@ -424,6 +426,10 @@ inline const NumericParamSpec* numericParamSpec(NumericParam id, const Cue* cue 
     }
     case NumericParam::IllusionSpeed: {
       static const NumericParamSpec s {"illusion.speed", "Speed", "0-100%: 0 holds it still", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::IllusionAngle: {
+      static const NumericParamSpec s {"illusion.angle", "Rotation", "Degrees, 0-360", 0, 360, 0, false, 5};
       return &s;
     }
     case NumericParam::ColourHue: {
@@ -903,7 +909,8 @@ inline bool readNumericParam(const Cue& cue, NumericParam id, double& out) {
     case NumericParam::IllusionCentreY:
     case NumericParam::IllusionTone:
     case NumericParam::IllusionHue1:
-    case NumericParam::IllusionHue2: {
+    case NumericParam::IllusionHue2:
+    case NumericParam::IllusionAngle: {
       if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "illusion") return false;
       const IllusionSettings& il = cue.illusion;
       switch (id) {
@@ -921,6 +928,7 @@ inline bool readNumericParam(const Cue& cue, NumericParam id, double& out) {
         case NumericParam::IllusionTone: out = il.tone * 100.0; break;
         case NumericParam::IllusionHue1: out = il.hue1 * 360.0; break;
         case NumericParam::IllusionHue2: out = il.hue2 * 360.0; break;
+        case NumericParam::IllusionAngle: out = il.angle * 360.0; break;
         default: break;
       }
       return true;
@@ -1127,6 +1135,7 @@ inline void writeNumericParam(Cue& cue, NumericParam id, double value) {
     case NumericParam::IllusionTone: cue.illusion.tone = std::clamp(value / 100.0, 0.0, 1.0); break;
     case NumericParam::IllusionHue1: cue.illusion.hue1 = std::clamp(value / 360.0, 0.0, 1.0); break;
     case NumericParam::IllusionHue2: cue.illusion.hue2 = std::clamp(value / 360.0, 0.0, 1.0); break;
+    case NumericParam::IllusionAngle: cue.illusion.angle = std::fmod(std::fmod(value, 360.0) + 360.0, 360.0) / 360.0; break;
     case NumericParam::LumiaPalette: cue.lumia.palette = std::clamp(static_cast<int>(std::lround(value)), 0, kLumiaPaletteCount - 1); break;
     case NumericParam::LumiaMode: cue.lumia.mode = std::clamp(static_cast<int>(std::lround(value)), 0, kLumiaModeCount - 1); break;
     case NumericParam::LumiaTopBottom: cue.lumia.topBottom = value >= 0.5; break;
@@ -1267,6 +1276,7 @@ inline std::vector<ParamRow> paramRowsForCue(const Cue& cue, bool includeHeading
             rows.push_back({"size", NumericParam::IllusionSize, "How much of its place each shape fills"});
             rows.push_back({"edge width", NumericParam::IllusionEdge, "How much of the black and white edges shows. They make the drift"});
             rows.push_back({"turn", NumericParam::IllusionSpeed, "Turn the shapes slowly, so the drift changes direction. 0 holds them still"});
+            rows.push_back({"rotation", NumericParam::IllusionAngle, "Turn the whole field round its centre. SPIN on its ~ turns it round and round"});
             rows.push_back({"centre x", NumericParam::IllusionCentreX, "Where the field's centre sits, left to right"});
             rows.push_back({"centre y", NumericParam::IllusionCentreY, "Where the field's centre sits, top to bottom"});
             rows.push_back({"flip", NumericParam::IllusionFlip, "Swap the black and white edges: the field drifts the other way"});
@@ -1491,6 +1501,7 @@ inline int illusionLfoSlotFor(NumericParam id) {
     case NumericParam::IllusionTone: return kIllusionLfoTone;
     case NumericParam::IllusionHue1: return kIllusionLfoHue1;
     case NumericParam::IllusionHue2: return kIllusionLfoHue2;
+    case NumericParam::IllusionAngle: return kIllusionLfoAngle;
     default: return -1;
   }
 }
