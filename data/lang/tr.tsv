@@ -5918,3 +5918,4 @@ on for {1}% of each cycle	her döngüde açık kısım: {1}%
 WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF veya TOGGLE
 WIGGLE: select a picture cue first	WIGGLE: önce bir resim cue'su seç
 A slow bob and a small tilt, like the Arcade Lower Third	Yavaş bir sallanma ve hafif bir eğim, atari Lower Third'ündeki gibi
+TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: beklenen: none, fade, typewriter, scroll, crawl, pulse, wobble veya bounce

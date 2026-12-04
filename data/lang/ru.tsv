@@ -5928,3 +5928,4 @@ on for {1}% of each cycle	включено {1}% каждого цикла
 WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF или TOGGLE
 WIGGLE: select a picture cue first	WIGGLE: сначала выберите cue изображения
 A slow bob and a small tilt, like the Arcade Lower Third	Медленное покачивание и лёгкий наклон, как у Lower Third в стиле аркада
+TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: ожидается none, fade, typewriter, scroll, crawl, pulse, wobble или bounce

@@ -5942,3 +5942,4 @@ on for {1}% of each cycle	روشن در {1}% از هر چرخه
 WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON، OFF یا TOGGLE
 WIGGLE: select a picture cue first	WIGGLE: ابتدا یک کیوی تصویر انتخاب کنید
 A slow bob and a small tilt, like the Arcade Lower Third	بالا و پایین رفتن آرام و کمی شیب، مثل Lower Third آرکید
+TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: قالب مورد انتظار: none, fade, typewriter, scroll, crawl, pulse, wobble یا bounce

@@ -5924,3 +5924,4 @@ on for {1}% of each cycle	每周期 {1}% 为开
 WIGGLE: ON, OFF or TOGGLE	WIGGLE：ON、OFF 或 TOGGLE
 WIGGLE: select a picture cue first	WIGGLE：请先选择一个画面 cue
 A slow bob and a small tilt, like the Arcade Lower Third	缓慢上下浮动并轻微倾斜，如同街机 Lower Third
+TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: 所需格式：none, fade, typewriter, scroll, crawl, pulse, wobble 或 bounce

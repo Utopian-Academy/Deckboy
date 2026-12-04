@@ -5862,3 +5862,4 @@ on for {1}% of each cycle	tændt i {1}% af hver cyklus
 WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF eller TOGGLE
 WIGGLE: select a picture cue first	WIGGLE: vælg først et billed-cue
 A slow bob and a small tilt, like the Arcade Lower Third	En langsom gyngen og en lille hældning, som arkade-Lower Third
+TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: forventer none, fade, typewriter, scroll, crawl, pulse, wobble eller bounce

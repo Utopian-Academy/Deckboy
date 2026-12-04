@@ -5908,3 +5908,4 @@ on for {1}% of each cycle	bật {1}% mỗi chu kỳ
 WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF hoặc TOGGLE
 WIGGLE: select a picture cue first	WIGGLE: hãy chọn một cue hình ảnh trước
 A slow bob and a small tilt, like the Arcade Lower Third	Nhấp nhô chậm và nghiêng nhẹ, như Lower Third arcade
+TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: cần none, fade, typewriter, scroll, crawl, pulse, wobble hoặc bounce

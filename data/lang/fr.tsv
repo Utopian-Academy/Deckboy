@@ -5857,3 +5857,4 @@ on for {1}% of each cycle	actif {1}% de chaque cycle
 WIGGLE: ON, OFF or TOGGLE	WIGGLE : ON, OFF ou TOGGLE
 WIGGLE: select a picture cue first	WIGGLE : choisissez d'abord un cue image
 A slow bob and a small tilt, like the Arcade Lower Third	Un lent balancement et une légère inclinaison, comme le Lower Third arcade
+TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM : attendu none, fade, typewriter, scroll, crawl, pulse, wobble ou bounce

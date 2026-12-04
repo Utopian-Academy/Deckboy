@@ -5930,3 +5930,4 @@ on for {1}% of each cycle	各サイクルの {1}% がオン
 WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON、OFF または TOGGLE
 WIGGLE: select a picture cue first	WIGGLE: 先に映像キューを選択してください
 A slow bob and a small tilt, like the Arcade Lower Third	ゆっくりした上下の揺れと小さなチルト。アーケードのLower Thirdのように
+TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: 必要な形式: none, fade, typewriter, scroll, crawl, pulse, wobble または bounce

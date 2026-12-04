@@ -5928,3 +5928,4 @@ on for {1}% of each cycle	주기마다 {1}% 켜짐
 WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF 또는 TOGGLE
 WIGGLE: select a picture cue first	WIGGLE: 먼저 영상 큐를 선택하세요
 A slow bob and a small tilt, like the Arcade Lower Third	느린 상하 흔들림과 작은 틸트, 아케이드 Lower Third처럼
+TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: 필요한 형식: none, fade, typewriter, scroll, crawl, pulse, wobble 또는 bounce

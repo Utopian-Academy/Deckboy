@@ -5923,3 +5923,4 @@ on for {1}% of each cycle	päällä {1}% jokaisesta jaksosta
 WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF tai TOGGLE
 WIGGLE: select a picture cue first	WIGGLE: valitse ensin kuva-cue
 A slow bob and a small tilt, like the Arcade Lower Third	Hidas keinunta ja pieni kallistus, kuten pelihalli-Lower Thirdissa
+TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: odotetaan none, fade, typewriter, scroll, crawl, pulse, wobble tai bounce

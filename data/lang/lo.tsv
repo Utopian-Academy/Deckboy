@@ -5911,3 +5911,4 @@ on for {1}% of each cycle	ເປີດ {1}% ຂອງແຕ່ລະຮອບ
 WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF ຫຼື TOGGLE
 WIGGLE: select a picture cue first	WIGGLE: ເລືອກ cue ຮູບກ່ອນ
 A slow bob and a small tilt, like the Arcade Lower Third	ຂຶ້ນລົງຊ້າໆ ແລະ ອຽງໜ້ອຍໜຶ່ງ ຄື Lower Third arcade
+TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: ຕ້ອງການ none, fade, typewriter, scroll, crawl, pulse, wobble ຫຼື bounce
