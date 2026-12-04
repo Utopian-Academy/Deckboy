@@ -5863,3 +5863,17 @@ WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF eller TOGGLE
 WIGGLE: select a picture cue first	WIGGLE: vælg først et billed-cue
 A slow bob and a small tilt, like the Arcade Lower Third	En langsom gyngen og en lille hældning, som arkade-Lower Third
 TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: forventer none, fade, typewriter, scroll, crawl, pulse, wobble eller bounce
+bevel	affasning
+border	kant
+{1} on	{1} til
+{1} off	{1} fra
+inner glow	indre glød
+outer glow	ydre glød
+drop shadow	slagskygge
+inner shadow	indre skygge
+colour overlay	farveoverlay
+rounded corners	afrundede hjørner
+gradient overlay	gradientoverlay
+STYLE COLOUR <which> #rrggbb	STYLE COLOUR <hvilken> #rrggbb
+STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: en farve er #rrggbb
+STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from eller gradient-to

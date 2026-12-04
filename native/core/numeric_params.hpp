@@ -4,6 +4,7 @@
 #include "types.hpp"
 #include "pattern_helpers.hpp"
 #include "isf_cue.hpp"
+#include "cue_helpers.hpp"
 #include <cstdio>
 #include <functional>
 #include <memory>
@@ -165,6 +166,25 @@ enum class NumericParam : int {
   SubtitleEdge,
   // An Illusion drift field's rotation (IllusionSettings::angle). At the END, as above.
   IllusionAngle,
+  // A picture cue's LAYER STYLES (core/layer_style.hpp). At the END, as above.
+  StyleBorderSize,
+  StyleShadowDistance,
+  StyleShadowAngle,
+  StyleShadowSoftness,
+  StyleShadowOpacity,
+  StyleGlowSize,
+  StyleGlowOpacity,
+  StyleRadius,
+  StyleInnerDistance,
+  StyleInnerSoftness,
+  StyleInnerOpacity,
+  StyleInnerGlowSize,
+  StyleInnerGlowOpacity,
+  StyleBevelSize,
+  StyleBevelStrength,
+  StyleOverlayOpacity,
+  StyleGradientAngle,
+  StyleGradientOpacity,
 };
 
 struct NumericParamSpec {
@@ -250,7 +270,47 @@ inline void writeIsfParam(Cue& cue, NumericParam id, double value) {
       static_cast<float>(std::clamp<double>(value, in.mn[n % 4], std::max(in.mx[n % 4], in.mn[n % 4])));
   }
 
+// A layer style's numbers: each a field of Cue::layerStyle, shown scaled
+// (sizes as % of the picture's short side, angles in degrees).
+struct StyleParamEntry {
+  NumericParam id;
+  NumericParamSpec spec;
+  double deckboy::style::LayerStyle::*field;
+  double scale;
+};
+inline const StyleParamEntry* styleParam(NumericParam id) {
+  static const StyleParamEntry kStyle[] = {
+    {NumericParam::StyleBorderSize, {"style.border", "Border", "Width, 0-50% of the picture's short side", 0.0, 50.0, 2, false, 0.5}, &deckboy::style::LayerStyle::borderSize, 100.0},
+    {NumericParam::StyleShadowDistance, {"style.shadow.distance", "Shadow distance", "0-100% of the picture's short side", 0.0, 100.0, 2, false, 0.5}, &deckboy::style::LayerStyle::shadowDistance, 100.0},
+    {NumericParam::StyleShadowAngle, {"style.shadow.angle", "Shadow angle", "Degrees it falls toward: 0 right, 90 down", 0.0, 360.0, 2, false, 5}, &deckboy::style::LayerStyle::shadowAngle, 1.0},
+    {NumericParam::StyleShadowSoftness, {"style.shadow.softness", "Shadow softness", "0-50% of the picture's short side", 0.0, 50.0, 2, false, 0.5}, &deckboy::style::LayerStyle::shadowSoftness, 100.0},
+    {NumericParam::StyleShadowOpacity, {"style.shadow.opacity", "Shadow darkness", "0-100%", 0.0, 100.0, 2, false, 1}, &deckboy::style::LayerStyle::shadowOpacity, 100.0},
+    {NumericParam::StyleGlowSize, {"style.glow.size", "Glow size", "0-50% of the picture's short side", 0.0, 50.0, 2, false, 0.5}, &deckboy::style::LayerStyle::glowSize, 100.0},
+    {NumericParam::StyleGlowOpacity, {"style.glow.opacity", "Glow strength", "0-100%", 0.0, 100.0, 2, false, 1}, &deckboy::style::LayerStyle::glowOpacity, 100.0},
+    {NumericParam::StyleRadius, {"style.corners", "Corner radius", "0-50% of the picture's short side (50 makes a pill or a circle)", 0.0, 50.0, 2, false, 0.5}, &deckboy::style::LayerStyle::radius, 100.0},
+    {NumericParam::StyleInnerDistance, {"style.inner.distance", "Inner shadow distance", "0-50% of the picture's short side", 0.0, 50.0, 2, false, 0.5}, &deckboy::style::LayerStyle::innerDistance, 100.0},
+    {NumericParam::StyleInnerSoftness, {"style.inner.softness", "Inner shadow softness", "0-50% of the picture's short side", 0.0, 50.0, 2, false, 0.5}, &deckboy::style::LayerStyle::innerSoftness, 100.0},
+    {NumericParam::StyleInnerOpacity, {"style.inner.opacity", "Inner shadow darkness", "0-100%", 0.0, 100.0, 2, false, 1}, &deckboy::style::LayerStyle::innerOpacity, 100.0},
+    {NumericParam::StyleInnerGlowSize, {"style.innerglow.size", "Inner glow size", "0-50% of the picture's short side", 0.0, 50.0, 2, false, 0.5}, &deckboy::style::LayerStyle::innerGlowSize, 100.0},
+    {NumericParam::StyleInnerGlowOpacity, {"style.innerglow.opacity", "Inner glow strength", "0-100%", 0.0, 100.0, 2, false, 1}, &deckboy::style::LayerStyle::innerGlowOpacity, 100.0},
+    {NumericParam::StyleBevelSize, {"style.bevel.size", "Bevel size", "0-25% of the picture's short side", 0.0, 25.0, 2, false, 0.5}, &deckboy::style::LayerStyle::bevelSize, 100.0},
+    {NumericParam::StyleBevelStrength, {"style.bevel.strength", "Bevel strength", "0-100%", 0.0, 100.0, 2, false, 1}, &deckboy::style::LayerStyle::bevelStrength, 100.0},
+    {NumericParam::StyleOverlayOpacity, {"style.overlay", "Overlay strength", "0-100%", 0.0, 100.0, 2, false, 1}, &deckboy::style::LayerStyle::overlayOpacity, 100.0},
+    {NumericParam::StyleGradientAngle, {"style.gradient.angle", "Gradient angle", "Degrees: 0 left to right, 90 top to bottom", 0.0, 360.0, 2, false, 5}, &deckboy::style::LayerStyle::gradientAngle, 1.0},
+    {NumericParam::StyleGradientOpacity, {"style.gradient.opacity", "Gradient strength", "0-100%", 0.0, 100.0, 2, false, 1}, &deckboy::style::LayerStyle::gradientOpacity, 100.0}
+  };
+  for (const auto& e : kStyle) if (e.id == id) return &e;
+  return nullptr;
+}
+// The cues that have a picture to style (as the desk's cueSupportsGeometry).
+inline bool cueTakesLayerStyle(const Cue& cue) {
+  return cue.kind == CueKind::Video || cue.kind == CueKind::Image || cue.kind == CueKind::Pattern ||
+         cue.kind == CueKind::Browser || cue.kind == CueKind::Pip || cue.kind == CueKind::Timer ||
+         isSourceCueKind(cue.kind);
+}
+
 inline const NumericParamSpec* numericParamSpec(NumericParam id, const Cue* cue = nullptr) {
+  if (const StyleParamEntry* e = styleParam(id)) return &e->spec;
   switch (id) {
     case NumericParam::SubtitleSize: {
       static const NumericParamSpec s {"subtitle.size", "Size", "A line's height, 1-20% of the picture's height", 1, 20, 1, false, 0.5};
@@ -797,6 +857,11 @@ inline const NumericParamSpec* numericParamSpec(NumericParam id, const Cue* cue 
 }
 
 inline bool readNumericParam(const Cue& cue, NumericParam id, double& out) {
+  if (const StyleParamEntry* e = styleParam(id)) {
+    if (!cueTakesLayerStyle(cue)) return false;
+    out = cue.layerStyle.*(e->field) * e->scale;
+    return true;
+  }
   const VideoSynthSettings& v = cue.videoSynth;
   switch (id) {
     case NumericParam::SubtitleSize:
@@ -1054,6 +1119,10 @@ inline bool readNumericParam(const Cue& cue, NumericParam id, double& out) {
 }
 
 inline void writeNumericParam(Cue& cue, NumericParam id, double value) {
+  if (const StyleParamEntry* e = styleParam(id)) {
+    cue.layerStyle.*(e->field) = std::clamp(value, e->spec.lo, e->spec.hi) / e->scale;
+    return;
+  }
   VideoSynthSettings& v = cue.videoSynth;
   switch (id) {
     case NumericParam::SynthReference: cue.tone.synth.referenceHz = std::clamp(value, 380.0, 480.0); break;
@@ -1135,7 +1204,7 @@ inline void writeNumericParam(Cue& cue, NumericParam id, double value) {
     case NumericParam::IllusionTone: cue.illusion.tone = std::clamp(value / 100.0, 0.0, 1.0); break;
     case NumericParam::IllusionHue1: cue.illusion.hue1 = std::clamp(value / 360.0, 0.0, 1.0); break;
     case NumericParam::IllusionHue2: cue.illusion.hue2 = std::clamp(value / 360.0, 0.0, 1.0); break;
-    case NumericParam::IllusionAngle: cue.illusion.angle = std::fmod(std::fmod(value, 360.0) + 360.0, 360.0) / 360.0; break;
+    case NumericParam::IllusionAngle: cue.illusion.angle = std::clamp(value, 0.0, 360.0) / 360.0; break;
     case NumericParam::LumiaPalette: cue.lumia.palette = std::clamp(static_cast<int>(std::lround(value)), 0, kLumiaPaletteCount - 1); break;
     case NumericParam::LumiaMode: cue.lumia.mode = std::clamp(static_cast<int>(std::lround(value)), 0, kLumiaModeCount - 1); break;
     case NumericParam::LumiaTopBottom: cue.lumia.topBottom = value >= 0.5; break;
@@ -1553,6 +1622,12 @@ inline deckboy::effects::ParamLfo* paramLfoFor(Cue& cue, NumericParam id, bool c
       if (s >= 0) return &cue.lumia.lfo[static_cast<std::size_t>(s)];
     }
   }
+  // A layer style's numbers swing on any picture cue, video included.
+  if (styleParam(id) && cueTakesLayerStyle(cue)) {
+    const auto it = cue.paramLfo.find(static_cast<int>(id));
+    if (it != cue.paramLfo.end()) return &it->second;
+    return create ? &cue.paramLfo[static_cast<int>(id)] : nullptr;
+  }
   // the general store, for any other number with a range
   if (!generalParamLfoKind(cue) || isfParamIs(id) || !numericParamSpec(id, &cue)) return nullptr;
   const auto it = cue.paramLfo.find(static_cast<int>(id));
@@ -1584,6 +1659,22 @@ inline void applyParamLfos(Cue& cue, double seconds, double beats, double audio0
     if (spec->integral) out = std::round(out);
     writeNumericParam(cue, id, out);
   }
+}
+
+// A cue's layer style this frame: its own, with any oscillators on its
+// numbers applied (as applyParamLfos does for a source's numbers).
+inline deckboy::style::LayerStyle layerStyleNow(const Cue& cue, double seconds, double beats, double audio01) {
+  deckboy::style::LayerStyle st = cue.layerStyle;
+  for (const auto& kv : cue.paramLfo) {
+    const StyleParamEntry* e = styleParam(static_cast<NumericParam>(kv.first));
+    if (!e || !kv.second.on) continue;
+    const double unit = deckboy::effects::lfoUnitValue(kv.second, seconds, beats, audio01);
+    const double swing = deckboy::effects::lfoShapeIsOneSided(kv.second.shape) ? unit : unit - 0.5;
+    const double shown = st.*(e->field) * e->scale + swing * static_cast<double>(kv.second.depth) * (e->spec.hi - e->spec.lo);
+    st.*(e->field) = e->scale == 1.0 ? std::fmod(std::fmod(shown, 360.0) + 360.0, 360.0)
+                                     : std::clamp(shown, e->spec.lo, e->spec.hi) / e->scale;
+  }
+  return st;
 }
 
 inline ParamRow paramRowForCue(const Cue& cue, NumericParam id) {

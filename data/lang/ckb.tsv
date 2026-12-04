@@ -5928,3 +5928,17 @@ WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON، OFF یان TOGGLE
 WIGGLE: select a picture cue first	WIGGLE: سەرەتا cue ی وێنە هەڵبژێرە
 A slow bob and a small tilt, like the Arcade Lower Third	لەرینەوەیەکی هێواش و لاربوونێکی بچووک، وەک Lower Third ی ئارکەید
 TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: چاوەڕوانکراو: none, fade, typewriter, scroll, crawl, pulse, wobble یان bounce
+bevel	لێژی
+border	چوارچێوە
+{1} on	{1} هەڵکراو
+{1} off	{1} کوژاوە
+inner glow	درەوشانەوەی ناوەوە
+outer glow	درەوشانەوەی دەرەوە
+drop shadow	سێبەری کەوتوو
+inner shadow	سێبەری ناوەوە
+colour overlay	سەرخستنی ڕەنگ
+rounded corners	گۆشەی خڕ
+gradient overlay	سەرخستنی پلەبەندی
+STYLE COLOUR <which> #rrggbb	STYLE COLOUR <کامە> #rrggbb
+STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: ڕەنگ دەبێت #rrggbb بێت
+STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border، shadow، glow، inner-glow، overlay، gradient-from یان gradient-to

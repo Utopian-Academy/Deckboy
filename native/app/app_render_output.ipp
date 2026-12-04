@@ -788,6 +788,22 @@
       // to the flat blit shows the picture unmapped, which is wrong but
       // visible -- and visible beats a black layer nobody can diagnose.
     }
+    // LAYER STYLES (app_layer_style.ipp): border, shadow, glow, corners and
+    // the rest, on the flat draw. A corner-pinned or meshed layer is drawn
+    // above without them.
+    if (cue && cue->layerStyle.any()) {
+      const float sx = static_cast<float>(textureWidth) / static_cast<float>(placedWidth);
+      const float sy = static_cast<float>(textureHeight) / static_cast<float>(placedHeight);
+      const SDL_FRect srcF {source.x * sx, source.y * sy, source.w * sx, source.h * sy};
+      const SDL_FRect dstF {static_cast<float>(destination.x), static_cast<float>(destination.y),
+                            static_cast<float>(destination.w), static_cast<float>(destination.h)};
+      const deckboy::effects::LfoTakeScope onceFrom(cue->id);
+      const deckboy::style::LayerStyle styleNow = deckboy::params::layerStyleNow(*cue, lfoSeconds_, lfoBeats_, 0.0);
+      if (drawStyledLayer(renderer, texture, srcF, dstF, rotationDegrees, flip, blendMode, styleNow)) {
+        SDL_SetRenderClipRect(renderer, hadClip ? &prevClip : nullptr);
+        return;
+      }
+    }
     SDL_Point center {destination.w / 2, destination.h / 2};
     if (reduced) {
       // The same source rectangle, in the reduced texture's own pixels.

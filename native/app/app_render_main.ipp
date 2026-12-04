@@ -6948,6 +6948,19 @@
       }
       finishInspectorSection(mkSection, mkY);
     }
+    // STYLE (app_layer_style.ipp): border, shadows, glows, corners, bevel and
+    // overlays, on every picture cue.
+    if (selectedCue && deckboy::params::cueTakesLayerStyle(*selectedCue)) {
+      int stY = inspectorSectionBottomMax_ + kInspectorSectionGap;
+      auto stSection = beginInspectorSection(stY, "STYLE", cueSectionStyleOpen_,
+                                             QuickAction::CueSectionStyleToggle,
+                                             "Collapse/expand the layer styles: border, shadows, glows, corners, bevel, overlays");
+      stY = stSection.bodyStartY;
+      if (cueSectionStyleOpen_) {
+        stY = drawLayerStyleRows(ix, stY, *selectedCue);
+      }
+      finishInspectorSection(stSection, stY);
+    }
     if (selectedCue && cueSupportsEffectStack(*selectedCue)) {
       // PLUS THE GAP. Every section in the per-kind chain above puts one
       // between itself and the next; these two started flush against whatever

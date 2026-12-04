@@ -6135,6 +6135,7 @@
     target.outputOffsetY = std::clamp(source.outputOffsetY, -4096.0f, 4096.0f);
     target.outputRotationDegrees = std::clamp(source.outputRotationDegrees, -180.0f, 180.0f);
     target.geometryWiggle = source.geometryWiggle;
+    target.layerStyle = source.layerStyle;
     target.cropLeft = std::clamp(source.cropLeft, 0.0f, 0.95f);
     target.cropRight = std::clamp(source.cropRight, 0.0f, 0.95f);
     target.cropTop = std::clamp(source.cropTop, 0.0f, 0.95f);

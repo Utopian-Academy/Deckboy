@@ -6580,6 +6580,105 @@
                         "COPY | PASTE | CLEAR");
       return;
     }
+    // STYLE: the selected picture's layer styles (core/layer_style.hpp).
+    //   STYLE [STATUS] | CLEAR
+    //   STYLE <style> ON|OFF        border shadow glow corners inner-shadow inner-glow bevel overlay gradient
+    //   STYLE <style> <setting> <n> as the inspector shows it (sizes in % of the short side)
+    //   STYLE COLOUR <which> #rrggbb  border shadow glow inner-glow overlay gradient-from gradient-to
+    if (command == "STYLE") {
+      Cue* cue = selectedCueMutable();
+      if (!cue || !deckboy::params::cueTakesLayerStyle(*cue)) {
+        failRemoteCommand("STYLE: select a picture cue first");
+        return;
+      }
+      using deckboy::style::StyleKind;
+      using deckboy::style::StyleColour;
+      const std::string first = parts.size() > 1 ? toLower(parts[1]) : std::string("status");
+      if (first == "status") {
+        const std::string text = deckboy::style::serialize(cue->layerStyle);
+        remoteCommandDetail_ = text.empty() ? std::string("none") : text;
+        return;
+      }
+      if (first == "clear") {
+        cue->layerStyle = deckboy::style::LayerStyle {};
+        markProjectDirty();
+        remoteCommandDetail_ = "none";
+        return;
+      }
+      if (first == "colour" || first == "color") {
+        if (parts.size() < 4) {
+          failRemoteCommand("STYLE COLOUR <which> #rrggbb");
+          return;
+        }
+        const std::string which = toLower(parts[2]);
+        std::string hex = parts[3];
+        if (!hex.empty() && hex[0] == '#') hex.erase(0, 1);
+        if (hex.size() != 6 || hex.find_first_not_of("0123456789abcdefABCDEF") != std::string::npos) {
+          failRemoteCommand("STYLE COLOUR: a colour is #rrggbb");
+          return;
+        }
+        for (int c = 0; c < static_cast<int>(StyleColour::Count); ++c) {
+          if (which == deckboy::style::styleColourToken(static_cast<StyleColour>(c))) {
+            *deckboy::style::styleColourField(cue->layerStyle, static_cast<StyleColour>(c)) =
+              static_cast<std::uint32_t>(std::strtoul(hex.c_str(), nullptr, 16));
+            markProjectDirty();
+            remoteCommandDetail_ = which + " #" + toLower(hex);
+            return;
+          }
+        }
+        failRemoteCommand("STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to");
+        return;
+      }
+      int kind = -1;
+      for (int k = 0; k < static_cast<int>(StyleKind::Count); ++k) {
+        if (first == deckboy::style::styleToken(static_cast<StyleKind>(k))) kind = k;
+      }
+      if (kind < 0) {
+        failRemoteCommand("STYLE: border, shadow, glow, corners, inner-shadow, inner-glow, bevel, overlay, gradient, COLOUR, STATUS or CLEAR");
+        return;
+      }
+      const auto sk = static_cast<StyleKind>(kind);
+      const std::string what = parts.size() > 2 ? toLower(parts[2]) : std::string("on");
+      if (what == "on" || what == "off") {
+        *deckboy::style::styleSwitch(cue->layerStyle, sk) = what == "on";
+        markProjectDirty();
+        remoteCommandDetail_ = first + " " + what;
+        return;
+      }
+      // A setting: the style's numbers, by the words the inspector uses.
+      static const std::pair<const char*, NumericParam> kSettings[] = {
+        {"border size", NumericParam::StyleBorderSize},
+        {"shadow distance", NumericParam::StyleShadowDistance}, {"shadow angle", NumericParam::StyleShadowAngle},
+        {"shadow softness", NumericParam::StyleShadowSoftness}, {"shadow darkness", NumericParam::StyleShadowOpacity},
+        {"glow size", NumericParam::StyleGlowSize}, {"glow strength", NumericParam::StyleGlowOpacity},
+        {"corners radius", NumericParam::StyleRadius},
+        {"inner-shadow distance", NumericParam::StyleInnerDistance}, {"inner-shadow softness", NumericParam::StyleInnerSoftness},
+        {"inner-shadow darkness", NumericParam::StyleInnerOpacity},
+        {"inner-glow size", NumericParam::StyleInnerGlowSize}, {"inner-glow strength", NumericParam::StyleInnerGlowOpacity},
+        {"bevel size", NumericParam::StyleBevelSize}, {"bevel strength", NumericParam::StyleBevelStrength},
+        {"overlay strength", NumericParam::StyleOverlayOpacity},
+        {"gradient angle", NumericParam::StyleGradientAngle}, {"gradient strength", NumericParam::StyleGradientOpacity},
+      };
+      const std::string key = first + " " + what;
+      for (const auto& [name, id] : kSettings) {
+        if (key != name) continue;
+        char* end = nullptr;
+        const std::string text = parts.size() > 3 ? parts[3] : std::string();
+        const double v = std::strtod(text.c_str(), &end);
+        const NumericParamSpec* spec = numericParamSpec(id);
+        if (text.empty() || *end != '\0' || !spec || v < spec->lo || v > spec->hi) {
+          failRemoteCommand("STYLE " + key + ": " + (spec ? spec->hint : "a number"));
+          return;
+        }
+        deckboy::params::writeNumericParam(*cue, id, v);
+        *deckboy::style::styleSwitch(cue->layerStyle, sk) = true;   // setting it means wanting it
+        markProjectDirty();
+        remoteCommandDetail_ = key + " " + text;
+        return;
+      }
+      failRemoteCommand("STYLE " + first + ": ON, OFF, or one of its settings (STYLE STATUS shows them)");
+      return;
+    }
     // WIGGLE [ON|OFF|TOGGLE]: the selected picture's bob and tilt.
     if (command == "WIGGLE") {
       Cue* cue = selectedCueMutable();

@@ -566,6 +566,26 @@
       case QuickAction::EffectLfoSpinLeft:  effectLfoSpin(param, false); return;
       case QuickAction::EffectLfoAmountDec: effectLfoNudgeAmount(param, -1); return;
       case QuickAction::EffectLfoAmountInc: effectLfoNudgeAmount(param, +1); return;
+      case QuickAction::CueSectionStyleToggle:
+        cueSectionStyleOpen_ = !cueSectionStyleOpen_;
+        return;
+      case QuickAction::StyleToggle: {
+        // Every selected picture follows the cue being edited.
+        const auto kind = static_cast<deckboy::style::StyleKind>(param);
+        const Cue* lead = selectedCuePtr();
+        if (!lead || param < 0 || param >= static_cast<int>(deckboy::style::StyleKind::Count)) return;
+        const bool on = !deckboy::style::styleOn(lead->layerStyle, kind);
+        forEachFocusedSelectedCueMutable([&](Cue& c, int) {
+          if (deckboy::params::cueTakesLayerStyle(c)) *deckboy::style::styleSwitch(c.layerStyle, kind) = on;
+        });
+        triggerToast(deckboy::core::i18n::format(on ? "{1} on" : "{1} off",
+                                                 {deckboy::core::i18n::translate(deckboy::style::styleLabel(kind))}));
+        markProjectDirty();
+        return;
+      }
+      case QuickAction::StyleColourPick:
+        openStyleColourPicker(param);
+        return;
       case QuickAction::EffectChladniListen: effectChladniListen(param); return;
       // The pad draws on press and on drag, both handled in the input layer
       // where the pointer position is known. A plain click on it has already

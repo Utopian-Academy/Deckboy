@@ -2951,7 +2951,7 @@
           // Moire fields went in, only two of five checks were bumped, and the
           // other three trimmed nothing but Moire -- passing without testing
           // the show they were named for.
-          constexpr int kAfterTrackerFields = 94;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one), a Colour cue's colour (one), the separator flag (one), the output target (one), a group's mode and a cue's group (two), a cue's start in a timeline group (one), its own row picture (one), the subtitle look (five), the audio channel mode (one), three reserved (vs+239-241), an Illusion field's rotation (one), a picture's wiggle (one)
+          constexpr int kAfterTrackerFields = 95;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one), a Colour cue's colour (one), the separator flag (one), the output target (one), a group's mode and a cue's group (two), a cue's start in a timeline group (one), its own row picture (one), the subtitle look (five), the audio channel mode (one), three reserved (vs+239-241), an Illusion field's rotation (one), a picture's wiggle (one), its layer styles (one)
           // A show from immediately before the fixture patch (one tail field
           // fewer) keeps its mic channel and has no fixture levels.
           {
@@ -3161,7 +3161,7 @@
         // the spine and trimming 3 stopped reaching preWaitSeconds -- the test
         // failed loudly, which is the only reason this comment exists rather
         // than a silent hole in the backward-compatibility check.
-        constexpr int kSpineTailFields = 187;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, the separator flag, the output target, then a group's mode and a cue's group, then a cue's start in a timeline group, then its own row picture, then the subtitle look (five), then the audio channel mode (one), then three reserved and an Illusion field's rotation (four), then a picture's wiggle, added the last twenty-two)
+        constexpr int kSpineTailFields = 188;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, the separator flag, the output target, then a group's mode and a cue's group, then a cue's start in a timeline group, then its own row picture, then the subtitle look (five), then the audio channel mode (one), then three reserved and an Illusion field's rotation (four), then a picture's wiggle, then its layer styles, added the last twenty-three)
                                               // target id/deck/verb, armed, panel w/h,
                                               // fade secs/to/what/curve/stop,
                                               // fireside view, overlay lower-third
@@ -4758,6 +4758,36 @@
                "Once swells once from the take and then stays still (" + std::to_string(before) + " " +
                std::to_string(peak) + " " + std::to_string(after) + " " + std::to_string(late) + ")");
         expect(!std::isfinite(deckboy::effects::lfoTakeSecondsHere()), "and the take is forgotten outside its scope");
+      }
+    }
+    {
+      // LAYER STYLES: the show file keeps what is set and nothing else, and
+      // an oscillator on a style's number moves it -- on a video cue too.
+      deckboy::style::LayerStyle st;
+      expect(deckboy::style::serialize(st).empty(), "a cue with no style writes nothing");
+      st.border = true;
+      st.borderColour = 0x123456;
+      st.rounded = true;
+      st.radius = 0.25;
+      st.gradient = true;
+      st.gradientAngle = 30.0;
+      const deckboy::style::LayerStyle back = deckboy::style::parse(deckboy::style::serialize(st));
+      expect(back.border && back.borderColour == 0x123456 && back.rounded && back.radius == 0.25 &&
+               back.gradient && back.gradientAngle == 30.0 && !back.shadow && !back.glow,
+             "layer styles survive a save (" + deckboy::style::serialize(st) + ")");
+      Cue v;
+      v.kind = CueKind::Video;
+      v.layerStyle = st;
+      deckboy::effects::ParamLfo* lfo = deckboy::params::paramLfoFor(v, NumericParam::StyleRadius);
+      expect(lfo != nullptr, "a video cue's style number takes an oscillator");
+      if (lfo) {
+        lfo->on = true;
+        lfo->shape = deckboy::effects::LfoShape::Square;
+        lfo->rateHz = 1.0f;
+        lfo->depth = 0.2f;
+        const double lowR = deckboy::params::layerStyleNow(v, 0.1, 0.0, 0.0).radius;
+        const double highR = deckboy::params::layerStyleNow(v, 0.6, 0.0, 0.0).radius;
+        expect(lowR < 0.25 && highR > 0.25, "and it moves the style (" + std::to_string(lowR) + " / " + std::to_string(highR) + ")");
       }
     }
     {

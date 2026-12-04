@@ -36,6 +36,7 @@
     bool backdrop = false;      // the cue's own backdrop (cueBackdropField), not an effect
     bool colourFill = false;    // a Colour cue's colour (Cue::colourFill), not an effect
     bool subtitle = false;      // a cue's subtitle colour (Cue::subtitleColour), not an effect
+    int styleColour = -1;       // a layer style's colour (deckboy::style::StyleColour), not an effect
     int isfInput = -1;          // a shader cue's colour input (app_isf.ipp), not an effect
     SDL_Rect anchor {};         // the chip that opened it
     SDL_Rect panel {};
@@ -202,6 +203,10 @@
   // The picker is still pointing at something that exists.
   bool colourPickerTargetValid() {
     if (!colourPicker_.open) return false;
+    if (colourPicker_.styleColour >= 0) {
+      Cue* cue = selectedCueMutable();
+      return cue && cue == colourPicker_.cue && deckboy::params::cueTakesLayerStyle(*cue);
+    }
     if (colourPicker_.subtitle) {
       Cue* cue = selectedCueMutable();
       return cue && cue == colourPicker_.cue;
@@ -226,6 +231,9 @@
     if (colourPicker_.backdrop) return "backdrop";
     if (colourPicker_.colourFill) return "colour";
     if (colourPicker_.subtitle) return "subtitles";
+    if (colourPicker_.styleColour >= 0) {
+      return deckboy::style::styleColourToken(static_cast<deckboy::style::StyleColour>(colourPicker_.styleColour));
+    }
     const deckboy::effects::CueEffect* fx = colourPickerEffect();
     const char* label = fx ? deckboy::effects::cueEffectParamLabel(fx->kind, colourPicker_.slot) : nullptr;
     return label ? label : "colour";
@@ -235,6 +243,7 @@
     if (colourPicker_.isfInput >= 0) return "Shader - " + colourPickerLabel();
     if (colourPicker_.colourFill) return "Colour";
     if (colourPicker_.subtitle) return "Subtitles - colour";
+    if (colourPicker_.styleColour >= 0) return "Style - " + colourPickerLabel();
     if (colourPicker_.backdrop) {
       const Cue* cue = selectedCueMutable();
       return (cue ? cueKindLabel(cue->kind) : std::string("cue")) + " - backdrop";
@@ -340,6 +349,19 @@
       markProjectDirty();
       return true;
     }
+    if (colourPicker_.styleColour >= 0) {
+      pushUndoSnapshot();
+      const auto which = static_cast<deckboy::style::StyleColour>(colourPicker_.styleColour);
+      forEachFocusedSelectedCueMutable([&](Cue& c, int) {
+        if (deckboy::params::cueTakesLayerStyle(c)) *deckboy::style::styleColourField(c.layerStyle, which) = rgb & 0xFFFFFF;
+      });
+      recentColours_.erase(std::remove(recentColours_.begin(), recentColours_.end(), rgb), recentColours_.end());
+      recentColours_.insert(recentColours_.begin(), rgb);
+      if (recentColours_.size() > 10) recentColours_.resize(10);
+      triggerToast(colourPickerLabel() + " " + said);
+      markProjectDirty();
+      return true;
+    }
     if (colourPicker_.subtitle) {
       pushUndoSnapshot();
       selectedCueMutable()->subtitleColour = static_cast<int>(rgb & 0xFFFFFF);
@@ -406,6 +428,12 @@
     if (colourPicker_.subtitle) {
       const Cue* cue = selectedCueMutable();
       return cue ? static_cast<std::uint32_t>(cue->subtitleColour) : 0xFFFFFF;
+    }
+    if (colourPicker_.styleColour >= 0) {
+      Cue* cue = selectedCueMutable();
+      if (!cue) return 0xFFFFFF;
+      return *deckboy::style::styleColourField(cue->layerStyle,
+                                               static_cast<deckboy::style::StyleColour>(colourPicker_.styleColour));
     }
     const deckboy::effects::CueEffect* fx = colourPickerEffect();
     if (!fx) return 0xFFFFFF;
@@ -749,11 +777,13 @@
     cy += chip + gap;
 
     // What this row does with a colour.
-    const char* note1 = colourPicker_.subtitle ? "the colour of the words"
+    const char* note1 = colourPicker_.styleColour >= 0 ? "the style's colour"
+                        : colourPicker_.subtitle ? "the colour of the words"
                         : colourPicker_.backdrop ? "the colour behind it: key it out"
                         : colourPicker_.colourFill ? "fills the picture; hue, saturation"
                         : colourPicker_.whole ? "uses the whole colour" : "uses the hue only, so the";
-    const char* note2 = colourPicker_.subtitle ? ""
+    const char* note2 = colourPicker_.styleColour >= 0 ? ""
+                        : colourPicker_.subtitle ? ""
                         : colourPicker_.backdrop ? "on a mixer, or pick transparent"
                         : colourPicker_.colourFill ? "and brightness each have a ~"
                         : colourPicker_.whole ? "" : "picture keeps its own shading";

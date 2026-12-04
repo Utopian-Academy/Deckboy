@@ -3615,7 +3615,7 @@ html,body{width:100%;height:100%;overflow:hidden}
     // without something saying so.
     if (upper == "HELP ALL" || upper == "HELP FULL" || upper == "?? ") {
       sendSnapshot(
-        "DECKBOY_0.01 every verb (429)\n"
+        "DECKBOY_0.01 every verb (430)\n"
         "ADDTIMER ALLGO ALLPAUSE ALLPLAY ALLSTOP ALLTAKE ANIM ANIMATION ARM AUDITION\n"
         "ARTNET ARTNETEVENT ARTNETPORT ART_NET_PORT ASCII ATEM ATEMEVENT\n"
         "ATEMTRIGGER AUDIO AUDIOCUE AUDIOENABLED AUDIOFX AUDIOGAIN AUDIOMONO\n"
@@ -3654,7 +3654,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "SCHEDULE SECTION SEEK SEEKPOS SELECT SELECTALL SELECTID SFX SHORTID SHUFFLE\n"
         "SHORTCUTS SKIP SKIPBACK SKIPEND SOURCE SPEED SPOKEN SPOUTCUE SRC ST2110\n"
         "STANDBY STARTUP STILL STILLDUR STOPALL STING STREAM SYNTH KEYS NOTESTEP PRESENTER SPLITNOTES PROMPTER\n"
-        "STOP SUB SUBTITLE SUBTITLES FILL SWIRL MOIRE ILLUSION LUMIA SHADER SYNCGO SYNCTAKE SYNTHNOTEOFF\n"
+        "STOP STYLE SUB SUBTITLE SUBTITLES FILL SWIRL MOIRE ILLUSION LUMIA SHADER SYNCGO SYNCTAKE SYNTHNOTEOFF\n"
         "SYNTHNOTEON SYPHONCUE TAKE TAKEID TALLYEVENT TC TCMARK TIMECODE TONECUE\n"
         "TIMECODEEXT FOLLOW UNFOLLOW SYNC TIME\n"
         "TIMECODELTC TIMECODEMARK TIMEOVERLAY TIMER TIMERCUE TOGGLE\n"
@@ -3755,6 +3755,8 @@ html,body{width:100%;height:100%;overflow:hidden}
         "              on|off|shape <s>|rate <hz>|depth <0-1>|phase <0-1>|sync <on|off>|beats <n>]\n"
         "              GEOLFO ROTATION SPIN [RIGHT|LEFT]   (a whole turn every cycle, no jump)\n"
         "wiggle: WIGGLE [ON|OFF|TOGGLE]   (the selected picture bobs and tilts, like the Arcade Lower Third)\n"
+        "style: STYLE [STATUS] | CLEAR | STYLE <border|shadow|glow|corners|inner-shadow|inner-glow|bevel|overlay|gradient> ON|OFF\n"
+        "       STYLE <style> <size|distance|angle|softness|darkness|strength|radius> <n> | STYLE COLOUR <which> #rrggbb\n"
         "browser: BROWSER <url>  (makes a cue)   -- on the LIVE browser cue:\n"
         "         BROWSER SCROLL <px> | TOP | BOTTOM | CLICK <x0-1> <y0-1>\n"
         "         BROWSER BACK | FORWARD | RELOAD | URL <addr> | SCROLLBAR on|off\n"

@@ -25,6 +25,7 @@
 #ifndef DECKBOY_CORE_TYPES_HPP
 #define DECKBOY_CORE_TYPES_HPP
 
+#include "layer_style.hpp"
 #include "cue_effects.hpp"
 #include "fixtures.hpp"
 #include "audio_effects.hpp"
@@ -2280,6 +2281,9 @@ struct Cue {
   // WIGGLE: the Lower Third's slow bob and small tilt, on any picture
   // (deckboy::effects::geometryWiggleAt). Cue field vs + 243.
   bool geometryWiggle = false;
+  // LAYER STYLES: border, shadow, glow, corners, inner shadow and glow,
+  // bevel, overlays (core/layer_style.hpp). Cue field vs + 244.
+  deckboy::style::LayerStyle layerStyle;
   std::string directionPath;
   std::string directionKey;
   double directionSeconds = 0.0;
@@ -4267,7 +4271,10 @@ enum class QuickAction {
   // The setting five shapes have (ParamLfo::amount), appended.
   EffectLfoAmountDec, EffectLfoAmountInc,
   // A picture's wiggle (Cue::geometryWiggle), appended.
-  GeometryWiggleToggle
+  GeometryWiggleToggle,
+  // LAYER STYLES (core/layer_style.hpp), appended: the section, a style's
+  // switch (param = StyleKind) and a colour chip (param = StyleColour).
+  CueSectionStyleToggle, StyleToggle, StyleColourPick
 };
 
 // ---------------------------------------------------------------------------
