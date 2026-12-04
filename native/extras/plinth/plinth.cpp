@@ -1335,6 +1335,68 @@ softDot(c, c.X(x), c.Y(y), std::max(2.5, c.s * (0.1 + 0.12 * (1.0 - ph) * hash2(
 }
 }
 }
+std::string floorFor(const std::string& look) {
+if (look == S(163)) return S(205);
+if (look == S(187)) return S(206);
+if (look == S(185)) return S(185);
+if (look == S(184)) return S(214);
+if (look == S(186)) return S(212);
+if (look == S(183)) return S(196);
+return S(19);
+}
+bool named(const std::string& label, const char* word) {
+return upper(label).find(word) != std::string::npos;
+}
+void plume(Canvas& c, double x, double y, double t, double level, Rgb col, double strength, double heat, int seed) {
+const double wx = tl_g.wx, wy = tl_g.wy, ws = tl_g.ws;
+const double reach = 9.0;
+const double bx0 = std::min(x, x + wx * reach) - 3, bx1 = std::max(x, x + wx * reach) + 3;
+const double by0 = std::min(y, y + wy * reach) - 3, by1 = std::max(y, y + wy * reach) + 3;
+const int px0 = std::max(0, c.X(bx0)), px1 = std::min(c.w - 1, c.X(bx1));
+const int py0 = std::max(0, c.Y(by0)), py1 = std::min(c.h - 1, c.Y(by1));
+for (int py = py0; py <= py1; py += 2)
+for (int px = px0; px <= px1; px += 2) {
+const double ix = (px - c.ox) / c.s, iy = (py - c.oy) / c.s;
+const double dx = ix - x, dy = iy - y;
+const double along = dx * wx + dy * wy, across = -dx * wy + dy * wx;
+if (along < -0.8 || along > reach) continue;
+const double width = 0.5 + std::max(0.0, along) * 0.32;
+const double body = std::exp(-across * across / (width * width)) * std::exp(-std::max(0.0, along) / 9.0) *
+std::min(1.0, (along + 0.8) / 0.8);
+const double puff = fbm(ix * 0.5 - t * 0.8 * (0.3 + ws) * wx + seed, iy * 0.5 - t * 0.8 * (0.3 + ws) * wy);
+const double a = std::min(0.95, body * std::clamp((puff - 0.25) * 2.2, 0.0, 1.4) * strength * level);
+const double r = col.r, g = col.g, b = col.b;
+for (int qy = 0; qy < 2; ++qy)
+for (int qx = 0; qx < 2; ++qx) c.blend(px + qx, py + qy, static_cast<int>(r), static_cast<int>(g), static_cast<int>(b), a);
+}
+if (heat > 0) {
+for (int f = 0; f < 9; ++f) {
+const double fx = x + (hash2(seed, f) - 0.5) * 1.6, fy = y + (hash2(f, seed) - 0.5) * 1.6;
+const double flick = std::pow(0.5 + 0.5 * noise(f * 9.0 + seed, t * 7.0 + f), 1.5);
+const double lick = 0.35 * flick;
+discGlow(c, c.X(fx + wx * lick), c.Y(fy + wy * lick), c.s * (0.12 + 0.3 * flick), {255, 70 + static_cast<int>(110 * flick), 15},
+std::min(1.0, 0.95 * heat * level * (0.3 + 0.7 * flick)));
+}
+}
+}
+void rubble(Canvas& c, const std::vector<Pt>& poly, int seed, double level) {
+for (std::size_t k = 0; k < poly.size(); ++k) {
+const Pt& a = poly[k]; const Pt& b = poly[(k + 1) % poly.size()];
+const double len = std::hypot(b.x - a.x, b.y - a.y);
+const double fallen = hash2(seed, static_cast<int>(k));
+const int n = static_cast<int>(len * (2.0 + 8.0 * fallen));
+for (int i = 0; i < n; ++i) {
+const double t = hash2(seed * 31 + static_cast<int>(k), i), side = (hash2(i, seed + static_cast<int>(k) * 7) - 0.5) * 1.6;
+const double nx = -(b.y - a.y) / std::max(1e-6, len), ny = (b.x - a.x) / std::max(1e-6, len);
+const double x = a.x + (b.x - a.x) * t + nx * side * 0.6, y = a.y + (b.y - a.y) * t + ny * side * 0.6;
+const double r = c.s * (0.1 + 0.18 * hash2(i * 3, seed + static_cast<int>(k)));
+const int tone = 60 + static_cast<int>(70 * hash2(i, static_cast<int>(k) * 5 + seed));
+softDot(c, c.X(x) + r * 0.35, c.Y(y) + r * 0.35, std::max(1.5, r), {10, 9, 8}, 0.6 * level);
+softDot(c, c.X(x), c.Y(y), std::max(1.5, r), {tone, tone - 4, tone - 10}, 0.95 * level);
+softDot(c, c.X(x) - r * 0.3, c.Y(y) - r * 0.3, std::max(1.0, r * 0.5), {tone + 50, tone + 46, tone + 40}, 0.5 * level);
+}
+}
+}
 void drawGround(Canvas& c, const Zaq& zaq, const std::string& kind, double t, double level) {
 if (kind != S(199) && drawPictureGround(c, zaq, kind, t, level / 0.6)) return;
 const int x0 = std::max(0, c.X(0)), x1 = std::min(c.w, c.X(zaq.w));
@@ -1775,14 +1837,37 @@ outline(c, z.poly, line, col, 0.7);
 }
 }
 if (zba.showZas) {
-for (const auto& tr : zaq.zas) {
+for (std::size_t ti = 0; ti < zaq.zas.size(); ++ti) {
+const auto& tr = zaq.zas[ti];
 if (tr.muted) continue;
 Pt centre;
 for (const auto& p : tr.poly) { centre.x += p.x / tr.poly.size(); centre.y += p.y / tr.poly.size(); }
+const auto floorPic = groundPicture(floorFor(tr.look));
+const int seed = static_cast<int>(ti) * 131 + 7;
 fillPolySoft(c, tr.poly, [&](double ix, double iy, Rgb& col, double& a) {
 zasLook(tr.look, ix, iy, centre, ts, zba.animate, col, a);
+if (floorPic) {
+double r, g, b;
+samplePicture(*floorPic, ix + seed % 17, iy + seed % 11, r, g, b);
+const double k = std::min(1.0, a * 1.3);
+col = {static_cast<int>(r * (1 - k) + col.r * k), static_cast<int>(g * (1 - k) + col.g * k), static_cast<int>(b * (1 - k) + col.b * k)};
+a = 0.85;
+}
 col = scaled(col, B);
 });
+if (tr.look == S(163)) {
+rubble(c, tr.poly, seed, B);
+if (hash2(seed, 3) > 0.45)
+for (int f = 0; f < 1 + static_cast<int>(hash2(seed, 5) * 3); ++f) {
+const Pt& a2 = tr.poly[static_cast<std::size_t>(hash2(seed, f + 9) * tr.poly.size()) % tr.poly.size()];
+const double fx = a2.x + (centre.x - a2.x) * 0.15, fy = a2.y + (centre.y - a2.y) * 0.15;
+const double flick = 0.55 + 0.45 * noise(f * 7.0 + seed, ts * 6.0);
+discGlow(c, c.X(fx), c.Y(fy), c.s * (0.5 + 0.2 * flick), scaled(Rgb {255, 140, 40}, B), 0.55 * flick);
+}
+}
+if (named(tr.label, S(251))) plume(c, centre.x, centre.y, ts, B, {165, 160, 152}, 0.8, 0.0, seed);
+if (named(tr.label, S(252))) plume(c, centre.x, centre.y, ts, B, {22, 20, 18}, 1.0, 1.0, seed);
+if (named(tr.label, S(253)) || named(tr.label, S(254))) plume(c, centre.x, centre.y, ts, B, {240, 244, 248}, 0.85 * (0.6 + 0.4 * std::sin(ts * 0.8 + seed)), 0.0, seed);
 outline(c, tr.poly, line * (tr.look == S(163) ? 1.4 : 1.0), grey, tr.look == S(163) ? 0.8 : 0.55);
 if (!tr.label.empty())
 text(c, tr.label, c.X(centre.x), clearOfEdges(tr.label, c.X(centre.x), c.Y(centre.y), c.Y(centre.y), cell * 1.4),
@@ -1792,6 +1877,12 @@ for (const auto& m : zaq.zbgs) {
 if (m.muted) continue;
 const double breathe = 0.45 + 0.2 * std::sin(ts * 1.3 + m.p.x);
 ring(c, c.X(m.p.x), c.Y(m.p.y), c.s * 1.0, line * 0.8, grey, breathe, 0, 12, ts * 0.2, 0.55);
+{
+const int seed = static_cast<int>(m.p.x * 13 + m.p.y * 7);
+if (named(m.label, S(251))) plume(c, m.p.x, m.p.y, ts, B, {165, 160, 152}, 0.8, 0.0, seed);
+if (named(m.label, S(252))) plume(c, m.p.x, m.p.y, ts, B, {22, 20, 18}, 1.0, 1.0, seed);
+if (named(m.label, S(253)) || named(m.label, S(254))) plume(c, m.p.x, m.p.y, ts, B, {240, 244, 248}, 0.85 * (0.6 + 0.4 * std::sin(ts * 0.8 + seed)), 0.0, seed);
+}
 if (zba.showLabels && !m.label.empty())
 text(c, m.label, c.X(m.p.x), clearOfEdges(m.label, c.X(m.p.x), c.Y(m.p.y) + c.s * 1.5, c.Y(m.p.y) - c.s * 1.5, cell * 0.6),
 cell * 0.6, grey, 0.75);
@@ -1848,9 +1939,9 @@ const bool first = std::fmod(flick, 2.0) < 1.0;
 discGlow(c, cx, cy, r, first ? c1 : c2, 0.16 + 0.08 * noise(i * 5.0, ts * 4.0));
 const bool above = o.p.y + o.range + o.zbg + 3.5 > zaq.h;
 const double up = cy - r - c.s * 0.9, down = cy + r + c.s * 0.9;
-const double ty = clearOfEdges(S(251), cx, above ? up : down, above ? down : up, cell * 0.6);
-plate(c, S(251), cx, ty, cell * 0.6, 0.8);
-text(c, S(251), cx, ty, cell * 0.6, white, 0.95);
+const double ty = clearOfEdges(S(255), cx, above ? up : down, above ? down : up, cell * 0.6);
+plate(c, S(255), cx, ty, cell * 0.6, 0.8);
+text(c, S(255), cx, ty, cell * 0.6, white, 0.95);
 } else {
 if (o.owner) {
 const double breathe = 0.5 + 0.5 * std::sin(ts * 1.6 + i * 1.3);
@@ -1890,7 +1981,7 @@ text(c, o.kind, cx, clearOfEdges(o.kind, cx, above ? up : down, above ? down : u
 for (const auto& m : zba.measures) {
 if (m.muted) continue;
 const Rgb mc = m.zbd ? side(m.zbd) : scaled(Rgb {255, 240, 160}, B);
-if (m.kind == S(252)) {
+if (m.kind == S(256)) {
 const double cx = c.X(m.a.x), cy = c.Y(m.a.y), r = 9.0 * c.s;
 const Rgb red = scaled(Rgb {224, 72, 72}, B);
 const std::vector<Pt> disc = [&] {
@@ -1901,12 +1992,12 @@ return pts;
 fillPoly(c, disc, [&](int x, int y, double, double) { c.blend(x, y, red.r, red.g, red.b, 0.10); });
 ring(c, cx, cy, r, line * 1.4, red, 0.95, 0, 48, ts * 0.1, 0.55);
 ring(c, cx, cy, c.s * 0.3, line * 1.4, red, 1.0, 0);
-const std::string d = S(253);
+const std::string d = S(257);
 plate(c, d, cx, cy - r, cell * 0.8, 0.8);
 text(c, d, cx, cy - r, cell * 0.8, red, 1.0);
 continue;
 }
-if (m.kind == S(254)) {
+if (m.kind == S(258)) {
 const double ax = c.X(m.a.x), ay = c.Y(m.a.y), bx = c.X(m.b.x), by = c.Y(m.b.y);
 segment(c, ax, ay, bx, by, line * 1.4, mc, 0.95);
 const double len = std::hypot(m.b.x - m.a.x, m.b.y - m.a.y);
@@ -1919,19 +2010,19 @@ segment(c, tx - nx * tl, ty - ny * tl, tx + nx * tl, ty + ny * tl, line, mc, 0.9
 ring(c, ax, ay, c.s * 0.25, line * 1.4, mc, 1.0, 0);
 ring(c, bx, by, c.s * 0.25, line * 1.4, mc, 1.0, 0);
 char d[16];
-std::snprintf(d, sizeof(d), S(255), len);
+std::snprintf(d, sizeof(d), S(259), len);
 plate(c, d, (ax + bx) / 2, (ay + by) / 2 - c.s * 0.9, cell * 1.1, 0.85);
 text(c, d, (ax + bx) / 2, (ay + by) / 2 - c.s * 0.9, cell * 1.1, mc, 1.0);
 } else {
 const double cx = c.X(m.a.x), cy = c.Y(m.a.y);
 ring(c, cx, cy, c.s * 0.25, line * 1.4, mc, 1.0, 0);
 for (std::size_t i = 0; i < m.radii.size(); ++i) {
-const bool run = m.kind == S(256) && i == 1;
+const bool run = m.kind == S(260) && i == 1;
 const double r = m.radii[i] * c.s;
 if (run) ring(c, cx, cy, r, line * 1.2, mc, 0.8, 0, 48, ts * 0.1, 0.5);
 else ring(c, cx, cy, r, line * 1.4, mc, 0.9, c.s * 0.25);
 char d[24];
-std::snprintf(d, sizeof(d), run ? S(257) : S(258), m.radii[i]);
+std::snprintf(d, sizeof(d), run ? S(261) : S(262), m.radii[i]);
 plate(c, d, cx, cy - r, cell * 0.8, 0.8);
 text(c, d, cx, cy - r, cell * 0.8, mc, 1.0);
 }
@@ -1939,14 +2030,14 @@ text(c, d, cx, cy - r, cell * 0.8, mc, 1.0);
 }
 if (zba.setup) {
 std::vector<std::string> lines {
-S(259) + zaq.title,
+S(263) + zaq.title,
 std::to_string(static_cast<int>(zaq.w)) + S(226) + std::to_string(static_cast<int>(zaq.h)) + S(221) +
 (zaq.zav.empty() ? std::string() : S(249) + zaq.zav),
 };
 if (!zaq.zas.empty())
-lines.push_back(std::string(S(260)) + (zba.layout.empty() ? S(261) : zba.layout) +
-S(262));
-lines.push_back(S(263));
+lines.push_back(std::string(S(264)) + (zba.layout.empty() ? S(265) : zba.layout) +
+S(266));
+lines.push_back(S(267));
 const double sc = cell * 0.9, gap = sc * 11;
 double widest = 0;
 for (const auto& l : lines) widest = std::max(widest, textWidth(l, sc));
@@ -2017,126 +2108,126 @@ std::string out;
 for (char ch : v) { if (ch == '"' || ch == '\\') out += '\\'; out += ch; }
 return out;
 };
-auto hex = [](Rgb c) { char b[8]; std::snprintf(b, sizeof(b), S(264), c.r, c.g, c.b); return std::string(b); };
-o << S(265) << g_zaq.name << S(266) << g_zaq.title << S(267) << g_zaq.p1
-<< S(268) << g_zaq.p2 << S(269) << js(g_zba.name1) << S(270) << js(g_zba.name2) << S(271) << js(g_zba.army1) << S(272) << js(g_zba.army2) << S(273) << g_zba.style << S(274) << g_zba.speed
-<< S(275) << g_zba.bright << S(276) << g_zba.zbe60 << S(277) << g_zba.ground << S(278) << g_zba.groundLevel
-<< S(279) << g_zba.weather << S(280) << g_zba.weatherLevel
-<< S(281) << g_zba.windDeg << S(282) << g_zba.windSpeed << S(283) << g_zba.flowDeg
-<< S(284) << (g_mat ? g_mat->cells : 0) << S(285) << (g_mat ? g_mat->smoke.size() : 0) << S(286) << g_zba.showLabels
-<< S(287) << hex(g_zba.c1) << S(288) << hex(g_zba.c2) << S(288) << hex(g_zba.hl) << S(288) << hex(g_zba.place) << S(289)
-<< S(290) << g_zaq.w << S(291) << g_zaq.h
-<< S(292) << js(g_zaq.pack) << S(293) << js(g_zaq.note) << S(221)
-<< S(294) << g_zba.zbi << S(295) << g_zba.zbf << S(296) << (g_zba.over ? S(236) : zapAt(g_zaq, g_zba.zap).name) << S(297) << g_zba.showEdge
-<< S(298) << g_zaq.system << S(299) << g_zba.over << S(300) << g_zba.setup << S(301) << zanCap(g_zaq)
-<< S(302) << js(g_zba.layout) << S(221)
-<< S(303) << g_projectors.two << S(304) << g_projectors.sideBySide
-<< S(305) << g_projectors.first << S(306) << g_projectors.second << S(307) << g_projectors.overlap << S(308)
-<< S(309) << g_undo.size()
-<< S(310) << [&] {
+auto hex = [](Rgb c) { char b[8]; std::snprintf(b, sizeof(b), S(268), c.r, c.g, c.b); return std::string(b); };
+o << S(269) << g_zaq.name << S(270) << g_zaq.title << S(271) << g_zaq.p1
+<< S(272) << g_zaq.p2 << S(273) << js(g_zba.name1) << S(274) << js(g_zba.name2) << S(275) << js(g_zba.army1) << S(276) << js(g_zba.army2) << S(277) << g_zba.style << S(278) << g_zba.speed
+<< S(279) << g_zba.bright << S(280) << g_zba.zbe60 << S(281) << g_zba.ground << S(282) << g_zba.groundLevel
+<< S(283) << g_zba.weather << S(284) << g_zba.weatherLevel
+<< S(285) << g_zba.windDeg << S(286) << g_zba.windSpeed << S(287) << g_zba.flowDeg
+<< S(288) << (g_mat ? g_mat->cells : 0) << S(289) << (g_mat ? g_mat->smoke.size() : 0) << S(290) << g_zba.showLabels
+<< S(291) << hex(g_zba.c1) << S(292) << hex(g_zba.c2) << S(292) << hex(g_zba.hl) << S(292) << hex(g_zba.place) << S(293)
+<< S(294) << g_zaq.w << S(295) << g_zaq.h
+<< S(296) << js(g_zaq.pack) << S(297) << js(g_zaq.note) << S(221)
+<< S(298) << g_zba.zbi << S(299) << g_zba.zbf << S(300) << (g_zba.over ? S(236) : zapAt(g_zaq, g_zba.zap).name) << S(301) << g_zba.showEdge
+<< S(302) << g_zaq.system << S(303) << g_zba.over << S(304) << g_zba.setup << S(305) << zanCap(g_zaq)
+<< S(306) << js(g_zba.layout) << S(221)
+<< S(307) << g_projectors.two << S(308) << g_projectors.sideBySide
+<< S(309) << g_projectors.first << S(310) << g_projectors.second << S(311) << g_projectors.overlap << S(312)
+<< S(313) << g_undo.size()
+<< S(314) << [&] {
 std::ostringstream t;
 bool first = true;
 for (const auto& tr : g_zba.trackers) {
 const Bracket* b = bracketFor(tr);
-t << (first ? S(19) : S(311)) << S(312) << tr.id << S(311) << tr.zbd << S(313) << js(tr.name) << S(314) << tr.wounds << S(311) << tr.max
-<< S(313) << (b ? js(std::to_string(b->from) + S(175) + std::to_string(b->to)) : std::string()) << S(288)
-<< (b ? js(b->note) : std::string()) << S(314) << tr.placed << S(311) << tr.at.x << S(311) << tr.at.y << S(311) << tr.perModel << S(313) << js(tr.rules) << S(289);
+t << (first ? S(19) : S(315)) << S(316) << tr.id << S(315) << tr.zbd << S(317) << js(tr.name) << S(318) << tr.wounds << S(315) << tr.max
+<< S(317) << (b ? js(std::to_string(b->from) + S(175) + std::to_string(b->to)) : std::string()) << S(292)
+<< (b ? js(b->note) : std::string()) << S(318) << tr.placed << S(315) << tr.at.x << S(315) << tr.at.y << S(315) << tr.perModel << S(317) << js(tr.rules) << S(293);
 first = false;
 }
 return t.str();
-}() << S(315) << [&] {
+}() << S(319) << [&] {
 std::ostringstream t;
 const auto shapes = savedTrackers();
-for (std::size_t i = 0; i < shapes.size(); ++i) t << (i ? S(311) : S(19)) << S(316) << js(shapes[i].name) << S(314) << shapes[i].max << S(317);
+for (std::size_t i = 0; i < shapes.size(); ++i) t << (i ? S(315) : S(19)) << S(320) << js(shapes[i].name) << S(318) << shapes[i].max << S(321);
 return t.str();
-}() << S(317)
-<< S(318) << g_join.on << S(319) << phonesNow(g_join) << S(308)
-<< S(320) << g_lineup.step << S(309) << g_lineup.undo.size() << S(321)
+}() << S(321)
+<< S(322) << g_join.on << S(323) << phonesNow(g_join) << S(312)
+<< S(324) << g_lineup.step << S(313) << g_lineup.undo.size() << S(325)
 << [] {
 std::ostringstream m;
 for (int p = 0; p < 2; ++p)
-for (int k = 0; k < 4; ++k) m << (p || k ? S(311) : S(19)) << g_lineup.moved[p][k][0] << ',' << g_lineup.moved[p][k][1];
+for (int k = 0; k < 4; ++k) m << (p || k ? S(315) : S(19)) << g_lineup.moved[p][k][0] << ',' << g_lineup.moved[p][k][1];
 return m.str();
-}() << S(322)
-<< S(323)
+}() << S(326)
+<< S(327)
 ;
-for (int i = 0; i < zapCount(g_zaq); ++i) o << (i ? S(311) : S(19)) << '"' << zapAt(g_zaq, i).name << '"';
-o << S(324);
+for (int i = 0; i < zapCount(g_zaq); ++i) o << (i ? S(315) : S(19)) << '"' << zapAt(g_zaq, i).name << '"';
+o << S(328);
 for (int pl = 0; pl < 2; ++pl) {
-o << (pl ? S(311) : S(19)) << S(325);
-for (std::size_t i = 0; i < g_zba.sec[pl].active.size(); ++i) o << (i ? S(311) : S(19)) << '"' << js(g_zba.sec[pl].active[i]) << '"';
-o << S(326);
+o << (pl ? S(315) : S(19)) << S(329);
+for (std::size_t i = 0; i < g_zba.sec[pl].active.size(); ++i) o << (i ? S(315) : S(19)) << '"' << js(g_zba.sec[pl].active[i]) << '"';
+o << S(330);
 for (std::size_t i = 0; i < g_zba.sec[pl].zbbd.size(); ++i)
-o << (i ? S(311) : S(19)) << S(316) << js(g_zba.sec[pl].zbbd[i].first) << S(314) << g_zba.sec[pl].zbbd[i].second << ']';
-o << S(322);
+o << (i ? S(315) : S(19)) << S(320) << js(g_zba.sec[pl].zbbd[i].first) << S(318) << g_zba.sec[pl].zbbd[i].second << ']';
+o << S(326);
 }
-o << S(327);
+o << S(331);
 {
 const char* kinds[] = {S(171), S(173), S(176), S(181)};
 for (int k = 0; k < 4; ++k) {
-o << (k ? S(311) : S(19)) << '"' << kinds[k] << S(328);
+o << (k ? S(315) : S(19)) << '"' << kinds[k] << S(332);
 const auto names = listZaqs(dirzam(kinds[k]));
-for (std::size_t i = 0; i < names.size(); ++i) o << (i ? S(311) : S(19)) << '"' << js(names[i]) << '"';
+for (std::size_t i = 0; i < names.size(); ++i) o << (i ? S(315) : S(19)) << '"' << js(names[i]) << '"';
 o << ']';
 }
 }
-o << S(329) << js((zaqDir() / S(15)).generic_string()) << S(221)
-<< S(330) << g_zba.zao1 << ',' << g_zba.zao2 << S(331) << g_zba.clockOn << S(332) << g_zba.clockPaused
-<< S(333) << clockText(clockSeconds(g_zba, 1)) << S(288) << clockText(clockSeconds(g_zba, 2)) << S(289)
-<< S(334) << g_zaq.zav << S(335) << g_zba.measures.size() << S(336) << g_zba.zan1 << ',' << g_zba.zan2
-<< S(337) << g_zba.highlight << S(338) << g_zba.calibrate << S(339) << g_zba.animate
-<< S(340) << g_zba.showZads << S(341) << g_zba.showZac
-<< S(342) << g_zba.showGuides << S(286) << g_zba.showLabels
-<< S(343) << g_zba.showZas << S(344) << g_zba.showPlaces
-<< S(345) << g_zba.showZabs << S(346) << g_zba.showStrip << S(347) << g_zba.showEdge << S(348);
+o << S(333) << js((zaqDir() / S(15)).generic_string()) << S(221)
+<< S(334) << g_zba.zao1 << ',' << g_zba.zao2 << S(335) << g_zba.clockOn << S(336) << g_zba.clockPaused
+<< S(337) << clockText(clockSeconds(g_zba, 1)) << S(292) << clockText(clockSeconds(g_zba, 2)) << S(293)
+<< S(338) << g_zaq.zav << S(339) << g_zba.measures.size() << S(340) << g_zba.zan1 << ',' << g_zba.zan2
+<< S(341) << g_zba.highlight << S(342) << g_zba.calibrate << S(343) << g_zba.animate
+<< S(344) << g_zba.showZads << S(345) << g_zba.showZac
+<< S(346) << g_zba.showGuides << S(290) << g_zba.showLabels
+<< S(347) << g_zba.showZas << S(348) << g_zba.showPlaces
+<< S(349) << g_zba.showZabs << S(350) << g_zba.showStrip << S(351) << g_zba.showEdge << S(352);
 for (std::size_t i = 0; i < g_zaq.zabs.size(); ++i) {
 const auto& ob = g_zaq.zabs[i];
-o << (i ? S(311) : S(19)) << '[' << ob.p.x << ',' << ob.p.y << ',' << ob.owner << S(313) << js(ob.label) << S(314) << (ob.range + ob.zbg) << S(349);
+o << (i ? S(315) : S(19)) << '[' << ob.p.x << ',' << ob.p.y << ',' << ob.owner << S(317) << js(ob.label) << S(318) << (ob.range + ob.zbg) << S(353);
 for (std::size_t j = 0; j < ob.poly.size(); ++j)
-o << (j ? S(311) : S(19)) << '[' << ob.poly[j].x << ',' << ob.poly[j].y << ']';
-o << S(350) << ob.muted << ']';
+o << (j ? S(315) : S(19)) << '[' << ob.poly[j].x << ',' << ob.poly[j].y << ']';
+o << S(354) << ob.muted << ']';
 }
-o << S(351);
+o << S(355);
 for (std::size_t i = 0; i < g_zaq.lines.size(); ++i) {
 const auto& l = g_zaq.lines[i];
-o << (i ? S(311) : S(19)) << '[' << l.a.x << ',' << l.a.y << ',' << l.b.x << ',' << l.b.y << ',' << l.muted << ']';
+o << (i ? S(315) : S(19)) << '[' << l.a.x << ',' << l.a.y << ',' << l.b.x << ',' << l.b.y << ',' << l.muted << ']';
 }
-o << S(352);
+o << S(356);
 for (std::size_t i = 0; i < g_zaq.places.size(); ++i) {
 const auto& pl = g_zaq.places[i];
-o << (i ? S(311) : S(19)) << '[' << pl.p.x << ',' << pl.p.y << ',' << pl.owner << S(313) << js(pl.label) << S(314) << pl.muted << ']';
-}
-o << S(353);
-bool firstElement = true;
-visitElements(g_zaq, g_zba, [&](const char* kind, std::size_t index, const std::string& label, bool muted) {
-o << (firstElement ? S(19) : S(311)) << S(316) << kind << S(314) << index << S(313) << js(label) << S(314) << muted << ']';
-firstElement = false;
-});
-o << S(354) << g_zba.autoZbb << S(355) << js(g_zba.lastZbb) << S(356);
-for (std::size_t i = 0; i < g_zaq.zbbs.size(); ++i) {
-const auto& sc = g_zaq.zbbs[i];
-o << (i ? S(311) : S(19)) << '[' << sc.zan << S(313) << sc.rule << S(288) << js(sc.text) << S(289);
+o << (i ? S(315) : S(19)) << '[' << pl.p.x << ',' << pl.p.y << ',' << pl.owner << S(317) << js(pl.label) << S(318) << pl.muted << ']';
 }
 o << S(357);
+bool firstElement = true;
+visitElements(g_zaq, g_zba, [&](const char* kind, std::size_t index, const std::string& label, bool muted) {
+o << (firstElement ? S(19) : S(315)) << S(320) << kind << S(318) << index << S(317) << js(label) << S(318) << muted << ']';
+firstElement = false;
+});
+o << S(358) << g_zba.autoZbb << S(359) << js(g_zba.lastZbb) << S(360);
+for (std::size_t i = 0; i < g_zaq.zbbs.size(); ++i) {
+const auto& sc = g_zaq.zbbs[i];
+o << (i ? S(315) : S(19)) << '[' << sc.zan << S(317) << sc.rule << S(292) << js(sc.text) << S(293);
+}
+o << S(361);
 for (int pl = 0; pl < 2; ++pl) {
 const auto& t = g_zba.tac[pl];
-o << (pl ? S(311) : S(19)) << S(358) << t.card[0] << ',' << t.card[1] << S(359) << t.slot << S(360) << t.pick
-<< S(361) << t.done.size() << '}';
+o << (pl ? S(315) : S(19)) << S(362) << t.card[0] << ',' << t.card[1] << S(363) << t.slot << S(364) << t.pick
+<< S(365) << t.done.size() << '}';
 }
-o << S(362);
+o << S(366);
 for (int i = 0; i < kZagCardCount; ++i) {
 const auto& cd = kZagCards[i];
-o << (i ? S(311) : S(19)) << S(363) << js(cd.name) << S(364);
+o << (i ? S(315) : S(19)) << S(367) << js(cd.name) << S(368);
 for (int k = 0; k < 3; ++k)
-o << (k ? S(311) : S(19)) << S(316) << js(cd.zags[k].name) << S(314) << cd.zags[k].zan << S(313) << cd.zags[k].type << S(288) << js(cd.zags[k].text) << S(289);
-o << S(322);
+o << (k ? S(315) : S(19)) << S(320) << js(cd.zags[k].name) << S(318) << cd.zags[k].zan << S(317) << cd.zags[k].type << S(292) << js(cd.zags[k].text) << S(293);
+o << S(326);
 }
-o << S(365);
+o << S(369);
 bool first = true;
 std::vector<std::string> listed;
 for (const auto& b : zaqCatalog()) {
-o << (first ? S(19) : S(311)) << S(316) << b.slug << S(288) << b.title << S(288) << js(b.pack)
-<< S(288) << (b.system == S(15) ? S(15) : b.pack.empty() ? S(366) : S(367)) << S(289);
+o << (first ? S(19) : S(315)) << S(320) << b.slug << S(292) << b.title << S(292) << js(b.pack)
+<< S(292) << (b.system == S(15) ? S(15) : b.pack.empty() ? S(370) : S(371)) << S(293);
 listed.push_back(b.slug);
 first = false;
 }
@@ -2144,20 +2235,20 @@ std::error_code ec;
 for (const auto& e : fs::directory_iterator(zaqDir(), ec)) {
 const std::string stem = e.path().stem().string();
 if (e.path().extension() != S(170) || std::find(listed.begin(), listed.end(), stem) != listed.end()) continue;
-o << (first ? S(19) : S(311)) << S(316) << js(stem) << S(288) << js(stem) << S(368);
+o << (first ? S(19) : S(315)) << S(320) << js(stem) << S(292) << js(stem) << S(372);
 first = false;
 }
-o << S(322);
+o << S(326);
 return o.str();
 }
 bool toggleWord(const std::string& word, bool current, bool& out) {
 const std::string w = upper(word);
-if (w == S(369)) out = true; else if (w == S(370)) out = false; else if (w == S(371) || w.empty()) out = !current;
+if (w == S(373)) out = true; else if (w == S(374)) out = false; else if (w == S(375) || w.empty()) out = !current;
 else return false;
 return true;
 }
 bool step(const std::string& word, int& value, int lo, int hi) {
-if (word == S(372)) value = std::min(hi, value + 1);
+if (word == S(376)) value = std::min(hi, value + 1);
 else if (word == S(175)) value = std::max(lo, value - 1);
 else if (!word.empty() && std::isdigit(static_cast<unsigned char>(word[0]))) value = std::clamp(std::atoi(word.c_str()), lo, hi);
 else return false;
@@ -2165,47 +2256,47 @@ return true;
 }
 bool runDesk(const std::string& line, std::string& why) {
 auto& run = deckboy::extras::deskCommand();
-if (!run) { why = S(373); return false; }
+if (!run) { why = S(377); return false; }
 std::string reply;
-if (!run(line, reply)) { why = line + S(374) + reply; return false; }
+if (!run(line, reply)) { why = line + S(378) + reply; return false; }
 return true;
 }
 bool selectOutput(int n, std::string& why) {
 for (int tries = 0; tries < 4; ++tries) {
 std::string ignored;
-if (runDesk(S(375) + std::to_string(n), ignored)) return true;
-if (!runDesk(S(376), why)) return false;
+if (runDesk(S(379) + std::to_string(n), ignored)) return true;
+if (!runDesk(S(380), why)) return false;
 }
-why = S(377) + std::to_string(n);
+why = S(381) + std::to_string(n);
 return false;
 }
 bool applyProjectors(const Projectors& p, double zatW, double zatH, std::string& why) {
 if (!p.two) {
-if (!selectOutput(p.first, why) || !runDesk(S(378), why) || !runDesk(S(379), why)) return false;
+if (!selectOutput(p.first, why) || !runDesk(S(382), why) || !runDesk(S(383), why)) return false;
 std::string ignored;
-if (runDesk(S(375) + std::to_string(p.second), ignored)) {
-runDesk(S(378), ignored);
-runDesk(S(379), ignored);
-runDesk(S(380), ignored);
+if (runDesk(S(379) + std::to_string(p.second), ignored)) {
+runDesk(S(382), ignored);
+runDesk(S(383), ignored);
+runDesk(S(384), ignored);
 }
-return runDesk(S(375) + std::to_string(p.first), why);
+return runDesk(S(379) + std::to_string(p.first), why);
 }
-if (!selectOutput(p.second, why) || !runDesk(S(381), why)) return false;
-if (!selectOutput(p.first, why) || !runDesk(S(381), why)) return false;
+if (!selectOutput(p.second, why) || !runDesk(S(385), why)) return false;
+if (!selectOutput(p.first, why) || !runDesk(S(385), why)) return false;
 const double across = p.sideBySide ? zatW : zatH;
 char share[32];
-std::snprintf(share, sizeof(share), S(382), 100.0 * p.overlap / std::max(1.0, across));
-return runDesk(std::string(S(383)) + (p.sideBySide ? S(384) : S(385)) + std::to_string(p.second) + S(16) + share, why);
+std::snprintf(share, sizeof(share), S(386), 100.0 * p.overlap / std::max(1.0, across));
+return runDesk(std::string(S(387)) + (p.sideBySide ? S(388) : S(389)) + std::to_string(p.second) + S(16) + share, why);
 }
 std::string projectorsText(const Projectors& p) {
-if (!p.two) return S(386) + std::to_string(p.first);
+if (!p.two) return S(390) + std::to_string(p.first);
 char zbh[16];
-std::snprintf(zbh, sizeof(zbh), S(387), p.overlap);
-return std::string(S(388)) + (p.sideBySide ? S(389) : S(390)) + S(391) +
-std::to_string(p.first) + S(392) + std::to_string(p.second) + S(393) + zbh + S(221);
+std::snprintf(zbh, sizeof(zbh), S(391), p.overlap);
+return std::string(S(392)) + (p.sideBySide ? S(393) : S(394)) + S(395) +
+std::to_string(p.first) + S(396) + std::to_string(p.second) + S(397) + zbh + S(221);
 }
 bool projectorsCommand(const std::vector<std::string>& parts, std::string& reply) {
-const std::string what = parts.size() > 2 ? upper(parts[2]) : S(394);
+const std::string what = parts.size() > 2 ? upper(parts[2]) : S(398);
 Projectors p;
 double zatW = 60, zatH = 44;
 {
@@ -2214,21 +2305,21 @@ p = g_projectors;
 zatW = g_zaq.w;
 zatH = g_zaq.h;
 }
-if (what == S(394)) { reply = projectorsText(p); return true; }
-if (what == S(395)) p.two = false;
-else if (what == S(396)) p.two = true;
-else if (what == S(397) && parts.size() > 3 && (upper(parts[3]) == S(398) || upper(parts[3]) == S(399))) {
-p.sideBySide = upper(parts[3]) == S(398);
-} else if (what == S(400) && parts.size() > 4 && upper(parts[3]) != S(401)) {
+if (what == S(398)) { reply = projectorsText(p); return true; }
+if (what == S(399)) p.two = false;
+else if (what == S(400)) p.two = true;
+else if (what == S(401) && parts.size() > 3 && (upper(parts[3]) == S(402) || upper(parts[3]) == S(403))) {
+p.sideBySide = upper(parts[3]) == S(402);
+} else if (what == S(404) && parts.size() > 4 && upper(parts[3]) != S(405)) {
 const int a = std::atoi(parts[3].c_str()), b = std::atoi(parts[4].c_str());
-if (a < 1 || b < 1 || a == b || a > 16 || b > 16) { reply = S(402); return false; }
+if (a < 1 || b < 1 || a == b || a > 16 || b > 16) { reply = S(406); return false; }
 p.first = a;
 p.second = b;
-} else if (what == S(400) && parts.size() > 4 && upper(parts[3]) == S(401)) {
-const bool firstSide = upper(parts[4]) == S(403);
+} else if (what == S(404) && parts.size() > 4 && upper(parts[3]) == S(405)) {
+const bool firstSide = upper(parts[4]) == S(407);
 int count = 1;
 std::string status;
-if (auto& run = deckboy::extras::deskCommand(); run && run(S(404), status)) {
+if (auto& run = deckboy::extras::deskCommand(); run && run(S(408), status)) {
 const auto slash = status.find('/');
 if (slash != std::string::npos) count = std::max(1, std::atoi(status.c_str() + slash + 1));
 }
@@ -2239,17 +2330,17 @@ for (int step = 0; step < limit; ++step) {
 mine = mine % limit + 1;
 if (mine != other) break;
 }
-} else if (what == S(405) && parts.size() > 3) {
+} else if (what == S(409) && parts.size() > 3) {
 const std::string v = parts[3];
-const double want = v == S(372) ? p.overlap + 1.0 : v == S(175) ? p.overlap - 1.0 : std::atof(v.c_str());
-if (want < kOverlapMin || want > kOverlapMax) { reply = S(406); return false; }
+const double want = v == S(376) ? p.overlap + 1.0 : v == S(175) ? p.overlap - 1.0 : std::atof(v.c_str());
+if (want < kOverlapMin || want > kOverlapMax) { reply = S(410); return false; }
 p.overlap = want;
 } else {
-reply = S(407);
+reply = S(411);
 return false;
 }
 const Projectors before = p;
-if ((what == S(395) || p.two) && !applyProjectors(p, zatW, zatH, reply)) return false;
+if ((what == S(399) || p.two) && !applyProjectors(p, zatW, zatH, reply)) return false;
 {
 std::lock_guard<std::mutex> lock(g_mutex);
 g_projectors = before;
@@ -2258,7 +2349,7 @@ reply = projectorsText(before);
 return true;
 }
 bool lineUpCommand(const std::vector<std::string>& parts, std::string& reply) {
-const std::string what = parts.size() > 2 ? upper(parts[2]) : S(394);
+const std::string what = parts.size() > 2 ? upper(parts[2]) : S(398);
 LineUp l;
 Projectors pj;
 {
@@ -2271,84 +2362,84 @@ auto projectorOf = [&](int step) { return step == 3 ? pj.second : pj.first; };
 std::string why;
 auto enter = [&](int step) -> bool {
 if (step == 2 || step == 3) {
-if (!selectOutput(projectorOf(step), why) || !runDesk(S(408), why) ||
-!runDesk(S(409), why) || !runDesk(S(410), why)) return false;
+if (!selectOutput(projectorOf(step), why) || !runDesk(S(412), why) ||
+!runDesk(S(413), why) || !runDesk(S(414), why)) return false;
 } else {
 std::string ignored;
-runDesk(S(411), ignored);
+runDesk(S(415), ignored);
 }
 std::string ignored;
-runDesk(S(375) + std::to_string(pj.first), ignored);
+runDesk(S(379) + std::to_string(pj.first), ignored);
 return true;
 };
-if (what == S(394)) {
-} else if (what == S(412)) {
+if (what == S(398)) {
+} else if (what == S(416)) {
 {
 std::lock_guard<std::mutex> lock(g_mutex);
 if (l.step == 0) l.calibrateBefore = g_zba.calibrate;
 }
 l.step = 1;
-} else if (what == S(401) && parts.size() > 3) {
+} else if (what == S(405) && parts.size() > 3) {
 const int n = std::atoi(parts[3].c_str());
-if (n < 1 || n > last) { reply = S(413) + std::to_string(last); return false; }
+if (n < 1 || n > last) { reply = S(417) + std::to_string(last); return false; }
 l.step = n;
-} else if (what == S(414)) {
+} else if (what == S(418)) {
 l.step = std::min(last, std::max(1, l.step + 1));
-} else if (what == S(415)) {
+} else if (what == S(419)) {
 l.step = std::max(1, l.step - 1);
-} else if (what == S(416) && parts.size() > 5) {
-if (l.step != 2 && l.step != 3) { reply = S(417); return false; }
-static const char* kCorners[] = {S(418), S(419), S(420), S(421)};
+} else if (what == S(420) && parts.size() > 5) {
+if (l.step != 2 && l.step != 3) { reply = S(421); return false; }
+static const char* kCorners[] = {S(422), S(423), S(424), S(425)};
 int corner = -1;
 for (int i = 0; i < 4; ++i) if (upper(parts[3]) == kCorners[i]) corner = i;
 const double dx = std::atof(parts[4].c_str()), dy = std::atof(parts[5].c_str());
-if (corner < 0 || std::abs(dx) > 25 || std::abs(dy) > 25) { reply = S(422); return false; }
+if (corner < 0 || std::abs(dx) > 25 || std::abs(dy) > 25) { reply = S(426); return false; }
 char line[96];
-std::snprintf(line, sizeof(line), S(423), kCorners[corner], dx, dy);
+std::snprintf(line, sizeof(line), S(427), kCorners[corner], dx, dy);
 if (!selectOutput(projectorOf(l.step), why) || !runDesk(line, why)) { reply = why; return false; }
 std::string ignored;
-runDesk(S(375) + std::to_string(pj.first), ignored);
+runDesk(S(379) + std::to_string(pj.first), ignored);
 const int p = l.step == 3 ? 1 : 0;
 l.moved[p][corner][0] += dx;
 l.moved[p][corner][1] += dy;
 l.undo.push_back({p, corner, dx, dy});
-} else if (what == S(424)) {
-if (l.undo.empty()) { reply = S(425); return false; }
+} else if (what == S(428)) {
+if (l.undo.empty()) { reply = S(429); return false; }
 const LineUp::Move m = l.undo.back();
-static const char* kCorners[] = {S(418), S(419), S(420), S(421)};
+static const char* kCorners[] = {S(422), S(423), S(424), S(425)};
 char line[96];
-std::snprintf(line, sizeof(line), S(423), kCorners[m.corner], -m.dx, -m.dy);
+std::snprintf(line, sizeof(line), S(427), kCorners[m.corner], -m.dx, -m.dy);
 if (!selectOutput(m.projector ? pj.second : pj.first, why) || !runDesk(line, why)) { reply = why; return false; }
 std::string ignored;
-runDesk(S(375) + std::to_string(pj.first), ignored);
+runDesk(S(379) + std::to_string(pj.first), ignored);
 l.moved[m.projector][m.corner][0] -= m.dx;
 l.moved[m.projector][m.corner][1] -= m.dy;
 l.undo.pop_back();
-} else if (what == S(426)) {
+} else if (what == S(430)) {
 std::string ignored;
-runDesk(S(411), ignored);
+runDesk(S(415), ignored);
 std::lock_guard<std::mutex> lock(g_mutex);
 g_zba.calibrate = l.calibrateBefore;
 g_lineup.step = 0;
-reply = S(427);
+reply = S(431);
 return true;
 } else {
-reply = S(428);
+reply = S(432);
 return false;
 }
-if ((what == S(412) || what == S(401) || what == S(414) || what == S(415)) && !enter(l.step)) { reply = why; return false; }
+if ((what == S(416) || what == S(405) || what == S(418) || what == S(419)) && !enter(l.step)) { reply = why; return false; }
 {
 std::lock_guard<std::mutex> lock(g_mutex);
 g_lineup = l;
 }
-static const char* kSteps[] = {S(429), S(430), S(431), S(432), S(433)};
-reply = S(434) + std::to_string(l.step) + S(435) + std::to_string(last) + S(374) + kSteps[std::clamp(l.step, 0, 4)];
+static const char* kSteps[] = {S(433), S(434), S(435), S(436), S(437)};
+reply = S(438) + std::to_string(l.step) + S(439) + std::to_string(last) + S(378) + kSteps[std::clamp(l.step, 0, 4)];
 return true;
 }
 bool zatCommandInner(const std::vector<std::string>& parts, std::string& reply);
 std::vector<Tracker> savedTrackers() {
 std::vector<Tracker> out;
-std::ifstream in(zaqDir() / S(436));
+std::ifstream in(zaqDir() / S(440));
 std::string line;
 while (std::getline(in, line)) {
 const auto f = splitTabs(line);
@@ -2367,7 +2458,7 @@ return out;
 void writeSavedTrackers(const std::vector<Tracker>& list) {
 std::error_code ec;
 fs::create_directories(zaqDir(), ec);
-std::ofstream out(zaqDir() / S(436), std::ios::trunc);
+std::ofstream out(zaqDir() / S(440), std::ios::trunc);
 for (const auto& t : list) {
 out << t.name << '\t' << t.max;
 for (const auto& b : t.brackets) out << '\t' << b.from << '\t' << b.to << '\t' << b.note;
@@ -2377,8 +2468,8 @@ out << '\n';
 bool mintJoin(std::string& why) {
 auto& run = deckboy::extras::deskCommand();
 std::string link;
-if (!run) { why = S(373); return false; }
-if (!run(S(437), link)) { why = link; return false; }
+if (!run) { why = S(377); return false; }
+if (!run(S(441), link)) { why = link; return false; }
 const qrcodegen::QrCode qr = qrcodegen::QrCode::encodeText(link.c_str(), qrcodegen::QrCode::Ecc::MEDIUM);
 std::vector<bool> modules(static_cast<std::size_t>(qr.getSize()) * qr.getSize());
 for (int y = 0; y < qr.getSize(); ++y)
@@ -2401,23 +2492,23 @@ if (on && Clock::now() - g_join.shownAt > std::chrono::minutes(10)) { g_join.on 
 if (!on) return;
 std::string spent;
 auto& run = deckboy::extras::deskCommand();
-if (old || (run && run(S(438), spent) && spent == S(439))) {
+if (old || (run && run(S(442), spent) && spent == S(443))) {
 std::string why;
 mintJoin(why);
 }
 }
 bool joinCommand(const std::vector<std::string>& parts, std::string& reply) {
-const std::string what = parts.size() > 2 ? upper(parts[2]) : S(394);
+const std::string what = parts.size() > 2 ? upper(parts[2]) : S(398);
 bool on = false;
 {
 std::lock_guard<std::mutex> lock(g_mutex);
 on = g_join.on;
 }
 bool want = on;
-if (what == S(369)) want = true;
-else if (what == S(370)) want = false;
-else if (what == S(371)) want = !on;
-else if (what != S(394)) { reply = S(440); return false; }
+if (what == S(373)) want = true;
+else if (what == S(374)) want = false;
+else if (what == S(375)) want = !on;
+else if (what != S(398)) { reply = S(444); return false; }
 if (want && !on) {
 if (!mintJoin(reply)) return false;
 std::lock_guard<std::mutex> lock(g_mutex);
@@ -2428,13 +2519,13 @@ std::lock_guard<std::mutex> lock(g_mutex);
 g_join.on = false;
 }
 std::lock_guard<std::mutex> lock(g_mutex);
-reply = std::string(g_join.on ? S(441) : S(442)) + S(443) + std::to_string(phonesNow(g_join)) + S(444);
+reply = std::string(g_join.on ? S(445) : S(446)) + S(447) + std::to_string(phonesNow(g_join)) + S(448);
 return true;
 }
 std::mutex g_logMutex;
 bool g_replaying = false;
-bool zbaLogOff() { return std::getenv(S(445)) != nullptr; }
-fs::path zbaLogPath() { return zaqDir() / S(446); }
+bool zbaLogOff() { return std::getenv(S(449)) != nullptr; }
+fs::path zbaLogPath() { return zaqDir() / S(450); }
 void zbaLogWrite(const std::vector<std::string>& parts, bool restart) {
 if (g_replaying || zbaLogOff()) return;
 std::lock_guard<std::mutex> lock(g_logMutex);
@@ -2446,13 +2537,13 @@ for (std::size_t i = 1; i < parts.size(); ++i) out << (i > 1 ? S(16) : S(19)) <<
 out << S(191);
 }
 bool zbaLogged(const std::string& sub) {
-return sub != S(394) && sub != S(447) && sub != S(448) && sub != S(449) && sub != S(450) && sub != S(451);
+return sub != S(398) && sub != S(451) && sub != S(452) && sub != S(453) && sub != S(454) && sub != S(455);
 }
 bool zatCommandRun(const std::vector<std::string>& parts, std::string& reply);
 bool zatCommand(const std::vector<std::string>& parts, std::string& reply) {
-const std::string sub = parts.size() > 1 ? upper(parts[1]) : S(394);
+const std::string sub = parts.size() > 1 ? upper(parts[1]) : S(398);
 if (!zatCommandRun(parts, reply)) return false;
-if (sub == S(452)) zbaLogWrite(parts, true);
+if (sub == S(456)) zbaLogWrite(parts, true);
 else if (zbaLogged(sub)) zbaLogWrite(parts, false);
 return true;
 }
@@ -2467,7 +2558,7 @@ while (std::getline(in, line)) {
 if (!line.empty() && line.back() == '\r') line.pop_back();
 if (line.empty()) continue;
 std::istringstream words(line);
-std::vector<std::string> parts {S(453)};
+std::vector<std::string> parts {S(457)};
 for (std::string w; words >> w;) parts.push_back(w);
 std::string reply;
 zatCommandRun(parts, reply);
@@ -2476,12 +2567,12 @@ zatCommandRun(parts, reply);
 g_replaying = false;
 }
 bool zatCommandRun(const std::vector<std::string>& parts, std::string& reply) {
-if (parts.size() > 1 && upper(parts[1]) == S(449)) return projectorsCommand(parts, reply);
-if (parts.size() > 1 && upper(parts[1]) == S(450)) return lineUpCommand(parts, reply);
-const std::string sub = parts.size() > 1 ? upper(parts[1]) : S(394);
-if (sub == S(424)) {
+if (parts.size() > 1 && upper(parts[1]) == S(453)) return projectorsCommand(parts, reply);
+if (parts.size() > 1 && upper(parts[1]) == S(454)) return lineUpCommand(parts, reply);
+const std::string sub = parts.size() > 1 ? upper(parts[1]) : S(398);
+if (sub == S(428)) {
 std::lock_guard<std::mutex> lock(g_mutex);
-if (g_undo.empty()) { reply = S(425); return false; }
+if (g_undo.empty()) { reply = S(429); return false; }
 Snapshot back = std::move(g_undo.back());
 g_undo.pop_back();
 const Zba now = g_zba;
@@ -2489,11 +2580,11 @@ g_zaq = std::move(back.zaq);
 g_zba = std::move(back.zba);
 g_zba.clock1 = now.clock1; g_zba.clock2 = now.clock2; g_zba.clockSince = now.clockSince;
 g_zba.clockOn = now.clockOn; g_zba.clockPaused = now.clockPaused;
-reply = S(454) + back.what;
+reply = S(458) + back.what;
 return true;
 }
-if (sub == S(447)) return joinCommand(parts, reply);
-if (sub == S(394)) {
+if (sub == S(451)) return joinCommand(parts, reply);
+if (sub == S(398)) {
 if (parts.size() > 2) {
 const std::string id = parts[2].substr(0, 24);
 std::lock_guard<std::mutex> lock(g_mutex);
@@ -2517,11 +2608,11 @@ return true;
 }
 bool zatCommandInner(const std::vector<std::string>& parts, std::string& reply) {
 std::lock_guard<std::mutex> lock(g_mutex);
-const std::string sub = parts.size() > 1 ? upper(parts[1]) : S(394);
+const std::string sub = parts.size() > 1 ? upper(parts[1]) : S(398);
 const std::string a = parts.size() > 2 ? parts[2] : S(19);
 const std::string b = parts.size() > 3 ? parts[3] : S(19);
-if (sub == S(394)) { reply = statusJson(); return true; }
-if (sub == S(455)) {
+if (sub == S(398)) { reply = statusJson(); return true; }
+if (sub == S(459)) {
 const std::string act = upper(a);
 auto find = [&](const std::string& idText) -> Tracker* {
 const int id = std::atoi(idText.c_str());
@@ -2529,11 +2620,11 @@ for (auto& t : g_zba.trackers) if (t.id == id) return &t;
 return nullptr;
 };
 auto rest = [&](std::size_t from) { std::string out; for (std::size_t i = from; i < parts.size(); ++i) out += (i > from ? S(16) : S(19)) + parts[i]; return out; };
-if ((act == S(456) && parts.size() > 5) || (act == S(457) && parts.size() > 6)) {
+if ((act == S(460) && parts.size() > 5) || (act == S(461) && parts.size() > 6)) {
 Tracker t;
 t.id = g_zba.nextTracker++;
-t.zbd = upper(parts[3]) == S(458) ? 2 : 1;
-if (act == S(457)) {
+t.zbd = upper(parts[3]) == S(462) ? 2 : 1;
+if (act == S(461)) {
 const int models = std::clamp(std::atoi(parts[4].c_str()), 1, 60);
 t.perModel = std::clamp(std::atoi(parts[5].c_str()), 1, 60);
 t.max = t.wounds = std::min(999, models * t.perModel);
@@ -2545,46 +2636,46 @@ t.name = upper(rest(5)).substr(0, 24);
 }
 for (const auto& saved : savedTrackers()) if (saved.name == t.name && saved.max == t.max) t.brackets = saved.brackets;
 g_zba.trackers.push_back(t);
-reply = S(459) + std::to_string(t.id) + S(374) + t.name + S(16) + std::to_string(t.max) +
-(t.brackets.empty() ? std::string() : S(443) + std::to_string(t.brackets.size()) + S(460));
-return true;
-}
-if (act == S(461) && parts.size() > 3) {
-const int pl = upper(parts[3]) == S(458) ? 2 : 1;
-g_zba.trackers.erase(std::remove_if(g_zba.trackers.begin(), g_zba.trackers.end(), [&](const Tracker& x) { return x.zbd == pl; }),
-g_zba.trackers.end());
-reply = S(462);
-return true;
-}
-if (act == S(463) && parts.size() > 4) {
-const auto shapes = savedTrackers();
-const int n = std::atoi(parts[3].c_str()) - 1;
-if (n < 0 || n >= static_cast<int>(shapes.size())) { reply = S(464) + parts[3]; return false; }
-Tracker t = shapes[static_cast<std::size_t>(n)];
-t.id = g_zba.nextTracker++;
-t.zbd = upper(parts[4]) == S(458) ? 2 : 1;
-t.wounds = t.max;
-g_zba.trackers.push_back(t);
-reply = S(459) + std::to_string(t.id) + S(374) + t.name + S(16) + std::to_string(t.max);
+reply = S(463) + std::to_string(t.id) + S(378) + t.name + S(16) + std::to_string(t.max) +
+(t.brackets.empty() ? std::string() : S(447) + std::to_string(t.brackets.size()) + S(464));
 return true;
 }
 if (act == S(465) && parts.size() > 3) {
+const int pl = upper(parts[3]) == S(462) ? 2 : 1;
+g_zba.trackers.erase(std::remove_if(g_zba.trackers.begin(), g_zba.trackers.end(), [&](const Tracker& x) { return x.zbd == pl; }),
+g_zba.trackers.end());
+reply = S(466);
+return true;
+}
+if (act == S(467) && parts.size() > 4) {
+const auto shapes = savedTrackers();
+const int n = std::atoi(parts[3].c_str()) - 1;
+if (n < 0 || n >= static_cast<int>(shapes.size())) { reply = S(468) + parts[3]; return false; }
+Tracker t = shapes[static_cast<std::size_t>(n)];
+t.id = g_zba.nextTracker++;
+t.zbd = upper(parts[4]) == S(462) ? 2 : 1;
+t.wounds = t.max;
+g_zba.trackers.push_back(t);
+reply = S(463) + std::to_string(t.id) + S(378) + t.name + S(16) + std::to_string(t.max);
+return true;
+}
+if (act == S(469) && parts.size() > 3) {
 auto shapes = savedTrackers();
 const int n = std::atoi(parts[3].c_str()) - 1;
-if (n < 0 || n >= static_cast<int>(shapes.size())) { reply = S(466) + parts[3]; return false; }
+if (n < 0 || n >= static_cast<int>(shapes.size())) { reply = S(470) + parts[3]; return false; }
 shapes.erase(shapes.begin() + n);
 writeSavedTrackers(shapes);
-reply = S(467);
+reply = S(471);
 return true;
 }
 Tracker* t = parts.size() > 3 ? find(parts[3]) : nullptr;
-if (!t) { reply = S(468); return false; }
-if (act == S(469) || act == S(470)) {
+if (!t) { reply = S(472); return false; }
+if (act == S(473) || act == S(474)) {
 const int n = parts.size() > 4 ? std::max(1, std::atoi(parts[4].c_str())) : 1;
 const Bracket* before = bracketFor(*t);
 const int was = t->wounds;
-t->wounds = std::clamp(t->wounds + (act == S(469) ? -n : n), 0, t->max);
-if (t->perModel > 0 && act == S(469) && parts.size() > 4 && upper(parts.back()) == S(471)) {
+t->wounds = std::clamp(t->wounds + (act == S(473) ? -n : n), 0, t->max);
+if (t->perModel > 0 && act == S(473) && parts.size() > 4 && upper(parts.back()) == S(475)) {
 t->wounds = std::max(0, ((t->wounds + t->perModel - 1) / t->perModel - 1) * t->perModel);
 }
 if (bracketFor(*t) != before) t->bracketAt = Clock::now();
@@ -2593,78 +2684,78 @@ const Bracket* b = bracketFor(*t);
 reply = t->name + S(16) + std::to_string(t->wounds) + S(227) + std::to_string(t->max) + (b ? S(20) + b->note : std::string());
 return true;
 }
-if (act == S(472)) {
+if (act == S(476)) {
 t->brackets.clear();
 std::istringstream in(rest(4));
 std::string one;
 while (std::getline(in, one, '|')) {
 int from = 0, to = 0, used = 0;
-if (std::sscanf(one.c_str(), S(473), &from, &to, &used) >= 2) {
+if (std::sscanf(one.c_str(), S(477), &from, &to, &used) >= 2) {
 Bracket b; b.from = from; b.to = to; b.note = one.substr(static_cast<std::size_t>(used));
 while (!b.note.empty() && b.note.back() == ' ') b.note.pop_back();
 t->brackets.push_back(b);
 }
 }
-reply = std::to_string(t->brackets.size()) + S(460);
+reply = std::to_string(t->brackets.size()) + S(464);
 return true;
 }
 if (act == S(31) && parts.size() > 5) {
 t->placed = true;
 t->at = {std::clamp(std::atof(parts[4].c_str()), 0.0, g_zaq.w), std::clamp(std::atof(parts[5].c_str()), 0.0, g_zaq.h)};
-reply = S(474);
+reply = S(478);
 return true;
 }
-if (act == S(475)) { t->placed = false; reply = S(476); return true; }
-if (act == S(477) && parts.size() > 4) {
+if (act == S(479)) { t->placed = false; reply = S(480); return true; }
+if (act == S(481) && parts.size() > 4) {
 const std::string& path = parts[4];
-if (path.size() > 160 || path.find(S(478)) != std::string::npos ||
+if (path.size() > 160 || path.find(S(482)) != std::string::npos ||
 !std::all_of(path.begin(), path.end(), [](char ch) { return std::isalnum(static_cast<unsigned char>(ch)) || ch == '-' || ch == '/'; })) {
-reply = S(479);
+reply = S(483);
 return false;
 }
 t->rules = path;
-reply = S(480);
+reply = S(484);
 return true;
 }
-if (act == S(481)) {
+if (act == S(485)) {
 const int id = t->id;
 g_zba.trackers.erase(std::remove_if(g_zba.trackers.begin(), g_zba.trackers.end(), [&](const Tracker& x) { return x.id == id; }),
 g_zba.trackers.end());
-reply = S(482);
+reply = S(486);
 return true;
 }
-if (act == S(483)) {
+if (act == S(487)) {
 auto shapes = savedTrackers();
 shapes.erase(std::remove_if(shapes.begin(), shapes.end(), [&](const Tracker& x) { return x.name == t->name; }), shapes.end());
 shapes.push_back(*t);
 writeSavedTrackers(shapes);
-reply = S(484);
+reply = S(488);
 return true;
 }
-reply = S(485) + act;
+reply = S(489) + act;
 return false;
-}
-if (sub == S(486)) {
-const std::string pl = upper(a);
-if (pl != S(487) && pl != S(458)) { reply = S(488); return false; }
-std::string name;
-for (std::size_t i = 3; i < parts.size(); ++i) name += (i > 3 ? S(16) : S(19)) + parts[i];
-(pl == S(487) ? g_zba.army1 : g_zba.army2) = name.substr(0, 40);
-reply = name.empty() ? S(489) : name;
-return true;
 }
 if (sub == S(490)) {
 const std::string pl = upper(a);
-if (pl != S(487) && pl != S(458)) { reply = S(491); return false; }
+if (pl != S(491) && pl != S(462)) { reply = S(492); return false; }
+std::string name;
+for (std::size_t i = 3; i < parts.size(); ++i) name += (i > 3 ? S(16) : S(19)) + parts[i];
+(pl == S(491) ? g_zba.army1 : g_zba.army2) = name.substr(0, 40);
+reply = name.empty() ? S(493) : name;
+return true;
+}
+if (sub == S(494)) {
+const std::string pl = upper(a);
+if (pl != S(491) && pl != S(462)) { reply = S(495); return false; }
 std::string name;
 for (std::size_t i = 3; i < parts.size(); ++i) name += (i > 3 ? S(16) : S(19)) + parts[i];
 name = upper(name).substr(0, 16);
-(pl == S(487) ? g_zba.name1 : g_zba.name2) = name;
-reply = pl + S(492) + zbdName(g_zaq, g_zba, pl == S(487) ? 1 : 2);
+(pl == S(491) ? g_zba.name1 : g_zba.name2) = name;
+reply = pl + S(496) + zbdName(g_zaq, g_zba, pl == S(491) ? 1 : 2);
 return true;
 }
-if (sub == S(493)) {
-if (a.empty()) { reply = S(494) + zaqDir().string() + S(495); return false; }
+if (sub == S(497)) {
+if (a.empty()) { reply = S(498) + zaqDir().string() + S(499); return false; }
 Zaq zaq;
 if (!loadAndFit(a, zaq, reply)) return false;
 adoptSystemColours(zaq, g_zba);
@@ -2672,98 +2763,98 @@ g_zaq = std::move(zaq);
 g_zba.highlight = 0;
 g_zba.measures.clear();
 g_zba.awarded.clear(); g_zba.lastZbb.clear();
-reply = S(496) + g_zaq.name;
+reply = S(500) + g_zaq.name;
 return true;
 }
-if (sub == S(497)) {
-if (!g_zaq.pack.empty()) { reply = S(498); return false; }
-if (iszam(g_zaq)) { reply = S(499); return false; }
+if (sub == S(501)) {
+if (!g_zaq.pack.empty()) { reply = S(502); return false; }
+if (iszam(g_zaq)) { reply = S(503); return false; }
 const std::string k = upper(a);
-if (k == S(500) || k == S(501)) g_zba.zbe60 = true;
-else if (k == S(502) || k == S(503)) g_zba.zbe60 = false;
-else { reply = S(504); return false; }
+if (k == S(504) || k == S(505)) g_zba.zbe60 = true;
+else if (k == S(506) || k == S(507)) g_zba.zbe60 = false;
+else { reply = S(508); return false; }
 Zaq zaq;
 if (!loadAndFit(g_zaq.name, zaq, reply)) return false;
 retainZaqState(zaq, g_zaq);
 g_zaq = std::move(zaq);
-reply = S(505) + std::to_string(static_cast<int>(g_zaq.w)) + S(506) + std::to_string(static_cast<int>(g_zaq.h));
+reply = S(509) + std::to_string(static_cast<int>(g_zaq.w)) + S(510) + std::to_string(static_cast<int>(g_zaq.h));
 return true;
 }
-if (sub == S(507)) {
+if (sub == S(511)) {
 Zaq zaq;
 if (!loadAndFit(g_zaq.name, zaq, reply)) return false;
 retainZaqState(zaq, g_zaq);
 g_zaq = std::move(zaq);
-reply = S(508) + g_zaq.name;
+reply = S(512) + g_zaq.name;
 return true;
 }
-if (sub == S(509)) {
-if (!g_zaq.pack.empty() && upper(a) != S(510) && !(a == S(511) && b == S(512))) {
-reply = S(513); return false;
+if (sub == S(513)) {
+if (!g_zaq.pack.empty() && upper(a) != S(514) && !(a == S(515) && b == S(516))) {
+reply = S(517); return false;
 }
 const std::string k = upper(a);
-if (k == S(510)) { g_zaq.w = 30; g_zaq.h = 22; }
-else if (k == S(514)) { g_zaq.w = 60; g_zaq.h = 44; }
+if (k == S(514)) { g_zaq.w = 30; g_zaq.h = 22; }
+else if (k == S(518)) { g_zaq.w = 60; g_zaq.h = 44; }
 else if (std::atof(a.c_str()) >= 6 && std::atof(b.c_str()) >= 6) { g_zaq.w = std::atof(a.c_str()); g_zaq.h = std::atof(b.c_str()); }
-else { reply = S(515); return false; }
-reply = S(516) + std::to_string(g_zaq.w) + S(506) + std::to_string(g_zaq.h);
+else { reply = S(519); return false; }
+reply = S(520) + std::to_string(g_zaq.w) + S(510) + std::to_string(g_zaq.h);
 return true;
 }
-if (sub == S(517)) {
+if (sub == S(521)) {
 const int n = std::atoi(a.c_str());
-if (n < 1 || n > static_cast<int>(g_zaq.zabs.size())) { reply = S(518) + a; return false; }
-if (g_zaq.zabs[n - 1].muted) { reply = S(519); return false; }
+if (n < 1 || n > static_cast<int>(g_zaq.zabs.size())) { reply = S(522) + a; return false; }
+if (g_zaq.zabs[n - 1].muted) { reply = S(523); return false; }
 int& owner = g_zaq.zabs[n - 1].owner;
 const std::string k = upper(b);
-if (k == S(487)) owner = 1; else if (k == S(458)) owner = 2; else if (k == S(520)) owner = 0;
-else if (k == S(251) && iszam(g_zaq)) owner = 3;
-else if (k == S(414) || k.empty()) owner = (owner + 1) % (iszam(g_zaq) ? 4 : 3);
-else { reply = iszam(g_zaq) ? S(521) : S(522); return false; }
+if (k == S(491)) owner = 1; else if (k == S(462)) owner = 2; else if (k == S(524)) owner = 0;
+else if (k == S(255) && iszam(g_zaq)) owner = 3;
+else if (k == S(418) || k.empty()) owner = (owner + 1) % (iszam(g_zaq) ? 4 : 3);
+else { reply = iszam(g_zaq) ? S(525) : S(526); return false; }
 g_zaq.zabs[n - 1].changed = Clock::now();
-reply = S(523) + a + (owner == 3 ? S(524) : owner ? S(525) + std::to_string(owner) : S(526));
-return true;
-}
-if (sub == S(527)) {
-const int n = upper(a) == S(370) ? 0 : std::atoi(a.c_str());
-if (n < 0 || n > static_cast<int>(g_zaq.zabs.size()) || (n && g_zaq.zabs[n - 1].muted)) {
-reply = S(528); return false;
-}
-g_zba.highlight = (n == g_zba.highlight) ? 0 : n;
-reply = g_zba.highlight ? S(529) + std::to_string(g_zba.highlight) : S(530);
+reply = S(527) + a + (owner == 3 ? S(528) : owner ? S(529) + std::to_string(owner) : S(530));
 return true;
 }
 if (sub == S(531)) {
+const int n = upper(a) == S(374) ? 0 : std::atoi(a.c_str());
+if (n < 0 || n > static_cast<int>(g_zaq.zabs.size()) || (n && g_zaq.zabs[n - 1].muted)) {
+reply = S(532); return false;
+}
+g_zba.highlight = (n == g_zba.highlight) ? 0 : n;
+reply = g_zba.highlight ? S(533) + std::to_string(g_zba.highlight) : S(534);
+return true;
+}
+if (sub == S(535)) {
 const std::string kind = upper(a);
-const bool all = kind == S(532);
+const bool all = kind == S(536);
 const int index = std::atoi(b.c_str());
-const std::string action = all ? b : parts.size() > 4 ? parts[4] : S(371);
+const std::string action = all ? b : parts.size() > 4 ? parts[4] : S(375);
 bool checked = false;
-if (!toggleWord(action, false, checked)) { reply = S(533); return false; }
+if (!toggleWord(action, false, checked)) { reply = S(537); return false; }
 bool found = false;
 visitElements(g_zaq, g_zba, [&](const char* type, std::size_t n, const std::string&, bool& muted) {
 if (all || (kind == type && index > 0 && n == static_cast<std::size_t>(index))) {
 toggleWord(action, muted, muted); found = true;
 }
 });
-if (!found && !all) { reply = S(534) + kind + S(16) + b; return false; }
+if (!found && !all) { reply = S(538) + kind + S(16) + b; return false; }
 if (g_zba.highlight > 0 && g_zba.highlight <= static_cast<int>(g_zaq.zabs.size()) &&
 g_zaq.zabs[g_zba.highlight - 1].muted) g_zba.highlight = 0;
-reply = all ? S(535) : kind + S(16) + b + S(536);
+reply = all ? S(539) : kind + S(16) + b + S(540);
 return true;
 }
-if (sub == S(537)) { if (!step(a, g_zba.zbi, 1, 99)) { reply = S(538); return false; } reply = S(539) + std::to_string(g_zba.zbi); return true; }
-if (sub == S(540)) {
-if (g_zaq.zbbs.empty()) { reply = S(541); return false; }
-if (upper(a) == S(542)) {
-if (!toggleWord(b, g_zba.autoZbb, g_zba.autoZbb)) { reply = S(543); return false; }
-reply = g_zba.autoZbb ? S(544) : S(545);
+if (sub == S(541)) { if (!step(a, g_zba.zbi, 1, 99)) { reply = S(542); return false; } reply = S(543) + std::to_string(g_zba.zbi); return true; }
+if (sub == S(544)) {
+if (g_zaq.zbbs.empty()) { reply = S(545); return false; }
+if (upper(a) == S(546)) {
+if (!toggleWord(b, g_zba.autoZbb, g_zba.autoZbb)) { reply = S(547); return false; }
+reply = g_zba.autoZbb ? S(548) : S(549);
 return true;
 }
 const int n = std::atoi(a.c_str());
-if (n < 1 || n > static_cast<int>(g_zaq.zbbs.size()) || (upper(b) != S(487) && upper(b) != S(458))) {
-reply = S(546); return false;
+if (n < 1 || n > static_cast<int>(g_zaq.zbbs.size()) || (upper(b) != S(491) && upper(b) != S(462))) {
+reply = S(550); return false;
 }
-const int pl = upper(b) == S(458) ? 2 : 1;
+const int pl = upper(b) == S(462) ? 2 : 1;
 (pl == 2 ? g_zba.zan2 : g_zba.zan1) += g_zaq.zbbs[n - 1].zan;
 capZan(g_zaq, g_zba);
 g_zba.lastZbb = zbdName(g_zaq, g_zba, pl == 2 ? 2 : 1) + S(234) + std::to_string(g_zaq.zbbs[n - 1].zan) + S(235);
@@ -2771,88 +2862,88 @@ g_zba.zbbdAt = Clock::now();
 reply = g_zba.lastZbb;
 return true;
 }
-if (sub == S(547)) {
-if (!g_zaq.pack.empty()) { reply = S(548); return false; }
-if (iszam(g_zaq)) { reply = S(549); return false; }
+if (sub == S(551)) {
+if (!g_zaq.pack.empty()) { reply = S(552); return false; }
+if (iszam(g_zaq)) { reply = S(553); return false; }
 const std::string what = upper(a), who = upper(b);
-if (who != S(487) && who != S(458)) { reply = S(550); return false; }
-auto& t = g_zba.tac[who == S(458) ? 1 : 0];
+if (who != S(491) && who != S(462)) { reply = S(554); return false; }
+auto& t = g_zba.tac[who == S(462) ? 1 : 0];
 const std::string c3 = parts.size() > 4 ? upper(parts[4]) : S(19);
 const std::string c4 = parts.size() > 5 ? upper(parts[5]) : S(19);
-if (what == S(551)) {
+if (what == S(555)) {
 const int slot = std::atoi(c3.c_str()) - 1;
-if (slot < 0 || slot > 1) { reply = S(552); return false; }
+if (slot < 0 || slot > 1) { reply = S(556); return false; }
 int& card = t.card[slot];
-if (c4 == S(414) || c4.empty()) card = card + 1 >= kZagCardCount ? -1 : card + 1;
+if (c4 == S(418) || c4.empty()) card = card + 1 >= kZagCardCount ? -1 : card + 1;
 else card = std::clamp(std::atoi(c4.c_str()) - 1, -1, kZagCardCount - 1);
 if (t.slot == slot) t.pick = -1;
-reply = card >= 0 ? std::string(kZagCards[card].name) : std::string(S(553));
+reply = card >= 0 ? std::string(kZagCards[card].name) : std::string(S(557));
 return true;
 }
-if (what == S(554)) {
-if (c3 == S(520)) { t.slot = t.pick = -1; reply = S(555); return true; }
+if (what == S(558)) {
+if (c3 == S(524)) { t.slot = t.pick = -1; reply = S(559); return true; }
 const int slot = std::atoi(c3.c_str()) - 1, k = std::atoi(c4.c_str()) - 1;
-if (slot < 0 || slot > 1 || k < 0 || k > 2 || t.card[slot] < 0) { reply = S(556); return false; }
+if (slot < 0 || slot > 1 || k < 0 || k > 2 || t.card[slot] < 0) { reply = S(560); return false; }
 t.slot = slot; t.pick = k;
 reply = kZagCards[t.card[slot]].zags[k].name;
 return true;
 }
-if (what == S(426)) {
-if (t.slot < 0 || t.pick < 0 || t.card[t.slot] < 0) { reply = S(557); return false; }
+if (what == S(430)) {
+if (t.slot < 0 || t.pick < 0 || t.card[t.slot] < 0) { reply = S(561); return false; }
 const auto& tc = kZagCards[t.card[t.slot]].zags[t.pick];
-(who == S(458) ? g_zba.zan2 : g_zba.zan1) += tc.zan;
+(who == S(462) ? g_zba.zan2 : g_zba.zan1) += tc.zan;
 t.done.push_back(tc.name);
-g_zba.lastZbb = zbdName(g_zaq, g_zba, who == S(458) ? 2 : 1) + S(558) + tc.name + S(559) + std::to_string(tc.zan) + S(235);
+g_zba.lastZbb = zbdName(g_zaq, g_zba, who == S(462) ? 2 : 1) + S(562) + tc.name + S(563) + std::to_string(tc.zan) + S(235);
 g_zba.zbbdAt = Clock::now();
 t.slot = t.pick = -1;
 reply = g_zba.lastZbb;
 return true;
 }
-reply = S(550);
+reply = S(554);
 return false;
 }
-if (sub == S(560)) {
-int& v = upper(a) == S(458) ? g_zba.zao2 : g_zba.zao1;
-if ((upper(a) != S(487) && upper(a) != S(458)) || !step(b, v, 0, 99)) { reply = S(561); return false; }
-reply = S(562) + std::to_string(g_zba.zao1) + S(20) + std::to_string(g_zba.zao2);
+if (sub == S(564)) {
+int& v = upper(a) == S(462) ? g_zba.zao2 : g_zba.zao1;
+if ((upper(a) != S(491) && upper(a) != S(462)) || !step(b, v, 0, 99)) { reply = S(565); return false; }
+reply = S(566) + std::to_string(g_zba.zao1) + S(20) + std::to_string(g_zba.zao2);
 return true;
 }
-if (sub == S(563)) {
+if (sub == S(567)) {
 const std::string k = upper(a);
-if (k == S(369) || ((k == S(371) || k.empty()) && !g_zba.clockOn)) { g_zba.clockOn = true; g_zba.clockPaused = false; g_zba.clockSince = Clock::now(); }
-else if (k == S(370) || k == S(371) || k.empty()) { bankClock(g_zba); g_zba.clockOn = false; }
-else if (k == S(564)) { bankClock(g_zba); g_zba.clockPaused = !g_zba.clockPaused; g_zba.clockSince = Clock::now(); }
-else if (k == S(452)) { g_zba.clock1 = g_zba.clock2 = 0; g_zba.clockSince = Clock::now(); }
-else { reply = S(565); return false; }
-reply = std::string(g_zba.clockOn ? S(566) : S(567)) + (g_zba.clockOn && g_zba.clockPaused ? S(568) : S(19));
+if (k == S(373) || ((k == S(375) || k.empty()) && !g_zba.clockOn)) { g_zba.clockOn = true; g_zba.clockPaused = false; g_zba.clockSince = Clock::now(); }
+else if (k == S(374) || k == S(375) || k.empty()) { bankClock(g_zba); g_zba.clockOn = false; }
+else if (k == S(568)) { bankClock(g_zba); g_zba.clockPaused = !g_zba.clockPaused; g_zba.clockSince = Clock::now(); }
+else if (k == S(456)) { g_zba.clock1 = g_zba.clock2 = 0; g_zba.clockSince = Clock::now(); }
+else { reply = S(569); return false; }
+reply = std::string(g_zba.clockOn ? S(570) : S(571)) + (g_zba.clockOn && g_zba.clockPaused ? S(572) : S(19));
 return true;
 }
 if (sub == S(31)) {
 const int n = std::atoi(a.c_str());
-if (n < 1 || n > static_cast<int>(g_zaq.places.size())) { reply = S(569) + a; return false; }
-if (g_zaq.places[n - 1].muted) { reply = S(570); return false; }
+if (n < 1 || n > static_cast<int>(g_zaq.places.size())) { reply = S(573) + a; return false; }
+if (g_zaq.places[n - 1].muted) { reply = S(574); return false; }
 int& owner = g_zaq.places[n - 1].owner;
 const std::string k = upper(b);
-if (k == S(487)) owner = 1; else if (k == S(458)) owner = 2; else if (k == S(520)) owner = 0;
-else if (k == S(414) || k.empty()) owner = (owner + 1) % 3;
-else { reply = S(571); return false; }
-reply = S(572) + a + (owner ? S(525) + std::to_string(owner) : S(526));
+if (k == S(491)) owner = 1; else if (k == S(462)) owner = 2; else if (k == S(524)) owner = 0;
+else if (k == S(418) || k.empty()) owner = (owner + 1) % 3;
+else { reply = S(575); return false; }
+reply = S(576) + a + (owner ? S(529) + std::to_string(owner) : S(530));
 return true;
 }
-if (sub == S(573) || sub == S(574) || sub == S(416) || sub == S(33)) {
+if (sub == S(577) || sub == S(578) || sub == S(420) || sub == S(33)) {
 auto num = [&](std::size_t i) { return i < parts.size() ? std::atof(parts[i].c_str()) : 0.0; };
 if (sub == S(33)) {
-if (upper(a) != S(461)) { reply = S(575); return false; }
-g_zba.measures.clear(); reply = S(576); return true;
+if (upper(a) != S(465)) { reply = S(579); return false; }
+g_zba.measures.clear(); reply = S(580); return true;
 }
 Measure m;
-m.kind = sub == S(573) ? S(577) : sub == S(574) ? S(254) : S(256);
+m.kind = sub == S(577) ? S(581) : sub == S(578) ? S(258) : S(260);
 m.a = {num(2), num(3)};
-if (parts.size() < 4) { reply = sub + S(578); return false; }
-if (sub == S(574)) {
-if (parts.size() < 6) { reply = S(579); return false; }
+if (parts.size() < 4) { reply = sub + S(582); return false; }
+if (sub == S(578)) {
+if (parts.size() < 6) { reply = S(583); return false; }
 m.b = {num(4), num(5)};
-} else if (sub == S(416)) {
+} else if (sub == S(420)) {
 const double mv = parts.size() > 4 ? num(4) : 5;
 const double run = parts.size() > 5 ? num(5) : 6;
 m.radii = {mv, mv + run};
@@ -2867,60 +2958,60 @@ if (m.radii.empty()) m.radii = {3, 6, 9, 12};
 }
 g_zba.measures.push_back(m);
 if (g_zba.measures.size() > 8) g_zba.measures.erase(g_zba.measures.begin());
-reply = m.kind + S(580);
+reply = m.kind + S(584);
 return true;
 }
-if (sub == S(581)) {
+if (sub == S(585)) {
 const std::string who = upper(a);
-if (who != S(487) && who != S(458)) { reply = S(582); return false; }
-auto& sc = g_zba.sec[who == S(458) ? 1 : 0];
+if (who != S(491) && who != S(462)) { reply = S(586); return false; }
+auto& sc = g_zba.sec[who == S(462) ? 1 : 0];
 const std::string what = upper(b);
 const std::string arg = parts.size() > 4 ? parts[4] : S(19);
-if (what == S(456)) {
+if (what == S(460)) {
 std::string name;
 for (std::size_t i = 4; i < parts.size(); ++i) name += (name.empty() ? S(19) : S(16)) + upper(parts[i]);
-if (name.empty()) { reply = S(583) + who + S(584); return false; }
-if (sc.active.size() >= 4) { reply = S(585); return false; }
+if (name.empty()) { reply = S(587) + who + S(588); return false; }
+if (sc.active.size() >= 4) { reply = S(589); return false; }
 sc.active.push_back(name);
-reply = who + S(586) + name;
+reply = who + S(590) + name;
 return true;
 }
-if (what == S(540) || what == S(587)) {
+if (what == S(544) || what == S(591)) {
 const int n = std::atoi(arg.c_str());
-if (n < 1 || n > static_cast<int>(sc.active.size())) { reply = S(588) + arg; return false; }
+if (n < 1 || n > static_cast<int>(sc.active.size())) { reply = S(592) + arg; return false; }
 const std::string name = sc.active[static_cast<std::size_t>(n - 1)];
 sc.active.erase(sc.active.begin() + (n - 1));
-if (what == S(587)) { reply = who + S(589) + name; return true; }
+if (what == S(591)) { reply = who + S(593) + name; return true; }
 const int zan = std::clamp(parts.size() > 5 ? std::atoi(parts[5].c_str()) : 0, 0, 100);
-int& total = who == S(458) ? g_zba.zan2 : g_zba.zan1;
+int& total = who == S(462) ? g_zba.zan2 : g_zba.zan1;
 const int before = total;
 total = std::min(zanCap(g_zaq), total + zan);
 sc.zbbd.push_back({name, total - before});
-g_zba.lastZbb = zbdName(g_zaq, g_zba, who == S(458) ? 2 : 1) + S(234) + name + S(559) + std::to_string(total - before);
+g_zba.lastZbb = zbdName(g_zaq, g_zba, who == S(462) ? 2 : 1) + S(234) + name + S(563) + std::to_string(total - before);
 g_zba.zbbdAt = Clock::now();
 reply = g_zba.lastZbb;
 return true;
 }
-if (what == S(461)) { sc.active.clear(); reply = who + S(590); return true; }
-reply = S(582);
+if (what == S(465)) { sc.active.clear(); reply = who + S(594); return true; }
+reply = S(586);
 return false;
 }
-if (sub == S(591)) {
-if (!toggleWord(a, g_zba.setup, g_zba.setup)) { reply = S(592); return false; }
-reply = g_zba.setup ? S(593) : S(594);
+if (sub == S(595)) {
+if (!toggleWord(a, g_zba.setup, g_zba.setup)) { reply = S(596); return false; }
+reply = g_zba.setup ? S(597) : S(598);
 return true;
 }
-if (sub == S(595)) {
-if (parts.size() < 4) { reply = S(596); return false; }
-Measure m; m.kind = S(252); m.a = {std::atof(a.c_str()), std::atof(b.c_str())}; m.radii = {9};
+if (sub == S(599)) {
+if (parts.size() < 4) { reply = S(600); return false; }
+Measure m; m.kind = S(256); m.a = {std::atof(a.c_str()), std::atof(b.c_str())}; m.radii = {9};
 g_zba.measures.push_back(m);
 if (g_zba.measures.size() > 8) g_zba.measures.erase(g_zba.measures.begin());
-reply = S(597);
+reply = S(601);
 return true;
 }
-if (sub == S(598)) {
+if (sub == S(602)) {
 if (parts.size() < 4) {
-reply = S(599) + (zaqDir() / S(15)).string() + S(495);
+reply = S(603) + (zaqDir() / S(15)).string() + S(499);
 return false;
 }
 const std::string name = S(179) + a + S(250) + b + S(250) + (parts.size() > 4 ? parts[4] : S(175));
@@ -2931,31 +3022,31 @@ g_zaq = std::move(zaq);
 g_zba.highlight = 0;
 g_zba.measures.clear();
 g_zba.awarded.clear(); g_zba.lastZbb.clear();
-reply = S(600) + g_zaq.title;
+reply = S(604) + g_zaq.title;
 return true;
 }
-if (sub == S(601)) {
-if (a.empty()) { reply = S(602) + dirzam(S(181)).string() + S(495); return false; }
-if (!iszam(g_zaq)) { reply = S(603); return false; }
-const std::string next = upper(a) == S(370) ? S(19) : a;
+if (sub == S(605)) {
+if (a.empty()) { reply = S(606) + dirzam(S(181)).string() + S(499); return false; }
+if (!iszam(g_zaq)) { reply = S(607); return false; }
+const std::string next = upper(a) == S(374) ? S(19) : a;
 Zaq zaq;
 const std::string keep = g_zba.layout;
 g_zba.layout = next;
 if (!loadAndFit(g_zaq.name, zaq, reply)) { g_zba.layout = keep; return false; }
-if (!next.empty() && zaq.zas.empty()) { g_zba.layout = keep; reply = S(604) + next; return false; }
+if (!next.empty() && zaq.zas.empty()) { g_zba.layout = keep; reply = S(608) + next; return false; }
 retainZaqState(zaq, g_zaq);
 g_zaq = std::move(zaq);
-reply = next.empty() ? S(605) : S(606) + next;
+reply = next.empty() ? S(609) : S(610) + next;
 return true;
 }
-if (sub == S(607)) {
+if (sub == S(611)) {
 const std::string k = upper(a);
 const int count = zapCount(g_zaq);
-if (k == S(414) || k.empty()) {
-if (g_zba.over) { reply = S(608); return false; }
+if (k == S(418) || k.empty()) {
+if (g_zba.over) { reply = S(612); return false; }
 if (g_zba.zap + 1 >= count) advanceZbf(g_zaq, g_zba);
 else ++g_zba.zap;
-} else if (k == S(415) || k == S(609)) {
+} else if (k == S(419) || k == S(613)) {
 if (g_zba.over) { g_zba.over = false; if (!g_zaq.zbbAtCommand) unscoreZbf(g_zba, g_zba.zbi, g_zba.zbf); }
 else if (g_zba.zap > 0) --g_zba.zap;
 else {
@@ -2969,8 +3060,8 @@ g_zba.zap = std::clamp(std::atoi(k.c_str()) - 1, 0, count - 1);
 int found = -1;
 for (int i = 0; i < count; ++i) if (std::string(zapAt(g_zaq, i).name).rfind(k, 0) == 0) found = i;
 if (found < 0) {
-reply = iszam(g_zaq) ? S(610)
-: S(611);
+reply = iszam(g_zaq) ? S(614)
+: S(615);
 return false;
 }
 g_zba.zap = found;
@@ -2978,44 +3069,44 @@ g_zba.zap = found;
 reply = g_zba.over ? std::string(S(236)) : std::string(zapAt(g_zaq, g_zba.zap).name);
 return true;
 }
-if (sub == S(612)) {
+if (sub == S(616)) {
 const std::string k = upper(a);
-if (k == S(487) || k == S(458)) { bankClock(g_zba); g_zba.zbf = k == S(458) ? 2 : 1; g_zba.zap = 0; }
-else if (k == S(414) || k.empty()) {
-if (g_zba.over) { reply = S(608); return false; }
+if (k == S(491) || k == S(462)) { bankClock(g_zba); g_zba.zbf = k == S(462) ? 2 : 1; g_zba.zap = 0; }
+else if (k == S(418) || k.empty()) {
+if (g_zba.over) { reply = S(612); return false; }
 advanceZbf(g_zaq, g_zba);
 }
-else { reply = S(613); return false; }
-reply = g_zba.over ? std::string(S(614)) : S(539) + std::to_string(g_zba.zbi) + S(525) + std::to_string(g_zba.zbf);
+else { reply = S(617); return false; }
+reply = g_zba.over ? std::string(S(618)) : S(543) + std::to_string(g_zba.zbi) + S(529) + std::to_string(g_zba.zbf);
 return true;
 }
-if (sub == S(615)) {
-int& v = upper(a) == S(458) ? g_zba.zan2 : g_zba.zan1;
-if ((upper(a) != S(487) && upper(a) != S(458)) || !step(b, v, 0, zanCap(g_zaq))) { reply = S(616); return false; }
-reply = S(617) + std::to_string(g_zba.zan1) + S(20) + std::to_string(g_zba.zan2);
+if (sub == S(619)) {
+int& v = upper(a) == S(462) ? g_zba.zan2 : g_zba.zan1;
+if ((upper(a) != S(491) && upper(a) != S(462)) || !step(b, v, 0, zanCap(g_zaq))) { reply = S(620); return false; }
+reply = S(621) + std::to_string(g_zba.zan1) + S(20) + std::to_string(g_zba.zan2);
 return true;
 }
-if (sub == S(618)) {
+if (sub == S(622)) {
 const std::string k = upper(a);
-bool* layer = k == S(619) ? &g_zba.showZads : k == S(25) ? &g_zba.showZac
-: k == S(27) ? &g_zba.showZas : k == S(620) ? &g_zba.showPlaces
-: k == S(621) ? &g_zba.showZabs : k == S(622) ? &g_zba.showStrip
-: k == S(623) || k == S(624) ? &g_zba.showGuides
-: k == S(625) ? &g_zba.showLabels : k == S(224) ? &g_zba.showEdge : nullptr;
-if (k == S(532) || k == S(520)) {
-const bool on = k == S(532);
+bool* layer = k == S(623) ? &g_zba.showZads : k == S(25) ? &g_zba.showZac
+: k == S(27) ? &g_zba.showZas : k == S(624) ? &g_zba.showPlaces
+: k == S(625) ? &g_zba.showZabs : k == S(626) ? &g_zba.showStrip
+: k == S(627) || k == S(628) ? &g_zba.showGuides
+: k == S(629) ? &g_zba.showLabels : k == S(224) ? &g_zba.showEdge : nullptr;
+if (k == S(536) || k == S(524)) {
+const bool on = k == S(536);
 g_zba.showGuides = g_zba.showZads = g_zba.showZac = g_zba.showZas = on;
 g_zba.showPlaces = g_zba.showZabs = g_zba.showStrip = on;
-reply = on ? S(626) : S(627);
+reply = on ? S(630) : S(631);
 return true;
 }
-if (!layer || !toggleWord(b, *layer, *layer)) { reply = S(628); return false; }
-reply = k + (*layer ? S(629) : S(630));
+if (!layer || !toggleWord(b, *layer, *layer)) { reply = S(632); return false; }
+reply = k + (*layer ? S(633) : S(634));
 return true;
 }
-if (sub == S(451)) { if (!toggleWord(a, g_zba.calibrate, g_zba.calibrate)) { reply = S(631); return false; } reply = g_zba.calibrate ? S(632) : S(633); return true; }
-if (sub == S(634)) { if (!toggleWord(a, g_zba.animate, g_zba.animate)) { reply = S(635); return false; } reply = g_zba.animate ? S(636) : S(637); return true; }
-if (sub == S(638)) {
+if (sub == S(455)) { if (!toggleWord(a, g_zba.calibrate, g_zba.calibrate)) { reply = S(635); return false; } reply = g_zba.calibrate ? S(636) : S(637); return true; }
+if (sub == S(638)) { if (!toggleWord(a, g_zba.animate, g_zba.animate)) { reply = S(639); return false; } reply = g_zba.animate ? S(640) : S(641); return true; }
+if (sub == S(642)) {
 const int frames = std::clamp(a.empty() ? 30 : std::atoi(a.c_str()), 1, 600);
 g_mutex.unlock();
 std::vector<std::uint8_t> buf(1920u * 1080u * 4u);
@@ -3024,127 +3115,127 @@ for (int i = 0; i < frames; ++i) render(buf.data(), 1920, 1080, i / 60.0);
 const double ms = std::chrono::duration<double, std::milli>(Clock::now() - start).count() / frames;
 g_mutex.lock();
 char text[64];
-std::snprintf(text, sizeof(text), S(639), ms, frames);
+std::snprintf(text, sizeof(text), S(643), ms, frames);
 reply = text;
 return true;
 }
-if (sub == S(640)) {
+if (sub == S(644)) {
 const std::string k = upper(a);
-static const char* kinds[] = {S(520), S(641), S(642), S(643), S(644), S(645), S(646), S(647), S(448),
-S(648), S(649), S(650), S(651), S(652), S(653), S(654),
-S(655), S(656), S(657), S(658)};
-if (k == S(372) || k == S(175)) {
-g_zba.groundLevel = std::clamp(g_zba.groundLevel + (k == S(372) ? 0.15 : -0.15), 0.1, 1.5);
-reply = S(659) + std::to_string(static_cast<int>(std::lround(g_zba.groundLevel * 100))) + S(660);
+static const char* kinds[] = {S(524), S(645), S(646), S(647), S(648), S(649), S(650), S(651), S(452),
+S(652), S(653), S(654), S(655), S(656), S(657), S(658),
+S(659), S(660), S(661), S(662)};
+if (k == S(376) || k == S(175)) {
+g_zba.groundLevel = std::clamp(g_zba.groundLevel + (k == S(376) ? 0.15 : -0.15), 0.1, 1.5);
+reply = S(663) + std::to_string(static_cast<int>(std::lround(g_zba.groundLevel * 100))) + S(664);
 return true;
 }
-if (k == S(370)) { g_zba.ground = S(9); reply = S(661); return true; }
+if (k == S(374)) { g_zba.ground = S(9); reply = S(665); return true; }
 for (const char* kind : kinds) {
 if (k == kind) {
 std::string lower(kind);
 for (auto& ch : lower) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
 g_zba.ground = lower;
-reply = S(662) + lower;
+reply = S(666) + lower;
 if (lower == S(199)) {
 loadMatOnce();
-if (!g_mat || !g_mat->cells) reply += S(663);
+if (!g_mat || !g_mat->cells) reply += S(667);
 }
 return true;
 }
 }
-reply = S(664);
+reply = S(668);
 return false;
 }
-if (sub == S(665)) {
+if (sub == S(669)) {
 const std::string k = upper(a);
-if (k == S(372) || k == S(175)) {
-g_zba.weatherLevel = std::clamp(g_zba.weatherLevel + (k == S(372) ? 0.15 : -0.15), 0.1, 1.5);
-reply = S(666) + std::to_string(static_cast<int>(std::lround(g_zba.weatherLevel * 100))) + S(660);
+if (k == S(376) || k == S(175)) {
+g_zba.weatherLevel = std::clamp(g_zba.weatherLevel + (k == S(376) ? 0.15 : -0.15), 0.1, 1.5);
+reply = S(670) + std::to_string(static_cast<int>(std::lround(g_zba.weatherLevel * 100))) + S(664);
 return true;
 }
-static const char* kinds[] = {S(520), S(667), S(645), S(668), S(669), S(649)};
-if (k == S(370)) { g_zba.weather = S(9); reply = S(670); return true; }
+static const char* kinds[] = {S(524), S(671), S(649), S(672), S(673), S(653)};
+if (k == S(374)) { g_zba.weather = S(9); reply = S(674); return true; }
 for (const char* kind : kinds)
 if (k == kind) {
 std::string lower(kind);
 for (auto& ch : lower) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
 g_zba.weather = lower;
-reply = S(666) + lower;
+reply = S(670) + lower;
 return true;
 }
-reply = S(671);
+reply = S(675);
 return false;
 }
-if (sub == S(672) || sub == S(673)) {
+if (sub == S(676) || sub == S(677)) {
 const std::string k = upper(a);
-double& deg = sub == S(672) ? g_zba.windDeg : g_zba.flowDeg;
-if (k == S(612)) deg = std::fmod(deg + 45.0, 360.0);
-else if (sub == S(672) && (k == S(372) || k == S(175))) g_zba.windSpeed = std::clamp(g_zba.windSpeed + (k == S(372) ? 0.25 : -0.25), 0.0, 3.0);
+double& deg = sub == S(676) ? g_zba.windDeg : g_zba.flowDeg;
+if (k == S(616)) deg = std::fmod(deg + 45.0, 360.0);
+else if (sub == S(676) && (k == S(376) || k == S(175))) g_zba.windSpeed = std::clamp(g_zba.windSpeed + (k == S(376) ? 0.25 : -0.25), 0.0, 3.0);
 else if (!k.empty() && (std::isdigit(static_cast<unsigned char>(k[0])) || k[0] == '-')) deg = std::fmod(std::fmod(std::atof(k.c_str()), 360.0) + 360.0, 360.0);
-else { reply = sub + S(674) + (sub == S(672) ? std::string(S(675)) : std::string()); return false; }
-reply = sub == S(672) ? S(676) + std::to_string(static_cast<int>(g_zba.windDeg)) + S(677) + std::to_string(g_zba.windSpeed).substr(0, 4)
-: S(678) + std::to_string(static_cast<int>(g_zba.flowDeg)) + S(679);
+else { reply = sub + S(678) + (sub == S(676) ? std::string(S(679)) : std::string()); return false; }
+reply = sub == S(676) ? S(680) + std::to_string(static_cast<int>(g_zba.windDeg)) + S(681) + std::to_string(g_zba.windSpeed).substr(0, 4)
+: S(682) + std::to_string(static_cast<int>(g_zba.flowDeg)) + S(683);
 return true;
 }
-if (sub == S(448)) {
+if (sub == S(452)) {
 const std::string act = upper(a);
 if (g_matCells.size() != static_cast<std::size_t>(kMatStride) * kMatRows) g_matCells.assign(static_cast<std::size_t>(kMatStride) * kMatRows, 0);
-if (act == S(461)) {
+if (act == S(465)) {
 std::fill(g_matCells.begin(), g_matCells.end(), std::uint8_t {0});
 g_matSmoke.clear();
-reply = S(680);
+reply = S(684);
 return true;
 }
-if (act == S(456) && parts.size() > 3) {
-if (!matAddTokens(g_matCells, parts[3])) { reply = S(681); return false; }
-reply = S(682);
+if (act == S(460) && parts.size() > 3) {
+if (!matAddTokens(g_matCells, parts[3])) { reply = S(685); return false; }
+reply = S(686);
 return true;
 }
-if (act == S(683) && parts.size() > 4) {
-if (g_matSmoke.size() >= 16) { reply = S(684); return false; }
+if (act == S(687) && parts.size() > 4) {
+if (g_matSmoke.size() >= 16) { reply = S(688); return false; }
 g_matSmoke.push_back({std::clamp(std::atof(parts[3].c_str()), 0.0, 80.0), std::clamp(std::atof(parts[4].c_str()), 0.0, 60.0)});
 reply = S(190) + std::to_string(g_matSmoke.size());
 return true;
 }
-if (act == S(426)) {
+if (act == S(430)) {
 g_mat = buildMat(g_matCells, g_matSmoke);
 saveMat(g_matCells, g_matSmoke);
-reply = S(685) + std::to_string(g_mat->cells) + S(686) + std::to_string(g_matSmoke.size()) + S(687);
+reply = S(689) + std::to_string(g_mat->cells) + S(690) + std::to_string(g_matSmoke.size()) + S(691);
 return true;
 }
-reply = S(688);
+reply = S(692);
 return false;
 }
-if (sub == S(689)) {
+if (sub == S(693)) {
 const std::string k = upper(a);
-const int st = k == S(690) ? 0 : k == S(691) ? 1 : k == S(692) ? 2 : k == S(414) ? (g_zba.style + 1) % 3 : -1;
-if (st < 0) { reply = S(693); return false; }
+const int st = k == S(694) ? 0 : k == S(695) ? 1 : k == S(696) ? 2 : k == S(418) ? (g_zba.style + 1) % 3 : -1;
+if (st < 0) { reply = S(697); return false; }
 g_zba.style = st;
-reply = st == 0 ? S(694) : st == 1 ? S(695) : S(696);
+reply = st == 0 ? S(698) : st == 1 ? S(699) : S(700);
 return true;
 }
-if (sub == S(697) || sub == S(698)) {
-double& v = sub == S(697) ? g_zba.speed : g_zba.bright;
-const double lo = sub == S(697) ? 0.0 : 0.1, hi = sub == S(697) ? 3.0 : 1.0;
-if (a == S(372)) v = std::min(hi, v + (sub == S(697) ? 0.25 : 0.1));
-else if (a == S(175)) v = std::max(lo, v - (sub == S(697) ? 0.25 : 0.1));
+if (sub == S(701) || sub == S(702)) {
+double& v = sub == S(701) ? g_zba.speed : g_zba.bright;
+const double lo = sub == S(701) ? 0.0 : 0.1, hi = sub == S(701) ? 3.0 : 1.0;
+if (a == S(376)) v = std::min(hi, v + (sub == S(701) ? 0.25 : 0.1));
+else if (a == S(175)) v = std::max(lo, v - (sub == S(701) ? 0.25 : 0.1));
 else if (!a.empty() && (std::isdigit(static_cast<unsigned char>(a[0])) || a[0] == '.')) v = std::clamp(std::atof(a.c_str()) / 100.0, lo, hi);
-else { reply = sub + S(699); return false; }
-reply = (sub == S(697) ? S(700) : S(701)) + std::to_string(static_cast<int>(std::lround(v * 100))) + S(660);
+else { reply = sub + S(703); return false; }
+reply = (sub == S(701) ? S(704) : S(705)) + std::to_string(static_cast<int>(std::lround(v * 100))) + S(664);
 return true;
 }
-if (sub == S(702) || sub == S(703)) {
+if (sub == S(706) || sub == S(707)) {
 const std::string k = upper(a);
-Rgb* target = k == S(487) ? &g_zba.c1 : k == S(458) ? &g_zba.c2 : k == S(527) ? &g_zba.hl : k == S(31) ? &g_zba.place : nullptr;
+Rgb* target = k == S(491) ? &g_zba.c1 : k == S(462) ? &g_zba.c2 : k == S(531) ? &g_zba.hl : k == S(31) ? &g_zba.place : nullptr;
 unsigned int r = 0, g = 0, bl = 0;
-if (!target || b.size() != 7 || b[0] != '#' || std::sscanf(b.c_str() + 1, S(704), &r, &g, &bl) != 3) {
-reply = S(705); return false;
+if (!target || b.size() != 7 || b[0] != '#' || std::sscanf(b.c_str() + 1, S(708), &r, &g, &bl) != 3) {
+reply = S(709); return false;
 }
 *target = {static_cast<int>(r), static_cast<int>(g), static_cast<int>(bl)};
-reply = S(706) + k + S(16) + b;
+reply = S(710) + k + S(16) + b;
 return true;
 }
-if (sub == S(452)) {
+if (sub == S(456)) {
 const Zba fresh;
 g_zba.zbi = fresh.zbi; g_zba.zbf = fresh.zbf; g_zba.zan1 = g_zba.zan2 = 0; g_zba.highlight = 0;
 g_zba.zap = 0;
@@ -3158,10 +3249,10 @@ g_zba.over = false;
 for (auto& pl : g_zaq.places) pl.owner = 0;
 for (auto& o : g_zaq.zabs) o.owner = 0;
 visitElements(g_zaq, g_zba, [](const char*, std::size_t, const std::string&, bool& muted) { muted = false; });
-reply = S(707);
+reply = S(711);
 return true;
 }
-reply = S(708);
+reply = S(712);
 return false;
 }
 void ensureBooted();
@@ -3175,199 +3266,199 @@ out.push_back({section, row, label, cmd, lit});
 const Zaq& pl = g_zaq;
 const Zba& g = g_zba;
 const std::string a = pl.p1.substr(0, 3), d = pl.p2.substr(0, 3);
-std::string sec = S(709) + pl.title;
-add(sec, 0, S(710), S(711));
+std::string sec = S(713) + pl.title;
+add(sec, 0, S(714), S(715));
 add(sec, 0, S(237) + std::to_string(g.zbi), S(19));
-add(sec, 0, S(712), S(713));
-add(sec, 1, (g.zbf == 2 ? pl.p2 : pl.p1) + S(714), S(19));
-add(sec, 1, S(715), S(716), true);
-add(sec, 4, S(717), S(718));
+add(sec, 0, S(716), S(717));
+add(sec, 1, (g.zbf == 2 ? pl.p2 : pl.p1) + S(718), S(19));
+add(sec, 1, S(719), S(720), true);
+add(sec, 4, S(721), S(722));
 add(sec, 4, g.over ? std::string(S(236)) : std::string(zapAt(pl, g.zap).name), S(19));
-add(sec, 4, S(719), S(720), true);
-add(sec, 2, a + S(721), S(722));
+add(sec, 4, S(723), S(724), true);
+add(sec, 2, a + S(725), S(726));
 add(sec, 2, a + S(16) + std::to_string(g.zan1), S(19));
-add(sec, 2, a + S(559), S(723));
-add(sec, 3, d + S(721), S(724));
+add(sec, 2, a + S(563), S(727));
+add(sec, 3, d + S(725), S(728));
 add(sec, 3, d + S(16) + std::to_string(g.zan2), S(19));
-add(sec, 3, d + S(559), S(725));
-sec = S(726);
+add(sec, 3, d + S(563), S(729));
+sec = S(730);
 for (std::size_t i = 0; i < pl.zabs.size(); ++i) {
 const auto& o = pl.zabs[i];
 const std::string n = std::to_string(i + 1);
 const std::string who = o.owner == 1 ? pl.p1 : o.owner == 2 ? pl.p2 : S(175);
-add(sec, static_cast<int>(i), o.label + S(727) + (o.kind.empty() ? std::string() : o.kind + S(727)) + who,
-o.muted ? S(19) : S(728) + n + S(729), !o.muted && o.owner != 0);
-add(sec, static_cast<int>(i), o.muted ? S(730) : g.highlight == static_cast<int>(i) + 1 ? S(731) : S(732), o.muted ? S(19) : S(733) + n,
+add(sec, static_cast<int>(i), o.label + S(731) + (o.kind.empty() ? std::string() : o.kind + S(731)) + who,
+o.muted ? S(19) : S(732) + n + S(733), !o.muted && o.owner != 0);
+add(sec, static_cast<int>(i), o.muted ? S(734) : g.highlight == static_cast<int>(i) + 1 ? S(735) : S(736), o.muted ? S(19) : S(737) + n,
 g.highlight == static_cast<int>(i) + 1);
 }
-sec = S(734);
+sec = S(738);
 int elementRow = 0;
 visitElements(pl, g, [&](const char* kind, std::size_t index, const std::string& label, bool muted) {
-add(sec, elementRow++, (muted ? S(735) : S(736)) + label,
-S(737) + std::string(kind) + S(16) + std::to_string(index) + S(738), muted);
+add(sec, elementRow++, (muted ? S(739) : S(740)) + label,
+S(741) + std::string(kind) + S(16) + std::to_string(index) + S(742), muted);
 });
-add(sec, elementRow, S(739), S(740));
-sec = S(741);
-add(sec, 0, a + S(742), S(743));
+add(sec, elementRow, S(743), S(744));
+sec = S(745);
+add(sec, 0, a + S(746), S(747));
 add(sec, 0, a + S(16) + std::to_string(g.zao1), S(19));
-add(sec, 0, a + S(744), S(745));
-add(sec, 1, d + S(742), S(746));
+add(sec, 0, a + S(748), S(749));
+add(sec, 1, d + S(746), S(750));
 add(sec, 1, d + S(16) + std::to_string(g.zao2), S(19));
-add(sec, 1, d + S(744), S(747));
-add(sec, 2, g.clockOn ? S(748) : S(749), S(750), g.clockOn);
-add(sec, 2, g.clockPaused ? S(751) : S(564), S(752), g.clockOn && !g.clockPaused);
-add(sec, 2, S(753), S(754));
+add(sec, 1, d + S(748), S(751));
+add(sec, 2, g.clockOn ? S(752) : S(753), S(754), g.clockOn);
+add(sec, 2, g.clockPaused ? S(755) : S(568), S(756), g.clockOn && !g.clockPaused);
+add(sec, 2, S(757), S(758));
 if (g.clockOn) add(sec, 3, a + S(16) + clockText(clockSeconds(g, 1)) + S(240) + d + S(16) + clockText(clockSeconds(g, 2)), S(19));
 if (!pl.places.empty()) {
-sec = S(755);
+sec = S(759);
 for (std::size_t i = 0; i < pl.places.size(); ++i) {
 const auto& p = pl.places[i];
 const std::string who = p.owner == 1 ? pl.p1 : p.owner == 2 ? pl.p2 : S(175);
-add(sec, static_cast<int>(i), std::to_string(i + 1) + S(727) + p.label + S(727) + who,
-p.muted ? S(19) : S(756) + std::to_string(i + 1) + S(729), !p.muted && p.owner != 0);
+add(sec, static_cast<int>(i), std::to_string(i + 1) + S(731) + p.label + S(731) + who,
+p.muted ? S(19) : S(760) + std::to_string(i + 1) + S(733), !p.muted && p.owner != 0);
 }
 }
 if (!g.measures.empty()) {
-sec = S(757);
-add(sec, 0, std::to_string(g.measures.size()) + S(758), S(19));
-add(sec, 0, S(461), S(759));
+sec = S(761);
+add(sec, 0, std::to_string(g.measures.size()) + S(762), S(19));
+add(sec, 0, S(465), S(763));
 }
-sec = S(760);
-if (pl.zbbs.empty()) add(sec, 0, S(761), S(19));
-else add(sec, 0, g.autoZbb ? S(762) : S(763), S(764), g.autoZbb);
+sec = S(764);
+if (pl.zbbs.empty()) add(sec, 0, S(765), S(19));
+else add(sec, 0, g.autoZbb ? S(766) : S(767), S(768), g.autoZbb);
 for (std::size_t i = 0; i < pl.zbbs.size(); ++i) {
 const auto& sc = pl.zbbs[i];
-if (sc.rule != S(765)) continue;
+if (sc.rule != S(769)) continue;
 add(sec, 1 + static_cast<int>(i), sc.text, S(19));
-add(sec, 1 + static_cast<int>(i), a + S(559) + std::to_string(sc.zan), S(766) + std::to_string(i + 1) + S(767));
-add(sec, 1 + static_cast<int>(i), d + S(559) + std::to_string(sc.zan), S(766) + std::to_string(i + 1) + S(768));
+add(sec, 1 + static_cast<int>(i), a + S(563) + std::to_string(sc.zan), S(770) + std::to_string(i + 1) + S(771));
+add(sec, 1 + static_cast<int>(i), d + S(563) + std::to_string(sc.zan), S(770) + std::to_string(i + 1) + S(772));
 }
 for (int who = 0; pl.pack.empty() && !iszam(pl) && who < 2; ++who) {
 const auto& t = g.tac[who];
-const std::string P = who ? S(458) : S(487), name = who ? pl.p2 : pl.p1;
-sec = S(769) + name + S(770) + std::to_string(t.done.size()) + S(771);
+const std::string P = who ? S(462) : S(491), name = who ? pl.p2 : pl.p1;
+sec = S(773) + name + S(774) + std::to_string(t.done.size()) + S(775);
 for (int slot = 0; slot < 2; ++slot) {
 const int cd = t.card[slot];
-add(sec, slot * 2, S(772) + std::to_string(slot + 1) + S(374) + (cd >= 0 ? kZagCards[cd].name : S(520)),
-S(773) + P + S(16) + std::to_string(slot + 1) + S(729));
+add(sec, slot * 2, S(776) + std::to_string(slot + 1) + S(378) + (cd >= 0 ? kZagCards[cd].name : S(524)),
+S(777) + P + S(16) + std::to_string(slot + 1) + S(733));
 if (cd >= 0)
 for (int k = 0; k < 3; ++k)
-add(sec, slot * 2 + 1, kZagCards[cd].zags[k].name, S(774) + P + S(16) + std::to_string(slot + 1) + S(16) + std::to_string(k + 1),
+add(sec, slot * 2 + 1, kZagCards[cd].zags[k].name, S(778) + P + S(16) + std::to_string(slot + 1) + S(16) + std::to_string(k + 1),
 t.slot == slot && t.pick == k);
 }
 if (t.slot >= 0 && t.pick >= 0 && t.card[t.slot] >= 0) {
 const auto& tc = kZagCards[t.card[t.slot]].zags[t.pick];
-add(sec, 5, std::string(tc.type) + S(559) + std::to_string(tc.zan), S(19));
-add(sec, 5, S(775), S(776) + P, true);
-add(sec, 5, S(461), S(774) + P + S(777));
+add(sec, 5, std::string(tc.type) + S(563) + std::to_string(tc.zan), S(19));
+add(sec, 5, S(779), S(780) + P, true);
+add(sec, 5, S(465), S(778) + P + S(781));
 }
 }
 for (int who = 0; iszam(pl) && who < 2; ++who) {
 const auto& sc = g.sec[who];
-const std::string P = who ? S(458) : S(487), name = who ? pl.p2 : pl.p1;
-sec = S(778) + name + S(779);
-if (sc.active.empty()) add(sec, 0, S(780), S(19));
+const std::string P = who ? S(462) : S(491), name = who ? pl.p2 : pl.p1;
+sec = S(782) + name + S(783);
+if (sc.active.empty()) add(sec, 0, S(784), S(19));
 for (std::size_t i = 0; i < sc.active.size(); ++i) {
 const std::string n = std::to_string(i + 1);
 add(sec, static_cast<int>(i), sc.active[i], S(19));
 for (int zan : {2, 3, 5})
-add(sec, static_cast<int>(i), S(372) + std::to_string(zan), S(781) + P + S(782) + n + S(16) + std::to_string(zan));
-add(sec, static_cast<int>(i), S(587), S(781) + P + S(783) + n);
+add(sec, static_cast<int>(i), S(376) + std::to_string(zan), S(785) + P + S(786) + n + S(16) + std::to_string(zan));
+add(sec, static_cast<int>(i), S(591), S(785) + P + S(787) + n);
 }
 }
-sec = S(784);
-add(sec, 0, S(619), S(785), g.showZads);
-add(sec, 0, S(27), S(786), g.showZas);
-add(sec, 0, S(620), S(787), g.showPlaces);
-add(sec, 1, S(621), S(788), g.showZabs);
-add(sec, 1, S(789), S(790), g.showStrip);
-add(sec, 1, S(625), S(791), g.showLabels);
-add(sec, 2, S(634), S(792), g.animate);
-add(sec, 3, S(793), S(794), g.showEdge);
-add(sec, 3, S(795), S(796), g.showGuides);
-add(sec, 3, S(25), S(797), g.showZac);
-add(sec, 2, S(451), S(798), g.calibrate);
-add(sec, 2, S(799), S(800));
-sec = S(640);
+sec = S(788);
+add(sec, 0, S(623), S(789), g.showZads);
+add(sec, 0, S(27), S(790), g.showZas);
+add(sec, 0, S(624), S(791), g.showPlaces);
+add(sec, 1, S(625), S(792), g.showZabs);
+add(sec, 1, S(793), S(794), g.showStrip);
+add(sec, 1, S(629), S(795), g.showLabels);
+add(sec, 2, S(638), S(796), g.animate);
+add(sec, 3, S(797), S(798), g.showEdge);
+add(sec, 3, S(799), S(800), g.showGuides);
+add(sec, 3, S(25), S(801), g.showZac);
+add(sec, 2, S(455), S(802), g.calibrate);
+add(sec, 2, S(803), S(804));
+sec = S(644);
 const char* grounds[] = {S(9), S(195), S(196), S(197), S(198), S(200), S(201), S(185), S(199),
 S(205), S(212), S(213), S(206), S(215), S(207), S(208), S(214), S(209), S(210), S(211)};
 for (int i = 0; i < 20; ++i) {
-std::string label = i == 0 ? S(801) : upper(grounds[i]);
-add(sec, i / 4, label, std::string(S(802)) + (i == 0 ? S(370) : upper(grounds[i])), g.ground == grounds[i]);
+std::string label = i == 0 ? S(805) : upper(grounds[i]);
+add(sec, i / 4, label, std::string(S(806)) + (i == 0 ? S(374) : upper(grounds[i])), g.ground == grounds[i]);
 }
-add(sec, 5, S(803), S(804));
-add(sec, 5, S(805), S(806));
-sec = S(665);
+add(sec, 5, S(807), S(808));
+add(sec, 5, S(809), S(810));
+sec = S(669);
 {
 const char* weathers[] = {S(9), S(219), S(200), S(218), S(217), S(212)};
 for (int i = 0; i < 6; ++i)
-add(sec, i / 3, i == 0 ? std::string(S(461)) : upper(weathers[i]), std::string(S(807)) + (i == 0 ? S(370) : upper(weathers[i])), g.weather == weathers[i]);
-add(sec, 2, S(808), S(809));
-add(sec, 2, S(810), S(811));
+add(sec, i / 3, i == 0 ? std::string(S(465)) : upper(weathers[i]), std::string(S(811)) + (i == 0 ? S(374) : upper(weathers[i])), g.weather == weathers[i]);
+add(sec, 2, S(812), S(813));
+add(sec, 2, S(814), S(815));
 }
-sec = S(449);
+sec = S(453);
 {
 const Projectors& pj = g_projectors;
 char zbh[16];
-std::snprintf(zbh, sizeof(zbh), S(258), pj.overlap);
-add(sec, 0, S(395), S(812), !pj.two);
-add(sec, 0, S(396), S(813), pj.two);
-add(sec, 1, S(814), S(815), pj.sideBySide);
-add(sec, 1, S(816), S(817), !pj.sideBySide);
-add(sec, 2, std::string(pj.sideBySide ? S(818) : S(819)) + S(820) + std::to_string(pj.first), S(821));
-add(sec, 2, std::string(pj.sideBySide ? S(822) : S(399)) + S(820) + std::to_string(pj.second), S(823));
-add(sec, 3, S(824), S(825));
-add(sec, 3, std::string(S(826)) + zbh, S(19));
-add(sec, 3, S(827), S(828));
+std::snprintf(zbh, sizeof(zbh), S(262), pj.overlap);
+add(sec, 0, S(399), S(816), !pj.two);
+add(sec, 0, S(400), S(817), pj.two);
+add(sec, 1, S(818), S(819), pj.sideBySide);
+add(sec, 1, S(820), S(821), !pj.sideBySide);
+add(sec, 2, std::string(pj.sideBySide ? S(822) : S(823)) + S(824) + std::to_string(pj.first), S(825));
+add(sec, 2, std::string(pj.sideBySide ? S(826) : S(403)) + S(824) + std::to_string(pj.second), S(827));
+add(sec, 3, S(828), S(829));
+add(sec, 3, std::string(S(830)) + zbh, S(19));
+add(sec, 3, S(831), S(832));
 const LineUp& lu = g_lineup;
 if (lu.step == 0) {
-add(sec, 4, S(829), S(830));
+add(sec, 4, S(833), S(834));
 } else {
-static const char* kSteps[] = {S(19), S(831), S(832), S(833), S(834)};
-add(sec, 4, std::string(S(835)) + kSteps[std::clamp(lu.step, 0, 4)], S(19));
-add(sec, 5, S(836), S(837));
-add(sec, 5, S(838), S(839));
-add(sec, 5, S(426), S(840), true);
+static const char* kSteps[] = {S(19), S(835), S(836), S(837), S(838)};
+add(sec, 4, std::string(S(839)) + kSteps[std::clamp(lu.step, 0, 4)], S(19));
+add(sec, 5, S(840), S(841));
+add(sec, 5, S(842), S(843));
+add(sec, 5, S(430), S(844), true);
 }
 }
-sec = S(841);
+sec = S(845);
 {
 const int n = phonesNow(g_join);
-add(sec, 0, g_join.on ? S(842) : S(843), S(844), g_join.on);
-add(sec, 0, n == 1 ? std::string(S(845)) : std::to_string(n) + S(846), S(19));
+add(sec, 0, g_join.on ? S(846) : S(847), S(848), g_join.on);
+add(sec, 0, n == 1 ? std::string(S(849)) : std::to_string(n) + S(850), S(19));
 }
-sec = S(847);
-add(sec, 0, S(690), S(848), g.style == 0);
-add(sec, 0, S(691), S(849), g.style == 1);
-add(sec, 0, S(692), S(850), g.style == 2);
-add(sec, 1, S(851), S(852));
-add(sec, 1, S(853) + std::to_string(static_cast<int>(std::lround(g.speed * 100))) + S(660), S(19));
-add(sec, 1, S(854), S(855));
-add(sec, 2, S(856), S(857));
-add(sec, 2, S(858) + std::to_string(static_cast<int>(std::lround(g.bright * 100))) + S(660), S(19));
-add(sec, 2, S(859), S(860));
-add(sec, 3, S(861), S(862), g.speed == 0.0);
-add(sec, 3, S(863), S(864), g.speed == 1.0);
-sec = S(865);
-add(sec, 0, S(866), pl.pack.empty() ? S(867) : S(19), pl.pack.empty() && g.zbe60);
-add(sec, 0, S(868), pl.pack.empty() ? S(869) : S(19), pl.pack.empty() && !g.zbe60);
+sec = S(851);
+add(sec, 0, S(694), S(852), g.style == 0);
+add(sec, 0, S(695), S(853), g.style == 1);
+add(sec, 0, S(696), S(854), g.style == 2);
+add(sec, 1, S(855), S(856));
+add(sec, 1, S(857) + std::to_string(static_cast<int>(std::lround(g.speed * 100))) + S(664), S(19));
+add(sec, 1, S(858), S(859));
+add(sec, 2, S(860), S(861));
+add(sec, 2, S(862) + std::to_string(static_cast<int>(std::lround(g.bright * 100))) + S(664), S(19));
+add(sec, 2, S(863), S(864));
+add(sec, 3, S(865), S(866), g.speed == 0.0);
+add(sec, 3, S(867), S(868), g.speed == 1.0);
+sec = S(869);
+add(sec, 0, S(870), pl.pack.empty() ? S(871) : S(19), pl.pack.empty() && g.zbe60);
+add(sec, 0, S(872), pl.pack.empty() ? S(873) : S(19), pl.pack.empty() && !g.zbe60);
 int row = 1;
 for (const auto& b : zaqCatalog()) if (b.pack.empty() && b.system != S(15))
-add(sec, row++, b.title, std::string(S(870)) + b.slug, pl.name == b.slug);
-sec = S(871);
+add(sec, row++, b.title, std::string(S(874)) + b.slug, pl.name == b.slug);
+sec = S(875);
 row = 0;
 for (const auto& b : zaqCatalog()) if (b.system == S(15))
-add(sec, row++, b.title, std::string(S(870)) + b.slug, pl.name == b.slug);
+add(sec, row++, b.title, std::string(S(874)) + b.slug, pl.name == b.slug);
 for (const auto& b : zaqCatalog()) if (!b.pack.empty()) {
-const std::string group = S(872) + b.pack;
+const std::string group = S(876) + b.pack;
 if (sec != group) { sec = group; row = 0; }
-add(sec, row++, b.title, std::string(S(870)) + b.slug, pl.name == b.slug);
+add(sec, row++, b.title, std::string(S(874)) + b.slug, pl.name == b.slug);
 }
 return out;
 }
 std::string phonePage() {
 return
-S(873)
+S(877)
 ;
 }
 bool zatCommand(const std::vector<std::string>& parts, std::string& reply);
@@ -3381,12 +3472,12 @@ std::lock_guard<std::mutex> lock(g_mutex);
 g_zaq = std::move(zaq);
 }
 zbaLogReplay();
-if (const char* script = std::getenv(S(874))) {
+if (const char* script = std::getenv(S(878))) {
 std::istringstream in(script);
 std::string one;
 while (std::getline(in, one, ';')) {
 std::istringstream words(one);
-std::vector<std::string> parts {S(453)};
+std::vector<std::string> parts {S(457)};
 std::string w;
 while (words >> w) parts.push_back(w);
 std::string reply;
@@ -3414,7 +3505,7 @@ return textOpen() ? phonePage() : std::string();
 }});
 const Registration kScript(WebPage {"plinth.js", "application/javascript; charset=utf-8", [] {
 return textOpen() ? std::string(
-S(875)
+S(879)
 ) : std::string();
 }});
 const Registration kSeal(deckboy::extras::Seal {"b", [](const std::array<std::uint8_t, 32>& key) {
@@ -3443,6 +3534,6 @@ if (b == std::string::npos) continue;
 lines[line.substr(0, a)].emplace_back(line.substr(a + 1, b - a - 1), line.substr(b + 1));
 }
 for (const auto& [code, list] : lines) deckboy::core::i18n::addLines(code, list);
-deckboy::extras::renameGenerator("plinth", S(876));
+deckboy::extras::renameGenerator("plinth", S(880));
 }});
 }
