@@ -11633,6 +11633,16 @@
           (focusedOutput().outputTestCardEnabled ? "on " : "off ") + outputLabel(project_.focusedOutputIndex);
         return;
       }
+      // OUTPUT HEALTH: every output's health in one line ("1=LIVE 2=ERROR"),
+      // for a controller watching several at once (a two-projector table
+      // telling its phone the moment one drops out).
+      if (sub == "HEALTH") {
+        std::ostringstream s;
+        for (int i = 0; i < static_cast<int>(project_.outputs.size()); ++i)
+          s << (i ? " " : "") << (i + 1) << "=" << outputHealthLabel(i);
+        remoteCommandDetail_ = s.str();
+        return;
+      }
       if (sub == "STATUS") {
         if (project_.outputs.empty()) {
           failRemoteCommand("OUTPUT: no outputs");
