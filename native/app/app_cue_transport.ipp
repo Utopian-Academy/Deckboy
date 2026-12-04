@@ -3284,7 +3284,7 @@
       CueTextAnimation::None, CueTextAnimation::FadeIn,
       CueTextAnimation::Typewriter, CueTextAnimation::ScrollUp,
       CueTextAnimation::Crawl, CueTextAnimation::Pulse,
-      CueTextAnimation::Wobble,
+      CueTextAnimation::Wobble, CueTextAnimation::Bounce,
     };
     const int count = static_cast<int>(sizeof(kOrder) / sizeof(kOrder[0]));
     int at = 0;
@@ -6134,6 +6134,7 @@
     target.outputOffsetX = std::clamp(source.outputOffsetX, -4096.0f, 4096.0f);
     target.outputOffsetY = std::clamp(source.outputOffsetY, -4096.0f, 4096.0f);
     target.outputRotationDegrees = std::clamp(source.outputRotationDegrees, -180.0f, 180.0f);
+    target.geometryWiggle = source.geometryWiggle;
     target.cropLeft = std::clamp(source.cropLeft, 0.0f, 0.95f);
     target.cropRight = std::clamp(source.cropRight, 0.0f, 0.95f);
     target.cropTop = std::clamp(source.cropTop, 0.0f, 0.95f);

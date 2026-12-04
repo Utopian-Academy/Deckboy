@@ -633,6 +633,12 @@
       // Rotation: depth 1 is half a turn either way, so a saw spins it round.
       rotationDegrees += static_cast<float>(geoLfoSwing(L[kGeoLfoRotation]) * 360.0);
     }
+    // WIGGLE: the Lower Third's bob and tilt, on any picture.
+    if (cue && cue->geometryWiggle) {
+      const auto wig = deckboy::effects::geometryWiggleAt(cue->id, lfoSeconds_);
+      rotationDegrees += wig.degrees;
+      offsetY -= wig.lift * static_cast<float>(target.h) * 0.02f;
+    }
     int drawW = std::max(1, static_cast<int>(std::round(srcW * baseScaleX * static_cast<double>(outputScaleX))));
     int drawH = std::max(1, static_cast<int>(std::round(srcH * baseScaleY * static_cast<double>(outputScaleY))));
     SDL_Rect destination {
@@ -3790,6 +3796,7 @@
     double alpha = 1.0;
     double originY = target.y + (target.h - blockH) / 2.0;
     double crawlX = 0.0;
+    double bounceDegrees = 0.0;   // Bounce: the block's tilt, about its own centre
 
     switch (cue.textAnimation) {
       case CueTextAnimation::FadeIn:
@@ -3814,6 +3821,16 @@
         // fault, and the point of this one is to prove the machine is alive.
         alpha = 0.72 + 0.28 * std::sin(t * 2.2);
         break;
+      case CueTextAnimation::Bounce: {
+        // BOUNCE: the whole block sits a little off level, rocks, and hops
+        // on a 1.2 s beat -- the Arcade Lower Third's breathing, eased in
+        // over its first third of a second.
+        const double w = 2.0 * 3.14159265358979 * t / 1.2;
+        const double ramp = std::clamp(t / 0.3, 0.0, 1.0);
+        bounceDegrees = ramp * (-2.0 + 1.2 * std::sin(w));
+        originY -= ramp * lineH * 0.12 * std::fabs(std::sin(w / 2.0));
+        break;
+      }
       case CueTextAnimation::Wobble:
         // Nothing to set up: wobble is per CHARACTER, handled in the draw
         // loop below. The block itself stays exactly where a still card
@@ -3951,7 +3968,14 @@
                              static_cast<Uint8>(std::clamp(alpha, 0.0, 1.0) * 255.0));
       SDL_FRect dst {static_cast<float>(x), static_cast<float>(y),
                      static_cast<float>(w), static_cast<float>(h)};
-      SDL_RenderTexture(renderer, entry->texture, nullptr, &dst);
+      if (bounceDegrees != 0.0) {
+        // Every line turns about the BLOCK's centre, so the lines tilt as one.
+        const SDL_FPoint centre {static_cast<float>(target.x + target.w / 2.0 - dst.x),
+                                 static_cast<float>(originY + blockH / 2.0 - dst.y)};
+        SDL_RenderTextureRotated(renderer, entry->texture, nullptr, &dst, bounceDegrees, &centre, SDL_FLIP_NONE);
+      } else {
+        SDL_RenderTexture(renderer, entry->texture, nullptr, &dst);
+      }
       // PUT BACK, because the texture is SHARED: the cache hands the same one
       // to the control window and to every other output, and a leftover alpha
       // would follow it there.

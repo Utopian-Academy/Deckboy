@@ -2257,14 +2257,14 @@
       if (sub == "ANIM" && parts.size() >= 3) {
         const std::string token = toLower(parts[2]);
         static const char* kKnown[] = {"none", "fade", "typewriter",
-                                       "scroll", "crawl", "pulse", "wobble"};
+                                       "scroll", "crawl", "pulse", "wobble", "bounce"};
         bool known = false;
         for (const char* k : kKnown) {
           known = known || token == k;
         }
         if (!known) {
           failRemoteCommand("TEXTCUE ANIM: expected none, fade, typewriter, "
-                            "scroll, crawl, pulse or wobble");
+                            "scroll, crawl, pulse, wobble or bounce");
           return;
         }
         cue.textAnimation = cueTextAnimationFromToken(token);
@@ -6578,6 +6578,23 @@
       failRemoteCommand("FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | "
                         "PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | "
                         "COPY | PASTE | CLEAR");
+      return;
+    }
+    // WIGGLE [ON|OFF|TOGGLE]: the selected picture's bob and tilt.
+    if (command == "WIGGLE") {
+      Cue* cue = selectedCueMutable();
+      if (!cue || !cueSupportsGeometry(cue)) {
+        failRemoteCommand("WIGGLE: select a picture cue first");
+        return;
+      }
+      const std::string want = parts.size() > 1 ? toUpper(parts[1]) : std::string("TOGGLE");
+      if (want != "ON" && want != "OFF" && want != "TOGGLE") {
+        failRemoteCommand("WIGGLE: ON, OFF or TOGGLE");
+        return;
+      }
+      cue->geometryWiggle = want == "TOGGLE" ? !cue->geometryWiggle : want == "ON";
+      markProjectDirty();
+      remoteCommandDetail_ = cue->geometryWiggle ? "wiggle on" : "wiggle off";
       return;
     }
     if (command == "GEOLFO") {

@@ -5924,3 +5924,6 @@ MIDI: velocity	MIDI: خێرایی
 MIDI: aftertouch	MIDI: پەستانی دواتر
 on {1}% of the time	هەڵکراو {1}% ی کات
 on for {1}% of each cycle	هەڵکراو بۆ {1}% ی هەر خولێک
+WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON، OFF یان TOGGLE
+WIGGLE: select a picture cue first	WIGGLE: سەرەتا cue ی وێنە هەڵبژێرە
+A slow bob and a small tilt, like the Arcade Lower Third	لەرینەوەیەکی هێواش و لاربوونێکی بچووک، وەک Lower Third ی ئارکەید

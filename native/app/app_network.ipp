@@ -3615,7 +3615,7 @@ html,body{width:100%;height:100%;overflow:hidden}
     // without something saying so.
     if (upper == "HELP ALL" || upper == "HELP FULL" || upper == "?? ") {
       sendSnapshot(
-        "DECKBOY_0.01 every verb (428)\n"
+        "DECKBOY_0.01 every verb (429)\n"
         "ADDTIMER ALLGO ALLPAUSE ALLPLAY ALLSTOP ALLTAKE ANIM ANIMATION ARM AUDITION\n"
         "ARTNET ARTNETEVENT ARTNETPORT ART_NET_PORT ASCII ATEM ATEMEVENT\n"
         "ATEMTRIGGER AUDIO AUDIOCUE AUDIOENABLED AUDIOFX AUDIOGAIN AUDIOMONO\n"
@@ -3660,7 +3660,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "TIMECODELTC TIMECODEMARK TIMEOVERLAY TIMER TIMERCUE TOGGLE\n"
         "TRANSITION TRANSITIONSTYLE TRANSITIONTONEXT TRIM TRIMIN TRIMOUT\n"
         "TUTORIAL TRACKER SEQUENCE GEOLFO UNDO REDO TRIGGER MIDINOTE MIDIMAP MIDIIN OSCTRIGGER MEMOCUE MEMO DEVAMP CAPTIONS MEDIAMTX AUDIOTRACK MIC FIXTURE VIDEODIP\n"
-        "UPDATE VIDEO VIEW VJ VMIX VOICE VOLUME WARP WATCH WEBMONITOR WHEEL WIDTH WINDOWSOURCE XFADE\n"
+        "UPDATE VIDEO VIEW VJ VMIX VOICE VOLUME WARP WATCH WEBMONITOR WHEEL WIDTH WIGGLE WINDOWSOURCE XFADE\n"
         "cue indices are 1-based; every command answers OK or ERR.\n"
       );
       return true;
@@ -3708,7 +3708,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "outputs:   OUTPUTS [ADD <name> CH <n>|<n>-<n+1> [DEVICE <device>] | SET <name> ... | RENAME <name> TO <new> | REMOVE <name> | CLEAR]\n"
         "patch:     PATCH [<deck> <output> <dB -48..6>|OFF | <deck> CLEAR | ROUTE <deck>] - playlists into named outputs\n"
         "midi file: MIDIFILE [PORT <name>] - drop a .mid in the playlist and it plays out\n"
-        "text:      TEXTCUE NEW|BODY <words>|ANIM none/fade/typewriter/scroll/crawl/pulse/wobble|SIZE <1-100>|SPEED <n>|ALIGN <side>|CARD <0-255>\n"
+        "text:      TEXTCUE NEW|BODY <words>|ANIM none/fade/typewriter/scroll/crawl/pulse/wobble/bounce|SIZE <1-100>|SPEED <n>|ALIGN <side>|CARD <0-255>\n"
         "lower 3rd: TEXTCUE LOWERNEW | LOWER on/off | TITLE <words> | SUB <words> | LOOK <look> (LOOK ? lists names)\n"
         "           TEXTCUE BAR|ACCENT <colour> | TEXTCUE SCALE <0.5-2> - a Lower Third's colours and size\n"
         "           TEXTCUE WIGGLE ON|OFF|TOGGLE - slow bob and tilt (Arcade always wiggles)\n"
@@ -3754,6 +3754,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "geometry lfo: GEOLFO [x|y|width|height|rotation|cropleft|cropright|croptop|cropbottom\n"
         "              on|off|shape <s>|rate <hz>|depth <0-1>|phase <0-1>|sync <on|off>|beats <n>]\n"
         "              GEOLFO ROTATION SPIN [RIGHT|LEFT]   (a whole turn every cycle, no jump)\n"
+        "wiggle: WIGGLE [ON|OFF|TOGGLE]   (the selected picture bobs and tilts, like the Arcade Lower Third)\n"
         "browser: BROWSER <url>  (makes a cue)   -- on the LIVE browser cue:\n"
         "         BROWSER SCROLL <px> | TOP | BOTTOM | CLICK <x0-1> <y0-1>\n"
         "         BROWSER BACK | FORWARD | RELOAD | URL <addr> | SCROLLBAR on|off\n"

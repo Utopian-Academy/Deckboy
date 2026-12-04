@@ -10490,6 +10490,11 @@ class Pocket {
                      }}},
               {c.flipHorizontal, c.flipVertical, linkScale_});
     }});
+    // WIGGLE: the Lower Third's bob and tilt, on any picture (Cue::geometryWiggle).
+    items.push_back({1.0f, [this, &c, i](const SDL_FRect& row) {
+      chipRow(row, {{"WIGGLE", [this, i] { Cue& cc = cues_[static_cast<std::size_t>(i)]; cc.geometryWiggle = !cc.geometryWiggle; cueEdited(i, false); }}},
+              {c.geometryWiggle});
+    }});
     auto cropPair = [this, i](const char* a, float Cue::*fa, const char* b, float Cue::*fb) {
       return [this, i, a, fa, b, fb](const SDL_FRect& row) {
         const float g = unit_;

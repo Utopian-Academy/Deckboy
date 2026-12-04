@@ -5890,3 +5890,6 @@ springy {1}%	sprężystość {1}%
 MIDI: velocity	MIDI: dynamika
 on {1}% of the time	włączony przez {1}% czasu
 on for {1}% of each cycle	włączony przez {1}% każdego cyklu
+WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF lub TOGGLE
+WIGGLE: select a picture cue first	WIGGLE: najpierw wybierz cue obrazu
+A slow bob and a small tilt, like the Arcade Lower Third	Powolne kołysanie i lekkie nachylenie, jak w Lower Third w stylu arcade

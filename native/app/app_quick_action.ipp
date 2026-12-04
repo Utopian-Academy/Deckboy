@@ -945,6 +945,17 @@
       case QuickAction::KeyToggle:
         toggleSelectedChromaKey();
         break;
+      case QuickAction::GeometryWiggleToggle: {
+        // Every selected picture follows the cue being edited.
+        const Cue* lead = selectedCuePtr();
+        const bool on = !(lead && lead->geometryWiggle);
+        forEachFocusedSelectedCueMutable([&](Cue& c, int) {
+          if (cueSupportsGeometry(&c)) c.geometryWiggle = on;
+        });
+        triggerToast(on ? "wiggle on" : "wiggle off");
+        markProjectDirty();
+        break;
+      }
       case QuickAction::TimerChimeAmberToggle:
         toggleTimerFlag(&TimerSettings::chimeAtAmber, "chime amber"); break;
       case QuickAction::TimerChimeRedToggle:

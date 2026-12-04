@@ -5921,3 +5921,6 @@ MIDI: velocity	MIDI：力度
 MIDI: aftertouch	MIDI：触后
 on {1}% of the time	{1}% 的时间为开
 on for {1}% of each cycle	每周期 {1}% 为开
+WIGGLE: ON, OFF or TOGGLE	WIGGLE：ON、OFF 或 TOGGLE
+WIGGLE: select a picture cue first	WIGGLE：请先选择一个画面 cue
+A slow bob and a small tilt, like the Arcade Lower Third	缓慢上下浮动并轻微倾斜，如同街机 Lower Third

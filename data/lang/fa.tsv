@@ -5939,3 +5939,6 @@ MIDI: velocity	MIDI: شدت
 MIDI: aftertouch	MIDI: افترتاچ
 on {1}% of the time	روشن در {1}% از زمان
 on for {1}% of each cycle	روشن در {1}% از هر چرخه
+WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON، OFF یا TOGGLE
+WIGGLE: select a picture cue first	WIGGLE: ابتدا یک کیوی تصویر انتخاب کنید
+A slow bob and a small tilt, like the Arcade Lower Third	بالا و پایین رفتن آرام و کمی شیب، مثل Lower Third آرکید

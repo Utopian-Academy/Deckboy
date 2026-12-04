@@ -5184,6 +5184,12 @@ class App {
                      "depth 1 turns it all the way round");
     rowY += ix.rowStep;
     rowY = inspDrawGeometryLfoRow(ix, rowY, cue, kGeoLfoRotation);
+    rowY += inspDrawQuickRow(ix, rowY, "wiggle", QuickAction::GeometryWiggleToggle,
+                     inspMixedOr(cue, [](const Cue& c) { return c.geometryWiggle ? 1 : 0; },
+                                 std::string(cue.geometryWiggle ? "on" : "off")),
+                     QuickAction::GeometryWiggleToggle, QuickAction::GeometryWiggleToggle, true, cue.geometryWiggle,
+                     "A slow bob and a small tilt, like the Arcade Lower Third");
+    rowY += ix.rowStep;
     auto fmtCropPx = [&](float cropFrac, int sourceDim) -> std::string {
       if (sourceDim <= 0) return fmtPercent(cropFrac);
       int px = static_cast<int>(std::lround(cropFrac * sourceDim));

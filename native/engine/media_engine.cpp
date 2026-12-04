@@ -6358,6 +6358,13 @@ bool MediaEngine::drawTextureFitted(SDL_Texture* texture, int width, int height,
     lfoScaleY = sy.on ? static_cast<float>(std::pow(2.0, geometryLfoSwing(sy) * 2.0)) : lfoScaleX;
     lfoTurn = static_cast<float>(geometryLfoSwing(L[kGeoLfoRotation]) * 360.0);
   }
+  // WIGGLE: the Lower Third's bob and tilt, on any picture (the desk's
+  // placement does the same, deckboy::effects::geometryWiggleAt).
+  if (!useOutgoingGeometry && activeCue_ && activeCue_->geometryWiggle) {
+    const auto wig = deckboy::effects::geometryWiggleAt(activeCue_->id, deckboy::effects::readLfoClock().seconds);
+    lfoTurn += wig.degrees;
+    lfoOffY -= wig.lift * static_cast<float>(target.h) * 0.02f;
+  }
 
   // Step 1: Compute the source rect after cropping (fractions → pixel offsets)
   int cropL = std::clamp(static_cast<int>(std::lround(static_cast<double>(width) * cropLeft)), 0, width - 1);

@@ -1541,6 +1541,9 @@ enum class CueTextAnimation {
                // effect -- asked for by name, and the one animation here that
                // moves the letters against each other rather than the block
                // as a whole
+  Bounce,      // the whole block hops and rocks at a slight angle, like the
+               // Arcade Lower Third (James 2026-12-02). Appended: shows save
+               // the animation by its token.
 };
 
 inline const char* cueTextAnimationToken(CueTextAnimation a) {
@@ -1551,6 +1554,7 @@ inline const char* cueTextAnimationToken(CueTextAnimation a) {
     case CueTextAnimation::Crawl:      return "crawl";
     case CueTextAnimation::Pulse:      return "pulse";
     case CueTextAnimation::Wobble:     return "wobble";
+    case CueTextAnimation::Bounce:     return "bounce";
     case CueTextAnimation::None:       break;
   }
   return "none";
@@ -1585,6 +1589,7 @@ inline const char* cueTextAnimationLabel(CueTextAnimation a) {
     case CueTextAnimation::Crawl:      return "Crawl";
     case CueTextAnimation::Pulse:      return "Pulse";
     case CueTextAnimation::Wobble:     return "Wobble";
+    case CueTextAnimation::Bounce:     return "Bounce";
     case CueTextAnimation::None:       break;
   }
   return "Still";
@@ -1620,6 +1625,7 @@ inline CueTextAnimation cueTextAnimationFromToken(const std::string& t) {
   if (t == "crawl")      return CueTextAnimation::Crawl;
   if (t == "pulse")      return CueTextAnimation::Pulse;
   if (t == "wobble")     return CueTextAnimation::Wobble;
+  if (t == "bounce")     return CueTextAnimation::Bounce;
   return CueTextAnimation::None;
 }
 
@@ -2271,6 +2277,9 @@ struct Cue {
   // desk's compositor and the engine's own drawing alike).
   bool flipHorizontal = false;
   bool flipVertical = false;
+  // WIGGLE: the Lower Third's slow bob and small tilt, on any picture
+  // (deckboy::effects::geometryWiggleAt). Cue field vs + 243.
+  bool geometryWiggle = false;
   std::string directionPath;
   std::string directionKey;
   double directionSeconds = 0.0;
@@ -4256,7 +4265,9 @@ enum class QuickAction {
   // SPIN RIGHT / LEFT under an oscillator on an angle (appended).
   EffectLfoSpinRight, EffectLfoSpinLeft,
   // The setting five shapes have (ParamLfo::amount), appended.
-  EffectLfoAmountDec, EffectLfoAmountInc
+  EffectLfoAmountDec, EffectLfoAmountInc,
+  // A picture's wiggle (Cue::geometryWiggle), appended.
+  GeometryWiggleToggle
 };
 
 // ---------------------------------------------------------------------------

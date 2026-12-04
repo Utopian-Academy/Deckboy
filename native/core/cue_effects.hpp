@@ -1560,6 +1560,19 @@ struct LfoTakeScope {
   LfoTakeScope& operator=(const LfoTakeScope&) = delete;
 };
 
+// A PICTURE'S WIGGLE (Cue::geometryWiggle): the Lower Third's -- a slow bob
+// and a small tilt, a 1.2 s cycle, eased in over 0.3 s from the take. The
+// tilt in degrees, the lift 0-1 (the placement lifts by up to 2% of the
+// target's height). Both the desk's placement and the engine's call this.
+struct GeometryWiggle { float degrees = 0.0f; float lift = 0.0f; };
+inline GeometryWiggle geometryWiggleAt(const std::string& cueId, double showSeconds) {
+  const double taken = lfoCueTakenAt(cueId);
+  const double idle = std::max(0.0, std::isfinite(taken) ? showSeconds - taken : showSeconds);
+  const double w = 2.0 * 3.14159265358979 * idle / 1.2;
+  const double ramp = std::clamp(idle / 0.3, 0.0, 1.0);
+  return {static_cast<float>(ramp * (-1.5 + std::sin(w))), static_cast<float>(ramp * (0.5 - 0.5 * std::cos(w)))};
+}
+
 // A random 0-1 from a whole number: the same number always gives the same
 // value (Steps, Wander, Stutter, Chaos), so a show repeats in rehearsal.
 inline double lfoHash01(std::uint64_t n) {

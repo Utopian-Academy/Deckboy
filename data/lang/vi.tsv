@@ -5905,3 +5905,6 @@ MIDI: velocity	MIDI: lực đánh
 MIDI: aftertouch	MIDI: lực nhấn giữ
 on {1}% of the time	bật {1}% thời gian
 on for {1}% of each cycle	bật {1}% mỗi chu kỳ
+WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF hoặc TOGGLE
+WIGGLE: select a picture cue first	WIGGLE: hãy chọn một cue hình ảnh trước
+A slow bob and a small tilt, like the Arcade Lower Third	Nhấp nhô chậm và nghiêng nhẹ, như Lower Third arcade

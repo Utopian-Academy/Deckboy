@@ -5877,3 +5877,6 @@ MIDI: velocity	MIDI: Anschlagstärke
 MIDI: aftertouch	MIDI: Aftertouch
 on {1}% of the time	{1}% der Zeit an
 on for {1}% of each cycle	{1}% jedes Zyklus an
+WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF oder TOGGLE
+WIGGLE: select a picture cue first	WIGGLE: zuerst einen Bild-Cue wählen
+A slow bob and a small tilt, like the Arcade Lower Third	Langsames Wippen und leichte Neigung, wie die Arcade Lower Third

@@ -5916,3 +5916,6 @@ MIDI: velocity	MIDI: δύναμη κρούσης
 MIDI: aftertouch	MIDI: μεταπίεση
 on {1}% of the time	ενεργό {1}% του χρόνου
 on for {1}% of each cycle	ενεργό για {1}% κάθε κύκλου
+WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF ή TOGGLE
+WIGGLE: select a picture cue first	WIGGLE: επιλέξτε πρώτα ένα cue εικόνας
+A slow bob and a small tilt, like the Arcade Lower Third	Αργό λίκνισμα και μικρή κλίση, όπως το arcade Lower Third

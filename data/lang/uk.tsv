@@ -5925,3 +5925,6 @@ springy {1}%	пружність {1}%
 MIDI: velocity	MIDI: велосіті
 on {1}% of the time	увімкнено {1}% часу
 on for {1}% of each cycle	увімкнено {1}% кожного циклу
+WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF або TOGGLE
+WIGGLE: select a picture cue first	WIGGLE: спершу виберіть cue зображення
+A slow bob and a small tilt, like the Arcade Lower Third	Повільне погойдування і легкий нахил, як у Lower Third у стилі аркада

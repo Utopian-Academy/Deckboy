@@ -5927,3 +5927,6 @@ MIDI: velocity	MIDI: ベロシティ
 MIDI: aftertouch	MIDI: アフタータッチ
 on {1}% of the time	{1}% の時間オン
 on for {1}% of each cycle	各サイクルの {1}% がオン
+WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON、OFF または TOGGLE
+WIGGLE: select a picture cue first	WIGGLE: 先に映像キューを選択してください
+A slow bob and a small tilt, like the Arcade Lower Third	ゆっくりした上下の揺れと小さなチルト。アーケードのLower Thirdのように

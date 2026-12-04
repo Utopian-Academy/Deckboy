@@ -5923,3 +5923,6 @@ MIDI: velocity	MIDI: сила на удара
 MIDI: aftertouch	MIDI: последващ натиск
 on {1}% of the time	включено {1}% от времето
 on for {1}% of each cycle	включено {1}% от всеки цикъл
+WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF или TOGGLE
+WIGGLE: select a picture cue first	WIGGLE: първо изберете cue с картина
+A slow bob and a small tilt, like the Arcade Lower Third	Бавно поклащане и лек наклон, като Lower Third в стил аркада

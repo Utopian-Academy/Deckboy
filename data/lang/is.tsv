@@ -5917,3 +5917,6 @@ MIDI: velocity	MIDI: slagstyrkur
 MIDI: aftertouch	MIDI: eftirþrýstingur
 on {1}% of the time	á {1}% tímans
 on for {1}% of each cycle	á í {1}% hverrar lotu
+WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF eða TOGGLE
+WIGGLE: select a picture cue first	WIGGLE: veldu fyrst myndar-cue
+A slow bob and a small tilt, like the Arcade Lower Third	Hægt vagg upp og niður og lítill halli, eins og spilakassa-Lower Third

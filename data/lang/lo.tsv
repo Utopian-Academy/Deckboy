@@ -5908,3 +5908,6 @@ MIDI: velocity	MIDI: ຄວາມແຮງ
 MIDI: aftertouch	MIDI: ແຮງກົດຫຼັງ
 on {1}% of the time	ເປີດ {1}% ຂອງເວລາ
 on for {1}% of each cycle	ເປີດ {1}% ຂອງແຕ່ລະຮອບ
+WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF ຫຼື TOGGLE
+WIGGLE: select a picture cue first	WIGGLE: ເລືອກ cue ຮູບກ່ອນ
+A slow bob and a small tilt, like the Arcade Lower Third	ຂຶ້ນລົງຊ້າໆ ແລະ ອຽງໜ້ອຍໜຶ່ງ ຄື Lower Third arcade

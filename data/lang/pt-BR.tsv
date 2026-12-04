@@ -5874,3 +5874,6 @@ springy {1}%	elástico {1}%
 MIDI: velocity	MIDI: velocidade
 on {1}% of the time	ligado {1}% do tempo
 on for {1}% of each cycle	ligado por {1}% de cada ciclo
+WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF ou TOGGLE
+WIGGLE: select a picture cue first	WIGGLE: selecione um cue de imagem primeiro
+A slow bob and a small tilt, like the Arcade Lower Third	Um balanço lento e uma leve inclinação, como no Lower Third Arcade

@@ -5937,3 +5937,6 @@ MIDI: velocity	MIDI: السرعة
 MIDI: aftertouch	MIDI: الضغط اللاحق
 on {1}% of the time	تشغيل {1}% من الزمن
 on for {1}% of each cycle	تشغيل لمدة {1}% من كل دورة
+WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON أو OFF أو TOGGLE
+WIGGLE: select a picture cue first	WIGGLE: اختر كيو صورة أولاً
+A slow bob and a small tilt, like the Arcade Lower Third	تأرجح بطيء وميل خفيف، مثل Lower Third أركيد

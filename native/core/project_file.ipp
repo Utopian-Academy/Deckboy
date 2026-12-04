@@ -1306,6 +1306,8 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
         << '\t' << '\t' << '\t'
         // vs + 242: an Illusion drift field's rotation, a whole turn over 0-1
         << '\t' << cue.illusion.angle
+        // vs + 243: a picture's wiggle
+        << '\t' << (cue.geometryWiggle ? 1 : 0)
         << '\n';
   };
   for (size_t deckIndex = 0; deckIndex < project.decks.size(); ++deckIndex) {
@@ -3447,6 +3449,9 @@ Project loadProject(const fs::path& projectFile,
         }
         if (fields.size() >= static_cast<std::size_t>(vs + 243)) {
           cue.illusion.angle = std::clamp(safeDouble(fields, vs + 242, 0.0), 0.0, 1.0);
+        }
+        if (fields.size() >= static_cast<std::size_t>(vs + 244)) {
+          cue.geometryWiggle = safeBool(fields, vs + 243, false);
         }
       }
       // A MASTER CUE HAS NO PATH, and this gate would have dropped it on load
