@@ -911,7 +911,7 @@ const double wx = tl_g.wx, wy = tl_g.wy, ws = tl_g.ws;
 const double u = x * wx + y * wy, v = -x * wy + y * wx;
 if (kind == S(195)) {
 const double base = fbm(x * 0.35, y * 0.35);
-const double gust = 0.5 + 0.5 * std::sin(u * 0.45 - t * 1.4 * (0.4 + ws) + 2.0 * noise(x * 0.1, y * 0.1));
+const double gust = std::clamp((fbm(u * 0.09 - t * 0.5 * (0.4 + ws), v * 0.14 + 3.7) - 0.4) * 2.2, 0.0, 1.0);
 const double lean = gust * 0.6 * ws;
 const double blades = noise(x * 3.0 + lean * wx, y * 6.0 + lean * wy);
 col = {static_cast<int>(40 + 50 * gust), static_cast<int>(110 + 70 * base + 40 * gust), 40};
@@ -1067,8 +1067,8 @@ const double wx = tl_g.wx, wy = tl_g.wy, ws = tl_g.ws;
 const double u = x * wx + y * wy, v = -x * wy + y * wx;
 mul = 1.0; ar = ag = ab = 0.0; glow = 0.0;
 if (kind == S(195)) {
-const double gust = 0.5 + 0.5 * std::sin(u * 0.35 - t * 1.4 * (0.4 + ws) + 2.5 * noise(x * 0.08, y * 0.08));
-mul = 0.86 + 0.26 * gust * gust;
+const double gust = std::clamp((fbm(u * 0.09 - t * 0.5 * (0.4 + ws), v * 0.14 + 3.7) - 0.4) * 2.2, 0.0, 1.0);
+mul = 0.88 + 0.24 * gust * gust;
 } else if (kind == S(198)) {
 const double flow = 0.5 + 0.5 * std::sin(t * 1.1 - fbm(x * 0.3, y * 0.3) * 9.0 + u * 0.1);
 glow = 0.35 + 0.95 * flow + 1.4 * matTremor(t);
@@ -1076,7 +1076,7 @@ mul = 0.9 + 0.1 * flow;
 } else if (kind == S(201)) {
 const double ribbon = std::pow(fbm(u * 0.22 - t * (0.3 + 0.8 * ws), v * 1.7), 3.0);
 ar = 28 * ribbon; ag = 22 * ribbon; ab = 14 * ribbon;
-mul = 0.92 + 0.12 * (0.5 + 0.5 * std::sin(u * 0.12 - t * 0.2 * ws));
+mul = 0.92 + 0.12 * fbm(u * 0.06 - t * 0.1 * ws, v * 0.1);
 } else if (kind == S(200)) {
 const double blow = std::pow(fbm(u * 0.6 - t * (0.4 + 0.7 * ws), v * 2.4), 3.0);
 ar = ag = ab = 35 * blow;
@@ -1102,8 +1102,8 @@ ar = 40 * smoke + 200 * glint; ag = 38 * smoke + 60 * glint; ab = 36 * smoke + 1
 } else if (kind == S(208)) {
 mul = 0.88 + 0.2 * (0.5 + 0.5 * std::sin(t * 0.7 + fbm(x * 0.08, y * 0.08) * 6.0));
 } else if (kind == S(209)) {
-const double gust = 0.5 + 0.5 * std::sin(u * 0.35 - t * 1.4 * (0.4 + ws) + 2.5 * noise(x * 0.08, y * 0.08));
-mul = 0.86 + 0.26 * gust * gust;
+const double gust = std::clamp((fbm(u * 0.09 - t * 0.5 * (0.4 + ws), v * 0.14 + 3.7) - 0.4) * 2.2, 0.0, 1.0);
+mul = 0.88 + 0.24 * gust * gust;
 } else if (kind == S(210)) {
 const double dust = std::pow(fbm(u * 0.25 - t * 0.2 * (0.4 + ws), v * 0.4), 2.5);
 const double glint = std::pow(std::max(0.0, noise(x * 2.5 - t * 0.3, y * 2.5) - 0.9) / 0.1, 2.0);
