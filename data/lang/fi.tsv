@@ -5924,3 +5924,17 @@ WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF tai TOGGLE
 WIGGLE: select a picture cue first	WIGGLE: valitse ensin kuva-cue
 A slow bob and a small tilt, like the Arcade Lower Third	Hidas keinunta ja pieni kallistus, kuten pelihalli-Lower Thirdissa
 TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: odotetaan none, fade, typewriter, scroll, crawl, pulse, wobble tai bounce
+bevel	viiste
+border	reunus
+{1} on	{1} päällä
+{1} off	{1} pois
+inner glow	sisähehku
+outer glow	ulkohehku
+drop shadow	pudotusvarjo
+inner shadow	sisävarjo
+colour overlay	väripeittokuva
+rounded corners	pyöristetyt kulmat
+gradient overlay	liukuväripeittokuva
+STYLE COLOUR <which> #rrggbb	STYLE COLOUR <mikä> #rrggbb
+STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: väri muodossa #rrggbb
+STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from tai gradient-to

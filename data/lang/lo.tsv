@@ -5912,3 +5912,17 @@ WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF ຫຼື TOGGLE
 WIGGLE: select a picture cue first	WIGGLE: ເລືອກ cue ຮູບກ່ອນ
 A slow bob and a small tilt, like the Arcade Lower Third	ຂຶ້ນລົງຊ້າໆ ແລະ ອຽງໜ້ອຍໜຶ່ງ ຄື Lower Third arcade
 TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: ຕ້ອງການ none, fade, typewriter, scroll, crawl, pulse, wobble ຫຼື bounce
+bevel	ຂອບນູນ
+border	ຂອບ
+{1} on	{1} ເປີດ
+{1} off	{1} ປິດ
+inner glow	ແສງຟຸ້ງດ້ານໃນ
+outer glow	ແສງຟຸ້ງດ້ານນອກ
+drop shadow	ເງົາທອດ
+inner shadow	ເງົາດ້ານໃນ
+colour overlay	ຊັ້ນທັບສີ
+rounded corners	ມຸມມົນ
+gradient overlay	ຊັ້ນທັບໄລ່ສີ
+STYLE COLOUR <which> #rrggbb	STYLE COLOUR <ອັນໃດ> #rrggbb
+STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: ສີແມ່ນ #rrggbb
+STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from ຫຼື gradient-to

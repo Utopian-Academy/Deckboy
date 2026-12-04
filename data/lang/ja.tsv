@@ -5931,3 +5931,17 @@ WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON、OFF または TOGGLE
 WIGGLE: select a picture cue first	WIGGLE: 先に映像キューを選択してください
 A slow bob and a small tilt, like the Arcade Lower Third	ゆっくりした上下の揺れと小さなチルト。アーケードのLower Thirdのように
 TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: 必要な形式: none, fade, typewriter, scroll, crawl, pulse, wobble または bounce
+bevel	ベベル
+border	境界線
+{1} on	{1} オン
+{1} off	{1} オフ
+inner glow	内側グロー
+outer glow	外側グロー
+drop shadow	ドロップシャドウ
+inner shadow	内側シャドウ
+colour overlay	カラーオーバーレイ
+rounded corners	角丸
+gradient overlay	グラデーションオーバーレイ
+STYLE COLOUR <which> #rrggbb	STYLE COLOUR <対象> #rrggbb
+STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: 色は #rrggbb 形式
+STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border、shadow、glow、inner-glow、overlay、gradient-from または gradient-to

@@ -5943,3 +5943,17 @@ WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON، OFF یا TOGGLE
 WIGGLE: select a picture cue first	WIGGLE: ابتدا یک کیوی تصویر انتخاب کنید
 A slow bob and a small tilt, like the Arcade Lower Third	بالا و پایین رفتن آرام و کمی شیب، مثل Lower Third آرکید
 TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: قالب مورد انتظار: none, fade, typewriter, scroll, crawl, pulse, wobble یا bounce
+bevel	لبهٔ اریب
+border	حاشیه
+{1} on	{1} روشن
+{1} off	{1} خاموش
+inner glow	درخشش داخلی
+outer glow	درخشش بیرونی
+drop shadow	سایهٔ افتاده
+inner shadow	سایهٔ داخلی
+colour overlay	لایهٔ رنگ
+rounded corners	گوشه‌های گرد
+gradient overlay	لایهٔ گرادیان
+STYLE COLOUR <which> #rrggbb	STYLE COLOUR <کدام> #rrggbb
+STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: رنگ به شکل #rrggbb
+STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border، shadow، glow، inner-glow، overlay، gradient-from یا gradient-to

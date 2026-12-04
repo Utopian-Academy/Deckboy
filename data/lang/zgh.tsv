@@ -5940,3 +5940,17 @@ WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF ⵏⵖ TOGGLE
 WIGGLE: select a picture cue first	WIGGLE: ⵙⵜⵉ cue ⵏ ⵜⵡⵍⴰⴼⵜ ⴷⴰⵜ
 A slow bob and a small tilt, like the Arcade Lower Third	ⴰⵙⵎⵓⵙⵙⵓ ⴰⵥⵥⴰⵢ ⴷ ⵓⴽⵏⴰⵢ ⴰⵎⵥⵥⵢⴰⵏ, ⴰⵎ Lower Third ⵏ ⵓⵙⴰⴳⴳⵡ
 TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: ⵉⵅⵚⵚⴰ none, fade, typewriter, scroll, crawl, pulse, wobble ⵏⵖ bounce
+bevel	ⵜⴰⵎⵉ ⵉⵎⵉⵍⵏ
+border	ⵜⴰⵎⴰ
+{1} on	{1} ⵉⵔⵎⴷ
+{1} off	{1} ⵉⵅⵙⴰ
+inner glow	ⴰⵛⵄⵍⴰⵍ ⴰⴳⵏⵙⴰⵏ
+outer glow	ⴰⵛⵄⵍⴰⵍ ⴰⴱⵔⵔⴰⵏⵉ
+drop shadow	ⵜⵉⵍⵍⵉ ⵜⴰⴱⵔⵔⴰⵏⵉⵜ
+inner shadow	ⵜⵉⵍⵍⵉ ⵜⴰⴳⵏⵙⴰⵏⵜ
+colour overlay	ⴰⴼⵍⵍⴰⵢ ⵏ ⵉⵏⵉ
+rounded corners	ⵜⵉⵖⵎⵔⵉⵏ ⵉⵎⴷⵡⵡⵕⵏ
+gradient overlay	ⴰⴼⵍⵍⴰⵢ ⵏ ⵓⵙⵎⵓⵜⵜⵢ
+STYLE COLOUR <which> #rrggbb	STYLE COLOUR <ⵎⴰⵏ> #rrggbb
+STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: ⵉⵏⵉ ⴷ #rrggbb
+STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from ⵏⵖ gradient-to

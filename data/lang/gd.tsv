@@ -5921,3 +5921,17 @@ WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF no TOGGLE
 WIGGLE: select a picture cue first	WIGGLE: tagh cue deilbh an toiseach
 A slow bob and a small tilt, like the Arcade Lower Third	Gluasad suas is sìos slaodach is claonadh beag, mar an Lower Third arcàid
 TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: tha dùil ri none, fade, typewriter, scroll, crawl, pulse, wobble no bounce
+bevel	oir chlaon
+border	iomall
+{1} on	{1} air
+{1} off	{1} dheth
+inner glow	deàrrsadh a-staigh
+outer glow	deàrrsadh a-muigh
+drop shadow	sgàil tuiteim
+inner shadow	sgàil a-staigh
+colour overlay	thar-chòmhdach datha
+rounded corners	oiseanan cruinn
+gradient overlay	thar-chòmhdach caiseid
+STYLE COLOUR <which> #rrggbb	STYLE COLOUR <cò> #rrggbb
+STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: dath ann an cruth #rrggbb
+STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from no gradient-to

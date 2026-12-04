@@ -5851,3 +5851,17 @@ WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF of TOGGLE
 WIGGLE: select a picture cue first	WIGGLE: kies eerst een beeldcue
 A slow bob and a small tilt, like the Arcade Lower Third	Langzaam op en neer en een kleine kanteling, zoals de Lower Third in arcadestijl
 TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: verwacht none, fade, typewriter, scroll, crawl, pulse, wobble of bounce
+bevel	schuine kant
+border	rand
+{1} on	{1} aan
+{1} off	{1} uit
+inner glow	binnengloed
+outer glow	buitengloed
+drop shadow	slagschaduw
+inner shadow	binnenschaduw
+colour overlay	kleuroverlay
+rounded corners	afgeronde hoeken
+gradient overlay	verloopoverlay
+STYLE COLOUR <which> #rrggbb	STYLE COLOUR <welke> #rrggbb
+STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: een kleur is #rrggbb
+STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from of gradient-to

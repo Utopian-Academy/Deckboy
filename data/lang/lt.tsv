@@ -5023,3 +5023,17 @@ WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF arba TOGGLE
 WIGGLE: select a picture cue first	WIGGLE: pirmiausia pasirinkite vaizdo ženklą
 A slow bob and a small tilt, like the Arcade Lower Third	Lėtas siūbavimas ir nedidelis posvyris, kaip arkados Lower Third
 TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: tikėtasi none, fade, typewriter, scroll, crawl, pulse, wobble arba bounce
+bevel	nuožula
+border	kraštinė
+{1} on	{1} įj.
+{1} off	{1} išj.
+inner glow	vidinis švytėjimas
+outer glow	išorinis švytėjimas
+drop shadow	krintantis šešėlis
+inner shadow	vidinis šešėlis
+colour overlay	spalvos perdanga
+rounded corners	suapvalinti kampai
+gradient overlay	gradiento perdanga
+STYLE COLOUR <which> #rrggbb	STYLE COLOUR <kuri> #rrggbb
+STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: spalva yra #rrggbb
+STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from arba gradient-to

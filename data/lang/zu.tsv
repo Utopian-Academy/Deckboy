@@ -5915,3 +5915,17 @@ WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF noma TOGGLE
 WIGGLE: select a picture cue first	WIGGLE: khetha i-cue yesithombe kuqala
 A slow bob and a small tilt, like the Arcade Lower Third	Ukunyakaza kancane phezulu naphansi nokutsheka okuncane, njenge-Lower Third ye-arcade
 TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: kulindelwe none, fade, typewriter, scroll, crawl, pulse, wobble noma bounce
+bevel	umphetho otsheliwe
+border	umngcele
+{1} on	{1} kuvuliwe
+{1} off	{1} kuvaliwe
+inner glow	ukubengezela kwangaphakathi
+outer glow	ukubengezela kwangaphandle
+drop shadow	isithunzi esiwayo
+inner shadow	isithunzi sangaphakathi
+colour overlay	isembozo sombala
+rounded corners	amakhona ayindilinga
+gradient overlay	isembozo se-gradient
+STYLE COLOUR <which> #rrggbb	STYLE COLOUR <iyiphi> #rrggbb
+STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: umbala ungu-#rrggbb
+STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from noma gradient-to

@@ -5925,3 +5925,17 @@ WIGGLE: ON, OFF or TOGGLE	WIGGLE：ON、OFF 或 TOGGLE
 WIGGLE: select a picture cue first	WIGGLE：請先選取一個畫面 cue
 A slow bob and a small tilt, like the Arcade Lower Third	緩慢上下浮動並輕微傾斜，如同街機 Lower Third
 TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: 所需格式：none, fade, typewriter, scroll, crawl, pulse, wobble 或 bounce
+bevel	斜角
+border	邊框
+{1} on	{1} 開
+{1} off	{1} 關
+inner glow	內輝光
+outer glow	外輝光
+drop shadow	陰影
+inner shadow	內陰影
+colour overlay	顏色疊加
+rounded corners	圓角
+gradient overlay	漸層疊加
+STYLE COLOUR <which> #rrggbb	STYLE COLOUR <哪項> #rrggbb
+STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: 顏色格式為 #rrggbb
+STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border、shadow、glow、inner-glow、overlay、gradient-from 或 gradient-to

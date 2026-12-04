@@ -5891,3 +5891,17 @@ WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF a i ʻole TOGGLE
 WIGGLE: select a picture cue first	WIGGLE: koho mua i cue kiʻi
 A slow bob and a small tilt, like the Arcade Lower Third	He piʻi a iho lohi a me ka hiō liʻiliʻi, e like me ka Lower Third pāʻani kālā
 TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: e hoʻokomo i none, fade, typewriter, scroll, crawl, pulse, wobble a i ʻole bounce
+bevel	kaʻe hiō
+border	lihi
+{1} on	{1} ma
+{1} off	{1} pio
+inner glow	ʻālohilohi o loko
+outer glow	ʻālohilohi o waho
+drop shadow	aka hāʻule
+inner shadow	aka o loko
+colour overlay	uhi kala
+rounded corners	nā kihi pōʻai
+gradient overlay	uhi kala loli
+STYLE COLOUR <which> #rrggbb	STYLE COLOUR <hea> #rrggbb
+STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: he #rrggbb ke kala
+STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from a i ʻole gradient-to

@@ -5909,3 +5909,17 @@ WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF hoặc TOGGLE
 WIGGLE: select a picture cue first	WIGGLE: hãy chọn một cue hình ảnh trước
 A slow bob and a small tilt, like the Arcade Lower Third	Nhấp nhô chậm và nghiêng nhẹ, như Lower Third arcade
 TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: cần none, fade, typewriter, scroll, crawl, pulse, wobble hoặc bounce
+bevel	vát cạnh
+border	viền
+{1} on	{1} bật
+{1} off	{1} tắt
+inner glow	tỏa sáng trong
+outer glow	tỏa sáng ngoài
+drop shadow	bóng đổ
+inner shadow	bóng trong
+colour overlay	lớp phủ màu
+rounded corners	góc bo tròn
+gradient overlay	lớp phủ chuyển sắc
+STYLE COLOUR <which> #rrggbb	STYLE COLOUR <loại> #rrggbb
+STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: màu có dạng #rrggbb
+STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from hoặc gradient-to

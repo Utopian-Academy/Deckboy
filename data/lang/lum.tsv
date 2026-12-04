@@ -5942,3 +5942,17 @@ WIGGLE: ON, OFF or TOGGLE	WIGGLE: ON, OFF o TOGGLE
 WIGGLE: select a picture cue first	WIGGLE: piki muna vekaveka
 A slow bob and a small tilt, like the Arcade Lower Third	Vazaro tiriseta so kiso ranaseta, sui sokakae Lower Third
 TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse, wobble or bounce	TEXTCUE ANIM: peni none, fade, typewriter, scroll, crawl, pulse, wobble o bounce
+bevel	lumrana
+border	rana
+{1} on	{1} pon
+{1} off	{1} vap
+inner glow	patalumafesa
+outer glow	ranalumafesa
+drop shadow	senanira
+inner shadow	patanira
+colour overlay	lumalana
+rounded corners	ranaku kororano
+gradient overlay	lumasetalana
+STYLE COLOUR <which> #rrggbb	STYLE COLOUR <pika> #rrggbb
+STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: luma esa #rrggbb
+STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from o gradient-to
