@@ -2327,7 +2327,7 @@
       if (!level) return;
       level->intensity = delta > 0.0f ? 0.05f : 0.0f;
     } else {
-      level->intensity = std::clamp(std::round((level->intensity + delta) * 20.0f) / 20.0f, 0.0f, 1.0f);
+      level->intensity = std::clamp(std::round((level->intensity + delta) * 100.0f) / 100.0f, 0.0f, 1.0f);
     }
     markProjectDirty();
   }
@@ -2986,7 +2986,7 @@
   // the next frame rebuilds from the cue -- but the engine holds its own
   // snapshot, and without marking dirty the hearth would not change until
   // something else did.
-  void nudgeFireside(int which, int delta) {
+  void nudgeFireside(int which, double delta) {
     Cue* cue = selectedCueMutable();
     if (!cue || normalizePatternTypeId(cue->path) != "fireside") {
       return;
@@ -2994,12 +2994,12 @@
     if (which == 0) {
       cue->firesideIntensity = std::clamp(cue->firesideIntensity + delta * 0.1, 0.2, 2.0);
     } else if (which == 1) {
-      cue->firesideSparks = std::clamp(cue->firesideSparks + delta * 4, 0, 160);
+      cue->firesideSparks = std::clamp(cue->firesideSparks + static_cast<int>(std::lround(delta * 4)), 0, 160);
     } else {
       // Wraps, so one row reaches all five views without a second button.
       // The `+ kFiresideViewCount` is what keeps a step backwards positive --
       // C++'s % would hand back -1 from view 0.
-      cue->firesideView = (cue->firesideView + kFiresideViewCount + delta) %
+      cue->firesideView = (cue->firesideView + kFiresideViewCount + static_cast<int>(delta)) %
                           kFiresideViewCount;
       triggerToast(std::string("hearth window: ") +
                    firesideViewLabel(cue->firesideView));
@@ -3309,7 +3309,7 @@
   }
 
   // 0 size, 1 speed, 2 background
-  void nudgeTextField(int which, int delta) {
+  void nudgeTextField(int which, double delta) {
     Cue* cue = selectedTextCue();
     if (!cue) {
       return;
@@ -3319,7 +3319,7 @@
     } else if (which == 1) {
       cue->textSpeed = std::clamp(cue->textSpeed + delta * 0.1, 0.05, 20.0);
     } else {
-      cue->textBgAlpha = std::clamp(cue->textBgAlpha + delta * 16, 0, 255);
+      cue->textBgAlpha = std::clamp(cue->textBgAlpha + static_cast<int>(std::lround(delta * 16)), 0, 255);
     }
     markProjectDirty();
   }
@@ -3930,13 +3930,13 @@
     return (cue && cue->kind == CueKind::Dmx) ? cue : nullptr;
   }
 
-  void nudgeDmxField(int which, int delta) {
+  void nudgeDmxField(int which, double delta) {
     Cue* cue = selectedDmxCue();
     if (!cue) {
       return;
     }
     if (which == 0) {
-      cue->dmxUniverse = std::clamp(cue->dmxUniverse + delta, 0, 32767);
+      cue->dmxUniverse = std::clamp(cue->dmxUniverse + static_cast<int>(delta), 0, 32767);
     } else {
       cue->dmxFadeSeconds = std::max(0.0, cue->dmxFadeSeconds + delta * 0.5);
     }

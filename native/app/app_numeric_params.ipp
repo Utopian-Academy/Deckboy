@@ -637,7 +637,9 @@ void nudgeParamLfoRate(deckboy::effects::ParamLfo& lfoRef, int direction) {
     // Multiplied, not added: the interesting range runs from one cycle a
     // minute to several a second, and a fixed step would take a hundred
     // clicks at one end and skip the whole useful part at the other.
-    lfo->rateHz = std::clamp(lfo->rateHz * (direction > 0 ? 1.25f : 0.8f),
+    // A quarter faster a press; a twentieth a drag step (smooth values).
+    const float ratio = dragOr(1.25f, 1.05f);
+    lfo->rateHz = std::clamp(lfo->rateHz * (direction > 0 ? ratio : 1.0f / ratio),
                              0.01f, 20.0f);
   }
   markProjectDirty();
@@ -709,20 +711,32 @@ float effectDialStep() const { return valueScrubEngaged_ ? 0.01f : 0.05f; }
 // one, a step every 2 px, so it sweeps smoothly instead of in jumps.
 float dragOr(float buttonStep, float dragStep) const { return valueScrubEngaged_ ? dragStep : buttonStep; }
 
+// A pitch's step: a semitone a press, a fifth of one a drag step.
+double semitoneStep() const { return valueScrubEngaged_ ? std::pow(1.059463, 0.2) : 1.059463; }
+
 // Whether a drag on this value takes the fine path (2 px a step).
+//
+// SMOOTH VALUES (James 2026-12-02: "I still hate how so many parameters only
+// move in certain amounts rather than smoothly"). Every continuous number
+// now drags by its fine step (dragOr in its handler); only COUNTS and CHOICES
+// still step whole -- an output, a loop count, a channel, a port, a ratio
+// from a list -- because there is nothing between 2 and 3 of those.
 bool isFluidScrub(QuickAction inc, int param) const {
-  if (isEffectDialAction(inc)) return true;
   switch (inc) {
-    case QuickAction::ScaleXInc: case QuickAction::ScaleYInc: case QuickAction::RotInc:
-    case QuickAction::FadeInInc: case QuickAction::FadeOutInc:
-    case QuickAction::EffectLfoLowInc: case QuickAction::EffectLfoHighInc:
-      return true;
     case QuickAction::NumericParamInc: {
       const NumericParamSpec* spec = numericParamSpec(static_cast<NumericParam>(param));
       return spec && !spec->integral;
     }
-    default:
+    case QuickAction::CueOutputInc: case QuickAction::LoopCountInc: case QuickAction::AudioOutPairInc:
+    case QuickAction::ToneChannelInc: case QuickAction::FdsRatioInc: case QuickAction::FdsNoteInc:
+    case QuickAction::VsResInc: case QuickAction::VsZalgoReachInc:
+    case QuickAction::VsTileWInc: case QuickAction::VsTileHInc:
+    case QuickAction::DmxUniverseInc: case QuickAction::NetPortInc:
+    case QuickAction::MidiChannelInc: case QuickAction::MidiData1Inc: case QuickAction::MidiData2Inc:
+    case QuickAction::MidiMscDeviceInc: case QuickAction::TcJamInc:
       return false;
+    default:
+      return true;
   }
 }
 

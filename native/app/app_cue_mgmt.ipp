@@ -1484,7 +1484,7 @@
       if (cue.kind != CueKind::Video && cue.kind != CueKind::Audio) {
         return;
       }
-      cue.playbackSpeed = std::clamp(std::round((cue.playbackSpeed + delta) * 4.0) / 4.0, 0.25, 4.0);
+      cue.playbackSpeed = std::clamp(std::round((cue.playbackSpeed + delta) * 100.0) / 100.0, 0.25, 4.0);
       if (!changed) {
         sample = cue.playbackSpeed;
       }
@@ -3998,7 +3998,7 @@
   void adjustToneFrequency(int direction) {
     Cue* cue = selectedToneCueMutable();
     if (!cue) return;
-    const double factor = std::pow(2.0, 1.0 / 3.0);
+    const double factor = std::pow(2.0, dragOr(1.0f, 0.2f) / 3.0);
     double hz = cue->tone.frequencyHz * (direction > 0 ? factor : 1.0 / factor);
     cue->tone.frequencyHz = std::clamp(hz, 20.0, 20000.0);
     markProjectDirty();

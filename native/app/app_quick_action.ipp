@@ -326,21 +326,21 @@
           // different interval at every pitch, so a stepper in Hz walks fast
           // low down and barely moves up top.
           case QuickAction::StingPitchDec:
-            t.stingPitchHz = std::clamp(t.stingPitchHz / 1.059463, 20.0, 12000.0); break;
+            t.stingPitchHz = std::clamp(t.stingPitchHz / semitoneStep(), 20.0, 12000.0); break;
           case QuickAction::StingPitchInc:
-            t.stingPitchHz = std::clamp(t.stingPitchHz * 1.059463, 20.0, 12000.0); break;
+            t.stingPitchHz = std::clamp(t.stingPitchHz * semitoneStep(), 20.0, 12000.0); break;
           case QuickAction::StingLenDec:
-            t.stingSeconds = std::clamp(t.stingSeconds - 0.05, 0.05, 10.0); break;
+            t.stingSeconds = std::clamp(t.stingSeconds - dragOr(0.05f, 0.01f), 0.05, 10.0); break;
           case QuickAction::StingLenInc:
-            t.stingSeconds = std::clamp(t.stingSeconds + 0.05, 0.05, 10.0); break;
+            t.stingSeconds = std::clamp(t.stingSeconds + dragOr(0.05f, 0.01f), 0.05, 10.0); break;
           case QuickAction::StingSweepDec:
-            t.stingSweepSemitones = std::clamp(t.stingSweepSemitones - 1.0, -24.0, 24.0); break;
+            t.stingSweepSemitones = std::clamp(t.stingSweepSemitones - dragOr(1.0f, 0.2f), -24.0, 24.0); break;
           case QuickAction::StingSweepInc:
-            t.stingSweepSemitones = std::clamp(t.stingSweepSemitones + 1.0, -24.0, 24.0); break;
+            t.stingSweepSemitones = std::clamp(t.stingSweepSemitones + dragOr(1.0f, 0.2f), -24.0, 24.0); break;
           case QuickAction::StingBodyDec:
-            t.stingBody = std::clamp(t.stingBody - 0.05, 0.0, 1.0); break;
+            t.stingBody = std::clamp(t.stingBody - dragOr(0.05f, 0.01f), 0.0, 1.0); break;
           default:
-            t.stingBody = std::clamp(t.stingBody + 0.05, 0.0, 1.0); break;
+            t.stingBody = std::clamp(t.stingBody + dragOr(0.05f, 0.01f), 0.0, 1.0); break;
         }
         markProjectDirty();
         // The length is the cue's duration, so the engine has to be told --
@@ -366,17 +366,17 @@
           case QuickAction::VoiceModeToggle: t.voiceSounds = !t.voiceSounds; break;
           // Semitones, as the sting's pitch steps.
           case QuickAction::VoicePitchDec:
-            t.voicePitchHz = std::clamp(t.voicePitchHz / 1.059463, 50.0, 400.0); break;
+            t.voicePitchHz = std::clamp(t.voicePitchHz / semitoneStep(), 50.0, 400.0); break;
           case QuickAction::VoicePitchInc:
-            t.voicePitchHz = std::clamp(t.voicePitchHz * 1.059463, 50.0, 400.0); break;
+            t.voicePitchHz = std::clamp(t.voicePitchHz * semitoneStep(), 50.0, 400.0); break;
           case QuickAction::VoiceSizeDec:
-            t.voiceSize = std::clamp(std::round((t.voiceSize - 0.05) * 100.0) / 100.0, 0.8, 1.25); break;
+            t.voiceSize = std::clamp(std::round((t.voiceSize - dragOr(0.05f, 0.01f)) * 100.0) / 100.0, 0.8, 1.25); break;
           case QuickAction::VoiceSizeInc:
-            t.voiceSize = std::clamp(std::round((t.voiceSize + 0.05) * 100.0) / 100.0, 0.8, 1.25); break;
+            t.voiceSize = std::clamp(std::round((t.voiceSize + dragOr(0.05f, 0.01f)) * 100.0) / 100.0, 0.8, 1.25); break;
           case QuickAction::VoiceBreathDec:
-            t.voiceBreath = std::clamp(std::round((t.voiceBreath - 0.05) * 100.0) / 100.0, 0.0, 1.0); break;
+            t.voiceBreath = std::clamp(std::round((t.voiceBreath - dragOr(0.05f, 0.01f)) * 100.0) / 100.0, 0.0, 1.0); break;
           default:
-            t.voiceBreath = std::clamp(std::round((t.voiceBreath + 0.05) * 100.0) / 100.0, 0.0, 1.0); break;
+            t.voiceBreath = std::clamp(std::round((t.voiceBreath + dragOr(0.05f, 0.01f)) * 100.0) / 100.0, 0.0, 1.0); break;
         }
         // The live cue re-speaks by itself (the engine keys on what it says).
         markProjectDirty();
@@ -467,8 +467,8 @@
       case QuickAction::EffectAdd:        effectStackAdd(); return;
       case QuickAction::MotionDriverPick:  pickMotionDriver(); return;
       case QuickAction::MotionDriverClear: clearMotionDriver(); return;
-      case QuickAction::MotionDriverSpeedDec: nudgeMotionDriverSpeed(-0.1f); return;
-      case QuickAction::MotionDriverSpeedInc: nudgeMotionDriverSpeed(+0.1f); return;
+      case QuickAction::MotionDriverSpeedDec: nudgeMotionDriverSpeed(-dragOr(0.1f, 0.02f)); return;
+      case QuickAction::MotionDriverSpeedInc: nudgeMotionDriverSpeed(dragOr(0.1f, 0.02f)); return;
       case QuickAction::MotionDriverPauseToggle: toggleMotionDriverPaused(); return;
       case QuickAction::MotionDriverRestart: restartSelectedMotionDriver(); return;
       case QuickAction::MotionDriverRestartOnTakeToggle:
@@ -548,15 +548,15 @@
         }
         return;
       case QuickAction::DmxFixtureInclude:  toggleDmxFixtureIncluded(param); return;
-      case QuickAction::DmxFixtureLevelDec: nudgeDmxFixtureLevel(param, -0.05f); return;
-      case QuickAction::DmxFixtureLevelInc: nudgeDmxFixtureLevel(param, 0.05f); return;
+      case QuickAction::DmxFixtureLevelDec: nudgeDmxFixtureLevel(param, -dragOr(0.05f, 0.01f)); return;
+      case QuickAction::DmxFixtureLevelInc: nudgeDmxFixtureLevel(param, dragOr(0.05f, 0.01f)); return;
       case QuickAction::DmxFixtureColourCycle: cycleDmxFixtureColour(param); return;
       case QuickAction::DmxModeToggle:      dmxShowChannels_ = !dmxShowChannels_; return;
       case QuickAction::EffectLfoShape:     effectLfoCycleShape(param); return;
       case QuickAction::EffectLfoRateDec:   effectLfoNudgeRate(param, -1); return;
       case QuickAction::EffectLfoRateInc:   effectLfoNudgeRate(param, +1); return;
-      case QuickAction::EffectLfoDepthDec:  effectLfoNudgeDepth(param, -0.05f); return;
-      case QuickAction::EffectLfoDepthInc:  effectLfoNudgeDepth(param, +0.05f); return;
+      case QuickAction::EffectLfoDepthDec:  effectLfoNudgeDepth(param, -dragOr(0.05f, 0.01f)); return;
+      case QuickAction::EffectLfoDepthInc:  effectLfoNudgeDepth(param, dragOr(0.05f, 0.01f)); return;
       case QuickAction::EffectLfoLowDec:    effectLfoNudgeLimit(param, false, -dragOr(0.05f, 0.01f)); return;
       case QuickAction::EffectLfoLowInc:    effectLfoNudgeLimit(param, false, +dragOr(0.05f, 0.01f)); return;
       case QuickAction::EffectLfoHighDec:   effectLfoNudgeLimit(param, true, -dragOr(0.05f, 0.01f)); return;
@@ -654,12 +654,12 @@
       case QuickAction::FadeInInc:       adjustSelectedFade(true,   dragOr(0.25f, 0.05f)); break;
       case QuickAction::FadeOutDec:      adjustSelectedFade(false, -dragOr(0.25f, 0.05f)); break;
       case QuickAction::FadeOutInc:      adjustSelectedFade(false,  dragOr(0.25f, 0.05f)); break;
-      case QuickAction::InDec:           adjustSelectedIn(-0.5); break;
-      case QuickAction::InInc:           adjustSelectedIn( 0.5); break;
-      case QuickAction::OutDec:          adjustSelectedOut(-0.5); break;
-      case QuickAction::OutInc:          adjustSelectedOut( 0.5); break;
-      case QuickAction::TransDec:        adjustSelectedCueTransition(-0.25); break;
-      case QuickAction::TransInc:        adjustSelectedCueTransition( 0.25); break;
+      case QuickAction::InDec:           adjustSelectedIn(-dragOr(0.5f, 0.04f)); break;
+      case QuickAction::InInc:           adjustSelectedIn(dragOr(0.5f, 0.04f)); break;
+      case QuickAction::OutDec:          adjustSelectedOut(-dragOr(0.5f, 0.04f)); break;
+      case QuickAction::OutInc:          adjustSelectedOut(dragOr(0.5f, 0.04f)); break;
+      case QuickAction::TransDec:        adjustSelectedCueTransition(-dragOr(0.25f, 0.05f)); break;
+      case QuickAction::TransInc:        adjustSelectedCueTransition(dragOr(0.25f, 0.05f)); break;
       case QuickAction::CueOutputDec:    stepSelectedCueOutput(-1); break;
       case QuickAction::CueOutputInc:    stepSelectedCueOutput( 1); break;
       case QuickAction::CueSectionOutputToggle: cueSectionOutputOpen_ = !cueSectionOutputOpen_; break;
@@ -678,7 +678,7 @@
         if (target >= 0) {
           const double now = focusedDeck().cues[static_cast<std::size_t>(target)].groupStartSeconds;
           setTimelineStart(project_.focusedDeckIndex, target,
-                           now + (action == QuickAction::CueGroupStartInc ? 0.1 : -0.1));
+                           now + (action == QuickAction::CueGroupStartInc ? dragOr(0.1f, 0.02f) : -dragOr(0.1f, 0.02f)));
         }
         break;
       }
@@ -690,27 +690,27 @@
         }
         break;
       }
-      case QuickAction::LowerBgDec:      adjustSelectedLowerAlpha(-16); break;
-      case QuickAction::LowerBgInc:      adjustSelectedLowerAlpha( 16); break;
-      case QuickAction::DurDec:          adjustSelectedStillDuration(-1.0); break;
-      case QuickAction::DurInc:          adjustSelectedStillDuration( 1.0); break;
+      case QuickAction::LowerBgDec:      adjustSelectedLowerAlpha(-static_cast<int>(dragOr(16.0f, 2.0f))); break;
+      case QuickAction::LowerBgInc:      adjustSelectedLowerAlpha(static_cast<int>(dragOr(16.0f, 2.0f))); break;
+      case QuickAction::DurDec:          adjustSelectedStillDuration(-dragOr(1.0f, 0.1f)); break;
+      case QuickAction::DurInc:          adjustSelectedStillDuration(dragOr(1.0f, 0.1f)); break;
       case QuickAction::LoopCountDec:    adjustSelectedLoopCount(-1); break;
       case QuickAction::LoopCountInc:    adjustSelectedLoopCount( 1); break;
-      case QuickAction::SpeedDec:        adjustSelectedSpeed(-0.25); break;
-      case QuickAction::SpeedInc:        adjustSelectedSpeed( 0.25); break;
+      case QuickAction::SpeedDec:        adjustSelectedSpeed(-dragOr(0.25f, 0.01f)); break;
+      case QuickAction::SpeedInc:        adjustSelectedSpeed(dragOr(0.25f, 0.01f)); break;
       case QuickAction::DirectionPrev:   stepSelectedDirection(-1); break;
       case QuickAction::DirectionNext:   stepSelectedDirection(1); break;
-      case QuickAction::AudioGainDec:    adjustSelectedAudioGain(-1.0); break;
-      case QuickAction::AudioGainInc:    adjustSelectedAudioGain( 1.0); break;
-      case QuickAction::AudioPanDec:     adjustSelectedAudioPan(-0.05); break;
-      case QuickAction::AudioPanInc:     adjustSelectedAudioPan( 0.05); break;
+      case QuickAction::AudioGainDec:    adjustSelectedAudioGain(-dragOr(1.0f, 0.1f)); break;
+      case QuickAction::AudioGainInc:    adjustSelectedAudioGain(dragOr(1.0f, 0.1f)); break;
+      case QuickAction::AudioPanDec:     adjustSelectedAudioPan(-dragOr(0.05f, 0.01f)); break;
+      case QuickAction::AudioPanInc:     adjustSelectedAudioPan(dragOr(0.05f, 0.01f)); break;
       case QuickAction::ToggleCueMono:   toggleSelectedCueMono(); break;
       case QuickAction::NormalizeCueAudio: normalizeSelectedCueAudio(); break;
       case QuickAction::CycleNormalizeTarget: cycleNormalizeTarget(); break;
-      case QuickAction::AudioFadeInDec:  adjustSelectedAudioFade(true,  -0.25); break;
-      case QuickAction::AudioFadeInInc:  adjustSelectedAudioFade(true,   0.25); break;
-      case QuickAction::AudioFadeOutDec: adjustSelectedAudioFade(false, -0.25); break;
-      case QuickAction::AudioFadeOutInc: adjustSelectedAudioFade(false,  0.25); break;
+      case QuickAction::AudioFadeInDec:  adjustSelectedAudioFade(true,  -dragOr(0.25f, 0.05f)); break;
+      case QuickAction::AudioFadeInInc:  adjustSelectedAudioFade(true,   dragOr(0.25f, 0.05f)); break;
+      case QuickAction::AudioFadeOutDec: adjustSelectedAudioFade(false, -dragOr(0.25f, 0.05f)); break;
+      case QuickAction::AudioFadeOutInc: adjustSelectedAudioFade(false,  dragOr(0.25f, 0.05f)); break;
       case QuickAction::AudioOutPairDec: adjustSelectedAudioOutPair(-1); break;
       case QuickAction::AudioOutPairInc: adjustSelectedAudioOutPair(1); break;
       case QuickAction::AudioVisualPrev: cycleSelectedAudioVisual(-1); break;
@@ -725,8 +725,8 @@
       case QuickAction::StreamHdrCycle:
         if (const Cue* cue = selectedCueMutable()) setSelectedStreamHdr((cue->liveHdrTransfer + 1) % 3);
         break;
-      case QuickAction::MicGainDec: adjustSelectedMicGain(-1.0f); break;
-      case QuickAction::MicGainInc: adjustSelectedMicGain(1.0f); break;
+      case QuickAction::MicGainDec: adjustSelectedMicGain(-dragOr(1.0f, 0.1f)); break;
+      case QuickAction::MicGainInc: adjustSelectedMicGain(dragOr(1.0f, 0.1f)); break;
       case QuickAction::MicClipReset: resetSelectedMicClip(); break;
       case QuickAction::CueSectionMicToggle: cueSectionMicOpen_ = !cueSectionMicOpen_; break;
       case QuickAction::ScopesFreeze:
@@ -917,28 +917,28 @@
         editSelectedRotation();
         break;
       case QuickAction::CropLDec:
-        adjustSelectedCrop('L', -0.01f);
+        adjustSelectedCrop('L', -dragOr(0.01f, 0.002f));
         break;
       case QuickAction::CropLInc:
-        adjustSelectedCrop('L', 0.01f);
+        adjustSelectedCrop('L', dragOr(0.01f, 0.002f));
         break;
       case QuickAction::CropRDec:
-        adjustSelectedCrop('R', -0.01f);
+        adjustSelectedCrop('R', -dragOr(0.01f, 0.002f));
         break;
       case QuickAction::CropRInc:
-        adjustSelectedCrop('R', 0.01f);
+        adjustSelectedCrop('R', dragOr(0.01f, 0.002f));
         break;
       case QuickAction::CropTDec:
-        adjustSelectedCrop('T', -0.01f);
+        adjustSelectedCrop('T', -dragOr(0.01f, 0.002f));
         break;
       case QuickAction::CropTInc:
-        adjustSelectedCrop('T', 0.01f);
+        adjustSelectedCrop('T', dragOr(0.01f, 0.002f));
         break;
       case QuickAction::CropBDec:
-        adjustSelectedCrop('B', -0.01f);
+        adjustSelectedCrop('B', -dragOr(0.01f, 0.002f));
         break;
       case QuickAction::CropBInc:
-        adjustSelectedCrop('B', 0.01f);
+        adjustSelectedCrop('B', dragOr(0.01f, 0.002f));
         break;
       case QuickAction::KeyToggle:
         toggleSelectedChromaKey();
@@ -956,46 +956,46 @@
       case QuickAction::ToneCycleWaveform: cycleToneWaveform(); break;
       case QuickAction::ToneFreqDec:    adjustToneFrequency(-1); break;
       case QuickAction::ToneFreqInc:    adjustToneFrequency(1); break;
-      case QuickAction::ToneLevelDec:   adjustToneLevel(-1.0); break;
-      case QuickAction::ToneLevelInc:   adjustToneLevel(1.0); break;
+      case QuickAction::ToneLevelDec:   adjustToneLevel(-dragOr(1.0f, 0.1f)); break;
+      case QuickAction::ToneLevelInc:   adjustToneLevel(dragOr(1.0f, 0.1f)); break;
       case QuickAction::ToneChannelDec: adjustToneChannel(-1); break;
       case QuickAction::ToneChannelInc: adjustToneChannel(1); break;
       case QuickAction::ToneCycleVisual: cycleToneVisual(); break;
       case QuickAction::FdsCycleCarrier:   cycleFdsCarrier(); break;
       case QuickAction::FdsCycleModulator: cycleFdsModulator(); break;
-      case QuickAction::FdsDepthDec:  adjustFdsDepth(-4); break;
-      case QuickAction::FdsDepthInc:  adjustFdsDepth(4); break;
+      case QuickAction::FdsDepthDec:  adjustFdsDepth(-static_cast<int>(dragOr(4.0f, 1.0f))); break;
+      case QuickAction::FdsDepthInc:  adjustFdsDepth(static_cast<int>(dragOr(4.0f, 1.0f))); break;
       case QuickAction::FdsRatioDec:  adjustFdsRatio(-1); break;
       case QuickAction::FdsRatioInc:  adjustFdsRatio(1); break;
       case QuickAction::FdsNoteDec:   adjustFdsNote(-1); break;
       case QuickAction::FdsNoteInc:   adjustFdsNote(1); break;
-      case QuickAction::FdsRetrigDec: adjustFdsRetrigger(-0.05); break;
-      case QuickAction::FdsRetrigInc: adjustFdsRetrigger(0.05); break;
+      case QuickAction::FdsRetrigDec: adjustFdsRetrigger(-dragOr(0.05f, 0.01f)); break;
+      case QuickAction::FdsRetrigInc: adjustFdsRetrigger(dragOr(0.05f, 0.01f)); break;
       case QuickAction::CueSectionVideoSynthToggle:
         cueSectionVideoSynthOpen_ = !cueSectionVideoSynthOpen_; break;
       case QuickAction::VsCycleShape:   cycleVsEnum(0); break;
       case QuickAction::VsCycleMirror:  cycleVsEnum(1); break;
       case QuickAction::VsCyclePalette: cycleVsEnum(2); break;
-      case QuickAction::VsSpeedDec:    scaleVsSpeed(1.0 / 1.3); break;
-      case QuickAction::VsSpeedInc:    scaleVsSpeed(1.3); break;
-      case QuickAction::VsScaleDec:    adjustVs(&VideoSynthSettings::scale, -0.1, 0.1, 8.0, "scale"); break;
-      case QuickAction::VsScaleInc:    adjustVs(&VideoSynthSettings::scale, 0.1, 0.1, 8.0, "scale"); break;
-      case QuickAction::VsFeedbackDec: adjustVs(&VideoSynthSettings::feedbackAmount, -0.05, 0.0, 0.95, "feedback"); break;
-      case QuickAction::VsFeedbackInc: adjustVs(&VideoSynthSettings::feedbackAmount, 0.05, 0.0, 0.95, "feedback"); break;
-      case QuickAction::VsZoomDec:     adjustVs(&VideoSynthSettings::feedbackZoom, -0.01, 0.90, 1.15, "zoom"); break;
-      case QuickAction::VsZoomInc:     adjustVs(&VideoSynthSettings::feedbackZoom, 0.01, 0.90, 1.15, "zoom"); break;
-      case QuickAction::VsReactDec:    adjustVs(&VideoSynthSettings::audioReactivity, -0.1, 0.0, 1.0, "audio"); break;
-      case QuickAction::VsReactInc:    adjustVs(&VideoSynthSettings::audioReactivity, 0.1, 0.0, 1.0, "audio"); break;
-      case QuickAction::VsSortDec:    adjustVs(&VideoSynthSettings::pixelSort, -0.1, 0.0, 1.0, "smear"); break;
-      case QuickAction::VsSortInc:    adjustVs(&VideoSynthSettings::pixelSort, 0.1, 0.0, 1.0, "smear"); break;
-      case QuickAction::VsGlitchDec:  adjustVs(&VideoSynthSettings::glitch, -0.1, 0.0, 1.0, "glitch"); break;
-      case QuickAction::VsGlitchInc:  adjustVs(&VideoSynthSettings::glitch, 0.1, 0.0, 1.0, "glitch"); break;
+      case QuickAction::VsSpeedDec:    scaleVsSpeed(1.0 / dragOr(1.3f, 1.05f)); break;
+      case QuickAction::VsSpeedInc:    scaleVsSpeed(dragOr(1.3f, 1.05f)); break;
+      case QuickAction::VsScaleDec:    adjustVs(&VideoSynthSettings::scale, -dragOr(0.1f, 0.02f), 0.1, 8.0, "scale"); break;
+      case QuickAction::VsScaleInc:    adjustVs(&VideoSynthSettings::scale, dragOr(0.1f, 0.02f), 0.1, 8.0, "scale"); break;
+      case QuickAction::VsFeedbackDec: adjustVs(&VideoSynthSettings::feedbackAmount, -dragOr(0.05f, 0.01f), 0.0, 0.95, "feedback"); break;
+      case QuickAction::VsFeedbackInc: adjustVs(&VideoSynthSettings::feedbackAmount, dragOr(0.05f, 0.01f), 0.0, 0.95, "feedback"); break;
+      case QuickAction::VsZoomDec:     adjustVs(&VideoSynthSettings::feedbackZoom, -dragOr(0.01f, 0.002f), 0.90, 1.15, "zoom"); break;
+      case QuickAction::VsZoomInc:     adjustVs(&VideoSynthSettings::feedbackZoom, dragOr(0.01f, 0.002f), 0.90, 1.15, "zoom"); break;
+      case QuickAction::VsReactDec:    adjustVs(&VideoSynthSettings::audioReactivity, -dragOr(0.1f, 0.02f), 0.0, 1.0, "audio"); break;
+      case QuickAction::VsReactInc:    adjustVs(&VideoSynthSettings::audioReactivity, dragOr(0.1f, 0.02f), 0.0, 1.0, "audio"); break;
+      case QuickAction::VsSortDec:    adjustVs(&VideoSynthSettings::pixelSort, -dragOr(0.1f, 0.02f), 0.0, 1.0, "smear"); break;
+      case QuickAction::VsSortInc:    adjustVs(&VideoSynthSettings::pixelSort, dragOr(0.1f, 0.02f), 0.0, 1.0, "smear"); break;
+      case QuickAction::VsGlitchDec:  adjustVs(&VideoSynthSettings::glitch, -dragOr(0.1f, 0.02f), 0.0, 1.0, "glitch"); break;
+      case QuickAction::VsGlitchInc:  adjustVs(&VideoSynthSettings::glitch, dragOr(0.1f, 0.02f), 0.0, 1.0, "glitch"); break;
       case QuickAction::VsResDec:     adjustVsInt(&VideoSynthSettings::resolution, -1, 1, 5, "detail"); break;
       case QuickAction::VsResInc:     adjustVsInt(&VideoSynthSettings::resolution, 1, 1, 5, "detail"); break;
-      case QuickAction::VsAsciiColsDec: adjustVsInt(&VideoSynthSettings::asciiCols, -10, 20, 200, "columns", true); break;
-      case QuickAction::VsAsciiColsInc: adjustVsInt(&VideoSynthSettings::asciiCols, 10, 20, 200, "columns", true); break;
-      case QuickAction::VsCrtDec: adjustVs(&VideoSynthSettings::crt, -0.1, 0.0, 1.0, "crt"); break;
-      case QuickAction::VsCrtInc: adjustVs(&VideoSynthSettings::crt, 0.1, 0.0, 1.0, "crt"); break;
+      case QuickAction::VsAsciiColsDec: adjustVsInt(&VideoSynthSettings::asciiCols, -static_cast<int>(dragOr(10.0f, 2.0f)), 20, 200, "columns", true); break;
+      case QuickAction::VsAsciiColsInc: adjustVsInt(&VideoSynthSettings::asciiCols, static_cast<int>(dragOr(10.0f, 2.0f)), 20, 200, "columns", true); break;
+      case QuickAction::VsCrtDec: adjustVs(&VideoSynthSettings::crt, -dragOr(0.1f, 0.02f), 0.0, 1.0, "crt"); break;
+      case QuickAction::VsCrtInc: adjustVs(&VideoSynthSettings::crt, dragOr(0.1f, 0.02f), 0.0, 1.0, "crt"); break;
       case QuickAction::VsCharSetCycle:
         if (Cue* c = selectedTextModeCueMutable()) {
           // An explicit order rather than modulo arithmetic: sheet mode is
@@ -1045,10 +1045,10 @@
         }
         break;
       case QuickAction::VsAsciiWobbleDec:
-        adjustVs(&VideoSynthSettings::asciiWobble, -0.05, 0.0, 1.0, "wobble", true);
+        adjustVs(&VideoSynthSettings::asciiWobble, -dragOr(0.05f, 0.01f), 0.0, 1.0, "wobble", true);
         break;
       case QuickAction::VsAsciiWobbleInc:
-        adjustVs(&VideoSynthSettings::asciiWobble, 0.05, 0.0, 1.0, "wobble", true);
+        adjustVs(&VideoSynthSettings::asciiWobble, dragOr(0.05f, 0.01f), 0.0, 1.0, "wobble", true);
         break;
       case QuickAction::VsAsciiWobbleModeCycle:
         if (Cue* c = selectedTextModeCueMutable()) {
@@ -1108,10 +1108,10 @@
         pickAsciiFont();
         break;
       case QuickAction::VsAsciiChaosDec:
-        adjustVs(&VideoSynthSettings::asciiChaos, -0.05, 0.0, 1.0, "chaos", true);
+        adjustVs(&VideoSynthSettings::asciiChaos, -dragOr(0.05f, 0.01f), 0.0, 1.0, "chaos", true);
         break;
       case QuickAction::VsAsciiChaosInc:
-        adjustVs(&VideoSynthSettings::asciiChaos, 0.05, 0.0, 1.0, "chaos", true);
+        adjustVs(&VideoSynthSettings::asciiChaos, dragOr(0.05f, 0.01f), 0.0, 1.0, "chaos", true);
         break;
       case QuickAction::VsShuffleCycle:
         if (Cue* c = selectedTextModeCueMutable()) {
@@ -1126,28 +1126,28 @@
         }
         break;
       case QuickAction::VsZalgoUpDec:
-        adjustVs(&VideoSynthSettings::asciiZalgoUp, -0.05, 0.0, 1.0, "glitch up", true);
+        adjustVs(&VideoSynthSettings::asciiZalgoUp, -dragOr(0.05f, 0.01f), 0.0, 1.0, "glitch up", true);
         break;
       case QuickAction::VsZalgoUpInc:
-        adjustVs(&VideoSynthSettings::asciiZalgoUp, 0.05, 0.0, 1.0, "glitch up", true);
+        adjustVs(&VideoSynthSettings::asciiZalgoUp, dragOr(0.05f, 0.01f), 0.0, 1.0, "glitch up", true);
         break;
       case QuickAction::VsZalgoDownDec:
-        adjustVs(&VideoSynthSettings::asciiZalgoDown, -0.05, 0.0, 1.0, "glitch down", true);
+        adjustVs(&VideoSynthSettings::asciiZalgoDown, -dragOr(0.05f, 0.01f), 0.0, 1.0, "glitch down", true);
         break;
       case QuickAction::VsZalgoDownInc:
-        adjustVs(&VideoSynthSettings::asciiZalgoDown, 0.05, 0.0, 1.0, "glitch down", true);
+        adjustVs(&VideoSynthSettings::asciiZalgoDown, dragOr(0.05f, 0.01f), 0.0, 1.0, "glitch down", true);
         break;
       case QuickAction::VsZalgoMidDec:
-        adjustVs(&VideoSynthSettings::asciiZalgoMid, -0.02, 0.0, 1.0, "glitch through", true);
+        adjustVs(&VideoSynthSettings::asciiZalgoMid, -dragOr(0.02f, 0.004f), 0.0, 1.0, "glitch through", true);
         break;
       case QuickAction::VsZalgoMidInc:
-        adjustVs(&VideoSynthSettings::asciiZalgoMid, 0.02, 0.0, 1.0, "glitch through", true);
+        adjustVs(&VideoSynthSettings::asciiZalgoMid, dragOr(0.02f, 0.004f), 0.0, 1.0, "glitch through", true);
         break;
       case QuickAction::VsZalgoDriftDec:
-        adjustVs(&VideoSynthSettings::asciiZalgoDrift, -0.05, 0.0, 1.0, "glitch drift", true);
+        adjustVs(&VideoSynthSettings::asciiZalgoDrift, -dragOr(0.05f, 0.01f), 0.0, 1.0, "glitch drift", true);
         break;
       case QuickAction::VsZalgoDriftInc:
-        adjustVs(&VideoSynthSettings::asciiZalgoDrift, 0.05, 0.0, 1.0, "glitch drift", true);
+        adjustVs(&VideoSynthSettings::asciiZalgoDrift, dragOr(0.05f, 0.01f), 0.0, 1.0, "glitch drift", true);
         break;
       case QuickAction::VsZalgoReachDec:
       case QuickAction::VsZalgoReachInc:
@@ -1163,10 +1163,10 @@
       case QuickAction::VsAsciiGlyphsEdit: editAsciiGlyphs(); break;
       case QuickAction::VsAsciiPhrasesEdit: editAsciiPhrases(); break;
       case QuickAction::VsAsciiHoldDec:
-        adjustVs(&VideoSynthSettings::asciiPhraseHold, -0.5, 0.0, 60.0, "phrase hold", true);
+        adjustVs(&VideoSynthSettings::asciiPhraseHold, -dragOr(0.5f, 0.1f), 0.0, 60.0, "phrase hold", true);
         break;
       case QuickAction::VsAsciiHoldInc:
-        adjustVs(&VideoSynthSettings::asciiPhraseHold, 0.5, 0.0, 60.0, "phrase hold", true);
+        adjustVs(&VideoSynthSettings::asciiPhraseHold, dragOr(0.5f, 0.1f), 0.0, 60.0, "phrase hold", true);
         break;
       case QuickAction::VsSpriteSetPrev: cycleSpriteSet(-1); break;
       case QuickAction::VsSpriteSetNext: cycleSpriteSet(1); break;
@@ -1186,12 +1186,12 @@
           playUiSound(UiSoundEffect::Toggle);
         }
         break;
-      case QuickAction::VsJitterDec: adjustVs(&VideoSynthSettings::spriteJitter, -0.1, 0.0, 1.0, "jitter"); break;
-      case QuickAction::VsJitterInc: adjustVs(&VideoSynthSettings::spriteJitter, 0.1, 0.0, 1.0, "jitter"); break;
-      case QuickAction::VsChaosDec:  adjustVs(&VideoSynthSettings::spriteChaos, -0.1, 0.0, 1.0, "chaos"); break;
-      case QuickAction::VsChaosInc:  adjustVs(&VideoSynthSettings::spriteChaos, 0.1, 0.0, 1.0, "chaos"); break;
-      case QuickAction::VsFreeAngleDec: adjustVs(&VideoSynthSettings::spriteFreeAngle, -15.0, -720.0, 720.0, "spin"); break;
-      case QuickAction::VsFreeAngleInc: adjustVs(&VideoSynthSettings::spriteFreeAngle, 15.0, -720.0, 720.0, "spin"); break;
+      case QuickAction::VsJitterDec: adjustVs(&VideoSynthSettings::spriteJitter, -dragOr(0.1f, 0.02f), 0.0, 1.0, "jitter"); break;
+      case QuickAction::VsJitterInc: adjustVs(&VideoSynthSettings::spriteJitter, dragOr(0.1f, 0.02f), 0.0, 1.0, "jitter"); break;
+      case QuickAction::VsChaosDec:  adjustVs(&VideoSynthSettings::spriteChaos, -dragOr(0.1f, 0.02f), 0.0, 1.0, "chaos"); break;
+      case QuickAction::VsChaosInc:  adjustVs(&VideoSynthSettings::spriteChaos, dragOr(0.1f, 0.02f), 0.0, 1.0, "chaos"); break;
+      case QuickAction::VsFreeAngleDec: adjustVs(&VideoSynthSettings::spriteFreeAngle, -dragOr(15.0f, 3.0f), -720.0, 720.0, "spin"); break;
+      case QuickAction::VsFreeAngleInc: adjustVs(&VideoSynthSettings::spriteFreeAngle, dragOr(15.0f, 3.0f), -720.0, 720.0, "spin"); break;
       case QuickAction::VsSheetPick:  pickSpriteSheet(); break;
       case QuickAction::VsSheetClear:
         if (Cue* c = selectedVideoSynthCueMutable()) {
@@ -1278,14 +1278,14 @@
         break;
       case QuickAction::SynthRefDec:
         if (Cue* c = selectedToneCueMutable()) {
-          c->tone.synth.referenceHz = std::clamp(c->tone.synth.referenceHz - 1.0, 380.0, 480.0);
+          c->tone.synth.referenceHz = std::clamp(c->tone.synth.referenceHz - dragOr(1.0f, 0.2f), 380.0, 480.0);
           markProjectDirty();
           triggerToast("A = " + fmtFloat(c->tone.synth.referenceHz, 0) + " Hz");
         }
         break;
       case QuickAction::SynthRefInc:
         if (Cue* c = selectedToneCueMutable()) {
-          c->tone.synth.referenceHz = std::clamp(c->tone.synth.referenceHz + 1.0, 380.0, 480.0);
+          c->tone.synth.referenceHz = std::clamp(c->tone.synth.referenceHz + dragOr(1.0f, 0.2f), 380.0, 480.0);
           markProjectDirty();
           triggerToast("A = " + fmtFloat(c->tone.synth.referenceHz, 0) + " Hz");
         }
@@ -1308,10 +1308,10 @@
           playUiSound(UiSoundEffect::Toggle);
         }
         break;
-      case QuickAction::SynthAttackDec:  adjustSynthEnv(true, -0.01); break;
-      case QuickAction::SynthAttackInc:  adjustSynthEnv(true, 0.01); break;
-      case QuickAction::SynthReleaseDec: adjustSynthEnv(false, -0.05); break;
-      case QuickAction::SynthReleaseInc: adjustSynthEnv(false, 0.05); break;
+      case QuickAction::SynthAttackDec:  adjustSynthEnv(true, -dragOr(0.01f, 0.002f)); break;
+      case QuickAction::SynthAttackInc:  adjustSynthEnv(true, dragOr(0.01f, 0.002f)); break;
+      case QuickAction::SynthReleaseDec: adjustSynthEnv(false, -dragOr(0.05f, 0.01f)); break;
+      case QuickAction::SynthReleaseInc: adjustSynthEnv(false, dragOr(0.05f, 0.01f)); break;
       case QuickAction::ToneVisualToggle:
         if (Cue* c = selectedToneCueMutable()) {
           c->tone.visualEnabled = !c->tone.visualEnabled;
@@ -1321,8 +1321,8 @@
         }
         break;
       case QuickAction::TimerClearLogo:         clearTimerLogo(); break;
-      case QuickAction::TimerLogoSizeDec:       nudgeTimerLogoSize(-2); break;
-      case QuickAction::TimerLogoSizeInc:       nudgeTimerLogoSize(+2); break;
+      case QuickAction::TimerLogoSizeDec:       nudgeTimerLogoSize(-static_cast<int>(dragOr(2.0f, 1.0f))); break;
+      case QuickAction::TimerLogoSizeInc:       nudgeTimerLogoSize(static_cast<int>(dragOr(2.0f, 1.0f))); break;
       case QuickAction::CueBackdropPick:        openBackdropPicker(); break;
       case QuickAction::CueColourFillPick:      openColourFillPicker(); break;
       case QuickAction::TimerCycleColorNormal:
@@ -1342,10 +1342,10 @@
       case QuickAction::CueSectionMasterToggle:
         cueSectionMasterOpen_ = !cueSectionMasterOpen_;
         break;
-      case QuickAction::CuePreWaitDec:  nudgeSelectedWait(true, -0.5); break;
-      case QuickAction::CuePreWaitInc:  nudgeSelectedWait(true, +0.5); break;
-      case QuickAction::CuePostWaitDec: nudgeSelectedWait(false, -0.5); break;
-      case QuickAction::CuePostWaitInc: nudgeSelectedWait(false, +0.5); break;
+      case QuickAction::CuePreWaitDec:  nudgeSelectedWait(true, -dragOr(0.5f, 0.05f)); break;
+      case QuickAction::CuePreWaitInc:  nudgeSelectedWait(true, dragOr(0.5f, 0.05f)); break;
+      case QuickAction::CuePostWaitDec: nudgeSelectedWait(false, -dragOr(0.5f, 0.05f)); break;
+      case QuickAction::CuePostWaitInc: nudgeSelectedWait(false, dragOr(0.5f, 0.05f)); break;
       case QuickAction::CueContinueCycle: cycleSelectedContinueMode(); break;
       case QuickAction::CueStandbySet: setStandbyToSelected(); break;
       case QuickAction::CueArmToggle: toggleSelectedCueArmed(); break;
@@ -1373,10 +1373,10 @@
       case QuickAction::MidiFilePortCycle:
         cycleMidiPortForSelectedCue();
         break;
-      case QuickAction::FireIntensityDec: nudgeFireside(0, -1); break;
-      case QuickAction::FireIntensityInc: nudgeFireside(0, +1); break;
-      case QuickAction::FireSparksDec:    nudgeFireside(1, -1); break;
-      case QuickAction::FireSparksInc:    nudgeFireside(1, +1); break;
+      case QuickAction::FireIntensityDec: nudgeFireside(0, -dragOr(1.0f, 0.2f)); break;
+      case QuickAction::FireIntensityInc: nudgeFireside(0, +dragOr(1.0f, 0.2f)); break;
+      case QuickAction::FireSparksDec:    nudgeFireside(1, -dragOr(1.0f, 0.25f)); break;
+      case QuickAction::FireSparksInc:    nudgeFireside(1, +dragOr(1.0f, 0.25f)); break;
       case QuickAction::FireViewCycle:    nudgeFireside(2, +1); break;
 
       case QuickAction::LowerStyleCycle: {
@@ -1397,7 +1397,7 @@
         if (!cue || cue->kind != CueKind::LowerThird) {
           break;
         }
-        const double step = (action == QuickAction::LowerAnimInc) ? 0.05 : -0.05;
+        const double step = (action == QuickAction::LowerAnimInc) ? dragOr(0.05f, 0.01f) : -dragOr(0.05f, 0.01f);
         cue->lowerThirdAnimSeconds =
           std::clamp(cue->lowerThirdAnimSeconds + step, 0.0, 5.0);
         markProjectDirty();
@@ -1406,12 +1406,12 @@
       case QuickAction::TextEditBody:   editTextBody(); break;
       case QuickAction::TextAnimCycle:  cycleTextAnimation(); break;
       case QuickAction::TextAlignCycle: cycleTextAlign(); break;
-      case QuickAction::TextSizeDec:    nudgeTextField(0, -1); break;
-      case QuickAction::TextSizeInc:    nudgeTextField(0, +1); break;
-      case QuickAction::TextSpeedDec:   nudgeTextField(1, -1); break;
-      case QuickAction::TextSpeedInc:   nudgeTextField(1, +1); break;
-      case QuickAction::TextBgDec:      nudgeTextField(2, -1); break;
-      case QuickAction::TextBgInc:      nudgeTextField(2, +1); break;
+      case QuickAction::TextSizeDec:    nudgeTextField(0, -dragOr(1.0f, 0.2f)); break;
+      case QuickAction::TextSizeInc:    nudgeTextField(0, +dragOr(1.0f, 0.2f)); break;
+      case QuickAction::TextSpeedDec:   nudgeTextField(1, -dragOr(1.0f, 0.2f)); break;
+      case QuickAction::TextSpeedInc:   nudgeTextField(1, +dragOr(1.0f, 0.2f)); break;
+      case QuickAction::TextBgDec:      nudgeTextField(2, -dragOr(1.0f, 0.125f)); break;
+      case QuickAction::TextBgInc:      nudgeTextField(2, +dragOr(1.0f, 0.125f)); break;
       case QuickAction::CueSectionMatrixToggle:
         cueSectionMatrixOpen_ = !cueSectionMatrixOpen_;
         break;
@@ -1422,8 +1422,8 @@
         break;
       case QuickAction::DmxEditChannels: editDmxChannels(); break;
       case QuickAction::DmxEditHost:     editDmxHost(); break;
-      case QuickAction::DmxFadeDec:      nudgeDmxField(1, -1); break;
-      case QuickAction::DmxFadeInc:      nudgeDmxField(1, +1); break;
+      case QuickAction::DmxFadeDec:      nudgeDmxField(1, -dragOr(1.0f, 0.2f)); break;
+      case QuickAction::DmxFadeInc:      nudgeDmxField(1, +dragOr(1.0f, 0.2f)); break;
       case QuickAction::DmxUniverseDec:  nudgeDmxField(0, -1); break;
       case QuickAction::DmxUniverseInc:  nudgeDmxField(0, +1); break;
       case QuickAction::DmxFireNow:      fireSelectedDmxCue(); break;
@@ -1501,10 +1501,10 @@
         break;
       case QuickAction::FadeWhatCycle:  cycleFadeWhat(); break;
       case QuickAction::FadeCurveCycle: cycleFadeCurve(); break;
-      case QuickAction::FadeToDec:      nudgeFadeTo(-0.05); break;
-      case QuickAction::FadeToInc:      nudgeFadeTo(+0.05); break;
-      case QuickAction::FadeOverDec:    nudgeFadeOver(-0.5); break;
-      case QuickAction::FadeOverInc:    nudgeFadeOver(+0.5); break;
+      case QuickAction::FadeToDec:      nudgeFadeTo(-dragOr(0.05f, 0.01f)); break;
+      case QuickAction::FadeToInc:      nudgeFadeTo(dragOr(0.05f, 0.01f)); break;
+      case QuickAction::FadeOverDec:    nudgeFadeOver(-dragOr(0.5f, 0.05f)); break;
+      case QuickAction::FadeOverInc:    nudgeFadeOver(dragOr(0.5f, 0.05f)); break;
       case QuickAction::FadeDeckPrev:   stepFadeDeck(-1); break;
       case QuickAction::FadeDeckNext:   stepFadeDeck(+1); break;
       case QuickAction::FadeStopToggle: toggleFadeStopWhenDone(); break;
@@ -1577,12 +1577,12 @@
       case QuickAction::TimerNudgeDown:   timerNudge(-60.0); break;
       case QuickAction::TimerNudgeSecUp:   timerNudge(10.0); break;
       case QuickAction::TimerNudgeSecDown: timerNudge(-10.0); break;
-      case QuickAction::TimerDurDec:      adjustTimerField(&TimerSettings::durationSeconds, -300); break;
-      case QuickAction::TimerDurInc:      adjustTimerField(&TimerSettings::durationSeconds, 300); break;
-      case QuickAction::TimerAmberDec:    adjustTimerField(&TimerSettings::amberSeconds, -15); break;
-      case QuickAction::TimerAmberInc:    adjustTimerField(&TimerSettings::amberSeconds, 15); break;
-      case QuickAction::TimerRedDec:      adjustTimerField(&TimerSettings::redSeconds, -5); break;
-      case QuickAction::TimerRedInc:      adjustTimerField(&TimerSettings::redSeconds, 5); break;
+      case QuickAction::TimerDurDec:      adjustTimerField(&TimerSettings::durationSeconds, -static_cast<int>(dragOr(300.0f, 10.0f))); break;
+      case QuickAction::TimerDurInc:      adjustTimerField(&TimerSettings::durationSeconds, static_cast<int>(dragOr(300.0f, 10.0f))); break;
+      case QuickAction::TimerAmberDec:    adjustTimerField(&TimerSettings::amberSeconds, -static_cast<int>(dragOr(15.0f, 1.0f))); break;
+      case QuickAction::TimerAmberInc:    adjustTimerField(&TimerSettings::amberSeconds, static_cast<int>(dragOr(15.0f, 1.0f))); break;
+      case QuickAction::TimerRedDec:      adjustTimerField(&TimerSettings::redSeconds, -static_cast<int>(dragOr(5.0f, 1.0f))); break;
+      case QuickAction::TimerRedInc:      adjustTimerField(&TimerSettings::redSeconds, static_cast<int>(dragOr(5.0f, 1.0f))); break;
       case QuickAction::TimerCycleMode:   cycleTimerMode(); break;
       case QuickAction::TimerCycleFace:   cycleTimerFace(); break;
       case QuickAction::TimerPickFont:    pickTimerFont(); break;
@@ -1623,16 +1623,16 @@
         break;
       }
       case QuickAction::KeyTolDec:
-        adjustSelectedKeyTolerance(-5.0f);
+        adjustSelectedKeyTolerance(-dragOr(5.0f, 1.0f));
         break;
       case QuickAction::KeyTolInc:
-        adjustSelectedKeyTolerance(5.0f);
+        adjustSelectedKeyTolerance(dragOr(5.0f, 1.0f));
         break;
       case QuickAction::KeySoftDec:
-        adjustSelectedKeySoftness(-2.0f);
+        adjustSelectedKeySoftness(-dragOr(2.0f, 0.5f));
         break;
       case QuickAction::KeySoftInc:
-        adjustSelectedKeySoftness(2.0f);
+        adjustSelectedKeySoftness(dragOr(2.0f, 0.5f));
         break;
       case QuickAction::EditKeyColor:
         editSelectedKeyColor();
@@ -1641,28 +1641,28 @@
         armSelectedKeyColorPicker();
         break;
       case QuickAction::BrightnessDec:
-        adjustSelectedBrightness(-0.05f);
+        adjustSelectedBrightness(-dragOr(0.05f, 0.01f));
         break;
       case QuickAction::BrightnessInc:
-        adjustSelectedBrightness(0.05f);
+        adjustSelectedBrightness(dragOr(0.05f, 0.01f));
         break;
       case QuickAction::ContrastDec:
-        adjustSelectedContrast(-0.05f);
+        adjustSelectedContrast(-dragOr(0.05f, 0.01f));
         break;
       case QuickAction::ContrastInc:
-        adjustSelectedContrast(0.05f);
+        adjustSelectedContrast(dragOr(0.05f, 0.01f));
         break;
       case QuickAction::SaturationDec:
-        adjustSelectedSaturation(-0.05f);
+        adjustSelectedSaturation(-dragOr(0.05f, 0.01f));
         break;
       case QuickAction::SaturationInc:
-        adjustSelectedSaturation(0.05f);
+        adjustSelectedSaturation(dragOr(0.05f, 0.01f));
         break;
       case QuickAction::HueShiftDec:
-        adjustSelectedHueShift(-5.0f);
+        adjustSelectedHueShift(-dragOr(5.0f, 1.0f));
         break;
       case QuickAction::HueShiftInc:
-        adjustSelectedHueShift(5.0f);
+        adjustSelectedHueShift(dragOr(5.0f, 1.0f));
         break;
       case QuickAction::TogglePatternMotion:
         toggleSelectedPatternMotion();
@@ -1895,13 +1895,13 @@
       }
       case QuickAction::VolDec:
         if (MediaEngine* eng = focusedMediaEngine()) {
-          eng->setVolume(eng->volume() - 0.05f);
+          eng->setVolume(eng->volume() - dragOr(0.05f, 0.01f));
           triggerToast("volume " + std::to_string(static_cast<int>(std::round(eng->volume() * 100.0f))) + "%");
         }
         break;
       case QuickAction::VolInc:
         if (MediaEngine* eng = focusedMediaEngine()) {
-          eng->setVolume(eng->volume() + 0.05f);
+          eng->setVolume(eng->volume() + dragOr(0.05f, 0.01f));
           triggerToast("volume " + std::to_string(static_cast<int>(std::round(eng->volume() * 100.0f))) + "%");
         }
         break;

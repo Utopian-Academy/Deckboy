@@ -4677,6 +4677,67 @@
              "and the ones left off stay off");
     }
     {
+      // SMOOTH VALUES (James 2026-12-02): a DRAG moves a continuous number by
+      // a fine step; the - and + buttons keep theirs. Each action pressed
+      // once as a button and once as a drag step, on a video cue and a Sting.
+      App app;
+      app.showSplashOverlay_ = false;
+      app.showStartupDialog_ = false;
+      app.project_.decks = {Deck {}};
+      Cue v;
+      v.id = "smoke-smooth";
+      v.kind = CueKind::Video;
+      v.path = "smooth.mp4";
+      v.duration = 100.0;
+      v.width = 1920;
+      v.height = 1080;
+      v.hasAudio = true;
+      v.playbackSpeed = 1.0;
+      v.inPointSeconds = 10.0;
+      v.preWaitSeconds = 5.0;
+      Cue sting;
+      sting.id = "smoke-smooth-sting";
+      sting.kind = CueKind::Tone;
+      sting.tone.waveform = ToneWaveform::Sting;
+      sting.tone.stingPitchHz = 440.0;
+      app.project_.decks[0].cues = {v, sting};
+      struct Row { QuickAction inc; int cue; std::function<double(const Cue&)> read; const char* name; };
+      const Row rows[] = {
+        {QuickAction::BrightnessInc, 0, [](const Cue& c) { return double(c.brightness); }, "brightness"},
+        {QuickAction::ContrastInc, 0, [](const Cue& c) { return double(c.contrast); }, "contrast"},
+        {QuickAction::SaturationInc, 0, [](const Cue& c) { return double(c.saturation); }, "saturation"},
+        {QuickAction::HueShiftInc, 0, [](const Cue& c) { return double(c.hueShift); }, "hue"},
+        {QuickAction::CropLInc, 0, [](const Cue& c) { return double(c.cropLeft); }, "crop left"},
+        {QuickAction::SpeedInc, 0, [](const Cue& c) { return c.playbackSpeed; }, "speed"},
+        {QuickAction::InInc, 0, [](const Cue& c) { return c.inPointSeconds; }, "in point"},
+        {QuickAction::KeyTolInc, 0, [](const Cue& c) { return double(c.chromaKeyTolerance); }, "key tolerance"},
+        {QuickAction::CuePreWaitInc, 0, [](const Cue& c) { return c.preWaitSeconds; }, "pre-wait"},
+        {QuickAction::StingPitchInc, 1, [](const Cue& c) { return c.tone.stingPitchHz; }, "sting pitch"},
+        {QuickAction::StingLenInc, 1, [](const Cue& c) { return c.tone.stingSeconds; }, "sting length"},
+      };
+      for (const Row& r : rows) {
+        Deck& deck = app.project_.decks[0];
+        deck.selectedIndex = r.cue;
+        deck.selectedIndices = {r.cue};
+        const auto value = [&]() { return r.read(app.project_.decks[0].cues[static_cast<std::size_t>(r.cue)]); };
+        app.valueScrubEngaged_ = false;
+        double before = value();
+        app.dispatchQuickAction(r.inc, -1);
+        const double button = std::fabs(value() - before);
+        app.valueScrubEngaged_ = true;
+        before = value();
+        app.dispatchQuickAction(r.inc, -1);
+        const double drag = std::fabs(value() - before);
+        app.valueScrubEngaged_ = false;
+        expect(button > 0.0 && drag > 0.0 && drag < button * 0.5 && app.isFluidScrub(r.inc, -1),
+               std::string("a drag moves ") + r.name + " finely (button " + std::to_string(button) +
+               ", drag step " + std::to_string(drag) + ")");
+      }
+      expect(!app.isFluidScrub(QuickAction::LoopCountInc, -1) && !app.isFluidScrub(QuickAction::CueOutputInc, -1) &&
+               !app.isFluidScrub(QuickAction::MidiChannelInc, -1),
+             "counts and choices (loop count, output, MIDI channel) still step whole");
+    }
+    {
       // SPIN (James 2026-12-04): an oscillator on an ANGLE wraps round, so a
       // saw at full depth turns it for ever. Sampled finely across several
       // cycles from an off-centre setting, no step may be bigger than the
