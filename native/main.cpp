@@ -11797,6 +11797,11 @@ class App {
   std::mutex waveformMutex_;
   // Subtitle track cache (path → parsed SRT)
   std::map<std::string, deckboy::core::SubtitleTrack> subtitleCache_;
+  // Tracks being read on a worker (TAKE starts one; the update loop moves a
+  // finished one into subtitleCache_). Reading a file's OWN subtitles means
+  // ffmpeg reading the whole file: 7-15 s for a 1.4 GB episode on a spinning
+  // disk, and it used to happen on the main thread at TAKE, freezing the desk.
+  std::map<std::string, std::future<deckboy::core::SubtitleTrack>> subtitleFutures_;
   // Settings modal
   bool settingsOpen_ = false;
   int settingsTab_ = 0; // 0=System 1=Audio 2=Network 3=Video Outputs 4=About 5=Encoder 6=Control

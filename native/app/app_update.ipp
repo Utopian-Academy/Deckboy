@@ -715,6 +715,17 @@
         } else ++it;
       }
     }
+    // Subtitle tracks read on a worker (takeSelected): into the cache when done.
+    for (auto it = subtitleFutures_.begin(); it != subtitleFutures_.end(); ) {
+      if (it->second.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+        try {
+          subtitleCache_[it->first] = it->second.get();
+        } catch (...) {
+          subtitleCache_[it->first] = deckboy::core::SubtitleTrack {};   // unreadable: none, and no retry
+        }
+        it = subtitleFutures_.erase(it);
+      } else ++it;
+    }
     // Clear VU samples when focused deck is not playing (prevents meter sticking)
     {
       const MediaEngine* engine = mediaEngineForDeck(project_.focusedDeckIndex);

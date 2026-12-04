@@ -5802,8 +5802,12 @@
     // Load subtitle track if the cue has one
     if (cue.subtitleEnabled && (!cue.subtitlePath.empty() || !cue.subtitleStreamId.empty())) {
       std::string subtitleKey = cue.subtitlePath.empty() ? (cue.path + "::" + cue.subtitleStreamId) : cue.subtitlePath;
-      if (subtitleCache_.find(subtitleKey) == subtitleCache_.end()) {
-        subtitleCache_[subtitleKey] = loadSubtitleTrack(cue);
+      // On a worker: the cue starts now and its subtitles appear when they
+      // have been read (subtitleFutures_, polled in the update loop).
+      if (subtitleCache_.find(subtitleKey) == subtitleCache_.end() &&
+          subtitleFutures_.find(subtitleKey) == subtitleFutures_.end()) {
+        subtitleFutures_[subtitleKey] = std::async(std::launch::async,
+          [copy = cue]() { return loadSubtitleTrack(copy); });
       }
     }
     if (cue.kind == CueKind::Browser) {
