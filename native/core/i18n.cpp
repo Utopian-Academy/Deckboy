@@ -7,6 +7,8 @@
 #include "i18n.hpp"
 
 #include <algorithm>
+#include <functional>
+#include <unordered_set>
 #include <cstdlib>
 #include <cctype>
 #include <fstream>
@@ -368,8 +370,11 @@ std::vector<LanguageInfo> availableLanguages(const fs::path& dataDir) {
   return out;
 }
 
+void forgetCypherWords();   // below, with translate()
+
 bool setLanguage(const std::string& code, const fs::path& dataDir, std::string& error) {
   error.clear();
+  forgetCypherWords();       // what one cypher wrote means nothing to the next
   const std::string want = trim(code).empty() ? std::string("en") : trim(code);
 
   // Whatever we end up choosing, the face question is answered here, once.
@@ -747,9 +752,78 @@ void addLines(const std::string& code, const std::vector<std::pair<std::string, 
   }
 }
 
+// A CYPHER RUNS ONCE. The desk often translates a word and then hands the
+// whole label to a draw helper, which translates it again ("VOLUME" -> then
+// "<that> 100%"). For a language that second pass finds nothing and changes
+// nothing; for a cypher it runs again, and Backwards or ROT13 twice is plain
+// English (James 2026-12-05: "Volume" and the source names did not display
+// backwards). So the words a cypher writes are remembered, and a string that
+// already holds one of them is left as it is.
+std::mutex gCypherWordsMutex;
+std::unordered_set<std::string> gCypherWords;
+
+void forEachWord(const std::string& s, const std::function<void(const std::string&)>& fn) {
+  std::size_t i = 0;
+  while (i < s.size()) {
+    while (i < s.size() && s[i] == ' ') ++i;
+    std::size_t j = i;
+    while (j < s.size() && s[j] != ' ') ++j;
+    if (j > i) fn(s.substr(i, j - i));
+    i = j;
+  }
+}
+bool wordHasLetter(const std::string& w) {
+  for (unsigned char c : w) if (std::isalpha(c) || c >= 0x80 || c == '.' || c == '-') return true;
+  return false;
+}
+
+void forgetCypherWords() {
+  std::lock_guard<std::mutex> lock(gCypherWordsMutex);
+  gCypherWords.clear();
+}
+
+std::string cypherOnceLocked(const std::string& source);
+
+// Column by column: the desk joins a label and a name with two spaces
+// ("Pattern  <name>"), and only the part that has not been cyphered yet
+// should be.
+std::string cypherOnce(const std::string& source) {
+  std::lock_guard<std::mutex> lock(gCypherWordsMutex);
+  if (source.find("  ") == std::string::npos) return cypherOnceLocked(source);
+  std::string out;
+  std::size_t at = 0;
+  while (at <= source.size()) {
+    const std::size_t gap = source.find("  ", at);
+    const std::size_t end = gap == std::string::npos ? source.size() : gap;
+    out += cypherOnceLocked(source.substr(at, end - at));
+    if (gap == std::string::npos) break;
+    std::size_t next = gap;
+    while (next < source.size() && source[next] == ' ') ++next;
+    out += source.substr(gap, next - gap);
+    at = next;
+  }
+  return out;
+}
+
+std::string cypherOnceLocked(const std::string& source) {
+  bool already = false;
+  forEachWord(source, [&](const std::string& w) {
+    if (!already && w.size() >= 2 && gCypherWords.count(w)) already = true;
+  });
+  if (already) return source;
+  std::string out = applyCypher(gCypher, source);
+  if (gCypherWords.size() > 60000) gCypherWords.clear();
+  forEachWord(out, [&](const std::string& w) {
+    // A word the cypher left unchanged (a number, a palindrome) is not
+    // evidence of a second pass, so it is not remembered.
+    if (w.size() >= 2 && wordHasLetter(w) && source.find(w) == std::string::npos) gCypherWords.insert(w);
+  });
+  return out;
+}
+
 std::string translate(const std::string& source) {
   if (gCypher != 0) {
-    return applyCypher(gCypher, source);
+    return cypherOnce(source);
   }
   if (!gActive || source.empty()) {
     return source;

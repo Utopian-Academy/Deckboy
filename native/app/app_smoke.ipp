@@ -1443,12 +1443,22 @@
       // An involution is the only honest test for this: apply it twice and you
       // are back where you started, which is indistinguishable from it never
       // having run. That is the bug, so that is the check.
+      //
+      // Since 2026-12-05 the cypher itself runs once: a string that already
+      // holds words it wrote is left alone ("VOLUME" and the source names
+      // drew forwards under Backwards, because the desk translates a word and
+      // then the label it is part of).
       deckboy::core::i18n::setLanguage("cy-rot13", noData, err);
-      expect(deckboy::core::i18n::translate(deckboy::core::i18n::translate("NEW")) == "NEW",
-             "cypher: rot13 twice is the identity -- so the draw path must apply it once");
+      expect(deckboy::core::i18n::translate(deckboy::core::i18n::translate("NEW")) == "ARJ",
+             "cypher: rot13 asked twice still says it once");
       deckboy::core::i18n::setLanguage("cy-morse", noData, err);
-      expect(deckboy::core::i18n::translate(deckboy::core::i18n::translate("NEW")) != "-. . .--",
-             "cypher: morse twice is not morse once");
+      const std::string morseOnce = deckboy::core::i18n::translate("NEW");
+      expect(deckboy::core::i18n::translate(morseOnce) == morseOnce, "cypher: morse asked twice is morse once");
+      deckboy::core::i18n::setLanguage("cy-mirror", noData, err);
+      expect(deckboy::core::i18n::translate(deckboy::core::i18n::translate("VOLUME") + " 100%") == "EMULOV 100%",
+             "cypher: Backwards keeps VOLUME backwards when the label is translated again");
+      expect(deckboy::core::i18n::translate(deckboy::core::i18n::translate("Pattern") + "  Surf") == "nrettaP  fruS",
+             "cypher: and cyphers the name in the column next to a word it already wrote");
 
       // A NAME AND ITS QUALIFIER. Menus write "Full White (motion)"; with no
       // line for the whole, each half is translated on its own. Against the

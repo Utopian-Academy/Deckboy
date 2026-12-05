@@ -9396,9 +9396,13 @@
     // here or through drawCenteredTextSafe below, so the interface is
     // localised in two places instead of thirteen hundred. English is a
     // pass-through with an early-out, so the default costs one bool test.
-    const std::string& text =
-      (!localise || deckboy::core::i18n::passthrough()) ? textIn
-                                                        : (localisedScratch_ = shownText(textIn));
+    // A NAME under a CYPHER is cyphered too: a real language leaves the show's
+    // own names alone (localise=false), but "the whole desk backwards" is the
+    // cypher's joke, and a cue list left forwards broke it (James 2026-12-05).
+    // drawCenteredTextSafe keeps its escape hatch: the way back to English.
+    const bool asIs = deckboy::core::i18n::passthrough() ||
+                      (!localise && !deckboy::core::i18n::activeIsCypher());
+    const std::string& text = asIs ? textIn : (localisedScratch_ = shownText(textIn));
     SDL_Rect safe = safeTextRect(rect);
     if (safe.w <= 0 || safe.h <= 0) {
       return;

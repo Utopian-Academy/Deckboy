@@ -583,8 +583,11 @@ class Text {
 
   // A NAME, drawn as it was typed: a cue, a show, a playlist, an address.
   // Through the translator "My Clip" came out as "Dir Clip" in German.
-  void drawName(TTF_Font* font, const std::string& s, Ink c, const SDL_FRect& box, bool centre = false) {
-    if (!font || s.empty()) return;
+  void drawName(TTF_Font* font, const std::string& sIn, Ink c, const SDL_FRect& box, bool centre = false) {
+    if (!font || sIn.empty()) return;
+    // Under a CYPHER a name is cyphered too, as on the desk (the cypher runs
+    // once, so text draw() already cyphered is left as it is).
+    const std::string s = deckboy::core::i18n::activeIsCypher() ? deckboy::core::i18n::translate(sIn) : sIn;
     const std::string fitted = fit(font, s, box.w);
     Entry& e = entry(font, fitted, c);
     if (!e.tex) return;
