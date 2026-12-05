@@ -5057,3 +5057,40 @@ Speed must be between 0.0001 and 10	Greitis turi būti tarp 0.0001 ir 10
 Preview output is unavailable or used by program	Peržiūros išvestis nepasiekiama arba naudojama PROGRAM
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: tikėtasi PREVIEW arba PROGRAM ir veiksmo
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT arba THEATRE)
+VOL	GARS.
+muted	nutildyta
+stills	stop kadrai
+booting	paleidžiama
+charged	įkrauta
+goodbye	viso gero
+nominal	normalu
+sound on	garsas įj.
+seek {1}s	peršokti {1}s
+speed x{1}	greitis x{1}
+volume {1}	garsumas {1}
+1 cue ({1})	1 ženklas ({1})
+end of list	sąrašo pabaiga
+removed {1}	pašalinta: {1}
+A-B loop off	A-B kartojimas išj.
+re-contained	vėl sulaikyta
+sound to {1}	garsas į {1}
+cue {1} loops	ženklas {1} kartojamas
+(nothing live)	(niekas negroja)
+(unsaved list)	(neišsaugotas sąrašas)
+default device	numatytasis įrenginys
+flux capacitor	srauto kondensatorius
+status bar off	būsenos juosta išj.
+end of the list	sąrašo pabaiga
+moved up to {1}	perkelta aukštyn į {1}
+cut between cues	kirpti tarp ženklų
+no sound devices	nėra garso įrenginių
+moved down to {1}	perkelta žemyn į {1}
+could not save {1}	nepavyko išsaugoti {1}
+cue {1} plays next	ženklas {1} gros kitas
+cue {1} plays once	ženklas {1} gros vieną kartą
+none, picture only	nėra, tik vaizdas
+gremlin containment	gremlinų sulaikymas
+nothing matches {1}	niekas neatitinka {1}
+already the last cue	tai jau paskutinis ženklas
+cannot open {1}: {2}	nepavyksta atidaryti {1}: {2}
+nothing matches here	čia niekas neatitinka

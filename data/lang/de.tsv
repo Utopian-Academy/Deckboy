@@ -5915,3 +5915,40 @@ Speed must be between 0.0001 and 10	Tempo muss zwischen 0.0001 und 10 liegen
 Preview output is unavailable or used by program	Vorschau-Ausgang nicht verfügbar oder von PROGRAM belegt
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: PREVIEW oder PROGRAM und eine Aktion erwartet
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (KLASSISCH, BEDIENER, SCHAUSTÜCK, ABLAUFPLAN, PROFI-PLAYER, CLIPRASTER, CUESTAPEL, KONSOLE, KOMPAKT oder THEATER)
+VOL	LAUTST.
+muted	stumm
+stills	Standbilder
+booting	startet
+charged	geladen
+goodbye	tschüss
+nominal	normal
+sound on	Klang ein
+seek {1}s	springen {1} s
+speed x{1}	Tempo x{1}
+volume {1}	Lautstärke {1}
+1 cue ({1})	1 Cue ({1})
+end of list	Ende der Liste
+removed {1}	{1} entfernt
+A-B loop off	A-B-Schleife aus
+re-contained	wieder eingedämmt
+sound to {1}	Klang an {1}
+cue {1} loops	Cue {1} in Schleife
+(nothing live)	(nichts live)
+(unsaved list)	(ungespeicherte Liste)
+default device	Standardgerät
+flux capacitor	Fluxkompensator
+status bar off	Statusbalken aus
+end of the list	Ende der Liste
+moved up to {1}	nach oben auf {1} verschoben
+cut between cues	Schnitt zwischen Cues
+no sound devices	keine Audiogeräte
+moved down to {1}	nach unten auf {1} verschoben
+could not save {1}	{1} konnte nicht gesichert werden
+cue {1} plays next	Cue {1} spielt als nächster
+cue {1} plays once	Cue {1} spielt einmal
+none, picture only	keine, nur Bild
+gremlin containment	Gremlin-Eindämmung
+nothing matches {1}	nichts passt zu {1}
+already the last cue	schon der letzte Cue
+cannot open {1}: {2}	{1} kann nicht geöffnet werden: {2}
+nothing matches here	hier passt nichts

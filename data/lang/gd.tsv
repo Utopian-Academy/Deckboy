@@ -5955,3 +5955,39 @@ Speed must be between 0.0001 and 10	Feumaidh an luaths a bhith eadar 0.0001 agus
 Preview output is unavailable or used by program	Chan eil às-chur ro-sheallaidh ri fhaighinn no tha PROGRAM ga chleachdadh
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: tha dùil ri PREVIEW no PROGRAM agus gnìomh
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASAIGEACH, OBRAICHE, TAISBEANADH, CLÀR-RUITH, CLUICHEADAIR PRO, GRIODA CHLIOPAICHEAN, CRUACH CUE, CONSAIL, DLÙTH no TAIGH-CLUICHE)
+VOL	FUAIM
+muted	balbh
+stills	dealbhan socair
+booting	a' tòiseachadh
+charged	luchdaichte
+goodbye	mar sin leat
+nominal	àbhaisteach
+sound on	fuaim air
+seek {1}s	leum gu {1}s
+speed x{1}	luaths x{1}
+volume {1}	fuaim {1}
+end of list	deireadh an liosta
+removed {1}	chaidh {1} a thoirt air falbh
+A-B loop off	lùb A-B dheth
+re-contained	air a chumail a-rithist
+sound to {1}	fuaim gu {1}
+cue {1} loops	lùbaidh cue {1}
+(nothing live)	(dad beò)
+(unsaved list)	(liosta gun sàbhaladh)
+default device	uidheam bun-roghainn
+flux capacitor	toillear-sruth
+status bar off	bàr na staide dheth
+end of the list	deireadh an liosta
+moved up to {1}	air a ghluasad suas gu {1}
+cut between cues	gearradh eadar na cues
+no sound devices	gun innealan fuaim
+moved down to {1}	air a ghluasad sìos gu {1}
+could not save {1}	cha b' urrainn {1} a shàbhaladh
+cue {1} plays next	cluichidh cue {1} às dèidh seo
+cue {1} plays once	cluichidh cue {1} aon turas
+none, picture only	chan eil gin, dealbh a-mhàin
+gremlin containment	cumail nan gremlins
+nothing matches {1}	chan eil dad a' freagairt ri {1}
+already the last cue	is e seo an cue mu dheireadh mu thràth
+cannot open {1}: {2}	cha ghabh {1} fhosgladh: {2}
+nothing matches here	chan eil dad a' freagairt an seo

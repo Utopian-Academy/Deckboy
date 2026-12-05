@@ -5921,3 +5921,37 @@ Speed must be between 0.0001 and 10	La velocidad debe estar entre 0.0001 y 10
 Preview output is unavailable or used by program	La salida de vista previa no está disponible o la usa PROGRAM
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: se espera PREVIEW o PROGRAM y una acción
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLÁSICO, OPERADOR, VITRINA, ESCALETA, REPRODUCTOR PRO, CUADRÍCULA DE CLIPS, PILA DE CUES, CONSOLA, COMPACTO o TEATRO)
+muted	silenciado
+stills	imágenes fijas
+booting	arrancando
+charged	cargado
+goodbye	adiós
+sound on	sonido activado
+seek {1}s	ir a {1}s
+speed x{1}	velocidad x{1}
+volume {1}	volumen {1}
+end of list	fin de la lista
+removed {1}	eliminado {1}
+A-B loop off	bucle A-B apagado
+re-contained	contenido de nuevo
+sound to {1}	sonido a {1}
+cue {1} loops	el cue {1} va en bucle
+(nothing live)	(nada en vivo)
+(unsaved list)	(lista sin guardar)
+default device	dispositivo predeterminado
+flux capacitor	condensador de flujo
+status bar off	barra de estado apagada
+end of the list	fin de la lista
+moved up to {1}	subido a {1}
+cut between cues	corte entre cues
+no sound devices	sin dispositivos de sonido
+moved down to {1}	bajado a {1}
+could not save {1}	no se pudo guardar {1}
+cue {1} plays next	el cue {1} toca después
+cue {1} plays once	el cue {1} toca una vez
+none, picture only	ninguno, solo imagen
+gremlin containment	contención de gremlins
+nothing matches {1}	nada coincide con {1}
+already the last cue	ya es el último cue
+cannot open {1}: {2}	no se puede abrir {1}: {2}
+nothing matches here	aquí no coincide nada

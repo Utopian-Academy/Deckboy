@@ -5955,3 +5955,39 @@ Speed must be between 0.0001 and 10	Hraði verður að vera milli 0.0001 og 10
 Preview output is unavailable or used by program	Forsýnarúttak er ótiltækt eða í notkun af PROGRAM
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: vænst er PREVIEW eða PROGRAM og aðgerðar
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT eða THEATRE)
+VOL	STYRKUR
+muted	þaggað
+stills	kyrrmyndir
+booting	ræsir
+charged	hlaðið
+goodbye	bless
+nominal	eðlilegt
+sound on	hljóð á
+seek {1}s	fara á {1}s
+speed x{1}	hraði x{1}
+volume {1}	hljóðstyrkur {1}
+end of list	endir listans
+removed {1}	fjarlægði {1}
+A-B loop off	A-B lykkja af
+re-contained	aftur í haldi
+sound to {1}	hljóð til {1}
+cue {1} loops	cue {1} fer í lykkju
+(nothing live)	(ekkert í beinni)
+(unsaved list)	(óvistaður listi)
+default device	sjálfgefið tæki
+flux capacitor	flæðiþéttir
+status bar off	stöðustika af
+end of the list	endir listans
+moved up to {1}	fært upp í {1}
+cut between cues	klippa milli cue
+no sound devices	engin hljóðtæki
+moved down to {1}	fært niður í {1}
+could not save {1}	ekki tókst að vista {1}
+cue {1} plays next	cue {1} spilar næst
+cue {1} plays once	cue {1} spilar einu sinni
+none, picture only	ekkert, aðeins mynd
+gremlin containment	gremlin-innilokun
+nothing matches {1}	ekkert passar við {1}
+already the last cue	þegar síðasta cue
+cannot open {1}: {2}	getur ekki opnað {1}: {2}
+nothing matches here	ekkert passar hér

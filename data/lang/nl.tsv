@@ -5885,3 +5885,37 @@ Speed must be between 0.0001 and 10	Snelheid moet tussen 0.0001 en 10 liggen
 Preview output is unavailable or used by program	Voorbeelduitgang niet beschikbaar of in gebruik door program
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: PREVIEW of PROGRAM en een actie verwacht
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT of THEATRE)
+muted	gedempt
+stills	stilbeelden
+booting	opstarten
+charged	opgeladen
+goodbye	tot ziens
+nominal	normaal
+sound on	geluid aan
+seek {1}s	spoelen {1}s
+speed x{1}	snelheid x{1}
+end of list	einde lijst
+removed {1}	{1} verwijderd
+A-B loop off	A-B-lus uit
+re-contained	weer ingesloten
+sound to {1}	geluid naar {1}
+cue {1} loops	cue {1} in lus
+(nothing live)	(niets live)
+(unsaved list)	(niet-opgeslagen lijst)
+default device	standaardapparaat
+flux capacitor	fluxcondensator
+status bar off	statusbalk uit
+end of the list	einde van de lijst
+moved up to {1}	omhoog naar {1}
+cut between cues	snede tussen cues
+no sound devices	geen geluidsapparaten
+moved down to {1}	omlaag naar {1}
+could not save {1}	kon {1} niet opslaan
+cue {1} plays next	cue {1} speelt hierna
+cue {1} plays once	cue {1} speelt eenmaal
+none, picture only	geen, alleen beeld
+gremlin containment	gremlinopsluiting
+nothing matches {1}	niets past bij {1}
+already the last cue	al de laatste cue
+cannot open {1}: {2}	kan {1} niet openen: {2}
+nothing matches here	niets past hier

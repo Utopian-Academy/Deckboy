@@ -5897,3 +5897,39 @@ Speed must be between 0.0001 and 10	Hastigheden skal være mellem 0.0001 og 10
 Preview output is unavailable or used by program	Udgang til forhåndsvisning er utilgængelig eller bruges af PROGRAM
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: forventede PREVIEW eller PROGRAM og en handling
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (KLASSISK, OPERATØR, FREMVISNING, KØREPLAN, PRO-AFSPILLER, KLIPGITTER, CUESTAK, KONSOL, KOMPAKT eller TEATER)
+VOL	LYDST.
+muted	lydløs
+stills	stillbilleder
+booting	starter
+charged	opladet
+goodbye	farvel
+nominal	normal
+sound on	lyd til
+seek {1}s	spol {1} s
+speed x{1}	hastighed x{1}
+volume {1}	lydstyrke {1}
+end of list	slut på listen
+removed {1}	{1} fjernet
+A-B loop off	A-B-løkke fra
+re-contained	genindfanget
+sound to {1}	lyd til {1}
+cue {1} loops	cue {1} kører i løkke
+(nothing live)	(intet direkte)
+(unsaved list)	(ikke-gemt liste)
+default device	standardenhed
+flux capacitor	fluxkondensator
+status bar off	statusbjælke fra
+end of the list	slut på listen
+moved up to {1}	flyttet op til {1}
+cut between cues	klip mellem cues
+no sound devices	ingen lydenheder
+moved down to {1}	flyttet ned til {1}
+could not save {1}	kunne ikke gemme {1}
+cue {1} plays next	cue {1} spiller som næste
+cue {1} plays once	cue {1} spiller én gang
+none, picture only	ingen, kun billede
+gremlin containment	gremlin-indeslutning
+nothing matches {1}	intet matcher {1}
+already the last cue	allerede sidste cue
+cannot open {1}: {2}	kan ikke åbne {1}: {2}
+nothing matches here	intet matcher her

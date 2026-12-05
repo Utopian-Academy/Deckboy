@@ -18,6 +18,7 @@
 
 #pragma once
 
+#include <functional>
 #include <algorithm>
 #include <chrono>
 #include <cstdarg>
@@ -278,20 +279,26 @@ class Hud {
 
   bool fancy() const { return fancy_; }
 
+  // THE LANGUAGE (James 2026-12-02): every word the panel prints goes through
+  // here. Mini sets it (Mini::say): the chosen language, or English in a
+  // right-to-left one, which most terminals cannot join or order.
+  std::function<std::string(const char*)> tr = [](const char* s) { return std::string(s); };
+
   // A boot sequence in the desk's voice: real values, a little nonsense, gone
   // in under a second. Plain mode prints the real values only.
   void boot(const std::vector<std::pair<std::string, std::string>>& facts) {
     if (!fancy_) {
-      for (const auto& f : facts) line(f.first + ": " + f.second);
+      for (const auto& f : facts) line(tr(f.first.c_str()) + ": " + f.second);
       return;
     }
-    std::printf("\n  %s%s%s %sDECKBOY MINI%s %s%s booting%s\n", ink::kBright, glyph::kLogo, ink::kReset,
-                kTitleInk, ink::kReset, ink::kDim, glyph::kNext, ink::kReset);
+    std::printf("\n  %s%s%s %sDECKBOY MINI%s %s%s %s%s\n", ink::kBright, glyph::kLogo, ink::kReset,
+                kTitleInk, ink::kReset, ink::kDim, glyph::kNext, tr("booting").c_str(), ink::kReset);
     std::vector<std::pair<std::string, std::string>> lines = facts;
-    lines.insert(lines.begin() + std::min<std::size_t>(lines.size(), 2), {"flux capacitor", "charged"});
-    lines.push_back({"gremlin containment", containment_.count() ? "re-contained" : "nominal"});
-    for (const auto& [label, value] : lines) {
-      std::string dots(std::max<int>(3, 22 - static_cast<int>(label.size())), '.');
+    lines.insert(lines.begin() + std::min<std::size_t>(lines.size(), 2), {"flux capacitor", tr("charged")});
+    lines.push_back({"gremlin containment", tr(containment_.count() ? "re-contained" : "nominal")});
+    for (auto [label, value] : lines) {
+      label = tr(label.c_str());
+      std::string dots(static_cast<std::size_t>(std::max(3, 22 - columns(label))), '.');
       std::printf("  %s%s%s %s %s%s%s %s%s%s\n", ink::kDim, glyph::kLog, ink::kReset, label.c_str(), ink::kDeep,
                   dots.c_str(), ink::kReset, ink::kMid, value.c_str(), ink::kReset);
       std::fflush(stdout);
@@ -417,25 +424,46 @@ class Hud {
 
   // Visible width of a UTF-8 string: count every byte that does not continue a
   // character. Every glyph here is one column wide.
+  // HOW WIDE A CHARACTER IS IN A TERMINAL: Chinese, Japanese and Korean
+  // take two columns, a combining mark none, everything else one. Counted as
+  // one each, a translated row pushed the box's right edge out.
+  static int charColumns(std::uint32_t cp) {
+    if ((cp >= 0x0300 && cp <= 0x036F) || (cp >= 0x1AB0 && cp <= 0x1AFF) || (cp >= 0x20D0 && cp <= 0x20FF) ||
+        (cp >= 0xFE20 && cp <= 0xFE2F) || cp == 0x200B || cp == 0x200C || cp == 0x200D) return 0;
+    if ((cp >= 0x1100 && cp <= 0x115F) || (cp >= 0x2E80 && cp <= 0xA4CF) || (cp >= 0xAC00 && cp <= 0xD7A3) ||
+        (cp >= 0xF900 && cp <= 0xFAFF) || (cp >= 0xFE30 && cp <= 0xFE4F) || (cp >= 0xFF00 && cp <= 0xFF60) ||
+        (cp >= 0xFFE0 && cp <= 0xFFE6) || (cp >= 0x1F300 && cp <= 0x1FAFF) || (cp >= 0x20000 && cp <= 0x3FFFD)) return 2;
+    return 1;
+  }
+  // The next character of s from byte i: its code point, and i moved past it.
+  static std::uint32_t nextChar(const std::string& s, std::size_t& i) {
+    const unsigned char c = static_cast<unsigned char>(s[i++]);
+    if (c < 0x80) return c;
+    const int more = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : c >= 0xC0 ? 1 : 0;
+    std::uint32_t cp = c & (more == 3 ? 0x07 : more == 2 ? 0x0F : 0x1F);
+    for (int k = 0; k < more && i < s.size() && (static_cast<unsigned char>(s[i]) & 0xC0) == 0x80; ++k)
+      cp = (cp << 6) | (static_cast<unsigned char>(s[i++]) & 0x3F);
+    return cp;
+  }
   static int columns(const std::string& s) {
     int n = 0;
-    for (unsigned char c : s) n += (c & 0xC0) != 0x80;
+    for (std::size_t i = 0; i < s.size();) n += charColumns(nextChar(s, i));
     return n;
   }
 
   static std::string fit(const std::string& s, int width) {
-    if (columns(s) <= width) return s + std::string(static_cast<std::size_t>(width - columns(s)), ' ');
+    const int have = columns(s);
+    if (have <= width) return s + std::string(static_cast<std::size_t>(width - have), ' ');
     std::string out;
     int n = 0;
-    for (std::size_t i = 0; i < s.size() && n < width - 1; ++i) {
-      out += s[i];
-      if ((static_cast<unsigned char>(s[i]) & 0xC0) != 0x80) {
-        // copy the rest of this character's bytes before counting the next
-        while (i + 1 < s.size() && (static_cast<unsigned char>(s[i + 1]) & 0xC0) == 0x80) out += s[++i];
-        ++n;
-      }
+    for (std::size_t i = 0; i < s.size();) {
+      const std::size_t start = i;
+      const int w = charColumns(nextChar(s, i));
+      if (n + w > width - 1) break;
+      out.append(s, start, i - start);
+      n += w;
     }
-    return out + "~";
+    return out + "~" + std::string(static_cast<std::size_t>(std::max(0, width - 1 - n)), ' ');
   }
 
   static std::string clock(double seconds) {
@@ -465,7 +493,7 @@ class Hud {
 
     // Header
     std::string title = std::string("DECKBOY MINI ");
-    std::string tail = " " + (s.listName.empty() ? std::string("(unsaved list)") : fit(s.listName, 24)) +
+    std::string tail = " " + (s.listName.empty() ? tr("(unsaved list)") : fit(s.listName, 24)) +
                        (s.listDirty ? "*" : "") + "  v" + s.version;
     int dots = kInner + 2 - columns(title) - columns(tail) - 4;
     emit("\x1b[2K  %s%s%s %s%s%s%s%s%s%s%s\n", ink::kBright, glyph::kLogo, ink::kReset, kTitleInk,
@@ -479,9 +507,9 @@ class Hud {
     // Transport
     const char* icon = s.status == "Playing" ? glyph::kPlay : s.status == "Paused" ? glyph::kPause : glyph::kStop;
     const char* tone = s.status == "Playing" ? ink::kBright : s.status == "Paused" ? ink::kMid : ink::kDim;
-    std::string state = s.blackout ? "BLACKOUT" : s.status == "Playing" ? "PLAYING" : s.status == "Paused" ? "PAUSED" : "STOPPED";
-    std::string cue = s.cue > 0 ? "CUE " + std::to_string(s.cue) + "/" + std::to_string(s.cueCount) : "CUE -/" + std::to_string(s.cueCount);
-    std::string name = fit(s.cue > 0 ? s.cueName : std::string("(nothing live)"), kInner - 28);
+    std::string state = tr(s.blackout ? "BLACKOUT" : s.status == "Playing" ? "PLAYING" : s.status == "Paused" ? "PAUSED" : "STOPPED");
+    std::string cue = tr("CUE") + " " + (s.cue > 0 ? std::to_string(s.cue) : std::string("-")) + "/" + std::to_string(s.cueCount);
+    std::string name = fit(s.cue > 0 ? s.cueName : tr("(nothing live)"), kInner - 28);
     std::string a = std::string(s.blackout ? ink::kWarn : tone) + icon + " " + fit(state, 9) + ink::kReset + " " +
                     fit(cue, 11) + " " + kTitleInk + name + ink::kReset;
     row(a, 2 + 9 + 1 + 11 + 1 + columns(name));
@@ -504,9 +532,10 @@ class Hud {
     // after. A numbered cue, or what the running order will do instead.
     {
       const std::string what = s.next > 0 ? std::to_string(s.next) + "  " + s.nextName
-                               : !s.nextName.empty() ? s.nextName : std::string("end of the list");
-      const std::string shown = fit(what, kInner - 2 - 5);
-      row(std::string(ink::kDim) + "NEXT " + ink::kReset + shown, 5 + columns(shown));
+                               : !s.nextName.empty() ? s.nextName : tr("end of the list");
+      const std::string label = tr("NEXT") + " ";
+      const std::string shown = fit(what, kInner - 2 - columns(label));
+      row(std::string(ink::kDim) + label + ink::kReset + shown, columns(label) + columns(shown));
     }
 
     // The cue list around the selection, or the key reference. Always six
@@ -547,7 +576,7 @@ class Hud {
     };
     for (int i = 0; i < kListRows; ++i) {
       if (s.help) {
-        const std::string text = kHelp[std::clamp(s.helpPage, 0, 4)][i];
+        const std::string text = fit(tr(kHelp[std::clamp(s.helpPage, 0, 4)][i]), kInner - 2);
         row(std::string(ink::kMid) + text + ink::kReset, columns(text));
       } else if (i < static_cast<int>(s.rows.size())) {
         const HudState::Row& r = s.rows[static_cast<std::size_t>(i)];

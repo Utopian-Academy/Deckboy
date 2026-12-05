@@ -5977,3 +5977,40 @@ Speed must be between 0.0001 and 10	سرعت باید بین 0.0001 و 10 باش
 Preview output is unavailable or used by program	خروجی پیش‌نمایش در دسترس نیست یا PROGRAM از آن استفاده می‌کند
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: PREVIEW یا PROGRAM و یک کنش لازم است
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (کلاسیک، اپراتور، ویترین، ترتیب اجرا، پخش‌کنندهٔ حرفه‌ای، شبکهٔ کلیپ، پشتهٔ کیو، کنسول، فشرده یا تئاتر)
+VOL	صدا
+muted	بی‌صدا
+stills	تصاویر ثابت
+booting	در حال راه‌اندازی
+charged	شارژ شد
+goodbye	خداحافظ
+nominal	عادی
+sound on	صدا روشن
+seek {1}s	پرش به {1} ثانیه
+speed x{1}	سرعت x{1}
+volume {1}	صدا {1}
+1 cue ({1})	۱ کیو ({1})
+end of list	پایان فهرست
+removed {1}	{1} حذف شد
+A-B loop off	حلقه A-B خاموش
+re-contained	دوباره مهار شد
+sound to {1}	صدا به {1}
+cue {1} loops	کیو {1} حلقه می‌شود
+(nothing live)	(هیچ‌چیز زنده نیست)
+(unsaved list)	(فهرست ذخیره‌نشده)
+default device	دستگاه پیش‌فرض
+flux capacitor	خازن شار
+status bar off	نوار وضعیت خاموش
+end of the list	پایان فهرست
+moved up to {1}	به {1} بالا رفت
+cut between cues	برش بین کیوها
+no sound devices	دستگاه صوتی نیست
+moved down to {1}	به {1} پایین رفت
+could not save {1}	{1} ذخیره نشد
+cue {1} plays next	کیو {1} بعد از این می‌نوازد
+cue {1} plays once	کیو {1} یک بار می‌نوازد
+none, picture only	هیچ‌کدام، فقط تصویر
+gremlin containment	مهار گرملین‌ها
+nothing matches {1}	هیچ‌چیز با {1} مطابقت ندارد
+already the last cue	این از قبل آخرین کیو است
+cannot open {1}: {2}	باز کردن {1} ممکن نیست: {2}
+nothing matches here	اینجا چیزی مطابقت ندارد

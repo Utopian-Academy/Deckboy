@@ -511,7 +511,56 @@ SPOKEN_LISTS = [
     ("native/core/loading_quips.hpp", r"kPocketLoadingQuips\[\]\s*=\s*\{"),
     ("native/app/app_rat_dad.ipp", r"kJokes\s*=\s*\{"),
     ("native/app/app_rat_dad.ipp", r"kTales\s*=\s*\{"),
+    # Mini's key reference, five pages of six lines (mini_hud.hpp kHelp).
+    ("native/mini/mini_hud.hpp", r"kHelp\[\d+\]\[\d+\]\s*=\s*\{"),
 ]
+
+
+# MINI (James 2026-12-02: Mini speaks the computer's language). Mini has no
+# draw helpers: every line it says goes through say("...") in mini_main.cpp or
+# the panel's tr("...") in mini_hud.hpp, a whole sentence with {1} {2} for
+# its values. The literals inside those calls -- both sides of a ?: included
+# -- and the labels its boot sequence passes in.
+MINI_SOURCES = ("native/mini/mini_main.cpp", "native/mini/mini_hud.hpp")
+MINI_CALL = re.compile(r"\b(?:say|tr)\(")
+MINI_LABELS = ("flux capacitor", "gremlin containment", "cartridge", "output", "sound", "link")
+
+
+def mini_strings():
+    found = {}
+    for rel in MINI_SOURCES:
+        path = os.path.join(ROOT, rel)
+        if not os.path.exists(path):
+            continue
+        text = strip_comments(open(path, encoding="utf-8").read())
+        for m in MINI_CALL.finditer(text):
+            # The first argument: up to the comma or the closing bracket at depth 0.
+            depth, i, in_str = 0, m.end(), False
+            while i < len(text):
+                c = text[i]
+                if in_str:
+                    if c == "\\":
+                        i += 2
+                        continue
+                    if c == '"':
+                        in_str = False
+                elif c == '"':
+                    in_str = True
+                elif c in "([{":
+                    depth += 1
+                elif c in ")]}":
+                    if depth == 0:
+                        break
+                    depth -= 1
+                elif c == "," and depth == 0:
+                    break
+                i += 1
+            for lit in LITERAL.finditer(text[m.end():i]):
+                if lit.group(1).strip() and is_prose(lit.group(1)):
+                    found.setdefault(lit.group(1), rel)
+    for label in MINI_LABELS:
+        found.setdefault(label, MINI_SOURCES[1])
+    return found
 
 
 def spoken_strings():
@@ -534,7 +583,7 @@ def spoken_strings():
 def variable_strings():
     """Every string that reaches the screen through a variable, not a draw call."""
     found = {}
-    for part in (table_strings(), error_strings(), spec_strings(), shader_strings(), spoken_strings()):
+    for part in (table_strings(), error_strings(), spec_strings(), shader_strings(), spoken_strings(), mini_strings()):
         for s, where in part.items():
             found.setdefault(s, where)
     return found

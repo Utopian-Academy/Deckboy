@@ -5975,3 +5975,40 @@ Speed must be between 0.0001 and 10	يجب أن تكون السرعة بين 0.0
 Preview output is unavailable or used by program	خرج المعاينة غير متاح أو يستخدمه PROGRAM
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: المتوقع PREVIEW أو PROGRAM وإجراء
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (كلاسيكي، المشغّل، واجهة العرض، جدول الفقرات، المشغّل الاحترافي، شبكة المقاطع، مكدس الكيو، وحدة التحكم، مضغوط أو مسرح)
+VOL	الصوت
+muted	مكتوم
+stills	صور ثابتة
+booting	جارٍ الإقلاع
+charged	مشحون
+goodbye	وداعًا
+nominal	طبيعي
+sound on	الصوت تشغيل
+seek {1}s	انتقال {1} ث
+speed x{1}	السرعة x{1}
+volume {1}	الصوت {1}
+1 cue ({1})	كيو واحد ({1})
+end of list	نهاية القائمة
+removed {1}	أُزيل {1}
+A-B loop off	تكرار A-B إيقاف
+re-contained	أُعيد احتواؤه
+sound to {1}	الصوت إلى {1}
+cue {1} loops	الكيو {1} يتكرر
+(nothing live)	(لا شيء مباشر)
+(unsaved list)	(قائمة غير محفوظة)
+default device	الجهاز الافتراضي
+flux capacitor	مكثف التدفق
+status bar off	شريط الحالة إيقاف
+end of the list	نهاية القائمة
+moved up to {1}	نُقل لأعلى إلى {1}
+cut between cues	قطع بين كيو وآخر
+no sound devices	لا أجهزة صوت
+moved down to {1}	نُقل لأسفل إلى {1}
+could not save {1}	تعذّر حفظ {1}
+cue {1} plays next	الكيو {1} يعزف تاليًا
+cue {1} plays once	الكيو {1} يعزف مرة واحدة
+none, picture only	لا شيء، صورة فقط
+gremlin containment	احتواء الغريملين
+nothing matches {1}	لا شيء يطابق {1}
+already the last cue	هذا هو الكيو الأخير بالفعل
+cannot open {1}: {2}	تعذّر فتح {1}: {2}
+nothing matches here	لا شيء يطابق هنا

@@ -5945,3 +5945,39 @@ Speed must be between 0.0001 and 10	Arured ilaq ad yili gar 0.0001 d 10
 Preview output is unavailable or used by program	Tuffɣa n teskant ulac-itt neɣ tettwaseqdec sɣur PROGRAM
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: yettwaṛǧa PREVIEW neɣ PROGRAM d tigawt
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT neɣ THEATRE)
+VOL	ASAWAL
+muted	imesli yensa
+stills	tugniwin ur nmuttu ara
+booting	asenker
+charged	yeččur
+goodbye	ar timlilit
+nominal	yelha
+sound on	imesli yermed
+seek {1}s	ddu ɣer {1}s
+speed x{1}	arured x{1}
+volume {1}	asawal {1}
+1 cue ({1})	1 n cue ({1})
+end of list	taggara n tebdart
+removed {1}	yettwakkes {1}
+A-B loop off	tineḍt A-B yensa
+re-contained	yettwaḥbes daɣen
+sound to {1}	imesli ɣer {1}
+cue {1} loops	cue {1} s tineḍt
+(nothing live)	(ulac ayen yellan s tidet)
+(unsaved list)	(tabdart ur yettwaskelsen ara)
+default device	ibenk amezwer
+status bar off	afeggag n waddad yensa
+end of the list	taggara n tebdart
+moved up to {1}	yettwasmutti s afella ɣer {1}
+cut between cues	gzem gar cue
+no sound devices	ulac ibenkan n yimesli
+moved down to {1}	yettwasmutti s adda ɣer {1}
+could not save {1}	ur yezmir ara ad yeskles {1}
+cue {1} plays next	cue {1} d win i d-iteddun
+cue {1} plays once	cue {1} yettwaurar tikkelt
+none, picture only	ulac, tugna kan
+gremlin containment	aḥbas n gremlin
+nothing matches {1}	ulac ayen yemṣadan d {1}
+already the last cue	d cue aneggaru yakan
+cannot open {1}: {2}	ulamek ad ldiɣ {1}: {2}
+nothing matches here	ulac ayen yemṣadan da

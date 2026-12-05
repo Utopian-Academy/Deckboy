@@ -93,6 +93,7 @@ const char* kUsage =
   "  --plain        plain log lines instead of the status panel\n"
   "  --overlay      start with the status bar shown on the output (H toggles it)\n"
   "  --watch DIR    add new files that arrive in DIR, once each has finished copying\n"
+  "  --language L   the language, e.g. es, de, ja. Default: the computer's own\n"
   "  --version      print the version and exit\n"
   "\n"
   "Keys, in this terminal or the output window:\n"
@@ -156,6 +157,7 @@ struct Options {
   bool plain = false;
   bool overlay = false;
   std::string follow;
+  std::string language;           // --language: empty = the computer's own
   fs::path watch;                 // --watch: empty is off
   std::vector<fs::path> inputs;
 };
@@ -196,6 +198,7 @@ Options parseArgs(int argc, char** argv) {
     else if (a == "--remote") o.remote = true;
     else if (a == "--plain") o.plain = true;
     else if (a == "--overlay") o.overlay = true;
+    else if (a == "--language") o.language = need(i, "--language");
     else if (a == "--watch") {
       // Checked here, like every other option: a kiosk whose drop folder is
       // misspelt should stop, not sit watching nothing.
@@ -482,9 +485,9 @@ class Mini {
     }
     hud_.begin(opt_.plain, deckboy::core::Paths::stateDir());
     hud_.boot(bootFacts());
-    if (keys_.begin()) hud_.log("keys live in this terminal  (? for help)");
+    if (keys_.begin()) hud_.log(say("keys live in this terminal  (? for help)"));
     if (cues_.empty() && opt_.watch.empty()) {
-      hud_.log("nothing to play yet: drop files on the output window, or press A and type a path");
+      hud_.log(say("nothing to play yet: drop files on the output window, or press A and type a path"));
     }
     if (!opt_.watch.empty()) setWatch(opt_.watch.string());
     take(0, !opt_.paused);
@@ -517,7 +520,7 @@ class Mini {
       hud_.frame(hudState());
     }
     keys_.end();
-    hud_.log("goodbye");
+    hud_.log(say("goodbye"));
     hud_.frame(hudState());
     hud_.end();
     shutdown();
@@ -525,6 +528,48 @@ class Mini {
   }
 
  private:
+  // ── Language (James 2026-12-02) ──
+  //
+  // The computer's own language unless --language (or LANGUAGE on the remote)
+  // says another. Mini ships only the catalogue lines it draws (cut when the
+  // package is built), in data/lang beside its fonts. A language Mini has no
+  // catalogue for stays English, and says so.
+  // A RIGHT-TO-LEFT language keeps the TERMINAL in English: most terminals
+  // cannot join or order Arabic letters, so they come out broken. The
+  // picture output draws it properly (say() vs translated()).
+  std::string languageCode_ = "en";
+  bool terminalEnglish_ = false;
+
+  bool applyLanguage(const std::string& wanted) {
+    const std::string code = wanted.empty() ? deckboyPreferredLanguageCode() : wanted;
+    std::string error;
+    if (code == "en" || !deckboy::core::i18n::setLanguage(code, deckboy::core::Paths::dataDir(), error)) {
+      deckboy::core::i18n::setLanguage("en", deckboy::core::Paths::dataDir(), error);
+      languageCode_ = "en";
+      terminalEnglish_ = false;
+      return code == "en";
+    }
+    languageCode_ = code;
+    terminalEnglish_ = deckboy::core::i18n::activeIsRtl();
+    return true;
+  }
+
+  // A line for the TERMINAL: the template translated (English in a
+  // right-to-left language), then its values put in.
+  std::string say(const char* tmpl, const std::vector<std::string>& args = {}) const {
+    if (terminalEnglish_) {
+      std::string out = tmpl;
+      for (std::size_t i = 0; i < args.size(); ++i) {
+        const std::string slot = "{" + std::to_string(i + 1) + "}";
+        for (std::size_t at = out.find(slot); at != std::string::npos; at = out.find(slot, at + args[i].size())) {
+          out.replace(at, slot.size(), args[i]);
+        }
+      }
+      return out;
+    }
+    return deckboy::core::i18n::format(tmpl, args);
+  }
+
   bool open() {
     // The desk's two load-bearing hints. Without the first a fullscreen output
     // minimises when focus moves; without the second the in-process decoder
@@ -539,9 +584,11 @@ class Mini {
       return false;
     }
     TTF_Init();
+    applyLanguage(opt_.language);
+    hud_.tr = [this](const char* text) { return say(text); };
     // Subtitles in any script: the faces this machine has for what Liberation
     // cannot draw, CJK ordered by the computer's own languages.
-    deckboy::render::shaping::setFallbackChain(deckboy::render::scriptFallbacks("en"));
+    deckboy::render::shaping::setFallbackChain(deckboy::render::scriptFallbacks(languageCode_));
 
     int count = 0;
     SDL_DisplayID* displays = SDL_GetDisplays(&count);
@@ -626,6 +673,12 @@ class Mini {
       deckboy::render::shaping::forgetFace(subFont_);
       TTF_CloseFont(subFont_);
     }
+    dropBarTexts();
+    if (barFont_) {
+      deckboy::render::shaping::forgetFace(barFont_);
+      TTF_CloseFont(barFont_);
+      barFont_ = nullptr;
+    }
     for (Client& c : clients_) closeSocket(c.socket);
     if (listen_ != kInvalidSocket) closeSocket(listen_);
     engine_.reset();
@@ -674,7 +727,7 @@ class Mini {
     // G: the engine's own crossfade, the same one the desk uses.
     engine_->loadCue(&cues_[index], autoplay, glideSeconds_,
                      glideSeconds_ > 0.0 ? TransitionStyle::Crossfade : TransitionStyle::Cut);
-    hud_.log("take " + std::to_string(index + 1) + "/" + std::to_string(cues_.size()) + "  " + cues_[index].name);
+    hud_.log(say("take {1}/{2}  {3}", {std::to_string(index + 1), std::to_string(cues_.size()), cues_[index].name}));
   }
 
   void stop() {
@@ -713,8 +766,8 @@ class Mini {
       engine_->finalizeReachedEnd(opt_.hold);
       atEnd_ = opt_.hold;
       if (!opt_.hold) stop();
-      hud_.log(opt_.hold ? "ended after that cue, as asked: holding the last frame"
-                         : "ended after that cue, as asked");
+      hud_.log(say(opt_.hold ? "ended after that cue, as asked: holding the last frame"
+                             : "ended after that cue, as asked"));
       return;
     }
     // N: the queue, in the order it was made.
@@ -740,7 +793,7 @@ class Mini {
     engine_->finalizeReachedEnd(opt_.hold);
     atEnd_ = opt_.hold;
     if (!opt_.hold) stop();
-    hud_.log(opt_.hold ? "end of list, holding the last frame" : "end of list");
+    hud_.log(say(opt_.hold ? "end of list, holding the last frame" : "end of list"));
   }
 
   // Indices into the list held anywhere else follow the cues when the list
@@ -762,23 +815,23 @@ class Mini {
     auto at = std::find(queue_.begin(), queue_.end(), i);
     if (at != queue_.end()) {
       queue_.erase(at);
-      hud_.log("cue " + std::to_string(i + 1) + " off the queue");
+      hud_.log(say("cue {1} off the queue", {std::to_string(i + 1)}));
     } else {
       queue_.push_back(i);
-      hud_.log("cue " + std::to_string(i + 1) + " plays next" +
-               (queue_.size() > 1 ? " (" + std::to_string(queue_.size()) + " queued)" : std::string()));
+      hud_.log(queue_.size() > 1 ? say("cue {1} plays next ({2} queued)", {std::to_string(i + 1), std::to_string(queue_.size())})
+                                 : say("cue {1} plays next", {std::to_string(i + 1)}));
     }
   }
 
   void setShuffle(bool on) {
     shuffle_ = on;
     if (on) refillShuffle(); else shuffleBag_.clear();
-    hud_.log(on ? "shuffle on: every cue once before any repeats" : "shuffle off");
+    hud_.log(say(on ? "shuffle on: every cue once before any repeats" : "shuffle off"));
   }
 
   void setEndAfter(bool on) {
     endAfter_ = on;
-    hud_.log(on ? "stops when this cue ends" : "carries on after this cue");
+    hud_.log(say(on ? "stops when this cue ends" : "carries on after this cue"));
   }
 
   void cycleGlide() {
@@ -787,8 +840,8 @@ class Mini {
     while (i < 4 && kSteps[i] <= glideSeconds_ + 1e-6) ++i;
     glideSeconds_ = kSteps[i % 4];
     char secs[16];
-    std::snprintf(secs, sizeof(secs), "%.1f s", glideSeconds_);
-    hud_.log(glideSeconds_ > 0.0 ? std::string("crossfade ") + secs + " between cues" : "cut between cues");
+    std::snprintf(secs, sizeof(secs), "%.1f", glideSeconds_);
+    hud_.log(glideSeconds_ > 0.0 ? say("crossfade {1} s between cues", {secs}) : say("cut between cues"));
   }
 
   void go() {
@@ -833,7 +886,7 @@ class Mini {
     dropIndex(queue_, i);
     dropIndex(shuffleBag_, i);
     if (selected_ >= static_cast<int>(cues_.size())) selected_ = std::max(0, static_cast<int>(cues_.size()) - 1);
-    hud_.log("removed " + name);
+    hud_.log(say("removed {1}", {name}));
     markDirty();
     return true;
   }
@@ -843,7 +896,7 @@ class Mini {
     cues_[static_cast<std::size_t>(i)].loop = on;
     // The cue on air plays a copy; give it the change now, not at the next take.
     if (i == active_) engine_->syncActiveCueSnapshot(cues_[static_cast<std::size_t>(i)]);
-    hud_.log(std::string("cue ") + std::to_string(i + 1) + (on ? " loops" : " plays once"));
+    hud_.log(say(on ? "cue {1} loops" : "cue {1} plays once", {std::to_string(i + 1)}));
     markDirty();
   }
 
@@ -860,12 +913,12 @@ class Mini {
     if (file.extension().empty()) file += ".m3u8";
     if (isPlsPath(file)) file.replace_extension(".m3u8");   // never M3U content in a .pls
     if (!writePlaylist(file, cues_)) {
-      hud_.log("could not save " + file.string());
+      hud_.log(say("could not save {1}", {file.string()}));
       return false;
     }
     listFile_ = fs::absolute(file);
     listDirty_ = false;
-    hud_.log("saved " + std::to_string(cues_.size()) + " cues to " + file.filename().string());
+    hud_.log(say("saved {1} cues to {2}", {std::to_string(cues_.size()), file.filename().string()}));
     return true;
   }
 
@@ -873,7 +926,7 @@ class Mini {
     std::vector<Cue> fresh = cuesForWithPlaylists({file}, opt_.stillSeconds, nextId_,
                                                   [this](const std::string& t) { hud_.log(t); });
     if (fresh.empty()) {
-      hud_.log("nothing playable in " + file.string());
+      hud_.log(say("nothing playable in {1}", {file.string()}));
       return false;
     }
     stop();
@@ -888,7 +941,7 @@ class Mini {
       listFile_.replace_extension(".m3u8");   // W saves beside the .pls, never over it
       listDirty_ = true;
     }
-    hud_.log("opened " + file.filename().string() + ", " + std::to_string(cues_.size()) + " cues");
+    hud_.log(say("opened {1}, {2} cues", {file.filename().string(), std::to_string(cues_.size())}));
     return true;
   }
 
@@ -899,7 +952,7 @@ class Mini {
   void setMuted(bool on) {
     muted_ = on;
     applyVolume();
-    hud_.log(on ? "muted" : "sound on");
+    hud_.log(say(on ? "muted" : "sound on"));
   }
 
   // Speed carries to every cue, as in mpv. The engine sets a cue's speed when
@@ -907,8 +960,8 @@ class Mini {
   void setSpeed(double v) {
     speed_ = std::clamp(std::round(v * 100.0) / 100.0, 0.25, 4.0);
     char buf[32];
-    std::snprintf(buf, sizeof(buf), "speed x%.2f", speed_);
-    hud_.log(buf);
+    std::snprintf(buf, sizeof(buf), "%.2f", speed_);
+    hud_.log(say("speed x{1}", {buf}));
     if (active_ < 0) return;
     Cue& c = cues_[static_cast<std::size_t>(active_)];
     if (std::abs(c.playbackSpeed - speed_) < 1e-6) return;
@@ -934,14 +987,14 @@ class Mini {
     const double now = engine_->position();
     if (abA_ < 0.0) {
       abA_ = now;
-      hud_.log("A-B: A at " + clock(abA_) + "  (K again sets B)");
+      hud_.log(say("A-B: A at {1}  (K again sets B)", {clock(abA_)}));
     } else if (abB_ < 0.0 && now > abA_) {
       abB_ = now;
-      hud_.log("A-B loop " + clock(abA_) + " - " + clock(abB_) + "  (K clears)");
+      hud_.log(say("A-B loop {1} - {2}  (K clears)", {clock(abA_), clock(abB_)}));
       engine_->seek(abA_);
     } else {
       abA_ = abB_ = -1.0;
-      hud_.log("A-B loop off");
+      hud_.log(say("A-B loop off"));
     }
   }
 
@@ -996,8 +1049,9 @@ class Mini {
     }
     if (!subTracks_.empty() && subsWanted_) subIndex_ = 0;
     if (!subTracks_.empty()) {
-      hud_.log("subtitles: " + subTracks_.front().first +
-               (subTracks_.size() > 1 ? " (+" + std::to_string(subTracks_.size() - 1) + " more, J cycles)" : ""));
+      hud_.log(subTracks_.size() > 1
+                 ? say("subtitles: {1} (+{2} more, J cycles)", {subTracks_.front().first, std::to_string(subTracks_.size() - 1)})
+                 : say("subtitles: {1}", {subTracks_.front().first}));
     }
   }
 
@@ -1007,7 +1061,7 @@ class Mini {
     if (active_ < 0) return;
     Cue& c = cues_[static_cast<std::size_t>(active_)];
     if (c.audioTrackCount <= 1) {
-      hud_.log(c.audioTrackCount == 1 ? "this file has one sound track" : "this file has no sound track");
+      hud_.log(say(c.audioTrackCount == 1 ? "this file has one sound track" : "this file has no sound track"));
       return;
     }
     setAudioTrack((c.audioTrack + 1) % c.audioTrackCount);
@@ -1021,7 +1075,7 @@ class Mini {
     c.audioTrack = track;
     engine_->loadCue(&c, playing);
     if (at > 0.0) engine_->seek(at);
-    hud_.log("sound track " + std::to_string(track + 1) + " of " + std::to_string(std::max(1, c.audioTrackCount)));
+    hud_.log(say("sound track {1} of {2}", {std::to_string(track + 1), std::to_string(std::max(1, c.audioTrackCount))}));
   }
 
   void collectEmbeddedSubtitles() {
@@ -1036,15 +1090,16 @@ class Mini {
     const bool hadNone = subTracks_.empty();
     for (auto& t : found) subTracks_.push_back(std::move(t));
     if (hadNone && subsWanted_) subIndex_ = 0;
-    hud_.log(std::to_string(found.size()) + " subtitle track(s) in the file" + (subTracks_.size() > 1 ? ", J cycles" : ""));
+    hud_.log(say(subTracks_.size() > 1 ? "{1} subtitle track(s) in the file, J cycles" : "{1} subtitle track(s) in the file",
+                 {std::to_string(found.size())}));
   }
 
   // J: through the tracks, then off -- mpv's j and v in one key.
   void cycleSubtitles() {
-    if (subTracks_.empty()) { hud_.log("no subtitles beside this file"); return; }
+    if (subTracks_.empty()) { hud_.log(say("no subtitles beside this file")); return; }
     subIndex_ = subIndex_ + 1 >= static_cast<int>(subTracks_.size()) ? -1 : subIndex_ + 1;
     subsWanted_ = subIndex_ >= 0;
-    hud_.log(subIndex_ < 0 ? "subtitles off" : "subtitles: " + subTracks_[static_cast<std::size_t>(subIndex_)].first);
+    hud_.log(subIndex_ < 0 ? say("subtitles off") : say("subtitles: {1}", {subTracks_[static_cast<std::size_t>(subIndex_)].first}));
   }
 
   // Drawn over the picture, low and centred, white with a black edge so it
@@ -1149,14 +1204,14 @@ class Mini {
     SDL_SyncWindow(window_);
     if (wasFullscreen) setFullscreen(true);
     opt_.display = n;
-    hud_.log("output on display " + displayLine(n, id));
+    hud_.log(say("output on display {1}", {displayLine(n, id)}));
     return true;
   }
 
   void setOutputOn(bool on) {
     outputOn_ = on;
     if (on) SDL_ShowWindow(window_); else SDL_HideWindow(window_);
-    hud_.log(on ? "output on" : "output off (sound carries on)");
+    hud_.log(say(on ? "output on" : "output off (sound carries on)"));
   }
 
   std::vector<std::pair<SDL_AudioDeviceID, std::string>> soundDevices() const {
@@ -1181,7 +1236,7 @@ class Mini {
     spec.channels = kAudioChannels;
     SDL_AudioStream* fresh = SDL_OpenAudioDeviceStream(id, &spec, nullptr, nullptr);
     if (!fresh) {
-      hud_.log("cannot open " + name + ": " + SDL_GetError());
+      hud_.log(say("cannot open {1}: {2}", {name, SDL_GetError()}));
       return false;
     }
     const double at = active_ >= 0 ? engine_->position() : 0.0;
@@ -1198,13 +1253,13 @@ class Mini {
       if (at > 0.0) engine_->seek(at);
     }
     soundName_ = name;
-    hud_.log("sound to " + name);
+    hud_.log(say("sound to {1}", {name}));
     return true;
   }
 
   void nextSoundDevice() {
     const auto devices = soundDevices();
-    if (devices.empty()) { hud_.log("no sound devices"); return; }
+    if (devices.empty()) { hud_.log(say("no sound devices")); return; }
     std::size_t at = 0;
     for (std::size_t i = 0; i < devices.size(); ++i) {
       if (devices[i].second == soundName_) at = (i + 1) % devices.size();
@@ -1302,14 +1357,14 @@ class Mini {
       const char* n = SDL_GetJoystickName(pad.joy);
       pad.name = n ? n : "joystick";
     }
-    hud_.log("controller connected: " + pad.name);
+    hud_.log(say("controller connected: {1}", {pad.name}));
     pads_[id] = pad;
   }
 
   void padRemoved(SDL_JoystickID id) {
     auto it = pads_.find(id);
     if (it == pads_.end()) return;
-    hud_.log("controller gone: " + it->second.name);
+    hud_.log(say("controller gone: {1}", {it->second.name}));
     if (it->second.pad) SDL_CloseGamepad(it->second.pad);
     if (it->second.joy) SDL_CloseJoystick(it->second.joy);
     pads_.erase(it);
@@ -1565,7 +1620,7 @@ class Mini {
           selected_ = i;
           take(i);
         } else {
-          hud_.log("no cue matches \"" + jumpText_ + "\"");
+          hud_.log(say("no cue matches \"{1}\"", {jumpText_}));
         }
         return;
       case Key::Up: jumpPick_ = std::max(0, jumpPick_ - 1); return;
@@ -1597,7 +1652,7 @@ class Mini {
           const int n = std::atoi(number_.c_str());
           number_.clear();
           if (validIndex(n - 1)) take(n - 1);
-          else hud_.log("no cue " + std::to_string(n) + " (" + std::to_string(cues_.size()) + " cues)");
+          else hud_.log(say("no cue {1} ({2} cues)", {std::to_string(n), std::to_string(cues_.size())}));
         } else {
           take(selected_);
         }
@@ -1613,7 +1668,7 @@ class Mini {
         const int from = active_ >= 0 ? active_ : selected_;
         const int to = from + (key.kind == Key::Right ? 1 : -1);
         if (validIndex(to)) take(to);
-        else hud_.log(key.kind == Key::Right ? "already the last cue" : "already the first cue");
+        else hud_.log(say(key.kind == Key::Right ? "already the last cue" : "already the first cue"));
         return;
       }
       case Key::Tab: overlay_ = !overlay_; return;
@@ -1628,11 +1683,11 @@ class Mini {
     if (key.ch == 'W') {
       if (!watchDir_.empty()) setWatch(watch_.watching() ? std::string() : watchDir_);
       else if (fromTerminal) openCommand("WATCH ");
-      else hud_.log("no folder to watch yet: Shift+W in the terminal, or --watch");
+      else hud_.log(say("no folder to watch yet: Shift+W in the terminal, or --watch"));
       return;
     }
     if (!fromTerminal && key.ch != 0 && std::strchr("rtwoa:/", std::tolower(static_cast<unsigned char>(key.ch)))) {
-      hud_.log("that key opens a prompt: use the terminal Mini runs in");
+      hud_.log(say("that key opens a prompt: use the terminal Mini runs in"));
       return;
     }
     // CASE MATTERS FOR ONE KEY: Shift+L loops the selected cue, l the list.
@@ -1643,10 +1698,10 @@ class Mini {
     switch (std::tolower(static_cast<unsigned char>(key.ch))) {
       // -- editing the list (the terminal: it needs typing) --
       case '<':
-        if (moveCue(selected_, selected_ - 1)) hud_.log("moved up to " + std::to_string(selected_ + 1));
+        if (moveCue(selected_, selected_ - 1)) hud_.log(say("moved up to {1}", {std::to_string(selected_ + 1)}));
         break;
       case '>':
-        if (moveCue(selected_, selected_ + 1)) hud_.log("moved down to " + std::to_string(selected_ + 1));
+        if (moveCue(selected_, selected_ + 1)) hud_.log(say("moved down to {1}", {std::to_string(selected_ + 1)}));
         break;
       // -- what mpv does --
       case ',': frameStep(-1); break;   // a frame back, paused (mpv's ,)
@@ -1693,11 +1748,11 @@ class Mini {
       case 'v': setOutputOn(!outputOn_); break;
       case 'p': nextSoundDevice(); break;
       case ' ': go(); break;
-      case 's': stop(); hud_.log("stop"); break;
-      case 'b': blackout_ = !blackout_; hud_.log(blackout_ ? "blackout on" : "blackout off"); break;
-      case 'l': opt_.loop = !opt_.loop; hud_.log(opt_.loop ? "loop on" : "loop off"); break;
+      case 's': stop(); hud_.log(say("stop")); break;
+      case 'b': blackout_ = !blackout_; hud_.log(say(blackout_ ? "blackout on" : "blackout off")); break;
+      case 'l': opt_.loop = !opt_.loop; hud_.log(say(opt_.loop ? "loop on" : "loop off")); break;
       case 'f': setFullscreen(!fullscreen_); break;
-      case 'h': overlay_ = !overlay_; hud_.log(overlay_ ? "status bar on the output" : "status bar off"); break;
+      case 'h': overlay_ = !overlay_; hud_.log(say(overlay_ ? "status bar on the output" : "status bar off")); break;
       case '+': case '=': setVolume(opt_.volume + 10); break;
       case '-': case '_': setVolume(opt_.volume - 10); break;
       case ']': seekBy(10.0); break;
@@ -1715,16 +1770,16 @@ class Mini {
       case 'e': setEndAfter(!endAfter_); break;               // stop when this cue ends
       case 'c':                                               // the clock: time left / time gone
         showRemaining_ = !showRemaining_;
-        hud_.log(showRemaining_ ? "clock shows the time left" : "clock shows the time gone");
+        hud_.log(say(showRemaining_ ? "clock shows the time left" : "clock shows the time gone"));
         break;
       case 'z': setShuffle(!shuffle_); break;
       case 'g': cycleGlide(); break;                          // crossfade between cues
-      case 'a': if (fromTerminal) openCommand("ADD "); else hud_.log("A works in the terminal; drop files here instead"); break;
+      case 'a': if (fromTerminal) openCommand("ADD "); else hud_.log(say("A works in the terminal; drop files here instead")); break;
       case 'q':
         // TWICE, because the output is live: one stray Q in the middle of a
         // show would take the picture off the wall.
         if (quitWasPending) gQuit = true;
-        else { quitArmedAt_ = std::chrono::steady_clock::now(); hud_.log("press Q again to quit"); }
+        else { quitArmedAt_ = std::chrono::steady_clock::now(); hud_.log(say("press Q again to quit")); }
         break;
       default: break;
     }
@@ -1743,13 +1798,13 @@ class Mini {
   void setVolume(int v) {
     opt_.volume = std::clamp(v, 0, 100);
     applyVolume();
-    hud_.log("volume " + std::to_string(opt_.volume));
+    hud_.log(say("volume {1}", {std::to_string(opt_.volume)}));
   }
 
   void seekBy(double seconds) {
     if (active_ < 0) return;
     engine_->seek(std::max(0.0, engine_->position() + seconds));
-    hud_.log(std::string("seek ") + (seconds > 0 ? "+" : "") + std::to_string(static_cast<int>(seconds)) + "s");
+    hud_.log(say("seek {1}s", {(seconds > 0 ? "+" : "") + std::to_string(static_cast<int>(seconds))}));
   }
 
   // ── The command line: any remote command, typed ──
@@ -1758,7 +1813,7 @@ class Mini {
     command_ = true;
     commandText_ = start;
     historyAt_ = static_cast<int>(history_.size());
-    if (!hud_.fancy()) hud_.log("command: type it, Enter runs, Esc cancels");
+    if (!hud_.fancy()) hud_.log(say("command: type it, Enter runs, Esc cancels"));
   }
 
   void commandKey(const mini::Key& key) {
@@ -1826,7 +1881,7 @@ class Mini {
       if (entry.is_directory(ec)) name += static_cast<char>(fs::path::preferred_separator);
       matches.push_back(name);
     }
-    if (matches.empty()) { hud_.log("nothing matches " + (typed.empty() ? std::string("here") : typed)); return; }
+    if (matches.empty()) { hud_.log(typed.empty() ? say("nothing matches here") : say("nothing matches {1}", {typed})); return; }
     std::sort(matches.begin(), matches.end());
     std::string common = matches.front();
     for (const std::string& m : matches) {
@@ -1986,6 +2041,16 @@ class Mini {
       if (active_ < 0) return err("nothing is playing");
       engine_->seek(std::max(0.0, verb == "SEEK" ? engine_->position() + s : s));
       return ok();
+    }
+    // LANGUAGE [code]: which language Mini speaks; with no code, which it is.
+    if (verb == "LANGUAGE") {
+      if (arg.empty()) return "OK LANGUAGE: " + languageCode_ + "\n";
+      const std::string want = lower(arg);
+      if (!applyLanguage(want)) return err("no catalogue for \"" + arg + "\": still " + languageCode_);
+      deckboy::render::shaping::setFallbackChain(deckboy::render::scriptFallbacks(languageCode_));
+      dropBarTexts();
+      hud_.log(say("language: {1}", {languageCode_}));
+      return "OK LANGUAGE: " + languageCode_ + "\n";
     }
     if (verb == "VOLUME") {
       int v = 0;
@@ -2399,13 +2464,13 @@ class Mini {
   // can bring it back.
   void setWatch(const std::string& folder) {
     if (folder.empty()) {
-      if (watch_.watching()) hud_.log("stopped watching " + fs::path(watchDir_).filename().string());
+      if (watch_.watching()) hud_.log(say("stopped watching {1}", {fs::path(watchDir_).filename().string()}));
       watch_.setFolder({});
       return;
     }
     watchDir_ = folder;
     watch_.setFolder(folder);
-    hud_.log("watching " + folder + " for new files");
+    hud_.log(say("watching {1} for new files", {folder}));
   }
 
   void serviceWatch() {
@@ -2421,7 +2486,7 @@ class Mini {
     const std::vector<std::string> arrived = watch_.poll(now);
     if (arrived.empty()) return;
     std::vector<fs::path> paths(arrived.begin(), arrived.end());
-    addInputsAndStart(paths, "arrived in the watch folder:");
+    addInputsAndStart(paths, "watched");
   }
 
   // Nothing had ever played because there was nothing to play: the first
@@ -2444,8 +2509,14 @@ class Mini {
       if (shuffle_) shuffleBag_.push_back(static_cast<int>(cues_.size()) - 1);   // new cues join the draw
     }
     if (!more.empty()) {
-      hud_.log(std::string(how) + " " + std::to_string(more.size()) + (more.size() == 1 ? " cue" : " cues") +
-               ", " + std::to_string(cues_.size()) + " in the list");
+      // One whole sentence per way in, so each can be translated.
+      const std::string n = std::to_string(more.size()), total = std::to_string(cues_.size());
+      const bool one = more.size() == 1;
+      const std::string way = how;
+      hud_.log(way == "dropped" ? (one ? say("dropped 1 cue, {1} in the list", {total}) : say("dropped {1} cues, {2} in the list", {n, total}))
+               : way == "added" ? (one ? say("added 1 cue, {1} in the list", {total}) : say("added {1} cues, {2} in the list", {n, total}))
+               : (one ? say("1 cue arrived in the watch folder, {1} in the list", {total})
+                      : say("{1} cues arrived in the watch folder, {2} in the list", {n, total})));
     }
     return static_cast<int>(more.size());
   }
@@ -2490,14 +2561,47 @@ class Mini {
     const float barH = pad * 2 + line * 2 + gap * 2 + 2.0f;
     const float top = vh - barH;
     const mini::HudState st = hudState();
-    auto ascii = [](std::string text) {
+    // ENGLISH keeps the bar's 8x8 pixel letters, which is its look. Any other
+    // language is drawn with the bundled face and its fallbacks, shaped, so
+    // Arabic joins and runs right to left and Chinese has its characters --
+    // the pixel font has nothing past plain English (James 2026-12-02).
+    const bool pixel = languageCode_ == "en";
+    if (!pixel) prepareBarFont(static_cast<int>(std::lround(line * scale * 1.2f)));
+    auto ascii = [&](std::string text) {
+      if (!pixel) return text;
       for (char& c : text) if (static_cast<unsigned char>(c) > 126 || static_cast<unsigned char>(c) < 32) c = '?';
       return text;
     };
+    // How wide a piece of text is, in canvas pixels.
+    auto width = [&](const std::string& text) -> float {
+      if (pixel || !barFont_) return static_cast<float>(text.size()) * 8.0f;
+      const BarText* t = barText(text);
+      return t ? static_cast<float>(t->w) / scale : static_cast<float>(text.size()) * 8.0f;
+    };
     auto clip = [&](std::string text, float room) {
-      const std::size_t fits = static_cast<std::size_t>(std::max(0.0f, room / 8.0f));
-      if (text.size() > fits) text = fits > 1 ? text.substr(0, fits - 1) + "~" : std::string();
-      return text;
+      if (width(text) <= room) return text;
+      // Character by character, never through the middle of one.
+      while (!text.empty() && width(text + "~") > room) {
+        std::size_t cut = text.size() - 1;
+        while (cut > 0 && (static_cast<unsigned char>(text[cut]) & 0xC0) == 0x80) --cut;
+        text.erase(cut);
+      }
+      return text.empty() ? text : text + "~";
+    };
+    auto draw = [&](float x, float y, const std::string& text, Uint8 r, Uint8 g, Uint8 b) {
+      if (pixel || !barFont_) {
+        SDL_SetRenderDrawColor(renderer_, r, g, b, 255);
+        SDL_RenderDebugText(renderer_, x, y, text.c_str());
+        return;
+      }
+      const BarText* t = barText(text);
+      if (!t) return;
+      SDL_SetTextureColorMod(t->texture, r, g, b);
+      SDL_SetRenderScale(renderer_, 1.0f, 1.0f);
+      // Centred on the pixel font's line, so the two look the same height.
+      const SDL_FRect at {x * scale, (y + line / 2.0f) * scale - t->h / 2.0f, static_cast<float>(t->w), static_cast<float>(t->h)};
+      SDL_RenderTexture(renderer_, t->texture, nullptr, &at);
+      SDL_SetRenderScale(renderer_, scale, scale);
     };
 
     SDL_SetRenderScale(renderer_, scale, scale);
@@ -2509,19 +2613,21 @@ class Mini {
     SDL_FRect rule {0.0f, top, vw, 1.0f};
     SDL_RenderFillRect(renderer_, &rule);
 
-    const std::string state = followWanted_ ? followHeadline() : st.blackout ? "BLACKOUT" : st.status == "Playing" ? "> PLAYING" : st.status == "Paused" ? "|| PAUSED" : "# STOPPED";
+    const std::string state = followWanted_ ? followHeadline()
+                            : st.blackout ? say("BLACKOUT")
+                            : st.status == "Playing" ? "> " + say("PLAYING")
+                            : st.status == "Paused" ? "|| " + say("PAUSED") : "# " + say("STOPPED");
     const std::string times = st.cue > 0 ? clock(st.position) + " / " + (st.duration > 0.0 ? clock(st.duration) : std::string("--:--.-")) : std::string();
     const std::string cue = followWanted_ && !missingCue_.empty() ? ascii(missingCue_) : st.cue > 0 ? std::to_string(st.cue) + "/" + std::to_string(st.cueCount) + "  " + ascii(st.cueName)
                                        : "-/" + std::to_string(st.cueCount);
     const float y1 = top + pad, y2 = y1 + line + gap * 2 + 2.0f;
-    const float timesX = vw - pad - times.size() * 8.0f;
+    const float timesX = vw - pad - static_cast<float>(times.size()) * 8.0f;
 
-    SDL_SetRenderDrawColor(renderer_, 155, 188, 15, 255);              // bright LCD
-    SDL_RenderDebugText(renderer_, pad, y1, state.c_str());
-    const float cueX = pad + static_cast<float>(state.size() + 2) * line;
-    SDL_RenderDebugText(renderer_, cueX, y1, clip(cue, timesX - cueX - gap).c_str());
+    draw(pad, y1, state, 155, 188, 15);                               // bright LCD
+    const float cueX = pad + width(state) + 2.0f * line;
+    draw(cueX, y1, clip(cue, timesX - cueX - gap), 155, 188, 15);
     SDL_SetRenderDrawColor(renderer_, 139, 172, 15, 255);
-    SDL_RenderDebugText(renderer_, timesX, y1, times.c_str());
+    SDL_RenderDebugText(renderer_, timesX, y1, times.c_str());        // digits: the pixel font in any language
 
     // Progress, a two-pixel line between the rows.
     const float py = y1 + line + gap - 1.0f;
@@ -2536,16 +2642,57 @@ class Mini {
 
     // The same answer as the terminal's NEXT line: a numbered cue, or what the
     // running order will do instead (a shuffled cue, a stop after this one).
-    const std::string next = st.next > 0 ? "NEXT " + std::to_string(st.next) + "  " + ascii(st.nextName)
-                           : !st.nextName.empty() ? "NEXT " + ascii(st.nextName)
-                                                  : std::string("NEXT end of list");
-    std::string right = std::string(st.loop ? "LOOP  " : "") + "VOL " + std::to_string(st.volume);
+    const std::string nextWord = say("NEXT");
+    const std::string next = st.next > 0 ? nextWord + " " + std::to_string(st.next) + "  " + ascii(st.nextName)
+                           : !st.nextName.empty() ? nextWord + " " + ascii(st.nextName)
+                                                  : nextWord + " " + say("end of the list");
+    std::string right = (st.loop ? say("LOOP") + "  " : std::string()) + say("VOL") + " " + std::to_string(st.volume);
     if (st.listening) right += "  :" + std::to_string(st.port);
-    const float rightX = vw - pad - right.size() * 8.0f;
-    SDL_SetRenderDrawColor(renderer_, 139, 172, 15, 255);
-    SDL_RenderDebugText(renderer_, pad, y2, clip(next, rightX - pad - 16.0f).c_str());
-    SDL_RenderDebugText(renderer_, rightX, y2, right.c_str());
+    const float rightX = vw - pad - width(right);
+    draw(pad, y2, clip(next, rightX - pad - 16.0f), 139, 172, 15);
+    draw(rightX, y2, right, 139, 172, 15);
     SDL_SetRenderScale(renderer_, 1.0f, 1.0f);
+  }
+
+  // The status bar's words in a language other than English: one texture per
+  // piece of text, white (tinted when drawn), made with the shaper.
+  struct BarText { SDL_Texture* texture = nullptr; int w = 0, h = 0; };
+  TTF_Font* barFont_ = nullptr;
+  int barFontPx_ = 0;
+  std::map<std::string, BarText> barTexts_;
+
+  void dropBarTexts() {
+    for (auto& [text, t] : barTexts_) if (t.texture) SDL_DestroyTexture(t.texture);
+    barTexts_.clear();
+  }
+  void prepareBarFont(int px) {
+    px = std::max(8, px);
+    if (barFont_ && barFontPx_ == px) return;
+    dropBarTexts();
+    if (barFont_) {
+      deckboy::render::shaping::forgetFace(barFont_);
+      TTF_CloseFont(barFont_);
+    }
+    const fs::path font = deckboy::core::Paths::dataDir() / "fonts" / "LiberationSans-Regular.ttf";
+    barFont_ = TTF_OpenFont(font.string().c_str(), static_cast<float>(px));
+    barFontPx_ = px;
+    if (barFont_) deckboy::render::shaping::registerFace(barFont_, font.string(), static_cast<float>(px));
+  }
+  const BarText* barText(const std::string& text) {
+    if (!barFont_ || text.empty()) return nullptr;
+    if (const auto it = barTexts_.find(text); it != barTexts_.end()) return &it->second;
+    if (barTexts_.size() > 96) dropBarTexts();   // the clock changes them: keep it small
+    SDL_Surface* surface = deckboy::render::shaping::renderText(barFont_, text.c_str(), text.size(),
+                                                                SDL_Color {255, 255, 255, 255});
+    if (!surface) return nullptr;
+    BarText t;
+    t.texture = deckboyCreateTextureFromSurface(renderer_, surface);
+    t.w = surface->w;
+    t.h = surface->h;
+    SDL_DestroySurface(surface);
+    if (!t.texture) return nullptr;
+    SDL_SetTextureBlendMode(t.texture, SDL_BLENDMODE_BLEND);
+    return &(barTexts_[text] = t);
   }
 
   // What the boot sequence reports: the real state of this run.
@@ -2560,19 +2707,20 @@ class Mini {
     auto add = [&](int n, const char* what) {
       if (n) parts += (parts.empty() ? "" : ", ") + std::to_string(n) + " " + what;
     };
-    add(video, "video");
-    add(stills, stills == 1 ? "still" : "stills");
-    add(sound, "sound");
+    add(video, say("video").c_str());
+    add(stills, say(stills == 1 ? "still" : "stills").c_str());
+    add(sound, say("sound").c_str());
     int w = 0, h = 0;
     SDL_GetWindowSizeInPixels(window_, &w, &h);
     return {
-      {"cartridge", std::to_string(cues_.size()) + (cues_.size() == 1 ? " cue (" : " cues (") + parts + ")"},
-      {"output", "display " + std::to_string(opt_.display) + ", " + std::to_string(w) + "x" + std::to_string(h) +
-                 (fullscreen_ ? ", fullscreen" : ", window")},
-      {"sound", audio_ ? "default device" : "none, picture only"},
+      {"cartridge", say(cues_.size() == 1 ? "1 cue ({1})" : "{1} cues ({2})",
+                        cues_.size() == 1 ? std::vector<std::string> {parts} : std::vector<std::string> {std::to_string(cues_.size()), parts})},
+      {"output", say(fullscreen_ ? "display {1}, {2}x{3}, fullscreen" : "display {1}, {2}x{3}, window",
+                     {std::to_string(opt_.display), std::to_string(w), std::to_string(h)})},
+      {"sound", say(audio_ ? "default device" : "none, picture only")},
       {"link", listen_ != kInvalidSocket
-                 ? ":" + std::to_string(opt_.port) + (opt_.remote ? " (network)" : " (this machine)")
-                 : "off, port " + std::to_string(opt_.port) + " is taken"},
+                 ? say(opt_.remote ? ":{1} (network)" : ":{1} (this machine)", {std::to_string(opt_.port)})
+                 : say("off, port {1} is taken", {std::to_string(opt_.port)})},
     };
   }
 
@@ -3077,7 +3225,7 @@ class Mini {
 
   bool followLocked() {
     if (!followWanted_) return false;
-    hud_.log("The desk has GO while following. SYNC STOP to stop following.");
+    hud_.log(say("The desk has GO while following. SYNC STOP to stop following."));
     return true;
   }
 

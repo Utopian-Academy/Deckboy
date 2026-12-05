@@ -5925,3 +5925,38 @@ Speed must be between 0.0001 and 10	Pono ka māmā ma waena o 0.0001 a me 10
 Preview output is unavailable or used by program	ʻAʻole loaʻa ka puka nānā mua a i ʻole ke hoʻohana ʻia nei e PROGRAM
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: e hoʻokomo i PREVIEW a i ʻole PROGRAM a me kekahi hana
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT a i ʻole THEATRE)
+VOL	LEO
+muted	hāmau
+stills	nā kiʻi paʻa
+booting	e hoʻomaka ana
+charged	ua piha
+goodbye	a hui hou
+nominal	maikaʻi
+sound on	leo hoʻā
+seek {1}s	lele i {1}s
+speed x{1}	māmā x{1}
+volume {1}	leo {1}
+end of list	pau ka papa helu
+removed {1}	ua holoi ʻia {1}
+A-B loop off	pōʻai A-B pio
+re-contained	ua hoʻopaʻa hou ʻia
+sound to {1}	leo i {1}
+cue {1} loops	pōʻai ka cue {1}
+(nothing live)	(ʻaʻohe mea ola)
+(unsaved list)	(papa i mālama ʻole ʻia)
+default device	mea hana maʻamau
+status bar off	kaola kūlana pio
+end of the list	pau ka papa helu
+moved up to {1}	neʻe i luna i {1}
+cut between cues	ʻoki ma waena o nā cue
+no sound devices	ʻaʻohe mea hana leo
+moved down to {1}	neʻe i lalo i {1}
+could not save {1}	ʻaʻole i mālama ʻia {1}
+cue {1} plays next	hoʻokani aʻe ka cue {1}
+cue {1} plays once	hoʻokani hoʻokahi manawa ka cue {1}
+none, picture only	ʻaʻohe, kiʻi wale nō
+gremlin containment	hoʻopaʻa ʻana i nā gremlin
+nothing matches {1}	ʻaʻohe mea e like me {1}
+already the last cue	ʻo ia nō ka cue hope
+cannot open {1}: {2}	ʻaʻole hiki ke wehe i {1}: {2}
+nothing matches here	ʻaʻohe mea e like ma ʻaneʻi

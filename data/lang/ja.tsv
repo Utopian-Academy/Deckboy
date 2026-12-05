@@ -5965,3 +5965,40 @@ Speed must be between 0.0001 and 10	速度は0.0001～10の範囲で指定して
 Preview output is unavailable or used by program	プレビュー出力が利用不可か PROGRAM で使用中
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: PREVIEW または PROGRAM と動作を指定
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASSIC、OPERATOR、SHOWPIECE、RUNDOWN、PRO-PLAYER、CLIPGRID、CUESTACK、CONSOLE、COMPACT または THEATRE)
+VOL	音量
+muted	ミュート
+stills	静止画
+booting	起動中
+charged	充電完了
+goodbye	さようなら
+nominal	正常
+sound on	サウンドオン
+seek {1}s	{1}秒シーク
+speed x{1}	速度 x{1}
+volume {1}	音量 {1}
+1 cue ({1})	1個のキュー ({1})
+end of list	リストの終わり
+removed {1}	{1} を削除しました
+A-B loop off	A-Bループオフ
+re-contained	再封じ込め完了
+sound to {1}	サウンドを{1}へ
+cue {1} loops	キュー {1} はループ
+(nothing live)	(ライブなし)
+(unsaved list)	(未保存のリスト)
+default device	既定のデバイス
+flux capacitor	次元転移装置
+status bar off	ステータスバーオフ
+end of the list	リストの終わり
+moved up to {1}	{1}へ上に移動
+cut between cues	キューの間でカット
+no sound devices	サウンドデバイスなし
+moved down to {1}	{1}へ下に移動
+could not save {1}	{1} を保存できませんでした
+cue {1} plays next	次はキュー {1} を演奏
+cue {1} plays once	キュー {1} を1回演奏
+none, picture only	なし、映像のみ
+gremlin containment	グレムリン封じ込め
+nothing matches {1}	{1} に一致するものはありません
+already the last cue	すでに最後のキューです
+cannot open {1}: {2}	{1} を開けません：{2}
+nothing matches here	ここに一致するものはありません

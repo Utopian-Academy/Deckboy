@@ -5975,3 +5975,41 @@ Speed must be between 0.0001 and 10	Zara peni mun 0.0001 go 10
 Preview output is unavailable or used by program	Munamirasenadora vapono nu koraveka guri
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: peni PREVIEW nu PROGRAM o patakora
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT nu THEATRE)
+VOL	SONA
+muted	vasono
+stills	halvekaku
+booting	poni
+charged	tamo
+goodbye	novtok miri
+nominal	pono
+sound on	sona pon
+seek {1}s	tiri {1}s
+speed x{1}	zara x{1}
+volume {1}	sona {1}
+1 cue ({1})	una veka ({1})
+end of list	reta klutoka
+removed {1}	niri {1}
+A-B loop off	A-B novtoki vap
+re-contained	novtok kluo
+sound to {1}	sona go {1}
+cue {1} loops	veka {1} novtoki
+(nothing live)	(vaala lumo)
+(unsaved list)	(vabufo reta)
+default device	koro jana
+flux capacitor	lumbufkara
+status bar off	kaetirarana vap
+end of the list	reta klutoka
+moved up to {1}	tiri ala go {1}
+cut between cues	rani vekaku halpen
+no sound devices	vaala sonajanaku
+moved down to {1}	tiri dopnira go {1}
+take {1}/{2}  {3}	seni {1}/{2}  {3}
+could not save {1}	vapel guri {1}
+cue {1} plays next	veka {1} soni novtok
+cue {1} plays once	veka {1} soni unatok
+none, picture only	vaala, una veka
+gremlin containment	gremlinklua
+nothing matches {1}	vaala dopi {1}
+already the last cue	veka rano nu
+cannot open {1}: {2}	vapel fesi {1}: {2}
+nothing matches here	vaala dopi nakae

@@ -63,6 +63,9 @@ FFPROBE="${DECKBOY_FFPROBE:-$(command -v ffprobe || true)}"
 rm -rf "$STAGE"
 mkdir -p "$STAGE/bin" "$STAGE/lib" "$STAGE/data/fonts"
 cp -R "$REPO_ROOT/data/icons" "$STAGE/data/icons"
+# Mini speaks the computer's language: only its own lines of each catalogue
+# (the desk's are 17 MB, more than the whole of Mini).
+"${PYTHON:-python3}" "$REPO_ROOT/tools/mini_catalogues.py" "$STAGE/data"
 cp "$BUILD_DIR/deckboy-mini" "$STAGE/bin/deckboy-mini"
 cp -L "$FFMPEG" "$STAGE/bin/ffmpeg"
 cp -L "$FFPROBE" "$STAGE/bin/ffprobe"

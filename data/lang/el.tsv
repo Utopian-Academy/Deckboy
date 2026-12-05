@@ -5954,3 +5954,39 @@ Speed must be between 0.0001 and 10	Η ταχύτητα πρέπει να είν
 Preview output is unavailable or used by program	Η έξοδος προεπισκόπησης δεν είναι διαθέσιμη ή χρησιμοποιείται από το PROGRAM
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: αναμένεται PREVIEW ή PROGRAM και μια ενέργεια
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (ΚΛΑΣΙΚΟ, ΧΕΙΡΙΣΤΗΣ, ΒΙΤΡΙΝΑ, ΡΟΗ ΕΚΠΟΜΠΗΣ, ΑΝΑΠΑΡΑΓΩΓΕΑΣ PRO, ΠΛΕΓΜΑ ΚΛΙΠ, ΣΤΟΙΒΑ CUE, ΚΟΝΣΟΛΑ, ΣΥΜΠΑΓΕΣ ή ΘΕΑΤΡΟ)
+VOL	ΕΝΤ.
+muted	σίγαση
+stills	ακίνητες εικόνες
+booting	εκκίνηση
+charged	φορτισμένο
+goodbye	αντίο
+nominal	κανονικό
+sound on	ήχος ενεργός
+seek {1}s	μετάβαση {1} δ
+speed x{1}	ταχύτητα x{1}
+volume {1}	ένταση {1}
+end of list	τέλος της λίστας
+removed {1}	αφαιρέθηκε {1}
+A-B loop off	βρόχος A-B εκτός
+re-contained	ξανά υπό έλεγχο
+sound to {1}	ήχος σε {1}
+cue {1} loops	το cue {1} σε βρόχο
+(nothing live)	(τίποτα ζωντανά)
+(unsaved list)	(μη αποθηκευμένη λίστα)
+default device	προεπιλεγμένη συσκευή
+flux capacitor	πυκνωτής ροής
+status bar off	μπάρα κατάστασης εκτός
+end of the list	τέλος της λίστας
+moved up to {1}	μετακινήθηκε πάνω στο {1}
+cut between cues	κόψιμο μεταξύ cue
+no sound devices	καμία συσκευή ήχου
+moved down to {1}	μετακινήθηκε κάτω στο {1}
+could not save {1}	αδυναμία αποθήκευσης {1}
+cue {1} plays next	το cue {1} παίζει επόμενο
+cue {1} plays once	το cue {1} παίζει μία φορά
+none, picture only	κανένα, μόνο εικόνα
+gremlin containment	περιορισμός γκρέμλιν
+nothing matches {1}	τίποτα δεν ταιριάζει με {1}
+already the last cue	ήδη το τελευταίο cue
+cannot open {1}: {2}	αδυναμία ανοίγματος {1}: {2}
+nothing matches here	τίποτα δεν ταιριάζει εδώ

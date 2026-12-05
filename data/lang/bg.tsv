@@ -5961,3 +5961,39 @@ Speed must be between 0.0001 and 10	Скоростта трябва да е ме
 Preview output is unavailable or used by program	Изходът за преглед е недостъпен или се ползва от PROGRAM
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: очаква се PREVIEW или PROGRAM и действие
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (КЛАСИЧЕСКО, ОПЕРАТОР, ВИТРИНА, СЦЕНАРИЙ, ПРО ПЛЕЙЪР, МРЕЖА КЛИПОВЕ, СТЕК CUE, КОНЗОЛА, КОМПАКТНО или ТЕАТЪР)
+VOL	ЗВУК
+muted	заглушен
+stills	стопкадри
+booting	зарежда се
+charged	зареден
+goodbye	довиждане
+nominal	в норма
+sound on	звук вкл
+seek {1}s	прескок {1} с
+speed x{1}	скорост x{1}
+volume {1}	звук {1}
+end of list	край на списъка
+removed {1}	премахнат {1}
+A-B loop off	A-B цикъл изкл
+re-contained	отново овладян
+sound to {1}	звук към {1}
+cue {1} loops	cue {1} се повтаря в цикъл
+(nothing live)	(нищо на живо)
+(unsaved list)	(незапазен списък)
+default device	устройство по подразбиране
+flux capacitor	кондензатор на потока
+status bar off	лента на състоянието изкл
+end of the list	край на списъка
+moved up to {1}	преместен нагоре до {1}
+cut between cues	отрязване между cue
+no sound devices	няма звукови устройства
+moved down to {1}	преместен надолу до {1}
+could not save {1}	{1} не може да се запази
+cue {1} plays next	cue {1} свири следващ
+cue {1} plays once	cue {1} свири веднъж
+none, picture only	няма, само картина
+gremlin containment	задържане на гремлини
+nothing matches {1}	нищо не съвпада с {1}
+already the last cue	вече е последният cue
+cannot open {1}: {2}	{1} не може да се отвори: {2}
+nothing matches here	нищо не съвпада тук

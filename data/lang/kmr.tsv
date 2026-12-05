@@ -5954,3 +5954,39 @@ Speed must be between 0.0001 and 10	Lez divê di navbera 0.0001 û 10 de be
 Preview output is unavailable or used by program	Derketina pêşdîtinê ne berdest e an PROGRAM wê bi kar tîne
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: PREVIEW an PROGRAM û çalakiyek lazim e
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT an THEATRE)
+VOL	DENG
+muted	bêdeng
+stills	wêneyên sabît
+booting	tê destpêkirin
+charged	barkirî
+goodbye	bi xatirê te
+nominal	asayî
+sound on	deng çalak
+seek {1}s	biçe {1}s
+speed x{1}	lez x{1}
+volume {1}	deng {1}
+end of list	dawiya lîsteyê
+removed {1}	{1} hat rakirin
+A-B loop off	dubareya A-B girtî
+re-contained	dîsa hat dorpêçkirin
+sound to {1}	deng ji bo {1}
+cue {1} loops	cue {1} dubare dike
+(nothing live)	(tiştek zindî tune)
+(unsaved list)	(lîsteya netomarkirî)
+default device	amûra pêşdanasîn
+flux capacitor	kapasîtora fluksê
+status bar off	darika rewşê girtî
+end of the list	dawiya lîsteyê
+moved up to {1}	hat jor heta {1}
+cut between cues	birrîn di navbera cueyan de
+no sound devices	amûrên deng tune
+moved down to {1}	çû jêr heta {1}
+could not save {1}	{1} nehat tomarkirin
+cue {1} plays next	cue {1} paştir lê dide
+cue {1} plays once	cue {1} carek lê dide
+none, picture only	tune, tenê wêne
+gremlin containment	dorpêçkirina gremlînan
+nothing matches {1}	tiştek bi {1} re li hev nayê
+already the last cue	jixwe cue ya dawî ye
+cannot open {1}: {2}	nikare {1} veke: {2}
+nothing matches here	li vir tiştek li hev nayê

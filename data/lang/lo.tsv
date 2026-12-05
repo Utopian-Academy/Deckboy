@@ -5946,3 +5946,39 @@ Speed must be between 0.0001 and 10	ຄວາມໄວຕ້ອງຢູ່ລ�
 Preview output is unavailable or used by program	ຂາອອກສະແດງຕົວຢ່າງບໍ່ພ້ອມໃຊ້ ຫຼື PROGRAM ກຳລັງໃຊ້
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: ຕ້ອງມີ PREVIEW ຫຼື PROGRAM ແລະ ການກະທຳ
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT ຫຼື THEATRE)
+VOL	ສຽງ
+muted	ປິດສຽງ
+stills	ຮູບນິ່ງ
+booting	ກຳລັງເປີດເຄື່ອງ
+charged	ສາກແລ້ວ
+goodbye	ລາກ່ອນ
+nominal	ປົກກະຕິ
+sound on	ສຽງ ເປີດ
+seek {1}s	ເລື່ອນ {1}s
+speed x{1}	ຄວາມໄວ x{1}
+volume {1}	ສຽງ {1}
+end of list	ສຸດລາຍການ
+removed {1}	ລຶບ {1} ແລ້ວ
+A-B loop off	ວົນ A-B ປິດ
+re-contained	ກັກຄືນແລ້ວ
+sound to {1}	ສຽງ ໄປ {1}
+cue {1} loops	cue {1} ວົນ
+(nothing live)	(ບໍ່ມີຫຍັງສົດ)
+(unsaved list)	(ລາຍການທີ່ຍັງບໍ່ບັນທຶກ)
+default device	ອຸປະກອນເລີ່ມຕົ້ນ
+flux capacitor	ຕົວເກັບປະຈຸຟລັກ
+status bar off	ແຖບສະຖານະ ປິດ
+end of the list	ສຸດລາຍການ
+moved up to {1}	ຂຶ້ນໄປ {1}
+cut between cues	ຕັດ ລະຫວ່າງ cue
+no sound devices	ບໍ່ມີອຸປະກອນສຽງ
+moved down to {1}	ລົງໄປ {1}
+could not save {1}	ບັນທຶກ {1} ບໍ່ໄດ້
+cue {1} plays next	cue {1} ຫຼິ້ນຖັດໄປ
+cue {1} plays once	cue {1} ຫຼິ້ນຄັ້ງດຽວ
+none, picture only	ບໍ່ມີ, ຮູບເທົ່ານັ້ນ
+gremlin containment	ການກັກເກຣມລິນ
+nothing matches {1}	ບໍ່ມີຫຍັງກົງກັບ {1}
+already the last cue	ເປັນ cue ສຸດທ້າຍແລ້ວ
+cannot open {1}: {2}	ເປີດ {1} ບໍ່ໄດ້: {2}
+nothing matches here	ບໍ່ມີຫຍັງກົງກັນຢູ່ນີ້

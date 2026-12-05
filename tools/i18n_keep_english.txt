@@ -2379,3 +2379,76 @@ zh-Hans	MIDI: CC
 zh-Hant	MIDI: CC
 zu	MIDI: CC
 fr	Section
+ar	take {1}/{2}  {3}
+bg	CUE
+bg	1 cue ({1})
+bg	take {1}/{2}  {3}
+ckb	CUE
+ckb	1 cue ({1})
+ckb	take {1}/{2}  {3}
+da	CUE
+da	1 cue ({1})
+da	{1} cues ({2})
+da	take {1}/{2}  {3}
+de	CUE
+de	take {1}/{2}  {3}
+el	CUE
+el	1 cue ({1})
+el	take {1}/{2}  {3}
+es-CU	CUE
+es-CU	VOL
+es-CU	nominal
+es-CU	1 cue ({1})
+es-CU	{1} cues ({2})
+es-CU	take {1}/{2}  {3}
+es	CUE
+es	VOL
+es	nominal
+es	1 cue ({1})
+es	{1} cues ({2})
+es	take {1}/{2}  {3}
+fa	take {1}/{2}  {3}
+fi	CUE
+fi	1 cue ({1})
+fi	take {1}/{2}  {3}
+fr	CUE
+fr	VOL
+fr	nominal
+fr	volume {1}
+fr	1 cue ({1})
+fr	{1} cues ({2})
+fr	take {1}/{2}  {3}
+gd	CUE
+gd	1 cue ({1})
+gd	take {1}/{2}  {3}
+haw	CUE
+haw	1 cue ({1})
+haw	flux capacitor
+haw	take {1}/{2}  {3}
+hi	take {1}/{2}  {3}
+is	CUE
+is	1 cue ({1})
+is	take {1}/{2}  {3}
+it	CUE
+it	VOL
+it	volume {1}
+it	1 cue ({1})
+it	take {1}/{2}  {3}
+ja	take {1}/{2}  {3}
+kab	CUE
+kab	flux capacitor
+kab	take {1}/{2}  {3}
+kmr	CUE
+kmr	1 cue ({1})
+kmr	take {1}/{2}  {3}
+ko	take {1}/{2}  {3}
+lo	CUE
+lo	1 cue ({1})
+lo	take {1}/{2}  {3}
+nl	CUE
+nl	VOL
+nl	volume {1}
+nl	1 cue ({1})
+nl	{1} cues ({2})
+nl	take {1}/{2}  {3}
+lt	take {1}/{2}  {3}

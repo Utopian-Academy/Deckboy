@@ -5962,3 +5962,39 @@ Speed must be between 0.0001 and 10	خێرایی دەبێت لە نێوان 0.00
 Preview output is unavailable or used by program	دەرچوونی پێشبینین بەردەست نییە یان PROGRAM بەکاری دەهێنێت
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: PREVIEW یان PROGRAM و کردارێک پێویستە
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (کلاسیک، کارمەند، نمایشی، ڕیزبەندی بەرنامە، لێدەری پرۆ، تۆڕی کلیپ، کەڵەکەی cue، کۆنسۆڵ، چڕ یان شانۆ)
+VOL	دەنگ
+muted	بێدەنگ کراوە
+stills	وێنەی جێگیر
+booting	دەست پێ دەکات
+charged	پڕکراوە
+goodbye	خوات لەگەڵ
+nominal	ئاسایی
+sound on	دەنگ هەڵکراو
+seek {1}s	بازدان {1} چرکە
+speed x{1}	خێرایی x{1}
+volume {1}	دەنگ {1}
+end of list	کۆتایی لیست
+removed {1}	{1} لابرا
+A-B loop off	دووبارەی A-B کوژاوە
+re-contained	دووبارە کۆنترۆڵکرایەوە
+sound to {1}	دەنگ بۆ {1}
+cue {1} loops	cue {1} دووبارە دەبێتەوە
+(nothing live)	(هیچ ڕاستەوخۆ نییە)
+(unsaved list)	(لیستی پاشەکەوتنەکراو)
+default device	ئامێری بنەڕەت
+flux capacitor	کاپاسیتەری فلەکس
+status bar off	شریتی دۆخ کوژاوە
+end of the list	کۆتایی لیست
+moved up to {1}	بۆ سەرەوە گوازرایەوە بۆ {1}
+cut between cues	بڕین لە نێوان cue کاندا
+no sound devices	هیچ ئامێری دەنگ نییە
+moved down to {1}	بۆ خوارەوە گوازرایەوە بۆ {1}
+could not save {1}	{1} پاشەکەوت نەکرا
+cue {1} plays next	cue {1} دواتر لێ دەدات
+cue {1} plays once	cue {1} یەک جار لێ دەدات
+none, picture only	هیچ، تەنها وێنە
+gremlin containment	گرتنی گرێملین
+nothing matches {1}	هیچ شتێک لەگەڵ {1} ناگونجێت
+already the last cue	پێشتر دوایین cue یە
+cannot open {1}: {2}	ناتوانێت {1} بکاتەوە: {2}
+nothing matches here	هیچ شتێک لێرە ناگونجێت

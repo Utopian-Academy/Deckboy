@@ -5963,3 +5963,40 @@ Speed must be between 0.0001 and 10	속도는 0.0001~10 사이여야 함
 Preview output is unavailable or used by program	미리보기 출력을 사용할 수 없거나 PROGRAM이 사용 중
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: PREVIEW 또는 PROGRAM과 동작 필요
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT 또는 THEATRE)
+VOL	볼륨
+muted	음소거
+stills	정지 영상
+booting	부팅 중
+charged	충전됨
+goodbye	안녕
+nominal	정상
+sound on	사운드 켜짐
+seek {1}s	{1}초 이동
+speed x{1}	속도 x{1}
+volume {1}	볼륨 {1}
+1 cue ({1})	큐 1개 ({1})
+end of list	목록 끝
+removed {1}	{1} 제거됨
+A-B loop off	A-B 루프 꺼짐
+re-contained	재격리됨
+sound to {1}	사운드 출력: {1}
+cue {1} loops	큐 {1} 반복
+(nothing live)	(라이브 없음)
+(unsaved list)	(저장 안 된 목록)
+default device	기본 장치
+flux capacitor	플럭스 커패시터
+status bar off	상태 막대 꺼짐
+end of the list	목록 끝
+moved up to {1}	위로 이동: {1}
+cut between cues	큐 사이 컷
+no sound devices	사운드 장치 없음
+moved down to {1}	아래로 이동: {1}
+could not save {1}	{1}을(를) 저장할 수 없음
+cue {1} plays next	큐 {1} 다음 재생
+cue {1} plays once	큐 {1} 한 번 재생
+none, picture only	없음, 영상만
+gremlin containment	그렘린 격리
+nothing matches {1}	{1}와(과) 일치하는 항목 없음
+already the last cue	이미 마지막 큐입니다
+cannot open {1}: {2}	{1}을(를) 열 수 없음: {2}
+nothing matches here	여기엔 일치하는 항목 없음

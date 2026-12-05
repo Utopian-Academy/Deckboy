@@ -5958,3 +5958,39 @@ Speed must be between 0.0001 and 10	Nopeuden on oltava välillä 0.0001–10
 Preview output is unavailable or used by program	Esikatseluulostulo ei ole käytettävissä tai PROGRAM käyttää sitä
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: odotetaan PREVIEW tai PROGRAM ja toiminto
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (KLASSINEN, KÄYTTÄJÄ, ESITTELY, AJOJÄRJESTYS, PRO-SOITIN, LEIKERUUDUKKO, CUE-PINO, KONSOLI, TIIVIS tai TEATTERI)
+VOL	VOIM.
+muted	mykistetty
+stills	pysäytyskuvat
+booting	käynnistyy
+charged	ladattu
+goodbye	näkemiin
+nominal	normaali
+sound on	ääni päällä
+seek {1}s	kohtaan {1}s
+speed x{1}	nopeus x{1}
+volume {1}	voimakkuus {1}
+end of list	listan loppu
+removed {1}	{1} poistettu
+A-B loop off	A-B-silmukka pois
+re-contained	jälleen eristetty
+sound to {1}	ääni laitteeseen {1}
+cue {1} loops	cue {1} toistuu silmukkana
+(nothing live)	(ei mitään suorana)
+(unsaved list)	(tallentamaton lista)
+default device	oletuslaite
+flux capacitor	vuokondensaattori
+status bar off	tilapalkki pois
+end of the list	listan loppu
+moved up to {1}	siirretty ylös kohtaan {1}
+cut between cues	leikkaus cuejen välillä
+no sound devices	ei äänilaitteita
+moved down to {1}	siirretty alas kohtaan {1}
+could not save {1}	tallennus epäonnistui: {1}
+cue {1} plays next	cue {1} soittaa seuraavaksi
+cue {1} plays once	cue {1} soittaa kerran
+none, picture only	ei mitään, vain kuva
+gremlin containment	gremlinien eristys
+nothing matches {1}	ei osumia: {1}
+already the last cue	jo viimeinen cue
+cannot open {1}: {2}	ei voi avata {1}: {2}
+nothing matches here	täällä ei osumia
