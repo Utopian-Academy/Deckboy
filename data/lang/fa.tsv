@@ -5957,3 +5957,23 @@ gradient overlay	لایهٔ گرادیان
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <کدام> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: رنگ به شکل #rrggbb
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border، shadow، glow، inner-glow، overlay، gradient-from یا gradient-to
+Comment	توضیح
+PREVIEW	پیش‌نمایش
+Section	بخش
+Pro Player	پخش‌کنندهٔ حرفه‌ای
+SPEED {1}x	سرعت {1}x
+Played: {1}	پخش‌شده: {1}
+No cue on air	هیچ کیویی روی آنتن نیست
+SCRUB THE PROGRAM	مرور PROGRAM
+PROPLAYER: unknown action	PROPLAYER: کنش ناشناخته
+This cue has no fixed end	این کیو پایان ثابتی ندارد
+Inherited from section: {1}	به ارث رسیده از بخش: {1}
+Pro Player is not on screen	پخش‌کنندهٔ حرفه‌ای روی صفحه نیست
+Program scrub is not enabled	مرور PROGRAM فعال نیست
+GOENDIN: expected 10, 20 or 30	GOENDIN: 10، 20 یا 30 لازم است
+Choose a separate preview output	یک خروجی پیش‌نمایش جداگانه انتخاب کنید
+Preview unavailable for this cue	پیش‌نمایش برای این کیو در دسترس نیست
+Speed must be between 0.0001 and 10	سرعت باید بین 0.0001 و 10 باشد
+Preview output is unavailable or used by program	خروجی پیش‌نمایش در دسترس نیست یا PROGRAM از آن استفاده می‌کند
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: PREVIEW یا PROGRAM و یک کنش لازم است
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (کلاسیک، اپراتور، ویترین، ترتیب اجرا، پخش‌کنندهٔ حرفه‌ای، شبکهٔ کلیپ، پشتهٔ کیو، کنسول، فشرده یا تئاتر)

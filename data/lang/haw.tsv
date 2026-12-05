@@ -5905,3 +5905,23 @@ gradient overlay	uhi kala loli
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <hea> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: he #rrggbb ke kala
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from a i ʻole gradient-to
+Comment	Manaʻo
+PREVIEW	NĀNĀ MUA
+Section	Māhele
+Pro Player	Mea hoʻokani Pro
+SPEED {1}x	MĀMĀ {1}x
+Played: {1}	Hoʻokani ʻia: {1}
+No cue on air	ʻAʻohe cue ma ka lewa
+SCRUB THE PROGRAM	HULI LIMA I KA PROGRAM
+PROPLAYER: unknown action	PROPLAYER: hana ʻike ʻole ʻia
+This cue has no fixed end	ʻAʻohe hopena paʻa o kēia cue
+Inherited from section: {1}	Hoʻoili ʻia mai ka māhele: {1}
+Pro Player is not on screen	ʻAʻole ma ka papakaumaka ka Mea hoʻokani Pro
+Program scrub is not enabled	ʻAʻole i hoʻā ʻia ka huli lima PROGRAM
+GOENDIN: expected 10, 20 or 30	GOENDIN: ʻo 10, 20 a i ʻole 30 ka mea i manaʻo ʻia
+Choose a separate preview output	Koho i kahi puka nānā mua ʻokoʻa
+Preview unavailable for this cue	ʻAʻole loaʻa ka nānā mua no kēia cue
+Speed must be between 0.0001 and 10	Pono ka māmā ma waena o 0.0001 a me 10
+Preview output is unavailable or used by program	ʻAʻole loaʻa ka puka nānā mua a i ʻole ke hoʻohana ʻia nei e PROGRAM
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: e hoʻokomo i PREVIEW a i ʻole PROGRAM a me kekahi hana
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT a i ʻole THEATRE)

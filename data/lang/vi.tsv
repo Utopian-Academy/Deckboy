@@ -5923,3 +5923,23 @@ gradient overlay	lớp phủ chuyển sắc
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <loại> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: màu có dạng #rrggbb
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from hoặc gradient-to
+Comment	Chú thích
+PREVIEW	XEM TRƯỚC
+Section	Phần
+Pro Player	Trình phát Pro
+SPEED {1}x	TỐC ĐỘ {1}x
+Played: {1}	Đã phát: {1}
+No cue on air	Không có cue nào đang lên sóng
+SCRUB THE PROGRAM	RÀ PROGRAM
+PROPLAYER: unknown action	PROPLAYER: hành động không xác định
+This cue has no fixed end	Cue này không có điểm cuối cố định
+Inherited from section: {1}	Kế thừa từ phần: {1}
+Pro Player is not on screen	Trình phát Pro không có trên màn hình
+Program scrub is not enabled	Rà PROGRAM chưa được bật
+GOENDIN: expected 10, 20 or 30	GOENDIN: cần 10, 20 hoặc 30
+Choose a separate preview output	Chọn một đầu ra xem trước riêng
+Preview unavailable for this cue	Xem trước không khả dụng cho cue này
+Speed must be between 0.0001 and 10	Tốc độ phải từ 0.0001 đến 10
+Preview output is unavailable or used by program	Đầu ra xem trước không khả dụng hoặc đang được PROGRAM dùng
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: cần PREVIEW hoặc PROGRAM và một hành động
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CỔ ĐIỂN, NGƯỜI VẬN HÀNH, TRÌNH DIỄN, TRÌNH TỰ, TRÌNH PHÁT PRO, LƯỚI CLIP, CHỒNG CUE, BÀN ĐIỀU KHIỂN, GỌN hoặc NHÀ HÁT)

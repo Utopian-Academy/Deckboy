@@ -5939,3 +5939,23 @@ gradient overlay	渐变叠加
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <哪项> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: 颜色格式为 #rrggbb
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border、shadow、glow、inner-glow、overlay、gradient-from 或 gradient-to
+Comment	注释
+PREVIEW	预览
+Section	段落
+Pro Player	专业播放器
+SPEED {1}x	速度 {1}x
+Played: {1}	已播放：{1}
+No cue on air	没有 cue 在播出
+SCRUB THE PROGRAM	搓动 PROGRAM
+PROPLAYER: unknown action	PROPLAYER：未知动作
+This cue has no fixed end	此 cue 没有固定终点
+Inherited from section: {1}	继承自段落：{1}
+Pro Player is not on screen	专业播放器不在屏幕上
+Program scrub is not enabled	PROGRAM 搓动未启用
+GOENDIN: expected 10, 20 or 30	GOENDIN：应为 10、20 或 30
+Choose a separate preview output	选择单独的预览输出
+Preview unavailable for this cue	此 cue 预览不可用
+Speed must be between 0.0001 and 10	速度必须介于 0.0001 和 10 之间
+Preview output is unavailable or used by program	预览输出不可用或已被 PROGRAM 占用
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER：应为 PREVIEW 或 PROGRAM 及一个动作
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (经典、操作员、展示、串联单、专业播放器、片段网格、Cue 堆栈、控制台、紧凑或剧场)

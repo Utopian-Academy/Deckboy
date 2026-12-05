@@ -589,6 +589,13 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_layer_style.py --exe ./build/Deckboy
 
+      # PRO PLAYER: the table, both players, speed at 0.0001x and 10x.
+      - name: Pro Player
+        if: matrix.features == 'all'
+        run: |
+          xvfb-run -a python3 tools/check_pro_player.py --exe ./build/Deckboy
+          xvfb-run -a python3 tools/check_pro_player_preview.py --exe ./build/Deckboy
+
       # A still of a video's frame: the frame number read back out of the PNG
       # (in point, playhead, the right-click menu, a reversed cue).
       - name: A still of a video's frame
@@ -1921,6 +1928,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "a picture's wiggle failed" }
           python tools/check_layer_style.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "layer styles failed" }
+          python tools/check_pro_player.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "Pro Player failed" }
+          python tools/check_pro_player_preview.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "Pro Player preview failed" }
           python tools/check_still_frame.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "a still of a video's frame failed" }
           python tools/check_spoken_countdown.py --exe build\Release\Deckboy.exe

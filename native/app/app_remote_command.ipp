@@ -4848,7 +4848,7 @@
           return;
         }
       }
-      failRemoteCommand("no layout '" + parts[1] + "' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)");
+      failRemoteCommand("no layout '" + parts[1] + "' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)");
       return;
     }
     if (command == "FULLSCREEN") {
@@ -6766,6 +6766,77 @@
       }
       return;
     }
+    if (command == "PROPLAYER") {
+      if (parts.size() < 3 || (toUpper(parts[1]) != "PREVIEW" && toUpper(parts[1]) != "PROGRAM")) {
+        failRemoteCommand("PROPLAYER: expected PREVIEW or PROGRAM and an action"); return;
+      }
+      const bool preview = toUpper(parts[1]) == "PREVIEW";
+      auto* engine = preview ? previewMediaEngine_.get() : focusedMediaEngine();
+      const std::string verb = toUpper(parts[2]);
+      if (verb == "CONTROLS") {
+        std::ostringstream out;
+        for (const auto& hit : layoutHits_) if (hit.kind == LayoutHitKind::Pro || hit.kind == LayoutHitKind::ProSlider)
+          out << (hit.kind == LayoutHitKind::Pro ? "button=" : "slider=") << hit.a << "," << hit.b << ","
+              << hit.rect.x << "," << hit.rect.y << "," << hit.rect.w << "," << hit.rect.h << " ";
+        remoteCommandDetail_ = out.str(); return;
+      }
+      if (verb == "STATUS") {
+        std::ostringstream out;
+        out << std::setprecision(12) << "position=" << (engine ? engine->position() : 0.0)
+            << " duration=" << (engine ? engine->duration() : 0.0)
+            << " speed=" << (engine ? engine->playerSpeed() : 1.0)
+            << " tape=" << (engine && engine->playerTapeMode())
+            << " playing=" << (engine && engine->state() == TransportState::Playing)
+            << " audio=" << (preview && proPreviewAudio_ != nullptr);
+        if (engine && engine->activeCue()) out << " cue=" << engine->activeCue()->id
+            << " in=" << engine->activeCue()->inPointSeconds
+            << " out=" << engine->activeCue()->outPointSeconds
+            << " fadein=" << engine->activeCue()->fadeInSeconds
+            << " fadeout=" << engine->activeCue()->fadeOutSeconds;
+        remoteCommandDetail_ = out.str(); return;
+      }
+      if (!engine || !engine->activeCue()) { failRemoteCommand("No cue selected"); return; }
+      if (verb == "SPEED" && (parts.size() == 4 || parts.size() == 5)) {
+        try {
+          const std::string mode = parts.size() == 5 ? toUpper(parts[4]) : (engine->playerTapeMode() ? "TAPE" : "KEEP");
+          std::size_t used = 0;
+          const double speed = std::stod(parts[3], &used);
+          if ((mode != "TAPE" && mode != "KEEP") || used != parts[3].size() || !engine->setPlayerSpeed(speed, mode == "TAPE"))
+            failRemoteCommand("Speed must be between 0.0001 and 10");
+        } catch (...) { failRemoteCommand("Speed must be between 0.0001 and 10"); }
+        return;
+      }
+      if (verb == "SEEK" && parts.size() == 4) {
+        try {
+          std::size_t used = 0; const double at = std::stod(parts[3], &used);
+          if (used != parts[3].size() || !std::isfinite(at) || at < 0 || at > engine->duration()) {
+            failRemoteCommand("Enter a non-negative number of seconds"); return;
+          }
+          if (!preview && !proScrubArmed_) { failRemoteCommand("Program scrub is not enabled"); return; }
+          engine->seek(at);
+        } catch (...) { failRemoteCommand("Enter a non-negative number of seconds"); }
+        return;
+      }
+      if (verb == "SCRUB" && !preview && parts.size() == 4 && (parts[3] == "ON" || parts[3] == "OFF")) {
+        proScrubArmed_ = parts[3] == "ON"; return;
+      }
+      const int base = preview ? 30 : 20;
+      if (verb == "PLAY") { engine->play(); return; }
+      if (verb == "PAUSE") { engine->pause(); return; }
+      if (verb == "START") { proAction(base, 0); return; }
+      if (verb == "END") { proAction(base + 4, 0); return; }
+      if (verb == "STEP") { proAction(base + 3, 0); return; }
+      if (verb == "IN" && preview) { proSetTrim(false); return; }
+      if (verb == "OUT" && preview) { proSetTrim(true); return; }
+      failRemoteCommand("PROPLAYER: unknown action"); return;
+    }
+    if (command == "ENDALL") { allStop(); return; }
+    if (command == "GOENDIN") {
+      if (parts.size() != 2 || (parts[1] != "10" && parts[1] != "20" && parts[1] != "30")) {
+        failRemoteCommand("GOENDIN: expected 10, 20 or 30");
+      } else if (!proGoEndIn(std::stod(parts[1]))) failRemoteCommand("This cue has no fixed end");
+      return;
+    }
     if (command == "GOEND" || command == "SKIPEND") {
       // Jump the playing cue to its last moment. The action existed and worked
       // and NOTHING could reach it -- no button, no key, no verb -- which an
@@ -7327,6 +7398,16 @@
     // Rundown layout's list and says how far it has moved from the live cue.
     if (command == "WHEEL") {
       try {
+        if (parts.size() == 3 && toUpper(parts[1]) == "PRO") {
+          if (!deskLayoutIs("pro-player") || proTableRect_.w <= 0) {
+            failRemoteCommand("Pro Player is not on screen"); return;
+          }
+          mouseX_ = proTableRect_.x + proTableRect_.w / 2;
+          mouseY_ = proTableRect_.y + proTableRect_.h / 2;
+          handleMouseWheel(std::stoi(parts[2]));
+          remoteCommandDetail_ = "pro_rows=" + std::to_string(proWheelRows_);
+          return;
+        }
         if (parts.size() == 3 && toUpper(parts[1]) == "RUNDOWN") {
           if (rundownListRect_.w <= 0) {
             failRemoteCommand("WHEEL RUNDOWN: the Rundown layout's list is not on screen");

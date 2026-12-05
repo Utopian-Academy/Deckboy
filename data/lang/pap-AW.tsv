@@ -5909,3 +5909,23 @@ gradient overlay	overlay di gradiente
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <cua> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: un color ta #rrggbb
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from of gradient-to
+Comment	Comentario
+PREVIEW	VISTA PREVIO
+Section	Seccion
+Pro Player	Tocado Pro
+SPEED {1}x	VELOCIDAD {1}x
+Played: {1}	Tocá: {1}
+No cue on air	Ningun cue bibu
+SCRUB THE PROGRAM	SCRUB E PROGRAM
+PROPLAYER: unknown action	PROPLAYER: accion desconoci
+This cue has no fixed end	E cue aki no tin fin fiho
+Inherited from section: {1}	Heredá di seccion: {1}
+Pro Player is not on screen	Tocado Pro no ta riba pantaya
+Program scrub is not enabled	Scrub di PROGRAM no ta activa
+GOENDIN: expected 10, 20 or 30	GOENDIN: ta spera 10, 20 of 30
+Choose a separate preview output	Cohe un salida separa pa vista previo
+Preview unavailable for this cue	Vista previo no disponibel pa e cue aki
+Speed must be between 0.0001 and 10	Velocidad mester ta entre 0.0001 y 10
+Preview output is unavailable or used by program	Salida di vista previo no ta disponibel of ta den uso pa PROGRAM
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: ta spera PREVIEW of PROGRAM y un accion
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASICO, OPERADO, VITRINA, ORDEN DI SHOW, TOCADO PRO, REDA DI CLIP, PILA DI CUE, CONSOLA, COMPACTO of TEATRO)

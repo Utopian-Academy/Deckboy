@@ -215,6 +215,16 @@ class MediaEngine {
   // Pass the app's current cue so the engine's owned snapshot is refreshed
   // first — the engine never keeps pointers into Deck::cues (see below).
   void refreshActiveCueRuntime(const Cue* updatedCue = nullptr);
+  // Pro Player preview edits belong to the next take, not this snapshot.
+  bool setPlayerSpeed(double speed, bool tape);
+  double playerSpeed() const { return playerSpeed_ > 0 ? playerSpeed_ : playbackSpeed_; }
+  bool playerTapeMode() const { return playerTapeMode_; }
+  void stagePreviewEdits() { previewEditsStaged_ = true; }
+  void setPlayerFade(bool fadeOut, double seconds) {
+    if (!activeCueSnapshot_) return;
+    (fadeOut ? activeCueSnapshot_->fadeOutSeconds : activeCueSnapshot_->fadeInSeconds) = seconds;
+    syncAudioFadeParams();
+  }
   // Replace the owned active-cue snapshot with fresh content (no decode
   // restart). Called by the app after any edit that may touch the active cue
   // so live-editable fields (fade in/out, etc.) stay current. No-op when
@@ -1794,6 +1804,9 @@ class MediaEngine {
   // clock runs at it, and the tap resamples by it so a recording hears what
   // the room hears. The audio clock needs nothing: it counts frames the
   // device has taken, and a frame means the same moment at any ratio.
+  double playerSpeed_ = 0.0; // runtime player control, reset on TAKE
+  bool playerTapeMode_ = true;
+  bool previewEditsStaged_ = false;
   double tapeSpeed_ = 1.0;
   std::atomic<double> tapeSpeedAudio_ {1.0};   // the same, for the tap on the audio thread
   // tapeSpeed_ is the product of these two: the operator's (setTapeSpeed) and

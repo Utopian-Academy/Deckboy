@@ -34,6 +34,7 @@
 // ============================================================================
 
 #include "engine/media_engine.hpp"
+#include "core/player_audio_speed.hpp"
 #include "engine/stage_timings.hpp"
 #if defined(__linux__) && DECKBOY_INPROC_DECODE
 #include "engine/drm_prime_import.hpp"
@@ -233,6 +234,9 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   // A new cue starts at its own speed: a fade that slowed the last one down
   // belonged to that one. So does lock-to-screen's trim: the new cue finds
   // its own, or none.
+  playerSpeed_ = 0.0;
+  playerTapeMode_ = true;
+  previewEditsStaged_ = false;
   tapeSpeed_ = 1.0;
   userTapeSpeed_ = 1.0;
   screenLockTrim_ = 1.0;
@@ -636,7 +640,14 @@ void MediaEngine::syncActiveCueSnapshot(const Cue& cue) {
   if (!activeCueSnapshot_) {
     return;  // nothing loaded — loadCue creates the snapshot
   }
-  *activeCueSnapshot_ = cue;
+  Cue incoming = cue;
+  if (previewEditsStaged_) {
+    incoming.inPointSeconds = activeCueSnapshot_->inPointSeconds;
+    incoming.outPointSeconds = activeCueSnapshot_->outPointSeconds;
+    incoming.fadeInSeconds = activeCueSnapshot_->fadeInSeconds;
+    incoming.fadeOutSeconds = activeCueSnapshot_->fadeOutSeconds;
+  }
+  *activeCueSnapshot_ = std::move(incoming);
   syncAudioFadeParams();
   // Every editor reaches this path, including remote and batch edits. A new
   // CPU effect must reach queued and paused frames without another TAKE.
@@ -763,7 +774,7 @@ void MediaEngine::refreshActiveCueRuntime(const Cue* updatedCue) {
     return;
   }
 
-  playbackSpeed_ = std::clamp(activeCue_->playbackSpeed, 0.25, 4.0);
+  playbackSpeed_ = playerSpeed_ > 0 ? playerSpeed_ : std::clamp(activeCue_->playbackSpeed, 0.25, 4.0);
   pausePoints_ = activeCue_->pausePoints;
 
   if (activeCue_->kind != CueKind::Video && activeCue_->kind != CueKind::Audio) {
@@ -844,6 +855,7 @@ void MediaEngine::refreshActiveCueRuntime(const Cue* updatedCue) {
 //   refreshActiveCueRuntime re-seeks and keeps the same absolute frame on
 //   screen across it.
 void MediaEngine::applyActiveCueTrimEdit(const Cue& cue) {
+  if (previewEditsStaged_) return;
   if (!activeCue_) {
     return;
   }
@@ -1147,7 +1159,7 @@ void MediaEngine::seek(double seconds, bool clearVisualFrame) {
   if (!activeCue_) {
     return;
   }
-  if (activeCue_->kind == CueKind::Image || isSourceCueKind(activeCue_->kind)) {
+  if (isSourceCueKind(activeCue_->kind)) {
     return;
   }
   // A held text cue has a clock but no end. Treating zero duration as its
@@ -1161,7 +1173,7 @@ void MediaEngine::seek(double seconds, bool clearVisualFrame) {
   avJumpExpected_ = true;   // a seek is a deliberate move
   if (clamped < duration_) playedToEnd_ = false;   // sent back: not finished
   lastRenderedFrameIndex_ = static_cast<std::uint64_t>(-1);
-  if (activeCue_->kind == CueKind::Text) return;
+  if (activeCue_->kind == CueKind::Text || activeCue_->kind == CueKind::Image) return;
   restartMediaFpsWindow();
   if (clearVisualFrame) {
     displayFrame_.reset();
@@ -7992,12 +8004,8 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
   }
   std::string scaleFilter = "scale=" + std::to_string(decodeW) + ":" + std::to_string(decodeH)
                           + ":flags=fast_bilinear";
-  double speed = std::clamp(cue.playbackSpeed, 0.25, 4.0);
-  if (std::abs(speed - 1.0) > 0.01) {
-    std::ostringstream pts;
-    pts << std::fixed << std::setprecision(4) << (1.0 / speed);
-    scaleFilter += ",setpts=" + pts.str() + "*PTS";
-  }
+  double speed = playerSpeed_ > 0 ? playerSpeed_ : std::clamp(cue.playbackSpeed, 0.25, 4.0);
+  // Raw source frames retain their source cadence; update() applies speed.
   // Pixel format is per-cue (see cueDecodesAsRgba) and fixed for the life of
   // this decode. A live look edit that changes the answer no longer reopens
   // it -- see adoptLookWithoutRestart. Documented in DEVNOTES.md
@@ -8078,6 +8086,7 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
     videoArgs.insert(videoArgs.end(), {"-vf", scaleFilter});
   }
   videoArgs.insert(videoArgs.end(), {
+    "-fps_mode", "passthrough",
     "-f", "rawvideo",
     "-pix_fmt", ffmpegPixFmt,
     "pipe:1"
@@ -8208,11 +8217,8 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
     }
     if (isNdiSource) audioArgs.insert(audioArgs.end(), {"-f", "libndi_newtek"});
     audioArgs.insert(audioArgs.end(), {"-i", isNdiSource ? mediaPath.substr(6) : mediaPath, "-vn"});
-    std::string tempo;
-    double remaining = speed;
-    while (remaining < 0.5) { tempo += ",atempo=0.5"; remaining /= 0.5; }
-    while (remaining > 2.0) { tempo += ",atempo=2.0"; remaining /= 2.0; }
-    if (std::abs(remaining - 1.0) > 0.00001) tempo += ",atempo=" + std::to_string(remaining);
+    const std::string tempo = "," + deckboy::core::playerAudioSpeedFilter(
+      speed, playerSpeed_ > 0 && playerTapeMode_, audioRate_);
     if (cue.audioChannelMode == 1) {
       const char* layouts[] = {"", "mono", "stereo", "2.1", "4.0", "5.0", "5.1", "6.1", "7.1"};
       const std::vector<std::vector<std::string>> lanes = {{}, {"FC"}, {"FL","FR"},
@@ -8995,6 +9001,20 @@ void MediaEngine::putAudioToStream(const std::vector<std::int16_t>& stereo, int 
 
 // ── TAPE SPEED ──────────────────────────────────────────────────────────────
 
+bool MediaEngine::setPlayerSpeed(double speed, bool tape) {
+  if (!activeCue_ || !std::isfinite(speed) || speed < 0.0001 || speed > 10.0) return false;
+  if (playerSpeed_ == speed && playerTapeMode_ == tape) return true;
+  const bool running = state_ == TransportState::Playing;
+  const double at = position();
+  if (running) pause();
+  playerSpeed_ = speed;
+  playerTapeMode_ = tape;
+  refreshActiveCueRuntime();
+  seek(at);
+  if (running) play();
+  return true;
+}
+
 void MediaEngine::setTapeSpeed(double speed) {
   userTapeSpeed_ = std::clamp(speed, 0.25, 4.0);
   applyEffectiveTapeSpeed(userTapeSpeed_ * screenLockTrim_);
@@ -9507,6 +9527,7 @@ bool MediaEngine::startInprocDecoders(const Cue& cue, const std::string& mediaPa
     pending->audioParams.path = mediaPath;
     pending->audioParams.startSeconds = mediaStartSeconds;
     pending->audioParams.speed = speed;
+    pending->audioParams.tape = playerSpeed_ > 0 && playerTapeMode_;
     pending->audioParams.audioTrack = std::max(0, cue.audioTrack);
     pending->audioParams.allMonoTracks = cue.audioChannelMode == 1;
     pending->audioParams.preserveChannels = cue.audioChannelMode == 2;

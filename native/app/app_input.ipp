@@ -1075,6 +1075,11 @@
     if (beginLayoutSplitDrag(x, y)) {
       return;
     }
+    if (deskLayoutIs("pro-player") && proScrubArmed_ && pointInRect(x, y, proScrubRect_)) {
+      proScrubDragging_ = true;
+      proScrubAt(x);
+      return;
+    }
     if (handleLayoutClick(x, y)) {
       return;
     }
@@ -1591,6 +1596,10 @@
       return;
     }
     // The Rundown layout's own list (app_layouts.ipp): a row a notch.
+    if (deskLayoutIs("pro-player") && pointInRect(mouseX_, mouseY_, proTableRect_)) {
+      proWheelRows_ -= wheelY;
+      return;
+    }
     if (deskLayoutIs("rundown") && rundownListRect_.w > 0 && pointInRect(mouseX_, mouseY_, rundownListRect_)) {
       rundownWheelRows_ -= wheelY;
       return;
@@ -1618,6 +1627,8 @@
   }
 
   void handleMouseMotion(int x, int y) {
+    if (proSliderDragging_ >= 0) { proSliderAt(x); return; }
+    if (proScrubDragging_) { proScrubAt(x); return; }
     if (patchScrub_.active) {
       updatePatchScrub(x, y);
       return;
@@ -2400,6 +2411,10 @@
       // Each stage announces the next one, so the sequence is discoverable
       // instead of something the operator has to know.
       case SDLK_ESCAPE: {
+        if (deskLayoutIs("pro-player") && !keyRepeat && !tutorialTakesEscape()) {
+          allStop();
+          break;
+        }
         if (!keyRepeat && !tutorialTakesEscape()) {
           escapeEscalation(sourceWindowId);
         }
@@ -2427,10 +2442,15 @@
         break;
       }
       case SDLK_1:
+        if (mod & SDL_KMOD_ALT) { if (!keyRepeat) proGoEndIn(10); break; }
         toggleUiSounds();
         break;
       case SDLK_2:
+        if (mod & SDL_KMOD_ALT) { if (!keyRepeat) proGoEndIn(20); break; }
         toggleUiTransitions();
+        break;
+      case SDLK_3:
+        if (mod & SDL_KMOD_ALT) { if (!keyRepeat) proGoEndIn(30); }
         break;
       case SDLK_4:
         togglePlaylistLoop();

@@ -53,6 +53,8 @@ int main(int argc, char** argv) {
         cue.audioChannelMode = cue.kind == CueKind::Video ? 1 : 2;
         cue.audioMatrix = {{0, 7, 0.5f}, {7, 0, 1.0f}};
         cue.duration = 12.0;
+        cue.comment = "Comment\twith\nUnicode \xc3\xa9";
+        cue.section = "Section\\name";
         cue.inPointSeconds = cue.kind == CueKind::Video ? 1.25 : 0.0;
         cue.outPointSeconds = cue.kind == CueKind::Video ? 8.5 : 0.0;
         cue.fadeInSeconds = 0.75;
@@ -95,6 +97,28 @@ int main(int argc, char** argv) {
     const auto first = dir / "synthetic.deckboy";
     require(deckboy::showfile::save(first.string(), project), "synthetic save");
     const auto loaded = roundTrip(first, dir / "synthetic-again.deckboy");
+    {
+      std::istringstream input(bytes(first));
+      std::ostringstream old;
+      std::string line;
+      while (std::getline(input, line)) {
+        if (line.rfind("cue\t", 0) == 0) {
+          // Everything after vs + 238: #13's slot, the comment and section,
+          // then Illusion's rotation, the wiggle and the layer styles.
+          for (int n = 0; n < 6; ++n) line.erase(line.find_last_of('\t'));
+        }
+        old << line << '\n';
+      }
+      const auto legacy = dir / "before-pro-player.deckboy";
+      { std::ofstream out(legacy); out << old.str(); }
+      const auto before = deckboy::showfile::load(legacy.string());
+      require(before.decks.size() == loaded.decks.size(), "legacy deck count");
+      for (const auto& deck : before.decks) for (const auto& cue : deck.cues) {
+        require(cue.comment.empty() && cue.section.empty(), "legacy metadata defaults empty");
+        require(cue.audioChannelMode == (cue.kind == CueKind::Video ? 1 : 2), "legacy audio field preserved");
+      }
+      std::cout << "Pro Player: escaped metadata round trip and 3-field legacy tail pass\n";
+    }
     require(loaded.title == project.title && loaded.decks.size() == 2, "title/decks preserved");
     const auto& loadedOutput = loaded.outputs.at(0);
     require(loadedOutput.aoiLeft == output.aoiLeft && loadedOutput.aoiTop == output.aoiTop &&
@@ -106,6 +130,8 @@ int main(int argc, char** argv) {
       require(loaded.decks[d].cues.size() == 3, "three cue kinds preserved");
       for (std::size_t c = 0; c < 3; ++c) {
         const auto& cue = loaded.decks[d].cues[c];
+        require(cue.comment == project.decks[d].cues[c].comment &&
+                cue.section == project.decks[d].cues[c].section, "Pro Player metadata preserved");
         require(cue.kind == project.decks[d].cues[c].kind &&
                 cue.inPointSeconds == (cue.kind == CueKind::Video ? 1.25 : 0.0) &&
                 cue.outPointSeconds == (cue.kind == CueKind::Video ? 8.5 : 0.0) &&

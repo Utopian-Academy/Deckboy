@@ -15,6 +15,7 @@
 #include "engine/stage_timings.hpp"
 
 #include "core/constants.hpp"
+#include "core/player_audio_speed.hpp"
 #include "core/hdr_to_sdr.hpp"
 #include "core/io_utils.hpp"          // readSome, for PipeDemuxer
 
@@ -1408,10 +1409,7 @@ struct MonoAudioJoin {
     // Equal-sized input blocks keep join from losing the last partial block of
     // a shorter/resampled track. Remove that block's padding after the join.
     chain += ",atrim=duration=" + std::to_string(duration - p.startSeconds);
-    double speed = std::clamp(p.speed, 0.01, 100.0);
-    while (speed < 0.5) { chain += ",atempo=0.5"; speed /= 0.5; }
-    while (speed > 2.0) { chain += ",atempo=2.0"; speed /= 2.0; }
-    if (std::abs(speed - 1.0) > 0.00001) chain += ",atempo=" + std::to_string(speed);
+    chain += "," + deckboy::core::playerAudioSpeedFilter(p.speed, p.tape, p.sampleRate);
     chain += ",aformat=sample_fmts=s16:sample_rates=" + std::to_string(p.sampleRate) + "[out]";
     const int parsed = valid ? avfilter_graph_parse_ptr(graph, chain.c_str(), &inputs, &outputs, nullptr) : -1;
     avfilter_inout_free(&inputs); avfilter_inout_free(&outputs);
@@ -1613,7 +1611,7 @@ struct AudioPipeline::Impl {
         trimPending = true;
       }
     }
-    useFilter = std::abs(params.speed - 1.0) > 0.01;
+    useFilter = std::abs(params.speed - 1.0) > 1e-9;
     // swr / filter graph are initialized lazily from the first decoded frame,
     // whose sample format/rate/layout are authoritative.
     return true;
@@ -1666,7 +1664,7 @@ struct AudioPipeline::Impl {
       av_channel_layout_describe(&first->ch_layout, outputLayout, sizeof(outputLayout));
     // aformat pins the sink output to the exact stream format the engine
     // expects, so no sink option plumbing is needed.
-    std::string chain = buildAtempoChain(params.speed) +
+    std::string chain = deckboy::core::playerAudioSpeedFilter(params.speed, params.tape, params.sampleRate) +
       ",aformat=sample_fmts=s16:sample_rates=" +
       std::to_string(params.sampleRate) + ":channel_layouts=" + outputLayout;
     AVFilterInOut* outputs = avfilter_inout_alloc();

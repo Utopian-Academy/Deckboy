@@ -1909,6 +1909,8 @@ struct Cue {
   // its media, relative only in a bundle. Empty: the automatic picture.
   std::string thumbnailPath;
   std::string notes;                      // free-form operator notes shown in inspector
+  std::string comment;                    // Pro Player metadata, independent of notes
+  std::string section;                    // explicit section; empty inherits in Pro Player
   std::string cueNumber;                  // traditional show cue number (e.g. "Q1.5")
   std::string subtitlePath;               // path to external .srt file (empty = use embedded)
   std::string subtitleStreamId;           // embedded subtitle stream index (e.g. "0:s:0")
@@ -3323,6 +3325,7 @@ struct Project {
   // other device in the show follows: if it is not there when the show
   // opens it is reported, never silently swapped for whatever enumerated
   // first, and never written back over what the operator asked for.
+  std::string previewDeviceName;          // explicit separate Pro Player output; empty is silent
   std::string monitorDeviceName;
   // -1 = follow the focused playlist, which is what an operator flicking
   // through a show wants. Otherwise the playlist is pinned.
@@ -3771,6 +3774,8 @@ enum class QuickAction {
   // -- Metadata / labels ---
   CycleColorTag,
   EditNotes,
+  EditComment,
+  EditSection,
   EditSourceRef,
   EditBrowserUrl,
   GotoMinus10, GotoMinus20, GotoMinus30,

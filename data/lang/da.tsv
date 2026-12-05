@@ -5877,3 +5877,23 @@ gradient overlay	gradientoverlay
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <hvilken> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: en farve er #rrggbb
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from eller gradient-to
+Comment	Kommentar
+PREVIEW	FORHÅNDSVISNING
+Section	Sektion
+Pro Player	Pro-afspiller
+SPEED {1}x	HASTIGHED {1}x
+Played: {1}	Afspillet: {1}
+No cue on air	Ingen cue på luften
+SCRUB THE PROGRAM	SKRUB PROGRAM
+PROPLAYER: unknown action	PROPLAYER: ukendt handling
+This cue has no fixed end	Denne cue har ingen fast slutning
+Inherited from section: {1}	Arvet fra sektion: {1}
+Pro Player is not on screen	Pro-afspiller er ikke på skærmen
+Program scrub is not enabled	Skrub af PROGRAM er ikke slået til
+GOENDIN: expected 10, 20 or 30	GOENDIN: forventede 10, 20 eller 30
+Choose a separate preview output	Vælg en separat udgang til forhåndsvisning
+Preview unavailable for this cue	Forhåndsvisning utilgængelig for denne cue
+Speed must be between 0.0001 and 10	Hastigheden skal være mellem 0.0001 og 10
+Preview output is unavailable or used by program	Udgang til forhåndsvisning er utilgængelig eller bruges af PROGRAM
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: forventede PREVIEW eller PROGRAM og en handling
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (KLASSISK, OPERATØR, FREMVISNING, KØREPLAN, PRO-AFSPILLER, KLIPGITTER, CUESTAK, KONSOL, KOMPAKT eller TEATER)

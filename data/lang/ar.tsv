@@ -5955,3 +5955,23 @@ gradient overlay	طبقة تدرج
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <أي> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: اللون بصيغة #rrggbb
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border أو shadow أو glow أو inner-glow أو overlay أو gradient-from أو gradient-to
+Comment	تعليق
+PREVIEW	معاينة
+Section	قسم
+Pro Player	المشغّل الاحترافي
+SPEED {1}x	السرعة {1}x
+Played: {1}	شُغّل: {1}
+No cue on air	لا كيو على الهواء
+SCRUB THE PROGRAM	فرك PROGRAM
+PROPLAYER: unknown action	PROPLAYER: إجراء غير معروف
+This cue has no fixed end	هذا الكيو بلا نهاية ثابتة
+Inherited from section: {1}	موروث من القسم: {1}
+Pro Player is not on screen	المشغّل الاحترافي ليس على الشاشة
+Program scrub is not enabled	فرك PROGRAM غير مفعّل
+GOENDIN: expected 10, 20 or 30	GOENDIN: المتوقع 10 أو 20 أو 30
+Choose a separate preview output	اختر خرج معاينة منفصلًا
+Preview unavailable for this cue	المعاينة غير متاحة لهذا الكيو
+Speed must be between 0.0001 and 10	يجب أن تكون السرعة بين 0.0001 و10
+Preview output is unavailable or used by program	خرج المعاينة غير متاح أو يستخدمه PROGRAM
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: المتوقع PREVIEW أو PROGRAM وإجراء
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (كلاسيكي، المشغّل، واجهة العرض، جدول الفقرات، المشغّل الاحترافي، شبكة المقاطع، مكدس الكيو، وحدة التحكم، مضغوط أو مسرح)

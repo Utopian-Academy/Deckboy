@@ -5941,3 +5941,23 @@ gradient overlay	градиентно наслагване
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <кой> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: цветът е #rrggbb
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from или gradient-to
+Comment	Коментар
+PREVIEW	ПРЕГЛЕД
+Section	Раздел
+Pro Player	Про плейър
+SPEED {1}x	СКОРОСТ {1}x
+Played: {1}	Изпълнено: {1}
+No cue on air	Няма cue в ефир
+SCRUB THE PROGRAM	ПРЕВЪРТАНЕ НА PROGRAM
+PROPLAYER: unknown action	PROPLAYER: неизвестно действие
+This cue has no fixed end	Този cue няма фиксиран край
+Inherited from section: {1}	Наследено от раздел: {1}
+Pro Player is not on screen	Про плейър не е на екрана
+Program scrub is not enabled	Превъртането на PROGRAM не е включено
+GOENDIN: expected 10, 20 or 30	GOENDIN: очаква се 10, 20 или 30
+Choose a separate preview output	Избери отделен изход за преглед
+Preview unavailable for this cue	Прегледът е недостъпен за този cue
+Speed must be between 0.0001 and 10	Скоростта трябва да е между 0.0001 и 10
+Preview output is unavailable or used by program	Изходът за преглед е недостъпен или се ползва от PROGRAM
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: очаква се PREVIEW или PROGRAM и действие
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (КЛАСИЧЕСКО, ОПЕРАТОР, ВИТРИНА, СЦЕНАРИЙ, ПРО ПЛЕЙЪР, МРЕЖА КЛИПОВЕ, СТЕК CUE, КОНЗОЛА, КОМПАКТНО или ТЕАТЪР)

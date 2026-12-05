@@ -319,6 +319,7 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
          << '\t' << project.motion.sensitivity << '\t' << project.motion.riseSeconds
          << '\t' << project.motion.fallSeconds << '\t' << (project.motion.mirror ? 1 : 0)
          << '\t' << deckboy::motion::zonesToText(project.motion.zones) << '\n';
+  output << "preview_device\t" << escapeField(project.previewDeviceName) << '\n';
   output << "monitor_device\t" << escapeField(project.monitorDeviceName) << '\n';
   output << "monitor_deck\t" << project.monitorDeckIndex << '\n';
   for (const NamedAudioOutput& named : project.namedAudioOutputs) {
@@ -516,7 +517,7 @@ inline const std::vector<std::string>& deskSettingKeyList() {
     "space_takes", "go_guard_ms", "geometry_aspect_link", "synth_keyboard", "synth_octave",
     "draw_brush", "browse_folder", "update_check", "desk_name",
     // this computer's hardware and folders
-    "midi_device", "monitor_device", "monitor_deck", "recording_dir", "captions_model",
+    "midi_device", "preview_device", "monitor_device", "monitor_deck", "recording_dir", "captions_model",
     // who may control this computer
     "allow_remote_network", "trusted_controllers", "companion_passphrase", "web_remote_enabled",
     "crew_pages", "web_remote_level", "web_remote_haptics", "web_monitor_enabled", "web_monitor_port",
@@ -1301,9 +1302,11 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
         << '\t' << cue.subtitleStyle << '\t' << cue.subtitleColour
         // vs + 238: opt-in discrete audio; absent in old shows means stereo
         << '\t' << cue.audioChannelMode
-        // vs + 239-241: reserved (239 for #13, 240-241 for the Pro Player's
-        // comment and section, codex/STATUS.md); written empty until then.
-        << '\t' << '\t' << '\t'
+        // vs + 239: reserved for #13 (empty)
+        << '\t' << ""
+        // vs + 240-241: the Pro Player's comment and section
+        << '\t' << escapeField(cue.comment)
+        << '\t' << escapeField(cue.section)
         // vs + 242: an Illusion drift field's rotation, a whole turn over 0-1
         << '\t' << cue.illusion.angle
         // vs + 243: a picture's wiggle
@@ -1635,6 +1638,8 @@ bool applyProjectScalarLine(Project& project, const std::vector<std::string>& fi
   } else if (fields[0] == "splash_character") {
     std::string v = safeString(fields, 1);
     project.splashCharacter = v.empty() ? std::string("deckbot") : v;
+  } else if (fields[0] == "preview_device") {
+    project.previewDeviceName = safeString(fields, 1);
   } else if (fields[0] == "monitor_device") {
     project.monitorDeviceName = safeString(fields, 1);
   } else if (fields[0] == "monitor_deck") {
@@ -3449,6 +3454,8 @@ Project loadProject(const fs::path& projectFile,
         if (fields.size() >= static_cast<std::size_t>(vs + 239)) {
           cue.audioChannelMode = std::clamp(safeInt(fields, vs + 238, 0), 0, 2);
         }
+        if (fields.size() >= static_cast<std::size_t>(vs + 241)) cue.comment = safeString(fields, vs + 240);
+        if (fields.size() >= static_cast<std::size_t>(vs + 242)) cue.section = safeString(fields, vs + 241);
         if (fields.size() >= static_cast<std::size_t>(vs + 243)) {
           cue.illusion.angle = std::clamp(safeDouble(fields, vs + 242, 0.0), 0.0, 1.0);
         }

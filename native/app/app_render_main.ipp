@@ -8231,6 +8231,16 @@
       finishInspectorSection(afxSection, afxY);
     }
 
+    // Common metadata belongs outside every per-kind branch.
+    if (selectedCue) {
+      int metadataY = inspectorSectionBottomMax_ + kInspectorSectionGap;
+      metadataY = drawInspectorEditableRow(metadataY, "Comment", selectedCue->comment,
+          QuickAction::EditComment, "Comment", pal.fg);
+      metadataY = drawInspectorEditableRow(metadataY, "Section", selectedCue->section,
+          QuickAction::EditSection, "Section", pal.fg);
+      inspectorSectionBottomMax_ = metadataY;
+    }
+
     // TEXT MODE, for any cue kind at all.
     //
     // OUTSIDE the per-kind chain above, deliberately. That chain has one

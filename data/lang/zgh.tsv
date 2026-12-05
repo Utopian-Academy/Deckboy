@@ -5954,3 +5954,23 @@ gradient overlay	ⴰⴼⵍⵍⴰⵢ ⵏ ⵓⵙⵎⵓⵜⵜⵢ
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <ⵎⴰⵏ> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: ⵉⵏⵉ ⴷ #rrggbb
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from ⵏⵖ gradient-to
+Comment	ⴰⵙⴼⵙⵔ
+PREVIEW	ⵜⴰⵎⵥⵕⵉⵜ ⵜⴰⵣⵡⴰⵔⵓⵜ
+Section	ⵜⴰⴳⵣⵎⵉ
+Pro Player	ⴰⵎⵙⵙⵓⵔⴰⵔ ⴰⵎⵙⵏⴰⵢ
+SPEED {1}x	ⴰⵣⵣⴰⵍ {1}x
+Played: {1}	ⵉⵜⵜⵓⵙⵙⵓⵔⴰⵔ: {1}
+No cue on air	ⵓⵔ ⵉⵍⵍⵉ cue ⵖ ⵜⵓⴼⴼⵖⴰ
+SCRUB THE PROGRAM	ⴰⵙⵎⵓⵙⵙⵓ ⵏ PROGRAM
+PROPLAYER: unknown action	PROPLAYER: ⵜⵉⴳⴰⵡⵜ ⵓⵔ ⵉⵜⵜⵓⵙⵙⵏⵏ
+This cue has no fixed end	cue ⴰⴷ ⵓⵔ ⵖⵓⵔⵙ ⵜⴰⴳⴳⴰⵔⵜ ⵉⵜⵜⵓⵟⵟⴼⵏ
+Inherited from section: {1}	ⵉⵜⵜⵓⵡⵔⵜ ⵣⵖ ⵜⴳⵣⵎⵉ: {1}
+Pro Player is not on screen	ⴰⵎⵙⵙⵓⵔⴰⵔ ⴰⵎⵙⵏⴰⵢ ⵓⵔ ⵉⵍⵍⵉ ⴼ ⵓⴳⴷⵉⵍ
+Program scrub is not enabled	ⴰⵙⵎⵓⵙⵙⵓ ⵏ PROGRAM ⵓⵔ ⵉⵔⵎⵉⴷ
+GOENDIN: expected 10, 20 or 30	GOENDIN: ⵉⵜⵜⵓⵜⵔⴰ 10, 20 ⵏⵖ 30
+Choose a separate preview output	ⵙⵜⵉ ⵢⴰⵜ ⵜⵓⴼⴼⵖⴰ ⵢⴰⴹⵏ ⵉ ⵜⵎⵥⵕⵉⵜ ⵜⴰⵣⵡⴰⵔⵓⵜ
+Preview unavailable for this cue	ⵜⴰⵎⵥⵕⵉⵜ ⵜⴰⵣⵡⴰⵔⵓⵜ ⵓⵍⴰⵛ ⵜ ⵉ cue ⴰⴷ
+Speed must be between 0.0001 and 10	ⴰⵣⵣⴰⵍ ⵉⵇⵇⴰⵏ ⴰⴷ ⵉⵍⵉⵙ ⴳⵔ 0.0001 ⴷ 10
+Preview output is unavailable or used by program	ⵜⵓⴼⴼⵖⴰ ⵏ ⵜⵎⵥⵕⵉⵜ ⵜⴰⵣⵡⴰⵔⵓⵜ ⵓⵍⴰⵛ ⵜ ⵏⵖ ⵜⵜⵙⵙⵎⵔⵙ ⵜⵜ PROGRAM
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: ⵉⵜⵜⵓⵜⵔⴰ PREVIEW ⵏⵖ PROGRAM ⴷ ⵢⴰⵜ ⵜⵉⴳⴰⵡⵜ
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (ⴰⵎⵏⵙⴰⵢ, ⴰⵎⵏⴱⴱⴰⴹ, ⴰⵙⴽⴰⵏ, ⴰⵙⵍⵙⵍ, ⴰⵎⵙⵙⵓⵔⴰⵔ ⴰⵎⵙⵏⴰⵢ, ⵜⴰⵥⴹⴹⵓⵜ ⵏ ⵉⴼⵔⴷⵉⵙⵏ, ⴰⵙⵎⵓⵏ ⵏ cue, ⴰⵏⴱⴹ, ⴰⵎⵥⵢⴰⵏ ⵏⵖ ⴰⵎⵣⴳⵓⵏ)

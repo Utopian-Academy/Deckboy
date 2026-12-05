@@ -5945,3 +5945,23 @@ gradient overlay	グラデーションオーバーレイ
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <対象> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: 色は #rrggbb 形式
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border、shadow、glow、inner-glow、overlay、gradient-from または gradient-to
+Comment	コメント
+PREVIEW	プレビュー
+Section	セクション
+Pro Player	プロプレーヤー
+SPEED {1}x	速度 {1}x
+Played: {1}	再生済み: {1}
+No cue on air	オンエア中のキューなし
+SCRUB THE PROGRAM	PROGRAMをスクラブ
+PROPLAYER: unknown action	PROPLAYER: 不明な動作
+This cue has no fixed end	このキューには固定の終了位置がありません
+Inherited from section: {1}	セクションから継承: {1}
+Pro Player is not on screen	プロプレーヤーが画面にありません
+Program scrub is not enabled	PROGRAMのスクラブが有効になっていません
+GOENDIN: expected 10, 20 or 30	GOENDIN: 10、20、30 のいずれかを指定
+Choose a separate preview output	別のプレビュー出力を選択
+Preview unavailable for this cue	このキューはプレビュー利用不可
+Speed must be between 0.0001 and 10	速度は0.0001～10の範囲で指定してください
+Preview output is unavailable or used by program	プレビュー出力が利用不可か PROGRAM で使用中
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: PREVIEW または PROGRAM と動作を指定
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASSIC、OPERATOR、SHOWPIECE、RUNDOWN、PRO-PLAYER、CLIPGRID、CUESTACK、CONSOLE、COMPACT または THEATRE)

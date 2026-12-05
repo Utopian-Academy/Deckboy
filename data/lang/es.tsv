@@ -5901,3 +5901,23 @@ gradient overlay	superposición de degradado
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <cuál> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: el color es #rrggbb
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from o gradient-to
+Comment	Comentario
+PREVIEW	VISTA PREVIA
+Section	Sección
+Pro Player	Reproductor Pro
+SPEED {1}x	VELOCIDAD {1}x
+Played: {1}	Reproducido: {1}
+No cue on air	Ningún cue al aire
+SCRUB THE PROGRAM	BARRER EL PROGRAM
+PROPLAYER: unknown action	PROPLAYER: acción desconocida
+This cue has no fixed end	Este cue no tiene un final fijo
+Inherited from section: {1}	Heredado de la sección: {1}
+Pro Player is not on screen	El Reproductor Pro no está en pantalla
+Program scrub is not enabled	El barrido de PROGRAM no está activado
+GOENDIN: expected 10, 20 or 30	GOENDIN: se espera 10, 20 o 30
+Choose a separate preview output	Elige una salida de vista previa independiente
+Preview unavailable for this cue	Vista previa no disponible para este cue
+Speed must be between 0.0001 and 10	La velocidad debe estar entre 0.0001 y 10
+Preview output is unavailable or used by program	La salida de vista previa no está disponible o la usa PROGRAM
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: se espera PREVIEW o PROGRAM y una acción
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLÁSICO, OPERADOR, VITRINA, ESCALETA, REPRODUCTOR PRO, CUADRÍCULA DE CLIPS, PILA DE CUES, CONSOLA, COMPACTO o TEATRO)

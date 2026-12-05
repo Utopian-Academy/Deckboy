@@ -5956,3 +5956,22 @@ gradient overlay	lumasetalana
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <pika> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: luma esa #rrggbb
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from o gradient-to
+Comment	Grahola
+PREVIEW	MUNAMIRA
+Section	Pata
+Pro Player	Provekiwia
+SPEED {1}x	ZARA {1}x
+Played: {1}	Veko: {1}
+No cue on air	Vaveka kae luma
+PROPLAYER: unknown action	PROPLAYER: patakora vamiro
+This cue has no fixed end	Veka nakae vahalorana
+Inherited from section: {1}	Velo mun pata: {1}
+Pro Player is not on screen	Provekiwia va esa kae vekadeka
+Program scrub is not enabled	Koravekatira va esa pon
+GOENDIN: expected 10, 20 or 30	GOENDIN: peni 10, 20 nu 30
+Choose a separate preview output	Piki munamirasenadora novo
+Preview unavailable for this cue	Munamira vapono go veka nakae
+Speed must be between 0.0001 and 10	Zara peni mun 0.0001 go 10
+Preview output is unavailable or used by program	Munamirasenadora vapono nu koraveka guri
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: peni PREVIEW nu PROGRAM o patakora
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT nu THEATRE)

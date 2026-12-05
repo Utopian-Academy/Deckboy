@@ -5947,3 +5947,23 @@ gradient overlay	ग्रेडिएंट ओवरले
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <कौन-सा> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: रंग #rrggbb के रूप में
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from या gradient-to
+Comment	टिप्पणी
+PREVIEW	प्रीव्यू
+Section	अनुभाग
+Pro Player	प्रो प्लेयर
+SPEED {1}x	गति {1}x
+Played: {1}	चलाया गया: {1}
+No cue on air	कोई क्यू ऑन एयर नहीं
+SCRUB THE PROGRAM	PROGRAM स्क्रब करें
+PROPLAYER: unknown action	PROPLAYER: अज्ञात क्रिया
+This cue has no fixed end	इस क्यू का कोई स्थिर अंत नहीं है
+Inherited from section: {1}	अनुभाग से प्राप्त: {1}
+Pro Player is not on screen	प्रो प्लेयर स्क्रीन पर नहीं है
+Program scrub is not enabled	PROGRAM स्क्रब सक्षम नहीं है
+GOENDIN: expected 10, 20 or 30	GOENDIN: 10, 20 या 30 अपेक्षित
+Choose a separate preview output	अलग प्रीव्यू आउटपुट चुनें
+Preview unavailable for this cue	इस क्यू के लिए प्रीव्यू अनुपलब्ध
+Speed must be between 0.0001 and 10	गति 0.0001 और 10 के बीच होनी चाहिए
+Preview output is unavailable or used by program	प्रीव्यू आउटपुट अनुपलब्ध है या PROGRAM द्वारा उपयोग में है
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: PREVIEW या PROGRAM और एक क्रिया अपेक्षित
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT या THEATRE)

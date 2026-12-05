@@ -5865,3 +5865,23 @@ gradient overlay	verloopoverlay
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <welke> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: een kleur is #rrggbb
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from of gradient-to
+Comment	Opmerking
+PREVIEW	VOORBEELD
+Section	Sectie
+Pro Player	Pro-speler
+SPEED {1}x	SNELHEID {1}x
+Played: {1}	Afgespeeld: {1}
+No cue on air	Geen cue in de lucht
+SCRUB THE PROGRAM	PROGRAM SCRUBBEN
+PROPLAYER: unknown action	PROPLAYER: onbekende actie
+This cue has no fixed end	Deze cue heeft geen vast einde
+Inherited from section: {1}	Overgenomen van sectie: {1}
+Pro Player is not on screen	Pro-speler staat niet op het scherm
+Program scrub is not enabled	Program-scrub is niet ingeschakeld
+GOENDIN: expected 10, 20 or 30	GOENDIN: 10, 20 of 30 verwacht
+Choose a separate preview output	Kies een aparte voorbeelduitgang
+Preview unavailable for this cue	Voorbeeld niet beschikbaar voor deze cue
+Speed must be between 0.0001 and 10	Snelheid moet tussen 0.0001 en 10 liggen
+Preview output is unavailable or used by program	Voorbeelduitgang niet beschikbaar of in gebruik door program
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: PREVIEW of PROGRAM en een actie verwacht
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT of THEATRE)

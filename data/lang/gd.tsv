@@ -5935,3 +5935,23 @@ gradient overlay	thar-chòmhdach caiseid
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <cò> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: dath ann an cruth #rrggbb
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from no gradient-to
+Comment	Beachd
+PREVIEW	RO-SHEALLADH
+Section	Earrann
+Pro Player	Cluicheadair Pro
+SPEED {1}x	LUATHS {1}x
+Played: {1}	Air a chluich: {1}
+No cue on air	Chan eil cue air an adhar
+SCRUB THE PROGRAM	SGRÌOB AM PROGRAM
+PROPLAYER: unknown action	PROPLAYER: gnìomh neo-aithnichte
+This cue has no fixed end	Chan eil crìoch shocraichte aig a' cue seo
+Inherited from section: {1}	Air a shealbhachadh on earrann: {1}
+Pro Player is not on screen	Chan eil an Cluicheadair Pro air an sgrìn
+Program scrub is not enabled	Chan eil sgrìob PROGRAM air a chur an comas
+GOENDIN: expected 10, 20 or 30	GOENDIN: tha dùil ri 10, 20 no 30
+Choose a separate preview output	Tagh às-chur ro-sheallaidh fa leth
+Preview unavailable for this cue	Chan eil ro-shealladh ri fhaighinn airson a' cue seo
+Speed must be between 0.0001 and 10	Feumaidh an luaths a bhith eadar 0.0001 agus 10
+Preview output is unavailable or used by program	Chan eil às-chur ro-sheallaidh ri fhaighinn no tha PROGRAM ga chleachdadh
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: tha dùil ri PREVIEW no PROGRAM agus gnìomh
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASAIGEACH, OBRAICHE, TAISBEANADH, CLÀR-RUITH, CLUICHEADAIR PRO, GRIODA CHLIOPAICHEAN, CRUACH CUE, CONSAIL, DLÙTH no TAIGH-CLUICHE)

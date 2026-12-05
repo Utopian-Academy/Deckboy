@@ -216,6 +216,7 @@ bool decodeAudioS16Stereo(const std::uint8_t* data, std::size_t size, int rate,
 struct AudioOpenParams {
   std::string path;
   double startSeconds = 0.0;
+  bool tape = false;
   double speed = 1.0;                  // atempo chain when != 1
   // WHAT TO RESAMPLE TO. Was hardcoded 48000 in three places inside the
   // pipeline; a deck running at another rate got audio at the wrong speed,

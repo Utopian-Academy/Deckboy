@@ -5938,3 +5938,23 @@ gradient overlay	liukuväripeittokuva
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <mikä> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: väri muodossa #rrggbb
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from tai gradient-to
+Comment	Kommentti
+PREVIEW	ESIKATSELU
+Section	Osio
+Pro Player	Pro-soitin
+SPEED {1}x	NOPEUS {1}x
+Played: {1}	Toistettu: {1}
+No cue on air	Ei cueta lähetyksessä
+SCRUB THE PROGRAM	PROGRAM-SELAUS
+PROPLAYER: unknown action	PROPLAYER: tuntematon toiminto
+This cue has no fixed end	Tällä cuella ei ole kiinteää loppua
+Inherited from section: {1}	Peritty osiosta: {1}
+Pro Player is not on screen	Pro-soitin ei ole ruudulla
+Program scrub is not enabled	PROGRAM-selaus ei ole käytössä
+GOENDIN: expected 10, 20 or 30	GOENDIN: odotetaan 10, 20 tai 30
+Choose a separate preview output	Valitse erillinen esikatseluulostulo
+Preview unavailable for this cue	Esikatselu ei käytettävissä tälle cuelle
+Speed must be between 0.0001 and 10	Nopeuden on oltava välillä 0.0001–10
+Preview output is unavailable or used by program	Esikatseluulostulo ei ole käytettävissä tai PROGRAM käyttää sitä
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: odotetaan PREVIEW tai PROGRAM ja toiminto
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (KLASSINEN, KÄYTTÄJÄ, ESITTELY, AJOJÄRJESTYS, PRO-SOITIN, LEIKERUUDUKKO, CUE-PINO, KONSOLI, TIIVIS tai TEATTERI)

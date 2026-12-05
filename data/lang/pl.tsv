@@ -5908,3 +5908,23 @@ gradient overlay	nakładka gradientu
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <który> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: kolor to #rrggbb
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from lub gradient-to
+Comment	Komentarz
+PREVIEW	PODGLĄD
+Section	Sekcja
+Pro Player	Odtwarzacz Pro
+SPEED {1}x	PRĘDKOŚĆ {1}x
+Played: {1}	Odtworzono: {1}
+No cue on air	Brak cue na antenie
+SCRUB THE PROGRAM	PRZEWIŃ PROGRAM
+PROPLAYER: unknown action	PROPLAYER: nieznana akcja
+This cue has no fixed end	Ten cue nie ma stałego końca
+Inherited from section: {1}	Odziedziczone z sekcji: {1}
+Pro Player is not on screen	Odtwarzacza Pro nie ma na ekranie
+Program scrub is not enabled	Przewijanie PROGRAM jest wyłączone
+GOENDIN: expected 10, 20 or 30	GOENDIN: oczekiwano 10, 20 lub 30
+Choose a separate preview output	Wybierz osobne wyjście podglądu
+Preview unavailable for this cue	Podgląd niedostępny dla tego cue
+Speed must be between 0.0001 and 10	Prędkość musi wynosić od 0.0001 do 10
+Preview output is unavailable or used by program	Wyjście podglądu jest niedostępne lub zajęte przez PROGRAM
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: oczekiwano PREVIEW lub PROGRAM i akcji
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (KLASYCZNY, OPERATOR, POKAZOWY, SCENARIUSZ, ODTWARZACZ PRO, SIATKA KLIPÓW, STOS CUE, KONSOLA, KOMPAKTOWY lub TEATR)

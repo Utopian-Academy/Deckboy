@@ -6002,6 +6002,8 @@
   // 0.99.422). Now nothing waits to restart a deck, and each deck that has
   // something on stops exactly the way its own STOP stops it, as STOPALL does.
   void allStop() {
+    if (previewMediaEngine_) previewMediaEngine_->stopAll();
+    clearPreviewCueTexture();
     stopAllSequences();
     trackerStop();
     for (int d = 0; d < static_cast<int>(project_.decks.size()); ++d) {

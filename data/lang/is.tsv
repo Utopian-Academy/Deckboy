@@ -5935,3 +5935,23 @@ gradient overlay	stigulsyfirlag
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <hvaða> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: litur er #rrggbb
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from eða gradient-to
+Comment	Athugasemd
+PREVIEW	FORSÝN
+Section	Hluti
+Pro Player	Pro-spilari
+SPEED {1}x	HRAÐI {1}x
+Played: {1}	Spilað: {1}
+No cue on air	Ekkert cue í loftinu
+SCRUB THE PROGRAM	SKRÚBBA PROGRAM
+PROPLAYER: unknown action	PROPLAYER: óþekkt aðgerð
+This cue has no fixed end	Þetta cue hefur engan fastan endi
+Inherited from section: {1}	Erft frá hluta: {1}
+Pro Player is not on screen	Pro-spilari er ekki á skjánum
+Program scrub is not enabled	PROGRAM-skrúbb er ekki virkt
+GOENDIN: expected 10, 20 or 30	GOENDIN: vænst er 10, 20 eða 30
+Choose a separate preview output	Veldu sérstakt forsýnarúttak
+Preview unavailable for this cue	Forsýn ótiltæk fyrir þetta cue
+Speed must be between 0.0001 and 10	Hraði verður að vera milli 0.0001 og 10
+Preview output is unavailable or used by program	Forsýnarúttak er ótiltækt eða í notkun af PROGRAM
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: vænst er PREVIEW eða PROGRAM og aðgerðar
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT eða THEATRE)

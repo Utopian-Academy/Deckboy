@@ -5942,3 +5942,23 @@ gradient overlay	سەرخستنی پلەبەندی
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <کامە> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: ڕەنگ دەبێت #rrggbb بێت
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border، shadow، glow، inner-glow، overlay، gradient-from یان gradient-to
+Comment	لێدوان
+PREVIEW	پێشبینین
+Section	بەش
+Pro Player	لێدەری پرۆ
+SPEED {1}x	خێرایی {1}x
+Played: {1}	لێدرا: {1}
+No cue on air	هیچ cue یەک لە پەخش نییە
+SCRUB THE PROGRAM	گەڕان لە PROGRAM
+PROPLAYER: unknown action	PROPLAYER: کرداری نەناسراو
+This cue has no fixed end	ئەم cue یە کۆتایی جێگیری نییە
+Inherited from section: {1}	میراتگیراو لە بەش: {1}
+Pro Player is not on screen	لێدەری پرۆ لەسەر شاشە نییە
+Program scrub is not enabled	گەڕانی PROGRAM چالاک نییە
+GOENDIN: expected 10, 20 or 30	GOENDIN: 10، 20 یان 30 پێویستە
+Choose a separate preview output	دەرچوونێکی جیاواز بۆ پێشبینین هەڵبژێرە
+Preview unavailable for this cue	پێشبینین بۆ ئەم cue یە بەردەست نییە
+Speed must be between 0.0001 and 10	خێرایی دەبێت لە نێوان 0.0001 و 10 بێت
+Preview output is unavailable or used by program	دەرچوونی پێشبینین بەردەست نییە یان PROGRAM بەکاری دەهێنێت
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: PREVIEW یان PROGRAM و کردارێک پێویستە
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (کلاسیک، کارمەند، نمایشی، ڕیزبەندی بەرنامە، لێدەری پرۆ، تۆڕی کلیپ، کەڵەکەی cue، کۆنسۆڵ، چڕ یان شانۆ)

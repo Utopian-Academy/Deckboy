@@ -2852,6 +2852,7 @@ class App {
       SDL_DestroyTexture(drawOnionTex_);
       drawOnionTex_ = nullptr;
     }
+    closeProPreviewAudio();
     if (previewMediaEngine_) {
       previewMediaEngine_->detachAudioDevice();
       previewMediaEngine_->stopAll();

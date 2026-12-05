@@ -5929,3 +5929,23 @@ gradient overlay	isembozo se-gradient
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <iyiphi> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: umbala ungu-#rrggbb
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from noma gradient-to
+Comment	Amazwana
+PREVIEW	UKUBUKA KUQALA
+Section	Isigaba
+Pro Player	Isidlali se-Pro
+SPEED {1}x	ISIVININI {1}x
+Played: {1}	Kudlaliwe: {1}
+No cue on air	Ayikho i-cue emoyeni
+SCRUB THE PROGRAM	SKRABHA I-PROGRAM
+PROPLAYER: unknown action	PROPLAYER: isenzo esingaziwa
+This cue has no fixed end	Le cue ayinaso isiphetho esimisiwe
+Inherited from section: {1}	Kuzuzwe esigabeni: {1}
+Pro Player is not on screen	Isidlali se-Pro asikho esikrinini
+Program scrub is not enabled	Ukuskrabha kwe-PROGRAM akuvuliwe
+GOENDIN: expected 10, 20 or 30	GOENDIN: kulindelwe u-10, 20 noma 30
+Choose a separate preview output	Khetha okuphumayo okuhlukile kokubuka kuqala
+Preview unavailable for this cue	Ukubuka kuqala akutholakali kule cue
+Speed must be between 0.0001 and 10	Isivinini kumele sibe phakathi kuka-0.0001 no-10
+Preview output is unavailable or used by program	Okuphumayo kokubuka kuqala akutholakali noma kusetshenziswa yi-PROGRAM
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: kulindelwe u-PREVIEW noma u-PROGRAM nesenzo
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (OKWAKUDALA, UMSEBENZISI, OKOKUBUKISA, UHLU LOHLELO, ISIDLALI SE-PRO, IGRIDI YAMAKLIPHU, ISITAKI SE-CUE, IKHONSOLI, OKUNCANE noma ITHIYETHA)

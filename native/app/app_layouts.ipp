@@ -17,7 +17,7 @@
 
   // One clickable piece of a layout. Layouts draw immediate-mode like the rest
   // of the desk; the press handler walks this list (handleLayoutClick).
-  enum class LayoutHitKind { Go, Back, Hold, Skip, Transition, HotCue, Black, Row, ModeShow, ModeEdit, Fader, Cut, Clip, StopDeck, Quick, Crossfade, VjOn, PauseAll, Panic, HotCut, Style, Duration, Ftb, Tab, DeckPlay, DeckSkip, Column, Page, BankCut, BankAuto, BankShow, Seek };
+  enum class LayoutHitKind { Go, Back, Hold, Skip, Transition, HotCue, Black, Row, ModeShow, ModeEdit, Fader, Cut, Clip, StopDeck, Quick, Crossfade, VjOn, PauseAll, Panic, HotCut, Style, Duration, Ftb, Tab, DeckPlay, DeckSkip, Column, Page, BankCut, BankAuto, BankShow, Seek, Pro, ProSlider };
   struct LayoutHit {
     SDL_Rect rect {};
     LayoutHitKind kind = LayoutHitKind::Go;
@@ -43,6 +43,7 @@
       {"operator", "Operator"},
       {"showpiece", "Showpiece"},
       {"rundown", "Rundown"},
+      {"pro-player", "Pro Player"},
       {"clipgrid", "Clip Grid"},
       {"cuestack", "Cue Stack"},
       {"console", "Console"},
@@ -239,6 +240,7 @@
 
   void renderDeskLayoutBody(const SDL_Rect& area) {
     if (deskLayoutIs("showpiece")) renderShowpieceLayout(area);
+    else if (deskLayoutIs("pro-player")) renderProPlayerLayout(area);
     else if (deskLayoutIs("rundown")) renderRundownLayout(area);
     else if (deskLayoutIs("clipgrid")) renderClipGridLayout(area);
     else if (deskLayoutIs("cuestack")) renderCueStackLayout(area);
@@ -648,6 +650,9 @@
     for (const auto& hit : layoutHits_) {
       if (!pointInRect(x, y, hit.rect)) continue;
       switch (hit.kind) {
+        case LayoutHitKind::Pro: proAction(hit.a, hit.b); break;
+        case LayoutHitKind::ProSlider:
+          proSliderDragging_ = hit.a; proSliderRect_ = hit.rect; proSliderAt(x); break;
         case LayoutHitKind::Go: layoutGo(); break;
         case LayoutHitKind::Cut: layoutCut(); break;
         case LayoutHitKind::Clip: layoutFireClip(hit.a, hit.b); break;
@@ -1169,6 +1174,507 @@
 
   // The Rundown list's wheel: rows moved from following the live cue.
   int rundownWheelRows_ = 0;
+  int proWheelRows_ = 0;
+  SDL_Rect proTableRect_ {};
+
+  SDL_AudioStream* proPreviewAudio_ = nullptr;
+  std::string proPreviewAudioName_;
+  int proSliderDragging_ = -1;
+  SDL_Rect proSliderRect_ {};
+  bool proScrubArmed_ = false;
+  bool proScrubDragging_ = false;
+  SDL_Rect proScrubRect_ {};
+
+  void closeProPreviewAudio() {
+    if (proPreviewAudio_ && previewMediaEngine_) previewMediaEngine_->detachAudioDevice();
+    if (proPreviewAudio_) SDL_DestroyAudioStream(proPreviewAudio_);
+    proPreviewAudio_ = nullptr;
+    proPreviewAudioName_.clear();
+  }
+
+  bool proPreviewOutputSafe(const std::string& name) {
+    if (name.empty() || !audioPlaybackDeviceIdForName(name)) return false;
+    const std::string system = systemDefaultPlaybackName();
+    auto matches = [&](const std::string& device) { return (device.empty() ? system : device) == name; };
+    for (int d = 0; d < static_cast<int>(project_.decks.size()); ++d) {
+      const Deck& deck = project_.decks[d];
+      if (deck.audioToProgram && matches(deck.audioOutputDeviceName)) return false;
+      const DeckRuntime* rt = runtimeForDeck(d);
+      if (deck.audioToProgram && rt && matches(rt->audioDeviceInUse)) return false;
+      for (const auto& extra : deck.extraAudioDeviceNames) if (matches(extra)) return false;
+    }
+    for (const auto& out : project_.namedAudioOutputs) if (matches(out.deviceName)) return false;
+    return true;
+  }
+
+  void proChoosePreviewOutput() {
+    std::vector<std::pair<std::string, std::string>> choices;
+    choices.emplace_back("", "Choose a separate preview output");
+    int count = 0;
+    SDL_AudioDeviceID* devices = SDL_GetAudioPlaybackDevices(&count);
+    for (int i = 0; i < count; ++i) {
+      const char* name = SDL_GetAudioDeviceName(devices[i]);
+      if (name && proPreviewOutputSafe(name)) choices.emplace_back(name, name);
+    }
+    SDL_free(devices);
+    openDropdown("pro.preview.output", proTableRect_, choices, project_.previewDeviceName,
+      [this](const std::string& name) {
+        closeProPreviewAudio();
+        project_.previewDeviceName = name;
+        markProjectDirty();
+      });
+  }
+
+  void serviceProPreview() {
+    if (!previewMediaEngine_) return;
+    const Cue* selected = selectedCuePtr();
+    const bool supported = selected && !selected->separator &&
+      (cueSupportsMonitorPreview(*selected) || selected->kind == CueKind::Audio);
+    if (!deskLayoutIs("pro-player") || !supported) {
+      if (previewMediaEngine_->activeCue()) previewMediaEngine_->stopAll();
+      closeProPreviewAudio();
+      previewCueKey_.clear();
+      clearPreviewCueTexture();
+      return;
+    }
+    // A missing/conflicting named route never falls back to the room.
+    const bool safe = proPreviewOutputSafe(project_.previewDeviceName);
+    if (proPreviewAudio_ && (!safe || proPreviewAudioName_ != project_.previewDeviceName)) {
+      previewMediaEngine_->pause();
+      closeProPreviewAudio();
+      previewMediaEngine_->refreshActiveCueRuntime();
+      triggerToast("Preview output is unavailable or used by program", ToastKind::Warning);
+    }
+    if (safe && !proPreviewAudio_) {
+      SDL_AudioSpec spec {};
+      spec.freq = kAudioRate; spec.format = kAudioFormat; spec.channels = 2;
+      proPreviewAudio_ = SDL_OpenAudioDeviceStream(audioPlaybackDeviceIdForName(project_.previewDeviceName), &spec, nullptr, nullptr);
+      if (proPreviewAudio_) {
+        proPreviewAudioName_ = project_.previewDeviceName;
+        previewMediaEngine_->setAudioDevice(proPreviewAudio_, 2);
+        if (previewMediaEngine_->activeCue()) previewMediaEngine_->refreshActiveCueRuntime();
+      }
+    }
+    const std::string key = std::to_string(focusedDeck().runtimeKey) + "|" + selected->id + "|" + selected->path
+      + "|" + std::to_string(selected->duration) + "|" + std::to_string(selected->width)
+      + "|" + std::to_string(selected->height) + "|" + std::to_string(selected->fps)
+      + "|" + std::to_string(selected->hasAudio);
+    if (previewCueKey_ != key) {
+      previewCueKey_ = key;
+      clearPreviewCueTexture();
+      Cue preview = *selected;
+      preview.audioMatrix.clear();
+      preview.audioOutputPair = 0;
+      previewMediaEngine_->setForcePixelFrames(true);
+      previewMediaEngine_->loadCue(&preview, false);
+    }
+    previewMediaEngine_->update();
+    if (previewMediaEngine_->reachedEnd()) previewMediaEngine_->finalizeReachedEnd(true);
+    if (const auto* frame = previewMediaEngine_->currentFrame()) {
+      if (!previewCueTex_ || previewCueFrameIdx_ != frame->index) {
+        uploadPreviewCueTexture(*frame);
+        previewCueFrameIdx_ = frame->index;
+      }
+    } else clearPreviewCueTexture();
+  }
+
+  void proDrawPreview(const SDL_Rect& rect) {
+    if (previewCueTex_ && previewCueTexW_ > 0 && previewCueTexH_ > 0) {
+      SDL_Rect fit = rect;
+      if (rect.w * previewCueTexH_ > rect.h * previewCueTexW_) {
+        fit.w = rect.h * previewCueTexW_ / previewCueTexH_;
+        fit.x += (rect.w - fit.w) / 2;
+      } else {
+        fit.h = rect.w * previewCueTexH_ / previewCueTexW_;
+        fit.y += (rect.h - fit.h) / 2;
+      }
+      const SDL_FRect dst {static_cast<float>(fit.x), static_cast<float>(fit.y), static_cast<float>(fit.w), static_cast<float>(fit.h)};
+      SDL_RenderTexture(controlRenderer_, previewCueTex_, nullptr, &dst);
+    } else drawCenteredTextSafe(controlRenderer_, fontSmall_, rect, "Preview unavailable for this cue", pal.fgSoft);
+  }
+
+  void proSpeedEdit(bool preview) {
+    MediaEngine* engine = preview ? previewMediaEngine_.get() : focusedMediaEngine();
+    if (!engine || !engine->activeCue()) return;
+    const std::string id = engine->activeCue()->id;
+    const auto deckKey = focusedDeck().runtimeKey;
+    openInlineTextEditor("pro.speed", "SPEED", "SPEED", std::to_string(engine->playerSpeed()),
+      [this, preview, id, deckKey](const std::string& text) {
+        if (focusedDeck().runtimeKey != deckKey) return;
+        auto* target = preview ? previewMediaEngine_.get() : focusedMediaEngine();
+        if (!target || !target->activeCue() || target->activeCue()->id != id) return;
+        try {
+          std::size_t used = 0;
+          const double speed = std::stod(text, &used);
+          if (used != text.size() || !target->setPlayerSpeed(speed, target->playerTapeMode()))
+            triggerToast("Speed must be between 0.0001 and 10", ToastKind::Warning);
+        } catch (...) { triggerToast("Speed must be between 0.0001 and 10", ToastKind::Warning); }
+      });
+  }
+
+  void proSliderAt(int x) {
+    const int kind = proSliderDragging_;
+    auto* engine = kind < 3 ? previewMediaEngine_.get() : focusedMediaEngine();
+    if (!engine || !engine->activeCue()) return;
+    const double value = faderValueFromX(x, proSliderRect_);
+    if (kind % 3 == 0) {
+      engine->setPlayerSpeed(std::pow(10.0, -4.0 + value * 5.0), engine->playerTapeMode());
+    } else {
+      Cue* cue = kind < 3 ? selectedCueMutable() : activeCueMutable();
+      if (!cue) return;
+      const bool out = kind % 3 == 2;
+      if (kind < 3) proStageSelected();
+      const double seconds = value * std::max(1.0, std::min(30.0, engine->duration()));
+      (out ? cue->fadeOutSeconds : cue->fadeInSeconds) = seconds;
+      engine->setPlayerFade(out, seconds);
+      markProjectDirty();
+    }
+  }
+
+  void proStageSelected() {
+    if (focusedDeck().selectedIndex == focusedDeck().activeIndex) {
+      if (auto* engine = focusedMediaEngine()) engine->stagePreviewEdits();
+    }
+  }
+
+  void proSetTrim(bool out) {
+    Cue* cue = selectedCueMutable();
+    if (!cue || !previewMediaEngine_ || !previewMediaEngine_->activeCue()) return;
+    if (cue->kind != CueKind::Video && cue->kind != CueKind::Audio) return;
+    const double at = cueAbsolutePlayheadSeconds(*previewMediaEngine_->activeCue(), *previewMediaEngine_);
+    const double end = cue->outPointSeconds > 0 ? cue->outPointSeconds : cue->duration;
+    if ((out && at <= cue->inPointSeconds) || (!out && at >= end)) return;
+    proStageSelected();
+    if (out) cue->outPointSeconds = at; else cue->inPointSeconds = at;
+    previewMediaEngine_->applyActiveCueTrimEdit(*cue);
+    Cue preview = *cue;
+    preview.audioMatrix.clear(); preview.audioOutputPair = 0;
+    previewMediaEngine_->syncActiveCueSnapshot(preview);
+    markProjectDirty();
+  }
+
+  std::string proSection(const Deck& deck, int row) const {
+    if (!deck.cues[row].section.empty()) return deck.cues[row].section;
+    for (int i = row - 1; i >= 0; --i) {
+      const Cue& separator = deck.cues[i];
+      if (separator.separator) return deckboy::core::i18n::format("Inherited from section: {1}",
+          {separator.section.empty() ? separator.name : separator.section});
+    }
+    return {};
+  }
+
+  void proScrubAt(int x) {
+    if (!proScrubArmed_ || !deskLayoutIs("pro-player")) return;
+    if (auto* engine = focusedMediaEngine(); engine && activeCuePtr() && engine->duration() > 0)
+      engine->seek(engine->duration() * std::clamp(static_cast<double>(x - proScrubRect_.x) / std::max(1, proScrubRect_.w), 0.0, 1.0));
+  }
+
+  // Editors capture the identity, never a pointer into a resizable cue vector.
+  void proEditMetadata(int deckIndex, int row, int field, bool previewEdit = false) {
+    if (deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size())) return;
+    const Deck& deck = project_.decks[static_cast<std::size_t>(deckIndex)];
+    if (row < 0 || row >= static_cast<int>(deck.cues.size())) return;
+    const Cue& cue = deck.cues[static_cast<std::size_t>(row)];
+    const auto deckKey = deck.runtimeKey;
+    const std::string id = cue.id;
+    const std::string label = field == 0 ? "Comment" : field == 1 ? "Section" : field == 2 ? "Title" : field == 3 ? "Fade in" : "Fade out";
+    const std::string value = field == 0 ? cue.comment : field == 1 ? cue.section : field == 2 ? cue.name : std::to_string(field == 3 ? cue.fadeInSeconds : cue.fadeOutSeconds);
+    openInlineTextEditor("pro.cell", label, label, value,
+      [this, deckKey, id, field, previewEdit](const std::string& text) {
+        for (Deck& targetDeck : project_.decks) {
+          if (targetDeck.runtimeKey != deckKey) continue;
+          for (Cue& target : targetDeck.cues) {
+            if (target.id != id) continue;
+            if (field == 0) target.comment = text;
+            else if (field == 1) target.section = text;
+            else if (field == 2) target.name = text;
+            else {
+              try {
+                std::size_t consumed = 0;
+                const double seconds = std::stod(text, &consumed);
+                if (consumed != text.size() || !std::isfinite(seconds) || seconds < 0) {
+                  triggerToast("Enter a non-negative number of seconds", ToastKind::Warning); return;
+                }
+                if (previewEdit && targetDeck.activeIndex >= 0 && targetDeck.cues[targetDeck.activeIndex].id == id) {
+                  if (auto* live = mediaEngineForDeck(static_cast<int>(&targetDeck - project_.decks.data()))) live->stagePreviewEdits();
+                }
+                (field == 3 ? target.fadeInSeconds : target.fadeOutSeconds) = seconds;
+                if (previewEdit && previewMediaEngine_ && previewMediaEngine_->activeCue() && previewMediaEngine_->activeCue()->id == id) previewMediaEngine_->setPlayerFade(field == 4, seconds);
+                if (!previewEdit && targetDeck.activeIndex >= 0 && targetDeck.cues[targetDeck.activeIndex].id == id) {
+                  if (auto* engine = mediaEngineForDeck(static_cast<int>(&targetDeck - project_.decks.data())))
+                    engine->setPlayerFade(field == 4, seconds);
+                }
+              } catch (...) { triggerToast("Enter a non-negative number of seconds", ToastKind::Warning); return; }
+            }
+            markProjectDirty();
+            return;
+          }
+        }
+      });
+  }
+
+  bool proGoEndIn(double seconds) {
+    MediaEngine* engine = focusedMediaEngine();
+    if (!engine || !activeCuePtr() || engine->duration() <= 0) return false;
+    engine->seek(std::max(0.0, engine->duration() - seconds));
+    return true;
+  }
+
+  void proAction(int action, int row) {
+    Deck& deck = focusedDeckMutable();
+    if (action < 10) {
+      if (row < 0 || row >= static_cast<int>(deck.cues.size())) return;
+      Cue& cue = deck.cues[static_cast<std::size_t>(row)];
+      if (action == 0) {
+        selectCueInDeck(project_.focusedDeckIndex, row, false, false);
+        operatorTake();
+      } else if (action <= 5) proEditMetadata(project_.focusedDeckIndex, row, action - 1);
+      else if (action == 6) { setCueLoopsAtEnd(cue, !cueLoopsAtEnd(cue)); markProjectDirty(); }
+      else if (action == 7) { setCueHoldsAtEnd(cue, !cueHoldsAtEnd(cue)); markProjectDirty(); }
+      else if (action == 8) {
+        const bool on = cue.continueMode == CueContinueMode::AutoFollow || cueAdvancesWhenFinished(cue);
+        cue.continueMode = on ? CueContinueMode::DoNotContinue : CueContinueMode::AutoFollow;
+        cue.postWaitSeconds = 0.0;
+        if (on && cueAdvancesWhenFinished(cue)) setCueHoldsAtEnd(cue, true);
+        markProjectDirty();
+      }
+      return;
+    }
+    if (action == 10) { operatorTake(); return; }
+    if (action == 11) { allStop(); return; }
+    if (action >= 12 && action <= 14) { proGoEndIn((action - 11) * 10.0); return; }
+    if (action == 40 || action == 42) { proSpeedEdit(action == 40); return; }
+    if (action == 41 || action == 43) {
+      auto* target = action == 41 ? previewMediaEngine_.get() : focusedMediaEngine();
+      if (target && target->activeCue()) target->setPlayerSpeed(target->playerSpeed(), !target->playerTapeMode());
+      return;
+    }
+    if (action == 15) { proScrubArmed_ = !proScrubArmed_; return; }
+    if (action == 37) { proSetTrim(false); return; }
+    if (action == 38) { proSetTrim(true); return; }
+    if (action == 39) { proChoosePreviewOutput(); return; }
+    const bool preview = action >= 30 && action <= 36;
+    MediaEngine* engine = preview ? previewMediaEngine_.get() : focusedMediaEngine();
+    if (!engine || !engine->activeCue()) return;
+    if (preview) action -= 10;
+    if (action == 20) engine->seek(0.0);
+    else if (action == 21) {
+      if (engine->state() == TransportState::Playing) engine->pause(); else engine->play();
+    } else if (action == 22) engine->pause();
+    else if (action == 23) {
+      engine->pause();
+      engine->seek(std::min(engine->duration(), engine->position() + 1.0 / std::max(1.0, engine->activeCue()->fps)));
+    } else if (action == 24) {
+      engine->seek(std::max(0.0, engine->duration() - 1.0 / std::max(1.0, engine->activeCue()->fps)));
+    } else if (action == 25 || action == 26) proEditMetadata(project_.focusedDeckIndex, preview ? deck.selectedIndex : deck.activeIndex, action - 22, preview);
+  }
+
+  void renderProPlayerLayout(const SDL_Rect& area) {
+    layoutHits_.clear();
+    if (project_.decks.empty()) return;
+    const Deck& deck = focusedDeck();
+    const int gap = uiScaled(8), rowH = std::max(uiScaled(28), textLineHeight(fontSmall_) + uiScaled(8));
+    // THE PICTURES FIRST: by default the table leaves the panes room for a
+    // 16:9 picture over the preview's ten rows of controls. A fixed 45% left
+    // the pictures a sliver at 1.5x, where every row is half as tall again.
+    const int paneWFor = (area.w - gap * 2) / 3 - gap * 2;
+    const int paneNeeds = rowH * 10 + gap * 10 + paneWFor * 9 / 16;
+    const int tableDefault = std::clamp(area.h - gap - paneNeeds, rowH * 4, area.h * 45 / 100);
+    const int tableH = layoutSplit("table", false, false, area.y, area.h, gap,
+        tableDefault, rowH * 3, rowH * 13 + gap * 9, area.x, area.w);
+    proTableRect_ = {area.x, area.y, area.w, tableH};
+    drawUIPanel(proTableRect_, pal.tile, pal.deep, pal.mid);
+    const char* headings[] = {"Take", "#", "Title", "Comment", "Section", "Length", "Loop", "Hold", "Continue", "Fade in", "Fade out"};
+    const int weights[] = {6, 4, 19, 16, 12, 8, 6, 6, 9, 7, 7};
+    auto cell = [&](int column, int y) {
+      int before = 0;
+      for (int i = 0; i < column; ++i) before += weights[i];
+      const int left = area.x + area.w * before / 100;
+      const int right = area.x + area.w * (before + weights[column]) / 100;
+      return SDL_Rect {left + uiScaled(2), y, right - left - uiScaled(4), rowH};
+    };
+    for (int c = 0; c < 11; ++c) drawCenteredTextSafe(controlRenderer_, fontSmall_, cell(c, area.y), headings[c], pal.fg);
+    const int visible = std::max(0, tableH / rowH - 1);
+    proWheelRows_ = std::clamp(proWheelRows_, 0, std::max(0, static_cast<int>(deck.cues.size()) - visible));
+    for (int n = 0; n < visible && n + proWheelRows_ < static_cast<int>(deck.cues.size()); ++n) {
+      const int index = n + proWheelRows_;
+      const Cue& cue = deck.cues[static_cast<std::size_t>(index)];
+      const int y = area.y + (n + 1) * rowH;
+      SDL_Rect rowRect {area.x, y, area.w, rowH};
+      const SDL_Color fill = index == deck.selectedIndex ? pal.light : index == deck.activeIndex ? pal.deleteBezel : pal.tile;
+      Primitives::fillRect(controlRenderer_, rowRect, fill);
+      if (index == deck.activeIndex) Primitives::fillRect(controlRenderer_, SDL_Rect {area.x, y, uiScaled(4), rowH}, pal.deleteBezel);
+      const SDL_Color ink = paletteInkOnFill(fill);
+      std::string values[] = {"Take", cueDisplayToken(cue, index), cue.name, cue.comment, proSection(deck, index),
+          formatSeconds(layoutCueLength(cue)), "", "", "", formatSeconds(cue.fadeInSeconds), formatSeconds(cue.fadeOutSeconds)};
+      for (int c = 0; c < 11; ++c) {
+        const SDL_Rect r = cell(c, y);
+        if (c >= 6 && c <= 8) {
+          const bool on = c == 6 ? cueLoopsAtEnd(cue) : c == 7 ? cueHoldsAtEnd(cue) : cue.continueMode == CueContinueMode::AutoFollow;
+          const int size = uiScaled(16);
+          const SDL_Rect box {r.x + (r.w - size) / 2, r.y + (r.h - size) / 2, size, size};
+          SDL_SetRenderDrawColor(controlRenderer_, ink.r, ink.g, ink.b, ink.a);
+          SDL_RenderRect(controlRenderer_, &box);
+          const bool special = c == 8 && (cue.continueMode == CueContinueMode::AutoContinue ||
+            cue.postWaitSeconds > 0.0 || cueAdvancesWhenFinished(cue) || !cue.groupId.empty() ||
+            (cue.continueMode == CueContinueMode::AutoFollow && (cueLoopsAtEnd(cue) || cueHoldsAtEnd(cue))));
+          if (special && pointInRect(mouseX_, mouseY_, r))
+            drawHoverTip("Continue has additional timing or end rules", r.x + r.w / 2, r.y);
+          if (special) {
+            SDL_RenderLine(controlRenderer_, box.x + size / 5, box.y + size / 2, box.x + size * 4 / 5, box.y + size / 2);
+          } else if (on) {
+            SDL_RenderLine(controlRenderer_, box.x + size / 5, box.y + size / 2, box.x + size * 2 / 5, box.y + size * 4 / 5);
+            SDL_RenderLine(controlRenderer_, box.x + size * 2 / 5, box.y + size * 4 / 5, box.x + size * 4 / 5, box.y + size / 5);
+          }
+          layoutHit(r, LayoutHitKind::Pro, c, index);
+        } else {
+          // Show-authored names and metadata must not be translated.
+          if (c >= 2 && c <= 4) drawTextSafe(controlRenderer_, fontSmall_, r, values[c], ink, false);
+          else drawCenteredTextSafe(controlRenderer_, fontSmall_, r, values[c], ink);
+          const int edit = c == 0 ? 0 : c == 2 ? 3 : c == 3 ? 1 : c == 4 ? 2 : c == 9 ? 4 : c == 10 ? 5 : -1;
+          if (edit >= 0) layoutHit(r, LayoutHitKind::Pro, edit, index);
+          else layoutHit(r, LayoutHitKind::Row, project_.focusedDeckIndex, index);
+        }
+      }
+    }
+    const int bottomY = area.y + tableH + gap;
+    const int paneW = (area.w - gap * 2) / 3;
+    for (int side = 0; side < 3; ++side) {
+      SDL_Rect pane {area.x + side * (paneW + gap), bottomY, paneW, area.y + area.h - bottomY};
+      drawUIPanel(pane, pal.tile, pal.deep, pal.mid);
+      int y = pane.y + gap;
+      auto button = [&](const std::string& label, int action) {
+        SDL_Rect r {pane.x + gap, y, pane.w - gap * 2, rowH};
+        drawLayoutButton(r, label, "", pal.tile, pal.buttonBezel, fontSmall_);
+        layoutHit(r, LayoutHitKind::Pro, action);
+        y += rowH + gap;
+      };
+      if (side == 1) {
+        for (int i = 0; i < 3; ++i) {
+          SDL_Rect r {pane.x + gap + i * (pane.w - gap * 2) / 3, y, (pane.w - gap * 2) / 3 - uiScaled(2), rowH};
+          const char* labels[] = {"GO TO 10", "GO TO 20", "GO TO 30"};
+          drawLayoutButton(r, labels[i], "", pal.tile, pal.buttonBezel, fontSmall_);
+          layoutHit(r, LayoutHitKind::Pro, 12 + i);
+        }
+        y += rowH + gap;
+        for (int i = 0; i < 2; ++i) {
+          SDL_Rect r {pane.x + gap + i * (pane.w - gap * 2) / 2, y, (pane.w - gap * 2) / 2 - uiScaled(2), rowH};
+          drawLayoutButton(r, i ? "END ALL" : "TAKE", "", i ? pal.tile : pal.light, pal.buttonBezel, fontSmall_);
+          layoutHit(r, LayoutHitKind::Pro, 10 + i);
+        }
+        y += rowH + gap;
+        for (int i = 0; i < 2; ++i) {
+          const int x = pane.x + gap + i * (pane.w - gap * 2) / 2;
+          const int w = (pane.w - gap * 2) / 2 - uiScaled(2);
+          const MediaEngine* engine = i ? (activeCuePtr() ? focusedMediaEngine() : nullptr) : previewMediaEngine_.get();
+          const double pos = engine ? engine->position() : 0.0;
+          drawCenteredTextSafe(controlRenderer_, fontSmall_, {x, y, w, rowH}, i ? "PROGRAM" : "PREVIEW", pal.fg);
+          drawCenteredTextSafe(controlRenderer_, fontSmall_, {x, y + rowH, w, rowH},
+              deckboy::core::i18n::format("Played: {1}", {formatSeconds(pos)}), pal.light);
+          drawCenteredTextSafe(controlRenderer_, fontSmall_, {x, y + rowH * 2, w, rowH},
+              deckboy::core::i18n::format("Left: {1}", {engine && engine->duration() > 0 ? formatSeconds(std::max(0.0, engine->duration() - pos)) : "--"}), pal.deleteBezel);
+          SDL_Rect mini {x, y + rowH * 3, w, rowH * 2};
+          if (i) {
+            MultiviewTile feed; feed.source = "deck:" + std::to_string(project_.focusedDeckIndex);
+            drawMonitorTile(mini, feed, project_.focusedDeckIndex, false, 0, 0);
+          } else proDrawPreview(mini);
+        }
+        y += rowH * 5;
+        SDL_Rect arm {pane.x + gap, y, pane.w - gap * 2, rowH};
+        const int boxSize = uiScaled(16);
+        SDL_Rect box {arm.x + gap, arm.y + (rowH - boxSize) / 2, boxSize, boxSize};
+        SDL_SetRenderDrawColor(controlRenderer_, pal.fg.r, pal.fg.g, pal.fg.b, pal.fg.a);
+        SDL_RenderRect(controlRenderer_, &box);
+        if (proScrubArmed_) {
+          SDL_RenderLine(controlRenderer_, box.x, box.y + boxSize / 2, box.x + boxSize / 2, box.y + boxSize);
+          SDL_RenderLine(controlRenderer_, box.x + boxSize / 2, box.y + boxSize, box.x + boxSize, box.y);
+        }
+        drawCenteredTextSafe(controlRenderer_, fontSmall_, {box.x + boxSize + gap, y, arm.w - boxSize - gap * 3, rowH}, "SCRUB THE PROGRAM", pal.fg);
+        layoutHit(arm, LayoutHitKind::Pro, 15);
+        y += rowH + gap;
+        proScrubRect_ = {pane.x + gap, y, pane.w - gap * 2, rowH};
+        drawUIPanel(proScrubRect_, pal.tile, pal.deep, pal.mid);
+        if (const auto* engine = focusedMediaEngine(); engine && engine->duration() > 0) {
+          SDL_Rect fill = proScrubRect_;
+          fill.w = static_cast<int>(fill.w * std::clamp(engine->position() / engine->duration(), 0.0, 1.0));
+          Primitives::fillRect(controlRenderer_, fill, pal.light);
+        }
+      } else {
+        drawCenteredTextSafe(controlRenderer_, fontSmall_, {pane.x, y, pane.w, rowH}, side == 0 ? "PREVIEW" : "PROGRAM", pal.fg);
+        y += rowH;
+        const Cue* cue = side == 0 ? selectedCuePtr() : activeCuePtr();
+        if (cue) drawTextSafe(controlRenderer_, fontSmall_, {pane.x + gap, y, pane.w - gap * 2, rowH}, cue->name, pal.fg, false);
+        else drawCenteredTextSafe(controlRenderer_, fontSmall_, {pane.x, y, pane.w, rowH}, side == 0 ? "No cue selected" : "No cue on air", pal.fg);
+        y += rowH;
+        const int monH = std::max(rowH, std::min(pane.w * 9 / 16, pane.h - rowH * 10 - gap * 10));
+        SDL_Rect monitor {pane.x + gap, y, pane.w - gap * 2, monH};
+        if (side == 0) proDrawPreview(monitor);
+        else {
+          MultiviewTile feed; feed.source = "deck:" + std::to_string(project_.focusedDeckIndex);
+          drawMonitorTile(monitor, feed, project_.focusedDeckIndex, false, 0, 0);
+        }
+        y += monH + gap;
+        {
+          const int base = side == 0 ? 30 : 20;
+          const char* labels[] = {"GO TO IN", "Play / Pause", "Pause", ">", "GO TO OUT"};
+          for (int i = 0; i < 5; ++i) {
+            SDL_Rect r {pane.x + gap + i * (pane.w - gap * 2) / 5, y, (pane.w - gap * 2) / 5 - uiScaled(2), rowH};
+            drawLayoutButton(r, labels[i], "", pal.tile, pal.buttonBezel, fontSmall_);
+            layoutHit(r, LayoutHitKind::Pro, base + i);
+          }
+          y += rowH + gap;
+          auto* player = side == 0 ? previewMediaEngine_.get() : focusedMediaEngine();
+          for (int control = 1; control <= 2; ++control) {
+            SDL_Rect label {pane.x + gap, y, (pane.w - gap * 3) / 2, rowH};
+            drawLayoutButton(label, control == 1 ? "Fade in" : "Fade out", "", pal.tile, pal.buttonBezel, fontSmall_);
+            layoutHit(label, LayoutHitKind::Pro, base + 4 + control);
+            SDL_Rect rail {label.x + label.w + gap, y, label.w, rowH};
+            drawUIPanel(rail, pal.tile, pal.deep, pal.mid);
+            if (player && player->activeCue()) {
+              const double seconds = control == 1 ? player->activeCue()->fadeInSeconds : player->activeCue()->fadeOutSeconds;
+              SDL_Rect fill = rail;
+              fill.w = static_cast<int>(rail.w * std::clamp(seconds / std::max(1.0, std::min(30.0, player->duration())), 0.0, 1.0));
+              Primitives::fillRect(controlRenderer_, fill, pal.light);
+              drawCenteredTextSafe(controlRenderer_, fontSmall_, rail, formatSeconds(seconds), pal.fg);
+            }
+            layoutHit(rail, LayoutHitKind::ProSlider, (side == 0 ? 0 : 3) + control);
+            y += rowH + gap;
+          }
+          SDL_Rect rate {pane.x + gap, y, (pane.w - gap * 3) / 2, rowH};
+          std::ostringstream speedText;
+          speedText << std::setprecision(5) << (player ? player->playerSpeed() : 1.0);
+          drawLayoutButton(rate, deckboy::core::i18n::format("SPEED {1}x", {speedText.str()}), "", pal.tile, pal.buttonBezel, fontSmall_);
+          layoutHit(rate, LayoutHitKind::Pro, side == 0 ? 40 : 42);
+          rate.x += rate.w + gap;
+          drawLayoutButton(rate, player && !player->playerTapeMode() ? "KEEP PITCH" : "TAPE", "", pal.tile, pal.buttonBezel, fontSmall_);
+          layoutHit(rate, LayoutHitKind::Pro, side == 0 ? 41 : 43);
+          y += rowH + gap;
+          SDL_Rect speedRail {pane.x + gap, y, pane.w - gap * 2, rowH};
+          drawUIPanel(speedRail, pal.tile, pal.deep, pal.mid);
+          SDL_Rect fill = speedRail;
+          fill.w = player ? static_cast<int>(fill.w * std::clamp((std::log10(player->playerSpeed()) + 4.0) / 5.0, 0.0, 1.0)) : 0;
+          Primitives::fillRect(controlRenderer_, fill, pal.light);
+          layoutHit(speedRail, LayoutHitKind::ProSlider, side == 0 ? 0 : 3);
+          if (side == 0) {
+            y += rowH;
+            SDL_Rect r {pane.x + gap, y, (pane.w - gap * 3) / 2, rowH};
+            drawLayoutButton(r, "SET IN", "", pal.tile, pal.buttonBezel, fontSmall_);
+            layoutHit(r, LayoutHitKind::Pro, 37);
+            r.x += r.w + gap;
+            drawLayoutButton(r, "SET OUT", "", pal.tile, pal.buttonBezel, fontSmall_);
+            layoutHit(r, LayoutHitKind::Pro, 38);
+            y += rowH + gap;
+            SDL_Rect output {pane.x + gap, y, pane.w - gap * 2, rowH};
+            drawLayoutButton(output, "Preview audio output", "", pal.tile, pal.buttonBezel, fontSmall_);
+            layoutHit(output, LayoutHitKind::Pro, 39);
+            y += rowH;
+            drawCenteredTextSafe(controlRenderer_, fontSmall_, {output.x, y, output.w, rowH},
+                proPreviewAudioName_.empty() ? deckboy::core::i18n::translate("Choose a separate preview output") : proPreviewAudioName_, pal.fgSoft, false);
+          }
+        }
+      }
+    }
+  }
   int rundownFollowedActive_ = -2;
   SDL_Rect rundownListRect_ {};
 

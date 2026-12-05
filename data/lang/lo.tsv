@@ -5926,3 +5926,23 @@ gradient overlay	ຊັ້ນທັບໄລ່ສີ
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <ອັນໃດ> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: ສີແມ່ນ #rrggbb
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from ຫຼື gradient-to
+Comment	ຄຳເຫັນ
+PREVIEW	ສະແດງຕົວຢ່າງ
+Section	ພາກ
+Pro Player	ເຄື່ອງຫຼິ້ນ Pro
+SPEED {1}x	ຄວາມໄວ {1}x
+Played: {1}	ຫຼິ້ນແລ້ວ: {1}
+No cue on air	ບໍ່ມີ cue ສົດ
+SCRUB THE PROGRAM	ເລື່ອນ PROGRAM
+PROPLAYER: unknown action	PROPLAYER: ການກະທຳທີ່ບໍ່ຮູ້ຈັກ
+This cue has no fixed end	Cue ນີ້ບໍ່ມີຈຸດຈົບຄົງທີ່
+Inherited from section: {1}	ສືບທອດຈາກພາກ: {1}
+Pro Player is not on screen	ເຄື່ອງຫຼິ້ນ Pro ບໍ່ຢູ່ເທິງໜ້າຈໍ
+Program scrub is not enabled	ການເລື່ອນ PROGRAM ບໍ່ໄດ້ເປີດ
+GOENDIN: expected 10, 20 or 30	GOENDIN: ຕ້ອງເປັນ 10, 20 ຫຼື 30
+Choose a separate preview output	ເລືອກຂາອອກສະແດງຕົວຢ່າງແຍກຕ່າງຫາກ
+Preview unavailable for this cue	ສະແດງຕົວຢ່າງບໍ່ພ້ອມໃຊ້ສຳລັບ cue ນີ້
+Speed must be between 0.0001 and 10	ຄວາມໄວຕ້ອງຢູ່ລະຫວ່າງ 0.0001 ແລະ 10
+Preview output is unavailable or used by program	ຂາອອກສະແດງຕົວຢ່າງບໍ່ພ້ອມໃຊ້ ຫຼື PROGRAM ກຳລັງໃຊ້
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: ຕ້ອງມີ PREVIEW ຫຼື PROGRAM ແລະ ການກະທຳ
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT ຫຼື THEATRE)

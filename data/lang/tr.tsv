@@ -5933,3 +5933,23 @@ gradient overlay	gradyan katmanı
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <hangisi> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: renk biçimi #rrggbb
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from ya da gradient-to
+Comment	Yorum
+PREVIEW	ÖNİZLEME
+Section	Bölüm
+Pro Player	Pro Oynatıcı
+SPEED {1}x	HIZ {1}x
+Played: {1}	Oynatılan: {1}
+No cue on air	Yayında cue yok
+SCRUB THE PROGRAM	PROGRAM'I SÜRÜKLE
+PROPLAYER: unknown action	PROPLAYER: bilinmeyen eylem
+This cue has no fixed end	Bu cue'nun sabit sonu yok
+Inherited from section: {1}	Bölümden devralındı: {1}
+Pro Player is not on screen	Pro Oynatıcı ekranda değil
+Program scrub is not enabled	PROGRAM sürükleme etkin değil
+GOENDIN: expected 10, 20 or 30	GOENDIN: 10, 20 veya 30 beklenir
+Choose a separate preview output	Ayrı bir önizleme çıkışı seç
+Preview unavailable for this cue	Bu cue için önizleme kullanılamıyor
+Speed must be between 0.0001 and 10	Hız 0.0001 ile 10 arasında olmalı
+Preview output is unavailable or used by program	Önizleme çıkışı kullanılamıyor veya PROGRAM kullanıyor
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: PREVIEW veya PROGRAM ve bir eylem beklenir
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (KLASİK, OPERATÖR, VİTRİN, AKIŞ, PRO OYNATICI, KLİP IZGARASI, CUE YIĞINI, KONSOL, KOMPAKT veya TİYATRO)

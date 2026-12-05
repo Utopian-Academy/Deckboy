@@ -5934,3 +5934,23 @@ gradient overlay	επικάλυψη διαβάθμισης
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <ποιο> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: το χρώμα είναι #rrggbb
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from ή gradient-to
+Comment	Σχόλιο
+PREVIEW	ΠΡΟΕΠΙΣΚΟΠΗΣΗ
+Section	Ενότητα
+Pro Player	Αναπαραγωγέας Pro
+SPEED {1}x	ΤΑΧΥΤΗΤΑ {1}x
+Played: {1}	Παίχτηκε: {1}
+No cue on air	Κανένα cue στον αέρα
+SCRUB THE PROGRAM	ΣΑΡΩΣΗ PROGRAM
+PROPLAYER: unknown action	PROPLAYER: άγνωστη ενέργεια
+This cue has no fixed end	Αυτό το cue δεν έχει σταθερό τέλος
+Inherited from section: {1}	Κληρονομήθηκε από ενότητα: {1}
+Pro Player is not on screen	Ο Αναπαραγωγέας Pro δεν είναι στην οθόνη
+Program scrub is not enabled	Η σάρωση PROGRAM δεν είναι ενεργή
+GOENDIN: expected 10, 20 or 30	GOENDIN: αναμένεται 10, 20 ή 30
+Choose a separate preview output	Επίλεξε ξεχωριστή έξοδο προεπισκόπησης
+Preview unavailable for this cue	Προεπισκόπηση μη διαθέσιμη για αυτό το cue
+Speed must be between 0.0001 and 10	Η ταχύτητα πρέπει να είναι από 0.0001 έως 10
+Preview output is unavailable or used by program	Η έξοδος προεπισκόπησης δεν είναι διαθέσιμη ή χρησιμοποιείται από το PROGRAM
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: αναμένεται PREVIEW ή PROGRAM και μια ενέργεια
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (ΚΛΑΣΙΚΟ, ΧΕΙΡΙΣΤΗΣ, ΒΙΤΡΙΝΑ, ΡΟΗ ΕΚΠΟΜΠΗΣ, ΑΝΑΠΑΡΑΓΩΓΕΑΣ PRO, ΠΛΕΓΜΑ ΚΛΙΠ, ΣΤΟΙΒΑ CUE, ΚΟΝΣΟΛΑ, ΣΥΜΠΑΓΕΣ ή ΘΕΑΤΡΟ)

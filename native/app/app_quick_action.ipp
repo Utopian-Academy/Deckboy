@@ -755,6 +755,11 @@
         setScopesFrozen(!scopesFrozen_);
         triggerToast(scopesFrozen_ ? "scopes: frozen" : "scopes: live");
         break;
+      case QuickAction::EditComment:
+      case QuickAction::EditSection:
+        proEditMetadata(project_.focusedDeckIndex, focusedDeck().selectedIndex,
+                        action == QuickAction::EditComment ? 0 : 1);
+        break;
       case QuickAction::EditNotes: {
         Cue* sel = selectedCueMutable();
         if (sel) {
@@ -838,15 +843,11 @@
       case QuickAction::GotoMinus10:
       case QuickAction::GotoMinus20:
       case QuickAction::GotoMinus30: {
-        MediaEngine* eng = focusedMediaEngine();
-        if (eng) {
-          double dur = eng->duration();
-          double offset = (action == QuickAction::GotoMinus10) ? 10.0
-                        : (action == QuickAction::GotoMinus20) ? 20.0 : 30.0;
-          double target = std::max(0.0, dur - offset);
-          eng->seek(target);
+        const double offset = (action == QuickAction::GotoMinus10) ? 10.0
+                            : (action == QuickAction::GotoMinus20) ? 20.0 : 30.0;
+        if (proGoEndIn(offset)) {
           triggerToast("jumped to -" + std::to_string(static_cast<int>(offset)) + "s");
-        }
+        } else triggerToast("This cue has no fixed end", ToastKind::Warning);
         break;
       }
       case QuickAction::TransportSkipStart: {

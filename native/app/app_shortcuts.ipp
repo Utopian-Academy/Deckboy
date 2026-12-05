@@ -87,6 +87,9 @@
       const ShortcutChord none {};
       std::vector<ShortcutAction> a {
         // GO
+        {"go_end_10", "GO TO 10", 0, {chordOf(SDLK_1, false, false, true), none}},
+        {"go_end_20", "GO TO 20", 0, {chordOf(SDLK_2, false, false, true), none}},
+        {"go_end_30", "GO TO 30", 0, {chordOf(SDLK_3, false, false, true), none}},
         {"take", "Take selected cue live", 0, {chordOf(SDLK_RETURN), chordOf(SDLK_KP_ENTER)}},
         {"cut", "Cut a running transition (else take)", 0, {chordOf(SDLK_RETURN, false, true), none}},
         {"space", "Play / Pause (or take)", 0, {chordOf(SDLK_SPACE), none}},

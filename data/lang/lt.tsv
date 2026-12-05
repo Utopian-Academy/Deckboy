@@ -5037,3 +5037,23 @@ gradient overlay	gradiento perdanga
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <kuri> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: spalva yra #rrggbb
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from arba gradient-to
+Comment	Komentaras
+PREVIEW	PERŽIŪRA
+Section	Skyrius
+Pro Player	Pro grotuvas
+SPEED {1}x	GREITIS {1}x
+Played: {1}	Paleista: {1}
+No cue on air	Jokio signalo eteryje
+SCRUB THE PROGRAM	SLINKTI PROGRAM
+PROPLAYER: unknown action	PROPLAYER: nežinomas veiksmas
+This cue has no fixed end	Šis signalas neturi fiksuotos pabaigos
+Inherited from section: {1}	Paveldėta iš skyriaus: {1}
+Pro Player is not on screen	Pro grotuvo nėra ekrane
+Program scrub is not enabled	PROGRAM slinkimas neįjungtas
+GOENDIN: expected 10, 20 or 30	GOENDIN: tikėtasi 10, 20 arba 30
+Choose a separate preview output	Pasirinkite atskirą peržiūros išvestį
+Preview unavailable for this cue	Šiam signalui peržiūra nepasiekiama
+Speed must be between 0.0001 and 10	Greitis turi būti tarp 0.0001 ir 10
+Preview output is unavailable or used by program	Peržiūros išvestis nepasiekiama arba naudojama PROGRAM
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: tikėtasi PREVIEW arba PROGRAM ir veiksmo
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT arba THEATRE)

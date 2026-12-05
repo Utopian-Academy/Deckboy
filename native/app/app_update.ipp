@@ -237,6 +237,8 @@
               }
               drag_.active = false;
               drag_.cueIndex = -1;
+              proSliderDragging_ = -1;
+              proScrubDragging_ = false;
               masterFaderDragActive_ = false;
               motionDriverScrubActive_ = false;
               lfoDrawActive_ = false;
@@ -1282,61 +1284,7 @@
     // changes (take / auto-advance / shuffle), only if it scrolled off-screen.
     followLiveCueIfChanged();
     tickNmcSyncOutput();
-    {
-      constexpr bool kShowNextPreviewMonitor = false;
-      if (!kShowNextPreviewMonitor) {
-        if (previewMediaEngine_ && previewMediaEngine_->activeCue()) {
-          previewMediaEngine_->stopAll();
-        }
-        previewCueKey_.clear();
-        clearPreviewCueTexture();
-      } else {
-      int previewCueIndex = -1;
-      const Cue* previewCue = previewCuePtr(project_.focusedDeckIndex, &previewCueIndex);
-      const Cue* previewRenderCue = previewCue;
-      previewResolvedCueValid_ = false;
-      if (previewCue && previewCue->kind == CueKind::Pip &&
-          project_.focusedDeckIndex >= 0 &&
-          project_.focusedDeckIndex < static_cast<int>(project_.decks.size())) {
-        const Deck& previewDeck = project_.decks[project_.focusedDeckIndex];
-        if (buildResolvedPipSourceCue(previewDeck, *previewCue, previewResolvedCue_, &previewCueIndex)) {
-          previewResolvedCueValid_ = true;
-          previewRenderCue = &previewResolvedCue_;
-        } else {
-          previewRenderCue = nullptr;
-        }
-      }
-      if (!previewMediaEngine_ || !previewRenderCue || !cueSupportsMonitorPreview(*previewRenderCue)) {
-        if (previewMediaEngine_ && previewMediaEngine_->activeCue()) {
-          previewMediaEngine_->stopAll();
-        }
-        previewCueKey_.clear();
-        clearPreviewCueTexture();
-      } else {
-        std::string previewKey = cuePreviewCacheKey(*previewRenderCue);
-        if (previewCue && previewCue->kind == CueKind::Pip) {
-          previewKey = cueRuntimeCacheKey(*previewCue) + "|" + previewKey;
-        }
-        if (previewCueKey_ != previewKey) {
-          previewCueKey_ = previewKey;
-          clearPreviewCueTexture();
-          previewMediaEngine_->loadCue(previewRenderCue, false);
-        }
-        previewMediaEngine_->update();
-        const DecodedFrame* previewFrame = previewMediaEngine_->currentFrame();
-        if (previewFrame && previewFrame->width > 0 && previewFrame->height > 0 &&
-            (!previewCueTex_ ||
-             previewCueFrameIdx_ != previewFrame->index ||
-             previewCueTexW_ != previewFrame->width ||
-             previewCueTexH_ != previewFrame->height)) {
-          uploadPreviewCueTexture(*previewFrame);
-          previewCueFrameIdx_ = previewFrame->index;
-        } else if (!previewFrame) {
-          clearPreviewCueTexture();
-        }
-      }
-      }
-    }
+    serviceProPreview();
     ++motionDriverFrameCounter_;
     serviceVjLink();
     serviceVjQuantisedTake();
@@ -1674,7 +1622,7 @@
     // The multiview, and the desk layouts that show each playlist's own
     // picture (Console, Rundown, Clip Grid): they said "no picture" on a
     // live deck, because only the multiview asked for these.
-    const bool layoutWants = deskLayoutIs("console") || deskLayoutIs("rundown") || deskLayoutIs("clipgrid");
+    const bool layoutWants = deskLayoutIs("pro-player") || deskLayoutIs("console") || deskLayoutIs("rundown") || deskLayoutIs("clipgrid");
     if ((project_.multiviewMode == 0 && !layoutWants) || deckCount <= 0) {
       return;
     }
@@ -1697,6 +1645,11 @@
     }
     const DecodedFrame* frame = engine->currentFrame();
     if (!frame) {
+      // STOP clears the engine's picture. A monitor must clear its cached
+      // copy too, rather than claiming the last frame is still on air.
+      DeckPreviewTex& slot = deckPreviewTex_[deckIndex];
+      if (slot.tex) SDL_DestroyTexture(slot.tex);
+      slot = {};
       return;
     }
 #if DECKBOY_INPROC_DECODE

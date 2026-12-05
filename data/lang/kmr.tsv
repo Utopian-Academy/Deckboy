@@ -5934,3 +5934,23 @@ gradient overlay	serdana gradyanê
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <kîjan> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: reng #rrggbb e
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from an gradient-to
+Comment	Şîrove
+PREVIEW	PÊŞDÎTIN
+Section	Beş
+Pro Player	Lêdera Pro
+SPEED {1}x	LEZ {1}x
+Played: {1}	Hat lêdan: {1}
+No cue on air	Tu cue li çapê tune
+SCRUB THE PROGRAM	ŞOPANDINA PROGRAM
+PROPLAYER: unknown action	PROPLAYER: çalakiya nenas
+This cue has no fixed end	Ev cue dawiya sabît tune
+Inherited from section: {1}	Ji beşê hat wergirtin: {1}
+Pro Player is not on screen	Lêdera Pro ne li ser ekranê ye
+Program scrub is not enabled	Şopandina PROGRAM ne çalak e
+GOENDIN: expected 10, 20 or 30	GOENDIN: 10, 20 an 30 lazim e
+Choose a separate preview output	Derketineke pêşdîtinê ya cuda hilbijêre
+Preview unavailable for this cue	Pêşdîtin ji bo vê cue ne berdest e
+Speed must be between 0.0001 and 10	Lez divê di navbera 0.0001 û 10 de be
+Preview output is unavailable or used by program	Derketina pêşdîtinê ne berdest e an PROGRAM wê bi kar tîne
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: PREVIEW an PROGRAM û çalakiyek lazim e
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT an THEATRE)

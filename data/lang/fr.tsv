@@ -5872,3 +5872,22 @@ gradient overlay	incrustation en dégradé
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <lequel> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR : couleur au format #rrggbb
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR : border, shadow, glow, inner-glow, overlay, gradient-from ou gradient-to
+Comment	Commentaire
+PREVIEW	APERÇU
+Pro Player	Lecteur Pro
+SPEED {1}x	VITESSE {1}x
+Played: {1}	Lu : {1}
+No cue on air	Aucun cue à l'antenne
+SCRUB THE PROGRAM	BALAYER LE PROGRAM
+PROPLAYER: unknown action	PROPLAYER : action inconnue
+This cue has no fixed end	Ce cue n'a pas de fin fixe
+Inherited from section: {1}	Hérité de la section : {1}
+Pro Player is not on screen	Le Lecteur Pro n'est pas à l'écran
+Program scrub is not enabled	Le balayage du PROGRAM n'est pas activé
+GOENDIN: expected 10, 20 or 30	GOENDIN : 10, 20 ou 30 attendu
+Choose a separate preview output	Choisis une sortie d'aperçu distincte
+Preview unavailable for this cue	Aperçu indisponible pour ce cue
+Speed must be between 0.0001 and 10	La vitesse doit être entre 0.0001 et 10
+Preview output is unavailable or used by program	La sortie d'aperçu est indisponible ou utilisée par PROGRAM
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER : PREVIEW ou PROGRAM et une action attendus
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASSIQUE, OPÉRATEUR, VITRINE, CONDUCTEUR, LECTEUR PRO, GRILLE DE CLIPS, PILE DE CUES, CONSOLE, COMPACT ou THÉÂTRE)

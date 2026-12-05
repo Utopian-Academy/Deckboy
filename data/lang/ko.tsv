@@ -5943,3 +5943,23 @@ gradient overlay	그레이디언트 오버레이
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <항목> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: 색은 #rrggbb
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from 또는 gradient-to
+Comment	코멘트
+PREVIEW	미리보기
+Section	섹션
+Pro Player	프로 플레이어
+SPEED {1}x	속도 {1}x
+Played: {1}	재생됨: {1}
+No cue on air	온에어 중인 큐 없음
+SCRUB THE PROGRAM	PROGRAM 스크러브
+PROPLAYER: unknown action	PROPLAYER: 알 수 없는 동작
+This cue has no fixed end	이 큐에는 고정된 끝이 없음
+Inherited from section: {1}	섹션에서 상속: {1}
+Pro Player is not on screen	프로 플레이어가 화면에 없음
+Program scrub is not enabled	PROGRAM 스크러브가 꺼져 있음
+GOENDIN: expected 10, 20 or 30	GOENDIN: 10, 20 또는 30 필요
+Choose a separate preview output	별도의 미리보기 출력 선택
+Preview unavailable for this cue	이 큐는 미리보기 사용 불가
+Speed must be between 0.0001 and 10	속도는 0.0001~10 사이여야 함
+Preview output is unavailable or used by program	미리보기 출력을 사용할 수 없거나 PROGRAM이 사용 중
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: PREVIEW 또는 PROGRAM과 동작 필요
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT 또는 THEATRE)

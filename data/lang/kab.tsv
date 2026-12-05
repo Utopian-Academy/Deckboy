@@ -5925,3 +5925,23 @@ gradient overlay	asnejmaɛ n yiniten
 STYLE COLOUR <which> #rrggbb	STYLE COLOUR <anwa> #rrggbb
 STYLE COLOUR: a colour is #rrggbb	STYLE COLOUR: ini d #rrggbb
 STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from or gradient-to	STYLE COLOUR: border, shadow, glow, inner-glow, overlay, gradient-from neɣ gradient-to
+Comment	Awennit
+PREVIEW	TASKANT
+Section	Tagezmi
+Pro Player	Ameɣri Pro
+SPEED {1}x	ARURED {1}x
+Played: {1}	Yettwaɣra: {1}
+No cue on air	Ulac cue deg tuffɣa
+SCRUB THE PROGRAM	ASIKEL N PROGRAM
+PROPLAYER: unknown action	PROPLAYER: tigawt tarussint
+This cue has no fixed end	Cue-agi ulac taggara iwwen
+Inherited from section: {1}	Yettwawret seg tgezmi: {1}
+Pro Player is not on screen	Ameɣri Pro ulac-it ɣef ugdil
+Program scrub is not enabled	Asikel n PROGRAM ur yettwarmed ara
+GOENDIN: expected 10, 20 or 30	GOENDIN: yettwaṛǧa 10, 20 neɣ 30
+Choose a separate preview output	Fren tuffɣa niḍen i teskant
+Preview unavailable for this cue	Taskant ulac-itt i cue-agi
+Speed must be between 0.0001 and 10	Arured ilaq ad yili gar 0.0001 d 10
+Preview output is unavailable or used by program	Tuffɣa n teskant ulac-itt neɣ tettwaseqdec sɣur PROGRAM
+PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: yettwaṛǧa PREVIEW neɣ PROGRAM d tigawt
+' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT neɣ THEATRE)
