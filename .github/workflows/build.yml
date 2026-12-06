@@ -307,7 +307,7 @@ jobs:
             libasound2-dev libpulse-dev libudev-dev libdrm-dev libgbm-dev \
             libxss-dev libxfixes-dev libxinerama-dev libxtst-dev \
             libdbus-1-dev libibus-1.0-dev libgles2-mesa-dev libdecor-0-dev xvfb \
-            poppler-utils espeak-ng
+            poppler-utils espeak-ng python3-pil
 
       # 22.04 defaults to gcc-11, which is short of C++20. gcc-12 is in the
       # distro's own archive, so the C++ runtime stays the one 22.04 ships --

@@ -22,20 +22,27 @@ NSString* string(const std::string& value) {
 }
 }
 std::vector<SystemVoice> systemVoices() {
-  @autoreleasepool {
-    std::vector<SystemVoice> result;
-    for (AVSpeechSynthesisVoice* voice in [AVSpeechSynthesisVoice speechVoices]) {
-      result.push_back({voice.identifier.UTF8String ?: "", voice.name.UTF8String ?: "",
-                        voice.language.UTF8String ?: ""});
+  // Only where a voice can also be rendered (writeUtterance, 10.15): the Intel
+  // bundle still opens on 10.13, and a voice listed there could never speak.
+  if (@available(macOS 10.15, *)) {
+    @autoreleasepool {
+      std::vector<SystemVoice> result;
+      for (AVSpeechSynthesisVoice* voice in [AVSpeechSynthesisVoice speechVoices]) {
+        result.push_back({voice.identifier.UTF8String ?: "", voice.name.UTF8String ?: "",
+                          voice.language.UTF8String ?: ""});
+      }
+      return result;
     }
-    return result;
   }
+  return {};
 }
 bool renderSystemVoice(const std::string& id, const std::string& text, int rate,
                        std::vector<float>& samples, std::string& why) {
   if (!system_voice_detail::validRequest(id, text, rate, samples, why)) return false;
-  // writeUtterance:toBufferCallback: is macOS 10.15+; Deckboy's Macs are 12.0+
-  // (CMAKE_OSX_DEPLOYMENT_TARGET), so it is always there.
+  // writeUtterance:toBufferCallback: is macOS 10.15+. The Apple Silicon build
+  // targets 12.0, but the Intel bundle still opens on 10.13 (CI's
+  // macos-15-intel bundle), so it is asked for, not assumed.
+  if (@available(macOS 10.15, *)) {
   @autoreleasepool {
     {
       NSString* identifier = string(id);
@@ -111,5 +118,8 @@ bool renderSystemVoice(const std::string& id, const std::string& text, int rate,
       return system_voice_detail::resample(mono, sourceRate, rate, samples, why);
     }
   }
+  }
+  why = "the computer's own voices need macOS 10.15 or newer";
+  return false;
 }
 } // namespace deckboy::platform
