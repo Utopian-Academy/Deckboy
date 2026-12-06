@@ -36,7 +36,7 @@
   };
   std::shared_ptr<SpokenVoiceList> spokenVoiceList_;
 
-  static std::filesystem::path spokenSettingsPath() { return Paths::stateDir() / "spoken-countdown.txt"; }
+  static fs::path spokenSettingsPath() { return Paths::stateDir() / "spoken-countdown.txt"; }
 
   deckboy::countdown::Settings& spokenSettings() {
     if (!spokenLoaded_) {
@@ -53,7 +53,7 @@
 
   void saveSpokenSettings() {
     std::error_code ec;
-    std::filesystem::create_directories(Paths::stateDir(), ec);
+    fs::create_directories(Paths::stateDir(), ec);
     std::ofstream out(spokenSettingsPath(), std::ios::binary | std::ios::trunc);
     if (!out) {
       triggerToast("spoken countdown: couldn't save its setup", ToastKind::Warning, kToastReadableMs);
