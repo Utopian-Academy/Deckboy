@@ -211,7 +211,14 @@ def main():
         check(status_desk(port + 1) == "STAGE LEFT", "after a restart into another show: still STAGE LEFT",
               status_desk(port + 1))
         send(port + 1, "DESKNAME CLEAR")
-        check(status_desk(port + 1) == "Deckboy", "CLEAR: back to Deckboy", status_desk(port + 1))
+        # the reply comes before the frame that applies it: wait for it, up to 2 s
+        named = status_desk(port + 1)
+        for _ in range(20):
+            if named == "Deckboy":
+                break
+            time.sleep(0.1)
+            named = status_desk(port + 1)
+        check(named == "Deckboy", "CLEAR: back to Deckboy", named)
     finally:
         desk.close()
 

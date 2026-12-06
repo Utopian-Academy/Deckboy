@@ -95,7 +95,7 @@ def main():
 
     env = dict(os.environ)
     env.pop("NO_COLOR", None)
-    proc = subprocess.Popen([args.exe, "--window", "--paused", "--plain", "--port", str(PORT)] + clips,
+    proc = subprocess.Popen([os.path.abspath(args.exe), "--window", "--paused", "--plain", "--port", str(PORT)] + clips,
                             cwd=os.path.dirname(os.path.abspath(args.exe)), env=env,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
     try:
