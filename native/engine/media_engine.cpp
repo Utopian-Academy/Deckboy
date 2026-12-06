@@ -17835,12 +17835,17 @@ void MediaEngine::buildFireside(DecodedFrame& frame, double t,
 }
 
 // ---------------------------------------------------------------------------
-// buildMagic8Ball -- Pocket's fortune ball (James 2026-11-27 / 12-05).
+// buildMagic8Ball -- Pocket's fortune ball (James 2026-11-27 / 12-05 / 12-06).
 //
 // A pure function of the time since the last shake and the answer picked then
-// (Pocket owns both: a shake of the phone or a TAKE asks again). The ball
-// wobbles and the liquid churns, the die floats up into the window turning
-// level, then the words come clear. Every size is a share of the short side.
+// (Pocket owns both: a shake of the phone or a TAKE asks again). James 12-06:
+// "a more mystical bg", and the die and its words "look terrible". So: a slow
+// violet and teal nebula with stars and an aura round the ball; the window a
+// deep murky liquid with motes drifting in it; the die a bevelled face of an
+// icosahedron that rises out of the murk soft and dim and comes sharp; the
+// words in a condensed face, laid into the triangle line by line (narrower
+// towards the point), with a blurred glow under them. Every size is a share
+// of the short side, so the desk copy and a 4K output are the same picture.
 // ---------------------------------------------------------------------------
 void MediaEngine::buildMagic8Ball(DecodedFrame& frame, double since, std::uint32_t pick) {
   namespace eb = deckboy::core::eightball;
@@ -17855,72 +17860,176 @@ void MediaEngine::buildMagic8Ball(DecodedFrame& frame, double since, std::uint32
     return t * t * (3.0 - 2.0 * t);
   };
   since = std::max(0.0, since);
+  // The nebula drifts on the wall clock of the shake, so a held answer still
+  // breathes; it is a function of `since`, so every consumer agrees.
+  const double t = since;
   const double shake = since < eb::kChurnEnd ? (1.0 - since / eb::kChurnEnd) : 0.0;
   const double cx = W * 0.5 + S * 0.035 * std::sin(since * 38.0) * shake;
   const double cy = H * 0.5 + S * 0.022 * std::cos(since * 31.0) * shake;
-  const double R = S * 0.45, Rw = R * 0.46;
+  const double R = S * 0.42, Rw = R * 0.47;
   const double rise = smooth(eb::kChurnEnd * 0.8, eb::kRiseEnd, since);
-  const double rt = Rw * 0.9 * (0.55 + 0.45 * rise);                 // the die's circumradius
-  const double ang = (1.0 - rise) * 0.9 * (pick % 2 ? 1.0 : -1.0);   // turning level as it rises
-  const double tcx = cx, tcy = cy + (1.0 - rise) * Rw * 0.55;
+  const double rt = Rw * 0.92 * (0.6 + 0.4 * rise);                  // the die's circumradius
+  const double ang = (1.0 - rise) * 1.1 * (pick % 2 ? 1.0 : -1.0);   // turning level as it rises
+  const double tcx = cx + (1.0 - rise) * Rw * 0.12 * (pick % 3 ? 1.0 : -1.0);
+  const double tcy = cy + (1.0 - rise) * Rw * 0.6;
   const double ca = std::cos(ang), sa = std::sin(ang);
   const double s3 = std::sqrt(3.0);
-  const double dieR = 26, dieG = 44, dieB = 168;
   const double churn = 1.0 - rise;
+  const double soft = 1.0 + churn * rt * 0.22;       // the die's edge: blurred in the murk, sharp at the glass
+  const double dieShow = 0.12 + 0.88 * rise;         // and dim until it reaches the glass
+
+  // THE NEBULA, at a quarter of the size (it is all soft), sampled bilinearly.
+  auto hash = [](int x, int y) {
+    std::uint32_t h = static_cast<std::uint32_t>(x) * 374761393u + static_cast<std::uint32_t>(y) * 668265263u;
+    h = (h ^ (h >> 13)) * 1274126177u;
+    return static_cast<double>((h ^ (h >> 16)) & 0xffffff) / 16777216.0;
+  };
+  auto noise = [&](double x, double y) {
+    const int ix = static_cast<int>(std::floor(x)), iy = static_cast<int>(std::floor(y));
+    double fx = x - ix, fy = y - iy;
+    fx = fx * fx * (3 - 2 * fx);
+    fy = fy * fy * (3 - 2 * fy);
+    const double a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+    return (a + (b - a) * fx) + ((c + (d - c) * fx) - (a + (b - a) * fx)) * fy;
+  };
+  auto fbm = [&](double x, double y) {
+    return (noise(x, y) * 0.55 + noise(x * 2.03 + 17.1, y * 2.03 - 9.4) * 0.3 + noise(x * 4.1 - 5.3, y * 4.1 + 3.7) * 0.15);
+  };
+  const int nw = std::max(2, W / 4 + 2), nh = std::max(2, H / 4 + 2);
+  std::vector<float> neb(static_cast<std::size_t>(nw) * nh * 3);
+  deckboy::effects::detail::parallelRows(nh, nw, [&](int y0, int y1) {
+    for (int y = y0; y < y1; ++y) {
+      for (int x = 0; x < nw; ++x) {
+        const double u = (x * 4.0 - W * 0.5) / S, v = (y * 4.0 - H * 0.5) / S;
+        const double n1 = fbm(u * 2.4 + t * 0.05, v * 2.4 - t * 0.03);
+        const double n2 = fbm(u * 3.6 - 11.0 - t * 0.04, v * 3.6 + 4.0 + t * 0.02);
+        const double v1 = std::pow(std::clamp(n1 * 1.25 - 0.15, 0.0, 1.0), 2.2);
+        const double v2 = std::pow(std::clamp(n2 * 1.3 - 0.3, 0.0, 1.0), 2.6);
+        float* p = neb.data() + (static_cast<std::size_t>(y) * nw + x) * 3;
+        p[0] = static_cast<float>(10 + 95 * v1 + 10 * v2);
+        p[1] = static_cast<float>(6 + 30 * v1 + 70 * v2);
+        p[2] = static_cast<float>(24 + 140 * v1 + 95 * v2);
+      }
+    }
+  });
+  const double aura = 0.75 + 0.15 * std::sin(t * 1.4) + 0.35 * shake;
+  const double cell = std::max(6.0, S * 0.032);
 
   deckboy::effects::detail::parallelRows(H, W, [&](int y0, int y1) {
     for (int y = y0; y < y1; ++y) {
       std::uint8_t* row = frame.pixels.data() + static_cast<std::size_t>(y) * W * 4;
       for (int x = 0; x < W; ++x) {
         const double px = x + 0.5, py = y + 0.5;
-        // the stage: a dim pool of light behind the ball
-        const double bgd = std::hypot(px - W * 0.5, py - H * 0.5) / (S * 0.9);
-        const double bg = std::clamp(1.0 - bgd, 0.0, 1.0);
-        double r = 6 + 22 * bg, g = 5 + 14 * bg, b = 12 + 34 * bg;
-        const double dx = (px - cx) / R, dy = (py - cy) / R, d = std::sqrt(dx * dx + dy * dy);
-        // the ball's shadow on the floor
+        // the sky
+        const double fx = px / 4.0, fy = py / 4.0;
+        const int ix = std::min(nw - 2, static_cast<int>(fx)), iy = std::min(nh - 2, static_cast<int>(fy));
+        const double ax = std::clamp(fx - ix, 0.0, 1.0), ay = std::clamp(fy - iy, 0.0, 1.0);
+        const float* q00 = neb.data() + (static_cast<std::size_t>(iy) * nw + ix) * 3;
+        const float* q10 = q00 + 3;
+        const float* q01 = q00 + static_cast<std::size_t>(nw) * 3;
+        const float* q11 = q01 + 3;
+        double r = 0, g = 0, b = 0;
         {
-          const double sx = (px - cx) / (R * 1.0), sy = (py - (cy + R * 0.98)) / (R * 0.16);
-          const double sh = std::clamp(1.0 - std::sqrt(sx * sx + sy * sy), 0.0, 1.0);
-          r *= 1.0 - 0.7 * sh; g *= 1.0 - 0.7 * sh; b *= 1.0 - 0.7 * sh;
+          double* out[3] = {&r, &g, &b};
+          for (int c = 0; c < 3; ++c) {
+            const double top = q00[c] + (q10[c] - q00[c]) * ax, bot = q01[c] + (q11[c] - q01[c]) * ax;
+            *out[c] = top + (bot - top) * ay;
+          }
+        }
+        // stars, one chance per cell, twinkling
+        {
+          const int sx = static_cast<int>(px / cell), sy = static_cast<int>(py / cell);
+          const double h = hash(sx * 7 + 3, sy * 13 + 5);
+          if (h < 0.16) {
+            const double ox = (sx + 0.2 + 0.6 * hash(sx, sy + 99)) * cell, oy = (sy + 0.2 + 0.6 * hash(sx + 99, sy)) * cell;
+            const double sd = std::hypot(px - ox, py - oy) / (S * (0.0016 + 0.0022 * hash(sx + 5, sy + 7)));
+            const double tw = 0.45 + 0.55 * std::sin(t * (1.2 + 3.0 * h * 6.0) + h * 60.0);
+            const double st = std::exp(-sd * sd) * std::clamp(tw, 0.0, 1.0) * 220.0;
+            r += st; g += st * 0.95; b += st;
+          }
+        }
+        const double dx = (px - cx) / R, dy = (py - cy) / R, d = std::sqrt(dx * dx + dy * dy);
+        // the aura: a violet glow standing off the ball
+        if (d > 0.9) {
+          const double a = std::exp(-(d - 1.0) * 3.2) * aura;
+          r += 70 * a; g += 30 * a; b += 120 * a;
         }
         const double edge = std::clamp((1.0 - d) * R, 0.0, 1.0);   // one pixel of antialiasing
         if (edge > 0) {
           const double nz = std::sqrt(std::max(0.0, 1.0 - d * d));
-          const double lx = -0.62, ly = -0.68, lz = 0.39;   // grazing, so the shine sits out on the shell
+          const double lx = -0.62, ly = -0.68, lz = 0.39;
           const double diff = std::max(0.0, dx * lx + dy * ly + nz * lz);
           const double hx = lx, hy = ly, hz = lz + 1.0, hl = std::sqrt(hx * hx + hy * hy + hz * hz);
-          const double spec = std::pow(std::max(0.0, (dx * hx + dy * hy + nz * hz) / hl), 60.0);
-          const double rim = std::pow(1.0 - nz, 3.0) * 0.35;
-          double br = 8 + 26 * diff + 230 * spec + 60 * rim;
-          double bgc = 8 + 26 * diff + 230 * spec + 60 * rim;
-          double bb = 12 + 34 * diff + 235 * spec + 80 * rim;
-          // the window: a rim, then dark blue liquid
+          const double spec = std::pow(std::max(0.0, (dx * hx + dy * hy + nz * hz) / hl), 70.0);
+          const double sheen = std::pow(std::max(0.0, (dx * hx + dy * hy + nz * hz) / hl), 8.0) * 0.25;
+          const double rim = std::pow(1.0 - nz, 2.5);
+          // black glass: the light's spot, a soft sheen, and the nebula's violet on the rim
+          double br = 5 + 18 * diff + 235 * spec + 40 * sheen + 80 * rim * aura;
+          double bgc = 5 + 16 * diff + 235 * spec + 40 * sheen + 35 * rim * aura;
+          double bb = 9 + 26 * diff + 240 * spec + 55 * sheen + 140 * rim * aura;
           const double wd = std::hypot(px - cx, py - cy);
-          if (wd < Rw * 1.09) {
-            const double rimA = std::clamp((Rw * 1.09 - wd), 0.0, 1.0);
-            const double rimShade = 40 + 30 * std::clamp(0.7 - (py - cy) / Rw * 0.5, 0.4, 1.0);   // lit from above, no seam
-            br += (rimShade - br) * rimA; bgc += (rimShade - bgc) * rimA; bb += (rimShade + 8 - bb) * rimA;
+          if (wd < Rw * 1.1) {
+            // the window's ring: dark, lit from above
+            const double rimA = std::clamp(Rw * 1.1 - wd, 0.0, 1.0);
+            const double lit = std::clamp(0.6 - (py - cy) / Rw * 0.45, 0.2, 1.0);
+            const double ringR = 18 + 34 * lit, ringG = 18 + 34 * lit, ringB = 26 + 44 * lit;
+            br += (ringR - br) * rimA; bgc += (ringG - bgc) * rimA; bb += (ringB - bb) * rimA;
             if (wd < Rw) {
               const double inA = std::clamp(Rw - wd, 0.0, 1.0);
               const double depth = wd / Rw;
-              double lr = 4 + 8 * (1 - depth), lg = 8 + 12 * (1 - depth), lb = 30 + 40 * (1 - depth);
-              // churning: faint swirls of lighter liquid while it settles
-              if (churn > 0.01) {
-                const double sw = std::sin((px - cx) * 0.05 + since * 9.0) * std::cos((py - cy) * 0.045 - since * 7.0);
-                lr += 6 * churn * sw; lg += 10 * churn * sw; lb += 30 * churn * sw;
+              // deep blue ink, darkest at the glass's edge
+              double lr = 2 + 6 * (1 - depth * depth), lg = 5 + 12 * (1 - depth * depth), lb = 20 + 48 * (1 - depth * depth);
+              // churning swirls while it settles, and motes always drifting up
+              const double wx = (px - cx) / Rw, wy = (py - cy) / Rw;
+              const double sw = std::sin(wx * 5.0 + std::sin(wy * 3.0 + t * 2.0) * 1.5 + t * 7.0) *
+                                std::cos(wy * 4.2 - t * 5.0 + std::sin(wx * 2.5) );
+              lr += 5 * (0.25 + churn) * sw; lg += 9 * (0.25 + churn) * sw; lb += 26 * (0.25 + churn) * sw;
+              {
+                const double mc = Rw * 0.11;
+                const double my = py + t * Rw * (0.06 + 0.5 * churn);
+                const int mx = static_cast<int>((px - cx + Rw) / mc), mi = static_cast<int>(std::floor(my / mc));
+                const double h = hash(mx + 401, mi + 77);
+                if (h < 0.35) {
+                  const double ox = cx - Rw + (mx + 0.5 + 0.35 * std::sin(t + h * 30)) * mc;
+                  const double oy = (mi + hash(mx, mi + 3)) * mc - t * Rw * (0.06 + 0.5 * churn);
+                  const double md = std::hypot(px - ox, py - oy) / (Rw * 0.018);
+                  const double m = std::exp(-md * md) * (0.5 + 0.5 * h / 0.35);
+                  lr += 25 * m; lg += 45 * m; lb += 90 * m;
+                }
               }
-              // the die: a triangle pointing down, in its own turned frame
+              // the die: a face of an icosahedron, pointing down, in its own turned frame
               const double qx = ((px - tcx) * ca + (py - tcy) * sa) / rt;
               const double qy = (-(px - tcx) * sa + (py - tcy) * ca) / rt;
-              // inside when below the top edge and inside both slanted sides
-              const double e1 = qy + 0.5;                              // top edge at qy = -0.5
-              const double e2 = (1.0 - qy) - s3 * qx;                  // right side to the point
-              const double e3 = (1.0 - qy) + s3 * qx;                  // left side
-              const double inside = std::min({e1, e2 * 0.5, e3 * 0.5}) * rt;
-              const double dieA = std::clamp(inside, 0.0, 1.0) * (0.25 + 0.75 * rise);
-              const double glow = 0.85 + 0.15 * std::clamp(1.0 - std::hypot(qx, qy + 0.1), 0.0, 1.0);
-              lr += (dieR * glow - lr) * dieA; lg += (dieG * glow - lg) * dieA; lb += (dieB * glow - lb) * dieA;
+              const double e1 = (qy + 0.5) * rt;                         // the top edge
+              const double e2 = ((1.0 - qy) - s3 * qx) * 0.5 * rt;       // the right side
+              const double e3 = ((1.0 - qy) + s3 * qx) * 0.5 * rt;       // the left side
+              const double inside = std::min({e1, e2, e3});
+              const double dieA = std::clamp(inside / soft + 0.5, 0.0, 1.0) * dieShow;
+              if (dieA > 0) {
+                // the face: royal blue, a little lighter in the middle
+                const double mid = std::clamp(1.0 - std::hypot(qx, qy - 0.1) * 0.9, 0.0, 1.0);
+                double fr = 22 + 22 * mid, fg = 34 + 30 * mid, fb = 150 + 60 * mid;
+                // the bevel: a band along each edge, lit by its slope (the top
+                // catches the light, the right falls into shadow)
+                const double bev = rt * 0.1;
+                if (inside < bev) {
+                  const double k = 1.0 - inside / bev;
+                  double lightK = (e1 <= e2 && e1 <= e3) ? 0.9 : (e3 <= e2 ? 0.35 : -0.55);
+                  lightK *= k;
+                  if (lightK > 0) { fr += (110 - fr) * lightK; fg += (150 - fg) * lightK; fb += (255 - fb) * lightK; }
+                  else { fr *= 1 + lightK * 0.6; fg *= 1 + lightK * 0.6; fb *= 1 + lightK * 0.6; }
+                }
+                // seen through the ink until it reaches the glass
+                const double murk = churn * 0.55;
+                fr += (lr - fr) * murk; fg += (lg - fg) * murk; fb += (lb - fb) * murk;
+                lr += (fr - lr) * dieA; lg += (fg - lg) * dieA; lb += (fb - lb) * dieA;
+              }
+              // the glass: a faint curved reflection across the top of the window
+              {
+                const double gy = (py - (cy - Rw * 0.55)) / (Rw * 0.35), gx = (px - cx) / (Rw * 0.8);
+                const double gl = std::clamp(1.0 - (gx * gx + gy * gy), 0.0, 1.0) * 0.12;
+                lr += 255 * gl * 0.5; lg += 255 * gl * 0.55; lb += 255 * gl * 0.7;
+              }
               br += (lr - br) * inA; bgc += (lg - bgc) * inA; bb += (lb - bb) * inA;
             }
           }
@@ -17935,53 +18044,115 @@ void MediaEngine::buildMagic8Ball(DecodedFrame& frame, double since, std::uint32
     }
   });
 
-  // THE WORDS, once the die is level. Wrapped to the die's width, as large as
-  // fits; tinted from the die's blue to white as they come clear.
-  const double words = smooth(eb::kRiseEnd - 0.2, eb::kWordsEnd, since);
+  // THE WORDS, once the die is level: laid into the triangle line by line,
+  // each line as wide as the triangle is at its foot, as large as fits.
+  const double words = smooth(eb::kRiseEnd - 0.25, eb::kWordsEnd, since);
   if (words <= 0.01) return;
   const std::string answer = deckboy::core::i18n::translate(eb::kAnswers[pick % eb::kAnswerCount]);
-  const double maxW = rt * 1.05, maxH = rt * 0.9;
+  static const std::string font =
+    (deckboy::core::Paths::dataDir() / "fonts" / "BarlowCondensed-SemiBold.ttf").string();
+  const double topQ = -0.40, footQ = 0.55;   // the text's band inside the triangle, in die units
+  auto widthAt = [&](double qyAt) { return 2.0 * (1.0 - qyAt) / s3 * rt * 0.8; };
   std::vector<std::string> lines;
-  int pt = std::max(6, static_cast<int>(rt * 0.30));
+  int pt = std::max(6, static_cast<int>(rt * 0.36));
+  double lineH = pt;
   for (; pt >= 6; pt = pt * 9 / 10) {
-    auto faces = frameTextFacesFor("", pt);
+    auto faces = frameTextFacesFor(font, pt);
     if (!faces || faces->empty()) return;
+    lineH = pt * 1.08;
     lines.clear();
+    bool fits = true;
     std::string line;
     std::size_t i = 0;
-    bool tooWide = false;
-    while (i < answer.size()) {
+    auto limit = [&](std::size_t n) { return widthAt(topQ + (n + 1) * lineH / rt); };
+    while (i < answer.size() && fits) {
       std::size_t j = answer.find(' ', i);
       if (j == std::string::npos) j = answer.size();
       const std::string word = answer.substr(i, j - i);
       const std::string tryLine = line.empty() ? word : line + " " + word;
-      if (frameTextWidth(*faces, tryLine) <= maxW || line.empty()) {
-        if (line.empty() && frameTextWidth(*faces, word) > maxW) tooWide = true;
+      if (frameTextWidth(*faces, tryLine) <= limit(lines.size())) {
         line = tryLine;
+      } else if (line.empty()) {
+        fits = false;
       } else {
         lines.push_back(line);
         line = word;
-        if (frameTextWidth(*faces, word) > maxW) tooWide = true;
+        if (frameTextWidth(*faces, word) > limit(lines.size())) fits = false;
       }
       i = j + 1;
     }
     if (!line.empty()) lines.push_back(line);
-    const double lineH = pt * 1.18;
-    if (!tooWide && lines.size() * lineH <= maxH) break;
+    if (fits && topQ + lines.size() * lineH / rt <= footQ) break;
   }
   if (pt < 6 || lines.empty()) return;
-  auto faces = frameTextFacesFor("", pt);
-  const double lineH = pt * 1.18;
-  // centred on the die's widest part, a little above its middle
-  double y = tcy - rt * 0.12 - lines.size() * lineH / 2.0;
-  const SDL_Color ink {
-    static_cast<Uint8>(dieR + (255 - dieR) * words), static_cast<Uint8>(dieG + (255 - dieG) * words),
-    static_cast<Uint8>(dieB + (255 - dieB) * words), 255};
-  for (const auto& l : lines) {
-    const int lw = frameTextWidth(*faces, l);
-    drawFrameTextCached(frame, l, "", pt, static_cast<int>(tcx - lw / 2.0), static_cast<int>(y), ink);
-    y += lineH;
+  auto faces = frameTextFacesFor(font, pt);
+  // a little lower when there is room to spare, so a short answer sits in the
+  // triangle's wide part rather than pinned to its top edge
+  const double spare = footQ - (topQ + lines.size() * lineH / rt);
+  const double top = tcy + (topQ + std::min(spare * 0.35, 0.2)) * rt;
+  // the glow: the words drawn into a mask, blurred, added in pale blue
+  struct Placed { std::string text; int x, y; };
+  std::vector<Placed> placed;
+  for (std::size_t n = 0; n < lines.size(); ++n) {
+    const int lw = frameTextWidth(*faces, lines[n]);
+    placed.push_back({lines[n], static_cast<int>(tcx - lw / 2.0), static_cast<int>(top + n * lineH)});
   }
+  const int gr = std::max(1, pt / 7);   // the glow's reach
+  const int gx0 = std::max(0, static_cast<int>(tcx - rt) - gr), gx1 = std::min(W, static_cast<int>(tcx + rt) + gr);
+  const int gy0 = std::max(0, static_cast<int>(top) - gr - pt / 2);
+  const int gy1 = std::min(H, static_cast<int>(top + lines.size() * lineH) + gr + pt / 2);
+  if (gx1 > gx0 && gy1 > gy0) {
+    const int mw = gx1 - gx0, mh = gy1 - gy0;
+    std::vector<float> mask(static_cast<std::size_t>(mw) * mh, 0.0f), tmp(mask.size());
+    for (const auto& pl : placed) {
+      const FrameTextBitmap* bm = frameTextBitmapFor(pl.text, font, pt);
+      if (!bm) continue;
+      for (int yy = 0; yy < bm->h; ++yy) {
+        const int my = pl.y + yy - gy0;
+        if (my < 0 || my >= mh) continue;
+        for (int xx = 0; xx < bm->w; ++xx) {
+          const int mx = pl.x + xx - gx0;
+          if (mx < 0 || mx >= mw) continue;
+          mask[static_cast<std::size_t>(my) * mw + mx] = std::max(mask[static_cast<std::size_t>(my) * mw + mx],
+            bm->rgba[(static_cast<std::size_t>(yy) * bm->w + xx) * 4 + 3] / 255.0f);
+        }
+      }
+    }
+    // two box passes each way: close enough to a gaussian
+    for (int pass = 0; pass < 2; ++pass) {
+      for (int yy = 0; yy < mh; ++yy) {
+        float acc = 0; const float* src = mask.data() + static_cast<std::size_t>(yy) * mw; float* dst = tmp.data() + static_cast<std::size_t>(yy) * mw;
+        for (int xx = -gr; xx < mw + gr; ++xx) {
+          if (xx + gr < mw) acc += src[xx + gr];
+          if (xx - gr - 1 >= 0) acc -= src[xx - gr - 1];
+          if (xx >= 0 && xx < mw) dst[xx] = acc / (2 * gr + 1);
+        }
+      }
+      for (int xx = 0; xx < mw; ++xx) {
+        float acc = 0;
+        for (int yy = -gr; yy < mh + gr; ++yy) {
+          if (yy + gr < mh) acc += tmp[static_cast<std::size_t>(yy + gr) * mw + xx];
+          if (yy - gr - 1 >= 0) acc -= tmp[static_cast<std::size_t>(yy - gr - 1) * mw + xx];
+          if (yy >= 0 && yy < mh) mask[static_cast<std::size_t>(yy) * mw + xx] = acc / (2 * gr + 1);
+        }
+      }
+    }
+    for (int yy = 0; yy < mh; ++yy) {
+      std::uint8_t* rowp = frame.pixels.data() + (static_cast<std::size_t>(gy0 + yy) * W + gx0) * 4;
+      for (int xx = 0; xx < mw; ++xx) {
+        const double a = std::min(1.0, mask[static_cast<std::size_t>(yy) * mw + xx] * 1.6) * words;
+        if (a <= 0.002) continue;
+        std::uint8_t* p = rowp + static_cast<std::size_t>(xx) * 4;
+        p[0] = static_cast<std::uint8_t>(std::min(255.0, p[0] + 70 * a));
+        p[1] = static_cast<std::uint8_t>(std::min(255.0, p[1] + 110 * a));
+        p[2] = static_cast<std::uint8_t>(std::min(255.0, p[2] + 190 * a));
+      }
+    }
+  }
+  // the words themselves: from the die's blue to a pale, lit white
+  const SDL_Color ink {static_cast<Uint8>(40 + 190 * words), static_cast<Uint8>(60 + 182 * words),
+                       static_cast<Uint8>(190 + 65 * words), 255};
+  for (const auto& pl : placed) drawFrameTextCached(frame, pl.text, font, pt, pl.x, pl.y, ink);
 }
 
 void MediaEngine::buildTestClock(DecodedFrame& frame, double t) {

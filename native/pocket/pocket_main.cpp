@@ -1610,9 +1610,14 @@ class Pocket {
         list_.h = y0 + safe_.h - 1.5f * u - list_.y;
         strip_ = {};
         padCentre_ = at(side / 2, H * 0.40f);
-        // labels under them end 2 units above the edge, clear of a gesture bar
-        blackPill_ = {x0 + 2 * u, y0 + (H - 11) * u, (side - 5) / 2 * u, 4 * u};
-        menuPill_ = {x0 + (3 + (side - 5) / 2) * u, y0 + (H - 11) * u, (side - 5) / 2 * u, 4 * u};
+        // labels under them end 2 units above the edge, clear of a gesture bar.
+        // A rendered shell on its side has its pills centred 65 units down
+        // (devices.py WIDEAPP: y -29 of a 72-unit band) with MENU printed
+        // under its own: there the pills, their touch and the left pill's word
+        // follow the plate, or the word sat 2 units above the printed MENU.
+        const float pillTop = shellWideTex_ ? H - 9 : H - 11;
+        blackPill_ = {x0 + 2 * u, y0 + pillTop * u, (side - 5) / 2 * u, 4 * u};
+        menuPill_ = {x0 + (3 + (side - 5) / 2) * u, y0 + pillTop * u, (side - 5) / 2 * u, 4 * u};
         goCentre_ = at(W - side / 2, H * 0.34f);
         backCentre_ = at(W - side / 2 - 4, H * 0.64f);
       }
@@ -7912,27 +7917,41 @@ class Pocket {
     SDL_Renderer* r = renderer_;
     fillRect(r, kBlack, {0, 0, pxW_, pxH_});
     const float u = unit_;
-    const float k = static_cast<float>(shellWideH_) / 72.0f;         // plate pixels per unit
-    const float plateUnits = static_cast<float>(shellWideW_) / k;    // 184
+    // The plate is 184 units across (Pocket's 156 plus 14 of plastic at each
+    // end) and 72 + 2 x 14 tall: Pocket's 72-unit band, with plastic running
+    // on above and below it for a status bar or a gesture bar, as the upright
+    // plate runs on past its ends. (A plate rendered before 0.99.432 is just
+    // the band, 72 tall; its edge is then stretched over those bars.)
+    const float k = static_cast<float>(shellWideW_) / 184.0f;         // plate pixels per unit
+    const float plateUnits = 184.0f;
     const float margin = std::max(0.0f, (plateUnits - 156.0f) / 2);
+    const float bandTop = std::max(0.0f, (static_cast<float>(shellWideH_) / k - 72.0f) / 2) * k;   // plate pixels above the band
+    const float bandH = 72.0f * k;
     const float wide = safe_.w / u;
-    // Each part is drawn three times over: the plate itself in the safe
-    // area, and its top and bottom edge (a unit of plastic) stretched over
-    // the status bar and the gesture bar, so no black strip shows there.
+    const float sy = safe_.h / bandH;   // screen pixels per plate pixel, down
+    // Each part is drawn three times over: the band in the safe area, and the
+    // plastic above and below it over the status bar and the gesture bar, at
+    // the band's own scale (stretched only where the plate runs out).
     auto part = [&](float fromLayout, float toLayout, float atLayout, float widthLayout) {
       const float sx = (fromLayout + margin) * k, sw = (toLayout - fromLayout) * k;
       const float dx = safe_.x + atLayout * u, dw = widthLayout * u;
-      const SDL_FRect src {sx, 0, sw, static_cast<float>(shellWideH_)};
+      const SDL_FRect src {sx, bandTop, sw, bandH};
       const SDL_FRect dst {dx, safe_.y, dw, safe_.h};
       SDL_RenderTexture(r, shellWideTex_, &src, &dst);
       if (safe_.y > 0) {
-        const SDL_FRect top {sx, 0, sw, k};
+        const float want = safe_.y / sy;
+        const float have = bandTop > 0 ? std::min(want, bandTop) : k;
+        const SDL_FRect top {sx, bandTop > 0 ? bandTop - have : 0.0f, sw, have};
         const SDL_FRect above {dx, 0, dw, safe_.y};
         SDL_RenderTexture(r, shellWideTex_, &top, &above);
       }
       const float below = pxH_ - (safe_.y + safe_.h);
       if (below > 0) {
-        const SDL_FRect bottom {sx, static_cast<float>(shellWideH_) - k, sw, k};
+        const float bandEnd = bandTop + bandH;
+        const float spare = static_cast<float>(shellWideH_) - bandEnd;
+        const float want = below / sy;
+        const float have = spare > 0 ? std::min(want, spare) : k;
+        const SDL_FRect bottom {sx, spare > 0 ? bandEnd : static_cast<float>(shellWideH_) - k, sw, have};
         const SDL_FRect under {dx, safe_.y + safe_.h, dw, below};
         SDL_RenderTexture(r, shellWideTex_, &bottom, &under);
       }
@@ -9784,7 +9803,8 @@ class Pocket {
   }
 
   // The left pill (SELECT on a handheld): BLACK unless you choose otherwise.
-  enum class Pill { Black, PlayPause, Mute, PlayNext, StopAfter, Shuffle, FullScreen, Identify, Count };
+  // (saved by number: a new choice goes last, before Count)
+  enum class Pill { Black, PlayPause, Mute, PlayNext, StopAfter, Shuffle, FullScreen, Identify, Clear, Count };
 
   static const char* pillName(Pill p) {
     switch (p) {
@@ -9796,6 +9816,7 @@ class Pocket {
       case Pill::Shuffle: return "SHUFFLE";
       case Pill::FullScreen: return "FULL SCREEN";
       case Pill::Identify: return "IDENTIFY";
+      case Pill::Clear: return "CLEAR";
       default: return "";
     }
   }
@@ -9829,6 +9850,8 @@ class Pocket {
       case Pill::Shuffle: setShuffle(!shuffle_); break;
       case Pill::FullScreen: phoneFull_ = true; ghostUntil_ = SDL_GetTicks() + 3500; break;
       case Pill::Identify: identifyUntil_ = SDL_GetTicks() + 4000; break;
+      // James 12-06: "clear what is going out" -- the desk's CLEAR: whatever is on air stops
+      case Pill::Clear: engine_->clear(); active_ = -1; buzz("black"); break;
       default: break;
     }
   }

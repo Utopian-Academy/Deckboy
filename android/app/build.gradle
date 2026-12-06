@@ -92,6 +92,7 @@ def pocketAssets = layout.buildDirectory.dir("pocket-assets")
 tasks.register("copyPocketAssets", Copy) {
     from("${rootDir}/../data") {
         include "PressStart2P.ttf", "fonts/LiberationSans-Regular.ttf", "fonts/LiberationMono-Regular.ttf",
+                "fonts/BarlowCondensed-SemiBold.ttf", "fonts/LICENSE-BarlowCondensed.txt",   // the Magic 8 Ball's words
                 "fonts/LICENSE-Liberation.txt", "themes/*/theme.txt",
                 "lang/*.tsv",   // every catalogue; the app copies out only the phone's language
                 "fonts/NotoSansArabic-Regular.ttf", "fonts/NotoSansTifinagh-Regular.ttf",
