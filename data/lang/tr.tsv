@@ -6131,3 +6131,5 @@ SAMPLER: OFF	SAMPLER: KAPALI
 ADD PATTERN {1}	DESEN {1} EKLE
 Song {1}/{2}: {3}, pattern {4}	Şarkı {1}/{2}: {3}, desen {4}
 Pick a pad for beat {1}, or REST	{1}. vuruş için bir pad seçin veya SUS
+Text {1}	Metin {1}
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER İLE TUT.  /  YENİ SATIR BAŞLATIR

@@ -6155,3 +6155,5 @@ SAMPLER: OFF	SONBUFWIA: VAP
 ADD PATTERN {1}	LANI VEKARETA {1}
 Song {1}/{2}: {3}, pattern {4}	Sona {1}/{2}: {3}, vekareta {4}
 Pick a pad for beat {1}, or REST	Piki bata go sona-tala {1} / HALPEN
+Text {1}	Hola {1}
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER GO GURI.  /  TIRI NOVO RANA

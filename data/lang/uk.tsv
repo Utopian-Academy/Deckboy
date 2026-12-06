@@ -6141,3 +6141,5 @@ SAMPLER: OFF	СЕМПЛЕР: ВИМ
 ADD PATTERN {1}	ДОДАТИ ШАБЛОН {1}
 Song {1}/{2}: {3}, pattern {4}	Пісня {1}/{2}: {3}, шаблон {4}
 Pick a pad for beat {1}, or REST	Виберіть пед для долі {1} або ПАУЗА
+Text {1}	Текст {1}
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER — ПРИЙНЯТИ.  /  ПОЧИНАЄ НОВИЙ РЯДОК

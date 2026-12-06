@@ -6132,3 +6132,5 @@ SAMPLER: OFF	SAMPLARI: AF
 ADD PATTERN {1}	BÆTA VIÐ MYNSTRI {1}
 Song {1}/{2}: {3}, pattern {4}	Lag {1}/{2}: {3}, mynstur {4}
 Pick a pad for beat {1}, or REST	Veldu púða fyrir slag {1}, eða ÞÖGN
+Text {1}	Texti {1}
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER TIL AÐ HALDA.  /  BYRJAR NÝJA LÍNU

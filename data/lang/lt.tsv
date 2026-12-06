@@ -5240,3 +5240,5 @@ SAMPLER: OFF	SEMPLERIS: IŠJUNGTAS
 ADD PATTERN {1}	PRIDĖTI RAŠTĄ {1}
 Song {1}/{2}: {3}, pattern {4}	Daina {1}/{2}: {3}, raštas {4}
 Pick a pad for beat {1}, or REST	Dūžiui {1} pasirinkite padą arba PAUZĖ
+Text {1}	Tekstas {1}
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER IŠLAIKYTI.  /  PRADEDA NAUJĄ EILUTĘ

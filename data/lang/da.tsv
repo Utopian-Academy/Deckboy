@@ -6072,3 +6072,5 @@ SAMPLER: OFF	SAMPLER: FRA
 ADD PATTERN {1}	TILFØJ MØNSTER {1}
 Song {1}/{2}: {3}, pattern {4}	Sang {1}/{2}: {3}, mønster {4}
 Pick a pad for beat {1}, or REST	Vælg en pad til slag {1}, eller PAUSE
+Text {1}	Tekst {1}
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER FOR AT GODKENDE.  /  STARTER EN NY LINJE

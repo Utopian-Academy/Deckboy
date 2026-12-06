@@ -6106,3 +6106,5 @@ SAMPLER: OFF	SAMPLER: WYŁ.
 ADD PATTERN {1}	DODAJ WZÓR {1}
 Song {1}/{2}: {3}, pattern {4}	Utwór {1}/{2}: {3}, wzór {4}
 Pick a pad for beat {1}, or REST	Wybierz pad dla uderzenia {1} lub PAUZA
+Text {1}	Tekst {1}
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER – ZACHOWAJ.  /  ZACZYNA NOWY WIERSZ

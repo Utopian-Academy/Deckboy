@@ -6058,3 +6058,5 @@ SAMPLER: OFF	SAMPLER: UIT
 ADD PATTERN {1}	PATROON {1} TOEVOEGEN
 Song {1}/{2}: {3}, pattern {4}	Nummer {1}/{2}: {3}, patroon {4}
 Pick a pad for beat {1}, or REST	Kies een pad voor tel {1}, of RUST
+Text {1}	Tekst {1}
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER BEHOUDT.  /  BEGINT EEN NIEUWE REGEL

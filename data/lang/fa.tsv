@@ -6156,3 +6156,5 @@ SAMPLER: OFF	سمپلر: خاموش
 ADD PATTERN {1}	افزودن الگو {1}
 Song {1}/{2}: {3}, pattern {4}	آهنگ {1}/{2}: {3}، الگو {4}
 Pick a pad for beat {1}, or REST	برای ضرب {1} یک پد انتخاب کنید، یا سکوت
+Text {1}	متن {1}
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER: نگه‌داشتن.  /  شروع خط جدید

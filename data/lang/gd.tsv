@@ -6131,3 +6131,5 @@ SAMPLER: OFF	SAMPLER: DHETH
 ADD PATTERN {1}	CUIR PÀTRAN {1} RIS
 Song {1}/{2}: {3}, pattern {4}	Òran {1}/{2}: {3}, pàtran {4}
 Pick a pad for beat {1}, or REST	Tagh pada airson buille {1}, no TÀMH
+Text {1}	Teacsa {1}
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER: CUM.  /  TÒISICH LOIDHNE ÙR

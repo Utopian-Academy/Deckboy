@@ -6086,3 +6086,5 @@ SAMPLER: OFF	SAMPLER: DESLIGADO
 ADD PATTERN {1}	ADICIONAR PADRÃO {1}
 Song {1}/{2}: {3}, pattern {4}	Música {1}/{2}: {3}, padrão {4}
 Pick a pad for beat {1}, or REST	Escolher um pad para a batida {1} ou PAUSA
+Text {1}	Texto {1}
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER MANTÉM.  /  INICIA UMA NOVA LINHA

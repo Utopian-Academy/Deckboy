@@ -1359,6 +1359,7 @@ class Pocket {
     if (renameIndex_ >= 0) drawTextEditor("CUE NAME", renameText_, "ENTER TO KEEP, BACK TO LEAVE IT");
     if (renameIndex_ == kNamingShow) drawTextEditor("SHOW NAME", renameText_, "ENTER TO SAVE, BACK TO LEAVE IT");
     if (renameIndex_ == kNamingPlaylist) drawTextEditor("PLAYLIST NAME", renameText_, "ENTER TO KEEP, BACK TO LEAVE IT");
+    if (renameIndex_ == kEditingWords) drawTextEditor("WORDS", renameText_, "ENTER TO KEEP.  /  STARTS A NEW LINE");
     if (sheet_ >= 0) {
       drawSheet();
     } else if (menuOpen_) {
@@ -2372,6 +2373,7 @@ class Pocket {
       if (plinthOpen_ && !plinthLabel_.empty()) made.push_back({"plinth", plinthLabel_.c_str()});
       if (lavaFound_) made.push_back({"lava-lamp", "LAVA LAMP"});
       made.push_back({"magic-8-ball", "MAGIC 8 BALL"});
+      made.push_back({"text", "TEXT"});
       const float bw = (lw - u) / 2;
       for (int i = 0; i < static_cast<int>(made.size()); ++i) {
         const char* type = made[static_cast<std::size_t>(i)].first;
@@ -2379,6 +2381,7 @@ class Pocket {
                      [this, type] {
                        const std::string t = type;
                        if (t == "video-synth") addVideoSynth();
+                       else if (t == "text") addTextCue();
                        else if (t == "camera") addCamera();
                        else addGenerator(type);
                      });
@@ -2740,6 +2743,8 @@ class Pocket {
 
   static constexpr int kNamingShow = -2;   // renameIndex_: the name editor is naming the show
   static constexpr int kNamingPlaylist = -3;   // ... or the playlist on show
+  static constexpr int kEditingWords = -4;     // ... or a text cue's words (wordsCue_)
+  int wordsCue_ = -1;
 
   std::string showName() const {
     if (showFile_.empty()) return cues_.empty() ? "New list" : "Unsaved list";
@@ -3320,6 +3325,9 @@ class Pocket {
         {"swirl", "Swirl"}, {"lumia", "Lumia"}, {"illusion", "Illusion"}, {"fireside", "Fireside"},
         {"portal", "Portal"}, {"moire-field", "Moire"}, {"surf", "Surf"}, {"video-synth", "Video Synth"}};
     for (const auto& g : deckboy::extras::generators()) {
+      // a source whose name is still sealed is not on the list at all: a
+      // nameless button there was blank, and said something was hidden (12-06)
+      if (g.name.empty()) continue;
       if (g.id == "lava-lamp" && !lavaFound_) continue;
       if (g.id == "plinth" && (!plinthOpen_ || g.name.empty())) continue;
       if ((g.id == "vat" || g.id == "vat-pico") && (!vatOpen_ || g.name.empty())) continue;
@@ -6118,7 +6126,25 @@ class Pocket {
       if (rest.empty()) return err("ADD <generator> or ADD video-synth");
       if (rest == "video-synth" || rest == "VIDEO-SYNTH") addVideoSynth();
       else if (upper(rest) == "CAMERA" || upper(rest) == "CAMERA FRONT") addCamera(upper(rest) == "CAMERA FRONT" ? "front" : "back");
+      else if (upper(rest).rfind("TEXT", 0) == 0) {   // ADD TEXT [words]: a text cue, its words typed here or on the phone
+        addTextCue();
+        std::string words = rest.size() > 4 ? rest.substr(5) : std::string();
+        if (!words.empty()) { renameText_ = words; endRename(true); }
+      }
       else addGenerator(rest.c_str());
+      return ok();
+    }
+    if (verb == "WORDS") {   // WORDS <cue> <words>: a text cue's words; " / " starts a new line
+      std::istringstream args(rest);
+      int n = 0;
+      args >> n;
+      std::string words;
+      std::getline(args, words);
+      while (!words.empty() && words.front() == ' ') words.erase(words.begin());
+      if (n < 1 || n > static_cast<int>(cues_.size())) return err("WORDS <cue> <words>");
+      if (cues_[static_cast<std::size_t>(n - 1)].kind != CueKind::Text) return err("WORDS: that cue is not a text cue");
+      if (words.empty()) return err("WORDS <cue> <words>");
+      setCueWords(n - 1, words);
       return ok();
     }
     if (verb == "SHUFFLE") { bool v; if (!onOff(shuffle_, v)) return err("ON, OFF or TOGGLE"); setShuffle(v); return ok(); }
@@ -7576,6 +7602,63 @@ class Pocket {
   }
 
   // While typing, the address sits over the picture: the keyboard covers the menu.
+  // TEXT CUES MADE ON THE PHONE (James 12-06: "how do i create a text cue on
+  // pocket"). The phone's keyboard gives one line, so " / " starts a new one;
+  // the words go in the cue's textBody, the desk's own field, so a show made
+  // here opens on the desk with the same card.
+  static std::string wordsForEditing(const std::string& body) {
+    std::string out;
+    for (char ch : body) {
+      if (ch == '\r') continue;
+      if (ch == '\n') out += " / "; else out += ch;
+    }
+    return out;
+  }
+  void beginWords(int i) {
+    if (i < 0 || i >= static_cast<int>(cues_.size())) return;
+    endHostEdit();
+    renameIndex_ = kEditingWords;
+    wordsCue_ = i;
+    renameText_ = wordsForEditing(cues_[static_cast<std::size_t>(i)].textBody);
+    SDL_StartTextInput(window_);
+  }
+  void setCueWords(int i, const std::string& typed) {
+    std::string body;
+    for (std::size_t at = 0; at < typed.size();) {
+      if (typed.compare(at, 3, " / ") == 0) { body += '\n'; at += 3; continue; }
+      body += typed[at++];
+    }
+    Cue& c = cues_[static_cast<std::size_t>(i)];
+    c.textBody = body;
+    // a cue still called by its number takes its first line as its name
+    if (c.name.rfind(deckboy::core::i18n::translate("Text"), 0) == 0 || c.name.rfind("Text", 0) == 0) {
+      std::string first = body.substr(0, body.find('\n'));
+      if (first.size() > 28) first = first.substr(0, 28);
+      if (!first.empty()) c.name = first;
+    }
+    cueEdited(i, false);
+    if (i == active_) showTextCue(c);   // on air: the new words go out now
+  }
+  void addTextCue() {
+    Cue cue;
+    cue.kind = CueKind::Text;
+    cue.name = deckboy::core::i18n::format("Text {1}", {std::to_string(cues_.size() + 1)});
+    cue.formatName = "generated";
+    cue.width = programW_;
+    cue.height = programH_;
+    cue.pauseOnLastFrame = true;   // a title card holds until it is taken off
+    cue.stillDurationSeconds = 0.0;
+    cue.id = "pocket-" + std::to_string(++nextId_);
+    applyDefaults(cue);
+    const int at = std::min(selected_ + 1, static_cast<int>(cues_.size()));
+    cues_.insert(cues_.begin() + at, cue);
+    if (active_ >= at) ++active_;
+    select(at);
+    landOnAdded(cue.id);
+    menuOpen_ = false;
+    beginWords(at);   // straight to the keyboard: a text cue is its words
+  }
+
   void beginRename(int i) {
     if (i < 0 || i >= static_cast<int>(cues_.size())) return;
     endHostEdit();
@@ -7598,6 +7681,14 @@ class Pocket {
       renameIndex_ = -1;
       SDL_StopTextInput(window_);
       if (keep && !name.empty()) renamePlaylist(name);
+      return;
+    }
+    if (renameIndex_ == kEditingWords) {
+      renameIndex_ = -1;
+      SDL_StopTextInput(window_);
+      const int i = wordsCue_;
+      wordsCue_ = -1;
+      if (keep && !name.empty() && i >= 0 && i < static_cast<int>(cues_.size())) setCueWords(i, name);
       return;
     }
     if (keep && !name.empty() && renameIndex_ < static_cast<int>(cues_.size())) {
@@ -10997,6 +11088,12 @@ class Pocket {
       button({row.x + headW + bw + 0.8f * uu, row.y + 0.5f * uu, row.w - headW - 2 * bw - 1.6f * uu, row.h - uu}, label, [this, n] { openCalc(n); });
       button({row.x + row.w - bw, row.y + 0.5f * uu, bw, row.h - uu}, ">", [this] { stepCueStyle(1); });
     }});
+    // a text cue's words, typed on the phone
+    if (cues_[static_cast<std::size_t>(i)].kind == CueKind::Text) {
+      items.push_back({1.0f, [this, i](const SDL_FRect& row) {
+        chipRow(row, {{"WORDS", [this, i] { beginWords(i); }}}, {false});
+      }});
+    }
     // what you do with the cue itself
     // (two rows of three: six in one row cut "PLAY NEXT" short on every phone)
     items.push_back({1.0f, [this, i](const SDL_FRect& row) {

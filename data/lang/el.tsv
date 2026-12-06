@@ -6130,3 +6130,5 @@ SAMPLER: OFF	SAMPLER: ΟΧΙ
 ADD PATTERN {1}	ΠΡΟΣΘΗΚΗ ΜΟΤΙΒΟΥ {1}
 Song {1}/{2}: {3}, pattern {4}	Τραγούδι {1}/{2}: {3}, μοτίβο {4}
 Pick a pad for beat {1}, or REST	Επιλέξτε pad για τον χτύπο {1} ή ΠΑΥΣΗ
+Text {1}	Κείμενο {1}
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER ΓΙΑ ΑΠΟΔΟΧΗ.  /  ΞΕΚΙΝΑ ΝΕΑ ΓΡΑΜΜΗ

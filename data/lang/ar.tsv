@@ -6153,3 +6153,5 @@ SAMPLER: OFF	السامبلر: إيقاف
 ADD PATTERN {1}	إضافة نمط {1}
 Song {1}/{2}: {3}, pattern {4}	الأغنية {1}/{2}: {3}، النمط {4}
 Pick a pad for beat {1}, or REST	اختر لوحة للنبضة {1}، أو سكتة
+Text {1}	نص {1}
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER للاعتماد.  /  يبدأ سطرًا جديدًا

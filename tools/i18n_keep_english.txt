@@ -2638,3 +2638,4 @@ zgh	BPM {1}
 zh-Hans	BPM {1}
 zh-Hant	BPM {1}
 zu	BPM {1}
+de	Text {1}

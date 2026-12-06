@@ -6101,3 +6101,5 @@ SAMPLER: OFF	SAMPLER: PIO
 ADD PATTERN {1}	HOʻOHUI KĀPOʻE {1}
 Song {1}/{2}: {3}, pattern {4}	Mele {1}/{2}: {3}, kāpoʻe {4}
 Pick a pad for beat {1}, or REST	Koho i kekahi pad no ke kuʻi {1}, a i ʻole HOʻOMAHA
+Text {1}	Huaʻōlelo {1}
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER E HOʻOPAʻA.  /  HOʻOMAKA I KA LAINA HOU

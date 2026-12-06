@@ -6091,3 +6091,4 @@ SAMPLER: OFF	SAMPLER: AUS
 ADD PATTERN {1}	PATTERN {1} HINZU
 Song {1}/{2}: {3}, pattern {4}	Song {1}/{2}: {3}, Pattern {4}
 Pick a pad for beat {1}, or REST	Pad für Schlag {1} wählen oder PAUSE
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER ZUM ÜBERNEHMEN.  /  BEGINNT EINE NEUE ZEILE

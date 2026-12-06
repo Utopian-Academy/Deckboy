@@ -6141,3 +6141,5 @@ SAMPLER: OFF	샘플러: 꺼짐
 ADD PATTERN {1}	패턴 {1} 추가
 Song {1}/{2}: {3}, pattern {4}	노래 {1}/{2}: {3}, 패턴 {4}
 Pick a pad for beat {1}, or REST	{1}박에 넣을 패드 선택, 또는 쉼표
+Text {1}	텍스트 {1}
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER는 유지.  /  새 줄 시작

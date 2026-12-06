@@ -6063,3 +6063,5 @@ SAMPLER: OFF	SAMPLEUR : NON
 ADD PATTERN {1}	AJOUTER LA MIRE {1}
 Song {1}/{2}: {3}, pattern {4}	Chanson {1}/{2} : {3}, mire {4}
 Pick a pad for beat {1}, or REST	Choisir un pad pour le temps {1}, ou SILENCE
+Text {1}	Texte {1}
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER : GARDER.  /  COMMENCE UNE NOUVELLE LIGNE

@@ -4959,6 +4959,14 @@ Remote: `SAMPLER [ON|OFF|PADS|PATTERN]`, `PAD <n> [UP]`, `PADMODE <n> ONE|LOOP|H
 `BPM <20-300>`, `TAPTEMPO`, `QUANTISE OFF|BEAT|BAR`, `PATTERN [<1-16>] [PLAY|STOP|REC|CLEAR|UNDO|BARS <n>|STEP <beat> <pad|REST>]`,
 `SONGPATTERN <1-16>`.
 
+### Text cues on Pocket
+
+MENU > ADD > **TEXT** adds a text cue and opens the phone's keyboard for its words.
+Type " / " to start a new line, and press Enter to keep them. Until you type its
+words the cue is called by its number; then it takes its first line as its name.
+**WORDS** on the cue's sheet changes the words, also while the cue is on air.
+Remote: `ADD TEXT [words]`, `WORDS <cue> <words>`.
+
 ### The Magic 8 Ball
 
 MENU > ADD > **MAGIC 8 BALL**. Ask it a question and shake the phone: the ball

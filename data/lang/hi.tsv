@@ -6145,3 +6145,5 @@ SAMPLER: OFF	सैंपलर: बंद
 ADD PATTERN {1}	पैटर्न {1} जोड़ें
 Song {1}/{2}: {3}, pattern {4}	गाना {1}/{2}: {3}, पैटर्न {4}
 Pick a pad for beat {1}, or REST	बीट {1} के लिए पैड चुनें, या विराम
+Text {1}	टेक्स्ट {1}
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER से रखें।  /  नई पंक्ति शुरू करता है

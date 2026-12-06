@@ -6122,3 +6122,5 @@ SAMPLER: OFF	SAMPLER: ປິດ
 ADD PATTERN {1}	ເພີ່ມຮູບແບບ {1}
 Song {1}/{2}: {3}, pattern {4}	ເພງ {1}/{2}: {3}, ຮູບແບບ {4}
 Pick a pad for beat {1}, or REST	ເລືອກແປ້ນສຳລັບຈັງຫວະ {1}, ຫຼື ພັກ
+Text {1}	ຂໍ້ຄວາມ {1}
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER ເພື່ອເກັບໄວ້.  /  ເລີ່ມແຖວໃໝ່

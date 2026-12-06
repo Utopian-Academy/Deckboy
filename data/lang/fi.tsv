@@ -6134,3 +6134,5 @@ SAMPLER: OFF	SAMPLERI: POIS
 ADD PATTERN {1}	LISÄÄ KUVIO {1}
 Song {1}/{2}: {3}, pattern {4}	Kappale {1}/{2}: {3}, kuvio {4}
 Pick a pad for beat {1}, or REST	Valitse padi iskulle {1} tai TAUKO
+Text {1}	Teksti {1}
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER PITÄÄ.  /  ALOITTAA UUDEN RIVIN

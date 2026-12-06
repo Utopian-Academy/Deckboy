@@ -6126,3 +6126,5 @@ SAMPLER: OFF	I-SAMPLER: VALIWE
 ADD PATTERN {1}	ENGEZA IPHETHINI {1}
 Song {1}/{2}: {3}, pattern {4}	Ingoma {1}/{2}: {3}, iphethini {4}
 Pick a pad for beat {1}, or REST	Khetha i-pad yesigqi {1}, noma IKHEFU
+Text {1}	Umbhalo {1}
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER UKUGCINA.  /  UKUQALA UMUGQA OMUSHA

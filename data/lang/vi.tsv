@@ -6119,3 +6119,5 @@ SAMPLER: OFF	SAMPLER: TẮT
 ADD PATTERN {1}	THÊM MẪU {1}
 Song {1}/{2}: {3}, pattern {4}	Bài {1}/{2}: {3}, mẫu {4}
 Pick a pad for beat {1}, or REST	Chọn pad cho phách {1}, hoặc LẶNG
+Text {1}	Chữ {1}
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER ĐỂ GIỮ.  /  BẮT ĐẦU DÒNG MỚI

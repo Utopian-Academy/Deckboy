@@ -6136,3 +6136,5 @@ SAMPLER: OFF	采样器：关
 ADD PATTERN {1}	添加图案 {1}
 Song {1}/{2}: {3}, pattern {4}	歌曲 {1}/{2}：{3}，图案 {4}
 Pick a pad for beat {1}, or REST	为第 {1} 拍选择打击垫，或选择休止
+Text {1}	文字 {1}
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER 保留。  /  换行

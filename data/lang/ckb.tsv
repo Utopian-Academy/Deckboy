@@ -6139,3 +6139,5 @@ SAMPLER: OFF	سامپلەر: کوژاوە
 ADD PATTERN {1}	زیادکردنی نەخش {1}
 Song {1}/{2}: {3}, pattern {4}	گۆرانی {1}/{2}: {3}، نەخش {4}
 Pick a pad for beat {1}, or REST	پادێک بۆ لێدانی {1} هەڵبژێرە، یان پشوو
+Text {1}	دەق {1}
+ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER بۆ پەسەندکردن.  /  هێڵێکی نوێ دەست پێ دەکات
