@@ -5944,3 +5944,99 @@ no sound devices	nenhum dispositivo de som
 Cut. Just... cut.	Corte. Só... corte.
 Roll it, darling.	Rodando, meu bem.
 moved down to {1}	movido para baixo até {1}
+could not save {1}	não foi possível salvar {1}
+cue {1} plays next	cue {1} toca a seguir
+cue {1} plays once	cue {1} toca uma vez
+none, picture only	nenhum, só imagem
+P next sound device	P próximo dispositivo de som
+gremlin containment	contenção de gremlins
+nothing matches {1}	nada corresponde a {1}
+Yes. Try to keep up.	Sim. Tenta acompanhar.
+already the last cue	já é o último cue
+cannot open {1}: {2}	não é possível abrir {1}: {2}
+nothing matches here	nada corresponde aqui
+opened {1}, {2} cues	aberto {1}, {2} cues
+stopped watching {1}	parou de vigiar {1}
+already the first cue	já é o primeiro cue
+cue {1} off the queue	cue {1} fora da fila
+no cue {1} ({2} cues)	não há cue {1} ({2} cues)
+output on display {1}	saída na tela {1}
+press Q again to quit	aperte Q de novo para sair
+saved {1} cues to {2}	{1} cues salvos em {2}
+off, port {1} is taken	desligado, porta {1} ocupada
+sound track {1} of {2}	faixa de som {1} de {2}
+Green light, superstar.	Luz verde, superstar.
+nothing playable in {1}	nada para tocar em {1}
+Yes, and you're welcome.	Sim, e de nada.
+status bar on the output	barra de status na saída
+stops when this cue ends	para quando este cue termina
+Strike it. Strike it all.	Tira. Tira tudo.
+carries on after this cue	continua depois deste cue
+clock shows the time gone	relógio mostra o tempo decorrido
+clock shows the time left	relógio mostra o tempo restante
+Q Q quit   Esc closes this	Q Q sair   Esc fecha isto
+watching {1} for new files	vigiando {1} por arquivos novos
+added 1 cue, {1} in the list	adicionado 1 cue, {1} na lista
+crossfade {1} s between cues	crossfade {1} s entre cues
+display {1}, {2}x{3}, window	tela {1}, {2}x{3}, janela
+this file has no sound track	este arquivo não tem faixa de som
+no subtitles beside this file	sem legendas junto a este arquivo
+A-B loop {1} - {2}  (K clears)	loop A-B {1} - {2}  (K limpa)
+Fade to black, and stay there.	Fade para preto, e fique aí.
+dropped 1 cue, {1} in the list	1 cue removido, {1} na lista
+ended after that cue, as asked	encerrado após esse cue, como pedido
+A-B: A at {1}  (K again sets B)	A-B: A em {1}  (K de novo define B)
+Ask me after you've had coffee.	Pergunte de novo depois do café.
+K A-B loop: A, then B, then off	K loop A-B: A, depois B, depois desligado
+Rehearse it and get back to me.	Ensaie e depois me procure.
+added {1} cues, {2} in the list	adicionados {1} cues, {2} na lista
+cue {1} plays next ({2} queued)	cue {1} toca a seguir ({2} na fila)
+, . one frame back / on (pauses)	, . um quadro para trás / frente (pausa)
+Signal's fuzzy. So is your plan.	O sinal está ruim. Seu plano também.
+display {1}, {2}x{3}, fullscreen	tela {1}, {2}x{3}, tela cheia
+Did you even need to ask? Cue it.	Precisava mesmo perguntar? Solta o cue.
+Hold, please. I'm being fabulous.	Um momento, por favor. Estou arrasando.
+dropped {1} cues, {2} in the list	{1} cues removidos, {2} na lista
+{1} subtitle track(s) in the file	{1} faixa(s) de legenda no arquivo
+< > move the selected cue up / down	< > move o cue selecionado para cima / baixo
+end of list, holding the last frame	fim da lista, segurando o último quadro
+Don't count on it. Count on timecode.	Não conte com isso. Conte com o timecode.
+All signs say GO. Even the exit signs.	Todos os sinais dizem GO. Até as placas de saída.
+D next display   F fullscreen / window	D próxima tela   F tela cheia / janela
+:displays and :audio list what there is	:displays e :audio listam o que existe
+V output on / off (the sound carries on)	V saída ligada / desligada (o som continua)
+keys live in this terminal  (? for help)	teclas ativas neste terminal  (? para ajuda)
+Z shuffle: every cue once before a repeat	Z aleatório: cada cue uma vez antes de repetir
+Tab completes paths after A, O, W, Shift+W	Tab completa caminhos após A, O, W, Shift+W
+{ } one second back / on   [ ] ten seconds	{ } um segundo para trás / frente   [ ] dez segundos
+My sources say no. My sources are everyone.	Minhas fontes dizem não. Minhas fontes são todo mundo.
+N play the picked cue next (again: unqueue)	N toca o cue escolhido a seguir (de novo: tira da fila)
+{1} subtitle track(s) in the file, J cycles	{1} faixa(s) de legenda no arquivo, J alterna
+( ) slower / faster   M mute   # sound track	( ) mais lento / rápido   M mudo   # faixa de som
+E stop when this cue ends   C time left/gone	E para quando este cue terminar   C tempo restante/decorrido
+G crossfade between cues: off .5 1 2 seconds	G crossfade entre cues: desligado .5 1 2 segundos
+J subtitles beside the file: cycle, then off	J legendas junto ao arquivo: alterna, depois desliga
+Shift+L loop this cue   Shift+W watch folder	Shift+L loop deste cue   Shift+W pasta vigiada
+That's above my pay grade. Ask the director.	Isso está acima do meu salário. Pergunte ao diretor.
+/ find a cue by name: ENTER takes it, Esc not	/ busca cue pelo nome: ENTER seleciona, Esc cancela
+A add files   O open a list   W save the list	A adicionar arquivos   O abrir lista   W salvar a lista
+X X remove it   R rename it   T its still time	X X remover   R renomear   T tempo da imagem fixa
+L loop the list   H output bar   : command line	L loop da lista   H barra de saída   : linha de comando
+RUNNING ORDER  5/5                     ? closes	ORDEM DO SHOW  5/5                     ? fecha
+[ ] seek 10s   - + volume   S stop   B blackout	[ ] pular 10s   - + volume   S parar   B preto
+:display 2   :audio <name>   pick by number/name	:display 2   :audio <nome>   escolher por número/nome
+A works in the terminal; drop files here instead	A funciona no terminal; aqui, solte os arquivos
+SPACE go/pause   ENTER take selected or typed no.	SPACE go/pausa   ENTER take no escolhido ou nº digitado
+UP/DOWN pick   LEFT/RIGHT prev/next   0-9 cue no.	CIMA/BAIXO escolher   ESQUERDA/DIREITA ant./próx.   0-9 nº do cue
+1 cue arrived in the watch folder, {1} in the list	1 cue chegou na pasta vigiada, {1} na lista
+EDITING THE LIST  2/5                  ? next page	EDITANDO A LISTA  2/5                  ? próxima página
+OUTPUT AND SOUND  3/5                  ? next page	SAÍDA E SOM  3/5                       ? próxima página
+PLAYING A FILE  4/5                    ? next page	REPRODUZINDO UM ARQUIVO  4/5           ? próxima página
+{1} cues arrived in the watch folder, {2} in the list	{1} cues chegaram na pasta vigiada, {2} na lista
+ended after that cue, as asked: holding the last frame	terminou após esse cue, como pedido: segurando o último quadro
+that key opens a prompt: use the terminal Mini runs in	essa tecla abre um prompt: use o terminal onde o Mini roda
+The show must go on. Unfortunately for you, so must you.	O show tem que continuar. Infelizmente pra você, você também.
+no folder to watch yet: Shift+W in the terminal, or --watch	nenhuma pasta vigiada ainda: Shift+W no terminal, ou --watch
+The desk has GO while following. SYNC STOP to stop following.	A mesa tem o GO enquanto segue. SYNC PARAR para deixar de seguir.
+nothing to play yet: drop files on the output window, or press A and type a path	nada para tocar ainda: solte arquivos na janela de saída, ou aperte A e digite um caminho
+Enter a non-negative number of seconds	Informe um número de segundos não negativo

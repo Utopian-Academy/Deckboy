@@ -5963,3 +5963,99 @@ no sound devices	no tin aparatonan di zonido
 Cut. Just... cut.	Corta. Simplemente... corta.
 Roll it, darling.	Core e, mi dushi.
 moved down to {1}	move abou pa {1}
+could not save {1}	no por a warda {1}
+cue {1} plays next	cue {1} ta toca siguiente
+cue {1} plays once	cue {1} ta toca un biaha
+none, picture only	ningun, portret so
+P next sound device	P siguiente aparato di zonido
+gremlin containment	contencion di gremlin
+nothing matches {1}	nada no ta cuadra cu {1}
+Yes. Try to keep up.	Si. Purba tene paso.
+already the last cue	esaki ta e ultimo cue caba
+cannot open {1}: {2}	no por habri {1}: {2}
+nothing matches here	nada no ta cuadra aki
+opened {1}, {2} cues	{1} habri, {2} cue
+stopped watching {1}	a para di warda wowo riba {1}
+already the first cue	esaki ta e prome cue caba
+cue {1} off the queue	cue {1} kita for di e fila
+no cue {1} ({2} cues)	no tin cue {1} ({2} cue)
+output on display {1}	output riba pantalla {1}
+press Q again to quit	primi Q atrobe pa sali
+saved {1} cues to {2}	{1} cue warda den {2}
+off, port {1} is taken	paga, porta {1} ta ocupa
+sound track {1} of {2}	pista di zonido {1} di {2}
+Green light, superstar.	Luz berde, superstar.
+nothing playable in {1}	nada pa toca den {1}
+Yes, and you're welcome.	Si, y di nada.
+status bar on the output	barra di status riba e output
+stops when this cue ends	ta para ora e cue aki caba
+Strike it. Strike it all.	Kit'e. Kita tur.
+carries on after this cue	ta sigui despues di e cue aki
+clock shows the time gone	oloshi ta mustra e tempo cu a pasa
+clock shows the time left	oloshi ta mustra e tempo cu ta keda
+Q Q quit   Esc closes this	Q Q sali   Esc ta cera esaki
+watching {1} for new files	wardando wowo riba {1} pa archivo nobo
+added 1 cue, {1} in the list	1 cue agrega, {1} den e lista
+crossfade {1} s between cues	crossfade {1} s entre cues
+display {1}, {2}x{3}, window	pantalla {1}, {2}x{3}, bentana
+this file has no sound track	e archivo aki no tin pista di zonido
+no subtitles beside this file	no tin subtitulonan banda di e archivo aki
+A-B loop {1} - {2}  (K clears)	loop A-B {1} - {2}  (K ta limpia)
+Fade to black, and stay there.	Fade pa preto, y keda aya.
+dropped 1 cue, {1} in the list	1 cue quita, {1} den e lista
+ended after that cue, as asked	a stop despues di e cue ei, manera a pidi
+A-B: A at {1}  (K again sets B)	A-B: A na {1}  (K atrobe ta pone B)
+Ask me after you've had coffee.	Puntra mi despues di bo cafe.
+K A-B loop: A, then B, then off	K ripiti A-B: A, despues B, despues paga
+Rehearse it and get back to me.	Ensaya'e y bin bek cerca mi.
+added {1} cues, {2} in the list	{1} cue agrega, {2} den e lista
+cue {1} plays next ({2} queued)	cue {1} ta toca siguiente ({2} den fila)
+, . one frame back / on (pauses)	, . un imagen bek / dilanti (ta pausa)
+Signal's fuzzy. So is your plan.	E señal no ta cla. Ni bo plan.
+display {1}, {2}x{3}, fullscreen	pantaya {1}, {2}x{3}, pantaya completo
+Did you even need to ask? Cue it.	Bo mester a puntra mes? Duna e cue.
+Hold, please. I'm being fabulous.	Un momento, por fabor. Mi ta luciendo fabuloso.
+dropped {1} cues, {2} in the list	{1} cue quita, {2} den e lista
+{1} subtitle track(s) in the file	{1} pista(nan) di subtitulo den e archivo
+< > move the selected cue up / down	< > muebe e cue scogi ariba / abou
+end of list, holding the last frame	fin di lista, ta tene e ultimo imagen
+Don't count on it. Count on timecode.	No conta riba dje. Conta riba codigo di tempu.
+All signs say GO. Even the exit signs.	Tur señal ta bisa GO. Asta e señalnan di salida.
+D next display   F fullscreen / window	D siguiente pantaya   F pantaya completo / bentana
+:displays and :audio list what there is	:displays y :audio ta munstra loke tin
+V output on / off (the sound carries on)	V output cende / paga (e zonido ta sigui)
+keys live in this terminal  (? for help)	teclanan ta bibu den e terminal aki  (? pa yudansa)
+Z shuffle: every cue once before a repeat	Z mescla: tur cue un biaha prome cu ripiti
+Tab completes paths after A, O, W, Shift+W	Tab ta completa caminda despues di A, O, W, Shift+W
+{ } one second back / on   [ ] ten seconds	{ } un segundo bek / dilanti   [ ] dies segundo
+My sources say no. My sources are everyone.	Mi fuentenan ta bisa no. Mi fuentenan ta tur hende.
+N play the picked cue next (again: unqueue)	N toca e cue scogi siguiente (atrobe: saca for di fila)
+{1} subtitle track(s) in the file, J cycles	{1} pista(nan) di subtitulo den e archivo, J ta cambia
+( ) slower / faster   M mute   # sound track	( ) mas lento / mas lihe   M sin zonido   # pista di zonido
+E stop when this cue ends   C time left/gone	E stop ora e cue aki caba   C tempo resta/pasa
+G crossfade between cues: off .5 1 2 seconds	G crossfade entre cues: paga .5 1 2 segundo
+J subtitles beside the file: cycle, then off	J subtitulonan banda di e archivo: cambia, despues paga
+Shift+L loop this cue   Shift+W watch folder	Shift+L ripiti e cue aki   Shift+W caha warda wowo
+That's above my pay grade. Ask the director.	Esey ta riba mi nivel di pago. Puntra e director.
+/ find a cue by name: ENTER takes it, Esc not	/ busca un cue pa nomber: ENTER ta tum'e, Esc no
+A add files   O open a list   W save the list	A agrega archivo   O habri un lista   W warda e lista
+X X remove it   R rename it   T its still time	X X quit'e   R renombr'e   T su tempo di portret
+L loop the list   H output bar   : command line	L ripiti e lista   H barra di output   : liña di orden
+RUNNING ORDER  5/5                     ? closes	ORDEN DI SHOW  5/5                     ? ta cera
+[ ] seek 10s   - + volume   S stop   B blackout	[ ] salta 10s   - + volumen   S stop   B scuro
+:display 2   :audio <name>   pick by number/name	:display 2   :audio <nomber>   cohe pa número/nomber
+A works in the terminal; drop files here instead	A ta funciona den e terminal; aki, laga archivonan cai
+SPACE go/pause   ENTER take selected or typed no.	SPACE go/pousa   ENTER take e scogi of e no. tipa
+UP/DOWN pick   LEFT/RIGHT prev/next   0-9 cue no.	ARIBA/ABOU cohe   ROBES/DRECHI anterior/siguiente   0-9 no. di cue
+1 cue arrived in the watch folder, {1} in the list	1 cue a yega den e caha warda wowo, {1} den e lista
+EDITING THE LIST  2/5                  ? next page	EDITANDO E LISTA  2/5                  ? siguiente pagina
+OUTPUT AND SOUND  3/5                  ? next page	OUTPUT Y ZONIDO  3/5                   ? siguiente pagina
+PLAYING A FILE  4/5                    ? next page	TOCANDO UN ARCHIVO  4/5                ? siguiente pagina
+{1} cues arrived in the watch folder, {2} in the list	{1} cue a yega den e caha warda wowo, {2} den e lista
+ended after that cue, as asked: holding the last frame	a para despues di e cue ei, manera pidi: tenendo e ultimo imagen
+that key opens a prompt: use the terminal Mini runs in	e tecla ey ta habri un prompt: usa e terminal cu Mini ta core aden
+The show must go on. Unfortunately for you, so must you.	E show mester sigui. Desgraciadamente pa bo, bo tambe.
+no folder to watch yet: Shift+W in the terminal, or --watch	ainda no tin caha pa warda: Shift+W den e terminal, of --watch
+The desk has GO while following. SYNC STOP to stop following.	E mesa tin GO mientras e ta sigui. SYNC STOP pa para di sigui.
+nothing to play yet: drop files on the output window, or press A and type a path	ainda nada pa toca: laga archivonan cai riba e bentana di OUTPUT, of primi A y skirbi un caminda
+Enter a non-negative number of seconds	Yena un number di seconde, 0 of mas

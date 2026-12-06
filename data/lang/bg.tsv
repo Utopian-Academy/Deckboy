@@ -6036,3 +6036,58 @@ no subtitles beside this file	няма подзаглавия до този фа
 A-B loop {1} - {2}  (K clears)	цикъл A-B {1} - {2}  (K изчиства)
 Fade to black, and stay there.	Преливане до черно и стой там.
 dropped 1 cue, {1} in the list	премахнат 1 cue, {1} в списъка
+ended after that cue, as asked	приключи след този cue, както беше поискано
+A-B: A at {1}  (K again sets B)	A-B: A при {1}  (K отново задава B)
+Ask me after you've had coffee.	Питай ме след кафето.
+K A-B loop: A, then B, then off	K A-B цикъл: A, после B, после изкл
+Rehearse it and get back to me.	Репетирай и тогава ела пак.
+added {1} cues, {2} in the list	добавени {1} cue, {2} в списъка
+, . one frame back / on (pauses)	, . един кадър назад / напред (пауза)
+Signal's fuzzy. So is your plan.	Сигналът е мътен. Планът ти също.
+display {1}, {2}x{3}, fullscreen	дисплей {1}, {2}x{3}, цял екран
+Did you even need to ask? Cue it.	Трябваше ли изобщо да питаш? Пускай cue.
+Hold, please. I'm being fabulous.	Изчакайте, моля. Блестя.
+dropped {1} cues, {2} in the list	премахнати {1} cue, {2} в списъка
+{1} subtitle track(s) in the file	{1} писта(и) подзаглавия във файла
+< > move the selected cue up / down	< > премести избрания cue нагоре / надолу
+end of list, holding the last frame	край на списъка, задържа последния кадър
+Don't count on it. Count on timecode.	Не разчитай на това. Разчитай на тайм кода.
+All signs say GO. Even the exit signs.	Всички знаци казват ТРЪГВАЙ. Дори табелите за изход.
+D next display   F fullscreen / window	D следващ дисплей   F цял екран / прозорец
+:displays and :audio list what there is	:displays и :audio показват какво има
+V output on / off (the sound carries on)	V изход вкл / изкл (звукът продължава)
+keys live in this terminal  (? for help)	клавишите действат в този терминал  (? за помощ)
+Z shuffle: every cue once before a repeat	Z случайно: всеки cue веднъж преди повторение
+Tab completes paths after A, O, W, Shift+W	Tab допълва пътища след A, O, W, Shift+W
+{ } one second back / on   [ ] ten seconds	{ } една секунда назад / напред   [ ] десет секунди
+My sources say no. My sources are everyone.	Източниците ми казват не. Източниците ми са всички.
+N play the picked cue next (again: unqueue)	N избраният cue свири следващ (отново: отмяна)
+{1} subtitle track(s) in the file, J cycles	{1} писта(и) подзаглавия във файла, J сменя
+( ) slower / faster   M mute   # sound track	( ) по-бавно / по-бързо   M без звук   # звукова писта
+E stop when this cue ends   C time left/gone	E стоп в края на този cue   C оставащо/изминало време
+G crossfade between cues: off .5 1 2 seconds	G кросфейдър между cue: изкл .5 1 2 секунди
+J subtitles beside the file: cycle, then off	J подзаглавия до файла: смяна, после изкл
+Shift+L loop this cue   Shift+W watch folder	Shift+L цикъл на този cue   Shift+W наблюдавана папка
+That's above my pay grade. Ask the director.	Това е над заплатата ми. Питай режисьора.
+/ find a cue by name: ENTER takes it, Esc not	/ търсене на cue по име: ENTER го взима, Esc не
+A add files   O open a list   W save the list	A добави файлове   O отвори списък   W запази списъка
+X X remove it   R rename it   T its still time	X X премахни   R преименувай   T време като стоп кадър
+L loop the list   H output bar   : command line	L цикъл на списъка   H лента на изхода   : команден ред
+RUNNING ORDER  5/5                     ? closes	РЕД НА ИЗПЪЛНЕНИЕ  5/5                 ? затваря
+[ ] seek 10s   - + volume   S stop   B blackout	[ ] превърта 10 с   - + звук   S стоп   B черно
+:display 2   :audio <name>   pick by number/name	:display 2   :audio <име>   избор по номер/име
+A works in the terminal; drop files here instead	A работи в терминала; вместо това пуснете файлове тук
+SPACE go/pause   ENTER take selected or typed no.	SPACE GO/пауза   ENTER take на избрания или въведен №
+UP/DOWN pick   LEFT/RIGHT prev/next   0-9 cue no.	НАГОРЕ/НАДОЛУ избор   ЛЯВО/ДЯСНО предишен/следващ   0-9 № на cue
+1 cue arrived in the watch folder, {1} in the list	1 cue пристигна в наблюдаваната папка, {1} в списъка
+EDITING THE LIST  2/5                  ? next page	РЕДАКТИРАНЕ НА СПИСЪКА  2/5            ? следваща стр.
+OUTPUT AND SOUND  3/5                  ? next page	ИЗХОД И ЗВУК  3/5                      ? следваща стр.
+PLAYING A FILE  4/5                    ? next page	ВЪЗПРОИЗВЕЖДАНЕ НА ФАЙЛ  4/5           ? следваща стр.
+{1} cues arrived in the watch folder, {2} in the list	{1} cue пристигнаха в наблюдаваната папка, {2} в списъка
+ended after that cue, as asked: holding the last frame	спрян след този cue, както е поискано: задържа последния кадър
+that key opens a prompt: use the terminal Mini runs in	този клавиш отваря подкана: ползвайте терминала, в който работи Mini
+The show must go on. Unfortunately for you, so must you.	Шоуто трябва да продължи. За съжаление и ти трябва.
+no folder to watch yet: Shift+W in the terminal, or --watch	още няма наблюдавана папка: Shift+W в терминала или --watch
+The desk has GO while following. SYNC STOP to stop following.	Пултът има GO, докато следва. SYNC СТОП спира следването.
+nothing to play yet: drop files on the output window, or press A and type a path	още няма какво да се възпроизведе: пуснете файлове в прозореца на изхода или натиснете A и въведете път
+Enter a non-negative number of seconds	Въведете неотрицателен брой секунди

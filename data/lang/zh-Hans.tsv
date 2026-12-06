@@ -5993,3 +5993,99 @@ no sound devices	无声音设备
 Cut. Just... cut.	切换。直接……切换。
 Roll it, darling.	开拍吧，亲爱的。
 moved down to {1}	已下移到 {1}
+could not save {1}	无法保存 {1}
+cue {1} plays next	cue {1} 下一个播放
+cue {1} plays once	cue {1} 只播放一次
+none, picture only	无，仅画面
+P next sound device	P 下一个声音设备
+gremlin containment	gremlin 收容
+nothing matches {1}	无匹配 {1} 的结果
+Yes. Try to keep up.	是。尽量跟上。
+already the last cue	已是最后一个 cue
+cannot open {1}: {2}	无法打开 {1}：{2}
+nothing matches here	此处无匹配项
+opened {1}, {2} cues	已打开 {1}，{2} 个 cue
+stopped watching {1}	已停止监视 {1}
+already the first cue	已是第一个 cue
+cue {1} off the queue	cue {1} 已移出队列
+no cue {1} ({2} cues)	没有 cue {1}（共 {2} 个 cue）
+output on display {1}	输出在显示器 {1}
+press Q again to quit	再按一次 Q 退出
+saved {1} cues to {2}	已保存 {1} 个 cue 到 {2}
+off, port {1} is taken	关，端口 {1} 已被占用
+sound track {1} of {2}	音轨 {1}/{2}
+Green light, superstar.	绿灯亮了，超级巨星。
+nothing playable in {1}	{1} 中无可播放内容
+Yes, and you're welcome.	是，不客气。
+status bar on the output	输出上显示状态条
+stops when this cue ends	此 cue 结束时停止
+Strike it. Strike it all.	撤掉。全部撤掉。
+carries on after this cue	此 cue 之后继续
+clock shows the time gone	时钟显示已用时间
+clock shows the time left	时钟显示剩余时间
+Q Q quit   Esc closes this	Q Q 退出   Esc 关闭此窗口
+watching {1} for new files	正在监视 {1} 中的新文件
+added 1 cue, {1} in the list	已添加 1 个 cue，列表中共 {1} 个
+crossfade {1} s between cues	cue 之间交叉淡化 {1} 秒
+display {1}, {2}x{3}, window	显示器 {1}，{2}x{3}，窗口
+this file has no sound track	此文件没有音轨
+no subtitles beside this file	此文件旁没有字幕
+A-B loop {1} - {2}  (K clears)	A-B 循环 {1} - {2}  (K 清除)
+Fade to black, and stay there.	渐变到黑，然后停在那里。
+dropped 1 cue, {1} in the list	已移除 1 个 cue，列表中有 {1} 个 cue
+ended after that cue, as asked	已按要求在该 cue 后结束
+A-B: A at {1}  (K again sets B)	A-B: A 在 {1}  (再按 K 设定 B)
+Ask me after you've had coffee.	等我喝完咖啡再问我。
+K A-B loop: A, then B, then off	K A-B 循环：A，然后 B，然后关
+Rehearse it and get back to me.	先排练一遍再来找我。
+added {1} cues, {2} in the list	已添加 {1} 个 cue，列表中有 {2} 个 cue
+cue {1} plays next ({2} queued)	cue {1} 下一个播放（{2} 个排队中）
+, . one frame back / on (pauses)	, . 后退 / 前进一帧（暂停）
+Signal's fuzzy. So is your plan.	信号模糊。你的计划也是。
+display {1}, {2}x{3}, fullscreen	显示器 {1}，{2}x{3}，全屏
+Did you even need to ask? Cue it.	这还用问？直接 cue 吧。
+Hold, please. I'm being fabulous.	稍等，我正忙着光彩照人。
+dropped {1} cues, {2} in the list	已移除 {1} 个 cue，列表中有 {2} 个 cue
+{1} subtitle track(s) in the file	文件中有 {1} 条字幕轨
+< > move the selected cue up / down	< > 将选中的 cue 上移 / 下移
+end of list, holding the last frame	列表结束，保持最后一帧
+Don't count on it. Count on timecode.	别指望它。指望时间码吧。
+All signs say GO. Even the exit signs.	所有迹象都显示 GO。连出口标志都是。
+D next display   F fullscreen / window	D 下一个显示器   F 全屏 / 窗口
+:displays and :audio list what there is	:displays 和 :audio 列出可用项
+V output on / off (the sound carries on)	V 输出开 / 关（声音继续）
+keys live in this terminal  (? for help)	按键在此终端中生效  (? 查看帮助)
+Z shuffle: every cue once before a repeat	Z 随机：每个 cue 播放一次后才重复
+Tab completes paths after A, O, W, Shift+W	Tab 在 A、O、W、Shift+W 后补全路径
+{ } one second back / on   [ ] ten seconds	{ } 后退 / 前进一秒   [ ] 十秒
+My sources say no. My sources are everyone.	我的消息来源说不行。我的消息来源是所有人。
+N play the picked cue next (again: unqueue)	N 下一个播放选中的 cue（再按：取消排队）
+{1} subtitle track(s) in the file, J cycles	文件中有 {1} 条字幕轨，J 切换
+( ) slower / faster   M mute   # sound track	( ) 减速 / 加速   M 静音   # 音轨
+E stop when this cue ends   C time left/gone	E 此 cue 结束时停止   C 剩余/已过时间
+G crossfade between cues: off .5 1 2 seconds	G cue 之间交叉淡化：关 .5 1 2 秒
+J subtitles beside the file: cycle, then off	J 文件旁的字幕：轮换，然后关
+Shift+L loop this cue   Shift+W watch folder	Shift+L 循环此 cue   Shift+W 监视文件夹
+That's above my pay grade. Ask the director.	这超出我的职权了。去问导演。
+/ find a cue by name: ENTER takes it, Esc not	/ 按名称查找 cue：ENTER 选取，Esc 取消
+A add files   O open a list   W save the list	A 添加文件   O 打开列表   W 保存列表
+X X remove it   R rename it   T its still time	X X 删除   R 重命名   T 静帧时长
+L loop the list   H output bar   : command line	L 循环列表   H 输出条   : 命令行
+RUNNING ORDER  5/5                     ? closes	演出顺序  5/5                          ? 关闭
+[ ] seek 10s   - + volume   S stop   B blackout	[ ] 跳转 10 秒   - + 音量   S 停止   B 黑场
+:display 2   :audio <name>   pick by number/name	:display 2   :audio <名称>   按编号/名称选取
+A works in the terminal; drop files here instead	A 仅在终端中可用；请改为将文件拖放到此处
+SPACE go/pause   ENTER take selected or typed no.	SPACE GO/暂停   ENTER TAKE 所选或输入编号的 cue
+UP/DOWN pick   LEFT/RIGHT prev/next   0-9 cue no.	UP/DOWN 选取   LEFT/RIGHT 上一个/下一个   0-9 cue 编号
+1 cue arrived in the watch folder, {1} in the list	1 个 cue 进入监视文件夹，列表中共 {1} 个
+EDITING THE LIST  2/5                  ? next page	编辑列表  2/5                          ? 下一页
+OUTPUT AND SOUND  3/5                  ? next page	输出与声音  3/5                        ? 下一页
+PLAYING A FILE  4/5                    ? next page	播放文件  4/5                          ? 下一页
+{1} cues arrived in the watch folder, {2} in the list	{1} 个 cue 进入监视文件夹，列表中共 {2} 个
+ended after that cue, as asked: holding the last frame	已按要求在该 cue 之后结束：保持最后一帧
+that key opens a prompt: use the terminal Mini runs in	该键会打开输入提示：请使用运行 Mini 的终端
+The show must go on. Unfortunately for you, so must you.	演出必须继续。很遗憾，你也一样。
+no folder to watch yet: Shift+W in the terminal, or --watch	尚未设置监视文件夹：在终端中按 Shift+W，或用 --watch
+The desk has GO while following. SYNC STOP to stop following.	跟随时由控制台掌控 GO。SYNC STOP 可停止跟随。
+nothing to play yet: drop files on the output window, or press A and type a path	尚无可播放内容：将文件拖放到输出窗口，或按 A 并输入路径
+Enter a non-negative number of seconds	请输入非负的秒数

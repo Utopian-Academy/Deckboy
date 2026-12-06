@@ -6006,3 +6006,99 @@ no sound devices	ⵓⵔ ⵍⵍⵉⵏ ⴰⵍⵍⴰⵍⵏ ⵏ ⵉⵎⵙⵍⵉ
 Cut. Just... cut.	ⴳⵣⵎ. ⵖⴰⵙ... ⴳⵣⵎ.
 Roll it, darling.	ⵙⵙⴷⴷⵓ ⵜ, ⴰ ⵄⵣⵉⵣ.
 moved down to {1}	ⵉⵜⵜⵓⵙⵎⵓⵜⵜⴳ ⴰⴷⴷⴰⵢ ⵙ {1}
+could not save {1}	ⵓⵔ ⵉⵜⵜⵓⵃⴹⴰ {1}
+cue {1} plays next	cue {1} ⵉⵜⵜⵖⵔⴰ ⴷⴼⴼⵉⵔ
+cue {1} plays once	cue {1} ⵉⵜⵜⵖⵔⴰ ⵢⴰⵜ ⵜⵉⴽⴽⵍⵜ
+none, picture only	ⵡⴰⵍⵓ, ⵜⴰⵡⵍⴰⴼⵜ ⵖⴰⵙ
+P next sound device	P ⴰⵍⵍⴰⵍ ⵏ ⵉⵎⵙⵍⵉ ⵡⵉⵏ ⴷ ⵉⴷⴷⵏ
+gremlin containment	ⴰⵃⴱⴰⵙ ⵏ gremlin
+nothing matches {1}	ⵡⴰⵍⵓ ⵎⴰ ⵉⵎⵙⴰⵙⴰⵏ ⴷ {1}
+Yes. Try to keep up.	ⵢⴰⵀ. ⴰⵔⵎ ⴰⴷ ⵉⵢⵉ ⵜⴹⴼⵓⵔⴷ.
+already the last cue	ⴷ cue ⴰⵏⴳⴳⴰⵔⵓ ⵢⴰⴷ
+cannot open {1}: {2}	ⵓⵔ ⵉⵜⵜⵓⵕⵥⵎ {1}: {2}
+nothing matches here	ⵡⴰⵍⵓ ⵎⴰ ⵉⵎⵙⴰⵙⴰⵏ ⵖⵉⴷ
+opened {1}, {2} cues	ⵉⵜⵜⵓⵕⵥⵎ {1}, {2} cue
+stopped watching {1}	ⵓⵔ ⵙⵓⵍ ⵉⵙⵡⵡⴰⴹ {1}
+already the first cue	ⴷ cue ⴰⵎⵣⵡⴰⵔⵓ ⵢⴰⴷ
+cue {1} off the queue	cue {1} ⵉⵜⵜⵓⴽⴽⴰⵙ ⵣⵖ ⵜⴱⴷⴰⵔⵜ ⵏ ⵓⵔⴰⵊⵓ
+no cue {1} ({2} cues)	ⵓⵔ ⵉⵍⵍⵉ cue {1} ({2} cue)
+output on display {1}	ⵜⵓⴼⴼⵖⴰ ⵖ ⵓⴳⴷⵍ {1}
+press Q again to quit	ⵙⵉⵜ Q ⵢⴰⵜ ⵜⵉⴽⴽⵍⵜ ⵏⵏⵉⴹⵏ ⴰⴷ ⵜⴼⴼⵖⴷ
+saved {1} cues to {2}	ⵉⵜⵜⵓⵃⴹⴰ {1} cue ⵖ {2}
+off, port {1} is taken	ⵉⵅⵙⴰ, ⵜⴰⵡⵡⵓⵔⵜ {1} ⵜⵓⵟⵟⴼ
+sound track {1} of {2}	ⴰⴱⵔⵉⴷ ⵏ ⵉⵎⵙⵍⵉ {1} ⵣⵖ {2}
+Green light, superstar.	ⵜⴰⴼⴰⵡⵜ ⵜⴰⵣⴳⵣⴰⵡⵜ, ⴰ ⵉⵜⵔⵉ ⴰⵎⵇⵇⵔⴰⵏ.
+nothing playable in {1}	ⵡⴰⵍⵓ ⵎⴰ ⵉⵜⵜⵓⵖⵔⴰⵏ ⵖ {1}
+Yes, and you're welcome.	ⵢⴰⵀ, ⴷ ⵡⴰⵍⵓ ⵖⴼ ⵎⴰ ⵜⵙⵏⵓⵎⵎⵔⴷ.
+status bar on the output	ⴰⴼⴳⴳ ⵏ ⵡⴰⴷⴷⴰⴷ ⵖ ⵜⵓⴼⴼⵖⴰ
+stops when this cue ends	ⵉⵜⵜⴱⴷⴷ ⵉⵖ ⵉⴽⵎⵍ cue ⴰⴷ
+Strike it. Strike it all.	ⴽⴽⵙ ⵜ. ⴽⴽⵙ ⵜ ⴰⴽⴽ.
+carries on after this cue	ⵉⵜⵜⴽⵎⵎⵉⵍ ⴷⴼⴼⵉⵔ cue ⴰⴷ
+clock shows the time gone	ⴰⵙⵔⴰⴳ ⵉⵙⵙⴽⴰⵏⵏ ⴰⴽⵓⴷ ⵉⵣⵔⵉⵏ
+clock shows the time left	ⴰⵙⵔⴰⴳ ⵉⵙⵙⴽⴰⵏⵏ ⴰⴽⵓⴷ ⵉⵇⵇⵉⵎⵏ
+Q Q quit   Esc closes this	Q Q ⴼⴼⵖ   Esc ⵉⵇⵇⵏ ⴰⴷ
+watching {1} for new files	ⵉⵙⵡⵡⴰⴹ {1} ⵉ ⵉⴼⴰⵢⵍⵓⵜⵏ ⵉⵎⴰⵢⵏⵓⵜⵏ
+added 1 cue, {1} in the list	ⵜⵜⵓⵔⵏⴰ 1 cue, {1} ⵖ ⵜⴱⴷⴰⵔⵜ
+crossfade {1} s between cues	ⴰⵙⴼⵙⵉ ⴰⵎⵙⴳⴳⴰⵔ {1} s ⴳⵔ cue
+display {1}, {2}x{3}, window	ⴰⴳⴷⵍ {1}, {2}x{3}, ⴰⵙⴰⵜⵎ
+this file has no sound track	ⴰⴼⴰⵢⵍⵓ ⴰⴷ ⵓⵔ ⵖⵓⵔⵙ ⴰⴱⵔⵉⴷ ⵏ ⵉⵎⵙⵍⵉ
+no subtitles beside this file	ⵓⵔ ⵍⵍⵉⵏ ⵉⵣⵡⵍⵏ ⵉⵎⵣⵢⴰⵏⵏ ⵖ ⵜⵙⴳⴰ ⵏ ⵓⴼⴰⵢⵍⵓ ⴰⴷ
+A-B loop {1} - {2}  (K clears)	ⴰⵙⵙⵓⵖⵍ A-B {1} - {2}  (K ⵉⵜⵜⴽⴽⵙ)
+Fade to black, and stay there.	ⴰⵙⴼⵙⵉ ⵙ ⵓⵙⴳⵏⵓ, ⴷ ⵇⵇⵉⵎ ⵖⵉⵏⵏ.
+dropped 1 cue, {1} in the list	ⵉⵜⵜⵓⴽⴽⵙ 1 cue, {1} ⴳ ⵜⴱⴷⴰⵔⵜ
+ended after that cue, as asked	ⵉⵃⴱⵙ ⴷⴼⴼⵉⵔ cue ⴰⵏⵏ, ⴰⵎⵎ ⵎⴰ ⵜⵙⵓⵜⵔⴷ
+A-B: A at {1}  (K again sets B)	A-B: A ⴳ {1}  (K ⵜⵉⴽⴽⵍⵜ ⵢⴰⴹⵏ ⵉⵙⵔⵙ B)
+Ask me after you've had coffee.	ⵙⵇⵙⴰ-ⵢⵉ ⴷⴼⴼⵉⵔ ⵎⴰ ⵜⵙⵡⵉⴷ ⵜⴰⵇⵀⵡⴰⵜ.
+K A-B loop: A, then B, then off	K ⴰⵙⵙⵓⵖⵍ A-B: A, ⴷⴼⴼⵉⵔ B, ⴷⴼⴼⵉⵔ ⵉⵅⵙⴰ
+Rehearse it and get back to me.	ⴰⵔⵎ ⵜ ⵜⵉⴽⴽⵍⴰ, ⴷ ⵜⵓⵖⴰⵍⴷ ⵖⵓⵔⵉ.
+added {1} cues, {2} in the list	ⵉⵜⵜⵓⵔⵏⴰ {1} cue, {2} ⴳ ⵜⴱⴷⴰⵔⵜ
+cue {1} plays next ({2} queued)	cue {1} ⵉⵜⵜⵖⵔⴰ ⴷⴼⴼⵉⵔ ({2} ⵜⵜⵔⴰⵊⵓⵏ)
+, . one frame back / on (pauses)	, . ⵢⴰⵜ ⵜⵡⵍⴰⴼⵜ ⵙ ⴷⴼⴼⵉⵔ / ⵙ ⴷⴰⵜ (ⵉⵙⴱⴷⴷ)
+Signal's fuzzy. So is your plan.	ⴰⵙⵎⵎⴰⵇⵍ ⵉⴷⵔⵖⵍ. ⵓⵍⴰ ⴰⵖⴰⵡⴰⵙ ⵏⵏⴽ.
+display {1}, {2}x{3}, fullscreen	ⴰⴳⴷⵉⵍ {1}, {2}x{3}, ⴰⴳⴷⵉⵍ ⵉⵛⵛⵓⵔⵏ
+Did you even need to ask? Cue it.	ⵉⵙ ⵜⵔⵉⴷ ⵙ ⵜⵉⴷⵜ ⴰⴷ ⵜⵙⵇⵙⴰⴷ? ⴳ ⴰⵙ cue.
+Hold, please. I'm being fabulous.	ⵟⵟⴼ ⵉⵎⵉⴽ. ⵀⴰⵜ ⵜⵜⵉⵍⵉⵖ ⴷ ⵉⴼⵓⵍⴽⵉⵏ.
+dropped {1} cues, {2} in the list	ⵜⵜⵓⴽⴽⵙⵏ {1} cue, {2} ⴳ ⵜⴱⴷⴰⵔⵜ
+{1} subtitle track(s) in the file	{1} ⵏ ⵉⴱⵔⵉⴷⵏ ⵏ ⵉⵣⵡⵍⵏ ⵉⵎⵣⵢⴰⵏⵏ ⴳ ⵓⴼⴰⵢⵍⵓ
+< > move the selected cue up / down	< > ⵙⵎⵓⵜⵜⵉ cue ⵉⵜⵜⵓⵙⵜⴰⵢⵏ ⵙ ⵓⴼⵍⵍⴰ / ⴰⴷⴷⴰⵢ
+end of list, holding the last frame	ⵜⵉⴳⵉⵔⴰ ⵏ ⵜⴱⴷⴰⵔⵜ, ⵉⵟⵟⴼ ⵜⴰⵡⵍⴰⴼⵜ ⵜⴰⵎⴳⴳⴰⵔⵓⵜ
+Don't count on it. Count on timecode.	ⵓⵔ ⵜⵜⴽⵍ ⵅⴼ ⵓⵢⴰ. ⵜⵜⴽⵍ ⵅⴼ ⵜⵏⴳⴰⵍⵜ ⵏ ⵓⴽⵓⴷ.
+All signs say GO. Even the exit signs.	ⴰⴽⴽ ⵜⵉⵎⴰⵜⴰⵔⵉⵏ ⵇⵇⴰⵔⵏⵜ GO. ⵓⵍⴰ ⵜⵉⵎⴰⵜⴰⵔⵉⵏ ⵏ ⵜⵓⴼⴼⵖⴰ.
+D next display   F fullscreen / window	D ⴰⴳⴷⵉⵍ ⵢⴰⴹⵏ   F ⴰⴳⴷⵉⵍ ⵉⵛⵛⵓⵔⵏ / ⴰⵙⴰⵜⵎ
+:displays and :audio list what there is	:displays ⴷ :audio ⵙⵙⴽⴰⵏⵏ ⵎⴰ ⵉⵍⵍⴰⵏ
+V output on / off (the sound carries on)	V ⵜⵓⴼⴼⵖⴰ ⵉⵔⵎⴷ / ⵉⵅⵙⴰ (ⵉⵎⵙⵍⵉ ⵉⵜⵜⴽⵎⵎⵉⵍ)
+keys live in this terminal  (? for help)	ⵜⵉⵙⵓⵔⴰ ⵜⵜⵅⴷⴰⵎⵏⵜ ⴳ ⵓⴳⴷⵉⵍ ⵏ ⵜⵉⵔⴰ ⴰⴷ  (? ⵉ ⵜⵡⵉⵙⵉ)
+Z shuffle: every cue once before a repeat	Z ⴰⵙⵎⵎⵉⵥⵍ ⵏ ⵓⵏⵚⵚⴰ: ⴽⵓ cue ⵢⴰⵜ ⵜⵉⴽⴽⵍⵜ ⵇⴱⵍ ⵎⴰ ⵉⵜⵜⵓⵄⴰⵡⴷ
+Tab completes paths after A, O, W, Shift+W	Tab ⵉⵜⵜⴽⵎⵎⵉⵍ ⵉⴱⵔⵉⴷⵏ ⴷⴼⴼⵉⵔ A, O, W, Shift+W
+{ } one second back / on   [ ] ten seconds	{ } ⵢⴰⵜ ⵜⵙⵉⵏⵉⵜ ⵙ ⴷⴼⴼⵉⵔ / ⵙ ⴷⴰⵜ   [ ] ⵎⵔⴰⵡ ⵜⵙⵉⵏⵉⵜⵉⵏ
+My sources say no. My sources are everyone.	ⵉⵙⴰⴳⵎⵏ ⵉⵏⵓ ⵇⵇⴰⵔⵏ ⵓⵀⵓ. ⵉⵙⴰⴳⵎⵏ ⵉⵏⵓ ⴷ ⴰⴽⴽ ⵎⵉⴷⴷⵏ.
+N play the picked cue next (again: unqueue)	N ⵖⵔ cue ⵉⵜⵜⵓⵙⵜⴰⵢⵏ ⴷⴼⴼⵉⵔ (ⵜⵉⴽⴽⵍⵜ ⵢⴰⴹⵏ: ⴽⴽⵙ ⵜ ⵙⴳ ⵓⵙⵔⴰⴳ)
+{1} subtitle track(s) in the file, J cycles	{1} ⵏ ⵉⴱⵔⵉⴷⵏ ⵏ ⵉⵣⵡⵍⵏ ⵉⵎⵣⵢⴰⵏⵏ ⴳ ⵓⴼⴰⵢⵍⵓ, J ⵉⵜⵜⵏⴼⴰⵍ ⴳⵔⴰⵙⵏ
+( ) slower / faster   M mute   # sound track	( ) ⵙ ⵍⵎⵀⵍ / ⵙ ⵜⵖⴰⵡⵍⴰ   M ⵙⵙⵓⵙⵎ   # ⴰⴱⵔⵉⴷ ⵏ ⵉⵎⵙⵍⵉ
+E stop when this cue ends   C time left/gone	E ⵃⴱⵙ ⵎⵍⵎⵉ ⵉⴽⵎⵍ cue ⴰⴷ   C ⴰⴽⵓⴷ ⵉⵇⵇⵉⵎⵏ/ⵉⵣⵔⵉⵏ
+G crossfade between cues: off .5 1 2 seconds	G ⴰⵙⴼⵙⵉ ⴰⵎⵙⴳⴳⴰⵔ ⴳⵔ cue: ⵉⵅⵙⴰ .5 1 2 ⵜⵙⵉⵏⵉⵜⵉⵏ
+J subtitles beside the file: cycle, then off	J ⵉⵣⵡⵍⵏ ⵉⵎⵣⵢⴰⵏⵏ ⵖⵔ ⵜⵙⴳⴰ ⵏ ⵓⴼⴰⵢⵍⵓ: ⵙⵏⴼⵍ, ⴷⴼⴼⵉⵔ ⵉⵅⵙⴰ
+Shift+L loop this cue   Shift+W watch folder	Shift+L ⴰⵙⵙⵓⵖⵍ ⵏ cue ⴰⴷ   Shift+W ⴰⵙⵎⵙⵎⵏ ⵏ ⵓⴽⴰⵔⴰⵎ
+That's above my pay grade. Ask the director.	ⴰⵢⴰ ⵉⵣⵔⵉ ⵜⴰⵡⵓⵔⵉ ⵉⵏⵓ. ⵙⵇⵙⴰ ⴰⵏⵎⵀⴰⵍ.
+/ find a cue by name: ENTER takes it, Esc not	/ ⴰⴼ cue ⵙ ⵉⵙⵎ: ENTER ⵉⵙⵜⴰⵢ ⵜ, Esc ⵓⵀⵓ
+A add files   O open a list   W save the list	A ⵔⵏⵓ ⵉⴼⴰⵢⵍⵓⵜⵏ   O ⵕⵥⵎ ⵜⴰⴱⴷⴰⵔⵜ   W ⵃⴹⵓ ⵜⴰⴱⴷⴰⵔⵜ
+X X remove it   R rename it   T its still time	X X ⴽⴽⵙ ⵜ   R ⵙⵏⴼⵍ ⵉⵙⵎ   T ⴰⴽⵓⴷ ⵏ ⵜⵡⵍⴰⴼⵜ
+L loop the list   H output bar   : command line	L ⴰⵙⵙⵓⵖⵍ ⵏ ⵜⴱⴷⴰⵔⵜ   H ⴰⴼⴳⴳ ⵏ ⵜⵓⴼⴼⵖⴰ   : ⵉⵣⵉⵔⵉ ⵏ ⵓⵏⴹⴹⴰⵎ
+RUNNING ORDER  5/5                     ? closes	ⴰⵙⵎⵎⵉⵥⵍ ⵏ ⵓⵙⵙⴽⴰⵏ  5/5                  ? ⵇⵇⵏ
+[ ] seek 10s   - + volume   S stop   B blackout	[ ] ⵏⴽⵣ 10s   - + ⴰⵎⵙⵍⵉ   S ⵃⴱⵙ   B ⵜⴰⵖⵍⴰⵍⵜ
+:display 2   :audio <name>   pick by number/name	:display 2   :audio <ⵉⵙⵎ>   ⵙⵜⵉ ⵙ ⵓⵟⵟⵓⵏ/ⵉⵙⵎ
+A works in the terminal; drop files here instead	A ⵖⴰⵙ ⵖ ⵓⴳⴷⵉⵍ ⵏ ⵜⵉⵔⴰ ⴰⵔ ⵉⵜⵜⵅⴷⴰⵎ; ⵙⵔⵙ ⵉⴼⴰⵢⵍⵓⵜⵏ ⵖⵉⴷ
+SPACE go/pause   ENTER take selected or typed no.	SPACE GO/ⴰⵃⴱⴰⵙ   ENTER TAKE ⵡⴰⵏⵏ ⵉⵜⵜⵓⵙⵜⴰⵢⵏ ⵏⵖ ⵓⵟⵟⵓⵏ ⵉⵜⵜⵓⵔⴰⵏ
+UP/DOWN pick   LEFT/RIGHT prev/next   0-9 cue no.	UP/DOWN ⵙⵜⵉ   LEFT/RIGHT ⵡⵉⵏ ⵉⵣⵔⵉⵏ/ⵡⵉⵏ ⴷ ⵉⴷⴷⵏ   0-9 ⵓⵟⵟⵓⵏ ⵏ cue
+1 cue arrived in the watch folder, {1} in the list	1 cue ⵉⵍⴽⵎ ⴰⵙⵎⵙⵎⵏ ⵏ ⵓⴽⴰⵔⴰⵎ, {1} ⵖ ⵜⴱⴷⴰⵔⵜ
+EDITING THE LIST  2/5                  ? next page	ⴰⵙⵏⴼⵍ ⵏ ⵜⴱⴷⴰⵔⵜ  2/5                    ? ⵜⴰⵙⵏⴰ ⵜⵉⵏ ⴷ ⵉⴷⴷⵏ
+OUTPUT AND SOUND  3/5                  ? next page	ⵜⵓⴼⴼⵖⴰ ⴷ ⵉⵎⵙⵍⵉ  3/5                    ? ⵜⴰⵙⵏⴰ ⵜⵉⵏ ⴷ ⵉⴷⴷⵏ
+PLAYING A FILE  4/5                    ? next page	ⴰⴼⴰⵢⵍⵓ ⵉⵜⵜⵓⵔⴰⵔ  4/5                    ? ⵜⴰⵙⵏⴰ ⵜⵉⵏ ⴷ ⵉⴷⴷⵏ
+{1} cues arrived in the watch folder, {2} in the list	{1} cue ⵍⴽⵎⵏ ⴰⵙⵎⵙⵎⵏ ⵏ ⵓⴽⴰⵔⴰⵎ, {2} ⵖ ⵜⴱⴷⴰⵔⵜ
+ended after that cue, as asked: holding the last frame	ⵉⴽⵎⵍ ⴷⴼⴼⵉⵔ cue ⴰⵏⵏ, ⵎⴽ ⵜⵙⵙⵓⵜⵔⴷ: ⵉⵟⵟⴼ ⵜⴰⵡⵍⴰⴼⵜ ⵜⴰⵏⴳⴳⴰⵔⵓⵜ
+that key opens a prompt: use the terminal Mini runs in	ⵜⴰⵙⴰⵔⵓⵜ ⴰⵏⵏ ⴰⵔ ⵜⵕⵥⵥⵎ ⴰⵙⵇⵙⵉ: ⵙⵙⵎⵔⵙ ⴰⴳⴷⵉⵍ ⵏ ⵜⵉⵔⴰ ⵍⵍⵉ ⴳ ⵉⵜⴷⴷⵓ Mini
+The show must go on. Unfortunately for you, so must you.	ⵉⵇⵇⴰⵏ ⴰⵙⵙⴽⴰⵏ ⴰⴷ ⵉⴽⵎⵎⵍ. ⵙ ⵓⵙⵓⵍⴼ ⵏⵏⴽ, ⵓⵍⴰ ⴽⵢⵢⵉ.
+no folder to watch yet: Shift+W in the terminal, or --watch	ⵡⴰⵍⵓ ⴰⵙⵎⵙⵎⵏ ⵏ ⵓⴽⴰⵔⴰⵎ ⵖⵉⵍⴰ: Shift+W ⵖ ⵓⴳⴷⵉⵍ ⵏ ⵜⵉⵔⴰ, ⵏⵖ --watch
+The desk has GO while following. SYNC STOP to stop following.	ⵜⴰⴼⵉⵍⵓⵜ ⴰⵔ ⵜⵟⵟⴰⴼ GO ⵎⵉ ⴰⵔ ⵜⵜⴹⴼⴰⵔ. SYNC STOP ⴰⴷ ⵜⵃⴱⵙⴷ ⴰⴹⴼⴰⵕ.
+nothing to play yet: drop files on the output window, or press A and type a path	ⵡⴰⵍⵓ ⵎⴰ ⵉⵜⵜⵓⵔⴰⵔⵏ ⵖⵉⵍⴰ: ⵙⵔⵙ ⵉⴼⴰⵢⵍⵓⵜⵏ ⵖ ⵓⵙⴰⵜⵎ ⵏ ⵜⵓⴼⴼⵖⴰ, ⵏⵖ ⵙⵉⵜ A ⵜⴰⵔⵓⴷ ⴰⴱⵔⵉⴷ
+Enter a non-negative number of seconds	ⵙⴽⵛⵎ ⴰⵎⴹⴰⵏ ⵏ ⵜⵙⵉⵏⵉⵏ, 0 ⵏⵖ ⵓⴳⴳⴰⵔ

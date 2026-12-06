@@ -5983,3 +5983,99 @@ no sound devices	awekho amadivayisi omsindo
 Cut. Just... cut.	Sika. Vele... sika.
 Roll it, darling.	Qala, sithandwa.
 moved down to {1}	kuhanjiswe phansi ku-{1}
+could not save {1}	ayikwazanga ukulondoloza {1}
+cue {1} plays next	i-cue {1} idlala ngokulandelayo
+cue {1} plays once	i-cue {1} idlala kanye
+none, picture only	lutho, isithombe kuphela
+P next sound device	P idivayisi yomsindo elandelayo
+gremlin containment	ukuvalela i-gremlin
+nothing matches {1}	akukho okufana no-{1}
+Yes. Try to keep up.	Yebo. Zama ukuhambisana nami.
+already the last cue	sekuyi-cue yokugcina
+cannot open {1}: {2}	ayikwazanga ukuvula {1}: {2}
+nothing matches here	akukho okufanayo lapha
+opened {1}, {2} cues	kuvulwe {1}, ama-cue angu-{2}
+stopped watching {1}	kumisiwe ukubuka {1}
+already the first cue	sekuyi-cue yokuqala
+cue {1} off the queue	i-cue {1} ikhishwe olayinini
+no cue {1} ({2} cues)	ayikho i-cue {1} (ama-cue angu-{2})
+output on display {1}	okuphumayo kusikrini {1}
+press Q again to quit	cindezela Q futhi ukuze uphume
+saved {1} cues to {2}	kulondolozwe ama-cue angu-{1} ku-{2}
+off, port {1} is taken	kuvaliwe, imbobo {1} iyasetshenziswa
+sound track {1} of {2}	umzila womsindo {1} kwangu-{2}
+Green light, superstar.	Ukukhanya okuluhlaza, nkanyezi enkulu.
+nothing playable in {1}	akukho okudlalekayo ku-{1}
+Yes, and you're welcome.	Yebo, wamukelekile.
+status bar on the output	ibha yesimo kokuphumayo
+stops when this cue ends	iyama uma le cue iphela
+Strike it. Strike it all.	Kususe. Kususe konke.
+carries on after this cue	iyaqhubeka ngemva kwale cue
+clock shows the time gone	iwashi libonisa isikhathi esidlulile
+clock shows the time left	iwashi libonisa isikhathi esisele
+Q Q quit   Esc closes this	Q Q phuma   Esc ivala lokhu
+watching {1} for new files	ibuka {1} ukuthola amafayela amasha
+added 1 cue, {1} in the list	kungezwe i-cue engu-1, {1} ohlwini
+crossfade {1} s between cues	ukufiphala okuwelayo {1} s phakathi kwama-cue
+display {1}, {2}x{3}, window	isikrini {1}, {2}x{3}, iwindi
+this file has no sound track	leli fayela alinamzila womsindo
+no subtitles beside this file	ayikho imibhalo engezansi eduze kwaleli fayela
+A-B loop {1} - {2}  (K clears)	Phinda A-B {1} - {2}  (K iyasula)
+Fade to black, and stay there.	Fiphaza kube mnyama, uhlale lapho.
+dropped 1 cue, {1} in the list	kususwe i-cue engu-1, ama-cue angu-{1} ohlwini
+ended after that cue, as asked	kuphele ngemva kwaleyo cue, njengoba ucelile
+A-B: A at {1}  (K again sets B)	A-B: A ku-{1}  (K futhi isetha B)
+Ask me after you've had coffee.	Ngibuze emva kokuphuza ikhofi.
+K A-B loop: A, then B, then off	K phinda A-B: A, bese B, bese kuvaliwe
+Rehearse it and get back to me.	Kuzilolonge bese ubuya kimi.
+added {1} cues, {2} in the list	kungeziwe ama-cue angu-{1}, angu-{2} ohlwini
+cue {1} plays next ({2} queued)	i-cue {1} idlala elandelayo ({2} alindile)
+, . one frame back / on (pauses)	, . uhlaka olulodwa emuva / phambili (iyamisa)
+Signal's fuzzy. So is your plan.	Isignali ayicacile. Necebo lakho nalo.
+display {1}, {2}x{3}, fullscreen	isikrini {1}, {2}x{3}, isikrini sonke
+Did you even need to ask? Cue it.	Bewudinga ngempela ukubuza? Yi-cue.
+Hold, please. I'm being fabulous.	Bamba kancane. Ngisakhazimula.
+dropped {1} cues, {2} in the list	kususwe ama-cue angu-{1}, angu-{2} ohlwini
+{1} subtitle track(s) in the file	amathrekhi emibhalo engezansi angu-{1} efayeleni
+< > move the selected cue up / down	< > hambisa i-cue ekhethiwe phezulu / phansi
+end of list, holding the last frame	isiphetho sohlu, kubanjwe uhlaka lokugcina
+Don't count on it. Count on timecode.	Ungathembeli kukho. Thembela kukhodi yesikhathi.
+All signs say GO. Even the exit signs.	Zonke izimpawu zithi GO. Ngisho nezimpawu zokuphuma.
+D next display   F fullscreen / window	D isikrini esilandelayo   F isikrini sonke / iwindi
+:displays and :audio list what there is	:displays kanye ne-:audio kukhombisa okukhona
+V output on / off (the sound carries on)	V okuphumayo kuvuliwe / kuvaliwe (umsindo uyaqhubeka)
+keys live in this terminal  (? for help)	okhiye basebenza kule-terminal  (? usizo)
+Z shuffle: every cue once before a repeat	Z hlanganisa: i-cue ngayinye kanye ngaphambi kokuphinda
+Tab completes paths after A, O, W, Shift+W	Tab iqedela izindlela ngemva kuka-A, O, W, Shift+W
+{ } one second back / on   [ ] ten seconds	{ } isekhondi elilodwa emuva / phambili   [ ] amasekhondi ayishumi
+My sources say no. My sources are everyone.	Imithombo yami ithi cha. Imithombo yami yiwo wonke umuntu.
+N play the picked cue next (again: unqueue)	N dlala i-cue ekhethiwe elandelayo (futhi: yikhiphe olayinini)
+{1} subtitle track(s) in the file, J cycles	amathrekhi emibhalo engezansi angu-{1} efayeleni, J iyashintsha
+( ) slower / faster   M mute   # sound track	( ) kancane / ngokushesha   M thulisa   # ithrekhi yomsindo
+E stop when this cue ends   C time left/gone	E misa uma le cue iphela   C isikhathi esisele/esidlulile
+G crossfade between cues: off .5 1 2 seconds	G ukufiphala okuwelayo phakathi kwama-cue: valiwe .5 1 2 amasekhondi
+J subtitles beside the file: cycle, then off	J imibhalo engezansi eceleni kwefayela: shintshana, bese kuvaliwe
+Shift+L loop this cue   Shift+W watch folder	Shift+L phinda le cue   Shift+W ifolda ebukwayo
+That's above my pay grade. Ask the director.	Lokho kungaphezu kwesikhundla sami. Buza umqondisi.
+/ find a cue by name: ENTER takes it, Esc not	/ thola i-cue ngegama: ENTER iyayithatha, Esc cha
+A add files   O open a list   W save the list	A engeza amafayela   O vula uhlu   W londoloza uhlu
+X X remove it   R rename it   T its still time	X X yisuse   R shintsha igama   T isikhathi sesithombe
+L loop the list   H output bar   : command line	L phinda uhlu   H ibha yokuphumayo   : umugqa womyalo
+RUNNING ORDER  5/5                     ? closes	UKUHLELEKA KOMBUKISO  5/5              ? iyavala
+[ ] seek 10s   - + volume   S stop   B blackout	[ ] yeqa 10s   - + ivolumu   S misa   B mnyama
+:display 2   :audio <name>   pick by number/name	:display 2   :audio <igama>   khetha ngenombolo/igama
+A works in the terminal; drop files here instead	A isebenza ku-terminal; kunalokho donsela amafayela lapha
+SPACE go/pause   ENTER take selected or typed no.	SPACE GO/misa kancane   ENTER TAKE ekhethiwe noma inombolo ethayiphiwe
+UP/DOWN pick   LEFT/RIGHT prev/next   0-9 cue no.	UP/DOWN khetha   LEFT/RIGHT okwedlule/okulandelayo   0-9 inombolo ye-cue
+1 cue arrived in the watch folder, {1} in the list	i-cue engu-1 ifike efolda ebukwayo, ama-cue angu-{1} asohlwini
+EDITING THE LIST  2/5                  ? next page	UKUHLELA UHLU  2/5                     ? ikhasi elilandelayo
+OUTPUT AND SOUND  3/5                  ? next page	OKUPHUMAYO NOMSINDO  3/5               ? ikhasi elilandelayo
+PLAYING A FILE  4/5                    ? next page	UKUDLALA IFAYELA  4/5                  ? ikhasi elilandelayo
+{1} cues arrived in the watch folder, {2} in the list	ama-cue angu-{1} afike efolda ebukwayo, angu-{2} asohlwini
+ended after that cue, as asked: holding the last frame	kuphele ngemva kwaleyo cue, njengoba ucelile: kubanjwe uhlaka lokugcina
+that key opens a prompt: use the terminal Mini runs in	leyo nkinobho ivula umbuzo: sebenzisa i-terminal lapho kusebenza khona i-Mini
+The show must go on. Unfortunately for you, so must you.	Umbukiso kumele uqhubeke. Ngeshwa kuwe, nawe kumele uqhubeke.
+no folder to watch yet: Shift+W in the terminal, or --watch	ayikho ifolda ebukwayo okwamanje: Shift+W ku-terminal, noma --watch
+The desk has GO while following. SYNC STOP to stop following.	Ideski liphethe i-GO ngesikhathi ilandela. SYNC STOP ukuze uyeke ukulandela.
+nothing to play yet: drop files on the output window, or press A and type a path	akukho okuzodlalwa okwamanje: donsela amafayela ewindini lokuphumayo, noma cindezela A bese uthayipha indlela
+Enter a non-negative number of seconds	Faka inombolo yemizuzwana engekho ngaphansi kuka-0

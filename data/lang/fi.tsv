@@ -6033,3 +6033,58 @@ no subtitles beside this file	tiedoston vierellä ei alaotsikoita
 A-B loop {1} - {2}  (K clears)	A-B-silmukka {1} - {2}  (K tyhjentää)
 Fade to black, and stay there.	Häivytys mustaan, ja pysy siinä.
 dropped 1 cue, {1} in the list	poistettu 1 cue, listassa {1}
+ended after that cue, as asked	päättyi tuon cuen jälkeen, kuten pyydettiin
+A-B: A at {1}  (K again sets B)	A-B: A kohdassa {1}  (K uudelleen asettaa B:n)
+Ask me after you've had coffee.	Kysy minulta kahvin jälkeen.
+K A-B loop: A, then B, then off	K A-B-silmukka: A, sitten B, sitten pois
+Rehearse it and get back to me.	Harjoittele se ja palaa asiaan.
+added {1} cues, {2} in the list	lisätty {1} cueta, listassa {2}
+, . one frame back / on (pauses)	, . yksi ruutu taakse / eteen (pysäyttää)
+Signal's fuzzy. So is your plan.	Signaali on sumea. Niin on suunnitelmasikin.
+display {1}, {2}x{3}, fullscreen	näyttö {1}, {2}x{3}, koko näyttö
+Did you even need to ask? Cue it.	Tarvitsitko edes kysyä? Laukaise se.
+Hold, please. I'm being fabulous.	Hetkinen, kiitos. Olen juuri upea.
+dropped {1} cues, {2} in the list	poistettu {1} cueta, listassa {2}
+{1} subtitle track(s) in the file	tiedostossa {1} alaotsikkoraita(a)
+< > move the selected cue up / down	< > siirrä valittu cue ylös / alas
+end of list, holding the last frame	listan loppu, pidetään viimeinen ruutu
+Don't count on it. Count on timecode.	Älä laske sen varaan. Laske aikakoodin varaan.
+All signs say GO. Even the exit signs.	Kaikki merkit sanovat MENE. Jopa poistumismerkit.
+D next display   F fullscreen / window	D seuraava näyttö   F koko näyttö / ikkuna
+:displays and :audio list what there is	:displays ja :audio listaavat, mitä on
+V output on / off (the sound carries on)	V ulostulo päällä / pois (ääni jatkuu)
+keys live in this terminal  (? for help)	näppäimet toimivat tässä päätteessä  (? ohje)
+Z shuffle: every cue once before a repeat	Z sekoita: jokainen cue kerran ennen toistoa
+Tab completes paths after A, O, W, Shift+W	Tab täydentää polut A:n, O:n, W:n ja Shift+W:n jälkeen
+{ } one second back / on   [ ] ten seconds	{ } sekunti taakse / eteen   [ ] kymmenen sekuntia
+My sources say no. My sources are everyone.	Lähteeni sanovat ei. Lähteeni ovat kaikki.
+N play the picked cue next (again: unqueue)	N soita valittu cue seuraavaksi (uudelleen: pois jonosta)
+{1} subtitle track(s) in the file, J cycles	tiedostossa {1} alaotsikkoraita(a), J vaihtaa
+( ) slower / faster   M mute   # sound track	( ) hitaammin / nopeammin   M mykistä   # ääniraita
+E stop when this cue ends   C time left/gone	E seis, kun tämä cue päättyy   C aikaa jäljellä/kulunut
+G crossfade between cues: off .5 1 2 seconds	G ristihäivytin cuejen välillä: pois .5 1 2 sekuntia
+J subtitles beside the file: cycle, then off	J alaotsikot tiedoston vierestä: vaihda, sitten pois
+Shift+L loop this cue   Shift+W watch folder	Shift+L silmukka tälle cuelle   Shift+W valvottu kansio
+That's above my pay grade. Ask the director.	Se ei kuulu minun palkkaluokkaani. Kysy ohjaajalta.
+/ find a cue by name: ENTER takes it, Esc not	/ etsi cue nimellä: ENTER valitsee, Esc ei
+A add files   O open a list   W save the list	A lisää tiedostoja   O avaa lista   W tallenna lista
+X X remove it   R rename it   T its still time	X X poista se   R nimeä uudelleen   T pysäytyskuvan aika
+L loop the list   H output bar   : command line	L silmukka listalle   H ulostulopalkki   : komentorivi
+RUNNING ORDER  5/5                     ? closes	AJOJÄRJESTYS  5/5                      ? sulkee
+[ ] seek 10s   - + volume   S stop   B blackout	[ ] hyppää 10s   - + voimakkuus   S seis   B musta
+:display 2   :audio <name>   pick by number/name	:display 2   :audio <nimi>   valitse numerolla/nimellä
+A works in the terminal; drop files here instead	A toimii päätteessä; pudota tiedostot tänne
+SPACE go/pause   ENTER take selected or typed no.	SPACE toista/tauko   ENTER TAKE valitulle tai kirjoitetulle nrolle
+UP/DOWN pick   LEFT/RIGHT prev/next   0-9 cue no.	UP/DOWN valitse   LEFT/RIGHT edell./seur.   0-9 cuen nro
+1 cue arrived in the watch folder, {1} in the list	1 cue saapui valvottuun kansioon, listassa {1}
+EDITING THE LIST  2/5                  ? next page	LISTAN MUOKKAUS  2/5                   ? seuraava sivu
+OUTPUT AND SOUND  3/5                  ? next page	ULOSTULO JA ÄÄNI  3/5                  ? seuraava sivu
+PLAYING A FILE  4/5                    ? next page	TIEDOSTON TOISTO  4/5                  ? seuraava sivu
+{1} cues arrived in the watch folder, {2} in the list	{1} cueta saapui valvottuun kansioon, listassa {2}
+ended after that cue, as asked: holding the last frame	päättyi sen cuen jälkeen, kuten pyysit: viimeinen ruutu pysyy
+that key opens a prompt: use the terminal Mini runs in	Tämä näppäin avaa kehotteen: käytä päätettä, jossa Mini ajetaan
+The show must go on. Unfortunately for you, so must you.	Esityksen on jatkuttava. Valitettavasti myös sinun.
+no folder to watch yet: Shift+W in the terminal, or --watch	ei vielä valvottavaa kansiota: Shift+W päätteessä tai --watch
+The desk has GO while following. SYNC STOP to stop following.	Pöydällä on GO seuratessa. SYNC SEIS lopettaa seuraamisen.
+nothing to play yet: drop files on the output window, or press A and type a path	ei vielä mitään toistettavaa: pudota tiedostoja ulostulon ikkunaan tai paina A ja kirjoita polku
+Enter a non-negative number of seconds	Anna ei-negatiivinen sekuntimäärä

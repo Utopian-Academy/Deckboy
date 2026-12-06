@@ -5999,3 +5999,58 @@ no subtitles beside this file	ʻaʻohe nā lalani lua ma ka ʻaoʻao o kēia fai
 A-B loop {1} - {2}  (K clears)	pōʻai A-B {1} - {2}  (holoi ʻo K)
 Fade to black, and stay there.	Hala i ka ʻeleʻele, a noho ma laila.
 dropped 1 cue, {1} in the list	ua kāpae ʻia 1 cue, {1} ma ka papa helu
+ended after that cue, as asked	pau ma hope o ia cue, e like me ke noi
+A-B: A at {1}  (K again sets B)	A-B: ʻo A ma {1}  (K hou: hoʻonoho iā B)
+Ask me after you've had coffee.	Nīnau mai iaʻu ma hope o kāu kope.
+K A-B loop: A, then B, then off	K pōʻai A-B: A, a laila B, a laila pio
+Rehearse it and get back to me.	E hoʻomaʻamaʻa a hoʻi mai iaʻu.
+added {1} cues, {2} in the list	hoʻohui ʻia {1} cue, {2} ma ka papa helu
+, . one frame back / on (pauses)	, . hoʻokahi kiʻi hoʻi / i mua (hoʻomaha)
+Signal's fuzzy. So is your plan.	Ua pōhina ka hōʻailona. Pēlā pū kāu hoʻolālā.
+display {1}, {2}x{3}, fullscreen	pākaukau {1}, {2}x{3}, piha ka pākaukau
+Did you even need to ask? Cue it.	He pono anei ka nīnau? E hoʻokani i ka cue.
+Hold, please. I'm being fabulous.	Paʻa iki, e ʻoluʻolu. Ke kupaianaha nei au.
+dropped {1} cues, {2} in the list	ua kāpae ʻia {1} cue, {2} ma ka papa helu
+{1} subtitle track(s) in the file	{1} ala lalani lua i ka faila
+< > move the selected cue up / down	< > hoʻoneʻe i ka cue i koho ʻia i luna / i lalo
+end of list, holding the last frame	pau ka papa helu, paʻa ke kiʻi hope
+Don't count on it. Count on timecode.	Mai hilinaʻi ma ia. E hilinaʻi i ka code manawa.
+All signs say GO. Even the exit signs.	ʻŌlelo nā hōʻailona a pau: HELE. ʻO nā hōʻailona puka pū kekahi.
+D next display   F fullscreen / window	D pākaukau aʻe   F piha ka pākaukau / puka aniani
+:displays and :audio list what there is	:displays a me :audio, hōʻike i nā mea i loaʻa
+V output on / off (the sound carries on)	V puka hoʻā / pio (hoʻomau ka leo)
+keys live in this terminal  (? for help)	aia nā pihi i kēia pahu kauoha  (? no ke kōkua)
+Z shuffle: every cue once before a repeat	Z kāwili: hoʻokahi manawa kēlā me kēia cue ma mua o ka hana hou
+Tab completes paths after A, O, W, Shift+W	Hoʻopau ʻo Tab i nā ala ma hope o A, O, W, Shift+W
+{ } one second back / on   [ ] ten seconds	{ } hoʻokahi kekona hoʻi / i mua   [ ] ʻumi kekona
+My sources say no. My sources are everyone.	ʻAʻole, wahi a kaʻu mau kumu. ʻO kaʻu mau kumu ka poʻe a pau.
+N play the picked cue next (again: unqueue)	N hoʻokani aʻe i ka cue i koho ʻia (hou: wehe mai ka laina)
+{1} subtitle track(s) in the file, J cycles	{1} ala lalani lua i ka faila, hoʻololi ʻo J
+( ) slower / faster   M mute   # sound track	( ) lohi aʻe / wikiwiki aʻe   M hāmau   # ala leo
+E stop when this cue ends   C time left/gone	E hoʻōki ke pau kēia cue   C manawa koe/hala
+G crossfade between cues: off .5 1 2 seconds	G hoʻololi mālie ma waena o nā cue: pio .5 1 2 kekona
+J subtitles beside the file: cycle, then off	J nā lalani lua ma ka ʻaoʻao o ka faila: kaʻapuni, a laila pio
+Shift+L loop this cue   Shift+W watch folder	Shift+L pōʻai i kēia cue   Shift+W waihona nānā
+That's above my pay grade. Ask the director.	ʻAʻole ia kaʻu kuleana. Nīnau i ka luna hoʻokele.
+/ find a cue by name: ENTER takes it, Esc not	/ ʻimi i ka cue ma ka inoa: lawe ʻo ENTER, ʻaʻole ʻo Esc
+A add files   O open a list   W save the list	A hoʻohui i nā faila   O wehe i ka papa helu   W mālama i ka papa helu
+X X remove it   R rename it   T its still time	X X kāpae   R hoʻololi inoa   T kona manawa paʻa
+L loop the list   H output bar   : command line	L pōʻai i ka papa helu   H kaola puka   : laina kauoha
+RUNNING ORDER  5/5                     ? closes	KAʻINA HOLO  5/5                       ? pani
+[ ] seek 10s   - + volume   S stop   B blackout	[ ] lele 10s   - + leo   S hoʻōki   B pōʻele
+:display 2   :audio <name>   pick by number/name	:display 2   :audio <inoa>   koho ma ka helu/inoa
+A works in the terminal; drop files here instead	Hana ʻo A ma ka pahu kauoha; e kau i nā waihona ma ʻaneʻi ma kahi o ia
+SPACE go/pause   ENTER take selected or typed no.	SPACE GO/hoʻomaha   ENTER TAKE i ke koho a i ʻole ka helu i kikokiko ʻia
+UP/DOWN pick   LEFT/RIGHT prev/next   0-9 cue no.	I LUNA/I LALO koho   HEMA/ʻĀKAU mua/aʻe   0-9 helu cue
+1 cue arrived in the watch folder, {1} in the list	Ua hiki mai 1 cue i ka waihona nānā, {1} ma ka papa helu
+EDITING THE LIST  2/5                  ? next page	HOʻOPONOPONO I KA PAPA HELU  2/5       ? ʻaoʻao aʻe
+OUTPUT AND SOUND  3/5                  ? next page	PUKA A ME KE LEO  3/5                  ? ʻaoʻao aʻe
+PLAYING A FILE  4/5                    ? next page	KE HOʻOKANI NEI I KA WAIHONA  4/5      ? ʻaoʻao aʻe
+{1} cues arrived in the watch folder, {2} in the list	Ua hiki mai {1} cue i ka waihona nānā, {2} ma ka papa helu
+ended after that cue, as asked: holding the last frame	pau ma hope o kēlā cue, e like me ke noi: e paʻa ana i ke kiʻi hope
+that key opens a prompt: use the terminal Mini runs in	wehe kēlā kī i kahi kauoha: e hoʻohana i ka pahu kauoha e holo ai ʻo Mini
+The show must go on. Unfortunately for you, so must you.	Pono e hoʻomau ka hōʻike. Auē nou, pēlā pū ʻoe.
+no folder to watch yet: Shift+W in the terminal, or --watch	ʻaʻohe waihona nānā i kēia manawa: Shift+W ma ka pahu kauoha, a i ʻole --watch
+The desk has GO while following. SYNC STOP to stop following.	Loaʻa i ka papa ka GO i ka wā e hahai ana. SYNC HOʻŌKI no ka hoʻōki ʻana i ka hahai.
+nothing to play yet: drop files on the output window, or press A and type a path	ʻaʻohe mea e hoʻokani ai i kēia manawa: e kau i nā waihona ma ka puka aniani PUKA, a i ʻole e kaomi iā A a kikokiko i ke ala
+Enter a non-negative number of seconds	Hoʻokomo i ka helu kekona, 0 a ʻoi aku

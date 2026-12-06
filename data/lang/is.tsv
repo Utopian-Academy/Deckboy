@@ -6030,3 +6030,58 @@ no subtitles beside this file	engir undirtitlar við hlið þessarar skrár
 A-B loop {1} - {2}  (K clears)	A-B lykkja {1} - {2}  (K hreinsar)
 Fade to black, and stay there.	Deyfðu í svart, og vertu þar.
 dropped 1 cue, {1} in the list	fjarlægði 1 cue, {1} á listanum
+ended after that cue, as asked	hætti eftir þetta cue, eins og beðið var um
+A-B: A at {1}  (K again sets B)	A-B: A við {1}  (K aftur setur B)
+Ask me after you've had coffee.	Spurðu mig eftir kaffið.
+K A-B loop: A, then B, then off	K A-B lykkja: A, svo B, svo af
+Rehearse it and get back to me.	Æfðu þetta og talaðu svo við mig.
+added {1} cues, {2} in the list	bætti við {1} cue, {2} á listanum
+, . one frame back / on (pauses)	, . einn rammi aftur / áfram (gerir hlé)
+Signal's fuzzy. So is your plan.	Merkið er óskýrt. Áætlunin þín líka.
+display {1}, {2}x{3}, fullscreen	skjár {1}, {2}x{3}, heilskjár
+Did you even need to ask? Cue it.	Þurftirðu virkilega að spyrja? Spilaðu cue-ið.
+Hold, please. I'm being fabulous.	Augnablik. Ég er að skína.
+dropped {1} cues, {2} in the list	fjarlægði {1} cue, {2} á listanum
+{1} subtitle track(s) in the file	{1} undirtitlarás(ir) í skránni
+< > move the selected cue up / down	< > færa valið cue upp / niður
+end of list, holding the last frame	endir listans, heldur síðasta ramma
+Don't count on it. Count on timecode.	Treystu ekki á það. Treystu á tímakóða.
+All signs say GO. Even the exit signs.	Öll skilti segja ÁFRAM. Líka útgönguskiltin.
+D next display   F fullscreen / window	D næsti skjár   F heilskjár / gluggi
+:displays and :audio list what there is	:displays og :audio sýna hvað er til
+V output on / off (the sound carries on)	V úttak á / af (hljóðið heldur áfram)
+keys live in this terminal  (? for help)	lyklar virka í þessari skipanalínu  (? fyrir hjálp)
+Z shuffle: every cue once before a repeat	Z handahófi: hvert cue einu sinni fyrir endurtekningu
+Tab completes paths after A, O, W, Shift+W	Tab klárar slóðir á eftir A, O, W, Shift+W
+{ } one second back / on   [ ] ten seconds	{ } ein sekúnda aftur / áfram   [ ] tíu sekúndur
+My sources say no. My sources are everyone.	Heimildir mínar segja nei. Heimildir mínar eru allir.
+N play the picked cue next (again: unqueue)	N spila valið cue næst (aftur: úr röð)
+{1} subtitle track(s) in the file, J cycles	{1} undirtitlarás(ir) í skránni, J skiptir
+( ) slower / faster   M mute   # sound track	( ) hægar / hraðar   M þagga   # hljóðrás
+E stop when this cue ends   C time left/gone	E stoppa þegar þetta cue endar   C tími eftir/liðinn
+G crossfade between cues: off .5 1 2 seconds	G krossdeyfir milli cue: af .5 1 2 sekúndur
+J subtitles beside the file: cycle, then off	J undirtitlar við hlið skrárinnar: fletta, svo af
+Shift+L loop this cue   Shift+W watch folder	Shift+L lykkja þetta cue   Shift+W vöktuð mappa
+That's above my pay grade. Ask the director.	Þetta er ofar mínu launastigi. Spurðu leikstjórann.
+/ find a cue by name: ENTER takes it, Esc not	/ finna cue eftir nafni: ENTER tekur það, Esc ekki
+A add files   O open a list   W save the list	A bæta við skrám   O opna lista   W vista listann
+X X remove it   R rename it   T its still time	X X fjarlægja   R endurnefna   T kyrrmyndartími
+L loop the list   H output bar   : command line	L lykkja listann   H úttaksstika   : skipanalína
+RUNNING ORDER  5/5                     ? closes	KEYRSLURÖÐ  5/5                        ? lokar
+[ ] seek 10s   - + volume   S stop   B blackout	[ ] spóla 10s   - + hljóðstyrkur   S stopp   B svart
+:display 2   :audio <name>   pick by number/name	:display 2   :audio <nafn>   velja eftir númeri/nafni
+A works in the terminal; drop files here instead	A virkar í skipanalínunni; slepptu skrám hér í staðinn
+SPACE go/pause   ENTER take selected or typed no.	SPACE GO/hlé   ENTER TAKE á valið eða slegið nr.
+UP/DOWN pick   LEFT/RIGHT prev/next   0-9 cue no.	UPP/NIÐUR velja   VINSTRI/HÆGRI fyrra/næsta   0-9 cue nr.
+1 cue arrived in the watch folder, {1} in the list	1 cue kom í vöktuðu möppuna, {1} í listanum
+EDITING THE LIST  2/5                  ? next page	AÐ BREYTA LISTANUM  2/5                ? næsta síða
+OUTPUT AND SOUND  3/5                  ? next page	ÚTTAK OG HLJÓÐ  3/5                    ? næsta síða
+PLAYING A FILE  4/5                    ? next page	AÐ SPILA SKRÁ  4/5                     ? næsta síða
+{1} cues arrived in the watch folder, {2} in the list	{1} cue komu í vöktuðu möppuna, {2} í listanum
+ended after that cue, as asked: holding the last frame	lauk eftir þetta cue, eins og beðið var um: heldur síðasta ramma
+that key opens a prompt: use the terminal Mini runs in	þessi lykill opnar kvaðningu: notaðu skipanalínuna sem Mini keyrir í
+The show must go on. Unfortunately for you, so must you.	Sýningin verður að halda áfram. Því miður fyrir þig, þú líka.
+no folder to watch yet: Shift+W in the terminal, or --watch	engin vöktuð mappa enn: Shift+W í skipanalínunni, eða --watch
+The desk has GO while following. SYNC STOP to stop following.	Borðið hefur GO meðan það fylgir. SYNC STOPP til að hætta að fylgja.
+nothing to play yet: drop files on the output window, or press A and type a path	ekkert að spila enn: slepptu skrám á úttaksgluggann, eða ýttu á A og sláðu inn slóð
+Enter a non-negative number of seconds	Sláðu inn fjölda sekúndna, 0 eða meira

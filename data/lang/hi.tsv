@@ -6043,3 +6043,58 @@ no subtitles beside this file	इस फ़ाइल के साथ कोई 
 A-B loop {1} - {2}  (K clears)	A-B लूप {1} - {2}  (K हटाता है)
 Fade to black, and stay there.	काले तक फेड करो, और वहीं रहो।
 dropped 1 cue, {1} in the list	1 क्यू हटाया, सूची में {1}
+ended after that cue, as asked	जैसा कहा था, उस क्यू के बाद समाप्त
+A-B: A at {1}  (K again sets B)	A-B: A {1} पर  (K दोबारा दबाने पर B)
+Ask me after you've had coffee.	कॉफ़ी पीने के बाद पूछना।
+K A-B loop: A, then B, then off	K A-B लूप: A, फिर B, फिर बंद
+Rehearse it and get back to me.	रिहर्सल करो, फिर बताना।
+added {1} cues, {2} in the list	{1} क्यू जोड़े गए, सूची में {2}
+, . one frame back / on (pauses)	, . एक फ़्रेम पीछे / आगे (रुकता है)
+Signal's fuzzy. So is your plan.	संकेत धुंधला है। तुम्हारी योजना भी।
+display {1}, {2}x{3}, fullscreen	डिस्प्ले {1}, {2}x{3}, पूर्ण स्क्रीन
+Did you even need to ask? Cue it.	पूछने की ज़रूरत थी? क्यू चलाओ।
+Hold, please. I'm being fabulous.	ज़रा रुकिए। अभी मेरा जलवा चल रहा है।
+dropped {1} cues, {2} in the list	{1} क्यू हटाए, सूची में {2}
+{1} subtitle track(s) in the file	फ़ाइल में {1} उपशीर्षक ट्रैक
+< > move the selected cue up / down	< > चुना हुआ cue ऊपर / नीचे ले जाएँ
+end of list, holding the last frame	सूची का अंत, आखिरी फ़्रेम पर रुका
+Don't count on it. Count on timecode.	इस पर भरोसा मत करो। टाइमकोड पर करो।
+All signs say GO. Even the exit signs.	सब संकेत कहते हैं: चलो। निकास के संकेत भी।
+D next display   F fullscreen / window	D अगला डिस्प्ले   F पूर्ण स्क्रीन / विंडो
+:displays and :audio list what there is	:displays और :audio उपलब्ध चीज़ें दिखाते हैं
+V output on / off (the sound carries on)	V आउटपुट चालू / बंद (ध्वनि चलती रहती है)
+keys live in this terminal  (? for help)	कुंजियाँ इस टर्मिनल में काम करती हैं  (? सहायता)
+Z shuffle: every cue once before a repeat	Z यादृच्छिक: दोहराने से पहले हर क्यू एक बार
+Tab completes paths after A, O, W, Shift+W	Tab A, O, W, Shift+W के बाद पथ पूरा करता है
+{ } one second back / on   [ ] ten seconds	{ } एक सेकंड पीछे / आगे   [ ] दस सेकंड
+My sources say no. My sources are everyone.	मेरे सूत्र कहते हैं नहीं। मेरे सूत्र सब लोग हैं।
+N play the picked cue next (again: unqueue)	N चुना हुआ cue अगला बजाएँ (दोबारा: कतार से हटाएँ)
+{1} subtitle track(s) in the file, J cycles	फ़ाइल में {1} उपशीर्षक ट्रैक, J बदलता है
+( ) slower / faster   M mute   # sound track	( ) धीमा / तेज़   M म्यूट   # ध्वनि ट्रैक
+E stop when this cue ends   C time left/gone	E यह cue खत्म होने पर रोकें   C शेष/बीता समय
+G crossfade between cues: off .5 1 2 seconds	G क्यू के बीच क्रॉसफ़ेडर: बंद .5 1 2 सेकंड
+J subtitles beside the file: cycle, then off	J फ़ाइल के साथ वाले उपशीर्षक: बदलें, फिर बंद
+Shift+L loop this cue   Shift+W watch folder	Shift+L यह cue लूप करें   Shift+W निगरानी फ़ोल्डर
+That's above my pay grade. Ask the director.	यह मेरे बस का नहीं। निर्देशक से पूछो।
+/ find a cue by name: ENTER takes it, Esc not	/ नाम से क्यू खोजें: ENTER चुनता है, Esc नहीं
+A add files   O open a list   W save the list	A फ़ाइलें जोड़ें   O सूची खोलें   W सूची सहेजें
+X X remove it   R rename it   T its still time	X X हटाएँ   R नाम बदलें   T स्थिर चित्र का समय
+L loop the list   H output bar   : command line	L सूची लूप करें   H आउटपुट पट्टी   : कमांड रेखा
+RUNNING ORDER  5/5                     ? closes	चल रहा क्रम  5/5                        ? बंद
+[ ] seek 10s   - + volume   S stop   B blackout	[ ] 10s आगे/पीछे   - + आवाज़   S रोकें   B काला
+:display 2   :audio <name>   pick by number/name	:display 2   :audio <नाम>   संख्या/नाम से चुनें
+A works in the terminal; drop files here instead	A टर्मिनल में चलता है; इसके बजाय फ़ाइलें यहाँ छोड़ें
+SPACE go/pause   ENTER take selected or typed no.	SPACE GO/विराम   ENTER चुना या लिखा नं. TAKE करें
+UP/DOWN pick   LEFT/RIGHT prev/next   0-9 cue no.	ऊपर/नीचे चुनें   बायाँ/दायाँ पिछला/अगला   0-9 क्यू नं.
+1 cue arrived in the watch folder, {1} in the list	निगरानी फ़ोल्डर में 1 क्यू आया, सूची में {1}
+EDITING THE LIST  2/5                  ? next page	सूची संपादन  2/5                         ? अगला पृष्ठ
+OUTPUT AND SOUND  3/5                  ? next page	आउटपुट और ध्वनि  3/5                     ? अगला पृष्ठ
+PLAYING A FILE  4/5                    ? next page	फ़ाइल चलाना  4/5                         ? अगला पृष्ठ
+{1} cues arrived in the watch folder, {2} in the list	निगरानी फ़ोल्डर में {1} क्यू आए, सूची में {2}
+ended after that cue, as asked: holding the last frame	कहे अनुसार उस क्यू के बाद समाप्त: अंतिम फ़्रेम पर रुका है
+that key opens a prompt: use the terminal Mini runs in	वह कुंजी एक प्रॉम्प्ट खोलती है: वह टर्मिनल लें जो Mini चलाता है
+The show must go on. Unfortunately for you, so must you.	शो चलता रहना चाहिए। तुम्हारी बदकिस्मती से, तुम्हें भी।
+no folder to watch yet: Shift+W in the terminal, or --watch	अभी कोई निगरानी फ़ोल्डर नहीं: टर्मिनल में Shift+W, या --watch
+The desk has GO while following. SYNC STOP to stop following.	अनुसरण के दौरान डेस्क के पास GO है। अनुसरण रोकने के लिए SYNC रोकें।
+nothing to play yet: drop files on the output window, or press A and type a path	अभी बजाने को कुछ नहीं: आउटपुट विंडो पर फ़ाइलें छोड़ें, या A दबाएँ और पथ लिखें
+Enter a non-negative number of seconds	सेकंड की गैर-ऋणात्मक संख्या दर्ज करें

@@ -6021,3 +6021,90 @@ Ugh. Ask again.	Ni. Novtok holi.
 Not on my stage.	Va lan mi lumkaea.
 Cut. Just... cut.	Rani. Rani... rani.
 Roll it, darling.	Seni, luma.
+P next sound device	P novtoko sonjana
+Yes. Try to keep up.	Nu. Zari, tu.
+opened {1}, {2} cues	{1} feso, {2} vekaku
+stopped watching {1}	miri {1} halo
+already the first cue	veka muno nu
+cue {1} off the queue	veka {1} bra penreta
+no cue {1} ({2} cues)	vaala veka {1} ({2} vekaku)
+output on display {1}	senadora lan vekjana {1}
+press Q again to quit	bati Q novtok go klui
+saved {1} cues to {2}	{1} vekaku guro go {2}
+off, port {1} is taken	vap, pora {1} vapono
+sound track {1} of {2}	sonkana {1} sov {2}
+Green light, superstar.	Verda luma, lumwia.
+nothing playable in {1}	vaala pel soni dora {1}
+Yes, and you're welcome.	Nu, ala go tu.
+status bar on the output	mirtirarana lan senadora
+stops when this cue ends	veka nakae rani, hali
+Strike it. Strike it all.	Klui. Klui ala.
+carries on after this cue	veka nakae rani, gursoni
+clock shows the time gone	tokajana veki toka muna
+clock shows the time left	tokajana veki toka halpen
+Q Q quit   Esc closes this	Q Q klui   Esc klui nakae
+watching {1} for new files	miri {1} sov novo grakaraku
+added 1 cue, {1} in the list	una veka lano, {1} dora reta
+crossfade {1} s between cues	lum kula {1} s vekaku halpen
+display {1}, {2}x{3}, window	vekjana {1}, {2}x{3}, fena
+this file has no sound track	grakara nakae: vaala sonkana
+no subtitles beside this file	vaala kisholaku ran grakara nakae
+A-B loop {1} - {2}  (K clears)	A-B novtoki {1} - {2}  (K vapi)
+Fade to black, and stay there.	Lum go nira, guri nakae.
+dropped 1 cue, {1} in the list	una veka valano, reta tali {1}
+ended after that cue, as asked	kluto novtok veka muna, tu holi
+A-B: A at {1}  (K again sets B)	A-B: A kae {1}  (K novtok lani B)
+Ask me after you've had coffee.	Peni kafa, novtok holi mi.
+K A-B loop: A, then B, then off	K novtoki A-B: A, novtok B, novtok vap
+Rehearse it and get back to me.	Munaveki, novtok holi mi.
+added {1} cues, {2} in the list	{1} vekaku lano, reta tali {2}
+, . one frame back / on (pauses)	, . una veka dopa / novtok (tokispeni)
+Signal's fuzzy. So is your plan.	Sena vamiro. Tu munagra vamiro novtok.
+display {1}, {2}x{3}, fullscreen	vekajana {1}, {2}x{3}, tamvekadeka
+Did you even need to ask? Cue it.	Tu holi? Va holi. Veki!
+Hold, please. I'm being fabulous.	Hali, tokispeni. Mi lumo.
+dropped {1} cues, {2} in the list	{1} vekaku valano, reta tali {2}
+{1} subtitle track(s) in the file	bufa tali {1} kisholakana(ku)
+< > move the selected cue up / down	< > tiriseti veka piko ala / dopnira
+end of list, holding the last frame	reta klutoka, hali veka kluto
+Don't count on it. Count on timecode.	Va tali sov nakae. Tali sov tokahola.
+All signs say GO. Even the exit signs.	Ala senaku holi PON. Dorsenaku ala.
+D next display   F fullscreen / window	D vekajana novtoko   F tamvekadeka / fena
+:displays and :audio list what there is	:displays, :audio veki ala
+V output on / off (the sound carries on)	V sena pon / vap (sona soni novtok)
+keys live in this terminal  (? for help)	bataku lumo jandora nakae  (? hupa)
+Z shuffle: every cue once before a repeat	Z ranava: ala veka unatok muna novtoka
+Tab completes paths after A, O, W, Shift+W	Tab tami doraku novtok A, O, W, Shift+W
+{ } one second back / on   [ ] ten seconds	{ } una kiskistoka dopa / novtok   [ ] 10 kiskistokaku
+My sources say no. My sources are everyone.	Mi munaku holi va. Mi munaku: ala.
+N play the picked cue next (again: unqueue)	N lumakori veka piko novtok (novtok: vapeni)
+{1} subtitle track(s) in the file, J cycles	bufa tali {1} kisholakana(ku), J novtoki
+( ) slower / faster   M mute   # sound track	( ) vazaro / zaro   M vasoni   # sonakana
+E stop when this cue ends   C time left/gone	E hali klutoka veka nakae   C toka guro/muna
+G crossfade between cues: off .5 1 2 seconds	G lum kula vekaku halpen: vap .5 1 2 kiskistokaku
+J subtitles beside the file: cycle, then off	J kisholaku bufa ran: novtoki, novtok vap
+Shift+L loop this cue   Shift+W watch folder	Shift+L novtoki veka nakae   Shift+W kara miro
+That's above my pay grade. Ask the director.	Kaea ala mi. Holi patwia.
+/ find a cue by name: ENTER takes it, Esc not	/ miri veka sov hola: ENTER tiri, Esc va
+A add files   O open a list   W save the list	A lani bufaku   O fesi reta   W guri reta
+X X remove it   R rename it   T its still time	X X valani   R seti hola   T halveka toka
+L loop the list   H output bar   : command line	L novtoki reta   H senadora tirarana   : korhola rana
+RUNNING ORDER  5/5                     ? closes	ZARO RANAKU  5/5                       ? klui
+[ ] seek 10s   - + volume   S stop   B blackout	[ ] tiriseti 10s   - + sona   S hali   B niratam
+:display 2   :audio <name>   pick by number/name	:display 2   :audio <hola>   piki go num/hola
+A works in the terminal; drop files here instead	A tiri dora jandora; lani bufaku nakae
+SPACE go/pause   ENTER take selected or typed no.	SPACE lumakori/tokispeni   ENTER seni pika alo grao num
+UP/DOWN pick   LEFT/RIGHT prev/next   0-9 cue no.	UP/DOWN piki   LEFT/RIGHT muna/novtoka   0-9 vekanuma
+1 cue arrived in the watch folder, {1} in the list	una veka tiro dora kara miro, {1} dora reta
+EDITING THE LIST  2/5                  ? next page	RETAGRASETA  2/5                       ? novtoka hupa
+OUTPUT AND SOUND  3/5                  ? next page	SENADORA KAE SONA  3/5                 ? novtoka hupa
+PLAYING A FILE  4/5                    ? next page	LUMAKORI BUFA  4/5                     ? novtoka hupa
+{1} cues arrived in the watch folder, {2} in the list	{1} vekaku tiro dora kara miro, {2} dora reta
+ended after that cue, as asked: holding the last frame	kluo novtok veka; tu piki: hali rano veka
+that key opens a prompt: use the terminal Mini runs in	se bata fesi holakara: pati jandora Mini tiri dora
+The show must go on. Unfortunately for you, so must you.	Vekarana tiri novtok. Ni sov tu: tu tiri novtok kae.
+no folder to watch yet: Shift+W in the terminal, or --watch	va kara miro nakaetoka: Shift+W dora jandora, alo --watch
+The desk has GO while following. SYNC STOP to stop following.	Dekapata guri GO kae novtoki. SYNC HALI go hali novtoki.
+nothing to play yet: drop files on the output window, or press A and type a path	vaala go lumakori nakaetoka: lani bufaku go senadorafena, alo bati A kae gra bufadora
+SCRUB THE PROGRAM	TIRI PROGRAM
+Enter a non-negative number of seconds	Grai numa sekundaku, 0 va maro

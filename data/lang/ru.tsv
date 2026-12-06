@@ -5998,3 +5998,99 @@ no sound devices	нет звуковых устройств
 Cut. Just... cut.	Срез. Просто... срез.
 Roll it, darling.	Мотор, дорогуша.
 moved down to {1}	перемещено вниз на {1}
+could not save {1}	не удалось сохранить {1}
+cue {1} plays next	cue {1} играет следующим
+cue {1} plays once	cue {1} играет один раз
+none, picture only	нет, только изображение
+P next sound device	P следующее звуковое устройство
+gremlin containment	сдерживание гремлинов
+nothing matches {1}	ничего не совпадает с {1}
+Yes. Try to keep up.	Да. Не отставай.
+already the last cue	это уже последний cue
+cannot open {1}: {2}	не удаётся открыть {1}: {2}
+nothing matches here	здесь ничего не совпадает
+opened {1}, {2} cues	открыто: {1}, {2} cue
+stopped watching {1}	наблюдение за {1} остановлено
+already the first cue	это уже первый cue
+cue {1} off the queue	cue {1}: убрано из очереди
+no cue {1} ({2} cues)	нет cue {1} ({2} cue)
+output on display {1}	выход на экране {1}
+press Q again to quit	нажмите Q ещё раз для выхода
+saved {1} cues to {2}	сохранено {1} cue в {2}
+off, port {1} is taken	выкл., порт {1} занят
+sound track {1} of {2}	звуковая дорожка {1} из {2}
+Green light, superstar.	Зелёный свет, суперзвезда.
+nothing playable in {1}	в {1} нечего воспроизвести
+Yes, and you're welcome.	Да, и не за что.
+status bar on the output	полоса состояния на выходе
+stops when this cue ends	останавливается в конце этого cue
+Strike it. Strike it all.	Убрать. Убрать всё.
+carries on after this cue	продолжается после этого cue
+clock shows the time gone	часы показывают прошедшее время
+clock shows the time left	часы показывают оставшееся время
+Q Q quit   Esc closes this	Q Q выход   Esc закрывает это
+watching {1} for new files	наблюдает за новыми файлами в {1}
+added 1 cue, {1} in the list	добавлен 1 cue, в списке {1}
+crossfade {1} s between cues	кроссфейд {1} с между cue
+display {1}, {2}x{3}, window	экран {1}, {2}x{3}, окно
+this file has no sound track	в этом файле нет звуковой дорожки
+no subtitles beside this file	рядом с этим файлом нет субтитров
+A-B loop {1} - {2}  (K clears)	цикл A-B {1} - {2}  (K сбрасывает)
+Fade to black, and stay there.	Затухание в чёрный, и остаёмся там.
+dropped 1 cue, {1} in the list	удалён 1 cue, в списке {1}
+ended after that cue, as asked	остановлено после этого cue, как просили
+A-B: A at {1}  (K again sets B)	A-B: A на {1}  (K ещё раз задаёт B)
+Ask me after you've had coffee.	Спроси меня после кофе.
+K A-B loop: A, then B, then off	K цикл A-B: A, затем B, затем выкл.
+Rehearse it and get back to me.	Отрепетируй и возвращайся.
+added {1} cues, {2} in the list	добавлено cue: {1}, в списке {2}
+cue {1} plays next ({2} queued)	cue {1} следующий (в очереди: {2})
+, . one frame back / on (pauses)	, . на кадр назад / вперёд (пауза)
+Signal's fuzzy. So is your plan.	Сигнал размыт. Как и твой план.
+display {1}, {2}x{3}, fullscreen	дисплей {1}, {2}x{3}, полный экран
+Did you even need to ask? Cue it.	Ты правда спрашиваешь? Запускай cue.
+Hold, please. I'm being fabulous.	Минутку, пожалуйста. Я блистаю.
+dropped {1} cues, {2} in the list	удалено cue: {1}, в списке {2}
+{1} subtitle track(s) in the file	дорожек субтитров в файле: {1}
+< > move the selected cue up / down	< > переместить выбранный cue вверх / вниз
+end of list, holding the last frame	конец списка, удержание последнего кадра
+Don't count on it. Count on timecode.	Не рассчитывай на это. Рассчитывай на таймкод.
+All signs say GO. Even the exit signs.	Все знаки говорят GO. Даже указатели выхода.
+D next display   F fullscreen / window	D следующий дисплей   F полный экран / окно
+:displays and :audio list what there is	:displays и :audio показывают, что есть
+V output on / off (the sound carries on)	V выход вкл. / выкл. (звук продолжается)
+keys live in this terminal  (? for help)	клавиши работают в этом терминале  (? справка)
+Z shuffle: every cue once before a repeat	Z случайно: каждый cue по разу до повтора
+Tab completes paths after A, O, W, Shift+W	Tab дополняет пути после A, O, W, Shift+W
+{ } one second back / on   [ ] ten seconds	{ } секунда назад / вперёд   [ ] десять секунд
+My sources say no. My sources are everyone.	Мои источники говорят нет. Мои источники — все.
+N play the picked cue next (again: unqueue)	N поставить cue следующим (ещё раз: отменить)
+{1} subtitle track(s) in the file, J cycles	дорожек субтитров в файле: {1}, J переключает
+( ) slower / faster   M mute   # sound track	( ) медленнее / быстрее   M без звука   # звуковая дорожка
+E stop when this cue ends   C time left/gone	E стоп после этого cue   C время осталось/прошло
+G crossfade between cues: off .5 1 2 seconds	G кроссфейд между cue: выкл .5 1 2 секунды
+J subtitles beside the file: cycle, then off	J субтитры рядом с файлом: перебор, затем выкл
+Shift+L loop this cue   Shift+W watch folder	Shift+L цикл этого cue   Shift+W наблюдаемая папка
+That's above my pay grade. Ask the director.	Это не мой уровень. Спроси режиссёра.
+/ find a cue by name: ENTER takes it, Esc not	/ поиск cue по имени: ENTER выбирает, Esc отмена
+A add files   O open a list   W save the list	A добавить файлы   O открыть список   W сохранить список
+X X remove it   R rename it   T its still time	X X удалить   R переименовать   T время стоп-кадра
+L loop the list   H output bar   : command line	L цикл списка   H полоса выхода   : командная строка
+RUNNING ORDER  5/5                     ? closes	ПОРЯДОК ПОКАЗА  5/5                    ? закрыть
+[ ] seek 10s   - + volume   S stop   B blackout	[ ] перемотка 10 с   - + громкость   S стоп   B чёрное
+:display 2   :audio <name>   pick by number/name	:display 2   :audio <имя>   выбрать по номеру/имени
+A works in the terminal; drop files here instead	A работает в терминале; здесь перетащите файлы
+SPACE go/pause   ENTER take selected or typed no.	SPACE go/пауза   ENTER take выбранного или введённого №
+UP/DOWN pick   LEFT/RIGHT prev/next   0-9 cue no.	ВВЕРХ/ВНИЗ выбрать   СЛЕВА/СПРАВА пред./след.   0-9 № cue
+1 cue arrived in the watch folder, {1} in the list	1 cue поступил в наблюдаемую папку, {1} в списке
+EDITING THE LIST  2/5                  ? next page	РЕДАКТИРОВАНИЕ СПИСКА  2/5             ? след. страница
+OUTPUT AND SOUND  3/5                  ? next page	ВЫХОД И ЗВУК  3/5                      ? след. страница
+PLAYING A FILE  4/5                    ? next page	ВОСПРОИЗВЕДЕНИЕ ФАЙЛА  4/5             ? след. страница
+{1} cues arrived in the watch folder, {2} in the list	В наблюдаемую папку поступило cue: {1}, в списке: {2}
+ended after that cue, as asked: holding the last frame	завершено после этого кью, как просили: держу последний кадр
+that key opens a prompt: use the terminal Mini runs in	эта клавиша открывает запрос: используйте терминал, где запущен Mini
+The show must go on. Unfortunately for you, so must you.	Шоу должно продолжаться. К сожалению для тебя, ты тоже.
+no folder to watch yet: Shift+W in the terminal, or --watch	папка для наблюдения не задана: Shift+W в терминале или --watch
+The desk has GO while following. SYNC STOP to stop following.	Во время следования GO у пульта. SYNC СТОП, чтобы прекратить следование.
+nothing to play yet: drop files on the output window, or press A and type a path	пока нечего играть: перетащите файлы в окно выхода или нажмите A и введите путь
+Enter a non-negative number of seconds	Введите неотрицательное число секунд

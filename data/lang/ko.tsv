@@ -6008,3 +6008,89 @@ Ugh. Ask again.	으. 다시 물어봐.
 Not on my stage.	내 무대에선 안 돼.
 Cut. Just... cut.	컷. 그냥... 컷.
 Roll it, darling.	돌려, 자기야.
+P next sound device	P 다음 사운드 장치
+Yes. Try to keep up.	예. 잘 따라오세요.
+opened {1}, {2} cues	{1} 열림, 큐 {2}개
+stopped watching {1}	{1} 감시 중지
+already the first cue	이미 첫 번째 큐입니다
+cue {1} off the queue	큐 {1} 대기열에서 빠짐
+no cue {1} ({2} cues)	큐 {1} 없음 (큐 {2}개)
+output on display {1}	디스플레이 {1}에 출력
+press Q again to quit	종료하려면 Q를 다시 누르세요
+saved {1} cues to {2}	큐 {1}개를 {2}에 저장함
+off, port {1} is taken	꺼짐, 포트 {1} 사용 중
+sound track {1} of {2}	사운드 트랙 {1}/{2}
+Green light, superstar.	초록불이에요, 슈퍼스타.
+nothing playable in {1}	{1}에 재생할 항목 없음
+Yes, and you're welcome.	예, 천만에요.
+status bar on the output	출력 위 상태 막대
+stops when this cue ends	이 큐가 끝나면 정지
+Strike it. Strike it all.	치워. 전부 치워.
+carries on after this cue	이 큐 다음에도 계속
+clock shows the time gone	클록이 경과 시간 표시
+clock shows the time left	클록이 남은 시간 표시
+Q Q quit   Esc closes this	Q Q 종료   Esc 닫기
+watching {1} for new files	{1}에서 새 파일 감시 중
+added 1 cue, {1} in the list	큐 1개 추가, 목록에 {1}개
+crossfade {1} s between cues	큐 사이 크로스페이드 {1} s
+display {1}, {2}x{3}, window	디스플레이 {1}, {2}x{3}, 창
+this file has no sound track	이 파일에는 사운드 트랙 없음
+no subtitles beside this file	이 파일 옆에 자막 없음
+A-B loop {1} - {2}  (K clears)	A-B 루프 {1} - {2}  (K 해제)
+Fade to black, and stay there.	검정으로 페이드, 그대로 유지.
+dropped 1 cue, {1} in the list	큐 1개 삭제됨, 목록에 {1}개
+ended after that cue, as asked	요청대로 그 큐 후 종료됨
+A-B: A at {1}  (K again sets B)	A-B: A = {1}  (K 다시 누르면 B 설정)
+Ask me after you've had coffee.	커피 마신 다음에 물어봐.
+K A-B loop: A, then B, then off	K A-B 반복: A, 다음 B, 다음 꺼짐
+Rehearse it and get back to me.	리허설하고 다시 와.
+added {1} cues, {2} in the list	큐 {1}개 추가됨, 목록에 {2}개
+, . one frame back / on (pauses)	, . 한 프레임 뒤로 / 앞으로 (일시정지)
+Signal's fuzzy. So is your plan.	신호가 흐릿해. 네 계획도 그래.
+display {1}, {2}x{3}, fullscreen	디스플레이 {1}, {2}x{3}, 전체 화면
+Did you even need to ask? Cue it.	물어볼 필요나 있었어? 그냥 큐 가.
+Hold, please. I'm being fabulous.	잠깐만요. 지금 빛나는 중이에요.
+dropped {1} cues, {2} in the list	큐 {1}개 삭제됨, 목록에 {2}개
+{1} subtitle track(s) in the file	파일에 자막 트랙 {1}개
+< > move the selected cue up / down	< > 선택한 큐를 위로 / 아래로 이동
+end of list, holding the last frame	목록 끝, 마지막 프레임 유지
+Don't count on it. Count on timecode.	기대하지 마. 타임코드를 믿어.
+All signs say GO. Even the exit signs.	모든 신호가 GO래. 비상구 표시까지.
+D next display   F fullscreen / window	D 다음 디스플레이   F 전체 화면 / 창
+:displays and :audio list what there is	:displays 및 :audio로 있는 것을 표시
+V output on / off (the sound carries on)	V 출력 켜기 / 끄기 (소리는 계속)
+keys live in this terminal  (? for help)	이 터미널에서 키 사용  (? 도움말)
+Z shuffle: every cue once before a repeat	Z 무작위: 반복 전에 모든 큐 한 번씩
+Tab completes paths after A, O, W, Shift+W	Tab: A, O, W, Shift+W 뒤 경로 자동 완성
+{ } one second back / on   [ ] ten seconds	{ } 1초 뒤로 / 앞으로   [ ] 10초
+My sources say no. My sources are everyone.	내 소식통은 아니래. 내 소식통은 모든 사람이야.
+N play the picked cue next (again: unqueue)	N 선택한 큐를 다음에 재생 (다시: 대기 해제)
+{1} subtitle track(s) in the file, J cycles	파일에 자막 트랙 {1}개, J 순환
+( ) slower / faster   M mute   # sound track	( ) 느리게 / 빠르게   M 음소거   # 사운드 트랙
+E stop when this cue ends   C time left/gone	E 이 큐가 끝나면 정지   C 남은/지난 시간
+G crossfade between cues: off .5 1 2 seconds	G 큐 사이 크로스페이드: 꺼짐 .5 1 2초
+J subtitles beside the file: cycle, then off	J 파일 옆 자막: 순환 후 꺼짐
+Shift+L loop this cue   Shift+W watch folder	Shift+L 이 큐 반복   Shift+W 감시 폴더
+That's above my pay grade. Ask the director.	내 직급으론 무리야. 연출에게 물어봐.
+/ find a cue by name: ENTER takes it, Esc not	/ 이름으로 큐 찾기: ENTER 선택, Esc 취소
+A add files   O open a list   W save the list	A 파일 추가   O 목록 열기   W 목록 저장
+X X remove it   R rename it   T its still time	X X 삭제   R 이름 바꾸기   T 정지 화면 시간
+L loop the list   H output bar   : command line	L 목록 반복   H 출력 막대   : 명령줄
+RUNNING ORDER  5/5                     ? closes	진행 순서  5/5                         ? 닫기
+[ ] seek 10s   - + volume   S stop   B blackout	[ ] 10s 탐색   - + 볼륨   S 정지   B 블랙
+:display 2   :audio <name>   pick by number/name	:display 2   :audio <이름>   번호/이름으로 선택
+A works in the terminal; drop files here instead	A는 터미널에서 동작합니다. 대신 파일을 여기에 끌어다 놓으세요
+SPACE go/pause   ENTER take selected or typed no.	SPACE 진행/일시 정지   ENTER 선택한 큐 또는 입력한 번호 TAKE
+UP/DOWN pick   LEFT/RIGHT prev/next   0-9 cue no.	UP/DOWN 선택   LEFT/RIGHT 이전/다음   0-9 큐 번호
+1 cue arrived in the watch folder, {1} in the list	감시 폴더에 큐 1개 도착, 목록에 큐 {1}개
+EDITING THE LIST  2/5                  ? next page	목록 편집  2/5                         ? 다음 페이지
+OUTPUT AND SOUND  3/5                  ? next page	출력과 사운드  3/5                     ? 다음 페이지
+PLAYING A FILE  4/5                    ? next page	파일 재생  4/5                         ? 다음 페이지
+{1} cues arrived in the watch folder, {2} in the list	감시 폴더에 큐 {1}개 도착, 목록에 큐 {2}개
+ended after that cue, as asked: holding the last frame	요청대로 그 큐 다음에 종료됨: 마지막 프레임 유지 중
+that key opens a prompt: use the terminal Mini runs in	그 키는 입력창을 엽니다: Mini가 실행 중인 터미널을 쓰세요
+The show must go on. Unfortunately for you, so must you.	쇼는 계속되어야 해. 안타깝게도 너도 마찬가지야.
+no folder to watch yet: Shift+W in the terminal, or --watch	아직 감시 폴더 없음: 터미널에서 Shift+W 또는 --watch
+The desk has GO while following. SYNC STOP to stop following.	따르는 중에는 데스크가 GO를 가집니다. 따르기를 멈추려면 SYNC 정지.
+nothing to play yet: drop files on the output window, or press A and type a path	아직 재생할 것 없음: 출력 창에 파일을 끌어다 놓거나, A를 누르고 경로를 입력하세요
+Enter a non-negative number of seconds	0 이상의 초 단위 숫자 입력

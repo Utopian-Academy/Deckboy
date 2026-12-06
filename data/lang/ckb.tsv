@@ -6037,3 +6037,58 @@ no subtitles beside this file	هیچ ژێرنووسێک لە تەنیشت ئەم
 A-B loop {1} - {2}  (K clears)	دووبارەی A-B {1} - {2}  (K پاکی دەکاتەوە)
 Fade to black, and stay there.	کاڵبوونەوە بۆ ڕەش، و لەوێ بمێنەوە.
 dropped 1 cue, {1} in the list	1 cue لابرا، {1} لە لیستدا
+ended after that cue, as asked	دوای ئەو cue کۆتایی هات، وەک داواکرا
+A-B: A at {1}  (K again sets B)	A-B: A لە {1}  (K دووبارە B دادەنێت)
+Ask me after you've had coffee.	دوای ئەوەی قاوەت خواردەوە پرسیارم لێ بکە.
+K A-B loop: A, then B, then off	K دووبارەی A-B: A، پاشان B، پاشان کوژاوە
+Rehearse it and get back to me.	ڕاهێنانی لەسەر بکە و پاشان وەرەوە لام.
+added {1} cues, {2} in the list	{1} cue زیادکرا، {2} لە لیستدا
+, . one frame back / on (pauses)	, . یەک چوارچێوە بۆ دواوە / پێشەوە (ڕادەگرێت)
+Signal's fuzzy. So is your plan.	سیگناڵ ناڕوونە. پلانەکەشت هەروا.
+display {1}, {2}x{3}, fullscreen	شاشەی {1}، {2}x{3}، پڕشاشە
+Did you even need to ask? Cue it.	پێویست بوو بپرسیت؟ cue ەکە لێبدە.
+Hold, please. I'm being fabulous.	تکایە چاوەڕێ بە. خەریکی درەوشانەوەم.
+dropped {1} cues, {2} in the list	{1} cue لابرا، {2} لە لیستدا
+{1} subtitle track(s) in the file	{1} تراکی ژێرنووس لە فایلەکەدا
+< > move the selected cue up / down	< > cue ی هەڵبژێردراو بۆ سەرەوە / خوارەوە
+end of list, holding the last frame	کۆتایی لیست، دوایین چوارچێوە ڕادەگیرێت
+Don't count on it. Count on timecode.	پشتی پێ مەبەستە. پشت بە کۆدی کات ببەستە.
+All signs say GO. Even the exit signs.	هەموو نیشانەکان دەڵێن بڕۆ. تەنانەت تابلۆکانی دەرچەش.
+D next display   F fullscreen / window	D شاشەی دواتر   F پڕشاشە / پەنجەرە
+:displays and :audio list what there is	:displays و :audio ئەوەی هەیە پیشان دەدەن
+V output on / off (the sound carries on)	V دەرچوون هەڵکراو / کوژاوە (دەنگ بەردەوام دەبێت)
+keys live in this terminal  (? for help)	کلیلەکان لەم تێرمیناڵەدا کار دەکەن  (? بۆ یارمەتی)
+Z shuffle: every cue once before a repeat	Z تێکەڵکردن: هەر cue یەک جار پێش دووبارەبوونەوە
+Tab completes paths after A, O, W, Shift+W	Tab ڕێڕەوەکان تەواو دەکات دوای A، O، W، Shift+W
+{ } one second back / on   [ ] ten seconds	{ } یەک چرکە بۆ دواوە / پێشەوە   [ ] دە چرکە
+My sources say no. My sources are everyone.	سەرچاوەکانم دەڵێن نەخێر. سەرچاوەکانم هەمووانن.
+N play the picked cue next (again: unqueue)	N cue ی هەڵبژێردراو دواتر لێبدە (دووبارە: لابردن لە ڕیز)
+{1} subtitle track(s) in the file, J cycles	{1} تراکی ژێرنووس لە فایلەکەدا، J دەگۆڕێت
+( ) slower / faster   M mute   # sound track	( ) هێواشتر / خێراتر   M بێدەنگ   # تراکی دەنگ
+E stop when this cue ends   C time left/gone	E وەستاندن کاتێک ئەم cue تەواو دەبێت   C کاتی ماوە/ڕۆیشتوو
+G crossfade between cues: off .5 1 2 seconds	G کاڵبوونەوەی تێکەڵ لە نێوان cue کاندا: کوژاوە .5 1 2 چرکە
+J subtitles beside the file: cycle, then off	J ژێرنووسەکانی تەنیشت فایل: گۆڕین، پاشان کوژاوە
+Shift+L loop this cue   Shift+W watch folder	Shift+L دووبارەی ئەم cue   Shift+W فۆڵدەری چاودێری
+That's above my pay grade. Ask the director.	ئەوە لە سەرووی پلەی مووچەمەوەیە. لە دەرهێنەر بپرسە.
+/ find a cue by name: ENTER takes it, Esc not	/ گەڕان بۆ cue بە ناو: ENTER وەریدەگرێت، Esc نا
+A add files   O open a list   W save the list	A زیادکردنی فایل   O کردنەوەی لیست   W پاشەکەوتکردنی لیست
+X X remove it   R rename it   T its still time	X X لابردنی   R ناوگۆڕین   T کاتی وێنەی جێگیر
+L loop the list   H output bar   : command line	L دووبارەی لیست   H شریتی دەرچوون   : هێڵی فەرمان
+RUNNING ORDER  5/5                     ? closes	ڕیزبەندی نمایش  5/5                    ? دادەخات
+[ ] seek 10s   - + volume   S stop   B blackout	[ ] بازدان 10s   - + دەنگ   S وەستاندن   B ڕەشکردنەوە
+:display 2   :audio <name>   pick by number/name	:display 2   :audio <ناو>   هەڵبژاردن بە ژمارە/ناو
+A works in the terminal; drop files here instead	A لە تێرمیناڵدا کار دەکات؛ لە جیاتی ئەوە فایلەکان لێرە دابنێ
+SPACE go/pause   ENTER take selected or typed no.	SPACE GO/ڕاگرتن   ENTER take ی هەڵبژێردراو یان ژمارەی نووسراو
+UP/DOWN pick   LEFT/RIGHT prev/next   0-9 cue no.	سەرەوە/خوارەوە هەڵبژاردن   چەپ/ڕاست پێشوو/دواتر   0-9 ژمارەی cue
+1 cue arrived in the watch folder, {1} in the list	1 cue گەیشتە فۆڵدەری چاودێری، {1} لە لیستدا
+EDITING THE LIST  2/5                  ? next page	دەستکاریکردنی لیست  2/5                ? پەڕەی دواتر
+OUTPUT AND SOUND  3/5                  ? next page	دەرچوون و دەنگ  3/5                    ? پەڕەی دواتر
+PLAYING A FILE  4/5                    ? next page	لێدانی فایلێک  4/5                     ? پەڕەی دواتر
+{1} cues arrived in the watch folder, {2} in the list	{1} cue گەیشتنە فۆڵدەری چاودێری، {2} لە لیستدا
+ended after that cue, as asked: holding the last frame	دوای ئەو cue یە کۆتایی هات، وەک داوا کرابوو: دوایین چوارچێوە ڕادەگرێت
+that key opens a prompt: use the terminal Mini runs in	ئەو کلیلە پرسیارێک دەکاتەوە: ئەو تێرمیناڵە بەکاربهێنە کە Mini تێیدا کار دەکات
+The show must go on. Unfortunately for you, so must you.	نمایشەکە دەبێت بەردەوام بێت. بەداخەوە بۆ تۆ، تۆش دەبێت.
+no folder to watch yet: Shift+W in the terminal, or --watch	هێشتا فۆڵدەری چاودێری نییە: Shift+W لە تێرمیناڵدا، یان --watch
+The desk has GO while following. SYNC STOP to stop following.	مێز لەکاتی شوێنکەوتندا GO ی لایە. SYNC وەستاندن بۆ وەستاندنی شوێنکەوتن.
+nothing to play yet: drop files on the output window, or press A and type a path	هێشتا هیچ بۆ لێدان نییە: فایلەکان بخە سەر پەنجەرەی دەرچوون، یان A دابگرە و ڕێڕەوێک بنووسە
+Enter a non-negative number of seconds	ژمارەیەک چرکە بنووسە، 0 یان زیاتر

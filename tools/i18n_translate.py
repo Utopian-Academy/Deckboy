@@ -68,7 +68,8 @@ KEY_NAMES = ["Enter", "Space", "Esc", "Tab", "Ctrl", "Shift", "Alt", "Cmd", "Del
              "PgUp", "PgDn", "Home", "End", "Backspace"] + [f"F{i}" for i in range(1, 13)]
 # Lines where "Enter" is the verb (type in), not the key: no rule can tell
 # "Enter media path" from "Enter takes a cue live", so they are listed.
-ENTER_AS_A_WORD = {"Enter media path or browser:/window:/camera:/syphon: source"}
+ENTER_AS_A_WORD = {"Enter media path or browser:/window:/camera:/syphon: source",
+                   "Enter a non-negative number of seconds"}
 PLACEHOLDER = re.compile(r"\{(?:n|[1-9])\}|%[-0-9.]*[sdfxu]")
 
 RULES = """You translate the interface of Deckboy, a cue deck for live events (video

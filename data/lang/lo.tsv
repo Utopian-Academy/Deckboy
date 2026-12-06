@@ -5990,3 +5990,89 @@ Ugh. Ask again.	ໂອ້ຍ. ຖາມໃໝ່.
 Not on my stage.	ບໍ່ໄດ້ຢູ່ເວທີຂອງຂ້ອຍ.
 Cut. Just... cut.	ຕັດ. ແຄ່... ຕັດ.
 Roll it, darling.	ແລ່ນເລີຍ, ທີ່ຮັກ.
+P next sound device	P ອຸປະກອນສຽງຖັດໄປ
+Yes. Try to keep up.	ແມ່ນ. ພະຍາຍາມຕາມໃຫ້ທັນ.
+opened {1}, {2} cues	ເປີດ {1} ແລ້ວ, {2} cue
+stopped watching {1}	ເລີກເຝົ້າເບິ່ງ {1} ແລ້ວ
+already the first cue	ເປັນ cue ທຳອິດແລ້ວ
+cue {1} off the queue	cue {1} ອອກຈາກແຖວລໍຖ້າແລ້ວ
+no cue {1} ({2} cues)	ບໍ່ມີ cue {1} ({2} cue)
+output on display {1}	OUTPUT ເທິງຈໍ {1}
+press Q again to quit	ກົດ Q ອີກເທື່ອໜຶ່ງເພື່ອອອກ
+saved {1} cues to {2}	ບັນທຶກ {1} cue ໄປ {2} ແລ້ວ
+off, port {1} is taken	ປິດ, ພອດ {1} ຖືກໃຊ້ຢູ່
+sound track {1} of {2}	ແທຣັກສຽງ {1} ຈາກ {2}
+Green light, superstar.	ໄຟຂຽວແລ້ວ, ຊຸບເປີສະຕາ.
+nothing playable in {1}	ບໍ່ມີຫຍັງຫຼິ້ນໄດ້ໃນ {1}
+Yes, and you're welcome.	ແມ່ນ, ແລະບໍ່ເປັນຫຍັງ.
+status bar on the output	ແຖບສະຖານະເທິງ OUTPUT
+stops when this cue ends	ຢຸດເມື່ອ cue ນີ້ຈົບ
+Strike it. Strike it all.	ເກັບມັນ. ເກັບທັງໝົດ.
+carries on after this cue	ສືບຕໍ່ຫຼັງ cue ນີ້
+clock shows the time gone	ໂມງສະແດງເວລາທີ່ຜ່ານໄປ
+clock shows the time left	ໂມງສະແດງເວລາທີ່ເຫຼືອ
+Q Q quit   Esc closes this	Q Q ອອກ   Esc ປິດອັນນີ້
+watching {1} for new files	ກຳລັງເຝົ້າເບິ່ງ {1} ຫາໄຟລ໌ໃໝ່
+added 1 cue, {1} in the list	ເພີ່ມ 1 cue, {1} ໃນລາຍການ
+crossfade {1} s between cues	ຂ້າມຄ່ອຍໆ {1} s ລະຫວ່າງ cue
+display {1}, {2}x{3}, window	ຈໍ {1}, {2}x{3}, ໜ້າຕ່າງ
+this file has no sound track	ໄຟລ໌ນີ້ບໍ່ມີແທຣັກສຽງ
+no subtitles beside this file	ບໍ່ມີຄຳບັນຍາຍຂ້າງໄຟລ໌ນີ້
+A-B loop {1} - {2}  (K clears)	ວົນ A-B {1} - {2}  (K ລຶບ)
+Fade to black, and stay there.	ຄ່ອຍໆເປັນດຳ, ແລະຢູ່ແບບນັ້ນ.
+dropped 1 cue, {1} in the list	ລຶບ 1 cue ແລ້ວ, ເຫຼືອ {1} ໃນລາຍການ
+ended after that cue, as asked	ຈົບຫຼັງ cue ນັ້ນ ຕາມທີ່ຂໍ
+A-B: A at {1}  (K again sets B)	A-B: A ທີ່ {1}  (ກົດ K ອີກເພື່ອຕັ້ງ B)
+Ask me after you've had coffee.	ຖາມຂ້ອຍຫຼັງກິນກາເຟແລ້ວ.
+K A-B loop: A, then B, then off	K ວົນ A-B: A, ແລ້ວ B, ແລ້ວປິດ
+Rehearse it and get back to me.	ໄປຊ້ອມກ່ອນ ແລ້ວຄ່ອຍມາບອກ.
+added {1} cues, {2} in the list	ເພີ່ມ {1} cue ແລ້ວ, {2} ໃນລາຍການ
+, . one frame back / on (pauses)	, . ຖອຍ / ໜ້າ ໜຶ່ງພາບ (ຢຸດຊົ່ວຄາວ)
+Signal's fuzzy. So is your plan.	ສັນຍານມົວ. ແຜນເຈົ້າກໍຄືກັນ.
+display {1}, {2}x{3}, fullscreen	ຈໍ {1}, {2}x{3}, ເຕັມຈໍ
+Did you even need to ask? Cue it.	ຕ້ອງຖາມອີກບໍ? cue ເລີຍ.
+Hold, please. I'm being fabulous.	ລໍຖ້າແດ່. ຂ້ອຍກຳລັງງາມຢູ່.
+dropped {1} cues, {2} in the list	ລຶບ {1} cue ແລ້ວ, ເຫຼືອ {2} ໃນລາຍການ
+{1} subtitle track(s) in the file	{1} ແທຣັກຄຳບັນຍາຍໃນໄຟລ໌
+< > move the selected cue up / down	< > ເຄື່ອນ cue ທີ່ເລືອກ ຂຶ້ນ / ລົງ
+end of list, holding the last frame	ສຸດລາຍການ, ຄ້າງພາບສຸດທ້າຍ
+Don't count on it. Count on timecode.	ຢ່າຫວັງ. ຫວັງໃສ່ລະຫັດເວລາ.
+All signs say GO. Even the exit signs.	ທຸກປ້າຍບອກ GO. ແມ່ນແຕ່ປ້າຍທາງອອກ.
+D next display   F fullscreen / window	D ຈໍຖັດໄປ   F ເຕັມຈໍ / ໜ້າຕ່າງ
+:displays and :audio list what there is	:displays ແລະ :audio ສະແດງສິ່ງທີ່ມີ
+V output on / off (the sound carries on)	V OUTPUT ເປີດ / ປິດ (ສຽງຍັງດັງຕໍ່)
+keys live in this terminal  (? for help)	ປຸ່ມໃຊ້ໄດ້ໃນ terminal ນີ້  (? ຊ່ວຍເຫຼືອ)
+Z shuffle: every cue once before a repeat	Z ສັບລຳດັບ: ທຸກ cue ຄັ້ງດຽວກ່ອນຊ້ຳ
+Tab completes paths after A, O, W, Shift+W	Tab ເຕີມເສັ້ນທາງຫຼັງ A, O, W, Shift+W
+{ } one second back / on   [ ] ten seconds	{ } ຖອຍ / ໜ້າ ໜຶ່ງວິນາທີ   [ ] ສິບວິນາທີ
+My sources say no. My sources are everyone.	ແຫຼ່ງຂ່າວຂ້ອຍວ່າບໍ່. ແຫຼ່ງຂ່າວຂ້ອຍແມ່ນທຸກຄົນ.
+N play the picked cue next (again: unqueue)	N ຫຼິ້ນ cue ທີ່ເລືອກຖັດໄປ (ອີກເທື່ອ: ຖອນຄິວ)
+{1} subtitle track(s) in the file, J cycles	{1} ແທຣັກຄຳບັນຍາຍໃນໄຟລ໌, J ສະຫຼັບ
+( ) slower / faster   M mute   # sound track	( ) ຊ້າລົງ / ໄວຂຶ້ນ   M ປິດສຽງ   # ແທຣັກສຽງ
+E stop when this cue ends   C time left/gone	E ຢຸດເມື່ອ cue ນີ້ຈົບ   C ເວລາເຫຼືອ/ຜ່ານ
+G crossfade between cues: off .5 1 2 seconds	G ຂ້າມຄ່ອຍໆ ລະຫວ່າງ CUE: ປິດ .5 1 2 ວິນາທີ
+J subtitles beside the file: cycle, then off	J ຄຳບັນຍາຍຂ້າງໄຟລ໌: ສະຫຼັບ, ແລ້ວປິດ
+Shift+L loop this cue   Shift+W watch folder	Shift+L ວົນ cue ນີ້   Shift+W ໂຟນເດີເຝົ້າເບິ່ງ
+That's above my pay grade. Ask the director.	ເກີນໜ້າທີ່ຂ້ອຍ. ຖາມຜູ້ກຳກັບ.
+/ find a cue by name: ENTER takes it, Esc not	/ ຊອກ cue ຕາມຊື່: ENTER ເອົາ, Esc ບໍ່
+A add files   O open a list   W save the list	A ເພີ່ມໄຟລ໌   O ເປີດລາຍການ   W ບັນທຶກລາຍການ
+X X remove it   R rename it   T its still time	X X ລຶບ   R ປ່ຽນຊື່   T ເວລາຮູບນິ່ງ
+L loop the list   H output bar   : command line	L ວົນລາຍການ   H ແຖບ OUTPUT   : ແຖວຄຳສັ່ງ
+RUNNING ORDER  5/5                     ? closes	ລຳດັບການສະແດງ  5/5                      ? ປິດ
+[ ] seek 10s   - + volume   S stop   B blackout	[ ] ເລື່ອນ 10s   - + ສຽງ   S ຢຸດ   B ມືດ
+:display 2   :audio <name>   pick by number/name	:display 2   :audio <ຊື່>   ເລືອກຕາມເລກ/ຊື່
+A works in the terminal; drop files here instead	A ໃຊ້ໄດ້ໃນ terminal; ໃຫ້ລາກໄຟລ໌ມາວາງບ່ອນນີ້ແທນ
+SPACE go/pause   ENTER take selected or typed no.	SPACE ໄປ/ພັກ   ENTER TAKE ທີ່ເລືອກ ຫຼື ເລກທີ່ພິມ
+UP/DOWN pick   LEFT/RIGHT prev/next   0-9 cue no.	UP/DOWN ເລືອກ   LEFT/RIGHT ກ່ອນ/ຖັດໄປ   0-9 ເລກ cue
+1 cue arrived in the watch folder, {1} in the list	1 cue ມາຮອດໂຟນເດີເຝົ້າເບິ່ງ, {1} ໃນລາຍການ
+EDITING THE LIST  2/5                  ? next page	ແກ້ໄຂລາຍການ  2/5                        ? ໜ້າຖັດໄປ
+OUTPUT AND SOUND  3/5                  ? next page	OUTPUT ແລະ ສຽງ  3/5                    ? ໜ້າຖັດໄປ
+PLAYING A FILE  4/5                    ? next page	ຫຼິ້ນໄຟລ໌  4/5                             ? ໜ້າຖັດໄປ
+{1} cues arrived in the watch folder, {2} in the list	{1} cue ມາຮອດໂຟນເດີເຝົ້າເບິ່ງ, {2} ໃນລາຍການ
+ended after that cue, as asked: holding the last frame	ຈົບແລ້ວຫຼັງຄິວນັ້ນ ຕາມທີ່ຂໍ: ຄ້າງພາບສຸດທ້າຍໄວ້
+that key opens a prompt: use the terminal Mini runs in	ປຸ່ມນັ້ນເປີດຊ່ອງປ້ອນ: ໃຊ້ terminal ທີ່ Mini ແລ່ນຢູ່
+The show must go on. Unfortunately for you, so must you.	ໂຊຕ້ອງດຳເນີນຕໍ່ໄປ. ໂຊກບໍ່ດີສຳລັບເຈົ້າ, ເຈົ້າກໍຕ້ອງໄປຕໍ່ຄືກັນ.
+no folder to watch yet: Shift+W in the terminal, or --watch	ຍັງບໍ່ມີໂຟນເດີເຝົ້າເບິ່ງ: Shift+W ໃນ terminal, ຫຼື --watch
+The desk has GO while following. SYNC STOP to stop following.	ໂຕະຖື GO ຂະນະກຳລັງຕາມ. SYNC ຢຸດ ເພື່ອເຊົາຕາມ.
+nothing to play yet: drop files on the output window, or press A and type a path	ຍັງບໍ່ມີຫຍັງໃຫ້ຫຼິ້ນ: ລາກໄຟລ໌ມາວາງເທິງໜ້າຕ່າງ output, ຫຼື ກົດ A ແລ້ວພິມເສັ້ນທາງ
+Enter a non-negative number of seconds	ໃສ່ຈຳນວນວິນາທີ, 0 ຂຶ້ນໄປ

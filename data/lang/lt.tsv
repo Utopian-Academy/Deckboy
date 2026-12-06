@@ -5102,3 +5102,89 @@ Ugh. Ask again.	Ech. Klausk dar kartą.
 Not on my stage.	Ne mano scenoje.
 Cut. Just... cut.	Kirpti. Tik... kirpti.
 Roll it, darling.	Paleisk, širdele.
+P next sound device	P kitas garso įrenginys
+Yes. Try to keep up.	Taip. Stenkis neatsilikti.
+opened {1}, {2} cues	atidaryta {1}, ženklų: {2}
+stopped watching {1}	{1} nebestebima
+already the first cue	tai jau pirmas ženklas
+cue {1} off the queue	ženklas {1} pašalintas iš eilės
+no cue {1} ({2} cues)	nėra ženklo {1} (ženklų: {2})
+output on display {1}	išvestis ekrane {1}
+press Q again to quit	dar kartą paspauskite Q, kad išeitumėte
+saved {1} cues to {2}	ženklų išsaugota į {2}: {1}
+off, port {1} is taken	išj., prievadas {1} užimtas
+sound track {1} of {2}	garso takelis {1} iš {2}
+Green light, superstar.	Žalia šviesa, superžvaigžde.
+nothing playable in {1}	{1} nėra ką groti
+Yes, and you're welcome.	Taip, ir prašom.
+status bar on the output	būsenos juosta išvestyje
+stops when this cue ends	sustoja, kai baigiasi šis signalas
+Strike it. Strike it all.	Nuimk. Nuimk viską.
+carries on after this cue	tęsia po šio signalo
+clock shows the time gone	laikrodis rodo praėjusį laiką
+clock shows the time left	laikrodis rodo likusį laiką
+Q Q quit   Esc closes this	Q Q išeiti   Esc uždaro tai
+watching {1} for new files	{1} stebima, ar yra naujų failų
+added 1 cue, {1} in the list	pridėtas 1 ženklas, sąraše: {1}
+crossfade {1} s between cues	perėjimas {1} s tarp ženklų
+display {1}, {2}x{3}, window	ekranas {1}, {2}x{3}, langas
+this file has no sound track	šiame faile nėra garso takelio
+no subtitles beside this file	šalia šio failo nėra subtitrų
+A-B loop {1} - {2}  (K clears)	A-B ciklas {1} - {2}  (K išvalo)
+Fade to black, and stay there.	Blukimas į juodą ir lik ten.
+dropped 1 cue, {1} in the list	pašalintas 1 ženklas, sąraše: {1}
+ended after that cue, as asked	baigta po to ženklo, kaip prašyta
+A-B: A at {1}  (K again sets B)	A-B: A ties {1}  (K dar kartą nustato B)
+Ask me after you've had coffee.	Paklausk manęs po kavos.
+K A-B loop: A, then B, then off	K A-B ciklas: A, tada B, tada išj.
+Rehearse it and get back to me.	Repetuok ir tada grįžk pas mane.
+added {1} cues, {2} in the list	pridėta ženklų: {1}, sąraše: {2}
+, . one frame back / on (pauses)	, . vienas kadras atgal / pirmyn (pristabdo)
+Signal's fuzzy. So is your plan.	Signalas neryškus. Kaip ir tavo planas.
+display {1}, {2}x{3}, fullscreen	ekranas {1}, {2}x{3}, visas ekranas
+Did you even need to ask? Cue it.	Ar tikrai reikėjo klausti? Duok ženklą.
+Hold, please. I'm being fabulous.	Palaukite, prašau. Aš spindžiu.
+dropped {1} cues, {2} in the list	pašalinta ženklų: {1}, sąraše: {2}
+{1} subtitle track(s) in the file	subtitrų takelių faile: {1}
+< > move the selected cue up / down	< > perkelti pasirinktą ženklą aukštyn / žemyn
+end of list, holding the last frame	sąrašo pabaiga, laikomas paskutinis kadras
+Don't count on it. Count on timecode.	Nesitikėk. Remkis laiko kodu.
+All signs say GO. Even the exit signs.	Visi ženklai sako PIRMYN. Net išėjimo ženklai.
+D next display   F fullscreen / window	D kitas ekranas   F visas ekranas / langas
+:displays and :audio list what there is	:displays ir :audio parodo, kas yra
+V output on / off (the sound carries on)	V išvestis įj. / išj. (garsas tęsiasi)
+keys live in this terminal  (? for help)	klavišai veikia šiame terminale  (? – pagalba)
+Z shuffle: every cue once before a repeat	Z maišyti: kiekvienas ženklas vieną kartą prieš kartojant
+Tab completes paths after A, O, W, Shift+W	Tab užbaigia kelius po A, O, W, Shift+W
+{ } one second back / on   [ ] ten seconds	{ } viena sekundė atgal / pirmyn   [ ] dešimt sekundžių
+My sources say no. My sources are everyone.	Mano šaltiniai sako ne. Mano šaltiniai – visi.
+N play the picked cue next (again: unqueue)	N leisti pasirinktą ženklą kitą (dar kartą: iš eilės)
+{1} subtitle track(s) in the file, J cycles	subtitrų takelių faile: {1}, J perjungia
+( ) slower / faster   M mute   # sound track	( ) lėčiau / greičiau   M nutildyti   # garso takelis
+E stop when this cue ends   C time left/gone	E stabdyti, kai šis ženklas baigsis   C laikas liko/praėjo
+G crossfade between cues: off .5 1 2 seconds	G perėjimas tarp ženklų: išj. .5 1 2 sekundės
+J subtitles beside the file: cycle, then off	J subtitrai šalia failo: perjungti, tada išj.
+Shift+L loop this cue   Shift+W watch folder	Shift+L kartoti šį ženklą   Shift+W stebimas aplankas
+That's above my pay grade. Ask the director.	Tai ne mano kompetencija. Klausk režisieriaus.
+/ find a cue by name: ENTER takes it, Esc not	/ ieškoti ženklo pagal pavadinimą: ENTER paima, Esc ne
+A add files   O open a list   W save the list	A pridėti failus   O atidaryti sąrašą   W išsaugoti sąrašą
+X X remove it   R rename it   T its still time	X X pašalinti   R pervadinti   T kadro laikas
+L loop the list   H output bar   : command line	L kartoti sąrašą   H išvesties juosta   : komandų eilutė
+RUNNING ORDER  5/5                     ? closes	EIGOS TVARKA  5/5                      ? uždaro
+[ ] seek 10s   - + volume   S stop   B blackout	[ ] prasukti 10s   - + garsumas   S stabdyti   B užtemimas
+:display 2   :audio <name>   pick by number/name	:display 2   :audio <pavadinimas>   pasirinkti pagal numerį/pavadinimą
+A works in the terminal; drop files here instead	A veikia terminale; čia geriau nutempkite failus
+SPACE go/pause   ENTER take selected or typed no.	SPACE leisti/pauzė   ENTER TAKE pasirinktą ar įvestą nr.
+UP/DOWN pick   LEFT/RIGHT prev/next   0-9 cue no.	UP/DOWN pasirinkti   LEFT/RIGHT ankstesnis/kitas   0-9 ženklo nr.
+1 cue arrived in the watch folder, {1} in the list	1 ženklas atkeliavo į stebimą aplanką, sąraše: {1}
+EDITING THE LIST  2/5                  ? next page	SĄRAŠO REDAGAVIMAS  2/5                ? kitas puslapis
+OUTPUT AND SOUND  3/5                  ? next page	IŠVESTIS IR GARSAS  3/5                ? kitas puslapis
+PLAYING A FILE  4/5                    ? next page	FAILO ATKŪRIMAS  4/5                   ? kitas puslapis
+{1} cues arrived in the watch folder, {2} in the list	Į stebimą aplanką atkeliavo ženklų: {1}, sąraše: {2}
+ended after that cue, as asked: holding the last frame	baigta po to ženklo, kaip prašyta: laikomas paskutinis kadras
+that key opens a prompt: use the terminal Mini runs in	tas klavišas atveria įvesties eilutę: naudokite terminalą, kuriame veikia Mini
+The show must go on. Unfortunately for you, so must you.	Šou turi tęstis. Tau nepasisekė – tu irgi.
+no folder to watch yet: Shift+W in the terminal, or --watch	stebimo aplanko dar nėra: Shift+W terminale arba --watch
+The desk has GO while following. SYNC STOP to stop following.	Pultas turi GO, kol sekama. Sekimą sustabdyti: SYNC STABDYTI.
+nothing to play yet: drop files on the output window, or press A and type a path	dar nėra ką leisti: nutempkite failus ant išvesties lango arba paspauskite A ir įveskite kelią
+Enter a non-negative number of seconds	Įveskite neneigiamą sekundžių skaičių

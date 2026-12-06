@@ -6029,3 +6029,58 @@ no subtitles beside this file	δεν υπάρχουν υπότιτλοι δίπ�
 A-B loop {1} - {2}  (K clears)	βρόχος A-B {1} - {2}  (K καθαρίζει)
 Fade to black, and stay there.	Σβήσιμο σε μαύρο, και μείνε εκεί.
 dropped 1 cue, {1} in the list	αφαιρέθηκε 1 cue, {1} στη λίστα
+ended after that cue, as asked	τέλος μετά από εκείνο το cue, όπως ζητήθηκε
+A-B: A at {1}  (K again sets B)	A-B: A στο {1}  (K ξανά ορίζει το B)
+Ask me after you've had coffee.	Ρώτα με αφού πιεις καφέ.
+K A-B loop: A, then B, then off	K βρόχος A-B: A, μετά B, μετά όχι
+Rehearse it and get back to me.	Κάνε πρόβα και ξαναέλα σε μένα.
+added {1} cues, {2} in the list	προστέθηκαν {1} cue, {2} στη λίστα
+, . one frame back / on (pauses)	, . ένα καρέ πίσω / μπρος (παύση)
+Signal's fuzzy. So is your plan.	Το σήμα είναι θολό. Το ίδιο και το σχέδιό σου.
+display {1}, {2}x{3}, fullscreen	οθόνη {1}, {2}x{3}, πλήρης οθόνη
+Did you even need to ask? Cue it.	Χρειαζόταν καν να ρωτήσεις; Δώσ' το cue.
+Hold, please. I'm being fabulous.	Περιμένετε, παρακαλώ. Λάμπω.
+dropped {1} cues, {2} in the list	αφαιρέθηκαν {1} cue, {2} στη λίστα
+{1} subtitle track(s) in the file	{1} κανάλι(α) υποτίτλων στο αρχείο
+< > move the selected cue up / down	< > το επιλεγμένο cue πάνω / κάτω
+end of list, holding the last frame	τέλος της λίστας, κράτημα του τελευταίου καρέ
+Don't count on it. Count on timecode.	Μην το υπολογίζεις. Υπολόγιζε στον χρονοκώδικα.
+All signs say GO. Even the exit signs.	Όλα τα σημάδια λένε ΠΑΜΕ. Ακόμα και οι πινακίδες εξόδου.
+D next display   F fullscreen / window	D επόμενη οθόνη   F πλήρης οθόνη / παράθυρο
+:displays and :audio list what there is	τα :displays και :audio δείχνουν τι υπάρχει
+V output on / off (the sound carries on)	V έξοδος ναι / όχι (ο ήχος συνεχίζει)
+keys live in this terminal  (? for help)	τα πλήκτρα ισχύουν σε αυτό το τερματικό  (? για βοήθεια)
+Z shuffle: every cue once before a repeat	Z τυχαία: κάθε cue μια φορά πριν από επανάληψη
+Tab completes paths after A, O, W, Shift+W	Tab συμπληρώνει διαδρομές μετά από A, O, W, Shift+W
+{ } one second back / on   [ ] ten seconds	{ } ένα δευτερόλεπτο πίσω / μπρος   [ ] δέκα δευτερόλεπτα
+My sources say no. My sources are everyone.	Οι πηγές μου λένε όχι. Πηγές μου είναι όλοι.
+N play the picked cue next (again: unqueue)	N το επιλεγμένο cue παίζει επόμενο (ξανά: ακύρωση)
+{1} subtitle track(s) in the file, J cycles	{1} κανάλι(α) υποτίτλων στο αρχείο, J εναλλαγή
+( ) slower / faster   M mute   # sound track	( ) πιο αργά / πιο γρήγορα   M σίγαση   # κανάλι ήχου
+E stop when this cue ends   C time left/gone	E στοπ όταν τελειώσει αυτό το cue   C χρόνος που μένει/πέρασε
+G crossfade between cues: off .5 1 2 seconds	G crossfader μεταξύ cue: όχι .5 1 2 δευτερόλεπτα
+J subtitles beside the file: cycle, then off	J υπότιτλοι δίπλα στο αρχείο: εναλλαγή, μετά όχι
+Shift+L loop this cue   Shift+W watch folder	Shift+L βρόχος αυτού του cue   Shift+W παρακολουθούμενος φάκελος
+That's above my pay grade. Ask the director.	Αυτό είναι πάνω από τον μισθό μου. Ρώτα τη σκηνοθεσία.
+/ find a cue by name: ENTER takes it, Esc not	/ εύρεση cue με όνομα: ENTER το παίρνει, Esc όχι
+A add files   O open a list   W save the list	A προσθήκη αρχείων   O άνοιγμα λίστας   W αποθ. λίστας
+X X remove it   R rename it   T its still time	X X αφαίρεση   R μετονομασία   T χρόνος ακίνητης εικόνας
+L loop the list   H output bar   : command line	L βρόχος λίστας   H μπάρα εξόδου   : γραμμή εντολών
+RUNNING ORDER  5/5                     ? closes	ΣΕΙΡΑ ΕΚΤΕΛΕΣΗΣ  5/5                   ? κλείνει
+[ ] seek 10s   - + volume   S stop   B blackout	[ ] μετάβαση 10 s   - + ένταση   S στοπ   B μαύρο
+:display 2   :audio <name>   pick by number/name	:display 2   :audio <όνομα>   επιλογή με αριθμό/όνομα
+A works in the terminal; drop files here instead	Το A λειτουργεί στο τερματικό· εδώ αφήστε αρχεία
+SPACE go/pause   ENTER take selected or typed no.	SPACE GO/παύση   ENTER take επιλεγμένου ή πληκτρολογημένου αρ.
+UP/DOWN pick   LEFT/RIGHT prev/next   0-9 cue no.	ΠΑΝΩ/ΚΑΤΩ επιλογή   ΑΡΙΣΤΕΡΑ/ΔΕΞΙΑ προηγ./επόμ.   0-9 αρ. cue
+1 cue arrived in the watch folder, {1} in the list	1 cue ήρθε στον παρακολουθούμενο φάκελο, {1} στη λίστα
+EDITING THE LIST  2/5                  ? next page	ΕΠΕΞΕΡΓΑΣΙΑ ΛΙΣΤΑΣ  2/5                ? επόμενη σελίδα
+OUTPUT AND SOUND  3/5                  ? next page	ΕΞΟΔΟΣ ΚΑΙ ΗΧΟΣ  3/5                   ? επόμενη σελίδα
+PLAYING A FILE  4/5                    ? next page	ΑΝΑΠΑΡΑΓΩΓΗ ΑΡΧΕΙΟΥ  4/5               ? επόμενη σελίδα
+{1} cues arrived in the watch folder, {2} in the list	{1} cue ήρθαν στον παρακολουθούμενο φάκελο, {2} στη λίστα
+ended after that cue, as asked: holding the last frame	τέλος μετά από αυτό το cue, όπως ζητήθηκε: κρατά το τελευταίο καρέ
+that key opens a prompt: use the terminal Mini runs in	αυτό το πλήκτρο ανοίγει προτροπή: χρησιμοποιήστε το τερματικό όπου τρέχει το Mini
+The show must go on. Unfortunately for you, so must you.	Η παράσταση πρέπει να συνεχιστεί. Δυστυχώς για σένα, κι εσύ.
+no folder to watch yet: Shift+W in the terminal, or --watch	κανένας φάκελος υπό παρακολούθηση: Shift+W στο τερματικό ή --watch
+The desk has GO while following. SYNC STOP to stop following.	Η κονσόλα έχει το GO όσο ακολουθεί. SYNC ΣΤΟΠ για να σταματήσει να ακολουθεί.
+nothing to play yet: drop files on the output window, or press A and type a path	τίποτα για αναπαραγωγή ακόμη: αφήστε αρχεία στο παράθυρο εξόδου ή πατήστε A και γράψτε διαδρομή
+Enter a non-negative number of seconds	Εισάγετε μη αρνητικό αριθμό δευτερολέπτων

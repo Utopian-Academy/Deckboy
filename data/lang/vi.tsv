@@ -5976,3 +5976,99 @@ no sound devices	không có thiết bị âm thanh
 Cut. Just... cut.	Cắt. Cứ... cắt.
 Roll it, darling.	Chạy đi, cưng.
 moved down to {1}	đã chuyển xuống {1}
+could not save {1}	không thể lưu {1}
+cue {1} plays next	cue {1} phát tiếp
+cue {1} plays once	cue {1} phát một lần
+none, picture only	không có, chỉ hình ảnh
+P next sound device	P thiết bị âm thanh tiếp
+gremlin containment	cách ly gremlin
+nothing matches {1}	không gì khớp với {1}
+Yes. Try to keep up.	Có. Cố mà theo kịp nhé.
+already the last cue	đã là cue cuối cùng
+cannot open {1}: {2}	không thể mở {1}: {2}
+nothing matches here	không gì khớp ở đây
+opened {1}, {2} cues	đã mở {1}, {2} cue
+stopped watching {1}	đã dừng theo dõi {1}
+already the first cue	đã là cue đầu tiên
+cue {1} off the queue	cue {1} đã rời hàng đợi
+no cue {1} ({2} cues)	không có cue {1} ({2} cue)
+output on display {1}	output trên màn hình {1}
+press Q again to quit	nhấn Q lần nữa để thoát
+saved {1} cues to {2}	đã lưu {1} cue vào {2}
+off, port {1} is taken	tắt, cổng {1} đã bị chiếm
+sound track {1} of {2}	đường âm {1} trên {2}
+Green light, superstar.	Đèn xanh rồi, siêu sao.
+nothing playable in {1}	không có gì phát được trong {1}
+Yes, and you're welcome.	Có, khỏi cảm ơn nhé.
+status bar on the output	thanh trạng thái trên output
+stops when this cue ends	dừng khi cue này kết thúc
+Strike it. Strike it all.	Dọn đi. Dọn sạch tất cả.
+carries on after this cue	tiếp tục sau cue này
+clock shows the time gone	đồng hồ hiện thời gian đã trôi qua
+clock shows the time left	đồng hồ hiện thời gian còn lại
+Q Q quit   Esc closes this	Q Q thoát   Esc đóng mục này
+watching {1} for new files	đang theo dõi {1} để tìm tệp mới
+added 1 cue, {1} in the list	đã thêm 1 cue, {1} trong danh sách
+crossfade {1} s between cues	cần chuyển cảnh {1} s giữa các cue
+display {1}, {2}x{3}, window	màn hình {1}, {2}x{3}, cửa sổ
+this file has no sound track	tệp này không có đường âm
+no subtitles beside this file	không có phụ đề cạnh tệp này
+A-B loop {1} - {2}  (K clears)	lặp A-B {1} - {2}  (K để xoá)
+Fade to black, and stay there.	Mờ dần về đen, và giữ nguyên ở đó.
+dropped 1 cue, {1} in the list	đã bỏ 1 cue, còn {1} cue trong danh sách
+ended after that cue, as asked	đã kết thúc sau cue đó, như đã yêu cầu
+A-B: A at {1}  (K again sets B)	A-B: A tại {1}  (nhấn K lần nữa đặt B)
+Ask me after you've had coffee.	Hỏi tôi sau khi bạn uống cà phê nhé.
+K A-B loop: A, then B, then off	K lặp A-B: A, rồi B, rồi tắt
+Rehearse it and get back to me.	Tập dượt đi rồi quay lại gặp tôi.
+added {1} cues, {2} in the list	đã thêm {1} cue, {2} cue trong danh sách
+cue {1} plays next ({2} queued)	cue {1} phát tiếp theo ({2} đang chờ)
+, . one frame back / on (pauses)	, . lùi / tiến một khung hình (tạm dừng)
+Signal's fuzzy. So is your plan.	Tín hiệu bị nhiễu. Kế hoạch của bạn cũng vậy.
+display {1}, {2}x{3}, fullscreen	màn hình {1}, {2}x{3}, toàn màn hình
+Did you even need to ask? Cue it.	Còn phải hỏi à? Cue luôn đi.
+Hold, please. I'm being fabulous.	Chờ chút. Tôi đang lộng lẫy.
+dropped {1} cues, {2} in the list	đã bỏ {1} cue, còn {2} cue trong danh sách
+{1} subtitle track(s) in the file	{1} rãnh phụ đề trong tệp
+< > move the selected cue up / down	< > di chuyển cue đang chọn lên / xuống
+end of list, holding the last frame	hết danh sách, giữ khung hình cuối
+Don't count on it. Count on timecode.	Đừng trông vào đó. Hãy trông vào mã thời gian.
+All signs say GO. Even the exit signs.	Mọi dấu hiệu đều nói GO. Cả biển báo lối ra cũng vậy.
+D next display   F fullscreen / window	D màn hình kế   F toàn màn hình / cửa sổ
+:displays and :audio list what there is	:displays và :audio liệt kê những gì đang có
+V output on / off (the sound carries on)	V bật / tắt output (âm thanh vẫn chạy)
+keys live in this terminal  (? for help)	phím có tác dụng trong dòng lệnh này  (? để xem trợ giúp)
+Z shuffle: every cue once before a repeat	Z xáo trộn: mỗi cue một lần rồi mới lặp lại
+Tab completes paths after A, O, W, Shift+W	Tab hoàn tất đường dẫn sau A, O, W, Shift+W
+{ } one second back / on   [ ] ten seconds	{ } lùi / tiến một giây   [ ] mười giây
+My sources say no. My sources are everyone.	Nguồn tin của tôi nói không. Nguồn tin của tôi là tất cả mọi người.
+N play the picked cue next (again: unqueue)	N phát cue đang chọn kế tiếp (nhấn lại: bỏ khỏi hàng chờ)
+{1} subtitle track(s) in the file, J cycles	{1} rãnh phụ đề trong tệp, J để chuyển
+( ) slower / faster   M mute   # sound track	( ) chậm hơn / nhanh hơn   M tắt tiếng   # rãnh âm thanh
+E stop when this cue ends   C time left/gone	E dừng khi cue này hết   C thời gian còn lại/đã qua
+G crossfade between cues: off .5 1 2 seconds	G chuyển cảnh chéo giữa các cue: tắt .5 1 2 giây
+J subtitles beside the file: cycle, then off	J phụ đề cạnh tệp: lần lượt, rồi tắt
+Shift+L loop this cue   Shift+W watch folder	Shift+L lặp cue này   Shift+W thư mục theo dõi
+That's above my pay grade. Ask the director.	Việc đó vượt quá phận sự của tôi. Hỏi đạo diễn đi.
+/ find a cue by name: ENTER takes it, Esc not	/ tìm cue theo tên: ENTER chọn, Esc hủy
+A add files   O open a list   W save the list	A thêm tệp   O mở danh sách   W lưu danh sách
+X X remove it   R rename it   T its still time	X X xóa   R đổi tên   T thời gian ảnh tĩnh
+L loop the list   H output bar   : command line	L lặp danh sách   H thanh output   : dòng lệnh
+RUNNING ORDER  5/5                     ? closes	THỨ TỰ CHẠY  5/5                       ? đóng
+[ ] seek 10s   - + volume   S stop   B blackout	[ ] tua 10s   - + âm lượng   S dừng   B tắt hình
+:display 2   :audio <name>   pick by number/name	:display 2   :audio <tên>   chọn theo số/tên
+A works in the terminal; drop files here instead	A chỉ chạy trong dòng lệnh; ở đây hãy thả tệp vào
+SPACE go/pause   ENTER take selected or typed no.	SPACE GO/tạm dừng   ENTER TAKE mục đã chọn hoặc số đã gõ
+UP/DOWN pick   LEFT/RIGHT prev/next   0-9 cue no.	UP/DOWN chọn   LEFT/RIGHT trước/tiếp   0-9 số cue
+1 cue arrived in the watch folder, {1} in the list	1 cue đã vào thư mục theo dõi, danh sách có {1}
+EDITING THE LIST  2/5                  ? next page	SỬA DANH SÁCH  2/5                     ? trang tiếp
+OUTPUT AND SOUND  3/5                  ? next page	OUTPUT VÀ ÂM THANH  3/5                ? trang tiếp
+PLAYING A FILE  4/5                    ? next page	PHÁT MỘT TỆP  4/5                      ? trang tiếp
+{1} cues arrived in the watch folder, {2} in the list	{1} cue đã vào thư mục theo dõi, danh sách có {2}
+ended after that cue, as asked: holding the last frame	đã kết thúc sau cue đó, như yêu cầu: giữ khung hình cuối
+that key opens a prompt: use the terminal Mini runs in	phím đó mở dấu nhắc: hãy dùng dòng lệnh nơi Mini đang chạy
+The show must go on. Unfortunately for you, so must you.	Show phải tiếp diễn. Tiếc cho bạn, bạn cũng phải vậy.
+no folder to watch yet: Shift+W in the terminal, or --watch	chưa có thư mục theo dõi: Shift+W trong dòng lệnh, hoặc --watch
+The desk has GO while following. SYNC STOP to stop following.	Bàn giữ GO khi đang theo. SYNC STOP để thôi theo.
+nothing to play yet: drop files on the output window, or press A and type a path	chưa có gì để phát: thả tệp vào cửa sổ OUTPUT, hoặc nhấn A rồi gõ đường dẫn
+Enter a non-negative number of seconds	Nhập số giây không âm

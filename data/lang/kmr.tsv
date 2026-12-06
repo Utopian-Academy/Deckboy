@@ -5998,3 +5998,89 @@ Ugh. Ask again.	Of. Dîsa bipirse.
 Not on my stage.	Ne li ser sehneya min.
 Cut. Just... cut.	Birrîn. Tenê... birrîn.
 Roll it, darling.	Bimeşîne, delal.
+P next sound device	P amûra dengî ya paştir
+Yes. Try to keep up.	Erê. Hewl bide ku li dû bimînî.
+opened {1}, {2} cues	{1} hat vekirin, {2} cue
+stopped watching {1}	êdî {1} naşopîne
+already the first cue	jixwe cue ya yekem e
+cue {1} off the queue	cue {1} ji rêzê derket
+no cue {1} ({2} cues)	cue {1} tune ({2} cue)
+output on display {1}	derketin li ser ekrana {1}
+press Q again to quit	ji bo ku derkevî dîsa Q bitikîne
+saved {1} cues to {2}	{1} cue li {2} hat tomarkirin
+off, port {1} is taken	girtî, dergeh {1} tê bikaranîn
+sound track {1} of {2}	şopa dengê {1} ji {2}
+Green light, superstar.	Ronahiya kesk, stêrka mezin.
+nothing playable in {1}	di {1} de tiştek ji bo lêdanê tune
+Yes, and you're welcome.	Erê, û ser çavan.
+status bar on the output	darika rewşê li ser derketinê
+stops when this cue ends	dema ev cue biqede radiweste
+Strike it. Strike it all.	Wê rake. Hemûyan rake.
+carries on after this cue	piştî vê cue berdewam dike
+clock shows the time gone	demjimêr dema derbasbûyî nîşan dide
+clock shows the time left	demjimêr dema mayî nîşan dide
+Q Q quit   Esc closes this	Q Q derkeve   Esc vê digire
+watching {1} for new files	{1} ji bo pelên nû dişopîne
+added 1 cue, {1} in the list	1 cue hat zêdekirin, {1} di lîsteyê de
+crossfade {1} s between cues	derbasbûna hêdî {1} s di navbera cueyan de
+display {1}, {2}x{3}, window	ekran {1}, {2}x{3}, pace
+this file has no sound track	di vê pelê de şopa dengê tune
+no subtitles beside this file	li tenişta vê pelê binnivîs tune
+A-B loop {1} - {2}  (K clears)	A-B dubare {1} - {2}  (K paqij dike)
+Fade to black, and stay there.	Hêdîbûn bo reş, û li wir bimîne.
+dropped 1 cue, {1} in the list	1 cue hat avêtin, {1} di lîsteyê de
+ended after that cue, as asked	piştî wê cue bi dawî bû, wekî hat xwestin
+A-B: A at {1}  (K again sets B)	A-B: A li {1}  (K dîsa B datîne)
+Ask me after you've had coffee.	Piştî qehweyê ji min bipirse.
+K A-B loop: A, then B, then off	K dubareya A-B: A, paşê B, paşê girtî
+Rehearse it and get back to me.	Prova bike û paşê were cem min.
+added {1} cues, {2} in the list	{1} cue hatin zêdekirin, {2} di lîsteyê de
+, . one frame back / on (pauses)	, . çarçoveyek paş / pêş (radiwestîne)
+Signal's fuzzy. So is your plan.	Sînyal tevlihev e. Plana te jî.
+display {1}, {2}x{3}, fullscreen	ekran {1}, {2}x{3}, ekrana tijî
+Did you even need to ask? Cue it.	Ma hewce bû tu bipirsî? Cue bike.
+Hold, please. I'm being fabulous.	Hinekî bisekine. Ez niha dibiriqim.
+dropped {1} cues, {2} in the list	{1} cue hatin avêtin, {2} di lîsteyê de
+{1} subtitle track(s) in the file	{1} rêça binnivîsê di pelê de
+< > move the selected cue up / down	< > cue ya hilbijartî ber bi jor / jêr bibe
+end of list, holding the last frame	dawiya lîsteyê, çarçoveya dawî tê girtin
+Don't count on it. Count on timecode.	Bawer neke. Bawerî bi koda demê bîne.
+All signs say GO. Even the exit signs.	Hemû nîşan dibêjin HERE. Heta nîşanên derketinê jî.
+D next display   F fullscreen / window	D ekrana paştir   F ekrana tijî / pace
+:displays and :audio list what there is	:displays û :audio tiştên heyî nîşan didin
+V output on / off (the sound carries on)	V derketin vekirî / girtî (deng berdewam dike)
+keys live in this terminal  (? for help)	bişkok di vê termînalê de dixebitin  (? ji bo alîkarî)
+Z shuffle: every cue once before a repeat	Z têkel bike: her cue carek berî dubarekirinê
+Tab completes paths after A, O, W, Shift+W	Tab rêçan piştî A, O, W, Shift+W temam dike
+{ } one second back / on   [ ] ten seconds	{ } çirkeyek paş / pêş   [ ] deh çirke
+My sources say no. My sources are everyone.	Çavkaniyên min dibêjin na. Çavkaniyên min her kes in.
+N play the picked cue next (again: unqueue)	N cue ya hilbijartî paştir bilîze (dîsa: ji rêzê derxe)
+{1} subtitle track(s) in the file, J cycles	{1} rêça binnivîsê di pelê de, J diguherîne
+( ) slower / faster   M mute   # sound track	( ) hêdîtir / zûtir   M bêdeng   # rêça dengê
+E stop when this cue ends   C time left/gone	E dema ev cue diqede rawestîne   C dema mayî/çûyî
+G crossfade between cues: off .5 1 2 seconds	G derbasbûna hêdî di navbera cueyan de: girtî .5 1 2 çirke
+J subtitles beside the file: cycle, then off	J binnivîs li tenişta pelê: bigerîne, paşê girtî
+Shift+L loop this cue   Shift+W watch folder	Shift+L vê cue dubare bike   Shift+W peldanka şopandinê
+That's above my pay grade. Ask the director.	Ev ne karê min e. Ji derhêner bipirse.
+/ find a cue by name: ENTER takes it, Esc not	/ cue bi navê bibîne: ENTER digire, Esc na
+A add files   O open a list   W save the list	A pelan zêde bike   O lîsteyekê veke   W lîsteyê tomar bike
+X X remove it   R rename it   T its still time	X X jê bibe   R nav biguhere   T dema wêneyê
+L loop the list   H output bar   : command line	L lîsteyê dubare bike   H darika derketinê   : rêzika fermanê
+RUNNING ORDER  5/5                     ? closes	RÊZA XEBATÊ  5/5                       ? digire
+[ ] seek 10s   - + volume   S stop   B blackout	[ ] 10s bazdan   - + deng   S rawestîne   B reşkirin
+:display 2   :audio <name>   pick by number/name	:display 2   :audio <nav>   bi hejmar/nav hilbijêre
+A works in the terminal; drop files here instead	A di termînalê de dixebite; li şûna wê pelan li vir berde
+SPACE go/pause   ENTER take selected or typed no.	SPACE lêxe/bisekinîne   ENTER TAKE ya hilbijartî an hejmara nivîsandî
+UP/DOWN pick   LEFT/RIGHT prev/next   0-9 cue no.	UP/DOWN hilbijêre   LEFT/RIGHT berê/paştir   0-9 hejmara cue
+1 cue arrived in the watch folder, {1} in the list	1 cue gihîşt peldanka şopandinê, {1} di lîsteyê de
+EDITING THE LIST  2/5                  ? next page	GUHERTINA LÎSTEYÊ  2/5                 ? rûpela paştir
+OUTPUT AND SOUND  3/5                  ? next page	DERKETIN Û DENG  3/5                   ? rûpela paştir
+PLAYING A FILE  4/5                    ? next page	LÊXISTINA PELEKÎ  4/5                  ? rûpela paştir
+{1} cues arrived in the watch folder, {2} in the list	{1} cue gihîştin peldanka şopandinê, {2} di lîsteyê de
+ended after that cue, as asked: holding the last frame	wek ku hat xwestin, piştî wê cueyê qediya: çarçoveya dawî tê girtin
+that key opens a prompt: use the terminal Mini runs in	ew bişkok pirsekê vedike: termînala ku Mini tê de dimeşe bi kar bîne
+The show must go on. Unfortunately for you, so must you.	Pêşandan divê berdewam bike. Mixabin ji bo te, tu jî divê berdewam bikî.
+no folder to watch yet: Shift+W in the terminal, or --watch	hêj peldanka şopandinê tune: Shift+W di termînalê de, an --watch
+The desk has GO while following. SYNC STOP to stop following.	Dema dişopîne, GO li ba maseyê ye. Ji bo rawestandina şopandinê: SYNC RAWESTÎNE.
+nothing to play yet: drop files on the output window, or press A and type a path	hêj tiştek tune ku bilîze: pelan berde ser pacea derketinê, an A bitikîne û rêyekê binivîse
+Enter a non-negative number of seconds	Hejmareke çirkeyan binivîse, 0 an zêdetir

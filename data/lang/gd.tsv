@@ -6030,3 +6030,58 @@ no subtitles beside this file	chan eil fo-thiotalan ri taobh an fhaidhle seo
 A-B loop {1} - {2}  (K clears)	lùb A-B {1} - {2}  (K a' glanadh)
 Fade to black, and stay there.	Fad gu dubh, agus fuirich an sin.
 dropped 1 cue, {1} in the list	chaidh 1 cue a leigeil às, {1} san liosta
+ended after that cue, as asked	chrìochnaich e an dèidh a' cue sin, mar a dh'iarradh
+A-B: A at {1}  (K again sets B)	A-B: A aig {1}  (K a-rithist airson B)
+Ask me after you've had coffee.	Faighnich dhìom an dèidh cofaidh.
+K A-B loop: A, then B, then off	K lùb A-B: A, an uairsin B, an uairsin dheth
+Rehearse it and get back to me.	Dèan ro-aithris air is till thugam.
+added {1} cues, {2} in the list	chaidh {1} cuean a chur ris, {2} san liosta
+, . one frame back / on (pauses)	, . aon frèam air ais / air adhart (stadaidh e)
+Signal's fuzzy. So is your plan.	Tha an comharra doilleir. Is do phlana cuideachd.
+display {1}, {2}x{3}, fullscreen	taisbeanair {1}, {2}x{3}, làn-sgrìn
+Did you even need to ask? Cue it.	An robh feum agad faighneachd? Cuir air.
+Hold, please. I'm being fabulous.	Fuirich mionaid. Tha mi eireachdail.
+dropped {1} cues, {2} in the list	chaidh {1} cuean a leigeil às, {2} san liosta
+{1} subtitle track(s) in the file	{1} slighe(an) fo-thiotail san fhaidhle
+< > move the selected cue up / down	< > gluais an cue taghte suas / sìos
+end of list, holding the last frame	deireadh an liosta, a' cumail an fhrèam mu dheireadh
+Don't count on it. Count on timecode.	Na cuir earbsa ann. Cuir earbsa sa chòd-ama.
+All signs say GO. Even the exit signs.	Tha gach soidhne ag ràdh FALBH. Fiù 's soidhnichean an dorais.
+D next display   F fullscreen / window	D an ath thaisbeanair   F làn-sgrìn / uinneag
+:displays and :audio list what there is	seallaidh :displays is :audio na tha ann
+V output on / off (the sound carries on)	V às-chur air / dheth (cumaidh an fhuaim a' dol)
+keys live in this terminal  (? for help)	tha na h-iuchraichean ag obair san teirmineal seo  (? airson cobhair)
+Z shuffle: every cue once before a repeat	Z measgaich: gach cue aon turas mus tèid ath-chluich
+Tab completes paths after A, O, W, Shift+W	Tab a' coileanadh slighean an dèidh A, O, W, Shift+W
+{ } one second back / on   [ ] ten seconds	{ } aon diog air ais / air adhart   [ ] deich diogan
+My sources say no. My sources are everyone.	Tha na tobraichean agam ag ràdh chan eil. 'S e a h-uile duine na tobraichean agam.
+N play the picked cue next (again: unqueue)	N cluich an cue taghte an ath thuras (a-rithist: thoir às a' chiudha)
+{1} subtitle track(s) in the file, J cycles	{1} slighe(an) fo-thiotail san fhaidhle, J a' cuairteachadh
+( ) slower / faster   M mute   # sound track	( ) nas slaodaiche / nas luaithe   M mùch   # slighe fuaime
+E stop when this cue ends   C time left/gone	E stad nuair a chrìochnaicheas an cue seo   C ùine air fhàgail/seachad
+G crossfade between cues: off .5 1 2 seconds	G tar-fhad eadar na cues: dheth .5 1 2 diogan
+J subtitles beside the file: cycle, then off	J fo-thiotalan ri taobh an fhaidhle: cuairtich, an uairsin dheth
+Shift+L loop this cue   Shift+W watch folder	Shift+L lùb an cue seo   Shift+W pasgan faire
+That's above my pay grade. Ask the director.	Chan e sin m' obair-sa. Faighnich dhen stiùiriche.
+/ find a cue by name: ENTER takes it, Esc not	/ lorg cue a-rèir ainm: gabhaidh ENTER e, Esc chan eil
+A add files   O open a list   W save the list	A cuir faidhlichean ris   O fosgail liosta   W sàbhail an liosta
+X X remove it   R rename it   T its still time	X X thoir air falbh e   R ath-ainmich e   T ùine an deilbh
+L loop the list   H output bar   : command line	L lùb an liosta   H bàr às-chuir   : loidhne àithne
+RUNNING ORDER  5/5                     ? closes	ÒRDUGH RUITH  5/5                      ? dùinidh
+[ ] seek 10s   - + volume   S stop   B blackout	[ ] leum 10s   - + fuaim   S stad   B dubh
+:display 2   :audio <name>   pick by number/name	:display 2   :audio <ainm>   tagh le àireamh/ainm
+A works in the terminal; drop files here instead	Obraichidh A san teirmineal; leig faidhlichean às an-seo an àite sin
+SPACE go/pause   ENTER take selected or typed no.	SPACE cluich/stad greis   ENTER TAKE air an taghte no àir. sgrìobhte
+UP/DOWN pick   LEFT/RIGHT prev/next   0-9 cue no.	UP/DOWN tagh   LEFT/RIGHT roimhe/an ath fhear   0-9 àir. cue
+1 cue arrived in the watch folder, {1} in the list	Ràinig 1 cue am pasgan faire, {1} san liosta
+EDITING THE LIST  2/5                  ? next page	A' DEASACHADH NA LIOSTA  2/5           ? an ath dhuilleag
+OUTPUT AND SOUND  3/5                  ? next page	ÀS-CHUR IS FUAIM  3/5                  ? an ath dhuilleag
+PLAYING A FILE  4/5                    ? next page	A' CLUICH FAIDHLE  4/5                 ? an ath dhuilleag
+{1} cues arrived in the watch folder, {2} in the list	Ràinig {1} cuean am pasgan faire, {2} san liosta
+ended after that cue, as asked: holding the last frame	chrìochnaich e às dèidh a' chue sin, mar a dh'iarr thu: a' cumail an fhrèam mu dheireadh
+that key opens a prompt: use the terminal Mini runs in	fosglaidh an iuchair sin bogsa ion-chuir: cleachd an teirmineal far a bheil Mini a' ruith
+The show must go on. Unfortunately for you, so must you.	Feumaidh an taisbeanadh leantainn. Gu mì-fhortanach dhutsa, feumaidh tusa cuideachd.
+no folder to watch yet: Shift+W in the terminal, or --watch	chan eil pasgan faire ann fhathast: Shift+W san teirmineal, no --watch
+The desk has GO while following. SYNC STOP to stop following.	Tha GO aig an deasg fhad 's a tha e a' leantainn. SYNC STAD gus sgur a leantainn.
+nothing to play yet: drop files on the output window, or press A and type a path	chan eil dad ri chluich fhathast: leig às faidhlichean air uinneag an às-chuir, no brùth A agus sgrìobh slighe
+Enter a non-negative number of seconds	Cuir a-steach àireamh dhiogan nach eil àicheil

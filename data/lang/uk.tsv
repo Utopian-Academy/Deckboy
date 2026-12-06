@@ -5998,3 +5998,99 @@ no sound devices	немає звукових пристроїв
 Cut. Just... cut.	Зріз. Просто... зріз.
 Roll it, darling.	Мотор, сонечко.
 moved down to {1}	переміщено униз на {1}
+could not save {1}	не вдалося зберегти {1}
+cue {1} plays next	cue {1} грає наступним
+cue {1} plays once	cue {1} грає один раз
+none, picture only	немає, лише зображення
+P next sound device	P наступний звуковий пристрій
+gremlin containment	стримування гремлінів
+nothing matches {1}	нічого не збігається з {1}
+Yes. Try to keep up.	Так. Не відставай.
+already the last cue	це вже останній cue
+cannot open {1}: {2}	не вдається відкрити {1}: {2}
+nothing matches here	тут нічого не збігається
+opened {1}, {2} cues	відкрито: {1}, {2} cue
+stopped watching {1}	спостереження за {1} зупинено
+already the first cue	це вже перший cue
+cue {1} off the queue	cue {1}: прибрано з черги
+no cue {1} ({2} cues)	немає cue {1} ({2} cue)
+output on display {1}	вихід на екрані {1}
+press Q again to quit	натисніть Q ще раз, щоб вийти
+saved {1} cues to {2}	збережено {1} cue у {2}
+off, port {1} is taken	вимк., порт {1} зайнятий
+sound track {1} of {2}	звукова доріжка {1} з {2}
+Green light, superstar.	Зелене світло, суперзірко.
+nothing playable in {1}	у {1} нічого відтворювати
+Yes, and you're welcome.	Так, і нема за що.
+status bar on the output	смуга стану на виході
+stops when this cue ends	зупиняється в кінці цього cue
+Strike it. Strike it all.	Прибрати. Прибрати все.
+carries on after this cue	продовжується після цього cue
+clock shows the time gone	годинник показує час, що минув
+clock shows the time left	годинник показує час, що лишився
+Q Q quit   Esc closes this	Q Q вихід   Esc закриває це
+watching {1} for new files	спостерігає за новими файлами в {1}
+added 1 cue, {1} in the list	додано 1 cue, у списку {1}
+crossfade {1} s between cues	кросфейдер {1} с між cue
+display {1}, {2}x{3}, window	екран {1}, {2}x{3}, вікно
+this file has no sound track	у цьому файлі немає звукової доріжки
+no subtitles beside this file	поруч із цим файлом немає субтитрів
+A-B loop {1} - {2}  (K clears)	цикл A-B {1} - {2}  (K скидає)
+Fade to black, and stay there.	Згасання в чорний, і лишаємося там.
+dropped 1 cue, {1} in the list	видалено 1 cue, у списку {1}
+ended after that cue, as asked	зупинено після цього cue, як просили
+A-B: A at {1}  (K again sets B)	A-B: A на {1}  (K ще раз задає B)
+Ask me after you've had coffee.	Спитай мене після кави.
+K A-B loop: A, then B, then off	K цикл A-B: A, потім B, потім вимк.
+Rehearse it and get back to me.	Відрепетируй і повертайся.
+added {1} cues, {2} in the list	додано cue: {1}, у списку {2}
+cue {1} plays next ({2} queued)	cue {1} наступний (у черзі: {2})
+, . one frame back / on (pauses)	, . на кадр назад / вперед (пауза)
+Signal's fuzzy. So is your plan.	Сигнал розмитий. Як і твій план.
+display {1}, {2}x{3}, fullscreen	дисплей {1}, {2}x{3}, повний екран
+Did you even need to ask? Cue it.	Ти справді питаєш? Запускай cue.
+Hold, please. I'm being fabulous.	Хвилинку, будь ласка. Я сяю.
+dropped {1} cues, {2} in the list	видалено cue: {1}, у списку {2}
+{1} subtitle track(s) in the file	доріжок субтитрів у файлі: {1}
+< > move the selected cue up / down	< > перемістити вибраний cue угору / униз
+end of list, holding the last frame	кінець списку, утримання останнього кадру
+Don't count on it. Count on timecode.	Не розраховуй на це. Розраховуй на таймкод.
+All signs say GO. Even the exit signs.	Усі знаки кажуть GO. Навіть покажчики виходу.
+D next display   F fullscreen / window	D наступний дисплей   F повний екран / вікно
+:displays and :audio list what there is	:displays і :audio показують, що є
+V output on / off (the sound carries on)	V вихід увімк. / вимк. (звук триває)
+keys live in this terminal  (? for help)	клавіші діють у цьому терміналі  (? довідка)
+Z shuffle: every cue once before a repeat	Z випадково: кожен cue раз до повтору
+Tab completes paths after A, O, W, Shift+W	Tab доповнює шляхи після A, O, W, Shift+W
+{ } one second back / on   [ ] ten seconds	{ } секунда назад / вперед   [ ] десять секунд
+My sources say no. My sources are everyone.	Мої джерела кажуть ні. Мої джерела — усі.
+N play the picked cue next (again: unqueue)	N поставити cue наступним (ще раз: скасувати)
+{1} subtitle track(s) in the file, J cycles	доріжок субтитрів у файлі: {1}, J перемикає
+( ) slower / faster   M mute   # sound track	( ) повільніше / швидше   M без звуку   # звукова доріжка
+E stop when this cue ends   C time left/gone	E стоп після цього cue   C час лишився/минув
+G crossfade between cues: off .5 1 2 seconds	G кросфейд між cue: вимк .5 1 2 секунди
+J subtitles beside the file: cycle, then off	J субтитри поруч із файлом: перебір, потім вимк
+Shift+L loop this cue   Shift+W watch folder	Shift+L цикл цього cue   Shift+W спостережувана тека
+That's above my pay grade. Ask the director.	Це не мій рівень. Спитай режисера.
+/ find a cue by name: ENTER takes it, Esc not	/ пошук cue за назвою: ENTER вибирає, Esc скасовує
+A add files   O open a list   W save the list	A додати файли   O відкрити список   W зберегти список
+X X remove it   R rename it   T its still time	X X видалити   R перейменувати   T час стоп-кадру
+L loop the list   H output bar   : command line	L цикл списку   H смуга виходу   : командний рядок
+RUNNING ORDER  5/5                     ? closes	ПОРЯДОК ПОКАЗУ  5/5                    ? закрити
+[ ] seek 10s   - + volume   S stop   B blackout	[ ] перемотка 10 с   - + гучність   S стоп   B чорне
+:display 2   :audio <name>   pick by number/name	:display 2   :audio <назва>   вибрати за номером/назвою
+A works in the terminal; drop files here instead	A працює в терміналі; тут перетягніть файли
+SPACE go/pause   ENTER take selected or typed no.	SPACE go/пауза   ENTER take вибраного або введеного №
+UP/DOWN pick   LEFT/RIGHT prev/next   0-9 cue no.	УГОРУ/УНИЗ вибрати   ЛІВОРУЧ/ПРАВОРУЧ попер./наст.   0-9 № cue
+1 cue arrived in the watch folder, {1} in the list	1 cue надійшов до спостережуваної теки, {1} у списку
+EDITING THE LIST  2/5                  ? next page	РЕДАГУВАННЯ СПИСКУ  2/5                ? наст. сторінка
+OUTPUT AND SOUND  3/5                  ? next page	ВИХІД І ЗВУК  3/5                      ? наст. сторінка
+PLAYING A FILE  4/5                    ? next page	ВІДТВОРЕННЯ ФАЙЛУ  4/5                 ? наст. сторінка
+{1} cues arrived in the watch folder, {2} in the list	До спостережуваної теки надійшло cue: {1}, у списку: {2}
+ended after that cue, as asked: holding the last frame	завершено після цього кью, як просили: тримаю останній кадр
+that key opens a prompt: use the terminal Mini runs in	ця клавіша відкриває запит: використайте термінал, де запущено Mini
+The show must go on. Unfortunately for you, so must you.	Шоу має тривати. На жаль для тебе, ти теж.
+no folder to watch yet: Shift+W in the terminal, or --watch	теку для спостереження не задано: Shift+W у терміналі або --watch
+The desk has GO while following. SYNC STOP to stop following.	Під час слідування GO має пульт. SYNC СТОП, щоб припинити слідування.
+nothing to play yet: drop files on the output window, or press A and type a path	поки нічого грати: перетягніть файли у вікно виходу або натисніть A і введіть шлях
+Enter a non-negative number of seconds	Введіть невід'ємне число секунд
