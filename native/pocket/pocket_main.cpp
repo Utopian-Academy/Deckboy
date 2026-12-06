@@ -8715,6 +8715,7 @@ class Pocket {
     const Uint64 ns = SDL_GetTicksNS();
     eightPick_ = deckboy::core::eightball::nextPick(eightPick_, ns);
     eightAt_ = static_cast<double>(ns) / 1e9;
+    eightAsked_ = true;
   }
 
   void serviceShake() {
@@ -8727,13 +8728,15 @@ class Pocket {
     if (!SDL_GetSensorData(accel_, a, 3)) return;
     const float jolt = std::fabs(std::sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]) - SDL_STANDARD_GRAVITY);
     const Uint64 now = SDL_GetTicks();
-    if (jolt > 12.0f && now - lastJolt_ > 80) {   // a hard flick, counted once
+    // The ball asks for an ordinary shake (James 12-06: "a bit hard to
+    // shake"): two firm flicks; the face still wants a hard one, three times.
+    if (jolt > (ball ? 6.0f : 12.0f) && now - lastJolt_ > 80) {   // a flick, counted once
       lastJolt_ = now;
       jolts_.push_back(now);
     }
     while (!jolts_.empty() && now - jolts_.front() > 900) jolts_.erase(jolts_.begin());
     // three flicks inside a second is a shake; still shaking keeps him apart
-    if (jolts_.size() >= 3) {
+    if (jolts_.size() >= (ball ? 2u : 3u)) {
       if (ball) {
         // still churning from the last shake: more of the same shake
         if (static_cast<double>(SDL_GetTicksNS()) / 1e9 - eightAt_ > deckboy::core::eightball::kRiseEnd) {
@@ -10534,7 +10537,7 @@ class Pocket {
       genCue_ = c;
       genTime_ = static_cast<double>(SDL_GetTicksNS()) / 1e9;
       genEightSince_ = genTime_ - eightAt_;
-      genEightPick_ = eightPick_;
+      genEightPick_ = eightAsked_ ? eightPick_ : deckboy::core::eightball::kNotAsked;
       genW_ = w;
       genH_ = h;
       genScale_ = static_cast<double>(w) / std::max(1, programW_);
@@ -12380,7 +12383,9 @@ class Pocket {
     }
     engine_->loadCue(forTake, true, style == TransitionStyle::Cut ? 0.0 : fade, fade > 0 ? style : TransitionStyle::Cut);
     showTextCue(c);   // a text cue's words are the picture the transition goes to
-    if (isEightBall(c)) askEightBall();   // taking the ball asks it again
+    // Taking the ball puts it up unasked: no die, no words, until a shake
+    // (James 12-06: "it shouldnt show any text or the triangle UNTIL you shake it").
+    if (isEightBall(c)) { eightAsked_ = false; eightAt_ = static_cast<double>(SDL_GetTicksNS()) / 1e9; }
     // Into a camera: its newest frame is the picture the transition goes to.
     if (isCameraCue(c) && camPrerollHas_ && camPrerollPath_ == c.path) {
       DecodedFrame first = camPreroll_;
@@ -12784,6 +12789,7 @@ class Pocket {
   // The Magic 8 Ball: when it was last shaken (SDL seconds) and the answer then.
   double eightAt_ = 0, genEightSince_ = 0;
   std::uint32_t eightPick_ = 0, genEightPick_ = 0;
+  bool eightAsked_ = false;   // a shake since the ball was taken
   // THE SAMPLER (core/sampler.hpp). The beat: the show's tempo (vj_bpm, the
   // desk's), TAP, or Ableton Link when the show has it on.
   double beat_ = 0, prevBeat_ = 0, lastClockAt_ = 0;

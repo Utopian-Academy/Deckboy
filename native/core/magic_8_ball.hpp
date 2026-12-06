@@ -50,6 +50,10 @@ inline std::uint32_t nextPick(std::uint32_t previous, std::uint64_t noise) {
   return pick;
 }
 
+// The ball before anyone has shaken it: no die, no words, calm ink. Passed
+// as the pick; `since` is then the time since it was taken.
+inline constexpr std::uint32_t kNotAsked = 0xFFFFFFFFu;
+
 // The ball's timeline, in seconds since the shake.
 inline constexpr double kChurnEnd = 1.1;    // the ball shakes and the liquid churns
 inline constexpr double kRiseEnd = 2.2;     // the die floats up into the window

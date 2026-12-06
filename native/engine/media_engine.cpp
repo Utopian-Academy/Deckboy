@@ -17860,23 +17860,24 @@ void MediaEngine::buildMagic8Ball(DecodedFrame& frame, double since, std::uint32
     return t * t * (3.0 - 2.0 * t);
   };
   since = std::max(0.0, since);
+  const bool asked = pick != eb::kNotAsked;   // before the first shake: the ball alone
   // The nebula drifts on the wall clock of the shake, so a held answer still
   // breathes; it is a function of `since`, so every consumer agrees.
   const double t = since;
-  const double shake = since < eb::kChurnEnd ? (1.0 - since / eb::kChurnEnd) : 0.0;
+  const double shake = asked && since < eb::kChurnEnd ? (1.0 - since / eb::kChurnEnd) : 0.0;
   const double cx = W * 0.5 + S * 0.035 * std::sin(since * 38.0) * shake;
   const double cy = H * 0.5 + S * 0.022 * std::cos(since * 31.0) * shake;
   const double R = S * 0.42, Rw = R * 0.47;
-  const double rise = smooth(eb::kChurnEnd * 0.8, eb::kRiseEnd, since);
+  const double rise = asked ? smooth(eb::kChurnEnd * 0.8, eb::kRiseEnd, since) : 0.0;
   const double rt = Rw * 0.92 * (0.6 + 0.4 * rise);                  // the die's circumradius
   const double ang = (1.0 - rise) * 1.1 * (pick % 2 ? 1.0 : -1.0);   // turning level as it rises
   const double tcx = cx + (1.0 - rise) * Rw * 0.12 * (pick % 3 ? 1.0 : -1.0);
   const double tcy = cy + (1.0 - rise) * Rw * 0.6;
   const double ca = std::cos(ang), sa = std::sin(ang);
   const double s3 = std::sqrt(3.0);
-  const double churn = 1.0 - rise;
+  const double churn = asked ? 1.0 - rise : 0.0;
   const double soft = 1.0 + churn * rt * 0.22;       // the die's edge: blurred in the murk, sharp at the glass
-  const double dieShow = 0.12 + 0.88 * rise;         // and dim until it reaches the glass
+  const double dieShow = asked ? 0.12 + 0.88 * rise : 0.0;         // and dim until it reaches the glass
 
   // THE NEBULA, at a quarter of the size (it is all soft), sampled bilinearly.
   auto hash = [](int x, int y) {
@@ -18046,7 +18047,7 @@ void MediaEngine::buildMagic8Ball(DecodedFrame& frame, double since, std::uint32
 
   // THE WORDS, once the die is level: laid into the triangle line by line,
   // each line as wide as the triangle is at its foot, as large as fits.
-  const double words = smooth(eb::kRiseEnd - 0.25, eb::kWordsEnd, since);
+  const double words = asked ? smooth(eb::kRiseEnd - 0.25, eb::kWordsEnd, since) : 0.0;
   if (words <= 0.01) return;
   const std::string answer = deckboy::core::i18n::translate(eb::kAnswers[pick % eb::kAnswerCount]);
   static const std::string font =

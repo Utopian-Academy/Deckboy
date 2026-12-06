@@ -1516,6 +1516,7 @@
         // Answers 0 and 6: the die turns (pick % 2) and drifts (pick % 3) the same way for both.
         expect(ball(3.0, 0) != ball(3.0, 6), "8 ball: the answer's words are drawn on the die");
         expect(ball(0.2, 0) == ball(0.2, 6), "8 ball: no words while it churns");
+        expect(ball(3.0, eb::kNotAsked) != ball(3.0, 0), "8 ball: before a shake, no die and no words");
       }
       expect(deckboy::core::i18n::translate("TAKE") == "TAKE", "cypher: english changes nothing");
     }
