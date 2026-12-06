@@ -81,8 +81,13 @@ def wait_ready(port, timeout=20.0):
 class Desk:
     def __init__(self, exe, root, clip, port, log):
         self.port = port
-        env = dict(os.environ, DECKBOY_ROOT=root, DECKBOY_COMPANION_PORT=str(port), DECKBOY_HIDE_WINDOWS="1",
-                   DECKBOY_SPOKEN_LOG=log)
+        # The state folder is the run's own (where "saved with this computer" looks:
+        # unpinned, Linux put it elsewhere), and a Linux runner with no sound card
+        # gets SDL's dummy device so the countdown's own device can open at all.
+        env = dict(os.environ, DECKBOY_ROOT=root, DECKBOY_STATE_DIR=root, DECKBOY_COMPANION_PORT=str(port),
+                   DECKBOY_HIDE_WINDOWS="1", DECKBOY_SPOKEN_LOG=log)
+        if sys.platform.startswith("linux") and "SDL_AUDIO_DRIVER" not in os.environ:
+            env["SDL_AUDIO_DRIVER"] = "dummy"
         self.out = open(os.path.join(root, "log-%d.txt" % int(time.time() * 1000)), "w")
         self.proc = subprocess.Popen([exe, "--import", clip], env=env, cwd=os.path.dirname(exe),
                                      stdout=self.out, stderr=subprocess.STDOUT)
@@ -124,7 +129,12 @@ def main():
     try:
         # 1. Off at first; the SPOKEN chip beside OUTPUT turns it on.
         check(status(port).startswith("OK SPOKEN: off"), "off on a new computer", status(port))
-        chip = json.loads(send(port, "STATUS JSON")).get("spokenChipRect") or [0, 0, 0, 0]
+        chip = [0, 0, 0, 0]
+        for _ in range(30):   # the first frames may not be drawn yet on a slow runner
+            chip = json.loads(send(port, "STATUS JSON")).get("spokenChipRect") or [0, 0, 0, 0]
+            if chip[2] > 0:
+                break
+            time.sleep(0.1)
         check(chip[2] > 0, "the SPOKEN chip is drawn beside OUTPUT", chip)
         if chip[2] > 0:
             send(port, "CLICK %d %d" % (chip[0] + chip[2] // 2, chip[1] + chip[3] // 2))

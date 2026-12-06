@@ -1863,6 +1863,11 @@ jobs:
         if: matrix.features == 'all'
         run: choco install ffmpeg-full innosetup -y --no-progress
 
+      # The Pro Player checks read the picture back with Pillow.
+      - name: Install Pillow
+        if: matrix.features == 'all'
+        run: python -m pip install --disable-pip-version-check pillow
+
       - name: Programme capture cadence and Main 10 picture
         if: matrix.features == 'all'
         shell: pwsh
