@@ -23,6 +23,8 @@ struct LayerStyleCache {
   std::vector<std::uint64_t> order;             // oldest first, for a small cap
   SDL_Texture* work = nullptr;
   int workW = 0, workH = 0;
+  SDL_Texture* fade = nullptr;   // a whole styled layer, composed to be faded as one
+  int fadeW = 0, fadeH = 0;
 };
 inline const SDL_FPoint& pivotRel(const SDL_FRect& dst, SDL_FPoint pivot);
 
@@ -127,6 +129,17 @@ inline void drawLayerStyleShape(SDL_Renderer* renderer, const SDL_FRect& shape, 
 }
 
 // The off-screen picture an inner style is put together on, at least w x h.
+inline SDL_Texture* layerStyleFadeTarget(SDL_Renderer* renderer, int w, int h) {
+  LayerStyleCache& cache = layerStyleCacheFor(renderer);
+  if (cache.fade && cache.fadeW >= w && cache.fadeH >= h) return cache.fade;
+  if (cache.fade) SDL_DestroyTexture(cache.fade);
+  cache.fadeW = std::max(cache.fadeW, (w + 255) / 256 * 256);
+  cache.fadeH = std::max(cache.fadeH, (h + 255) / 256 * 256);
+  cache.fade = deckboyCreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, cache.fadeW, cache.fadeH);
+  if (!cache.fade) cache.fadeW = cache.fadeH = 0;
+  return cache.fade;
+}
+
 inline SDL_Texture* layerStyleWork(SDL_Renderer* renderer, int w, int h) {
   LayerStyleCache& cache = layerStyleCacheFor(renderer);
   if (cache.work && cache.workW >= w && cache.workH >= h) return cache.work;
@@ -149,6 +162,60 @@ inline bool drawStyledLayer(SDL_Renderer* renderer, SDL_Texture* texture, const 
   // is put together at full strength and faded as one.
   opacity = std::clamp(opacity, 0.0, 1.0);
   const double S = std::max(1.0, static_cast<double>(std::min(dst.w, dst.h)));
+  // A FADING LAYER IS FADED AS ONE. The border, glow and shadow are filled
+  // shapes under the picture: faded each on its own, the half-clear picture
+  // showed the half-strong shape through it, and a styled cell going off air
+  // turned the border's colour (a group's mosaic, 2026-12-06). So the whole
+  // layer is put together at full strength off screen, then drawn once at
+  // the fade. Only while it fades; a layer at full strength draws direct.
+  if (opacity < 0.999 && opacity > 0.0 && blendMode == SDL_BLENDMODE_BLEND) {
+    const double reach = (st.border ? st.borderSize * S : 0.0) +
+                         (st.glow ? 2.0 * st.glowSize * S + 2.0 : 0.0) +
+                         (st.shadow ? st.shadowDistance * S + 2.0 * st.shadowSoftness * S + 2.0 : 0.0) + 4.0;
+    const double span = std::hypot(dst.w, dst.h) + 2.0 * reach;   // room for any turn
+    const int side = static_cast<int>(std::ceil(span));
+    if (SDL_Texture* layer = side <= 8192 ? layerStyleFadeTarget(renderer, side, side) : nullptr) {
+      SDL_Texture* before = SDL_GetRenderTarget(renderer);
+      SDL_Rect clip {};
+      const bool hadClip = SDL_RenderClipEnabled(renderer);
+      if (hadClip) SDL_GetRenderClipRect(renderer, &clip);
+      SDL_Rect view {};
+      SDL_GetRenderViewport(renderer, &view);
+      if (SDL_SetRenderTarget(renderer, layer)) {
+        SDL_SetRenderViewport(renderer, nullptr);
+        SDL_SetRenderClipRect(renderer, nullptr);
+        Uint8 cr = 0, cg = 0, cb = 0, ca = 0;
+        SDL_GetRenderDrawColor(renderer, &cr, &cg, &cb, &ca);
+        SDL_BlendMode drawBlend = SDL_BLENDMODE_NONE;
+        SDL_GetRenderDrawBlendMode(renderer, &drawBlend);
+        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+        const SDL_FRect box {0.0f, 0.0f, static_cast<float>(side), static_cast<float>(side)};
+        SDL_RenderFillRect(renderer, &box);
+        SDL_SetRenderDrawColor(renderer, cr, cg, cb, ca);
+        SDL_SetRenderDrawBlendMode(renderer, drawBlend);
+        const SDL_FRect local {static_cast<float>(side / 2.0 - dst.w / 2.0), static_cast<float>(side / 2.0 - dst.h / 2.0),
+                               dst.w, dst.h};
+        // into a clear target the colours land multiplied by their alpha
+        const bool drawn = drawStyledLayer(renderer, texture, src, local, degrees, flip, SDL_BLENDMODE_BLEND, st, 1.0);
+        SDL_SetRenderTarget(renderer, before);
+        SDL_SetRenderViewport(renderer, &view);
+        SDL_SetRenderClipRect(renderer, hadClip ? &clip : nullptr);
+        if (drawn) {
+          const float op = static_cast<float>(opacity);
+          SDL_SetTextureBlendMode(layer, SDL_BLENDMODE_BLEND_PREMULTIPLIED);
+          SDL_SetTextureColorModFloat(layer, op, op, op);
+          SDL_SetTextureAlphaModFloat(layer, op);
+          const SDL_FPoint centre {dst.x + dst.w / 2.0f, dst.y + dst.h / 2.0f};
+          const SDL_FRect at {centre.x - side / 2.0f, centre.y - side / 2.0f, static_cast<float>(side), static_cast<float>(side)};
+          SDL_RenderTexture(renderer, layer, &box, &at);
+          SDL_SetTextureColorModFloat(layer, 1.0f, 1.0f, 1.0f);
+          SDL_SetTextureAlphaModFloat(layer, 1.0f);
+          return true;
+        }
+      }
+    }
+  }
   const int radius = st.rounded ? static_cast<int>(std::lround(std::clamp(st.radius, 0.0, 0.5) * S)) : 0;
   const SDL_FPoint pivot {dst.x + dst.w / 2.0f, dst.y + dst.h / 2.0f};
   const double light = st.shadowAngle * 3.14159265358979 / 180.0;   // the one light: shadows fall this way

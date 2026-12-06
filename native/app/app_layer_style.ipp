@@ -20,7 +20,17 @@
   bool drawStyledLayer(SDL_Renderer* renderer, SDL_Texture* texture, const SDL_FRect& src, const SDL_FRect& dst,
                        double degrees, SDL_FlipMode flip, SDL_BlendMode blendMode,
                        const deckboy::style::LayerStyle& st) {
-    return deckboy::render::drawStyledLayer(renderer, texture, src, dst, degrees, flip, blendMode, st);
+    // The layer's fade is in the texture's alpha (a cue fading, a group's cell
+    // going off air): it goes in as the style's opacity, so the border, glow
+    // and shadow fade WITH the picture. Without it a fading cell left its
+    // border's filled shape standing at full strength -- the group's cells
+    // turned solid pink, cyan and yellow on their way out (2026-12-06).
+    float fade = 1.0f;
+    SDL_GetTextureAlphaModFloat(texture, &fade);
+    SDL_SetTextureAlphaModFloat(texture, 1.0f);
+    const bool drawn = deckboy::render::drawStyledLayer(renderer, texture, src, dst, degrees, flip, blendMode, st, fade);
+    SDL_SetTextureAlphaModFloat(texture, fade);
+    return drawn;
   }
 
   bool cueSectionStyleOpen_ = false;
