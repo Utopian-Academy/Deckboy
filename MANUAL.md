@@ -4438,88 +4438,84 @@ This table is generated from the list the app itself draws on **Ctrl+/**, and
 
 | Key | Action |
 |-----|--------|
-| `Enter` | Take selected cue live |
-| `Space` | Play / Pause |
-| `.` / `,` | Skip to next / previous cue |
-| `PgDn` / `PgUp` | Take next / previous with the transition, even from an output |
-| `Right` / `Left` | The same as PgDn / PgUp (a clicker set to arrows) |
+| `Alt+1` | GO TO 10 |
+| `Alt+2` | GO TO 20 |
+| `Alt+3` | GO TO 30 |
+| `Enter` / `Num Enter` | Take selected cue live |
+| `Shift+Enter` | Cut a running transition (else take) |
+| `Space` | Play / Pause (or take) |
+| `Shift+Space` | Play / Pause, when Space takes |
+| `PgDn` / `Right` | Take next (the clicker) |
+| `PgUp` / `Left` | Take previous (the clicker) |
+| `.` | Skip to next cue |
+| `,` | Skip to previous cue |
 | `S` | Stop active cue |
+| `Ctrl+R` | Rerack (rewind to start) |
 | `Ctrl+Enter` | Take on every deck at once |
 | `Ctrl+Space` | Play / Pause every deck |
 | `Ctrl+Shift+Space` | Stop every deck |
-| `Ctrl+R` | Rerack (rewind to start) |
-| `Up` / `Down` | Navigate cue list |
-| `Ctrl+A` | Select every cue in the focused playlist |
-| `Shift+Left` / `Right` | Step a paused video one frame (Ctrl: 10, Alt: 1 s) |
-| `Home` / `End` | Skip to start/end |
-| `I` | Import media files |
+| `B` | Blackout (playback continues) |
+| `C` | Clear: stop all, output off |
+| `Up` | Select the cue above |
+| `Down` | Select the cue below |
+| `Shift+Up` | Move the selected cue up |
+| `Shift+Down` | Move the selected cue down |
+| `Ctrl+A` | Select every cue |
+| `J` | Jump to the live cue |
+| `Tab` | Next playlist |
+| `Shift+Tab` | Previous playlist |
+| `Ctrl+G` | GOTO cue number |
+| `Ctrl+F` | Find cue by name/number |
+| `Ctrl+Shift+F` | Find the next match |
+| `L` | Toggle loop |
+| `E` | Toggle hold (pause at end) |
+| `X` | Cycle end action |
+| `K` | Cycle color tag |
+| `[` | Fade in: shorter |
+| `]` | Fade in: longer |
+| `Shift+[` | Fade out: shorter |
+| `Shift+]` | Fade out: longer |
 | `Ctrl+I` | Set in point at playhead |
 | `Ctrl+O` | Set out point at playhead |
+| `U` | Clear overlays |
+| `I` | Import media files |
+| `P` | Add pattern cue |
+| `Shift+B` | Add browser cue |
 | `Delete` / `Bksp` | Delete selected cue(s) |
+| `Ctrl+Shift+R` | Renumber cues |
+| `Ctrl+Z` | Undo |
+| `Ctrl+Shift+Z` | Redo |
 | `Ctrl+C` | Copy selected cue settings |
 | `Ctrl+V` | Paste cue settings to selection |
 | `Ctrl+Shift+C` | Copy focused warp settings |
 | `Ctrl+Shift+V` | Paste focused warp settings |
-| `Ctrl+Z` | Undo |
-| `Ctrl+Shift+Z` | Redo |
-| `Ctrl+G` | GOTO cue number |
-| `Ctrl+F` | Find cue by name/number |
-| `Ctrl+Shift+F` | Find the next match |
-| `Ctrl+Shift+R` | Renumber cues |
 | `Ctrl+S` | Save project |
 | `Ctrl+Shift+S` | Save project as... |
 | `Ctrl+Shift+E` | Export bundled project |
 | `O` | Open project |
 | `Ctrl+N` | New project |
-| `L` | Toggle loop |
-| `E` | Toggle hold (pause at end) |
-| `X` | Cycle end action |
-| `K` | Cycle color tag |
-| `J` | Jump to the live cue |
-| `B` | Blackout - instant, playback continues |
-| `C` | Clear instantly - stop all decks, disarm output |
-| `U` | Clear overlays |
-| `N` | Toggle NDI send |
-| `F` | Toggle fullscreen output |
-| `F11` | Fullscreen the control window |
-| `Shift+B` | Add browser cue |
-| `P` | Add pattern cue |
-| `A` / `D` | Cycle audio device / display |
-| `T` | Run timecode |
-| `Shift+O` | Toggle time overlay |
-| `[` / `]` | Shorten / lengthen fade |
-| `Esc` | Desk, then clear output, then quit |
 | `Ctrl+Q` | Quit (asks first) |
-| `Ctrl+D` | Dashboard: tiles and the master tracker |
-| `Ctrl+` / `` | This shortcut overlay |
+| `F` | Toggle fullscreen output |
+| `N` | Toggle NDI send |
+| `D` | Cycle display |
+| `A` | Cycle audio device |
+| `Shift+O` | Toggle time overlay |
+| `T` | Run timecode |
+| `5` | Timecode chase |
+| `=` / `+` | Volume up |
+| `-` | Volume down |
 | `Ctrl+,` | Preferences |
-| `+` / `-` | Volume up/down |
+| `Ctrl+/` | This shortcut overlay |
+| `Ctrl+D` | Dashboard and tracker |
+| `F11` | Fullscreen the control window |
+| `1` | Sound effects on / off |
+| `2` | Interface animations on / off |
+| `4` | Loop the playlist |
+| `6` | Shuffle |
+| `Shift+I` | Info: picture, outputs and control |
+| `Esc` | Desk, then clear output, then quit |
+| `Shift+Left` / `Right` | Step a paused video one frame (Ctrl: 10, Alt: 1 s) |
 | `Shift+drag` | Snap warp corners to grid |
-
----
-### Changing the keys
-
-Settings > Control > KEYBOARD SHORTCUTS shows the desk's keys in groups. Click a
-key, then press the new one; each action can have two. Click a key again while
-it waits to remove it. The keys Deckboy came with are the **Factory** profile,
-which does not change; your first change makes **My keys**. NEW, RENAME, DELETE
-and RESET ALL work on profiles; EXPORT writes a text file you can edit, IMPORT
-adds one. A key you give to a second action moves to it. Esc, the keys in text
-fields and the frame steps do not change. The Control tab also has MIDI CONTROL
-(its Port list shows the inputs connected now, and Monitor opens the MIDI and
-OSC monitor), REMOTE CONTROL, OSC QUERY / FEEDBACK, the vMix API and TALLY
-TRIGGERS.
-
-### Game controllers
-
-A gamepad or a flight stick runs the desk with no setup. On a gamepad, **A is
-GO** and **B is STOP** (on a Nintendo pad, A is the button on the right). The
-left face button plays or pauses; the top face button is TAKE. D-pad up and down
-move the selection (hold to repeat); left and right select the playlist. LB and
-RB skip back and on. LT is CUT. Hold RT to HOLD a transition and let go to RUN.
-The right stick moves the master level. Start takes all the playlists; Back held
-for 1 second is BLACKOUT. Some flight sticks have maps of their own (Logitech
-Extreme 3D Pro, X56, Saitek X52 and X52 Pro, Thrustmaster T.16000M).
 
 ## 25. Command-Line Flags
 

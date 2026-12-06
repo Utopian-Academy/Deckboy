@@ -90,39 +90,9 @@ def handled_chords(text):
     return found
 
 
-def listed_chords(text):
-    """Every Ctrl chord the overlay's table names, as a set of labels."""
-    start = text.find("ShortcutEntry shortcuts[]")   # static or not: its Space row follows a setting
-    if start < 0:
-        sys.exit("audit_shortcuts: could not find the shortcuts table")
-    end = text.find("};", start)
-    table = text[start:end]
-    found = set()
-    for key in re.findall(r'\{\s*"([^"]+)"\s*,', table):
-        # "Ctrl+Shift+Space" yes; ". / ," and "Up / Down" no.
-        if key.startswith("Ctrl+"):
-            found.add(key)
-    return found
-
-
 def normalise(chord):
     """Compare case-insensitively on the key, so Ctrl+D matches Ctrl+d."""
     return chord.lower()
-
-
-def overlay_table(text):
-    """Every (key, description) pair the overlay draws, in order."""
-    start = text.find("ShortcutEntry shortcuts[]")   # static or not: its Space row follows a setting
-    if start < 0:
-        sys.exit("audit_shortcuts: could not find the shortcuts table")
-    end = text.find("};", start)
-    table = text[start:end]
-    # A row that follows a setting is two ternaries, {cond ? "A" : "B", cond ? "C" : "D"}
-    # (the Space row: SHOW FLOW's "Space takes"). It is read as the setting's
-    # default, the else branches, which is what MANUAL.md describes.
-    ternary = r'\?\s*"[^"]+"\s*:\s*"([^"]+)"'
-    rows = re.findall(r'\{\s*(?:"([^"]+)"|[^{}",]*' + ternary + r')\s*,\s*(?:"([^"]+)"|[^{}",]*' + ternary + r')\s*\}', table)
-    return [(a or b, c or d) for a, b, c, d in rows]
 
 
 def manual_table(text):
@@ -154,17 +124,96 @@ def manual_table(text):
     return rows
 
 
+# ── THE KEYS ARE A TABLE OF ACTIONS NOW (0.99.432) ─────────────────────────
+#
+# Shortcuts became editable: native/app/app_shortcuts.ipp lists every action
+# with its factory keys (shortcutActions), and the Ctrl+/ sheet draws the
+# active profile's keys from it plus three fixed rows. A profile's key is
+# turned into the factory chord before the handler sees it, so the handler
+# still tests the factory chords. The sheet is read from the FACTORY table
+# (what a new install shows, and what MANUAL.md documents).
+
+SHORTCUTS_IPP = os.path.join(ROOT, "native", "app", "app_shortcuts.ipp")
+
+SDL_NAMES = {"RETURN": "Enter", "KP_ENTER": "Num Enter", "PAGEDOWN": "PgDn", "PAGEUP": "PgUp",
+             "ESCAPE": "Esc", "BACKSPACE": "Bksp", "DELETE": "Delete", "SPACE": "Space",
+             "COMMA": ",", "PERIOD": ".", "SLASH": "/", "EQUALS": "=", "PLUS": "+", "MINUS": "-",
+             "LEFTBRACKET": "[", "RIGHTBRACKET": "]", "TAB": "Tab", "LEFT": "Left", "RIGHT": "Right",
+             "UP": "Up", "DOWN": "Down", "HOME": "Home", "END": "End"}
+
+
+def chord_name(args):
+    """chordOf(SDLK_X, ctrl, shift, alt) -> "Ctrl+Alt+Shift+X", as shortcutChordName."""
+    parts = [p.strip() for p in args.split(",")]
+    key = parts[0][len("SDLK_"):]
+    flags = [p == "true" for p in parts[1:]] + [False, False, False]
+    ctrl, shift, alt = flags[0], flags[1], flags[2]
+    name = SDL_NAMES.get(key, key.upper() if len(key) == 1 else key.title() if key.isalpha() else key)
+    return ("Ctrl+" if ctrl else "") + ("Alt+" if alt else "") + ("Shift+" if shift else "") + name
+
+
+def factory_actions(text):
+    """Every (id, keys, label) in shortcutActions(), keys as the sheet writes them."""
+    start = text.find("static const std::vector<ShortcutAction>& shortcutActions()")
+    if start < 0:
+        sys.exit("audit_shortcuts: could not find shortcutActions() in app_shortcuts.ipp")
+    body = text[start:text.find("return a;", start)]
+    rows = re.findall(r'\{"([a-z0-9_]+)",\s*"([^"]*)",\s*\d+,\s*\{(.*?)\}\},?\s*(?://[^\n]*)?\n', body)
+    out = []
+    for action_id, label, chords in rows:
+        names = [chord_name(c) for c in re.findall(r"chordOf\(([^)]*)\)", chords)]
+        out.append((action_id, " / ".join(names), label))
+    return out
+
+
+def fixed_rows(text):
+    """The rows the overlay adds after the profile's: shortcuts.push_back({"key", "desc"})."""
+    return re.findall(r'shortcuts\.push_back\(\{\s*"([^"]+)"\s*,\s*"([^"]+)"\s*\}\)', text)
+
+
+def listed_chords(text):
+    return {k for _, keys, _ in factory_actions(text) for k in keys.split(" / ") if k.startswith("Ctrl+")}
+
+
+def overlay_table(overlays):
+    actions = factory_actions(io.open(SHORTCUTS_IPP, encoding="utf-8", errors="replace").read())
+    return [(keys, label) for _, keys, label in actions if keys] + fixed_rows(overlays)
+
+
+def write_manual(rows):
+    text = io.open(MANUAL, encoding="utf-8", newline="").read()
+    nl = "\r\n" if "\r\n" in text else "\n"
+    head = text.find("## 24. Keyboard Reference")
+    tail = text.find("## 25.", head)
+    table_at = text.find("| Key | Action |", head)
+    def cell(keys):
+        return " / ".join("`%s`" % k.strip() for k in keys.split(" / "))
+    lines = ["| Key | Action |", "|-----|--------|"] + ["| %s | %s |" % (cell(k), d) for k, d in rows]
+    text = text[:table_at] + nl.join(lines) + nl + nl + text[tail:]
+    io.open(MANUAL, "w", encoding="utf-8", newline="").write(text)
+
+
 def main():
     overlays = io.open(OVERLAYS, encoding="utf-8", errors="replace").read()
     keys = io.open(INPUT_IPP, encoding="utf-8", errors="replace").read()
 
+    shortcuts_text = io.open(SHORTCUTS_IPP, encoding="utf-8", errors="replace").read()
+    if "--write" in sys.argv:
+        write_manual(overlay_table(overlays))
+        print("MANUAL.md section 24 written from the factory keys")
     handled = handled_chords(keys)
-    listed = listed_chords(overlays)
+    # and the chords the handler asks for by action id (earlyShortcut("stop_all"),
+    # shortcutIs(key, mod, "take_next")): that action's factory keys
+    by_id = set(re.findall(r'(?:earlyShortcut|shortcutIs)\([^;]*?"([a-z0-9_]+)"\s*\)', keys))
+    for action_id, chord_keys, _ in factory_actions(shortcuts_text):
+        if action_id in by_id:
+            handled |= {k for k in chord_keys.split(" / ") if k.startswith("Ctrl+")}
+    listed = listed_chords(shortcuts_text)
     if not handled:
         sys.exit("audit_shortcuts: found no Ctrl chords in app_input.ipp -- "
                  "did the handler change shape?")
     if not listed:
-        sys.exit("audit_shortcuts: found no Ctrl chords in the overlay table")
+        sys.exit("audit_shortcuts: found no Ctrl chords in shortcutActions()")
 
     listed_norm = {normalise(c) for c in listed}
     handled_norm = {normalise(c) for c in handled}
