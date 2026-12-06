@@ -6108,3 +6108,5 @@ Song {1}/{2}: {3}, pattern {4}	Utwór {1}/{2}: {3}, wzór {4}
 Pick a pad for beat {1}, or REST	Wybierz pad dla uderzenia {1} lub PAUZA
 Text {1}	Tekst {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER – ZACHOWAJ.  /  ZACZYNA NOWY WIERSZ
+PLAYLIST'S	PLAYLISTY
+CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: PLAYLISTY lub wyjście od 1 do {1}

@@ -375,11 +375,11 @@
         }
         const std::string want = toUpper(parts[1]);
         int target = -1;
-        if (want != "ALL") {
+        if (want != "ALL" && want != "PLAYLIST'S" && want != "PLAYLISTS" && want != "PLAYLIST") {
           const auto n = parseNumber(1);
           const int count = static_cast<int>(project_.outputs.size());
           if (!n || *n < 1 || *n > count || std::floor(*n) != *n) {
-            failRemoteCommand(deckboy::core::i18n::format("CUEOUTPUT: ALL or an output from 1 to {1}",
+            failRemoteCommand(deckboy::core::i18n::format("CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}",
                                                           {std::to_string(count)}));
             return;
           }

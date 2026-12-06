@@ -6065,3 +6065,5 @@ Song {1}/{2}: {3}, pattern {4}	Chanson {1}/{2} : {3}, mire {4}
 Pick a pad for beat {1}, or REST	Choisir un pad pour le temps {1}, ou SILENCE
 Text {1}	Texte {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER : GARDER.  /  COMMENCE UNE NOUVELLE LIGNE
+PLAYLIST'S	DE LA LISTE
+CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT : DE LA LISTE ou une sortie de 1 à {1}

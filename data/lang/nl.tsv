@@ -6060,3 +6060,5 @@ Song {1}/{2}: {3}, pattern {4}	Nummer {1}/{2}: {3}, patroon {4}
 Pick a pad for beat {1}, or REST	Kies een pad voor tel {1}, of RUST
 Text {1}	Tekst {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER BEHOUDT.  /  BEGINT EEN NIEUWE REGEL
+PLAYLIST'S	VAN DE AFSPEELLIJST
+CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: PLAYLIST'S of een uitgang van 1 tot {1}

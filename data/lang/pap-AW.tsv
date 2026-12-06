@@ -6106,3 +6106,5 @@ Song {1}/{2}: {3}, pattern {4}	Cancion {1}/{2}: {3}, patron {4}
 Pick a pad for beat {1}, or REST	Cohe un pad pa tempo {1}, of PAUSA
 Text {1}	Texto {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER PA TENE.  /  TA CUMINSA UN LIÑA NOBO
+PLAYLIST'S	DI PLAYLIST
+CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: DI PLAYLIST of un salida di 1 pa {1}

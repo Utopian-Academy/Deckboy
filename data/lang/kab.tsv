@@ -6123,3 +6123,5 @@ Song {1}/{2}: {3}, pattern {4}	Tizlit {1}/{2}: {3}, amudel {4}
 Pick a pad for beat {1}, or REST	Fren yiwen n pad i uḍebsi {1}, neɣ ASGUNFU
 Text {1}	Aḍris {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER I UḤRAZ.  /  YETTEBDU IZIRIG AMAYNUT
+PLAYLIST'S	TIN N TBDART
+CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: TIN N TBDART neɣ tuffɣa seg 1 ɣer {1}

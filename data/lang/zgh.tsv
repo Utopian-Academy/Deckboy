@@ -6150,3 +6150,5 @@ Song {1}/{2}: {3}, pattern {4}	ⵜⴰⵣⵍⵉⵜ {1}/{2}: {3}, ⴰⵍⴳⵓⵖ 
 Pick a pad for beat {1}, or REST	ⵙⵜⵉ pad ⵉ ⵓⴹⴱⵙⵉ {1}, ⵏⵖ ⴰⵙⵓⵏⴼⵓ
 Text {1}	ⴰⴹⵕⵉⵚ {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER ⴰⴷ ⵜⵟⵟⴼⴷ.  /  ⴰⴷ ⵜⴱⴷⵓⴷ ⵉⵣⵉⵔⵉ ⴰⵎⴰⵢⵏⵓ
+PLAYLIST'S	ⵜⵉⵏ ⵜⴱⴷⴰⵔⵜ
+CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: ⵜⵉⵏ ⵜⴱⴷⴰⵔⵜ ⵏⵖ ⵢⴰⵜ ⵜⵓⴼⴼⵖⴰ ⵣⵖ 1 ⵙ {1}

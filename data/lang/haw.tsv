@@ -6103,3 +6103,5 @@ Song {1}/{2}: {3}, pattern {4}	Mele {1}/{2}: {3}, kāpoʻe {4}
 Pick a pad for beat {1}, or REST	Koho i kekahi pad no ke kuʻi {1}, a i ʻole HOʻOMAHA
 Text {1}	Huaʻōlelo {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER E HOʻOPAʻA.  /  HOʻOMAKA I KA LAINA HOU
+PLAYLIST'S	O KA PAPA HELU
+CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: O KA PAPA HELU a i ʻole he puka mai 1 a i {1}

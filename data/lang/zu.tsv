@@ -6128,3 +6128,5 @@ Song {1}/{2}: {3}, pattern {4}	Ingoma {1}/{2}: {3}, iphethini {4}
 Pick a pad for beat {1}, or REST	Khetha i-pad yesigqi {1}, noma IKHEFU
 Text {1}	Umbhalo {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER UKUGCINA.  /  UKUQALA UMUGQA OMUSHA
+PLAYLIST'S	OKOHLU
+CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: OKOHLU noma okuphumayo okukodwa kusuka ku-1 kuya ku-{1}

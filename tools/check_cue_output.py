@@ -235,7 +235,7 @@ def main():
         check("Output 2" in reply, "after a restart, the green cue is still for Output 2",
               reply)
         send(port + 1, "SELECT 2")
-        check("ALL" in send(port + 1, "CUEOUTPUT"), "and the red cue for ALL", send(port + 1, "CUEOUTPUT"))
+        check("PLAYLIST'S" in send(port + 1, "CUEOUTPUT"), "and the red cue for its playlist's outputs", send(port + 1, "CUEOUTPUT"))
     finally:
         desk.close()
 

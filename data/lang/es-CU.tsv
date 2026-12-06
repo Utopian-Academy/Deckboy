@@ -6096,3 +6096,5 @@ Song {1}/{2}: {3}, pattern {4}	Canción {1}/{2}: {3}, patrón {4}
 Pick a pad for beat {1}, or REST	Escoge un pad para el pulso {1}, o SILENCIO
 Text {1}	Texto {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER CONSERVA.  /  EMPIEZA UNA LÍNEA NUEVA
+PLAYLIST'S	DE LA LISTA
+CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: DE LA LISTA o una salida del 1 al {1}

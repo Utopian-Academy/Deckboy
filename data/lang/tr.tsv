@@ -6133,3 +6133,5 @@ Song {1}/{2}: {3}, pattern {4}	Şarkı {1}/{2}: {3}, desen {4}
 Pick a pad for beat {1}, or REST	{1}. vuruş için bir pad seçin veya SUS
 Text {1}	Metin {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER İLE TUT.  /  YENİ SATIR BAŞLATIR
+PLAYLIST'S	ÇALMA LİSTESİNİN
+CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: ÇALMA LİSTESİNİN veya 1 ile {1} arası bir çıkış

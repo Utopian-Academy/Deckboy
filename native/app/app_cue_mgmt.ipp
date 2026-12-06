@@ -1374,7 +1374,9 @@
 
   std::string cueOutputLabel(const Cue& cue) const {
     const int o = effectiveCueOutput(cue);
-    return o < 0 ? std::string("ALL") : outputLabel(o);
+    // James 12-06: "ALL" read as every screen; it is every output the cue's
+    // playlist feeds, so it says so.
+    return o < 0 ? std::string("PLAYLIST'S") : outputLabel(o);
   }
 
   // ALL, output 1, output 2, ... and round again.

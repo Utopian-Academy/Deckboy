@@ -6143,3 +6143,5 @@ Song {1}/{2}: {3}, pattern {4}	Пісня {1}/{2}: {3}, шаблон {4}
 Pick a pad for beat {1}, or REST	Виберіть пед для долі {1} або ПАУЗА
 Text {1}	Текст {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER — ПРИЙНЯТИ.  /  ПОЧИНАЄ НОВИЙ РЯДОК
+PLAYLIST'S	ПЛЕЙЛИСТА
+CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: ПЛЕЙЛИСТА або вихід від 1 до {1}

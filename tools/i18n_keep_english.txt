@@ -2639,3 +2639,9 @@ zh-Hans	BPM {1}
 zh-Hant	BPM {1}
 zu	BPM {1}
 de	Text {1}
+ar	PLAYLIST'S
+bg	PLAYLIST'S
+ckb	PLAYLIST'S
+da	PLAYLIST'S
+de	PLAYLIST'S
+el	PLAYLIST'S

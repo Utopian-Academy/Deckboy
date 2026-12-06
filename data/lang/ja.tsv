@@ -6145,3 +6145,5 @@ Song {1}/{2}: {3}, pattern {4}	曲 {1}/{2}: {3}、パターン {4}
 Pick a pad for beat {1}, or REST	拍 {1} のパッドを選択、または 休符
 Text {1}	テキスト {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTERで確定。  /  新しい行を開始
+PLAYLIST'S	プレイリストの
+CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: プレイリストの、または 1〜{1} の出力

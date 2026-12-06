@@ -6158,3 +6158,5 @@ Song {1}/{2}: {3}, pattern {4}	آهنگ {1}/{2}: {3}، الگو {4}
 Pick a pad for beat {1}, or REST	برای ضرب {1} یک پد انتخاب کنید، یا سکوت
 Text {1}	متن {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER: نگه‌داشتن.  /  شروع خط جدید
+PLAYLIST'S	مال فهرست پخش
+CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: مال فهرست پخش یا یک خروجی از 1 تا {1}

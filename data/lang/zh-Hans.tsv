@@ -6138,3 +6138,5 @@ Song {1}/{2}: {3}, pattern {4}	歌曲 {1}/{2}：{3}，图案 {4}
 Pick a pad for beat {1}, or REST	为第 {1} 拍选择打击垫，或选择休止
 Text {1}	文字 {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER 保留。  /  换行
+PLAYLIST'S	播放列表的
+CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: 播放列表的，或从 1 到 {1} 的某个输出

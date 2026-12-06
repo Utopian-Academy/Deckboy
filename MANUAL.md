@@ -1754,14 +1754,15 @@ HDR output asks SDL's GPU renderer for the same, untested so far.
 
 ### One output per cue
 
-A cue's OUTPUT section is ALL (the default) or one output. A cue for one output
+A cue's OUTPUT section is PLAYLIST'S (the default: every output its playlist
+feeds) or one output. A cue for one output
 plays only there; the other outputs keep what they had. Its row shows the
-output, for example OUT 2. A cue for ALL takes every output back. When a cue on
+output, for example OUT 2. A cue for PLAYLIST'S takes its playlist's outputs back. When a cue on
 one output ends and does not loop or hold, that output goes black. STOP, PLAY
 and PAUSE act on all the playlist's outputs together, and CLEAR stops
 everything. Its sound goes to the playlist's device and into that output's
 recording, stream and NDI. A cue on one output does not auto-advance in this
-version. Remote: `CUEOUTPUT [ALL | <output>]`.
+version. Remote: `CUEOUTPUT [PLAYLIST'S | <output>]` (ALL is also accepted).
 
 ## 13. Recording
 

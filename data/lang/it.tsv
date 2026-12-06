@@ -6094,3 +6094,5 @@ Song {1}/{2}: {3}, pattern {4}	Brano {1}/{2}: {3}, pattern {4}
 Pick a pad for beat {1}, or REST	Scegli un pad per il battito {1}, o PAUSA
 Text {1}	Testo {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER PER TENERE.  /  INIZIA UNA NUOVA RIGA
+PLAYLIST'S	DELLA SCALETTA
+CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: DELLA SCALETTA o un'uscita da 1 a {1}
