@@ -1,0 +1,301 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// layer_style_draw.hpp -- drawing a picture with its layer styles (SDL).
+//
+// Shared by the desk (renderTextureWithCueGeometry, app_layer_style.ipp)
+// and the engine's own draw (MediaEngine::drawTextureFitted), which is how
+// Pocket shows a picture: before 2026-12-05 the styles lived in the desk
+// only, and Pocket drew every styled cue plain.
+#pragma once
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <map>
+#include <vector>
+
+#include "core/layer_style.hpp"
+#include "core/sdl_compat.hpp"
+
+namespace deckboy::render {
+
+struct LayerStyleCache {
+  std::map<std::uint64_t, SDL_Texture*> soft;   // freed by the renderer with it
+  std::vector<std::uint64_t> order;             // oldest first, for a small cap
+  SDL_Texture* work = nullptr;
+  int workW = 0, workH = 0;
+};
+inline const SDL_FPoint& pivotRel(const SDL_FRect& dst, SDL_FPoint pivot);
+
+inline void SDLCALL layerStyleCacheGone(void* /*userdata*/, void* value) { delete static_cast<LayerStyleCache*>(value); }
+
+inline LayerStyleCache& layerStyleCacheFor(SDL_Renderer* renderer) {
+  const SDL_PropertiesID props = SDL_GetRendererProperties(renderer);
+  void* p = SDL_GetPointerProperty(props, "deckboy.layer_style", nullptr);
+  if (!p) {
+    p = new LayerStyleCache;
+    SDL_SetPointerPropertyWithCleanup(props, "deckboy.layer_style", p, layerStyleCacheGone, nullptr);
+  }
+  return *static_cast<LayerStyleCache*>(p);
+}
+
+// A rounded rectangle of radius `r`, softened by `blur`, with `margin`
+// pixels of room round it; `inverse` is everything outside it instead.
+// White, its shape in the alpha: colour comes from the texture's colour mod.
+// `interior` is how far inside the shape the corner piece reaches past
+// the curve: the one stretched pixel must lie where the softening has
+// finished, or the middle of the shape is half strength.
+inline SDL_Texture* layerStyleSoftShape(SDL_Renderer* renderer, int r, int blur, int margin, bool inverse, int interior) {
+  r = std::clamp(r, 0, 1024);
+  blur = std::clamp(blur, 0, 512);
+  margin = std::clamp(margin, 1, 1600);
+  interior = std::clamp(interior, 0, 1024);
+  LayerStyleCache& cache = layerStyleCacheFor(renderer);
+  const std::uint64_t key = (static_cast<std::uint64_t>(r) << 50) | (static_cast<std::uint64_t>(interior) << 39) |
+                            (static_cast<std::uint64_t>(blur) << 24) |
+                            (static_cast<std::uint64_t>(margin) << 1) | (inverse ? 1u : 0u);
+  if (const auto it = cache.soft.find(key); it != cache.soft.end()) return it->second;
+  const int k = margin + r + interior;   // a corner piece, square
+  const int T = 2 * k + 1;               // the corners and one pixel between
+  SDL_Surface* surface = SDL_CreateSurface(T, T, SDL_PIXELFORMAT_RGBA32);
+  if (!surface) return nullptr;
+  const double c = (T - 1) / 2.0;        // the centre pixel
+  const double half = r + interior + 0.5;
+  const double soft = std::max(0.5, static_cast<double>(blur) * 0.5);
+  for (int y = 0; y < T; ++y) {
+    auto* row = static_cast<std::uint8_t*>(surface->pixels) + static_cast<std::size_t>(y) * surface->pitch;
+    for (int x = 0; x < T; ++x) {
+      const double qx = std::fabs(x - c) - (half - r), qy = std::fabs(y - c) - (half - r);
+      const double outside = std::hypot(std::max(qx, 0.0), std::max(qy, 0.0)) + std::min(std::max(qx, qy), 0.0) - r;
+      double a = blur <= 0 ? std::clamp(0.5 - outside, 0.0, 1.0) : 0.5 * std::erfc(outside / soft);
+      if (inverse) a = 1.0 - a;
+      row[x * 4] = row[x * 4 + 1] = row[x * 4 + 2] = 255;
+      row[x * 4 + 3] = static_cast<std::uint8_t>(std::lround(std::clamp(a, 0.0, 1.0) * 255.0));
+    }
+  }
+  SDL_Texture* texture = deckboyCreateTextureFromSurface(renderer, surface);
+  SDL_DestroySurface(surface);
+  if (!texture) return nullptr;
+  // A few shapes per cue at most; a slider dragged through softness makes
+  // many, so the oldest go.
+  if (cache.order.size() >= 48) {
+    const std::uint64_t oldest = cache.order.front();
+    cache.order.erase(cache.order.begin());
+    if (const auto it = cache.soft.find(oldest); it != cache.soft.end()) {
+      SDL_DestroyTexture(it->second);
+      cache.soft.erase(it);
+    }
+  }
+  cache.soft[key] = texture;
+  cache.order.push_back(key);
+  return texture;
+}
+
+// Draw a soft shape: `shape` is the rounded rectangle itself; the texture's
+// margin is laid round it. Turned by `degrees` about `pivot`.
+inline void drawLayerStyleShape(SDL_Renderer* renderer, const SDL_FRect& shape, int r, int blur, int margin,
+                         bool inverse, std::uint32_t rgb, double alpha, SDL_BlendMode blend,
+                         double degrees, SDL_FPoint pivot) {
+  if (alpha <= 0.0 || shape.w <= 0.0f || shape.h <= 0.0f) return;
+  r = std::clamp(r, 0, static_cast<int>(std::min(shape.w, shape.h) / 2.0f));
+  const int interior = std::clamp(2 * blur + 1, 0, std::max(0, static_cast<int>(std::min(shape.w, shape.h) / 2.0f) - r - 1));
+  SDL_Texture* tex = layerStyleSoftShape(renderer, r, blur, margin, inverse, interior);
+  if (!tex) return;
+  SDL_SetTextureColorMod(tex, static_cast<Uint8>((rgb >> 16) & 255), static_cast<Uint8>((rgb >> 8) & 255),
+                         static_cast<Uint8>(rgb & 255));
+  SDL_SetTextureAlphaMod(tex, static_cast<Uint8>(std::lround(std::clamp(alpha, 0.0, 1.0) * 255.0)));
+  SDL_SetTextureBlendMode(tex, blend);
+  const float k = static_cast<float>(std::clamp(margin, 1, 1600) + r + interior);
+  const float T = 2.0f * k + 1.0f;
+  const SDL_FRect R {shape.x - static_cast<float>(margin), shape.y - static_cast<float>(margin),
+                     shape.w + 2.0f * static_cast<float>(margin), shape.h + 2.0f * static_cast<float>(margin)};
+  const float sx[3] = {0.0f, k, k + 1.0f}, sw[3] = {k, 1.0f, T - k - 1.0f};
+  const float dx[3] = {R.x, R.x + k, R.x + R.w - (T - k - 1.0f)};
+  const float dw[3] = {k, std::max(0.0f, R.w - k - (T - k - 1.0f)), T - k - 1.0f};
+  const float dy[3] = {R.y, R.y + k, R.y + R.h - (T - k - 1.0f)};
+  const float dh[3] = {k, std::max(0.0f, R.h - k - (T - k - 1.0f)), T - k - 1.0f};
+  for (int j = 0; j < 3; ++j) {
+    for (int i = 0; i < 3; ++i) {
+      if (dw[i] <= 0.0f || dh[j] <= 0.0f) continue;
+      const SDL_FRect src {sx[i], sx[j], sw[i], sw[j]};
+      const SDL_FRect dst {dx[i], dy[j], dw[i], dh[j]};
+      const SDL_FPoint centre {pivot.x - dst.x, pivot.y - dst.y};
+      SDL_RenderTextureRotated(renderer, tex, &src, &dst, degrees, &centre, SDL_FLIP_NONE);
+    }
+  }
+  SDL_SetTextureAlphaMod(tex, 255);
+  SDL_SetTextureColorMod(tex, 255, 255, 255);
+}
+
+// The off-screen picture an inner style is put together on, at least w x h.
+inline SDL_Texture* layerStyleWork(SDL_Renderer* renderer, int w, int h) {
+  LayerStyleCache& cache = layerStyleCacheFor(renderer);
+  if (cache.work && cache.workW >= w && cache.workH >= h) return cache.work;
+  if (cache.work) SDL_DestroyTexture(cache.work);
+  cache.workW = std::max(cache.workW, (w + 255) / 256 * 256);
+  cache.workH = std::max(cache.workH, (h + 255) / 256 * 256);
+  cache.work = deckboyCreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET,
+                                    cache.workW, cache.workH);
+  if (!cache.work) cache.workW = cache.workH = 0;
+  return cache.work;
+}
+
+// The picture with its styles, in place. False when it could not be done
+// (the caller then draws the plain picture).
+inline bool drawStyledLayer(SDL_Renderer* renderer, SDL_Texture* texture, const SDL_FRect& src, const SDL_FRect& dst,
+                     double degrees, SDL_FlipMode flip, SDL_BlendMode blendMode,
+                     const deckboy::style::LayerStyle& st, double opacity = 1.0) {
+  // `opacity`: the whole layer's, for a picture fading in or out (the
+  // engine's crossfade). The outside styles fade with it, and the picture
+  // is put together at full strength and faded as one.
+  opacity = std::clamp(opacity, 0.0, 1.0);
+  const double S = std::max(1.0, static_cast<double>(std::min(dst.w, dst.h)));
+  const int radius = st.rounded ? static_cast<int>(std::lround(std::clamp(st.radius, 0.0, 0.5) * S)) : 0;
+  const SDL_FPoint pivot {dst.x + dst.w / 2.0f, dst.y + dst.h / 2.0f};
+  const double light = st.shadowAngle * 3.14159265358979 / 180.0;   // the one light: shadows fall this way
+
+  // ---- outside, first --------------------------------------------------
+  // THE GLOW AND THE SHADOW ARE CAST BY THE WHOLE SHAPE, the border included:
+  // cast by the bare picture, the glow sat under the border and was gone,
+  // and the shadow began inside it (seen 2026-12-05).
+  const float bw = st.border ? static_cast<float>(st.borderSize * S) : 0.0f;
+  const SDL_FRect outer {dst.x - bw, dst.y - bw, dst.w + 2.0f * bw, dst.h + 2.0f * bw};
+  const int outerRadius = radius > 0 ? radius + static_cast<int>(std::lround(bw)) : 0;
+  if (st.glow) {
+    const int g = static_cast<int>(std::lround(st.glowSize * S));
+    drawLayerStyleShape(renderer, outer, outerRadius, g, 2 * g + 2, false, st.glowColour, st.glowOpacity * opacity,
+                        SDL_BLENDMODE_BLEND, degrees, pivot);
+  }
+  if (st.shadow) {
+    const float d = static_cast<float>(st.shadowDistance * S);
+    const SDL_FRect at {outer.x + d * static_cast<float>(std::cos(light)), outer.y + d * static_cast<float>(std::sin(light)),
+                        outer.w, outer.h};
+    const int b = static_cast<int>(std::lround(st.shadowSoftness * S));
+    drawLayerStyleShape(renderer, at, outerRadius, b, 2 * b + 2, false, st.shadowColour, st.shadowOpacity * opacity,
+                        SDL_BLENDMODE_BLEND, degrees, SDL_FPoint {pivot.x + (at.x - outer.x), pivot.y + (at.y - outer.y)});
+  }
+  if (st.border) {
+    const float w = static_cast<float>(st.borderSize * S);
+    const SDL_FRect around {dst.x - w, dst.y - w, dst.w + 2.0f * w, dst.h + 2.0f * w};
+    drawLayerStyleShape(renderer, around, radius > 0 ? radius + static_cast<int>(std::lround(w)) : 0, 0, 1, false,
+                        st.borderColour, opacity, SDL_BLENDMODE_BLEND, degrees, pivot);
+  }
+
+  // ---- the picture ------------------------------------------------------
+  if (!st.anyInner()) {
+    float had = 1.0f;
+    SDL_GetTextureAlphaModFloat(texture, &had);
+    SDL_SetTextureAlphaModFloat(texture, had * static_cast<float>(opacity));
+    SDL_SetTextureBlendMode(texture, blendMode);
+    SDL_RenderTextureRotated(renderer, texture, &src, &dst, degrees, &pivotRel(dst, pivot), flip);
+    SDL_SetTextureAlphaModFloat(texture, had);
+    return true;
+  }
+  const int W = std::max(1, static_cast<int>(std::lround(dst.w)));
+  const int H = std::max(1, static_cast<int>(std::lround(dst.h)));
+  SDL_Texture* work = layerStyleWork(renderer, W, H);
+  if (!work) return false;
+  SDL_Texture* before = SDL_GetRenderTarget(renderer);
+  if (!SDL_SetRenderTarget(renderer, work)) return false;
+  SDL_SetRenderViewport(renderer, nullptr);
+  SDL_SetRenderClipRect(renderer, nullptr);
+  Uint8 cr = 0, cg = 0, cb = 0, ca = 0;
+  SDL_GetRenderDrawColor(renderer, &cr, &cg, &cb, &ca);
+  SDL_BlendMode drawBlend = SDL_BLENDMODE_NONE;
+  SDL_GetRenderDrawBlendMode(renderer, &drawBlend);
+  SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
+  SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+  SDL_RenderClear(renderer);
+  const SDL_FRect whole {0.0f, 0.0f, static_cast<float>(W), static_cast<float>(H)};
+  const SDL_FPoint mid {W / 2.0f, H / 2.0f};
+  // The picture, copied in alpha and all.
+  SDL_BlendMode texBlend = SDL_BLENDMODE_BLEND;
+  SDL_GetTextureBlendMode(texture, &texBlend);
+  SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_NONE);
+  float pictureAlpha = 1.0f;
+  SDL_GetTextureAlphaModFloat(texture, &pictureAlpha);
+  SDL_SetTextureAlphaModFloat(texture, 1.0f);   // composed whole; faded below, as one
+  SDL_RenderTextureRotated(renderer, texture, &src, &whole, 0.0, nullptr, flip);
+  SDL_SetTextureAlphaModFloat(texture, pictureAlpha);
+  SDL_SetTextureBlendMode(texture, texBlend);
+  SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+  if (st.overlay) {
+    const std::uint32_t c = st.overlayColour;
+    SDL_SetRenderDrawColor(renderer, static_cast<Uint8>((c >> 16) & 255), static_cast<Uint8>((c >> 8) & 255),
+                           static_cast<Uint8>(c & 255), static_cast<Uint8>(std::lround(st.overlayOpacity * 255.0)));
+    SDL_RenderFillRect(renderer, &whole);
+  }
+  if (st.gradient) {
+    // A linear gradient is affine, so its four corners' colours, shaded
+    // across two triangles, draw it exactly.
+    const double a = st.gradientAngle * 3.14159265358979 / 180.0;
+    const double ux = std::cos(a), uy = std::sin(a);
+    const double half = (std::fabs(W * ux) + std::fabs(H * uy)) / 2.0;
+    auto colourAt = [&](float x, float y) {
+      const double t = std::clamp(0.5 + ((x - mid.x) * ux + (y - mid.y) * uy) / (2.0 * std::max(1.0, half)), 0.0, 1.0);
+      auto ch = [&](int shift) {
+        const double f = static_cast<double>((st.gradientFrom >> shift) & 255), g = static_cast<double>((st.gradientTo >> shift) & 255);
+        return static_cast<float>((f + (g - f) * t) / 255.0);
+      };
+      return SDL_FColor {ch(16), ch(8), ch(0), static_cast<float>(st.gradientOpacity)};
+    };
+    const SDL_FPoint p[4] = {{0, 0}, {static_cast<float>(W), 0}, {static_cast<float>(W), static_cast<float>(H)},
+                             {0, static_cast<float>(H)}};
+    SDL_Vertex v[4];
+    for (int i = 0; i < 4; ++i) v[i] = SDL_Vertex {p[i], colourAt(p[i].x, p[i].y), SDL_FPoint {0, 0}};
+    const int idx[6] = {0, 1, 2, 0, 2, 3};
+    SDL_RenderGeometry(renderer, nullptr, v, 4, idx, 6);
+  }
+  if (st.innerGlow) {
+    const int g = static_cast<int>(std::lround(st.innerGlowSize * S));
+    drawLayerStyleShape(renderer, whole, radius, g, 2 * g + 2, true, st.innerGlowColour, st.innerGlowOpacity,
+                        SDL_BLENDMODE_ADD, 0.0, mid);
+  }
+  if (st.innerShadow) {
+    const float d = static_cast<float>(st.innerDistance * S);
+    const float ox = d * static_cast<float>(std::cos(light)), oy = d * static_cast<float>(std::sin(light));
+    const int b = static_cast<int>(std::lround(st.innerSoftness * S));
+    const SDL_FRect at {ox, oy, whole.w, whole.h};
+    drawLayerStyleShape(renderer, at, radius, b, 2 * b + static_cast<int>(std::ceil(std::max(std::fabs(ox), std::fabs(oy)))) + 2,
+                        true, 0x000000, st.innerOpacity, SDL_BLENDMODE_BLEND, 0.0, mid);
+  }
+  if (st.bevel) {
+    // Lit from where the shadows come from: the edge facing the light
+    // brightens, the far edge darkens.
+    const float s = static_cast<float>(std::max(1.0, st.bevelSize * S));
+    const float lx = -s * static_cast<float>(std::cos(light)), ly = -s * static_cast<float>(std::sin(light));
+    const int b = static_cast<int>(std::lround(s));
+    const int m = 3 * b + 2;
+    drawLayerStyleShape(renderer, SDL_FRect {-lx, -ly, whole.w, whole.h}, radius, b, m, true, 0xFFFFFF,
+                        st.bevelStrength * 0.8, SDL_BLENDMODE_ADD, 0.0, mid);
+    drawLayerStyleShape(renderer, SDL_FRect {lx, ly, whole.w, whole.h}, radius, b, m, true, 0x000000,
+                        st.bevelStrength * 0.8, SDL_BLENDMODE_BLEND, 0.0, mid);
+  }
+  if (radius > 0) {
+    // The corners: the picture's alpha times the rounded shape's, its colour
+    // left alone. A renderer that cannot blend this way keeps square corners.
+    static const SDL_BlendMode kCut = SDL_ComposeCustomBlendMode(
+      SDL_BLENDFACTOR_ZERO, SDL_BLENDFACTOR_ONE, SDL_BLENDOPERATION_ADD,
+      SDL_BLENDFACTOR_ZERO, SDL_BLENDFACTOR_SRC_ALPHA, SDL_BLENDOPERATION_ADD);
+    const int inner = std::clamp(1, 0, std::max(0, std::min(W, H) / 2 - radius - 1));
+    if (SDL_Texture* mask = layerStyleSoftShape(renderer, std::min(radius, std::min(W, H) / 2), 0, 1, false, inner);
+        mask && SDL_SetTextureBlendMode(mask, kCut)) {
+      drawLayerStyleShape(renderer, whole, radius, 0, 1, false, 0xFFFFFF, 1.0, kCut, 0.0, mid);
+    }
+  }
+  SDL_SetRenderDrawColor(renderer, cr, cg, cb, ca);
+  SDL_SetRenderDrawBlendMode(renderer, drawBlend);
+  SDL_SetRenderTarget(renderer, before);
+  SDL_SetTextureBlendMode(work, blendMode);
+  SDL_SetTextureAlphaModFloat(work, pictureAlpha * static_cast<float>(opacity));
+  SDL_RenderTextureRotated(renderer, work, &whole, &dst, degrees, &pivotRel(dst, pivot), SDL_FLIP_NONE);
+  SDL_SetTextureAlphaModFloat(work, 1.0f);
+  return true;
+}
+
+inline const SDL_FPoint& pivotRel(const SDL_FRect& dst, SDL_FPoint pivot) {
+  thread_local SDL_FPoint rel;
+  rel = SDL_FPoint {pivot.x - dst.x, pivot.y - dst.y};
+  return rel;
+}
+
+}  // namespace deckboy::render

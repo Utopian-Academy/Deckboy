@@ -1748,6 +1748,9 @@ class MediaEngine {
   bool transitionFlipHorizontal_ = false, transitionFlipVertical_ = false;   // the outgoing cue's
   decltype(Cue::geometryLfo) transitionGeoLfo_ {};   // the outgoing cue's geometry LFOs, kept running
   bool transitionHasGeoLfo_ = false;
+  // The outgoing cue's layer styles, at the moment the transition began, so
+  // a styled picture keeps its border and shadow while it fades out.
+  deckboy::style::LayerStyle transitionLayerStyle_ {};
   float cropLeft_ = 0.0f;
   float cropRight_ = 0.0f;
   float cropTop_ = 0.0f;

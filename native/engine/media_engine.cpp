@@ -82,6 +82,7 @@ void deckboy::engine::DrmPrimeImporterDeleter::operator()(DrmPrimeImporter* impo
 #include "extras/vat/vat.hpp"
 #include "core/magic_8_ball.hpp"
 #include "core/i18n.hpp"
+#include "render/layer_style_draw.hpp"
 #include "platform/capture_backend.hpp" // source capture for camera/window cues
 
 #include <memory>
@@ -6121,6 +6122,11 @@ void MediaEngine::beginTransition(double seconds, TransitionStyle style, float s
   transitionFlipVertical_ = flipVertical_;
   transitionHasGeoLfo_ = activeCue_ != nullptr;
   if (activeCue_) transitionGeoLfo_ = activeCue_->geometryLfo;
+  transitionLayerStyle_ = {};
+  if (activeCue_ && activeCue_->layerStyle.any()) {
+    const auto clock = deckboy::effects::readLfoClock();
+    transitionLayerStyle_ = deckboy::params::layerStyleNow(*activeCue_, clock.seconds, clock.beats, clock.audio01);
+  }
   transitionCropLeft_ = cropLeft_;
   transitionCropRight_ = cropRight_;
   transitionCropTop_ = cropTop_;
@@ -6431,6 +6437,31 @@ bool MediaEngine::drawTextureFitted(SDL_Texture* texture, int width, int height,
     scaledW,
     scaledH
   };
+
+  // LAYER STYLES, as the desk draws them (render/layer_style_draw.hpp): this
+  // is the draw Pocket's screens use, and before 2026-12-05 a styled cue
+  // showed plain there. The layer's alpha goes in as its opacity, so the
+  // border and shadow fade with the picture.
+  {
+    deckboy::style::LayerStyle styleNow;
+    if (useOutgoingGeometry) {
+      styleNow = transitionLayerStyle_;
+    } else if (activeCue_ && activeCue_->layerStyle.any()) {
+      const auto clock = deckboy::effects::readLfoClock();
+      styleNow = deckboy::params::layerStyleNow(*activeCue_, clock.seconds, clock.beats, clock.audio01);
+    }
+    if (styleNow.any()) {
+      SDL_SetTextureAlphaMod(texture, 255);
+      const SDL_FRect srcF {static_cast<float>(source.x), static_cast<float>(source.y),
+                            static_cast<float>(source.w), static_cast<float>(source.h)};
+      const SDL_FRect dstF {static_cast<float>(destination.x), static_cast<float>(destination.y),
+                            static_cast<float>(destination.w), static_cast<float>(destination.h)};
+      if (deckboy::render::drawStyledLayer(outputRenderer_, texture, srcF, dstF, outputRotationDegrees + lfoTurn, flip,
+                                           SDL_BLENDMODE_BLEND, styleNow, alphaValue / 255.0)) {
+        return true;
+      }
+    }
+  }
 
   // Step 5: Blit with alpha blending and rotation around the center point
   SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND);
