@@ -1,6 +1,6 @@
 # CHANGES - Incremental Updates (March-October 2026)
 
-## Unreleased
+## 2026-12-06 - v0.99.432 (group cues, one output per cue, layer styles, the Pro Player; the Pocket sampler and Magic 8 Ball)
 
 ### Desk
 - New: two projectors one above the other. `VIDEO BLEND STACK <output> <overlap>` sets the areas and blends of the focused output (on top) and `<output>` (below) together, as `VIDEO BLEND PAIR` does side by side. Either overlap can now be given as a share of the picture, e.g. `10%`, as well as in projector pixels.

@@ -35,60 +35,37 @@ Free and open source, for Windows, macOS and Linux.
 **If Deckboy is useful to you, ⭐ star this repository** (top right): it is how the next
 operator finds it, and how you find it again.
 
-### What's new in 0.99.431
+### What's new in 0.99.432
 
-[Release notes and downloads](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.431)
+[Release notes and downloads](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.432)
 
-0.99.431 puts Surf in the desk's SOURCE menu (SOURCE > MADE BY DECKBOY). In 0.99.430 the desk could add it only
-with a remote command. The SOURCE menu also has more sections and less empty space. The rest is new in 0.99.430
-([release notes](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.430)):
+**Desk**
+- **Group cues.** One GO plays a group of cues: in sequence, as layers, side by side, on a timeline, or one
+  cue on each output.
+- **One output per cue.** A cue can play on one output while the other outputs keep their picture.
+- **Hold, run and cut a transition** from a strip on the program monitor.
+- **Layer styles:** border, shadow, glow, rounded corners and overlays on any cue.
+- **The Pro Player layout:** a cue table over a PREVIEW player and a PROGRAM player.
+- **Game controllers** and **editable keyboard shortcuts**.
+- **Crew pages** for a stage manager's tablet: a countdown and the running order.
+- Also: the spoken countdown, INFO over the program monitor, row pictures, separators and delays, the Colour
+  source, still of this frame, two projectors one above the other, mono tracks as one multichannel source,
+  this desk's name, desk settings that belong to the computer and not the show, numbers that drag smoothly,
+  Illusion turning as a whole, the subtitles' look, every add can be undone, spin, wiggle, Bounce, and
+  thirteen more oscillator shapes.
 
-**Deckboy Pocket (new)**
+**Deckboy Pocket**
 
 <a href="https://utopian-academy.github.io/Deckboy/pocket-zine.html"><img src="docs/images/zine/cover.png" width="200" align="right" alt="Deckboy stands on a phone held by Dr. Pixel and Prof. Video: the cover of the Pocket zine"></a>
 
-- Deckboy Pocket runs a show from an Android phone (Android 10 or later, 64-bit). It uses the same engine and
-  show files as the desk.
-- The D-pad is a T-bar. Hold RIGHT to move a transition by hand. Release it to stop the transition between
-  the two pictures.
-- On a cue's PLACE page, drag the picture to move it, pinch to resize it and twist to turn it. Drag an edge
-  to crop it.
-- A value can follow the phone. Set its LFO to TILT, TURN, SHAKE or MIC.
-- Connect a USB-C to HDMI adapter to show the output on a screen. MENU > OUTPUT can fit the picture to a wall,
-  crop it and mirror it.
-- The Companion module controls Pocket over USB, on port 5510.
-- The guide is a [zine](https://utopian-academy.github.io/Deckboy/pocket-zine.html). Read it online, or
-  print it on one sheet and fold it.
+- **The sampler:** 64 pads, step patterns and pattern rows in SONG.
+- **The Magic 8 Ball:** ask it a question and shake the phone.
+- Layer styles and game controllers.
 
-**Desk**
-- A second desk can follow the first as a backup (`Settings > Network > Follow a desk`). It plays in step
-  with no picture and no sound. If the first desk stops for 0.5 to 4 seconds, the backup takes over.
-- A phone that follows the desk is an output (`Settings > Video Outputs > Phones`). It can show a playlist, or
-  it can be a playlist that the desk runs.
-- Nine layouts arrange the desk for different jobs (`Settings > System > APPEARANCE > Layout`).
-- 24 new skins are rendered in 3D.
-- Mirror flips an output horizontally, vertically or both. Use it for rear projection.
-- You can save a cue's effects as a chain and load the chain on other cues (`FX SAVE`, `FX LOAD`).
-- The Space key can do TAKE (`Settings > System > SHOW FLOW`).
-
-**Sources and effects**
-- Surf is a sea that you can throw things into. It has its own music.
-- Illusion shows six optical illusions.
-- Mega Ripple puts the picture under moving water. Breath makes the picture swell and settle slowly.
-- The Critter Brush in Draw paints with small animated creatures.
-- Each value of a pattern or a synth can have an LFO.
-
-**Fixes**
-- Streams and recordings did not start with ffmpeg 9.1. They start now.
-- On Windows, command-line flags such as `--devices` showed nothing in Command Prompt or PowerShell. The
-  output now shows in that window.
-
-**Languages**
-- Deckboy is now in Lithuanian. That makes 38 languages.
+**Deckboy Mini** speaks your language and takes game controllers.
 
 **Companion**
-- The Companion module is version 1.2.0. It adds actions for Surf, Mega Ripple, output Mirror, desk layouts
-  and playlist names.
+- The Companion module is version 1.2.2. It adds actions for layer styles, Wiggle, spin and the Pro Player.
 
 ### A closer look
 
