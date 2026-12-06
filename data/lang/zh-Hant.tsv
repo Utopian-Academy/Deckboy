@@ -6089,3 +6089,39 @@ no folder to watch yet: Shift+W in the terminal, or --watch	尚未設定監看�
 The desk has GO while following. SYNC STOP to stop following.	跟隨時由控制台掌控 GO。SYNC STOP 可停止跟隨。
 nothing to play yet: drop files on the output window, or press A and type a path	尚無可播放的內容：將檔案拖放到輸出視窗，或按 A 並輸入路徑
 Enter a non-negative number of seconds	請輸入非負的秒數
+Day	日間
+Night	夜間
+Re-rack	重新預載
+All stop	全部停止
+Music on	音樂 開
+Next cue	下一個 cue
+graphics	圖形
+All pause	全部暫停
+Fade to A	漸變到 A
+Fade to B	漸變到 B
+Mesh warp	網格變形
+Music off	音樂 關
+Next deck	下一個卡座
+Next step	下一個步進
+Tap tempo	點按節拍
+Dim to 50%	調暗到 50%
+Go to cue 1	轉到 cue 1
+Mute master	靜音主控
+Ripple drop	水滴漣漪
+Clear output	清除輸出
+Play / pause	播放 / 暫停
+Previous cue	上一個 cue
+Clear effects	清除效果
+Normalise ALL	全部標準化
+Normalise cue	標準化 cue
+Output on/off	輸出開/關
+Play sequence	演奏序列
+Previous deck	上一個卡座
+Previous step	上一個步進
+Stop sequence	停止序列
+Master to 100%	主控到 100%
+Clear the water	清除水面
+Full brightness	最大亮度
+Lower Third out	Lower Third 出場
+Next blend mode	下一個混合模式
+Throw in a duck	拋入一隻鴨子

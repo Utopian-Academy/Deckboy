@@ -6092,3 +6092,39 @@ no folder to watch yet: Shift+W in the terminal, or --watch	هێشتا فۆڵد�
 The desk has GO while following. SYNC STOP to stop following.	مێز لەکاتی شوێنکەوتندا GO ی لایە. SYNC وەستاندن بۆ وەستاندنی شوێنکەوتن.
 nothing to play yet: drop files on the output window, or press A and type a path	هێشتا هیچ بۆ لێدان نییە: فایلەکان بخە سەر پەنجەرەی دەرچوون، یان A دابگرە و ڕێڕەوێک بنووسە
 Enter a non-negative number of seconds	ژمارەیەک چرکە بنووسە، 0 یان زیاتر
+Day	ڕۆژ
+Night	شەو
+Re-rack	دووبارە ئامادەکردن
+All stop	وەستاندنی هەموو
+Music on	مۆسیقا هەڵکراو
+Next cue	کیوی دواتر
+graphics	گرافیک
+All pause	ڕاگرتنی هەموو
+Fade to A	کاڵبوونەوە بۆ A
+Fade to B	کاڵبوونەوە بۆ B
+Mesh warp	WARP ی mesh
+Music off	مۆسیقا کوژاوە
+Next deck	دێکی دواتر
+Next step	هەنگاوی دواتر
+Tap tempo	لێدانی تێمپۆ
+Dim to 50%	کزکردن بۆ 50%
+Go to cue 1	بڕۆ بۆ کیوی 1
+Mute master	سەرەکی بێدەنگ
+Ripple drop	دڵۆپی شەپۆلۆکە
+Clear output	پاککردنەوەی دەرچوون
+Play / pause	لێدان / وەستان
+Previous cue	کیوی پێشوو
+Clear effects	پاککردنەوەی کاریگەریەکان
+Normalise ALL	ئاسایکردنەوەی هەموو
+Normalise cue	ئاسایکردنەوەی کیو
+Output on/off	دەرچوون هەڵکراو/کوژاوە
+Play sequence	لێدانی زنجیرە
+Previous deck	دێکی پێشوو
+Previous step	هەنگاوی پێشوو
+Stop sequence	وەستاندنی زنجیرە
+Master to 100%	سەرەکی بۆ 100%
+Clear the water	ئاوەکە پاک بکەرەوە
+Full brightness	ڕووناکیی پڕ
+Lower Third out	دەرچوونی Lower Third
+Next blend mode	دۆخی تێکەڵی دواتر
+Throw in a duck	فڕێدانی مراوییەک

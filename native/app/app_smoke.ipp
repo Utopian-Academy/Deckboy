@@ -1471,6 +1471,17 @@
                "i18n: a name and qualifier nobody translated stay as written");
       }
 
+      const bool dashSpanish = deckboy::core::i18n::setLanguage("es", Paths::dataDir(), err);
+      expect(dashSpanish, "DASH i18n: Spanish catalogue loads");
+      if (dashSpanish) {
+        const auto& stop = dashboardActionPresets().at(2);
+        expect(dashboardActionMenuLabel(stop) == "TRANSPORTE - PARAR",
+               "DASH i18n: Spanish menu translates both group and label");
+        expect(std::string(stop.group) == "transport" && std::string(stop.label) == "Stop" &&
+               std::string(stop.command) == "STOP" && std::string(stop.glyph) == "#",
+               "DASH i18n: displayed translation leaves stored preset unchanged");
+      }
+
       deckboy::core::i18n::setLanguage("en", noData, err);
       expect(deckboy::core::i18n::passthrough(), "cypher: english is a pass-through");
 

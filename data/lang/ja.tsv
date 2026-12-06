@@ -6096,3 +6096,39 @@ no folder to watch yet: Shift+W in the terminal, or --watch	監視フォルダ�
 The desk has GO while following. SYNC STOP to stop following.	連動中もデスクは GO を保持します。連動をやめるには SYNC 停止。
 nothing to play yet: drop files on the output window, or press A and type a path	まだ演奏するものがありません：出力ウィンドウにファイルをドロップするか、Aを押してパスを入力
 Enter a non-negative number of seconds	0以上の秒数を入力
+Day	昼
+Night	夜
+Re-rack	再準備
+All stop	すべて停止
+Music on	音楽オン
+Next cue	次のキュー
+graphics	グラフィックス
+All pause	すべて一時停止
+Fade to A	Aへフェード
+Fade to B	Bへフェード
+Mesh warp	メッシュ変形
+Music off	音楽オフ
+Next deck	次のデッキ
+Next step	次のステップ
+Tap tempo	タップテンポ
+Dim to 50%	50%に減光
+Go to cue 1	キュー1へ移動
+Mute master	マスターをミュート
+Ripple drop	波紋ドロップ
+Clear output	出力をクリア
+Play / pause	演奏 / 一時停止
+Previous cue	前のキュー
+Clear effects	エフェクトをクリア
+Normalise ALL	すべてノーマライズ
+Normalise cue	キューをノーマライズ
+Output on/off	出力オン/オフ
+Play sequence	シーケンスを演奏
+Previous deck	前のデッキ
+Previous step	前のステップ
+Stop sequence	シーケンスを停止
+Master to 100%	マスターを100%に
+Clear the water	水をクリア
+Full brightness	明るさ最大
+Lower Third out	Lower Thirdアウト
+Next blend mode	次の合成モード
+Throw in a duck	アヒルを投げ入れ

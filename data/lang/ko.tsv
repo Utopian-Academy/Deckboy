@@ -6094,3 +6094,39 @@ no folder to watch yet: Shift+W in the terminal, or --watch	아직 감시 폴더
 The desk has GO while following. SYNC STOP to stop following.	따르는 중에는 데스크가 GO를 가집니다. 따르기를 멈추려면 SYNC 정지.
 nothing to play yet: drop files on the output window, or press A and type a path	아직 재생할 것 없음: 출력 창에 파일을 끌어다 놓거나, A를 누르고 경로를 입력하세요
 Enter a non-negative number of seconds	0 이상의 초 단위 숫자 입력
+Day	낮
+Night	밤
+Re-rack	다시 준비
+All stop	모두 정지
+Music on	음악 켜짐
+Next cue	다음 큐
+graphics	그래픽
+All pause	모두 일시 정지
+Fade to A	A까지 페이드
+Fade to B	B까지 페이드
+Mesh warp	메시 변형
+Music off	음악 꺼짐
+Next deck	다음 덱
+Next step	다음 스텝
+Tap tempo	탭 템포
+Dim to 50%	50%까지 어둡게
+Go to cue 1	큐 1로 이동
+Mute master	마스터 음소거
+Ripple drop	잔물결 물방울
+Clear output	출력 지우기
+Play / pause	재생 / 일시정지
+Previous cue	이전 큐
+Clear effects	효과 지우기
+Normalise ALL	모두 정규화
+Normalise cue	큐 정규화
+Output on/off	출력 켜기/끄기
+Play sequence	시퀀스 연주
+Previous deck	이전 덱
+Previous step	이전 스텝
+Stop sequence	시퀀스 정지
+Master to 100%	마스터 100%까지
+Clear the water	물 지우기
+Full brightness	전체 밝기
+Lower Third out	Lower Third 아웃
+Next blend mode	다음 혼합 모드
+Throw in a duck	오리 던져 넣기

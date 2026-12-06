@@ -6106,3 +6106,39 @@ no folder to watch yet: Shift+W in the terminal, or --watch	لا مجلد مرا
 The desk has GO while following. SYNC STOP to stop following.	الطاولة تملك GO أثناء المتابعة. SYNC إيقاف لإيقاف المتابعة.
 nothing to play yet: drop files on the output window, or press A and type a path	لا شيء للتشغيل بعد: أفلت ملفات على نافذة الخرج، أو اضغط A واكتب مساراً
 Enter a non-negative number of seconds	أدخل عدداً غير سالب من الثواني
+Day	نهار
+Night	ليل
+Re-rack	إعادة التجهيز
+All stop	إيقاف الكل
+Music on	تشغيل الموسيقى
+Next cue	الكيو التالي
+graphics	الرسوميات
+All pause	إيقاف مؤقت للكل
+Fade to A	تلاشي إلى A
+Fade to B	تلاشي إلى B
+Mesh warp	تشويه الشبكة
+Music off	إيقاف الموسيقى
+Next deck	الديك التالي
+Next step	الخطوة التالية
+Tap tempo	المس للإيقاع
+Dim to 50%	تعتيم إلى 50%
+Go to cue 1	انتقل إلى الكيو 1
+Mute master	كتم Master
+Ripple drop	قطرة تموج
+Clear output	مسح الخرج
+Play / pause	تشغيل / إيقاف مؤقت
+Previous cue	الكيو السابق
+Clear effects	مسح المؤثرات
+Normalise ALL	تسوية الكل
+Normalise cue	تسوية الكيو
+Output on/off	الخرج تشغيل/إيقاف
+Play sequence	عزف التسلسل
+Previous deck	الديك السابق
+Previous step	الخطوة السابقة
+Stop sequence	إيقاف التسلسل
+Master to 100%	Master إلى 100%
+Clear the water	امسح الماء
+Full brightness	السطوع الكامل
+Lower Third out	خروج Lower Third
+Next blend mode	وضع المزج التالي
+Throw in a duck	قذف بطة

@@ -497,6 +497,12 @@
     return kPresets;
   }
 
+  static std::string dashboardActionMenuLabel(const DashboardActionPreset& preset) {
+    // Display only: the preset and the saved tile keep their original identity.
+    return deckboy::core::i18n::translate(preset.group) + " - " +
+           deckboy::core::i18n::translate(preset.label);
+  }
+
   // The tile the pencil belongs to, so the menu opens ON the button being
   // changed rather than somewhere else on the screen.
   SDL_Rect dashboardSlotAnchor(int at) const {
@@ -519,7 +525,7 @@
       // The group rides in the visible label, so typing "vj" in the dropdown's
       // filter narrows to the VJ actions -- the filter searches the label.
       choices.push_back({std::to_string(i),
-                         std::string(presets[i].group) + " - " + presets[i].label});
+                         dashboardActionMenuLabel(presets[i])});
     }
     // TAKE/STOP A SPECIFIC DECK, not just the focused one. "Take Deck 1" was
     // reported as missing from this list -- it always had to be typed by

@@ -6084,3 +6084,39 @@ no folder to watch yet: Shift+W in the terminal, or --watch	henüz izlenecek kla
 The desk has GO while following. SYNC STOP to stop following.	İzleme sırasında GO masada. İzlemeyi bırakmak için SYNC DUR.
 nothing to play yet: drop files on the output window, or press A and type a path	henüz çalınacak bir şey yok: dosyaları çıkış penceresine bırakın ya da A'ya basıp bir yol yazın
 Enter a non-negative number of seconds	Negatif olmayan bir saniye sayısı girin
+Day	Gündüz
+Night	Gece
+Re-rack	Yeniden hazırla
+All stop	Tümünü durdur
+Music on	Müzik açık
+Next cue	Sonraki cue
+graphics	grafikler
+All pause	Tümünü duraklat
+Fade to A	A'ya solma
+Fade to B	B'ye solma
+Mesh warp	Örgü biçim bozma
+Music off	Müzik kapalı
+Next deck	Sonraki deck
+Next step	Sonraki adım
+Tap tempo	Tempoya dokun
+Dim to 50%	%50'ye kıs
+Go to cue 1	Cue 1'e git
+Mute master	Master'ı sessize al
+Ripple drop	Dalgalanma düşüşü
+Clear output	Çıkışı temizle
+Play / pause	Çal / duraklat
+Previous cue	Önceki cue
+Clear effects	Efektleri temizle
+Normalise ALL	TÜMÜNÜ normalleştir
+Normalise cue	Cue'yu normalleştir
+Output on/off	Çıkış açık/kapalı
+Play sequence	Sekansı çal
+Previous deck	Önceki deck
+Previous step	Önceki adım
+Stop sequence	Sekansı durdur
+Master to 100%	Master %100'e
+Clear the water	Suyu temizle
+Full brightness	Tam parlaklık
+Lower Third out	Lower Third çıkışı
+Next blend mode	Sonraki karışım modu
+Throw in a duck	İçeri bir ördek at

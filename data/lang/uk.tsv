@@ -6094,3 +6094,39 @@ no folder to watch yet: Shift+W in the terminal, or --watch	теку для сп
 The desk has GO while following. SYNC STOP to stop following.	Під час слідування GO має пульт. SYNC СТОП, щоб припинити слідування.
 nothing to play yet: drop files on the output window, or press A and type a path	поки нічого грати: перетягніть файли у вікно виходу або натисніть A і введіть шлях
 Enter a non-negative number of seconds	Введіть невід'ємне число секунд
+Day	День
+Night	Ніч
+Re-rack	Підготувати знову
+All stop	Зупинити все
+Music on	Музика увімк.
+Next cue	Наступний кью
+graphics	графіка
+All pause	Усе на паузу
+Fade to A	Згасання до A
+Fade to B	Згасання до B
+Mesh warp	Спотворити сітку
+Music off	Музика вимк.
+Next deck	Наступна дека
+Next step	Наступний крок
+Tap tempo	Темп торканням
+Dim to 50%	Приглушити до 50%
+Go to cue 1	Перейти до кью 1
+Mute master	Master без звуку
+Ripple drop	Спад брижів
+Clear output	Очистити вихід
+Play / pause	Пуск / пауза
+Previous cue	Попередній кью
+Clear effects	Очистити ефекти
+Normalise ALL	Нормалізувати ВСЕ
+Normalise cue	Нормалізувати кью
+Output on/off	Вихід увімк./вимк.
+Play sequence	Пуск послідовності
+Previous deck	Попередня дека
+Previous step	Попередній крок
+Stop sequence	Зупинити послідовність
+Master to 100%	Master до 100%
+Clear the water	Очистити воду
+Full brightness	Повна яскравість
+Lower Third out	Lower Third вих.
+Next blend mode	Наступний режим змішування
+Throw in a duck	Кинути качку

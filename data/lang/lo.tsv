@@ -6076,3 +6076,38 @@ no folder to watch yet: Shift+W in the terminal, or --watch	ຍັງບໍ່�
 The desk has GO while following. SYNC STOP to stop following.	ໂຕະຖື GO ຂະນະກຳລັງຕາມ. SYNC ຢຸດ ເພື່ອເຊົາຕາມ.
 nothing to play yet: drop files on the output window, or press A and type a path	ຍັງບໍ່ມີຫຍັງໃຫ້ຫຼິ້ນ: ລາກໄຟລ໌ມາວາງເທິງໜ້າຕ່າງ output, ຫຼື ກົດ A ແລ້ວພິມເສັ້ນທາງ
 Enter a non-negative number of seconds	ໃສ່ຈຳນວນວິນາທີ, 0 ຂຶ້ນໄປ
+Day	ກາງເວັນ
+Night	ກາງຄືນ
+Re-rack	ກຽມໃໝ່
+All stop	ຢຸດທັງໝົດ
+Music on	ດົນຕີ ເປີດ
+Next cue	cue ຖັດໄປ
+graphics	ກຣາຟິກ
+All pause	ພັກທັງໝົດ
+Fade to A	ຄ່ອຍໆໄປ A
+Fade to B	ຄ່ອຍໆໄປ B
+Music off	ດົນຕີ ປິດ
+Next deck	deck ຖັດໄປ
+Next step	ຂັ້ນຖັດໄປ
+Tap tempo	ແຕະຈັງຫວະ
+Dim to 50%	ຫຼຸດແສງໄປ 50%
+Go to cue 1	ໄປ cue 1
+Mute master	ປິດສຽງຫຼັກ
+Ripple drop	ຢອດລະລອກ
+Clear output	ລ້າງ OUTPUT
+Play / pause	ຫຼິ້ນ / ຢຸດຊົ່ວຄາວ
+Previous cue	cue ກ່ອນໜ້າ
+Clear effects	ລ້າງເອັບເຟັກ
+Normalise ALL	ປັບລະດັບທັງໝົດ
+Normalise cue	ປັບລະດັບ cue
+Output on/off	OUTPUT ເປີດ/ປິດ
+Play sequence	ຫຼິ້ນລຳດັບ
+Previous deck	deck ກ່ອນໜ້າ
+Previous step	ຂັ້ນກ່ອນໜ້າ
+Stop sequence	ຢຸດລຳດັບ
+Master to 100%	ຫຼັກໄປ 100%
+Clear the water	ລ້າງນ້ຳ
+Full brightness	ຄວາມສະຫວ່າງເຕັມ
+Lower Third out	Lower Third ອອກ
+Next blend mode	ໂໝດປະສົມຖັດໄປ
+Throw in a duck	ໂຍນເປັດໂຕໜຶ່ງເຂົ້າ

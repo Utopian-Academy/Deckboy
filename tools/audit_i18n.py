@@ -229,6 +229,21 @@ CONTEXT_ITEM = re.compile(r'contextItems_\.(?:push_back|emplace_back)\(\s*\{\s*(
 LITERAL_IN_EXPR = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
 
+def dashboard_labels(text):
+    """Only the display columns of DASH's four-column preset table.
+
+    Groups are lower-case (and vj is short), so the generic token/prose
+    filters would discard them. Commands and glyphs must never be keys.
+    """
+    table = re.search(r'dashboardActionPresets\s*\(\s*\)\s*\{.*?kPresets\s*=\s*\{(.*?)\n\s*\};', text, re.S)
+    if table:
+        body = re.sub(r'//[^\n]*', '', table.group(1))
+        for row in re.finditer(r'\{([^{}]*)\}', body):
+            columns = LITERAL_IN_EXPR.findall(row.group(1))
+            if len(columns) == 4:
+                yield from columns[:2]
+
+
 # Pairs that are not menu rows: a glyph set written as byte escapes, an
 # expression for the code editor, an ffmpeg flag or filter. And main.cpp's
 # command-line options, whose help goes to the console and is never drawn:
@@ -253,6 +268,8 @@ def option_labels():
                 path = os.path.join(dirpath, name)
                 text = open(path, encoding="utf-8", errors="replace").read()
                 rel = os.path.relpath(path, ROOT).replace("\\", "/")
+                for s in dashboard_labels(text):
+                    found.setdefault(s, rel)
                 for pattern in OPTION_PAIRS:
                     for m in pattern.finditer(text):
                         s = m.group(1)
@@ -767,6 +784,16 @@ def self_test():
     from unittest import mock
 
     class ProseChecks(unittest.TestCase):
+        def test_dashboard_display_columns(self):
+            source = '''dashboardActionPresets() {
+              static const std::vector<DashboardActionPreset> kPresets = {
+                {"transport", "Take", "TAKE", ">"},
+                {"vj", "New action", "VJ NEW", "N"},
+              };
+            }'''
+            self.assertEqual(list(dashboard_labels(source)),
+                             ["transport", "Take", "vj", "New action"])
+
         def test_machine_digests(self):
             for size in (32, 40, 64, 96, 128):
                 for pair in ("a1", "AF", "bC"):
