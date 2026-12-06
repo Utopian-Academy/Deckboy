@@ -39,6 +39,8 @@ operator finds it, and how you find it again.
 
 [Release notes and downloads](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.432)
 
+![One TAKE puts a group of four generated cues on air side by side, each with a border, a glow and rounded corners, one spinning and one wiggling; a Lower Third comes on from a second playlist; a TAKE back to Lumia fades the group out as one](docs/images/readme/light/group-cues-432.gif)
+
 **Desk**
 - **Group cues.** One GO plays a group of cues: in sequence, as layers, side by side, on a timeline, or one
   cue on each output.
