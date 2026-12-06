@@ -1742,7 +1742,7 @@ jobs:
       # nothing exercising the fallback.
       - name: Install feature dependencies
         if: matrix.features == 'all'
-        run: .\vcpkg\vcpkg install rtmidi:x64-windows spout2:x64-windows webview2:x64-windows "ffmpeg[avcodec,avformat,avfilter,swscale,swresample]:x64-windows"
+        run: .\vcpkg\vcpkg install rtmidi:x64-windows spout2:x64-windows webview2-sdk:x64-windows "ffmpeg[avcodec,avformat,avfilter,swscale,swresample]:x64-windows"
 
       # Save completed SDK packages before app checks, so a later failure
       # does not make the next build compile every dependency again.

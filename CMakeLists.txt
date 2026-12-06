@@ -1498,7 +1498,10 @@ if(BUILD_TESTING)
   target_link_libraries(deckboy-system-voice-check PRIVATE Threads::Threads)
   if(APPLE)
     target_sources(deckboy-system-voice-check PRIVATE native/platform/system_voice_mac.mm)
-    deckboy_target_link_frameworks(deckboy-system-voice-check AVFoundation)
+    deckboy_target_link_frameworks(deckboy-system-voice-check AVFoundation Foundation)
+    # its .mm is built with ARC (set for deckboy-native above), which needs the
+    # Objective-C runtime at the link: Foundation brings it
+    target_link_libraries(deckboy-system-voice-check PRIVATE objc)
   endif()
   if(WIN32)
     target_link_libraries(deckboy-system-voice-check PRIVATE sapi ole32)

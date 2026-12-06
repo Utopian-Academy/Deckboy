@@ -139,7 +139,13 @@
     if (project_.midiDeviceName.empty()) {
       add(2, "MIDI", "none chosen", InfoOff, 6);
     } else {
+#if !defined(DECKBOY_HAS_ALSA) && defined(DECKBOY_HAS_MIDI)
       const bool open = midiRt_.isOpen();
+#elif defined(DECKBOY_HAS_ALSA)
+      const bool open = midiSeq_ != nullptr && midiSeqPort_ >= 0;   // the ALSA sequencer, subscribed
+#else
+      const bool open = false;   // a build without MIDI input
+#endif
       add(2, "MIDI", open ? project_.midiDeviceName : format("{1} (not connected)", {project_.midiDeviceName}),
           open ? InfoOk : InfoWarn, 6, open ? "" : "the MIDI port is not connected");
     }
