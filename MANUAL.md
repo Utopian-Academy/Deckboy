@@ -289,6 +289,26 @@ and `LAYOUT SHOW|EDIT`.
 
 ---
 
+### The Pro Player layout
+
+LAYOUT > PRO PLAYER puts a cue table over two players, PREVIEW and PROGRAM,
+with a column between them.
+
+- **The table** has Take, number, title, comment, section, length, loop, hold,
+  continue and fades. Click a cell to change it. Comment and Section are fields
+  of each cue. A cue under a separator shows that separator as its section.
+- **PREVIEW** plays the selected cue with its own sound, on an output that you
+  choose for it. It is never the program's output. Set IN and OUT here: TAKE
+  then starts the cue at its IN.
+- **Each player** has GO TO IN, GO TO OUT, a frame step, fades and SPEED. SPEED
+  goes from 0.0001x to 10x. TAPE lets the pitch follow the speed; KEEP PITCH
+  keeps it.
+- **The middle column** has GO TO 10, 20 and 30 (seconds before the end), TAKE,
+  END ALL, and the time played and the time left for both players. The program
+  scrub works only after you arm it.
+
+Remote: `PROPLAYER PREVIEW|PROGRAM <action>`.
+
 ## 5. Cue Types
 
 | Type | Source |
@@ -353,6 +373,20 @@ Companion: `VOICE SAY <text>` (sets the selected Voice cue, or adds one),
 
 ---
 
+### Two more things a picture can do
+
+**Wiggle.** GEOMETRY has a WIGGLE switch. The picture bobs and tilts a little,
+like the Arcade Lower Third. It works on every picture cue, on the desk and on
+Pocket (PLACE > WIGGLE). Remote: `WIGGLE [ON|OFF|TOGGLE]`.
+
+**Bounce.** A Text cue has the BOUNCE animation: the words sit at a slight
+angle, rock and hop. Remote: `TEXTCUE ANIM bounce`.
+
+**Colour.** SOURCE > MADE BY DECKBOY > **Colour** fills the picture with one
+colour. Set hue (0-360), saturation and brightness (0-100%), or pick the colour
+from the palette, the screen, a hex value or a name. Each of the three can have
+an oscillator. Remote: `FILL STATUS | HUE | SATURATION | BRIGHTNESS | SET <colour> | LFO`.
+
 ## 6. Importing & Adding Cues
 
 - **Import media:** press `I` or `Import`, or drag files onto the window.
@@ -411,6 +445,15 @@ Over the wire: `WATCH` to see what is being watched and whether the scan is
 running, `WATCH <deck> <folder>` to set one, `WATCH <deck> OFF` to stop.
 
 ---
+
+### A still of this frame
+
+Right-click a video cue and select **still of this frame**. Deckboy keeps the
+frame as a PNG in a `Stills` folder beside the show, and adds an image cue of
+it after the video. The frame is the one at the playhead when the cue is on
+air or in the preview; otherwise it is the frame that a TAKE opens on. The
+picture comes from the file at full size, without the cue's effects. On a
+reversed or bounced cue it is the frame on the screen. Remote: `STILL`.
 
 ## 6a. Slide Decks, Presenter View & Prompter
 
@@ -660,6 +703,15 @@ to edit with `SYNTH SHAPE`, `SYNTH MIRROR`, and `SYNTH PALETTE`.
 
 ---
 
+### Dragging a number
+
+Drag a number in the inspector and it moves in small steps, for every setting:
+position, crop, colour, speed (0.01x at a time), in and out points, fades,
+waits, sound, oscillators and the sources' own numbers. The - and + buttons keep
+their larger steps. A number that counts something (an output, a loop count, a
+channel, a port) moves one at a time. With many cues selected, a setting that
+is not the same on all of them reads **mixed**.
+
 ## 8. Transport
 
 | Action | Key |
@@ -677,6 +729,17 @@ position slaves to the audio device clock, so long-form and variable-frame-rate
 playback stay in sync.
 
 ---
+
+### The spoken countdown
+
+The desk can say the time left on the cue on air ("ten ... five, four, three,
+two, one") on a sound device of its own: headphones, or a stage manager's
+speaker. The **SPOKEN** chip beside OUTPUT, above the monitor, turns it on and
+off. Set it up in Settings > Audio > SPOKEN COUNTDOWN: the voice (a lesson
+character, your own pitch, size and breath, or one of the computer's voices),
+the device, the volume and the numbers to say. TRY IT says "three, two, one".
+A seek past a number does not say it late, and a paused cue says nothing. The
+setup belongs to the computer, not the show. Remote: `SPOKEN`.
 
 ## 9. Playlists, Loop, Shuffle & Cue Endings
 
@@ -698,6 +761,27 @@ Missing cues are skipped on auto-advance so a single missing file can't stop
 the show (see §20).
 
 ---
+
+### Row pictures
+
+Each row shows a picture at its left: a video's first frame, the picture
+itself, a pattern drawn small, or what a live source showed while it was on
+air. A sound shows its waveform; other cues show their kind's icon. Right-click
+a cue and select **picture: from a file...** or **picture: this frame** to give
+it its own picture (kept in a `Thumbnails` folder beside the show; BUNDLE takes
+it). **picture: automatic** goes back. Settings > System > APPEARANCE > Row
+pictures turns them off. Remote: `CUEPICTURE`.
+
+### Separators and delays
+
+Right-click a cue and select **add separator above** or **add separator below**
+to add a heading, for example ACT 2 or INTERVAL. A separator never plays: GO,
+NEXT, SKIP, the continues, auto-next and shuffle go past it, and a TAKE with a
+separator selected takes the cue after it.
+
+**add delay before...** and **add delay after...** add a WAIT cue of the seconds
+you type. A WAIT keeps what is on air, then takes the next cue by itself.
+Remote: `SEPARATOR [ABOVE|BELOW] <text>`, `WAIT [BEFORE|AFTER] <seconds>`.
 
 ## 9a. The Running Order: Standby, Waits & Continue
 
@@ -919,6 +1003,21 @@ problems and `CHECK <n>` goes to one.
 
 ---
 
+### Group cues
+
+Select two or more cues, right-click and select **make group**. A group row
+goes in with the cues under it. One GO plays the group, and GO, NEXT and SKIP go
+past the cues in it. In the inspector's GROUP section, **plays** is:
+
+- **SEQUENCE**: the cues in order, one after the other;
+- **LAYERS**: all at once, one over another, the first on top;
+- **MOSAIC**: all at once, side by side (layout GRID, 2-UP, 70/30 or QUAD);
+- **TIMELINE**: each at its own start time. Drag a cue's bar, or type its
+  **starts at**; each row shows its start, for example +2.0s;
+- **MULTI-OUT**: cue 1 on output 1, cue 2 on output 2, and so on.
+
+A group plays up to 8 cues.
+
 ## 9b. Show-Control Cues
 
 *v0.99.373 and later.*
@@ -1122,6 +1221,15 @@ The playlist fader, volume fades, and monitor/room mutes apply to both the
 incoming and outgoing cues throughout the transition, including on ASIO.
 
 ---
+
+### Hold, run and cut a transition
+
+While a transition runs, a strip along the bottom of the program monitor shows
+how far it has gone, with **HOLD** and **CUT**. HOLD stops it with the two
+pictures mixed; a playing outgoing cue goes on playing at that mix, its sound at
+the same level. **RUN** carries on from there. CUT finishes it at once, and the
+outgoing sound fades out in 30 ms. Shift+Enter is CUT too; with no transition
+running it is a TAKE. Remote: `TBAR [STATUS] | HOLD | RUN | CUT`, and `CUT`.
 
 ## 11. Multi-Deck Operation
 
@@ -1644,6 +1752,17 @@ SDR white level and headroom. `--devices` lists which displays are in HDR.
 Windows (Direct3D 11) is where this has been measured. On macOS and Linux an
 HDR output asks SDL's GPU renderer for the same, untested so far.
 
+### One output per cue
+
+A cue's OUTPUT section is ALL (the default) or one output. A cue for one output
+plays only there; the other outputs keep what they had. Its row shows the
+output, for example OUT 2. A cue for ALL takes every output back. When a cue on
+one output ends and does not loop or hold, that output goes black. STOP, PLAY
+and PAUSE act on all the playlist's outputs together, and CLEAR stops
+everything. Its sound goes to the playlist's device and into that output's
+recording, stream and NDI. A cue on one output does not auto-advance in this
+version. Remote: `CUEOUTPUT [ALL | <output>]`.
+
 ## 13. Recording
 
 The program output can be written to a file while the show runs. `RECORD` sits
@@ -2025,6 +2144,31 @@ depth on the line underneath.
 `FX LFO <n> <A-G> on|off|shape|rate|depth|phase|sync|beats|zone|listen [value]`
 does the same over the wire, where `E` is the amount.
 
+### More shapes, and spin
+
+Thirteen more shapes:
+
+- **Wander** glides between random values;
+- **Pulse** is a square with a short or long ON part;
+- **Bounce**, **Spring** (jumps, overshoots, settles), **Heartbeat**,
+  **Breathe**, **Stairs**, **Rise** and **Fall**;
+- **Stutter** goes on and off at random; **Chaos** never repeats, with calm
+  stretches and wild bursts;
+- **Once** makes one swell when the cue is taken, then stays still (on the tempo
+  lock, once at the start of each cycle);
+- **Clock** follows the time of day, like a clock hand.
+
+Pulse, Spring, Stairs, Stutter and Clock have one more setting on the row. On
+the desk the shape cell opens a list.
+
+**Spin.** On an angle (a cue's rotation, Illusion's rotation, Moire's turn, and
+effect angles such as Kaleidoscope rotation, Colour hue turn and Blur angle),
+select **SPIN RIGHT** or **SPIN LEFT** under the oscillator: the angle turns
+round and round, one whole turn each cycle, with no jump. On these angles every
+oscillator goes round past the end instead of stopping. Remote:
+`GEOLFO ROTATION SPIN [RIGHT|LEFT]`, `FX LFO <n> <A-D> SPIN [RIGHT|LEFT]`,
+`FX LFO <n> <slot> SHAPE <name>`.
+
 ### The sound moves the controls
 
 Five shapes follow a sound instead of a clock:
@@ -2187,6 +2331,16 @@ vectors at all, so the picture is briefly left alone — that is the codec, not
 a fault.
 
 ---
+
+### Layer styles
+
+Every picture cue, video included, has a **STYLE** section: a border, a drop
+shadow, an outer glow, rounded corners, an inner shadow, an inner glow, a bevel,
+a colour overlay and a gradient overlay. Each has its own switch, sizes,
+strengths and colours. Sizes are a share of the picture's short side, so a style
+looks the same on a small picture-in-picture and on a full screen. The glow and
+the shadow fall from the outside of the border. Every number can have an
+oscillator. Pocket and Deckboy Mini show the styles too. Remote: `STYLE`.
 
 ## 14a. The Code Source
 
@@ -2366,6 +2520,17 @@ Deckboy decodes it, including the distinction between drop-frame and non-drop
 
 `SUBTITLE CONVERT <path>` writes the cue's captions out again as `.srt` or
 `.vtt`, so moving between formats needs nothing else installed.
+
+### The subtitles' look
+
+In a video cue's CAPTIONS section, **LOOK** sets the size of the words, the
+place (BOTTOM or TOP), the distance from that edge, the style (BOX, OUTLINE or
+SHADOW) and the colour. Size and distance are a share of the picture's height,
+so a cue looks the same on 720p and on a 4K wall; each can have an oscillator.
+The subtitles are part of the cue's picture: they move and fade with it. A line
+wider than the picture gets smaller. A file's own subtitle track is found when
+it is added, and read in the background, so a large file on a hard disk can
+take 10 seconds or more to show its subtitles. Remote: `SUBTITLE LOOK`.
 
 ### Captions made on this computer
 
@@ -2650,6 +2815,11 @@ agree. The overlap is in the output's own pixels.
 
 For a row of three or more, `VIDEO BLEND ROW <first output> <how many>
 <overlap px>` does the same for all of them, left to right.
+
+**One above the other.** `VIDEO BLEND STACK <output> <overlap>` sets the areas
+and blends of the focused output (on top) and `<output>` (below) together, as
+`VIDEO BLEND PAIR` does side by side. An overlap can be a share of the picture,
+for example `10%`, or projector pixels.
 
 ### Planning a row of projectors: the STAGE
 
@@ -3116,6 +3286,12 @@ above). A cue with no matrix routes exactly as it always did. `MATRIX` over the
 remote protocol does the same. On a playlist in the patch (below), the matrix's
 columns are the named outputs instead of channel numbers.
 
+### Mono tracks as one source
+
+A file whose channels are separate mono tracks can play them as one
+multichannel source, and a surround track keeps its channels. Route up to eight
+source channels with the cue matrix; the desk hears a stereo mix.
+
 ### Named outputs and the patch
 
 *v0.99.422 and later.*
@@ -3343,6 +3519,10 @@ inspector says "made by Deckboy" in place of a pattern picker.
     way it turns: half a room sees one way, half the other, and it can flip as
     you watch. **size**, **pose** (how far the free leg and the arms reach),
     **spin**, **centre x / centre y** and **flip**.
+
+  The whole drift field can turn too: **rotation** (0-360 degrees) turns it
+  round its centre, and SPIN under its oscillator turns it round and round.
+  Remote: `ILLUSION ROTATION <0-360>`;
 
   **palette**: classic (black and white; the drift field's orange on green),
   theme (taken when picked, as Moire's) or hues (two colours of your own; the
@@ -3735,6 +3915,19 @@ is refused with a `MEDIA MISSING` toast (the output holds), and auto-advance
 skips missing cues instead of cascading to black.
 
 ---
+
+### Desk settings belong to the computer
+
+The settings for how the desk looks, sounds and works belong to the computer,
+not the show: theme, language, sound effects, UI scale, layout, clock, hover
+tips, the space bar and the GO guard; this computer's MIDI controller, monitor
+device, recordings folder and captions model; and network control (the web
+remote, the web monitor, OSC Query, the vMix API, NMOS, trusted controllers and
+the Companion passphrase). Opening a show does not change them, NEW keeps them,
+and a show does not save them. So a show from someone else cannot change your
+language or open your computer to network control. SAVE AS MY DEFAULTS keeps the
+show settings. Settings > System > DEFAULTS > RESET DESK SETTINGS sets the desk
+settings back to the factory ones.
 
 ## 21. Themes
 
@@ -4191,6 +4384,25 @@ Remote: `FOLLOW`, `UNFOLLOW` and `SYNC STATUS` on the follower.
 
 ---
 
+### This desk's name
+
+Settings > Network > THIS DESK is the name other machines see: NMOS (the node
+and each sender), OSC Query, the phone and web monitor pages, FOLLOW, and
+STATUS (`desk="..."`). With no name set, all of them keep their old names. NDI
+names do not change, because switchers route by them, and the NMOS node keeps
+its ID. Remote: `DESKNAME [<name> | CLEAR]`.
+
+### Crew pages
+
+For a stage manager's tablet or a crew phone, on the same web server and
+passphrase as phone control. Turn them on in Settings > Network > PHONE &
+TABLET > Crew pages, then open `/crew`. **COUNTDOWN** shows the time left on the
+cue on air in large numbers (amber at 10 seconds, red at 5), its name, the next
+cue and the clock. **PLAYLIST** shows the running order. **API** lists every
+remote command and lets you try the ones phone control allows. COUNTDOWN and
+PLAYLIST only show, so they work when phone control is off. Remote:
+`CREW [STATUS] | ON | OFF`.
+
 ## 23. Reliability & Soak Testing
 
 - **Decode watchdog** — a wedged decode reracks the deck dark and toasts the
@@ -4206,6 +4418,18 @@ Remote: `FOLLOW`, `UNFOLLOW` and `SYNC STATUS` on the follower.
   show hardware.
 
 ---
+
+### INFO: the show's health
+
+Click **INFO** above the program monitor, or press Shift+I. Three columns:
+**PICTURE** (the renderer, each playlist's decode, free space for recordings),
+**OUTPUTS** (each output's refresh against its screen and its faults, the
+recording, each playlist's sound device) and **CONTROL** (MIDI, game
+controllers, remote clients, phone control, OSC, timecode chase, desks that
+follow this one). Each line has a light: green works, amber needs a look, red
+will stop the show, grey is off. Amber and red say why; click a line to open its
+settings. With a red line and the panel closed, the INFO button is red. Remote:
+`INFO [OPEN | CLOSE | TOGGLE]`.
 
 ## 24. Keyboard Reference
 
@@ -4273,6 +4497,30 @@ This table is generated from the list the app itself draws on **Ctrl+/**, and
 | `Shift+drag` | Snap warp corners to grid |
 
 ---
+### Changing the keys
+
+Settings > Control > KEYBOARD SHORTCUTS shows the desk's keys in groups. Click a
+key, then press the new one; each action can have two. Click a key again while
+it waits to remove it. The keys Deckboy came with are the **Factory** profile,
+which does not change; your first change makes **My keys**. NEW, RENAME, DELETE
+and RESET ALL work on profiles; EXPORT writes a text file you can edit, IMPORT
+adds one. A key you give to a second action moves to it. Esc, the keys in text
+fields and the frame steps do not change. The Control tab also has MIDI CONTROL
+(its Port list shows the inputs connected now, and Monitor opens the MIDI and
+OSC monitor), REMOTE CONTROL, OSC QUERY / FEEDBACK, the vMix API and TALLY
+TRIGGERS.
+
+### Game controllers
+
+A gamepad or a flight stick runs the desk with no setup. On a gamepad, **A is
+GO** and **B is STOP** (on a Nintendo pad, A is the button on the right). The
+left face button plays or pauses; the top face button is TAKE. D-pad up and down
+move the selection (hold to repeat); left and right select the playlist. LB and
+RB skip back and on. LT is CUT. Hold RT to HOLD a transition and let go to RUN.
+The right stick moves the master level. Start takes all the playlists; Back held
+for 1 second is BLACKOUT. Some flight sticks have maps of their own (Logitech
+Extreme 3D Pro, X56, Saitek X52 and X52 Pro, Thrustmaster T.16000M).
+
 ## 25. Command-Line Flags
 
 Deckboy runs with no arguments. These are for the times it does not do what you
@@ -4553,6 +4801,21 @@ choose the same.
 
 ---
 
+#### Mini's language
+
+Mini follows the computer's language; `--language <code>` or the remote's
+`LANGUAGE <code>` picks another. The terminal panel, its key pages and its
+messages are translated. In a right-to-left language the terminal stays in
+English (most terminals cannot join or order those letters); the status bar on
+the output shows the language properly.
+
+#### Mini and game controllers
+
+A gamepad runs Mini: A is GO, B is STOP, the left face button plays or pauses,
+the top one takes the selected cue. D-pad up and down select a cue; left and
+right take the cue before or after the one on air. LB and RB go 10 seconds back
+or on. Back held for 1 second is BLACKOUT. Remote: `PADS`.
+
 ## 26. Deckboy Pocket
 
 **Deckboy Pocket** is Deckboy on an Android phone (Android 10 or newer, 64-bit).
@@ -4677,3 +4940,25 @@ playlist of its own that the desk runs (see *Following a desk* in chapter 22).
 Pocket answers the same kind of line commands as the desk, on port **5510**:
 `HELP` lists them, and the Companion module works with it. `STATUS` reports the
 deck, the output and the area.
+
+### The Magic 8 Ball
+
+MENU > ADD > **MAGIC 8 BALL**. Ask it a question and shake the phone: the ball
+churns, the die floats up, and it answers. It never gives the same answer twice
+in a row. Taking the cue asks again too. Remote: `SHAKE` (for a phone that is
+not in your hand).
+
+### Game controllers on Pocket
+
+A gamepad or a flight stick runs Pocket. On a gamepad, A is GO and B is STOP.
+The left face button plays or pauses; the top one takes the selected cue. D-pad
+up and down select a cue; left is BACK and right is GO. LB and RB go 10 seconds
+back or on. Start opens MENU; Back held for 1 second is BLACK. While HAPTICS is
+on, GO makes the gamepad buzz. While Pocket follows a desk, the controller cannot
+do GO, BACK or TAKE. Remote: `PADS`.
+
+### Styles and languages
+
+A cue with layer styles shows them on Pocket and on its HDMI screen. Pocket's
+language list has the desk's cyphers: ROT13, Atbash, 1337, Morse, Alienese II
+and Backwards.
