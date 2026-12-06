@@ -5912,3 +5912,35 @@ Speed must be between 0.0001 and 10	A velocidade deve ficar entre 0.0001 e 10
 Preview output is unavailable or used by program	A saída de prévia está indisponível ou em uso pelo PROGRAM
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: esperado PREVIEW ou PROGRAM e uma ação
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLÁSSICO, OPERADOR, VITRINE, ROTEIRO, REPRODUTOR PRO, GRADE DE CLIPES, PILHA DE CUES, CONSOLE, COMPACTO ou TEATRO)
+link	vínculo
+muted	mudo
+stills	imagens fixas
+booting	inicializando
+charged	carregado
+goodbye	tchau
+sound on	som ligado
+seek {1}s	ir para {1}s
+speed x{1}	velocidade x{1}
+end of list	fim da lista
+removed {1}	{1} removido
+A-B loop off	loop A-B desligado
+MAGIC 8 BALL	BOLA 8 MÁGICA
+Magic 8 Ball	Bola 8 Mágica
+re-contained	reenquadrado
+sound to {1}	som para {1}
+cue {1} loops	cue {1} em loop
+(nothing live)	(nada ao vivo)
+(unsaved list)	(lista não salva)
+Obviously. GO.	Obviamente. GO.
+default device	dispositivo padrão
+flux capacitor	capacitor de fluxo
+status bar off	barra de status desligada
+Ugh. Ask again.	Argh. Pergunte de novo.
+end of the list	fim da lista
+moved up to {1}	movido para cima até {1}
+Not on my stage.	Não no meu palco.
+cut between cues	corte entre cues
+no sound devices	nenhum dispositivo de som
+Cut. Just... cut.	Corte. Só... corte.
+Roll it, darling.	Rodando, meu bem.
+moved down to {1}	movido para baixo até {1}

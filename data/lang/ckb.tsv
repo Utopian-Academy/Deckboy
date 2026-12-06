@@ -5998,3 +5998,42 @@ nothing matches {1}	هیچ شتێک لەگەڵ {1} ناگونجێت
 already the last cue	پێشتر دوایین cue یە
 cannot open {1}: {2}	ناتوانێت {1} بکاتەوە: {2}
 nothing matches here	هیچ شتێک لێرە ناگونجێت
+link	بەستەر
+MAGIC 8 BALL	تۆپی جادووی 8
+Magic 8 Ball	تۆپی جادووی 8
+Obviously. GO.	بێگومان. GO.
+Ugh. Ask again.	ئۆف. دووبارە بپرسە.
+Not on my stage.	نەک لەسەر شانۆکەی من.
+Cut. Just... cut.	بیبڕە. تەنها... بیبڕە.
+Roll it, darling.	لێی بدە، ئازیزم.
+P next sound device	P ئامێری دەنگی دواتر
+Yes. Try to keep up.	بەڵێ. هەوڵ بدە دوانەکەویت.
+opened {1}, {2} cues	{1} کرایەوە، {2} cue
+stopped watching {1}	چاودێری {1} وەستا
+already the first cue	پێشتر یەکەم cue یە
+cue {1} off the queue	cue {1} لە ڕیز لابرا
+no cue {1} ({2} cues)	cue {1} نییە ({2} cue)
+output on display {1}	دەرچوون لەسەر شاشەی {1}
+press Q again to quit	Q دووبارە دابگرە بۆ چوونەدەرەوە
+saved {1} cues to {2}	{1} cue پاشەکەوت کرا لە {2}
+off, port {1} is taken	کوژاوە، دەروازەی {1} گیراوە
+sound track {1} of {2}	تراکی دەنگ {1} لە {2}
+Green light, superstar.	ڕووناکی سەوز، ئەستێرەی گەورە.
+nothing playable in {1}	هیچ شتێک بۆ لێدان لە {1} دا نییە
+Yes, and you're welcome.	بەڵێ، و شایەنی نییە.
+status bar on the output	شریتی دۆخ لەسەر دەرچوون
+stops when this cue ends	دەوەستێت کاتێک ئەم cue کۆتایی دێت
+Strike it. Strike it all.	لای ببە. هەموو لاببە.
+carries on after this cue	دوای ئەم cue بەردەوام دەبێت
+clock shows the time gone	کاتژمێر کاتی ڕابردوو نیشان دەدات
+clock shows the time left	کاتژمێر کاتی ماوە نیشان دەدات
+Q Q quit   Esc closes this	Q Q چوونەدەرەوە   Esc ئەمە دادەخات
+watching {1} for new files	چاودێری {1} دەکات بۆ فایلی نوێ
+added 1 cue, {1} in the list	1 cue زیاد کرا، {1} لە لیستدا
+crossfade {1} s between cues	کاڵبوونەوەی تێکەڵ {1} چرکە لە نێوان cue کاندا
+display {1}, {2}x{3}, window	شاشەی {1}، {2}x{3}، پەنجەرە
+this file has no sound track	ئەم فایلە تراکی دەنگی نییە
+no subtitles beside this file	هیچ ژێرنووسێک لە تەنیشت ئەم فایلە نییە
+A-B loop {1} - {2}  (K clears)	دووبارەی A-B {1} - {2}  (K پاکی دەکاتەوە)
+Fade to black, and stay there.	کاڵبوونەوە بۆ ڕەش، و لەوێ بمێنەوە.
+dropped 1 cue, {1} in the list	1 cue لابرا، {1} لە لیستدا

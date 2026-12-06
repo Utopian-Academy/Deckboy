@@ -6014,3 +6014,42 @@ nothing matches {1}	هیچ‌چیز با {1} مطابقت ندارد
 already the last cue	این از قبل آخرین کیو است
 cannot open {1}: {2}	باز کردن {1} ممکن نیست: {2}
 nothing matches here	اینجا چیزی مطابقت ندارد
+link	پیوند
+MAGIC 8 BALL	توپ جادویی ۸
+Magic 8 Ball	توپ جادویی ۸
+Obviously. GO.	معلومه. GO.
+Ugh. Ask again.	اَه. دوباره بپرس.
+Not on my stage.	نه روی صحنهٔ من.
+Cut. Just... cut.	برش بزن. فقط... برش بزن.
+Roll it, darling.	حرکت، عزیزم.
+P next sound device	P دستگاه صدای بعدی
+Yes. Try to keep up.	بله. سعی کن عقب نمانی.
+opened {1}, {2} cues	{1} باز شد، {2} کیو
+stopped watching {1}	پایش {1} متوقف شد
+already the first cue	این از قبل اولین کیو است
+cue {1} off the queue	کیو {1} از صف خارج شد
+no cue {1} ({2} cues)	کیو {1} وجود ندارد ({2} کیو)
+output on display {1}	خروجی روی نمایشگر {1}
+press Q again to quit	برای خروج دوباره Q را فشار دهید
+saved {1} cues to {2}	{1} کیو در {2} ذخیره شد
+off, port {1} is taken	خاموش، درگاه {1} اشغال است
+sound track {1} of {2}	ترک صدای {1} از {2}
+Green light, superstar.	چراغ سبز، سوپراستار.
+nothing playable in {1}	چیزی برای پخش در {1} نیست
+Yes, and you're welcome.	بله، و خواهش می‌کنم.
+status bar on the output	نوار وضعیت روی خروجی
+stops when this cue ends	با پایان این کیو متوقف می‌شود
+Strike it. Strike it all.	جمعش کن. همه‌اش را جمع کن.
+carries on after this cue	پس از این کیو ادامه می‌دهد
+clock shows the time gone	ساعت زمان سپری‌شده را نشان می‌دهد
+clock shows the time left	ساعت زمان باقی‌مانده را نشان می‌دهد
+Q Q quit   Esc closes this	Q Q خروج   Esc این را می‌بندد
+watching {1} for new files	در حال پایش {1} برای فایل‌های جدید
+added 1 cue, {1} in the list	1 کیو افزوده شد، {1} در فهرست
+crossfade {1} s between cues	کراس‌فیدر {1} s بین کیوها
+display {1}, {2}x{3}, window	نمایشگر {1}، {2}x{3}، پنجره
+this file has no sound track	این فایل ترک صدا ندارد
+no subtitles beside this file	کنار این فایل زیرعنوانی نیست
+A-B loop {1} - {2}  (K clears)	حلقه A-B {1} - {2}  (K پاک می‌کند)
+Fade to black, and stay there.	محو شدن به سیاه، و همان‌جا بمان.
+dropped 1 cue, {1} in the list	1 کیو حذف شد، {1} در فهرست

@@ -5963,3 +5963,38 @@ Speed must be between 0.0001 and 10	Швидкість має бути від 0.
 Preview output is unavailable or used by program	Вихід прев'ю недоступний або зайнятий PROGRAM
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: очікується PREVIEW або PROGRAM і дія
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (КЛАСИКА, ОПЕРАТОР, ВІТРИНА, СЦЕНАРІЙ, ПРО-ПЛЕЄР, СІТКА КЛІПІВ, СТЕК CUE, КОНСОЛЬ, КОМПАКТНИЙ або ТЕАТР)
+VOL	ГУЧН.
+link	зв’язок
+muted	без звуку
+stills	стоп-кадри
+booting	завантаження
+charged	заряджено
+goodbye	до побачення
+nominal	у нормі
+sound on	звук увімк.
+seek {1}s	перехід {1}s
+speed x{1}	швидкість x{1}
+volume {1}	гучність {1}
+end of list	кінець списку
+removed {1}	видалено: {1}
+A-B loop off	цикл A-B вимк.
+MAGIC 8 BALL	МАГІЧНА КУЛЯ 8
+Magic 8 Ball	Магічна куля 8
+re-contained	знову вписано
+sound to {1}	звук на {1}
+cue {1} loops	cue {1} у циклі
+(nothing live)	(нічого в ефірі)
+(unsaved list)	(незбережений список)
+Obviously. GO.	Звісно. GO.
+default device	типовий пристрій
+flux capacitor	потоковий конденсатор
+status bar off	смуга стану вимк.
+Ugh. Ask again.	Тьху. Спитай ще раз.
+end of the list	кінець списку
+moved up to {1}	переміщено угору на {1}
+Not on my stage.	Не на моїй сцені.
+cut between cues	зріз між cue
+no sound devices	немає звукових пристроїв
+Cut. Just... cut.	Зріз. Просто... зріз.
+Roll it, darling.	Мотор, сонечко.
+moved down to {1}	переміщено униз на {1}

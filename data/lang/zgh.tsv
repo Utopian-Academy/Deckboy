@@ -5974,3 +5974,35 @@ Speed must be between 0.0001 and 10	ⴰⵣⵣⴰⵍ ⵉⵇⵇⴰⵏ ⴰⴷ ⵉ�
 Preview output is unavailable or used by program	ⵜⵓⴼⴼⵖⴰ ⵏ ⵜⵎⵥⵕⵉⵜ ⵜⴰⵣⵡⴰⵔⵓⵜ ⵓⵍⴰⵛ ⵜ ⵏⵖ ⵜⵜⵙⵙⵎⵔⵙ ⵜⵜ PROGRAM
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: ⵉⵜⵜⵓⵜⵔⴰ PREVIEW ⵏⵖ PROGRAM ⴷ ⵢⴰⵜ ⵜⵉⴳⴰⵡⵜ
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (ⴰⵎⵏⵙⴰⵢ, ⴰⵎⵏⴱⴱⴰⴹ, ⴰⵙⴽⴰⵏ, ⴰⵙⵍⵙⵍ, ⴰⵎⵙⵙⵓⵔⴰⵔ ⴰⵎⵙⵏⴰⵢ, ⵜⴰⵥⴹⴹⵓⵜ ⵏ ⵉⴼⵔⴷⵉⵙⵏ, ⴰⵙⵎⵓⵏ ⵏ cue, ⴰⵏⴱⴹ, ⴰⵎⵥⵢⴰⵏ ⵏⵖ ⴰⵎⵣⴳⵓⵏ)
+VOL	ⴰⵎⵙⵍⵉ
+link	ⴰⵣⴷⴰⵢ
+muted	ⴱⵍⴰ ⵉⵎⵙⵍⵉ
+stills	ⵜⵉⵡⵍⴰⴼⵉⵏ
+booting	ⴰⵔ ⵉⵜⵜⵏⴽⴰⵔ
+charged	ⵉⵛⵓⵕ
+goodbye	ⴰⵔ ⵜⵉⵎⵍⵉⵍⵉⵜ
+nominal	ⴰⵎⵎ ⵉⵇⵇⴰⵏ
+sound on	ⵉⵎⵙⵍⵉ ⵉⵔⵎⴷ
+seek {1}s	ⴰⵏⴳⵉⵣ {1}s
+speed x{1}	ⴰⵣⵣⴰⵍ x{1}
+volume {1}	ⴰⵎⵙⵍⵉ {1}
+end of list	ⵜⵉⴳⵉⵔⴰ ⵏ ⵜⴱⴷⴰⵔⵜ
+removed {1}	ⵉⵜⵜⵓⴽⴽⵙ {1}
+A-B loop off	ⴰⵙⵙⵓⵖⵍ A-B ⵉⵅⵙⴰ
+re-contained	ⵉⵜⵜⵓⵃⴱⴰⵙ ⴷⴰⵖ
+sound to {1}	ⵉⵎⵙⵍⵉ ⵙ {1}
+cue {1} loops	cue {1} ⵙ ⵓⵙⵙⵓⵖⵍ
+(nothing live)	(ⵡⴰⵍⵓ ⵙ ⵜⵓⴷⵔⵜ)
+(unsaved list)	(ⵜⴰⴱⴷⴰⵔⵜ ⵓⵔ ⵉⵜⵜⵓⵃⴹⴰⵏ)
+Obviously. GO.	ⵉⴱⴰⵢⵏ. GO.
+default device	ⴰⵍⵍⴰⵍ ⴰⵎⵣⵡⴰⵔⵓ
+status bar off	ⴰⴼⴳⴳ ⵏ ⵡⴰⴷⴷⴰⴷ ⵉⵅⵙⴰ
+Ugh. Ask again.	ⵓⴼ. ⵙⵇⵙⴰ ⴷⴰⵖ.
+end of the list	ⵜⵉⴳⵉⵔⴰ ⵏ ⵜⴱⴷⴰⵔⵜ
+moved up to {1}	ⵉⵜⵜⵓⵙⵎⵓⵜⵜⴳ ⴰⴼⵍⵍⴰ ⵙ {1}
+Not on my stage.	ⵓⵀⵓ, ⵓⵔ ⵖ ⵓⵙⵓⴳⴰⵏ ⵉⵏⵓ.
+cut between cues	ⴰⴳⵣⴰⵎ ⴳⵔ cue
+no sound devices	ⵓⵔ ⵍⵍⵉⵏ ⴰⵍⵍⴰⵍⵏ ⵏ ⵉⵎⵙⵍⵉ
+Cut. Just... cut.	ⴳⵣⵎ. ⵖⴰⵙ... ⴳⵣⵎ.
+Roll it, darling.	ⵙⵙⴷⴷⵓ ⵜ, ⴰ ⵄⵣⵉⵣ.
+moved down to {1}	ⵉⵜⵜⵓⵙⵎⵓⵜⵜⴳ ⴰⴷⴷⴰⵢ ⵙ {1}

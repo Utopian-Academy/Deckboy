@@ -5929,3 +5929,37 @@ Speed must be between 0.0001 and 10	Velocidad mester ta entre 0.0001 y 10
 Preview output is unavailable or used by program	Salida di vista previo no ta disponibel of ta den uso pa PROGRAM
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: ta spera PREVIEW of PROGRAM y un accion
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CLASICO, OPERADO, VITRINA, ORDEN DI SHOW, TOCADO PRO, REDA DI CLIP, PILA DI CUE, CONSOLA, COMPACTO of TEATRO)
+link	enlace
+muted	sin zonido
+stills	imagennan fiho
+booting	ta cuminsa
+charged	carga
+goodbye	ayó
+nominal	normal
+sound on	zonido cende
+seek {1}s	bula na {1}s
+speed x{1}	velocidad x{1}
+volume {1}	volumen {1}
+end of list	fin di lista
+removed {1}	{1} kita
+A-B loop off	ripiti A-B paga
+MAGIC 8 BALL	BALA MAGICO 8
+Magic 8 Ball	Bala Magico 8
+re-contained	ahustá atrobe
+sound to {1}	zonido pa {1}
+cue {1} loops	cue {1} ta ripiti
+(nothing live)	(nada bibu)
+(unsaved list)	(lista no warda)
+Obviously. GO.	Claro cu si. GO.
+default device	aparato standard
+flux capacitor	condensador di flujo
+status bar off	barra di status paga
+Ugh. Ask again.	Uf. Puntra atrobe.
+end of the list	fin di e lista
+moved up to {1}	move ariba pa {1}
+Not on my stage.	No riba mi escenario.
+cut between cues	corta entre cues
+no sound devices	no tin aparatonan di zonido
+Cut. Just... cut.	Corta. Simplemente... corta.
+Roll it, darling.	Core e, mi dushi.
+moved down to {1}	move abou pa {1}

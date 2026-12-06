@@ -5990,3 +5990,42 @@ nothing matches {1}	τίποτα δεν ταιριάζει με {1}
 already the last cue	ήδη το τελευταίο cue
 cannot open {1}: {2}	αδυναμία ανοίγματος {1}: {2}
 nothing matches here	τίποτα δεν ταιριάζει εδώ
+link	σύνδεσμος
+MAGIC 8 BALL	ΜΑΓΙΚΗ ΜΠΑΛΑ 8
+Magic 8 Ball	Μαγική μπάλα 8
+Obviously. GO.	Προφανώς. GO.
+Ugh. Ask again.	Ουφ. Ρώτα ξανά.
+Not on my stage.	Όχι στη σκηνή μου.
+Cut. Just... cut.	Κόψτε. Απλώς... κόψτε.
+Roll it, darling.	Γύρισμα, αγάπη μου.
+P next sound device	P επόμενη συσκευή ήχου
+Yes. Try to keep up.	Ναι. Προσπάθησε να ακολουθείς.
+opened {1}, {2} cues	άνοιξε {1}, {2} cue
+stopped watching {1}	σταμάτησε η παρακολούθηση του {1}
+already the first cue	ήδη το πρώτο cue
+cue {1} off the queue	το cue {1} εκτός ουράς
+no cue {1} ({2} cues)	δεν υπάρχει cue {1} ({2} cue)
+output on display {1}	έξοδος στην οθόνη {1}
+press Q again to quit	πάτησε Q ξανά για τερματισμό
+saved {1} cues to {2}	αποθηκεύτηκαν {1} cue στο {2}
+off, port {1} is taken	όχι, η θύρα {1} είναι κατειλημμένη
+sound track {1} of {2}	κομμάτι ήχου {1} από {2}
+Green light, superstar.	Πράσινο φως, σούπερ σταρ.
+nothing playable in {1}	τίποτα για να παίξει στο {1}
+Yes, and you're welcome.	Ναι, και παρακαλώ.
+status bar on the output	μπάρα κατάστασης στην έξοδο
+stops when this cue ends	σταματά όταν τελειώνει αυτό το cue
+Strike it. Strike it all.	Βγάλ' το. Βγάλ' τα όλα.
+carries on after this cue	συνεχίζει μετά από αυτό το cue
+clock shows the time gone	το ρολόι δείχνει τον χρόνο που πέρασε
+clock shows the time left	το ρολόι δείχνει τον χρόνο που απομένει
+Q Q quit   Esc closes this	Q Q τερματισμός   Esc κλείνει αυτό
+watching {1} for new files	παρακολουθεί το {1} για νέα αρχεία
+added 1 cue, {1} in the list	προστέθηκε 1 cue, {1} στη λίστα
+crossfade {1} s between cues	crossfader {1} δ μεταξύ cue
+display {1}, {2}x{3}, window	οθόνη {1}, {2}x{3}, παράθυρο
+this file has no sound track	αυτό το αρχείο δεν έχει κομμάτι ήχου
+no subtitles beside this file	δεν υπάρχουν υπότιτλοι δίπλα στο αρχείο
+A-B loop {1} - {2}  (K clears)	βρόχος A-B {1} - {2}  (K καθαρίζει)
+Fade to black, and stay there.	Σβήσιμο σε μαύρο, και μείνε εκεί.
+dropped 1 cue, {1} in the list	αφαιρέθηκε 1 cue, {1} στη λίστα

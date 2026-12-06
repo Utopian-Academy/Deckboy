@@ -6002,3 +6002,42 @@ nothing matches {1}	{1} に一致するものはありません
 already the last cue	すでに最後のキューです
 cannot open {1}: {2}	{1} を開けません：{2}
 nothing matches here	ここに一致するものはありません
+link	リンク
+MAGIC 8 BALL	マジック8ボール
+Magic 8 Ball	マジック8ボール
+Obviously. GO.	当然。GO。
+Ugh. Ask again.	うわ。もう一度聞いて。
+Not on my stage.	私の舞台では許さない。
+Cut. Just... cut.	カット。とにかく…カット。
+Roll it, darling.	回せ、ダーリン。
+P next sound device	P 次のサウンドデバイス
+Yes. Try to keep up.	はい。ちゃんとついてきて。
+opened {1}, {2} cues	{1} を開きました、{2}個のキュー
+stopped watching {1}	{1} の監視を停止しました
+already the first cue	すでに最初のキューです
+cue {1} off the queue	キュー {1} を待機列から外しました
+no cue {1} ({2} cues)	キュー {1} はありません（{2}個のキュー）
+output on display {1}	ディスプレイ {1} に出力
+press Q again to quit	終了するにはもう一度 Q を押す
+saved {1} cues to {2}	{1}個のキューを {2} に保存しました
+off, port {1} is taken	オフ、ポート {1} は使用中
+sound track {1} of {2}	サウンドトラック {1}/{2}
+Green light, superstar.	緑の光だ、スーパースター。
+nothing playable in {1}	{1} に演奏できるものはありません
+Yes, and you're welcome.	はい、どういたしまして。
+status bar on the output	出力にステータスバー
+stops when this cue ends	このキューの終わりで停止
+Strike it. Strike it all.	片付けて。すべて片付けて。
+carries on after this cue	このキューの後も続行
+clock shows the time gone	クロックは経過時間を表示
+clock shows the time left	クロックは残り時間を表示
+Q Q quit   Esc closes this	Q Q 終了   Esc でこれを閉じる
+watching {1} for new files	{1} の新規ファイルを監視中
+added 1 cue, {1} in the list	キューを1個追加、リストに {1}個
+crossfade {1} s between cues	キューの間のクロスフェード {1} 秒
+display {1}, {2}x{3}, window	ディスプレイ {1}、{2}x{3}、ウィンドウ
+this file has no sound track	このファイルにはサウンドトラックがありません
+no subtitles beside this file	このファイルの横にサブタイトルがありません
+A-B loop {1} - {2}  (K clears)	A-B ループ {1} - {2}  (K で解除)
+Fade to black, and stay there.	黒にフェードして、そのままで。
+dropped 1 cue, {1} in the list	キューを1個削除、リストに {1}個

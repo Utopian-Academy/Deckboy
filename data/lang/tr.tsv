@@ -5953,3 +5953,38 @@ Speed must be between 0.0001 and 10	Hız 0.0001 ile 10 arasında olmalı
 Preview output is unavailable or used by program	Önizleme çıkışı kullanılamıyor veya PROGRAM kullanıyor
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: PREVIEW veya PROGRAM ve bir eylem beklenir
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (KLASİK, OPERATÖR, VİTRİN, AKIŞ, PRO OYNATICI, KLİP IZGARASI, CUE YIĞINI, KONSOL, KOMPAKT veya TİYATRO)
+VOL	SES
+link	bağlantı
+muted	sessiz
+stills	durağan görüntüler
+booting	başlatılıyor
+charged	şarjlı
+goodbye	hoşça kal
+nominal	normal
+sound on	ses açık
+seek {1}s	{1}s'ye atla
+speed x{1}	hız x{1}
+volume {1}	ses {1}
+end of list	liste sonu
+removed {1}	{1} kaldırıldı
+A-B loop off	A-B döngüsü kapalı
+MAGIC 8 BALL	SİHİRLİ 8 TOPU
+Magic 8 Ball	Sihirli 8 Topu
+re-contained	yeniden sığdırıldı
+sound to {1}	ses çıkışı: {1}
+cue {1} loops	cue {1} döngüde
+(nothing live)	(canlı hiçbir şey yok)
+(unsaved list)	(kaydedilmemiş liste)
+Obviously. GO.	Elbette. GO.
+default device	varsayılan aygıt
+flux capacitor	akı kapasitörü
+status bar off	durum çubuğu kapalı
+Ugh. Ask again.	Of. Tekrar sor.
+end of the list	listenin sonu
+moved up to {1}	{1} konumuna yukarı taşındı
+Not on my stage.	Benim sahnemde olmaz.
+cut between cues	cue'lar arası kesme
+no sound devices	ses aygıtı yok
+Cut. Just... cut.	Kesme. Sadece... kesme.
+Roll it, darling.	Kayıt, canım.
+moved down to {1}	{1} konumuna aşağı taşındı

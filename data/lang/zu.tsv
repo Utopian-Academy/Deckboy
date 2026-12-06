@@ -5949,3 +5949,37 @@ Speed must be between 0.0001 and 10	Isivinini kumele sibe phakathi kuka-0.0001 n
 Preview output is unavailable or used by program	Okuphumayo kokubuka kuqala akutholakali noma kusetshenziswa yi-PROGRAM
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: kulindelwe u-PREVIEW noma u-PROGRAM nesenzo
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (OKWAKUDALA, UMSEBENZISI, OKOKUBUKISA, UHLU LOHLELO, ISIDLALI SE-PRO, IGRIDI YAMAKLIPHU, ISITAKI SE-CUE, IKHONSOLI, OKUNCANE noma ITHIYETHA)
+VOL	IVOLUMU
+link	ixhumanisi
+muted	kuthulisiwe
+stills	izithombe ezimile
+booting	iyaqalisa
+charged	ishajiwe
+goodbye	sala kahle
+nominal	kujwayelekile
+sound on	umsindo vuliwe
+seek {1}s	yeqa {1}s
+speed x{1}	isivinini x{1}
+volume {1}	ivolumu {1}
+1 cue ({1})	i-cue engu-1 ({1})
+end of list	isiphetho sohlu
+removed {1}	kususwe {1}
+A-B loop off	phinda A-B valiwe
+re-contained	kuvalelwe futhi
+sound to {1}	umsindo kuya ku-{1}
+cue {1} loops	i-cue {1} iyaphinda
+(nothing live)	(akukho okubukhomayo)
+(unsaved list)	(uhlu olungagciniwe)
+Obviously. GO.	Ngokusobala. GO.
+default device	idivayisi ejwayelekile
+flux capacitor	i-flux capacitor
+status bar off	ibha yesimo valiwe
+Ugh. Ask again.	Hhayi bo. Buza futhi.
+end of the list	isiphetho sohlu
+moved up to {1}	kuhanjiswe phezulu ku-{1}
+Not on my stage.	Hhayi esiteji sami.
+cut between cues	sika phakathi kwama-cue
+no sound devices	awekho amadivayisi omsindo
+Cut. Just... cut.	Sika. Vele... sika.
+Roll it, darling.	Qala, sithandwa.
+moved down to {1}	kuhanjiswe phansi ku-{1}

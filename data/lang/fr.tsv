@@ -5924,3 +5924,42 @@ nothing matches {1}	rien ne correspond à {1}
 already the last cue	déjà le dernier cue
 cannot open {1}: {2}	impossible d'ouvrir {1} : {2}
 nothing matches here	rien ne correspond ici
+link	lien
+MAGIC 8 BALL	BOULE MAGIQUE 8
+Magic 8 Ball	Boule magique 8
+Obviously. GO.	Évidemment. GO.
+Ugh. Ask again.	Pff. Redemande.
+Not on my stage.	Pas sur ma scène.
+Cut. Just... cut.	Coupe. Juste... coupe.
+Roll it, darling.	Moteur, mon chou.
+P next sound device	P appareil son suivant
+Yes. Try to keep up.	Oui. Essaie de suivre.
+opened {1}, {2} cues	{1} ouvert, {2} cues
+stopped watching {1}	ne surveille plus {1}
+already the first cue	déjà le premier cue
+cue {1} off the queue	cue {1} retiré de la file
+no cue {1} ({2} cues)	pas de cue {1} ({2} cues)
+output on display {1}	sortie sur l'écran {1}
+press Q again to quit	appuyez à nouveau sur Q pour quitter
+saved {1} cues to {2}	{1} cues enregistrés dans {2}
+off, port {1} is taken	désactivé, le port {1} est occupé
+sound track {1} of {2}	piste son {1} sur {2}
+Green light, superstar.	Feu vert, superstar.
+nothing playable in {1}	rien de lisible dans {1}
+Yes, and you're welcome.	Oui, et de rien.
+status bar on the output	barre d'état sur la sortie
+stops when this cue ends	s'arrête à la fin de ce cue
+Strike it. Strike it all.	Démonte-le. Démonte tout.
+carries on after this cue	continue après ce cue
+clock shows the time gone	l'horloge affiche le temps écoulé
+clock shows the time left	l'horloge affiche le temps restant
+Q Q quit   Esc closes this	Q Q quitter   Esc ferme ceci
+watching {1} for new files	surveille {1} pour les nouveaux fichiers
+added 1 cue, {1} in the list	1 cue ajouté, {1} dans la liste
+crossfade {1} s between cues	fondu enchaîné {1} s entre les cues
+display {1}, {2}x{3}, window	écran {1}, {2}x{3}, fenêtre
+this file has no sound track	ce fichier n'a pas de piste son
+no subtitles beside this file	pas de sous-titres à côté de ce fichier
+A-B loop {1} - {2}  (K clears)	boucle A-B {1} - {2}  (K efface)
+Fade to black, and stay there.	Fondu au noir, et restez-y.
+dropped 1 cue, {1} in the list	1 cue retiré, {1} dans la liste

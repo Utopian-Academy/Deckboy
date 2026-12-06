@@ -6004,3 +6004,42 @@ nothing matches {1}	{1} से कुछ मेल नहीं खाता
 already the last cue	यह पहले से आख़िरी क्यू है
 cannot open {1}: {2}	{1} नहीं खुल सका: {2}
 nothing matches here	यहाँ कुछ मेल नहीं खाता
+link	लिंक
+MAGIC 8 BALL	जादुई 8 बॉल
+Magic 8 Ball	जादुई 8 बॉल
+Obviously. GO.	ज़ाहिर है। GO.
+Ugh. Ask again.	उफ़। फिर से पूछो।
+Not on my stage.	मेरे मंच पर नहीं।
+Cut. Just... cut.	कट। बस... कट।
+Roll it, darling.	चलाओ, डार्लिंग।
+P next sound device	P अगला ध्वनि डिवाइस
+Yes. Try to keep up.	हाँ। साथ बने रहने की कोशिश करो।
+opened {1}, {2} cues	{1} खोला गया, {2} क्यू
+stopped watching {1}	{1} को देखना रुका
+already the first cue	यह पहले से पहला क्यू है
+cue {1} off the queue	क्यू {1} कतार से हटाया गया
+no cue {1} ({2} cues)	क्यू {1} नहीं है ({2} क्यू)
+output on display {1}	डिस्प्ले {1} पर आउटपुट
+press Q again to quit	बाहर निकलने के लिए Q फिर दबाएँ
+saved {1} cues to {2}	{1} क्यू {2} में सहेजे गए
+off, port {1} is taken	बंद, पोर्ट {1} पहले से उपयोग में है
+sound track {1} of {2}	ध्वनि ट्रैक {1} / {2}
+Green light, superstar.	हरा प्रकाश, सुपरस्टार।
+nothing playable in {1}	{1} में बजाने लायक कुछ नहीं
+Yes, and you're welcome.	हाँ, और शुक्रिया की ज़रूरत नहीं।
+status bar on the output	आउटपुट पर स्थिति पट्टी
+stops when this cue ends	इस क्यू के ख़त्म होने पर रुकता है
+Strike it. Strike it all.	इसे हटाओ। सभी हटाओ।
+carries on after this cue	इस क्यू के बाद जारी रहता है
+clock shows the time gone	घड़ी बीता समय दिखाती है
+clock shows the time left	घड़ी बचा समय दिखाती है
+Q Q quit   Esc closes this	Q Q बाहर निकलें   Esc इसे बंद करता है
+watching {1} for new files	नई फ़ाइलों के लिए {1} देख रहा है
+added 1 cue, {1} in the list	1 क्यू जोड़ा, सूची में {1}
+crossfade {1} s between cues	क्यू के बीच {1} s क्रॉसफ़ेडर
+display {1}, {2}x{3}, window	डिस्प्ले {1}, {2}x{3}, विंडो
+this file has no sound track	इस फ़ाइल में ध्वनि ट्रैक नहीं है
+no subtitles beside this file	इस फ़ाइल के साथ कोई उपशीर्षक नहीं
+A-B loop {1} - {2}  (K clears)	A-B लूप {1} - {2}  (K हटाता है)
+Fade to black, and stay there.	काले तक फेड करो, और वहीं रहो।
+dropped 1 cue, {1} in the list	1 क्यू हटाया, सूची में {1}

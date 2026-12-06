@@ -5959,3 +5959,37 @@ Speed must be between 0.0001 and 10	速度必须介于 0.0001 和 10 之间
 Preview output is unavailable or used by program	预览输出不可用或已被 PROGRAM 占用
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER：应为 PREVIEW 或 PROGRAM 及一个动作
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (经典、操作员、展示、串联单、专业播放器、片段网格、Cue 堆栈、控制台、紧凑或剧场)
+VOL	音量
+link	链接
+muted	已静音
+stills	静态图像
+booting	正在启动
+charged	已充能
+goodbye	再见
+nominal	正常
+sound on	声音 开
+seek {1}s	跳转 {1}s
+speed x{1}	速度 x{1}
+volume {1}	音量 {1}
+1 cue ({1})	1 个 cue ({1})
+end of list	列表结束
+removed {1}	已移除 {1}
+A-B loop off	A-B 循环 关
+re-contained	已重新收容
+sound to {1}	声音输出到 {1}
+cue {1} loops	cue {1} 循环
+(nothing live)	(无直播内容)
+(unsaved list)	(未保存的列表)
+Obviously. GO.	显然。GO。
+default device	默认设备
+flux capacitor	通量电容器
+status bar off	状态条 关
+Ugh. Ask again.	唉。再问一次。
+end of the list	列表结束
+moved up to {1}	已上移到 {1}
+Not on my stage.	我的舞台上不行。
+cut between cues	cue 之间切换
+no sound devices	无声音设备
+Cut. Just... cut.	切换。直接……切换。
+Roll it, darling.	开拍吧，亲爱的。
+moved down to {1}	已下移到 {1}

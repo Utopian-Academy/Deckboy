@@ -5943,3 +5943,36 @@ Speed must be between 0.0001 and 10	Tốc độ phải từ 0.0001 đến 10
 Preview output is unavailable or used by program	Đầu ra xem trước không khả dụng hoặc đang được PROGRAM dùng
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: cần PREVIEW hoặc PROGRAM và một hành động
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (CỔ ĐIỂN, NGƯỜI VẬN HÀNH, TRÌNH DIỄN, TRÌNH TỰ, TRÌNH PHÁT PRO, LƯỚI CLIP, CHỒNG CUE, BÀN ĐIỀU KHIỂN, GỌN hoặc NHÀ HÁT)
+VOL	ÂM LƯỢNG
+link	liên kết
+muted	đã tắt tiếng
+stills	ảnh tĩnh
+booting	đang khởi động
+charged	đã nạp đầy
+goodbye	tạm biệt
+nominal	bình thường
+sound on	âm thanh bật
+seek {1}s	tua {1}s
+speed x{1}	tốc độ x{1}
+volume {1}	âm lượng {1}
+end of list	hết danh sách
+removed {1}	đã xóa {1}
+A-B loop off	lặp A-B tắt
+re-contained	đã khống chế lại
+sound to {1}	âm thanh đến {1}
+cue {1} loops	cue {1} lặp
+(nothing live)	(không gì trực tiếp)
+(unsaved list)	(danh sách chưa lưu)
+Obviously. GO.	Hiển nhiên. GO.
+default device	thiết bị mặc định
+flux capacitor	tụ điện thông lượng
+status bar off	thanh trạng thái tắt
+Ugh. Ask again.	Chậc. Hỏi lại đi.
+end of the list	hết danh sách
+moved up to {1}	đã chuyển lên {1}
+Not on my stage.	Không trên sân khấu của tôi.
+cut between cues	cắt giữa các cue
+no sound devices	không có thiết bị âm thanh
+Cut. Just... cut.	Cắt. Cứ... cắt.
+Roll it, darling.	Chạy đi, cưng.
+moved down to {1}	đã chuyển xuống {1}

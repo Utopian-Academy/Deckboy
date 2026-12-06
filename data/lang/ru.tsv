@@ -5963,3 +5963,38 @@ Speed must be between 0.0001 and 10	Скорость должна быть от 
 Preview output is unavailable or used by program	Выход превью недоступен или занят PROGRAM
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: ожидается PREVIEW или PROGRAM и действие
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (КЛАССИКА, ОПЕРАТОР, ВИТРИНА, СЦЕНАРИЙ, ПРО-ПЛЕЕР, СЕТКА КЛИПОВ, СТЕК CUE, КОНСОЛЬ, КОМПАКТНЫЙ или ТЕАТР)
+VOL	ГРОМК.
+link	связь
+muted	без звука
+stills	стоп-кадры
+booting	загрузка
+charged	заряжено
+goodbye	до свидания
+nominal	в норме
+sound on	звук вкл
+seek {1}s	переход {1}s
+speed x{1}	скорость x{1}
+volume {1}	громкость {1}
+end of list	конец списка
+removed {1}	удалено: {1}
+A-B loop off	цикл A-B выкл
+MAGIC 8 BALL	МАГИЧЕСКИЙ ШАР 8
+Magic 8 Ball	Магический шар 8
+re-contained	снова вписано
+sound to {1}	звук на {1}
+cue {1} loops	cue {1} в цикле
+(nothing live)	(ничего в эфире)
+(unsaved list)	(несохранённый список)
+Obviously. GO.	Разумеется. GO.
+default device	устройство по умолчанию
+flux capacitor	конденсатор потока
+status bar off	полоса состояния выкл
+Ugh. Ask again.	Фу. Спроси ещё раз.
+end of the list	конец списка
+moved up to {1}	перемещено вверх на {1}
+Not on my stage.	Не на моей сцене.
+cut between cues	срез между cue
+no sound devices	нет звуковых устройств
+Cut. Just... cut.	Срез. Просто... срез.
+Roll it, darling.	Мотор, дорогуша.
+moved down to {1}	перемещено вниз на {1}

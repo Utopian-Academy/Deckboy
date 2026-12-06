@@ -5928,3 +5928,38 @@ Speed must be between 0.0001 and 10	Prędkość musi wynosić od 0.0001 do 10
 Preview output is unavailable or used by program	Wyjście podglądu jest niedostępne lub zajęte przez PROGRAM
 PROPLAYER: expected PREVIEW or PROGRAM and an action	PROPLAYER: oczekiwano PREVIEW lub PROGRAM i akcji
 ' (CLASSIC, OPERATOR, SHOWPIECE, RUNDOWN, PRO-PLAYER, CLIPGRID, CUESTACK, CONSOLE, COMPACT or THEATRE)	' (KLASYCZNY, OPERATOR, POKAZOWY, SCENARIUSZ, ODTWARZACZ PRO, SIATKA KLIPÓW, STOS CUE, KONSOLA, KOMPAKTOWY lub TEATR)
+VOL	GŁOŚN.
+link	łącze
+muted	wyciszony
+stills	stopklatki
+booting	uruchamianie
+charged	naładowany
+goodbye	do widzenia
+nominal	w normie
+sound on	dźwięk wł.
+seek {1}s	skok do {1}s
+speed x{1}	prędkość x{1}
+volume {1}	głośność {1}
+end of list	koniec listy
+removed {1}	usunięto {1}
+A-B loop off	pętla A-B wył.
+MAGIC 8 BALL	MAGICZNA KULA 8
+Magic 8 Ball	Magiczna kula 8
+re-contained	ponownie dopasowano
+sound to {1}	dźwięk do: {1}
+cue {1} loops	cue {1} w pętli
+(nothing live)	(nic na żywo)
+(unsaved list)	(niezapisana lista)
+Obviously. GO.	Oczywiście. GO.
+default device	urządzenie domyślne
+flux capacitor	kondensator strumienia
+status bar off	pasek stanu wył.
+Ugh. Ask again.	Ech. Zapytaj jeszcze raz.
+end of the list	koniec listy
+moved up to {1}	przeniesiono w górę na {1}
+Not on my stage.	Nie na mojej scenie.
+cut between cues	cięcie między cue
+no sound devices	brak urządzeń dźwięku
+Cut. Just... cut.	Cięcie. Po prostu... cięcie.
+Roll it, darling.	Akcja, kochanie.
+moved down to {1}	przeniesiono w dół na {1}

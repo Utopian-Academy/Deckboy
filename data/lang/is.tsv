@@ -5991,3 +5991,42 @@ nothing matches {1}	ekkert passar við {1}
 already the last cue	þegar síðasta cue
 cannot open {1}: {2}	getur ekki opnað {1}: {2}
 nothing matches here	ekkert passar hér
+link	tengill
+MAGIC 8 BALL	TÖFRAKÚLAN 8
+Magic 8 Ball	Töfrakúlan 8
+Obviously. GO.	Augljóslega. GO.
+Ugh. Ask again.	Æi. Spurðu aftur.
+Not on my stage.	Ekki á mínu sviði.
+Cut. Just... cut.	Klippa. Bara... klippa.
+Roll it, darling.	Rúlla, elskan.
+P next sound device	P næsta hljóðtæki
+Yes. Try to keep up.	Já. Reyndu að fylgja með.
+opened {1}, {2} cues	opnaði {1}, {2} cue
+stopped watching {1}	vöktun á {1} stöðvuð
+already the first cue	þegar fyrsta cue
+cue {1} off the queue	cue {1} úr biðröðinni
+no cue {1} ({2} cues)	ekkert cue {1} ({2} cue)
+output on display {1}	úttak á skjá {1}
+press Q again to quit	ýta aftur á Q til að hætta
+saved {1} cues to {2}	vistaði {1} cue í {2}
+off, port {1} is taken	af, tengi {1} er upptekið
+sound track {1} of {2}	hljóðrás {1} af {2}
+Green light, superstar.	Grænt ljós, stórstjarna.
+nothing playable in {1}	ekkert spilanlegt í {1}
+Yes, and you're welcome.	Já, og verði þér að góðu.
+status bar on the output	stöðustika á úttaki
+stops when this cue ends	stöðvast þegar þetta cue endar
+Strike it. Strike it all.	Fjarlægðu það. Fjarlægðu allt.
+carries on after this cue	heldur áfram eftir þetta cue
+clock shows the time gone	klukka sýnir liðinn tíma
+clock shows the time left	klukka sýnir tíma sem er eftir
+Q Q quit   Esc closes this	Q Q hætta   Esc lokar þessu
+watching {1} for new files	vaktar {1} eftir nýjum skrám
+added 1 cue, {1} in the list	bætti við 1 cue, {1} á listanum
+crossfade {1} s between cues	krossdeyfir {1} s milli cue
+display {1}, {2}x{3}, window	skjár {1}, {2}x{3}, gluggi
+this file has no sound track	þessi skrá hefur enga hljóðrás
+no subtitles beside this file	engir undirtitlar við hlið þessarar skrár
+A-B loop {1} - {2}  (K clears)	A-B lykkja {1} - {2}  (K hreinsar)
+Fade to black, and stay there.	Deyfðu í svart, og vertu þar.
+dropped 1 cue, {1} in the list	fjarlægði 1 cue, {1} á listanum

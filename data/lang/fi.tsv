@@ -5994,3 +5994,42 @@ nothing matches {1}	ei osumia: {1}
 already the last cue	jo viimeinen cue
 cannot open {1}: {2}	ei voi avata {1}: {2}
 nothing matches here	täällä ei osumia
+link	linkki
+MAGIC 8 BALL	TAIKA-8-PALLO
+Magic 8 Ball	Taika-8-pallo
+Obviously. GO.	Ilman muuta. GO.
+Ugh. Ask again.	Huoh. Kysy uudelleen.
+Not on my stage.	Ei minun lavallani.
+Cut. Just... cut.	Leikkaa. Vain... leikkaa.
+Roll it, darling.	Käyntiin, kultaseni.
+P next sound device	P seuraava äänilaite
+Yes. Try to keep up.	Kyllä. Yritä pysyä mukana.
+opened {1}, {2} cues	avattu {1}, {2} cueta
+stopped watching {1}	valvonta lopetettu: {1}
+already the first cue	jo ensimmäinen cue
+cue {1} off the queue	cue {1} pois jonosta
+no cue {1} ({2} cues)	ei cuea {1} ({2} cueta)
+output on display {1}	ulostulo näytöllä {1}
+press Q again to quit	paina Q uudelleen lopettaaksesi
+saved {1} cues to {2}	tallennettu {1} cueta: {2}
+off, port {1} is taken	pois, portti {1} on varattu
+sound track {1} of {2}	ääniraita {1}/{2}
+Green light, superstar.	Vihreää valoa, supertähti.
+nothing playable in {1}	ei mitään toistettavaa: {1}
+Yes, and you're welcome.	Kyllä, ja ole hyvä.
+status bar on the output	tilapalkki ulostulossa
+stops when this cue ends	pysähtyy, kun tämä cue päättyy
+Strike it. Strike it all.	Pura se. Pura kaikki.
+carries on after this cue	jatkuu tämän cuen jälkeen
+clock shows the time gone	kello näyttää kuluneen ajan
+clock shows the time left	kello näyttää jäljellä olevan ajan
+Q Q quit   Esc closes this	Q Q lopeta   Esc sulkee tämän
+watching {1} for new files	valvotaan uusia tiedostoja: {1}
+added 1 cue, {1} in the list	lisätty 1 cue, listassa {1}
+crossfade {1} s between cues	ristihäivytin {1} s cuejen välillä
+display {1}, {2}x{3}, window	näyttö {1}, {2}x{3}, ikkuna
+this file has no sound track	tiedostossa ei ole ääniraitaa
+no subtitles beside this file	tiedoston vierellä ei alaotsikoita
+A-B loop {1} - {2}  (K clears)	A-B-silmukka {1} - {2}  (K tyhjentää)
+Fade to black, and stay there.	Häivytys mustaan, ja pysy siinä.
+dropped 1 cue, {1} in the list	poistettu 1 cue, listassa {1}
