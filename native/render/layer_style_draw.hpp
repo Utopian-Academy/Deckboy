@@ -152,6 +152,47 @@ inline SDL_Texture* layerStyleWork(SDL_Renderer* renderer, int w, int h) {
   return cache.work;
 }
 
+// THE ROUNDED CORNERS WITHOUT A CUSTOM BLEND: the top-left w x h of `tex`
+// drawn into `dst` as a rounded rectangle of triangles (8 steps a corner),
+// turned `degrees` about `pivot`. Every SDL renderer draws geometry, the
+// software one included, which has no custom blend modes for the cut above.
+inline bool drawRoundedTexture(SDL_Renderer* renderer, SDL_Texture* tex, int w, int h, const SDL_FRect& dst,
+                               int radius, double degrees, SDL_FPoint pivot) {
+  float tw = 0.0f, th = 0.0f;
+  if (!SDL_GetTextureSize(tex, &tw, &th) || tw <= 0.0f || th <= 0.0f) return false;
+  const float r = std::min({static_cast<float>(radius), dst.w / 2.0f, dst.h / 2.0f});
+  const float c = static_cast<float>(std::cos(degrees * 3.14159265358979 / 180.0));
+  const float sn = static_cast<float>(std::sin(degrees * 3.14159265358979 / 180.0));
+  float am = 1.0f;
+  SDL_GetTextureAlphaModFloat(tex, &am);
+  auto vertex = [&](float lx, float ly) {   // lx, ly: inside dst, from its top left
+    const float x = dst.x + lx - pivot.x, y = dst.y + ly - pivot.y;
+    SDL_Vertex v;
+    v.position = SDL_FPoint {pivot.x + x * c - y * sn, pivot.y + x * sn + y * c};
+    v.color = SDL_FColor {1.0f, 1.0f, 1.0f, am};   // geometry takes its fade from the vertices
+    v.tex_coord = SDL_FPoint {lx / dst.w * static_cast<float>(w) / tw, ly / dst.h * static_cast<float>(h) / th};
+    return v;
+  };
+  std::vector<SDL_Vertex> verts;
+  verts.push_back(vertex(dst.w / 2.0f, dst.h / 2.0f));
+  const float cxs[4] = {dst.w - r, r, r, dst.w - r}, cys[4] = {dst.h - r, dst.h - r, r, r};
+  for (int k = 0; k < 4; ++k) {   // bottom right, bottom left, top left, top right
+    for (int step = 0; step <= 8; ++step) {
+      const double a = (k * 90.0 + step * 90.0 / 8.0) * 3.14159265358979 / 180.0;
+      verts.push_back(vertex(cxs[k] + r * static_cast<float>(std::cos(a)), cys[k] + r * static_cast<float>(std::sin(a))));
+    }
+  }
+  std::vector<int> idx;
+  const int ring = static_cast<int>(verts.size()) - 1;
+  for (int i = 1; i <= ring; ++i) {
+    idx.push_back(0);
+    idx.push_back(i);
+    idx.push_back(i == ring ? 1 : i + 1);
+  }
+  return SDL_RenderGeometry(renderer, tex, verts.data(), static_cast<int>(verts.size()), idx.data(),
+                            static_cast<int>(idx.size()));
+}
+
 // The picture with its styles, in place. False when it could not be done
 // (the caller then draws the plain picture).
 inline bool drawStyledLayer(SDL_Renderer* renderer, SDL_Texture* texture, const SDL_FRect& src, const SDL_FRect& dst,
@@ -337,9 +378,11 @@ inline bool drawStyledLayer(SDL_Renderer* renderer, SDL_Texture* texture, const 
     drawLayerStyleShape(renderer, SDL_FRect {lx, ly, whole.w, whole.h}, radius, b, m, true, 0x000000,
                         st.bevelStrength * 0.8, SDL_BLENDMODE_BLEND, 0.0, mid);
   }
+  bool cornersCut = radius <= 0;
   if (radius > 0) {
     // The corners: the picture's alpha times the rounded shape's, its colour
-    // left alone. A renderer that cannot blend this way keeps square corners.
+    // left alone. A renderer that cannot blend this way (SDL's software
+    // renderer has no custom blend modes) is drawn as a rounded shape below.
     static const SDL_BlendMode kCut = SDL_ComposeCustomBlendMode(
       SDL_BLENDFACTOR_ZERO, SDL_BLENDFACTOR_ONE, SDL_BLENDOPERATION_ADD,
       SDL_BLENDFACTOR_ZERO, SDL_BLENDFACTOR_SRC_ALPHA, SDL_BLENDOPERATION_ADD);
@@ -347,6 +390,7 @@ inline bool drawStyledLayer(SDL_Renderer* renderer, SDL_Texture* texture, const 
     if (SDL_Texture* mask = layerStyleSoftShape(renderer, std::min(radius, std::min(W, H) / 2), 0, 1, false, inner);
         mask && SDL_SetTextureBlendMode(mask, kCut)) {
       drawLayerStyleShape(renderer, whole, radius, 0, 1, false, 0xFFFFFF, 1.0, kCut, 0.0, mid);
+      cornersCut = true;
     }
   }
   SDL_SetRenderDrawColor(renderer, cr, cg, cb, ca);
@@ -354,6 +398,10 @@ inline bool drawStyledLayer(SDL_Renderer* renderer, SDL_Texture* texture, const 
   SDL_SetRenderTarget(renderer, before);
   SDL_SetTextureBlendMode(work, blendMode);
   SDL_SetTextureAlphaModFloat(work, pictureAlpha * static_cast<float>(opacity));
+  if (!cornersCut && drawRoundedTexture(renderer, work, W, H, dst, radius, degrees, pivot)) {
+    SDL_SetTextureAlphaModFloat(work, 1.0f);
+    return true;
+  }
   SDL_RenderTextureRotated(renderer, work, &whole, &dst, degrees, &pivotRel(dst, pivot), SDL_FLIP_NONE);
   SDL_SetTextureAlphaModFloat(work, 1.0f);
   return true;
