@@ -51,12 +51,24 @@ int check(const std::string& folder) {
     std::cout << i << ": " << voices[i].name << " [" << voices[i].language << "] " << voices[i].id << '\n';
   if (voices.empty()) { std::cout << "no system voices on this computer; passed\n"; return 0; }
   if (renderSystemVoice("deckboy-nonexistent-voice", "5", 48000, samples, why) || !samples.empty() || why.empty()) return 1;
+  int silentTimeouts = 0;
   for (int rate : {48000, 16000, 44100}) {
     if (!renderSystemVoice(voices.front().id, "5", rate, samples, why)) {
       std::cerr << "render 5 rate=" << rate << " samples=" << samples.size() << ": " << why << '\n';
+      if (samples.empty() && why.find("timed out") != std::string::npos) ++silentTimeouts;
       passed = false; continue;
     }
     if (!levels(samples, rate) || !why.empty()) passed = false;
+  }
+  // A COMPUTER WHOSE SPEECH SERVICE GIVES NOTHING BACK AT ALL. A hosted macOS
+  // CI runner lists its voices but never renders one (every request times
+  // out empty): that says nothing about Deckboy, so it is reported as skipped
+  // (CTest SKIP_RETURN_CODE 77), never as a pass. One voice rendering, or
+  // any other failure, is still judged.
+  if (silentTimeouts == 3) {
+    std::cout << "SKIPPED: the speech service rendered nothing on this computer (a headless runner); "
+                 "check the voices on a desktop\n";
+    return 77;
   }
   if (!folder.empty()) {
     dbfs::create_directories(folder);

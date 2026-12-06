@@ -3074,6 +3074,7 @@
   }
 
   bool generatorAvailable(const deckboy::extras::Generator& extra) const {
+    if (extra.name.empty()) return false;   // still sealed: no blank row in SOURCE (12-06)
     if (extra.id == "plinth") return project_.plinthOpen && !extra.name.empty();   // named once its key opens it
     if (extra.id == "vat" || extra.id == "vat-pico") return project_.vatOpen && !extra.name.empty();
     return !extra.hidden || hiddenSourcesFound_;

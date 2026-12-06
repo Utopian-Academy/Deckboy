@@ -8299,8 +8299,8 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
             break;
           }
           const std::size_t total = carried + static_cast<std::size_t>(bytesRead);
-          const std::size_t frameBytes = sourceChannels * sizeof(std::int16_t);
-          const std::size_t alignedBytes = total - total % frameBytes;
+          const std::size_t sampleFrameBytes = sourceChannels * sizeof(std::int16_t);
+          const std::size_t alignedBytes = total - total % sampleFrameBytes;
 
           std::vector<std::int16_t> scaled(alignedBytes / sizeof(std::int16_t));
           std::memcpy(scaled.data(), buffer.data(), alignedBytes);

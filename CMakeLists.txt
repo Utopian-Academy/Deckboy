@@ -1513,7 +1513,7 @@ if(BUILD_TESTING)
     target_compile_options(deckboy-system-voice-check PRIVATE -Wall -Wextra -Wshadow -Werror)
   endif()
   add_test(NAME system_voice COMMAND deckboy-system-voice-check)
-  set_tests_properties(system_voice PROPERTIES TIMEOUT 180)
+  set_tests_properties(system_voice PROPERTIES TIMEOUT 180 SKIP_RETURN_CODE 77)
   add_executable(deckboy-spoken-countdown-check tools/spoken_countdown_check.cpp)
   target_include_directories(deckboy-spoken-countdown-check PRIVATE native)
   if(MSVC)
@@ -1677,6 +1677,7 @@ if(BUILD_TESTING AND DECKBOY_INPROC_DECODE_ACTIVE)
   target_include_directories(deckboy-audio-decode-check PRIVATE native
     "${CMAKE_CURRENT_BINARY_DIR}/generated" ${DECKBOY_AVCODEC_INCLUDE_DIR} ${DECKBOY_SDL_INCLUDE_DIRS})
   target_compile_definitions(deckboy-audio-decode-check PRIVATE DECKBOY_INPROC_DECODE=1)
+  add_dependencies(deckboy-audio-decode-check deckboy_generate_version)   # constants.hpp includes the generated version (a parallel build raced it)
   target_link_libraries(deckboy-audio-decode-check PRIVATE
     ${DECKBOY_SDL_TARGET} ${DECKBOY_SDL_LINK_LIBS}
     ${DECKBOY_AVCODEC_LIBRARY} ${DECKBOY_AVFORMAT_LIBRARY} ${DECKBOY_AVUTIL_LIBRARY}
