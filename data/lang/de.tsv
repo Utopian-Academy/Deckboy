@@ -6083,3 +6083,11 @@ Full brightness	Volle Helligkeit
 Lower Third out	Lower Third aus
 Next blend mode	Nächster Mischmodus
 Throw in a duck	Eine Ente einwerfen
+REC	AUFN.
+REST	PAUSE
+{1} BARS	{1} TAKTE
+SAMPLER: ON	SAMPLER: EIN
+SAMPLER: OFF	SAMPLER: AUS
+ADD PATTERN {1}	PATTERN {1} HINZU
+Song {1}/{2}: {3}, pattern {4}	Song {1}/{2}: {3}, Pattern {4}
+Pick a pad for beat {1}, or REST	Pad für Schlag {1} wählen oder PAUSE

@@ -30,6 +30,7 @@
 #include "fixtures.hpp"
 #include "audio_effects.hpp"
 #include "vj_clock.hpp"
+#include "sampler.hpp"
 #include "masks.hpp"
 #include "multiview_layout.hpp"
 #include "motion.hpp"
@@ -2370,6 +2371,10 @@ struct Deck {
   // (path phone://<the phone's cue id>); GO, STOP, PLAY and PAUSE are sent to
   // the phone, which plays its own media. Empty for every other playlist.
   std::string phoneName;
+  // THE SAMPLER (core/sampler.hpp; Pocket, 2026-12-05): how each of this
+  // playlist's cues plays as a pad, and its 16 patterns. Saved as deck_pads /
+  // deck_pattern lines; empty for a playlist that never used it.
+  deckboy::sampler::DeckSampler sampler;
   std::vector<Cue> cues;                  // ordered cue list for this deck
   int selectedIndex = -1;                 // UI cursor position (-1 = nothing selected)
   int activeIndex = -1;                   // currently playing/on-air cue (-1 = none)
@@ -3540,9 +3545,13 @@ struct Project {
   // `repeats` times, then the next; at the end it starts again when
   // songLoops. `playlist` is a 0-based index into decks, kept right by the
   // desk's remapDeckReferencesAfterRemoval and Pocket's own playlist delete.
+  // A step can also be one of that playlist's PATTERNS (the sampler,
+  // James 2026-12-05: "one SONG, rows of either"): `pattern` 0-15, played
+  // `repeats` times round, on the bar. -1 = the whole playlist, as before.
   struct SongStep {
     int playlist = 0;
     int repeats = 1;
+    int pattern = -1;
   };
   std::vector<SongStep> song;
   bool songLoops = true;

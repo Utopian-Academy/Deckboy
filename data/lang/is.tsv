@@ -6121,3 +6121,14 @@ Full brightness	Fullt birtustig
 Lower Third out	Lower Third út
 Next blend mode	Næsti blöndunarhamur
 Throw in a duck	Kasta inn önd
+REC	UPPTAKA
+PADS	PÚÐAR
+REST	ÞÖGN
+{1} BARS	{1} TAKTAR
+PATTERN {1}	MYNSTUR {1}
+Pattern {1}	Mynstur {1}
+SAMPLER: ON	SAMPLARI: Á
+SAMPLER: OFF	SAMPLARI: AF
+ADD PATTERN {1}	BÆTA VIÐ MYNSTRI {1}
+Song {1}/{2}: {3}, pattern {4}	Lag {1}/{2}: {3}, mynstur {4}
+Pick a pad for beat {1}, or REST	Veldu púða fyrir slag {1}, eða ÞÖGN

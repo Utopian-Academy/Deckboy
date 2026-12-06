@@ -6127,3 +6127,14 @@ Full brightness	Пълна яркост
 Lower Third out	Lower Third изх.
 Next blend mode	Следващ режим на смесване
 Throw in a duck	Хвърли патица
+REC	ЗАПИС
+PADS	ПАДОВЕ
+REST	ПАУЗА
+{1} BARS	{1} ТАКТА
+PATTERN {1}	ШАБЛОН {1}
+Pattern {1}	Шаблон {1}
+SAMPLER: ON	СЕМПЛЕР: ВКЛ
+SAMPLER: OFF	СЕМПЛЕР: ИЗКЛ
+ADD PATTERN {1}	ДОБАВИ ШАБЛОН {1}
+Song {1}/{2}: {3}, pattern {4}	Песен {1}/{2}: {3}, шаблон {4}
+Pick a pad for beat {1}, or REST	Изберете пад за удар {1} или ПАУЗА

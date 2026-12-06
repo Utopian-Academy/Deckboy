@@ -6095,3 +6095,14 @@ Full brightness	Pełna jasność
 Lower Third out	Lower Third wyj.
 Next blend mode	Następny tryb mieszania
 Throw in a duck	Wrzuć kaczkę
+REC	NAGR
+PADS	PADY
+REST	PAUZA
+{1} BARS	TAKTY: {1}
+PATTERN {1}	WZÓR {1}
+Pattern {1}	Wzór {1}
+SAMPLER: ON	SAMPLER: WŁ.
+SAMPLER: OFF	SAMPLER: WYŁ.
+ADD PATTERN {1}	DODAJ WZÓR {1}
+Song {1}/{2}: {3}, pattern {4}	Utwór {1}/{2}: {3}, wzór {4}
+Pick a pad for beat {1}, or REST	Wybierz pad dla uderzenia {1} lub PAUZA

@@ -6076,3 +6076,13 @@ Full brightness	Brilho total
 Lower Third out	Saída do Lower Third
 Next blend mode	Próximo modo de mistura
 Throw in a duck	Jogar um pato
+REC	GRAV
+REST	PAUSA
+{1} BARS	{1} COMPASSOS
+PATTERN {1}	PADRÃO {1}
+Pattern {1}	Padrão {1}
+SAMPLER: ON	SAMPLER: LIGADO
+SAMPLER: OFF	SAMPLER: DESLIGADO
+ADD PATTERN {1}	ADICIONAR PADRÃO {1}
+Song {1}/{2}: {3}, pattern {4}	Música {1}/{2}: {3}, padrão {4}
+Pick a pad for beat {1}, or REST	Escolher um pad para a batida {1} ou PAUSA

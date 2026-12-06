@@ -6115,3 +6115,14 @@ Full brightness	Ukukhanya okugcwele
 Lower Third out	I-Lower Third iyaphuma
 Next blend mode	Indlela yokuhlanganisa elandelayo
 Throw in a duck	Phonsa idada ngaphakathi
+REC	QOPHA
+PADS	AMA-PAD
+REST	IKHEFU
+{1} BARS	AMABHA {1}
+PATTERN {1}	IPHETHINI {1}
+Pattern {1}	Iphethini {1}
+SAMPLER: ON	I-SAMPLER: VULIWE
+SAMPLER: OFF	I-SAMPLER: VALIWE
+ADD PATTERN {1}	ENGEZA IPHETHINI {1}
+Song {1}/{2}: {3}, pattern {4}	Ingoma {1}/{2}: {3}, iphethini {4}
+Pick a pad for beat {1}, or REST	Khetha i-pad yesigqi {1}, noma IKHEFU

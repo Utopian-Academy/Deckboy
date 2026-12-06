@@ -6084,3 +6084,11 @@ Full brightness	Luminosità piena
 Lower Third out	Lower Third usc.
 Next blend mode	Modalità di miscela successiva
 Throw in a duck	Lancia un'anatra
+PADS	PAD
+REST	PAUSA
+{1} BARS	{1} BATTUTE
+SAMPLER: ON	CAMPIONATORE: SI
+SAMPLER: OFF	CAMPIONATORE: NO
+ADD PATTERN {1}	AGGIUNGI PATTERN {1}
+Song {1}/{2}: {3}, pattern {4}	Brano {1}/{2}: {3}, pattern {4}
+Pick a pad for beat {1}, or REST	Scegli un pad per il battito {1}, o PAUSA

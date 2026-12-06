@@ -6054,3 +6054,12 @@ Full brightness	Pleine luminosité
 Lower Third out	Sortie du Lower Third
 Next blend mode	Mode de mélange suivant
 Throw in a duck	Jeter un canard
+REST	SILENCE
+{1} BARS	{1} MESURES
+PATTERN {1}	MIRE {1}
+Pattern {1}	Mire {1}
+SAMPLER: ON	SAMPLEUR : OUI
+SAMPLER: OFF	SAMPLEUR : NON
+ADD PATTERN {1}	AJOUTER LA MIRE {1}
+Song {1}/{2}: {3}, pattern {4}	Chanson {1}/{2} : {3}, mire {4}
+Pick a pad for beat {1}, or REST	Choisir un pad pour le temps {1}, ou SILENCE

@@ -6094,3 +6094,13 @@ Full brightness	Claridad completo
 Lower Third out	Lower Third pafo
 Next blend mode	Siguiente modo di mescla
 Throw in a duck	Tira un pato paden
+REC	GRABA
+REST	PAUSA
+{1} BARS	{1} COMPAS
+PATTERN {1}	PATRON {1}
+Pattern {1}	Patron {1}
+SAMPLER: ON	SAMPLER: CENDE
+SAMPLER: OFF	SAMPLER: PAGA
+ADD PATTERN {1}	AGREGA PATRON {1}
+Song {1}/{2}: {3}, pattern {4}	Cancion {1}/{2}: {3}, patron {4}
+Pick a pad for beat {1}, or REST	Cohe un pad pa tempo {1}, of PAUSA

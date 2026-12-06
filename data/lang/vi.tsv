@@ -6108,3 +6108,14 @@ Full brightness	Độ sáng tối đa
 Lower Third out	Lower Third ra
 Next blend mode	Chế độ trộn tiếp theo
 Throw in a duck	Ném vào một con vịt
+REC	GHI
+PADS	PAD
+REST	LẶNG
+{1} BARS	{1} Ô NHỊP
+PATTERN {1}	MẪU {1}
+Pattern {1}	Mẫu {1}
+SAMPLER: ON	SAMPLER: BẬT
+SAMPLER: OFF	SAMPLER: TẮT
+ADD PATTERN {1}	THÊM MẪU {1}
+Song {1}/{2}: {3}, pattern {4}	Bài {1}/{2}: {3}, mẫu {4}
+Pick a pad for beat {1}, or REST	Chọn pad cho phách {1}, hoặc LẶNG

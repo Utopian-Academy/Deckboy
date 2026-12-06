@@ -6062,3 +6062,13 @@ Full brightness	Fuld lysstyrke
 Lower Third out	Lower Third ud
 Next blend mode	Næste blandingstilstand
 Throw in a duck	Kast en and ind
+REC	OPTAG
+REST	PAUSE
+{1} BARS	{1} TAKTER
+PATTERN {1}	MØNSTER {1}
+Pattern {1}	Mønster {1}
+SAMPLER: ON	SAMPLER: TIL
+SAMPLER: OFF	SAMPLER: FRA
+ADD PATTERN {1}	TILFØJ MØNSTER {1}
+Song {1}/{2}: {3}, pattern {4}	Sang {1}/{2}: {3}, mønster {4}
+Pick a pad for beat {1}, or REST	Vælg en pad til slag {1}, eller PAUSE

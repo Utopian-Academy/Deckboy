@@ -4941,6 +4941,28 @@ Pocket answers the same kind of line commands as the desk, on port **5510**:
 `HELP` lists them, and the Companion module works with it. `STATUS` reports the
 deck, the output and the area.
 
+### The sampler
+
+MENU > **SAMPLER: ON** turns the list into pads: 64 pads in four banks, A to D,
+one for each cue. Tap a pad to put its cue on air. **MODE** sets how a pad plays:
+
+- **ONE** plays the cue once, then the loop that was on air comes back.
+- **LOOP** plays until you tap the pad again.
+- **HOLD** plays while you hold the pad.
+
+A tap waits for the next beat. **BPM** sets the tempo and **TAP** sets it from
+your taps; with Ableton Link on, the tempo follows Link.
+
+**PATTERN** shows a step pattern: 1, 2, 4 or 8 bars, one step for each beat. Tap
+a step and pick a pad for it, or REST. **PLAY** loops the pattern. **REC** keeps
+the pads you tap while it plays, and **UNDO** takes back the last pass. There are
+16 patterns, and the show saves them with the pad modes. In **SONG**, ADD PATTERN
+adds a pattern row, so one song can play lists and patterns.
+
+Remote: `SAMPLER [ON|OFF|PADS|PATTERN]`, `PAD <n> [UP]`, `PADMODE <n> ONE|LOOP|HOLD`,
+`BPM <20-300>`, `TAPTEMPO`, `QUANTISE OFF|BEAT|BAR`, `PATTERN [<1-16>] [PLAY|STOP|REC|CLEAR|UNDO|BARS <n>|STEP <beat> <pad|REST>]`,
+`SONGPATTERN <1-16>`.
+
 ### The Magic 8 Ball
 
 MENU > ADD > **MAGIC 8 BALL**. Ask it a question and shake the phone: the ball

@@ -18,6 +18,8 @@
 #define SDL_MAIN_USE_CALLBACKS 1
 #undef SDL_MAIN_HANDLED   // the desk's sources bring it; Pocket's main is SDL's
 #include "core/magic_8_ball.hpp"
+#include "core/sampler.hpp"
+#include "platform/link_session.hpp"
 #include "core/sdl_compat.hpp"
 #include <SDL3/SDL_main.h>
 #include <SDL3_ttf/SDL_ttf.h>
@@ -1161,6 +1163,7 @@ class Pocket {
       case SDL_EVENT_FINGER_UP:
       case SDL_EVENT_FINGER_CANCELED:
         fingers_.erase(e.tfinger.fingerID);
+        if (heldPad_ >= 0 && fingers_.empty()) padReleased();
         tbarDir_ = 0;   // the T-bar stays where it is (a quick GO tap was never held: it runs on)
         tbarFromGo_ = false;
         if (menuPress_) {   // a scrolling page's button: it answers now, if the finger stayed put
@@ -1212,12 +1215,9 @@ class Pocket {
     }
     takePicks();
     // The show's LFO clock, as the desk publishes its own: every ~ reads it
-    // (sources, effects, shaders, masks). Pocket has no tempo of its own yet,
-    // so the beat is a steady 120; the sound is the programme's.
-    if (engine_) {
-      const double now = static_cast<double>(SDL_GetTicksNS()) / 1e9;
-      deckboy::effects::publishLfoClock(now, now * 2.0, engine_->programAudioLevel01());
-    }
+    // (sources, effects, shaders, masks). The beat is the show's tempo (or
+    // Link's), the one the sampler plays to; the sound is the programme's.
+    if (engine_) serviceBeatClock();
     {   // frames per second, for STATUS
       ++fpsFrames_;
       const Uint64 nowMs = SDL_GetTicks();
@@ -1276,6 +1276,7 @@ class Pocket {
       loggedFollow_ = follow_;
     }
     serviceShake();
+    serviceSampler();
     serviceCamera();
     serviceMic();
     servicePhoneLfo();
@@ -1364,7 +1365,10 @@ class Pocket {
       drawMenu();
       if (aboutPage()) drawControls();
     } else {
-      if (!compact_) drawCueList();   // the compact face: ON and NEXT under the picture instead
+      if (!compact_) {   // the compact face: ON and NEXT under the picture instead
+        if (samplerOn_) drawSampler();
+        else drawCueList();
+      }
       drawControls();
     }
     if (shellColours) {
@@ -3154,6 +3158,11 @@ class Pocket {
       y += 7 * u;
       button({lx, y, lw, 6 * u}, songPlaying_ ? "SONG  (PLAYING)  >" : "SONG  >", [this] { menuTab_ = 10; }, true, songPlaying_);
       y += 8 * u;
+      button({lx, y, lw, 6 * u}, samplerOn_ ? "SAMPLER: ON" : "SAMPLER: OFF", [this] {
+        samplerOn_ = !samplerOn_;
+        menuOpen_ = false;
+      }, true, samplerOn_);
+      y += 8 * u;
     }
     const float bw = (lw - u) / 2;
     button({lx, y, bw, 7 * u}, "SAVE", [this] { saveShow(); });
@@ -4533,6 +4542,29 @@ class Pocket {
   // Into a step's playlist, from its first cue, with the list's transition.
   void songEnterStep() {
     const Project::SongStep st = show_.song[static_cast<std::size_t>(songAt_)];
+    if (st.pattern >= 0) {   // a pattern row: one round of it, on the bar
+      if (st.playlist != showDeck_) {
+        show_ = currentShow();
+        takePlaylist(st.playlist, true);
+      }
+      patSlot_ = std::clamp(st.pattern, 0, deckboy::sampler::kPatterns - 1);
+      // a repeat follows on from the round before, on its beat; a new row waits for the bar
+      const double start = songRoundEnd_ > 0 && std::fabs(beat_ - songRoundEnd_) < 1.0
+                             ? songRoundEnd_ : deckboy::sampler::landingBeat(beat_, deckboy::sampler::kBeatsPerBar);
+      patStart_ = start;
+      patPlaying_ = true;
+      recording_ = false;
+      songRoundEnd_ = start + editPattern().beats();
+      notice_ = deckboy::core::i18n::format("Song {1}/{2}: {3}, pattern {4}",
+                                            {std::to_string(songAt_ + 1), std::to_string(show_.song.size()),
+                                             playlistName(st.playlist), std::to_string(patSlot_ + 1)});
+      noticeUntil_ = SDL_GetTicks() + 2500;
+      return;
+    }
+    if (songRoundEnd_ > 0) {   // from a pattern row to a playlist: the pattern stops
+      patPlaying_ = false;
+      songRoundEnd_ = 0;
+    }
     if (st.playlist != showDeck_) {
       show_ = currentShow();
       takePlaylist(st.playlist, true);
@@ -4565,6 +4597,10 @@ class Pocket {
 
   void stopSong(bool say = true) {
     songPlaying_ = false;
+    if (songRoundEnd_ > 0) {   // a pattern the song was playing stops with it
+      patPlaying_ = false;
+      songRoundEnd_ = 0;
+    }
     if (say) {
       notice_ = "Song stopped. What is on air stays.";
       noticeUntil_ = SDL_GetTicks() + 2000;
@@ -4597,6 +4633,408 @@ class Pocket {
     songEnterStep();
     return true;
   }
+
+  // ── THE SAMPLER (core/sampler.hpp; the board James approved 2026-12-05) ──
+  //
+  // The playlist as 16 pads to a bank (A-D). A tap lands on the next beat
+  // (or bar, or at once) and takes that cue with a CUT. ONE plays it once,
+  // then what was on air before comes back; LOOP loops it until it is tapped
+  // again; HOLD plays it while the finger stays. A PATTERN (16 to a playlist)
+  // is 1, 2, 4 or 8 bars of beats, each a cue or a rest; REC keeps the taps,
+  // snapped to the nearest beat, while it loops; a box on the grid takes a
+  // pad. The SONG's pattern rows play a pattern on the bar, round by round.
+
+  deckboy::sampler::DeckSampler& deckSampler() {
+    if (show_.decks.empty()) show_.decks.resize(1);
+    const int d = std::clamp(showDeck_, 0, static_cast<int>(show_.decks.size()) - 1);
+    return show_.decks[static_cast<std::size_t>(d)].sampler;
+  }
+
+  deckboy::sampler::Pattern& editPattern() {
+    auto& p = deckSampler().patterns[static_cast<std::size_t>(std::clamp(patSlot_, 0, deckboy::sampler::kPatterns - 1))];
+    p.fit();
+    return p;
+  }
+
+  int cueIndexById(const std::string& id) const {
+    for (std::size_t i = 0; i < cues_.size(); ++i) if (cues_[i].id == id) return static_cast<int>(i);
+    return -1;
+  }
+
+  // THE BEAT: the show's tempo (vj_bpm, the desk's), or Link's beat when the
+  // show has Link on. Published as the LFO clock, so a beat-synced
+  // oscillator and the pads keep one time.
+  void serviceBeatClock() {
+    const double now = static_cast<double>(SDL_GetTicksNS()) / 1e9;
+    const double dt = lastClockAt_ > 0 ? std::clamp(now - lastClockAt_, 0.0, 0.25) : 0.0;
+    lastClockAt_ = now;
+    prevBeat_ = beat_;
+    bool linked = false;
+    if (show_.vjLinkEnabled && deckboy::LinkSession::available()) {
+      if (!link_) link_ = std::make_unique<deckboy::LinkSession>();
+      if (!link_->enabled()) link_->setEnabled(true, show_.vjTempoBpm);
+      double b = 0;
+      if (link_->beatsNow(deckboy::sampler::kBeatsPerBar, b)) {
+        beat_ = b;
+        show_.vjTempoBpm = std::clamp(link_->tempo(), 20.0, 300.0);
+        linked = true;
+      }
+    } else if (link_ && link_->enabled()) {
+      link_->setEnabled(false, show_.vjTempoBpm);
+    }
+    if (!linked) beat_ += dt * std::clamp(show_.vjTempoBpm, 20.0, 300.0) / 60.0;
+    if (beat_ < prevBeat_ || beat_ - prevBeat_ > 16) prevBeat_ = beat_;   // Link jumped: fire nothing for the jump
+    deckboy::effects::publishLfoClock(now, beat_, engine_->programAudioLevel01());
+  }
+
+  void setTempo(double bpm) {
+    show_.vjTempoBpm = std::clamp(bpm, 20.0, 300.0);
+    if (link_ && link_->enabled()) link_->proposeTempo(show_.vjTempoBpm);
+    autosaveList();
+  }
+
+  // TAP: the tempo from the last taps (two or more within two seconds of
+  // each other), and the tap is a beat.
+  void tapTempo() {
+    const double t = static_cast<double>(SDL_GetTicksNS()) / 1e9;
+    if (!taps_.empty() && t - taps_.back() > 2.0) taps_.clear();
+    taps_.push_back(t);
+    if (taps_.size() > 6) taps_.erase(taps_.begin());
+    if (taps_.size() < 2) return;
+    const double each = (taps_.back() - taps_.front()) / static_cast<double>(taps_.size() - 1);
+    if (each <= 0) return;
+    setTempo(60.0 / each);
+    beat_ = std::round(beat_);
+    prevBeat_ = beat_;
+  }
+
+  std::string samplerStatus() const {
+    const auto& ds = const_cast<Pocket*>(this)->deckSampler();
+    const auto& pat = ds.patterns[static_cast<std::size_t>(std::clamp(patSlot_, 0, deckboy::sampler::kPatterns - 1))];
+    char b[320];
+    std::snprintf(b, sizeof b,
+                  "on=%d bank=%c bpm=%.2f beat=%.3f quantise=%d pattern=%d bars=%d playing=%d rec=%d active=%d loop=%d return=%d held=%d pending=%zu steps=%s",
+                  samplerOn_ ? 1 : 0, 'A' + bank_, show_.vjTempoBpm, beat_, quantise_, patSlot_ + 1, pat.bars,
+                  patPlaying_ ? 1 : 0, recording_ ? 1 : 0, active_ + 1, loopPad_ + 1, returnTo_ + 1, heldPad_ + 1,
+                  pending_.size(), deckboy::sampler::encodeSteps(pat).c_str());
+    return b;
+  }
+
+  void setPadMode(int i, deckboy::sampler::PadMode m) {
+    if (i < 0 || i >= static_cast<int>(cues_.size())) return;
+    auto& modes = deckSampler().modes;
+    if (m == deckboy::sampler::PadMode::One) modes.erase(cues_[static_cast<std::size_t>(i)].id);
+    else modes[cues_[static_cast<std::size_t>(i)].id] = m;
+    autosaveList();
+  }
+
+  void padPressed(int i) {
+    if (i < 0 || i >= static_cast<int>(cues_.size())) return;
+    const std::string& id = cues_[static_cast<std::size_t>(i)].id;
+    if (padModeEdit_) {
+      setPadMode(i, deckboy::sampler::nextPadMode(deckSampler().modeFor(id)));
+      return;
+    }
+    if (gridStep_ >= 0) {   // a grid box was waiting for its pad
+      auto& pat = editPattern();
+      if (gridStep_ < pat.beats()) pat.steps[static_cast<std::size_t>(gridStep_)] = id;
+      gridStep_ = -1;
+      samplerView_ = 1;
+      autosaveList();
+      return;
+    }
+    if (recording_ && patPlaying_) {
+      auto& pat = editPattern();
+      pat.steps[static_cast<std::size_t>(deckboy::sampler::recordStep(pat, patStart_, beat_))] = id;
+    }
+    const auto mode = deckSampler().modeFor(id);
+    if (mode == deckboy::sampler::PadMode::Hold) heldPad_ = i;
+    const double at = deckboy::sampler::landingBeat(beat_, quantise_);
+    // a LOOP pad on air, tapped again: it stops on the beat
+    if (mode == deckboy::sampler::PadMode::Loop && loopPad_ == i && active_ == i) {
+      pending_.push_back({-2, at});
+      return;
+    }
+    pending_.push_back({i, at});
+  }
+
+  void padReleased() {
+    const int was = heldPad_;
+    heldPad_ = -1;
+    if (was < 0) return;
+    // let go before its beat came: it never plays
+    pending_.erase(std::remove_if(pending_.begin(), pending_.end(), [was](const PendingPad& p) { return p.cue == was; }),
+                   pending_.end());
+    if (active_ != was || !samplerActive_) return;
+    if (returnTo_ >= 0 && returnTo_ < static_cast<int>(cues_.size())) samplerTake(returnTo_);
+    else samplerStop();
+  }
+
+  void samplerTake(int i) {
+    if (i < 0 || i >= static_cast<int>(cues_.size())) return;
+    const auto mode = deckSampler().modeFor(cues_[static_cast<std::size_t>(i)].id);
+    if (mode == deckboy::sampler::PadMode::Loop) {
+      loopPad_ = i;
+      returnTo_ = -1;
+    } else if (loopPad_ >= 0 && active_ == loopPad_) {
+      returnTo_ = loopPad_;   // a ONE or HOLD over a loop: the loop comes back
+    }
+    samplerCutTake_ = true;
+    samplerLoopTake_ = mode == deckboy::sampler::PadMode::Loop;
+    doTake(i);
+    samplerCutTake_ = samplerLoopTake_ = false;
+    samplerTookBeat_ = beat_;
+    black_ = false;
+  }
+
+  void samplerStop() {
+    engine_->clear();
+    active_ = -1;
+    loopPad_ = -1;
+    returnTo_ = -1;
+    samplerActive_ = false;
+  }
+
+  void selectPattern(int slot) {
+    if (slot == patSlot_) return;
+    if (recording_) recording_ = false;
+    patSlot_ = std::clamp(slot, 0, deckboy::sampler::kPatterns - 1);
+    gridStep_ = -1;
+  }
+  void playPattern() {
+    if (patPlaying_) return;
+    patStart_ = deckboy::sampler::landingBeat(beat_, deckboy::sampler::kBeatsPerBar);
+    patPlaying_ = true;
+  }
+  void stopPattern() {
+    patPlaying_ = false;
+    if (recording_) { recording_ = false; autosaveList(); }
+  }
+  void toggleRecord() {
+    if (recording_) {
+      recording_ = false;
+      autosaveList();
+      return;
+    }
+    patUndo_ = editPattern();
+    recording_ = true;
+    playPattern();
+  }
+  void clearPattern() {
+    patUndo_ = editPattern();
+    for (auto& st : editPattern().steps) st.clear();
+    autosaveList();
+  }
+  void undoPattern() {
+    editPattern() = patUndo_;
+    editPattern().fit();
+    autosaveList();
+  }
+  void setBars(int bars) {
+    patUndo_ = editPattern();
+    auto& pat = editPattern();
+    pat.bars = bars;
+    pat.fit();
+    autosaveList();
+  }
+
+  void serviceSampler() {
+    if (!engine_) return;
+    const auto crossed = deckboy::sampler::beatsCrossed(prevBeat_, beat_);
+    // taps whose beat has come
+    for (std::size_t k = 0; k < pending_.size();) {
+      if (pending_[k].at > beat_ + 1e-6) { ++k; continue; }
+      const int cue = pending_[k].cue;
+      pending_.erase(pending_.begin() + static_cast<std::ptrdiff_t>(k));
+      if (cue == -2) samplerStop();
+      else samplerTake(cue);
+    }
+    // the pattern's beats
+    if (patPlaying_) {
+      for (const long long b : crossed) {
+        const double at = static_cast<double>(b);
+        if (at < patStart_ - 1e-6) continue;
+        auto& pat = editPattern();
+        const std::string& id = pat.steps[static_cast<std::size_t>(deckboy::sampler::stepAt(pat, patStart_, at))];
+        if (id.empty()) continue;
+        const int i = cueIndexById(id);
+        if (i < 0) continue;   // a cue that has gone is a rest
+        if (i == active_ && samplerTookBeat_ > at - 0.5) continue;   // a live tap already took it on this beat
+        samplerTake(i);
+      }
+      // a song's pattern row: its round is over
+      if (songPlaying_ && songRoundEnd_ > 0 && beat_ >= songRoundEnd_ - 1e-9) {
+        if (!songAdvance() || !songPlaying_) {
+          patPlaying_ = false;
+          songRoundEnd_ = 0;
+        }
+      }
+    }
+    // a ONE pad has played: what it covered comes back
+    // (playedToEnd: true for a cue that holds at its end too, and not the
+    // transport's end signal, which reachedEnd() would use up)
+    if (samplerActive_ && active_ >= 0 && active_ != loopPad_ && active_ != heldPad_ && engine_->playedToEnd() &&
+        returnTo_ >= 0 && returnTo_ < static_cast<int>(cues_.size()) && returnTo_ != active_) {
+      samplerTake(returnTo_);
+    }
+  }
+
+  void drawSampler() {
+    SDL_Renderer* r = renderer_;
+    const float u = unit_;
+    if (!shellFace()) fillRound(r, kBezel, list_, 3 * u);
+    const SDL_FRect lcd {list_.x + 2.5f * u, list_.y + 2.5f * u, list_.w - 5 * u, list_.h - 5 * u};
+    fillRect(r, kLight, lcd);
+    listLcd_ = lcd;
+    SDL_SetRenderClipRect(r, nullptr);
+    const float x = lcd.x + u, w = lcd.w - 2 * u;
+    float y = lcd.y + u;
+    const float rowH = 5 * u;
+    const float q = (w - 3 * u) / 4;
+    // PADS | PATTERN | BPM | TAP
+    button({x, y, q, rowH}, "PADS", [this] { samplerView_ = 0; }, true, samplerView_ == 0);
+    button({x + q + u, y, q, rowH}, "PATTERN", [this] { samplerView_ = 1; gridStep_ = -1; }, true, samplerView_ == 1);
+    {
+      char bpm[32];
+      std::snprintf(bpm, sizeof bpm, "%.0f", show_.vjTempoBpm);
+      text_.draw(mono_, deckboy::core::i18n::format("BPM {1}", {bpm}), kDeep, {x + 2 * (q + u), y, q, rowH}, true);
+    }
+    button({x + 3 * (q + u), y, q, rowH}, "TAP", [this] { tapTempo(); });
+    y += rowH + u;
+    // the bar: four lamps, the beat lit
+    {
+      const int inBar = static_cast<int>(std::floor(beat_)) % deckboy::sampler::kBeatsPerBar;
+      const float lw = (w - 3 * u) / 4;
+      for (int k = 0; k < deckboy::sampler::kBeatsPerBar; ++k) {
+        fillRound(r, k == ((inBar + 4) % 4) ? kDeep : kMid, {x + static_cast<float>(k) * (lw + u), y, lw, 1.2f * u}, 0.4f * u);
+      }
+      y += 2.2f * u;
+    }
+    const float bottomH = rowH;
+    const float areaH = lcd.y + lcd.h - u - bottomH - u - y;
+    if (samplerView_ == 1) drawPatternView(x, y, w, areaH);
+    else drawPads(x, y, w, areaH);
+    // the bottom row
+    const float by = lcd.y + lcd.h - u - bottomH;
+    if (samplerView_ == 0) {
+      const float c = (w - 6 * u) / 7;
+      for (int b = 0; b < deckboy::sampler::kBanks; ++b) {
+        const std::string label(1, static_cast<char>('A' + b));
+        button({x + static_cast<float>(b) * (c + u), by, c, bottomH}, label, [this, b] { bank_ = b; }, true, bank_ == b);
+      }
+      button({x + 4 * (c + u), by, c, bottomH}, "MODE", [this] { padModeEdit_ = !padModeEdit_; }, true, padModeEdit_);
+      if (gridStep_ >= 0) {
+        button({x + 5 * (c + u), by, 2 * c + u, bottomH}, "REST", [this] {
+          auto& pat = editPattern();
+          if (gridStep_ < pat.beats()) pat.steps[static_cast<std::size_t>(gridStep_)].clear();
+          gridStep_ = -1;
+          samplerView_ = 1;
+          autosaveList();
+        });
+      } else {
+        button({x + 5 * (c + u), by, 2 * c + u, bottomH}, "REC", [this] { toggleRecord(); }, true, false, recording_);
+      }
+    } else {
+      const float c = (w - 3 * u) / 4;
+      button({x, by, c, bottomH}, patPlaying_ ? "STOP" : "PLAY", [this] { if (patPlaying_) stopPattern(); else playPattern(); }, true, patPlaying_);
+      button({x + c + u, by, c, bottomH}, "REC", [this] { toggleRecord(); }, true, false, recording_);
+      button({x + 2 * (c + u), by, c, bottomH}, "CLEAR", [this] { clearPattern(); });
+      button({x + 3 * (c + u), by, c, bottomH}, "UNDO", [this] { undoPattern(); });
+    }
+  }
+
+  void drawPads(float x, float y, float w, float h) {
+    SDL_Renderer* r = renderer_;
+    const float u = unit_;
+    if (gridStep_ >= 0) {   // a grid box is waiting: say so above the pads
+      text_.draw(mono_, deckboy::core::i18n::format("Pick a pad for beat {1}, or REST", {std::to_string(gridStep_ + 1)}),
+                 kDeep, {x, y, w, 4 * u});
+      y += 4.5f * u;
+      h -= 4.5f * u;
+    }
+    const float g = 0.8f * u;
+    const float pw = (w - 3 * g) / 4, ph = (h - 3 * g) / 4;
+    const bool blink = (SDL_GetTicks() / 160) % 2 == 0;
+    for (int k = 0; k < deckboy::sampler::kPadsPerBank; ++k) {
+      const int i = bank_ * deckboy::sampler::kPadsPerBank + k;
+      const SDL_FRect b {x + static_cast<float>(k % 4) * (pw + g), y + static_cast<float>(k / 4) * (ph + g), pw, ph};
+      if (i >= static_cast<int>(cues_.size())) {
+        fillRound(r, kMid, b, 0.6f * u);
+        continue;
+      }
+      const Cue& c = cues_[static_cast<std::size_t>(i)];
+      const bool waiting = std::any_of(pending_.begin(), pending_.end(), [i](const PendingPad& p) { return p.cue == i; });
+      const bool lit = (i == active_ && !black_) || (waiting && blink);
+      fillRound(r, kDeep, b, 0.6f * u);
+      if (!lit) fillRound(r, kMid, {b.x + 0.3f * u, b.y + 0.3f * u, b.w - 0.6f * u, b.h - 0.6f * u}, 0.4f * u);
+      const Ink ink = lit ? kLight : kDeep;
+      // two lines: the number and the mode along the top, the name below
+      const float lh = std::min(4.0f * u, (b.h - 0.6f * u) / 2);
+      const float inner = b.w - 1.2f * u;
+      text_.drawName(mono_, std::to_string(i + 1), ink, {b.x + 0.6f * u, b.y + 0.3f * u, inner * 0.35f, lh});
+      text_.draw(mono_, deckboy::sampler::padModeLabel(deckSampler().modeFor(c.id)), ink,
+                 {b.x + 0.6f * u + inner * 0.35f, b.y + 0.3f * u, inner * 0.65f, lh}, true);
+      text_.drawName(mono_, c.name, ink, {b.x + 0.6f * u, b.y + b.h - lh - 0.3f * u, inner, lh});
+      hits_.push_back({b, [this, i] { padPressed(i); }});
+    }
+  }
+
+  void drawPatternView(float x, float y, float w, float h) {
+    SDL_Renderer* r = renderer_;
+    const float u = unit_;
+    const float rowH = 5 * u;
+    // < PATTERN 03 >   1 2 4 8
+    const float aw = 5 * u;
+    button({x, y, aw, rowH}, "<", [this] { selectPattern((patSlot_ + deckboy::sampler::kPatterns - 1) % deckboy::sampler::kPatterns); });
+    {
+      char slot[8];
+      std::snprintf(slot, sizeof slot, "%02d", patSlot_ + 1);
+      text_.draw(mono_, deckboy::core::i18n::format("PATTERN {1}", {slot}), kDeep, {x + aw + u, y, w * 0.45f - aw - u, rowH}, true);
+    }
+    button({x + w * 0.45f, y, aw, rowH}, ">", [this] { selectPattern((patSlot_ + 1) % deckboy::sampler::kPatterns); });
+    {
+      const float bx = x + w * 0.45f + aw + u, bw = (x + w - bx - 3 * u) / 4;
+      const int choices[] = {1, 2, 4, 8};
+      for (int k = 0; k < 4; ++k) {
+        const int bars = choices[k];
+        button({bx + static_cast<float>(k) * (bw + u), y, bw, rowH}, std::to_string(bars), [this, bars] { setBars(bars); },
+               true, editPattern().bars == bars);
+      }
+    }
+    y += rowH + u;
+    text_.draw(mono_, editPattern().bars == 1 ? std::string("1 BAR")
+                                               : deckboy::core::i18n::format("{1} BARS", {std::to_string(editPattern().bars)}),
+               kDark, {x, y, w, 4 * u});
+    y += 4.5f * u;
+    h -= rowH + u + 4.5f * u;
+    // the beats: 8 to a row, each the pad it takes or a rest
+    auto& pat = editPattern();
+    const int n = pat.beats();
+    const int rows = (n + 7) / 8;
+    const float g = 0.6f * u;
+    const float bw = (w - 7 * g) / 8;
+    const float bh = std::min(6 * u, (h - static_cast<float>(rows - 1) * g) / static_cast<float>(std::max(1, rows)));
+    const int now = patPlaying_ ? deckboy::sampler::stepAt(pat, patStart_, beat_) : -1;
+    for (int k = 0; k < n; ++k) {
+      const SDL_FRect b {x + static_cast<float>(k % 8) * (bw + g), y + static_cast<float>(k / 8) * (bh + g), bw, bh};
+      const std::string& id = pat.steps[static_cast<std::size_t>(k)];
+      const int pad = id.empty() ? -1 : cueIndexById(id);
+      const bool here = k == now && beat_ >= patStart_;
+      // a pad's beat dark, a rest light, the beat playing now framed and grey
+      fillRound(r, kDeep, b, 0.4f * u);
+      const SDL_FRect in {b.x + 0.5f * u, b.y + 0.5f * u, b.w - 1.0f * u, b.h - 1.0f * u};
+      if (here) fillRound(r, kMid, in, 0.3f * u);
+      else if (pad < 0 && k != gridStep_) fillRound(r, kLight, {b.x + 0.25f * u, b.y + 0.25f * u, b.w - 0.5f * u, b.h - 0.5f * u}, 0.3f * u);
+      if (k % 4 == 0) fillRect(r, kDeep, {b.x, b.y, 0.5f * u, b.h});   // a bar begins
+      const Ink ink = here ? kDeep : (pad >= 0 || k == gridStep_) ? kLight : kDeep;
+      text_.drawName(mono_, pad >= 0 ? std::to_string(pad + 1) : std::string("."), ink, b, true);
+      hits_.push_back({b, [this, k] {
+        gridStep_ = k;
+        samplerView_ = 0;
+      }});
+    }
+  }
+
 
   void drawSongPage(float lx, float lw, float& y) {
     const float u = unit_;
@@ -4637,8 +5075,11 @@ class Pocket {
       const SDL_FRect nameRect {lx, y, lw - 3 * bw - 4 * u - 8 * u, 6 * u};
       if (now) fillRect(renderer_, kDeep, nameRect);
       // read from the left, as a list does (the count beside it is centred in its own cell)
-      text_.drawName(mono_, std::to_string(i + 1) + " " + playlistName(st.playlist), now ? kLight : kDeep,
-                     {nameRect.x + u, nameRect.y, nameRect.w - 2 * u, nameRect.h});
+      const std::string rowName = st.pattern >= 0
+                                    ? std::to_string(i + 1) + " " + playlistName(st.playlist) + "  " +
+                                      deckboy::core::i18n::format("Pattern {1}", {std::to_string(st.pattern + 1)})
+                                    : std::to_string(i + 1) + " " + playlistName(st.playlist);
+      text_.drawName(mono_, rowName, now ? kLight : kDeep, {nameRect.x + u, nameRect.y, nameRect.w - 2 * u, nameRect.h});
       text_.draw(mono_, "x" + std::to_string(st.repeats), kDeep, {nameRect.x + nameRect.w + u, y, 8 * u, 6 * u}, true);
       const float bx = lx + lw - 3 * bw - 2 * u;
       button({bx, y, bw, 6 * u}, "-", [this, i] { show_.song[i].repeats = std::max(1, show_.song[i].repeats - 1); autosaveList(); });
@@ -4654,6 +5095,11 @@ class Pocket {
     y += u;
     button({lx, y, lw, 6 * u}, "ADD THIS PLAYLIST: " + playlistName(showDeck_), [this] {
       if (show_.song.size() < 99) show_.song.push_back({showDeck_, 1});
+      autosaveList();
+    });
+    y += 7.5f * u;
+    button({lx, y, lw, 6 * u}, deckboy::core::i18n::format("ADD PATTERN {1}", {std::to_string(patSlot_ + 1)}), [this] {
+      if (show_.song.size() < 99) show_.song.push_back({showDeck_, 1, patSlot_});
       autosaveList();
     });
     y += 7.5f * u;
@@ -4678,6 +5124,7 @@ class Pocket {
   // was asked for, or the list has run out. Handled once per take.
   void followEnd() {
     if (active_ < 0 || endHandled_) return;
+    if (samplerActive_ || patPlaying_) return;   // the sampler says what comes next
     const Cue& c = cues_[static_cast<std::size_t>(active_)];
     if (endModeOf(c) != EndMode::Next || !engine_->reachedEnd()) return;
     endHandled_ = true;
@@ -5427,7 +5874,9 @@ class Pocket {
           if (!which.empty() && pick->spec.label != which) return err("no number " + which + " on this page");
           openCalc(pick->spec);
         }
-        else if (pg == "LFO") { page_ = Page::Place; lfoSlot_ = kGeoLfoRotation; }
+        // the rotation's oscillator, opened as a tap on its ~ opens it (setting
+        // the slot alone left the panel pointing at nothing)
+        else if (pg == "LFO") { page_ = Page::Place; openLfo(kGeoLfoRotation); }
         return ok();
       }
       return err("VIEW HOME, VIEW MENU <tab> or VIEW SHEET <cue>");
@@ -5858,6 +6307,104 @@ class Pocket {
     // (label@x,y,w,h), for the check that drags one onto the water.
     // SONG | SONG ADD <playlist> [times] | SONG REMOVE <step> | SONG CLEAR |
     // SONG PLAY | SONG STOP | SONG LOOP ON|OFF
+    // THE SAMPLER: SAMPLER [ON|OFF|PADS|PATTERN] | PAD <1-64> [UP] | PADMODE <1-64> ONE|LOOP|HOLD |
+    // BPM <20-300> | TAPTEMPO | QUANTISE OFF|BEAT|BAR | PATTERN [<1-16>] [PLAY|STOP|REC|
+    // CLEAR|UNDO|BARS <1|2|4|8>|STEP <beat> <pad or REST>] | SONGPATTERN <1-16>
+    if (verb == "SAMPLER") {
+      const std::string w = upper(rest);
+      if (w == "ON") samplerOn_ = true;
+      else if (w == "OFF") samplerOn_ = false;
+      else if (w == "PADS") samplerView_ = 0;
+      else if (w == "PATTERN") samplerView_ = 1;
+      else if (!w.empty()) return err("ON, OFF, PADS or PATTERN");
+      return "OK SAMPLER " + samplerStatus() + "\n";
+    }
+    if (verb == "PAD" || verb == "PADMODE") {
+      std::istringstream args(rest);
+      int n = 0;
+      std::string word;
+      args >> n >> word;
+      word = upper(word);
+      const int i = n - 1;
+      if (i < 0 || i >= static_cast<int>(cues_.size())) return err("a pad from 1 to " + std::to_string(cues_.size()));
+      if (verb == "PADMODE") {
+        if (word != "ONE" && word != "LOOP" && word != "HOLD") return err("ONE, LOOP or HOLD");
+        setPadMode(i, word == "LOOP" ? deckboy::sampler::PadMode::Loop
+                      : word == "HOLD" ? deckboy::sampler::PadMode::Hold : deckboy::sampler::PadMode::One);
+        return ok();
+      }
+      if (word == "UP") { if (heldPad_ == i) padReleased(); return ok(); }
+      if (!word.empty()) return err("PAD <n> or PAD <n> UP");
+      padPressed(i);
+      return ok();
+    }
+    if (verb == "BPM") {
+      char* end = nullptr;
+      const double v = std::strtod(rest.c_str(), &end);
+      if (end == rest.c_str() || !std::isfinite(v) || v < 20 || v > 300) return err("20 to 300");
+      setTempo(v);
+      return ok();
+    }
+    if (verb == "TAPTEMPO") { tapTempo(); return ok(); }
+    if (verb == "QUANTISE") {
+      const std::string w = upper(rest);
+      if (w == "OFF") quantise_ = 0;
+      else if (w == "BEAT") quantise_ = 1;
+      else if (w == "BAR") quantise_ = deckboy::sampler::kBeatsPerBar;
+      else return err("OFF, BEAT or BAR");
+      return ok();
+    }
+    if (verb == "PATTERN") {
+      std::istringstream args(rest);
+      std::string word;
+      args >> word;
+      if (!word.empty() && std::isdigit(static_cast<unsigned char>(word[0]))) {
+        const int slot = std::atoi(word.c_str()) - 1;
+        if (slot < 0 || slot >= deckboy::sampler::kPatterns) return err("a pattern from 1 to 16");
+        selectPattern(slot);
+        word.clear();
+        args >> word;
+      }
+      word = upper(word);
+      if (word.empty()) return "OK PATTERN " + samplerStatus() + "\n";
+      if (word == "PLAY") { playPattern(); return ok(); }
+      if (word == "STOP") { stopPattern(); return ok(); }
+      if (word == "REC") { toggleRecord(); return ok(); }
+      if (word == "CLEAR") { clearPattern(); return ok(); }
+      if (word == "UNDO") { undoPattern(); return ok(); }
+      if (word == "BARS") {
+        int bars = 0;
+        args >> bars;
+        if (!deckboy::sampler::validBars(bars)) return err("BARS 1, 2, 4 or 8");
+        setBars(bars);
+        return ok();
+      }
+      if (word == "STEP") {
+        int beatNo = 0;
+        std::string pad;
+        args >> beatNo >> pad;
+        auto& pat = editPattern();
+        if (beatNo < 1 || beatNo > pat.beats()) return err("a beat from 1 to " + std::to_string(pat.beats()));
+        if (upper(pad) == "REST") {
+          pat.steps[static_cast<std::size_t>(beatNo - 1)].clear();
+        } else {
+          const int pi = std::atoi(pad.c_str()) - 1;
+          if (pi < 0 || pi >= static_cast<int>(cues_.size())) return err("a pad number or REST");
+          pat.steps[static_cast<std::size_t>(beatNo - 1)] = cues_[static_cast<std::size_t>(pi)].id;
+        }
+        autosaveList();
+        return ok();
+      }
+      return err("PLAY, STOP, REC, CLEAR, UNDO, BARS or STEP");
+    }
+    if (verb == "SONGPATTERN") {
+      const int slot = std::atoi(rest.c_str()) - 1;
+      if (slot < 0 || slot >= deckboy::sampler::kPatterns) return err("a pattern from 1 to 16");
+      if (show_.song.size() >= 99) return err("the song is full");
+      show_.song.push_back({showDeck_, 1, slot});
+      autosaveList();
+      return ok();
+    }
     if (verb == "SONG") {
       std::istringstream args(rest);
       std::string what;
@@ -11796,9 +12343,19 @@ class Pocket {
     black_ = false;
     endHandled_ = false;
     const Cue& c = cues_[static_cast<std::size_t>(i)];
-    const double fade = c.cueTransitionSeconds >= 0 ? c.cueTransitionSeconds : listGlide();
-    const TransitionStyle style = cueStyle(c);
-    engine_->loadCue(&forEngine(c), true, style == TransitionStyle::Cut ? 0.0 : fade, fade > 0 ? style : TransitionStyle::Cut);
+    // A sampler take is a CUT (the approved board), and a LOOP pad loops
+    // whatever the cue's own end says.
+    samplerActive_ = samplerCutTake_;
+    const double fade = samplerCutTake_ ? 0.0 : c.cueTransitionSeconds >= 0 ? c.cueTransitionSeconds : listGlide();
+    const TransitionStyle style = samplerCutTake_ ? TransitionStyle::Cut : cueStyle(c);
+    const Cue* forTake = &forEngine(c);
+    if (samplerLoopTake_) {
+      engineLoopCue_ = *forTake;
+      engineLoopCue_.endAction = CueEndAction::Loop;
+      engineLoopCue_.loop = true;
+      forTake = &engineLoopCue_;
+    }
+    engine_->loadCue(forTake, true, style == TransitionStyle::Cut ? 0.0 : fade, fade > 0 ? style : TransitionStyle::Cut);
     showTextCue(c);   // a text cue's words are the picture the transition goes to
     if (isEightBall(c)) askEightBall();   // taking the ball asks it again
     // Into a camera: its newest frame is the picture the transition goes to.
@@ -12204,6 +12761,31 @@ class Pocket {
   // The Magic 8 Ball: when it was last shaken (SDL seconds) and the answer then.
   double eightAt_ = 0, genEightSince_ = 0;
   std::uint32_t eightPick_ = 0, genEightPick_ = 0;
+  // THE SAMPLER (core/sampler.hpp). The beat: the show's tempo (vj_bpm, the
+  // desk's), TAP, or Ableton Link when the show has it on.
+  double beat_ = 0, prevBeat_ = 0, lastClockAt_ = 0;
+  std::unique_ptr<deckboy::LinkSession> link_;
+  std::vector<double> taps_;
+  bool samplerOn_ = false;        // the pads in place of the list
+  int samplerView_ = 0;           // 0 pads, 1 pattern
+  int bank_ = 0;                  // A-D
+  int quantise_ = 1;              // a tap lands on: 0 now, 1 the next beat, 4 the next bar
+  bool padModeEdit_ = false;      // MODE: a tap sets the pad's mode instead of playing it
+  struct PendingPad { int cue; double at; };   // cue -2 = stop
+  std::vector<PendingPad> pending_;
+  int heldPad_ = -1;              // a HOLD pad under a finger
+  int loopPad_ = -1;              // the LOOP pad on air
+  int returnTo_ = -1;             // what a ONE or HOLD pad goes back to
+  bool samplerActive_ = false;    // the cue on air was taken by the sampler
+  bool samplerCutTake_ = false, samplerLoopTake_ = false;
+  double samplerTookBeat_ = -1e9;
+  Cue engineLoopCue_;
+  int patSlot_ = 0;               // the pattern in hand (0-15)
+  bool patPlaying_ = false, recording_ = false;
+  double patStart_ = 0;
+  deckboy::sampler::Pattern patUndo_;
+  int gridStep_ = -1;             // a grid box waiting for its pad
+  double songRoundEnd_ = 0;       // a song's pattern row: the beat its round ends
   int genW_ = 0, genH_ = 0;
   std::uint64_t genTake_ = 0, genFrames_ = 0;
   DecodedFrame genOut_, genSpare_;

@@ -6111,3 +6111,13 @@ Full brightness	Tafat taččurant
 Lower Third out	Tuffɣa n Lower Third
 Next blend mode	Askar n usemlili i d-iteddun
 Throw in a duck	Ḍeggeṛ s agensu yiwet n tbaṭṭ
+REC	ASEKLES
+REST	ASGUNFU
+{1} BARS	{1} TIMEẒRIWIN
+PATTERN {1}	AMUDEL {1}
+Pattern {1}	Amudel {1}
+SAMPLER: ON	SAMPLER: YERMED
+SAMPLER: OFF	SAMPLER: INSA
+ADD PATTERN {1}	RNU AMUDEL {1}
+Song {1}/{2}: {3}, pattern {4}	Tizlit {1}/{2}: {3}, amudel {4}
+Pick a pad for beat {1}, or REST	Fren yiwen n pad i uḍebsi {1}, neɣ ASGUNFU

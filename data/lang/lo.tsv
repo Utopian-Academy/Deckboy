@@ -6111,3 +6111,14 @@ Full brightness	ຄວາມສະຫວ່າງເຕັມ
 Lower Third out	Lower Third ອອກ
 Next blend mode	ໂໝດປະສົມຖັດໄປ
 Throw in a duck	ໂຍນເປັດໂຕໜຶ່ງເຂົ້າ
+REC	ບັນທຶກ
+PADS	ແປ້ນ
+REST	ພັກ
+{1} BARS	{1} ຫ້ອງຈັງຫວະ
+PATTERN {1}	ຮູບແບບ {1}
+Pattern {1}	ຮູບແບບ {1}
+SAMPLER: ON	SAMPLER: ເປີດ
+SAMPLER: OFF	SAMPLER: ປິດ
+ADD PATTERN {1}	ເພີ່ມຮູບແບບ {1}
+Song {1}/{2}: {3}, pattern {4}	ເພງ {1}/{2}: {3}, ຮູບແບບ {4}
+Pick a pad for beat {1}, or REST	ເລືອກແປ້ນສຳລັບຈັງຫວະ {1}, ຫຼື ພັກ

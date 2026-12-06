@@ -6085,3 +6085,12 @@ Full brightness	Todo el brillo
 Lower Third out	Salida del Lower Third
 Next blend mode	Siguiente modo de mezcla
 Throw in a duck	Lanzar un pato
+REST	SILENCIO
+{1} BARS	{1} COMPASES
+PATTERN {1}	PATRÓN {1}
+Pattern {1}	Patrón {1}
+SAMPLER: ON	SAMPLER: SÍ
+SAMPLER: OFF	SAMPLER: NO
+ADD PATTERN {1}	AÑADIR PATRÓN {1}
+Song {1}/{2}: {3}, pattern {4}	Canción {1}/{2}: {3}, patrón {4}
+Pick a pad for beat {1}, or REST	Elegir un pad para el pulso {1}, o SILENCIO

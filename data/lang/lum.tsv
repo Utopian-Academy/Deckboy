@@ -6144,3 +6144,14 @@ Full brightness	Lumazara tamo
 Lower Third out	Lower Third bra
 Next blend mode	Novtoko alaseti dopa
 Throw in a duck	Zartiri dora duka
+REC	GRAI
+PADS	BATKU
+REST	HALPEN
+{1} BARS	{1} SONKARAKU
+PATTERN {1}	VEKARETA {1}
+Pattern {1}	Vekareta {1}
+SAMPLER: ON	SONBUFWIA: PON
+SAMPLER: OFF	SONBUFWIA: VAP
+ADD PATTERN {1}	LANI VEKARETA {1}
+Song {1}/{2}: {3}, pattern {4}	Sona {1}/{2}: {3}, vekareta {4}
+Pick a pad for beat {1}, or REST	Piki bata go sona-tala {1} / HALPEN

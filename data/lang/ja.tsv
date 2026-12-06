@@ -6132,3 +6132,14 @@ Full brightness	明るさ最大
 Lower Third out	Lower Thirdアウト
 Next blend mode	次の合成モード
 Throw in a duck	アヒルを投げ入れ
+REC	録音
+PADS	パッド
+REST	休符
+{1} BARS	{1}小節
+PATTERN {1}	パターン {1}
+Pattern {1}	パターン {1}
+SAMPLER: ON	サンプラー: オン
+SAMPLER: OFF	サンプラー: オフ
+ADD PATTERN {1}	パターン {1} を追加
+Song {1}/{2}: {3}, pattern {4}	曲 {1}/{2}: {3}、パターン {4}
+Pick a pad for beat {1}, or REST	拍 {1} のパッドを選択、または 休符

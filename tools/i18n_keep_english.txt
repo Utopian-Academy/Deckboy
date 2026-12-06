@@ -2452,3 +2452,189 @@ nl	1 cue ({1})
 nl	{1} cues ({2})
 nl	take {1}/{2}  {3}
 lt	take {1}/{2}  {3}
+da	link
+pap-AW	CUE
+pap-AW	VOL
+pap-AW	1 cue ({1})
+pap-AW	take {1}/{2}  {3}
+pl	CUE
+pl	1 cue ({1})
+pl	take {1}/{2}  {3}
+pt-BR	CUE
+pt-BR	VOL
+pt-BR	nominal
+pt-BR	volume {1}
+pt-BR	1 cue ({1})
+pt-BR	{1} cues ({2})
+pt-BR	take {1}/{2}  {3}
+ru	CUE
+ru	1 cue ({1})
+ru	take {1}/{2}  {3}
+tr	CUE
+tr	1 cue ({1})
+tr	take {1}/{2}  {3}
+uk	CUE
+uk	1 cue ({1})
+uk	take {1}/{2}  {3}
+vi	CUE
+vi	1 cue ({1})
+vi	MAGIC 8 BALL
+vi	Magic 8 Ball
+vi	take {1}/{2}  {3}
+zgh	CUE
+zgh	1 cue ({1})
+zgh	MAGIC 8 BALL
+zgh	Magic 8 Ball
+zgh	flux capacitor
+zgh	take {1}/{2}  {3}
+zh-Hans	CUE
+zh-Hans	MAGIC 8 BALL
+zh-Hans	Magic 8 Ball
+zh-Hans	take {1}/{2}  {3}
+zh-Hant	CUE
+zh-Hant	MAGIC 8 BALL
+zh-Hant	Magic 8 Ball
+zh-Hant	take {1}/{2}  {3}
+zu	MAGIC 8 BALL
+zu	Magic 8 Ball
+zu	take {1}/{2}  {3}
+ar	Go
+ar	vj
+bg	Go
+bg	vj
+ckb	Go
+ckb	vj
+da	Go
+da	vj
+da	decks
+de	Go
+de	vj
+el	Go
+el	vj
+es-CU	Go
+es-CU	vj
+es-CU	decks
+es	Go
+es	vj
+es	decks
+fa	Go
+fi	Go
+fi	vj
+fr	Go
+fr	vj
+fr	decks
+gd	Go
+gd	vj
+gd	decks
+haw	Go
+haw	vj
+haw	Take
+haw	tracker
+hi	Go
+hi	vj
+is	Go
+is	vj
+it	Go
+it	vj
+ja	Go
+ja	vj
+kab	Go
+kab	vj
+kab	decks
+kmr	Go
+kmr	vj
+kmr	Mesh warp
+ko	Go
+ko	vj
+lo	Go
+lo	vj
+lo	Mesh warp
+lum	Go
+lum	vj
+nl	Go
+nl	vj
+nl	decks
+nl	graphics
+lt	Go
+lt	vj
+lt	Take
+pap-AW	Go
+pap-AW	vj
+pap-AW	Mesh warp
+pl	Go
+pl	vj
+pt-BR	Go
+pt-BR	vj
+pt-BR	decks
+ru	Go
+ru	vj
+tr	Go
+tr	vj
+uk	Go
+uk	vj
+vi	Go
+vi	vj
+zgh	Go
+zgh	vj
+zh-Hans	Go
+zh-Hans	vj
+zh-Hant	Go
+zh-Hant	vj
+zu	Go
+zu	vj
+ar	BPM {1}
+bg	BPM {1}
+ckb	BPM {1}
+da	PADS
+da	BPM {1}
+de	PADS
+de	BPM {1}
+de	PATTERN {1}
+de	Pattern {1}
+el	PADS
+el	BPM {1}
+es-CU	REC
+es-CU	PADS
+es-CU	BPM {1}
+es	REC
+es	PADS
+es	BPM {1}
+fa	BPM {1}
+fi	REC
+fi	BPM {1}
+fr	REC
+fr	PADS
+fr	BPM {1}
+gd	REC
+gd	BPM {1}
+haw	BPM {1}
+hi	BPM {1}
+is	BPM {1}
+it	REC
+it	BPM {1}
+it	PATTERN {1}
+it	Pattern {1}
+ja	BPM {1}
+kab	PADS
+kab	BPM {1}
+kmr	BPM {1}
+ko	BPM {1}
+lo	BPM {1}
+lum	BPM {1}
+nl	PADS
+nl	BPM {1}
+lt	BPM {1}
+pap-AW	PADS
+pap-AW	BPM {1}
+pl	BPM {1}
+pt-BR	PADS
+pt-BR	BPM {1}
+ru	BPM {1}
+tr	BPM {1}
+uk	BPM {1}
+vi	BPM {1}
+zgh	PADS
+zgh	BPM {1}
+zh-Hans	BPM {1}
+zh-Hant	BPM {1}
+zu	BPM {1}

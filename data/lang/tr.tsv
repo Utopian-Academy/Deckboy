@@ -6120,3 +6120,14 @@ Full brightness	Tam parlaklık
 Lower Third out	Lower Third çıkışı
 Next blend mode	Sonraki karışım modu
 Throw in a duck	İçeri bir ördek at
+REC	KAYIT
+PADS	PAD'LER
+REST	SUS
+{1} BARS	{1} ÖLÇÜ
+PATTERN {1}	DESEN {1}
+Pattern {1}	Desen {1}
+SAMPLER: ON	SAMPLER: AÇIK
+SAMPLER: OFF	SAMPLER: KAPALI
+ADD PATTERN {1}	DESEN {1} EKLE
+Song {1}/{2}: {3}, pattern {4}	Şarkı {1}/{2}: {3}, desen {4}
+Pick a pad for beat {1}, or REST	{1}. vuruş için bir pad seçin veya SUS

@@ -5229,3 +5229,14 @@ Full brightness	Pilnas ryškumas
 Lower Third out	Lower Third išėjimas
 Next blend mode	Kitas maišymo režimas
 Throw in a duck	Įmesti antį
+REC	ĮRAŠ.
+PADS	PADAI
+REST	PAUZĖ
+{1} BARS	{1} TAKT.
+PATTERN {1}	RAŠTAS {1}
+Pattern {1}	Raštas {1}
+SAMPLER: ON	SEMPLERIS: ĮJUNGTAS
+SAMPLER: OFF	SEMPLERIS: IŠJUNGTAS
+ADD PATTERN {1}	PRIDĖTI RAŠTĄ {1}
+Song {1}/{2}: {3}, pattern {4}	Daina {1}/{2}: {3}, raštas {4}
+Pick a pad for beat {1}, or REST	Dūžiui {1} pasirinkite padą arba PAUZĖ

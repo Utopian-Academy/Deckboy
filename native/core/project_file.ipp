@@ -469,7 +469,11 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
   if (!project.song.empty()) {
     output << "song";
     for (std::size_t i = 0; i < project.song.size(); ++i) {
-      output << (i ? ' ' : '\t') << (project.song[i].playlist + 1) << 'x' << project.song[i].repeats;
+      // "<playlist>x<n>", or "<playlist>p<pattern>x<n>" for a pattern (both
+      // 1-based); an older reader takes a pattern step as its playlist.
+      output << (i ? ' ' : '\t') << (project.song[i].playlist + 1);
+      if (project.song[i].pattern >= 0) output << 'p' << (project.song[i].pattern + 1);
+      output << 'x' << project.song[i].repeats;
     }
     output << '\n';
   }
@@ -1386,6 +1390,15 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
     if (!deck.phoneName.empty()) {
       output << "deck_phone\t" << deckIndex << '\t' << escapeField(deck.phoneName) << '\n';
     }
+    if (const std::string modes = deckboy::sampler::encodeModes(deck.sampler); !modes.empty()) {
+      output << "deck_pads\t" << deckIndex << '\t' << escapeField(modes) << '\n';
+    }
+    for (int slot = 0; slot < deckboy::sampler::kPatterns; ++slot) {
+      const auto& pat = deck.sampler.patterns[static_cast<std::size_t>(slot)];
+      if (pat.empty()) continue;
+      output << "deck_pattern\t" << deckIndex << '\t' << (slot + 1) << '\t' << pat.bars << '\t'
+             << escapeField(deckboy::sampler::encodeSteps(pat)) << '\n';
+    }
 
     for (const auto& cue : deck.cues) {
       writeCueRecord(static_cast<long long>(deckIndex), cue);
@@ -2050,7 +2063,12 @@ bool applyProjectScalarLinePart2(Project& project, const std::vector<std::string
       const std::size_t x = step.find('x');
       const int playlist = std::atoi(step.substr(0, x).c_str()) - 1;
       const int repeats = x == std::string::npos ? 1 : std::atoi(step.substr(x + 1).c_str());
-      if (playlist >= 0) project.song.push_back({playlist, std::clamp(repeats, 1, 99)});
+      const std::size_t pAt = step.find('p');
+      const int pattern = pAt != std::string::npos && pAt < x ? std::atoi(step.c_str() + pAt + 1) - 1 : -1;
+      if (playlist >= 0) {
+        project.song.push_back({playlist, std::clamp(repeats, 1, 99),
+                                pattern >= 0 && pattern < deckboy::sampler::kPatterns ? pattern : -1});
+      }
     }
   } else if (fields[0] == "song_loops") {
     project.songLoops = safeBool(fields, 1, true);
@@ -2604,6 +2622,15 @@ Project loadProject(const fs::path& projectFile,
 
     if (applyProjectScalarLine(project, fields, ensureDeck)) {
       // handled above
+    } else if (fields[0] == "deck_pads") {
+      deckboy::sampler::decodeModes(ensureDeck(safeInt(fields, 1, 0)).sampler, safeString(fields, 2));
+    } else if (fields[0] == "deck_pattern") {
+      const int slot = safeInt(fields, 2, 0) - 1;
+      if (slot >= 0 && slot < deckboy::sampler::kPatterns) {
+        Deck& patDeck = ensureDeck(safeInt(fields, 1, 0));
+        deckboy::sampler::decodePattern(patDeck.sampler.patterns[static_cast<std::size_t>(slot)],
+                                        safeInt(fields, 3, 2), safeString(fields, 4));
+      }
     } else if (fields[0] == "deck_phone") {
       Deck& phoneDeck = ensureDeck(safeInt(fields, 1, 0));
       phoneDeck.phoneName = safeString(fields, 2);

@@ -6125,3 +6125,14 @@ Full brightness	最大亮度
 Lower Third out	Lower Third 出场
 Next blend mode	下一个混合模式
 Throw in a duck	抛入一只鸭子
+REC	录制
+PADS	打击垫
+REST	休止
+{1} BARS	{1} 小节
+PATTERN {1}	图案 {1}
+Pattern {1}	图案 {1}
+SAMPLER: ON	采样器：开
+SAMPLER: OFF	采样器：关
+ADD PATTERN {1}	添加图案 {1}
+Song {1}/{2}: {3}, pattern {4}	歌曲 {1}/{2}：{3}，图案 {4}
+Pick a pad for beat {1}, or REST	为第 {1} 拍选择打击垫，或选择休止

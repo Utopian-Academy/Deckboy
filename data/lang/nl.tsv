@@ -6048,3 +6048,13 @@ Full brightness	Volle helderheid
 Lower Third out	Lower Third uit
 Next blend mode	Volgende mengingsmodus
 Throw in a duck	Een eend erin gooien
+REC	OPNAME
+REST	RUST
+{1} BARS	{1} MATEN
+PATTERN {1}	PATROON {1}
+Pattern {1}	Patroon {1}
+SAMPLER: ON	SAMPLER: AAN
+SAMPLER: OFF	SAMPLER: UIT
+ADD PATTERN {1}	PATROON {1} TOEVOEGEN
+Song {1}/{2}: {3}, pattern {4}	Nummer {1}/{2}: {3}, patroon {4}
+Pick a pad for beat {1}, or REST	Kies een pad voor tel {1}, of RUST

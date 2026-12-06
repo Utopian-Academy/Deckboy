@@ -220,6 +220,47 @@ int main(int argc, char** argv) {
       require(show.jumpMode == "trigger" && show.theme == "other", "only desk keys are read from desk lines");
       std::cout << keys.size() << " desk settings: kept out of the show file, laid over a show\n";
     }
+    {   // THE SAMPLER (core/sampler.hpp): pad modes, patterns and pattern song rows survive a save
+      namespace sp = deckboy::sampler;
+      Project show;
+      show.decks.resize(2);
+      for (int k = 0; k < 3; ++k) {
+        Cue c;
+        c.kind = CueKind::Pattern;
+        c.path = "pattern://full-red";
+        c.id = "pad-" + std::to_string(k);
+        show.decks[1].cues.push_back(c);
+      }
+      auto& ds = show.decks[1].sampler;
+      ds.modes["pad-0"] = sp::PadMode::Loop;
+      ds.modes["pad-2"] = sp::PadMode::Hold;
+      ds.patterns[4].bars = 1;
+      ds.patterns[4].fit();
+      ds.patterns[4].steps[0] = "pad-0";
+      ds.patterns[4].steps[2] = "pad-2";
+      show.song = {{0, 2, -1}, {1, 3, 4}};
+      const auto file = dir / "sampler.deckboy";
+      require(deckboy::showfile::save(file.string(), show), "sampler save");
+      const Project back = deckboy::showfile::load(file.string());
+      require(back.decks.size() == 2, "sampler: both playlists back");
+      const auto& bs = back.decks[1].sampler;
+      require(bs.modeFor("pad-0") == sp::PadMode::Loop && bs.modeFor("pad-1") == sp::PadMode::One &&
+              bs.modeFor("pad-2") == sp::PadMode::Hold, "sampler: pad modes back (ONE is the default)");
+      require(bs.patterns[4].bars == 1 && bs.patterns[4].steps.size() == 4 && bs.patterns[4].steps[0] == "pad-0" &&
+              bs.patterns[4].steps[1].empty() && bs.patterns[4].steps[2] == "pad-2", "sampler: a pattern with a rest back");
+      require(back.decks[0].sampler.empty(), "sampler: an unused playlist writes nothing");
+      require(back.song.size() == 2 && back.song[0].pattern == -1 && back.song[0].repeats == 2 &&
+              back.song[1].playlist == 1 && back.song[1].pattern == 4 && back.song[1].repeats == 3,
+              "sampler: a song's pattern row back beside a playlist row");
+      // the timing rules
+      require(sp::landingBeat(3.2, 1) == 4.0 && sp::landingBeat(3.2, 4) == 4.0 && sp::landingBeat(4.0, 4) == 4.0 &&
+              sp::landingBeat(3.2, 0) == 3.2, "sampler: a tap lands on the next beat or bar, or at once");
+      require(sp::recordStep(bs.patterns[4], 8.0, 9.9) == 2 && sp::recordStep(bs.patterns[4], 8.0, 11.6) == 0,
+              "sampler: a recorded tap snaps to the nearest beat, round the loop");
+      require(sp::stepAt(bs.patterns[4], 8.0, 13.0) == 1 && sp::beatsCrossed(2.9, 4.1).size() == 2,
+              "sampler: the step playing, and each beat crossed once");
+      std::cout << "sampler: pad modes, patterns and pattern song rows round-trip\n";
+    }
     if (argc == 3) roundTrip(fs::path(argv[2]), dir / "desk-again.deckboy");
     std::cout << "show-file failures: 0\n";
     return 0;

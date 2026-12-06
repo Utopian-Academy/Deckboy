@@ -6121,3 +6121,13 @@ Full brightness	Làn soilleireachd
 Lower Third out	Lower Third a-mach
 Next blend mode	An ath mhodh measgachaidh
 Throw in a duck	Tilg a-steach tunnag
+PADS	PADAICHEAN
+REST	TÀMH
+{1} BARS	{1} TOMHASAN
+PATTERN {1}	PÀTRAN {1}
+Pattern {1}	Pàtran {1}
+SAMPLER: ON	SAMPLER: AIR
+SAMPLER: OFF	SAMPLER: DHETH
+ADD PATTERN {1}	CUIR PÀTRAN {1} RIS
+Song {1}/{2}: {3}, pattern {4}	Òran {1}/{2}: {3}, pàtran {4}
+Pick a pad for beat {1}, or REST	Tagh pada airson buille {1}, no TÀMH

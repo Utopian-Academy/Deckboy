@@ -6124,3 +6124,13 @@ Full brightness	Täysi kirkkaus
 Lower Third out	Lower Third ulos
 Next blend mode	Seuraava sekoitustila
 Throw in a duck	Heitä ankka
+PADS	PADIT
+REST	TAUKO
+{1} BARS	{1} TAHTIA
+PATTERN {1}	KUVIO {1}
+Pattern {1}	Kuvio {1}
+SAMPLER: ON	SAMPLERI: PÄÄLLÄ
+SAMPLER: OFF	SAMPLERI: POIS
+ADD PATTERN {1}	LISÄÄ KUVIO {1}
+Song {1}/{2}: {3}, pattern {4}	Kappale {1}/{2}: {3}, kuvio {4}
+Pick a pad for beat {1}, or REST	Valitse padi iskulle {1} tai TAUKO
