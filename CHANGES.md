@@ -77,6 +77,9 @@
 - Companion module 1.2.1: an action whose text field is empty (Say, Character, Effect choice, Shader file and input, Lumia value, Pad controls, Code, Sequence) writes a warning in Companion's log instead of doing nothing. A playlist, output or window number shows only when the chosen option uses it, and stops at the desk's own limit (16 playlists, 16 outputs, 24 multiview windows). The effect LFO action uses the same setting list as the other LFO actions, and the Lumia actions name each control as the desk does.
 - Fixed three issues with the NDI tally trigger (Settings > Network > TALLY TRIGGERS > NDI receiver). The first cut to the output after a receiver connected did not take the cue. A switcher that connected with the output already on program took the cue; now that is the switcher's starting state, and only a cut takes. A receiver that disconnected while on program ran the "when taken off air" action, so a network fault could stop a clip on air; now a receiver that joins or leaves does not count as a cut.
 
+### Known issues
+- On Linux, the Pro Player's KEEP PITCH plays no sound at its slowest speed, 0.0001x.
+
 ## 2026-11-27 - v0.99.431 (Surf in the SOURCE menu; the SOURCE menu balanced)
 
 ### Desk
