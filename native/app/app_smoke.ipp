@@ -1513,9 +1513,9 @@
         // engine caches the faces it opens, and a real TTF_Quit would leave
         // them pointing at freed fonts for the rest of the run.
         TTF_Init();
-        // Answers 0 and 2: the die turns the same way for both while it rises.
-        expect(ball(3.0, 0) != ball(3.0, 2), "8 ball: the answer's words are drawn on the die");
-        expect(ball(0.2, 0) == ball(0.2, 2), "8 ball: no words while it churns");
+        // Answers 0 and 6: the die turns (pick % 2) and drifts (pick % 3) the same way for both.
+        expect(ball(3.0, 0) != ball(3.0, 6), "8 ball: the answer's words are drawn on the die");
+        expect(ball(0.2, 0) == ball(0.2, 6), "8 ball: no words while it churns");
       }
       expect(deckboy::core::i18n::translate("TAKE") == "TAKE", "cypher: english changes nothing");
     }
