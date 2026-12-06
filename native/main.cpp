@@ -62,6 +62,7 @@
 
 #include "core/constants.hpp"
 #include "core/loading_quips.hpp"
+#include "core/magic_8_ball.hpp"
 #include "core/face.hpp"
 #include "core/show_control.hpp"
 #include "core/midi_map.hpp"

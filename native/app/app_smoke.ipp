@@ -1473,6 +1473,39 @@
 
       deckboy::core::i18n::setLanguage("en", noData, err);
       expect(deckboy::core::i18n::passthrough(), "cypher: english is a pass-through");
+
+      // POCKET'S MAGIC 8 BALL (2026-12-05): a shake never gives the answer it
+      // just gave, and once the die has risen its words are drawn -- two
+      // answers make two different pictures, the churn before them does not.
+      {
+        namespace eb = deckboy::core::eightball;
+        bool repeats = false;
+        std::uint32_t last = 0;
+        for (std::uint64_t n = 1; n < 400; ++n) {
+          const std::uint32_t next = eb::nextPick(last, n * 7919u);
+          if (next == last || next >= eb::kAnswerCount) repeats = true;
+          last = next;
+        }
+        expect(!repeats, "8 ball: a shake never repeats the last answer");
+        auto ball = [](double since, std::uint32_t pick) {
+          Cue c;
+          c.kind = CueKind::Pattern;
+          c.path = "pattern://magic-8-ball";
+          c.width = 640;
+          c.height = 360;
+          c.surf.seed = pick;   // as Pocket's worker passes the answer
+          DecodedFrame f;
+          MediaEngine::buildPatternFrameInto(f, c, since, 640, 360);
+          return f.pixels;
+        };
+        // Smoke reaches here before the fonts are started. Left started: the
+        // engine caches the faces it opens, and a real TTF_Quit would leave
+        // them pointing at freed fonts for the rest of the run.
+        TTF_Init();
+        // Answers 0 and 2: the die turns the same way for both while it rises.
+        expect(ball(3.0, 0) != ball(3.0, 2), "8 ball: the answer's words are drawn on the die");
+        expect(ball(0.2, 0) == ball(0.2, 2), "8 ball: no words while it churns");
+      }
       expect(deckboy::core::i18n::translate("TAKE") == "TAKE", "cypher: english changes nothing");
     }
 
@@ -6756,6 +6789,9 @@
   // from MediaEngine::planGpuSource) and read back, for check_gpu_sources.py.
   static int runPatternDump(const std::string& patternId, const std::string& outPath,
                             int w, int h, double t, bool gpu = false) {
+    // Fonts, for a pattern that draws words (the Magic 8 Ball, a timer): a
+    // headless dump starts nothing else, and the words simply went missing.
+    TTF_Init();
     Cue cue;
     cue.kind = CueKind::Pattern;
     cue.name = "pattern-dump";

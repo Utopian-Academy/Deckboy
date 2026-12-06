@@ -80,6 +80,8 @@ void deckboy::engine::DrmPrimeImporterDeleter::operator()(DrmPrimeImporter* impo
 #include "core/hdr_to_sdr.hpp"        // an HDR stream's own SDR conversion
 #include "core/utils.hpp"             // trim, splitLines, formatTimecode
 #include "extras/vat/vat.hpp"
+#include "core/magic_8_ball.hpp"
+#include "core/i18n.hpp"
 #include "platform/capture_backend.hpp" // source capture for camera/window cues
 
 #include <memory>
@@ -17801,6 +17803,156 @@ void MediaEngine::buildFireside(DecodedFrame& frame, double t,
 
 }
 
+// ---------------------------------------------------------------------------
+// buildMagic8Ball -- Pocket's fortune ball (James 2026-11-27 / 12-05).
+//
+// A pure function of the time since the last shake and the answer picked then
+// (Pocket owns both: a shake of the phone or a TAKE asks again). The ball
+// wobbles and the liquid churns, the die floats up into the window turning
+// level, then the words come clear. Every size is a share of the short side.
+// ---------------------------------------------------------------------------
+void MediaEngine::buildMagic8Ball(DecodedFrame& frame, double since, std::uint32_t pick) {
+  namespace eb = deckboy::core::eightball;
+  const int W = std::max(16, frame.width), H = std::max(16, frame.height);
+  frame.width = W;
+  frame.height = H;
+  frame.format = FramePixelFormat::RGBA32;
+  frame.pixels.resize(static_cast<std::size_t>(W) * H * 4u);
+  const double S = std::min(W, H);
+  auto smooth = [](double a, double b, double x) {
+    const double t = std::clamp((x - a) / (b - a), 0.0, 1.0);
+    return t * t * (3.0 - 2.0 * t);
+  };
+  since = std::max(0.0, since);
+  const double shake = since < eb::kChurnEnd ? (1.0 - since / eb::kChurnEnd) : 0.0;
+  const double cx = W * 0.5 + S * 0.035 * std::sin(since * 38.0) * shake;
+  const double cy = H * 0.5 + S * 0.022 * std::cos(since * 31.0) * shake;
+  const double R = S * 0.45, Rw = R * 0.46;
+  const double rise = smooth(eb::kChurnEnd * 0.8, eb::kRiseEnd, since);
+  const double rt = Rw * 0.9 * (0.55 + 0.45 * rise);                 // the die's circumradius
+  const double ang = (1.0 - rise) * 0.9 * (pick % 2 ? 1.0 : -1.0);   // turning level as it rises
+  const double tcx = cx, tcy = cy + (1.0 - rise) * Rw * 0.55;
+  const double ca = std::cos(ang), sa = std::sin(ang);
+  const double s3 = std::sqrt(3.0);
+  const double dieR = 26, dieG = 44, dieB = 168;
+  const double churn = 1.0 - rise;
+
+  deckboy::effects::detail::parallelRows(H, W, [&](int y0, int y1) {
+    for (int y = y0; y < y1; ++y) {
+      std::uint8_t* row = frame.pixels.data() + static_cast<std::size_t>(y) * W * 4;
+      for (int x = 0; x < W; ++x) {
+        const double px = x + 0.5, py = y + 0.5;
+        // the stage: a dim pool of light behind the ball
+        const double bgd = std::hypot(px - W * 0.5, py - H * 0.5) / (S * 0.9);
+        const double bg = std::clamp(1.0 - bgd, 0.0, 1.0);
+        double r = 6 + 22 * bg, g = 5 + 14 * bg, b = 12 + 34 * bg;
+        const double dx = (px - cx) / R, dy = (py - cy) / R, d = std::sqrt(dx * dx + dy * dy);
+        // the ball's shadow on the floor
+        {
+          const double sx = (px - cx) / (R * 1.0), sy = (py - (cy + R * 0.98)) / (R * 0.16);
+          const double sh = std::clamp(1.0 - std::sqrt(sx * sx + sy * sy), 0.0, 1.0);
+          r *= 1.0 - 0.7 * sh; g *= 1.0 - 0.7 * sh; b *= 1.0 - 0.7 * sh;
+        }
+        const double edge = std::clamp((1.0 - d) * R, 0.0, 1.0);   // one pixel of antialiasing
+        if (edge > 0) {
+          const double nz = std::sqrt(std::max(0.0, 1.0 - d * d));
+          const double lx = -0.62, ly = -0.68, lz = 0.39;   // grazing, so the shine sits out on the shell
+          const double diff = std::max(0.0, dx * lx + dy * ly + nz * lz);
+          const double hx = lx, hy = ly, hz = lz + 1.0, hl = std::sqrt(hx * hx + hy * hy + hz * hz);
+          const double spec = std::pow(std::max(0.0, (dx * hx + dy * hy + nz * hz) / hl), 60.0);
+          const double rim = std::pow(1.0 - nz, 3.0) * 0.35;
+          double br = 8 + 26 * diff + 230 * spec + 60 * rim;
+          double bgc = 8 + 26 * diff + 230 * spec + 60 * rim;
+          double bb = 12 + 34 * diff + 235 * spec + 80 * rim;
+          // the window: a rim, then dark blue liquid
+          const double wd = std::hypot(px - cx, py - cy);
+          if (wd < Rw * 1.09) {
+            const double rimA = std::clamp((Rw * 1.09 - wd), 0.0, 1.0);
+            const double rimShade = 40 + 30 * std::clamp(0.7 - (py - cy) / Rw * 0.5, 0.4, 1.0);   // lit from above, no seam
+            br += (rimShade - br) * rimA; bgc += (rimShade - bgc) * rimA; bb += (rimShade + 8 - bb) * rimA;
+            if (wd < Rw) {
+              const double inA = std::clamp(Rw - wd, 0.0, 1.0);
+              const double depth = wd / Rw;
+              double lr = 4 + 8 * (1 - depth), lg = 8 + 12 * (1 - depth), lb = 30 + 40 * (1 - depth);
+              // churning: faint swirls of lighter liquid while it settles
+              if (churn > 0.01) {
+                const double sw = std::sin((px - cx) * 0.05 + since * 9.0) * std::cos((py - cy) * 0.045 - since * 7.0);
+                lr += 6 * churn * sw; lg += 10 * churn * sw; lb += 30 * churn * sw;
+              }
+              // the die: a triangle pointing down, in its own turned frame
+              const double qx = ((px - tcx) * ca + (py - tcy) * sa) / rt;
+              const double qy = (-(px - tcx) * sa + (py - tcy) * ca) / rt;
+              // inside when below the top edge and inside both slanted sides
+              const double e1 = qy + 0.5;                              // top edge at qy = -0.5
+              const double e2 = (1.0 - qy) - s3 * qx;                  // right side to the point
+              const double e3 = (1.0 - qy) + s3 * qx;                  // left side
+              const double inside = std::min({e1, e2 * 0.5, e3 * 0.5}) * rt;
+              const double dieA = std::clamp(inside, 0.0, 1.0) * (0.25 + 0.75 * rise);
+              const double glow = 0.85 + 0.15 * std::clamp(1.0 - std::hypot(qx, qy + 0.1), 0.0, 1.0);
+              lr += (dieR * glow - lr) * dieA; lg += (dieG * glow - lg) * dieA; lb += (dieB * glow - lb) * dieA;
+              br += (lr - br) * inA; bgc += (lg - bgc) * inA; bb += (lb - bb) * inA;
+            }
+          }
+          r += (br - r) * edge; g += (bgc - g) * edge; b += (bb - b) * edge;
+        }
+        std::uint8_t* p = row + static_cast<std::size_t>(x) * 4;
+        p[0] = static_cast<std::uint8_t>(std::clamp(r, 0.0, 255.0));
+        p[1] = static_cast<std::uint8_t>(std::clamp(g, 0.0, 255.0));
+        p[2] = static_cast<std::uint8_t>(std::clamp(b, 0.0, 255.0));
+        p[3] = 255;
+      }
+    }
+  });
+
+  // THE WORDS, once the die is level. Wrapped to the die's width, as large as
+  // fits; tinted from the die's blue to white as they come clear.
+  const double words = smooth(eb::kRiseEnd - 0.2, eb::kWordsEnd, since);
+  if (words <= 0.01) return;
+  const std::string answer = deckboy::core::i18n::translate(eb::kAnswers[pick % eb::kAnswerCount]);
+  const double maxW = rt * 1.05, maxH = rt * 0.9;
+  std::vector<std::string> lines;
+  int pt = std::max(6, static_cast<int>(rt * 0.30));
+  for (; pt >= 6; pt = pt * 9 / 10) {
+    auto faces = frameTextFacesFor("", pt);
+    if (!faces || faces->empty()) return;
+    lines.clear();
+    std::string line;
+    std::size_t i = 0;
+    bool tooWide = false;
+    while (i < answer.size()) {
+      std::size_t j = answer.find(' ', i);
+      if (j == std::string::npos) j = answer.size();
+      const std::string word = answer.substr(i, j - i);
+      const std::string tryLine = line.empty() ? word : line + " " + word;
+      if (frameTextWidth(*faces, tryLine) <= maxW || line.empty()) {
+        if (line.empty() && frameTextWidth(*faces, word) > maxW) tooWide = true;
+        line = tryLine;
+      } else {
+        lines.push_back(line);
+        line = word;
+        if (frameTextWidth(*faces, word) > maxW) tooWide = true;
+      }
+      i = j + 1;
+    }
+    if (!line.empty()) lines.push_back(line);
+    const double lineH = pt * 1.18;
+    if (!tooWide && lines.size() * lineH <= maxH) break;
+  }
+  if (pt < 6 || lines.empty()) return;
+  auto faces = frameTextFacesFor("", pt);
+  const double lineH = pt * 1.18;
+  // centred on the die's widest part, a little above its middle
+  double y = tcy - rt * 0.12 - lines.size() * lineH / 2.0;
+  const SDL_Color ink {
+    static_cast<Uint8>(dieR + (255 - dieR) * words), static_cast<Uint8>(dieG + (255 - dieG) * words),
+    static_cast<Uint8>(dieB + (255 - dieB) * words), 255};
+  for (const auto& l : lines) {
+    const int lw = frameTextWidth(*faces, l);
+    drawFrameTextCached(frame, l, "", pt, static_cast<int>(tcx - lw / 2.0), static_cast<int>(y), ink);
+    y += lineH;
+  }
+}
+
 void MediaEngine::buildTestClock(DecodedFrame& frame, double t) {
   const int W = frame.width;
   const int H = frame.height;
@@ -18577,6 +18729,10 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
     // Always animated: a still fire is a photograph of a fire.
     buildFireside(frame, animTime, cue.firesideIntensity, cue.firesideSparks,
                   cue.firesideView);
+  } else if (basePatternType == "magic-8-ball") {
+    // Pocket draws it on its own worker with the time since the shake; this is
+    // the engine's own frame at the take (the ball churning) and --pattern-dump.
+    buildMagic8Ball(frame, animTime, cue.surf.seed);
   } else if (basePatternType == "critters") {
     // Always animated: critters bloom from a pixel, at whole scales only.
     frame.format = FramePixelFormat::RGBA32;

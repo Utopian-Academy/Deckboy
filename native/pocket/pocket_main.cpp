@@ -17,6 +17,7 @@
 // ============================================================================
 #define SDL_MAIN_USE_CALLBACKS 1
 #undef SDL_MAIN_HANDLED   // the desk's sources bring it; Pocket's main is SDL's
+#include "core/magic_8_ball.hpp"
 #include "core/sdl_compat.hpp"
 #include <SDL3/SDL_main.h>
 #include <SDL3_ttf/SDL_ttf.h>
@@ -451,6 +452,17 @@ std::string prepareDataDir() {
   base = SDL_GetAndroidInternalStoragePath();
 #endif
   std::string root = base ? joinPath(base, "deckboy") : std::string(SDL_GetPrefPath("Deckboy", "Pocket"));
+#if !defined(SDL_PLATFORM_ANDROID)
+  // A CHECK'S OWN POCKET: DECKBOY_POCKET_HOME puts the whole app folder (its
+  // data copy, list, show and settings) somewhere else. DECKBOY_STATE_DIR
+  // cannot: it is set from the root below, so a check that set it ran on the
+  // operator's own desktop Pocket list (2026-12-05).
+  if (const char* home = SDL_getenv("DECKBOY_POCKET_HOME"); home && *home) {
+    SDL_CreateDirectory(home);
+    root = home;
+    if (root.back() != '/' && root.back() != '\\') root += '/';
+  }
+#endif
   const std::string data = joinPath(root, "data");
   for (const char* rel : kBundledData) {
     const std::string to = joinPath(data, rel);
@@ -2350,6 +2362,7 @@ class Pocket {
       if (vatOpen_ && !vatLabel_.empty()) made.push_back({"vat", vatLabel_.c_str()});
       if (plinthOpen_ && !plinthLabel_.empty()) made.push_back({"plinth", plinthLabel_.c_str()});
       if (lavaFound_) made.push_back({"lava-lamp", "LAVA LAMP"});
+      made.push_back({"magic-8-ball", "MAGIC 8 BALL"});
       const float bw = (lw - u) / 2;
       for (int i = 0; i < static_cast<int>(made.size()); ++i) {
         const char* type = made[static_cast<std::size_t>(i)].first;
@@ -3312,6 +3325,7 @@ class Pocket {
   // A new source's name: the generator's own, else the test signal's.
   static std::string sourceName(const std::string& type) {
     if (type == "video-synth") return "Video Synth";
+    if (type == "magic-8-ball") return "Magic 8 Ball";
     const std::string generated = generatorPatternName(type);
     if (!generated.empty()) return generated;
     if (type == "smpte-bars") return "SMPTE colour bars";
@@ -5156,8 +5170,8 @@ class Pocket {
     for (RemoteClient& c : clients_) closeSocket(c.socket);
     clients_.clear();
     if (listen_ != kInvalidSocket) closeSocket(listen_);
-    listen_ = createBoundSocket(SOCK_STREAM, kRemotePort, true, !remoteNetwork_);
-    if (listen_ == kInvalidSocket) SDL_Log("pocket: remote port %d is taken; remote control is off", kRemotePort);
+    listen_ = createBoundSocket(SOCK_STREAM, ownPort(), true, !remoteNetwork_);
+    if (listen_ == kInvalidSocket) SDL_Log("pocket: remote port %d is taken; remote control is off", ownPort());
     else SDL_Log("pocket: remote control %s", remoteNetwork_ ? "from the network" : "on this phone only");
   }
 
@@ -5178,7 +5192,7 @@ class Pocket {
 
   std::string remoteAddressText() const {
     const std::string ip = privateLanIPv4Address();
-    return ip.empty() ? std::string("no Wi-Fi") : ip + ":" + std::to_string(kRemotePort);
+    return ip.empty() ? std::string("no Wi-Fi") : ip + ":" + std::to_string(ownPort());
   }
 
   void beginPassEdit() {
@@ -5641,6 +5655,11 @@ class Pocket {
       if (!camNotice_.empty()) out += " | " + camNotice_;
       return out + "\n";
     }
+    if (verb == "SHAKE") {   // the Magic 8 Ball, as a shake of the phone would (tests, the desktop build)
+      if (!eightBallLive()) return err("SHAKE: the Magic 8 Ball is not live");
+      askEightBall();
+      return ok();
+    }
     if (verb == "ADD") {   // ADD <generator type> (smpte-bars, swirl, lumia...) or ADD video-synth
       if (rest.empty()) return err("ADD <generator> or ADD video-synth");
       if (rest == "video-synth" || rest == "VIDEO-SYNTH") addVideoSynth();
@@ -5894,7 +5913,7 @@ class Pocket {
     if (verb == "SNAP") {    // the next frame as a BMP file, for checking the screen without touching it
       // A file name only, written in Pocket's own state folder: a path could
       // overwrite the show or anything else the app may write.
-      if (rest.empty() || rest.find_first_of("/\:") != std::string::npos || rest.find("..") != std::string::npos)
+      if (rest.empty() || rest.find_first_of("/\\:") != std::string::npos || rest.find("..") != std::string::npos)
         return err("SNAP <file.bmp> (a name, saved in Pocket's folder)");
       {
         const char* state = SDL_getenv("DECKBOY_STATE_DIR");
@@ -8116,8 +8135,25 @@ class Pocket {
     }
   }
 
+  // ── The Magic 8 Ball (James 11-27 / 12-05, Pocket only: the phone is what
+  // you shake). Shaking while it is live, or taking it, asks again: a new
+  // answer, never the last one, and the ball churns from the start.
+  static bool isEightBall(const Cue& c) {
+    return c.kind == CueKind::Pattern && stripPatternMotionSuffix(normalizePatternTypeId(c.path)) == "magic-8-ball";
+  }
+  bool eightBallLive() const {
+    return !black_ && active_ >= 0 && active_ < static_cast<int>(cues_.size()) &&
+           isEightBall(cues_[static_cast<std::size_t>(active_)]);
+  }
+  void askEightBall() {
+    const Uint64 ns = SDL_GetTicksNS();
+    eightPick_ = deckboy::core::eightball::nextPick(eightPick_, ns);
+    eightAt_ = static_cast<double>(ns) / 1e9;
+  }
+
   void serviceShake() {
-    if (!faceShown()) return;
+    const bool ball = !faceShown() && eightBallLive();
+    if (!faceShown() && !ball) return;
     openPhoneSensors();
     if (!accel_) return;
     SDL_UpdateSensors();
@@ -8132,7 +8168,16 @@ class Pocket {
     while (!jolts_.empty() && now - jolts_.front() > 900) jolts_.erase(jolts_.begin());
     // three flicks inside a second is a shake; still shaking keeps him apart
     if (jolts_.size() >= 3) {
-      shakeFace();
+      if (ball) {
+        // still churning from the last shake: more of the same shake
+        if (static_cast<double>(SDL_GetTicksNS()) / 1e9 - eightAt_ > deckboy::core::eightball::kRiseEnd) {
+          askEightBall();
+          buzz("go");
+        }
+        lastInputMs_ = SDL_GetTicks();
+      } else {
+        shakeFace();
+      }
       jolts_.clear();
     }
   }
@@ -9918,6 +9963,8 @@ class Pocket {
       const auto [w, h] = generatorSize();
       genCue_ = c;
       genTime_ = static_cast<double>(SDL_GetTicksNS()) / 1e9;
+      genEightSince_ = genTime_ - eightAt_;
+      genEightPick_ = eightPick_;
       genW_ = w;
       genH_ = h;
       genScale_ = static_cast<double>(w) / std::max(1, programW_);
@@ -9938,8 +9985,13 @@ class Pocket {
       std::unique_lock<std::mutex> lk(genLock_);
       genCv_.wait(lk, [this] { return genQuit_ || genHaveJob_; });
       if (genQuit_) return;
-      const Cue cue = genCue_;
+      Cue cue = genCue_;
       const double t = genTime_, scale = genScale_, audio = genAudio_;
+      // The 8 Ball draws from the time since its shake and the answer picked
+      // then (buildMagic8Ball reads the pick from the seed on this copy).
+      const bool eightBall = stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "magic-8-ball";
+      if (eightBall) cue.surf.seed = genEightPick_;
+      const double buildT = eightBall ? genEightSince_ : t;
       const bool effectsHere = genEffectsHere_;
       const int w = genW_, h = genH_;
       const std::uint64_t take = genTake_;
@@ -9948,7 +10000,7 @@ class Pocket {
       genSpare_ = DecodedFrame {};
       lk.unlock();
 
-      MediaEngine::buildPatternFrameInto(f, cue, t, w, h);
+      MediaEngine::buildPatternFrameInto(f, cue, buildT, w, h);
       if (effectsHere && !f.pixels.empty() && deckboy::effects::cueEffectStackActive(cue.effects)) {
         if (take != lastTake) state.clear();
         if (state.size() < cue.effects.size()) state.resize(cue.effects.size());
@@ -11748,6 +11800,7 @@ class Pocket {
     const TransitionStyle style = cueStyle(c);
     engine_->loadCue(&forEngine(c), true, style == TransitionStyle::Cut ? 0.0 : fade, fade > 0 ? style : TransitionStyle::Cut);
     showTextCue(c);   // a text cue's words are the picture the transition goes to
+    if (isEightBall(c)) askEightBall();   // taking the ball asks it again
     // Into a camera: its newest frame is the picture the transition goes to.
     if (isCameraCue(c) && camPrerollHas_ && camPrerollPath_ == c.path) {
       DecodedFrame first = camPreroll_;
@@ -11967,6 +12020,13 @@ class Pocket {
   int battery_ = -1, thermal_ = 0;
   std::string showRunningTitle_;
   static constexpr int kRemotePort = 5510;   // the desk's
+  // The port Pocket listens on: the desk's, unless DECKBOY_POCKET_PORT says
+  // otherwise -- so a check can drive a desktop Pocket while a desk runs.
+  static int ownPort() {
+    const char* e = SDL_getenv("DECKBOY_POCKET_PORT");
+    const int p = e ? std::atoi(e) : 0;
+    return p > 0 && p < 65536 ? p : kRemotePort;
+  }
   SocketHandle listen_ = kInvalidSocket;
   std::vector<RemoteClient> clients_;
   int volume_ = 80;
@@ -12141,6 +12201,9 @@ class Pocket {
   bool genQuit_ = false, genHaveJob_ = false, genBusy_ = false, genReady_ = false;
   Cue genCue_;
   double genTime_ = 0, genScale_ = 1, genAudio_ = 0;
+  // The Magic 8 Ball: when it was last shaken (SDL seconds) and the answer then.
+  double eightAt_ = 0, genEightSince_ = 0;
+  std::uint32_t eightPick_ = 0, genEightPick_ = 0;
   int genW_ = 0, genH_ = 0;
   std::uint64_t genTake_ = 0, genFrames_ = 0;
   DecodedFrame genOut_, genSpare_;

@@ -1442,6 +1442,8 @@ class MediaEngine {
   static void buildPocketTestCard(DecodedFrame& frame, double t);                      // PM5544-style card: bouncing scene porthole
   static void buildTestBars(DecodedFrame& frame, double t);                            // testsrc2-style motion-diagnostics bars
   static void buildTestClock(DecodedFrame& frame, double t);
+  // Pocket's Magic 8 Ball: `since` = seconds since the shake, `pick` = the answer (core/magic_8_ball.hpp).
+  static void buildMagic8Ball(DecodedFrame& frame, double since, std::uint32_t pick);
   // Pure function of the clock: the hearth replays a fixed window of its own
   // history each frame rather than carrying state, so any frame renders alone
   // and identically -- see the note in the builder.

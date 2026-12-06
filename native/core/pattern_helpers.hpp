@@ -212,6 +212,7 @@ inline bool patternTypeIsAnimated(const std::string& typeId) {
          normalized == "test-bars" ||                  // motion diagnostics: the point IS motion
          normalized == "test-clock" ||                 // sync card: a frozen clock proves nothing
          normalized == "critters" ||                   // the critters bloom and shrink
+         normalized == "magic-8-ball" ||               // Pocket's fortune ball churns and rises
          normalized == "frame-count" ||                // a counter that does not count is no counter
          normalized == "frame-count-emoji" ||
          // A CODE SOURCE IS ALWAYS ANIMATED. Its expression has `t` in it and
