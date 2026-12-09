@@ -700,6 +700,7 @@ jobs:
         run: |
           if [ -x ./build/deckboy-audio-decode-check ]; then
             python3 tools/check_multitrack_mono.py --decoder ./build/deckboy-audio-decode-check --out build/multitrack-mono
+            python3 tools/check_slow_speed_decode.py --decoder ./build/deckboy-audio-decode-check --out build/slow-speed
           fi
           xvfb-run -a python3 tools/check_multitrack_routing.py --exe ./build/Deckboy --out build/multitrack-routing
 

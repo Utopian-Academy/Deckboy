@@ -6,11 +6,14 @@
 #include <cstdlib>
 #include <vector>
 int main(int argc, char** argv) {
-  if (argc != 7) return 2; // file, output.raw, mono|keep|legacy, start, speed, rewind
+  // file, output.raw, mono|keep|legacy, start, speed, rewind [max frames, tape 0|1]
+  if (argc != 7 && argc != 9) return 2;
   deckboy::libav::AudioOpenParams p;
   p.path = argv[1]; p.allMonoTracks = std::string(argv[3]) == "mono";
   p.preserveChannels = std::string(argv[3]) == "keep";
   p.startSeconds = std::atof(argv[4]); p.speed = std::atof(argv[5]);
+  const std::size_t maxFrames = argc == 9 ? static_cast<std::size_t>(std::atoll(argv[7])) : 0;
+  if (argc == 9) p.tape = std::atoi(argv[8]) != 0;
   deckboy::libav::AudioPipeline decoder;
   const auto start = std::chrono::steady_clock::now();
   if (!decoder.open(p)) return 3;
@@ -28,6 +31,7 @@ int main(int argc, char** argv) {
       if (!got) break;
       if (std::fwrite(samples.data(), sizeof(samples[0]), got, output) != static_cast<std::size_t>(got)) return 7;
       total += got / channels;
+      if (maxFrames && total >= maxFrames) break;
     }
   }
   std::fclose(output);

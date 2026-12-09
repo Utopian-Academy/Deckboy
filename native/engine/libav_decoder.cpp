@@ -1483,6 +1483,17 @@ struct AudioPipeline::Impl {
   AVFilterContext* filterSrc = nullptr;
   AVFilterContext* filterSink = nullptr;
   bool useFilter = false;
+  // A VERY SLOW speed feeds the filter a slice of a decoded frame at a time.
+  // One 21 ms packet at 0.0001x is over three minutes of output, and atempo
+  // makes all of it at once: 1.6 s of CPU on a fast machine (measured
+  // 12-09), long enough on a slow one that the speed played silence for
+  // seconds, and some 60 MB staged per packet. A slice gives about 4096
+  // output samples, made as read() asks for them.
+  AVFrame* pendingIn = nullptr;     // the decoded frame being sliced
+  AVFrame* sliceFrame = nullptr;
+  int pendingOffset = 0;            // samples of pendingIn already fed
+  int inputSkipSamples = 0;         // pre-in-point samples to cut from the next frame
+  bool pendingActive = false;
 
   int outputChannels = 2;
   int streamIndex = -1;
@@ -1507,6 +1518,9 @@ struct AudioPipeline::Impl {
     if (filterGraph) { avfilter_graph_free(&filterGraph); filterSrc = filterSink = nullptr; }
     if (swrCtx) { swr_free(&swrCtx); }
     if (filtFrame) { av_frame_free(&filtFrame); }
+    if (pendingIn) { av_frame_free(&pendingIn); }
+    if (sliceFrame) { av_frame_free(&sliceFrame); }
+    pendingActive = false;
     if (frame) { av_frame_free(&frame); }
     if (packet) { av_packet_free(&packet); }
     if (codecCtx) { avcodec_free_context(&codecCtx); }
@@ -1536,6 +1550,10 @@ struct AudioPipeline::Impl {
     avcodec_flush_buffers(codecCtx);
     if (filterGraph) { avfilter_graph_free(&filterGraph); filterSrc = filterSink = nullptr; }
     if (swrCtx) { swr_free(&swrCtx); }
+    if (pendingIn) av_frame_unref(pendingIn);
+    pendingActive = false;
+    pendingOffset = 0;
+    inputSkipSamples = 0;
     drainSent = false;
     finished = false;
     consecutiveErrors = 0;
@@ -1730,10 +1748,15 @@ struct AudioPipeline::Impl {
         }
         double lead = std::max(0.0, params.startSeconds - pts);
         if (useFilter) {
-          lead /= std::max(0.01, params.speed);  // atempo rescales time
+          // Cut BEFORE the speed change, in the decoded frame: exact at any
+          // speed. It was cut after, as lead / max(0.01, speed) -- at
+          // 0.0001x a hundredth of the pre-roll, so a seek played the wrong
+          // sound first, and the filter was fed it too.
+          inputSkipSamples = static_cast<int>(std::llround(lead * static_cast<double>(input->sample_rate)));
+        } else {
+          skipOutValues = static_cast<std::int64_t>(
+            std::llround(lead * static_cast<double>(params.sampleRate))) * outputChannels;
         }
-        skipOutValues = static_cast<std::int64_t>(
-          std::llround(lead * static_cast<double>(params.sampleRate))) * outputChannels;
       }
       trimPending = false;
     }
@@ -1745,9 +1768,54 @@ struct AudioPipeline::Impl {
       if (!filterGraph) {
         return true;  // flush before any frame — nothing to do
       }
+      if (input && (inputSkipSamples > 0 || sliceSamples() < input->nb_samples)) {
+        if (!pendingIn) pendingIn = av_frame_alloc();
+        if (!pendingIn) return false;
+        av_frame_unref(pendingIn);
+        if (av_frame_ref(pendingIn, input) < 0) return false;
+        pendingOffset = std::min(inputSkipSamples, input->nb_samples);
+        inputSkipSamples = 0;
+        pendingActive = true;
+        return feedPendingSlice();
+      }
       if (av_buffersrc_add_frame(filterSrc, input) < 0) {
         return false;
       }
+      return drainFilter();
+    }
+    return convertWithSwr(input);
+  }
+
+  // How many input samples to feed at once: the whole frame at ordinary
+  // speeds, ~4096 output samples' worth below a quarter speed.
+  int sliceSamples() const {
+    if (!useFilter || params.speed >= 0.25) return 1 << 30;
+    return std::max(1, static_cast<int>(4096.0 * params.speed));
+  }
+
+  bool feedPendingSlice() {
+    const int left = pendingIn->nb_samples - pendingOffset;
+    const int n = std::min(left, sliceSamples());   // all of it at ordinary speeds
+    if (n <= 0) { pendingActive = false; av_frame_unref(pendingIn); return true; }
+    if (!sliceFrame) sliceFrame = av_frame_alloc();
+    if (!sliceFrame) return false;
+    av_frame_unref(sliceFrame);
+    sliceFrame->format = pendingIn->format;
+    sliceFrame->sample_rate = pendingIn->sample_rate;
+    if (av_channel_layout_copy(&sliceFrame->ch_layout, &pendingIn->ch_layout) < 0) return false;
+    sliceFrame->nb_samples = n;
+    if (av_frame_get_buffer(sliceFrame, 0) < 0) return false;
+    av_samples_copy(sliceFrame->extended_data, pendingIn->extended_data, 0, pendingOffset, n,
+                    pendingIn->ch_layout.nb_channels, static_cast<AVSampleFormat>(pendingIn->format));
+    sliceFrame->pts = pendingIn->pts == AV_NOPTS_VALUE ? AV_NOPTS_VALUE
+      : pendingIn->pts + av_rescale_q(pendingOffset, AVRational {1, pendingIn->sample_rate}, timeBase);
+    pendingOffset += n;
+    if (pendingOffset >= pendingIn->nb_samples) { pendingActive = false; av_frame_unref(pendingIn); }
+    if (av_buffersrc_add_frame(filterSrc, sliceFrame) < 0) return false;
+    return drainFilter();
+  }
+
+  bool drainFilter() {
       while (true) {
         int err = av_buffersink_get_frame(filterSink, filtFrame);
         if (err == AVERROR(EAGAIN) || err == AVERROR_EOF) {
@@ -1761,8 +1829,9 @@ struct AudioPipeline::Impl {
         av_frame_unref(filtFrame);
       }
       return true;
-    }
+  }
 
+  bool convertWithSwr(AVFrame* input) {
     if (input && !swrCtx && !initSwr(input)) {
       return false;
     }
@@ -1793,6 +1862,13 @@ struct AudioPipeline::Impl {
   bool pump() {
     if (finished) {
       return false;
+    }
+    if (pendingActive) {   // the rest of a frame fed in slices, before the next is decoded
+      if (!feedPendingSlice() && ++consecutiveErrors > kMaxConsecutiveErrors) {
+        finished = true;
+        return false;
+      }
+      return true;
     }
     while (true) {
       int recv = avcodec_receive_frame(codecCtx, frame);
