@@ -101,8 +101,16 @@ try:
         print(open(os.path.join(work, "mini.log"), errors="replace").read()[-2000:])
         sys.exit("FAIL: the Mini download never answered (exit %s)" % proc.poll())
     send("TAKE 1")
-    time.sleep(2.0)
-    status = send("STATUS")
+    # Up to 20 s for proof it plays, read every second: a fixed 2 s on the
+    # ARM machine sometimes caught a Mini that had not answered STATUS at
+    # all (12-06, 12-09: an empty reply). When it never answers, its own log
+    # says why (below).
+    status = ""
+    for _ in range(20):
+        time.sleep(1.0)
+        status = send("STATUS")
+        if "status=Playing" in status and int((re.search(r"frames_shown=(\d+)", status) or [0, "0"])[1]) >= 1:
+            break
     shown = int((re.search(r"frames_shown=(\d+)", status) or [0, "0"])[1])
     playing = "status=Playing" in status
     print("Mini from %s: %s, %d frames shown" % (os.path.basename(args.archive), "playing" if playing else "NOT playing", shown))
@@ -116,6 +124,9 @@ try:
         # decoder produced anything, frames_shown whether any reached the screen.
         print("STATUS:", " ".join(f for f in status.split() if f.split("=")[0] in
               ("status", "pos", "dur", "decoded", "decode_fps", "frames_shown", "media_fps", "raster", "window")))
+        if not status.strip():
+            log.flush()
+            print("Mini did not answer STATUS; its log:\n" + open(os.path.join(work, "mini.log"), errors="replace").read()[-3000:])
     send("QUIT")
 finally:
     try:
