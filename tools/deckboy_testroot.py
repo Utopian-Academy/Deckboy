@@ -35,12 +35,40 @@ def repo_data_dir(start=None):
     return None
 
 
+def prune_old_runs(days=2.0):
+    """Remove the run folders checks left in the temp folder (deckboy-*),
+    older than `days`. About half the checks keep theirs, each with a 40MB
+    copy of data/, and by 2026-12-09 they filled 50GB of James's C: drive.
+    A fresh run's folder, kept to look at after a failure, is left alone,
+    and so is anything named for a field report (bob4)."""
+    import shutil
+    import tempfile
+    import time
+    base = tempfile.gettempdir()
+    cutoff = time.time() - days * 86400
+    try:
+        names = os.listdir(base)
+    except OSError:
+        return
+    for name in names:
+        if not name.startswith("deckboy-") or "bob4" in name:
+            continue
+        path = os.path.join(base, name)
+        try:
+            if os.path.isdir(path) and os.path.getmtime(path) < cutoff:
+                shutil.rmtree(path, ignore_errors=True)
+        except OSError:
+            pass
+
+
 def populate(root, source_data=None, verbose=False):
     """Copy the bundled assets into `root`/data. Returns what was copied.
 
     Cheap enough to do per run (about 40MB) and skipped entirely when the
     destination already has it, so repeated cases in one run pay once.
+    Old run folders in the temp folder are pruned first (prune_old_runs).
     """
+    prune_old_runs()
     src = source_data or repo_data_dir()
     dst = os.path.join(root, "data")
     os.makedirs(dst, exist_ok=True)
