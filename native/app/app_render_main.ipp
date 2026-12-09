@@ -2879,7 +2879,10 @@
         return std::pair<SDL_Color, SDL_Color> {fill, ink};
       };
       const int kTelemetryBadgePreferredW = uiScaled(180);
-      const int kTelemetryBadgeMinW = uiScaled(116);
+      // 100, not 116: at 1920x1080 the row had room for one 116 chip and
+      // SPOKEN, the second (a switch), was never drawn (CI, 12-06). OUTPUT
+      // drops to OUT in a narrow chip, so two fit side by side.
+      const int kTelemetryBadgeMinW = uiScaled(100);
       const int kTelemetryBadgeH = hdrBtnH;
       const int kTelemetryGap = uiScaled(3);
       const int kProgramLabelMinW = uiScaled(110);
@@ -2922,7 +2925,20 @@
         quickButtons_.push_back({infoButtonRect_, QuickAction::InfoToggle,
                                  red ? "Something will fail the show: open INFO" : "Picture, outputs and control at a glance (Shift+I)"});
       }
-      int telemetryRightLimit = std::max(badgeX, warpBtnLeft - kProgramLabelMinW - hdrPad);
+      // Keep exactly the PROGRAM / SCOPES switch's room after the chips (its
+      // longest name, its padding and the gaps either side), measured: the
+      // flat 110 kept more than it needs and cost SPOKEN its place at 1080p.
+      int programSwitchRoom = kProgramLabelMinW + hdrPad;
+      if (TTF_Font* lf = fontPixelSmall_ ? fontPixelSmall_ : fontSmall_) {
+        int longest = 0;
+        for (const char* name : {"PROGRAM", "SCOPES", "BOTH"}) {
+          int w = 0;
+          textSizeShown(lf, name, 0, &w, nullptr);
+          longest = std::max(longest, w);
+        }
+        programSwitchRoom = longest + uiScaled(18) + uiScaled(8) + uiScaled(4);
+      }
+      int telemetryRightLimit = std::max(badgeX, warpBtnLeft - programSwitchRoom);
       int availableTelemetryW = std::max(0, telemetryRightLimit - badgeX);
       int telemetryCount = 0;
       outputBadgeRect_ = SDL_Rect {};
@@ -2932,12 +2948,61 @@
           static_cast<int>(telemetryLabels.size()),
           (availableTelemetryW + kTelemetryGap) / (kTelemetryBadgeMinW + kTelemetryGap));
       }
+      // EACH CHIP AS WIDE AS ITS OWN WORDS when the row is short: "OUT OFF"
+      // needs far less than "SPOKEN OFF", and an even split cut SPOKEN to
+      // "SPOK..." at 1920x1080 while OUT had room to spare.
+      auto chipNeeds = [&](const std::string& telemetryLabel, bool shortForm) {
+        auto [l, v] = splitTelemetryLabel(telemetryLabel);
+        if (shortForm && deckboy::core::i18n::passthrough()) {
+          if (l == "OUTPUT") l = "OUT";
+          else if (l == "DECODE") l = "DEC";
+          else if (l == "STREAM") l = "STR";
+        }
+        int lw = 0, lh = 0;
+        textSizeShown(fontSmall_, l.c_str(), l.size(), &lw, &lh);
+        const std::string vs = shownText(v.empty() ? std::string("--.-") : v);
+        TTF_Font* vf = vs.size() > 4 ? fontSmall_ : fontMono_;
+        int vw = 0, vh = 0;
+        deckboy::render::shaping::textSize(vf, vs.c_str(), 0, &vw, &vh);
+        return lw * 6 / 5 + 4 + std::max(vw + uiScaled(4), uiScaled(20)) + uiScaled(12) + 2;
+      };
+      auto naturalWidths = [&](int count, bool shortForm) {
+        std::vector<int> w;
+        int sum = kTelemetryGap * std::max(0, count - 1);
+        for (int i = 0; i < count; ++i) {
+          w.push_back(chipNeeds(telemetryLabels[static_cast<size_t>(i)], shortForm));
+          sum += w.back();
+        }
+        return std::make_pair(w, sum);
+      };
+      // One more chip when the words of all of them fit.
+      while (telemetryCount < static_cast<int>(telemetryLabels.size()) &&
+             naturalWidths(telemetryCount + 1, true).second <= availableTelemetryW) {
+        ++telemetryCount;
+      }
+      std::vector<int> badgeWidths;
       if (telemetryCount > 0) {
         int totalGap = kTelemetryGap * (telemetryCount - 1);
-        int badgeW = std::clamp((availableTelemetryW - totalGap) / telemetryCount,
-                                kTelemetryBadgeMinW, kTelemetryBadgePreferredW);
+        const int evenW = std::clamp((availableTelemetryW - totalGap) / telemetryCount,
+                                     kTelemetryBadgeMinW, kTelemetryBadgePreferredW);
+        badgeWidths.assign(static_cast<std::size_t>(telemetryCount), evenW);
+        auto [fullW, fullSum] = naturalWidths(telemetryCount, false);
+        auto [shortW, shortSum] = naturalWidths(telemetryCount, true);
+        const bool evenFits = [&] {
+          for (int i = 0; i < telemetryCount; ++i)
+            if (fullW[static_cast<std::size_t>(i)] > evenW) return false;
+          return true;
+        }();
+        if (!evenFits && shortSum <= availableTelemetryW) {
+          const int extra = (availableTelemetryW - shortSum) / telemetryCount;
+          for (int i = 0; i < telemetryCount; ++i)
+            badgeWidths[static_cast<std::size_t>(i)] = shortW[static_cast<std::size_t>(i)] + extra;
+        }
+      }
+      if (telemetryCount > 0) {
         for (int ti = 0; ti < telemetryCount; ++ti) {
           const std::string& telemetryLabel = telemetryLabels[static_cast<size_t>(ti)];
+          const int badgeW = badgeWidths[static_cast<std::size_t>(ti)];
           SDL_Rect badge {badgeX, hdrBtnY, badgeW, kTelemetryBadgeH};
           auto [fill, ink] = telemetryColors(telemetryLabel);
           drawUIPanel(badge, fill, pal.deep, pal.mid);
@@ -2952,16 +3017,29 @@
           //
           // The value is right-aligned and short ("OFF", "25.9", "--.-"), so it
           // gets a reserved minimum and the label takes what is left.
-          constexpr int kBadgeValueMinW = 44;
+          // The value's room is its own measured width (it was a raw 44 px,
+          // which at 1.4x left "SPOKEN" two letters short of fitting).
+          int kBadgeValueMinW = 0;
+          {
+            const std::string v = shownText(valueText.empty() ? std::string("--.-") : valueText);
+            TTF_Font* vf = v.size() > 4 ? fontSmall_ : fontMono_;
+            int vh = 0;
+            deckboy::render::shaping::textSize(vf, v.c_str(), 0, &kBadgeValueMinW, &vh);
+            kBadgeValueMinW = std::max(kBadgeValueMinW + uiScaled(4), uiScaled(20));
+          }
           int measuredLabelW = 0, measuredLabelH = 0;
           textSizeShown(fontSmall_, labelText.c_str(), labelText.size(),
                             &measuredLabelW, &measuredLabelH);
-          const int labelWCap = std::max(40, badge.w - kBadgeValueMinW - 16);
+          const int labelWCap = std::max(uiScaled(40), badge.w - kBadgeValueMinW - uiScaled(12));
           // +12, not +4: drawTextSafe insets the rect before laying out, so a
           // rect measured to the exact string width still ellipsizes. The
           // on-air badges in app_render_control.ipp hit this and pad by 10;
           // measuring exactly and padding by 4 reproduced the bug ("OUT...").
-          int labelW = std::clamp(measuredLabelW + 12, 40, labelWCap);
+          // safeTextRect takes up to a twelfth of the box from EACH side, so a
+          // box only 12 px wider than its word lost the word's end once the
+          // word passed about 70 px ("SPOK...", 12-09).
+          const int labelNeedW = measuredLabelW * 6 / 5 + 4;
+          int labelW = std::clamp(labelNeedW, 40, labelWCap);
           SDL_Rect badgeLabelRect {badge.x + 6, badge.y, labelW, badge.h};
           SDL_Rect badgeValueRect {badgeLabelRect.x + badgeLabelRect.w + 4, badge.y,
                                    std::max(20, badge.w - (badgeLabelRect.w + 16)), badge.h};
@@ -2973,7 +3051,7 @@
           std::string shownLabel = labelText;
           // The abbreviations are ENGLISH ones, so only an English desk uses
           // them; a translated label is fitted by drawTextSafe instead.
-          if (measuredLabelW + 12 > labelWCap && deckboy::core::i18n::passthrough()) {
+          if (labelNeedW > labelWCap && deckboy::core::i18n::passthrough()) {
             static const std::pair<const char*, const char*> kShortLabels[] = {
               {"OUTPUT", "OUT"}, {"DECODE", "DEC"}, {"STREAM", "STR"},
               {"PROGRAM", "PGM"}, {"PREVIEW", "PVW"},

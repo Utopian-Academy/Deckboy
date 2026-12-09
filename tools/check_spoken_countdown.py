@@ -89,7 +89,9 @@ class Desk:
         if sys.platform.startswith("linux") and "SDL_AUDIO_DRIVER" not in os.environ:
             env["SDL_AUDIO_DRIVER"] = "dummy"
         self.out = open(os.path.join(root, "log-%d.txt" % int(time.time() * 1000)), "w")
-        self.proc = subprocess.Popen([exe, "--import", clip], env=env, cwd=os.path.dirname(exe),
+        # 1920x1080, the size CI's screen gave when SPOKEN went missing beside
+        # OUTPUT (12-06): the chips are sized by their words so both fit
+        self.proc = subprocess.Popen([exe, "--import", clip, "--ui-size", "1920", "1080"], env=env, cwd=os.path.dirname(exe),
                                      stdout=self.out, stderr=subprocess.STDOUT)
         for _ in range(120):
             try:
