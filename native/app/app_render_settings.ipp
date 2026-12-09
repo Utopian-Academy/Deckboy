@@ -3341,7 +3341,12 @@
       // click, on every sub-tab, and down again in one. It replaces this
       // output's picture only -- no deck or cue is touched.
       SDL_Rect testCardBtn {enableBtn.x + headerBtnW + uiScaled(12), cy, headerBtnW, enableBtn.h};
-      drawActionBtn(testCardBtn, outputTarget.outputTestCardEnabled ? "TEST CARD ON" : "TEST CARD",
+      // A matching pair, each saying what a press does and where (James
+      // 12-09: "two buttons, test pattern and card!?"): CARD ON Output 1 /
+      // CARD OFF Output 1 beside CARD ON ALL / CARD OFF ALL.
+      drawActionBtn(testCardBtn,
+                    deckboy::core::i18n::format(outputTarget.outputTestCardEnabled ? "CARD OFF {1}" : "CARD ON {1}",
+                                                {outputLabel(focusedOutputIndex)}),
                     kSettingsActionOutputTestCardToggle, outputTarget.outputTestCardEnabled);
       SDL_Rect testCardAllBtn {testCardBtn.x + headerBtnW + uiScaled(12), cy, headerBtnW, enableBtn.h};
       drawActionBtn(testCardAllBtn, allCardsNextOn ? "CARD ON ALL" : "CARD OFF ALL",

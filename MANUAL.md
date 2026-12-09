@@ -1524,8 +1524,10 @@ profiles give a one-key safe state.
 
 #### Test card
 
-**Settings > Video Outputs > TEST CARD** puts a test card on the chosen output,
-in place of its picture; **CARD ON ALL** puts one on every screen. Decks keep
+**Settings > Video Outputs > CARD ON** *output* (the button names the chosen
+output, e.g. CARD ON Output 1) puts a test card on that output, in place of its
+picture; **CARD ON ALL** puts one on every screen. While any card is up the
+second button reads **CARD OFF ALL** and takes every card down. Decks keep
 playing underneath and nothing in the show changes, so turning it off is
 straight back to programme. A recording keeps recording programme, and the card
 is never saved with the show.

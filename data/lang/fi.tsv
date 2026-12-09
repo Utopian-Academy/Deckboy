@@ -6139,3 +6139,5 @@ ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER PITÄÄ.  /  ALOITTAA UUDEN RIVIN
 PLAYLIST'S	SOITTOLISTAN
 CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: SOITTOLISTAN tai ulostulo väliltä 1–{1}
 {1} does not show this playlist, so this cue plays nowhere	{1} ei näytä tätä soittolistaa, joten tämä cue ei soita missään
+CARD ON {1}	KORTTI PÄÄLLE {1}
+CARD OFF {1}	KORTTI POIS {1}

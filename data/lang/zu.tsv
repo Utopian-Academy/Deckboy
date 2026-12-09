@@ -6131,3 +6131,5 @@ ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER UKUGCINA.  /  UKUQALA UMUGQA OMUSHA
 PLAYLIST'S	OKOHLU
 CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: OKOHLU noma okuphumayo okukodwa kusuka ku-1 kuya ku-{1}
 {1} does not show this playlist, so this cue plays nowhere	{1} ayilubonisi lolu hlu, ngakho le cue ayidlali ndawo
+CARD ON {1}	IKHADI LIVULIWE {1}
+CARD OFF {1}	IKHADI LIVALIWE {1}

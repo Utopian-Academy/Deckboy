@@ -6135,3 +6135,5 @@ ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER ΓΙΑ ΑΠΟΔΟΧΗ.  /  ΞΕΚΙΝ
 CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: PLAYLIST'S ή μια έξοδος από 1 έως {1}
 PLAYLIST'S	ΤΗΣ ΛΙΣΤΑΣ
 {1} does not show this playlist, so this cue plays nowhere	Το {1} δεν δείχνει αυτή τη λίστα, οπότε αυτό το cue δεν παίζει πουθενά
+CARD ON {1}	ΚΑΡΤΑ ΑΝΑΜΜΕΝΗ {1}
+CARD OFF {1}	ΚΑΡΤΑ ΣΒΗΣΤΗ {1}

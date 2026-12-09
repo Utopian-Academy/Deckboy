@@ -6063,3 +6063,5 @@ ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER BEHOUDT.  /  BEGINT EEN NIEUWE REGEL
 PLAYLIST'S	VAN DE AFSPEELLIJST
 CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: PLAYLIST'S of een uitgang van 1 tot {1}
 {1} does not show this playlist, so this cue plays nowhere	{1} toont deze afspeellijst niet, dus deze cue speelt nergens
+CARD ON {1}	KAART AAN {1}
+CARD OFF {1}	KAART UIT {1}

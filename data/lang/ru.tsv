@@ -6146,3 +6146,5 @@ ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER — ПРИНЯТЬ.  /  НАЧИНА�
 PLAYLIST'S	ПЛЕЙЛИСТА
 CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: ПЛЕЙЛИСТА или выход от 1 до {1}
 {1} does not show this playlist, so this cue plays nowhere	{1} не показывает этот плейлист, поэтому этот cue нигде не играет
+CARD ON {1}	КАРТА ВКЛ {1}
+CARD OFF {1}	КАРТА ВЫКЛ {1}

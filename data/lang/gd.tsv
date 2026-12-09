@@ -6136,3 +6136,5 @@ ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER: CUM.  /  TÒISICH LOIDHNE ÙR
 PLAYLIST'S	NA LIOSTA
 CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: NA LIOSTA no às-chur bho 1 gu {1}
 {1} does not show this playlist, so this cue plays nowhere	Chan eil {1} a' sealltainn na liosta seo, mar sin cha chluich an cue seo an àite sam bith
+CARD ON {1}	CAIRT AIR {1}
+CARD OFF {1}	CAIRT DHETH {1}

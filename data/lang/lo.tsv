@@ -6127,3 +6127,5 @@ ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER ເພື່ອເກັບໄວ້.
 PLAYLIST'S	ຂອງ PLAYLIST
 CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: PLAYLIST'S ຫຼື ຂາອອກຈາກ 1 ໄປ {1}
 {1} does not show this playlist, so this cue plays nowhere	{1} ບໍ່ສະແດງ playlist ນີ້ ດັ່ງນັ້ນ cue ນີ້ບໍ່ຫຼິ້ນຢູ່ໃສເລີຍ
+CARD ON {1}	ບັດເປີດ {1}
+CARD OFF {1}	ບັດປິດ {1}

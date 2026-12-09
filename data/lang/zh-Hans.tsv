@@ -6141,3 +6141,5 @@ ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER 保留。  /  换行
 PLAYLIST'S	播放列表的
 CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: 播放列表的，或从 1 到 {1} 的某个输出
 {1} does not show this playlist, so this cue plays nowhere	{1} 不显示此播放列表，所以此 cue 无处播放
+CARD ON {1}	{1} 卡片开
+CARD OFF {1}	{1} 卡片关

@@ -6137,3 +6137,5 @@ ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER TIL AÐ HALDA.  /  BYRJAR NÝJA LÍNU
 PLAYLIST'S	SPILUNARLISTANS
 CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: SPILUNARLISTANS eða úttak frá 1 til {1}
 {1} does not show this playlist, so this cue plays nowhere	{1} sýnir ekki þennan spilunarlista, svo þetta cue spilar hvergi
+CARD ON {1}	SPJALD Á {1}
+CARD OFF {1}	SPJALD AF {1}

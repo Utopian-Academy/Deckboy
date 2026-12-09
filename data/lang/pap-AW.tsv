@@ -6109,3 +6109,5 @@ ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER PA TENE.  /  TA CUMINSA UN LIÑA NOBO
 PLAYLIST'S	DI PLAYLIST
 CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: DI PLAYLIST of un salida di 1 pa {1}
 {1} does not show this playlist, so this cue plays nowhere	{1} no ta mustra e playlist aki, p'esey e cue aki no ta toca na ningun caminda
+CARD ON {1}	KARTA CENDE RIBA {1}
+CARD OFF {1}	KARTA PAGA RIBA {1}
