@@ -644,6 +644,11 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_cue_output.py --exe ./build/Deckboy
 
+      # The test card on two outputs: ALL turns cards off first.
+      - name: Test card on two outputs
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_test_card_toggle.py --exe ./build/Deckboy
+
       # Group cues: make, the order, sequence, multi-out, fold, restart, ungroup.
       - name: Group cues
         if: matrix.features == 'all'
@@ -1953,6 +1958,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "crew pages failed" }
           python tools/check_cue_output.py --exe build/Release/Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "one output per cue failed" }
+          python tools/check_test_card_toggle.py --exe build/Release/Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "test card toggle failed" }
           python tools/check_group_cues.py --exe build/Release/Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "group cues failed" }
           python tools/check_undo_add.py --exe build/Release/Deckboy.exe

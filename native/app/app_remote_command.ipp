@@ -10025,14 +10025,7 @@
                 setAllOutputsTestCardEnabled(*state);
               }
             } else {
-              bool anyOff = false;
-              for (const auto& out : project_.outputs) {
-                if (!out.outputTestCardEnabled) {
-                  anyOff = true;
-                  break;
-                }
-              }
-              setAllOutputsTestCardEnabled(anyOff);
+              setAllOutputsTestCardEnabled(allTestCardToggleTurnsOn());
             }
             return;
           }
@@ -11856,10 +11849,11 @@
           return;
         }
         if (arg == "ALL") {
-          bool anyOff = false;
-          for (const auto& out : project_.outputs) anyOff = anyOff || !out.outputTestCardEnabled;
           const std::string state = parts.size() > 3 ? toUpper(parts[3]) : std::string();
-          setAllOutputsTestCardEnabled(state == "ON" ? true : state == "OFF" ? false : anyOff);
+          setAllOutputsTestCardEnabled(state == "ON" ? true : state == "OFF" ? false : allTestCardToggleTurnsOn());
+          // The reply names what ALL did, not the focused output alone.
+          remoteCommandDetail_ = allTestCardToggleTurnsOn() ? "test card off every output" : "test card on every output";
+          return;
         } else if (arg == "ON" || arg == "OFF") {
           setFocusedOutputTestCardEnabled(arg == "ON");
         } else if (arg == "TOGGLE") {

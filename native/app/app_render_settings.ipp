@@ -3256,15 +3256,7 @@
       std::string ndiSource = trim(outputTarget.ndiSourceName).empty()
         ? defaultOutputNdiSourceName(outputTarget, focusedOutputIndex)
         : outputTarget.ndiSourceName;
-      bool anyOutputTestCardsOn = false;
-      bool anyOutputTestCardsOff = false;
-      for (const auto& out : project_.outputs) {
-        if (out.outputTestCardEnabled) {
-          anyOutputTestCardsOn = true;
-        } else {
-          anyOutputTestCardsOff = true;
-        }
-      }
+      const bool allCardsNextOn = allTestCardToggleTurnsOn();
       auto drawActionBtn = [&](const SDL_Rect& rect, const std::string& label, int action, bool active = false) {
         drawSettingsStateFill(rect, active);
         drawCenteredTextSafe(controlRenderer_, fontSmall_, rect, label,
@@ -3352,8 +3344,8 @@
       drawActionBtn(testCardBtn, outputTarget.outputTestCardEnabled ? "TEST CARD ON" : "TEST CARD",
                     kSettingsActionOutputTestCardToggle, outputTarget.outputTestCardEnabled);
       SDL_Rect testCardAllBtn {testCardBtn.x + headerBtnW + uiScaled(12), cy, headerBtnW, enableBtn.h};
-      drawActionBtn(testCardAllBtn, anyOutputTestCardsOff ? "CARD ON ALL" : "CARD OFF ALL",
-                    kSettingsActionOutputTestCardAllToggle, anyOutputTestCardsOn && !anyOutputTestCardsOff);
+      drawActionBtn(testCardAllBtn, allCardsNextOn ? "CARD ON ALL" : "CARD OFF ALL",
+                    kSettingsActionOutputTestCardAllToggle, !allCardsNextOn);
       // The moving card as movie files, for players and processors that stay
       // after the laptop goes: one per output when they share a canvas.
       SDL_Rect testCardExportBtn {testCardAllBtn.x + headerBtnW + uiScaled(12), cy, headerBtnW, enableBtn.h};
@@ -6558,14 +6550,7 @@
       } else if (sb.action == kSettingsActionOutputTestCardToggle) {
         toggleFocusedOutputTestCardEnabled();
       } else if (sb.action == kSettingsActionOutputTestCardAllToggle) {
-        bool anyOff = false;
-        for (const auto& out : project_.outputs) {
-          if (!out.outputTestCardEnabled) {
-            anyOff = true;
-            break;
-          }
-        }
-        setAllOutputsTestCardEnabled(anyOff);
+        setAllOutputsTestCardEnabled(allTestCardToggleTurnsOn());
       } else if (sb.action == kSettingsActionOutputTestCardExport) {
         if (!testCardExport_) {
           showFolderDialog([this](std::vector<std::string> chosen) {

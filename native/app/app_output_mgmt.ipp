@@ -590,6 +590,24 @@
     return setFocusedOutputTestCardEnabled(!focusedOutput().outputTestCardEnabled);
   }
 
+  // An output ALL gives the card to: every screen, not a file recording.
+  bool outputTakesTestCardFromAll(const OutputTarget& output) const {
+    return !(normalizeOutputType(output.outputType) == "stream" &&
+             outputStreamProtocolIsFile(normalizeOutputStreamProtocol(output.streamProtocol)));
+  }
+
+  // What the ALL switch does next: OFF while any output shows the card, ON
+  // only when none does (James 12-09: toggling on two outputs was "sticky").
+  // It used to turn every card ON whenever ANY output was without one, so
+  // with one card up the first press put the other up too, and a file
+  // recording -- which ALL never gives the card -- kept it ON for good.
+  bool allTestCardToggleTurnsOn() const {
+    for (const auto& output : project_.outputs) {
+      if (output.outputTestCardEnabled) return false;
+    }
+    return true;
+  }
+
   bool setAllOutputsTestCardEnabled(bool enabled) {
     normalizeProject(project_);
     bool changed = false;
@@ -597,8 +615,7 @@
       OutputTarget& output = project_.outputs[outputIndex];
       // Every SCREEN, not the recording: a recording keeps recording
       // programme (James, 2026-10-15). It can still be given one on its own.
-      const bool recording = normalizeOutputType(output.outputType) == "stream" &&
-        outputStreamProtocolIsFile(normalizeOutputStreamProtocol(output.streamProtocol));
+      const bool recording = !outputTakesTestCardFromAll(output);
       if (output.outputTestCardEnabled == enabled || (enabled && recording)) {
         continue;
       }
