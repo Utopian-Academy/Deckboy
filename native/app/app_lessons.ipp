@@ -200,6 +200,17 @@
     return SDL_Rect {};
   }
 
+  // The LAST control registered for an action: where a readout and a button
+  // share one (the timer's clock face and its START/STOP both run the clock),
+  // the button is drawn after, and the card says "press START".
+  SDL_Rect lessonQuickRectLast(QuickAction action) const {
+    SDL_Rect found {};
+    for (const auto& qb : quickButtons_) {
+      if (qb.action == action && qb.rect.w > 0) found = qb.rect;
+    }
+    return found;
+  }
+
   SDL_Rect lessonSettingRect(int action) const {
     if (!settingsOpen_) return SDL_Rect {};
     for (const auto& sb : settingsBtns_) {
@@ -2498,7 +2509,7 @@
            runTimer(true);
          },
          [this, isTimer] {
-           return lessonCueLive(isTimer) ? lessonQuickRect(QuickAction::TimerRunToggle) : lessonTakeTarget(isTimer);
+           return lessonCueLive(isTimer) ? lessonQuickRectLast(QuickAction::TimerRunToggle) : lessonTakeTarget(isTimer);
          },
          // A clock over a picture needs no backdrop. The timer section has
          // the switch; the lesson flips it so the countdown sits on the rocket.
@@ -2519,7 +2530,7 @@
            return clock && !clock->running && clock->elapsedSeconds > 0.0;
          },
          [runTimer] { runTimer(false); },
-         [this] { return lessonQuickRect(QuickAction::TimerRunToggle); }, nullptr},
+         [this] { return lessonQuickRectLast(QuickAction::TimerRunToggle); }, nullptr},
         {"THE PILOT'S VIEW", nullptr,
          "MENU, Video Outputs: make an output's type PRESENTER. The person on stage gets the timer, the next cue and their notes.",
          "A presenter view is an output like any other. Point it at the confidence monitor.",
@@ -3135,7 +3146,11 @@
          "AGENT BRANDT", "Red. Clipped. Not alien, Hollis. Just too bright. Case closed.",
          [this] { return scopesBig_ == kScopeFalseColour; },
          [this] { setScopeBig(kScopeFalseColour); },
-         [this] { return scopesBig_ == kScopeFalseColour ? SDL_Rect {} : scopesPanelRects_[scopesBig_ >= 0 ? scopesBig_ : kScopeFalseColour]; },
+         // FALSE COLOUR is a button under the picture now, not a panel of
+         // the grid: point at it where it is drawn (lessons audit, 12-09).
+         [this] { return scopesBig_ == kScopeFalseColour ? SDL_Rect {}
+                         : scopesFalseBtnRect_.w > 0 ? scopesFalseBtnRect_
+                         : scopesPanelRects_[scopesBig_ >= 0 ? scopesBig_ : kScopeFalseColour]; },
          nullptr},
         {"THE TRUTH", nullptr,
          "Waveform, vectorscope, false colour. The scopes settled it. The agents did not.",
@@ -3568,6 +3583,27 @@
 
   SDL_Rect lessonTargetRect() const {
     const LessonStep* s = currentLessonStep();
+    // INTO THE OPEN MENU: a card that says "SOURCE, then Stage Timer" points
+    // at Stage Timer once the menu is open, wherever it sits in it. It
+    // pointed at SOURCE only, so a reshuffled menu (Surf, the sections and
+    // balanced columns of 0.99.431) left the reader hunting (James 12-09).
+    if (s && s->pixel && contextMenuOpen_) {
+      const std::string said = s->pixel;
+      SDL_Rect best {};
+      std::size_t bestLen = 0;
+      for (const auto& item : contextItems_) {
+        if (item.rect.w <= 0 || !item.action) continue;
+        std::string name = trim(item.label);
+        const std::size_t paren = name.find(" (");
+        if (paren != std::string::npos) name = name.substr(0, paren);
+        if (name.size() < 3 || name.size() <= bestLen) continue;
+        if (said.find("then " + name) != std::string::npos) {
+          best = item.rect;
+          bestLen = name.size();
+        }
+      }
+      if (bestLen) return best;
+    }
     const SDL_Rect r = s && s->target ? s->target() : SDL_Rect {};
     // Not pointed at while it is scrolled out of the inspector's view.
     if (lessonRectInInspectorColumn(r) && !tutorialRectInsideInspector(r)) return SDL_Rect {};
