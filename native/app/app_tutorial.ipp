@@ -1850,6 +1850,96 @@
         if (c == 0) break;
       }
     }
+    // NEVER OVER THE PICTURE EITHER (James, 2026-12-09: "make sure the lesson
+    // text screen never blocks critical items on the preview screen"). A
+    // step with nothing to point at sat in the middle of the monitor, and a
+    // pointed one could still land on it. The monitor's picture (and, in the
+    // Pro Player, both pictures and the clocks) is protected: if the card
+    // covers any of it, every spot -- the ones above, the corners, the top
+    // and bottom middles -- is weighed, and the one covering least wins; the
+    // pointed-at control still weighs most, the pictures next, its
+    // neighbouring rows least.
+    {
+      std::vector<SDL_Rect> pictures;
+      if (deskLayoutIs("pro-player")) {
+        for (const SDL_Rect& r : proProtect_) if (r.w > 0 && r.h > 0) pictures.push_back(r);
+      } else if (deskLayoutIsClassic() && warpMonitorInner_.w > 0 && warpMonitorInner_.h > 0) {
+        pictures.push_back(warpMonitorInner_);
+      }
+      auto overlap = [&](const SDL_Rect& a, int x, int y) -> long long {
+        const int ox = std::max(0, std::min(x + cardW, a.x + a.w) - std::max(x, a.x));
+        const int oy = std::max(0, std::min(y + cardH, a.y + a.h) - std::max(y, a.y));
+        return static_cast<long long>(ox) * oy;
+      };
+      // ...and nothing else the card names (James: "or cover other elements
+      // relevant to the lesson"): every desk button it says in capitals
+      // (TAKE, SOURCE, MENU, BLACK...) and every cue it names in quotes.
+      std::vector<SDL_Rect> named;
+      {
+        const std::string& said = pixelSays;
+        std::string word;
+        auto flush = [&] {
+          if (word.size() >= 3) {
+            bool caps = true;
+            for (char ch : word) caps = caps && (std::isupper(static_cast<unsigned char>(ch)) || ch == '+');
+            if (caps) {
+              const SDL_Rect r = tutorialButtonRect(word.c_str());
+              if (r.w > 0) named.push_back(r);
+            }
+          }
+          word.clear();
+        };
+        for (char ch : said) {
+          if (std::isalnum(static_cast<unsigned char>(ch))) word += ch; else flush();
+        }
+        flush();
+        if (tutorial_.lesson > 0) {
+          for (std::size_t q = said.find('\''); q != std::string::npos; q = said.find('\'', q + 1)) {
+            const std::size_t end = said.find('\'', q + 1);
+            if (end == std::string::npos || end - q < 3 || end - q > 48) continue;
+            const std::string cueName = said.substr(q + 1, end - q - 1);
+            int d = -1;
+            const int i = lessonFindCue([&](const Cue& c) { return c.name == cueName; }, &d);
+            if (i >= 0) {
+              const SDL_Rect r = lessonCueRowRect(d, i);
+              if (r.w > 0) named.push_back(r);
+            }
+            q = end;
+          }
+        }
+      }
+      auto cost = [&](int x, int y) {
+        long long c = 0;
+        for (const SDL_Rect& p : pictures) c += 200LL * overlap(p, x, y);
+        for (const SDL_Rect& n : named) c += 1000LL * overlap(n, x, y);
+        if (target.w > 0 && target.h > 0) {
+          const int rows = uiScaled(96);
+          c += overlap(SDL_Rect {target.x, target.y - rows, target.w, target.h + rows * 2}, x, y);
+          c += 100000LL * overlap(target, x, y);
+        }
+        return c;
+      };
+      long long onPicture = 0;
+      for (const SDL_Rect& pic : pictures) onPicture += overlap(pic, cardX, cardY);
+      for (const SDL_Rect& n : named) onPicture += overlap(n, cardX, cardY);
+      if (onPicture > 0) {
+        const int edge = uiScaled(8);
+        const int right = std::max(edge, width - cardW - edge), bottom = std::max(edge, height - cardH - edge);
+        const int midX = std::max(edge, (width - cardW) / 2);
+        const std::pair<int, int> spots[] = {
+          {cardX, cardY}, {midX, bottom}, {midX, edge}, {edge, bottom}, {right, bottom}, {edge, edge}, {right, edge},
+        };
+        long long best = -1;
+        for (const auto& [x, y] : spots) {
+          const long long c = cost(x, y);
+          if (best < 0 || c < best) {
+            best = c;
+            cardX = x;
+            cardY = y;
+          }
+        }
+      }
+    }
     // Rakia sways the card: gently at first, then less gently.
     if (rakia && !rakiaDry) {
       // Still after twelve seconds, so the napkin can be read.

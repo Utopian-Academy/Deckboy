@@ -1605,6 +1605,7 @@
         SDL_Rect left {rx + rw * 2 / 5, y, rw - rw * 2 / 5, clockH};
         proDrawClock(left, "LEFT", timed ? formatSeconds(std::max(0.0, program->duration() - pos)) : "--", red, true);
       }
+      proProtect_[2] = SDL_Rect {inX, y, inW, clockH};   // the clocks: a lesson card stays off them
       y += clockH + gap;
       // The two pictures, framed in their colours.
       const int below = rowH * 2 + gap * 3;
@@ -1615,6 +1616,8 @@
       SDL_Rect monR {inX + halfW + gap + (inW - halfW - gap - monW) / 2, y, monW, monH};
       Primitives::fillRect(controlRenderer_, monL, blue);
       Primitives::fillRect(controlRenderer_, monR, red);
+      proProtect_[0] = monL;
+      proProtect_[1] = monR;
       proDrawPreview(SDL_Rect {monL.x + frame, monL.y + frame, monL.w - frame * 2, monL.h - frame * 2});
       {
         MultiviewTile feed; feed.source = "deck:" + std::to_string(project_.focusedDeckIndex);
@@ -1761,6 +1764,9 @@
   static constexpr SDL_Color kProPreviewBlue {42, 98, 201, 255};
   static constexpr SDL_Color kProProgramRed {196, 58, 67, 255};
   static constexpr SDL_Color kProTakeGreen {47, 191, 79, 255};
+
+  // The Pro Player's pictures and clocks, where a lesson card must not sit.
+  SDL_Rect proProtect_[3] {};
 
   int proSideWidth(int areaW) const {
     return std::clamp(areaW * 22 / 100, std::min(uiScaled(260), areaW / 3), areaW / 3);

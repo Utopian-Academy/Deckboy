@@ -233,6 +233,8 @@
     return SDL_Rect {};
   }
 
+  // The operator's monitor view and lone scope, kept while a lesson runs.
+  std::optional<std::pair<MonitorView, int>> lessonMonitorWas_;
   // The operator's desk layout, kept while a lesson runs in its own.
   std::optional<std::string> lessonLayoutWas_;
   // The operator's spoken countdown, kept while its lesson changes it.
@@ -4307,6 +4309,12 @@
       writeLessonsProgress(p);
     }
     dressPracticeLikeDesk(loan);
+    // The monitor's view (PROGRAM, SCOPES, BOTH) and a scope shown alone are
+    // the desk's, not the show's: kept, and given back at the end. After the
+    // scopes lesson the desk stayed in BOTH, and so did the next lessons.
+    if (!lessonMonitorWas_) lessonMonitorWas_ = std::make_pair(monitorView_, scopesBig_);
+    monitorView_ = MonitorView::Program;
+    scopesBig_ = -1;
     if (def->layout) {
       if (!lessonLayoutWas_) lessonLayoutWas_ = project_.deskLayout;
       project_.deskLayout = def->layout;
@@ -4484,6 +4492,11 @@
     warpEditMode_ = false;
     if (drawEditor_.open) openDrawEditor(false);
     if (maskEditor_.open) openMaskEditor(false);
+    if (lessonMonitorWas_) {
+      monitorView_ = lessonMonitorWas_->first;
+      scopesBig_ = lessonMonitorWas_->second;
+      lessonMonitorWas_.reset();
+    }
     // The desk layout is this computer's too.
     if (lessonLayoutWas_) {
       project_.deskLayout = *lessonLayoutWas_;
