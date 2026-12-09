@@ -11667,13 +11667,10 @@ class Pocket {
       y += 9 * u;
     }
     const float bottom = lcd.y + lcd.h - u;
-    const float rowH = std::min(9.0f * u, (bottom - y) / (slot == kGeoLfoRotation ? 10.4f : 9.4f));
-    auto row = [&](float weight) { const SDL_FRect rr {lx, y, lw, rowH * weight}; y += rowH * weight; return rr; };
-    chipRow(row(1), {{L.on ? "MOVING" : "STILL", [this, i, slot] {
-                        auto& l = *lfoRef_();
-                        l.on = !l.on;
-                        if (l.on) buzz("spin");
-                      }}}, {L.on});
+    // The rows share the room above STOP IT / DONE. Their weights are summed
+    // from what is drawn below: a fixed divisor written for three lines of
+    // shapes pushed HOW FAR and the limits under the buttons and off the
+    // panel once the shapes became six lines (James 12-09, screenshot).
     const std::vector<std::pair<const char*, LfoShape>> shapes = {
         {"SINE", LfoShape::Sine}, {"TRI", LfoShape::Triangle}, {"SAW", LfoShape::Saw}, {"RAMP", LfoShape::Ramp},
         {"SQUARE", LfoShape::Square}, {"STEPS", LfoShape::Sample}, {"SOUND", LfoShape::Audio}, {"TILT", LfoShape::Tilt},
@@ -11684,6 +11681,21 @@ class Pocket {
         {"STAIRS", LfoShape::Stairs}, {"RISE", LfoShape::Rise}, {"FALL", LfoShape::Fall},
         {"STUTTER", LfoShape::Stutter}, {"CHAOS", LfoShape::Chaos}, {"ONCE", LfoShape::Once},
         {"CLOCK", LfoShape::Clock}};
+    const int shapeCount = static_cast<int>(shapes.size());
+    float weights = 1.0f + static_cast<float>((shapeCount + 3) / 4);   // MOVING/STILL + the shapes
+    if (L.shape == LfoShape::Clock) weights += 1.0f;
+    else if (deckboy::effects::lfoShapeUsesAmount(L.shape)) weights += 1.3f;
+    if (slot == kGeoLfoRotation) weights += 1.0f;
+    if (!deckboy::effects::lfoShapeIsPhone(L.shape)) weights += 1.0f + 1.3f;   // FREE / ON THE BEAT + its number
+    weights += 1.3f + 1.3f;   // HOW FAR, LOWEST / HIGHEST
+    const float buttonsTop = bottom - 7 * u;
+    const float rowH = std::min(9.0f * u, std::max(0.0f, buttonsTop - y) / weights);
+    auto row = [&](float weight) { const SDL_FRect rr {lx, y, lw, rowH * weight}; y += rowH * weight; return rr; };
+    chipRow(row(1), {{L.on ? "MOVING" : "STILL", [this, i, slot] {
+                        auto& l = *lfoRef_();
+                        l.on = !l.on;
+                        if (l.on) buzz("spin");
+                      }}}, {L.on});
     const int shapeLines = static_cast<int>((shapes.size() + 3) / 4);
     for (int line = 0; line < shapeLines; ++line) {
       std::vector<std::pair<std::string, std::function<void()>>> chips;

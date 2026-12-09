@@ -3837,7 +3837,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "this desk's name (NMOS, OSC Query, web pages, FOLLOW, STATUS; not NDI): DESKNAME [<name> | CLEAR]\n"
         "a running transition (focused playlist): TBAR [STATUS] | HOLD | RUN | CUT; CUT = TBAR CUT\n"
         "beside the selected cue: SEPARATOR [ABOVE|BELOW] <text> (a heading GO skips) | WAIT [BEFORE|AFTER] <seconds> (keeps the picture, then the next cue)\n"
-        "one output per cue: CUEOUTPUT [ALL | <output>] - the selected cue plays there only; the others keep what they had\n"
+        "one output per cue: CUEOUTPUT [PLAYLIST'S | <output>] - the selected cue plays there only; the others keep what they had\n"
         "game controllers: CONTROLLERS [LIST] | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD] | VIRTUAL BUTTON|AXIS|HAT <i> <value> | VIRTUAL REMOVE\n"
         "fly the picture: FLY ON|OFF|TOGGLE | X|Y|TURN <-1..1> (moves the picture on air while on; OFF puts it back)\n"
         "subtitles' look (selected cue): SUBTITLE LOOK [SIZE <1-20> | PLACE BOTTOM|TOP | EDGE <0-45> | STYLE BOX|OUTLINE|SHADOW | COLOUR <colour>] - sizes are a percent of the picture's height\n"

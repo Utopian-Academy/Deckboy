@@ -6930,7 +6930,7 @@
       if (cueSectionOutputOpen_) {
         drawQuickRow(opY, "output", QuickAction::CueOutputDec, cueOutputLabel(*selectedCue),
                      QuickAction::CueOutputInc, QuickAction::ToggleLoop, false, false,
-                     "ALL: every output its playlist feeds. One output: only there; the others keep what they had");
+                     "PLAYLIST'S: every output its playlist feeds. One output: only there; the others keep what they had");
         opY += kInspectorRowStep;
       }
       finishInspectorSection(opSection, opY);
