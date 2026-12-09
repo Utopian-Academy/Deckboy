@@ -2672,7 +2672,6 @@ class App {
       // hardware does, rather than quietly forgetting what they picked.
       showLog("ASIO", "saved driver unavailable at boot: " + project_.asioDriverName);
     }
-    resolveFirstRunFlag();
     refreshSplashAsset();
     // Deckboy's own pointer. Built once here; rebuilt only on a scale change.
     refreshMiamiCursor();
@@ -8525,32 +8524,6 @@ class App {
   // Re-resolve and reload the splash texture using the current project
   // setting. Safe to call any time the character changes — releaseUiImage
   // drops the cached texture so the next render frame re-decodes from disk.
-  // True only on the very first launch on this machine. Determined ONCE at
-  // boot and remembered for the session, so the answer cannot change halfway
-  // through (refreshSplashAsset runs again whenever the mascot changes).
-  //
-  // The marker lives in stateDir() because it is written state, not a bundled
-  // resource -- inside a macOS .app the resource dir is sealed by the code
-  // signature and writing there breaks `codesign --verify`.
-  void resolveFirstRunFlag() {
-    std::error_code ec;
-    const fs::path marker = Paths::stateDir() / "deckboy-first-run";
-    if (fs::exists(marker, ec)) {
-      firstRunEver_ = false;
-      return;
-    }
-    firstRunEver_ = true;
-    fs::create_directories(Paths::stateDir(), ec);
-    std::ofstream out(marker);
-    // Nothing reads the contents; a human finding the file should be able to
-    // tell what it is and that deleting it is harmless.
-    out << "Deckboy has been launched on this machine.\n"
-        << "Delete this file to see the first-run splash again.\n";
-    // If the write fails the flag still holds for THIS session -- the operator
-    // gets the branded splash once more next boot, which is harmless. Better
-    // than refusing to boot over a splash.
-  }
-
   void refreshSplashAsset() {
     if (!uiPackAvailable_) {
       return;
@@ -8623,19 +8596,15 @@ class App {
       if (fs::exists(candidate, ec)) { branded.push_back(candidate); break; }
     }
 
-    // The VERY FIRST launch on this machine always shows the green branded
-    // splash. A first impression should be the wordmark, not a random scene --
-    // the rotation is a reward for coming back, not the introduction. Every
-    // later boot draws from the pool.
-    std::vector<fs::path> pool;
-    if (firstRunEver_ && !branded.empty()) {
-      pool.push_back(branded.front());   // a pool of exactly one: the wordmark
-    } else {
-      pool = gray;
-      pool.insert(pool.end(), colour.begin(), colour.end());
-      pool.insert(pool.end(), trueColour.begin(), trueColour.end());
-      pool.insert(pool.end(), branded.begin(), branded.end());
-    }
+    // EVERY boot draws from the whole pool, the first one too (James
+    // 2026-12-09: the rule that the wordmark comes first is gone). The first
+    // launch used to show the wordmark alone, keyed on a marker in the state
+    // folder -- which for a portable install is the unzipped folder, so every
+    // new version opened on the wordmark again.
+    std::vector<fs::path> pool = gray;
+    pool.insert(pool.end(), colour.begin(), colour.end());
+    pool.insert(pool.end(), trueColour.begin(), trueColour.end());
+    pool.insert(pool.end(), branded.begin(), branded.end());
     if (!pool.empty()) {
       // Seeded from random_device, not the performance counter: the counter is
       // read at almost the same point in every boot, so its low bits are not
@@ -10120,7 +10089,6 @@ class App {
   UiImageAsset uiSplashArt_;
   // How much theme accent the current splash takes: 1.0 for the grayscale
   // masters, ~0.35 for finished colour art, 0 for the branded wordmark.
-  bool firstRunEver_ = false;   // very first launch on this machine
   // The scale the fonts are loaded at, which the window-fit may hold below the
   // chosen one; 0 until the first applyUiScale. See windowFitUiScale.
   double appliedUiScale_ = 0.0;
