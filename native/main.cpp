@@ -4472,11 +4472,14 @@ class App {
       std::string text = ix.ellipsize
         ? ellipsizeToPixelWidth(ix.valueFont, value, btn.w - 12) : value;
       drawCenteredTextSafe(controlRenderer_, ix.valueFont, btn, text, ink);
-      quickButtons_.push_back({btn, toggleAction, tip});
+      // The row's index rides with the toggle (paramId, -1 for most): the
+      // STYLE rows' on/off says WHICH style by it, and without it a click on
+      // "border off" did nothing (found by the glamour-shot lesson, 12-09).
+      quickButtons_.push_back({btn, toggleAction, tip, paramId});
       // The label is part of the control: clicking anywhere on the row toggles
       // it, which is what a row-shaped control implies and what the full-width
       // pill used to give for free.
-      quickButtons_.push_back({labelRect, toggleAction, tip});
+      quickButtons_.push_back({labelRect, toggleAction, tip, paramId});
     } else {
       const bool hasTrail = trailAction != QuickAction::ToggleLoop;
       const int trailW = hasTrail ? 24 : 0;
