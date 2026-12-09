@@ -79,7 +79,7 @@ def wait_ready(port, timeout=20.0):
 
 
 class Desk:
-    def __init__(self, exe, root, clip, port, log):
+    def __init__(self, exe, root, clip, port, log, size=None):
         self.port = port
         # The state folder is the run's own (where "saved with this computer" looks:
         # unpinned, Linux put it elsewhere), and a Linux runner with no sound card
@@ -89,9 +89,12 @@ class Desk:
         if sys.platform.startswith("linux") and "SDL_AUDIO_DRIVER" not in os.environ:
             env["SDL_AUDIO_DRIVER"] = "dummy"
         self.out = open(os.path.join(root, "log-%d.txt" % int(time.time() * 1000)), "w")
-        # 1920x1080, the size CI's screen gave when SPOKEN went missing beside
-        # OUTPUT (12-06): the chips are sized by their words so both fit
-        self.proc = subprocess.Popen([exe, "--import", clip, "--ui-size", "1920", "1080"], env=env, cwd=os.path.dirname(exe),
+        # size: 1920x1080 for the chip (CI's screen when SPOKEN went missing
+        # beside OUTPUT, 12-06); the timing cases run at the default size, as
+        # a runner with no graphics card draws a 1080p desk too slowly to
+        # keep a countdown's 0.2 s (Windows CI said nothing at all, 12-09)
+        self.proc = subprocess.Popen([exe, "--import", clip] + (["--ui-size", str(size[0]), str(size[1])] if size else []),
+                                     env=env, cwd=os.path.dirname(exe),
                                      stdout=self.out, stderr=subprocess.STDOUT)
         for _ in range(120):
             try:
@@ -127,7 +130,7 @@ def main():
     log = os.path.join(root, "spoken.log")
     port = args.port
 
-    desk = Desk(exe, root, clip, port, log)
+    desk = Desk(exe, root, clip, port, log, size=(1920, 1080))
     try:
         # 1. Off at first; the SPOKEN chip beside OUTPUT turns it on.
         check(status(port).startswith("OK SPOKEN: off"), "off on a new computer", status(port))
@@ -146,6 +149,12 @@ def main():
         saved = [p for p in (os.path.join(root, "data", "spoken-countdown.txt"),
                              os.path.join(root, "spoken-countdown.txt")) if os.path.exists(p)]
         check(bool(saved) and "on=1" in open(saved[0]).read(), "and it is saved with this computer", saved)
+        # The rest at the default size (above): the setting is this computer's,
+        # so the new desk starts with it on.
+        desk.close()
+        desk = Desk(exe, root, clip, port, log)
+        check(" on " in status(port) or status(port).startswith("OK SPOKEN: on"), "a desk opened again has it on",
+              status(port))
 
         # 2. Played through: each number once, in order, as the time left passes it.
         for reply in (send(port, "SPOKEN VOLUME 0"), send(port, "SPOKEN NUMBERS 10, 5 3 2 1")):
