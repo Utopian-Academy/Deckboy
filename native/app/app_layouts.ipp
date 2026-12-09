@@ -1477,8 +1477,11 @@
     // THE PICTURES FIRST: by default the table leaves the panes room for a
     // 16:9 picture over the preview's ten rows of controls. A fixed 45% left
     // the pictures a sliver at 1.5x, where every row is half as tall again.
-    const int paneWFor = (area.w - gap * 2) / 3 - gap * 2;
-    const int paneNeeds = rowH * 10 + gap * 10 + paneWFor * 9 / 16;
+    // The middle needs TAKE, the bands, the clocks, a picture at least half
+    // as tall as its share is wide, and the scrub; a side its rows.
+    const int midWFor = area.w - proSideWidth(area.w) * 2 - gap * 2;
+    const int paneNeeds = std::max(rowH * 5 + proClockHeight() + gap * 8 + (midWFor / 2) * 9 / 16,
+                                   rowH * 2 + proSideRowsH(rowH, gap, 0));
     const int tableDefault = std::clamp(area.h - gap - paneNeeds, rowH * 4, area.h * 45 / 100);
     const int tableH = layoutSplit("table", false, false, area.y, area.h, gap,
         tableDefault, rowH * 3, rowH * 13 + gap * 9, area.x, area.w);
@@ -1501,9 +1504,10 @@
       const Cue& cue = deck.cues[static_cast<std::size_t>(index)];
       const int y = area.y + (n + 1) * rowH;
       SDL_Rect rowRect {area.x, y, area.w, rowH};
-      const SDL_Color fill = index == deck.selectedIndex ? pal.light : index == deck.activeIndex ? pal.deleteBezel : pal.tile;
+      // Preview row BLUE, program row RED (the approved board, 12-09).
+      const SDL_Color fill = index == deck.selectedIndex ? kProPreviewBlue : index == deck.activeIndex ? kProProgramRed : pal.tile;
       Primitives::fillRect(controlRenderer_, rowRect, fill);
-      if (index == deck.activeIndex) Primitives::fillRect(controlRenderer_, SDL_Rect {area.x, y, uiScaled(4), rowH}, pal.deleteBezel);
+      if (index == deck.activeIndex) Primitives::fillRect(controlRenderer_, SDL_Rect {area.x, y, uiScaled(4), rowH}, kProProgramRed);
       const SDL_Color ink = paletteInkOnFill(fill);
       std::string values[] = {"Take", cueDisplayToken(cue, index), cue.name, cue.comment, proSection(deck, index),
           formatSeconds(layoutCueLength(cue)), "", "", "", formatSeconds(cue.fadeInSeconds), formatSeconds(cue.fadeOutSeconds)};
@@ -1537,143 +1541,272 @@
         }
       }
     }
+    // ── THE BOTTOM, as the approved board (James 12-09, 5xiH59AW): the two
+    // BIG pictures side by side in the middle under TAKE / END ALL and the
+    // PREVIEW / PROGRAM bands, the time left the largest thing on the desk;
+    // each side column is that player's own controls under a small picture.
+    // Every control keeps its hit id (the remote, the checks and the keys
+    // are unchanged); only where they sit moved.
     const int bottomY = area.y + tableH + gap;
-    const int paneW = (area.w - gap * 2) / 3;
-    for (int side = 0; side < 3; ++side) {
-      SDL_Rect pane {area.x + side * (paneW + gap), bottomY, paneW, area.y + area.h - bottomY};
+    const int bottomH = area.y + area.h - bottomY;
+    const int sideW = proSideWidth(area.w);
+    const int midW = area.w - sideW * 2 - gap * 2;
+    const SDL_Color blue = kProPreviewBlue, red = kProProgramRed, green = kProTakeGreen;
+
+    // The middle.
+    {
+      SDL_Rect pane {area.x + sideW + gap, bottomY, midW, bottomH};
       drawUIPanel(pane, pal.tile, pal.deep, pal.mid);
+      const int inX = pane.x + gap, inW = pane.w - gap * 2;
       int y = pane.y + gap;
-      auto button = [&](const std::string& label, int action) {
-        SDL_Rect r {pane.x + gap, y, pane.w - gap * 2, rowH};
-        drawLayoutButton(r, label, "", pal.tile, pal.buttonBezel, fontSmall_);
-        layoutHit(r, LayoutHitKind::Pro, action);
-        y += rowH + gap;
-      };
-      if (side == 1) {
-        for (int i = 0; i < 3; ++i) {
-          SDL_Rect r {pane.x + gap + i * (pane.w - gap * 2) / 3, y, (pane.w - gap * 2) / 3 - uiScaled(2), rowH};
-          const char* labels[] = {"GO TO 10", "GO TO 20", "GO TO 30"};
-          drawLayoutButton(r, labels[i], "", pal.tile, pal.buttonBezel, fontSmall_);
-          layoutHit(r, LayoutHitKind::Pro, 12 + i);
-        }
-        y += rowH + gap;
-        for (int i = 0; i < 2; ++i) {
-          SDL_Rect r {pane.x + gap + i * (pane.w - gap * 2) / 2, y, (pane.w - gap * 2) / 2 - uiScaled(2), rowH};
-          drawLayoutButton(r, i ? "END ALL" : "TAKE", "", i ? pal.tile : pal.light, pal.buttonBezel, fontSmall_);
-          layoutHit(r, LayoutHitKind::Pro, 10 + i);
-        }
-        y += rowH + gap;
-        for (int i = 0; i < 2; ++i) {
-          const int x = pane.x + gap + i * (pane.w - gap * 2) / 2;
-          const int w = (pane.w - gap * 2) / 2 - uiScaled(2);
-          const MediaEngine* engine = i ? (activeCuePtr() ? focusedMediaEngine() : nullptr) : previewMediaEngine_.get();
-          const double pos = engine ? engine->position() : 0.0;
-          drawCenteredTextSafe(controlRenderer_, fontSmall_, {x, y, w, rowH}, i ? "PROGRAM" : "PREVIEW", pal.fg);
-          drawCenteredTextSafe(controlRenderer_, fontSmall_, {x, y + rowH, w, rowH},
-              deckboy::core::i18n::format("Played: {1}", {formatSeconds(pos)}), pal.light);
-          drawCenteredTextSafe(controlRenderer_, fontSmall_, {x, y + rowH * 2, w, rowH},
-              deckboy::core::i18n::format("Left: {1}", {engine && engine->duration() > 0 ? formatSeconds(std::max(0.0, engine->duration() - pos)) : "--"}), pal.deleteBezel);
-          SDL_Rect mini {x, y + rowH * 3, w, rowH * 2};
-          if (i) {
-            MultiviewTile feed; feed.source = "deck:" + std::to_string(project_.focusedDeckIndex);
-            drawMonitorTile(mini, feed, project_.focusedDeckIndex, false, 0, 0);
-          } else proDrawPreview(mini);
-        }
-        y += rowH * 5;
-        SDL_Rect arm {pane.x + gap, y, pane.w - gap * 2, rowH};
-        const int boxSize = uiScaled(16);
-        SDL_Rect box {arm.x + gap, arm.y + (rowH - boxSize) / 2, boxSize, boxSize};
-        SDL_SetRenderDrawColor(controlRenderer_, pal.fg.r, pal.fg.g, pal.fg.b, pal.fg.a);
-        SDL_RenderRect(controlRenderer_, &box);
-        if (proScrubArmed_) {
-          SDL_RenderLine(controlRenderer_, box.x, box.y + boxSize / 2, box.x + boxSize / 2, box.y + boxSize);
-          SDL_RenderLine(controlRenderer_, box.x + boxSize / 2, box.y + boxSize, box.x + boxSize, box.y);
-        }
-        drawCenteredTextSafe(controlRenderer_, fontSmall_, {box.x + boxSize + gap, y, arm.w - boxSize - gap * 3, rowH}, "SCRUB THE PROGRAM", pal.fg);
-        layoutHit(arm, LayoutHitKind::Pro, 15);
-        y += rowH + gap;
-        proScrubRect_ = {pane.x + gap, y, pane.w - gap * 2, rowH};
-        drawUIPanel(proScrubRect_, pal.tile, pal.deep, pal.mid);
-        if (const auto* engine = focusedMediaEngine(); engine && engine->duration() > 0) {
-          SDL_Rect fill = proScrubRect_;
-          fill.w = static_cast<int>(fill.w * std::clamp(engine->position() / engine->duration(), 0.0, 1.0));
-          Primitives::fillRect(controlRenderer_, fill, pal.light);
-        }
-      } else {
-        drawCenteredTextSafe(controlRenderer_, fontSmall_, {pane.x, y, pane.w, rowH}, side == 0 ? "PREVIEW" : "PROGRAM", pal.fg);
-        y += rowH;
-        const Cue* cue = side == 0 ? selectedCuePtr() : activeCuePtr();
-        if (cue) drawTextSafe(controlRenderer_, fontSmall_, {pane.x + gap, y, pane.w - gap * 2, rowH}, cue->name, pal.fg, false);
-        else drawCenteredTextSafe(controlRenderer_, fontSmall_, {pane.x, y, pane.w, rowH}, side == 0 ? "No cue selected" : "No cue on air", pal.fg);
-        y += rowH;
-        const int monH = std::max(rowH, std::min(pane.w * 9 / 16, pane.h - rowH * 10 - gap * 10));
-        SDL_Rect monitor {pane.x + gap, y, pane.w - gap * 2, monH};
-        if (side == 0) proDrawPreview(monitor);
-        else {
-          MultiviewTile feed; feed.source = "deck:" + std::to_string(project_.focusedDeckIndex);
-          drawMonitorTile(monitor, feed, project_.focusedDeckIndex, false, 0, 0);
-        }
-        y += monH + gap;
-        {
-          const int base = side == 0 ? 30 : 20;
-          const char* labels[] = {"GO TO IN", "Play / Pause", "Pause", ">", "GO TO OUT"};
-          for (int i = 0; i < 5; ++i) {
-            SDL_Rect r {pane.x + gap + i * (pane.w - gap * 2) / 5, y, (pane.w - gap * 2) / 5 - uiScaled(2), rowH};
-            drawLayoutButton(r, labels[i], "", pal.tile, pal.buttonBezel, fontSmall_);
-            layoutHit(r, LayoutHitKind::Pro, base + i);
-          }
-          y += rowH + gap;
-          auto* player = side == 0 ? previewMediaEngine_.get() : focusedMediaEngine();
-          for (int control = 1; control <= 2; ++control) {
-            SDL_Rect label {pane.x + gap, y, (pane.w - gap * 3) / 2, rowH};
-            drawLayoutButton(label, control == 1 ? "Fade in" : "Fade out", "", pal.tile, pal.buttonBezel, fontSmall_);
-            layoutHit(label, LayoutHitKind::Pro, base + 4 + control);
-            SDL_Rect rail {label.x + label.w + gap, y, label.w, rowH};
-            drawUIPanel(rail, pal.tile, pal.deep, pal.mid);
-            if (player && player->activeCue()) {
-              const double seconds = control == 1 ? player->activeCue()->fadeInSeconds : player->activeCue()->fadeOutSeconds;
-              SDL_Rect fill = rail;
-              fill.w = static_cast<int>(rail.w * std::clamp(seconds / std::max(1.0, std::min(30.0, player->duration())), 0.0, 1.0));
-              Primitives::fillRect(controlRenderer_, fill, pal.light);
-              drawCenteredTextSafe(controlRenderer_, fontSmall_, rail, formatSeconds(seconds), pal.fg);
-            }
-            layoutHit(rail, LayoutHitKind::ProSlider, (side == 0 ? 0 : 3) + control);
-            y += rowH + gap;
-          }
-          SDL_Rect rate {pane.x + gap, y, (pane.w - gap * 3) / 2, rowH};
-          std::ostringstream speedText;
-          speedText << std::setprecision(5) << (player ? player->playerSpeed() : 1.0);
-          drawLayoutButton(rate, deckboy::core::i18n::format("SPEED {1}x", {speedText.str()}), "", pal.tile, pal.buttonBezel, fontSmall_);
-          layoutHit(rate, LayoutHitKind::Pro, side == 0 ? 40 : 42);
-          rate.x += rate.w + gap;
-          drawLayoutButton(rate, player && !player->playerTapeMode() ? "KEEP PITCH" : "TAPE", "", pal.tile, pal.buttonBezel, fontSmall_);
-          layoutHit(rate, LayoutHitKind::Pro, side == 0 ? 41 : 43);
-          y += rowH + gap;
-          SDL_Rect speedRail {pane.x + gap, y, pane.w - gap * 2, rowH};
-          drawUIPanel(speedRail, pal.tile, pal.deep, pal.mid);
-          SDL_Rect fill = speedRail;
-          fill.w = player ? static_cast<int>(fill.w * std::clamp((std::log10(player->playerSpeed()) + 4.0) / 5.0, 0.0, 1.0)) : 0;
-          Primitives::fillRect(controlRenderer_, fill, pal.light);
-          layoutHit(speedRail, LayoutHitKind::ProSlider, side == 0 ? 0 : 3);
-          if (side == 0) {
-            y += rowH;
-            SDL_Rect r {pane.x + gap, y, (pane.w - gap * 3) / 2, rowH};
-            drawLayoutButton(r, "SET IN", "", pal.tile, pal.buttonBezel, fontSmall_);
-            layoutHit(r, LayoutHitKind::Pro, 37);
-            r.x += r.w + gap;
-            drawLayoutButton(r, "SET OUT", "", pal.tile, pal.buttonBezel, fontSmall_);
-            layoutHit(r, LayoutHitKind::Pro, 38);
-            y += rowH + gap;
-            SDL_Rect output {pane.x + gap, y, pane.w - gap * 2, rowH};
-            drawLayoutButton(output, "Preview audio output", "", pal.tile, pal.buttonBezel, fontSmall_);
-            layoutHit(output, LayoutHitKind::Pro, 39);
-            y += rowH;
-            drawCenteredTextSafe(controlRenderer_, fontSmall_, {output.x, y, output.w, rowH},
-                proPreviewAudioName_.empty() ? deckboy::core::i18n::translate("Choose a separate preview output") : proPreviewAudioName_, pal.fgSoft, false);
-          }
-        }
+      const int bigH = rowH * 2;
+      const int takeW = inW * 13 / 36, endW = takeW, goW = inW - takeW - endW - gap * 2;
+      SDL_Rect take {inX, y, takeW, bigH};
+      drawLayoutButton(take, "TAKE  (Enter)", "", green, pal.buttonBezel, fontBase_ ? fontBase_ : fontSmall_);
+      layoutHit(take, LayoutHitKind::Pro, 10);
+      for (int i = 0; i < 3; ++i) {
+        SDL_Rect r {take.x + take.w + gap + i * goW / 3, y + (bigH - rowH) / 2, goW / 3 - uiScaled(2), rowH};
+        const char* labels[] = {"GO TO 10", "GO TO 20", "GO TO 30"};
+        drawLayoutButton(r, labels[i], "", pal.tile, pal.buttonBezel, fontSmall_);
+        layoutHit(r, LayoutHitKind::Pro, 12 + i);
+      }
+      SDL_Rect end {inX + inW - endW, y, endW, bigH};
+      drawLayoutButton(end, "END ALL  (Esc)", "", red, pal.buttonBezel, fontBase_ ? fontBase_ : fontSmall_);
+      layoutHit(end, LayoutHitKind::Pro, 11);
+      y += bigH + gap;
+      const int halfW = (inW - gap) / 2;
+      SDL_Rect bandL {inX, y, halfW, rowH}, bandR {inX + halfW + gap, y, inW - halfW - gap, rowH};
+      Primitives::fillRect(controlRenderer_, bandL, blue);
+      Primitives::fillRect(controlRenderer_, bandR, red);
+      drawCenteredTextSafe(controlRenderer_, fontSmall_, bandL, "PREVIEW", paletteInkOnFill(blue));
+      drawCenteredTextSafe(controlRenderer_, fontSmall_, bandR, "PROGRAM", paletteInkOnFill(red));
+      y += rowH + gap;
+      // The clocks. TIME LEFT on air is the biggest thing here: red, over
+      // the program picture, right-aligned; PLAYED beside it in green. Both
+      // labelled, small (James 12-09: "some text next to remaining time").
+      const int clockH = std::max(rowH * 2, proClockHeight());
+      const MediaEngine* program = activeCuePtr() ? focusedMediaEngine() : nullptr;
+      const MediaEngine* preview = previewMediaEngine_.get();
+      {
+        const Cue* pc = selectedCuePtr();
+        SDL_Rect name {inX, y, halfW * 3 / 5, clockH};
+        drawTextSafe(controlRenderer_, fontSmall_, name, pc ? pc->name : std::string(), blue, false);
+        if (pc) layoutHit(name, LayoutHitKind::Row, project_.focusedDeckIndex, deck.selectedIndex);
+        const double previewLength = preview && preview->duration() > 0 ? preview->duration() : (pc ? layoutCueLength(*pc) : 0.0);
+        SDL_Rect len {inX + halfW * 3 / 5, y, halfW - halfW * 3 / 5, clockH};
+        proDrawClock(len, "LENGTH", previewLength > 0 ? formatSeconds(previewLength) : "--", blue, false);
+      }
+      {
+        const int rx = inX + halfW + gap, rw = inW - halfW - gap;
+        const double pos = program ? program->position() : 0.0;
+        const bool timed = program && program->duration() > 0;
+        SDL_Rect played {rx, y, rw * 2 / 5, clockH};
+        proDrawClock(played, "PLAYED", program ? formatSeconds(pos) : "--", green, false);
+        SDL_Rect left {rx + rw * 2 / 5, y, rw - rw * 2 / 5, clockH};
+        proDrawClock(left, "LEFT", timed ? formatSeconds(std::max(0.0, program->duration() - pos)) : "--", red, true);
+      }
+      y += clockH + gap;
+      // The two pictures, framed in their colours.
+      const int below = rowH * 2 + gap * 3;
+      const int monH = std::max(rowH * 2, std::min(halfW * 9 / 16, pane.y + pane.h - y - below));
+      const int monW = std::min(halfW, monH * 16 / 9);
+      const int frame = uiScaled(4);
+      SDL_Rect monL {inX + (halfW - monW) / 2, y, monW, monH};
+      SDL_Rect monR {inX + halfW + gap + (inW - halfW - gap - monW) / 2, y, monW, monH};
+      Primitives::fillRect(controlRenderer_, monL, blue);
+      Primitives::fillRect(controlRenderer_, monR, red);
+      proDrawPreview(SDL_Rect {monL.x + frame, monL.y + frame, monL.w - frame * 2, monL.h - frame * 2});
+      {
+        MultiviewTile feed; feed.source = "deck:" + std::to_string(project_.focusedDeckIndex);
+        drawMonitorTile(SDL_Rect {monR.x + frame, monR.y + frame, monR.w - frame * 2, monR.h - frame * 2},
+                        feed, project_.focusedDeckIndex, false, 0, 0);
+      }
+      y += monH + gap;
+      // Scrub, under the program picture.
+      SDL_Rect arm {monR.x, y, monR.w, rowH};
+      const int boxSize = uiScaled(16);
+      SDL_Rect box {arm.x + gap, arm.y + (rowH - boxSize) / 2, boxSize, boxSize};
+      SDL_SetRenderDrawColor(controlRenderer_, pal.fg.r, pal.fg.g, pal.fg.b, pal.fg.a);
+      SDL_RenderRect(controlRenderer_, &box);
+      if (proScrubArmed_) {
+        SDL_RenderLine(controlRenderer_, box.x, box.y + boxSize / 2, box.x + boxSize / 2, box.y + boxSize);
+        SDL_RenderLine(controlRenderer_, box.x + boxSize / 2, box.y + boxSize, box.x + boxSize, box.y);
+      }
+      drawCenteredTextSafe(controlRenderer_, fontSmall_, {box.x + boxSize + gap, y, arm.w - boxSize - gap * 3, rowH}, "SCRUB THE PROGRAM", pal.fg);
+      layoutHit(arm, LayoutHitKind::Pro, 15);
+      y += rowH + gap;
+      proScrubRect_ = {monR.x, y, monR.w, rowH};
+      drawUIPanel(proScrubRect_, pal.tile, pal.deep, pal.mid);
+      if (program && program->duration() > 0) {
+        SDL_Rect fill = proScrubRect_;
+        fill.w = static_cast<int>(fill.w * std::clamp(program->position() / program->duration(), 0.0, 1.0));
+        Primitives::fillRect(controlRenderer_, fill, red);
       }
     }
+
+    // The sides: preview on the left, program on the right.
+    for (int side = 0; side < 2; ++side) {
+      SDL_Rect pane {side == 0 ? area.x : area.x + area.w - sideW, bottomY, sideW, bottomH};
+      drawUIPanel(pane, pal.tile, pal.deep, pal.mid);
+      const int inX = pane.x + gap, inW = pane.w - gap * 2;
+      int y = pane.y + gap;
+      const SDL_Color tint = side == 0 ? blue : red;
+      const Cue* cue = side == 0 ? selectedCuePtr() : activeCuePtr();
+      const std::string who = deckboy::core::i18n::translate(side == 0 ? "PREVIEW" : "PROGRAM");
+      const std::string title = cue ? who + "  -  " + cue->name
+                                    : who + "  -  " + deckboy::core::i18n::translate(side == 0 ? "No cue selected" : "No cue on air");
+      drawCenteredTextSafe(controlRenderer_, fontSmall_, {pane.x, y, pane.w, rowH}, title, tint, false);
+      y += rowH;
+      // The small picture.
+      const int picW = std::min(inW * 7 / 10, std::max(rowH * 2, (pane.y + pane.h - y - proSideRowsH(rowH, gap, side)) * 16 / 9));
+      const int picH = picW * 9 / 16;
+      SDL_Rect pic {inX + (inW - picW) / 2, y, picW, picH};
+      if (side == 0) proDrawPreview(pic);
+      else {
+        MultiviewTile feed; feed.source = "deck:" + std::to_string(project_.focusedDeckIndex);
+        drawMonitorTile(pic, feed, project_.focusedDeckIndex, false, 0, 0);
+      }
+      y += picH + gap;
+      auto* player = side == 0 ? previewMediaEngine_.get() : focusedMediaEngine();
+      const int base = side == 0 ? 30 : 20;
+      for (int control = 1; control <= 2; ++control) {
+        SDL_Rect label {inX, y, (inW - gap) / 2, rowH};
+        drawLayoutButton(label, control == 1 ? "Fade in" : "Fade out", "", pal.tile, pal.buttonBezel, fontSmall_);
+        layoutHit(label, LayoutHitKind::Pro, base + 4 + control);
+        SDL_Rect rail {label.x + label.w + gap, y, inW - label.w - gap, rowH};
+        drawUIPanel(rail, pal.tile, pal.deep, pal.mid);
+        if (player && player->activeCue()) {
+          const double seconds = control == 1 ? player->activeCue()->fadeInSeconds : player->activeCue()->fadeOutSeconds;
+          SDL_Rect fill = rail;
+          fill.w = static_cast<int>(rail.w * std::clamp(seconds / std::max(1.0, std::min(30.0, player->duration())), 0.0, 1.0));
+          Primitives::fillRect(controlRenderer_, fill, pal.light);
+          drawCenteredTextSafe(controlRenderer_, fontSmall_, rail, formatSeconds(seconds), pal.fg);
+        }
+        layoutHit(rail, LayoutHitKind::ProSlider, (side == 0 ? 0 : 3) + control);
+        y += rowH + gap;
+      }
+      if (side == 0) {
+        SDL_Rect r {inX, y, (inW - gap) / 2, rowH};
+        drawLayoutButton(r, "SET IN", "", pal.tile, pal.buttonBezel, fontSmall_);
+        layoutHit(r, LayoutHitKind::Pro, 37);
+        r.x += r.w + gap;
+        r.w = inW - r.w - gap;
+        drawLayoutButton(r, "SET OUT", "", pal.tile, pal.buttonBezel, fontSmall_);
+        layoutHit(r, LayoutHitKind::Pro, 38);
+        y += rowH + gap;
+      }
+      {
+        const char* labels[] = {"GO TO IN", "GO TO OUT"};
+        for (int i = 0; i < 2; ++i) {
+          SDL_Rect r {inX + i * (inW + gap) / 2, y, (inW - gap) / 2, rowH};
+          drawLayoutButton(r, labels[i], "", pal.tile, pal.buttonBezel, fontSmall_);
+          layoutHit(r, LayoutHitKind::Pro, base + (i ? 4 : 0));
+        }
+        y += rowH + gap;
+        const char* transport[] = {"Play / Pause", "Pause", ">"};
+        for (int i = 0; i < 3; ++i) {
+          SDL_Rect r {inX + i * inW / 3, y, inW / 3 - uiScaled(2), rowH};
+          drawLayoutButton(r, transport[i], "", pal.tile, pal.buttonBezel, fontSmall_);
+          layoutHit(r, LayoutHitKind::Pro, base + 1 + i);
+        }
+        y += rowH + gap;
+      }
+      SDL_Rect rate {inX, y, (inW - gap) / 2, rowH};
+      std::ostringstream speedText;
+      speedText << std::setprecision(5) << (player ? player->playerSpeed() : 1.0);
+      drawLayoutButton(rate, deckboy::core::i18n::format("SPEED {1}x", {speedText.str()}), "", pal.tile, pal.buttonBezel, fontSmall_);
+      layoutHit(rate, LayoutHitKind::Pro, side == 0 ? 40 : 42);
+      rate.x += rate.w + gap;
+      rate.w = inW - rate.w - gap;
+      drawLayoutButton(rate, player && !player->playerTapeMode() ? "KEEP PITCH" : "TAPE", "", pal.tile, pal.buttonBezel, fontSmall_);
+      layoutHit(rate, LayoutHitKind::Pro, side == 0 ? 41 : 43);
+      y += rowH + gap;
+      // The speed scale: 0.0001x .. 10x along a log rail, its marks above it.
+      SDL_Rect marks {inX, y, inW, textLineHeight(fontSmall_)};
+      {
+        const char* names[] = {"0", "0.01x", "1x", "10x"};
+        const double at[] = {0.0, 0.4, 0.8, 1.0};
+        for (int i = 0; i < 4; ++i) {
+          const int w = measuredTextWidth(fontSmall_, names[i]) + uiScaled(4);
+          const int x = std::clamp(marks.x + static_cast<int>(marks.w * at[i]) - w / 2, marks.x, marks.x + marks.w - w);
+          drawTextSafe(controlRenderer_, fontSmall_, {x, marks.y, w, marks.h}, names[i], i == 2 ? pal.fg : pal.fgSoft, false);
+        }
+      }
+      y += marks.h;
+      SDL_Rect speedRail {inX, y, inW, rowH};
+      drawUIPanel(speedRail, pal.tile, pal.deep, pal.mid);
+      SDL_Rect fill = speedRail;
+      fill.w = player ? static_cast<int>(fill.w * std::clamp((std::log10(player->playerSpeed()) + 4.0) / 5.0, 0.0, 1.0)) : 0;
+      Primitives::fillRect(controlRenderer_, fill, pal.light);
+      layoutHit(speedRail, LayoutHitKind::ProSlider, side == 0 ? 0 : 3);
+      y += rowH + gap;
+      if (side == 0) {
+        SDL_Rect output {inX, y, inW, rowH};
+        drawLayoutButton(output, "Preview audio output", "", pal.tile, pal.buttonBezel, fontSmall_);
+        layoutHit(output, LayoutHitKind::Pro, 39);
+        y += rowH;
+        drawCenteredTextSafe(controlRenderer_, fontSmall_, {output.x, y, output.w, rowH},
+            proPreviewAudioName_.empty() ? deckboy::core::i18n::translate("Choose a separate preview output") : proPreviewAudioName_, pal.fgSoft, false);
+      } else {
+        // SHOW / EDIT, as every layout but Classic has: EDIT brings the bottom
+        // bar back, and with it MENU (James 12-06).
+        drawLayoutModePair(SDL_Rect {inX, y, inW, rowH}, false);
+      }
+    }
+  }
+
+  // Fixed tally colours, the same in every theme: preview BLUE, program RED,
+  // TAKE GREEN (the approved board); labels keep their contrast by
+  // paletteInkOnFill and the label check.
+  static constexpr SDL_Color kProPreviewBlue {42, 98, 201, 255};
+  static constexpr SDL_Color kProProgramRed {196, 58, 67, 255};
+  static constexpr SDL_Color kProTakeGreen {47, 191, 79, 255};
+
+  int proSideWidth(int areaW) const {
+    return std::clamp(areaW * 22 / 100, std::min(uiScaled(260), areaW / 3), areaW / 3);
+  }
+
+  // The rows a side column draws under its picture (fades, SET IN/OUT on the
+  // preview side, GO TO IN/OUT, transport, SPEED, the scale, the rail, and the
+  // output or SHOW / EDIT), so the picture takes what is left.
+  int proSideRowsH(int rowH, int gap, int side) const {
+    const int rows = side == 0 ? 9 : 7;
+    return rows * (rowH + gap) + textLineHeight(fontSmall_) + gap * 2 + rowH;
+  }
+
+  // The clock row: a small label over a time three large lines tall, so the
+  // time left reads across a room (James 12-06: "far too small").
+  int proClockHeight() const {
+    return textLineHeight(fontSmall_) + (fontLarge_ ? textLineHeight(fontLarge_) : textLineHeight(fontSmall_) * 2) * 2;
+  }
+
+  // A clock: its small label, then the time filling the rest of the box.
+  // `big` scales the time up to the box's height (the time left, readable
+  // across a room); otherwise it is drawn at the base size.
+  void proDrawClock(const SDL_Rect& r, const char* label, const std::string& time, SDL_Color ink, bool big) {
+    // The label sits right over its time: at the right for the big one
+    // (whose time is right-aligned), at the left for the others.
+    const int labelW = measuredTextWidth(fontSmall_, deckboy::core::i18n::translate(label)) + uiScaled(10);
+    drawTextSafe(controlRenderer_, fontSmall_, {big ? r.x + r.w - labelW : r.x, r.y, labelW, textLineHeight(fontSmall_) + uiScaled(4)},
+                 label, ink);
+    SDL_Rect t {r.x + uiScaled(4), r.y + textLineHeight(fontSmall_), r.w - uiScaled(4), r.h - textLineHeight(fontSmall_)};
+    TTF_Font* font = fontLarge_ ? fontLarge_ : fontBase_;
+    if (!big || !font) {
+      drawTextSafe(controlRenderer_, fontBase_ ? fontBase_ : fontSmall_, t, time, ink, false);
+      return;
+    }
+    SDL_Surface* s = deckboy::render::shaping::renderText(font, time.c_str(), time.size(), ink);
+    if (!s) return;
+    if (SDL_Texture* tex = deckboyCreateTextureFromSurface(controlRenderer_, s)) {
+      SDL_SetTextureScaleMode(tex, SDL_SCALEMODE_LINEAR);
+      const float scale = std::min(static_cast<float>(t.h) / static_cast<float>(s->h),
+                                   static_cast<float>(t.w) / static_cast<float>(s->w));
+      const float w = s->w * scale, h = s->h * scale;
+      const SDL_FRect dst {t.x + t.w - w, t.y + (t.h - h) / 2.0f, w, h};
+      SDL_RenderTexture(controlRenderer_, tex, nullptr, &dst);
+      SDL_DestroyTexture(tex);
+    }
+    SDL_DestroySurface(s);
   }
   int rundownFollowedActive_ = -2;
   SDL_Rect rundownListRect_ {};
