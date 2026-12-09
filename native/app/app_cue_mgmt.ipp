@@ -1372,6 +1372,30 @@
       ? cue.outputTarget : -1;
   }
 
+  // Does this output show this playlist: its host, one of its layers, or
+  // (a recording or stream mirroring another output) that output's?
+  bool outputShowsDeck(int outputIndex, int deckIndex) const {
+    const int count = static_cast<int>(project_.outputs.size());
+    if (outputIndex < 0 || outputIndex >= count) return false;
+    const OutputTarget& out = project_.outputs[static_cast<std::size_t>(outputIndex)];
+    int shown = outputIndex;
+    if (normalizeOutputType(out.outputType) == "stream" && out.mirrorSourceOutputIndex >= 0 &&
+        out.mirrorSourceOutputIndex < count && out.mirrorSourceOutputIndex != outputIndex) {
+      shown = out.mirrorSourceOutputIndex;
+    }
+    for (const auto& entry : layeredDeckEntriesForOutput(shown)) {
+      if (entry.second == deckIndex) return true;
+    }
+    return false;
+  }
+
+  // A cue aimed at an output that does not show its playlist plays nowhere
+  // (James 12-09: its row says so, "OUT 2!").
+  bool cueOutputUnseen(const Cue& cue, int deckIndex) const {
+    const int o = effectiveCueOutput(cue);
+    return o >= 0 && !outputShowsDeck(o, deckIndex);
+  }
+
   std::string cueOutputLabel(const Cue& cue) const {
     const int o = effectiveCueOutput(cue);
     // James 12-06: "ALL" read as every screen; it is every output the cue's
@@ -1379,16 +1403,22 @@
     return o < 0 ? std::string("PLAYLIST'S") : outputLabel(o);
   }
 
-  // ALL, output 1, output 2, ... and round again.
+  // PLAYLIST'S, then each output that shows this playlist, and round again
+  // (James 12-09: only the outputs the playlist reaches are offered).
   void stepSelectedCueOutput(int direction) {
     const int count = static_cast<int>(project_.outputs.size());
+    const int deckIndex = project_.focusedDeckIndex;
     std::string said;
     bool changed = false;
     forEachFocusedSelectedCueMutable([&](Cue& cue, int) {
       if (!cueCanTargetOneOutput(cue)) return;
-      int next = effectiveCueOutput(cue) + direction;   // -1 .. count-1
-      if (next > count - 1) next = -1;
-      if (next < -1) next = count - 1;
+      int next = effectiveCueOutput(cue);   // -1 .. count-1
+      for (int tries = 0; tries <= count; ++tries) {
+        next += direction;
+        if (next > count - 1) next = -1;
+        if (next < -1) next = count - 1;
+        if (next < 0 || outputShowsDeck(next, deckIndex)) break;
+      }
       cue.outputTarget = next;
       said = cueOutputLabel(cue);
       changed = true;

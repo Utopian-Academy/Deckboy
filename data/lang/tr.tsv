@@ -6135,3 +6135,4 @@ Text {1}	Metin {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER İLE TUT.  /  YENİ SATIR BAŞLATIR
 PLAYLIST'S	ÇALMA LİSTESİNİN
 CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: ÇALMA LİSTESİNİN veya 1 ile {1} arası bir çıkış
+{1} does not show this playlist, so this cue plays nowhere	{1} bu çalma listesini göstermiyor, bu yüzden bu cue hiçbir yerde çalmaz

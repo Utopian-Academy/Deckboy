@@ -6160,3 +6160,4 @@ Text {1}	متن {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER: نگه‌داشتن.  /  شروع خط جدید
 PLAYLIST'S	مال فهرست پخش
 CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: مال فهرست پخش یا یک خروجی از 1 تا {1}
+{1} does not show this playlist, so this cue plays nowhere	{1} این فهرست پخش را نشان نمی‌دهد، پس این کیو هیچ‌جا نمی‌نوازد

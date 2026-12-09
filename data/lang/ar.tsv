@@ -6157,3 +6157,4 @@ Text {1}	نص {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER للاعتماد.  /  يبدأ سطرًا جديدًا
 CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: PLAYLIST'S أو خرج من 1 إلى {1}
 PLAYLIST'S	لقائمة التشغيل
+{1} does not show this playlist, so this cue plays nowhere	{1} لا يعرض قائمة التشغيل هذه، لذا لا يعزف هذا الكيو في أي مكان

@@ -36,6 +36,25 @@ from check_loop_seam import build_clip, send  # noqa: E402
 failures = 0
 
 
+def quick_actions():
+    """QuickAction names to the numbers QUICK takes, read from the enum."""
+    src = open(os.path.join(HERE, "..", "native", "core", "types.hpp"), encoding="utf-8").read()
+    body = src[src.index("enum class QuickAction"):]
+    body = body[body.index("{") + 1:body.index("};")]
+    body = re.sub(r"//[^\n]*", "", body)
+    body = re.sub(r"/\*.*?\*/", "", body, flags=re.S)
+    value, ids = -1, {}
+    for entry in [e.strip() for e in body.split(",") if e.strip()]:
+        if "=" in entry:
+            name, num = [x.strip() for x in entry.split("=", 1)]
+            value = int(num, 0)
+        else:
+            name = entry
+            value += 1
+        ids[name] = value
+    return ids
+
+
 def check(ok, name, detail=""):
     global failures
     print("  %-66s %s" % (name, "ok" if ok else "FAIL  %s" % (detail,)), flush=True)
@@ -236,6 +255,23 @@ def main():
               reply)
         send(port + 1, "SELECT 2")
         check("PLAYLIST'S" in send(port + 1, "CUEOUTPUT"), "and the red cue for its playlist's outputs", send(port + 1, "CUEOUTPUT"))
+
+        # 6. Only the outputs that show the playlist are offered (James 12-09):
+        # a second playlist on its own output 3; stepping the green cue's
+        # OUTPUT from Output 2 goes PLAYLIST'S, Output 1, Output 2, never 3.
+        ids = quick_actions()
+        for cmd in ("DECKADD", "OUTPUT ADD 2", "DECK 1"):
+            reply = send(port + 1, cmd)
+            check(reply.startswith("OK"), "set up: " + cmd, reply)
+        send(port + 1, "SELECT 3")
+        seen = []
+        for _ in range(4):
+            send(port + 1, "QUICK %d" % ids["CueOutputInc"])
+            seen.append(send(port + 1, "CUEOUTPUT").replace("OK CUEOUTPUT: output ", ""))
+        check(not any("Output 3" in x for x in seen) and any("PLAYLIST'S" in x for x in seen),
+              "stepping OUTPUT skips Output 3, which shows only playlist 2", seen)
+        reply = send(port + 1, "CUEOUTPUT 3")
+        check("plays nowhere" in reply, "CUEOUTPUT 3 says it does not show this playlist", reply)
     finally:
         desk.close()
 

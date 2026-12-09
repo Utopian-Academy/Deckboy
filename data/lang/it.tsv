@@ -6096,3 +6096,4 @@ Text {1}	Testo {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER PER TENERE.  /  INIZIA UNA NUOVA RIGA
 PLAYLIST'S	DELLA SCALETTA
 CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: DELLA SCALETTA o un'uscita da 1 a {1}
+{1} does not show this playlist, so this cue plays nowhere	{1} non mostra questa playlist, quindi questo cue non suona da nessuna parte

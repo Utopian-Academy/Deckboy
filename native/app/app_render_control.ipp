@@ -2586,6 +2586,7 @@
     // the output's own name being in the inspector; the name gives way. On
     // the top line it squeezed the kind icon out of a narrow playlist.
     const int rowOutput = cueCanTargetOneOutput(cue) ? effectiveCueOutput(cue) : -1;
+    const bool rowOutputUnseen = rowOutput >= 0 && cueOutputUnseen(cue, deckIndex);
     // A GROUP's tag is how many cues and how long (its top line is its mode).
     std::size_t groupCount = 0;
     if (cue.kind == CueKind::Group) groupCount = groupChildren(deck, index).size();
@@ -2603,7 +2604,7 @@
     const std::string rowOutputTag = !timelineTag.empty() ? timelineTag : cue.kind == CueKind::Group
       ? deckboy::core::i18n::format("{1} cues", {std::to_string(groupCount)}) +
           (groupLength > 0.0 ? "  " + formatSeconds(groupLength) : std::string())
-      : rowOutput >= 0 ? "OUT " + std::to_string(rowOutput + 1) : std::string();
+      : rowOutput >= 0 ? "OUT " + std::to_string(rowOutput + 1) + (rowOutputUnseen ? "!" : "") : std::string();
     const int rowOutputTagW = rowOutputTag.empty() ? 0 : measuredTextWidth(fontSmall_, rowOutputTag) + uiScaled(8);
     // Only the NAME's text gives way to the tag: the top line keeps nameW.
     const int nameTextW = std::max(uiScaled(40), nameW - rowOutputTagW);
@@ -2700,9 +2701,15 @@
 
       drawTextSafe(controlRenderer_, fontSmall_, nameRect, dc.ellipsizedName, ink, /*localise=*/false);
       if (rowOutputTagW > 0) {
-        drawTextSafe(controlRenderer_, fontSmall_,
-                     SDL_Rect {nameX + nameTextW + uiScaled(4), nameY, rowOutputTagW, nameRect.h},
-                     rowOutputTag, subInk, /*localise=*/false);
+        const SDL_Rect tagRect {nameX + nameTextW + uiScaled(4), nameY, rowOutputTagW, nameRect.h};
+        drawTextSafe(controlRenderer_, fontSmall_, tagRect, rowOutputTag,
+                     rowOutputUnseen && timelineTag.empty() && cue.kind != CueKind::Group ? pal.deleteBezel : subInk,
+                     /*localise=*/false);
+        if (rowOutputUnseen && timelineTag.empty() && pointInRect(mouseX_, mouseY_, tagRect)) {
+          drawHoverTip(deckboy::core::i18n::format("{1} does not show this playlist, so this cue plays nowhere",
+                                                   {outputLabel(rowOutput)}),
+                       tagRect.x + tagRect.w / 2, tagRect.y + tagRect.h, true);
+        }
       }
     }
 

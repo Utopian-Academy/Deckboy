@@ -6142,3 +6142,4 @@ Text {1}	Текст {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER ЗА ПРИЕМАНЕ.  /  ЗАПОЧВА НОВ РЕД
 CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: PLAYLIST'S или изход от 1 до {1}
 PLAYLIST'S	НА СПИСЪКА
+{1} does not show this playlist, so this cue plays nowhere	{1} не показва този плейлист, така че този cue не свири никъде

@@ -6143,3 +6143,4 @@ Text {1}	دەق {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER بۆ پەسەندکردن.  /  هێڵێکی نوێ دەست پێ دەکات
 CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: PLAYLIST'S یان دەرچوونێک لە 1 بۆ {1}
 PLAYLIST'S	هی لیستی لێدان
+{1} does not show this playlist, so this cue plays nowhere	{1} ئەم لیستی لێدانە پیشان نادات، بۆیە ئەم cue یە لە هیچ شوێنێک لێ نادات

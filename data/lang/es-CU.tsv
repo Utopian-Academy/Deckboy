@@ -6098,3 +6098,4 @@ Text {1}	Texto {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER CONSERVA.  /  EMPIEZA UNA LÍNEA NUEVA
 PLAYLIST'S	DE LA LISTA
 CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: DE LA LISTA o una salida del 1 al {1}
+{1} does not show this playlist, so this cue plays nowhere	{1} no muestra esta lista, así que este cue no toca en ningún lado

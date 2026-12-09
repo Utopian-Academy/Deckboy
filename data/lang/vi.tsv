@@ -6123,3 +6123,4 @@ Text {1}	Chữ {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER ĐỂ GIỮ.  /  BẮT ĐẦU DÒNG MỚI
 PLAYLIST'S	CỦA PLAYLIST
 CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: CỦA PLAYLIST hoặc một đầu ra từ 1 đến {1}
+{1} does not show this playlist, so this cue plays nowhere	{1} không hiện playlist này, nên cue này không phát ở đâu cả

@@ -389,6 +389,9 @@
         markProjectDirty();
       }
       remoteCommandDetail_ = "output " + cueOutputLabel(*cue);
+      if (cueOutputUnseen(*cue, project_.focusedDeckIndex)) {
+        remoteCommandDetail_ += " (it does not show this playlist, so this cue plays nowhere)";
+      }
       return;
     }
     // SEPARATOR [ABOVE|BELOW] <text> and WAIT [BEFORE|AFTER] <seconds>: a

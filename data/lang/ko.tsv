@@ -6145,3 +6145,4 @@ Text {1}	텍스트 {1}
 ENTER TO KEEP.  /  STARTS A NEW LINE	ENTER는 유지.  /  새 줄 시작
 PLAYLIST'S	재생 목록의
 CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: PLAYLIST'S 또는 1부터 {1}까지의 출력
+{1} does not show this playlist, so this cue plays nowhere	{1}이(가) 이 플레이리스트를 표시하지 않아 이 큐는 어디서도 재생되지 않음
