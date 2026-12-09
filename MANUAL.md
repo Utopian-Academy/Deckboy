@@ -162,6 +162,8 @@ choice is not final; the list remembers it, and a tab switches. It is always at
 | Sound | Prof. Video | an audio effect, a bend, and where the patch lives | the robot DJs, with Deft Funk |
 | Datamosh | Prof. Video | why a good mosh starts with a well-made source clip, DATAMOSH on a clip whose hard cuts land on the beat, the moshable copy | STAIRLIFT's music video, with Caroline Polkadot |
 | Reading the scopes | Prof. Video | an output on, the waveform, the vectorscope, false colour | The Signal Files: is the glow a craft? |
+| Two screens | Prof. Video | a cue for PLAYLIST'S on both outputs, a cue for Output 2 only, the encore taking both back, the red OUT 2! tag | a pop star's double life, with Hanna Montanya |
+| The glamour shot | Prof. Video | layer styles on a picture over another: a border, rounded corners, a drop shadow, an outer glow | the talk show, with Miss Piggles |
 | Out of the building | Prof. Video | the Devices page, and NDI where this computer has it | (a plain lesson) |
 | Motion: Bug Swat | Prof. Video | the game (see Motion) | a handheld, and bugs |
 | GO from anywhere | Dr. Pixel | a cue number, GOTO (Ctrl+G), a hotkey from TRIGGERS, where Companion, MIDI and OSC connect | the game show, with Donna Wheel |
@@ -171,6 +173,9 @@ choice is not final; the list remembers it, and a tab switches. It is always at
 | When it goes wrong | Dr. Pixel | BLACK and back, PANIC, and getting the show back | the cooking show, with Chef Bork |
 | Taking it on the road | Dr. Pixel | CHECK a show, fix what it finds, BUNDLE it with its media | (a plain lesson) |
 | Presets | Dr. Pixel | a DASH button that captures a look, a different look, one press to get it back | (a plain lesson) |
+| The heist | Dr. Pixel | four cues made into a group, played in SEQUENCE, as a MOSAIC and on a TIMELINE, then ungrouped | the museum, with Carmine Sandiago |
+| Roll the tape | Dr. Pixel | the Pro Player: preview and program, TAKE, the time left, GO TO 30, SPEED with KEEP PITCH, END ALL | the newsroom, with Max Headspace |
+| Count it aloud | Dr. Pixel | the spoken countdown: a voice, the SPOKEN chip, and the numbers said as a clip runs out | the castle, with the Countess |
 | The multiview | Dr. Pixel | MULTI, a window showing NEXT, a clock, a layout, tally | mystery on the starship Cathode, with Lt. Haila and Ensign Jinkley |
 
 Each lesson works like the basics: its own practice show (your show is saved

@@ -159,6 +159,7 @@
   // Say one number now. A new number cuts off the one before: "four" is
   // never late because "five" was still talking.
   bool saySpokenNumber(int n) {
+    ++spokenNumbersSaid_;
     refreshSpokenClips();
     if (!spokenClips_ || !spokenClips_->ready.load()) return false;
     const auto found = spokenClips_->clips.find(n);
@@ -257,8 +258,11 @@
   // TRY IT: "three, two, one" in the voice as set, on the device as set,
   // whether or not the countdown is on -- so the operator hears the choice.
   std::shared_ptr<SpokenClips> spokenTry_;
+  int spokenTriesMade_ = 0;     // TRY IT presses this session (its lesson waits for one)
+  int spokenNumbersSaid_ = 0;   // numbers said aloud this session (its lesson listens for one)
 
   void trySpokenVoice() {
+    ++spokenTriesMade_;
     auto clips = std::make_shared<SpokenClips>();
     spokenTry_ = clips;
     const deckboy::countdown::Settings settings = spokenSettings();

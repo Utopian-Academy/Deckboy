@@ -58,6 +58,11 @@
     // lesson left half-way in an older practice show starts again in a new
     // one. The Sound lesson's tone became the song in 2.
     int practiceVersion = 1;
+    // A desk layout the lesson runs in (the Pro Player's). The layout is
+    // this computer's setting, not the show's, so the lesson keeps the
+    // operator's and gives it back when it ends; setting it in the practice
+    // show left the whole desk in the lesson's layout afterwards.
+    const char* layout = nullptr;
     std::function<void()> setup;   // builds the practice show the first time
     std::vector<LessonStep> steps;
   };
@@ -210,6 +215,28 @@
     }
     return found;
   }
+
+  // A menu item by its label, while the menu is open (the lessons' "right-click: make group").
+  SDL_Rect lessonMenuItemRect(const char* name) const {
+    if (!contextMenuOpen_) return SDL_Rect {};
+    for (const auto& item : contextItems_) {
+      if (item.rect.w > 0 && trim(item.label) == name) return item.rect;
+    }
+    return SDL_Rect {};
+  }
+
+  // A control of a desk layout (the Pro Player's TAKE, its rows), by its hit.
+  SDL_Rect lessonLayoutHitRect(LayoutHitKind kind, int a, int b = -999999) const {
+    for (const auto& h : layoutHits_) {
+      if (h.kind == kind && h.a == a && (b == -999999 || h.b == b)) return h.rect;
+    }
+    return SDL_Rect {};
+  }
+
+  // The operator's desk layout, kept while a lesson runs in its own.
+  std::optional<std::string> lessonLayoutWas_;
+  // The operator's spoken countdown, kept while its lesson changes it.
+  std::optional<deckboy::countdown::Settings> lessonSpokenWas_;
 
   SDL_Rect lessonSettingRect(int action) const {
     if (!settingsOpen_) return SDL_Rect {};
@@ -798,6 +825,208 @@
         "g1 = mix(st, pg, planet) + atm*0.55;"
         "b1 = mix(st, pb, planet) + atm;"
         "mix(r1, 0.18, win), mix(g1, 0.18, win), mix(b1, 0.2, win)"},
+      {"cctv-lobby",
+        "wall = step(y, 0.7)*0.22;"
+        "fl = step(0.7, y)*(0.32 + 0.1*step(0.5, fract(x*8 + y*4)));"
+        "fr = step(0.37, x)*step(x, 0.63)*step(0.18, y)*step(y, 0.52);"
+        "pa = step(0.39, x)*step(x, 0.61)*step(0.2, y)*step(y, 0.5);"
+        "sm = pa*(1 - smoothstep(0.05, 0.06, length((x - 0.5)*1.78*0.9, y - 0.33)));"
+        "pi2 = (step(abs(x - 0.17), 0.03) + step(abs(x - 0.83), 0.03))*step(y, 0.7);"
+        "L = wall + fl + fr*0.5 - pa*0.3 + sm*0.35 + pi2*0.3;"
+        "sl = 0.86 + 0.14*step(0.5, fract(y*140));"
+        "rec = (1 - smoothstep(0.012, 0.016, length((x - 0.06)*1.78, y - 0.07)))*step(0.5, fract(t*0.8));"
+        "bar = step(0.68, x)*step(x, 0.96)*step(0.045, y)*step(y, 0.095);"
+        "tick = bar*step(0.5, fract(x*60 + floor(t)*0.37));"
+        "L2 = clamp(L*sl + noise(x*300, y*300 + t*40)*0.06 + bar*0.25 + tick*0.2, 0, 1);"
+        "mix(L2*0.72, 0.95, rec), mix(L2*0.9, 0.12, rec), mix(L2*0.74, 0.12, rec)"},
+      {"cctv-vault",
+        "d = length((x - 0.5)*1.78, y - 0.5);"
+        "door = 1 - smoothstep(0.32, 0.33, d);"
+        "rim = step(0.28, d)*door;"
+        "an = atan2(y - 0.5, (x - 0.5)*1.78);"
+        "bolts = step(0.29, d)*step(d, 0.31)*step(0.8, fract(an*8/(2*pi)));"
+        "sp = step(abs(fract(an*3/(2*pi) + t*0.02) - 0.5), 0.03)*step(0.05, d)*step(d, 0.2);"
+        "hub = 1 - smoothstep(0.05, 0.06, d);"
+        "L = 0.16 + door*0.25 + rim*0.25 + bolts*0.25 + sp*0.35 + hub*0.35;"
+        "sl = 0.86 + 0.14*step(0.5, fract(y*140));"
+        "rec = (1 - smoothstep(0.012, 0.016, length((x - 0.06)*1.78, y - 0.07)))*step(0.5, fract(t*0.8));"
+        "bar = step(0.68, x)*step(x, 0.96)*step(0.045, y)*step(y, 0.095);"
+        "tick = bar*step(0.5, fract(x*60 + floor(t)*0.37));"
+        "L2 = clamp(L*sl + noise(x*300, y*300 + t*40)*0.06 + bar*0.25 + tick*0.2, 0, 1);"
+        "mix(L2*0.72, 0.95, rec), mix(L2*0.9, 0.12, rec), mix(L2*0.74, 0.12, rec)"},
+      {"cctv-roof",
+        "sky = 0.14 + (1 - y)*0.12;"
+        "moon = 1 - smoothstep(0.05, 0.056, length((x - 0.8)*1.78, y - 0.2));"
+        "h = 0.48 + 0.16*step(0.5, fract(x*5)) + 0.08*step(0.5, fract(x*13 + 0.3));"
+        "b = step(h, y);"
+        "win = b*step(0.55, fract(x*40))*step(0.55, fract(y*30))*step(0.4, noise(floor(x*40), floor(y*30)));"
+        "rope = step(abs(x - 0.32 - (y - 0.1)*0.05), 0.003)*step(y, 0.6)*step(0.1, y);"
+        "L = sky + moon*0.6 - b*0.1 + win*0.3 + rope*0.4;"
+        "sl = 0.86 + 0.14*step(0.5, fract(y*140));"
+        "rec = (1 - smoothstep(0.012, 0.016, length((x - 0.06)*1.78, y - 0.07)))*step(0.5, fract(t*0.8));"
+        "bar = step(0.68, x)*step(x, 0.96)*step(0.045, y)*step(y, 0.095);"
+        "tick = bar*step(0.5, fract(x*60 + floor(t)*0.37));"
+        "L2 = clamp(L*sl + noise(x*300, y*300 + t*40)*0.06 + bar*0.25 + tick*0.2, 0, 1);"
+        "mix(L2*0.72, 0.95, rec), mix(L2*0.9, 0.12, rec), mix(L2*0.74, 0.12, rec)"},
+      {"cctv-van",
+        "road = step(0.62, y)*0.28;"
+        "lines = step(abs(y - 0.8), 0.006)*step(0.5, fract(x*6 - t*2))*0.5;"
+        "vx = 0.25 + fract(t*0.12)*1.2;"
+        "van = step(vx - 0.2, x)*step(x, vx)*step(0.46, y)*step(y, 0.72);"
+        "cab = step(vx, x)*step(x, vx + 0.07)*step(0.55, y)*step(y, 0.72);"
+        "wh = (1 - smoothstep(0.025, 0.03, length((x - vx + 0.16)*1.78, y - 0.73))) + (1 - smoothstep(0.025, 0.03, length((x - vx + 0.03)*1.78, y - 0.73)));"
+        "L = 0.1 + road + lines + van*0.5 + cab*0.42 - wh*0.3;"
+        "sl = 0.86 + 0.14*step(0.5, fract(y*140));"
+        "rec = (1 - smoothstep(0.012, 0.016, length((x - 0.06)*1.78, y - 0.07)))*step(0.5, fract(t*0.8));"
+        "bar = step(0.68, x)*step(x, 0.96)*step(0.045, y)*step(y, 0.095);"
+        "tick = bar*step(0.5, fract(x*60 + floor(t)*0.37));"
+        "L2 = clamp(L*sl + noise(x*300, y*300 + t*40)*0.06 + bar*0.25 + tick*0.2, 0, 1);"
+        "mix(L2*0.72, 0.95, rec), mix(L2*0.9, 0.12, rec), mix(L2*0.74, 0.12, rec)"},
+      {"concert",
+        "b1 = step(abs(x - 0.3 - 0.12*sin(t*1.3)), 0.02 + y*0.14)*(1 - y*0.8);"
+        "b2 = step(abs(x - 0.7 + 0.12*sin(t*1.1)), 0.02 + y*0.14)*(1 - y*0.8);"
+        "b3 = step(abs(x - 0.5 + 0.2*sin(t*0.7)), 0.015 + y*0.1)*(1 - y*0.8);"
+        "hair = 1 - smoothstep(0.075, 0.085, length((x - 0.5)*1.78, y - 0.5));"
+        "face = 1 - smoothstep(0.045, 0.052, length((x - 0.5)*1.78, y - 0.53));"
+        "body = step(abs(x - 0.5), 0.04 + (y - 0.58)*0.3)*step(0.58, y)*step(y, 0.8);"
+        "crowd = step(0.82 + 0.035*sin(x*60 + sin(t*4)*0.5) + 0.02*sin(x*23), y);"
+        "r1 = 0.06 + b1*0.85 + b2*0.25 + b3*0.6 + body*0.9;"
+        "g1 = 0.03 + b1*0.25 + b2*0.4 + b3*0.2 + body*0.2;"
+        "b4 = 0.12 + b1*0.6 + b2*0.95 + b3*0.8 + body*0.7;"
+        "r2 = mix(mix(r1, 1.0, hair), 0.95, face);"
+        "g2 = mix(mix(g1, 0.92, hair), 0.82, face);"
+        "b5 = mix(mix(b4, 0.45, hair), 0.72, face);"
+        "mix(r2, 0.02, crowd), mix(g2, 0.02, crowd), mix(b5, 0.05, crowd)"},
+      {"homework",
+        "ln = step(0.55, fract(y*16))*step(fract(y*16), 0.6);"
+        "mg = step(abs(x - 0.14), 0.003);"
+        "s1 = step(abs(y - 0.34 - 0.012*sin(x*90)), 0.004)*step(0.2, x)*step(x, 0.66);"
+        "s2 = step(abs(y - 0.47 - 0.012*sin(x*70 + 1)), 0.004)*step(0.2, x)*step(x, 0.52);"
+        "s3 = step(abs(y - 0.6 - 0.012*sin(x*110 + 2)), 0.004)*step(0.2, x)*step(x, 0.74);"
+        "ex = step(abs((x - 0.8) - (y - 0.3)), 0.006)*step(abs(x - 0.8), 0.04) + step(abs((x - 0.8) + (y - 0.3)), 0.006)*step(abs(x - 0.8), 0.04);"
+        "ink = clamp(s1 + s2 + s3, 0, 1);"
+        "r1 = 0.97 - ln*0.35;"
+        "g1 = 0.96 - ln*0.2;"
+        "b1 = 0.92 - ln*0.02;"
+        "r2 = mix(mix(r1, 0.9, mg), 0.15, ink);"
+        "g2 = mix(mix(g1, 0.25, mg), 0.2, ink);"
+        "b3 = mix(mix(b1, 0.25, mg), 0.55, ink);"
+        "mix(r2, 0.85, ex), mix(g2, 0.15, ex), mix(b3, 0.15, ex)"},
+      {"encore",
+        "b1 = step(abs(x - 0.25 - 0.15*sin(t*2.1)), 0.02 + y*0.16)*(1 - y*0.8);"
+        "b2 = step(abs(x - 0.75 + 0.15*sin(t*1.7)), 0.02 + y*0.16)*(1 - y*0.8);"
+        "cf = step(0.9, fract(x*37 + sin(y*23 + t*3)))*step(0.88, fract(y*29 - t*0.9));"
+        "hair = 1 - smoothstep(0.075, 0.085, length((x - 0.5)*1.78, y - 0.5));"
+        "face = 1 - smoothstep(0.045, 0.052, length((x - 0.5)*1.78, y - 0.53));"
+        "crowd = step(0.8 + 0.05*abs(sin(x*40 + t*6)), y);"
+        "r1 = 0.1 + b1*0.9 + b2*0.4 + cf*fract(x*7);"
+        "g1 = 0.05 + b1*0.4 + b2*0.7 + cf*fract(x*13);"
+        "b4 = 0.2 + b1*0.7 + b2*0.9 + cf*fract(x*17);"
+        "r2 = mix(mix(r1, 1.0, hair), 0.95, face);"
+        "g2 = mix(mix(g1, 0.92, hair), 0.82, face);"
+        "b5 = mix(mix(b4, 0.45, hair), 0.72, face);"
+        "mix(r2, 0.02, crowd), mix(g2, 0.02, crowd), mix(b5, 0.05, crowd)"},
+      {"interview",
+        "an = atan2(y - 0.45, (x - 0.5)*1.78) + t*0.4;"
+        "ls = step(0.5, fract(an*6/(2*pi)));"
+        "gl = step(0.93, fract(t*0.6))*step(abs(y - fract(t*2.3)), 0.04);"
+        "hd = 1 - smoothstep(0.15, 0.16, length((x - 0.5)*1.78*0.9, y - 0.45));"
+        "hr = hd*step(y, 0.37);"
+        "gs = hd*step(abs(y - 0.43), 0.022)*step(abs(x - 0.5), 0.085);"
+        "mo = hd*step(abs(y - 0.53), 0.008)*step(abs(x - 0.5), 0.045);"
+        "su = step(0.64, y)*step(abs(x - 0.5), 0.2 + (y - 0.64)*0.7);"
+        "sh = su*step(abs(x - 0.5), 0.03 - (y - 0.64)*0.0);"
+        "r1 = 0.08 + ls*0.12;"
+        "g1 = 0.35 + ls*0.35;"
+        "b1 = 0.55 + ls*0.35;"
+        "r2 = mix(mix(mix(mix(r1, 0.96, hd), 0.98, hr), 0.05, gs), 0.6, mo);"
+        "g2 = mix(mix(mix(mix(g1, 0.86, hd), 0.9, hr), 0.05, gs), 0.25, mo);"
+        "b2 = mix(mix(mix(mix(b1, 0.76, hd), 0.55, hr), 0.05, gs), 0.25, mo);"
+        "r3 = mix(mix(r2, 0.08, su), 0.95, sh);"
+        "g3 = mix(mix(g2, 0.08, su), 0.95, sh);"
+        "b3 = mix(mix(b2, 0.1, su), 0.95, sh);"
+        "clamp(r3 + gl*0.4, 0, 1), clamp(g3 + gl*0.4, 0, 1), clamp(b3 + gl*0.5, 0, 1)"},
+      {"weather",
+        "land = step(0.55, noise(x*3.2 + 7, y*3.2 + 3)*0.7 + noise(x*9, y*9)*0.3);"
+        "coast = step(0.52, noise(x*3.2 + 7, y*3.2 + 3)*0.7 + noise(x*9, y*9)*0.3)*(1 - land);"
+        "sun = 1 - smoothstep(0.06, 0.065, length((x - 0.3)*1.78, y - 0.35));"
+        "an = atan2(y - 0.35, (x - 0.3)*1.78);"
+        "ray = step(0.75, fract(an*12/(2*pi) + t*0.1))*step(0.08, length((x - 0.3)*1.78, y - 0.35))*step(length((x - 0.3)*1.78, y - 0.35), 0.12);"
+        "cl = (1 - smoothstep(0.05, 0.055, length((x - 0.68 - sin(t*0.3)*0.03)*1.78, y - 0.5))) + (1 - smoothstep(0.06, 0.065, length((x - 0.74 - sin(t*0.3)*0.03)*1.78, y - 0.47)));"
+        "r1 = mix(mix(0.15, 0.3, land), 0.85, coast);"
+        "g1 = mix(mix(0.35, 0.65, land), 0.8, coast);"
+        "b1 = mix(mix(0.75, 0.25, land), 0.55, coast);"
+        "s = clamp(sun + ray, 0, 1);"
+        "c = clamp(cl, 0, 1);"
+        "mix(mix(r1, 1.0, s), 0.96, c), mix(mix(g1, 0.85, s), 0.96, c), mix(mix(b1, 0.2, s), 0.98, c)"},
+      {"goodnight",
+        "st = step(0.985, noise(floor(x*160), floor(y*90)))*(0.6 + 0.4*sin(t*3 + x*50));"
+        "m1 = 1 - smoothstep(0.09, 0.095, length((x - 0.72)*1.78, y - 0.32));"
+        "m2 = 1 - smoothstep(0.09, 0.095, length((x - 0.75)*1.78, y - 0.29));"
+        "moon = m1*(1 - m2);"
+        "sky = 0.08 + y*0.12;"
+        "r1 = sky*0.5 + st;"
+        "g1 = sky*0.6 + st;"
+        "b1 = sky*1.6 + st;"
+        "mix(r1, 0.98, moon), mix(g1, 0.95, moon), mix(b1, 0.8, moon)"},
+      {"talkshow",
+        "sk = step(0.42 + 0.1*step(0.5, fract(x*7)) + 0.05*step(0.5, fract(x*17)), y)*step(y, 0.62);"
+        "wn = sk*step(0.6, fract(x*50))*step(0.6, fract(y*40))*0.6;"
+        "cu = step(0.62, y)*step(y, 0.66)*0.3;"
+        "couch = step(abs(x - 0.5), 0.3)*step(0.68, y)*step(y, 0.84);"
+        "arm = (step(abs(x - 0.2), 0.04) + step(abs(x - 0.8), 0.04))*step(0.62, y)*step(y, 0.84);"
+        "fl = step(0.84, y);"
+        "r1 = 0.32 + y*0.2 - sk*0.25 + wn;"
+        "g1 = 0.1 + y*0.05 - sk*0.08 + wn*0.9;"
+        "b1 = 0.45 + y*0.1 - sk*0.3 + wn*0.5;"
+        "c = clamp(couch + arm, 0, 1);"
+        "r2 = mix(r1, 0.75, c);"
+        "g2 = mix(g1, 0.12, c);"
+        "b2 = mix(b1, 0.2, c);"
+        "mix(r2, 0.2, fl), mix(g2, 0.12, fl), mix(b2, 0.14, fl)"},
+      {"portrait",
+        "bg = 0.55 + 0.45*sin((x + y)*6 + t);"
+        "hair = 1 - smoothstep(0.33, 0.34, length((x - 0.5)*1.78*0.85, y - 0.48));"
+        "face = 1 - smoothstep(0.24, 0.25, length((x - 0.5)*1.78*0.95, y - 0.52));"
+        "sn = 1 - smoothstep(0.07, 0.075, length((x - 0.5)*1.78*0.8, y - 0.58));"
+        "nos = (1 - smoothstep(0.012, 0.016, length((x - 0.48)*1.78, y - 0.58))) + (1 - smoothstep(0.012, 0.016, length((x - 0.52)*1.78, y - 0.58)));"
+        "ey = (1 - smoothstep(0.018, 0.022, length((x - 0.43)*1.78, y - 0.45))) + (1 - smoothstep(0.018, 0.022, length((x - 0.57)*1.78, y - 0.45)));"
+        "lip = step(abs(y - 0.68), 0.012)*step(abs(x - 0.5), 0.05);"
+        "pe = step(0.78, y)*step(y, 0.8)*step(0.5, fract(x*30))*step(abs(x - 0.5), 0.15);"
+        "r1 = mix(mix(0.85*bg, 0.98, hair), 1.0, face);"
+        "g1 = mix(mix(0.7*bg, 0.86, hair), 0.68, face);"
+        "b1 = mix(mix(0.9*bg, 0.45, hair), 0.75, face);"
+        "r2 = mix(mix(mix(r1, 0.95, sn), 0.4, nos), 0.1, ey);"
+        "g2 = mix(mix(mix(g1, 0.55, sn), 0.15, nos), 0.1, ey);"
+        "b2 = mix(mix(mix(b1, 0.65, sn), 0.2, nos), 0.15, ey);"
+        "r3 = mix(mix(r2, 0.85, lip), 0.98, pe);"
+        "g3 = mix(mix(g2, 0.1, lip), 0.96, pe);"
+        "b3 = mix(mix(b2, 0.3, lip), 0.9, pe);"
+        "r3, g3, b3"},
+      {"drawbridge",
+        "sky = 0.05 + (1 - y)*0.08;"
+        "moon = 1 - smoothstep(0.07, 0.075, length((x - 0.62)*1.78, y - 0.14));"
+        "wall = step(0.42, y)*step(abs(x - 0.5), 0.3)*step(y, 0.8);"
+        "cren = step(0.36, y)*step(y, 0.42)*step(abs(x - 0.5), 0.3)*step(0.5, fract(x*20));"
+        "tw = (step(abs(x - 0.2), 0.07) + step(abs(x - 0.8), 0.07))*step(0.26, y)*step(y, 0.8);"
+        "roof = (step(abs(x - 0.2), 0.08*(y - 0.14)/0.12)*step(0.14, y)*step(y, 0.26)) + (step(abs(x - 0.8), 0.08*(y - 0.14)/0.12)*step(0.14, y)*step(y, 0.26));"
+        "op = clamp(t/18, 0, 1);"
+        "gate = step(abs(x - 0.5), 0.07)*step(0.55, y)*step(y, 0.8);"
+        "bridge = step(abs(x - 0.5), 0.07)*step(0.8 - (1 - op)*0.25, y)*step(y, 0.8 + op*0.12);"
+        "moat = step(0.8, y);"
+        "bat = (1 - smoothstep(0.008, 0.012, length((x - fract(t*0.07))*1.78, y - 0.18 - 0.02*sin(t*9)))) + (1 - smoothstep(0.008, 0.012, length((x - fract(t*0.05 + 0.4))*1.78, y - 0.12 - 0.02*sin(t*8))));"
+        "win = (step(abs(x - 0.2), 0.012) + step(abs(x - 0.8), 0.012))*step(abs(y - 0.4), 0.025);"
+        "s = clamp(wall + cren + tw + roof, 0, 1);"
+        "r1 = mix(mix(sky*0.6, 0.95, moon), 0.18, s);"
+        "g1 = mix(mix(sky*0.6, 0.92, moon), 0.15, s);"
+        "b1 = mix(mix(sky*1.8, 0.75, moon), 0.22, s);"
+        "r2 = mix(mix(mix(r1, 0.05, gate), 0.45, bridge), 0.05, moat*(1 - bridge));"
+        "g2 = mix(mix(mix(g1, 0.04, gate), 0.3, bridge), 0.1, moat*(1 - bridge));"
+        "b2 = mix(mix(mix(b1, 0.06, gate), 0.15, bridge), 0.25, moat*(1 - bridge));"
+        "r3 = mix(mix(r2, 0.02, clamp(bat, 0, 1)), 1.0, win);"
+        "g3 = mix(mix(g2, 0.02, clamp(bat, 0, 1)), 0.8, win);"
+        "b3 = mix(mix(b2, 0.03, clamp(bat, 0, 1)), 0.3, win);"
+        "r3, g3, b3"},
     };
     for (const Pic& p : kPics) {
       if (id == p.id) return p.expr;
@@ -1340,6 +1569,121 @@
          ".UUUUUUUUAAUUUU.",
          ".UUUUUUUUUUUUUU.",
          ".UUUUUUUUUUUUUU."},
+        7, {4, 5, 10, 11, -1, -1}, 10, {6, 7, 8, 9}},
+      {"CARMINE SANDIAGO",
+        {
+         "................",
+         "...RRRRRRRRRR...",
+         "...RRRRRRRRRR...",
+         "..RKKKKKKKKKKR..",
+         "RRRRRRRRRRRRRRRR",
+         "...HHSSSSSSHH...",
+         "..HHSSSSSSSSHH..",
+         "..HSWESSSSWESH..",
+         "..HSSSSSSSSSSH..",
+         "..HSSSSDDSSSSH..",
+         "..HHSSSSSSSSHH..",
+         "..HHSSRRRRSSHH..",
+         "..HHHSSSSSSHHH..",
+         "...HHHSSSSHHH...",
+         "....RRSSSSRR....",
+         "...RRRRSSRRRR...",
+         "..RRRRRRRRRRRR..",
+         ".RRRRRRRRRRRRRR.",
+         ".RRRRKRRRRKRRRR.",
+         ".RRRRRRRRRRRRRR."},
+        7, {4, 5, 10, 11, -1, -1}, 11, {6, 7, 8, 9}},
+      {"HANNA MONTANYA",
+        {
+         "...YYYYYYYYYY...",
+         "..YYYYYYYYYYYY..",
+         ".YYYYYYYYYYYYYY.",
+         ".YYYYYYYYYSSYYY.",
+         "YYYYYSSSSSSSSYYY",
+         "YYYSSSSSSSSSSSYY",
+         "YYSSHHSSSSHHSSYY",
+         "YYSSWESSSSWESSYY",
+         "YYSSSSSSSSSSSSYY",
+         "YYSSSSSDDSSSSSYY",
+         "YYSSSSSSSSSSSSYY",
+         "YYSSSSBBBBSSSSYY",
+         "YYYSSSSSSSSSSYYY",
+         "YYYYSSSSSSSSYYYY",
+         "YYYYYYSSSSYYYYYY",
+         "YYYUUUSSSSUUUYYY",
+         "YYUUUUUYYUUUUUYY",
+         ".UUUUUUYYUUUUUU.",
+         ".UUUUUUUUUUUUUU.",
+         ".UUUUUUUUUUUUUU."},
+        7, {4, 5, 10, 11, -1, -1}, 11, {6, 7, 8, 9}},
+      {"MAX HEADSPACE",
+        {
+         "................",
+         "...YYYYYYYYYY...",
+         "..YYYYYYYYYYYY..",
+         "..YYYYYYYYYYYY..",
+         "..YSSSSSSSSSSY..",
+         "..SSSSSSSSSSSS..",
+         "..SGGGGSSGGGGS..",
+         "..SGGGGGGGGGGS..",
+         "..SSSSSSSSSSSS..",
+         "..SSSSSDDSSSSS..",
+         "..SSSSSSSSSSSS..",
+         "..SSMAAAAAAMSS..",
+         "..SSSMMMMMMSSS..",
+         "...SSSSSSSSSS...",
+         "....SSSSSSSS....",
+         "..KKKKCCCCKKKK..",
+         ".KKKKKCCCCKKKKK.",
+         "KKKKKKCRRCKKKKKK",
+         "KKKKKKCRRCKKKKKK",
+         "KKKKKKKKKKKKKKKK"},
+        7, {4, 5, 10, 11, -1, -1}, 12, {6, 7, 8, 9}},
+      {"MISS PIGGLES",
+        {
+         "...YYYYYYYYYY...",
+         "..YYYYYYYYYYYY..",
+         ".YYYYYYYYYYYYYY.",
+         ".YYYBBBBBBBBYYY.",
+         "YYBBBBBBBBBBBBYY",
+         "YYBHHBBBBBBHHBYY",
+         "YYBWEBBBBBBWEBYY",
+         "YYBBBBBBBBBBBBYY",
+         "YYBBBBDDDDBBBBYY",
+         "YYBBBBDKKDBBBBYY",
+         "YYBBBBDDDDBBBBYY",
+         "YYBBBBBBBBBBBBYY",
+         "YYBBBBRRRRBBBBYY",
+         ".YYBBBBBBBBBBYY.",
+         "..YYBBBBBBBBYY..",
+         "...AAAAAAAAAA...",
+         "..UUUUUUUUUUUU..",
+         ".UUUUUUUUUUUUUU.",
+         ".UUUUUUUUUUUUUU.",
+         ".UUUUUUUUUUUUUU."},
+        6, {3, 4, 11, 12, -1, -1}, 12, {6, 7, 8, 9}},
+      {"THE COUNTESS",
+        {
+         "................",
+         "...HHHHHHHHHH...",
+         "..HHHHHHHHHHHH..",
+         "..HHHHHSSHHHHH..",
+         "..HHHSSSSSSHHH..",
+         "..HHSSSSSSSSHH..",
+         "..HSHHSSSSHHSH..",
+         "..HSWESSSSWESH..",
+         "..HSSSSDDSSSSH..",
+         "..HSSSSSSSSSSH..",
+         "..HSSSRRRRSSSH..",
+         "..HSSSSSSSSSSH..",
+         "...SSSSSSSSSS...",
+         "....SSSSSSSS....",
+         "RRK...SSSS...KRR",
+         "RRKK..SSSS..KKRR",
+         "RRKKKKCCCCKKKKRR",
+         "RRKKKKCYYCKKKKRR",
+         "RKKKKKKKKKKKKKKR",
+         "KKKKKKKKKKKKKKKK"},
         7, {4, 5, 10, 11, -1, -1}, 10, {6, 7, 8, 9}},
     };
     if (!name) return nullptr;
@@ -3315,6 +3659,520 @@
       };
       lessons_.push_back(std::move(l));
     }
+    // ── Dr. Pixel: Group cues (the heist, with Carmine Sandiago) ─────────
+    // James 2026-12-09: five lessons for 0.99.432's features, new guests.
+    // Carmine is Dr. Pixel's alter ego ("it could be. Joke?"): never on the
+    // card at the same moment, and the last card all but says so.
+    {
+      LessonDef l;
+      l.id = "groups";
+      l.videoTrack = false;
+      l.title = "The heist";
+      l.about = "Group cues: four cameras in one row, in order, all at once, or on a timeline.";
+      l.show = "The museum, with Carmine Sandiago";
+      static const char* const kCams[] = {"Lobby camera", "Vault camera", "Roof camera", "Getaway van"};
+      static const char* const kCamPics[] = {"cctv-lobby", "cctv-vault", "cctv-roof", "cctv-van"};
+      l.setup = [this] {
+        for (int i = 0; i < 4; ++i) {
+          lessonAddCodeCue(kCams[i], lessonPictureExpr(kCamPics[i]));
+          Deck& deck = focusedDeckMutable();
+          if (!deck.cues.empty()) deck.cues.back().stillDurationSeconds = 3.0;
+        }
+        selectCueInDeck(project_.focusedDeckIndex, 0, false, false);
+        markProjectDirty();
+      };
+      auto isGroup = [](const Cue& c) { return c.kind == CueKind::Group; };
+      auto isLobby = [](const Cue& c) { return c.name == "Lobby camera"; };
+      auto isVan = [](const Cue& c) { return c.name == "Getaway van"; };
+      // The group cue's mode, or "" while there is none.
+      auto groupMode = [this, isGroup]() -> std::string {
+        int d = -1;
+        const int g = lessonFindCue(isGroup, &d);
+        return g < 0 ? std::string() : project_.decks[static_cast<std::size_t>(d)].cues[static_cast<std::size_t>(g)].groupMode;
+      };
+      auto selectGroup = [this, isGroup] {
+        int d = -1;
+        const int g = lessonFindCue(isGroup, &d);
+        if (g < 0) return -1;
+        project_.focusedDeckIndex = d;
+        selectCueInDeck(d, g, false, false);
+        return g;
+      };
+      // The group is on the air: one of its cues on the playlist's engine
+      // (SEQUENCE puts the child there, not the group), or its layers.
+      auto groupLive = [this, isGroup] {
+        int d = -1;
+        const int g = lessonFindCue(isGroup, &d);
+        if (g < 0 || d >= static_cast<int>(deckRuntimes_.size())) return false;
+        const Deck& deck = project_.decks[static_cast<std::size_t>(d)];
+        const std::string& id = deck.cues[static_cast<std::size_t>(g)].id;
+        if (deckRuntimes_[static_cast<std::size_t>(d)].groupLiveId == id) return true;
+        const int a = deck.activeIndex;
+        return a >= 0 && a < static_cast<int>(deck.cues.size()) &&
+               (a == g || deck.cues[static_cast<std::size_t>(a)].groupId == id);
+      };
+      // The group's row until it is selected, then what the step wants.
+      auto groupSelectedOr = [this, isGroup](const SDL_Rect& then) {
+        int d = -1;
+        const int g = lessonFindCue(isGroup, &d);
+        if (g < 0) return SDL_Rect {};
+        if (project_.focusedDeckIndex != d || project_.decks[static_cast<std::size_t>(d)].selectedIndex != g) return lessonCueRowRect(d, g);
+        return then;
+      };
+      l.steps = {
+        {"THE CAPER", nullptr,
+         "Midnight at the museum, skapi. Four cameras, one thief, and you on the buttons. Press START.",
+         "A GROUP folds several cues into one row that one GO plays. Shows use them for anything that must happen together, every time, with no fumbled clicks.",
+         "CARMINE SANDIAGO", "Four cameras and one operator. Darling, I've robbed the Louvre with worse odds.", none, nullptr, noTarget, nullptr},
+        {"GATHER THE CREW", nullptr,
+         "Click Lobby, Shift+click Getaway van: all four lit. Right-click one of them: make group.",
+         "Shift+click selects a run of cues; Ctrl+click picks them one by one. The group keeps its cues indented under it, so the order stays readable.",
+         "CARMINE SANDIAGO", "Everyone in the van. Nobody talks. Nobody counts the paintings.",
+         [this, isGroup] { return lessonCountCues(isGroup) > 0; },
+         [this, isLobby, isVan] {
+           int d = -1;
+           const int a = lessonFindCue(isLobby, &d);
+           const int b = lessonFindCue(isVan);
+           if (a < 0 || b < 0) return;
+           project_.focusedDeckIndex = d;
+           selectCueInDeck(d, a, false, false);
+           selectCueInDeck(d, b, true, false);
+           makeGroupFromSelection(d);
+         },
+         [this, isLobby, isVan] {
+           if (const SDL_Rect r = lessonMenuItemRect("make group"); r.w > 0) return r;
+           int d = -1;
+           const int a = lessonFindCue(isLobby, &d);
+           const int b = lessonFindCue(isVan);
+           if (a < 0 || b < 0) return SDL_Rect {};
+           const Deck& deck = project_.decks[static_cast<std::size_t>(d)];
+           if (deck.selectedIndices.size() >= 4) return lessonCueRowRect(d, a);   // right-click it
+           return lessonCueRowRect(d, deck.selectedIndex == a ? b : a);
+         }, nullptr},
+        {"IN ORDER", "ENTER",
+         "The group is selected. TAKE it, then keep your hands in your lap.",
+         "SEQUENCE plays the cues one after another; each starts when the one before ends. It is a playlist inside a row, and the main list waits until the whole group is done.",
+         "CARMINE SANDIAGO", "Lobby. Vault. Roof. Gone before the guard finishes his sandwich.",
+         [groupLive] { return groupLive(); },
+         [this, isGroup] { lessonTake(isGroup); },
+         [this, isGroup] { return lessonTakeTarget(isGroup); }, nullptr},
+        {"ALL AT ONCE", "ENTER",
+         "GROUP section in the inspector: click the mode until it says MOSAIC. TAKE the group again.",
+         "MOSAIC puts every cue on screen at once, in a grid, like a gallery of camera feeds. LAYERS stacks them on top of each other instead; the first cue is on top.",
+         "CARMINE SANDIAGO", "Now I see every guard. Not one of them sees me. Professional courtesy.",
+         [this, groupLive, groupMode] { return groupMode() == "mosaic" && groupLive() && takesMade_ > lessonCount_; },
+         [this, isGroup, selectGroup] {
+           int d = -1;
+           const int g = lessonFindCue(isGroup, &d);
+           if (g < 0) return;
+           setGroupMode(d, g, "mosaic");
+           if (selectGroup() >= 0) jumpSelectedCue();
+         },
+         [this, groupMode, groupSelectedOr] {
+           return groupSelectedOr(groupMode() != "mosaic" ? lessonQuickRect(QuickAction::CueGroupModeCycle) : tutorialButtonRect("TAKE"));
+         },
+         [this] {
+           lessonCount_ = takesMade_;
+           openInspectorSection(QuickAction::CueSectionGroupToggle);
+         }},
+        {"THE TIMING", "ENTER",
+         "Mode: TIMELINE. Drag the Getaway van's bar two seconds to the right. TAKE.",
+         "TIMELINE starts each cue at its own time after the GO, and they may overlap. It is how you build a sting: the bang, then the logo, then the music, from one press.",
+         "CARMINE SANDIAGO", "The van is never early. The van is never late. The van is a professional.",
+         [this, isVan, groupMode, groupLive] {
+           int d = -1;
+           const int v = lessonFindCue(isVan, &d);
+           return groupMode() == "timeline" && v >= 0 &&
+                  project_.decks[static_cast<std::size_t>(d)].cues[static_cast<std::size_t>(v)].groupStartSeconds >= 1.0 &&
+                  groupLive() && takesMade_ > lessonCount_;
+         },
+         [this, isGroup, isVan, selectGroup] {
+           int d = -1;
+           const int g = lessonFindCue(isGroup, &d);
+           const int v = lessonFindCue(isVan);
+           if (g < 0 || v < 0) return;
+           setGroupMode(d, g, "timeline");
+           project_.decks[static_cast<std::size_t>(d)].cues[static_cast<std::size_t>(v)].groupStartSeconds = 2.0;
+           markProjectDirty();
+           if (selectGroup() >= 0) jumpSelectedCue();
+         },
+         [this, isVan, groupMode, groupSelectedOr] {
+           if (groupMode() != "timeline") return groupSelectedOr(lessonQuickRect(QuickAction::CueGroupModeCycle));
+           int d = -1;
+           const int v = lessonFindCue(isVan, &d);
+           if (v >= 0 && project_.decks[static_cast<std::size_t>(d)].cues[static_cast<std::size_t>(v)].groupStartSeconds < 1.0) {
+             const SDL_Rect bar = lessonQuickRect(QuickAction::CueGroupTimelineBar, v);
+             if (bar.w > 0) return bar;
+           }
+           return groupSelectedOr(tutorialButtonRect("TAKE"));
+         },
+         [this] {
+           lessonCount_ = takesMade_;
+           openInspectorSection(QuickAction::CueSectionGroupToggle);
+         }},
+        {"CLEAN GETAWAY", nullptr,
+         "Right-click the group: ungroup, and the cues walk out as if nothing happened. Me? I was right here the whole time, skapi.",
+         "MULTI-OUT, the last mode, sends each cue to its own output at once, for video walls and side screens. Dr. Pixel, where exactly were you during the heist?",
+         "CARMINE SANDIAGO", "Obviously.", none, nullptr,
+         [this, isGroup] {
+           if (const SDL_Rect r = lessonMenuItemRect("ungroup"); r.w > 0) return r;
+           int d = -1;
+           const int g = lessonFindCue(isGroup, &d);
+           return g < 0 ? SDL_Rect {} : lessonCueRowRect(d, g);
+         }, nullptr},
+      };
+      lessons_.push_back(std::move(l));
+    }
+
+    // ── Prof. Video: One output per cue (two screens, Hanna Montanya) ────
+    // The desk's PROGRAM monitor shows the output chosen in Video Outputs,
+    // drawn even while that output is off, so the lesson switches it to
+    // Output 2 when Output 2 is the point; no window opens on the desk.
+    {
+      LessonDef l;
+      l.id = "outputs";
+      l.videoTrack = true;
+      l.title = "Two screens";
+      l.about = "One output per cue: a cue for one screen while the other keeps what it had.";
+      l.show = "The double life, with Hanna Montanya";
+      l.setup = [this] {
+        lessonAddCodeCue("The concert", lessonPictureExpr("concert"));
+        lessonAddCodeCue("Algebra homework", lessonPictureExpr("homework"));
+        lessonAddCodeCue("The encore", lessonPictureExpr("encore"));
+        const int d = project_.focusedDeckIndex;
+        while (project_.outputs.size() < 2) addOutput(d);
+        project_.outputs[0].name = "Arena screen";
+        project_.outputs[1].name = "School hall";
+        project_.focusedOutputIndex = 0;
+        selectCueInDeck(d, 0, false, false);
+        markProjectDirty();
+      };
+      auto isConcert = [](const Cue& c) { return c.name == "The concert"; };
+      auto isHomework = [](const Cue& c) { return c.name == "Algebra homework"; };
+      auto isEncore = [](const Cue& c) { return c.name == "The encore"; };
+      // The homework is on the air in Output 2's lane.
+      auto homeworkOnTwo = [this, isHomework] {
+        int d = -1;
+        const int h = lessonFindCue(isHomework, &d);
+        if (h < 0) return false;
+        const DeckRuntime::Lane* lane = laneFor(d, 1);
+        return lane && laneCueIndexNow(project_.decks[static_cast<std::size_t>(d)], *lane) == h;
+      };
+      l.steps = {
+        {"SHOWTIME", nullptr,
+         "A pop star with a secret, skapi: two screens, two lives, one very nervous operator. Press START.",
+         "Output 1 is the arena screen; Output 2 is the school hall's. One playlist feeds both, which is normal, until somebody's double life is at stake.",
+         "HANNA MONTANYA", "Rule one: the arena never sees my homework. Rule two: see rule one.", none, nullptr, noTarget, nullptr},
+        {"BOTH SCREENS", "ENTER",
+         "TAKE 'The concert'. Both screens light up. Watch the school hall panic.",
+         "A cue plays on every output its playlist feeds; its OUTPUT section says PLAYLIST'S. That is the default, and the safe one: nothing gets left behind on a forgotten screen.",
+         "HANNA MONTANYA", "Both screens?! That is the entire secret, live, in the school hall. Cool cool cool.",
+         [this, isConcert] { return lessonCueLive(isConcert); },
+         [this, isConcert] { lessonTake(isConcert); },
+         [this, isConcert] { return lessonTakeTarget(isConcert); },
+         [this] { project_.focusedOutputIndex = 0; }},
+        {"JUST ONE", "ENTER",
+         "The monitor shows Output 2, the school hall, now. Select 'Algebra homework'. OUTPUT section: click until it says Output 2. TAKE it.",
+         "Only Output 2 changes; Output 1 keeps the concert. Each output has a lane of its own, so a confidence monitor or a side screen can run its own cue without touching the main picture.",
+         "HANNA MONTANYA", "The arena gets the star. The school gets long division. Balance.",
+         [homeworkOnTwo] { return homeworkOnTwo(); },
+         [this, isHomework] {
+           int d = -1;
+           const int h = lessonFindCue(isHomework, &d);
+           if (h < 0) return;
+           project_.decks[static_cast<std::size_t>(d)].cues[static_cast<std::size_t>(h)].outputTarget = 1;
+           markProjectDirty();
+           lessonTake(isHomework);
+         },
+         [this, isHomework] {
+           int d = -1;
+           const int h = lessonFindCue(isHomework, &d);
+           if (h < 0) return SDL_Rect {};
+           const Deck& deck = project_.decks[static_cast<std::size_t>(d)];
+           if (project_.focusedDeckIndex != d || deck.selectedIndex != h) return lessonCueRowRect(d, h);
+           if (deck.cues[static_cast<std::size_t>(h)].outputTarget != 1) return lessonQuickRect(QuickAction::CueOutputInc);
+           return tutorialButtonRect("TAKE");
+         },
+         [this] {
+           project_.focusedOutputIndex = 1;
+           openInspectorSection(QuickAction::CueSectionOutputToggle);
+         }},
+        {"THE ENCORE", "ENTER",
+         "TAKE 'The encore'. It's for PLAYLIST'S, so both screens come home.",
+         "A PLAYLIST'S cue ends whatever any one output had. Think of it as the reset button you can program: the next big moment takes every screen back.",
+         "HANNA MONTANYA", "Secret's out. Might as well sing the bridge.",
+         [this, isEncore, homeworkOnTwo] { return lessonCueLive(isEncore) && !homeworkOnTwo(); },
+         [this, isEncore] { lessonTake(isEncore); },
+         [this, isEncore] { return lessonTakeTarget(isEncore); },
+         [this] { project_.focusedOutputIndex = 1; }},
+        {"A RED TAG", nullptr,
+         "OUTPUT only offers the outputs that show this playlist. A red OUT 2! means that output stopped showing it, and your cue is singing to an empty room.",
+         "Routing changes after cues are written; the tag catches it before the show does. Hover it and it tells you which output and why.",
+         "HANNA MONTANYA", "A screen that shows nothing keeps a secret very well. Too well. Fix it.", none, nullptr, noTarget, nullptr},
+        {"THAT'S A WRAP", nullptr,
+         "Both screens, one screen, both again. You just ran a two-screen show, skapi.",
+         "Each output keeps what it had until a cue for it, or for PLAYLIST'S, arrives. Nothing changes by accident; that is the whole point.",
+         "HANNA MONTANYA", "The best of both outputs. Somebody print the shirt.", none, nullptr, noTarget, nullptr},
+      };
+      lessons_.push_back(std::move(l));
+    }
+
+    // ── Dr. Pixel: The Pro Player (roll the tape, with Max Headspace) ────
+    // The practice show is in the Pro Player layout; the operator's own
+    // show (and its layout) comes back when the lesson ends.
+    {
+      LessonDef l;
+      l.id = "proplayer";
+      l.videoTrack = false;
+      l.title = "Roll the tape";
+      l.about = "The Pro Player: preview and program, TAKE, the time left, GO TO 30 and speed.";
+      l.show = "The newsroom, with Max Headspace";
+      l.layout = "pro-player";
+      l.setup = [this] {
+        lessonAddCodeCue("The interview", lessonPictureExpr("interview"));
+        lessonAddCodeCue("The weather", lessonPictureExpr("weather"));
+        lessonAddCodeCue("The goodnight", lessonPictureExpr("goodnight"));
+        Deck& deck = focusedDeckMutable();
+        const double lengths[] = {180.0, 30.0, 20.0};
+        for (std::size_t i = 0; i < deck.cues.size() && i < 3; ++i) deck.cues[i].stillDurationSeconds = lengths[i];
+        selectCueInDeck(project_.focusedDeckIndex, 1, false, false);
+        markProjectDirty();
+      };
+      auto isInterview = [](const Cue& c) { return c.name == "The interview"; };
+      auto programNow = [this]() -> MediaEngine* { return activeCuePtr() ? focusedMediaEngine() : nullptr; };
+      l.steps = {
+        {"ON AIR IN SIXTY", nullptr,
+         "A newsroom, skapi: three clips to roll on time, and a host who lives inside one of them. Press START.",
+         "The Pro Player is a playback operator's desk: the running order on top, PREVIEW on the left, PROGRAM on the right. Broadcast desks have been laid out like this for decades, for a reason.",
+         "MAX HEADSPACE", "S-s-sixty seconds to air. I was b-b-born ready. Twice. On VHS.", none, nullptr, noTarget, nullptr},
+        {"LINE IT UP", nullptr,
+         "Click the interview's number in the list. Blue. Not on air. Breathe.",
+         "Blue is PREVIEW: what is next, checked privately. Red is PROGRAM: what the audience sees right now. Preview it, then take it; never the other way round.",
+         "MAX HEADSPACE", "I-I-I'm in PREVIEW. Blue is m-m-my colour. Everything is m-my colour.",
+         [this, isInterview] {
+           int d = -1;
+           const int i = lessonFindCue(isInterview, &d);
+           return i >= 0 && project_.decks[static_cast<std::size_t>(d)].selectedIndex == i;
+         },
+         [this, isInterview] {
+           int d = -1;
+           const int i = lessonFindCue(isInterview, &d);
+           if (i >= 0) selectCueInDeck(d, i, false, false);
+         },
+         [this, isInterview] {
+           int d = -1;
+           const int i = lessonFindCue(isInterview, &d);
+           return i < 0 ? SDL_Rect {} : lessonLayoutHitRect(LayoutHitKind::Row, d, i);
+         }, nullptr},
+        {"ROLL IT", "ENTER",
+         "Press TAKE, or Enter. The interview goes red.",
+         "LEFT, the big red number, is the time left on air: the one number a director asks for. PLAYED is how long it has run. Call the out before LEFT hits zero, not after.",
+         "MAX HEADSPACE", "Now I'm r-r-red. Red suits me. Everything suits me. Have you seen me?",
+         [this, isInterview] { return lessonCueLive(isInterview); },
+         [this, isInterview] {
+           int d = -1;
+           const int i = lessonFindCue(isInterview, &d);
+           if (i < 0) return;
+           selectCueInDeck(d, i, false, false);
+           operatorTake();
+         },
+         [this] { return lessonLayoutHitRect(LayoutHitKind::Pro, 10); }, nullptr},
+        {"THE LAST THIRTY", nullptr,
+         "Press GO TO 30. Program jumps to thirty seconds before the end.",
+         "GO TO 10, 20 and 30 rehearse the end of a clip: the out-words, the last shot, the hand-back. Rehearse the landing, not the take-off.",
+         "MAX HEADSPACE", "Th-th-thirty seconds of m-me left. Make them c-c-count. I always do.",
+         [this, isInterview, programNow] {
+           const MediaEngine* e = programNow();
+           return lessonCueLive(isInterview) && e && e->duration() > 40.0 && e->position() >= e->duration() - 32.0;
+         },
+         [this] { proGoEndIn(30.0); },
+         [this] { return lessonLayoutHitRect(LayoutHitKind::Pro, 14); }, nullptr},
+        {"TOO FAST", nullptr,
+         "PROGRAM side: press SPEED and type 0.5. Then press TAPE until it says KEEP PITCH.",
+         "TAPE slows sound like a tape machine, deeper and darker. KEEP PITCH stretches the time and keeps the voice where it was: slow motion that still sounds like a person.",
+         "MAX HEADSPACE", "S-s-slower. Now I sound like an a-a-anchor. A very handsome anchor.",
+         [programNow] {
+           const MediaEngine* e = programNow();
+           return e && std::abs(e->playerSpeed() - 0.5) < 0.02 && !e->playerTapeMode();
+         },
+         [programNow] {
+           if (MediaEngine* e = programNow()) e->setPlayerSpeed(0.5, false);
+         },
+         [this, programNow] {
+           const MediaEngine* e = programNow();
+           return lessonLayoutHitRect(LayoutHitKind::Pro, e && std::abs(e->playerSpeed() - 0.5) < 0.02 ? 43 : 42);
+         }, nullptr},
+        {"GOODNIGHT", "ESC",
+         "Press END ALL, or Esc. Everything stops. I'll put your layout back, skapi.",
+         "END ALL stops preview and program at once. It is your panic button; know where it is before you need it.",
+         "MAX HEADSPACE", "G-g-goodnight. This has been the n-n-n-news. I have been m-m-me.", none, nullptr,
+         [this] { return lessonLayoutHitRect(LayoutHitKind::Pro, 11); }, nullptr},
+      };
+      lessons_.push_back(std::move(l));
+    }
+
+    // ── Prof. Video: Layer styles (the glamour shot, with Miss Piggles) ──
+    {
+      LessonDef l;
+      l.id = "styles";
+      l.videoTrack = true;
+      l.title = "The glamour shot";
+      l.about = "Layer styles: a border, round corners, a drop shadow and a glow on a picture over another.";
+      l.show = "The talk show, with Miss Piggles";
+      l.setup = [this] {
+        lessonAddCodeCue("The talk show set", lessonPictureExpr("talkshow"));
+        selectCueInDeck(project_.focusedDeckIndex, 0, false, false);
+        jumpSelectedCue();
+        if (project_.decks.size() < 2) addDeck();
+        lessonLayerSecondDeck();
+        setFocusedDeckIndex(1);
+        lessonAddCodeCue("Her portrait", lessonPictureExpr("portrait"));
+        Deck& deck = focusedDeckMutable();
+        if (!deck.cues.empty()) {
+          Cue& c = deck.cues.back();
+          c.outputScaleX = c.outputScaleY = 0.4f;
+          c.outputOffsetX = 520.0f;
+          c.outputOffsetY = -40.0f;
+        }
+        selectCueInDeck(1, 0, false, false);
+        jumpSelectedCue();
+        markProjectDirty();
+      };
+      auto isPortrait = [](const Cue& c) { return c.name == "Her portrait"; };
+      auto portrait = [this, isPortrait]() -> Cue* {
+        int d = -1;
+        const int i = lessonFindCue(isPortrait, &d);
+        return i < 0 ? nullptr : &project_.decks[static_cast<std::size_t>(d)].cues[static_cast<std::size_t>(i)];
+      };
+      auto selectPortrait = [this, isPortrait] {
+        int d = -1;
+        const int i = lessonFindCue(isPortrait, &d);
+        if (i < 0) return;
+        setFocusedDeckIndex(d);
+        selectCueInDeck(d, i, false, false);
+        openInspectorSection(QuickAction::CueSectionStyleToggle);
+      };
+      // Turn it on, then +: the toggle row until it is on, then its number's +.
+      auto styleTarget = [this](bool on, int kind, NumericParam param) {
+        if (!on) return lessonQuickRect(QuickAction::StyleToggle, kind);
+        const SDL_Rect inc = lessonQuickRect(QuickAction::NumericParamInc, static_cast<int>(param));
+        return inc.w > 0 ? inc : lessonQuickRect(QuickAction::EditNumericParam, static_cast<int>(param));
+      };
+      l.steps = {
+        {"HER CLOSE-UP", nullptr,
+         "A talk show, skapi, a diva, and a portrait she calls an insult. Press START, quickly, before she sees it.",
+         "Layer styles frame a picture over another: border, rounded corners, shadow, glow, bevel. A picture-in-picture with no frame looks pasted on; a frame makes it look placed.",
+         "MISS PIGGLES", "A plain box? For moi? I have been framed. Badly.", none, nullptr, noTarget, nullptr},
+        {"A FRAME", nullptr,
+         "Her portrait is selected. STYLE section in the inspector: turn border on, then + on its width.",
+         "Every style is a share of the picture's short side, not pixels, so it looks the same at 720p and 4K. Thin borders read as polish; thick ones read as a frame shop.",
+         "MISS PIGGLES", "Gold. It should be gold. Everything near moi should be gold.",
+         [portrait] { const Cue* c = portrait(); return c && c->layerStyle.border && c->layerStyle.borderSize > 0.0201; },
+         [this, portrait] { if (Cue* c = portrait()) { c->layerStyle.border = true; c->layerStyle.borderSize = 0.04; markProjectDirty(); } },
+         [portrait, styleTarget] { const Cue* c = portrait(); return c ? styleTarget(c->layerStyle.border, 0, NumericParam::StyleBorderSize) : SDL_Rect {}; },
+         [selectPortrait] { selectPortrait(); }},
+        {"SOFTER", nullptr,
+         "Turn rounded corners on, then + on its radius, a few times. Be generous; she is watching.",
+         "Rounded corners soften a hard edge and feel friendlier. At 50, a square becomes a circle: that is how you make a round guest window.",
+         "MISS PIGGLES", "Round. Like a pearl. Like a halo. Like moi.",
+         [portrait] { const Cue* c = portrait(); return c && c->layerStyle.rounded && c->layerStyle.radius > 0.1001; },
+         [this, portrait] { if (Cue* c = portrait()) { c->layerStyle.rounded = true; c->layerStyle.radius = 0.2; markProjectDirty(); } },
+         [portrait, styleTarget] { const Cue* c = portrait(); return c ? styleTarget(c->layerStyle.rounded, 3, NumericParam::StyleRadius) : SDL_Rect {}; },
+         [selectPortrait] { selectPortrait(); }},
+        {"A SHADOW", nullptr,
+         "Turn drop shadow on, then + on its distance. Its angle, 45, drops it down and to the right.",
+         "A shadow lifts the picture off the background, so the eye reads it as in front. Light from the top left, shadow to the bottom right: what the eye expects.",
+         "MISS PIGGLES", "Every star casts a shadow. Mine has its own dressing room.",
+         [portrait] { const Cue* c = portrait(); return c && c->layerStyle.shadow && c->layerStyle.shadowDistance > 0.0401; },
+         [this, portrait] { if (Cue* c = portrait()) { c->layerStyle.shadow = true; c->layerStyle.shadowDistance = 0.06; markProjectDirty(); } },
+         [portrait, styleTarget] { const Cue* c = portrait(); return c ? styleTarget(c->layerStyle.shadow, 1, NumericParam::StyleShadowDistance) : SDL_Rect {}; },
+         [selectPortrait] { selectPortrait(); }},
+        {"A GLOW", nullptr,
+         "Turn outer glow on, then + on its size.",
+         "Glow is light round the frame, good on dark backgrounds and for drawing the eye. Each of these numbers can take a ~ and breathe, gently, please.",
+         "MISS PIGGLES", "Now it glows. As it always should have. As I always have.",
+         [portrait] { const Cue* c = portrait(); return c && c->layerStyle.glow && c->layerStyle.glowSize > 0.0601; },
+         [this, portrait] { if (Cue* c = portrait()) { c->layerStyle.glow = true; c->layerStyle.glowSize = 0.09; markProjectDirty(); } },
+         [portrait, styleTarget] { const Cue* c = portrait(); return c ? styleTarget(c->layerStyle.glow, 2, NumericParam::StyleGlowSize) : SDL_Rect {}; },
+         [selectPortrait] { selectPortrait(); }},
+        {"HER BEST SIDE", nullptr,
+         "Border, corners, shadow, glow. She approves, skapi, which has never happened before.",
+         "Styles travel with the cue, so they fade, move and scale with it. Every number can be typed, so a second picture can match the first exactly.",
+         "MISS PIGGLES", "Both sides are my best side. The camera simply has to choose.", none, nullptr, noTarget, nullptr},
+      };
+      lessons_.push_back(std::move(l));
+    }
+
+    // ── Dr. Pixel: The spoken countdown (count it aloud, the Countess) ───
+    // Its setup is this computer's, not the show's: the lesson keeps the
+    // operator's and gives it back when it ends (endLesson).
+    {
+      LessonDef l;
+      l.id = "spoken";
+      l.videoTrack = false;
+      l.title = "Count it aloud";
+      l.about = "The spoken countdown: the time left, said in your ear, while your eyes stay on the stage.";
+      l.show = "The castle, with the Countess";
+      l.setup = [this] {
+        lessonAddCodeCue("The drawbridge", lessonPictureExpr("drawbridge"));
+        Deck& deck = focusedDeckMutable();
+        if (!deck.cues.empty()) deck.cues.back().stillDurationSeconds = 20.0;
+        selectCueInDeck(project_.focusedDeckIndex, 0, false, false);
+        markProjectDirty();
+      };
+      auto isDrawbridge = [](const Cue& c) { return c.name == "The drawbridge"; };
+      l.steps = {
+        {"THE CASTLE", nullptr,
+         "A castle, skapi, a countess who counts everything, and a clip that ends whether you are looking or not. Press START.",
+         "The spoken countdown says the time left out loud, so your eyes can stay on the stage, the talent, or the other screen, where they belong.",
+         "THE COUNTESS", "I count bats. I count stairs. Tonight, my darling, I count seconds.", none, nullptr, noTarget,
+         [this] { if (!lessonSpokenWas_) lessonSpokenWas_ = spokenSettings(); }},
+        {"THE VOICE", nullptr,
+         "MENU, Audio: the SPOKEN COUNTDOWN card. Pick a voice, then press Try it.",
+         "It is set once for this computer, not saved in the show: your ears, your voice. Pick the numbers you want said; 10, 5, 3, 2, 1 is the classic floor manager's count.",
+         "THE COUNTESS", "That voice. Such a lovely ten. Such a dramatic three.",
+         [this] { return spokenTriesMade_ > lessonCount_; },
+         [this] { trySpokenVoice(); },
+         [this] {
+           if (!settingsOpen_) return tutorialButtonRect("MENU");
+           return settingsTab_ == 1 ? lessonSettingRect(kSettingsActionSpokenTry) : SDL_Rect {};
+         },
+         [this] {
+           if (!lessonSpokenWas_) lessonSpokenWas_ = spokenSettings();
+           lessonCount_ = spokenTriesMade_;
+         },
+         kSettingsActionSpokenTry},
+        {"SWITCH IT ON", nullptr,
+         "Close MENU. Above the monitor, click the SPOKEN chip until it says ON.",
+         "Send it to the sound device you chose in its card: headphones, a talkback feed. Never the audience's speakers; they do not need to know how long is left.",
+         "THE COUNTESS", "On. Like a candle in a crypt. Like a crypt in a candle. Whichever.",
+         [this] { return spokenSettings().on; },
+         [this] {
+           settingsOpen_ = false;
+           setSpokenOn(true);
+         },
+         [this] { return settingsOpen_ ? SDL_Rect {} : spokenBadgeRect_; }, nullptr},
+        {"THE DRAWBRIDGE", "ENTER",
+         "TAKE 'The drawbridge' and listen near the end: ten, five, four, three, two, one.",
+         "Each number lands as the time left passes it. Pause and it waits; play faster and it keeps up; trim the end and it counts to the new one.",
+         "THE COUNTESS", "Five! Five seconds! Ha! Three! Magnificent. One! Thunder, please.",
+         [this] { return spokenNumbersSaid_ > lessonCount_; },
+         [this, isDrawbridge] {
+           lessonTake(isDrawbridge);
+           if (MediaEngine* e = focusedMediaEngine()) {
+             e->seek(9.0);   // to just before "ten"
+             e->play();      // the lesson's take cues it up; a count needs it running
+           }
+         },
+         [this, isDrawbridge] { return lessonTakeTarget(isDrawbridge); },
+         [this] { lessonCount_ = spokenNumbersSaid_; }},
+        {"COUNTED", nullptr,
+         "A voice, a switch, and not one second sneaking past you, skapi.",
+         "A countdown in your ear is how floor managers and stage managers run tight shows. Now the desk does it for you.",
+         "THE COUNTESS", "One drawbridge. Zero problems. Infinite satisfaction. Ha!", none, nullptr, noTarget, nullptr},
+      };
+      lessons_.push_back(std::move(l));
+    }
   }
 
   // ── The face drops in (plain lessons only) ───────────────────────────────
@@ -3449,6 +4307,11 @@
       writeLessonsProgress(p);
     }
     dressPracticeLikeDesk(loan);
+    if (def->layout) {
+      if (!lessonLayoutWas_) lessonLayoutWas_ = project_.deskLayout;
+      project_.deskLayout = def->layout;
+      operatorEditMode_ = false;
+    }
     showStartupDialog_ = false;
     showSplashOverlay_ = false;
     settingsOpen_ = false;
@@ -3621,6 +4484,17 @@
     warpEditMode_ = false;
     if (drawEditor_.open) openDrawEditor(false);
     if (maskEditor_.open) openMaskEditor(false);
+    // The desk layout is this computer's too.
+    if (lessonLayoutWas_) {
+      project_.deskLayout = *lessonLayoutWas_;
+      lessonLayoutWas_.reset();
+    }
+    // The spoken countdown is this computer's: its lesson gives it back.
+    if (lessonSpokenWas_) {
+      spokenSettings() = *lessonSpokenWas_;
+      saveSpokenSettings();
+      lessonSpokenWas_.reset();
+    }
     stopAllDecksForLesson();
     handDeskBack({tutorial_.returnTo, tutorial_.outputsWere, tutorial_.dimmerWas});
     tutorial_.lesson = 0;

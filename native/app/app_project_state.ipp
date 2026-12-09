@@ -1599,6 +1599,7 @@
   }
 
   int bundlesWritten_ = 0;   // this session, for the "on the road" lesson
+  int takesMade_ = 0;        // TAKEs this session, for lessons that ask for one "again"
 
   bool exportProjectBundleTo(const fs::path& destinationFile, bool withToast = true) {
     normalizeProject(project_);

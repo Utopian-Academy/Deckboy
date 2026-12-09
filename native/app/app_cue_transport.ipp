@@ -5549,6 +5549,7 @@
     if (deck.selectedIndex < 0 || deck.selectedIndex >= static_cast<int>(deck.cues.size())) {
       return;
     }
+    ++takesMade_;
     // A SEPARATOR IS NEVER TAKEN: the first real cue after it is.
     if (cueIsSeparator(deck.cues[deck.selectedIndex])) {
       const int next = adjacentCueIndexForOverlayRole(deck, deck.selectedIndex, 1, false, false);
