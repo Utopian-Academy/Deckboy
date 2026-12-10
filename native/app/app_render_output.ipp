@@ -6111,10 +6111,21 @@
       if (!numberFont) numberFont = fontPixel_;
       const std::string number = std::to_string(screen.number);
       drawTextRaw(renderer, numberFont, number, SDL_Color {255, 255, 255, 255}, info.x + cell / 2, info.y + cell / 2);
-      TTF_Font* font = fontAtSize(fontBase_, std::clamp(cell * 9 / 25, 8, 160));
-      if (!font) font = fontBase_;
-      const int lineH = std::max(8, textLineHeight(font));
       const int textX = info.x + cell / 2 + std::max(cell * 3 / 2, measuredWidthIn(numberFont, number)) + cell / 2;
+      // Every line inside the box: a long screen name or three layers make
+      // a line wider than the box, and then all the lines get smaller
+      // together, so they still read as one block.
+      int fontPx = std::clamp(cell * 9 / 25, 8, 160);
+      TTF_Font* font = fontAtSize(fontBase_, fontPx);
+      if (!font) font = fontBase_;
+      const int room = info.x + info.w - cell / 4 - textX;
+      int widest = 0;
+      for (const auto& line : screenText.lines) widest = std::max(widest, measuredWidthIn(font, line.first));
+      if (room > 0 && widest > room) {
+        fontPx = std::max(8, fontPx * room / widest);
+        if (TTF_Font* smaller = fontAtSize(fontBase_, fontPx)) font = smaller;
+      }
+      const int lineH = std::max(8, textLineHeight(font));
       int textY = info.y + cell / 3;
       for (const auto& line : screenText.lines) {
         drawTextRaw(renderer, font, line.first, line.second, textX, textY);
@@ -6181,9 +6192,25 @@
     screen.geom.blendL = output.edgeBlendLeft; screen.geom.blendR = output.edgeBlendRight;
     screen.geom.blendT = output.edgeBlendTop; screen.geom.blendB = output.edgeBlendBottom;
     auto line = [&](const std::string& text, SDL_Color color) { screen.lines.emplace_back(text, color); };
-    const std::string name = output.name.empty() ? outputDefaultName(outputIndex) : output.name;
-    line("OUTPUT " + std::to_string(outputIndex + 1) + "  " + name, kTestCardInk);
-    line(std::to_string(view.w) + "x" + std::to_string(view.h) + "  " + formatRefreshRateLabel(refreshHz), kTestCardInk);
+    // Its name, and only its name, as the multiview says it: "OUTPUT 2", or
+    // "SCHOOL HALL" once renamed. The big number beside it is the identify
+    // (James, 2026-12-10).
+    line(toUpper(outputLabel(outputIndex)), kTestCardInk);
+    // The raster, the rate, and the screen it is on, so two projectors of
+    // one make can be told apart by where they are plugged in.
+    std::string size = std::to_string(view.w) + "x" + std::to_string(view.h) + "  " + formatRefreshRateLabel(refreshHz);
+    bool scaled = false;
+    if (runtime->outputWindow) {
+      const char* screenName = SDL_GetDisplayName(SDL_GetDisplayForWindow(runtime->outputWindow));
+      if (screenName && *screenName) size += "  on " + std::string(screenName);
+      // 1:1 is the claim the corner patches test; say whether it should hold.
+      if (displayW > 0) {
+        scaled = !(view.w == windowW && view.h == windowH);
+        if (!scaled) size += ", 1:1";
+      }
+    }
+    line(size, kTestCardInk);
+    if (scaled) line("SCALED to " + std::to_string(windowW) + "x" + std::to_string(windowH), kTestCardWarn);
     std::string route;
     auto add = [&](const std::string& part) { route += route.empty() ? part : " + " + part; };
     if (runtime->outputWindow) add("WINDOW");
@@ -6197,19 +6224,33 @@
     if (route.empty()) route = "NO DESTINATION";
     route += runtime->hdr
       ? "  HDR, SDR white " + std::to_string(std::clamp(project_.hdrSdrWhiteNits, 80, 500)) + " nits"
-      : "  SDR";
+      : "  SDR  BT.709";
     line(route, kTestCardInk);
-    // 1:1 is the claim the corner patches test; say whether it should hold.
-    if (runtime->outputWindow && displayW > 0) {
-      const bool oneToOne = view.w == windowW && view.h == windowH;
-      line(oneToOne ? "1:1 on a " + std::to_string(displayW) + "x" + std::to_string(displayH) + " display"
-                    : "SCALED to " + std::to_string(windowW) + "x" + std::to_string(windowH),
-           oneToOne ? kTestCardSoft : kTestCardWarn);
+    // What feeds it. Fed by more than one playlist, each with its layer, as
+    // the remote's OUTPUT reply names them: A at the bottom, the last on top
+    // (James, 2026-12-10: "which layer each deck is if fed by multiple").
+    std::string shows;
+    const int deckCount = static_cast<int>(project_.decks.size());
+    if (output.mirrorSourceOutputIndex >= 0 &&
+        output.mirrorSourceOutputIndex < static_cast<int>(project_.outputs.size()) &&
+        output.mirrorSourceOutputIndex != outputIndex) {
+      shows = "MIRRORS " + toUpper(outputLabel(output.mirrorSourceOutputIndex));
+    } else if (deckCount > 0) {
+      std::vector<int> stack {std::clamp(output.hostDeckIndex, 0, deckCount - 1)};
+      for (const OutputLayer& layer : output.layerDecks) {
+        if (layer.deckIndex >= 0 && layer.deckIndex < deckCount) stack.push_back(layer.deckIndex);
+      }
+      if (stack.size() == 1) {
+        shows = "SHOWS " + deckLabel(stack.front());
+      } else {
+        shows = "SHOWS";
+        for (std::size_t i = 0; i < stack.size(); ++i) {
+          shows += "  " + layerLetter(static_cast<int>(i)) + ": " + deckLabel(stack[i]);
+          if (i + 1 == stack.size()) shows += " (top)";
+        }
+      }
     }
-    char measured[96];
-    std::snprintf(measured, sizeof(measured), "%.2f fps of %.2f  %llu missed", runtime->fpsMeasured,
-                  runtime->presentTargetHz, static_cast<unsigned long long>(runtime->presentsMissed));
-    line(measured, runtime->presentsMissed > 0 ? kTestCardWarn : kTestCardSoft);
+    if (!shows.empty()) line(shows, kTestCardInk);
     std::string shaping;
     if (output.warpEnabled) shaping += "WARP ON  ";
     if (output.edgeBlendLeft > 0.001f || output.edgeBlendRight > 0.001f ||
@@ -6311,7 +6352,9 @@
       s.geom.x = r.x; s.geom.y = r.y; s.geom.w = r.w; s.geom.h = r.h;
       s.geom.number = number;
       s.geom.refreshHz = fps;
-      s.lines.emplace_back("OUTPUT " + std::to_string(number) + "  " + name, kTestCardInk);
+      // The name alone, as on a live card: the big number beside it is the
+      // identify ("OUTPUT 2  Output 2" said it twice).
+      s.lines.emplace_back(toUpper(name), kTestCardInk);
       s.lines.emplace_back(std::to_string(r.w) + "x" + std::to_string(r.h) + "  " + std::to_string(fps) + " fps file",
                            kTestCardInk);
       s.lines.emplace_back("H.264  SDR  BT.709", kTestCardInk);
