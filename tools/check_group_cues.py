@@ -145,6 +145,28 @@ def stage2(exe, root, port):
         places = {(0.25, 0.25): "red", (0.75, 0.25): "green", (0.25, 0.75): "blue", (0.75, 0.75): "black"}
         got = {p: settle_at(port, p[0], p[1], want) for p, want in places.items()}
         check(got == places, "MOSAIC GRID: red, green / blue, black", got)
+        # The desk's program monitor shows it too. During a MOSAIC the playlist
+        # has no cue of its own on air (its cues play in lanes), and the monitor
+        # went black (2026-12-10). The desk's chrome has no pure red or blue,
+        # so the grid's red and blue places are the monitor's picture.
+        snap = os.path.join(root, "mosaic-desk.bmp")
+        send(port, "UISNAP " + snap)
+        deadline = time.time() + 5
+        while time.time() < deadline and not (os.path.exists(snap) and os.path.getsize(snap) > 0):
+            time.sleep(0.1)
+        time.sleep(0.3)
+        reds = blues = 0
+        try:
+            from PIL import Image
+            im = Image.open(snap).convert("RGB").resize((480, 270))
+            for r_, g_, b_ in im.getdata():
+                reds += r_ > 200 and g_ < 60 and b_ < 60
+                blues += b_ > 200 and r_ < 60 and g_ < 60
+        except Exception as e:  # noqa: BLE001
+            reds = blues = -1
+            print("    (no snapshot: %s)" % e)
+        check(reds > 50 and blues > 50, "the desk's monitor shows the MOSAIC (red and blue on the desk)",
+              (reds, blues))
 
         # MOSAIC, 2-UP: two places; the third cue is not shown.
         reply = send(port, "CUEGROUP LAYOUT 2UP")

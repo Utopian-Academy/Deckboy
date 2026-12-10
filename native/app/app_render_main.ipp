@@ -2854,6 +2854,21 @@
     // decoded frame, that it is not stopped.
     bool anythingLive = false;
     for (int d = 0; d < static_cast<int>(project_.decks.size()) && !anythingLive; ++d) {
+      // A LAYERS, MOSAIC or MULTI-OUT group, or a cue on one output, plays
+      // in the playlist's lanes, each with an engine of its own; during a
+      // MOSAIC the playlist itself has no cue on air at all. Without this the
+      // monitor went black over a MOSAIC that both outputs were showing
+      // (2026-12-10).
+      if (d < static_cast<int>(deckRuntimes_.size())) {
+        for (const auto& entry : deckRuntimes_[static_cast<std::size_t>(d)].lanes) {
+          const auto& laneRt = entry.second.rt;
+          if (laneRt && laneRt->mediaEngine && laneRt->mediaEngine->hasPictureToShow()) {
+            anythingLive = true;
+            break;
+          }
+        }
+        if (anythingLive) break;
+      }
       const Cue* cue = activeCuePtr(d);
       const MediaEngine* deckEngine = mediaEngineForDeck(d);
       if (!cue || !deckEngine) continue;
