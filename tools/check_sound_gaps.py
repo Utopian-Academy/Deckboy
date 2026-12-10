@@ -131,6 +131,27 @@ def main():
         else:
             check(ended == running, "the end of the clip is not a gap", (running, ended))
 
+        # A cue on one output plays in a lane, with an engine of its own: a gap
+        # there is the playlist's too (Codex's review: the first version read
+        # only the playlist's own engine).
+        send(port, "OUTPUT SELECT 1")
+        send(port, "OUTPUT ON")
+        send(port, "SELECT 1")
+        send(port, "CUEOUTPUT 1")
+        send(port, "TAKE")
+        time.sleep(2.5)
+        lanes = re.search(r'DECK 1 [^\n]*lanes="([^"]*)"', send(port, "STATUS"))
+        check(lanes is not None and lanes.group(1) != "", "the cue plays in a lane (STATUS lanes=)",
+              lanes.group(1) if lanes else None)
+        lane_before = gaps(port)
+        send(port, "TESTAUDIOSTALL 400")
+        time.sleep(1.5)
+        lane_after = gaps(port)
+        check(lane_before is not None and lane_after is not None and lane_after >= lane_before + 1,
+              "a gap in a lane (a cue on one output) is counted", (lane_before, lane_after))
+        send(port, "CUEOUTPUT PLAYLIST'S")
+        send(port, "OUTPUT OFF")
+
         # Out of the room: the device must get nothing from this playlist.
         send(port, "OUTPUTFX ADD hpf")        # puts the device on the output bus, whose capture we read
         time.sleep(1.5)

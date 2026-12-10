@@ -2862,7 +2862,13 @@
       if (d < static_cast<int>(deckRuntimes_.size())) {
         for (const auto& entry : deckRuntimes_[static_cast<std::size_t>(d)].lanes) {
           const auto& laneRt = entry.second.rt;
-          if (laneRt && laneRt->mediaEngine && laneRt->mediaEngine->hasPictureToShow()) {
+          if (!laneRt || !laneRt->mediaEngine) continue;
+          const MediaEngine& laneEngine = *laneRt->mediaEngine;
+          // As for the playlist's own engine below: a text cue has no decoded
+          // picture, so it is live while it is not stopped (Codex's review).
+          const Cue* laneCue = laneEngine.activeCue();
+          if (laneCue && laneCue->kind == CueKind::Text ? laneEngine.state() != TransportState::Stopped
+                                                        : laneEngine.hasPictureToShow()) {
             anythingLive = true;
             break;
           }

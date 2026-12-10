@@ -1841,11 +1841,12 @@ struct DeckRuntime {
   // retried, and the sound torn down, every two seconds.
   std::string audioFollowTried;
   std::unique_ptr<MediaEngine> mediaEngine;   // Core playback engine
-  // GAPS IN THE SOUND (MediaEngine::audioUnderruns), across the engines this
-  // deck has had: a take with a transition gives it a fresh one, whose count
-  // starts at zero. The times of the recent ones are for INFO's last minute.
-  const MediaEngine* underrunEngine = nullptr;
-  std::uint64_t underrunSeen = 0;
+  // GAPS IN THE SOUND (MediaEngine::audioUnderruns), across every engine this
+  // deck plays through -- its own, each lane's (a cue on one output, a
+  // group's cues) and the outgoing tail of a transition -- each counted from
+  // what it had said last; a new engine starts at its own zero. The times of
+  // the recent ones are for INFO's last minute.
+  std::map<const MediaEngine*, std::uint64_t> underrunSeenBy;
   std::uint64_t underrunTotal = 0;
   std::deque<Uint64> underrunTimes;
   // THE CUE THAT WAS PLAYING WHEN THE NEXT ONE WAS TAKEN, still playing. A
