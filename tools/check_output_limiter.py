@@ -137,8 +137,16 @@ def main():
         db.send("TAKE")
 
         def out(settle=1.2):
+            # The meter starts again when the chain changes. On CI's stand-in
+            # sound device the callbacks come in bursts, and 1.2 s once caught
+            # it with nothing measured yet: out=-120 (b22b0637). Wait for a
+            # reading, up to 5 s, rather than judge an empty meter.
             time.sleep(settle)
             reply = db.send("OUTPUTFX")
+            deadline = time.time() + 5.0
+            while float(fields(reply).get("out", "0")) <= -100.0 and time.time() < deadline:
+                time.sleep(0.25)
+                reply = db.send("OUTPUTFX")
             return reply, fields(reply)
 
         db.send("OUTPUTFX ADD hpf")
@@ -155,7 +163,7 @@ def main():
         note("BYPASS gives the tone back whole", abs(float(v.get("out", "0")) + 18.0) < 0.6, reply)
         db.send("OUTPUTFX BYPASS OFF")
         reply, v = out()
-        note("and back in, it filters again", float(v.get("out", "0")) < -28.5, reply)
+        note("and back in, it filters again", -100.0 < float(v.get("out", "0")) < -28.5, reply)
         db.send("OUTPUTFX CLEAR")
         reply, v = out(0.8)
         note("CLEAR, limiter off: off the shared device", v.get("playlists") == "0" and v.get("chain") == "none", v)
