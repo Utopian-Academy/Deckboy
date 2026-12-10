@@ -97,6 +97,7 @@ EFFECTS = [
     ("breath",          "1.0:0.5:0.5"),
     # Rain falls into the water over frames (PASSES), so the rings need time.
     ("mega_ripple",     "1.0:0.7:0.3:0.5:0.4::0.5:0.7:0"),
+    ("super_ripple",    "0.6:0.55:0.5:0.65:0.55::0.4"),
 ]
 
 # Effects whose whole subject is what happens ACROSS frames need more than one
@@ -143,7 +144,9 @@ ANIMATES_BY_INDEX = {"grain", "temporal_dither", "block_glitch", "ripple",
                      # The colours drift and the tears move.
                      "circuit_bend",
                      # It breathes on the clock (frameIndex / 30 in a dump).
-                     "breath"}
+                     "breath",
+                     # Flows on the clock (stateless).
+                     "super_ripple"}
 ANIMATES_BY_STATE = {"feedback", "feedback_bloom", "motion_puppet",
                      # The water keeps moving between frames.
                      "mega_ripple",
@@ -214,6 +217,7 @@ PARAM_SLOTS = {
     "tape":            ["tape age", "head wear", "tracking", "deck age", "colour drift", "copies"],
     "circuit_bend":    ["bands", "drift", "bleed", "ringing", "tears"],
     "breath":          ["pace", "flow"],
+    "super_ripple":    ["speed", "size", "smoke", "gloss", "wave"],
     "mega_ripple":     ["rain", "calm", "drop size", "flow", "melt", "shine"],
     "schlieren":       ["knife angle", "sensitivity", "colour"],
     "chladni":         ["mode", "second mode", "gather", "line glow", "style"],

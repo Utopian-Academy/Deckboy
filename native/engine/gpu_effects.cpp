@@ -689,6 +689,44 @@ bool planEffect(std::vector<Pass>& plan, const fx::CueEffect& e, int w, int h, c
       plan.push_back(show);
       return true;
     }
+    case CueEffectKind::SuperRipple: {
+      // SUPER RIPPLE (cue_effects.hpp): the flow, its light and its shine are
+      // the CPU effect's own grid (superRippleField), handed to the card as
+      // Mega Ripple's water is, and drawn by the same show kernel: the bend,
+      // the colour mode, the light. No pool. Stateless, so nothing is kept.
+      if (!gMripGpuOk.load()) return false;
+      const double pE = std::clamp(static_cast<double>(e.paramE), 0.0, 1.0);
+      fx::CueEffectContext c = ctx;
+      c.width = w;
+      c.height = h;
+      fx::MegaRippleWater field;
+      if (!fx::superRippleField(c, pA, pB, pC, pD, pE, field)) return false;
+      const int RW = field.RW, RH = field.RH;
+      auto table = std::make_shared<std::vector<float>>(static_cast<std::size_t>(RW) * RH * 4);
+      for (std::size_t k = 0; k < static_cast<std::size_t>(RW) * RH; ++k) {
+        (*table)[k * 4 + 0] = field.gx[k];
+        (*table)[k * 4 + 1] = field.gy[k];
+        (*table)[k * 4 + 2] = field.lit[k];
+        (*table)[k * 4 + 3] = field.glow[k];
+      }
+      Params q = p;
+      q.auxW = 1;
+      q.auxH = 1;
+      q.i0 = std::clamp(e.choiceA, 0, 2);   // 0 the picture's own, 1 chrome, 2 gold
+      q.i1 = 0;                             // no pool
+      q.i2 = RW;
+      q.i3 = RH;
+      q.f0 = static_cast<float>(amt * 0.3 * std::min(w, h));   // bend: MELT, a share of the short side
+      q.f1 = 0.0f;
+      Pass show = point(q, w, h);
+      show.entry = E_MRIP_SHOW;
+      show.kept = 0;
+      show.table = table;
+      show.tableW = RW;
+      show.tableH = RH;
+      plan.push_back(show);
+      return true;
+    }
     case CueEffectKind::Mosaic: {
       const double shortSide = std::min(w, h);
       const int tile = std::max(2, static_cast<int>(std::lround(shortSide * (0.004 + pA * pA * 0.08))));
@@ -811,6 +849,7 @@ bool supportedKind(CueEffectKind k) {
     case CueEffectKind::Melt: case CueEffectKind::CircuitBend: case CueEffectKind::Breath:
       return true;
     case CueEffectKind::MegaRipple:
+    case CueEffectKind::SuperRipple:
       return gMripGpuOk.load();
     default:
       return false;

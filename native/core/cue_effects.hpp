@@ -172,6 +172,12 @@ enum class CueEffectKind : int {
   // cross; the picture seen through them, bent and glinting, flowing and
   // melting underneath if asked.
   MegaRipple,
+  // SUPER RIPPLE (James 2026-11-27 "one big fluidy/smoky ripple like" in the
+  // video he sent, not raindrops; 2026-12-10: "the molten", "more gaseous and
+  // nebulous like smoke", "faster with speed control"). The picture goes
+  // molten: pulled along a billowing flow (a warp of a warp, so it rolls like
+  // smoke), lit as a liquid surface, with a slow wave rolling through.
+  SuperRipple,
   Count,
 };
 
@@ -236,6 +242,7 @@ inline const char* cueEffectLabel(CueEffectKind kind) {
     case CueEffectKind::CircuitBend:    return "circuit bend";
     case CueEffectKind::Breath:         return "breath";
     case CueEffectKind::MegaRipple:     return "mega ripple";
+    case CueEffectKind::SuperRipple:    return "super ripple";
     default:                            return "none";
   }
 }
@@ -303,6 +310,7 @@ inline const char* cueEffectToken(CueEffectKind kind) {
     case CueEffectKind::CircuitBend:    return "circuit_bend";
     case CueEffectKind::Breath:         return "breath";
     case CueEffectKind::MegaRipple:     return "mega_ripple";
+    case CueEffectKind::SuperRipple:    return "super_ripple";
     default:                            return "none";
   }
 }
@@ -376,6 +384,8 @@ inline bool cueEffectKindAnimates(CueEffectKind kind) {
     case CueEffectKind::Breath:
     // Its water keeps moving between frames.
     case CueEffectKind::MegaRipple:
+    // It flows on the clock.
+    case CueEffectKind::SuperRipple:
       return true;
     default:
       return false;
@@ -576,6 +586,9 @@ inline const char* cueEffectParamLabel(CueEffectKind kind, int which) {
     case CueEffectKind::MegaRipple:
       return which == 0 ? "rain" : which == 1 ? "calm"
            : which == 2 ? "drop size" : which == 3 ? "flow" : nullptr;
+    case CueEffectKind::SuperRipple:
+      return which == 0 ? "speed" : which == 1 ? "size"
+           : which == 2 ? "smoke" : which == 3 ? "gloss" : nullptr;
     case CueEffectKind::Schlieren:
       return which == 0 ? "knife angle" : which == 1 ? "sensitivity"
            : which == 2 ? "colour" : nullptr;
@@ -938,6 +951,15 @@ inline const char* cueEffectParamTip(CueEffectKind kind, int which) {
           "thin neck with a heavier head."
         : "How fast what has dripped hardens away. At the left the drips "
           "stay until the cue changes.";
+    case CueEffectKind::SuperRipple:
+      return which == 0
+        ? "How fast it flows: slow lava at the left, quick smoke at the right."
+        : which == 1
+        ? "How big the swirls are: fine curls at the left, the whole picture as one swirl at the right."
+        : which == 2
+        ? "How much the flow curls into itself, like smoke: a smooth liquid at the left, "
+          "billowing at the right."
+        : "Light on the molten surface: none at the left, white highlights at the right.";
     case CueEffectKind::MegaRipple:
       return which == 0
         ? "Raindrops on the water: none at the left, about twenty a second at the right. "
@@ -1956,6 +1978,7 @@ inline const char* cueEffectChoiceLabel(CueEffectKind kind, int which) {
     case CueEffectKind::Melt: return which == 0 ? "direction" : which == 1 ? "material" : nullptr;
     case CueEffectKind::Tape: return which == 0 ? "speed" : which == 1 ? "interference" : nullptr;
     case CueEffectKind::MegaRipple: return which == 0 ? "colour" : nullptr;
+    case CueEffectKind::SuperRipple: return which == 0 ? "colour" : nullptr;
     default: return nullptr;
   }
 }
@@ -1971,6 +1994,7 @@ inline std::vector<const char*> cueEffectChoiceOptions(CueEffectKind kind, int w
       if (which == 1) return {"none", "phone", "dimmer", "radio"};
       break;
     case CueEffectKind::MegaRipple:
+    case CueEffectKind::SuperRipple:
       if (which == 0) return {"the picture's own", "chrome", "gold"};
       break;
     default: break;
@@ -2026,6 +2050,13 @@ inline void applyCueEffectArrivalDefaults(CueEffect& fx) {
       fx.paramA = 0.35f; fx.paramB = 0.3f; fx.paramC = 0.4f; fx.paramD = 0.25f; fx.paramE = 0.35f; fx.paramF = 0.55f;
       fx.choiceA = 0;
       break;
+    case CueEffectKind::SuperRipple:
+      // As the draft James liked, a little faster and smokier ("could be
+      // faster ... and more smoke like").
+      fx.amount = 0.6f;
+      fx.paramA = 0.55f; fx.paramB = 0.5f; fx.paramC = 0.65f; fx.paramD = 0.55f; fx.paramE = 0.4f; fx.paramF = 0.0f;
+      fx.choiceA = 0;
+      break;
     default:
       break;
   }
@@ -2070,6 +2101,10 @@ inline const char* cueEffectParamLabelFor(const CueEffect& fx, int which) {
     if (which == 4) return "melt";
     if (which == 5) return "shine";
   }
+  if (fx.kind == CueEffectKind::SuperRipple) {
+    if (which == 4) return "wave";
+    if (which == 5) return nullptr;
+  }
   return cueEffectParamLabel(fx.kind, which);
 }
 
@@ -2097,6 +2132,9 @@ inline const char* cueEffectParamTipFor(const CueEffect& fx, int which) {
   }
   if (fx.kind == CueEffectKind::CircuitBend && which == 4) {
     return "The sync slips: bands of lines jump sideways for a moment.";
+  }
+  if (fx.kind == CueEffectKind::SuperRipple && which == 4) {
+    return "A slow wave rolling through: none at the left, a big swell at the right.";
   }
   if (fx.kind == CueEffectKind::MegaRipple && which == 4) {
     return "How long the picture under the water keeps what it was: at the right it melts and "
@@ -3134,83 +3172,20 @@ inline bool megaRippleWater(std::vector<std::uint8_t>* state, const CueEffectCon
   return true;
 }
 
-inline void applyMegaRipple(std::vector<std::uint8_t>& pixels, const CueEffect& fx, const CueEffectContext& ctx,
-                            std::vector<std::uint8_t>* state, double amt, double pA, double pB, double pC,
-                            double pD, double pE, double pF) {
-  // MEGA RIPPLE (board BBfda3Tf, James 2026-11-25; the name came off a
-  // physically simulated die, 6: even = MEGA). Real ripples: a wave
-  // equation on a grid a quarter of the picture's size, with rain, and
-  // RIPPLE DROP from Companion, MIDI or a cue, dropping rings into it.
-  // The rings spread, cross and bounce off the edges. The picture is seen
-  // through the water: bent by the slope of the surface, glinting where
-  // it faces the light, brighter where the rings focus it. Under the
-  // water the picture can FLOW and MELT: a kept pool at half size,
-  // pushed along a slow current and the ripples' own slope, as Melt
-  // keeps its drips. Everything is read bilinearly: the bend is a
-  // fraction of a pixel at the edge of a ring, and a whole-pixel step is
-  // what the eye catches.
-  if (!state) return;
-  const int W = ctx.width, H = ctx.height;
-  static thread_local MegaRippleWater water;
-  if (!megaRippleWater(state, ctx, amt, pA, pB, pC, pF, water)) return;
-  const int RW = water.RW, RH = water.RH, PW = water.PW, PH = water.PH;
-  const std::size_t pcount = static_cast<std::size_t>(PW) * PH;
-  const std::size_t kHead = 32;
-  const std::size_t rcount = static_cast<std::size_t>(RW) * RH;
-  std::vector<std::uint8_t>& store = *state;
-  auto headerAt = [&](int i) { std::int32_t v; std::memcpy(&v, store.data() + i * 4, 4); return v; };
-  auto setHeader = [&](int i, std::int32_t v) { std::memcpy(store.data() + i * 4, &v, 4); };
-  std::uint16_t* pool = reinterpret_cast<std::uint16_t*>(store.data() + kHead + rcount * 2 * sizeof(float));
-  const double t = ctx.seconds >= 0.0 ? ctx.seconds : static_cast<double>(ctx.frameIndex) / 30.0;
-  const std::vector<float>& gx = water.gx;
-  const std::vector<float>& gy = water.gy;
-  const std::vector<float>& lit = water.lit;
-  const std::vector<float>& glow = water.glow;
-  const std::size_t total = static_cast<std::size_t>(W) * H;
-  static thread_local std::vector<std::uint8_t> src;
-  src.assign(pixels.begin(), pixels.begin() + static_cast<std::ptrdiff_t>(total * 4));
-  // FLOW and MELT: the kept pool, at half size, 8.8 fixed point
-  const bool pooled = pD > 0.001 || pE > 0.001;
-  if (pooled && !ctx.stateHold) {
-    const bool fresh = headerAt(6) == 0;
-    const double keep = pE * 0.965;
-    const double push = pD * 0.012 * PW;   // pool pixels a frame, at most about one percent of the width
-    static thread_local std::vector<std::uint16_t> next;
-    next.resize(pcount * 3);
-    const std::uint8_t* from = src.data();
-    for (int y = 0; y < PH; ++y) {
-      for (int x = 0; x < PW; ++x) {
-        const double qx = static_cast<double>(x) / PW, qy = static_cast<double>(y) / PH;
-        // a slow current, plus the slope of the water above it
-        const std::size_t rk = static_cast<std::size_t>(std::min(RH - 1, y * RH / PH)) * RW + std::min(RW - 1, x * RW / PW);
-        const double fxv = push * (std::sin(qy * 5.0 + t * 0.7) + std::sin((qx + qy) * 3.5 - t * 0.9)) * 0.5 + gx[rk] * 2.0 * pD;
-        const double fyv = push * (std::cos(qx * 5.0 - t * 0.6) + std::cos((qx - qy) * 4.0 + t * 0.8)) * 0.5 + gy[rk] * 2.0 * pD;
-        const double sx = std::clamp(x - fxv, 0.0, PW - 1.001), sy = std::clamp(y - fyv, 0.0, PH - 1.001);
-        const int x0 = static_cast<int>(sx), y0 = static_cast<int>(sy);
-        const double tx = sx - x0, ty = sy - y0;
-        const int ix = std::min(W - 1, x * 2), iy = std::min(H - 1, y * 2);
-        const std::uint8_t* here = from + (static_cast<std::size_t>(iy) * W + ix) * 4;
-        for (int c = 0; c < 3; ++c) {
-          auto at = [&](int xx, int yy) { return static_cast<double>(pool[(static_cast<std::size_t>(yy) * PW + xx) * 3 + c]); };
-          const double old = fresh ? here[c] * 256.0
-            : (at(x0, y0) * (1 - tx) + at(std::min(PW - 1, x0 + 1), y0) * tx) * (1 - ty) +
-              (at(x0, std::min(PH - 1, y0 + 1)) * (1 - tx) + at(std::min(PW - 1, x0 + 1), std::min(PH - 1, y0 + 1)) * tx) * ty;
-          const double v = here[c] * 256.0 * (1.0 - keep) + old * keep;
-          next[(static_cast<std::size_t>(y) * PW + x) * 3 + c] = static_cast<std::uint16_t>(std::clamp(v, 0.0, 65535.0));
-        }
-      }
-    }
-    std::memcpy(pool, next.data(), pcount * 3 * sizeof(std::uint16_t));
-    setHeader(6, 1);
-  }
-  const bool usePool = pooled && headerAt(6) != 0;
-  const double poolMix = std::min(1.0, pD * 0.6 + pE);
-  // RIPPLE (the amount): how far the water bends the picture, a share of the short side
-  const double bend = amt * 0.05 * std::min(W, H);
-  const int mode = std::clamp(fx.choiceA, 0, 2);   // 0 the picture's own, 1 chrome, 2 gold
-  const float* GX = gx.data(); const float* GY = gy.data(); const float* LIT = lit.data(); const float* GLOW = glow.data();
-  const std::uint8_t* from = src.data();
+// THE RIPPLES' SHOW STEP, shared by Mega Ripple and Super Ripple: the picture
+// read bilinearly at x + gx * bend (the grid's slope, a share of `bend`
+// pixels), the pool mixed in where Mega Ripple keeps one, the colour mode
+// (0 the picture's own, 1 chrome, 2 gold), then times the grid's light plus
+// its glow. The GPU's mripShowMain does this line for line, so a grid made
+// on the CPU draws the same picture on either.
+inline void rippleShow(std::vector<std::uint8_t>& pixels, const CueEffectContext& ctx, const std::uint8_t* src,
+                       const MegaRippleWater& water, double bend, int mode, const std::uint16_t* pool, bool usePool,
+                       double poolMix) {
+  const float* GX = water.gx.data(); const float* GY = water.gy.data(); const float* LIT = water.lit.data(); const float* GLOW = water.glow.data();
+  const std::uint8_t* from = src;
   const std::uint16_t* P = pool;
+  const int RW = water.RW, RH = water.RH, PW = water.PW, PH = water.PH;
+  const int W = ctx.width, H = ctx.height;
   std::uint8_t* to = pixels.data();
   detail::parallelRows(H, W * 6, [=](int firstRow, int lastRow) {
     for (int y = firstRow; y < lastRow; ++y) {
@@ -3270,6 +3245,188 @@ inline void applyMegaRipple(std::vector<std::uint8_t>& pixels, const CueEffect& 
       }
     }
   });
+}
+
+inline void applyMegaRipple(std::vector<std::uint8_t>& pixels, const CueEffect& fx, const CueEffectContext& ctx,
+                            std::vector<std::uint8_t>* state, double amt, double pA, double pB, double pC,
+                            double pD, double pE, double pF) {
+  // MEGA RIPPLE (board BBfda3Tf, James 2026-11-25; the name came off a
+  // physically simulated die, 6: even = MEGA). Real ripples: a wave
+  // equation on a grid a quarter of the picture's size, with rain, and
+  // RIPPLE DROP from Companion, MIDI or a cue, dropping rings into it.
+  // The rings spread, cross and bounce off the edges. The picture is seen
+  // through the water: bent by the slope of the surface, glinting where
+  // it faces the light, brighter where the rings focus it. Under the
+  // water the picture can FLOW and MELT: a kept pool at half size,
+  // pushed along a slow current and the ripples' own slope, as Melt
+  // keeps its drips. Everything is read bilinearly: the bend is a
+  // fraction of a pixel at the edge of a ring, and a whole-pixel step is
+  // what the eye catches.
+  if (!state) return;
+  const int W = ctx.width, H = ctx.height;
+  static thread_local MegaRippleWater water;
+  if (!megaRippleWater(state, ctx, amt, pA, pB, pC, pF, water)) return;
+  const int RW = water.RW, RH = water.RH, PW = water.PW, PH = water.PH;
+  const std::size_t pcount = static_cast<std::size_t>(PW) * PH;
+  const std::size_t kHead = 32;
+  const std::size_t rcount = static_cast<std::size_t>(RW) * RH;
+  std::vector<std::uint8_t>& store = *state;
+  auto headerAt = [&](int i) { std::int32_t v; std::memcpy(&v, store.data() + i * 4, 4); return v; };
+  auto setHeader = [&](int i, std::int32_t v) { std::memcpy(store.data() + i * 4, &v, 4); };
+  std::uint16_t* pool = reinterpret_cast<std::uint16_t*>(store.data() + kHead + rcount * 2 * sizeof(float));
+  const double t = ctx.seconds >= 0.0 ? ctx.seconds : static_cast<double>(ctx.frameIndex) / 30.0;
+  const std::vector<float>& gx = water.gx;
+  const std::vector<float>& gy = water.gy;
+  const std::size_t total = static_cast<std::size_t>(W) * H;
+  static thread_local std::vector<std::uint8_t> src;
+  src.assign(pixels.begin(), pixels.begin() + static_cast<std::ptrdiff_t>(total * 4));
+  // FLOW and MELT: the kept pool, at half size, 8.8 fixed point
+  const bool pooled = pD > 0.001 || pE > 0.001;
+  if (pooled && !ctx.stateHold) {
+    const bool fresh = headerAt(6) == 0;
+    const double keep = pE * 0.965;
+    const double push = pD * 0.012 * PW;   // pool pixels a frame, at most about one percent of the width
+    static thread_local std::vector<std::uint16_t> next;
+    next.resize(pcount * 3);
+    const std::uint8_t* from = src.data();
+    for (int y = 0; y < PH; ++y) {
+      for (int x = 0; x < PW; ++x) {
+        const double qx = static_cast<double>(x) / PW, qy = static_cast<double>(y) / PH;
+        // a slow current, plus the slope of the water above it
+        const std::size_t rk = static_cast<std::size_t>(std::min(RH - 1, y * RH / PH)) * RW + std::min(RW - 1, x * RW / PW);
+        const double fxv = push * (std::sin(qy * 5.0 + t * 0.7) + std::sin((qx + qy) * 3.5 - t * 0.9)) * 0.5 + gx[rk] * 2.0 * pD;
+        const double fyv = push * (std::cos(qx * 5.0 - t * 0.6) + std::cos((qx - qy) * 4.0 + t * 0.8)) * 0.5 + gy[rk] * 2.0 * pD;
+        const double sx = std::clamp(x - fxv, 0.0, PW - 1.001), sy = std::clamp(y - fyv, 0.0, PH - 1.001);
+        const int x0 = static_cast<int>(sx), y0 = static_cast<int>(sy);
+        const double tx = sx - x0, ty = sy - y0;
+        const int ix = std::min(W - 1, x * 2), iy = std::min(H - 1, y * 2);
+        const std::uint8_t* here = from + (static_cast<std::size_t>(iy) * W + ix) * 4;
+        for (int c = 0; c < 3; ++c) {
+          auto at = [&](int xx, int yy) { return static_cast<double>(pool[(static_cast<std::size_t>(yy) * PW + xx) * 3 + c]); };
+          const double old = fresh ? here[c] * 256.0
+            : (at(x0, y0) * (1 - tx) + at(std::min(PW - 1, x0 + 1), y0) * tx) * (1 - ty) +
+              (at(x0, std::min(PH - 1, y0 + 1)) * (1 - tx) + at(std::min(PW - 1, x0 + 1), std::min(PH - 1, y0 + 1)) * tx) * ty;
+          const double v = here[c] * 256.0 * (1.0 - keep) + old * keep;
+          next[(static_cast<std::size_t>(y) * PW + x) * 3 + c] = static_cast<std::uint16_t>(std::clamp(v, 0.0, 65535.0));
+        }
+      }
+    }
+    std::memcpy(pool, next.data(), pcount * 3 * sizeof(std::uint16_t));
+    setHeader(6, 1);
+  }
+  const bool usePool = pooled && headerAt(6) != 0;
+  const double poolMix = std::min(1.0, pD * 0.6 + pE);
+  // RIPPLE (the amount): how far the water bends the picture, a share of the short side
+  const double bend = amt * 0.05 * std::min(W, H);
+  const int mode = std::clamp(fx.choiceA, 0, 2);   // 0 the picture's own, 1 chrome, 2 gold
+  rippleShow(pixels, ctx, src.data(), water, bend, mode, pool, usePool, poolMix);
+}
+
+// SUPER RIPPLE'S FIELD, shared by the CPU effect and the GPU plan
+// (gpu_effects.cpp), as Mega Ripple's water is: the flow, its light and its
+// shine on a grid about 135 cells across the short side, drawn by rippleShow
+// (the GPU's mripShowMain). Stateless: everything is the time on the clock.
+//
+// The flow is a warp of a warp (a field read at a point that a second field
+// has moved), of seven crossed waves turning at their own rates, so it rolls
+// and billows like smoke instead of rippling like water; a slow wave rolls
+// through on top. The flow is also a height: its slope shades the surface and
+// catches a highlight, so the picture reads as molten. The light MULTIPLIES
+// the picture, so black stays black and only the picture shines.
+inline bool superRippleField(const CueEffectContext& ctx, double pA, double pB, double pC, double pD, double pE,
+                             MegaRippleWater& field) {
+  const int W = ctx.width, H = ctx.height;
+  if (W < 8 || H < 8) return false;
+  const double shortSide = static_cast<double>(std::min(W, H));
+  const double cell = shortSide / 135.0;
+  const int RW = std::max(8, static_cast<int>(std::lround(W / cell)));
+  const int RH = std::max(8, static_cast<int>(std::lround(H / cell)));
+  field.RW = RW; field.RH = RH; field.PW = 1; field.PH = 1;
+  const std::size_t n = static_cast<std::size_t>(RW) * RH;
+  field.gx.assign(n, 0.0f); field.gy.assign(n, 0.0f); field.lit.assign(n, 1.0f); field.glow.assign(n, 0.0f);
+  static thread_local std::vector<float> height;
+  height.assign(n, 0.0f);
+  const double t = ctx.seconds >= 0.0 ? ctx.seconds : static_cast<double>(ctx.frameIndex) / 30.0;
+  const double speed = 0.12 * std::pow(40.0, pA);       // SPEED: 0.12 .. 4.8
+  const double scale = 3.5 * std::pow(0.2, pB);         // SIZE: fine curls .. one swirl
+  const double warp = 0.6 + 5.4 * pC;                   // SMOKE: how far the second field moves the first
+  const double wave = 1.2 * pE;                         // WAVE
+  constexpr int kOct = 7;
+  static const double kFreq[kOct] = {1.0, 1.7, 2.9, 4.3, 6.1, 8.7, 12.3};
+  double dirX[kOct], dirY[kOct], phase[kOct], amp[kOct], rate[kOct], ampSum = 0.0;
+  for (int k = 0; k < kOct; ++k) {
+    const double a = 0.4 + k * 2.399963229728653;       // the golden angle: no two waves line up
+    dirX[k] = std::cos(a) * kFreq[k];
+    dirY[k] = std::sin(a) * kFreq[k];
+    phase[k] = 0.3 + k * 1.7;
+    amp[k] = std::pow(0.62, k);
+    rate[k] = 0.3 + 0.13 * k;
+    ampSum += amp[k];
+  }
+  const double tt = t * speed;
+  auto fbm = [&](double x, double y, double time, double seed) {
+    double acc = 0.0;
+    for (int k = 0; k < kOct; ++k) {
+      acc += amp[k] * std::sin(x * dirX[k] + y * dirY[k] + phase[k] + seed * (k + 1) + time * rate[k]);
+    }
+    return acc / ampSum;
+  };
+  const double wavePhase = std::fmod(t * speed * 6.3, 6.283185307179586);
+  float* GX = field.gx.data(); float* GY = field.gy.data(); float* HT = height.data();
+  detail::parallelRows(RH, RW * 40, [&](int firstRow, int lastRow) {
+    for (int y = firstRow; y < lastRow; ++y) {
+      const double v = ((y + 0.5) * H / RH - H * 0.5) / shortSide;
+      for (int x = 0; x < RW; ++x) {
+        const double u = ((x + 0.5) * W / RW - W * 0.5) / shortSide;
+        const double sx = u * scale, sy = v * scale;
+        const double qx = fbm(sx, sy, tt, 0.0), qy = fbm(sx + 5.2, sy + 1.3, tt, 1.7);
+        const double rx = fbm(sx + warp * qx, sy + warp * qy, tt * 1.3, 3.1);
+        const double ry = fbm(sx + warp * qx + 1.7, sy + warp * qy + 9.2, tt * 1.3, 4.4);
+        const double w = wave * std::sin((u * 0.9 - v * 0.4) * 4.0 - wavePhase);
+        const std::size_t k = static_cast<std::size_t>(y) * RW + x;
+        GX[k] = static_cast<float>(rx + 0.6 * w);
+        GY[k] = static_cast<float>(ry + 0.3 * w);
+        HT[k] = static_cast<float>(rx * 0.6 + ry * 0.4 + 0.3 * w);
+      }
+    }
+  });
+  // the light: the slope of the height, in short-side units
+  const double step = 1.0 / 135.0;
+  const double lx0 = -0.45, ly0 = -0.55, lz0 = 0.7;
+  const double ln = std::sqrt(lx0 * lx0 + ly0 * ly0 + lz0 * lz0);
+  const double lx = lx0 / ln, ly = ly0 / ln, lz = lz0 / ln;
+  const double hz0 = lz + 1.0, hn = std::sqrt(lx * lx + ly * ly + hz0 * hz0);
+  const double hx = lx / hn, hy = ly / hn, hz = hz0 / hn;
+  const double gloss = pD;
+  for (int y = 0; y < RH; ++y) {
+    const int y0 = std::max(0, y - 1), y1 = std::min(RH - 1, y + 1);
+    for (int x = 0; x < RW; ++x) {
+      const int x0 = std::max(0, x - 1), x1 = std::min(RW - 1, x + 1);
+      const double du = (HT[static_cast<std::size_t>(y) * RW + x1] - HT[static_cast<std::size_t>(y) * RW + x0]) / ((x1 - x0) * step);
+      const double dv = (HT[static_cast<std::size_t>(y1) * RW + x] - HT[static_cast<std::size_t>(y0) * RW + x]) / ((y1 - y0) * step);
+      double nx = -du * 0.148, ny = -dv * 0.148, nz = 1.0;
+      const double nn = std::sqrt(nx * nx + ny * ny + nz * nz);
+      nx /= nn; ny /= nn; nz /= nn;
+      const double diff = std::clamp(nx * lx + ny * ly + nz * lz, 0.0, 1.0);
+      const double spec = std::pow(std::clamp(nx * hx + ny * hy + nz * hz, 0.0, 1.0), 60.0);
+      const double shade = 0.55 + 0.6 * diff;
+      field.lit[static_cast<std::size_t>(y) * RW + x] =
+        static_cast<float>(shade * (1.0 - 0.3 * gloss) + 0.3 * gloss + gloss * spec * 2.5);
+    }
+  }
+  return true;
+}
+
+inline void applySuperRipple(std::vector<std::uint8_t>& pixels, const CueEffect& fx, const CueEffectContext& ctx,
+                             double amt, double pA, double pB, double pC, double pD, double pE) {
+  static thread_local MegaRippleWater field;
+  if (!superRippleField(ctx, pA, pB, pC, pD, pE, field)) return;
+  const std::size_t total = static_cast<std::size_t>(ctx.width) * ctx.height;
+  static thread_local std::vector<std::uint8_t> src;
+  src.assign(pixels.begin(), pixels.begin() + static_cast<std::ptrdiff_t>(total * 4));
+  // MELT (the amount): how far the flow carries the picture, a share of the short side
+  const double bend = amt * 0.3 * std::min(ctx.width, ctx.height);
+  rippleShow(pixels, ctx, src.data(), field, bend, std::clamp(fx.choiceA, 0, 2), nullptr, false, 0.0);
 }
 
 inline void applyCueEffectStack(std::vector<std::uint8_t>& pixels,
@@ -7593,6 +7750,10 @@ inline void applyCueEffectStack(std::vector<std::uint8_t>& pixels,
 
       case CueEffectKind::MegaRipple:
         applyMegaRipple(pixels, fx, ctx, state, amt, pA, pB, pC, pD, pE, pF);
+        break;
+
+      case CueEffectKind::SuperRipple:
+        applySuperRipple(pixels, fx, ctx, amt, pA, pB, pC, pD, pE);
         break;
 
       case CueEffectKind::CircuitBend: {
