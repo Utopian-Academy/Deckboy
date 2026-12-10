@@ -61,6 +61,7 @@
 - Fixed an issue where the lesson step that asks you to press a ~ passed only for an effect's oscillator. Any ~ now passes: position, a source's own control or a tone.
 - Fixed an issue where a phone page lost its desk when the desk's address changed. The page now finds the desk again.
 - Fixed an issue where a multiview window for an output or a playlist showed a cut when the output did a transition. A window for an output now shows that output's picture as it goes out, with its transitions, layers, masks and effects (before warp and edge blend, like PROGRAMME). The playlist pictures in the Console, Rundown, Clip Grid and Pro Player layouts show the transition too.
+- Fixed an issue where, on Windows, an output set to a fixed size (for example VIDEO 1920X1080) left full screen every time you clicked the desk, and after three times in 15 seconds stayed out of full screen for 30 seconds. An output of a fixed size now stays full screen, with its picture scaled to the screen, and the screen's display mode does not change. Only a refresh rate that you set changes the display mode.
 - Fixed an issue where the suggestion to convert to HAP came back in every show. Once you close it, or convert, it does not come back on this computer.
 - Fixed an issue where CARD ON ALL could not turn the test cards off. Now it turns every card off when any output shows one, and turns them on when none does.
 - Fixed an issue where, after the Scopes lesson, the program monitor stayed on BOTH, also in the lessons after it. A lesson now gives back the monitor view that you had.
