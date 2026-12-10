@@ -92,6 +92,22 @@ class Desk:
         self.out.close()
 
 
+def changed_yellow(on, off):
+    """Pixels that differ between two snapshots and are yellowish in the first."""
+    if on.size != off.size:
+        return 0
+    a, b = on.load(), off.load()
+    w, h = on.size
+    n = 0
+    for y in range(h):
+        for x in range(w):
+            r, g, bl = a[x, y]
+            r2, g2, b2 = b[x, y]
+            if abs(r - r2) + abs(g - g2) + abs(bl - b2) > 90 and r > 140 and g > 120 and bl < 120 and r - bl > 70:
+                n += 1
+    return n
+
+
 def measure(im, colour="white"):
     """The words' bounding box and pixel count, and how many pixels are dark (a box)."""
     px = im.load()
@@ -163,13 +179,19 @@ def main():
         d.cmd("PATTERN ADD full-blue")
         d.cmd("SELECT 2")
         time.sleep(6.0)
-        _, on_monitor, _ = measure(d.snap("UISNAP", "ui_on"), "yellow")
+        ui_on = d.snap("UISNAP", "ui_on")
         d.cmd("SUBTITLE OFF")
         time.sleep(6.0)
-        _, off_monitor, _ = measure(d.snap("UISNAP", "ui_off"), "yellow")
+        ui_off = d.snap("UISNAP", "ui_off")
         d.cmd("SUBTITLE ON")
-        check(on_monitor > off_monitor + 20, "the monitor shows them with no output on (%d yellow px, %d with them off)"
-              % (on_monitor, off_monitor))
+        # What CHANGED between the two, and is yellowish with them on. A
+        # strict "yellow" count found 59 px on a 1080p desk and 3 on the
+        # Linux runner's 1280x992 one, where the monitor is small and the
+        # words anti-aliased (they were there: 12-09); a loose one finds the
+        # yellow-green theme everywhere. The difference is neither.
+        on_monitor = changed_yellow(ui_on, ui_off)
+        check(on_monitor > 20, "the monitor shows them with no output on (%d yellow px that are not there with them off)"
+              % on_monitor)
         d.cmd("SELECT 1")
         d.cmd("SUBTITLE LOOK COLOUR white")
 

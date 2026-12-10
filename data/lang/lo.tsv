@@ -6129,3 +6129,41 @@ CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: PLAYLIST'S ຫຼື
 {1} does not show this playlist, so this cue plays nowhere	{1} ບໍ່ສະແດງ playlist ນີ້ ດັ່ງນັ້ນ cue ນີ້ບໍ່ຫຼິ້ນຢູ່ໃສເລີຍ
 CARD ON {1}	ບັດເປີດ {1}
 CARD OFF {1}	ບັດປິດ {1}
+A GLOW	ແສງຟຸ້ງ
+SOFTER	ອ່ອນລົງ
+A FRAME	ພາບໜຶ່ງ
+COUNTED	ນັບແລ້ວ
+A SHADOW	ເງົາ
+IN ORDER	ຕາມລຳດັບ
+JUST ONE	ພຽງໜຶ່ງ
+SHOWTIME	ເວລາໂຊ
+TOO FAST	ໄວເກີນ
+A RED TAG	ປ້າຍແດງ
+GOODNIGHT	ລາຕີສະຫວັດ
+THE CAPER	ແຜນການ
+THE VOICE	ສຽງເວົ້າ
+The heist	ການປຸ້ນ
+LINE IT UP	ກຽມໄວ້
+Obviously.	ແນ່ນອນ.
+THE CASTLE	ປາສາດ
+THE ENCORE	ອັງກໍ
+THE TIMING	ຈັງຫວະເວລາ
+ALL AT ONCE	ທັງໝົດຄັ້ງດຽວ
+Two screens	ສອງໜ້າຈໍ
+BOTH SCREENS	ໜ້າຈໍທັງສອງ
+HER CLOSE-UP	ພາບໃກ້ຂອງນາງ
+SWITCH IT ON	ເປີດເລີຍ
+CLEAN GETAWAY	ໜີລອດສະອາດ
+HER BEST SIDE	ມຸມງາມທີ່ສຸດຂອງນາງ
+Roll the tape	ແລ່ນເທບ
+Count it aloud	ນັບອອກສຽງ
+THE DRAWBRIDGE	ຂົວຍົກ
+GATHER THE CREW	ລວມທີມງານ
+ON AIR IN SIXTY	ສົດໃນ 60 ວິນາທີ
+THE LAST THIRTY	30 ວິນາທີສຸດທ້າຍ
+The glamour shot	ພາບງາມພິເສດ
+The castle, with the Countess	ປາສາດ ກັບ Countess
+The newsroom, with Max Headspace	ຫ້ອງຂ່າວ ກັບ Max Headspace
+The talk show, with Miss Piggles	ທອກໂຊ ກັບ Miss Piggles
+The museum, with Carmine Sandiago	ພິພິທະພັນ ກັບ Carmine Sandiago
+The double life, with Hanna Montanya	ຊີວິດສອງໜ້າ ກັບ Hanna Montanya

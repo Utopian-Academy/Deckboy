@@ -6155,3 +6155,41 @@ CUEOUTPUT: PLAYLIST'S or an output from 1 to {1}	CUEOUTPUT: ⵜⵉⵏ ⵜⴱⴷ�
 {1} does not show this playlist, so this cue plays nowhere	{1} ⵓⵔ ⵉⵙⵎⴰⵍ ⵜⴰⴱⴷⴰⵔⵜ ⴰⴷ, ⵙ ⵓⵢⴰ cue ⴰⴷ ⵓⵔ ⵉⵜⵜⵖⵔⴰ ⴳ ⴽⵔⴰ ⵏ ⵓⴷⵖⴰⵔ
 CARD ON {1}	ⵜⴰⵡⵔⵉⵇⵜ ⵉⵔⵎⴷ {1}
 CARD OFF {1}	ⵜⴰⵡⵔⵉⵇⵜ ⵉⵅⵙⴰ {1}
+A GLOW	ⴰⵛⵄⵍⴰⵍ
+SOFTER	ⵙⵍⵡⵓ ⵓⴳⴳⴰⵔ
+A FRAME	ⵢⴰⵜ ⵜⵡⵍⴰⴼⵜ
+COUNTED	ⵉⵜⵜⵓⵙⵎⴹⵏ
+A SHADOW	ⵢⴰⵏ ⵓⵎⴰⵍⵓ
+IN ORDER	ⵙ ⵓⵙⵎⵎⵉⵥⵍ
+JUST ONE	ⵢⴰⵏ ⴽⴰⵏ
+SHOWTIME	ⴰⴽⵓⴷ ⵏ ⵓⵙⵙⴽⴰⵏ
+TOO FAST	ⴰⵖⴰⵡⵍ ⴱⴰⵀⵔⴰ
+A RED TAG	ⵢⴰⵜ ⵜⵎⴰⵜⴰⵔⵜ ⵜⴰⵣⴳⴳⴰⵖⵜ
+GOODNIGHT	ⵉⴹ ⵉⴼⵓⵍⴽⵉⵏ
+THE CAPER	ⵜⴰⵃⵉⵍⵜ
+THE VOICE	ⵜⴰⵖⵓⵛⵜ
+The heist	ⵜⵓⴽⵔⴹⴰ
+LINE IT UP	ⵀⴳⴳ ⵜ
+Obviously.	ⵉⴱⴰⵏ.
+THE CASTLE	ⵜⵉⵖⵔⵎⵜ
+THE ENCORE	ⴰⵙⵙⴽⴰⵏ ⵉⵔⵏⴰⵏ
+THE TIMING	ⴰⵙⵎⵙⴰⵙⴰ ⵏ ⵓⴽⵓⴷ
+ALL AT ONCE	ⴰⴽⴽ ⵢⴰⵜ ⵜⵉⴽⴽⵍⵜ
+Two screens	ⵙⵉⵏ ⵉⴳⴷⵉⵍⵏ
+BOTH SCREENS	ⵉⴳⴷⵉⵍⵏ ⵉ ⵙⵉⵏ
+HER CLOSE-UP	ⵜⴰⵡⵍⴰⴼⵜ ⵏⵏⵙ ⵙ ⵜⵇⵔⴱⵜ
+SWITCH IT ON	ⵔⵎⴷ ⵜ
+CLEAN GETAWAY	ⴰⵔⵡⵍ ⵉⵣⴷⴷⵉⴳⵏ
+HER BEST SIDE	ⵜⴰⵙⴳⴰ ⵏⵏⵙ ⵢⵓⴼⵏ
+Roll the tape	ⵙⵙⴷⴷⵓ ⵜⴰⵙⴼⵉⴼⵜ
+Count it aloud	ⵙⵎⴹⵏ ⵜ ⵙ ⵜⵖⵓⵛⵜ
+THE DRAWBRIDGE	ⵜⵉⵇⵏⵟⵔⵜ ⵉⵜⵜⵓⵙⵙⵓⵍⴰⵢⵏ
+GATHER THE CREW	ⵙⴷⵓⴽⴽⵍ ⵜⴰⵔⴰⴱⴱⵓⵜ
+ON AIR IN SIXTY	ⵖ ⵜⵓⴼⴼⵖⴰ ⴷⴼⴼⵉⵔ 60 ⵏ ⵜⵙⵉⵏⵉⵏ
+THE LAST THIRTY	30 ⵏ ⵜⵙⵉⵏⵉⵏ ⵜⵉⴳⴳⵓⵔⴰ
+The glamour shot	ⵜⴰⵡⵍⴰⴼⵜ ⵏ ⵜⵓⴼⵓⵍⴽⵉ
+The castle, with the Countess	ⵜⵉⵖⵔⵎⵜ, ⴷ Countess
+The newsroom, with Max Headspace	ⵜⴰⵎⵙⵙⵓⵔⵜ ⵏ ⵉⵏⵖⵎⵉⵙⵏ, ⴷ Max Headspace
+The talk show, with Miss Piggles	ⴰⵙⴽⴰⵏ ⵏ ⵓⵎⵙⴰⵡⴰⵍ, ⴷ Miss Piggles
+The museum, with Carmine Sandiago	ⵜⴰⴷⴷⴰⵔⵜ ⵏ ⵜⵖⴰⵡⵙⵉⵡⵉⵏ, ⴷ Carmine Sandiago
+The double life, with Hanna Montanya	ⵜⵓⴷⵔⵜ ⵙ ⵙⵏⴰⵜ ⵜⵙⴳⵡⵉⵏ, ⴷ Hanna Montanya
