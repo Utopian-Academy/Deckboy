@@ -6228,3 +6228,4 @@ Press END ALL, or Esc. Everything stops. I'll put your layout back, skapi.	「�
 One output per cue: a cue for one screen while the other keeps what it had.	キューごとに出力ひとつ：一方の画面用のキュー、もう一方はそのまま。
 Both screens, one screen, both again. You just ran a two-screen show, skapi.	両方の画面、片方、また両方。今、二画面ショーを回したね、skapi。
 Group cues: four cameras in one row, in order, all at once, or on a timeline.	グループキュー：一列に四台のカメラ、順序どおり、一斉に、またはタイムラインで。
+Group the selected cues (on a group: ungroup)	選択キューをグループ化（グループ上では：グループ解除）

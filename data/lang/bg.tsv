@@ -6223,3 +6223,4 @@ Press END ALL, or Esc. Everything stops. I'll put your layout back, skapi.	На�
 One output per cue: a cue for one screen while the other keeps what it had.	Един изход на сигнал: сигнал за един екран, докато другият запазва каквото е имал.
 Both screens, one screen, both again. You just ran a two-screen show, skapi.	Двата екрана, един екран, пак двата. Току-що изкара шоу с два екрана, skapi.
 Group cues: four cameras in one row, in order, all at once, or on a timeline.	Групови сигнали: четири камери в един ред, по ред, всички наведнъж или на времева линия.
+Group the selected cues (on a group: ungroup)	Групирай избраните cue (върху група: разгрупирай)
