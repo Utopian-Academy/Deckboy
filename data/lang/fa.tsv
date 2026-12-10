@@ -6248,3 +6248,4 @@ OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: ثانیه باید 0
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: قالب مورد انتظار: CUE، یک سبک (CUT, CROSSFADE, DIPBLACK...) یا ثانیهٔ 0-10
 the playlist's	مال فهرست پخش
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: قالب مورد انتظار: CUE, PLAYLIST, یک سبک (CUT, CROSSFADE, DIPBLACK...) یا ثانیه 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: PLAYLIST، یک سبک (CUT, CROSSFADE, DIPBLACK...) یا ثانیه 0-10 لازم است

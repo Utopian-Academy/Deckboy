@@ -5439,24 +5439,12 @@
     }
     return floor;
   }
-  // An output's transition when the cue's does not decide it: its own, or
-  // its playlist's TRANSITION (PLAYLIST'S: a cue's own transition does not
-  // reach it). False when the output follows the cue.
-  bool outputOwnTransition(const OutputTarget& out, int deckIndex, TransitionStyle& style,
+  // An output's transition of its own (CUT, or a style and time). False for
+  // PLAYLIST'S: the take's transition, the playlist's or the cue's own when
+  // the cue has one (James 2026-12-10, "1").
+  bool outputOwnTransition(const OutputTarget& out, int /*deckIndex*/, TransitionStyle& style,
                            double& seconds) const {
-    if (out.transitionMode == "cue") return false;
-    if (out.transitionMode == "playlist") {
-      const int parent = laneParentDeck(deckIndex);
-      if (parent < 0 || parent >= static_cast<int>(project_.decks.size())) {
-        style = TransitionStyle::Cut;
-        seconds = 0.0;
-        return true;
-      }
-      const Deck& deck = project_.decks[static_cast<std::size_t>(parent)];
-      style = parseTransitionStyleToken(deck.transitionStyle);
-      seconds = std::clamp(deck.transitionSeconds, 0.0, 10.0);
-      return true;
-    }
+    if (outputFollowsPlaylist(out)) return false;
     style = parseTransitionStyleToken(out.transitionMode);
     seconds = std::clamp(out.transitionSeconds, 0.0, 10.0);
     return true;

@@ -6232,3 +6232,4 @@ OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: چرکەکان دەب
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: چاوەڕوانکراو: CUE, شێوازێک (CUT, CROSSFADE, DIPBLACK...) یان چرکەی 0-10
 the playlist's	هی لیستی لێدان
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: چاوەڕوانکراو: CUE, PLAYLIST, شێوازێک (CUT, CROSSFADE, DIPBLACK...) یان چرکە 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: چاوەڕوانکراو PLAYLIST، شێوازێک (CUT, CROSSFADE, DIPBLACK...) یان چرکە 0-10

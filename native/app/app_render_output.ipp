@@ -5685,9 +5685,9 @@
   // ── WHAT ONE OUTPUT'S TRANSITION LOOKS LIKE NOW ─────────────────────────
   //
   // Every output is its own programme (James 2026-12-09, "Own"): the style
-  // and time are the output's own, or the cue's when it is set to follow
-  // the cue (mode "cue", every output saved before this) and on the desk's
-  // own monitor (outputIndex < 0). Progress is that output's own: the time
+  // and time are the output's own, or the take's (the playlist's, or the
+  // cue's own) when it is PLAYLIST'S, as every output saved before this is,
+  // and on the desk's own monitor (outputIndex < 0). Progress is that output's own: the time
   // since the take over its own length, so a 2 s dissolve and a cut can run
   // side by side from one take. The engine keeps the outgoing picture for
   // the slowest of them (syncOutputTransitionFloors).

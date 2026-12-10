@@ -6200,3 +6200,4 @@ OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: ⵜⵉⵙⵉⵏⵉⵏ
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ⵉⵜⵜⵓⵔⵊⴰ CUE, ⴰⵏⴰⵡ (CUT, CROSSFADE, DIPBLACK...) ⵏⵖ ⵜⵉⵙⵉⵏⵉⵏ 0-10
 the playlist's	ⵜⵉⵏ ⵜⴱⴷⴰⵔⵜ
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ⵉⵜⵜⵓⵔⵊⴰ CUE, PLAYLIST, ⵜⴰⵖⴰⵔⴰ (CUT, CROSSFADE, DIPBLACK...) ⵏⵖ ⵜⵉⵙⵉⵏⵉⵏ ⵙⴳ 0 ⴰⵔ 10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ⵉⵜⵜⵓⵔⵊⴰ ⵜⴰⴱⴷⴰⵔⵜ, ⵢⴰⵏ ⵓⵏⴰⵡ (CUT, CROSSFADE, DIPBLACK...) ⵏⵖ ⵜⵉⵙⵉⵏⵉⵏ ⵙⴳ 0 ⴰⵔ 10

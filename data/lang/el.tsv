@@ -6223,3 +6223,4 @@ OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: τα δευτερόλ
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: αναμένεται CUE, ένα στυλ (CUT, CROSSFADE, DIPBLACK...) ή δευτερόλεπτα 0-10
 the playlist's	της λίστας
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: αναμένεται CUE, PLAYLIST, ένα στυλ (CUT, CROSSFADE, DIPBLACK...) ή δευτερόλεπτα 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: αναμένεται PLAYLIST, ένα στυλ (CUT, CROSSFADE, DIPBLACK...) ή δευτερόλεπτα 0-10

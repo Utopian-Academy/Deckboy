@@ -6171,3 +6171,4 @@ OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: số giây phải t�
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: cần CUE, một kiểu (CUT, CROSSFADE, DIPBLACK...) hoặc số giây 0-10
 the playlist's	của playlist
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: cần CUE, PLAYLIST, một kiểu (CUT, CROSSFADE, DIPBLACK...) hoặc số giây 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: cần PLAYLIST, một kiểu (CUT, CROSSFADE, DIPBLACK...) hoặc số giây 0-10

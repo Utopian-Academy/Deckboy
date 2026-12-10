@@ -6223,3 +6223,4 @@ OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: feumaidh na diogan a 
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: tha dùil ri CUE, stoidhle (CUT, CROSSFADE, DIPBLACK...) no diogan 0-10
 the playlist's	na liosta-cluiche
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: tha dùil ri CUE, PLAYLIST, stoidhle (CUT, CROSSFADE, DIPBLACK...) no diogan 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: bha dùil ri PLAYLIST, stoidhle (CUT, CROSSFADE, DIPBLACK...) no diogan 0-10

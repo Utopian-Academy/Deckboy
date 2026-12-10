@@ -6178,3 +6178,4 @@ OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: imizuzwana kumele ibe
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: kulindelwe CUE, isitayela (CUT, CROSSFADE, DIPBLACK...) noma imizuzwana engu-0-10
 the playlist's	okohlu
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: kulindelwe CUE, PLAYLIST, isitayela (CUT, CROSSFADE, DIPBLACK...) noma imizuzwana ephakathi kuka-0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: kulindeleke UHLU, isitayela (CUT, CROSSFADE, DIPBLACK...) noma imizuzwana engu-0-10

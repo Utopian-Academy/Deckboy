@@ -6193,3 +6193,4 @@ OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: pono nā kekona he 0-
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: e hoʻokomo i CUE, he ʻano (CUT, CROSSFADE, DIPBLACK...) a i ʻole nā kekona 0-10
 the playlist's	o ka papa helu
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: e hoʻokomo i CUE, PLAYLIST, he ʻano (CUT, CROSSFADE, DIPBLACK...) a i ʻole nā kekona 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: pono he PAPA HELU, he ʻano (CUT, CROSSFADE, DIPBLACK...) a i ʻole nā kekona 0-10

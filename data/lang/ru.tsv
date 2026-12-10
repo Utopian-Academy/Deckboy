@@ -6194,3 +6194,4 @@ OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: секунды дол
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ожидается CUE, стиль (CUT, CROSSFADE, DIPBLACK...) или секунды 0-10
 the playlist's	плейлиста
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ожидается CUE, PLAYLIST, стиль (CUT, CROSSFADE, DIPBLACK...) или секунды 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ожидается ПЛЕЙЛИСТ, стиль (CUT, CROSSFADE, DIPBLACK...) или секунды 0-10

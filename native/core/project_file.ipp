@@ -835,7 +835,7 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
       << '\t' << escapeField(deckboy::slices::serializeGrids(outputTarget.slices))  // 116: their meshes
       << '\t' << (outputTarget.outputFlipHorizontal ? 1 : 0)
       << '\t' << (outputTarget.outputFlipVertical ? 1 : 0)
-      << '\t' << escapeField(outputTarget.transitionMode)     // 119: own transition, or "cue"
+      << '\t' << escapeField(outputTarget.transitionMode)     // 119: own transition, or "playlist"
       << '\t' << outputTarget.transitionSeconds               // 120: its time
       << '\n';
   }
@@ -2347,13 +2347,13 @@ bool applyProjectScalarLinePart2(Project& project, const std::vector<std::string
       outputTarget.outputFlipHorizontal = safeBool(fields, 117, false);
       outputTarget.outputFlipVertical = safeBool(fields, 118, false);
     }
-    // Saved before outputs had their own transition: it follows the cue, as
-    // it did then.
+    // Saved before outputs had their own transition: PLAYLIST'S, the take's
+    // transition, as it was then.
     if (fields.size() >= 121 && !safeString(fields, 119).empty()) {
       outputTarget.transitionMode = safeString(fields, 119);
       outputTarget.transitionSeconds = std::clamp(safeDouble(fields, 120, 0.0), 0.0, 10.0);
     } else {
-      outputTarget.transitionMode = "cue";
+      outputTarget.transitionMode = "playlist";
       outputTarget.transitionSeconds = 0.0;
     }
   } else if (fields[0] == "layer_assignment" || fields[0] == "group_preset" ||

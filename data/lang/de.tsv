@@ -6181,3 +6181,4 @@ OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: Sekunden müssen 0-10
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: erwartet CUE, einen Stil (CUT, CROSSFADE, DIPBLACK...) oder Sekunden 0-10
 the playlist's	der Playlist
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: erwartet CUE, PLAYLIST, einen Stil (CUT, CROSSFADE, DIPBLACK...) oder Sekunden 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: erwartet PLAYLIST, einen Stil (CUT, CROSSFADE, DIPBLACK...) oder Sekunden 0-10

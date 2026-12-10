@@ -5294,3 +5294,4 @@ OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: sekundės turi būti 
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: tikėtasi CUE, stiliaus (CUT, CROSSFADE, DIPBLACK...) arba sekundžių 0-10
 the playlist's	grojaraščio
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: tikėtasi CUE, PLAYLIST, stiliaus (CUT, CROSSFADE, DIPBLACK...) arba sekundžių 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: tikėtasi PLAYLIST, stiliaus (CUT, CROSSFADE, DIPBLACK...) arba 0-10 sekundžių

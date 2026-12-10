@@ -6246,3 +6246,4 @@ OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: يجب أن تكون 
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: المتوقع: CUE أو نمط (CUT, CROSSFADE, DIPBLACK...) أو ثوانٍ 0-10
 the playlist's	لقائمة التشغيل
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: المتوقع: CUE, PLAYLIST, نمط (CUT, CROSSFADE, DIPBLACK...) أو ثوانٍ 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: المتوقع PLAYLIST أو نمط (CUT, CROSSFADE, DIPBLACK...) أو ثوانٍ 0-10
