@@ -9789,14 +9789,18 @@
     SDL_SyncWindow(runtime->outputWindow);
 #endif
 
-    // Exclusive fullscreen (real display-mode switch) only when the operator
-    // explicitly asked for it: a fixed raster or a specific refresh rate.
-    // In the default display-native case the "selected mode" is the desktop
-    // mode anyway, so exclusive buys nothing over borderless fullscreen but
-    // costs a mode switch — screen blanking, focus quirks, and unreliable
-    // placement on mixed-DPI multi-monitor setups ("output frozen" /
-    // "taking over the wrong screen" field reports).
-    bool wantsExclusiveMode = !project_.outputFollowDisplay || project_.outputRefreshRateHz > 0.0;
+    // Exclusive fullscreen (a real display-mode switch) only when the operator
+    // asked for a refresh rate (VIDEO HZ). A FIXED SIZE is
+    // borderless like the default: the picture is scaled to the screen, as
+    // the note at setFocusedOutputEnabled has always said it is (James,
+    // 2026-12-10, "borderless, scaled"). Exclusive cost a mode switch --
+    // screen blanking, unreliable placement on mixed-DPI setups -- and on
+    // Windows it left full screen every time the desk took focus: recovery
+    // put it back, focus returned to the desk, it dropped again, and after
+    // three drops in 15 s recovery paused for 30 s with the projector showing
+    // a framed window. Measured: a 1920x1080 output on a 4K screen and on a
+    // 720p one both dropped on each focus change; borderless held through all.
+    bool wantsExclusiveMode = project_.outputRefreshRateHz > 0.0;
     SDL_DisplayMode selectedMode {};
     bool sizeAvailable = false;
     if (wantsExclusiveMode && selectDisplayModeForOutput(outputIndex, selectedMode, &sizeAvailable)) {
