@@ -39,6 +39,7 @@
 - Changed: the greeting is now "Ahoy hoy, it's Deckboy!".
 - Changed: `VIDEO BLEND` with no value now sends its values back in the reply. Before, it showed them only in a toast.
 - Changed: in Settings > Video Outputs, the test card has two buttons: CARD ON Output 1 (the selected output) and CARD ON ALL. Each button says what a press does.
+- Changed: the test card says each output's name once (OUTPUT 2, or its new name), the screen it is on, and which playlists feed it. When an output shows more than one playlist, each has its layer letter, A at the bottom, for example "SHOWS  A: Deck 1  B: Deck 2 (top)". The fps and missed-frames line is gone; INFO and STATUS still show them.
 - Changed: the splash screen at start is now chosen at random every time. Before, the first start of each new version showed the Deckboy wordmark.
 - Changed: a lesson's card moves so that it does not cover the picture, or a button or cue that it names.
 - Changed: a multiview window that shows an output shows only the output's name, for example OUTPUT 2 or SCHOOL HALL.
