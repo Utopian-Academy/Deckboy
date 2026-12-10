@@ -196,6 +196,13 @@ def main():
         command("CREW OFF")
         time.sleep(2)
         off = performance(port, "OFF")
+        # The same client, polling the same address, with the pages off (each
+        # answer a 404). On Linux CI the client's own work on a two-core
+        # runner cost the desk about 1.2 ms a frame (dc6fdcb7: 29.0 -> 30.1),
+        # which the gate charged to the crew pages. Against this baseline the
+        # difference is what serving them costs.
+        off_poll = performance(port, "OFF, the same polling (404s)",
+                               (lambda: http(base, "/crew/state", pin)) if base else None)
         command("CREW ON")
         time.sleep(2)
         idle = performance(port, "ON, no page")
@@ -203,8 +210,9 @@ def main():
             check(idle - off <= 1, "idle average frame-time increase <= 1 ms", "%.3f ms" % (idle - off))
         if base:
             busy = performance(port, "ON, polling at 250 ms", state)
-            if off is not None and busy is not None:
-                check(busy - off <= 1, "polling average frame-time increase <= 1 ms", "%.3f ms" % (busy - off))
+            if off_poll is not None and busy is not None:
+                check(busy - off_poll <= 1, "polling average frame-time increase <= 1 ms (against the same polling, off)",
+                      "%.3f ms" % (busy - off_poll))
             command("CREW OFF")
             check(http(base, "/crew/state", pin)[0] == 404, "disable closes state immediately")
     finally:
