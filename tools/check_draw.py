@@ -187,8 +187,13 @@ def run(exe, work):
 
         print("  saved, and saving")
         saved = db.saved()
-        line = next((l for l in saved.splitlines() if l.startswith("draw_brush\t")), "")
-        note("the brush is saved (%s)" % line.replace("\t", " | "), line.startswith("draw_brush\tbrush\te03030ff"), line)
+        # The brush is a desk setting since the desk/show split (0.99.432): it
+        # is kept with this computer in desk-settings.deckboy, not in the show.
+        desk = next(iter(sorted(db.work.rglob("desk-settings.deckboy"))), None)
+        desk_text = desk.read_text(encoding="utf8") if desk else ""
+        line = next((l for l in desk_text.splitlines() if l.startswith("draw_brush\t")), "")
+        note("the brush is kept with the desk (%s)" % line.replace("\t", " | "), line.startswith("draw_brush\tbrush\te03030ff"), line)
+        note("...and not in the show", "draw_brush\t" not in saved)
         note("the drawing is saved with its cue", "v1|replay|" in saved)
         still = work / "still.png"
         reply = db.send("DRAW SAVE STILL %s" % still)
