@@ -231,7 +231,14 @@ def backdrop_check(exe, work, show):
         if strip:
             click(db, strip, dx=strip[2] // 3)   # a third along: green
             reply = answer(db, "TIMER BACKDROP")
-            note("the hue strip sets the backdrop (#00FF00)", "#00FF00" in reply.upper(), reply)
+            # A third along is 120 deg only when the strip's width divides
+            # by 3; on Linux's 241-px strip the pixel is 119.5 deg, #02FF00.
+            # One pixel of a strip 200 px or wider moves red or blue by 8 at
+            # most, so green is FF with red and blue at 8 or under.
+            m = re.search(r"#([0-9A-F]{2})([0-9A-F]{2})([0-9A-F]{2})", reply.upper())
+            rgb = [int(v, 16) for v in m.groups()] if m else None
+            note("the hue strip sets the backdrop (green, #00FF00 give or take a pixel)",
+                 rgb is not None and rgb[1] == 0xFF and rgb[0] <= 8 and rgb[2] <= 8, reply)
         db.send("KEY Escape")
         note("Esc closes it", wait_for(lambda: not picker(db).get("open"), 2.0), picker(db))
 
