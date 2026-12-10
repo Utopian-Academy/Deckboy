@@ -109,16 +109,20 @@ try:
     for _ in range(20):
         time.sleep(1.0)
         status = send("STATUS")
-        if "status=Playing" in status and int((re.search(r"frames_shown=(\d+)", status) or [0, "0"])[1]) >= 1:
+        if int((re.search(r"frames_shown=(\d+)", status) or [0, "0"])[1]) >= 1 and \
+                int((re.search(r"decoded=(\d+)", status) or [0, "0"])[1]) >= 5:
             break
     shown = int((re.search(r"frames_shown=(\d+)", status) or [0, "0"])[1])
     playing = "status=Playing" in status
-    print("Mini from %s: %s, %d frames shown" % (os.path.basename(args.archive), "playing" if playing else "NOT playing", shown))
+    print("Mini from %s: %s, %d frames shown" % (os.path.basename(args.archive), "playing" if playing else "stopped" if shown else "NOT playing", shown))
     # PROOF IT PLAYS, not a speed test: a build machine with no GPU ran this
     # at half a frame a second. Playing, frames decoded and at least one on
     # screen says the download's libraries work; speed is measured elsewhere.
     decoded = int((re.search(r"decoded=(\d+)", status) or [0, "0"])[1])
-    ok = playing and decoded >= 5 and shown >= 1
+    # PLAYED, not "is playing": on the ARM runner Mini answered STATUS only
+    # after the short clip had ended (status=Stopped, decoded=205, 42 frames
+    # shown on fa63d413), and the check called that "did not play".
+    ok = decoded >= 5 and shown >= 1
     if not ok:
         # dur says whether the probe found the clip, decoded whether the
         # decoder produced anything, frames_shown whether any reached the screen.
