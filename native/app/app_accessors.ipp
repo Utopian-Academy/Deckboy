@@ -1555,10 +1555,10 @@
       case MultiviewFeed::Programme: return "PROGRAMME";
       case MultiviewFeed::Deck:      return deckLabel(multiviewTileDeck(tile));
       case MultiviewFeed::Output: {
-        // Its number as well as its name: output 1 is called "Programme"
-        // until it is renamed, which a programme window is called too.
-        const int o = multiviewTileOutput(tile);
-        return "OUT " + std::to_string(o + 1) + "  " + toUpper(outputLabel(o));
+        // Its name, and only its name: unnamed, the name is its number
+        // ("OUTPUT 2"), so "OUT 2  OUTPUT 2" said it twice; renamed, the name
+        // is what the operator calls it (James, 2026-12-10).
+        return toUpper(outputLabel(multiviewTileOutput(tile)));
       }
       case MultiviewFeed::Clock:     return "CLOCK";
       case MultiviewFeed::Scopes:    return "SCOPES";
