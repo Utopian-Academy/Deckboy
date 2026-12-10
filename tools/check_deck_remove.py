@@ -164,7 +164,11 @@ def main():
                               "-ar", "48000", "-f", "s16le", "-"], capture_output=True).stdout
         samples = [v / 32768.0 for v in struct.unpack("<%dh" % (len(pcm) // 2), pcm[:len(pcm) // 2 * 2])]
         step = 12000                            # a quarter of a second
-        windows = [samples[i:i + step] for i in range(step, len(samples) - step, step)]
+        # Not the first quarter-second or the last: the take starting and
+        # stopping is not the removal. RECORD off comes about 6.3 s in, and on
+        # Linux CI (95815610) the quarter-second before it dipped to -24.7 dB
+        # while the removal, at 2.5 s, was clean.
+        windows = [samples[i:i + step] for i in range(step, len(samples) - 2 * step, step)]
         own = [tone_db(w, 48000, PITCH[4]) for w in windows]
         others = [max(tone_db(w, 48000, PITCH[d]) for d in (1, 2, 3)) for w in windows]
         median = sorted(own)[len(own) // 2] if own else -200.0
