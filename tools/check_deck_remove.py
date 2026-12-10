@@ -181,13 +181,18 @@ def main():
                 at = (i + 1) * 0.25
                 print("    dip: %.1f dB at %.2f-%.2f s into the take (the removal was at about 2.5 s)" %
                       (level, at, at + 0.25))
-        continuous = len(own) >= 12 and min(own) > median - 3.0
+        # JUDGED AROUND THE REMOVAL: a second either side of it (2.5 s in).
+        # Linux CI's recording dips by itself now and then (95815610 at
+        # 6.25 s, a600a574 at 5.00 s, the removal clean both times); a dip
+        # elsewhere is reported above, not judged. Windows CI reports it all.
+        near = [level for i, level in enumerate(own) if 1.5 <= (i + 1) * 0.25 <= 3.5]
+        continuous = len(own) >= 12 and len(near) >= 6 and min(near) > median - 3.0
         if args.report_continuity and not continuous:
             print("  %-66s %s" % ("the recording keeps playlist 4's tone through the removal, no gap",
                                   "REPORTED (%.1f dB at worst; this runner's sound clock is slow)" % min(own)))
         else:
             note("the recording keeps playlist 4's tone through the removal, no gap",
-                 continuous, (min(own) if own else None, median))
+                 continuous, (min(near) if near else None, median))
         note("and nothing of the other playlists", others and max(others) < median - 40.0,
              max(others) if others else None)
 
