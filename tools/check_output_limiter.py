@@ -137,10 +137,13 @@ def main():
         db.send("TAKE")
 
         def out(settle=1.2):
-            # The meter starts again when the chain changes. On CI's stand-in
-            # sound device the callbacks come in bursts, and 1.2 s once caught
-            # it with nothing measured yet: out=-120 (b22b0637). Wait for a
-            # reading, up to 5 s, rather than judge an empty meter.
+            # `out` is the peak of the LAST device period only (outputLimiter-
+            # Postmix), not a meter. On Windows CI (b22b0637) one read caught
+            # a period of pure silence, out=-120: an underrun on that slow
+            # runner, where the device asked and nothing was queued. The
+            # filter cannot make silence (at 2 kHz the tone is -30 dB), so this
+            # measures the filter on the next period with sound in it, up to
+            # 5 s. Underruns are not what this check is about.
             time.sleep(settle)
             reply = db.send("OUTPUTFX")
             deadline = time.time() + 5.0
