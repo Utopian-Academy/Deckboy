@@ -1010,7 +1010,7 @@ problems and `CHECK <n>` goes to one.
 
 ### Group cues
 
-Select two or more cues, right-click and select **make group**. A group row
+Select two or more cues, right-click and select **make group** (or press **Alt+G**; on a group, Alt+G ungroups it). A group row
 goes in with the cues under it. One GO plays the group, and GO, NEXT and SKIP go
 past the cues in it. In the inspector's GROUP section, **plays** is:
 
@@ -4473,6 +4473,7 @@ This table is generated from the list the app itself draws on **Ctrl+/**, and
 | `Tab` | Next playlist |
 | `Shift+Tab` | Previous playlist |
 | `Ctrl+G` | GOTO cue number |
+| `Alt+G` | Group the selected cues (on a group: ungroup) |
 | `Ctrl+F` | Find cue by name/number |
 | `Ctrl+Shift+F` | Find the next match |
 | `L` | Toggle loop |

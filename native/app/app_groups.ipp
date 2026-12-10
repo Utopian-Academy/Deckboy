@@ -172,6 +172,20 @@
   // where the first selected cue was, the selected cues straight under it in
   // their order. Separators, groups and cues already in a group stay out:
   // no group inside a group.
+  // Alt+G: one selected group comes apart; two or more cues become one.
+  void groupOrUngroupSelection() {
+    const int d = project_.focusedDeckIndex;
+    if (d < 0 || d >= static_cast<int>(project_.decks.size())) return;
+    const Deck& deck = project_.decks[static_cast<std::size_t>(d)];
+    const int i = deck.selectedIndex;
+    if (deck.selectedIndices.size() <= 1 && i >= 0 && i < static_cast<int>(deck.cues.size()) &&
+        cueIsGroup(deck.cues[static_cast<std::size_t>(i)])) {
+      ungroup(d, i);
+      return;
+    }
+    makeGroupFromSelection(d);
+  }
+
   bool makeGroupFromSelection(int deckIndex) {
     if (deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size())) return false;
     Deck& deck = project_.decks[static_cast<std::size_t>(deckIndex)];

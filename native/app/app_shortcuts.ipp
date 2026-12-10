@@ -134,6 +134,7 @@
         {"add_browser", "Add browser cue", 2, {chordOf(SDLK_B, false, true), none}},
         {"delete", "Delete selected cue(s)", 2, {chordOf(SDLK_DELETE), chordOf(SDLK_BACKSPACE)}},
         {"renumber", "Renumber cues", 2, {chordOf(SDLK_R, true, true), none}},
+        {"group", "Group the selected cues (on a group: ungroup)", 2, {chordOf(SDLK_G, false, false, true), none}},
         // EDIT
         {"undo", "Undo", 3, {chordOf(SDLK_Z, true), none}},
         {"redo", "Redo", 3, {chordOf(SDLK_Z, true, true), none}},

@@ -2326,6 +2326,12 @@
       goAllDecks();
       return;
     }
+    // Alt+G -- the selected cues into a group; on a group, ungroup it
+    // (James 12-09: "is there a keyboard shortcut to group cues? alt-g").
+    if (!ctrl && (mod & SDL_KMOD_ALT) && key == SDLK_G) {
+      groupOrUngroupSelection();
+      return;
+    }
     // Ctrl+G — GOTO cue
     if (ctrl && key == SDLK_G) {
       openInlineGotoCueEditor();
