@@ -78,7 +78,9 @@ def main():
         fire_sent = time.monotonic()
         print("    " + db.send("FADE FIRE"))
         fire_done = time.monotonic()
-        time.sleep(0.5)
+        # 0.3 s, not 0.5: on Windows CI (13a2cb8d) the SELECT and the read
+        # took long enough that the read landed 0.79-1.00 s in, at the end.
+        time.sleep(0.3)
         db.send("SELECT " + PLAYING)
         read_sent = time.monotonic()
         mid = knob(db.send("FX GET 1"), "amount")
@@ -91,7 +93,9 @@ def main():
         end = knob(db.send("FX GET 1"), "amount")
         note("an effect's amount ramps down through the middle (%s%% with %.2f-%.2f s gone, so %.0f-%.0f%%)"
              % (mid, earliest, latest, max(0, low), min(100, high)),
-             mid is not None and 0 < mid < 100 and low <= mid <= high, mid)
+             # 0 or 100 only when the read may have come at that end of the ramp
+             mid is not None and low <= mid <= high and
+             (0 < mid < 100 or (mid == 0 and latest >= 0.99) or (mid == 100 and earliest <= 0.01)), mid)
         note("and lands on 0", end == 0, end)
 
         db.send("SELECT " + fade)
