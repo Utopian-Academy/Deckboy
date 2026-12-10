@@ -193,28 +193,40 @@ def main():
             check(http(base, "/crew/state", pin)[0] == 200, "view needs no control rights")
             check(http(base, "/remote/command", pin, "DECK 1 NEXT")[0] == 403, "try-it needs control rights")
             command("WEBMONITOR CONTROL ON")
+        # FOUR WINDOWS, AND THE TWO BASELINES TAKEN BEFORE AND AFTER: the pages
+        # off, then off with the same client polling the same address (each
+        # answer a 404: the client's own work on a two-core runner cost the
+        # desk ~1.1 ms a frame, which the gate once charged to the pages);
+        # then on idle and on polled; then both baselines again. Each ON window
+        # is judged against the mean of its baseline's two readings, so a
+        # runner that slows down over the minute (bfe82c86: 29.0, 30.1, 30.1,
+        # 32.0 ms, rising window by window) is not read as the pages' cost.
+        poll_404 = (lambda: http(base, "/crew/state", pin)) if base else None
         command("CREW OFF")
         time.sleep(2)
-        off = performance(port, "OFF")
-        # The same client, polling the same address, with the pages off (each
-        # answer a 404). On Linux CI the client's own work on a two-core
-        # runner cost the desk about 1.2 ms a frame (dc6fdcb7: 29.0 -> 30.1),
-        # which the gate charged to the crew pages. Against this baseline the
-        # difference is what serving them costs.
-        off_poll = performance(port, "OFF, the same polling (404s)",
-                               (lambda: http(base, "/crew/state", pin)) if base else None)
+        off_a = performance(port, "OFF")
+        off_poll_a = performance(port, "OFF, the same polling (404s)", poll_404)
         command("CREW ON")
         time.sleep(2)
         idle = performance(port, "ON, no page")
+        busy = performance(port, "ON, polling at 250 ms", state) if base else None
+        command("CREW OFF")
+        if base:
+            check(http(base, "/crew/state", pin)[0] == 404, "disable closes state immediately")
+        time.sleep(2)
+        off_b = performance(port, "OFF again")
+        off_poll_b = performance(port, "OFF again, the same polling (404s)", poll_404)
+        def mean(x, y):
+            return (x + y) / 2.0 if x is not None and y is not None else None
+        off, off_poll = mean(off_a, off_b), mean(off_poll_a, off_poll_b)
+        if off_a is not None and off_b is not None:
+            print("  baseline drift over the run: %+.3f ms (off), %+.3f ms (off, polled)"
+                  % (off_b - off_a, (off_poll_b - off_poll_a) if off_poll_a and off_poll_b else 0.0))
         if off is not None and idle is not None:
             check(idle - off <= 1, "idle average frame-time increase <= 1 ms", "%.3f ms" % (idle - off))
-        if base:
-            busy = performance(port, "ON, polling at 250 ms", state)
-            if off_poll is not None and busy is not None:
-                check(busy - off_poll <= 1, "polling average frame-time increase <= 1 ms (against the same polling, off)",
-                      "%.3f ms" % (busy - off_poll))
-            command("CREW OFF")
-            check(http(base, "/crew/state", pin)[0] == 404, "disable closes state immediately")
+        if base and off_poll is not None and busy is not None:
+            check(busy - off_poll <= 1, "polling average frame-time increase <= 1 ms (against the same polling, off)",
+                  "%.3f ms" % (busy - off_poll))
     finally:
         desk.close()
     print("crew pages: %d failures; run folder: %s" % (failures, root))

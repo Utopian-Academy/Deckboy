@@ -37,6 +37,7 @@ it runs on a machine with no audio hardware at all.
 
 import io
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -54,10 +55,18 @@ class App(object):
     def __init__(self, exe):
         self.root = tempfile.mkdtemp(prefix="deckboy-mon-")
         os.makedirs(os.path.join(self.root, "data"), exist_ok=True)
-        self.show = os.path.join(self.root, "data", "default.deckboy")
-        io.open(self.show, "w", encoding="utf-8", newline="").write(
-            io.open(os.path.join(REPO, "data", "default.deckboy"),
-                    encoding="utf-8", errors="replace").read())
+        # A tracked show with three playlists, its media beside it. This read
+        # data/default.deckboy, which only exists in a working copy that has
+        # been run: CI has none, and the check died there before its first case.
+        pack = os.path.join(self.root, "data", "starter-pack")
+        shutil.copytree(os.path.join(REPO, "data", "demos", "starter-pack"), pack)
+        self.show = os.path.join(pack, "03-layers-and-titles.deckboy")
+        # Its playlists are named; this check speaks of "Deck 2", so it plays
+        # them under their default names.
+        lines = io.open(self.show, encoding="utf-8").read().split("\n")
+        lines = ["\t".join(l.split("\t")[:2] + [""] + l.split("\t")[3:]) if l.startswith("deck\t") else l
+                 for l in lines]   # deck <index> <name> ...
+        io.open(self.show, "w", encoding="utf-8", newline="").write("\n".join(lines))
         deckboy_testroot.populate(self.root)
         self.exe = exe
         self.proc = None
