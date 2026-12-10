@@ -61,11 +61,16 @@ def main():
             raise RuntimeError(c + ": " + reply)
         return reply
 
+    fit = [None]   # rows the list shows: the desk's own count, which the screen decides
+
     def rows(notches):
         reply = cmd("WHEEL RUNDOWN %d" % notches)
         time.sleep(0.35)   # drawn once, which holds it at the ends
         reply = cmd("WHEEL RUNDOWN 0")
         m = re.search(r"rundown_rows=(-?\d+)", reply)
+        f = re.search(r"rundown_fit=(\d+)", reply)
+        if f:
+            fit[0] = int(f.group(1))
         return int(m.group(1)) if m else None
 
     def snap(name):
@@ -104,7 +109,12 @@ def main():
         check(rows(3) == 2, "three notches up: back up three rows")
         check(rows(50) == 0, "no further than the top", rows(0))
         far = rows(-500)
-        check(far is not None and 30 <= far <= 40, "no further than the last rows (%s)" % far)
+        # 40 cues, the live one first: the list stops where the last row
+        # comes into view, however many rows this screen fits (16 on the
+        # Linux runner, 9 here) -- not a fixed range, which only held for one.
+        want = None if fit[0] is None else max(0, 40 - fit[0])
+        check(far is not None and far == want,
+              "no further than the last rows (%s, %s fit: stops at %s)" % (far, fit[0], want))
         cmd("SELECT 2")
         cmd("TAKE")
         time.sleep(0.6)

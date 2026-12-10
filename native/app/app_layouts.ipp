@@ -1174,6 +1174,7 @@
 
   // The Rundown list's wheel: rows moved from following the live cue.
   int rundownWheelRows_ = 0;
+  int rundownRowsFit_ = 0;   // rows the list shows, for WHEEL RUNDOWN's reply
   int proWheelRows_ = 0;
   SDL_Rect proTableRect_ {};
 
@@ -2098,6 +2099,7 @@
     row(head.y, head.h, "PAGE", "SLUG", "SOURCE", "LENGTH", "BACK-TIME", "STATUS", SDL_Color {0, 0, 0, 0}, "THEN",
         fontSmall_, pal.fgSoft, pal.fgSoft);
     const int rowsFit = std::max(1, (list.h - headH - uiScaled(4)) / rowH);
+    rundownRowsFit_ = rowsFit;
     // It FOLLOWS THE LIVE CUE (two rows above it), and the wheel moves it
     // from there (James 2026-12-02: "you cant even mousewheel up or down to
     // see all the cues"); the next take brings it back to following.

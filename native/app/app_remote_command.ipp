@@ -7419,7 +7419,8 @@
           mouseX_ = rundownListRect_.x + rundownListRect_.w / 2;
           mouseY_ = rundownListRect_.y + rundownListRect_.h / 2;
           handleMouseWheel(std::stoi(parts[2]));
-          remoteCommandDetail_ = "rundown_rows=" + std::to_string(rundownWheelRows_);
+          remoteCommandDetail_ = "rundown_rows=" + std::to_string(rundownWheelRows_) +
+                                 " rundown_fit=" + std::to_string(rundownRowsFit_);
           return;
         }
         if (parts.size() < 4) {

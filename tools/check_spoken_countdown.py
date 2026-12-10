@@ -82,11 +82,15 @@ class Desk:
     def __init__(self, exe, root, clip, port, log, size=None):
         self.port = port
         # The state folder is the run's own (where "saved with this computer" looks:
-        # unpinned, Linux put it elsewhere), and a Linux runner with no sound card
+        # unpinned, Linux put it elsewhere), and every run
         # gets SDL's dummy device so the countdown's own device can open at all.
         env = dict(os.environ, DECKBOY_ROOT=root, DECKBOY_STATE_DIR=root, DECKBOY_COMPANION_PORT=str(port),
                    DECKBOY_HIDE_WINDOWS="1", DECKBOY_SPOKEN_LOG=log)
-        if sys.platform.startswith("linux") and "SDL_AUDIO_DRIVER" not in os.environ:
+        # SDL's dummy device, on every platform: a runner has no sound card (the
+        # Linux one never did; the Windows one said nothing at all -- no device
+        # opened, so nothing was said or logged), and here it keeps the check
+        # silent at any hour. The countdown's timing is the desk's own.
+        if "SDL_AUDIO_DRIVER" not in os.environ:
             env["SDL_AUDIO_DRIVER"] = "dummy"
         self.out = open(os.path.join(root, "log-%d.txt" % int(time.time() * 1000)), "w")
         # size: 1920x1080 for the chip (CI's screen when SPOKEN went missing
