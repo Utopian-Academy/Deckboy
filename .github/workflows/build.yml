@@ -609,6 +609,14 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_spoken_countdown.py --exe ./build/Deckboy
 
+      # Gaps in the sound: a starved device is counted (TESTAUDIOSTALL) and
+      # INFO says so; pausing and a clip's end are not gaps. Plain playback on
+      # the runner's stand-in device is reported, not judged: it runs dry now
+      # and then on its own.
+      - name: Gaps in the sound
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_sound_gaps.py --exe ./build/Deckboy --report-idle-gaps
+
       # Desk settings are this computer's: kept out of shows, laid over every
       # show that opens, kept by NEW, reset by DESKSETTINGS RESET.
       - name: Desk settings
@@ -1947,6 +1955,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "a still of a video's frame failed" }
           python tools/check_spoken_countdown.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "the spoken countdown failed" }
+          python tools/check_sound_gaps.py --exe build\Release\Deckboy.exe --report-idle-gaps
+          if ($LASTEXITCODE -ne 0) { throw "gaps in the sound failed" }
           python tools/check_desk_settings.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "desk settings failed" }
           python tools/check_desk_name.py --exe build/Release/Deckboy.exe

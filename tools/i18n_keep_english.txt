@@ -17,6 +17,7 @@
 *	RTMP / RTMPS
 *	SUPER DECKBOY!
 *	Space
+*	TESTAUDIOSTALL: expected 1-5000 ms
 de	Enter Take  Space Play/Pause
 de	Optional
 de	RATE: AUTO

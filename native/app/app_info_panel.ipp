@@ -31,6 +31,38 @@
     int settingsTab = -1;    // where a click goes; -1 nowhere
   };
 
+  // GAPS IN THE SOUND, per playlist: each tick, how many more the deck's
+  // engine has counted (MediaEngine::audioUnderruns), kept as a total for
+  // STATUS and as times for INFO's last minute. A new engine starts again
+  // from its own zero.
+  void serviceAudioUnderruns(Uint64 now) {
+    for (DeckRuntime& rt : deckRuntimes_) {
+      const MediaEngine* engine = rt.mediaEngine.get();
+      if (engine != rt.underrunEngine) {
+        rt.underrunEngine = engine;
+        rt.underrunSeen = engine ? engine->audioUnderruns() : 0;
+      }
+      if (engine) {
+        const std::uint64_t count = engine->audioUnderruns();
+        if (count > rt.underrunSeen) {
+          const std::uint64_t added = count - rt.underrunSeen;
+          rt.underrunTotal += added;
+          for (std::uint64_t i = 0; i < std::min<std::uint64_t>(added, 64); ++i) rt.underrunTimes.push_back(now);
+          rt.underrunSeen = count;
+        }
+      }
+      while (!rt.underrunTimes.empty() && now - rt.underrunTimes.front() > 60000) rt.underrunTimes.pop_front();
+    }
+  }
+  int deckUnderrunsLastMinute(int deckIndex) const {
+    if (deckIndex < 0 || deckIndex >= static_cast<int>(deckRuntimes_.size())) return 0;
+    return static_cast<int>(deckRuntimes_[static_cast<std::size_t>(deckIndex)].underrunTimes.size());
+  }
+  std::uint64_t deckUnderrunTotal(int deckIndex) const {
+    if (deckIndex < 0 || deckIndex >= static_cast<int>(deckRuntimes_.size())) return 0;
+    return deckRuntimes_[static_cast<std::size_t>(deckIndex)].underrunTotal;
+  }
+
   std::vector<InfoLine> infoLines() {
     using deckboy::core::i18n::format;
     std::vector<InfoLine> out;
@@ -128,8 +160,14 @@
       const std::string asked = deck.audioOutputDeviceName;
       const std::string inUse = rt ? rt->audioDeviceInUse : std::string();
       const std::string label = format("Sound, playlist {1}", {std::to_string(d + 1)});
+      const int gaps = deckUnderrunsLastMinute(d);
       if (!asked.empty() && !inUse.empty() && inUse != asked) {
         add(1, label, format("{1} (asked: {2})", {inUse, asked}), InfoWarn, 1, "the device asked for is not connected");
+      } else if (gaps > 0) {
+        // The sound ran out: the device asked and there was nothing queued.
+        add(1, label, inUse.empty() ? (asked.empty() ? std::string("system default") : asked) : inUse, InfoWarn, 1,
+            gaps == 1 ? std::string("a gap in the sound in the last minute")
+                      : format("{1} gaps in the sound in the last minute", {std::to_string(gaps)}));
       } else {
         add(1, label, inUse.empty() ? (asked.empty() ? std::string("system default") : asked) : inUse, InfoOk, 1);
       }

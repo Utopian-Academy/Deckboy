@@ -122,6 +122,10 @@ int phaseFromProgress(double progress, int period) {
 std::atomic<bool> g_inprocDecodeDisabled {false};
 // Latched immediately before SDL_Quit(); after that no engine may call SDL.
 std::atomic<bool> g_sdlTornDown {false};
+// TESTAUDIOSTALL <ms> (a test aid, from this computer only): the next write to
+// a device waits this long, once, so the device runs dry -- how a check makes
+// a gap in the sound happen on purpose and sees it counted.
+std::atomic<int> g_testAudioStallMs {0};
 
 
 } // namespace
@@ -148,6 +152,11 @@ bool MediaEngine::sdlTornDown() {
 // Destructor ensures all decode threads are joined and subprocesses killed.
 MediaEngine::~MediaEngine() {
   stopAll();
+  // No gap counting into a freed engine: SDL waits for a callback in flight
+  // before this returns. (Every owner detaches first; this is the backstop.)
+  if (audioStream_ && !sdlTornDown()) {
+    SDL_SetAudioStreamGetCallback(audioStream_, nullptr, nullptr);
+  }
   // After SDL_Quit SDL has destroyed every stream itself.
   if (tapConverter_ && !sdlTornDown()) {
     SDL_DestroyAudioStream(tapConverter_);
@@ -900,6 +909,9 @@ void MediaEngine::setAudioDevice(SDL_AudioStream* stream, int channels) {
   // must not be holding the outgoing pointer when the caller frees it.
   {
     std::lock_guard<std::mutex> lock(audioStreamMutex_);
+    if (audioStream_ && audioStream_ != stream) {
+      SDL_SetAudioStreamGetCallback(audioStream_, nullptr, nullptr);   // the old one is not ours to count
+    }
     audioStream_ = stream;
     if (channels > 0) {
       audioDeviceChannels_.store(std::clamp(channels, 2, kMaxAudioMatrixOuts));
@@ -911,6 +923,25 @@ void MediaEngine::setAudioDevice(SDL_AudioStream* stream, int channels) {
   if (audioStream_) {
     SDL_ClearAudioStream(audioStream_);
     deckboySetAudioPaused(audioStream_, state_ != TransportState::Playing);
+    // Watch for gaps: SDL asks this when the device pulls from the stream.
+    SDL_SetAudioStreamGetCallback(audioStream_, &MediaEngine::onAudioStreamGet, this);
+  }
+}
+
+// GAPS IN THE SOUND. Called on the device's thread, with the stream locked,
+// each time the device takes audio: `additional` is how much it wanted beyond
+// what was queued, which SDL then plays as silence. Nothing is put in here --
+// the stream is fed by the decoder as before -- this only counts the gap, and
+// a long gap once, and only while update() says a gap would be one.
+void SDLCALL MediaEngine::onAudioStreamGet(void* userdata, SDL_AudioStream*, int additional, int) {
+  auto* self = static_cast<MediaEngine*>(userdata);
+  if (!self) return;
+  if (additional > 0 && self->audioUnderrunWatch_.load(std::memory_order_relaxed)) {
+    if (!self->audioUnderrunStarved_.exchange(true, std::memory_order_relaxed)) {
+      self->audioUnderruns_.fetch_add(1, std::memory_order_relaxed);
+    }
+  } else if (additional <= 0) {
+    self->audioUnderrunStarved_.store(false, std::memory_order_relaxed);
   }
 }
 
@@ -926,9 +957,11 @@ void MediaEngine::detachAudioDevice() {
     audioStream_ = nullptr;
   }
   if (stream) {
+    SDL_SetAudioStreamGetCallback(stream, nullptr, nullptr);
     SDL_ClearAudioStream(stream);
     deckboySetAudioPaused(stream, true);
   }
+  audioUnderrunWatch_.store(false, std::memory_order_relaxed);
   audioDelayFifo_.clear();
   audioDelayHeldFrames_.store(0, std::memory_order_relaxed);
 }
@@ -1478,6 +1511,13 @@ void MediaEngine::update() {
   // worst kind of wrong: plausible until the decoder gets ahead. A silent
   // deck uses the wall clock, which is what it should have been doing.
   const bool audioReachesDevice = !mainDeviceMuted_.load(std::memory_order_relaxed);
+  // A gap is a gap only while sound should be flowing: playing, the device
+  // primed and past the first tenth of a second, the decoder not at the end
+  // (the queue then drains to silence on purpose), the deck not muted.
+  audioUnderrunWatch_.store(state_ == TransportState::Playing && audioClockValid_ && audioReachesDevice &&
+                                audioStream_ != nullptr && !decoderEof_.load() && !audioPrimePending_ &&
+                                audioFramesQueued_.load(std::memory_order_relaxed) >= 4800,
+                            std::memory_order_relaxed);
   if (state_ == TransportState::Playing && audioClockValid_ && audioReachesDevice &&
       audioStream_ != nullptr && !decoderEof_.load()) {
     std::uint64_t queuedFrames = audioFramesQueued_.load(std::memory_order_relaxed);
@@ -8886,10 +8926,11 @@ void MediaEngine::putWideAudioToStream(const std::vector<std::int16_t>& wide,
 
 // ── EVERY DEVICE THIS DECK FEEDS ────────────────────────────────────────────
 //
-// One place, because there are four paths into it -- the subprocess decoder,
-// the in-process decoder, the tone generator and the synth -- and a
-// destination added to one of them and missed by the other three is a cue
-// that reaches the PA from a file and not from a tone.
+// One place for the four producers -- the subprocess decoder, the in-process
+// decoder, the tone generator and the synth -- so a destination added to one
+// is not missed by the other three. (Two more writes to the device sit beside
+// it, putAudioToStream and queuePatched; anything that must see every write,
+// like TESTAUDIOSTALL, goes in all three.)
 //
 // The buffer is already finished: gain, pan, mono, the effect chain and the
 // crosspoint matrix have all run. Extra devices get exactly what the first one
@@ -8898,10 +8939,20 @@ void MediaEngine::putWideAudioToStream(const std::vector<std::int16_t>& wide,
 // ON THE AUDIO THREAD. No allocation, no locking beyond what the primary
 // write already takes, and the extras are read from atomics that only ever
 // change while the decoder threads are stopped.
+void MediaEngine::testStallNextAudioWrite(int ms) { g_testAudioStallMs.store(ms); }
+void MediaEngine::testStallIfAsked() {
+  if (g_testAudioStallMs.load(std::memory_order_relaxed) > 0) {
+    if (const int stall = g_testAudioStallMs.exchange(0); stall > 0) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(stall));
+    }
+  }
+}
+
 void MediaEngine::queueToDevices(const void* data, int bytes) {
   if (!data || bytes <= 0) {
     return;
   }
+  testStallIfAsked();
   // THE ROOM. Gated, so a playlist that feeds a second screen can be taken
   // out of the PA -- before this every deck defaulted to the system default
   // device and they all arrived together, whatever their picture was doing.
@@ -9024,6 +9075,7 @@ void MediaEngine::putAudioToStream(const std::vector<std::int16_t>& stereo, int 
   // Physical channels stay discrete. The monitor is fed from the sources,
   // before the output matrix, so it includes channels absent on this device.
   if (!mainDeviceMuted_.load(std::memory_order_relaxed))
+    testStallIfAsked();
     SDL_PutAudioStreamData(audioStream_, wide.data(), static_cast<int>(wide.size() * sizeof(std::int16_t)));
   capturePatchBuffer(0, wide.data(), frames, deviceChannels);
   for (auto& slot : extraAudioStreams_) {
@@ -9182,6 +9234,7 @@ void MediaEngine::queuePatched(const std::vector<std::int16_t>& stereo, int sour
     std::vector<std::int16_t> wide(frames * static_cast<std::size_t>(channels), 0);
     mixThroughGains(stereo.data(), frames, channels, &audioMatrixGain_[0],
                     &audioMatrixGain_[kMaxAudioMatrixOuts], wide.data(), sourceChannels);
+    testStallIfAsked();
     SDL_PutAudioStreamData(audioStream_, wide.data(),
                            static_cast<int>(wide.size() * sizeof(std::int16_t)));
     capturePatchBuffer(0, wide.data(), frames, channels);

@@ -496,6 +496,7 @@
       output << "DECK " << (deckIndex + 1)
              << " name=\"" << (deck.name.empty() ? deckDefaultName(deckIndex) : deck.name) << "\""
              << " status=" << transportStatusLabel(deckIndex)
+             << " underruns=" << deckUnderrunTotal(deckIndex)   // gaps in the sound since the desk started
              << " selected=" << (deck.selectedIndex >= 0 ? deck.selectedIndex + 1 : 0)
              << " active=" << (deck.activeIndex >= 0 ? deck.activeIndex + 1 : 0)
              << " lanes=\"" << laneStatusField(deckIndex) << "\""   // one output per cue: output:cue
@@ -719,6 +720,7 @@
     output << "DECK " << (deckIndex + 1)
            << " name=\"" << (deck.name.empty() ? deckDefaultName(deckIndex) : deck.name) << "\""
            << " status=" << transportStatusLabel(deckIndex)
+           << " underruns=" << deckUnderrunTotal(deckIndex)
            << " selected=" << (deck.selectedIndex >= 0 ? deck.selectedIndex + 1 : 0)
            << " active=" << (deck.activeIndex >= 0 ? deck.activeIndex + 1 : 0)
            << " selected_num=\"" << selectedNum << "\""

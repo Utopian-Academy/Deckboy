@@ -7396,6 +7396,18 @@
       remoteCommandDetail_ = "the next frame throws";
       return;
     }
+    // TESTAUDIOSTALL <ms>: the next write to a sound device waits that long,
+    // once, so the device runs dry (tools/check_sound_gaps.py). This computer only.
+    if (command == "TESTAUDIOSTALL") {
+      const int ms = parts.size() > 1 ? std::atoi(parts[1].c_str()) : 0;
+      if (ms < 1 || ms > 5000) {
+        failRemoteCommand("TESTAUDIOSTALL: expected 1-5000 ms");
+        return;
+      }
+      MediaEngine::testStallNextAudioWrite(ms);
+      remoteCommandDetail_ = "the next sound write waits " + std::to_string(ms) + " ms";
+      return;
+    }
     // WHEEL <x> <y> <notches> | WHEEL RUNDOWN <notches>: the mouse wheel at a
     // point (up is positive), as a test aid like CLICK; RUNDOWN aims at the
     // Rundown layout's list and says how far it has moved from the live cue.

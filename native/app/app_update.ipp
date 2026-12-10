@@ -777,6 +777,7 @@
     double deltaSeconds = lastUpdateTickMs_ == 0 ? 0.0 : static_cast<double>(now - lastUpdateTickMs_) / 1000.0;
     lastUpdateTickMs_ = now;
 
+    serviceAudioUnderruns(now);
     // Debounced response to the SDL audio-device-event burst.
     if (audioDeviceRecheckAtMs_ != 0 && now >= audioDeviceRecheckAtMs_) {
       audioDeviceRecheckAtMs_ = 0;

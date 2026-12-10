@@ -175,7 +175,11 @@ class MediaEngine {
       audioTap_(std::move(audioTap)),
       cuePathResolver_(std::move(cuePathResolver)),
       decodeDeviceProvider_(std::move(decodeDeviceProvider)),
-      outputSizeProvider_(std::move(outputSizeProvider)) {}
+      outputSizeProvider_(std::move(outputSizeProvider)) {
+    // Gaps in the sound are counted on the device's pull (onAudioStreamGet),
+    // for the stream given here as for one handed over by setAudioDevice.
+    if (audioStream_) SDL_SetAudioStreamGetCallback(audioStream_, &MediaEngine::onAudioStreamGet, this);
+  }
 
   ~MediaEngine();  // calls stopAll() to clean up threads and processes
   // Let decoded frames be shown straight from the decoder's buffers where the
@@ -576,6 +580,11 @@ class MediaEngine {
   // the output ran dry, and blocks let go because the queue ran away.
   int micDriftPpm() const { return micDriftPpm_.load(std::memory_order_relaxed); }
   int micUnderruns() const { return micUnderruns_.load(std::memory_order_relaxed); }
+  // GAPS IN THE SOUND (2026-12-10): how many times, while this engine was
+  // playing with sound going to its device, the device asked for more than
+  // was queued and played silence for the rest. Counted on the device's own
+  // thread by onAudioStreamGet; INFO shows the last minute's, STATUS the total.
+  std::uint64_t audioUnderruns() const { return audioUnderruns_.load(std::memory_order_relaxed); }
   int micDropped() const { return micDropped_.load(std::memory_order_relaxed); }
   std::string micDeviceInUse() const;
   std::string micError() const;
@@ -907,6 +916,9 @@ class MediaEngine {
   // merely unlikely.
   static void setSdlTornDown(bool tornDown);
   static bool sdlTornDown();
+  // TESTAUDIOSTALL: the next write to a sound device waits `ms`, once (a test aid).
+  static void testStallNextAudioWrite(int ms);
+  static void testStallIfAsked();   // on the audio thread, at each write to the device
 
   // IS THERE ANYTHING TO PUT ON SCREEN RIGHT NOW?
   //
@@ -1508,6 +1520,13 @@ class MediaEngine {
   std::atomic<int> micLatencyMs_ {0};
   std::atomic<int> micDriftPpm_ {0};
   std::atomic<int> micUnderruns_ {0};
+  // Gaps in the sound (audioUnderruns). watch: set each tick while a gap
+  // would be one (playing, primed, not at the end, the device not muted);
+  // starved: the last request came up short, so a long gap counts once.
+  std::atomic<std::uint64_t> audioUnderruns_ {0};
+  std::atomic<bool> audioUnderrunWatch_ {false};
+  std::atomic<bool> audioUnderrunStarved_ {false};
+  static void SDLCALL onAudioStreamGet(void* userdata, SDL_AudioStream* stream, int additional, int total);
   std::atomic<int> micDropped_ {0};
   std::atomic<int> micChannel_ {0};
   std::atomic<double> micReleaseSeconds_ {0.0};
