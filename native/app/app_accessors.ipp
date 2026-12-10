@@ -401,12 +401,13 @@
     triggerToast(deckboy::core::i18n::format("output: {1}", {outputLabel(o)}));
   }
 
-  // An output's own transition, in words: "Dissolve 1.0 s", "Cut", or
-  // "follows the cue".
+  // An output's own transition, in words: "Dissolve 1.0 s", "Cut",
+  // "the playlist's" or "follows the cue".
   std::string outputTransitionLabel(int o) const {
     if (o < 0 || o >= static_cast<int>(project_.outputs.size())) return std::string();
     const OutputTarget& out = project_.outputs[static_cast<std::size_t>(o)];
     if (out.transitionMode == "cue") return deckboy::core::i18n::translate("follows the cue");
+    if (out.transitionMode == "playlist") return deckboy::core::i18n::translate("the playlist's");
     const TransitionStyle style = parseTransitionStyleToken(out.transitionMode);
     const std::string name = deckboy::core::i18n::translate(transitionStyleLabel(out.transitionMode));
     if (style == TransitionStyle::Cut) return name;
@@ -414,7 +415,7 @@
     std::snprintf(secs, sizeof(secs), "%.1f", out.transitionSeconds);
     return deckboy::core::i18n::format("{1} {2} s", {name, secs});
   }
-  // mode: "cue" or a style token; seconds < 0 keeps the time it has.
+  // mode: "cue", "playlist" or a style token; seconds < 0 keeps the time it has.
   void setOutputTransition(int o, const std::string& mode, double seconds) {
     if (o < 0 || o >= static_cast<int>(project_.outputs.size())) return;
     pushUndoSnapshot(/*force=*/true);

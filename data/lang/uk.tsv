@@ -6192,3 +6192,5 @@ follows the cue	слідує за cue
 {1} transition: {2}	перехід {1}: {2}
 OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: секунди мають бути в межах 0-10
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: очікується CUE, стиль (CUT, CROSSFADE, DIPBLACK...) або секунди 0-10
+the playlist's	плейлиста
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: очікується CUE, PLAYLIST, стиль (CUT, CROSSFADE, DIPBLACK...) або секунди 0-10

@@ -6234,3 +6234,5 @@ follows the cue	キューに追従
 {1} transition: {2}	{1}のトランジション: {2}
 OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: 秒数は0-10で指定
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: 必要な形式: CUE、スタイル (CUT, CROSSFADE, DIPBLACK...) または秒数 0-10
+the playlist's	プレイリストの
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: 必要な形式: CUE, PLAYLIST, スタイル (CUT, CROSSFADE, DIPBLACK...) または秒数 0-10

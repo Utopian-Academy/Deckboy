@@ -6187,3 +6187,5 @@ follows the cue	跟隨 cue
 {1} transition: {2}	{1} 轉場：{2}
 OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION：秒數須為 0-10
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION：應為 CUE、樣式（CUT、CROSSFADE、DIPBLACK...）或秒數 0-10
+the playlist's	播放清單的
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION：應為 CUE、PLAYLIST、一種樣式（CUT、CROSSFADE、DIPBLACK...）或秒數 0-10

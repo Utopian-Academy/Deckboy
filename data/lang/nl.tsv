@@ -6107,3 +6107,5 @@ follows the cue	volgt de cue
 {1} transition: {2}	overgang {1}: {2}
 OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: seconden moeten 0-10 zijn
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: verwacht CUE, een stijl (CUT, CROSSFADE, DIPBLACK...) of seconden 0-10
+the playlist's	van de afspeellijst
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: verwacht CUE, PLAYLIST, een stijl (CUT, CROSSFADE, DIPBLACK...) of seconden 0-10

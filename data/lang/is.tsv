@@ -6222,3 +6222,5 @@ follows the cue	fylgir cue
 {1} transition: {2}	umskipti {1}: {2}
 OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: sekúndur verða að vera 0-10
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: vænst er CUE, stíls (CUT, CROSSFADE, DIPBLACK...) eða sekúndna 0-10
+the playlist's	spilunarlistans
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: vænst er CUE, PLAYLIST, stíls (CUT, CROSSFADE, DIPBLACK...) eða sekúndna 0-10

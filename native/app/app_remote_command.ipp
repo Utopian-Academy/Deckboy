@@ -11627,7 +11627,7 @@
         remoteCommandDetail_ = outputLabel(project_.focusedOutputIndex);
         return;
       }
-      // OUTPUT TRANSITION [CUE | <style> [<seconds>] | <seconds>]: the
+      // OUTPUT TRANSITION [PLAYLIST | CUE | <style> [<seconds>] | <seconds>]: the
       // focused output's own transition (every output is its own programme).
       if (sub == "TRANSITION") {
         const int o = project_.focusedOutputIndex;
@@ -11650,14 +11650,17 @@
         double seconds = -1.0;
         if (word == "cue" || word == "follow") {
           setOutputTransition(o, "cue", -1.0);
+        } else if (word == "playlist" || word == "playlist's" || word == "playlists") {
+          setOutputTransition(o, "playlist", -1.0);
         } else if (secondsOf(word, seconds)) {
           const std::string mode = project_.outputs[static_cast<std::size_t>(o)].transitionMode;
-          setOutputTransition(o, mode == "cue" ? std::string(kDefaultTransitionStyle) : mode, seconds);
+          setOutputTransition(o, mode == "cue" || mode == "playlist" ? std::string(kDefaultTransitionStyle) : mode,
+                              seconds);
         } else {
           bool known = false;
           const TransitionStyle style = parseTransitionStyleToken(word, &known);
           if (!known) {
-            failRemoteCommand("OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10");
+            failRemoteCommand("OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10");
             return;
           }
           if (parts.size() >= 4 && !secondsOf(parts[3], seconds)) {

@@ -6211,3 +6211,5 @@ follows the cue	yeḍfer cue
 {1} transition: {2}	aɛeddi n {1}: {2}
 OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: tasinin ilaq ad ilint 0-10
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: yettraǧu CUE, aɣanib (CUT, CROSSFADE, DIPBLACK...) neɣ tasinin 0-10
+the playlist's	n tbdart
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: yettwaṛǧa CUE, PLAYLIST, aɣanib (CUT, CROSSFADE, DIPBLACK...) neɣ tasinin 0-10

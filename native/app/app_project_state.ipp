@@ -647,7 +647,8 @@
              << " flip=" << (out.outputFlipHorizontal && out.outputFlipVertical ? "hv" : out.outputFlipHorizontal ? "h"
                              : out.outputFlipVertical ? "v" : "off")
              << " test_card=" << (out.outputTestCardEnabled ? "on" : "off")
-             << " transition=" << (out.transitionMode == "cue" ? std::string("cue")
+             << " transition=" << (out.transitionMode == "cue" || out.transitionMode == "playlist"
+                                   ? out.transitionMode
                                    : out.transitionMode + "@" + [&] {
                                        char b[24]; std::snprintf(b, sizeof(b), "%.2f", out.transitionSeconds);
                                        return std::string(b); }())

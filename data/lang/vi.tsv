@@ -6169,3 +6169,5 @@ follows the cue	theo cue
 {1} transition: {2}	chuyển cảnh {1}: {2}
 OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: số giây phải từ 0-10
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: cần CUE, một kiểu (CUT, CROSSFADE, DIPBLACK...) hoặc số giây 0-10
+the playlist's	của playlist
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: cần CUE, PLAYLIST, một kiểu (CUT, CROSSFADE, DIPBLACK...) hoặc số giây 0-10

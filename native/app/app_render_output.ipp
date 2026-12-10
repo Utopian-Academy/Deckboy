@@ -5696,15 +5696,17 @@
     const OutputTarget* out = outputIndex >= 0 && outputIndex < static_cast<int>(project_.outputs.size())
       ? &project_.outputs[static_cast<std::size_t>(outputIndex)] : nullptr;
     const DeckRuntime* rt = runtimeForDeck(deckIndex);
-    if (!out || out->transitionMode == "cue") {
+    TransitionStyle ownStyle = TransitionStyle::Cut;
+    double ownSeconds = 0.0;
+    if (!out || !outputOwnTransition(*out, deckIndex, ownStyle, ownSeconds)) {
       v.style = engine.outgoingStyle();
       v.seconds = engine.outgoingSeconds();
       v.progress = engine.outgoingProgress01();
     } else if (rt && rt->lastTakeCut) {
       return v;
     } else {
-      v.style = parseTransitionStyleToken(out->transitionMode);
-      v.seconds = std::clamp(out->transitionSeconds, 0.0, 10.0);
+      v.style = ownStyle;
+      v.seconds = ownSeconds;
       v.progress = (!engine.outgoingFrame() || v.seconds <= 0.0001)
         ? 1.0 : std::clamp(engine.outgoingElapsed() / v.seconds, 0.0, 1.0);
     }

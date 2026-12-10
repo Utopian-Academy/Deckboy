@@ -6224,3 +6224,5 @@ follows the cue	seuraa cuea
 {1} transition: {2}	{1}-siirtymä: {2}
 OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: sekuntien on oltava 0-10
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: odotetaan CUE, tyyli (CUT, CROSSFADE, DIPBLACK...) tai sekunnit 0-10
+the playlist's	soittolistan
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: odotetaan CUE, PLAYLIST, tyyli (CUT, CROSSFADE, DIPBLACK...) tai sekunnit 0-10

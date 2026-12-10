@@ -6156,3 +6156,5 @@ follows the cue	podąża za cue
 {1} transition: {2}	przejście {1}: {2}
 OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: sekundy muszą być w zakresie 0-10
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: oczekiwano CUE, stylu (CUT, CROSSFADE, DIPBLACK...) lub sekund 0-10
+the playlist's	playlisty
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: oczekiwano CUE, PLAYLIST, stylu (CUT, CROSSFADE, DIPBLACK...) lub sekund 0-10

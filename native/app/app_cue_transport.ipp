@@ -5431,12 +5431,35 @@
     double floor = 0.0;
     const int parent = laneParentDeck(deckIndex);
     for (int o = 0; o < static_cast<int>(project_.outputs.size()); ++o) {
-      const OutputTarget& out = project_.outputs[static_cast<std::size_t>(o)];
-      if (out.transitionMode == "cue" || !outputShowsDeck(o, parent)) continue;
-      if (parseTransitionStyleToken(out.transitionMode) == TransitionStyle::Cut) continue;
-      floor = std::max(floor, std::clamp(out.transitionSeconds, 0.0, 10.0));
+      if (!outputShowsDeck(o, parent)) continue;
+      TransitionStyle style = TransitionStyle::Cut;
+      double seconds = 0.0;
+      if (!outputOwnTransition(project_.outputs[static_cast<std::size_t>(o)], deckIndex, style, seconds)) continue;
+      if (style != TransitionStyle::Cut) floor = std::max(floor, seconds);
     }
     return floor;
+  }
+  // An output's transition when the cue's does not decide it: its own, or
+  // its playlist's TRANSITION (PLAYLIST'S: a cue's own transition does not
+  // reach it). False when the output follows the cue.
+  bool outputOwnTransition(const OutputTarget& out, int deckIndex, TransitionStyle& style,
+                           double& seconds) const {
+    if (out.transitionMode == "cue") return false;
+    if (out.transitionMode == "playlist") {
+      const int parent = laneParentDeck(deckIndex);
+      if (parent < 0 || parent >= static_cast<int>(project_.decks.size())) {
+        style = TransitionStyle::Cut;
+        seconds = 0.0;
+        return true;
+      }
+      const Deck& deck = project_.decks[static_cast<std::size_t>(parent)];
+      style = parseTransitionStyleToken(deck.transitionStyle);
+      seconds = std::clamp(deck.transitionSeconds, 0.0, 10.0);
+      return true;
+    }
+    style = parseTransitionStyleToken(out.transitionMode);
+    seconds = std::clamp(out.transitionSeconds, 0.0, 10.0);
+    return true;
   }
   // Every tick, before anything is taken: each engine knows its floor.
   void syncOutputTransitionFloors() {
@@ -5450,10 +5473,11 @@
         if (!lane.rt || !lane.rt->mediaEngine) continue;
         double floor = 0.0;
         if (key >= 0 && key < static_cast<int>(project_.outputs.size())) {
-          const OutputTarget& out = project_.outputs[static_cast<std::size_t>(key)];
-          if (out.transitionMode != "cue" &&
-              parseTransitionStyleToken(out.transitionMode) != TransitionStyle::Cut) {
-            floor = std::clamp(out.transitionSeconds, 0.0, 10.0);
+          TransitionStyle style = TransitionStyle::Cut;
+          double seconds = 0.0;
+          if (outputOwnTransition(project_.outputs[static_cast<std::size_t>(key)], d, style, seconds) &&
+              style != TransitionStyle::Cut) {
+            floor = seconds;
           }
         }
         lane.rt->mediaEngine->setOutgoingKeepFloor(floor);

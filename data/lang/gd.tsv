@@ -6221,3 +6221,5 @@ follows the cue	a' leantainn a' chue
 {1} transition: {2}	gluasad {1}: {2}
 OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: feumaidh na diogan a bhith 0-10
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: tha dùil ri CUE, stoidhle (CUT, CROSSFADE, DIPBLACK...) no diogan 0-10
+the playlist's	na liosta-cluiche
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: tha dùil ri CUE, PLAYLIST, stoidhle (CUT, CROSSFADE, DIPBLACK...) no diogan 0-10

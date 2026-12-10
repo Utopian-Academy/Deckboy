@@ -6221,3 +6221,5 @@ follows the cue	ακολουθεί το cue
 {1} transition: {2}	Μετάβαση {1}: {2}
 OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: τα δευτερόλεπτα πρέπει να είναι 0-10
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: αναμένεται CUE, ένα στυλ (CUT, CROSSFADE, DIPBLACK...) ή δευτερόλεπτα 0-10
+the playlist's	της λίστας
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: αναμένεται CUE, PLAYLIST, ένα στυλ (CUT, CROSSFADE, DIPBLACK...) ή δευτερόλεπτα 0-10

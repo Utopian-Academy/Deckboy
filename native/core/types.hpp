@@ -2831,11 +2831,12 @@ struct OutputTarget {
   bool outputFlipVertical = false;
   // EVERY OUTPUT IS ITS OWN PROGRAMME (James 2026-12-09: "Own" from the
   // start). How this screen changes from one picture to the next: a style
-  // token of its own with its own time, or "cue" to follow the cue's (and
-  // the playlist's) transition as every output did before. A new output
-  // starts with Deckboy's default; an output saved before this field follows
-  // the cue (fields 119-120), so no old show changes by itself.
-  std::string transitionMode = kDefaultTransitionStyle;
+  // token of its own with its own time; "playlist" for its playlist's
+  // TRANSITION (a cue's own transition does not reach it); or "cue" to
+  // follow the cue's transition as every output did before. A new output
+  // starts as "playlist" (James 2026-12-10); an output saved before this
+  // field follows the cue (fields 119-120), so no old show changes by itself.
+  std::string transitionMode = "playlist";
   double transitionSeconds = kDefaultTransitionSeconds;
 };
 

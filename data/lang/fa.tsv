@@ -6246,3 +6246,5 @@ follows the cue	کیو را دنبال می‌کند
 {1} transition: {2}	گذار {1}: {2}
 OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: ثانیه باید 0-10 باشد
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: قالب مورد انتظار: CUE، یک سبک (CUT, CROSSFADE, DIPBLACK...) یا ثانیهٔ 0-10
+the playlist's	مال فهرست پخش
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: قالب مورد انتظار: CUE, PLAYLIST, یک سبک (CUT, CROSSFADE, DIPBLACK...) یا ثانیه 0-10

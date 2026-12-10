@@ -6192,3 +6192,5 @@ follows the cue	큐를 따름
 {1} transition: {2}	{1} 전환: {2}
 OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: 초는 0-10이어야 합니다
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: 필요한 형식: CUE, 스타일(CUT, CROSSFADE, DIPBLACK...) 또는 초 0-10
+the playlist's	재생 목록의
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: 필요한 형식: CUE, PLAYLIST, 스타일(CUT, CROSSFADE, DIPBLACK...) 또는 0-10초

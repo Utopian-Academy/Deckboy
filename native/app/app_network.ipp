@@ -3765,7 +3765,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "         BROWSER TYPE <text> | BROWSER KEY <Enter|Tab|Backspace|Escape>\n"
         "output: OUTPUT [STATUS|LIST|ON|OFF|TOGGLE|SPOUT ...|<n>]\n"
         "        OUTPUT ADD [<deck>] | SELECT <n> | DECK [<n>] - a second screen, and which deck it shows\n"
-        "        OUTPUT TRANSITION [CUE | <style> [<seconds>] | <seconds>] - the selected output's own transition; CUE follows the cue's\n"
+        "        OUTPUT TRANSITION [PLAYLIST | CUE | <style> [<seconds>] | <seconds>] - the selected output's own transition; PLAYLIST takes the playlist's, CUE follows the cue's\n"
         "        OUTPUT NAME <text> - rename the selected output; NAME <text> renames the focused playlist (DECK <n> NAME <text>); blank: the default\n"
         "        OUTPUT AOI [<WxH>|FULL [<x> <y>]] | OUTPUT AOI MODE PIXEL|FILL - send just this region, e.g. one 256x256 LED tile\n"
         "        OUTPUT HDR ON|OFF|AUTO|STATUS | WHITE <nits> | SIGNAL PQ|HLG - HDR on this output, and how it leaves as a signal\n"

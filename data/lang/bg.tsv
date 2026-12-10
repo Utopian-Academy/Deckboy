@@ -6229,3 +6229,5 @@ follows the cue	следва cue
 {1} transition: {2}	{1} преход: {2}
 OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: секундите трябва да са 0-10
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: очаква се CUE, стил (CUT, CROSSFADE, DIPBLACK...) или секунди 0-10
+the playlist's	на плейлиста
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: очаква се CUE, PLAYLIST, стил (CUT, CROSSFADE, DIPBLACK...) или секунди 0-10

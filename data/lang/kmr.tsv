@@ -6180,3 +6180,5 @@ follows the cue	li pey cueyê dimeşe
 {1} transition: {2}	derbasbûna {1}: {2}
 OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: çirke divê 0-10 bin
 OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: Forma bendewar: CUE, şêwazek (CUT, CROSSFADE, DIPBLACK...) an çirke 0-10
+the playlist's	ya lîsteya lêxistinê
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: Forma bendewar: CUE, PLAYLIST, şêwazek (CUT, CROSSFADE, DIPBLACK...) an çirke 0-10
