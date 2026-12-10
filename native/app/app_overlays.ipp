@@ -266,13 +266,18 @@
       ? ("Convert " + std::to_string(static_cast<int>(targets.size())) + " clip(s) to HAP")
       : "";
     if (roomOnDisk) {
-      depPrompt_.onCta = [this, targets]() { convertCuesToHap(targets); };
+      depPrompt_.onCta = [this, targets]() {
+        project_.hapSuggestionDismissed = true;   // answered: it does not ask again
+        markProjectDirty();
+        convertCuesToHap(targets);
+      };
     }
     // CLOSING IT MEANS NEVER AGAIN, which is what the note above this
-    // function has always promised. project_.hapSuggestionDismissed is saved
-    // with the show and was read here and set NOWHERE, so the suggestion came
-    // back every launch with no way to stop it -- the session flag only holds
-    // until the app restarts.
+    // function has always promised. project_.hapSuggestionDismissed was once
+    // read here and set nowhere, so it came back every launch; then it was set
+    // but kept in the SHOW, so every other show asked again. It is a desk
+    // setting now (deskSettingKeyList): answered once, on this computer, it
+    // does not come back (James 2026-12-10). CONVERT answers it too.
     depPrompt_.onDismiss = [this]() {
       if (!project_.hapSuggestionDismissed) {
         project_.hapSuggestionDismissed = true;

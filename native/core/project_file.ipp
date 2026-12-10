@@ -520,6 +520,9 @@ inline const std::vector<std::string>& deskSettingKeyList() {
     // how you work
     "space_takes", "go_guard_ms", "geometry_aspect_link", "synth_keyboard", "synth_octave",
     "draw_brush", "browse_folder", "update_check", "desk_name",
+    // closed once, the HAP suggestion stays closed on this computer, in every
+    // show (James 2026-12-10: "super annoying to trigger more than once")
+    "hap_suggestion_dismissed",
     // this computer's hardware and folders
     "midi_device", "preview_device", "monitor_device", "monitor_deck", "recording_dir", "captions_model",
     // who may control this computer
