@@ -105,7 +105,7 @@ class App(object):
 def main():
     exe = os.path.join(REPO, "build", "windows", "Release", "Deckboy.exe")
     if len(sys.argv) > 1:
-        exe = sys.argv[1]
+        exe = os.path.abspath(sys.argv[1])   # the app is started from its own folder
     if not os.path.exists(exe):
         print("no binary at %s" % exe)
         return 1
@@ -188,11 +188,19 @@ def main():
         app.stop()
 
     saved = io.open(app.show, encoding="utf-8", errors="replace").read()
+    # The monitor device and playlist are DESK settings since the desk/show
+    # split (0.99.432): kept with this computer in desk-settings.deckboy, never
+    # in the show. (This check read them from the show and was not in CI.)
+    import glob
+    desk_files = glob.glob(os.path.join(app.root, "**", "desk-settings.deckboy"), recursive=True)
+    desk = io.open(desk_files[0], encoding="utf-8", errors="replace").read() if desk_files else ""
     for key in ("monitor_device", "monitor_deck"):
-        present = any(ln.startswith(key) for ln in saved.splitlines())
-        print("  %-48s %s" % ("%s written" % key, "ok" if present else "FAIL"))
+        present = any(ln.startswith(key) for ln in desk.splitlines())
+        print("  %-48s %s" % ("%s kept with the desk" % key, "ok" if present else "FAIL"))
         if not present:
-            fails.append("%s missing from the saved show" % key)
+            fails.append("%s missing from desk-settings.deckboy" % key)
+        if any(ln.startswith(key) for ln in saved.splitlines()):
+            fails.append("%s written into the show" % key)
 
     app.start()
     try:
@@ -219,7 +227,11 @@ def main():
         if line.startswith("monitor_device") or line.startswith("monitor_deck"):
             continue
         if line.startswith("deck\t"):
-            line = line.rsplit("\t", 1)[0]     # drop audioToProgram
+            # A deck record then ended at field 58: audioToProgram is field 59
+            # (core/project_file.ipp, 58 + the warp offset), and fields have
+            # been appended after it since, so dropping the LAST field dropped
+            # something else and left the playlist out of the room.
+            line = "\t".join(line.split("\t")[:59])
         trimmed.append(line)
     io.open(older, "w", encoding="utf-8", newline="\n").write("\n".join(trimmed) + "\n")
 

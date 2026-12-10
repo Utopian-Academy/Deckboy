@@ -13,7 +13,12 @@ minute's count. This plays a clip on SDL's stand-in device (silent), then:
   - starves the device on purpose (TESTAUDIOSTALL 400, a test aid that makes
     the next write wait 0.4 s): a gap is counted, and INFO says so;
   - pauses it: nothing counted while paused;
-  - lets it run out: the end is not a gap.
+  - lets it run out: the end is not a gap;
+  - takes the playlist out of the room (MONITOR ROOM 1 OFF): nothing reaches
+    the device (read from the output bus's own capture), and taken back in
+    mid-clip, its sound does. (The gap counter's first version let a muted
+    playlist through; and before 2026-12-10 a playlist back in the room
+    stayed silent: out of it, its decoders had raced to the file's end.)
 
     python tools/check_sound_gaps.py [--exe build/windows/Release/Deckboy.exe]
 """
@@ -45,6 +50,21 @@ def gaps(port):
     return int(m.group(1)) if m else None
 
 
+def peak_since(path, offset):
+    """The loudest sample the output bus gave the device after `offset` bytes of
+    its capture (raw float frames after a 12-byte header)."""
+    import struct
+    if not os.path.exists(path):
+        return None
+    data = open(path, "rb").read()
+    body = data[max(12, offset):]
+    body = body[: len(body) // 4 * 4]
+    if not body:
+        return 0.0
+    values = struct.unpack("<%df" % (len(body) // 4), body)
+    return max(abs(v) for v in values)
+
+
 def sound_line(port):
     for line in send(port, "INFO").splitlines():
         if "Sound, playlist 1" in line:
@@ -66,6 +86,8 @@ def main():
     deckboy_testroot.populate(root)
     clip = os.path.join(ROOT, "data", "demos", "starter-pack", "media", "tears-of-steel-street.mp4")
     port = args.port
+    capture = os.path.join(root, "bus.raw")
+    os.environ["DECKBOY_LIMITER_CAPTURE"] = capture
     desk = Desk(os.path.abspath(args.exe), root, port, [clip])
     try:
         send(port, "MASTERVOL 10")   # the stand-in device is silent; a level keeps the buffers non-zero
@@ -108,6 +130,24 @@ def main():
             print("  %-62s REPORTED (%s -> %s)" % ("the end of the clip is not a gap", running, ended))
         else:
             check(ended == running, "the end of the clip is not a gap", (running, ended))
+
+        # Out of the room: the device must get nothing from this playlist.
+        send(port, "OUTPUTFX ADD hpf")        # puts the device on the output bus, whose capture we read
+        time.sleep(1.5)
+        send(port, "MONITOR ROOM 1 OFF")
+        send(port, "SELECT 1")
+        send(port, "TAKE")
+        time.sleep(1.0)
+        start = os.path.getsize(capture) if os.path.exists(capture) else 0
+        time.sleep(2.5)
+        muted = peak_since(capture, start)
+        check(muted is not None and muted < 1e-4, "out of the room: nothing reaches the device", muted)
+        send(port, "MONITOR ROOM 1 ON")
+        time.sleep(1.0)
+        start = os.path.getsize(capture)
+        time.sleep(2.0)
+        back = peak_since(capture, start)
+        check(back is not None and back > 1e-3, "back in the room: the sound reaches it", back)
     finally:
         desk.close()
     print()

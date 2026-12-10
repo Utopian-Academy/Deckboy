@@ -8940,6 +8940,19 @@ void MediaEngine::putWideAudioToStream(const std::vector<std::int16_t>& wide,
 // write already takes, and the extras are read from atomics that only ever
 // change while the decoder threads are stopped.
 void MediaEngine::testStallNextAudioWrite(int ms) { g_testAudioStallMs.store(ms); }
+
+// OUT OF THE ROOM, THE DEVICE STILL GETS ITS LENGTH OF SOUND -- silence. The
+// decoders hold back on the device's queue (queuedAudioBytes, ~120 ms); with
+// the write skipped the queue stayed empty, they never held back, and they ran
+// to the end of the file's audio in moments. Taken back into the room mid-clip
+// the playlist then had nothing left to play: silent until the next take
+// (2026-12-10). Silence of the same length paces them as the sound would.
+void MediaEngine::putRoomSilence(int bytes) {
+  if (!audioStream_ || bytes <= 0) return;
+  static thread_local std::vector<std::uint8_t> zeros;
+  if (zeros.size() < static_cast<std::size_t>(bytes)) zeros.assign(static_cast<std::size_t>(bytes), 0);
+  SDL_PutAudioStreamData(audioStream_, zeros.data(), bytes);
+}
 void MediaEngine::testStallIfAsked() {
   if (g_testAudioStallMs.load(std::memory_order_relaxed) > 0) {
     if (const int stall = g_testAudioStallMs.exchange(0); stall > 0) {
@@ -8958,6 +8971,8 @@ void MediaEngine::queueToDevices(const void* data, int bytes) {
   // device and they all arrived together, whatever their picture was doing.
   if (!mainDeviceMuted_.load(std::memory_order_relaxed)) {
     SDL_PutAudioStreamData(audioStream_, data, bytes);
+  } else {
+    putRoomSilence(bytes);
   }
   // THE MONITOR. Open on every deck, written by one -- so choosing which
   // playlist you are listening to costs a store, not a device reopen.
@@ -9074,9 +9089,12 @@ void MediaEngine::putAudioToStream(const std::vector<std::int16_t>& stereo, int 
   }
   // Physical channels stay discrete. The monitor is fed from the sources,
   // before the output matrix, so it includes channels absent on this device.
-  if (!mainDeviceMuted_.load(std::memory_order_relaxed))
+  if (!mainDeviceMuted_.load(std::memory_order_relaxed)) {
     testStallIfAsked();
     SDL_PutAudioStreamData(audioStream_, wide.data(), static_cast<int>(wide.size() * sizeof(std::int16_t)));
+  } else {
+    putRoomSilence(static_cast<int>(wide.size() * sizeof(std::int16_t)));
+  }
   capturePatchBuffer(0, wide.data(), frames, deviceChannels);
   for (auto& slot : extraAudioStreams_) {
     if (auto* extra = slot.load(std::memory_order_relaxed))

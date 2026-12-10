@@ -919,6 +919,7 @@ class MediaEngine {
   // TESTAUDIOSTALL: the next write to a sound device waits `ms`, once (a test aid).
   static void testStallNextAudioWrite(int ms);
   static void testStallIfAsked();   // on the audio thread, at each write to the device
+  void putRoomSilence(int bytes);   // out of the room: silence, so the decoders keep pace
 
   // IS THERE ANYTHING TO PUT ON SCREEN RIGHT NOW?
   //

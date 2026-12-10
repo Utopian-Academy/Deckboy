@@ -617,6 +617,14 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_sound_gaps.py --exe ./build/Deckboy --report-idle-gaps
 
+      # The audio monitor: the device you listen on, which playlist, which
+      # playlists are out of the room; kept with the desk, and an older show
+      # with every playlist in the room. Not in CI before 2026-12-10, and it
+      # had gone stale against the desk/show split without anyone seeing.
+      - name: The audio monitor
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_audio_monitor.py ./build/Deckboy
+
       # Desk settings are this computer's: kept out of shows, laid over every
       # show that opens, kept by NEW, reset by DESKSETTINGS RESET.
       - name: Desk settings
@@ -1957,6 +1965,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "the spoken countdown failed" }
           python tools/check_sound_gaps.py --exe build\Release\Deckboy.exe --report-idle-gaps
           if ($LASTEXITCODE -ne 0) { throw "gaps in the sound failed" }
+          python tools/check_audio_monitor.py build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "the audio monitor failed" }
           python tools/check_desk_settings.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "desk settings failed" }
           python tools/check_desk_name.py --exe build/Release/Deckboy.exe
