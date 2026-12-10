@@ -90,6 +90,19 @@ inline std::optional<int> due(double before, double now, const std::vector<int>&
   return said;
 }
 
+// The time left to compare the next tick with, after this one. The clock a
+// cue plays by can step back a hair (at SPEED 2 on CI's stand-in sound device:
+// 2.0 s left crossed, back above it, crossed again 65 ms later, and "two" was
+// said twice). A step back that small is the clock, not the operator, so the
+// lower value stands. A seek back, a retake or a loop moves further, and the
+// count starts again from there.
+constexpr double kClockWobbleSeconds = 0.25;
+
+inline double nextBefore(double before, double now) {
+  if (before >= 0.0 && now > before && now - before < kClockWobbleSeconds) return before;
+  return now;
+}
+
 // The words for a number, 1-999, in English: what the tract voice reads.
 inline std::string englishWords(int n) {
   static const char* kOnes[] = {"zero", "one", "two", "three", "four", "five", "six", "seven",

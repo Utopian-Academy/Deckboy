@@ -34,6 +34,27 @@ int main() {
   check(!due(1.2, 0.0, nums), "a jump to the end (STOP, a seek) says nothing");
   check(!due(0.0, 0.0, nums), "ended, nothing");
 
+  // The service's loop over ticks: before = nextBefore(before, now).
+  auto run = [&](std::vector<double> ticks) {
+    std::vector<int> said;
+    double before = ticks.front();
+    for (std::size_t i = 1; i < ticks.size(); ++i) {
+      if (const auto n = due(before, ticks[i], nums)) said.push_back(*n);
+      before = nextBefore(before, ticks[i]);
+    }
+    return said;
+  };
+  // CI, SPEED 2 on the stand-in sound device: 2 crossed, the clock back a
+  // hair, 2 crossed again. Said "5 3 2 2 1"; once is right.
+  check(run({2.05, 1.99, 2.02, 1.97, 1.90}) == std::vector<int>({2}),
+        "the clock back a hair across 2: 2 said once");
+  check(run({3.1, 2.9, 2.95, 2.8, 2.1, 1.98}) == std::vector<int>({3, 2}),
+        "a wobble after 3 does not hold back 2");
+  check(run({10.1, 9.9, 10.4, 10.05, 9.95}) == std::vector<int>({10, 10}),
+        "a seek back of half a second across 10: 10 again");
+  check(run({1.5, 30.2, 29.9}) == std::vector<int>({30}),
+        "a loop back to the start: the count starts again");
+
   check(parseNumbers("5, 30 10 x 5 0 1000 2") == std::vector<int>({30, 10, 5, 2}),
         "numbers: sorted, unique, 1-999 only");
   check(parseNumbers("none").empty(), "no numbers: empty");

@@ -217,7 +217,7 @@
       return;
     }
     const double before = spokenLastRemaining_;
-    spokenLastRemaining_ = remaining;
+    spokenLastRemaining_ = deckboy::countdown::nextBefore(before, remaining);
     if (before < 0.0) return;
     if (const auto n = deckboy::countdown::due(before, remaining, s.numbers)) saySpokenNumber(*n);
   }
