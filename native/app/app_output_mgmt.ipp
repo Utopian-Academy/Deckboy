@@ -4562,7 +4562,15 @@
   // allowOff: also answer with an output that is switched off (the monitor-
   // only pass asks this way). Otherwise an output that is off taps only while
   // the monitor-only pass is drawing it (monitorOnlyOutput_).
+  // A lesson that is about one output puts that output on the monitor (the
+  // two-screens lesson's Output 2); -1 otherwise, and always when no lesson runs.
+  int lessonMonitorOutput_ = -1;
+
   std::optional<int> previewTapOutputIndex(bool allowOff = false) {
+    if (tutorial_.active && lessonMonitorOutput_ >= 0 &&
+        lessonMonitorOutput_ < static_cast<int>(project_.outputs.size())) {
+      return lessonMonitorOutput_;
+    }
     // AN AUDITIONED DECK IS NOT ON ITS OUTPUT, so its output's composite is
     // black and tapping it would show the operator the nothing that the room
     // is correctly seeing. Refusing the tap drops the preview to the decoder

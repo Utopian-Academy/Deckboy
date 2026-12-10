@@ -3872,7 +3872,7 @@
          [this, isConcert] { return lessonCueLive(isConcert); },
          [this, isConcert] { lessonTake(isConcert); },
          [this, isConcert] { return lessonTakeTarget(isConcert); },
-         [this] { project_.focusedOutputIndex = 0; }},
+         [this] { project_.focusedOutputIndex = 0; lessonMonitorOutput_ = -1; }},
         {"JUST ONE", "ENTER",
          "The monitor shows Output 2, the school hall, now. Select 'Algebra homework'. OUTPUT section: click until it says Output 2. TAKE it.",
          "Only Output 2 changes; Output 1 keeps the concert. Each output has a lane of its own, so a confidence monitor or a side screen can run its own cue without touching the main picture.",
@@ -3897,6 +3897,7 @@
          },
          [this] {
            project_.focusedOutputIndex = 1;
+           lessonMonitorOutput_ = 1;   // "the monitor shows Output 2 now"
            openInspectorSection(QuickAction::CueSectionOutputToggle);
          }},
         {"THE ENCORE", "ENTER",
@@ -3906,7 +3907,7 @@
          [this, isEncore, homeworkOnTwo] { return lessonCueLive(isEncore) && !homeworkOnTwo(); },
          [this, isEncore] { lessonTake(isEncore); },
          [this, isEncore] { return lessonTakeTarget(isEncore); },
-         [this] { project_.focusedOutputIndex = 1; }},
+         [this] { project_.focusedOutputIndex = 1; lessonMonitorOutput_ = 1; }},
         {"A RED TAG", nullptr,
          "OUTPUT only offers the outputs that show this playlist. A red OUT 2! means that output stopped showing it, and your cue is singing to an empty room.",
          "Routing changes after cues are written; the tag catches it before the show does. Hover it and it tells you which output and why.",
@@ -4492,6 +4493,7 @@
     warpEditMode_ = false;
     if (drawEditor_.open) openDrawEditor(false);
     if (maskEditor_.open) openMaskEditor(false);
+    lessonMonitorOutput_ = -1;
     if (lessonMonitorWas_) {
       monitorView_ = lessonMonitorWas_->first;
       scopesBig_ = lessonMonitorWas_->second;
