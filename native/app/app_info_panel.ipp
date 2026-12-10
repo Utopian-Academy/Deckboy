@@ -37,20 +37,28 @@
   // from its own zero.
   void serviceAudioUnderruns(Uint64 now) {
     for (DeckRuntime& rt : deckRuntimes_) {
-      const MediaEngine* engine = rt.mediaEngine.get();
-      if (engine != rt.underrunEngine) {
-        rt.underrunEngine = engine;
-        rt.underrunSeen = engine ? engine->audioUnderruns() : 0;
+      // Every engine this playlist plays through now (Codex's review: the
+      // first version read only the deck's own, so a gap in a lane or in a
+      // transition's outgoing clip was never counted).
+      std::vector<const MediaEngine*> engines;
+      if (rt.mediaEngine) engines.push_back(rt.mediaEngine.get());
+      if (rt.outgoingTail.engine) engines.push_back(rt.outgoingTail.engine.get());
+      for (const auto& entry : rt.lanes) {
+        if (entry.second.rt && entry.second.rt->mediaEngine) engines.push_back(entry.second.rt->mediaEngine.get());
       }
-      if (engine) {
+      std::map<const MediaEngine*, std::uint64_t> seen;
+      for (const MediaEngine* engine : engines) {
         const std::uint64_t count = engine->audioUnderruns();
-        if (count > rt.underrunSeen) {
-          const std::uint64_t added = count - rt.underrunSeen;
+        const auto before = rt.underrunSeenBy.find(engine);
+        const std::uint64_t last = before == rt.underrunSeenBy.end() ? 0 : before->second;   // new: from its zero
+        if (count > last) {
+          const std::uint64_t added = count - last;
           rt.underrunTotal += added;
           for (std::uint64_t i = 0; i < std::min<std::uint64_t>(added, 64); ++i) rt.underrunTimes.push_back(now);
-          rt.underrunSeen = count;
         }
+        seen[engine] = count;
       }
+      rt.underrunSeenBy.swap(seen);   // engines gone are forgotten, so a new one at the same address starts at zero
       while (!rt.underrunTimes.empty() && now - rt.underrunTimes.front() > 60000) rt.underrunTimes.pop_front();
     }
   }
@@ -66,14 +74,17 @@
   std::vector<InfoLine> infoLines() {
     using deckboy::core::i18n::format;
     std::vector<InfoLine> out;
-    auto add = [&](int column, std::string label, std::string value, int level, int tab, std::string why = {}) {
+    // addInfoLine, not add: tools/audit_i18n.py lists it as a drawing helper, so
+    // every label, value and reason written into a call is checked for a
+    // translation (INFO shipped untranslated in 432's build until 12-10).
+    auto addInfoLine = [&](int column, std::string label, std::string value, int level, int tab, std::string why = {}) {
       out.push_back({column, std::move(label), std::move(value), level, std::move(why), tab});
     };
 
     // ── PICTURE ──
     {
       const char* name = controlRenderer_ ? SDL_GetRendererName(controlRenderer_) : nullptr;
-      add(0, "Renderer", name ? name : "none", name ? InfoOk : InfoBad, 3);
+      addInfoLine(0, "Renderer", name ? name : "none", name ? InfoOk : InfoBad, 3);
     }
     for (int d = 0; d < static_cast<int>(project_.decks.size()); ++d) {
       const std::string decode = programMonitorDecodeTelemetryLabel(d);   // "DECODE <what>"
@@ -82,10 +93,10 @@
       const bool cpu = what.find("CPU") != std::string::npos;
       const std::string label = format("Decode, playlist {1}", {std::to_string(d + 1)});
       if (what == "OFF" || what.empty()) {   // nothing on air from a file: nothing to decode
-        add(0, label, "nothing to decode", InfoOff, 3);
+        addInfoLine(0, label, "nothing to decode", InfoOff, 3);
         continue;
       }
-      add(0, label, what, cpu ? InfoWarn : InfoOk, 3, cpu ? "decoded on the processor, not the graphics card" : "");
+      addInfoLine(0, label, what, cpu ? InfoWarn : InfoOk, 3, cpu ? "decoded on the processor, not the graphics card" : "");
     }
     {
       std::error_code ec;
@@ -100,12 +111,12 @@
         ec.clear();
       }
       if (ec) {
-        add(0, "Disk free", "no reading", InfoWarn, 5, "the recordings folder could not be read");
+        addInfoLine(0, "Disk free", "no reading", InfoWarn, 5, "the recordings folder could not be read");
       } else {
         const double gb = static_cast<double>(space.available) / 1e9;
         char text[32];
         std::snprintf(text, sizeof(text), gb >= 100 ? "%.0f GB" : "%.1f GB", gb);
-        add(0, "Disk free", text, gb < 2.0 ? InfoBad : gb < 20.0 ? InfoWarn : InfoOk, 5,
+        addInfoLine(0, "Disk free", text, gb < 2.0 ? InfoBad : gb < 20.0 ? InfoWarn : InfoOk, 5,
             gb < 2.0 ? "a recording will stop when the disk is full" : gb < 20.0 ? "little room for recordings" : "");
       }
     }
@@ -116,16 +127,16 @@
       const std::string name = std::to_string(o + 1) + " " + output.name;
       const OutputHealthState state = outputHealthStateForDisplay(o);
       if (state == OutputHealthState::Off) {
-        add(1, name, "off", InfoOff, 3);
+        addInfoLine(1, name, "off", InfoOff, 3);
         continue;
       }
       const std::string reason = outputHealthReason(o);
       if (state == OutputHealthState::Error) {
-        add(1, name, "fault", InfoBad, 3, reason.empty() ? "output fault" : reason);
+        addInfoLine(1, name, "fault", InfoBad, 3, reason.empty() ? "output fault" : reason);
         continue;
       }
       if (state == OutputHealthState::Recovering) {
-        add(1, name, "recovering", InfoWarn, 3, reason);
+        addInfoLine(1, name, "recovering", InfoWarn, 3, reason);
         continue;
       }
       const OutputRuntime* rt = runtimeForOutput(o);
@@ -148,11 +159,11 @@
         level = InfoWarn;
         why = reason;
       }
-      add(1, name, text, level, 3, why);
+      addInfoLine(1, name, text, level, 3, why);
     }
     {
       const bool rec = recordingActive();
-      add(1, "Recording", rec ? "on" : "off", rec ? InfoOk : InfoOff, 5);
+      addInfoLine(1, "Recording", rec ? "on" : "off", rec ? InfoOk : InfoOff, 5);
     }
     for (int d = 0; d < static_cast<int>(project_.decks.size()); ++d) {
       const Deck& deck = project_.decks[static_cast<std::size_t>(d)];
@@ -162,20 +173,20 @@
       const std::string label = format("Sound, playlist {1}", {std::to_string(d + 1)});
       const int gaps = deckUnderrunsLastMinute(d);
       if (!asked.empty() && !inUse.empty() && inUse != asked) {
-        add(1, label, format("{1} (asked: {2})", {inUse, asked}), InfoWarn, 1, "the device asked for is not connected");
+        addInfoLine(1, label, format("{1} (asked: {2})", {inUse, asked}), InfoWarn, 1, "the device asked for is not connected");
       } else if (gaps > 0) {
         // The sound ran out: the device asked and there was nothing queued.
-        add(1, label, inUse.empty() ? (asked.empty() ? std::string("system default") : asked) : inUse, InfoWarn, 1,
+        addInfoLine(1, label, inUse.empty() ? (asked.empty() ? std::string("system default") : asked) : inUse, InfoWarn, 1,
             gaps == 1 ? std::string("a gap in the sound in the last minute")
                       : format("{1} gaps in the sound in the last minute", {std::to_string(gaps)}));
       } else {
-        add(1, label, inUse.empty() ? (asked.empty() ? std::string("system default") : asked) : inUse, InfoOk, 1);
+        addInfoLine(1, label, inUse.empty() ? (asked.empty() ? std::string("system default") : asked) : inUse, InfoOk, 1);
       }
     }
 
     // ── CONTROL ──
     if (project_.midiDeviceName.empty()) {
-      add(2, "MIDI", "none chosen", InfoOff, 6);
+      addInfoLine(2, "MIDI", "none chosen", InfoOff, 6);
     } else {
 #if !defined(DECKBOY_HAS_ALSA) && defined(DECKBOY_HAS_MIDI)
       const bool open = midiRt_.isOpen();
@@ -184,10 +195,10 @@
 #else
       const bool open = false;   // a build without MIDI input
 #endif
-      add(2, "MIDI", open ? project_.midiDeviceName : format("{1} (not connected)", {project_.midiDeviceName}),
+      addInfoLine(2, "MIDI", open ? project_.midiDeviceName : format("{1} (not connected)", {project_.midiDeviceName}),
           open ? InfoOk : InfoWarn, 6, open ? "" : "the MIDI port is not connected");
     }
-    add(2, "Controllers", controllers_.empty() ? std::string("none") : std::to_string(controllers_.size()),
+    addInfoLine(2, "Controllers", controllers_.empty() ? std::string("none") : std::to_string(controllers_.size()),
         controllers_.empty() ? InfoOff : InfoOk, 6);
     {
       std::size_t clients = 0;
@@ -195,16 +206,16 @@
         std::lock_guard<std::mutex> lock(companionClientsMutex_);
         clients = companionClients_.size();
       }
-      add(2, "Remote clients", clients == 0 ? std::string("none") : std::to_string(clients),
+      addInfoLine(2, "Remote clients", clients == 0 ? std::string("none") : std::to_string(clients),
           clients == 0 ? InfoOff : InfoOk, 6);
     }
-    add(2, "Phone control", project_.webRemoteEnabled ? "on" : "off", project_.webRemoteEnabled ? InfoOk : InfoOff, 2);
-    add(2, "OSC", project_.oscQueryEnabled ? "on" : "off", project_.oscQueryEnabled ? InfoOk : InfoOff, 6);
+    addInfoLine(2, "Phone control", project_.webRemoteEnabled ? "on" : "off", project_.webRemoteEnabled ? InfoOk : InfoOff, 2);
+    addInfoLine(2, "OSC", project_.oscQueryEnabled ? "on" : "off", project_.oscQueryEnabled ? InfoOk : InfoOff, 6);
     {
       const Deck& deck = focusedDeck();
-      add(2, "Timecode chase", deck.timecodeChaseEnabled ? "on" : "off", deck.timecodeChaseEnabled ? InfoOk : InfoOff, 6);
+      addInfoLine(2, "Timecode chase", deck.timecodeChaseEnabled ? "on" : "off", deck.timecodeChaseEnabled ? InfoOk : InfoOff, 6);
     }
-    add(2, "Followers", syncFollowers_.empty() ? std::string("none") : std::to_string(syncFollowers_.size()),
+    addInfoLine(2, "Followers", syncFollowers_.empty() ? std::string("none") : std::to_string(syncFollowers_.size()),
         syncFollowers_.empty() ? InfoOff : InfoOk, 2);
     return out;
   }

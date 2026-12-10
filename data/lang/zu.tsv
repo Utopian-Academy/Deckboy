@@ -6182,3 +6182,14 @@ How big the swirls are: fine curls at the left, the whole picture as one swirl a
 How much the flow curls into itself, like smoke: a smooth liquid at the left, billowing at the right.	Izinga ukugeleza okuzigoqa ngalo, njengentuthu: uketshezi olubushelelezi kwesobunxele, kuyaphuphuma kwesokudla.
 a gap in the sound in the last minute	igebe emsindweni emzuzwini wokugcina
 {1} gaps in the sound in the last minute	amagebe angu-{1} emsindweni emzuzwini wokugcina
+Renderer	Isinikezi
+Disk free	Isikhala sediski esisele
+Followers	Abalandeli
+no reading	akukho okufundiwe
+none chosen	akukho okukhethiwe
+Remote clients	Amaklayenti akude
+{1} (asked: {2})	{1} (kucelwe: {2})
+nothing to decode	lutho lokuchaza
+the device asked for is not connected	idivayisi ecelwe ayixhunyiwe
+the recordings folder could not be read	ifolda yokuqoshiwe ayikwazanga ukufundwa
+decoded on the processor, not the graphics card	kuchazwe kuprosesa, hhayi ekhadini lemidwebo

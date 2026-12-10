@@ -5298,3 +5298,15 @@ How big the swirls are: fine curls at the left, the whole picture as one swirl a
 How much the flow curls into itself, like smoke: a smooth liquid at the left, billowing at the right.	Kiek srautas susisuka į save, kaip dūmai: kairėje glotnus skystis, dešinėje kamuoliuojantis.
 a gap in the sound in the last minute	tarpas garse per paskutinę minutę
 {1} gaps in the sound in the last minute	tarpų garse per paskutinę minutę: {1}
+Renderer	Atvaizdavimo modulis
+Disk free	Laisva diske
+Followers	Sekėjai
+no reading	nėra rodmens
+none chosen	nieko nepasirinkta
+Remote clients	Nuotoliniai klientai
+Timecode chase	Laiko kodo sekimas
+{1} (asked: {2})	{1} (prašyta: {2})
+nothing to decode	nėra ką dekoduoti
+the device asked for is not connected	prašomas įrenginys neprijungtas
+the recordings folder could not be read	nepavyko perskaityti įrašų aplanko
+decoded on the processor, not the graphics card	dekoduota procesoriumi, ne grafikos kortele
