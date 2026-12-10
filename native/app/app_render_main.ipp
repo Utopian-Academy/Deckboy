@@ -505,14 +505,8 @@
     } else if (feed == MultiviewFeed::Next && !tex) {
       // Drawn above: its name.
     } else if (tex && texW > 0 && texH > 0 && pic.w > 0 && pic.h > 0) {
-      const double scale = std::min(static_cast<double>(pic.w) / texW,
-                                    static_cast<double>(pic.h) / texH);
-      const int dw = std::max(1, static_cast<int>(std::lround(texW * scale)));
-      const int dh = std::max(1, static_cast<int>(std::lround(texH * scale)));
-      SDL_FRect dst {static_cast<float>(pic.x + (pic.w - dw) / 2),
-                     static_cast<float>(pic.y + (pic.h - dh) / 2),
-                     static_cast<float>(dw), static_cast<float>(dh)};
       const bool tileDeck = deckIndex >= 0 && feed != MultiviewFeed::Next;
+      SDL_FRect dst = tilePictureRect(tileDeck ? deckIndex : -1, pic, texW, texH);
       const TileTransition tt = tileDeck ? beginTileTransition(deckIndex, pic) : TileTransition {};
       dst.x += static_cast<float>(tt.shift.x);
       dst.y += static_cast<float>(tt.shift.y);
@@ -737,9 +731,13 @@
     SDL_Point shift {};
     int rasterW = 0;
   };
-  TileTransition beginTileTransition(int deckIndex, const SDL_Rect& box) {
-    TileTransition tt;
-    if (deckIndex < 0 || box.w <= 0 || box.h <= 0 || !previewTransitionPending(deckIndex)) return tt;
+  // The part of a window a playlist's output fills: the output's shape,
+  // centred in `box`. A playlist's picture is placed in it whether or not a
+  // transition runs, so the incoming picture and the outgoing one (drawn in
+  // it by renderPreviewTransition) are the same size, and nothing jumps when
+  // the transition ends (Codex's review: a 4:3 clip in a 4:3 window of a
+  // 16:9 output was cut to the band in a dissolve, then sprang back).
+  SDL_Rect tileOutputFrame(int deckIndex, const SDL_Rect& box) const {
     const auto size = outputRenderSizeForDeck(deckIndex);
     const double aspect = size.first > 0 && size.second > 0
                             ? static_cast<double>(size.first) / size.second : 16.0 / 9.0;
@@ -749,9 +747,21 @@
       fh = box.h;
       fw = static_cast<int>(std::lround(fh * aspect));
     }
+    return SDL_Rect {box.x + (box.w - fw) / 2, box.y + (box.h - fh) / 2, std::max(1, fw), std::max(1, fh)};
+  }
+  // A picture of texW x texH fitted, letterboxed, in the playlist's output frame of `box`.
+  SDL_FRect tilePictureRect(int deckIndex, const SDL_Rect& box, int texW, int texH) const {
+    const SDL_Rect frame = deckIndex >= 0 ? tileOutputFrame(deckIndex, box) : box;
+    const double scale = std::min(static_cast<double>(frame.w) / texW, static_cast<double>(frame.h) / texH);
+    const float dw = static_cast<float>(texW * scale), dh = static_cast<float>(texH * scale);
+    return SDL_FRect {frame.x + (frame.w - dw) / 2.0f, frame.y + (frame.h - dh) / 2.0f, dw, dh};
+  }
+  TileTransition beginTileTransition(int deckIndex, const SDL_Rect& box) {
+    TileTransition tt;
+    if (deckIndex < 0 || box.w <= 0 || box.h <= 0 || !previewTransitionPending(deckIndex)) return tt;
     tt.on = true;
-    tt.rasterW = size.first;
-    tt.frame = SDL_Rect {box.x + (box.w - fw) / 2, box.y + (box.h - fh) / 2, std::max(1, fw), std::max(1, fh)};
+    tt.rasterW = outputRenderSizeForDeck(deckIndex).first;
+    tt.frame = tileOutputFrame(deckIndex, box);
     tt.hadClip = SDL_RenderClipEnabled(controlRenderer_);
     if (tt.hadClip) SDL_GetRenderClipRect(controlRenderer_, &tt.previousClip);
     SDL_Rect clip = tt.frame;
@@ -837,11 +847,10 @@
       if (deck < 0 || deck >= static_cast<int>(deckPreviewTex_.size()) || deckIsHeldOffOutput(deck)) return;
       const DeckPreviewTex& p = deckPreviewTex_[static_cast<std::size_t>(deck)];
       if (!p.tex || p.w <= 0 || p.h <= 0) return;
-      const double scale = std::min(static_cast<double>(box.w) / p.w, static_cast<double>(box.h) / p.h);
-      const float dw = static_cast<float>(p.w * scale);
-      const float dh = static_cast<float>(p.h * scale);
       const TileTransition tt = beginTileTransition(deck, box);
-      const SDL_FRect dst {box.x + (box.w - dw) / 2.0f + tt.shift.x, box.y + (box.h - dh) / 2.0f + tt.shift.y, dw, dh};
+      SDL_FRect dst = tilePictureRect(deck, box, p.w, p.h);
+      dst.x += static_cast<float>(tt.shift.x);
+      dst.y += static_cast<float>(tt.shift.y);
       SDL_RenderTexture(controlRenderer_, p.tex, nullptr, &dst);
       endTileTransition(deck, tt);
     };
