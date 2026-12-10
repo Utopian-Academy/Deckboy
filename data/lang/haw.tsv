@@ -6187,3 +6187,7 @@ One output per cue: a cue for one screen while the other keeps what it had.	Hoʻ
 Both screens, one screen, both again. You just ran a two-screen show, skapi.	Nā papakaumaka ʻelua, hoʻokahi papakaumaka, ʻelua hou. Ua holo ʻoe i kahi hōʻike papakaumaka ʻelua, skapi.
 Group cues: four cameras in one row, in order, all at once, or on a timeline.	Nā cue pūʻulu: ʻehā pahupaʻikiʻi ma ka lālani hoʻokahi, ma ke kaʻina, i ka manawa hoʻokahi, a i ʻole ma ka lalani manawa.
 Group the selected cues (on a group: ungroup)	Hoʻopūʻulu i nā cue i koho ʻia (ma kahi pūʻulu: hoʻopau i ka pūʻulu)
+follows the cue	hahai i ka cue
+{1} transition: {2}	hoʻololi o {1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: pono nā kekona he 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: e hoʻokomo i CUE, he ʻano (CUT, CROSSFADE, DIPBLACK...) a i ʻole nā kekona 0-10

@@ -6207,3 +6207,7 @@ One output per cue: a cue for one screen while the other keeps what it had.	Yiwe
 Both screens, one screen, both again. You just ran a two-screen show, skapi.	Sin yigdilen, yiwen ugdil, sin daɣen. Tsedduḍ askan n sin yigdilen, skapi.
 Group cues: four cameras in one row, in order, all at once, or on a timeline.	Tizmilin n ugraw: kuẓ n tkamiratin deg yiwen yizirig, s umyizwer, akk yiwet tikkelt, neɣ ɣef uzrar n wakud.
 Group the selected cues (on a group: ungroup)	Segrew cue yettwafernen (ɣef ugraw: kkes agraw)
+follows the cue	yeḍfer cue
+{1} transition: {2}	aɛeddi n {1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: tasinin ilaq ad ilint 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: yettraǧu CUE, aɣanib (CUT, CROSSFADE, DIPBLACK...) neɣ tasinin 0-10

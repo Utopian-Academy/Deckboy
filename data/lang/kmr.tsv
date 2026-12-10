@@ -6176,3 +6176,7 @@ The talk show, with Miss Piggles	Şanoya axaftinê, bi Miss Piggles re
 The museum, with Carmine Sandiago	Mûzexane, bi Carmine Sandiago re
 The double life, with Hanna Montanya	Jiyana du qat, bi Hanna Montanya re
 Group the selected cues (on a group: ungroup)	Cue yên hilbijartî kom bike (li ser komê: komê hilweşîne)
+follows the cue	li pey cueyê dimeşe
+{1} transition: {2}	derbasbûna {1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: çirke divê 0-10 bin
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: Forma bendewar: CUE, şêwazek (CUT, CROSSFADE, DIPBLACK...) an çirke 0-10

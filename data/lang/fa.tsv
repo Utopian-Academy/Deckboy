@@ -6242,3 +6242,7 @@ One output per cue: a cue for one screen while the other keeps what it had.	یک
 Both screens, one screen, both again. You just ran a two-screen show, skapi.	هر دو صفحه، یک صفحه، دوباره هر دو. همین حالا یک نمایش دوصفحه‌ای اجرا کردی، skapi.
 Group cues: four cameras in one row, in order, all at once, or on a timeline.	کیوهای گروهی: چهار دوربین در یک ردیف، به ترتیب، همه با هم، یا روی خط زمانی.
 Group the selected cues (on a group: ungroup)	گروه‌بندی کیوهای انتخابی (روی گروه: لغو گروه‌بندی)
+follows the cue	کیو را دنبال می‌کند
+{1} transition: {2}	گذار {1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: ثانیه باید 0-10 باشد
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: قالب مورد انتظار: CUE، یک سبک (CUT, CROSSFADE, DIPBLACK...) یا ثانیهٔ 0-10

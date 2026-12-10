@@ -647,6 +647,10 @@
              << " flip=" << (out.outputFlipHorizontal && out.outputFlipVertical ? "hv" : out.outputFlipHorizontal ? "h"
                              : out.outputFlipVertical ? "v" : "off")
              << " test_card=" << (out.outputTestCardEnabled ? "on" : "off")
+             << " transition=" << (out.transitionMode == "cue" ? std::string("cue")
+                                   : out.transitionMode + "@" + [&] {
+                                       char b[24]; std::snprintf(b, sizeof(b), "%.2f", out.transitionSeconds);
+                                       return std::string(b); }())
              << " output_fps=" << outputFps
              << " presents=" << (runtimeForOutput(outputIndex)
                                    ? runtimeForOutput(outputIndex)->presentsCounted : 0)

@@ -1806,6 +1806,9 @@ struct EncoderOverrides {
 // Each deck has its own MediaEngine instance that handles video/audio decode
 // and frame upload independently.
 struct DeckRuntime {
+  // The last take was a CUT (the CUT key, or a take with no transition):
+  // every output cuts, whatever transition it has of its own.
+  bool lastTakeCut = false;
   // Which playlist this runtime belongs to (Deck::runtimeKey), and where that
   // playlist is now. The slot is SHARED with the engine's sound callbacks,
   // which used to capture the index once: a playlist that moved up kept

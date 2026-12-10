@@ -6182,3 +6182,8 @@ The talk show, with Miss Piggles	访谈节目，与Miss Piggles
 The museum, with Carmine Sandiago	博物馆，与Carmine Sandiago
 The double life, with Hanna Montanya	双面人生，与Hanna Montanya
 Group the selected cues (on a group: ungroup)	将所选 cue 编组（作用于组：解散组）
+{1} {2} s	{1} {2} 秒
+follows the cue	跟随 cue
+{1} transition: {2}	{1} 转场：{2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION：秒数须为 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION：应为 CUE、样式（CUT、CROSSFADE、DIPBLACK...）或秒数 0-10

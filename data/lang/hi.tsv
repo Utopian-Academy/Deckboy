@@ -6231,3 +6231,7 @@ One output per cue: a cue for one screen while the other keeps what it had.	ह�
 Both screens, one screen, both again. You just ran a two-screen show, skapi.	दोनों स्क्रीन, एक स्क्रीन, फिर दोनों। तुमने अभी दो-स्क्रीन शो चलाया, skapi।
 Group cues: four cameras in one row, in order, all at once, or on a timeline.	समूह क्यू: एक पंक्ति में चार कैमरे, क्रम में, सब एक साथ, या समयरेखा पर।
 Group the selected cues (on a group: ungroup)	चुने क्यू का समूह बनाएँ (समूह पर: समूह तोड़ें)
+follows the cue	क्यू का अनुसरण करता है
+{1} transition: {2}	{1} संक्रमण: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: सेकंड 0-10 होने चाहिए
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: अपेक्षित: CUE, एक शैली (CUT, CROSSFADE, DIPBLACK...) या सेकंड 0-10

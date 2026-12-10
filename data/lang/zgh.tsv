@@ -6194,3 +6194,7 @@ The talk show, with Miss Piggles	ⴰⵙⴽⴰⵏ ⵏ ⵓⵎⵙⴰⵡⴰⵍ, ⴷ 
 The museum, with Carmine Sandiago	ⵜⴰⴷⴷⴰⵔⵜ ⵏ ⵜⵖⴰⵡⵙⵉⵡⵉⵏ, ⴷ Carmine Sandiago
 The double life, with Hanna Montanya	ⵜⵓⴷⵔⵜ ⵙ ⵙⵏⴰⵜ ⵜⵙⴳⵡⵉⵏ, ⴷ Hanna Montanya
 Group the selected cues (on a group: ungroup)	ⵙⵎⵓⵏ cue ⵉⵜⵜⵓⵙⵜⴰⵢⵏ (ⵖ ⵓⴳⵔⴰⵡ: ⴽⴽⵙ ⴰⴳⵔⴰⵡ)
+follows the cue	ⵜⵜⴰⴹⴼⴰⵔ cue
+{1} transition: {2}	ⴰⵎⵓⵜⵜⵉ ⵏ {1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: ⵜⵉⵙⵉⵏⵉⵏ ⵙⴳ 0 ⴰⵔ 10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ⵉⵜⵜⵓⵔⵊⴰ CUE, ⴰⵏⴰⵡ (CUT, CROSSFADE, DIPBLACK...) ⵏⵖ ⵜⵉⵙⵉⵏⵉⵏ 0-10

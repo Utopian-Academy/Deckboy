@@ -6239,3 +6239,8 @@ One output per cue: a cue for one screen while the other keeps what it had.	خر
 Both screens, one screen, both again. You just ran a two-screen show, skapi.	الشاشتان، شاشة واحدة، الشاشتان مجدداً. لقد أدرت للتو عرضاً بشاشتين، skapi.
 Group cues: four cameras in one row, in order, all at once, or on a timeline.	إشارات المجموعة: أربع كاميرات في صف واحد، بالترتيب، أو كلها معاً، أو على الخط الزمني.
 Group the selected cues (on a group: ungroup)	جمّع الكيوهات المحددة (على مجموعة: فك المجموعة)
+{1} {2} s	{1} {2} ث
+follows the cue	يتبع الكيو
+{1} transition: {2}	انتقال {1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: يجب أن تكون الثواني 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: المتوقع: CUE أو نمط (CUT, CROSSFADE, DIPBLACK...) أو ثوانٍ 0-10

@@ -6201,3 +6201,7 @@ The talk show, with Miss Piggles	Holvekarana, so Miss Piggles
 The museum, with Carmine Sandiago	Vekagurkaea, so Carmine Sandiago
 The double life, with Hanna Montanya	Duatamo toka, so Hanna Montanya
 Group the selected cues (on a group: ungroup)	Pati vekaku pika (lan pata: vapati)
+follows the cue	dop veka
+{1} transition: {2}	{1} seta: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: peni sekundaku 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: peni CUE, pata (CUT, CROSSFADE, DIPBLACK...) o sekundaku 0-10

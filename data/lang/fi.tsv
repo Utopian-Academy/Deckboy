@@ -6220,3 +6220,7 @@ One output per cue: a cue for one screen while the other keeps what it had.	Yksi
 Both screens, one screen, both again. You just ran a two-screen show, skapi.	Molemmat näytöt, yksi näyttö, taas molemmat. Ajoit juuri kahden näytön esityksen, skapi.
 Group cues: four cameras in one row, in order, all at once, or on a timeline.	Ryhmäcuet: neljä kameraa yhdellä rivillä, järjestyksessä, kaikki kerralla tai aikajanalla.
 Group the selected cues (on a group: ungroup)	Ryhmitä valitut cuet (ryhmässä: pura ryhmä)
+follows the cue	seuraa cuea
+{1} transition: {2}	{1}-siirtymä: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: sekuntien on oltava 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: odotetaan CUE, tyyli (CUT, CROSSFADE, DIPBLACK...) tai sekunnit 0-10

@@ -11627,6 +11627,48 @@
         remoteCommandDetail_ = outputLabel(project_.focusedOutputIndex);
         return;
       }
+      // OUTPUT TRANSITION [CUE | <style> [<seconds>] | <seconds>]: the
+      // focused output's own transition (every output is its own programme).
+      if (sub == "TRANSITION") {
+        const int o = project_.focusedOutputIndex;
+        if (o < 0 || o >= static_cast<int>(project_.outputs.size())) {
+          failRemoteCommand("OUTPUT TRANSITION: no outputs");
+          return;
+        }
+        if (parts.size() < 3) {
+          remoteCommandDetail_ = outputLabel(o) + ": " + outputTransitionLabel(o);
+          return;
+        }
+        const std::string word = toLower(parts[2]);
+        auto secondsOf = [](const std::string& text, double& out) {
+          char* end = nullptr;
+          const double v = std::strtod(text.c_str(), &end);
+          if (!end || *end != '\0' || !(v >= 0.0 && v <= 10.0)) return false;
+          out = v;
+          return true;
+        };
+        double seconds = -1.0;
+        if (word == "cue" || word == "follow") {
+          setOutputTransition(o, "cue", -1.0);
+        } else if (secondsOf(word, seconds)) {
+          const std::string mode = project_.outputs[static_cast<std::size_t>(o)].transitionMode;
+          setOutputTransition(o, mode == "cue" ? std::string(kDefaultTransitionStyle) : mode, seconds);
+        } else {
+          bool known = false;
+          const TransitionStyle style = parseTransitionStyleToken(word, &known);
+          if (!known) {
+            failRemoteCommand("OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10");
+            return;
+          }
+          if (parts.size() >= 4 && !secondsOf(parts[3], seconds)) {
+            failRemoteCommand("OUTPUT TRANSITION: seconds must be 0-10");
+            return;
+          }
+          setOutputTransition(o, transitionStyleToken(style), seconds);
+        }
+        remoteCommandDetail_ = outputLabel(o) + ": " + outputTransitionLabel(o);
+        return;
+      }
       // OUTPUT ADD [<deck>]  -> a second output, hosted by that deck
       // OUTPUT DECK <n>      -> point the focused output at deck n
       // OUTPUT SELECT <n>    -> which output the other verbs act on

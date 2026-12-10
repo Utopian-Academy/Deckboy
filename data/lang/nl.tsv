@@ -6103,3 +6103,7 @@ The talk show, with Miss Piggles	De talkshow, met Miss Piggles
 The museum, with Carmine Sandiago	Het museum, met Carmine Sandiago
 The double life, with Hanna Montanya	Het dubbelleven, met Hanna Montanya
 Group the selected cues (on a group: ungroup)	Groepeer de gekozen cues (op een groep: groep opheffen)
+follows the cue	volgt de cue
+{1} transition: {2}	overgang {1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: seconden moeten 0-10 zijn
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: verwacht CUE, een stijl (CUT, CROSSFADE, DIPBLACK...) of seconden 0-10

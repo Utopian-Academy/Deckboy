@@ -6216,3 +6216,8 @@ One output per cue: a cue for one screen while the other keeps what it had.	Μί
 Both screens, one screen, both again. You just ran a two-screen show, skapi.	Και οι δύο οθόνες, μία οθόνη, πάλι και οι δύο. Μόλις έτρεξες παράσταση δύο οθονών, skapi.
 Group cues: four cameras in one row, in order, all at once, or on a timeline.	Ομαδικά cues: τέσσερις κάμερες σε μία σειρά, με τη σειρά, όλες μαζί ή σε χρονογραμμή.
 Group the selected cues (on a group: ungroup)	Ομαδοποίηση επιλεγμένων cue (σε ομάδα: κατάργηση ομάδας)
+{1} {2} s	{1} {2} δευτ.
+follows the cue	ακολουθεί το cue
+{1} transition: {2}	Μετάβαση {1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: τα δευτερόλεπτα πρέπει να είναι 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: αναμένεται CUE, ένα στυλ (CUT, CROSSFADE, DIPBLACK...) ή δευτερόλεπτα 0-10

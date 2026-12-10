@@ -6178,3 +6178,7 @@ One output per cue: a cue for one screen while the other keeps what it had.	Un'u
 Both screens, one screen, both again. You just ran a two-screen show, skapi.	Entrambi gli schermi, uno schermo, di nuovo entrambi. Hai appena gestito uno show a due schermi, skapi.
 Group cues: four cameras in one row, in order, all at once, or on a timeline.	Cue di gruppo: quattro videocamere in una riga, in ordine, tutte insieme o su una linea temporale.
 Group the selected cues (on a group: ungroup)	Raggruppa i cue scelti (su un gruppo: sciogli gruppo)
+follows the cue	segue il cue
+{1} transition: {2}	transizione {1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: i secondi devono essere 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: previsto CUE, uno stile (CUT, CROSSFADE, DIPBLACK...) o secondi 0-10

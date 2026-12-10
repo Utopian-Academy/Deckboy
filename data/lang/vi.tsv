@@ -6165,3 +6165,7 @@ The talk show, with Miss Piggles	Talk show, cùng Miss Piggles
 The museum, with Carmine Sandiago	Bảo tàng, cùng Carmine Sandiago
 The double life, with Hanna Montanya	Cuộc sống hai mặt, cùng Hanna Montanya
 Group the selected cues (on a group: ungroup)	Nhóm cue đã chọn (trên nhóm: bỏ nhóm)
+follows the cue	theo cue
+{1} transition: {2}	chuyển cảnh {1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: số giây phải từ 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: cần CUE, một kiểu (CUT, CROSSFADE, DIPBLACK...) hoặc số giây 0-10

@@ -6218,3 +6218,7 @@ One output per cue: a cue for one screen while the other keeps what it had.	Eitt
 Both screens, one screen, both again. You just ran a two-screen show, skapi.	Báðir skjáir, einn skjár, báðir aftur. Þú varst að keyra sýningu á tveimur skjáum, skapi.
 Group cues: four cameras in one row, in order, all at once, or on a timeline.	Hópkjú: fjórar myndavélar í einni línu, í röð, allar í einu eða á tímalínu.
 Group the selected cues (on a group: ungroup)	Setja valin cue í hóp (á hópi: leysa upp hóp)
+follows the cue	fylgir cue
+{1} transition: {2}	umskipti {1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: sekúndur verða að vera 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: vænst er CUE, stíls (CUT, CROSSFADE, DIPBLACK...) eða sekúndna 0-10

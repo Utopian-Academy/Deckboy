@@ -6177,3 +6177,7 @@ The talk show, with Miss Piggles	Talk şov, Miss Piggles ile
 The museum, with Carmine Sandiago	Müze, Carmine Sandiago ile
 The double life, with Hanna Montanya	Çifte hayat, Hanna Montanya ile
 Group the selected cues (on a group: ungroup)	Seçili cue'ları grupla (grupta: grubu çöz)
+follows the cue	cue'yu izler
+{1} transition: {2}	{1} geçişi: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: saniye 0-10 olmalı
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: beklenen: CUE, bir stil (CUT, CROSSFADE, DIPBLACK...) veya 0-10 saniye

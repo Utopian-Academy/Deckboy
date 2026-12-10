@@ -2645,3 +2645,29 @@ ckb	PLAYLIST'S
 da	PLAYLIST'S
 de	PLAYLIST'S
 el	PLAYLIST'S
+de	SHOWTIME
+nl	SHOWTIME
+da	{1} {2} s
+de	{1} {2} s
+es-CU	{1} {2} s
+es	{1} {2} s
+fa	{1} {2} s
+fi	{1} {2} s
+fr	{1} {2} s
+gd	{1} {2} s
+haw	{1} {2} s
+hi	{1} {2} s
+is	{1} {2} s
+it	{1} {2} s
+kab	{1} {2} s
+kmr	{1} {2} s
+lum	{1} {2} s
+nl	{1} {2} s
+lt	{1} {2} s
+pap-AW	{1} {2} s
+pl	{1} {2} s
+pt-BR	{1} {2} s
+tr	{1} {2} s
+vi	{1} {2} s
+zgh	{1} {2} s
+zu	{1} {2} s

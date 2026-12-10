@@ -1079,13 +1079,29 @@ class MediaEngine {
   // the blend reaches the end, because until then it IS the transition.
   void releaseHeldFrameIfTransitionDone() {
     if (!heldFrame_.has_value()) return;
-    if (outgoingSeconds_ <= 0.0001) {
+    const double keep = outgoingKeepSeconds();
+    if (keep <= 0.0001) {
       heldFrame_.reset();
       return;
     }
-    if (heldElapsed() >= outgoingSeconds_) {
+    if (heldElapsed() >= keep) {
       heldFrame_.reset();
     }
+  }
+
+  // EVERY OUTPUT IS ITS OWN PROGRAMME (James 2026-12-09, "Own"): an output
+  // can draw the change in its own style and time, so the outgoing picture
+  // must stay as long as the slowest output showing this playlist needs it,
+  // not only for the cue's transition. The app sets the floor every tick
+  // (App::syncOutputTransitionFloors); the cue's own transition, its progress
+  // and the sound are unchanged.
+  void setOutgoingKeepFloor(double seconds) { outgoingKeepFloor_ = std::clamp(seconds, 0.0, 10.0); }
+  double outgoingKeepSeconds() const { return std::max(outgoingSeconds_, outgoingKeepFloor_); }
+  // Seconds since the take, while the outgoing picture is held (follows the
+  // T-bar's hold like outgoingProgress01).
+  double outgoingElapsed() const { return heldFrame_.has_value() ? heldElapsed() : 0.0; }
+  bool outgoingKept() const {
+    return heldFrame_.has_value() && outgoingKeepSeconds() > 0.0001 && heldElapsed() < outgoingKeepSeconds();
   }
 
   TransitionStyle outgoingStyle() const { return outgoingStyle_; }
@@ -1118,7 +1134,7 @@ class MediaEngine {
   // deck's on-screen mix when a take interrupted a transition. Never live.
   void beginFrozenOutgoing(DecodedFrame picture, double seconds, TransitionStyle style);
   bool liveOutgoingActive() const {
-    return liveOutgoing_ && heldFrame_.has_value() && outgoingProgress01() < 1.0;
+    return liveOutgoing_ && outgoingKept();
   }
   // On the OUTGOING engine: fade its sound to silence over `seconds` (equal
   // power, from now), and stop feeding the deck's audio tap -- the incoming
@@ -1686,6 +1702,7 @@ class MediaEngine {
   // What the operator asked for when this cue was taken, kept alongside the
   // held frame so the compositor can honour it.
   double outgoingSeconds_ = 0.0;
+  double outgoingKeepFloor_ = 0.0;   // the slowest output's own transition (setOutgoingKeepFloor)
   TransitionStyle outgoingStyle_ = TransitionStyle::Cut;
   // True while heldFrame_ is fed from an outgoing tail (beginLiveOutgoing);
   // cleared by every take, which starts the held frame afresh.

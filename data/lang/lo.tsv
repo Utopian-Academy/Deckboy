@@ -6168,3 +6168,8 @@ The talk show, with Miss Piggles	ທອກໂຊ ກັບ Miss Piggles
 The museum, with Carmine Sandiago	ພິພິທະພັນ ກັບ Carmine Sandiago
 The double life, with Hanna Montanya	ຊີວິດສອງໜ້າ ກັບ Hanna Montanya
 Group the selected cues (on a group: ungroup)	ຈັດກຸ່ມ cue ທີ່ເລືອກ (ເທິງກຸ່ມ: ຍົກເລີກກຸ່ມ)
+{1} {2} s	{1} {2} ວິ
+follows the cue	ຕາມ cue
+{1} transition: {2}	ການປ່ຽນພາບ {1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: ວິນາທີຕ້ອງຢູ່ລະຫວ່າງ 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ຕ້ອງເປັນ CUE, ຮູບແບບ (CUT, CROSSFADE, DIPBLACK...) ຫຼື ວິນາທີ 0-10

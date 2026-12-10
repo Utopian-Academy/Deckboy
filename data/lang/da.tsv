@@ -6158,3 +6158,7 @@ One output per cue: a cue for one screen while the other keeps what it had.	Én 
 Both screens, one screen, both again. You just ran a two-screen show, skapi.	Begge skærme, én skærm, begge igen. Du har lige kørt et show på to skærme, skapi.
 Group cues: four cameras in one row, in order, all at once, or on a timeline.	Gruppe-cues: fire kameraer på én række, i rækkefølge, alle på én gang eller på en tidslinje.
 Group the selected cues (on a group: ungroup)	Gruppér valgte cues (på en gruppe: opløs gruppe)
+follows the cue	følger cuen
+{1} transition: {2}	{1}-overgang: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: sekunder skal være 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: forventer CUE, en stil (CUT, CROSSFADE, DIPBLACK...) eller sekunder 0-10

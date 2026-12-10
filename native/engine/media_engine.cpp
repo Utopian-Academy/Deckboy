@@ -6186,7 +6186,7 @@ void MediaEngine::beginLiveOutgoing(const MediaEngine& outgoing, double seconds,
                                     TransitionStyle style) {
   liveOutgoing_ = false;
   const DecodedFrame* picture = outgoing.currentFrame();
-  if (!picture || seconds <= 0.0001) {
+  if (!picture || (seconds <= 0.0001 && outgoingKeepFloor_ <= 0.0001)) {
     return;
   }
   // Everything loadCue() captures from its own outgoing cue, taken from the
@@ -6206,7 +6206,8 @@ void MediaEngine::beginLiveOutgoing(const MediaEngine& outgoing, double seconds,
 void MediaEngine::beginFrozenOutgoing(DecodedFrame picture, double seconds,
                                       TransitionStyle style) {
   liveOutgoing_ = false;
-  if (seconds <= 0.0001 || picture.width <= 0 || picture.height <= 0 || picture.pixels.empty()) {
+  if ((seconds <= 0.0001 && outgoingKeepFloor_ <= 0.0001) || picture.width <= 0 || picture.height <= 0 ||
+      picture.pixels.empty()) {
     return;
   }
   heldFrame_ = std::move(picture);
@@ -6303,6 +6304,7 @@ double MediaEngine::tailFadeGainAtNs(std::int64_t ns) const {
 }
 
 void MediaEngine::inheritDeckSettingsFrom(const MediaEngine& other) {
+  outgoingKeepFloor_ = other.outgoingKeepFloor_;
   setVolume(other.volume_.load());
   setMasterGain(other.masterGain_.load());
   setAudioDelayMs(other.audioDelayMs_.load());

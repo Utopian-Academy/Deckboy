@@ -6187,3 +6187,8 @@ The talk show, with Miss Piggles	Ток-шоу, з Miss Piggles
 The museum, with Carmine Sandiago	Музей, з Carmine Sandiago
 The double life, with Hanna Montanya	Подвійне життя, з Hanna Montanya
 Group the selected cues (on a group: ungroup)	Згрупувати вибрані cue (для групи: розгрупувати)
+{1} {2} s	{1} {2} с
+follows the cue	слідує за cue
+{1} transition: {2}	перехід {1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: секунди мають бути в межах 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: очікується CUE, стиль (CUT, CROSSFADE, DIPBLACK...) або секунди 0-10

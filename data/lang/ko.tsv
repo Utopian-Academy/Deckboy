@@ -6187,3 +6187,8 @@ The talk show, with Miss Piggles	토크쇼, Miss Piggles와 함께
 The museum, with Carmine Sandiago	박물관, Carmine Sandiago와 함께
 The double life, with Hanna Montanya	이중생활, Hanna Montanya와 함께
 Group the selected cues (on a group: ungroup)	선택한 큐를 그룹으로 묶기 (그룹에서: 그룹 해제)
+{1} {2} s	{1} {2}초
+follows the cue	큐를 따름
+{1} transition: {2}	{1} 전환: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: 초는 0-10이어야 합니다
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: 필요한 형식: CUE, 스타일(CUT, CROSSFADE, DIPBLACK...) 또는 초 0-10

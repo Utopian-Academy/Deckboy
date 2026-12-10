@@ -2353,6 +2353,11 @@ inline bool cueHasAnyLfo(const Cue& cue) {
 // The "active" cue is what's currently on-air; "selected" is the UI cursor.
 // overlayActiveIndices holds indices of cues playing as overlays (PiP, L3rd).
 // ---------------------------------------------------------------------------
+// Deckboy's default transition: what a new playlist starts with, and (James
+// 2026-12-09, "whatever the deckboy default is") what a new output starts with.
+inline constexpr const char* kDefaultTransitionStyle = "crossfade";
+inline constexpr double kDefaultTransitionSeconds = 0.0;
+
 struct Deck {
   std::string name = "Deck 1";            // operator-facing deck label
   // WHICH PLAYLIST THIS IS, as its engine knows it (App::reconcileDeckRuntimes):
@@ -2480,8 +2485,8 @@ struct Deck {
   bool timeOverlayEnabled = false;         // show time/ID overlay on this deck's output
 
   // -- Deck-level transition defaults ------------------------------------------
-  double transitionSeconds = 0.0;          // default transition duration for this deck
-  std::string transitionStyle = "crossfade"; // "cut" | "crossfade" | "dipblack"
+  double transitionSeconds = kDefaultTransitionSeconds;      // default transition duration for this deck
+  std::string transitionStyle = kDefaultTransitionStyle;     // "cut" | "crossfade" | "dipblack"
 
   // -- Timecode chase (external SMPTE timecode drives cue triggering) ----------
   bool timecodeChaseEnabled = false;       // arm timecode chase mode
@@ -2824,6 +2829,14 @@ struct OutputTarget {
   bool aoiPixelForPixel = false;
   bool outputFlipHorizontal = false;
   bool outputFlipVertical = false;
+  // EVERY OUTPUT IS ITS OWN PROGRAMME (James 2026-12-09: "Own" from the
+  // start). How this screen changes from one picture to the next: a style
+  // token of its own with its own time, or "cue" to follow the cue's (and
+  // the playlist's) transition as every output did before. A new output
+  // starts with Deckboy's default; an output saved before this field follows
+  // the cue (fields 119-120), so no old show changes by itself.
+  std::string transitionMode = kDefaultTransitionStyle;
+  double transitionSeconds = kDefaultTransitionSeconds;
 };
 
 
