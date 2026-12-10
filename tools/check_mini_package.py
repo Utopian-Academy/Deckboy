@@ -204,10 +204,19 @@ try:
         added = send("ADD " + clip).strip()
         time.sleep(2.0)
         after = send("STATUS")
-        empty_ok = " cues=0" in before and added.startswith("OK") and "status=Playing" in after
-        print("started with nothing: up with %s; ADD -> %s; then %s" % (
+        # PLAYED, as the first case judges it: on the ARM runner (no graphics
+        # card, about 5 frames a second drawn) the 8 s clip had already ended
+        # when STATUS was answered -- status=Stopped with frames shown
+        # (923ee36f: 41 shown, "end of list") -- and this read that as "did not
+        # play". Playing now, or frames decoded and shown since the ADD.
+        decoded = int((re.search(r"decoded=(\d+)", after) or [0, "0"])[1])
+        shown = int((re.search(r"frames_shown=(\d+)", after) or [0, "0"])[1])
+        played = "status=Playing" in after or (decoded >= 5 and shown >= 1)
+        empty_ok = " cues=0" in before and added.startswith("OK") and played
+        print("started with nothing: up with %s; ADD -> %s; then %s (decoded=%d, frames_shown=%d)" % (
             "no cues" if " cues=0" in before else "cues already?",
-            added, "playing" if "status=Playing" in after else "NOT playing"))
+            added, "playing" if "status=Playing" in after else ("played" if played else "NOT played"),
+            decoded, shown))
         try:
             send("QUIT")
         except OSError:
