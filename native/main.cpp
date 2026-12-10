@@ -10154,6 +10154,17 @@ class App {
   };
   std::vector<DeckPreviewTex> deckPreviewTex_;
   int deckPreviewCursor_ = 0;
+  // An output's window in the multiview: a copy of that output's finished
+  // picture (its preview tap), asked for by the window as it draws.
+  struct OutputTileTex {
+    SDL_Texture* tex = nullptr;
+    int w = 0;
+    int h = 0;
+    Uint64 serial = 0;
+    const void* runtime = nullptr;
+  };
+  std::vector<OutputTileTex> outputTileTex_;
+  std::vector<Uint64> outputTileWantedMs_;
   std::vector<SDL_Rect> multiviewTileRects_;
   std::vector<int> multiviewTileDecks_;   // -1 = the programme tile
   std::vector<SDL_Rect> multiviewFaderRects_;

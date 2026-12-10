@@ -1679,6 +1679,7 @@
       }
     }
     deckPreviewTex_.clear();
+    clearOutputTileTextures();
   }
 
   // THE PACING WAIT, once a pass, right BEFORE the present of the window

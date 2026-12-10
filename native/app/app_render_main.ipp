@@ -512,7 +512,12 @@
       SDL_FRect dst {static_cast<float>(pic.x + (pic.w - dw) / 2),
                      static_cast<float>(pic.y + (pic.h - dh) / 2),
                      static_cast<float>(dw), static_cast<float>(dh)};
+      const bool tileDeck = deckIndex >= 0 && feed != MultiviewFeed::Next;
+      const TileTransition tt = tileDeck ? beginTileTransition(deckIndex, pic) : TileTransition {};
+      dst.x += static_cast<float>(tt.shift.x);
+      dst.y += static_cast<float>(tt.shift.y);
       SDL_RenderTexture(controlRenderer_, tex, nullptr, &dst);
+      if (tileDeck) endTileTransition(deckIndex, tt);
     } else if (deckIndex >= 0 && pic.w > 0 && pic.h > 0 &&
                activeCuePtr(deckIndex) &&
                activeCuePtr(deckIndex)->kind == CueKind::Text) {
@@ -716,12 +721,106 @@
     return true;
   }
 
-  // ONE OUTPUT'S PICTURE IN A WINDOW, from the playlists' own previews: its
-  // base playlist, then each layer where the output places it. The window
-  // shows what that output carries, before its warp and masks, which is what
-  // a multiview is for.
+  // A PLAYLIST'S PICTURE IN A WINDOW SHOWS ITS TRANSITION. The windows draw
+  // each playlist's decoded frame, which is the INCOMING cue from the moment
+  // of the take, so every take looked like a cut there while PROGRAMME and
+  // the outputs dissolved (James, 2026-12-10: Output 2's window "cutting
+  // instead of doing the transitions I set"). The same drawing as the desk's
+  // monitor with no output on (renderPreviewTransition), clipped to the
+  // window, in the output's own shape. begin..end go round the picture: a
+  // push moves the incoming picture by `shift`.
+  struct TileTransition {
+    bool on = false;
+    bool hadClip = false;
+    SDL_Rect previousClip {};
+    SDL_Rect frame {};
+    SDL_Point shift {};
+    int rasterW = 0;
+  };
+  TileTransition beginTileTransition(int deckIndex, const SDL_Rect& box) {
+    TileTransition tt;
+    if (deckIndex < 0 || box.w <= 0 || box.h <= 0 || !previewTransitionPending(deckIndex)) return tt;
+    const auto size = outputRenderSizeForDeck(deckIndex);
+    const double aspect = size.first > 0 && size.second > 0
+                            ? static_cast<double>(size.first) / size.second : 16.0 / 9.0;
+    int fw = box.w;
+    int fh = static_cast<int>(std::lround(fw / aspect));
+    if (fh > box.h) {
+      fh = box.h;
+      fw = static_cast<int>(std::lround(fh * aspect));
+    }
+    tt.on = true;
+    tt.rasterW = size.first;
+    tt.frame = SDL_Rect {box.x + (box.w - fw) / 2, box.y + (box.h - fh) / 2, std::max(1, fw), std::max(1, fh)};
+    tt.hadClip = SDL_RenderClipEnabled(controlRenderer_);
+    if (tt.hadClip) SDL_GetRenderClipRect(controlRenderer_, &tt.previousClip);
+    SDL_Rect clip = tt.frame;
+    if (tt.hadClip && !SDL_GetRectIntersection(&tt.previousClip, &tt.frame, &clip)) {
+      clip = SDL_Rect {tt.frame.x, tt.frame.y, 0, 0};
+    }
+    SDL_SetRenderClipRect(controlRenderer_, &clip);
+    const SDL_Rect incoming = previewIncomingRect(deckIndex, tt.frame);
+    tt.shift = SDL_Point {incoming.x - tt.frame.x, incoming.y - tt.frame.y};
+    return tt;
+  }
+  void endTileTransition(int deckIndex, const TileTransition& tt) {
+    if (!tt.on) return;
+    renderPreviewTransition(deckIndex, tt.frame, tt.rasterW);
+    SDL_SetRenderClipRect(controlRenderer_, tt.hadClip ? &tt.previousClip : nullptr);
+  }
+
+  // ONE OUTPUT'S PICTURE IN A WINDOW: what that output is putting out. A
+  // copy of its finished picture, taken on its own pass as PROGRAMME's is
+  // (captureOutputPreviewTap), so the window shows its transitions, layers,
+  // masks, effects and test card -- not the playlists' pictures, which cut
+  // on every take while the output dissolved (James, 2026-12-10: Output 2's
+  // window "cutting instead of doing the transitions I set"). Before its
+  // warp and edge blend, as PROGRAMME is, unless the warp editor is open on
+  // it. An output with no picture yet (off, or just turned on) is drawn from
+  // the playlists' previews: its base playlist, then each layer in place.
+  bool outputTileWanted(int outputIndex) const {
+    return outputIndex >= 0 && outputIndex < static_cast<int>(outputTileWantedMs_.size()) &&
+           outputTileWantedMs_[static_cast<std::size_t>(outputIndex)] != 0 &&
+           SDL_GetTicks() - outputTileWantedMs_[static_cast<std::size_t>(outputIndex)] < 500;
+  }
+  void clearOutputTileTextures() {
+    for (OutputTileTex& t : outputTileTex_) {
+      if (t.tex) SDL_DestroyTexture(t.tex);
+    }
+    outputTileTex_.clear();
+    outputTileWantedMs_.clear();
+  }
+  bool drawOutputTileTap(int outputIndex, const SDL_Rect& pic) {
+    const std::size_t o = static_cast<std::size_t>(outputIndex);
+    if (outputTileWantedMs_.size() < project_.outputs.size()) outputTileWantedMs_.resize(project_.outputs.size(), 0);
+    outputTileWantedMs_[o] = std::max<Uint64>(1, SDL_GetTicks());
+    const OutputRuntime* rt = runtimeForOutput(outputIndex);
+    if (!project_.outputs[o].enabled || !rt || rt->previewTapSerial == 0 || rt->previewTapW <= 0 ||
+        rt->previewTapH <= 0 || rt->previewTapPixels.empty()) {
+      return false;
+    }
+    if (outputTileTex_.size() < project_.outputs.size()) outputTileTex_.resize(project_.outputs.size());
+    OutputTileTex& t = outputTileTex_[o];
+    if (t.serial != rt->previewTapSerial || t.runtime != rt || !t.tex) {
+      if (!syncTexture(controlRenderer_, t.tex, t.w, t.h, rt->previewTapW, rt->previewTapH,
+                       rt->previewTapPixels.data(), rt->previewTapW * 4)) {
+        return false;
+      }
+      SDL_SetTextureScaleMode(t.tex, SDL_SCALEMODE_LINEAR);
+      t.serial = rt->previewTapSerial;
+      t.runtime = rt;
+    }
+    const double scale = std::min(static_cast<double>(pic.w) / t.w, static_cast<double>(pic.h) / t.h);
+    const float dw = static_cast<float>(t.w * scale);
+    const float dh = static_cast<float>(t.h * scale);
+    Primitives::fillRect(controlRenderer_, pic, SDL_Color {0, 0, 0, 255});
+    const SDL_FRect dst {pic.x + (pic.w - dw) / 2.0f, pic.y + (pic.h - dh) / 2.0f, dw, dh};
+    SDL_RenderTexture(controlRenderer_, t.tex, nullptr, &dst);
+    return true;
+  }
   void drawMultiviewOutputStack(int outputIndex, const SDL_Rect& pic) {
     if (outputIndex < 0 || outputIndex >= static_cast<int>(project_.outputs.size())) return;
+    if (drawOutputTileTap(outputIndex, pic)) return;
     const OutputTarget& out = project_.outputs[static_cast<std::size_t>(outputIndex)];
     const auto size = outputRenderSizeForOutput(outputIndex);
     const double aspect = size.first > 0 && size.second > 0
@@ -741,8 +840,10 @@
       const double scale = std::min(static_cast<double>(box.w) / p.w, static_cast<double>(box.h) / p.h);
       const float dw = static_cast<float>(p.w * scale);
       const float dh = static_cast<float>(p.h * scale);
-      const SDL_FRect dst {box.x + (box.w - dw) / 2.0f, box.y + (box.h - dh) / 2.0f, dw, dh};
+      const TileTransition tt = beginTileTransition(deck, box);
+      const SDL_FRect dst {box.x + (box.w - dw) / 2.0f + tt.shift.x, box.y + (box.h - dh) / 2.0f + tt.shift.y, dw, dh};
       SDL_RenderTexture(controlRenderer_, p.tex, nullptr, &dst);
+      endTileTransition(deck, tt);
     };
     drawDeck(out.hostDeckIndex, frame);
     for (const OutputLayer& layer : out.layerDecks) {
