@@ -478,6 +478,10 @@ People whose reports made Deckboy better. Thank you.
 
 **Show control:**
 
+- Each output with its own transition: one output dissolves while another cuts
+- A show check before the doors open: missing media, slow files, outputs
+  and devices, all in one list
+- Several DeckLink outputs kept in step with each other
 - Cue carts, and templates for new shows
 - A routing map: tap a deck's "to Out 1" tag to see where every deck, layer
   and output goes
@@ -515,6 +519,11 @@ People whose reports made Deckboy better. Thank you.
   sports telestrator does, and paint cues drawn ahead of time that take, fade
   and layer like any other cue
 
+**Sources:**
+
+- Surf with a different shore every time: a ramp, terraces, a cliff the waves
+  hit, dunes, rocks or a long tidal flat
+
 **Scopes:**
 
 - Each scopes screen picks its own source and panel (they share one setting now)
@@ -524,10 +533,13 @@ People whose reports made Deckboy better. Thank you.
 - A media browser in the terminal: browse folders, filter by typing and add clips
   without leaving the keyboard, shared with the desk's own browser
 
-**Deckboy Pocket (iOS and Android):**
+**Deckboy Pocket:**
 
-- Deckboy on a phone or tablet: build and run a show from the touch screen, and
-  play it to a screen over USB-C HDMI, AirPlay or NDI
+- Deckboy Pocket on iPhone and iPad (it is on Android now)
+- A call as a cue: a phone or video call on the outputs, with Pocket as the
+  caller's end
+- Pocket to Pocket over SRT: one phone takes another phone's picture as a source
+- The lessons on the phone, taught by Dr. Pixel and Prof. Video
 - A backup machine that fits in your pocket: carry the show, take over if the
   main computer stops
 
