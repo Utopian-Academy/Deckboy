@@ -6245,3 +6245,9 @@ the playlist's	プレイリストの
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: 必要な形式: CUE, PLAYLIST, スタイル (CUT, CROSSFADE, DIPBLACK...) または秒数 0-10
 OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: プレイリスト、スタイル (CUT, CROSSFADE, DIPBLACK...) または秒数 0-10 を指定
 The playlist's output	プレイリストの出力
+THE QUICK CHANGE	早替え
+The arena gets the slow fade. The school hall gets a jump cut. Nobody suspects a thing.	アリーナには低速フェード。講堂にはジャンプカット。誰も何も疑わない。
+Avoid slow fades and still talking heads: no motion means nothing to drag, and a fade is already a gentle mosh.	低速フェードや動かない話し手のショットは避けて。モーションがなければドラッグするものもなし、フェードはそもそも穏やかなモッシュだから。
+Make the school hall change in a blink. Settings > Video Outputs, Output 2, Screen: OUTPUT TRANSITION, pick CUT. Then TAKE 'The concert'.	講堂を一瞬で切り替えよう。設定 > 映像出力、出力2、画面：出力トランジションでカットを選択。それから「The concert」をTAKE。
+The transition belongs to the cue arriving. Each cue chooses its own entrance. Each output can also have its own: Settings > Video Outputs > Screen, OUTPUT TRANSITION.	トランジションは入ってくるキューのもの。各キューが自分の登場の仕方を選ぶ。出力ごとにも設定できるよ：設定 > 映像出力 > 画面、出力トランジション。
+Every output can have its own transition. PLAYLIST'S takes the take's, the playlist's or a cue's own. Give an output one of its own and it wins there: the arena dissolves while the school hall cuts.	出力ごとに独自のトランジションを持てる。「プレイリストの」は、TAKEの、プレイリストの、またはキュー自身のものを使う。出力に独自のものを設定すればそこではそれが優先：アリーナはディゾルブ、講堂はカット。

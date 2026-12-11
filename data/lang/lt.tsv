@@ -5323,3 +5323,9 @@ the playlist's	grojaraščio
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: tikėtasi CUE, PLAYLIST, stiliaus (CUT, CROSSFADE, DIPBLACK...) arba sekundžių 0-10
 OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: tikėtasi PLAYLIST, stiliaus (CUT, CROSSFADE, DIPBLACK...) arba 0-10 sekundžių
 The playlist's output	Grojaraščio išvestis
+THE QUICK CHANGE	GREITAS KEITIMAS
+The arena gets the slow fade. The school hall gets a jump cut. Nobody suspects a thing.	Arena gauna lėtą blukimą. Mokyklos salė gauna peršokimo kirpimą. Niekas nieko neįtaria.
+Avoid slow fades and still talking heads: no motion means nothing to drag, and a fade is already a gentle mosh.	Venk lėtų blukimų ir nejudančių kalbančių galvų: be judesio nėra ko tempti, o blukimas jau yra švelnus mosh.
+Make the school hall change in a blink. Settings > Video Outputs, Output 2, Screen: OUTPUT TRANSITION, pick CUT. Then TAKE 'The concert'.	Tegul mokyklos salė pasikeičia akimirksniu. Nustatymai > Vaizdo išvestys, Išvestis 2, Ekranas: IŠVESTIES PERĖJIMAS, pasirink KIRPTI. Tada TAKE 'The concert'.
+The transition belongs to the cue arriving. Each cue chooses its own entrance. Each output can also have its own: Settings > Video Outputs > Screen, OUTPUT TRANSITION.	Perėjimas priklauso ateinančiam ženklui. Kiekvienas ženklas pasirenka savo įėjimą. Kiekviena išvestis taip pat gali turėti savo: Nustatymai > Vaizdo išvestys > Ekranas, IŠVESTIES PERĖJIMAS.
+Every output can have its own transition. PLAYLIST'S takes the take's, the playlist's or a cue's own. Give an output one of its own and it wins there: the arena dissolves while the school hall cuts.	Kiekviena išvestis gali turėti savo perėjimą. GROJARAŠČIO naudoja TAKE, grojaraščio arba paties ženklo perėjimą. Duok išvesčiai savo perėjimą, ir ten jis laimi: arena ištirpsta, o mokyklos salė kerpa.

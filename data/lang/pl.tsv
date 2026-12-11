@@ -6170,3 +6170,9 @@ the playlist's	playlisty
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: oczekiwano CUE, PLAYLIST, stylu (CUT, CROSSFADE, DIPBLACK...) lub sekund 0-10
 OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: oczekiwano PLAYLISTY, stylu (CUT, CROSSFADE, DIPBLACK...) lub sekund 0-10
 The playlist's output	Wyjście playlisty
+THE QUICK CHANGE	SZYBKA ZMIANA
+The arena gets the slow fade. The school hall gets a jump cut. Nobody suspects a thing.	Arena dostaje wolne wygaszenie. Szkolna aula dostaje cięcie skokowe. Nikt niczego nie podejrzewa.
+Avoid slow fades and still talking heads: no motion means nothing to drag, and a fade is already a gentle mosh.	Unikaj wolnych wygaszeń i statycznych gadających głów: brak ruchu to nic do przeciągnięcia, a wygaszenie to już łagodny mosh.
+Make the school hall change in a blink. Settings > Video Outputs, Output 2, Screen: OUTPUT TRANSITION, pick CUT. Then TAKE 'The concert'.	Niech szkolna aula zmieni się w mgnieniu oka. Ustawienia > Wyjścia wideo, Wyjście 2, Ekran: PRZEJŚCIE WYJŚCIA, wybierz CIĘCIE. Potem zrób TAKE na 'The concert'.
+The transition belongs to the cue arriving. Each cue chooses its own entrance. Each output can also have its own: Settings > Video Outputs > Screen, OUTPUT TRANSITION.	Przejście należy do wchodzącego cue. Każdy cue wybiera własne wejście. Każde wyjście też może mieć własne: Ustawienia > Wyjścia wideo > Ekran, PRZEJŚCIE WYJŚCIA.
+Every output can have its own transition. PLAYLIST'S takes the take's, the playlist's or a cue's own. Give an output one of its own and it wins there: the arena dissolves while the school hall cuts.	Każde wyjście może mieć własne przejście. PLAYLISTY bierze przejście z TAKE, playlisty albo własne przejście cue. Daj wyjściu własne, a tam ono wygrywa: arena się przenika, a szkolna aula tnie.

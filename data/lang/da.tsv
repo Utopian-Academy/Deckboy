@@ -6178,3 +6178,9 @@ the playlist's	playlistens
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: forventer CUE, PLAYLIST, en stil (CUT, CROSSFADE, DIPBLACK...) eller sekunder 0-10
 OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: forventede PLAYLIST, en stil (CUT, CROSSFADE, DIPBLACK...) eller sekunder 0-10
 The playlist's output	Playlistens udgang
+THE QUICK CHANGE	DET HURTIGE SKIFT
+The arena gets the slow fade. The school hall gets a jump cut. Nobody suspects a thing.	Arenaen får den langsomme blænding. Skolesalen får et springklip. Ingen aner noget.
+Avoid slow fades and still talking heads: no motion means nothing to drag, and a fade is already a gentle mosh.	Undgå langsomme blændinger og stillestående talende hoveder: ingen bevægelse betyder intet at trække, og en blænding er allerede et blidt mosh.
+Make the school hall change in a blink. Settings > Video Outputs, Output 2, Screen: OUTPUT TRANSITION, pick CUT. Then TAKE 'The concert'.	Lad skolesalen skifte på et øjeblik. Indstillinger > Videoudgange, Udgang 2, Skærm: UDGANGSOVERGANG, vælg KLIP. Lav så TAKE på 'The concert'.
+The transition belongs to the cue arriving. Each cue chooses its own entrance. Each output can also have its own: Settings > Video Outputs > Screen, OUTPUT TRANSITION.	Overgangen tilhører det cue, der kommer ind. Hvert cue vælger sin egen entré. Hver udgang kan også have sin egen: Indstillinger > Videoudgange > Skærm, UDGANGSOVERGANG.
+Every output can have its own transition. PLAYLIST'S takes the take's, the playlist's or a cue's own. Give an output one of its own and it wins there: the arena dissolves while the school hall cuts.	Hver udgang kan have sin egen overgang. AFSPILNINGSLISTENS tager TAKE-overgangen, playlistens eller cuets egen. Giv en udgang sin egen, så vinder den der: arenaen glider over, mens skolesalen klipper.

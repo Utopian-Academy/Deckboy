@@ -6134,3 +6134,8 @@ the playlist's	van de afspeellijst
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: verwacht CUE, PLAYLIST, een stijl (CUT, CROSSFADE, DIPBLACK...) of seconden 0-10
 OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: verwacht PLAYLIST, een stijl (CUT, CROSSFADE, DIPBLACK...) of seconden 0-10
 The playlist's output	De uitgang van de afspeellijst
+THE QUICK CHANGE	DE SNELLE WISSEL
+The arena gets the slow fade. The school hall gets a jump cut. Nobody suspects a thing.	De arena krijgt de langzame fade. De schoolaula krijgt een sprongsnede. Niemand merkt iets.
+Make the school hall change in a blink. Settings > Video Outputs, Output 2, Screen: OUTPUT TRANSITION, pick CUT. Then TAKE 'The concert'.	Laat de schoolaula in een oogwenk wisselen. Instellingen > Video-uitgangen, Uitgang 2, Scherm: UITGANGSOVERGANG, kies SNEDE. Dan TAKE 'The concert'.
+The transition belongs to the cue arriving. Each cue chooses its own entrance. Each output can also have its own: Settings > Video Outputs > Screen, OUTPUT TRANSITION.	De overgang hoort bij de cue die binnenkomt. Elke cue kiest zijn eigen opkomst. Elke uitgang kan ook een eigen hebben: Instellingen > Video-uitgangen > Scherm, UITGANGSOVERGANG.
+Every output can have its own transition. PLAYLIST'S takes the take's, the playlist's or a cue's own. Give an output one of its own and it wins there: the arena dissolves while the school hall cuts.	Elke uitgang kan een eigen overgang hebben. VAN DE AFSPEELLIJST volgt die van de TAKE, die van de afspeellijst of die van de cue zelf. Geef een uitgang een eigen overgang en die wint daar: de arena overvloeit terwijl de schoolaula snijdt.

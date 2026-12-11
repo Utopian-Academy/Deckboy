@@ -6176,3 +6176,8 @@ the playlist's	di e playlist
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ta spera CUE, PLAYLIST, un estilo (CUT, CROSSFADE, DIPBLACK...) of seconde 0-10
 OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ta spera PLAYLIST, un estilo (CUT, CROSSFADE, DIPBLACK...) of seconde 0-10
 The playlist's output	E salida di e playlist
+THE QUICK CHANGE	E CAMBIO LIHE
+The arena gets the slow fade. The school hall gets a jump cut. Nobody suspects a thing.	E arena ta haya e fade poco poco. E sala di scol ta haya un corte bula. Ningun hende ta sospecha nada.
+Make the school hall change in a blink. Settings > Video Outputs, Output 2, Screen: OUTPUT TRANSITION, pick CUT. Then TAKE 'The concert'.	Laga e sala di scol cambia den un instante. Configuracion > Salida di video, Output 2, Pantaya: TRANSICION DI OUTPUT, cohe CORTA. Despues TAKE 'The concert'.
+The transition belongs to the cue arriving. Each cue chooses its own entrance. Each output can also have its own: Settings > Video Outputs > Screen, OUTPUT TRANSITION.	E transicion ta di e cue cu ta yega. Cada cue ta scoge su mes entrada. Cada output por tin su mes tambe: Configuracion > Salida di video > Pantaya, TRANSICION DI OUTPUT.
+Every output can have its own transition. PLAYLIST'S takes the take's, the playlist's or a cue's own. Give an output one of its own and it wins there: the arena dissolves while the school hall cuts.	Cada output por tin su mes transicion. DI PLAYLIST ta tuma esun di e TAKE, di e playlist of esun propio di un cue. Duna un output su mes i e ta gana einan: e arena ta disolve mientras e sala di scol ta corta.

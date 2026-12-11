@@ -6203,3 +6203,9 @@ the playlist's	재생 목록의
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: 필요한 형식: CUE, PLAYLIST, 스타일(CUT, CROSSFADE, DIPBLACK...) 또는 0-10초
 OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: PLAYLIST, 스타일(CUT, CROSSFADE, DIPBLACK...) 또는 0-10초 필요
 The playlist's output	재생 목록의 출력
+THE QUICK CHANGE	빠른 변경
+The arena gets the slow fade. The school hall gets a jump cut. Nobody suspects a thing.	아레나는 느린 페이드. 학교 강당은 점프 컷. 아무도 눈치 못 채.
+Avoid slow fades and still talking heads: no motion means nothing to drag, and a fade is already a gentle mosh.	느린 페이드와 정지된 토킹 헤드는 피해: 모션이 없으면 드래그할 것도 없고, 페이드는 이미 부드러운 모시야.
+Make the school hall change in a blink. Settings > Video Outputs, Output 2, Screen: OUTPUT TRANSITION, pick CUT. Then TAKE 'The concert'.	학교 강당을 눈 깜짝할 새에 바꿔. 설정 > 비디오 출력, 출력 2, 화면: 출력 전환에서 컷 선택. 그다음 'The concert'를 TAKE해.
+The transition belongs to the cue arriving. Each cue chooses its own entrance. Each output can also have its own: Settings > Video Outputs > Screen, OUTPUT TRANSITION.	전환은 들어오는 큐의 것이야. 큐마다 자기 등장 방식을 골라. 출력마다 따로 둘 수도 있어: 설정 > 비디오 출력 > 화면, 출력 전환.
+Every output can have its own transition. PLAYLIST'S takes the take's, the playlist's or a cue's own. Give an output one of its own and it wins there: the arena dissolves while the school hall cuts.	출력마다 자기 전환을 가질 수 있어. 재생 목록의 옵션은 TAKE의 전환, 재생 목록의 전환, 또는 큐 자체의 전환을 따라. 출력에 자체 전환을 주면 거기선 그게 우선해: 아레나가 디졸브하는 동안 학교 강당은 컷해.

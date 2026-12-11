@@ -6240,3 +6240,9 @@ the playlist's	на плейлиста
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: очаква се CUE, PLAYLIST, стил (CUT, CROSSFADE, DIPBLACK...) или секунди 0-10
 OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: очаква се PLAYLIST, стил (CUT, CROSSFADE, DIPBLACK...) или секунди 0-10
 The playlist's output	Изходът на плейлиста
+THE QUICK CHANGE	БЪРЗАТА ПРОМЯНА
+The arena gets the slow fade. The school hall gets a jump cut. Nobody suspects a thing.	Арената получава бавното преливане. Училищната зала получава срез със скок. Никой нищо не подозира.
+Avoid slow fades and still talking heads: no motion means nothing to drag, and a fade is already a gentle mosh.	Избягвай бавни преливания и статични говорещи глави: без движение няма нищо за плъзгане, а преливането вече е нежен mosh.
+Make the school hall change in a blink. Settings > Video Outputs, Output 2, Screen: OUTPUT TRANSITION, pick CUT. Then TAKE 'The concert'.	Нека училищната зала се смени за миг. Настройки > Видео изходи, Изход 2, Екран: ПРЕХОД НА ИЗХОДА, избери ОТРЯЗВАНЕ. После TAKE 'The concert'.
+The transition belongs to the cue arriving. Each cue chooses its own entrance. Each output can also have its own: Settings > Video Outputs > Screen, OUTPUT TRANSITION.	Преходът принадлежи на пристигащия cue. Всеки cue избира собственото си влизане. Всеки изход също може да има свой: Настройки > Видео изходи > Екран, ПРЕХОД НА ИЗХОДА.
+Every output can have its own transition. PLAYLIST'S takes the take's, the playlist's or a cue's own. Give an output one of its own and it wins there: the arena dissolves while the school hall cuts.	Всеки изход може да има собствен преход. НА СПИСЪКА взима прехода на TAKE, на плейлиста или собствения на cue. Дай на изхода собствен и той печели там: арената прелива, а училищната зала реже.

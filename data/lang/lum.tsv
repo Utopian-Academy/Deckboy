@@ -6235,3 +6235,8 @@ the playlist's	sov vekaku
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: peni CUE, PLAYLIST, dopa (CUT, CROSSFADE, DIPBLACK...) o sekundaku 0-10
 OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: peni PLAYLIST, pata (CUT, CROSSFADE, DIPBLACK...) o sekundaku 0-10
 The playlist's output	Senadora sov vekaku
+THE QUICK CHANGE	ZARSETA
+The arena gets the slow fade. The school hall gets a jump cut. Nobody suspects a thing.	Go arena: lum vazaro. Go kiskaea: zartiri rani. Va wia miri.
+Make the school hall change in a blink. Settings > Video Outputs, Output 2, Screen: OUTPUT TRANSITION, pick CUT. Then TAKE 'The concert'.	Seti kiskaea zaro. Setaku > Vekasenaku, Senadora 2, Vekadeka: SENADORA SETA, piki RANI. Novtok TAKE 'The concert'.
+The transition belongs to the cue arriving. Each cue chooses its own entrance. Each output can also have its own: Settings > Video Outputs > Screen, OUTPUT TRANSITION.	Seta koro veka dora. Ala veka piki dora koro. Ala senadora pel guri koro: Setaku > Vekasenaku > Vekadeka, SENADORA SETA.
+Every output can have its own transition. PLAYLIST'S takes the take's, the playlist's or a cue's own. Give an output one of its own and it wins there: the arena dissolves while the school hall cuts.	Ala senadora pel guri seta koro. SOV VEKAKU piki seta sov TAKE, sov vekaku, sov veka koro. Seni senadora seta koro, nakae muna: arena lumi, kiskaea rani.

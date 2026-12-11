@@ -6181,3 +6181,9 @@ the playlist's	của playlist
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: cần CUE, PLAYLIST, một kiểu (CUT, CROSSFADE, DIPBLACK...) hoặc số giây 0-10
 OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: cần PLAYLIST, một kiểu (CUT, CROSSFADE, DIPBLACK...) hoặc số giây 0-10
 The playlist's output	Đầu ra của playlist
+THE QUICK CHANGE	ĐỔI NHANH
+The arena gets the slow fade. The school hall gets a jump cut. Nobody suspects a thing.	Nhà thi đấu được mờ dần chậm. Hội trường trường học được cắt nhảy. Không ai nghi ngờ gì.
+Avoid slow fades and still talking heads: no motion means nothing to drag, and a fade is already a gentle mosh.	Tránh mờ dần chậm và cảnh người nói đứng yên: không chuyển động nghĩa là không gì để kéo, và mờ dần vốn đã là một kiểu mosh nhẹ.
+Make the school hall change in a blink. Settings > Video Outputs, Output 2, Screen: OUTPUT TRANSITION, pick CUT. Then TAKE 'The concert'.	Cho hội trường trường học đổi trong chớp mắt. Cài đặt > Đầu ra video, Đầu ra 2, Màn hình: CHUYỂN CẢNH OUTPUT, chọn CẮT. Rồi TAKE 'The concert'.
+The transition belongs to the cue arriving. Each cue chooses its own entrance. Each output can also have its own: Settings > Video Outputs > Screen, OUTPUT TRANSITION.	Chuyển cảnh thuộc về cue đang vào. Mỗi cue tự chọn cách vào của mình. Mỗi đầu ra cũng có thể có chuyển cảnh riêng: Cài đặt > Đầu ra video > Màn hình, CHUYỂN CẢNH OUTPUT.
+Every output can have its own transition. PLAYLIST'S takes the take's, the playlist's or a cue's own. Give an output one of its own and it wins there: the arena dissolves while the school hall cuts.	Mỗi đầu ra có thể có chuyển cảnh riêng. CỦA PLAYLIST lấy chuyển cảnh của lần TAKE, của playlist hoặc của chính cue. Đặt cho một đầu ra chuyển cảnh riêng thì nó được ưu tiên ở đó: nhà thi đấu chuyển mờ trong khi hội trường trường học cắt.

@@ -6109,3 +6109,9 @@ the playlist's	ຂອງ playlist
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ຕ້ອງເປັນ CUE, PLAYLIST, ແບບໜຶ່ງ (CUT, CROSSFADE, DIPBLACK...) ຫຼື ວິນາທີ 0-10
 OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ຕ້ອງການ PLAYLIST, ແບບໜຶ່ງ (CUT, CROSSFADE, DIPBLACK...) ຫຼື 0-10 ວິນາທີ
 The playlist's output	ຂາອອກຂອງ playlist
+THE QUICK CHANGE	ການປ່ຽນດ່ວນ
+The arena gets the slow fade. The school hall gets a jump cut. Nobody suspects a thing.	ອາຣີນາໄດ້ການຄ່ອຍໆແບບຊ້າ. ຫໍປະຊຸມໂຮງຮຽນໄດ້ການຕັດແບບໂດດ. ບໍ່ມີໃຜສົງໄສຫຍັງ.
+Avoid slow fades and still talking heads: no motion means nothing to drag, and a fade is already a gentle mosh.	ຫຼີກລ່ຽງການຄ່ອຍໆແບບຊ້າ ແລະ ຮູບຄົນເວົ້າທີ່ນິ່ງ: ບໍ່ມີການເຄື່ອນກໍບໍ່ມີຫຍັງໃຫ້ລາກ, ແລະ ການຄ່ອຍໆກໍເປັນ mosh ແບບອ່ອນໆຢູ່ແລ້ວ.
+Make the school hall change in a blink. Settings > Video Outputs, Output 2, Screen: OUTPUT TRANSITION, pick CUT. Then TAKE 'The concert'.	ໃຫ້ຫໍປະຊຸມໂຮງຮຽນປ່ຽນໃນພິບຕາ. ຕັ້ງຄ່າ > ຂາອອກວິດີໂອ, ຂາອອກ 2, ໜ້າຈໍ: ການປ່ຽນພາບ OUTPUT, ເລືອກ ຕັດ. ແລ້ວ TAKE 'The concert'.
+The transition belongs to the cue arriving. Each cue chooses its own entrance. Each output can also have its own: Settings > Video Outputs > Screen, OUTPUT TRANSITION.	ການປ່ຽນພາບເປັນຂອງ cue ທີ່ກຳລັງເຂົ້າມາ. ແຕ່ລະ cue ເລືອກການເຂົ້າຂອງຕົນເອງ. ແຕ່ລະຂາອອກກໍມີຂອງຕົນເອງໄດ້: ຕັ້ງຄ່າ > ຂາອອກວິດີໂອ > ໜ້າຈໍ, ການປ່ຽນພາບ OUTPUT.
+Every output can have its own transition. PLAYLIST'S takes the take's, the playlist's or a cue's own. Give an output one of its own and it wins there: the arena dissolves while the school hall cuts.	ທຸກຂາອອກມີການປ່ຽນພາບຂອງຕົນເອງໄດ້. ຂອງ PLAYLIST ໃຊ້ຂອງ TAKE, ຂອງ playlist ຫຼື ຂອງ cue ເອງ. ໃຫ້ຂາອອກມີອັນຂອງຕົນເອງ ແລ້ວມັນຈະມີຜົນກ່ອນຢູ່ບ່ອນນັ້ນ: ອາຣີນາລະລາຍ ໃນຂະນະທີ່ຫໍປະຊຸມໂຮງຮຽນຕັດ.

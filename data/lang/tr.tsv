@@ -6193,3 +6193,9 @@ the playlist's	çalma listesinin
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: beklenen: CUE, PLAYLIST, bir stil (CUT, CROSSFADE, DIPBLACK...) veya 0-10 saniye
 OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ÇALMA LİSTESİ, bir stil (CUT, CROSSFADE, DIPBLACK...) veya 0-10 saniye bekleniyor
 The playlist's output	Çalma listesinin çıkışı
+THE QUICK CHANGE	HIZLI DEĞİŞİM
+The arena gets the slow fade. The school hall gets a jump cut. Nobody suspects a thing.	Arena yavaş solmayı alır. Okul salonu atlamalı kesmeyi alır. Kimse bir şeyden şüphelenmez.
+Avoid slow fades and still talking heads: no motion means nothing to drag, and a fade is already a gentle mosh.	Yavaş solmalardan ve durağan konuşan kafalardan kaçın: hareket yoksa sürüklenecek bir şey de yoktur, solma zaten yumuşak bir mosh'tur.
+Make the school hall change in a blink. Settings > Video Outputs, Output 2, Screen: OUTPUT TRANSITION, pick CUT. Then TAKE 'The concert'.	Okul salonu göz açıp kapayıncaya kadar değişsin. Ayarlar > Video çıkışları, Çıkış 2, Ekran: ÇIKIŞ GEÇİŞİ, KESME seç. Sonra 'The concert' için TAKE yap.
+The transition belongs to the cue arriving. Each cue chooses its own entrance. Each output can also have its own: Settings > Video Outputs > Screen, OUTPUT TRANSITION.	Geçiş, gelen cue'ya aittir. Her cue kendi girişini seçer. Her çıkışın da kendi geçişi olabilir: Ayarlar > Video çıkışları > Ekran, ÇIKIŞ GEÇİŞİ.
+Every output can have its own transition. PLAYLIST'S takes the take's, the playlist's or a cue's own. Give an output one of its own and it wins there: the arena dissolves while the school hall cuts.	Her çıkışın kendi geçişi olabilir. ÇALMA LİSTESİNİN, TAKE'in, çalma listesinin ya da cue'nun kendi geçişini alır. Bir çıkışa kendi geçişini ver, orada o kazanır: arena yavaşça erirken okul salonu kesmeyle geçer.

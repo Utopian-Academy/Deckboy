@@ -6246,3 +6246,9 @@ the playlist's	प्लेलिस्ट का
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: अपेक्षित: CUE, PLAYLIST, कोई शैली (CUT, CROSSFADE, DIPBLACK...) या सेकंड 0-10
 OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: सूची, एक शैली (CUT, CROSSFADE, DIPBLACK...) या सेकंड 0-10 अपेक्षित है
 The playlist's output	प्लेलिस्ट का आउटपुट
+THE QUICK CHANGE	तेज़ बदलाव
+The arena gets the slow fade. The school hall gets a jump cut. Nobody suspects a thing.	एरीना को धीमा फेड मिलता है। स्कूल हॉल को छलाँग कट। किसी को ज़रा भी शक नहीं होता।
+Avoid slow fades and still talking heads: no motion means nothing to drag, and a fade is already a gentle mosh.	धीमे फेड और स्थिर बोलते चेहरों से बचें: गति नहीं तो खींचने को कुछ नहीं, और फेड तो पहले से ही हल्का mosh है।
+Make the school hall change in a blink. Settings > Video Outputs, Output 2, Screen: OUTPUT TRANSITION, pick CUT. Then TAKE 'The concert'.	स्कूल हॉल को पलक झपकते बदलें। सेटिंग्स > वीडियो आउटपुट, आउटपुट 2, स्क्रीन: आउटपुट संक्रमण, कट चुनें। फिर 'The concert' को TAKE करें।
+The transition belongs to the cue arriving. Each cue chooses its own entrance. Each output can also have its own: Settings > Video Outputs > Screen, OUTPUT TRANSITION.	संक्रमण आने वाले क्यू का होता है। हर क्यू अपनी एंट्री खुद चुनता है। हर आउटपुट का भी अपना हो सकता है: सेटिंग्स > वीडियो आउटपुट > स्क्रीन, आउटपुट संक्रमण।
+Every output can have its own transition. PLAYLIST'S takes the take's, the playlist's or a cue's own. Give an output one of its own and it wins there: the arena dissolves while the school hall cuts.	हर आउटपुट का अपना संक्रमण हो सकता है। सूची का विकल्प TAKE का, प्लेलिस्ट का या क्यू का अपना संक्रमण लेता है। किसी आउटपुट को अपना संक्रमण दें तो वहाँ वही चलेगा: एरीना डिज़ॉल्व होता है, स्कूल हॉल कट करता है।

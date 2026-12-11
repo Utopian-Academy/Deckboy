@@ -6198,3 +6198,9 @@ the playlist's	播放清單的
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION：應為 CUE、PLAYLIST、一種樣式（CUT、CROSSFADE、DIPBLACK...）或秒數 0-10
 OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION：應為播放清單、一種樣式（CUT, CROSSFADE, DIPBLACK...）或 0-10 秒
 The playlist's output	播放清單的輸出
+THE QUICK CHANGE	快速變更
+The arena gets the slow fade. The school hall gets a jump cut. Nobody suspects a thing.	大場館用慢漸變。學校禮堂用跳切。無人察覺。
+Avoid slow fades and still talking heads: no motion means nothing to drag, and a fade is already a gentle mosh.	避免慢漸變和靜止的人物講話鏡頭：沒有運動就無可拖曳，而漸變本身已是溫和的 mosh。
+Make the school hall change in a blink. Settings > Video Outputs, Output 2, Screen: OUTPUT TRANSITION, pick CUT. Then TAKE 'The concert'.	讓學校禮堂一眨眼就換過去。設定 > 視訊輸出，輸出 2，螢幕：輸出轉場，選取 切換。然後 TAKE 'The concert'。
+The transition belongs to the cue arriving. Each cue chooses its own entrance. Each output can also have its own: Settings > Video Outputs > Screen, OUTPUT TRANSITION.	轉場屬於進場的 cue。每個 cue 自行選擇進場方式。每個輸出也可以有自己的：設定 > 視訊輸出 > 螢幕，輸出轉場。
+Every output can have its own transition. PLAYLIST'S takes the take's, the playlist's or a cue's own. Give an output one of its own and it wins there: the arena dissolves while the school hall cuts.	每個輸出都可以有自己的轉場。播放清單的 採用 TAKE 的、播放清單的或 cue 自身的轉場。給輸出設定它自己的轉場，它就在那裡優先：大場館疊化，而學校禮堂直接切換。

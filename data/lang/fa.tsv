@@ -6258,3 +6258,9 @@ the playlist's	مال فهرست پخش
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: قالب مورد انتظار: CUE, PLAYLIST, یک سبک (CUT, CROSSFADE, DIPBLACK...) یا ثانیه 0-10
 OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: PLAYLIST، یک سبک (CUT, CROSSFADE, DIPBLACK...) یا ثانیه 0-10 لازم است
 The playlist's output	خروجی فهرست پخش
+THE QUICK CHANGE	تعویض سریع
+The arena gets the slow fade. The school hall gets a jump cut. Nobody suspects a thing.	ورزشگاه محو شدن آرام می‌گیرد. سالن مدرسه یک برش پرشی. هیچ‌کس به هیچ‌چیز شک نمی‌کند.
+Avoid slow fades and still talking heads: no motion means nothing to drag, and a fade is already a gentle mosh.	از محو شدن آرام و چهره‌های سخنگوی ثابت پرهیز کن: بدون حرکت هیچ‌چیزی برای کشیدن نیست، و محو شدن خودش یک mosh ملایم است.
+Make the school hall change in a blink. Settings > Video Outputs, Output 2, Screen: OUTPUT TRANSITION, pick CUT. Then TAKE 'The concert'.	سالن مدرسه را در یک چشم به هم زدن عوض کن. تنظیمات > خروجی‌های ویدیو، خروجی 2، صفحه‌نمایش: گذار خروجی، برش را انتخاب کن. بعد روی 'The concert' TAKE بزن.
+The transition belongs to the cue arriving. Each cue chooses its own entrance. Each output can also have its own: Settings > Video Outputs > Screen, OUTPUT TRANSITION.	گذار مال کیویی است که از راه می‌رسد. هر کیو ورود خودش را انتخاب می‌کند. هر خروجی هم می‌تواند گذار خودش را داشته باشد: تنظیمات > خروجی‌های ویدیو > صفحه‌نمایش، گذار خروجی.
+Every output can have its own transition. PLAYLIST'S takes the take's, the playlist's or a cue's own. Give an output one of its own and it wins there: the arena dissolves while the school hall cuts.	هر خروجی می‌تواند گذار خودش را داشته باشد. «مال فهرست پخش» گذارِ TAKE، مال فهرست پخش یا گذارِ خودِ کیو را می‌گیرد. به یک خروجی گذار خودش را بده تا آنجا اولویت داشته باشد: ورزشگاه آرام محو می‌شود و سالن مدرسه برش می‌خورد.

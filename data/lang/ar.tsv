@@ -6256,3 +6256,9 @@ the playlist's	لقائمة التشغيل
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: المتوقع: CUE, PLAYLIST, نمط (CUT, CROSSFADE, DIPBLACK...) أو ثوانٍ 0-10
 OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: المتوقع PLAYLIST أو نمط (CUT, CROSSFADE, DIPBLACK...) أو ثوانٍ 0-10
 The playlist's output	خرج قائمة التشغيل
+THE QUICK CHANGE	التغيير السريع
+The arena gets the slow fade. The school hall gets a jump cut. Nobody suspects a thing.	الساحة تحصل على التلاشي البطيء. قاعة المدرسة تحصل على قطع بقفزة. لا أحد يشك في شيء.
+Avoid slow fades and still talking heads: no motion means nothing to drag, and a fade is already a gentle mosh.	تجنّب التلاشي البطيء والوجوه المتحدثة الثابتة: لا حركة يعني لا شيء يُسحب، والتلاشي أصلًا mosh لطيف.
+Make the school hall change in a blink. Settings > Video Outputs, Output 2, Screen: OUTPUT TRANSITION, pick CUT. Then TAKE 'The concert'.	اجعل قاعة المدرسة تتغير في لمح البصر. الإعدادات > مخارج الفيديو، الخرج 2، الشاشة: انتقال الخرج، اختر قطع. ثم TAKE 'The concert'.
+The transition belongs to the cue arriving. Each cue chooses its own entrance. Each output can also have its own: Settings > Video Outputs > Screen, OUTPUT TRANSITION.	الانتقال يخص الكيو القادم. كل كيو يختار دخوله الخاص. ويمكن لكل خرج أيضًا أن يكون له انتقاله: الإعدادات > مخارج الفيديو > الشاشة، انتقال الخرج.
+Every output can have its own transition. PLAYLIST'S takes the take's, the playlist's or a cue's own. Give an output one of its own and it wins there: the arena dissolves while the school hall cuts.	يمكن لكل خرج أن يكون له انتقاله الخاص. لقائمة التشغيل يأخذ انتقال TAKE، أو الانتقال لقائمة التشغيل، أو انتقال الكيو نفسه. أعطِ الخرج انتقالًا خاصًا به فيفوز هناك: الساحة تذوب بينما قاعة المدرسة تقطع.

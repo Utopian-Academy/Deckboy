@@ -6138,3 +6138,9 @@ the playlist's	ⵜⵉⵏ ⵜⴱⴷⴰⵔⵜ
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ⵉⵜⵜⵓⵔⵊⴰ CUE, PLAYLIST, ⵜⴰⵖⴰⵔⴰ (CUT, CROSSFADE, DIPBLACK...) ⵏⵖ ⵜⵉⵙⵉⵏⵉⵏ ⵙⴳ 0 ⴰⵔ 10
 OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ⵉⵜⵜⵓⵔⵊⴰ ⵜⴰⴱⴷⴰⵔⵜ, ⵢⴰⵏ ⵓⵏⴰⵡ (CUT, CROSSFADE, DIPBLACK...) ⵏⵖ ⵜⵉⵙⵉⵏⵉⵏ ⵙⴳ 0 ⴰⵔ 10
 The playlist's output	ⵜⵓⴼⴼⵖⴰ ⵜⵉⵏ ⵜⴱⴷⴰⵔⵜ
+THE QUICK CHANGE	ⴰⵙⵏⴼⵍ ⴰⵎⵖⴰⵡⵍ
+The arena gets the slow fade. The school hall gets a jump cut. Nobody suspects a thing.	ⴰⵙⴰⵢⵙ ⴰⵔ ⵉⵜⵜⴰⵡⵉ ⴰⵙⴼⵙⵉ ⴰⵥⵥⴰⵢ. ⵜⴰⵣⵇⵇⴰ ⵏ ⵜⵉⵏⵎⵍ ⴰⵔ ⵜⵜⴰⵡⵉ ⴰⴳⵣⴰⵎ ⵙ ⵓⵏⴳⴳⵣ. ⵃⵜⵜⴰ ⵢⴰⵏ ⵓⵔ ⵉⵥⵕⵉ ⵢⴰⵜ.
+Avoid slow fades and still talking heads: no motion means nothing to drag, and a fade is already a gentle mosh.	ⵓⵔ ⵜⵙⵙⵎⵔⴰⵙ ⴰⵙⴼⵙⵉ ⴰⵥⵥⴰⵢ ⵏⵖ ⵉⵅⴼⴰⵡⵏ ⵉⵙⴰⵡⴰⵍⵏ ⵓⵔ ⵉⵎⵓⵙⵙⵓⵏ: ⵡⴰⵍⵓ ⴰⵎⵓⵙⵙⵓ, ⵡⴰⵍⵓ ⵎⴰ ⵔⴰⴷ ⵉⵜⵜⵓⵣⵓⵖⵔ, ⴷ ⵓⵙⴼⵙⵉ ⵉⴳⴰ ⵢⴰⴷ ⵢⴰⵏ mosh ⵉⵔⵟⴱⵏ.
+Make the school hall change in a blink. Settings > Video Outputs, Output 2, Screen: OUTPUT TRANSITION, pick CUT. Then TAKE 'The concert'.	ⵙⵏⴼⵍ ⵜⴰⵣⵇⵇⴰ ⵏ ⵜⵉⵏⵎⵍ ⵖ ⵢⴰⵜ ⵜⵉⵙⵉⵜ ⵏ ⵜⵉⵟⵟ. ⵜⵉⵙⵖⴰⵍ > ⵜⵓⴼⴼⵖⵉⵡⵉⵏ ⵏ ⵓⴱⵉⴷⵢⵓ, ⵜⵓⴼⴼⵖⴰ 2, ⴰⴳⴷⵉⵍ: ⴰⵎⵓⵜⵜⵉ ⵏ ⵜⵓⴼⴼⵖⴰ, ⵙⵜⵉ ⴰⴳⵣⴰⵎ. ⴷⴼⴼⵉⵔ TAKE 'The concert'.
+The transition belongs to the cue arriving. Each cue chooses its own entrance. Each output can also have its own: Settings > Video Outputs > Screen, OUTPUT TRANSITION.	ⴰⵎⵓⵜⵜⵉ ⵉⴳⴰ ⵡⵉⵏ cue ⵍⵍⵉ ⴷ ⵢⵓⵡⴹⵏ. ⴽⵓ cue ⵉⵙⵜⵜⴰ ⴰⴽⵛⵛⵓⵎ ⵏⵏⵙ. ⴽⵓ ⵜⵓⴼⴼⵖⴰ ⵜⵣⵎⵎⵔ ⴰⴷ ⵜⵉⵍⵉ ⵖⵓⵔⵙ ⴰⵎⵓⵜⵜⵉ ⵏⵏⵙ: ⵜⵉⵙⵖⴰⵍ > ⵜⵓⴼⴼⵖⵉⵡⵉⵏ ⵏ ⵓⴱⵉⴷⵢⵓ > ⴰⴳⴷⵉⵍ, ⴰⵎⵓⵜⵜⵉ ⵏ ⵜⵓⴼⴼⵖⴰ.
+Every output can have its own transition. PLAYLIST'S takes the take's, the playlist's or a cue's own. Give an output one of its own and it wins there: the arena dissolves while the school hall cuts.	ⴽⵓ ⵜⵓⴼⴼⵖⴰ ⵜⵣⵎⵎⵔ ⴰⴷ ⵜⵉⵍⵉ ⵖⵓⵔⵙ ⴰⵎⵓⵜⵜⵉ ⵏⵏⵙ. ⵜⵉⵏ ⵜⴱⴷⴰⵔⵜ ⵜⴰⵡⵉ ⵡⵉⵏ TAKE, ⵜⵉⵏ ⵜⴱⴷⴰⵔⵜ ⵏⵖ ⵡⵉⵏ cue ⵙ ⵢⵉⵎⴰⵏ ⵏⵏⵙ. ⴼⴽ ⵉ ⵜⵓⴼⴼⵖⴰ ⴰⵎⵓⵜⵜⵉ ⵏⵏⵙ ⵙ ⵢⵉⵎⴰⵏ ⵏⵏⵙ, ⴰⴷ ⵉⵣⵡⴰⵔ ⵖⵉⵏⵏ: ⴰⵙⴰⵢⵙ ⴰⵔ ⵉⵜⵜⴼⵙⵉ ⵍⵍⵉⵖ ⴰⵔ ⵜⴳⴳⵣⴰⵎ ⵜⴰⵣⵇⵇⴰ ⵏ ⵜⵉⵏⵎⵍ.
