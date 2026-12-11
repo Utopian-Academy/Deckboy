@@ -201,6 +201,19 @@ def main():
         # is judged against the mean of its baseline's two readings, so a
         # runner that slows down over the minute (bfe82c86: 29.0, 30.1, 30.1,
         # 32.0 ms, rising window by window) is not read as the pages' cost.
+        #
+        # ONE DESK STATE FOR ALL SIX: the cases above leave the 180 s cue
+        # playing at SPEED 2, which runs out 90 s after its take, partway
+        # through these windows. Playing it cost the runner ~10 ms a frame, so
+        # its end moved the baseline under the gate (CI on cf4a132e: 32.4,
+        # 32.7, 32.3, 32.0 ms, then 22.8 and 24.7 once it had stopped). Stop it
+        # first and confirm, so every window measures the same idle desk.
+        command("DECK 1")
+        command("STOP")
+        time.sleep(1)
+        st = send(port, "STATUS")
+        check("status=Playing" not in st, "nothing plays during the timing windows",
+              "" if "status=Playing" not in st else st[:200])
         poll_404 = (lambda: http(base, "/crew/state", pin)) if base else None
         command("CREW OFF")
         time.sleep(2)
