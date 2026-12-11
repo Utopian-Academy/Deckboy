@@ -187,12 +187,9 @@
     entries.reserve(layered.size());
     for (const auto& entry : layered) {
       const int d = entry.second;
-      if (laneFor(d, outputIndex)) {
-        entries.emplace_back(entry.first, laneIndexFor(d, outputIndex));
-        continue;
-      }
       if (d < 0 || d >= static_cast<int>(deckRuntimes_.size())) {
-        entries.push_back(entry);
+        if (laneFor(d, outputIndex)) entries.emplace_back(entry.first, laneIndexFor(d, outputIndex));
+        else entries.push_back(entry);
         continue;
       }
       const DeckRuntime& runtime = deckRuntimes_[static_cast<std::size_t>(d)];
@@ -202,13 +199,28 @@
         if (lane.leaving) leaving.emplace_back(key, key);
         else layers.emplace_back(-lane.voice, key);
       }
-      const bool mainLeaving = !runtime.mainLeaveCueId.empty();
-      if (!mainLeaving) entries.push_back(entry);
       std::sort(layers.begin(), layers.end());
+      std::sort(leaving.begin(), leaving.end());
+      const bool mainLeaving = !runtime.mainLeaveCueId.empty();
+      const DeckRuntime::Lane* own = laneFor(d, outputIndex);
+      if (own && !own->leaving) {
+        // This output's own cue, in place of the playlist. ARRIVING, it fades
+        // in over the playlist's picture (layerOpacity); a group's layers
+        // that it replaced leave over it, fading.
+        const bool arriving = own->arriveMs > 0 && SDL_GetTicks() < own->arriveStartMs + own->arriveMs;
+        if (arriving) entries.push_back(entry);
+        entries.emplace_back(entry.first, laneIndexFor(d, outputIndex));
+        if (mainLeaving && !arriving) entries.push_back(entry);
+        for (const auto& l : leaving) entries.emplace_back(entry.first, laneIndexFor(d, l.second));
+        continue;
+      }
+      if (!mainLeaving) entries.push_back(entry);
       for (const auto& l : layers) entries.emplace_back(entry.first, laneIndexFor(d, l.second));
       if (mainLeaving) entries.push_back(entry);
-      std::sort(leaving.begin(), leaving.end());
       for (const auto& l : leaving) entries.emplace_back(entry.first, laneIndexFor(d, l.second));
+      // This output's own cue LEAVING (a PLAYLIST'S take): over the playlist's
+      // picture, fading as the take's transition runs.
+      if (own) entries.emplace_back(entry.first, laneIndexFor(d, outputIndex));
     }
     return entries;
   }
@@ -239,6 +251,7 @@
     if (isLaneIndex(index)) {
       const DeckRuntime::Lane* lane = laneFor(laneParentDeck(index), laneKeyOf(index));
       if (lane && lane->leaving) opacity *= leftOf(lane->leaveStartMs, lane->leaveMs);
+      else if (lane && lane->arriveMs > 0) opacity *= 1.0f - leftOf(lane->arriveStartMs, lane->arriveMs);
     } else if (index >= 0 && index < static_cast<int>(deckRuntimes_.size())) {
       const DeckRuntime& runtime = deckRuntimes_[static_cast<std::size_t>(index)];
       if (!runtime.mainLeaveCueId.empty()) opacity *= leftOf(runtime.mainLeaveStartMs, runtime.mainLeaveMs);

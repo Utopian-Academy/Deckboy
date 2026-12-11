@@ -328,16 +328,33 @@
     const std::string mode = group.groupMode;
     DeckRuntime& runtime = deckRuntimes_[static_cast<std::size_t>(deckIndex)];
     if (mode == "multiout") {
-      // Every output its own child, together, each in its output's lane. A
-      // group's layers end (each output's lane is drawn in their place).
+      // Every output its own child, together, each in its output's lane.
+      // WHAT WAS ON AIR GOES OVER THE GROUP'S TRANSITION, as it does for
+      // LAYERS and MOSAIC: a group's layers leave, fading over the lanes, and
+      // each output's new lane fades in over the playlist's own picture
+      // (takeIntoLane). Both were instant, so a MULTI-OUT take cut on every
+      // output (the 0.99.432 tour, 12-11).
+      double transSecs = 0.0;
+      if (useTransition) {
+        transSecs = group.cueTransitionSeconds >= 0.0 ? group.cueTransitionSeconds : deck.transitionSeconds;
+        const std::string style = !group.cueTransitionStyle.empty() ? group.cueTransitionStyle : deck.transitionStyle;
+        if (parseTransitionStyleToken(style) == TransitionStyle::Cut) transSecs = 0.0;
+      }
       for (auto it = runtime.lanes.begin(); it != runtime.lanes.end();) {
         if (isLayerKey(it->first)) {
+          if (transSecs > 0.0001 && it->second.rt) {
+            if (!it->second.leaving) retireLane(it->second, transSecs);
+            ++it;
+            continue;
+          }
           destroyLane(it->second);
           it = runtime.lanes.erase(it);
         } else {
           ++it;
         }
       }
+      // Each output's new lane fades in over the playlist's picture
+      // (takeIntoLane), so an output with no cue of the group keeps its own.
       const int outputs = static_cast<int>(project_.outputs.size());
       for (int n = 0; n < static_cast<int>(children.size()) && n < outputs; ++n) {
         selectOnlyCue(deck, children[static_cast<std::size_t>(n)]);

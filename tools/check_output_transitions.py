@@ -9,7 +9,11 @@ read with OUTSNAP part-way through:
   - Output 2 back to PLAYLIST'S: both are mid-dissolve;
   - Output 2 its own 0.4 s dissolve: at 1 s it has finished, Output 1 has not;
   - OUTPUT MONITOR picks the output the desk's monitor shows, and PLAYLIST
-    gives it back.
+    gives it back;
+  - the first cue sent to Output 2 alone dissolves in over the playlist's
+    picture, and a PLAYLIST'S take over it fades it out (it used to jump
+    back to the playlist's old picture first);
+  - a MULTI-OUT group dissolves in on each output (it used to cut).
 
 Usage: python tools/check_output_transitions.py [--exe build/windows/Release/Deckboy.exe]
 """
@@ -129,6 +133,51 @@ def main():
         check("playlist" in reply.lower(), "OUTPUT MONITOR PLAYLIST gives the monitor back", reply)
         reply = send(port, "OUTPUT MONITOR 9").strip()
         check(reply.startswith("ERR"), "OUTPUT MONITOR refuses an output that is not there", reply)
+
+        # LANES: back to PLAYLIST'S on Output 2, then a white cue for Output 2 alone.
+        cmd("OUTPUT SELECT 2")
+        cmd("OUTPUT TRANSITION PLAYLIST")
+        cmd("SELECT 1")
+        cmd("TAKE")
+        time.sleep(3.0)
+        cmd("PATTERN ADD colour-fill")
+        cmd("SELECT 3")
+        cmd("FILL SET #ffffff")
+        cmd("CUEOUTPUT 2")
+        cmd("TAKE")
+        time.sleep(0.6)
+        o1, o2 = snaps("lane-in")
+        check(o1 is not None and o1[0] > 200 and o1[1] < 30, "Output 1 keeps its picture when a cue goes to Output 2", o1)
+        check(o2 is not None and o2[0] > 200 and 60 < o2[1] < 230,
+              "the first cue on Output 2 dissolves in (red to white)", o2)
+        time.sleep(2.5)
+        cmd("SELECT 2")
+        cmd("TAKE")
+        time.sleep(0.6)
+        o1, o2 = snaps("lane-out")
+        check(o2 is not None and o2[1] > 60, "a PLAYLIST'S take fades Output 2's own cue out (no jump to the old picture)", o2)
+        time.sleep(2.5)
+        o1, o2 = snaps("lane-gone")
+        check(blue(o1) and blue(o2), "then both outputs show the PLAYLIST'S cue", (o1, o2))
+
+        # MULTI-OUT: red on both, then a group of blue (Output 1) and green (Output 2).
+        cmd("PATTERN ADD colour-fill")
+        cmd("SELECT 4")
+        cmd("FILL SET #0000ff")
+        cmd("PATTERN ADD colour-fill")
+        cmd("SELECT 5")
+        cmd("FILL SET #00ff00")
+        cmd("CUEGROUP MAKE 4 5")
+        cmd("CUEGROUP MODE MULTIOUT")
+        cmd("SELECT 1")
+        cmd("TAKE")
+        time.sleep(3.0)
+        cmd("SELECT 4")
+        cmd("TAKE")
+        time.sleep(0.6)
+        o1, o2 = snaps("multi")
+        check(mixed(o1), "MULTI-OUT: Output 1 dissolves (red to blue)", o1)
+        check(o2 is not None and o2[0] > 35 and o2[1] > 35, "MULTI-OUT: Output 2 dissolves (red to green)", o2)
     finally:
         desk.close()
     print("\noutput transitions: %s" % ("all cases pass" if not failures else "%d FAILED" % failures))

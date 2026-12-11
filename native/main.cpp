@@ -1891,6 +1891,11 @@ struct DeckRuntime {
     Uint64 leaveStartMs = 0;
     Uint32 leaveMs = 0;
     bool ended = false;   // its cue reached its end (not a hold): the group's end counts these
+    // An output's lane ARRIVING: new, so it has no picture of its own to
+    // dissolve from; it fades in over the playlist's picture on that output
+    // for arriveMs (layerOpacity) instead of cutting.
+    Uint64 arriveStartMs = 0;
+    Uint32 arriveMs = 0;
   };
   std::map<int, Lane> lanes;
   // The group whose cues play in this playlist's lanes now (its id), so its

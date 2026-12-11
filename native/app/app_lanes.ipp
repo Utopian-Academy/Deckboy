@@ -98,7 +98,13 @@
 
   // By KEY: an output's lane, or a group layer's (isLayerKey).
   DeckRuntime::Lane* ensureLane(int deckIndex, int outputIndex) {
-    if (DeckRuntime::Lane* lane = laneFor(deckIndex, outputIndex)) return lane;
+    if (DeckRuntime::Lane* lane = laneFor(deckIndex, outputIndex)) {
+      if (!lane->leaving) return lane;
+      // Still fading out from the last PLAYLIST'S take: a new cue for this
+      // output starts a lane of its own, as if the old one had gone.
+      destroyLane(*lane);
+      deckRuntimes_[static_cast<std::size_t>(deckIndex)].lanes.erase(outputIndex);
+    }
     const bool validKey = isLayerKey(outputIndex) ||
       (outputIndex >= 0 && outputIndex < std::min(kMaxOutputs, static_cast<int>(project_.outputs.size())));
     if (deckIndex < 0 || deckIndex >= static_cast<int>(deckRuntimes_.size()) || !validKey) {
@@ -159,9 +165,20 @@
     return oldest;
   }
 
-  // A cue for ALL (or STOP, CLEAR) ends the playlist's lanes. Outputs' lanes
-  // end at once (James's rules); a group's layers LEAVE over `fadeSeconds`
-  // when the take has a transition, so a group dissolves into the next cue.
+  // A cue for ALL (or STOP, CLEAR) ends the playlist's lanes: "a cue for ALL
+  // takes every output back" (James 2026-11-28). With a transition, nothing
+  // vanishes: a group's layers LEAVE over `fadeSeconds`, and so does an
+  // output's own lane, over that output's own transition when it has one,
+  // drawn over the playlist's picture as it fades (outputSourceEntries). It
+  // used to end at once, so the output jumped back to the playlist's OLD
+  // picture and dissolved from there (the 0.99.432 tour, 12-11).
+  double outputLeaveSeconds(int outputIndex, double takeSeconds) const {
+    if (outputIndex < 0 || outputIndex >= static_cast<int>(project_.outputs.size())) return takeSeconds;
+    const OutputTarget& out = project_.outputs[static_cast<std::size_t>(outputIndex)];
+    if (outputFollowsPlaylist(out)) return takeSeconds;
+    if (parseTransitionStyleToken(out.transitionMode) == TransitionStyle::Cut) return 0.0;
+    return takeSeconds > 0.0001 ? out.transitionSeconds : 0.0;   // STOP and CLEAR still end at once
+  }
   void endLanesOfDeck(int deckIndex, double fadeSeconds = 0.0) {
     if (deckIndex < 0 || deckIndex >= static_cast<int>(deckRuntimes_.size())) return;
     DeckRuntime& runtime = deckRuntimes_[static_cast<std::size_t>(deckIndex)];
@@ -172,8 +189,9 @@
     runtime.timelinePausedAtMs = 0;
     if (runtime.lanes.empty()) return;
     for (auto it = runtime.lanes.begin(); it != runtime.lanes.end();) {
-      if (isLayerKey(it->first) && fadeSeconds > 0.0001 && it->second.rt) {
-        if (!it->second.leaving) retireLane(it->second, fadeSeconds);
+      const double secs = isLayerKey(it->first) ? fadeSeconds : outputLeaveSeconds(it->first, fadeSeconds);
+      if (secs > 0.0001 && it->second.rt && (isLayerKey(it->first) || it->second.cueIndex >= 0)) {
+        if (!it->second.leaving) retireLane(it->second, secs);
         ++it;
         continue;
       }
@@ -208,6 +226,9 @@
   // here again. The playlist's own cue on air is put back after.
   void takeIntoLane(int deckIndex, int outputIndex, bool autoplay, bool useTransition,
                     bool suppressIncomingFadeIn, bool honourPreWait) {
+    const bool fresh = !isLayerKey(outputIndex) &&
+      (!laneFor(deckIndex, outputIndex) || laneFor(deckIndex, outputIndex)->leaving ||
+       laneFor(deckIndex, outputIndex)->cueIndex < 0);
     DeckRuntime::Lane* lane = ensureLane(deckIndex, outputIndex);
     if (!lane) {
       const Deck& d = project_.decks[static_cast<std::size_t>(deckIndex)];
@@ -220,6 +241,26 @@
     lane->ended = false;
     Deck& deck = project_.decks[static_cast<std::size_t>(deckIndex)];
     DeckRuntime& parent = deckRuntimes_[static_cast<std::size_t>(deckIndex)];
+    // A NEW lane has no picture of its own to dissolve from: it fades in over
+    // the playlist's picture on this output, over the take's transition (this
+    // output's own, when it has one). It used to cut (the 0.99.432 tour).
+    lane->arriveMs = 0;
+    if (fresh && useTransition && deck.selectedIndex >= 0 && deck.selectedIndex < static_cast<int>(deck.cues.size())) {
+      const Cue& picked = deck.cues[static_cast<std::size_t>(deck.selectedIndex)];
+      const std::string style = !picked.cueTransitionStyle.empty() ? picked.cueTransitionStyle : deck.transitionStyle;
+      double secs = parseTransitionStyleToken(style) == TransitionStyle::Cut ? 0.0
+        : (picked.cueTransitionSeconds >= 0.0 ? picked.cueTransitionSeconds : deck.transitionSeconds);
+      if (outputIndex >= 0 && outputIndex < static_cast<int>(project_.outputs.size())) {   // its own wins
+        const OutputTarget& out = project_.outputs[static_cast<std::size_t>(outputIndex)];
+        if (!outputFollowsPlaylist(out)) {
+          secs = parseTransitionStyleToken(out.transitionMode) == TransitionStyle::Cut ? 0.0 : out.transitionSeconds;
+        }
+      }
+      if (secs > 0.0001) {
+        lane->arriveStartMs = SDL_GetTicks();
+        lane->arriveMs = static_cast<Uint32>(std::lround(secs * 1000.0));
+      }
+    }
     const int savedActive = deck.activeIndex;
     parent.orderIndex = deck.selectedIndex;   // the order goes on from here, set before any continue is armed
     parent.orderCueId = deck.cues[static_cast<std::size_t>(deck.selectedIndex)].id;
