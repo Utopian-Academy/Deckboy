@@ -307,21 +307,42 @@ def main():
     near_seam = set()
     for i in seams:
         near_seam.update(range(i - 8, i + 9))
-    base_run, base_skip = 1, 0
-    for i in range(4, len(seq) - 4):
+    # ONE SIZE FOR A HICCUP: frame-times lost, max(repeat - 1, skip). The same
+    # two-frame-time hiccup records as a repeat of 3 OR a skip of 2, depending
+    # on where the recorder's samples fall, so judging the two separately
+    # called a seam a GLITCH for being the recorder's own jitter in the other
+    # shape (Windows CI 12-10: recorder repeat 2 / skip 2, seam repeat 3 /
+    # skip 1; and the mirror of it twice). Locally, 60 seams in 12 runs were
+    # all perfect or within the recorder's jitter. A real restart -- a long
+    # hold, then a jump -- is still far outside.
+    def hiccup(run, skip):
+        return max(run - 1, skip)
+    # Only while the picture MOVES: the recording starts before the clip does
+    # (frame 0 held for ~35 recorded frames) and, with a repeat count, the
+    # picture stops after the last pass. Neither still picture is the recorder
+    # repeating; counted, they put "longest repeat 9" in the baseline and made
+    # it far too lenient for the repeat-count run.
+    first_move = next((i for i in range(1, len(seq)) if seq[i] != seq[i - 1]), 0)
+    base_start = max(4, first_move + 4)
+    base_end = len(seq) - 4
+    if args.loop_count > 0 and seams:
+        base_end = min(base_end, seams[-1] + pass_frames - 8)
+    base_run, base_skip, base_hiccup = 1, 0, 0
+    for i in range(base_start, base_end):
         if i in near_seam:
             continue
         run, skip = window_stats(seq[i - 4:i + 5])
         base_run, base_skip = max(base_run, run), max(base_skip, skip)
-    print("recorder on its own (away from seams): longest repeat %d, biggest skip %d"
-          % (base_run, base_skip))
+        base_hiccup = max(base_hiccup, hiccup(run, skip))
+    print("recorder on its own (away from seams): longest repeat %d, biggest skip %d, hiccup %d frame-times"
+          % (base_run, base_skip, base_hiccup))
     seam_reports = []
     for i in seams:
         if i < 4 or i + 4 >= len(seq):
             continue   # too near the start or end of the recording to judge
         window = seq[i - 4:i + 5]
         run, skip = window_stats(window)
-        clean = run <= base_run and skip <= base_skip
+        clean = hiccup(run, skip) <= base_hiccup
         seam_reports.append((seq[i - 1], seq[i], run, skip, clean, window))
     print("seams judged: %d" % len(seam_reports))
     for last, first, run, skip, clean, window in seam_reports:
