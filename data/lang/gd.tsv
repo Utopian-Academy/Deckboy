@@ -6229,3 +6229,10 @@ How much the picture bends through the lumps, as through thick glass.	Dè cho m�
 The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	An lìomh: soillseachaidhean geala is dath bogha-froise ola air na cnapan is na h-oirean.
 How fast the melt reforms into the live picture. At the left what has melted stays.	Dè cho luath 's a dh'ath-chruthaicheas an leaghadh an dealbh beò. Air an taobh chlì, fanaidh na leagh.
 How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	Dè cho mòr 's a tha na cnapan san uachdar: luainean mìn air an taobh chlì, cnapan reamhar air an taobh deas.
+follows the cue	a' leantainn a' chue
+{1} transition: {2}	gluasad {1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: feumaidh na diogan a bhith 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: tha dùil ri CUE, stoidhle (CUT, CROSSFADE, DIPBLACK...) no diogan 0-10
+the playlist's	na liosta-cluiche
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: tha dùil ri CUE, PLAYLIST, stoidhle (CUT, CROSSFADE, DIPBLACK...) no diogan 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: bha dùil ri PLAYLIST, stoidhle (CUT, CROSSFADE, DIPBLACK...) no diogan 0-10

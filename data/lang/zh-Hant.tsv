@@ -6189,3 +6189,11 @@ How much the picture bends through the lumps, as through thick glass.	畫面透�
 The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	光澤：凸塊和邊緣上的白色高光與彩虹油膜般的顏色。
 How fast the melt reforms into the live picture. At the left what has melted stays.	熔化部分恢復為直播畫面的速度。最左時，已熔化的部分保持不變。
 How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	表面團塊的大小：左側是細小波紋，右側是肥大團塊。
+{1} {2} s	{1} {2} 秒
+follows the cue	跟隨 cue
+{1} transition: {2}	{1} 轉場：{2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION：秒數須為 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION：應為 CUE、樣式（CUT、CROSSFADE、DIPBLACK...）或秒數 0-10
+the playlist's	播放清單的
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION：應為 CUE、PLAYLIST、一種樣式（CUT、CROSSFADE、DIPBLACK...）或秒數 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION：應為播放清單、一種樣式（CUT, CROSSFADE, DIPBLACK...）或 0-10 秒

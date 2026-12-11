@@ -6250,3 +6250,10 @@ How much the picture bends through the lumps, as through thick glass.	تصویر
 The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	براقیت: نقاط روشن سفید و رنگ رنگین‌کمانی لکهٔ روغن روی برآمدگی‌ها و لبه‌ها.
 How fast the melt reforms into the live picture. At the left what has melted stays.	ذوب با چه سرعتی دوباره به تصویر زنده شکل می‌گیرد. در چپ، آنچه ذوب شده می‌ماند.
 How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	برآمدگی‌های سطح چه اندازه‌ای دارند: موج‌های ریز در سمت چپ، لکه‌های درشت در سمت راست.
+follows the cue	کیو را دنبال می‌کند
+{1} transition: {2}	گذار {1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: ثانیه باید 0-10 باشد
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: قالب مورد انتظار: CUE، یک سبک (CUT, CROSSFADE, DIPBLACK...) یا ثانیهٔ 0-10
+the playlist's	مال فهرست پخش
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: قالب مورد انتظار: CUE, PLAYLIST, یک سبک (CUT, CROSSFADE, DIPBLACK...) یا ثانیه 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: PLAYLIST، یک سبک (CUT, CROSSFADE, DIPBLACK...) یا ثانیه 0-10 لازم است

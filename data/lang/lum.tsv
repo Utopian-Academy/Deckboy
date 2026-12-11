@@ -6227,3 +6227,10 @@ Decode, playlist {1}	Vekamiri, vekaku {1}
 little room for recordings	kiso karpata go graku
 the MIDI port is not connected	MIDI pora vakoro
 a recording will stop when the disk is full	graa hali kae bufa tamo
+follows the cue	dop veka
+{1} transition: {2}	{1} seta: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: peni sekundaku 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: peni CUE, pata (CUT, CROSSFADE, DIPBLACK...) o sekundaku 0-10
+the playlist's	sov vekaku
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: peni CUE, PLAYLIST, dopa (CUT, CROSSFADE, DIPBLACK...) o sekundaku 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: peni PLAYLIST, pata (CUT, CROSSFADE, DIPBLACK...) o sekundaku 0-10

@@ -6236,3 +6236,11 @@ How much the picture bends through the lumps, as through thick glass.	厚いガ�
 The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	光沢：凹凸と縁に白いハイライトと油膜のような虹色のカラー。
 How fast the melt reforms into the live picture. At the left what has melted stays.	溶けた部分がライブ映像に戻る速さ。左端では溶けたものが残ります。
 How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	表面の塊の大きさ。左は細かいさざ波、右は大きなブロブ。
+{1} {2} s	{1} {2} 秒
+follows the cue	キューに追従
+{1} transition: {2}	{1}のトランジション: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: 秒数は0-10で指定
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: 必要な形式: CUE、スタイル (CUT, CROSSFADE, DIPBLACK...) または秒数 0-10
+the playlist's	プレイリストの
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: 必要な形式: CUE, PLAYLIST, スタイル (CUT, CROSSFADE, DIPBLACK...) または秒数 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: プレイリスト、スタイル (CUT, CROSSFADE, DIPBLACK...) または秒数 0-10 を指定

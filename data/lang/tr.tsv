@@ -6185,3 +6185,10 @@ How much the picture bends through the lumps, as through thick glass.	Resmin tü
 The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	Parlaklık: tümsek ve kenarlarda beyaz ışıltılar ve yağ lekesi gibi gökkuşağı rengi.
 How fast the melt reforms into the live picture. At the left what has melted stays.	Erimenin canlı resme ne kadar hızlı geri döndüğü. Solda eriyen olduğu gibi kalır.
 How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	Yüzeydeki topakların ne kadar büyük olduğu: solda ince dalgacıklar, sağda iri lekeler.
+follows the cue	cue'yu izler
+{1} transition: {2}	{1} geçişi: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: saniye 0-10 olmalı
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: beklenen: CUE, bir stil (CUT, CROSSFADE, DIPBLACK...) veya 0-10 saniye
+the playlist's	çalma listesinin
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: beklenen: CUE, PLAYLIST, bir stil (CUT, CROSSFADE, DIPBLACK...) veya 0-10 saniye
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ÇALMA LİSTESİ, bir stil (CUT, CROSSFADE, DIPBLACK...) veya 0-10 saniye bekleniyor

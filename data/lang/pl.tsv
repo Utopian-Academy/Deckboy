@@ -6162,3 +6162,10 @@ How fast the melt reforms into the live picture. At the left what has melted sta
 How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	Jak duże są grudki na powierzchni: drobne zmarszczki po lewej, grube plamy po prawej.
 {1}: making a copy first ({2} decodes only forwards). It plays forwards until the copy is ready.	{1}: najpierw tworzona jest kopia ({2} dekoduje tylko do przodu). Do czasu, aż kopia będzie gotowa, gra do przodu.
 Forward, reverse, or bounce (there and back). Reverse and bounce play a copy Deckboy makes once; it plays forwards until the copy is ready	Do przodu, odwrotnie lub odbicie (tam i z powrotem). Odwrotnie i odbicie odtwarzają kopię, którą Deckboy robi raz; do czasu, aż kopia będzie gotowa, gra do przodu
+follows the cue	podąża za cue
+{1} transition: {2}	przejście {1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: sekundy muszą być w zakresie 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: oczekiwano CUE, stylu (CUT, CROSSFADE, DIPBLACK...) lub sekund 0-10
+the playlist's	playlisty
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: oczekiwano CUE, PLAYLIST, stylu (CUT, CROSSFADE, DIPBLACK...) lub sekund 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: oczekiwano PLAYLISTY, stylu (CUT, CROSSFADE, DIPBLACK...) lub sekund 0-10

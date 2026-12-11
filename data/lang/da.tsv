@@ -6170,3 +6170,10 @@ How fast the melt reforms into the live picture. At the left what has melted sta
 How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	Hvor store klumperne i overfladen er: fine krusninger til venstre, fede klumper til højre.
 {1}: making a copy first ({2} decodes only forwards). It plays forwards until the copy is ready.	{1}: laver først en kopi ({2} afkoder kun fremad). Den spiller fremad, til kopien er klar.
 Forward, reverse, or bounce (there and back). Reverse and bounce play a copy Deckboy makes once; it plays forwards until the copy is ready	Fremad, omvendt eller pendul (frem og tilbage). Omvendt og pendul afspiller en kopi, som Deckboy laver én gang; den spiller fremad, til kopien er klar
+follows the cue	følger cuen
+{1} transition: {2}	{1}-overgang: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: sekunder skal være 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: forventer CUE, en stil (CUT, CROSSFADE, DIPBLACK...) eller sekunder 0-10
+the playlist's	playlistens
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: forventer CUE, PLAYLIST, en stil (CUT, CROSSFADE, DIPBLACK...) eller sekunder 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: forventede PLAYLIST, en stil (CUT, CROSSFADE, DIPBLACK...) eller sekunder 0-10

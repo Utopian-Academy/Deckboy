@@ -5315,3 +5315,10 @@ Decode, playlist {1}	Dekodavimas, grojaraštis {1}
 little room for recordings	mažai vietos įrašams
 the MIDI port is not connected	MIDI prievadas neprijungtas
 a recording will stop when the disk is full	įrašymas sustos, kai diskas bus pilnas
+follows the cue	seka ženklą
+{1} transition: {2}	{1} perėjimas: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: sekundės turi būti 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: tikėtasi CUE, stiliaus (CUT, CROSSFADE, DIPBLACK...) arba sekundžių 0-10
+the playlist's	grojaraščio
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: tikėtasi CUE, PLAYLIST, stiliaus (CUT, CROSSFADE, DIPBLACK...) arba sekundžių 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: tikėtasi PLAYLIST, stiliaus (CUT, CROSSFADE, DIPBLACK...) arba 0-10 sekundžių

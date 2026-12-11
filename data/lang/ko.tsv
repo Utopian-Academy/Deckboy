@@ -6194,3 +6194,11 @@ How much the picture bends through the lumps, as through thick glass.	덩어리�
 The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	광택: 덩어리와 가장자리에 흰 하이라이트와 기름막 같은 무지개 색.
 How fast the melt reforms into the live picture. At the left what has melted stays.	녹은 부분이 라이브 영상으로 돌아오는 속도. 왼쪽에서는 녹은 것이 그대로 남습니다.
 How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	표면 덩어리의 크기: 왼쪽은 잔물결, 오른쪽은 굵은 덩어리.
+{1} {2} s	{1} {2}초
+follows the cue	큐를 따름
+{1} transition: {2}	{1} 전환: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: 초는 0-10이어야 합니다
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: 필요한 형식: CUE, 스타일(CUT, CROSSFADE, DIPBLACK...) 또는 초 0-10
+the playlist's	재생 목록의
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: 필요한 형식: CUE, PLAYLIST, 스타일(CUT, CROSSFADE, DIPBLACK...) 또는 0-10초
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: PLAYLIST, 스타일(CUT, CROSSFADE, DIPBLACK...) 또는 0-10초 필요

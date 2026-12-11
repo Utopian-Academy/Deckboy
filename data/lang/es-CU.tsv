@@ -6192,3 +6192,10 @@ The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	
 How fast the melt reforms into the live picture. At the left what has melted stays.	Qué tan rápido lo derretido vuelve a formar la imagen en vivo. A la izquierda, lo derretido se queda.
 How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	Qué tan grandes son los bultos de la superficie: ondas finitas a la izquierda, manchas gordas a la derecha.
 Forward, reverse, or bounce (there and back). Reverse and bounce play a copy Deckboy makes once; it plays forwards until the copy is ready	Adelante, inverso o vaivén (ida y vuelta). Inverso y vaivén tocan una copia que Deckboy hace una sola vez; toca para adelante hasta que la copia esté lista
+follows the cue	sigue al cue
+{1} transition: {2}	transición de {1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: los segundos deben ser 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: se espera CUE, un estilo (CUT, CROSSFADE, DIPBLACK...) o segundos 0-10
+the playlist's	de la playlist
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: se espera CUE, PLAYLIST, un estilo (CUT, CROSSFADE, DIPBLACK...) o segundos 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: se esperaba PLAYLIST, un estilo (CUT, CROSSFADE, DIPBLACK...) o segundos 0-10

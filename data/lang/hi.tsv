@@ -6238,3 +6238,10 @@ How much the picture bends through the lumps, as through thick glass.	मोट�
 The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	चमक: उभारों और किनारों पर सफ़ेद हाइलाइट और इंद्रधनुषी तेल-परत जैसा रंग।
 How fast the melt reforms into the live picture. At the left what has melted stays.	पिघलाव कितनी तेज़ी से लाइव चित्र में लौटता है। बाएँ पर जो पिघला, वह रहता है।
 How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	सतह की गांठें कितनी बड़ी हैं: बाईं ओर बारीक लहरें, दाईं ओर मोटे धब्बे।
+follows the cue	क्यू का अनुसरण करता है
+{1} transition: {2}	{1} संक्रमण: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: सेकंड 0-10 होने चाहिए
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: अपेक्षित: CUE, एक शैली (CUT, CROSSFADE, DIPBLACK...) या सेकंड 0-10
+the playlist's	प्लेलिस्ट का
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: अपेक्षित: CUE, PLAYLIST, कोई शैली (CUT, CROSSFADE, DIPBLACK...) या सेकंड 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: सूची, एक शैली (CUT, CROSSFADE, DIPBLACK...) या सेकंड 0-10 अपेक्षित है

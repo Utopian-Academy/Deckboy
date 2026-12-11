@@ -6224,3 +6224,10 @@ How fast the picture sags. At the left it barely moves.	Hversu hratt myndin síg
 The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	Gljáinn: hvítir ljósblettir og regnbogalitur eins og olíubrák á hnúðum og brúnum.
 How fast the melt reforms into the live picture. At the left what has melted stays.	Hve hratt bráðnunin mótast aftur í mynd í beinni. Til vinstri helst það sem bráðnað er.
 How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	Hve stórir kekkirnir í yfirborðinu eru: fínar gárur til vinstri, feitar klessur til hægri.
+follows the cue	fylgir cue
+{1} transition: {2}	umskipti {1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: sekúndur verða að vera 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: vænst er CUE, stíls (CUT, CROSSFADE, DIPBLACK...) eða sekúndna 0-10
+the playlist's	spilunarlistans
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: vænst er CUE, PLAYLIST, stíls (CUT, CROSSFADE, DIPBLACK...) eða sekúndna 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: búist við SPILUNARLISTA, stíl (CUT, CROSSFADE, DIPBLACK...) eða sekúndum 0-10

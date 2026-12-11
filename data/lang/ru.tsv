@@ -6194,3 +6194,11 @@ The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	
 How fast the melt reforms into the live picture. At the left what has melted stays.	Как быстро расплав возвращается в изображение в эфире. Слева расплавленное остаётся.
 How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	Насколько крупные комки на поверхности: мелкая рябь слева, жирные сгустки справа.
 STATUS | SHAPE <0-5> | PALETTE <0-3> | DENSITY|SPEED|WARP|CENTREX|CENTREY|GREY <0-100> | TURN|HUE <0-360> | LFO <control> <setting>	STATUS | SHAPE <0-5> | PALETTE <0-3> | DENSITY|SPEED|WARP|CENTREX|CENTREY|GREY <0-100> | TURN|HUE <0-360> | LFO <управление> <настройка>
+{1} {2} s	{1} {2} с
+follows the cue	следует за cue
+{1} transition: {2}	переход {1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: секунды должны быть в диапазоне 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ожидается CUE, стиль (CUT, CROSSFADE, DIPBLACK...) или секунды 0-10
+the playlist's	плейлиста
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ожидается CUE, PLAYLIST, стиль (CUT, CROSSFADE, DIPBLACK...) или секунды 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ожидается ПЛЕЙЛИСТ, стиль (CUT, CROSSFADE, DIPBLACK...) или секунды 0-10

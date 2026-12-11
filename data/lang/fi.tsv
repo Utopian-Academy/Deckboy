@@ -6233,3 +6233,10 @@ How much the picture bends through the lumps, as through thick glass.	Kuinka pal
 The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	Kiilto: valkoiset heijastukset ja sateenkaarena hohtava öljyläikkä kohoumissa ja reunoissa.
 How fast the melt reforms into the live picture. At the left what has melted stays.	Kuinka nopeasti sula muotoutuu takaisin suoraksi kuvaksi. Vasemmalla sulanut jää.
 How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	Kuinka isoja pinnan möykyt ovat: hienoja väreitä vasemmalla, paksuja läiskiä oikealla.
+follows the cue	seuraa cuea
+{1} transition: {2}	{1}-siirtymä: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: sekuntien on oltava 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: odotetaan CUE, tyyli (CUT, CROSSFADE, DIPBLACK...) tai sekunnit 0-10
+the playlist's	soittolistan
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: odotetaan CUE, PLAYLIST, tyyli (CUT, CROSSFADE, DIPBLACK...) tai sekunnit 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: odotettiin PLAYLIST, tyyliä (CUT, CROSSFADE, DIPBLACK...) tai sekunteja 0-10

@@ -6223,3 +6223,11 @@ How much the picture bends through the lumps, as through thick glass.	Πόσο �
 The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	Η γυαλάδα: λευκές ανταύγειες και ιριδίζον χρώμα λαδιού στα εξογκώματα και στα χείλη.
 How fast the melt reforms into the live picture. At the left what has melted stays.	Πόσο γρήγορα το λιωμένο ξαναγίνεται η ζωντανή εικόνα. Αριστερά, ό,τι έλιωσε μένει.
 How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	Πόσο μεγάλοι είναι οι σβόλοι στην επιφάνεια: λεπτοί κυματισμοί αριστερά, χοντρές κηλίδες δεξιά.
+{1} {2} s	{1} {2} δευτ.
+follows the cue	ακολουθεί το cue
+{1} transition: {2}	Μετάβαση {1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: τα δευτερόλεπτα πρέπει να είναι 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: αναμένεται CUE, ένα στυλ (CUT, CROSSFADE, DIPBLACK...) ή δευτερόλεπτα 0-10
+the playlist's	της λίστας
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: αναμένεται CUE, PLAYLIST, ένα στυλ (CUT, CROSSFADE, DIPBLACK...) ή δευτερόλεπτα 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: αναμένεται PLAYLIST, ένα στυλ (CUT, CROSSFADE, DIPBLACK...) ή δευτερόλεπτα 0-10

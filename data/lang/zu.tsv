@@ -6198,3 +6198,10 @@ Decode, playlist {1}	Ukuchaza, uhlu {1}
 little room for recordings	isikhala esincane sokuqoshiwe
 the MIDI port is not connected	imbobo ye-MIDI ayixhunyiwe
 a recording will stop when the disk is full	ukuqopha kuzoma uma idiski igcwele
+follows the cue	ilandela i-cue
+{1} transition: {2}	ukuguqula kwe-{1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: imizuzwana kumele ibe phakathi kuka-0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: kulindelwe CUE, isitayela (CUT, CROSSFADE, DIPBLACK...) noma imizuzwana engu-0-10
+the playlist's	okohlu
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: kulindelwe CUE, PLAYLIST, isitayela (CUT, CROSSFADE, DIPBLACK...) noma imizuzwana ephakathi kuka-0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: kulindeleke UHLU, isitayela (CUT, CROSSFADE, DIPBLACK...) noma imizuzwana engu-0-10

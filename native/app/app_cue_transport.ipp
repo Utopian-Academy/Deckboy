@@ -5379,9 +5379,15 @@
   // streams, and the tail is returned; otherwise nullptr and nothing changed.
   // Any tail still fading from an earlier take ends here either way.
   MediaEngine* handOffToOutgoingTail(int deckIndex, double transitionSeconds,
-                                     TransitionStyle style) {
+                                     TransitionStyle style, double ownFloor = 0.0) {
     finishOutgoingTail(deckIndex);
-    if (!outgoingCueShouldKeepPlaying(deckIndex, transitionSeconds, style)) {
+    // The cue's transition, for the SOUND; the picture lives as long as the
+    // slowest output's own transition too.
+    const bool cueBlends = transitionSeconds > 0.0001 && style != TransitionStyle::Cut;
+    const double soundSeconds = cueBlends ? transitionSeconds : 0.02;   // a cut's sound: gone at once, no click
+    const double pictureSeconds = std::max(cueBlends ? transitionSeconds : 0.0, ownFloor);
+    if (!outgoingCueShouldKeepPlaying(deckIndex, pictureSeconds,
+                                      cueBlends ? style : TransitionStyle::Crossfade)) {
       return nullptr;
     }
     DeckRuntime* rt = runtimeForDeck(deckIndex);
@@ -5408,9 +5414,10 @@
     fresh.setExtraAudioStreams(rt->extraAudioStreams);
     fresh.setMonitorStream(rt->monitorAudioStream);
     applyAudioMonitorSelection();
-    tail.engine->beginTailFade(transitionSeconds);
-    // A little past the end of the fade, so its last chunk has played out.
-    tail.endsAtMs = SDL_GetTicks() + static_cast<Uint64>(transitionSeconds * 1000.0) + 100;
+    tail.engine->beginTailFade(soundSeconds);
+    // A little past the end of the fade (and of the picture's last use), so
+    // its last chunk has played out.
+    tail.endsAtMs = SDL_GetTicks() + static_cast<Uint64>(pictureSeconds * 1000.0) + 100;
     tail.lastFedIndex = ~std::uint64_t{0};
     return tail.engine.get();
   }
@@ -5418,6 +5425,54 @@
   // Every tick, after the deck's own engine: keep the tail decoding, hand its
   // newest picture to the transition, and end it when its time is up or the
   // deck was stopped under it.
+  // The longest transition of its own that any output showing this playlist
+  // has: how long the outgoing picture must stay (MediaEngine::setOutgoingKeepFloor).
+  double outputTransitionFloor(int deckIndex) const {
+    double floor = 0.0;
+    const int parent = laneParentDeck(deckIndex);
+    for (int o = 0; o < static_cast<int>(project_.outputs.size()); ++o) {
+      if (!outputShowsDeck(o, parent)) continue;
+      TransitionStyle style = TransitionStyle::Cut;
+      double seconds = 0.0;
+      if (!outputOwnTransition(project_.outputs[static_cast<std::size_t>(o)], deckIndex, style, seconds)) continue;
+      if (style != TransitionStyle::Cut) floor = std::max(floor, seconds);
+    }
+    return floor;
+  }
+  // An output's transition of its own (CUT, or a style and time). False for
+  // PLAYLIST'S: the take's transition, the playlist's or the cue's own when
+  // the cue has one (James 2026-12-10, "1").
+  bool outputOwnTransition(const OutputTarget& out, int /*deckIndex*/, TransitionStyle& style,
+                           double& seconds) const {
+    if (outputFollowsPlaylist(out)) return false;
+    style = parseTransitionStyleToken(out.transitionMode);
+    seconds = std::clamp(out.transitionSeconds, 0.0, 10.0);
+    return true;
+  }
+  // Every tick, before anything is taken: each engine knows its floor.
+  void syncOutputTransitionFloors() {
+    for (int d = 0; d < static_cast<int>(project_.decks.size()); ++d) {
+      if (DeckRuntime* rt = runtimeForDeck(d); rt && rt->mediaEngine) {
+        rt->mediaEngine->setOutgoingKeepFloor(outputTransitionFloor(d));
+      }
+      // A lane plays on its one output: that output's own time.
+      if (d >= static_cast<int>(deckRuntimes_.size())) continue;
+      for (auto& [key, lane] : deckRuntimes_[static_cast<std::size_t>(d)].lanes) {
+        if (!lane.rt || !lane.rt->mediaEngine) continue;
+        double floor = 0.0;
+        if (key >= 0 && key < static_cast<int>(project_.outputs.size())) {
+          TransitionStyle style = TransitionStyle::Cut;
+          double seconds = 0.0;
+          if (outputOwnTransition(project_.outputs[static_cast<std::size_t>(key)], d, style, seconds) &&
+              style != TransitionStyle::Cut) {
+            floor = seconds;
+          }
+        }
+        lane.rt->mediaEngine->setOutgoingKeepFloor(floor);
+      }
+    }
+  }
+
   void serviceOutgoingTail(int deckIndex) {
     DeckRuntime* rt = runtimeForDeck(deckIndex);
     if (!rt || !rt->outgoingTail.engine) {
@@ -5436,6 +5491,11 @@
       }
       const double left = (1.0 - deckEngine->outgoingProgress01()) * deckEngine->outgoingSeconds();
       tail.endsAtMs = std::max(tail.endsAtMs, SDL_GetTicks() + static_cast<Uint64>(left * 1000.0) + 100);
+    }
+    // An output's own, longer transition still draws the tail's picture.
+    if (deckEngine && deckEngine->outgoingKept()) {
+      const double left = deckEngine->outgoingKeepSeconds() - deckEngine->outgoingElapsed();
+      tail.endsAtMs = std::max(tail.endsAtMs, SDL_GetTicks() + static_cast<Uint64>(std::max(0.0, left) * 1000.0) + 100);
     }
     if (!deckEngine || SDL_GetTicks() >= tail.endsAtMs ||
         deckEngine->state() == TransportState::Stopped) {
@@ -5784,7 +5844,12 @@
     DecodedFrame frozenMix;
     const bool interrupted = transSecs > 0.0001 && transStyle != TransitionStyle::Cut &&
                              captureDeckMixFrame(deckIndex, frozenMix);
-    MediaEngine* outgoingTail = handOffToOutgoingTail(deckIndex, transSecs, transStyle);
+    // An output with a transition of its own needs the outgoing picture (and
+    // a playing clip to keep moving) for ITS time too, even when the cue's
+    // is a cut. The sound still follows the cue (handOffToOutgoingTail).
+    if (DeckRuntime* takeRt = runtimeForDeck(deckIndex)) takeRt->lastTakeCut = !useTransition;
+    const double ownFloor = useTransition ? outputTransitionFloor(deckIndex) : 0.0;
+    MediaEngine* outgoingTail = handOffToOutgoingTail(deckIndex, transSecs, transStyle, ownFloor);
     if (outgoingTail) {
       engine = runtimeForDeck(deckIndex)->mediaEngine.get();
     }

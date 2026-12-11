@@ -401,6 +401,35 @@
     triggerToast(deckboy::core::i18n::format("output: {1}", {outputLabel(o)}));
   }
 
+  // PLAYLIST'S: the output takes the take's transition, the playlist's or
+  // the cue's own. "cue" is the same, from a 432 build before the two met.
+  static bool outputFollowsPlaylist(const OutputTarget& out) {
+    return out.transitionMode == "playlist" || out.transitionMode == "cue" || out.transitionMode.empty();
+  }
+  // An output's own transition, in words: "Dissolve 1.0 s", "Cut" or
+  // "the playlist's".
+  std::string outputTransitionLabel(int o) const {
+    if (o < 0 || o >= static_cast<int>(project_.outputs.size())) return std::string();
+    const OutputTarget& out = project_.outputs[static_cast<std::size_t>(o)];
+    if (outputFollowsPlaylist(out)) return deckboy::core::i18n::translate("the playlist's");
+    const TransitionStyle style = parseTransitionStyleToken(out.transitionMode);
+    const std::string name = deckboy::core::i18n::translate(transitionStyleLabel(out.transitionMode));
+    if (style == TransitionStyle::Cut) return name;
+    char secs[32];
+    std::snprintf(secs, sizeof(secs), "%.1f", out.transitionSeconds);
+    return deckboy::core::i18n::format("{1} {2} s", {name, secs});
+  }
+  // mode: "playlist" or a style token; seconds < 0 keeps the time it has.
+  void setOutputTransition(int o, const std::string& mode, double seconds) {
+    if (o < 0 || o >= static_cast<int>(project_.outputs.size())) return;
+    pushUndoSnapshot(/*force=*/true);
+    OutputTarget& out = project_.outputs[static_cast<std::size_t>(o)];
+    out.transitionMode = mode;
+    if (seconds >= 0.0) out.transitionSeconds = std::clamp(seconds, 0.0, 10.0);
+    markProjectDirty();
+    triggerToast(deckboy::core::i18n::format("{1} transition: {2}", {outputLabel(o), outputTransitionLabel(o)}));
+  }
+
   void openRenamePlaylist(int d) {
     if (d < 0 || d >= static_cast<int>(project_.decks.size())) return;
     openInlineTextEditor("playlist.rename", "Rename playlist", "Playlist name (blank: the default)",

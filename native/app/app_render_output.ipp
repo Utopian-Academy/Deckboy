@@ -4591,8 +4591,8 @@
     // Until the incoming cue has a frame, currentFrame returns the outgoing
     // hold. The transition draws that hold once; blending it as both pictures
     // raises the opacity and briefly restores the wrong cue's look/geometry.
-    if (sourceRuntime->mediaEngine->outgoingSeconds() > 0.0001 &&
-        sourceFrame == sourceRuntime->mediaEngine->outgoingFrame()) return;
+    if (sourceFrame == sourceRuntime->mediaEngine->outgoingFrame() &&
+        outputTransitionView(outputIndex, sourceDeckIndex, *sourceRuntime->mediaEngine).active) return;
     DecodedFrame cachedGpuDescriptor;
     if (!sourceFrame || sourceFrame->width <= 0 || sourceFrame->height <= 0 ||
         (sourceFrame->pixels.empty() && !sourceFrame->isGpu())) {
@@ -5136,6 +5136,14 @@
   // Kind-agnostic on purpose: it takes the frame the engine held when the cue
   // changed and blends it, so a pattern crossfades into a camera into a slide
   // without any of them being special-cased.
+  // One output's transition at this instant (outputTransitionView).
+  struct OutputTransitionView {
+    TransitionStyle style = TransitionStyle::Cut;
+    double seconds = 0.0;
+    double progress = 1.0;
+    bool active = false;   // the outgoing picture is still part of this screen
+  };
+
   void renderDeckTransitionIntoOutput(int outputIndex, int sourceDeckIndex,
                                       const SDL_Rect& target, int layerSourceOutputIndex = -1) {
     OutputRuntime* outputRuntime = runtimeForOutput(outputIndex);
@@ -5161,7 +5169,8 @@
       outputIndex < static_cast<int>(project_.outputs.size()) &&
       project_.outputs[static_cast<std::size_t>(outputIndex)].hostDeckIndex == sourceDeckIndex;
     renderDeckTransition(*outputRuntime, sourceDeckIndex, target, deckGain, transitionBlend,
-                         layerWarp, ownsBars);
+                         layerWarp, ownsBars,
+                         outputTransitionView(outputIndex, sourceDeckIndex, *deckRuntime->mediaEngine));
   }
 
   // THE TRANSITION ITSELF, drawn with whichever renderer `rt` holds. The
@@ -5174,7 +5183,8 @@
   // cuePlacementFor); 0 on an output.
   void renderDeckTransition(OutputRuntime& rt, int sourceDeckIndex, const SDL_Rect& target,
                             float deckGain, SDL_BlendMode transitionBlend,
-                            const OutputLayer* layerWarp, bool ownsBars, int rasterW = 0) {
+                            const OutputLayer* layerWarp, bool ownsBars,
+                            const OutputTransitionView& view, int rasterW = 0) {
     if (!rt.outputRenderer) return;
     DeckRuntime* deckRuntime = runtimeForDeck(sourceDeckIndex);
     if (!deckRuntime || !deckRuntime->mediaEngine) return;
@@ -5187,20 +5197,20 @@
                             transitionBlend, rasterW);
     };
 
-    const double seconds = engine.outgoingSeconds();
-    if (seconds <= 0.0001) return;                  // a cut has nothing to draw
+    const double seconds = view.seconds;
+    if (seconds <= 0.0001 || view.style == TransitionStyle::Cut) return;   // a cut has nothing to draw
     const DecodedFrame* out = cpuFrameForTransition(rt, engine.outgoingFrame(),
                                                     sourceDeckIndex, "out", true);
     if (!out || out->width <= 0 || out->height <= 0) return;
     if (out->pixels.empty() && !out->isGpu() && !heldGpuLookFor(rt, sourceDeckIndex, *out)) return;
 
-    const double progress = engine.outgoingProgress01();
+    const double progress = view.progress;
     if (progress >= 1.0) {
       engine.releaseHeldFrameIfTransitionDone();
       return;
     }
 
-    const TransitionStyle style = engine.outgoingStyle();
+    const TransitionStyle style = view.style;
 
     // ── PUSH ────────────────────────────────────────────────────────────
     //
@@ -5672,6 +5682,39 @@
     runtime.transitionGpuWraps.clear();
   }
 
+  // ── WHAT ONE OUTPUT'S TRANSITION LOOKS LIKE NOW ─────────────────────────
+  //
+  // Every output is its own programme (James 2026-12-09, "Own"): the style
+  // and time are the output's own, or the take's (the playlist's, or the
+  // cue's own) when it is PLAYLIST'S, as every output saved before this is,
+  // and on the desk's own monitor (outputIndex < 0). Progress is that output's own: the time
+  // since the take over its own length, so a 2 s dissolve and a cut can run
+  // side by side from one take. The engine keeps the outgoing picture for
+  // the slowest of them (syncOutputTransitionFloors).
+  OutputTransitionView outputTransitionView(int outputIndex, int deckIndex, const MediaEngine& engine) const {
+    OutputTransitionView v;
+    const OutputTarget* out = outputIndex >= 0 && outputIndex < static_cast<int>(project_.outputs.size())
+      ? &project_.outputs[static_cast<std::size_t>(outputIndex)] : nullptr;
+    const DeckRuntime* rt = runtimeForDeck(deckIndex);
+    TransitionStyle ownStyle = TransitionStyle::Cut;
+    double ownSeconds = 0.0;
+    if (!out || !outputOwnTransition(*out, deckIndex, ownStyle, ownSeconds)) {
+      v.style = engine.outgoingStyle();
+      v.seconds = engine.outgoingSeconds();
+      v.progress = engine.outgoingProgress01();
+    } else if (rt && rt->lastTakeCut) {
+      return v;
+    } else {
+      v.style = ownStyle;
+      v.seconds = ownSeconds;
+      v.progress = (!engine.outgoingFrame() || v.seconds <= 0.0001)
+        ? 1.0 : std::clamp(engine.outgoingElapsed() / v.seconds, 0.0, 1.0);
+    }
+    v.active = engine.outgoingFrame() && v.seconds > 0.0001 && v.style != TransitionStyle::Cut &&
+               v.progress < 1.0;
+    return v;
+  }
+
   // Blit one held frame at a given alpha, through its own bridge texture so it
   // cannot disturb the live layer's.
   static bool isPushStyle(TransitionStyle s) {
@@ -5698,12 +5741,11 @@
   // during a push. Pushes draw the incoming layer once, through its ordinary
   // processed path, translated into place. Drawing it at rest as well exposed
   // a second copy and made a differently shaped cue appear to resize.
-  static SDL_Rect transitionIncomingRect(const MediaEngine& engine, const SDL_Rect& target) {
+  static SDL_Rect transitionIncomingRect(const OutputTransitionView& view, const SDL_Rect& target) {
     SDL_Rect incoming = target;
-    if (engine.outgoingSeconds() > 0.0001 && engine.outgoingFrame() &&
-        isPushStyle(engine.outgoingStyle()) && engine.outgoingProgress01() < 1.0) {
-      const TransitionStyle style = engine.outgoingStyle();
-      const SDL_Point shift = pushTransitionOffset(style, engine.outgoingProgress01(), target);
+    if (view.active && isPushStyle(view.style)) {
+      const TransitionStyle style = view.style;
+      const SDL_Point shift = pushTransitionOffset(style, view.progress, target);
       incoming.x += shift.x;
       incoming.y += shift.y;
       switch (style) {
@@ -5733,7 +5775,7 @@
   SDL_Rect previewIncomingRect(int deckIndex, const SDL_Rect& target) {
     DeckRuntime* deck = runtimeForDeck(deckIndex);
     if (!deck || !deck->mediaEngine) return target;
-    return transitionIncomingRect(*deck->mediaEngine, target);
+    return transitionIncomingRect(outputTransitionView(-1, deckIndex, *deck->mediaEngine), target);
   }
   // Called with the monitor already clipped to `target`.
   void renderPreviewTransition(int deckIndex, const SDL_Rect& target, int rasterW) {
@@ -5743,7 +5785,8 @@
       previewTransitionRuntime_->outputRenderer = controlRenderer_;
     }
     renderDeckTransition(*previewTransitionRuntime_, deckIndex, target, 1.0f,
-                         SDL_BLENDMODE_BLEND, nullptr, true, rasterW);
+                         SDL_BLENDMODE_BLEND, nullptr, true,
+                         outputTransitionView(-1, deckIndex, *runtimeForDeck(deckIndex)->mediaEngine), rasterW);
   }
   // Its textures belong to the control renderer: freed before that renderer
   // is destroyed or replaced.
@@ -5762,7 +5805,7 @@
     OutputRuntime* output = runtimeForOutput(outputIndex);
     DeckRuntime* deck = runtimeForDeck(deckIndex);
     if (!output || !output->outputRenderer || !deck || !deck->mediaEngine) return;
-    const SDL_Rect incoming = transitionIncomingRect(*deck->mediaEngine, target);
+    const SDL_Rect incoming = transitionIncomingRect(outputTransitionView(outputIndex, deckIndex, *deck->mediaEngine), target);
     SDL_Rect previousClip {};
     const bool hadClip = SDL_RenderClipEnabled(output->outputRenderer);
     if (hadClip) SDL_GetRenderClipRect(output->outputRenderer, &previousClip);

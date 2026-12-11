@@ -6197,3 +6197,10 @@ decoded on the processor, not the graphics card	decodificato sul processore, non
 How fast the melt reforms into the live picture. At the left what has melted stays.	Quanto velocemente la fusione torna all'immagine in onda. A sinistra ciò che si è fuso resta.
 {1}: making a copy first ({2} decodes only forwards). It plays forwards until the copy is ready.	{1}: prima ne crea una copia ({2} decodifica solo in avanti). Va in avanti finché la copia non è pronta.
 Forward, reverse, or bounce (there and back). Reverse and bounce play a copy Deckboy makes once; it plays forwards until the copy is ready	Avanti, inverso o ping-pong (andata e ritorno). Inverso e ping-pong riproducono una copia che Deckboy crea una volta; finché la copia non è pronta va in avanti
+follows the cue	segue il cue
+{1} transition: {2}	transizione {1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: i secondi devono essere 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: previsto CUE, uno stile (CUT, CROSSFADE, DIPBLACK...) o secondi 0-10
+the playlist's	della playlist
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: previsto CUE, PLAYLIST, uno stile (CUT, CROSSFADE, DIPBLACK...) o secondi 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: atteso SCALETTA, uno stile (CUT, CROSSFADE, DIPBLACK...) o secondi 0-10

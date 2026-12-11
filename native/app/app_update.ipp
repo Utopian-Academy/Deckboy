@@ -954,6 +954,7 @@
     // a controller staged since the last tick. Early-outs when NMOS is off.
     syncNmosNode();
 
+    syncOutputTransitionFloors();   // each output's own transition: how long the outgoing picture stays
     for (int deckIndex = 0; deckIndex < static_cast<int>(project_.decks.size()); ++deckIndex) {
       // Advance browser cue Xvfb startup state machine.
       tickBrowserStartup(deckIndex);

@@ -6130,3 +6130,10 @@ Keynote could not export this file (it may need permission to be automated: Syst
 TEXTCUE: expected NEW, BODY, ANIM, SIZE, SPEED, ALIGN, CARD, LOWERNEW, LOWER, TITLE, SUB, LOOK, BAR, ACCENT, SCALE, WIGGLE, IN, OUTMOVE or OUT	TEXTCUE: ⵉⵍⴰⵇ NEW, BODY, ANIM, SIZE, SPEED, ALIGN, CARD, LOWERNEW, LOWER, TITLE, SUB, LOOK, BAR, ACCENT, SCALE, WIGGLE, IN, OUTMOVE ⵏⵖ OUT
 Apple keeps the Keynote format secret on purpose, a malicious lock-in tactic, so only Apple's own software can read it properly. Best route: open it in Keynote on iCloud.com (free, in any browser), choose Download a Copy > PDF, and import that PDF	Apple ⵉⵜⵜⴰⵊⵊⴰ ⵜⴰⵍⵖⴰ ⵏ Keynote ⴷ ⵜⴰⵏⴼⵓⵔⵜ ⵙ ⵜⵉⵏⵉⵜ, ⵜⴰⵃⵉⵍⵜ ⵏ ⵓⵇⵇⵏ ⵉⵛⵛⵔⵏ, ⴰⴼⴰⴷ ⵖⴰⵙ ⵉⵙⵖⴰⵡⵙⵏ ⵏ Apple ⴰⵢⴷ ⵉⵣⵎⵔⵏ ⴰⴷ ⵜⵜ ⵖⵔⵏ ⵙ ⵓⵖⵓⴷ. ⴰⴱⵔⵉⴷ ⵉⴼⵓⵍⴽⵉⵏ: ⵕⵥⵎ ⵜ ⴳ Keynote ⵅⴼ iCloud.com (ⴱⵍⴰ ⴰⵜⵉⴳ, ⴳ ⴽⵓ ⴰⵙⵙⴰⵔⴰ), ⵙⵜⵉ Download a Copy > PDF, ⵜⵙⵙⵏⴽⵔⴷ PDF ⴰⴷ
 Enter playlist SMPTE FPS: 24 / 25 / 29.97 / 30	ⵙⴽⵛⵎ SMPTE FPS ⵏ ⵜⴱⴷⴰⵔⵜ: 24 / 25 / 29.97 / 30
+follows the cue	ⵜⵜⴰⴹⴼⴰⵔ cue
+{1} transition: {2}	ⴰⵎⵓⵜⵜⵉ ⵏ {1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: ⵜⵉⵙⵉⵏⵉⵏ ⵙⴳ 0 ⴰⵔ 10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ⵉⵜⵜⵓⵔⵊⴰ CUE, ⴰⵏⴰⵡ (CUT, CROSSFADE, DIPBLACK...) ⵏⵖ ⵜⵉⵙⵉⵏⵉⵏ 0-10
+the playlist's	ⵜⵉⵏ ⵜⴱⴷⴰⵔⵜ
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ⵉⵜⵜⵓⵔⵊⴰ CUE, PLAYLIST, ⵜⴰⵖⴰⵔⴰ (CUT, CROSSFADE, DIPBLACK...) ⵏⵖ ⵜⵉⵙⵉⵏⵉⵏ ⵙⴳ 0 ⴰⵔ 10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ⵉⵜⵜⵓⵔⵊⴰ ⵜⴰⴱⴷⴰⵔⵜ, ⵢⴰⵏ ⵓⵏⴰⵡ (CUT, CROSSFADE, DIPBLACK...) ⵏⵖ ⵜⵉⵙⵉⵏⵉⵏ ⵙⴳ 0 ⴰⵔ 10

@@ -6129,3 +6129,10 @@ TEXTCUE: expected NEW, BODY, ANIM, SIZE, SPEED, ALIGN, CARD, LOWERNEW, LOWER, TI
 TRACKER: expected GO, BACK, PLAY, STOP, STEP <n>, ADD, SET <step> <deck> <cue|STOP|FADE|VOLUME|OPACITY>, MUTE|SOLO <deck>, JUMP <step> <row>, SECTION <step> <name>, VIEW, LOOP or CLICKER	TRACKER: ua manaʻo ʻia GO, BACK, PLAY, STOP, STEP <n>, ADD, SET <step> <deck> <cue|STOP|FADE|VOLUME|OPACITY>, MUTE|SOLO <deck>, JUMP <step> <row>, SECTION <step> <name>, VIEW, LOOP a i ʻole CLICKER
 Apple keeps the Keynote format secret on purpose, a malicious lock-in tactic, so only Apple's own software can read it properly. Best route: open it in Keynote on iCloud.com (free, in any browser), choose Download a Copy > PDF, and import that PDF	Hūnā ʻo Apple i ke ʻano Keynote me ka manaʻo, he hana hoʻopaʻa ʻino, i hiki i ka polokalamu a Apple wale nō ke heluhelu pono. Ke ala maikaʻi loa: e wehe ma Keynote ma iCloud.com (manuahi, ma kekahi polokalamu kele), e koho iā Download a Copy > PDF, a e hoʻokomo i kēlā PDF
 Enter playlist SMPTE FPS: 24 / 25 / 29.97 / 30	Hoʻokomo i ka SMPTE FPS o ka papa helu: 24 / 25 / 29.97 / 30
+follows the cue	hahai i ka cue
+{1} transition: {2}	hoʻololi o {1}: {2}
+OUTPUT TRANSITION: seconds must be 0-10	OUTPUT TRANSITION: pono nā kekona he 0-10
+OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: e hoʻokomo i CUE, he ʻano (CUT, CROSSFADE, DIPBLACK...) a i ʻole nā kekona 0-10
+the playlist's	o ka papa helu
+OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: e hoʻokomo i CUE, PLAYLIST, he ʻano (CUT, CROSSFADE, DIPBLACK...) a i ʻole nā kekona 0-10
+OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: pono he PAPA HELU, he ʻano (CUT, CROSSFADE, DIPBLACK...) a i ʻole nā kekona 0-10
