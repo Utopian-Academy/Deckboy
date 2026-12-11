@@ -2646,3 +2646,57 @@ ckb	PLAYLIST'S
 da	PLAYLIST'S
 de	PLAYLIST'S
 el	PLAYLIST'S
+haw	Datamosh
+haw	schlieren
+kab	schlieren
+lo	Datamosh
+lo	purkinje
+lo	schlieren
+lo	OUTPUT --.-
+lo	STREAM --.-
+zgh	Datamosh
+ar	mov,mp4
+bg	mov,mp4
+ckb	mov,mp4
+da	mov,mp4
+da	Renderer
+de	mov,mp4
+de	Renderer
+el	mov,mp4
+es-CU	mov,mp4
+es	mov,mp4
+fa	mov,mp4
+fi	mov,mp4
+fr	mov,mp4
+gd	mov,mp4
+haw	mov,mp4
+hi	mov,mp4
+is	mov,mp4
+it	mov,mp4
+it	Renderer
+ja	mov,mp4
+kab	mov,mp4
+kmr	mov,mp4
+ko	mov,mp4
+lo	mov,mp4
+lum	mov,mp4
+nl	mov,mp4
+nl	Renderer
+nl	Controllers
+lt	mov,mp4
+pap-AW	mov,mp4
+pl	mov,mp4
+pl	Renderer
+pt-BR	mov,mp4
+ru	mov,mp4
+tr	mov,mp4
+uk	mov,mp4
+vi	mov,mp4
+zgh	mov,mp4
+zh-Hans	mov,mp4
+zh-Hant	mov,mp4
+zu	mov,mp4
+bg	STATUS | SHAPE <0-5> | PALETTE <0-3> | DENSITY|SPEED|WARP|CENTREX|CENTREY|GREY <0-100> | TURN|HUE <0-360> | LFO <control> <setting>
+el	STATUS | SHAPE <0-5> | PALETTE <0-3> | DENSITY|SPEED|WARP|CENTREX|CENTREY|GREY <0-100> | TURN|HUE <0-360> | LFO <control> <setting>
+fi	STATUS | SHAPE <0-5> | PALETTE <0-3> | DENSITY|SPEED|WARP|CENTREX|CENTREY|GREY <0-100> | TURN|HUE <0-360> | LFO <control> <setting>
+is	STATUS | SHAPE <0-5> | PALETTE <0-3> | DENSITY|SPEED|WARP|CENTREX|CENTREY|GREY <0-100> | TURN|HUE <0-360> | LFO <control> <setting>

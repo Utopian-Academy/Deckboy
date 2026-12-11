@@ -1075,15 +1075,9 @@ In EFFECTS, + adds one: choose DATAMOSH.	In EFFETTI, + ne aggiunge uno: scegli D
 Yes. Break it. Break it like you mean it.	S?. Rompilo. Rompilo con convinzione.
 THE WAIT	L'ATTESA
 Deckboy makes a moshable copy first: the same clip encoded without the extras that would repair the damage. A few seconds.	Deckboy prepara prima una copia adatta al datamosh: lo stesso clip codificato senza gli extra che riparerebbero il danno. Qualche secondo.
-This is the other half of a good source: a copy made FOR moshing. The Encoder tab shows it working.	Questa ? l'altra met? di una buona sorgente: una copia fatta APPOSTA per il datamosh. La scheda Codificatore mostra il lavoro in corso.
-Like waiting for the tour bus. But the tour bus is a codec.	Come aspettare il pullman del tour. Ma il pullman ? un codec.
-It is ready. TAKE it from the top and watch each cut smear into the next.	? pronto. Riparti dall'inizio con TAKE e guarda ogni taglio spalmarsi nel successivo.
-THAT is the video. That is literally what it looked like in my head.	QUELLO ? il video. Era proprio cos? nella mia testa.
 YOUR OWN CLIPS	I TUOI CLIP
 For your own: shoot or cut for it. Hard cuts, loud colour, then one big move: a pan, a zoom, someone running at the lens.	Per i tuoi: gira o monta pensando all'effetto. Tagli netti, colori accesi, poi un grande movimento: una panoramica, uno zoom, qualcuno che corre verso l'obiettivo.
-Avoid slow fades and still talking heads: no motion means nothing to drag, and a fade is already a gentle mosh.	Evita le dissolvenze lente e i volti che parlano immobili: senza movimento non c'? nulla da trascinare e una dissolvenza ? gi? un datamosh delicato.
 Thank you, Deckboy. We are calling the album 'Keyframe Not Found'.	Grazie, Deckboy. Chiameremo l'album 'Keyframe Not Found'.
-Still making the copy. Hum something. Anything.	La copia ? ancora in preparazione. Canticchia qualcosa. Qualsiasi cosa.
 The SOURCE picker: a Lower Third with a name on it, then a title card with a key-green backdrop.	Il selettore SOURCE: un Lower Third con un nome, poi un cartello con fondo verde chroma.
 Dobar den, skapi. I am Dr. Pixel. Five minutes, and you will run a show. Less, if you listen to me. Our voices change on the VOICE button, bottom left.	Dobar den, skapi. Sono la Dott.ssa Pixel. Cinque minuti e manderai avanti uno spettacolo. Meno, se mi ascolti. Le nostre voci si cambiano col pulsante VOICE, in basso a sinistra.
 EXPERIMENTAL: WORDS	SPERIMENTALE: PAROLE
@@ -3546,7 +3540,6 @@ liquid	liquido
 How fast the picture sags. At the left it barely moves.	Quanto velocemente cede l'immagine. A sinistra si muove appena.
 How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	La grandezza dei grumi sulla superficie: piccole increspature a sinistra, grossi rigonfiamenti a destra.
 How much the picture bends through the lumps, as through thick glass.	Quanto l'immagine si deforma attraverso i grumi, come attraverso un vetro spesso.
-How fast the melt reforms into the live picture. At the left what has melted stays.	Quanto velocemente il fuso torna all'immagine dal vivo. A sinistra ci? che ? fuso rimane.
 The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	La lucentezza: riflessi bianchi e colori iridescenti da velo d'olio sui grumi e sui bordi.
 Bright: bright things drip over the dark, as text and logos do. Whole picture: everything is wax, and the picture itself runs down in its own colours. Liquid: the picture turns to glossy molten plastic, sagging in lumps with rainbow highlights, and what moves leaves melting ghosts.	Chiaro: le parti chiare colano sullo scuro, come testo e loghi. Intera immagine: tutto è cera e l'immagine cola nei propri colori. Liquido: l'immagine diventa plastica fusa lucida, cede in grumi dai riflessi arcobaleno e ci? che si muove lascia fantasmi che si sciolgono.
 sideways	laterale
@@ -4532,13 +4525,11 @@ SHADER FOLDER	CARTELLA SHADER
 Pick the colour	Scegli il colore
 Switch it on or off	Attiva o disattiva
 Drag or click to type	Trascina o clicca per digitare
-not one of its choices	non ? una delle opzioni
 Shader (an ISF .fs file)	Shader (un file ISF .fs)
 Step through the choices	Scorri le opzioni
 shader: cannot read that file	shader: impossibile leggere il file
 colour channels run from 0 to 1	i canali colore vanno da 0 a 1
 SHADER LOAD <path to a .fs file>	SHADER LOAD <percorso di un file .fs>
-the value does not fit this input	il valore non ? adatto a questo ingresso
 LFO: only a float input has an oscillator	LFO: solo un ingresso float ha un oscillatore
 Pick an ISF shader file (.fs) for this cue	Scegli un file shader ISF (.fs) per questo cue
 Drag, click to type, or put it on an oscillator	Trascina, clicca per digitare o assegna un oscillatore
@@ -4555,8 +4546,6 @@ select a video file cue first	seleziona prima un cue con un file video
 could not make the reversed copy	impossibile creare la copia al contrario
 FORWARD, REVERSE, BOUNCE or STATUS	FORWARD, REVERSE, BOUNCE o STATUS
 A long clip: watch the Encoder tab.	Clip lunga: controlla la scheda Codificatore.
-{1}: making a copy first ({2} decodes only forwards). It plays forwards until the copy is ready.	{1}: prima viene creata una copia ({2} decodifica solo in avanti). La riproduzione prosegue in avanti finch? la copia non ? pronta.
-Forward, reverse, or bounce (there and back). Reverse and bounce play a copy Deckboy makes once; it plays forwards until the copy is ready	Avanti, indietro o ping-pong (andata e ritorno). Indietro e ping-pong riproducono una copia che Deckboy crea una sola volta; la riproduzione prosegue in avanti finch? la copia non ? pronta
 {1}: making a lossless copy ({2} frames stand alone), ready in seconds.	{1}: creazione di una copia senza perdita (i fotogrammi {2} sono indipendenti), pronta in pochi secondi.
 A lava lamp: warm blobs rise, merge and let go in the glass. Pick how many, and what the wax and the liquid are.	Una lampada lava: bolle calde salgono, si fondono e si separano nel vetro. Scegli quante e come sono la cera e il liquido.
 A slow, juicy plasma: sine waves laid over each other and coloured from two colours you pick.	Un plasma lento e dai colori succosi: onde sinusoidali sovrapposte, tinte con due colori a scelta.
@@ -6188,3 +6177,23 @@ How big the swirls are: fine curls at the left, the whole picture as one swirl a
 How much the flow curls into itself, like smoke: a smooth liquid at the left, billowing at the right.	Quanto il flusso si avvolge su sé stesso, come il fumo: un liquido morbido a sinistra, in volute a destra.
 a gap in the sound in the last minute	uno spazio nel suono nell'ultimo minuto
 {1} gaps in the sound in the last minute	{1} spazi nel suono nell'ultimo minuto
+not one of its choices	non è tra le sue opzioni
+the value does not fit this input	il valore non è valido per questo campo
+Disk free	Spazio libero su disco
+Followers	Follower
+no reading	nessuna lettura
+none chosen	nessuno scelto
+Remote clients	Client remoti
+{1} (asked: {2})	{1} (richiesto: {2})
+nothing to decode	niente da decodificare
+Sound, playlist {1}	Suono, scaletta {1}
+Decode, playlist {1}	Decodifica, scaletta {1}
+little room for recordings	poco spazio per le registrazioni
+the MIDI port is not connected	la porta MIDI non è connessa
+the device asked for is not connected	il dispositivo richiesto non è connesso
+the recordings folder could not be read	impossibile leggere la cartella delle registrazioni
+a recording will stop when the disk is full	la registrazione si fermerà quando il disco sarà pieno
+decoded on the processor, not the graphics card	decodificato sul processore, non sulla scheda grafica
+How fast the melt reforms into the live picture. At the left what has melted stays.	Quanto velocemente la fusione torna all'immagine in onda. A sinistra ciò che si è fuso resta.
+{1}: making a copy first ({2} decodes only forwards). It plays forwards until the copy is ready.	{1}: prima ne crea una copia ({2} decodifica solo in avanti). Va in avanti finché la copia non è pronta.
+Forward, reverse, or bounce (there and back). Reverse and bounce play a copy Deckboy makes once; it plays forwards until the copy is ready	Avanti, inverso o ping-pong (andata e ritorno). Inverso e ping-pong riproducono una copia che Deckboy crea una volta; finché la copia non è pronta va in avanti

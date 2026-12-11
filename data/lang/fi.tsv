@@ -1064,27 +1064,14 @@ Smear one shot into the next: the clip that moshes well, the effect, and the wai
 STAIRLIFT's music video, with Caroline Polkadot	STAIRLIFTin musiikkivideo, mukana CAROLINE POLKADOT
 STAIRLIFT - 'Escalator' (music video)	STAIRLIFT - 'Escalator' (musiikkivideo)
 THE VIDEO	VIDEO
-STAIRLIFT, skapi: a synth-pop duo with one music video, a budget of nine dollars and a dream. Press START.	STAIRLIFT, skapi: syntikkapopduo, jolla on yksi musiikkivideo, yhdeks?n dollarin budjetti ja unelma. Paina START.
-Datamosh breaks a video on purpose: one shot smears into the next, and the colours drag along the motion.	Datamoshaus rikkoo videon tarkoituksella: otos sotkeutuu seuraavaan ja v?rit raahautuvat liikkeen mukana.
-We wanted it to look like a memory of a dream of a ride on an escalator.	Halusimme sen n?ytt?v?n muistolta unesta, jossa matkustetaan liukuportailla.
-THE SOURCE CLIP	L?HDEKLIPPI
-A good mosh starts with a well-made source clip. Moshing a dull clip only makes a smudge.	Hyv? datamoshaus alkaa hyvin tehdyst? l?hdeklipist?. Tyls?n klipin moshaaminen tuottaa vain tahran.
 WATCH THE CUTS	KATSO LEIKKAUKSET
-Every cut starts with a KEYFRAME: a whole picture. Every frame after it is only the changes. Datamosh throws the keyframe away.	Jokainen leikkaus alkaa AVAINRUUDUSTA: kokonaisesta kuvasta. Sen j?lkeiset ruudut sis?lt?v?t vain muutokset. Datamoshaus heitt?? avainruudun pois.
 THE EFFECT	TEHOSTE
-In EFFECTS, + adds one: choose DATAMOSH.	Kohdassa TEHOSTEET + lis?? tehosteen: valitse DATAMOSHAUS.
 Yes. Break it. Break it like you mean it.	Kyll?. Riko se. Riko se tosissasi.
 THE WAIT	ODOTUS
-Deckboy makes a moshable copy first: the same clip encoded without the extras that would repair the damage. A few seconds.	Deckboy tekee ensin moshattavan kopion: sama klippi koodattuna ilman vaurion korjaavia lis?tietoja. Muutama sekunti.
-This is the other half of a good source: a copy made FOR moshing. The Encoder tab shows it working.	T?m? on hyv?n l?hteen toinen puoli: moshausta VARTEN tehty kopio. Enkooderi-v?lilehti n?ytt?? ty?n edistymisen.
 Like waiting for the tour bus. But the tour bus is a codec.	Kuin odottaisi kiertuebussia. Mutta kiertuebussi on koodekki.
 It is ready. TAKE it from the top and watch each cut smear into the next.	Valmista. Paina TAKE alusta ja katso, miten kukin otos sotkeutuu seuraavaan.
-THAT is the video. That is literally what it looked like in my head.	TUO on se video. Juuri tuolta se n?ytti p??ss?ni.
 YOUR OWN CLIPS	OMAT KLIPIT
-For your own: shoot or cut for it. Hard cuts, loud colour, then one big move: a pan, a zoom, someone running at the lens.	Omia varten: kuvaa tai leikkaa t?t? silm?ll? pit?en. Jyrk?t leikkaukset, r?ike?t v?rit, sitten yksi suuri liike: panorointi, zoomaus, joku juoksemassa kohti objektiivia.
-Avoid slow fades and still talking heads: no motion means nothing to drag, and a fade is already a gentle mosh.	V?lt? hitaita h?ivytyksi? ja paikallaan puhuvia p?it?: ilman liikett? ei ole mit??n raahattavaa, ja h?ivytys on jo itsess??n lempe? moshaus.
 Thank you, Deckboy. We are calling the album 'Keyframe Not Found'.	Kiitos, Deckboy. Albumin nimeksi tulee 'Keyframe Not Found'.
-Still making the copy. Hum something. Anything.	Kopiota tehd??n viel?. Hyr?ile jotain. Mit? tahansa.
 The SOURCE picker: a Lower Third with a name on it, then a title card with a key-green backdrop.	SOURCE-valitsin: Lower Third nimellä, sitten otsikkokortti avainvihreällä taustalla.
 Dobar den, skapi. I am Dr. Pixel. Five minutes, and you will run a show. Less, if you listen to me. Our voices change on the VOICE button, bottom left.	Dobar den, skapi. Olen tohtori Pixel. Viisi minuuttia, ja ajat showta. Vähemmän, jos kuuntelet minua. Äänemme vaihtuvat vasemman alakulman VOICE-painikkeesta.
 EXPERIMENTAL: WORDS	KOKEELLINEN: SANAT
@@ -3689,17 +3676,11 @@ shake	tärinä
 shard size	sirpalekoko
 sharpen	terävöitys
 sheen	hohde
-lumps	m?ykyt
 refraction	taitto
 reform	palauta
 gloss	kiilto
 liquid	neste
 How fast the picture sags. At the left it barely moves.	Kuinka nopeasti kuva valuu. Vasemmalla se tuskin liikkuu.
-How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	Pinnan m?ykkyjen koko: vasemmalla hienoja v?reit?, oikealla paksuja paakkuja.
-How much the picture bends through the lumps, as through thick glass.	Kuinka paljon kuva taittuu m?ykkyjen l?pi kuin paksun lasin l?pi.
-How fast the melt reforms into the live picture. At the left what has melted stays.	Kuinka nopeasti sulanut kuva palautuu el?v?ksi kuvaksi. Vasemmalla sulanut j?? paikalleen.
-The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	Kiilto: valkoiset heijastukset ja ?ljykalvon sateenkaariv?rit m?ykyiss? ja reunoilla.
-Bright: bright things drip over the dark, as text and logos do. Whole picture: everything is wax, and the picture itself runs down in its own colours. Liquid: the picture turns to glossy molten plastic, sagging in lumps with rainbow highlights, and what moves leaves melting ghosts.	Kirkkaat: kirkkaat kohteet valuvat tummien päälle, kuten teksti ja logot. Koko kuva: kaikki on vahaa ja kuva valuu omissa väreissään. Neste: kuva muuttuu kiilt?v?ksi sulaksi muoviksi ja valuu sateenkaaren v?reiss? hohtavina m?ykkyin?; liike j?tt?? sulavia haamukuvia.
 sideways	sivuttain
 size out of range	koko alueen ulkopuolella
 slit scan	rakoskannaus
@@ -4395,8 +4376,6 @@ Widens the decision into a ramp, so edges keep their shape instead of jagging.	L
 window capture fell back to screen grab — update ffmpeg for exact window capture	Ikkunakaappaus vaihtui ruutukaappaukseksi — päivitä FFmpeg tarkkaa ikkunakaappausta varten
 Words to surface in the field, separated by | . One shows at a time, moving on the hold clock.	Kentässä näkyvät sanat, erotin | . Yksi kerrallaan, vaihtuu pitoajan tahdissa.
 Zero is one noise value across all three channels, which reads as film. Higher gives each channel its own, which reads as video.	Nollassa sama kohina kaikissa kolmessa kanavassa, kuin filmi. Suuremmalla kullakin on omansa, kuin video.
-OUTPUT SPOUT: ON | OFF | TOGGLE | NAME <sender name>	OUTPUT SPOUT: ON | OFF | TOGGLE | NAME <L?HETT?J?N NIMI>
-STATUS | SHAPE <0-5> | PALETTE <0-3> | DENSITY|SPEED|WARP|CENTREX|CENTREY|GREY <0-100> | TURN|HUE <0-360> | LFO <control> <setting>	STATUS | SHAPE <0-5> | PALETTE <0-3> | DENSITY|SPEED|WARP|CENTREX|CENTREY|GREY <0-100> | TURN|HUE <0-360> | LFO <S??DIN> <ASETUS>
 AUTO	AUTOM.
 Lens	Linssi
 Prism	Prisma
@@ -4590,7 +4569,6 @@ FORWARD, REVERSE, BOUNCE or STATUS	FORWARD, REVERSE, BOUNCE tai STATUS
 A long clip: watch the Encoder tab.	Pitkä klippi: seuraa Enkooderi-välilehteä.
 {1}: making a copy first ({2} decodes only forwards). It plays forwards until the copy is ready.	{1}: luodaan ensin kopio ({2} purkaa vain eteenpäin). Toisto jatkuu eteenpäin, kunnes kopio on valmis.
 Forward, reverse, or bounce (there and back). Reverse and bounce play a copy Deckboy makes once; it plays forwards until the copy is ready	Eteenpäin, taaksepäin tai edestakaisin. Taaksepäin ja edestakaisin toistetaan Deckboyn kerran luomasta kopiosta; toisto jatkuu eteenpäin, kunnes kopio on valmis
-{1}: making a lossless copy ({2} frames stand alone), ready in seconds.	{1}: tehd??n h?vi?t?nt? kopiota ({2}-ruudut ovat itsen?isi?), valmista sekunneissa.
 A lava lamp: warm blobs rise, merge and let go in the glass. Pick how many, and what the wax and the liquid are.	Laavalamppu: lämpimät pisarat nousevat, yhdistyvät ja irtoavat lasin sisällä. Valitse määrä sekä vahan ja nesteen värit.
 A slow, juicy plasma: sine waves laid over each other and coloured from two colours you pick.	Hidas, mehukkaan värinen plasma: päällekkäisiä siniaaltoja kahdella valitsemallasi värillä.
 A striped sun sinking over a neon grid, seen on a tired television. Raise the scanlines for more tired.	Raidallinen aurinko laskee neonruudukon yllä väsyneessä televisiossa. Lisää juovia, niin televisio väsyy lisää.
@@ -6230,3 +6208,28 @@ How big the swirls are: fine curls at the left, the whole picture as one swirl a
 How much the flow curls into itself, like smoke: a smooth liquid at the left, billowing at the right.	Kuinka paljon virtaus kiertyy itseensä kuin savu: pehmeä neste vasemmalla, pöllyävä oikealla.
 a gap in the sound in the last minute	katkos äänessä viimeisen minuutin aikana
 {1} gaps in the sound in the last minute	{1} katkosta äänessä viimeisen minuutin aikana
+lumps	möykyt
+THE SOURCE CLIP	LÄHDEKLIPPI
+In EFFECTS, + adds one: choose DATAMOSH.	TEHOSTEET-kohdassa + lisää yhden: valitse DATAMOSHAUS.
+Renderer	Renderöijä
+Disk free	Vapaa levytila
+Followers	Seuraajat
+no reading	ei lukemaa
+none chosen	ei valittu
+Remote clients	Etäasiakkaat
+{1} (asked: {2})	{1} (pyydetty: {2})
+nothing to decode	ei mitään purettavaa
+Sound, playlist {1}	Ääni, soittolista {1}
+Decode, playlist {1}	Purku, soittolista {1}
+little room for recordings	vähän tilaa tallenteille
+the MIDI port is not connected	MIDI-porttiin ei yhteyttä
+the device asked for is not connected	pyydettyyn laitteeseen ei yhteyttä
+the recordings folder could not be read	tallenteiden kansiota ei voitu lukea
+a recording will stop when the disk is full	tallennus pysähtyy, kun levy on täynnä
+decoded on the processor, not the graphics card	dekoodataan suorittimella, ei grafiikkakortilla
+OUTPUT SPOUT: ON | OFF | TOGGLE | NAME <sender name>	OUTPUT SPOUT: ON | OFF | TOGGLE | NAME <lähettimen nimi>
+How much the picture bends through the lumps, as through thick glass.	Kuinka paljon kuva taipuu kohoumien läpi, kuin paksun lasin läpi.
+{1}: making a lossless copy ({2} frames stand alone), ready in seconds.	{1}: tehdään häviötöntä kopiota ({2}-ruudut ovat itsenäisiä), valmis sekunneissa.
+The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	Kiilto: valkoiset heijastukset ja sateenkaarena hohtava öljyläikkä kohoumissa ja reunoissa.
+How fast the melt reforms into the live picture. At the left what has melted stays.	Kuinka nopeasti sula muotoutuu takaisin suoraksi kuvaksi. Vasemmalla sulanut jää.
+How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	Kuinka isoja pinnan möykyt ovat: hienoja väreitä vasemmalla, paksuja läiskiä oikealla.

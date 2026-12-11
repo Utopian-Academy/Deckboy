@@ -59,6 +59,11 @@ DRAW_HELPERS = [
     # matching only 15 of the 72 catalogue keys -- the other 57 keys were
     # strings it could not see.
     "drawCard", "drawSettingsCard", "settingsRow", "drawActionBtn",
+    # i18n::format translates its template by definition, so every template
+    # is interface text; and INFO's line helper (app_info_panel.ipp). Before
+    # 2026-12-10 neither was here, and INFO -- its labels, its reasons, its
+    # "Sound, playlist {1}" -- shipped in no language but English.
+    "format", "addInfoLine",
     "drawUIDropdown", "drawUIValueControl", "drawPill", "drawPillToggle",
     "drawSettingsToggle", "drawSettingsStepper", "drawSectionFrame",
     # The cue inspector draws almost every label through these. Not counting

@@ -1066,9 +1066,7 @@ Smear one shot into the next: the clip that moshes well, the effect, and the wai
 STAIRLIFT's music video, with Caroline Polkadot	Video musical di STAIRLIFT, cu Caroline Polkadot
 STAIRLIFT - 'Escalator' (music video)	STAIRLIFT - 'Escalator' (video musical)
 THE VIDEO	E VIDEO
-STAIRLIFT, skapi: a synth-pop duo with one music video, a budget of nine dollars and a dream. Press START.	STAIRLIFT, skapi: un duo di synth-pop cu un video musical, un presupuesto di nuebe dollar y un so?o. Primi START.
 Datamosh breaks a video on purpose: one shot smears into the next, and the colours drag along the motion.	Datamosh ta kibra un video intencionalmente: un toma ta smeer den e siguiente, y e colornan ta lastra cu e movimiento.
-We wanted it to look like a memory of a dream of a ride on an escalator.	Nos kier a laga e parce un recuerdo di un so?o di un biahe riba un escalera electrico.
 THE SOURCE CLIP	E CLIP ORIGINAL
 A good mosh starts with a well-made source clip. Moshing a dull clip only makes a smudge.	Un bon mosh ta cuminsa cu un clip original bon traha. Mosh un clip laf ta duna solamente un mancha.
 WATCH THE CUTS	WAK E CORTENAN
@@ -1077,7 +1075,6 @@ THE EFFECT	E EFECTO
 In EFFECTS, + adds one: choose DATAMOSH.	Den EFECTONAN, + ta agrega un: cohe DATAMOSH.
 Yes. Break it. Break it like you mean it.	Si. Kibra e. Kibra e cu conviccion.
 THE WAIT	E WARDAMENTO
-Deckboy makes a moshable copy first: the same clip encoded without the extras that would repair the damage. A few seconds.	Deckboy ta traha un copia pa mosh prome: e mes clip codifica sin e extras cu lo drecha e da?o. Algun seconde.
 This is the other half of a good source: a copy made FOR moshing. The Encoder tab shows it working.	Esaki ta e otro mitar di un bon fuente: un copia traha PA mosh. E tab Codificado ta mustra e trabou.
 Like waiting for the tour bus. But the tour bus is a codec.	Manera warda e bus di tour. Pero e bus di tour ta un codec.
 It is ready. TAKE it from the top and watch each cut smear into the next.	E ta cla. TAKE for di principio y wak cada corte smeer den e siguiente.
@@ -3563,7 +3560,6 @@ reform	rehaci
 gloss	brio
 liquid	liquido
 How fast the picture sags. At the left it barely moves.	Con lihe e portret ta baha. Na banda robes e casi no ta move.
-How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	E tama?o di e bultonan riba e superficie: olanan fini na robes, bultonan grandi na drechi.
 How much the picture bends through the lumps, as through thick glass.	Cuanto e portret ta dobla door di e bultonan, manera door di glas diki.
 How fast the melt reforms into the live picture. At the left what has melted stays.	Con lihe e parti smelt ta bira e portret bibo atrobe. Na robes loke a smelt ta keda.
 The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	E brio: reflehonan blanco y colornan di regenboog manera un capa di azeta riba e bultonan y randnan.
@@ -3764,7 +3760,6 @@ X,Y offset in pixels	Desplazamento X,Y den pixel
 a name for this step	un nomber pa e paso aki
 a playlist that is gone	un playlist cu a wordo kita
 across the grain	cruza e grano
-add an output to scope it	agrega un salida pa midi su se?al
 an ASIO stream is already open	ya tin un stream ASIO habri
 another app is holding the pointer	un otro aplicacion ta tene e cursor
 channel count must be at least 1	e cantidad di canal mester ta por lo menos 1
@@ -3864,14 +3859,12 @@ Down, % of the height, -100 to 100 (supports + - * / and ())	Abou, % di haltura,
 Edge out (+) or in (-), % of the height, -25 to 25 (supports + - * / and ())	Rand pafo (+) of paden (-), % di haltura, -25 te 25 (ta suporta + - * / y ())
 Edge softness, % of the height, 0 to 25 (supports + - * / and ())	Suavidad di rand, % di haltura, 0 te 25 (ta suporta + - * / y ())
 FDS hardware gain range, 0-63 (supports + - * / and ())	Rango di ganashi di hardware FDS, 0-63 (ta suporta + - * / y ())
-Feature size, 0.1-8 (supports + - * / and ())	Tama?o di detalle, 0.1-8 (ta suporta + - * / y ())
 Horizontal cells, 64-960 (supports + - * / and ())	Cel horizontal, 64-960 (ta suporta + - * / y ())
 How big a blob grows, 0-1 (supports + - * / and ())	Con grandi e mancha ta crece, 0-1 (ta suporta + - * / y ())
 How hard it cuts, %, 0 to 100 (supports + - * / and ())	Con duro e ta corta, %, 0 te 100 (ta suporta + - * / y ())
 How hard the audio drives it, 0-1 (supports + - * / and ())	Con duro e audio ta dirigi esaki, 0-1 (ta suporta + - * / y ())
 How many are alive at once, 3-48 (supports + - * / and ())	Cuanto ta bibu na mes momento, 3-48 (ta suporta + - * / y ())
 How much of each frame feeds the next, 0-0.95 (supports + - * / and ())	Cuanto di cada cuadro ta alimenta e siguiente, 0-0.95 (ta suporta + - * / y ())
-How readily neighbours merge, 0 (never) to 1 (supports + - * / and ())	Con facil bisi?anan ta uni, 0 (nunca) te 1 (ta suporta + - * / y ())
 Internal resolution, 1 (chunky) to 5 (fine) (supports + - * / and ())	Resolucion interno, 1 (grandi) te 5 (fini) (ta suporta + - * / y ())
 Master oscillator rate, 0.01-8 (supports + - * / and ())	Velocidad di oscilador principal, 0.01-8 (ta suporta + - * / y ())
 Modulator as a ratio of the note, 0.05-16 (supports + - * / and ())	Modulador como proporcion di e nota, 0.05-16 (ta suporta + - * / y ())
@@ -3882,8 +3875,6 @@ Per-frame zoom of the feedback path, 0.90-1.15 (supports + - * / and ())	Zoom di
 Pitch in hertz, 20-8000 (supports + - * / and ())	Tono den hertz, 20-8000 (ta suporta + - * / y ())
 Pixel sort amount, 0-1 (supports + - * / and ())	Cantidad di ordenacion di pixel, 0-1 (ta suporta + - * / y ())
 Scale of the whole graphic, 0.5-2 (supports + - * / and ())	Escala di e grafico completo, 0.5-2 (ta suporta + - * / y ())
-Size, %, 5 to 400 (supports + - * / and ())	Tama?o, %, 5 te 400 (ta suporta + - * / y ())
-Spiral size, 0.25-4 (supports + - * / and ())	Tama?o di espiral, 0.25-4 (ta suporta + - * / y ())
 Spiral strength, 0-4 (supports + - * / and ())	Fuerza di espiral, 0-4 (ta suporta + - * / y ())
 Thickness of the glowing edge, 0-1 (supports + - * / and ())	Dikura di e rand briyante, 0-1 (ta suporta + - * / y ())
 0-127; 127 is all-call	0-127; 127 ta yama tur
@@ -3891,7 +3882,6 @@ Thickness of the glowing edge, 0-1 (supports + - * / and ())	Dikura di e rand br
 10-79 characters, or empty for none	10-79 caracter, of laga bashi pa ningun
 8 zones already: click one to remove it first	ya tin 8 zona: clic riba un pa kita prome
 8+ characters; letters and symbols are allowed	8+ caracter; letter y simbolo ta permiti
-A command line, or blank for nothing	Un li?a di comando, of bashi pa nada
 a step cannot fire the playlist it lives on	un paso no por activa e playlist caminda e ta
 a target cannot target another target	un destino no por apunta na otro destino
 an IPv4 address, or 255.255.255.255 to broadcast	un adres IPv4, of 255.255.255.255 pa broadcast
@@ -3907,7 +3897,6 @@ could not create the offscreen window Spout receive needs	no por a crea e bentan
 could not get a device context for Spout receive	no por a haya un contexto di aparato pa ricibi Spout
 driver would not create output buffers	e driver no a crea buffer di salida
 driver would not load (in use by another application?)	e driver no a carga (un otro aplicacion ta us'e?)
-driver would not report a buffer size	e driver no a indica tama?o di buffer
 driver would not report channel info	e driver no a indica informacion di canal
 fetching the speech model - captions start when it arrives	ta busca e modelo di bos - subtitulo ta cuminsa ora e yega
 four effects at most on one device: remove one first	maximo cuatro efecto riba un aparato: kita un prome
@@ -3965,28 +3954,23 @@ e.g. 12.5	p.e. 12.5
 e.g. 192.168.1.50	p.e. 192.168.1.50
 e.g. 1=255, 10-14=64	p.e. 1=255, 10-14=64
 e.g. 90 3C 7F	p.e. 90 3C 7F
-A dark line between the tiles, like grout or an LED wall.	Un li?a scur entre mosaiconan, manera voeg of un muraya LED.
 Above halfway, a hard cut in the picture resets the loop to clean.	Ariba di mitar, un corte duro den e imagen ta limpia e loop.
 Above halfway, the repeated piece plays backwards.	Ariba di mitar, e pida repiti ta toca patras.
 Darkens the boundaries where crystals meet.	Ta scurece e randnan caminda cristalnan ta topa.
 Fine sensor noise at the bottom, chunky film at the top.	Abou ruis fini di sensor, ariba grano grueso di film.
 From an even blur to a streak along the angle, like movement.	Di blur pareu pa un strepi segun e angulo, manera movecion.
-Grain size: one pixel at the left, big blocky grains at the right.	Tama?o di grano: un pixel na robes, granonan grandi cu forma di blok na drechi.
 Grows or shrinks the echo each pass. Centre holds still.	Ta haci e eco mas grandi of chikito cada biaha. Centro ta keda keto.
 How big the crystals grow before they meet.	Con grandi e cristalnan ta crece prome cu nan topa.
 How big the room is. Small is a booth, large is a hall.	Con grandi e cuarto ta. Chikito ta un cabina, grandi ta un sala.
 How big the shards are. Small is frosted glass, large is a dropped plate.	Con grandi e schernan ta. Chikito ta glas mate, grandi ta un tayor cay.
-How dark the dark lines go. All the way up is black between lines.	Con scur e li?anan scur ta bira. Na maximo ta preto entre e li?anan.
 How far each shard slides from where it belongs.	Con leu cada scherf ta schuif for di su luga.
 How far each stroke is dragged along the grain.	Con leu cada strepi ta wordo hala segun e grano.
 How far it smears: up to a few percent of the picture.	Con leu e ta smeer: te algun procent di e imagen.
 How far the bright parts pull away from the surface.	Con leu e pidanan cla ta sali for di e superficie.
-How far the sound throws each line sideways.	Con leu e zonido ta tira cada li?a na banda.
 How far the two eyes disagree. Brightness is read as nearness.	Con diferente e dos wowonan ta mira. Claridad ta interpreta como cercania.
 How fast it closes. Slow enough not to chop the ends off words.	Con lihe e ta cera. Suficiente poco poco pa no corta fin di e palabranan.
 How fast the drips run. At the left the picture only sags.	Con lihe e gotanan ta core. Na robes e imagen ta sak solamente.
 How fast the light walks around it. Zero holds it still.	Con lihe e luz ta move rond di dje. Cero ta tene keto.
-How fast the sand travels to the still lines.	Con lihe e santo ta move pa e li?anan keto.
 How gradually the key cuts in. Hard at the left.	Con gradual e key ta corta. Duro na robes.
 How hard it is driven into its own limits.	Con duro e ta wordo pusha te na su propio limitenan.
 How long a short stays closed, in VIDEO FRAMES.	Con largo e cortocircuito ta keda cera, den CUADRO DI VIDEO.
@@ -4149,11 +4133,9 @@ rectc: expected <hh:mm:ss:ff|timeofday> [df|ndf|auto]	rectc: ta spera <hh:mm:ss:
 presenter colour: expected BG|INK|ACCENT #rrggbb	presenter colour: ta spera BG|INK|ACCENT #rrggbb
 expected waveform|scope|lissajous|spectrum|level|cover	ta spera waveform|scope|lissajous|spectrum|level|cover
 TRACKER: expected GO, BACK, PLAY, STOP, STEP <n>, ADD, SET <step> <deck> <cue|STOP|FADE|VOLUME|OPACITY>, MUTE|SOLO <deck>, JUMP <step> <row>, SECTION <step> <name>, VIEW, LOOP or CLICKER	TRACKER: ta spera GO, BACK, PLAY, STOP, STEP <n>, ADD, SET <step> <deck> <cue|STOP|FADE|VOLUME|OPACITY>, MUTE|SOLO <deck>, JUMP <step> <row>, SECTION <step> <name>, VIEW, LOOP of CLICKER
-A worn or dirty head: softer, with noise that streaks along the lines.	Un cabezal gasta of sushi: mas sua, cu ruis cu ta strepi segun e li?anan.
 A slow rocking of the viewpoint, which is what makes the depth read without glasses.	Un zwaai poco poco di e punto di bista, cu ta laga mira profundidad sin bril.
 A slow sag in the supply, pulling the filter up and down like a dying battery.	Un caida poco poco di corriente, cu ta hala e filtro ariba y abou manera un bateria muriendo.
 An old deck: the picture wobbles, bends at the top of the frame and carries hum bars.	Un deck bieuw: e imagen ta tembla, dobla ariba di cuadro y tin banda di interferencia electrico.
-An old tape loses bits of its oxide: dropouts flick white and repeat the line above, and the colour fizzes.	Un tape bieuw ta perde pida di su oxido: se?al ta cay cu flash blanco y repiti e li?a ariba, y e color ta chispa.
 Copies of copies: none at the left, four at the right. Each one loses more.	Copia di copia: ningun na robes, cuatro na drechi. Cada un ta perde mas.
 How abruptly it arrives. Low is a soft cloud, high is a hard porthole.	Con bruskamente e ta aparece. Bao ta un nubia sua, halto ta un bentana rond cu rand duro.
 How bright a pixel has to be before it lifts at all, so only the highlights spike.	Con cla un pixel mester ta prome cu e lanta, pa solamente e parti mas cla forma punta.
@@ -4167,11 +4149,8 @@ How long it is allowed to run. More steps means the ripples have crossed and ref
 How long the reaction runs each frame. Short is a stain, long is an organism.	Con largo e reaccion ta core cada cuadro. Corto ta un mancha, largo ta un organismo.
 How many places drip: a few big drips at the left, many thin ones at the right.	Cuanto luga ta gotia: algun gota grandi na robes, hopi fini na drechi.
 How much of the picture glows: only the brightest at the left, nearly everything at the right.	Cuanto di e imagen ta bria: solamente e parti mas cla na robes, casi tur na drechi.
-How much of the picture shows behind the lines. None at the left: lines on black.	Cuanto di e imagen ta mustra tras di e li?anan. Ningun na robes: li?a riba preto.
 How quickly the room eats the top end. More damping is a softer, more furnished space.	Con lihe e cuarto ta absorbe e tononan halto. Mas amortiguacion ta un espacio mas sua y mas muebla.
-How readily an edge catches. Low sets the whole picture alight, high only the hardest lines.	Con facil un rand ta pega candela. Bao ta cende e imagen completo, halto solamente e li?anan mas duro.
 How wide a view is being compressed. Narrow is a punch down the middle, wide folds the whole frame into the centre.	Con hancho e bista cu ta comprimi ta. Smal ta un golpe den centro, hancho ta dobla e cuadro completo pa centro.
-Line pitch in pixels, so this reads at 4K as well as at 720.	Distancia entre li?a den pixel, pa esaki ta visibel na 4K mescos cu na 720.
 The head drifting off the track: a band of noise rolls through the picture.	E cabezal ta drif for di e track: un banda di ruis ta core door di e imagen.
 Two is a mirror, twelve is a snowflake, and they are completely different pictures.	Dos ta un spiel, diesdos ta un copo di sneeuw, y nan ta imagen completamente diferente.
 8+ characters; other machines send AUTH <passphrase> first. Empty = off	8+ caracter; otro computador mester manda AUTH <passphrase> prome. Bashi = paga
@@ -6160,3 +6139,32 @@ How big the swirls are: fine curls at the left, the whole picture as one swirl a
 How much the flow curls into itself, like smoke: a smooth liquid at the left, billowing at the right.	Con tanto e fluho ta krul den su mes, manera huma: un liquido suave na robes, ta hincha manera nubia na drechi.
 a gap in the sound in the last minute	un espacio den e zonido den e ultimo minuto
 {1} gaps in the sound in the last minute	{1} espacio den e zonido den e ultimo minuto
+add an output to scope it	agrega un output pa analis'e
+A command line, or blank for nothing	Un liña di orden, of laga bashi pa nada
+driver would not report a buffer size	e driver no a indica e tamaño di buffer
+Renderer	Motor di render
+Disk free	Espacio liber na disco
+Followers	Siguidonan
+no reading	sin lectura
+none chosen	ningun scogi
+Remote clients	Clientenan na distancia
+{1} (asked: {2})	{1} (pidi: {2})
+nothing to decode	nada pa decodifica
+Sound, playlist {1}	Zonido, playlist {1}
+Decode, playlist {1}	Decodifica, playlist {1}
+little room for recordings	poco espacio pa grabacion
+the MIDI port is not connected	e Port di MIDI no conecta
+the device asked for is not connected	e aparato pidi no conecta
+the recordings folder could not be read	no por a lesa e caha di grabacion
+a recording will stop when the disk is full	un grabacion ta stop ora e disco ta yen
+How far the sound throws each line sideways.	Con leu e zonido ta tira cada liña di banda.
+How fast the sand travels to the still lines.	Con lihe e santo ta move te na e liñanan keto.
+decoded on the processor, not the graphics card	decodifica riba e procesador, no riba e carchi grafico
+A dark line between the tiles, like grout or an LED wall.	Un liña scur entre e tegelnan, manera voeg of un muraya di LED.
+Line pitch in pixels, so this reads at 4K as well as at 720.	Distancia di liña na pixelnan, pa e lesa bon na 4K y na 720.
+How dark the dark lines go. All the way up is black between lines.	Con scur e liñanan scur ta bai. Na maximo ta preto entre liñanan.
+A worn or dirty head: softer, with noise that streaks along the lines.	Un cabes gasta of sushi: mas suave, cu ruido cu ta strepia largo di e liñanan.
+How much of the picture shows behind the lines. None at the left: lines on black.	Cuanto di e portret ta mustra tras di e liñanan. Nada na banda robes: liñanan riba preto.
+How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	Con grandi e bultonan den e superficie ta: olanan fini na banda robes, manchanan gordo na banda drechi.
+How readily an edge catches. Low sets the whole picture alight, high only the hardest lines.	Con facil un rand ta cohe candela. Abou ta pega candela na henter e portret, halto solamente na e liñanan mas duro.
+An old tape loses bits of its oxide: dropouts flick white and repeat the line above, and the colour fizzes.	Un cinta bieu ta perde pida di su oxido: e dropoutnan ta flikker blanco i ta ripiti e liña ariba, i e color ta chispa.

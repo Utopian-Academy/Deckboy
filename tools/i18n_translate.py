@@ -39,6 +39,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -69,7 +70,8 @@ KEY_NAMES = ["Enter", "Space", "Esc", "Tab", "Ctrl", "Shift", "Alt", "Cmd", "Del
 # Lines where "Enter" is the verb (type in), not the key: no rule can tell
 # "Enter media path" from "Enter takes a cue live", so they are listed.
 ENTER_AS_A_WORD = {"Enter media path or browser:/window:/camera:/syphon: source",
-                   "Enter a non-negative number of seconds"}
+                   "Enter a non-negative number of seconds",
+                   "Enter playlist SMPTE FPS: 24 / 25 / 29.97 / 30"}
 PLACEHOLDER = re.compile(r"\{(?:n|[1-9])\}|%[-0-9.]*[sdfxu]")
 
 RULES = """You translate the interface of Deckboy, a cue deck for live events (video
@@ -304,7 +306,10 @@ def ask(prompt, model):
         run = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
                              cwd=cwd, timeout=900)
     if run.returncode != 0:
-        raise RuntimeError(run.stderr.strip()[:300] or "claude -p failed")
+        # The reason is often on stdout (a usage limit, an overloaded model);
+        # stderr alone was empty and every failure read "claude -p failed".
+        why = (run.stderr.strip() or run.stdout.strip())[-300:]
+        raise RuntimeError("claude -p exit %d: %s" % (run.returncode, why or "no message"))
     return run.stdout
 
 
@@ -372,6 +377,7 @@ def main():
         return 0
 
     added_lines, kept_lines, refused = [], [], []
+    failed_calls = []   # (first string, languages) a call that failed three times
     for start in range(0, len(every), args.chunk):
         batch = every[start:start + args.chunk]
         for ls in range(0, len(langs), args.lang_chunk):
@@ -379,10 +385,17 @@ def main():
             if not group:
                 continue
             print(f"  strings {start + 1}-{start + len(batch)}, {', '.join(group)} ...", flush=True)
-            try:
-                got = translate_chunk(group, batch, args.model)
-            except Exception as e:  # one failed call must not lose the others
-                print(f"  call failed: {e}")
+            got = None
+            for attempt in range(3):   # a passing overload or rate limit: wait and ask again
+                try:
+                    got = translate_chunk(group, batch, args.model)
+                    break
+                except Exception as e:  # one failed call must not lose the others
+                    print(f"  call failed (try {attempt + 1} of 3): {e}", flush=True)
+                    if attempt < 2:
+                        time.sleep(30 * (attempt + 1))
+            if got is None:
+                failed_calls.append((start, group))
                 continue
             for code in group:
                 for i, en in enumerate(batch):
@@ -421,10 +434,16 @@ def main():
             f.write("\n".join(new) + ("\n" if new else ""))
         if args.staged and new:
             subprocess.run(["git", "add", "--", str(KEEP_FILE)], cwd=ROOT)
-    print(f"i18n_translate: added {len(added_lines)}, kept English {len(kept_lines)}, refused {len(refused)}")
+    print(f"i18n_translate: added {len(added_lines)}, kept English {len(kept_lines)}, refused {len(refused)}, "
+          f"FAILED CALLS {len(failed_calls)}")
     for code, en, why in refused[:40]:
         print(f"  refused {code}: {en!r}: {why}")
-    return 0
+    # A run that lost calls is not done, whatever it added: on 2026-12-10
+    # 45 calls failed and the run still ended "refused 0" with exit 0, leaving
+    # 1,148 lines untranslated that nobody was told about.
+    for start, group in failed_calls[:20]:
+        print(f"  not translated: strings from {start + 1}, {', '.join(group)}")
+    return 1 if failed_calls else 0
 
 
 if __name__ == "__main__":

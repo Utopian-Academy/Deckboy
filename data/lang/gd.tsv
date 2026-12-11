@@ -1058,32 +1058,15 @@ Nazdrave, skapi. Now go and fix real bugs.	Nazdrave, skapi. A-nis falbh agus cà
 Every one of those is a real Motion control. Put them on any ~ knob you like.	'S e fìor smachd Motion a th' anns gach fear dhiubh sin. Cuir iad air putan ~ sam bith a thogras tu.
 START: AGAIN	START: A-RITHIST
 START: PLAY	START: CLUICH
-Datamosh	Measgachadh d?ta
 Smear one shot into the next: the clip that moshes well, the effect, and the wait for it.	Smeur aon sealladh dhan ath fhear: a' chriomag fhreagarrach, a' bhuaidh agus am feitheamh oirre.
-STAIRLIFT's music video, with Caroline Polkadot	Bhidio-ci?il STAIRLIFT, le CAROLINE POLKADOT
-STAIRLIFT - 'Escalator' (music video)	STAIRLIFT - 'Escalator' (bhidio-ci?il)
 THE VIDEO	AM BHIDIO
-STAIRLIFT, skapi: a synth-pop duo with one music video, a budget of nine dollars and a dream. Press START.	STAIRLIFT, skapi: dithis synth-pop le aon bhidio-ci?il, buidseat naoi dolair agus aisling. Br?th T?ISICH.
-Datamosh breaks a video on purpose: one shot smears into the next, and the colours drag along the motion.	Bidh measgachadh d?ta a' milleadh bhidio a dh'aona-ghnothach: th?id aon sealladh a smeuradh dhan ath fhear, agus th?id na dathan a shlaodadh leis a' ghluasad.
 We wanted it to look like a memory of a dream of a ride on an escalator.	Bha sinn ag iarraidh coltas cuimhne air bruadar mu thuras air staidhre-ghluasadach.
-THE SOURCE CLIP	A' CHRIOMAG TH?SAIL
-A good mosh starts with a well-made source clip. Moshing a dull clip only makes a smudge.	T?isichidh deagh mheasgachadh le criomag th?sail a chaidh a dh?anamh gu math. Cha d?an criomag thur ach smal.
 WATCH THE CUTS	FAIC NA GEARRAIDHEAN
-Every cut starts with a KEYFRAME: a whole picture. Every frame after it is only the changes. Datamosh throws the keyframe away.	T?isichidh gach gearradh le FR?AM-IUCHRACH: dealbh sl?n. Chan eil anns gach fr?am ?s a dh?idh ach na h-atharrachaidhean. Tilgidh measgachadh d?ta am fr?am-iuchrach air falbh.
 THE EFFECT	A' BHUAIDH
-In EFFECTS, + adds one: choose DATAMOSH.	Ann an ?IFEACHDAN, cuiridh + fear ris: tagh MEASGACHADH D?TA.
-Yes. Break it. Break it like you mean it.	Seadh. Bris e. Bris e mar gum biodh tu dha-r?ribh.
 THE WAIT	AM FEITHEAMH
-Deckboy makes a moshable copy first: the same clip encoded without the extras that would repair the damage. A few seconds.	N? Deckboy lethbhreac freagarrach an toiseach: an aon chriomag air a c?dachadh ?s aonais nan rudan a ch?raicheadh am milleadh. Beagan dhiog.
-This is the other half of a good source: a copy made FOR moshing. The Encoder tab shows it working.	Seo an leth eile de dheagh th?s: lethbhreac air a dh?anamh AIRSON measgachadh. Seallaidh taba a' Ch?daiche an obair.
 Like waiting for the tour bus. But the tour bus is a codec.	Mar a bhith a' feitheamh ri bus na cuairte. Ach 's e codec a th' ann am bus na cuairte.
-It is ready. TAKE it from the top and watch each cut smear into the next.	Tha e deiseil. Br?th TAKE bhon toiseach agus coimhead gach sealladh ga smeuradh dhan ath fhear.
-THAT is the video. That is literally what it looked like in my head.	SIN am bhidio. Sin d?reach mar a bha e nam cheann.
 YOUR OWN CLIPS	DO CHRIOMAGAN
-For your own: shoot or cut for it. Hard cuts, loud colour, then one big move: a pan, a zoom, someone running at the lens.	Airson do chuid fh?in: film no deasaich air a shon. Gearraidhean cruaidh, dathan l?idir, an uair sin aon ghluasad m?r: panadh, s?madh, cuideigin a' ruith ris an lionsa.
 Avoid slow fades and still talking heads: no motion means nothing to drag, and a fade is already a gentle mosh.	Seachain seargadh slaodach agus cinn gun ghluasad a' bruidhinn: gun ghluasad chan eil dad ri shlaodadh, agus tha seargadh mar-th? na mheasgachadh socair.
-Thank you, Deckboy. We are calling the album 'Keyframe Not Found'.	Tapadh leat, Deckboy. Bheir sinn 'Keyframe Not Found' air a' chl?r.
-Still making the copy. Hum something. Anything.	An lethbhreac fhathast ga dh?anamh. D?an dranndan. Rud sam bith.
 The SOURCE picker: a Lower Third with a name on it, then a title card with a key-green backdrop.	An taghadair SOURCE: Lower Third le ainm air, an uairsin cairt-tiotail le cùl-raon uaine iuchrach.
 Dobar den, skapi. I am Dr. Pixel. Five minutes, and you will run a show. Less, if you listen to me. Our voices change on the VOICE button, bottom left.	Dobar den, skapi. Is mise an Dotair Pixel. Còig mionaidean, agus bidh tu a' ruith taisbeanadh. Nas lugha, ma dh'èisteas tu rium. Atharraichidh tu ar guthan leis a' phutan VOICE, shìos air an taobh chlì.
 EXPERIMENTAL: WORDS	DEUCHAINNEACH: FACLAN
@@ -3690,14 +3673,7 @@ sheen	lìomh
 lumps	cnapan
 refraction	ath-fhilleadh
 reform	ath-chruth
-gloss	de?rrsadh
 liquid	leaghan
-How fast the picture sags. At the left it barely moves.	Cho luath ?s a bhios an dealbh a? s?oladh s?os. Air an l?imh chl? cha mh?r nach gluais e.
-How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	Meud nan cnapan air an uachdar: cr?itean beaga air an l?imh chl?, cnapan m?ra air an l?imh dheis.
-How much the picture bends through the lumps, as through thick glass.	Na tha an dealbh a? l?badh tro na cnapan, mar tro ghlainne thiugh.
-How fast the melt reforms into the live picture. At the left what has melted stays.	Cho luath ?s a thilleas an leaghadh dhan dealbh bhe?. Air an l?imh chl? fuirichidh na leagh.
-The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	An de?rrsadh: solais gheala agus dathan bogha-froise mar fhilm ola air na cnapan is na h-oirean.
-Bright: bright things drip over the dark, as text and logos do. Whole picture: everything is wax, and the picture itself runs down in its own colours. Liquid: the picture turns to glossy molten plastic, sagging in lumps with rainbow highlights, and what moves leaves melting ghosts.	Soilleir: sileadh nithean soilleir thar dorchadas, mar theacsa is suaicheantasan. An dealbh gu lèir: tha a h-uile rud na chèir is a’ sileadh na dhathan fhèin. Leaghan: tionndaidhidh an dealbh gu plastaig leaghte gleansach, a? s?oladh na chnapan le de?rrsadh bogha-froise; f?gaidh na ghluaiseas taibhsean a? leaghadh.
 sideways	gu taobh
 size out of range	meud taobh a-muigh raoin
 slit scan	sganadh sgoltaidh
@@ -4394,7 +4370,6 @@ Widens the decision into a ramp, so edges keep their shape instead of jagging.	L
 window capture fell back to screen grab — update ffmpeg for exact window capture	Thill glacadh uinneige gu glacadh sgrìn — ùraich FFmpeg airson glacadh uinneige ceart
 Words to surface in the field, separated by | . One shows at a time, moving on the hold clock.	Faclan ri nochdadh san raon, sgaraichte le | . Aon aig an aon àm, ag atharrachadh air gleoc a’ chumail
 Zero is one noise value across all three channels, which reads as film. Higher gives each channel its own, which reads as video.	Aig neoni tha aon luach fuaim anns na trì seanailean, mar fhilm. Nas àirde tha a luach fhèin aig gach seanail, mar bhidio
-OUTPUT SPOUT: ON | OFF | TOGGLE | NAME <sender name>	OUTPUT SPOUT: ON | OFF | TOGGLE | NAME <AINM AN T-SE?LADAIR>
 STATUS | SHAPE <0-5> | PALETTE <0-3> | DENSITY|SPEED|WARP|CENTREX|CENTREY|GREY <0-100> | TURN|HUE <0-360> | LFO <control> <setting>	STATUS | SHAPE <0-5> | PALETTE <0-3> | DENSITY|SPEED|WARP|CENTREX|CENTREY|GREY <0-100> | TURN|HUE <0-360> | LFO <SMACHD> <ROGHAINN>
 Lens	Lionsa
 Prism	Prìosam
@@ -4588,7 +4563,6 @@ FORWARD, REVERSE, BOUNCE or STATUS	FORWARD, REVERSE, BOUNCE no STATUS
 A long clip: watch the Encoder tab.	Criomag fhada: cùm sùil air taba Còdaiche.
 {1}: making a copy first ({2} decodes only forwards). It plays forwards until the copy is ready.	{1}: a’ dèanamh lethbhreac an toiseach (cha dì-chòdaich {2} ach air adhart). Cluichidh e air adhart gus am bi an lethbhreac deiseil.
 Forward, reverse, or bounce (there and back). Reverse and bounce play a copy Deckboy makes once; it plays forwards until the copy is ready	Air adhart, air ais, no a-null ’s a-nall. Cluichidh air ais agus ping-pong lethbhreac a nì Deckboy aon turas; cluichidh e air adhart gus am bi an lethbhreac deiseil
-{1}: making a lossless copy ({2} frames stand alone), ready in seconds.	{1}: a' d?anamh lethbhreac gun chall (tha fr?amaichean {2} neo-eisimeileach), deiseil ann am beagan dhiog.
 A lava lamp: warm blobs rise, merge and let go in the glass. Pick how many, and what the wax and the liquid are.	Lampa làbha: bidh boinneagan blàtha ag èirigh, a' tighinn còmhla is a' dealachadh sa ghlainne. Tagh an àireamh agus coltas na cèire is an leaghaidh.
 A slow, juicy plasma: sine waves laid over each other and coloured from two colours you pick.	Plasma slaodach le dathan sùghmhor: tonnan sìne air muin a chèile, le dà dhath a thaghas tu.
 A striped sun sinking over a neon grid, seen on a tired television. Raise the scanlines for more tired.	Grian stiallach a' dol fodha os cionn cliath neon air telebhisean sgìth. Meudaich na loidhnichean sganaidh airson barrachd sgìths.
@@ -4843,7 +4817,6 @@ The gap under it, as a share of the frame	Am beàrn fodha, mar chuibhreann dhen 
 
 FOLLOWING	A? LEANTAINN
 LOST	CEANGAL AIR CHALL
-MISSING CUE	CUE A DH?TH
 Flat	Còmhnard
 MUTE	MÙCH
 pace	astar
@@ -6227,3 +6200,32 @@ How big the swirls are: fine curls at the left, the whole picture as one swirl a
 How much the flow curls into itself, like smoke: a smooth liquid at the left, billowing at the right.	Dè cho mòr ’s a lùbas an sruth a-steach air fhèin, mar cheò: leaghan rèidh air a’ chlì, a’ bòcadh air an taobh deas.
 a gap in the sound in the last minute	beàrn san fhuaim sa mhionaid mu dheireadh
 {1} gaps in the sound in the last minute	{1} beàrnan san fhuaim sa mhionaid mu dheireadh
+gloss	lainnir
+MISSING CUE	CUE A DHÌTH
+THE SOURCE CLIP	CRIOMAG AN TÙIS
+STAIRLIFT - 'Escalator' (music video)	STAIRLIFT - 'Escalator' (bhidio ciùil)
+In EFFECTS, + adds one: choose DATAMOSH.	Ann an ÈIFEACHDAN, cuiridh + fear ris: tagh TRUAILLEADH TEANNAIDH.
+Yes. Break it. Break it like you mean it.	Seadh. Bris e. Bris e dha-rìribh.
+Renderer	Reandaraiche
+Disk free	Àite saor air an diosga
+Followers	Luchd-leantainn
+no reading	gun leughadh
+none chosen	cha deach gin a thaghadh
+Remote clients	Cliantan cèin
+{1} (asked: {2})	{1} (dh’iarradh: {2})
+nothing to decode	dad ri dhì-chòdachadh
+Sound, playlist {1}	Fuaim, liosta {1}
+Decode, playlist {1}	Dì-chòdachadh, liosta {1}
+little room for recordings	glè bheag a dh’àite airson clàraidhean
+the MIDI port is not connected	am port MIDI gun cheangal
+the device asked for is not connected	an t-uidheam a chaidh iarraidh gun cheangal
+the recordings folder could not be read	cha b’ urrainn dhuinn pasgan nan clàraidhean a leughadh
+a recording will stop when the disk is full	stadaidh clàradh nuair a bhios an diosga làn
+decoded on the processor, not the graphics card	air a dhì-chòdachadh air a' phròiseasar, chan ann air a' chairt grafaigs
+OUTPUT SPOUT: ON | OFF | TOGGLE | NAME <sender name>	OUTPUT SPOUT: ON | OFF | TOGGLE | NAME <ainm a' chuiriche>
+How fast the picture sags. At the left it barely moves.	Dè cho luath 's a thuiteas an dealbh. Air an taobh chlì, cha mhòr gun gluais e.
+How much the picture bends through the lumps, as through thick glass.	Dè cho mòr 's a lùbas an dealbh tro na cnapan, mar tro ghlainne thiugh.
+{1}: making a lossless copy ({2} frames stand alone), ready in seconds.	{1}: a' dèanamh lethbhreac gun chall (seasaidh frèamaichean {2} leotha fhèin), deiseil ann an diogan.
+The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	An lìomh: soillseachaidhean geala is dath bogha-froise ola air na cnapan is na h-oirean.
+How fast the melt reforms into the live picture. At the left what has melted stays.	Dè cho luath 's a dh'ath-chruthaicheas an leaghadh an dealbh beò. Air an taobh chlì, fanaidh na leagh.
+How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	Dè cho mòr 's a tha na cnapan san uachdar: luainean mìn air an taobh chlì, cnapan reamhar air an taobh deas.

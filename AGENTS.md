@@ -61,11 +61,38 @@ full languages complete:
 - **Build a sentence with `i18n::format`, not `+`.** `format("New media joins {1}
   by itself", {name})` translates the template, then puts the name in.
   `"New media joins " + name + " by itself"` can never be translated.
+- **The gate sees only what it is told is drawn.** `tools/audit_i18n.py`
+  reads literals inside the calls listed in `DRAW_HELPERS`. A new helper that
+  carries text to the screen goes on that list (INFO's `addInfoLine`, and every
+  `format(...)` template, were missing until 2026-12-10, and INFO shipped in
+  English in every language).
+- **A catalogue is UTF-8, end to end.** On 2026-11-14/15 several runs wrote
+  2,604 lines with letters turned into `?` ("VORW?RTS"); they shipped in
+  0.99.428-431. Never pipe catalogue text through a console code page.
+  `i18n_translate.py` now exits 1 and lists "FAILED CALLS" when a call fails
+  (a usage limit, an overload): a run that says so is not done.
 - **Labels and numbers need no code.** When a string has no line of its own,
   `translate()` takes it apart: `Deck 2` looks up `Deck {n}`, `Bitrate: 6000
   kbps` translates `Bitrate`, columns split on two spaces, and `Name (qualifier)`
   is looked up half by half. `tools/i18n_pieces.py` lists the pieces a run's
   misses (`DECKBOY_I18N_MISSES=<file>`) still need. CTest `i18n` tests the rules.
+
+## Checks (lessons of 2026-12-10)
+
+- **An odd reading is a lead, not noise.** Find the mechanism before you
+  loosen a check: that day a playhead "stepping back", a meter reading -120
+  and a window found minimised each led to a real fault or a real explanation.
+- **Desk settings are not in the show** since the desk/show split: they live in
+  `desk-settings.deckboy` in the state folder. A check that looks for a desk
+  setting in the show file is stale.
+- **Use tracked fixtures.** A check that read `data/default.deckboy` passed
+  here and died on CI, where no such file exists.
+- **A timing gate needs its baseline before AND after** what it measures, or
+  a runner that slows over the minute is charged to the feature.
+- **Put a CI step on every check you rely on.** Two checks not in CI had
+  quietly gone stale.
+- **Brace every `if`** you add a line to: a line slipped between an unbraced
+  `if` and its statement once let a muted playlist reach the speakers.
 
 **The README and the site describe RELEASED versions only.** `README.md` and
 `docs/` are the public pages (GitHub's front page and Pages): pushing them to

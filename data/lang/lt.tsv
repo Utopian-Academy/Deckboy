@@ -5310,3 +5310,8 @@ nothing to decode	nėra ką dekoduoti
 the device asked for is not connected	prašomas įrenginys neprijungtas
 the recordings folder could not be read	nepavyko perskaityti įrašų aplanko
 decoded on the processor, not the graphics card	dekoduota procesoriumi, ne grafikos kortele
+Sound, playlist {1}	Garsas, grojaraštis {1}
+Decode, playlist {1}	Dekodavimas, grojaraštis {1}
+little room for recordings	mažai vietos įrašams
+the MIDI port is not connected	MIDI prievadas neprijungtas
+a recording will stop when the disk is full	įrašymas sustos, kai diskas bus pilnas

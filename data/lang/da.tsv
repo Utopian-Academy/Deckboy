@@ -1055,29 +1055,16 @@ Every one of those is a real Motion control. Put them on any ~ knob you like.	Hv
 START: AGAIN	START: IGEN
 START: PLAY	START: SPIL
 Datamosh	Datamosh-effekt
-Smear one shot into the next: the clip that moshes well, the effect, and the wait for it.	Sm?r ?t klip ind i det n?ste: det egnede klip, effekten og ventetiden.
 STAIRLIFT's music video, with Caroline Polkadot	STAIRLIFTs musikvideo med CAROLINE POLKADOT
 STAIRLIFT - 'Escalator' (music video)	STAIRLIFT - 'Escalator' (musikvideo)
 THE VIDEO	VIDEOEN
-STAIRLIFT, skapi: a synth-pop duo with one music video, a budget of nine dollars and a dream. Press START.	STAIRLIFT, skapi: en synthpopduo med ?n musikvideo, et budget p? ni dollars og en dr?m. Tryk p? START.
-Datamosh breaks a video on purpose: one shot smears into the next, and the colours drag along the motion.	Datamosh ?del?gger en video med vilje: ?t klip sm?res ind i det n?ste, og farverne tr?kkes med bev?gelsen.
-We wanted it to look like a memory of a dream of a ride on an escalator.	Vi ville have det til at ligne et minde om en dr?m om en tur p? en rulletrappe.
 THE SOURCE CLIP	KILDEKLIPPET
 A good mosh starts with a well-made source clip. Moshing a dull clip only makes a smudge.	En god mosh begynder med et godt lavet kildeklip. At moshe et kedeligt klip giver kun en plamage.
 WATCH THE CUTS	HOLD ?JE MED KLIPPENE
-Every cut starts with a KEYFRAME: a whole picture. Every frame after it is only the changes. Datamosh throws the keyframe away.	Hvert klip begynder med et N?GLEBILLEDE: et helt billede. Hvert billede derefter indeholder kun ?ndringerne. Datamosh smider n?glebilledet v?k.
 THE EFFECT	EFFEKTEN
-In EFFECTS, + adds one: choose DATAMOSH.	I EFFEKTER tilf?jer + en effekt: v?lg DATAMOSH.
-Yes. Break it. Break it like you mean it.	Ja. ?del?g den. ?del?g den, som om du mener det.
 THE WAIT	VENTETIDEN
-Deckboy makes a moshable copy first: the same clip encoded without the extras that would repair the damage. A few seconds.	Deckboy laver f?rst en kopi, der kan moshes: samme klip kodet uden de ekstra ting, der ville reparere skaden. Et par sekunder.
 This is the other half of a good source: a copy made FOR moshing. The Encoder tab shows it working.	Det er den anden halvdel af en god kilde: en kopi lavet TIL moshing. Fanen Koder viser arbejdet.
-Like waiting for the tour bus. But the tour bus is a codec.	Som at vente p? turn?bussen. Men turn?bussen er et codec.
-It is ready. TAKE it from the top and watch each cut smear into the next.	Den er klar. Start forfra med TAKE, og se hvert klip sm?re sig ind i det n?ste.
-THAT is the video. That is literally what it looked like in my head.	D?T er videoen. Det var bogstaveligt talt s?dan, den s? ud i mit hoved.
 YOUR OWN CLIPS	DINE EGNE KLIP
-For your own: shoot or cut for it. Hard cuts, loud colour, then one big move: a pan, a zoom, someone running at the lens.	Til dine egne: optag eller klip efter det. H?rde klip, st?rke farver, s? ?n stor bev?gelse: en panorering, en zoom, nogen der l?ber mod linsen.
-Avoid slow fades and still talking heads: no motion means nothing to drag, and a fade is already a gentle mosh.	Undg? langsomme overtoninger og stillest?ende talende hoveder: uden bev?gelse er der intet at tr?kke med, og en overtoning er allerede en blid mosh.
 Thank you, Deckboy. We are calling the album 'Keyframe Not Found'.	Tak, Deckboy. Vi kalder albummet 'Keyframe Not Found'.
 Still making the copy. Hum something. Anything.	Kopien bliver stadig lavet. Nyn noget. Hvad som helst.
 The SOURCE picker: a Lower Third with a name on it, then a title card with a key-green backdrop.	SOURCE-vælgeren: en Lower Third med et navn, så et titelkort med en keygrøn baggrund.
@@ -3568,12 +3555,6 @@ refraction	brydning
 reform	gendan
 gloss	glans
 liquid	flydende
-How fast the picture sags. At the left it barely moves.	Hvor hurtigt billedet synker sammen. Til venstre bev?ger det sig n?sten ikke.
-How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	Hvor store klumperne i overfladen er: fine krusninger til venstre, tykke buler til h?jre.
-How much the picture bends through the lumps, as through thick glass.	Hvor meget billedet b?jes gennem klumperne, som gennem tykt glas.
-How fast the melt reforms into the live picture. At the left what has melted stays.	Hvor hurtigt det smeltede gendannes som livebilledet. Til venstre bliver det smeltede st?ende.
-The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	Glansen: hvide h?jlys og regnbuefarver som en oliefilm p? klumper og kanter.
-Bright: bright things drip over the dark, as text and logos do. Whole picture: everything is wax, and the picture itself runs down in its own colours. Liquid: the picture turns to glossy molten plastic, sagging in lumps with rainbow highlights, and what moves leaves melting ghosts.	Lyst: lyse ting drypper over mørke, som tekst og logoer. Hele billedet: alt er voks, og billedet løber ned i sine egne farver. Flydende: billedet bliver til blank smeltet plast, der synker i klumper med regnbueglans, og det, der bev?ger sig, efterlader smeltende sp?gelsesbilleder.
 sideways	sidelæns
 slit scan	spalteskanning
 slit width	spaltebredde
@@ -4517,24 +4498,13 @@ there is no picture in that range	der er intet billede i det interval
 the source made no picture	kilden producerede intet billede
 a render is already running	en rendering kører allerede
 frame {1} of {2} \xC2\xB7 {3} frames/s	billede {1} af {2} \xC2\xB7 {3} billeder/s
-LOAD .FS	INDL?S .FS
-not loaded	ikke indl?st
 SHADER FOLDER	SHADERMAPPE
-Pick the colour	V?lg farven
 Switch it on or off	Sl? til eller fra
-Drag or click to type	Tr?k eller klik for at skrive
 not one of its choices	ikke en af valgmulighederne
 Shader (an ISF .fs file)	Shader (en ISF .fs-fil)
 Step through the choices	G? gennem valgmulighederne
-shader: cannot read that file	shader: kan ikke l?se filen
-colour channels run from 0 to 1	farvekanaler g?r fra 0 til 1
 SHADER LOAD <path to a .fs file>	SHADER LOAD <sti til en .fs-fil>
-the value does not fit this input	v?rdien passer ikke til denne indgang
 LFO: only a float input has an oscillator	LFO: kun en float-indgang har en oscillator
-Pick an ISF shader file (.fs) for this cue	V?lg en ISF-shaderfil (.fs) til denne cue
-Drag, click to type, or put it on an oscillator	Tr?k, klik for at skrive, eller tilknyt en oscillator
-select a shader cue first (SHADER LOAD <path> makes one)	v?lg f?rst en shader-cue (SHADER LOAD <path> opretter en)
-Open this file in your editor; save it and the picture follows	?bn filen i din editor; n?r du gemmer, opdateres billedet
 Open the folder where your own shaders live; they appear in SOURCE	?bn mappen med dine egne shadere; de vises i SOURCE
 BOUNCE	PENDUL
 FORWARD	FREMAD
@@ -4542,13 +4512,8 @@ FORWARD	FREMAD
 {1}: queued	{1}: i k?
 {1}: not made	{1}: ikke lavet
 {1}: making {2}%	{1}: opretter {2}%
-select a video file cue first	v?lg f?rst en cue med en videofil
-could not make the reversed copy	kunne ikke oprette den bagl?ns kopi
 FORWARD, REVERSE, BOUNCE or STATUS	FORWARD, REVERSE, BOUNCE eller STATUS
 A long clip: watch the Encoder tab.	Langt klip: hold ?je med fanen Koder.
-{1}: making a copy first ({2} decodes only forwards). It plays forwards until the copy is ready.	{1}: opretter f?rst en kopi ({2} afkoder kun fremad). Klippet afspilles fremad, indtil kopien er klar.
-Forward, reverse, or bounce (there and back). Reverse and bounce play a copy Deckboy makes once; it plays forwards until the copy is ready	Fremad, bagl?ns eller pendul (frem og tilbage). Bagl?ns og pendul afspiller en kopi, som Deckboy opretter ?n gang; klippet afspilles fremad, indtil kopien er klar
-{1}: making a lossless copy ({2} frames stand alone), ready in seconds.	{1}: laver en tabsfri kopi ({2}-billeder er selvst?ndige), klar om f? sekunder.
 A lava lamp: warm blobs rise, merge and let go in the glass. Pick how many, and what the wax and the liquid are.	En lavalampe: varme klumper stiger, smelter sammen og slipper i glasset. Vælg hvor mange, og hvordan voksen og væsken ser ud.
 A slow, juicy plasma: sine waves laid over each other and coloured from two colours you pick.	Et langsomt, saftigt plasma: sinusbølger lagt oven på hinanden og farvet med to farver, du vælger.
 A striped sun sinking over a neon grid, seen on a tired television. Raise the scanlines for more tired.	En stribet sol synker over et neongitter på et træt fjernsyn. Skru op for skannelinjerne for mere træthed.
@@ -4798,7 +4763,6 @@ How many bands: 50% is the design, higher beats harder against the pixels	Hvor m
 Turns the rim's colours round the wheel -- green, yellow, pink, violet, blue	Drejer kantens farver rundt i farvehjulet -- grøn, gul, pink, violet, blå
 The gap under it, as a share of the frame	Mellemrummet nedenunder som andel af billedet
 
-FOLLOWING	F?LGER
 LOST	FORBINDELSE TABT
 MISSING CUE	MANGLENDE CUE
 Flat	Flad
@@ -6168,3 +6132,41 @@ How big the swirls are: fine curls at the left, the whole picture as one swirl a
 How much the flow curls into itself, like smoke: a smooth liquid at the left, billowing at the right.	Hvor meget strømningen krøller ind i sig selv, som røg: en blød, flydende masse til venstre, bølgende til højre.
 a gap in the sound in the last minute	et mellemrum i lyden i det sidste minut
 {1} gaps in the sound in the last minute	{1} mellemrum i lyden i det sidste minut
+LOAD .FS	INDLÆS .FS
+FOLLOWING	FØLGER
+not loaded	ikke indlæst
+Pick the colour	Vælg farven
+Drag or click to type	Træk eller klik for at skrive
+select a video file cue first	vælg først en videofil-cue
+shader: cannot read that file	shader: kan ikke læse filen
+colour channels run from 0 to 1	farvekanaler går fra 0 til 1
+could not make the reversed copy	kunne ikke lave den omvendte kopi
+the value does not fit this input	værdien passer ikke til denne indgang
+In EFFECTS, + adds one: choose DATAMOSH.	I EFFEKTER tilføjer + én: vælg DATAMOSH-EFFEKT.
+Yes. Break it. Break it like you mean it.	Ja. Ødelæg den. Ødelæg den, som om du mener det.
+Pick an ISF shader file (.fs) for this cue	Vælg en ISF-shaderfil (.fs) til denne cue
+Disk free	Ledig diskplads
+Followers	Følgere
+no reading	ingen måling
+none chosen	ingen valgt
+Remote clients	Fjernstyringsklienter
+{1} (asked: {2})	{1} (ønsket: {2})
+nothing to decode	intet at afkode
+Sound, playlist {1}	Lyd, playliste {1}
+Decode, playlist {1}	Afkodning, playliste {1}
+little room for recordings	lidt plads til optagelser
+the MIDI port is not connected	MIDI-porten er ikke tilsluttet
+the device asked for is not connected	den ønskede enhed er ikke tilsluttet
+the recordings folder could not be read	mappen med optagelser kunne ikke læses
+a recording will stop when the disk is full	en optagelse stopper, når disken er fuld
+decoded on the processor, not the graphics card	afkodet på processoren, ikke på grafikkortet
+How fast the picture sags. At the left it barely moves.	Hvor hurtigt billedet synker. Til venstre bevæger det sig knap.
+select a shader cue first (SHADER LOAD <path> makes one)	vælg først en shader-cue (SHADER LOAD <path> laver en)
+Open this file in your editor; save it and the picture follows	Åbn denne fil i din editor; gem den, og billedet følger med
+How much the picture bends through the lumps, as through thick glass.	Hvor meget billedet bøjes gennem klumperne, som gennem tykt glas.
+{1}: making a lossless copy ({2} frames stand alone), ready in seconds.	{1}: laver en tabsfri kopi ({2}-billeder står alene), klar på sekunder.
+The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	Glansen: hvide højlys og regnbuefarvet oliefilm på klumperne og kanterne.
+How fast the melt reforms into the live picture. At the left what has melted stays.	Hvor hurtigt det smeltede gendannes til det direkte billede. Til venstre bliver det smeltede.
+How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	Hvor store klumperne i overfladen er: fine krusninger til venstre, fede klumper til højre.
+{1}: making a copy first ({2} decodes only forwards). It plays forwards until the copy is ready.	{1}: laver først en kopi ({2} afkoder kun fremad). Den spiller fremad, til kopien er klar.
+Forward, reverse, or bounce (there and back). Reverse and bounce play a copy Deckboy makes once; it plays forwards until the copy is ready	Fremad, omvendt eller pendul (frem og tilbage). Omvendt og pendul afspiller en kopi, som Deckboy laver én gang; den spiller fremad, til kopien er klar

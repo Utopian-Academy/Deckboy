@@ -1062,7 +1062,6 @@ Smear one shot into the next: the clip that moshes well, the effect, and the wai
 STAIRLIFT's music video, with Caroline Polkadot	De videoclip van STAIRLIFT, met CAROLINE POLKADOT
 STAIRLIFT - 'Escalator' (music video)	STAIRLIFT - 'Escalator' (videoclip)
 THE VIDEO	DE VIDEO
-STAIRLIFT, skapi: a synth-pop duo with one music video, a budget of nine dollars and a dream. Press START.	STAIRLIFT, skapi: een synthpopduo met ??n videoclip, een budget van negen dollar en een droom. Druk op START.
 Datamosh breaks a video on purpose: one shot smears into the next, and the colours drag along the motion.	Datamosh maakt een video expres kapot: het ene shot smeert uit in het volgende en de kleuren worden met de beweging meegesleept.
 We wanted it to look like a memory of a dream of a ride on an escalator.	We wilden dat het leek op een herinnering aan een droom over een ritje op een roltrap.
 THE SOURCE CLIP	DE BRONCLIP
@@ -1070,7 +1069,6 @@ A good mosh starts with a well-made source clip. Moshing a dull clip only makes 
 WATCH THE CUTS	LET OP DE KNIPPEN
 Every cut starts with a KEYFRAME: a whole picture. Every frame after it is only the changes. Datamosh throws the keyframe away.	Elke knip begint met een SLEUTELBEELD: een volledig beeld. Elk volgend beeld bevat alleen de veranderingen. Datamosh gooit het sleutelbeeld weg.
 THE EFFECT	HET EFFECT
-In EFFECTS, + adds one: choose DATAMOSH.	In EFFECTEN voeg je er met + ??n toe: kies DATAMOSH.
 Yes. Break it. Break it like you mean it.	Ja. Maak het kapot. Maak het kapot met overtuiging.
 THE WAIT	HET WACHTEN
 Deckboy makes a moshable copy first: the same clip encoded without the extras that would repair the damage. A few seconds.	Deckboy maakt eerst een kopie die je kunt moshen: dezelfde clip, gecodeerd zonder de extra's die de schade zouden herstellen. Een paar seconden.
@@ -1079,7 +1077,6 @@ Like waiting for the tour bus. But the tour bus is a codec.	Zoals wachten op de 
 It is ready. TAKE it from the top and watch each cut smear into the next.	Hij is klaar. Begin met TAKE weer vooraan en zie hoe elke knip in de volgende uitsmeert.
 THAT is the video. That is literally what it looked like in my head.	DAT is de video. Zo zag hij er letterlijk uit in mijn hoofd.
 YOUR OWN CLIPS	JE EIGEN CLIPS
-For your own: shoot or cut for it. Hard cuts, loud colour, then one big move: a pan, a zoom, someone running at the lens.	Voor je eigen clips: film of monteer ervoor. Harde knippen, felle kleuren, dan ??n grote beweging: een pan, een zoom, iemand die op de lens af rent.
 Avoid slow fades and still talking heads: no motion means nothing to drag, and a fade is already a gentle mosh.	Vermijd trage overvloeiers en stilstaande pratende hoofden: zonder beweging valt er niets mee te slepen en een overvloeier is al een zachte mosh.
 Thank you, Deckboy. We are calling the album 'Keyframe Not Found'.	Bedankt, Deckboy. We noemen het album 'Keyframe Not Found'.
 Still making the copy. Hum something. Anything.	De kopie wordt nog gemaakt. Neurie iets. Wat dan ook.
@@ -6113,3 +6110,19 @@ How big the swirls are: fine curls at the left, the whole picture as one swirl a
 How much the flow curls into itself, like smoke: a smooth liquid at the left, billowing at the right.	Hoe sterk de stroming in zichzelf krult, als rook: zacht en vloeibaar links, kolkend rechts.
 a gap in the sound in the last minute	een tussenruimte in het geluid in de laatste minuut
 {1} gaps in the sound in the last minute	{1} tussenruimtes in het geluid in de laatste minuut
+In EFFECTS, + adds one: choose DATAMOSH.	In EFFECTEN voegt + er een toe: kies DATAMOSH-EFFECT.
+Disk free	Vrije schijfruimte
+Followers	Volgers
+no reading	geen meting
+none chosen	niets gekozen
+Remote clients	Clients op afstand
+{1} (asked: {2})	{1} (gevraagd: {2})
+nothing to decode	niets te decoderen
+Sound, playlist {1}	Geluid, afspeellijst {1}
+Decode, playlist {1}	Decoderen, afspeellijst {1}
+little room for recordings	weinig ruimte voor opnamen
+the MIDI port is not connected	de MIDI-poort is niet verbonden
+the device asked for is not connected	het gevraagde apparaat is niet verbonden
+the recordings folder could not be read	de map met opnamen kon niet worden gelezen
+a recording will stop when the disk is full	een opname stopt als de schijf vol is
+decoded on the processor, not the graphics card	gedecodeerd op de processor, niet op de grafische kaart

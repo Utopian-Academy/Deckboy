@@ -16,32 +16,11 @@
 # it there: TAKE, PROGRAM, NDI, SRT, OSC.
 # What the desk face says when you switch to this language: a local saying, not a translation.
 # --- tutorials: tools/lesson_strings.py (a whole line each) ---
-Datamosh	Ho?ohuikau ?ikepili
-Smear one shot into the next: the clip that moshes well, the effect, and the wait for it.	Ho?opala i kekahi ki?i pana i ke ki?i a?e: ke ki?i k?pono, ka hopena, a me ke kali ?ana.
 STAIRLIFT's music video, with Caroline Polkadot	Ke wiki? mele a STAIRLIFT, me Caroline Polkadot
 STAIRLIFT - 'Escalator' (music video)	STAIRLIFT - 'Escalator' (wiki? mele)
 THE VIDEO	KE WIKI?
-STAIRLIFT, skapi: a synth-pop duo with one music video, a budget of nine dollars and a dream. Press START.	STAIRLIFT, skapi: he p?lua synth-pop me ho?okahi wiki? mele, ?eiwa k?l? wale n? a me kekahi moe?uhane. Kaomi i? START.
-Datamosh breaks a video on purpose: one shot smears into the next, and the colours drag along the motion.	Ho?op??ino ?o Datamosh i ke wiki? me ka mana?o: ho?opala kekahi ki?i pana i ke ki?i a?e, a kau? ?ia n? waiho?olu?u ma ka ne?e ?ana.
-We wanted it to look like a memory of a dream of a ride on an escalator.	Ua makemake m?kou e like ia me ka ho?omana?o o ka moe?uhane o ka holo ?ana ma ke alapi?i ne?e.
-THE SOURCE CLIP	KE KI?I KUMU
-A good mosh starts with a well-made source clip. Moshing a dull clip only makes a smudge.	Ho?omaka ka huikau maika?i me ke ki?i kumu i hana pono ?ia. ?O ka huikau ?ana i ke ki?i luhi, he pala wale n? ka hopena.
-WATCH THE CUTS	N?N? I N? ?OKI
-Every cut starts with a KEYFRAME: a whole picture. Every frame after it is only the changes. Datamosh throws the keyframe away.	Ho?omaka k?l? me k?ia ?oki me ke KI?I K?: he ki?i piha. ?O k?l? me k?ia ki?i ma hope, n? loli wale n?. Kiola ?o Datamosh i ke ki?i k?.
 THE EFFECT	KA HOPENA
-In EFFECTS, + adds one: choose DATAMOSH.	Ma N? HOPENA, ho?ohui ?o + i ho?okahi: koho i? DATAMOSH.
-Yes. Break it. Break it like you mean it.	?Ae. Ho?op??ino. Ho?op??ino me ka mana?o pa?a.
 THE WAIT	KE KALI
-Deckboy makes a moshable copy first: the same clip encoded without the extras that would repair the damage. A few seconds.	Hana mua ?o Deckboy i kope no ka huikau ?ana: ke ki?i ho?okahi i ho?op???lua ?ia me ka ?ole o n? mea hou e ho?oponopono ai i ka p??ino. He mau kekona.
-This is the other half of a good source: a copy made FOR moshing. The Encoder tab shows it working.	?O k?ia ka hapa ?? a?e o ke kumu maika?i: ke kope i hana ?ia NO ka huikau ?ana. H??ike ka p? Mea ho?op???lua i k?na hana.
-Like waiting for the tour bus. But the tour bus is a codec.	Me he kali ?ana i ke ka?a ??hua huaka?i. Ak? he codec ke ka?a ??hua.
-It is ready. TAKE it from the top and watch each cut smear into the next.	Ua m?kaukau. TAKE mai ka ho?omaka a n?n? i k?l? me k?ia ?oki e ho?opala ana i ke ki?i a?e.
-THAT is the video. That is literally what it looked like in my head.	?O IA ke wiki?. P?l? maoli n? kona ?ano i loko o ko?u po?o.
-YOUR OWN CLIPS	K?U MAU KI?I
-For your own: shoot or cut for it. Hard cuts, loud colour, then one big move: a pan, a zoom, someone running at the lens.	No k?u iho: pa?i a ?oki no k?ia hana. N? ?oki koke, n? waiho?olu?u ikaika, a laila ho?okahi ne?e nui: ho?ohuli pahupa?iki?i, ho?okokoke ki?i, kekahi e holo ana i ke aniani.
-Avoid slow fades and still talking heads: no motion means nothing to drag, and a fade is already a gentle mosh.	H??alo i ka m?lohi lohi a me n? po?o kama?ilio ne?e ?ole: ?a?ohe ne?e, ?a?ohe mea e kau? ai, a he huikau m?lie n? ka m?lohi ?ana.
-Thank you, Deckboy. We are calling the album 'Keyframe Not Found'.	Mahalo, Deckboy. E kapa m?kou i ka ?alapama ?o 'Keyframe Not Found'.
-Still making the copy. Hum something. Anything.	Ke hana nei n? i ke kope. E ho?okani m?lie i kekahi mele. Kekahi mea n?.
 The SOURCE picker: a Lower Third with a name on it, then a title card with a key-green backdrop.	Ka mea koho SOURCE: he Lower Third me ka inoa, a laila he kāleka poʻo inoa me ke kua ʻōmaʻomaʻo kī.
 Dobar den, skapi. I am Dr. Pixel. Five minutes, and you will run a show. Less, if you listen to me. Our voices change on the VOICE button, bottom left.	Dobar den, skapi. ʻO Dr. Pixel au. ʻElima minuke, a e holo ana ʻoe i hōʻike. Emi iho, inā hoʻolohe ʻoe iaʻu. Hoʻololi ʻia ko mākou mau leo ma ke pihi VOICE, ma lalo hema.
 EXPERIMENTAL: WORDS	HOʻĀʻO: NĀ HUAʻŌLELO
@@ -3534,17 +3513,7 @@ shake	haʻalulu
 shard size	nui ʻāpana haki
 sharpen	hoʻomōakāka
 sheen	hinuhinu
-lumps	pu?u
-refraction	h?k?
-reform	ho?i
-gloss	??linolino
 liquid	wai
-How fast the picture sags. At the left it barely moves.	Ka wikiwiki o ka h??ule m?lie ?ana o ke ki?i. Ma ka hema loa, ?ane?ane ?a?ole ia e ne?e.
-How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	Ka nui o n? pu?u ma ka ?ili: n? ?ale li?ili?i ma ka hema, n? pu?u nunui ma ka ??kau.
-How much the picture bends through the lumps, as through thick glass.	Ka nui o ka pi?o ?ana o ke ki?i ma o n? pu?u, e like me ke aniani m?noanoa.
-How fast the melt reforms into the live picture. At the left what has melted stays.	Ka wikiwiki o ka ho?i ?ana o ke ki?i hehee i ke ki?i ola. Ma ka hema loa, mau ka mea i hehee.
-The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	Ka ??linolino: n? kiko m?lamalama ke?oke?o a me n? waiho?olu?u ?nuenue e like me ka ?ili ?aila ma n? pu?u a me n? lihi.
-Bright: bright things drip over the dark, as text and logos do. Whole picture: everything is wax, and the picture itself runs down in its own colours. Liquid: the picture turns to glossy molten plastic, sagging in lumps with rainbow highlights, and what moves leaves melting ghosts.	Mālamalama: kulu nā mea mālamalama ma luna o ka pouli, e like me ke kikokikona a me nā hōʻailona. Kiʻi holoʻokoʻa: he piula nā mea a pau, a kahe ke kiʻi i lalo me kona mau kala. Wai: lilo ke ki?i i palakiko hehee ??linolino, e h??ule ana i mau pu?u me ka m?lamalama ?nuenue; waiho n? mea ne?e i n? ki?i ?uhane e hehee ana.
 sideways	i ka ʻaoʻao
 slit scan	nānā moku
 slit width	ākea moku
@@ -3738,419 +3707,46 @@ Milliseconds 0-5000	Milikekona 0-5000
 milliseconds (40..2000)	milikekona (40..2000)
 Universe (0-63999)	Ao (0-63999)
 X,Y offset in pixels	Neʻe X,Y ma nā kiko kiʻi
-a name for this step	he inoa no k?ia ka?ina
-a playlist that is gone	he papa p??ani i holoi ?ia
-across the grain	k??? i ke kaha
-add an output to scope it	ho?ohui i puka e ana ai
 an ASIO stream is already open	ua wehe ?ia kekahi kahawai ASIO
-another app is holding the pointer	pa?a ke kuhikuhi i kekahi polokalamu ?? a?e
 channel count must be at least 1	he 1 a ?oi ka nui o n? kaha
-comma outside a function call	he koma ma waho o ke k?hea hana
-driver reports no output channels	h??ike ke kalaiwa ?a?ohe kaha puka
-escaped to windowed	ua ho?i i ke ?ano puka aniani
 fullscreen dropped	ua pau ke ?ano pale piha
-How big each tile is.	Ka nui o k?l? me k?ia ??pana.
 How closely spaced the rings are.	Ka pili o n? apo kekahi i kekahi.
-How far a band can slide.	Ka mamao e hiki ai i ke k??ei ke pahe?e.
-How far out the darkening starts.	Ka mamao mai ke kikowaena e ho?omaka ai ka pouli.
-How far the glow spreads.	Ka mamao o ka p?lahalaha ?ana o ka ??lohilohi.
-How fast the surface moves.	Ka wikiwiki o ka ?ili e ne?e ai.
-How fast they travel outward.	Ka wikiwiki o ko l?kou ne?e ?ana i waho.
-How hard the short hits.	Ka ikaika o ke kaapuni p?kole.
-How many torn bands per frame.	Ka nui o n? k??ei haehae i k?l? me k?ia m?lina.
-How much the edges are lifted.	Ka nui o ka ho?oki?eki?e ?ana i n? lihi.
 How often it skips.	Ka pinepine o ka lele ?ana.
-it could not be started	?a?ole i hiki ke ho?omaka
-libX11 is not installed	?a?ole i ho?ouka ?ia ?o libX11
 lost the session bus	ua nalowale ka pilina bus o ke kau
-no ASIO in this build	?a?ohe ASIO ma k?ia mana
-no X display to read	?a?ohe pale X e heluhelu ai
-not a MIDI file (no MThd header)	?a?ole he waihona MIDI (?a?ohe po?omana?o MThd)
-offset in percent of the picture	ka ho?one?e ma ka p?k?neka o ke ki?i
-only a background in it	he k??ei kua wale n? i loko
-Paste the key from your platform	ho?opili i ke k? mai k?u paepae
-pixels (of the output raster)	n? kiko ki?i (o ke kaha puka)
-Routing hint for the receiver	he kuhikuhi ala no ka mea loa?a
-Save Warp Preset	M?lama i ka ho?onohonoho ho?opi?o
-Sender source name	Inoa kumu o ka mea ho?ouna
-SOURCE CAMERA: name the device	SOURCE CAMERA: e inoa i ka h?me?a
-Switcher IP address	Helu IP o ke kuapo ki?i
-SYPHON / SPOUT TEXTURE SHARE	KA?ANA KINO KI?I SYPHON / SPOUT
-SYPHON TEXTURE SHARE	KA?ANA KINO KI?I SYPHON
-the desktop portal did not answer	?a?ole i pane ka puka o ka ?oneki
-the file has no playable events	?a?ohe hanana hiki ke p??ani ma ka waihona
-the screen could not be read there	?a?ole i hiki ke heluhelu i ka pale ma laila
-the time division is not readable	?a?ole hiki ke heluhelu i ka m?hele manawa
-this build has no X11 support	?a?ole k?ko?o k?ia mana i? X11
-UDP port for transport sync	Puka UDP no ka ho?olikelike kaohi p??ani
-unbalanced )	?a?ohe hoa o )
-web audio encoder cannot keep up	?a?ole hiki i ka mea ho?op??? leo p?naewele ke hahai i ka wikiwiki
-Where the filter sits.	Kahi e noho ai ke k?nana.
 Which way it drips.	Ke ala e kulu ai.
-AUDIOALSO: expected ADD <name>, REMOVE <name> or CLEAR	AUDIOALSO: e ho?okomo i ADD <name>, REMOVE <name> a i ?ole CLEAR
-BROWSER KEY: expected Enter|Tab|Backspace|Escape	BROWSER KEY: e ho?okomo i Enter|Tab|Backspace|Escape
-BUGSWAT: expected START, SHOWME, SKIP, PLAY, EXIT or STATUS	BUGSWAT: e ho?okomo i START, SHOWME, SKIP, PLAY, EXIT a i ?ole STATUS
-CAPTIONS LIVE: expected ON, OFF, STATUS or TEXT	CAPTIONS LIVE: e ho?okomo i ON, OFF, STATUS a i ?ole TEXT
-CAPTIONS SOURCE: expected INPUT, DECK <n> or OUTPUT <n>	CAPTIONS SOURCE: e ho?okomo i INPUT, DECK <n> a i ?ole OUTPUT <n>
-DMXCUE: expected NEW, SET, FADE, UNIVERSE, HOST, PORT, FIRE or BLACKOUT	DMXCUE: e ho?okomo i NEW, SET, FADE, UNIVERSE, HOST, PORT, FIRE a i ?ole BLACKOUT
-ENDACTION: expected INHERIT, STOP, LOOP, HOLD or NEXT	ENDACTION: e ho?okomo i INHERIT, STOP, LOOP, HOLD a i ?ole NEXT
-FADE CURVE: expected linear, ease-in, ease-out or s-curve	FADE CURVE: e ho?okomo i linear, ease-in, ease-out a i ?ole s-curve
-LOWERSTYLE: expected none, fade, rise, slide, wipe or NEXT	LOWERSTYLE: e ho?okomo i none, fade, rise, slide, wipe a i ?ole NEXT
-MASK ASSIGN: expected CUE, LAYER, OUTPUT or MATTE	MASK ASSIGN: e ho?okomo i CUE, LAYER, OUTPUT a i ?ole MATTE
-MASK EXPORT: expected <id> <file.png|file.svg> [WxH]	MASK EXPORT: e ho?okomo i <id> <file.png|file.svg> [WxH]
-MATRIX SET: expected <source 1-2> <dest> <0-100>	MATRIX SET: e ho?okomo i <source 1-2> <dest> <0-100>
-MATRIX: expected SET <src> <dest> <0-100>, SEED or CLEAR	MATRIX: e ho?okomo i SET <src> <dest> <0-100>, SEED a i ?ole CLEAR
-MESH: expected on|off|toggle|height|tilt|yaw|spin|grid	MESH: e ho?okomo i on|off|toggle|height|tilt|yaw|spin|grid
-MIC: expected ADD, LIST, INPUT, CHANNEL or GAIN	MIC: e ho?okomo i ADD, LIST, INPUT, CHANNEL a i ?ole GAIN
-MIDICUE KIND: expected note-on, note-off, cc, program, msc-go, msc-stop, msc-resume or raw	MIDICUE KIND: e ho?okomo i note-on, note-off, cc, program, msc-go, msc-stop, msc-resume a i ?ole raw
-MIDICUE: expected NEW, PORTS, PORT, KIND, CH, D1, D2, DEVICE, CUENUM, LIST, RAW or SEND	MIDICUE: e ho?okomo i NEW, PORTS, PORT, KIND, CH, D1, D2, DEVICE, CUENUM, LIST, RAW a i ?ole SEND
-MULTIVIEW LAYOUT: expected GRID, BIG, BIGTOP or TWOTOP	MULTIVIEW LAYOUT: e ho?okomo i GRID, BIG, BIGTOP a i ?ole TWOTOP
-MULTIVIEW WINDOW: expected PROGRAMME, DECK<n>, OUTPUT<n>, NEXT, CLOCK or EMPTY	MULTIVIEW WINDOW: e ho?okomo i PROGRAMME, DECK<n>, OUTPUT<n>, NEXT, CLOCK a i ?ole EMPTY
-NETCUE: expected NEW, PROTO, HOST, PORT, ADDRESS, PAYLOAD or SEND	NETCUE: e ho?okomo i NEW, PROTO, HOST, PORT, ADDRESS, PAYLOAD a i ?ole SEND
-OUTPROBE: expected <output> <x 0-1> <y 0-1>	OUTPROBE: e ho?okomo i <output> <x 0-1> <y 0-1>
-OUTPUT HDR: expected ON, OFF, AUTO, SIGNAL PQ|HLG, WHITE <nits> or STATUS	OUTPUT HDR: e ho?okomo i ON, OFF, AUTO, SIGNAL PQ|HLG, WHITE <nits> a i ?ole STATUS
-OUTPUTFX ADD: expected hpf, lpf, tilt, comp or width	OUTPUTFX ADD: e ho?okomo i hpf, lpf, tilt, comp a i ?ole width
-OUTPUTFX: expected ADD, SET, REMOVE, BYPASS, CLEAR or DEVICE	OUTPUTFX: e ho?okomo i ADD, SET, REMOVE, BYPASS, CLEAR a i ?ole DEVICE
-OUTPUTS ADD: expected <name> CH <n> or CH <n>-<n+1>	OUTPUTS ADD: e ho?okomo i <name> CH <n> a i ?ole CH <n>-<n+1>
-PATCH: expected <deck> <output> <dB> or OFF	PATCH: e ho?okomo i <deck> <output> <dB> a i ?ole OFF
-PRESET: expected LIST, SAVE, RECALL, UPDATE, SCOPE, RENAME or DELETE	PRESET: e ho?okomo i LIST, SAVE, RECALL, UPDATE, SCOPE, RENAME a i ?ole DELETE
-SCALEMODE: expected fit|fill|stretch|unscaled	SCALEMODE: e ho?okomo i fit|fill|stretch|unscaled
-SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound or off	SCOPES BIG: e ho?okomo i waveform, parade, vector, diamond, histogram, falsecolour, sound a i ?ole off
-SCOPES: expected PROGRAM, SCOPES, BOTH, TOGGLE, BIG, FREEZE, MATRIX, SOURCE, STATS or SOUND	SCOPES: e ho?okomo i PROGRAM, SCOPES, BOTH, TOGGLE, BIG, FREEZE, MATRIX, SOURCE, STATS a i ?ole SOUND
-SECTION: expected playback|metadata|geometry|key|audio|effects|timer|tone|synth	SECTION: e ho?okomo i playback|metadata|geometry|key|audio|effects|timer|tone|synth
-STING: expected ON, PITCH, LENGTH, SWEEP or BODY	STING: e ho?okomo i ON, PITCH, LENGTH, SWEEP a i ?ole BODY
-TARGET VERB: expected start|stop|pause|resume|load|arm|disarm	TARGET VERB: e ho?okomo i start|stop|pause|resume|load|arm|disarm
-TEXTCUE ALIGN: expected left, centre or right	TEXTCUE ALIGN: e ho?okomo i left, centre a i ?ole right
-TEXTCUE ANIM: expected none, fade, typewriter, scroll, crawl, pulse or wobble	TEXTCUE ANIM: e ho?okomo i none, fade, typewriter, scroll, crawl, pulse a i ?ole wobble
-TEXTCUE: expected NEW, BODY, ANIM, SIZE, SPEED, ALIGN, CARD, LOWERNEW, LOWER, TITLE, SUB, LOOK, BAR, ACCENT, SCALE, WIGGLE, IN, OUTMOVE or OUT	TEXTCUE: e ho?okomo i NEW, BODY, ANIM, SIZE, SPEED, ALIGN, CARD, LOWERNEW, LOWER, TITLE, SUB, LOOK, BAR, ACCENT, SCALE, WIGGLE, IN, OUTMOVE a i ?ole OUT
-TUTORIAL: expected START, SHOWME, SKIP, EXIT, STATUS or SCREENS	TUTORIAL: e ho?okomo i START, SHOWME, SKIP, EXIT, STATUS a i ?ole SCREENS
-UPDATE: expected check|download|install|status	UPDATE: e ho?okomo i check|download|install|status
-VJ: expected ON|OFF|TOGGLE|MIX <0-1>|BLEND <mode>|TAP|BPM <n>|CLOCK <on|off>|QUANTISE <on|off>|DECKS <a> <b>|STATUS	VJ: e ho?okomo i ON|OFF|TOGGLE|MIX <0-1>|BLEND <mode>|TAP|BPM <n>|CLOCK <on|off>|QUANTISE <on|off>|DECKS <a> <b>|STATUS
-% of the picture's height, 0.1 to 20 (supports + - * / and ())	% o ke ki?eki?e ki?i, 0.1 a 20 (hiki ke ho?ohana i + - * / a me ())
--3 to 3: 0 holds, negative runs backwards (supports + - * / and ())	-3 a 3: pa?a ma 0, ho?i hope n? helu ?emi (hiki ke ho?ohana i + - * / a me ())
-0-100%, left to right (supports + - * / and ())	0-100%, hema a ??kau (hiki ke ho?ohana i + - * / a me ())
-0-100%, top to bottom (supports + - * / and ())	0-100%, luna a lalo (hiki ke ho?ohana i + - * / a me ())
-0-100%: 0 holds the field still (supports + - * / and ())	0-100%: pa?a ke kahua ma 0 (hiki ke ho?ohana i + - * / a me ())
-0-100%: 50 is 1x, 0 a quarter, 100 four times (supports + - * / and ())	0-100%: 50 he 1x, 0 he hapah?, 100 he p?h? (hiki ke ho?ohana i + - * / a me ())
-0-100%: how far the field bends (supports + - * / and ())	0-100%: ka nui o ka pi?o ?ana o ke kahua (hiki ke ho?ohana i + - * / a me ())
-Across, % of the width, -100 to 100 (supports + - * / and ())	Ke ?kea, % o ka laul?, -100 a 100 (hiki ke ho?ohana i + - * / a me ())
-Birth, drift and fade rate, 0.1-3 (supports + - * / and ())	Wikiwiki h?nau, lana a mae, 0.1-3 (hiki ke ho?ohana i + - * / a me ())
-Block displacement and channel tearing, 0-1 (supports + - * / and ())	Ka ne?e ??pana a me ka haehae kaha, 0-1 (hiki ke ho?ohana i + - * / a me ())
-dBFS, -60 to 0 (-18 is EBU alignment) (supports + - * / and ())	dBFS, -60 a 0 (-18 ke ana EBU) (hiki ke ho?ohana i + - * / a me ())
-Down, % of the height, -100 to 100 (supports + - * / and ())	I lalo, % o ke ki?eki?e, -100 a 100 (hiki ke ho?ohana i + - * / a me ())
-Edge out (+) or in (-), % of the height, -25 to 25 (supports + - * / and ())	Lihi i waho (+) a i loko (-), % o ke ki?eki?e, -25 a 25 (hiki ke ho?ohana i + - * / a me ())
-Edge softness, % of the height, 0 to 25 (supports + - * / and ())	Palupalu lihi, % o ke ki?eki?e, 0 a 25 (hiki ke ho?ohana i + - * / a me ())
-FDS hardware gain range, 0-63 (supports + - * / and ())	Laul? ho?onui leo lako FDS, 0-63 (hiki ke ho?ohana i + - * / a me ())
-Feature size, 0.1-8 (supports + - * / and ())	Nui o ke ?ano, 0.1-8 (hiki ke ho?ohana i + - * / a me ())
-Horizontal cells, 64-960 (supports + - * / and ())	N? ke?ena papamoe, 64-960 (hiki ke ho?ohana i + - * / a me ())
-How big a blob grows, 0-1 (supports + - * / and ())	Ka nui e ulu ai ka pu?upu?u, 0-1 (hiki ke ho?ohana i + - * / a me ())
-How hard it cuts, %, 0 to 100 (supports + - * / and ())	Ka ikaika o ka ?oki, %, 0 a 100 (hiki ke ho?ohana i + - * / a me ())
-How hard the audio drives it, 0-1 (supports + - * / and ())	Ka ikaika o ke kani e ho?okele ai, 0-1 (hiki ke ho?ohana i + - * / a me ())
-How many are alive at once, 3-48 (supports + - * / and ())	Ka nui e ola p? ana, 3-48 (hiki ke ho?ohana i + - * / a me ())
-How much of each frame feeds the next, 0-0.95 (supports + - * / and ())	Ka m?hele o k?l? m?lina e h?nai i ka mea a?e, 0-0.95 (hiki ke ho?ohana i + - * / a me ())
-How readily neighbours merge, 0 (never) to 1 (supports + - * / and ())	Ka ma?alahi e hui ai n? hoalauna, 0 (?a?ole loa) a 1 (hiki ke ho?ohana i + - * / a me ())
-Internal resolution, 1 (chunky) to 5 (fine) (supports + - * / and ())	M?ak?ka k?loko, 1 (??pana nui) a 5 (li?ili?i) (hiki ke ho?ohana i + - * / a me ())
-Master oscillator rate, 0.01-8 (supports + - * / and ())	Wikiwiki o ka mea ha?alulu nui, 0.01-8 (hiki ke ho?ohana i + - * / a me ())
-Modulator as a ratio of the note, 0.05-16 (supports + - * / and ())	Mea ho?ololi ma ka l?ki? o ka leo, 0.05-16 (hiki ke ho?ohana i + - * / a me ())
-One LED tile's height in pixels, 8-8192 (supports + - * / and ())	Ki?eki?e o ho?okahi ??pana LED ma n? kiko ki?i, 8-8192 (hiki ke ho?ohana i + - * / a me ())
-One LED tile's width in pixels, 8-8192 (supports + - * / and ())	Laul? o ho?okahi ??pana LED ma n? kiko ki?i, 8-8192 (hiki ke ho?ohana i + - * / a me ())
-Palette turn, 0-1 (supports + - * / and ())	Ka huli o ka papa waiho?olu?u, 0-1 (hiki ke ho?ohana i + - * / a me ())
-Per-frame zoom of the feedback path, 0.90-1.15 (supports + - * / and ())	Ho?okokoke ala ho?i i k?l? m?lina, 0.90-1.15 (hiki ke ho?ohana i + - * / a me ())
-Pitch in hertz, 20-8000 (supports + - * / and ())	Ki?eki?e leo ma ka hertz, 20-8000 (hiki ke ho?ohana i + - * / a me ())
-Pixel sort amount, 0-1 (supports + - * / and ())	Nui o ka ho?oka?ina kiko ki?i, 0-1 (hiki ke ho?ohana i + - * / a me ())
-Scale of the whole graphic, 0.5-2 (supports + - * / and ())	P?l?ki? o ke ki?i holo?oko?a, 0.5-2 (hiki ke ho?ohana i + - * / a me ())
-Size, %, 5 to 400 (supports + - * / and ())	Nui, %, 5 a 400 (hiki ke ho?ohana i + - * / a me ())
-Spiral size, 0.25-4 (supports + - * / and ())	Nui o ka wili, 0.25-4 (hiki ke ho?ohana i + - * / a me ())
-Spiral strength, 0-4 (supports + - * / and ())	Ikaika o ka wili, 0-4 (hiki ke ho?ohana i + - * / a me ())
-Thickness of the glowing edge, 0-1 (supports + - * / and ())	M?noanoa o ka lihi ??lohilohi, 0-1 (hiki ke ho?ohana i + - * / a me ())
-0-127; 127 is all-call	0-127; k?hea ?o 127 i n? mea a pau
 0-127; the domain the facility's clock runs on	0-127; ke kahua o ka uaki o ka hale
 10-79 characters, or empty for none	10-79 huapalapala, a waiho hakahaka no ka ?ole
-8 zones already: click one to remove it first	he 8 ??pana i k?ia manawa: kaomi i ho?okahi e holoi mua
-8+ characters; letters and symbols are allowed	8+ huapalapala; hiki n? leka a me n? h??ailona
-A command line, or blank for nothing	He l?lani kauoha, a waiho hakahaka no ka ?ole
-a step cannot fire the playlist it lives on	?a?ole hiki i ke ka?ina ke ho?? i kona papa p??ani pono??
-a target cannot target another target	?a?ole hiki i ka pahuhopu ke kuhikuhi i pahuhopu ?? a?e
-an IPv4 address, or 255.255.255.255 to broadcast	he helu IPv4, a i ?ole 255.255.255.255 no ka ho?olele
 AUDIOALSO ADD: seven extra destinations is the limit	AUDIOALSO ADD: ?ehiku puka hou ka palena
-AUDIOFX PLUGIN: this build has no plugin host	AUDIOFX PLUGIN: ?a?ohe mea ho?okipa ku?ina ma k?ia mana
-BROWSER CLICK: this browser backend cannot drive the page	BROWSER CLICK: ?a?ole hiki i k?ia ??naehana kele ke kaohi i ka ?ao?ao
-BROWSER INTERACT: this browser backend has no hands-on mode	BROWSER INTERACT: ?a?ohe ?ano kaohi lima ma k?ia ??naehana kele
-BROWSER SCROLL: expected pixels (negative is up)	BROWSER SCROLL: e ho?okomo i n? kiko ki?i (helu ?emi no luna)
-BROWSER TYPE: this browser backend cannot type	BROWSER TYPE: ?a?ole hiki i k?ia ??naehana kele ke kikokiko
-cancelled: the waiting cue is no longer in the playlist	ua k?pae ?ia: ?a?ole ka cue kali ma ka papa p??ani hou
-could not create an OpenGL context for Spout receive	?a?ole i hiki ke hana i p??aiapili OpenGL no ka loa?a Spout
-could not create the offscreen window Spout receive needs	?a?ole i hiki ke hana i puka waho pale e pono ai no ka loa?a Spout
-could not get a device context for Spout receive	?a?ole i hiki ke loa?a i p??aiapili h?me?a no ka loa?a Spout
-driver would not create output buffers	?a?ole i hana ke kalaiwa i n? pale ho?omana?o puka
-driver would not load (in use by another application?)	?a?ole i ho?ouka ke kalaiwa (ke ho?ohana ?ia nei e kekahi polokalamu ?? a?e?)
-driver would not report a buffer size	?a?ole i h??ike ke kalaiwa i ka nui o ka pale ho?omana?o
-driver would not report channel info	?a?ole i h??ike ke kalaiwa i ka ?ike kaha
-fetching the speech model - captions start when it arrives	ke ki?i nei i ke kumu ??lelo - ho?omaka n? lepe ke hiki mai
-four effects at most on one device: remove one first	?eh? hopena ka palena no ka h?me?a: holoi mua i ho?okahi
 FX ADD: datamosh needs a file-backed video cue	FX ADD: pono ka cue wiki? mai ka waihona no datamosh
-group presets became master cues: use MASTER	ua lilo n? ho?onohonoho p??ulu i mau cue nui: e ho?ohana i? MASTER
-live captions are not installed here (deckboy-listen was not found)	?a?ole i ho?ouka ?ia n? lepe ola ma ?ane?i (?a?ole i loa?a ?o deckboy-listen)
-Lower Third added - put its playlist on a layer	ua ho?ohui ?ia ?o Lower Third - kau i kona papa p??ani ma kahi papa
-make a step first: a section starts at a step	e hana mua i ka?ina: ho?omaka ka m?hele ma ke ka?ina
 MASK PATH: a path needs at least three points	MASK PATH: pono he ?ekolu kiko a ?oi no ke ala
-MATRIX SET: level is a percent from 0 to 100	MATRIX SET: he p?k?neka ka pae mai 0 a 100
-MIDIMAP: that command is only accepted from this computer	MIDIMAP: ?ae wale ?ia k?l? kauoha mai k?ia kamepiula
-MOTION ZONE ADD: the zone must fit inside the picture	MOTION ZONE ADD: pono ke ??pana e noho ma loko o ke ki?i
-NETCUE ADDRESS: an OSC address must start with /	NETCUE ADDRESS: pono ka helu OSC e ho?omaka me /
-release has no build for this platform	?a?ohe mana o k?ia ho?oku?u no k?ia paepae
-SLICE ADD: already 16 slices on this output	SLICE ADD: he 16 ??pana ma k?ia puka i k?ia manawa
-still reading the last folder -- one at a time	ke heluhelu nei i ka waihona hope -- ho?okahi i ka manawa
 SUBTITLE CONVERT: destination must be .srt or .vtt	SUBTITLE CONVERT: pono ka puka he .srt a i ?ole .vtt
-SUBTITLE CONVERT: the cue has no caption file	SUBTITLE CONVERT: ?a?ohe waihona lepe ma ka cue
-the caption model has not been downloaded yet	?a?ole i ki?i ?ia ke kumu lepe i k?ia manawa
-the playing step was removed - sequence stopped	ua holoi ?ia ke ka?ina e p??ani ana - ua k? ka mo?o
-this cue has no known end to resolve into	?a?ohe hopena ?ike ?ia o k?ia cue e ho?opau ai
-this output's renderer could not cut the mask	?a?ole i hiki i ka mea kaha o k?ia puka ke ?oki i ka uhi
-TRACKER: there are no steps (TRACKER ADD makes one)	TRACKER: ?a?ohe ka?ina (hana ?o TRACKER ADD i ho?okahi)
-unsaved changes will be lost: press new again	e nalowale n? loli i m?lama ?ole ?ia: kaomi hou i ka hou
-update: could not start the install helper	h??ano hou: ?a?ole i hiki ke ho?omaka i ke k?kua ho?ouka
-update: could not start the installer	h??ano hou: ?a?ole i hiki ke ho?omaka i ka mea ho?ouka
-update: could not write the install helper	h??ano hou: ?a?ole i hiki ke k?kau i ke k?kua ho?ouka
-update: not running from an AppImage	h??ano hou: ?a?ole e holo nei mai AppImage
-WEBMONITOR SOURCE: could not create the web output	WEBMONITOR SOURCE: ?a?ole i hiki ke hana i ka puka p?naewele
-zones cleared: Motion reads the whole picture	ua holoi ?ia n? ??pana: heluhelu ka Ne?e i ke ki?i holo?oko?a
-BROWSER SCROLL: this browser backend cannot drive the page	BROWSER SCROLL: ?a?ole hiki i k?ia ??naehana kele ke kaohi i ka ?ao?ao
-BROWSER SCROLLBAR: this browser backend cannot drive the page	BROWSER SCROLLBAR: ?a?ole hiki i k?ia ??naehana kele ke kaohi i ka ?ao?ao
-Seconds, 0-4 (supports + - * / and ())	Kekona, 0-4 (hiki ke ho?ohana i + - * / a me ())
-Seconds, 0-8 (supports + - * / and ())	Kekona, 0-8 (hiki ke ho?ohana i + - * / a me ())
-Seconds between retriggers, 0-8 (supports + - * / and ())	Kekona ma waena o n? ho?? hou, 0-8 (hiki ke ho?ohana i + - * / a me ())
-Seconds the finished drawing stays, 0 to 60 (supports + - * / and ())	Kekona e pa?a ai ke kaha i pau, 0 a 60 (hiki ke ho?ohana i + - * / a me ())
-Seconds the in move takes, 0-5 (supports + - * / and ())	Kekona no ka ne?e komo, 0-5 (hiki ke ho?ohana i + - * / a me ())
-Seconds the out move takes, 0-5 (supports + - * / and ())	Kekona no ka ne?e puka, 0-5 (hiki ke ho?ohana i + - * / a me ())
-Seconds before it leaves by itself; 0 waits for OUT (supports + - * / and ())	Kekona ma mua o ka puka ?akomi; kali ?o 0 no OUT (hiki ke ho?ohana i + - * / a me ())
-Pixels, 64-2160 (supports + - * / and ())	N? kiko ki?i, 64-2160 (hiki ke ho?ohana i + - * / a me ())
-Pixels, 64-3840 (supports + - * / and ())	N? kiko ki?i, 64-3840 (hiki ke ho?ohana i + - * / a me ())
-Space under it, as a fraction of the frame, 0-0.8 (supports + - * / and ())	W?hi ma lalo ma ka m?hele o ka m?lina, 0-0.8 (hiki ke ho?ohana i + - * / a me ())
-Where the eye sits, 0 left to 1 right (supports + - * / and ())	Kahi o ka maka, 0 hema a 1 ??kau (hiki ke ho?ohana i + - * / a me ())
-Where the eye sits, 0 top to 1 bottom (supports + - * / and ())	Kahi o ka maka, 0 luna a 1 lalo (hiki ke ho?ohana i + - * / a me ())
-Turbulence, 0 still to 3 boiling (supports + - * / and ())	?Ino, 0 pa?a a 3 paila (hiki ke ho?ohana i + - * / a me ())
-Turns the rim's colours round the wheel, 0-1 (supports + - * / and ())	Ho?ohuli i n? waiho?olu?u lihi a puni ka huila, 0-1 (hiki ke ho?ohana i + - * / a me ())
-port number (default 5510)	helu puka (pa?amau 5510)
-port number (default 5511)	helu puka (pa?amau 5511)
-port number (default 6454)	helu puka (pa?amau 6454)
-port number (default 8090)	helu puka (pa?amau 8090)
-port number (vMix uses 8088)	helu puka (vMix ho?ohana 8088)
-port number (vMix uses 8099)	helu puka (vMix ho?ohana 8099)
-e.g. /cue/1/start	la?ana /cue/1/start
-e.g. 12.5	la?ana 12.5
-e.g. 192.168.1.50	la?ana 192.168.1.50
-e.g. 1=255, 10-14=64	la?ana 1=255, 10-14=64
-e.g. 90 3C 7F	la?ana 90 3C 7F
-A dark line between the tiles, like grout or an LED wall.	He kaha pouli ma waena o n? ??pana, e like me ke puna a i ?ole ka p? LED.
-Above halfway, a hard cut in the picture resets the loop to clean.	Ma luna o ka hapalua, ho?oma?ema?e ke ?oki koke o ke ki?i i ka p??ai.
-Above halfway, the repeated piece plays backwards.	Ma luna o ka hapalua, p??ani hope ka ??pana i hana hou ?ia.
-Darkens the boundaries where crystals meet.	Ho?opouli i n? palena kahi e hui ai n? aniani.
-Fine sensor noise at the bottom, chunky film at the top.	He wala?au m?kini li?ili?i ma lalo, he hua ki?i?oni?oni nui ma luna.
-From an even blur to a streak along the angle, like movement.	Mai ka p?wehiwehi like a i ke kaha ma ke kihi, e like me ka ne?e.
-Grain size: one pixel at the left, big blocky grains at the right.	Nui o ka hua: ho?okahi kiko ki?i ma ka hema, hua huinah? nui ma ka ??kau.
-Grows or shrinks the echo each pass. Centre holds still.	Ho?onui a h??emi i ke aka i k?l? p??ai. Pa?a ma ke kikowaena.
 How big the crystals grow before they meet.	Ka nui e ulu ai n? aniani ma mua o ka hui ?ana.
-How big the room is. Small is a booth, large is a hall.	Ka nui o ka lumi. He pahu ka li?ili?i, he hale nui ka nui.
-How big the shards are. Small is frosted glass, large is a dropped plate.	Ka nui o n? ??pana naha. He aniani hau ka li?ili?i, he p? h??ule ka nui.
-How dark the dark lines go. All the way up is black between lines.	Ka pouli o n? kaha pouli. ?Ele?ele ma waena o n? kaha ma ke ki?eki?e loa.
-How far each shard slides from where it belongs.	Ka mamao e pahe?e ai k?l? ??pana mai kona wahi pono.
-How far each stroke is dragged along the grain.	Ka mamao e huki ?ia ai k?l? kaha ma ke kumu kaha.
-How far it smears: up to a few percent of the picture.	Ka mamao o ka hamo: a hiki i kekahi mau p?k?neka o ke ki?i.
-How far the bright parts pull away from the surface.	Ka mamao e huki ai n? ??pana m?lamalama mai ka ?ili.
-How far the sound throws each line sideways.	Ka mamao e ho?olei ai ke kani i k?l? kaha i ka ?ao?ao.
-How far the two eyes disagree. Brightness is read as nearness.	Ka ?oko?a ma waena o n? maka ?elua. He kokoke ka m?lamalama.
-How fast it closes. Slow enough not to chop the ends off words.	Ka wikiwiki e pani ai. Lohi k?pono e ?oki ?ole ai i n? hope hua??lelo.
-How fast the drips run. At the left the picture only sags.	Ka wikiwiki o ke kulu. Ma ka hema, h??ule wale ke ki?i i lalo.
-How fast the light walks around it. Zero holds it still.	Ka wikiwiki o ka m?lamalama e hele puni ai. Pa?a ma ka ?ole.
-How fast the sand travels to the still lines.	Ka wikiwiki o ke one e ne?e ai i n? kaha pa?a.
-How gradually the key cuts in. Hard at the left.	Ka m?lie o ke ?oki k?. ?O?ole?a ma ka hema.
-How hard it is driven into its own limits.	Ka ikaika e kipaku ?ia ai i kona mau palena pono??.
-How long a short stays closed, in VIDEO FRAMES.	Ka l??ihi e pa?a ai ke kaapuni p?kole, ma n? M?LINA WIKI?.
-How many shades survive the quantise.	Ka nui o n? aka waiho?olu?u e koe ma hope o ka ho?oka?ina pae.
-How many spikes the field breaks into.	Ka nui o n? w?lau e m?hele ai ke kahua.
 How many times a skip repeats before the sound catches up again.	Ka nui o n? hana hou o ka lele ma mua o ka hahai hou ?ana o ke kani.
-How much each shard turns on its own centre.	Ka nui e huli ai k?l? ??pana ma kona kikowaena pono??.
-How much of the push goes downward rather than sideways.	Ka m?hele o ka pahu e hele i lalo ma kahi o ka ?ao?ao.
-How much the flame gutters frame to frame.	Ka nui e ?alohi pio ai ka lapalapa mai kekahi m?lina a i kekahi.
-How quickly the loop relaxes when nothing feeds it.	Ka wikiwiki e m?lie ai ka p??ai ke h?nai ?ole ?ia.
 How strongly the outlines are drawn.	Ka ikaika o n? kaha palena.
-How strongly the water bends the picture.	Ka ikaika o ka wai e ho?opi?o ai i ke ki?i.
-How wide a band of colours either side of it changes too.	Ka laul? o ke k??ei waiho?olu?u ma n? ?ao?ao ?elua e loli p? ai.
-Lifts the dark tones without moving pure black.	Ho?oki?eki?e i n? aka pouli me ka ho?ololi ?ole i ka ?ele?ele loa.
 Pushes the rings in or out of the centre.	Pahu i n? apo i loko a i waho o ke kikowaena.
-Rounds the tiles off, all the way to dots.	Ho?opoepoe i n? ??pana a lilo i mau kiko.
-Softens the fold so it ramps instead of creasing.	Ho?opalupalu i ka pelu i pi?i m?lie ai me ke kihi ?oi ?ole.
-Sorts the runs the other way, so they pour from light to dark.	Ho?oka?ina i n? k??ei i ke ala ?? a?e, e kahe mai ka m?lamalama i ka pouli.
-The bright net the waves focus onto the picture.	Ka ?upena m?lamalama e ho??koakoa ?ia e n? nalu ma ke ki?i.
-The brightness that decides black from white.	Ka m?lamalama e ho?oka?awale ai i ka ?ele?ele a me ke ke?oke?o.
-The colour to change, round the wheel from red.	Ka waiho?olu?u e ho?ololi, a puni ka huila mai ka ?ula?ula.
-Turns the echo each pass, which winds the melt into a spiral.	Ho?ohuli i ke aka i k?l? p??ai, e wili ai ka hehe?e i ka p??ai wili.
 OUTPUT --.-	PUKA --.-
-OUTPUT WARM	PUKA HO?OM?KAUKAU
 STREAM --.-	KAHAWAI --.-
 STREAM ERR	KAHAWAI HEWA
 STREAM OFF	KAHAWAI PIO
-STREAM WARM	KAHAWAI HO?OM?KAUKAU
 In time	Manawa komo
 Out time	Manawa puka
 OSC Feedback Mirror Rate	Wikiwiki aniani pane OSC
 OSC Query HTTP Port	Puka HTTP OSC Query
-Key sender source name	Inoa kumu o ka mea ho?ouna k?
 ST 2110 Destination	Pahuhopu ST 2110
-ST 2110 network interface	Pilina p?naewele ST 2110
 ST 2110 Port	Puka ST 2110
 vMix HTTP Port	Puka HTTP vMix
 vMix TCP Port	Puka TCP vMix
-Web Monitor Connections	N? pilina pale p?naewele
-Web Monitor PIN	PIN pale p?naewele
-Web Monitor Port	Puka pale p?naewele
 Legacy Cue Link	Loulou cue kahiko
-Fireside	?Ao?ao kapuahi
-hue turn	huli waiho?olu?u
-ferrofluid	wai m?k?neki
-dye advect	kahe waiho?olu?u
-edge ignite	ho?? lihi
-feedback bloom	??lohilohi ho?i
-reaction bloom	pua p?na?i
 pythagorean	no Pitagora
 purkinje	no Purkinje
-schlieren	kaha haki m?lamalama
-audioprint	pa?i leo
-e.g. 20:0 or client name	la?ana 20:0 a i ?ole inoa mea k??ai
-Hz or AUTO (e.g. 60 or 59.94)	Hz a i ?ole AUTO (la?ana 60 a i ?ole 59.94)
-kbps (32-512; 160 is a sane default)	kbps (32-512; he pa?amau k?pono ka 160)
-Multicast group (e.g. 239.20.10.1)	P??ulu Multicast (la?ana 239.20.10.1)
-Prefix (optional). Example: Q	P?ku?i mua (koho). La?ana: Q
-Prefix and optional start (example: Q 100)	P?ku?i mua me ka helu ho?omaka koho (la?ana: Q 100)
-WIDTHxHEIGHT (e.g. 2560x1080)	LAUL?xKI?EKI?E (la?ana 2560x1080)
-WIDTHxHEIGHT (e.g. 5760x2160)	LAUL?xKI?EKI?E (la?ana 5760x2160)
-position on the output raster, in pixels	kahi ma ke kaha puka, ma n? kiko ki?i
 seconds (1-10; most platforms want 2)	kekona (1-10; makemake ka hapanui o n? paepae i 2)
-seconds this step holds before PLAY moves on	kekona e pa?a ai k?ia ka?ina ma mua o ka ne?e ?ana o PLAY
-Leave empty to follow the live cue notes	Waiho hakahaka e hahai i n? memo o ka cue e p??ani nei
-Target IP (or 255.255.255.255 to broadcast)	IP pahuhopu (a i ?ole 255.255.255.255 no ka ho?olele)
-MIDIFILE: the selected cue is not a midi file cue	MIDIFILE: ?a?ole he cue waihona MIDI ka cue i koho ?ia
-NETCUE: the selected cue is not a network cue	NETCUE: ?a?ole he cue p?naewele ka cue i koho ?ia
-SCRIPTCUE: the selected cue is not a script cue	SCRIPTCUE: ?a?ole he cue palapala kauoha ka cue i koho ?ia
-SYNTH: the selected cue is not a video synth	SYNTH: ?a?ole he cue hana wiki? ka cue i koho ?ia
-TCCUE: the selected cue is not a timecode cue	TCCUE: ?a?ole he cue helu manawa ka cue i koho ?ia
-TEXTCUE: the selected cue is not a text cue	TEXTCUE: ?a?ole he cue kikokikona ka cue i koho ?ia
-Cue name (blank restores the file name)	Inoa cue (hakahaka e ho?iho?i i ka inoa waihona)
-ASCII HOLD: seconds, 0-60 (0 mutes the phrases)	ASCII HOLD: kekona, 0-60 (ho?opau ?o 0 i n? m?mala)
-AUDIOFX: expected OFF, BYPASS, or amount and parameters as percentages	AUDIOFX: e ho?okomo i OFF, BYPASS, a i ?ole ka nui a me n? ana ma ka p?k?neka
-CHIP ENV: expected <attack> <release> in seconds	CHIP ENV: e ho?okomo i <attack> <release> ma ke kekona
-DECKLINK: no DeckLink driver on this computer (Blackmagic Desktop Video)	DECKLINK: ?a?ohe kalaiwa DeckLink ma k?ia kamepiula (Blackmagic Desktop Video)
-DMXCUE LEVELS: nothing has been sent on that universe	DMXCUE LEVELS: ?a?ohe mea i ho?ouna ?ia ma k?l? universe
-downloading the caption model, then listening...	ke ki?i nei i ke kumu lepe, a laila e ho?olohe...
-drag the panels to arrange the presenter screen	kau? i n? papa e ho?onohonoho ai i ka pale mea h??ike
-DRAW SIZE: 0.1-20 (% of the picture's height)	DRAW SIZE: 0.1-20 (% o ke ki?eki?e ki?i)
-DRAW STROKE: each point is x,y or x,y,pressure, in percent	DRAW STROKE: he x,y a i ?ole x,y,pressure k?l? kiko, ma ka p?k?neka
-encoder destination: _converted beside the show	pahuhopu ho?op???: _converted ma ka ?ao?ao o ka h??ike
 ENDACTION: only video and audio cues have an end action	ENDACTION: he hana hopena no n? cue wiki? a me leo wale n?
-Enter playlist SMPTE FPS: 24 / 25 / 29.97 / 30	Ho?okomo i ka SMPTE FPS o ka papa p??ani: 24 / 25 / 29.97 / 30
-expected one expression, three for colour, or four with alpha	e ho?okomo i ho?okahi ha?i helu, ?ekolu no ke kala, a i ?ole ?eh? me ka alpha
-format 2 files are a set of independent patterns, not a performance	he p??ulu lauana k??oko?a n? waihona ?ano 2, ?a?ole he p??ani ho?okahi
-INPUTMONITOR: a row count, OPEN, CLOSE, CLEAR, PAUSE or RESUME	INPUTMONITOR: he nui l?lani, OPEN, CLOSE, CLEAR, PAUSE a i ?ole RESUME
-MASTER DECK: expected a deck number and a cue number	MASTER DECK: e ho?okomo i ka helu deck a me ka helu cue
 MIDIIN OSC: an address, and optionally a number	MIDIIN OSC: he helu wahi, a he helu koho
-MONITOR DECK: expected a playlist number or FOLLOW	MONITOR DECK: e ho?okomo i ka helu papa p??ani a i ?ole FOLLOW
-MONITOR ROOM: expected a playlist and ON or OFF	MONITOR ROOM: e ho?okomo i ka papa p??ani a me ON a i ?ole OFF
-MULTIVIEW WINDOW REMOVE: expected a window number	MULTIVIEW WINDOW REMOVE: e ho?okomo i ka helu puka aniani
-NETCUE ADDRESS: expected an OSC path starting with /	NETCUE ADDRESS: e ho?okomo i ke ala OSC e ho?omaka me /
-new show disarms all outputs: press new again	ho?opau ka h??ike hou i ka m?kaukau o n? puka a pau: kaomi hou i ka hou
-NMOS: discovery needs the remote network allowed	NMOS: pono e ?ae i ka p?naewele mamao no ka ?imi
 NMOS: searching for a registry (mDNS)	NMOS: ke ?imi nei i papa inoa (mDNS)
-no picture on this cue - nothing to follow	?a?ohe ki?i ma k?ia cue - ?a?ohe mea e hahai ai
-no picture on this cue - nothing to close the loop through	?a?ohe ki?i ma k?ia cue - ?a?ohe mea e pani ai ka p??ai ma loko
-no video clock on this cue - nothing to lock to	?a?ohe uaki wiki? ma k?ia cue - ?a?ohe mea e laka ai
-normalize: selection has no file-backed audio	ho?olikelike: ?a?ohe leo mai ka waihona ma ke koho
-normalize all: no file-backed audio in this deck	ho?olikelike i n? mea a pau: ?a?ohe leo mai ka waihona ma k?ia deck
-only a MIDI note or an OSC address can take a cue	he leo MIDI a i ?ole helu OSC wale n? e ho?? i ka cue
-Only accept transport from this sender (blank = anyone)	?Ae i n? kaohi p??ani mai k?ia mea ho?ouna wale n? (hakahaka = n? mea a pau)
-OUTPROBE: that output has no compositor (is it on?)	OUTPROBE: ?a?ohe mea ho?ohui ki?i ma k?l? puka (ua ho?? ?ia?)
-OUTPUTFX ADD: four effects at most on one device	OUTPUTFX ADD: ?eh? hopena ka palena no ka h?me?a
-OUTPUTFX SET: expected an effect number and 0-100	OUTPUTFX SET: e ho?okomo i ka helu hopena a me 0-100
 PATCH: a level is dB from -48 to +6, or OFF	PATCH: he dB ka pae mai -48 a +6, a i ?ole OFF
-PORTS: expected an http port and a tcp port	PORTS: e ho?okomo i puka http a me puka tcp
-PRELOAD: expected a position in seconds, OFF or STATUS	PRELOAD: e ho?okomo i kahi ma ke kekona, OFF a i ?ole STATUS
-STING: select a tone cue first (TONECUE makes one)	STING: e koho mua i cue leo (hana ?o TONECUE i ho?okahi)
-STREAM ADD: expected a URL, e.g. srt://host:port	STREAM ADD: e ho?okomo i URL, la?ana srt://host:port
-TARGET CUE: expected a deck number and a cue number	TARGET CUE: e ho?okomo i ka helu deck a me ka helu cue
-TEXTCUE SIZE: expected 1-100 (percent of the raster)	TEXTCUE SIZE: e ho?okomo i 1-100 (p?k?neka o ke kaha)
-Apple keeps the Keynote format secret on purpose, a malicious lock-in tactic, so only Apple's own software can read it properly. Best route: open it in Keynote on iCloud.com (free, in any browser), choose Download a Copy > PDF, and import that PDF	M?lama h?n? ?o Apple i ke ?ano Keynote me ka mana?o, he hana ho?opa?a mea ho?ohana me ka mana?o ?ino, no laila ?o n? polokalamu a Apple wale n? ke heluhelu pololei. Ke ala maika?i loa: wehe ma Keynote ma iCloud.com (manuahi, ma kekahi polokalamu kele), koho i? Download a Copy > PDF, a ho?okomo i k?l? PDF
-Keynote could not export this file (it may need permission to be automated: System Settings > Privacy & Security > Automation)	?A?ole i hiki i? Keynote ke ho?ouna aku i k?ia waihona (pono paha ka ?ae no ka hana ?akomi: System Settings > Privacy & Security > Automation)
-cannot read the file: if it lives in OneDrive or iCloud, open it once so it downloads, then import it	?a?ole hiki ke heluhelu i ka waihona: in? ma OneDrive a i ?ole iCloud, wehe ho?okahi e ki?i ai, a laila ho?okomo
-the file is empty (0 bytes): it may not have finished copying or saving	hakahaka ka waihona (0 bytes): ?a?ole paha i pau ke kope a i ?ole ka m?lama
-the installed NDI runtime is missing entry points this needs	nele ka ??naehana NDI i ho?ouka ?ia i n? wahi komo e pono ai
-the NDI runtime declined to start on this machine	h??ole ka ??naehana NDI e ho?omaka ma k?ia m?kini
-programme sound is always included; use WEBMONITOR OFF to stop the monitor	ho?okomo mau ?ia ke kani PROGRAM; e ho?ohana i? WEBMONITOR OFF e ho?opau i ka pale
-phone control requires an 8+ character passphrase	pono he ??lelo huna 8+ huapalapala no ka kaohi kelepona
-set an 8+ character Web Monitor passphrase first	e ho?onoho mua i ??lelo huna pale p?naewele 8+ huapalapala
-network sharing and phone control require an 8+ character passphrase	pono he ??lelo huna 8+ huapalapala no ke ka?analike p?naewele a me ka kaohi kelepona
-paired phones removed: they need the QR code or the passphrase again	ua wehe ?ia n? kelepona i ho?opili ?ia: pono hou ke code QR a i ?ole ka ??lelo huna
-WEBMONITOR QR: needs the monitor on and shared on the network	WEBMONITOR QR: pono ka pale e ho?? a ka?analike ?ia ma ka p?naewele
-WEBMONITOR SOURCE: PROGRAMME or the number of an output that shows a picture	WEBMONITOR SOURCE: PROGRAMME a i ?ole ka helu o ka puka e h??ike ana i ki?i
-brightness moves the playhead (needs CPU frames)	ho?one?e ka m?lamalama i ke po?o p??ani (pono n? m?lina CPU)
-centred and full-frame - moves when the picture does	ma ke kikowaena a piha ka m?lina - ne?e p? me ke ki?i
-follows this cue's own brightness (needs CPU frames)	hahai i ka m?lamalama pono?? o k?ia cue (pono n? m?lina CPU)
-full-frame and no picture - bends when the picture shrinks	piha ka m?lina me ke ki?i ?ole - pi?o ke li?ili?i ke ki?i
-mic live on the default speakers - watch for feedback	ola ka leo ho?olele ma n? pahu leo pa?amau - e maka?ala i ka leo ho?i
-motion on: the camera is read, never recorded	ua ho?? ka ne?e: heluhelu ?ia ka pahupa?iki?i, ?a?ole ho?opa?a ?ia
-no picture - shorts run on a timer instead of on cuts	?a?ohe ki?i - holo n? kaapuni p?kole ma ka uaki ma kahi o n? ?oki
-no picture on this cue - nothing decides where the playhead is	?a?ohe ki?i ma k?ia cue - ?a?ohe mea e ho?oholo i kahi o ke po?o p??ani
 on the dashboard - Ctrl+D or the DASH button	ma ka papa kaohi - Ctrl+D a i ?ole ke pihi DASH
-output effects bypassed: no effect and no limit on this device	ua k??alo i n? hopena puka: ?a?ohe hopena a ?a?ohe palena ma k?ia h?me?a
-output recover failed: fullscreen unavailable	ua h??ule ka ho?iho?i puka: ?a?ole loa?a ke ?ano pale piha
-over 16 MB: not a drawing to make a mask from	?oi aku i ka 16 MB: ?a?ole he kaha e hana ai i uhi
-Page Down / Page Up step the focused playlist	ho?one?e ?o Page Down / Page Up i ka papa p??ani i koho ?ia
-pair with a picture effect whose LFO is set to Audio	ho?opili me ka hopena ki?i nona ka LFO i ho?onohonoho ?ia i Leo
 Port the Node + Connection API serve on	Puka e lawelawe ai ?o Node + Connection API
-recordings remux to MP4 when the take stops	ho?op??olo hou ?ia n? ho?opa?a i MP4 ke pau ka ho?opa?a
-Seconds for new image/pattern/browser/Lower Third cues (0 = hold)	Kekona no n? cue ki?i/lauana/kele/Lower Third hou (0 = pa?a)
-Seconds for new-cue fade in/out defaults	Kekona pa?amau no ka m?lamalama komo/mae puka o n? cue hou
-the background alpha belongs to a Lower Third	no Lower Third ka alpha k??ei kua
-TRACKER SET: a step cannot act on its own playlist	TRACKER SET: ?a?ole hiki i ke ka?ina ke hana ma kona papa p??ani pono??
-VIDEO OUTPUT LAYER: expected a layer number (1 is the base)	VIDEO OUTPUT LAYER: e ho?okomo i ka helu papa (?o 1 ke kumu)
-WARP AT: open the editor (WARP EDIT) and select a point first	WARP AT: e wehe i ka mea ho?oponopono (WARP EDIT) a koho mua i kiko
-what the operator should be told when GO reaches here	ka ??lelo no ka mea kaohi ke hiki mai ?o GO ma ?ane?i
 what the patch and the cues call it (FOH, SUB, PRESS FEED)	ka inoa ma ka patch a me n? cue (FOH, SUB, PRESS FEED)
-Where to send transport (blank = broadcast)	Kahi e ho?ouna ai i n? kaohi p??ani (hakahaka = ho?olele)
-Which switcher input Deckboy is (0 = not set)	Ka ho?okomo kuapo ki?i no Deckboy (0 = ?a?ole i ho?onohonoho ?ia)
-DMXCUE FIXTURE: expected <name> <level%>|LEAVE [<colour>]	DMXCUE FIXTURE: e ho?okomo i <name> <level%>|LEAVE [<colour>]
-DMXCUE LFO: expected <name> LEVEL|COLOUR ON|OFF [<rate Hz>] [<depth %>]	DMXCUE LFO: e ho?okomo i <name> LEVEL|COLOUR ON|OFF [<rate Hz>] [<depth %>]
-FIXTURE ADD: expected <name> dimmer|rgb|rgbw|rgba|drgb|dcct <universe> [<address>]	FIXTURE ADD: e ho?okomo i <name> dimmer|rgb|rgbw|rgba|drgb|dcct <universe> [<address>]
-MASK ASSIGN: expected <id|NONE> CUE | LAYER <output> <playlist> | OUTPUT <n> | MATTE <n>	MASK ASSIGN: e ho?okomo i <id|NONE> CUE | LAYER <output> <playlist> | OUTPUT <n> | MATTE <n>
-MASK LFO: expected <id> <param> ON|OFF [rate Hz] [depth %]	MASK LFO: e ho?okomo i <id> <param> ON|OFF [rate Hz] [depth %]
-rectc: expected <hh:mm:ss:ff|timeofday> [df|ndf|auto]	rectc: e ho?okomo i <hh:mm:ss:ff|timeofday> [df|ndf|auto]
-presenter colour: expected BG|INK|ACCENT #rrggbb	presenter colour: e ho?okomo i BG|INK|ACCENT #rrggbb
-expected waveform|scope|lissajous|spectrum|level|cover	e ho?okomo i waveform|scope|lissajous|spectrum|level|cover
-TRACKER: expected GO, BACK, PLAY, STOP, STEP <n>, ADD, SET <step> <deck> <cue|STOP|FADE|VOLUME|OPACITY>, MUTE|SOLO <deck>, JUMP <step> <row>, SECTION <step> <name>, VIEW, LOOP or CLICKER	TRACKER: e ho?okomo i GO, BACK, PLAY, STOP, STEP <n>, ADD, SET <step> <deck> <cue|STOP|FADE|VOLUME|OPACITY>, MUTE|SOLO <deck>, JUMP <step> <row>, SECTION <step> <name>, VIEW, LOOP a i ?ole CLICKER
-A worn or dirty head: softer, with noise that streaks along the lines.	He po?o heluhelu ?elemakule a lepo: palupalu a?e, me ka wala?au e kaha ana ma n? l?lani.
-A slow rocking of the viewpoint, which is what makes the depth read without glasses.	He luliluli m?lie o kahi n?n?, e ?ike ?ia ai ka hohonu me n? makaaniani ?ole.
-A slow sag in the supply, pulling the filter up and down like a dying battery.	He h??ule m?lie o ka mana, e huki ana i ke k?nana i luna a i lalo e like me ka pila e pau ana.
-An old deck: the picture wobbles, bends at the top of the frame and carries hum bars.	He m?kini p??ani kahiko: luliluli ke ki?i, pi?o ma luna o ka m?lina, a loa?a n? k??ei ha?alulu uila.
-An old tape loses bits of its oxide: dropouts flick white and repeat the line above, and the colour fizzes.	Pau n? ??pana ?okikene o ka lipine kahiko: ?? ke?oke?o n? h??ule h??ailona a hana hou i ka l?lani ma luna, a wala?au n? waiho?olu?u.
-Copies of copies: none at the left, four at the right. Each one loses more.	N? kope o n? kope: ?a?ohe ma ka hema, ?eh? ma ka ??kau. Emi hou ka maika?i o k?l? me k?ia.
-How abruptly it arrives. Low is a soft cloud, high is a hard porthole.	Ka hiki koke ?ana. He ao palupalu ka ha?aha?a, he puka poepoe ?oi ka ki?eki?e.
-How bright a pixel has to be before it lifts at all, so only the highlights spike.	Ka m?lamalama e pono ai ke kiko ki?i e h?pai, i ku?i wale n? ??pana m?lamalama loa.
-How deep the picture is treated as being. The brightness becomes height and is lit from the side.	Ka hohonu i mana?o ?ia no ke ki?i. Lilo ka m?lamalama i ki?eki?e a ho?om?lamalama ?ia mai ka ?ao?ao.
-How far away. Distance dulls the top and softens the difference between the ears.	Ka mamao. Ho??mi ka mamao i n? leo ki?eki?e a me ka ?oko?a ma waena o n? pepeiao.
-How far back each skip jumps, from a stutter to half a second.	Ka mamao ho?i o k?l? lele, mai ka ??kupe a i ka hapalua kekona.
-How gently the change fades out at the edges of the band.	Ka m?lie o ka mae ?ana o ka loli ma n? lihi k??ei.
-How hard it holds once it is working. Gentle at the bottom, a limiter at the top.	Ka ikaika o ka pa?a ke hana nei. M?lie ma lalo, he mea kaupalena ma luna.
-How irregular the growth is. Low gives an even honeycomb, high gives long shards.	Ka like ?ole o ka ulu. He waihona meli kaulike ka ha?aha?a, he ??pana l??ihi ka ki?eki?e.
-How long it is allowed to run. More steps means the ripples have crossed and reflected more times.	Ka l??ihi e ?ae ?ia e holo. ?Oi n? ka?ina, ?oi n? hala a me n? aniani ?ana o n? nalu.
-How long the reaction runs each frame. Short is a stain, long is an organism.	Ka l??ihi o ka p?na?i i k?l? m?lina. He kiko ka p?kole, he mea ola ka l??ihi.
-How many places drip: a few big drips at the left, many thin ones at the right.	Ka nui o n? wahi kulu: he mau kulu nui ma ka hema, he nui n? kulu lahilahi ma ka ??kau.
-How much of the picture glows: only the brightest at the left, nearly everything at the right.	Ka m?hele o ke ki?i e ??lohilohi: n? mea ?oi loa ma ka hema, kokoke i n? mea a pau ma ka ??kau.
-How much of the picture shows behind the lines. None at the left: lines on black.	Ka m?hele o ke ki?i ma hope o n? kaha. ?A?ohe ma ka hema: n? kaha ma ka ?ele?ele.
-How quickly the room eats the top end. More damping is a softer, more furnished space.	Ka wikiwiki e moni ai ka lumi i n? leo ki?eki?e. He lumi palupalu me n? lako nui ka ho?om?lie nui.
-How readily an edge catches. Low sets the whole picture alight, high only the hardest lines.	Ka ma?alahi e ?? ai ka lihi. Ho?? ka ha?aha?a i ke ki?i holo?oko?a, ke ki?eki?e i n? kaha ?oi loa wale n?.
-How wide a view is being compressed. Narrow is a punch down the middle, wide folds the whole frame into the centre.	Ka laul? o ka ?ike e kaomi ?ia ana. He ho?oku?i kikowaena ka h?iki, pelu ka laul? i ka m?lina holo?oko?a i ke kikowaena.
-Line pitch in pixels, so this reads at 4K as well as at 720.	Ka hakahaka o n? kaha ma n? kiko ki?i, i ?ike ?ia ma 4K a me 720.
-The head drifting off the track: a band of noise rolls through the picture.	Ka he?e ?ana o ke po?o mai ke ala lipine: he k??ei wala?au e ?oloka?a ana ma ke ki?i.
-Two is a mirror, twelve is a snowflake, and they are completely different pictures.	He aniani ka ?elua, he pua hau ka ?umikumam?lua, a ?oko?a loa n? ki?i.
 8+ characters; other machines send AUTH <passphrase> first. Empty = off	8+ huapalapala; hoʻouna mua nā mīkini ʻē aʻe iā AUTH <passphrase>. Hakahaka = pio
 A command line, as a DASH button runs it. {value} is the knob's number, {note} the key.	He lālani kauoha, e like me kā ke pihi DASH e holo ai. ʻO {value} ka helu o ka pihi wili, ʻo {note} ke kī.
 AUDIOALSO ADD: that is already this deck's main device -- it would play twice	AUDIOALSO ADD: ʻo ia nō ka hāmeʻa nui o kēia pā -- e hoʻokani pālua ana
@@ -4557,7 +4153,6 @@ FORWARD, REVERSE, BOUNCE or STATUS	FORWARD, REVERSE, BOUNCE a i ʻole STATUS
 A long clip: watch the Encoder tab.	He wikiō lōʻihi: e nānā i ka ʻaoʻao Mea hoʻopāʻālua.
 {1}: making a copy first ({2} decodes only forwards). It plays forwards until the copy is ready.	{1}: e hana mua ana i kope (wehe ʻo {2} i ka pāʻālua i mua wale nō). Holo i mua a mākaukau ke kope.
 Forward, reverse, or bounce (there and back). Reverse and bounce play a copy Deckboy makes once; it plays forwards until the copy is ready	Holo i mua, i hope, a i ʻole holo a hoʻi. Hoʻohana ka holo i hope a me ka holo a hoʻi i kope a Deckboy e hana ai hoʻokahi manawa; holo i mua a mākaukau ke kope
-{1}: making a lossless copy ({2} frames stand alone), ready in seconds.	{1}: ke hana nei i kope nalowale ?ole (k? ka?awale n? ki?i {2}), m?kaukau i mau kekona.
 A lava lamp: warm blobs rise, merge and let go in the glass. Pick how many, and what the wax and the liquid are.	He kukui pele: piʻi nā puʻupuʻu mehana, hui, a kaʻawale i loko o ke aniani. E koho i ka nui a me nā waihoʻoluʻu o ka pīlali a me ka wai.
 A slow, juicy plasma: sine waves laid over each other and coloured from two colours you pick.	He plasma lohi me nā waihoʻoluʻu momona: nā nalu sine i kau ʻia ma luna o kekahi, i pena ʻia me nā waihoʻoluʻu ʻelua āu e koho ai.
 A striped sun sinking over a neon grid, seen on a tired television. Raise the scanlines for more tired.	He lā kaha e napoʻo ana ma luna o ka ʻupena neon ma ke kīwī luhi. E hoʻonui i nā laina nānā i mea e luhi hou aʻe ai.
@@ -6197,3 +5792,340 @@ How big the swirls are: fine curls at the left, the whole picture as one swirl a
 How much the flow curls into itself, like smoke: a smooth liquid at the left, billowing at the right.	Ka nui o ka wili ʻana o ke kahe i loko ona iho, e like me ka uahi: he wai mālie ma ka hema, ʻōpuʻupuʻu ma ka ʻākau.
 a gap in the sound in the last minute	hoʻokahi wāwae ma ka leo i ka minuke hope
 {1} gaps in the sound in the last minute	{1} wāwae ma ka leo i ka minuke hope
+gloss	hinuhinu
+lumps	puʻupuʻu
+reform	hoʻokumu hou
+Fireside	Ma ke kapa ahi
+hue turn	huli ʻano waihoʻoluʻu
+e.g. 12.5	e laʻa 12.5
+audioprint	kiʻi leo
+dye advect	kahe waihoʻoluʻu
+ferrofluid	wai mākēneki
+refraction	hoʻopiʻo kukuna
+OUTPUT WARM	PUKA MĀKAUKAU
+STREAM WARM	KAHAWAI MĀKAUKAU
+edge ignite	hoʻā lihi
+unbalanced )	kaulike ʻole )
+e.g. 90 3C 7F	e laʻa 90 3C 7F
+WATCH THE CUTS	E NĀNĀ I NĀ ʻOKI
+YOUR OWN CLIPS	KĀU MAU CLIP PONOʻĪ
+feedback bloom	mohala hoʻihoʻi
+reaction bloom	mohala pane
+THE SOURCE CLIP	KA CLIP KUMU
+Web Monitor PIN	PIN Nānā Pūnaewele
+Save Warp Preset	Mālama i ka hoʻonohona hoʻokekeʻe
+Web Monitor Port	Puka Nānā Pūnaewele
+across the grain	ʻaʻe i ka huna
+e.g. /cue/1/start	e laʻa /cue/1/start
+e.g. 192.168.1.50	e laʻa 192.168.1.50
+Sender source name	Inoa kumu o ka mea hoʻouna
+Switcher IP address	Helu wahi IP o ka mea hoʻololi
+escaped to windowed	ua hoʻi i ke ʻano puka aniani
+SYPHON TEXTURE SHARE	KAʻANA ʻILI SYPHON
+a name for this step	he inoa no kēia kaʻina
+e.g. 1=255, 10-14=64	e laʻa 1=255, 10-14=64
+no X display to read	ʻaʻohe pale X e heluhelu ai
+How big each tile is.	Ka nui o kēlā me kēia ʻāpana.
+no ASIO in this build	ʻaʻohe ASIO ma kēia kūkulu ʻana
+0-127; 127 is all-call	0-127; 127 ke kāhea iā lākou a pau
+Key sender source name	Inoa kumu o ka mea hoʻouna kī
+Where the filter sits.	Ke kūlana o ka kānana.
+Web Monitor Connections	Nā hoʻopili nānā pūnaewele
+a playlist that is gone	he papa helu i nalowale
+it could not be started	ʻaʻole hiki ke hoʻomaka ʻia
+libX11 is not installed	ʻaʻole i hoʻouka ʻia ʻo libX11
+only a background in it	he kāʻei kua wale nō i loko
+How hard the short hits.	Ka ikaika o ka hahau pōkole.
+e.g. 20:0 or client name	e laʻa 20:0 a i ʻole inoa mea kūʻai
+How far a band can slide.	Ka lōʻihi e hiki ai i ke kaha ke paheʻe.
+How far the glow spreads.	Ka lōʻihi e laha ai ka ʻālohilohi.
+ST 2110 network interface	Mea hoʻopili pūnaewele ST 2110
+add an output to scope it	e hoʻohui i puka no ke ana kiʻi
+port number (default 5510)	helu awa (maʻamau 5510)
+port number (default 5511)	helu awa (maʻamau 5511)
+port number (default 6454)	helu awa (maʻamau 6454)
+port number (default 8090)	helu awa (maʻamau 8090)
+How fast the surface moves.	Ka wikiwiki o ka neʻe ʻana o ka ʻili.
+UDP port for transport sync	Awa UDP no ka hoʻokūlike hoʻoholo
+SYPHON / SPOUT TEXTURE SHARE	KAʻANA MEA KOE SYPHON / SPOUT
+port number (vMix uses 8088)	helu awa (hoʻohana ʻo vMix i 8088)
+port number (vMix uses 8099)	helu awa (hoʻohana ʻo vMix i 8099)
+How fast they travel outward.	Ka wikiwiki o ko lākou neʻe ʻana i waho.
+Hz or AUTO (e.g. 60 or 59.94)	Hz a i ʻole AUTO (e laʻa 60 a i ʻole 59.94)
+Prefix (optional). Example: Q	Pākuʻina mua (koho ʻia). Laʻana: Q
+Routing hint for the receiver	Kuhikuhi ala no ka mea loaʻa
+WIDTHxHEIGHT (e.g. 2560x1080)	LAULAxKIʻEKIʻE (e laʻa 2560x1080)
+WIDTHxHEIGHT (e.g. 5760x2160)	LAULAxKIʻEKIʻE (e laʻa 5760x2160)
+comma outside a function call	koma ma waho o ke kāhea hana
+this build has no X11 support	ʻaʻohe kākoʻo X11 o kēia kūkulu
+How many torn bands per frame.	ʻEhia kaha haehae i kēlā me kēia kiʻi.
+How much the edges are lifted.	Ka nui o ka hāpai ʻia ʻana o nā lihi.
+SOURCE CAMERA: name the device	KUMU PAHUPAʻIKIʻI: e kapa i ka mea hana
+the file has no playable events	ʻaʻohe hanana hiki ke pāʻani ʻia ma ka waihona
+Paste the key from your platform	Kāpili i ke kī mai kou kahua
+not a MIDI file (no MThd header)	ʻaʻole he waihona MIDI (ʻaʻohe poʻo MThd)
+offset in percent of the picture	neʻe ma ka pākēneka o ke kiʻi
+web audio encoder cannot keep up	ʻaʻole lawa ka māmā o ka mea hoʻopāʻālua leo pūnaewele
+How far out the darkening starts.	Ka mamao i waho e hoʻomaka ai ka hoʻopōʻeleʻele.
+driver reports no output channels	ʻaʻohe kahawai puka i hōʻike ʻia e ka mea hoʻokele
+the desktop portal did not answer	ʻaʻole i pane mai ka ʻīpuka pākaukau
+the time division is not readable	ʻaʻole hiki ke heluhelu i ka māhele manawa
+Multicast group (e.g. 239.20.10.1)	Pūʻulu multicast (e laʻa 239.20.10.1)
+another app is holding the pointer	ke paʻa nei kekahi polokalamu ʻē aʻe i ka mea kuhikuhi
+the screen could not be read there	ʻaʻole hiki ke heluhelu i ka papakaumaka ma laila
+A command line, or blank for nothing	He laina kauoha, a waiho hakahaka no ʻaʻohe mea
+driver would not report channel info	ʻaʻole i hōʻike ka mea hoʻokele i ka ʻike kahawai
+kbps (32-512; 160 is a sane default)	kbps (32-512; he maʻamau kūpono ka 160)
+update: not running from an AppImage	hōʻano hou: ʻaʻole e holo ana mai kahi AppImage
+How many shades survive the quantise.	ʻEhia mau kala e koe ma hope o ka hoʻohelu ʻāpana.
+a target cannot target another target	ʻaʻole hiki i kekahi pahuhopu ke kuhikuhi i kekahi pahuhopu ʻē aʻe
+driver would not report a buffer size	ʻaʻole i hōʻike ka mea hoʻokele i ka nui o ka waihona kali
+update: could not start the installer	hōʻano hou: ʻaʻole hiki ke hoʻomaka i ka polokalamu hoʻouka
+How many spikes the field breaks into.	ʻEhia mau ʻoi e māhele ʻia ai ke kahua.
+Seconds, 0-4 (supports + - * / and ())	Kekona, 0-4 (kākoʻo i + - * / a me ())
+Seconds, 0-8 (supports + - * / and ())	Kekona, 0-8 (kākoʻo i + - * / a me ())
+driver would not create output buffers	ʻaʻole i hana ka mea hoʻokele i nā waihona kali puka
+release has no build for this platform	ʻaʻohe kūkulu o ka hoʻokuʻu no kēia kahua
+In EFFECTS, + adds one: choose DATAMOSH.	Ma NĀ HOPENA, hoʻohui ʻo + i hoʻokahi: e koho i DATAMOSH.
+Leave empty to follow the live cue notes	Waiho hakahaka e hahai ai i nā memo cue ola
+Seconds for new-cue fade in/out defaults	Kekona maʻamau no ka hiki mai/hala aku o nā cue hou
+position on the output raster, in pixels	kūlana ma ka raster puka, ma nā kiko kiʻi
+How strongly the water bends the picture.	Ka ikaika o ka wai e hoʻopiʻo ai i ke kiʻi.
+Renderer	Mea kaha kiʻi
+Disk free	Lumi kaʻawale o ka pā
+Followers	Nā mea hahai
+no reading	ʻaʻohe heluhelu
+none chosen	ʻaʻohe i koho ʻia
+Remote clients	Nā mea hoʻohana mamao
+{1} (asked: {2})	{1} (noi ʻia: {2})
+nothing to decode	ʻaʻohe mea e wehehelu ai
+Sound, playlist {1}	Leo, papa helu {1}
+Decode, playlist {1}	Wehehelu, papa helu {1}
+little room for recordings	he iki ka lumi no nā hoʻopaʻa
+the MIDI port is not connected	ʻaʻole i hoʻopili ʻia ke awa MIDI
+the device asked for is not connected	ʻaʻole i hoʻopili ʻia ka mea hana i noi ʻia
+the recordings folder could not be read	ʻaʻole hiki ke heluhelu i ka waihona o nā hoʻopaʻa
+this cue has no known end to resolve into	ʻaʻohe hopena i ʻike ʻia o kēia cue e hoʻopau ai
+How hard it is driven into its own limits.	Ka ikaika o ka hoʻokele ʻana i kona mau palena ponoʻī.
+How much the flame gutters frame to frame.	Ka nui o ka lapalapa ʻana o ke ahi mai kēlā kiʻi a i kēia kiʻi.
+Prefix and optional start (example: Q 100)	Pākuʻi mua a me ka hoʻomaka koho ʻia (laʻana: Q 100)
+Rounds the tiles off, all the way to dots.	Hoʻopōʻai i nā papa, a hiki i nā kiko.
+no picture on this cue - nothing to follow	ʻaʻohe kiʻi ma kēia cue - ʻaʻohe mea e hahai ai
+update: could not start the install helper	hōʻano hou: ʻaʻole hiki ke hoʻomaka i ka mea kōkua hoʻouka
+update: could not write the install helper	hōʻano hou: ʻaʻole hiki ke kākau i ka mea kōkua hoʻouka
+Darkens the boundaries where crystals meet.	Hoʻopōʻeleʻele i nā palena kahi e hui ai nā aniani.
+OUTPROBE: expected <output> <x 0-1> <y 0-1>	OUTPROBE: ua manaʻo ʻia <puka> <x 0-1> <y 0-1>
+PATCH: expected <deck> <output> <dB> or OFF	PATCH: ua manaʻo ʻia <papa> <puka> <dB> a i ʻole OFF
+PORTS: expected an http port and a tcp port	PORTS: ua manaʻo ʻia he awa HTTP a me he awa TCP
+SLICE ADD: already 16 slices on this output	SLICE ADD: 16 ʻāpana ma kēia puka i ka manawa nei
+TEXTCUE: the selected cue is not a text cue	TEXTCUE: ʻaʻole ka cue i koho ʻia he cue huaʻōlelo
+Target IP (or 255.255.255.255 to broadcast)	IP pahuhopu (a i ʻole 255.255.255.255 e hoʻolaha)
+Where to send transport (blank = broadcast)	Ma hea e hoʻouna ai i ka hoʻoholo (hakahaka = hoʻolaha)
+a recording will stop when the disk is full	e hoʻōki ka hoʻopaʻa ke piha ka pā
+a step cannot fire the playlist it lives on	ʻaʻole hiki i ke kaʻina ke hoʻā i ka papa helu e noho ai ia
+recordings remux to MP4 when the take stops	hoʻohui hou ʻia nā hoʻopaʻa i MP4 ke hoʻōki ka take
+How far the sound throws each line sideways.	Ka mamao e kiola ai ka leo i kēlā me kēia laina i ka ʻaoʻao.
+How much each shard turns on its own centre.	Ka nui o ka wili ʻana o kēlā me kēia huna ma kona waena ponoʻī.
+MATRIX SET: level is a percent from 0 to 100	MATRIX SET: he pākēneka ka pae mai 0 a 100
+SYNTH: the selected cue is not a video synth	SYNTH: ʻaʻole ka cue i koho ʻia he Synth wikiō
+group presets became master cues: use MASTER	ua lilo nā preset pūʻulu i mau cue haku: e hoʻohana i MASTER
+seconds this step holds before PLAY moves on	nā kekona e paʻa ai kēia pae ma mua o ka neʻe ʻana o PLAY
+8 zones already: click one to remove it first	8 wahi ma mua: e kaomi i hoʻokahi e wehe mua ai
+AUDIOFX PLUGIN: this build has no plugin host	AUDIOFX PLUGIN: ʻaʻohe hale polokalamu hoʻohui o kēia kūkulu
+DRAW SIZE: 0.1-20 (% of the picture's height)	DRAW SIZE: 0.1-20 (% o ke kiʻekiʻe o ke kiʻi)
+How fast the sand travels to the still lines.	Ka wikiwiki o ka neʻe ʻana o ke one i nā laina paʻa.
+NETCUE: the selected cue is not a network cue	NETCUE: ʻaʻole ka cue i koho ʻia he cue pūnaewele
+Page Down / Page Up step the focused playlist	Page Down / Page Up e neʻe pae i ka papa helu i kālele ʻia
+SCALEMODE: expected fit|fill|stretch|unscaled	SCALEMODE: ua manaʻo ʻia fit|fill|stretch|unscaled
+SUBTITLE CONVERT: the cue has no caption file	SUBTITLE CONVERT: ʻaʻohe faila huaʻōlelo o ka cue
+TCCUE: the selected cue is not a timecode cue	TCCUE: ʻaʻole ka cue i koho ʻia he cue code manawa
+TEXTCUE ALIGN: expected left, centre or right	TEXTCUE ALIGN: ua manaʻo ʻia left, centre a i ʻole right
+The brightness that decides black from white.	Ka ʻōlinolino e hoʻokaʻawale ai i ka ʻeleʻele mai ke keʻokeʻo.
+Which switcher input Deckboy is (0 = not set)	ʻO ka hoʻokomo switcher hea ʻo Deckboy (0 = ʻaʻole i hoʻonoho ʻia)
+make a step first: a section starts at a step	e hana mua i pae: hoʻomaka ma kekahi pae ka māhele
+motion on: the camera is read, never recorded	ua hoʻā ʻia ka neʻe: heluhelu ʻia ka pahupaʻikiʻi, ʻaʻole loa e hoʻopaʻa ʻia
+new show disarms all outputs: press new again	hoʻopau ka hōʻike hou i ka mākaukau o nā puka a pau: e kaomi hou i new
+normalize: selection has no file-backed audio	normalize: ʻaʻohe leo mai ka faila ma ke koho
+output recover failed: fullscreen unavailable	ua hāʻule ka hoʻihoʻi puka: ʻaʻole loaʻa ʻo piha ka pākaukau
+over 16 MB: not a drawing to make a mask from	ʻoi aku ma mua o 16 MB: ʻaʻole he kiʻi kaha e hana ai i pale
+the background alpha belongs to a Lower Third	no ka Lower Third ke alpha kāʻei kua
+the caption model has not been downloaded yet	ʻaʻole i hoʻoiho ʻia ke kumu hoʻohālike huaʻōlelo
+this output's renderer could not cut the mask	ʻaʻole hiki i ka mea hōʻike o kēia puka ke ʻoki i ka pale
+unsaved changes will be lost: press new again	e nalowale nā loli i mālama ʻole ʻia: e kaomi hou i new
+zones cleared: Motion reads the whole picture	ua holoi ʻia nā wahi: heluhelu ʻo Neʻe i ke kiʻi holoʻokoʻa
+8+ characters; letters and symbols are allowed	8+ hua; ʻae ʻia nā leka a me nā hōʻailona
+BROWSER TYPE: this browser backend cannot type	BROWSER TYPE: ʻaʻole hiki i kēia kua polokalamu kele ke kikokiko
+UPDATE: expected check|download|install|status	UPDATE: ua manaʻo ʻia check|download|install|status
+still reading the last folder -- one at a time	ke heluhelu nei i ka waihona hope -- hoʻokahi i ka manawa
+ASCII HOLD: seconds, 0-60 (0 mutes the phrases)	ASCII HOLD: kekona, 0-60 (hoʻāmū ka 0 i nā māmala ʻōlelo)
+CAPTIONS LIVE: expected ON, OFF, STATUS or TEXT	CAPTIONS LIVE: ua manaʻo ʻia ON, OFF, STATUS a i ʻole TEXT
+How far each stroke is dragged along the grain.	Ka lōʻihi o ke kauō ʻia ʻana o kēlā me kēia kaha ma ke kaʻina.
+How long a short stays closed, in VIDEO FRAMES.	Ka lōʻihi o ka paʻa ʻana o kahi pōkole, ma NĀ MŌLINA WIKIŌ.
+Lifts the dark tones without moving pure black.	Hoʻokiʻekiʻe i nā waihoʻoluʻu pōuli me ka hoʻoneʻe ʻole i ka ʻeleʻele maoli.
+Lower Third added - put its playlist on a layer	Ua hoʻohui ʻia ka Lower Third - kau i kona papa hoʻokani ma kekahi papa kiʻi
+MONITOR ROOM: expected a playlist and ON or OFF	MONITOR ROOM: manaʻo ʻia he papa hoʻokani a me ON a i ʻole OFF
+SCRIPTCUE: the selected cue is not a script cue	SCRIPTCUE: ʻaʻole he cue pāʻālua ka cue i koho ʻia
+The colour to change, round the wheel from red.	Ka waihoʻoluʻu e hoʻololi ai, a puni ka huila mai ka ʻulaʻula aku.
+decoded on the processor, not the graphics card	wehe ʻia ka pāʻālua ma ka CPU, ʻaʻole ma ke kāleka kiʻi
+drag the panels to arrange the presenter screen	kauō i nā pānela e hoʻonohonoho i ka papakaumaka o ka mea hōʻike
+encoder destination: _converted beside the show	wahi e hiki ai o ka mea hoʻopāʻālua: _converted ma ka ʻaoʻao o ka hōʻike
+no video clock on this cue - nothing to lock to	ʻaʻohe uaki wikiō ma kēia cue - ʻaʻohe mea e hoʻopaʻa ai
+the playing step was removed - sequence stopped	ua wehe ʻia ka ʻanuʻu e hoʻokani nei - ua hoʻōki ʻia ke kaʻina
+BROWSER KEY: expected Enter|Tab|Backspace|Escape	BROWSER KEY: manaʻo ʻia ʻo Enter|Tab|Backspace|Escape
+BROWSER SCROLL: expected pixels (negative is up)	BROWSER SCROLL: manaʻo ʻia nā kiko kiʻi (ma lalo o ka ʻole, i luna)
+CHIP ENV: expected <attack> <release> in seconds	CHIP ENV: manaʻo ʻia <attack> <release> ma nā kekona
+How far each shard slides from where it belongs.	Ka lōʻihi o ka paheʻe ʻana o kēlā me kēia ʻāpana mai kona wahi kūpono.
+How gradually the key cuts in. Hard at the left.	Ka mālie o ke komo ʻana o ke kī. ʻOʻoleʻa ma ka hema.
+NETCUE ADDRESS: an OSC address must start with /	NETCUE ADDRESS: pono e hoʻomaka ka helu wahi OSC me /
+NMOS: discovery needs the remote network allowed	NMOS: no ka ʻimi ʻana, pono e ʻae ʻia ka pūnaewele mamao
+OUTPUTFX ADD: four effects at most on one device	OUTPUTFX ADD: ʻehā hopena ka nui loa ma ka mea hana hoʻokahi
+STREAM ADD: expected a URL, e.g. srt://host:port	STREAM ADD: manaʻo ʻia he URL, e laʻa me srt://host:port
+The bright net the waves focus onto the picture.	Ka ʻupena mālamalama a nā nalu e hoʻākoakoa ai ma ke kiʻi.
+an IPv4 address, or 255.255.255.255 to broadcast	he helu wahi IPv4, a i ʻole 255.255.255.255 no ka hoʻolaha ākea
+brightness moves the playhead (needs CPU frames)	hoʻoneʻe ka ʻōlinolino i ke poʻo hoʻokani (pono nā mōlina CPU)
+could not get a device context for Spout receive	ʻaʻole i loaʻa he pōʻaiapili mea hana no ka loaʻa Spout
+downloading the caption model, then listening...	ke hoʻoiho nei i ke kumu huaʻōlelo, a laila ke hoʻolohe nei...
+normalize all: no file-backed audio in this deck	hoʻohālikelike a pau: ʻaʻohe leo mai ka waihona ma kēia papa
+presenter colour: expected BG|INK|ACCENT #rrggbb	waihoʻoluʻu o ka mea hōʻike: manaʻo ʻia BG|INK|ACCENT #rrggbb
+set an 8+ character Web Monitor passphrase first	e hoʻonoho mua i ka huaʻōlelo hūnā Nānā Pūnaewele he 8+ huapalapala
+MASK ASSIGN: expected CUE, LAYER, OUTPUT or MATTE	MASK ASSIGN: manaʻo ʻia CUE, LAYER, OUTPUT a i ʻole MATTE
+MIDIFILE: the selected cue is not a midi file cue	MIDIFILE: ʻaʻole he cue waihona MIDI ka cue i koho ʻia
+MULTIVIEW WINDOW REMOVE: expected a window number	MULTIVIEW WINDOW REMOVE: manaʻo ʻia he helu puka aniani
+OUTPUTFX SET: expected an effect number and 0-100	OUTPUTFX SET: manaʻo ʻia he helu hopena a me 0-100
+Softens the fold so it ramps instead of creasing.	Hoʻopalupalu i ka pelu i piʻi mālie, ʻaʻole e ʻoi ka pelu.
+only a MIDI note or an OSC address can take a cue	ʻo ka note MIDI a i ʻole ka helu wahi OSC wale nō ke hiki ke lawe i ka cue
+phone control requires an 8+ character passphrase	pono ke kāohi kelepona i ka huaʻōlelo hūnā he 8+ huapalapala
+the NDI runtime declined to start on this machine	ua hōʻole ka polokalamu holo NDI e hoʻomaka ma kēia mīkini
+Above halfway, the repeated piece plays backwards.	Ma luna o ka hapalua, hoʻokani hope ʻia ka ʻāpana i hana hou ʻia.
+MONITOR DECK: expected a playlist number or FOLLOW	MONITOR DECK: manaʻo ʻia he helu papa hoʻokani a i ʻole FOLLOW
+TRACKER SET: a step cannot act on its own playlist	TRACKER SET: ʻaʻole hiki i ka ʻanuʻu ke hana ma kona papa hoʻokani ponoʻī
+WEBMONITOR SOURCE: could not create the web output	WEBMONITOR SOURCE: ʻaʻole hiki ke hana i ka puka pūnaewele
+How quickly the loop relaxes when nothing feeds it.	Ka wikiwiki o ka hoʻomaha ʻana o ka pōʻai inā ʻaʻohe mea e hānai iā ia.
+OUTPROBE: that output has no compositor (is it on?)	OUTPROBE: ʻaʻohe compositor o kēlā puka (ua hoʻā ʻia anei?)
+OUTPUTS ADD: expected <name> CH <n> or CH <n>-<n+1>	OUTPUTS ADD: ua manaʻo ʻia <name> CH <n> a i ʻole CH <n>-<n+1>
+TARGET CUE: expected a deck number and a cue number	TARGET CUE: ua manaʻo ʻia he helu deck a me he helu cue
+TRACKER: there are no steps (TRACKER ADD makes one)	TRACKER: ʻaʻohe ʻanuʻu (na TRACKER ADD e hana i hoʻokahi)
+How far the bright parts pull away from the surface.	Ka mamao o ka huki ʻana o nā wahi mālamalama mai ka ʻili aku.
+MASK EXPORT: expected <id> <file.png|file.svg> [WxH]	MASK EXPORT: ua manaʻo ʻia <id> <file.png|file.svg> [WxH]
+MASTER DECK: expected a deck number and a cue number	MASTER DECK: ua manaʻo ʻia he helu deck a me he helu cue
+NETCUE ADDRESS: expected an OSC path starting with /	NETCUE ADDRESS: ua manaʻo ʻia he ala OSC e hoʻomaka ana me /
+OUTPUTFX ADD: expected hpf, lpf, tilt, comp or width	OUTPUTFX ADD: ua manaʻo ʻia hpf, lpf, tilt, comp a i ʻole width
+TEXTCUE SIZE: expected 1-100 (percent of the raster)	TEXTCUE SIZE: ua manaʻo ʻia 1-100 (pākēneka o ka raster)
+centred and full-frame - moves when the picture does	waena a piha kiʻi - neʻe pū me ke kiʻi
+could not create an OpenGL context for Spout receive	ʻaʻole hiki ke hana i ka pōʻaiapili OpenGL no ka loaʻa Spout
+follows this cue's own brightness (needs CPU frames)	hahai i ka ʻōlinolino ponoʻī o kēia cue (pono nā mōlina CPU)
+four effects at most on one device: remove one first	ʻehā nā hopena ka palena ma ka mea hana hoʻokahi: wehe mua i hoʻokahi
+pair with a picture effect whose LFO is set to Audio	hoʻopili me kekahi hopena kiʻi i hoʻonoho ʻia kona LFO i Leo
+DMXCUE LEVELS: nothing has been sent on that universe	DMXCUE LEVELS: ʻaʻohe mea i hoʻouna ʻia ma kēlā universe
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD or NEXT	ENDACTION: ua manaʻo ʻia INHERIT, STOP, LOOP, HOLD a i ʻole NEXT
+MOTION ZONE ADD: the zone must fit inside the picture	MOTION ZONE ADD: pono e komo ka ʻāpana i loko o ke kiʻi
+mic live on the default speakers - watch for feedback	ola ka mic ma nā pahu leo maʻamau - e makaʻala i ka hoʻihoʻi
+no picture - shorts run on a timer instead of on cuts	ʻaʻohe kiʻi - holo nā wikiō pōkole ma ka uaki ma kahi o nā ʻoki
+rectc: expected <hh:mm:ss:ff|timeofday> [df|ndf|auto]	rectc: ua manaʻo ʻia <hh:mm:ss:ff|timeofday> [df|ndf|auto]
+what the operator should be told when GO reaches here	ka mea e haʻi ʻia ai i ka mea hoʻohana ke hiki ʻo GO i ʻaneʻi
+AUDIOALSO: expected ADD <name>, REMOVE <name> or CLEAR	AUDIOALSO: ua manaʻo ʻia ADD <name>, REMOVE <name> a i ʻole CLEAR
+How far it smears: up to a few percent of the picture.	Ka mamao o kona hamo ʻana: a hiki i kakaʻikahi pākēneka o ke kiʻi.
+MESH: expected on|off|toggle|height|tilt|yaw|spin|grid	MESH: ua manaʻo ʻia on|off|toggle|height|tilt|yaw|spin|grid
+MULTIVIEW LAYOUT: expected GRID, BIG, BIGTOP or TWOTOP	MULTIVIEW LAYOUT: ua manaʻo ʻia GRID, BIG, BIGTOP a i ʻole TWOTOP
+PRELOAD: expected a position in seconds, OFF or STATUS	PRELOAD: ua manaʻo ʻia he kūlana ma nā kekona, OFF a i ʻole STATUS
+driver would not load (in use by another application?)	ʻaʻole i hoʻouka ka driver (e hoʻohana ʻia ana e kekahi polokalamu ʻē?)
+expected waveform|scope|lissajous|spectrum|level|cover	ua manaʻo ʻia waveform|scope|lissajous|spectrum|level|cover
+CAPTIONS SOURCE: expected INPUT, DECK <n> or OUTPUT <n>	CAPTIONS SOURCE: ua manaʻo ʻia INPUT, DECK <n> a i ʻole OUTPUT <n>
+How big the room is. Small is a booth, large is a hall.	Ka nui o ka lumi. Liʻiliʻi he keʻena, nui he hale ʻaha.
+How fast the picture sags. At the left it barely moves.	Ka wikiwiki o ka hāʻule iho o ke kiʻi. Ma ka hema, ʻaneʻane ʻaʻole neʻe.
+Only accept transport from this sender (blank = anyone)	E ʻae wale i ka hoʻoholo mai kēia mea hoʻouna (hakahaka = kekahi)
+Fine sensor noise at the bottom, chunky film at the top.	Halulu sensor ʻuʻuku ma lalo, halulu kiʻiʻoniʻoni mānoanoa ma luna.
+Grows or shrinks the echo each pass. Centre holds still.	Hoʻonui a hoʻēmi paha i ke kūpinaʻi i kēlā me kēia hele ʻana. Paʻa ma Waena.
+How fast the light walks around it. Zero holds it still.	Ka wikiwiki o ka hele ʻana o ke kukui a puni. Paʻa ia ma ka ʻole.
+How much of the push goes downward rather than sideways.	Ka nui o ka pahu e iho i lalo, ʻaʻole i ka ʻaoʻao.
+MATRIX: expected SET <src> <dest> <0-100>, SEED or CLEAR	MATRIX: manaʻo ʻia SET <src> <dest> <0-100>, SEED a i ʻole CLEAR
+A dark line between the tiles, like grout or an LED wall.	He laina ʻeleʻele ma waena o nā papa, e like me ke kāpili a i ʻole ka paia LED.
+BROWSER CLICK: this browser backend cannot drive the page	BROWSER CLICK: ʻaʻole hiki i kēia kahua hope polokalamu kele ke hoʻokele i ka ʻaoʻao pūnaewele
+DMXCUE FIXTURE: expected <name> <level%>|LEAVE [<colour>]	DMXCUE FIXTURE: manaʻo ʻia <name> <level%>|LEAVE [<colour>]
+FADE CURVE: expected linear, ease-in, ease-out or s-curve	FADE CURVE: manaʻo ʻia linear, ease-in, ease-out a i ʻole s-curve
+How gently the change fades out at the edges of the band.	Ka mālie o ka hala ʻana o ka hoʻololi ma nā lihi o ke kāʻei.
+How wide a band of colours either side of it changes too.	Ka laulā o ke kāʻei waihoʻoluʻu ma nā ʻaoʻao ʻelua e hoʻololi pū.
+MIDIMAP: that command is only accepted from this computer	MIDIMAP: ia kauoha, ʻae ʻia mai kēia kamepiula wale nō
+could not create the offscreen window Spout receive needs	ʻaʻole i hiki ke hana i ka puka aniani hūnā e pono ai ka hoʻokipa Spout
+BROWSER SCROLL: this browser backend cannot drive the page	BROWSER SCROLL: ʻaʻole hiki i kēia kahua hope polokalamu kele ke hoʻokele i ka ʻaoʻao pūnaewele
+DRAW STROKE: each point is x,y or x,y,pressure, in percent	DRAW STROKE: ʻo kēlā me kēia kiko he x,y a i ʻole x,y,kaomi, ma ka pakeneka
+How fast the drips run. At the left the picture only sags.	Ka wikiwiki o ka holo ʻana o nā kulu. Ma ka hema, kūlou wale ke kiʻi.
+LOWERSTYLE: expected none, fade, rise, slide, wipe or NEXT	LOWERSTYLE: manaʻo ʻia none, fade, rise, slide, wipe a i ʻole NEXT
+MASK LFO: expected <id> <param> ON|OFF [rate Hz] [depth %]	MASK LFO: manaʻo ʻia <id> <param> ON|OFF [māmā Hz] [hohonu %]
+fetching the speech model - captions start when it arrives	ke lawe mai nei i ke kumu ʻōlelo - hoʻomaka nā huaʻōlelo ke hōʻea mai
+full-frame and no picture - bends when the picture shrinks	kiʻi piha a ʻaʻohe kiʻi - pelu ke emi ke kiʻi
+no picture on this cue - nothing to close the loop through	ʻaʻohe kiʻi ma kēia cue - ʻaʻohe mea e pani ai i ka pōʻai
+BROWSER INTERACT: this browser backend has no hands-on mode	BROWSER INTERACT: ʻaʻohe ʻano hoʻopā pololei o kēia kahua hope polokalamu kele
+BUGSWAT: expected START, SHOWME, SKIP, PLAY, EXIT or STATUS	BUGSWAT: manaʻo ʻia START, SHOWME, SKIP, PLAY, EXIT a i ʻole STATUS
+VIDEO OUTPUT LAYER: expected a layer number (1 is the base)	VIDEO OUTPUT LAYER: manaʻo ʻia he helu papa (ʻo 1 ke kumu)
+Line pitch in pixels, so this reads at 4K as well as at 720.	Ka mamao laina ma nā kiko kiʻi, i heluhelu like ʻia ma 4K a ma 720.
+OUTPUTFX: expected ADD, SET, REMOVE, BYPASS, CLEAR or DEVICE	OUTPUTFX: manaʻo ʻia ADD, SET, REMOVE, BYPASS, CLEAR a i ʻole DEVICE
+the installed NDI runtime is missing entry points this needs	ua nalowale mai ka NDI runtime i hoʻouka ʻia nā wahi komo e pono ai kēia
+BROWSER SCROLLBAR: this browser backend cannot drive the page	BROWSER SCROLLBAR: ʻaʻole hiki i kēia kahua hope polokalamu kele ke hoʻokele i ka ʻaoʻao pūnaewele
+From an even blur to a streak along the angle, like movement.	Mai ka pōʻaeʻae like a i ke kaha ma ka huina, me he neʻe lā.
+Turns the echo each pass, which winds the melt into a spiral.	Hoʻohuli i ke kani hou i kēlā me kēia hele, a wili ʻia ka heheʻe i wili pōkaʻa.
+WARP AT: open the editor (WARP EDIT) and select a point first	WARP AT: wehe i ka mea hoʻoponopono (WARP EDIT) a koho mua i kahi kiko
+WEBMONITOR QR: needs the monitor on and shared on the network	WEBMONITOR QR: pono e ʻā ka papakaumaka a kaʻana ʻia ma ka pūnaewele
+expected one expression, three for colour, or four with alpha	manaʻo ʻia hoʻokahi hōʻike, ʻekolu no ka waihoʻoluʻu, a i ʻole ʻehā me ka alpha
+How far back each skip jumps, from a stutter to half a second.	Ka mamao o ka hoʻi ʻana o kēlā me kēia lele, mai ka ʻūʻū a i ka hapalua kekona.
+How far the two eyes disagree. Brightness is read as nearness.	Ka nui o ke kūʻē ʻana o nā maka ʻelua. Heluhelu ʻia ka ʻōlinolino e like me ke kokoke.
+INPUTMONITOR: a row count, OPEN, CLOSE, CLEAR, PAUSE or RESUME	INPUTMONITOR: he helu lālani, OPEN, CLOSE, CLEAR, PAUSE a i ʻole RESUME
+Sorts the runs the other way, so they pour from light to dark.	Hoʻonohonoho i nā holo i kēlā ʻaoʻao, a kahe mai ke kukui a i ka pōʻeleʻele.
+no picture on this cue - nothing decides where the playhead is	ʻaʻohe kiʻi ma kēia cue - ʻaʻohe mea e hoʻoholo i kahi o ke poʻo hoʻokani
+output effects bypassed: no effect and no limit on this device	nā hopena puka ala ʻē: ʻaʻohe hopena a ʻaʻohe palena ma kēia mea hana
+How fast it closes. Slow enough not to chop the ends off words.	Ka wikiwiki o kona pani ʻana. Lohi lawa i ʻoki ʻole ʻia nā hope o nā hua ʻōlelo.
+NETCUE: expected NEW, PROTO, HOST, PORT, ADDRESS, PAYLOAD or SEND	NETCUE: ua manaʻo ʻia NEW, PROTO, HOST, PORT, ADDRESS, PAYLOAD a i ʻole SEND
+Seconds for new image/pattern/browser/Lower Third cues (0 = hold)	Nā kekona no nā cue kiʻi/kāpoʻe/polokalamu kele/Lower Third hou (0 = paʻa)
+Above halfway, a hard cut in the picture resets the loop to clean.	Ma luna o ka hapalua, na ka ʻoki ʻoʻoleʻa ma ke kiʻi e hoʻomaʻemaʻe hou i ka pōʻaiapuni.
+How dark the dark lines go. All the way up is black between lines.	Ka pouli o nā laina pouli. I luna loa, he ʻeleʻele ma waena o nā laina.
+format 2 files are a set of independent patterns, not a performance	ʻO nā faila ʻano 2, he pūʻulu kāpoʻe kūʻokoʻa lākou, ʻaʻole he hōʻikeʻike
+live captions are not installed here (deckboy-listen was not found)	ʻaʻole i hoʻokomo ʻia nā huaʻōlelo ola ma ʻaneʻi (ʻaʻole i loaʻa ʻo deckboy-listen)
+PRESET: expected LIST, SAVE, RECALL, UPDATE, SCOPE, RENAME or DELETE	PRESET: ua manaʻo ʻia LIST, SAVE, RECALL, UPDATE, SCOPE, RENAME a i ʻole DELETE
+network sharing and phone control require an 8+ character passphrase	pono ka huaʻōlelo hūnā 8+ huapalapala no ka hoʻokaʻana pūnaewele a me ke kāohi kelepona
+paired phones removed: they need the QR code or the passphrase again	ua wehe ʻia nā kelepona i hoʻopili ʻia: pono hou lākou i ka QR pāʻālua a i ʻole ka huaʻōlelo hūnā
+How much the picture bends through the lumps, as through thick glass.	Ka nui o ke kekeʻe ʻana o ke kiʻi ma nā puʻupuʻu, me he aniani mānoanoa lā.
+A worn or dirty head: softer, with noise that streaks along the lines.	He poʻo i pala a lepo paha: nahenahe aʻe, me ka walaʻau e kahakaha ana ma nā laina.
+AUDIOFX: expected OFF, BYPASS, or amount and parameters as percentages	AUDIOFX: ua manaʻo ʻia OFF, BYPASS, a i ʻole ka nui a me nā ana ma ka pākēneka
+How abruptly it arrives. Low is a soft cloud, high is a hard porthole.	Ka ʻeleu o kona hōʻea ʻana. Haʻahaʻa he ao palupalu, kiʻekiʻe he puka aniani moku ʻoʻoleʻa.
+DMXCUE LFO: expected <name> LEVEL|COLOUR ON|OFF [<rate Hz>] [<depth %>]	DMXCUE LFO: ua manaʻo ʻia <inoa> LEVEL|COLOUR ON|OFF [<māmā Hz>] [<hohonu %>]
+DMXCUE: expected NEW, SET, FADE, UNIVERSE, HOST, PORT, FIRE or BLACKOUT	DMXCUE: ua manaʻo ʻia NEW, SET, FADE, UNIVERSE, HOST, PORT, FIRE a i ʻole BLACKOUT
+{1}: making a lossless copy ({2} frames stand alone), ready in seconds.	{1}: ke hana ʻia nei he kope nalo ʻole ({2} mōlina kū hoʻokahi), mākaukau i loko o nā kekona.
+DECKLINK: no DeckLink driver on this computer (Blackmagic Desktop Video)	DECKLINK: ʻaʻohe polokalamu hoʻokele DeckLink ma kēia kamepiula (Blackmagic Desktop Video)
+How big the shards are. Small is frosted glass, large is a dropped plate.	Ka nui o nā ʻāpana. Liʻiliʻi he aniani hau, nui he pā i hāʻule.
+OUTPUT HDR: expected ON, OFF, AUTO, SIGNAL PQ|HLG, WHITE <nits> or STATUS	OUTPUT HDR: ua manaʻo ʻia ON, OFF, AUTO, SIGNAL PQ|HLG, WHITE <nits> a i ʻole STATUS
+programme sound is always included; use WEBMONITOR OFF to stop the monitor	komo mau ka leo papahana; e hoʻohana iā WEBMONITOR OFF e hoʻōki i ka papakaumaka
+Copies of copies: none at the left, four at the right. Each one loses more.	Nā kope o nā kope: ʻaʻohe ma ka hema, ʻehā ma ka ʻākau. Nalo hou kēlā me kēia.
+The head drifting off the track: a band of noise rolls through the picture.	Ke ʻauana nei ke poʻo mai ke ala: he kāʻei walaʻau e ʻōwili ana ma loko o ke kiʻi.
+WEBMONITOR SOURCE: PROGRAMME or the number of an output that shows a picture	WEBMONITOR SOURCE: PROGRAMME a i ʻole ka helu o kekahi puka e hōʻike ana i ke kiʻi
+How long the reaction runs each frame. Short is a stain, long is an organism.	Ka lōʻihi o ka holo ʻana o ka hana i kēlā me kēia mōlina. Pōkole he kohu, lōʻihi he mea ola.
+A slow sag in the supply, pulling the filter up and down like a dying battery.	He hāʻule lohi o ka mana, e huki ana i ke kānana i luna a i lalo me he iho uila e pau ana.
+How many places drip: a few big drips at the left, many thin ones at the right.	ʻEhia wahi e kulu ai: kakaʻikahi nā kulu nui ma ka hema, nui nā kulu lahilahi ma ka ʻākau.
+The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	Ka hinuhinu: nā wahi keʻokeʻo mālamalama a me ka waihoʻoluʻu ānuenue kohu ʻaila ma nā puʻupuʻu a me nā lihi.
+How far away. Distance dulls the top and softens the difference between the ears.	Ka mamao. Hoʻonāwaliwali ka mamao i nā leo kiʻekiʻe a hoʻonahenahe i ka ʻokoʻa ma waena o nā pepeiao.
+How hard it holds once it is working. Gentle at the bottom, a limiter at the top.	Ka ikaika o kona paʻa ʻana ke hana ʻo ia. Mālie ma lalo, he mea hoʻopalena ma luna.
+How irregular the growth is. Low gives an even honeycomb, high gives long shards.	Ka like ʻole o ka ulu. Haʻahaʻa he hale meli kaulike, kiʻekiʻe he mau ʻāpana lōʻihi.
+How much of the picture shows behind the lines. None at the left: lines on black.	Ka nui o ke kiʻi e hōʻike ʻia ma hope o nā laina. ʻAʻohe ma ka hema: nā laina ma ka ʻeleʻele.
+FIXTURE ADD: expected <name> dimmer|rgb|rgbw|rgba|drgb|dcct <universe> [<address>]	FIXTURE ADD: ua manaʻo ʻia <inoa> dimmer|rgb|rgbw|rgba|drgb|dcct <ao holoʻokoʻa> [<helu wahi>]
+How bright a pixel has to be before it lifts at all, so only the highlights spike.	Ka mālamalama e pono ai ka pika ma mua o kona piʻi ʻana, i piʻi wale nā wahi mālamalama loa.
+How fast the melt reforms into the live picture. At the left what has melted stays.	Ka wikiwiki o ka hoʻi ʻana o ka mea hehee i ke kiʻi ola. Ma ka hema, noho mau ka mea i hehee.
+Two is a mirror, twelve is a snowflake, and they are completely different pictures.	ʻElua he aniani, ʻumikūmālua he huna hau, a he mau kiʻi ʻokoʻa loa lākou.
+A slow rocking of the viewpoint, which is what makes the depth read without glasses.	He hoʻoluli lohi o ka ʻike ʻana, ʻo ia ka mea e ʻike ʻia ai ka hohonu me ka makaaniani ʻole.
+An old deck: the picture wobbles, bends at the top of the frame and carries hum bars.	He mīkini lipine wikiō kahiko: naue ke kiʻi, pelu ma luna o ke kiʻi a ʻike ʻia nā kaha hum.
+How quickly the room eats the top end. More damping is a softer, more furnished space.	Ka wikiwiki o ka ʻai ʻana o ka lumi i nā leo kiʻekiʻe. ʻOi aku ka hoʻēmi haʻalulu, ʻoi aku ka nahenahe a piha lako o ka lumi.
+How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	Ka nui o nā puʻupuʻu ma ka ʻili: nā ʻale liʻiliʻi ma ka hema, nā puʻupuʻu momona ma ka ʻākau.
+MIDICUE: expected NEW, PORTS, PORT, KIND, CH, D1, D2, DEVICE, CUENUM, LIST, RAW or SEND	MIDICUE: ua manaʻo ʻia NEW, PORTS, PORT, KIND, CH, D1, D2, DEVICE, CUENUM, LIST, RAW a i ʻole SEND
+MASK ASSIGN: expected <id|NONE> CUE | LAYER <output> <playlist> | OUTPUT <n> | MATTE <n>	MASK ASSIGN: ua manaʻo ʻia <id|NONE> CUE | LAYER <output> <playlist> | OUTPUT <n> | MATTE <n>
+MIDICUE KIND: expected note-on, note-off, cc, program, msc-go, msc-stop, msc-resume or raw	MIDICUE KIND: ua manaʻo ʻia note-on, note-off, cc, program, msc-go, msc-stop, msc-resume a i ʻole raw
+How readily an edge catches. Low sets the whole picture alight, high only the hardest lines.	Ka maʻalahi o ka ʻā ʻana o kekahi lihi. Haʻahaʻa: ʻā ke kiʻi holoʻokoʻa; kiʻekiʻe: nā laina ʻoʻoleʻa loa wale nō.
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound or off	SCOPES BIG: ua manaʻo ʻia waveform, parade, vector, diamond, histogram, falsecolour, sound a i ʻole off
+How much of the picture glows: only the brightest at the left, nearly everything at the right.	Ka nui o ke kiʻi e ʻālohilohi ana: ka mea ʻōlinolino loa wale nō ma ka hema, kokoke pau loa ma ka ʻākau.
+How deep the picture is treated as being. The brightness becomes height and is lit from the side.	Ka hohonu o ke kiʻi i manaʻo ʻia. Lilo ka ʻōlinolino i kiʻekiʻe, a hoʻomālamalama ʻia mai ka ʻaoʻao.
+How long it is allowed to run. More steps means the ripples have crossed and reflected more times.	Ka lōʻihi e ʻae ʻia ai e holo. ʻOi aku nā ʻanuʻu, ʻoi aku ka nui o ke kea ʻana a me ka lele hoʻi ʻana o nā ʻale.
+cannot read the file: if it lives in OneDrive or iCloud, open it once so it downloads, then import it	ʻaʻole hiki ke heluhelu i ka faila: inā aia ma OneDrive a i ʻole iCloud, e wehe hoʻokahi manawa i hoʻoiho ʻia, a laila e hoʻokomo
+An old tape loses bits of its oxide: dropouts flick white and repeat the line above, and the colour fizzes.	Hāʻule ka oxide o ka lipine kahiko: lapa keʻokeʻo nā hakahaka a hana hou i ka laina ma luna, a ʻūhū ka waihoʻoluʻu.
+How wide a view is being compressed. Narrow is a punch down the middle, wide folds the whole frame into the centre.	Ka laulā o ka ʻike e kaomi ʻia ana. Haiki, he kuʻi i waena pono; laulā, pelu ke kiʻi holoʻokoʻa i waena.
+Keynote could not export this file (it may need permission to be automated: System Settings > Privacy & Security > Automation)	ʻAʻole hiki iā Keynote ke hoʻopuka i kēia faila (pono paha ka ʻae no ka hoʻokele ʻakomi: System Settings > Privacy & Security > Automation)
+TEXTCUE: expected NEW, BODY, ANIM, SIZE, SPEED, ALIGN, CARD, LOWERNEW, LOWER, TITLE, SUB, LOOK, BAR, ACCENT, SCALE, WIGGLE, IN, OUTMOVE or OUT	TEXTCUE: ua manaʻo ʻia NEW, BODY, ANIM, SIZE, SPEED, ALIGN, CARD, LOWERNEW, LOWER, TITLE, SUB, LOOK, BAR, ACCENT, SCALE, WIGGLE, IN, OUTMOVE a i ʻole OUT
+TRACKER: expected GO, BACK, PLAY, STOP, STEP <n>, ADD, SET <step> <deck> <cue|STOP|FADE|VOLUME|OPACITY>, MUTE|SOLO <deck>, JUMP <step> <row>, SECTION <step> <name>, VIEW, LOOP or CLICKER	TRACKER: ua manaʻo ʻia GO, BACK, PLAY, STOP, STEP <n>, ADD, SET <step> <deck> <cue|STOP|FADE|VOLUME|OPACITY>, MUTE|SOLO <deck>, JUMP <step> <row>, SECTION <step> <name>, VIEW, LOOP a i ʻole CLICKER
+Apple keeps the Keynote format secret on purpose, a malicious lock-in tactic, so only Apple's own software can read it properly. Best route: open it in Keynote on iCloud.com (free, in any browser), choose Download a Copy > PDF, and import that PDF	Hūnā ʻo Apple i ke ʻano Keynote me ka manaʻo, he hana hoʻopaʻa ʻino, i hiki i ka polokalamu a Apple wale nō ke heluhelu pono. Ke ala maikaʻi loa: e wehe ma Keynote ma iCloud.com (manuahi, ma kekahi polokalamu kele), e koho iā Download a Copy > PDF, a e hoʻokomo i kēlā PDF
+Enter playlist SMPTE FPS: 24 / 25 / 29.97 / 30	Hoʻokomo i ka SMPTE FPS o ka papa helu: 24 / 25 / 29.97 / 30

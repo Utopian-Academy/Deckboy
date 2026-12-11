@@ -6193,3 +6193,8 @@ nothing to decode	lutho lokuchaza
 the device asked for is not connected	idivayisi ecelwe ayixhunyiwe
 the recordings folder could not be read	ifolda yokuqoshiwe ayikwazanga ukufundwa
 decoded on the processor, not the graphics card	kuchazwe kuprosesa, hhayi ekhadini lemidwebo
+Sound, playlist {1}	Umsindo, uhlu {1}
+Decode, playlist {1}	Ukuchaza, uhlu {1}
+little room for recordings	isikhala esincane sokuqoshiwe
+the MIDI port is not connected	imbobo ye-MIDI ayixhunyiwe
+a recording will stop when the disk is full	ukuqopha kuzoma uma idiski igcwele

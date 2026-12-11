@@ -6222,3 +6222,8 @@ nothing to decode	vaala go vekamiri
 the device asked for is not connected	holo jana vakoro
 the recordings folder could not be read	graku kara vapel mira
 decoded on the processor, not the graphics card	vekamirio kae talwia, va gravekaku kara
+Sound, playlist {1}	Sona, vekaku {1}
+Decode, playlist {1}	Vekamiri, vekaku {1}
+little room for recordings	kiso karpata go graku
+the MIDI port is not connected	MIDI pora vakoro
+a recording will stop when the disk is full	graa hali kae bufa tamo

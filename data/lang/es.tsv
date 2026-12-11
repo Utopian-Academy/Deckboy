@@ -1061,30 +1061,14 @@ START: AGAIN	START: OTRA VEZ
 START: PLAY	START: JUGAR
 Datamosh	Efecto datamosh
 Smear one shot into the next: the clip that moshes well, the effect, and the wait for it.	Embarrar un plano en el siguiente: el clip adecuado, el efecto y la espera.
-STAIRLIFT's music video, with Caroline Polkadot	El v?deo musical de STAIRLIFT, con CAROLINE POLKADOT
-STAIRLIFT - 'Escalator' (music video)	STAIRLIFT - 'Escalator' (v?deo musical)
-THE VIDEO	EL V?DEO
-STAIRLIFT, skapi: a synth-pop duo with one music video, a budget of nine dollars and a dream. Press START.	STAIRLIFT, skapi: un d?o de synth-pop con un v?deo musical, nueve d?lares de presupuesto y un sue?o. Pulsa START.
-Datamosh breaks a video on purpose: one shot smears into the next, and the colours drag along the motion.	El datamosh rompe un v?deo a prop?sito: un plano se embarra en el siguiente y los colores se arrastran con el movimiento.
-We wanted it to look like a memory of a dream of a ride on an escalator.	Quer?amos que pareciera el recuerdo de un sue?o de un viaje en escalera mec?nica.
 THE SOURCE CLIP	EL CLIP DE ORIGEN
-A good mosh starts with a well-made source clip. Moshing a dull clip only makes a smudge.	Un buen datamosh empieza con un clip de origen bien hecho. Aplic?rselo a un clip aburrido solo produce un borr?n.
 WATCH THE CUTS	OBSERVA LOS CORTES
 Every cut starts with a KEYFRAME: a whole picture. Every frame after it is only the changes. Datamosh throws the keyframe away.	Cada corte empieza con un FOTOGRAMA CLAVE: una imagen completa. Cada fotograma posterior solo contiene los cambios. El datamosh descarta el fotograma clave.
 THE EFFECT	EL EFECTO
-In EFFECTS, + adds one: choose DATAMOSH.	En EFECTOS, + a?ade uno: elige DATAMOSH.
-Yes. Break it. Break it like you mean it.	S?. R?mpelo. R?mpelo con ganas.
 THE WAIT	LA ESPERA
-Deckboy makes a moshable copy first: the same clip encoded without the extras that would repair the damage. A few seconds.	Deckboy crea primero una copia apta para datamosh: el mismo clip codificado sin los extras que reparar?an el da?o. Unos segundos.
-This is the other half of a good source: a copy made FOR moshing. The Encoder tab shows it working.	Esta es la otra mitad de un buen material de origen: una copia hecha PARA el datamosh. La pesta?a Codificador muestra el proceso.
-Like waiting for the tour bus. But the tour bus is a codec.	Como esperar al autob?s de la gira. Pero el autob?s es un c?dec.
-It is ready. TAKE it from the top and watch each cut smear into the next.	Ya est?. Usa TAKE desde el principio y mira c?mo cada corte se embarra en el siguiente.
-THAT is the video. That is literally what it looked like in my head.	ESE es el v?deo. As? era exactamente en mi cabeza.
 YOUR OWN CLIPS	TUS PROPIOS CLIPS
-For your own: shoot or cut for it. Hard cuts, loud colour, then one big move: a pan, a zoom, someone running at the lens.	Para los tuyos: graba o monta pensando en esto. Cortes secos, colores intensos y despu?s un gran movimiento: una panor?mica, un zoom, alguien corriendo hacia el objetivo.
 Avoid slow fades and still talking heads: no motion means nothing to drag, and a fade is already a gentle mosh.	Evita los fundidos lentos y las personas hablando sin moverse: sin movimiento no hay nada que arrastrar, y un fundido ya es un datamosh suave.
 Thank you, Deckboy. We are calling the album 'Keyframe Not Found'.	Gracias, Deckboy. Vamos a llamar al ?lbum 'Keyframe Not Found'.
-Still making the copy. Hum something. Anything.	La copia a?n se est? creando. Tararea algo. Lo que sea.
 The SOURCE picker: a Lower Third with a name on it, then a title card with a key-green backdrop.	El selector SOURCE: un Lower Third con un nombre, y luego una cartela con fondo verde de croma.
 Dobar den, skapi. I am Dr. Pixel. Five minutes, and you will run a show. Less, if you listen to me. Our voices change on the VOICE button, bottom left.	Dobar den, skapi. Soy la Dra. Pixel. Cinco minutos y estarás llevando un espectáculo. Menos, si me haces caso. Nuestras voces se cambian con el botón VOICE, abajo a la izquierda.
 EXPERIMENTAL: WORDS	EXPERIMENTAL: PALABRAS
@@ -3578,16 +3562,8 @@ shard size	tamaño de fragmento
 sharpen	enfocar
 sheen	lustre
 lumps	bultos
-refraction	refracci?n
 reform	reformar
 gloss	brillo
-liquid	l?quido
-How fast the picture sags. At the left it barely moves.	Qu? tan r?pido se hunde la imagen. A la izquierda apenas se mueve.
-How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	El tama?o de los bultos de la superficie: ondas finas a la izquierda, masas gruesas a la derecha.
-How much the picture bends through the lumps, as through thick glass.	Cu?nto se deforma la imagen al pasar por los bultos, como a trav?s de un cristal grueso.
-How fast the melt reforms into the live picture. At the left what has melted stays.	Qu? tan r?pido lo derretido vuelve a formar la imagen en vivo. A la izquierda lo derretido permanece.
-The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	El brillo: reflejos blancos y colores de arco?ris, como una pel?cula de aceite, en bultos y bordes.
-Bright: bright things drip over the dark, as text and logos do. Whole picture: everything is wax, and the picture itself runs down in its own colours. Liquid: the picture turns to glossy molten plastic, sagging in lumps with rainbow highlights, and what moves leaves melting ghosts.	Brillante: lo claro gotea sobre lo oscuro, como texto y logos. Imagen completa: todo es cera y la imagen escurre con sus propios colores. L?quido: la imagen se vuelve pl?stico fundido brillante, se hunde en bultos con reflejos de arco?ris y lo que se mueve deja rastros fantasma que se derriten.
 sideways	lateral
 slit scan	barrido de ranura
 slit width	ancho de ranura
@@ -4541,26 +4517,20 @@ Step through the choices	Recorrer las opciones
 shader: cannot read that file	shader: no se puede leer ese archivo
 colour channels run from 0 to 1	los canales de color van de 0 a 1
 SHADER LOAD <path to a .fs file>	SHADER LOAD <ruta a un archivo .fs>
-the value does not fit this input	el valor no es v?lido para esta entrada
 LFO: only a float input has an oscillator	LFO: solo una entrada de coma flotante tiene oscilador
 Pick an ISF shader file (.fs) for this cue	Elegir un archivo de shader ISF (.fs) para este cue
 Drag, click to type, or put it on an oscillator	Arrastrar, pulsar para escribir o asignar un oscilador
 select a shader cue first (SHADER LOAD <path> makes one)	primero selecciona un cue de shader (SHADER LOAD <path> crea uno)
 Open this file in your editor; save it and the picture follows	Abrir este archivo en tu editor; al guardarlo, la imagen se actualiza
 Open the folder where your own shaders live; they appear in SOURCE	Abrir la carpeta de tus shaders; aparecen en SOURCE
-BOUNCE	VAIV?N
 FORWARD	ADELANTE
 {1} ready	{1} listo
 {1}: queued	{1}: en cola
 {1}: not made	{1}: sin crear
 {1}: making {2}%	{1}: creando {2}%
-select a video file cue first	selecciona primero un cue de archivo de v?deo
 could not make the reversed copy	no se pudo crear la copia invertida
 FORWARD, REVERSE, BOUNCE or STATUS	FORWARD, REVERSE, BOUNCE o STATUS
-A long clip: watch the Encoder tab.	Clip largo: vigila la pesta?a Codificador.
 {1}: making a copy first ({2} decodes only forwards). It plays forwards until the copy is ready.	{1}: primero se crea una copia ({2} solo decodifica hacia delante). Se reproduce hacia delante hasta que la copia est? lista.
-Forward, reverse, or bounce (there and back). Reverse and bounce play a copy Deckboy makes once; it plays forwards until the copy is ready	Hacia delante, en reversa o en vaiv?n (ida y vuelta). Reversa y vaiv?n reproducen una copia que Deckboy crea una sola vez; se reproduce hacia delante hasta que la copia est? lista
-{1}: making a lossless copy ({2} frames stand alone), ready in seconds.	{1}: creando una copia sin p?rdidas (los fotogramas de {2} son independientes), lista en segundos.
 A lava lamp: warm blobs rise, merge and let go in the glass. Pick how many, and what the wax and the liquid are.	Una lámpara de lava: las burbujas calientes suben, se unen y se separan en el cristal. Elige cuántas hay y cómo son la cera y el líquido.
 A slow, juicy plasma: sine waves laid over each other and coloured from two colours you pick.	Un plasma lento y de colores intensos: ondas sinusoidales superpuestas, teñidas con los dos colores que elijas.
 A striped sun sinking over a neon grid, seen on a tired television. Raise the scanlines for more tired.	Un sol a rayas se hunde sobre una rejilla de neón, visto en un televisor gastado. Sube las líneas de barrido para desgastarlo más.
@@ -4815,7 +4785,6 @@ Turns the rim's colours round the wheel -- green, yellow, pink, violet, blue	Gir
 The gap under it, as a share of the frame	La separación debajo, como proporción del fotograma
 
 FOLLOWING	SIGUIENDO
-LOST	CONEXI?N PERDIDA
 MISSING CUE	FALTA CUE
 Flat	Plano
 MUTE	SILENCIAR
@@ -6190,3 +6159,37 @@ How big the swirls are: fine curls at the left, the whole picture as one swirl a
 How much the flow curls into itself, like smoke: a smooth liquid at the left, billowing at the right.	Cuánto se enrosca el flujo sobre sí mismo, como el humo: un líquido suave a la izquierda, en volutas a la derecha.
 a gap in the sound in the last minute	un corte en el sonido en el último minuto
 {1} gaps in the sound in the last minute	{1} cortes en el sonido en el último minuto
+LOST	SIN CONEXIÓN
+BOUNCE	VAIVÉN
+liquid	líquido
+THE VIDEO	EL VÍDEO
+refraction	refracción
+select a video file cue first	elige primero un cue de archivo de vídeo
+the value does not fit this input	el valor no sirve para esta entrada
+A long clip: watch the Encoder tab.	Un clip largo: vigila la pestaña Codificador.
+STAIRLIFT - 'Escalator' (music video)	STAIRLIFT - 'Escalator' (videoclip)
+In EFFECTS, + adds one: choose DATAMOSH.	En EFECTOS, + añade uno: elige EFECTO DATAMOSH.
+Yes. Break it. Break it like you mean it.	Sí. Rómpelo. Rómpelo con ganas.
+Renderer	Renderizador
+Disk free	Espacio libre en disco
+Followers	Seguidores
+no reading	sin lectura
+none chosen	ninguno elegido
+Remote clients	Clientes remotos
+{1} (asked: {2})	{1} (solicitado: {2})
+nothing to decode	nada que decodificar
+Sound, playlist {1}	Sonido, lista {1}
+Decode, playlist {1}	Decodificación, lista {1}
+little room for recordings	poco espacio para grabaciones
+the MIDI port is not connected	el puerto MIDI está sin conexión
+the device asked for is not connected	el dispositivo solicitado está sin conexión
+the recordings folder could not be read	no se pudo leer la carpeta de grabaciones
+a recording will stop when the disk is full	la grabación se detendrá cuando el disco esté lleno
+decoded on the processor, not the graphics card	decodificado en el procesador, no en la tarjeta gráfica
+How fast the picture sags. At the left it barely moves.	Lo rápido que se hunde la imagen. A la izquierda apenas se mueve.
+How much the picture bends through the lumps, as through thick glass.	Cuánto se curva la imagen a través de los bultos, como a través de un vidrio grueso.
+{1}: making a lossless copy ({2} frames stand alone), ready in seconds.	{1}: haciendo una copia sin pérdidas (los fotogramas {2} son independientes), lista en segundos.
+The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	El brillo: reflejos blancos y color irisado de mancha de aceite en los bultos y bordes.
+How fast the melt reforms into the live picture. At the left what has melted stays.	Lo rápido que lo fundido vuelve a formar la imagen en vivo. A la izquierda, lo fundido se queda.
+How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	Qué tamaño tienen los bultos de la superficie: ondas finas a la izquierda, manchas gordas a la derecha.
+Forward, reverse, or bounce (there and back). Reverse and bounce play a copy Deckboy makes once; it plays forwards until the copy is ready	Adelante, inverso o vaivén (ida y vuelta). Inverso y vaivén tocan una copia que Deckboy hace una vez; toca hacia adelante hasta que la copia esté lista

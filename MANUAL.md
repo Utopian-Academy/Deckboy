@@ -2078,6 +2078,12 @@ size**, **flow**, **melt** and **shine**, with the picture's own colours, chrome
 [n]` drops a bigger ring (or n of them, up to 8) on cue, from Companion, a MIDI map or a script cue. It
 runs on the graphics card.
 
+**Super Ripple** turns the picture molten. It flows like smoke: pulled along a billowing, swirling flow,
+lit like liquid metal where the flow slopes, with a slow wave rolling through. Its controls are **amount**
+(how far the flow carries the picture), **speed** (slow lava to quick smoke), **size** (fine curls to one
+swirl across the whole picture), **smoke** (a smooth liquid to a billowing one), **gloss** (the
+highlights) and **wave**, with the picture's own colours, chrome or gold. It runs on the graphics card.
+
 **Breath** makes the picture swell and settle on a slow, uneven breath, with a soft swell drifting
 through it. **Pace** sets a breath every 12 seconds to every 2.5; **flow** sets the drift. At its
 starting 35% it moves about two pixels at the edges of a 1080p picture. It runs on the graphics card.
@@ -4436,7 +4442,10 @@ recording, each playlist's sound device) and **CONTROL** (MIDI, game
 controllers, remote clients, phone control, OSC, timecode chase, desks that
 follow this one). Each line has a light: green works, amber needs a look, red
 will stop the show, grey is off. Amber and red say why; click a line to open its
-settings. With a red line and the panel closed, the INFO button is red. Remote:
+settings. A playlist's sound line turns amber when its sound ran out: the sound
+device asked for sound and none was ready, so the room heard a short gap. It says
+how many gaps there were in the last minute. STATUS gives each playlist's total
+(`underruns=`). With a red line and the panel closed, the INFO button is red. Remote:
 `INFO [OPEN | CLOSE | TOGGLE]`.
 
 ## 24. Keyboard Reference

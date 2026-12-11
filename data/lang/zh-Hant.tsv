@@ -1063,32 +1063,6 @@ Every one of those is a real Motion control. Put them on any ~ knob you like.	�
 SELECT: MOTION	SELECT：MOTION
 START: AGAIN	START：再來
 START: PLAY	START：開始
-Datamosh	????
-Smear one shot into the next: the clip that moshes well, the effect, and the wait for it.	?????????????????????????
-STAIRLIFT's music video, with Caroline Polkadot	?CAROLINE POLKADOT???STAIRLIFT??????
-STAIRLIFT - 'Escalator' (music video)	STAIRLIFT - 'Escalator'???????
-THE VIDEO	??
-STAIRLIFT, skapi: a synth-pop duo with one music video, a budget of nine dollars and a dream. Press START.	STAIRLIFT?skapi??????????????????????????????????START?
-Datamosh breaks a video on purpose: one shot smears into the next, and the colours drag along the motion.	???????????????????????????????
-We wanted it to look like a memory of a dream of a ride on an escalator.	??????????????????????
-THE SOURCE CLIP	????
-A good mosh starts with a well-made source clip. Moshing a dull clip only makes a smudge.	??????????????????????????????
-WATCH THE CUTS	????
-Every cut starts with a KEYFRAME: a whole picture. Every frame after it is only the changes. Datamosh throws the keyframe away.	??????????????????????????????????????????
-THE EFFECT	??
-In EFFECTS, + adds one: choose DATAMOSH.	?????+???????????DATAMOSH?
-Yes. Break it. Break it like you mean it.	???????????????
-THE WAIT	??
-Deckboy makes a moshable copy first: the same clip encoded without the extras that would repair the damage. A few seconds.	Deckboy??????????????????????????????????????????
-This is the other half of a good source: a copy made FOR moshing. The Encoder tab shows it working.	?????????????????????????????????
-Like waiting for the tour bus. But the tour bus is a codec.	??????????????????????
-It is ready. TAKE it from the top and watch each cut smear into the next.	??????TAKE?????????????????????
-THAT is the video. That is literally what it looked like in my head.	????????????????????
-YOUR OWN CLIPS	?????
-For your own: shoot or cut for it. Hard cuts, loud colour, then one big move: a pan, a zoom, someone running at the lens.	?????????????????????????????????????????????????????
-Avoid slow fades and still talking heads: no motion means nothing to drag, and a fade is already a gentle mosh.	???????????????????????????????????????
-Thank you, Deckboy. We are calling the album 'Keyframe Not Found'.	????Deckboy????????'Keyframe Not Found'?
-Still making the copy. Hum something. Anything.	??????????????????
 The SOURCE picker: a Lower Third with a name on it, then a title card with a key-green backdrop.	SOURCE 選擇器：一條有名字的 Lower Third，然後一張去背綠底的標題字卡。
 Dobar den, skapi. I am Dr. Pixel. Five minutes, and you will run a show. Less, if you listen to me. Our voices change on the VOICE button, bottom left.	多巴爾·登，斯卡皮。我是像素博士。五分鐘，你就能主控一場演出。聽我的，用不到五分鐘。 左下角的 VOICE 按鈕可以切換我們的聲音。
 EXPERIMENTAL: WORDS	實驗性: 文字
@@ -2103,7 +2077,7 @@ Put the pitch on an oscillator: Motion X sweeps it like a theremin	把音高交�
 A disarmed cue stays in the list and does nothing; GO steps over it	已解除的 Cue 留在清單中但不做任何事;GO 會跳過它
 Where the clock reads from this cue on; click the value to type one	從此 Cue 起時鐘讀數的來源;點擊數值輸入
 Add a dashboard button that fires this master by name, from anywhere	在儀表板新增一個按鈕,可從任何地方依名稱觸發此主控
-New here? LEARN THE BASICS takes five minutes. We'll show you round.	第一次來?學習基礎只要五分鐘。我們帶你逛一圈。
+New here? LEARN THE BASICS takes five minutes. We'll show you round.	第一次來？學習基礎只要五分鐘。我們帶你逛一圈。
 An IPv4 address, or 255.255.255.255 to broadcast to the whole network	IPv4 位址,或用 255.255.255.255 向整個網路廣播
 How much playing audio widens and brightens the pattern. 0 free-runs.	播放的聲音讓圖案變寬變亮的程度。0 為自由執行。
 LED panel width in pixels - what one tile really is. Click to type it	LED 面板寬度(像素):一塊磁磚的真實大小。點擊輸入
@@ -3464,17 +3438,6 @@ shake	抖動
 shard size	碎片大小
 sharpen	銳利化
 sheen	光澤
-lumps	??
-refraction	??
-reform	??
-gloss	??
-liquid	??
-How fast the picture sags. At the left it barely moves.	?????????????????
-How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	?????????????????????????
-How much the picture bends through the lumps, as through thick glass.	?????????????????????
-How fast the melt reforms into the live picture. At the left what has melted stays.	??????????????????????????????
-The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	???????????????????????
-Bright: bright things drip over the dark, as text and logos do. Whole picture: everything is wax, and the picture itself runs down in its own colours. Liquid: the picture turns to glossy molten plastic, sagging in lumps with rainbow highlights, and what moves leaves melting ghosts.	亮部：文字、標誌等亮處滴落到暗處。整幅畫面：一切變成蠟，畫面以自身顏色流下。 ??????????????????????????????????????????????
 sideways	橫向
 slit scan	狹縫掃描
 slit width	狹縫寬度
@@ -4591,7 +4554,6 @@ A long clip: watch the Encoder tab.	片段較長: 請查看編碼器分頁.
 {1}: making a copy first ({2} decodes only forwards). It plays forwards until the copy is ready.	{1}: 先產生副本 ({2} 僅支援正向解碼). 副本就緒前仍正向播放.
 Forward, reverse, or bounce (there and back). Reverse and bounce play a copy Deckboy makes once; it plays forwards until the copy is ready	正向、倒放或往返播放. 倒放和往返播放使用 Deckboy 一次產生的副本; 副本就緒前仍正向播放
 FORWARD, REVERSE, BOUNCE or STATUS	FORWARD, REVERSE, BOUNCE 或 STATUS
-{1}: making a lossless copy ({2} frames stand alone), ready in seconds.	{1}??????????{2}??????????????
 A lava lamp: warm blobs rise, merge and let go in the glass. Pick how many, and what the wax and the liquid are.	熔岩燈：溫暖的團塊在玻璃中升起、融合又分離。可選擇數量，以及蠟和液體的顏色。
 A slow, juicy plasma: sine waves laid over each other and coloured from two colours you pick.	緩慢而色彩濃郁的電漿圖案：正弦波層層疊加，用你選擇的兩種顏色著色。
 A striped sun sinking over a neon grid, seen on a tired television. Raise the scanlines for more tired.	老舊電視上，條紋太陽在霓虹網格上方下沉。增加掃描線，讓電視顯得更老舊。
@@ -4843,9 +4805,6 @@ How fast the crosses turn. They always turn a little: the dots vanish only while
 Drift (still shapes that seem to turn), ouchi (a disc that floats), cafe (straight rows that look tilted), vanish (dots that disappear while you stare), grid (dots that flicker and are not there) or dancer (it spins whichever way you see it)	漂移（看似在轉動的靜止形狀）、ouchi（漂浮的圓盤）、cafe（看似傾斜的筆直列）、消失（盯著看時消失的圓點）、網格（閃爍且並不存在的圓點）或舞者（無論你看到它朝哪個方向轉，它就朝那個方向轉）
 The gap under it, as a share of the frame	下方間隙占畫面的比例
 
-FOLLOWING	???
-LOST	????
-MISSING CUE	?? CUE
 Flat	平坦
 MUTE	靜音
 pace	節奏
@@ -6192,3 +6151,41 @@ How big the swirls are: fine curls at the left, the whole picture as one swirl a
 How much the flow curls into itself, like smoke: a smooth liquid at the left, billowing at the right.	流動自我捲曲的程度，如煙霧：左邊為平滑的液體，右邊為翻騰。
 a gap in the sound in the last minute	最近一分鐘內聲音有一處間隙
 {1} gaps in the sound in the last minute	最近一分鐘內聲音有 {1} 處間隙
+LOST	遺失
+gloss	光澤
+lumps	團塊
+liquid	液體
+reform	重塑
+THE WAIT	等待
+FOLLOWING	正在跟隨
+THE VIDEO	視訊
+THE EFFECT	效果
+refraction	折射
+MISSING CUE	缺少 CUE
+WATCH THE CUTS	觀看切換點
+YOUR OWN CLIPS	你自己的片段
+THE SOURCE CLIP	原始片段
+STAIRLIFT - 'Escalator' (music video)	STAIRLIFT - 'Escalator'（音樂影片）
+In EFFECTS, + adds one: choose DATAMOSH.	在效果中，按 + 新增一個：選擇資料錯碼。
+Renderer	渲染器
+Disk free	磁碟剩餘
+Followers	跟隨者
+no reading	無讀數
+none chosen	未選擇
+Remote clients	遠端用戶端
+{1} (asked: {2})	{1}（要求：{2}）
+nothing to decode	無可解碼內容
+Sound, playlist {1}	聲音，播放清單 {1}
+Decode, playlist {1}	解碼，播放清單 {1}
+little room for recordings	錄製檔案空間不足
+the MIDI port is not connected	MIDI 連接埠未連線
+the device asked for is not connected	要求的裝置未連線
+the recordings folder could not be read	無法讀取錄製檔案資料夾
+a recording will stop when the disk is full	磁碟已滿時錄製將停止
+decoded on the processor, not the graphics card	由處理器解碼，而非圖形卡
+How fast the picture sags. At the left it barely moves.	畫面下垂的速度。最左邊幾乎不運動。
+How much the picture bends through the lumps, as through thick glass.	畫面透過凸塊的彎曲程度，如同透過厚玻璃。
+{1}: making a lossless copy ({2} frames stand alone), ready in seconds.	{1}：正在製作無損副本（{2} 的影格各自獨立），幾秒內就緒。
+The gloss: white highlights and rainbow oil-slick colour on the lumps and rims.	光澤：凸塊和邊緣上的白色高光與彩虹油膜般的顏色。
+How fast the melt reforms into the live picture. At the left what has melted stays.	熔化部分恢復為直播畫面的速度。最左時，已熔化的部分保持不變。
+How big the lumps in the surface are: fine ripples at the left, fat blobs at the right.	表面團塊的大小：左側是細小波紋，右側是肥大團塊。
