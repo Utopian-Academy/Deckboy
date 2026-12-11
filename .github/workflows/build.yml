@@ -617,6 +617,12 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_sound_gaps.py --exe ./build/Deckboy --report-idle-gaps
 
+      # Each output its own transition: one take, Output 2 CUT while Output 1
+      # dissolves, read off each output's own picture (OUTSNAP); OUTPUT MONITOR.
+      - name: Output transitions
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_output_transitions.py --exe ./build/Deckboy
+
       # The audio monitor: the device you listen on, which playlist, which
       # playlists are out of the room; kept with the desk, and an older show
       # with every playlist in the room. Not in CI before 2026-12-10, and it
@@ -1965,6 +1971,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "the spoken countdown failed" }
           python tools/check_sound_gaps.py --exe build\Release\Deckboy.exe --report-idle-gaps
           if ($LASTEXITCODE -ne 0) { throw "gaps in the sound failed" }
+          python tools/check_output_transitions.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "output transitions failed" }
           python tools/check_audio_monitor.py build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "the audio monitor failed" }
           python tools/check_desk_settings.py --exe build\Release\Deckboy.exe

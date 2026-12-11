@@ -1862,6 +1862,94 @@ export function buildActions(self) {
 			options: [{ type: 'number', label: 'Rings', id: 'count', default: 1, min: 1, max: 8 }],
 			callback: ({ options }) => send(`RIPPLE DROP ${Math.min(8, Math.max(1, Number(options.count) || 1))}`),
 		},
+		// Deckboy 0.99.432: each output its own transition, the monitor's
+		// output, group cues, the spoken countdown, crew pages and INFO.
+		output_transition: {
+			name: 'Output: its own transition',
+			description: "PLAYLIST'S takes the take's transition; CUT or a style with a time wins on that output. Selects the output first.",
+			options: [
+				{ type: 'number', label: 'Output', id: 'output', default: 1, min: 1, max: 16, asInteger: true },
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Transition',
+					id: 'mode',
+					default: 'playlist',
+					choices: [
+						{ id: 'playlist', label: "Playlist's" },
+						{ id: 'cut', label: 'Cut' },
+						{ id: 'crossfade', label: 'Dissolve' },
+						{ id: 'dipblack', label: 'Dip to black' },
+						{ id: 'dipwhite', label: 'Dip to white' },
+					],
+				},
+				{ type: 'number', label: 'Seconds (dissolves and dips)', id: 'seconds', default: 1, min: 0, max: 10, step: 0.1 },
+			],
+			callback: async ({ options }) => {
+				const output = Math.max(1, Math.round(Number(options.output) || 1))
+				const mode = String(options.mode ?? 'playlist')
+				send(`OUTPUT SELECT ${output}`)
+				if (mode === 'playlist' || mode === 'cut') send(`OUTPUT TRANSITION ${mode.toUpperCase()}`)
+				else send(`OUTPUT TRANSITION ${mode.toUpperCase()} ${Math.min(10, Math.max(0, Number(options.seconds) || 0))}`)
+			},
+		},
+		output_monitor: {
+			name: "Desk monitor: which output it shows",
+			description: "0 gives the monitor back to the playlist's own output.",
+			options: [{ type: 'number', label: 'Output (0 = the playlist\'s)', id: 'output', default: 0, min: 0, max: 16, asInteger: true }],
+			callback: async ({ options }) => {
+				const n = Math.max(0, Math.round(Number(options.output) || 0))
+				send(n === 0 ? 'OUTPUT MONITOR PLAYLIST' : `OUTPUT MONITOR ${n}`)
+			},
+		},
+		group_make: {
+			name: 'Group cues: make a group of the selected cues',
+			options: [],
+			callback: async () => send('CUEGROUP MAKE'),
+		},
+		group_ungroup: {
+			name: 'Group cues: ungroup',
+			options: [],
+			callback: async () => send('CUEGROUP UNGROUP'),
+		},
+		group_mode: {
+			name: 'Group cues: how the group plays',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Plays',
+					id: 'mode',
+					default: 'sequence',
+					choices: ['sequence', 'layers', 'mosaic', 'timeline', 'multiout'].map((id) => ({ id, label: id.toUpperCase() })),
+				},
+			],
+			callback: async ({ options }) => send(`CUEGROUP MODE ${choice(options.mode, 'sequence')}`),
+		},
+		spoken: {
+			name: 'Spoken countdown: on or off',
+			options: [onOffOption()],
+			callback: async ({ options }) => send(`SPOKEN ${choice(options.state, 'on')}`),
+		},
+		crew: {
+			name: 'Crew pages: on or off',
+			options: [onOffOption()],
+			callback: async ({ options }) => send(`CREW ${choice(options.state, 'on')}`),
+		},
+		info: {
+			name: 'INFO panel: open, close or toggle',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'INFO',
+					id: 'state',
+					default: 'toggle',
+					choices: ['open', 'close', 'toggle'].map((id) => ({ id, label: id[0].toUpperCase() + id.slice(1) })),
+				},
+			],
+			callback: async ({ options }) => send(`INFO ${choice(options.state, 'toggle')}`),
+		},
 		output_flip: {
 			name: 'Output mirror',
 			description: 'Mirrors the focused output (rear projection, a mirror in the path).',

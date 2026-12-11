@@ -6204,3 +6204,4 @@ OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or second
 the playlist's	della playlist
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: previsto CUE, PLAYLIST, uno stile (CUT, CROSSFADE, DIPBLACK...) o secondi 0-10
 OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: atteso SCALETTA, uno stile (CUT, CROSSFADE, DIPBLACK...) o secondi 0-10
+The playlist's output	L'uscita della playlist

@@ -64,6 +64,8 @@ New for Deckboy 0.99.428:
 - **Lumia:** set any control of the selected Lumia cue, or give a slider an LFO.
 - **Illusion:** set any control of the selected Illusion cue (shape, form, flow, palette, sizes, colours, rotation), or give a slider an LFO.
 - **Layer styles:** switch a style on the selected picture cue (border, shadow, glow, corners, inner shadow, inner glow, bevel, overlay, gradient), set its numbers or colours, or clear them all.
+- **Outputs:** give an output its own transition (the playlist's, cut, or a dissolve or dip with a time), and choose which output the desk's monitor shows.
+- **Group cues, spoken countdown, crew pages, INFO:** make or ungroup a group and set how it plays; switch the spoken countdown and the crew pages on or off; open, close or toggle INFO.
 - **Wiggle:** the selected picture bobs and tilts. **Rotation: spin** turns it round and round with its oscillator.
 - **Pro Player:** play, pause, go to IN or OUT, step, set the speed (0.0001x to 10x) or seek, on the Pro Player layout's PREVIEW or PROGRAM player; set the preview's IN and OUT.
 - **LFO settings** include the amount (for Pulse, Spring, Stairs, Stutter and Clock) and spin (for angles).

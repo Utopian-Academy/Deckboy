@@ -1,0 +1,139 @@
+"""Every output its own programme: one TAKE, each output with its own transition.
+
+Two outputs show one playlist, whose transition is a 2 s dissolve. The take
+goes from a red Colour cue to a blue one, and each output's own picture is
+read with OUTSNAP part-way through:
+
+  - Output 2 set to CUT: it is blue at once while Output 1, PLAYLIST'S, is
+    still part red, part blue;
+  - Output 2 back to PLAYLIST'S: both are mid-dissolve;
+  - Output 2 its own 0.4 s dissolve: at 1 s it has finished, Output 1 has not;
+  - OUTPUT MONITOR picks the output the desk's monitor shows, and PLAYLIST
+    gives it back.
+
+Usage: python tools/check_output_transitions.py [--exe build/windows/Release/Deckboy.exe]
+"""
+
+import argparse
+import os
+import sys
+import tempfile
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import deckboy_testroot  # noqa: E402
+from check_desk_name import Desk, free_port  # noqa: E402
+from check_loop_seam import send  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+failures = 0
+
+
+def check(ok, name, detail=""):
+    global failures
+    print("  %-66s %s%s" % (name, "ok" if ok else "FAIL", ("  " + str(detail)) if detail else ""), flush=True)
+    failures += not ok
+
+
+def centre_rgb(path):
+    """The mean colour of the middle of a BMP the desk wrote."""
+    from PIL import Image
+    for _ in range(100):
+        try:
+            with Image.open(path) as im:
+                im = im.convert("RGB")
+                w, h = im.size
+                box = im.crop((w * 2 // 5, h * 2 // 5, w * 3 // 5, h * 3 // 5)).resize((1, 1))
+                return box.getpixel((0, 0))
+        except (OSError, ValueError):
+            time.sleep(0.05)
+    return None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--exe", default=os.path.join(ROOT, "build", "windows", "Release",
+                                                  "Deckboy.exe" if os.name == "nt" else "Deckboy"))
+    args = ap.parse_args()
+    root = tempfile.mkdtemp(prefix="deckboy-output-transitions-")
+    os.makedirs(os.path.join(root, "data"), exist_ok=True)
+    deckboy_testroot.populate(root)
+    show = os.path.join(root, "show.deckboy")
+    with open(show, "w", encoding="utf-8") as out:
+        out.write("title\tOutput transitions\nupdate_check\t0\n")
+    port = free_port()
+    os.environ.setdefault("SDL_AUDIO_DRIVER", "dummy")
+    os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
+    desk = Desk(os.path.abspath(args.exe), root, show, port)
+
+    def cmd(text):
+        reply = send(port, text).strip()
+        if not reply.startswith("OK"):
+            check(False, text, reply[:160])
+        return reply
+
+    def snaps(tag):
+        """Each output's own next frame, read as the mean colour of its middle."""
+        got = []
+        for n in (1, 2):
+            path = os.path.join(root, "%s-out%d.bmp" % (tag, n))
+            cmd("OUTSNAP %s %d" % (path, n))
+            time.sleep(0.12)
+            got.append(centre_rgb(path))
+        return got
+
+    def red_to_blue(wait):
+        cmd("SELECT 1")
+        cmd("TAKE")
+        time.sleep(3.0)                        # the 2 s dissolve to red is over
+        cmd("SELECT 2")
+        cmd("TAKE")
+        time.sleep(wait)
+        return snaps("t%.1f" % wait)
+
+    def mixed(c):
+        return c is not None and c[0] > 35 and c[2] > 35
+
+    def blue(c):
+        return c is not None and c[0] < 25 and c[2] > 150
+
+    try:
+        for text in ("MASTERVOL 0", "TRANSITION 2.0", "TRANSITIONSTYLE CROSSFADE",
+                     "PATTERN ADD colour-fill", "SELECT 1", "FILL SET #ff0000",
+                     "PATTERN ADD colour-fill", "SELECT 2", "FILL SET #0000ff",
+                     "OUTPUT SELECT 1", "OUTPUT ON", "OUTPUT ADD 1", "OUTPUT ON"):
+            cmd(text)
+            time.sleep(0.3)
+        time.sleep(1.0)
+
+        reply = cmd("OUTPUT TRANSITION")
+        check("playlist" in reply.lower(), "a new output takes the playlist's transition", reply)
+
+        cmd("OUTPUT TRANSITION CUT")
+        o1, o2 = red_to_blue(0.6)
+        check(mixed(o1), "Output 1 (PLAYLIST'S) is mid-dissolve 0.6 s into a 2 s take", o1)
+        check(blue(o2), "Output 2 (CUT) is already the new cue", o2)
+
+        cmd("OUTPUT TRANSITION PLAYLIST")
+        o1, o2 = red_to_blue(0.6)
+        check(mixed(o1) and mixed(o2), "both PLAYLIST'S: both mid-dissolve", (o1, o2))
+
+        cmd("OUTPUT TRANSITION CROSSFADE 0.4")
+        o1, o2 = red_to_blue(1.0)
+        check(mixed(o1), "Output 1 still dissolving at 1 s (2 s, the playlist's)", o1)
+        check(blue(o2), "Output 2 done at 1 s (its own 0.4 s dissolve)", o2)
+
+        reply = cmd("OUTPUT MONITOR 2")
+        check("output 2" in reply.lower(), "OUTPUT MONITOR 2 puts Output 2 on the desk's monitor", reply)
+        reply = cmd("OUTPUT MONITOR PLAYLIST")
+        check("playlist" in reply.lower(), "OUTPUT MONITOR PLAYLIST gives the monitor back", reply)
+        reply = send(port, "OUTPUT MONITOR 9").strip()
+        check(reply.startswith("ERR"), "OUTPUT MONITOR refuses an output that is not there", reply)
+    finally:
+        desk.close()
+    print("\noutput transitions: %s" % ("all cases pass" if not failures else "%d FAILED" % failures))
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

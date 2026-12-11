@@ -4565,6 +4565,26 @@
   // A lesson that is about one output puts that output on the monitor (the
   // two-screens lesson's Output 2); -1 otherwise, and always when no lesson runs.
   int lessonMonitorOutput_ = -1;
+  // THE MONITOR'S OUTPUT, picked under the monitor (James 12-09 board, in 432
+  // on 12-11): -1 is the playlist's main output, as before; otherwise that
+  // output's own picture, so an output with a transition of its own can be
+  // watched from the desk. Falls back to the playlist's output when the
+  // picked one is off or gone.
+  int monitorPickedOutput_ = -1;
+  SDL_Rect monitorOutputPickRect_ {};
+
+  void openMonitorOutputPicker(const SDL_Rect& at) {
+    std::vector<std::pair<std::string, std::string>> choices;
+    choices.push_back({"-1", deckboy::core::i18n::translate("The playlist's output")});
+    for (int o = 0; o < static_cast<int>(project_.outputs.size()); ++o) {
+      choices.push_back({std::to_string(o), outputLabel(o)});
+    }
+    openDropdown("monitor.output", at, choices, std::to_string(monitorPickedOutput_),
+      [this](const std::string& token) { setMonitorOutput(std::atoi(token.c_str())); });
+  }
+  void setMonitorOutput(int o) {
+    monitorPickedOutput_ = (o >= 0 && o < static_cast<int>(project_.outputs.size())) ? o : -1;
+  }
 
   std::optional<int> previewTapOutputIndex(bool allowOff = false) {
     if (tutorial_.active && lessonMonitorOutput_ >= 0 &&
@@ -4578,6 +4598,12 @@
     // fallback in app_update.ipp.
     if (deckIsHeldOffOutput(project_.focusedDeckIndex)) {
       return std::nullopt;
+    }
+    if (monitorPickedOutput_ >= 0 && monitorPickedOutput_ < static_cast<int>(project_.outputs.size()) &&
+        !warpEditorVisible() &&
+        (project_.outputs[static_cast<std::size_t>(monitorPickedOutput_)].enabled || allowOff ||
+         monitorPickedOutput_ == monitorOnlyOutput_)) {
+      return monitorPickedOutput_;
     }
     auto primary = primaryOutputIndexForDeck(project_.focusedDeckIndex);
     if (!primary) {

@@ -3920,6 +3920,32 @@
           sy += pvSectionH + kSectionGap;
         }
 
+        // OUTPUT TRANSITION: this output's own (James 12-09 board, in 432 on
+        // 12-11). PLAYLIST'S is the take's transition, as every output had
+        // before; a style of its own wins on this output, so a confidence
+        // screen can cut while the main screen dissolves. The same list and
+        // the same Length stepper as the playlist's DEFAULT TRANSITION.
+        if (!project_.outputs.empty()) {
+          const int fo = std::clamp(project_.focusedOutputIndex, 0, static_cast<int>(project_.outputs.size()) - 1);
+          const OutputTarget& ot = project_.outputs[static_cast<std::size_t>(fo)];
+          const bool follows = outputFollowsPlaylist(ot);
+          const bool timed = !follows && parseTransitionStyleToken(ot.transitionMode) != TransitionStyle::Cut;
+          const int otH = timed ? sectionH({kRowH, kRowH}) : sectionH({kRowH});
+          SDL_Rect otSection {cx, sy, subContentW, otH};
+          SDL_Rect otBody = drawSectionFrame(otSection, "OUTPUT TRANSITION");
+          VerticalLayout otLayout(otBody, kRowGap);
+          SDL_Rect otStyle = settingsRowIn(otLayout.takeFixed(kRowH), "Transition");
+          drawUIValueControl(otStyle, follows ? std::string("PLAYLIST'S") : transitionStyleLabel(ot.transitionMode));
+          settingsBtns_.push_back({otStyle, kSettingsActionOutputTransitionStyle, "output_trans"});
+          if (timed) {
+            drawSettingsStepper(settingsRowIn(otLayout.takeFixed(kRowH), "Length"),
+                                formatSeconds(ot.transitionSeconds),
+                                kSettingsActionOutputTransitionSecondsDec, kSettingsActionOutputTransitionSecondsInc,
+                                "out_trans");
+          }
+          sy += otH + kSectionGap;
+        }
+
       // ═══════════════════════════════════════════════════════════════
       } else if (settingsVideoSubTab_ == 1) {
       // ─── PROCESSING sub-tab ──────────────────────────────────────
@@ -6760,6 +6786,37 @@
         // In English on purpose: the operator who pressed this could not read
         // the last message they were shown.
         triggerToast("Language reset to English");
+      } else if (sb.action == kSettingsActionOutputTransitionStyle) {
+        // PLAYLIST'S first, then the playlist's own list of styles.
+        const int fo = project_.focusedOutputIndex;
+        if (fo < 0 || fo >= static_cast<int>(project_.outputs.size())) return;
+        auto choices = transitionStyleChoices();
+        choices.insert(choices.begin(), {std::string("playlist"), std::string("PLAYLIST'S")});
+        const OutputTarget& ot = project_.outputs[static_cast<std::size_t>(fo)];
+        const std::string current = outputFollowsPlaylist(ot)
+          ? std::string("playlist") : transitionStyleToken(parseTransitionStyleToken(ot.transitionMode));
+        openDropdown("settings.output_transition", sb.rect, choices, current,
+          [this, fo](const std::string& token) {
+            if (fo < 0 || fo >= static_cast<int>(project_.outputs.size())) return;
+            if (token == "playlist") { setOutputTransition(fo, "playlist", -1.0); return; }
+            // A timed style chosen from PLAYLIST'S starts at the playlist's
+            // length (or 1 s), not at 0 s, which would look like a cut.
+            const OutputTarget& o = project_.outputs[static_cast<std::size_t>(fo)];
+            double secs = -1.0;
+            if (outputFollowsPlaylist(o) || o.transitionSeconds <= 0.0) {
+              const double deckSecs = focusedDeck().transitionSeconds;
+              secs = deckSecs > 0.0 ? deckSecs : 1.0;
+            }
+            setOutputTransition(fo, token, secs);
+          });
+        return;
+      } else if (sb.action == kSettingsActionOutputTransitionSecondsDec ||
+                 sb.action == kSettingsActionOutputTransitionSecondsInc) {
+        const int fo = project_.focusedOutputIndex;
+        if (fo < 0 || fo >= static_cast<int>(project_.outputs.size())) return;
+        const OutputTarget& o = project_.outputs[static_cast<std::size_t>(fo)];
+        const double step = sb.action == kSettingsActionOutputTransitionSecondsInc ? 0.1 : -0.1;
+        setOutputTransition(fo, o.transitionMode, std::clamp(o.transitionSeconds + step, 0.0, 10.0));
       } else if (sb.action == kSettingsActionTransitionSecondsDec) {
         setTransitionSeconds(std::max(0.0, focusedDeck().transitionSeconds - 0.1));
       } else if (sb.action == kSettingsActionTransitionSecondsInc) {

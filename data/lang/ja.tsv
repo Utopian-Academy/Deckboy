@@ -6244,3 +6244,4 @@ OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or second
 the playlist's	プレイリストの
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: 必要な形式: CUE, PLAYLIST, スタイル (CUT, CROSSFADE, DIPBLACK...) または秒数 0-10
 OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: プレイリスト、スタイル (CUT, CROSSFADE, DIPBLACK...) または秒数 0-10 を指定
+The playlist's output	プレイリストの出力

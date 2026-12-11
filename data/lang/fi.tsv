@@ -6240,3 +6240,4 @@ OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or second
 the playlist's	soittolistan
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: odotetaan CUE, PLAYLIST, tyyli (CUT, CROSSFADE, DIPBLACK...) tai sekunnit 0-10
 OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: odotettiin PLAYLIST, tyyliä (CUT, CROSSFADE, DIPBLACK...) tai sekunteja 0-10
+The playlist's output	Soittolistan ulostulo

@@ -6239,3 +6239,4 @@ OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or second
 the playlist's	на плейлиста
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: очаква се CUE, PLAYLIST, стил (CUT, CROSSFADE, DIPBLACK...) или секунди 0-10
 OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: очаква се PLAYLIST, стил (CUT, CROSSFADE, DIPBLACK...) или секунди 0-10
+The playlist's output	Изходът на плейлиста

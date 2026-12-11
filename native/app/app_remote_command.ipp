@@ -11640,6 +11640,28 @@
         remoteCommandDetail_ = outputLabel(project_.focusedOutputIndex);
         return;
       }
+      // OUTPUT MONITOR [<n> | PLAYLIST]: which output's picture the desk's
+      // monitor shows (the picker under the monitor). Bare: says which.
+      if (sub == "MONITOR") {
+        if (parts.size() >= 3) {
+          const std::string word = toUpper(parts[2]);
+          if (word == "PLAYLIST" || word == "PLAYLIST'S" || word == "AUTO") {
+            setMonitorOutput(-1);
+          } else {
+            char* end = nullptr;
+            const long n = std::strtol(parts[2].c_str(), &end, 10);
+            if (!end || *end != '\0' || n < 1 || n > static_cast<long>(project_.outputs.size())) {
+              failRemoteCommand("OUTPUT MONITOR: expected PLAYLIST or an output from 1 to " +
+                                std::to_string(project_.outputs.size()));
+              return;
+            }
+            setMonitorOutput(static_cast<int>(n) - 1);
+          }
+        }
+        remoteCommandDetail_ = monitorPickedOutput_ < 0 ? std::string("the playlist's output")
+                                                        : outputLabel(monitorPickedOutput_);
+        return;
+      }
       // OUTPUT TRANSITION [PLAYLIST | <style> [<seconds>] | <seconds>]: the
       // focused output's own transition (every output is its own programme).
       if (sub == "TRANSITION") {

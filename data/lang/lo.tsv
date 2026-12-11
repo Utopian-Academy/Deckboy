@@ -6108,3 +6108,4 @@ OUTPUT TRANSITION: expected CUE, a style (CUT, CROSSFADE, DIPBLACK...) or second
 the playlist's	ຂອງ playlist
 OUTPUT TRANSITION: expected CUE, PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ຕ້ອງເປັນ CUE, PLAYLIST, ແບບໜຶ່ງ (CUT, CROSSFADE, DIPBLACK...) ຫຼື ວິນາທີ 0-10
 OUTPUT TRANSITION: expected PLAYLIST, a style (CUT, CROSSFADE, DIPBLACK...) or seconds 0-10	OUTPUT TRANSITION: ຕ້ອງການ PLAYLIST, ແບບໜຶ່ງ (CUT, CROSSFADE, DIPBLACK...) ຫຼື 0-10 ວິນາທີ
+The playlist's output	ຂາອອກຂອງ playlist

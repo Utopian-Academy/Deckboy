@@ -1771,6 +1771,19 @@ everything. Its sound goes to the playlist's device and into that output's
 recording, stream and NDI. A cue on one output does not auto-advance in this
 version. Remote: `CUEOUTPUT [PLAYLIST'S | <output>]` (ALL is also accepted).
 
+### Each output its own transition
+
+Settings > Video Outputs > Screen, OUTPUT TRANSITION, sets the selected
+output's transition. PLAYLIST'S (the default) takes the take's transition: the
+playlist's, or a cue's own. Pick CUT, or a style and a Length, and that output
+uses its own on every take; it wins over the cue's. So the main screen can
+dissolve while a confidence screen cuts. The sound follows the take. Remote:
+`OUTPUT TRANSITION [PLAYLIST | <style> [<seconds>] | <seconds>]`.
+
+The caption under the monitor picks which output the monitor shows: the
+playlist's output (the default), or any one output, to watch an output with its
+own transition from the desk. Remote: `OUTPUT MONITOR [<n> | PLAYLIST]`.
+
 ## 13. Recording
 
 The program output can be written to a file while the show runs. `RECORD` sits

@@ -3313,7 +3313,7 @@
          [selectNamed] { selectNamed("The planet"); }},
         {"ROLL IT", "ENTER",
          "TAKE the planet. Watch it arrive.",
-         "The transition belongs to the cue arriving. Each cue chooses its own entrance.",
+         "The transition belongs to the cue arriving. Each cue chooses its own entrance. Each output can also have its own: Settings > Video Outputs > Screen, OUTPUT TRANSITION.",
          "OPTIMUS PRIMETIME", "Operators... roll the transition.",
          [this, named] { return lessonCueLive(named("The planet")); },
          [this, named] { lessonTake(named("The planet")); },
@@ -3907,6 +3907,28 @@
          [this, isEncore, homeworkOnTwo] { return lessonCueLive(isEncore) && !homeworkOnTwo(); },
          [this, isEncore] { lessonTake(isEncore); },
          [this, isEncore] { return lessonTakeTarget(isEncore); },
+         [this] { project_.focusedOutputIndex = 1; lessonMonitorOutput_ = 1; }},
+        {"THE QUICK CHANGE", "ENTER",
+         "Make the school hall change in a blink. Settings > Video Outputs, Output 2, Screen: OUTPUT TRANSITION, pick CUT. Then TAKE 'The concert'.",
+         "Every output can have its own transition. PLAYLIST'S takes the take's, the playlist's or a cue's own. Give an output one of its own and it wins there: the arena dissolves while the school hall cuts.",
+         "HANNA MONTANYA", "The arena gets the slow fade. The school hall gets a jump cut. Nobody suspects a thing.",
+         [this, isConcert] {
+           return project_.outputs.size() > 1 && !outputFollowsPlaylist(project_.outputs[1]) &&
+                  parseTransitionStyleToken(project_.outputs[1].transitionMode) == TransitionStyle::Cut &&
+                  lessonCueLive(isConcert);
+         },
+         [this, isConcert] {
+           setOutputTransition(1, "cut", -1.0);
+           settingsOpen_ = false;
+           lessonTake(isConcert);
+         },
+         [this, isConcert] {
+           const bool cutSet = project_.outputs.size() > 1 && !outputFollowsPlaylist(project_.outputs[1]) &&
+                               parseTransitionStyleToken(project_.outputs[1].transitionMode) == TransitionStyle::Cut;
+           if (!cutSet) return settingsOpen_ ? lessonSettingRect(kSettingsActionOutputTransitionStyle)
+                                             : tutorialButtonRect("MENU");
+           return settingsOpen_ ? SDL_Rect {} : lessonTakeTarget(isConcert);
+         },
          [this] { project_.focusedOutputIndex = 1; lessonMonitorOutput_ = 1; }},
         {"A RED TAG", nullptr,
          "OUTPUT only offers the outputs that show this playlist. A red OUT 2! means that output stopped showing it, and your cue is singing to an empty room.",

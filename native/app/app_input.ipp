@@ -820,6 +820,10 @@
       return;
     }
     // The monitor's view switch, and the scopes drawn over the monitor.
+    if (monitorOutputPickRect_.w > 0 && pointInRect(x, y, monitorOutputPickRect_)) {
+      openMonitorOutputPicker(monitorOutputPickRect_);
+      return;
+    }
     if (scopesViewBtnRect_.w > 0 && pointInRect(x, y, scopesViewBtnRect_)) {
       dispatchQuickAction(QuickAction::ScopesCycleView);
       return;

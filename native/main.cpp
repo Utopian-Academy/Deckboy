@@ -9006,6 +9006,11 @@ class App {
   static constexpr int kSettingsActionTransitionSecondsDec = 611;
   static constexpr int kSettingsActionTransitionSecondsInc = 612;
   static constexpr int kSettingsActionTransitionStyleCycle = 613;
+  // An output's own transition (Settings > Video Outputs > Screen): its style
+  // list and its length. 832-834: free after the display-select block.
+  static constexpr int kSettingsActionOutputTransitionStyle = 832;
+  static constexpr int kSettingsActionOutputTransitionSecondsDec = 833;
+  static constexpr int kSettingsActionOutputTransitionSecondsInc = 834;
   static constexpr int kSettingsActionThemeDropdown = 614;
   static constexpr int kSettingsActionLayoutDropdown = 60301;
   static constexpr int kSettingsActionOutputRename = 60302;

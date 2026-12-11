@@ -3328,15 +3328,24 @@
     drawMonitorCornerTicks(warpMonitorInner_, hasLiveVideo);
 
     {
-      int focusedOutputIndex = std::clamp(project_.focusedOutputIndex, 0, std::max(0, static_cast<int>(project_.outputs.size()) - 1));
-      auto [outW, outH] = outputRenderSizeForOutput(focusedOutputIndex);
-      std::string outInfo = outputLabel(focusedOutputIndex)
-        + "  " + std::to_string(outW) + "x" + std::to_string(outH);
-      SDL_Rect outInfoRect {programMonitorRect.x + uiScaled(4), monitorChromeBottom_,
-                            programMonitorRect.w - uiScaled(8),
-                            std::max(uiScaled(20), textLineHeight(fontSmall_))};
-      drawTextSafe(controlRenderer_, fontSmall_, outInfoRect, outInfo,
-                   hasLiveVideo ? pal.mid : (showMascot ? pal.inkSoft : pal.dark));
+      // THE CAPTION IS THE MONITOR'S OUTPUT PICKER: the output whose picture
+      // the monitor shows, its size, and a click to pick another.
+      monitorOutputPickRect_ = {};
+      if (!project_.outputs.empty()) {
+        const int last = static_cast<int>(project_.outputs.size()) - 1;
+        const std::optional<int> tapped = previewTapOutputIndex(/*allowOff=*/true);
+        const int shown = std::clamp(tapped ? *tapped : project_.focusedOutputIndex, 0, last);
+        auto [outW, outH] = outputRenderSizeForOutput(shown);
+        std::string outInfo = outputLabel(shown) + "  " + std::to_string(outW) + "x" + std::to_string(outH) + "  \xe2\x96\xbe";
+        const int lineH = std::max(uiScaled(20), textLineHeight(fontSmall_));
+        int infoW = 0;
+        textSizeShown(fontSmall_, outInfo.c_str(), 0, &infoW, nullptr);
+        const SDL_Rect outInfoRect {programMonitorRect.x + uiScaled(4), monitorChromeBottom_,
+                                    std::min(programMonitorRect.w - uiScaled(8), infoW + uiScaled(8)), lineH};
+        drawTextSafe(controlRenderer_, fontSmall_, outInfoRect, outInfo,
+                     hasLiveVideo ? pal.mid : (showMascot ? pal.inkSoft : pal.dark));
+        monitorOutputPickRect_ = outInfoRect;
+      }
     }
 
     // Draw A and B either side of the program. After the program monitor is
