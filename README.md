@@ -35,60 +35,63 @@ Free and open source, for Windows, macOS and Linux.
 **If Deckboy is useful to you, ⭐ star this repository** (top right): it is how the next
 operator finds it, and how you find it again.
 
-### What's new in 0.99.431
+### What's new in 0.99.432
 
-[Release notes and downloads](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.431)
+[Release notes and downloads](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.432)
 
-0.99.431 puts Surf in the desk's SOURCE menu (SOURCE > MADE BY DECKBOY). In 0.99.430 the desk could add it only
-with a remote command. The SOURCE menu also has more sections and less empty space. The rest is new in 0.99.430
-([release notes](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.430)):
+0.99.432 adds group cues, one output per cue and the Pro Player layout. New controls help you run
+the show, check its health and give the crew the information they need.
 
-**Deckboy Pocket (new)**
+**Cues and running order**
 
-<a href="https://utopian-academy.github.io/Deckboy/pocket-zine.html"><img src="docs/images/zine/cover.png" width="200" align="right" alt="Deckboy stands on a phone held by Dr. Pixel and Prof. Video: the cover of the Pocket zine"></a>
+- Group cues play up to eight cues from one GO. Select cues, right-click and select **make group**.
+  Play them in sequence, in layers, in a mosaic, at separate start times or across separate outputs.
+- One output per cue lets a cue play on one output while the other outputs keep their pictures.
+  Choose the output in the cue's OUTPUT section. PLAY, PAUSE and STOP act on the whole playlist.
+- Separators add headings such as ACT 2 or INTERVAL. They never play. GO and NEXT go past them.
+- Delays add WAIT cues. A WAIT keeps the picture and sound on air, then takes the next cue
+  after the time you set.
+- Row pictures show a video's first frame, an image, a pattern, a live source or a sound waveform.
+  Right-click a cue to use a picture from a file or the current frame.
 
-- Deckboy Pocket runs a show from an Android phone (Android 10 or later, 64-bit). It uses the same engine and
-  show files as the desk.
-- The D-pad is a T-bar. Hold RIGHT to move a transition by hand. Release it to stop the transition between
-  the two pictures.
-- On a cue's PLACE page, drag the picture to move it, pinch to resize it and twist to turn it. Drag an edge
-  to crop it.
-- A value can follow the phone. Set its LFO to TILT, TURN, SHAKE or MIC.
-- Connect a USB-C to HDMI adapter to show the output on a screen. MENU > OUTPUT can fit the picture to a wall,
-  crop it and mirror it.
-- The Companion module controls Pocket over USB, on port 5510.
-- The guide is a [zine](https://utopian-academy.github.io/Deckboy/pocket-zine.html). Read it online, or
-  print it on one sheet and fold it.
+**Pro Player**
 
-**Desk**
-- A second desk can follow the first as a backup (`Settings > Network > Follow a desk`). It plays in step
-  with no picture and no sound. If the first desk stops for 0.5 to 4 seconds, the backup takes over.
-- A phone that follows the desk is an output (`Settings > Video Outputs > Phones`). It can show a playlist, or
-  it can be a playlist that the desk runs.
-- Nine layouts arrange the desk for different jobs (`Settings > System > APPEARANCE > Layout`).
-- 24 new skins are rendered in 3D.
-- Mirror flips an output horizontally, vertically or both. Use it for rear projection.
-- You can save a cue's effects as a chain and load the chain on other cues (`FX SAVE`, `FX LOAD`).
-- The Space key can do TAKE (`Settings > System > SHOW FLOW`).
+- The Pro Player layout puts a cue table above large PREVIEW and PROGRAM pictures.
+  The table shows comments, sections, lengths, loops, holds, continues and fades.
+- Preview the selected cue with its own sound on a separate sound output. Set IN and OUT before
+  you take it. TAKE starts the cue at IN.
+- Each player has frame steps, fades and speed controls. Speed can change the pitch or keep it.
+  The program scrub must be armed before use.
 
-**Sources and effects**
-- Surf is a sea that you can throw things into. It has its own music.
-- Illusion shows six optical illusions.
-- Mega Ripple puts the picture under moving water. Breath makes the picture swell and settle slowly.
-- The Critter Brush in Draw paints with small animated creatures.
-- Each value of a pattern or a synth can have an LFO.
+**Picture**
 
-**Fixes**
-- Streams and recordings did not start with ffmpeg 9.1. They start now.
-- On Windows, command-line flags such as `--devices` showed nothing in Command Prompt or PowerShell. The
-  output now shows in that window.
+- Layer styles add borders, shadows, glows, rounded corners, a bevel and colour or gradient overlays.
+  Each style has its own switch and controls. Every number can have an oscillator.
+- Style sizes follow the picture's size, so the same style works on a small picture-in-picture
+  and a full screen.
+- Super Ripple makes the picture flow like smoke and shine like liquid metal. Set the speed,
+  swirl size, smoke, gloss and wave. Keep the picture's colours, or use chrome or gold.
+  It runs on the graphics card.
 
-**Languages**
-- Deckboy is now in Lithuanian. That makes 38 languages.
+**Controls**
 
-**Companion**
-- The Companion module is version 1.2.0. It adds actions for Surf, Mega Ripple, output Mirror, desk layouts
-  and playlist names.
+- Game controllers run the desk without setup. Use a gamepad or a supported flight stick.
+  Settings > Control > CONTROLLERS lets you use the ready-made map, turn it off or make your own.
+- Editable keyboard shortcuts let each action have two keys. Save profiles, import or export them,
+  and press Ctrl+/ to see the keys in use.
+
+**Crew and sound**
+
+- Crew pages show a countdown or the running order on a tablet or phone. Turn them on in
+  Settings > Network > PHONE & TABLET, then open `/crew`.
+- The spoken countdown says the time left through a sound device you choose. Use the SPOKEN chip
+  above the monitor. Set the voice, device, volume and numbers in Settings > Audio.
+
+**Show health**
+
+- INFO above the program monitor shows picture, output and control health. Lights mark what works,
+  what needs a look and what will stop the show. Amber and red lines say why.
+- Click a line to open its settings. INFO also reports recent gaps in a playlist's sound.
 
 ### A closer look
 
