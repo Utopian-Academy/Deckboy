@@ -102,8 +102,16 @@ def main():
             print("  %-62s REPORTED (%d on this runner's stand-in device)" % ("plain playback: no gaps", before))
         else:
             check(before == 0, "plain playback: no gaps", before)
+        # INFO must AGREE with the counter: quiet with no gaps, naming them when
+        # there were some. CI on 22ebbe3c counted one real gap in plain
+        # playback (a two-core runner's stand-in device ran dry once; 0 on
+        # every other run) and INFO rightly said so -- the old case demanded
+        # silence regardless and failed INFO for being correct.
         line = sound_line(port)
-        check("gap" not in line, "INFO's sound line says nothing of gaps", line)
+        if before:
+            check("gap" in line, "INFO's sound line names the gap plain playback had", line)
+        else:
+            check("gap" not in line, "INFO's sound line says nothing of gaps", line)
 
         send(port, "TESTAUDIOSTALL 400")
         time.sleep(1.5)
