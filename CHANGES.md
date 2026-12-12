@@ -1,6 +1,6 @@
 # CHANGES - Incremental Updates (March-October 2026)
 
-## Unreleased
+## 2026-12-12 - v0.99.435 (lip sync comes back at once after a pause in the sound)
 
 ### Desk
 - Fixed: after a pause in the sound, lip sync now comes back at once. When the machine is busy for a moment, or the sound device glitches, the picture runs on while the sound stops. Before, the picture was then up to 150 ms off the sound and came back at 5 ms a second: a 70 ms pause left the sound 50-60 ms late for about 7 seconds, at the edge of what EBU R37 allows (60 ms late). Now, if the picture stays more than 30 ms off the sound for a quarter of a second, it lines up with the sound again. Steady playback is unchanged (60 s on a real sound card, no realignment). STATUS shows the count as `av_steps=`.

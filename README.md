@@ -35,6 +35,15 @@ Free and open source, for Windows, macOS and Linux.
 **If Deckboy is useful to you, ⭐ star this repository** (top right): it is how the next
 operator finds it, and how you find it again.
 
+### What's new in 0.99.435
+
+[Release notes and downloads](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.435)
+
+0.99.435 fixes lip sync after a pause in the sound. When the computer is busy for a moment, or the
+sound device glitches, the sound stops while the picture runs on. The picture was then up to 150 ms
+ahead of the sound and came back at 5 ms a second: a 70 ms pause left the sound 50-60 ms late for
+about 7 seconds, at the edge of what EBU R37 allows. Now the picture lines up with the sound again within a quarter of a second.
+
 ### What's new in 0.99.434
 
 [Release notes and downloads](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.434)
