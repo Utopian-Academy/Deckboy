@@ -815,6 +815,9 @@ class MediaEngine {
   // a residual drift is the engine's or the measuring path's.
   double avSyncErrorSeconds() const { return clockDriftFiltered_; }
   double clockTrimRatio() const { return clockTrim_; }
+  // Times the picture was re-anchored to the sound after a step (a pause in
+  // the sound) since this engine started: 0 in steady playback.
+  std::uint64_t avStepCount() const { return avStepCount_; }
   bool reachedEnd();                      // true once playback reached the end
   // The cue is in a SEQUENCE group: a hold at its end still signals the end,
   // so the group goes on to its next cue. Cleared by every loadCue.
@@ -1970,6 +1973,14 @@ class MediaEngine {
   double clockTrim_ = 1.0;
   double clockDriftFiltered_ = 0.0;
   bool clockDriftPrimed_ = false;
+  // When the picture went more than kAvStepDriftSeconds off the sound clock,
+  // the same side all along (0 = it is not); see the step in update().
+  Uint64 clockDriftOverSinceMs_ = 0;
+  std::uint64_t avStepCount_ = 0;
+  double clockDriftFast_ = 0.0;   // the error smoothed over 0.1 s, for the step
+  bool clockDriftFastPrimed_ = false;
+  std::chrono::steady_clock::time_point clockDriftFastTick_{};
+  int clockDriftOverSign_ = 0;
   std::chrono::steady_clock::time_point clockDriftLastTick_ {};
   // Frames sitting in the operator's audio delay line: counted by
   // audioFramesQueued_ but not yet handed to the device, so the video clock

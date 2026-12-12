@@ -1570,9 +1570,44 @@ void MediaEngine::update() {
       // leaves well under a millisecond at the rates real cards differ by.
       // A snap remains for a real break -- a device glitch, a dropout -- where
       // easing would take seconds to catch up.
+      //
+      // A STEP IS PUT RIGHT AT ONCE. Steering at 0.5% is for clocks that
+      // drift; a pause in the sound (the machine busy for 70 ms, a device
+      // glitch) is a step. The picture runs on through it while the sound
+      // does not, and steering took 10-12 s to take 60 ms out: lip sync past
+      // EBU R37's +40 ms for that long (measured: a 70 ms freeze of the desk
+      // read +52..+59 ms for 7 s; GitHub's Windows runner read +62 ms mid-clip
+      // in check_av_sync). The error smoothed over a tenth of a second (the
+      // raw reading jumps 10-20 ms as a device takes sound in chunks; raw
+      // against a line, the chunks kept resetting the hold) past 30 ms, on
+      // the same side for a quarter of a second: the picture is re-anchored
+      // to the sound, as past 150 ms below.
+      constexpr double kAvStepDriftSeconds = 0.030;
+      constexpr Uint64 kAvStepHoldMs = 250;
+      {
+        const auto fastNow = std::chrono::steady_clock::now();
+        const double fdt = clockDriftFastPrimed_
+          ? std::clamp(std::chrono::duration<double>(fastNow - clockDriftFastTick_).count(), 0.0, 0.25)
+          : 0.0;
+        clockDriftFast_ = clockDriftFastPrimed_
+          ? clockDriftFast_ + (drift - clockDriftFast_) * (1.0 - std::exp(-fdt / 0.1))
+          : drift;
+        clockDriftFastPrimed_ = true;
+        clockDriftFastTick_ = fastNow;
+      }
+      const int driftSign = clockDriftFast_ > kAvStepDriftSeconds ? 1 : clockDriftFast_ < -kAvStepDriftSeconds ? -1 : 0;
+      if (driftSign == 0 || driftSign != clockDriftOverSign_) {
+        clockDriftOverSign_ = driftSign;
+        clockDriftOverSinceMs_ = driftSign != 0 ? nowMs : 0;
+      }
+      const bool steppedOff = clockDriftOverSinceMs_ != 0 && nowMs - clockDriftOverSinceMs_ >= kAvStepHoldMs;
       const auto tick = std::chrono::steady_clock::now();
       if (clockAdvancing && audioClock >= 0.0 && !nearEnd) {
-        if (std::abs(drift) > 0.15) {
+        if (std::abs(drift) > 0.15 || steppedOff) {
+          if (steppedOff && std::abs(drift) <= 0.15) ++avStepCount_;
+          clockDriftOverSign_ = 0;
+          clockDriftOverSinceMs_ = 0;
+          clockDriftFastPrimed_ = false;
           playbackClockStart_ = tick;
           playbackStartPosition_ = audioClock;
           currentPosition_ = audioClock;
@@ -1605,6 +1640,9 @@ void MediaEngine::update() {
     }
     clockTrim_ = 1.0;
     clockDriftPrimed_ = false;
+    clockDriftFastPrimed_ = false;
+    clockDriftOverSign_ = 0;
+    clockDriftOverSinceMs_ = 0;
   }
 
   // ── DID THE PLAYHEAD JUMP? ───────────────────────────────────────────────

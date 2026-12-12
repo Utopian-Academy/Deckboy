@@ -582,7 +582,8 @@
                // was first added there only, and the drift tool reads THIS
                // one, so a whole hour of drift telemetry came back without it.
                << " av_err_ms=" << std::lround(engine->avSyncErrorSeconds() * 10000.0) / 10.0
-               << " clock_trim_ppm=" << std::lround((engine->clockTrimRatio() - 1.0) * 1e7) / 10.0;
+               << " clock_trim_ppm=" << std::lround((engine->clockTrimRatio() - 1.0) * 1e7) / 10.0
+               << " av_steps=" << engine->avStepCount();
       }
       output << '\n';
     }
@@ -795,7 +796,8 @@
              // The engine's own lip-sync view: smoothed picture-minus-sound
              // error and the clock trim correcting it (ppm, + = running fast).
              << " av_err_ms=" << std::lround(engine->avSyncErrorSeconds() * 10000.0) / 10.0
-             << " clock_trim_ppm=" << std::lround((engine->clockTrimRatio() - 1.0) * 1e7) / 10.0;
+             << " clock_trim_ppm=" << std::lround((engine->clockTrimRatio() - 1.0) * 1e7) / 10.0
+             << " av_steps=" << engine->avStepCount();
     }
     output << '\n';
     return output.str();

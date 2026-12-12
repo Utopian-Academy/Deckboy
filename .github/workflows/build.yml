@@ -630,6 +630,11 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_av_sync.py --exe ./build/Deckboy
 
+      # Lip sync comes back at once after a pause in the sound (a 70 ms freeze).
+      - name: A/V step after a pause
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_av_step.py --exe ./build/Deckboy
+
       # A cue's AUDIO switch acts on the cue that is playing, from where it is.
       - name: Cue audio switch on air
         if: matrix.features == 'all'
@@ -1995,6 +2000,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "output transitions failed" }
           python tools/check_av_sync.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "the A/V sync card or analyser failed" }
+          python tools/check_av_step.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "lip sync after a pause failed" }
           python tools/check_cue_audio_live.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "the cue audio switch on air failed" }
           python tools/check_audio_monitor.py build\Release\Deckboy.exe
