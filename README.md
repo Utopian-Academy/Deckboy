@@ -35,17 +35,41 @@ Free and open source, for Windows, macOS and Linux.
 **If Deckboy is useful to you, ⭐ star this repository** (top right): it is how the next
 operator finds it, and how you find it again.
 
-### What's new in 0.99.433
+### What's new in 0.99.434
 
-[Release notes and downloads](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.433)
+[Release notes and downloads](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.434)
 
-0.99.433 fixes two places where a moving picture stopped. A pattern on one output's own cue, or in a
-group, stood still after its dissolve. A cue with effects (Super Ripple, Melt) or a moving pattern
-stopped during the transition out of it. Now both keep moving. It carries everything new in
-[0.99.432](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.432):
+0.99.434 adds the **A/V Sync** card and the **A/V SYNC** analyser, for lip sync. The card shows one
+white frame and plays a 1 kHz beep together, once a second, then an ident tone on L and on R. The
+analyser, in Scopes, pairs each flash with its beep and shows the gap against EBU R37 and
+ITU-R BT.1359: for the card itself, or for any feed that carries it (a capture card, NDI, or a camera
+and a microphone pointed at a screen and a speaker).
 
-0.99.432 adds group cues, one output per cue and the Pro Player layout. New controls help you run
+<a href="https://utopian-academy.github.io/Deckboy/images/readme/release-434/avsync.mp4"><img src="docs/images/readme/release-434/avsync.gif" width="720" alt="The A/V Sync card on an output, flashing once a second, beside the A/V SYNC analyser on the desk reading the gap between flash and beep on the EBU R37 and ITU-R BT.1359 scale"></a>
+
+It carries everything new in [0.99.433](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.433) and [0.99.432](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.432).
+
+**0.99.433** fixes two places where a moving picture stopped. A pattern on one output's own cue, or in
+a group, stood still after its dissolve. A cue with effects (Super Ripple, Melt) or a moving pattern
+stopped during the transition out of it. Now both keep moving.
+
+**0.99.432** adds group cues, one output per cue and the Pro Player layout. New controls help you run
 the show, check its health and give the crew the information they need.
+
+<table>
+<tr>
+<td width="50%"><a href="https://utopian-academy.github.io/Deckboy/images/readme/release-432/pro-player.mp4"><img src="docs/images/readme/release-432/small/pro-player.gif" width="360" alt="The Pro Player: preview a cue, then TAKE it to program"></a><br>The Pro Player: preview, then TAKE to program.</td>
+<td width="50%"><a href="https://utopian-academy.github.io/Deckboy/images/readme/release-432/groups.mp4"><img src="docs/images/readme/release-432/small/groups.gif" width="360" alt="Group cues: a MOSAIC of four pictures, then a TIMELINE group, each from one GO"></a><br>Group cues: a MOSAIC, then a TIMELINE, from one GO.</td>
+</tr>
+<tr>
+<td width="50%"><a href="https://utopian-academy.github.io/Deckboy/images/readme/release-432/styles.mp4"><img src="docs/images/readme/release-432/small/styles.gif" width="360" alt="Layer styles on a picture: border, glow, shadow and round corners, then a spin"></a><br>Layer styles on a picture, then a spin.</td>
+<td width="50%"><a href="https://utopian-academy.github.io/Deckboy/images/readme/release-432/ripple.mp4"><img src="docs/images/readme/release-432/small/ripple.gif" width="360" alt="Super Ripple on a clip, then in chrome and gold"></a><br>Super Ripple on a clip, in chrome and gold.</td>
+</tr>
+<tr>
+<td width="50%"><a href="https://utopian-academy.github.io/Deckboy/images/readme/release-432/playlist.mp4"><img src="docs/images/readme/release-432/small/playlist.gif" width="360" alt="A playlist with row pictures and section headings"></a><br>Row pictures and section headings.</td>
+<td width="50%"><a href="https://utopian-academy.github.io/Deckboy/images/readme/release-432/info.mp4"><img src="docs/images/readme/release-432/small/info.gif" width="360" alt="The INFO panel over the program monitor"></a><br>INFO over the program monitor.</td>
+</tr>
+</table>
 
 **Cues and running order**
 
@@ -111,6 +135,10 @@ the show, check its health and give the crew the information they need.
 <td width="50%"><b>Live input, cued</b><br><img src="docs/images/readme/light/mic-inspector.gif" width="320" alt="A Mic cue's gain and moving level meter, using Deckboy's built-in test signal"><br>A Mic cue's gain and meter, shown with the built-in test signal.</td>
 <td width="50%"><b>The phone controller</b><br><a href="https://utopian-academy.github.io/Deckboy/#phone-demo"><img src="docs/images/readme/phone-controller-poster.png" width="195" alt="The current Deckboy phone controller with TAKE, transport, fader, cues and DASH"></a><br><a href="https://utopian-academy.github.io/Deckboy/#phone-demo">Watch it select and take cues.</a></td>
 </tr>
+<tr>
+<td width="50%"><b>Deckboy Pocket</b><br><img src="docs/images/readme/pocket/pocket-shells.gif" width="200" alt="Deckboy Pocket on a phone playing Lumia while its shell changes: Grape Soda, Broadcast, Toybox, Arcade Cab, Synth, Brass, Neon Night and Field Kit"><br>The show on a phone, in 25 rendered shells. Android: see <a href="#download">Download</a>.</td>
+<td width="50%"><b>Rendered skins</b><br><img src="docs/images/readme/skins/skins.gif" width="420" alt="The Deckboy desk in twelve of its 25 rendered skins, from Walnut to Ice"><br>The desk in 25 skins, rendered in Blender.</td>
+</tr>
 </table>
 
 <details>
@@ -127,6 +155,17 @@ the show, check its health and give the crew the information they need.
 **Virtual Boy**
 
 ![The same Deckboy desk in the red Virtual Boy theme](docs/images/readme/release-419/example-02-virtual-boy.png)
+
+</details>
+
+<details>
+<summary><b>All 25 rendered skins, and Pocket in its shells</b></summary>
+
+![The Deckboy desk in each of its 25 rendered skins, with their names](docs/images/readme/skins/skins-grid.jpg)
+
+![Deckboy Pocket upright in six shells: Grape Soda, Broadcast, Toybox, Arcade Cab, Synth and Neon Night](docs/images/readme/pocket/pocket-six.png)
+
+![Deckboy Pocket on its side in three shells: Grape Soda, Arcade Cab and Broadcast](docs/images/readme/pocket/pocket-wide-three.png)
 
 </details>
 
@@ -245,6 +284,7 @@ Keynote or LibreOffice on the machine. [Full requirements](https://utopian-acade
 | **macOS** (Apple Silicon) | `…-macos-arm64.dmg` — drag to Applications | `…-macos-arm64.zip` |
 | **macOS** (Intel) | `…-macos-x86_64.dmg` | `…-macos-x86_64.zip` |
 | **Linux** | `…-x86_64.AppImage` — one file, `chmod +x` and run; or `…-x86_64.flatpak` | `…-linux-x86_64.tar.gz` |
+| **Android** (Deckboy Pocket) | `Deckboy-Pocket-…-android-arm64.apk` — open it on the phone and allow the install | — |
 
 **Deckboy Mini** comes inside all of those, and on its own as a small download
 of about 12 to 18 MB: `Deckboy-Mini-…-windows-x64.zip`, `…-macos-arm64.zip`,

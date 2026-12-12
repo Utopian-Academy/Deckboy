@@ -1,6 +1,6 @@
 # CHANGES - Incremental Updates (March-October 2026)
 
-## Unreleased
+## 2026-12-12 - v0.99.434 (the A/V Sync card and the A/V SYNC analyser)
 
 ### Desk
 - New: the **A/V Sync** test pattern, a broadcast flash-and-beep card for lip sync. Once a second the whole picture is white for one frame (three frames every tenth second) while a 1 kHz burst plays on both channels for the same time, at -18 dBFS. Then L plays a 500 Hz ident tone and R a 2 kHz tone, and the L and R boxes light while each plays. The card also shows timecode, a frame count, one cell per frame with the current one lit, a sweep, and the EBU R37 / ITU-R BT.1359 tolerance scale. A new A/V Sync cue has its sound on. Remote: `PATTERN ADD av-sync`.
