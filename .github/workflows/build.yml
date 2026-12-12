@@ -1442,7 +1442,15 @@ jobs:
       # the script itself so it costs its ~30 minutes once per change.
       # Homebrew provides BUILD TOOLS only; none of it reaches the bundle.
       - name: Build tools
-        run: brew install cmake pkg-config nasm meson ninja
+        # A runner image whose Python came from python.org already owns
+        # /usr/local/bin/idle3.x; brew then builds its own python@3.x for meson
+        # and cannot link it (macos-15-intel, the 0.99.432 release build). Build
+        # tools only, nothing reaches the bundle: overwrite that python's links
+        # and carry on.
+        run: |
+          brew install cmake pkg-config nasm meson ninja || {
+            brew link --overwrite $(brew list --formula | grep '^python@3') &&
+            brew install cmake pkg-config nasm meson ninja; }
 
       - name: Cached libraries for the claimed macOS
         id: deps-cache
