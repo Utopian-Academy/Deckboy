@@ -3965,6 +3965,13 @@ default **gameboy** green through famicom, super-famicom, gamecube, n64,
 virtual-boy, metroid, and more. **haze** is a slow, deep-green theme for a dark
 room, with smoke curls and drifting wax of its own.
 
+**Rendered skins.** 25 themes draw the desk from pictures rendered in Blender
+instead of flat colours: wood (Walnut), metal (Brass, Carbon), stone (Concrete,
+Ceramic), soft plastics (Toybox, Bakelite, Synth), and clear plastic over a
+circuit board (Grape Soda, Lime Jelly, Ocean Jelly and others). Their folders
+are named `rendered-…`; pick one in `Settings → theme` like any other theme.
+Deckboy Pocket has 25 rendered shells of its own: MENU > PHONE.
+
 **Terminal / OLED themes.** Some dark themes render as a true-black terminal:
 OLED-black backgrounds and tiles with phosphor-bright text and per-theme
 accents (e.g. **dark** = green, **virtual-boy** = red). These use extra theme
