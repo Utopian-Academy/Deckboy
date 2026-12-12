@@ -6298,3 +6298,4 @@ A/V Sync (flash, beep, channel ident)	Sincronía A/V (destello, pitido, identifi
 flash seen {1}, 1 kHz burst heard {2}	destello visto {1}, ráfaga de 1 kHz oída {2}
 {1}: the focused playlist's picture and sound	{1}: imagen y sonido de la lista enfocada
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: se esperaba nada, ON, OFF o RESET
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: se espera waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync u off

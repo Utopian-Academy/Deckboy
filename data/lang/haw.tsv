@@ -6239,3 +6239,4 @@ A/V Sync (flash, beep, channel ident)	A/V kūlike (ʻōlapa, kani, hōʻike kaha
 flash seen {1}, 1 kHz burst heard {2}	ʻike ʻia ka ʻōlapa {1}, lohe ʻia ke kani 1 kHz {2}
 {1}: the focused playlist's picture and sound	{1}: ke kiʻi a me ka leo o ka papa helu i kālele ʻia
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: makemake ʻia ʻaʻohe mea, ON, OFF a i ʻole RESET
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: makemake ʻia waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync a i ʻole off

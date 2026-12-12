@@ -6275,3 +6275,4 @@ A/V Sync (flash, beep, channel ident)	A/V-synk (blink, bip, kanal-ident)
 flash seen {1}, 1 kHz burst heard {2}	blink set {1}, 1 kHz-burst hørt {2}
 {1}: the focused playlist's picture and sound	{1}: billede og lyd fra den fokuserede playliste
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: forventede intet, ON, OFF eller RESET
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: forventede waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync eller off

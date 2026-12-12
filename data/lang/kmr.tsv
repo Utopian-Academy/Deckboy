@@ -6335,3 +6335,4 @@ A/V Sync (flash, beep, channel ident)	Senkrona A/V (flaş, bîp, nasnameya kanal
 flash seen {1}, 1 kHz burst heard {2}	flaş di {1} de hat dîtin, pêla 1 kHz di {2} de hat bihîstin
 {1}: the focused playlist's picture and sound	{1}: wêne û dengê lîsteya bi fokûs
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: tiştek tune, ON, OFF an RESET hewce ye
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync an off tê hêvîkirin

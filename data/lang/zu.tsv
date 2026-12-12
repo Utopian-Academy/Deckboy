@@ -6332,3 +6332,4 @@ A/V Sync (flash, beep, channel ident)	Ukuvumelanisa kwe-A/V (ukukhanya, ibhiphu,
 flash seen {1}, 1 kHz burst heard {2}	ukukhanya kubonwe {1}, umsindo we-1 kHz uzwakale {2}
 {1}: the focused playlist's picture and sound	{1}: isithombe nomsindo kohlu olugxilile
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: kulindeleke lutho, ON, OFF noma RESET
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: kulindeleke waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync noma off

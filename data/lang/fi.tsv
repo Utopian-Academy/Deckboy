@@ -6338,3 +6338,4 @@ A/V Sync (flash, beep, channel ident)	A/V-tahdistus (välähdys, piippaus, kanav
 flash seen {1}, 1 kHz burst heard {2}	välähdys nähty {1}, 1 kHz:n purske kuultu {2}
 {1}: the focused playlist's picture and sound	{1}: kohdistetun soittolistan kuva ja ääni
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: odotettiin ei mitään, ON, OFF tai RESET
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: odotettiin waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync tai off

@@ -6358,3 +6358,4 @@ A/V Sync (flash, beep, channel ident)	مزامنة A/V (وميض، صفير، ت
 flash seen {1}, 1 kHz burst heard {2}	رُصد الوميض {1}، وسُمعت نبضة 1 kHz {2}
 {1}: the focused playlist's picture and sound	{1}: صورة وصوت قائمة التشغيل المحددة
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: المتوقع لا شيء أو ON أو OFF أو RESET
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: المتوقع waveform، parade، vector، diamond، histogram، falsecolour، sound، avsync أو off

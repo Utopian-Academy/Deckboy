@@ -6335,3 +6335,4 @@ A/V Sync (flash, beep, channel ident)	Co-thìmeachadh A/V (lasair, bìog, aithne
 flash seen {1}, 1 kHz burst heard {2}	lasair air fhaicinn {1}, spreadhadh 1 kHz air a chluinntinn {2}
 {1}: the focused playlist's picture and sound	{1}: dealbh is fuaim na liosta le fòcas
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: bha dùil ri dad, ON, OFF no RESET
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: bha dùil ri waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync no off

@@ -6346,3 +6346,4 @@ A/V Sync (flash, beep, channel ident)	A/V 동기 (플래시, 비프, 채널 식�
 flash seen {1}, 1 kHz burst heard {2}	플래시 보임 {1}, 1 kHz 버스트 들림 {2}
 {1}: the focused playlist's picture and sound	{1}: 포커스된 재생 목록의 영상과 사운드
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: 없음, ON, OFF 또는 RESET 필요
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync 또는 off 필요

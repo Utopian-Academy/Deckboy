@@ -6324,3 +6324,4 @@ A/V Sync (flash, beep, channel ident)	Đồng bộ A/V (chớp sáng, tiếng b�
 flash seen {1}, 1 kHz burst heard {2}	thấy chớp sáng {1}, nghe xung 1 kHz {2}
 {1}: the focused playlist's picture and sound	{1}: hình ảnh và âm thanh của playlist đang chọn
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: cần không gì, ON, OFF hoặc RESET
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: cần waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync hoặc off

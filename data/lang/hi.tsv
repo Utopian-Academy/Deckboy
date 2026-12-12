@@ -6349,3 +6349,4 @@ A/V Sync (flash, beep, channel ident)	A/V सिंक (फ़्लैश, ब�
 flash seen {1}, 1 kHz burst heard {2}	फ़्लैश दिखा {1}, 1 kHz बर्स्ट सुना {2}
 {1}: the focused playlist's picture and sound	{1}: फ़ोकस वाली प्लेलिस्ट का चित्र और ध्वनि
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: अपेक्षित कुछ नहीं, ON, OFF या RESET
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: अपेक्षित waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync या off

@@ -6348,3 +6348,4 @@ A/V Sync (flash, beep, channel ident)	A/V 同期 (フラッシュ、ビープ、
 flash seen {1}, 1 kHz burst heard {2}	フラッシュ検出 {1}、1 kHz バースト検出 {2}
 {1}: the focused playlist's picture and sound	{1}: フォーカス中のプレイリストの映像とサウンド
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: なし、ON、OFF または RESET が必要です
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: waveform、parade、vector、diamond、histogram、falsecolour、sound、avsync または off が必要です

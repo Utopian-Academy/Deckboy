@@ -6361,3 +6361,4 @@ A/V Sync (flash, beep, channel ident)	A/V unatoka (zarluma, kissona, kanahola)
 flash seen {1}, 1 kHz burst heard {2}	zarluma miro {1}, 1 kHz sona liso {2}
 {1}: the focused playlist's picture and sound	{1}: veka o sona sov vekaku mira
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: grai vaala / ON / OFF / RESET
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: peni waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync o off

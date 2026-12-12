@@ -6281,3 +6281,4 @@ A/V Sync (flash, beep, channel ident)	ⴰⵎⵙⴰⵙⴰ A/V (ⴰⴱⵔⵔⴰⵇ
 flash seen {1}, 1 kHz burst heard {2}	ⴰⴱⵔⵔⴰⵇ ⵉⵜⵜⵡⴰⵥⵕⴰ {1}, ⵜⴰⵙⵓⵖⵉ ⵏ 1 kHz ⵜⵜⵓⵙⵍⴰ {2}
 {1}: the focused playlist's picture and sound	{1}: ⵜⴰⵡⵍⴰⴼⵜ ⴷ ⵉⵎⵙⵍⵉ ⵏ ⵜⴱⴷⴰⵔⵜ ⵜⵓⵔⵎⵉⴷⵜ
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: ⵉⵜⵜⵓⵔⵊⴰ ⵡⴰⵍⵓ, ON, OFF ⵏⵖ RESET
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: ⵉⵜⵜⵓⵔⵊⴰ waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync ⵏⵖ off

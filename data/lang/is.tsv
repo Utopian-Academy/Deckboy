@@ -6335,3 +6335,4 @@ A/V Sync (flash, beep, channel ident)	A/V samstilling (blossi, píp, rásarauðk
 flash seen {1}, 1 kHz burst heard {2}	blossi sást {1}, 1 kHz hrina heyrðist {2}
 {1}: the focused playlist's picture and sound	{1}: mynd og hljóð virka spilunarlistans
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: búist við ekkert, ON, OFF eða RESET
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: búist við waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync eða off

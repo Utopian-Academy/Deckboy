@@ -6278,3 +6278,4 @@ A/V Sync (flash, beep, channel ident)	Amtawi A/V (tafat, bip, asulay n ubadu)
 flash seen {1}, 1 kHz burst heard {2}	tafat tettwaẓra {1}, imesli n 1 kHz yettwasla {2}
 {1}: the focused playlist's picture and sound	{1}: tugna d imesli n tbdart yettwafernen
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: yettwarǧa ulac, ON, OFF neɣ RESET
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: yettwarǧa waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync neɣ off

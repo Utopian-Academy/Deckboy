@@ -6297,3 +6297,4 @@ A/V Sync (flash, beep, channel ident)	Sincronia A/V (lampo, beep, ident canale)
 flash seen {1}, 1 kHz burst heard {2}	lampo visto {1}, burst a 1 kHz sentito {2}
 {1}: the focused playlist's picture and sound	{1}: immagine e suono della scaletta attiva
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: atteso niente, ON, OFF o RESET
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: atteso waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync o off

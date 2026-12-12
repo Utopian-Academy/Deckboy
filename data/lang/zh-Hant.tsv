@@ -6341,3 +6341,4 @@ A/V Sync (flash, beep, channel ident)	音畫同步（閃光、嗶聲、聲道識
 flash seen {1}, 1 kHz burst heard {2}	看到閃光 {1}，聽到 1 kHz 短音 {2}
 {1}: the focused playlist's picture and sound	{1}：目前焦點所在播放清單的畫面與聲音
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC：應為無、ON、OFF 或 RESET
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG：應為 waveform、parade、vector、diamond、histogram、falsecolour、sound、avsync 或 off

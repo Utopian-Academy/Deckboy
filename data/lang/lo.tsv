@@ -6252,3 +6252,4 @@ A/V Sync (flash, beep, channel ident)	ຊິງ A/V (ແຟລຊ, ບີບ, �
 flash seen {1}, 1 kHz burst heard {2}	ເຫັນແຟລຊ {1}, ໄດ້ຍິນສຽງ 1 kHz {2}
 {1}: the focused playlist's picture and sound	{1}: ຮູບ ແລະ ສຽງຂອງ playlist ທີ່ໂຟກັສ
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: ຕ້ອງໃສ່ ບໍ່ມີຫຍັງ, ON, OFF ຫຼື RESET
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: ຕ້ອງການ waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync ຫຼື off

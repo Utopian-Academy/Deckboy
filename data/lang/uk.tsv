@@ -6346,3 +6346,4 @@ A/V Sync (flash, beep, channel ident)	Синхронізація A/V (спала
 flash seen {1}, 1 kHz burst heard {2}	спалах видно {1}, імпульс 1 kHz чути {2}
 {1}: the focused playlist's picture and sound	{1}: зображення і звук активного плейлиста
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: очікувалося нічого, ON, OFF або RESET
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: очікується waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync або off

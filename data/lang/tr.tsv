@@ -6336,3 +6336,4 @@ A/V Sync (flash, beep, channel ident)	A/V Senkronu (flaş, bip, kanal kimliği)
 flash seen {1}, 1 kHz burst heard {2}	flaş görüldü {1}, 1 kHz darbe duyuldu {2}
 {1}: the focused playlist's picture and sound	{1}: odaktaki çalma listesinin resmi ve sesi
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: beklenen hiçbir şey, ON, OFF veya RESET
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: beklenen: waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync veya off

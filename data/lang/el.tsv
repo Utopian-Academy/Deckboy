@@ -6334,3 +6334,4 @@ A/V Sync (flash, beep, channel ident)	Συγχρονισμός A/V (φλας, μ
 flash seen {1}, 1 kHz burst heard {2}	φλας ορατό {1}, ριπή 1 kHz ακουστή {2}
 {1}: the focused playlist's picture and sound	{1}: εικόνα και ήχος της εστιασμένης λίστας
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: αναμένεται τίποτα, ON, OFF ή RESET
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: αναμένεται waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync ή off

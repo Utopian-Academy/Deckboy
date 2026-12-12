@@ -6344,3 +6344,4 @@ A/V Sync (flash, beep, channel ident)	هاوکاتکردنی A/V (فلاش، ب�
 flash seen {1}, 1 kHz burst heard {2}	فلاش بینرا {1}، پشکۆی 1 kHz بیسترا {2}
 {1}: the focused playlist's picture and sound	{1}: وێنە و دەنگی لیستی لێدانی فۆکەسکراو
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: چاوەڕوان دەکرێت هیچ، ON، OFF یان RESET
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: چاوەڕوانکراو waveform، parade، vector، diamond، histogram، falsecolour، sound، avsync یان off

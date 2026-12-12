@@ -6064,3 +6064,4 @@ A/V Sync (flash, beep, channel ident)	A/V sinchronizacija (blyksnis, pyptelėjim
 flash seen {1}, 1 kHz burst heard {2}	blyksnis matytas {1}, 1 kHz impulsas girdėtas {2}
 {1}: the focused playlist's picture and sound	{1}: aktyvaus grojaraščio vaizdas ir garsas
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: tikėtasi nieko, ON, OFF arba RESET
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: tikėtasi waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync arba off

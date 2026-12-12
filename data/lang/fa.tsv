@@ -6360,3 +6360,4 @@ A/V Sync (flash, beep, channel ident)	همگام‌سازی A/V (فلش، بوق
 flash seen {1}, 1 kHz burst heard {2}	فلش دیده شد {1}، پالس 1 kHz شنیده شد {2}
 {1}: the focused playlist's picture and sound	{1}: تصویر و صدای فهرست پخش فعال
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: انتظار می‌رفت هیچ‌چیز، ON، OFF یا RESET
+SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: انتظار می‌رفت waveform، parade، vector، diamond، histogram، falsecolour، sound، avsync یا off
