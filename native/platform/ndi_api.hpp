@@ -85,10 +85,24 @@ struct NdiApi {
     if (const char* ndiDir = std::getenv("NDI_SDK_DIR"); ndiDir && *ndiDir) {
       candidates.emplace_back(std::string(ndiDir) + "\\Bin\\x64\\Processing.NDI.Lib.x64.dll");
     }
+    // WHERE THE INSTALLER SAYS IT PUT IT. NDI's runtime and Tools installers
+    // set NDI_RUNTIME_DIR_V<n> to their own folder; the fixed paths below
+    // only match a default install of two versions (James 12-12: NDI would
+    // not turn on, the "runtime required" prompt opened).
+    for (const char* var : {"NDI_RUNTIME_DIR_V6", "NDI_RUNTIME_DIR_V5"}) {
+      if (const char* dir = std::getenv(var); dir && *dir) {
+        candidates.emplace_back(std::string(dir) + "\\Processing.NDI.Lib.x64.dll");
+      }
+    }
     candidates.emplace_back("C:\\Program Files\\NDI\\NDI 6 Runtime\\v6\\Processing.NDI.Lib.x64.dll");
+    candidates.emplace_back("C:\\Program Files\\NDI\\NDI 6 Tools\\Runtime\\Processing.NDI.Lib.x64.dll");
     candidates.emplace_back("C:\\Program Files\\NDI\\NDI 5 Runtime\\Processing.NDI.Lib.x64.dll");
 #elif defined(__APPLE__)
+    // The receiver's list (ndi_trigger_api.hpp): a hardened app's bare
+    // dlopen does not search /usr/local/lib, where NDI Tools puts it.
     candidates.emplace_back("libndi.dylib");
+    candidates.emplace_back("/usr/local/lib/libndi.dylib");
+    candidates.emplace_back("/Library/NDI SDK for Apple/lib/macOS/libndi.dylib");
 #else
     candidates.emplace_back("libndi.so.6");
     candidates.emplace_back("libndi.so");

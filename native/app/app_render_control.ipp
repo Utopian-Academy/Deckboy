@@ -1446,16 +1446,20 @@
     if (showStartupDialog_ && !showSplashOverlay_) {
       renderStartupDialog();
     }
-    // Dependency prompts sit above the settings modal so the operator sees
-    // them right where the toggle they just clicked lives.
     renderRenderDialog();
-    renderDependencyPrompt();
     // Popups rendered last (on top)
     renderContextMenu();
     renderSettingsModal();
     // Over Settings, where INSTALL & RESTART is pressed, and under the busy
     // critters so its animal walks on it.
     renderUpdateInstallCard(width, height);
+    // DEPENDENCY PROMPTS SIT ABOVE THE SETTINGS MODAL, where the toggle that
+    // opens them lives (NDI, DeckLink). The comment said so since v0.76.16,
+    // but the prompt was drawn BEFORE the modal: the modal covered the box,
+    // only the dimmer showed around it, and the prompt still took every
+    // click. NDI SENDING "made part of the screen go grey and stayed off"
+    // (James 12-12).
+    renderDependencyPrompt();
     // ABOVE THE POPUPS, for the reason the toast below is: a critter says
     // which control is working right now, and the control it is sitting on
     // can be inside the settings modal -- the update download is exactly

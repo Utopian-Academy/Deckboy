@@ -158,14 +158,44 @@
       return;
     }
     bool next = !cue->audioEnabled;
-    forEachFocusedSelectedCueMutable([&](Cue& each, int) {
-      if (each.hasAudio) {
+    std::vector<int> changed;
+    forEachFocusedSelectedCueMutable([&](Cue& each, int index) {
+      if (each.hasAudio && each.audioEnabled != next) {
         each.audioEnabled = next;
+        changed.push_back(index);
       }
     });
     triggerToast(next ? "cue audio: on" : "cue audio: off");
     playUiSound(UiSoundEffect::Toggle);
     markProjectDirty();
+    applyAudioEnabledLive(changed);
+  }
+
+  // A CUE ON AIR HEARS THE SWITCH NOW. The engine reads a cue's sound
+  // switch only when it starts the decode (startDecoderThreads spawns the
+  // audio thread or not), so OFF on a playing cue went on sounding and ON
+  // stayed silent until the next take -- the inspector's, the row's and
+  // CUEAUDIO's toggle alike, while its gain (read live) worked (James
+  // 12-12). The decode restarts where it is, the picture held, as a change
+  // of sound track does (refreshActiveCueRuntime): on the playlist, or on the
+  // output of its own it plays on.
+  void applyAudioEnabledLive(const std::vector<int>& changed) {
+    const int d = project_.focusedDeckIndex;
+    if (d < 0 || d >= static_cast<int>(project_.decks.size())) return;
+    Deck& deck = project_.decks[static_cast<std::size_t>(d)];
+    for (const int index : changed) {
+      if (index < 0 || index >= static_cast<int>(deck.cues.size())) continue;
+      Cue& cue = deck.cues[static_cast<std::size_t>(index)];
+      if (index == deck.activeIndex) {
+        if (MediaEngine* engine = mediaEngineForDeck(d)) engine->refreshActiveCueRuntime(&cue);
+      }
+      const int lane = laneOutputPlaying(d, index);
+      if (lane >= 0) {
+        if (DeckRuntime* rt = runtimeForDeck(laneIndexFor(d, lane)); rt && rt->mediaEngine) {
+          rt->mediaEngine->refreshActiveCueRuntime(&cue);
+        }
+      }
+    }
   }
 
   // Which of the file's sound tracks plays -- a second language, a commentary,
@@ -229,14 +259,17 @@
     if (!cue || cue->audioEnabled == enabled) {
       return;
     }
-    forEachFocusedSelectedCueMutable([&](Cue& each, int) {
-      if (each.hasAudio) {
+    std::vector<int> changed;
+    forEachFocusedSelectedCueMutable([&](Cue& each, int index) {
+      if (each.hasAudio && each.audioEnabled != enabled) {
         each.audioEnabled = enabled;
+        changed.push_back(index);
       }
     });
     triggerToast(enabled ? "cue audio: on" : "cue audio: off");
     playUiSound(UiSoundEffect::Toggle);
     markProjectDirty();
+    applyAudioEnabledLive(changed);
   }
 
   // ── Per-cue audio trim/pan/mono (v0.78.9) ──────────────────────────────

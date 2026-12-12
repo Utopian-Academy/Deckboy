@@ -130,11 +130,17 @@
   // backend the operator was trying to enable. Keep these together so a
   // future fourth dependency follows the same shape.
   void promptForNdiRuntime() {
+    // Say why it did not load: "not found" and "found but would not start"
+    // need different fixes, and the operator cannot tell which from here.
+    std::string why;
+#if defined(DECKBOY_HAS_NDI_SDK)
+    why = ndiApi_.loadError;
+#endif
     showDependencyPrompt(
       "NDI Runtime required",
-      "NDI Output sends video over IP to NDI receivers. The free NDI Tools "
+      std::string("NDI Output sends video over IP to NDI receivers. The free NDI Tools "
       "or NDI Runtime installer from Vizrt provides the libraries Deckboy "
-      "needs. Install it, then try the toggle again.",
+      "needs. Install it, then try the toggle again.") + (why.empty() ? "" : " (" + why + ")"),
       "https://ndi.video/tools/",
       "Open NDI Tools page");
   }
