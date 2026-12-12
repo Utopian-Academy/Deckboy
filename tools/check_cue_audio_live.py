@@ -9,6 +9,7 @@ Cases, on a clip with a steady tone, read by the SOUND scopes:
   - CUEAUDIO OFF on the live cue: silent within a second and a half, and
     the clip has not gone back to its start;
   - CUEAUDIO ON: sounding again, still from where it was;
+  - the bare toggle (the inspector's and the cue row's click) does the same;
   - the switch on a cue that is NOT live leaves the live cue sounding.
 
 Usage: python tools/check_cue_audio_live.py [--exe build/windows/Release/Deckboy.exe]
@@ -89,6 +90,12 @@ def main():
         check(sounding(), "ON brings its sound back")
         again = position()
         check(again >= after, "still from where it was", "%.1f s -> %.1f s" % (after, again))
+        # A bare CUEAUDIO is the inspector's and the cue row's click
+        # (toggleSelectedAudioEnabled); OFF / ON above are setSelectedAudioEnabled.
+        check(db.send("CUEAUDIO").startswith("OK"), "CUEAUDIO (the inspector's toggle)")
+        check(not sounding(), "the toggle silences the cue on air")
+        db.send("CUEAUDIO")
+        check(sounding(), "the toggle brings it back")
         db.send("SELECT 2")
         db.send("CUEAUDIO OFF")
         check(sounding(), "the switch on a cue not on air leaves the live one sounding")
