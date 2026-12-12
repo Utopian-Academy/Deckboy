@@ -128,7 +128,7 @@ the show, check its health and give the crew the information they need.
 
 <table>
 <tr>
-<td width="50%"><b>Picture scopes</b><br><img src="docs/images/readme/light/picture-scopes.gif" width="420" alt="Deckboy 0.99.419 scopes analysing its moving test card, with the live output counter visible"><br>Waveform, vectorscope, parade and gamut measurements from the moving test card.</td>
+<td width="50%"><b>Picture scopes</b><br><a href="https://utopian-academy.github.io/Deckboy/images/readme/release-434/picture-scopes.mp4"><img src="docs/images/readme/release-434/picture-scopes-small.gif" width="420" alt="Deckboy 0.99.434 picture scopes: SMPTE bars landing in the vectorscope's target boxes, then Tears of Steel under the waveform, RGB parade, vectorscope, diamond and false colour"></a><br>Waveform, parade, vectorscope, diamond, histogram and false colour, live on the output's own signal.</td>
 <td width="50%"><b>Lights by name</b><br><img src="docs/images/readme/light/dmx-by-fixture.gif" width="300" alt="The DMX cue inspector changing the level and colour of named fixtures"><br>Fixture levels and colours in the cue list.</td>
 </tr>
 <tr>
