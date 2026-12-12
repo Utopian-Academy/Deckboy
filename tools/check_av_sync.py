@@ -7,6 +7,8 @@ that at known moments. Then the desk plays it with the analyser measuring
 
   - it hears the 1 kHz bursts and sees the flashes, and pairs them;
   - the card read against itself is in sync, within a frame and a half;
+  - CALIBRATE takes an input's own offset off (the early clip then reads in
+    sync), and the card on its own playlist is reported as a self-check;
   - clips whose beep is on the flash, 100 ms after it and 60 ms before it
     read in sync, 100 ms later and 60 ms earlier. Limits from runs on a 60 Hz
     desk: each take starts its sound and picture at its own phase against
@@ -135,6 +137,7 @@ def main():
         card = values.get("median", 999)
         check(abs(card) <= 30, "the card against itself: in sync to under two frames", "%+.1f ms" % card)
         check("R37" in reply or "BT.1359" in reply, "the verdict names the standard", reply[-60:])
+        check("source=self-check" in reply, "the card on its own playlist is called a self-check", reply[-40:])
 
         found = {}
         for cue, name in ((1, "matched"), (2, "late100"), (3, "early60")):
@@ -150,6 +153,21 @@ def main():
         early = found["early60"] - found["matched"]
         check(abs(late - 100) <= 30, "a beep 100 ms after the flash reads 100 ms later", "%+.1f ms" % late)
         check(abs(early + 60) <= 30, "a beep 60 ms before the flash reads 60 ms earlier", "%+.1f ms" % early)
+
+        # CALIBRATE: the early clip (still playing) has its offset taken off: it reads in sync;
+        # OFF puts it back.
+        reply = db.send("SCOPES AVSYNC CALIBRATE").strip()
+        cal = float(dict(re.findall(r"(\w+)=([+-]?[\d.]+)", reply)).get("calibration", 999))
+        check(reply.startswith("OK") and abs(cal - found["early60"]) <= 30, "CALIBRATE takes the median as this input's offset",
+              reply[:60])
+        time.sleep(12.0)
+        values, reply = reading(port)
+        check(values.get("measurements", 0) >= 5 and abs(values.get("median", 999)) <= 30,
+              "calibrated, the same clip reads in sync", "%+.1f ms" % values.get("median", 999))
+        check("source=feed" in reply, "a clip is called a feed, not a self-check", reply[-30:])
+        cmd("SCOPES AVSYNC CALIBRATE OFF")
+        values, reply = reading(port)
+        check(values.get("calibration", 999) == 0, "CALIBRATE OFF forgets it", reply[:60])
 
         reply = db.send("SCOPES BIG avsync").strip()
         check(reply.startswith("OK"), "SCOPES BIG avsync opens the screen", reply)

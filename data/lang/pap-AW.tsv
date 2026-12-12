@@ -6306,3 +6306,28 @@ flash seen {1}, 1 kHz burst heard {2}	flash mirá {1}, puls di 1 kHz tendé {2}
 {1}: the focused playlist's picture and sound	{1}: portret y zonido di e playlist cu foco
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: ta spera nada, ON, OFF o RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: ta spera waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync of off
+CALIBRATE	CALIBRA
+UNCALIBRATE	KITA CALIBRACION
+{1} IN SYNC	{1} SINCRONISA
+{1} SOUND LATE	{1} ZONIDO TARDE
+{1} SOUND EARLY	{1} ZONIDO TEMPRAN
+the A/V Sync card.	e karta Sinc. A/V.
+flash {1}, beep {2}	flash {1}, bip {2}
+THE LIVE CUE, as it plays	E CUE BIBU, segun e ta toca
+calibrated: {1} taken off	calibra: {1} kita
+the phone at its speaker.	e telefon na su boxi.
+Calibrate once, close to a	Calibra un biaha, cerca di un
+screen and speaker showing	pantaya y boxi cu ta mustra
+To measure the room, take a	Pa midi e sala, tuma un
+source known to be in sync.	fuente cu bo sa ta sincronisa.
+CAMERA cue and point it at a	cue di CAMARA y dirigi e na un
+SELF-CHECK: Pocket's own card	CHEQUEO DI SU MES: Pocket su mes karta
+THE ROOM: camera + microphone	E SALA: camara + microfon
++ is sound late. About 1 frame.	+ ta zonido tarde. Mas o menos 1 imagen.
+Point the camera at the screen,	Dirigi e camara na e pantaya,
+Calibrating needs five readings first.	Pa calibra, mester cinco lectura prome.
+MEASURING the feed on the focused playlist	MIDIENDO e señal di e playlist cu foco
+SELF-CHECK: this playlist plays the A/V Sync card itself	CHEQUEO DI SU MES: e playlist aki ta toca e karta Sinc. A/V su mes
+calibrated: this input's own {1} taken off every reading	calibra: e entrada aki su mes {1} ta wordo kita di cada lectura
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: ta spera nada, ON, OFF, RESET o CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: mester cinco lectura prome (un fuente cu bo sa ta sincronisa, door di e entrada aki)

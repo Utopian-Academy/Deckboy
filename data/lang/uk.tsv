@@ -6347,3 +6347,28 @@ flash seen {1}, 1 kHz burst heard {2}	спалах видно {1}, імпуль�
 {1}: the focused playlist's picture and sound	{1}: зображення і звук активного плейлиста
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: очікувалося нічого, ON, OFF або RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: очікується waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync або off
+CALIBRATE	КАЛІБРУВАТИ
+UNCALIBRATE	ЗНЯТИ КАЛІБРУВАННЯ
+{1} IN SYNC	{1} СИНХРОННО
+{1} SOUND LATE	{1} ЗВУК ВІДСТАЄ
+{1} SOUND EARLY	{1} ЗВУК ПОСПІШАЄ
+the A/V Sync card.	картка Синхр. A/V.
+flash {1}, beep {2}	спалах {1}, сигнал {2}
+THE LIVE CUE, as it plays	CUE В ЕФІРІ, як він грає
+calibrated: {1} taken off	відкалібровано: віднято {1}
+the phone at its speaker.	телефон — на його динамік.
+Calibrate once, close to a	Відкалібруйте один раз, поруч із
+screen and speaker showing	екран і динамік, де йде
+To measure the room, take a	Щоб виміряти приміщення, візьміть
+source known to be in sync.	джерелом, що точно синхронне.
+CAMERA cue and point it at a	cue КАМЕРА і наведіть його на
+SELF-CHECK: Pocket's own card	САМОПЕРЕВІРКА: власна картка Pocket
+THE ROOM: camera + microphone	ПРИМІЩЕННЯ: камера + мікрофон
++ is sound late. About 1 frame.	+ — звук відстає. Близько 1 кадру.
+Point the camera at the screen,	Наведіть камеру на екран,
+Calibrating needs five readings first.	Для калібрування спершу потрібно п’ять вимірів.
+MEASURING the feed on the focused playlist	ВИМІРЮВАННЯ сигналу активного плейлиста
+SELF-CHECK: this playlist plays the A/V Sync card itself	САМОПЕРЕВІРКА: цей плейлист сам грає картку Синхр. A/V
+calibrated: this input's own {1} taken off every reading	відкалібровано: власні {1} цього входу віднімаються від кожного виміру
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: очікувалося нічого, ON, OFF, RESET або CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: спершу потрібно п’ять вимірів (заздалегідь синхронне джерело через цей вхід)

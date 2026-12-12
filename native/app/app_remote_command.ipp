@@ -7640,8 +7640,20 @@
         if (value == "ON") { avSyncArmed_ = true; return; }
         if (value == "OFF") { avSyncArmed_ = false; return; }
         if (value == "RESET") { resetAvSync(); return; }
+        if (value == "CALIBRATE") {
+          const std::string how = parts.size() > 3 ? toUpper(parts[3]) : std::string();
+          if (how == "OFF") { clearAvSyncCalibration(); return; }
+          if (!calibrateAvSync()) {
+            failRemoteCommand("SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)");
+            return;
+          }
+          char done[64];
+          std::snprintf(done, sizeof(done), "calibration=%+.1f", project_.avSyncCalibrationMs);
+          remoteCommandDetail_ = done;
+          return;
+        }
         if (!value.empty()) {
-          failRemoteCommand("SCOPES AVSYNC: expected nothing, ON, OFF or RESET");
+          failRemoteCommand("SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]");
           return;
         }
         remoteCommandDetail_ = avSyncReadings();

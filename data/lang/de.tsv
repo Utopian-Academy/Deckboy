@@ -6294,3 +6294,28 @@ flash seen {1}, 1 kHz burst heard {2}	Blitz gesehen {1}, 1-kHz-Burst gehört {2}
 {1}: the focused playlist's picture and sound	{1}: Bild und Klang der fokussierten Playlist
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: erwartet nichts, ON, OFF oder RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: erwartet waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync oder off
+CALIBRATE	KALIBRIEREN
+UNCALIBRATE	KALIBRIERUNG AUS
+{1} IN SYNC	{1} SYNCHRON
+{1} SOUND LATE	{1} KLANG ZU SPÄT
+{1} SOUND EARLY	{1} KLANG ZU FRÜH
+the A/V Sync card.	die A/V-Sync-Karte zeigen.
+flash {1}, beep {2}	Blitz {1}, Piep {2}
+THE LIVE CUE, as it plays	DER LIVE-CUE, während er spielt
+calibrated: {1} taken off	kalibriert: {1} abgezogen
+the phone at its speaker.	das Telefon auf seinen Lautsprecher.
+Calibrate once, close to a	Kalibriere einmal, nah an einer
+screen and speaker showing	Bildschirm und Lautsprecher, die
+To measure the room, take a	Um den Raum zu messen, nimm einen
+source known to be in sync.	Quelle, die bekanntlich synchron ist.
+CAMERA cue and point it at a	KAMERA-Cue und richte ihn auf einen
+SELF-CHECK: Pocket's own card	SELBSTTEST: Pockets eigene Karte
+THE ROOM: camera + microphone	DER RAUM: Kamera + Mikrofon
++ is sound late. About 1 frame.	+ heißt Klang zu spät. Etwa 1 Bild.
+Point the camera at the screen,	Richte die Kamera auf den Bildschirm,
+Calibrating needs five readings first.	Kalibrieren braucht zuerst fünf Messwerte.
+MEASURING the feed on the focused playlist	MESSUNG des Signals der fokussierten Playlist
+SELF-CHECK: this playlist plays the A/V Sync card itself	SELBSTTEST: diese Playlist spielt selbst die A/V-Sync-Karte
+calibrated: this input's own {1} taken off every reading	kalibriert: eigene {1} dieses Eingangs von jeder Messung abgezogen
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: erwartet nichts, ON, OFF, RESET oder CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: braucht zuerst fünf Messwerte (eine bekanntlich synchrone Quelle, über diesen Eingang)

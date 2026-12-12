@@ -6342,3 +6342,28 @@ flash seen {1}, 1 kHz burst heard {2}	看到閃光 {1}，聽到 1 kHz 短音 {2}
 {1}: the focused playlist's picture and sound	{1}：目前焦點所在播放清單的畫面與聲音
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC：應為無、ON、OFF 或 RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG：應為 waveform、parade、vector、diamond、histogram、falsecolour、sound、avsync 或 off
+CALIBRATE	校準
+UNCALIBRATE	取消校準
+{1} IN SYNC	同步 {1}
+{1} SOUND LATE	聲音延遲 {1}
+{1} SOUND EARLY	聲音超前 {1}
+the A/V Sync card.	音畫同步卡片。
+flash {1}, beep {2}	閃光 {1}，嗶聲 {2}
+THE LIVE CUE, as it plays	直播 CUE，播放中
+calibrated: {1} taken off	已校準：扣除 {1}
+the phone at its speaker.	把電話對準它的揚聲器。
+Calibrate once, close to a	只需校準一次，靠近
+screen and speaker showing	螢幕和揚聲器，正在播放
+To measure the room, take a	要測量房間，請 TAKE 一個
+source known to be in sync.	已知同步的訊號源。
+CAMERA cue and point it at a	攝影機 cue，並對準一個
+SELF-CHECK: Pocket's own card	自檢：Pocket 自身的卡片
+THE ROOM: camera + microphone	房間：攝影機 + 麥克風
++ is sound late. About 1 frame.	+ 表示聲音延遲。約 1 影格。
+Point the camera at the screen,	把攝影機對準螢幕，
+Calibrating needs five readings first.	校準前需要先有五次讀數。
+MEASURING the feed on the focused playlist	正在測量目前焦點所在播放清單的訊號
+SELF-CHECK: this playlist plays the A/V Sync card itself	自檢：此播放清單自己播放音畫同步卡片
+calibrated: this input's own {1} taken off every reading	已校準：每次讀數都扣除此輸入自身的 {1}
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC：應為無、ON、OFF、RESET 或 CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE：需要先有五次讀數（已知同步的訊號源，經由此輸入）

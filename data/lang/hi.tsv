@@ -6350,3 +6350,28 @@ flash seen {1}, 1 kHz burst heard {2}	फ़्लैश दिखा {1}, 1 kHz
 {1}: the focused playlist's picture and sound	{1}: फ़ोकस वाली प्लेलिस्ट का चित्र और ध्वनि
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: अपेक्षित कुछ नहीं, ON, OFF या RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: अपेक्षित waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync या off
+CALIBRATE	कैलिब्रेट करें
+UNCALIBRATE	कैलिब्रेशन हटाएँ
+{1} IN SYNC	{1} सिंक में
+{1} SOUND LATE	{1} ध्वनि देर से
+{1} SOUND EARLY	{1} ध्वनि जल्दी
+the A/V Sync card.	A/V सिंक कार्ड।
+flash {1}, beep {2}	फ़्लैश {1}, बीप {2}
+THE LIVE CUE, as it plays	लाइव क्यू, बजते समय
+calibrated: {1} taken off	कैलिब्रेटेड: {1} घटाया गया
+the phone at its speaker.	फ़ोन को उसके स्पीकर की ओर।
+Calibrate once, close to a	एक बार कैलिब्रेट करें, ऐसी
+screen and speaker showing	स्क्रीन और स्पीकर के पास जिन पर
+To measure the room, take a	कमरा मापने के लिए एक
+source known to be in sync.	पक्का सिंक वाला स्रोत चल रहा हो।
+CAMERA cue and point it at a	कैमरा क्यू लें और उसे घुमाएँ
+SELF-CHECK: Pocket's own card	स्वयं-जाँच: Pocket का अपना कार्ड
+THE ROOM: camera + microphone	कमरा: कैमरा + माइक्रोफ़ोन
++ is sound late. About 1 frame.	+ का मतलब ध्वनि देर से। लगभग 1 फ़्रेम।
+Point the camera at the screen,	कैमरे को स्क्रीन की ओर करें,
+Calibrating needs five readings first.	कैलिब्रेट करने से पहले पाँच रीडिंग चाहिए।
+MEASURING the feed on the focused playlist	मापा जा रहा है: फ़ोकस वाली प्लेलिस्ट की फ़ीड
+SELF-CHECK: this playlist plays the A/V Sync card itself	स्वयं-जाँच: यह प्लेलिस्ट खुद A/V सिंक कार्ड बजाती है
+calibrated: this input's own {1} taken off every reading	कैलिब्रेटेड: हर रीडिंग से इस इनपुट का अपना {1} घटाया गया
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: अपेक्षित कुछ नहीं, ON, OFF, RESET या CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: पहले पाँच रीडिंग चाहिए (इस इनपुट से होकर, पक्का सिंक वाला स्रोत)

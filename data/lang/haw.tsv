@@ -6240,3 +6240,28 @@ flash seen {1}, 1 kHz burst heard {2}	ʻike ʻia ka ʻōlapa {1}, lohe ʻia ke k
 {1}: the focused playlist's picture and sound	{1}: ke kiʻi a me ka leo o ka papa helu i kālele ʻia
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: makemake ʻia ʻaʻohe mea, ON, OFF a i ʻole RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: makemake ʻia waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync a i ʻole off
+CALIBRATE	HOʻOKAUPONO
+UNCALIBRATE	HOʻOPAU HOʻOKAUPONO
+{1} IN SYNC	{1} KŪLIKE
+{1} SOUND LATE	{1} LOHI KA LEO
+{1} SOUND EARLY	{1} HIKIWAWE KA LEO
+the A/V Sync card.	ke kāleka A/V Kūlike.
+flash {1}, beep {2}	ʻōlino {1}, kani {2}
+THE LIVE CUE, as it plays	KA CUE OLA, i kona hoʻokani ʻana
+calibrated: {1} taken off	ua hoʻokaupono ʻia: ua hoʻolawe ʻia {1}
+the phone at its speaker.	ke kelepona i kona pahu leo.
+Calibrate once, close to a	E hoʻokaupono hoʻokahi manawa, kokoke i kekahi
+screen and speaker showing	papakaumaka a pahu leo e hōʻike ana i
+To measure the room, take a	I mea e ana ai i ka lumi, e lawe i
+source known to be in sync.	kumu i ʻike ʻia he kūlike.
+CAMERA cue and point it at a	cue PAHUPAʻIKIʻI a kuhikuhi iā ia i kekahi
+SELF-CHECK: Pocket's own card	HOʻĀʻO IHO: ke kāleka ponoʻī o Pocket
+THE ROOM: camera + microphone	KA LUMI: pahupaʻikiʻi + ʻipuleo
++ is sound late. About 1 frame.	+ ʻo ka leo lohi. Ma kahi o 1 kiʻi.
+Point the camera at the screen,	E kuhikuhi i ka pahupaʻikiʻi i ka papakaumaka,
+Calibrating needs five readings first.	Pono ka hoʻokaupono i ʻelima heluhelu ma mua.
+MEASURING the feed on the focused playlist	KE ANA NEI i ka hōʻailona ma ka papa helu i kālele ʻia
+SELF-CHECK: this playlist plays the A/V Sync card itself	HOʻĀʻO IHO: hoʻokani kēia papa helu i ke kāleka A/V Kūlike iho
+calibrated: this input's own {1} taken off every reading	ua hoʻokaupono ʻia: hoʻolawe ʻia ka {1} ponoʻī o kēia komo mai kēlā me kēia heluhelu
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: makemake ʻia ʻaʻohe mea, ON, OFF, RESET a i ʻole CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: pono ʻelima heluhelu ma mua (he kumu i ʻike ʻia he kūlike, ma o kēia komo)

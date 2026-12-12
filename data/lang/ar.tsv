@@ -6359,3 +6359,28 @@ flash seen {1}, 1 kHz burst heard {2}	رُصد الوميض {1}، وسُمعت �
 {1}: the focused playlist's picture and sound	{1}: صورة وصوت قائمة التشغيل المحددة
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: المتوقع لا شيء أو ON أو OFF أو RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: المتوقع waveform، parade، vector، diamond، histogram، falsecolour، sound، avsync أو off
+CALIBRATE	معايرة
+UNCALIBRATE	إلغاء المعايرة
+{1} IN SYNC	{1} متزامن
+{1} SOUND LATE	{1} الصوت متأخر
+{1} SOUND EARLY	{1} الصوت مبكر
+the A/V Sync card.	بطاقة مزامنة A/V.
+flash {1}, beep {2}	وميض {1}، صفير {2}
+THE LIVE CUE, as it plays	الكيو المباشر، أثناء تشغيله
+calibrated: {1} taken off	تمت المعايرة: طُرح {1}
+the phone at its speaker.	والهاتف نحو مكبّر صوته.
+Calibrate once, close to a	عاير مرة واحدة، قرب
+screen and speaker showing	شاشة ومكبّر صوت يعرضان
+To measure the room, take a	لقياس الغرفة، اعمل TAKE على
+source known to be in sync.	مصدر معروف أنه متزامن.
+CAMERA cue and point it at a	كيو كاميرا ووجّهه نحو
+SELF-CHECK: Pocket's own card	فحص ذاتي: بطاقة Pocket الخاصة
+THE ROOM: camera + microphone	الغرفة: كاميرا + ميكروفون
++ is sound late. About 1 frame.	+ يعني أن الصوت متأخر. حوالي إطار واحد.
+Point the camera at the screen,	وجّه الكاميرا نحو الشاشة،
+Calibrating needs five readings first.	تحتاج المعايرة إلى خمس قراءات أولاً.
+MEASURING the feed on the focused playlist	قياس الإشارة في قائمة التشغيل المحددة
+SELF-CHECK: this playlist plays the A/V Sync card itself	فحص ذاتي: قائمة التشغيل هذه تعزف بطاقة مزامنة A/V بنفسها
+calibrated: this input's own {1} taken off every reading	تمت المعايرة: يُطرح {1} الخاص بهذا الدخل من كل قراءة
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: المتوقع لا شيء أو ON أو OFF أو RESET أو CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: يحتاج إلى خمس قراءات أولاً (مصدر معروف أنه متزامن، عبر هذا الدخل)

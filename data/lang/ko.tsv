@@ -6347,3 +6347,28 @@ flash seen {1}, 1 kHz burst heard {2}	플래시 보임 {1}, 1 kHz 버스트 들�
 {1}: the focused playlist's picture and sound	{1}: 포커스된 재생 목록의 영상과 사운드
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: 없음, ON, OFF 또는 RESET 필요
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync 또는 off 필요
+CALIBRATE	보정
+UNCALIBRATE	보정 해제
+{1} IN SYNC	{1} 동기 일치
+{1} SOUND LATE	{1} 사운드 늦음
+{1} SOUND EARLY	{1} 사운드 빠름
+the A/V Sync card.	A/V 동기 카드.
+flash {1}, beep {2}	플래시 {1}, 비프 {2}
+THE LIVE CUE, as it plays	라이브 큐, 재생되는 그대로
+calibrated: {1} taken off	보정됨: {1} 차감
+the phone at its speaker.	전화는 스피커에 대세요.
+Calibrate once, close to a	한 번 보정하세요. 가까이 둘 것:
+screen and speaker showing	화면과 스피커에 표시된
+To measure the room, take a	룸을 측정하려면 이것을 TAKE:
+source known to be in sync.	동기가 맞다고 알려진 소스.
+CAMERA cue and point it at a	카메라 큐, 그리고 이쪽을 향하게:
+SELF-CHECK: Pocket's own card	자체 점검: Pocket 전용 카드
+THE ROOM: camera + microphone	룸: 카메라 + 마이크
++ is sound late. About 1 frame.	+는 사운드 늦음. 약 1프레임.
+Point the camera at the screen,	카메라는 화면에,
+Calibrating needs five readings first.	보정하려면 먼저 측정값 5개가 필요합니다.
+MEASURING the feed on the focused playlist	측정 중: 포커스된 재생 목록의 피드
+SELF-CHECK: this playlist plays the A/V Sync card itself	자체 점검: 이 재생 목록이 A/V 동기 카드를 직접 재생
+calibrated: this input's own {1} taken off every reading	보정됨: 측정값마다 이 입력 자체의 {1} 차감
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: 없음, ON, OFF, RESET 또는 CALIBRATE 필요 [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: 먼저 측정값 5개 필요 (동기가 맞는 소스를 이 입력으로)

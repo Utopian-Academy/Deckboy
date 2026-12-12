@@ -6336,3 +6336,28 @@ flash seen {1}, 1 kHz burst heard {2}	lasair air fhaicinn {1}, spreadhadh 1 kHz 
 {1}: the focused playlist's picture and sound	{1}: dealbh is fuaim na liosta le fòcas
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: bha dùil ri dad, ON, OFF no RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: bha dùil ri waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync no off
+CALIBRATE	CALABRAICH
+UNCALIBRATE	GLAN CALABRACHADH
+{1} IN SYNC	{1} CO-THÌMICHTE
+{1} SOUND LATE	{1} FUAIM ANMOCH
+{1} SOUND EARLY	{1} FUAIM TRÀTH
+the A/V Sync card.	cairt a' Cho-thìmeachaidh A/V.
+flash {1}, beep {2}	boillsgeadh {1}, bìog {2}
+THE LIVE CUE, as it plays	AN CUE BEÒ, mar a chluicheas e
+calibrated: {1} taken off	calabraichte: {1} air a thoirt dheth
+the phone at its speaker.	am fòn air a labhradair.
+Calibrate once, close to a	Calabraich aon turas, faisg air
+screen and speaker showing	sgrìn is labhradair a' sealltainn
+To measure the room, take a	Gus an seòmar a thomhas, dèan TAKE
+source known to be in sync.	tùs air a bheil fios gu bheil e co-thìmichte.
+CAMERA cue and point it at a	air cue CAMARA is stiùir e gu
+SELF-CHECK: Pocket's own card	FÈIN-SGRÙDADH: cairt Pocket fhèin
+THE ROOM: camera + microphone	AN SEÒMAR: camara + micreofon
++ is sound late. About 1 frame.	Tha + na fhuaim anmoch. Mu 1 frèam.
+Point the camera at the screen,	Stiùir an camara air an sgrìn,
+Calibrating needs five readings first.	Feumaidh calabrachadh còig leughaidhean an toiseach.
+MEASURING the feed on the focused playlist	A' TOMHAS an t-srutha san liosta le fòcas
+SELF-CHECK: this playlist plays the A/V Sync card itself	FÈIN-SGRÙDADH: cluichidh an liosta seo fhèin cairt a' Cho-thìmeachaidh A/V
+calibrated: this input's own {1} taken off every reading	calabraichte: {1} an ion-chuir seo fhèin air a thoirt far gach leughaidh
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: bha dùil ri dad, ON, OFF, RESET no CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: feum air còig leughaidhean an toiseach (tùs air a bheil fios gu bheil e co-thìmichte, tron ion-chur seo)

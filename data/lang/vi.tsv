@@ -6325,3 +6325,28 @@ flash seen {1}, 1 kHz burst heard {2}	thấy chớp sáng {1}, nghe xung 1 kHz {
 {1}: the focused playlist's picture and sound	{1}: hình ảnh và âm thanh của playlist đang chọn
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: cần không gì, ON, OFF hoặc RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: cần waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync hoặc off
+CALIBRATE	HIỆU CHỈNH
+UNCALIBRATE	BỎ HIỆU CHỈNH
+{1} IN SYNC	ĐỒNG BỘ {1}
+{1} SOUND LATE	ÂM THANH TRỄ {1}
+{1} SOUND EARLY	ÂM THANH SỚM {1}
+the A/V Sync card.	thẻ Đồng bộ A/V.
+flash {1}, beep {2}	chớp {1}, bíp {2}
+THE LIVE CUE, as it plays	CUE TRỰC TIẾP, khi đang phát
+calibrated: {1} taken off	đã hiệu chỉnh: trừ {1}
+the phone at its speaker.	điện thoại vào loa của nó.
+Calibrate once, close to a	Hiệu chỉnh một lần, gần một
+screen and speaker showing	màn hình và loa đang hiện
+To measure the room, take a	Để đo phòng, hãy TAKE một
+source known to be in sync.	nguồn đã biết là đồng bộ.
+CAMERA cue and point it at a	cue MÁY QUAY và hướng nó vào một
+SELF-CHECK: Pocket's own card	TỰ KIỂM TRA: thẻ riêng của Pocket
+THE ROOM: camera + microphone	PHÒNG: máy quay + micrô
++ is sound late. About 1 frame.	+ là âm thanh trễ. Khoảng 1 khung hình.
+Point the camera at the screen,	Hướng máy quay vào màn hình,
+Calibrating needs five readings first.	Cần năm lần đo trước khi hiệu chỉnh.
+MEASURING the feed on the focused playlist	ĐANG ĐO tín hiệu trên playlist đang chọn
+SELF-CHECK: this playlist plays the A/V Sync card itself	TỰ KIỂM TRA: playlist này tự phát thẻ Đồng bộ A/V
+calibrated: this input's own {1} taken off every reading	đã hiệu chỉnh: trừ {1} riêng của đầu vào này khỏi mỗi lần đo
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: cần không gì, ON, OFF, RESET hoặc CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: cần năm lần đo trước (một nguồn đã biết là đồng bộ, qua đầu vào này)

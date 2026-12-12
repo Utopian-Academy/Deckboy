@@ -42,8 +42,10 @@ operator finds it, and how you find it again.
 0.99.434 adds the **A/V Sync** card and the **A/V SYNC** analyser, for lip sync. The card shows one
 white frame and plays a 1 kHz beep together, once a second, then an ident tone on L and on R. The
 analyser, in Scopes, pairs each flash with its beep and shows the gap against EBU R37 and
-ITU-R BT.1359: for the card itself, or for any feed that carries it (a capture card, NDI, or a camera
-and a microphone pointed at a screen and a speaker).
+ITU-R BT.1359. On the card itself it is a self-check of Deckboy. To measure a whole chain, play the
+card at the source and the feed that comes back on the analyser's playlist (a capture card, NDI, or a
+camera and a microphone), with CALIBRATE to take the input's own offset out. Deckboy Pocket measures
+the room: its camera on the screen and its microphone on the speaker.
 
 <a href="https://utopian-academy.github.io/Deckboy/images/readme/release-434/avsync.mp4"><img src="docs/images/readme/release-434/avsync.gif" width="720" alt="The A/V Sync card on an output, flashing once a second, beside the A/V SYNC analyser on the desk reading the gap between flash and beep on the EBU R37 and ITU-R BT.1359 scale"></a>
 

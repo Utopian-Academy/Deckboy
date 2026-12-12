@@ -6345,3 +6345,28 @@ flash seen {1}, 1 kHz burst heard {2}	فلاش بینرا {1}، پشکۆی 1 kHz
 {1}: the focused playlist's picture and sound	{1}: وێنە و دەنگی لیستی لێدانی فۆکەسکراو
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: چاوەڕوان دەکرێت هیچ، ON، OFF یان RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: چاوەڕوانکراو waveform، parade، vector، diamond، histogram، falsecolour، sound، avsync یان off
+CALIBRATE	کالیبرەکردن
+UNCALIBRATE	لابردنی کالیبرە
+{1} IN SYNC	{1} هاوکاتە
+{1} SOUND LATE	{1} دەنگ دواکەوتووە
+{1} SOUND EARLY	{1} دەنگ پێشکەوتووە
+the A/V Sync card.	کارتی هاوکاتکردنی A/V پیشان دەدەن.
+flash {1}, beep {2}	تیشک {1}، بیپ {2}
+THE LIVE CUE, as it plays	cueی ڕاستەوخۆ، لە کاتی لێدانیدا
+calibrated: {1} taken off	کالیبرەکرا: {1} لابرا
+the phone at its speaker.	تەلەفۆنەکەش ڕوو لە بڵندگۆکەی.
+Calibrate once, close to a	یەک جار کالیبرە بکە، نزیک لە
+screen and speaker showing	شاشە و بڵندگۆیەک کە
+To measure the room, take a	بۆ پێوانی ژوورەکە، TAKE لە
+source known to be in sync.	سەرچاوەیەک کە دەزانرێت هاوکاتە.
+CAMERA cue and point it at a	cueی کامێرا بکە و ڕووی بکە لە
+SELF-CHECK: Pocket's own card	خۆپشکنین: کارتی خودی Pocket
+THE ROOM: camera + microphone	ژوورەکە: کامێرا + مایکرۆفۆن
++ is sound late. About 1 frame.	+ واتە دەنگ دواکەوتووە. نزیکەی 1 چوارچێوە.
+Point the camera at the screen,	کامێراکە ڕوو لە شاشەکە بکە،
+Calibrating needs five readings first.	کالیبرەکردن سەرەتا پێنج خوێندنەوەی پێویستە.
+MEASURING the feed on the focused playlist	پێوانی سیگناڵ لە لیستی لێدانی فۆکەسکراو
+SELF-CHECK: this playlist plays the A/V Sync card itself	خۆپشکنین: ئەم لیستی لێدانە خۆی کارتی هاوکاتکردنی A/V لێ دەدات
+calibrated: this input's own {1} taken off every reading	کالیبرەکرا: {1}ی خودی ئەم ئینپوتە لە هەموو خوێندنەوەیەک لادەبرێت
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: چاوەڕوان دەکرێت هیچ، ON، OFF، RESET یان CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: سەرەتا پێنج خوێندنەوە پێویستە (سەرچاوەیەک کە دەزانرێت هاوکاتە، لە ڕێگەی ئەم ئینپوتەوە)

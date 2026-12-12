@@ -6362,3 +6362,28 @@ flash seen {1}, 1 kHz burst heard {2}	zarluma miro {1}, 1 kHz sona liso {2}
 {1}: the focused playlist's picture and sound	{1}: veka o sona sov vekaku mira
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: grai vaala / ON / OFF / RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: peni waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync o off
+CALIBRATE	TALSETI
+UNCALIBRATE	VATALSETI
+{1} IN SYNC	{1} UNATOKO
+{1} SOUND LATE	{1} SONA PENO
+{1} SOUND EARLY	{1} SONA MUNO
+the A/V Sync card.	kara A/V Unatoka.
+flash {1}, beep {2}	zarluma {1}, kissona {2}
+THE LIVE CUE, as it plays	VEKA LUMO, kae soni
+calibrated: {1} taken off	talseto: {1} seti vap
+the phone at its speaker.	sonajana dop sonasenjana.
+Calibrate once, close to a	Talseti unatok, kae ran sov
+screen and speaker showing	vekadeka o sonasenjana veki
+To measure the room, take a	Go tali Karpata, seni
+source known to be in sync.	munga unatoko.
+CAMERA cue and point it at a	VEKAGRAJANA veka o dopi go
+SELF-CHECK: Pocket's own card	KORAMIRA: kara sov Pocket
+THE ROOM: camera + microphone	KARPATA: vekagrajana + sonalisjana
++ is sound late. About 1 frame.	+ = sona peno. Sov 1 veka.
+Point the camera at the screen,	Dopi vekagrajana go vekadeka,
+Calibrating needs five readings first.	Talseti peni 5 talaku muna.
+MEASURING the feed on the focused playlist	TALI kana kae vekaku mira
+SELF-CHECK: this playlist plays the A/V Sync card itself	KORAMIRA: vekaku nakae soni kara A/V Unatoka kora
+calibrated: this input's own {1} taken off every reading	talseto: {1} sov dorkana nakae seti vap kae ala tala
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: grai vaala / ON / OFF / RESET / CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: peni 5 talaku muna (munga unatoko, dora dorkana nakae)

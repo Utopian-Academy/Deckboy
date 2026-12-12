@@ -1245,18 +1245,19 @@
 
   // ── THE A/V SYNC ANALYSER ────────────────────────────────────────────
   //
-  // Where a MatchBox analyser sits at the end of a chain, this sits where
-  // Deckboy pairs picture and sound: the PICTURE is the focused playlist's
-  // own frame, timed as the engine puts it up (it is chosen against the
-  // sound already played); the SOUND is that playlist's tap, timed when the
-  // device played it (the tap releases samples only then). Measuring the
-  // output's drawn frame instead read a matched file 31 ms "sound early":
-  // the output draws a pass or two after the playlist. A flash is the picture's brightness
-  // jumping; a burst is 1 kHz rising out of the noise. Each flash is paired
-  // with the burst nearest it, within half a second, and the gap is the
-  // reading: + is sound late. Play the A/V Sync pattern -- or any feed that
-  // carries a flash with a 1 kHz beep, such as a camera and microphone
-  // looking at a screen showing it -- on the focused playlist.
+  // core/av_sync_analyser.hpp does the measuring (Pocket runs the same). This
+  // feeds it the focused playlist: each frame as it goes up (stamped mid-tick,
+  // straight after the playlist's engine and pattern updates), and the sound
+  // as the device played it (the tap, timed in its callback). Measured there,
+  // a matched clip reads within a frame of 0; the output's drawn frame read it
+  // 31 ms early (the output draws a pass or two after the playlist).
+  //
+  // WHAT IT MEASURES DEPENDS ON WHAT PLAYS. The A/V Sync card on this very
+  // playlist is a SELF-CHECK of Deckboy. The chain is measured where a
+  // MatchBox analyser sits, at its far end: play the RETURNED feed here (a
+  // capture card, NDI, a camera and microphone in the room), with this input
+  // path's own offset calibrated out first (CALIBRATE on a source known to be
+  // in sync, through this input alone; saved with the show).
   std::atomic<bool> avSyncWanted_ {false};   // the screen is up, or SCOPES AVSYNC ON
   bool avSyncArmed_ = false;                 // SCOPES AVSYNC ON: measures with the screen shut
   std::mutex avSyncMutex_;
@@ -1264,44 +1265,45 @@
   std::vector<AvSyncChunk> avSyncFifo_;      // filled on the audio thread (the tap)
   SDL_Rect scopesAvSyncBtnRect_ {};
   SDL_Rect scopesAvSyncResetBtnRect_ {};
+  SDL_Rect scopesAvSyncCalBtnRect_ {};
   int avSyncDeck_ = -1;
-  std::vector<float> avSyncMono_;            // played sound not yet analysed, oldest first
-  Uint64 avSyncMonoEndNs_ = 0;               // when the newest of it played
-  double avSyncFloorDb_ = -120.0;
-  bool avSyncToneOn_ = false;
-  std::vector<std::pair<Uint64, double>> avSyncToneWindows_;   // this burst's windows: centre time, level
-  std::deque<Uint64> avSyncFlashNs_, avSyncBurstNs_;           // edges not yet paired
-  std::deque<double> avSyncOffsetsMs_;                         // the last 30 readings, oldest first
-  std::deque<std::pair<Uint64, float>> avSyncLuma_;            // the picture's brightness, the last 3 s
+  deckboy::core::AvSyncAnalyser avSync_ {kAudioRate};
   std::uint64_t avSyncFrameIndex_ = ~std::uint64_t {0};          // the playlist's frame last measured
   std::vector<std::pair<Uint64, float>> avSyncFrameLuma_;      // frames gone up since the last tick
   Uint64 avSyncLastLookNs_ = 0;                                // the last tick that looked
   DecodedFrame avSyncGpuScratch_;                              // a decode on the card, brought down to measure
-  bool avSyncFlashOn_ = false;
-  Uint64 avSyncLastFlashNs_ = 0, avSyncLastBurstNs_ = 0;
-  int avSyncFlashes_ = 0, avSyncBursts_ = 0;
 
   void resetAvSync() {
     {
       std::lock_guard<std::mutex> lock(avSyncMutex_);
       avSyncFifo_.clear();
     }
-    avSyncMono_.clear();
-    avSyncMonoEndNs_ = 0;
-    avSyncFloorDb_ = -120.0;
-    avSyncToneOn_ = false;
-    avSyncToneWindows_.clear();
-    avSyncFlashNs_.clear();
-    avSyncBurstNs_.clear();
-    avSyncOffsetsMs_.clear();
-    avSyncLuma_.clear();
-    avSyncFlashOn_ = false;
-    avSyncLastFlashNs_ = avSyncLastBurstNs_ = 0;
-    avSyncFlashes_ = avSyncBursts_ = 0;
+    avSyncFrameLuma_.clear();
+    avSync_.reset();
+    avSync_.setCalibration(project_.avSyncCalibrationMs);
   }
 
-  // A picture's mean brightness: RGBA as it is, NV12 from its Y plane, a
-  // decode still on the card brought down first (only while measuring).
+  // CALIBRATE: the median now is this input path's own offset, taken off
+  // every reading after and kept with the show. OFF forgets it.
+  bool calibrateAvSync() {
+    if (!avSync_.calibrate()) return false;
+    project_.avSyncCalibrationMs = avSync_.calibration();
+    markProjectDirty();
+    return true;
+  }
+  void clearAvSyncCalibration() {
+    project_.avSyncCalibrationMs = 0.0;
+    avSync_.setCalibration(0.0);
+    markProjectDirty();
+  }
+
+  // Is the focused playlist playing the card itself? Then this is a self-check.
+  bool avSyncSelfCheck() const {
+    const Cue* cue = avSyncDeck_ >= 0 ? activeCuePtr(avSyncDeck_) : nullptr;
+    return cue && cue->kind == CueKind::Pattern &&
+           stripPatternMotionSuffix(normalizePatternTypeId(cue->path)) == "av-sync";
+  }
+
   bool avSyncFrameLuma(const DecodedFrame& frame, float& luma) {
     const DecodedFrame* f = &frame;
 #if DECKBOY_INPROC_DECODE
@@ -1312,42 +1314,18 @@
 #else
     if (f->isGpu()) return false;
 #endif
-    if (f->width <= 0 || f->height <= 0 || f->pixels.empty()) return false;
-    const int stepX = std::max(1, f->width / 64), stepY = std::max(1, f->height / 36);
-    double sum = 0.0;
-    int n = 0;
-    if (f->format == FramePixelFormat::RGBA32) {
-      if (f->pixels.size() < static_cast<std::size_t>(f->width) * f->height * 4) return false;
-      for (int y = 0; y < f->height; y += stepY) {
-        const std::uint8_t* row = f->pixels.data() + static_cast<std::size_t>(y) * f->width * 4;
-        for (int x = 0; x < f->width; x += stepX, ++n) {
-          const std::uint8_t* p = row + static_cast<std::size_t>(x) * 4;
-          sum += 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2];
-        }
-      }
-    } else if (f->format == FramePixelFormat::NV12) {
-      if (f->pixels.size() < static_cast<std::size_t>(f->width) * f->height) return false;
-      for (int y = 0; y < f->height; y += stepY) {
-        const std::uint8_t* row = f->pixels.data() + static_cast<std::size_t>(y) * f->width;
-        for (int x = 0; x < f->width; x += stepX, ++n) sum += row[x];
-      }
-    } else {
-      return false;
-    }
-    if (!n) return false;
-    luma = static_cast<float>(sum / n);
-    return true;
+    if (f->format != FramePixelFormat::RGBA32 && f->format != FramePixelFormat::NV12) return false;
+    return deckboy::core::avSyncPictureLuma(f->pixels.data(), f->pixels.size(), f->width, f->height,
+                                            f->format == FramePixelFormat::NV12, luma);
   }
 
   // THE PLAYLIST'S PICTURE, read straight after its engine updates -- the
-  // moment a new frame goes up. Read at the start of the next tick instead,
-  // every frame was seen a tick (~16 ms) late.
+  // moment a new frame goes up, stamped at the middle of the tick since the
+  // last look (it went up somewhere in it).
   void noteAvSyncFrame(int deckIndex) {
     if (!avSyncWanted_.load(std::memory_order_relaxed) || deckIndex != avSyncDeck_) return;
     DeckRuntime* rt = runtimeForDeck(deckIndex);
     if (!rt || !rt->mediaEngine) return;
-    // The frame went up some time since the last look: stamped at the middle
-    // of that tick, not its end (which read every source half a tick early).
     const Uint64 now = SDL_GetTicksNS();
     const Uint64 since = avSyncLastLookNs_ && now > avSyncLastLookNs_ && now - avSyncLastLookNs_ < 100000000ull
       ? now - avSyncLastLookNs_ : 0;
@@ -1359,7 +1337,7 @@
     if (avSyncFrameLuma(*frame, luma) && avSyncFrameLuma_.size() < 512) avSyncFrameLuma_.push_back({now - since / 2, luma});
   }
 
-  // Every tick: is anyone looking, then read the picture and the sound.
+  // Every tick: is anyone looking, then hand the analyser what came.
   void serviceAvSync() {
     const bool wanted = avSyncArmed_ || (monitorView_ != MonitorView::Program && scopesBig_ == kScopeAvSync);
     const bool was = avSyncWanted_.exchange(wanted);
@@ -1372,162 +1350,49 @@
       resetAvSync();
       avSyncDeck_ = deck;
     }
-    const Uint64 now = SDL_GetTicksNS();
-    // THE PICTURE: measured as each frame goes up (noteAvSyncFrame, called
-    // straight after the playlist's engine updates in the tick).
-    std::vector<std::pair<Uint64, float>> taps;
-    taps.swap(avSyncFrameLuma_);
-    for (const auto& [at, luma] : taps) {
-      {
-        avSyncLuma_.push_back({at, luma});
-        while (!avSyncLuma_.empty() && avSyncLuma_.front().first + 3000000000ull < at) avSyncLuma_.pop_front();
-        float lo = 255.0f, hi = 0.0f;
-        for (const auto& [t, v] : avSyncLuma_) { lo = std::min(lo, v); hi = std::max(hi, v); }
-        // A flash: the brightness rising through the middle of what this
-        // picture has done for three seconds, by a real margin.
-        const float mid = lo + (hi - lo) * 0.5f;
-        if (hi - lo >= 40.0f) {
-          if (!avSyncFlashOn_ && luma >= mid) {
-            avSyncFlashOn_ = true;
-            avSyncFlashNs_.push_back(at);
-            avSyncLastFlashNs_ = at;
-            ++avSyncFlashes_;
-          } else if (avSyncFlashOn_ && luma < lo + (hi - lo) * 0.3f) {
-            avSyncFlashOn_ = false;
-          }
-        }
-      }
-    }
-    // THE SOUND: 1 kHz, in 10 ms Hann windows every 2 ms.
+    if (avSync_.calibration() != project_.avSyncCalibrationMs) avSync_.setCalibration(project_.avSyncCalibrationMs);
+    std::vector<std::pair<Uint64, float>> pictures;
+    pictures.swap(avSyncFrameLuma_);
+    for (const auto& [at, luma] : pictures) avSync_.addPicture(at, luma);
     std::vector<AvSyncChunk> chunks;
     {
       std::lock_guard<std::mutex> lock(avSyncMutex_);
       chunks.swap(avSyncFifo_);
     }
-    constexpr int kWindow = 480, kHop = 96;
-    const double rate = static_cast<double>(kAudioRate);
-    static const std::vector<double> hann = [] {
-      std::vector<double> w(kWindow);
-      for (int i = 0; i < kWindow; ++i) w[static_cast<std::size_t>(i)] = 0.5 - 0.5 * std::cos(6.283185307179586 * i / (kWindow - 1));
-      return w;
-    }();
-    const double coeff = 2.0 * std::cos(6.283185307179586 * 1000.0 / rate);   // the card's burst (MediaEngine::kAvSyncBurstHz)
-    for (const AvSyncChunk& chunk : chunks) {
-      const std::size_t frames = chunk.samples.size() / 2;
-      for (std::size_t i = 0; i < frames; ++i) {
-        avSyncMono_.push_back(0.5f * (static_cast<float>(chunk.samples[i * 2]) + static_cast<float>(chunk.samples[i * 2 + 1])));
-      }
-      avSyncMonoEndNs_ = chunk.atNs;
-      std::size_t start = 0;
-      while (avSyncMono_.size() - start >= static_cast<std::size_t>(kWindow)) {
-        double s1 = 0.0, s2 = 0.0;
-        for (int i = 0; i < kWindow; ++i) {
-          const double v = avSyncMono_[start + static_cast<std::size_t>(i)] * hann[static_cast<std::size_t>(i)] + coeff * s1 - s2;
-          s2 = s1;
-          s1 = v;
-        }
-        const double power = s1 * s1 + s2 * s2 - coeff * s1 * s2;
-        const double amp = 2.0 * std::sqrt(std::max(0.0, power)) / (kWindow * 0.5);   // full-scale 32768
-        const double db = 20.0 * std::log10(std::max(1e-9, amp / 32768.0));
-        const double centreSamplesFromEnd = static_cast<double>(avSyncMono_.size() - start) - kWindow * 0.5;
-        const Uint64 centre = avSyncMonoEndNs_ - static_cast<Uint64>(std::max(0.0, centreSamplesFromEnd) / rate * 1e9);
-        // The noise floor: down at once, up slowly.
-        avSyncFloorDb_ = db < avSyncFloorDb_ ? db : avSyncFloorDb_ + 0.02;
-        if (!avSyncToneOn_) {
-          if (db > std::max(avSyncFloorDb_ + 20.0, -60.0)) {
-            avSyncToneOn_ = true;
-            avSyncToneWindows_.clear();
-          }
-        }
-        if (avSyncToneOn_) {
-          avSyncToneWindows_.push_back({centre, db});
-          double peak = -200.0;
-          for (const auto& w : avSyncToneWindows_) peak = std::max(peak, w.second);
-          if (db < peak - 20.0 || avSyncToneWindows_.size() > 400) {
-            // The burst's edge: the first window at half its peak level,
-            // which is where the tone fills half the window.
-            for (const auto& w : avSyncToneWindows_) {
-              if (w.second >= peak - 6.0) {
-                avSyncBurstNs_.push_back(w.first);
-                avSyncLastBurstNs_ = w.first;
-                ++avSyncBursts_;
-                break;
-              }
-            }
-            avSyncToneOn_ = false;
-            avSyncToneWindows_.clear();
-          }
-        }
-        start += kHop;
-      }
-      avSyncMono_.erase(avSyncMono_.begin(), avSyncMono_.begin() + static_cast<std::ptrdiff_t>(start));
-    }
-    // PAIRS: a flash and the burst nearest it, once both can have arrived.
-    while (!avSyncFlashNs_.empty() && avSyncFlashNs_.front() + 600000000ull < now) {
-      const Uint64 flash = avSyncFlashNs_.front();
-      avSyncFlashNs_.pop_front();
-      auto best = avSyncBurstNs_.end();
-      double bestGap = 0.5e9;
-      for (auto it = avSyncBurstNs_.begin(); it != avSyncBurstNs_.end(); ++it) {
-        const double gap = std::abs(static_cast<double>(*it) - static_cast<double>(flash));
-        if (gap < bestGap) { bestGap = gap; best = it; }
-      }
-      if (best != avSyncBurstNs_.end()) {
-        avSyncOffsetsMs_.push_back((static_cast<double>(*best) - static_cast<double>(flash)) / 1e6);
-        if (avSyncOffsetsMs_.size() > 30) avSyncOffsetsMs_.pop_front();
-        avSyncBurstNs_.erase(best);
-      }
-    }
-    while (!avSyncBurstNs_.empty() && avSyncBurstNs_.front() + 2000000000ull < now) avSyncBurstNs_.pop_front();
-  }
-
-  struct AvSyncReading { int count = 0; double median = 0, last = 0, lo = 0, hi = 0; };
-  AvSyncReading avSyncReading() const {
-    AvSyncReading r;
-    r.count = static_cast<int>(avSyncOffsetsMs_.size());
-    if (!r.count) return r;
-    std::vector<double> v(avSyncOffsetsMs_.begin(), avSyncOffsetsMs_.end());
-    r.last = v.back();
-    std::sort(v.begin(), v.end());
-    r.median = v[v.size() / 2];
-    r.lo = v.front();
-    r.hi = v.back();
-    return r;
-  }
-  // The published limits, + = sound late.
-  static const char* avSyncVerdict(double ms) {
-    if (ms >= -40.0 && ms <= 60.0) return "within EBU R37";
-    if (ms >= -45.0 && ms <= 125.0) return "outside EBU R37, not detectable (BT.1359)";
-    if (ms >= -90.0 && ms <= 185.0) return "detectable, still acceptable (BT.1359)";
-    return "not acceptable (BT.1359)";
+    for (const AvSyncChunk& chunk : chunks) avSync_.addSound(chunk.samples.data(), chunk.samples.size() / 2, chunk.atNs);
+    avSync_.pair(SDL_GetTicksNS());
   }
 
   std::string avSyncReadings() {
     if (!avSyncWanted_.load(std::memory_order_relaxed)) return "closed: SCOPES BIG avsync or SCOPES AVSYNC ON opens it";
-    const AvSyncReading r = avSyncReading();
-    const Uint64 now = SDL_GetTicksNS();
-    auto age = [&](Uint64 at) { return at ? static_cast<double>(now - std::min(now, at)) / 1e9 : -1.0; };
-    char text[320];
-    std::snprintf(text, sizeof(text),
-                  "deck=%d measurements=%d median=%+.1f last=%+.1f min=%+.1f max=%+.1f flashes=%d bursts=%d "
-                  "flash_age=%.1f burst_age=%.1f verdict=\"%s\"",
-                  avSyncDeck_ + 1, r.count, r.median, r.last, r.lo, r.hi, avSyncFlashes_, avSyncBursts_,
-                  age(avSyncLastFlashNs_), age(avSyncLastBurstNs_), r.count ? avSyncVerdict(r.median) : "no reading yet");
-    return text;
+    return avSync_.status(avSyncDeck_ + 1, SDL_GetTicksNS()) + (avSyncSelfCheck() ? " source=self-check" : " source=feed");
   }
 
   // The A/V SYNC screen: the reading, the scale the card draws, every recent
-  // measurement on it, and what was last seen and heard.
+  // measurement on it, what it is measuring, and what was last seen and heard.
   void drawAvSyncPanel(const SDL_Rect& body) {
+    namespace av = deckboy::core;
     const SDL_Rect plot = scopePanel(body, "A/V SYNC  + SOUND LATE  - SOUND EARLY", kScopeAvSync, uiScaled(24), uiScaled(24));
     scopesPanelRects_[kScopeAvSync] = body;   // a click on it goes back, as on every other panel
-    const AvSyncReading r = avSyncReading();
+    const av::AvSyncAnalyser::Reading r = avSync_.reading();
     const int lineH = textLineHeight(fontSmall_) + uiScaled(4);
-    // RESET, top right.
+    // MEASURE AGAIN and CALIBRATE, top right.
     const int resetW = measuredTextWidth(fontSmall_, "MEASURE AGAIN") + uiScaled(16);
     scopesAvSyncResetBtnRect_ = SDL_Rect {plot.x + plot.w - resetW, plot.y, resetW, lineH + uiScaled(4)};
     drawUIPanel(scopesAvSyncResetBtnRect_, pal.light, pal.deep, pal.light);
     drawCenteredTextSafe(controlRenderer_, fontSmall_, scopesAvSyncResetBtnRect_, "MEASURE AGAIN", pal.deep);
+    const bool calibrated = std::abs(avSync_.calibration()) > 0.05;
+    const char* calLabel = calibrated ? "UNCALIBRATE" : "CALIBRATE";
+    const int calW = measuredTextWidth(fontSmall_, calLabel) + uiScaled(16);
+    scopesAvSyncCalBtnRect_ = SDL_Rect {scopesAvSyncResetBtnRect_.x - calW - uiScaled(6), plot.y, calW, lineH + uiScaled(4)};
+    drawUIPanel(scopesAvSyncCalBtnRect_, paletteToggleFill(calibrated), pal.deep, pal.light);
+    drawCenteredTextSafe(controlRenderer_, fontSmall_, scopesAvSyncCalBtnRect_, calLabel, paletteToggleInk(calibrated));
+    // WHAT THIS IS MEASURING, top left.
+    const bool self = avSyncSelfCheck();
+    drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {plot.x, plot.y, scopesAvSyncCalBtnRect_.x - plot.x - uiScaled(8), lineH},
+                 self ? "SELF-CHECK: this playlist plays the A/V Sync card itself"
+                      : "MEASURING the feed on the focused playlist",
+                 self ? kScopeAlarm : kScopeLabel);
     // The reading, large.
     const SDL_Rect big {plot.x, plot.y + lineH + uiScaled(10), plot.w, textLineHeight(fontLarge_) + uiScaled(6)};
     std::string headline;
@@ -1540,7 +1405,7 @@
       headline = std::abs(r.median) < 5.0 ? deckboy::core::i18n::format("{1}  in sync", {ms})
                : r.median > 0 ? deckboy::core::i18n::format("{1}  sound late", {ms})
                               : deckboy::core::i18n::format("{1}  sound early", {ms});
-      if (!(r.median >= -40.0 && r.median <= 60.0)) headColour = kScopeAlarm;
+      if (!av::AvSyncAnalyser::withinR37(r.median)) headColour = kScopeAlarm;
     }
     drawCenteredTextSafe(controlRenderer_, fontLarge_, big, headline, headColour);
     // The scale, -200..+200 ms, the card's bands.
@@ -1560,10 +1425,10 @@
       if (major) scopeText(at(ms) - uiScaled(10), scaleY + scaleH + uiScaled(10), ms == 0 ? "0" : (ms > 0 ? "+" : "") + std::to_string(ms), kScopeLabel);
     }
     Primitives::fillRect(controlRenderer_, SDL_Rect {at(0), scaleY - uiScaled(4), 1, scaleH + uiScaled(8)}, SDL_Color {255, 255, 255, 255});
-    // Every recent reading a dot, the newest brightest; the median a bar.
-    for (std::size_t i = 0; i < avSyncOffsetsMs_.size(); ++i) {
-      const Uint8 a = static_cast<Uint8>(80 + 175 * (i + 1) / avSyncOffsetsMs_.size());
-      Primitives::fillRect(controlRenderer_, SDL_Rect {at(avSyncOffsetsMs_[i]) - uiScaled(2), scaleY + scaleH / 2 - uiScaled(2),
+    const std::vector<double> each = avSync_.readings();
+    for (std::size_t i = 0; i < each.size(); ++i) {
+      const Uint8 a = static_cast<Uint8>(80 + 175 * (i + 1) / each.size());
+      Primitives::fillRect(controlRenderer_, SDL_Rect {at(each[i]) - uiScaled(2), scaleY + scaleH / 2 - uiScaled(2),
                                                        uiScaled(5), uiScaled(5)}, SDL_Color {255, 255, 255, a});
     }
     if (r.count) {
@@ -1588,15 +1453,24 @@
       std::snprintf(stats, sizeof(stats), "median %+.1f ms  last %+.1f ms  range %+.1f to %+.1f ms  %d readings",
                     r.median, r.last, r.lo, r.hi, r.count);
       line(stats, kScopeLabel);
-      line(avSyncVerdict(r.median), (r.median >= -40.0 && r.median <= 60.0) ? kScopeLabel : kScopeAlarm);
+      line(av::AvSyncAnalyser::verdict(r.median), av::AvSyncAnalyser::withinR37(r.median) ? kScopeLabel : kScopeAlarm);
     }
-    line(deckboy::core::i18n::format("flash seen {1}, 1 kHz burst heard {2}", {ago(avSyncLastFlashNs_), ago(avSyncLastBurstNs_)}), kScopeLabel);
+    if (calibrated) {
+      char cal[64];
+      std::snprintf(cal, sizeof(cal), "%+.1f ms", avSync_.calibration());
+      line(deckboy::core::i18n::format("calibrated: this input's own {1} taken off every reading", {cal}), kScopeLabel);
+    }
+    line(deckboy::core::i18n::format("flash seen {1}, 1 kHz burst heard {2}", {ago(avSync_.lastFlashNs()), ago(avSync_.lastBurstNs())}), kScopeLabel);
     line("green: EBU R37 (-40 / +60 ms)   yellow: BT.1359 not detectable (-45 / +125)   amber: BT.1359 acceptable (-90 / +185)", kScopeGrat);
-    if (!r.count) {
-      line("Play the A/V Sync pattern on the focused playlist, or a feed that carries it", kScopeLabel);
-      line("(a camera and microphone pointed at a screen showing it, a capture card, NDI).", kScopeLabel);
+    if (self) {
+      line("This proves Deckboy pairs its own picture and sound. To measure a chain (screens, scalers, speakers),", kScopeGrat);
+      line("play the card at the source and the feed that comes back here: a capture card, NDI, or a camera and microphone.", kScopeGrat);
+    } else if (!calibrated) {
+      line("Not calibrated: this input's own offset is in the reading. CALIBRATE on a source known to be in sync,", kScopeGrat);
+      line("through this input alone (a short cable, the camera close to the screen), then add the chain.", kScopeGrat);
     }
-    line("Measured inside Deckboy, to about one frame: each picture as the playlist puts it up, against its sound as the device plays it.", kScopeGrat);
+    if (!r.count) line("Play the A/V Sync card, or a feed that carries it, on the focused playlist.", kScopeLabel);
+    line("Accurate to about one frame.", kScopeGrat);
   }
 
   // SCOPES SOUND: the readings, for tests and for anyone checking a feed
@@ -1649,6 +1523,7 @@
     scopesSoundViewBtnRect_ = {};
     scopesAvSyncBtnRect_ = {};
     scopesAvSyncResetBtnRect_ = {};
+    scopesAvSyncCalBtnRect_ = {};
     const bool sound = scopesBig_ == kScopeSound;
     const bool avsync = scopesBig_ == kScopeAvSync;
     setSoundScopeWanted(sound);
@@ -1822,9 +1697,9 @@
   void drawScopesDisplay(const SDL_Rect& area) {
     SDL_Rect panels[kScopePanelCount];
     std::copy(std::begin(scopesPanelRects_), std::end(scopesPanelRects_), std::begin(panels));
-    const SDL_Rect buttons[7] {scopesFreezeBtnRect_, scopesSourceBtnRect_, scopesFalseBtnRect_,
+    const SDL_Rect buttons[8] {scopesFreezeBtnRect_, scopesSourceBtnRect_, scopesFalseBtnRect_,
                                scopesSoundBtnRect_, scopesSoundResetBtnRect_, scopesAvSyncBtnRect_,
-                               scopesAvSyncResetBtnRect_};
+                               scopesAvSyncResetBtnRect_, scopesAvSyncCalBtnRect_};
     const MonitorView savedView = monitorView_;
     const bool savedHdr = scopesDrawHdr_;
     monitorView_ = MonitorView::Scopes;
@@ -1839,6 +1714,7 @@
     scopesSoundResetBtnRect_ = buttons[4];
     scopesAvSyncBtnRect_ = buttons[5];
     scopesAvSyncResetBtnRect_ = buttons[6];
+    scopesAvSyncCalBtnRect_ = buttons[7];
   }
 
   struct ScopesBridge { SDL_Texture* shown = nullptr; Uint64 atMs = 0; int w = 0; int h = 0; };
@@ -1955,6 +1831,17 @@
     }
     if (scopesAvSyncBtnRect_.w > 0 && pointInRect(x, y, scopesAvSyncBtnRect_)) {
       dispatchQuickAction(QuickAction::ScopesToggleBig, kScopeAvSync);
+      return true;
+    }
+    if (scopesAvSyncCalBtnRect_.w > 0 && pointInRect(x, y, scopesAvSyncCalBtnRect_)) {
+      if (std::abs(avSync_.calibration()) > 0.05) {
+        clearAvSyncCalibration();
+        triggerToast("A/V sync: calibration cleared");
+      } else if (calibrateAvSync()) {
+        triggerToast("A/V sync: this input's own offset will be taken off");
+      } else {
+        triggerToast("A/V sync: calibrating needs five readings first", ToastKind::Warning, kToastReadableMs);
+      }
       return true;
     }
     if (scopesAvSyncResetBtnRect_.w > 0 && pointInRect(x, y, scopesAvSyncResetBtnRect_)) {

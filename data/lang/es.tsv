@@ -6300,3 +6300,28 @@ flash seen {1}, 1 kHz burst heard {2}	destello visto {1}, ráfaga de 1 kHz oída
 {1}: the focused playlist's picture and sound	{1}: imagen y sonido de la lista enfocada
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: se esperaba nada, ON, OFF o RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: se espera waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync u off
+CALIBRATE	CALIBRAR
+UNCALIBRATE	BORRAR CALIBRACIÓN
+{1} IN SYNC	{1} EN SINCRONÍA
+{1} SOUND LATE	{1} SONIDO RETRASADO
+{1} SOUND EARLY	{1} SONIDO ADELANTADO
+the A/V Sync card.	la tarjeta Sincronía A/V.
+flash {1}, beep {2}	destello {1}, pitido {2}
+THE LIVE CUE, as it plays	EL CUE EN VIVO, mientras toca
+calibrated: {1} taken off	calibrado: se resta {1}
+the phone at its speaker.	el teléfono a su altavoz.
+Calibrate once, close to a	Calibra una vez, cerca de una
+screen and speaker showing	pantalla y un altavoz que pasen
+To measure the room, take a	Para medir la sala, lanza un
+source known to be in sync.	fuente que se sabe en sincronía.
+CAMERA cue and point it at a	cue CÁMARA y apúntalo a una
+SELF-CHECK: Pocket's own card	AUTOCOMPROBACIÓN: la propia tarjeta de Pocket
+THE ROOM: camera + microphone	LA SALA: cámara + micrófono
++ is sound late. About 1 frame.	+ es sonido retrasado. Aprox. 1 fotograma.
+Point the camera at the screen,	Apunta la cámara a la pantalla,
+Calibrating needs five readings first.	Calibrar requiere antes cinco lecturas.
+MEASURING the feed on the focused playlist	MIDIENDO la señal de la lista enfocada
+SELF-CHECK: this playlist plays the A/V Sync card itself	AUTOCOMPROBACIÓN: esta lista toca ella misma la tarjeta Sincronía A/V
+calibrated: this input's own {1} taken off every reading	calibrado: a cada lectura se le resta {1}, propio de esta entrada
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: se esperaba nada, ON, OFF, RESET o CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: requiere antes cinco lecturas (una fuente que se sabe en sincronía, a través de esta entrada)

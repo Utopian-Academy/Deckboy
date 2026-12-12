@@ -6065,3 +6065,28 @@ flash seen {1}, 1 kHz burst heard {2}	blyksnis matytas {1}, 1 kHz impulsas gird�
 {1}: the focused playlist's picture and sound	{1}: aktyvaus grojaraščio vaizdas ir garsas
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: tikėtasi nieko, ON, OFF arba RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: tikėtasi waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync arba off
+CALIBRATE	KALIBRUOTI
+UNCALIBRATE	ATŠAUKTI KALIBR.
+{1} IN SYNC	{1} SINCHRONIŠKAI
+{1} SOUND LATE	{1} GARSAS VĖLUOJA
+{1} SOUND EARLY	{1} GARSAS SKUBA
+the A/V Sync card.	A/V sinchr. kortelė.
+flash {1}, beep {2}	blyksnis {1}, pyptelėjimas {2}
+THE LIVE CUE, as it plays	TIESIOGINIS ŽENKLAS, kaip jis groja
+calibrated: {1} taken off	sukalibruota: atimta {1}
+the phone at its speaker.	telefoną į jo garsiakalbį.
+Calibrate once, close to a	Kalibruok vieną kartą prie
+screen and speaker showing	ekrano ir garsiakalbio, rodančių
+To measure the room, take a	Patalpai išmatuoti paimk
+source known to be in sync.	šaltinį, kuris tikrai sinchroniškas.
+CAMERA cue and point it at a	KAMERA ženklą ir nukreipk į
+SELF-CHECK: Pocket's own card	SAVITIKRA: paties Pocket kortelė
+THE ROOM: camera + microphone	PATALPA: kamera + mikrofonas
++ is sound late. About 1 frame.	+ – garsas vėluoja. Apie 1 kadrą.
+Point the camera at the screen,	Nukreipk kamerą į ekraną,
+Calibrating needs five readings first.	Kalibravimui pirma reikia penkių matavimų.
+MEASURING the feed on the focused playlist	MATUOJAMAS aktyvaus grojaraščio srautas
+SELF-CHECK: this playlist plays the A/V Sync card itself	SAVITIKRA: šis grojaraštis pats groja A/V sinchr. kortelę
+calibrated: this input's own {1} taken off every reading	sukalibruota: iš kiekvieno matavimo atimamas šios įvesties {1}
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: tikėtasi nieko, ON, OFF, RESET arba CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: pirma reikia penkių matavimų (tikrai sinchroniškas šaltinis per šią įvestį)

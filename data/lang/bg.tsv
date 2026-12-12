@@ -6343,3 +6343,28 @@ flash seen {1}, 1 kHz burst heard {2}	проблясък видян {1}, имп�
 {1}: the focused playlist's picture and sound	{1}: картината и звукът на фокусирания плейлист
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: очаква се нищо, ON, OFF или RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: очаква се waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync или off
+CALIBRATE	КАЛИБРИРАЙ
+UNCALIBRATE	БЕЗ КАЛИБРОВКА
+{1} IN SYNC	{1} В СИНХРОН
+{1} SOUND LATE	{1} ЗВУКЪТ ЗАКЪСНЯВА
+{1} SOUND EARLY	{1} ЗВУКЪТ ИЗПРЕВАРВА
+the A/V Sync card.	картата за A/V синхрон.
+flash {1}, beep {2}	светване {1}, бип {2}
+THE LIVE CUE, as it plays	КЮТО НА ЖИВО, докато свири
+calibrated: {1} taken off	калибрирано: изваждат се {1}
+the phone at its speaker.	а телефона – към високоговорителя му.
+Calibrate once, close to a	Калибрирай веднъж, близо до
+screen and speaker showing	екран и високоговорител, които показват
+To measure the room, take a	За да измериш помещението, направи TAKE на
+source known to be in sync.	източник, за който се знае, че е в синхрон.
+CAMERA cue and point it at a	cue КАМЕРА и го насочи към
+SELF-CHECK: Pocket's own card	САМОПРОВЕРКА: собствената карта на Pocket
+THE ROOM: camera + microphone	ПОМЕЩЕНИЕТО: камера + микрофон
++ is sound late. About 1 frame.	+ значи, че звукът закъснява. Около 1 кадър.
+Point the camera at the screen,	Насочи камерата към екрана,
+Calibrating needs five readings first.	Калибрирането изисква първо пет измервания.
+MEASURING the feed on the focused playlist	ИЗМЕРВАНЕ на сигнала във фокусирания плейлист
+SELF-CHECK: this playlist plays the A/V Sync card itself	САМОПРОВЕРКА: този плейлист сам свири картата за A/V синхрон
+calibrated: this input's own {1} taken off every reading	калибрирано: от всяко измерване се изважда {1}, собствено на този вход
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: очаква се нищо, ON, OFF, RESET или CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: първо са нужни пет измервания (източник, за който се знае, че е в синхрон, през този вход)

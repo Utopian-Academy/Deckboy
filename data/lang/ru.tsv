@@ -6347,3 +6347,28 @@ flash seen {1}, 1 kHz burst heard {2}	вспышка видна {1}, импул�
 {1}: the focused playlist's picture and sound	{1}: изображение и звук активного плейлиста
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: ожидалось ничего, ON, OFF или RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: ожидается waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync или off
+CALIBRATE	КАЛИБРОВАТЬ
+UNCALIBRATE	СНЯТЬ КАЛИБРОВКУ
+{1} IN SYNC	{1} СИНХРОННО
+{1} SOUND LATE	{1} ЗВУК ОТСТАЁТ
+{1} SOUND EARLY	{1} ЗВУК СПЕШИТ
+the A/V Sync card.	карточка Синхр. A/V.
+flash {1}, beep {2}	вспышка {1}, сигнал {2}
+THE LIVE CUE, as it plays	CUE В ЭФИРЕ, как он играет
+calibrated: {1} taken off	откалибровано: вычтено {1}
+the phone at its speaker.	телефон — на его динамик.
+Calibrate once, close to a	Откалибруйте один раз, рядом с
+screen and speaker showing	экран и динамик, где идёт
+To measure the room, take a	Чтобы измерить помещение, возьмите
+source known to be in sync.	источником, точно синхронным.
+CAMERA cue and point it at a	cue КАМЕРА и направьте его на
+SELF-CHECK: Pocket's own card	САМОПРОВЕРКА: собственная карточка Pocket
+THE ROOM: camera + microphone	ПОМЕЩЕНИЕ: камера + микрофон
++ is sound late. About 1 frame.	+ — звук отстаёт. Около 1 кадра.
+Point the camera at the screen,	Направьте камеру на экран,
+Calibrating needs five readings first.	Для калибровки сначала нужно пять замеров.
+MEASURING the feed on the focused playlist	ИЗМЕРЕНИЕ сигнала активного плейлиста
+SELF-CHECK: this playlist plays the A/V Sync card itself	САМОПРОВЕРКА: этот плейлист сам играет карточку Синхр. A/V
+calibrated: this input's own {1} taken off every reading	откалибровано: собственные {1} этого входа вычитаются из каждого замера
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: ожидалось ничего, ON, OFF, RESET или CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: сначала нужно пять замеров (заведомо синхронный источник через этот вход)

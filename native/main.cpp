@@ -101,6 +101,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "engine/direction_remux.hpp"
 #include "core/pixel_effects.hpp"
 #include "core/pattern_helpers.hpp"
+#include "core/av_sync_analyser.hpp"
 #include "core/lava_lamp.hpp"
 #include "core/code_source.hpp"
 #include "core/creatures.hpp"

@@ -3524,6 +3524,7 @@ struct Project {
   // -- Audio configuration -----------------------------------------------------
   int audioBufferSamples = 1024;  // SDL audio callback buffer: 256/512/1024/2048 samples
   int audioDelayMs = 0;           // chain A/V offset: delay ALL deck audio 0–1000 ms
+  double avSyncCalibrationMs = 0.0;   // the A/V SYNC analyser's input-path offset, taken off its readings (CALIBRATE)
   // THE SAMPLE RATE THE WHOLE DESK RUNS AT.
   //
   // 48000 because that is what video carries: every film and broadcast file

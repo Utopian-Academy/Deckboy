@@ -6279,3 +6279,28 @@ flash seen {1}, 1 kHz burst heard {2}	tafat tettwaẓra {1}, imesli n 1 kHz yett
 {1}: the focused playlist's picture and sound	{1}: tugna d imesli n tbdart yettwafernen
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: yettwarǧa ulac, ON, OFF neɣ RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: yettwarǧa waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync neɣ off
+CALIBRATE	ṢEGGEM
+UNCALIBRATE	SEFSEX AṢEGGEM
+{1} IN SYNC	{1} DEG UMTAWI
+{1} SOUND LATE	{1} IMESLI YEƐṬEL
+{1} SOUND EARLY	{1} IMESLI YEZWAR
+the A/V Sync card.	takarḍa Amtawi A/V.
+flash {1}, beep {2}	aflac {1}, bip {2}
+THE LIVE CUE, as it plays	CUE S TIDET, mi yettwaurar
+calibrated: {1} taken off	yettwaṣeggem: yettwakkes {1}
+the phone at its speaker.	tiliɣri ɣer ubaflu-ines.
+Calibrate once, close to a	Ṣeggem tikkelt, qrib n
+screen and speaker showing	ugdil d ubaflu i d-yesskanen
+To measure the room, take a	I wakken ad tektaleḍ taxxamt, sedduy
+source known to be in sync.	aɣbalu i yettwassnen deg umtawi.
+CAMERA cue and point it at a	cue TAKAMIRAT s TAKE, sweǧǧeh-it ɣer
+SELF-CHECK: Pocket's own card	ASENQED N IMAN-IS: takarḍa n Pocket s yiman-is
+THE ROOM: camera + microphone	TAXXAMT: takamirat + amikṛu
++ is sound late. About 1 frame.	+ d imesli yeɛṭel. Azal n tugna 1.
+Point the camera at the screen,	Sweǧǧeh takamirat ɣer ugdil,
+Calibrating needs five readings first.	Aṣeggem yesra semmus n tɣuriwin di tazwara.
+MEASURING the feed on the focused playlist	ASEKTI n usuddu deg tbdart yettwafernen
+SELF-CHECK: this playlist plays the A/V Sync card itself	ASENQED N IMAN-IS: tabdart-agi tessurar s yiman-is takarḍa Amtawi A/V
+calibrated: this input's own {1} taken off every reading	yettwaṣeggem: {1} n unekcum-agi s yiman-is yettwakkes seg yal taɣuri
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: yettwarǧa ulac, ON, OFF, RESET neɣ CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: yesra semmus n tɣuriwin di tazwara (aɣbalu i yettwassnen deg umtawi, s unekcum-agi)

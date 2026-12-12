@@ -461,6 +461,7 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
   output << "integration_tsl_address\t" << escapeField(project.tslTallyAddress) << '\n';
   output << "audio_buffer_samples\t" << project.audioBufferSamples << '\n';
   output << "audio_delay_ms\t" << project.audioDelayMs << '\n';
+  output << "avsync_calibration_ms\t" << project.avSyncCalibrationMs << '\n';
   output << "jump_mode\t" << escapeField(project.jumpMode) << '\n';
   output << "jump_transition\t" << (project.jumpTransitionEnabled ? 1 : 0) << '\n';
   output << "take_selects_next\t" << (project.takeSelectsNext ? 1 : 0) << '\n';
@@ -2054,6 +2055,8 @@ bool applyProjectScalarLinePart2(Project& project, const std::vector<std::string
     project.audioBufferSamples = v;
   } else if (fields[0] == "audio_delay_ms") {
     project.audioDelayMs = std::clamp(safeInt(fields, 1, 0), 0, 1000);
+  } else if (fields[0] == "avsync_calibration_ms") {
+    project.avSyncCalibrationMs = std::clamp(safeDouble(fields, 1, 0.0), -1000.0, 1000.0);
   } else if (fields[0] == "jump_mode") {
     project.jumpMode = normalizeJumpModeToken(safeString(fields, 1));
   } else if (fields[0] == "jump_transition") {

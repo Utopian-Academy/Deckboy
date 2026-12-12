@@ -17,6 +17,7 @@
 // ============================================================================
 #define SDL_MAIN_USE_CALLBACKS 1
 #undef SDL_MAIN_HANDLED   // the desk's sources bring it; Pocket's main is SDL's
+#include "core/av_sync_analyser.hpp"
 #include "core/magic_8_ball.hpp"
 #include "core/sampler.hpp"
 #include "platform/link_session.hpp"
@@ -792,7 +793,13 @@ class Pocket {
     // The engine places its picture for the OUTPUT's shape. Pocket's program is
     // a 1920x1080 picture (drawProgramTexture); without this the engine took
     // the portrait phone screen as the output and squeezed the picture.
-    engine_ = std::make_unique<MediaEngine>(renderer_, audio_, MediaEngine::AudioTapCallback {},
+    engine_ = std::make_unique<MediaEngine>(renderer_, audio_,
+                                            // The sound as it played, for A/V SYNC on a cue other than the camera.
+                                            [this](const std::vector<std::int16_t>& played) {
+                                              if (!avSyncTapOn_.load(std::memory_order_relaxed)) return;
+                                              std::lock_guard<std::mutex> hold(avSyncLock_);
+                                              if (avSyncFifo_.size() < 400) avSyncFifo_.push_back({played, SDL_GetTicksNS()});
+                                            },
                                             MediaEngine::CuePathResolver {}, MediaEngine::DecodeDeviceProvider {},
                                             [this] { return MediaEngine::OutputModeHint {programW_, programH_, programHz_}; });
     engine_->setDrawsOwnTexture(true);
@@ -828,7 +835,7 @@ class Pocket {
       cue.formatName = "generated";
       cue.pauseOnLastFrame = true;
       cue.stillDurationSeconds = 0.0;
-      cue.hasAudio = cue.audioEnabled = (std::string(type) == "pocket-test");
+      cue.hasAudio = cue.audioEnabled = patternMakesSound(type);   // Pocket Test's pop, the A/V Sync card's burst
       cue.id = "pocket-" + std::to_string(++nextId_);   // the queue, the shuffle and SYNC find cues by id
       cues_.push_back(cue);
     }
@@ -1295,6 +1302,7 @@ class Pocket {
         engine_->rebuildVideoSynthFrame(c, static_cast<double>(SDL_GetTicks()) / 1000.0, engine_->programAudioLevel01());
       }
     }
+    serviceAvSync();
     updatePixelHook();
     // A look left over from effects since removed. (A take needs nothing
     // here: the engine copies the outgoing look into its transition and
@@ -2286,11 +2294,11 @@ class Pocket {
     }
     {
       // a page: its name at the top, back to the tiles and CLOSE along the bottom (thumb reach)
-      static const char* kNames[12] = {"SOURCES", "OUTPUT", "LIST", "SYNC", "PHONE", "SHOW", "ABOUT", "NEW CUES", "OPEN A SHOW", "MAP", "SONG", "AREA"};
-      text_.draw(pixel_, kNames[std::clamp(menuTab_, 0, 11)], kDark, {lx, y, lw, 5 * u});
+      static const char* kNames[13] = {"SOURCES", "OUTPUT", "LIST", "SYNC", "PHONE", "SHOW", "ABOUT", "NEW CUES", "OPEN A SHOW", "MAP", "SONG", "AREA", "A/V SYNC"};
+      text_.draw(pixel_, kNames[std::clamp(menuTab_, 0, 12)], kDark, {lx, y, lw, 5 * u});
       const float bh = 7 * u, by = lcd.y + lcd.h - bh - 0.5f * u;
       const float bw = (lw - u) / 2;
-      const int up = menuTab_ == 6 ? 4 : (menuTab_ == 7 || menuTab_ == 8 || menuTab_ == 10) ? 5 : (menuTab_ == 9 || menuTab_ == 11) ? 1 : -1;
+      const int up = menuTab_ == 6 ? 4 : (menuTab_ == 7 || menuTab_ == 8 || menuTab_ == 10) ? 5 : (menuTab_ == 9 || menuTab_ == 11 || menuTab_ == 12) ? 1 : -1;
       button({lx, by, bw, bh}, up == 4 ? "< PHONE" : up == 5 ? "< SHOW" : up == 1 ? "< OUTPUT" : "< MENU", [this, up] { menuTab_ = up; confirmOpen_.clear(); endHostEdit(); });
       button({lx + bw + u, by, bw, bh}, "CLOSE", [this] { menuOpen_ = false; endHostEdit(); });
       // THE PAGE between its title and that row, never over it. A page
@@ -2422,6 +2430,7 @@ class Pocket {
       item("PHONE FULL SCREEN", [this] { menuOpen_ = false; phoneFull_ = true; ghostUntil_ = SDL_GetTicks() + 3500; });
       item(warpOn() ? "MAP: CORNER PIN ON  >" : "MAP: CORNER PIN  >", [this] { menuTab_ = 9; }, warpOn());
       item("AREA  >", [this] { menuTab_ = 11; });
+      item("A/V SYNC  >", [this] { menuTab_ = 12; });
     }
 
     }
@@ -2444,6 +2453,7 @@ class Pocket {
       drawMapPage(lx, lw, y);
     }
     if (menuTab_ == 11) drawAreaPage(lx, lw, y);
+    if (menuTab_ == 12) drawAvSyncPage(lx, lw, y);
     if (menuTab_ == 10) {
       drawSongPage(lx, lw, y);
     }
@@ -3023,7 +3033,7 @@ class Pocket {
       cue.height = programH_ > 0 ? programH_ : 1080;
       cue.formatName = "generated";
       cue.pauseOnLastFrame = true;
-      cue.hasAudio = cue.audioEnabled = (std::string(type) == "pocket-test");
+      cue.hasAudio = cue.audioEnabled = patternMakesSound(type);   // Pocket Test's pop, the A/V Sync card's burst
       if (std::string(type) == "surf") cue.surf.seed = static_cast<std::uint32_t>(SDL_GetTicksNS() * 2654435761ull) | 1u;
       cue.cueTransitionStyle = style;
       cue.cueTransitionSeconds = 1.0;
@@ -3944,7 +3954,170 @@ class Pocket {
   }
 
   // A frame from the camera: on air when its cue is live, else kept for the take.
+  // ── A/V SYNC ──
+  bool avSyncLiveCamera() const {
+    return active_ >= 0 && active_ < static_cast<int>(cues_.size()) && !black_ &&
+           isCameraCue(cues_[static_cast<std::size_t>(active_)]);
+  }
+  bool avSyncRoomMeasuring() const { return avSyncWas_ && avSyncMode_ == 2; }
+  bool avSyncSelfCheck() const {
+    return active_ >= 0 && active_ < static_cast<int>(cues_.size()) &&
+           cues_[static_cast<std::size_t>(active_)].kind == CueKind::Pattern &&
+           stripPatternMotionSuffix(normalizePatternTypeId(cues_[static_cast<std::size_t>(active_)].path)) == "av-sync";
+  }
+  void resetAvSync() {
+    {
+      std::lock_guard<std::mutex> hold(avSyncLock_);
+      avSyncFifo_.clear();
+    }
+    avSync_.reset();
+    avSync_.setCalibration(show_.avSyncCalibrationMs);
+    avSyncFrame_ = ~std::uint64_t {0};
+  }
+  void setAvSyncCalibration(double ms) {
+    show_.avSyncCalibrationMs = ms;
+    avSync_.setCalibration(ms);
+    autosaveList();
+  }
+  void noteAvSyncCamera(const DecodedFrame& f) {
+    if (!avSyncRoomMeasuring() || f.format != FramePixelFormat::RGBA32) return;
+    float luma = 0.0f;
+    if (deckboy::core::avSyncPictureLuma(f.pixels.data(), f.pixels.size(), f.width, f.height, false, luma)) {
+      avSync_.addPicture(SDL_GetTicksNS(), luma);
+    }
+  }
+  // Every tick, after the engine: hand the analyser what came.
+  void serviceAvSync() {
+    const bool want = avSyncArmed_ || (menuOpen_ && menuTab_ == 12);
+    const int mode = avSyncLiveCamera() ? 2 : 1;
+    avSyncTapOn_.store(want && mode == 1, std::memory_order_relaxed);
+    if (!want) {
+      if (avSyncWas_) resetAvSync();
+      avSyncWas_ = false;
+      return;
+    }
+    if (!avSyncWas_ || mode != avSyncMode_) {
+      resetAvSync();
+      avSyncMode_ = mode;
+    }
+    avSyncWas_ = true;
+    if (avSync_.calibration() != show_.avSyncCalibrationMs) avSync_.setCalibration(show_.avSyncCalibrationMs);
+    const Uint64 now = SDL_GetTicksNS();
+    const Uint64 since = avSyncLookNs_ && now > avSyncLookNs_ && now - avSyncLookNs_ < 100000000ull ? now - avSyncLookNs_ : 0;
+    avSyncLookNs_ = now;
+    if (mode == 1) {
+      // The picture as it goes up (stamped mid-tick), the sound as it played.
+      if (const DecodedFrame* f = engine_->currentFrame(); f && f->index != avSyncFrame_) {
+        avSyncFrame_ = f->index;
+        float luma = 0.0f;
+        if (!f->isGpu() && (f->format == FramePixelFormat::RGBA32 || f->format == FramePixelFormat::NV12) &&
+            deckboy::core::avSyncPictureLuma(f->pixels.data(), f->pixels.size(), f->width, f->height,
+                                             f->format == FramePixelFormat::NV12, luma)) {
+          avSync_.addPicture(now - since / 2, luma);
+        }
+      }
+      std::vector<std::pair<std::vector<std::int16_t>, Uint64>> chunks;
+      {
+        std::lock_guard<std::mutex> hold(avSyncLock_);
+        chunks.swap(avSyncFifo_);
+      }
+      for (const auto& [samples, at] : chunks) avSync_.addSound(samples.data(), samples.size() / 2, at);
+    }
+    avSync_.pair(now);
+  }
+
+  // MENU > OUTPUT > A/V SYNC: the reading, the scale, and what it is measuring.
+  void drawAvSyncPage(float lx, float lw, float& y) {
+    SDL_Renderer* r = renderer_;
+    const float u = unit_;
+    namespace av = deckboy::core;
+    const av::AvSyncAnalyser::Reading reading = avSync_.reading();
+    const bool room = avSyncMode_ == 2, self = !room && avSyncSelfCheck();
+    auto line = [&](const std::string& t, Ink ink = kDeep) {
+      text_.draw(mono_, t, ink, {lx, y, lw, 4.5f * u});
+      y += 5 * u;
+    };
+    line(room ? "THE ROOM: camera + microphone" : self ? "SELF-CHECK: Pocket's own card" : "THE LIVE CUE, as it plays",
+         self ? kButton : kDeep);
+    // The reading, large.
+    std::string headline = "waiting for a flash and a beep";
+    if (reading.count) {
+      char ms[48];
+      std::snprintf(ms, sizeof ms, "%+.0f MS", reading.median);
+      headline = std::abs(reading.median) < 5.0 ? deckboy::core::i18n::format("{1} IN SYNC", {ms})
+               : reading.median > 0 ? deckboy::core::i18n::format("{1} SOUND LATE", {ms})
+                                    : deckboy::core::i18n::format("{1} SOUND EARLY", {ms});
+    }
+    text_.draw(pixel_, headline, reading.count && !av::AvSyncAnalyser::withinR37(reading.median) ? kButton : kDeep,
+               {lx, y, lw, 6.5f * u});
+    y += 8 * u;
+    // The scale, -200..+200 ms: EBU R37 darkest, then ITU-R BT.1359's two bands.
+    const SDL_FRect bar {lx, y, lw, 6 * u};
+    auto at = [&](double ms) { return bar.x + static_cast<float>((std::clamp(ms, -200.0, 200.0) + 200.0) / 400.0) * bar.w; };
+    auto band = [&](double a, double b, Ink c) { fillRect(r, c, {at(a), bar.y, at(b) - at(a), bar.h}); };
+    // Pocket's four shades: outside the limits the page's own, then
+    // BT.1359 acceptable, not detectable, and EBU R37 darkest.
+    fillRect(r, kDark, {bar.x, bar.y - 0.2f * u, bar.w, bar.h + 0.4f * u});
+    fillRect(r, kLight, {bar.x + 0.2f * u, bar.y, bar.w - 0.4f * u, bar.h});
+    band(-90, 185, kMid);
+    band(-45, 125, kDark);
+    band(-40, 60, kDeep);
+    fillRect(r, kButtonLit, {at(0) - 0.15f * u, bar.y - u, 0.3f * u, bar.h + 2 * u});
+    for (double ms : avSync_.readings()) {
+      const Ink dot = ms >= -45.0 && ms <= 125.0 ? kLight : kDeep;   // light on the dark bands, dark on the light
+      fillRect(r, dot, {at(ms) - 0.4f * u, bar.y + bar.h / 2 - 0.4f * u, 0.8f * u, 0.8f * u});
+    }
+    if (reading.count) fillRect(r, kButtonLit, {at(reading.median) - 0.4f * u, bar.y - 1.2f * u, 0.8f * u, bar.h + 2.4f * u});
+    y += bar.h + u;
+    text_.draw(mono_, "-200", kDark, {lx, y, lw / 3, 4 * u});
+    text_.draw(mono_, "0", kDark, {at(0) - 2 * u, y, 4 * u, 4 * u});
+    text_.draw(mono_, "+200", kDark, {lx + lw - 9 * u, y, 9 * u, 4 * u});
+    y += 5.5f * u;
+    if (reading.count) {
+      char stats[96];
+      std::snprintf(stats, sizeof stats, "median %+.0f  last %+.0f  %d readings", reading.median, reading.last, reading.count);
+      line(stats);
+      line(av::AvSyncAnalyser::verdict(reading.median));
+    }
+    const Uint64 now = SDL_GetTicksNS();
+    auto ago = [&](Uint64 when) {
+      if (!when) return std::string("never");
+      char t[24];
+      std::snprintf(t, sizeof t, "%.1fs ago", static_cast<double>(now - std::min(now, when)) / 1e9);
+      return std::string(t);
+    };
+    line(deckboy::core::i18n::format("flash {1}, beep {2}", {ago(avSync_.lastFlashNs()), ago(avSync_.lastBurstNs())}), kDark);
+    const bool calibrated = std::abs(avSync_.calibration()) > 0.05;
+    if (calibrated) {
+      char cal[48];
+      std::snprintf(cal, sizeof cal, "%+.0f ms", avSync_.calibration());
+      line(deckboy::core::i18n::format("calibrated: {1} taken off", {cal}), kDark);
+    }
+    y += u;
+    const float half = (lw - u) / 2;
+    button({lx, y, half, 6 * u}, "MEASURE AGAIN", [this] { resetAvSync(); });
+    button({lx + half + u, y, half, 6 * u}, calibrated ? "UNCALIBRATE" : "CALIBRATE", [this, calibrated] {
+      if (calibrated) setAvSyncCalibration(0.0);
+      else if (avSync_.calibrate()) setAvSyncCalibration(avSync_.calibration());
+      else { notice_ = "Calibrating needs five readings first."; noticeUntil_ = SDL_GetTicks() + 2500; }
+    }, true, calibrated);
+    y += 7.5f * u;
+    if (room) {
+      line("Point the camera at the screen,", kDark);
+      line("the phone at its speaker.", kDark);
+      line("Calibrate once, close to a", kDark);
+      line("source known to be in sync.", kDark);
+    } else {
+      line("To measure the room, take a", kDark);
+      line("CAMERA cue and point it at a", kDark);
+      line("screen and speaker showing", kDark);
+      line("the A/V Sync card.", kDark);
+    }
+    line("+ is sound late. About 1 frame.", kDark);
+  }
+
   void deliverCameraFrame(DecodedFrame& f, const Cue& c, bool show) {
+    noteAvSyncCamera(f);   // the room measurement times each picture as the camera hands it over
     if (show) {
       cameraLookAndShow(f, c);
       return;
@@ -4147,7 +4320,8 @@ class Pocket {
   void serviceMic() {
     const Cue* c = active_ >= 0 && active_ < static_cast<int>(cues_.size()) ? &cues_[static_cast<std::size_t>(active_)] : nullptr;
     const bool cameraSound = c && isCameraCue(*c) && !black_ && camSettings(*c).mic && (c->audioEnabled || !c->hasAudio);   // cues made before sound count as on
-    const bool want = cameraSound || (!sensorOverride_ && liveUsesPhoneSource(deckboy::effects::LfoShape::Mic));
+    const bool want = cameraSound || (!sensorOverride_ && liveUsesPhoneSource(deckboy::effects::LfoShape::Mic)) ||
+                      avSyncRoomMeasuring();
     if (!want) {
       if (mic_) {
         SDL_DestroyAudioStream(mic_);
@@ -4191,6 +4365,9 @@ class Pocket {
     for (std::int16_t v : micBuf_) peak = std::max(peak, std::abs(static_cast<int>(v)));
     micPeak_ = std::max(micPeak_, static_cast<float>(peak) / 32768.0f);
     micFrames_ += micBuf_.size() / 2;
+    // The room measurement hears the microphone as it heard (not as Pocket
+    // would play it back): the newest sample was captured about now.
+    if (avSyncRoomMeasuring()) avSync_.addSound(micBuf_.data(), micBuf_.size() / 2, SDL_GetTicksNS());
     if (cameraSound) engine_->queueExternalAudio(micBuf_);
   }
 
@@ -4273,7 +4450,7 @@ class Pocket {
     cue.formatName = "generated";
     cue.pauseOnLastFrame = true;
     cue.stillDurationSeconds = 0.0;
-    cue.hasAudio = cue.audioEnabled = (std::string(type) == "pocket-test");
+    cue.hasAudio = cue.audioEnabled = patternMakesSound(type);   // Pocket Test's pop, the A/V Sync card's burst
     // A SURF starts on a beach of its own.
     if (std::string(type) == "surf") cue.surf.seed = static_cast<std::uint32_t>(SDL_GetTicksNS() * 2654435761ull) | 1u;
     cue.id = "pocket-" + std::to_string(++nextId_);
@@ -5860,6 +6037,7 @@ class Pocket {
         if (arg == "ABOUT") menuTab_ = 6;
         if (arg == "MAP") menuTab_ = 9;
         if (arg == "AREA") menuTab_ = 11;
+        if (arg == "AVSYNC") menuTab_ = 12;
         menuOpen_ = true;
         sheet_ = -1;
         phoneFull_ = false;
@@ -5932,6 +6110,28 @@ class Pocket {
       return err("SHOW SAVE|OPEN|NEW|PLAYLIST|LIST");
     }
     if (verb == "AREA") return remoteArea(rest);
+    // AVSYNC [ON|OFF|RESET|CALIBRATE [OFF]]: the A/V SYNC reading; ON measures
+    // with the page shut, CALIBRATE takes this input's own offset off.
+    if (verb == "AVSYNC") {
+      std::istringstream args(rest);
+      std::string sub, how;
+      args >> sub >> how;
+      for (char& ch : sub) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+      for (char& ch : how) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+      if (sub == "ON") { avSyncArmed_ = true; return ok(); }
+      if (sub == "OFF") { avSyncArmed_ = false; return ok(); }
+      if (sub == "RESET") { resetAvSync(); return ok(); }
+      if (sub == "CALIBRATE") {
+        if (how == "OFF") { setAvSyncCalibration(0.0); return ok(); }
+        if (!avSync_.calibrate()) return err("needs five readings first");
+        setAvSyncCalibration(avSync_.calibration());
+        return ok();
+      }
+      if (!sub.empty()) return err("AVSYNC [ON|OFF|RESET|CALIBRATE [OFF]]");
+      if (!avSyncWas_) return err("closed: AVSYNC ON or MENU > OUTPUT > A/V SYNC opens it");
+      return "OK AVSYNC " + avSync_.status(1, SDL_GetTicksNS()) +
+             (avSyncMode_ == 2 ? " source=room" : avSyncSelfCheck() ? " source=self-check" : " source=feed") + "\n";
+    }
     if (verb == "MAP") {   // MAP ON|OFF|RESET | MAP TL|TR|BR|BL <dx> <dy> (output pixels)
       std::istringstream a(rest);
       std::string what;
@@ -12652,6 +12852,20 @@ class Pocket {
   bool pickingShow_ = false;   // the open picker is choosing a show, not media
   // the open show (see currentShow)
   Project show_;
+  // ── A/V SYNC (core/av_sync_analyser.hpp, as the desk's Scopes) ──
+  // With a CAMERA cue live it measures THE ROOM: the camera's picture as it
+  // arrives and the microphone as it hears, pointed at a screen and speaker
+  // showing the A/V Sync card from the source. With any other cue live, that
+  // cue as Pocket plays it (the card itself: a self-check of Pocket).
+  deckboy::core::AvSyncAnalyser avSync_ {48000};
+  bool avSyncArmed_ = false;       // AVSYNC ON: measures with the page shut
+  bool avSyncWas_ = false;         // measuring last tick
+  int avSyncMode_ = 0;             // 1: the live cue as it plays; 2: the room
+  std::atomic<bool> avSyncTapOn_ {false};
+  std::mutex avSyncLock_;
+  std::vector<std::pair<std::vector<std::int16_t>, Uint64>> avSyncFifo_;
+  std::uint64_t avSyncFrame_ = ~std::uint64_t {0};
+  Uint64 avSyncLookNs_ = 0;
   int showDeck_ = 0;
   // Text cues (textCueFrame): what the engine is given in their place, and
   // the face at the size last drawn.

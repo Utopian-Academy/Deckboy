@@ -6337,3 +6337,28 @@ flash seen {1}, 1 kHz burst heard {2}	flaş görüldü {1}, 1 kHz darbe duyuldu 
 {1}: the focused playlist's picture and sound	{1}: odaktaki çalma listesinin resmi ve sesi
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: beklenen hiçbir şey, ON, OFF veya RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: beklenen: waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync veya off
+CALIBRATE	KALİBRE ET
+UNCALIBRATE	KALİBRASYONU SİL
+{1} IN SYNC	{1} SENKRON
+{1} SOUND LATE	{1} SES GECİKMELİ
+{1} SOUND EARLY	{1} SES ERKEN
+the A/V Sync card.	A/V Senk. kartını göstersin.
+flash {1}, beep {2}	flaş {1}, bip {2}
+THE LIVE CUE, as it plays	CANLI CUE, çalarken
+calibrated: {1} taken off	kalibre edildi: {1} çıkarıldı
+the phone at its speaker.	telefonu hoparlörüne doğrultun.
+Calibrate once, close to a	Bir kez kalibre edin, senkron olduğu
+screen and speaker showing	ekran ve hoparlöre çevirin; ikisi de
+To measure the room, take a	Odayı ölçmek için bir
+source known to be in sync.	bilinen bir kaynağa yakın.
+CAMERA cue and point it at a	KAMERA cue'su alın ve onu bir
+SELF-CHECK: Pocket's own card	KENDİ TESTİ: Pocket'ın kendi kartı
+THE ROOM: camera + microphone	ODA: kamera + mikrofon
++ is sound late. About 1 frame.	+ ses geç demek. Yaklaşık 1 kare.
+Point the camera at the screen,	Kamerayı ekrana,
+Calibrating needs five readings first.	Kalibrasyon için önce beş ölçüm gerekir.
+MEASURING the feed on the focused playlist	odaktaki çalma listesinin yayını ÖLÇÜLÜYOR
+SELF-CHECK: this playlist plays the A/V Sync card itself	KENDİ TESTİ: bu çalma listesi A/V Senk. kartını kendisi çalar
+calibrated: this input's own {1} taken off every reading	kalibre edildi: bu girişin kendi {1} değeri her ölçümden çıkarılır
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: beklenen hiçbir şey, ON, OFF, RESET veya CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: önce beş ölçüm gerekir (senkron olduğu bilinen bir kaynak, bu giriş üzerinden)

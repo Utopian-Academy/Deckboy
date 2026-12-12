@@ -6339,3 +6339,28 @@ flash seen {1}, 1 kHz burst heard {2}	välähdys nähty {1}, 1 kHz:n purske kuul
 {1}: the focused playlist's picture and sound	{1}: kohdistetun soittolistan kuva ja ääni
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: odotettiin ei mitään, ON, OFF tai RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: odotettiin waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync tai off
+CALIBRATE	KALIBROI
+UNCALIBRATE	POISTA KALIBROINTI
+{1} IN SYNC	{1} TAHDISSA
+{1} SOUND LATE	{1} ÄÄNI MYÖHÄSSÄ
+{1} SOUND EARLY	{1} ÄÄNI ETUAJASSA
+the A/V Sync card.	A/V-tahdistuskortti.
+flash {1}, beep {2}	välähdys {1}, piippaus {2}
+THE LIVE CUE, as it plays	SUORA CUE, kun se soi
+calibrated: {1} taken off	kalibroitu: {1} vähennetty
+the phone at its speaker.	puhelin sen kaiuttimeen.
+Calibrate once, close to a	Kalibroi kerran lähellä
+screen and speaker showing	näyttöä ja kaiutinta, joissa pyörii
+To measure the room, take a	Mittaa sali: tee TAKE
+source known to be in sync.	lähteeseen, joka on varmasti tahdissa.
+CAMERA cue and point it at a	KAMERA-cuelle ja suuntaa se
+SELF-CHECK: Pocket's own card	ITSETARKISTUS: Pocketin oma kortti
+THE ROOM: camera + microphone	SALI: kamera + mikrofoni
++ is sound late. About 1 frame.	+ on ääni myöhässä. Noin 1 ruutu.
+Point the camera at the screen,	Suuntaa kamera näyttöön,
+Calibrating needs five readings first.	Kalibrointi vaatii ensin viisi lukemaa.
+MEASURING the feed on the focused playlist	MITATAAN kohdistetun soittolistan syötettä
+SELF-CHECK: this playlist plays the A/V Sync card itself	ITSETARKISTUS: tämä soittolista soittaa itse A/V-tahdistuskortin
+calibrated: this input's own {1} taken off every reading	kalibroitu: tämän tulon oma {1} vähennetään joka lukemasta
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: odotettiin ei mitään, ON, OFF, RESET tai CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: vaatii ensin viisi lukemaa (tunnetusti tahdissa oleva lähde tämän tulon kautta)

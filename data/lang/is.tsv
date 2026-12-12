@@ -6336,3 +6336,28 @@ flash seen {1}, 1 kHz burst heard {2}	blossi sást {1}, 1 kHz hrina heyrðist {2
 {1}: the focused playlist's picture and sound	{1}: mynd og hljóð virka spilunarlistans
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: búist við ekkert, ON, OFF eða RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: búist við waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync eða off
+CALIBRATE	KVARÐA
+UNCALIBRATE	EYÐA KVÖRÐUN
+{1} IN SYNC	{1} SAMSTILLT
+{1} SOUND LATE	{1} HLJÓÐ SEINT
+{1} SOUND EARLY	{1} HLJÓÐ SNEMMA
+the A/V Sync card.	A/V samstillingarspjaldið.
+flash {1}, beep {2}	blikk {1}, píp {2}
+THE LIVE CUE, as it plays	CUE Í BEINNI, meðan það spilar
+calibrated: {1} taken off	kvarðað: {1} dregið frá
+the phone at its speaker.	símanum að hátalaranum hans.
+Calibrate once, close to a	Kvarðaðu einu sinni, nálægt
+screen and speaker showing	skjá og hátalara sem sýna
+To measure the room, take a	Til að mæla rýmið, taktu
+source known to be in sync.	uppsprettu sem vitað er að sé samstillt.
+CAMERA cue and point it at a	MYNDAVÉLAR-cue og beindu því að
+SELF-CHECK: Pocket's own card	SJÁLFSPRÓFUN: eigið spjald Pocket
+THE ROOM: camera + microphone	RÝMIÐ: myndavél + hljóðnemi
++ is sound late. About 1 frame.	+ er hljóð seint. Um 1 rammi.
+Point the camera at the screen,	Beindu myndavélinni að skjánum,
+Calibrating needs five readings first.	Kvörðun þarf fyrst fimm mælingar.
+MEASURING the feed on the focused playlist	MÆLING á straumi virka spilunarlistans
+SELF-CHECK: this playlist plays the A/V Sync card itself	SJÁLFSPRÓFUN: þessi spilunarlisti spilar sjálfur A/V samstillingarspjaldið
+calibrated: this input's own {1} taken off every reading	kvarðað: eigið {1} þessa inntaks dregið frá hverri mælingu
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: búist við ekkert, ON, OFF, RESET eða CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: þarf fyrst fimm mælingar (uppsprettu sem vitað er að sé samstillt, gegnum þetta inntak)

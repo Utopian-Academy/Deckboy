@@ -6276,3 +6276,28 @@ flash seen {1}, 1 kHz burst heard {2}	blink set {1}, 1 kHz-burst hørt {2}
 {1}: the focused playlist's picture and sound	{1}: billede og lyd fra den fokuserede playliste
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: forventede intet, ON, OFF eller RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: forventede waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync eller off
+CALIBRATE	KALIBRER
+UNCALIBRATE	FJERN KALIBRERING
+{1} IN SYNC	{1} I SYNK
+{1} SOUND LATE	{1} LYD FOR SENT
+{1} SOUND EARLY	{1} LYD FOR TIDLIGT
+the A/V Sync card.	A/V-synk-kortet.
+flash {1}, beep {2}	blink {1}, bip {2}
+THE LIVE CUE, as it plays	DEN DIREKTE CUE, mens den spiller
+calibrated: {1} taken off	kalibreret: {1} trukket fra
+the phone at its speaker.	telefonen mod dens højttaler.
+Calibrate once, close to a	Kalibrer én gang, tæt på en
+screen and speaker showing	skærm og højttaler, der viser
+To measure the room, take a	For at måle rummet, tag en
+source known to be in sync.	kilde, der vides at være i synk.
+CAMERA cue and point it at a	KAMERA-cue og ret den mod en
+SELF-CHECK: Pocket's own card	SELVTJEK: Pockets eget kort
+THE ROOM: camera + microphone	RUMMET: kamera + mikrofon
++ is sound late. About 1 frame.	+ betyder lyd for sent. Cirka 1 billede.
+Point the camera at the screen,	Ret kameraet mod skærmen,
+Calibrating needs five readings first.	Kalibrering kræver først fem målinger.
+MEASURING the feed on the focused playlist	MÅLER signalet på den fokuserede playliste
+SELF-CHECK: this playlist plays the A/V Sync card itself	SELVTJEK: denne playliste spiller selv A/V-synk-kortet
+calibrated: this input's own {1} taken off every reading	kalibreret: denne indgangs egen {1} trækkes fra hver måling
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: forventede intet, ON, OFF, RESET eller CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: kræver først fem målinger (en kilde, der vides at være i synk, gennem denne indgang)

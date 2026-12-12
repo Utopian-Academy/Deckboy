@@ -3895,10 +3895,32 @@ the sound is from the picture. It reads the focused playlist. Each time the
 picture flashes (its brightness jumps), it looks for a 1 kHz burst within
 half a second and measures the gap. **+ is sound late**, **- is sound early**.
 
-Play the **A/V Sync** pattern on the focused playlist to check Deckboy and
-everything after it. To check a chain that comes back into Deckboy, play a
-feed that carries the card: a capture card, NDI, or a camera and microphone
-pointed at a screen and a speaker that show it.
+What it measures depends on what the focused playlist plays:
+
+- **The A/V Sync card itself: a self-check.** It proves Deckboy pairs its own
+  picture and sound. The screen says SELF-CHECK. It cannot see anything after
+  Deckboy.
+- **A feed that comes back: the chain.** This is where a hardware analyser
+  sits, at the far end. Play the card at the source (this Deckboy, another
+  one, or any player), send it through the chain, and play what comes back on
+  this playlist: a capture card, NDI, or a camera and a microphone pointed at
+  the screen and the speaker.
+
+**CALIBRATE** first, for a chain. The input that brings the feed back has a
+small offset of its own, because its sound and its picture are buffered
+differently. Feed it a source known to be in sync through that input alone
+(a short cable straight from the source, or the camera close to a screen you
+trust), wait for five readings, and press **CALIBRATE**. That median is kept
+with the show and taken off every reading after, so what is left is the
+chain. **UNCALIBRATE** forgets it.
+
+**Deckboy Pocket** measures the room: MENU > OUTPUT > A/V SYNC. With a
+**CAMERA** cue live, it reads the camera's picture as it arrives and the
+phone's microphone as it hears, so point the camera at the screen and the
+phone at the speaker while the source plays the card. Calibrate once with the
+phone close to a source known to be in sync. With any other cue live, Pocket
+measures that cue as it plays it (its own card is a self-check). Remote, on
+the phone: `AVSYNC [ON|OFF|RESET|CALIBRATE [OFF]]`.
 
 The screen shows the median of the last 30 readings in large type, and each
 reading as a dot on a scale from -200 to +200 ms (the newest is the
@@ -3920,8 +3942,9 @@ playlist puts it up, against its sound as the device plays it. One reading
 is good to about one frame. Sound and picture each have more delay after
 that, in the screen and in the speakers. To include those, point a camera
 and a microphone at them and play that feed into Deckboy.
-`tools/check_av_sync.py` checks the card and checks the analyser with clips
-whose beep is on the flash, 100 ms after it and 60 ms before it.
+`tools/check_av_sync.py` checks the card, the analyser with clips whose beep
+is on the flash, 100 ms after it and 60 ms before it, and CALIBRATE;
+`tools/check_pocket_av_sync.py` checks Pocket's page on a desktop Pocket.
 
 | Command | Does |
 |---------|------|
@@ -3929,6 +3952,7 @@ whose beep is on the flash, 100 ms after it and 60 ms before it.
 | `SCOPES AVSYNC` | The readings: playlist, readings, median, last, min, max, flashes and bursts seen, how long ago, the verdict |
 | `SCOPES AVSYNC ON` / `OFF` | Measures with the screen shut (for a script), or stops |
 | `SCOPES AVSYNC RESET` | Clears the readings |
+| `SCOPES AVSYNC CALIBRATE [OFF]` | Keeps the median now as this input's own offset, taken off every reading after (saved with the show); OFF forgets it |
 
 ## 19. Timecode & Chase
 

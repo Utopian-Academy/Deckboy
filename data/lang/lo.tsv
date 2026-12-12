@@ -6253,3 +6253,28 @@ flash seen {1}, 1 kHz burst heard {2}	ເຫັນແຟລຊ {1}, ໄດ້ຍ
 {1}: the focused playlist's picture and sound	{1}: ຮູບ ແລະ ສຽງຂອງ playlist ທີ່ໂຟກັສ
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: ຕ້ອງໃສ່ ບໍ່ມີຫຍັງ, ON, OFF ຫຼື RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: ຕ້ອງການ waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync ຫຼື off
+CALIBRATE	ປັບທຽບ
+UNCALIBRATE	ຍົກເລີກປັບທຽບ
+{1} IN SYNC	{1} ຊິງກັນ
+{1} SOUND LATE	{1} ສຽງຊ້າ
+{1} SOUND EARLY	{1} ສຽງໄວ
+the A/V Sync card.	ບັດ ຊິງ A/V.
+flash {1}, beep {2}	ແຟລຊ {1}, ບີບ {2}
+THE LIVE CUE, as it plays	cue ສົດ ຂະນະທີ່ຫຼິ້ນ
+calibrated: {1} taken off	ປັບທຽບແລ້ວ: ຫັກ {1} ອອກ
+the phone at its speaker.	ໂທລະສັບໄປທີ່ລຳໂພງຂອງມັນ.
+Calibrate once, close to a	ປັບທຽບຄັ້ງດຽວ, ໃກ້ກັບ
+screen and speaker showing	ໜ້າຈໍ ແລະ ລຳໂພງທີ່ສະແດງ
+To measure the room, take a	ເພື່ອວັດຫ້ອງ, TAKE
+source known to be in sync.	ແຫຼ່ງທີ່ຮູ້ວ່າຊິງກັນ.
+CAMERA cue and point it at a	cue ກ້ອງ ແລ້ວຫັນໄປທີ່
+SELF-CHECK: Pocket's own card	ກວດຕົນເອງ: ບັດຂອງ Pocket ເອງ
+THE ROOM: camera + microphone	ຫ້ອງ: ກ້ອງ + ໄມໂຄຣໂຟນ
++ is sound late. About 1 frame.	+ ແມ່ນສຽງຊ້າ. ປະມານ 1 ເຟຣມ.
+Point the camera at the screen,	ຫັນກ້ອງໄປທີ່ໜ້າຈໍ,
+Calibrating needs five readings first.	ການປັບທຽບຕ້ອງອ່ານຄ່າ 5 ຄັ້ງກ່ອນ.
+MEASURING the feed on the focused playlist	ກຳລັງວັດ ສັນຍານໃນ playlist ທີ່ໂຟກັສ
+SELF-CHECK: this playlist plays the A/V Sync card itself	ກວດຕົນເອງ: playlist ນີ້ຫຼິ້ນບັດ ຊິງ A/V ເອງ
+calibrated: this input's own {1} taken off every reading	ປັບທຽບແລ້ວ: ຫັກ {1} ຂອງອິນພຸດນີ້ເອງອອກຈາກທຸກຄ່າອ່ານ
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: ຕ້ອງໃສ່ ບໍ່ມີຫຍັງ, ON, OFF, RESET ຫຼື CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: ຕ້ອງອ່ານຄ່າ 5 ຄັ້ງກ່ອນ (ແຫຼ່ງທີ່ຮູ້ວ່າຊິງກັນ ຜ່ານອິນພຸດນີ້)

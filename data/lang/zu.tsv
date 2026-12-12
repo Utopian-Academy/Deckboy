@@ -6333,3 +6333,28 @@ flash seen {1}, 1 kHz burst heard {2}	ukukhanya kubonwe {1}, umsindo we-1 kHz uz
 {1}: the focused playlist's picture and sound	{1}: isithombe nomsindo kohlu olugxilile
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: kulindeleke lutho, ON, OFF noma RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: kulindeleke waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync noma off
+CALIBRATE	LINGANISA
+UNCALIBRATE	SULA UKULINGANISA
+{1} IN SYNC	KUVUMELANISIWE {1}
+{1} SOUND LATE	UMSINDO UPHUZILE {1}
+{1} SOUND EARLY	UMSINDO USHESHILE {1}
+the A/V Sync card.	ikhadi lokuvumelanisa kwe-A/V.
+flash {1}, beep {2}	ukubenyezela {1}, ibhiphu {2}
+THE LIVE CUE, as it plays	I-CUE EBUKHOMA, njengoba idlala
+calibrated: {1} taken off	kulinganisiwe: kususwe {1}
+the phone at its speaker.	ucingo esipikheni saso.
+Calibrate once, close to a	Linganisa kanye, eduze
+screen and speaker showing	kwesikrini nesipikha esibonisa
+To measure the room, take a	Ukuze ukale igumbi, yenza u-TAKE
+source known to be in sync.	emthonjeni owaziwa ukuthi uvumelanisiwe.
+CAMERA cue and point it at a	ku-cue YEKHAMERA uyikhombise
+SELF-CHECK: Pocket's own card	UKUZIHLOLA: ikhadi lika-Pocket uqobo
+THE ROOM: camera + microphone	IGUMBI: ikhamera + imakrofoni
++ is sound late. About 1 frame.	+ kusho umsindo ophuzile. Cishe uhlaka olu-1.
+Point the camera at the screen,	Khombisa ikhamera esikrinini,
+Calibrating needs five readings first.	Ukulinganisa kudinga izilinganiso ezinhlanu kuqala.
+MEASURING the feed on the focused playlist	KUKALWA isiginali ohlwini olugxilile
+SELF-CHECK: this playlist plays the A/V Sync card itself	UKUZIHLOLA: lolu hlu ludlala ikhadi lokuvumelanisa kwe-A/V ngokwalo
+calibrated: this input's own {1} taken off every reading	kulinganisiwe: kususwa {1} kwale-input uqobo kukho konke ukukala
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: kulindeleke lutho, ON, OFF, RESET noma CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: kudingeka izilinganiso ezinhlanu kuqala (umthombo owaziwa ukuthi uvumelanisiwe, ngale-input)

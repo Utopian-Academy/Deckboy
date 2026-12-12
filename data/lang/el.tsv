@@ -6335,3 +6335,28 @@ flash seen {1}, 1 kHz burst heard {2}	φλας ορατό {1}, ριπή 1 kHz α
 {1}: the focused playlist's picture and sound	{1}: εικόνα και ήχος της εστιασμένης λίστας
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: αναμένεται τίποτα, ON, OFF ή RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: αναμένεται waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync ή off
+CALIBRATE	ΒΑΘΜΟΝΟΜΗΣΗ
+UNCALIBRATE	ΑΚΥΡΩΣΗ ΒΑΘΜΟΝΟΜΗΣΗΣ
+{1} IN SYNC	{1} ΣΕ ΣΥΓΧΡΟΝΙΣΜΟ
+{1} SOUND LATE	{1} ΗΧΟΣ ΚΑΘΥΣΤΕΡΕΙ
+{1} SOUND EARLY	{1} ΗΧΟΣ ΠΡΟΗΓΕΙΤΑΙ
+the A/V Sync card.	την κάρτα συγχρονισμού A/V.
+flash {1}, beep {2}	φλας {1}, μπιπ {2}
+THE LIVE CUE, as it plays	ΤΟ CUE ΖΩΝΤΑΝΑ, όπως παίζει
+calibrated: {1} taken off	βαθμονομήθηκε: αφαίρεση {1}
+the phone at its speaker.	το τηλέφωνο στο ηχείο του.
+Calibrate once, close to a	Βαθμονόμησε μία φορά, κοντά σε
+screen and speaker showing	οθόνη και ηχείο που δείχνουν
+To measure the room, take a	Για να μετρήσεις τον χώρο, κάνε TAKE σε
+source known to be in sync.	πηγή που ξέρεις ότι είναι συγχρονισμένη.
+CAMERA cue and point it at a	ένα cue ΚΑΜΕΡΑΣ και στρέψ' το σε
+SELF-CHECK: Pocket's own card	ΑΥΤΟΕΛΕΓΧΟΣ: η ίδια η κάρτα του Pocket
+THE ROOM: camera + microphone	Ο ΧΩΡΟΣ: κάμερα + μικρόφωνο
++ is sound late. About 1 frame.	+ σημαίνει ότι ο ήχος καθυστερεί. Περίπου 1 καρέ.
+Point the camera at the screen,	Στρέψε την κάμερα στην οθόνη,
+Calibrating needs five readings first.	Η βαθμονόμηση θέλει πρώτα πέντε μετρήσεις.
+MEASURING the feed on the focused playlist	ΜΕΤΡΗΣΗ του σήματος στην εστιασμένη λίστα
+SELF-CHECK: this playlist plays the A/V Sync card itself	ΑΥΤΟΕΛΕΓΧΟΣ: αυτή η λίστα παίζει η ίδια την κάρτα συγχρονισμού A/V
+calibrated: this input's own {1} taken off every reading	βαθμονομήθηκε: αφαίρεση {1} αυτής της εισόδου από κάθε μέτρηση
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: αναμένεται τίποτα, ON, OFF, RESET ή CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: θέλει πρώτα πέντε μετρήσεις (πηγή γνωστά συγχρονισμένη, μέσω αυτής της εισόδου)

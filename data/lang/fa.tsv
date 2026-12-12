@@ -6361,3 +6361,28 @@ flash seen {1}, 1 kHz burst heard {2}	فلش دیده شد {1}، پالس 1 kHz 
 {1}: the focused playlist's picture and sound	{1}: تصویر و صدای فهرست پخش فعال
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: انتظار می‌رفت هیچ‌چیز، ON، OFF یا RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: انتظار می‌رفت waveform، parade، vector، diamond، histogram، falsecolour، sound، avsync یا off
+CALIBRATE	کالیبره کن
+UNCALIBRATE	حذف کالیبراسیون
+{1} IN SYNC	{1} همگام
+{1} SOUND LATE	صدا {1} دیرتر
+{1} SOUND EARLY	صدا {1} زودتر
+the A/V Sync card.	کارت همگام‌سازی A/V هستند.
+flash {1}, beep {2}	چشمک {1}، بیپ {2}
+THE LIVE CUE, as it plays	کیوی زنده، همان‌طور که می‌نوازد
+calibrated: {1} taken off	کالیبره شد: {1} کسر می‌شود
+the phone at its speaker.	و تلفن را به سمت بلندگویش.
+Calibrate once, close to a	یک بار کالیبره کن، نزدیک
+screen and speaker showing	صفحه‌نمایش و بلندگویی که در حال پخش
+To measure the room, take a	برای اندازه‌گیری سالن، یک
+source known to be in sync.	منبعی بگیر که همگامی‌اش معلوم است.
+CAMERA cue and point it at a	کیوی دوربین را TAKE کن و آن را به سمت
+SELF-CHECK: Pocket's own card	خودآزمایی: کارت خود Pocket
+THE ROOM: camera + microphone	سالن: دوربین + میکروفون
++ is sound late. About 1 frame.	+ یعنی صدا دیرتر است. حدود ۱ فریم.
+Point the camera at the screen,	دوربین را به سمت صفحه‌نمایش بگیر،
+Calibrating needs five readings first.	کالیبراسیون ابتدا به پنج خوانش نیاز دارد.
+MEASURING the feed on the focused playlist	در حال اندازه‌گیری سیگنال فهرست پخش فعال
+SELF-CHECK: this playlist plays the A/V Sync card itself	خودآزمایی: این فهرست پخش خودش کارت همگام‌سازی A/V را می‌نوازد
+calibrated: this input's own {1} taken off every reading	کالیبره شد: {1} مخصوص این ورودی از هر خوانش کسر می‌شود
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: انتظار می‌رفت هیچ‌چیز، ON، OFF، RESET یا CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: ابتدا پنج خوانش لازم است (منبعی که همگامی‌اش معلوم است، از طریق این ورودی)

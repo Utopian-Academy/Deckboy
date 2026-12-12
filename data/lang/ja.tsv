@@ -6349,3 +6349,28 @@ flash seen {1}, 1 kHz burst heard {2}	フラッシュ検出 {1}、1 kHz バー�
 {1}: the focused playlist's picture and sound	{1}: フォーカス中のプレイリストの映像とサウンド
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: なし、ON、OFF または RESET が必要です
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: waveform、parade、vector、diamond、histogram、falsecolour、sound、avsync または off が必要です
+CALIBRATE	キャリブレート
+UNCALIBRATE	キャリブレート解除
+{1} IN SYNC	{1} 同期
+{1} SOUND LATE	{1} サウンド遅れ
+{1} SOUND EARLY	{1} サウンド先行
+the A/V Sync card.	A/V 同期カード。
+flash {1}, beep {2}	フラッシュ {1}、ビープ {2}
+THE LIVE CUE, as it plays	ライブのキュー（演奏中）
+calibrated: {1} taken off	キャリブレート済み: {1} を差し引き
+the phone at its speaker.	電話をそのスピーカーに向けて。
+Calibrate once, close to a	一度だけキャリブレート。
+screen and speaker showing	画面とスピーカーの近くで、
+To measure the room, take a	ルームを測るには、
+source known to be in sync.	同期が確かなソースを流して。
+CAMERA cue and point it at a	カメラキューをTAKEし、向ける先は
+SELF-CHECK: Pocket's own card	自己チェック: Pocket 専用カード
+THE ROOM: camera + microphone	ルーム: カメラ + マイク
++ is sound late. About 1 frame.	+ はサウンドの遅れ。約1フレーム。
+Point the camera at the screen,	カメラを画面に、
+Calibrating needs five readings first.	キャリブレートには先に5回の測定が必要です。
+MEASURING the feed on the focused playlist	測定中: フォーカス中のプレイリストのフィード
+SELF-CHECK: this playlist plays the A/V Sync card itself	自己チェック: このプレイリスト自身が A/V 同期カードを演奏
+calibrated: this input's own {1} taken off every reading	キャリブレート済み: この入力自体の{1}を毎回の測定から差し引き
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: なし、ON、OFF、RESET または CALIBRATE が必要です [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: 先に5回の測定が必要です（この入力を通した、同期が確かなソース）

@@ -6298,3 +6298,28 @@ flash seen {1}, 1 kHz burst heard {2}	lampo visto {1}, burst a 1 kHz sentito {2}
 {1}: the focused playlist's picture and sound	{1}: immagine e suono della scaletta attiva
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: atteso niente, ON, OFF o RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: atteso waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync o off
+CALIBRATE	CALIBRA
+UNCALIBRATE	RIMUOVI CALIBRAZIONE
+{1} IN SYNC	{1} IN SINCRONIA
+{1} SOUND LATE	{1} SUONO IN RITARDO
+{1} SOUND EARLY	{1} SUONO IN ANTICIPO
+the A/V Sync card.	la scheda Sincronia A/V.
+flash {1}, beep {2}	lampo {1}, bip {2}
+THE LIVE CUE, as it plays	IL CUE IN ONDA, mentre suona
+calibrated: {1} taken off	calibrato: tolto {1}
+the phone at its speaker.	il telefono verso il suo altoparlante.
+Calibrate once, close to a	Calibra una volta, vicino a uno
+screen and speaker showing	schermo e un altoparlante che mostrano
+To measure the room, take a	Per misurare la stanza, prendi un
+source known to be in sync.	una sorgente sicuramente in sincronia.
+CAMERA cue and point it at a	cue VIDEOCAMERA e puntalo verso uno
+SELF-CHECK: Pocket's own card	AUTOVERIFICA: la scheda propria di Pocket
+THE ROOM: camera + microphone	LA STANZA: videocamera + microfono
++ is sound late. About 1 frame.	+ è suono in ritardo. Circa 1 fotogramma.
+Point the camera at the screen,	Punta la videocamera verso lo schermo,
+Calibrating needs five readings first.	Per calibrare servono prima cinque letture.
+MEASURING the feed on the focused playlist	MISURAZIONE del segnale nella scaletta attiva
+SELF-CHECK: this playlist plays the A/V Sync card itself	AUTOVERIFICA: questa scaletta suona da sé la scheda Sincronia A/V
+calibrated: this input's own {1} taken off every reading	calibrato: {1} proprio di questo ingresso tolto da ogni lettura
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: atteso niente, ON, OFF, RESET o CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: servono prima cinque letture (una sorgente sicuramente in sincronia, attraverso questo ingresso)

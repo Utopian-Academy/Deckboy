@@ -6282,3 +6282,28 @@ flash seen {1}, 1 kHz burst heard {2}	ⴰⴱⵔⵔⴰⵇ ⵉⵜⵜⵡⴰⵥⵕ�
 {1}: the focused playlist's picture and sound	{1}: ⵜⴰⵡⵍⴰⴼⵜ ⴷ ⵉⵎⵙⵍⵉ ⵏ ⵜⴱⴷⴰⵔⵜ ⵜⵓⵔⵎⵉⴷⵜ
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: ⵉⵜⵜⵓⵔⵊⴰ ⵡⴰⵍⵓ, ON, OFF ⵏⵖ RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: ⵉⵜⵜⵓⵔⵊⴰ waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync ⵏⵖ off
+CALIBRATE	ⵙⵖⵓⴷ
+UNCALIBRATE	ⴽⴽⵙ ⴰⵙⵖⵓⴷ
+{1} IN SYNC	ⵖ ⵓⵎⵙⴰⵙⴰ {1}
+{1} SOUND LATE	ⵉⵎⵙⵍⵉ ⵉⴹⴼⵕ {1}
+{1} SOUND EARLY	ⵉⵎⵙⵍⵉ ⵉⵣⵡⴰⵔ {1}
+the A/V Sync card.	ⵜⴰⵡⵔⵉⵇⵜ ⵏ ⵓⵎⵙⴰⵙⴰ A/V.
+flash {1}, beep {2}	ⴰⴱⵔⵇ {1}, ⴱⵉⴱ {2}
+THE LIVE CUE, as it plays	CUE ⵙ ⵜⵓⴷⵔⵜ, ⴰⵔ ⵉⵜⵜⵖⵔⴰ
+calibrated: {1} taken off	ⵉⵜⵜⵓⵙⵖⵓⴷ: ⵉⵜⵜⵓⴽⴽⵙ {1}
+the phone at its speaker.	ⵜⵉⵍⵉⵖⵔⵉ ⵖⵔ ⵓⵙⵎⵙⵍⵉ ⵏⵏⵙ.
+Calibrate once, close to a	ⵙⵖⵓⴷ ⵢⴰⵜ ⵜⵉⴽⴽⵍⵜ, ⵖ ⵜⵉⵙⵍⴰⵜ ⵏ ⵢⴰⵏ
+screen and speaker showing	ⵓⴳⴷⵉⵍ ⴷ ⵓⵙⵎⵙⵍⵉ ⴰⵔ ⵙⵎⴰⵍⵏ
+To measure the room, take a	ⴰⴷ ⵜⵙⴽⵢⵍⴷ ⵜⴰⵅⵅⴰⵎⵜ, TAKE ⵢⴰⵏ
+source known to be in sync.	ⵓⵖⴱⴰⵍⵓ ⵉⵍⵍⴰⵏ ⵖ ⵓⵎⵙⴰⵙⴰ.
+CAMERA cue and point it at a	cue ⵏ ⵜⴽⴰⵎⵉⵕⵜ ⵜⵙⵙⵓⴷⵓⴷ ⵜ ⵖⵔ ⵢⴰⵏ
+SELF-CHECK: Pocket's own card	ⴰⵙⵙⵏⵇⴷ ⵏ ⵉⵎⴰⵏ: ⵜⴰⵡⵔⵉⵇⵜ ⵏ Pocket ⵏⵏⵙ
+THE ROOM: camera + microphone	ⵜⴰⵅⵅⴰⵎⵜ: ⵜⴰⴽⴰⵎⵉⵕⵜ + ⴰⵎⵉⴽⵕⵓ
++ is sound late. About 1 frame.	+ ⵉⴳⴰ ⵉⵎⵙⵍⵉ ⵉⴹⴼⵕ. ⵣⵓⵏⴷ 1 ⵜⴰⵡⵍⴰⴼⵜ.
+Point the camera at the screen,	ⵙⵙⵓⴷⵓ ⵜⴰⴽⴰⵎⵉⵕⵜ ⵖⵔ ⵓⴳⴷⵉⵍ,
+Calibrating needs five readings first.	ⴰⵙⵖⵓⴷ ⵉⵇⵇⴰⵏ ⵙⵎⵎⵓⵙⵜ ⵜⵖⵓⵔⵉⵡⵉⵏ ⵣⵡⴰⵔ.
+MEASURING the feed on the focused playlist	ⴰⵙⴽⵢⵍ: ⴰⵙⵙⵓⴷⵓ ⵏ ⵜⴱⴷⴰⵔⵜ ⵜⵓⵔⵎⵉⴷⵜ
+SELF-CHECK: this playlist plays the A/V Sync card itself	ⴰⵙⵙⵏⵇⴷ ⵏ ⵉⵎⴰⵏ: ⵜⴰⴱⴷⴰⵔⵜ ⴰⴷ ⴰⵔ ⵜⵖⵔⴰ ⵙ ⵉⵎⴰⵏ ⵏⵏⵙ ⵜⴰⵡⵔⵉⵇⵜ ⵏ ⵓⵎⵙⴰⵙⴰ A/V
+calibrated: this input's own {1} taken off every reading	ⵉⵜⵜⵓⵙⵖⵓⴷ: {1} ⵏ ⵓⵏⴽⵛⵓⵎ ⴰⴷ ⵉⵜⵜⵓⴽⴽⴰⵙ ⵙⴳ ⴽⵓ ⵜⵉⵖⵔⵉ
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: ⵉⵜⵜⵓⵔⵊⴰ ⵡⴰⵍⵓ, ON, OFF, RESET ⵏⵖ CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: ⵉⵇⵇⴰⵏ ⵙⵎⵎⵓⵙⵜ ⵜⵖⵓⵔⵉⵡⵉⵏ ⵣⵡⴰⵔ (ⴰⵖⴱⴰⵍⵓ ⵉⵍⵍⴰⵏ ⵖ ⵓⵎⵙⴰⵙⴰ, ⵙ ⵓⵏⴽⵛⵓⵎ ⴰⴷ)

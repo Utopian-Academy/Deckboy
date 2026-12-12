@@ -6336,3 +6336,28 @@ flash seen {1}, 1 kHz burst heard {2}	flaş di {1} de hat dîtin, pêla 1 kHz di
 {1}: the focused playlist's picture and sound	{1}: wêne û dengê lîsteya bi fokûs
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: tiştek tune, ON, OFF an RESET hewce ye
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync an off tê hêvîkirin
+CALIBRATE	KALÎBRE BIKE
+UNCALIBRATE	KALÎBRASYONÊ RAKE
+{1} IN SYNC	{1} SENKRON E
+{1} SOUND LATE	{1} DENG DERENG E
+{1} SOUND EARLY	{1} DENG ZÛ YE
+the A/V Sync card.	karta Senkrona A/V.
+flash {1}, beep {2}	çirûsk {1}, bîp {2}
+THE LIVE CUE, as it plays	CUE YA ZINDÎ, wekî lê dide
+calibrated: {1} taken off	kalîbrekirî: {1} hat jêbirin
+the phone at its speaker.	telefonê ber bi hoparlora wê ve.
+Calibrate once, close to a	Carekê kalîbre bike, nêzîkî
+screen and speaker showing	ekran û hoparlorekê ku nîşan didin
+To measure the room, take a	Ji bo pîvandina odeyê, cueyeke
+source known to be in sync.	çavkaniyeke ku senkron e.
+CAMERA cue and point it at a	KAMERA TAKE bike û bide ber
+SELF-CHECK: Pocket's own card	XWE-KONTROL: karta Pocket bi xwe
+THE ROOM: camera + microphone	ODE: kamera + mîkrofon
++ is sound late. About 1 frame.	+ deng dereng e. Nêzîkî 1 çarçove.
+Point the camera at the screen,	Kamerayê ber bi ekranê ve bike,
+Calibrating needs five readings first.	Ji bo kalîbrasyonê pêşî pênc xwendin lazim in.
+MEASURING the feed on the focused playlist	PÎVANDINA weşanê di lîsteya bi fokûs de
+SELF-CHECK: this playlist plays the A/V Sync card itself	XWE-KONTROL: ev lîsteya lêxistinê bi xwe karta Senkrona A/V lê dide
+calibrated: this input's own {1} taken off every reading	kalîbrekirî: {1} ya vê têketinê ji her xwendinê tê jêbirin
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: tiştek tune, ON, OFF, RESET an CALIBRATE hewce ye [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: pêşî pênc xwendin hewce ne (çavkaniyeke senkron, bi vê têketinê)

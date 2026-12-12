@@ -6262,3 +6262,31 @@ flash seen {1}, 1 kHz burst heard {2}	flits gezien {1}, 1 kHz-burst gehoord {2}
 {1}: the focused playlist's picture and sound	{1}: beeld en geluid van de actieve afspeellijst
 SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: verwacht niets, ON, OFF of RESET
 SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync or off	SCOPES BIG: verwacht waveform, parade, vector, diamond, histogram, falsecolour, sound, avsync of off
+CALIBRATE	KALIBREREN
+UNCALIBRATE	KALIBRATIE WISSEN
+{1} IN SYNC	{1} SYNCHROON
+{1} SOUND LATE	{1} GELUID TE LAAT
+{1} SOUND EARLY	{1} GELUID TE VROEG
+the A/V Sync card.	de A/V Sync-kaart.
+flash {1}, beep {2}	flits {1}, piep {2}
+THE LIVE CUE, as it plays	DE LIVECUE, zoals hij speelt
+calibrated: {1} taken off	gekalibreerd: {1} afgetrokken
+the phone at its speaker.	de telefoon op zijn luidspreker.
+Calibrate once, close to a	Kalibreer eenmaal, dicht bij een
+screen and speaker showing	scherm en luidspreker met een
+To measure the room, take a	Om de ruimte te meten, neem een
+source known to be in sync.	bron die zeker synchroon is.
+CAMERA cue and point it at a	CAMERA-cue en richt die op een
+A/V sync: calibration cleared	A/V-sync: kalibratie gewist
+SELF-CHECK: Pocket's own card	ZELFTEST: Pockets eigen kaart
+THE ROOM: camera + microphone	DE RUIMTE: camera + microfoon
++ is sound late. About 1 frame.	+ is geluid te laat. Ongeveer 1 beeld.
+Point the camera at the screen,	Richt de camera op het scherm,
+Calibrating needs five readings first.	Kalibreren vereist eerst vijf metingen.
+MEASURING the feed on the focused playlist	METEN van de feed op de actieve afspeellijst
+A/V sync: calibrating needs five readings first	A/V-sync: kalibreren vereist eerst vijf metingen
+A/V sync: this input's own offset will be taken off	A/V-sync: de eigen verschuiving van deze ingang wordt afgetrokken
+SELF-CHECK: this playlist plays the A/V Sync card itself	ZELFTEST: deze afspeellijst speelt zelf de A/V Sync-kaart
+calibrated: this input's own {1} taken off every reading	gekalibreerd: eigen {1} van deze ingang afgetrokken van elke meting
+SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: verwacht niets, ON, OFF, RESET of CALIBRATE [OFF]
+SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: eerst vijf metingen nodig (een bron die zeker synchroon is, via deze ingang)
