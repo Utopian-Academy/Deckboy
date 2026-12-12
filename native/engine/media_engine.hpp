@@ -1322,6 +1322,7 @@ class MediaEngine {
   // the two cannot disagree.
   void setOutputPaused(bool paused);
   void queuePocketSyncAudio();                             // synthesize the pocket-test A/V sync pop
+  void queueAvSyncAudio();                                 // the av-sync card's burst and channel idents
   void queueSurfMusic(const Cue& cue);                     // a Surf cue's song (MUSIC ON), the take chosen by its sky
   size_t queuedFrames();                                   // number of frames waiting in frameQueue_
   void stopDecoderThreads();                               // kill ffmpeg processes and join threads
@@ -1471,6 +1472,28 @@ class MediaEngine {
   static void buildPocketTestCard(DecodedFrame& frame, double t);                      // PM5544-style card: bouncing scene porthole
   static void buildTestBars(DecodedFrame& frame, double t);                            // testsrc2-style motion-diagnostics bars
   static void buildTestClock(DecodedFrame& frame, double t);
+  // A/V SYNC (av-sync): the broadcast flash-and-beep card. Once a wall-clock
+  // second the whole picture is white for one frame (three at every tenth
+  // second) while queueAvSyncAudio plays a 1 kHz burst on every channel for
+  // the same time; L and R then each play an ident tone of their own. Around
+  // it: timecode, a frame counter, a row of one cell per frame, a sweep, and
+  // the EBU R37 / ITU-R BT.1359 tolerance scale the A/V SYNC analyser reads
+  // against. `fps` is the rate the frames are made at (the output's).
+  static void buildAvSync(DecodedFrame& frame, double t, double fps);
+  // The A/V SYNC card's timing, shared by the picture and the sound so the
+  // two cannot disagree: how many frames the flash (and burst) lasts at
+  // second `second`, and the ident windows within a second.
+  static int avSyncFlashFrames(long long second) { return second % 10 == 0 ? 3 : 1; }
+  static constexpr double kAvSyncIdentL0 = 0.40, kAvSyncIdentL1 = 0.55;
+  static constexpr double kAvSyncIdentR0 = 0.65, kAvSyncIdentR1 = 0.80;
+  static constexpr double kAvSyncBurstHz = 1000.0, kAvSyncIdentLHz = 500.0, kAvSyncIdentRHz = 2000.0;
+  // The rate patterns are being made at (rebuildPatternFrame's refresh), for
+  // a card that counts frames; 60 until an output says otherwise.
+  static std::atomic<double> patternFrameRate_;
+  // How long the last pattern frame actually took to come round: a 4K card
+  // on a busy desk is made slower than the output's rate, and a flash one
+  // output frame long would then fall between two made frames and be lost.
+  static std::atomic<double> patternFrameInterval_;
   // Pocket's Magic 8 Ball: `since` = seconds since the shake, `pick` = the answer (core/magic_8_ball.hpp).
   static void buildMagic8Ball(DecodedFrame& frame, double since, std::uint32_t pick);
   // Pure function of the clock: the hearth replays a fixed window of its own

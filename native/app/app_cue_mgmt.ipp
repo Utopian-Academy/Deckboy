@@ -3725,6 +3725,11 @@
     if (cue.name.empty() || cue.name == previousLabel || cue.name == previousType) {
       cue.name = nextLabel;
     }
+    // A card with sound of its own arrives with it on, as a new one does.
+    if (patternMakesSound(typeId) && !cue.hasAudio) {
+      cue.hasAudio = true;
+      cue.audioEnabled = true;
+    }
     patternDefaultTypeId_ = typeId;
     markProjectDirty();
 
@@ -5375,11 +5380,12 @@
     // still-duration auto-advance from playlist defaults.
     cue.pauseOnLastFrame = true;
     cue.stillDurationSeconds = 0.0;
+
     // Pocket Test carries the A/V sync pop — it HAS audio (which also makes
     // the inspector's audio controls appear) and defaults audible; mute via
     // the cue's audio toggle.
-    cue.hasAudio = (typeId == "pocket-test");
-    cue.audioEnabled = (typeId == "pocket-test");
+    cue.hasAudio = patternMakesSound(typeId);
+    cue.audioEnabled = patternMakesSound(typeId);
     // A SURF starts on a beach of its own.
     if (typeId == "surf") cue.surf.seed = static_cast<std::uint32_t>(SDL_GetTicksNS() * 2654435761ull) | 1u;
     pushUndoSnapshot();   // every add is undoable

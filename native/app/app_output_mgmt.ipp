@@ -7222,6 +7222,12 @@
                 soundScopeFifo_.insert(soundScopeFifo_.end(), samples.begin(), samples.end());
               }
             }
+            // The A/V SYNC analyser: the same played sound, with WHEN it
+            // played (the tap releases samples once the device has played them).
+            if (avSyncWanted_.load(std::memory_order_relaxed)) {
+              std::lock_guard<std::mutex> lock(avSyncMutex_);
+              if (avSyncFifo_.size() < 400) avSyncFifo_.push_back({samples, SDL_GetTicksNS()});
+            }
           }
         },
         [this](const Cue& cue) {

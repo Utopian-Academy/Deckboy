@@ -43,6 +43,7 @@ stay on the GPU and are composited there.
 18. [Test Patterns](#18-test-patterns)
 18a. [Picture Scopes](#18a-picture-scopes)
 18b. [Sound Scopes](#18b-sound-scopes)
+18c. [A/V Sync](#18c-av-sync)
 19. [Timecode & Chase](#19-timecode--chase)
 20. [Show Files, Bundling & Missing Media](#20-show-files-bundling--missing-media)
 21. [Themes](#21-themes)
@@ -3677,6 +3678,16 @@ inspector says "made by Deckboy" in place of a pattern picker.
   circle is drawn from a true pixel radius, so it reads as an egg the moment a
   stretch mode or pixel aspect is wrong, and the scrolling hue band gives
   sub-second phase between captures a few frames apart.
+- **A/V Sync** — the broadcast flash-and-beep card, for lip sync. Once a
+  second the whole picture is white for one frame (three frames every tenth
+  second) while a 1 kHz burst plays on both channels for the same time, at
+  -18 dBFS. Then L plays a 500 Hz tone alone and R a 2 kHz tone alone, and the
+  L and R boxes light while each plays: a swapped or missing channel shows at
+  once. Around it: timecode and a frame count, a row of one cell per frame
+  with the current one lit (photograph two screens to see how many frames
+  apart they are), a sweep, and the tolerance scale. A new A/V Sync cue has
+  its sound on. Read it with the A/V SYNC analyser (18c), or any analyser that
+  reads a flash and a 1 kHz beep.
 - **Frame Count** — every frame carries its own number, so a dropped frame is a
   gap in a sequence rather than a judgement about whether the motion looked
   smooth. Photograph it at both ends of a chain and the difference is the
@@ -3876,6 +3887,48 @@ Import the WAV, play it, and open the SPECTROGRAM.
 | `SCOPES SOUND RESET` | Starts the integrated loudness and true peak again |
 | `SCOPES SOUND SPECTROGRAM [ON\|OFF]` | Shows the spectrogram view (or not); `SCOPES SOUND` then adds `spectro=<Hz>/<dB>`, the loudest row of the newest column |
 | `SCOPES SOUND SPECTRUM` | Shows the third-octave bars again |
+
+## 18c. A/V Sync
+
+**A/V SYNC**, in the scopes footer beside SOUND, measures lip sync: how far
+the sound is from the picture. It reads the focused playlist. Each time the
+picture flashes (its brightness jumps), it looks for a 1 kHz burst within
+half a second and measures the gap. **+ is sound late**, **- is sound early**.
+
+Play the **A/V Sync** pattern on the focused playlist to check Deckboy and
+everything after it. To check a chain that comes back into Deckboy, play a
+feed that carries the card: a capture card, NDI, or a camera and microphone
+pointed at a screen and a speaker that show it.
+
+The screen shows the median of the last 30 readings in large type, and each
+reading as a dot on a scale from -200 to +200 ms (the newest is the
+brightest). The bands are the published limits:
+
+| Band | Sound early | Sound late | Meaning |
+|------|-------------|------------|---------|
+| Green | 40 ms | 60 ms | EBU R37: the end-to-end limit for programmes |
+| Yellow | 45 ms | 125 ms | ITU-R BT.1359: viewers do not notice |
+| Amber | 90 ms | 185 ms | ITU-R BT.1359: viewers notice, but accept it |
+
+Below the scale: the median, the last reading, the range and how many
+readings there are; the verdict; and when a flash was last seen and a burst
+last heard. If one of those is "never", the analyser is not getting that
+half. **MEASURE AGAIN** clears the readings.
+
+Deckboy measures where it pairs picture and sound: each picture as the
+playlist puts it up, against its sound as the device plays it. One reading
+is good to about one frame. Sound and picture each have more delay after
+that, in the screen and in the speakers. To include those, point a camera
+and a microphone at them and play that feed into Deckboy.
+`tools/check_av_sync.py` checks the card and checks the analyser with clips
+whose beep is on the flash, 100 ms after it and 60 ms before it.
+
+| Command | Does |
+|---------|------|
+| `SCOPES BIG avsync` | Shows the A/V sync analyser |
+| `SCOPES AVSYNC` | The readings: playlist, readings, median, last, min, max, flashes and bursts seen, how long ago, the verdict |
+| `SCOPES AVSYNC ON` / `OFF` | Measures with the screen shut (for a script), or stops |
+| `SCOPES AVSYNC RESET` | Clears the readings |
 
 ## 19. Timecode & Chase
 

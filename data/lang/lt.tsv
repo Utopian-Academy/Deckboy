@@ -6054,3 +6054,13 @@ Only Output 2 changes; Output 1 keeps the concert. Each output has a lane of its
 The Pro Player is a playback operator's desk: the running order on top, PREVIEW on the left, PROGRAM on the right. Broadcast desks have been laid out like this for decades, for a reason.	Pro grotuvas – tai atkūrimo operatoriaus pultas: eiga viršuje, PERŽIŪRA kairėje, PROGRAM dešinėje. Transliacijų pultai taip išdėstyti jau dešimtmečius, ir ne be priežasties.
 Did you see it? For a moment the trunk was open and empty: two TAKEs are two moments. The trick is reset. Now select the open trunk in playlist 1 and the chicken in playlist 2, then TAKE ALL.	Matei? Akimirką bagažinė buvo atvira ir tuščia: du TAKE – du momentai. Triukas atstatytas. Dabar pažymėk atvirą bagažinę 1 grojaraštyje ir vištą 2 grojaraštyje, tada TAKE ALL.
 The rat left a napkin, skapi. It says: "A fortress stands in the rocks above Baba's town. The locals just call it 'the fortress', in their own language. Type that word where Deckboy talks about itself."	Žiurkė paliko servetėlę, skapi. Joje parašyta: „Uolose virš Baba miesto stovi tvirtovė. Vietiniai savo kalba ją vadina tiesiog ‚tvirtove‘. Įvesk tą žodį ten, kur Deckboy kalba apie save.“
+A/V SYNC	A/V SINCHR.
+{1}  in sync	{1}  sinchronizuota
+MEASURE AGAIN	MATUOTI IŠ NAUJO
+{1}  sound late	{1}  garsas vėluoja
+{1}  sound early	{1}  garsas skuba
+A/V sync: measuring again	A/V sinchronizacija: matuojama iš naujo
+A/V Sync (flash, beep, channel ident)	A/V sinchronizacija (blyksnis, pyptelėjimas, kanalo identifikatorius)
+flash seen {1}, 1 kHz burst heard {2}	blyksnis matytas {1}, 1 kHz impulsas girdėtas {2}
+{1}: the focused playlist's picture and sound	{1}: aktyvaus grojaraščio vaizdas ir garsas
+SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: tikėtasi nieko, ON, OFF arba RESET

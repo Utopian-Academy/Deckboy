@@ -1,5 +1,11 @@
 # CHANGES - Incremental Updates (March-October 2026)
 
+## Unreleased
+
+### Desk
+- New: the **A/V Sync** test pattern, a broadcast flash-and-beep card for lip sync. Once a second the whole picture is white for one frame (three frames every tenth second) while a 1 kHz burst plays on both channels for the same time, at -18 dBFS. Then L plays a 500 Hz ident tone and R a 2 kHz tone, and the L and R boxes light while each plays. The card also shows timecode, a frame count, one cell per frame with the current one lit, a sweep, and the EBU R37 / ITU-R BT.1359 tolerance scale. A new A/V Sync cue has its sound on. Remote: `PATTERN ADD av-sync`.
+- New: the **A/V SYNC** analyser, in the scopes footer beside SOUND. It pairs each flash in the focused playlist's picture with the 1 kHz burst in its sound and shows the gap: + is sound late. The median of the last 30 readings, each reading on a -200 to +200 ms scale with the EBU R37 and ITU-R BT.1359 bands, the verdict, and when a flash and a burst were last seen and heard. **MEASURE AGAIN** clears it. It reads the A/V Sync card, or any feed that carries a flash with a 1 kHz beep (a capture card, NDI, a camera and microphone). Accurate to about one frame. Remote: `SCOPES BIG avsync`, `SCOPES AVSYNC [ON|OFF|RESET]`.
+
 ## 2026-12-12 - v0.99.433 (patterns in groups and on one output keep moving; the outgoing cue keeps playing with its effects)
 
 ### Desk

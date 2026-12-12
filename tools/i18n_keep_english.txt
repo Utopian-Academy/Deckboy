@@ -2768,3 +2768,39 @@ lt	0.1, 0.1, 0.1
 lt	The rubber chicken
 lt	The rocket (lift-off)
 lt	The rocket (on the pad)
+ar	avsync
+bg	avsync
+ckb	avsync
+da	avsync
+de	avsync
+el	avsync
+es-CU	avsync
+es	avsync
+fa	avsync
+fi	avsync
+fr	avsync
+gd	avsync
+haw	avsync
+hi	avsync
+is	avsync
+it	avsync
+ja	avsync
+kab	avsync
+kmr	avsync
+ko	avsync
+lo	avsync
+lum	avsync
+nl	avsync
+nl	A/V SYNC
+lt	avsync
+pap-AW	avsync
+pl	avsync
+pt-BR	avsync
+ru	avsync
+tr	avsync
+uk	avsync
+vi	avsync
+zgh	avsync
+zh-Hans	avsync
+zh-Hant	avsync
+zu	avsync

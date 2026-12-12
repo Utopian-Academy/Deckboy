@@ -6328,3 +6328,13 @@ A cue plays on every output its playlist feeds; its OUTPUT section says PLAYLIST
 Layer styles frame a picture over another: border, rounded corners, shadow, glow, bevel. A picture-in-picture with no frame looks pasted on; a frame makes it look placed.	Tasotyylit kehystävät kuvan toisen päälle: reunus, pyöristetyt kulmat, varjo, hehku, viiste. Kuva kuvassa ilman kehystä näyttää liimatulta; kehys saa sen näyttämään sijoitetulta.
 Only Output 2 changes; Output 1 keeps the concert. Each output has a lane of its own, so a confidence monitor or a side screen can run its own cue without touching the main picture.	Vain Ulostulo 2 muuttuu; Ulostulo 1 pitää konsertin. Jokaisella ulostulolla on oma raitansa, joten kontrollimonitori tai sivunäyttö voi ajaa oman cuensa koskematta pääkuvaan.
 The Pro Player is a playback operator's desk: the running order on top, PREVIEW on the left, PROGRAM on the right. Broadcast desks have been laid out like this for decades, for a reason.	Pro-soitin on toisto-operaattorin pöytä: ajojärjestys ylhäällä, ESIKATSELU vasemmalla, PROGRAM oikealla. Lähetyspöydät on järjestetty näin vuosikymmeniä, syystä.
+A/V SYNC	A/V-TAHDISTUS
+{1}  in sync	{1}  tahdissa
+MEASURE AGAIN	MITTAA UUDELLEEN
+{1}  sound late	{1}  ääni myöhässä
+{1}  sound early	{1}  ääni edellä
+A/V sync: measuring again	A/V-tahdistus: mitataan uudelleen
+A/V Sync (flash, beep, channel ident)	A/V-tahdistus (välähdys, piippaus, kanavatunniste)
+flash seen {1}, 1 kHz burst heard {2}	välähdys nähty {1}, 1 kHz:n purske kuultu {2}
+{1}: the focused playlist's picture and sound	{1}: kohdistetun soittolistan kuva ja ääni
+SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: odotettiin ei mitään, ON, OFF tai RESET

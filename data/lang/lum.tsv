@@ -6351,3 +6351,13 @@ PROGRAM side: press SPEED and type 0.5. Then press TAPE until it says KEEP PITCH
 Blue is PREVIEW: what is next, checked privately. Red is PROGRAM: what the audience sees right now. Preview it, then take it; never the other way round.	Azuro: MUNAMIRA: novtok, miro kluo. Rubo: PROGRAM: vekamiraku miri naktok. Munamiri, novtok TAKE; va ala toka seto dor.
 Only Output 2 changes; Output 1 keeps the concert. Each output has a lane of its own, so a confidence monitor or a side screen can run its own cue without touching the main picture.	Solo Senadora 2 seti; Senadora 1 guri Lispata. Ala senadora hali kana koro; ala mirajana, ala ranvekadeka pel zari veka koro, va seti tamo veka.
 The Pro Player is a playback operator's desk: the running order on top, PREVIEW on the left, PROGRAM on the right. Broadcast desks have been laid out like this for decades, for a reason.	Provekiwia una lumakorasetawia dekadora: zaro ranaku kae ala, MUNAMIRA kae dopa ran, PROGRAM kae dopa nov. Senadekadoraku kaei sui nakae go tokaku tamo, sov una munhola.
+A/V SYNC	A/V UNATOKA
+{1}  in sync	{1}  unatoko
+MEASURE AGAIN	TALI NOVTOK
+{1}  sound late	{1}  sona vazaro
+{1}  sound early	{1}  sona zaro
+A/V sync: measuring again	A/V unatoka: novtok tali
+A/V Sync (flash, beep, channel ident)	A/V unatoka (zarluma, kissona, kanahola)
+flash seen {1}, 1 kHz burst heard {2}	zarluma miro {1}, 1 kHz sona liso {2}
+{1}: the focused playlist's picture and sound	{1}: veka o sona sov vekaku mira
+SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: grai vaala / ON / OFF / RESET

@@ -78,6 +78,9 @@ inline std::string normalizePatternTypeId(std::string value) {
   } else if (value == "testsrc1" || value == "sync-card" || value == "syncclock" ||
              value == "sync-clock" || value == "latency-clock" || value == "testclock") {
     value = "test-clock";            // sync/latency card
+  } else if (value == "avsync" || value == "a/v-sync" || value == "lip-sync" || value == "lipsync" ||
+             value == "flash-beep" || value == "sync-flash") {
+    value = "av-sync";               // A/V sync: flash + 1 kHz burst, channel ident
   } else if (value == "framecount" || value == "frame-counter" ||
              value == "counter" || value == "drop-test") {
     value = "frame-count";           // drop/duplicate + latency counter
@@ -151,6 +154,7 @@ inline const std::vector<std::pair<std::string, std::string>>& patternTestSignal
     {"pocket-test",   "Pocket Test (test card + scene cycle)"},
     {"test-bars",    "Test Bars (motion diagnostics)"},
     {"test-clock",   "Test Clock (sync + latency)"},
+    {"av-sync",      "A/V Sync (flash, beep, channel ident)"},
     {"frame-count",  "Frame Count (drops + latency)"},
     {"frame-count-emoji", "Frame Count (emoji)"},
     {"smpte-bars",   "SMPTE 75% Colour Bars"},
@@ -205,12 +209,20 @@ inline std::string generatorPatternName(const std::string& typeId) {
 //   - All pocket-* scenes (always animated pixel art)
 //   - Any pattern with the "-motion" suffix
 // Used by MediaEngine to decide whether to start a frame timer for the pattern.
+// The test cards that make sound of their own: Pocket Test's sync pop, the
+// A/V Sync card's burst and channel idents. A cue of one has audio, on.
+inline bool patternMakesSound(const std::string& typeId) {
+  const std::string base = normalizePatternTypeId(typeId);
+  return base == "pocket-test" || base == "av-sync";
+}
+
 inline bool patternTypeIsAnimated(const std::string& typeId) {
   std::string normalized = normalizePatternTypeId(typeId);
   return normalized.rfind("pocket-", 0) == 0 ||       // pocket scenes: always animated
          deckboy::extras::findGenerator(normalized) != nullptr ||  // a build's own generators
          normalized == "test-bars" ||                  // motion diagnostics: the point IS motion
          normalized == "test-clock" ||                 // sync card: a frozen clock proves nothing
+         normalized == "av-sync" ||                    // a flash once a second, and a sweep
          normalized == "critters" ||                   // the critters bloom and shrink
          normalized == "magic-8-ball" ||               // Pocket's fortune ball churns and rises
          normalized == "frame-count" ||                // a counter that does not count is no counter

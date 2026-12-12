@@ -6334,3 +6334,13 @@ A cue plays on every output its playlist feeds; its OUTPUT section says PLAYLIST
 Layer styles frame a picture over another: border, rounded corners, shadow, glow, bevel. A picture-in-picture with no frame looks pasted on; a frame makes it look placed.	شێوازەکانی چین وێنەیەک لەسەر یەکێکی تر چوارچێوە دەدەن: سنوور، گۆشەی خڕ، سێبەر، درەوشانەوە، لێواری لار. وێنە-لە-وێنەیەک بێ چوارچێوە وەک لکێنراو دەردەکەوێت؛ چوارچێوەیەک وای لێ دەکات دانراو دەربکەوێت.
 Only Output 2 changes; Output 1 keeps the concert. Each output has a lane of its own, so a confidence monitor or a side screen can run its own cue without touching the main picture.	تەنها دەرچوون 2 دەگۆڕێت؛ دەرچوون 1 کۆنسێرتەکە دەهێڵێتەوە. هەر دەرچوونێک ڕێڕەوی خۆی هەیە، بۆ ئەوەی چاودێرێکی دڵنیایی یان شاشەیەکی لاتەنیشت بتوانێت کیوی خۆی لێ بدات بێ دەستدان لە وێنەی سەرەکی.
 The Pro Player is a playback operator's desk: the running order on top, PREVIEW on the left, PROGRAM on the right. Broadcast desks have been laid out like this for decades, for a reason.	لێدەری پرۆ مێزی کارمەندی لێدانە: ڕیزبەندی کار لە سەرەوە، پێشبینین لە چەپ، PROGRAM لە ڕاست. مێزەکانی پەخش بۆ چەندین دەیە بەم شێوەیە ڕێکخراون، بە هۆیەکەوە.
+A/V SYNC	هاوکاتکردنی A/V
+{1}  in sync	{1}  هاوکاتە
+MEASURE AGAIN	دووبارە بپێوە
+{1}  sound late	{1}  دەنگ دواکەوتووە
+{1}  sound early	{1}  دەنگ پێشکەوتووە
+A/V sync: measuring again	هاوکاتکردنی A/V: دووبارە پێوانە دەکرێت
+A/V Sync (flash, beep, channel ident)	هاوکاتکردنی A/V (فلاش، بیپ، ناساندنی کەناڵ)
+flash seen {1}, 1 kHz burst heard {2}	فلاش بینرا {1}، پشکۆی 1 kHz بیسترا {2}
+{1}: the focused playlist's picture and sound	{1}: وێنە و دەنگی لیستی لێدانی فۆکەسکراو
+SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: چاوەڕوان دەکرێت هیچ، ON، OFF یان RESET

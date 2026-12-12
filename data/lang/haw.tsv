@@ -6229,3 +6229,13 @@ A cue plays on every output its playlist feeds; its OUTPUT section says PLAYLIST
 Layer styles frame a picture over another: border, rounded corners, shadow, glow, bevel. A picture-in-picture with no frame looks pasted on; a frame makes it look placed.	Hoʻopuni nā kaila papa i kekahi kiʻi ma luna o kekahi: lihi, nā kihi pōʻai, aka, ʻālohilohi, kuapuʻu. ʻO ke kiʻi i loko o ke kiʻi me ka ʻole o ka lāʻau kiʻi, ua like me ka mea i hoʻopili ʻia; hoʻonoho pono ka lāʻau kiʻi iā ia.
 Only Output 2 changes; Output 1 keeps the concert. Each output has a lane of its own, so a confidence monitor or a side screen can run its own cue without touching the main picture.	ʻO ka Puka 2 wale nō e loli; mālama ka Puka 1 i ka ʻahamele. He ala ponoʻī ko kēlā me kēia puka, i hiki i ka papakaumaka hilinaʻi a i ʻole papakaumaka ʻaoʻao ke holo i kona cue ponoʻī me ka hoʻopā ʻole i ke kiʻi nui.
 The Pro Player is a playback operator's desk: the running order on top, PREVIEW on the left, PROGRAM on the right. Broadcast desks have been laid out like this for decades, for a reason.	ʻO ka Mea hoʻokani Pro ka papa o ka mea hoʻohana hoʻokani: ke kaʻina hōʻike ma luna, NĀNĀ MUA ma ka hema, PROGRAM ma ka ʻākau. Ua hoʻonohonoho ʻia nā papa hoʻolaha pēia no nā kekeke he nui, no ke kumu.
+A/V SYNC	A/V KŪLIKE
+{1}  in sync	{1}  kūlike
+MEASURE AGAIN	ANA HOU
+{1}  sound late	{1}  lohi ka leo
+{1}  sound early	{1}  mua ka leo
+A/V sync: measuring again	A/V kūlike: ke ana hou nei
+A/V Sync (flash, beep, channel ident)	A/V kūlike (ʻōlapa, kani, hōʻike kahawai)
+flash seen {1}, 1 kHz burst heard {2}	ʻike ʻia ka ʻōlapa {1}, lohe ʻia ke kani 1 kHz {2}
+{1}: the focused playlist's picture and sound	{1}: ke kiʻi a me ka leo o ka papa helu i kālele ʻia
+SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: makemake ʻia ʻaʻohe mea, ON, OFF a i ʻole RESET

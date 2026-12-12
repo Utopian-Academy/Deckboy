@@ -6325,3 +6325,13 @@ A cue plays on every output its playlist feeds; its OUTPUT section says PLAYLIST
 Layer styles frame a picture over another: border, rounded corners, shadow, glow, bevel. A picture-in-picture with no frame looks pasted on; a frame makes it look placed.	Cuiridh stoidhlichean breath frèam air dealbh os cionn fear eile: oir, oiseanan cruinn, faileas, boillsge, beibheal. Tha dealbh-am-broinn-deilbh gun fhrèam coltach ri rud air a ghlaodhadh air; bheir frèam coltas suidhichte air.
 Only Output 2 changes; Output 1 keeps the concert. Each output has a lane of its own, so a confidence monitor or a side screen can run its own cue without touching the main picture.	Chan atharraich ach Às-chur 2; cumaidh Às-chur 1 a' chuirm-chiùil. Tha a shlighe fhèin aig gach às-chur, gus an ruith sgrùdair misneachd no sgrìn taoibh a shanas fhèin gun suathadh ris a' phrìomh dhealbh.
 The Pro Player is a playback operator's desk: the running order on top, PREVIEW on the left, PROGRAM on the right. Broadcast desks have been laid out like this for decades, for a reason.	'S e deasg obraiche cluich a th' anns a' Chluicheadair Pro: an t-òrdugh ruith gu h-àrd, RO-SHEALLADH air an taobh chlì, PROGRAM air an taobh deas. Tha deasgan craolaidh air a bhith mar seo fad deicheadan, le adhbhar.
+A/V SYNC	CO-THÌMEACHADH A/V
+{1}  in sync	{1}  co-thìmichte
+MEASURE AGAIN	TOMHAIS A-RITHIST
+{1}  sound late	{1}  fuaim fadalach
+{1}  sound early	{1}  fuaim ro thràth
+A/V sync: measuring again	Co-thìmeachadh A/V: a' tomhas a-rithist
+A/V Sync (flash, beep, channel ident)	Co-thìmeachadh A/V (lasair, bìog, aithneachadh seanail)
+flash seen {1}, 1 kHz burst heard {2}	lasair air fhaicinn {1}, spreadhadh 1 kHz air a chluinntinn {2}
+{1}: the focused playlist's picture and sound	{1}: dealbh is fuaim na liosta le fòcas
+SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: bha dùil ri dad, ON, OFF no RESET

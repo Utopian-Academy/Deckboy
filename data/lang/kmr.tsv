@@ -6325,3 +6325,13 @@ A cue plays on every output its playlist feeds; its OUTPUT section says PLAYLIST
 Layer styles frame a picture over another: border, rounded corners, shadow, glow, bevel. A picture-in-picture with no frame looks pasted on; a frame makes it look placed.	Şêweyên layerê wêneyekê li ser yeke din çarçove dikin: sînor, goşeyên girover, sî, ronîbûn, qerax. Wêne-di-wêneyê bê çarçove dixuye ku hatiye zeliqandin; çarçove dike ku xuya bibe ku hatiye danîn.
 Only Output 2 changes; Output 1 keeps the concert. Each output has a lane of its own, so a confidence monitor or a side screen can run its own cue without touching the main picture.	Tenê Derketin 2 diguhere; Derketin 1 konserê diparêze. Her derketinek rêya xwe heye, da ku çavdêrek pêbaweriyê an ekraneke alî cue-ya xwe bimeşîne bêyî ku dest bide wêneya sereke.
 The Pro Player is a playback operator's desk: the running order on top, PREVIEW on the left, PROGRAM on the right. Broadcast desks have been laid out like this for decades, for a reason.	Lêdera Pro maseya operatorê lêxistinê ye: rêza xebatê li jor, PÊŞDÎTIN li çepê, PROGRAM li rastê. Maseyên weşanê bi dehsalan wiha hatine sazkirin, ji ber sedemekê.
+A/V SYNC	SENKRONA A/V
+{1}  in sync	{1}  hevdem
+MEASURE AGAIN	DÎSA BIPÎVE
+{1}  sound late	{1}  deng dereng
+{1}  sound early	{1}  deng zû
+A/V sync: measuring again	Senkrona A/V: dîsa tê pîvandin
+A/V Sync (flash, beep, channel ident)	Senkrona A/V (flaş, bîp, nasnameya kanalê)
+flash seen {1}, 1 kHz burst heard {2}	flaş di {1} de hat dîtin, pêla 1 kHz di {2} de hat bihîstin
+{1}: the focused playlist's picture and sound	{1}: wêne û dengê lîsteya bi fokûs
+SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: tiştek tune, ON, OFF an RESET hewce ye

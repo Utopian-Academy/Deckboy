@@ -3878,6 +3878,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "        falsecolour|sound|OFF | SCOPES FREEZE [ON|OFF] | SCOPES MATRIX 709|2020\n"
         "        SCOPES SOURCE PROGRAMME|<n> | SCOPES STATS (the programme output, full raster; HDR in nits)\n"
         "        SCOPES SOUND [RESET|SPECTROGRAM [ON|OFF]|SPECTRUM] (phase, third octaves or spectrogram, R 128 loudness and true peak of the focused playlist)\n"
+        "        SCOPES AVSYNC [ON|OFF|RESET] (A/V sync: each flash on the programme against the focused playlist's 1 kHz burst, + = sound late; ON measures with the screen shut)\n"
         "trust:  TRUST <ip|a.b.c.d/bits> | TRUST REMOVE <entry> | TRUST LAST | TRUST LIST | TRUST CLEAR\n"
         "        (with Listen on: all interfaces, only these machines may control this one)\n"
         "        COMPANIONPASS <passphrase>|OFF - other machines must send AUTH <passphrase> first\n"

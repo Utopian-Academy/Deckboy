@@ -6324,3 +6324,13 @@ A cue plays on every output its playlist feeds; its OUTPUT section says PLAYLIST
 Layer styles frame a picture over another: border, rounded corners, shadow, glow, bevel. A picture-in-picture with no frame looks pasted on; a frame makes it look placed.	Τα στιλ επιπέδου πλαισιώνουν μια εικόνα πάνω σε άλλη: περίγραμμα, στρογγυλεμένες γωνίες, σκιά, λάμψη, ανάγλυφο. Μια εικόνα μέσα σε εικόνα χωρίς πλαίσιο μοιάζει κολλημένη· ένα πλαίσιο την κάνει να μοιάζει τοποθετημένη.
 Only Output 2 changes; Output 1 keeps the concert. Each output has a lane of its own, so a confidence monitor or a side screen can run its own cue without touching the main picture.	Αλλάζει μόνο η Έξοδος 2· η Έξοδος 1 κρατά τη συναυλία. Κάθε έξοδος έχει δικό της κανάλι, ώστε μια οθόνη ελέγχου ή μια πλαϊνή οθόνη να εκτελεί δικό της cue χωρίς να αγγίζει την κύρια εικόνα.
 The Pro Player is a playback operator's desk: the running order on top, PREVIEW on the left, PROGRAM on the right. Broadcast desks have been laid out like this for decades, for a reason.	Ο Αναπαραγωγέας Pro είναι κονσόλα χειριστή αναπαραγωγής: η σειρά εκτέλεσης πάνω, η ΠΡΟΕΠΙΣΚΟΠΗΣΗ αριστερά, το PROGRAM δεξιά. Οι κονσόλες εκπομπής στήνονται έτσι εδώ και δεκαετίες, και όχι τυχαία.
+A/V SYNC	ΣΥΓΧΡΟΝΙΣΜΟΣ A/V
+{1}  in sync	{1}  σε συγχρονισμό
+MEASURE AGAIN	ΜΕΤΡΗΣΤΕ ΞΑΝΑ
+{1}  sound late	{1}  ήχος καθυστερεί
+{1}  sound early	{1}  ήχος προπορεύεται
+A/V sync: measuring again	Συγχρονισμός A/V: νέα μέτρηση
+A/V Sync (flash, beep, channel ident)	Συγχρονισμός A/V (φλας, μπιπ, αναγνώριση καναλιού)
+flash seen {1}, 1 kHz burst heard {2}	φλας ορατό {1}, ριπή 1 kHz ακουστή {2}
+{1}: the focused playlist's picture and sound	{1}: εικόνα και ήχος της εστιασμένης λίστας
+SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: αναμένεται τίποτα, ON, OFF ή RESET

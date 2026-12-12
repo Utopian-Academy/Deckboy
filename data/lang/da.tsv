@@ -6265,3 +6265,13 @@ A cue plays on every output its playlist feeds; its OUTPUT section says PLAYLIST
 Layer styles frame a picture over another: border, rounded corners, shadow, glow, bevel. A picture-in-picture with no frame looks pasted on; a frame makes it look placed.	Lagstilarter rammer et billede ind over et andet: kant, afrundede hjørner, skygge, glød, fas. Et billede-i-billede uden ramme ser påklistret ud; en ramme får det til at se placeret ud.
 Only Output 2 changes; Output 1 keeps the concert. Each output has a lane of its own, so a confidence monitor or a side screen can run its own cue without touching the main picture.	Kun Udgang 2 skifter; Udgang 1 beholder koncerten. Hver udgang har sit eget spor, så en kontrolmonitor eller en sideskærm kan køre sin egen cue uden at røre hovedbilledet.
 The Pro Player is a playback operator's desk: the running order on top, PREVIEW on the left, PROGRAM on the right. Broadcast desks have been laid out like this for decades, for a reason.	Pro-afspilleren er en afspilningsoperatørs pult: rækkefølgen øverst, FORHÅNDSVISNING til venstre, PROGRAM til højre. Broadcast-pulte har været indrettet sådan i årtier, af en grund.
+A/V SYNC	A/V-SYNK
+{1}  in sync	{1}  synkront
+MEASURE AGAIN	MÅL IGEN
+{1}  sound late	{1}  lyd for sent
+{1}  sound early	{1}  lyd for tidligt
+A/V sync: measuring again	A/V-synk: måler igen
+A/V Sync (flash, beep, channel ident)	A/V-synk (blink, bip, kanal-ident)
+flash seen {1}, 1 kHz burst heard {2}	blink set {1}, 1 kHz-burst hørt {2}
+{1}: the focused playlist's picture and sound	{1}: billede og lyd fra den fokuserede playliste
+SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: forventede intet, ON, OFF eller RESET

@@ -1466,6 +1466,7 @@ void MediaEngine::update() {
         activeCue_->kind == CueKind::Pattern && activeCue_->audioEnabled) {
       const std::string type = stripPatternMotionSuffix(normalizePatternTypeId(activeCue_->path));
       if (type == "pocket-test") queuePocketSyncAudio();
+      else if (type == "av-sync") queueAvSyncAudio();
       else if (type == "surf" && activeCue_->surf.music) queueSurfMusic(*activeCue_);
     }
     serviceLoopSeam();
@@ -4881,9 +4882,13 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
       refreshHz = std::clamp(mode.refreshHz, 23.0, 240.0);
     }
   }
+  patternFrameRate_.store(refreshHz, std::memory_order_relaxed);   // the A/V Sync card counts these
   const double minInterval = slowClock ? (1.0 / 9.0) : (1.0 / refreshHz);
   if (displayFrame_ && wallSeconds - lastPatternRebuildSeconds_ < minInterval * 0.98) {
     return;
+  }
+  if (lastPatternRebuildSeconds_ > 0.0 && wallSeconds > lastPatternRebuildSeconds_) {
+    patternFrameInterval_.store(std::min(0.25, wallSeconds - lastPatternRebuildSeconds_), std::memory_order_relaxed);
   }
   lastPatternRebuildSeconds_ = wallSeconds;
   auto [fallbackW, fallbackH] = currentOutputSizeHint();
@@ -7640,6 +7645,62 @@ void MediaEngine::queuePocketSyncAudio() {
   // the wall clock, so adjusting the audio delay visibly/audibly shifts the
   // pop against the flash — that's the dial-in workflow.
   queueDelayedAudio(samples);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// queueAvSyncAudio -- the A/V SYNC card's sound, on the same plan as the
+// pocket-test pop (queuePocketSyncAudio): samples are made for the wall time
+// they will PLAY, so the burst leaves the device with the flash leaving the
+// renderer. A 1 kHz burst on both channels for exactly the flash's frames
+// (avSyncFlashFrames), at -18 dBFS (EBU line-up level); then a 500 Hz ident
+// on L alone and a 2 kHz ident on R alone, each lit on the card as it plays.
+// ---------------------------------------------------------------------------
+void MediaEngine::queueAvSyncAudio() {
+  const int kRate = audioRate_;
+  constexpr int kChunkFrames = 1024;
+  const double fps = std::clamp(patternFrameRate_.load(std::memory_order_relaxed), 10.0, 240.0);
+  const double level = std::pow(10.0, -18.0 / 20.0);
+  int queuedBytes = std::max(0, queuedAudioBytes());
+  double queuedSeconds = static_cast<double>(queuedBytes) / (kRate * static_cast<double>(audioStreamBytesPerFrame()));
+  if (queuedSeconds > 0.12) return;
+  setOutputPaused(false);
+  for (int chunk = 0; chunk < 8 && queuedSeconds <= 0.12; ++chunk) {
+    const double wantedSeconds = static_cast<double>(SDL_GetTicks()) / 1000.0 + queuedSeconds;
+    double startSeconds = syncPopNextSeconds_;
+    if (startSeconds < wantedSeconds - 0.03 || startSeconds > wantedSeconds + 0.25) startSeconds = wantedSeconds;
+    syncPopNextSeconds_ = startSeconds + static_cast<double>(kChunkFrames) / kRate;
+    queuedSeconds += static_cast<double>(kChunkFrames) / kRate;
+    const double gain = static_cast<double>(volume_.load()) * static_cast<double>(masterGain_.load()) *
+                        audioCueGain_.load(std::memory_order_relaxed) *
+                        audioFadeGainAt(fadeRidePositionSeconds()) * level;
+    std::vector<std::int16_t> samples(static_cast<std::size_t>(kChunkFrames) * 2);
+    auto clip = [](double v) {
+      return static_cast<std::int16_t>(std::clamp(static_cast<int>(std::lround(v)), -32768, 32767));
+    };
+    for (int i = 0; i < kChunkFrames; ++i) {
+      const double when = startSeconds + static_cast<double>(i) / kRate;
+      const long long second = static_cast<long long>(std::floor(when));
+      const double phase = when - static_cast<double>(second);
+      double l = 0.0, r = 0.0;
+      // A 2 ms ramp at each end: no click, and the edge still lands within
+      // the flash's first frame.
+      auto shaped = [&](double from, double to, double hz) {
+        const double env = std::clamp(std::min(phase - from, to - phase) / 0.002, 0.0, 1.0);
+        return std::sin((phase - from) * kTau * hz) * env;
+      };
+      const double burstEnd = avSyncFlashFrames(second) / fps;
+      if (phase < burstEnd) {
+        l = r = shaped(0.0, burstEnd, kAvSyncBurstHz);
+      } else if (phase >= kAvSyncIdentL0 && phase < kAvSyncIdentL1) {
+        l = shaped(kAvSyncIdentL0, kAvSyncIdentL1, kAvSyncIdentLHz);
+      } else if (phase >= kAvSyncIdentR0 && phase < kAvSyncIdentR1) {
+        r = shaped(kAvSyncIdentR0, kAvSyncIdentR1, kAvSyncIdentRHz);
+      }
+      samples[static_cast<std::size_t>(i) * 2] = clip(l * gain * 32767.0);
+      samples[static_cast<std::size_t>(i) * 2 + 1] = clip(r * gain * 32767.0);
+    }
+    queueDelayedAudio(samples);
   }
 }
 
@@ -18229,6 +18290,121 @@ void MediaEngine::buildMagic8Ball(DecodedFrame& frame, double since, std::uint32
   for (const auto& pl : placed) drawFrameTextCached(frame, pl.text, font, pt, pl.x, pl.y, ink);
 }
 
+std::atomic<double> MediaEngine::patternFrameRate_ {60.0};
+std::atomic<double> MediaEngine::patternFrameInterval_ {0.0};
+
+// ---------------------------------------------------------------------------
+// buildAvSync -- the A/V SYNC card (see the header). Black, so the flash is
+// the brightest thing by far; everything is drawn from the same second and
+// frame numbers the sound is made from (queueAvSyncAudio), on the wall clock
+// both run on.
+// ---------------------------------------------------------------------------
+void MediaEngine::buildAvSync(DecodedFrame& frame, double t, double fps) {
+  const int W = frame.width, H = frame.height;
+  if (W <= 0 || H <= 0) return;
+  t = std::max(0.0, t);
+  fps = std::clamp(fps, 10.0, 240.0);
+  const long long second = static_cast<long long>(std::floor(t));
+  const double frac = t - static_cast<double>(second);
+  const int perSecond = std::max(1, static_cast<int>(std::lround(fps)));
+  const int frameInSecond = std::min(perSecond - 1, static_cast<int>(frac * fps));
+  const SDL_Color black {0, 0, 0, 255}, white {255, 255, 255, 255}, dim {54, 54, 54, 255},
+                  grey {150, 150, 150, 255};
+  auto rect = [&](int x, int y, int w, int h, SDL_Color c) { fillPixelRect(frame, x, y, w, h, c); };
+  rect(0, 0, W, H, black);
+  // THE FLASH: the whole picture, white, for the burst's frames -- or, when
+  // frames are coming slower than the output's rate, the first frame made
+  // after the second turns, so no second goes without one.
+  const double made = patternFrameInterval_.load(std::memory_order_relaxed);
+  const double flashFor = std::max(avSyncFlashFrames(second) / fps, made > 0.0 ? made * 0.98 : 0.0);
+  if (frac < flashFor) {
+    rect(0, 0, W, H, white);
+    return;
+  }
+  const double u = H / 1080.0;
+  auto px = [&](double v) { return static_cast<int>(std::lround(v * u)); };
+  auto text = [&](int x, int y, const std::string& s, int scale, SDL_Color c) {
+    drawPatternGlyphs(frame, x, y, s, std::max(1, scale), c);
+  };
+  auto centred = [&](int cx, int y, const std::string& s, int scale, SDL_Color c) {
+    text(cx - patternGlyphWidth(s.size(), std::max(1, scale)) / 2, y, s, scale, c);
+  };
+  const int margin = px(90);
+  const int span = std::max(1, W - 2 * margin);
+  // Title and rate.
+  text(margin, px(50), "A/V SYNC", px(6), grey);
+  char rate[32];
+  std::snprintf(rate, sizeof(rate), "%.2f FPS", fps);
+  const std::string rateText = rate;
+  text(W - margin - patternGlyphWidth(rateText.size(), std::max(1, px(6))), px(50), rateText, px(6), grey);
+  // Timecode and the frame count, on the card's own clock.
+  const long long hh = (second / 3600) % 24, mm = (second / 60) % 60, ss = second % 60;
+  char tc[32];
+  std::snprintf(tc, sizeof(tc), "%02lld:%02lld:%02lld:%02d", hh, mm, ss, frameInSecond);
+  centred(W / 2, px(150), tc, px(22), white);
+  char count[32];
+  std::snprintf(count, sizeof(count), "F %09lld", static_cast<long long>(std::floor(t * fps)));
+  centred(W / 2, px(290), count, px(8), grey);
+  // One cell per frame of the second: a photo of two screens shows their
+  // difference in frames. Every fifth cell taller, the first red.
+  {
+    const int y = px(400), cellH = px(44), tall = px(16);
+    for (int i = 0; i < perSecond; ++i) {
+      const int x0 = margin + span * i / perSecond, x1 = margin + span * (i + 1) / perSecond;
+      const int w = std::max(1, x1 - x0 - std::max(1, px(3)));
+      const bool fifth = i % 5 == 0;
+      SDL_Color c = i == frameInSecond ? white : dim;
+      if (i == 0 && i != frameInSecond) c = SDL_Color {120, 30, 30, 255};
+      rect(x0, fifth ? y - tall : y, w, fifth ? cellH + tall : cellH, c);
+    }
+  }
+  // The sweep: once across per second.
+  {
+    const int y = px(480), h = px(18);
+    rect(margin, y, span, h, dim);
+    const int x = margin + static_cast<int>(frac * span);
+    rect(x - px(6), y - px(8), std::max(2, px(12)), h + px(16), white);
+  }
+  // Channel ident: L, then R, lit while each plays its own tone.
+  {
+    const bool l = frac >= kAvSyncIdentL0 && frac < kAvSyncIdentL1;
+    const bool r = frac >= kAvSyncIdentR0 && frac < kAvSyncIdentR1;
+    const int boxW = px(220), boxH = px(120), y = px(560);
+    const int lx = W / 2 - px(40) - boxW, rx = W / 2 + px(40);
+    rect(lx, y, boxW, boxH, l ? white : dim);
+    rect(rx, y, boxW, boxH, r ? white : dim);
+    centred(lx + boxW / 2, y + (boxH - px(60)) / 2, "L", px(12), l ? black : grey);
+    centred(rx + boxW / 2, y + (boxH - px(60)) / 2, "R", px(12), r ? black : grey);
+    text(lx - px(360), y + px(42), "500 HZ", px(6), grey);
+    text(rx + boxW + px(40), y + px(42), "2000 HZ", px(6), grey);
+  }
+  // The tolerance scale, -200 to +200 ms: + is sound late. ITU-R BT.1359
+  // acceptability (-90/+185) and detectability (-45/+125), EBU R37 (-40/+60).
+  {
+    const int y = px(800), h = px(70);
+    auto at = [&](double ms) { return margin + static_cast<int>((ms + 200.0) / 400.0 * span); };
+    auto band = [&](double a, double b, SDL_Color c) { rect(at(a), y, std::max(1, at(b) - at(a)), h, c); };
+    rect(margin, y, span, h, SDL_Color {28, 28, 28, 255});
+    band(-90, 185, SDL_Color {92, 64, 0, 255});
+    band(-45, 125, SDL_Color {104, 104, 0, 255});
+    band(-40, 60, SDL_Color {0, 112, 40, 255});
+    for (int ms = -200; ms <= 200; ms += 20) {
+      const bool major = ms % 100 == 0;
+      rect(at(ms), y + h, std::max(1, px(3)), major ? px(26) : px(12), grey);
+      if (major) {
+        char label[16];
+        std::snprintf(label, sizeof(label), "%+d", ms);
+        centred(at(ms), y + h + px(36), ms == 0 ? std::string("0") : std::string(label), px(5), grey);
+      }
+    }
+    rect(at(0) - px(2), y - px(10), std::max(2, px(4)), h + px(20), white);
+    text(margin, y - px(56), "SOUND EARLY", px(5), grey);
+    const std::string late = "SOUND LATE";
+    text(margin + span - patternGlyphWidth(late.size(), std::max(1, px(5))), y - px(56), late, px(5), grey);
+    centred(W / 2, y + h + px(90), "EBU R37 / ITU-R BT.1359  MS", px(5), grey);
+  }
+}
+
 void MediaEngine::buildTestClock(DecodedFrame& frame, double t) {
   const int W = frame.width;
   const int H = frame.height;
@@ -19017,6 +19193,8 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
   } else if (basePatternType == "test-clock") {
     // Sync/latency card — always animated, no -motion variant.
     buildTestClock(frame, animTime);
+  } else if (basePatternType == "av-sync") {
+    buildAvSync(frame, animTime, patternFrameRate_.load(std::memory_order_relaxed));
   // Pocket scene variants: force a specific scene index (0=day, 1=sunset, 2=night, 3=storm)
   } else if (basePatternType == "pocket-day") {
     buildPocketTest(frame, animTime, 0);

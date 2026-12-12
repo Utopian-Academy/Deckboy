@@ -6287,3 +6287,13 @@ A cue plays on every output its playlist feeds; its OUTPUT section says PLAYLIST
 Layer styles frame a picture over another: border, rounded corners, shadow, glow, bevel. A picture-in-picture with no frame looks pasted on; a frame makes it look placed.	Gli stili di livello incorniciano un'immagine sopra un'altra: bordo, angoli arrotondati, ombra, bagliore, smusso. Un picture-in-picture senza cornice sembra incollato; una cornice lo fa sembrare collocato.
 Only Output 2 changes; Output 1 keeps the concert. Each output has a lane of its own, so a confidence monitor or a side screen can run its own cue without touching the main picture.	Cambia solo l'Uscita 2; l'Uscita 1 tiene il concerto. Ogni uscita ha una corsia sua, così un monitor di ritorno o uno schermo laterale può mandare il proprio cue senza toccare l'immagine principale.
 The Pro Player is a playback operator's desk: the running order on top, PREVIEW on the left, PROGRAM on the right. Broadcast desks have been laid out like this for decades, for a reason.	Il Lettore Pro è il banco di un operatore di riproduzione: l'ordine di messa in onda in alto, ANTEPRIMA a sinistra, PROGRAM a destra. I banchi di regia sono disposti così da decenni, per un motivo.
+A/V SYNC	SINCRONIA A/V
+{1}  in sync	{1}  in sincrono
+MEASURE AGAIN	RIMISURA
+{1}  sound late	{1}  suono in ritardo
+{1}  sound early	{1}  suono in anticipo
+A/V sync: measuring again	Sincronia A/V: nuova misurazione
+A/V Sync (flash, beep, channel ident)	Sincronia A/V (lampo, beep, ident canale)
+flash seen {1}, 1 kHz burst heard {2}	lampo visto {1}, burst a 1 kHz sentito {2}
+{1}: the focused playlist's picture and sound	{1}: immagine e suono della scaletta attiva
+SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: atteso niente, ON, OFF o RESET

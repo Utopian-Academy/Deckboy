@@ -6242,3 +6242,13 @@ A cue plays on every output its playlist feeds; its OUTPUT section says PLAYLIST
 Layer styles frame a picture over another: border, rounded corners, shadow, glow, bevel. A picture-in-picture with no frame looks pasted on; a frame makes it look placed.	ສະໄຕລ໌ LAYER ໃສ່ກອບໃຫ້ຮູບທີ່ຢູ່ເທິງອີກຮູບ: ຂອບ, ມຸມມົນ, ເງົາ, ແສງເຮືອງ, ຂອບນູນ. ຮູບຊ້ອນຮູບທີ່ບໍ່ມີກອບເບິ່ງຄືແປະໃສ່; ກອບເຮັດໃຫ້ມັນເບິ່ງຄືວາງໄວ້ຢ່າງຕັ້ງໃຈ.
 Only Output 2 changes; Output 1 keeps the concert. Each output has a lane of its own, so a confidence monitor or a side screen can run its own cue without touching the main picture.	ມີແຕ່ Output 2 ທີ່ປ່ຽນ; Output 1 ຍັງຄົງ ຄອນເສີດ. ແຕ່ລະ output ມີເລນຂອງມັນເອງ, ສະນັ້ນຈໍຕິດຕາມ ຫຼືໜ້າຈໍຂ້າງສາມາດແລ່ນ cue ຂອງມັນເອງໄດ້ໂດຍບໍ່ແຕະຕ້ອງຮູບຫຼັກ.
 The Pro Player is a playback operator's desk: the running order on top, PREVIEW on the left, PROGRAM on the right. Broadcast desks have been laid out like this for decades, for a reason.	ເຄື່ອງຫຼິ້ນ Pro ຄືໂຕະຂອງຜູ້ຄວບຄຸມການຫຼິ້ນ: ລຳດັບລາຍການຢູ່ເທິງ, ສະແດງຕົວຢ່າງຢູ່ຊ້າຍ, PROGRAM ຢູ່ຂວາ. ໂຕະອອກອາກາດຖືກຈັດແບບນີ້ມາຫຼາຍທົດສະວັດແລ້ວ, ມີເຫດຜົນ.
+A/V SYNC	ຊິງ A/V
+{1}  in sync	{1}  ກົງກັນ
+MEASURE AGAIN	ວັດອີກຄັ້ງ
+{1}  sound late	{1}  ສຽງຊ້າ
+{1}  sound early	{1}  ສຽງໄວ
+A/V sync: measuring again	ຊິງ A/V: ກຳລັງວັດໃໝ່
+A/V Sync (flash, beep, channel ident)	ຊິງ A/V (ແຟລຊ, ບີບ, ລະບຸຊ່ອງ)
+flash seen {1}, 1 kHz burst heard {2}	ເຫັນແຟລຊ {1}, ໄດ້ຍິນສຽງ 1 kHz {2}
+{1}: the focused playlist's picture and sound	{1}: ຮູບ ແລະ ສຽງຂອງ playlist ທີ່ໂຟກັສ
+SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: ຕ້ອງໃສ່ ບໍ່ມີຫຍັງ, ON, OFF ຫຼື RESET

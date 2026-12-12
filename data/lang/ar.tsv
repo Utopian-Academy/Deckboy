@@ -6348,3 +6348,13 @@ A cue plays on every output its playlist feeds; its OUTPUT section says PLAYLIST
 Layer styles frame a picture over another: border, rounded corners, shadow, glow, bevel. A picture-in-picture with no frame looks pasted on; a frame makes it look placed.	أنماط الطبقة تؤطّر صورة فوق أخرى: حدود، زوايا مستديرة، ظل، توهج، نتوء. صورة داخل صورة بلا إطار تبدو ملصقة؛ والإطار يجعلها تبدو موضوعة في مكانها.
 Only Output 2 changes; Output 1 keeps the concert. Each output has a lane of its own, so a confidence monitor or a side screen can run its own cue without touching the main picture.	يتغير الخرج 2 فقط؛ ويحتفظ الخرج 1 بالحفل الموسيقي. لكل خرج مساره الخاص، فيمكن لشاشة المراقبة أو الشاشة الجانبية تشغيل إشارتها دون المساس بالصورة الرئيسية.
 The Pro Player is a playback operator's desk: the running order on top, PREVIEW on the left, PROGRAM on the right. Broadcast desks have been laid out like this for decades, for a reason.	المشغّل الاحترافي طاولة مشغّل التشغيل: ترتيب الفقرات في الأعلى، معاينة على اليسار، PROGRAM على اليمين. صُممت طاولات البث هكذا منذ عقود، لسبب وجيه.
+A/V SYNC	مزامنة A/V
+{1}  in sync	{1}  متزامن
+MEASURE AGAIN	قِس مجددًا
+{1}  sound late	{1}  الصوت متأخر
+{1}  sound early	{1}  الصوت مبكر
+A/V sync: measuring again	مزامنة A/V: جارٍ القياس مجددًا
+A/V Sync (flash, beep, channel ident)	مزامنة A/V (وميض، صفير، تعريف القناة)
+flash seen {1}, 1 kHz burst heard {2}	رُصد الوميض {1}، وسُمعت نبضة 1 kHz {2}
+{1}: the focused playlist's picture and sound	{1}: صورة وصوت قائمة التشغيل المحددة
+SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: المتوقع لا شيء أو ON أو OFF أو RESET

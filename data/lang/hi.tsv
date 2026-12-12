@@ -6339,3 +6339,13 @@ A cue plays on every output its playlist feeds; its OUTPUT section says PLAYLIST
 Layer styles frame a picture over another: border, rounded corners, shadow, glow, bevel. A picture-in-picture with no frame looks pasted on; a frame makes it look placed.	लेयर स्टाइल एक चित्र को दूसरे के ऊपर फ़्रेम करती हैं: बॉर्डर, गोल कोने, परछाई, ग्लो, बेवल। बिना फ़्रेम का पिक्चर-इन-पिक्चर चिपकाया हुआ लगता है; फ़्रेम उसे जमाया हुआ दिखाता है।
 Only Output 2 changes; Output 1 keeps the concert. Each output has a lane of its own, so a confidence monitor or a side screen can run its own cue without touching the main picture.	केवल आउटपुट 2 बदलता है; आउटपुट 1 पर कॉन्सर्ट बना रहता है। हर आउटपुट की अपनी लेन है, इसलिए कॉन्फ़िडेंस मॉनिटर या साइड स्क्रीन मुख्य चित्र को छुए बिना अपना क्यू चला सकती है।
 The Pro Player is a playback operator's desk: the running order on top, PREVIEW on the left, PROGRAM on the right. Broadcast desks have been laid out like this for decades, for a reason.	प्रो प्लेयर प्लेबैक ऑपरेटर का डेस्क है: ऊपर चल रहा क्रम, बाएँ प्रीव्यू, दाएँ PROGRAM। ब्रॉडकास्ट डेस्क दशकों से इसी तरह सजाए जाते हैं, और इसकी वजह है।
+A/V SYNC	A/V सिंक
+{1}  in sync	{1}  सिंक में
+MEASURE AGAIN	फिर मापें
+{1}  sound late	{1}  ध्वनि देर से
+{1}  sound early	{1}  ध्वनि पहले
+A/V sync: measuring again	A/V सिंक: फिर से माप रहा है
+A/V Sync (flash, beep, channel ident)	A/V सिंक (फ़्लैश, बीप, चैनल पहचान)
+flash seen {1}, 1 kHz burst heard {2}	फ़्लैश दिखा {1}, 1 kHz बर्स्ट सुना {2}
+{1}: the focused playlist's picture and sound	{1}: फ़ोकस वाली प्लेलिस्ट का चित्र और ध्वनि
+SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: अपेक्षित कुछ नहीं, ON, OFF या RESET

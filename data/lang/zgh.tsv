@@ -6271,3 +6271,13 @@ A cue plays on every output its playlist feeds; its OUTPUT section says PLAYLIST
 Layer styles frame a picture over another: border, rounded corners, shadow, glow, bevel. A picture-in-picture with no frame looks pasted on; a frame makes it look placed.	ⵉⵙⵍⵓⴱⵏ ⵏ ⵜⵙⵙⵉ ⵜⵜⵙⵏⵓⵍⴼⵓⵏ ⴰⵎⵉⵔ ⵉ ⵜⵡⵍⴰⴼⵜ ⴼ ⵜⵢⵢⴰⴹ: ⴰⵎⵉⵔ, ⵜⵉⵖⵎⵔⵉⵏ ⵉⵎⴷⵡⵡⵕⵏ, ⴰⵎⴰⵍⵓ, ⴰⵙⴼⴰⵡ, ⴰⵎⵉⵔ ⴰⵎⵖⵍⵓⴹ. ⵜⴰⵡⵍⴰⴼⵜ ⴳ ⵜⵡⵍⴰⴼⵜ ⴱⵍⴰ ⴰⵎⵉⵔ ⵜⵜⴱⴰⵢⴰⵏ ⵣⵓⵏⴷ ⵜⵜⵓⵣⴷⴰⵢ; ⴰⵎⵉⵔ ⵉⵙⵙⴱⴰⵢⴰⵏ ⵉⵙ ⵜⵜⵓⴳⴰ ⴳ ⵓⵏⵙⴰ ⵏⵏⵙ.
 Only Output 2 changes; Output 1 keeps the concert. Each output has a lane of its own, so a confidence monitor or a side screen can run its own cue without touching the main picture.	ⵖⴰⵙ ⵜⵓⴼⴼⵖⴰ 2 ⴰⴷ ⵉⵜⵜⵓⵙⵏⴼⵍⵏ; ⵜⵓⴼⴼⵖⴰ 1 ⵜⵃⴹⴰ ⴰⵎⵓⴳⴳⴰⵔ ⵏ ⵓⵥⴰⵡⴰⵏ. ⴽⵓ ⵜⵓⴼⴼⵖⴰ ⵖⵓⵔⵙ ⴰⴱⵔⵉⴷ ⵏⵏⵙ, ⵉⵎⵎⴰ ⵢⴰⵏ ⵓⵎⵙⵎⵏ ⵏⵖ ⵢⴰⵏ ⵓⴳⴷⵉⵍ ⵏ ⵜⵙⴳⴰ ⵉⵣⵎⵔ ⴰⴷ ⵢⵙⵙⵖⵓⵔ ⵜⴰⵎⴰⵜⴰⵔⵜ ⵏⵏⵙ ⴱⵍⴰ ⵎⴰ ⵢⵓⴷⵙ ⵜⴰⵡⵍⴰⴼⵜ ⵜⴰⵎⴰⵇⵔⴰⵏⵜ.
 The Pro Player is a playback operator's desk: the running order on top, PREVIEW on the left, PROGRAM on the right. Broadcast desks have been laid out like this for decades, for a reason.	ⴰⵎⵙⵙⵓⵔⴰⵔ ⴰⵎⵙⵏⴰⵢ ⴷ ⵜⴰⴼⵉⵍⵓⵜ ⵏ ⵓⵎⵏⴱⴱⴰⴹ ⵏ ⵜⵖⵓⵔⵉ: ⴰⵏⵎⵓⵍ ⵏ ⵓⵙⵙⴽⴰⵏ ⴷⵉⴳ ⵓⴼⵍⵍⴰ, ⵜⴰⵎⵥⵕⵉⵜ ⵜⴰⵣⵡⴰⵔⵓⵜ ⵙ ⵥⵥⵍⵎⴹ, PROGRAM ⵙ ⵢⴼⴼⴰⵙⵙ. ⵜⵉⴼⵉⵍⵓⵜⵉⵏ ⵏ ⵓⵙⵙⵉⵡⴹ ⵜⵜⵓⵙⵏⴰⵍⵏⵜ ⴰⵎⵎ ⵓⵢⴰ ⵙⴳ ⵜⵎⵔⴰⵡⵉⵏ ⵏ ⵉⵙⴳⴳⵯⴰⵙⵏ, ⵖⵓⵔⵙⵏⵜ ⵜⴰⵎⵏⵜⵉⵍⵜ.
+A/V SYNC	ⴰⵎⵙⴰⵙⴰ A/V
+{1}  in sync	{1}  ⵎⵙⴰⵙⴰⵏ
+MEASURE AGAIN	ⵙⵙⵏⵇⴷ ⴷⴰⵖ
+{1}  sound late	{1}  ⵉⵎⵙⵍⵉ ⵉⵄⵟⵟⵍ
+{1}  sound early	{1}  ⵉⵎⵙⵍⵉ ⵉⵣⵡⴰⵔ
+A/V sync: measuring again	ⴰⵎⵙⴰⵙⴰ A/V: ⴰⵔ ⵉⵜⵜⵙⵙⵏⵇⴰⴷ ⴷⴰⵖ
+A/V Sync (flash, beep, channel ident)	ⴰⵎⵙⴰⵙⴰ A/V (ⴰⴱⵔⵔⴰⵇ, ⵜⴰⵙⵓⵖⵉ, ⴰⵙⴽⵏ ⵏ ⵓⴱⴰⴷⵓ)
+flash seen {1}, 1 kHz burst heard {2}	ⴰⴱⵔⵔⴰⵇ ⵉⵜⵜⵡⴰⵥⵕⴰ {1}, ⵜⴰⵙⵓⵖⵉ ⵏ 1 kHz ⵜⵜⵓⵙⵍⴰ {2}
+{1}: the focused playlist's picture and sound	{1}: ⵜⴰⵡⵍⴰⴼⵜ ⴷ ⵉⵎⵙⵍⵉ ⵏ ⵜⴱⴷⴰⵔⵜ ⵜⵓⵔⵎⵉⴷⵜ
+SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: ⵉⵜⵜⵓⵔⵊⴰ ⵡⴰⵍⵓ, ON, OFF ⵏⵖ RESET

@@ -6331,3 +6331,13 @@ A cue plays on every output its playlist feeds; its OUTPUT section says PLAYLIST
 Layer styles frame a picture over another: border, rounded corners, shadow, glow, bevel. A picture-in-picture with no frame looks pasted on; a frame makes it look placed.	图层样式为叠在另一画面上的画面加框：边框、圆角、影子、外发光、斜面。没有边框的画中画像是贴上去的；有了边框，它看起来就像是放进去的。
 Only Output 2 changes; Output 1 keeps the concert. Each output has a lane of its own, so a confidence monitor or a side screen can run its own cue without touching the main picture.	只有输出 2 改变；输出 1 继续播放音乐会。每个输出都有自己的通道，因此返送监视器或侧屏可以运行自己的提示，而不影响主画面。
 The Pro Player is a playback operator's desk: the running order on top, PREVIEW on the left, PROGRAM on the right. Broadcast desks have been laid out like this for decades, for a reason.	专业播放器就是播放操作员的控台：节目单在上，预览在左，PROGRAM 在右。几十年来播出控台一直这样布局，自有道理。
+A/V SYNC	音画同步
+{1}  in sync	{1}  同步
+MEASURE AGAIN	重新测量
+{1}  sound late	{1}  声音滞后
+{1}  sound early	{1}  声音超前
+A/V sync: measuring again	音画同步：正在重新测量
+A/V Sync (flash, beep, channel ident)	音画同步（闪光、哔声、声道标识）
+flash seen {1}, 1 kHz burst heard {2}	看到闪光 {1}，听到 1 kHz 短音 {2}
+{1}: the focused playlist's picture and sound	{1}：当前聚焦播放列表的画面和声音
+SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC：应为无、ON、OFF 或 RESET

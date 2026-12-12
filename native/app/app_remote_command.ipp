@@ -7597,7 +7597,7 @@
           if (value == scopePanelName(panel)) { setScopeBig(panel); return; }
         }
         failRemoteCommand("SCOPES BIG: expected waveform, parade, vector, diamond, histogram, falsecolour, "
-                          "sound or off");
+                          "sound, avsync or off");
         return;
       }
       if (sub == "STATS") {
@@ -7631,6 +7631,20 @@
           return;
         }
         remoteCommandDetail_ = soundScopeReadings();
+        return;
+      }
+      // SCOPES AVSYNC [ON | OFF | RESET]: the A/V sync analyser's reading; ON
+      // keeps it measuring with the screen shut, RESET starts again.
+      if (sub == "AVSYNC") {
+        const std::string value = parts.size() > 2 ? toUpper(parts[2]) : std::string();
+        if (value == "ON") { avSyncArmed_ = true; return; }
+        if (value == "OFF") { avSyncArmed_ = false; return; }
+        if (value == "RESET") { resetAvSync(); return; }
+        if (!value.empty()) {
+          failRemoteCommand("SCOPES AVSYNC: expected nothing, ON, OFF or RESET");
+          return;
+        }
+        remoteCommandDetail_ = avSyncReadings();
         return;
       }
       if (sub == "SOURCE") {

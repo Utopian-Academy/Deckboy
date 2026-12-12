@@ -6314,3 +6314,13 @@ A cue plays on every output its playlist feeds; its OUTPUT section says PLAYLIST
 Layer styles frame a picture over another: border, rounded corners, shadow, glow, bevel. A picture-in-picture with no frame looks pasted on; a frame makes it look placed.	Kiểu của layer đóng khung một hình đặt trên hình khác: viền, góc bo tròn, bóng, phát sáng, vát cạnh. Picture-in-picture không khung trông như dán vào; có khung thì trông như được đặt vào.
 Only Output 2 changes; Output 1 keeps the concert. Each output has a lane of its own, so a confidence monitor or a side screen can run its own cue without touching the main picture.	Chỉ Output 2 thay đổi; Output 1 vẫn giữ buổi hòa nhạc. Mỗi output có làn riêng, nên một màn hình giám sát hay màn hình phụ có thể chạy cue riêng mà không đụng tới hình chính.
 The Pro Player is a playback operator's desk: the running order on top, PREVIEW on the left, PROGRAM on the right. Broadcast desks have been laid out like this for decades, for a reason.	Trình phát Pro là bàn của người vận hành phát: thứ tự chương trình ở trên, XEM TRƯỚC bên trái, PROGRAM bên phải. Bàn broadcast được bố trí như vậy hàng chục năm nay, có lý do cả.
+A/V SYNC	ĐỒNG BỘ A/V
+{1}  in sync	{1}  đồng bộ
+MEASURE AGAIN	ĐO LẠI
+{1}  sound late	{1}  âm thanh trễ
+{1}  sound early	{1}  âm thanh sớm
+A/V sync: measuring again	Đồng bộ A/V: đang đo lại
+A/V Sync (flash, beep, channel ident)	Đồng bộ A/V (chớp sáng, tiếng bíp, nhận dạng kênh)
+flash seen {1}, 1 kHz burst heard {2}	thấy chớp sáng {1}, nghe xung 1 kHz {2}
+{1}: the focused playlist's picture and sound	{1}: hình ảnh và âm thanh của playlist đang chọn
+SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: cần không gì, ON, OFF hoặc RESET

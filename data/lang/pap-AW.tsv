@@ -6295,3 +6295,13 @@ A cue plays on every output its playlist feeds; its OUTPUT section says PLAYLIST
 Layer styles frame a picture over another: border, rounded corners, shadow, glow, bevel. A picture-in-picture with no frame looks pasted on; a frame makes it look placed.	Stilonan di layer ta encuadra un portret riba otro: borde, skinanan rondo, sombra, resplandor, bisel. Un portret den portret sin marco ta parce pega; un marco ta haci'e parce pone na su lugar.
 Only Output 2 changes; Output 1 keeps the concert. Each output has a lane of its own, so a confidence monitor or a side screen can run its own cue without touching the main picture.	Solamente Output 2 ta cambia; Output 1 ta tene e concierto. Cada output tin su propio carril, pa un monitor di confiansa of un pantaya na banda por toca su propio cue sin toca e portret principal.
 The Pro Player is a playback operator's desk: the running order on top, PREVIEW on the left, PROGRAM on the right. Broadcast desks have been laid out like this for decades, for a reason.	E Tocado Pro ta e mesa di un operado di tocamento: e orden di programa ariba, VISTA PREVIO na banda robes, PROGRAM na banda drechi. Mesanan di broadcast ta organisa asina ya pa decadanan, cu motibo.
+A/V SYNC	SINC. A/V
+{1}  in sync	{1}  sincronisá
+MEASURE AGAIN	MIDI DI NOBO
+{1}  sound late	{1}  zonido laat
+{1}  sound early	{1}  zonido tempran
+A/V sync: measuring again	Sincronisacion A/V: ta midi atrobe
+A/V Sync (flash, beep, channel ident)	Sincronisacion A/V (flash, biip, identificacion di canal)
+flash seen {1}, 1 kHz burst heard {2}	flash mirá {1}, puls di 1 kHz tendé {2}
+{1}: the focused playlist's picture and sound	{1}: portret y zonido di e playlist cu foco
+SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: ta spera nada, ON, OFF o RESET

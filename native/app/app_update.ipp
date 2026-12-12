@@ -478,6 +478,7 @@
   }
 
   void update() {
+    serviceAvSync();   // the A/V SYNC analyser (app_scopes.ipp): cheap when nobody is looking
     // The lava lamp draws in the desk theme's own inks.
     {
       const auto packed = [](SDL_Color c) {
@@ -1218,6 +1219,7 @@
       // Animate pattern cues: rebuild frame every tick using wall-clock time.
       const Cue* activeCue = activeCuePtr(deckIndex);
       animateGeneratedPicture(deckIndex, *engine, activeCue, now, activeCue ? activeCue->id : std::string());
+      noteAvSyncFrame(deckIndex);   // the A/V SYNC analyser: the moment this playlist's frame goes up (made, or decoded)
       syncPipOverlayRuntimesForDeck(deckIndex, now);
       if (engine->reachedEnd()) {
         Deck& deck = project_.decks[deckIndex];

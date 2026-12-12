@@ -6336,3 +6336,13 @@ A cue plays on every output its playlist feeds; its OUTPUT section says PLAYLIST
 Layer styles frame a picture over another: border, rounded corners, shadow, glow, bevel. A picture-in-picture with no frame looks pasted on; a frame makes it look placed.	레이어 스타일은 다른 영상 위의 영상에 틀을 씌워: 테두리, 둥근 모서리, 그림자, 글로우, 베벨. 틀 없는 PIP는 붙여 넣은 듯 보이고, 틀이 있으면 제자리에 놓인 듯 보여.
 Only Output 2 changes; Output 1 keeps the concert. Each output has a lane of its own, so a confidence monitor or a side screen can run its own cue without touching the main picture.	출력 2만 바뀌고 출력 1은 콘서트를 유지해. 출력마다 자기 레인이 있어서, 컨피던스 모니터나 사이드 스크린이 메인 영상을 건드리지 않고 자기 큐를 돌릴 수 있어.
 The Pro Player is a playback operator's desk: the running order on top, PREVIEW on the left, PROGRAM on the right. Broadcast desks have been laid out like this for decades, for a reason.	프로 플레이어는 재생 오퍼레이터의 데스크야: 위에는 진행 순서, 왼쪽은 미리보기, 오른쪽은 PROGRAM. 방송 데스크가 수십 년째 이렇게 배치된 데는 이유가 있어.
+A/V SYNC	A/V 동기
+{1}  in sync	{1}  동기 맞음
+MEASURE AGAIN	다시 측정
+{1}  sound late	{1}  사운드 늦음
+{1}  sound early	{1}  사운드 빠름
+A/V sync: measuring again	A/V 동기: 다시 측정 중
+A/V Sync (flash, beep, channel ident)	A/V 동기 (플래시, 비프, 채널 식별)
+flash seen {1}, 1 kHz burst heard {2}	플래시 보임 {1}, 1 kHz 버스트 들림 {2}
+{1}: the focused playlist's picture and sound	{1}: 포커스된 재생 목록의 영상과 사운드
+SCOPES AVSYNC: expected nothing, ON, OFF or RESET	SCOPES AVSYNC: 없음, ON, OFF 또는 RESET 필요
