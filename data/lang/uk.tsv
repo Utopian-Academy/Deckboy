@@ -6382,4 +6382,4 @@ NO SCREEN (feeds only)	БЕЗ ЕКРАНА (лише потоки)
 ITS OWN SIZE (no screen to follow)	ВЛАСНИЙ РОЗМІР (немає екрана, за яким слідувати)
 DISPLAY: no screen could not be set	DISPLAY: не вдалося задати режим без екрана
 {1}: no screen -- feeds only, at {2}	{1}: без екрана -- лише потоки, при {2}
-' is not WIDTHxHEIGHT, a rate or AUTO	' — не ШИРИНАxВИСОТА, не частота і не АВТО
+' is not WIDTHxHEIGHT, a rate or AUTO	' — не ШИРИНА x ВИСОТА, не частота і не АВТО

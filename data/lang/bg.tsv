@@ -6378,4 +6378,4 @@ NO SCREEN (feeds only)	БЕЗ ЕКРАН (само потоци)
 ITS OWN SIZE (no screen to follow)	СОБСТВЕН РАЗМЕР (няма екран за следване)
 DISPLAY: no screen could not be set	DISPLAY: режимът без екран не може да се зададе
 {1}: no screen -- feeds only, at {2}	{1}: без екран -- само потоци, при {2}
-' is not WIDTHxHEIGHT, a rate or AUTO	' не е ШИРИНАxВИСОЧИНА, честота или АВТО
+' is not WIDTHxHEIGHT, a rate or AUTO	' не е ШИРИНА x ВИСОЧИНА, честота или АВТО

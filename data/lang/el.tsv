@@ -6370,4 +6370,4 @@ NO SCREEN (feeds only)	ΧΩΡΙΣ ΟΘΟΝΗ (μόνο ροές)
 ITS OWN SIZE (no screen to follow)	ΔΙΚΟ ΜΕΓΕΘΟΣ (καμία οθόνη για ακολούθηση)
 DISPLAY: no screen could not be set	DISPLAY: αδυναμία ορισμού λειτουργίας χωρίς οθόνη
 {1}: no screen -- feeds only, at {2}	{1}: χωρίς οθόνη -- μόνο ροές, στα {2}
-' is not WIDTHxHEIGHT, a rate or AUTO	' δεν είναι ΠΛΑΤΟΣxΥΨΟΣ, ρυθμός ή ΑΥΤΟΜΑΤΟ
+' is not WIDTHxHEIGHT, a rate or AUTO	' δεν είναι ΠΛΑΤΟΣ x ΥΨΟΣ, ρυθμός ή ΑΥΤΟΜΑΤΟ
