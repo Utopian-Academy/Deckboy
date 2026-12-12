@@ -35,9 +35,14 @@ Free and open source, for Windows, macOS and Linux.
 **If Deckboy is useful to you, ⭐ star this repository** (top right): it is how the next
 operator finds it, and how you find it again.
 
-### What's new in 0.99.432
+### What's new in 0.99.433
 
-[Release notes and downloads](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.432)
+[Release notes and downloads](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.433)
+
+0.99.433 fixes two places where a moving picture stopped. A pattern on one output's own cue, or in a
+group, stood still after its dissolve. A cue with effects (Super Ripple, Melt) or a moving pattern
+stopped during the transition out of it. Now both keep moving. It carries everything new in
+[0.99.432](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.432):
 
 0.99.432 adds group cues, one output per cue and the Pro Player layout. New controls help you run
 the show, check its health and give the crew the information they need.

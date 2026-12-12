@@ -1218,9 +1218,11 @@ auto-advancing into the next cue.
 incoming cue blends over the outgoing one's moving picture, in every style, and
 the outgoing sound fades out over the same time. A cue that has already reached
 its end, or is paused, holds its last picture for the blend instead -- that is
-the cue as it was left. The outgoing cue plays on for video and audio files
-without a grade or picture effects, on ASIO as on any other device; anything
-else holds its last picture as before. Recordings and streams take the incoming
+the cue as it was left. The outgoing cue plays on for video, audio and image
+files, with its grade and its effects still running (Super Ripple keeps
+rippling, Melt keeps dripping), and for a moving pattern, a video synth or a
+timer, on ASIO as on any other device. A live input (a camera, a capture, NDI,
+a stream or a browser) holds its last picture. Recordings and streams take the incoming
 cue's sound from the moment of the take; the room hears the outgoing one fade.
 The playlist fader, volume fades, and monitor/room mutes apply to both the
 incoming and outgoing cues throughout the transition, including on ASIO.

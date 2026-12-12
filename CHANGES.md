@@ -1,6 +1,6 @@
 # CHANGES - Incremental Updates (March-October 2026)
 
-## Unreleased
+## 2026-12-12 - v0.99.433 (patterns in groups and on one output keep moving; the outgoing cue keeps playing with its effects)
 
 ### Desk
 - Fixed: a moving pattern, timer, video synth or tone on one output's own cue, or in a group (MULTI-OUT, LAYERS, MOSAIC, TIMELINE), stopped moving when its transition ended, and the output showed a still picture until the next take. Only the playlist's own cue was animated each frame. Video cues were not affected. (0.99.432)
