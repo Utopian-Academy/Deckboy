@@ -583,7 +583,8 @@
                // one, so a whole hour of drift telemetry came back without it.
                << " av_err_ms=" << std::lround(engine->avSyncErrorSeconds() * 10000.0) / 10.0
                << " clock_trim_ppm=" << std::lround((engine->clockTrimRatio() - 1.0) * 1e7) / 10.0
-               << " av_steps=" << engine->avStepCount();
+               << " av_steps=" << engine->avStepCount()
+               << " av_last_step_ms=" << std::lround(engine->avLastStepMs() * 10.0) / 10.0;
       }
       output << '\n';
     }
@@ -797,7 +798,8 @@
              // error and the clock trim correcting it (ppm, + = running fast).
              << " av_err_ms=" << std::lround(engine->avSyncErrorSeconds() * 10000.0) / 10.0
              << " clock_trim_ppm=" << std::lround((engine->clockTrimRatio() - 1.0) * 1e7) / 10.0
-             << " av_steps=" << engine->avStepCount();
+             << " av_steps=" << engine->avStepCount()
+             << " av_last_step_ms=" << std::lround(engine->avLastStepMs() * 10.0) / 10.0;
     }
     output << '\n';
     return output.str();

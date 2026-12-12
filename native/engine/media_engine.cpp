@@ -1604,7 +1604,12 @@ void MediaEngine::update() {
       const auto tick = std::chrono::steady_clock::now();
       if (clockAdvancing && audioClock >= 0.0 && !nearEnd) {
         if (std::abs(drift) > 0.15 || steppedOff) {
-          if (steppedOff && std::abs(drift) <= 0.15) ++avStepCount_;
+          if (steppedOff && std::abs(drift) <= 0.15) {
+            ++avStepCount_;
+            avLastStepMs_ = clockDriftFast_ * 1000.0;
+            std::cerr << "av step " << avStepCount_ << ": picture " << std::lround(clockDriftFast_ * 1000.0)
+                      << " ms off the sound (raw " << std::lround(drift * 1000.0) << "), realigned" << std::endl;
+          }
           clockDriftOverSign_ = 0;
           clockDriftOverSinceMs_ = 0;
           clockDriftFastPrimed_ = false;

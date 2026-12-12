@@ -818,6 +818,10 @@ class MediaEngine {
   // Times the picture was re-anchored to the sound after a step (a pause in
   // the sound) since this engine started: 0 in steady playback.
   std::uint64_t avStepCount() const { return avStepCount_; }
+  // How far off the picture was (smoothed, ms) when the last step fired: a
+  // real pause steps by about its own length; a misreading would sit just
+  // over the 30 ms line.
+  double avLastStepMs() const { return avLastStepMs_; }
   bool reachedEnd();                      // true once playback reached the end
   // The cue is in a SEQUENCE group: a hold at its end still signals the end,
   // so the group goes on to its next cue. Cleared by every loadCue.
@@ -1977,6 +1981,7 @@ class MediaEngine {
   // the same side all along (0 = it is not); see the step in update().
   Uint64 clockDriftOverSinceMs_ = 0;
   std::uint64_t avStepCount_ = 0;
+  double avLastStepMs_ = 0.0;
   double clockDriftFast_ = 0.0;   // the error smoothed over 0.1 s, for the step
   bool clockDriftFastPrimed_ = false;
   std::chrono::steady_clock::time_point clockDriftFastTick_{};

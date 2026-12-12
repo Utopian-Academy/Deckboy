@@ -9,12 +9,16 @@ GitHub's busy runners read +62 mid-clip in check_av_sync. A step is now put
 right at once.
 
 On a clip whose beep is on its flash:
-  - steady playback: no storm of realignments (at most 3 in 10 s). A
-    detector misreading noise would realign again and again, which shows as
-    stutter. A machine that really pauses realigns once per pause, and a
-    busy one does pause: a Windows CI runner realigned twice in ten "steady"
-    seconds, 30 busy cores here twice. On a quiet machine it is 0 (every
-    unloaded run here, and 60 s on a real sound card, 2026-12-12) -- that is
+  - steady playback: lip sync stays bounded -- the engine's own error,
+    sampled five times a second for ten seconds, never past 50 ms -- and no
+    storm (more than one realignment a second would be the detector
+    oscillating). A loaded machine does realign: its picture and sound
+    clocks drift apart faster than the 0.5% steering can follow, the error
+    really builds past 30 ms, and the step takes it back (30 busy cores here:
+    one every 6-7 s, each at -33..-40 ms, the log's "av step" lines; a
+    Windows CI runner: four in ten seconds). Without the step the same
+    machine drifted to 150 ms before snapping. On a quiet machine it is 0
+    (every unloaded run here, 40 s; 60 s on a real sound card, 2026-12-12) --
     proven there, not on CI;
   - the whole desk frozen for 70 ms (ntdll on Windows, SIGSTOP elsewhere):
     a realignment, and one second later the engine's own error
@@ -105,11 +109,17 @@ def main():
 
         time.sleep(4.0)   # past the take's own settling
         _, settled = engine()
-        time.sleep(10.0)
+        worst = 0.0
+        end = time.time() + 10.0
+        while time.time() < end:
+            err, _ = engine()
+            worst = max(worst, abs(err))
+            time.sleep(0.2)
         err, steps = engine()
-        check(settled >= 0 and steps - settled <= 3,
-              "steady playback: no storm of realignments", "av_steps %d -> %d in 10 s" % (settled, steps))
-        check(abs(err) <= 30, "steady playback: the engine's error under the 30 ms line", "%+.1f ms" % err)
+        check(settled >= 0 and worst <= 50, "steady playback: lip sync bounded (the engine's error)",
+              "worst %.1f ms over 10 s, av_steps %d -> %d" % (worst, settled, steps))
+        check(steps - settled <= 10, "steady playback: no storm of realignments",
+              "%d in 10 s" % (steps - settled))
         median, count = analyser()
         check(count >= 5 and -40 <= median <= 60, "steady playback: the analyser within EBU R37", "%+.1f ms" % median)
 
@@ -119,8 +129,12 @@ def main():
         err, after = engine()
         check(after >= steps + 1, "a 70 ms freeze: realigned", "av_steps %d -> %d" % (steps, after))
         check(abs(err) <= 30, "one second after, the engine's error under the 30 ms line", "%+.1f ms" % err)
-        time.sleep(3.5)
+        # Three readings (one a second; a starved machine gives fewer, so up to 8 s).
+        end = time.time() + 8.0
         median, count = analyser()
+        while count < 3 and time.time() < end:
+            time.sleep(0.5)
+            median, count = analyser()
         check(count >= 3 and -40 <= median <= 60, "the readings after, within EBU R37",
               "%+.1f ms over %d" % (median, count))
     print("\nav step: %s" % ("all cases pass" if not failures else "%d FAILED" % failures))
