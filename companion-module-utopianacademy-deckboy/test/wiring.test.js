@@ -721,3 +721,22 @@ test('the 0.99.428 actions send the commands the app documents', async () => {
 		'VIDEO BLEND ROW 1 3 200',
 	])
 })
+
+test('A/V Sync actions send what Deckboy 0.99.434 answers', async () => {
+	const inst = stubInstance()
+	const acts = buildActions(inst)
+	await acts.avsync_card.callback({ options: {} })
+	await acts.avsync_screen.callback({ options: { state: 'show' } })
+	await acts.avsync_screen.callback({ options: { state: 'hide' } })
+	await acts.avsync_measure.callback({ options: { mode: 'reset' } })
+	await acts.avsync_measure.callback({ options: { mode: 'on' } })
+	assert.deepEqual(inst.sent, [
+		'PATTERN ADD av-sync',
+		'SCOPES SCOPES',
+		'SCOPES BIG avsync',
+		'SCOPES BIG off',
+		'SCOPES PROGRAM',
+		'SCOPES AVSYNC RESET',
+		'SCOPES AVSYNC ON',
+	])
+})

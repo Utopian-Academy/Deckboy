@@ -1950,6 +1950,56 @@ export function buildActions(self) {
 			],
 			callback: async ({ options }) => send(`INFO ${choice(options.state, 'toggle')}`),
 		},
+		avsync_card: {
+			name: 'A/V Sync: add the test card',
+			description: 'Adds an A/V Sync cue: one white frame a second with a 1 kHz burst, then an L and an R ident tone.',
+			options: [],
+			callback: async () => send('PATTERN ADD av-sync'),
+		},
+		avsync_screen: {
+			name: 'A/V Sync: show or hide the analyser',
+			description: 'The A/V SYNC screen on the desk\'s monitor: how far the focused playlist\'s sound is from its picture.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Analyser',
+					id: 'state',
+					default: 'show',
+					choices: [
+						{ id: 'show', label: 'Show' },
+						{ id: 'hide', label: 'Hide' },
+					],
+				},
+			],
+			callback: async ({ options }) => {
+				if (choice(options.state, 'show') === 'HIDE') {
+					send('SCOPES BIG off')
+					send('SCOPES PROGRAM')
+				} else {
+					send('SCOPES SCOPES')
+					send('SCOPES BIG avsync')
+				}
+			},
+		},
+		avsync_measure: {
+			name: 'A/V Sync: measure again, or measure with the screen shut',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Do',
+					id: 'mode',
+					default: 'reset',
+					choices: [
+						{ id: 'reset', label: 'Measure again' },
+						{ id: 'on', label: 'Keep measuring with the screen shut' },
+						{ id: 'off', label: 'Stop measuring' },
+					],
+				},
+			],
+			callback: async ({ options }) => send(`SCOPES AVSYNC ${choice(options.mode, 'reset')}`),
+		},
 		output_flip: {
 			name: 'Output mirror',
 			description: 'Mirrors the focused output (rear projection, a mirror in the path).',
