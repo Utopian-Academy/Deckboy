@@ -1574,10 +1574,10 @@ void MediaEngine::update() {
       // A STEP IS PUT RIGHT AT ONCE. Steering at 0.5% is for clocks that
       // drift; a pause in the sound (the machine busy for 70 ms, a device
       // glitch) is a step. The picture runs on through it while the sound
-      // does not, and steering took 10-12 s to take 60 ms out: lip sync past
-      // EBU R37's +40 ms for that long (measured: a 70 ms freeze of the desk
-      // read +52..+59 ms for 7 s; GitHub's Windows runner read +62 ms mid-clip
-      // in check_av_sync). The error smoothed over a tenth of a second (the
+      // does not, and steering took 10-12 s to take 60 ms out: the sound
+      // 50-60 ms late for that long, at the edge of EBU R37 (60 ms late at
+      // most; measured: a 70 ms freeze of the desk read +52..+59 ms for 7 s;
+      // GitHub's Windows runner read +62 ms mid-clip in check_av_sync). The error smoothed over a tenth of a second (the
       // raw reading jumps 10-20 ms as a device takes sound in chunks; raw
       // against a line, the chunks kept resetting the hold) past 30 ms, on
       // the same side for a quarter of a second: the picture is re-anchored
