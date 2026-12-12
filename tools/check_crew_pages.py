@@ -48,10 +48,10 @@ def metric(port):
     return {key: float(value) for key, value in re.findall(r"(desk_presents|desk_worst_gap_ms)=([0-9.]+)", text)}
 
 
-def performance(port, label, poll=None):
+def performance(port, label, poll=None, seconds=10):
     before = metric(port)
     start = time.monotonic()
-    while time.monotonic() - start < 10:
+    while time.monotonic() - start < seconds:
         if poll:
             poll()
         time.sleep(.25)
@@ -215,31 +215,46 @@ def main():
         check("status=Playing" not in st, "nothing plays during the timing windows",
               "" if "status=Playing" not in st else st[:200])
         poll_404 = (lambda: http(base, "/crew/state", pin)) if base else None
-        command("CREW OFF")
-        time.sleep(2)
-        off_a = performance(port, "OFF")
-        off_poll_a = performance(port, "OFF, the same polling (404s)", poll_404)
-        command("CREW ON")
-        time.sleep(2)
-        idle = performance(port, "ON, no page")
-        busy = performance(port, "ON, polling at 250 ms", state) if base else None
+        # ALTERNATING PAIRS, JUDGED ON THE MEDIAN. One long stretch each (off,
+        # on, off again) still charged a runner's slowdown to the pages when it
+        # fell on the ON stretch: the release build of 0.99.432 read 24.2 ms
+        # off, 31.6 on, and 30.0 off AGAIN (the runner had slowed, not the
+        # pages). Now four rounds, each an OFF and an ON window back to back
+        # (idle, and with the same client polling), the order swapped every
+        # round so slow drift lands on both sides alike; the gate reads the
+        # median of the four differences, which one slow round cannot move.
+        idle_diffs, poll_diffs = [], []
+        for rnd in range(4):
+            order = ("off", "on") if rnd % 2 == 0 else ("on", "off")
+            got = {}
+            for state_name in order:
+                command("CREW ON" if state_name == "on" else "CREW OFF")
+                time.sleep(1.5)
+                got[state_name] = performance(port, "%s, round %d" % (state_name.upper(), rnd + 1), seconds=5)
+                if base:
+                    poller = state if state_name == "on" else poll_404
+                    got[state_name + "_poll"] = performance(
+                        port, "%s polled, round %d" % (state_name.upper(), rnd + 1), poller, seconds=5)
+            if got.get("on") is not None and got.get("off") is not None:
+                idle_diffs.append(got["on"] - got["off"])
+            if base and got.get("on_poll") is not None and got.get("off_poll") is not None:
+                poll_diffs.append(got["on_poll"] - got["off_poll"])
         command("CREW OFF")
         if base:
             check(http(base, "/crew/state", pin)[0] == 404, "disable closes state immediately")
-        time.sleep(2)
-        off_b = performance(port, "OFF again")
-        off_poll_b = performance(port, "OFF again, the same polling (404s)", poll_404)
-        def mean(x, y):
-            return (x + y) / 2.0 if x is not None and y is not None else None
-        off, off_poll = mean(off_a, off_b), mean(off_poll_a, off_poll_b)
-        if off_a is not None and off_b is not None:
-            print("  baseline drift over the run: %+.3f ms (off), %+.3f ms (off, polled)"
-                  % (off_b - off_a, (off_poll_b - off_poll_a) if off_poll_a and off_poll_b else 0.0))
-        if off is not None and idle is not None:
-            check(idle - off <= 1, "idle average frame-time increase <= 1 ms", "%.3f ms" % (idle - off))
-        if base and off_poll is not None and busy is not None:
-            check(busy - off_poll <= 1, "polling average frame-time increase <= 1 ms (against the same polling, off)",
-                  "%.3f ms" % (busy - off_poll))
+
+        def median(xs):
+            xs = sorted(xs)
+            return None if not xs else (xs[len(xs) // 2] if len(xs) % 2 else (xs[len(xs) // 2 - 1] + xs[len(xs) // 2]) / 2.0)
+        print("  pairs, ON minus OFF (ms): idle %s; polled %s" %
+              (" ".join("%+.2f" % d for d in idle_diffs), " ".join("%+.2f" % d for d in poll_diffs)))
+        idle_m, poll_m = median(idle_diffs), median(poll_diffs)
+        check(idle_m is not None and idle_m <= 1, "idle frame-time increase, median of 4 pairs <= 1 ms",
+              "%.3f ms" % idle_m if idle_m is not None else "no pairs")
+        if base:
+            check(poll_m is not None and poll_m <= 1,
+                  "polling frame-time increase (against the same polling, off), median of 4 pairs <= 1 ms",
+                  "%.3f ms" % poll_m if poll_m is not None else "no pairs")
     finally:
         desk.close()
     print("crew pages: %d failures; run folder: %s" % (failures, root))
