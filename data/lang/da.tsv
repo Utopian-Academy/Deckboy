@@ -6301,3 +6301,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	SELVTJEK: denne playlis
 calibrated: this input's own {1} taken off every reading	kalibreret: denne indgangs egen {1} trækkes fra hver måling
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: forventede intet, ON, OFF, RESET eller CALIBRATE [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: kræver først fem målinger (en kilde, der vides at være i synk, gennem denne indgang)
+Custom...	Egen...
+Output Raster	Udgangsraster
+SCREEN OUTPUT	SKÆRMUDGANG
+no screen: failed	ingen skærm: mislykkedes
+{1}: {2}x{3} at {4}	{1}: {2}x{3} ved {4}
+NO SCREEN (feeds only)	INGEN SKÆRM (kun feeds)
+{1}: on its screen again	{1}: på sin skærm igen
+ITS OWN SIZE (no screen to follow)	SIN EGEN STØRRELSE (ingen skærm at følge)
+DISPLAY: no screen could not be set	DISPLAY: ingen skærm kunne ikke indstilles
+{1}: no screen -- feeds only, at {2}	{1}: ingen skærm -- kun feeds, ved {2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' er ikke BREDDExHØJDE, en hastighed eller AUTOMATISK

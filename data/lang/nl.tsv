@@ -6290,3 +6290,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	ZELFTEST: deze afspeell
 calibrated: this input's own {1} taken off every reading	gekalibreerd: eigen {1} van deze ingang afgetrokken van elke meting
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: verwacht niets, ON, OFF, RESET of CALIBRATE [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: eerst vijf metingen nodig (een bron die zeker synchroon is, via deze ingang)
+Custom...	Eigen...
+Output Raster	Uitvoerraster
+SCREEN OUTPUT	SCHERMUITGANG
+no screen: failed	geen scherm: mislukt
+{1}: {2}x{3} at {4}	{1}: {2}x{3} op {4}
+NO SCREEN (feeds only)	GEEN SCHERM (alleen feeds)
+{1}: on its screen again	{1}: weer op zijn eigen scherm
+ITS OWN SIZE (no screen to follow)	EIGEN GROOTTE (geen scherm om te volgen)
+DISPLAY: no screen could not be set	DISPLAY: geen scherm kon niet worden ingesteld
+{1}: no screen -- feeds only, at {2}	{1}: geen scherm -- alleen feeds, op {2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' is geen BREEDTExHOOGTE, snelheid of AUTOMATISCH

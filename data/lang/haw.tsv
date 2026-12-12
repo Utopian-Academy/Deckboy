@@ -6265,3 +6265,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	HOʻĀʻO IHO: hoʻokan
 calibrated: this input's own {1} taken off every reading	ua hoʻokaupono ʻia: hoʻolawe ʻia ka {1} ponoʻī o kēia komo mai kēlā me kēia heluhelu
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: makemake ʻia ʻaʻohe mea, ON, OFF, RESET a i ʻole CALIBRATE [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: pono ʻelima heluhelu ma mua (he kumu i ʻike ʻia he kūlike, ma o kēia komo)
+Custom...	Ponoʻī...
+Output Raster	Makaʻaha puka
+SCREEN OUTPUT	PUKA PAPAKAUMAKA
+no screen: failed	ʻaʻohe papakaumaka: ua hāʻule
+{1}: {2}x{3} at {4}	{1}: {2}x{3} ma {4}
+NO SCREEN (feeds only)	ʻAʻOHE PAPAKAUMAKA (nā hoʻolele wale nō)
+{1}: on its screen again	{1}: ma kona papakaumaka hou
+ITS OWN SIZE (no screen to follow)	KONA NUI PONOʻĪ (ʻaʻohe papakaumaka e hahai ai)
+DISPLAY: no screen could not be set	DISPLAY: ʻaʻole hiki ke hoʻonoho i ke ʻano ʻaʻohe papakaumaka
+{1}: no screen -- feeds only, at {2}	{1}: ʻaʻohe papakaumaka -- nā hoʻolele wale nō, ma {2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' ʻaʻole ia he LAULĀxKIʻEKIʻE, he māmā, a i ʻole ʻAKOMI

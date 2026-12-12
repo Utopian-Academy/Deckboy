@@ -841,6 +841,10 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
       << '\t' << (outputTarget.outputFlipVertical ? 1 : 0)
       << '\t' << escapeField(outputTarget.transitionMode)     // 119: own transition, or "playlist"
       << '\t' << outputTarget.transitionSeconds               // 120: its time
+      << '\t' << (outputTarget.noScreen ? 1 : 0)             // 121: NO SCREEN (feeds only)
+      << '\t' << outputTarget.noScreenWidth                  // 122-124: its own raster and rate
+      << '\t' << outputTarget.noScreenHeight
+      << '\t' << outputTarget.noScreenRateHz
       << '\n';
   }
   // ONE CUE RECORD, shared by the playlists and the tracker's own steps
@@ -2361,6 +2365,12 @@ bool applyProjectScalarLinePart2(Project& project, const std::vector<std::string
     } else {
       outputTarget.transitionMode = "playlist";
       outputTarget.transitionSeconds = 0.0;
+    }
+    outputTarget.noScreen = fields.size() >= 122 && safeBool(fields, 121, false);
+    if (fields.size() >= 125) {
+      outputTarget.noScreenWidth = std::clamp(safeInt(fields, 122, 1920), 16, 8192);
+      outputTarget.noScreenHeight = std::clamp(safeInt(fields, 123, 1080), 16, 8192);
+      outputTarget.noScreenRateHz = std::clamp(safeDouble(fields, 124, 0.0), 0.0, 240.0);
     }
   } else if (fields[0] == "layer_assignment" || fields[0] == "group_preset" ||
              fields[0] == "group_slot" || fields[0] == "group_preset_meta") {

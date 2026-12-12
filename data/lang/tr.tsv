@@ -6362,3 +6362,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	KENDİ TESTİ: bu çalm
 calibrated: this input's own {1} taken off every reading	kalibre edildi: bu girişin kendi {1} değeri her ölçümden çıkarılır
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: beklenen hiçbir şey, ON, OFF, RESET veya CALIBRATE [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: önce beş ölçüm gerekir (senkron olduğu bilinen bir kaynak, bu giriş üzerinden)
+Custom...	Özel...
+Output Raster	Çıkış rasteri
+SCREEN OUTPUT	EKRAN ÇIKIŞI
+no screen: failed	ekran yok: başarısız
+{1}: {2}x{3} at {4}	{1}: {2}x{3}, {4}
+NO SCREEN (feeds only)	EKRAN YOK (yalnız akışlar)
+{1}: on its screen again	{1}: yeniden kendi ekranında
+ITS OWN SIZE (no screen to follow)	KENDİ BOYUTU (izlenecek ekran yok)
+DISPLAY: no screen could not be set	DISPLAY: ekran yok modu ayarlanamadı
+{1}: no screen -- feeds only, at {2}	{1}: ekran yok -- yalnız akışlar, {2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' GENİŞLİKxYÜKSEKLİK, oran veya OTOMATİK değil

@@ -6256,7 +6256,7 @@
     if (scaled) line("SCALED to " + std::to_string(windowW) + "x" + std::to_string(windowH), kTestCardWarn);
     std::string route;
     auto add = [&](const std::string& part) { route += route.empty() ? part : " + " + part; };
-    if (runtime->outputWindow) add("WINDOW");
+    if (runtime->outputWindow && outputHasScreen(output)) add("WINDOW");
     if (normalizeOutputType(output.outputType) == "stream") {
       add(toUpper(normalizeOutputStreamProtocol(output.streamProtocol)));
     }
@@ -6417,7 +6417,7 @@
       for (int i = 0; i < static_cast<int>(project_.outputs.size()); ++i) {
         const OutputTarget& out = project_.outputs[static_cast<std::size_t>(i)];
         if (!out.enabled || normalizeOutputLayoutMode(out.outputLayoutMode) != "span" ||
-            normalizeOutputType(out.outputType) == "stream" || project_.decks.empty()) continue;
+            !outputHasScreen(out) || project_.decks.empty()) continue;
         // The piece the live card shows on this screen: its window's pixels
         // where it has one (renderOutputTestCard crops the same way).
         auto [rw, rh] = outputRenderSizeForOutput(i);
@@ -6725,6 +6725,8 @@
     OutputBackendRuntimeRoute backendRoute = resolveOutputBackendRuntimeRoute(outputIndex);
     std::string outputType = normalizeOutputType(output.outputType);
     bool streamType = outputType == "stream";
+    // No window to size from, present to or pace by: a stream, or NO SCREEN.
+    const bool screenless = !outputHasScreen(output);
     int compositionOutputIndex = outputIndex;
     if (streamType &&
         output.mirrorSourceOutputIndex >= 0 &&
@@ -6753,7 +6755,7 @@
     int height = 0;
     if (monitorOnly) {
       std::tie(width, height) = monitorOnlyRenderSize(compositionOutputIndex);
-    } else if (!streamType && runtime->outputWindow) {
+    } else if (!screenless && runtime->outputWindow) {
       SDL_GetWindowSize(runtime->outputWindow, &width, &height);
     } else {
       auto [rasterW, rasterH] = outputRenderSizeForOutput(compositionOutputIndex);
@@ -7075,7 +7077,7 @@
     }
     if (usingCompositor) {
       SDL_SetRenderTarget(runtime->outputRenderer, nullptr);
-      if (!streamType && !monitorOnly) {
+      if (!screenless && !monitorOnly) {
         SDL_SetRenderDrawColor(runtime->outputRenderer, 0, 0, 0, 255);
         SDL_RenderClear(runtime->outputRenderer);
         presentOutputCompositorToWindow(outputIndex, width, height);
@@ -7129,6 +7131,9 @@
         break;
       }
     }
+    // NO SCREEN is paced to its own rate (app_update.ipp), so that is the
+    // rate it sends at and declares, whatever a clip on it runs at.
+    if (output.noScreen && !streamType) fpsHint = noScreenRateHz(output);
     // Hold the rate steady while a network stream is up. Done here, before
     // anything reads fpsHint, so the encoder's declared rate, the egress
     // capture interval and the samples-per-frame the audio is cut into cannot
@@ -7182,7 +7187,7 @@
       // The window's size too: while the warp editor is open the tap is drawn
       // as the window presents it. Nothing presents a stream-only output.
       captureOutputPreviewTap(*runtime, egressRect, outputIndex,
-                              streamType ? 0 : width, streamType ? 0 : height);
+                              screenless ? 0 : width, screenless ? 0 : height);
     } else if (runtime->previewTapSerial != 0) {
       releaseOutputPreviewTap(*runtime);
     }
@@ -7218,7 +7223,7 @@
       shutdownOutputSt2110(*runtime);
     }
     const Uint64 afterTapNs = SDL_GetTicksNS();
-    if (!outputSnapPath_.empty() && outputIndex == outputSnapIndex_ && !streamType && !monitorOnly) {
+    if (!outputSnapPath_.empty() && outputIndex == outputSnapIndex_ && !screenless && !monitorOnly) {
       if (SDL_Surface* shot = SDL_RenderReadPixels(runtime->outputRenderer, nullptr)) {
         const std::string& path = outputSnapPath_;
         if (path.size() > 4 && path.compare(path.size() - 4, 4, ".f32") == 0) {
@@ -7261,11 +7266,11 @@
       }
       return;
     }
-    if (!streamType || SDL_GetRenderWindow(runtime->outputRenderer) == nullptr) {
-      if (!streamType) paceBeforePresent(runtime->outputWindow);
+    if (!screenless || SDL_GetRenderWindow(runtime->outputRenderer) == nullptr) {
+      if (!screenless) paceBeforePresent(runtime->outputWindow);
       presentTraced(runtime->outputRenderer, "out", outputIndex);
       deckboy::gpu::readbacksAfterPresent(runtime->outputRenderer);
-      if (!streamType) serviceOutputOnTop(outputIndex, *runtime);
+      if (!screenless) serviceOutputOnTop(outputIndex, *runtime);
     }
     recordOutputFramePresented(outputIndex);
     // WHERE AN OUTPUT FRAME'S TIME GOES, under DECKBOY_UI_PROFILE: composite,

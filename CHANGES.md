@@ -1,8 +1,9 @@
 # CHANGES - Incremental Updates (March-October 2026)
 
-## 2026-12-12 - v0.99.435 (lip sync comes back at once after a pause in the sound)
+## 2026-12-12 - v0.99.435 (an output with no screen, for NDI and other feeds; lip sync comes back at once after a pause in the sound)
 
 ### Desk
+- New: **an output with no screen.** Settings > Video Outputs > Screen > Hardware display has a first choice, **NO SCREEN (feeds only)**. The output opens no window on any display; it draws its picture off-screen and sends it to whatever is on for it: NDI and the NDI key, Spout, DeckLink, ST 2110 or a stream. What it Shows still applies. It has its own size (720p, 1080p, 2160p or custom; 1080p to start) and its own rate (23.98 to 60, or the show's Refresh rate, or 60), and it draws and sends exactly one frame per period of that rate, with NDI receivers told the same rate. **ADD OUTPUT** offers **NDI OUTPUT (no screen)**: an output with no screen, NDI on and the output on, in one press. Choosing a display puts it on a screen again. Remote: `DISPLAY NONE [WxH] [rate|AUTO]`, `DISPLAY <n>`; STATUS says `display=none`. Before, NDI from an output needed its window open (window off: no frames), and a windowless Stream output sent NDI at whatever rate the desk ran (46-52 frames a second, unevenly) while telling receivers 30.
 - Fixed: after a pause in the sound, lip sync now comes back at once. When the machine is busy for a moment, or the sound device glitches, the picture runs on while the sound stops. Before, the picture was then up to 150 ms off the sound and came back at 5 ms a second: a 70 ms pause left the sound 50-60 ms late for about 7 seconds, at the edge of what EBU R37 allows (60 ms late). Now, if the picture stays more than 30 ms off the sound for a quarter of a second, it lines up with the sound again. Steady playback is unchanged (60 s on a real sound card, no realignment). STATUS shows the count as `av_steps=`.
 
 ## 2026-12-12 - v0.99.434 (the A/V Sync card and the A/V SYNC analyser)

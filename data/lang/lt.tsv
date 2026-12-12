@@ -6090,3 +6090,16 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	SAVITIKRA: šis grojara
 calibrated: this input's own {1} taken off every reading	sukalibruota: iš kiekvieno matavimo atimamas šios įvesties {1}
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: tikėtasi nieko, ON, OFF, RESET arba CALIBRATE [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: pirma reikia penkių matavimų (tikrai sinchroniškas šaltinis per šią įvestį)
+Custom...	Pasirinktinis...
+Output Raster	Išvesties rastras
+SCREEN OUTPUT	EKRANO IŠVESTIS
+screen: failed	ekranas: nepavyko
+no screen: failed	be ekrano: nepavyko
+{1}: {2}x{3} at {4}	{1}: {2}x{3}, {4}
+NO SCREEN (feeds only)	BE EKRANO (tik srautai)
+auto (the show's, or 60)	automatinis (šou arba 60)
+{1}: on its screen again	{1}: vėl savo ekrane
+ITS OWN SIZE (no screen to follow)	SAVAS DYDIS (nėra ekrano, kurį sekti)
+DISPLAY: no screen could not be set	DISPLAY: nepavyko nustatyti režimo be ekrano
+{1}: no screen -- feeds only, at {2}	{1}: be ekrano -- tik srautai, {2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' nėra PLOTISxAUKŠTIS, dažnis ar AUTO

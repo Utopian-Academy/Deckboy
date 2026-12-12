@@ -722,6 +722,22 @@ test('the 0.99.428 actions send the commands the app documents', async () => {
 	])
 })
 
+test('Output no screen sends what Deckboy 0.99.435 answers', async () => {
+	const inst = stubInstance()
+	const acts = buildActions(inst)
+	await acts.output_no_screen.callback({ options: { output: 2, mode: 'none', size: '1920x1080', rate: '50' } })
+	await acts.output_no_screen.callback({ options: { output: 2, mode: 'none', size: 'keep', rate: 'keep' } })
+	await acts.output_no_screen.callback({ options: { output: 2, mode: 'screen', display: 1 } })
+	assert.deepEqual(inst.sent, [
+		'OUTPUT SELECT 2',
+		'DISPLAY NONE 1920x1080 50',
+		'OUTPUT SELECT 2',
+		'DISPLAY NONE',
+		'OUTPUT SELECT 2',
+		'DISPLAY 1',
+	])
+})
+
 test('A/V Sync actions send what Deckboy 0.99.434 answers', async () => {
 	const inst = stubInstance()
 	const acts = buildActions(inst)

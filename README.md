@@ -39,7 +39,12 @@ operator finds it, and how you find it again.
 
 [Release notes and downloads](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.435)
 
-0.99.435 fixes lip sync after a pause in the sound. When the computer is busy for a moment, or the
+0.99.435 adds **an output with no screen**, for NDI and other feeds. Under Hardware display, choose
+**NO SCREEN (feeds only)**, or ADD OUTPUT → **NDI OUTPUT (no screen)**: the output opens no window,
+and sends its picture over NDI (or Spout, DeckLink, ST 2110) at its own size and rate, exactly one
+frame per period, with receivers told the same rate.
+
+It also fixes lip sync after a pause in the sound. When the computer is busy for a moment, or the
 sound device glitches, the sound stops while the picture runs on. The picture was then up to 150 ms
 ahead of the sound and came back at 5 ms a second: a 70 ms pause left the sound 50-60 ms late for
 about 7 seconds, at the edge of what EBU R37 allows. Now the picture lines up with the sound again within a quarter of a second.

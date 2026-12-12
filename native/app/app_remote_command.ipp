@@ -9468,7 +9468,34 @@
     if (command == "DISPLAY") {
       if (parts.size() > 1) {
         std::string value = toUpper(parts[1]);
-        if (value == "NEXT") {
+        if (value == "NONE" || value == "NOSCREEN" || value == "OFF") {
+          // NO SCREEN: feeds only (NDI, Spout, DeckLink, ST 2110, a stream).
+          // DISPLAY NONE [WxH] [rate|AUTO]: its own raster and rate.
+          int w = 0, h = 0;
+          double hz = -1.0;
+          for (std::size_t i = 2; i < parts.size(); ++i) {
+            const std::string arg = toUpper(parts[i]);
+            const auto x = arg.find('X');
+            try {
+              if (arg == "AUTO") {
+                hz = 0.0;
+              } else if (x != std::string::npos && x > 0 && x + 1 < arg.size()) {
+                w = std::stoi(arg.substr(0, x));
+                h = std::stoi(arg.substr(x + 1));
+              } else {
+                hz = std::stod(arg);
+              }
+            } catch (...) {
+              failRemoteCommand("DISPLAY NONE: '" + parts[i] + "' is not WIDTHxHEIGHT, a rate or AUTO");
+              return;
+            }
+          }
+          if (!setFocusedOutputNoScreen(true)) {
+            failRemoteCommand("DISPLAY: no screen could not be set");
+          } else if (w > 0 || hz >= 0.0) {
+            setFocusedNoScreenFormat(w, h, hz);
+          }
+        } else if (value == "NEXT") {
           cycleOutputDisplay(1);
         } else if (value == "PREV" || value == "PREVIOUS") {
           cycleOutputDisplay(-1);

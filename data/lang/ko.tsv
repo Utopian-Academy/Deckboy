@@ -6372,3 +6372,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	자체 점검: 이 재�
 calibrated: this input's own {1} taken off every reading	보정됨: 측정값마다 이 입력 자체의 {1} 차감
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: 없음, ON, OFF, RESET 또는 CALIBRATE 필요 [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: 먼저 측정값 5개 필요 (동기가 맞는 소스를 이 입력으로)
+Custom...	사용자 지정...
+Output Raster	출력 래스터
+SCREEN OUTPUT	화면 출력
+no screen: failed	화면 없음: 실패
+{1}: {2}x{3} at {4}	{1}: {2}x{3}, {4}
+NO SCREEN (feeds only)	화면 없음 (피드 전용)
+{1}: on its screen again	{1}: 다시 원래 화면으로
+ITS OWN SIZE (no screen to follow)	자체 크기 (따를 화면 없음)
+DISPLAY: no screen could not be set	DISPLAY: 화면 없음으로 설정할 수 없음
+{1}: no screen -- feeds only, at {2}	{1}: 화면 없음 -- 피드 전용, {2}
+' is not WIDTHxHEIGHT, a rate or AUTO	'은(는) 너비x높이, 레이트 또는 자동이 아닙니다

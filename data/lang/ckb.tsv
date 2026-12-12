@@ -6370,3 +6370,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	خۆپشکنین: ئە�
 calibrated: this input's own {1} taken off every reading	کالیبرەکرا: {1}ی خودی ئەم ئینپوتە لە هەموو خوێندنەوەیەک لادەبرێت
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: چاوەڕوان دەکرێت هیچ، ON، OFF، RESET یان CALIBRATE [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: سەرەتا پێنج خوێندنەوە پێویستە (سەرچاوەیەک کە دەزانرێت هاوکاتە، لە ڕێگەی ئەم ئینپوتەوە)
+Custom...	تایبەت...
+Output Raster	ڕاستەری دەرچوو
+SCREEN OUTPUT	دەرچوونی شاشە
+no screen: failed	بێ شاشە: سەرکەوتوو نەبوو
+{1}: {2}x{3} at {4}	{1}: {2}x{3} بە {4}
+NO SCREEN (feeds only)	بێ شاشە (تەنها فیدەکان)
+{1}: on its screen again	{1}: دیسان لەسەر شاشەکەی خۆی
+ITS OWN SIZE (no screen to follow)	قەبارەی خۆی (هیچ شاشەیەک نییە بۆ شوێنکەوتن)
+DISPLAY: no screen could not be set	DISPLAY: بێ شاشە دیاری نەکرا
+{1}: no screen -- feeds only, at {2}	{1}: بێ شاشە -- تەنها فیدەکان، بە {2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' پانیxبەرزی، ڕێژە یان خۆکار نییە

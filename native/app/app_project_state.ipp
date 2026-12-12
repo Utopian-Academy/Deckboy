@@ -627,7 +627,7 @@
              << " health=" << toLower(health)
              << " type=" << type
              << " host=" << (hostDeckIndex + 1)
-             << " display=" << (outputDisplayIndex(outputIndex) + 1)
+             << " display=" << (out.noScreen ? std::string("none") : std::to_string(outputDisplayIndex(outputIndex) + 1))
              << " layers=" << layerCount
              << " mirror=" << mirror
              << " stream=" << (out.streamEnabled ? "on" : "off")
@@ -1406,7 +1406,7 @@
     bool fromOutputWindow = outputIndexForWindowId(sourceWindowId).has_value();
     bool anyWindowOutputEnabled = false;
     for (const auto& output : project_.outputs) {
-      if (output.enabled && normalizeOutputType(output.outputType) == "window") {
+      if (output.enabled && normalizeOutputType(output.outputType) == "window" && !output.noScreen) {
         anyWindowOutputEnabled = true;
         break;
       }

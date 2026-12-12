@@ -6323,3 +6323,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	AUTOVERIFICA: questa sc
 calibrated: this input's own {1} taken off every reading	calibrato: {1} proprio di questo ingresso tolto da ogni lettura
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: atteso niente, ON, OFF, RESET o CALIBRATE [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: servono prima cinque letture (una sorgente sicuramente in sincronia, attraverso questo ingresso)
+Custom...	Personalizzato...
+Output Raster	Raster uscita
+SCREEN OUTPUT	USCITA SCHERMO
+no screen: failed	nessuno schermo: errore
+{1}: {2}x{3} at {4}	{1}: {2}x{3} a {4}
+NO SCREEN (feeds only)	NESSUNO SCHERMO (solo feed)
+{1}: on its screen again	{1}: di nuovo sul suo schermo
+ITS OWN SIZE (no screen to follow)	DIMENSIONE PROPRIA (nessuno schermo da seguire)
+DISPLAY: no screen could not be set	DISPLAY: impossibile impostare la modalità senza schermo
+{1}: no screen -- feeds only, at {2}	{1}: nessuno schermo -- solo feed, a {2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' non è LARGHEZZAxALTEZZA, una frequenza o AUTOMATICO

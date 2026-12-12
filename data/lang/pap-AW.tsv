@@ -6331,3 +6331,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	CHEQUEO DI SU MES: e pl
 calibrated: this input's own {1} taken off every reading	calibra: e entrada aki su mes {1} ta wordo kita di cada lectura
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: ta spera nada, ON, OFF, RESET o CALIBRATE [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: mester cinco lectura prome (un fuente cu bo sa ta sincronisa, door di e entrada aki)
+Custom...	Personalisa...
+Output Raster	Raster di salida
+SCREEN OUTPUT	OUTPUT DI PANTAYA
+no screen: failed	sin pantaya: a faya
+{1}: {2}x{3} at {4}	{1}: {2}x{3} na {4}
+NO SCREEN (feeds only)	SIN PANTAYA (feeds so)
+{1}: on its screen again	{1}: atrobe riba su pantaya
+ITS OWN SIZE (no screen to follow)	SU MES TAMAÑO (no tin pantaya pa sigui)
+DISPLAY: no screen could not be set	DISPLAY: no por a pone sin pantaya
+{1}: no screen -- feeds only, at {2}	{1}: sin pantaya -- feeds so, na {2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' no ta ANCHURAxALTURA, un velocidad of AUTOMATICO

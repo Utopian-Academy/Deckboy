@@ -6304,3 +6304,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	ASENQED N IMAN-IS: tabd
 calibrated: this input's own {1} taken off every reading	yettwaṣeggem: {1} n unekcum-agi s yiman-is yettwakkes seg yal taɣuri
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: yettwarǧa ulac, ON, OFF, RESET neɣ CALIBRATE [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: yesra semmus n tɣuriwin di tazwara (aɣbalu i yettwassnen deg umtawi, s unekcum-agi)
+Custom...	Udmawan...
+Output Raster	Aferrug n tuffɣa
+SCREEN OUTPUT	TUFFƔA N UGDIL
+no screen: failed	ulac agdil: ur yeddi ara
+{1}: {2}x{3} at {4}	{1}: {2}x{3} s {4}
+NO SCREEN (feeds only)	ULAC AGDIL (tuffɣiwin n uẓeṭṭa kan)
+{1}: on its screen again	{1}: ɣef ugdil-is tikkelt nniḍen
+ITS OWN SIZE (no screen to follow)	TIDDI-IS (ulac agdil ara yeḍfer)
+DISPLAY: no screen could not be set	DISPLAY: ur yezmir ara ad yesbadu askar war agdil
+{1}: no screen -- feeds only, at {2}	{1}: ulac agdil -- tuffɣiwin n uẓeṭṭa kan, s {2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' mačči d TEHRIxTEƔZI, d aktum neɣ d AWURMAN

@@ -6307,3 +6307,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	ⴰⵙⵙⵏⵇⴷ ⵏ 
 calibrated: this input's own {1} taken off every reading	ⵉⵜⵜⵓⵙⵖⵓⴷ: {1} ⵏ ⵓⵏⴽⵛⵓⵎ ⴰⴷ ⵉⵜⵜⵓⴽⴽⴰⵙ ⵙⴳ ⴽⵓ ⵜⵉⵖⵔⵉ
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: ⵉⵜⵜⵓⵔⵊⴰ ⵡⴰⵍⵓ, ON, OFF, RESET ⵏⵖ CALIBRATE [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: ⵉⵇⵇⴰⵏ ⵙⵎⵎⵓⵙⵜ ⵜⵖⵓⵔⵉⵡⵉⵏ ⵣⵡⴰⵔ (ⴰⵖⴱⴰⵍⵓ ⵉⵍⵍⴰⵏ ⵖ ⵓⵎⵙⴰⵙⴰ, ⵙ ⵓⵏⴽⵛⵓⵎ ⴰⴷ)
+Custom...	ⵙ ⵓⵖⴰⵡⴰⵙ...
+Output Raster	ⴰⴼⵔⵔⵓⴳ ⵏ ⵜⵓⴼⴼⵖⴰ
+SCREEN OUTPUT	ⵜⵓⴼⴼⵖⴰ ⵏ ⵓⴳⴷⵉⵍ
+no screen: failed	ⵡⴰⵔ ⴰⴳⴷⵉⵍ: ⵉⵅⵚⵔ
+{1}: {2}x{3} at {4}	{1}: {2}x{3} ⵙ {4}
+NO SCREEN (feeds only)	ⵓⵀⵓ ⴰⴳⴷⵉⵍ (ⴰⵥⵟⵟⴰ ⵖⴰⵙ)
+{1}: on its screen again	{1}: ⵉⵡⵔⵔⵉ ⵖ ⵓⴳⴷⵉⵍ ⵏⵏⵙ
+ITS OWN SIZE (no screen to follow)	ⵜⵉⴷⴷⵉ ⵏⵏⵙ (ⵓⵔ ⵉⵍⵍⵉ ⵓⴳⴷⵉⵍ ⵔⴰⴷ ⵉⴹⴼⵔ)
+DISPLAY: no screen could not be set	DISPLAY: ⵓⵔ ⵉⵣⵎⵉⵔ ⴰⴷ ⵉⵜⵜⵓⵙⴱⴷⴷ ⵡⴰⵔ ⴰⴳⴷⵉⵍ
+{1}: no screen -- feeds only, at {2}	{1}: ⵡⴰⵔ ⴰⴳⴷⵉⵍ -- ⴰⵥⵟⵟⴰ ⵖⴰⵙ, ⵙ {2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' ⵓⵔ ⵉⴳⵉ ⵜⵓⵔⵔⵓⵜxⵜⴰⵜⵜⵓⵢⵜ, ⴰⵙⵡⵉⵔ ⵏⵖ ⴰⵡⵓⵔⵎⴰⵏ

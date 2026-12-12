@@ -6372,3 +6372,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	САМОПРОВЕРК�
 calibrated: this input's own {1} taken off every reading	откалибровано: собственные {1} этого входа вычитаются из каждого замера
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: ожидалось ничего, ON, OFF, RESET или CALIBRATE [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: сначала нужно пять замеров (заведомо синхронный источник через этот вход)
+Custom...	Своё...
+Output Raster	Растр выхода
+SCREEN OUTPUT	ВЫХОД НА ЭКРАН
+no screen: failed	без экрана: сбой
+{1}: {2}x{3} at {4}	{1}: {2}x{3} при {4}
+NO SCREEN (feeds only)	БЕЗ ЭКРАНА (только потоки)
+{1}: on its screen again	{1}: снова на своём экране
+ITS OWN SIZE (no screen to follow)	СВОЙ РАЗМЕР (нет экрана, за которым следовать)
+DISPLAY: no screen could not be set	DISPLAY: не удалось задать режим без экрана
+{1}: no screen -- feeds only, at {2}	{1}: без экрана -- только потоки, при {2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' — не ШИРИНАxВЫСОТА, не частота и не АВТО

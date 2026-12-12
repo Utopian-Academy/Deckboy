@@ -6374,3 +6374,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	自己チェック: こ
 calibrated: this input's own {1} taken off every reading	キャリブレート済み: この入力自体の{1}を毎回の測定から差し引き
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: なし、ON、OFF、RESET または CALIBRATE が必要です [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: 先に5回の測定が必要です（この入力を通した、同期が確かなソース）
+Custom...	カスタム...
+Output Raster	出力ラスター
+SCREEN OUTPUT	画面出力
+no screen: failed	画面なし: 失敗
+{1}: {2}x{3} at {4}	{1}: {2}x{3}、{4}
+NO SCREEN (feeds only)	画面なし (フィードのみ)
+{1}: on its screen again	{1}: 再び自身の画面に
+ITS OWN SIZE (no screen to follow)	独自サイズ (連動する画面なし)
+DISPLAY: no screen could not be set	DISPLAY: 画面なしを設定できませんでした
+{1}: no screen -- feeds only, at {2}	{1}: 画面なし -- フィードのみ、{2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' は幅x高さ、レート、自動のいずれでもありません

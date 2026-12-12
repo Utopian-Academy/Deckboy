@@ -6361,3 +6361,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	FÈIN-SGRÙDADH: cluich
 calibrated: this input's own {1} taken off every reading	calabraichte: {1} an ion-chuir seo fhèin air a thoirt far gach leughaidh
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: bha dùil ri dad, ON, OFF, RESET no CALIBRATE [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: feum air còig leughaidhean an toiseach (tùs air a bheil fios gu bheil e co-thìmichte, tron ion-chur seo)
+Custom...	Gnàthaichte...
+Output Raster	Rastar toraidh
+SCREEN OUTPUT	ÀS-CHUR SGRÌN
+no screen: failed	gun sgrìn: dh'fhàillig
+{1}: {2}x{3} at {4}	{1}: {2}x{3} aig {4}
+NO SCREEN (feeds only)	GUN SGRÌN (sruthan a-mhàin)
+{1}: on its screen again	{1}: air an sgrìn aige fhèin a-rithist
+ITS OWN SIZE (no screen to follow)	A MHEUD FHÈIN (gun sgrìn ri leantainn)
+DISPLAY: no screen could not be set	DISPLAY: cha b' urrainn am modh gun sgrìn a shuidheachadh
+{1}: no screen -- feeds only, at {2}	{1}: gun sgrìn -- sruthan a-mhàin, aig {2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' chan e LEUDxÀIRDE, reat no FÈIN-OBRACHAIL a th' ann

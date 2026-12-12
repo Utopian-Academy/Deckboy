@@ -6350,3 +6350,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	TỰ KIỂM TRA: playli
 calibrated: this input's own {1} taken off every reading	đã hiệu chỉnh: trừ {1} riêng của đầu vào này khỏi mỗi lần đo
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: cần không gì, ON, OFF, RESET hoặc CALIBRATE [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: cần năm lần đo trước (một nguồn đã biết là đồng bộ, qua đầu vào này)
+Custom...	Tùy chỉnh...
+Output Raster	Raster đầu ra
+SCREEN OUTPUT	OUTPUT MÀN HÌNH
+no screen: failed	không có màn hình: thất bại
+{1}: {2}x{3} at {4}	{1}: {2}x{3} ở {4}
+NO SCREEN (feeds only)	KHÔNG MÀN HÌNH (chỉ luồng phát)
+{1}: on its screen again	{1}: đã về lại màn hình của nó
+ITS OWN SIZE (no screen to follow)	CỠ RIÊNG (không có màn hình để theo)
+DISPLAY: no screen could not be set	DISPLAY: không đặt được chế độ không màn hình
+{1}: no screen -- feeds only, at {2}	{1}: không màn hình -- chỉ luồng phát, ở {2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' không phải RỘNGxCAO, tốc độ hay TỰ ĐỘNG

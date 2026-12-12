@@ -3505,7 +3505,9 @@
         VerticalLayout dLayout(dBody, kRowGap);
 
         std::string displayLabel = displayCount <= 0 ? "None" : ("Display " + std::to_string(outputDisplayIndex(focusedOutputIndex) + 1));
-        if (displayCount > 0) {
+        if (focusedOutput().noScreen) {
+          displayLabel = "NO SCREEN (feeds only)";
+        } else if (displayCount > 0) {
           const char* dName = deckboyGetDisplayName(outputDisplayIndex(focusedOutputIndex));
           if (dName && *dName) displayLabel += ": " + std::string(dName);
         }
@@ -3599,7 +3601,10 @@
         settingsBtns_.push_back({dBtn, kSettingsActionOutputDisplayDropdown, "output_display"});
 
         SDL_Rect rBtn = settingsRowIn(dLayout.takeFixed(kRowH), "Resolution");
-        std::string resLabel = std::to_string(targetW) + "x" + std::to_string(targetH) + (project_.outputFollowDisplay ? " (Native)" : " (Fixed)");
+        const bool noScreenFocused = focusedOutput().noScreen;
+        std::string resLabel = noScreenFocused
+          ? std::to_string(focusedOutput().noScreenWidth) + "x" + std::to_string(focusedOutput().noScreenHeight) + " (its own)"
+          : std::to_string(targetW) + "x" + std::to_string(targetH) + (project_.outputFollowDisplay ? " (Native)" : " (Fixed)");
         drawUIDropdownValue(rBtn, resLabel, "settings.output_raster");
         settingsBtns_.push_back({rBtn, 237, "custom_raster"});
 
@@ -3618,11 +3623,23 @@
           const bool nativeMode = project_.outputFollowDisplay;
           // Native is action 230; FIXED is the custom-raster editor (237), so
           // the button offers whichever the operator is not currently in.
-          drawActionBtn(modeBtn, nativeMode ? "NATIVE" : "FIXED",
-                        nativeMode ? 237 : 230, nativeMode);
+          // NO SCREEN has no screen to be native to: its own size (237 offers
+          // the standard ones).
+          if (noScreenFocused) {
+            drawActionBtn(modeBtn, "ITS OWN SIZE (no screen to follow)", 237, false);
+          } else {
+            drawActionBtn(modeBtn, nativeMode ? "NATIVE" : "FIXED",
+                          nativeMode ? 237 : 230, nativeMode);
+          }
 
           SDL_Rect refreshBtn = settingsRowIn(dLayout.takeFixed(kRowH), "Refresh rate");
-          drawActionBtn(refreshBtn, outputRefreshRateLabel(), 241);
+          drawActionBtn(refreshBtn,
+                        noScreenFocused
+                          ? (focusedOutput().noScreenRateHz > 1.0
+                               ? formatRefreshRateLabel(focusedOutput().noScreenRateHz) + " (its own)"
+                               : "auto (" + formatRefreshRateLabel(noScreenRateHz(focusedOutput())) + ")")
+                          : outputRefreshRateLabel(),
+                        241);
 
           // Cycle auto -> 8 -> 10 -> auto by dispatching the existing per-value
           // handlers; no new action id needed.
@@ -5571,6 +5588,61 @@
     }
   }
 
+  // NO SCREEN's own Resolution (237) and Refresh rate (241): the rows
+  // offer the output's own raster and rate instead of the show-wide ones.
+  // Its own function: the click chain is at MSVC's nesting limit (C1061).
+  bool handleNoScreenSettingsClick(const SettingsButton& sb) {
+    if ((sb.action != 237 && sb.action != 241) || !focusedOutput().noScreen) return false;
+    if (sb.action == 237) {
+        // NO SCREEN: its own raster, the standard ones first.
+        const OutputTarget& o = focusedOutput();
+        openDropdown("settings.noscreen_raster", sb.rect,
+                     {{"1280x720", "1280x720 (720p)"}, {"1920x1080", "1920x1080 (1080p)"},
+                      {"3840x2160", "3840x2160 (2160p UHD)"}, {"custom", "Custom..."}},
+                     std::to_string(o.noScreenWidth) + "x" + std::to_string(o.noScreenHeight),
+                     [this](const std::string& value) {
+                       if (value == "custom") {
+                         const OutputTarget& f = focusedOutput();
+                         openInlineTextEditor("settings.noscreen_raster_custom", "Output Raster",
+                                              "WIDTHxHEIGHT (e.g. 2560x1080)",
+                                              std::to_string(f.noScreenWidth) + "x" + std::to_string(f.noScreenHeight),
+                                              [this](const std::string& raw) {
+                                                const std::string t = toUpper(trim(raw));
+                                                const auto x = t.find('X');
+                                                try {
+                                                  if (x != std::string::npos && x > 0 && x + 1 < t.size()) {
+                                                    setFocusedNoScreenFormat(std::stoi(t.substr(0, x)), std::stoi(t.substr(x + 1)), -1.0);
+                                                    return;
+                                                  }
+                                                } catch (...) {
+                                                }
+                                                triggerToast("raster: invalid");
+                                              });
+                         return;
+                       }
+                       const auto x = value.find('x');
+                       setFocusedNoScreenFormat(std::stoi(value.substr(0, x)), std::stoi(value.substr(x + 1)), -1.0);
+                     });
+      return true;
+    }
+    if (sb.action == 241) {
+        // NO SCREEN: its own rate, the broadcast ones.
+        const double own = focusedOutput().noScreenRateHz;
+        openDropdown("settings.noscreen_rate", sb.rect,
+                     {{"0", "auto (the show's, or 60)"}, {"23.976", "23.98"}, {"24", "24"}, {"25", "25"},
+                      {"29.97", "29.97"}, {"30", "30"}, {"50", "50"}, {"59.94", "59.94"}, {"60", "60"}},
+                     own > 1.0 ? formatRefreshRateLabel(own) : std::string("0"),
+                     [this](const std::string& value) {
+                       try {
+                         setFocusedNoScreenFormat(0, 0, std::stod(value));
+                       } catch (...) {
+                       }
+                     });
+      return true;
+    }
+    return false;
+  }
+
   void handleSettingsClick(int mx, int my) {
     // Check close button
     if (pointInRect(mx, my, settingsCloseBtn_)) {
@@ -5584,6 +5656,7 @@
       if (!pointInRect(mx, my, sb.rect)) continue;
       if (handleFixtureSettingsClick(sb.action)) continue;
       if (handleMidiMapSettingsClick(sb)) continue;
+      if (handleNoScreenSettingsClick(sb)) continue;
       if (sb.action == kSettingsActionEncoderConvertAll) { convertAllFlaggedCues(); continue; }
       if (sb.action == kSettingsActionEncoderPresetDelivery) { setEncoderPreset(EncoderPreset::DeliveryH264); continue; }
       if (sb.action == kSettingsActionEncoderPresetProxy)    { setEncoderPreset(EncoderPreset::Proxy); continue; }
@@ -7012,25 +7085,39 @@
       return;
     }
     if (sb.action == kSettingsActionOutputAdd) {
-      // Hosted by the first deck that has no output yet, because that is
-      // always what somebody adding one means. Falling back to the last deck
-      // keeps it useful on a show where every deck already has a screen and
-      // the operator wants a second feed of one.
-      int host = static_cast<int>(project_.decks.size()) - 1;
-      for (int d = 0; d < static_cast<int>(project_.decks.size()); ++d) {
-        if (outputIndexForHostDeck(d) < 0) {
-          host = d;
-          break;
-        }
-      }
-      const int added = addOutput(std::max(0, host));
-      if (added < 0 || added >= static_cast<int>(project_.outputs.size())) {
-        triggerToast("could not add an output");
-        return;
-      }
-      setFocusedOutputIndex(added);
-      markProjectDirty();
-      playUiSound(UiSoundEffect::Import);
+      // A SCREEN OUTPUT, or an NDI OUTPUT with no screen: a new output, NO
+      // SCREEN, NDI on and the output on, in one press (James 2026-12-12).
+      openDropdown(
+        "settings.output_add",
+        sb.rect,
+        {{"screen", "SCREEN OUTPUT"}, {"ndi", "NDI OUTPUT (no screen)"}},
+        "",
+        [this](const std::string& value) {
+          // Hosted by the first deck that has no output yet, because that is
+          // always what somebody adding one means. Falling back to the last
+          // deck keeps it useful on a show where every deck already has a
+          // screen and the operator wants a second feed of one.
+          int host = static_cast<int>(project_.decks.size()) - 1;
+          for (int d = 0; d < static_cast<int>(project_.decks.size()); ++d) {
+            if (outputIndexForHostDeck(d) < 0) {
+              host = d;
+              break;
+            }
+          }
+          const int added = addOutput(std::max(0, host));
+          if (added < 0 || added >= static_cast<int>(project_.outputs.size())) {
+            triggerToast("could not add an output");
+            return;
+          }
+          setFocusedOutputIndex(added);
+          if (value == "ndi") {
+            setFocusedOutputNoScreen(true);
+            setFocusedOutputNdiEnabled(true);   // the runtime prompt if NDI is missing
+            if (!focusedOutput().enabled) setFocusedOutputEnabled(true);
+          }
+          markProjectDirty();
+          playUiSound(UiSoundEffect::Import);
+        });
       return;
     }
     // ── PRESENTER VIEW ────────────────────────────────────────────────────
@@ -8051,8 +8138,12 @@
           "settings.output_display",
           sb.rect,
           outputDisplayDropdownChoices(),
-          std::to_string(outputDisplayIndex(project_.focusedOutputIndex)),
+          focusedOutput().noScreen ? std::string("none") : std::to_string(outputDisplayIndex(project_.focusedOutputIndex)),
           [this](const std::string& value) {
+            if (value == "none") {
+              setFocusedOutputNoScreen(true);
+              return;
+            }
             try {
               int displayIndex = std::stoi(trim(value));
               if (displayIndex >= 0) {

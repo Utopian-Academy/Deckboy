@@ -48,7 +48,9 @@
     }
     int outputIndex = std::clamp(project_.focusedOutputIndex, 0, static_cast<int>(project_.outputs.size()) - 1);
     OutputTarget& output = project_.outputs[outputIndex];
-    bool windowOutput = normalizeOutputType(output.outputType) == "window";
+    // A window someone sees: not NO SCREEN, whose type is still the picture
+    // it draws (turned on, it was fullscreening its hidden window).
+    bool windowOutput = normalizeOutputType(output.outputType) == "window" && !output.noScreen;
 
     if (output.enabled == enabled) {
       if (enabled) {
@@ -166,6 +168,29 @@
                      openVideoOutputsSettings();
                    }
                  });
+  }
+
+  // DOES THIS OUTPUT HAVE A SCREEN? Not a stream output (an encoder; its
+  // window is hidden and never presented) and not one set to NO SCREEN
+  // (feeds only: NDI, Spout, DeckLink, ST 2110). Every "is there a window to
+  // place, show, size from or pace by" question asks this, never the type:
+  // the type still says what is drawn and whether an encoder runs.
+  bool outputHasScreen(const OutputTarget& output) const {
+    return normalizeOutputType(output.outputType) != "stream" && !output.noScreen;
+  }
+  bool outputHasScreen(int outputIndex) const {
+    return outputIndex >= 0 && outputIndex < static_cast<int>(project_.outputs.size()) &&
+           outputHasScreen(project_.outputs[static_cast<std::size_t>(outputIndex)]);
+  }
+  // The rate a NO SCREEN output draws and sends at: its own, else the show's
+  // Refresh rate, else 60 (there is no screen to follow).
+  double noScreenRateHz(const OutputTarget& output) const {
+    if (output.noScreenRateHz > 1.0) return output.noScreenRateHz;
+    return project_.outputRefreshRateHz > 1.0 ? project_.outputRefreshRateHz : 60.0;
+  }
+  double noScreenRateHz(int outputIndex) const {
+    if (outputIndex < 0 || outputIndex >= static_cast<int>(project_.outputs.size())) return 60.0;
+    return noScreenRateHz(project_.outputs[static_cast<std::size_t>(outputIndex)]);
   }
 
   bool setFocusedOutputType(const std::string& outputType) {
@@ -2285,6 +2310,8 @@
   double outputDisplayRefreshHz(int outputIndex) const {
     if (outputIndex < 0 || outputIndex >= static_cast<int>(project_.outputs.size())) return 0.0;
     const OutputTarget& out = project_.outputs[static_cast<std::size_t>(outputIndex)];
+    // NO SCREEN: its own rate, the one it is paced to.
+    if (out.noScreen && normalizeOutputType(out.outputType) != "stream") return noScreenRateHz(out);
     if (normalizeOutputType(out.outputType) == "stream") {
       const int mirror = out.mirrorSourceOutputIndex;
       if (mirror < 0 || mirror == outputIndex || mirror >= static_cast<int>(project_.outputs.size())) return 0.0;
@@ -4621,7 +4648,7 @@
         const OutputTarget& out = project_.outputs[static_cast<std::size_t>(focused)];
         const bool showsDeck = out.hostDeckIndex == project_.focusedDeckIndex ||
                                assignmentIndexForDeckOutput(project_.focusedDeckIndex, focused).has_value();
-        if (out.enabled && normalizeOutputType(out.outputType) != "stream" && showsDeck) {
+        if (out.enabled && outputHasScreen(out) && showsDeck) {
           return focused;
         }
       }
@@ -6440,7 +6467,7 @@
         continue;
       }
       const OutputTarget& output = project_.outputs[i];
-      if (output.enabled && output.outputType != "stream") {
+      if (output.enabled && outputHasScreen(output)) {
         return runtime.rendererD3DDevice;
       }
       if (!anyDevice) {
@@ -6516,7 +6543,7 @@
         }
       }
       const OutputTarget& output = project_.outputs[i];
-      if (output.enabled && output.outputType != "stream") {
+      if (output.enabled && outputHasScreen(output)) {
         return mode;
       }
       if (fallback.width == 0) {
@@ -8969,7 +8996,7 @@
   std::pair<int, int> outputRenderSizeForOutput(int outputIndex) const {
     if (project_.outputFollowDisplay && !project_.outputCanvasEnabled &&
         outputIndex >= 0 && outputIndex < static_cast<int>(project_.outputs.size()) &&
-        normalizeOutputType(project_.outputs[outputIndex].outputType) != "stream") {
+        outputHasScreen(project_.outputs[outputIndex])) {
       if (const OutputRuntime* runtime = runtimeForOutput(outputIndex);
           runtime && runtime->outputWindow &&
           (SDL_GetWindowFlags(runtime->outputWindow) & (SDL_WINDOW_HIDDEN | SDL_WINDOW_FULLSCREEN)) ==
@@ -8999,6 +9026,10 @@
     // Compositing straight to 1080 is a quarter of the pixels and skips the
     // scale entirely.
     const OutputTarget& recOut = project_.outputs[outputIndex];
+    // NO SCREEN: its own raster.
+    if (recOut.noScreen && normalizeOutputType(recOut.outputType) != "stream") {
+      return {std::max(16, recOut.noScreenWidth), std::max(16, recOut.noScreenHeight)};
+    }
     if (project_.recordingWidth > 0 && project_.recordingHeight > 0 &&
         normalizeOutputType(recOut.outputType) == "stream" &&
         outputStreamProtocolIsFile(
@@ -9796,6 +9827,13 @@
   }
 
   bool enableOutputFullscreen(int outputIndex, bool withToast) {
+    // NO SCREEN: there is no screen to fill. Its hidden window stays as it is
+    // (every automatic path -- enabling, display moves, recovery -- comes here).
+    if (outputIndex >= 0 && outputIndex < static_cast<int>(project_.outputs.size()) &&
+        !outputHasScreen(project_.outputs[static_cast<std::size_t>(outputIndex)])) {
+      if (withToast) triggerToast("fullscreen: this output has no screen");
+      return false;
+    }
     OutputRuntime* runtime = runtimeForOutput(outputIndex);
     if (!runtime || !runtime->outputWindow) {
       if (outputIndex >= 0 && outputIndex < static_cast<int>(project_.outputs.size()) &&
@@ -9990,14 +10028,18 @@
 
     std::string label = output.name.empty() ? outputDefaultName(outputIndex) : output.name;
     bool streamType = output.outputType == "stream";
-    std::string title = std::string(kOutputTitle) + " - " + label + (streamType ? " [stream]" : "");
-    Uint32 windowFlags = streamType
+    // No screen (a stream, or NO SCREEN): the window stays hidden and is
+    // never presented; the picture is drawn off-screen at the raster.
+    const bool screenless = !outputHasScreen(output);
+    std::string title = std::string(kOutputTitle) + " - " + label +
+                        (streamType ? " [stream]" : screenless ? " [no screen]" : "");
+    Uint32 windowFlags = screenless
       ? SDL_WINDOW_HIDDEN
       : (SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE);
     // A recording is a hidden stream output, so HDR applies to those too:
     // its float compositor is what an HDR recording is made from.
     const bool wantHdr = outputWantsHdr(outputIndex);
-    if (streamType && !wantHdr && spareStreamWindow_) {
+    if (screenless && !wantHdr && spareStreamWindow_) {
       // The one built while Deckboy started (prepareSpareStreamRenderer).
       runtime.outputWindow = spareStreamWindow_;
       runtime.outputRenderer = spareStreamRenderer_;
@@ -10024,7 +10066,7 @@
     applyDeckboyWindowIcon(runtime.outputWindow);
 
     if (!runtime.outputRenderer) {
-      runtime.outputRenderer = streamType ? createOffscreenGpuRenderer(wantHdr) : nullptr;
+      runtime.outputRenderer = screenless ? createOffscreenGpuRenderer(wantHdr) : nullptr;
     }
     if (!runtime.outputRenderer) {
       runtime.outputRenderer = createOutputRenderer(runtime.outputWindow, wantHdr);
@@ -10038,9 +10080,10 @@
       triggerToast(outputLabel(outputIndex) + ": HDR is not available on this renderer - running SDR",
                    ToastKind::Warning, kToastReadableMs);
     }
-    if (runtime.outputRenderer && !streamType) {
-      // Program output stays vsynced to its display; stream-only outputs run
-      // unthrottled (per-renderer vsync is an SDL3 runtime property).
+    if (runtime.outputRenderer && !screenless) {
+      // Program output stays vsynced to its display; outputs with no screen
+      // run unthrottled and are paced by their own rate (per-renderer vsync
+      // is an SDL3 runtime property).
       SDL_SetRenderVSync(runtime.outputRenderer, 1);
     }
     if (!runtime.outputRenderer) {
@@ -10065,7 +10108,7 @@
 
     applyOutputDisplaySelection(outputIndex);
     applyOutputNdiSettings(outputIndex, false);
-    if (output.enabled && !streamType) {
+    if (output.enabled && !screenless) {
       // Defer fullscreen by one event loop tick. On macOS, SDL_SetWindowFullscreen
       // goes fullscreen on NSWindow.screen, which is only committed after the run
       // loop processes the preceding SDL_SetWindowPosition / SDL_ShowWindow calls.
@@ -10614,7 +10657,7 @@
     if ((project_.hdrOutputs >> outputIndex) & 1u) return true;
     if (!((project_.hdrAutoOutputs >> outputIndex) & 1u)) return false;
     const OutputTarget& output = project_.outputs[static_cast<std::size_t>(outputIndex)];
-    if (normalizeOutputType(output.outputType) == "stream") return false;
+    if (!outputHasScreen(output)) return false;
     return outputScreenInHdr(outputIndex);
   }
 
@@ -10674,8 +10717,10 @@
     }
     OutputTarget& output = project_.outputs[outputIndex];
     output.outputType = normalizeOutputType(output.outputType);
-    bool streamType = output.outputType == "stream";
-    bool windowOutputEnabled = output.enabled && !streamType;
+    // No screen (a stream, or NO SCREEN): never shown, placed or fullscreened;
+    // only its (hidden) window's size follows the raster.
+    const bool screenless = !outputHasScreen(output);
+    bool windowOutputEnabled = output.enabled && !screenless;
     OutputRuntime* runtime = runtimeForOutput(outputIndex);
     if (!runtime || !runtime->outputWindow) {
       return;
@@ -10698,7 +10743,7 @@
 
     SDL_WindowFlags flags = SDL_GetWindowFlags(runtime->outputWindow);
     bool fullscreen = (flags & SDL_WINDOW_FULLSCREEN) != 0;
-    if (!streamType && fullscreen && allowFullscreenTransition) {
+    if (!screenless && fullscreen && allowFullscreenTransition) {
       SDL_SetWindowFullscreen(runtime->outputWindow, false);
       flags = SDL_GetWindowFlags(runtime->outputWindow);
       fullscreen = (flags & SDL_WINDOW_FULLSCREEN) != 0;
@@ -10715,10 +10760,10 @@
       runtime->lastRecoveryAttemptMs = now;
       setOutputHealthState(outputIndex, OutputHealthState::Recovering, "switching display");
     }
-    if (streamType || canApplyGeometry) {
+    if (screenless || canApplyGeometry) {
       SDL_SetWindowSize(runtime->outputWindow, targetW, targetH);
     }
-    if (!streamType && haveDisplayBounds && canApplyGeometry) {
+    if (!screenless && haveDisplayBounds && canApplyGeometry) {
       int x = bounds.x + std::max(0, (bounds.w - targetW) / 2) + outputIndex * 20;
       int y = bounds.y + std::max(0, (bounds.h - targetH) / 2) + outputIndex * 20;
       if (targetW > bounds.w) x = bounds.x + 20 + outputIndex * 20;
@@ -10851,6 +10896,11 @@
     if (displayCount <= 0) {
       return;
     }
+    // From NO SCREEN, the next display is a screen again.
+    if (focusedOutput().noScreen) {
+      setFocusedOutputNoScreen(false);
+      return;
+    }
     OutputTarget& output = focusedOutputMutable();
     output.displayIndex = (output.displayIndex + direction + displayCount) % displayCount;
     recordOutputDisplayName(output);
@@ -10881,11 +10931,60 @@
     markProjectDirty();
   }
 
+  // NO SCREEN on or off for the focused output (Hardware display's first
+  // choice, DISPLAY NONE). The runtime is rebuilt: a hidden window and an
+  // off-screen renderer, or a window on its display again.
+  bool setFocusedOutputNoScreen(bool on) {
+    normalizeProject(project_);
+    if (project_.outputs.empty()) return false;
+    const int outputIndex = std::clamp(project_.focusedOutputIndex, 0, static_cast<int>(project_.outputs.size()) - 1);
+    OutputTarget& output = project_.outputs[static_cast<std::size_t>(outputIndex)];
+    if (output.noScreen == on) return true;
+    output.noScreen = on;
+    if (OutputRuntime* rt = runtimeForOutput(outputIndex)) rt->noScreenDueNs = 0;
+    if (!recreateOutputRuntime(outputIndex)) {
+      setOutputHealthState(outputIndex, OutputHealthState::Error, on ? "no screen failed" : "screen failed");
+      triggerToast(on ? "no screen: failed" : "screen: failed", ToastKind::Warning, kToastReadableMs);
+      return false;
+    }
+    triggerToast(on ? deckboy::core::i18n::format("{1}: no screen -- feeds only, at {2}",
+                                   {outputLabel(outputIndex), formatRefreshRateLabel(noScreenRateHz(outputIndex))})
+                    : deckboy::core::i18n::format("{1}: on its screen again", {outputLabel(outputIndex)}));
+    playUiSound(UiSoundEffect::Toggle);
+    markProjectDirty();
+    return true;
+  }
+
+  // A NO SCREEN output's own raster and rate (w/h <= 0 keep the size; hz < 0
+  // keeps the rate, 0 = the show's or 60). Resized in place: the compositor
+  // and the hidden window follow outputRequestedRenderSize.
+  bool setFocusedNoScreenFormat(int width, int height, double hz) {
+    normalizeProject(project_);
+    if (project_.outputs.empty()) return false;
+    const int outputIndex = std::clamp(project_.focusedOutputIndex, 0, static_cast<int>(project_.outputs.size()) - 1);
+    OutputTarget& output = project_.outputs[static_cast<std::size_t>(outputIndex)];
+    if (width > 0 && height > 0) {
+      output.noScreenWidth = std::clamp(width, 16, 8192);
+      output.noScreenHeight = std::clamp(height, 16, 8192);
+    }
+    if (hz >= 0.0) output.noScreenRateHz = hz > 1.0 ? std::clamp(hz, 1.0, 240.0) : 0.0;
+    if (OutputRuntime* rt = runtimeForOutput(outputIndex)) rt->noScreenDueNs = 0;
+    if (output.noScreen) applyOutputDisplaySelection(outputIndex);
+    triggerToast(deckboy::core::i18n::format("{1}: {2}x{3} at {4}",
+                                             {outputLabel(outputIndex), std::to_string(output.noScreenWidth),
+                                              std::to_string(output.noScreenHeight),
+                                              formatRefreshRateLabel(noScreenRateHz(output))}));
+    markProjectDirty();
+    return true;
+  }
+
   bool setOutputDisplayIndex(int index) {
     int displayCount = deckboyGetNumVideoDisplays();
     if (displayCount <= 0 || index < 0 || index >= displayCount) {
       return false;
     }
+    // A display chosen is a screen wanted: NO SCREEN goes off first.
+    if (focusedOutput().noScreen && !setFocusedOutputNoScreen(false)) return false;
     OutputTarget& output = focusedOutputMutable();
     output.displayIndex = index;
     recordOutputDisplayName(output);
@@ -11232,7 +11331,8 @@
       return false;
     }
     OutputTarget& output = project_.outputs[outputIndex];
-    if (!output.enabled || normalizeOutputType(output.outputType) != "window") {
+    // NO SCREEN has no window to recover: nothing to show, raise or fullscreen.
+    if (!output.enabled || normalizeOutputType(output.outputType) != "window" || output.noScreen) {
       return false;
     }
     OutputRuntime* runtime = runtimeForOutput(outputIndex);

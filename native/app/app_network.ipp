@@ -1755,7 +1755,7 @@
     bool firstOut = true;
     for (std::size_t o = 0; o < project_.outputs.size(); ++o) {
       const OutputTarget& target = project_.outputs[o];
-      if (normalizeOutputType(target.outputType) == "stream") continue;   // screens, not encoders
+      if (!outputHasScreen(target)) continue;   // screens, not encoders or NO SCREEN feeds
       if (!firstOut) out << ',';
       firstOut = false;
       out << "{\"index\":" << o + 1 << ",\"name\":\"" << escapeJson(outputLabel(static_cast<int>(o)))
@@ -3879,6 +3879,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "        SCOPES SOURCE PROGRAMME|<n> | SCOPES STATS (the programme output, full raster; HDR in nits)\n"
         "        SCOPES SOUND [RESET|SPECTROGRAM [ON|OFF]|SPECTRUM] (phase, third octaves or spectrogram, R 128 loudness and true peak of the focused playlist)\n"
         "        SCOPES AVSYNC [ON|OFF|RESET|CALIBRATE [OFF]] (A/V sync: each flash on the focused playlist against its 1 kHz burst, + = sound late; ON measures with the screen shut; CALIBRATE takes this input's own offset off)\n"
+        "output: DISPLAY NONE [WxH] [rate|AUTO] (the focused output: NO SCREEN, feeds only -- NDI, Spout, DeckLink, ST 2110 -- at its own raster and rate, 1920x1080 by default) | DISPLAY <n> (on a screen again)\n"
         "trust:  TRUST <ip|a.b.c.d/bits> | TRUST REMOVE <entry> | TRUST LAST | TRUST LIST | TRUST CLEAR\n"
         "        (with Listen on: all interfaces, only these machines may control this one)\n"
         "        COMPANIONPASS <passphrase>|OFF - other machines must send AUTH <passphrase> first\n"

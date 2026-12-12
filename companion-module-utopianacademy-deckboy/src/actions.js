@@ -1893,6 +1893,71 @@ export function buildActions(self) {
 				else send(`OUTPUT TRANSITION ${mode.toUpperCase()} ${Math.min(10, Math.max(0, Number(options.seconds) || 0))}`)
 			},
 		},
+		output_no_screen: {
+			name: 'Output: no screen (feeds only)',
+			description: 'An output with no window on any display: it only feeds NDI, Spout, DeckLink or ST 2110, at its own size and rate. Or put it on a screen again.',
+			options: [
+				{ type: 'number', label: 'Output', id: 'output', default: 1, min: 1, max: 16, asInteger: true },
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Screen',
+					id: 'mode',
+					default: 'none',
+					choices: [
+						{ id: 'none', label: 'No screen (feeds only)' },
+						{ id: 'screen', label: 'On a screen (display below)' },
+					],
+				},
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Size (no screen)',
+					id: 'size',
+					default: '1920x1080',
+					choices: [
+						{ id: 'keep', label: 'Keep' },
+						{ id: '1280x720', label: '1280x720' },
+						{ id: '1920x1080', label: '1920x1080' },
+						{ id: '3840x2160', label: '3840x2160' },
+					],
+				},
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Rate (no screen)',
+					id: 'rate',
+					default: 'auto',
+					choices: [
+						{ id: 'keep', label: 'Keep' },
+						{ id: 'auto', label: "Auto (the show's, or 60)" },
+						{ id: '23.976', label: '23.98' },
+						{ id: '24', label: '24' },
+						{ id: '25', label: '25' },
+						{ id: '29.97', label: '29.97' },
+						{ id: '30', label: '30' },
+						{ id: '50', label: '50' },
+						{ id: '59.94', label: '59.94' },
+						{ id: '60', label: '60' },
+					],
+				},
+				{ type: 'number', label: 'Display (on a screen)', id: 'display', default: 1, min: 1, max: 16, asInteger: true },
+			],
+			callback: async ({ options }) => {
+				const output = Math.max(1, Math.round(Number(options.output) || 1))
+				send(`OUTPUT SELECT ${output}`)
+				if (String(options.mode ?? 'none') === 'screen') {
+					send(`DISPLAY ${Math.max(1, Math.round(Number(options.display) || 1))}`)
+					return
+				}
+				const parts = ['DISPLAY NONE']
+				const size = String(options.size ?? 'keep')
+				const rate = String(options.rate ?? 'keep')
+				if (size !== 'keep') parts.push(size)
+				if (rate !== 'keep') parts.push(rate)
+				send(parts.join(' '))
+			},
+		},
 		output_monitor: {
 			name: "Desk monitor: which output it shows",
 			description: "0 gives the monitor back to the playlist's own output.",

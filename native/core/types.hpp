@@ -2838,6 +2838,18 @@ struct OutputTarget {
   // changes by itself.
   std::string transitionMode = "playlist";
   double transitionSeconds = kDefaultTransitionSeconds;
+  // NO SCREEN (James 2026-12-12: "an output should be able to be only NDI",
+  // "yes, no screen"): no window on any display; drawn off-screen at the
+  // show's resolution and refresh rate (auto = 60) and paced to it, for
+  // whatever it feeds (NDI and its key, Spout, DeckLink, ST 2110, a stream).
+  // Settings > Video Outputs > Screen > Hardware display: NO SCREEN.
+  bool noScreen = false;
+  // Its OWN raster and rate (with no screen there is nothing to be native
+  // to, and the show-wide raster belongs to the screens): 0 rate = the
+  // show's Refresh rate, or 60 on auto.
+  int noScreenWidth = 1920;
+  int noScreenHeight = 1080;
+  double noScreenRateHz = 0.0;
 };
 
 

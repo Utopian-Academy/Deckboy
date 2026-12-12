@@ -6375,3 +6375,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	स्वयं-जा�
 calibrated: this input's own {1} taken off every reading	कैलिब्रेटेड: हर रीडिंग से इस इनपुट का अपना {1} घटाया गया
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: अपेक्षित कुछ नहीं, ON, OFF, RESET या CALIBRATE [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: पहले पाँच रीडिंग चाहिए (इस इनपुट से होकर, पक्का सिंक वाला स्रोत)
+Custom...	अपना...
+Output Raster	आउटपुट रास्टर
+SCREEN OUTPUT	स्क्रीन आउटपुट
+no screen: failed	कोई स्क्रीन नहीं: विफल
+{1}: {2}x{3} at {4}	{1}: {2}x{3}, {4} पर
+NO SCREEN (feeds only)	कोई स्क्रीन नहीं (केवल फ़ीड)
+{1}: on its screen again	{1}: फिर से अपनी स्क्रीन पर
+ITS OWN SIZE (no screen to follow)	अपना ही आकार (अनुसरण हेतु स्क्रीन नहीं)
+DISPLAY: no screen could not be set	DISPLAY: बिना स्क्रीन मोड तय नहीं हो सका
+{1}: no screen -- feeds only, at {2}	{1}: कोई स्क्रीन नहीं -- केवल फ़ीड, {2} पर
+' is not WIDTHxHEIGHT, a rate or AUTO	' चौड़ाईxऊँचाई, कोई दर या स्वचालित नहीं है

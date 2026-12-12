@@ -6387,3 +6387,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	KORAMIRA: vekaku nakae 
 calibrated: this input's own {1} taken off every reading	talseto: {1} sov dorkana nakae seti vap kae ala tala
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: grai vaala / ON / OFF / RESET / CALIBRATE [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: peni 5 talaku muna (munga unatoko, dora dorkana nakae)
+Custom...	Korasovo...
+Output Raster	Senareta
+SCREEN OUTPUT	VEKADEKA SENADORA
+no screen: failed	vavekadeka: vapelo
+{1}: {2}x{3} at {4}	{1}: {2}x{3} kae {4}
+NO SCREEN (feeds only)	VAVEKADEKA (senkanaku)
+{1}: on its screen again	{1}: novtok kae vekadeka sova
+ITS OWN SIZE (no screen to follow)	TAMA SOVA (va vekadeka dop novtoki so)
+DISPLAY: no screen could not be set	DISPLAY: va pel seti vavekadeka
+{1}: no screen -- feeds only, at {2}	{1}: vavekadeka -- senkanaku, kae {2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' va esa RANATAMAxALKA, zara / KOROPATAKI

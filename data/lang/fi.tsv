@@ -6364,3 +6364,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	ITSETARKISTUS: tämä s
 calibrated: this input's own {1} taken off every reading	kalibroitu: tämän tulon oma {1} vähennetään joka lukemasta
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: odotettiin ei mitään, ON, OFF, RESET tai CALIBRATE [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: vaatii ensin viisi lukemaa (tunnetusti tahdissa oleva lähde tämän tulon kautta)
+Custom...	Oma...
+Output Raster	Lähtörasteri
+SCREEN OUTPUT	NÄYTÖN ULOSTULO
+no screen: failed	ei näyttöä: epäonnistui
+{1}: {2}x{3} at {4}	{1}: {2}x{3} taajuudella {4}
+NO SCREEN (feeds only)	EI NÄYTTÖÄ (vain syötteet)
+{1}: on its screen again	{1}: taas omalla näytöllään
+ITS OWN SIZE (no screen to follow)	OMA KOKO (ei seurattavaa näyttöä)
+DISPLAY: no screen could not be set	DISPLAY: ei näyttöä -tilaa ei voitu asettaa
+{1}: no screen -- feeds only, at {2}	{1}: ei näyttöä -- vain syötteet, taajuudella {2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' ei ole LEVEYSxKORKEUS, taajuus eikä AUTOM.

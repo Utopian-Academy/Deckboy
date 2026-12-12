@@ -6278,3 +6278,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	ກວດຕົນເ�
 calibrated: this input's own {1} taken off every reading	ປັບທຽບແລ້ວ: ຫັກ {1} ຂອງອິນພຸດນີ້ເອງອອກຈາກທຸກຄ່າອ່ານ
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: ຕ້ອງໃສ່ ບໍ່ມີຫຍັງ, ON, OFF, RESET ຫຼື CALIBRATE [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: ຕ້ອງອ່ານຄ່າ 5 ຄັ້ງກ່ອນ (ແຫຼ່ງທີ່ຮູ້ວ່າຊິງກັນ ຜ່ານອິນພຸດນີ້)
+Custom...	ກຳນົດເອງ...
+Output Raster	ຣາສເຕີຂາອອກ
+SCREEN OUTPUT	ຂາອອກໜ້າຈໍ
+no screen: failed	ບໍ່ມີໜ້າຈໍ: ລົ້ມເຫຼວ
+{1}: {2}x{3} at {4}	{1}: {2}x{3} ທີ່ {4}
+NO SCREEN (feeds only)	ບໍ່ມີໜ້າຈໍ (feed ເທົ່ານັ້ນ)
+{1}: on its screen again	{1}: ຢູ່ໜ້າຈໍຂອງມັນອີກຄັ້ງ
+ITS OWN SIZE (no screen to follow)	ຂະໜາດຂອງມັນເອງ (ບໍ່ມີໜ້າຈໍໃຫ້ຕາມ)
+DISPLAY: no screen could not be set	DISPLAY: ຕັ້ງເປັນບໍ່ມີໜ້າຈໍບໍ່ໄດ້
+{1}: no screen -- feeds only, at {2}	{1}: ບໍ່ມີໜ້າຈໍ -- feed ເທົ່ານັ້ນ, ທີ່ {2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' ບໍ່ແມ່ນ ກວ້າງxສູງ, ອັດຕາ ຫຼື ອັດຕະໂນມັດ

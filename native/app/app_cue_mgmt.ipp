@@ -8231,6 +8231,10 @@
         triggerToast("fullscreen: stream output");
         return;
       }
+      if (output.noScreen) {
+        triggerToast("fullscreen: this output has no screen");
+        return;
+      }
       if (!output.enabled) {
         setFocusedOutputEnabled(true);
         playUiSound(UiSoundEffect::Toggle);

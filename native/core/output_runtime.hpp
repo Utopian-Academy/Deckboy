@@ -709,6 +709,9 @@ struct OutputRuntime {
   std::vector<std::uint8_t> previewTapScratch;  // BGRA32 as the ring hands it over
   bool recoveryPausedByEscape = false;
   bool fullscreenIntended = false;  // user explicitly wants fullscreen — re-assert if dropped
+  // NO SCREEN: when its next frame is due (SDL_GetTicksNS); 0 = draw now.
+  Uint64 noScreenDueNs = 0;
+  std::uint64_t noScreenFramesDrawn = 0;
   // The display this output is pinned to (by name) is not currently attached.
   // Parks recovery instead of slamming the program feed fullscreen onto
   // whatever monitor inherited the index — unplugging a projector must not

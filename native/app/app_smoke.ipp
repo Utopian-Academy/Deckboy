@@ -2478,6 +2478,10 @@
       project.outputs[0].ndiKeyEnabled = true;
       project.outputs[0].ndiKeySourceName = "Program Key";
       project.outputs[0].outputId = "out-smoke-program";
+      project.outputs[0].noScreen = true;           // NO SCREEN, its own raster and rate
+      project.outputs[0].noScreenWidth = 1280;
+      project.outputs[0].noScreenHeight = 720;
+      project.outputs[0].noScreenRateHz = 25.0;
       project.outputs[0].outputAlpha = 0.82f;
       project.outputs[0].outputDelayMs = 240;
       project.outputs[0].outputTimeOverlayEnabled = true;
@@ -3646,6 +3650,11 @@
         expect(loaded.panicProfile == "fade_rewind", "panic profile persisted");
         expect(std::abs(loaded.panicFadeSeconds - 1.4) < 0.01 && loaded.panicAutoRestore, "panic options persisted");
         expect(loaded.focusedOutputIndex == 1, "focused output persisted");
+        expect(loaded.outputs.size() == 2 && loaded.outputs[0].noScreen && !loaded.outputs[1].noScreen &&
+               loaded.outputs[0].noScreenWidth == 1280 && loaded.outputs[0].noScreenHeight == 720 &&
+               std::abs(loaded.outputs[0].noScreenRateHz - 25.0) < 0.001 &&
+               loaded.outputs[1].noScreenWidth == 1920 && loaded.outputs[1].noScreenRateHz == 0.0,
+               "NO SCREEN and its own raster and rate persisted");
         expect(loaded.outputs.size() == 2 &&
                loaded.outputs[0].name == "Program Out" &&
                loaded.outputs[1].name == "Stage Left Stream" &&

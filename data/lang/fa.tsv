@@ -6386,3 +6386,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	خودآزمایی: ا�
 calibrated: this input's own {1} taken off every reading	کالیبره شد: {1} مخصوص این ورودی از هر خوانش کسر می‌شود
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: انتظار می‌رفت هیچ‌چیز، ON، OFF، RESET یا CALIBRATE [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: ابتدا پنج خوانش لازم است (منبعی که همگامی‌اش معلوم است، از طریق این ورودی)
+Custom...	سفارشی...
+Output Raster	رستر خروجی
+SCREEN OUTPUT	خروجی صفحه‌نمایش
+no screen: failed	بدون صفحه‌نمایش: ناموفق
+{1}: {2}x{3} at {4}	{1}: {2}x{3} با {4}
+NO SCREEN (feeds only)	بدون صفحه‌نمایش (فقط فیدها)
+{1}: on its screen again	{1}: دوباره روی صفحه‌نمایش خودش
+ITS OWN SIZE (no screen to follow)	اندازهٔ خودش (صفحه‌ای برای دنبال کردن نیست)
+DISPLAY: no screen could not be set	DISPLAY: حالت بدون صفحه‌نمایش تنظیم نشد
+{1}: no screen -- feeds only, at {2}	{1}: بدون صفحه‌نمایش -- فقط فیدها، با {2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' نه عرضxارتفاع است، نه نرخ، نه خودکار

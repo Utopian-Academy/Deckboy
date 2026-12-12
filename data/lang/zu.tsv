@@ -6358,3 +6358,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	UKUZIHLOLA: lolu hlu lu
 calibrated: this input's own {1} taken off every reading	kulinganisiwe: kususwa {1} kwale-input uqobo kukho konke ukukala
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: kulindeleke lutho, ON, OFF, RESET noma CALIBRATE [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: kudingeka izilinganiso ezinhlanu kuqala (umthombo owaziwa ukuthi uvumelanisiwe, ngale-input)
+Custom...	Okwakho...
+Output Raster	Irasta yokuphumayo
+SCREEN OUTPUT	OKUPHUMAYO KWESIKRINI
+no screen: failed	asikho isikrini: kuhlulekile
+{1}: {2}x{3} at {4}	{1}: {2}x{3} ku-{4}
+NO SCREEN (feeds only)	AKUKHO ISIKRINI (okusakazwayo kuphela)
+{1}: on its screen again	{1}: isesikrinini sayo futhi
+ITS OWN SIZE (no screen to follow)	UBUKHULU BAYO (asikho isikrini sokulandela)
+DISPLAY: no screen could not be set	DISPLAY: akukwazanga ukusetha ukungabi nesikrini
+{1}: no screen -- feeds only, at {2}	{1}: asikho isikrini -- okusakazwayo kuphela, ku-{2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' akusiyo UBUBANZIxUBUDE, izinga noma OKUZENZAKALELAYO

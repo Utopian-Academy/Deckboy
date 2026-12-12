@@ -635,6 +635,12 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_av_step.py --exe ./build/Deckboy
 
+      # An output with no screen: no window, its own raster, paced to its own
+      # rate (no NDI runtime on CI: the receiver half is skipped there).
+      - name: Output with no screen
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_ndi_only.py --exe ./build/Deckboy
+
       # A cue's AUDIO switch acts on the cue that is playing, from where it is.
       - name: Cue audio switch on air
         if: matrix.features == 'all'
@@ -2002,6 +2008,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "the A/V sync card or analyser failed" }
           python tools/check_av_step.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "lip sync after a pause failed" }
+          python tools/check_ndi_only.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "the output with no screen failed" }
           python tools/check_cue_audio_live.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "the cue audio switch on air failed" }
           python tools/check_audio_monitor.py build\Release\Deckboy.exe

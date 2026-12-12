@@ -6360,3 +6360,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	ΑΥΤΟΕΛΕΓΧΟΣ:
 calibrated: this input's own {1} taken off every reading	βαθμονομήθηκε: αφαίρεση {1} αυτής της εισόδου από κάθε μέτρηση
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: αναμένεται τίποτα, ON, OFF, RESET ή CALIBRATE [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: θέλει πρώτα πέντε μετρήσεις (πηγή γνωστά συγχρονισμένη, μέσω αυτής της εισόδου)
+Custom...	Προσαρμοσμένο...
+Output Raster	Ράστερ εξόδου
+SCREEN OUTPUT	ΕΞΟΔΟΣ ΟΘΟΝΗΣ
+no screen: failed	χωρίς οθόνη: αποτυχία
+{1}: {2}x{3} at {4}	{1}: {2}x{3} στα {4}
+NO SCREEN (feeds only)	ΧΩΡΙΣ ΟΘΟΝΗ (μόνο ροές)
+{1}: on its screen again	{1}: ξανά στη δική της οθόνη
+ITS OWN SIZE (no screen to follow)	ΔΙΚΟ ΜΕΓΕΘΟΣ (καμία οθόνη για ακολούθηση)
+DISPLAY: no screen could not be set	DISPLAY: αδυναμία ορισμού λειτουργίας χωρίς οθόνη
+{1}: no screen -- feeds only, at {2}	{1}: χωρίς οθόνη -- μόνο ροές, στα {2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' δεν είναι ΠΛΑΤΟΣxΥΨΟΣ, ρυθμός ή ΑΥΤΟΜΑΤΟ

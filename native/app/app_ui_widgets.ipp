@@ -1314,12 +1314,12 @@
 
   std::vector<std::pair<std::string, std::string>> outputDisplayDropdownChoices() const {
     std::vector<std::pair<std::string, std::string>> choices;
+    // First: no screen at all, an output that only feeds (NDI, Spout,
+    // DeckLink, ST 2110, a stream). James 2026-12-12.
+    choices.push_back({"none", "NO SCREEN (feeds only)"});
     int displayCount = deckboyGetNumVideoDisplays();
     for (int displayIndex = 0; displayIndex < displayCount; ++displayIndex) {
       choices.push_back({std::to_string(displayIndex), displayChoiceLabel(displayIndex)});
-    }
-    if (choices.empty()) {
-      choices.push_back({"-1", "Display none"});
     }
     return choices;
   }

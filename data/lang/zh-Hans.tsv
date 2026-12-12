@@ -6367,3 +6367,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	自检：此播放列�
 calibrated: this input's own {1} taken off every reading	已校准：每次读数都扣除此输入自身的 {1}
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC：应为无、ON、OFF、RESET 或 CALIBRATE [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE：需要先有五次读数（已知同步的信号源，经由此输入）
+Custom...	自定义...
+Output Raster	输出栅格
+SCREEN OUTPUT	屏幕输出
+no screen: failed	无屏幕：失败
+{1}: {2}x{3} at {4}	{1}：{2}x{3}，{4}
+NO SCREEN (feeds only)	无屏幕（仅输出流）
+{1}: on its screen again	{1}：重新回到其屏幕
+ITS OWN SIZE (no screen to follow)	自身尺寸（无屏幕可跟随）
+DISPLAY: no screen could not be set	DISPLAY：无法设置为无屏幕
+{1}: no screen -- feeds only, at {2}	{1}：无屏幕 -- 仅输出流，{2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' 不是宽度x高度、速率或自动

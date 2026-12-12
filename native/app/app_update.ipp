@@ -1812,6 +1812,26 @@
         }
         continue;
       }
+      // NO SCREEN: no display's refresh to pace it, so it is paced by its own
+      // rate. It draws (and sends) only when its next frame is due, and the
+      // due time steps by exactly one period, so 59.94 is 59.94 on average
+      // whatever the desk ticks at (it must tick at least as fast). A few ms
+      // early counts as due, or a desk ticking at the same rate would miss
+      // every other frame on jitter. Before this, a windowless output sent
+      // NDI at the desk's tick (46-52/s measured) while declaring 30.
+      if (project_.outputs[outputIndex].noScreen &&
+          normalizeOutputType(project_.outputs[outputIndex].outputType) != "stream") {
+        if (OutputRuntime* rt = runtimeForOutput(outputIndex)) {
+          const Uint64 now = SDL_GetTicksNS();
+          const Uint64 period = static_cast<Uint64>(1.0e9 / noScreenRateHz(outputIndex));
+          constexpr Uint64 kEarlyNs = 4000000;
+          if (rt->noScreenDueNs != 0 && now + kEarlyNs < rt->noScreenDueNs) continue;
+          rt->noScreenDueNs = (rt->noScreenDueNs == 0 || now > rt->noScreenDueNs + period)
+            ? now + period            // first frame, or fell a frame behind: start again from now
+            : rt->noScreenDueNs + period;
+          ++rt->noScreenFramesDrawn;
+        }
+      }
       renderOutputWindow(outputIndex);
     }
 

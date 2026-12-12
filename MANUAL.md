@@ -1522,6 +1522,30 @@ the show. Each output is one of:
 - **NDI** — network video send, optionally with a separate key/alpha source.
   Needs the NDI runtime on the machine (see *Running Deckboy*).
 
+**An output with no screen.** An output does not need a screen. Choose
+**NO SCREEN (feeds only)**, the first choice under Settings → Video Outputs →
+Screen → **Hardware display**, and the output opens no window on any display.
+It still draws its picture, off-screen, and sends it to whatever is on for it:
+NDI and the NDI key (Devices), Spout, DeckLink, ST 2110, or a stream. What it
+**Shows** still applies, so a multiview can go out over NDI with no screen.
+
+- **Its own size and rate.** With no screen there is nothing to be native to,
+  and the show's raster belongs to the screens. So **Resolution** offers its
+  own size (720p, 1080p, 2160p or Custom; 1080p to start), and **Refresh
+  rate** its own rate (23.98 to 60), or auto: the show's Refresh rate, or 60.
+- **Paced to that rate.** It draws and sends one frame per period of its own
+  rate, and NDI receivers are told the same rate. The desk must run at least
+  that fast (it does at 60). A 4K NDI frame costs more than a 60th of a second
+  to read back and send on some machines, with or without a screen.
+- **ADD OUTPUT → NDI OUTPUT (no screen)** adds an output with no screen, NDI
+  on and the output on, in one press. **SCREEN OUTPUT** adds one as before.
+- Choosing a display under Hardware display puts it on that screen again.
+- Remote: `DISPLAY NONE [WxH] [rate|AUTO]`, `DISPLAY <n>`. STATUS says
+  `display=none`. Companion: *Output: no screen (feeds only)*.
+
+A **Stream** output is a no-screen output with an encoder; NO SCREEN is the
+same thing for every other feed.
+
 Per output you can set alpha, delay, colour space, orientation (0/90/180/270),
 a mirror, a test card, and a time overlay. **Mirror** (Settings → Video
 Outputs → Screen, under Orientation) reverses the output's picture:

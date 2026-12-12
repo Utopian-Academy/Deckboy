@@ -6294,3 +6294,15 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	AUTOTEST : cette playli
 calibrated: this input's own {1} taken off every reading	calibré : {1} propre à cette entrée retiré de chaque mesure
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC : attendu rien, ON, OFF, RESET ou CALIBRATE [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE : il faut d'abord cinq mesures (une source réputée synchrone, via cette entrée)
+Custom...	Personnalisé...
+Output Raster	Trame de sortie
+SCREEN OUTPUT	SORTIE ÉCRAN
+no screen: failed	pas d'écran : échec
+{1}: {2}x{3} at {4}	{1} : {2}x{3} à {4}
+NO SCREEN (feeds only)	PAS D'ÉCRAN (flux seuls)
+auto (the show's, or 60)	auto (celui du spectacle, ou 60)
+{1}: on its screen again	{1} : de nouveau sur son écran
+ITS OWN SIZE (no screen to follow)	SA PROPRE TAILLE (aucun écran à suivre)
+DISPLAY: no screen could not be set	DISPLAY : impossible de définir le mode sans écran
+{1}: no screen -- feeds only, at {2}	{1} : pas d'écran -- flux seuls, à {2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' n'est ni LARGEURxHAUTEUR, ni un débit, ni AUTO

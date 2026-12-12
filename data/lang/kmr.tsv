@@ -6361,3 +6361,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	XWE-KONTROL: ev lîstey
 calibrated: this input's own {1} taken off every reading	kalîbrekirî: {1} ya vê têketinê ji her xwendinê tê jêbirin
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: tiştek tune, ON, OFF, RESET an CALIBRATE hewce ye [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: pêşî pênc xwendin hewce ne (çavkaniyeke senkron, bi vê têketinê)
+Custom...	Taybet...
+Output Raster	Rastera derketinê
+SCREEN OUTPUT	DERKETINA EKRANÊ
+no screen: failed	bê ekran: têk çû
+{1}: {2}x{3} at {4}	{1}: {2}x{3} li {4}
+NO SCREEN (feeds only)	BÊ EKRAN (tenê weşan)
+{1}: on its screen again	{1}: dîsa li ser ekrana xwe
+ITS OWN SIZE (no screen to follow)	MEZINAHIYA XWE (ekran tune ku bişopîne)
+DISPLAY: no screen could not be set	DISPLAY: bê ekran nehat diyarkirin
+{1}: no screen -- feeds only, at {2}	{1}: bê ekran -- tenê weşan, li {2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' ne FIREHÎxBILINDAHÎ, rêjeyek an XWEBER e

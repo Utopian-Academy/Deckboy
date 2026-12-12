@@ -6361,3 +6361,14 @@ SELF-CHECK: this playlist plays the A/V Sync card itself	SJÁLFSPRÓFUN: þessi 
 calibrated: this input's own {1} taken off every reading	kvarðað: eigið {1} þessa inntaks dregið frá hverri mælingu
 SCOPES AVSYNC: expected nothing, ON, OFF, RESET or CALIBRATE [OFF]	SCOPES AVSYNC: búist við ekkert, ON, OFF, RESET eða CALIBRATE [OFF]
 SCOPES AVSYNC CALIBRATE: needs five readings first (a source known to be in sync, through this input)	SCOPES AVSYNC CALIBRATE: þarf fyrst fimm mælingar (uppsprettu sem vitað er að sé samstillt, gegnum þetta inntak)
+Custom...	Eigið...
+Output Raster	Úttaksflötur
+SCREEN OUTPUT	SKJÁÚTTAK
+no screen: failed	enginn skjár: mistókst
+{1}: {2}x{3} at {4}	{1}: {2}x{3} á {4}
+NO SCREEN (feeds only)	ENGINN SKJÁR (aðeins straumar)
+{1}: on its screen again	{1}: aftur á eigin skjá
+ITS OWN SIZE (no screen to follow)	EIGIN STÆRÐ (enginn skjár til að fylgja)
+DISPLAY: no screen could not be set	DISPLAY: ekki tókst að stilla á engan skjá
+{1}: no screen -- feeds only, at {2}	{1}: enginn skjár -- aðeins straumar, á {2}
+' is not WIDTHxHEIGHT, a rate or AUTO	' er ekki BREIDDxHÆÐ, tíðni eða SJÁLFVIRKT
