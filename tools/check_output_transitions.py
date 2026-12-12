@@ -13,7 +13,10 @@ read with OUTSNAP part-way through:
   - the first cue sent to Output 2 alone dissolves in over the playlist's
     picture, and a PLAYLIST'S take over it fades it out (it used to jump
     back to the playlist's old picture first);
-  - a MULTI-OUT group dissolves in on each output (it used to cut).
+  - a MULTI-OUT group dissolves in on each output (it used to cut);
+  - a moving pattern keeps moving after its dissolve, on one output's own
+    cue, in a MULTI-OUT group and in a MOSAIC (it froze: lanes never
+    animated their patterns, 0.99.432).
 
 Usage: python tools/check_output_transitions.py [--exe build/windows/Release/Deckboy.exe]
 """
@@ -49,6 +52,18 @@ def centre_rgb(path):
                 w, h = im.size
                 box = im.crop((w * 2 // 5, h * 2 // 5, w * 3 // 5, h * 3 // 5)).resize((1, 1))
                 return box.getpixel((0, 0))
+        except (OSError, ValueError):
+            time.sleep(0.05)
+    return None
+
+
+def picture(path):
+    """The whole of a BMP the desk wrote, small and grey."""
+    from PIL import Image
+    for _ in range(100):
+        try:
+            with Image.open(path) as im:
+                return im.convert("L").resize((160, 90))
         except (OSError, ValueError):
             time.sleep(0.05)
     return None
@@ -178,6 +193,42 @@ def main():
         o1, o2 = snaps("multi")
         check(mixed(o1), "MULTI-OUT: Output 1 dissolves (red to blue)", o1)
         check(o2 is not None and o2[0] > 35 and o2[1] > 35, "MULTI-OUT: Output 2 dissolves (red to green)", o2)
+
+        # STILL MOVING: Lumia on one output's own cue, in a MULTI-OUT and in a
+        # MOSAIC, read twice 0.8 s apart once the dissolve is over.
+        from PIL import ImageChops, ImageStat
+        shots = [0]
+
+        def moves(n, name):
+            got = []
+            for _ in range(2):
+                shots[0] += 1
+                path = os.path.join(root, "move%d-out%d.bmp" % (shots[0], n))
+                cmd("OUTSNAP %s %d" % (path, n))
+                time.sleep(0.12)
+                got.append(picture(path))
+                time.sleep(0.7)
+            diff = None if None in got else ImageStat.Stat(ImageChops.difference(got[0], got[1])).mean[0]
+            check(diff is not None and diff > 0.5, name, "change %.2f" % diff if diff is not None else "no picture")
+
+        for text in ("PATTERN ADD lumia", "SELECT 7", "CUEOUTPUT 2",
+                     "PATTERN ADD lumia", "PATTERN ADD lumia", "CUEGROUP MAKE 8 9", "CUEGROUP MODE MULTIOUT",
+                     "PATTERN ADD lumia", "PATTERN ADD lumia", "CUEGROUP MAKE 11 12", "CUEGROUP MODE MOSAIC"):
+            cmd(text)
+            time.sleep(0.2)
+        cmd("SELECT 7")
+        cmd("TAKE")
+        time.sleep(3.0)
+        moves(2, "a pattern on Output 2's own cue keeps moving after its dissolve")
+        cmd("SELECT 8")
+        cmd("TAKE")
+        time.sleep(3.0)
+        moves(1, "MULTI-OUT: Output 1's pattern keeps moving after the dissolve")
+        moves(2, "MULTI-OUT: Output 2's pattern keeps moving after the dissolve")
+        cmd("SELECT 11")
+        cmd("TAKE")
+        time.sleep(3.0)
+        moves(1, "MOSAIC: its patterns keep moving after the dissolve")
     finally:
         desk.close()
     print("\noutput transitions: %s" % ("all cases pass" if not failures else "%d FAILED" % failures))

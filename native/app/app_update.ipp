@@ -383,6 +383,100 @@
     }
   }
 
+  // A GENERATED PICTURE MOVES EVERY TICK: an animated pattern, a timer, a
+  // video synth, a tone's card, a mic. The playlist's own cue (update()) and
+  // every lane's (serviceLanes: one output's own cue, a group's layers) come
+  // through here. Lanes used to miss it: a pattern on one output alone or in a
+  // MULTI-OUT group froze the moment its dissolve ended (James 12-12).
+  // drawnKey keys the Colour cue's last-drawn colour per engine, so a lane and
+  // its playlist showing one cue each redraw on an edit.
+  void animateGeneratedPicture(int deckIndex, MediaEngine& engine, const Cue* activeCue, Uint64 now,
+                               const std::string& drawnKey) {
+    if (activeCue && activeCue->kind == CueKind::Pattern) {
+      // Only animated patterns need continuous rebuilds -- and only while
+      // the deck has a picture up. STOP darkens a deck and leaves its cue
+      // racked; rebuilding here regardless relit a stopped pattern on the
+      // very next tick, so STOP on an animated pattern did nothing visible.
+      // (a still pattern with a number on an oscillator moves too)
+      // A Colour cue holds still, but its colour can be changed on air (the
+      // inspector, the picker, FILL): redraw it when the colour differs from
+      // the one last drawn. Keyed by cue id, not deck number.
+      bool colourChanged = false;
+      if (normalizePatternTypeId(activeCue->path) == "colour-fill") {
+        const auto& c = activeCue->colourFill;
+        auto& drawn = colourFillDrawn_[drawnKey];
+        colourChanged = drawn[0] != c.hue || drawn[1] != c.saturation || drawn[2] != c.brightness;
+        drawn = {c.hue, c.saturation, c.brightness};
+      }
+      if ((patternTypeIsAnimated(activeCue->path) || deckboy::params::paramLfosOn(*activeCue) || colourChanged) &&
+          engine.hasPictureToShow()) {
+        engine.rebuildPatternFrame(*activeCue, static_cast<double>(now) / 1000.0);
+      }
+    }
+    // Timer cues redraw every tick from the transport clock. Unlike patterns
+    // this runs even while PAUSED: a held clock still has to repaint (the
+    // hold marker, and the overtime blink the source app requires to keep
+    // flashing when stopped).
+    if (activeCue && activeCue->kind == CueKind::Timer) {
+      // find, not operator[]: this runs every tick on the render path and
+      // operator[] would INSERT, quietly mutating the map from a read.
+      auto rtIt = timerRuntimes_.find(activeCue->id);
+      const double el = rtIt != timerRuntimes_.end() ? rtIt->second.elapsedSeconds : 0.0;
+      const bool run = rtIt != timerRuntimes_.end() && rtIt->second.running;
+      engine.rebuildTimerFrame(*activeCue, el, run);
+    } else if (activeCue && activeCue->kind == CueKind::VideoSynth) {
+      // Free-runs when nothing is playing: a visualiser that shows nothing
+      // without audio is useless during setup.
+      // SECONDS. animationNow_ is SDL_GetTicks(), i.e. MILLISECONDS, and the
+      // generator's parameter is wallSeconds -- passing it raw ran the
+      // oscillators a thousand times too fast. At 60fps that is ~16 units of
+      // phase per frame, which for sin() is not fast motion but complete
+      // aliasing: incoherent noise that changes every frame. It also put the
+      // usable speed range around 0.001 while the control floor was 0.01,
+      // which is why speed appeared to do nothing. rebuildPatternFrame
+      // already divides here; this did not.
+      engine.rebuildVideoSynthFrame(*activeCue,
+                                     static_cast<double>(animationNow_) / 1000.0,
+                                     reactiveAudioLevel_);
+    } else if (activeCue && activeCue->kind == CueKind::Mic) {
+      engine.setMicDefaultDevice(project_.audioInputDeviceName);
+      engine.pumpMic();
+      if (engine.micReleaseFinished()) {
+        engine.stop(true);
+      } else if (engine.state() == TransportState::Playing && engine.micRunning() &&
+                 !micFeedbackWarned_ && project_.decks[deckIndex].audioOutputDeviceName.empty()) {
+        // ONE WARNING, not a block: a mic into the same room's speakers can
+        // howl, and the default device is usually those speakers.
+        micFeedbackWarned_ = true;
+        triggerToast("mic live on the default speakers - watch for feedback",
+                     ToastKind::Warning, kToastReadableMs);
+      }
+      if (!engine.micError().empty() && !engine.micRunning()) {
+        // Reported on the cue's status row; nothing to pump.
+      }
+    } else if (activeCue && activeCue->kind == CueKind::Tone) {
+      // Topped up every tick rather than rendered in one block, so a level
+      // or frequency change is heard immediately instead of after the old
+      // buffer drains. Only while it PLAYS: this used to run whatever the
+      // transport said, so STOP and PAUSE left a tone sounding. And the card
+      // only while there is one, as a pattern's: a STOP that darkened the
+      // deck was relit by the next tick.
+      if (engine.state() == TransportState::Playing) {
+        // OSCILLATORS ON THE TONE: a copy with the pitch and level moved,
+        // filled only a short way ahead so a hand on a Motion zone is
+        // heard at once rather than after a fifth of a second.
+        if (activeCue->toneLfo[kToneLfoFreq].on || activeCue->toneLfo[kToneLfoLevel].on) {
+          Cue moved = *activeCue;
+          moved.tone = modulatedTone(*activeCue);
+          engine.pumpToneAudio(moved, 0.06);
+        } else {
+          engine.pumpToneAudio(*activeCue);
+        }
+      }
+      if (engine.hasPictureToShow()) engine.rebuildToneFrame(*activeCue);
+    }
+  }
+
   void update() {
     // The lava lamp draws in the desk theme's own inks.
     {
@@ -1123,89 +1217,7 @@
 
       // Animate pattern cues: rebuild frame every tick using wall-clock time.
       const Cue* activeCue = activeCuePtr(deckIndex);
-      if (activeCue && activeCue->kind == CueKind::Pattern) {
-        // Only animated patterns need continuous rebuilds -- and only while
-        // the deck has a picture up. STOP darkens a deck and leaves its cue
-        // racked; rebuilding here regardless relit a stopped pattern on the
-        // very next tick, so STOP on an animated pattern did nothing visible.
-        // (a still pattern with a number on an oscillator moves too)
-        // A Colour cue holds still, but its colour can be changed on air (the
-        // inspector, the picker, FILL): redraw it when the colour differs from
-        // the one last drawn. Keyed by cue id, not deck number.
-        bool colourChanged = false;
-        if (normalizePatternTypeId(activeCue->path) == "colour-fill") {
-          const auto& c = activeCue->colourFill;
-          auto& drawn = colourFillDrawn_[activeCue->id];
-          colourChanged = drawn[0] != c.hue || drawn[1] != c.saturation || drawn[2] != c.brightness;
-          drawn = {c.hue, c.saturation, c.brightness};
-        }
-        if ((patternTypeIsAnimated(activeCue->path) || deckboy::params::paramLfosOn(*activeCue) || colourChanged) &&
-            engine->hasPictureToShow()) {
-          engine->rebuildPatternFrame(*activeCue, static_cast<double>(now) / 1000.0);
-        }
-      }
-      // Timer cues redraw every tick from the transport clock. Unlike patterns
-      // this runs even while PAUSED: a held clock still has to repaint (the
-      // hold marker, and the overtime blink the source app requires to keep
-      // flashing when stopped).
-      if (activeCue && activeCue->kind == CueKind::Timer) {
-        // find, not operator[]: this runs every tick on the render path and
-        // operator[] would INSERT, quietly mutating the map from a read.
-        auto rtIt = timerRuntimes_.find(activeCue->id);
-        const double el = rtIt != timerRuntimes_.end() ? rtIt->second.elapsedSeconds : 0.0;
-        const bool run = rtIt != timerRuntimes_.end() && rtIt->second.running;
-        engine->rebuildTimerFrame(*activeCue, el, run);
-      } else if (activeCue && activeCue->kind == CueKind::VideoSynth) {
-        // Free-runs when nothing is playing: a visualiser that shows nothing
-        // without audio is useless during setup.
-        // SECONDS. animationNow_ is SDL_GetTicks(), i.e. MILLISECONDS, and the
-        // generator's parameter is wallSeconds -- passing it raw ran the
-        // oscillators a thousand times too fast. At 60fps that is ~16 units of
-        // phase per frame, which for sin() is not fast motion but complete
-        // aliasing: incoherent noise that changes every frame. It also put the
-        // usable speed range around 0.001 while the control floor was 0.01,
-        // which is why speed appeared to do nothing. rebuildPatternFrame
-        // already divides here; this did not.
-        engine->rebuildVideoSynthFrame(*activeCue,
-                                       static_cast<double>(animationNow_) / 1000.0,
-                                       reactiveAudioLevel_);
-      } else if (activeCue && activeCue->kind == CueKind::Mic) {
-        engine->setMicDefaultDevice(project_.audioInputDeviceName);
-        engine->pumpMic();
-        if (engine->micReleaseFinished()) {
-          engine->stop(true);
-        } else if (engine->state() == TransportState::Playing && engine->micRunning() &&
-                   !micFeedbackWarned_ && project_.decks[deckIndex].audioOutputDeviceName.empty()) {
-          // ONE WARNING, not a block: a mic into the same room's speakers can
-          // howl, and the default device is usually those speakers.
-          micFeedbackWarned_ = true;
-          triggerToast("mic live on the default speakers - watch for feedback",
-                       ToastKind::Warning, kToastReadableMs);
-        }
-        if (!engine->micError().empty() && !engine->micRunning()) {
-          // Reported on the cue's status row; nothing to pump.
-        }
-      } else if (activeCue && activeCue->kind == CueKind::Tone) {
-        // Topped up every tick rather than rendered in one block, so a level
-        // or frequency change is heard immediately instead of after the old
-        // buffer drains. Only while it PLAYS: this used to run whatever the
-        // transport said, so STOP and PAUSE left a tone sounding. And the card
-        // only while there is one, as a pattern's: a STOP that darkened the
-        // deck was relit by the next tick.
-        if (engine->state() == TransportState::Playing) {
-          // OSCILLATORS ON THE TONE: a copy with the pitch and level moved,
-          // filled only a short way ahead so a hand on a Motion zone is
-          // heard at once rather than after a fifth of a second.
-          if (activeCue->toneLfo[kToneLfoFreq].on || activeCue->toneLfo[kToneLfoLevel].on) {
-            Cue moved = *activeCue;
-            moved.tone = modulatedTone(*activeCue);
-            engine->pumpToneAudio(moved, 0.06);
-          } else {
-            engine->pumpToneAudio(*activeCue);
-          }
-        }
-        if (engine->hasPictureToShow()) engine->rebuildToneFrame(*activeCue);
-      }
+      animateGeneratedPicture(deckIndex, *engine, activeCue, now, activeCue ? activeCue->id : std::string());
       syncPipOverlayRuntimesForDeck(deckIndex, now);
       if (engine->reachedEnd()) {
         Deck& deck = project_.decks[deckIndex];

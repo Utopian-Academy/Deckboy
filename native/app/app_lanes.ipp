@@ -337,6 +337,15 @@
         engine.setEffectsOnGpu(deckEffectsCanStayOnGpu(laneIndex));
         engine.setSourcesOnGpu(deckSourcesCanStayOnGpu(laneIndex));
         engine.update();
+        // Its pattern, timer or synth moves as the playlist's own does.
+        if (d < static_cast<int>(project_.decks.size()) && !lane.leaving) {
+          const Deck& deck = project_.decks[static_cast<std::size_t>(d)];
+          const int ci = laneCueIndexNow(deck, lane);
+          if (ci >= 0) {
+            const Cue& cue = deck.cues[static_cast<std::size_t>(ci)];
+            animateGeneratedPicture(d, engine, &cue, now, cue.id + "@lane" + std::to_string(entry.first));
+          }
+        }
         // ITS CUE'S END (James 2026-11-28): no loop and no hold leaves this
         // output black (the engine marks it; the playlist's transport handler
         // finalizes its own, so this one finalizes the lane's). A lane does

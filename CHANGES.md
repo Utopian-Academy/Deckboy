@@ -1,5 +1,10 @@
 # CHANGES - Incremental Updates (March-October 2026)
 
+## Unreleased
+
+### Desk
+- Fixed: a moving pattern, timer, video synth or tone on one output's own cue, or in a group (MULTI-OUT, LAYERS, MOSAIC, TIMELINE), stopped moving when its transition ended, and the output showed a still picture until the next take. Only the playlist's own cue was animated each frame. Video cues were not affected. (0.99.432)
+
 ## 2026-12-11 - v0.99.432 (group cues; one output per cue; each output its own transition; the Pro Player; layer styles; Super Ripple; game controllers; editable shortcuts; crew pages; spoken countdown; INFO)
 
 ### Desk
