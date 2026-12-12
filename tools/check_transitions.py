@@ -435,8 +435,20 @@ def check_live_outgoing(args):
             "-map", "[v]", "-map", "2", "-c:v", "libx264", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-shortest", moving], check=True)
         write_ppm(black, 320, 180, lambda x, y: (0, 0, 0))
+        # Two clips that move all over, for the effects (check_live_outgoing_looks).
+        ripple, melt = os.path.join(media, "ripple.mp4"), os.path.join(media, "melt.mp4")
+        for clip in (ripple, melt):
+            subprocess.run([
+                "ffmpeg", "-v", "error", "-y",
+                "-f", "lavfi", "-i", "testsrc2=s=640x360:r=25:d=30",
+                "-f", "lavfi", "-i", "sine=frequency=330:duration=30",
+                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", clip], check=True)
         with Deckboy(args, "deckboy-live-outgoing-",
-                     extra_args=["--import", moving, "--import", black]) as db:
+                     extra_args=["--import", moving, "--import", black, "--import", ripple, "--import", melt]) as db:
+            for _ in range(80):   # the imports land a moment after the start
+                if db.send("SELECT 4").strip().startswith("OK"):
+                    break
+                time.sleep(0.25)
             db.send("OUTPUT ON")
             db.send("RECFORMAT 640x360 25")
             for case, pause_first in (("playing", False), ("paused", True)):
@@ -479,9 +491,75 @@ def check_live_outgoing(args):
                     failures.append("%s cue: the outgoing picture should have %s through the crossfade "
                                     "(%d fading frames, %.1f px)" % (case, want, len(fading), travel))
                 db.send("TRANSITION 0")
+            failures += check_live_outgoing_looks(db)
     for failure in failures:
         print("FAIL: " + failure)
     return 1 if failures else 0
+
+
+def check_live_outgoing_looks(db):
+    """A cue with EFFECTS, and a moving PATTERN, keep moving through the
+    transition out of them too, with no jump at the take (0.99.433: they
+    froze for the whole transition -- the pause before every take away from
+    Super Ripple). A 4 s WIPE LEFT to black leaves the right of the picture
+    to the outgoing cue: read twice, 0.6 s apart, it has to change; read
+    just before and just after the take, it must change no more than it
+    did in 0.3 s on air, give or take."""
+    from PIL import Image, ImageChops, ImageStat
+    failures = []
+    shots = [0]
+
+    def strip():
+        shots[0] += 1
+        path = os.path.join(db.root, "look%d.bmp" % shots[0])
+        db.send("OUTSNAP %s 1" % path)
+        for _ in range(100):
+            try:
+                with Image.open(path) as im:
+                    im = im.convert("L")
+                    w, h = im.size
+                    return im.crop((int(w * 0.82), int(h * 0.1), w, int(h * 0.9))).resize((48, 96))
+            except (OSError, ValueError):
+                time.sleep(0.05)
+        return None
+
+    def change(a, b):
+        return ImageStat.Stat(ImageChops.difference(a, b)).mean[0] if a and b else -1.0
+
+    # cue 1 is the moving bar, cue 2 black; 3 and 4 a test picture that moves
+    # all over, given an effect each here; 5 a pattern.
+    for text in ("SELECT 3", "FX ADD super_ripple", "SELECT 4", "FX ADD melt",
+                 "PATTERN ADD surf", "TRANSITION 4.0", "TRANSITIONSTYLE wipeleft"):
+        db.send(text)
+        time.sleep(0.3)
+    for cue, name in ((3, "a clip with Super Ripple"), (4, "a clip with Melt"), (5, "the Surf pattern")):
+        db.send("SELECT %d" % cue)
+        db.send("TAKE")
+        time.sleep(5.0)
+        on0 = strip()
+        time.sleep(0.3)   # about as long as a snap, the take and a snap take
+        on1 = strip()
+        db.send("SELECT 2")
+        db.send("TAKE")
+        time.sleep(0.05)
+        out0 = strip()
+        time.sleep(0.9)
+        out1 = strip()
+        time.sleep(0.6)
+        out2 = strip()
+        on_air, at_take, live = change(on0, on1), change(on1, out0), change(out1, out2)
+        ok_live = live > 0.3
+        ok_take = at_take >= 0 and at_take <= on_air * 1.5 + 1.0   # + a level: the CPU and the card convert NV12 a hair apart
+        print("live outgoing (%s): %.2f change in 0.6 s of the transition -- %s; at the take %.2f (on air %.2f) -- %s"
+              % (name, live, "kept moving ok" if ok_live else "FROZEN FAIL", at_take, on_air,
+                 "no jump ok" if ok_take else "JUMP FAIL"))
+        if not ok_live:
+            failures.append("%s froze for the transition out of it (%.2f)" % (name, live))
+        if not ok_take:
+            failures.append("%s jumped at the take (%.2f against %.2f on air)" % (name, at_take, on_air))
+        time.sleep(3.0)
+    db.send("TRANSITION 0")
+    return failures
 
 
 def main():

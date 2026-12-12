@@ -71,6 +71,10 @@ bool gpuEffectsTakeNv12(const GpuEffects* g);
 // needs the outgoing picture's pixels). Waits for the GPU; once per cue change.
 bool readGpuEffectsResult(GpuEffects* g, int slot, std::vector<std::uint8_t>& rgba, int& w, int& h);
 void releaseGpuEffectsSlot(GpuEffects* g, int slot);
+// Everything `from` holds (its buffers, Melt's kept picture, its last result)
+// moved to `to`, which is released first; `from` is then empty. For a cue
+// that leaves a playlist's slot but keeps playing (the outgoing tail).
+bool moveGpuEffectsSlot(GpuEffects* g, int from, int to);
 
 // A copy of `slot`'s last result in a texture of its own, made on the card
 // (no wait): the outgoing look a transition draws while the slot moves on to

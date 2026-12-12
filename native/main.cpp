@@ -1866,6 +1866,9 @@ struct DeckRuntime {
     SDL_AudioStream* monitorAudioStream = nullptr;
     Uint64 endsAtMs = 0;
     std::uint64_t lastFedIndex = ~std::uint64_t{0};
+    DecodedFrame look;   // its last frame with its grade and effects (App::tailLookFrame)
+    std::vector<int> gpuOutputs;   // outputs whose effects slot it took (its look goes on there)
+    bool gpuSource = false;        // its source is made on the card, on gpuOutputs (App::tailGpuSource)
   } outgoingTail;
   std::unique_ptr<deckboy::platform::browser::BrowserRenderer> browserRenderer;  // For Browser/LowerThird cues
   // LANES (competitor gap #2): a cue set to one output plays here, in a

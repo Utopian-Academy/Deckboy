@@ -4,6 +4,7 @@
 
 ### Desk
 - Fixed: a moving pattern, timer, video synth or tone on one output's own cue, or in a group (MULTI-OUT, LAYERS, MOSAIC, TIMELINE), stopped moving when its transition ended, and the output showed a still picture until the next take. Only the playlist's own cue was animated each frame. Video cues were not affected. (0.99.432)
+- Fixed: a cue with effects or a grade (Super Ripple, Melt, any effect), a moving pattern, a video synth or a timer stopped moving for the length of the transition out of it, and the next cue came in over a still picture. Now it keeps playing through every transition style, with its effects still running and no change at the take. An effect drawn on the graphics card continues there. Only plain video and audio cues did this before (0.99.418). Live inputs (camera, capture, NDI, streams, a browser) still hold their last picture. (0.99.432)
 
 ## 2026-12-11 - v0.99.432 (group cues; one output per cue; each output its own transition; the Pro Player; layer styles; Super Ripple; game controllers; editable shortcuts; crew pages; spoken countdown; INFO)
 

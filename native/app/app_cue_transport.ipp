@@ -5152,14 +5152,138 @@
     }
     const MediaEngine& engine = *rt->mediaEngine;
     const Cue* cue = engine.activeCue();
-    if (!cue || (cue->kind != CueKind::Video && cue->kind != CueKind::Audio) ||
-        cue->path.find("://") != std::string::npos) {
+    if (!cue) return false;
+    // A FILE plays on (video, sound, a still whose look moves). So does a
+    // picture Deckboy MAKES (a moving pattern, a video synth, a timer): until
+    // 12-12 those, and every cue with effects or a grade, froze for the
+    // length of the transition out of them -- the pause before every take
+    // away from Super Ripple. Live inputs (camera, capture, NDI, streams, a
+    // browser) still freeze: their device cannot be opened twice.
+    const bool file = (cue->kind == CueKind::Video || cue->kind == CueKind::Audio || cue->kind == CueKind::Image) &&
+                      cue->path.find("://") == std::string::npos;
+    const bool made = cue->kind == CueKind::VideoSynth || cue->kind == CueKind::Timer ||
+                      (cue->kind == CueKind::Pattern && normalizePatternTypeId(cue->path) != "isf" &&   // ISF draws on the card only
+                       (patternTypeIsAnimated(cue->path) || deckboy::params::paramLfosOn(*cue)));
+    if (!file && !made) return false;
+    if (cue->kind == CueKind::Video || cue->kind == CueKind::Audio) {
+      if (engine.state() != TransportState::Playing || engine.reachedEndPending()) return false;
+    } else if (!engine.hasPictureToShow()) {
       return false;
     }
-    if (engine.state() != TransportState::Playing || engine.reachedEndPending()) {
+    if (!tailNeedsLook(*cue)) {
+      return cue->kind != CueKind::Image;   // a still with no look: the frozen hold is the same picture
+    }
+    if (cue->kind == CueKind::Image && !tailLookAnimates(*cue)) return false;
+    // The look is made from the tail's own frames (tailLookFrame): not for a
+    // driver puppet or text mode, which belong to the playlist, nor for a
+    // frame that cannot become RGBA here.
+    if (!cue->motionDriverPath.empty()) return false;
+    for (const auto& fx : cue->effects) {
+      if (fx.kind == deckboy::effects::CueEffectKind::TextMode && !fx.bypassed) return false;
+    }
+    const DecodedFrame* frame = engine.currentFrame();
+    if (!frame) return false;
+    if (frame->format == FramePixelFormat::RGBA32) return frame->isGpu() || !frame->pixels.empty();
+#if DECKBOY_INPROC_DECODE
+    if (frame->format == FramePixelFormat::NV12 && frame->isGpu()) return true;
+#endif
+    return frame->format == FramePixelFormat::NV12 && !frame->pixels.empty() && !frame->isGpu();
+  }
+
+  // ── THE OUTGOING CUE'S LOOK, LIVE ─────────────────────────────────────
+  //
+  // A tail with a grade or effects is handed to the transition already
+  // finished: each new frame is graded and run through its effect stack here,
+  // at the size the output drew it (layerFxShrink_), with the effects'
+  // memory it had on air (moved at the take, see takeSelected). Every
+  // transition style then draws it as it draws any held picture.
+  std::vector<std::vector<std::uint8_t>> pendingTailEffectState_;   // the outgoing cue's, between the take's reset and the hand-off
+  static constexpr int kTailIndexBase = 1 << 19;   // clear of playlists, lanes and kGpuTransitionSlotBase
+  static int tailIndexFor(int ownerIndex) { return kTailIndexBase + ownerIndex; }
+  // The runtime a take in this playlist is taking for: the playlist, or the
+  // lane swapped into it (takeIntoLane).
+  int takeOwnerIndex(int deckIndex) {
+    const DeckRuntime* rt = runtimeForDeck(deckIndex);
+    const int slot = rt && rt->slot ? rt->slot->load(std::memory_order_relaxed) : -1;
+    return slot >= 0 ? slot : deckIndex;
+  }
+  static bool tailNeedsLook(const Cue& cue) {
+    return cueHasPixelEffects(cue) || deckboy::effects::cueEffectStackActive(cue.effects);
+  }
+  static bool tailLookAnimates(const Cue& cue) {
+    return deckboy::effects::cueEffectStackAnimates(cue.effects) ||
+           deckboy::effects::cueEffectStackHasLfo(cue.effects);
+  }
+
+  bool tailLookFrame(int ownerIndex, MediaEngine& tailEngine, const Cue& cue, const DecodedFrame& frame,
+                     DecodedFrame& out, bool runStack) {
+    // RGBA first: a decode on the card comes down, NV12 is converted.
+    const DecodedFrame* src = &frame;
+    DecodedFrame cpu;
+#if DECKBOY_INPROC_DECODE
+    if (src->isGpu()) {
+      if (src->format != FramePixelFormat::NV12 || !deckboy::libav::downloadGpuFrameNV12(*src, cpu)) return false;
+      cpu.index = src->index;
+      src = &cpu;
+    }
+#else
+    if (src->isGpu()) return false;
+#endif
+    DecodedFrame rgba;
+    if (src->format == FramePixelFormat::NV12) {
+      if (src->pixels.size() < static_cast<std::size_t>(src->width) * src->height * 3 / 2) return false;
+      rgba.width = src->width;
+      rgba.height = src->height;
+      rgba.pixels.resize(static_cast<std::size_t>(src->width) * src->height * 4);
+      if (!SDL_ConvertPixelsAndColorspace(src->width, src->height, SDL_PIXELFORMAT_NV12, frameColorspace(*src), 0,
+                                          src->pixels.data(), src->width, SDL_PIXELFORMAT_RGBA32,
+                                          SDL_COLORSPACE_SRGB, 0, rgba.pixels.data(), src->width * 4)) {
+        return false;
+      }
+      src = &rgba;
+    } else if (src->format != FramePixelFormat::RGBA32 || src->pixels.empty()) {
       return false;
     }
-    return !cueHasPixelEffects(*cue) && cue->effects.empty();
+    // At the size the output drew this cue: its effects were tuned to it.
+    int shrink = 1;
+    if (auto it = layerFxShrink_.find(ownerIndex); it != layerFxShrink_.end()) shrink = std::clamp(it->second, 1, 8);
+    int w = src->width, h = src->height;
+    if (shrink > 1 && w >= 16 * shrink && h >= 16 * shrink) {
+      deckboy::effects::shrinkRgbaBox(src->pixels.data(), src->width, src->height, shrink, out.pixels, w, h);
+    } else {
+      shrink = 1;
+      out.pixels = src->pixels;
+    }
+    applyCueVisualEffectsToPixels(out.pixels, cue);
+    if (runStack && deckboy::effects::cueEffectStackActive(cue.effects)) {
+      deckboy::effects::CueEffectContext fxCtx;
+      fxCtx.width = w;
+      fxCtx.height = h;
+      fxCtx.pixelScale = 1.0 / shrink;
+      fxCtx.frameIndex = (tailLookAnimates(cue) && isDefaultStillDurationCueKind(cue.kind))
+                           ? motionDriverFrameCounter_ : frame.index;
+      fxCtx.seconds = lfoSeconds_;
+      fxCtx.effectState = effectStateForDeck(tailIndexFor(ownerIndex), cue.effects.size());
+      fxCtx.stateHold = false;   // the tail's one consumer
+      std::vector<float>& trace = deckAudioTraceScratch(tailIndexFor(ownerIndex));
+      if (deckboy::effects::cueEffectStackDrawsWithAudio(cue.effects)) {
+        tailEngine.copyRecentProgramAudio(trace);
+        fxCtx.audioSamples = trace.empty() ? nullptr : trace.data();
+        fxCtx.audioSampleCount = trace.size();
+      }
+      std::vector<deckboy::effects::CueEffect> modulated;
+      const deckboy::effects::LfoTakeScope onceFrom(cue.id);
+      const bool moving = deckboy::effects::modulateCueEffectStack(cue.effects, lfoSeconds_, lfoBeats_, modulated,
+                                                                   tailEngine.programAudioLevel01());
+      deckboy::effects::applyCueEffectStack(out.pixels, moving ? modulated : cue.effects, fxCtx);
+    }
+    out.width = w;
+    out.height = h;
+    out.logicalWidth = shrink > 1 ? src->width : 0;
+    out.logicalHeight = shrink > 1 ? src->height : 0;
+    out.format = FramePixelFormat::RGBA32;
+    out.colorspace = SDL_COLORSPACE_SRGB;
+    return true;
   }
 
   // ── SEQUENCES ─────────────────────────────────────────────────────────
@@ -5388,8 +5512,14 @@
     const double pictureSeconds = std::max(cueBlends ? transitionSeconds : 0.0, ownFloor);
     if (!outgoingCueShouldKeepPlaying(deckIndex, pictureSeconds,
                                       cueBlends ? style : TransitionStyle::Crossfade)) {
+      pendingTailEffectState_.clear();
       return nullptr;
     }
+    // Its effects' memory, held aside at the take (takeSelected), goes with it.
+    const int owner = takeOwnerIndex(deckIndex);
+    effectStateBuffers_[tailIndexFor(owner)] = std::move(pendingTailEffectState_);
+    pendingTailEffectState_.clear();
+
     DeckRuntime* rt = runtimeForDeck(deckIndex);
     DeckRuntime::OutgoingTail& tail = rt->outgoingTail;
     tail.engine = std::move(rt->mediaEngine);
@@ -5419,6 +5549,35 @@
     // its last chunk has played out.
     tail.endsAtMs = SDL_GetTicks() + static_cast<Uint64>(pictureSeconds * 1000.0) + 100;
     tail.lastFedIndex = ~std::uint64_t{0};
+    // A LOOK DRAWN ON THE CARD goes on there: its slot -- Melt's kept
+    // picture, the last result -- moves to the tail on every output that drew
+    // it, and the playlist's slot starts clean for the incoming cue. The tail
+    // then runs the same stack in the same place (serviceOutgoingTail), so
+    // nothing about the picture changes at the take. Only when no output drew
+    // it on the CPU; then the CPU makes it for all (tailLookFrame).
+    tail.gpuOutputs.clear();
+    tail.gpuSource = false;
+    if (const Cue* outCue = tail.engine->activeCue(); outCue && tailNeedsLook(*outCue)) {
+      bool cpuSomewhere = false;
+      for (const auto& output : outputRuntimes_) cpuSomewhere = cpuSomewhere || output.layerLookFrames.count(owner) != 0;
+      for (int o = 0; !cpuSomewhere && o < static_cast<int>(outputRuntimes_.size()); ++o) {
+        OutputRuntime& output = outputRuntimes_[static_cast<std::size_t>(o)];
+        if (output.layerGpuLooks.count(owner) == 0 || !output.gpuEffects) continue;
+        if (!deckboy::gpu::moveGpuEffectsSlot(output.gpuEffects, owner, tailIndexFor(owner))) continue;
+        output.layerGpuLooks.erase(owner);   // the held look is the tail's now, not a copy of the slot's last
+        tail.gpuOutputs.push_back(o);
+      }
+    } else if (const DecodedFrame* made = tail.engine->currentFrame(); made && made->gpuSource) {
+      // A SOURCE MADE ON THE CARD (Lumia, Illusion) goes on being made there,
+      // in the tail's own slot: on the CPU at 4K it costs ~48 ms a frame.
+      for (int o = 0; o < static_cast<int>(outputRuntimes_.size()); ++o) {
+        OutputRuntime& output = outputRuntimes_[static_cast<std::size_t>(o)];
+        if (output.layerGpuLooks.count(owner) == 0 || !output.gpuEffects) continue;
+        output.layerGpuLooks.erase(owner);
+        tail.gpuOutputs.push_back(o);
+      }
+      tail.gpuSource = !tail.gpuOutputs.empty();
+    }
     return tail.engine.get();
   }
 
@@ -5473,7 +5632,10 @@
     }
   }
 
-  void serviceOutgoingTail(int deckIndex) {
+  // ownerIndex names the tail's runtime for its look (a lane's index in a
+  // lane); deckIndex finds it, and is the same number but at a take into a
+  // lane, where the lane is swapped into its playlist (takeIntoLane).
+  void serviceOutgoingTail(int ownerIndex, int deckIndex) {
     DeckRuntime* rt = runtimeForDeck(deckIndex);
     if (!rt || !rt->outgoingTail.engine) {
       return;
@@ -5512,12 +5674,144 @@
     tail.engine->setMonitorMuted(deckEngine->monitorMuted());
     tail.engine->setMainDeviceMuted(deckEngine->mainDeviceMuted());
     tail.engine->update();
-    if (const DecodedFrame* frame = tail.engine->currentFrame();
-        frame && frame->index != tail.lastFedIndex) {
+    const Cue* cue = tail.engine->activeCue();
+    if (cue) {
+      // Its pattern, synth or timer moves as it did on air; drawn in memory
+      // at full size, since the transition draws the held picture from there
+      // -- or on the card, when it was made there (tailGpuSource).
+      tail.engine->setSourcesOnGpu(tail.gpuSource);
+      animateGeneratedPicture(laneParentDeck(deckIndex), *tail.engine, cue, SDL_GetTicks(),
+                              cue->id + "@tail" + std::to_string(ownerIndex));
+    }
+    const DecodedFrame* frame = tail.engine->currentFrame();
+    // Nothing to draw it into once the transition is over, or when a take
+    // during a transition started from the frozen mix instead (beginFrozenOutgoing).
+    if (!frame || !deckEngine->liveOutgoingActive()) return;
+    const bool look = cue && tailNeedsLook(*cue);
+    const bool lookMoves = look && tailLookAnimates(*cue);
+    if (frame->index == tail.lastFedIndex && !lookMoves) return;
+    tail.lastFedIndex = frame->index;
+    // A new serial each time: the transition re-uploads on a change of index.
+    static std::uint64_t tailLookSerial = 0;
+    if (tail.gpuSource) {
+      if (frame->gpuSource && tailGpuSource(ownerIndex, *deckEngine, tail, *frame, (std::uint64_t {1} << 61) + ++tailLookSerial)) {
+        return;
+      }
+      tail.gpuSource = false;   // made on the CPU from the next frame on
+      tail.gpuOutputs.clear();
+      tail.engine->setSourcesOnGpu(false);
+      return;
+    }
+    if (!look) {
       deckEngine->feedLiveOutgoingFrame(*frame);
-      tail.lastFedIndex = frame->index;
+      return;
+    }
+    if (!tail.gpuOutputs.empty()) {
+      if (tailGpuLook(ownerIndex, *deckEngine, tail, *cue, *frame, (std::uint64_t {1} << 61) + ++tailLookSerial)) return;
+      // The card failed: the CPU from here on, for every output.
+      for (const int o : tail.gpuOutputs) {
+        if (OutputRuntime* output = runtimeForOutput(o)) {
+          if (output->gpuEffects) deckboy::gpu::releaseGpuEffectsSlot(output->gpuEffects, tailIndexFor(ownerIndex));
+        }
+      }
+      tail.gpuOutputs.clear();
+    }
+    if (tailLookFrame(ownerIndex, *tail.engine, *cue, *frame, tail.look, true)) {
+      tail.look.index = (std::uint64_t {1} << 61) + ++tailLookSerial;
+      deckEngine->feedLiveOutgoingFrame(tail.look);
     }
   }
+
+  // The tail's source made on the card, as the layer path makes it
+  // (renderDeckLayerIntoOutput), into each output's held look.
+  bool tailGpuSource(int ownerIndex, MediaEngine& deckEngine, DeckRuntime::OutgoingTail& tail,
+                     const DecodedFrame& frame, std::uint64_t index) {
+    const std::string key = cuePreviewCacheKey(deckEngine.outgoingGeometryCue());
+    bool any = false;
+    for (const int o : tail.gpuOutputs) {
+      OutputRuntime* output = runtimeForOutput(o);
+      if (!output || !output->gpuEffects) continue;
+      if (!deckboy::gpu::runGpuSource(output->gpuEffects, tailIndexFor(ownerIndex), *frame.gpuSource)) continue;
+      SDL_Texture* kept = deckboy::gpu::copyGpuEffectsResult(output->gpuEffects, tailIndexFor(ownerIndex));
+      if (!kept) continue;
+      releaseHeldGpuLook(*output, ownerIndex);
+      output->heldGpuLookTextures[ownerIndex] = kept;
+      float kw = 0.0f, kh = 0.0f;
+      SDL_GetTextureSize(kept, &kw, &kh);
+      DecodedFrame look;
+      look.width = static_cast<int>(kw);
+      look.height = static_cast<int>(kh);
+      look.logicalWidth = frame.width;     // matched against the held frame's own size
+      look.logicalHeight = frame.height;   // (the desk copy's; the same shape)
+      look.index = index;
+      look.format = FramePixelFormat::RGBA32;
+      look.colorspace = SDL_COLORSPACE_SRGB;
+      output->heldLookFrames[ownerIndex] = {key, std::move(look)};
+      any = true;
+    }
+    if (!any) return false;
+    DecodedFrame held = frame;
+    held.index = index;
+    deckEngine.feedLiveOutgoingFrame(held);
+    return true;
+  }
+
+  // The tail's look on the card, on each output that drew it there: the
+  // frame graded on the CPU as the layer path does, the stack run in the
+  // tail's slot, and the result kept as that output's held look for the
+  // frame handed to the transition (cpuFrameForTransition finds it by index).
+  bool tailGpuLook(int ownerIndex, MediaEngine& deckEngine, DeckRuntime::OutgoingTail& tail, const Cue& cue,
+                   const DecodedFrame& frame, std::uint64_t index) {
+    if (!tailLookFrame(ownerIndex, *tail.engine, cue, frame, tail.look, false)) return false;
+    const auto& graded = tail.look;
+    deckboy::effects::CueEffectContext fxCtx;
+    fxCtx.width = graded.width;
+    fxCtx.height = graded.height;
+    fxCtx.pixelScale = graded.logicalWidth > 0 ? static_cast<double>(graded.width) / graded.logicalWidth : 1.0;
+    fxCtx.frameIndex = (tailLookAnimates(cue) && isDefaultStillDurationCueKind(cue.kind))
+                         ? motionDriverFrameCounter_ : frame.index;
+    fxCtx.seconds = lfoSeconds_;
+    fxCtx.effectState = effectStateForDeck(tailIndexFor(ownerIndex), cue.effects.size());
+    std::vector<deckboy::effects::CueEffect> modulated;
+    const deckboy::effects::LfoTakeScope onceFrom(cue.id);
+    const bool moving = deckboy::effects::modulateCueEffectStack(cue.effects, lfoSeconds_, lfoBeats_, modulated,
+                                                                 tail.engine->programAudioLevel01());
+    const auto& stack = moving ? modulated : cue.effects;
+    const std::string key = cuePreviewCacheKey(deckEngine.outgoingGeometryCue());
+    bool first = true, any = false;
+    for (const int o : tail.gpuOutputs) {
+      OutputRuntime* output = runtimeForOutput(o);
+      if (!output || !output->gpuEffects) continue;
+      fxCtx.stateHold = !first;   // stepped once a frame, as two outputs of one deck are
+      if (!deckboy::gpu::runGpuEffects(output->gpuEffects, tailIndexFor(ownerIndex), graded.pixels.data(),
+                                       graded.width, graded.height, stack, fxCtx)) {
+        continue;
+      }
+      first = false;
+      SDL_Texture* kept = deckboy::gpu::copyGpuEffectsResult(output->gpuEffects, tailIndexFor(ownerIndex));
+      if (!kept) continue;
+      releaseHeldGpuLook(*output, ownerIndex);
+      output->heldGpuLookTextures[ownerIndex] = kept;
+      float kw = 0.0f, kh = 0.0f;
+      SDL_GetTextureSize(kept, &kw, &kh);
+      DecodedFrame look;
+      look.width = static_cast<int>(kw);
+      look.height = static_cast<int>(kh);
+      look.logicalWidth = frame.placedWidth();
+      look.logicalHeight = frame.placedHeight();
+      look.index = index;
+      look.format = FramePixelFormat::RGBA32;
+      look.colorspace = SDL_COLORSPACE_SRGB;
+      output->heldLookFrames[ownerIndex] = {key, std::move(look)};
+      any = true;
+    }
+    if (!any) return false;
+    DecodedFrame held = frame;   // the transition finds each output's look by this index
+    held.index = index;
+    deckEngine.feedLiveOutgoingFrame(held);
+    return true;
+  }
+  void serviceOutgoingTail(int deckIndex) { serviceOutgoingTail(deckIndex, deckIndex); }
 
   void finishOutgoingTail(int deckIndex) {
     if (DeckRuntime* rt = runtimeForDeck(deckIndex)) {
@@ -5599,6 +5893,21 @@
     }
     tail.endsAtMs = 0;
     tail.lastFedIndex = ~std::uint64_t{0};
+    tail.look = DecodedFrame {};
+    if (rt.slot) {
+      const int owner = rt.slot->load(std::memory_order_relaxed);
+      if (owner >= 0) {
+        effectStateBuffers_.erase(tailIndexFor(owner));
+        deckAudioTraceBuffers_.erase(tailIndexFor(owner));
+        for (const int o : tail.gpuOutputs) {
+          if (OutputRuntime* output = runtimeForOutput(o); output && output->gpuEffects) {
+            deckboy::gpu::releaseGpuEffectsSlot(output->gpuEffects, tailIndexFor(owner));
+          }
+        }
+      }
+    }
+    tail.gpuOutputs.clear();
+    tail.gpuSource = false;
   }
 
   void takeSelected(bool autoplay, bool useTransition = true, bool suppressIncomingFadeIn = false,
@@ -5785,7 +6094,19 @@
     // The feedback loop belongs to what was on this deck, not to the deck. Left
     // alone, the first frame of a new cue would echo the last frame of the old
     // one -- a ghost of the previous clip, on the output, at the take.
-    resetDeckFeedback(deckIndex);
+    // The memory moves to the outgoing tail first: a cue that plays on
+    // through the transition (serviceOutgoingTail) keeps its ripple, echo or
+    // melt going instead of starting again from a still picture. Keyed by
+    // the runtime taking, which in a lane's take is the lane, not the
+    // playlist whose own cue carries on.
+    {
+      const int owner = takeOwnerIndex(deckIndex);
+      pendingTailEffectState_.clear();
+      if (auto it = effectStateBuffers_.find(owner); it != effectStateBuffers_.end()) {
+        pendingTailEffectState_ = std::move(it->second);
+      }
+      resetDeckFeedback(owner);
+    }
     const Cue& cue = deck.cues[deck.selectedIndex];
     // Overlay cues go to the overlay slot, not the main slot.
     if (cue.kind == CueKind::LowerThird || cue.kind == CueKind::Pip) {
@@ -5864,6 +6185,7 @@
       engine->beginFrozenOutgoing(std::move(frozenMix), transSecs, transStyle);
     } else if (outgoingTail) {
       engine->beginLiveOutgoing(*outgoingTail, transSecs, transStyle);
+      serviceOutgoingTail(takeOwnerIndex(deckIndex), deckIndex);   // its look from the first frame
     }
     // Load subtitle track if the cue has one
     if (cue.subtitleEnabled && (!cue.subtitlePath.empty() || !cue.subtitleStreamId.empty())) {

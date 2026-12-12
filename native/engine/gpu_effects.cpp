@@ -3268,6 +3268,30 @@ bool readGpuEffectsTexture(GpuEffects* g, SDL_Texture* texture, std::vector<std:
   return false;
 }
 
+bool moveGpuEffectsSlot(GpuEffects* g, int from, int to) {
+  if (!g || from == to) return false;
+  bool moved = false;
+#ifdef _WIN32
+  if (g->d3dSlots.count(from) != 0) {
+    releaseGpuEffectsSlot(g, to);
+    auto node = g->d3dSlots.extract(from);
+    node.key() = to;
+    g->d3dSlots.insert(std::move(node));
+    moved = true;
+  }
+#endif
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  if (g->sdlSlots.count(from) != 0) {
+    if (!moved) releaseGpuEffectsSlot(g, to);
+    auto node = g->sdlSlots.extract(from);
+    node.key() = to;
+    g->sdlSlots.insert(std::move(node));
+    moved = true;
+  }
+#endif
+  return moved;
+}
+
 void releaseGpuEffectsSlot(GpuEffects* g, int slot) {
   if (!g) return;
 #ifdef _WIN32
