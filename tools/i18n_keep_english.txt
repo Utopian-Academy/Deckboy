@@ -2761,3 +2761,10 @@ zgh	OUTPUT TRANSITION
 zh-Hans	OUTPUT TRANSITION
 zh-Hant	OUTPUT TRANSITION
 zu	OUTPUT TRANSITION
+lt	TAKE ALL
+lt	DEFT FUNK
+lt	The replay
+lt	0.1, 0.1, 0.1
+lt	The rubber chicken
+lt	The rocket (lift-off)
+lt	The rocket (on the pad)

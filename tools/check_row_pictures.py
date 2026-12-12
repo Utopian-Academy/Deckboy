@@ -203,12 +203,22 @@ def main():
         for i in range(38):
             send(port + 1, "PATTERN ADD full-" + ("red", "green", "blue", "white")[i % 4])
         send(port + 1, "SELECT 1")
+        # OFF BEFORE AND AFTER ON, judged against their mean: one ON window
+        # against one OFF window charged a runner's drift to the pictures
+        # (Windows CI on d72588f2: on 17.5, off 16.3 ms; here 16.7 and 16.7,
+        # three runs out of three). The crew pages check does the same.
+        send(port + 1, "CUEPICTURE ROWS OFF")
+        time.sleep(1.0)
+        off_a = frame_ms(port + 1)
+        send(port + 1, "CUEPICTURE ROWS ON")
         time.sleep(4.0)   # every row's picture drawn
         on = frame_ms(port + 1)
         send(port + 1, "CUEPICTURE ROWS OFF")
         time.sleep(1.0)
-        off = frame_ms(port + 1)
-        print("  frame time: pictures on %.1f ms, off %.1f ms" % (on or -1, off or -1))
+        off_b = frame_ms(port + 1)
+        off = (off_a + off_b) / 2 if off_a is not None and off_b is not None else None
+        print("  frame time: pictures on %.1f ms, off %.1f and %.1f ms (drift %+.1f)" %
+              (on or -1, off_a or -1, off_b or -1, (off_b or 0) - (off_a or 0)))
         check(on is not None and off is not None and on <= off + 1.0,
               "pictures cost no frame time (on %.1f, off %.1f ms)" % (on or -1, off or -1))
     finally:

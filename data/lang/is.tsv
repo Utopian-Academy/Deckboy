@@ -6238,3 +6238,90 @@ Avoid slow fades and still talking heads: no motion means nothing to drag, and a
 Make the school hall change in a blink. Settings > Video Outputs, Output 2, Screen: OUTPUT TRANSITION, pick CUT. Then TAKE 'The concert'.	Láttu skólasalinn skipta á augabragði. Stillingar > Myndúttök, Úttak 2, Skjár: UMSKIPTI ÚTTAKS, veldu KLIPPA. Síðan TAKE 'The concert'.
 The transition belongs to the cue arriving. Each cue chooses its own entrance. Each output can also have its own: Settings > Video Outputs > Screen, OUTPUT TRANSITION.	Umskiptin tilheyra cue sem kemur inn. Hvert cue velur sína eigin innkomu. Hvert úttak getur líka haft sín eigin: Stillingar > Myndúttök > Skjár, UMSKIPTI ÚTTAKS.
 Every output can have its own transition. PLAYLIST'S takes the take's, the playlist's or a cue's own. Give an output one of its own and it wins there: the arena dissolves while the school hall cuts.	Hvert úttak getur haft sín eigin umskipti. SPILUNARLISTANS tekur umskipti TAKE, spilunarlistans eða cue sjálfs. Gefðu úttaki sín eigin og þau ganga fyrir þar: höllin leysist upp meðan skólasalurinn klippir.
+Getaway van	Flóttabíllinn
+Roof camera	Þakmyndavél
+School hall	Skólasalur
+The concert	Tónleikarnir
+The weather	Veðrið
+Arena screen	Leikvangsskjár
+Her portrait	Andlitsmyndin hennar
+Lobby camera	Anddyrismyndavél
+Vault camera	Myndavél hvelfingarinnar
+The goodnight	Góða nóttin
+The interview	Viðtalið
+changing voice	skiptir um rödd
+no sound device	ekkert hljóðtæki
+Algebra homework	Heimavinna í algebru
+The talk show set	Leikmynd spjallþáttarins
+UI sounds are off	viðmótshljóð eru af
+lesson voices are OFF	raddir lexía eru AF
+not in the Datamosh lesson	ekki í lexíunni Þjöppunargalli
+the music video is not live	tónlistarmyndbandið er ekki í beinni
+her song is still being made	lagið hennar er enn í vinnslu
+the music video is not playing	tónlistarmyndbandið spilar ekki
+Yes. Break it. Break it like you mean it.	Já. Brjóttu það. Brjóttu það eins og þú meinir það.
+STAIRLIFT's music video, with Caroline Polkadot	Tónlistarmyndband STAIRLIFT, með Caroline Polkadot
+Still making the copy. Hum something. Anything.	Enn að gera afritið. Raulaðu eitthvað. Hvað sem er.
+Like waiting for the tour bus. But the tour bus is a codec.	Eins og að bíða eftir túrrútunni. Nema rútan er codec.
+Thank you, Deckboy. We are calling the album 'Keyframe Not Found'.	Takk, Deckboy. Platan á að heita 'Lykilrammi fannst ekki'.
+THAT is the video. That is literally what it looked like in my head.	ÞETTA er myndbandið. Svona leit þetta bókstaflega út í hausnum á mér.
+We wanted it to look like a memory of a dream of a ride on an escalator.	Við vildum að þetta liti út eins og minning um draum um ferð í rúllustiga.
+It is ready. TAKE it from the top and watch each cut smear into the next.	Þetta er tilbúið. TAKE frá byrjun og horfðu á hvert klipp smyrjast inn í það næsta.
+The Pro Player: preview and program, TAKE, the time left, GO TO 30 and speed.	Pro-spilarinn: forsýn og program, TAKE, tíminn sem er eftir, FARA Á 30 og hraði.
+Four cameras and one operator. Darling, I've robbed the Louvre with worse odds.	Fjórar myndavélar og einn stjórnandi. Elskan, ég hef rænt Louvre með verri líkum.
+TAKE 'The drawbridge' and listen near the end: ten, five, four, three, two, one.	TAKE 'Vindubrúin' og hlustaðu undir lokin: tíu, fimm, fjórir, þrír, tveir, einn.
+PROGRAM side: press SPEED and type 0.5. Then press TAPE until it says KEEP PITCH.	PROGRAM-megin: ýttu á HRAÐI og sláðu inn 0.5. Ýttu svo á BAND þar til stendur HALDA TÓNHÆÐ.
+Both screens?! That is the entire secret, live, in the school hall. Cool cool cool.	Báðir skjáir?! Það er allt leyndarmálið, í beinni, í skólasalnum. Kúl kúl kúl.
+Border, corners, shadow, glow. She approves, skapi, which has never happened before.	Rammi, horn, skuggi, ljómi. Hún samþykkir, skapi, og það hefur aldrei gerst áður.
+Click Lobby, Shift+click Getaway van: all four lit. Right-click one of them: make group.	Smelltu á Anddyri, Shift+smelltu á Flóttabíllinn: allir fjórir lýsa. Hægrismelltu á einn þeirra: búa til hóp.
+A good mosh starts with a well-made source clip. Moshing a dull clip only makes a smudge.	Gott mosh byrjar á vel gerðu uppsprettuklippi. Að moshera dauft klipp gerir bara klessu.
+Smear one shot into the next: the clip that moshes well, the effect, and the wait for it.	Smyrðu einu skoti inn í það næsta: klippið sem moshast vel, áhrifin og biðin eftir þeim.
+The spoken countdown: the time left, said in your ear, while your eyes stay on the stage.	Töluð niðurtalning: tíminn sem er eftir, sagður í eyrað á þér, meðan augun eru á sviðinu.
+Turn rounded corners on, then + on its radius, a few times. Be generous; she is watching.	Kveiktu á ávölum hornum, svo + við radíusinn, nokkrum sinnum. Ekki spara það; hún vaktar.
+GROUP section in the inspector: click the mode until it says MOSAIC. TAKE the group again.	HÓPUR-hlutinn í skoðaranum: smelltu á hamið þar til stendur MÓSAÍK. TAKE hópinn aftur.
+Layer styles: a border, round corners, a drop shadow and a glow on a picture over another.	Lagastílar: rammi, ávöl horn, fallskuggi og ljómi á mynd yfir annarri.
+Turn drop shadow on, then + on its distance. Its angle, 45, drops it down and to the right.	Kveiktu á fallskugga, svo + við fjarlægðina. Hornið, 45, færir hann niður og til hægri.
+Midnight at the museum, skapi. Four cameras, one thief, and you on the buttons. Press START.	Miðnætti á safninu, skapi. Fjórar myndavélar, einn þjófur, og þú á tökkunum. Ýttu á BYRJA.
+Her portrait is selected. STYLE section in the inspector: turn border on, then + on its width.	Andlitsmyndin hennar er valin. STÍLL-hlutinn í skoðaranum: kveiktu á ramma, svo + við breiddina.
+A pop star with a secret, skapi: two screens, two lives, one very nervous operator. Press START.	Poppstjarna með leyndarmál, skapi: tveir skjáir, tvö líf, einn mjög stressaður stjórnandi. Ýttu á BYRJA.
+This is the other half of a good source: a copy made FOR moshing. The Encoder tab shows it working.	Þetta er hinn helmingurinn af góðri uppsprettu: afrit gert TIL að moshera. Kóðari-flipinn sýnir það vinna.
+A newsroom, skapi: three clips to roll on time, and a host who lives inside one of them. Press START.	Fréttastofa, skapi: þrjú klipp sem rúlla á réttum tíma, og þulur sem býr inni í einu þeirra. Ýttu á BYRJA.
+END ALL stops preview and program at once. It is your panic button; know where it is before you need it.	STÖÐVA ALLT stöðvar forsýn og PROGRAM í einu. Þetta er neyðarhnappurinn þinn; vittu hvar hann er áður en þú þarft á honum að halda.
+A talk show, skapi, a diva, and a portrait she calls an insult. Press START, quickly, before she sees it.	Spjallþáttur, skapi, díva og portrett sem hún kallar móðgun. Ýttu á BYRJA, fljótt, áður en hún sér það.
+Datamosh breaks a video on purpose: one shot smears into the next, and the colours drag along the motion.	Þjöppunargalli brýtur myndband viljandi: eitt skot smyrst inn í það næsta og litirnir dragast með hreyfingunni.
+STAIRLIFT, skapi: a synth-pop duo with one music video, a budget of nine dollars and a dream. Press START.	STAIRLIFT, skapi: synth-popp dúett með eitt tónlistarmyndband, níu dollara fjárhagsáætlun og draum. Ýttu á BYRJA.
+A countdown in your ear is how floor managers and stage managers run tight shows. Now the desk does it for you.	Niðurtalning í eyranu er það sem gólfstjórar og sviðsstjórar nota til að keyra þéttar sýningar. Nú sér borðið um það fyrir þig.
+A castle, skapi, a countess who counts everything, and a clip that ends whether you are looking or not. Press START.	Kastali, skapi, greifynja sem telur allt og myndskeið sem endar hvort sem þú horfir eða ekki. Ýttu á BYRJA.
+For your own: shoot or cut for it. Hard cuts, loud colour, then one big move: a pan, a zoom, someone running at the lens.	Fyrir þitt eigið efni: taktu upp eða klipptu með þetta í huga. Hörð klipp, æpandi litir, svo ein stór hreyfing: pönnun, aðdráttur, einhver sem hleypur að linsunni.
+Right-click the group: ungroup, and the cues walk out as if nothing happened. Me? I was right here the whole time, skapi.	Hægrismelltu á hópinn: leysa upp hóp, og atriðin ganga út eins og ekkert hafi í skorist. Ég? Ég var hérna allan tímann, skapi.
+Deckboy makes a moshable copy first: the same clip encoded without the extras that would repair the damage. A few seconds.	Deckboy gerir fyrst afrit sem má brjóta: sama myndskeið kóðað án aukahlutanna sem myndu laga skemmdirnar. Nokkrar sekúndur.
+Every cut starts with a KEYFRAME: a whole picture. Every frame after it is only the changes. Datamosh throws the keyframe away.	Hvert skot byrjar á LYKILRAMMA: allri myndinni. Hver rammi á eftir honum er bara breytingarnar. Þjöppunargalli hendir lykilrammanum.
+Routing changes after cues are written; the tag catches it before the show does. Hover it and it tells you which output and why.	Beining breytist eftir að atriðin eru skrifuð; merkið grípur það á undan sýningunni. Haltu músinni yfir því og það segir þér hvaða úttak og hvers vegna.
+Each output keeps what it had until a cue for it, or for PLAYLIST'S, arrives. Nothing changes by accident; that is the whole point.	Hvert úttak heldur því sem það hafði þar til atriði fyrir það eða atriði SPILUNARLISTANS berst. Ekkert breytist óvart; það er einmitt málið.
+The monitor shows Output 2, the school hall, now. Select 'Algebra homework'. OUTPUT section: click until it says Output 2. TAKE it.	Skjárinn sýnir nú Úttak 2, skólasalinn. Veldu „Heimavinna í algebru“. Í ÚTTAK-hlutanum: smelltu þar til stendur Úttak 2. Gerðu TAKE.
+GO TO 10, 20 and 30 rehearse the end of a clip: the out-words, the last shot, the hand-back. Rehearse the landing, not the take-off.	FARA Í 10, 20 og 30 æfa endi myndskeiðs: lokaorðin, síðasta skotið, afhendinguna. Æfðu lendinguna, ekki flugtakið.
+Rounded corners soften a hard edge and feel friendlier. At 50, a square becomes a circle: that is how you make a round guest window.	Ávöl horn mýkja harða brún og virka vinalegri. Við 50 verður ferningur að hring: þannig gerir þú kringlóttan gestaglugga.
+Each number lands as the time left passes it. Pause and it waits; play faster and it keeps up; trim the end and it counts to the new one.	Hver tala fellur þegar tíminn sem eftir er fer fram hjá henni. Settu á hlé og hún bíður; spilaðu hraðar og hún heldur í við; styttu endann og hún telur að nýja endanum.
+The spoken countdown says the time left out loud, so your eyes can stay on the stage, the talent, or the other screen, where they belong.	Töluð niðurtalning segir upphátt hve mikill tími er eftir, svo augun geti verið á sviðinu, flytjendunum eða hinum skjánum, þar sem þau eiga heima.
+Shift+click selects a run of cues; Ctrl+click picks them one by one. The group keeps its cues indented under it, so the order stays readable.	Shift+smellur velur röð atriða; Ctrl+smellur velur þau eitt og eitt. Hópurinn heldur atriðum sínum inndregnum undir sér, svo röðin sé læsileg.
+Styles travel with the cue, so they fade, move and scale with it. Every number can be typed, so a second picture can match the first exactly.	Stílar fylgja atriðinu, svo þeir dofna, hreyfast og skalast með því. Allar tölur má slá inn, svo önnur mynd geti passað nákvæmlega við þá fyrstu.
+A PLAYLIST'S cue ends whatever any one output had. Think of it as the reset button you can program: the next big moment takes every screen back.	Atriði SPILUNARLISTANS endar það sem hvert úttak var með. Hugsaðu um það sem endurstillingarhnapp sem þú getur forritað: næsta stóra augnablik tekur alla skjái aftur.
+Glow is light round the frame, good on dark backgrounds and for drawing the eye. Each of these numbers can take a ~ and breathe, gently, please.	Ljómi er ljós í kringum rammann, gott á dökkum bakgrunni og til að draga augað að. Hver þessara talna getur tekið ~ og andað, varlega, takk.
+Output 1 is the arena screen; Output 2 is the school hall's. One playlist feeds both, which is normal, until somebody's double life is at stake.	Úttak 1 er leikvangsskjárinn; Úttak 2 er skjár skólasalarins. Einn spilunarlisti fæðir bæði, sem er eðlilegt, þar til tvöfalt líf einhvers er í húfi.
+OUTPUT only offers the outputs that show this playlist. A red OUT 2! means that output stopped showing it, and your cue is singing to an empty room.	ÚTTAK býður bara upp á úttök sem sýna þennan spilunarlista. Rautt ÚTTAK 2! þýðir að það úttak hætti að sýna hann, og atriðið þitt syngur fyrir tómum sal.
+A GROUP folds several cues into one row that one GO plays. Shows use them for anything that must happen together, every time, with no fumbled clicks.	HÓPUR fellir nokkur atriði í eina röð sem eitt GO spilar. Sýningar nota þá fyrir allt sem verður að gerast saman, í hvert skipti, án klúðurslegra smella.
+Blue is PREVIEW: what is next, checked privately. Red is PROGRAM: what the audience sees right now. Preview it, then take it; never the other way round.	Blátt er FORSÝN: það sem er næst, athugað í einrúmi. Rautt er PROGRAM: það sem áhorfendur sjá núna. Forskoðaðu, gerðu svo TAKE; aldrei öfugt.
+MULTI-OUT, the last mode, sends each cue to its own output at once, for video walls and side screens. Dr. Pixel, where exactly were you during the heist?	MULTI-ÚT, síðasti hamurinn, sendir hvert atriði á sitt eigið úttak samtímis, fyrir myndveggi og hliðarskjái. Dr. Pixel, hvar varstu nákvæmlega á meðan ránið stóð yfir?
+Send it to the sound device you chose in its card: headphones, a talkback feed. Never the audience's speakers; they do not need to know how long is left.	Sendu það á hljóðtækið sem þú valdir á spjaldi þess: heyrnartól, talkerfislínu. Aldrei í hátalara áhorfenda; þeir þurfa ekki að vita hve mikið er eftir.
+A shadow lifts the picture off the background, so the eye reads it as in front. Light from the top left, shadow to the bottom right: what the eye expects.	Skuggi lyftir myndinni af bakgrunninum, svo augað les hana sem fyrir framan. Ljós uppi til vinstri, skuggi niðri til hægri: það sem augað býst við.
+MOSAIC puts every cue on screen at once, in a grid, like a gallery of camera feeds. LAYERS stacks them on top of each other instead; the first cue is on top.	MÓSAÍK setur öll atriði á skjáinn í einu, í töflu, eins og safn myndavélastrauma. LÖG staflar þeim í staðinn hverju ofan á annað; fyrsta atriðið er efst.
+Every style is a share of the picture's short side, not pixels, so it looks the same at 720p and 4K. Thin borders read as polish; thick ones read as a frame shop.	Hver stíll er hlutfall af styttri hlið myndarinnar, ekki mynddílar, svo hann lítur eins út í 720p og 4K. Þunnar brúnir lesast sem fágun; þykkar lesast sem rammaverkstæði.
+TIMELINE starts each cue at its own time after the GO, and they may overlap. It is how you build a sting: the bang, then the logo, then the music, from one press.	TÍMALÍNA ræsir hvert atriði á sínum tíma eftir GO, og þau mega skarast. Þannig byggir þú stef: hvellurinn, svo lógóið, svo tónlistin, með einu ýti.
+It is set once for this computer, not saved in the show: your ears, your voice. Pick the numbers you want said; 10, 5, 3, 2, 1 is the classic floor manager's count.	Þetta er stillt einu sinni á þessari tölvu, ekki vistað í sýningunni: eyrun þín, röddin þín. Veldu tölurnar sem á að segja; 10, 5, 3, 2, 1 er sígild talning gólfstjórans.
+LEFT, the big red number, is the time left on air: the one number a director asks for. PLAYED is how long it has run. Call the out before LEFT hits zero, not after.	EFTIR, stóra rauða talan, er tíminn sem er eftir í loftinu: eina talan sem leikstjóri biður um. SPILAÐ er hve lengi það hefur gengið. Kallaðu útganginn áður en EFTIR nær núlli, ekki eftir.
+TAPE slows sound like a tape machine, deeper and darker. KEEP PITCH stretches the time and keeps the voice where it was: slow motion that still sounds like a person.	SEGULBAND hægir á hljóði eins og segulbandstæki, dýpra og dekkra. HALDA TÓNHÆÐ teygir tímann og heldur röddinni þar sem hún var: hægmynd sem hljómar enn eins og manneskja.
+SEQUENCE plays the cues one after another; each starts when the one before ends. It is a playlist inside a row, and the main list waits until the whole group is done.	RUNA spilar atriðin hvert á eftir öðru; hvert byrjar þegar það á undan endar. Hún er spilunarlisti inni í röð, og aðallistinn bíður þar til allur hópurinn er búinn.
+A cue plays on every output its playlist feeds; its OUTPUT section says PLAYLIST'S. That is the default, and the safe one: nothing gets left behind on a forgotten screen.	Atriði spilast á öllum úttökum sem spilunarlisti þess fæðir; í ÚTTAK-hluta þess stendur SPILUNARLISTANS. Það er sjálfgefið, og öruggast: ekkert verður eftir á gleymdum skjá.
+Layer styles frame a picture over another: border, rounded corners, shadow, glow, bevel. A picture-in-picture with no frame looks pasted on; a frame makes it look placed.	Lagstílar ramma mynd inn yfir aðra: brún, ávöl horn, skuggi, ljómi, skábrún. Mynd í mynd án ramma lítur út fyrir að vera límd á; rammi lætur hana líta út fyrir að vera sett.
+Only Output 2 changes; Output 1 keeps the concert. Each output has a lane of its own, so a confidence monitor or a side screen can run its own cue without touching the main picture.	Aðeins Úttak 2 breytist; Úttak 1 heldur tónleikunum. Hvert úttak hefur sína eigin braut, svo eftirlitsskjár eða hliðarskjár getur keyrt sitt eigið atriði án þess að snerta aðalmyndina.
+The Pro Player is a playback operator's desk: the running order on top, PREVIEW on the left, PROGRAM on the right. Broadcast desks have been laid out like this for decades, for a reason.	Pro-spilarinn er borð spilunarstjórnanda: keyrsluröðin efst, FORSÝN til vinstri, PROGRAM til hægri. Útsendingarborð hafa verið sett svona upp í áratugi, af góðri ástæðu.

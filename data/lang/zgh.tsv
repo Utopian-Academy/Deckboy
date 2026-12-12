@@ -6144,3 +6144,130 @@ Avoid slow fades and still talking heads: no motion means nothing to drag, and a
 Make the school hall change in a blink. Settings > Video Outputs, Output 2, Screen: OUTPUT TRANSITION, pick CUT. Then TAKE 'The concert'.	ⵙⵏⴼⵍ ⵜⴰⵣⵇⵇⴰ ⵏ ⵜⵉⵏⵎⵍ ⵖ ⵢⴰⵜ ⵜⵉⵙⵉⵜ ⵏ ⵜⵉⵟⵟ. ⵜⵉⵙⵖⴰⵍ > ⵜⵓⴼⴼⵖⵉⵡⵉⵏ ⵏ ⵓⴱⵉⴷⵢⵓ, ⵜⵓⴼⴼⵖⴰ 2, ⴰⴳⴷⵉⵍ: ⴰⵎⵓⵜⵜⵉ ⵏ ⵜⵓⴼⴼⵖⴰ, ⵙⵜⵉ ⴰⴳⵣⴰⵎ. ⴷⴼⴼⵉⵔ TAKE 'The concert'.
 The transition belongs to the cue arriving. Each cue chooses its own entrance. Each output can also have its own: Settings > Video Outputs > Screen, OUTPUT TRANSITION.	ⴰⵎⵓⵜⵜⵉ ⵉⴳⴰ ⵡⵉⵏ cue ⵍⵍⵉ ⴷ ⵢⵓⵡⴹⵏ. ⴽⵓ cue ⵉⵙⵜⵜⴰ ⴰⴽⵛⵛⵓⵎ ⵏⵏⵙ. ⴽⵓ ⵜⵓⴼⴼⵖⴰ ⵜⵣⵎⵎⵔ ⴰⴷ ⵜⵉⵍⵉ ⵖⵓⵔⵙ ⴰⵎⵓⵜⵜⵉ ⵏⵏⵙ: ⵜⵉⵙⵖⴰⵍ > ⵜⵓⴼⴼⵖⵉⵡⵉⵏ ⵏ ⵓⴱⵉⴷⵢⵓ > ⴰⴳⴷⵉⵍ, ⴰⵎⵓⵜⵜⵉ ⵏ ⵜⵓⴼⴼⵖⴰ.
 Every output can have its own transition. PLAYLIST'S takes the take's, the playlist's or a cue's own. Give an output one of its own and it wins there: the arena dissolves while the school hall cuts.	ⴽⵓ ⵜⵓⴼⴼⵖⴰ ⵜⵣⵎⵎⵔ ⴰⴷ ⵜⵉⵍⵉ ⵖⵓⵔⵙ ⴰⵎⵓⵜⵜⵉ ⵏⵏⵙ. ⵜⵉⵏ ⵜⴱⴷⴰⵔⵜ ⵜⴰⵡⵉ ⵡⵉⵏ TAKE, ⵜⵉⵏ ⵜⴱⴷⴰⵔⵜ ⵏⵖ ⵡⵉⵏ cue ⵙ ⵢⵉⵎⴰⵏ ⵏⵏⵙ. ⴼⴽ ⵉ ⵜⵓⴼⴼⵖⴰ ⴰⵎⵓⵜⵜⵉ ⵏⵏⵙ ⵙ ⵢⵉⵎⴰⵏ ⵏⵏⵙ, ⴰⴷ ⵉⵣⵡⴰⵔ ⵖⵉⵏⵏ: ⴰⵙⴰⵢⵙ ⴰⵔ ⵉⵜⵜⴼⵙⵉ ⵍⵍⵉⵖ ⴰⵔ ⵜⴳⴳⵣⴰⵎ ⵜⴰⵣⵇⵇⴰ ⵏ ⵜⵉⵏⵎⵍ.
+Getaway van	ⵜⴰⴽⴰⵎⵢⵓⵏⵜ ⵏ ⵜⵔⵡⵍⴰ
+Roof camera	ⵜⴰⴽⴰⵎⵉⵕⵜ ⵏ ⵓⵙⵇⵇⵉⴼ
+School hall	ⵜⴰⵅⵅⴰⵎⵜ ⵏ ⵜⵉⵏⵎⵍ
+The concert	ⴰⵎⵓⴳⴳⴰⵔ ⵏ ⵓⵥⴰⵡⴰⵏ
+The weather	ⵜⴰⴳⵏⴰⵡⵜ
+Arena screen	ⴰⴳⴷⵉⵍ ⵏ ⵓⵙⴰⵢⵙ
+Her portrait	ⵜⴰⵡⵍⴰⴼⵜ ⵏⵏⵙ
+Lobby camera	ⵜⴰⴽⴰⵎⵉⵕⵜ ⵏ ⵓⴽⵛⵛⵓⵎ
+Vault camera	ⵜⴰⴽⴰⵎⵉⵕⵜ ⵏ ⵓⵅⵣⵉⵏ
+The goodnight	ⵉⴹ ⵉⴼⵓⵍⴽⵉⵏ
+The interview	ⴰⵎⵙⴰⵡⴰⵍ
+changing voice	ⴰⵙⵏⴼⵍ ⵏ ⵜⵖⵓⵛⵜ
+no sound device	ⴱⵍⴰ ⴰⵍⵍⴰⵍ ⵏ ⵓⵎⵙⵍⵉ
+Algebra homework	ⵜⵉⵡⵓⵔⵉⵡⵉⵏ ⵏ ⵍⵊⴰⴱⵔ
+The talk show set	ⴰⵙⴰⵢⵙ ⵏ ⵓⵙⴽⴰⵏ ⵏ ⵓⵎⵙⴰⵡⴰⵍ
+UI sounds are off	ⵉⵙⵙⵓⵜⵏ ⵏ ⵓⵏⴳⵓⵎ ⵓⵔ ⵔⵎⵉⴷⵏ
+lesson voices are OFF	ⵜⵉⵖⵓⵛⴰⵏ ⵏ ⵉⵙⵍⵎⴰⴷⵏ ⵅⵙⵉⵏⵜ
+not in the Datamosh lesson	ⵓⵔ ⵉⵍⵍⵉ ⴳ ⵓⵙⵍⵎⴷ ⵏ Datamosh
+the music video is not live	ⴰⴼⵉⴷⵢⵓ ⵏ ⵓⵎⴰⵔⴳ ⵓⵔ ⵉⵍⵍⵉ ⵖ ⵜⵓⴼⴼⵖⴰ
+her song is still being made	ⴰⵎⴰⵔⴳ ⵏⵏⵙ ⵓⵔ ⵉⴽⵎⵎⵍ ⵢⴰⴷⵍⵍⵉ
+the music video is not playing	ⴰⴼⵉⴷⵢⵓ ⵏ ⵓⵎⴰⵔⴳ ⵓⵔ ⵉⵜⵜⵓⵔⴰⵔ
+Turn outer glow on, then + on its size.	ⵙⵙⵔⵖ ⴰⵛⵄⵍⴰⵍ ⴰⴱⵔⵔⴰⵏⵉ, ⵙ ⴷⴼⴼⵉⵔ ⴰⴹⴼ + ⵏ ⵜⵉⴷⴷⵉ ⵏⵏⵙ.
+Yes. Break it. Break it like you mean it.	ⵢⴰⵀ. ⵔⵥ ⵜ. ⵔⵥ ⵜ ⵙ ⵜⵉⴷⵜ ⵏⵏⴽ.
+Round. Like a pearl. Like a halo. Like moi.	ⵉⵎⴷⵡⵡⵕ. ⴰⵎ ⵜⵍⵍⵓⵍⵓⵜ. ⴰⵎ ⵜⵉⵙⵉⵔⵜ ⵏ ⵜⴰⴼⵓⴽⵜ. ⴰⵎ ⵏⴽⴽⵉⵏ.
+Secret's out. Might as well sing the bridge.	ⴰⵙⵔⵔⵓ ⵉⴼⴼⵖ. ⵢⵓⴼ ⴰⴷ ⵏⵖⵏⵏⵓ ⵜⵉⵇⵏⵟⵔⵜ.
+Press TAKE, or Enter. The interview goes red.	ⵙⵉⵜ TAKE ⵏⵖ Enter. ⴰⵎⵙⴰⵡⴰⵍ ⵉⵜⵜⵓⵖⵓⵍ ⴷ ⴰⵣⴳⴳⴰⵖ.
+STAIRLIFT's music video, with Caroline Polkadot	ⴰⴱⵉⴷⵢⵓ ⵏ ⵓⵥⴰⵡⴰⵏ ⵏ STAIRLIFT, ⴷ Caroline Polkadot
+Still making the copy. Hum something. Anything.	ⵙⵓⵍ ⴰⵔ ⵜⵜⵙⵏⵖⵍⵖ. ⵖⵏⵏⵓ ⴽⵔⴰ. ⴽⵔⴰ ⴽⴰ.
+A plain box? For moi? I have been framed. Badly.	ⵜⴰⵙⵏⴷⵓⵇⵜ ⵜⴰⵎⴰⴳⵏⵓⵜ? ⵉ moi? ⵙⵙⴽⵛⵎⵏ ⵉⵢⵉ ⴳ ⵓⴽⴰⴷⵔ. ⵙ ⵓⵅⵅⴰⵏ.
+The best of both outputs. Somebody print the shirt.	ⴰⵢⵍⵍⵉ ⵢⵓⴼⵏ ⴳ ⵜⵓⴼⴼⵖⴰⵜⵉⵏ ⵉ ⵙⵉⵏ. ⵢⴰⵏ ⴰⴷ ⵉⵙⵙⵓⴳⴳⵣ ⵜⴰⵇⵎⵉⵊⵊⵓⵜ.
+That voice. Such a lovely ten. Such a dramatic three.	ⵜⴰⵖⵓⵛⵜ ⴰⴷ. ⵎⴰ ⵢⵓⴼⵍⴽⵏ ⵎⵔⴰⵡ! ⵎⴰ ⵢⵓⴷⵔⴰⵎⴰⵏ ⴽⵕⴰⴹ!
+Now it glows. As it always should have. As I always have.	ⵖⵉⵍⴰⴷ ⴰⵔ ⵉⵙⴼⴰⵡ. ⴰⵎⵎ ⵎⴰⴷ ⵉⵇⵇⴰⵏ ⴷⵉⵎⴰ. ⴰⵎⵎ ⵏⴽⴽ ⴷⵉⵎⴰ.
+One drawbridge. Zero problems. Infinite satisfaction. Ha!	ⵢⴰⵜ ⵜⵉⵇⵏⵟⵕⵜ ⵉⵜⵜⵓⵙⵙⴰⵍⴰⵢⵏ. ⴰⵎⵢⴰ ⵏ ⵜⵎⵓⴽⵔⵉⵙⵉⵏ. ⴰⴼⵔⴰⵃ ⵡⴰⵔ ⵜⵉⴳⵉⵔⴰ. ⵀⴰ!
+Every star casts a shadow. Mine has its own dressing room.	ⴽⵓ ⵉⵜⵔⵉ ⵖⵓⵔⵙ ⵢⴰⵏ ⵓⵎⴰⵍⵓ. ⵓⵎⴰⵍⵓ ⵉⵏⵓ ⵖⵓⵔⵙ ⵜⴰⵎⵙⵔⵉⵜ ⵏⵏⵙ ⵏ ⵓⵙⵙⵓⴳⵏⴷ.
+Like waiting for the tour bus. But the tour bus is a codec.	ⴰⵎⵎ ⴰⴷ ⵜⵔⴰⵊⵓⴷ ⵜⴰⴽⴰⵔⵓⵙⵜ ⵏ ⵜⵓⵏⵏⵓⵔⵜ. ⵎⴰⵛⴰ ⵜⴰⴽⴰⵔⵓⵙⵜ ⴷ codec.
+Gold. It should be gold. Everything near moi should be gold.	ⵓⵔⵖ. ⵉⵇⵇⴰⵏ ⴰⴷ ⵉⴳ ⵓⵔⵖ. ⴽⵓⵍⵍⵓ ⵎⴰ ⵉⵍⵍⴰⵏ ⵖⵓⵔ moi ⵉⵇⵇⴰⵏ ⴰⴷ ⵉⴳ ⵓⵔⵖ.
+Both sides are my best side. The camera simply has to choose.	ⵙⵏⴰⵜ ⵜⵙⴳⴰ ⵉⵏⵓ ⴷ ⵜⵉⴼⵓⵍⴽⵉⵏ. ⵜⴰⴽⴰⵎⵉⵕⵜ ⵉⵇⵇⴰⵏ ⴰⴷ ⵜⵙⵜⵉ ⵖⴰⵙ.
+S-s-sixty seconds to air. I was b-b-born ready. Twice. On VHS.	ⵙ-ⵙ-ⵙⴹⵉⵚ ⵜⵎⵔⵡⵉⵏ ⵏ ⵜⵙⵉⵏⵉⵏ ⵉ ⵓⵙⵉⴼⴹ. ⵢ-ⵢ-ⵢⵓⵊⴰⴷⵖ ⵙⴳ ⵜⵍⴰⵍⵉⵜ. ⵙⵏⴰⵜ ⵜⵉⴽⴽⴰⵍ. ⴳ VHS.
+A voice, a switch, and not one second sneaking past you, skapi.	ⵜⴰⵖⵓⵛⵜ, ⴰⵙⵏⴼⵍ, ⴷ ⵓⵔ ⵜⵣⵔⵔⵉ ⵃⵜⵜⴰ ⵢⴰⵜ ⵜⵙⵉⵏⵜ ⵙ ⵜⵉⵎⵍⴰⵢⵜ, skapi.
+Everyone in the van. Nobody talks. Nobody counts the paintings.	ⴽⵓⵍⵍⵓ ⴳ ⵜⴽⴰⵎⵢⵓⵏⵜ. ⵃⵜⵜⴰ ⵢⴰⵏ ⵓⵔ ⵉⵙⴰⵡⴰⵍ. ⵃⵜⵜⴰ ⵢⴰⵏ ⵓⵔ ⵉⵙⵉⴹⵏ ⵜⵉⵡⵍⴰⴼⵉⵏ.
+Press GO TO 30. Program jumps to thirty seconds before the end.	ⵙⵉⵜ GO TO 30. PROGRAM ⵉⵏⴳⵣ ⵖⵔ ⴽⵕⴰⴹⵉⵏ ⵏ ⵜⵙⵉⵏⵉⵏ ⵇⴱⵍ ⵜⴰⴳⴳⴰⵔⴰ.
+G-g-goodnight. This has been the n-n-n-news. I have been m-m-me.	ⵉ-ⵉ-ⵉⴹ ⵉⴼⵓⵍⴽⵉⵏ. ⵜⴰⴷ ⴰⵢ ⴷ ⵉ-ⵉ-ⵉ-ⵉⵏⵖⵎⵉⵙⵏ. ⵏⴽⴽ ⴰⵢ ⴷ ⵏ-ⵏ-ⵏⴽⴽ.
+Lobby. Vault. Roof. Gone before the guard finishes his sandwich.	ⴰⵙⵇⵇⵉⵎ. ⴰⵙⵏⴷⵓⵇ. ⴰⵙⵇⵇⵓⴼ. ⵏⴼⵜⴰ ⵇⴱⵍ ⴰⴷ ⵉⵙⵎⴷ ⵓⵄⵙⵙⴰ ⴰⵙⴰⵏⴷⵡⵉⵛ ⵏⵏⵙ.
+The arena gets the star. The school gets long division. Balance.	ⴰⵙⴰⵢⵙ ⵉⵟⵟⴰⴼ ⵉⵜⵔⵉ. ⵜⵉⵏⵎⵍ ⵜⵟⵟⴰⴼ ⴰⴱⵟⵟⵓ ⴰⵖⵣⵣⴰⴼ. ⴰⵎⵙⴰⵙⴰ.
+Five! Five seconds! Ha! Three! Magnificent. One! Thunder, please.	ⵙⵎⵎⵓⵙ! ⵙⵎⵎⵓⵙ ⵜⵙⵉⵏⵜⵉⵏ! ⵀⴰ! ⴽⵕⴰⴹ! ⵉⵖⵓⴷⴰ ⴱⵣⵣⴰⴼ. ⵢⴰⵏ! ⴰⴳⵍⴳⵍ, ⵎⴰ ⵜⵔⵉⴷ.
+The group is selected. TAKE it, then keep your hands in your lap.	ⴰⴳⵔⴰⵡ ⵉⵜⵜⵓⵙⵜⴰ. ⴳ ⴰⵙ TAKE, ⴷⵖⵉ ⴰⵊⵊ ⵉⴼⴰⵙⵙⵏ ⵏⵏⴽ ⵅⴼ ⵉⴼⴷⴷⴰⵏ ⵏⵏⴽ.
+On. Like a candle in a crypt. Like a crypt in a candle. Whichever.	ⵉⵔⵖⴰ. ⵣⵓⵏ ⴷ ⵜⴰⵛⵎⵄⴰⵜ ⴳ ⵓⵏⴹⵍ. ⵣⵓⵏ ⴷ ⴰⵏⴹⵍ ⴳ ⵜⵛⵎⵄⴰⵜ. ⴰⵎⵎ ⵜⵔⵉⴷ.
+TAKE 'The encore'. It's for PLAYLIST'S, so both screens come home.	TAKE 'ⴰⵙⵙⴽⴰⵏ ⵉⵔⵏⴰⵏ'. ⵉⵍⵍⴰ ⵉ ⵜⵉⵏ ⵜⴱⴷⴰⵔⵜ, ⵙ ⵓⵢⴰ ⴰⴷ ⵓⵖⵓⵍⵏ ⵉⴳⴷⵉⵍⵏ ⵉ ⵙⵉⵏ ⵙ ⵜⴰⴷⴷⴰⵔⵜ.
+Thank you, Deckboy. We are calling the album 'Keyframe Not Found'.	ⵜⴰⵏⵎⵎⵉⵔⵜ, Deckboy. ⵔⴰⴷ ⵏⵙⵙⵎⵎ ⴰⵍⴱⵓⵎ 'ⵜⴰⵡⵍⴰⴼⵜ ⵜⴰⴳⵊⴷⴰⵏⵜ ⵓⵔ ⵜⵜⵢⴰⴼⴰ'.
+I count bats. I count stairs. Tonight, my darling, I count seconds.	ⴰⵔ ⵙⵉⴹⵉⵏⵖ ⵉⴳⴹⴰⴹ ⵏ ⵢⵉⴹ. ⴰⵔ ⵙⵉⴹⵉⵏⵖ ⵜⵉⵙⵙⵓⵢⴰ. ⵉⴹ ⴰⴷ, ⴰ ⴰⵄⵣⵉⵣ ⵉⵏⵓ, ⴰⵔ ⵙⵉⴹⵉⵏⵖ ⵜⵉⵙⵉⵏⵜⵉⵏ.
+Rule one: the arena never sees my homework. Rule two: see rule one.	ⴰⵏⴰⴹ ⴰⵎⵣⵡⴰⵔⵓ: ⴰⵙⴰⵢⵙ ⵓⵔ ⵉⵜⵜⵥⵕⵕⴰ ⴰⴱⴷⴰ ⵜⵉⵡⵓⵔⵉⵡⵉⵏ ⵉⵏⵓ ⵏ ⵜⵉⵏⵎⵍ. ⴰⵏⴰⴹ ⵡⵉⵙⵙ ⵙⵉⵏ: ⵥⵕ ⴰⵏⴰⴹ ⴰⵎⵣⵡⴰⵔⵓ.
+S-s-slower. Now I sound like an a-a-anchor. A very handsome anchor.	ⵙ ⵜ-ⵜ-ⵜⵍⵡⵉ. ⴷⵖⵉ ⵙⵙⵉⵡⵍⵖ ⵣⵓⵏ ⴷ ⴰ-ⴰ-ⴰⵎⵙⴰⵍⴰⵢ. ⴰⵎⵙⴰⵍⴰⵢ ⵉⴼⵓⵍⴽⵉⵏ ⴱⵣⵣⴰⴼ.
+Click the interview's number in the list. Blue. Not on air. Breathe.	ⴽⵍⵉⴽⵉ ⵅⴼ ⵓⵟⵟⵓⵏ ⵏ «ⴰⵎⵙⴰⵡⴰⵍ» ⴳ ⵜⴱⴷⴰⵔⵜ. ⴰⵣⵔⵡⴰⵍ. ⵓⵔ ⵉⵍⵍⵉ ⵖ ⵜⵓⴼⴼⵖⴰ. ⵙⵓⵏⴼⵓ.
+THAT is the video. That is literally what it looked like in my head.	ⴰⵢⴰ ⴰⴷ ⴰⵢ ⴳⴰⵏ ⴰⴱⵉⴷⵢⵓ. ⵙ ⵜⵉⴷⵜ, ⵎⴽⴰⵏⵏ ⴰⴷ ⵉⵍⵍⴰ ⴳ ⵉⵅⴼ ⵉⵏⵓ.
+Th-th-thirty seconds of m-me left. Make them c-c-count. I always do.	ⴽ-ⴽ-ⴽⵕⴰⴹⵜ ⵜⵎⵔⵡⵉⵏ ⵏ ⵜⵙⵉⵏⵉⵏ ⴰⴷ ⵉⵇⵇⵉⵎⵏ ⵖ-ⵖⵓⵔⵉ. ⵙⴽⵔ ⴰⴷ ⵙ-ⵙ-ⵙⵙⴰⵢⵍⵏⵜ. ⴷⵉⵎⴰ ⵙⴽⵔⵖ ⴰⵢⴰ.
+I-I-I'm in PREVIEW. Blue is m-m-my colour. Everything is m-my colour.	ⵏ-ⵏ-ⵏⴽⴽ ⴳ «ⵜⴰⵎⵥⵕⵉⵜ ⵜⴰⵣⵡⴰⵔⵓⵜ». ⴰⵣⵔⵡⴰⵍ ⴰⴷ ⴰⵢ ⴳⴰⵏ ⵉⵏⵉ ⵉ-ⵉ-ⵉⵏⵓ. ⴰⴽⴽ ⵉⵏⵉⵢⵏ ⴳⴰⵏ ⵉ-ⵉⵏⵓ.
+Now I'm r-r-red. Red suits me. Everything suits me. Have you seen me?	ⵖⵉⵍⴰ ⴳⵉⵖ ⴰ-ⴰ-ⴰⵣⴳⴳⵡⴰⵖ. ⴰⵣⴳⴳⵡⴰⵖ ⵉⵍⵍⴰⵇ ⵉⵢⵉ. ⴽⵓⵍⵍⵓ ⵉⵍⵍⴰⵇ ⵉⵢⵉ. ⵉⵙ ⵜⵥⵕⵉⴷ ⵉⵢⵉ?
+Close MENU. Above the monitor, click the SPOKEN chip until it says ON.	ⵇⵇⵏ «ⵜⴰⵍⴳⴰⵎⵜ». ⵙ ⵓⴼⵍⵍⴰ ⵏ ⵓⵎⵙⵎⵏ, ⴽⵍⵉⴽⵉ ⵅⴼ ⵜⵇⴼⴰⵍⵜ «ⵙ ⵜⵖⵓⵛⵜ» ⴰⵔ ⴷ ⵉⴼⴼⵖ «ⵉⵕⵥⵎ».
+Now I see every guard. Not one of them sees me. Professional courtesy.	ⵖⵉⵍⴰ ⵥⵕⵉⵖ ⴽⵓ ⴰⵎⵃⴹⴰⵢ. ⵓⵍⴰ ⵢⴰⵏ ⴳⵉⵙⵏ ⵓⵔ ⴰⵢⵉ ⵉⵥⵕⵕⵉ. ⴰⵙⵓⵇⵇⵔ ⴳⵔ ⵉⵎⵙⵏⴰⵢⵏ.
+A screen that shows nothing keeps a secret very well. Too well. Fix it.	ⴰⴳⴷⵉⵍ ⵓⵔ ⵉⵙⴽⴰⵏⵏ ⵡⴰⵍⵓ ⵉⵃⴹⴰ ⴰⵙⵔⵔ ⵎⵍⵉⵃ ⴱⵣⵣⴰⴼ. ⵓⴳⴳⴰⵔ ⵏ ⵎⴰ ⵉⵍⴰⵇⵏ. ⵙⴳⴷ ⵜ.
+TAKE 'The concert'. Both screens light up. Watch the school hall panic.	TAKE «ⴰⵎⵓⴳⴳⴰⵔ ⵏ ⵓⵥⴰⵡⴰⵏ». ⴰⵔ ⵜⵜⴼⴰⵡⵏ ⵉⴳⴷⵉⵍⵏ ⵉ ⵙⵉⵏ. ⵥⵕ ⵜⴰⵅⵅⴰⵎⵜ ⵏ ⵜⵉⵏⵎⵍ ⵎⴰⵎⴽ ⴰⵔ ⵜⵅⵍⵍⵄ.
+MENU, Audio: the SPOKEN COUNTDOWN card. Pick a voice, then press Try it.	«ⵜⴰⵍⴳⴰⵎⵜ», ⵉⵎⵙⵍⵉ: ⵜⴰⴽⴰⵕⴹⴰ «ⴰⵙⵙⵉⴹⵏ ⵙ ⴷⴼⴼⵉⵔ ⵙ ⵜⵖⵓⵛⵜ». ⴼⵔⵏ ⵢⴰⵜ ⵜⵖⵓⵛⵜ, ⴹⵖⵓⵟ ⵅⴼ «ⴰⵔⵎ ⵜ».
+We wanted it to look like a memory of a dream of a ride on an escalator.	ⵏⵔⴰ ⴰⴷ ⵉⵍⵉ ⵣⵓⵏⴷ ⵜⴰⴽⴰⵜⵓⵜ ⵏ ⵜⴰⵔⴳⵉⵜ ⵅⴼ ⵓⵙⵙⵓⴷⵓ ⴳ ⵓⵙⵓⵢⵢⴰⵔ ⴰⵎⵓⵙⵙⴰⵏ.
+It is ready. TAKE it from the top and watch each cut smear into the next.	ⵢⵓⵊⴰⴷ. TAKE ⵜ ⵙⴳ ⵜⵉⵣⵡⵉⵔⵉ ⵜⵥⵕⴷ ⴽⵓ ⴰⴱⴱⵉ ⵎⴰⵎⴽ ⴰⵔ ⵉⵜⵜⵎⵙⴰⵙ ⴳ ⵡⴰⵢⴹ.
+The van is never early. The van is never late. The van is a professional.	ⵜⴰⴽⴰⵎⵢⵓⵏⵜ ⵓⵔ ⵊⵊⵓ ⵜⵙⴱⵇⵇⴰ. ⵜⴰⴽⴰⵎⵢⵓⵏⵜ ⵓⵔ ⵊⵊⵓ ⵜⵄⵟⵟⵍ. ⵜⴰⴽⴰⵎⵢⵓⵏⵜ ⵜⴳⴰ ⵜⴰⵎⵙⵏⴰⵢⵜ.
+Press END ALL, or Esc. Everything stops. I'll put your layout back, skapi.	ⴹⵖⵓⵟ ⵅⴼ «ⵙⵙⵎⴷ ⴰⴽⴽ», ⵏⵖ Esc. ⴰⴽⴽ ⵜⵜⴱⴷⴷⴰⵏ. ⴰⴷ ⴰⴽ ⵔⴰⵔⵖ ⴰⵙⵔⵔⵙ ⵏⵏⴽ, skapi.
+One output per cue: a cue for one screen while the other keeps what it had.	ⵢⴰⵜ ⵜⵓⴼⴼⵖⴰ ⵉ ⴽⵓ ⴰⵙⵎⵍ: ⴰⵙⵎⵍ ⵉ ⵢⴰⵏ ⵓⴳⴷⵉⵍ, ⵍⵍⵉⵖ ⵉⵜⵜⵃⴹⴰ ⵡⴰⵢⴹ ⵎⴰ ⵖⵓⵔⵙ ⵉⵍⵍⴰⵏ.
+Both screens, one screen, both again. You just ran a two-screen show, skapi.	ⵉⴳⴷⵉⵍⵏ ⵉ ⵙⵉⵏ, ⵢⴰⵏ ⵓⴳⴷⵉⵍ, ⵉⴳⴷⵉⵍⵏ ⵉ ⵙⵉⵏ ⴷⴰⵖ. ⴷⵖⵉ ⴽⴰ ⴰⴷ ⵜⵏⴱⴱⴹⴷ ⴰⵙⴽⴰⵏ ⵙ ⵙⵉⵏ ⵉⴳⴷⵉⵍⵏ, skapi.
+Group cues: four cameras in one row, in order, all at once, or on a timeline.	ⵉⵙⵎⵍⵏ ⵏ ⵓⴳⵔⴰⵡ: ⴽⴽⵓⵥ ⵜⴽⴰⵎⵉⵔⴰⵜⵉⵏ ⴳ ⵢⴰⵏ ⵓⵙⴰⵜⵔ, ⵙ ⵓⵙⵎⵎⵉⵥⵍ, ⴰⴽⴽ ⵢⴰⵜ ⵜⵉⴽⴽⵍⵜ, ⵏⵖ ⴳ ⵓⴽⵓⴷ ⵏ ⵓⵙⵏⵖⵍ.
+The Pro Player: preview and program, TAKE, the time left, GO TO 30 and speed.	ⴰⵎⵙⵙⵓⵔⴰⵔ ⴰⵎⵙⵏⴰⵢ: ⵜⴰⵎⵥⵕⵉⵜ ⵜⴰⵣⵡⴰⵔⵓⵜ ⴷ PROGRAM, TAKE, ⴰⴽⵓⴷ ⵉⵇⵇⵉⵎⵏ, «ⴷⴷⵓ ⵖⵔ 30» ⴷ ⵜⴰⵖⴰⵡⵍⴰ.
+Four cameras and one operator. Darling, I've robbed the Louvre with worse odds.	ⴽⴽⵓⵥ ⵜⴽⴰⵎⵉⵔⴰⵜⵉⵏ ⴷ ⵢⴰⵏ ⵓⵎⵏⴱⴱⴰⴹ. ⴰ ⵓⵍ ⵉⵏⵓ, ⴽⵔⵖ ⵍⵓⴼⵔ ⵙ ⵜⵉⵎⵓⵍⵉⵏ ⵉⵅⵙⵙⵔⵏ ⵓⴳⴳⴰⵔ ⵏ ⴰⵢⴰ.
+TAKE 'The drawbridge' and listen near the end: ten, five, four, three, two, one.	TAKE «ⵜⵉⵇⵏⵟⵔⵜ ⵉⵜⵜⵓⵙⵙⵓⵍⴰⵢⵏ» ⵜⵙⴼⵍⴷⴷ ⵉ ⵜⴳⵉⵔⴰ: ⵎⵔⴰⵡ, ⵙⵎⵎⵓⵙ, ⴽⴽⵓⵥ, ⴽⵕⴰⴹ, ⵙⵉⵏ, ⵢⴰⵏ.
+PROGRAM side: press SPEED and type 0.5. Then press TAPE until it says KEEP PITCH.	ⵜⴰⵙⴳⴰ ⵏ PROGRAM: ⴹⵖⵓⵟ ⵅⴼ «ⵜⴰⵖⴰⵡⵍⴰ» ⵜⴰⵔⵓⴷ 0.5. ⵙ ⴷⴼⴼⵉⵔ ⴹⵖⵓⵟ ⵅⴼ «ⵜⴰⵙⵖⵓⵏⵜ» ⴰⵔ ⴷ ⵉⴼⴼⵖ «ⵃⴹⵓ ⵜⴰⵖⵓⵛⵜ».
+Both screens?! That is the entire secret, live, in the school hall. Cool cool cool.	ⵉⴳⴷⵉⵍⵏ ⵉ ⵙⵉⵏ?! ⴰⵢⴰ ⴰⴷ ⴰⴽⴽ ⴰⵙⵔⵔ, ⵙ ⵜⵓⴷⵔⵜ, ⴳ ⵜⴰⵅⵅⴰⵎⵜ ⵏ ⵜⵉⵏⵎⵍ. ⵉⴼⵓⵍⴽⵉ, ⵉⴼⵓⵍⴽⵉ, ⵉⴼⵓⵍⴽⵉ.
+Border, corners, shadow, glow. She approves, skapi, which has never happened before.	ⵜⴰⵎⴰ, ⵜⵉⵖⵎⵔⵉⵏ, ⵜⵉⵍⵍⵉ, ⴰⵛⵄⵍⴰⵍ. ⵜⵇⴱⵍ, skapi, ⴰⵢⴰ ⵓⵔ ⵊⵊⵓ ⵉⵊⵕⵉ.
+Click Lobby, Shift+click Getaway van: all four lit. Right-click one of them: make group.	ⴽⵍⵉⴽⵉ ⵅⴼ «ⴰⵙⵇⵇⵉⴼ», Shift+ⴽⵍⵉⴽⵉ ⵅⴼ «ⵜⴰⴽⴰⵎⵢⵓⵏⵜ ⵏ ⵜⵔⵡⵍⴰ»: ⴽⴽⵓⵥ ⵙ ⵎⴰⵕⵕⴰ ⵜⵜⴼⴰⵡⵏ. ⴽⵍⵉⴽⵉ ⴰⴼⴰⵙⵙⵉ ⵅⴼ ⵢⴰⵏ ⴳⵉⵙⵏ: ⵙⴽⵔ ⴰⴳⵔⴰⵡ.
+A good mosh starts with a well-made source clip. Moshing a dull clip only makes a smudge.	ⴰⵙⵔⵥⵉ ⵉⵖⵓⴷⴰⵏ ⴰⵔ ⵉⵜⵜⴱⴷⴰ ⵙ ⵓⴽⵍⵉⴱ ⴰⵖⴱⴰⵍⵓ ⵉⵜⵜⵓⵙⴽⵔⵏ ⵎⵍⵉⵃ. ⴰⵙⵔⵥⵉ ⵏ ⵓⴽⵍⵉⴱ ⵉⴼⵙⵙⵓⵙⵏ ⵓⵔ ⵉⵙⴽⴰⵔ ⵖⴰⵙ ⵜⴰⵎⵙⴰⵙⵜ.
+Smear one shot into the next: the clip that moshes well, the effect, and the wait for it.	ⵙⵎⵙⴰⵙ ⵢⴰⵏ ⵓⴱⴱⵉ ⴳ ⵡⴰⵢⴹ: ⴰⴽⵍⵉⴱ ⵉⵜⵜⵔⵥⴰⵏ ⵎⵍⵉⵃ, ⴰⵙⵎⵓⵜⵜⴳ, ⴷ ⵓⵔⵊⵓ ⵏⵏⵙ.
+The spoken countdown: the time left, said in your ear, while your eyes stay on the stage.	ⴰⵙⵙⵉⴹⵏ ⵙ ⴷⴼⴼⵉⵔ ⵙ ⵜⵖⵓⵛⵜ: ⴰⴽⵓⴷ ⵉⵇⵇⵉⵎⵏ ⴰⵔ ⵜ ⵉⵜⵜⵓⵏⵏⴰ ⴳ ⵜⵎⵣⴳⵓⵏⵜ ⵏⵏⴽ, ⵍⵍⵉⵖ ⵜⵜⵇⵇⵉⵎⵏⵜ ⵡⴰⵍⵍⵏ ⵏⵏⴽ ⵅⴼ ⵓⵙⴰⵢⵙ.
+Turn rounded corners on, then + on its radius, a few times. Be generous; she is watching.	ⵕⵥⵎ ⵜⵉⵖⵎⵔⵉⵏ ⵉⵎⴷⵡⵡⵕⵏ, ⵙ ⴷⴼⴼⵉⵔ + ⵅⴼ ⴰⵣⴳⵏ ⵏ ⵓⵇⴷⵉⴰⵎ, ⴽⵔⴰ ⵏ ⵜⵉⴽⴽⴰⵍ. ⵔⵏⵓ ⴰⵡⴷ ⵢⴰⵏ; ⵜⵙⵡⵡⴰⴹ.
+GROUP section in the inspector: click the mode until it says MOSAIC. TAKE the group again.	ⵜⴰⴳⵣⵎⵉ «ⴰⴳⵔⴰⵡ» ⴳ ⵓⵎⵙⵇⵙⴰ: ⴽⵍⵉⴽⵉ ⵅⴼ ⵓⵏⴰⵡ ⴰⵔ ⴷ ⵉⴼⴼⵖ «ⴰⵣⵍⵍⵉⵊ». TAKE ⴰⴳⵔⴰⵡ ⴷⴰⵖ.
+Layer styles: a border, round corners, a drop shadow and a glow on a picture over another.	ⵉⵖⴰⵔⴰⵙⵏ ⵏ ⵓⵙⵜⵜⴰⵢ: ⵜⴰⵎⴰ, ⵜⵉⵖⵎⵔⵉⵏ ⵉⵎⴷⵡⵡⵕⵏ, ⵜⵉⵍⵍⵉ ⵜⴰⴱⵔⵔⴰⵏⵉⵜ ⴷ ⵓⵛⵄⵍⴰⵍ ⵅⴼ ⵜⵡⵍⴰⴼⵜ ⵙ ⵓⴼⵍⵍⴰ ⵏ ⵜⴰⵢⴹ.
+Turn drop shadow on, then + on its distance. Its angle, 45, drops it down and to the right.	ⵕⵥⵎ ⵜⵉⵍⵍⵉ ⵜⴰⴱⵔⵔⴰⵏⵉⵜ, ⵙ ⴷⴼⴼⵉⵔ + ⵅⴼ ⵓⵎⵛⵛⴰⵇ ⵏⵏⵙ. ⵜⵉⵖⵎⵔⵜ ⵏⵏⵙ, 45, ⴰⵔ ⵜⵜ ⵜⵙⵔⵓⵙ ⵙ ⵡⴰⴷⴷⴰⵢ ⴷ ⵓⴼⴰⵙⵙⵉ.
+Midnight at the museum, skapi. Four cameras, one thief, and you on the buttons. Press START.	ⴰⵣⴳⵏ ⵏ ⵢⵉⴹ ⴳ ⵓⵎⵓⵣⵉ, skapi. ⴽⴽⵓⵥ ⵜⴽⴰⵎⵉⵔⴰⵜⵉⵏ, ⵢⴰⵏ ⵓⵎⴽⵔⴰⴷ, ⴷ ⴽⵢⵢ ⵅⴼ ⵜⵇⴼⴰⵍⵉⵏ. ⴹⵖⵓⵟ ⵅⴼ «ⵙⵙⵏⵜ».
+Her portrait is selected. STYLE section in the inspector: turn border on, then + on its width.	ⵜⴰⵡⵍⴰⴼⵜ ⵏⵏⵙ ⵜⵜⵓⴼⵔⵏ. ⵜⴰⴳⵣⵎⵉ «ⴰⵖⴰⵔⴰⵙ» ⴳ ⵓⵎⵙⵇⵙⴰ: ⵕⵥⵎ ⵜⴰⵎⴰ, ⵙ ⴷⴼⴼⵉⵔ + ⵅⴼ ⵜⵉⵔⵔⵓⵜ ⵏⵏⵙ.
+A pop star with a secret, skapi: two screens, two lives, one very nervous operator. Press START.	ⵢⴰⵜ ⵜⵉⵜⵔⵉ ⵏ pop ⵙ ⵓⵙⵔⵔ, skapi: ⵙⵉⵏ ⵉⴳⴷⵉⵍⵏ, ⵙⵏⴰⵜ ⵜⵓⴷⵔⵉⵏ, ⴷ ⵢⴰⵏ ⵓⵎⵏⴱⴱⴰⴹ ⵉⵜⵜⵔⴳⴰⴳⵏ ⴱⵣⵣⴰⴼ. ⴹⵖⵓⵟ ⵅⴼ «ⵙⵙⵏⵜ».
+This is the other half of a good source: a copy made FOR moshing. The Encoder tab shows it working.	ⴰⵢⴰ ⴰⴷ ⴰⵢ ⴳⴰⵏ ⴰⵣⴳⵏ ⵢⴰⴹⵏ ⵏ ⵓⵖⴱⴰⵍⵓ ⵉⵖⵓⴷⴰⵏ: ⵜⴰⵏⵖⵍⵉⵜ ⵜⵜⵓⵙⴽⴰⵔ ⵉ ⵓⵙⵔⵥⵉ. ⴰⵙⴰⴳⵎ «ⴰⵙⵏⴳⵍⵎ» ⴰⵔ ⵜⵜ ⵉⵙⴽⴰⵏ ⵜⵙⵡⵓⵔⵉ.
+A newsroom, skapi: three clips to roll on time, and a host who lives inside one of them. Press START.	ⵜⴰⵅⵅⴰⵎⵜ ⵏ ⵉⵙⴰⵍⵍⵏ, skapi: ⴽⵕⴰⴹ ⵉⴽⵍⵉⴱⵏ ⵉ ⵓⵙⵙⵏⵜⵉ ⴳ ⵓⴽⵓⴷ ⵏⵏⵙⵏ, ⴷ ⵢⴰⵏ ⵓⵏⵎⵎⴰⵍ ⵉⵣⴷⵖⵏ ⴳ ⵢⴰⵏ ⴳⵉⵙⵏ. ⴹⵖⵓⵟ ⵅⴼ «ⵙⵙⵏⵜ».
+END ALL stops preview and program at once. It is your panic button; know where it is before you need it.	«ⵙⵙⵎⴷ ⴰⴽⴽ» ⴰⵔ ⵉⵙⴱⴷⴷⴰ ⵜⴰⵎⵥⵕⵉⵜ ⵜⴰⵣⵡⴰⵔⵓⵜ ⴷ PROGRAM ⴳ ⵢⴰⵜ ⵜⵉⴽⴽⵍⵜ. ⵜⴳⴰ ⵜⴰⵇⴼⴰⵍⵜ ⵏⵏⴽ ⵏ PANIC; ⵙⵙⵏ ⵎⴰⵏⵉ ⵜⵍⵍⴰ ⴷⴰⵜ ⴰⴷ ⵜⵔ ⵜⵃⵜⴰⵊⴷ.
+A talk show, skapi, a diva, and a portrait she calls an insult. Press START, quickly, before she sees it.	ⵢⴰⵏ ⵓⵙⴽⴰⵏ ⵏ ⵓⵎⵙⴰⵡⴰⵍ, skapi, ⵢⴰⵜ ⴷⵉⴼⴰ, ⴷ ⵢⴰⵜ ⵜⵡⵍⴰⴼⵜ ⵏⵏⴰ ⵙ ⵜⵏⵏⴰ ⵜⴳⴰ ⴰⵙⴷⵓⵔⵔⵓ. ⴹⵖⵓⵟ ⵅⴼ «ⵙⵙⵏⵜ», ⵖⵉⵍⴰ ⵖⵉⵍⴰ, ⵇⴱⵍ ⴰⴷ ⵜⵜ ⵜⵥⵕ.
+Datamosh breaks a video on purpose: one shot smears into the next, and the colours drag along the motion.	ⴰⵙⵔⵥⵉ ⵏ ⵢⵉⵙⴼⴽⴰ ⵉⵔⵥⵥⴰ ⴰⴱⵉⴷⵢⵓ ⵙ ⵓⴱⵖⵉ: ⵢⴰⵏ ⵓⴱⴱⵉ ⵉⵜⵜⵎⵙⴰⵙ ⴳ ⵡⴰⵢⴹ, ⵉⵏⵉⵢⵏ ⴰⵔ ⵜⵜⵏⵓⴳⴳⵓⵔⵏ ⴷ ⵓⵎⵓⵙⵙⵓ.
+STAIRLIFT, skapi: a synth-pop duo with one music video, a budget of nine dollars and a dream. Press START.	STAIRLIFT, skapi: ⵙⵉⵏ ⵉⵏⴰⵥⵓⵔⵏ ⵏ synth-pop ⵙ ⵢⴰⵏ ⵓⴱⵉⴷⵢⵓ ⵏ ⵓⵥⴰⵡⴰⵏ, ⵜⴰⵣⵔⴼⵜ ⵏ ⵜⵥⴰ ⵉⴷⵓⵍⴰⵔⵏ ⴷ ⵢⴰⵜ ⵜⵔⴳⵉⵜ. ⴹⵖⵓⵟ ⵅⴼ «ⵙⵙⵏⵜ».
+A countdown in your ear is how floor managers and stage managers run tight shows. Now the desk does it for you.	ⴰⵙⵉⴹⵏ ⵙ ⵜⴷⴼⵔⵉⵜ ⵖ ⵓⵎⵣⵓⵖ ⴷ ⴰⵎⴽ ⵙ ⵜⵙⵙⵓⴷⵓⵏ ⵉⵎⵏⵀⴰⵍⵏ ⵏ ⵓⵙⴰⵢⵙ ⴷ ⵜⴰⵙⴰⵢⵙⵜ ⵉⵙⵙⴽⴰⵏⵏ ⵉⵇⵇⵏⵏ. ⴷⵖⵉ, ⵜⴰⴼⵉⵍⵓⵜ ⴰⵔ ⴰⴽ ⵜⵙⴽⴰⵔ ⴰⵢⴰ.
+A castle, skapi, a countess who counts everything, and a clip that ends whether you are looking or not. Press START.	ⵢⴰⵜ ⵜⵉⵖⵎⵎⵉ, skapi, ⵢⴰⵜ ⵜⴽⵓⵏⵜⵉⵙⵜ ⴰⵔ ⵜⵙⵉⴹⵉⵏ ⴽⵓⵍⵍⵓ ⵎⴰⵢⴰ, ⴷ ⵢⴰⵏ ⵓⴽⵍⵉⴱ ⵉⵜⵜⴽⵎⵎⵉⵍⵏ ⵎⴽ ⵜⵙⵎⵓⵇⵇⵍⴷ ⵏⵖ ⵓⵀⵓ. ⴹⵖⵟ ⵙⵙⵏⵜⵉ.
+For your own: shoot or cut for it. Hard cuts, loud colour, then one big move: a pan, a zoom, someone running at the lens.	ⵉ ⵡⵉⵏⵏⴽ: ⵙⵡⵡⵔ ⵏⵖ ⴱⴱⵉ ⵙ ⵓⵢⴰ. ⵜⵉⴱⴱⵉⵜⵉⵏ ⵉⵇⵇⵓⵔⵏ, ⵉⵏⵉ ⵉⵊⵀⴷⵏ, ⵙⴳ ⵎⴰⵏ ⵢⴰⵏ ⵓⵎⵓⵙⵙⵓ ⵎⵇⵇⵓⵔⵏ: pan, zoom, ⵏⵖ ⴽⵔⴰ ⵏ ⵢⴰⵏ ⵉⵜⵜⴰⵣⵣⴰⵍ ⵙ ⵜⵉⵟⵟ ⵏ ⵜⴽⴰⵎⵉⵔⴰ.
+Right-click the group: ungroup, and the cues walk out as if nothing happened. Me? I was right here the whole time, skapi.	ⴹⵖⵟ ⵙ ⵓⴼⴰⵙⵙⵉ ⵅⴼ ⵓⴳⵔⴰⵡ: ⴽⴽⵙ ⴰⴳⵔⴰⵡ, ⴷ cue ⴰⴷ ⴼⴼⵖⵏ ⴰⵎ ⵉⵙ ⵓⵔ ⵉⵍⵍⵉ ⵡⴰⵍⵓ. ⵏⴽⴽ? ⵍⵍⵉⵖ ⵖⵉⴷ ⴽⵓⵍⵍⵓ ⴰⵣⵎⵣ ⴰⴷ, skapi.
+Deckboy makes a moshable copy first: the same clip encoded without the extras that would repair the damage. A few seconds.	Deckboy ⵉⵙⴽⴰⵔ ⵜⵉⵣⵡⵓⵔⵉ ⵜⴰⵏⵖⵍⵜ ⵉ Datamosh: ⴰⴽⵍⵉⴱ ⵏⵏⵉⵜ, ⵉⵜⵜⵓⵙⵏⴳⵍⴰⵏ ⴱⵍⴰ ⵉⵎⵔⵏⵉⵜⵏ ⵍⵍⵉ ⵔⴰⴷ ⵢⴰⵍⵙⵏ ⴰⵙⵖⵓⴷⵓ ⵏ ⵜⵔⵥⵉ. ⴽⵔⴰ ⵏ ⵜⵙⵉⵏⴰ.
+Every cut starts with a KEYFRAME: a whole picture. Every frame after it is only the changes. Datamosh throws the keyframe away.	ⴽⵓ ⵜⴰⴱⴱⵉⵜ ⵜⵙⵙⵏⵜⴰⵢ ⵙ ⵜⵡⵍⴰⴼⵜ ⵜⴰⴳⵊⴷⴰⵏⵜ: ⵜⴰⵡⵍⴰⴼⵜ ⴽⵓⵍⵍⵓ. ⴽⵓ ⵜⴰⵡⵍⴰⴼⵜ ⴷ ⵜⵜ ⵉⴹⴼⵕⵏ ⵖⴰⵙ ⵜⵉⵙⵏⴼⴰⵍ. Datamosh ⵉⵜⵜⵍⵓⵃ ⵜⴰⵡⵍⴰⴼⵜ ⵜⴰⴳⵊⴷⴰⵏⵜ.
+Routing changes after cues are written; the tag catches it before the show does. Hover it and it tells you which output and why.	ⴰⴱⵔⵉⴷ ⵉⵜⵜⵏⴼⴰⵍ ⴷⴼⴼⵉⵔ ⵜⵉⵔⵔⴰ ⵏ cue; ⵜⴰⵙⵎⴰⵍⵜ ⵜⵜⴰⵎⵥ ⴰⵢⴰ ⵇⴱⵍ ⴰⵙⵙⴽⴰⵏ. ⵙⵙⵎⵔⴰⵙ ⵜⴰⵖⵔⴷⴰ ⵅⴼⵍⵙ, ⴰⴷ ⴰⴽ ⵜⵉⵏⵉ ⵎⴰⵜⵜⴰ ⵜⵓⴼⴼⵖⴰ ⴷ ⵎⴰⵖ.
+Each output keeps what it had until a cue for it, or for PLAYLIST'S, arrives. Nothing changes by accident; that is the whole point.	ⴽⵓ ⵜⵓⴼⴼⵖⴰ ⵜⵃⴹⴰ ⴰⵢⵏⵏⴰ ⴷⴰⵔⵙ ⴰⵔ ⴷ ⵢⴰⵡⴹ ⵢⴰⵏ cue ⵉ ⵏⵜⵜⴰⵜ, ⵏⵖ ⵉ ⵜⵉⵏ ⵜⴱⴷⴰⵔⵜ. ⵡⴰⵍⵓ ⵓⵔ ⵉⵜⵜⵏⴼⴰⵍ ⴱⵍⴰ ⵜⵉⵖⵜⵙⵜ; ⴰⵢⴰ ⴷ ⴰⵏⴰⵎⴽ ⴽⵓⵍⵍⵓ.
+The monitor shows Output 2, the school hall, now. Select 'Algebra homework'. OUTPUT section: click until it says Output 2. TAKE it.	ⴰⵎⵙⵎⵏ ⵉⵙⵙⴽⴰⵏ ⴷⵖⵉ ⵜⵓⴼⴼⵖⴰ 2, ⵜⴰⵅⵅⴰⵎⵜ ⵏ ⵜⵉⵏⵎⵍ. ⴼⵔⵏ 'ⵜⵉⵡⵓⵔⵉⵡⵉⵏ ⵏ ⵍⵊⴰⴱⵔ'. ⵜⴰⴳⵣⵎⵉ ⵏ ⵜⵓⴼⴼⵖⴰ: ⴹⵖⵟ ⴰⵔ ⴷ ⵉⵏⵏⴰ ⵜⵓⴼⴼⵖⴰ 2. ⴳ TAKE.
+GO TO 10, 20 and 30 rehearse the end of a clip: the out-words, the last shot, the hand-back. Rehearse the landing, not the take-off.	ⴷⴷⵓ ⵙ 10, 20 ⴷ 30 ⴰⵔ ⵙⵎⵔⵔⴰⵏ ⵜⵉⴳⵉⵔⴰ ⵏ ⵓⴽⵍⵉⴱ: ⵜⵉⴳⵓⵔⵉⵡⵉⵏ ⵏ ⵜⵉⴳⵉⵔⴰ, ⵜⴰⵍⵇⵇⵟⵜ ⵜⴰⵏⴳⴳⴰⵔⵓⵜ, ⴰⵔⵓⵔ ⵙ ⵓⵙⵜⵓⴷⵢⵓ. ⵙⵎⵔⵔⵏ ⴰⵙⵙⵓⴳⵣ, ⵓⵔ ⴰⵙⵙⵓⵢⵍⵉ.
+Rounded corners soften a hard edge and feel friendlier. At 50, a square becomes a circle: that is how you make a round guest window.	ⵜⵉⵖⵎⵔⵉⵏ ⵉⵎⴷⵡⵡⵕⵏ ⴰⵔ ⵙⵍⵡⴰⵏⵜ ⵜⵉⵎⵉⵔⵉ ⵉⵇⵇⵓⵔⵏ, ⴷ ⴰⵔ ⵜⵜⴳⴳⴰⵏⵜ ⵜⴰⵡⵍⴰⴼⵜ ⵜⵃⵍⴰ ⵓⴳⴳⴰⵔ. ⵖ 50, ⴰⵎⴽⴽⵓⵥ ⵉⵜⵜⴰⵖⵓⵍ ⴷ ⵜⴰⵡⵍⵍⴰ: ⴰⵎⵎⵓ ⴰⵙ ⵜⵙⴽⴰⵔⴷ ⵜⴰⵙⵔⵊⵎⵜ ⵜⴰⵎⴷⵡⵡⵕⵜ ⵉ ⵓⵏⴱⴳⵉ.
+Each number lands as the time left passes it. Pause and it waits; play faster and it keeps up; trim the end and it counts to the new one.	ⴽⵓ ⴰⵎⴹⴰⵏ ⵉⵜⵜⴰⵡⵙⵍⴰ ⵎⴽ ⵜ ⵉⵣⵔⵉ ⵓⴽⵓⴷ ⵉⵇⵇⵉⵎⵏ. ⵙⴱⴷⴷ, ⴰⴷ ⵉⵔⴰⵊⵓ; ⵙⵖⵓⵔ ⵙ ⵜⵖⴰⵡⵍⴰ, ⴰⴷ ⵉⴹⴼⵕ; ⴱⴱⵉ ⵜⴰⴳⴰⵔⴰ, ⴰⴷ ⵉⵙⵙⵉⴹⵏ ⴰⵔ ⵜⴰⵎⴰⵢⵏⵓⵜ.
+The spoken countdown says the time left out loud, so your eyes can stay on the stage, the talent, or the other screen, where they belong.	ⴰⵙⵙⵉⴹⵏ ⵙ ⴷⴼⴼⵉⵔ ⵙ ⵜⵖⵓⵛⵜ ⵉⵜⵜⵉⵏⵉ ⴰⴽⵓⴷ ⵉⵇⵇⵉⵎⵏ ⵙ ⵜⵖⵓⵛⵜ, ⴰⴷ ⵇⵇⵉⵎⵏⵜ ⵜⵉⵟⵟⴰⵡⵉⵏ ⵏⵏⴽ ⴼ ⵓⵙⴰⵢⵙ, ⴼ ⵉⵎⵙⵏⴰⵢⵏ, ⵏⵖ ⴼ ⵓⴳⴷⵉⵍ ⵢⴰⴹⵏ, ⴰⵏⵙⴰ ⵏⵏⵙⵏⵜ.
+Shift+click selects a run of cues; Ctrl+click picks them one by one. The group keeps its cues indented under it, so the order stays readable.	Shift+ⴰⵙⵉⵜ ⵉⵙⵜⵜⴰⵢ ⵢⴰⵏ ⵓⴹⴼⴰⵕ ⵏ ⵜⵎⴰⵜⴰⵔⵉⵏ; Ctrl+ⴰⵙⵉⵜ ⵉⵙⵜⵜⴰⵢ ⵜⵏⵜ ⵢⵓⵡⵜ ⵙ ⵢⵓⵡⵜ. ⵜⴰⵔⴰⴱⴱⵓⵜ ⵜⵙⵙⵔⵙ ⵜⵉⵎⴰⵜⴰⵔⵉⵏ ⵏⵏⵙ ⴷⴷⴰⵡⵙ ⵙ ⵓⵙⵎⵓⵜⵜⴳ, ⴰⴷ ⵉⵇⵇⵉⵎ ⵓⵏⵎⵓⵍ ⵢⵓⴼⵏ ⵉ ⵜⵖⵔⵉ.
+Styles travel with the cue, so they fade, move and scale with it. Every number can be typed, so a second picture can match the first exactly.	ⵉⵙⵍⵓⴱⵏ ⵜⵜⵎⵓⵙⵙⵓⵏ ⴷ ⵜⵎⴰⵜⴰⵔⵜ, ⵜⵜⵖⴱⴰⵏ, ⵜⵜⵎⵓⵙⵙⵓⵏ, ⵜⵜⵎⵖⴰⵔⵏ ⴷ ⵜⵙ. ⴽⵓ ⴰⵎⴹⴰⵏ ⵉⵣⵎⵔ ⴰⴷ ⵉⵜⵜⵓⴰⵔⴰ, ⴰⴷ ⵜⵎⵙⴰⵙⴰ ⵜⵡⵍⴰⴼⵜ ⵜⵉⵙ ⵙⵏⴰⵜ ⴷ ⵜⴰⵎⵣⵡⴰⵔⵓⵜ ⵙ ⵜⵉⴷⵜ.
+A PLAYLIST'S cue ends whatever any one output had. Think of it as the reset button you can program: the next big moment takes every screen back.	ⵜⴰⵎⴰⵜⴰⵔⵜ ⵜⵉⵏ ⵜⴱⴷⴰⵔⵜ ⵜⵙⵎⴷⴰ ⴽⵓⵍⵍⵓ ⵎⴰ ⵢⵍⵍⴰⵏ ⴼ ⴽⵔⴰⵢⴳⴰⵜ ⵜⵓⴼⴼⵖⴰ. ⵜⴳⴰ ⵜⴰⵙⵓⵔⵜ ⵏ ⵓⵙⵏⵓⵍⴼⵓ ⵍⵍⵉ ⵜⵣⵎⵔⴷ ⴰⴷ ⵜⵙⵎⵓⵜⵜⴳⴷ: ⵜⴰⵙⴰⴳⵓⵔⵜ ⵜⴰⵎⵇⵔⴰⵏⵜ ⵜⴰⴹⵏⵏⵉⵜ ⴰⴷ ⵜⴰⵡⵉ ⴽⵓⵍⵍⵓ ⵉⴳⴷⵉⵍⵏ.
+Glow is light round the frame, good on dark backgrounds and for drawing the eye. Each of these numbers can take a ~ and breathe, gently, please.	ⴰⵙⴼⴰⵡ ⴷ ⵜⴰⴼⴰⵡⵜ ⵖ ⵓⵏⵥⵓⴹ ⵏ ⵜⵡⵍⴰⴼⵜ, ⵉⵖⵓⴷⴰ ⴼ ⵉⴳⵉⵍⴰⵍⵏ ⵉⴱⵔⵛⴰⵏⵏ ⴷ ⵓⵊⴱⴰⴷ ⵏ ⵜⵉⵟⵟ. ⴽⵓ ⵢⴰⵏ ⵙⴳ ⵉⵎⴹⴰⵏ ⴰⴷ ⵉⵣⵎⵔ ⴰⴷ ⵢⴰⵎⵥ ~ ⴰⴷ ⵉⵙⵓⵏⴼⵓ, ⵙ ⵜⵍⵡⵉ, ⵜⵜⵅⵉⵍⴽ.
+Output 1 is the arena screen; Output 2 is the school hall's. One playlist feeds both, which is normal, until somebody's double life is at stake.	ⵜⵓⴼⴼⵖⴰ 1 ⴷ ⴰⴳⴷⵉⵍ ⵏ ⵓⵙⴰⵢⵙ; ⵜⵓⴼⴼⵖⴰ 2 ⴷ ⴰⴳⴷⵉⵍ ⵏ ⵜⵅⵅⴰⵎⵜ ⵏ ⵜⵉⵏⵎⵍ. ⵢⴰⵜ ⵜⴱⴷⴰⵔⵜ ⵜⵙⵙⵎⵙⴰⵜ ⵜⵏⵜ ⵙⵏⴰⵜ, ⵉⴳⴰ ⵡⴰⵢⴰ ⴰⵎⴰⴳⵏⵓ, ⴰⵔ ⴷ ⵜⴽⵛⵎ ⵜⵓⴷⵔⵜ ⵜⵉⵙⵏⴰⵜ ⵏ ⵢⴰⵏ ⴳ ⵓⵎⵓⵔⴷⵓ.
+OUTPUT only offers the outputs that show this playlist. A red OUT 2! means that output stopped showing it, and your cue is singing to an empty room.	ⵜⵓⴼⴼⵖⴰ ⵜⵙⵙⵓⵎⵓⵔ ⵖⴰⵙ ⵜⵓⴼⴼⵖⴰⵜⵉⵏ ⵍⵍⵉ ⵢⵙⵙⴽⴰⵏⵏ ⵜⴰⴱⴷⴰⵔⵜ ⴰⴷ. ⵜⵓⴼⴼⵖⴰ 2! ⵜⴰⵣⴳⴳⵯⴰⵖⵜ ⵜⵙⵙⴽⴰⵏ ⵉⵙ ⵜⴱⴷⴷ ⵜⵓⴼⴼⵖⴰ ⴰⴷ ⵜⵙⵙⴽⴰⵏ ⵜⵜ, ⵜⴰⵎⴰⵜⴰⵔⵜ ⵏⵏⴽ ⴰⵔ ⵜⵙⵍⵖⴰ ⵉ ⵜⵅⵅⴰⵎⵜ ⵜⵅⵡⴰ.
+A GROUP folds several cues into one row that one GO plays. Shows use them for anything that must happen together, every time, with no fumbled clicks.	ⵜⴰⵔⴰⴱⴱⵓⵜ ⵜⵙⵎⵓⵏ ⴽⵉⴳⴰⵏ ⵏ ⵜⵎⴰⵜⴰⵔⵉⵏ ⴳ ⵢⴰⵏ ⵓⵣⵔⵉⴳ ⵍⵍⵉ ⵉⵙⵙⵖⵓⵔⴰ ⵢⴰⵏ GO. ⵉⵙⵙⴽⴰⵏⵏ ⵙⵙⵎⵔⵙⵏ ⵜⵏⵜ ⵉ ⴽⵓⵍⵍⵓ ⵎⴰ ⵉⵅⵚⵚⴰⵏ ⴰⴷ ⵉⵍⵉ ⴳ ⵢⴰⵜ ⵜⵉⴽⴽⵍⵜ, ⴽⵓ ⵜⵉⴽⴽⵍⵜ, ⴱⵍⴰ ⵉⵙⵉⵜⵏ ⵉⵎⵣⴳⴰⵍⵏ.
+Blue is PREVIEW: what is next, checked privately. Red is PROGRAM: what the audience sees right now. Preview it, then take it; never the other way round.	ⴰⵣⵔⵡⴰⵍ ⴷ ⵜⴰⵎⵥⵕⵉⵜ ⵜⴰⵣⵡⴰⵔⵓⵜ: ⵎⴰⴷ ⴷ ⵉⴹⴼⵕⵏ, ⵉⵜⵜⵓⵙⵏⵇⴷ ⴱⵍⴰ ⵎⴰ ⵜ ⵉⵥⵕⴰ ⵢⴰⵏ. ⴰⵣⴳⴳⵯⴰⵖ ⴷ PROGRAM: ⵎⴰⴷ ⵥⵕⵕⴰⵏ ⵉⵎⵥⵕⴰⵢⵏ ⵙⵙⴰ. ⵙⴽⵔ ⵜⴰⵎⵥⵕⵉⵜ ⵜⴰⵣⵡⴰⵔⵓⵜ, ⴷⴼⴼⵉⵔ TAKE; ⵓⵔ ⵜⵙⴽⴰⵔ ⴰⴱⴷⴰ ⵜⴰⴳⴳⵓⵔⵜ ⵢⴰⴹⵏ.
+MULTI-OUT, the last mode, sends each cue to its own output at once, for video walls and side screens. Dr. Pixel, where exactly were you during the heist?	ⵜⵓⴼⴼⵖⴰⵜⵉⵏ ⴳⴳⵓⵜⵏⵉⵏ, ⵜⴰⵖⴰⵔⴰⵙⵜ ⵜⴰⵏⴳⴳⴰⵔⵓⵜ, ⵜⵙⵙⵉⴼⴹ ⴽⵓ ⵜⴰⵎⴰⵜⴰⵔⵜ ⵙ ⵜⵓⴼⴼⵖⴰ ⵏⵏⵙ ⴳ ⵢⴰⵜ ⵜⵉⴽⴽⵍⵜ, ⵉ ⵉⵖⵔⴰⴱⵏ ⵏ ⵓⴼⵉⴷⵢⵓ ⴷ ⵉⴳⴷⵉⵍⵏ ⵏ ⵜⵙⴳⴰ. Dr. Pixel, ⵎⴰⵏⵉⵙ ⴷ ⵜⵍⵍⵉⴷ ⵙ ⵜⵉⴷⵜ ⴳ ⵜⵓⴽⵔⴹⴰ?
+Send it to the sound device you chose in its card: headphones, a talkback feed. Never the audience's speakers; they do not need to know how long is left.	ⵙⵉⴼⴹ ⵜ ⵙ ⵓⵍⵍⴰⵍ ⵏ ⵓⵎⵙⵍⵉ ⵍⵍⵉ ⵜⵙⵜⵉⴷ ⴳ ⵜⴽⴰⵕⴹⴰ ⵏⵏⵙ: ⵉⵎⵙⴼⵍⴷⵏ, ⴰⵎⵙⴰⵡⴰⵍ ⴰⴳⵏⵙⴰⵏ. ⵓⵔ ⵜⵙⵙⵉⴼⴹ ⴰⴱⴷⴰ ⵙ ⵓⵎⵙⵍⵉ ⵏ ⵉⵎⵥⵕⴰⵢⵏ; ⵓⵔ ⴰⵙⵏ ⵉⵅⵚⵚⴰ ⴰⴷ ⵙⵙⵏⵏ ⵎⵏⵏⴰⵡ ⵉⵇⵇⵉⵎⵏ.
+A shadow lifts the picture off the background, so the eye reads it as in front. Light from the top left, shadow to the bottom right: what the eye expects.	ⴰⵎⴰⵍⵓ ⵉⵙⵙⴰⵍⴰⵢ ⵜⴰⵡⵍⴰⴼⵜ ⵙⴳ ⵓⴳⵉⵍⴰⵍ, ⴰⴷ ⵜⵜ ⵜⵖⵔ ⵜⵉⵟⵟ ⵣⵓⵏⴷ ⵜⵍⵍⴰ ⵣⴷⴰⵜ. ⵜⴰⴼⴰⵡⵜ ⵙⴳ ⵓⴼⵍⵍⴰ ⵙ ⵥⵥⵍⵎⴹ, ⴰⵎⴰⵍⵓ ⵙ ⵡⴰⴷⴷⴰⵢ ⵙ ⵢⴼⴼⴰⵙⵙ: ⵎⴰⴷ ⵜⵜⵔⴰⵊⴰ ⵜⵉⵟⵟ.
+MOSAIC puts every cue on screen at once, in a grid, like a gallery of camera feeds. LAYERS stacks them on top of each other instead; the first cue is on top.	ⵜⴰⵣⵍⵍⵉⵊⵜ ⵜⵙⵙⴽⴰⵏ ⴽⵓⵍⵍⵓ ⵜⵉⵎⴰⵜⴰⵔⵉⵏ ⴼ ⵓⴳⴷⵉⵍ ⴳ ⵢⴰⵜ ⵜⵉⴽⴽⵍⵜ, ⴳ ⵢⴰⵏ ⵓⵥⴹⴰ, ⵣⵓⵏⴷ ⴰⵎⵙⵎⵏ ⵏ ⵜⴽⴰⵎⵉⵕⵉⵏ. ⵜⵉⵙⵙⵉⵡⵉⵏ ⵙⵔⵙⵏⵜ ⵜⵏⵜ ⵢⴰⵜ ⴼ ⵢⴰⵜ; ⵜⴰⵎⴰⵜⴰⵔⵜ ⵜⴰⵎⵣⵡⴰⵔⵓⵜ ⵜⵍⵍⴰ ⴷⵉⴳ ⵓⴼⵍⵍⴰ.
+Every style is a share of the picture's short side, not pixels, so it looks the same at 720p and 4K. Thin borders read as polish; thick ones read as a frame shop.	ⴽⵓ ⴰⵙⵍⵓⴱ ⴷ ⵜⴰⴼⵔⴷⵉⵙⵜ ⵙⴳ ⵜⵙⴳⴰ ⵜⴰⵡⵣⵣⴰⵍⵜ ⵏ ⵜⵡⵍⴰⴼⵜ, ⵓⵔ ⴷ ⵉⴱⵉⴽⵙⵉⵍⵏ, ⵉⵎⵎⴰ ⵉⵎⵙⴰⵙⴰ ⴳ 720p ⴷ 4K. ⵉⵎⵉⵔⴰ ⵉⵕⵇⵇⵏ ⵜⵜⴱⴰⵢⴰⵏⵏ ⵣⵓⵏⴷ ⵜⴰⴼⵓⵍⴽⵉ; ⵉⵣⵓⵔⵏ ⵣⵓⵏⴷ ⵜⴰⵃⴰⵏⵓⵜ ⵏ ⵜⵡⵍⴰⴼⵉⵏ.
+TIMELINE starts each cue at its own time after the GO, and they may overlap. It is how you build a sting: the bang, then the logo, then the music, from one press.	ⴰⴽⵓⴷ ⵏ ⵓⵙⵏⵖⵍ ⵉⵙⵙⵏⵜⴰⵢ ⴽⵓ ⵜⴰⵎⴰⵜⴰⵔⵜ ⴳ ⵓⴽⵓⴷ ⵏⵏⵙ ⴷⴼⴼⵉⵔ GO, ⵣⵎⵔⵏⵜ ⴰⴷ ⵎⵢⴰⵡⵔⴰⵏⵜ. ⵙ ⵡⴰⵢⴰ ⴰⴷ ⵜⴱⵏⵓⴷ ⵢⴰⵏ ⵓⵙⵏⵜⵉ ⴰⵎⵥⵢⴰⵏ: ⴰⵙⴹⵔⴰⵔ, ⴷⴼⴼⵉⵔⵙ ⴰⵍⵓⴳⵓ, ⴷⴼⴼⵉⵔⵙ ⴰⵥⴰⵡⴰⵏ, ⵙ ⵢⴰⵏ ⵓⵙⵉⵜ.
+It is set once for this computer, not saved in the show: your ears, your voice. Pick the numbers you want said; 10, 5, 3, 2, 1 is the classic floor manager's count.	ⵉⵜⵜⵓⵙⵡⵓⴷⴷⵓ ⵢⴰⵜ ⵜⵉⴽⴽⵍⵜ ⵉ ⵓⵙⵍⴽⵉⵎ ⴰⴷ, ⵓⵔ ⵉⵜⵜⵓⵃⵔⴰⵣ ⴳ ⵓⵙⵙⴽⴰⵏ: ⵉⵎⵣⵓⵖⵏ ⵏⵏⴽ, ⵜⴰⵖⵓⵛⵜ ⵏⵏⴽ. ⵙⵜⵉ ⵉⵎⴹⴰⵏ ⵍⵍⵉ ⵜⵔⵉⴷ ⴰⴷ ⵜⵜⵓⵏⵉⵏ; 10, 5, 3, 2, 1 ⴷ ⴰⵙⵙⵉⴹⵏ ⴰⵎⵏⵙⴰⵢ ⵏ ⵓⵎⵙⵢⵉⵔ ⵏ ⵓⵙⴰⵢⵙ.
+LEFT, the big red number, is the time left on air: the one number a director asks for. PLAYED is how long it has run. Call the out before LEFT hits zero, not after.	ⵉⵇⵇⵉⵎⵏ, ⴰⵎⴹⴰⵏ ⴰⵎⵇⵔⴰⵏ ⴰⵣⴳⴳⵯⴰⵖ, ⴷ ⴰⴽⵓⴷ ⵉⵇⵇⵉⵎⵏ ⴳ ⵓⵙⵙⵉⵡⴹ: ⴰⵎⴹⴰⵏ ⵍⵍⵉ ⵉⵙⵇⵙⴰ ⵓⵎⵏⵀⴰⵍ. ⵉⵣⵔⵉⵏ ⴷ ⵎⵏⵏⴰⵡ ⴰⵢⴷ ⵉⴷⴷⴰ. ⵉⵏⵉ ⴰⴼⴼⵓⵖ ⵣⵡⴰⵔ ⵎⴰ ⵢⴰⵡⴹ ⵉⵇⵇⵉⵎⵏ ⴰⵎⵢⴰ, ⵓⵔ ⴷ ⴷⴼⴼⵉⵔ.
+TAPE slows sound like a tape machine, deeper and darker. KEEP PITCH stretches the time and keeps the voice where it was: slow motion that still sounds like a person.	ⵜⴰⵙⴼⵉⴼⵜ ⵜⵙⵙⵏⵇⴰⵙ ⵜⴰⵖⴰⵡⵍⴰ ⵏ ⵓⵎⵙⵍⵉ ⵣⵓⵏⴷ ⴰⵍⵍⴰⵍ ⵏ ⵜⵙⴼⵉⴼⵜ, ⵢⵓⵖⵓⵍ ⵢⴰⴷⴷⴰⵢ, ⵢⵓⴷⵍⵓⵙ. ⵃⴹⵓ ⴰⵙⵖⵍⵉ ⵉⵙⵙⵖⵣⵣⴰⴼ ⴰⴽⵓⴷ, ⵉⵃⴹⴰ ⵜⴰⵖⵓⵛⵜ ⴳ ⵓⵏⵙⴰ ⵏⵏⵙ: ⴰⵎⵓⵙⵙⵓ ⵉⵍⴰⵡⵏ ⵍⵍⵉ ⵉⵙⵍⵍⴰⵏ ⵣⵓⵏⴷ ⴱⵏⴰⴷⵎ.
+SEQUENCE plays the cues one after another; each starts when the one before ends. It is a playlist inside a row, and the main list waits until the whole group is done.	ⴰⵙⴹⴼⴰⵕ ⵉⵙⵙⵖⵓⵔⴰ ⵜⵉⵎⴰⵜⴰⵔⵉⵏ ⵢⴰⵜ ⴷⴼⴼⵉⵔ ⵜⴰⵢⵢⴰⴹ; ⴽⵓ ⵢⴰⵜ ⵜⵙⵏⵜⴰ ⵎⴽ ⵜⴽⵎⵎⵍ ⵜⵉⵏ ⵣⵡⴰⵔ. ⵉⴳⴰ ⵢⴰⵜ ⵜⴱⴷⴰⵔⵜ ⴳ ⵢⴰⵏ ⵓⵣⵔⵉⴳ, ⵜⵍⴳⴰⵎⵜ ⵜⴰⵎⴰⵇⵔⴰⵏⵜ ⵜⵔⴰⵊⵓ ⴰⵔ ⴷ ⵜⴽⵎⵎⵍ ⵜⵔⴰⴱⴱⵓⵜ ⴽⵓⵍⵍⵓ.
+A cue plays on every output its playlist feeds; its OUTPUT section says PLAYLIST'S. That is the default, and the safe one: nothing gets left behind on a forgotten screen.	ⵜⴰⵎⴰⵜⴰⵔⵜ ⵜⵜⵖⵓⵔⵓ ⵖ ⴽⵔⴰⵢⴳⴰⵜ ⵜⵓⴼⴼⵖⴰ ⵍⵍⵉ ⵜⵙⵙⵎⵙⴰⵜ ⵜⴱⴷⴰⵔⵜ ⵏⵏⵙ; ⵜⴰⴳⵣⵎⵉ ⵏⵏⵙ ⵜⵓⴼⴼⵖⴰ ⵜⵏⵏⴰ: ⵜⵉⵏ ⵜⴱⴷⴰⵔⵜ. ⵡⴰⵢⴰ ⴷ ⴰⵎⵣⵡⴰⵔⵓ, ⴷ ⵓⵢⵏⵏⴰ ⵓⵔ ⵉⵍⵍⵉⵏ ⴰⵎⵓⵔⴷⵓ: ⵡⴰⵍⵓ ⵓⵔ ⵉⵇⵇⵉⵎ ⴼ ⵢⴰⵏ ⵓⴳⴷⵉⵍ ⵉⵜⵜⵓⵜⵜⵓⵏ.
+Layer styles frame a picture over another: border, rounded corners, shadow, glow, bevel. A picture-in-picture with no frame looks pasted on; a frame makes it look placed.	ⵉⵙⵍⵓⴱⵏ ⵏ ⵜⵙⵙⵉ ⵜⵜⵙⵏⵓⵍⴼⵓⵏ ⴰⵎⵉⵔ ⵉ ⵜⵡⵍⴰⴼⵜ ⴼ ⵜⵢⵢⴰⴹ: ⴰⵎⵉⵔ, ⵜⵉⵖⵎⵔⵉⵏ ⵉⵎⴷⵡⵡⵕⵏ, ⴰⵎⴰⵍⵓ, ⴰⵙⴼⴰⵡ, ⴰⵎⵉⵔ ⴰⵎⵖⵍⵓⴹ. ⵜⴰⵡⵍⴰⴼⵜ ⴳ ⵜⵡⵍⴰⴼⵜ ⴱⵍⴰ ⴰⵎⵉⵔ ⵜⵜⴱⴰⵢⴰⵏ ⵣⵓⵏⴷ ⵜⵜⵓⵣⴷⴰⵢ; ⴰⵎⵉⵔ ⵉⵙⵙⴱⴰⵢⴰⵏ ⵉⵙ ⵜⵜⵓⴳⴰ ⴳ ⵓⵏⵙⴰ ⵏⵏⵙ.
+Only Output 2 changes; Output 1 keeps the concert. Each output has a lane of its own, so a confidence monitor or a side screen can run its own cue without touching the main picture.	ⵖⴰⵙ ⵜⵓⴼⴼⵖⴰ 2 ⴰⴷ ⵉⵜⵜⵓⵙⵏⴼⵍⵏ; ⵜⵓⴼⴼⵖⴰ 1 ⵜⵃⴹⴰ ⴰⵎⵓⴳⴳⴰⵔ ⵏ ⵓⵥⴰⵡⴰⵏ. ⴽⵓ ⵜⵓⴼⴼⵖⴰ ⵖⵓⵔⵙ ⴰⴱⵔⵉⴷ ⵏⵏⵙ, ⵉⵎⵎⴰ ⵢⴰⵏ ⵓⵎⵙⵎⵏ ⵏⵖ ⵢⴰⵏ ⵓⴳⴷⵉⵍ ⵏ ⵜⵙⴳⴰ ⵉⵣⵎⵔ ⴰⴷ ⵢⵙⵙⵖⵓⵔ ⵜⴰⵎⴰⵜⴰⵔⵜ ⵏⵏⵙ ⴱⵍⴰ ⵎⴰ ⵢⵓⴷⵙ ⵜⴰⵡⵍⴰⴼⵜ ⵜⴰⵎⴰⵇⵔⴰⵏⵜ.
+The Pro Player is a playback operator's desk: the running order on top, PREVIEW on the left, PROGRAM on the right. Broadcast desks have been laid out like this for decades, for a reason.	ⴰⵎⵙⵙⵓⵔⴰⵔ ⴰⵎⵙⵏⴰⵢ ⴷ ⵜⴰⴼⵉⵍⵓⵜ ⵏ ⵓⵎⵏⴱⴱⴰⴹ ⵏ ⵜⵖⵓⵔⵉ: ⴰⵏⵎⵓⵍ ⵏ ⵓⵙⵙⴽⴰⵏ ⴷⵉⴳ ⵓⴼⵍⵍⴰ, ⵜⴰⵎⵥⵕⵉⵜ ⵜⴰⵣⵡⴰⵔⵓⵜ ⵙ ⵥⵥⵍⵎⴹ, PROGRAM ⵙ ⵢⴼⴼⴰⵙⵙ. ⵜⵉⴼⵉⵍⵓⵜⵉⵏ ⵏ ⵓⵙⵙⵉⵡⴹ ⵜⵜⵓⵙⵏⴰⵍⵏⵜ ⴰⵎⵎ ⵓⵢⴰ ⵙⴳ ⵜⵎⵔⴰⵡⵉⵏ ⵏ ⵉⵙⴳⴳⵯⴰⵙⵏ, ⵖⵓⵔⵙⵏⵜ ⵜⴰⵎⵏⵜⵉⵍⵜ.

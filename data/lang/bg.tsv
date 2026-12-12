@@ -6246,3 +6246,89 @@ Avoid slow fades and still talking heads: no motion means nothing to drag, and a
 Make the school hall change in a blink. Settings > Video Outputs, Output 2, Screen: OUTPUT TRANSITION, pick CUT. Then TAKE 'The concert'.	Нека училищната зала се смени за миг. Настройки > Видео изходи, Изход 2, Екран: ПРЕХОД НА ИЗХОДА, избери ОТРЯЗВАНЕ. После TAKE 'The concert'.
 The transition belongs to the cue arriving. Each cue chooses its own entrance. Each output can also have its own: Settings > Video Outputs > Screen, OUTPUT TRANSITION.	Преходът принадлежи на пристигащия cue. Всеки cue избира собственото си влизане. Всеки изход също може да има свой: Настройки > Видео изходи > Екран, ПРЕХОД НА ИЗХОДА.
 Every output can have its own transition. PLAYLIST'S takes the take's, the playlist's or a cue's own. Give an output one of its own and it wins there: the arena dissolves while the school hall cuts.	Всеки изход може да има собствен преход. НА СПИСЪКА взима прехода на TAKE, на плейлиста или собствения на cue. Дай на изхода собствен и той печели там: арената прелива, а училищната зала реже.
+Getaway van	Бусът за бягство
+Roof camera	Камера на покрива
+School hall	Училищна зала
+The concert	Концертът
+The weather	Времето
+Arena screen	Екран на арената
+Her portrait	Нейният портрет
+Lobby camera	Камера във фоайето
+Vault camera	Камера в трезора
+The goodnight	Лека нощ
+The interview	Интервюто
+changing voice	смяна на гласа
+no sound device	няма звуково устройство
+Algebra homework	Домашно по алгебра
+The talk show set	Декорът на токшоуто
+UI sounds are off	Звуците на интерфейса са изключени
+lesson voices are OFF	гласовете за уроците са ИЗКЛ
+not in the Datamosh lesson	не е в урока за срив на компресия
+the music video is not live	музикалното видео не е на живо
+her song is still being made	песента ѝ още се прави
+the music video is not playing	музикалното видео не се възпроизвежда
+STAIRLIFT's music video, with Caroline Polkadot	Музикалното видео на STAIRLIFT, с Caroline Polkadot
+Still making the copy. Hum something. Anything.	Още правя копието. Изтананикай нещо. Каквото и да е.
+Like waiting for the tour bus. But the tour bus is a codec.	Като да чакаш автобуса на турнето. Само че автобусът е codec.
+Thank you, Deckboy. We are calling the album 'Keyframe Not Found'.	Благодаря, Deckboy. Кръщаваме албума „Ключов кадър не е намерен“.
+THAT is the video. That is literally what it looked like in my head.	ТОВА е видеото. Точно така изглеждаше в главата ми.
+We wanted it to look like a memory of a dream of a ride on an escalator.	Искахме да изглежда като спомен за сън за возене на ескалатор.
+It is ready. TAKE it from the top and watch each cut smear into the next.	Готово е. TAKE от самото начало и гледай как всяка склейка се размазва в следващата.
+The Pro Player: preview and program, TAKE, the time left, GO TO 30 and speed.	Про плейър: преглед и PROGRAM, TAKE, оставащото време, ОТИДИ НА 30 и скорост.
+Four cameras and one operator. Darling, I've robbed the Louvre with worse odds.	Четири камери и един оператор. Сладурче, обрах Лувъра при по-лоши шансове.
+TAKE 'The drawbridge' and listen near the end: ten, five, four, three, two, one.	TAKE „Подвижният мост“ и слушай към края: десет, пет, четири, три, две, едно.
+PROGRAM side: press SPEED and type 0.5. Then press TAPE until it says KEEP PITCH.	Страна PROGRAM: натисни СКОРОСТ и въведи 0.5. После натискай ЛЕНТА, докато покаже ЗАПАЗИ ТОНА.
+Both screens?! That is the entire secret, live, in the school hall. Cool cool cool.	Двата екрана?! Това е цялата тайна, на живо, в училищната зала. Супер, супер, супер.
+Border, corners, shadow, glow. She approves, skapi, which has never happened before.	Рамка, ъгли, сянка, сияние. Тя одобрява, skapi, а това не се е случвало никога.
+Click Lobby, Shift+click Getaway van: all four lit. Right-click one of them: make group.	Щракни Фоайе, Shift+щракни Бусът за бягство: и четирите светят. Десен бутон върху едно от тях: създай група.
+A good mosh starts with a well-made source clip. Moshing a dull clip only makes a smudge.	Добрият мош започва с добре направен клип-източник. Мош на скучен клип дава само петно.
+Smear one shot into the next: the clip that moshes well, the effect, and the wait for it.	Размажи един кадър в следващия: клипът, който се мошва добре, ефектът и изчакването му.
+The spoken countdown: the time left, said in your ear, while your eyes stay on the stage.	Гласово обратно броене: оставащото време, казано в ухото ти, докато очите ти са на сцената.
+Turn rounded corners on, then + on its radius, a few times. Be generous; she is watching.	Включи заоблени ъгли, после натисни + на радиуса няколко пъти. Не се скъпи; тя наблюдава.
+GROUP section in the inspector: click the mode until it says MOSAIC. TAKE the group again.	Раздел ГРУПА в инспектора: щракай режима, докато покаже МОЗАЙКА. TAKE групата отново.
+Layer styles: a border, round corners, a drop shadow and a glow on a picture over another.	Стилове на слоя: рамка, заоблени ъгли, падаща сянка и сияние върху картина над друга.
+Turn drop shadow on, then + on its distance. Its angle, 45, drops it down and to the right.	Включи падаща сянка, после + на разстоянието. Ъгълът ѝ, 45, я сваля надолу и надясно.
+Midnight at the museum, skapi. Four cameras, one thief, and you on the buttons. Press START.	Полунощ в музея, skapi. Четири камери, един крадец и ти на бутоните. Натисни СТАРТ.
+Her portrait is selected. STYLE section in the inspector: turn border on, then + on its width.	Нейният портрет е избран. Раздел СТИЛ в инспектора: включи рамка, после + на ширината ѝ.
+A pop star with a secret, skapi: two screens, two lives, one very nervous operator. Press START.	Поп звезда с тайна, skapi: два екрана, два живота, един много нервен оператор. Натисни СТАРТ.
+This is the other half of a good source: a copy made FOR moshing. The Encoder tab shows it working.	Това е другата половина на добрия източник: копие, направено ЗА мош. Разделът Кодер показва как работи.
+A newsroom, skapi: three clips to roll on time, and a host who lives inside one of them. Press START.	Редакция, skapi: три клипа за пускане навреме и водещ, който живее в един от тях. Натисни СТАРТ.
+END ALL stops preview and program at once. It is your panic button; know where it is before you need it.	СПРИ ВСИЧКО спира прегледа и PROGRAM едновременно. Това е паник бутонът ви; знайте къде е, преди да ви потрябва.
+A talk show, skapi, a diva, and a portrait she calls an insult. Press START, quickly, before she sees it.	Токшоу, skapi, една дива и портрет, който тя нарича обида. Натиснете СТАРТ, бързо, преди да го е видяла.
+Datamosh breaks a video on purpose: one shot smears into the next, and the colours drag along the motion.	Сривът на компресия чупи видеото нарочно: един кадър се размазва в следващия, а цветовете се влачат по движението.
+STAIRLIFT, skapi: a synth-pop duo with one music video, a budget of nine dollars and a dream. Press START.	STAIRLIFT, skapi: синтпоп дуо с един клип, бюджет от девет долара и мечта. Натиснете СТАРТ.
+A countdown in your ear is how floor managers and stage managers run tight shows. Now the desk does it for you.	Обратното броене в ухото е начинът, по който флор мениджърите и сценичните мениджъри водят стегнати шоута. Сега пултът го прави вместо вас.
+A castle, skapi, a countess who counts everything, and a clip that ends whether you are looking or not. Press START.	Замък, skapi, графиня, която брои всичко, и клип, който свършва, независимо дали гледате. Натиснете СТАРТ.
+For your own: shoot or cut for it. Hard cuts, loud colour, then one big move: a pan, a zoom, someone running at the lens.	За ваши собствени клипове: снимайте или монтирайте с тази цел. Резки срезове, крещящ цвят, после едно голямо движение: панорама, зуум, някой тича към обектива.
+Right-click the group: ungroup, and the cues walk out as if nothing happened. Me? I was right here the whole time, skapi.	Десен клик върху групата: разгрупирай, и сигналите излизат, сякаш нищо не е станало. Аз ли? Бях тук през цялото време, skapi.
+Deckboy makes a moshable copy first: the same clip encoded without the extras that would repair the damage. A few seconds.	Deckboy първо прави копие за срив на компресия: същият клип, кодиран без добавките, които биха поправили щетите. Няколко секунди.
+Every cut starts with a KEYFRAME: a whole picture. Every frame after it is only the changes. Datamosh throws the keyframe away.	Всеки срез започва с КЛЮЧОВ КАДЪР: цялата картина. Всеки кадър след него съдържа само промените. Сривът на компресия изхвърля ключовия кадър.
+Routing changes after cues are written; the tag catches it before the show does. Hover it and it tells you which output and why.	Маршрутът се променя, след като сигналите са написани; етикетът го хваща преди шоуто. Посочете го и той ви казва кой изход и защо.
+Each output keeps what it had until a cue for it, or for PLAYLIST'S, arrives. Nothing changes by accident; that is the whole point.	Всеки изход пази каквото е имал, докато не пристигне сигнал за него или сигнал НА СПИСЪКА. Нищо не се променя случайно; в това е целият смисъл.
+The monitor shows Output 2, the school hall, now. Select 'Algebra homework'. OUTPUT section: click until it says Output 2. TAKE it.	Мониторът показва сега Изход 2, училищната зала. Изберете 'Домашно по алгебра'. Раздел ИЗХОД: щракайте, докато пише Изход 2. Натиснете TAKE.
+GO TO 10, 20 and 30 rehearse the end of a clip: the out-words, the last shot, the hand-back. Rehearse the landing, not the take-off.	ОТИДИ НА 10, 20 и 30 репетират края на клипа: финалните думи, последния кадър, връщането. Репетирайте приземяването, не излитането.
+Rounded corners soften a hard edge and feel friendlier. At 50, a square becomes a circle: that is how you make a round guest window.	Заоблените ъгли смекчават острия ръб и изглеждат по-приветливо. При 50 квадратът става кръг: така се прави кръгъл прозорец за гост.
+Each number lands as the time left passes it. Pause and it waits; play faster and it keeps up; trim the end and it counts to the new one.	Всяко число прозвучава, когато оставащото време го достигне. Паузирайте и то чака; пуснете по-бързо и то наваксва; съкратете края и то брои до новия.
+The spoken countdown says the time left out loud, so your eyes can stay on the stage, the talent, or the other screen, where they belong.	Гласовото обратно броене казва оставащото време на глас, за да останат очите ви върху сцената, изпълнителите или другия екран, където им е мястото.
+Shift+click selects a run of cues; Ctrl+click picks them one by one. The group keeps its cues indented under it, so the order stays readable.	Shift+клик избира поредица сигнали; Ctrl+клик ги избира един по един. Групата държи сигналите си с отстъп под себе си, така редът остава четим.
+Styles travel with the cue, so they fade, move and scale with it. Every number can be typed, so a second picture can match the first exactly.	Стиловете пътуват със сигнала, така че избледняват, движат се и се мащабират с него. Всяко число може да се въведе, така втората картина може да съвпадне точно с първата.
+A PLAYLIST'S cue ends whatever any one output had. Think of it as the reset button you can program: the next big moment takes every screen back.	Сигнал НА СПИСЪКА прекратява каквото е имал всеки отделен изход. Мислете за него като за бутон за нулиране, който можете да програмирате: следващият голям момент си връща всички екрани.
+Glow is light round the frame, good on dark backgrounds and for drawing the eye. Each of these numbers can take a ~ and breathe, gently, please.	Сиянието е светлина около рамката, добро е върху тъмен фон и за привличане на погледа. Всяко от тези числа може да приеме ~ и да диша, леко, моля.
+Output 1 is the arena screen; Output 2 is the school hall's. One playlist feeds both, which is normal, until somebody's double life is at stake.	Изход 1 е екранът на арената; Изход 2 е на училищната зала. Един плейлист захранва и двата, което е нормално, докато нечий двоен живот не е заложен.
+OUTPUT only offers the outputs that show this playlist. A red OUT 2! means that output stopped showing it, and your cue is singing to an empty room.	ИЗХОД предлага само изходите, които показват този плейлист. Червено ИЗХОД 2! значи, че изходът е спрял да го показва и сигналът ви пее на празна зала.
+A GROUP folds several cues into one row that one GO plays. Shows use them for anything that must happen together, every time, with no fumbled clicks.	ГРУПА събира няколко сигнала в един ред, който се пуска с едно натискане на ПУСК. Шоутата ги използват за всичко, което трябва да стане заедно, всеки път, без объркани кликове.
+Blue is PREVIEW: what is next, checked privately. Red is PROGRAM: what the audience sees right now. Preview it, then take it; never the other way round.	Синьото е ПРЕГЛЕД: какво следва, проверено насаме. Червеното е PROGRAM: каквото публиката вижда в момента. Първо преглед, после TAKE; никога обратното.
+MULTI-OUT, the last mode, sends each cue to its own output at once, for video walls and side screens. Dr. Pixel, where exactly were you during the heist?	МУЛТИ-ИЗХОД, последният режим, праща всеки сигнал на собствения му изход едновременно, за видеостени и странични екрани. Dr. Pixel, къде точно бяхте по време на обира?
+Send it to the sound device you chose in its card: headphones, a talkback feed. Never the audience's speakers; they do not need to know how long is left.	Пратете го към звуковото устройство, избрано в картата му: слушалки, интерком линия. Никога към високоговорителите на публиката; тя няма нужда да знае колко остава.
+A shadow lifts the picture off the background, so the eye reads it as in front. Light from the top left, shadow to the bottom right: what the eye expects.	Сянката отделя картината от фона, така окото я възприема като отпред. Светлина отгоре вляво, сянка долу вдясно: каквото окото очаква.
+MOSAIC puts every cue on screen at once, in a grid, like a gallery of camera feeds. LAYERS stacks them on top of each other instead; the first cue is on top.	МОЗАЙКА показва всички сигнали на екран наведнъж, в мрежа, като галерия от камери. СЛОЕВЕ вместо това ги нарежда един върху друг; първият сигнал е отгоре.
+Every style is a share of the picture's short side, not pixels, so it looks the same at 720p and 4K. Thin borders read as polish; thick ones read as a frame shop.	Всеки стил е дял от късата страна на картината, не пиксели, така че изглежда еднакво при 720p и 4K. Тънките рамки изглеждат изпипано; дебелите — като от магазин за рамки.
+TIMELINE starts each cue at its own time after the GO, and they may overlap. It is how you build a sting: the bang, then the logo, then the music, from one press.	ВРЕМЕВА ЛИНИЯ пуска всеки сигнал в собственото му време след ПУСК и те могат да се застъпват. Така се прави джингъл: ударът, после логото, после музиката, с едно натискане.
+It is set once for this computer, not saved in the show: your ears, your voice. Pick the numbers you want said; 10, 5, 3, 2, 1 is the classic floor manager's count.	Настройва се веднъж за този компютър, не се записва в шоуто: вашите уши, вашият глас. Изберете кои числа да се казват; 10, 5, 3, 2, 1 е класическото броене на флор мениджъра.
+LEFT, the big red number, is the time left on air: the one number a director asks for. PLAYED is how long it has run. Call the out before LEFT hits zero, not after.	ОСТАВА, голямото червено число, е оставащото време в ефир: единственото число, за което пита режисьорът. ИЗИГРАНО е колко време е вървял. Обявете края преди ОСТАВА да стигне нула, не след това.
+TAPE slows sound like a tape machine, deeper and darker. KEEP PITCH stretches the time and keeps the voice where it was: slow motion that still sounds like a person.	ЛЕНТА забавя звука като лентов магнетофон, по-дълбок и по-тъмен. ЗАПАЗИ ТОНА разтяга времето и оставя гласа където си беше: забавено движение, което пак звучи като човек.
+SEQUENCE plays the cues one after another; each starts when the one before ends. It is a playlist inside a row, and the main list waits until the whole group is done.	ПОСЛЕДОВАТЕЛНОСТ пуска сигналите един след друг; всеки започва, когато предишният свърши. Това е плейлист в ред, а основният списък чака, докато цялата група приключи.
+A cue plays on every output its playlist feeds; its OUTPUT section says PLAYLIST'S. That is the default, and the safe one: nothing gets left behind on a forgotten screen.	Сигналът се пуска на всеки изход, който захранва неговият плейлист; разделът му ИЗХОД казва НА СПИСЪКА. Това е по подразбиране, и то безопасното: нищо не остава забравено на някой екран.
+Layer styles frame a picture over another: border, rounded corners, shadow, glow, bevel. A picture-in-picture with no frame looks pasted on; a frame makes it look placed.	Стиловете на слоя рамкират картина върху друга: рамка, заоблени ъгли, сянка, сияние, релеф. Картина в картината без рамка изглежда залепена; рамката я кара да изглежда поставена.
+Only Output 2 changes; Output 1 keeps the concert. Each output has a lane of its own, so a confidence monitor or a side screen can run its own cue without touching the main picture.	Променя се само Изход 2; Изход 1 запазва концерта. Всеки изход има своя пътека, така че контролен монитор или страничен екран може да изпълни свой cue, без да засяга основната картина.
+The Pro Player is a playback operator's desk: the running order on top, PREVIEW on the left, PROGRAM on the right. Broadcast desks have been laid out like this for decades, for a reason.	Про плейър е пулт на оператора по възпроизвеждане: редът на изпълнение горе, ПРЕГЛЕД вляво, PROGRAM вдясно. Излъчващите пултове са подредени така от десетилетия, и не случайно.

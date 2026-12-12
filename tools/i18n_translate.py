@@ -378,6 +378,26 @@ def main():
 
     added_lines, kept_lines, refused = [], [], []
     failed_calls = []   # (first string, languages) a call that failed three times
+    # WRITTEN AS IT GOES, after every batch of strings: a run that stops part
+    # way (a usage limit, a closed session) keeps what it had. On 12-11 a run
+    # of 4,212 lesson lines hit the limit at string 520 and, writing only at
+    # the end, kept nothing.
+    before = {c: (LANG_DIR / f"{c}.tsv").read_bytes() for c in langs}
+    written = 0
+
+    def flush():
+        count = len(added_lines)
+        if not added_lines:
+            return 0
+        run = subprocess.run([sys.executable, str(HERE / "add_translations.py"), "--multi"],
+                             input="\n".join(added_lines) + "\n", capture_output=True, text=True,
+                             encoding="utf-8", cwd=ROOT)
+        print(run.stdout.strip(), flush=True)
+        if run.returncode != 0:
+            print(run.stderr.strip(), flush=True)
+        added_lines.clear()
+        return count
+
     for start in range(0, len(every), args.chunk):
         batch = every[start:start + args.chunk]
         for ls in range(0, len(langs), args.lang_chunk):
@@ -412,20 +432,14 @@ def main():
                             refused.append((code, en, why + ": " + tr))
                         else:
                             added_lines.append(f"{code}\t{en}\t{tr}")
-    if added_lines:
-        before = {c: (LANG_DIR / f"{c}.tsv").read_bytes() for c in langs}
-        run = subprocess.run([sys.executable, str(HERE / "add_translations.py"), "--multi"],
-                             input="\n".join(added_lines) + "\n", capture_output=True, text=True,
-                             encoding="utf-8", cwd=ROOT)
-        print(run.stdout.strip())
-        if run.returncode != 0:
-            print(run.stderr.strip())
-        if args.staged:
-            # Into the commit being made: exactly the files this run wrote.
-            changed = [str(LANG_DIR / f"{c}.tsv") for c in langs
-                       if (LANG_DIR / f"{c}.tsv").read_bytes() != before[c]]
-            if changed:
-                subprocess.run(["git", "add", "--"] + changed, cwd=ROOT)
+        written += flush()
+    written += flush()
+    if written and args.staged:
+        # Into the commit being made: exactly the files this run wrote.
+        changed = [str(LANG_DIR / f"{c}.tsv") for c in langs
+                   if (LANG_DIR / f"{c}.tsv").read_bytes() != before[c]]
+        if changed:
+            subprocess.run(["git", "add", "--"] + changed, cwd=ROOT)
     if kept_lines:
         existing = KEEP_FILE.read_text(encoding="utf-8") if KEEP_FILE.exists() else ""
         have = set(existing.splitlines())
@@ -434,7 +448,7 @@ def main():
             f.write("\n".join(new) + ("\n" if new else ""))
         if args.staged and new:
             subprocess.run(["git", "add", "--", str(KEEP_FILE)], cwd=ROOT)
-    print(f"i18n_translate: added {len(added_lines)}, kept English {len(kept_lines)}, refused {len(refused)}, "
+    print(f"i18n_translate: added {written}, kept English {len(kept_lines)}, refused {len(refused)}, "
           f"FAILED CALLS {len(failed_calls)}")
     for code, en, why in refused[:40]:
         print(f"  refused {code}: {en!r}: {why}")
