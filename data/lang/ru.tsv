@@ -6388,3 +6388,7 @@ AUDIOMONO: give ON or OFF	AUDIOMONO: укажите ON или OFF
 AUDIOPAN: no selected cue has sound	AUDIOPAN: ни у одного выбранного cue нет звука
 AUDIOMONO: no selected cue has sound	AUDIOMONO: ни у одного выбранного cue нет звука
 AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: укажите панораму от -1 (слева) до 1 (справа), 0 = центр
+still asking ffmpeg which formats it can make	всё ещё спрашиваю ffmpeg, какие форматы он умеет создавать
+ffmpeg could not be started; asking again shortly	не удалось запустить ffmpeg; скоро спрошу снова
+ffmpeg did not answer within 15 s; asking again shortly	ffmpeg не ответил за 15 s; скоро спрошу снова
+ffmpeg could not list its encoders; asking again shortly	ffmpeg не смог вывести список своих кодировщиков; скоро спрошу снова

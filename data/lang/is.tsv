@@ -6377,3 +6377,7 @@ AUDIOMONO: give ON or OFF	AUDIOMONO: gefðu ON eða OFF
 AUDIOPAN: no selected cue has sound	AUDIOPAN: ekkert valið cue hefur hljóð
 AUDIOMONO: no selected cue has sound	AUDIOMONO: ekkert valið cue hefur hljóð
 AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: gefðu hliðrun frá -1 (vinstri) til 1 (hægri), 0 = miðja
+still asking ffmpeg which formats it can make	spyr ffmpeg enn hvaða snið það getur búið til
+ffmpeg could not be started; asking again shortly	tókst ekki að ræsa ffmpeg; spyr aftur innan skamms
+ffmpeg did not answer within 15 s; asking again shortly	ffmpeg svaraði ekki innan 15 s; spyr aftur innan skamms
+ffmpeg could not list its encoders; asking again shortly	ffmpeg gat ekki talið upp kóðara sína; spyr aftur innan skamms

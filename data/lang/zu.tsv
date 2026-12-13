@@ -6374,3 +6374,7 @@ AUDIOMONO: give ON or OFF	AUDIOMONO: nikeza ON noma OFF
 AUDIOPAN: no selected cue has sound	AUDIOPAN: ayikho i-cue ekhethiwe enomsindo
 AUDIOMONO: no selected cue has sound	AUDIOMONO: ayikho i-cue ekhethiwe enomsindo
 AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: nikeza i-pan kusuka ku -1 (kwesobunxele) kuya ku-1 (kwesokudla), 0 = maphakathi
+still asking ffmpeg which formats it can make	isabuza i-ffmpeg ukuthi ingenza amafomethi aphi
+ffmpeg could not be started; asking again shortly	i-ffmpeg ayikwazanga ukuqaliswa; izobuza futhi maduze
+ffmpeg did not answer within 15 s; asking again shortly	i-ffmpeg ayiphendulanga kungakapheli u-15 s; izobuza futhi maduze
+ffmpeg could not list its encoders; asking again shortly	i-ffmpeg ayikwazanga ukwenza uhlu lwama-encoder ayo; izobuza futhi maduze

@@ -6294,3 +6294,7 @@ AUDIOMONO: give ON or OFF	AUDIOMONO: ໃສ່ ON ຫຼື OFF
 AUDIOPAN: no selected cue has sound	AUDIOPAN: ບໍ່ມີ cue ທີ່ເລືອກທີ່ມີສຽງ
 AUDIOMONO: no selected cue has sound	AUDIOMONO: ບໍ່ມີ cue ທີ່ເລືອກທີ່ມີສຽງ
 AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: ໃສ່ pan ຈາກ -1 (ຊ້າຍ) ໄປ 1 (ຂວາ), 0 = ກາງ
+still asking ffmpeg which formats it can make	ຍັງຖາມ ffmpeg ຢູ່ວ່າສ້າງຟໍແມັດໃດໄດ້ແດ່
+ffmpeg could not be started; asking again shortly	ເລີ່ມ ffmpeg ບໍ່ໄດ້; ຈະຖາມອີກຄັ້ງໃນບໍ່ຊ້າ
+ffmpeg did not answer within 15 s; asking again shortly	ffmpeg ບໍ່ຕອບພາຍໃນ 15 ວິນາທີ; ຈະຖາມອີກຄັ້ງໃນບໍ່ຊ້າ
+ffmpeg could not list its encoders; asking again shortly	ffmpeg ສະແດງລາຍການຕົວເຂົ້າລະຫັດຂອງມັນບໍ່ໄດ້; ຈະຖາມອີກຄັ້ງໃນບໍ່ຊ້າ

@@ -6376,3 +6376,7 @@ AUDIOMONO: give ON or OFF	AUDIOMONO: δώστε ON ή OFF
 AUDIOPAN: no selected cue has sound	AUDIOPAN: κανένα επιλεγμένο cue δεν έχει ήχο
 AUDIOMONO: no selected cue has sound	AUDIOMONO: κανένα επιλεγμένο cue δεν έχει ήχο
 AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: δώστε pan από -1 (αριστερά) έως 1 (δεξιά), 0 = κέντρο
+still asking ffmpeg which formats it can make	ρωτάμε ακόμα το ffmpeg ποιες μορφές μπορεί να δημιουργήσει
+ffmpeg could not be started; asking again shortly	αδυναμία εκκίνησης ffmpeg· νέα ερώτηση σε λίγο
+ffmpeg did not answer within 15 s; asking again shortly	το ffmpeg δεν απάντησε εντός 15 s· νέα ερώτηση σε λίγο
+ffmpeg could not list its encoders; asking again shortly	το ffmpeg δεν μπόρεσε να απαριθμήσει τους κωδικοποιητές του· νέα ερώτηση σε λίγο

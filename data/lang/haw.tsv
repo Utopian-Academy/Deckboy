@@ -6281,3 +6281,7 @@ AUDIOMONO: give ON or OFF	AUDIOMONO: hāʻawi i ON a i ʻole OFF
 AUDIOPAN: no selected cue has sound	AUDIOPAN: ʻaʻohe leo o ke cue i koho ʻia
 AUDIOMONO: no selected cue has sound	AUDIOMONO: ʻaʻohe leo o ke cue i koho ʻia
 AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: hāʻawi i ka pan mai -1 (hema) a i 1 (ʻākau), 0 = waena
+still asking ffmpeg which formats it can make	ke nīnau nei nō iā ffmpeg i nā format hiki iā ia ke hana
+ffmpeg could not be started; asking again shortly	ʻaʻole hiki ke hoʻomaka i ffmpeg; e nīnau hou ma hope iki
+ffmpeg did not answer within 15 s; asking again shortly	ʻaʻole i pane mai ʻo ffmpeg i loko o 15 s; e nīnau hou ma hope iki
+ffmpeg could not list its encoders; asking again shortly	ʻaʻole hiki iā ffmpeg ke helu i kāna mau encoder; e nīnau hou ma hope iki

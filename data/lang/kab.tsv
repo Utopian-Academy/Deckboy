@@ -6320,3 +6320,7 @@ AUDIOMONO: give ON or OFF	AUDIOMONO: efk ON neɣ OFF
 AUDIOPAN: no selected cue has sound	AUDIOPAN: ulac cue yettwafernen yesɛan imesli
 AUDIOMONO: no selected cue has sound	AUDIOMONO: ulac cue yettwafernen yesɛan imesli
 AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: efk tama seg -1 (azelmaḍ) ɣer 1 (ayeffus), 0 = alemmas
+still asking ffmpeg which formats it can make	mazal nesteqsay ffmpeg anwi imasalen i yezmer ad d-yexdem
+ffmpeg could not be started; asking again shortly	ur yezmir ara ad yessenker ffmpeg; ad nales asteqsi deg kra n wakud
+ffmpeg did not answer within 15 s; asking again shortly	ffmpeg ur d-yerri ara deg 15 s; ad nales asteqsi deg kra n wakud
+ffmpeg could not list its encoders; asking again shortly	ffmpeg ur yezmir ara ad d-yefk tabdart n encoder-is; ad nales asteqsi deg kra n wakud

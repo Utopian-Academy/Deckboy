@@ -6366,3 +6366,7 @@ AUDIOMONO: give ON or OFF	AUDIOMONO: nhập ON hoặc OFF
 AUDIOPAN: no selected cue has sound	AUDIOPAN: không có cue đang chọn nào có âm thanh
 AUDIOMONO: no selected cue has sound	AUDIOMONO: không có cue đang chọn nào có âm thanh
 AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: nhập pan từ -1 (trái) đến 1 (phải), 0 = giữa
+still asking ffmpeg which formats it can make	vẫn đang hỏi ffmpeg có thể tạo những định dạng nào
+ffmpeg could not be started; asking again shortly	không thể khởi động ffmpeg; sẽ hỏi lại sau giây lát
+ffmpeg did not answer within 15 s; asking again shortly	ffmpeg không trả lời trong 15 s; sẽ hỏi lại sau giây lát
+ffmpeg could not list its encoders; asking again shortly	ffmpeg không liệt kê được các bộ mã hóa; sẽ hỏi lại sau giây lát

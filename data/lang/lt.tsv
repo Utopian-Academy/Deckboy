@@ -6108,3 +6108,7 @@ AUDIOMONO: give ON or OFF	AUDIOMONO: nurodykite ON arba OFF
 AUDIOPAN: no selected cue has sound	AUDIOPAN: nė vienas pasirinktas ženklas neturi garso
 AUDIOMONO: no selected cue has sound	AUDIOMONO: nė vienas pasirinktas ženklas neturi garso
 AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: nurodykite panoramą nuo -1 (kairė) iki 1 (dešinė), 0 = centras
+still asking ffmpeg which formats it can make	vis dar klausiama ffmpeg, kokius formatus jis gali sukurti
+ffmpeg could not be started; asking again shortly	nepavyko paleisti ffmpeg; netrukus bus klausiama vėl
+ffmpeg did not answer within 15 s; asking again shortly	ffmpeg neatsakė per 15 s; netrukus bus klausiama vėl
+ffmpeg could not list its encoders; asking again shortly	ffmpeg nepavyko išvardyti savo koduotuvų; netrukus bus klausiama vėl

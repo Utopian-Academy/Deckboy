@@ -6377,3 +6377,7 @@ AUDIOMONO: give ON or OFF	AUDIOMONO: ON an OFF bide
 AUDIOPAN: no selected cue has sound	AUDIOPAN: ti cue-yek hilbijartî deng tune
 AUDIOMONO: no selected cue has sound	AUDIOMONO: ti cue-yek hilbijartî deng tune
 AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: pan ji -1 (çep) heta 1 (rast) bide, 0 = navend
+still asking ffmpeg which formats it can make	hîn ji ffmpeg tê pirsîn ka kîjan formatan dikare çêbike
+ffmpeg could not be started; asking again shortly	ffmpeg dest pê nekir; di demeke kurt de dîsa tê pirsîn
+ffmpeg did not answer within 15 s; asking again shortly	ffmpeg di nav 15 s de bersiv neda; di demeke kurt de dîsa tê pirsîn
+ffmpeg could not list its encoders; asking again shortly	ffmpeg nikaribû kodkerên xwe lîste bike; di demeke kurt de dîsa tê pirsîn

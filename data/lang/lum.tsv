@@ -6403,3 +6403,7 @@ AUDIOMONO: give ON or OFF	AUDIOMONO: seni ON o OFF
 AUDIOPAN: no selected cue has sound	AUDIOPAN: ala veka miro vasono
 AUDIOMONO: no selected cue has sound	AUDIOMONO: ala veka miro vasono
 AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: seni sonakaea mun -1 (dopa ran) go 1 (dopa nov), 0 = korakae
+still asking ffmpeg which formats it can make	hal holtiri ffmpeg sov pataku pel grali
+ffmpeg could not be started; asking again shortly	Va pel novpati ffmpeg; novtok holtiri kistok
+ffmpeg did not answer within 15 s; asking again shortly	ffmpeg va novholi muna 15 s; novtok holtiri kistok
+ffmpeg could not list its encoders; asking again shortly	ffmpeg va pel reti grawiaku sova; novtok holtiri kistok

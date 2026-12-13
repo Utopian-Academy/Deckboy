@@ -6388,3 +6388,7 @@ AUDIOMONO: give ON or OFF	AUDIOMONO: ON 또는 OFF를 입력하세요
 AUDIOPAN: no selected cue has sound	AUDIOPAN: 선택된 큐에 사운드 없음
 AUDIOMONO: no selected cue has sound	AUDIOMONO: 선택된 큐에 사운드 없음
 AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: 팬을 -1(왼쪽)부터 1(오른쪽)까지 입력, 0 = 중앙
+still asking ffmpeg which formats it can make	ffmpeg에 만들 수 있는 포맷을 아직 묻는 중
+ffmpeg could not be started; asking again shortly	ffmpeg를 시작할 수 없음; 잠시 후 다시 묻습니다
+ffmpeg did not answer within 15 s; asking again shortly	ffmpeg가 15초 안에 응답하지 않음; 잠시 후 다시 묻습니다
+ffmpeg could not list its encoders; asking again shortly	ffmpeg가 인코더 목록을 만들 수 없음; 잠시 후 다시 묻습니다

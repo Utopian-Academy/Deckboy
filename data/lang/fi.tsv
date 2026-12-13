@@ -6380,3 +6380,7 @@ AUDIOMONO: give ON or OFF	AUDIOMONO: anna ON tai OFF
 AUDIOPAN: no selected cue has sound	AUDIOPAN: yhdessäkään valitussa cuessa ei ole ääntä
 AUDIOMONO: no selected cue has sound	AUDIOMONO: yhdessäkään valitussa cuessa ei ole ääntä
 AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: anna panorointi -1:stä (vasen) 1:een (oikea), 0 = keski
+still asking ffmpeg which formats it can make	kysytään yhä ffmpegiltä, mitä formaatteja se osaa tehdä
+ffmpeg could not be started; asking again shortly	ffmpeg ei käynnistynyt; kysytään pian uudelleen
+ffmpeg did not answer within 15 s; asking again shortly	ffmpeg ei vastannut 15 s:n kuluessa; kysytään pian uudelleen
+ffmpeg could not list its encoders; asking again shortly	ffmpeg ei voinut listata enkoodereitaan; kysytään pian uudelleen

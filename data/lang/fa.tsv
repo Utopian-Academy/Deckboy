@@ -6402,3 +6402,7 @@ AUDIOMONO: give ON or OFF	AUDIOMONO: ON یا OFF بدهید
 AUDIOPAN: no selected cue has sound	AUDIOPAN: هیچ cue انتخاب‌شده‌ای صدا ندارد
 AUDIOMONO: no selected cue has sound	AUDIOMONO: هیچ cue انتخاب‌شده‌ای صدا ندارد
 AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: ترازی از -1 (چپ) تا 1 (راست) بدهید، 0 = وسط
+still asking ffmpeg which formats it can make	هنوز از ffmpeg می‌پرسیم چه قالب‌هایی می‌تواند بسازد
+ffmpeg could not be started; asking again shortly	اجرای ffmpeg ممکن نشد؛ به‌زودی دوباره می‌پرسیم
+ffmpeg did not answer within 15 s; asking again shortly	ffmpeg در 15 s پاسخ نداد؛ به‌زودی دوباره می‌پرسیم
+ffmpeg could not list its encoders; asking again shortly	ffmpeg نتوانست رمزگذارهایش را فهرست کند؛ به‌زودی دوباره می‌پرسیم

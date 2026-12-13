@@ -6390,3 +6390,7 @@ AUDIOMONO: give ON or OFF	AUDIOMONO: ON または OFF を指定
 AUDIOPAN: no selected cue has sound	AUDIOPAN: 選択中のキューにサウンドがありません
 AUDIOMONO: no selected cue has sound	AUDIOMONO: 選択中のキューにサウンドがありません
 AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: パンを -1（左）から 1（右）で指定、0 = 中央
+still asking ffmpeg which formats it can make	ffmpegが作成できる形式をまだ問い合わせ中
+ffmpeg could not be started; asking again shortly	ffmpegを起動できません。まもなく再度問い合わせます
+ffmpeg did not answer within 15 s; asking again shortly	ffmpegが15 s以内に応答しませんでした。まもなく再度問い合わせます
+ffmpeg could not list its encoders; asking again shortly	ffmpegのエンコーダー一覧を取得できませんでした。まもなく再度問い合わせます

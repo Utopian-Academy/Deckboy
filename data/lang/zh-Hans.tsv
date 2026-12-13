@@ -6383,3 +6383,7 @@ AUDIOMONO: give ON or OFF	AUDIOMONO：请给出 ON 或 OFF
 AUDIOPAN: no selected cue has sound	AUDIOPAN：选中的 cue 都没有声音
 AUDIOMONO: no selected cue has sound	AUDIOMONO：选中的 cue 都没有声音
 AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN：请给出 -1（左）到 1（右）的声像，0 = 中心
+still asking ffmpeg which formats it can make	仍在询问ffmpeg可生成哪些格式
+ffmpeg could not be started; asking again shortly	无法启动ffmpeg；稍后再次询问
+ffmpeg did not answer within 15 s; asking again shortly	ffmpeg在15 s内未响应；稍后再次询问
+ffmpeg could not list its encoders; asking again shortly	ffmpeg无法列出其编码器；稍后再次询问

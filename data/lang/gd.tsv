@@ -6377,3 +6377,7 @@ AUDIOMONO: give ON or OFF	AUDIOMONO: thoir ON no OFF
 AUDIOPAN: no selected cue has sound	AUDIOPAN: chan eil fuaim aig cue air a thaghadh sam bith
 AUDIOMONO: no selected cue has sound	AUDIOMONO: chan eil fuaim aig cue air a thaghadh sam bith
 AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: thoir pan bho -1 (clì) gu 1 (deas), 0 = meadhan
+still asking ffmpeg which formats it can make	fhathast a' faighneachd do ffmpeg dè na fòrmatan as urrainn dha a dhèanamh
+ffmpeg could not be started; asking again shortly	cha deach ffmpeg a thòiseachadh; faighnichidh sinn a-rithist a dh'aithghearr
+ffmpeg did not answer within 15 s; asking again shortly	cha do fhreagair ffmpeg taobh a-staigh 15 s; faighnichidh sinn a-rithist a dh'aithghearr
+ffmpeg could not list its encoders; asking again shortly	cha b' urrainn do ffmpeg na còdairean aige a liostadh; faighnichidh sinn a-rithist a dh'aithghearr

@@ -6400,3 +6400,7 @@ AUDIOMONO: give ON or OFF	AUDIOMONO: أدخل ON أو OFF
 AUDIOPAN: no selected cue has sound	AUDIOPAN: لا يحتوي أي كيو محدد على صوت
 AUDIOMONO: no selected cue has sound	AUDIOMONO: لا يحتوي أي كيو محدد على صوت
 AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: أدخل توازن من -1 (يسار) إلى 1 (يمين)، 0 = الوسط
+still asking ffmpeg which formats it can make	ما زلنا نسأل ffmpeg عن الصيغ التي يستطيع إنشاءها
+ffmpeg could not be started; asking again shortly	تعذر تشغيل ffmpeg؛ سنسأل مجددًا بعد قليل
+ffmpeg did not answer within 15 s; asking again shortly	لم يستجب ffmpeg خلال 15 s؛ سنسأل مجددًا بعد قليل
+ffmpeg could not list its encoders; asking again shortly	تعذر على ffmpeg سرد مُرمِّزاته؛ سنسأل مجددًا بعد قليل

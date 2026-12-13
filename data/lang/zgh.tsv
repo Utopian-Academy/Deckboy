@@ -6323,3 +6323,7 @@ AUDIOMONO: give ON or OFF	AUDIOMONO: ⴼⴽ ON ⵏⵖ OFF
 AUDIOPAN: no selected cue has sound	AUDIOPAN: ⵡⴰⵍⵓ ⵏ cue ⵉⵜⵜⵓⵙⵜⴰⵢⵏ ⵉⵍⵍⴰⵏ ⴷ ⵉⵎⵙⵍⵉ
 AUDIOMONO: no selected cue has sound	AUDIOMONO: ⵡⴰⵍⵓ ⵏ cue ⵉⵜⵜⵓⵙⵜⴰⵢⵏ ⵉⵍⵍⴰⵏ ⴷ ⵉⵎⵙⵍⵉ
 AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: ⴼⴽ pan ⵣⵖ -1 (ⴰⵥⵍⵎⴰⴹ) ⵙ 1 (ⴰⴼⴰⵙⵙⵉ), 0 = ⴰⵍⵓⵎⵎⴰⵙ
+still asking ffmpeg which formats it can make	ⵙⵓⵍ ⴰⵙⵇⵙⵉ ⵏ ffmpeg ⵖⴼ ⵜⵉⵍⵖⵉⵡⵉⵏ ⵍⵍⵉ ⵉⵣⵎⵔ ⴰⴷ ⵉⵙⴽⵔ
+ffmpeg could not be started; asking again shortly	ⵓⵔ ⵉⵣⵎⵉⵔ ⴰⴷ ⵉⴱⴷⵓ ffmpeg; ⴰⵙⵇⵙⵉ ⴷⴰⵖ ⵖⵉⵍⴰⴷ
+ffmpeg did not answer within 15 s; asking again shortly	ffmpeg ⵓⵔ ⴷ ⵉⵔⵓⵔ ⵖ 15 s; ⴰⵙⵇⵙⵉ ⴷⴰⵖ ⵖⵉⵍⴰⴷ
+ffmpeg could not list its encoders; asking again shortly	ffmpeg ⵓⵔ ⵉⵣⵎⵉⵔ ⴰⴷ ⵉⵙⴽⵔ ⵜⴰⴱⴷⴰⵔⵜ ⵏ encoder ⵏⵏⵙ; ⴰⵙⵇⵙⵉ ⴷⴰⵖ ⵖⵉⵍⴰⴷ

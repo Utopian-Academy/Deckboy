@@ -6378,3 +6378,7 @@ AUDIOMONO: give ON or OFF	AUDIOMONO: ON veya OFF girin
 AUDIOPAN: no selected cue has sound	AUDIOPAN: seçili hiçbir cue'da ses yok
 AUDIOMONO: no selected cue has sound	AUDIOMONO: seçili hiçbir cue'da ses yok
 AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: -1 (sol) ile 1 (sağ) arasında bir pan girin, 0 = orta
+still asking ffmpeg which formats it can make	ffmpeg’e hangi biçimleri oluşturabildiği hâlâ soruluyor
+ffmpeg could not be started; asking again shortly	ffmpeg başlatılamadı; birazdan yeniden sorulacak
+ffmpeg did not answer within 15 s; asking again shortly	ffmpeg 15 s içinde yanıt vermedi; birazdan yeniden sorulacak
+ffmpeg could not list its encoders; asking again shortly	ffmpeg kodlayıcılarını listeleyemedi; birazdan yeniden sorulacak

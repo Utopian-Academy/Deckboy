@@ -6311,3 +6311,7 @@ AUDIOMONO: give ON or OFF	AUDIOMONO : indiquer ON ou OFF
 AUDIOPAN: no selected cue has sound	AUDIOPAN : aucun cue sélectionné n'a de son
 AUDIOMONO: no selected cue has sound	AUDIOMONO : aucun cue sélectionné n'a de son
 AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN : indiquer un pano de -1 (gauche) à 1 (droite), 0 = centre
+still asking ffmpeg which formats it can make	on demande encore à ffmpeg quels formats il sait créer
+ffmpeg could not be started; asking again shortly	impossible de lancer ffmpeg ; nouvelle demande sous peu
+ffmpeg did not answer within 15 s; asking again shortly	ffmpeg n'a pas répondu en 15 s ; nouvelle demande sous peu
+ffmpeg could not list its encoders; asking again shortly	ffmpeg n'a pas pu lister ses encodeurs ; nouvelle demande sous peu
