@@ -956,6 +956,76 @@ std::shared_ptr<const FfmpegEncoderList> ffmpegEncoderList() {
   return q.answer;
 }
 
+namespace {
+
+struct HardwareEncoderTest {
+  std::mutex mutex;
+  bool started = false;
+  HardwareEncoderAnswer answer;
+};
+
+// Never destroyed, for the same reason as encoderQuestion().
+HardwareEncoderTest& hardwareEncoderTest(HardwareCodec codec) {
+  static HardwareEncoderTest* tests = new HardwareEncoderTest[2];
+  return tests[codec == HardwareCodec::H264 ? 0 : 1];
+}
+
+// One test encode at a time: two encoder sessions opening at once on one card
+// could each refuse what either alone would take.
+std::mutex& hardwareEncoderTestTurn() {
+  static std::mutex* turn = new std::mutex();
+  return *turn;
+}
+
+std::string testHardwareEncoders(HardwareCodec codec) {
+  const bool h264 = codec == HardwareCodec::H264;
+  if (const char* forced = std::getenv(h264 ? "DECKBOY_RECORD_ENCODER" : "DECKBOY_HDR_ENCODER");
+      forced && *forced) {
+    const std::string name(forced);
+    return (name == "libx264" || name == "libx265") ? std::string() : name;
+  }
+  std::lock_guard<std::mutex> turn(hardwareEncoderTestTurn());
+  // The Mac's own (VideoToolbox) first there; NVENC, QuickSync and AMF on
+  // Windows and Linux. Each must encode the test frame, whatever the list says.
+#ifdef __APPLE__
+  const char* const h264Candidates[] = {"h264_videotoolbox"};
+  const char* const hevcCandidates[] = {"hevc_videotoolbox"};
+#else
+  const char* const h264Candidates[] = {"h264_nvenc", "h264_qsv", "h264_amf"};
+  const char* const hevcCandidates[] = {"hevc_nvenc", "hevc_qsv", "hevc_amf"};
+#endif
+  for (const char* candidate : h264 ? h264Candidates : hevcCandidates) {
+    std::vector<std::string> args {"ffmpeg", "-hide_banner", "-nostdin", "-v", "error",
+                                   "-f", "lavfi", "-i", "color=c=black:s=256x144:r=25",
+                                   "-frames:v", "1", "-pix_fmt", h264 ? "nv12" : "p010le",
+                                   "-c:v", candidate};
+    if (!h264) args.insert(args.end(), {"-profile:v", "main10"});
+    args.insert(args.end(), {"-f", "null", "-"});
+    if (runCaptured(args, kToolQuestionTimeoutMs).ok()) {
+      return candidate;
+    }
+  }
+  return std::string();
+}
+
+}  // namespace
+
+HardwareEncoderAnswer ffmpegHardwareEncoder(HardwareCodec codec) {
+  HardwareEncoderTest& test = hardwareEncoderTest(codec);
+  std::lock_guard<std::mutex> lock(test.mutex);
+  if (!test.started) {
+    test.started = true;
+    std::thread([codec] {
+      std::string name = testHardwareEncoders(codec);
+      HardwareEncoderTest& done = hardwareEncoderTest(codec);
+      std::lock_guard<std::mutex> guard(done.mutex);
+      done.answer.name = std::move(name);
+      done.answer.ready = true;
+    }).detach();
+  }
+  return test.answer;
+}
+
 bool ffmpegHasFilter(const std::string& name) {
   static std::mutex mutex;
   static std::optional<std::string> listing;

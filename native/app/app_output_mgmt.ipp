@@ -1985,7 +1985,18 @@
       return {"-c:v", "dnxhd", "-profile:v", profile,
               "-pix_fmt", (c == "dnxhr_hqx") ? "yuv422p10le" : "yuv422p"};
     }
-    if (c == "hevc") {
+    // H.264 and HEVC go to the graphics card when it has a working encoder,
+    // in nv12 (which NVENC, QuickSync and AMF all take; QuickSync refuses
+    // yuv420p). An encoder that passed the Main10 test makes 8-bit Main too.
+    const bool hevc = c == "hevc";
+    const std::string hardware = hardwareEncoderFor(hevc ? HardwareCodec::Hevc10 : HardwareCodec::H264);
+    if (!hardware.empty()) {
+      std::vector<std::string> args {"-c:v", hardware, "-pix_fmt", "nv12"};
+      if (hevc) args.insert(args.end(), {"-profile:v", "main"});
+      addHardwareEncoderPreset(args, hardware);
+      return args;
+    }
+    if (hevc) {
       return {"-c:v", "libx265", "-preset", "veryfast", "-pix_fmt", "yuv420p"};
     }
     return {"-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p"};
@@ -1998,29 +2009,35 @@
   // nits, the common default; MaxCLL/MaxFALL are left unknown (0) rather than
   // guessed. HLG carries no static metadata: it is relative to the display by
   // design, so it is tagged and nothing more.
-  // A HARDWARE HEVC Main10 encoder, when this machine has one that works.
+  // THE GRAPHICS CARD'S ENCODER for a take, when this machine has one that
+  // works (ffmpegHardwareEncoder: tested at launch on a worker, by encoding a
+  // frame). Empty means the CPU: no such encoder, the test not finished yet,
+  // or one that refused a take this session (hardwareEncoderRefused_).
   // MEASURED (RTX 4070 laptop, 4K50 from the same rgb48 + zscale input):
   // libx265 veryfast 25 fps on its own and about 5 inside a running show --
   // an HDR stream that falls further behind every second -- against NVENC's
-  // 72. Each candidate is asked to ENCODE a frame, not just found in the
-  // list: ffmpeg builds list NVENC on machines with no NVIDIA card at all.
-  static const std::string& hdrHardwareHevcEncoder() {
-    static const std::string chosen = [] {
-      // DECKBOY_HDR_ENCODER=hevc_qsv (or libx265 for the CPU) overrides the choice.
-      if (const char* forced = std::getenv("DECKBOY_HDR_ENCODER"); forced && *forced) {
-        return std::string(forced) == "libx265" ? std::string() : std::string(forced);
-      }
-      for (const char* candidate : {"hevc_nvenc", "hevc_qsv", "hevc_amf"}) {
-        if (readAllText({"ffmpeg", "-hide_banner", "-v", "error", "-f", "lavfi", "-i",
-                         "color=c=black:s=256x144:r=25", "-frames:v", "1", "-pix_fmt", "p010le",
-                         "-c:v", candidate, "-profile:v", "main10", "-f", "null", "-"},
-                        kToolQuestionTimeoutMs)) {
-          return std::string(candidate);
-        }
-      }
-      return std::string();
-    }();
-    return chosen;
+  // 72. And software x264 cannot hold a broadcast rate beside a 4K programme
+  // either: at 1080p50 it fell behind, built a backlog and the take was
+  // truncated when the muxer closed (601 frames delivered, 100 in the file).
+  std::string hardwareEncoderFor(HardwareCodec codec) const {
+    if (hardwareEncoderRefused_) return std::string();
+    const HardwareEncoderAnswer answer = ffmpegHardwareEncoder(codec);
+    return answer.ready ? answer.name : std::string();
+  }
+
+  // The settings a hardware encoder gets beyond the codec's own. NVENC's p4 is
+  // its balanced preset; QuickSync and AMF keep their defaults.
+  static void addHardwareEncoderPreset(std::vector<std::string>& args, const std::string& encoder) {
+    if (encoder.find("_nvenc") != std::string::npos) {
+      args.insert(args.end(), {"-preset", "p4"});
+    }
+  }
+
+  static bool encoderIsHardware(const std::string& encoder) {
+    return encoder.find("_nvenc") != std::string::npos ||
+           encoder.find("_qsv") != std::string::npos ||
+           encoder.find("_amf") != std::string::npos ||
+           encoder.find("_videotoolbox") != std::string::npos;
   }
 
   std::vector<std::string> hdrRecordingCodecArgs(bool hlg, bool stream = false) const {
@@ -2032,13 +2049,11 @@
     }
     // The colour tags go into the VUI from the -color_* options the caller
     // adds; HDR10's mastering metadata is x265's alone, and optional.
-    const std::string& hardware = hdrHardwareHevcEncoder();
+    const std::string hardware = hardwareEncoderFor(HardwareCodec::Hevc10);
     if (!hardware.empty()) {
       std::vector<std::string> args {"-c:v", hardware, "-profile:v", "main10", "-pix_fmt", "p010le", "-tag:v", "hvc1"};
-      if (hardware == "hevc_nvenc") {
-        args.insert(args.end(), {"-preset", "p4"});
-        if (stream) args.insert(args.end(), {"-tune", "ll"});
-      }
+      addHardwareEncoderPreset(args, hardware);
+      if (stream && hardware == "hevc_nvenc") args.insert(args.end(), {"-tune", "ll"});
       return args;
     }
     if (hlg) {
@@ -2894,7 +2909,7 @@
                                  "-vf", "scale=-2:min(" + std::to_string(maxHeight) + "\\,ih):flags=bicubic"});
       }
     }
-    if (!toFile && !(hdrRecord && !hdrHardwareHevcEncoder().empty())) {
+    if (!toFile && !(hdrRecord && !hardwareEncoderFor(HardwareCodec::Hevc10).empty())) {
       // zerolatency exists to cut STREAM delay: it disables lookahead and
       // B-frames, which costs real quality. A recording is not watched live,
       // so it keeps the encoder's normal behaviour. An HDR stream on a
@@ -3435,7 +3450,36 @@
     }
   }
 
+  // A TAKE THE GRAPHICS CARD'S ENCODER REFUSED. It can be listed, pass the
+  // test frame and still refuse a take -- a consumer card allows only so many
+  // encoder sessions at once, and NDI, OBS or a second recording may hold
+  // them. ffmpeg then stops reading at the first frame, and the restart would
+  // ask the same encoder again for ever, a new empty file every 1.5 s
+  // (MEASURED, h264_amf on an NVIDIA machine: seven in ten seconds). So an
+  // encoder that failed within 5 s of its start makes every take after it this
+  // session encode on the CPU, at once, and says so. Called from the two
+  // places that find the encoder has stopped reading (a failed write), never
+  // from a STOP: true when it took the take down.
+  bool refuseHardwareTakeIfEarly(OutputRuntime& runtime) {
+    if (!runtime.streamUsedHardware || hardwareEncoderRefused_ || runtime.streamStartedAtMs == 0 ||
+        SDL_GetTicks() - runtime.streamStartedAtMs >= 5000) {
+      return false;
+    }
+    hardwareEncoderRefused_ = true;
+    const std::string said = streamEncoderSaid(runtime);
+    renderDiagnosticLog("record: the graphics card's encoder stopped " +
+                        std::to_string(SDL_GetTicks() - runtime.streamStartedAtMs) +
+                        " ms into the take; encoding on the CPU from now on" +
+                        (said.empty() ? std::string() : " -- the encoder said: " + said));
+    triggerToast("the graphics card would not encode: encoding on the CPU",
+                 ToastKind::Warning, kToastReadableMs);
+    if (runtime.streamToFile) refusedTakePath_ = lastRecordingPath_;
+    stopOutputStreamRuntime(runtime);   // not blocked: the next frame starts again, on the CPU
+    return true;
+  }
+
   void stopOutputStreamRuntime(OutputRuntime& runtime, bool rollingSegment = false) {
+    runtime.streamUsedHardware = false;
     flushOutputStreamAudioTail(runtime);
     runtime.streamLockedFps = 0.0;
     runtime.webFramesQueued = 0;
@@ -4273,6 +4317,24 @@
     runtime->streamRateSampleBytes = 0;
     runtime->streamMeasuredKbps = 0.0;
     runtime->streamCommand = shellCommandString(args);
+    {
+      // Which encoder this take uses, in the log: a GPU or a CPU take differ
+      // in what the machine can hold, and nothing else shows which it got.
+      const auto codec = std::find(args.begin(), args.end(), std::string("-c:v"));
+      const std::string encoder = (codec != args.end() && codec + 1 != args.end()) ? *(codec + 1) : std::string();
+      runtime->streamUsedHardware = encoderIsHardware(encoder);
+      if (!refusedTakePath_.empty()) {
+        std::error_code ec;
+        if (fs::exists(refusedTakePath_, ec) && fs::file_size(refusedTakePath_, ec) == 0 && !ec) {
+          fs::remove(refusedTakePath_, ec);
+        }
+        refusedTakePath_.clear();
+      }
+      if (runtime->streamToFile) {
+        renderDiagnosticLog("record: video encoder " + encoder +
+                            (runtime->streamUsedHardware ? " (graphics card)" : ""));
+      }
+    }
     runtime->streamFrameWidth = width;
     runtime->streamFrameHeight = height;
     runtime->streamAudioSampleRemainder = 0.0;
@@ -5630,6 +5692,7 @@
     }
 
     std::string writerFailure = outputStreamWriterFailure(*runtime);
+    if (!writerFailure.empty() && refuseHardwareTakeIfEarly(*runtime)) return;
     if (!writerFailure.empty()) {
       if (writerFailure != runtime->streamFailureReason) {   // once per reason, not every retry
         std::cerr << "stream: output " << (outputIndex + 1) << ": " << writerFailure << std::endl;
@@ -6065,6 +6128,7 @@
       writerFailed = writer->failed;
       writerFailureReason = writer->failureReason;
     }
+    if (writerFailed && refuseHardwareTakeIfEarly(*runtime)) return;
     if (writerFailed) {
       runtime->streamStartFailed = true;
       runtime->streamRestartBlockedUntilMs = SDL_GetTicks() + 1500;

@@ -6378,3 +6378,4 @@ still asking ffmpeg which formats it can make	isabuza i-ffmpeg ukuthi ingenza am
 ffmpeg could not be started; asking again shortly	i-ffmpeg ayikwazanga ukuqaliswa; izobuza futhi maduze
 ffmpeg did not answer within 15 s; asking again shortly	i-ffmpeg ayiphendulanga kungakapheli u-15 s; izobuza futhi maduze
 ffmpeg could not list its encoders; asking again shortly	i-ffmpeg ayikwazanga ukwenza uhlu lwama-encoder ayo; izobuza futhi maduze
+the graphics card would not encode: encoding on the CPU	ikhadi lemidwebo alikwazanga ukufaka ikhodi: kufakwa ikhodi ku-CPU

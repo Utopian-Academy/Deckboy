@@ -6345,3 +6345,4 @@ still asking ffmpeg which formats it can make	aún preguntando a ffmpeg qué for
 ffmpeg could not be started; asking again shortly	no se pudo iniciar ffmpeg; se volverá a preguntar en breve
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg no respondió en 15 s; se volverá a preguntar en breve
 ffmpeg could not list its encoders; asking again shortly	ffmpeg no pudo listar sus codificadores; se volverá a preguntar en breve
+the graphics card would not encode: encoding on the CPU	la tarjeta gráfica no pudo codificar: codificando en la CPU

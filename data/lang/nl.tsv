@@ -6310,3 +6310,4 @@ still asking ffmpeg which formats it can make	ffmpeg wordt nog gevraagd welke fo
 ffmpeg could not be started; asking again shortly	ffmpeg kon niet starten; wordt zo opnieuw gevraagd
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg antwoordde niet binnen 15 s; wordt zo opnieuw gevraagd
 ffmpeg could not list its encoders; asking again shortly	ffmpeg kon zijn encoders niet opsommen; wordt zo opnieuw gevraagd
+the graphics card would not encode: encoding on the CPU	de grafische kaart kon niet encoderen: encoderen op de CPU

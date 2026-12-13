@@ -6381,3 +6381,4 @@ still asking ffmpeg which formats it can make	spyr ffmpeg enn hvaða snið það
 ffmpeg could not be started; asking again shortly	tókst ekki að ræsa ffmpeg; spyr aftur innan skamms
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg svaraði ekki innan 15 s; spyr aftur innan skamms
 ffmpeg could not list its encoders; asking again shortly	ffmpeg gat ekki talið upp kóðara sína; spyr aftur innan skamms
+the graphics card would not encode: encoding on the CPU	grafíkkortið vildi ekki kóða: kóðað á CPU

@@ -6407,3 +6407,4 @@ still asking ffmpeg which formats it can make	hal holtiri ffmpeg sov pataku pel 
 ffmpeg could not be started; asking again shortly	Va pel novpati ffmpeg; novtok holtiri kistok
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg va novholi muna 15 s; novtok holtiri kistok
 ffmpeg could not list its encoders; asking again shortly	ffmpeg va pel reti grawiaku sova; novtok holtiri kistok
+the graphics card would not encode: encoding on the CPU	gravekaku kara vagrai: grai kae talwia

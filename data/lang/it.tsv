@@ -6343,3 +6343,4 @@ still asking ffmpeg which formats it can make	sto ancora chiedendo a ffmpeg qual
 ffmpeg could not be started; asking again shortly	impossibile avviare ffmpeg; nuova richiesta a breve
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg non ha risposto entro 15 s; nuova richiesta a breve
 ffmpeg could not list its encoders; asking again shortly	ffmpeg non è riuscito a elencare i suoi encoder; nuova richiesta a breve
+the graphics card would not encode: encoding on the CPU	la scheda grafica non ha codificato: codifica sulla CPU

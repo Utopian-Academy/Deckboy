@@ -6392,3 +6392,4 @@ still asking ffmpeg which formats it can make	всё ещё спрашиваю f
 ffmpeg could not be started; asking again shortly	не удалось запустить ffmpeg; скоро спрошу снова
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg не ответил за 15 s; скоро спрошу снова
 ffmpeg could not list its encoders; asking again shortly	ffmpeg не смог вывести список своих кодировщиков; скоро спрошу снова
+the graphics card would not encode: encoding on the CPU	видеокарта не стала кодировать: кодирование процессором

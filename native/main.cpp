@@ -2476,6 +2476,10 @@ class App {
     // And which encoders ffmpeg has (the Encoder tab, the HAP hint): asked on
     // a worker; nothing waits for the answer (ffmpegEncoderList).
     ffmpegEncoderList();
+    // And which of the graphics card's encoders works, for RECORD and HDR
+    // takes: one test frame each, on a worker (ffmpegHardwareEncoder).
+    ffmpegHardwareEncoder(HardwareCodec::H264);
+    ffmpegHardwareEncoder(HardwareCodec::Hevc10);
 
     // Pre-clamp the initial size to the primary display so we never create a
     // window larger than a screen. The defaults (1760x1020) overflow a laptop
@@ -9277,6 +9281,10 @@ class App {
   // where the timestamped path is minted.
   std::unique_ptr<deckboy::platform::audio::AsioOutput> asioOutput_;
   bool hapSuggestionShown_ = false;   // once per session, whatever the answer
+  // A graphics-card encoder that refused a take: every take after it this
+  // session encodes on the CPU (hardwareEncoderFor, stopOutputStreamRuntime).
+  bool hardwareEncoderRefused_ = false;
+  std::string refusedTakePath_;   // its empty file, removed at the next take
   bool hapStallSeen_ = false;        // a decode actually struggled
   mutable std::string lastRecordingPath_;
   Uint64 recordingStartedMs_ = 0;

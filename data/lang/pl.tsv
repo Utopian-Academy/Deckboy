@@ -6356,3 +6356,4 @@ still asking ffmpeg which formats it can make	wciąż pytam ffmpeg, jakie format
 ffmpeg could not be started; asking again shortly	nie można uruchomić ffmpeg; wkrótce zapytam ponownie
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg nie odpowiedział w ciągu 15 s; wkrótce zapytam ponownie
 ffmpeg could not list its encoders; asking again shortly	ffmpeg nie podał listy swoich koderów; wkrótce zapytam ponownie
+the graphics card would not encode: encoding on the CPU	karta graficzna nie kodowała: kodowanie na procesorze

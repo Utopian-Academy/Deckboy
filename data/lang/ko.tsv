@@ -6392,3 +6392,4 @@ still asking ffmpeg which formats it can make	ffmpeg에 만들 수 있는 포맷
 ffmpeg could not be started; asking again shortly	ffmpeg를 시작할 수 없음; 잠시 후 다시 묻습니다
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg가 15초 안에 응답하지 않음; 잠시 후 다시 묻습니다
 ffmpeg could not list its encoders; asking again shortly	ffmpeg가 인코더 목록을 만들 수 없음; 잠시 후 다시 묻습니다
+the graphics card would not encode: encoding on the CPU	그래픽 카드로 인코딩할 수 없음: CPU에서 인코딩

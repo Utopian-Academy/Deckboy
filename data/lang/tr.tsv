@@ -6382,3 +6382,4 @@ still asking ffmpeg which formats it can make	ffmpeg’e hangi biçimleri oluşt
 ffmpeg could not be started; asking again shortly	ffmpeg başlatılamadı; birazdan yeniden sorulacak
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg 15 s içinde yanıt vermedi; birazdan yeniden sorulacak
 ffmpeg could not list its encoders; asking again shortly	ffmpeg kodlayıcılarını listeleyemedi; birazdan yeniden sorulacak
+the graphics card would not encode: encoding on the CPU	grafik kartı kodlamadı: işlemcide kodlanıyor

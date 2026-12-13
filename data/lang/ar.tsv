@@ -6404,3 +6404,4 @@ still asking ffmpeg which formats it can make	ما زلنا نسأل ffmpeg عن
 ffmpeg could not be started; asking again shortly	تعذر تشغيل ffmpeg؛ سنسأل مجددًا بعد قليل
 ffmpeg did not answer within 15 s; asking again shortly	لم يستجب ffmpeg خلال 15 s؛ سنسأل مجددًا بعد قليل
 ffmpeg could not list its encoders; asking again shortly	تعذر على ffmpeg سرد مُرمِّزاته؛ سنسأل مجددًا بعد قليل
+the graphics card would not encode: encoding on the CPU	تعذّر الترميز على بطاقة الرسوميات: يجري الترميز على المعالج

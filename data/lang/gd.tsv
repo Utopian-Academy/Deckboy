@@ -6381,3 +6381,4 @@ still asking ffmpeg which formats it can make	fhathast a' faighneachd do ffmpeg 
 ffmpeg could not be started; asking again shortly	cha deach ffmpeg a thòiseachadh; faighnichidh sinn a-rithist a dh'aithghearr
 ffmpeg did not answer within 15 s; asking again shortly	cha do fhreagair ffmpeg taobh a-staigh 15 s; faighnichidh sinn a-rithist a dh'aithghearr
 ffmpeg could not list its encoders; asking again shortly	cha b' urrainn do ffmpeg na còdairean aige a liostadh; faighnichidh sinn a-rithist a dh'aithghearr
+the graphics card would not encode: encoding on the CPU	cha do chòdaich a' chairt grafaigs: a' còdachadh air an CPU

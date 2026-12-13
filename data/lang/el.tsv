@@ -6380,3 +6380,4 @@ still asking ffmpeg which formats it can make	ρωτάμε ακόμα το ffmpe
 ffmpeg could not be started; asking again shortly	αδυναμία εκκίνησης ffmpeg· νέα ερώτηση σε λίγο
 ffmpeg did not answer within 15 s; asking again shortly	το ffmpeg δεν απάντησε εντός 15 s· νέα ερώτηση σε λίγο
 ffmpeg could not list its encoders; asking again shortly	το ffmpeg δεν μπόρεσε να απαριθμήσει τους κωδικοποιητές του· νέα ερώτηση σε λίγο
+the graphics card would not encode: encoding on the CPU	η κάρτα γραφικών δεν κωδικοποίησε: κωδικοποίηση στον επεξεργαστή

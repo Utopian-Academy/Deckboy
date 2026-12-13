@@ -6394,3 +6394,4 @@ still asking ffmpeg which formats it can make	ffmpegが作成できる形式を�
 ffmpeg could not be started; asking again shortly	ffmpegを起動できません。まもなく再度問い合わせます
 ffmpeg did not answer within 15 s; asking again shortly	ffmpegが15 s以内に応答しませんでした。まもなく再度問い合わせます
 ffmpeg could not list its encoders; asking again shortly	ffmpegのエンコーダー一覧を取得できませんでした。まもなく再度問い合わせます
+the graphics card would not encode: encoding on the CPU	グラフィックスカードでエンコードできませんでした: CPUでエンコード

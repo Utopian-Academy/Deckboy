@@ -306,6 +306,27 @@ struct FfmpegEncoderList {
 };
 std::shared_ptr<const FfmpegEncoderList> ffmpegEncoderList();
 
+// THE GRAPHICS CARD'S ENCODER, for a recording or an HDR take: NVENC, then
+// QuickSync, then AMF (VideoToolbox on a Mac), the first that ENCODES one
+// small frame. Being listed by
+// "-encoders" is not enough: ffmpeg builds list NVENC on machines with no
+// NVIDIA card at all.
+//
+// Tested on a worker, never waited for, like ffmpegEncoderList: the first call
+// starts the test. ready=false while it runs; name empty when there is none
+// (the caller encodes on the CPU). Each test has the tool-question limit.
+//   H264    an 8-bit 4:2:0 picture (nv12), what an SDR recording sends
+//   Hevc10  HEVC Main10 (p010le), what an HDR take sends; an encoder that
+//           passes it also makes 8-bit HEVC
+// DECKBOY_RECORD_ENCODER (H264) and DECKBOY_HDR_ENCODER (Hevc10) choose
+// instead of testing: an encoder name, or libx264 / libx265 for the CPU.
+enum class HardwareCodec { H264, Hevc10 };
+struct HardwareEncoderAnswer {
+  bool ready = false;
+  std::string name;   // empty: no hardware encoder; use the CPU
+};
+HardwareEncoderAnswer ffmpegHardwareEncoder(HardwareCodec codec);
+
 // Does the ffmpeg on PATH have this filter (zscale, ...)? Asked once a name
 // and remembered; false when there is no ffmpeg at all.
 bool ffmpegHasFilter(const std::string& name);

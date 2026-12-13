@@ -902,6 +902,8 @@ jobs:
           xvfb-run -a python3 tools/record_rate_check.py --exe ./build/Deckboy \
             --fixture main10 --renderer software --readback sync \
             --standard 640x360@25 --seconds 8
+          # A graphics-card encoder that refuses the take: it goes on, on the CPU.
+          xvfb-run -a python3 tools/check_record_encoder_fallback.py --exe ./build/Deckboy
           DECKBOY_OUTPUT_RENDERER=software DECKBOY_EGRESS_READBACK=sync \
             xvfb-run -a python3 tools/check_transitions.py --exe ./build/Deckboy --playout
 
@@ -1970,6 +1972,8 @@ jobs:
             --fixture main10 --renderer software --readback sync `
             --standard 640x360@25 --seconds 8
           if ($LASTEXITCODE -ne 0) { throw "programme capture failed" }
+          python tools/check_record_encoder_fallback.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "a refused graphics-card encoder lost the take" }
           $env:DECKBOY_OUTPUT_RENDERER = 'software'
           $env:DECKBOY_EGRESS_READBACK = 'sync'
           python tools/check_transitions.py --exe build\Release\Deckboy.exe --playout

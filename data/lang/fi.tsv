@@ -6384,3 +6384,4 @@ still asking ffmpeg which formats it can make	kysytään yhä ffmpegiltä, mitä
 ffmpeg could not be started; asking again shortly	ffmpeg ei käynnistynyt; kysytään pian uudelleen
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg ei vastannut 15 s:n kuluessa; kysytään pian uudelleen
 ffmpeg could not list its encoders; asking again shortly	ffmpeg ei voinut listata enkoodereitaan; kysytään pian uudelleen
+the graphics card would not encode: encoding on the CPU	grafiikkakortti ei koodannut: koodataan CPU:lla

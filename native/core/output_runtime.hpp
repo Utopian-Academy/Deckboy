@@ -609,6 +609,7 @@ struct OutputRuntime {
   // network sink has nothing to finalize, so the two get different shutdown
   // budgets; see stopOutputStreamRuntime.
   bool streamToFile = false;
+  bool streamUsedHardware = false;   // this take's picture goes to the graphics card's encoder
   Uint64 streamRestartBlockedUntilMs = 0;
   std::shared_ptr<OutputStreamWriterState> streamWriter;
   CapturedFrame latestCapturedFrame;

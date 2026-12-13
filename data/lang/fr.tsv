@@ -6315,3 +6315,4 @@ still asking ffmpeg which formats it can make	on demande encore à ffmpeg quels 
 ffmpeg could not be started; asking again shortly	impossible de lancer ffmpeg ; nouvelle demande sous peu
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg n'a pas répondu en 15 s ; nouvelle demande sous peu
 ffmpeg could not list its encoders; asking again shortly	ffmpeg n'a pas pu lister ses encodeurs ; nouvelle demande sous peu
+the graphics card would not encode: encoding on the CPU	la carte graphique n'a pas pu encoder : encodage par le CPU

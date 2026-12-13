@@ -6390,3 +6390,4 @@ still asking ffmpeg which formats it can make	هێشتا لە ffmpeg دەپرس�
 ffmpeg could not be started; asking again shortly	ffmpeg دەستی پێ نەکرد؛ بەم زووانە دووبارە دەپرسرێتەوە
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg لە ماوەی 15 s وەڵامی نەدایەوە؛ بەم زووانە دووبارە دەپرسرێتەوە
 ffmpeg could not list its encoders; asking again shortly	ffmpeg نەیتوانی ئینکۆدەرەکانی لیست بکات؛ بەم زووانە دووبارە دەپرسرێتەوە
+the graphics card would not encode: encoding on the CPU	کارتی گرافیک ئینکۆدی نەکرد: لەسەر پرۆسێسەر ئینکۆد دەکرێت

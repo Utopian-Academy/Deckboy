@@ -6327,3 +6327,4 @@ still asking ffmpeg which formats it can make	ⵙⵓⵍ ⴰⵙⵇⵙⵉ ⵏ ffmp
 ffmpeg could not be started; asking again shortly	ⵓⵔ ⵉⵣⵎⵉⵔ ⴰⴷ ⵉⴱⴷⵓ ffmpeg; ⴰⵙⵇⵙⵉ ⴷⴰⵖ ⵖⵉⵍⴰⴷ
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg ⵓⵔ ⴷ ⵉⵔⵓⵔ ⵖ 15 s; ⴰⵙⵇⵙⵉ ⴷⴰⵖ ⵖⵉⵍⴰⴷ
 ffmpeg could not list its encoders; asking again shortly	ffmpeg ⵓⵔ ⵉⵣⵎⵉⵔ ⴰⴷ ⵉⵙⴽⵔ ⵜⴰⴱⴷⴰⵔⵜ ⵏ encoder ⵏⵏⵙ; ⴰⵙⵇⵙⵉ ⴷⴰⵖ ⵖⵉⵍⴰⴷ
+the graphics card would not encode: encoding on the CPU	ⵜⴽⴰⵔⴹⴰ ⵏ ⵜⵉⵡⵍⴰⴼⵉⵏ ⵓⵔ ⵜⵣⵎⵉⵔ ⴰⴷ ⵜⵙⵏⴳⵍ: ⴰⵙⵏⴳⵍ ⵅⴼ CPU

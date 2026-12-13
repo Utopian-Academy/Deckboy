@@ -6351,3 +6351,4 @@ still asking ffmpeg which formats it can make	ainda ta puntra ffmpeg cua formato
 ffmpeg could not be started; asking again shortly	ffmpeg no por a cuminsa; ta puntra atrobe pronto
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg no a contesta den 15 s; ta puntra atrobe pronto
 ffmpeg could not list its encoders; asking again shortly	ffmpeg no por a duna lista di su codificadornan; ta puntra atrobe pronto
+the graphics card would not encode: encoding on the CPU	e carchi grafico no a codifica: ta codifica riba e procesador

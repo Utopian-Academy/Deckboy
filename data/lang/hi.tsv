@@ -6395,3 +6395,4 @@ still asking ffmpeg which formats it can make	ffmpeg से अभी भी प
 ffmpeg could not be started; asking again shortly	ffmpeg शुरू नहीं हुआ; जल्द ही फिर पूछेंगे
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg ने 15 s में उत्तर नहीं दिया; जल्द ही फिर पूछेंगे
 ffmpeg could not list its encoders; asking again shortly	ffmpeg अपने एन्कोडर की सूची नहीं दे सका; जल्द ही फिर पूछेंगे
+the graphics card would not encode: encoding on the CPU	ग्राफ़िक्स कार्ड ने एन्कोड नहीं किया: CPU पर एन्कोडिंग

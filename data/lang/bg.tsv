@@ -6388,3 +6388,4 @@ still asking ffmpeg which formats it can make	още питам ffmpeg кои ф
 ffmpeg could not be started; asking again shortly	ffmpeg не се стартира; ще питам пак след малко
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg не отговори до 15 s; ще питам пак след малко
 ffmpeg could not list its encoders; asking again shortly	ffmpeg не можа да изброи енкодерите си; ще питам пак след малко
+the graphics card would not encode: encoding on the CPU	графичната карта не кодира: кодира се на процесора

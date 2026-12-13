@@ -6381,3 +6381,4 @@ still asking ffmpeg which formats it can make	hîn ji ffmpeg tê pirsîn ka kîj
 ffmpeg could not be started; asking again shortly	ffmpeg dest pê nekir; di demeke kurt de dîsa tê pirsîn
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg di nav 15 s de bersiv neda; di demeke kurt de dîsa tê pirsîn
 ffmpeg could not list its encoders; asking again shortly	ffmpeg nikaribû kodkerên xwe lîste bike; di demeke kurt de dîsa tê pirsîn
+the graphics card would not encode: encoding on the CPU	karta grafîkê enkod nekir: li ser CPU tê enkodkirin

@@ -6370,3 +6370,4 @@ still asking ffmpeg which formats it can make	vẫn đang hỏi ffmpeg có thể
 ffmpeg could not be started; asking again shortly	không thể khởi động ffmpeg; sẽ hỏi lại sau giây lát
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg không trả lời trong 15 s; sẽ hỏi lại sau giây lát
 ffmpeg could not list its encoders; asking again shortly	ffmpeg không liệt kê được các bộ mã hóa; sẽ hỏi lại sau giây lát
+the graphics card would not encode: encoding on the CPU	card đồ họa không mã hóa được: mã hóa trên CPU

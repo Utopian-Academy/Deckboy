@@ -6321,3 +6321,4 @@ still asking ffmpeg which formats it can make	spørger stadig ffmpeg, hvilke for
 ffmpeg could not be started; asking again shortly	kunne ikke starte ffmpeg; spørger igen om lidt
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg svarede ikke inden for 15 s; spørger igen om lidt
 ffmpeg could not list its encoders; asking again shortly	ffmpeg kunne ikke liste sine encodere; spørger igen om lidt
+the graphics card would not encode: encoding on the CPU	grafikkortet ville ikke indkode: indkoder på processoren

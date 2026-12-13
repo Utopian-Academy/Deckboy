@@ -6387,3 +6387,4 @@ still asking ffmpeg which formats it can make	仍在询问ffmpeg可生成哪些�
 ffmpeg could not be started; asking again shortly	无法启动ffmpeg；稍后再次询问
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg在15 s内未响应；稍后再次询问
 ffmpeg could not list its encoders; asking again shortly	ffmpeg无法列出其编码器；稍后再次询问
+the graphics card would not encode: encoding on the CPU	图形卡无法编码：改用 CPU 编码
