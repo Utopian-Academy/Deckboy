@@ -40,6 +40,12 @@ bool isMidiFilePath(const dbfs::path& path);
 bool isAudioPath(const dbfs::path& path);
 // True for files a folder import accepts: video, stills, audio, PDF decks.
 bool isAcceptableMediaPath(const dbfs::path& path);
+// What the DESK imports from a folder: media, plus the files that become cues
+// another way -- MIDI files (a MIDI cue) and presentations (one still per
+// slide). Importing one of those alone worked; inside a dropped folder, or a
+// watch folder, they were skipped without a word (audit, 2026-12-12). Mini
+// and Pocket keep isAcceptableMediaPath: they cannot play either.
+bool isDeskImportablePath(const dbfs::path& path);
 std::optional<double> parseFps(const std::string& rate);
 // ffprobe a media file into a Cue: kind, size, rate, length, audio. nullopt
 // when the file cannot be read or has no picture size.

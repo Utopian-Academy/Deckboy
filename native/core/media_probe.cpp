@@ -107,6 +107,11 @@ bool isAcceptableMediaPath(const fs::path& path) {
   return std::find(kVideoExts.begin(), kVideoExts.end(), ext) != kVideoExts.end();
 }
 
+bool isDeskImportablePath(const fs::path& path) {
+  return isAcceptableMediaPath(path) || isMidiFilePath(path) ||
+         deckboy::platform::isPresentationDocumentPath(path);
+}
+
 std::optional<double> parseFps(const std::string& rate) {
   auto slash = rate.find('/');
   if (slash == std::string::npos) {

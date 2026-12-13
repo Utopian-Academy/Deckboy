@@ -6431,7 +6431,7 @@
       std::error_code kindEc;
       if (it->is_directory(kindEc)) {
         dirs.push_back({"dir:" + entry.string(), "[ " + name + " ]"});
-      } else if (it->is_regular_file(kindEc) && isAcceptableMediaPath(entry)) {
+      } else if (it->is_regular_file(kindEc) && deckboy::core::media::isDeskImportablePath(entry)) {
         files.push_back({"file:" + entry.string(), name});
       }
     }
@@ -6505,8 +6505,12 @@
   }
 
   void serviceWatchFolders() {
-    if (watchFolders_.size() != project_.decks.size()) {
-      watchFolders_.resize(project_.decks.size());
+    // The desk's own filter: MIDI files and presentations too.
+    while (watchFolders_.size() < project_.decks.size()) {
+      watchFolders_.emplace_back([](const dbfs::path& p) { return deckboy::core::media::isDeskImportablePath(p); });
+    }
+    if (watchFolders_.size() > project_.decks.size()) {
+      watchFolders_.erase(watchFolders_.begin() + static_cast<std::ptrdiff_t>(project_.decks.size()), watchFolders_.end());
     }
     const double now = nowSeconds();
     // importPaths works on the FOCUSED playlist, so the focus moves once per
@@ -6586,7 +6590,7 @@
           for (fs::recursive_directory_iterator it(path, fs::directory_options::skip_permission_denied, itEc), end;
                !itEc && it != end; it.increment(itEc)) {
             std::error_code fileEc;
-            if (it->is_regular_file(fileEc) && isAcceptableMediaPath(it->path())) {
+            if (it->is_regular_file(fileEc) && deckboy::core::media::isDeskImportablePath(it->path())) {
               found.push_back(it->path());
               importScanFound_.store(static_cast<int>(found.size()),
                                      std::memory_order_relaxed);
