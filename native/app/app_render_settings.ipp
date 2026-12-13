@@ -5247,6 +5247,13 @@
         drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect{ex, ey, ew, sLineH},
                      "FORMAT", soft);
         ey += sLineH + sGap / 2;
+        // Until ffmpeg has listed its encoders every row reads n/a; say that
+        // it is still being asked, or why it has no answer, so n/a is not
+        // read as "this machine cannot".
+        if (const std::string problem = encoderListProblem(); !problem.empty()) {
+          drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect{ex, ey, ew, sLineH}, problem, soft);
+          ey += sLineH + sGap / 2;
+        }
         int fx = ex;
         for (const EncoderFormat& fmt : encoderFormatCatalog()) {
           const bool haveFmt = encoderFormatAvailable(fmt);

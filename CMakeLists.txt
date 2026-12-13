@@ -1454,6 +1454,9 @@ if(BUILD_TESTING)
     target_compile_options(deckboy-masks-check PRIVATE -Wall -Wextra -Wshadow -Werror)
   endif()
   add_test(NAME masks COMMAND deckboy-masks-check)
+  # A program that never answers, for check_stuck_media_tool.py.
+  add_executable(deckboy-silent-tool tools/silent_tool.cpp)
+  target_link_libraries(deckboy-silent-tool PRIVATE Threads::Threads)
   # The multiview's layouts: every window placed, inside, none overlapping.
   add_executable(deckboy-multiview-layout-check tools/multiview_layout_check.cpp)
   target_include_directories(deckboy-multiview-layout-check PRIVATE native)

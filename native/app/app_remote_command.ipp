@@ -4182,7 +4182,12 @@
     }
     if (command == "ENCODEFORMAT") {
       if (parts.size() < 2) {
-        // No argument: list what this ffmpeg can actually do.
+        // No argument: list what this ffmpeg can actually do -- or say why
+        // there is no list yet, rather than an empty one.
+        if (const std::string problem = encoderListProblem(); !problem.empty()) {
+          failRemoteCommand(problem);
+          return;
+        }
         std::string names;
         for (const EncoderFormat& f : encoderFormatCatalog()) {
           if (!encoderFormatAvailable(f)) continue;
@@ -4196,7 +4201,8 @@
       std::transform(id.begin(), id.end(), id.begin(),
                      [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
       if (!setEncoderFormat(id)) {
-        failRemoteCommand("unknown or unavailable format: " + parts[1]);
+        const std::string problem = encoderFormatById(id) ? encoderListProblem() : std::string();
+        failRemoteCommand(!problem.empty() ? problem : "unknown or unavailable format: " + parts[1]);
       }
       return;
     }

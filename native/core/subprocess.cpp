@@ -872,12 +872,88 @@ ProcessCapture runCaptured(const std::vector<std::string>& args, int timeoutMs,
   return result;
 }
 
-std::optional<std::string> readAllText(const std::vector<std::string>& args) {
-  ProcessCapture captured = runCaptured(args);
+std::optional<std::string> readAllText(const std::vector<std::string>& args, int timeoutMs) {
+  ProcessCapture captured = runCaptured(args, timeoutMs);
   if (!captured.ok()) {
     return std::nullopt;
   }
   return captured.output;
+}
+
+namespace {
+
+struct EncoderQuestion {
+  std::mutex mutex;
+  std::shared_ptr<const FfmpegEncoderList> answer = std::make_shared<FfmpegEncoderList>();
+  bool asked = false;
+  bool running = false;
+  std::chrono::steady_clock::time_point failedAt {};
+};
+
+// Never destroyed: the worker is detached and may still be finishing when the
+// app's statics are torn down at exit.
+EncoderQuestion& encoderQuestion() {
+  static EncoderQuestion* question = new EncoderQuestion();
+  return *question;
+}
+
+FfmpegEncoderList askFfmpegForEncoders() {
+  FfmpegEncoderList list;
+  const ProcessCapture run = runCaptured({"ffmpeg", "-hide_banner", "-encoders"}, kToolQuestionTimeoutMs);
+  if (!run.ok()) {
+    list.state = FfmpegEncoderList::State::Failed;
+    list.why = !run.ran ? FfmpegEncoderList::Why::NotStarted
+             : run.timedOut ? FfmpegEncoderList::Why::NoAnswer
+                            : FfmpegEncoderList::Why::Refused;
+    list.exitCode = run.exitCode;
+    return list;
+  }
+  // Rows look like " V....D libx264   H.264 ..." - the flags column, then the
+  // encoder name. Lines whose first word does not start V or A are headers.
+  std::size_t start = 0;
+  while (start < run.output.size()) {
+    std::size_t end = run.output.find('\n', start);
+    if (end == std::string::npos) end = run.output.size();
+    const std::string line = run.output.substr(start, end - start);
+    start = end + 1;
+    std::size_t a = line.find_first_not_of(" \t\r");
+    if (a == std::string::npos) continue;
+    std::size_t b = line.find_first_of(" \t\r", a);
+    if (b == std::string::npos) continue;
+    if (line[a] != 'V' && line[a] != 'A') continue;
+    std::size_t c = line.find_first_not_of(" \t\r", b);
+    if (c == std::string::npos) continue;
+    std::size_t d = line.find_first_of(" \t\r", c);
+    list.names.insert(line.substr(c, d == std::string::npos ? std::string::npos : d - c));
+  }
+  list.state = FfmpegEncoderList::State::Ready;
+  return list;
+}
+
+}  // namespace
+
+std::shared_ptr<const FfmpegEncoderList> ffmpegEncoderList() {
+  EncoderQuestion& q = encoderQuestion();
+  std::lock_guard<std::mutex> lock(q.mutex);
+  const auto now = std::chrono::steady_clock::now();
+  const bool retry = q.answer->state == FfmpegEncoderList::State::Failed &&
+                     now - q.failedAt >= std::chrono::seconds(30);
+  if (!q.running && (!q.asked || retry)) {
+    q.asked = true;
+    q.running = true;
+    q.answer = std::make_shared<FfmpegEncoderList>();   // Checking again
+    std::thread([] {
+      auto next = std::make_shared<FfmpegEncoderList>(askFfmpegForEncoders());
+      EncoderQuestion& question = encoderQuestion();
+      std::lock_guard<std::mutex> done(question.mutex);
+      if (next->state == FfmpegEncoderList::State::Failed) {
+        question.failedAt = std::chrono::steady_clock::now();
+      }
+      question.answer = std::move(next);
+      question.running = false;
+    }).detach();
+  }
+  return q.answer;
 }
 
 bool ffmpegHasFilter(const std::string& name) {
@@ -887,7 +963,7 @@ bool ffmpegHasFilter(const std::string& name) {
   std::lock_guard<std::mutex> lock(mutex);
   if (!asked) {
     asked = true;
-    listing = readAllText({"ffmpeg", "-hide_banner", "-filters"});
+    listing = readAllText({"ffmpeg", "-hide_banner", "-filters"}, kToolQuestionTimeoutMs);
   }
   // A line of the listing is " TS name  V->V  description".
   return listing && listing->find(" " + name + " ") != std::string::npos;
@@ -907,7 +983,7 @@ bool ffmpegTakesInputThreadQueue() {
     // option, as before.
     const ProcessCapture probe = runCaptured({"ffmpeg", "-hide_banner", "-nostdin", "-loglevel", "error",
                                               "-thread_queue_size", "8", "-f", "lavfi", "-i",
-                                              "nullsrc=s=16x16:d=0.04", "-f", "null", "-"}, 15000);
+                                              "nullsrc=s=16x16:d=0.04", "-f", "null", "-"}, kToolQuestionTimeoutMs);
     takes = !(probe.ran && probe.output.find("thread_queue_size") != std::string::npos &&
               probe.output.find("cannot be applied to input") != std::string::npos);
   }

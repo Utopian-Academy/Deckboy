@@ -872,7 +872,7 @@ WindowsTitleMatch findWindowByExactTitle(const std::string& title) {
 // filter it has and "Unknown filter" for one it does not.
 bool ffmpegHasGraphicsCapture() {
   static const bool available = [] {
-    auto text = readAllText({"ffmpeg", "-hide_banner", "-h", "filter=gfxcapture"});
+    auto text = readAllText({"ffmpeg", "-hide_banner", "-h", "filter=gfxcapture"}, kToolQuestionTimeoutMs);
     if (!text) {
       return false;
     }

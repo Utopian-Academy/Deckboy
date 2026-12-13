@@ -2963,7 +2963,8 @@
   std::vector<std::string> listDshowVideoDevices() {
     std::vector<std::string> devices;
     auto listingText = readAllText({
-      "ffmpeg", "-hide_banner", "-list_devices", "true", "-f", "dshow", "-i", "dummy"});
+      "ffmpeg", "-hide_banner", "-list_devices", "true", "-f", "dshow", "-i", "dummy"},
+      kToolQuestionTimeoutMs);
     std::string listing = listingText ? *listingText : std::string();
     size_t pos = 0;
     while ((pos = listing.find("\" (video)", pos)) != std::string::npos) {
@@ -7227,34 +7228,40 @@
     return a;
   }
 
-  // Which encoders this ffmpeg actually has. Probed once, lazily, off the
-  // Encoder tab rather than at boot - it costs an ffmpeg spawn and most
-  // sessions never open the tab.
-  const std::set<std::string>& availableEncoders() {
-    if (!encoderProbeDone_) {
-      encoderProbeDone_ = true;
-      if (auto out = readAllText({"ffmpeg", "-hide_banner", "-encoders"})) {
-        for (const std::string& raw : splitLines(*out)) {
-          // Rows look like " V....D libx264   H.264 ..." - the flags column,
-          // then the encoder name. Anything without at least two tokens is a
-          // header line.
-          auto parts = splitWhitespace(raw);
-          if (parts.size() < 2) continue;
-          const std::string& flags = parts[0];
-          if (flags.empty() || (flags[0] != 'V' && flags[0] != 'A')) continue;
-          encoderProbeResult_.insert(parts[1]);
-        }
-      }
+  // Which encoders this ffmpeg actually has: asked on a worker at launch and
+  // never waited for (ffmpegEncoderList in subprocess.hpp). Until the answer
+  // is in, and when there is none, no format counts as available: the Encoder
+  // tab and ENCODEFORMAT say which of the two it is (encoderListProblem).
+  std::shared_ptr<const FfmpegEncoderList> availableEncoders() {
+    return ffmpegEncoderList();
+  }
+
+  // Empty when the encoder list is in; otherwise what to tell the operator.
+  // Whole sentences, so each is translated as a line of its own.
+  std::string encoderListProblem() {
+    static_assert(kToolQuestionTimeoutMs == 15000, "the sentence below names the limit");
+    const auto list = availableEncoders();
+    if (list->state == FfmpegEncoderList::State::Ready) return std::string();
+    if (list->state == FfmpegEncoderList::State::Checking) {
+      return "still asking ffmpeg which formats it can make";
     }
-    return encoderProbeResult_;
+    switch (list->why) {
+      case FfmpegEncoderList::Why::NotStarted:
+        return "ffmpeg could not be started; asking again shortly";
+      case FfmpegEncoderList::Why::NoAnswer:
+        return "ffmpeg did not answer within 15 s; asking again shortly";
+      default:
+        return "ffmpeg could not list its encoders; asking again shortly";
+    }
   }
 
   // A format is usable when every encoder it names is present. An empty name
   // means "no stream of that kind" (audio-only, or GIF/PNG which carry none).
   bool encoderFormatAvailable(const EncoderFormat& fmt) {
-    const auto& have = availableEncoders();
+    const auto list = availableEncoders();
+    if (list->state != FfmpegEncoderList::State::Ready) return false;
     auto ok = [&](const char* name) {
-      return !name || !*name || have.count(name) > 0;
+      return !name || !*name || list->names.count(name) > 0;
     };
     return ok(fmt.encoder) && ok(fmt.audioEncoder);
   }
@@ -7641,6 +7648,11 @@
   bool setEncoderFormat(const std::string& id) {
     const EncoderFormat* f = encoderFormatById(id);
     if (!f) {
+      return false;
+    }
+    if (const std::string problem = encoderListProblem(); !problem.empty()) {
+      triggerToast(problem);
+      playUiSound(UiSoundEffect::Error);
       return false;
     }
     if (!encoderFormatAvailable(*f)) {

@@ -1810,34 +1810,6 @@
     return outputStreamFps(fpsHint);
   }
 
-  // Video encoder for RECORDINGS, probed once against the ffmpeg actually
-  // installed. Software x264 cannot hold a broadcast rate here: the app is
-  // already compositing a 4K programme, and at 1080p50 the encoder fell behind,
-  // built a backlog and the take was truncated when the muxer was closed
-  // (MEASURED: 601 frames delivered, 100 in the file). A GPU encoder runs
-  // 1080p50 at 222fps -- 4.4x realtime -- and costs the CPU nothing.
-  //
-  // Order is by how widely each is available on show hardware. Empty means no
-  // hardware encoder, and the caller falls back to libx264.
-  //
-  // Asked at launch on a background thread (warmRecordingEncoderProbe): the
-  // answer comes from running ffmpeg, and the first RECORD used to wait for it
-  // inside the frame. A static initialised once is thread-safe, so a RECORD
-  // that arrives while the probe is still running waits for that one.
-  static const std::string& recordingVideoEncoder() {
-    static const std::string chosen = [] {
-      if (auto text = readAllText({"ffmpeg", "-hide_banner", "-encoders"})) {
-        for (const char* candidate : {"h264_nvenc", "h264_qsv", "h264_amf"}) {
-          if (text->find(candidate) != std::string::npos) {
-            return std::string(candidate);
-          }
-        }
-      }
-      return std::string();
-    }();
-    return chosen;
-  }
-
   // Is anything actually going OUT of the box right now — a recording, a
   // stream, NDI, DeckLink, Spout or ST 2110? While something is, the capture
   // path is on the critical path and the UI must not pace the loop.
@@ -2041,7 +2013,8 @@
       for (const char* candidate : {"hevc_nvenc", "hevc_qsv", "hevc_amf"}) {
         if (readAllText({"ffmpeg", "-hide_banner", "-v", "error", "-f", "lavfi", "-i",
                          "color=c=black:s=256x144:r=25", "-frames:v", "1", "-pix_fmt", "p010le",
-                         "-c:v", candidate, "-profile:v", "main10", "-f", "null", "-"})) {
+                         "-c:v", candidate, "-profile:v", "main10", "-f", "null", "-"},
+                        kToolQuestionTimeoutMs)) {
           return std::string(candidate);
         }
       }

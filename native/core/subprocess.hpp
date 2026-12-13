@@ -34,7 +34,9 @@
 #pragma once
 
 #include <atomic>
+#include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -274,8 +276,35 @@ ProcessCapture runCaptured(const std::vector<std::string>& args, int timeoutMs =
 
 // Execute command, capture all stdout+stderr, wait for exit.
 // Returns std::nullopt on failure or non-zero exit code -- so a caller that
-// wants to report WHY should use runCaptured instead.
-std::optional<std::string> readAllText(const std::vector<std::string>& args);
+// wants to report WHY should use runCaptured instead. timeoutMs as for
+// runCaptured: a run stopped by it is a failure.
+std::optional<std::string> readAllText(const std::vector<std::string>& args, int timeoutMs = 0);
+
+// THE TIME LIMIT ON A QUESTION TO A TOOL. "What can you do?" (-version,
+// -encoders, -filters, a one-frame test encode) takes ffmpeg well under a
+// second; one that has not answered in 15 has hung, and whoever asked must get
+// on without it. MEASURED 2026-12-13: an ffmpeg that never answered, asked
+// "-encoders" from the frame, froze the desk at launch for good.
+inline constexpr int kToolQuestionTimeoutMs = 15000;
+
+// The encoders this ffmpeg has, from "ffmpeg -hide_banner -encoders".
+//
+// ASKED ON A WORKER, NEVER WAITED FOR. The first call starts the question and
+// returns Checking at once; later calls return the answer when there is one.
+// A failed answer (no ffmpeg, a crash, no answer within the limit above) is
+// asked again 30 s later by the next call, so a tool fixed or installed
+// mid-session is found, and one bad moment is not remembered for the session.
+struct FfmpegEncoderList {
+  enum class State { Checking, Ready, Failed };
+  State state = State::Checking;
+  // When Failed, why. Kept as a reason, not a sentence, so the desk can say
+  // it in the operator's language.
+  enum class Why { None, NotStarted, NoAnswer, Refused };
+  Why why = Why::None;
+  int exitCode = 0;              // Refused: ffmpeg's exit code
+  std::set<std::string> names;   // video and audio encoders, by name
+};
+std::shared_ptr<const FfmpegEncoderList> ffmpegEncoderList();
 
 // Does the ffmpeg on PATH have this filter (zscale, ...)? Asked once a name
 // and remembered; false when there is no ffmpeg at all.

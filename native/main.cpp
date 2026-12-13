@@ -2473,8 +2473,9 @@ class App {
     // press does not stall the outputs while they do (gpu_scopes.cpp).
     std::thread([] { deckboy::gpu::warmGpuScopesShaders(); }).detach();
     std::thread([] { deckboy::gpu::warmGpuEffectsShaders(); }).detach();
-    // And which hardware encoder ffmpeg has, which the first RECORD needs.
-    std::thread([] { recordingVideoEncoder(); }).detach();
+    // And which encoders ffmpeg has (the Encoder tab, the HAP hint): asked on
+    // a worker; nothing waits for the answer (ffmpegEncoderList).
+    ffmpegEncoderList();
 
     // Pre-clamp the initial size to the primary display so we never create a
     // window larger than a screen. The defaults (1760x1020) overflow a laptop
@@ -3745,9 +3746,13 @@ class App {
     mediaToolsCheck_ = std::async(std::launch::async, []() {
       std::string problem;
       for (const char* tool : {"ffmpeg", "ffprobe"}) {
-        const auto run = ::runCaptured({tool, "-version"});
+        // With a time limit: a tool that hangs must be reported, not waited
+        // on for good (which also held the app's exit, on this future).
+        const auto run = ::runCaptured({tool, "-version"}, kToolQuestionTimeoutMs);
         if (run.ok()) continue;
-        std::string why = run.ran ? run.output : std::string("it could not be started");
+        std::string why = !run.ran ? std::string("it could not be started")
+                        : run.timedOut ? "it did not answer within " + std::to_string(kToolQuestionTimeoutMs / 1000) + " s"
+                                       : run.output;
         // The first lines are the useful ones ("dyld: Symbol not found: ...").
         int lines = 0;
         for (std::size_t i = 0; i < why.size(); ++i) {
@@ -7700,7 +7705,7 @@ class App {
       "-show_entries", "stream=width,height",
       "-of", "csv=p=0:s=x",
       path.string()
-    });
+    }, kToolQuestionTimeoutMs);
     if (!output) {
       return std::nullopt;
     }
@@ -11825,9 +11830,6 @@ class App {
   // or for the drive the media is streaming off during a show.
   int encoderConcurrency_ = 1;
   EncoderPreset encoderPreset_ = EncoderPreset::DeliveryH264;
-  // Lazily probed from "ffmpeg -encoders"; see availableEncoders().
-  bool encoderProbeDone_ = false;
-  std::set<std::string> encoderProbeResult_;
   std::string encoderFormatId_ = "h264";   // selected row of the format matrix
   // Which datamosh flavour the DATAMOSH preset prepares. Both are moshable;
   // they differ only in how the smear looks (see the catalog comment).
