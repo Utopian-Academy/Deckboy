@@ -535,10 +535,20 @@ def check_live_outgoing_looks(db):
     for cue, name in ((3, "a clip with Super Ripple"), (4, "a clip with Melt"), (5, "the Surf pattern")):
         db.send("SELECT %d" % cue)
         db.send("TAKE")
-        time.sleep(5.0)
-        on0 = strip()
-        time.sleep(0.3)   # about as long as a snap, the take and a snap take
+        time.sleep(4.0)
+        # How much it moves in 0.3 s on air: the MOST of three windows. A
+        # generator's motion varies (Surf's sea): one window caught 0.18 while
+        # that Surf moved twice as fast as usual (4.92 in the transition) and
+        # the take's 1.54 failed as a jump (Windows CI, 2026-12-12; the other
+        # runs read 0.13-0.64 at the take). A real jump -- frozen, then caught
+        # up -- is still far past the most it moves.
+        on_air = 0.0
         on1 = strip()
+        for _ in range(3):
+            prev = on1
+            time.sleep(0.3)   # about as long as a snap, the take and a snap take
+            on1 = strip()
+            on_air = max(on_air, change(prev, on1))
         db.send("SELECT 2")
         db.send("TAKE")
         time.sleep(0.05)
@@ -547,7 +557,7 @@ def check_live_outgoing_looks(db):
         out1 = strip()
         time.sleep(0.6)
         out2 = strip()
-        on_air, at_take, live = change(on0, on1), change(on1, out0), change(out1, out2)
+        at_take, live = change(on1, out0), change(out1, out2)
         ok_live = live > 0.3
         ok_take = at_take >= 0 and at_take <= on_air * 1.5 + 1.0   # + a level: the CPU and the card convert NV12 a hair apart
         print("live outgoing (%s): %.2f change in 0.6 s of the transition -- %s; at the take %.2f (on air %.2f) -- %s"
