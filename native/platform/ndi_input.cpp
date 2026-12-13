@@ -6,6 +6,7 @@
 #include "ndi_input.hpp"
 
 #include "dynamic_library.hpp"
+#include "ndi_runtime_paths.hpp"
 
 #include <algorithm>
 #include <cstdlib>
@@ -51,26 +52,10 @@ struct NdiRuntime {
 NdiRuntime& runtime() {
   static NdiRuntime rt = [] {
     NdiRuntime r;
-    std::vector<std::string> candidates;
-    if (const char* env = std::getenv("DECKBOY_NDI_LIB"); env && *env) {
-      candidates.emplace_back(env);
-    }
-#ifdef _WIN32
-    candidates.emplace_back("Processing.NDI.Lib.x64.dll");
-    if (const char* dir = std::getenv("NDI_SDK_DIR"); dir && *dir) {
-      candidates.emplace_back(std::string(dir) + "\\Bin\\x64\\Processing.NDI.Lib.x64.dll");
-    }
-    candidates.emplace_back("C:\\Program Files\\NDI\\NDI 6 Runtime\\v6\\Processing.NDI.Lib.x64.dll");
-    candidates.emplace_back("C:\\Program Files\\NDI\\NDI 5 Runtime\\Processing.NDI.Lib.x64.dll");
-#elif defined(__APPLE__)
-    candidates.emplace_back("libndi.dylib");
-    candidates.emplace_back("/usr/local/lib/libndi.dylib");
-#else
-    candidates.emplace_back("libndi.so.6");
-    candidates.emplace_back("libndi.so");
-    candidates.emplace_back("/usr/local/lib/libndi.so.6");
-    candidates.emplace_back("/usr/lib/libndi.so.6");
-#endif
+    // The one list every NDI loader uses (ndi_runtime_paths.hpp). This
+    // copy had missed NDI Tools' Runtime folder after the other two were
+    // fixed (audit, 2026-12-12).
+    std::vector<std::string> candidates = deckboy::platform::ndiRuntimeCandidates();
     r.lib = deckboy::platform::DynamicLibrary(std::move(candidates));
     if (!r.lib.load()) {
       r.error = "the NDI runtime is not installed";

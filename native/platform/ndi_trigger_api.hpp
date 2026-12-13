@@ -34,6 +34,7 @@
 
 #pragma once
 
+#include "platform/ndi_runtime_paths.hpp"
 #include <atomic>
 #include <cstdint>
 #include <cstdlib>
@@ -80,40 +81,8 @@ struct NdiTriggerApi {
     }
     attempted = true;
 
-    std::vector<std::string> candidates;
-    if (const char* env = std::getenv("DECKBOY_NDI_LIB"); env && *env) {
-      candidates.emplace_back(env);
-    }
-#ifdef _WIN32
-    candidates.emplace_back("Processing.NDI.Lib.x64.dll");
-    if (const char* ndiDir = std::getenv("NDI_SDK_DIR"); ndiDir && *ndiDir) {
-      candidates.emplace_back(std::string(ndiDir) + "\\Bin\\x64\\Processing.NDI.Lib.x64.dll");
-    }
-    // WHERE THE INSTALLER SAYS IT PUT IT. NDI's runtime and Tools installers
-    // set NDI_RUNTIME_DIR_V<n> to their own folder; the fixed paths below
-    // only match a default install of two versions (James 12-12: NDI would
-    // not turn on, the "runtime required" prompt opened).
-    for (const char* var : {"NDI_RUNTIME_DIR_V6", "NDI_RUNTIME_DIR_V5"}) {
-      if (const char* dir = std::getenv(var); dir && *dir) {
-        candidates.emplace_back(std::string(dir) + "\\Processing.NDI.Lib.x64.dll");
-      }
-    }
-    candidates.emplace_back("C:\\Program Files\\NDI\\NDI 6 Runtime\\v6\\Processing.NDI.Lib.x64.dll");
-    candidates.emplace_back("C:\\Program Files\\NDI\\NDI 6 Tools\\Runtime\\Processing.NDI.Lib.x64.dll");
-    candidates.emplace_back("C:\\Program Files\\NDI\\NDI 5 Runtime\\Processing.NDI.Lib.x64.dll");
-#elif defined(__APPLE__)
-    candidates.emplace_back("libndi.dylib");
-    candidates.emplace_back("/usr/local/lib/libndi.dylib");
-    candidates.emplace_back("/Library/NDI SDK for Apple/lib/macOS/libndi.dylib");
-#else
-    candidates.emplace_back("libndi.so.6");
-    candidates.emplace_back("libndi.so");
-    candidates.emplace_back("/usr/local/lib/libndi.so.6");
-    candidates.emplace_back("/usr/lib/libndi.so.6");
-    candidates.emplace_back("/usr/lib/x86_64-linux-gnu/libndi.so.6");
-    candidates.emplace_back("/usr/lib64/libndi.so.6");
-#endif
-
+    // The one list every NDI loader uses (ndi_runtime_paths.hpp).
+    std::vector<std::string> candidates = deckboy::platform::ndiRuntimeCandidates();
     lib_ = deckboy::platform::DynamicLibrary(std::move(candidates));
     if (!lib_.load()) {
       loadError = lib_.error().empty() ? "unable to load libndi" : lib_.error();
