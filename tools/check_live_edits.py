@@ -19,7 +19,7 @@ not an edit:
   CUEOUTPUT 2), read by OUTPROBE on the output:
     OUT          a looping two-colour clip (red before 3 s, blue after),
                  playing blue; OUT 2 -> red, without a re-take
-    SCALE 0.5    a corner that showed the clip shows black
+    SCALE 0.5    the left edge that showed the clip shows black
     CROPLEFT 50  the left side that showed the clip shows black
     FX invert    the middle, blue, turns yellow
 
@@ -108,6 +108,10 @@ def main():
                     "black": r < 0.15 and g < 0.15 and b < 0.15}[name]
 
         def wait_for(output, x, y, name, seconds):
+            # The clip loops every 20 s and its first 3 s are red: a wait for
+            # blue that lands on a loop's start must outlast them.
+            if name == "blue":
+                seconds = max(seconds, 4.5)
             end = time.time() + seconds
             rgb = probe(output, x, y)
             while not is_(rgb, name) and time.time() < end:
@@ -147,23 +151,34 @@ def main():
             ok, got = wait_for(output, 0.5, 0.5, "blue", 6.0)
             check(ok, "%s: UNDO -> blue (the range back)" % where, got)
 
-            ok, got = wait_for(output, 0.06, 0.06, "blue", 1.0)
-            check(ok, "%s: before SCALE, its corner shows the clip" % where, got)
+            # The left edge, half way down: inside the 16:9 clip on a 16:9 or
+            # a 4:3 output (letterboxed top and bottom), outside it once SCALE
+            # 0.5 shrinks it to the middle. The top corner was used first and
+            # is in the letterbox on a 4:3 screen -- CI's runners (2026-12-13:
+            # "corner shows the clip" FAILED there as (0,0,0), and SCALE's
+            # "black" passed without testing anything).
+            ok, got = wait_for(output, 0.06, 0.5, "blue", 1.0)
+            check(ok, "%s: before SCALE, its left edge shows the clip" % where, got)
             cmd("SCALE 0.5")
-            ok, got = wait_for(output, 0.06, 0.06, "black", 3.0)
-            check(ok, "%s: SCALE 0.5 while playing -> its corner black" % where, got)
+            ok, got = wait_for(output, 0.06, 0.5, "black", 3.0)
+            check(ok, "%s: SCALE 0.5 while playing -> its left edge black" % where, got)
             cmd("UNDO")
-            ok, got = wait_for(output, 0.06, 0.06, "blue", 3.0)
-            check(ok, "%s: UNDO -> the corner shows it again" % where, got)
+            ok, got = wait_for(output, 0.06, 0.5, "blue", 3.0)
+            check(ok, "%s: UNDO -> the left edge shows it again" % where, got)
 
-            ok, got = wait_for(output, 0.15, 0.5, "blue", 1.0)
-            check(ok, "%s: before CROP, its left side shows the clip" % where, got)
+            # CROPLEFT 50 keeps the right half (8:9) and fits it, centred:
+            # it spans x 0.25-0.75 on 16:9, 0.17-0.83 on 4:3 and 0.14-0.86 on
+            # a 5:4 screen (xvfb's default, 1280x1024, CI's Linux runners) --
+            # where x 0.15, used first, is INSIDE the picture and stayed blue.
+            # The left edge is outside it on any screen wider than square.
+            ok, got = wait_for(output, 0.06, 0.5, "blue", 1.0)
+            check(ok, "%s: before CROP, its left edge shows the clip" % where, got)
             cmd("CROPLEFT 50")
-            ok, got = wait_for(output, 0.15, 0.5, "black", 3.0)
-            check(ok, "%s: CROPLEFT 50 while playing -> left side black" % where, got)
+            ok, got = wait_for(output, 0.06, 0.5, "black", 3.0)
+            check(ok, "%s: CROPLEFT 50 while playing -> left edge black" % where, got)
             cmd("UNDO")
-            ok, got = wait_for(output, 0.15, 0.5, "blue", 3.0)
-            check(ok, "%s: UNDO -> the left side back" % where, got)
+            ok, got = wait_for(output, 0.06, 0.5, "blue", 3.0)
+            check(ok, "%s: UNDO -> the left edge back" % where, got)
 
             cmd("FX ADD invert")
             ok, got = wait_for(output, 0.5, 0.5, "yellow", 3.0)
