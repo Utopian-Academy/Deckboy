@@ -6289,3 +6289,8 @@ ITS OWN SIZE (no screen to follow)	ຂະໜາດຂອງມັນເອງ (�
 DISPLAY: no screen could not be set	DISPLAY: ຕັ້ງເປັນບໍ່ມີໜ້າຈໍບໍ່ໄດ້
 {1}: no screen -- feeds only, at {2}	{1}: ບໍ່ມີໜ້າຈໍ -- feed ເທົ່ານັ້ນ, ທີ່ {2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' ບໍ່ແມ່ນ ກວ້າງxສູງ, ອັດຕາ ຫຼື ອັດຕະໂນມັດ
+AUDIOMONO: give ON or OFF	AUDIOMONO: ໃສ່ ON ຫຼື OFF
+' is not ON, OFF or TOGGLE	' ບໍ່ແມ່ນ ON, OFF ຫຼື TOGGLE
+AUDIOPAN: no selected cue has sound	AUDIOPAN: ບໍ່ມີ cue ທີ່ເລືອກທີ່ມີສຽງ
+AUDIOMONO: no selected cue has sound	AUDIOMONO: ບໍ່ມີ cue ທີ່ເລືອກທີ່ມີສຽງ
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: ໃສ່ pan ຈາກ -1 (ຊ້າຍ) ໄປ 1 (ຂວາ), 0 = ກາງ

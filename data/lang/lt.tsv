@@ -6103,3 +6103,8 @@ ITS OWN SIZE (no screen to follow)	SAVAS DYDIS (nėra ekrano, kurį sekti)
 DISPLAY: no screen could not be set	DISPLAY: nepavyko nustatyti režimo be ekrano
 {1}: no screen -- feeds only, at {2}	{1}: be ekrano -- tik srautai, {2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' nėra PLOTISxAUKŠTIS, dažnis ar AUTO
+AUDIOMONO: give ON or OFF	AUDIOMONO: nurodykite ON arba OFF
+' is not ON, OFF or TOGGLE	' nėra ON, OFF arba TOGGLE
+AUDIOPAN: no selected cue has sound	AUDIOPAN: nė vienas pasirinktas ženklas neturi garso
+AUDIOMONO: no selected cue has sound	AUDIOMONO: nė vienas pasirinktas ženklas neturi garso
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: nurodykite panoramą nuo -1 (kairė) iki 1 (dešinė), 0 = centras

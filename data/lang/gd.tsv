@@ -6372,3 +6372,8 @@ ITS OWN SIZE (no screen to follow)	A MHEUD FHÈIN (gun sgrìn ri leantainn)
 DISPLAY: no screen could not be set	DISPLAY: cha b' urrainn am modh gun sgrìn a shuidheachadh
 {1}: no screen -- feeds only, at {2}	{1}: gun sgrìn -- sruthan a-mhàin, aig {2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' chan e LEUDxÀIRDE, reat no FÈIN-OBRACHAIL a th' ann
+AUDIOMONO: give ON or OFF	AUDIOMONO: thoir ON no OFF
+' is not ON, OFF or TOGGLE	' chan e ON, OFF no TOGGLE a th' ann
+AUDIOPAN: no selected cue has sound	AUDIOPAN: chan eil fuaim aig cue air a thaghadh sam bith
+AUDIOMONO: no selected cue has sound	AUDIOMONO: chan eil fuaim aig cue air a thaghadh sam bith
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: thoir pan bho -1 (clì) gu 1 (deas), 0 = meadhan

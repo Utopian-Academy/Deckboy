@@ -6371,3 +6371,8 @@ ITS OWN SIZE (no screen to follow)	ΔΙΚΟ ΜΕΓΕΘΟΣ (καμία οθόν�
 DISPLAY: no screen could not be set	DISPLAY: αδυναμία ορισμού λειτουργίας χωρίς οθόνη
 {1}: no screen -- feeds only, at {2}	{1}: χωρίς οθόνη -- μόνο ροές, στα {2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' δεν είναι ΠΛΑΤΟΣ x ΥΨΟΣ, ρυθμός ή ΑΥΤΟΜΑΤΟ
+AUDIOMONO: give ON or OFF	AUDIOMONO: δώστε ON ή OFF
+' is not ON, OFF or TOGGLE	' δεν είναι ON, OFF ή TOGGLE
+AUDIOPAN: no selected cue has sound	AUDIOPAN: κανένα επιλεγμένο cue δεν έχει ήχο
+AUDIOMONO: no selected cue has sound	AUDIOMONO: κανένα επιλεγμένο cue δεν έχει ήχο
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: δώστε pan από -1 (αριστερά) έως 1 (δεξιά), 0 = κέντρο

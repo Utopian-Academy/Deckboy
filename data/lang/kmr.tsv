@@ -6372,3 +6372,8 @@ ITS OWN SIZE (no screen to follow)	MEZINAHIYA XWE (ekran tune ku bişopîne)
 DISPLAY: no screen could not be set	DISPLAY: bê ekran nehat diyarkirin
 {1}: no screen -- feeds only, at {2}	{1}: bê ekran -- tenê weşan, li {2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' ne FIREHÎxBILINDAHÎ, rêjeyek an XWEBER e
+AUDIOMONO: give ON or OFF	AUDIOMONO: ON an OFF bide
+' is not ON, OFF or TOGGLE	' ne ON, OFF an TOGGLE e
+AUDIOPAN: no selected cue has sound	AUDIOPAN: ti cue-yek hilbijartî deng tune
+AUDIOMONO: no selected cue has sound	AUDIOMONO: ti cue-yek hilbijartî deng tune
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: pan ji -1 (çep) heta 1 (rast) bide, 0 = navend

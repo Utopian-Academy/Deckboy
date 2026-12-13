@@ -331,6 +331,19 @@
       }
       return std::nullopt;
     };
+    // A WORD THAT IS NOT ON/OFF IS AN ERROR, not a toggle. A bare verb toggles;
+    // "LOOP nonsense" toggled too and answered OK (audit, 2026-12-12), so a
+    // typo in a script flipped the setting it meant to set.
+    auto toggleWordIsBad = [&](size_t tokenIndex) -> bool {
+      if (tokenIndex >= parts.size()) return false;
+      const std::string value = toUpper(parts[tokenIndex]);
+      if (value == "ON" || value == "1" || value == "TRUE" || value == "OFF" || value == "0" ||
+          value == "FALSE" || value == "TOGGLE") {
+        return false;
+      }
+      failRemoteCommand(command + ": '" + parts[tokenIndex] + "' is not ON, OFF or TOGGLE");
+      return true;
+    };
 
     // A TALLY EDGE, from whichever integration saw it. The watchers run on
     // their own threads and cannot touch the decks, so the edge comes through
@@ -4446,6 +4459,7 @@
     }
     if (command == "JUMPTRANS" || command == "JUMPTRANSITION" || command == "JUMP_XFADE") {
       auto state = parseToggleWord(1);
+      if (toggleWordIsBad(1)) return;
       if (!state) {
         setJumpTransitionEnabled(!project_.jumpTransitionEnabled);
       } else {
@@ -4489,6 +4503,7 @@
     }
     if (command == "PANICAUTORESTORE" || command == "PANIC_RESTORE") {
       auto state = parseToggleWord(1);
+      if (toggleWordIsBad(1)) return;
       if (!state) {
         setPanicAutoRestoreEnabled(!project_.panicAutoRestore);
       } else {
@@ -4506,6 +4521,7 @@
     }
     if (command == "OSCQUERY" || command == "OSC_QUERY") {
       auto state = parseToggleWord(1);
+      if (toggleWordIsBad(1)) return;
       if (!state) {
         setOscQueryEnabled(!project_.oscQueryEnabled);
       } else {
@@ -4526,6 +4542,7 @@
     }
     if (command == "OSCFEEDBACK" || command == "OSC_FEEDBACK") {
       auto state = parseToggleWord(1);
+      if (toggleWordIsBad(1)) return;
       if (!state) {
         setOscFeedbackMirrorEnabled(!project_.oscFeedbackMirrorEnabled);
       } else {
@@ -4546,6 +4563,7 @@
     }
     if (command == "ATEM" || command == "ATEMTRIGGER") {
       auto state = parseToggleWord(1);
+      if (toggleWordIsBad(1)) return;
       if (!state) {
         setIntegrationAdapterEnabled("ATEM", !project_.atemTriggerEnabled);
       } else {
@@ -4555,6 +4573,7 @@
     }
     if (command == "NDITRIGGER" || command == "NDI_TRIGGER") {
       auto state = parseToggleWord(1);
+      if (toggleWordIsBad(1)) return;
       if (!state) {
         setIntegrationAdapterEnabled("NDI", !project_.ndiTriggerEnabled);
       } else {
@@ -4564,6 +4583,7 @@
     }
     if (command == "NMC" || command == "NMCSYNC" || command == "NMC_SYNC") {
       auto state = parseToggleWord(1);
+      if (toggleWordIsBad(1)) return;
       if (!state) {
         setIntegrationAdapterEnabled("NMC", !project_.nmcSyncEnabled);
       } else {
@@ -4573,6 +4593,7 @@
     }
     if (command == "MTC" || command == "MTCINGEST" || command == "MTC_INGEST") {
       auto state = parseToggleWord(1);
+      if (toggleWordIsBad(1)) return;
       if (!state) {
         setIntegrationAdapterEnabled("MTC", !project_.mtcIngestEnabled);
       } else {
@@ -4584,6 +4605,7 @@
     // the Audio settings tab, so a Companion surface could not arm it.
     if (command == "MIDI" || command == "MIDIINPUT" || command == "MIDI_INPUT") {
       auto state = parseToggleWord(1);
+      if (toggleWordIsBad(1)) return;
       bool want = state ? *state : !midiEnabled_;
       if (want) {
         midiEnabled_ = startMidiInput();
@@ -4608,6 +4630,7 @@
     }
     if (command == "LTC" || command == "LTCINGEST" || command == "LTC_INGEST") {
       auto state = parseToggleWord(1);
+      if (toggleWordIsBad(1)) return;
       if (!state) {
         setIntegrationAdapterEnabled("LTC", !project_.ltcIngestEnabled);
       } else {
@@ -4617,6 +4640,7 @@
     }
     if (command == "ARTNET" || command == "DMXARTNET" || command == "DMX_ARTNET" || command == "DMX") {
       auto state = parseToggleWord(1);
+      if (toggleWordIsBad(1)) return;
       if (!state) {
         setIntegrationAdapterEnabled("ARTNET", !project_.dmxArtNetEnabled);
       } else {
@@ -7998,6 +8022,7 @@
         return;
       }
       auto state = parseToggleWord(1);
+      if (toggleWordIsBad(1)) return;
       if (!state) {
         toggleTimeOverlayEnabled();
       } else {
@@ -8007,6 +8032,7 @@
     }
     if (command == "SFX") {
       auto state = parseToggleWord(1);
+      if (toggleWordIsBad(1)) return;
       if (!state) {
         toggleUiSounds();
       } else if (*state != project_.uiSoundsEnabled) {
@@ -8047,6 +8073,7 @@
     }
     if (command == "LOOP") {
       auto state = parseToggleWord(1);
+      if (toggleWordIsBad(1)) return;
       if (!state) {
         toggleSelectedLoop();
       } else {
@@ -8063,11 +8090,13 @@
         return;
       }
       auto state = parseToggleWord(1);
+      if (toggleWordIsBad(1)) return;
       setSelectedLockToScreen(state ? *state : !cue->lockToScreen);
       return;
     }
     if (command == "HOLD" || command == "HOLDLAST" || command == "PAUSEEND" || command == "PAUSEATEND") {
       auto state = parseToggleWord(1);
+      if (toggleWordIsBad(1)) return;
       if (!state) {
         toggleSelectedPauseOnLastFrame();
       } else {
@@ -8077,6 +8106,7 @@
     }
     if (command == "PAUSEBEGIN" || command == "PAUSEATBEGIN" || command == "PAUSESTART") {
       auto state = parseToggleWord(1);
+      if (toggleWordIsBad(1)) return;
       if (!state) {
         toggleSelectedPauseAtBeginning();
       } else {
@@ -8086,6 +8116,7 @@
     }
     if (command == "CUEAUDIO" || command == "AUDIOCUE" || command == "AUDIOENABLED") {
       auto state = parseToggleWord(1);
+      if (toggleWordIsBad(1)) return;
       if (!state) {
         toggleSelectedAudioEnabled();
       } else {
@@ -8095,6 +8126,7 @@
     }
     if (command == "NEXTTRANS" || command == "TRANSITIONTONEXT" || command == "CUEXNEXT") {
       auto state = parseToggleWord(1);
+      if (toggleWordIsBad(1)) return;
       if (!state) {
         toggleSelectedTransitionToNext();
       } else {
@@ -8150,6 +8182,7 @@
     }
     if (command == "AUTONEXT" || command == "AUTOADVANCE") {
       auto state = parseToggleWord(1);
+      if (toggleWordIsBad(1)) return;
       if (!state) {
         toggleAutoAdvance();
       } else {
@@ -8159,6 +8192,7 @@
     }
     if (command == "PLAYLISTLOOP") {
       auto state = parseToggleWord(1);
+      if (toggleWordIsBad(1)) return;
       if (!state) {
         togglePlaylistLoop();
       } else {
@@ -8201,6 +8235,7 @@
     }
     if (command == "PLAYLISTAUTOFADE" || command == "DECKAUTOFADE") {
       auto state = parseToggleWord(1);
+      if (toggleWordIsBad(1)) return;
       if (!state) {
         toggleFocusedDeckPlaylistAutoFade();
       } else {
@@ -8220,6 +8255,7 @@
     }
     if (command == "SHUFFLE") {
       auto state = parseToggleWord(1);
+      if (toggleWordIsBad(1)) return;
       if (!state) {
         toggleShuffle();
       } else {
@@ -12615,19 +12651,32 @@
       return;
     }
     if (command == "SPEED") {
+      // Every way it can not act says so (audit, 2026-12-12: "SPEED nonsense"
+      // and "SPEED 100" answered OK; 100 was clamped to 4 without a word).
       auto value = parseNumber(1);
-      if (value && *value > 0.0) {
-        if (Cue* cue = selectedCueMutable()) {
-          if (cue->kind == CueKind::Video || cue->kind == CueKind::Audio) {
-            cue->playbackSpeed = std::clamp(*value, 0.25, 4.0);
-            refreshFocusedLiveCueRuntimeIfSelected();
-            std::ostringstream ss;
-            ss << std::fixed << std::setprecision(2) << cue->playbackSpeed;
-            triggerToast("speed " + ss.str() + "x");
-            markProjectDirty();
-          }
-        }
+      if (!value) {
+        failRemoteCommand("SPEED: give a speed, 0.25 to 4 (1 = normal)");
+        return;
       }
+      if (*value < 0.25 || *value > 4.0) {
+        failRemoteCommand("SPEED: " + parts[1] + " is out of range -- 0.25 to 4");
+        return;
+      }
+      Cue* cue = selectedCueMutable();
+      if (!cue) {
+        failRemoteCommand("SPEED: no cue selected");
+        return;
+      }
+      if (cue->kind != CueKind::Video && cue->kind != CueKind::Audio) {
+        failRemoteCommand("SPEED: only video and audio cues have a speed");
+        return;
+      }
+      cue->playbackSpeed = *value;
+      refreshFocusedLiveCueRuntimeIfSelected();
+      std::ostringstream ss;
+      ss << std::fixed << std::setprecision(2) << cue->playbackSpeed;
+      triggerToast("speed " + ss.str() + "x");
+      markProjectDirty();
       return;
     }
     if (command == "AUDIOGAIN") {
@@ -12679,18 +12728,35 @@
       return;
     }
     if (command == "AUDIOPAN") {
-      // Stereo balance -1..+1 (0 = center).
+      // Stereo balance -1..+1 (0 = center). Not a number, out of range, or
+      // no cue with sound selected: said, not answered OK (audit 2026-12-12).
       auto value = parseNumber(1);
-      if (value && setSelectedAudioPan(*value)) {
-        triggerToast("pan set");
+      if (!value || *value < -1.0 || *value > 1.0) {
+        failRemoteCommand("AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre");
+        return;
       }
+      if (!setSelectedAudioPan(*value)) {
+        failRemoteCommand("AUDIOPAN: no selected cue has sound");
+        return;
+      }
+      triggerToast("pan set");
       return;
     }
     if (command == "AUDIOMONO") {
-      auto value = parseNumber(1);
-      if (value && setSelectedAudioMono(*value >= 0.5)) {
-        triggerToast(*value >= 0.5 ? "cue audio: mono" : "cue audio: stereo");
+      // ON/OFF, or a number as it always took (0.5 and up = mono).
+      auto mono = parseToggleWord(1);
+      if (!mono) {
+        if (auto number = parseNumber(1)) mono = *number >= 0.5;
       }
+      if (!mono) {
+        failRemoteCommand("AUDIOMONO: give ON or OFF");
+        return;
+      }
+      if (!setSelectedAudioMono(*mono)) {
+        failRemoteCommand("AUDIOMONO: no selected cue has sound");
+        return;
+      }
+      triggerToast(*mono ? "cue audio: mono" : "cue audio: stereo");
       return;
     }
     if (command == "AUDIOFX") {

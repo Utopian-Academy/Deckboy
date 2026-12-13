@@ -6379,3 +6379,8 @@ ITS OWN SIZE (no screen to follow)	СОБСТВЕН РАЗМЕР (няма ек�
 DISPLAY: no screen could not be set	DISPLAY: режимът без екран не може да се зададе
 {1}: no screen -- feeds only, at {2}	{1}: без екран -- само потоци, при {2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' не е ШИРИНА x ВИСОЧИНА, честота или АВТО
+AUDIOMONO: give ON or OFF	AUDIOMONO: задайте ON или OFF
+' is not ON, OFF or TOGGLE	' не е ON, OFF или TOGGLE
+AUDIOPAN: no selected cue has sound	AUDIOPAN: никой избран cue няма звук
+AUDIOMONO: no selected cue has sound	AUDIOMONO: никой избран cue няма звук
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: задайте пан от -1 (ляво) до 1 (дясно), 0 = център

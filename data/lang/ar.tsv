@@ -6395,3 +6395,8 @@ ITS OWN SIZE (no screen to follow)	حجمه الخاص (لا شاشة لاتبا
 DISPLAY: no screen could not be set	DISPLAY: تعذر تعيين وضع بلا شاشة
 {1}: no screen -- feeds only, at {2}	{1}: بلا شاشة -- تغذيات فقط، عند {2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' ليس العرضxالارتفاع أو معدلًا أو تلقائي
+AUDIOMONO: give ON or OFF	AUDIOMONO: أدخل ON أو OFF
+' is not ON, OFF or TOGGLE	' ليس ON أو OFF أو TOGGLE
+AUDIOPAN: no selected cue has sound	AUDIOPAN: لا يحتوي أي كيو محدد على صوت
+AUDIOMONO: no selected cue has sound	AUDIOMONO: لا يحتوي أي كيو محدد على صوت
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: أدخل توازن من -1 (يسار) إلى 1 (يمين)، 0 = الوسط

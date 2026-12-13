@@ -6301,3 +6301,8 @@ ITS OWN SIZE (no screen to follow)	EIGEN GROOTTE (geen scherm om te volgen)
 DISPLAY: no screen could not be set	DISPLAY: geen scherm kon niet worden ingesteld
 {1}: no screen -- feeds only, at {2}	{1}: geen scherm -- alleen feeds, op {2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' is geen BREEDTExHOOGTE, snelheid of AUTOMATISCH
+AUDIOMONO: give ON or OFF	AUDIOMONO: geef ON of OFF
+' is not ON, OFF or TOGGLE	' is geen ON, OFF of TOGGLE
+AUDIOPAN: no selected cue has sound	AUDIOPAN: geen geselecteerde cue heeft geluid
+AUDIOMONO: no selected cue has sound	AUDIOMONO: geen geselecteerde cue heeft geluid
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: geef een pan van -1 (links) tot 1 (rechts), 0 = midden

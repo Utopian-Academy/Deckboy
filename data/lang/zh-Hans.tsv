@@ -6378,3 +6378,8 @@ ITS OWN SIZE (no screen to follow)	自身尺寸（无屏幕可跟随）
 DISPLAY: no screen could not be set	DISPLAY：无法设置为无屏幕
 {1}: no screen -- feeds only, at {2}	{1}：无屏幕 -- 仅输出流，{2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' 不是宽度x高度、速率或自动
+AUDIOMONO: give ON or OFF	AUDIOMONO：请给出 ON 或 OFF
+' is not ON, OFF or TOGGLE	' 不是 ON、OFF 或 TOGGLE
+AUDIOPAN: no selected cue has sound	AUDIOPAN：选中的 cue 都没有声音
+AUDIOMONO: no selected cue has sound	AUDIOMONO：选中的 cue 都没有声音
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN：请给出 -1（左）到 1（右）的声像，0 = 中心

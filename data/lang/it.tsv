@@ -6334,3 +6334,8 @@ ITS OWN SIZE (no screen to follow)	DIMENSIONE PROPRIA (nessuno schermo da seguir
 DISPLAY: no screen could not be set	DISPLAY: impossibile impostare la modalità senza schermo
 {1}: no screen -- feeds only, at {2}	{1}: nessuno schermo -- solo feed, a {2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' non è LARGHEZZAxALTEZZA, una frequenza o AUTOMATICO
+AUDIOMONO: give ON or OFF	AUDIOMONO: indica ON o OFF
+' is not ON, OFF or TOGGLE	' non è ON, OFF o TOGGLE
+AUDIOPAN: no selected cue has sound	AUDIOPAN: nessun cue selezionato ha suono
+AUDIOMONO: no selected cue has sound	AUDIOMONO: nessun cue selezionato ha suono
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: indica un pan da -1 (sinistra) a 1 (destra), 0 = centro

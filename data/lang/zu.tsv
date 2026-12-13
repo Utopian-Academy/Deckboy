@@ -6369,3 +6369,8 @@ ITS OWN SIZE (no screen to follow)	UBUKHULU BAYO (asikho isikrini sokulandela)
 DISPLAY: no screen could not be set	DISPLAY: akukwazanga ukusetha ukungabi nesikrini
 {1}: no screen -- feeds only, at {2}	{1}: asikho isikrini -- okusakazwayo kuphela, ku-{2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' akusiyo UBUBANZIxUBUDE, izinga noma OKUZENZAKALELAYO
+AUDIOMONO: give ON or OFF	AUDIOMONO: nikeza ON noma OFF
+' is not ON, OFF or TOGGLE	' akuyona ON, OFF noma TOGGLE
+AUDIOPAN: no selected cue has sound	AUDIOPAN: ayikho i-cue ekhethiwe enomsindo
+AUDIOMONO: no selected cue has sound	AUDIOMONO: ayikho i-cue ekhethiwe enomsindo
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: nikeza i-pan kusuka ku -1 (kwesobunxele) kuya ku-1 (kwesokudla), 0 = maphakathi

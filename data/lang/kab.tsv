@@ -6315,3 +6315,8 @@ ITS OWN SIZE (no screen to follow)	TIDDI-IS (ulac agdil ara yeḍfer)
 DISPLAY: no screen could not be set	DISPLAY: ur yezmir ara ad yesbadu askar war agdil
 {1}: no screen -- feeds only, at {2}	{1}: ulac agdil -- tuffɣiwin n uẓeṭṭa kan, s {2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' mačči d TEHRIxTEƔZI, d aktum neɣ d AWURMAN
+AUDIOMONO: give ON or OFF	AUDIOMONO: efk ON neɣ OFF
+' is not ON, OFF or TOGGLE	' mačči d ON, OFF neɣ TOGGLE
+AUDIOPAN: no selected cue has sound	AUDIOPAN: ulac cue yettwafernen yesɛan imesli
+AUDIOMONO: no selected cue has sound	AUDIOMONO: ulac cue yettwafernen yesɛan imesli
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: efk tama seg -1 (azelmaḍ) ɣer 1 (ayeffus), 0 = alemmas

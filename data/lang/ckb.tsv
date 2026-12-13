@@ -6381,3 +6381,8 @@ ITS OWN SIZE (no screen to follow)	قەبارەی خۆی (هیچ شاشەیەک 
 DISPLAY: no screen could not be set	DISPLAY: بێ شاشە دیاری نەکرا
 {1}: no screen -- feeds only, at {2}	{1}: بێ شاشە -- تەنها فیدەکان، بە {2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' پانیxبەرزی، ڕێژە یان خۆکار نییە
+AUDIOMONO: give ON or OFF	AUDIOMONO: ON یان OFF بنووسە
+' is not ON, OFF or TOGGLE	' ON، OFF یان TOGGLE نییە
+AUDIOPAN: no selected cue has sound	AUDIOPAN: هیچ cue ی هەڵبژێردراو دەنگی نییە
+AUDIOMONO: no selected cue has sound	AUDIOMONO: هیچ cue ی هەڵبژێردراو دەنگی نییە
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: pan لە -1 (چەپ) بۆ 1 (ڕاست) بنووسە، 0 = ناوەڕاست

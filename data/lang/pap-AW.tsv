@@ -6342,3 +6342,8 @@ ITS OWN SIZE (no screen to follow)	SU MES TAMAÑO (no tin pantaya pa sigui)
 DISPLAY: no screen could not be set	DISPLAY: no por a pone sin pantaya
 {1}: no screen -- feeds only, at {2}	{1}: sin pantaya -- feeds so, na {2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' no ta ANCHURAxALTURA, un velocidad of AUTOMATICO
+AUDIOMONO: give ON or OFF	AUDIOMONO: duna ON of OFF
+' is not ON, OFF or TOGGLE	' no ta ON, OFF of TOGGLE
+AUDIOPAN: no selected cue has sound	AUDIOPAN: ningun cue selecciona tin zonido
+AUDIOMONO: no selected cue has sound	AUDIOMONO: ningun cue selecciona tin zonido
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: duna un pan di -1 (robes) pa 1 (drechi), 0 = sentro

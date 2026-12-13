@@ -6383,3 +6383,8 @@ ITS OWN SIZE (no screen to follow)	СВОЙ РАЗМЕР (нет экрана, �
 DISPLAY: no screen could not be set	DISPLAY: не удалось задать режим без экрана
 {1}: no screen -- feeds only, at {2}	{1}: без экрана -- только потоки, при {2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' — не ШИРИНА x ВЫСОТА, не частота и не АВТО
+AUDIOMONO: give ON or OFF	AUDIOMONO: укажите ON или OFF
+' is not ON, OFF or TOGGLE	' не является ON, OFF или TOGGLE
+AUDIOPAN: no selected cue has sound	AUDIOPAN: ни у одного выбранного cue нет звука
+AUDIOMONO: no selected cue has sound	AUDIOMONO: ни у одного выбранного cue нет звука
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: укажите панораму от -1 (слева) до 1 (справа), 0 = центр

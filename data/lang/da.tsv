@@ -6312,3 +6312,8 @@ ITS OWN SIZE (no screen to follow)	SIN EGEN STØRRELSE (ingen skærm at følge)
 DISPLAY: no screen could not be set	DISPLAY: ingen skærm kunne ikke indstilles
 {1}: no screen -- feeds only, at {2}	{1}: ingen skærm -- kun feeds, ved {2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' er ikke BREDDExHØJDE, en hastighed eller AUTOMATISK
+AUDIOMONO: give ON or OFF	AUDIOMONO: angiv ON eller OFF
+' is not ON, OFF or TOGGLE	' er ikke ON, OFF eller TOGGLE
+AUDIOPAN: no selected cue has sound	AUDIOPAN: ingen valgt cue har lyd
+AUDIOMONO: no selected cue has sound	AUDIOMONO: ingen valgt cue har lyd
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: angiv en pan fra -1 (venstre) til 1 (højre), 0 = midte

@@ -6375,3 +6375,8 @@ ITS OWN SIZE (no screen to follow)	OMA KOKO (ei seurattavaa näyttöä)
 DISPLAY: no screen could not be set	DISPLAY: ei näyttöä -tilaa ei voitu asettaa
 {1}: no screen -- feeds only, at {2}	{1}: ei näyttöä -- vain syötteet, taajuudella {2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' ei ole LEVEYSxKORKEUS, taajuus eikä AUTOM.
+AUDIOMONO: give ON or OFF	AUDIOMONO: anna ON tai OFF
+' is not ON, OFF or TOGGLE	' ei ole ON, OFF tai TOGGLE
+AUDIOPAN: no selected cue has sound	AUDIOPAN: yhdessäkään valitussa cuessa ei ole ääntä
+AUDIOMONO: no selected cue has sound	AUDIOMONO: yhdessäkään valitussa cuessa ei ole ääntä
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: anna panorointi -1:stä (vasen) 1:een (oikea), 0 = keski

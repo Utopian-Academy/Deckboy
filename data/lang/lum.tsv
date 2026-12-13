@@ -6398,3 +6398,8 @@ ITS OWN SIZE (no screen to follow)	TAMA SOVA (va vekadeka dop novtoki so)
 DISPLAY: no screen could not be set	DISPLAY: va pel seti vavekadeka
 {1}: no screen -- feeds only, at {2}	{1}: vavekadeka -- senkanaku, kae {2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' va esa RANATAMAxALKA, zara / KOROPATAKI
+AUDIOMONO: give ON or OFF	AUDIOMONO: seni ON o OFF
+' is not ON, OFF or TOGGLE	' va esa ON, OFF o TOGGLE
+AUDIOPAN: no selected cue has sound	AUDIOPAN: ala veka miro vasono
+AUDIOMONO: no selected cue has sound	AUDIOMONO: ala veka miro vasono
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: seni sonakaea mun -1 (dopa ran) go 1 (dopa nov), 0 = korakae

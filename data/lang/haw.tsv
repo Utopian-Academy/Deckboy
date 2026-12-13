@@ -6276,3 +6276,8 @@ ITS OWN SIZE (no screen to follow)	KONA NUI PONOʻĪ (ʻaʻohe papakaumaka e hah
 DISPLAY: no screen could not be set	DISPLAY: ʻaʻole hiki ke hoʻonoho i ke ʻano ʻaʻohe papakaumaka
 {1}: no screen -- feeds only, at {2}	{1}: ʻaʻohe papakaumaka -- nā hoʻolele wale nō, ma {2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' ʻaʻole ia he LAULĀxKIʻEKIʻE, he māmā, a i ʻole ʻAKOMI
+AUDIOMONO: give ON or OFF	AUDIOMONO: hāʻawi i ON a i ʻole OFF
+' is not ON, OFF or TOGGLE	' ʻaʻole he ON, OFF a i ʻole TOGGLE
+AUDIOPAN: no selected cue has sound	AUDIOPAN: ʻaʻohe leo o ke cue i koho ʻia
+AUDIOMONO: no selected cue has sound	AUDIOMONO: ʻaʻohe leo o ke cue i koho ʻia
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: hāʻawi i ka pan mai -1 (hema) a i 1 (ʻākau), 0 = waena

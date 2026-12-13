@@ -6397,3 +6397,8 @@ ITS OWN SIZE (no screen to follow)	اندازهٔ خودش (صفحه‌ای بر
 DISPLAY: no screen could not be set	DISPLAY: حالت بدون صفحه‌نمایش تنظیم نشد
 {1}: no screen -- feeds only, at {2}	{1}: بدون صفحه‌نمایش -- فقط فیدها، با {2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' نه عرضxارتفاع است، نه نرخ، نه خودکار
+AUDIOMONO: give ON or OFF	AUDIOMONO: ON یا OFF بدهید
+' is not ON, OFF or TOGGLE	' ON، OFF یا TOGGLE نیست
+AUDIOPAN: no selected cue has sound	AUDIOPAN: هیچ cue انتخاب‌شده‌ای صدا ندارد
+AUDIOMONO: no selected cue has sound	AUDIOMONO: هیچ cue انتخاب‌شده‌ای صدا ندارد
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: ترازی از -1 (چپ) تا 1 (راست) بدهید، 0 = وسط

@@ -6383,3 +6383,8 @@ ITS OWN SIZE (no screen to follow)	자체 크기 (따를 화면 없음)
 DISPLAY: no screen could not be set	DISPLAY: 화면 없음으로 설정할 수 없음
 {1}: no screen -- feeds only, at {2}	{1}: 화면 없음 -- 피드 전용, {2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	'은(는) 너비x높이, 레이트 또는 자동이 아닙니다
+AUDIOMONO: give ON or OFF	AUDIOMONO: ON 또는 OFF를 입력하세요
+' is not ON, OFF or TOGGLE	'은(는) ON, OFF 또는 TOGGLE이 아닙니다
+AUDIOPAN: no selected cue has sound	AUDIOPAN: 선택된 큐에 사운드 없음
+AUDIOMONO: no selected cue has sound	AUDIOMONO: 선택된 큐에 사운드 없음
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: 팬을 -1(왼쪽)부터 1(오른쪽)까지 입력, 0 = 중앙

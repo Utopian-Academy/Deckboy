@@ -6318,3 +6318,8 @@ ITS OWN SIZE (no screen to follow)	ⵜⵉⴷⴷⵉ ⵏⵏⵙ (ⵓⵔ ⵉⵍⵍ�
 DISPLAY: no screen could not be set	DISPLAY: ⵓⵔ ⵉⵣⵎⵉⵔ ⴰⴷ ⵉⵜⵜⵓⵙⴱⴷⴷ ⵡⴰⵔ ⴰⴳⴷⵉⵍ
 {1}: no screen -- feeds only, at {2}	{1}: ⵡⴰⵔ ⴰⴳⴷⵉⵍ -- ⴰⵥⵟⵟⴰ ⵖⴰⵙ, ⵙ {2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' ⵓⵔ ⵉⴳⵉ ⵜⵓⵔⵔⵓⵜxⵜⴰⵜⵜⵓⵢⵜ, ⴰⵙⵡⵉⵔ ⵏⵖ ⴰⵡⵓⵔⵎⴰⵏ
+AUDIOMONO: give ON or OFF	AUDIOMONO: ⴼⴽ ON ⵏⵖ OFF
+' is not ON, OFF or TOGGLE	' ⵓⵔ ⵉⴳⵉ ON, OFF ⵏⵖ TOGGLE
+AUDIOPAN: no selected cue has sound	AUDIOPAN: ⵡⴰⵍⵓ ⵏ cue ⵉⵜⵜⵓⵙⵜⴰⵢⵏ ⵉⵍⵍⴰⵏ ⴷ ⵉⵎⵙⵍⵉ
+AUDIOMONO: no selected cue has sound	AUDIOMONO: ⵡⴰⵍⵓ ⵏ cue ⵉⵜⵜⵓⵙⵜⴰⵢⵏ ⵉⵍⵍⴰⵏ ⴷ ⵉⵎⵙⵍⵉ
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: ⴼⴽ pan ⵣⵖ -1 (ⴰⵥⵍⵎⴰⴹ) ⵙ 1 (ⴰⴼⴰⵙⵙⵉ), 0 = ⴰⵍⵓⵎⵎⴰⵙ

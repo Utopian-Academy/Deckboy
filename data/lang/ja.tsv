@@ -6385,3 +6385,8 @@ ITS OWN SIZE (no screen to follow)	独自サイズ (連動する画面なし)
 DISPLAY: no screen could not be set	DISPLAY: 画面なしを設定できませんでした
 {1}: no screen -- feeds only, at {2}	{1}: 画面なし -- フィードのみ、{2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' は幅x高さ、レート、自動のいずれでもありません
+AUDIOMONO: give ON or OFF	AUDIOMONO: ON または OFF を指定
+' is not ON, OFF or TOGGLE	' は ON、OFF、TOGGLE のいずれでもありません
+AUDIOPAN: no selected cue has sound	AUDIOPAN: 選択中のキューにサウンドがありません
+AUDIOMONO: no selected cue has sound	AUDIOMONO: 選択中のキューにサウンドがありません
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: パンを -1（左）から 1（右）で指定、0 = 中央

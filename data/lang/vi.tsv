@@ -6361,3 +6361,8 @@ ITS OWN SIZE (no screen to follow)	CỠ RIÊNG (không có màn hình để theo
 DISPLAY: no screen could not be set	DISPLAY: không đặt được chế độ không màn hình
 {1}: no screen -- feeds only, at {2}	{1}: không màn hình -- chỉ luồng phát, ở {2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' không phải RỘNGxCAO, tốc độ hay TỰ ĐỘNG
+AUDIOMONO: give ON or OFF	AUDIOMONO: nhập ON hoặc OFF
+' is not ON, OFF or TOGGLE	' không phải ON, OFF hoặc TOGGLE
+AUDIOPAN: no selected cue has sound	AUDIOPAN: không có cue đang chọn nào có âm thanh
+AUDIOMONO: no selected cue has sound	AUDIOMONO: không có cue đang chọn nào có âm thanh
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: nhập pan từ -1 (trái) đến 1 (phải), 0 = giữa

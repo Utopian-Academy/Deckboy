@@ -6386,3 +6386,8 @@ ITS OWN SIZE (no screen to follow)	अपना ही आकार (अनु�
 DISPLAY: no screen could not be set	DISPLAY: बिना स्क्रीन मोड तय नहीं हो सका
 {1}: no screen -- feeds only, at {2}	{1}: कोई स्क्रीन नहीं -- केवल फ़ीड, {2} पर
 ' is not WIDTHxHEIGHT, a rate or AUTO	' चौड़ाईxऊँचाई, कोई दर या स्वचालित नहीं है
+AUDIOMONO: give ON or OFF	AUDIOMONO: ON या OFF दें
+' is not ON, OFF or TOGGLE	' ON, OFF या TOGGLE नहीं है
+AUDIOPAN: no selected cue has sound	AUDIOPAN: चुने गए किसी cue में ध्वनि नहीं है
+AUDIOMONO: no selected cue has sound	AUDIOMONO: चुने गए किसी cue में ध्वनि नहीं है
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: -1 (बायाँ) से 1 (दायाँ) तक पैन दें, 0 = बीच

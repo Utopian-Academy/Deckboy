@@ -6373,3 +6373,8 @@ ITS OWN SIZE (no screen to follow)	KENDİ BOYUTU (izlenecek ekran yok)
 DISPLAY: no screen could not be set	DISPLAY: ekran yok modu ayarlanamadı
 {1}: no screen -- feeds only, at {2}	{1}: ekran yok -- yalnız akışlar, {2}
 ' is not WIDTHxHEIGHT, a rate or AUTO	' GENİŞLİKxYÜKSEKLİK, oran veya OTOMATİK değil
+AUDIOMONO: give ON or OFF	AUDIOMONO: ON veya OFF girin
+' is not ON, OFF or TOGGLE	' ON, OFF veya TOGGLE değil
+AUDIOPAN: no selected cue has sound	AUDIOPAN: seçili hiçbir cue'da ses yok
+AUDIOMONO: no selected cue has sound	AUDIOMONO: seçili hiçbir cue'da ses yok
+AUDIOPAN: give a pan from -1 (left) to 1 (right), 0 = centre	AUDIOPAN: -1 (sol) ile 1 (sağ) arasında bir pan girin, 0 = orta
