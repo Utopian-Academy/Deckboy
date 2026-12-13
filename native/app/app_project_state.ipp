@@ -2725,7 +2725,44 @@
     project_.keyProfiles = std::move(keyProfiles);
     keepLiveStateAcrossRestore(live);
     syncRuntimesAfterSnapshotRestore();
+    restartLiveDecodesChangedByRestore(live);
     markProjectDirty();
+  }
+
+  // WHAT THE DECODE HOLDS COMES BACK TOO. The snapshot sync gives every
+  // engine the restored cue's plain fields, but the track, the track mode,
+  // the sound switch, speed, direction, the file and whether the frame comes
+  // as CPU pixels are fixed when the decode opens: an UNDO of AUDIOTRACK 2
+  // showed track 1 while track 2 went on playing (audit 2026-12-12, F3).
+  // Each cue on air -- the playlist's own engine or a lane -- whose
+  // decode-held fields differ from just before the undo restarts where it is
+  // (or, for the look alone, adopts it without a restart where it can).
+  void restartLiveDecodesChangedByRestore(const Project& before) {
+    for (int d = 0; d < static_cast<int>(project_.decks.size()); ++d) {
+      const Deck& deck = project_.decks[static_cast<std::size_t>(d)];
+      for (int i = 0; i < static_cast<int>(deck.cues.size()); ++i) {
+        const Cue& cue = deck.cues[static_cast<std::size_t>(i)];
+        const Cue* was = nullptr;
+        for (const Deck& oldDeck : before.decks) {
+          for (const Cue& old : oldDeck.cues) {
+            if (old.id == cue.id) { was = &old; break; }
+          }
+          if (was) break;
+        }
+        if (!was) continue;
+        const bool restart = was->audioTrack != cue.audioTrack ||
+                             was->audioChannelMode != cue.audioChannelMode ||
+                             was->audioEnabled != cue.audioEnabled ||
+                             std::abs(was->playbackSpeed - cue.playbackSpeed) > 1e-9 ||
+                             was->playDirection != cue.playDirection ||
+                             was->path != cue.path;
+        const bool look = cueNeedsCpuPixelPath(*was) != cueNeedsCpuPixelPath(cue);
+        if (!restart && !look) continue;
+        forEachEngineOnCue(d, i, [&cue, restart](MediaEngine& engine) {
+          if (restart || !engine.adoptLookWithoutRestart(cue)) engine.refreshActiveCueRuntime(&cue);
+        });
+      }
+    }
   }
 
   void undo() {

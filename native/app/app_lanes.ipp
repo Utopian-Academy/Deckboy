@@ -65,6 +65,27 @@
   }
 
   // The output whose lane plays this cue now, or -1.
+  // EVERY ENGINE PLAYING THIS CUE NOW: the playlist's own, when it is the
+  // cue on air, and each lane -- an output of its own (CUEOUTPUT), a group
+  // layer. An edit reaches all of them. Before (audit 2026-12-12, F2) edits
+  // reached the playlist's own engine only: a cue on an output of its own,
+  // or in a group, kept its old out point, track or look until taken again.
+  template <class Fn>
+  void forEachEngineOnCue(int deckIndex, int cueIndex, Fn&& fn) {
+    if (deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size()) || cueIndex < 0) return;
+    const Deck& deck = project_.decks[static_cast<std::size_t>(deckIndex)];
+    if (cueIndex >= static_cast<int>(deck.cues.size())) return;
+    if (deck.activeIndex == cueIndex) {
+      if (MediaEngine* engine = mediaEngineForDeck(deckIndex)) fn(*engine);
+    }
+    if (deckIndex >= static_cast<int>(deckRuntimes_.size())) return;
+    for (auto& entry : deckRuntimes_[static_cast<std::size_t>(deckIndex)].lanes) {
+      DeckRuntime::Lane& lane = entry.second;
+      if (!lane.rt || !lane.rt->mediaEngine || lane.leaving) continue;
+      if (laneCueIndexNow(deck, lane) == cueIndex) fn(*lane.rt->mediaEngine);
+    }
+  }
+
   int laneOutputPlaying(int deckIndex, int cueIndex) const {
     if (deckIndex < 0 || deckIndex >= static_cast<int>(deckRuntimes_.size()) ||
         deckIndex >= static_cast<int>(project_.decks.size())) return -1;

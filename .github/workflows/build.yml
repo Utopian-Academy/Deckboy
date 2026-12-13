@@ -652,6 +652,12 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_modal_order.py --exe ./build/Deckboy
 
+      # The live-change sweep: settings changed on a cue ALREADY playing, on
+      # its playlist's output and on an output of its own, measured.
+      - name: Live edits
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_live_edits.py --exe ./build/Deckboy
+
       # A cue's AUDIO switch acts on the cue that is playing, from where it is.
       - name: Cue audio switch on air
         if: matrix.features == 'all'
@@ -2025,6 +2031,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "a runtime prompt was not seen on top" }
           python tools/check_modal_order.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "the Dashboard over Settings did not take its click" }
+          python tools/check_live_edits.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "a setting changed on a playing cue did not act" }
           python tools/check_cue_audio_live.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "the cue audio switch on air failed" }
           python tools/check_audio_monitor.py build\Release\Deckboy.exe

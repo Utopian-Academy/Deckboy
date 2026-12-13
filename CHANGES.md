@@ -5,6 +5,9 @@
 ### Desk
 - Fixed: an **NDI source cue** (receiving NDI) now finds the NDI runtime where NDI Tools installs it, as sending did from 0.99.434. All three NDI parts (sending, tally and discovery, receiving) now search one shared list of places.
 - Fixed: **importing a folder**, or a watch folder, now brings in MIDI files and presentations (PowerPoint, Keynote). Imported on their own they always worked; inside a folder they were skipped without a word.
+- Fixed: **changes reach a cue that is on an output of its own, or in a group.** A cue playing on its own output (CUEOUTPUT) or as a group's layer kept its old out point, audio track, speed, sound switch and look until it was taken again. Every engine playing the cue now gets the change.
+- Fixed: **moving the out point of a looping clip while it plays** now takes effect at once. The clip went on to the old out point, and moving it back could leave the picture black.
+- Fixed: **UNDO of an audio-track change** now plays the track it shows. The track came back on the cue but the old one went on sounding until the cue was taken again. The same goes for an undo of the sound switch, speed, direction or file.
 - Fixed: the **Dashboard**, opened over Settings (from Companion or another controller), now takes its own clicks. It was drawn on top while Settings took the clicks.
 - Fixed: **remote commands say when they cannot act.** `LOOP`, `SHUFFLE` and the other on/off commands (23 in all) flipped the setting when given a word they did not know, such as `LOOP nonsense`, and answered OK; now they refuse it and say why. `SPEED` refuses a value outside 0.25-4 instead of quietly clamping it, and says when no video or audio cue is selected. `AUDIOPAN` refuses a value outside -1 to 1, and `AUDIOPAN` and `AUDIOMONO` say when the selected cue has no sound.
 

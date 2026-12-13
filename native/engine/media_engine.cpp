@@ -888,7 +888,14 @@ void MediaEngine::applyActiveCueTrimEdit(const Cue& cue) {
     return;
   }
 
-  if (inMoved) {
+  // A SEAMLESS LOOP PLANNED ITS PASS when the decode opened
+  // (loopPassSeconds_/loopPassFrames_, from the out point then), and queued
+  // frames up to it: a new out point changed the length on screen while the
+  // decoder went on to the old one -- content past the new out kept playing
+  // (audit 2026-12-12, F1; the ffmpeg path was fine). Re-planned the way an
+  // in-point move is: the decode restarts where it is, the picture held.
+  const bool seamlessPassPlanned = loopAtPassEnd_.load() && decodersRunning_ && loopPassSeconds_ > 0.0;
+  if (inMoved || (outMoved && seamlessPassPlanned)) {
     refreshActiveCueRuntime(&cue);
     return;
   }

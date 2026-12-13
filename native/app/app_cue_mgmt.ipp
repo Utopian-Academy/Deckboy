@@ -185,16 +185,8 @@
     Deck& deck = project_.decks[static_cast<std::size_t>(d)];
     for (const int index : changed) {
       if (index < 0 || index >= static_cast<int>(deck.cues.size())) continue;
-      Cue& cue = deck.cues[static_cast<std::size_t>(index)];
-      if (index == deck.activeIndex) {
-        if (MediaEngine* engine = mediaEngineForDeck(d)) engine->refreshActiveCueRuntime(&cue);
-      }
-      const int lane = laneOutputPlaying(d, index);
-      if (lane >= 0) {
-        if (DeckRuntime* rt = runtimeForDeck(laneIndexFor(d, lane)); rt && rt->mediaEngine) {
-          rt->mediaEngine->refreshActiveCueRuntime(&cue);
-        }
-      }
+      const Cue* cue = &deck.cues[static_cast<std::size_t>(index)];
+      forEachEngineOnCue(d, index, [cue](MediaEngine& engine) { engine.refreshActiveCueRuntime(cue); });
     }
   }
 
@@ -225,10 +217,15 @@
     cue->audioChannels = (*streams)[track].channels;
     cue->audioChannelMode = mode;
     markProjectDirty();
-    const Deck& deck = focusedDeck();
-    if (deck.activeIndex >= 0 && deck.activeIndex < static_cast<int>(deck.cues.size()) &&
-        deck.cues[deck.activeIndex].id == cue->id) {
-      if (MediaEngine* engine = focusedMediaEngine()) engine->refreshActiveCueRuntime(cue);
+    // On air anywhere -- the playlist's own engine or a lane -- the new
+    // track plays from where it is.
+    {
+      const int d = project_.focusedDeckIndex;
+      const Deck& deck = focusedDeck();
+      for (int i = 0; i < static_cast<int>(deck.cues.size()); ++i) {
+        if (deck.cues[static_cast<std::size_t>(i)].id != cue->id) continue;
+        forEachEngineOnCue(d, i, [cue](MediaEngine& engine) { engine.refreshActiveCueRuntime(cue); });
+      }
     }
     triggerToast(selectedAudioTrackLabel(*cue));
     playUiSound(UiSoundEffect::Toggle);
@@ -8775,11 +8772,15 @@
     if (deck.activeIndex < 0 || deck.activeIndex >= static_cast<int>(deck.cues.size())) {
       return;
     }
-    if (!cueIndexSelected(deck, deck.activeIndex)) {
-      return;
-    }
-    if (MediaEngine* engine = focusedMediaEngine()) {
-      engine->refreshActiveCueRuntime(&deck.cues[deck.activeIndex]);
+    (void)deck;
+    // Every selected cue that is playing, wherever: the playlist's own
+    // engine and its lanes (forEachEngineOnCue).
+    const int d = project_.focusedDeckIndex;
+    const Deck& focused = project_.decks[static_cast<std::size_t>(d)];
+    for (int i = 0; i < static_cast<int>(focused.cues.size()); ++i) {
+      if (!cueIndexSelected(focused, i)) continue;
+      const Cue* cue = &focused.cues[static_cast<std::size_t>(i)];
+      forEachEngineOnCue(d, i, [cue](MediaEngine& engine) { engine.refreshActiveCueRuntime(cue); });
     }
   }
 
@@ -8795,14 +8796,15 @@
     if (deck.activeIndex < 0 || deck.activeIndex >= static_cast<int>(deck.cues.size())) {
       return;
     }
-    if (!cueIndexSelected(deck, deck.activeIndex)) {
-      return;
-    }
-    if (MediaEngine* engine = focusedMediaEngine()) {
-      const Cue& cue = deck.cues[deck.activeIndex];
-      if (!engine->adoptLookWithoutRestart(cue)) {
-        engine->refreshActiveCueRuntime(&cue);
-      }
+    (void)deck;
+    const int d = project_.focusedDeckIndex;
+    const Deck& focused = project_.decks[static_cast<std::size_t>(d)];
+    for (int i = 0; i < static_cast<int>(focused.cues.size()); ++i) {
+      if (!cueIndexSelected(focused, i)) continue;
+      const Cue& cue = focused.cues[static_cast<std::size_t>(i)];
+      forEachEngineOnCue(d, i, [&cue](MediaEngine& engine) {
+        if (!engine.adoptLookWithoutRestart(cue)) engine.refreshActiveCueRuntime(&cue);
+      });
     }
   }
 
@@ -8825,6 +8827,22 @@
         // moving a point (inspector, keyboard, timeline, remote) reaches the
         // engine, instead of the three that happened to remember to ask.
         engine->applyActiveCueTrimEdit(deck.cues[deck.activeIndex]);
+      }
+    }
+    // AND EVERY LANE: a cue on an output of its own, a group layer. They
+    // run their own engines, and were never synced here (audit 2026-12-12,
+    // F2: an OUT edit on a cue on its own output did nothing until re-taken).
+    for (int deckIndex = 0; deckIndex < static_cast<int>(project_.decks.size()) &&
+                            deckIndex < static_cast<int>(deckRuntimes_.size()); ++deckIndex) {
+      const Deck& deck = project_.decks[static_cast<std::size_t>(deckIndex)];
+      for (auto& entry : deckRuntimes_[static_cast<std::size_t>(deckIndex)].lanes) {
+        DeckRuntime::Lane& lane = entry.second;
+        if (!lane.rt || !lane.rt->mediaEngine || lane.leaving) continue;
+        const int ci = laneCueIndexNow(deck, lane);
+        if (ci < 0) continue;
+        const Cue& cue = deck.cues[static_cast<std::size_t>(ci)];
+        lane.rt->mediaEngine->syncActiveCueSnapshot(cue);
+        lane.rt->mediaEngine->applyActiveCueTrimEdit(cue);
       }
     }
   }
