@@ -403,19 +403,21 @@ class HostParamChanges : public Vst::IParameterChanges {
     count_ = 0;
   }
   // Coalesce by id: the last value written in a block is the one that block
-  // gets, which is what riding a knob means.
-  void push(Vst::ParamID id, double value) {
+  // gets, which is what riding a knob means. False when the block is full
+  // (a seventeenth different control): the caller keeps it for the next.
+  bool push(Vst::ParamID id, double value) {
     for (int32 i = 0; i < count_; ++i) {
       if (queues_[i].id() == id) {
         queues_[i].set(id, value);
-        return;
+        return true;
       }
     }
     if (count_ >= kMaxQueues) {
-      return;
+      return false;
     }
     queues_[count_].set(id, value);
     ++count_;
+    return true;
   }
   bool empty() const { return count_ == 0; }
 
@@ -846,9 +848,15 @@ class Vst3Instance final : public AudioPluginInstance {
     if (written - ringRead_ > kRingSize) {
       ringRead_ = written - kRingSize;
     }
+    // A FULL BLOCK WAITS, IT DOES NOT DROP. A block carries changes for at
+    // most kMaxQueues different controls; the rest stay in the ring for the
+    // next block. They used to be dropped: 20 controls set at once lost the
+    // last four (MEASURED 2026-12-13, an Output -12 dB that never landed).
     for (; ringRead_ != written; ++ringRead_) {
       const PendingParam& p = ring_[ringRead_ % kRingSize];
-      changes_.push(static_cast<Vst::ParamID>(p.id), p.value);
+      if (!changes_.push(static_cast<Vst::ParamID>(p.id), p.value)) {
+        break;
+      }
     }
 
     // Every note the main thread played since the last block. Pinned to the
