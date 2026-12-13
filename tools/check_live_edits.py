@@ -10,11 +10,10 @@ operator does all show long.
 
 Each case below checks the state first (so nothing passes because it was
 already that way), is applied to a cue that is playing, measured, then put
-back the way an operator would and measured again. UNDO is tested on
-AUDIOTRACK, which makes an undo step (the inspector's own function; the
-audit's F3). Most remote edits make none -- OUT, SCALE, CROP, FX ADD,
-AUDIOGAIN, CUEAUDIO, SPEED (2026-12-13, F11: open) -- so an UNDO after one
-reaches back to the step before it:
+UNDONE and measured again: every remote show edit makes an undo step
+(James 2026-12-13, audit F11; before, most made none and UNDO reached back
+to the step before), a fader run of one command is ONE step, and a TAKE is
+not an edit:
 
   picture, on the playlist's own output AND on an output of its own (a lane,
   CUEOUTPUT 2), read by OUTPROBE on the output:
@@ -144,34 +143,34 @@ def main():
             cmd("OUT 2")
             ok, got = wait_for(output, 0.5, 0.5, "red", 4.0)
             check(ok, "%s: OUT 2 while playing -> red (the new range)" % where, got)
-            cmd("OUT 20")
+            cmd("UNDO")
             ok, got = wait_for(output, 0.5, 0.5, "blue", 6.0)
-            check(ok, "%s: OUT 20 again -> blue (the range back)" % where, got)
+            check(ok, "%s: UNDO -> blue (the range back)" % where, got)
 
             ok, got = wait_for(output, 0.06, 0.06, "blue", 1.0)
             check(ok, "%s: before SCALE, its corner shows the clip" % where, got)
             cmd("SCALE 0.5")
             ok, got = wait_for(output, 0.06, 0.06, "black", 3.0)
             check(ok, "%s: SCALE 0.5 while playing -> its corner black" % where, got)
-            cmd("SCALE 1")
+            cmd("UNDO")
             ok, got = wait_for(output, 0.06, 0.06, "blue", 3.0)
-            check(ok, "%s: SCALE 1 -> the corner shows it again" % where, got)
+            check(ok, "%s: UNDO -> the corner shows it again" % where, got)
 
             ok, got = wait_for(output, 0.15, 0.5, "blue", 1.0)
             check(ok, "%s: before CROP, its left side shows the clip" % where, got)
             cmd("CROPLEFT 50")
             ok, got = wait_for(output, 0.15, 0.5, "black", 3.0)
             check(ok, "%s: CROPLEFT 50 while playing -> left side black" % where, got)
-            cmd("CROPLEFT 0")
+            cmd("UNDO")
             ok, got = wait_for(output, 0.15, 0.5, "blue", 3.0)
-            check(ok, "%s: CROPLEFT 0 -> the left side back" % where, got)
+            check(ok, "%s: UNDO -> the left side back" % where, got)
 
             cmd("FX ADD invert")
             ok, got = wait_for(output, 0.5, 0.5, "yellow", 3.0)
             check(ok, "%s: FX ADD invert while playing -> yellow" % where, got)
-            cmd("FX CLEAR")
+            cmd("UNDO")
             ok, got = wait_for(output, 0.5, 0.5, "blue", 3.0)
-            check(ok, "%s: FX CLEAR -> blue again" % where, got)
+            check(ok, "%s: UNDO -> blue again" % where, got)
 
         # ── sound, on the playlist's own engine
         print("sound (the playlist's own engine):")
@@ -184,16 +183,19 @@ def main():
         cmd("CUEAUDIO OFF")
         level = sound()
         check(base > -40 and level < -90, "CUEAUDIO OFF while playing -> silent", "M=%.1f" % level)
-        cmd("CUEAUDIO ON")
+        cmd("UNDO")
         level = sound()
-        check(abs(level - base) < 3, "CUEAUDIO ON -> it sounds again", "M=%.1f" % level)
+        check(abs(level - base) < 3, "UNDO -> it sounds again", "M=%.1f" % level)
 
-        cmd("AUDIOGAIN -20")
+        # A fader on a controller: four values in quick succession, ONE undo.
+        for gain in ("-5", "-10", "-15", "-20"):
+            cmd("AUDIOGAIN " + gain)
+            time.sleep(0.15)
         level = sound()
-        check(base - level > 15, "AUDIOGAIN -20 while playing -> about 20 dB down", "M=%.1f" % level)
-        cmd("AUDIOGAIN 0")
+        check(base - level > 15, "AUDIOGAIN to -20 (a fader run) while playing -> about 20 dB down", "M=%.1f" % level)
+        cmd("UNDO")
         level = sound()
-        check(abs(level - base) < 3, "AUDIOGAIN 0 -> its level back", "M=%.1f" % level)
+        check(abs(level - base) < 3, "one UNDO -> the level before the whole run", "M=%.1f" % level)
 
         # AUDIOTRACK makes an undo step (the inspector's own function), so
         # UNDO is tested here: the audit's F3.
@@ -219,12 +221,25 @@ def main():
         fast = position() - p0
         check(fast > normal * 1.6, "SPEED 2 while playing -> twice as fast",
               "%.1f s in 2 s (was %.1f)" % (fast, normal))
-        cmd("SPEED 1")
+        cmd("UNDO")
+        cmd("TAKE")   # from near the start again
         time.sleep(0.5)
         p0 = position()
         time.sleep(2.0)
         again = position() - p0
-        check(normal * 0.7 < again < normal * 1.3, "SPEED 1 -> normal speed", "%.1f s in 2 s" % again)
+        check(normal * 0.7 < again < normal * 1.3, "UNDO -> normal speed", "%.1f s in 2 s" % again)
+        # A take is not an edit: UNDO after one takes back the edit before it
+        # (AUDIOGAIN -6 here), and the cue stays taken and playing.
+        cmd("AUDIOGAIN -6")
+        time.sleep(1.6)
+        dipped = sound()
+        cmd("TAKE")
+        reply = cmd("UNDO")
+        level = sound()
+        playing = "status=Playing" in db.send("STATUS")
+        check(base - dipped > 3.5 and abs(level - base) < 3 and playing,
+              "UNDO after a TAKE undoes the edit before it; the take stays",
+              "M=%.1f -> %.1f, %s" % (dipped, level, "playing" if playing else "NOT playing"))
         print("  (not measured: a lane's SOUND -- the sound scopes listen to the playlist's own engine)")
     print("\nlive edits: %s" % ("all cases pass" if not failures else "%d FAILED" % failures))
     return 1 if failures else 0

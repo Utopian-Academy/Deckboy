@@ -7950,6 +7950,33 @@ bool looksLikeHttpRequestLine(const std::string& line) {
     }
   }
 
+  // The verb of a remote command that EDITS THE SHOW (so it gets an undo
+  // step), or "" for one that does not: transport, selection, views, snaps,
+  // queries, arming outputs, the live mix levels, UNDO/REDO themselves.
+  std::string remoteVerbEditsShow(const std::string& text) const {
+    const auto words = splitWhitespace(text);
+    if (words.empty()) return {};
+    const std::string verb = toUpper(words[0]);
+    const std::string second = words.size() > 1 ? toUpper(words[1]) : std::string();
+    static const std::unordered_set<std::string> kNotEdits {
+      "UNDO", "REDO", "TAKE", "GO", "GOTO", "NEXT", "PREV", "PREVIOUS", "BACK", "PLAY", "PAUSE",
+      "RESUME", "STOP", "SEEK", "JUMP", "SCRUB", "SELECT", "FOCUS", "DECK", "PANIC", "BLACKOUT",
+      "BLACK", "MASTERVOL", "MASTERVOLUME", "DIMMER", "VOLUME", "STATUS", "STATE", "INFO", "HELP",
+      "PING", "VERSION", "OUTPROBE", "OUTSNAP", "UISNAP", "SNAP", "SCOPES", "VIEW", "DASH", "KEY",
+      "CLICK", "MOUSE", "WHEEL", "SCROLL", "RECORD", "REC", "AVSYNC", "TALLY", "AUTH", "FOLLOW",
+      "TIME", "SYNC", "TESTAUDIOSTALL", "INPUTMONITOR", "LESSON", "TOUR", "SAVE", "OPEN", "NEW",
+      "PROPLAYER", "AUDITION", "PRELOAD", "SHUFFLE", "MONITOR", "UIASSETS", "DEVICES", "COMPANIONPASS",
+      "TRUST", "FIND", "SFX", "LOCATE", "IDENTIFY"};
+    if (kNotEdits.count(verb)) return {};
+    if (verb == "OUTPUT" && (second == "ON" || second == "OFF" || second == "SELECT" || second == "TOGGLE" ||
+                             second.empty())) {
+      return {};
+    }
+    // A bare question ("AUDIOGAIN", "FX") edits nothing either; the serial
+    // check catches it anyway, this only saves the copy.
+    return verb;
+  }
+
   void processRemoteCommands() {
     const Uint64 started = SDL_GetTicks();
     for (int processed = 0; processed < 32 && SDL_GetTicks() - started < 2; ++processed) {
@@ -7987,7 +8014,36 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       remoteReplyGeneration_ = command.replyGeneration;
       const bool refusedBeforeRunning = !remoteCommandError_.empty();
       const Uint64 commandT0 = SDL_GetTicksNS();
+      // A REMOTE EDIT IS UNDOABLE, as the same edit in the inspector is.
+      // Most remote setters made no undo step (OUT, SCALE, CROP, FX ADD,
+      // AUDIOGAIN, CUEAUDIO, SPEED...), so UNDO from Companion undid whatever
+      // came before -- in the live-edit sweep, the import itself (audit F11).
+      const std::string undoVerb = remoteVerbEditsShow(command.text);
+      if (!undoVerb.empty() && remoteUndoBaseSerial_ != projectEditSerial_) {
+        remoteUndoBase_ = project_;
+        remoteUndoBaseFile_ = currentProjectFile_;
+        remoteUndoBaseSerial_ = projectEditSerial_;
+      }
+      const std::uint64_t serialBefore = projectEditSerial_;
+      const std::size_t undoDepthBefore = undoStack_.size();
       if (remoteCommandError_.empty()) handleRemoteCommand(command.text);
+      if (!undoVerb.empty() && remoteCommandError_.empty() && projectEditSerial_ != serialBefore &&
+          undoStack_.size() == undoDepthBefore && remoteUndoBaseSerial_ == serialBefore) {
+        // A fader on a controller sends a run of the same command: one step
+        // for the run, as one drag of an inspector row is.
+        const Uint64 nowMs = SDL_GetTicks();
+        const bool sameRun = undoVerb == lastRemoteUndoVerb_ && nowMs - lastRemoteUndoMs_ < 1500 &&
+                             undoStack_.size() == lastRemoteUndoDepth_ && !undoStack_.empty();
+        if (!sameRun) {
+          undoStack_.push_back(UndoStep {std::move(remoteUndoBase_), remoteUndoBaseFile_, false, serialBefore});
+          if (static_cast<int>(undoStack_.size()) > kMaxUndoLevels) undoStack_.erase(undoStack_.begin());
+          redoStack_.clear();
+        }
+        lastRemoteUndoVerb_ = undoVerb;
+        lastRemoteUndoMs_ = nowMs;
+        lastRemoteUndoDepth_ = undoStack_.size();
+        remoteUndoBaseSerial_ = ~std::uint64_t {0};   // copy again before the next one
+      }
       // HALF A SECOND IS A STALL, said always (not only under the profile):
       // a controller waits on the reply, and CI showed a TAKE with none in
       // 10 s on a runner with no sound device and nothing to say why.

@@ -9973,6 +9973,16 @@ class App {
   std::vector<UndoStep> undoStack_;
   std::vector<UndoStep> redoStack_;
   static constexpr int kMaxUndoLevels = 40;
+  // REMOTE EDITS ARE UNDOABLE (James 2026-12-13, audit F11): the show as it
+  // was before a remote command that edits it, pushed as that command's undo
+  // step when it made none of its own. Copied only when the show changed
+  // since the last copy, so polling (STATUS) copies nothing.
+  Project remoteUndoBase_;
+  fs::path remoteUndoBaseFile_;
+  std::uint64_t remoteUndoBaseSerial_ = ~std::uint64_t {0};
+  std::string lastRemoteUndoVerb_;
+  Uint64 lastRemoteUndoMs_ = 0;
+  std::size_t lastRemoteUndoDepth_ = 0;
 
   // Warp presets (named corner configurations)
   struct WarpPreset {
