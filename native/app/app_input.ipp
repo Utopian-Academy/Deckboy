@@ -226,24 +226,11 @@
       shortcutsOverlayOpen_ = false;
       return;
     }
-    // THE SETTINGS MODAL TAKES EVERY CLICK, and is tested above everything
-    // that lives under it. It sat below the live-browser click-forward, the
-    // splitters and the shuffle button, so a click on a setting over the
-    // monitor clicked the on-air web page instead.
-    if (settingsOpen_) {
-      // A patch crosspoint is pressed, not clicked: drag sets it, a press that
-      // never moves cycles it on release (beginPatchScrub / endPatchScrub).
-      if (beginPatchScrub(x, y)) {
-        return;
-      }
-      if (beginMotionZoneDrag(x, y)) {
-        return;
-      }
-      handleSettingsClick(x, y);
-      return;
-    }
-
-    // THE DASHBOARD IS MODAL. Tested before anything underneath it, and a
+    // THE DASHBOARD IS MODAL, and it is DRAWN OVER SETTINGS (renderDashboardOverlay
+    // comes after renderSettingsModal), so it is tested BEFORE Settings: last
+    // drawn, first asked. Tested after, a Dashboard opened over Settings (DASH
+    // from a controller) showed on top while Settings took its clicks (audit
+    // 2026-12-12, F6). Tested before anything underneath it, and a
     // click anywhere inside its panel is consumed either way -- a modal that
     // lets clicks through to the controls it covers fires the wrong thing.
     if (dashboardOverlayOpen_) {
@@ -270,6 +257,24 @@
       dashboardOverlayOpen_ = false;
       return;
     }
+
+    // THE SETTINGS MODAL TAKES EVERY CLICK, and is tested above everything
+    // that lives under it. It sat below the live-browser click-forward, the
+    // splitters and the shuffle button, so a click on a setting over the
+    // monitor clicked the on-air web page instead.
+    if (settingsOpen_) {
+      // A patch crosspoint is pressed, not clicked: drag sets it, a press that
+      // never moves cycles it on release (beginPatchScrub / endPatchScrub).
+      if (beginPatchScrub(x, y)) {
+        return;
+      }
+      if (beginMotionZoneDrag(x, y)) {
+        return;
+      }
+      handleSettingsClick(x, y);
+      return;
+    }
+
 
     // A DESK LAYOUT OWNS ITS CONTENT AREA. The two blocks gated on this test
     // rects only the Classic desk draws (the playlists and their rows, the

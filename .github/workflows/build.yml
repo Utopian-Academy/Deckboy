@@ -647,6 +647,11 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_runtime_prompts.py --exe ./build/Deckboy
 
+      # What is drawn on top takes the click: the Dashboard over Settings.
+      - name: Modal order
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_modal_order.py --exe ./build/Deckboy
+
       # A cue's AUDIO switch acts on the cue that is playing, from where it is.
       - name: Cue audio switch on air
         if: matrix.features == 'all'
@@ -2018,6 +2023,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "the output with no screen failed" }
           python tools/check_runtime_prompts.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "a runtime prompt was not seen on top" }
+          python tools/check_modal_order.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "the Dashboard over Settings did not take its click" }
           python tools/check_cue_audio_live.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "the cue audio switch on air failed" }
           python tools/check_audio_monitor.py build\Release\Deckboy.exe

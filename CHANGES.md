@@ -5,6 +5,7 @@
 ### Desk
 - Fixed: an **NDI source cue** (receiving NDI) now finds the NDI runtime where NDI Tools installs it, as sending did from 0.99.434. All three NDI parts (sending, tally and discovery, receiving) now search one shared list of places.
 - Fixed: **importing a folder**, or a watch folder, now brings in MIDI files and presentations (PowerPoint, Keynote). Imported on their own they always worked; inside a folder they were skipped without a word.
+- Fixed: the **Dashboard**, opened over Settings (from Companion or another controller), now takes its own clicks. It was drawn on top while Settings took the clicks.
 - Fixed: **remote commands say when they cannot act.** `LOOP`, `SHUFFLE` and the other on/off commands (23 in all) flipped the setting when given a word they did not know, such as `LOOP nonsense`, and answered OK; now they refuse it and say why. `SPEED` refuses a value outside 0.25-4 instead of quietly clamping it, and says when no video or audio cue is selected. `AUDIOPAN` refuses a value outside -1 to 1, and `AUDIOPAN` and `AUDIOMONO` say when the selected cue has no sound.
 
 ## 2026-12-12 - v0.99.435 (an output with no screen, for NDI and other feeds; lip sync comes back at once after a pause in the sound)
