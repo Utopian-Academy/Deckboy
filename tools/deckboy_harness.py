@@ -133,6 +133,14 @@ class Deckboy:
             self.send("SHUFFLE OFF")
             time.sleep(1.0)
         except BaseException:
+            # SAY WHERE IT WAS STUCK. A desk that never answered was shut down
+            # with nothing printed (2026-12-12: "never answered" on a Windows
+            # runner, no log, no stacks, while the same code passed on the
+            # next runner): its stacks while still running, then its log.
+            self.args.keep = True
+            if self.proc.poll() is None:
+                self._print_stacks()
+            self._print_tails()
             self.__exit__(None, None, None)
             raise
         return self
