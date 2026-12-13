@@ -70,7 +70,21 @@
   // route the operator to showDependencyPrompt rather than silently enabling
   // a feature that will then no-op or crash.
 
+  // DECKBOY_TEST_NO_RUNTIMES=1: NDI and DeckLink look missing, so the "you
+  // need to install this" prompts can be checked on a machine that has them
+  // (tools/check_runtime_prompts.py). A friend's machine with only NDI Tools
+  // found the NDI prompt hidden under Settings, where it had been since
+  // v0.76.16, because this PC always had the runtime (2026-12-12).
+  static bool testNoRuntimes() {
+    static const bool on = [] {
+      const char* v = std::getenv("DECKBOY_TEST_NO_RUNTIMES");
+      return v && *v && *v != '0';
+    }();
+    return on;
+  }
+
   bool ndiRuntimeAvailable() {
+    if (testNoRuntimes()) return false;
 #if defined(DECKBOY_HAS_NDI_SDK)
     // ensureLoaded() tries the DLL search order from ndi_api.hpp and caches
     // the result. Re-calling after a successful first load is effectively
@@ -85,6 +99,7 @@
   }
 
   bool deckLinkRuntimeAvailable() {
+    if (testNoRuntimes()) return false;
 #if defined(DECKBOY_HAS_DECKLINK)
     // listDevices() returns empty in two cases: Desktop Video is not
     // installed at all (CoCreateInstance fails on the CLSID) OR it is
@@ -486,6 +501,7 @@
     SDL_Rect dialog {(width - dialogW) / 2, std::max(uiScaled(8), (height - dialogH) / 2),
                      dialogW, dialogH};
     Primitives::drawFramedPanel(controlRenderer_, dialog, pal.light, pal.deep, pal.mid);
+    depPrompt_.dialogRect = dialog;
 
     int y = dialog.y + pad;
     for (const auto& l : titleLines) {

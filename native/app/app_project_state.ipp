@@ -456,6 +456,16 @@
            << " decks=" << project_.decks.size()
            << " focused_output=" << (project_.focusedOutputIndex + 1)
            << " outputs=" << project_.outputs.size()
+           // The "install this" prompt that is up, and where it was drawn:
+           // tools/check_runtime_prompts.py compares a snap of that spot.
+           << " prompt=\"" << (depPrompt_.active ? depPrompt_.title : std::string()) << "\""
+           << " prompt_rect=" << depPrompt_.dialogRect.x << "," << depPrompt_.dialogRect.y << ","
+           << depPrompt_.dialogRect.w << "," << depPrompt_.dialogRect.h
+           << " desk_window=" << [this] {
+                int w = 0, h = 0;
+                if (controlWindow_) SDL_GetWindowSize(controlWindow_, &w, &h);
+                return std::to_string(w) + "x" + std::to_string(h);
+              }()
            << " panic_profile=" << normalizePanicProfileToken(project_.panicProfile)
            << " panic_fade_s=" << project_.panicFadeSeconds
            << " panic_restore=" << (project_.panicAutoRestore ? "on" : "off")
@@ -707,6 +717,16 @@
            << " desk_hitches=" << deskHitches_
            << " desk_worst_gap_ms=" << static_cast<int>(std::lround(deskWorstGapMs_))
            << " desk_layout_ms=" << std::lround(deskLayoutMsAvg_ * 10.0) / 10.0
+           // The "install this" prompt that is up, and where it was drawn:
+           // tools/check_runtime_prompts.py compares a snap of that spot.
+           << " prompt=\"" << (depPrompt_.active ? depPrompt_.title : std::string()) << "\""
+           << " prompt_rect=" << depPrompt_.dialogRect.x << "," << depPrompt_.dialogRect.y << ","
+           << depPrompt_.dialogRect.w << "," << depPrompt_.dialogRect.h
+           << " desk_window=" << [this] {
+                int w = 0, h = 0;
+                if (controlWindow_) SDL_GetWindowSize(controlWindow_, &w, &h);
+                return std::to_string(w) + "x" + std::to_string(h);
+              }()
            << " panic_profile=" << normalizePanicProfileToken(project_.panicProfile)
            << " panic_fade_s=" << project_.panicFadeSeconds
            << " panic_restore=" << (project_.panicAutoRestore ? "on" : "off")

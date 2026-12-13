@@ -10735,6 +10735,7 @@ class App {
     std::function<void()> onDismiss;
     SDL_Rect ctaRect {};
     SDL_Rect closeRect {};
+    SDL_Rect dialogRect {};   // where it was last drawn (STATUS prompt_rect=)
   };
   DependencyPromptState depPrompt_;
   int pendingLiveDeleteConfirmDeckIndex_ = -1;
