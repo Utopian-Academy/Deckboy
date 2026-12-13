@@ -8,14 +8,20 @@ import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.pdf.PdfRenderer;
 import android.net.Uri;
+import android.content.ContentValues;
 import android.os.BatteryManager;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.os.PowerManager;
 import android.os.ParcelFileDescriptor;
 import android.provider.OpenableColumns;
 import android.util.Log;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 
 /**
  * What Pocket's C++ needs from Android's Java side: the name and type of a file
@@ -27,6 +33,41 @@ public final class PocketBridge {
     private static final String TAG = "DeckboyPocket";
 
     private PocketBridge() {}
+
+    /**
+     * A file Pocket made, copied into the phone's Downloads (MediaStore: no
+     * permission from Android 10) and offered to the share sheet. Returns the
+     * name it was saved under, or "" when it could not be saved.
+     */
+    public static String saveToDownloads(Context context, String path) {
+        try {
+            File source = new File(path);
+            ContentValues values = new ContentValues();
+            values.put(MediaStore.MediaColumns.DISPLAY_NAME, source.getName());
+            values.put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf");
+            values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+            ContentResolver resolver = context.getContentResolver();
+            Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+            if (uri == null) return "";
+            try (InputStream in = new FileInputStream(source); OutputStream out = resolver.openOutputStream(uri)) {
+                if (out == null) return "";
+                byte[] buffer = new byte[65536];
+                int n;
+                while ((n = in.read(buffer)) > 0) out.write(buffer, 0, n);
+            }
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType("application/pdf");
+            send.putExtra(Intent.EXTRA_STREAM, uri);
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent chooser = Intent.createChooser(send, null);
+            chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(chooser);
+            return source.getName();
+        } catch (Exception e) {
+            Log.w(TAG, "saveToDownloads: " + e);
+            return "";
+        }
+    }
 
     /** The file's own name ("Keynote.pdf"), or "" when the provider will not say. */
     public static String displayName(Context context, String uriText) {

@@ -48,6 +48,8 @@
 #include "core/i18n.hpp"
 #include "extras/vat/vat.hpp"
 #include "extras/kiln/kiln.hpp"
+#include "extras/nook/nook.hpp"
+#include "core/dmg_chip.hpp"
 #include "render/font_fallbacks.hpp"
 #if defined(DECKBOY_INPROC_DECODE)
 #include "engine/libav_decoder.hpp"   // the rendered shells' JPEGs
@@ -1215,6 +1217,7 @@ class Pocket {
   void frame() {
     servicePads();
     serviceSeal2();
+    serviceNook();
     const Uint64 t0 = SDL_GetPerformanceCounter();
     if (splashPending_) {
       splashPending_ = false;
@@ -2541,7 +2544,8 @@ class Pocket {
     y += 6 * u;
     }
     if (menuTab_ == 6) {
-      drawAboutPage(lx, lw, y);
+      if (nookOpen_ && deckboy::extras::nook::isOpen()) drawNook(lx, lw, y);
+      else drawAboutPage(lx, lw, y);
     }
     (void)r;
   }
@@ -8457,6 +8461,10 @@ class Pocket {
   // The codes are typed on MENU > PHONE > ABOUT only (seals B and T,
   // core/seal.hpp), where the shell's buttons do nothing else.
   bool codeKey(Pressed p) {
+    if (aboutPage() && nookOpen_ && nookShow_ >= 0 && (p == Pressed::Left || p == Pressed::Right)) {
+      turnNookPage(p == Pressed::Left ? -1 : 1);
+      return true;
+    }
     return aboutPage() && codeKey2(p);
   }
 
@@ -8485,10 +8493,16 @@ class Pocket {
     code2LastMs_ = now;
     code2Letters_ += letter;
     if (code2Letters_.size() > deckboy::core::seal::kTLength) code2Letters_.erase(0, 1);
-    if (code2Letters_.size() >= deckboy::core::seal::kBLength && !seal2Check_.valid()) {
+    if (code2Letters_.size() >= deckboy::core::seal::kMLength && !seal2Check_.valid()) {
       const std::string letters = code2Letters_;
       seal2Check_ = std::async(std::launch::async, [letters]() {
         SealFound found;
+        const std::string m = deckboy::core::seal::notesSpelling(letters.substr(letters.size() - deckboy::core::seal::kMLength));
+        if (deckboy::core::seal::opensM(m)) {
+          found.openedM = true;
+          found.keyM = deckboy::core::seal::keyM(m);
+        }
+        if (letters.size() < deckboy::core::seal::kBLength) return found;
         const std::string b = letters.substr(letters.size() - deckboy::core::seal::kBLength);
         if (deckboy::core::seal::opensB(b)) found.keyB = deckboy::core::seal::keyB(b);
         const std::string t = deckboy::core::seal::deskSpelling(letters);
@@ -8518,6 +8532,172 @@ class Pocket {
       sealTKey_ = deckboy::core::Sha256::hex(found.keyT);
       openVat();
     }
+    if (found.openedM) {
+      code2Letters_.clear();
+      sealMKey_ = deckboy::core::Sha256::hex(found.keyM);
+      openHeldSealM();
+      saveUnlocks();
+      nookOpen_ = deckboy::extras::nook::isOpen();
+      nookShow_ = -1;
+      buzz("go");
+    }
+  }
+
+  void openHeldSealM() {
+    if (sealMKey_.size() != 64) return;
+    std::array<std::uint8_t, 32> key {};
+    for (std::size_t i = 0; i < key.size(); ++i) key[i] = static_cast<std::uint8_t>(std::stoi(sealMKey_.substr(i * 2, 2), nullptr, 16));
+    deckboy::extras::openSeal("m", key);
+  }
+
+  // ── Seal M's notes (extras/nook) on MENU > PHONE > ABOUT ──
+  // Its sound goes to the phone's speaker on a stream of its own, like the
+  // shell's sounds: never the output or a recording.
+  void stopNook() {
+    if (nookStream_) SDL_ClearAudioStream(nookStream_);
+    nookPlaying_ = -1;
+    nookLoading_ = -1;
+    nookTake_.reset();
+  }
+  void closeNook() {
+    stopNook();
+    nookOpen_ = false;
+    nookShow_ = -1;
+    if (nookTexture_) SDL_DestroyTexture(nookTexture_);
+    nookTexture_ = nullptr;
+    nookTexItem_ = nookTexPage_ = -1;
+  }
+  void serviceNook() {
+    if (nookOpen_ && !aboutPage()) closeNook();
+    if (nookLoading_ >= 0 && nookTake_ && nookTake_->done.load()) {
+      const int item = nookLoading_;
+      nookLoading_ = -1;
+      std::shared_ptr<NookTake> take = std::move(nookTake_);
+      if (take->ok && !take->pcm.empty()) {
+        if (!nookStream_) {
+          SDL_AudioSpec spec {};
+          spec.freq = 48000;
+          spec.format = SDL_AUDIO_S16;
+          spec.channels = 2;
+          nookStream_ = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nullptr, nullptr);
+        }
+        if (nookStream_) {
+          SDL_ClearAudioStream(nookStream_);
+          SDL_PutAudioStreamData(nookStream_, take->pcm.data(), static_cast<int>(take->pcm.size() * sizeof(std::int16_t)));
+          SDL_FlushAudioStream(nookStream_);
+          SDL_ResumeAudioStreamDevice(nookStream_);
+          nookPlaying_ = item;
+        }
+      }
+    }
+    if (nookPlaying_ >= 0 && nookStream_ && SDL_GetAudioStreamQueued(nookStream_) <= 0) nookPlaying_ = -1;
+  }
+  void playNook(int item) {
+    const bool again = nookPlaying_ == item || nookLoading_ == item;
+    stopNook();
+    if (again) return;
+    auto take = std::make_shared<NookTake>();
+    nookTake_ = take;
+    nookLoading_ = item;
+    if (deckboy::extras::nook::chip(item)) {
+      take->pcm = deckboy::dmg::render(deckboy::dmg::startupJingle(), 0.11f, 48000);
+      take->ok = true;
+      take->done.store(true);
+      return;
+    }
+    std::thread([take, item] {
+      std::vector<std::uint8_t> bytes;
+      if (deckboy::extras::nook::sound(item, bytes)) {
+#if DECKBOY_INPROC_DECODE
+        take->ok = deckboy::libav::decodeAudioS16Stereo(bytes.data(), bytes.size(), 48000, take->pcm);
+#endif
+      }
+      take->done.store(true);
+    }).detach();
+  }
+  void saveNook(int item) {
+    namespace nook = deckboy::extras::nook;
+    std::vector<std::uint8_t> bytes;
+    if (!nook::document(item, bytes)) return;
+#if defined(SDL_PLATFORM_ANDROID)
+    // Written to the app's own cache, then copied into Downloads by Android's
+    // MediaStore (no permission needed) and offered to the share sheet.
+    const char* state = SDL_getenv("DECKBOY_STATE_DIR");
+    const std::string temp = std::string(state ? state : ".") + "/" + nook::fileName(item);
+    SDL_SaveFile(temp.c_str(), bytes.data(), bytes.size());
+    const std::string where = bridgeString("saveToDownloads", temp);
+    std::remove(temp.c_str());
+#else
+    const char* folder = SDL_GetUserFolder(SDL_FOLDER_DOWNLOADS);
+    const std::string where = std::string(folder ? folder : "./") + nook::fileName(item);
+    if (!SDL_SaveFile(where.c_str(), bytes.data(), bytes.size())) return;
+#endif
+    notice_ = where.empty() ? deckboy::core::i18n::format(nook::text(nook::Text::NotSaved), {nook::fileName(item)})
+                            : deckboy::core::i18n::format(nook::text(nook::Text::SavedPhone), {nook::fileName(item)});
+    noticeUntil_ = SDL_GetTicks() + 3000;
+  }
+  bool ensureNookTexture() {
+    if (nookTexture_ && nookTexItem_ == nookShow_ && nookTexPage_ == nookPage_) return true;
+    if (nookTexture_) SDL_DestroyTexture(nookTexture_);
+    nookTexture_ = nullptr;
+    nookTexItem_ = nookShow_;
+    nookTexPage_ = nookPage_;
+    std::vector<std::uint8_t> png;
+    if (!deckboy::extras::nook::page(nookShow_, nookPage_, png)) return false;
+    SDL_Surface* surface = SDL_LoadSurface_IO(SDL_IOFromConstMem(png.data(), png.size()), true);
+    if (!surface) return false;
+    nookTexture_ = SDL_CreateTextureFromSurface(renderer_, surface);
+    nookTexW_ = surface->w;
+    nookTexH_ = surface->h;
+    SDL_DestroySurface(surface);
+    if (nookTexture_) SDL_SetTextureScaleMode(nookTexture_, SDL_SCALEMODE_LINEAR);
+    return nookTexture_ != nullptr;
+  }
+  void turnNookPage(int by) {
+    const int count = deckboy::extras::nook::pages(nookShow_);
+    nookPage_ = std::clamp(nookPage_ + by, 0, std::max(0, count - 1));
+    menuScroll_ = 0;
+  }
+  void drawNook(float lx, float lw, float& y) {
+    namespace nook = deckboy::extras::nook;
+    const float u = unit_;
+    if (nookShow_ >= 0) {
+      const int count = nook::pages(nookShow_);
+      text_.draw(pixel_, nook::name(nookShow_), kDeep, {lx, y, lw, 5 * u});
+      y += 6 * u;
+      const float bw = (lw - 2 * u) / 3;
+      button({lx, y, bw, 6 * u}, nook::text(nook::Text::Back), [this] { nookShow_ = -1; menuScroll_ = 0; });
+      if (nookPage_ > 0) button({lx + bw + u, y, bw, 6 * u}, "<", [this] { turnNookPage(-1); });
+      if (nookPage_ + 1 < count) button({lx + 2 * (bw + u), y, bw, 6 * u}, ">", [this] { turnNookPage(1); });
+      y += 7 * u;
+      text_.draw(mono_, deckboy::core::i18n::format(nook::text(nook::Text::Page), {std::to_string(nookPage_ + 1), std::to_string(count)}),
+                 kDark, {lx, y, lw, 4.5f * u});
+      y += 5.5f * u;
+      if (ensureNookTexture() && nookTexW_ > 0) {
+        const float h = lw * static_cast<float>(nookTexH_) / static_cast<float>(nookTexW_);
+        const SDL_FRect dst {lx, y, lw, h};
+        SDL_RenderTexture(renderer_, nookTexture_, nullptr, &dst);
+        y += h + u;
+      }
+      return;
+    }
+    text_.draw(pixel_, nook::text(nook::Text::Title), kDeep, {lx, y, lw, 5 * u});
+    y += 6.5f * u;
+    for (int i = 0; i < nook::count(); ++i) {
+      const int secs = static_cast<int>(std::lround(nook::seconds(i)));
+      char length[16];
+      std::snprintf(length, sizeof(length), "%d:%02d", secs / 60, secs % 60);
+      text_.draw(mono_, std::string(nook::name(i)) + "  " + length, kDark, {lx, y, lw, 4.5f * u});
+      y += 5 * u;
+      const float bw = (lw - 2 * u) / 3;
+      const bool sounding = nookPlaying_ == i || nookLoading_ == i;
+      button({lx, y, bw, 6 * u}, nook::text(sounding ? nook::Text::Stop : nook::Text::Play), [this, i] { playNook(i); });
+      button({lx + bw + u, y, bw, 6 * u}, nook::text(nook::Text::Show), [this, i] { nookShow_ = i; nookPage_ = 0; menuScroll_ = 0; });
+      button({lx + 2 * (bw + u), y, bw, 6 * u}, nook::text(nook::Text::Save), [this, i] { saveNook(i); });
+      y += 7.5f * u;
+    }
+    button({lx, y, lw, 6 * u}, nook::text(nook::Text::Close), [this] { closeNook(); menuScroll_ = 0; });
+    y += 7 * u;
   }
 
   // Seal B opened: the key opens the source's strings, which also name it.
@@ -8576,7 +8756,7 @@ class Pocket {
 
   void saveUnlocks() {
     const char* state = SDL_getenv("DECKBOY_STATE_DIR");
-    const std::string text = std::string("vat\t") + (vatOpen_ ? "1" : "0") + "\nplinth\t" + (plinthOpen_ ? "1" : "0") + "\nlava\t" + (lavaFound_ ? "1" : "0") + "\nseal_b\t" + sealBKey_ + "\nseal_t\t" + sealTKey_ + "\n";
+    const std::string text = std::string("vat\t") + (vatOpen_ ? "1" : "0") + "\nplinth\t" + (plinthOpen_ ? "1" : "0") + "\nlava\t" + (lavaFound_ ? "1" : "0") + "\nseal_b\t" + sealBKey_ + "\nseal_t\t" + sealTKey_ + "\nseal_m\t" + sealMKey_ + "\n";
     SDL_SaveFile((std::string(state ? state : ".") + "/pocket_unlocks.txt").c_str(), text.data(), text.size());
   }
 
@@ -10093,6 +10273,10 @@ class Pocket {
     if (const std::size_t at = text.find("seal_t\t"); at != std::string::npos) {
       sealTKey_ = text.substr(at + 7, text.find('\n', at) - at - 7);
       openHeldSealT();
+    }
+    if (const std::size_t at = text.find("seal_m\t"); at != std::string::npos) {
+      sealMKey_ = text.substr(at + 7, text.find('\n', at) - at - 7);
+      openHeldSealM();
     }
   }
 
@@ -12988,10 +13172,26 @@ class Pocket {
     deckboy::core::Sha256::Digest keyB {};
     bool openedT = false;
     deckboy::core::Sha256::Digest keyT {};
+    bool openedM = false;
+    deckboy::core::Sha256::Digest keyM {};
   };
   std::future<SealFound> seal2Check_;
   std::string sealBKey_;   // core/seal.hpp: seal B's key once opened (saved with the unlocks)
   std::string sealTKey_;   // and seal T's
+  std::string sealMKey_;   // and seal M's
+  // Seal M's notes on the About page (extras/nook): open, the item whose
+  // pages show (-1: the list), the page, what sounds and what is decoding.
+  bool nookOpen_ = false;
+  int nookShow_ = -1, nookPage_ = 0, nookPlaying_ = -1, nookLoading_ = -1;
+  struct NookTake {
+    std::atomic<bool> done {false};
+    bool ok = false;
+    std::vector<std::int16_t> pcm;
+  };
+  std::shared_ptr<NookTake> nookTake_;
+  SDL_AudioStream* nookStream_ = nullptr;
+  SDL_Texture* nookTexture_ = nullptr;
+  int nookTexW_ = 0, nookTexH_ = 0, nookTexItem_ = -1, nookTexPage_ = -1;
   Uint64 code2LastMs_ = 0;
   // ghost controls over full screen
   Uint64 ghostUntil_ = 0;

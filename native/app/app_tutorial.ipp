@@ -2315,12 +2315,14 @@
     bool openedT = false;                    // seal T
     deckboy::core::Sha256::Digest keyT {};
     deckboy::core::Sha256::Digest keyB {};
+    bool openedM = false;                    // seal M
+    deckboy::core::Sha256::Digest keyM {};
   };
   std::future<SealedFind> sealedCheck_;
   Uint64 sealedCheckDueMs_ = 0;
 
   // A key the desk already holds (desk settings) opens its seal once.
-  std::string sealBOpenedFor_, sealTOpenedFor_;
+  std::string sealBOpenedFor_, sealTOpenedFor_, sealMOpenedFor_;
   static void openHeldSeal(const char* id, const std::string& hex, std::string& openedFor) {
     if (hex.size() != 64 || openedFor == hex) return;
     openedFor = hex;
@@ -2333,10 +2335,12 @@
   void serviceHeldSeals() {
     openHeldSeal("b", project_.sealB, sealBOpenedFor_);
     openHeldSeal("t", project_.sealT, sealTOpenedFor_);
+    openHeldSeal("m", project_.sealM, sealMOpenedFor_);
   }
 
   void serviceSealedCheck() {
     serviceHeldSeals();
+    serviceNook();
     if (sealedCheck_.valid() && sealedCheck_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
       const SealedFind found = sealedCheck_.get();
       if (!found.answer.empty()) {
@@ -2354,6 +2358,14 @@
         project_.sealB = deckboy::core::Sha256::hex(found.keyB);
         deckboy::extras::openSeal("b", found.keyB);
         openPlinthSource();
+      }
+      if (found.openedM) {
+        sealedTyped_.clear();
+        project_.sealM = deckboy::core::Sha256::hex(found.keyM);
+        sealMOpenedFor_ = project_.sealM;
+        deckboy::extras::openSeal("m", found.keyM);
+        markProjectDirty();
+        openNookCard();
       }
     }
     if (sealedCheckDueMs_ == 0 || SDL_GetTicks() < sealedCheckDueMs_ || sealedCheck_.valid()) return;
@@ -2384,6 +2396,14 @@
         if (deckboy::core::seal::opensB(tail)) {
           found.openedB = true;
           found.keyB = deckboy::core::seal::keyB(tail);
+        }
+      }
+      using deckboy::core::seal::kMLength;
+      if (typed.size() >= kMLength) {
+        const std::string tail = typed.substr(typed.size() - kMLength);
+        if (deckboy::core::seal::opensM(tail)) {
+          found.openedM = true;
+          found.keyM = deckboy::core::seal::keyM(tail);
         }
       }
       return found;
@@ -2429,6 +2449,277 @@
     splashStartedAt_ = 0;   // no boot timer: it stays until a click or a key
     settingsOpen_ = false;
     showSplashOverlay_ = true;
+  }
+
+  // ── SEAL M: a card on the About page (extras/nook) ──────────────────────
+  // Opened by its code (serviceSealedCheck); everything it says and plays
+  // comes from the extra, closed until then. Its sound goes to the computer's
+  // own speakers on a stream of its own, like the interface sounds -- never an
+  // output, a recording or a stream.
+  struct NookTake {
+    std::atomic<bool> done {false};
+    bool ok = false;
+    std::vector<std::int16_t> pcm;   // stereo at kAudioRate
+  };
+  struct NookCard {
+    bool open = false;
+    int show = -1;        // the item whose pages are shown; -1: the list
+    int page = 0;
+    int playing = -1;     // the item sounding; -1: none
+    int loading = -1;     // the item being decoded
+    SDL_Texture* pageTexture = nullptr;
+    int pageW = 0, pageH = 0, textureItem = -1, texturePage = -1;
+    std::vector<std::pair<SDL_Rect, int>> hits;   // where each control is drawn: rect, code
+  } nook_;
+  std::shared_ptr<NookTake> nookTake_;
+  SDL_AudioStream* nookStream_ = nullptr;
+  std::string nookSaveName_;   // kept alive while the save dialog is up
+  static constexpr int kNookClose = 1000, kNookBack = 1001, kNookPrev = 1002, kNookNext = 1003;
+
+  void openNookCard() {
+    if (!deckboy::extras::nook::isOpen()) return;
+    settingsOpen_ = true;
+    settingsTab_ = 4;
+    nook_.open = true;
+    nook_.show = -1;
+  }
+  void stopNook() {
+    if (nookStream_) SDL_ClearAudioStream(nookStream_);
+    nook_.playing = -1;
+    nook_.loading = -1;
+    nookTake_.reset();
+  }
+  void closeNookCard() {
+    stopNook();
+    nook_.open = false;
+    nook_.show = -1;
+    if (nook_.pageTexture) SDL_DestroyTexture(nook_.pageTexture);
+    nook_.pageTexture = nullptr;
+    nook_.textureItem = nook_.texturePage = -1;
+  }
+
+  // Each frame: a decoded item starts; one that has run out stops; leaving
+  // the About page or Settings closes the card.
+  void serviceNook() {
+    if (nook_.open && (!settingsOpen_ || settingsTab_ != 4)) closeNookCard();
+    if (nook_.loading >= 0 && nookTake_ && nookTake_->done.load()) {
+      const int item = nook_.loading;
+      nook_.loading = -1;
+      std::shared_ptr<NookTake> take = std::move(nookTake_);
+      if (!take->ok || take->pcm.empty()) {
+        triggerToast(deckboy::core::i18n::format(deckboy::extras::nook::text(deckboy::extras::nook::Text::NotSaved),
+                                                 {deckboy::extras::nook::name(item)}),
+                     ToastKind::Warning, kToastReadableMs);
+      } else {
+        if (!nookStream_ && ensureUiAudioDevice()) {
+          SDL_AudioSpec spec {};
+          spec.freq = kAudioRate;
+          spec.format = kAudioFormat;
+          spec.channels = kAudioChannels;
+          nookStream_ = SDL_OpenAudioDeviceStream(systemDefaultPlaybackTarget(), &spec, nullptr, nullptr);
+          if (!nookStream_) nookStream_ = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nullptr, nullptr);
+        }
+        if (nookStream_) {
+          SDL_ClearAudioStream(nookStream_);
+          SDL_PutAudioStreamData(nookStream_, take->pcm.data(), static_cast<int>(take->pcm.size() * sizeof(std::int16_t)));
+          SDL_FlushAudioStream(nookStream_);
+          deckboySetAudioPaused(nookStream_, false);
+          nook_.playing = item;
+        }
+      }
+    }
+    if (nook_.playing >= 0 && nookStream_ && SDL_GetAudioStreamQueued(nookStream_) <= 0) nook_.playing = -1;
+  }
+
+  void playNook(int item) {
+    namespace nook = deckboy::extras::nook;
+    const bool again = nook_.playing == item || nook_.loading == item;
+    stopNook();
+    if (again) return;   // the button read STOP
+    auto take = std::make_shared<NookTake>();
+    nookTake_ = take;
+    nook_.loading = item;
+    if (nook::chip(item)) {
+      // The desk's own chip, made here (core/dmg_chip.hpp), at the level the
+      // boot plays it -- and on this stream, so it sounds with the interface
+      // sounds off too.
+      take->pcm = deckboy::dmg::render(deckboy::dmg::startupJingle(), 0.11f, kAudioRate);
+      take->ok = true;
+      take->done.store(true);
+      return;
+    }
+    const fs::path scratch = Paths::stateDir() / "cache";
+    std::thread([take, item, scratch] {
+      std::vector<std::uint8_t> bytes;
+      if (deckboy::extras::nook::sound(item, bytes)) {
+#if DECKBOY_INPROC_DECODE
+        take->ok = deckboy::libav::decodeAudioS16Stereo(bytes.data(), bytes.size(), kAudioRate, take->pcm);
+#endif
+        if (!take->ok) {
+          // A build without libav: the ffmpeg program, through two files in
+          // the desk's own cache that are removed straight after.
+          std::error_code ec;
+          fs::create_directories(scratch, ec);
+          const std::string in = (scratch / "n.tmp").string(), out = (scratch / "n.pcm").string();
+          { std::ofstream f(in, std::ios::binary); f.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size())); }
+          const ProcessCapture run = runCaptured({"ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", in,
+                                                  "-f", "s16le", "-ac", "2", "-ar", std::to_string(kAudioRate), out}, 60000);
+          if (run.ok()) {
+            std::ifstream f(out, std::ios::binary | std::ios::ate);
+            const std::streamoff length = f ? static_cast<std::streamoff>(f.tellg()) : 0;
+            if (length >= 4) {
+              take->pcm.resize(static_cast<std::size_t>(length / 2));
+              f.seekg(0);
+              take->ok = static_cast<bool>(f.read(reinterpret_cast<char*>(take->pcm.data()), static_cast<std::streamsize>(take->pcm.size() * 2)));
+            }
+          }
+          std::remove(in.c_str());
+          std::remove(out.c_str());
+        }
+      }
+      take->done.store(true);
+    }).detach();
+  }
+
+  void saveNookDocument(int item) {
+    static const std::vector<SDL_DialogFileFilter> kPdf = {{"PDF", "pdf"}};
+    showSaveFileDialog(kPdf, [this, item](std::vector<std::string> picked) {
+      if (picked.empty() || picked.front().empty()) return;
+      finishNookSave(item, picked.front());
+    });
+  }
+  void finishNookSave(int item, std::string path) {
+    namespace nook = deckboy::extras::nook;
+    if (toLower(fs::path(path).extension().string()) != ".pdf") path += ".pdf";
+    std::vector<std::uint8_t> bytes;
+    bool ok = nook::document(item, bytes);
+    if (ok) {
+      std::ofstream f(path, std::ios::binary | std::ios::trunc);
+      f.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+      ok = f.good();
+    }
+    triggerToast(deckboy::core::i18n::format(nook::text(ok ? nook::Text::Saved : nook::Text::NotSaved), {path}),
+                 ok ? ToastKind::Help : ToastKind::Warning, kToastReadableMs);
+  }
+
+  void showNookPage(int item, int page) {
+    namespace nook = deckboy::extras::nook;
+    const int count = nook::pages(item);
+    if (count <= 0) return;
+    nook_.show = item;
+    nook_.page = std::clamp(page, 0, count - 1);
+  }
+
+  // The page's picture, made when it is first drawn.
+  bool ensureNookPageTexture() {
+    if (nook_.pageTexture && nook_.textureItem == nook_.show && nook_.texturePage == nook_.page) return true;
+    if (nook_.pageTexture) SDL_DestroyTexture(nook_.pageTexture);
+    nook_.pageTexture = nullptr;
+    nook_.textureItem = nook_.show;
+    nook_.texturePage = nook_.page;
+    std::vector<std::uint8_t> png;
+    if (!deckboy::extras::nook::page(nook_.show, nook_.page, png)) return false;
+    SDL_Surface* surface = SDL_LoadSurface_IO(SDL_IOFromConstMem(png.data(), png.size()), true);
+    if (!surface) return false;
+    nook_.pageTexture = SDL_CreateTextureFromSurface(controlRenderer_, surface);
+    nook_.pageW = surface->w;
+    nook_.pageH = surface->h;
+    SDL_DestroySurface(surface);
+    // Scaled down to fit, so smoothly: nearest would drop the staff lines.
+    if (nook_.pageTexture) SDL_SetTextureScaleMode(nook_.pageTexture, SDL_SCALEMODE_LINEAR);
+    return nook_.pageTexture != nullptr;
+  }
+
+  void drawNookButton(const SDL_Rect& r, const std::string& label, int code, bool on = false) {
+    drawSettingsStateFill(r, on);
+    drawCenteredTextSafe(controlRenderer_, fontSmall_, r, label, settingsStateInk(on));
+    nook_.hits.push_back({r, code});
+  }
+
+  void drawNookCard(const SDL_Rect& content) {
+    namespace nook = deckboy::extras::nook;
+    nook_.hits.clear();
+    const int pad = uiScaled(12);
+    SDL_Rect card {content.x + pad, content.y + pad, content.w - pad * 2, content.h - pad * 2};
+    const int btnH = std::max(uiScaled(26), textLineHeight(fontSmall_) + uiScaled(10));
+    const int gap = uiScaled(8);
+    if (nook_.show >= 0) {
+      const int count = nook::pages(nook_.show);
+      drawSettingsCard(card, nook::name(nook_.show));
+      const int top = card.y + settingsHeaderHeight(fontBase_) + gap;
+      SDL_Rect bar {card.x + pad, card.y + card.h - pad - btnH, card.w - pad * 2, btnH};
+      SDL_Rect area {card.x + pad, top, card.w - pad * 2, bar.y - gap - top};
+      if (ensureNookPageTexture() && nook_.pageW > 0 && nook_.pageH > 0 && area.w > 0 && area.h > 0) {
+        const double fit = std::min(static_cast<double>(area.w) / nook_.pageW, static_cast<double>(area.h) / nook_.pageH);
+        const int w = static_cast<int>(nook_.pageW * fit), h = static_cast<int>(nook_.pageH * fit);
+        SDL_FRect dst {static_cast<float>(area.x + (area.w - w) / 2), static_cast<float>(area.y + (area.h - h) / 2),
+                       static_cast<float>(w), static_cast<float>(h)};
+        SDL_RenderTexture(controlRenderer_, nook_.pageTexture, nullptr, &dst);
+      }
+      const int bw = uiScaled(90);
+      drawNookButton(SDL_Rect {bar.x, bar.y, bw, bar.h}, nook::text(nook::Text::Back), kNookBack);
+      SDL_Rect next {bar.x + bar.w - bw, bar.y, bw, bar.h};
+      SDL_Rect prev {next.x - gap - bw, bar.y, bw, bar.h};
+      if (nook_.page > 0) drawNookButton(prev, "<", kNookPrev);
+      if (nook_.page + 1 < count) drawNookButton(next, ">", kNookNext);
+      const std::string where = deckboy::core::i18n::format(nook::text(nook::Text::Page),
+                                                             {std::to_string(nook_.page + 1), std::to_string(count)});
+      drawCenteredTextSafe(controlRenderer_, fontSmall_,
+                           SDL_Rect {bar.x + bw + gap, bar.y, prev.x - gap - (bar.x + bw + gap), bar.h}, where, pal.fgSoft);
+      return;
+    }
+    drawSettingsCard(card, nook::text(nook::Text::Title));
+    int y = card.y + settingsHeaderHeight(fontBase_) + gap * 2;
+    const int rowH = btnH + gap;
+    const int playW = uiScaled(80), showW = uiScaled(80), saveW = uiScaled(100);
+    for (int i = 0; i < nook::count(); ++i) {
+      SDL_Rect row {card.x + pad, y, card.w - pad * 2, btnH};
+      const int secs = static_cast<int>(std::lround(nook::seconds(i)));
+      char length[16];
+      std::snprintf(length, sizeof(length), "%d:%02d", secs / 60, secs % 60);
+      SDL_Rect save {row.x + row.w - saveW, row.y, saveW, row.h};
+      SDL_Rect show {save.x - gap - showW, row.y, showW, row.h};
+      SDL_Rect play {show.x - gap - playW, row.y, playW, row.h};
+      drawTextSafe(controlRenderer_, fontBase_, SDL_Rect {row.x, row.y, play.x - gap - row.x - uiScaled(60), row.h},
+                   nook::name(i), pal.fg);
+      drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {play.x - gap - uiScaled(56), row.y, uiScaled(56), row.h},
+                   length, pal.fgSoft);
+      const bool sounding = nook_.playing == i || nook_.loading == i;
+      drawNookButton(play, nook::text(sounding ? nook::Text::Stop : nook::Text::Play), i * 8 + 0, sounding);
+      drawNookButton(show, nook::text(nook::Text::Show), i * 8 + 1);
+      drawNookButton(save, nook::text(nook::Text::Save), i * 8 + 2);
+      y += rowH;
+    }
+    drawNookButton(SDL_Rect {card.x + card.w - pad - uiScaled(100), card.y + card.h - pad - btnH, uiScaled(100), btnH},
+                   nook::text(nook::Text::Close), kNookClose);
+  }
+
+  // True when the card took the click.
+  bool handleNookClick(int mx, int my) {
+    for (const auto& [rect, code] : nook_.hits) {
+      if (!pointInRect(mx, my, rect)) continue;
+      if (code == kNookClose) closeNookCard();
+      else if (code == kNookBack) nook_.show = -1;
+      else if (code == kNookPrev) showNookPage(nook_.show, nook_.page - 1);
+      else if (code == kNookNext) showNookPage(nook_.show, nook_.page + 1);
+      else if (code % 8 == 0) playNook(code / 8);
+      else if (code % 8 == 1) showNookPage(code / 8, 0);
+      else if (code % 8 == 2) saveNookDocument(code / 8);
+      return true;
+    }
+    return true;   // the card covers the page: a click elsewhere on it does nothing
+  }
+
+  // True when the card took the key.
+  bool handleNookKey(SDL_Keycode key) {
+    if (key == SDLK_ESCAPE) {
+      if (nook_.show >= 0) nook_.show = -1;
+      else closeNookCard();
+      return true;
+    }
+    if (nook_.show >= 0 && (key == SDLK_LEFT || key == SDLK_PAGEUP)) { showNookPage(nook_.show, nook_.page - 1); return true; }
+    if (nook_.show >= 0 && (key == SDLK_RIGHT || key == SDLK_PAGEDOWN)) { showNookPage(nook_.show, nook_.page + 1); return true; }
+    return false;
   }
 
   // ── Caroline sings (the Datamosh lesson's music video) ──────────────────

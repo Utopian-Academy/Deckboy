@@ -121,6 +121,8 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/seal.hpp"
 #include "extras/vat/vat.hpp"
 #include "extras/kiln/kiln.hpp"
+#include "extras/nook/nook.hpp"
+#include "core/dmg_chip.hpp"
 #include "extras/tide/tide.hpp"
 #include "core/caroline_song.hpp"
 #include "engine/stage_timings.hpp"

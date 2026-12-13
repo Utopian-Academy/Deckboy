@@ -90,8 +90,10 @@ def main():
         pass
 
     work = tempfile.mkdtemp(prefix="deckboy-pocket-pads-")
-    os.makedirs(os.path.join(work, "state"), exist_ok=True)
-    env = dict(os.environ, DECKBOY_STATE_DIR=os.path.join(work, "state"), DECKBOY_POCKET_DEMO="1",
+    # DECKBOY_POCKET_HOME, not DECKBOY_STATE_DIR: desktop Pocket sets the
+    # latter from its own folder, so this check ran on the operator's desktop
+    # Pocket list and wrote the demo list over it (again 2026-12-13).
+    env = dict(os.environ, DECKBOY_POCKET_HOME=work, DECKBOY_POCKET_DEMO="1",
                SDL_AUDIODRIVER="dummy")
     kwargs = {}
     desktop = None

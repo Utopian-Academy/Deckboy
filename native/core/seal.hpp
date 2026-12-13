@@ -80,4 +80,29 @@ inline Sha256::Digest keyL(const std::string& digits) {
   return sha256Stretched("deckboy:seal-l-key:v1:" + digits, kRounds);
 }
 
+// Seal M opens on four letters typed on the About pages, checked like seal B.
+// Pocket presses buttons; notesSpelling turns its four into letters.
+inline constexpr std::size_t kMLength = 4;
+
+inline bool opensM(const std::string& letters) {
+  if (letters.size() != kMLength) return false;
+  return Sha256::hex(sha256Stretched("deckboy:seal-m-check:v1:" + letters, kRounds)) ==
+         "b9988c67117d119ccc253871b87865a390b3068bec10b1ec6e272172fbf819a2";
+}
+
+inline Sha256::Digest keyM(const std::string& letters) {
+  return sha256Stretched("deckboy:seal-m-key:v1:" + letters, kRounds);
+}
+
+// Pocket's buttons (a GO, b BACK, c UP, d DOWN, e LEFT, f RIGHT) as seal M's
+// letters: as they are, but RIGHT is e.
+inline std::string notesSpelling(const std::string& pocket) {
+  std::string out = pocket;
+  for (char& ch : out) {
+    if (ch == 'f') ch = 'e';
+    else if (ch == 'e') ch = 'x';   // LEFT spells nothing here
+  }
+  return out;
+}
+
 }  // namespace deckboy::core::seal

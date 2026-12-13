@@ -292,6 +292,7 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
   output << "key_profiles\t" << escapeField(project.keyProfiles) << '\n';
   output << "seal_b\t" << project.sealB << '\n';
   output << "seal_t\t" << project.sealT << '\n';
+  output << "seal_m\t" << project.sealM << '\n';
   output << "browser_scrollbars\t" << (project.browserScrollbars ? 1 : 0) << '\n';
   output << "midi_clock_slave\t" << (project.midiClockSlave ? 1 : 0) << '\n';
   output << "ui_sounds\t" << (project.uiSoundsEnabled ? 1 : 0) << '\n';
@@ -515,7 +516,7 @@ inline const std::vector<std::string>& deskSettingKeyList() {
   static const std::vector<std::string> kDesk {
     // how the desk looks and sounds
     "theme", "ui_scale", "language", "ui_sounds", "hover_tips", "row_pictures", "ui_transitions", "miami_cursor",
-    "controller_maps", "controller_rumble", "key_profile", "key_profiles", "seal_b", "seal_t",
+    "controller_maps", "controller_rumble", "key_profile", "key_profiles", "seal_b", "seal_t", "seal_m",
     "splash_character", "beast_mode", "creatures", "creatures_while_live", "interaction_mode",
     "desk_layout", "desk_layout_splits", "clock_mode", "lesson_voice", "dashboard_mode",
     // how you work
@@ -1594,6 +1595,8 @@ bool applyProjectScalarLine(Project& project, const std::vector<std::string>& fi
     project.keyProfiles = safeString(fields, 1);
   } else if (fields[0] == "seal_t") {
     project.sealT = safeString(fields, 1);
+  } else if (fields[0] == "seal_m") {
+    project.sealM = safeString(fields, 1);
   } else if (fields[0] == "seal_b") {
     project.sealB = safeString(fields, 1);
   } else if (fields[0] == "controller_rumble") {

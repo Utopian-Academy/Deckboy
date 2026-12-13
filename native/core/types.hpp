@@ -3053,6 +3053,7 @@ struct Project {
   std::string keyProfile;
   std::string keyProfiles;
   std::string sealT;   // the same for seal T
+  std::string sealM;   // and seal M
   std::string sealB;   // core/seal.hpp: the key seal B opened with, hex; empty while closed
   bool miamiCursorEnabled = true;  // Deckboy's own pointer, not the system arrow
   // Browser cues hide their scrollbars by default. A scrollbar is chrome, and

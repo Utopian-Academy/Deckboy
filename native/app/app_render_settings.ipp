@@ -4899,6 +4899,8 @@
       settingsVideoScroll_ = std::clamp(settingsVideoScroll_, 0, settingsVideoScrollMax_);
       drawSettingsScrollHint(videoViewport, settingsVideoScroll_, settingsVideoScrollMax_);
 
+    } else if (settingsTab_ == 4 && nook_.open) {
+      drawNookCard(content);
     } else if (settingsTab_ == 4) {
       // About tab — masthead + credits. Two columns of labelled rows sharing
       // one label gutter, so every value starts on the same x. Content is
@@ -5658,6 +5660,7 @@
       return;
     }
     if (!settingsOpen_) return;
+    if (settingsTab_ == 4 && nook_.open && handleNookClick(mx, my)) return;
 
     for (const auto& sb : settingsBtns_) {
       if (!pointInRect(mx, my, sb.rect)) continue;

@@ -2233,6 +2233,7 @@
       } else if (!keyRepeat) {
         sealedTyped_.clear(); crossTyped_.clear();
       }
+      if (settingsTab_ == 4 && nook_.open && !keyRepeat && handleNookKey(key)) return;
       // Ctrl+, (Cmd+, on macOS) closes as well as opens, the way every other
       // application's preferences shortcut does. Escape still closes too.
       if (key == SDLK_ESCAPE || (ctrl && key == SDLK_COMMA)) {
