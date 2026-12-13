@@ -222,26 +222,125 @@ std::string toolMessage(const std::string& text, std::size_t limit = 160) {
   return {};
 }
 
-// LibreOffice, wherever this platform keeps it. Empty when it is not installed.
-fs::path findLibreOffice() {
-  const char* candidates[] = {
+// A program on PATH, found here rather than by asking a shell: no process to
+// start, nothing to wait for. Empty when it is not there.
+fs::path findOnPath(const std::string& name) {
+  const char* path = std::getenv("PATH");
+  if (!path || !*path) return {};
 #ifdef _WIN32
-    "C:\\Program Files\\LibreOffice\\program\\soffice.exe",
-    "C:\\Program Files (x86)\\LibreOffice\\program\\soffice.exe",
-#elif defined(__APPLE__)
-    "/Applications/LibreOffice.app/Contents/MacOS/soffice",
-    "/opt/homebrew/bin/soffice",
-    "/usr/local/bin/soffice",
+  const char separator = ';';
+  const char* const suffixes[] = {".exe", ".com", ""};
 #else
-    "/usr/bin/soffice", "/usr/bin/libreoffice",
-    "/usr/local/bin/soffice", "/snap/bin/libreoffice",
+  const char separator = ':';
+  const char* const suffixes[] = {""};
 #endif
-  };
   std::error_code ec;
-  for (const char* candidate : candidates) {
-    if (fs::exists(candidate, ec)) {
-      return fs::path(candidate);
+  const std::string all(path);
+  std::size_t at = 0;
+  while (at <= all.size()) {
+    std::size_t end = all.find(separator, at);
+    if (end == std::string::npos) end = all.size();
+    std::string dir = all.substr(at, end - at);
+    at = end + 1;
+    if (dir.size() >= 2 && dir.front() == '"' && dir.back() == '"') dir = dir.substr(1, dir.size() - 2);
+    if (dir.empty()) continue;
+    for (const char* suffix : suffixes) {
+      const fs::path candidate = fs::path(dir) / (name + suffix);
+      if (fs::is_regular_file(candidate, ec)) return candidate;
     }
+  }
+  return {};
+}
+
+#ifdef _WIN32
+// A registry string value (HKLM or HKCU, 64- or 32-bit view), read directly.
+std::wstring registryString(HKEY root, const wchar_t* key, const wchar_t* value, DWORD view) {
+  DWORD bytes = 0;
+  if (RegGetValueW(root, key, value, RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ | view, nullptr, nullptr, &bytes) != ERROR_SUCCESS ||
+      bytes < sizeof(wchar_t)) {
+    return {};
+  }
+  std::wstring text(bytes / sizeof(wchar_t), L'\0');
+  if (RegGetValueW(root, key, value, RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ | view, nullptr, text.data(), &bytes) != ERROR_SUCCESS) {
+    return {};
+  }
+  text.resize(wcsnlen(text.c_str(), text.size()));
+  return text;
+}
+
+std::wstring registryStringAnyView(const wchar_t* key, const wchar_t* value) {
+  for (HKEY root : {HKEY_LOCAL_MACHINE, HKEY_CURRENT_USER}) {
+    for (DWORD view : {static_cast<DWORD>(RRF_SUBKEY_WOW6464KEY), static_cast<DWORD>(RRF_SUBKEY_WOW6432KEY)}) {
+      std::wstring found = registryString(root, key, value, view);
+      if (!found.empty()) return found;
+    }
+  }
+  return {};
+}
+#endif
+
+// LibreOffice, wherever it is. Empty when it cannot be found.
+//
+// AUDIT F9 (2026-12-12): this looked in fixed folders only -- on Windows the
+// C: drive's Program Files -- so a LibreOffice installed on another drive, a
+// portable copy, Linux's /opt/libreofficeX.Y (the official .debs), a Flatpak,
+// NixOS or anything only on PATH was "not installed". In order:
+//   1. DECKBOY_SOFFICE, the exact program, when the operator names it;
+//   2. Windows: where LibreOffice's installer recorded itself (UNO\InstallPath),
+//      then Program Files wherever %ProgramFiles% points;
+//   3. soffice / libreoffice on PATH;
+//   4. the places each platform's packages put it.
+fs::path findLibreOffice() {
+  std::error_code ec;
+  if (const char* forced = std::getenv("DECKBOY_SOFFICE"); forced && *forced) {
+    return fs::is_regular_file(fs::path(forced), ec) ? fs::path(forced) : fs::path();
+  }
+#ifdef _WIN32
+  const std::wstring installed = registryStringAnyView(L"SOFTWARE\\LibreOffice\\UNO\\InstallPath", nullptr);
+  if (!installed.empty()) {
+    const fs::path candidate = fs::path(installed) / L"soffice.exe";
+    if (fs::is_regular_file(candidate, ec)) return candidate;
+  }
+  for (const char* var : {"ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"}) {
+    if (const char* root = std::getenv(var); root && *root) {
+      const fs::path candidate = fs::path(root) / "LibreOffice" / "program" / "soffice.exe";
+      if (fs::is_regular_file(candidate, ec)) return candidate;
+    }
+  }
+#endif
+  for (const char* name : {"soffice", "libreoffice"}) {
+    const fs::path onPath = findOnPath(name);
+    if (!onPath.empty()) return onPath;
+  }
+  std::vector<fs::path> candidates;
+#ifdef _WIN32
+  candidates = {"C:\\Program Files\\LibreOffice\\program\\soffice.exe",
+                "C:\\Program Files (x86)\\LibreOffice\\program\\soffice.exe"};
+#elif defined(__APPLE__)
+  candidates = {"/Applications/LibreOffice.app/Contents/MacOS/soffice",
+                "/opt/homebrew/bin/soffice", "/usr/local/bin/soffice"};
+  if (const char* home = std::getenv("HOME"); home && *home) {
+    candidates.push_back(fs::path(home) / "Applications/LibreOffice.app/Contents/MacOS/soffice");
+  }
+#else
+  candidates = {"/usr/bin/soffice", "/usr/bin/libreoffice", "/usr/local/bin/soffice",
+                "/usr/lib/libreoffice/program/soffice", "/snap/bin/libreoffice",
+                "/run/current-system/sw/bin/soffice",
+                "/var/lib/flatpak/exports/bin/org.libreoffice.LibreOffice"};
+  if (const char* home = std::getenv("HOME"); home && *home) {
+    candidates.push_back(fs::path(home) / ".local/share/flatpak/exports/bin/org.libreoffice.LibreOffice");
+  }
+  // The official .debs and .rpms install to /opt/libreofficeX.Y: the newest.
+  std::vector<fs::path> opt;
+  for (const auto& entry : fs::directory_iterator("/opt", ec)) {
+    const std::string leaf = entry.path().filename().string();
+    if (leaf.rfind("libreoffice", 0) == 0) opt.push_back(entry.path() / "program" / "soffice");
+  }
+  std::sort(opt.rbegin(), opt.rend());
+  candidates.insert(candidates.end(), opt.begin(), opt.end());
+#endif
+  for (const fs::path& candidate : candidates) {
+    if (fs::exists(candidate, ec)) return candidate;
   }
   return {};
 }
@@ -276,7 +375,7 @@ bool convertWithLibreOffice(const fs::path& soffice, const fs::path& source,
     const std::string said = toolMessage(output);
     error = said.empty()
       ? std::string(ran ? "LibreOffice produced no PDF"
-                        : "LibreOffice could not be run")
+                        : "LibreOffice could not be run") + " (" + soffice.string() + ")"
       : ("LibreOffice: " + said);
     return false;
   }
@@ -407,14 +506,15 @@ bool havePowerPoint() {
   return found;
 }
 
+// Read from the registry directly. It used to start PowerShell to read the
+// same key: about a second, on the main thread, at the first presentation
+// import, with no time limit.
 bool havePowerPointUncached() {
-  std::string output;
-  runQuietly({"powershell", "-NoProfile", "-NonInteractive", "-Command",
-              "(Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\"
-              "CurrentVersion\\App Paths\\POWERPNT.EXE' "
-              "-ErrorAction SilentlyContinue).'(default)'"}, output);
-  return output.find("POWERPNT") != std::string::npos ||
-         output.find("powerpnt") != std::string::npos;
+  const std::wstring path = registryStringAnyView(
+    L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\POWERPNT.EXE", nullptr);
+  std::wstring lower = path;
+  for (wchar_t& c : lower) c = static_cast<wchar_t>(towlower(c));
+  return lower.find(L"powerpnt") != std::wstring::npos;
 }
 
 }  // namespace
@@ -592,6 +692,20 @@ bool documentIsCloudOnly(const fs::path& path) {
   (void)path;
   return false;
 #endif
+}
+
+std::string presentationConvertersReport() {
+  const fs::path soffice = findLibreOffice();
+  std::string out;
+#ifdef _WIN32
+  out += std::string("PowerPoint: ") + (havePowerPoint() ? "installed" : "not found") + "\n";
+#elif defined(__APPLE__)
+  out += std::string("Keynote: ") + (haveKeynote() ? "installed" : "not found") + "\n";
+  out += std::string("PowerPoint: ") + (havePowerPointMac() ? "installed" : "not found") + "\n";
+#endif
+  out += "LibreOffice: " + (soffice.empty() ? std::string("not found (DECKBOY_SOFFICE names it)")
+                                            : soffice.string()) + "\n";
+  return out;
 }
 
 bool presentationConvertAvailable(std::string& whyNot) {
@@ -1253,9 +1367,9 @@ PdfRasterResult rasterisePdf(const fs::path& pdfPath, const fs::path& outputDir,
 
 namespace {
 
+// On PATH, looked up here (it used to start a shell on every import).
 bool haveTool(const std::string& tool) {
-  auto found = readAllText({"/bin/sh", "-c", "command -v " + tool});
-  return found.has_value() && !found->empty();
+  return !findOnPath(tool).empty();
 }
 
 }  // namespace

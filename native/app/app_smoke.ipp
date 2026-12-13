@@ -6511,6 +6511,11 @@
       report("mono ", deckboy::core::Paths::FontName::Mono);
       report("pixel", deckboy::core::Paths::FontName::Pixel);
     }
+    {
+      std::cout << "presentation converters:\n";
+      std::istringstream lines(deckboy::platform::presentationConvertersReport());
+      for (std::string line; std::getline(lines, line);) std::cout << "  " << line << '\n';
+    }
     SDL_Quit();
     return 0;
   }

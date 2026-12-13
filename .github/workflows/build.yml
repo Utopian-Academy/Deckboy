@@ -658,6 +658,12 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_stuck_media_tool.py --exe ./build/Deckboy
 
+      # LibreOffice found on PATH and by DECKBOY_SOFFICE, not only in fixed
+      # folders (audit F9).
+      - name: Presentation converter discovery
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_converter_discovery.py --exe ./build/Deckboy
+
       # The live-change sweep: settings changed on a cue ALREADY playing, on
       # its playlist's output and on an output of its own, measured.
       - name: Live edits
@@ -2043,6 +2049,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "the Dashboard over Settings did not take its click" }
           python tools/check_stuck_media_tool.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "an ffmpeg that never answered held the desk" }
+          python tools/check_converter_discovery.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "LibreOffice was not found where it is" }
           python tools/check_live_edits.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "a setting changed on a playing cue did not act" }
           python tools/check_cue_audio_live.py --exe build\Release\Deckboy.exe

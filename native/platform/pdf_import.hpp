@@ -82,6 +82,10 @@ struct PresentationConversion {
 // to something an operator can act on when the answer is no.
 bool presentationConvertAvailable(std::string& whyNot);
 
+// What would convert a presentation here, one per line ("LibreOffice: <its
+// path>" or "not found"), for --devices: which converter, and where.
+std::string presentationConvertersReport();
+
 // Export `source` to a PDF inside `outputDir` and return where it landed.
 // Blocking, and slow enough to matter -- Office can take tens of seconds on a
 // large deck -- so callers run it off the UI thread.
