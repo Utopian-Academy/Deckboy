@@ -1,0 +1,82 @@
+# A new user's first fifteen minutes, on a Windows machine that has never had
+# Deckboy (tools/check_fresh_machine.py): the portable zip as published, NDI
+# Tools installed as a user installs them, no build tree in sight. The audit's
+# third safeguard (James, 2026-12-12; NDI Tools' licence accepted in CI).
+#
+# Called by build.yml with the run's own package; started by hand with a
+# release tag to try a published one.
+name: Fresh machine
+
+on:
+  workflow_call:
+    inputs:
+      artifact:
+        description: "The package artifact of the calling run"
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "A published release, e.g. v0.99.435"
+        type: string
+        required: true
+
+jobs:
+  fresh-windows:
+    name: Fresh Windows machine, first 15 minutes
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      # The check script only: nothing is built here.
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+
+      - name: The package from this run
+        if: inputs.artifact != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact }}
+          path: package
+
+      - name: The package from a release
+        if: inputs.tag != ''
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force package | Out-Null
+          gh release download "${{ inputs.tag }}" --repo "${{ github.repository }}" --pattern "Deckboy-*-windows-x64.zip" --dir package
+
+      # As a user installs them: NDI's own installer, silently (its licence
+      # accepted on the user's behalf -- James, 2026-12-12: "i ok").
+      - name: NDI Tools
+        shell: pwsh
+        timeout-minutes: 15
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP "NDI 6 Tools.exe"
+          Invoke-WebRequest -Uri "https://downloads.ndi.tv/Tools/NDI%206%20Tools.exe" -OutFile $installer
+          $p = Start-Process -FilePath $installer -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-" -Wait -PassThru
+          Write-Host "NDI Tools installer exited $($p.ExitCode)"
+          $runtime = Get-ChildItem "C:\Program Files\NDI" -Recurse -Filter "Processing.NDI.Lib.x64.dll" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $runtime) { throw "NDI Tools installed no runtime" }
+          Write-Host "NDI runtime: $($runtime.FullName)"
+          # The check's own NDI receiver finds the runtime by this, as the
+          # installer sets it for a new login session.
+          "NDI_RUNTIME_DIR_V6=$($runtime.DirectoryName)" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: The first fifteen minutes
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem package -Recurse -Filter "Deckboy-[0-9]*-windows-x64.zip" | Select-Object -First 1
+          if (-not $zip) { throw "no portable zip in the package" }
+          python tools/check_fresh_machine.py --zip $zip.FullName --shots fresh-machine-shots
+          if ($LASTEXITCODE -ne 0) { throw "a new user's first session failed" }
+
+      - name: What the new user saw
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fresh-machine-shots
+          path: fresh-machine-shots
+          if-no-files-found: ignore

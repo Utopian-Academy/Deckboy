@@ -2392,6 +2392,14 @@ jobs:
             dist/Deckboy-*-setup.exe
           if-no-files-found: error
 
+  # A new user's first fifteen minutes with this run's Windows zip, on a
+  # machine that has never had Deckboy (fresh-machine.yml). A tag waits for it.
+  fresh-machine:
+    needs: [windows-build]
+    uses: ./.github/workflows/fresh-machine.yml
+    with:
+      artifact: deckboy-windows-packages
+
   # ─────────────────────────────────────────────────────────────────────────────
   # Publish, on a tag only.
   #
@@ -2407,7 +2415,7 @@ jobs:
   release:
     name: Publish Release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [version-check, companion-module, linux-build, macos-package, windows-build, mini-linux-arm64]
+    needs: [version-check, companion-module, linux-build, macos-package, windows-build, mini-linux-arm64, fresh-machine]
     runs-on: ubuntu-latest
     permissions:
       contents: write
