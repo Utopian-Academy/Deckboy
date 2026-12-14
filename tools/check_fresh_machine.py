@@ -13,7 +13,7 @@ Tools' licence accepted in CI: "i ok").
 What it does, in order, with a screenshot at each step (--shots):
   1. unpack the zip and start Deckboy.exe from it, with nothing set but the
      remote port it already listens on (5510): no DECKBOY_ROOT, no state
-     folder, so it is a true first launch into %APPDATA%;
+     folder, so the portable build keeps its state beside its own data;
   2. the version it reports is the zip's, and its bundled ffmpeg and ffprobe
      run (the startup check says so);
   3. drop a clip onto the desk (real OS drop events) and take it;
@@ -21,7 +21,7 @@ What it does, in order, with a screenshot at each step (--shots):
   5. turn NDI on: an NDI receiver (NDI Tools' runtime) finds the source and
      gets frames;
   6. record three seconds: a file that holds video;
-  7. save, close the window as a user does: it exits cleanly, no crash log;
+  7. confirm autosave, close the window: it exits cleanly, no crash log;
   8. start it again: the show comes back with the clip in it.
 The sound device is SDL's dummy (a runner has none); everything else is as
 shipped.
@@ -34,7 +34,6 @@ import ctypes
 import glob
 import os
 import re
-import shutil
 import socket
 import subprocess
 import sys
@@ -80,6 +79,9 @@ def wait_answering(proc, seconds=120):
 def close_windows_of(pid):
     """WM_CLOSE to every top-level window of the process: the window's X."""
     user32 = ctypes.windll.user32
+    user32.GetWindowThreadProcessId.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong)]
+    user32.IsWindowVisible.argtypes = [ctypes.c_void_p]
+    user32.PostMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_ssize_t]
     found = []
 
     @ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
@@ -112,10 +114,17 @@ def main():
     appdata = os.path.join(os.environ.get("APPDATA", ""), "Deckboy")
     print("check: a new user's first fifteen minutes (%s)\n" % os.path.basename(zpath))
     note("this machine has never run Deckboy (%APPDATA%\\Deckboy absent)", not os.path.exists(appdata), appdata)
+    if fails:
+        return 1
+    with socket.socket() as probe:
+        if probe.connect_ex(("127.0.0.1", PORT)) == 0:
+            note("the test port is unused", False, PORT)
+            return 1
 
-    # 1. Unpacked where a user would: their own folder.
-    home = os.path.join(os.path.expanduser("~"), "Desktop", "Deckboy")
-    shutil.rmtree(home, ignore_errors=True)
+    # Never delete an existing Desktop/Deckboy when run by a developer.
+    desktop = os.path.join(os.path.expanduser("~"), "Desktop")
+    os.makedirs(desktop, exist_ok=True)
+    home = tempfile.mkdtemp(prefix="Deckboy-fresh-", dir=desktop)
     with zipfile.ZipFile(zpath) as z:
         z.extractall(home)
     exes = glob.glob(os.path.join(home, "**", "Deckboy.exe"), recursive=True)
@@ -124,9 +133,12 @@ def main():
         return 1
     exe = exes[0]
     bundled = os.path.dirname(exe)
+    state = os.path.join(bundled, "data")
     ffmpeg = next(iter(glob.glob(os.path.join(bundled, "**", "ffmpeg.exe"), recursive=True)), "")
     ffprobe = next(iter(glob.glob(os.path.join(bundled, "**", "ffprobe.exe"), recursive=True)), "")
     note("it carries its own ffmpeg and ffprobe", bool(ffmpeg) and bool(ffprobe))
+    if fails:
+        return 1
     env = dict(os.environ, SDL_AUDIODRIVER="dummy", SDL_AUDIO_DRIVER="dummy")
     for leak in ("DECKBOY_ROOT", "DECKBOY_STATE_DIR", "DECKBOY_PROJECT", "DECKBOY_FFMPEG", "DECKBOY_FFPROBE",
                  "DECKBOY_HIDE_WINDOWS"):
@@ -139,20 +151,24 @@ def main():
         path = os.path.join(shots, name + ".bmp")
         send("UISNAP " + path)
         time.sleep(1.5)
+        note("screenshot: " + name, os.path.isfile(path), path)
         return path
 
     proc = subprocess.Popen([exe], cwd=bundled, env=env)
     try:
-        note("it starts and answers", wait_answering(proc), "never answered on %d" % PORT)
+        started = wait_answering(proc)
+        note("it starts and answers", started, "never answered on %d" % PORT)
+        if not started:
+            return 1
         time.sleep(3.0)
         snap("01-first-launch")
 
         # 2. Who it is, and its own tools.
         said = subprocess.run([exe, "--version"], capture_output=True, text=True, env=env).stdout.strip()
         note("it reports the zip's version", bool(version) and said.endswith(version), (version, said))
-        logs = glob.glob(os.path.join(appdata, "**", "deckboy-render.log"), recursive=True)
+        logs = glob.glob(os.path.join(state, "**", "deckboy-render.log"), recursive=True)
         log = open(logs[0], encoding="utf-8", errors="replace").read() if logs else ""
-        note("its state is in %APPDATA%\\Deckboy (a first launch)", bool(logs), appdata)
+        note("the portable build keeps its state beside its data", bool(logs), state)
         note("its bundled ffmpeg and ffprobe run", "media tools: ffmpeg and ffprobe run" in log,
              [l for l in log.splitlines() if "media tools" in l][-1:] or "no line")
         send("KEY Escape")
@@ -227,14 +243,14 @@ def main():
         snap("05-ndi")
 
         # 6. A recording.
-        recordings = glob.glob(os.path.join(appdata, "**", "recordings"), recursive=True)
+        recordings = glob.glob(os.path.join(state, "**", "recordings"), recursive=True)
         before_files = set(glob.glob(os.path.join(recordings[0], "*"))) if recordings else set()
         send("RECORD START")
         time.sleep(3.0)
         send("RECORD STOP")
         made, size = "", 0
         for _ in range(40):
-            recordings = glob.glob(os.path.join(appdata, "**", "recordings"), recursive=True)
+            recordings = glob.glob(os.path.join(state, "**", "recordings"), recursive=True)
             new = sorted(set(glob.glob(os.path.join(recordings[0], "*"))) - before_files) if recordings else []
             if new and os.path.getsize(new[-1]) > 0 and os.path.getsize(new[-1]) == size:
                 made = new[-1]
@@ -249,9 +265,21 @@ def main():
             frames = int(probe.stdout.strip() or 0) if probe.stdout.strip().isdigit() else 0
         note("RECORD makes a file with video in it", frames > 30, (made, frames))
 
-        # 7. Saved, and closed with the window's X.
-        reply = send("SAVE")
-        note("SAVE", reply.startswith("OK"), reply[:100])
+        # 7. The scratch show is autosaved. There is no SAVE remote verb;
+        # Ctrl+S on an unnamed show opens a native Save As dialog.
+        saved = os.path.join(state, "default.deckboy")
+        saved_clip = False
+        for _ in range(40):
+            if os.path.isfile(saved):
+                with open(saved, encoding="utf-8", errors="replace") as handle:
+                    saved_clip = "my first clip.mp4" in handle.read()
+                if saved_clip:
+                    break
+            time.sleep(0.25)
+        note("autosave holds the imported clip", saved_clip, saved)
+        send("STOP")
+        send("NDI OFF")
+        send("OUTPUT OFF")
         time.sleep(1.0)
         note("the window closes when asked", close_windows_of(proc.pid) > 0)
         try:
@@ -259,12 +287,17 @@ def main():
         except subprocess.TimeoutExpired:
             code = None
         note("and Deckboy exits cleanly", code == 0, code)
-        crashes = glob.glob(os.path.join(appdata, "**", "crash*"), recursive=True)
+        if code is None:
+            return 1  # Keep ownership so finally can stop this process.
+        crashes = glob.glob(os.path.join(state, "**", "*crash*.log"), recursive=True)
         note("no crash log", not crashes, crashes)
 
         # 8. The next day: it opens again, with the show.
         proc = subprocess.Popen([exe], cwd=bundled, env=env)
-        note("it starts a second time", wait_answering(proc), "never answered")
+        started = wait_answering(proc)
+        note("it starts a second time", started, "never answered")
+        if not started:
+            return 1
         time.sleep(3.0)
         m = re.search(r"cues=(\d+)", send("DROPTEST"))
         note("the show comes back with the clip in it", m is not None and int(m.group(1)) >= cues,

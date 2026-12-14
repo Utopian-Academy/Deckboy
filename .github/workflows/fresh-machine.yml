@@ -55,9 +55,15 @@ jobs:
         timeout-minutes: 15
         run: |
           $installer = Join-Path $env:RUNNER_TEMP "NDI 6 Tools.exe"
-          Invoke-WebRequest -Uri "https://downloads.ndi.tv/Tools/NDI%206%20Tools.exe" -OutFile $installer
-          $p = Start-Process -FilePath $installer -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-" -Wait -PassThru
+          Write-Host "Downloading NDI Tools"
+          Invoke-WebRequest -Uri "https://downloads.ndi.tv/Tools/NDI%206%20Tools.exe" -OutFile $installer -TimeoutSec 180
+          Write-Host "Installing NDI Tools"
+          # -Wait includes descendants, including the persistent NDI Launcher.
+          # Wait for setup itself, then verify the installation.
+          $p = Start-Process -FilePath $installer -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-" -WindowStyle Hidden -PassThru
+          if (-not $p.WaitForExit(600000)) { throw "NDI Tools setup did not exit within ten minutes" }
           Write-Host "NDI Tools installer exited $($p.ExitCode)"
+          if ($p.ExitCode -notin @(0, 3010)) { throw "NDI Tools setup failed: $($p.ExitCode)" }
           $runtime = Get-ChildItem "C:\Program Files\NDI" -Recurse -Filter "Processing.NDI.Lib.x64.dll" -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $runtime) { throw "NDI Tools installed no runtime" }
           Write-Host "NDI runtime: $($runtime.FullName)"

@@ -188,7 +188,8 @@ if [ -d "$REPO_ROOT/data" ]; then
                deckboy-first-run found-sources plinth effect-chains logs deckboy-crash.log deckboy-soak.log \
                deckboy-render.log deckboy-show.log deckboy-live-frame.bmp paired-phones.txt \
                tutorial-practice.deckboy tutorial-progress.txt lessons.txt midi_map.tsv \
-               lesson-road lesson-road-bundle bugswat-highscore.txt bugswat-practice.deckboy sealed \n               desk-id desk-settings.deckboy spoken-countdown.txt; do
+               lesson-road lesson-road-bundle bugswat-highscore.txt bugswat-practice.deckboy sealed cache \
+               desk-id desk-settings.deckboy spoken-countdown.txt; do
     if [ -e "$STAGE_DIR/data/$stale" ]; then
       rm -rf "$STAGE_DIR/data/$stale"   # some are folders (plinth, lesson-road)
       echo "  - stripped data/$stale (build-machine state)"
