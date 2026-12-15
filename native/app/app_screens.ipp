@@ -25,6 +25,10 @@
   };
   std::vector<ScreensButton> screensButtons_;
   SDL_FRect screensIn_ {}, screensOut_ {};
+  SDL_Rect screensProperties_ {};
+  int screensScroll_ = 0, screensScrollMax_ = 0;
+  bool screensDrawingProperties_ = false;
+  int screensMeshSelected_ = 0;
   enum class ScreensDragKind { None, CropMove, CropCorner, PlaceMove, PlaceCorner, PinCorner, MeshPoint };
   struct ScreensDrag {
     ScreensDragKind kind = ScreensDragKind::None;
@@ -43,6 +47,7 @@
     kScrMvRemove, kScrMvReset, kScrMvDesk, kScrLedTileW, kScrLedTileH, kScrLedRows, kScrLedCols, kScrLedTiles,
     // The STAGE tab (app_stage.ipp).
     kScrStageDec, kScrStageInc, kScrStageUnits, kScrStagePixels, kScrStagePick, kScrStageApply, kScrStageView,
+    kScrScrollUp, kScrScrollDown, kScrMeshPoint,
   };
   int screensTab_ = 0;        // 0 slices, 1 multiview, 2 LED map, 3 stage
   std::vector<std::string> screensMvFeeds_;   // the feed list as drawn, for its buttons
@@ -51,7 +56,9 @@
   int screensLedH_ = 0;
   // The numbers a stepper moves, and by how much.
   enum ScreensField { kFCropX, kFCropY, kFCropW, kFCropH, kFPlaceX, kFPlaceY, kFPlaceW, kFPlaceH, kFRotIn, kFRotOut,
-                      kFOpacity, kFEdgeL, kFEdgeR, kFEdgeT, kFEdgeB, kFFieldCount };
+                      kFOpacity, kFEdgeL, kFEdgeR, kFEdgeT, kFEdgeB,
+                      kFPinTLX, kFPinTLY, kFPinTRX, kFPinTRY, kFPinBRX, kFPinBRY, kFPinBLX, kFPinBLY,
+                      kFMeshX, kFMeshY, kFFieldCount };
 
   // Open or not, kept apart from the window's own flag: a measurement run
   // (DECKBOY_HIDE_WINDOWS) renders the window without ever showing it.
@@ -197,6 +204,8 @@
   }
 
   void screensButton(const SDL_Rect& r, const std::string& text, int action, int param, bool on = false) {
+    if (screensDrawingProperties_ &&
+        (r.y < screensProperties_.y || r.y + r.h > screensProperties_.y + screensProperties_.h)) return;
     drawUIPanel(r, paletteToggleFill(on), pal.deep, pal.light);
     drawCenteredTextSafe(controlRenderer_, fontSmall_, r, text, paletteToggleInk(on));
     screensButtons_.push_back({r, action, param});
@@ -394,7 +403,16 @@
 
     // ── The selected slice's numbers.
     drawUIPanel(side, pal.tile, pal.deep, pal.mid);
-    int sy = side.y + 6;
+    const int scrollH = rowH + uiScaled(4);
+    screensProperties_ = SDL_Rect {side.x, side.y + scrollH, side.w, std::max(1, side.h - scrollH * 2)};
+    screensScroll_ = std::clamp(screensScroll_, 0, screensScrollMax_);
+    screensButton(SDL_Rect {side.x + uiScaled(6), side.y, side.w - uiScaled(12), rowH},
+                  "Scroll up", kScrScrollUp, 0);
+    screensButton(SDL_Rect {side.x + uiScaled(6), side.y + side.h - rowH, side.w - uiScaled(12), rowH},
+                  "Scroll down", kScrScrollDown, 0);
+    SDL_SetRenderClipRect(controlRenderer_, &screensProperties_);
+    screensDrawingProperties_ = true;
+    int sy = screensProperties_.y + uiScaled(4) - screensScroll_;
     deckboy::slices::Slice* sel = screensSelected();
     if (sel) {
       auto rowLabel = [&](const std::string& label) {
@@ -495,7 +513,24 @@
       toggleRow("pins", deckboy::slices::pinned(*sel) ? "reset corners" : "none", kScrResetPins,
                 deckboy::slices::pinned(*sel));
       toggleRow("pin as", sel->perspective ? "perspective" : "linear", kScrPerspective, sel->perspective);
+      const std::string cornerLabels[] = {
+        deckboy::core::i18n::translate("TL X"), deckboy::core::i18n::translate("TL Y"), deckboy::core::i18n::translate("TR X"), deckboy::core::i18n::translate("TR Y"),
+        deckboy::core::i18n::translate("BR X"), deckboy::core::i18n::translate("BR Y"), deckboy::core::i18n::translate("BL X"), deckboy::core::i18n::translate("BL Y")};
+      for (int i = 0; i < 8; ++i) {
+        stepper(cornerLabels[i], kFPinTLX + i, pct(sel->corners[static_cast<std::size_t>(i)]));
+      }
+      if (deckboy::slices::gridActive(*sel)) {
+        screensMeshSelected_ = std::clamp(screensMeshSelected_, 0, sel->gridCols * sel->gridRows - 1);
+        toggleRow(deckboy::core::i18n::translate("point"), std::to_string(screensMeshSelected_ % sel->gridCols + 1) + ", " +
+                  std::to_string(screensMeshSelected_ / sel->gridCols + 1), kScrMeshPoint, true);
+        stepper(deckboy::core::i18n::translate("point X"), kFMeshX, pct(sel->gridOffsets[static_cast<std::size_t>(screensMeshSelected_) * 2]));
+        stepper(deckboy::core::i18n::translate("point Y"), kFMeshY, pct(sel->gridOffsets[static_cast<std::size_t>(screensMeshSelected_) * 2 + 1]));
+      }
     }
+    screensScrollMax_ = std::max(0, sy + screensScroll_ - screensProperties_.y - screensProperties_.h);
+    screensScroll_ = std::min(screensScroll_, screensScrollMax_);
+    screensDrawingProperties_ = false;
+    SDL_SetRenderClipRect(controlRenderer_, nullptr);
     }  // the Slices tab
 
     if (scanlineOverlay_ && pal.scanlineAlpha > 0) {
@@ -851,6 +886,13 @@
 
   void screensStep(deckboy::slices::Slice& s, int field, int dir) {
     const float pctStep = 0.01f * static_cast<float>(dir);
+    if (field >= kFPinTLX && field <= kFPinBLY) {
+      s.corners[static_cast<std::size_t>(field - kFPinTLX)] += pctStep;
+    } else if ((field == kFMeshX || field == kFMeshY) && deckboy::slices::gridActive(s)) {
+      const std::size_t i = static_cast<std::size_t>(std::clamp(screensMeshSelected_, 0, s.gridCols * s.gridRows - 1)) * 2 +
+                            (field == kFMeshY ? 1 : 0);
+      s.gridOffsets[i] = std::clamp(s.gridOffsets[i] + pctStep, -1.0f, 1.0f);
+    }
     switch (field) {
       case kFCropX: s.srcX += pctStep; break;
       case kFCropY: s.srcY += pctStep; break;
@@ -873,6 +915,18 @@
   }
 
   void handleScreensButton(const ScreensButton& b) {
+    if (b.action == kScrScrollUp || b.action == kScrScrollDown) {
+      screensScroll_ = std::clamp(screensScroll_ + (b.action == kScrScrollUp ? -1 : 1) *
+                                  std::max(uiScaled(28), textLineHeight(fontSmall_) + uiScaled(10)) * 3,
+                                0, screensScrollMax_);
+      return;
+    }
+    if (b.action == kScrMeshPoint) {
+      if (const auto* s = screensSelected(); s && deckboy::slices::gridActive(*s)) {
+        screensMeshSelected_ = (screensMeshSelected_ + 1) % (s->gridCols * s->gridRows);
+      }
+      return;
+    }
     if (b.action == kScrTab) {
       screensTab_ = std::clamp(b.param, 0, 3);
       return;
@@ -1052,6 +1106,7 @@
         for (int r = 0; r < sel->gridRows; ++r) {
           for (int c = 0; c < sel->gridCols; ++c) {
             if (closeTo(screensMeshPoint(*sel, p, screensOut_, c, r))) {
+              screensMeshSelected_ = r * sel->gridCols + c;
               begin(ScreensDragKind::MeshPoint, r * sel->gridCols + c, screensSlice_);
               return;
             }
@@ -1153,6 +1208,14 @@
   void endScreensDrag() {
     screensDrag_ = ScreensDrag {};
     stageDragging_ = false;
+  }
+
+  void handleScreensWheel(float x, float y, float amount) {
+    if (screensTab_ == 0 && pointInRect(static_cast<int>(x), static_cast<int>(y), screensProperties_)) {
+      screensScroll_ = std::clamp(screensScroll_ - static_cast<int>(amount * uiScaled(80)), 0, screensScrollMax_);
+    } else if (screensTab_ == 3) {
+      stageWheel(static_cast<int>(amount));
+    }
   }
 
   // ── SCREENS over the wire (for tests: scripted input does not reach SDL) ──

@@ -6352,3 +6352,14 @@ ffmpeg could not be started; asking again shortly	ffmpeg no por a cuminsa; ta pu
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg no a contesta den 15 s; ta puntra atrobe pronto
 ffmpeg could not list its encoders; asking again shortly	ffmpeg no por a duna lista di su codificadornan; ta puntra atrobe pronto
 the graphics card would not encode: encoding on the CPU	e carchi grafico no a codifica: ta codifica riba e procesador
+BL X	Abou robes X
+BL Y	Abou robes Y
+BR X	Abou drechi X
+BR Y	Abou drechi Y
+TL X	Ariba robes X
+TL Y	Ariba robes Y
+TR X	Ariba drechi X
+TR Y	Ariba drechi Y
+point X	punto X
+point Y	punto Y
+Scroll down	Rol abou

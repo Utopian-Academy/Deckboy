@@ -6379,3 +6379,14 @@ ffmpeg could not be started; asking again shortly	i-ffmpeg ayikwazanga ukuqalisw
 ffmpeg did not answer within 15 s; asking again shortly	i-ffmpeg ayiphendulanga kungakapheli u-15 s; izobuza futhi maduze
 ffmpeg could not list its encoders; asking again shortly	i-ffmpeg ayikwazanga ukwenza uhlu lwama-encoder ayo; izobuza futhi maduze
 the graphics card would not encode: encoding on the CPU	ikhadi lemidwebo alikwazanga ukufaka ikhodi: kufakwa ikhodi ku-CPU
+BL X	Phansi kwesobunxele X
+BL Y	Phansi kwesobunxele Y
+BR X	Phansi kwesokudla X
+BR Y	Phansi kwesokudla Y
+TL X	Phezulu kwesobunxele X
+TL Y	Phezulu kwesobunxele Y
+TR X	Phezulu kwesokudla X
+TR Y	Phezulu kwesokudla Y
+point X	iphuzu X
+point Y	iphuzu Y
+Scroll down	Skrola phansi

@@ -2139,6 +2139,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "slices failed" }
           python tools/check_screens.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "the Screens window failed" }
+          python tools/check_screens.py --exe build\Release\Deckboy.exe --scale 1.5 --theme ganon
+          if ($LASTEXITCODE -ne 0) { throw "the scaled Screens window failed" }
 
       - uses: actions/setup-node@v4
         if: matrix.features == 'all'
@@ -2163,6 +2165,9 @@ jobs:
             ${{ runner.temp }}/deckboy-programme-colour-*/app.log
             ${{ runner.temp }}/deckboy-programme-colour-*/data/deckboy-crash.log
             ${{ runner.temp }}/deckboy-programme-colour-*/data/*.log
+            ${{ runner.temp }}/deckboy-loopseam-*/log.txt
+            ${{ runner.temp }}/deckboy-loopseam-*/data/*.log
+            ${{ runner.temp }}/deckboy-loopseam-*/data/recordings/*
           if-no-files-found: ignore
 
       - name: Web Monitor HLS and audio/video timing

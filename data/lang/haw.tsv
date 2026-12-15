@@ -6286,3 +6286,14 @@ ffmpeg could not be started; asking again shortly	ʻaʻole hiki ke hoʻomaka i f
 ffmpeg did not answer within 15 s; asking again shortly	ʻaʻole i pane mai ʻo ffmpeg i loko o 15 s; e nīnau hou ma hope iki
 ffmpeg could not list its encoders; asking again shortly	ʻaʻole hiki iā ffmpeg ke helu i kāna mau encoder; e nīnau hou ma hope iki
 the graphics card would not encode: encoding on the CPU	ʻaʻole i hoʻopāʻālua ke kāleka kiʻi: hoʻopāʻālua ʻia ma ka CPU
+BL X	lalo hema X
+BL Y	lalo hema Y
+BR X	lalo ʻākau X
+BR Y	lalo ʻākau Y
+TL X	luna hema X
+TL Y	luna hema Y
+TR X	luna ʻākau X
+TR Y	luna ʻākau Y
+point X	kiko X
+point Y	kiko Y
+Scroll down	ʻŌwili i lalo

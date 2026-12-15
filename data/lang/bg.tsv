@@ -6389,3 +6389,14 @@ ffmpeg could not be started; asking again shortly	ffmpeg не се старти�
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg не отговори до 15 s; ще питам пак след малко
 ffmpeg could not list its encoders; asking again shortly	ffmpeg не можа да изброи енкодерите си; ще питам пак след малко
 the graphics card would not encode: encoding on the CPU	графичната карта не кодира: кодира се на процесора
+BL X	Долу л. X
+BL Y	Долу л. Y
+BR X	Долу д. X
+BR Y	Долу д. Y
+TL X	Горе л. X
+TL Y	Горе л. Y
+TR X	Горе д. X
+TR Y	Горе д. Y
+point X	точка X
+point Y	точка Y
+Scroll down	Превърти надолу

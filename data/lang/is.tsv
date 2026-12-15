@@ -6382,3 +6382,14 @@ ffmpeg could not be started; asking again shortly	tókst ekki að ræsa ffmpeg; 
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg svaraði ekki innan 15 s; spyr aftur innan skamms
 ffmpeg could not list its encoders; asking again shortly	ffmpeg gat ekki talið upp kóðara sína; spyr aftur innan skamms
 the graphics card would not encode: encoding on the CPU	grafíkkortið vildi ekki kóða: kóðað á CPU
+BL X	neðst t.v. X
+BL Y	neðst t.v. Y
+BR X	neðst t.h. X
+BR Y	neðst t.h. Y
+TL X	efst t.v. X
+TL Y	efst t.v. Y
+TR X	efst t.h. X
+TR Y	efst t.h. Y
+point X	punktur X
+point Y	punktur Y
+Scroll down	Skruna niður

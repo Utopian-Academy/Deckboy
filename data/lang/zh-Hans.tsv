@@ -6388,3 +6388,14 @@ ffmpeg could not be started; asking again shortly	无法启动ffmpeg；稍后再
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg在15 s内未响应；稍后再次询问
 ffmpeg could not list its encoders; asking again shortly	ffmpeg无法列出其编码器；稍后再次询问
 the graphics card would not encode: encoding on the CPU	图形卡无法编码：改用 CPU 编码
+BL X	左下 X
+BL Y	左下 Y
+BR X	右下 X
+BR Y	右下 Y
+TL X	左上 X
+TL Y	左上 Y
+TR X	右上 X
+TR Y	右上 Y
+point X	点 X
+point Y	点 Y
+Scroll down	向下滚动

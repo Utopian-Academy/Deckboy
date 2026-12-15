@@ -6344,3 +6344,14 @@ ffmpeg could not be started; asking again shortly	impossibile avviare ffmpeg; nu
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg non ha risposto entro 15 s; nuova richiesta a breve
 ffmpeg could not list its encoders; asking again shortly	ffmpeg non è riuscito a elencare i suoi encoder; nuova richiesta a breve
 the graphics card would not encode: encoding on the CPU	la scheda grafica non ha codificato: codifica sulla CPU
+BL X	Basso sx X
+BL Y	Basso sx Y
+BR X	Basso dx X
+BR Y	Basso dx Y
+TL X	Alto sx X
+TL Y	Alto sx Y
+TR X	Alto dx X
+TR Y	Alto dx Y
+point X	punto X
+point Y	punto Y
+Scroll down	Scorri giù

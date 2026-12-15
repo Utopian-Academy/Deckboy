@@ -6382,3 +6382,14 @@ ffmpeg could not be started; asking again shortly	ffmpeg dest pê nekir; di deme
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg di nav 15 s de bersiv neda; di demeke kurt de dîsa tê pirsîn
 ffmpeg could not list its encoders; asking again shortly	ffmpeg nikaribû kodkerên xwe lîste bike; di demeke kurt de dîsa tê pirsîn
 the graphics card would not encode: encoding on the CPU	karta grafîkê enkod nekir: li ser CPU tê enkodkirin
+BL X	Jêr-çep X
+BL Y	Jêr-çep Y
+BR X	Jêr-rast X
+BR Y	Jêr-rast Y
+TL X	Jor-çep X
+TL Y	Jor-çep Y
+TR X	Jor-rast X
+TR Y	Jor-rast Y
+point X	xal X
+point Y	xal Y
+Scroll down	Gerandina jêr

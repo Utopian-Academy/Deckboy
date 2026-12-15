@@ -6311,3 +6311,14 @@ ffmpeg could not be started; asking again shortly	ffmpeg kon niet starten; wordt
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg antwoordde niet binnen 15 s; wordt zo opnieuw gevraagd
 ffmpeg could not list its encoders; asking again shortly	ffmpeg kon zijn encoders niet opsommen; wordt zo opnieuw gevraagd
 the graphics card would not encode: encoding on the CPU	de grafische kaart kon niet encoderen: encoderen op de CPU
+BL X	LO X
+BL Y	LO Y
+BR X	RO X
+BR Y	RO Y
+TL X	LB X
+TL Y	LB Y
+TR X	RB X
+TR Y	RB Y
+point X	punt X
+point Y	punt Y
+Scroll down	Omlaag scrollen

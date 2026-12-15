@@ -146,6 +146,8 @@ def main():
                       field(output_line(), "render_px"))
             fps = float(field(output_line(), "output_fps") or 0)
             check(abs(fps - rate) <= rate * 0.06, "%s: it draws at %g" % (setting, rate), "output_fps %.1f" % fps)
+            target = float(field(output_line(), "target_hz") or 0)
+            check(abs(target - rate) < 0.01, "%s: frame warnings use its own rate" % setting, target)
             if receiver:
                 got, declared = received(5.0)
                 check(abs(got - rate) <= rate * 0.06, "%s: a receiver gets %g a second" % (setting, rate),

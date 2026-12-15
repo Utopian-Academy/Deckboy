@@ -6407,3 +6407,14 @@ ffmpeg could not be started; asking again shortly	اجرای ffmpeg ممکن ن�
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg در 15 s پاسخ نداد؛ به‌زودی دوباره می‌پرسیم
 ffmpeg could not list its encoders; asking again shortly	ffmpeg نتوانست رمزگذارهایش را فهرست کند؛ به‌زودی دوباره می‌پرسیم
 the graphics card would not encode: encoding on the CPU	کارت گرافیک رمزگذاری نکرد: رمزگذاری روی CPU
+BL X	پایین چپ X
+BL Y	پایین چپ Y
+BR X	پایین راست X
+BR Y	پایین راست Y
+TL X	بالا چپ X
+TL Y	بالا چپ Y
+TR X	بالا راست X
+TR Y	بالا راست Y
+point X	نقطه X
+point Y	نقطه Y
+Scroll down	پیمایش به پایین

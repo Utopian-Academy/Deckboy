@@ -6328,3 +6328,14 @@ ffmpeg could not be started; asking again shortly	ⵓⵔ ⵉⵣⵎⵉⵔ ⴰⴷ 
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg ⵓⵔ ⴷ ⵉⵔⵓⵔ ⵖ 15 s; ⴰⵙⵇⵙⵉ ⴷⴰⵖ ⵖⵉⵍⴰⴷ
 ffmpeg could not list its encoders; asking again shortly	ffmpeg ⵓⵔ ⵉⵣⵎⵉⵔ ⴰⴷ ⵉⵙⴽⵔ ⵜⴰⴱⴷⴰⵔⵜ ⵏ encoder ⵏⵏⵙ; ⴰⵙⵇⵙⵉ ⴷⴰⵖ ⵖⵉⵍⴰⴷ
 the graphics card would not encode: encoding on the CPU	ⵜⴽⴰⵔⴹⴰ ⵏ ⵜⵉⵡⵍⴰⴼⵉⵏ ⵓⵔ ⵜⵣⵎⵉⵔ ⴰⴷ ⵜⵙⵏⴳⵍ: ⴰⵙⵏⴳⵍ ⵅⴼ CPU
+BL X	ⴰⴷⴷⴰⵢ ⴰⵥⵍⵎⴰⴹ X
+BL Y	ⴰⴷⴷⴰⵢ ⴰⵥⵍⵎⴰⴹ Y
+BR X	ⴰⴷⴷⴰⵢ ⴰⴼⴰⵙⵙⵉ X
+BR Y	ⴰⴷⴷⴰⵢ ⴰⴼⴰⵙⵙⵉ Y
+TL X	ⴰⴼⵍⵍⴰ ⴰⵥⵍⵎⴰⴹ X
+TL Y	ⴰⴼⵍⵍⴰ ⴰⵥⵍⵎⴰⴹ Y
+TR X	ⴰⴼⵍⵍⴰ ⴰⴼⴰⵙⵙⵉ X
+TR Y	ⴰⴼⵍⵍⴰ ⴰⴼⴰⵙⵙⵉ Y
+point X	ⵜⴰⵏⵇⵇⵉⴹⵜ X
+point Y	ⵜⴰⵏⵇⵇⵉⴹⵜ Y
+Scroll down	ⴰⵙⵎⵓⵜⵜⵉ ⵙ ⵡⴰⴷⴷⴰⵢ

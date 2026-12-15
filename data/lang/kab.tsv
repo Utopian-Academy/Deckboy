@@ -6325,3 +6325,14 @@ ffmpeg could not be started; asking again shortly	ur yezmir ara ad yessenker ffm
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg ur d-yerri ara deg 15 s; ad nales asteqsi deg kra n wakud
 ffmpeg could not list its encoders; asking again shortly	ffmpeg ur yezmir ara ad d-yefk tabdart n encoder-is; ad nales asteqsi deg kra n wakud
 the graphics card would not encode: encoding on the CPU	takarḍa n tugniwin ur tezmir ara ad tsettengel: asettengel ɣef CPU
+BL X	Adda-zelmaḍ X
+BL Y	Adda-zelmaḍ Y
+BR X	Adda-yeffus X
+BR Y	Adda-yeffus Y
+TL X	Afella-zelmaḍ X
+TL Y	Afella-zelmaḍ Y
+TR X	Afella-yeffus X
+TR Y	Afella-yeffus Y
+point X	tanqiḍt X
+point Y	tanqiḍt Y
+Scroll down	Sefsi d akessar

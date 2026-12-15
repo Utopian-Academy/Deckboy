@@ -6391,3 +6391,14 @@ ffmpeg could not be started; asking again shortly	ffmpeg دەستی پێ نەک�
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg لە ماوەی 15 s وەڵامی نەدایەوە؛ بەم زووانە دووبارە دەپرسرێتەوە
 ffmpeg could not list its encoders; asking again shortly	ffmpeg نەیتوانی ئینکۆدەرەکانی لیست بکات؛ بەم زووانە دووبارە دەپرسرێتەوە
 the graphics card would not encode: encoding on the CPU	کارتی گرافیک ئینکۆدی نەکرد: لەسەر پرۆسێسەر ئینکۆد دەکرێت
+BL X	خوارەوەی چەپ X
+BL Y	خوارەوەی چەپ Y
+BR X	خوارەوەی ڕاست X
+BR Y	خوارەوەی ڕاست Y
+TL X	سەرەوەی چەپ X
+TL Y	سەرەوەی چەپ Y
+TR X	سەرەوەی ڕاست X
+TR Y	سەرەوەی ڕاست Y
+point X	خاڵ X
+point Y	خاڵ Y
+Scroll down	سکڕۆڵ بۆ خوارەوە

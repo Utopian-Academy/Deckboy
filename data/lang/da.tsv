@@ -6322,3 +6322,14 @@ ffmpeg could not be started; asking again shortly	kunne ikke starte ffmpeg; spø
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg svarede ikke inden for 15 s; spørger igen om lidt
 ffmpeg could not list its encoders; asking again shortly	ffmpeg kunne ikke liste sine encodere; spørger igen om lidt
 the graphics card would not encode: encoding on the CPU	grafikkortet ville ikke indkode: indkoder på processoren
+BL X	Nederst v. X
+BL Y	Nederst v. Y
+BR X	Nederst h. X
+BR Y	Nederst h. Y
+TL X	Øverst v. X
+TL Y	Øverst v. Y
+TR X	Øverst h. X
+TR Y	Øverst h. Y
+point X	punkt X
+point Y	punkt Y
+Scroll down	Rul ned

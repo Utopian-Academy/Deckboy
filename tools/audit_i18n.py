@@ -63,7 +63,7 @@ DRAW_HELPERS = [
     # is interface text; and INFO's line helper (app_info_panel.ipp). Before
     # 2026-12-10 neither was here, and INFO -- its labels, its reasons, its
     # "Sound, playlist {1}" -- shipped in no language but English.
-    "format", "addInfoLine",
+    "format", "addInfoLine", "screensButton",
     "drawUIDropdown", "drawUIValueControl", "drawPill", "drawPillToggle",
     "drawSettingsToggle", "drawSettingsStepper", "drawSectionFrame",
     # The cue inspector draws almost every label through these. Not counting

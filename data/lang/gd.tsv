@@ -6382,3 +6382,14 @@ ffmpeg could not be started; asking again shortly	cha deach ffmpeg a thòiseacha
 ffmpeg did not answer within 15 s; asking again shortly	cha do fhreagair ffmpeg taobh a-staigh 15 s; faighnichidh sinn a-rithist a dh'aithghearr
 ffmpeg could not list its encoders; asking again shortly	cha b' urrainn do ffmpeg na còdairean aige a liostadh; faighnichidh sinn a-rithist a dh'aithghearr
 the graphics card would not encode: encoding on the CPU	cha do chòdaich a' chairt grafaigs: a' còdachadh air an CPU
+BL X	Bonn clì X
+BL Y	Bonn clì Y
+BR X	Bonn deas X
+BR Y	Bonn deas Y
+TL X	Mullach clì X
+TL Y	Mullach clì Y
+TR X	Mullach deas X
+TR Y	Mullach deas Y
+point X	puing X
+point Y	puing Y
+Scroll down	Sgrolaich sìos

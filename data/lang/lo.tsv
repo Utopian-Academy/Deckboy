@@ -6299,3 +6299,14 @@ ffmpeg could not be started; asking again shortly	ເລີ່ມ ffmpeg ບໍ�
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg ບໍ່ຕອບພາຍໃນ 15 ວິນາທີ; ຈະຖາມອີກຄັ້ງໃນບໍ່ຊ້າ
 ffmpeg could not list its encoders; asking again shortly	ffmpeg ສະແດງລາຍການຕົວເຂົ້າລະຫັດຂອງມັນບໍ່ໄດ້; ຈະຖາມອີກຄັ້ງໃນບໍ່ຊ້າ
 the graphics card would not encode: encoding on the CPU	ກາດກຣາຟິກເຂົ້າລະຫັດບໍ່ໄດ້: ເຂົ້າລະຫັດດ້ວຍ CPU
+BL X	ລຸ່ມຊ້າຍ X
+BL Y	ລຸ່ມຊ້າຍ Y
+BR X	ລຸ່ມຂວາ X
+BR Y	ລຸ່ມຂວາ Y
+TL X	ເທິງຊ້າຍ X
+TL Y	ເທິງຊ້າຍ Y
+TR X	ເທິງຂວາ X
+TR Y	ເທິງຂວາ Y
+point X	ຈຸດ X
+point Y	ຈຸດ Y
+Scroll down	ເລື່ອນລົງ

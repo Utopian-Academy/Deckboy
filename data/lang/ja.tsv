@@ -6395,3 +6395,14 @@ ffmpeg could not be started; asking again shortly	ffmpegを起動できません
 ffmpeg did not answer within 15 s; asking again shortly	ffmpegが15 s以内に応答しませんでした。まもなく再度問い合わせます
 ffmpeg could not list its encoders; asking again shortly	ffmpegのエンコーダー一覧を取得できませんでした。まもなく再度問い合わせます
 the graphics card would not encode: encoding on the CPU	グラフィックスカードでエンコードできませんでした: CPUでエンコード
+BL X	左下 X
+BL Y	左下 Y
+BR X	右下 X
+BR Y	右下 Y
+TL X	左上 X
+TL Y	左上 Y
+TR X	右上 X
+TR Y	右上 Y
+point X	ポイント X
+point Y	ポイント Y
+Scroll down	下スクロール

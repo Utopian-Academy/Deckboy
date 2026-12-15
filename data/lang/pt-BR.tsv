@@ -6338,3 +6338,14 @@ ffmpeg could not be started; asking again shortly	não foi possível iniciar ffm
 ffmpeg did not answer within 15 s; asking again shortly	o ffmpeg não respondeu em 15 s; perguntando de novo em breve
 ffmpeg could not list its encoders; asking again shortly	o ffmpeg não conseguiu listar seus codificadores; perguntando de novo em breve
 the graphics card would not encode: encoding on the CPU	a placa de vídeo não codificou: codificando no processador
+BL X	IE X
+BL Y	IE Y
+BR X	ID X
+BR Y	ID Y
+TL X	SE X
+TL Y	SE Y
+TR X	SD X
+TR Y	SD Y
+point X	ponto X
+point Y	ponto Y
+Scroll down	Rolar para baixo

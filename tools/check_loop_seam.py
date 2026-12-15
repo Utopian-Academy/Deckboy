@@ -397,7 +397,9 @@ def main():
         kept = os.path.join(os.getcwd(), os.path.basename(rec))
         shutil.copy2(rec, kept)
         print("kept: %s" % kept)
-    if root:
+    if root and (not picture_ok or not sound_ok):
+        print("failed check evidence: %s" % root)
+    elif root:
         shutil.rmtree(root, ignore_errors=True)
     return 0 if picture_ok and sound_ok else 1
 

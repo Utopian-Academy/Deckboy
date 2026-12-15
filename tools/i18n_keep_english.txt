@@ -2909,3 +2909,5 @@ zh-Hant	3840x2160 (2160p UHD)
 zu	1280x720 (720p)
 zu	1920x1080 (1080p)
 zu	3840x2160 (2160p UHD)
+fr	point X
+fr	point Y

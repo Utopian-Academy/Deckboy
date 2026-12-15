@@ -6113,3 +6113,14 @@ ffmpeg could not be started; asking again shortly	nepavyko paleisti ffmpeg; netr
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg neatsakė per 15 s; netrukus bus klausiama vėl
 ffmpeg could not list its encoders; asking again shortly	ffmpeg nepavyko išvardyti savo koduotuvų; netrukus bus klausiama vėl
 the graphics card would not encode: encoding on the CPU	grafikos kortelei nepavyko koduoti: koduojama CPU
+BL X	AK X
+BL Y	AK Y
+BR X	AD X
+BR Y	AD Y
+TL X	VK X
+TL Y	VK Y
+TR X	VD X
+TR Y	VD Y
+point X	taškas X
+point Y	taškas Y
+Scroll down	Slinkti žemyn

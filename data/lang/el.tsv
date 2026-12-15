@@ -6381,3 +6381,14 @@ ffmpeg could not be started; asking again shortly	αδυναμία εκκίνη�
 ffmpeg did not answer within 15 s; asking again shortly	το ffmpeg δεν απάντησε εντός 15 s· νέα ερώτηση σε λίγο
 ffmpeg could not list its encoders; asking again shortly	το ffmpeg δεν μπόρεσε να απαριθμήσει τους κωδικοποιητές του· νέα ερώτηση σε λίγο
 the graphics card would not encode: encoding on the CPU	η κάρτα γραφικών δεν κωδικοποίησε: κωδικοποίηση στον επεξεργαστή
+BL X	Κάτω αρ. X
+BL Y	Κάτω αρ. Y
+BR X	Κάτω δεξ. X
+BR Y	Κάτω δεξ. Y
+TL X	Πάνω αρ. X
+TL Y	Πάνω αρ. Y
+TR X	Πάνω δεξ. X
+TR Y	Πάνω δεξ. Y
+point X	σημείο X
+point Y	σημείο Y
+Scroll down	Κύλιση κάτω

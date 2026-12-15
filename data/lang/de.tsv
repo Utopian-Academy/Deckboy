@@ -6340,3 +6340,14 @@ ffmpeg could not be started; asking again shortly	ffmpeg konnte nicht gestartet 
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg hat nicht innerhalb von 15 s geantwortet; frage gleich noch mal
 ffmpeg could not list its encoders; asking again shortly	ffmpeg konnte seine Encoder nicht auflisten; frage gleich noch mal
 the graphics card would not encode: encoding on the CPU	die Grafikkarte kodierte nicht: Kodierung auf dem Prozessor
+BL X	UL X
+BL Y	UL Y
+BR X	UR X
+BR Y	UR Y
+TL X	OL X
+TL Y	OL Y
+TR X	OR X
+TR Y	OR Y
+point X	Punkt X
+point Y	Punkt Y
+Scroll down	Runterscrollen

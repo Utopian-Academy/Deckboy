@@ -6357,3 +6357,14 @@ ffmpeg could not be started; asking again shortly	nie można uruchomić ffmpeg; 
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg nie odpowiedział w ciągu 15 s; wkrótce zapytam ponownie
 ffmpeg could not list its encoders; asking again shortly	ffmpeg nie podał listy swoich koderów; wkrótce zapytam ponownie
 the graphics card would not encode: encoding on the CPU	karta graficzna nie kodowała: kodowanie na procesorze
+BL X	LD X
+BL Y	LD Y
+BR X	PD X
+BR Y	PD Y
+TL X	LG X
+TL Y	LG Y
+TR X	PG X
+TR Y	PG Y
+point X	punkt X
+point Y	punkt Y
+Scroll down	Przewiń w dół

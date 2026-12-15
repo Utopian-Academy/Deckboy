@@ -6316,3 +6316,12 @@ ffmpeg could not be started; asking again shortly	impossible de lancer ffmpeg ; 
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg n'a pas répondu en 15 s ; nouvelle demande sous peu
 ffmpeg could not list its encoders; asking again shortly	ffmpeg n'a pas pu lister ses encodeurs ; nouvelle demande sous peu
 the graphics card would not encode: encoding on the CPU	la carte graphique n'a pas pu encoder : encodage par le CPU
+BL X	BG X
+BL Y	BG Y
+BR X	BD X
+BR Y	BD Y
+TL X	HG X
+TL Y	HG Y
+TR X	HD X
+TR Y	HD Y
+Scroll down	Défiler vers le bas

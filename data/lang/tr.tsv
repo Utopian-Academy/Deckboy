@@ -6383,3 +6383,14 @@ ffmpeg could not be started; asking again shortly	ffmpeg başlatılamadı; biraz
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg 15 s içinde yanıt vermedi; birazdan yeniden sorulacak
 ffmpeg could not list its encoders; asking again shortly	ffmpeg kodlayıcılarını listeleyemedi; birazdan yeniden sorulacak
 the graphics card would not encode: encoding on the CPU	grafik kartı kodlamadı: işlemcide kodlanıyor
+BL X	Sol alt X
+BL Y	Sol alt Y
+BR X	Sağ alt X
+BR Y	Sağ alt Y
+TL X	Sol üst X
+TL Y	Sol üst Y
+TR X	Sağ üst X
+TR Y	Sağ üst Y
+point X	nokta X
+point Y	nokta Y
+Scroll down	Aşağı kaydır

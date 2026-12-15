@@ -6408,3 +6408,14 @@ ffmpeg could not be started; asking again shortly	Va pel novpati ffmpeg; novtok 
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg va novholi muna 15 s; novtok holtiri kistok
 ffmpeg could not list its encoders; asking again shortly	ffmpeg va pel reti grawiaku sova; novtok holtiri kistok
 the graphics card would not encode: encoding on the CPU	gravekaku kara vagrai: grai kae talwia
+BL X	Ranposa X
+BL Y	Ranposa Y
+BR X	Rannira X
+BR Y	Rannira Y
+TL X	Korposa X
+TL Y	Korposa Y
+TR X	Kornira X
+TR Y	Kornira Y
+point X	kaea X
+point Y	kaea Y
+Scroll down	Tiri dopnira

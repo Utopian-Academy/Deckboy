@@ -29,6 +29,7 @@ SEED = "update_check\t0\nui_sounds\t0\nui_scale\t1.0\n"
 fails = []
 ADD, REMOVE, PIN, CLOSE, SELECT, TOGGLE, DEC, INC, SOURCE, FLIP, MASK, MESH = 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
 F_CROP_X, F_OPACITY = 0, 10
+SCROLL_UP, SCROLL_DOWN = 45, 46
 
 
 def note(name, ok, info=""):
@@ -97,6 +98,21 @@ class Window:
         return found
 
     def press(self, action, param=None):
+        if self.press_visible(action, param):
+            return True
+        # Use the same visible scroll buttons an operator uses. A hidden
+        # button must never be clicked through an off-window test coordinate.
+        for direction in (SCROLL_UP, SCROLL_DOWN):
+            for _ in range(24):
+                before = self.buttons()
+                self.press_visible(direction)
+                if self.press_visible(action, param):
+                    return True
+                if self.buttons() == before:
+                    break
+        return False
+
+    def press_visible(self, action, param=None):
         time.sleep(0.15)   # a frame, so the buttons are this frame's
         for a, p, x, y, w, h in self.buttons():
             if a == action and (param is None or p == param):
@@ -127,7 +143,7 @@ def numbers(listing, which, label):
     return None
 
 
-def run(exe, work):
+def run(exe, work, scale=1.0, theme="dark"):
     picture = work / "halves.png"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=red:s=640x360",
                     "-f", "lavfi", "-i", "color=c=blue:s=320x360",
@@ -135,7 +151,7 @@ def run(exe, work):
     folder = work / "show"
     folder.mkdir()
     show = folder / "show.deckboy"
-    show.write_text(SEED, encoding="utf8")
+    show.write_text(SEED.replace("ui_scale\t1.0", "ui_scale\t" + str(scale)) + "theme\t" + theme + "\n", encoding="utf8")
     with Runtime(exe, folder / "run", show, extra=("--import", str(picture))) as db:
         time.sleep(1.0)
         db.commands("SELECT 1", "TAKE", "OUTPUT SELECT 1", "OUTPUT ON")
@@ -202,6 +218,20 @@ def run(exe, work):
         w.press(TOGGLE, 1)
         note("a slice's on chip switches it off", "(off)" in slices(db), slices(db))
 
+        print("  warp controls reached through the scrolling panel")
+        db.send("SLICE 1 CORNER TL 0 0")
+        note("corner pin X is reachable", w.press(INC, 15))
+        note("the numeric corner control pins the slice", "pinned" in slices(db), slices(db))
+        note("reset corners is reachable", w.press(15))
+        note("reset corners clears the pin", "pinned" not in slices(db), slices(db))
+        note("a mesh point's X is reachable", w.press(INC, 23))
+        saved = db.saved()
+        note("the numeric mesh offset is saved", "0.01" in next(
+            (line for line in saved.splitlines() if line.startswith("output") and "slice 1" in line), ""))
+        if scale > 1.0:
+            db.send("SCREENS SNAP %s" % (work / "warp-controls.bmp"))
+            time.sleep(0.5)
+
         print("  what the output shows, and saving")
         db.commands("SLICE 1 CORNER TL 0 0", "SLICE 1 GRID OFF", "SLICE 1 OPACITY 100", "SLICE 1 CROP 50 0 50 100",
                     "SLICE 1 PLACE 0 0 50 100", "SLICE 2 ON", "SLICE 2 CROP 0 0 50 100", "SLICE 2 PLACE 50 0 50 100")
@@ -218,14 +248,20 @@ def run(exe, work):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--exe", default=str(ROOT / "build/windows/Release/Deckboy.exe"))
+    ap.add_argument("--scale", type=float, default=1.0)
+    ap.add_argument("--theme", default="dark")
+    ap.add_argument("--keep", action="store_true")
     args = ap.parse_args()
     exe = Path(args.exe).resolve()
     print("check: the Screens window\n")
     work = Path(tempfile.mkdtemp(prefix="deckboy-screens-"))
     try:
-        run(exe, work)
+        run(exe, work, args.scale, args.theme)
     finally:
-        shutil.rmtree(work, ignore_errors=True)
+        if args.keep:
+            print("kept: %s" % work)
+        else:
+            shutil.rmtree(work, ignore_errors=True)
     if fails:
         print("\nscreens: %d FAILED: %s" % (len(fails), ", ".join(fails)))
         return 1

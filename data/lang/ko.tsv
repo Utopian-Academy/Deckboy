@@ -6393,3 +6393,14 @@ ffmpeg could not be started; asking again shortly	ffmpeg를 시작할 수 없음
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg가 15초 안에 응답하지 않음; 잠시 후 다시 묻습니다
 ffmpeg could not list its encoders; asking again shortly	ffmpeg가 인코더 목록을 만들 수 없음; 잠시 후 다시 묻습니다
 the graphics card would not encode: encoding on the CPU	그래픽 카드로 인코딩할 수 없음: CPU에서 인코딩
+BL X	좌하 X
+BL Y	좌하 Y
+BR X	우하 X
+BR Y	우하 Y
+TL X	좌상 X
+TL Y	좌상 Y
+TR X	우상 X
+TR Y	우상 Y
+point X	점 X
+point Y	점 Y
+Scroll down	아래로 스크롤

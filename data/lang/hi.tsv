@@ -6396,3 +6396,14 @@ ffmpeg could not be started; asking again shortly	ffmpeg शुरू नही�
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg ने 15 s में उत्तर नहीं दिया; जल्द ही फिर पूछेंगे
 ffmpeg could not list its encoders; asking again shortly	ffmpeg अपने एन्कोडर की सूची नहीं दे सका; जल्द ही फिर पूछेंगे
 the graphics card would not encode: encoding on the CPU	ग्राफ़िक्स कार्ड ने एन्कोड नहीं किया: CPU पर एन्कोडिंग
+BL X	नीचे-बाएँ X
+BL Y	नीचे-बाएँ Y
+BR X	नीचे-दाएँ X
+BR Y	नीचे-दाएँ Y
+TL X	ऊपर-बाएँ X
+TL Y	ऊपर-बाएँ Y
+TR X	ऊपर-दाएँ X
+TR Y	ऊपर-दाएँ Y
+point X	बिंदु X
+point Y	बिंदु Y
+Scroll down	नीचे स्क्रॉल

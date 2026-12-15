@@ -6393,3 +6393,14 @@ ffmpeg could not be started; asking again shortly	не вдалося запус
 ffmpeg did not answer within 15 s; asking again shortly	ffmpeg не відповів за 15 s; незабаром спитаю знову
 ffmpeg could not list its encoders; asking again shortly	ffmpeg не зміг вивести список своїх кодувальників; незабаром спитаю знову
 the graphics card would not encode: encoding on the CPU	відеокарта не стала кодувати: кодування процесором
+BL X	НЛ X
+BL Y	НЛ Y
+BR X	НП X
+BR Y	НП Y
+TL X	ВЛ X
+TL Y	ВЛ Y
+TR X	ВП X
+TR Y	ВП Y
+point X	точка X
+point Y	точка Y
+Scroll down	Прокрутка вниз

@@ -6405,3 +6405,14 @@ ffmpeg could not be started; asking again shortly	تعذر تشغيل ffmpeg؛ �
 ffmpeg did not answer within 15 s; asking again shortly	لم يستجب ffmpeg خلال 15 s؛ سنسأل مجددًا بعد قليل
 ffmpeg could not list its encoders; asking again shortly	تعذر على ffmpeg سرد مُرمِّزاته؛ سنسأل مجددًا بعد قليل
 the graphics card would not encode: encoding on the CPU	تعذّر الترميز على بطاقة الرسوميات: يجري الترميز على المعالج
+BL X	أسفل اليسار X
+BL Y	أسفل اليسار Y
+BR X	أسفل اليمين X
+BR Y	أسفل اليمين Y
+TL X	أعلى اليسار X
+TL Y	أعلى اليسار Y
+TR X	أعلى اليمين X
+TR Y	أعلى اليمين Y
+point X	نقطة X
+point Y	نقطة Y
+Scroll down	تمرير لأسفل
