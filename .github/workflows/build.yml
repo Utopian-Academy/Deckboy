@@ -1962,6 +1962,9 @@ jobs:
         if: matrix.features == 'all'
         shell: pwsh
         run: |
+          # Keep Python's temporary evidence where the artifact step looks.
+          $env:TEMP = $env:RUNNER_TEMP
+          $env:TMP = $env:RUNNER_TEMP
           # CreateProcess must launch the real tools, not Chocolatey's shims.
           $real = Get-ChildItem -Path 'C:\ProgramData\chocolatey\lib\ffmpeg-full' -Recurse `
                     -Filter ffmpeg.exe -ErrorAction Stop |
@@ -1997,7 +2000,8 @@ jobs:
           python tools/check_loop_seam.py --exe build\Release\Deckboy.exe --rate 30 --loop-count 3
           if ($LASTEXITCODE -ne 0) { throw "repeats did not stop after three passes" }
           Remove-Item Env:SDL_AUDIODRIVER
-          python tools/check_tracker_follow.py --exe build\Release\Deckboy.exe --late 1.5
+          python tools/check_tracker_follow.py --exe build\Release\Deckboy.exe --late 1.5 `
+            --keep "$env:RUNNER_TEMP/tracker-follow-windows"
           if ($LASTEXITCODE -ne 0) { throw "tracker follow failed" }
           python tools/check_undo_live.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "undo and the live show failed" }
@@ -2170,6 +2174,7 @@ jobs:
             ${{ runner.temp }}/deckboy-loopseam-*/data/recordings/*
             ${{ runner.temp }}/tracker-follow-*/*-timing.json
             ${{ runner.temp }}/tracker-follow-*/*-run/app.log
+            ${{ runner.temp }}/tracker-follow-*/*-run/state/*.log
           if-no-files-found: ignore
 
       - name: Web Monitor HLS and audio/video timing

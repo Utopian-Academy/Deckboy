@@ -95,12 +95,14 @@ def run_case(exe, work, template, case, late):
     show = work / f"{name}.deckboy"
     show.write_text(with_step_length(template, mode, post), encoding="utf8")
     samples = []
+    observations = []
     action_times = []
     switched = None
     with Runtime(exe, work / f"{name}-run", show) as db:
         db.commands("SELECT 1", f"SPEED {speed}", "TRACKER LOOP OFF")
         start = time.monotonic()
         db.send("TRACKER PLAY")
+        play_answered = time.monotonic() - start
         pending = list(actions)
         limit = (expected or 9.0) + 3.0
         while time.monotonic() - start < limit:
@@ -112,7 +114,11 @@ def run_case(exe, work, template, case, late):
                 reply = db.send(command)
                 action_times.append(dict(command=command, scheduled=scheduled, before=round(before, 3),
                                          after=round(time.monotonic() - start, 3), reply=reply))
+            status_before = time.monotonic() - start
             deck = json.loads(db.send("STATUS JSON"))["decks"][0]
+            status_after = time.monotonic() - start
+            observations.append(dict(before=status_before, after=status_after, deck=deck))
+            elapsed = (status_before + status_after) / 2
             samples.append((round(elapsed, 2), deck.get("active"), deck.get("status"),
                             deck.get("position")))
             if deck.get("active") == 2:
@@ -129,7 +135,8 @@ def run_case(exe, work, template, case, late):
     elif name == "speed-change" and "SPEED 0.5" in delivered:
         expected = 8.0 - delivered["SPEED 0.5"]
     (work / f"{name}-timing.json").write_text(
-        json.dumps(dict(actions=action_times, samples=samples), indent=2), encoding="utf8")
+        json.dumps(dict(play_answered=play_answered, actions=action_times,
+                        samples=samples, observations=observations), indent=2), encoding="utf8")
     if expected is None:
         ok = switched is None
     else:
@@ -138,6 +145,7 @@ def run_case(exe, work, template, case, late):
         # too (419 held a double-speed cue two seconds), so --late stays small.
         ok = switched is not None and expected - .3 <= switched <= expected + late
     return dict(name=name, expected=expected, scheduled_expected=scheduled_expected,
+                play_answered=round(play_answered, 3),
                 switched=switched and round(switched, 2),
                 ok=ok, tracker=tracker, actions=action_times, last=samples[-3:])
 

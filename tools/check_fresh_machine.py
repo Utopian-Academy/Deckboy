@@ -98,10 +98,15 @@ def close_windows_of(pid):
 
 
 def main():
+    global PORT
     ap = argparse.ArgumentParser()
     ap.add_argument("--zip", required=True)
     ap.add_argument("--shots", default="fresh-machine-shots")
+    ap.add_argument("--port", type=int, default=PORT, help="isolated local control port (default: 5510)")
     args = ap.parse_args()
+    if not 1 <= args.port <= 65535:
+        ap.error("--port must be between 1 and 65535")
+    PORT = args.port
     zips = glob.glob(args.zip)
     if not zips:
         print("no zip matches %s" % args.zip)
@@ -140,6 +145,7 @@ def main():
     if fails:
         return 1
     env = dict(os.environ, SDL_AUDIODRIVER="dummy", SDL_AUDIO_DRIVER="dummy")
+    env["DECKBOY_COMPANION_PORT"] = str(PORT)
     for leak in ("DECKBOY_ROOT", "DECKBOY_STATE_DIR", "DECKBOY_PROJECT", "DECKBOY_FFMPEG", "DECKBOY_FFPROBE",
                  "DECKBOY_HIDE_WINDOWS"):
         env.pop(leak, None)
