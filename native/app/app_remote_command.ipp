@@ -308,14 +308,16 @@
         return std::nullopt;
       }
     };
-    auto parseNumber = [&](size_t tokenIndex) -> std::optional<double> {
+    auto parseNumber = [&](size_t tokenIndex, bool allowPercent = false) -> std::optional<double> {
       if (tokenIndex >= parts.size()) {
         return std::nullopt;
       }
       try {
         std::size_t consumed = 0;
         const double value = std::stod(parts[tokenIndex], &consumed);
-        if (consumed == parts[tokenIndex].size() && std::isfinite(value)) {
+        const bool complete = consumed == parts[tokenIndex].size() ||
+          (allowPercent && consumed + 1 == parts[tokenIndex].size() && parts[tokenIndex].back() == '%');
+        if (complete && std::isfinite(value)) {
           return value;
         }
       } catch (...) {
@@ -10604,7 +10606,7 @@
           const int second = other ? static_cast<int>(*other) - 1 : -1;
           const std::string overlapText = parts.size() > 4 ? parts[4] : std::string();
           const bool percent = !overlapText.empty() && overlapText.back() == '%';
-          const auto overlap = parseNumber(4);
+          const auto overlap = parseNumber(4, true);
           if (second < 0 || second >= static_cast<int>(project_.outputs.size()) || second == first || !overlap) {
             failRemoteCommand(std::string(verb) + ": expected <other output number> <overlap in pixels, or n% of the picture>");
             return;

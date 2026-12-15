@@ -94,6 +94,14 @@ def main():
         db.send("OUTPUT SELECT 1")
         time.sleep(3.0)
 
+        reply = db.send("VIDEO BLEND PAIR 2 10%")
+        note("PAIR accepts an explicit percentage", reply.startswith("OK"), reply)
+        before = db.send("VIDEO BLEND")
+        for bad in ("10junk%", "nan%", "inf%", "10%%"):
+            reply = db.send("VIDEO BLEND PAIR 2 " + bad)
+            note("PAIR refuses " + bad, reply.startswith("ERR"), reply)
+        note("invalid overlap leaves the blend unchanged", db.send("VIDEO BLEND") == before)
+
         def measure(label):
             a, b = snap(1), snap(2)
             if not a or not b:
