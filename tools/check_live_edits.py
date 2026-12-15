@@ -195,6 +195,15 @@ def main():
         base = sound()
         check(base > -40, "playing: the tone sounds", "M=%.1f" % base)
 
+        # Numeric input must be a whole, finite number. stod accepts NaN and
+        # numeric prefixes unless its caller checks both explicitly.
+        for bad in ("SPEED nan", "SPEED 2oops", "AUDIOPAN nan", "AUDIOPAN 0.5junk",
+                    "AUDIOGAIN inf", "AUDIOMONO nan"):
+            reply = db.send(bad).strip()
+            check(reply.startswith("ERR"), bad + " is refused", reply[:100])
+        level = sound()
+        check(abs(level - base) < 3, "refused numbers leave the live sound unchanged", "M=%.1f" % level)
+
         cmd("CUEAUDIO OFF")
         level = sound()
         check(base > -40 and level < -90, "CUEAUDIO OFF while playing -> silent", "M=%.1f" % level)

@@ -313,10 +313,15 @@
         return std::nullopt;
       }
       try {
-        return std::stod(parts[tokenIndex]);
+        std::size_t consumed = 0;
+        const double value = std::stod(parts[tokenIndex], &consumed);
+        if (consumed == parts[tokenIndex].size() && std::isfinite(value)) {
+          return value;
+        }
       } catch (...) {
-        return std::nullopt;
       }
+      failRemoteCommand(command + ": expected a finite number, got " + parts[tokenIndex]);
+      return std::nullopt;
     };
     auto parseToggleWord = [&](size_t tokenIndex) -> std::optional<bool> {
       if (tokenIndex >= parts.size()) {
