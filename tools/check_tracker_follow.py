@@ -95,6 +95,7 @@ def run_case(exe, work, template, case, late):
     show = work / f"{name}.deckboy"
     show.write_text(with_step_length(template, mode, post), encoding="utf8")
     samples = []
+    action_times = []
     switched = None
     with Runtime(exe, work / f"{name}-run", show) as db:
         db.commands("SELECT 1", f"SPEED {speed}", "TRACKER LOOP OFF")
@@ -106,7 +107,11 @@ def run_case(exe, work, template, case, late):
             time.sleep(.1)
             elapsed = time.monotonic() - start
             while pending and elapsed >= pending[0][0]:
-                db.send(pending.pop(0)[1])
+                scheduled, command = pending.pop(0)
+                before = time.monotonic() - start
+                reply = db.send(command)
+                action_times.append(dict(command=command, scheduled=scheduled, before=round(before, 3),
+                                         after=round(time.monotonic() - start, 3), reply=reply))
             deck = json.loads(db.send("STATUS JSON"))["decks"][0]
             samples.append((round(elapsed, 2), deck.get("active"), deck.get("status"),
                             deck.get("position")))
@@ -114,6 +119,17 @@ def run_case(exe, work, template, case, late):
                 switched = elapsed
                 break
         tracker = db.send("TRACKER")
+    # A busy runner can deliver PAUSE later than its scheduled wall-clock
+    # time. Judge the duration actually requested, not a two-second pause
+    # that never happened. Preserve both timestamps for every command.
+    scheduled_expected = expected
+    delivered = {a["command"]: (a["before"] + a["after"]) / 2 for a in action_times}
+    if name == "pause-resume" and "PAUSE" in delivered and "PLAY" in delivered:
+        expected = 4.0 + delivered["PLAY"] - delivered["PAUSE"]
+    elif name == "speed-change" and "SPEED 0.5" in delivered:
+        expected = 8.0 - delivered["SPEED 0.5"]
+    (work / f"{name}-timing.json").write_text(
+        json.dumps(dict(actions=action_times, samples=samples), indent=2), encoding="utf8")
     if expected is None:
         ok = switched is None
     else:
@@ -121,8 +137,9 @@ def run_case(exe, work, template, case, late):
         # observation; early is the fault. Holding seconds too long is a fault
         # too (419 held a double-speed cue two seconds), so --late stays small.
         ok = switched is not None and expected - .3 <= switched <= expected + late
-    return dict(name=name, expected=expected, switched=switched and round(switched, 2),
-                ok=ok, tracker=tracker, last=samples[-3:])
+    return dict(name=name, expected=expected, scheduled_expected=scheduled_expected,
+                switched=switched and round(switched, 2),
+                ok=ok, tracker=tracker, actions=action_times, last=samples[-3:])
 
 
 def main():
@@ -133,7 +150,7 @@ def main():
     ap.add_argument("--keep", help="work directory to keep (default: a temp dir)")
     args = ap.parse_args()
     exe = Path(args.exe).resolve()
-    work = Path(args.keep) if args.keep else Path(tempfile.mkdtemp(prefix="tracker-follow-"))
+    work = Path(args.keep).resolve() if args.keep else Path(tempfile.mkdtemp(prefix="tracker-follow-"))
     work.mkdir(parents=True, exist_ok=True)
     motion, blue = work / "motion.mp4", work / "blue.mp4"
     make_clip(motion)
