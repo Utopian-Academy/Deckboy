@@ -900,19 +900,6 @@
   // SDL_RenderPresent, traced when DECKBOY_PRESENT_TRACE is set. `label` is
   // "desk", "monitors" or "out"; an output's number follows its label.
   void presentTraced(SDL_Renderer* renderer, const char* label, int outputIndex = -1) {
-#ifdef _WIN32
-    // A never-shown D3D11 desk has no DWM consumer on headless runners.
-    // Present can therefore wait forever for the previous flip. Submit its
-    // drawing without a flip; UISNAP reads the back buffer before this call.
-    // SDL_GPU still needs Present to submit its command buffer.
-    if (renderer == controlRenderer_ && windowsHiddenForMeasurement()) {
-      const char* name = SDL_GetRendererName(renderer);
-      if (name && std::strcmp(name, "direct3d11") == 0) {
-        SDL_FlushRenderer(renderer);
-        return;
-      }
-    }
-#endif
     if (!presentTrace_) {
       SDL_RenderPresent(renderer);
       return;
