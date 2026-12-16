@@ -6393,3 +6393,42 @@ TR Y	efst t.h. Y
 point X	punktur X
 point Y	punktur Y
 Scroll down	Skruna niður
+Glide	Svif
+glide	svif
+Linger	Dvöl
+Travel	Ferð
+linger	dvöl
+travel	ferð
+Machine	Vél
+machine	vél
+There and back	Fram og til baka
+there and back	fram og til baka
+Overall brightness	Heildarbirtustig
+Nearer or further; 50 as built	Nær eða fjær; 50 eins og upphaflega
+The last machine a journey visits	Síðasta vélin sem ferð heimsækir
+The first machine a journey visits	Fyrsta vélin sem ferð heimsækir
+Turns every colour round the wheel	Snýr hverjum lit um hringinn
+How much the programme sound moves it	Hve mikið hljóð dagskrár hreyfir það
+0-100%: nearer or further, 50 as built	0-100%: nær eða fjær, 50 eins og upphaflega
+select a Sutekh Time Tunneller cue first	veldu fyrst Sutekh Time Tunneller-cue
+0-100%: turns every colour round the wheel	0-100%: snýr hverjum lit um hringinn
+0 none, 50 as each machine had it, 100 more	0 ekkert, 50 eins og hver vél hafði það, 100 meira
+Machine 1-29: the last one a journey visits	Vél 1-29: sú síðasta sem ferð heimsækir
+Machine 1-29: the first one a journey visits	Vél 1-29: sú fyrsta sem ferð heimsækir
+0-100%: how much the programme sound moves it	0-100%: hve mikið hljóð dagskrár hreyfir það
+0-100%: the machines' own motion, 50 as built	0-100%: eigin hreyfing vélanna, 50 eins og upphaflega
+Sutekh Time Tunneller (video synths, 1962 to 2026)	Sutekh Time Tunneller (vídeósyntar, 1962 til 2026)
+0-100%: 0 none, 50 as each machine had it, 100 more	0-100%: 0 ekkert, 50 eins og hver vél hafði það, 100 meira
+0-100%: how long it stays at each machine on the way	0-100%: hve lengi það staldrar við hverja vél á leiðinni
+1-29, 1962 to 2026; between two, the picture is part of each	1-29, 1962 til 2026; á milli tveggja er myndin blanda af báðum
+0 coarse, 1 normal, 2 fine. Finer costs more of the processor	0 gróft, 1 venjulegt, 2 fínt. Fínna kostar meira af örgjörvanum
+0 coarse, 1 normal, 2 fine; finer costs more of the processor	0 gróft, 1 venjulegt, 2 fínt; fínna kostar meira af örgjörvanum
+0 off: round again from the first; 1 on: back the way it came	0 af: aftur hring frá þeirri fyrstu; 1 á: til baka sömu leið
+How long it stays at each machine on the way. 0 never stops moving	Hve lengi það staldrar við hverja vél á leiðinni. 0 hættir aldrei að hreyfast
+The machines' own motion: 50 as built, 0 a quarter, 100 four times	Eigin hreyfing vélanna: 50 eins og upphaflega, 0 fjórðungur, 100 fjórfalt
+How long a change of machine takes to arrive, when it does not travel	Hve langan tíma vélaskipti taka að berast, þegar það ferðast ekki
+0-100%: 0 stands still; above 0 it goes from machine to machine by itself	0-100%: 0 stendur kyrrt; yfir 0 fer það sjálft frá vél til vélar
+Which machine it stands at, 1962 to 2026. Between two, the picture is part of each	Hvaða vél það stendur við, 1962 til 2026. Á milli tveggja er myndin blanda af báðum
+0 stands still; above 0 it goes from machine to machine by itself, faster as it rises	0 stendur kyrrt; yfir 0 fer það sjálft frá vél til vélar, hraðar eftir því sem gildið hækkar
+0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: hve langan tíma vélaskipti taka, um 0,1 s til 9 s, mest þrjár vélar á sekúndu
+LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [gildi]

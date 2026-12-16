@@ -6390,3 +6390,42 @@ TR Y	Phezulu kwesokudla Y
 point X	iphuzu X
 point Y	iphuzu Y
 Scroll down	Skrola phansi
+Glide	Ukushelela
+glide	ukushelela
+Linger	Ukuhlala
+Travel	Ukuhamba
+linger	ukuhlala
+travel	ukuhamba
+Machine	Umshini
+machine	umshini
+There and back	Ukuya nokubuya
+there and back	ukuya nokubuya
+Overall brightness	Ukukhanya kukonke
+Nearer or further; 50 as built	Eduze noma kude; 50 njengoba wakhiwa
+The last machine a journey visits	Umshini wokugcina ovakashelwa uhambo
+The first machine a journey visits	Umshini wokuqala ovakashelwa uhambo
+Turns every colour round the wheel	Izungezisa yonke imibala esondweni lemibala
+How much the programme sound moves it	Izinga umsindo wohlelo oyinyakazisa ngalo
+0-100%: nearer or further, 50 as built	0-100%: eduze noma kude, 50 njengoba wakhiwa
+select a Sutekh Time Tunneller cue first	khetha i-cue ye-Sutekh Time Tunneller kuqala
+0-100%: turns every colour round the wheel	0-100%: izungezisa yonke imibala esondweni lemibala
+0 none, 50 as each machine had it, 100 more	0 lutho, 50 njengoba umshini ngamunye wawunjalo, 100 okuningi
+Machine 1-29: the last one a journey visits	Umshini 1-29: owokugcina ovakashelwa uhambo
+Machine 1-29: the first one a journey visits	Umshini 1-29: owokuqala ovakashelwa uhambo
+0-100%: how much the programme sound moves it	0-100%: izinga umsindo wohlelo oyinyakazisa ngalo
+0-100%: the machines' own motion, 50 as built	0-100%: ukunyakaza kwemishini uqobo, 50 njengoba yakhiwa
+Sutekh Time Tunneller (video synths, 1962 to 2026)	Sutekh Time Tunneller (ama-synth evidiyo, 1962 kuya ku-2026)
+0-100%: 0 none, 50 as each machine had it, 100 more	0-100%: 0 lutho, 50 njengoba umshini ngamunye wawunjalo, 100 okuningi
+0-100%: how long it stays at each machine on the way	0-100%: isikhathi ehlala ngaso emshinini ngamunye endleleni
+1-29, 1962 to 2026; between two, the picture is part of each	1-29, 1962 kuya ku-2026; phakathi kwemibili, isithombe siyingxenye yayo yomibili
+0 coarse, 1 normal, 2 fine. Finer costs more of the processor	0 okumahhadlahhadla, 1 okuvamile, 2 okucolisekile. Okucolisekile kudla iprosesa kakhulu
+0 coarse, 1 normal, 2 fine; finer costs more of the processor	0 okumahhadlahhadla, 1 okuvamile, 2 okucolisekile; okucolisekile kudla iprosesa kakhulu
+0 off: round again from the first; 1 on: back the way it came	0 valiwe: iqala futhi kowokuqala; 1 vuliwe: ibuya ngendlela efike ngayo
+How long it stays at each machine on the way. 0 never stops moving	Isikhathi ehlala ngaso emshinini ngamunye endleleni. 0 ayiyeki ukunyakaza
+The machines' own motion: 50 as built, 0 a quarter, 100 four times	Ukunyakaza kwemishini uqobo: 50 njengoba yakhiwa, 0 ingxenye yesine, 100 kane
+How long a change of machine takes to arrive, when it does not travel	Isikhathi esithathwa ukushintsha umshini, uma ingahambi
+0-100%: 0 stands still; above 0 it goes from machine to machine by itself	0-100%: 0 imile; ngaphezu kuka-0 iyazihambela isuka komunye umshini iye komunye
+Which machine it stands at, 1962 to 2026. Between two, the picture is part of each	Umshini ekuwo, 1962 kuya ku-2026. Phakathi kwemibili, isithombe siyingxenye yayo yomibili
+0 stands still; above 0 it goes from machine to machine by itself, faster as it rises	0 imile; ngaphezu kuka-0 iyazihambela isuka komunye umshini iye komunye, ishesha njengoba inyuka
+0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: isikhathi esithathwa ukushintsha umshini, cishe ku-0.1 s kuya ku-9 s, ubuningi imishini emithathu ngomzuzwana
+LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [inani]

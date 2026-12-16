@@ -1224,6 +1224,11 @@ class MediaEngine {
   static bool timerLogoPixels(const std::string& path, int height, int& width,
                               std::vector<std::uint8_t>& rgba);
 
+  // Where a Sutekh Time Tunneller cue is NOW, in machines from 0 (it may be
+  // travelling, or gliding to where it was set): from its biggest picture
+  // drawn in the last two seconds. -1 when none was.
+  static double sutekhPositionNow(const std::string& cueId);
+
   static std::optional<DecodedFrame> buildPatternFrame(const Cue& cue, double animTime = 0.0,
                                                        int fallbackWidth = kOutputWidth,
                                                        int fallbackHeight = kOutputHeight);

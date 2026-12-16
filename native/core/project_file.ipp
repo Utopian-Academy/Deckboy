@@ -1328,6 +1328,9 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
         << '\t' << (cue.geometryWiggle ? 1 : 0)
         // vs + 244: its layer styles, only what differs from none
         << '\t' << escapeField(deckboy::style::serialize(cue.layerStyle))
+        // vs + 245: a Sutekh Time Tunneller's controls; empty on every other cue
+        << '\t' << escapeField(cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "sutekh"
+                                   ? serializeSutekh(cue.sutekh) : std::string())
         << '\n';
   };
   for (size_t deckIndex = 0; deckIndex < project.decks.size(); ++deckIndex) {
@@ -3521,6 +3524,9 @@ Project loadProject(const fs::path& projectFile,
         }
         if (fields.size() >= static_cast<std::size_t>(vs + 245)) {
           cue.layerStyle = deckboy::style::parse(safeString(fields, vs + 244));
+        }
+        if (fields.size() >= static_cast<std::size_t>(vs + 246)) {
+          parseSutekh(safeString(fields, vs + 245), cue.sutekh);
         }
       }
       // A MASTER CUE HAS NO PATH, and this gate would have dropped it on load

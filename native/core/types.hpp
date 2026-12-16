@@ -893,6 +893,31 @@ struct IsfSetting {
 // A shader cue's oscillators: base + input index (at most kIsfMaxInputs).
 inline constexpr int kIsfMaxInputs = 32;
 
+// A SUTEKH TIME TUNNELLER source (engine/sutekh_tunneller.hpp): a video
+// synthesiser that travels through the machines of video synthesis, 1962 to
+// 2026, morphing from one to the next. `machine` is the position along them,
+// 0 the first and kSutekhMachines-1 the last, and need not be whole: between
+// two machines the picture is part of each. The rest are 0-1 so an
+// oscillator can swing them (Cue::paramLfo).
+inline constexpr int kSutekhMachines = 29;   // engine/sutekh_tunneller.hpp stations(); a smoke test checks they agree
+struct SutekhSettings {
+  double machine = 0.0;   // where it stands while it does not travel
+  double travel = 0.0;    // 0 stands still; above 0 it moves on by itself
+  double linger = 0.5;    // how long it stays at each machine on the way
+  double glide = 0.35;    // how long a change of machine takes to arrive
+  int from = 0;           // the first machine a journey visits
+  int to = kSutekhMachines - 1;   // and the last
+  bool bounce = false;    // there and back, rather than round again
+  double speed = 0.5;     // the machines' own motion: 0.25x at 0, 4x at 1
+  double scale = 0.5;     // nearer or further
+  double colour = 0.0;    // turns every colour round the wheel
+  double feedback = 0.5;  // 0 none, 0.5 as the machine had it, 1 more
+  double listens = 0.5;   // how much the programme sound moves it
+  double bright = 0.5;
+  int detail = 1;         // 0 coarse, 1 normal, 2 fine
+  bool operator==(const SutekhSettings&) const = default;
+};
+
 struct PortalSettings {
   int blobs = 18;        // how many are alive at once, 3-48
   double size = 0.5;     // how big a blob grows, 0-1
@@ -2229,6 +2254,8 @@ struct Cue {
   // and how it plays. Empty on every other cue.
   deckboy::draw::Drawing drawing;
   SwirlSettings swirl;
+  // A Sutekh Time Tunneller's controls. Only meaningful on a "sutekh" pattern cue.
+  SutekhSettings sutekh;
   // A Moire source's controls. Only meaningful on a "moire-field" pattern cue.
   MoireSettings moire;
   LumiaSettings lumia;

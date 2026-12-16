@@ -1,5 +1,10 @@
 # CHANGES - Incremental Updates (March-October 2026)
 
+## Unreleased - next after v0.99.436
+
+### Desk
+- New: **the Sutekh Time Tunneller**, under SOURCE > MADE BY DECKBOY. A video synthesiser that travels through 29 machines of video synthesis, 1962 to 2026: ANIMAC, Slater, Scanimate, Siegel PCS, Paik/Abe, VIDIUM, CVI Quantizer, Beck DVS, GROOVE, Sandin IP, Rutt/Etra, Jones Colorizer, Video Weaver, EMS Spectre, Jones Digitizer, Chromaton 14, Atari Video Music, Jones Frame Buffer, Chromachron, Chromascope, Fairlight CVI, SoundScope, LZX, Milkymist, Video Scope, Ming Mecca, Video Equations, Waveblitter and Videomancer. Each is one signal chain set differently, so between two machines the picture is part of each and never cuts. **machine** picks where it stands; **travel** sends it from machine to machine by itself, between **from** and **to**, round again or **there and back**; **linger** holds it at each one; **glide** sets how long a change of machine takes. Also **speed**, **scale**, **colour**, **feedback**, **listens** (the scopes draw the programme's own waveform), **brightness** and **detail**, each with a ~. While it moves, the section shows where it is now. Remote: `SUTEKH`.
+
 ## Unreleased - v0.99.436
 
 ### Desk

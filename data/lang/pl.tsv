@@ -6368,3 +6368,42 @@ TR Y	PG Y
 point X	punkt X
 point Y	punkt Y
 Scroll down	Przewiń w dół
+Glide	Przejście
+glide	przejście
+Linger	Postój
+Travel	Podróż
+linger	postój
+travel	podróż
+Machine	Maszyna
+machine	maszyna
+There and back	Tam i z powrotem
+there and back	tam i z powrotem
+Overall brightness	Jasność ogólna
+Nearer or further; 50 as built	Bliżej lub dalej; 50 jak w oryginale
+The last machine a journey visits	Ostatnia maszyna odwiedzana w podróży
+The first machine a journey visits	Pierwsza maszyna odwiedzana w podróży
+Turns every colour round the wheel	Obraca każdy kolor wzdłuż koła
+How much the programme sound moves it	Jak mocno porusza nim dźwięk programu
+0-100%: nearer or further, 50 as built	0-100%: bliżej lub dalej, 50 jak w oryginale
+select a Sutekh Time Tunneller cue first	najpierw wybierz cue Sutekh Time Tunneller
+0-100%: turns every colour round the wheel	0-100%: obraca każdy kolor wzdłuż koła
+0 none, 50 as each machine had it, 100 more	0 brak, 50 jak w każdej maszynie, 100 więcej
+Machine 1-29: the last one a journey visits	Maszyna 1-29: ostatnia odwiedzana w podróży
+Machine 1-29: the first one a journey visits	Maszyna 1-29: pierwsza odwiedzana w podróży
+0-100%: how much the programme sound moves it	0-100%: jak mocno porusza nim dźwięk programu
+0-100%: the machines' own motion, 50 as built	0-100%: własny ruch maszyn, 50 jak w oryginale
+Sutekh Time Tunneller (video synths, 1962 to 2026)	Sutekh Time Tunneller (syntezatory wideo, od 1962 do 2026)
+0-100%: 0 none, 50 as each machine had it, 100 more	0-100%: 0 brak, 50 jak w każdej maszynie, 100 więcej
+0-100%: how long it stays at each machine on the way	0-100%: jak długo zostaje przy każdej maszynie po drodze
+1-29, 1962 to 2026; between two, the picture is part of each	1-29, od 1962 do 2026; pomiędzy dwiema obraz jest częściowo z każdej
+0 coarse, 1 normal, 2 fine. Finer costs more of the processor	0 zgrubny, 1 normalny, 2 dokładny. Dokładniejszy bardziej obciąża procesor
+0 coarse, 1 normal, 2 fine; finer costs more of the processor	0 zgrubny, 1 normalny, 2 dokładny; dokładniejszy bardziej obciąża procesor
+0 off: round again from the first; 1 on: back the way it came	0 wył.: znów od pierwszej; 1 wł.: z powrotem tą samą drogą
+How long it stays at each machine on the way. 0 never stops moving	Jak długo zostaje przy każdej maszynie po drodze. 0 nigdy się nie zatrzymuje
+The machines' own motion: 50 as built, 0 a quarter, 100 four times	Własny ruch maszyn: 50 jak w oryginale, 0 jedna czwarta, 100 czterokrotnie
+How long a change of machine takes to arrive, when it does not travel	Jak długo trwa zmiana maszyny, gdy nie podróżuje
+0-100%: 0 stands still; above 0 it goes from machine to machine by itself	0-100%: 0 stoi w miejscu; powyżej 0 sam przechodzi od maszyny do maszyny
+Which machine it stands at, 1962 to 2026. Between two, the picture is part of each	Przy której maszynie stoi, od 1962 do 2026. Pomiędzy dwiema obraz jest częściowo z każdej
+0 stands still; above 0 it goes from machine to machine by itself, faster as it rises	0 stoi w miejscu; powyżej 0 sam przechodzi od maszyny do maszyny, tym szybciej, im wyżej
+0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: czas zmiany maszyny, ok. 0,1 s do 9 s, najwyżej trzy maszyny na sekundę
+LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [wartość]

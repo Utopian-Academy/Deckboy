@@ -6402,3 +6402,42 @@ TR Y	سەرەوەی ڕاست Y
 point X	خاڵ X
 point Y	خاڵ Y
 Scroll down	سکڕۆڵ بۆ خوارەوە
+Glide	خلیسکان
+glide	خلیسکان
+Linger	مانەوە
+Travel	گەشت
+linger	مانەوە
+travel	گەشت
+Machine	ئامێر
+machine	ئامێر
+There and back	چوون و گەڕانەوە
+there and back	چوون و گەڕانەوە
+Overall brightness	ڕووناکیی گشتی
+Nearer or further; 50 as built	نزیکتر یان دوورتر؛ 50 وەک ئەسڵی
+The last machine a journey visits	دوایین ئامێر کە گەشتێک سەردانی دەکات
+The first machine a journey visits	یەکەم ئامێر کە گەشتێک سەردانی دەکات
+Turns every colour round the wheel	هەموو ڕەنگێک بە بازنەکەدا دەسووڕێنێت
+How much the programme sound moves it	دەنگی بەرنامە چەندە دەیجوڵێنێت
+0-100%: nearer or further, 50 as built	0-100%: نزیکتر یان دوورتر، 50 وەک ئەسڵی
+select a Sutekh Time Tunneller cue first	سەرەتا cue ی Sutekh Time Tunneller هەڵبژێرە
+0-100%: turns every colour round the wheel	0-100%: هەموو ڕەنگێک بە بازنەکەدا دەسووڕێنێت
+0 none, 50 as each machine had it, 100 more	0 هیچ، 50 وەک هەر ئامێرێک هەیبوو، 100 زیاتر
+Machine 1-29: the last one a journey visits	ئامێر 1-29: دوایینیان کە گەشتێک سەردانی دەکات
+Machine 1-29: the first one a journey visits	ئامێر 1-29: یەکەمیان کە گەشتێک سەردانی دەکات
+0-100%: how much the programme sound moves it	0-100%: دەنگی بەرنامە چەندە دەیجوڵێنێت
+0-100%: the machines' own motion, 50 as built	0-100%: جووڵەی خودی ئامێرەکان، 50 وەک ئەسڵی
+Sutekh Time Tunneller (video synths, 1962 to 2026)	Sutekh Time Tunneller (سینتێسایزەری ڤیدیۆ، لە 1962 بۆ 2026)
+0-100%: 0 none, 50 as each machine had it, 100 more	0-100%: 0 هیچ، 50 وەک هەر ئامێرێک هەیبوو، 100 زیاتر
+0-100%: how long it stays at each machine on the way	0-100%: لە ڕێگادا چەند لە هەر ئامێرێک دەمێنێتەوە
+1-29, 1962 to 2026; between two, the picture is part of each	1-29، لە 1962 بۆ 2026؛ لە نێوان دووان، وێنەکە بەشێکە لە هەردووکیان
+0 coarse, 1 normal, 2 fine. Finer costs more of the processor	0 زبر، 1 ئاسایی، 2 ورد. وردتر زیاتر پرۆسێسەر دەخوات
+0 coarse, 1 normal, 2 fine; finer costs more of the processor	0 زبر، 1 ئاسایی، 2 ورد؛ وردتر زیاتر پرۆسێسەر دەخوات
+0 off: round again from the first; 1 on: back the way it came	0 کوژاوە: دیسان لە یەکەمەوە؛ 1 هەڵکراو: بە هەمان ڕێگادا دەگەڕێتەوە
+How long it stays at each machine on the way. 0 never stops moving	لە ڕێگادا چەند لە هەر ئامێرێک دەمێنێتەوە. 0 هەرگیز لە جووڵە ناوەستێت
+The machines' own motion: 50 as built, 0 a quarter, 100 four times	جووڵەی خودی ئامێرەکان: 50 وەک ئەسڵی، 0 چارەکێک، 100 چوار هێندە
+How long a change of machine takes to arrive, when it does not travel	گۆڕینی ئامێر چەندی پێدەچێت، کاتێک گەشت ناکات
+0-100%: 0 stands still; above 0 it goes from machine to machine by itself	0-100%: 0 دەوەستێت؛ سەرووی 0 خۆی لە ئامێرێکەوە بۆ ئامێرێکی تر دەچێت
+Which machine it stands at, 1962 to 2026. Between two, the picture is part of each	لە کام ئامێردا وەستاوە، لە 1962 بۆ 2026. لە نێوان دووان، وێنەکە بەشێکە لە هەردووکیان
+0 stands still; above 0 it goes from machine to machine by itself, faster as it rises	0 دەوەستێت؛ سەرووی 0 خۆی لە ئامێرێکەوە بۆ ئامێرێکی تر دەچێت، بە بەرزبوونەوەی خێراتر
+0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: ماوەی گۆڕینی ئامێر، نزیکەی 0.1 چرکە بۆ 9 چرکە، زۆرترین سێ ئامێر لە چرکەیەکدا
+LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [بەها]

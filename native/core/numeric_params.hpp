@@ -185,6 +185,21 @@ enum class NumericParam : int {
   StyleOverlayOpacity,
   StyleGradientAngle,
   StyleGradientOpacity,
+  // The Sutekh Time Tunneller (SutekhSettings). At the END, as above.
+  SutekhMachine,
+  SutekhTravel,
+  SutekhLinger,
+  SutekhGlide,
+  SutekhFrom,
+  SutekhTo,
+  SutekhBounce,
+  SutekhSpeed,
+  SutekhScale,
+  SutekhColour,
+  SutekhFeedback,
+  SutekhListens,
+  SutekhBright,
+  SutekhDetail,
 };
 
 struct NumericParamSpec {
@@ -620,6 +635,64 @@ inline const NumericParamSpec* numericParamSpec(NumericParam id, const Cue* cue 
       static const NumericParamSpec s {"lumia.trail", "Trail", "0-100%: light lingers on the screen", 0, 100, 0, false, 2};
       return &s;
     }
+    // The Sutekh Time Tunneller. A machine is numbered from 1 as the desk
+    // shows it; SutekhSettings keeps it from 0.
+    case NumericParam::SutekhMachine: {
+      static const NumericParamSpec s {"sutekh.machine", "Machine", "1-29, 1962 to 2026; between two, the picture is part of each", 1, kSutekhMachines, 2, false, 1};
+      return &s;
+    }
+    case NumericParam::SutekhTravel: {
+      static const NumericParamSpec s {"sutekh.travel", "Travel", "0-100%: 0 stands still; above 0 it goes from machine to machine by itself", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::SutekhLinger: {
+      static const NumericParamSpec s {"sutekh.linger", "Linger", "0-100%: how long it stays at each machine on the way", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::SutekhGlide: {
+      static const NumericParamSpec s {"sutekh.glide", "Glide", "0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::SutekhFrom: {
+      static const NumericParamSpec s {"sutekh.from", "From", "Machine 1-29: the first one a journey visits", 1, kSutekhMachines, 0, true, 1};
+      return &s;
+    }
+    case NumericParam::SutekhTo: {
+      static const NumericParamSpec s {"sutekh.to", "To", "Machine 1-29: the last one a journey visits", 1, kSutekhMachines, 0, true, 1};
+      return &s;
+    }
+    case NumericParam::SutekhBounce: {
+      static const NumericParamSpec s {"sutekh.bounce", "There and back", "0 off: round again from the first; 1 on: back the way it came", 0, 1, 0, true, 1};
+      return &s;
+    }
+    case NumericParam::SutekhSpeed: {
+      static const NumericParamSpec s {"sutekh.speed", "Speed", "0-100%: the machines' own motion, 50 as built", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::SutekhScale: {
+      static const NumericParamSpec s {"sutekh.scale", "Scale", "0-100%: nearer or further, 50 as built", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::SutekhColour: {
+      static const NumericParamSpec s {"sutekh.colour", "Colour", "0-100%: turns every colour round the wheel", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::SutekhFeedback: {
+      static const NumericParamSpec s {"sutekh.feedback", "Feedback", "0-100%: 0 none, 50 as each machine had it, 100 more", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::SutekhListens: {
+      static const NumericParamSpec s {"sutekh.listens", "Listens", "0-100%: how much the programme sound moves it", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::SutekhBright: {
+      static const NumericParamSpec s {"sutekh.bright", "Brightness", "0-100%: overall brightness", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::SutekhDetail: {
+      static const NumericParamSpec s {"sutekh.detail", "Detail", "0 coarse, 1 normal, 2 fine; finer costs more of the processor", 0, 2, 0, true, 1};
+      return &s;
+    }
     case NumericParam::CodeWidth:
     case NumericParam::CodeHeight: {
       static const NumericParamSpec w {"code.width", "Render width", "Pixels, 64-3840", 64, 3840, 0, true, 64};
@@ -1043,6 +1116,41 @@ inline bool readNumericParam(const Cue& cue, NumericParam id, double& out) {
       }
       return true;
     }
+    case NumericParam::SutekhMachine:
+    case NumericParam::SutekhTravel:
+    case NumericParam::SutekhLinger:
+    case NumericParam::SutekhGlide:
+    case NumericParam::SutekhFrom:
+    case NumericParam::SutekhTo:
+    case NumericParam::SutekhBounce:
+    case NumericParam::SutekhSpeed:
+    case NumericParam::SutekhScale:
+    case NumericParam::SutekhColour:
+    case NumericParam::SutekhFeedback:
+    case NumericParam::SutekhListens:
+    case NumericParam::SutekhBright:
+    case NumericParam::SutekhDetail: {
+      if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "sutekh") return false;
+      const SutekhSettings& t = cue.sutekh;
+      switch (id) {
+        case NumericParam::SutekhMachine: out = t.machine + 1.0; break;
+        case NumericParam::SutekhTravel: out = t.travel * 100.0; break;
+        case NumericParam::SutekhLinger: out = t.linger * 100.0; break;
+        case NumericParam::SutekhGlide: out = t.glide * 100.0; break;
+        case NumericParam::SutekhFrom: out = t.from + 1; break;
+        case NumericParam::SutekhTo: out = t.to + 1; break;
+        case NumericParam::SutekhBounce: out = t.bounce ? 1.0 : 0.0; break;
+        case NumericParam::SutekhSpeed: out = t.speed * 100.0; break;
+        case NumericParam::SutekhScale: out = t.scale * 100.0; break;
+        case NumericParam::SutekhColour: out = t.colour * 100.0; break;
+        case NumericParam::SutekhFeedback: out = t.feedback * 100.0; break;
+        case NumericParam::SutekhListens: out = t.listens * 100.0; break;
+        case NumericParam::SutekhBright: out = t.bright * 100.0; break;
+        case NumericParam::SutekhDetail: out = t.detail; break;
+        default: break;
+      }
+      return true;
+    }
     case NumericParam::CodeWidth:
     case NumericParam::CodeHeight:
       if (!cueIsCodeSource(cue)) return false;
@@ -1224,6 +1332,20 @@ inline void writeNumericParam(Cue& cue, NumericParam id, double value) {
     case NumericParam::LumiaGlow: cue.lumia.glow = std::clamp(value / 100.0, 0.0, 1.0); break;
     case NumericParam::LumiaBright: cue.lumia.bright = std::clamp(value / 100.0, 0.0, 1.0); break;
     case NumericParam::LumiaTrail: cue.lumia.trail = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::SutekhMachine: cue.sutekh.machine = std::clamp(value - 1.0, 0.0, kSutekhMachines - 1.0); break;
+    case NumericParam::SutekhTravel: cue.sutekh.travel = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::SutekhLinger: cue.sutekh.linger = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::SutekhGlide: cue.sutekh.glide = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::SutekhFrom: cue.sutekh.from = std::clamp(static_cast<int>(std::lround(value)) - 1, 0, kSutekhMachines - 1); break;
+    case NumericParam::SutekhTo: cue.sutekh.to = std::clamp(static_cast<int>(std::lround(value)) - 1, 0, kSutekhMachines - 1); break;
+    case NumericParam::SutekhBounce: cue.sutekh.bounce = value >= 0.5; break;
+    case NumericParam::SutekhSpeed: cue.sutekh.speed = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::SutekhScale: cue.sutekh.scale = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::SutekhColour: cue.sutekh.colour = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::SutekhFeedback: cue.sutekh.feedback = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::SutekhListens: cue.sutekh.listens = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::SutekhBright: cue.sutekh.bright = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::SutekhDetail: cue.sutekh.detail = std::clamp(static_cast<int>(std::lround(value)), 0, 2); break;
     case NumericParam::CodeWidth: cue.width = static_cast<int>(std::lround(value)); break;
     case NumericParam::CodeHeight: cue.height = static_cast<int>(std::lround(value)); break;
     case NumericParam::VsSpeed:      v.speed = value; break;
@@ -1280,6 +1402,26 @@ inline std::vector<ParamRow> paramRowsForCue(const Cue& cue, bool includeHeading
   if (cue.kind == CueKind::Pattern && type == "fireside") {
     rows.push_back({"burns", NumericParam::FireIntensity, "Embers to roaring. It still surges and settles at any setting -- a fire that does not move reads as a photo"});
     rows.push_back({"sparks", NumericParam::FireSparks, "How much it throws off; 0 is a clean burn"});
+    return rows;
+  }
+
+  if (cue.kind == CueKind::Pattern && type == "sutekh") {
+    rows = {
+      {"machine", NumericParam::SutekhMachine, "Which machine it stands at, 1962 to 2026. Between two, the picture is part of each"},
+      {"travel", NumericParam::SutekhTravel, "0 stands still; above 0 it goes from machine to machine by itself, faster as it rises"},
+      {"linger", NumericParam::SutekhLinger, "How long it stays at each machine on the way. 0 never stops moving"},
+      {"glide", NumericParam::SutekhGlide, "How long a change of machine takes to arrive, when it does not travel"},
+      {"from", NumericParam::SutekhFrom, "The first machine a journey visits"},
+      {"to", NumericParam::SutekhTo, "The last machine a journey visits"},
+      {"there and back", NumericParam::SutekhBounce, "Off: from the last machine back round to the first. On: back the way it came"},
+      {"speed", NumericParam::SutekhSpeed, "The machines' own motion: 50 as built, 0 a quarter, 100 four times"},
+      {"scale", NumericParam::SutekhScale, "Nearer or further; 50 as built"},
+      {"colour", NumericParam::SutekhColour, "Turns every colour round the wheel"},
+      {"feedback", NumericParam::SutekhFeedback, "0 none, 50 as each machine had it, 100 more"},
+      {"listens", NumericParam::SutekhListens, "How much the programme sound moves it"},
+      {"brightness", NumericParam::SutekhBright, "Overall brightness"},
+      {"detail", NumericParam::SutekhDetail, "0 coarse, 1 normal, 2 fine. Finer costs more of the processor"},
+    };
     return rows;
   }
 

@@ -6404,3 +6404,42 @@ TR Y	우상 Y
 point X	점 X
 point Y	점 Y
 Scroll down	아래로 스크롤
+Glide	글라이드
+glide	글라이드
+Linger	머무름
+Travel	이동
+linger	머무름
+travel	이동
+Machine	머신
+machine	머신
+There and back	갔다가 다시
+there and back	갔다가 다시
+Overall brightness	전체 밝기
+Nearer or further; 50 as built	가깝게 또는 멀게; 50은 원래대로
+The last machine a journey visits	이동이 마지막으로 거치는 머신
+The first machine a journey visits	이동이 처음으로 거치는 머신
+Turns every colour round the wheel	모든 색을 색상환을 따라 돌림
+How much the programme sound moves it	프로그램 사운드에 따라 움직이는 정도
+0-100%: nearer or further, 50 as built	0-100%: 가깝게 또는 멀게, 50은 원래대로
+select a Sutekh Time Tunneller cue first	먼저 Sutekh Time Tunneller 큐를 선택하세요
+0-100%: turns every colour round the wheel	0-100%: 모든 색을 색상환을 따라 돌림
+0 none, 50 as each machine had it, 100 more	0 없음, 50 각 머신 원래대로, 100 더 많이
+Machine 1-29: the last one a journey visits	머신 1-29: 이동이 마지막으로 거치는 머신
+Machine 1-29: the first one a journey visits	머신 1-29: 이동이 처음으로 거치는 머신
+0-100%: how much the programme sound moves it	0-100%: 프로그램 사운드에 따라 움직이는 정도
+0-100%: the machines' own motion, 50 as built	0-100%: 머신 고유의 모션, 50은 원래대로
+Sutekh Time Tunneller (video synths, 1962 to 2026)	Sutekh Time Tunneller (비디오 신스, 1962년부터 2026년까지)
+0-100%: 0 none, 50 as each machine had it, 100 more	0-100%: 0 없음, 50 각 머신 원래대로, 100 더 많이
+0-100%: how long it stays at each machine on the way	0-100%: 이동 중 각 머신에 머무는 시간
+1-29, 1962 to 2026; between two, the picture is part of each	1-29, 1962년부터 2026년까지; 두 머신 사이에서는 영상이 양쪽에 걸침
+0 coarse, 1 normal, 2 fine. Finer costs more of the processor	0 거침, 1 보통, 2 세밀. 세밀할수록 프로세서를 더 많이 사용
+0 coarse, 1 normal, 2 fine; finer costs more of the processor	0 거침, 1 보통, 2 세밀; 세밀할수록 프로세서를 더 많이 사용
+0 off: round again from the first; 1 on: back the way it came	0 꺼짐: 처음부터 다시 돌기; 1 켜짐: 온 길로 다시 돌아가기
+How long it stays at each machine on the way. 0 never stops moving	이동 중 각 머신에 머무는 시간. 0이면 멈추지 않고 계속 움직임
+The machines' own motion: 50 as built, 0 a quarter, 100 four times	머신 고유의 모션: 50 원래대로, 0 4분의 1, 100 4배
+How long a change of machine takes to arrive, when it does not travel	이동하지 않을 때 머신 변경이 도달하는 데 걸리는 시간
+0-100%: 0 stands still; above 0 it goes from machine to machine by itself	0-100%: 0 정지; 0보다 크면 스스로 머신에서 머신으로 이동
+Which machine it stands at, 1962 to 2026. Between two, the picture is part of each	머무는 머신, 1962년부터 2026년까지. 두 머신 사이에서는 영상이 양쪽에 걸침
+0 stands still; above 0 it goes from machine to machine by itself, faster as it rises	0 정지; 0보다 크면 스스로 머신에서 머신으로 이동하며, 값이 클수록 빠름
+0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: 머신 변경에 걸리는 시간, 약 0.1초~9초, 초당 최대 세 머신
+LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [값]

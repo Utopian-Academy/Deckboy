@@ -6396,3 +6396,42 @@ TR Y	Oik. ylä Y
 point X	piste X
 point Y	piste Y
 Scroll down	Vieritä alas
+Glide	Liuku
+glide	liuku
+Linger	Viipyily
+Travel	Matka
+linger	viipyily
+travel	matka
+Machine	Kone
+machine	kone
+There and back	Sinne ja takaisin
+there and back	sinne ja takaisin
+Overall brightness	Kokonaiskirkkaus
+Nearer or further; 50 as built	Lähemmäs tai kauemmas; 50 alkuperäinen
+The last machine a journey visits	Matkan viimeinen kone
+The first machine a journey visits	Matkan ensimmäinen kone
+Turns every colour round the wheel	Kääntää jokaista väriä väriympyrällä
+How much the programme sound moves it	Kuinka paljon ohjelman ääni liikuttaa sitä
+0-100%: nearer or further, 50 as built	0-100%: lähemmäs tai kauemmas, 50 alkuperäinen
+select a Sutekh Time Tunneller cue first	valitse ensin Sutekh Time Tunneller -cue
+0-100%: turns every colour round the wheel	0-100%: kääntää jokaista väriä väriympyrällä
+0 none, 50 as each machine had it, 100 more	0 ei mitään, 50 kuten kullakin koneella, 100 enemmän
+Machine 1-29: the last one a journey visits	Kone 1-29: matkan viimeinen
+Machine 1-29: the first one a journey visits	Kone 1-29: matkan ensimmäinen
+0-100%: how much the programme sound moves it	0-100%: kuinka paljon ohjelman ääni liikuttaa sitä
+0-100%: the machines' own motion, 50 as built	0-100%: koneiden oma liike, 50 alkuperäinen
+Sutekh Time Tunneller (video synths, 1962 to 2026)	Sutekh Time Tunneller (videosyntetisaattorit 1962-2026)
+0-100%: 0 none, 50 as each machine had it, 100 more	0-100%: 0 ei mitään, 50 kuten kullakin koneella, 100 enemmän
+0-100%: how long it stays at each machine on the way	0-100%: kuinka kauan se viipyy kussakin koneessa matkalla
+1-29, 1962 to 2026; between two, the picture is part of each	1-29, 1962-2026; kahden välissä kuva on osin kumpaakin
+0 coarse, 1 normal, 2 fine. Finer costs more of the processor	0 karkea, 1 normaali, 2 tarkka. Tarkempi kuormittaa prosessoria enemmän
+0 coarse, 1 normal, 2 fine; finer costs more of the processor	0 karkea, 1 normaali, 2 tarkka; tarkempi kuormittaa prosessoria enemmän
+0 off: round again from the first; 1 on: back the way it came	0 pois: uusi kierros ensimmäisestä; 1 päällä: takaisin samaa tietä
+How long it stays at each machine on the way. 0 never stops moving	Kuinka kauan se viipyy kussakin koneessa matkalla. 0 ei pysähdy koskaan
+The machines' own motion: 50 as built, 0 a quarter, 100 four times	Koneiden oma liike: 50 alkuperäinen, 0 neljäsosa, 100 nelinkertainen
+How long a change of machine takes to arrive, when it does not travel	Kuinka kauan koneen vaihto kestää, kun se ei matkaa
+0-100%: 0 stands still; above 0 it goes from machine to machine by itself	0-100%: 0 pysyy paikallaan; yli 0 se siirtyy itsestään koneesta toiseen
+Which machine it stands at, 1962 to 2026. Between two, the picture is part of each	Missä koneessa se on, 1962-2026. Kahden välissä kuva on osin kumpaakin
+0 stands still; above 0 it goes from machine to machine by itself, faster as it rises	0 pysyy paikallaan; yli 0 se siirtyy itsestään koneesta toiseen, sitä nopeammin mitä suurempi arvo
+0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: koneen vaihdon kesto, noin 0,1 s - 9 s, enintään kolme konetta sekunnissa
+LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [arvo]

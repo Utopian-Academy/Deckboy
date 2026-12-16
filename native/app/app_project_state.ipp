@@ -3943,7 +3943,9 @@
         << quantizeMillis(cue.stillDurationSeconds);
     if (cue.kind == CueKind::Pattern) {
       const std::string type = stripPatternMotionSuffix(normalizePatternTypeId(cue.path));
-      if (type == "swirl") {
+      if (type == "sutekh") {
+        key << '|' << serializeSutekh(cue.sutekh);
+      } else if (type == "swirl") {
         key << '|' << cue.swirl.speed << '|' << cue.swirl.twist << '|'
             << cue.swirl.cells << '|' << cue.swirl.hue;
       } else if (type == "moire-field") {

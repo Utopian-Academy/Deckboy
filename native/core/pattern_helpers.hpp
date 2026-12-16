@@ -142,7 +142,7 @@ inline bool patternTypeSupportsMotion(const std::string& typeId) {
 inline bool patternTypeIsGenerator(const std::string& typeId) {
   const std::string t = normalizePatternTypeId(typeId);
   return t == "fireside" || t == "portal" || t == "swirl" || t == "code" || t == "moire-field" || t == "illusion" || t == "lumia" || t == "isf" || t == "draw" || t == "surf" ||
-         deckboy::extras::findGenerator(t) != nullptr;
+         t == "sutekh" || deckboy::extras::findGenerator(t) != nullptr;
 }
 
 // THE TEST SIGNALS, as a picker offers them: the cards and charts a rig is
@@ -199,6 +199,7 @@ inline std::string generatorPatternName(const std::string& typeId) {
   if (t == "illusion") return "Illusion";
   if (t == "surf") return "Surf";
   if (t == "lumia") return "Lumia";
+  if (t == "sutekh") return "Sutekh Time Tunneller";
   if (t == "isf") return "Shader";
   if (t == "code") return "Code";
   if (const auto* extra = deckboy::extras::findGenerator(t)) return extra->name;
@@ -238,6 +239,7 @@ inline bool patternTypeIsAnimated(const std::string& typeId) {
          normalized == "swirl" ||                      // turning, melting greens
          normalized == "moire-field" ||                // scrolling interference bands
          normalized == "lumia" ||                      // moving water, lasers and mirrors
+         normalized == "sutekh" ||                     // sixty years of video synthesisers, travelling
          normalized == "illusion" ||                   // its controls can slide, turn and wander
          normalized == "surf" ||                       // the sea never stops
          normalized == "isf" ||                        // a shader: time is an input

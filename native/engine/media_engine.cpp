@@ -73,6 +73,7 @@ void deckboy::engine::DrmPrimeImporterDeleter::operator()(DrmPrimeImporter* impo
 #include <thread>
 #include "core/pattern_helpers.hpp"   // normalizePatternTypeId, patternTypeIsAnimated
 #include "core/numeric_params.hpp"    // applyParamLfos: oscillators on any number
+#include "engine/sutekh_tunneller.hpp"  // the Sutekh Time Tunneller source
 #include "core/paths.hpp"             // dataDir, for the bundled face
 #include "render/text_shaper.hpp"     // frame text: bidi, fallback faces, one baseline
 #include "core/pixel_effects.hpp"     // applyChromaKeyToPixels, applyColorControlsToPixels
@@ -15767,6 +15768,100 @@ static bool planIllusionSource(const Cue& cue, double animTime, int width, int h
   return true;
 }
 
+// THE SUTEKH TIME TUNNELLER (engine/sutekh_tunneller.hpp). One state per
+// cue AND size: the desk's small row picture is drawn on its own thread at
+// its own moments, and sharing the output's state would make the tunnel jump
+// between two clocks. A second call at the same moment and size (the preview
+// beside the output) gets the frame already made rather than moving the
+// tunnel on twice.
+// cue id -> (where it is, the picture's pixel count, when), for the desk.
+struct SutekhWhere {
+  double pos = -1.0;
+  long long pixels = 0;
+  std::chrono::steady_clock::time_point at {};
+};
+std::mutex& sutekhWhereMutex() { static std::mutex m; return m; }
+std::map<std::string, SutekhWhere>& sutekhWhere() { static std::map<std::string, SutekhWhere> m; return m; }
+
+void buildSutekh(DecodedFrame& frame, double animTime, const SutekhSettings& set, const std::string& cueId) {
+  const int W = frame.width, H = frame.height;
+  if (W <= 0 || H <= 0) return;
+  frame.format = FramePixelFormat::RGBA32;
+  frame.pixels.resize(static_cast<std::size_t>(W) * static_cast<std::size_t>(H) * 4u);
+  struct Kept {
+    deckboy::sutekh::State state;
+    std::vector<std::uint8_t> last;
+    double at = -1.0;
+    SutekhSettings settings;
+    bool drawn = false;
+  };
+  static std::mutex mutex;
+  static std::map<std::string, Kept> states;
+  std::lock_guard<std::mutex> lock(mutex);
+  const std::string key = cueId + "#" + std::to_string(W) + "x" + std::to_string(H);
+  if (states.size() > 16 && states.find(key) == states.end()) states.clear();
+  Kept& kept = states[key];
+  if (kept.drawn && kept.at == animTime && kept.last.size() == frame.pixels.size() && kept.settings == set) {
+    std::memcpy(frame.pixels.data(), kept.last.data(), kept.last.size());
+    return;
+  }
+  // The same moment with other settings is a picture drawn at a fixed time
+  // (the row's): no time passes for it to glide in, so start where it is set.
+  if (kept.drawn && animTime <= kept.at && !(kept.settings == set)) kept.state = deckboy::sutekh::State{};
+  kept.settings = set;
+  kept.drawn = true;
+  deckboy::sutekh::Controls c;
+  c.year = set.machine / std::max(1.0, kSutekhMachines - 1.0);
+  c.travel = set.travel;
+  c.linger = set.linger;
+  c.glide = set.glide;
+  c.from = set.from;
+  c.to = set.to;
+  c.bounce = set.bounce;
+  c.speed = set.speed;
+  c.scale = set.scale;
+  c.colour = set.colour;
+  c.feedback = set.feedback;
+  c.listens = set.listens;
+  c.bright = set.bright;
+  c.detail = set.detail;
+  static thread_local std::vector<float> wave;
+  deckboy::effects::readProgramWave(wave);
+  deckboy::sutekh::Audio audio;
+  audio.level = deckboy::effects::readLfoClock().audio01;
+  audio.wave = wave.size() > 1 ? wave.data() : nullptr;
+  audio.count = static_cast<int>(wave.size());
+  const deckboy::sutekh::Where where =
+    deckboy::sutekh::render(kept.state, c, animTime, audio, W, H, frame.pixels.data(),
+                            [](int height, int width, auto&& fn) {
+                              deckboy::effects::detail::parallelRows(height, width, fn);
+                            });
+  {
+    // The biggest picture of the cue is the one on air; a row picture or the
+    // desk's small copy must not say where IT is.
+    const auto now = std::chrono::steady_clock::now();
+    std::lock_guard<std::mutex> whereLock(sutekhWhereMutex());
+    SutekhWhere& w = sutekhWhere()[cueId];
+    const long long px = static_cast<long long>(W) * H;
+    if (px >= w.pixels || now - w.at > std::chrono::seconds(2)) {
+      w.pos = where.pos;
+      w.pixels = px;
+      w.at = now;
+    }
+  }
+  kept.last = frame.pixels;
+  kept.at = animTime;
+}
+
+double MediaEngine::sutekhPositionNow(const std::string& cueId) {
+  std::lock_guard<std::mutex> lock(sutekhWhereMutex());
+  const auto found = sutekhWhere().find(cueId);
+  if (found == sutekhWhere().end() || std::chrono::steady_clock::now() - found->second.at > std::chrono::seconds(2)) {
+    return -1.0;
+  }
+  return found->second.pos;
+}
+
 void buildLumia(DecodedFrame& frame, double animTime, const LumiaSettings& base, const std::string& cueId) {
   buildLumiaAt(frame, animTime, base, cueId, frame.height >= 600 ? 2 : 1);
 }
@@ -18992,7 +19087,9 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
   // full raster cost four times the pixels for the same picture -- and an
   // effect on the cue (the example show's kaleidoscope) ran over all of them,
   // 39 fps on a 60 Hz 4K screen. Halved only while it divides evenly.
-  if (basePatternType == "swirl" || basePatternType == "fireside") {
+  // The Sutekh Time Tunneller draws on a raster of at most 540 rows and
+  // scales up, so a 4K frame is four times the pixels of nothing new too.
+  if (basePatternType == "swirl" || basePatternType == "fireside" || basePatternType == "sutekh") {
     // Never below the frame's 320x180 floor on either side: the floor clamps
     // each axis on its own, so 480x1920 halved to 240x960 came back 320x960
     // and the picture changed shape (Codex audit #6).
@@ -19255,6 +19352,9 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
   } else if (basePatternType == "illusion") {
     // Animated: its speed and oscillators can slide, turn and wander it.
     buildIllusion(frame, animTime, cue.illusion, cue.id);
+  } else if (basePatternType == "sutekh") {
+    // Always animated: it travels.
+    buildSutekh(frame, animTime, cue.sutekh, cue.id);
   } else if (basePatternType == "lumia") {
     // Always animated: the water flows.
     buildLumia(frame, animTime, cue.lumia, cue.id);

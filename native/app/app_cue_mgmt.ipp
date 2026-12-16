@@ -3324,6 +3324,13 @@
       const std::string id = extra.id;
       contextItems_.push_back({"  " + extra.name, {0, 0, 0, 0}, [this, id]() { addGeneratorCue(id); }});
     }
+    // The Sutekh Time Tunneller: every video synthesiser from 1962 to 2026,
+    // travelling from one to the next (engine/sutekh_tunneller.hpp).
+    contextItems_.push_back({
+      "  Sutekh Time Tunneller (video synths, 1962 to 2026)",
+      {0, 0, 0, 0},
+      [this]() { addGeneratorCue("sutekh"); }
+    });
     contextItems_.push_back({
       "  Video Synth (oscillators, mirrors, feedback)",
       {0, 0, 0, 0},
@@ -3675,6 +3682,7 @@
       list.emplace_back("illusion",       "Illusion (Pictures that move!?)");
       list.emplace_back("surf",           "Surf (a sea to throw things into)");
       list.emplace_back("lumia",          "Lumia (laser light and mirrors)");
+      list.emplace_back("sutekh",         "Sutekh Time Tunneller (video synths, 1962 to 2026)");
       list.emplace_back("isf",            "Shader (an ISF .fs file)");
       list.emplace_back("code",           "Code (live expression)");
       for (const auto& extra : deckboy::extras::generators()) list.emplace_back(extra.id, extra.name);

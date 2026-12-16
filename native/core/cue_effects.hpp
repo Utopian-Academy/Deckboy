@@ -1872,6 +1872,26 @@ inline void publishLfoClock(double seconds, double beats, double audio01) {
   lfoClockSlot() = {seconds, beats, audio01};
   lfoClockPublished() = true;
 }
+// THE PROGRAMME'S WAVEFORM, for a generator that draws the sound itself (the
+// Sutekh Time Tunneller's scopes). The latest chunk the focused playlist
+// played, mono, -1..1; published once a frame beside the clock.
+inline std::mutex& programWaveMutex() { static std::mutex m; return m; }
+inline std::vector<float>& programWaveSlot() { static std::vector<float> w; return w; }
+inline void publishProgramWave(const std::int16_t* interleaved, std::size_t frames, int channels) {
+  std::lock_guard<std::mutex> lock(programWaveMutex());
+  std::vector<float>& w = programWaveSlot();
+  w.resize(frames);
+  const int ch = std::max(1, channels);
+  for (std::size_t i = 0; i < frames; ++i) {
+    float acc = 0.0f;
+    for (int c = 0; c < ch; ++c) acc += interleaved[i * static_cast<std::size_t>(ch) + static_cast<std::size_t>(c)];
+    w[i] = acc / (32768.0f * static_cast<float>(ch));
+  }
+}
+inline void readProgramWave(std::vector<float>& out) {
+  std::lock_guard<std::mutex> lock(programWaveMutex());
+  out = programWaveSlot();
+}
 // A thread can take the clock for itself. RENDER TO FILE steps the show's time
 // by exact frames on its own worker thread, and the live loop keeps publishing
 // wall time on every tick: without a clock of its own the render would read

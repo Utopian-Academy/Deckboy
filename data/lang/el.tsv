@@ -6392,3 +6392,42 @@ TR Y	Πάνω δεξ. Y
 point X	σημείο X
 point Y	σημείο Y
 Scroll down	Κύλιση κάτω
+Glide	Ολίσθηση
+glide	ολίσθηση
+Linger	Παραμονή
+Travel	Ταξίδι
+linger	παραμονή
+travel	ταξίδι
+Machine	Μηχανή
+machine	μηχανή
+There and back	Πήγαινε-έλα
+there and back	πήγαινε-έλα
+Overall brightness	Συνολική φωτεινότητα
+Nearer or further; 50 as built	Πιο κοντά ή πιο μακριά· 50 όπως στο αρχικό
+The last machine a journey visits	Η τελευταία μηχανή που επισκέπτεται ένα ταξίδι
+The first machine a journey visits	Η πρώτη μηχανή που επισκέπτεται ένα ταξίδι
+Turns every colour round the wheel	Γυρίζει κάθε χρώμα στον κύκλο
+How much the programme sound moves it	Πόσο το κινεί ο ήχος του προγράμματος
+0-100%: nearer or further, 50 as built	0-100%: πιο κοντά ή πιο μακριά, 50 όπως στο αρχικό
+select a Sutekh Time Tunneller cue first	επιλέξτε πρώτα ένα cue Sutekh Time Tunneller
+0-100%: turns every colour round the wheel	0-100%: γυρίζει κάθε χρώμα στον κύκλο
+0 none, 50 as each machine had it, 100 more	0 κανένα, 50 όπως το είχε κάθε μηχανή, 100 περισσότερο
+Machine 1-29: the last one a journey visits	Μηχανή 1-29: η τελευταία που επισκέπτεται ένα ταξίδι
+Machine 1-29: the first one a journey visits	Μηχανή 1-29: η πρώτη που επισκέπτεται ένα ταξίδι
+0-100%: how much the programme sound moves it	0-100%: πόσο το κινεί ο ήχος του προγράμματος
+0-100%: the machines' own motion, 50 as built	0-100%: η ίδια η κίνηση των μηχανών, 50 όπως στο αρχικό
+Sutekh Time Tunneller (video synths, 1962 to 2026)	Sutekh Time Tunneller (συνθεσάιζερ βίντεο, 1962 έως 2026)
+0-100%: 0 none, 50 as each machine had it, 100 more	0-100%: 0 κανένα, 50 όπως το είχε κάθε μηχανή, 100 περισσότερο
+0-100%: how long it stays at each machine on the way	0-100%: πόσο μένει σε κάθε μηχανή στη διαδρομή
+1-29, 1962 to 2026; between two, the picture is part of each	1-29, 1962 έως 2026· ανάμεσα σε δύο, η εικόνα είναι μέρος της καθεμιάς
+0 coarse, 1 normal, 2 fine. Finer costs more of the processor	0 αδρό, 1 κανονικό, 2 λεπτό. Το λεπτότερο κοστίζει περισσότερο στον επεξεργαστή
+0 coarse, 1 normal, 2 fine; finer costs more of the processor	0 αδρό, 1 κανονικό, 2 λεπτό· το λεπτότερο κοστίζει περισσότερο στον επεξεργαστή
+0 off: round again from the first; 1 on: back the way it came	0 όχι: ξανά από την πρώτη· 1 ναι: πίσω από τον ίδιο δρόμο
+How long it stays at each machine on the way. 0 never stops moving	Πόσο μένει σε κάθε μηχανή στη διαδρομή. 0 δεν σταματά ποτέ
+The machines' own motion: 50 as built, 0 a quarter, 100 four times	Η ίδια η κίνηση των μηχανών: 50 όπως στο αρχικό, 0 το ένα τέταρτο, 100 τετραπλάσια
+How long a change of machine takes to arrive, when it does not travel	Πόσο διαρκεί μια αλλαγή μηχανής, όταν δεν ταξιδεύει
+0-100%: 0 stands still; above 0 it goes from machine to machine by itself	0-100%: 0 μένει ακίνητο· πάνω από 0 πηγαίνει μόνο του από μηχανή σε μηχανή
+Which machine it stands at, 1962 to 2026. Between two, the picture is part of each	Σε ποια μηχανή στέκεται, 1962 έως 2026. Ανάμεσα σε δύο, η εικόνα είναι μέρος της καθεμιάς
+0 stands still; above 0 it goes from machine to machine by itself, faster as it rises	0 μένει ακίνητο· πάνω από 0 πηγαίνει μόνο του από μηχανή σε μηχανή, πιο γρήγορα όσο ανεβαίνει
+0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: πόσο διαρκεί μια αλλαγή μηχανής, περίπου 0,1 s έως 9 s, το πολύ τρεις μηχανές το δευτερόλεπτο
+LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [τιμή]

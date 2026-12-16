@@ -1,0 +1,1142 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Utopian Academy
+//
+// THE SUTEKH TIME TUNNELLER: a video synthesiser that travels through the
+// history of video synthesisers, 1962 to 2026.
+//
+// One signal chain, built like the modular machines it remembers: two
+// oscillators (the ramps and waves of Beck, Sandin and LZX), a mixer with sum,
+// difference, product and a 4-bit logic unit (Spectre, the Jones Digitizer),
+// a comparator keyer, raster deflection (the Scanimate's twist and the
+// Paik/Abe's magnet), a luminous figure, displaced scan lines (Rutt/Etra), an
+// X/Y beam (VIDIUM, GROOVE, the scopes), pixel sprites (Ming Mecca), a
+// colouriser with quantiser (Siegel, Jones, Chromaton), mirrors (Chromascope,
+// Atari Video Music), feedback (Paik/Abe, Milkymist), a frame-store echo
+// (Jones Frame Buffer, Chromachron) and a composite/CRT output stage
+// (Waveblitter).
+//
+// Each STATION is one machine's recipe for that chain: a set of numbers. The
+// tunnel's position is a real number along the stations, and the picture is
+// the chain run on the recipe IN BETWEEN -- every number interpolated, every
+// stage faded by weight -- so travelling from one machine to the next never
+// cuts. Positions move with a critically damped spring (parked) or an eased
+// journey (travelling), both continuous in position AND speed: smooth as eggs.
+//
+// Everything that moves with time is INTEGRATED (a phase that gains rate x dt
+// each frame), never rate x t: a rate that changes between two stations would
+// otherwise jump every phase that depends on it.
+//
+// Header-only and SDL-free: the engine builds the frame, the desk only wires
+// controls to it. `render` takes the row-parallel helper as a parameter so the
+// file stands alone (a test harness can pass a plain loop).
+#pragma once
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <cstring>
+#include <vector>
+
+namespace deckboy::sutekh {
+
+// ---------------------------------------------------------------------------
+// The recipe. X(name, default, kind): kind 0 linear, 1 logarithmic (a
+// frequency or a ratio: halfway between 2 and 32 is 8, not 17), 2 a hue
+// (the short way round the wheel).
+// ---------------------------------------------------------------------------
+#define SUTEKH_RECIPE_FIELDS(X)                                                 \
+  /* oscillators: spatial frequency, wave shape (0 sine .5 triangle 1 square), \
+     the axis mix (horizontal ramp, vertical ramp, radius), drift (cycles/s) */ \
+  X(fA, 3.0f, 1) X(fB, 2.0f, 1) X(shapeA, 0.0f, 0) X(shapeB, 0.0f, 0)            \
+  X(hA, 1.0f, 0) X(vA, 0.0f, 0) X(rA, 0.0f, 0)                                    \
+  X(hB, 0.0f, 0) X(vB, 1.0f, 0) X(rB, 0.0f, 0)                                    \
+  X(driftA, 0.1f, 0) X(driftB, 0.07f, 0) X(fm, 0.0f, 0)                           \
+  /* mixer weights, and the comparator */                                       \
+  X(sum, 1.0f, 0) X(diff, 0.0f, 0) X(mul, 0.0f, 0) X(logic, 0.0f, 0)              \
+  X(key, 0.0f, 0) X(keyLevel, 0.5f, 0) X(keySoft, 0.08f, 0)                       \
+  /* raster deflection */                                                       \
+  X(wobble, 0.0f, 0) X(wobbleFreq, 3.0f, 1) X(wobbleRate, 0.5f, 0)                \
+  X(twist, 0.0f, 0) X(twistRate, 0.2f, 0) X(bend, 0.0f, 0) X(zoom, 1.0f, 1)       \
+  X(spin, 0.0f, 0)                                                              \
+  /* the luminous figure: sides (0 a disc), size, how far it wanders and how fast */                             \
+  X(figure, 0.0f, 0) X(figureSides, 0.0f, 0) X(figureSize, 0.45f, 0)             \
+  X(orbit, 0.0f, 0) X(orbitRate, 0.25f, 0)                                        \
+  /* displaced scan lines */                                                    \
+  X(lines, 0.0f, 0) X(lineCount, 60.0f, 1) X(lineLift, 0.15f, 0)                  \
+  X(lineWidth, 0.35f, 0)                                                        \
+  /* the X/Y beam: Lissajous ratios, its turn rate, scope (0 Lissajous, 1 a    \
+     waveform trace across the screen) */                                       \
+  X(beam, 0.0f, 0) X(beamA, 3.0f, 1) X(beamB, 2.0f, 1) X(beamRate, 0.2f, 0)       \
+  X(scope, 0.0f, 0)                                                             \
+  /* pixel sprites */                                                           \
+  X(sprites, 0.0f, 0) X(spriteGrid, 12.0f, 1)                                     \
+  /* the colouriser */                                                          \
+  X(fill, 1.0f, 0) X(hue, 0.0f, 2) X(hueSpread, 0.6f, 0) X(hueCycle, 0.02f, 0)    \
+  X(sat, 0.9f, 0) X(levels, 4.0f, 1) X(quant, 0.0f, 0) X(mono, 0.0f, 0)           \
+  X(tintR, 0.6f, 0) X(tintG, 1.0f, 0) X(tintB, 0.6f, 0) X(gain, 1.0f, 0)          \
+  X(contrast, 1.0f, 1)                                                          \
+  /* mirrors: kaleidoscope segments (0 none), left/right, top/bottom */        \
+  X(kaleido, 0.0f, 0) X(mirrorX, 0.0f, 0) X(mirrorY, 0.0f, 0)                     \
+  /* feedback: amount, zoom per second (>1 tunnels in), turn (deg/s), hue */   \
+  X(fb, 0.0f, 0) X(fbZoom, 1.0f, 1) X(fbRotate, 0.0f, 0) X(fbHue, 0.0f, 0)        \
+  /* the frame store's echoes: amount, frames apart, hue step per echo */      \
+  X(echo, 0.0f, 0) X(echoGap, 3.0f, 0) X(echoHue, 0.1f, 0)                        \
+  /* the output stage */                                                        \
+  X(pixel, 0.0f, 0) X(scan, 0.0f, 0) X(composite, 0.0f, 0) X(glow, 0.0f, 0)       \
+  X(noise, 0.0f, 0)                                                             \
+  /* how hard this machine listens to the programme sound */                   \
+  X(audio, 0.3f, 0)
+
+struct Recipe {
+#define SUTEKH_DECLARE(name, def, kind) float name = def;
+  SUTEKH_RECIPE_FIELDS(SUTEKH_DECLARE)
+#undef SUTEKH_DECLARE
+};
+
+// One machine on the journey: the year shown, the name shown, the recipe.
+struct Station {
+  int year;
+  const char* name;
+  Recipe r;
+};
+
+inline float lerpHue(float a, float b, float w) {
+  float d = b - a;
+  d -= std::floor(d + 0.5f);
+  return a + d * w;
+}
+
+inline Recipe mixRecipes(const Recipe& a, const Recipe& b, float w) {
+  Recipe out;
+#define SUTEKH_MIX(name, def, kind)                                                       \
+  if constexpr ((kind) == 1) {                                                            \
+    out.name = std::exp(std::log(std::max(1e-4f, a.name)) * (1.0f - w) +                 \
+                        std::log(std::max(1e-4f, b.name)) * w);                           \
+  } else if constexpr ((kind) == 2) {                                                     \
+    out.name = lerpHue(a.name, b.name, w);                                                \
+  } else {                                                                                \
+    out.name = a.name + (b.name - a.name) * w;                                            \
+  }
+  SUTEKH_RECIPE_FIELDS(SUTEKH_MIX)
+#undef SUTEKH_MIX
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// The stations, in the order of time. Several machines that made the same
+// kind of picture share one station; the name says which.
+// ---------------------------------------------------------------------------
+inline const std::vector<Station>& stations() {
+  static const std::vector<Station> list = [] {
+    std::vector<Station> s;
+    auto add = [&](int year, const char* name, auto&& set) {
+      Recipe r;
+      set(r);
+      s.push_back({year, name, r});
+    };
+    // A glowing figure drawn out of scan lines, slowly bent: the hybrid
+    // analogue animation computer that came before the Scanimate.
+    add(1962, "ANIMAC", [](Recipe& r) {
+      r.figure = 1; r.figureSides = 0; r.figureSize = 0.42f;
+      r.lines = 1; r.lineCount = 48; r.lineLift = 0.06f; r.lineWidth = 0.55f;
+      r.wobble = 0.07f; r.wobbleFreq = 2; r.wobbleRate = 0.35f;
+      r.fA = 1.5f; r.driftA = 0.05f; r.fill = 0.25f;
+      r.mono = 1; r.tintR = 0.75f; r.tintG = 1.0f; r.tintB = 0.8f;
+      r.glow = 0.5f; r.scan = 0.3f; r.audio = 0.2f;
+    });
+    // Slit-scan corridors of light for the cinema (Dan Slater with Douglas
+    // Trumbull; the Lear Siegler processor of The Andromeda Strain).
+    add(1966, "Slater", [](Recipe& r) {
+      r.hA = 0; r.rA = 1; r.fA = 6; r.driftA = -0.6f; r.shapeA = 0.8f;
+      r.vB = 0; r.rB = 0.5f; r.hB = 0.5f; r.fB = 1.2f; r.mul = 0.6f;
+      r.twist = 0.3f; r.spin = 0.02f;
+      r.fb = 0.6f; r.fbZoom = 1.35f;
+      r.hue = 0.62f; r.hueSpread = 0.3f; r.sat = 0.8f; r.contrast = 1.5f; r.glow = 0.4f;
+    });
+    // The Scanimate: a bright shape twisted, rippled and bent on the raster,
+    // copied in colour.
+    add(1968, "Scanimate", [](Recipe& r) {
+      r.figure = 1; r.figureSides = 4; r.figureSize = 0.38f;
+      r.lines = 0.9f; r.lineCount = 90; r.lineLift = 0.1f; r.lineWidth = 0.45f;
+      r.twist = 0.8f; r.twistRate = 0.25f; r.wobble = 0.12f; r.wobbleFreq = 4; r.bend = 0.2f;
+      r.orbit = 0.15f; r.figureSize = 0.45f;
+      r.fill = 0.2f; r.mono = 0.3f; r.hue = 0.93f; r.hueSpread = 0.15f;
+      r.glow = 0.7f; r.echo = 0.6f; r.echoGap = 4; r.echoHue = 0.08f; r.fb = 0.2f;
+    });
+    // Eric Siegel's colourisers (the PCS, then the EVS and Dual Colorizer):
+    // smooth grey ramps turned into colour by their brightness.
+    add(1968, "Siegel PCS", [](Recipe& r) {
+      r.hA = 0.7f; r.vA = 0.7f; r.fA = 1.2f; r.rB = 1; r.vB = 0; r.fB = 2.5f;
+      r.mul = 0.3f; r.hueSpread = 1.0f; r.sat = 1; r.hueCycle = 0.03f;
+      r.driftA = 0.08f; r.driftB = -0.05f; r.contrast = 0.9f; r.wobble = 0.03f;
+    });
+    // The Paik/Abe: a magnet bending the raster, colour fed back on itself.
+    add(1969, "Paik/Abe", [](Recipe& r) {
+      r.wobble = 0.25f; r.wobbleFreq = 2; r.wobbleRate = 1.1f; r.bend = 0.4f;
+      r.fb = 0.55f; r.fbZoom = 0.9f; r.fbRotate = 8; r.fbHue = 0.05f; r.contrast = 1.6f;
+      r.fA = 4; r.vA = 0.3f; r.fB = 3; r.vB = 0; r.rB = 1; r.diff = 1; r.sum = 0.3f;
+      r.sat = 1; r.hueSpread = 0.8f; r.hueCycle = 0.05f; r.noise = 0.1f; r.scan = 0.2f;
+    });
+    // Bill Hearn's VIDIUM: an X/Y beam drawing Lissajous figures.
+    add(1969, "VIDIUM", [](Recipe& r) {
+      r.beam = 1; r.beamA = 3; r.beamB = 2; r.beamRate = 0.15f;
+      r.fill = 0.08f; r.glow = 0.6f; r.mono = 0.5f; r.tintR = 0.5f; r.tintG = 0.9f; r.tintB = 1.0f;
+      r.hue = 0.5f; r.fb = 0.5f; r.audio = 0.5f;
+    });
+    // Glen Southworth's CVI Quantizer and Data Camera: colour in steps.
+    add(1969, "CVI Quantizer", [](Recipe& r) {
+      r.fA = 2; r.vA = 0.5f; r.fB = 1.5f; r.vB = 0; r.rB = 1; r.mul = 0.5f;
+      r.quant = 1; r.levels = 6; r.hueSpread = 0.85f; r.sat = 1; r.hueCycle = 0.06f;
+      r.pixel = 0.15f; r.driftA = 0.1f;
+    });
+    // Stephen Beck's Direct Video Synthesizer: no camera at all, shapes made
+    // from oscillators meeting comparators.
+    add(1970, "Beck DVS", [](Recipe& r) {
+      r.shapeA = 1; r.shapeB = 0.5f; r.hA = 0.6f; r.rA = 0.6f; r.fA = 2.2f; r.fB = 1.6f; r.fm = 0.8f;
+      r.key = 1; r.keyLevel = 0.5f; r.keySoft = 0.02f;
+      r.hue = 0.1f; r.hueSpread = 0.5f; r.sat = 1; r.quant = 0.5f; r.levels = 3;
+      r.driftA = 0.3f; r.driftB = 0.2f;
+    });
+    // GROOVE and VAMPIRE at Bell Labs: functions of time drawn as thin lines.
+    add(1970, "GROOVE", [](Recipe& r) {
+      r.beam = 1; r.beamA = 5; r.beamB = 4; r.beamRate = 0.07f;
+      r.fill = 0; r.mono = 1; r.tintR = 1; r.tintG = 1; r.tintB = 1;
+      r.glow = 0.2f; r.fb = 0.3f; r.echo = 0.5f; r.echoGap = 5; r.echoHue = 0;
+    });
+    // Dan Sandin's Image Processor, and the copies of it (Phil Morton's
+    // first): sums, differences and a keyer patched together.
+    add(1971, "Sandin IP", [](Recipe& r) {
+      r.hA = 0; r.rA = 1; r.fA = 3; r.hB = 1; r.vB = 0.5f; r.fB = 4; r.fm = 0.3f;
+      r.sum = 0; r.diff = 1; r.key = 0.6f; r.keyLevel = 0.55f; r.keySoft = 0.15f;
+      r.hue = 0.3f; r.hueSpread = 0.6f; r.sat = 0.85f; r.fb = 0.3f; r.fbZoom = 1.2f;
+    });
+    // The Rutt/Etra: every scan line lifted by the brightness under it.
+    add(1972, "Rutt/Etra", [](Recipe& r) {
+      r.lines = 1; r.lineCount = 64; r.lineLift = 0.2f; r.lineWidth = 0.5f; r.fill = 0; r.gain = 1.3f;
+      r.hA = 0; r.rA = 1; r.fA = 1.5f; r.hB = 1; r.vB = 0; r.fB = 2;
+      r.mono = 0.9f; r.tintR = 0.4f; r.tintG = 1; r.tintB = 0.5f;
+      r.twist = 0.4f; r.spin = 0.03f; r.zoom = 1.1f; r.glow = 0.3f;
+    });
+    // David Jones's colouriser: four grey-level keyers, four colours.
+    add(1974, "Jones Colorizer", [](Recipe& r) {
+      r.hA = 0.6f; r.rA = 0.8f; r.fA = 1.6f; r.rB = 1; r.vB = 0; r.fB = 1.1f;
+      r.quant = 1; r.levels = 4; r.hueSpread = 0.72f; r.sat = 1; r.hue = 0.0f; r.glow = 0.15f;
+    });
+    // Beck's Video Weaver: woven digital stripes.
+    add(1974, "Video Weaver", [](Recipe& r) {
+      r.shapeA = 1; r.shapeB = 1; r.hA = 0.7f; r.vA = 0.5f; r.fA = 4; r.hB = -0.5f; r.vB = 0.7f; r.fB = 3.5f;
+      r.fm = 0.4f; r.logic = 1; r.sum = 0; r.driftA = 0.25f; r.driftB = -0.2f;
+      r.quant = 1; r.levels = 4; r.hueSpread = 0.4f; r.hue = 0.08f; r.sat = 0.9f; r.pixel = 0.1f;
+    });
+    // EMS Spectre: digital pattern generators patched through logic.
+    add(1974, "EMS Spectre", [](Recipe& r) {
+      r.shapeA = 1; r.shapeB = 1; r.fA = 6; r.vB = 0; r.rB = 1; r.fB = 5; r.logic = 1; r.sum = 0;
+      r.driftA = 0.5f; r.driftB = -0.3f; r.quant = 1; r.levels = 2;
+      r.hueSpread = 0.5f; r.sat = 1; r.hue = 0.55f; r.mirrorX = 1; r.mirrorY = 1; r.pixel = 0.1f;
+    });
+    // The Jones Video Digitizer's 4-bit ALU, and Don McArthur's SAID.
+    add(1975, "Jones Digitizer", [](Recipe& r) {
+      r.hA = 0.8f; r.rA = 0.6f; r.fA = 2.2f; r.rB = 0.7f; r.vB = 0.7f; r.fB = 1.7f;
+      r.logic = 0.7f; r.sum = 0.3f; r.quant = 1; r.levels = 16; r.hueSpread = 0.9f; r.sat = 1;
+      r.pixel = 0.25f; r.scan = 0.2f;
+    });
+    // BJA's Chromaton 14 (and Denise Gallant's machine of the same years):
+    // colour quantisers, no input, symmetry.
+    add(1976, "Chromaton 14", [](Recipe& r) {
+      r.hA = 0; r.rA = 1; r.fA = 3; r.shapeA = 0.5f; r.fB = 2; r.hB = 1; r.vB = 0;
+      r.sum = 0.3f; r.mul = 1; r.kaleido = 6; r.quant = 0.8f; r.levels = 5;
+      r.hueSpread = 0.6f; r.hueCycle = 0.1f; r.sat = 1;
+    });
+    // Atari Video Music: chunky diamonds folded four ways, moving with the music.
+    add(1976, "Atari Video Music", [](Recipe& r) {
+      r.shapeA = 1; r.hA = 0.7f; r.vA = 0.7f; r.fA = 4; r.mirrorX = 1; r.mirrorY = 1;
+      r.audio = 1; r.quant = 1; r.levels = 3; r.hueSpread = 0.3f; r.hueCycle = 0.15f;
+      r.sat = 1; r.pixel = 0.3f;
+    });
+    // The Jones Frame Buffer: a low-resolution picture store, played back late.
+    add(1977, "Jones Frame Buffer", [](Recipe& r) {
+      r.figure = 0.8f; r.figureSides = 0; r.figureSize = 0.22f; r.orbit = 0.7f; r.orbitRate = 0.35f;
+      r.echo = 1; r.echoGap = 6; r.echoHue = 0; r.pixel = 0.5f;
+      r.mono = 0.6f; r.tintR = 0.9f; r.tintG = 0.9f; r.tintB = 0.9f; r.fill = 0.4f;
+    });
+    // Ed Tannenbaum's Chromachron: each echo of the picture in another colour.
+    add(1979, "Chromachron", [](Recipe& r) {
+      r.figure = 0.85f; r.figureSides = 3; r.figureSize = 0.32f; r.orbit = 0.55f; r.orbitRate = 0.45f; r.spin = 0.1f;
+      r.echo = 1; r.echoGap = 3; r.echoHue = 0.15f; r.fb = 0.45f; r.fill = 0.35f;
+      r.hue = 0.6f; r.hueSpread = 0.2f; r.sat = 1;
+    });
+    // The Chromascope: a kaleidoscope for the television.
+    add(1979, "Chromascope", [](Recipe& r) {
+      r.kaleido = 8; r.hA = 0; r.rA = 1; r.fA = 3; r.hB = 1; r.vB = 0; r.fB = 2.5f;
+      r.mul = 1; r.sum = 0.5f; r.spin = 0.05f;
+      r.hueSpread = 0.7f; r.sat = 1; r.hueCycle = 0.04f; r.contrast = 1.3f;
+    });
+    // The Fairlight CVI: colour cycling, mirrors and paint-box steps.
+    add(1984, "Fairlight CVI", [](Recipe& r) {
+      r.hueCycle = 0.4f; r.quant = 1; r.levels = 8; r.hueSpread = 1;
+      r.vA = 0.6f; r.fA = 2.5f; r.rB = 1; r.vB = 0; r.mul = 0.5f; r.mirrorX = 1;
+      r.pixel = 0.2f; r.scan = 0.25f; r.wobble = 0.05f;
+    });
+    // A games console's music visualiser: a tunnel that rides the sound.
+    add(1995, "SoundScope", [](Recipe& r) {
+      r.hA = 0; r.rA = 1; r.fA = 5; r.driftA = -0.8f; r.shapeA = 0.5f;
+      r.fb = 0.7f; r.fbZoom = 1.6f; r.fbRotate = 20; r.fbHue = 0.02f; r.audio = 1;
+      r.beam = 0.6f; r.scope = 1; r.hue = 0.6f; r.hueSpread = 0.5f; r.sat = 1; r.glow = 0.5f; r.twist = 0.5f;
+    });
+    // LZX's modular synthesisers: ramps, wipes and keys, a smooth colour encoder.
+    add(2008, "LZX", [](Recipe& r) {
+      r.shapeA = 0; r.shapeB = 1; r.fA = 1.5f; r.fB = 3; r.key = 0.5f; r.keyLevel = 0.5f; r.keySoft = 0.03f;
+      r.mul = 0.5f; r.spin = 0.05f; r.hueSpread = 0.35f; r.sat = 0.9f; r.contrast = 1.2f; r.glow = 0.2f;
+    });
+    // Milkymist One: warped feedback with the waveform poured in.
+    add(2010, "Milkymist", [](Recipe& r) {
+      r.fb = 0.85f; r.fbZoom = 1.3f; r.fbRotate = 6; r.fbHue = 0.03f;
+      r.wobble = 0.08f; r.wobbleRate = 0.7f; r.beam = 0.5f; r.scope = 0.6f;
+      r.fill = 0.3f; r.glow = 0.3f; r.hueCycle = 0.05f; r.sat = 0.9f; r.audio = 0.8f;
+    });
+    // Critter & Guitari's scopes (Video Scope, Rhythm Scope, ETC, EYESY):
+    // the sound's own waveform, with trails.
+    add(2011, "Video Scope", [](Recipe& r) {
+      r.beam = 1; r.scope = 1; r.fill = 0; r.hue = 0.3f; r.hueCycle = 0.03f;
+      r.fb = 0.5f; r.fbZoom = 0.85f; r.glow = 0.5f; r.mirrorX = 1; r.audio = 1;
+    });
+    // Ming Mecca and Ming Micro: pixel-art sprites.
+    add(2014, "Ming Mecca", [](Recipe& r) {
+      r.sprites = 1; r.spriteGrid = 10; r.pixel = 0.6f; r.quant = 1; r.levels = 4;
+      r.hueSpread = 0.8f; r.sat = 1; r.scan = 0.2f; r.fA = 1.2f; r.fB = 0.9f;
+    });
+    // CFOGE Video Equations, Paracosm Lumen, Vsynth: equations as pictures.
+    add(2015, "Video Equations", [](Recipe& r) {
+      r.fm = 1.5f; r.fA = 6; r.hA = 0; r.rA = 1; r.hB = 1; r.vB = 1; r.fB = 3;
+      r.sum = 0; r.mul = 1; r.diff = 0.5f; r.hueSpread = 1; r.sat = 0.8f; r.twist = 0.2f; r.driftA = 0.3f;
+    });
+    // Blittertech Waveblitter: the sound as a composite picture, black and white.
+    add(2022, "Waveblitter", [](Recipe& r) {
+      r.mono = 1; r.tintR = 1; r.tintG = 1; r.tintB = 1; r.composite = 0.8f; r.scan = 0.6f; r.noise = 0.25f;
+      r.audio = 1; r.fA = 8; r.shapeA = 1; r.driftA = 1; r.logic = 0.3f;
+      r.beam = 0.5f; r.scope = 1; r.pixel = 0.2f;
+    });
+    // LZX Videomancer: everything at once, sharp.
+    add(2026, "Videomancer", [](Recipe& r) {
+      r.hA = 0; r.rA = 1; r.fA = 4; r.hB = 1; r.vB = 0; r.fB = 3; r.fm = 0.6f; r.key = 0.3f;
+      r.fb = 0.4f; r.fbZoom = 1.15f; r.fbRotate = 4; r.kaleido = 6; r.glow = 0.4f;
+      r.hueSpread = 0.8f; r.sat = 1; r.contrast = 1.2f;
+      r.lines = 0.25f; r.lineCount = 120; r.echo = 0.2f;
+    });
+    return s;
+  }();
+  return list;
+}
+
+inline int stationCount() { return static_cast<int>(stations().size()); }
+
+// ---------------------------------------------------------------------------
+// The operator's controls. Numbers are 0-1 so an oscillator can swing them.
+// ---------------------------------------------------------------------------
+struct Controls {
+  double year = 0.0;      // where the tunnel stands when parked, first to last station
+  double travel = 0.0;    // 0 parked; above 0 it travels by itself
+  double linger = 0.5;    // how long it stays at each machine on the way
+  double glide = 0.35;    // how long a parked move takes to arrive
+  int from = 0;           // the journey's first station
+  int to = -1;            // and its last (-1: the last there is)
+  bool bounce = false;    // there and back, rather than round again
+  double speed = 0.5;     // every machine's own motion, 0.25x-4x
+  double scale = 0.5;     // nearer or further
+  double colour = 0.0;    // turns every colour round the wheel
+  double feedback = 0.5;  // 0 none, 0.5 as the machine had it, 1 more
+  double listens = 0.5;   // how much the sound moves it
+  double bright = 0.5;
+  int detail = 1;         // 0 coarse, 1 normal, 2 fine (the internal raster)
+};
+
+// The sound, when there is some: a level and, if the caller has them, the
+// latest samples for the scope (mono, -1..1).
+struct Audio {
+  double level = 0.0;
+  const float* wave = nullptr;
+  int count = 0;
+};
+
+// ---------------------------------------------------------------------------
+// State kept between frames, one per cue.
+// ---------------------------------------------------------------------------
+struct State {
+  bool started = false;
+  double lastTime = 0.0;
+  // Where the tunnel is, in stations, and how fast it is moving (the spring).
+  double pos = 0.0, vel = 0.0;
+  // The journey, in stations; -1 while parked.
+  double journey = -1.0;
+  int journeyDir = 1;
+  // Integrated phases.
+  double phA = 0, phB = 0, wob = 0, twi = 0, spinA = 0, cyc = 0, beamPh = 0, orb = 0;
+  double frameNo = 0;
+  float audioSmooth = 0.0f;
+  int iw = 0, ih = 0;
+  std::vector<float> prev;               // last frame, RGB float, for feedback
+  std::vector<float> cur;                // this frame
+  std::vector<float> dry;                // this frame before feedback and echoes: what the store keeps
+  std::vector<float> beamBuf;            // the beam's light
+  std::vector<float> tmp;                // blur scratch
+  std::vector<float> lineSig;            // each scan line's signal, per column
+  std::vector<float> blurTmp;            // the glow blur's other half
+  std::vector<std::uint8_t> ring;        // the frame store, RGB8 x kRing
+  int ringHead = 0, ringFilled = 0;
+  static constexpr int kRing = 16;
+  Recipe now;                            // the recipe drawn last (for the desk)
+};
+
+// What the desk shows: the station before, the one after, how far between.
+struct Where {
+  int a = 0, b = 0;
+  double w = 0.0;
+  double pos = 0.0;
+};
+
+inline double easeLinger(double f, double linger) {
+  // f^k / (f^k + (1-f)^k): k = 1 is a steady glide; larger k sits longer at
+  // each end and still leaves with zero speed -- no corner anywhere.
+  const double k = 1.0 + linger * 3.0;
+  f = std::clamp(f, 0.0, 1.0);
+  const double a = std::pow(f, k), b = std::pow(1.0 - f, k);
+  return a / std::max(1e-12, a + b);
+}
+inline double easeLingerInverse(double e, double linger) {
+  const double k = 1.0 + linger * 3.0;
+  e = std::clamp(e, 1e-9, 1.0 - 1e-9);
+  return 1.0 / (1.0 + std::pow((1.0 - e) / e, 1.0 / k));
+}
+
+inline void stationRange(const Controls& c, int& lo, int& hi) {
+  const int n = stationCount();
+  int a = std::clamp(c.from, 0, n - 1);
+  int b = c.to < 0 ? n - 1 : std::clamp(c.to, 0, n - 1);
+  lo = std::min(a, b);
+  hi = std::max(a, b);
+}
+
+// Move the tunnel on by dt seconds; returns where it is now.
+inline Where advance(State& st, const Controls& c, double dt) {
+  const int n = stationCount();
+  const double last = n - 1;
+  const double target = std::clamp(c.year, 0.0, 1.0) * last;
+  int lo = 0, hi = 0;
+  stationRange(c, lo, hi);
+  if (!st.started) {
+    st.pos = target;
+    st.vel = 0;
+  }
+  Where w;
+  if (c.travel > 0.0005 && hi > lo) {
+    // Machines per second: about one a minute at the bottom to one every
+    // three seconds at the top, on a square so the low end is fine. Faster
+    // was not smooth: at 0.5 a second with linger at 100 the middle of each
+    // move took a tenth of a second. An oscillator on MACHINE goes faster if
+    // wanted.
+    const double rate = 0.015 + c.travel * c.travel * 0.3;
+    const double span = static_cast<double>(hi - lo);
+    if (st.journey < 0) {
+      // Begin from where the picture already is: find the journey point whose
+      // eased position IS this one, so starting never jumps.
+      double p = std::clamp(st.pos, static_cast<double>(lo), static_cast<double>(hi));
+      const double i = std::floor(p);
+      p = i + easeLingerInverse(p - i, c.linger);
+      st.journey = p - lo;
+      st.journeyDir = 1;
+    }
+    const double cycle = c.bounce ? span : span + 1.0;   // round again: one more leg, last back to first
+    st.journey += rate * dt * st.journeyDir;
+    if (c.bounce) {
+      if (st.journey > span) { st.journey = 2 * span - st.journey; st.journeyDir = -1; }
+      if (st.journey < 0) { st.journey = -st.journey; st.journeyDir = 1; }
+      st.journey = std::clamp(st.journey, 0.0, span);
+    } else {
+      st.journey = std::fmod(std::fmod(st.journey, cycle) + cycle, cycle);
+    }
+    const double leg = std::floor(st.journey);
+    const double f = easeLinger(st.journey - leg, c.linger);
+    const int a = lo + static_cast<int>(leg);
+    const int b = (a >= hi) ? lo : a + 1;                // the leg home
+    w.a = std::min(a, hi);
+    w.b = b;
+    w.w = f;
+    // The spring's position follows, so stopping glides from here.
+    const double p = (w.a >= hi && b == lo) ? (f < 0.5 ? hi : lo) : w.a + f;
+    st.vel = st.started ? (p - st.pos) / std::max(1e-3, dt) : 0.0;
+    st.vel = std::clamp(st.vel, -5.0, 5.0);
+    st.pos = p;
+    w.pos = w.a + f;
+  } else {
+    st.journey = -1;
+    // Critically damped spring to the year: continuous position and speed.
+    const double tau = 0.08 + c.glide * c.glide * 9.0;   // about 0.1 s to 9 s
+    const double omega = 2.0 / tau;
+    const int steps = std::max(1, static_cast<int>(std::ceil(dt / 0.004)));
+    const double h = dt / steps;
+    for (int i = 0; i < steps; ++i) {
+      const double acc = omega * omega * (target - st.pos) - 2.0 * omega * st.vel;
+      // At most three machines a second: a long jump (1962 to 2026) rides
+      // through the years (about ten seconds) instead of flashing through
+      // them a third of a machine a frame. Position and speed stay continuous.
+      st.vel = std::clamp(st.vel + acc * h, -3.0, 3.0);
+      st.pos += st.vel * h;
+    }
+    if (std::fabs(target - st.pos) < 1e-5 && std::fabs(st.vel) < 1e-5) { st.pos = target; st.vel = 0; }
+    st.pos = std::clamp(st.pos, 0.0, last);
+    const double i = std::min(std::floor(st.pos), last - 1 < 0 ? 0.0 : last - 1);
+    w.a = static_cast<int>(i);
+    w.b = std::min(n - 1, w.a + 1);
+    w.w = st.pos - i;
+    w.pos = st.pos;
+  }
+  return w;
+}
+
+// ---------------------------------------------------------------------------
+// Small pieces.
+// ---------------------------------------------------------------------------
+constexpr double kTau = 6.283185307179586;
+
+inline float fract(float x) { return x - std::floor(x); }
+
+// A wave in 0-1: shape 0 a sine, 0.5 a triangle, 1 a square (softened by a
+// little so its edges do not shimmer), in phase with each other throughout.
+inline float waveOf(float cycles, float shape) {
+  const float p = fract(cycles);
+  const float s = std::sin(static_cast<float>(kTau) * p);
+  const float tri = 1.0f - 4.0f * std::fabs(fract(p + 0.25f) - 0.5f);
+  const float sq = std::tanh(s * 9.0f) / std::tanh(9.0f);
+  const float v = shape <= 0.5f ? s + (tri - s) * (shape * 2.0f) : tri + (sq - tri) * ((shape - 0.5f) * 2.0f);
+  return 0.5f + 0.5f * v;
+}
+
+inline std::uint32_t hash32(std::uint32_t x) {
+  x ^= x >> 16; x *= 0x7feb352dU; x ^= x >> 15; x *= 0x846ca68bU; x ^= x >> 16;
+  return x;
+}
+
+inline void hsvToRgb(float h, float s, float v, float& r, float& g, float& b) {
+  h = fract(h) * 6.0f;
+  const int i = static_cast<int>(h);
+  const float f = h - i;
+  const float p = v * (1 - s), q = v * (1 - s * f), t = v * (1 - s * (1 - f));
+  switch (i) {
+    case 0: r = v; g = t; b = p; break;
+    case 1: r = q; g = v; b = p; break;
+    case 2: r = p; g = v; b = t; break;
+    case 3: r = p; g = q; b = v; break;
+    case 4: r = t; g = p; b = v; break;
+    default: r = v; g = p; b = q; break;
+  }
+}
+
+// A hue turn as a matrix (round the grey axis), for feedback and echoes.
+struct HueTurn {
+  float m[9];
+  explicit HueTurn(float turns) {
+    const float a = static_cast<float>(kTau) * turns;
+    const float c = std::cos(a), s = std::sin(a), k = 1.0f / 3.0f, q = std::sqrt(k);
+    m[0] = c + (1 - c) * k;       m[1] = k * (1 - c) - q * s; m[2] = k * (1 - c) + q * s;
+    m[3] = k * (1 - c) + q * s;   m[4] = c + k * (1 - c);     m[5] = k * (1 - c) - q * s;
+    m[6] = k * (1 - c) - q * s;   m[7] = k * (1 - c) + q * s; m[8] = c + k * (1 - c);
+  }
+  void apply(float& r, float& g, float& b) const {
+    const float R = m[0] * r + m[1] * g + m[2] * b;
+    const float G = m[3] * r + m[4] * g + m[5] * b;
+    const float B = m[6] * r + m[7] * g + m[8] * b;
+    r = R; g = G; b = B;
+  }
+};
+
+inline void foldKaleido(float& u, float& v, float n) {
+  if (n < 1.0f) return;
+  const float seg = static_cast<float>(kTau) / n;
+  const float r = std::sqrt(u * u + v * v);
+  float a = std::atan2(v, u);
+  a = a - seg * std::floor(a / seg);
+  if (a > seg * 0.5f) a = seg - a;
+  u = r * std::cos(a);
+  v = r * std::sin(a);
+}
+
+// ---------------------------------------------------------------------------
+// The frame.
+// ---------------------------------------------------------------------------
+// The per-frame numbers every pixel reads: the recipe with the operator's
+// controls and the sound already applied, and the integrated phases.
+struct Frame {
+  Recipe r;
+  float asp = 1.0f;
+  float phA = 0, phB = 0, wob = 0, twi = 0, spinA = 0, cyc = 0, orb = 0;
+  float colourTurn = 0;
+  float audio = 0;
+  float zoom = 1;
+  float spriteFrame = 0;
+};
+
+// The signal before the scan lines: deflection, oscillators, mixer, figure,
+// keyer. Also gives the sprite's hue offset.
+inline float signalAt(const Frame& F, float u, float v, float& hueOff) {
+  const Recipe& r = F.r;
+  hueOff = 0.0f;
+  // Turn, fold, mirror.
+  if (F.spinA != 0.0f) {
+    const float c = std::cos(F.spinA), s = std::sin(F.spinA);
+    const float x = u * c - v * s, y = u * s + v * c;
+    u = x; v = y;
+  }
+  if (r.kaleido >= 1.0f) {
+    const float lo = std::floor(r.kaleido), w = r.kaleido - lo;
+    float u1 = u, v1 = v;
+    foldKaleido(u1, v1, lo);
+    if (w > 1e-4f) {
+      float u2 = u, v2 = v;
+      foldKaleido(u2, v2, lo + 1.0f);
+      u1 += (u2 - u1) * w;
+      v1 += (v2 - v1) * w;
+    }
+    u = u1;
+    v = v1;
+  } else if (r.kaleido > 0.0f) {
+    float u2 = u, v2 = v;
+    foldKaleido(u2, v2, 1.0f);
+    u += (u2 - u) * r.kaleido;
+    v += (v2 - v) * r.kaleido;
+  }
+  u += (std::fabs(u) - u) * r.mirrorX;
+  v += (std::fabs(v) - v) * r.mirrorY;
+  // Deflection: the magnet, the twist, the bend, the zoom.
+  u += r.wobble * std::sin(v * r.wobbleFreq * 3.14159f + F.wob);
+  // The twist turns each line round the upright axis by an angle that grows
+  // down the screen and rocks with time. The ANGLE scales with the twist, so
+  // a machine without one is not squashed: cos(phase) on its own made the
+  // last moment before arriving somewhere a different picture from the
+  // arrival (a 0.28 jump in one frame, measured).
+  if (r.twist != 0.0f) u *= std::cos(r.twist * (v * 2.0f + 0.8f * std::sin(F.twi)));
+  v += r.bend * (u * u - 0.3f);
+  u *= F.zoom;
+  v *= F.zoom;
+  const float rad = std::sqrt(u * u + v * v);
+  // Oscillators.
+  const float b = waveOf(r.fB * (r.hB * u + r.vB * v + r.rB * rad) + F.phB, r.shapeB);
+  const float a = waveOf(r.fA * (r.hA * u + r.vA * v + r.rA * rad) + F.phA + r.fm * (b - 0.5f), r.shapeA);
+  // Mixer.
+  const float total = r.sum + r.diff + r.mul + r.logic;
+  float s;
+  if (total < 1e-4f) {
+    s = a;
+  } else {
+    float acc = r.sum * (a + b) * 0.5f + r.diff * std::fabs(a - b) * 1.6f + r.mul * a * b * 1.8f;
+    if (r.logic > 0.0f) {
+      const int qa = static_cast<int>(a * 15.99f), qb = static_cast<int>(b * 15.99f);
+      acc += r.logic * static_cast<float>(qa ^ qb) / 15.0f;
+    }
+    s = acc / total;
+  }
+  // The figure: a disc or polygon of light, its edge glowing.
+  if (r.figure > 0.0f) {
+    // It wanders on a slow Lissajous path, so the frame store has a trail
+    // to show.
+    const float fu = u - r.orbit * std::sin(F.orb), fv = v - r.orbit * 0.6f * std::sin(F.orb * 1.37f + 1.0f);
+    const float frad = std::sqrt(fu * fu + fv * fv);
+    float d;
+    const float sides = r.figureSides;
+    if (sides >= 3.0f) {
+      const float n = sides;
+      const float seg = static_cast<float>(kTau) / n;
+      float ang = std::atan2(fv, fu) + 1.5708f;
+      ang = ang - seg * std::floor(ang / seg) - seg * 0.5f;
+      d = frad * std::cos(ang) / std::cos(seg * 0.5f) - r.figureSize;
+    } else {
+      d = frad - r.figureSize;
+    }
+    const float core = std::clamp(0.5f - d * 25.0f, 0.0f, 1.0f);
+    const float halo = std::exp(-std::fabs(d) * 9.0f) * 0.55f;
+    const float f = std::clamp(core * (0.55f + 0.45f * s) + halo, 0.0f, 1.0f);
+    s = s + (f - s) * r.figure;
+  }
+  // The keyer.
+  if (r.key > 0.0f) {
+    const float soft = std::max(0.005f, r.keySoft);
+    const float k = std::clamp((s - (r.keyLevel - soft)) / (2.0f * soft), 0.0f, 1.0f);
+    const float kk = k * k * (3.0f - 2.0f * k);
+    s = s + (kk - s) * r.key;
+  }
+  // Sprites: 8x8 left-right symmetric pixel figures, chosen by the cell's
+  // hash, shown where the signal under the cell is bright, two frames each.
+  if (r.sprites > 0.0f) {
+    const float cell = 2.0f / std::max(2.0f, r.spriteGrid);
+    const float gx = (u + F.asp) / cell, gy = (v + 1.0f) / cell;
+    const float cx = std::floor(gx), cy = std::floor(gy);
+    const int px = std::clamp(static_cast<int>((gx - cx) * 10.0f) - 1, -1, 8);
+    const int py = std::clamp(static_cast<int>((gy - cy) * 10.0f) - 1, -1, 8);
+    const std::uint32_t hc = hash32(static_cast<std::uint32_t>(static_cast<int>(cx) * 7919 + static_cast<int>(cy) * 104729 + 13));
+    // Two frames: the second changes some rows of the first, as a sprite's
+    // walk does.
+    const std::uint32_t bits = hash32(hc) & 0x7ffffffeU;
+    const std::uint32_t frameBits = (static_cast<int>(F.spriteFrame) & 1) ? bits ^ (hash32(hc + 7) & 0x00ff0ff0U) : bits;
+    float val = 0.0f;
+    if (px >= 0 && px < 8 && py >= 0 && py < 8) {
+      const int col = px < 4 ? px : 7 - px;
+      if ((frameBits >> (py * 4 + col)) & 1U) {
+        float dummy;
+        Frame G = F;
+        G.r.sprites = 0;
+        const float under = signalAt(G, (cx + 0.5f) * cell - F.asp, (cy + 0.5f) * cell - 1.0f, dummy);
+        val = under > 0.42f ? 0.55f + 0.45f * under : 0.0f;
+      }
+    }
+    hueOff = static_cast<float>(hc % 7) / 7.0f * r.sprites;
+    s = s + (val - s) * r.sprites;
+  }
+  return std::clamp(s, 0.0f, 1.0f);
+}
+
+// Plot the beam: a Lissajous figure, a waveform trace, or between.
+template <typename Par>
+inline void drawBeam(State& st, const Frame& F, const Audio& audio, Par&& par) {
+  const int W = st.iw, H = st.ih;
+  std::fill(st.beamBuf.begin(), st.beamBuf.end(), 0.0f);
+  const Recipe& r = F.r;
+  if (r.beam <= 0.001f) return;
+  const int M = 3000;
+  const float ph = static_cast<float>(st.beamPh);
+  const float amp = 0.55f + 0.6f * F.audio;
+  for (int i = 0; i < M; ++i) {
+    const float t = static_cast<float>(i) / (M - 1);
+    const float lx = std::sin(static_cast<float>(kTau) * (r.beamA * t) + ph) * 0.92f;
+    const float ly = std::sin(static_cast<float>(kTau) * (r.beamB * t) + ph * 1.3f + 0.5f) * 0.88f;
+    float sy;
+    if (audio.wave && audio.count > 1) {
+      const float at = t * (audio.count - 1);
+      const int i0 = static_cast<int>(at);
+      const int i1 = std::min(audio.count - 1, i0 + 1);
+      sy = (audio.wave[i0] + (audio.wave[i1] - audio.wave[i0]) * (at - i0)) * 1.6f;
+    } else {
+      // No samples: a trace of the oscillators, opened up by the level.
+      sy = (std::sin(static_cast<float>(kTau) * (t * r.beamA * 2.0f) + ph * 3.0f) * 0.5f +
+            std::sin(static_cast<float>(kTau) * (t * r.beamB * 5.0f) - ph * 2.0f) * 0.25f) * amp;
+    }
+    const float sx = (t * 2.0f - 1.0f) * 0.96f;
+    const float x = lx + (sx - lx) * r.scope;
+    const float y = ly + (std::clamp(sy, -0.95f, 0.95f) - ly) * r.scope;
+    // x and y are in half-heights from the centre, so a circle stays round.
+    const float px = W * 0.5f + x * H * 0.5f;
+    const float py = H * 0.5f - y * H * 0.5f;
+    const int x0 = static_cast<int>(std::floor(px)), y0 = static_cast<int>(std::floor(py));
+    const float wx = px - x0, wy = py - y0;
+    auto put = [&](int xx, int yy, float wgt) {
+      if (xx >= 0 && yy >= 0 && xx < W && yy < H) st.beamBuf[static_cast<std::size_t>(yy) * W + xx] += wgt;
+    };
+    const float e = 0.9f * (360.0f / H);
+    put(x0, y0, (1 - wx) * (1 - wy) * e);
+    put(x0 + 1, y0, wx * (1 - wy) * e);
+    put(x0, y0 + 1, (1 - wx) * wy * e);
+    put(x0 + 1, y0 + 1, wx * wy * e);
+  }
+  // Soften it once, so the line has a little width at every size.
+  st.tmp.assign(st.beamBuf.size(), 0.0f);
+  par(H, W * 9, [&](int y0, int y1) {
+  for (int y = y0; y < y1; ++y) {
+    for (int x = 0; x < W; ++x) {
+      float acc = 0, n = 0;
+      for (int dy = -1; dy <= 1; ++dy) {
+        const int yy = y + dy;
+        if (yy < 0 || yy >= H) continue;
+        for (int dx = -1; dx <= 1; ++dx) {
+          const int xx = x + dx;
+          if (xx < 0 || xx >= W) continue;
+          const float k = (dx == 0 && dy == 0) ? 4.0f : ((dx == 0 || dy == 0) ? 2.0f : 1.0f);
+          acc += st.beamBuf[static_cast<std::size_t>(yy) * W + xx] * k;
+          n += k;
+        }
+      }
+      st.tmp[static_cast<std::size_t>(y) * W + x] = acc / std::max(1.0f, n) * 2.2f;
+    }
+  }
+  });
+  st.beamBuf.swap(st.tmp);
+}
+
+template <typename Par>
+inline void boxBlurRgb(std::vector<float>& img, std::vector<float>& tmp, int W, int H, int rad, Par&& par) {
+  if (rad < 1) return;
+  tmp.resize(img.size());
+  const float inv = 1.0f / (2 * rad + 1);
+  par(H, W * 6, [&](int y0, int y1) {
+    for (int y = y0; y < y1; ++y) {
+      const float* row = img.data() + static_cast<std::size_t>(y) * W * 3;
+      float* out = tmp.data() + static_cast<std::size_t>(y) * W * 3;
+      for (int c = 0; c < 3; ++c) {
+        float acc = 0;
+        for (int k = -rad; k <= rad; ++k) acc += row[std::clamp(k, 0, W - 1) * 3 + c];
+        for (int x = 0; x < W; ++x) {
+          out[x * 3 + c] = acc * inv;
+          acc += row[std::min(W - 1, x + rad + 1) * 3 + c] - row[std::max(0, x - rad) * 3 + c];
+        }
+      }
+    }
+  });
+  // Columns, in bands of columns (the helper splits by its first number).
+  par(W, H * 6, [&](int x0, int x1) {
+    for (int x = x0; x < x1; ++x) {
+      for (int c = 0; c < 3; ++c) {
+        float acc = 0;
+        for (int k = -rad; k <= rad; ++k) acc += tmp[(static_cast<std::size_t>(std::clamp(k, 0, H - 1)) * W + x) * 3 + c];
+        for (int y = 0; y < H; ++y) {
+          img[(static_cast<std::size_t>(y) * W + x) * 3 + c] = acc * inv;
+          acc += tmp[(static_cast<std::size_t>(std::min(H - 1, y + rad + 1)) * W + x) * 3 + c] -
+                 tmp[(static_cast<std::size_t>(std::max(0, y - rad)) * W + x) * 3 + c];
+        }
+      }
+    }
+  });
+}
+
+// Build one frame into `rgba` (outW x outH, RGBA8). `par(height, width, fn)`
+// runs fn(firstRow, endRow) over bands, as detail::parallelRows does.
+template <typename Par>
+inline Where render(State& st, const Controls& c, double animTime, const Audio& audio, int outW, int outH,
+                    std::uint8_t* rgba, Par&& par) {
+  if (outW <= 0 || outH <= 0) return {};
+  // The time step. A jump back or a long gap (a restart, a scrub) starts
+  // clean rather than integrating a minute in one frame.
+  double dt = animTime - st.lastTime;
+  bool reset = !st.started;
+  if (!st.started || dt < -0.25 || dt > 2.0) { dt = 1.0 / 60.0; reset = true; }
+  dt = std::clamp(dt, 0.0, 0.1);
+  st.lastTime = animTime;
+
+  // Where in time, and the recipe there.
+  const Where where = advance(st, c, dt);
+  st.started = true;
+  const auto& list = stations();
+  Frame F;
+  F.r = mixRecipes(list[static_cast<std::size_t>(where.a)].r, list[static_cast<std::size_t>(where.b)].r,
+                   static_cast<float>(where.w));
+  Recipe& r = F.r;
+
+  // The sound, smoothed a little so a beat swells rather than flickers.
+  const float lvl = static_cast<float>(std::clamp(audio.level, 0.0, 1.0));
+  st.audioSmooth += (lvl - st.audioSmooth) * static_cast<float>(1.0 - std::exp(-dt / 0.06));
+  F.audio = st.audioSmooth * r.audio * static_cast<float>(std::clamp(c.listens, 0.0, 1.0) * 2.0);
+
+  // The operator's hand on every machine.
+  const double speed = std::pow(2.0, (std::clamp(c.speed, 0.0, 1.0) - 0.5) * 4.0);   // 0.25x - 4x
+  const double sdt = dt * speed;
+  st.phA += r.driftA * sdt * (1.0 + F.audio * 1.5);
+  st.phB += r.driftB * sdt;
+  st.wob += r.wobbleRate * kTau * sdt;
+  st.twi += r.twistRate * kTau * sdt;
+  st.spinA += r.spin * kTau * sdt;
+  st.cyc += r.hueCycle * sdt;
+  st.beamPh += r.beamRate * kTau * sdt;
+  st.orb += r.orbitRate * kTau * sdt;
+  st.frameNo += 1;
+  auto wrap = [](double& p, double m) { p = std::fmod(p, m); };
+  wrap(st.phA, 4096.0); wrap(st.phB, 4096.0); wrap(st.wob, 4096.0 * kTau); wrap(st.twi, 4096.0 * kTau);
+  wrap(st.spinA, kTau); wrap(st.cyc, 1.0); wrap(st.beamPh, 4096.0 * kTau); wrap(st.orb, 4096.0 * kTau);
+  F.phA = static_cast<float>(st.phA);
+  F.phB = static_cast<float>(st.phB);
+  F.wob = static_cast<float>(st.wob);
+  F.twi = static_cast<float>(st.twi);
+  F.spinA = static_cast<float>(st.spinA);
+  F.cyc = static_cast<float>(st.cyc);
+  F.orb = static_cast<float>(st.orb);
+  F.colourTurn = static_cast<float>(c.colour);
+  F.spriteFrame = static_cast<float>(std::floor(animTime * speed * 1.6));
+  const double scaleK = std::pow(2.0, (0.5 - std::clamp(c.scale, 0.0, 1.0)) * 2.0);   // 0.5x - 2x
+  F.zoom = static_cast<float>(r.zoom * scaleK) * (1.0f - 0.18f * F.audio);
+  const float fbAmount = std::clamp(r.fb * static_cast<float>(c.feedback <= 0.5 ? c.feedback * 2.0 : 1.0 + (c.feedback - 0.5) * 1.2), 0.0f, 0.96f);
+  const float brightK = static_cast<float>(0.35 + std::clamp(c.bright, 0.0, 1.0) * 1.3);
+
+  // The internal raster.
+  const int detail = std::clamp(c.detail, 0, 2);
+  // Never more rows than the picture it feeds (a row picture is 180 high).
+  const int IH = std::min(detail == 0 ? 240 : (detail == 1 ? 360 : 540), std::max(90, outH));
+  const int IW = std::max(16, static_cast<int>(std::lround(static_cast<double>(IH) * outW / outH)));
+  F.asp = static_cast<float>(IW) / IH;
+  if (st.iw != IW || st.ih != IH) {
+    st.iw = IW; st.ih = IH;
+    const std::size_t n = static_cast<std::size_t>(IW) * IH;
+    st.prev.assign(n * 3, 0.0f);
+    st.cur.assign(n * 3, 0.0f);
+    st.dry.assign(n * 3, 0.0f);
+    st.beamBuf.assign(n, 0.0f);
+    st.ring.assign(n * 3 * State::kRing, 0);
+    st.ringHead = 0;
+    st.ringFilled = 0;
+    reset = true;
+  }
+  if (reset) {
+    std::fill(st.prev.begin(), st.prev.end(), 0.0f);
+    st.ringFilled = 0;
+  }
+  st.now = r;
+
+  drawBeam(st, F, audio, par);
+
+  // Feedback's per-frame transform: zoom and turn per SECOND, taken per frame.
+  const float fz = static_cast<float>(std::pow(static_cast<double>(r.fbZoom), dt));
+  const float fr = static_cast<float>(r.fbRotate * dt * kTau / 360.0);
+  const float fzc = std::cos(fr) / fz, fzs = std::sin(fr) / fz;
+  const HueTurn fbTurn(r.fbHue * static_cast<float>(dt * 60.0));
+  const float lineDy = 2.0f / std::max(4.0f, r.lineCount);
+  // Never thinner than about a pixel of the raster, or lines break up.
+  float lineHalf = std::max(lineDy * std::max(0.08f, r.lineWidth) * 0.5f, 1.1f / IH);
+  // A scan line's signal depends only on its column, so each is worked out
+  // once per column here rather than four times per pixel below (Videomancer
+  // and Scanimate: about half their frame).
+  const int lineRows = static_cast<int>(std::ceil(2.0f / lineDy)) + 4;   // k from -1 to the last + 2
+  if (r.lines > 0.001f) {
+    st.lineSig.resize(static_cast<std::size_t>(lineRows) * IW);
+    par(lineRows, IW * 24, [&](int k0, int k1) {
+      for (int k = k0; k < k1; ++k) {
+        const float yk = 1.0f - ((k - 1) + 0.5f) * lineDy;
+        float* row = st.lineSig.data() + static_cast<std::size_t>(k) * IW;
+        for (int x = 0; x < IW; ++x) {
+          float ho;
+          row[x] = signalAt(F, ((x + 0.5f) * 2.0f / IH) - F.asp, yk, ho);
+        }
+      }
+    });
+  }
+
+  // The echoes' delays and colours.
+  const int gap = std::clamp(static_cast<int>(std::lround(r.echoGap)), 1, 5);
+  const HueTurn echoTurns[3] = {HueTurn(r.echoHue), HueTurn(r.echoHue * 2), HueTurn(r.echoHue * 3)};
+  const std::uint8_t* echoFrames[3] = {nullptr, nullptr, nullptr};
+  if (r.echo > 0.001f) {
+    for (int k = 0; k < 3; ++k) {
+      const int back = gap * (k + 1);
+      if (back <= st.ringFilled) {
+        const int idx = ((st.ringHead - back) % State::kRing + State::kRing) % State::kRing;
+        echoFrames[k] = st.ring.data() + static_cast<std::size_t>(idx) * IW * IH * 3;
+      }
+    }
+  }
+
+  const float colourTurn = F.colourTurn;
+  par(IH, IW * 12, [&](int y0, int y1) {
+    for (int y = y0; y < y1; ++y) {
+      const float v = 1.0f - (y + 0.5f) * 2.0f / IH;
+      for (int x = 0; x < IW; ++x) {
+        const float u = ((x + 0.5f) * 2.0f / IH) - F.asp;
+        float hueOff = 0.0f;
+        float s = signalAt(F, u, v, hueOff);
+        float sv = s * r.fill;
+        // Scan lines lifted by what is under them.
+        if (r.lines > 0.001f) {
+          const int k0 = static_cast<int>(std::floor((1.0f - v) / lineDy));
+          float best = 0.0f;
+          for (int k = -1; k <= 2; ++k) {
+            const int kk = std::clamp(k0 + k + 1, 0, lineRows - 1);
+            const float yk = 1.0f - ((kk - 1) + 0.5f) * lineDy;
+            const float sk = st.lineSig[static_cast<std::size_t>(kk) * IW + x];
+            const float lifted = yk + r.lineLift * (sk - 0.3f) * 2.0f;
+            const float d = (v - lifted) / lineHalf;
+            best = std::max(best, (0.35f + 0.65f * sk) * std::exp(-d * d));
+          }
+          sv = sv + (best - sv) * r.lines;
+        }
+        // Quantise and colour.
+        // A staircase with short ramps, not a hard floor: the logic unit makes
+        // only sixteen values, so whole areas sit on one, and a hard step
+        // sliding past it (the step count glides between machines) flipped the
+        // whole area in one frame. The ramp is a quarter of a step.
+        const float L = std::max(2.0f, r.levels);
+        const float xs = sv * L;
+        const float xi = std::floor(xs), xf = xs - xi;
+        const float ramp = std::clamp((xf - 0.75f) / 0.25f, 0.0f, 1.0f);
+        const float q = std::clamp((xi + ramp * ramp * (3.0f - 2.0f * ramp) + 0.5f) / L, 0.0f, 1.0f);
+        const float sq = sv + (q - sv) * r.quant;
+        const float value = std::pow(std::clamp(sq, 0.0f, 1.0f), r.contrast) * r.gain;
+        float R, G, B;
+        hsvToRgb(r.hue + colourTurn + r.hueSpread * sq + F.cyc + hueOff, std::clamp(r.sat, 0.0f, 1.0f), value, R, G, B);
+        if (r.mono > 0.0f) {
+          const float lum = value;
+          R += (r.tintR * lum - R) * r.mono;
+          G += (r.tintG * lum - G) * r.mono;
+          B += (r.tintB * lum - B) * r.mono;
+        }
+        // The beam, in its own colour.
+        if (r.beam > 0.001f) {
+          const float bv = std::min(1.5f, st.beamBuf[static_cast<std::size_t>(y) * IW + x]) * r.beam;
+          if (bv > 0.0f) {
+            float br, bg, bb;
+            hsvToRgb(r.hue + colourTurn + r.hueSpread * 0.5f + F.cyc, std::clamp(r.sat, 0.0f, 1.0f) * (1.0f - r.mono), 1.0f, br, bg, bb);
+            if (r.mono > 0.0f) {
+              br += (r.tintR - br) * r.mono; bg += (r.tintG - bg) * r.mono; bb += (r.tintB - bb) * r.mono;
+            }
+            R += br * bv; G += bg * bv; B += bb * bv;
+          }
+        }
+        {
+          float* d = st.dry.data() + (static_cast<std::size_t>(y) * IW + x) * 3;
+          d[0] = std::clamp(R, 0.0f, 1.0f); d[1] = std::clamp(G, 0.0f, 1.0f); d[2] = std::clamp(B, 0.0f, 1.0f);
+        }
+        // Feedback: the last frame, turned, zoomed and tinted, screened under.
+        if (fbAmount > 0.001f) {
+          const float px = u * fzc - v * fzs, py = u * fzs + v * fzc;
+          const float fx = (px + F.asp) * IH * 0.5f - 0.5f;
+          const float fy = (1.0f - py) * IH * 0.5f - 0.5f;
+          const int ix = static_cast<int>(std::floor(fx)), iy = static_cast<int>(std::floor(fy));
+          const float wx = fx - ix, wy = fy - iy;
+          float pr = 0, pg = 0, pb = 0;
+          auto tap = [&](int xx, int yy, float wgt) {
+            xx = std::clamp(xx, 0, IW - 1);
+            yy = std::clamp(yy, 0, IH - 1);
+            const float* p = st.prev.data() + (static_cast<std::size_t>(yy) * IW + xx) * 3;
+            pr += p[0] * wgt; pg += p[1] * wgt; pb += p[2] * wgt;
+          };
+          tap(ix, iy, (1 - wx) * (1 - wy));
+          tap(ix + 1, iy, wx * (1 - wy));
+          tap(ix, iy + 1, (1 - wx) * wy);
+          tap(ix + 1, iy + 1, wx * wy);
+          fbTurn.apply(pr, pg, pb);
+          pr *= fbAmount; pg *= fbAmount; pb *= fbAmount;
+          R = R + pr - R * pr; G = G + pg - G * pg; B = B + pb - B * pb;
+        }
+        // Echoes from the frame store.
+        if (r.echo > 0.001f) {
+          float fall = 0.62f * r.echo;
+          for (int k = 0; k < 3; ++k) {
+            if (!echoFrames[k]) break;
+            const std::uint8_t* e = echoFrames[k] + (static_cast<std::size_t>(y) * IW + x) * 3;
+            float er = e[0] / 255.0f * fall, eg = e[1] / 255.0f * fall, eb = e[2] / 255.0f * fall;
+            echoTurns[k].apply(er, eg, eb);
+            er = std::max(0.0f, er); eg = std::max(0.0f, eg); eb = std::max(0.0f, eb);
+            R = R + er - R * er; G = G + eg - G * eg; B = B + eb - B * eb;
+            fall *= 0.6f;
+          }
+        }
+        float* out = st.cur.data() + (static_cast<std::size_t>(y) * IW + x) * 3;
+        out[0] = std::clamp(R, 0.0f, 1.0f);
+        out[1] = std::clamp(G, 0.0f, 1.0f);
+        out[2] = std::clamp(B, 0.0f, 1.0f);
+      }
+    }
+  });
+
+  // Feedback keeps the picture BEFORE the glow and the output stage, as the
+  // machines' loops took it. The frame store keeps it before feedback and
+  // its own echoes too: an echo of an echo screened back each frame ran
+  // away to white.
+  st.prev = st.cur;
+  {
+    std::uint8_t* slot = st.ring.data() + static_cast<std::size_t>(st.ringHead) * IW * IH * 3;
+    const std::size_t n = static_cast<std::size_t>(IW) * IH * 3;
+    for (std::size_t i = 0; i < n; ++i) slot[i] = static_cast<std::uint8_t>(st.dry[i] * 255.0f + 0.5f);
+    st.ringHead = (st.ringHead + 1) % State::kRing;
+    st.ringFilled = std::min(State::kRing - 1, st.ringFilled + 1);
+  }
+
+  // Glow: the bright parts, blurred, screened back over.
+  if (r.glow > 0.001f) {
+    std::vector<float>& bright = st.tmp;
+    bright.resize(st.cur.size());
+    for (std::size_t i = 0; i < st.cur.size(); ++i) bright[i] = std::max(0.0f, st.cur[i] - 0.25f) * 1.4f;
+    const int rad = std::max(1, IH / 90);
+    boxBlurRgb(bright, st.blurTmp, IW, IH, rad, par);
+    boxBlurRgb(bright, st.blurTmp, IW, IH, rad * 2, par);
+    par(IH, IW * 3, [&](int y0, int y1) {
+      for (std::size_t i = static_cast<std::size_t>(y0) * IW * 3; i < static_cast<std::size_t>(y1) * IW * 3; ++i) {
+        const float g = std::min(1.0f, bright[i] * r.glow * 1.6f);
+        st.cur[i] = st.cur[i] + g - st.cur[i] * g;
+      }
+    });
+  }
+
+  // Composite: the colour smeared sideways and crawling into the brightness.
+  if (r.composite > 0.001f) {
+    const float cmp = r.composite;
+    const int smear = 1 + static_cast<int>(cmp * 3.0f);
+    const float crawlPhase = static_cast<float>(std::fmod(st.frameNo, 2.0)) * 3.14159f;
+    par(IH, IW * 4, [&](int y0, int y1) {
+      std::vector<float> iq(static_cast<std::size_t>(IW) * 3);
+      for (int y = y0; y < y1; ++y) {
+        float* row = st.cur.data() + static_cast<std::size_t>(y) * IW * 3;
+        for (int x = 0; x < IW; ++x) {
+          const float R = row[x * 3], G = row[x * 3 + 1], B = row[x * 3 + 2];
+          iq[x * 3] = 0.299f * R + 0.587f * G + 0.114f * B;
+          iq[x * 3 + 1] = 0.596f * R - 0.274f * G - 0.322f * B;
+          iq[x * 3 + 2] = 0.211f * R - 0.523f * G + 0.312f * B;
+        }
+        for (int x = 0; x < IW; ++x) {
+          float I = 0, Q = 0, n = 0;
+          for (int k = -smear; k <= smear; ++k) {
+            const int xx = std::clamp(x + k - smear / 2, 0, IW - 1);
+            I += iq[xx * 3 + 1]; Q += iq[xx * 3 + 2]; n += 1;
+          }
+          I /= n; Q /= n;
+          float Y = iq[x * 3];
+          Y += cmp * 0.18f * (std::fabs(I) + std::fabs(Q)) * std::sin(1.5708f * (x + y) + crawlPhase);
+          row[x * 3] = std::clamp(Y + 0.956f * I + 0.621f * Q, 0.0f, 1.0f);
+          row[x * 3 + 1] = std::clamp(Y - 0.272f * I - 0.647f * Q, 0.0f, 1.0f);
+          row[x * 3 + 2] = std::clamp(Y - 1.106f * I + 1.703f * Q, 0.0f, 1.0f);
+        }
+      }
+    });
+  }
+
+  // Up to the output: bilinear, or blocks for the pixel look, faded between
+  // the two block sizes either side so growing pixels never snap; then the
+  // CRT's lines and the snow.
+  const float blockF = 1.0f + r.pixel * r.pixel * 14.0f;
+  const float b0 = std::floor(blockF), b1 = b0 + 1.0f, bw = blockF - b0;
+  const float blockMix = std::clamp(r.pixel * 5.0f, 0.0f, 1.0f);
+  const float sxK = static_cast<float>(IW) / outW, syK = static_cast<float>(IH) / outH;
+  const float scanPeriod = std::max(2.0f, static_cast<float>(outH) / std::min(IH, 288));
+  const std::uint32_t frameSeed = static_cast<std::uint32_t>(st.frameNo) * 0x9e3779b9U;
+  const float noiseK = r.noise * 0.35f;
+  par(outH, outW, [&](int y0, int y1) {
+    for (int y = y0; y < y1; ++y) {
+      const float sy = (y + 0.5f) * syK - 0.5f;
+      const int iy = std::clamp(static_cast<int>(std::floor(sy)), 0, IH - 1);
+      const int iy1 = std::min(IH - 1, iy + 1);
+      const float wy = std::clamp(sy - std::floor(sy), 0.0f, 1.0f);
+      const float scanK = 1.0f - r.scan * 0.55f * (0.5f - 0.5f * std::cos(static_cast<float>(kTau) * (y + 0.5f) / scanPeriod));
+      const int qy0 = std::clamp(static_cast<int>((std::floor((sy + 0.5f) / b0) + 0.5f) * b0), 0, IH - 1);
+      const int qy1 = std::clamp(static_cast<int>((std::floor((sy + 0.5f) / b1) + 0.5f) * b1), 0, IH - 1);
+      const float* r0 = st.cur.data() + static_cast<std::size_t>(iy) * IW * 3;
+      const float* r1 = st.cur.data() + static_cast<std::size_t>(iy1) * IW * 3;
+      std::uint8_t* out = rgba + static_cast<std::size_t>(y) * outW * 4;
+      for (int x = 0; x < outW; ++x) {
+        const float sx = (x + 0.5f) * sxK - 0.5f;
+        const int ix = std::clamp(static_cast<int>(std::floor(sx)), 0, IW - 1);
+        const int ix1 = std::min(IW - 1, ix + 1);
+        const float wx = std::clamp(sx - std::floor(sx), 0.0f, 1.0f);
+        float px[3];
+        for (int k = 0; k < 3; ++k) {
+          const float top = r0[ix * 3 + k] + (r0[ix1 * 3 + k] - r0[ix * 3 + k]) * wx;
+          const float bot = r1[ix * 3 + k] + (r1[ix1 * 3 + k] - r1[ix * 3 + k]) * wx;
+          px[k] = top + (bot - top) * wy;
+        }
+        if (blockMix > 0.0f) {
+          const int qx0 = std::clamp(static_cast<int>((std::floor((sx + 0.5f) / b0) + 0.5f) * b0), 0, IW - 1);
+          const int qx1 = std::clamp(static_cast<int>((std::floor((sx + 0.5f) / b1) + 0.5f) * b1), 0, IW - 1);
+          const float* a = st.cur.data() + (static_cast<std::size_t>(qy0) * IW + qx0) * 3;
+          const float* b = st.cur.data() + (static_cast<std::size_t>(qy1) * IW + qx1) * 3;
+          for (int k = 0; k < 3; ++k) {
+            const float blk = a[k] + (b[k] - a[k]) * bw;
+            px[k] += (blk - px[k]) * blockMix;
+          }
+        }
+        float nz = 0.0f;
+        if (noiseK > 0.0f) {
+          nz = (static_cast<float>(hash32(static_cast<std::uint32_t>(y * 8191 + x) ^ frameSeed) & 0xffff) / 65535.0f - 0.5f) * noiseK;
+        }
+        for (int k = 0; k < 3; ++k) {
+          const float vv = (px[k] * scanK + nz) * brightK;
+          out[x * 4 + k] = static_cast<std::uint8_t>(std::clamp(vv, 0.0f, 1.0f) * 255.0f + 0.5f);
+        }
+        out[x * 4 + 3] = 255;
+      }
+    }
+  });
+  return where;
+}
+
+}  // namespace deckboy::sutekh

@@ -6393,3 +6393,42 @@ TR Y	Jor-rast Y
 point X	xal X
 point Y	xal Y
 Scroll down	Gerandina jêr
+Glide	Şemitîn
+glide	şemitîn
+Linger	Mayîn
+Travel	Rêwîtî
+linger	mayîn
+travel	rêwîtî
+Machine	Makîne
+machine	makîne
+There and back	Çûn û veger
+there and back	çûn û veger
+Overall brightness	Ronahiya giştî
+Nearer or further; 50 as built	Nêztir an dûrtir; 50 wek ku hatiye çêkirin
+The last machine a journey visits	Makîneya dawî ku rêwîtî serdana wê dike
+The first machine a journey visits	Makîneya yekem ku rêwîtî serdana wê dike
+Turns every colour round the wheel	Her rengî li dora çerxê dizivirîne
+How much the programme sound moves it	Dengê bernameyê çiqas wê dilivîne
+0-100%: nearer or further, 50 as built	0-100%: nêztir an dûrtir, 50 wek ku hatiye çêkirin
+select a Sutekh Time Tunneller cue first	pêşî cueyek Sutekh Time Tunneller hilbijêre
+0-100%: turns every colour round the wheel	0-100%: her rengî li dora çerxê dizivirîne
+0 none, 50 as each machine had it, 100 more	0 tune, 50 wek ku her makîneyê hebû, 100 zêdetir
+Machine 1-29: the last one a journey visits	Makîne 1-29: ya dawî ku rêwîtî serdana wê dike
+Machine 1-29: the first one a journey visits	Makîne 1-29: ya yekem ku rêwîtî serdana wê dike
+0-100%: how much the programme sound moves it	0-100%: dengê bernameyê çiqas wê dilivîne
+0-100%: the machines' own motion, 50 as built	0-100%: tevgera makîneyan bi xwe, 50 wek ku hatiye çêkirin
+Sutekh Time Tunneller (video synths, 1962 to 2026)	Sutekh Time Tunneller (sentezkerên vîdyoyê, 1962 heta 2026)
+0-100%: 0 none, 50 as each machine had it, 100 more	0-100%: 0 tune, 50 wek ku her makîneyê hebû, 100 zêdetir
+0-100%: how long it stays at each machine on the way	0-100%: li ser rê li ba her makîneyê çiqas dimîne
+1-29, 1962 to 2026; between two, the picture is part of each	1-29, 1962 heta 2026; di navbera duyan de, wêne beşek ji herduyan e
+0 coarse, 1 normal, 2 fine. Finer costs more of the processor	0 qalind, 1 asayî, 2 hûr. Hûrtir bêtir pêvajoker bi kar tîne
+0 coarse, 1 normal, 2 fine; finer costs more of the processor	0 qalind, 1 asayî, 2 hûr; hûrtir bêtir pêvajoker bi kar tîne
+0 off: round again from the first; 1 on: back the way it came	0 girtî: dîsa ji ya yekem dizivire; 1 çalak: bi heman rêyê vedigere
+How long it stays at each machine on the way. 0 never stops moving	Li ser rê li ba her makîneyê çiqas dimîne. 0 qet ji tevgerê nasekine
+The machines' own motion: 50 as built, 0 a quarter, 100 four times	Tevgera makîneyan bi xwe: 50 wek ku hatiye çêkirin, 0 çaryek, 100 çar caran
+How long a change of machine takes to arrive, when it does not travel	Guhertina makîneyê çiqas dem dikişîne heta bigihêje, dema ku rêwîtiyê nake
+0-100%: 0 stands still; above 0 it goes from machine to machine by itself	0-100%: 0 disekine; ji 0 bilindtir bi serê xwe ji makîneyê diçe makîneyê
+Which machine it stands at, 1962 to 2026. Between two, the picture is part of each	Li ba kîjan makîneyê radiweste, 1962 heta 2026. Di navbera duyan de, wêne beşek ji herduyan e
+0 stands still; above 0 it goes from machine to machine by itself, faster as it rises	0 disekine; ji 0 bilindtir bi serê xwe ji makîneyê diçe makîneyê, her ku bilind dibe bileztir
+0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: guhertina makîneyê çiqas dem dikişîne, nêzîkî 0.1 s heta 9 s, herî zêde sê makîne di çirkeyê de
+LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [nirx]

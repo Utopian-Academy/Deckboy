@@ -6124,3 +6124,42 @@ TR Y	VD Y
 point X	taškas X
 point Y	taškas Y
 Scroll down	Slinkti žemyn
+Glide	Slydimas
+glide	slydimas
+Linger	Stabtelėjimas
+Travel	Kelionė
+linger	stabtelėjimas
+travel	kelionė
+Machine	Mašina
+machine	mašina
+There and back	Ten ir atgal
+there and back	ten ir atgal
+Overall brightness	Bendras ryškumas
+Nearer or further; 50 as built	Arčiau ar toliau; 50 kaip sukurta
+The last machine a journey visits	Paskutinė mašina, kurią aplanko kelionė
+The first machine a journey visits	Pirmoji mašina, kurią aplanko kelionė
+Turns every colour round the wheel	Pasuka kiekvieną spalvą spalvų ratu
+How much the programme sound moves it	Kiek jį judina programos garsas
+0-100%: nearer or further, 50 as built	0-100%: arčiau ar toliau, 50 kaip sukurta
+select a Sutekh Time Tunneller cue first	pirmiausia pasirinkite Sutekh Time Tunneller ženklą
+0-100%: turns every colour round the wheel	0-100%: pasuka kiekvieną spalvą spalvų ratu
+0 none, 50 as each machine had it, 100 more	0 nėra, 50 kaip turėjo kiekviena mašina, 100 daugiau
+Machine 1-29: the last one a journey visits	Mašina 1-29: paskutinė, kurią aplanko kelionė
+Machine 1-29: the first one a journey visits	Mašina 1-29: pirmoji, kurią aplanko kelionė
+0-100%: how much the programme sound moves it	0-100%: kiek jį judina programos garsas
+0-100%: the machines' own motion, 50 as built	0-100%: pačių mašinų judesys, 50 kaip sukurta
+Sutekh Time Tunneller (video synths, 1962 to 2026)	Sutekh Time Tunneller (vaizdo sintezatoriai, nuo 1962 iki 2026)
+0-100%: 0 none, 50 as each machine had it, 100 more	0-100%: 0 nėra, 50 kaip turėjo kiekviena mašina, 100 daugiau
+0-100%: how long it stays at each machine on the way	0-100%: kiek laiko jis pakeliui išbūna prie kiekvienos mašinos
+1-29, 1962 to 2026; between two, the picture is part of each	1-29, nuo 1962 iki 2026; tarp dviejų vaizdas yra iš dalies kiekvienos
+0 coarse, 1 normal, 2 fine. Finer costs more of the processor	0 grubus, 1 įprastas, 2 smulkus. Smulkesnis labiau apkrauna procesorių
+0 coarse, 1 normal, 2 fine; finer costs more of the processor	0 grubus, 1 įprastas, 2 smulkus; smulkesnis labiau apkrauna procesorių
+0 off: round again from the first; 1 on: back the way it came	0 išj.: vėl ratu nuo pirmosios; 1 įj.: atgal tuo pačiu keliu
+How long it stays at each machine on the way. 0 never stops moving	Kiek laiko jis pakeliui išbūna prie kiekvienos mašinos. 0 niekada nesustoja
+The machines' own motion: 50 as built, 0 a quarter, 100 four times	Pačių mašinų judesys: 50 kaip sukurta, 0 ketvirtis, 100 keturis kartus
+How long a change of machine takes to arrive, when it does not travel	Kiek laiko užtrunka mašinos pakeitimas, kai jis nekeliauja
+0-100%: 0 stands still; above 0 it goes from machine to machine by itself	0-100%: 0 stovi vietoje; virš 0 jis pats keliauja nuo mašinos prie mašinos
+Which machine it stands at, 1962 to 2026. Between two, the picture is part of each	Prie kurios mašinos jis stovi, nuo 1962 iki 2026. Tarp dviejų vaizdas yra iš dalies kiekvienos
+0 stands still; above 0 it goes from machine to machine by itself, faster as it rises	0 stovi vietoje; virš 0 jis pats keliauja nuo mašinos prie mašinos, tuo greičiau, kuo didesnė reikšmė
+0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: kiek užtrunka mašinos pakeitimas, apie 0,1 s iki 9 s, ne daugiau kaip trys mašinos per sekundę
+LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [reikšmė]

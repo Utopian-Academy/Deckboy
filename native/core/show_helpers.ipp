@@ -520,6 +520,52 @@ std::string serializeColourFill(const Cue::ColourFill& c) {
   return out.str();
 }
 
+// A Sutekh Time Tunneller's controls, one field, in SutekhSettings' order:
+// "machine|travel|linger|glide|from|to|bounce|speed|scale|colour|feedback|
+// listens|bright|detail". A missing or unreadable part keeps its default, so
+// a control added later appends a part and old shows still read.
+std::string serializeSutekh(const SutekhSettings& t) {
+  std::ostringstream out;
+  out << t.machine << '|' << t.travel << '|' << t.linger << '|' << t.glide << '|' << t.from << '|' << t.to
+      << '|' << (t.bounce ? 1 : 0) << '|' << t.speed << '|' << t.scale << '|' << t.colour << '|' << t.feedback
+      << '|' << t.listens << '|' << t.bright << '|' << t.detail;
+  return out.str();
+}
+
+void parseSutekh(const std::string& field, SutekhSettings& t) {
+  if (field.empty()) return;
+  const SutekhSettings fresh;
+  double v[14] = {fresh.machine, fresh.travel, fresh.linger, fresh.glide, static_cast<double>(fresh.from),
+                  static_cast<double>(fresh.to), fresh.bounce ? 1.0 : 0.0, fresh.speed, fresh.scale, fresh.colour,
+                  fresh.feedback, fresh.listens, fresh.bright, static_cast<double>(fresh.detail)};
+  std::size_t at = 0;
+  for (int i = 0; i < 14 && at <= field.size(); ++i) {
+    const std::size_t bar = field.find('|', at);
+    const std::string part = field.substr(at, bar == std::string::npos ? std::string::npos : bar - at);
+    char* end = nullptr;
+    const double d = std::strtod(part.c_str(), &end);
+    if (!part.empty() && end && *end == '\0' && std::isfinite(d)) v[i] = d;
+    if (bar == std::string::npos) break;
+    at = bar + 1;
+  }
+  auto unit = [](double x) { return std::clamp(x, 0.0, 1.0); };
+  auto machine = [](double x) { return std::clamp(static_cast<int>(std::lround(x)), 0, kSutekhMachines - 1); };
+  t.machine = std::clamp(v[0], 0.0, kSutekhMachines - 1.0);
+  t.travel = unit(v[1]);
+  t.linger = unit(v[2]);
+  t.glide = unit(v[3]);
+  t.from = machine(v[4]);
+  t.to = machine(v[5]);
+  t.bounce = v[6] >= 0.5;
+  t.speed = unit(v[7]);
+  t.scale = unit(v[8]);
+  t.colour = unit(v[9]);
+  t.feedback = unit(v[10]);
+  t.listens = unit(v[11]);
+  t.bright = unit(v[12]);
+  t.detail = std::clamp(static_cast<int>(std::lround(v[13])), 0, 2);
+}
+
 void parseColourFill(const std::string& field, Cue::ColourFill& c) {
   if (field.empty()) return;
   double v[3] = {c.hue, c.saturation, c.brightness};

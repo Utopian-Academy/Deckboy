@@ -6404,3 +6404,42 @@ TR Y	ВП Y
 point X	точка X
 point Y	точка Y
 Scroll down	Прокрутка вниз
+Glide	Перехід
+glide	перехід
+Linger	Затримка
+Travel	Подорож
+linger	затримка
+travel	подорож
+Machine	Машина
+machine	машина
+There and back	Туди і назад
+there and back	туди і назад
+Overall brightness	Загальна яскравість
+Nearer or further; 50 as built	Ближче чи далі; 50 — як в оригіналі
+The last machine a journey visits	Остання машина маршруту
+The first machine a journey visits	Перша машина маршруту
+Turns every colour round the wheel	Повертає кожен колір по колу
+How much the programme sound moves it	Наскільки його рухає звук програми
+0-100%: nearer or further, 50 as built	0-100%: ближче чи далі, 50 — як в оригіналі
+select a Sutekh Time Tunneller cue first	спочатку виберіть cue Sutekh Time Tunneller
+0-100%: turns every colour round the wheel	0-100%: повертає кожен колір по колу
+0 none, 50 as each machine had it, 100 more	0 немає, 50 — як у кожної машини, 100 більше
+Machine 1-29: the last one a journey visits	Машина 1-29: остання на маршруті
+Machine 1-29: the first one a journey visits	Машина 1-29: перша на маршруті
+0-100%: how much the programme sound moves it	0-100%: наскільки його рухає звук програми
+0-100%: the machines' own motion, 50 as built	0-100%: власний рух машин, 50 — як в оригіналі
+Sutekh Time Tunneller (video synths, 1962 to 2026)	Sutekh Time Tunneller (відеосинтезатори, з 1962 по 2026)
+0-100%: 0 none, 50 as each machine had it, 100 more	0-100%: 0 немає, 50 — як у кожної машини, 100 більше
+0-100%: how long it stays at each machine on the way	0-100%: скільки триває зупинка біля кожної машини дорогою
+1-29, 1962 to 2026; between two, the picture is part of each	1-29, з 1962 по 2026; між двома зображення — частково від кожної
+0 coarse, 1 normal, 2 fine. Finer costs more of the processor	0 грубий, 1 звичайний, 2 точний. Точніше — більше навантаження на процесор
+0 coarse, 1 normal, 2 fine; finer costs more of the processor	0 грубий, 1 звичайний, 2 точний; точніше — більше навантаження на процесор
+0 off: round again from the first; 1 on: back the way it came	0 вим: знову з першої; 1 увім: назад тим самим шляхом
+How long it stays at each machine on the way. 0 never stops moving	Скільки триває зупинка біля кожної машини дорогою. 0 — без зупинок
+The machines' own motion: 50 as built, 0 a quarter, 100 four times	Власний рух машин: 50 — як в оригіналі, 0 — чверть, 100 — учетверо
+How long a change of machine takes to arrive, when it does not travel	Скільки триває зміна машини, коли подорож вимкнена
+0-100%: 0 stands still; above 0 it goes from machine to machine by itself	0-100%: 0 — на місці; понад 0 сам переходить від машини до машини
+Which machine it stands at, 1962 to 2026. Between two, the picture is part of each	Біля якої машини стоїть, з 1962 по 2026. Між двома зображення — частково від кожної
+0 stands still; above 0 it goes from machine to machine by itself, faster as it rises	0 — на місці; понад 0 сам переходить від машини до машини, тим швидше, чим вище значення
+0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: тривалість зміни машини, приблизно від 0,1 с до 9 с, не більше трьох машин на секунду
+LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [значення]

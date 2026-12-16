@@ -1126,6 +1126,8 @@
             const double v = std::abs(s / 32768.0);
             if (v > vu) vu = v;
           }
+          // The waveform itself, for the generators that draw the sound.
+          deckboy::effects::publishProgramWave(vuSamples_.data(), vuSamples_.size() / 2, 2);
         }
         // Same asymmetric ballistics as the input meter.
         playlistLevel_ = (vu > playlistLevel_) ? vu : playlistLevel_ + (vu - playlistLevel_) * 0.08;

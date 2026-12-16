@@ -399,7 +399,7 @@ an oscillator. Remote: `FILL STATUS | HUE | SATURATION | BRIGHTNESS | SET <colou
   Metadata is probed asynchronously (`probing…` shows on the row until done).
 - **Add a source cue:** the SOURCE menu has four parts. LIVE PICTURE adds a
   window, camera, Syphon/Spout, browser, stream or NDI source. MADE BY DECKBOY
-  adds everything Deckboy makes itself: Fireside, Portal, Swirl, Moire, Illusion, Lumia, Shaders (ISF .fs files), Video Synth,
+  adds everything Deckboy makes itself: Fireside, Portal, Swirl, Moire, Illusion, Lumia, the Sutekh Time Tunneller, Shaders (ISF .fs files), Video Synth,
   Code, Text, Lower Third, Stage Timer, the 2A03 and FDS synths and Voice. TEST
   SIGNALS adds a test pattern or a test tone, and CUES THAT DO THINGS adds the
   cues that act on the show rather than putting a picture up.
@@ -3629,6 +3629,46 @@ inspector says "made by Deckboy" in place of a pattern picker.
   `LUMIA TOPBOTTOM|LISTENS ON|OFF`,
   `LUMIA FLOW|WATER|RIPPLE|JET|PRISM|SPLIT|FOCUS|SHIMMER|ANGLE|SPIN|LENS|GLOW|BRIGHT|TRAIL <0-100>`,
   `LUMIA MIRRORS <0-12>`, and `LUMIA LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]`.
+- **Sutekh Time Tunneller** — every video synthesiser from 1962 to 2026, in
+  one source that travels from one to the next. Each of its 29 **machines** is
+  the look of a real one: ANIMAC, Slater, Scanimate, Siegel PCS, Paik/Abe,
+  VIDIUM, CVI Quantizer, Beck DVS, GROOVE, Sandin IP, Rutt/Etra, Jones
+  Colorizer, Video Weaver, EMS Spectre, Jones Digitizer, Chromaton 14, Atari
+  Video Music, Jones Frame Buffer, Chromachron, Chromascope, Fairlight CVI,
+  SoundScope, LZX, Milkymist, Video Scope, Ming Mecca, Video Equations,
+  Waveblitter and Videomancer. All of them are one signal chain set
+  differently: oscillators, a mixer with a 4-bit logic unit, a keyer, raster
+  twist and bend, a glowing figure, scan lines lifted by brightness, an X/Y
+  beam, pixel sprites, a colouriser with steps, mirrors, feedback, a frame
+  store's echoes, and a CRT and composite output. Between two machines every
+  setting is part of each, so a change of machine never cuts.
+  - **machine** — where it stands, 1 to 29. The value shows the machine's year
+    and name; between two whole numbers it shows both names.
+  - **travel** — 0 stands still. Above 0 it goes from machine to machine by
+    itself, faster as it rises. **from** and **to** limit the journey to the
+    machines between them. **there and back** makes it turn round at the end;
+    off, it goes on from the last back to the first.
+  - **linger** — how long it stays at each machine on the way. At 0 it never
+    stops moving. It always leaves and arrives at a standstill.
+  - **glide** — how long a change of **machine** takes to arrive, from about
+    0.1 s to 9 s, when it does not travel. It passes through every machine in
+    between, at most three a second, so 1962 to 2026 takes about ten seconds.
+  - **speed**, **scale**, **colour** — the machines' own motion (50 as built),
+    nearer or further, and a turn of every colour round the wheel.
+  - **feedback** — 0 none, 50 as each machine had it, 100 more.
+  - **listens** — how much the programme sound moves it. The scopes (Video
+    Scope, SoundScope, Waveblitter, Milkymist) draw the sound's own waveform,
+    from the focused playlist; with no sound they draw a trace of their own.
+  - **brightness** and **detail** (coarse, normal or fine; finer uses more of
+    the processor).
+
+  While it travels or glides, the section shows where it is **now**. Every
+  number has a **~**. Over the wire: `SUTEKH [STATUS]` (with `now=` while it
+  draws), `SUTEKH MACHINES` (the list), `SUTEKH MACHINE|FROM|TO <1-29, a year
+  or a name>`, `SUTEKH TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT <0-100>`,
+  `SUTEKH BOUNCE ON|OFF`, `SUTEKH DETAIL <0-2 or coarse|normal|fine>` and
+  `SUTEKH LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]`. A year
+  picks the first machine of that year.
 - **Shader** — a picture made by a small program that runs on the graphics
   card, in the ISF format (`.fs` files; see isf.video). SOURCE > MADE BY
   DECKBOY lists **Shader (.fs)...**, which asks for a file, then **Shader:

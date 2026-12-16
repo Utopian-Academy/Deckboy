@@ -8398,6 +8398,150 @@
       markProjectDirty();
       return;
     }
+    // SUTEKH: the selected Sutekh Time Tunneller. STATUS; MACHINES (the list);
+    // MACHINE / FROM / TO by number (1-29), year or name; a control and a
+    // value in the units the inspector shows; BOUNCE ON|OFF; DETAIL; or
+    // LFO <control> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC ...>.
+    if (command == "SUTEKH") {
+      static const char* kUsage =
+        "STATUS | MACHINES | MACHINE|FROM|TO <1-29|year|name> | "
+        "TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT <0-100> | BOUNCE ON|OFF | "
+        "DETAIL <0-2|coarse|normal|fine> | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]";
+      const auto& machines = deckboy::sutekh::stations();
+      const std::string sub = parts.size() > 1 ? toUpper(parts[1]) : "STATUS";
+      if (sub == "MACHINES") {
+        std::ostringstream list;
+        for (std::size_t i = 0; i < machines.size(); ++i) {
+          list << (i ? "\n" : "") << (i + 1) << ' ' << machines[i].year << ' ' << machines[i].name;
+        }
+        remoteCommandDetail_ = list.str();
+        return;
+      }
+      Cue* cue = selectedCueMutable();
+      if (!cue || cue->kind != CueKind::Pattern || normalizePatternTypeId(cue->path) != "sutekh") {
+        failRemoteCommand("select a Sutekh Time Tunneller cue first");
+        return;
+      }
+      auto controlId = [](const std::string& name) {
+        return name == "MACHINE" ? NumericParam::SutekhMachine
+             : name == "TRAVEL" ? NumericParam::SutekhTravel
+             : name == "LINGER" ? NumericParam::SutekhLinger
+             : name == "GLIDE" ? NumericParam::SutekhGlide
+             : name == "FROM" ? NumericParam::SutekhFrom
+             : name == "TO" ? NumericParam::SutekhTo
+             : name == "BOUNCE" ? NumericParam::SutekhBounce
+             : name == "SPEED" ? NumericParam::SutekhSpeed
+             : name == "SCALE" ? NumericParam::SutekhScale
+             : name == "COLOUR" || name == "COLOR" ? NumericParam::SutekhColour
+             : name == "FEEDBACK" ? NumericParam::SutekhFeedback
+             : name == "LISTENS" ? NumericParam::SutekhListens
+             : name == "BRIGHT" || name == "BRIGHTNESS" ? NumericParam::SutekhBright
+             : name == "DETAIL" ? NumericParam::SutekhDetail : NumericParam::None;
+      };
+      if (sub == "STATUS" && parts.size() <= 2) {
+        const SutekhSettings& t = cue->sutekh;
+        auto named = [&](int i) {
+          i = std::clamp(i, 0, static_cast<int>(machines.size()) - 1);
+          return std::to_string(machines[static_cast<std::size_t>(i)].year) + " " + machines[static_cast<std::size_t>(i)].name;
+        };
+        std::ostringstream status;
+        status << "sutekh machine=" << (t.machine + 1.0) << " (" << named(static_cast<int>(std::lround(t.machine)))
+               << ") travel=" << std::lround(t.travel * 100) << " linger=" << std::lround(t.linger * 100)
+               << " glide=" << std::lround(t.glide * 100) << " from=" << (t.from + 1) << " to=" << (t.to + 1)
+               << " bounce=" << (t.bounce ? "on" : "off") << " speed=" << std::lround(t.speed * 100)
+               << " scale=" << std::lround(t.scale * 100) << " colour=" << std::lround(t.colour * 100)
+               << " feedback=" << std::lround(t.feedback * 100) << " listens=" << std::lround(t.listens * 100)
+               << " bright=" << std::lround(t.bright * 100) << " detail=" << t.detail;
+        // Where it is now (travelling or gliding), once a picture of it was drawn.
+        const double nowAt = MediaEngine::sutekhPositionNow(cue->id);
+        if (nowAt >= 0.0) status << " now=" << (nowAt + 1.0) << " (" << named(static_cast<int>(std::lround(nowAt))) << ")";
+        remoteCommandDetail_ = status.str();
+        return;
+      }
+      if (sub == "LFO") {
+        const NumericParam lfoId = parts.size() > 2 ? controlId(toUpper(parts[2])) : NumericParam::None;
+        const NumericParamSpec* lfoSpec = numericParamSpec(lfoId);
+        deckboy::effects::ParamLfo* lfo = (lfoSpec && !lfoSpec->integral) ? deckboy::params::paramLfoFor(*cue, lfoId) : nullptr;
+        if (!lfo) {
+          failRemoteCommand("LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> "
+                            "<ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]");
+          return;
+        }
+        if (setLfoFromRemote(*lfo, parts, 3, "SUTEKH LFO")) {
+          markProjectDirty();
+          remoteCommandDetail_ = toLower(parts[2]) + (lfo->on ? " moving" : " still");
+        }
+        return;
+      }
+      const NumericParam id = controlId(sub);
+      const NumericParamSpec* spec = numericParamSpec(id);
+      if (!spec || parts.size() < 3) {
+        failRemoteCommand(kUsage);
+        return;
+      }
+      const std::string arg = joinParts(parts, 2);
+      std::optional<double> value;
+      if (id == NumericParam::SutekhMachine || id == NumericParam::SutekhFrom || id == NumericParam::SutekhTo) {
+        // A machine by its number, its year (the first machine of that year)
+        // or its name (spaces and case do not matter).
+        auto squash = [](std::string text) {
+          std::string out;
+          for (char ch : text) if (std::isalnum(static_cast<unsigned char>(ch))) out += static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+          return out;
+        };
+        // A name is not a number: read it here, not with parseNumber, which
+        // reports anything else as a fault of its own.
+        std::optional<double> n;
+        {
+          char* end = nullptr;
+          const double d = std::strtod(arg.c_str(), &end);
+          if (!arg.empty() && end && *end == '\0') n = d;
+        }
+        if (n && std::isfinite(*n) && *n >= 1000) {
+          for (std::size_t i = 0; i < machines.size(); ++i) {
+            if (machines[i].year == static_cast<int>(*n) && std::floor(*n) == *n) { value = static_cast<double>(i + 1); break; }
+          }
+          if (!value) {
+            failRemoteCommand(sub + ": no machine from " + arg + " (SUTEKH MACHINES lists them)");
+            return;
+          }
+        } else if (n) {
+          value = n;
+        } else {
+          const std::string want = squash(arg);
+          for (std::size_t i = 0; i < machines.size() && !want.empty(); ++i) {
+            if (squash(machines[i].name).rfind(want, 0) == 0) { value = static_cast<double>(i + 1); break; }
+          }
+          if (!value) {
+            failRemoteCommand(sub + ": no machine called " + arg + " (SUTEKH MACHINES lists them)");
+            return;
+          }
+        }
+      } else if (id == NumericParam::SutekhBounce) {
+        const std::string word = toUpper(arg);
+        if (word == "ON" || word == "1") value = 1.0;
+        else if (word == "OFF" || word == "0") value = 0.0;
+      } else if (id == NumericParam::SutekhDetail) {
+        const std::string word = toLower(arg);
+        if (word == "coarse") value = 0.0;
+        else if (word == "normal") value = 1.0;
+        else if (word == "fine") value = 2.0;
+        else value = parseNumber(2);
+      } else {
+        value = parseNumber(2);
+      }
+      if (!value || !std::isfinite(*value) || *value < spec->lo || *value > spec->hi ||
+          (spec->integral && std::floor(*value) != *value)) {
+        failRemoteCommand(sub + ": " + spec->hint);
+        return;
+      }
+      forEachFocusedSelectedCueMutable([&](Cue& each, int) {
+        double ignored = 0.0;
+        if (readNumericParam(each, id, ignored)) writeNumericParam(each, id, *value);
+      });
+      markProjectDirty();
+      return;
+    }
     if (command == "SWIRL") {
       Cue* cue = selectedCueMutable();
       if (!cue || cue->kind != CueKind::Pattern || normalizePatternTypeId(cue->path) != "swirl") {

@@ -1177,7 +1177,7 @@
         if (t == "isf") return QuickAction::CueSectionMoireToggle;   // a shader shares it too
         // Surf and the Colour cue share it as well. Surf was left out, so its
         // own section started folded on every Surf (found 2026-11-27).
-        if (t == "surf" || t == "colour-fill") return QuickAction::CueSectionMoireToggle;
+        if (t == "surf" || t == "colour-fill" || t == "sutekh") return QuickAction::CueSectionMoireToggle;
         if (deckboy::extras::findGenerator(t)) return QuickAction::CueSectionExtraToggle;
         return QuickAction::CueSectionPlaybackToggle;
       }

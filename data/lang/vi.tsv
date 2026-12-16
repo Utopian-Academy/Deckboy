@@ -6382,3 +6382,42 @@ TR Y	Trên phải Y
 point X	điểm X
 point Y	điểm Y
 Scroll down	Cuộn xuống
+Glide	Lướt
+glide	lướt
+Linger	Nán lại
+Travel	Du hành
+linger	nán lại
+travel	du hành
+Machine	Máy
+machine	máy
+There and back	Đi và quay lại
+there and back	đi và quay lại
+Overall brightness	Độ sáng tổng thể
+Nearer or further; 50 as built	Gần hơn hoặc xa hơn; 50 như nguyên bản
+The last machine a journey visits	Máy cuối cùng hành trình ghé qua
+The first machine a journey visits	Máy đầu tiên hành trình ghé qua
+Turns every colour round the wheel	Xoay mọi màu quanh vòng màu
+How much the programme sound moves it	Mức âm thanh chương trình làm nó chuyển động
+0-100%: nearer or further, 50 as built	0-100%: gần hơn hoặc xa hơn, 50 như nguyên bản
+select a Sutekh Time Tunneller cue first	hãy chọn cue Sutekh Time Tunneller trước
+0-100%: turns every colour round the wheel	0-100%: xoay mọi màu quanh vòng màu
+0 none, 50 as each machine had it, 100 more	0 không có, 50 như từng máy vốn có, 100 nhiều hơn
+Machine 1-29: the last one a journey visits	Máy 1-29: máy cuối cùng hành trình ghé qua
+Machine 1-29: the first one a journey visits	Máy 1-29: máy đầu tiên hành trình ghé qua
+0-100%: how much the programme sound moves it	0-100%: mức âm thanh chương trình làm nó chuyển động
+0-100%: the machines' own motion, 50 as built	0-100%: chuyển động riêng của các máy, 50 như nguyên bản
+Sutekh Time Tunneller (video synths, 1962 to 2026)	Sutekh Time Tunneller (máy tổng hợp video, 1962 đến 2026)
+0-100%: 0 none, 50 as each machine had it, 100 more	0-100%: 0 không có, 50 như từng máy vốn có, 100 nhiều hơn
+0-100%: how long it stays at each machine on the way	0-100%: thời gian nán lại ở mỗi máy trên đường đi
+1-29, 1962 to 2026; between two, the picture is part of each	1-29, 1962 đến 2026; giữa hai máy, hình ảnh mang một phần của mỗi máy
+0 coarse, 1 normal, 2 fine. Finer costs more of the processor	0 thô, 1 bình thường, 2 mịn. Càng mịn càng tốn bộ xử lý
+0 coarse, 1 normal, 2 fine; finer costs more of the processor	0 thô, 1 bình thường, 2 mịn; càng mịn càng tốn bộ xử lý
+0 off: round again from the first; 1 on: back the way it came	0 tắt: quay lại từ máy đầu tiên; 1 bật: quay lại theo đường cũ
+How long it stays at each machine on the way. 0 never stops moving	Thời gian nán lại ở mỗi máy trên đường đi. 0 không bao giờ ngừng chuyển động
+The machines' own motion: 50 as built, 0 a quarter, 100 four times	Chuyển động riêng của các máy: 50 như nguyên bản, 0 một phần tư, 100 gấp bốn
+How long a change of machine takes to arrive, when it does not travel	Thời gian để đổi sang máy khác, khi không du hành
+0-100%: 0 stands still; above 0 it goes from machine to machine by itself	0-100%: 0 đứng yên; trên 0 tự đi từ máy này sang máy khác
+Which machine it stands at, 1962 to 2026. Between two, the picture is part of each	Máy đang đứng, 1962 đến 2026. Giữa hai máy, hình ảnh mang một phần của mỗi máy
+0 stands still; above 0 it goes from machine to machine by itself, faster as it rises	0 đứng yên; trên 0 tự đi từ máy này sang máy khác, càng cao càng nhanh
+0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: thời gian đổi máy, khoảng 0.1 s đến 9 s, tối đa ba máy mỗi giây
+LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [giá trị]

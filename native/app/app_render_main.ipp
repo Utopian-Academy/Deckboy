@@ -5863,6 +5863,71 @@
         ry = cfY + kInspectorSectionGap;
       }
       if (selectedCue->kind == CueKind::Pattern &&
+          normalizePatternTypeId(selectedCue->path) == "sutekh") {
+        // Shares the Moire section flag, as Lumia does (a cue is one or the other).
+        auto stSection = beginInspectorSection(ry, "SUTEKH TIME TUNNELLER", cueSectionMoireOpen_,
+          QuickAction::CueSectionMoireToggle, "Collapse/expand the time tunneller's controls");
+        int stY = stSection.bodyStartY;
+        if (cueSectionMoireOpen_) {
+          const auto& machines = deckboy::sutekh::stations();
+          auto machineName = [&](int i) {
+            i = std::clamp(i, 0, static_cast<int>(machines.size()) - 1);
+            return std::to_string(machines[static_cast<std::size_t>(i)].year) + " " +
+                   machines[static_cast<std::size_t>(i)].name;
+          };
+          // WHERE IT IS NOW, while it travels or glides: the machine row is
+          // where it was SET, which says nothing on a journey.
+          const double nowAt = MediaEngine::sutekhPositionNow(selectedCue->id);
+          if (nowAt >= 0.0 && (selectedCue->sutekh.travel > 0.0005 ||
+                               std::fabs(nowAt - selectedCue->sutekh.machine) > 0.02)) {
+            const int a = std::clamp(static_cast<int>(std::floor(nowAt)), 0, static_cast<int>(machines.size()) - 1);
+            const double part = nowAt - a;
+            std::string where;
+            if (part < 0.02 || a + 1 >= static_cast<int>(machines.size())) where = machineName(a);
+            else if (part > 0.98) where = machineName(a + 1);
+            else where = std::string(machines[static_cast<std::size_t>(a)].name) + " > " +
+                         machines[static_cast<std::size_t>(a + 1)].name;
+            const SDL_Rect nowRect {ix.ctrl.x + ix.inset, stY, ix.ctrlW - 2 * ix.inset, ix.rowH};
+            // The machines' names are names: the template is translated, they are not.
+            drawTextSafe(controlRenderer_, ix.labelFont, nowRect,
+                         deckboy::core::i18n::format("now: {1}", {where}), pal.fg, false);
+            stY += ix.rowStep;
+          }
+          const auto rows = deckboy::params::paramRowsForCue(*selectedCue);
+          for (const auto& row : rows) {
+            double value = 0.0;
+            readNumericParam(*selectedCue, row.id, value);
+            char text[64];
+            if (row.id == NumericParam::SutekhMachine) {
+              // On a machine: its year and name. Between two: both.
+              const double at = value - 1.0;
+              const int a = static_cast<int>(std::floor(at + 1e-6));
+              if (at - a < 0.02 || a + 1 >= static_cast<int>(machines.size())) {
+                std::snprintf(text, sizeof(text), "%s", machineName(static_cast<int>(std::lround(at))).c_str());
+              } else {
+                std::snprintf(text, sizeof(text), "%s > %s", machines[static_cast<std::size_t>(a)].name,
+                              machines[static_cast<std::size_t>(a + 1)].name);
+              }
+            } else if (row.id == NumericParam::SutekhFrom || row.id == NumericParam::SutekhTo) {
+              std::snprintf(text, sizeof(text), "%s", machineName(static_cast<int>(value) - 1).c_str());
+            } else if (row.id == NumericParam::SutekhBounce) {
+              std::snprintf(text, sizeof(text), "%s", value >= 0.5 ? "on" : "off");
+            } else if (row.id == NumericParam::SutekhDetail) {
+              static const char* kDetail[3] = {"coarse", "normal", "fine"};
+              std::snprintf(text, sizeof(text), "%s", kDetail[std::clamp(static_cast<int>(value), 0, 2)]);
+            } else {
+              std::snprintf(text, sizeof(text), "%.0f%%", value);
+            }
+            stY += inspDrawQuickRow(ix, stY, row.key, QuickAction::NumericParamDec, text,
+              QuickAction::NumericParamInc, QuickAction::ToggleLoop, false, false,
+              row.tip, true, QuickAction::EditNumericParam, static_cast<int>(row.id));
+            stY += kInspectorRowStep;
+          }
+        }
+        finishInspectorSection(stSection, stY);
+        ry = stY + kInspectorSectionGap;
+      }
+      if (selectedCue->kind == CueKind::Pattern &&
           normalizePatternTypeId(selectedCue->path) == "swirl") {
         auto swSection = beginInspectorSection(ry, "SWIRL", cueSectionSwirlOpen_,
           QuickAction::CueSectionSwirlToggle, "Collapse/expand the swirl's controls");

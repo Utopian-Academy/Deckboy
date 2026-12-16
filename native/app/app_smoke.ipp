@@ -933,6 +933,130 @@
     }
 
     {
+      // THE SUTEKH TIME TUNNELLER: the SOURCE entry, every control from the
+      // wire, a machine by number, year and name, the show file, and a
+      // picture from every machine.
+      expect(kSutekhMachines == deckboy::sutekh::stationCount(),
+             "the show's machine count matches the tunneller's machines");
+      App app;
+      app.showSplashOverlay_ = false;
+      app.showStartupDialog_ = false;
+      app.project_.decks = {Deck {}};
+      expect(app.isKnownPatternType("sutekh") && patternTypeIsAnimated("sutekh") && patternTypeIsGenerator("sutekh"),
+             "sutekh is a known, animated source");
+      app.addGeneratorCue("sutekh");
+      expect(app.project_.decks[0].cues.size() == 1 &&
+             normalizePatternTypeId(app.project_.decks[0].cues[0].path) == "sutekh" &&
+             app.project_.decks[0].cues[0].name == "Sutekh Time Tunneller", "the SOURCE entry adds a tunneller");
+      app.project_.decks[0].selectedIndex = 0;
+      const auto run = [&](const std::string& line) {
+        app.handleRemoteCommand(line);
+        return app.remoteCommandError_.empty();
+      };
+      const SutekhSettings& t = app.project_.decks[0].cues[0].sutekh;
+      expect(run("SUTEKH MACHINE 11") && std::fabs(t.machine - 10.0) < 1e-9 &&
+             run("SUTEKH MACHINE 1979") && std::fabs(t.machine - 18.0) < 1e-9 &&
+             run("SUTEKH MACHINE rutt etra") && std::fabs(t.machine - 10.0) < 1e-9 &&
+             run("SUTEKH MACHINE 12.5") && std::fabs(t.machine - 11.5) < 1e-9,
+             "a machine by number, year, name, or between two");
+      expect(run("SUTEKH TRAVEL 10") && run("SUTEKH LINGER 20") && run("SUTEKH GLIDE 30") &&
+             run("SUTEKH FROM 3") && run("SUTEKH TO Milkymist") && run("SUTEKH BOUNCE ON") &&
+             run("SUTEKH SPEED 40") && run("SUTEKH SCALE 60") && run("SUTEKH COLOUR 70") &&
+             run("SUTEKH FEEDBACK 80") && run("SUTEKH LISTENS 90") && run("SUTEKH BRIGHT 45") &&
+             run("SUTEKH DETAIL fine"),
+             "every SUTEKH control is accepted from the wire");
+      expect(std::fabs(t.travel - 0.1) < 1e-9 && std::fabs(t.linger - 0.2) < 1e-9 && std::fabs(t.glide - 0.3) < 1e-9 &&
+             t.from == 2 && t.to == 23 && t.bounce && std::fabs(t.speed - 0.4) < 1e-9 &&
+             std::fabs(t.scale - 0.6) < 1e-9 && std::fabs(t.colour - 0.7) < 1e-9 &&
+             std::fabs(t.feedback - 0.8) < 1e-9 && std::fabs(t.listens - 0.9) < 1e-9 &&
+             std::fabs(t.bright - 0.45) < 1e-9 && t.detail == 2, "SUTEKH values land in the cue");
+      expect(!run("SUTEKH MACHINE 30") && !run("SUTEKH MACHINE 1961") && !run("SUTEKH MACHINE nobody") &&
+             !run("SUTEKH TRAVEL 101") && !run("SUTEKH BOUNCE maybe") && !run("SUTEKH FROM 2.5") &&
+             !run("SUTEKH WARP 5"), "SUTEKH refuses what is out of range or unknown");
+      expect(std::fabs(t.machine - 11.5) < 1e-9 && std::fabs(t.travel - 0.1) < 1e-9, "and a refusal changes nothing");
+      expect(run("SUTEKH LFO COLOUR ON") && app.project_.decks[0].cues[0].paramLfo.count(
+                                               static_cast<int>(NumericParam::SutekhColour)) == 1,
+             "a control goes on an oscillator");
+      // The show file keeps every control.
+      const fs::path showPath = fs::temp_directory_path() / "deckboy-sutekh-check.deckboy";
+      expect(saveProject(showPath, app.project_), "save a show with a tunneller");
+      const Project back = loadProject(showPath);
+      const SutekhSettings& b = back.decks.empty() || back.decks[0].cues.empty() ? SutekhSettings {} : back.decks[0].cues[0].sutekh;
+      expect(b == t, "the tunneller's controls come back from the show file");
+      std::error_code rmEc;
+      fs::remove(showPath, rmEc);
+      // Every machine draws a picture, and no two neighbours draw the same one.
+      std::vector<std::vector<std::uint8_t>> pictures;
+      for (int i = 0; i < kSutekhMachines; ++i) {
+        deckboy::sutekh::State st;
+        deckboy::sutekh::Controls c;
+        c.year = static_cast<double>(i) / (kSutekhMachines - 1);
+        c.detail = 0;
+        std::vector<std::uint8_t> px(160 * 90 * 4);
+        for (int f = 0; f < 30; ++f) {
+          deckboy::sutekh::render(st, c, f / 30.0, deckboy::sutekh::Audio {}, 160, 90, px.data(),
+                                  [](int h, int, auto&& fn) { fn(0, h); });
+        }
+        pictures.push_back(std::move(px));
+      }
+      int dark = 0, same = 0;
+      for (std::size_t i = 0; i < pictures.size(); ++i) {
+        double lum = 0.0, d = 0.0;
+        for (std::size_t k = 0; k < pictures[i].size(); k += 4) {
+          lum += pictures[i][k] + pictures[i][k + 1] + pictures[i][k + 2];
+          if (i) d += std::abs(pictures[i][k] - pictures[i - 1][k]) + std::abs(pictures[i][k + 1] - pictures[i - 1][k + 1]);
+        }
+        if (lum / (160.0 * 90 * 3) < 6.0) ++dark;
+        if (i && d / (160.0 * 90 * 2) < 3.0) ++same;
+      }
+      expect(dark == 0 && same == 0, "every machine draws a picture of its own (dark " + std::to_string(dark) +
+                                     ", same as the one before " + std::to_string(same) + ")");
+      // SMOOTH AS EGGS: arriving at a machine is not a cut. After a second of
+      // history (phases turned, feedback and echoes built), the picture a
+      // thousandth of a machine before each one and a thousandth after must
+      // be the same picture. The first version's twist squashed the picture by
+      // cos(its phase) right up to a machine without one, and was whole at
+      // it: 0.12-0.27 at seven arrivals, where this allows 0.05 (measured
+      // 0.017 at most once fixed).
+      {
+        const int n = kSutekhMachines;
+        double worstSeam = 0.0;
+        std::string worstAt;
+        for (int i = 1; i + 1 < n; ++i) {
+          const double eps = 1e-3;
+          deckboy::sutekh::State before;
+          deckboy::sutekh::Controls c;
+          c.glide = 0.0;
+          c.year = (i - eps) / (n - 1);
+          std::vector<std::uint8_t> early(96 * 54 * 4), late(96 * 54 * 4);
+          const auto oneThread = [](int h, int, auto&& fn) { fn(0, h); };
+          for (int f = 0; f < 30; ++f) {
+            deckboy::sutekh::render(before, c, f / 30.0, deckboy::sutekh::Audio {}, 96, 54, early.data(), oneThread);
+          }
+          deckboy::sutekh::State after = before;
+          before.pos = i - eps;
+          before.vel = 0.0;
+          after.pos = i + eps;
+          after.vel = 0.0;
+          deckboy::sutekh::render(before, c, 1.0, deckboy::sutekh::Audio {}, 96, 54, early.data(), oneThread);
+          c.year = (i + eps) / (n - 1);
+          deckboy::sutekh::render(after, c, 1.0, deckboy::sutekh::Audio {}, 96, 54, late.data(), oneThread);
+          double d = 0.0;
+          for (std::size_t k = 0; k < early.size(); k += 4) {
+            d += std::abs(early[k] - late[k]) + std::abs(early[k + 1] - late[k + 1]) + std::abs(early[k + 2] - late[k + 2]);
+          }
+          d /= (96.0 * 54 * 3 * 255);
+          if (d > worstSeam) {
+            worstSeam = d;
+            worstAt = deckboy::sutekh::stations()[static_cast<std::size_t>(i)].name;
+          }
+        }
+        expect(worstSeam < 0.05, "arriving at a machine is not a cut (worst " + std::to_string(worstSeam) + " at " +
+                                 worstAt + ")");
+      }
+    }
+
+    {
       // A SHOW LINE THAT IS NOT UTF-8 IS MADE UTF-8 (Bob3.deckboy, 2026-11-16:
       // "Creme Fraiche" with its accents in the Windows code page crashed
       // every open of the show).
@@ -3010,7 +3134,7 @@
           // Moire fields went in, only two of five checks were bumped, and the
           // other three trimmed nothing but Moire -- passing without testing
           // the show they were named for.
-          constexpr int kAfterTrackerFields = 95;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one), a Colour cue's colour (one), the separator flag (one), the output target (one), a group's mode and a cue's group (two), a cue's start in a timeline group (one), its own row picture (one), the subtitle look (five), the audio channel mode (one), three reserved (vs+239-241), an Illusion field's rotation (one), a picture's wiggle (one), its layer styles (one)
+          constexpr int kAfterTrackerFields = 96;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one), a Colour cue's colour (one), the separator flag (one), the output target (one), a group's mode and a cue's group (two), a cue's start in a timeline group (one), its own row picture (one), the subtitle look (five), the audio channel mode (one), three reserved (vs+239-241), an Illusion field's rotation (one), a picture's wiggle (one), its layer styles (one), a Sutekh Time Tunneller (one)
           // A show from immediately before the fixture patch (one tail field
           // fewer) keeps its mic channel and has no fixture levels.
           {
@@ -3220,7 +3344,7 @@
         // the spine and trimming 3 stopped reaching preWaitSeconds -- the test
         // failed loudly, which is the only reason this comment exists rather
         // than a silent hole in the backward-compatibility check.
-        constexpr int kSpineTailFields = 188;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, the separator flag, the output target, then a group's mode and a cue's group, then a cue's start in a timeline group, then its own row picture, then the subtitle look (five), then the audio channel mode (one), then three reserved and an Illusion field's rotation (four), then a picture's wiggle, then its layer styles, added the last twenty-three)
+        constexpr int kSpineTailFields = 189;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, the separator flag, the output target, then a group's mode and a cue's group, then a cue's start in a timeline group, then its own row picture, then the subtitle look (five), then the audio channel mode (one), then three reserved and an Illusion field's rotation (four), then a picture's wiggle, then its layer styles, then a Sutekh Time Tunneller, added the last twenty-four)
                                               // target id/deck/verb, armed, panel w/h,
                                               // fade secs/to/what/curve/stop,
                                               // fireside view, overlay lower-third

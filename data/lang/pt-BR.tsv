@@ -6349,3 +6349,42 @@ TR Y	SD Y
 point X	ponto X
 point Y	ponto Y
 Scroll down	Rolar para baixo
+Glide	Deslize
+glide	deslize
+Linger	Parada
+Travel	Viagem
+linger	parada
+travel	viagem
+Machine	Máquina
+machine	máquina
+There and back	Lá e de volta
+there and back	lá e de volta
+Overall brightness	Brilho geral
+Nearer or further; 50 as built	Mais perto ou mais longe; 50 como original
+The last machine a journey visits	A última máquina que a viagem visita
+The first machine a journey visits	A primeira máquina que a viagem visita
+Turns every colour round the wheel	Gira cada cor pelo círculo
+How much the programme sound moves it	Quanto o som do programa o move
+0-100%: nearer or further, 50 as built	0-100%: mais perto ou mais longe, 50 como original
+select a Sutekh Time Tunneller cue first	selecione um cue de Sutekh Time Tunneller primeiro
+0-100%: turns every colour round the wheel	0-100%: gira cada cor pelo círculo
+0 none, 50 as each machine had it, 100 more	0 nenhum, 50 como cada máquina tinha, 100 mais
+Machine 1-29: the last one a journey visits	Máquina 1-29: a última que a viagem visita
+Machine 1-29: the first one a journey visits	Máquina 1-29: a primeira que a viagem visita
+0-100%: how much the programme sound moves it	0-100%: quanto o som do programa o move
+0-100%: the machines' own motion, 50 as built	0-100%: o movimento próprio das máquinas, 50 como original
+Sutekh Time Tunneller (video synths, 1962 to 2026)	Sutekh Time Tunneller (sintetizadores de vídeo, de 1962 a 2026)
+0-100%: 0 none, 50 as each machine had it, 100 more	0-100%: 0 nenhum, 50 como cada máquina tinha, 100 mais
+0-100%: how long it stays at each machine on the way	0-100%: quanto tempo fica em cada máquina no caminho
+1-29, 1962 to 2026; between two, the picture is part of each	1-29, de 1962 a 2026; entre duas, a imagem tem parte de cada
+0 coarse, 1 normal, 2 fine. Finer costs more of the processor	0 grosso, 1 normal, 2 fino. Mais fino exige mais do processador
+0 coarse, 1 normal, 2 fine; finer costs more of the processor	0 grosso, 1 normal, 2 fino; mais fino exige mais do processador
+0 off: round again from the first; 1 on: back the way it came	0 desligado: de novo a partir da primeira; 1 ligado: volta pelo mesmo caminho
+How long it stays at each machine on the way. 0 never stops moving	Quanto tempo fica em cada máquina no caminho. 0 nunca para de se mover
+The machines' own motion: 50 as built, 0 a quarter, 100 four times	O movimento próprio das máquinas: 50 como original, 0 um quarto, 100 quatro vezes
+How long a change of machine takes to arrive, when it does not travel	Quanto tempo leva uma mudança de máquina para chegar, quando não viaja
+0-100%: 0 stands still; above 0 it goes from machine to machine by itself	0-100%: 0 fica parado; acima de 0 vai sozinho de máquina em máquina
+Which machine it stands at, 1962 to 2026. Between two, the picture is part of each	Em qual máquina está, de 1962 a 2026. Entre duas, a imagem tem parte de cada
+0 stands still; above 0 it goes from machine to machine by itself, faster as it rises	0 fica parado; acima de 0 vai sozinho de máquina em máquina, mais rápido quanto mais alto
+0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: quanto leva uma mudança de máquina, cerca de 0,1 s a 9 s, no máximo três máquinas por segundo
+LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [valor]
