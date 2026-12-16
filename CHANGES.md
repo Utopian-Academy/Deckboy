@@ -3,6 +3,7 @@
 ## Unreleased - v0.99.436
 
 ### Desk
+- Fixed: a live source's row picture (a video synth on air, NDI, a camera) went blank and blinked after about three minutes on air.
 - **Slices expose corner-pin and mesh-point coordinates**, with a scrolling properties panel, mouse-wheel navigation and visible scroll buttons. The controls remain reachable when oscillator rows are expanded.
 - **Recording uses an available graphics-card encoder** for H.264 and HEVC: NVENC, QuickSync or AMF on Windows and Linux, and VideoToolbox on macOS. Deckboy checks each encoder with a test frame in the background. A take switches to CPU encoding if the hardware encoder refuses it; ProRes and DNxHR use the CPU. The render log names the encoder used.
 - **Live edits follow the cue everywhere it plays**, including its own output and group layers. Out points, audio tracks, speed, sound and look update while the cue is on air. Looping clips use the edited out point immediately.
