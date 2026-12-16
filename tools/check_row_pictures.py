@@ -192,6 +192,37 @@ def main():
     finally:
         desk.close()
 
+    # A LIVE SOURCE KEEPS ITS PICTURE. Each snapshot (every 3 s) used to add
+    # another copy of its key to the 64-entry eviction order; from the 64th,
+    # 192 s on air, every upload evicted itself and the row blinked blank.
+    # DECKBOY_TEST_SNAPSHOT_MS=40 reaches 64 refreshes in a few seconds.
+    os.environ["DECKBOY_TEST_SNAPSHOT_MS"] = "40"
+    live_root = tempfile.mkdtemp(prefix="deckboy-pictures-live-")
+    os.makedirs(os.path.join(live_root, "data"), exist_ok=True)
+    deckboy_testroot.populate(live_root)
+    live_show = os.path.join(live_root, "live.deckboy")
+    with open(live_show, "w", encoding="utf-8") as f:
+        f.write("title\tLive\nupdate_check\t0\n")
+    desk = Desk(exe, live_root, port + 2, live_show)
+    try:
+        send(port + 2, "SYNTH ADD")
+        send(port + 2, "PATTERN ADD full-red")
+        send(port + 2, "SELECT 1")
+        send(port + 2, "TAKE")
+        worst = None
+        for _ in range(24):
+            time.sleep(0.5)
+            reply = send(port + 2, "CUEPICTURE")
+            m = re.search(r"row_textures=(\d+) row_order=(\d+)", reply)
+            if m and (worst is None or int(m.group(2)) - int(m.group(1)) > worst[1] - worst[0]):
+                worst = (int(m.group(1)), int(m.group(2)))
+        check(worst is not None and worst[1] == worst[0],
+              "a live source refreshed 100+ times: one eviction entry per row picture", worst)
+        check(picture(port + 2) == ("snapshot", True), "and its snapshot still there", picture(port + 2))
+    finally:
+        desk.close()
+        del os.environ["DECKBOY_TEST_SNAPSHOT_MS"]
+
     desk = Desk(exe, root, port + 1, show)
     try:
         send(port + 1, "SELECT 1")

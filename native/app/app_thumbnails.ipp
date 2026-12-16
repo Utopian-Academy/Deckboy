@@ -26,6 +26,16 @@
   mutable std::map<std::string, std::pair<long long, Uint64>> ownPictureStamp_;
 
   static constexpr Uint64 kSnapshotEveryMs = 3000;
+  // DECKBOY_TEST_SNAPSHOT_MS: a shorter interval for check_row_pictures, which
+  // needs 64+ refreshes to reach the old eviction fault (192 s at 3 s each).
+  static Uint64 snapshotEveryMs() {
+    static const Uint64 every = [] {
+      const char* v = std::getenv("DECKBOY_TEST_SNAPSHOT_MS");
+      const long ms = v && *v ? std::strtol(v, nullptr, 10) : 0;
+      return ms >= 20 ? static_cast<Uint64>(ms) : kSnapshotEveryMs;
+    }();
+    return every;
+  }
 
   // Where a cue's own picture is kept: Thumbnails/ beside the show, or under
   // the state folder before the show is saved (as Stills/ are).
@@ -142,6 +152,12 @@
     if (it == rowThumbTex_.end()) return;
     if (it->second) SDL_DestroyTexture(it->second);
     rowThumbTex_.erase(it);
+    // Out of the eviction order too. Left there, a live source's snapshot
+    // (a new one every 3 s under the same key) piled a copy of its key into
+    // the order each time; at 64 copies, 192 s on air, every upload evicted
+    // an older copy of ITSELF and destroyed the texture it had just made, so
+    // the row drew nothing and blinked whenever the next one survived.
+    rowThumbOrder_.erase(std::remove(rowThumbOrder_.begin(), rowThumbOrder_.end(), key), rowThumbOrder_.end());
   }
 
   // A PATTERN draws itself, small, one at a time on a worker thread (the
@@ -224,14 +240,14 @@
     if (!project_.rowPicturesEnabled) return;
     const Uint64 now = SDL_GetTicks();
     if (now < snapshotServiceMs_) return;
-    snapshotServiceMs_ = now + 500;
+    snapshotServiceMs_ = now + std::min<Uint64>(500, snapshotEveryMs());
     for (int d = 0; d < static_cast<int>(project_.decks.size()); ++d) {
       const Deck& deck = project_.decks[static_cast<std::size_t>(d)];
       if (deck.activeIndex < 0 || deck.activeIndex >= static_cast<int>(deck.cues.size())) continue;
       const Cue& cue = deck.cues[static_cast<std::size_t>(deck.activeIndex)];
       if (!cueTakesSnapshot(cue) || cueOwnPictureStamp(cue) != 0) continue;
       auto taken = snapshotTakenMs_.find(cue.id);
-      if (taken != snapshotTakenMs_.end() && now - taken->second < kSnapshotEveryMs) continue;
+      if (taken != snapshotTakenMs_.end() && now - taken->second < snapshotEveryMs()) continue;
       const MediaEngine* engine = mediaEngineForDeck(d);
       const DecodedFrame* frame = engine ? engine->currentFrame() : nullptr;
       DecodedFrame shrunk;
@@ -462,5 +478,9 @@
     remoteCommandDetail_ = "picture=" + rowPictureSource(cue) +
                            " ready=" + (!key.empty() && rowPictureReady(key) ? "1" : "0") +
                            " rows=" + (project_.rowPicturesEnabled ? "on" : "off") +
+                           // One order entry per texture: more entries than textures is
+                           // the fault that blanked a live source's row after 192 s.
+                           " row_textures=" + std::to_string(rowThumbTex_.size()) +
+                           " row_order=" + std::to_string(rowThumbOrder_.size()) +
                            (cue.thumbnailPath.empty() ? std::string() : " path=" + cue.thumbnailPath);
   }

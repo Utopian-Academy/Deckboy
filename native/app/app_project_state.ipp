@@ -4181,11 +4181,19 @@
     }
     SDL_SetTextureScaleMode(tex, SDL_SCALEMODE_LINEAR);
     SDL_UpdateTexture(tex, nullptr, frame.pixels.data(), frame.width * 4);
+    // One entry per key in the order: a key uploaded again (a replaced
+    // picture) moves to the back instead of adding a second copy that would
+    // later evict the texture made now.
+    if (auto old = rowThumbTex_.find(key); old != rowThumbTex_.end() && old->second && old->second != tex) {
+      SDL_DestroyTexture(old->second);
+    }
+    rowThumbOrder_.erase(std::remove(rowThumbOrder_.begin(), rowThumbOrder_.end(), key), rowThumbOrder_.end());
     rowThumbTex_[key] = tex;
     rowThumbOrder_.push_back(key);
     while (rowThumbOrder_.size() > kRowThumbLimit) {
       const std::string stale = rowThumbOrder_.front();
       rowThumbOrder_.pop_front();
+      if (stale == key) continue;   // never the texture just made
       auto at = rowThumbTex_.find(stale);
       if (at != rowThumbTex_.end()) {
         if (at->second) SDL_DestroyTexture(at->second);
