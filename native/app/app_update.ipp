@@ -1192,6 +1192,9 @@
       // backend. The picture is there, but on a scaled display it can come
       // through at the wrong size, so say so rather than let it be discovered
       // on the output.
+      if (std::string note = engine->consumeSourceCaptureNote(); !note.empty()) {
+        renderDiagnosticLog("deck " + std::to_string(deckIndex + 1) + " " + note);
+      }
       if (engine->consumeSourceCaptureFallback()) {
         triggerToast("window capture fell back to screen grab — update ffmpeg for exact window capture");
       }

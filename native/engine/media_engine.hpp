@@ -904,6 +904,12 @@ class MediaEngine {
   // the fallback's picture can be wrong on a scaled display and that is worth
   // knowing before the show, not during it. Cleared on read.
   bool consumeSourceCaptureFallback();
+  // WHY A SOURCE SHOWS NO PICTURE, said once per take for the render log: a
+  // capture that could not start, or that has delivered nothing for 5 s,
+  // with the last lines its ffmpeg wrote. Before, a camera that never sent
+  // a frame left no trace anywhere (Discussion #15). Empty when there is
+  // nothing new; cleared on read.
+  std::string consumeSourceCaptureNote();
   // Process-wide break-glass switch (--no-inproc-decode, decode bench): when
   // disabled, every new decode uses the ffmpeg CLI pipe path even in builds
   // compiled with DECKBOY_INPROC_DECODE. Affects the next TAKE, not running decodes.
@@ -1322,7 +1328,7 @@ class MediaEngine {
   void playedRangeFor(const Cue& cue, double& in, double& out) const;
   void loadStillFrame(const Cue& cue);                     // async-decode a single frame for still cues
   void loadPatternFrame(const Cue& cue);                   // generate a pattern frame and upload
-  void loadSourceFrame(const Cue& cue);                    // start source capture for camera/window cues
+  void loadSourceFrame(const Cue& cue, bool noPicture = false);   // a source's card until its first frame
   void clearAudio();                                       // flush the SDL audio queue
   // Pause or resume this deck's output: its SDL stream and, when one is
   // armed, its external sink. Every transport pause goes through here, so
@@ -2334,6 +2340,11 @@ class MediaEngine {
   // serviceWindowCaptureWatchdog() owns all of these; the capture thread only
   // ever increments the counter.
   std::atomic<std::uint64_t> sourceFramesSeen_{0};   // frames the capture thread has pushed
+  std::mutex sourceNoteMutex_;
+  std::string sourceCaptureNote_;        // consumeSourceCaptureNote, under sourceNoteMutex_
+  bool sourceNoPictureNoted_ = false;    // said once per take
+  std::string sourceCaptureLabel_;       // what the operator calls the source
+  std::string sourceCaptureLogPath_;     // where the capture's ffmpeg writes its errors
   std::string sourceRepaintTitle_;                   // window to poke while waiting (empty = nothing to poke)
   std::vector<std::string> sourceFallbackArgs_;      // capture line to try if this one never delivers
   std::string sourceFallbackBackendId_;

@@ -235,7 +235,9 @@
       const MediaEngine* engine = mediaEngineForDeck(d);
       const DecodedFrame* frame = engine ? engine->currentFrame() : nullptr;
       DecodedFrame shrunk;
-      if (!frame || !shrinkFrameTo(*frame, 320, 180, shrunk)) continue;
+      // Not Deckboy's own waiting card: that is not what the source shows, and
+      // as a row picture it read as broken video (Discussion #15).
+      if (!frame || frame->placeholder || !shrinkFrameTo(*frame, 320, 180, shrunk)) continue;
       const std::string key = "snapshot|" + cue.id;
       storeRowPicture(key, std::move(shrunk));
       dropRowPictureTexture(key);

@@ -3649,6 +3649,9 @@ struct DecodedFrame {
   int placedWidth() const { return logicalWidth > 0 ? logicalWidth : width; }
   int placedHeight() const { return logicalHeight > 0 ? logicalHeight : height; }
   std::uint64_t index = 0;             // display-order index (time * fps) for scheduling
+  // Deckboy's own stand-in, not the source's picture (a source's waiting
+  // card): never taken as the row picture of the source.
+  bool placeholder = false;
   double presentationSeconds = -1.0;   // decoded PTS in seconds (-1 = unknown); used so
                                        // telecined / variable-rate video schedules by its
                                        // real timestamps instead of a constant-fps counter

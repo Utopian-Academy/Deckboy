@@ -8468,23 +8468,133 @@
             "Linux";
 #endif
         std::error_code ec;
+        // ONE FILE, MADE FOR THEM (James 12-16: "the process should be
+        // automated and idiot proof"). Asking someone to find a hidden folder,
+        // pick two logs and zip them lost the first person who needed it.
+        // The report is plain text, so they can open it and see exactly what
+        // they would share; it goes on the Desktop and is shown selected, and
+        // the browser form says to drag it in. Nothing is sent from here.
+        const std::string diagnostics =
+            "- Deckboy: " + std::string(kAppVersionTag) + " (" + std::string(__DATE__) + " build)\n"
+            "- Platform: " + platformName + "\n"
+            "- Renderer: " + deckboyLastRendererDriver() + "\n"
+            "- Log folder: " + Paths::stateDir().string() + "\n";
+        std::string reportName;
+        {
+          const std::time_t now = std::time(nullptr);
+          std::tm local {};
+#if defined(_WIN32)
+          localtime_s(&local, &now);
+#else
+          localtime_r(&now, &local);
+#endif
+          char stamp[32];
+          std::strftime(stamp, sizeof(stamp), "%Y-%m-%d %H%M", &local);
+          reportName = std::string("Deckboy report ") + stamp + ".txt";
+        }
+        std::string reportPath;
+        std::string keyLines;
+        {
+          // The end of a log is this session, which is what matters; 3 MB of
+          // each keeps the file well inside GitHub's 25 MB attachment limit.
+          auto tail = [&](const fs::path& file, std::uintmax_t keep) {
+            std::error_code sizeEc;
+            const std::uintmax_t size = fs::file_size(file, sizeEc);
+            if (sizeEc) return std::string("(not there)\n");
+            std::ifstream in(file, std::ios::binary);
+            if (size > keep) in.seekg(static_cast<std::streamoff>(size - keep));
+            std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            if (size > keep) {
+              const std::size_t line = text.find('\n');
+              if (line != std::string::npos) text.erase(0, line + 1);   // start on a whole line
+            }
+            return text;
+          };
+          std::ostringstream report;
+          report << "Deckboy problem report\n"
+                 << "Open this file to see everything in it. Remove anything private before you share it.\n\n"
+                 << diagnostics << "\n";
+          const fs::path state = Paths::stateDir();
+          const std::string crashLog = tail(state / "deckboy-crash.log", 1u << 20);
+          const std::string showLog = tail(state / "deckboy-show.log", 3u << 20);
+          const std::string renderLog = tail(state / "deckboy-render.log", 3u << 20);
+          report << "==== deckboy-crash.log ====\n" << crashLog << "\n";
+          report << "==== deckboy-show.log (the end) ====\n" << showLog << "\n";
+          report << "==== deckboy-render.log (the end) ====\n" << renderLog << "\n";
+          // THE LINES THAT USUALLY SAY WHAT WENT WRONG, for the form itself,
+          // so that pressing Submit already sends something useful and the
+          // file is only needed when more is asked for. The newest first
+          // fill a budget a browser address can carry (GitHub's form is
+          // opened from a link).
+          {
+            static const char* kTell[] = {"error", "fail", "warn", "could not", "can't", "cannot", "not found",
+                                          "stall", "timeout", "timed out", "capture", "crash", "refused"};
+            std::vector<std::string> picked;
+            std::size_t budget = 2200;
+            for (const std::string* logText : {&renderLog, &showLog, &crashLog}) {
+              std::size_t end = logText->size();
+              int fromThis = 0;
+              while (end > 0 && budget > 0 && fromThis < 25) {
+                const std::size_t start = logText->rfind('\n', end - 1);
+                const std::size_t from = start == std::string::npos ? 0 : start + 1;
+                std::string line = logText->substr(from, end - from);
+                end = start == std::string::npos ? 0 : start;
+                std::string lower = line;
+                for (char& ch : lower) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+                bool tells = false;
+                for (const char* word : kTell) {
+                  if (lower.find(word) != std::string::npos) { tells = true; break; }
+                }
+                if (!tells || line.empty()) continue;
+                if (line.size() > 200) line = line.substr(0, 200) + "...";
+                if (line.size() + 1 > budget) break;
+                budget -= line.size() + 1;
+                picked.push_back(line);
+                ++fromThis;
+              }
+            }
+            std::reverse(picked.begin(), picked.end());
+            for (const std::string& line : picked) keyLines += line + "\n";
+          }
+          const std::string text = report.str();
+          for (const fs::path& folder : {fs::u8path(deckboy::platform::desktopFolder()), state}) {
+            if (folder.empty()) continue;
+            const fs::path at = folder / fs::u8path(reportName);
+            std::ofstream out(at, std::ios::binary);
+            if (!out) continue;
+            out.write(text.data(), static_cast<std::streamsize>(text.size()));
+            if (out.good()) {
+              reportPath = utf8OfPath(at);
+              break;
+            }
+          }
+        }
         const std::string body =
             "### What happened\n\n\n"
             "### Steps to reproduce\n\n\n"
             "### Expected behaviour\n\n\n"
-            "---\n"
-            "Diagnostics (filled in automatically -- edit or remove anything "
-            "you don't want to share):\n"
-            "- Deckboy: " + std::string(kAppVersionTag) + " (" + std::string(__DATE__) + " build)\n"
-            "- Platform: " + platformName + "\n"
-            "- Renderer: " + deckboyLastRendererDriver() + "\n"
-            "- Log folder: " + Paths::stateDir().string() + "\n"
-            "  (attach deckboy-render.log / deckboy-show.log here if asked)\n";
+            "---\n" +
+            (reportPath.empty()
+               ? std::string("Please attach deckboy-render.log and deckboy-show.log from the log folder below.\n")
+               : "**Drag \"" + reportName + "\" into this box.** Deckboy saved it on your Desktop and showed it "
+                 "in a window. It holds the information below and the end of Deckboy's logs; open it first "
+                 "if you want to see what you are sharing.\n") +
+            "\nDiagnostics (filled in automatically -- edit or remove anything you don't want to share):\n" +
+            diagnostics +
+            (keyLines.empty() ? std::string()
+                              : "\nWhat Deckboy's logs say most recently (errors, warnings, captures):\n```\n" +
+                                    keyLines + "```\n");
         const std::string url =
             "https://github.com/Utopian-Academy/Deckboy/issues/new?body=" + urlEncode(body);
+        if (!reportPath.empty()) deckboy::platform::revealFileInFileManager(reportPath);
         if (deckboy::platform::openExternalUrl(url)) {
-          triggerToast("opened github.com in your browser -- nothing is sent "
-                       "until you submit the report there");
+          triggerToast(reportPath.empty()
+                         ? std::string("opened github.com in your browser -- nothing is sent "
+                                       "until you submit the report there")
+                         : deckboy::core::i18n::format("saved {1}: drag it into the report in your browser. "
+                                                       "Nothing is sent until you submit it there",
+                                                       {reportName}),
+                       ToastKind::Help, kToastReadableMs);
         } else {
           triggerToast("couldn't open a browser -- please report at "
                        "github.com/Utopian-Academy/Deckboy/issues");
