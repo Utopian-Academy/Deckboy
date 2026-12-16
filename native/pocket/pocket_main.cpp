@@ -7907,6 +7907,7 @@ class Pocket {
   void drawTextEditor(const char* title, const std::string& value, const char* hint) {
     const float u = unit_;
     const SDL_FRect box {program_.x, program_.y, program_.w, 16 * u};
+    editorBox_ = box;   // onDown: a tap here brings the keyboard back
     fillRound(renderer_, kBezel, box, 3 * u);
     text_.draw(pixelSmall_, title, Ink {170, 170, 180}, {box.x + 3 * u, box.y + 1.5f * u, box.w - 6 * u, 3.2f * u});
     const SDL_FRect field {box.x + 2.5f * u, box.y + 5.5f * u, box.w - 5 * u, 6 * u};
@@ -10375,6 +10376,30 @@ class Pocket {
     downY_ = y;
     if (splashing() || splashEnding()) {
       splashUntil_ = 0;
+      return;
+    }
+    // A TEXT BEING TYPED OWNS THE SCREEN. The editor is drawn over the page
+    // it was opened from, and a tap used to go straight through it to the
+    // control underneath: MENU > PHONE > SET A PASSPHRASE, then a tap to
+    // finish (or any tap once Android's Back had put the keyboard away while
+    // the editor stayed open) pressed whatever was below the finger, such as
+    // "< MENU", and the page the passphrase was set from was gone (James,
+    // 12-16). Now a tap on the editor brings the keyboard back, and a tap
+    // anywhere else finishes the text as Enter does and presses nothing.
+    if (passEditing_ || hostEditing_ || renameIndex_ != -1) {
+      if (inside(editorBox_, x, y)) {
+        SDL_StartTextInput(window_);
+        return;
+      }
+      if (passEditing_) {
+        endPassEdit(true);
+      } else if (hostEditing_) {
+        endHostEdit();
+        startFollowing();
+      } else {
+        endRename(true);
+      }
+      buzz("tap");
       return;
     }
     facePoke(x, y);   // never takes the tap: the picture does nothing else when empty
@@ -13233,6 +13258,7 @@ class Pocket {
   bool stillsFailed_ = false;
   // the picture as a control (PLACE), and holding it during a show
   SDL_FRect picRect_ {};
+  SDL_FRect editorBox_ {};   // the open text editor, as drawTextEditor last drew it
   SDL_FRect sheetRect_ {};
   bool landscape_ = false, editing_ = false;
   bool compact_ = false;   // the compact face (loadFonts): a small screen near square, upright
