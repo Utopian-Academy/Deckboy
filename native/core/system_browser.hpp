@@ -35,6 +35,8 @@
 // for. On Windows ShellExecuteW was already argv-shaped and is unchanged.
 #include "core/subprocess.hpp"
 
+#include <cstdio>
+#include <cstdlib>
 #include <string>
 #include <vector>
 
@@ -47,6 +49,7 @@
   #include <shlobj.h>
 #else
   #include <cstdlib>
+  #include <sys/stat.h>
 #endif
 
 namespace deckboy::platform {
@@ -55,9 +58,27 @@ namespace deckboy::platform {
 // best-effort success — we cannot tell whether the user actually saw the
 // page, only that the OS handed off the URL. Silently no-ops on an empty
 // URL so callers can use it unconditionally.
+// DECKBOY_TEST_NO_SHELL: a check runs what would open the browser or the file
+// manager without either appearing on the machine's screen (they succeed).
+inline bool shellOpensSuppressedForTest() {
+  const char* v = std::getenv("DECKBOY_TEST_NO_SHELL");
+  return v && *v && *v != '0';
+}
+
 inline bool openExternalUrl(const std::string& url) {
   if (url.empty()) {
     return false;
+  }
+  if (shellOpensSuppressedForTest()) {
+    // DECKBOY_TEST_SHELL_LOG: and what would have opened, for the check to read.
+    if (const char* log = std::getenv("DECKBOY_TEST_SHELL_LOG"); log && *log) {
+      if (FILE* f = std::fopen(log, "ab")) {
+        std::fwrite(url.data(), 1, url.size(), f);
+        std::fputc('\n', f);
+        std::fclose(f);
+      }
+    }
+    return true;
   }
 #if defined(_WIN32)
   // ShellExecuteW with a UTF-16 URL hands off to the registered HTTP handler
@@ -96,12 +117,50 @@ inline bool openExternalUrl(const std::string& url) {
 #endif
 }
 
+// THE DESKTOP, where a file the operator must find at once goes: wherever
+// the system keeps it (OneDrive moves it on Windows, so %USERPROFILE%\Desktop
+// is not it), else the home folder. UTF-8; empty when neither is known.
+inline std::string desktopFolder() {
+  // A check's own Desktop, so it never leaves files on the real one.
+  if (const char* test = std::getenv("DECKBOY_TEST_DESKTOP_DIR"); test && *test) return test;
+#if defined(_WIN32)
+  PWSTR wide = nullptr;
+  std::string out;
+  if (SUCCEEDED(::SHGetKnownFolderPath(FOLDERID_Desktop, 0, nullptr, &wide)) && wide) {
+    const int n = ::WideCharToMultiByte(CP_UTF8, 0, wide, -1, nullptr, 0, nullptr, nullptr);
+    if (n > 1) {
+      out.resize(static_cast<std::size_t>(n));
+      ::WideCharToMultiByte(CP_UTF8, 0, wide, -1, &out[0], n, nullptr, nullptr);
+      out.pop_back();   // the terminator
+    }
+  }
+  if (wide) ::CoTaskMemFree(wide);
+  if (out.empty()) {
+    if (const char* profile = std::getenv("USERPROFILE")) out = profile;
+  }
+  return out;
+#else
+  const char* home = std::getenv("HOME");
+  if (!home || !*home) return {};
+  // macOS always has one; on Linux it may be named for the language, so the
+  // XDG answer comes first.
+  if (const char* xdg = std::getenv("XDG_DESKTOP_DIR"); xdg && *xdg) return xdg;
+  const std::string desktop = std::string(home) + "/Desktop";
+  struct stat st {};
+  if (::stat(desktop.c_str(), &st) == 0 && S_ISDIR(st.st_mode)) return desktop;
+  return home;
+#endif
+}
+
 // Reveal a file in the OS file manager (Explorer / Finder / whatever handles
 // the folder on Linux), selecting it where the platform supports selection.
 // Best-effort like openExternalUrl. No-ops on an empty path.
 inline bool revealFileInFileManager(const std::string& path) {
   if (path.empty()) {
     return false;
+  }
+  if (shellOpensSuppressedForTest()) {
+    return true;
   }
 #if defined(_WIN32)
   // THE SHELL API, NOT A COMMAND LINE.

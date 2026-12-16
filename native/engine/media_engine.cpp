@@ -2053,6 +2053,37 @@ bool MediaEngine::consumeSourceCaptureFallback() {
   return sourceCaptureFellBack_.exchange(false, std::memory_order_acq_rel);
 }
 
+std::string MediaEngine::consumeSourceCaptureNote() {
+  std::lock_guard<std::mutex> lock(sourceNoteMutex_);
+  std::string note;
+  note.swap(sourceCaptureNote_);
+  return note;
+}
+
+namespace {
+// The last few lines a capture's ffmpeg wrote, on one line, for a note.
+std::string lastLinesOf(const std::string& path, int lines) {
+  if (path.empty()) return {};
+  std::ifstream in(path, std::ios::binary);
+  if (!in) return {};
+  std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+  if (text.size() > 4096) text.erase(0, text.size() - 4096);
+  std::vector<std::string> kept;
+  std::size_t end = text.size();
+  while (end > 0 && static_cast<int>(kept.size()) < lines) {
+    const std::size_t start = text.rfind('\n', end - 1);
+    const std::size_t from = start == std::string::npos ? 0 : start + 1;
+    std::string line = text.substr(from, end - from);
+    while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+    if (!line.empty()) kept.push_back(line);
+    end = start == std::string::npos ? 0 : start;
+  }
+  std::string out;
+  for (auto it = kept.rbegin(); it != kept.rend(); ++it) out += (out.empty() ? "" : " | ") + *it;
+  return out;
+}
+}  // namespace
+
 // Reset all FPS measurement state. Called on cue load and after runtime refresh
 // to start a fresh measurement window for the new decode stream.
 void MediaEngine::resetMediaFpsTelemetry() {
@@ -5445,7 +5476,13 @@ bool MediaEngine::startSourceCapture(const Cue& cue) {
   h = std::clamp(h, 90, 2160);
 
   deckboy::platform::SourceCapturePlan plan;
+  sourceCaptureLabel_ = cue.name.empty() ? sourceCueRefFromCue(cue) : cue.name;
+  sourceNoPictureNoted_ = false;
   if (!buildSourceCapturePlan(cue, w, h, plan)) {
+    std::lock_guard<std::mutex> lock(sourceNoteMutex_);
+    sourceCaptureNote_ = "capture of \"" + sourceCaptureLabel_ + "\" could not start" +
+                         (plan.reasonUnavailable.empty() ? std::string() : ": " + plan.reasonUnavailable);
+    sourceNoPictureNoted_ = true;
     return false;
   }
   // A capture may deliver frames SMALLER than the cue's raster -- a window
@@ -5460,7 +5497,24 @@ bool MediaEngine::startSourceCapture(const Cue& cue) {
   stopDecoderThreads();
   isSourceCapturing_ = false;
 
-  if (!spawnPipeProcess(videoProcess_, plan.ffmpegArgs)) {
+  // What ffmpeg says goes to a file, not nowhere: when no picture comes, its
+  // last lines are the reason (a busy camera, a device that is not there).
+  {
+    std::error_code tmpEc;
+    sourceCaptureLogPath_ = (std::filesystem::temp_directory_path(tmpEc) /
+                             ("deckboy-capture-" + std::to_string(reinterpret_cast<std::uintptr_t>(this)) + ".log"))
+                              .string();
+    if (tmpEc) sourceCaptureLogPath_.clear();
+  }
+  SpawnOptions captureOptions = SpawnOptions::pipedStdout();
+  if (!sourceCaptureLogPath_.empty()) {
+    captureOptions.stderrMode = StdioMode::File;
+    captureOptions.stderrPath = sourceCaptureLogPath_;
+  }
+  if (!spawnProcess(videoProcess_, plan.ffmpegArgs, captureOptions)) {
+    std::lock_guard<std::mutex> lock(sourceNoteMutex_);
+    sourceCaptureNote_ = "capture of \"" + sourceCaptureLabel_ + "\" could not start: ffmpeg did not run";
+    sourceNoPictureNoted_ = true;
     return false;
   }
 
@@ -5552,6 +5606,23 @@ void MediaEngine::serviceWindowCaptureWatchdog() {
     std::chrono::duration<double>(now - sourceCaptureStartedAt_).count();
   const std::uint64_t frames = sourceFramesSeen_.load();
 
+  // NO PICTURE, SAID ONCE: nothing in 5 s, or the capture program ended
+  // first (and there is no fallback left to try). This is what a camera that
+  // is not started, or held by another app, looks like.
+  if (frames == 0 && !sourceNoPictureNoted_ && sourceFallbackArgs_.empty() &&
+      (sinceStart > 5.0 || (decoderEof_.load() && sinceStart > 1.0))) {
+    sourceNoPictureNoted_ = true;
+    char seconds[16];
+    std::snprintf(seconds, sizeof(seconds), "%.0f", sinceStart);
+    const std::string said = lastLinesOf(sourceCaptureLogPath_, 3);
+    std::lock_guard<std::mutex> lock(sourceNoteMutex_);
+    sourceCaptureNote_ = "capture: no picture from \"" + sourceCaptureLabel_ + "\" after " + seconds + " s (" +
+                         (decoderEof_.load() ? "the capture program stopped" : "nothing has arrived") + ")" +
+                         (said.empty() ? std::string() : "; ffmpeg said: " + said);
+    // And the card on the screen says so too.
+    if (activeCue_) loadSourceFrame(*activeCue_, true);
+  }
+
   // The capture process died before a single frame: swap in the fallback line.
   if (frames == 0 && sinceStart > 1.0 && !sourceFallbackArgs_.empty() &&
       (decoderEof_.load() || sinceStart > 3.0)) {
@@ -5562,7 +5633,12 @@ void MediaEngine::serviceWindowCaptureWatchdog() {
     sourceFallbackArgs_.clear();
     sourceFallbackBackendId_.clear();
     stopDecoderThreads();
-    if (spawnPipeProcess(videoProcess_, fallback)) {
+    SpawnOptions fallbackOptions = SpawnOptions::pipedStdout();
+    if (!sourceCaptureLogPath_.empty()) {
+      fallbackOptions.stderrMode = StdioMode::File;
+      fallbackOptions.stderrPath = sourceCaptureLogPath_;
+    }
+    if (spawnProcess(videoProcess_, fallback, fallbackOptions)) {
       const int w = sourceCaptureWidth_;
       const int h = sourceCaptureHeight_;
       const size_t frameBytes = static_cast<size_t>(w) * static_cast<size_t>(h) * 4u;
@@ -7508,19 +7584,18 @@ void MediaEngine::loadPatternFrame(const Cue& cue) {
 }
 
 // ---------------------------------------------------------------------------
-// loadSourceFrame — Generate a placeholder frame for source capture cues.
+// loadSourceFrame — the card a camera, window or app source shows until its
+// first frame arrives.
 //
-// Source cues (WindowSource, Camera, Syphon) don't have media files to decode.
-// Before capture starts, we show a placeholder frame: horizontal stripes in
-// the DMG-inspired palette with a thin accent-color border inset. The color
-// palette varies by source kind so the operator can visually distinguish them:
-//   WindowSource: green tones (default DMG palette)
-//   Camera:       teal/emerald tones
-//   Syphon:       olive/khaki tones
-//
-// This frame is replaced by live capture data once startSourceCapture() runs.
+// IT SAYS SO, IN WORDS. It used to be horizontal green stripes and nothing
+// else, and a person whose camera never sent a frame saw "green lines" on the
+// preview, the output and the row picture and took it for a fault in their
+// graphics card (Discussion #15, 2026-12-16). Now it is a dark card that says
+// what it is waiting for and, after 5 s with nothing (serviceWindowCaptureWatchdog),
+// that no picture has come and what to check. The border keeps each kind's
+// colour so a camera, a window and an app texture still tell apart.
 // ---------------------------------------------------------------------------
-void MediaEngine::loadSourceFrame(const Cue& cue) {
+void MediaEngine::loadSourceFrame(const Cue& cue, bool noPicture) {
   auto [fallbackW, fallbackH] = currentOutputSizeHint();
   int w = cue.width > 0 ? cue.width : fallbackW;
   int h = cue.height > 0 ? cue.height : fallbackH;
@@ -7531,50 +7606,55 @@ void MediaEngine::loadSourceFrame(const Cue& cue) {
   frame.width = w;
   frame.height = h;
   frame.index = 0;
+  frame.placeholder = true;   // never a row picture of the source (serviceRowSnapshots)
   frame.pixels.resize(static_cast<size_t>(w) * static_cast<size_t>(h) * 4u, 0);
 
-  // Select color palette based on source kind
-  SDL_Color bg {48, 98, 48, 255};
-  SDL_Color stripe {15, 56, 15, 255};
   SDL_Color accent {139, 172, 15, 255};
   if (cue.kind == CueKind::Camera) {
-    bg = SDL_Color {36, 82, 54, 255};
-    stripe = SDL_Color {16, 38, 28, 255};
     accent = SDL_Color {155, 208, 125, 255};
   } else if (cue.kind == CueKind::Syphon) {
-    bg = SDL_Color {56, 62, 30, 255};
-    stripe = SDL_Color {28, 34, 16, 255};
     accent = SDL_Color {177, 188, 94, 255};
   }
+  const SDL_Color ground {14, 18, 16, 255};
+  fillPixelRect(frame, 0, 0, w, h, ground);
 
-  // Fill with alternating horizontal stripes (14px each)
-  for (int y = 0; y < h; ++y) {
-    bool stripeRow = ((y / 14) % 2) == 0;
-    SDL_Color rowColor = stripeRow ? bg : stripe;
-    for (int x = 0; x < w; ++x) {
-      size_t offset = static_cast<size_t>(y * w + x) * 4u;
-      frame.pixels[offset + 0] = rowColor.r;
-      frame.pixels[offset + 1] = rowColor.g;
-      frame.pixels[offset + 2] = rowColor.b;
-      frame.pixels[offset + 3] = 255;
-    }
+  // A 2px border in the kind's colour, inset from the edges.
+  const int margin = std::max(6, std::min(w, h) / 18);
+  const int line = std::max(2, std::min(w, h) / 360);
+  fillPixelRect(frame, margin, margin, w - 2 * margin, line, accent);
+  fillPixelRect(frame, margin, h - margin - line, w - 2 * margin, line, accent);
+  fillPixelRect(frame, margin, margin, line, h - 2 * margin, accent);
+  fillPixelRect(frame, w - margin - line, margin, line, h - 2 * margin, accent);
+
+  // What it is waiting for: the device or window, as the operator chose it
+  // (the cue's name carries a kind prefix and a middle dot the card's font
+  // has no glyph for). Upper case, printable ASCII, cut to fit.
+  std::string name = sourceCueRefFromCue(cue);
+  if (name.rfind("title:", 0) == 0) name = name.substr(6);
+  if (name.empty()) name = cue.kind == CueKind::Camera ? "the camera" : cue.kind == CueKind::Syphon ? "the app" : "the window";
+  std::string shown;
+  for (char c : name) {
+    const unsigned char u = static_cast<unsigned char>(c);
+    shown += (u >= 32 && u < 127) ? static_cast<char>(std::toupper(u)) : ' ';
   }
-
-  // Draw a 2px accent-color border inset from the edges
-  int margin = std::max(6, std::min(w, h) / 18);
-  for (int y = margin; y < h - margin; ++y) {
-    for (int x = margin; x < w - margin; ++x) {
-      bool border = (x - margin < 2) || (h - margin - 1 - y < 2)
-        || (y - margin < 2) || (w - margin - 1 - x < 2);
-      if (!border) {
-        continue;
-      }
-      size_t offset = static_cast<size_t>(y * w + x) * 4u;
-      frame.pixels[offset + 0] = accent.r;
-      frame.pixels[offset + 1] = accent.g;
-      frame.pixels[offset + 2] = accent.b;
-      frame.pixels[offset + 3] = 255;
-    }
+  std::vector<std::string> lines;
+  if (noPicture) {
+    lines = {"NO PICTURE FROM", shown, "IS IT ON, AND NOT IN USE BY ANOTHER APP?"};
+  } else {
+    lines = {"WAITING FOR", shown};
+  }
+  const int inner = w - 2 * margin - 8 * line;
+  const int big = std::max(2, std::min(h / 70, inner / (4 * 20)));
+  int y = h / 2 - (static_cast<int>(lines.size()) * 8 * big) / 2;
+  for (std::size_t i = 0; i < lines.size(); ++i) {
+    // The question is smaller, so it fits a narrow source on one line.
+    int scale = i == 2 ? std::max(1, big * 2 / 3) : big;
+    std::string text = lines[i];
+    const int maxChars = std::max(4, inner / (4 * scale));
+    if (static_cast<int>(text.size()) > maxChars) text = text.substr(0, static_cast<std::size_t>(maxChars - 2)) + "..";
+    const int tw = patternGlyphWidth(text.size(), scale);
+    drawPatternGlyphs(frame, (w - tw) / 2, y, text, scale, i == 1 ? SDL_Color {235, 240, 225, 255} : accent);
+    y += 8 * scale;
   }
 
   displayFrame_ = std::move(frame);
@@ -10348,6 +10428,11 @@ const std::uint8_t* patternGlyphRows(char c) {
   if (c == '/') return slash;
   if (c == '%') return percent;
   if (c == '+') return plus;
+  // For the source card's "IS IT ON, AND NOT IN USE BY ANOTHER APP?".
+  static const std::uint8_t comma[5] = {0, 0, 0, 2, 4};
+  static const std::uint8_t question[5] = {7, 1, 3, 0, 2};
+  if (c == ',') return comma;
+  if (c == '?') return question;
   return blank;
 }
 
