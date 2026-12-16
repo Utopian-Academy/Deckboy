@@ -4268,6 +4268,9 @@
   // wants them. False where they do not run (the CPU path then).
   bool ensureGpuEffects(OutputRuntime& runtime) {
     if (!runtime.gpuEffectsTried) {
+      if (!deckboy::gpu::gpuEffectsShadersReady(runtime.outputRenderer)) {
+        return false;  // Keep the CPU path; retry after background compilation.
+      }
       runtime.gpuEffectsTried = true;
       runtime.gpuEffects = deckboy::gpu::createGpuEffects(runtime.outputRenderer);
     }

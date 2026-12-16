@@ -172,5 +172,8 @@ bool readGpuSourceDesk(GpuEffects* g, int slot, std::vector<std::uint8_t>& rgba,
 // Compile the Direct3D 11 shaders now, on any thread, so the first effect does
 // not. The app calls it on a background thread at launch.
 void warmGpuEffectsShaders();
+// False while this renderer's background compilation is unfinished. The
+// live desk can keep its CPU path and retry without waiting on the compiler.
+bool gpuEffectsShadersReady(SDL_Renderer* renderer);
 
 }  // namespace deckboy::gpu

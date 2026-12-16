@@ -2005,6 +2005,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "tracker follow failed" }
           python tools/check_live_text_probe.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "idle text diagnostic failed" }
+          python tools/check_gpu_warmup.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "background graphics preparation failed" }
           python tools/check_undo_live.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "undo and the live show failed" }
           python tools/check_selection_follow.py --exe build\Release\Deckboy.exe

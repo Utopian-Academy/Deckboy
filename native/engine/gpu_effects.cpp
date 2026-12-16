@@ -916,6 +916,7 @@ template <typename T> void releaseCom(T*& p) {
 }
 std::mutex gCodeLock;
 std::map<std::string, std::vector<char>> gCode;   // empty = did not compile
+std::atomic<bool> gCodeWarmComplete {false};
 
 const std::vector<char>& d3d11Bytecode(const char* entry) {
   std::lock_guard<std::mutex> hold(gCodeLock);
@@ -3324,7 +3325,20 @@ void releaseGpuEffectsSlot(GpuEffects* g, int slot) {
 void warmGpuEffectsShaders() {
 #ifdef _WIN32
   for (const char* entry : kEntryNames) d3d11Bytecode(entry);
+  gCodeWarmComplete.store(true, std::memory_order_release);
 #endif
+}
+
+bool gpuEffectsShadersReady(SDL_Renderer* renderer) {
+#ifdef _WIN32
+  const char* name = renderer ? SDL_GetRendererName(renderer) : nullptr;
+  if (name && std::strcmp(name, "direct3d11") == 0 && !cpuForced()) {
+    return gCodeWarmComplete.load(std::memory_order_acquire);
+  }
+#else
+  (void) renderer;
+#endif
+  return true;
 }
 
 }  // namespace deckboy::gpu
