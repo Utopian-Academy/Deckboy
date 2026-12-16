@@ -131,7 +131,10 @@ inline std::string privateLanIPv4Address() {
       if (preferred.empty()) preferred = found;
     }
   }
-  return ethernet.empty() ? wifi : ethernet;
+  // Wi-Fi first (James 12-16, "it should at least prefer WIFI"): a phone joins
+  // by Wi-Fi, and a computer on both is usually wired to a show network the
+  // phone cannot reach.
+  return wifi.empty() ? ethernet : wifi;
 #else
   ifaddrs* interfaces = nullptr;
   if (getifaddrs(&interfaces) != 0 || !interfaces) return {};
@@ -170,7 +173,10 @@ inline std::string privateLanIPv4Address() {
     if (preferred.empty()) preferred = found;
   }
   freeifaddrs(interfaces);
-  return ethernet.empty() ? wifi : ethernet;
+  // Wi-Fi first (James 12-16, "it should at least prefer WIFI"): a phone joins
+  // by Wi-Fi, and a computer on both is usually wired to a show network the
+  // phone cannot reach.
+  return wifi.empty() ? ethernet : wifi;
 #endif
 }
 
