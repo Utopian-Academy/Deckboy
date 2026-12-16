@@ -3931,8 +3931,9 @@ class App {
   // ONCE, AND AT STARTUP. Reading the window back makes the CPU wait for the
   // GPU, and on Metal that wait stalled the outputs: a second probe at 60 s
   // landed inside CI's A/V timing run and put one marker ~450 ms late, twice.
-  // At 3 s nothing is on air yet, and startup is where the missing-text
-  // fault shows.
+  // The operator (or remote control) can start a show within those 3 s.
+  // Defer the readback while transport, a tracker, or an armed output is
+  // live; the next idle frame can provide the same diagnostic evidence.
   void beginLiveTextFrame() {
     liveTextCollecting_ = false;
     if (liveTextProbesDone_ >= 1 || !controlRenderer_) {
@@ -3943,6 +3944,9 @@ class App {
       liveTextFirstFrameMs_ = now;
     }
     if (now - liveTextFirstFrameMs_ < 3000) {
+      return;
+    }
+    if (showIsLive() || trackerPlaying_) {
       return;
     }
     liveTextCollecting_ = true;

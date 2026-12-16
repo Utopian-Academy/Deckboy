@@ -14,11 +14,15 @@ probes, cannot discard the fonts that already drew the desk successfully.
 
 import os
 import re
+import subprocess
 import sys
+import tempfile
 import time
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from deckboy_harness import Deckboy, parse_args  # noqa: E402
+from deckboy_harness import Deckboy, parse_args, find_ffmpeg  # noqa: E402
+from example_show_runtime import Runtime  # noqa: E402
 
 
 def probe_line(db):
@@ -34,6 +38,7 @@ def probe_line(db):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
     args = parse_args(__doc__, 5893)
     fails = []
 
@@ -41,6 +46,37 @@ def main():
         print("  %-50s %s" % (name, "ok" if ok else "FAIL  " + info))
         if not ok:
             fails.append(name)
+
+    # Start transport (or arm a still output) before the diagnostic is due.
+    # Its synchronous readback must wait for an idle desk, then still run.
+    for mode in ("transport", "output"):
+        work = Path(tempfile.mkdtemp(prefix="deckboy-text-idle-"))
+        show = work / "show.deckboy"
+        show.write_text("update_check\t0\nui_sounds\t0\n", encoding="utf8")
+        extra = ()
+        if mode == "transport":
+            clip = work / "motion.mp4"
+            subprocess.run([find_ffmpeg(args.exe, args.ffmpeg), "-v", "error", "-y",
+                            "-f", "lavfi", "-i", "testsrc2=s=320x180:r=30:d=20",
+                            "-c:v", "libx264", "-pix_fmt", "yuv420p", str(clip)], check=True)
+            extra = ("--import", str(clip))
+        with Runtime(args.exe, work / "run", show, extra=extra) as db:
+            log = work / "run/state/deckboy-render.log"
+            def has_probe():
+                return log.exists() and "live text probe 1" in log.read_text(encoding="utf8")
+            note(mode + ": fixture ready before probe", not has_probe(), str(work))
+            if mode == "transport":
+                db.commands("SELECT 1", "TAKE")
+                note("transport: clip is playing", "status=Playing" in db.send("STATUS"))
+            else:
+                db.send("OUTPUT ON")
+            time.sleep(4)
+            note(mode + ": diagnostic waits while live", not has_probe(), str(work))
+            db.commands("STOP", "OUTPUT OFF")
+            deadline = time.monotonic() + 10
+            while not has_probe() and time.monotonic() < deadline:
+                time.sleep(.2)
+            note(mode + ": diagnostic runs once idle", has_probe(), str(work))
 
     baseline = Deckboy(args, prefix="deckboy-live-text-")
     with open(baseline.show, "w", encoding="utf-8") as show:
