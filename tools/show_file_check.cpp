@@ -291,6 +291,33 @@ int main(int argc, char** argv) {
       for (double mark : c.markerSeconds) require(std::isfinite(mark), "not-a-number: a marker came back non-finite");
       std::cout << "not-a-number: NaN and infinity load as defaults\n";
     }
+    // AN OSCILLATOR SWITCHED OFF KEEPS ITS LIMITS. The geometry-format saver
+    // (geometry, tone, Moire, Lumia, Illusion, masks, slices) had its own list
+    // of fields meaning "touched", without the limits: an off oscillator with
+    // only its limits set came back 0-1 (audit 12-17, Codex B2-1). Amount,
+    // MIDI, motion zone and listen are saved only on a shape that uses them,
+    // by design, and a changed shape already counted as touched.
+    {
+      Project shaped;
+      shaped.decks.resize(1);
+      Cue cue;
+      cue.kind = CueKind::Pattern;
+      cue.name = "OffButLimited";
+      cue.path = "pattern://smpte-bars";
+      cue.geometryLfo[0].lo = 0.25f;
+      cue.geometryLfo[1].hi = 0.6f;
+      cue.paramLfo[11].lo = 0.1f;
+      shaped.decks[0].cues.push_back(cue);
+      const auto path = dir / "off-but-limited.deckboy";
+      require(deckboy::showfile::save(path.string(), shaped), "save off-but-limited");
+      const Project back = deckboy::showfile::load(path.string());
+      require(!back.decks.empty() && !back.decks[0].cues.empty(), "off-but-limited: cue lost");
+      const Cue& c = back.decks[0].cues[0];
+      require(c.geometryLfo[0].lo == 0.25f, "off-but-limited: geometry low limit lost");
+      require(c.geometryLfo[1].hi == 0.6f, "off-but-limited: geometry high limit lost");
+      require(c.paramLfo.count(11) && c.paramLfo.at(11).lo == 0.1f, "off-but-limited: oscillator low limit lost");
+      std::cout << "off-but-limited: an oscillator switched off keeps its limits\n";
+    }
     if (argc == 3) roundTrip(fs::path(argv[2]), dir / "desk-again.deckboy");
     std::cout << "show-file failures: 0\n";
     return 0;

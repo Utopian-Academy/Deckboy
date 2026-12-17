@@ -482,6 +482,23 @@ void readParamLfo(const std::string& one, deckboy::effects::ParamLfo& lfo) {
   }
 }
 
+// AN OSCILLATOR IS UNTOUCHED ONLY IF IT WRITES WHAT A FRESH ONE WRITES. The
+// savers below each kept their own list of "fields that mean it was set", and
+// the lists fell behind the writer: an oscillator switched off with only its
+// range, amount, MIDI or listen changed was skipped, and those settings came
+// back as defaults (audit 12-17, Codex B2-1). Comparing the written text
+// covers every field writeParamLfo saves, now and later.
+inline bool paramLfoIsFresh(const deckboy::effects::ParamLfo& lfo) {
+  static const std::string freshText = [] {
+    std::ostringstream o;
+    writeParamLfo(o, deckboy::effects::ParamLfo {});
+    return o.str();
+  }();
+  std::ostringstream o;
+  writeParamLfo(o, lfo);
+  return o.str() == freshText;
+}
+
 // A cue's geometry oscillators, one field. EMPTY when none is armed, which is
 // every cue that has never had one -- so the field costs a tab and nothing
 // else, and an older build reading a newer show sees one more field it skips.
@@ -493,14 +510,8 @@ void readParamLfo(const std::string& one, deckboy::effects::ParamLfo& lfo) {
 // (Codex audit #3, found on the Moire cue, which shares this field format).
 template <std::size_t N>
 std::string serializeGeometryLfos(const std::array<deckboy::effects::ParamLfo, N>& lfos) {
-  const deckboy::effects::ParamLfo fresh;
   bool any = false;
-  for (const auto& lfo : lfos) {
-    any = any || lfo.on || lfo.shape != fresh.shape || lfo.rateHz != fresh.rateHz ||
-          lfo.depth != fresh.depth || lfo.phase != fresh.phase ||
-          lfo.beatSync != fresh.beatSync || lfo.beats != fresh.beats || lfo.curve != fresh.curve ||
-          lfo.motionZone != fresh.motionZone;
-  }
+  for (const auto& lfo : lfos) any = any || !paramLfoIsFresh(lfo);
   if (!any) {
     return std::string();
   }
@@ -587,15 +598,11 @@ void parseColourFill(const std::string& field, Cue::ColourFill& c) {
 // Cue::paramLfo, one field: "id@lfo" entries split by ';' (only those that
 // differ from a fresh oscillator).
 std::string serializeParamLfoMap(const std::map<int, deckboy::effects::ParamLfo>& lfos) {
-  const deckboy::effects::ParamLfo fresh;
   std::ostringstream out;
   bool first = true;
   for (const auto& kv : lfos) {
     const auto& lfo = kv.second;
-    const bool same = !lfo.on && lfo.shape == fresh.shape && lfo.rateHz == fresh.rateHz && lfo.depth == fresh.depth &&
-                      lfo.phase == fresh.phase && lfo.beatSync == fresh.beatSync && lfo.beats == fresh.beats &&
-                      lfo.lo == fresh.lo && lfo.hi == fresh.hi;
-    if (same) continue;
+    if (paramLfoIsFresh(lfo)) continue;
     if (!first) out << ';';
     first = false;
     out << kv.first << '@';
