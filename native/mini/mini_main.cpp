@@ -3091,9 +3091,23 @@ class Mini {
   }
 
   // The desk's STATUS shape, trimmed to what one deck has.
+  // ON BY ITSELF ON A RASPBERRY PI (12-17), where reading each decoded frame
+  // out costs more than a frame lasts; DECKBOY_ZERO_COPY=0 or =1 decides
+  // anywhere. Elsewhere it stays off unless asked: it swaps the renderer for
+  // OpenGL ES, and a PC's decoders do not hand over their buffers this way.
   static bool zeroCopyRequested() {
-    const char* env = std::getenv("DECKBOY_ZERO_COPY");
-    return env && env[0] == '1';
+    if (const char* env = std::getenv("DECKBOY_ZERO_COPY"); env && env[0]) return env[0] == '1';
+#if defined(__linux__)
+    static const bool pi = [] {
+      std::ifstream model("/proc/device-tree/model");
+      std::string text;
+      std::getline(model, text, '\0');
+      return text.rfind("Raspberry Pi", 0) == 0;
+    }();
+    return pi;
+#else
+    return false;
+#endif
   }
 
   std::string status() const {
