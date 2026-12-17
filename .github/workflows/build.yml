@@ -1131,6 +1131,8 @@ jobs:
           python3 tools/check_mini_cold_open.py --exe build/deckboy-mini --mini-lib /opt/ffmpeg-mini/lib
           # Started with nothing, then given a clip: ten times, with the
           # engine's reason on any failure (intermittent here since 12-12).
+          # Where the frozen frame goes (diagnostic, never fails the step).
+          bash tools/mini_freeze_stacks.sh build/deckboy-mini /opt/ffmpeg-mini/lib
           python3 tools/check_mini_empty_add.py --exe build/deckboy-mini --mini-lib /opt/ffmpeg-mini/lib --tries 10
 
       - name: Upload Deckboy Mini (ARM64)
