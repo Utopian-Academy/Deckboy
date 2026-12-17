@@ -9753,6 +9753,11 @@ bool MediaEngine::startInprocDecoders(const Cue& cue, const std::string& mediaPa
   PendingInprocOpen* job = pending.get();
   job->thread = std::thread([job]() {
     deckboyReleaseSdlStateAtThreadExit();
+    // Exercise cold device/file opens without depending on a slow CI host.
+    if (const char* delay = std::getenv("DECKBOY_TEST_INPROC_OPEN_DELAY_MS")) {
+      const long ms = std::clamp(std::strtol(delay, nullptr, 10), 0L, 5000L);
+      std::this_thread::sleep_for(std::chrono::milliseconds(ms));
+    }
     job->videoOk = !job->video || job->video->open(job->videoParams);
     // No sound is opened for a picture that failed: the cue falls back to the
     // ffmpeg pipe, which opens both.
@@ -9780,7 +9785,15 @@ void MediaEngine::cancelInprocOpen() {
 }
 
 void MediaEngine::serviceInprocOpen() {
-  if (!inprocOpen_ || !inprocOpen_->done.load()) return;
+  if (!inprocOpen_) return;
+  // No media can play until these pipelines open. The queue-prime deadlines
+  // only cover filling an OPEN pipeline; charging device/file-open time to
+  // a short cue can end it before its decoder produces the first frame.
+  if (state_ == TransportState::Playing) {
+    playbackClockStart_ = std::chrono::steady_clock::now();
+    avJumpExpected_ = true;
+  }
+  if (!inprocOpen_->done.load()) return;
   if (inprocOpen_->thread.joinable()) inprocOpen_->thread.join();
   std::unique_ptr<PendingInprocOpen> job = std::move(inprocOpen_);
   if (!job->videoOk) {

@@ -90,6 +90,23 @@ CASES = [
 ]
 
 
+def expected_window(name, expected, play_answered, actions):
+    """Bound execution by request/reply; a round trip is not an exact timestamp."""
+    if expected is None:
+        return None
+    by_command = {a["command"]: a for a in actions}
+    if name == "pause-resume":
+        pause, play = by_command["PAUSE"], by_command["PLAY"]
+        return (4.0 + play["before"] - pause["after"],
+                4.0 + play_answered + play["after"] - pause["before"])
+    if name == "speed-change":
+        change = by_command["SPEED 0.5"]
+        # Finish = start + elapsed-at-1x + remaining-at-half-speed
+        #        = 8 + 2*start - change, all in the request clock.
+        return (8.0 - change["after"], 8.0 + 2 * play_answered - change["before"])
+    return (expected, expected + play_answered)
+
+
 def run_case(exe, work, template, case, late):
     name, mode, post, speed, actions, expected = case
     show = work / f"{name}.deckboy"
@@ -125,15 +142,12 @@ def run_case(exe, work, template, case, late):
                 switched = elapsed
                 break
         tracker = db.send("TRACKER")
-    # A busy runner can deliver PAUSE later than its scheduled wall-clock
-    # time. Judge the duration actually requested, not a two-second pause
-    # that never happened. Preserve both timestamps for every command.
+    # The command can execute anywhere between send and acknowledgement.
+    # CI records show 1.4-second TRACKER PLAY round trips; assuming send time
+    # (or the midpoint) counts command delivery as part of the cue's length.
+    # Keep that measured uncertainty separate from the timing tolerance.
     scheduled_expected = expected
-    delivered = {a["command"]: (a["before"] + a["after"]) / 2 for a in action_times}
-    if name == "pause-resume" and "PAUSE" in delivered and "PLAY" in delivered:
-        expected = 4.0 + delivered["PLAY"] - delivered["PAUSE"]
-    elif name == "speed-change" and "SPEED 0.5" in delivered:
-        expected = 8.0 - delivered["SPEED 0.5"]
+    bounds = expected_window(name, expected, play_answered, action_times)
     (work / f"{name}-timing.json").write_text(
         json.dumps(dict(play_answered=play_answered, actions=action_times,
                         samples=samples, observations=observations), indent=2), encoding="utf8")
@@ -143,8 +157,9 @@ def run_case(exe, work, template, case, late):
         # Polled every 0.1 s, through a socket round trip, so a little late is
         # observation; early is the fault. Holding seconds too long is a fault
         # too (419 held a double-speed cue two seconds), so --late stays small.
-        ok = switched is not None and expected - .3 <= switched <= expected + late
+        ok = switched is not None and bounds[0] - .3 <= switched <= bounds[1] + late
     return dict(name=name, expected=expected, scheduled_expected=scheduled_expected,
+                expected_window=bounds,
                 play_answered=round(play_answered, 3),
                 switched=switched and round(switched, 2),
                 ok=ok, tracker=tracker, actions=action_times, last=samples[-3:])

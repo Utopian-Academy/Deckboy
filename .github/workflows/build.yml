@@ -1126,6 +1126,9 @@ jobs:
           ./tools/build_mini_ffmpeg.sh /opt/ffmpeg-mini
           LD_LIBRARY_PATH=/opt/ffmpeg-mini/lib DECKBOY_FFMPEG=/opt/ffmpeg-mini/bin/ffmpeg DECKBOY_FFPROBE=/opt/ffmpeg-mini/bin/ffprobe ./tools/package_mini_linux.sh build dist
           python3 tools/check_mini_package.py dist/Deckboy-Mini-*-linux-arm64.tar.gz
+          # The Pi's decoder opens slowly (h264_v4l2m2m probes and gives up):
+          # a short first clip must still be shown, not timed out while it opens.
+          PATH=/opt/ffmpeg-mini/bin:$PATH LD_LIBRARY_PATH=/opt/ffmpeg-mini/lib python3 tools/check_mini_cold_open.py --exe build/deckboy-mini
 
       - name: Upload Deckboy Mini (ARM64)
         if: always()
@@ -2097,6 +2100,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "rundown wheel failed" }
           python tools/check_mini_pads.py --exe build/Release/deckboy-mini.exe
           if ($LASTEXITCODE -ne 0) { throw "Mini game controllers failed" }
+          python tools/check_mini_cold_open.py --exe build/Release/deckboy-mini.exe
+          if ($LASTEXITCODE -ne 0) { throw "Mini lost a short first clip to a slow decoder open" }
           python tools/check_audio_patch.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "named outputs and the patch failed" }
           python tools/check_tape_speed.py --exe build\Release\Deckboy.exe
