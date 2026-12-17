@@ -253,7 +253,11 @@
       DecodedFrame shrunk;
       // Not Deckboy's own waiting card: that is not what the source shows, and
       // as a row picture it read as broken video (Discussion #15).
-      if (!frame || frame->placeholder || !shrinkFrameTo(*frame, 320, 180, shrunk)) continue;
+      // Nor the OUTGOING cue's picture, which currentFrame() hands back while a
+      // source taken on air waits for its first frame: that would put the last
+      // cue's picture on the source's row.
+      if (!frame || frame->placeholder || frame == engine->outgoingFrame() ||
+          !shrinkFrameTo(*frame, 320, 180, shrunk)) continue;
       const std::string key = "snapshot|" + cue.id;
       storeRowPicture(key, std::move(shrunk));
       dropRowPictureTexture(key);

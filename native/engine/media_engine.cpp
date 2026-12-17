@@ -548,14 +548,33 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   }
 #endif
 
+  // A LIVE SOURCE TAKEN ON AIR PUTS NO CARD UP WHILE IT STARTS.
+  //
+  // The waiting card went into displayFrame_ at every take, before the capture
+  // had even been spawned, so it replaced the outgoing picture at once and was
+  // what the output and the preview showed until the camera or window sent
+  // its first frame -- a DirectShow camera opening, a Windows.Graphics.Capture
+  // window waiting for a repaint. In 0.99.435 that card was green stripes, and
+  // a person saw "green lines" on the output at every switch to a camera,
+  // window or browser-window cue (Discussion #15, 2026-12-17: "only when i
+  // switching to cue, ... both on a output and in the preview").
+  //
+  // Taken on air, it now waits the way a video cue does: currentFrame() keeps
+  // the outgoing picture (heldFrame_) for the transition and a second more,
+  // the deck is dark after that, and the source's first frame replaces
+  // either. The card comes up only when there is something to say:
+  // serviceWindowCaptureWatchdog's "no picture" after 5 s, or at once here
+  // when the capture could not even start. Racked (autoplay false), nothing is
+  // captured, so the waiting card stays as the cue's picture.
   if (isSourceCueKind(cue->kind)) {
-    loadSourceFrame(*cue);
     duration_ = 0.0;
     pausedPosition_ = 0.0;
     currentPosition_ = 0.0;
     state_ = TransportState::Paused;
-    if (autoplay) {
-      startSourceCapture(*cue);
+    if (!autoplay) {
+      loadSourceFrame(*cue);
+    } else if (!startSourceCapture(*cue)) {
+      loadSourceFrame(*cue, true);
     }
     return;
   }
@@ -7640,6 +7659,10 @@ void MediaEngine::loadPatternFrame(const Cue& cue) {
 // what it is waiting for and, after 5 s with nothing (serviceWindowCaptureWatchdog),
 // that no picture has come and what to check. The border keeps each kind's
 // colour so a camera, a window and an app texture still tell apart.
+//
+// A source TAKEN ON AIR does not show the waiting half at all (see loadCue):
+// the output holds the outgoing picture, as for a video cue, and this card
+// comes up only to say that no picture came. A racked source shows WAITING FOR.
 // ---------------------------------------------------------------------------
 void MediaEngine::loadSourceFrame(const Cue& cue, bool noPicture) {
   auto [fallbackW, fallbackH] = currentOutputSizeHint();

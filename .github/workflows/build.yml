@@ -718,6 +718,12 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_cue_output.py --exe ./build/Deckboy
 
+      # A camera or window taken on air holds the last picture until it sends
+      # one; the card only says "no picture" (Discussion #15).
+      - name: Source waits without a card
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_source_wait.py --exe ./build/Deckboy
+
       # The test card on two outputs: ALL turns cards off first.
       - name: Test card on two outputs
         if: matrix.features == 'all'
@@ -2083,6 +2089,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "crew pages failed" }
           python tools/check_cue_output.py --exe build/Release/Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "one output per cue failed" }
+          python tools/check_source_wait.py --exe build/Release/Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "a source taken on air waits without a card failed" }
           python tools/check_test_card_toggle.py --exe build/Release/Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "test card toggle failed" }
           python tools/check_group_cues.py --exe build/Release/Deckboy.exe
