@@ -358,8 +358,11 @@ def main():
         xf = state(key)[1].get("crossfade")
         note("CROSSFADE NEXT, and the phone sees it", status == 200 and isinstance(xf, (int, float)) and xf > 0, (status, xf))
         send("CROSSFADE 0")
+        send("PAUSE")
+        wait_for(lambda: field("status"), "Paused")
         status, body = command(key, "GO")
-        note("GO", status == 200 and wait_for(lambda: field("status"), "Playing") == "Playing", "%s %s" % (status, body))
+        note("GO plays the cue on air", status == 200 and wait_for(lambda: field("status"), "Playing") == "Playing",
+             "%s %s %s" % (status, body, field("status")))
         command(key, "PAUSE")
         wait_for(lambda: field("status"), "Paused")
         refused = []
