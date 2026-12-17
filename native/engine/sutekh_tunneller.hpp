@@ -586,6 +586,13 @@ struct Frame {
   // 0 at a machine, 1 halfway: a liquid warp that carries one picture into
   // the next instead of laying one over the other.
   float between = 0;
+  // THE JOURNEY'S OWN FLOW (James 12-17: "more liquid/fluid and random"):
+  // four drifting waves -- direction (cos, sin), size, speed, phase, strength
+  // -- and a swirl's centre, seeded from the two machines travelled between, so
+  // every journey pours differently and the same journey the same way.
+  float flowWave[4][6] = {};
+  float flowCentreU = 0, flowCentreV = 0, flowTurn = 1;
+  float flowClock = 0;
 };
 
 // The signal before the scan lines: deflection, oscillators, mixer, figure,
@@ -646,11 +653,23 @@ inline float signalAt(const Frame& F, float u, float v, float& hueOff) {
   // next: a swirl and a slow ripple, strongest halfway, none at a machine.
   if (F.between > 0.0f) {
     const float k = F.between;
-    const float ang = k * 0.9f * std::exp(-(u * u + v * v) * 0.6f);
+    // A swirl around the journey's own centre, turning its own way...
+    const float du = u - F.flowCentreU, dv = v - F.flowCentreV;
+    const float ang = F.flowTurn * k * 1.1f * std::exp(-(du * du + dv * dv) * 0.5f);
     const float ca = std::cos(ang), sa = std::sin(ang);
-    const float x = u * ca - v * sa, y = u * sa + v * ca;
-    u = x + k * 0.18f * std::sin(y * 2.3f + F.wob * 0.7f + 1.3f);
-    v = y + k * 0.18f * std::sin(x * 2.1f - F.twi * 0.6f);
+    u = F.flowCentreU + du * ca - dv * sa;
+    v = F.flowCentreV + du * sa + dv * ca;
+    // ...then the picture poured along four drifting waves, twice over, each
+    // pass bending the next: liquid, not a fixed ripple. Each wave pushes
+    // ACROSS its own direction, so the flow folds rather than squeezes.
+    for (int pass = 0; pass < 2; ++pass) {
+      for (const auto& w : F.flowWave) {
+        const float along = u * w[0] + v * w[1];
+        const float push = k * w[5] * std::sin(along * w[2] + F.flowClock * w[3] + w[4] + pass * 1.7f);
+        u += -w[1] * push;
+        v += w[0] * push;
+      }
+    }
   }
   // Deflection: the magnet, the twist, the bend, the zoom.
   u += r.wobble * std::sin(v * r.wobbleFreq * 3.14159f + F.wob);
@@ -872,6 +891,31 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
   {
     const float w = static_cast<float>(std::clamp(where.w, 0.0, 1.0));
     F.between = where.a == where.b ? 0.0f : 4.0f * w * (1.0f - w);
+    // The journey's flow, from the pair of machines (either direction).
+    {
+      const int lo = std::min(where.a, where.b), hi = std::max(where.a, where.b);
+      std::uint32_t seed = static_cast<std::uint32_t>(lo * 7919 + hi * 104729 + 17);
+      auto next01 = [&seed]() {
+        seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5;
+        return static_cast<float>(seed % 100000u) / 100000.0f;
+      };
+      for (int i = 0; i < 8; ++i) next01();
+      for (auto& wave : F.flowWave) {
+        const float dir = next01() * static_cast<float>(kTau);
+        wave[0] = std::cos(dir);
+        wave[1] = std::sin(dir);
+        wave[2] = 1.3f + next01() * 2.6f;              // size: broad folds to finer ripples
+        // Drift, either way, in hundredths: the clock wraps at 100 x 2 pi s,
+        // where every wave has then turned a whole number of times.
+        wave[3] = std::round((next01() - 0.5f) * 320.0f) / 100.0f;
+        wave[4] = next01() * static_cast<float>(kTau);
+        wave[5] = 0.06f + next01() * 0.08f;            // strength
+      }
+      F.flowCentreU = (next01() - 0.5f) * 1.2f;
+      F.flowCentreV = (next01() - 0.5f) * 0.8f;
+      F.flowTurn = next01() < 0.5f ? -1.0f : 1.0f;
+    }
+    F.flowClock = static_cast<float>(std::fmod(animTime, 100.0 * kTau));
     auto grow = [](float mixed, float x, float y) {
       const float most = std::max(x, y);
       return most > 1e-4f ? std::clamp(mixed / most, 0.0f, 1.0f) : 1.0f;
