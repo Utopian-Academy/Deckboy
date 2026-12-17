@@ -48,12 +48,8 @@ bool isAcceptableMediaPath(const dbfs::path& path);
 bool isDeskImportablePath(const dbfs::path& path);
 std::optional<double> parseFps(const std::string& rate);
 // ffprobe a media file into a Cue: kind, size, rate, length, audio. nullopt
-// preferInProcess: read it with the decode libraries first and start ffprobe
-// only if that fails (Mini: starting the program twice froze its loop for
-// 3-7 s on the Pi runner, 12-17). The desk keeps ffprobe first.
-//
 // when the file cannot be read or has no picture size.
-std::optional<Cue> probeCue(const dbfs::path& mediaPath, bool preferInProcess = false);
+std::optional<Cue> probeCue(const dbfs::path& mediaPath);
 
 // One subtitle stream of a media file, as SRT text (empty when there is none or
 // ffmpeg cannot convert it -- image subtitles such as PGS cannot be). streamId

@@ -293,20 +293,8 @@ std::optional<std::vector<AudioStreamInfo>> probeAudioStreams(const fs::path& pa
 #endif
 }
 
-std::optional<Cue> probeCue(const fs::path& mediaPath, bool preferInProcess) {
-  std::optional<std::string> output;
-  std::optional<int> inProcessRotation;
-#if DECKBOY_INPROC_DECODE
-  if (preferInProcess) {
-    if (auto probe = probeInProcess(mediaPath)) {
-      output = std::move(probe->text);
-      inProcessRotation = probe->rotation;
-    }
-  }
-#else
-  (void) preferInProcess;
-#endif
-  if (!output) output = readAllText({
+std::optional<Cue> probeCue(const fs::path& mediaPath) {
+  auto output = readAllText({
     "ffprobe",
     "-v",
     "error",
@@ -321,8 +309,9 @@ std::optional<Cue> probeCue(const fs::path& mediaPath, bool preferInProcess) {
     mediaPath.string()
   });
 
+  std::optional<int> inProcessRotation;
 #if DECKBOY_INPROC_DECODE
-  if (!output && !preferInProcess) {
+  if (!output) {
     if (auto probe = probeInProcess(mediaPath)) {
       output = std::move(probe->text);
       inProcessRotation = probe->rotation;
