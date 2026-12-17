@@ -1353,13 +1353,35 @@
     if (avSync_.calibration() != project_.avSyncCalibrationMs) avSync_.setCalibration(project_.avSyncCalibrationMs);
     std::vector<std::pair<Uint64, float>> pictures;
     pictures.swap(avSyncFrameLuma_);
-    for (const auto& [at, luma] : pictures) avSync_.addPicture(at, luma);
+    // DECKBOY_AVSYNC_TRACE=<file>: every picture and sound chunk the analyser
+    // is given, with times, and each flash and burst it finds -- what showed
+    // why the Linux self-check read anywhere from +5 to -39 ms (12-17).
+    static FILE* trace = [] {
+      const char* path = std::getenv("DECKBOY_AVSYNC_TRACE");
+      return path && *path ? std::fopen(path, "w") : nullptr;
+    }();
+    for (const auto& [at, luma] : pictures) {
+      const int before = avSync_.flashes();
+      avSync_.addPicture(at, luma);
+      if (trace) {
+        std::fprintf(trace, "P %llu %.1f\n", static_cast<unsigned long long>(at), luma);
+        if (avSync_.flashes() != before) std::fprintf(trace, "F %llu\n", static_cast<unsigned long long>(avSync_.lastFlashNs()));
+      }
+    }
     std::vector<AvSyncChunk> chunks;
     {
       std::lock_guard<std::mutex> lock(avSyncMutex_);
       chunks.swap(avSyncFifo_);
     }
-    for (const AvSyncChunk& chunk : chunks) avSync_.addSound(chunk.samples.data(), chunk.samples.size() / 2, chunk.atNs);
+    for (const AvSyncChunk& chunk : chunks) {
+      const int before = avSync_.bursts();
+      avSync_.addSound(chunk.samples.data(), chunk.samples.size() / 2, chunk.atNs);
+      if (trace) {
+        std::fprintf(trace, "S %llu %zu\n", static_cast<unsigned long long>(chunk.atNs), chunk.samples.size() / 2);
+        if (avSync_.bursts() != before) std::fprintf(trace, "B %llu\n", static_cast<unsigned long long>(avSync_.lastBurstNs()));
+      }
+    }
+    if (trace) std::fflush(trace);
     avSync_.pair(SDL_GetTicksNS());
   }
 

@@ -1455,6 +1455,14 @@ class MediaEngine {
   // Where the Pocket Test sync pop's next chunk starts (wall seconds), so the
   // chunks join up; -1 until the first, and after the audio is cleared.
   double syncPopNextSeconds_ = -1.0;
+  // How far the generated sound's timeline has slid off the wall clock,
+  // averaged over about half a second (syncedChunkStart).
+  double syncPopErrorEma_ = 0.0;
+  // The next chunk's start on a sync generator's timeline (the A/V Sync card,
+  // the pocket-test pop), kept on the WALL CLOCK the picture rides.
+  // silentBetween(a, b) says whether the sound is silent over [a, b).
+  double syncedChunkStart(double wantedSeconds, double chunkSeconds,
+                          const std::function<bool(double, double)>& silentBetween);
   // Surf's song (queueSurfMusic): the take playing (-1: not started), where
   // each take has got to, and the take fading out under it with the frames
   // left of that crossfade. Main thread only, like the sync pop.

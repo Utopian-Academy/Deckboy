@@ -3414,11 +3414,6 @@ void MediaEngine::renderTextMode(const std::uint8_t* src, int srcW, int srcH,
       // A phrase wider than the grid would wrap into nonsense; clip it.
       phraseLen = std::min(phraseLen, cols - phraseCol);
     }
-    std::uint32_t cseed = static_cast<std::uint32_t>(serial * 2246822519u) | 1u;
-    auto crnd = [&cseed]() {
-      cseed ^= cseed << 13; cseed ^= cseed >> 17; cseed ^= cseed << 5;
-      return cseed;
-    };
     const double corrupt = std::clamp(vs.glitch, 0.0, 1.0);
     // Sheet mode only engages if the sheet actually loaded. A missing file
     // falls back to blocks rather than drawing nothing, because an empty
@@ -3460,6 +3455,17 @@ void MediaEngine::renderTextMode(const std::uint8_t* src, int srcW, int srcH,
     // -- the largest remaining cost once the CRT was fixed.
     auto renderCellRows = [&](int rowBegin, int rowEnd) {
     for (int cy = rowBegin; cy < rowEnd; ++cy) {
+      // EACH ROW ITS OWN RANDOM SEQUENCE, from the frame and the row. One
+      // shared seed for all the row threads was a data race (ThreadSanitizer,
+      // 12-17) and made the corruption depend on which thread drew which row:
+      // the same frame could glitch differently on two outputs.
+      std::uint32_t cseed = static_cast<std::uint32_t>(serial * 2246822519u) ^
+                            (static_cast<std::uint32_t>(cy + 1) * 3266489917u);
+      cseed = (cseed ^ (cseed >> 15)) * 2654435761u | 1u;
+      auto crnd = [&cseed]() {
+        cseed ^= cseed << 13; cseed ^= cseed >> 17; cseed ^= cseed << 5;
+        return cseed;
+      };
       // ROW LOCK. A corrupted text screen does not scatter random cells -- a
       // row loses sync and repeats ONE character across its whole width, in
       // one colour pair. That banding is the signature of the reference
@@ -7702,6 +7708,7 @@ void MediaEngine::clearAudio() {
   // and the sync pop runs on this (main) thread.
   audioDelayFifo_.clear();
   syncPopNextSeconds_ = -1.0;   // the sync pop starts again from the clock
+  syncPopErrorEma_ = 0.0;
   surfMusicTake_ = -1;          // and Surf's song from the top of its take
   surfMusicFadeLeft_ = 0;
   surfMusicPos_[0] = surfMusicPos_[1] = surfMusicPos_[2] = 0;
@@ -7751,12 +7758,19 @@ void MediaEngine::queuePocketSyncAudio() {
   // and the timeline only ever moves FORWARD to the clock after a gap (what was
   // missed was never played; going back is what repeats a pop).
   for (int chunk = 0; chunk < 8 && queuedSeconds <= 0.12; ++chunk) {
-  const double wantedSeconds = static_cast<double>(SDL_GetTicks()) / 1000.0 + queuedSeconds;
-  double startSeconds = syncPopNextSeconds_;
+  const double wantedSeconds = static_cast<double>(SDL_GetTicksNS()) / 1e9 + queuedSeconds;
   // A real gap is 30 ms or more behind: the queue drains in device periods
   // (10-20 ms) and the clock ticks in whole milliseconds, so a 2 ms threshold
   // re-anchored after every block and stepped the tone mid-wave (a click).
-  if (startSeconds < wantedSeconds - 0.03 || startSeconds > wantedSeconds + 0.25) startSeconds = wantedSeconds;
+  // The slow slide in between is taken out in the silence after each pop
+  // (syncedChunkStart).
+  auto silent = [&](double a, double b) {
+    for (double t = a; t < b; t += 0.001) {
+      if (t - std::floor(t) < kBeepSeconds + 0.002) return false;
+    }
+    return true;
+  };
+  const double startSeconds = syncedChunkStart(wantedSeconds, static_cast<double>(kChunkFrames) / kRate, silent);
   syncPopNextSeconds_ = startSeconds + static_cast<double>(kChunkFrames) / kRate;
   queuedSeconds += static_cast<double>(kChunkFrames) / kRate;
   const double gain = static_cast<double>(volume_.load())
@@ -7794,6 +7808,43 @@ void MediaEngine::queuePocketSyncAudio() {
 }
 
 // ---------------------------------------------------------------------------
+// A SYNC GENERATOR'S SOUND STAYS ON THE PICTURE'S CLOCK (12-17 audit).
+// The picture of the A/V Sync card and the pocket-test card is drawn by the
+// wall clock; their sound is pulled by the audio device at the DEVICE'S rate.
+// Each chunk followed on from the last and was put back on the wall clock
+// only once it had slid 30 ms late or 250 ms early, so a device running fast
+// carried the sound steadily ahead of the picture: SDL's dummy device on CI
+// plays 0.4-1.1% fast, and the card read itself 10 ms a second further out
+// (-8 to -146 ms in 16 s, traced); a real card at 100 ppm would take the sync
+// test card 6 ms a minute out of sync. Now the slide is averaged over about
+// half a second (a single estimate is noisy: device periods, whole-millisecond
+// ticks -- a 2 ms threshold once re-anchored on every block and clicked) and
+// taken out ONLY in silence, with a margin, so a step never lands in a tone
+// and never repeats a burst. A real gap (30 ms behind) or jump (250 ms ahead)
+// still re-anchors at once.
+// ---------------------------------------------------------------------------
+double MediaEngine::syncedChunkStart(double wantedSeconds, double chunkSeconds,
+                                     const std::function<bool(double, double)>& silentBetween) {
+  double start = syncPopNextSeconds_;
+  const double error = start - wantedSeconds;   // + : made for later than it will play, so heard early
+  if (error < -0.03 || error > 0.25) {
+    syncPopErrorEma_ = 0.0;
+    return wantedSeconds;
+  }
+  syncPopErrorEma_ += (error - syncPopErrorEma_) * 0.05;   // about 20 chunks
+  if (std::abs(syncPopErrorEma_) > 0.004) {
+    const double moved = start - syncPopErrorEma_;
+    const double margin = 0.02;
+    if (silentBetween(start - margin, start + chunkSeconds + margin) &&
+        silentBetween(moved - margin, moved + chunkSeconds + margin)) {
+      start = moved;
+      syncPopErrorEma_ = 0.0;
+    }
+  }
+  return start;
+}
+
+// ---------------------------------------------------------------------------
 // queueAvSyncAudio -- the A/V SYNC card's sound, on the same plan as the
 // pocket-test pop (queuePocketSyncAudio): samples are made for the wall time
 // they will PLAY, so the burst leaves the device with the flash leaving the
@@ -7811,9 +7862,20 @@ void MediaEngine::queueAvSyncAudio() {
   if (queuedSeconds > 0.12) return;
   setOutputPaused(false);
   for (int chunk = 0; chunk < 8 && queuedSeconds <= 0.12; ++chunk) {
-    const double wantedSeconds = static_cast<double>(SDL_GetTicks()) / 1000.0 + queuedSeconds;
-    double startSeconds = syncPopNextSeconds_;
-    if (startSeconds < wantedSeconds - 0.03 || startSeconds > wantedSeconds + 0.25) startSeconds = wantedSeconds;
+    const double wantedSeconds = static_cast<double>(SDL_GetTicksNS()) / 1e9 + queuedSeconds;
+    // Silent between the burst and the idents, and after them (by the phase
+    // of each second the span touches).
+    auto silent = [&](double a, double b) {
+      for (double t = a; t < b; t += 0.001) {
+        const long long second = static_cast<long long>(std::floor(t));
+        const double phase = t - static_cast<double>(second);
+        if (phase < avSyncFlashFrames(second) / fps + 0.002 ||
+            (phase >= kAvSyncIdentL0 - 0.002 && phase < kAvSyncIdentL1 + 0.002) ||
+            (phase >= kAvSyncIdentR0 - 0.002 && phase < kAvSyncIdentR1 + 0.002)) return false;
+      }
+      return true;
+    };
+    const double startSeconds = syncedChunkStart(wantedSeconds, static_cast<double>(kChunkFrames) / kRate, silent);
     syncPopNextSeconds_ = startSeconds + static_cast<double>(kChunkFrames) / kRate;
     queuedSeconds += static_cast<double>(kChunkFrames) / kRate;
     const double gain = static_cast<double>(volume_.load()) * static_cast<double>(masterGain_.load()) *
