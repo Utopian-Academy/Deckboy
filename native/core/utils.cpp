@@ -23,6 +23,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <stdexcept>
 #include <cstdio>
 #include <sstream>
 
@@ -719,8 +720,14 @@ double safeDouble(const std::vector<std::string>& fields, size_t index, double f
   if (index >= fields.size()) {
     return fallback;
   }
+  // NOT A NUMBER AND INFINITY ARE NOT VALUES. std::stod reads "nan" and "inf",
+  // and std::clamp(NaN, lo, hi) is NaN, so a field that clamps let them
+  // through too: a cue's offset, rotation or pause points loaded as NaN (the
+  // 12-17 audit's damaged-show run, 31 files). Such a field takes its default,
+  // as an unreadable one always has.
   try {
-    return std::stod(fields[index]);
+    const double value = std::stod(fields[index]);
+    return std::isfinite(value) ? value : fallback;
   } catch (...) {
     return fallback;
   }

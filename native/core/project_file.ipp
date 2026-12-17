@@ -86,7 +86,7 @@ inline std::vector<OutputLayer> parseLayerList(const std::string& text) {
     auto readF = [&](std::size_t at, float fallback) {
       if (at >= bits.size()) return fallback;
       try {
-        return std::stof(bits[at]);
+        return finiteStof(bits[at]);
       } catch (...) {
         return fallback;
       }
@@ -166,7 +166,7 @@ inline std::vector<AudioPatchPoint> parseAudioPatch(const std::string& text) {
     if (eq == std::string::npos || eq == 0) continue;
     AudioPatchPoint point;
     point.output = trim(item.substr(0, eq));
-    point.gainDb = std::clamp(static_cast<float>(std::atof(item.c_str() + eq + 1)),
+    point.gainDb = std::clamp(finiteAtof(item.c_str() + eq + 1),
                               kAudioPatchMinDb, kAudioPatchMaxDb);
     if (!point.output.empty()) out.push_back(point);
   }
@@ -1920,7 +1920,7 @@ bool applyProjectScalarLinePart2(Project& project, const std::vector<std::string
       const std::size_t eq = item.find('=');
       if (eq != std::string::npos) {
         try {
-          const double share = std::stod(item.substr(eq + 1));
+          const double share = finiteStod(item.substr(eq + 1));
           if (share > 0.0 && share < 1.0) project.deskLayoutSplits[item.substr(0, eq)] = share;
         } catch (...) {}
       }
@@ -2878,7 +2878,7 @@ Project loadProject(const fs::path& projectFile,
           std::istringstream ss(ppStr);
           std::string tok;
           while (std::getline(ss, tok, ',')) {
-            try { cue.pausePoints.push_back(std::stod(tok)); } catch (...) {}
+            try { cue.pausePoints.push_back(finiteStod(tok)); } catch (...) {}
           }
           std::sort(cue.pausePoints.begin(), cue.pausePoints.end());
         }

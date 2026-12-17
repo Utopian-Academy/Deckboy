@@ -202,7 +202,7 @@ void parseMarkerTimes(Cue& cue, const std::string& field) {
     std::size_t comma = field.find(',', start);
     std::string tok = field.substr(start, comma == std::string::npos ? std::string::npos : comma - start);
     if (!tok.empty()) {
-      try { cue.markerSeconds.push_back(std::stod(tok)); } catch (...) {}
+      try { cue.markerSeconds.push_back(finiteStod(tok)); } catch (...) {}
     }
     if (comma == std::string::npos) break;
     start = comma + 1;
@@ -281,7 +281,7 @@ std::vector<AudioCrosspoint> parseAudioMatrix(const std::string& text) {
     try {
       p.source = std::stoi(cell.substr(0, c1));
       p.dest = std::stoi(cell.substr(c1 + 1, c2 - c1 - 1));
-      p.gain = std::stof(cell.substr(c2 + 1, c3 == std::string::npos ? std::string::npos : c3 - c2 - 1));
+      p.gain = finiteStof(cell.substr(c2 + 1, c3 == std::string::npos ? std::string::npos : c3 - c2 - 1));
     } catch (...) {
       continue;                 // one bad cell is skipped, not fatal
     }
@@ -431,7 +431,7 @@ void readParamLfo(const std::string& one, deckboy::effects::ParamLfo& lfo) {
   // the shape's own setting, tagged, taken out the same way
   for (std::size_t i = 1; i < f.size(); ++i) {
     if (f[i].empty() || f[i][0] != 'K') continue;
-    lfo.amount = std::clamp(static_cast<float>(std::atof(f[i].c_str() + 1)), 0.0f, 1.0f);
+    lfo.amount = std::clamp(finiteAtof(f[i].c_str() + 1), 0.0f, 1.0f);
     f.erase(f.begin() + static_cast<std::ptrdiff_t>(i));
     break;
   }
@@ -440,8 +440,8 @@ void readParamLfo(const std::string& one, deckboy::effects::ParamLfo& lfo) {
     if (f[i].empty() || f[i][0] != 'L') continue;
     const std::size_t colon = f[i].find(':');
     if (colon != std::string::npos) {
-      lfo.lo = std::clamp(static_cast<float>(std::atof(f[i].substr(1, colon - 1).c_str())), 0.0f, 1.0f);
-      lfo.hi = std::clamp(static_cast<float>(std::atof(f[i].substr(colon + 1).c_str())), 0.0f, 1.0f);
+      lfo.lo = std::clamp(finiteAtof(f[i].substr(1, colon - 1).c_str()), 0.0f, 1.0f);
+      lfo.hi = std::clamp(finiteAtof(f[i].substr(colon + 1).c_str()), 0.0f, 1.0f);
     }
     f.erase(f.begin() + static_cast<std::ptrdiff_t>(i));
     break;
@@ -453,11 +453,11 @@ void readParamLfo(const std::string& one, deckboy::effects::ParamLfo& lfo) {
       std::clamp(shape, 0,
                  static_cast<int>(deckboy::effects::LfoShape::Count) - 1));
   }
-  if (f.size() > 2) lfo.rateHz = static_cast<float>(std::atof(f[2].c_str()));
-  if (f.size() > 3) lfo.depth = static_cast<float>(std::atof(f[3].c_str()));
-  if (f.size() > 4) lfo.phase = static_cast<float>(std::atof(f[4].c_str()));
+  if (f.size() > 2) lfo.rateHz = finiteAtof(f[2].c_str());
+  if (f.size() > 3) lfo.depth = finiteAtof(f[3].c_str());
+  if (f.size() > 4) lfo.phase = finiteAtof(f[4].c_str());
   if (f.size() > 5) lfo.beatSync = std::atoi(f[5].c_str()) != 0;
-  if (f.size() > 6) lfo.beats = static_cast<float>(std::atof(f[6].c_str()));
+  if (f.size() > 6) lfo.beats = finiteAtof(f[6].c_str());
   if (deckboy::effects::lfoShapeIsMotion(lfo.shape)) {
     lfo.motionZone = f.size() > 7 ? std::clamp(std::atoi(f[7].c_str()), 0, 8) : 0;
     return;
@@ -478,7 +478,7 @@ void readParamLfo(const std::string& one, deckboy::effects::ParamLfo& lfo) {
     const std::size_t curveAt = static_cast<std::size_t>(7 + c);
     if (f.size() <= curveAt) break;
     lfo.curve[static_cast<std::size_t>(c)] =
-      std::clamp(static_cast<float>(std::atof(f[curveAt].c_str())), 0.0f, 1.0f);
+      std::clamp(finiteAtof(f[curveAt].c_str()), 0.0f, 1.0f);
   }
 }
 
@@ -710,7 +710,7 @@ std::vector<CueFixtureLevel> parseFixtureLevels(const std::string& text) {
     if (!f.empty() && !f[0].empty()) {
       CueFixtureLevel l;
       l.fixture = unescapeFixtureName(f[0]);
-      if (f.size() > 1) l.intensity = std::clamp(static_cast<float>(std::atof(f[1].c_str())), 0.0f, 1.0f);
+      if (f.size() > 1) l.intensity = std::clamp(finiteAtof(f[1].c_str()), 0.0f, 1.0f);
       if (f.size() > 2) l.colour = std::clamp(std::atoi(f[2].c_str()), -1, deckboy::fixtures::kColourCount - 1);
       if (f.size() > 3) readParamLfo(f[3], l.intensityLfo);
       if (f.size() > 4) readParamLfo(f[4], l.colourLfo);
@@ -772,7 +772,7 @@ std::vector<IsfSetting> parseIsfSettings(const std::string& text) {
     s.name = entry.substr(0, a);
     std::stringstream nums(entry.substr(a + 1, b - a - 1));
     std::string num;
-    for (int i = 0; i < 4 && std::getline(nums, num, ','); ++i) s.v[i] = static_cast<float>(std::atof(num.c_str()));
+    for (int i = 0; i < 4 && std::getline(nums, num, ','); ++i) s.v[i] = finiteAtof(num.c_str());
     readParamLfo(entry.substr(b + 1), s.lfo);
     if (!s.name.empty()) out.push_back(std::move(s));
   }
@@ -913,12 +913,12 @@ std::vector<deckboy::effects::CueEffect> parseCueEffects(const std::string& text
       // An unknown token means a show saved by a NEWER build. Skipping it
       // keeps the rest of the stack rather than refusing the whole cue.
       if (fx.kind != deckboy::effects::CueEffectKind::None) {
-        if (parts.size() > 1) fx.amount = static_cast<float>(std::atof(parts[1].c_str()));
-        if (parts.size() > 2) fx.paramA = static_cast<float>(std::atof(parts[2].c_str()));
-        if (parts.size() > 3) fx.paramB = static_cast<float>(std::atof(parts[3].c_str()));
+        if (parts.size() > 1) fx.amount = finiteAtof(parts[1].c_str());
+        if (parts.size() > 2) fx.paramA = finiteAtof(parts[2].c_str());
+        if (parts.size() > 3) fx.paramB = finiteAtof(parts[3].c_str());
         if (parts.size() > 4) fx.bypassed = std::atoi(parts[4].c_str()) != 0;
-        if (parts.size() > 5) fx.paramC = static_cast<float>(std::atof(parts[5].c_str()));
-        if (parts.size() > 6) fx.paramD = static_cast<float>(std::atof(parts[6].c_str()));
+        if (parts.size() > 5) fx.paramC = finiteAtof(parts[5].c_str());
+        if (parts.size() > 6) fx.paramD = finiteAtof(parts[6].c_str());
         // The LFO block, when the show that wrote this had one. Absent on every
         // older save, which leaves every oscillator off -- which is what those
         // shows meant.
@@ -935,8 +935,8 @@ std::vector<deckboy::effects::CueEffect> parseCueEffects(const std::string& text
         if (parts.size() > 8 && parts[8].size() == 6) {
           fx.colour = static_cast<std::uint32_t>(std::strtoul(parts[8].c_str(), nullptr, 16)) & 0xFFFFFF;
         }
-        if (parts.size() > 9) fx.paramE = static_cast<float>(std::atof(parts[9].c_str()));
-        if (parts.size() > 10) fx.paramF = static_cast<float>(std::atof(parts[10].c_str()));
+        if (parts.size() > 9) fx.paramE = finiteAtof(parts[9].c_str());
+        if (parts.size() > 10) fx.paramF = finiteAtof(parts[10].c_str());
         if (parts.size() > 11) fx.choiceA = std::max(0, std::atoi(parts[11].c_str()));
         if (parts.size() > 12) fx.choiceB = std::max(0, std::atoi(parts[12].c_str()));
         stack.push_back(fx);
@@ -1370,7 +1370,7 @@ void parseWarpGrid(OutputTarget& out, const std::string& text) {
   std::string part;
   while (std::getline(ss, part, ',')) {
     try {
-      v.push_back(std::stod(part));
+      v.push_back(finiteStod(part));
     } catch (...) {
       return;
     }

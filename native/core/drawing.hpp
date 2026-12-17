@@ -16,6 +16,7 @@
 //
 // SDL-free, so tools/drawing_check.cpp can test it alone.
 
+#include "core/finite_number.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -491,8 +492,8 @@ inline bool parse(const std::string& text, Drawing& d) {
   if (head.size() < 6 || head[0] != "v1") return false;
   Drawing out;
   playbackFromToken(head[1], out.playback);
-  out.fps = std::clamp(static_cast<float>(std::atof(head[2].c_str())), 1.0f, 60.0f);
-  out.holdSeconds = std::clamp(static_cast<float>(std::atof(head[3].c_str())), 0.0f, 60.0f);
+  out.fps = std::clamp(deckboy::core::utils::finiteAtof(head[2].c_str(), 12.0f), 1.0f, 60.0f);
+  out.holdSeconds = std::clamp(deckboy::core::utils::finiteAtof(head[3].c_str()), 0.0f, 60.0f);
   out.editFrame = std::max(0, std::atoi(head[4].c_str()));
   out.frames.clear();
   for (const std::string& frameText : detail::split(head[5], '#')) {
@@ -506,8 +507,8 @@ inline bool parse(const std::string& text, Drawing& d) {
         Stroke s;
         toolFromToken(props[0], s.tool);
         s.rgba = static_cast<std::uint32_t>(std::strtoul(props[1].c_str(), nullptr, 16));
-        s.size = std::clamp(static_cast<float>(std::atof(props[2].c_str())), 0.0005f, 0.5f);
-        s.opacity = std::clamp(static_cast<float>(std::atof(props[3].c_str())), 0.0f, 1.0f);
+        s.size = std::clamp(deckboy::core::utils::finiteAtof(props[2].c_str(), 0.01f), 0.0005f, 0.5f);
+        s.opacity = std::clamp(deckboy::core::utils::finiteAtof(props[3].c_str(), 1.0f), 0.0f, 1.0f);
         for (const std::string& pt : detail::split(strokeText.substr(colon + 1), ',')) {
           const char* c = pt.c_str();
           char* stop = nullptr;

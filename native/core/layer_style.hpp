@@ -12,6 +12,7 @@
 // (app/app_layer_style.ipp). SDL-free: the show file and Pocket read this.
 #pragma once
 
+#include "core/finite_number.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -199,7 +200,7 @@ inline LayerStyle parse(const std::string& text) {
     const std::size_t eq = item.find('=');
     if (eq == std::string::npos) continue;
     const std::string key = item.substr(0, eq), value = item.substr(eq + 1);
-    const double v = std::atof(value.c_str());
+    const double v = deckboy::core::utils::finiteAtofD(value.c_str());
     const std::uint32_t c = static_cast<std::uint32_t>(std::strtoul(value.c_str(), nullptr, 16)) & 0xFFFFFF;
     const bool on = value == "1";
     auto frac = [&](double x, double hi) { return std::clamp(x, 0.0, hi); };

@@ -32,6 +32,7 @@
 
 #include "cue_effects.hpp"
 
+#include "core/finite_number.hpp"
 #include <algorithm>
 #include <array>
 #include <cctype>
@@ -1015,7 +1016,7 @@ struct NumReader {
       return false;
     }
     v = std::atof(s.substr(start, i - start).c_str());
-    return true;
+    return std::isfinite(v);   // NaN/inf in an SVG: as unreadable
   }
   bool flag(double& v) {   // arc flags may be written with no separator: "a1 1 0 01 2 3"
     skip();
@@ -1465,8 +1466,8 @@ inline SvgImport maskPathsFromSvg(const std::string& svg) {
       if (!vb.empty() && r.next(vbX) && r.next(vbY) && r.next(vbW) && r.next(vbH) && vbW > 0 && vbH > 0) {
         haveFrame = true;
       } else {
-        vbW = std::atof(attr(a, "width").c_str());
-        vbH = std::atof(attr(a, "height").c_str());
+        vbW = deckboy::core::utils::finiteAtofD(attr(a, "width").c_str());
+        vbH = deckboy::core::utils::finiteAtofD(attr(a, "height").c_str());
         haveFrame = vbW > 0 && vbH > 0;
       }
       continue;
@@ -1485,7 +1486,7 @@ inline SvgImport maskPathsFromSvg(const std::string& svg) {
     if (hidden > 0) continue;
     const double light = lightness(fill);
     if (light < 0.0) continue;   // fill="none": a line, not an area
-    auto n = [&](const char* key) { return std::atof(attr(a, key).c_str()); };
+    auto n = [&](const char* key) { return deckboy::core::utils::finiteAtofD(attr(a, key).c_str()); };
     std::vector<BuildPath> made;
     bool full = false;
     if (name == "path") {

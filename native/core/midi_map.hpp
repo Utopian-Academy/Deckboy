@@ -20,6 +20,7 @@
 // engine -- matching, value mapping, encoders, 14-bit pairs, holds, pickup and
 // coalescing -- without a MIDI port.
 
+#include "core/finite_number.hpp"
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -453,7 +454,7 @@ inline std::optional<Row> rowFromLine(const std::string& line) {
     if (eq == std::string::npos) continue;
     const std::string k = field.substr(0, eq);
     const std::string v = unescapeValue(field.substr(eq + 1));
-    const double d = std::atof(v.c_str());
+    const double d = deckboy::core::utils::finiteAtofD(v.c_str());
     const int i = std::atoi(v.c_str());
     if (k == "src") {
       auto s = sourceFromToken(v);

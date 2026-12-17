@@ -15,6 +15,7 @@
 // a corner's nudge are fractions of the output, an edge is a fraction of the
 // slice. SDL-free.
 
+#include "core/finite_number.hpp"
 #include <algorithm>
 #include <array>
 #include <cstdio>
@@ -108,7 +109,7 @@ inline void parseGrids(const std::string& text, std::vector<Slice>& slices) {
     std::vector<float> offsets;
     for (long k = 0; k < cols * rows * 2; ++k) {
       const float v = std::strtof(c, &stop);
-      if (stop == c) break;
+      if (stop == c || !std::isfinite(v)) break;   // NaN/inf: as unreadable
       offsets.push_back(std::clamp(v, -1.0f, 1.0f));
       c = stop;
     }
@@ -216,7 +217,7 @@ inline std::vector<Slice> parse(const std::string& text) {
       c = comma + 1;
     }
     if (f.size() < 23) continue;
-    auto num = [&](std::size_t i) { return static_cast<float>(std::atof(f[i].c_str())); };
+    auto num = [&](std::size_t i) { return deckboy::core::utils::finiteAtof(f[i].c_str()); };
     Slice s;
     s.name = f[0];
     s.enabled = f[1] != "0";

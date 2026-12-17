@@ -14,6 +14,7 @@
 // "cue:<id>", which the desk registers here (registerPicture) before it asks
 // for the drop. Drops go through a queue every live Surf reads (pushDrop), so
 // Companion, a Target cue, a drag onto the monitor and Pocket all land alike.
+#include "core/finite_number.hpp"
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -74,7 +75,7 @@ inline Settings parse(const std::string& text) {
     if (end == std::string::npos) break;
     at = end + 1;
   }
-  auto num = [&](std::size_t i, double dflt) { return i < f.size() && !f[i].empty() ? std::atof(f[i].c_str()) : dflt; };
+  auto num = [&](std::size_t i, double dflt) { return i < f.size() && !f[i].empty() ? deckboy::core::utils::finiteAtofD(f[i].c_str(), dflt) : dflt; };
   s.waveHeight = std::clamp(num(0, 0.6), 0.0, 1.0);
   s.period = std::clamp(num(1, 0.5), 0.0, 1.0);
   s.wind = std::clamp(num(2, 0.3), 0.0, 1.0);

@@ -31,6 +31,7 @@
 // otherwise the tail of the last cue arrives on top of the next one, which on
 // a show is worse than no effect at all.
 
+#include "core/finite_number.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -3119,7 +3120,7 @@ inline std::vector<AudioEffect> parseAudioEffects(const std::string& text) {
     if (fx.kind == AudioEffectKind::None) continue;
     auto num = [&](std::size_t i, float fallback) {
       if (i >= parts.size() || parts[i].empty()) return fallback;
-      try { return std::stof(parts[i]); } catch (...) { return fallback; }
+      try { return deckboy::core::utils::finiteStof(parts[i]); } catch (...) { return fallback; }
     };
     fx.amount = std::clamp(num(1, 1.0f), 0.0f, 1.0f);
     fx.paramA = std::clamp(num(2, 0.5f), 0.0f, 1.0f);

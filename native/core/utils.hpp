@@ -23,6 +23,7 @@
 #pragma once
 
 #include <cstdint>
+#include "core/finite_number.hpp"
 #include <optional>
 #include <string>
 #include <string_view>

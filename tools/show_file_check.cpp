@@ -2,7 +2,9 @@
 // Links the public codec without main.cpp. No windows, audio or media decode.
 #include "core/show_file.hpp"
 #include "core/fs.hpp"
+#include <cmath>
 #include <fstream>
+#include <limits>
 #include <iostream>
 #include <iterator>
 #include <sstream>
@@ -260,6 +262,34 @@ int main(int argc, char** argv) {
       require(sp::stepAt(bs.patterns[4], 8.0, 13.0) == 1 && sp::beatsCrossed(2.9, 4.1).size() == 2,
               "sampler: the step playing, and each beat crossed once");
       std::cout << "sampler: pad modes, patterns and pattern song rows round-trip\n";
+    }
+    // NOT A NUMBER IS NOT SAVED BACK. A value that became NaN or infinite at
+    // runtime is written as "nan"/"inf"; on load it must take the field's
+    // default, not come back NaN for good (2026-12-17 audit: 31 damaged
+    // shows loaded nan/inf into cue offset, rotation and pause points).
+    {
+      Project broken;
+      broken.decks.resize(1);
+      Cue cue;
+      cue.kind = CueKind::Pattern;
+      cue.name = "NotANumber";
+      cue.path = "pattern://smpte-bars";
+      cue.outputRotationDegrees = std::numeric_limits<float>::quiet_NaN();
+      cue.outputOffsetX = std::numeric_limits<float>::infinity();
+      cue.pausePoints = {1.0, std::numeric_limits<double>::quiet_NaN(), 3.0};
+      cue.markerSeconds = {std::numeric_limits<double>::infinity(), 2.0};
+      broken.decks[0].cues.push_back(cue);
+      const auto path = dir / "not-a-number.deckboy";
+      require(deckboy::showfile::save(path.string(), broken), "save not-a-number");
+      const Project back = deckboy::showfile::load(path.string());
+      require(!back.decks.empty() && !back.decks[0].cues.empty(), "not-a-number: cue lost");
+      const Cue& c = back.decks[0].cues[0];
+      require(std::isfinite(c.outputRotationDegrees) && c.outputRotationDegrees == 0.0f,
+              "not-a-number: rotation came back " + std::to_string(c.outputRotationDegrees));
+      require(std::isfinite(c.outputOffsetX), "not-a-number: offset came back non-finite");
+      for (double point : c.pausePoints) require(std::isfinite(point), "not-a-number: a pause point came back non-finite");
+      for (double mark : c.markerSeconds) require(std::isfinite(mark), "not-a-number: a marker came back non-finite");
+      std::cout << "not-a-number: NaN and infinity load as defaults\n";
     }
     if (argc == 3) roundTrip(fs::path(argv[2]), dir / "desk-again.deckboy");
     std::cout << "show-file failures: 0\n";

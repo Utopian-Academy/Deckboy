@@ -11,6 +11,7 @@
 // Works on a small grey copy (kGridW x kGridH): a hand waving reads the same
 // at that size, and it costs well under a millisecond.
 
+#include "core/finite_number.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -244,7 +245,7 @@ inline std::vector<Zone> zonesFromText(const std::string& text) {
     for (; got < 4; ++got) {
       char* stop = nullptr;
       v[got] = std::strtof(p, &stop);
-      if (stop == p) break;
+      if (stop == p || !std::isfinite(v[got])) break;   // NaN/inf: as unreadable
       p = stop;
       if (*p == ',') ++p;
     }
