@@ -83,12 +83,12 @@ button.on { background:var(--mid); color:var(--surface); box-shadow:inset 0 -5px
 .vol button { min-height:48px; font-size:20px; }
 input[type=range] { width:100%; height:40px; margin:0; accent-color:var(--deep); }
 #volnum { font:700 14px var(--mono); text-align:right; }
-.list { display:grid; gap:4px; }
-.list button { display:flex; align-items:center; gap:8px; text-align:left; width:100%;
+.list { display:grid; grid-template-columns:minmax(0,1fr); gap:4px; }
+.list button { display:grid; grid-template-columns:2.4ch minmax(0,1fr) auto; align-items:center; gap:8px; text-align:left; width:100%;
   min-height:52px; padding:4px 10px; background:var(--surface); box-shadow:none; font:700 15px var(--read); letter-spacing:0; }
-.list .n { flex:none; width:2.4ch; font:700 13px var(--mono); }
-.list .t { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.list .d { flex:none; font:12px var(--mono); }
+.list .n { font:700 13px var(--mono); }
+.list .t { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.list .d { font:12px var(--mono); }
 .list button.picked { background:var(--button); }
 .list button.live { background:var(--deep); color:var(--surface); }
 .list button.arming { box-shadow:inset 0 -6px 0 var(--mid); }
@@ -241,9 +241,9 @@ summary { font:700 12px var(--mono); letter-spacing:.06em; cursor:pointer; min-h
     $('link').textContent = s.following ? 'following the desk' : 'connected';
     $('link').classList.remove('lost');
     $('state').textContent = s.blackout ? 'BLACKOUT' : s.state.toUpperCase() + (s.cue > 0 ? '  ' + s.cue + '/' + s.count : '');
-    $('state').classList.toggle('black', !!s.blackout);
 )MINIPAGE"
-R"MINIPAGE(    $('name').textContent = s.cue > 0 ? s.name : (s.count ? 'Nothing on air' : 'No cues yet');
+R"MINIPAGE(    $('state').classList.toggle('black', !!s.blackout);
+    $('name').textContent = s.cue > 0 ? s.name : (s.count ? 'Nothing on air' : 'No cues yet');
     $('clock').textContent = s.cue > 0 ? clock(s.position) + (s.duration > 0 ? ' / ' + clock(s.duration) : '') : '';
     $('done').style.width = (s.duration > 0 ? Math.min(100, 100 * s.position / s.duration) : 0) + '%';
     $('nextName').textContent = s.next > 0 ? s.next + '  ' + s.nextName : (s.nextName || 'nothing');
