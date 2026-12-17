@@ -18997,8 +18997,11 @@ void MediaEngine::buildFrameCount(DecodedFrame& frame, double t,
 
   // Exact timecode and absolute count underneath, on a plate, for when the
   // measurement is being taken off a still rather than by eye.
-  int totalSeconds = static_cast<int>(t);
-  int millis = static_cast<int>(t * 1000.0) % 1000;
+  // In WHOLE milliseconds as a 64-bit count: t * 1000 passes the largest int
+  // after 24.8 days, and the readout then froze on a negative number.
+  const long long totalMillis = static_cast<long long>(std::max(0.0, t) * 1000.0);
+  int totalSeconds = static_cast<int>(totalMillis / 1000);
+  int millis = static_cast<int>(totalMillis % 1000);
   char line[40];
   std::snprintf(line, sizeof(line), "T %02d:%02d:%02d.%03d F %06lld",
                 (totalSeconds / 3600) % 100, (totalSeconds / 60) % 60,
