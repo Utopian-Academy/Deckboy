@@ -2789,6 +2789,7 @@ class App {
   }
 
   void shutdown() {
+    clearShowOpeningMarker();   // a normal quit: whatever opened last did not crash us
     mediaScanGeneration_.fetch_add(1);  // signal a running scan worker to bail
     if (mediaScanThread_.joinable()) {
       mediaScanThread_.join();

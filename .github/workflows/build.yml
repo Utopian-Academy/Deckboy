@@ -1925,6 +1925,15 @@ jobs:
           $p = Start-Process -FilePath .\build\Release\Deckboy.exe `
                  -ArgumentList "--colour-check" -Wait -NoNewWindow -PassThru
           if ($p.ExitCode -ne 0) { throw "effect colours failed ($($p.ExitCode))" }
+          # Autosave: retries, quit, recovery, the save on its own thread, and
+          # the crash guard's marker. Windows only: it fails saves by holding
+          # the file open, which blocks a rename only here. Wants a new folder.
+          $dir = Join-Path $env:RUNNER_TEMP "autosave-check"
+          $env:DECKBOY_STATE_DIR = Join-Path $dir "state"
+          $p = Start-Process -FilePath .\build\Release\Deckboy.exe `
+                 -ArgumentList "--autosave-check", $dir -Wait -NoNewWindow -PassThru
+          Remove-Item Env:DECKBOY_STATE_DIR
+          if ($p.ExitCode -ne 0) { throw "autosave check failed ($($p.ExitCode))" }
 
       - name: Broadcast transport and audio regressions
         shell: pwsh

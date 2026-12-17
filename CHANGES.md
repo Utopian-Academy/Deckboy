@@ -3,6 +3,7 @@
 ## Unreleased - v0.99.436
 
 ### Desk
+- Fixed: quitting Deckboy within ten seconds of opening a show made the next start skip that show and say it had closed Deckboy. A normal quit now clears the crash guard's mark; a real crash still leaves it.
 - Fixed: in a big show, every click held the desk. Choosing a cue counts as a change, and 300 ms after any change the autosave wrote the whole show on the desk's own thread: about 1 s for 5000 cues, measured as 700-800 ms per cue chosen. The autosave now writes a copy on its own thread. Walking a 5000-cue show now takes at most 162 ms a cue (was 3.4 s), the same as a 100-cue show. A Save, opening another show and quitting still wait for it.
 - Fixed: a Swirl's row picture now changes with its mode, zoom, flow, centre, bands and palette, not only with its speed, twist, pixels and colour.
 - New: two Swirl modes. **Strata** is a tunnel of nested, ragged bands that you fly through, each ring its own shade, with soft light-shafts across it. **Folded** is the same tunnel creased like folded paper, each facet lit or shaded. Choose them with Swirl's new **mode** row; every other Swirl control and its ~ apply. Remote: `SWIRL MODE`. A Swirl made before looks exactly as it did.

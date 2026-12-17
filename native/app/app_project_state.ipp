@@ -163,6 +163,14 @@
 
   void serviceShowOpeningMarker() {
     if (showOpeningClearAt_ == 0 || SDL_GetTicks() < showOpeningClearAt_) return;
+    clearShowOpeningMarker();
+  }
+
+  // Also at a normal quit (shutdown): quitting within ten seconds of opening
+  // a show left the marker behind, and the next start skipped that show and
+  // said it had closed Deckboy (12-17). A crash never gets here -- an
+  // uncaught exception ends in abort() -- so the guard still catches one.
+  void clearShowOpeningMarker() {
     showOpeningClearAt_ = 0;
     std::error_code ec;
     fs::remove(showOpeningMarkerFile(), ec);

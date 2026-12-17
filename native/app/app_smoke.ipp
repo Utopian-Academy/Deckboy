@@ -511,6 +511,11 @@
     app->project_.outputRenderWidth = 320;
     app->project_.outputRenderHeight = 180;
     normalizeProject(app->project_);
+    // As at boot: the desk's settings are settled once the first show is in
+    // (here, the one just built), so OPEN keeps them -- 1.5x, no update
+    // check, no sounds. Without this the first OPEN took the opened show's,
+    // and a show carries no desk settings: the 1.5x prompt drew at 1x.
+    app->overlayDeskSettings();
     const Project original = app->project_;
     app->currentProjectFile_ = root / "show.deckboy";
     const fs::path file = app->currentProjectFile_;
@@ -662,6 +667,12 @@
              std::string("recovery screenshot at 1.5x: ") + theme);
       if (shot) SDL_DestroySurface(shot);
     }
+    {
+      int ww = 0, wh = 0;
+      SDL_GetWindowSize(app->controlWindow_, &ww, &wh);
+      std::cout << "recovery prompt scale " << app->effectiveUiScale() << ", window " << ww << "x" << wh
+                << ", desktop scale " << app->desktopUiScale() << "\n";
+    }
     expect(std::abs(app->effectiveUiScale() - 1.5) < 0.001, "recovery prompt actually uses 1.5x");
     app->handleMouseDown(0, 0, SDL_BUTTON_LEFT);
     expect(app->projectRecoveryPromptShown_, "backdrop click does not choose a recovery option");
@@ -724,6 +735,11 @@
     app->offerProjectRecovery();
     expect(app->currentProjectFile_ == absent && app->projectRecoveryPromptShown_,
            "command-line open reaches recovery when original is absent");
+    // Asked inside the ten seconds the crash guard's marker lasts, startup
+    // would take the show for one that crashed Deckboy: as after a normal
+    // quit, which now clears it, or after the ten seconds.
+    expect(fs::exists(app->showOpeningMarkerFile()), "opening a show leaves the crash guard's marker");
+    app->clearShowOpeningMarker();
     expect(app->startupProjectFile() == absent, "startup remembers a recoverable missing show");
     expect(app->saveProjectBeforeQuit() && fs::exists(projectSavingFile(absent)),
            "quitting an unanswered recovery prompt leaves the copy intact");
@@ -746,7 +762,11 @@
     app->flushDirtyProject();
     app->collectBackgroundSave(true);
         expect(app->saveProjectBeforeQuit() && loadProject(file).title == "Recovered show", "soak mode still suppresses writes");
+    app->openProjectFromPath(file);
+    expect(fs::exists(app->showOpeningMarkerFile()), "a show just opened carries the marker");
     app->shutdown();
+    expect(!fs::exists(app->showOpeningMarkerFile()) && app->startupProjectFile() == file,
+           "quitting right after opening a show is not taken for a crash");
     std::cout << "autosave-check: " << (failures ? "FAILED" : "passed") << " (" << failures << " failures)\n";
     return failures ? 1 : 0;
   }
