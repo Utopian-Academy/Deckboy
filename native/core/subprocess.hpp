@@ -33,6 +33,8 @@
 
 #pragma once
 
+#include <mutex>
+
 #include <atomic>
 #include <memory>
 #include <optional>
@@ -108,6 +110,15 @@ struct ChildProcess {
   /// blocked on _read() causes EBADF on Windows instead of a clean EOF.
   void killProcessOnly();
 
+  /// THE PROCESS'S ID OR HANDLE IS TAKEN UNDER THIS LOCK by killProcessOnly,
+  /// the kill-reap-close part of stop() and a move-assign. killProcessOnly is
+  /// called from another thread than stop() (the timeline strip: the main
+  /// thread kills while the strip's thread stops), and unlocked it could
+  /// kill a pid stop() had just reaped -- one the system may already have
+  /// given to an unrelated program -- or terminate a closed handle
+  /// (ThreadSanitizer, 12-17). Each object has its own; moves do not carry it.
+  std::mutex handleMutex_;
+
   /// Destructor — calls stop() to ensure the child is killed and handles are closed.
   ~ChildProcess();
 
@@ -134,6 +145,7 @@ struct ChildProcess {
   }
   ChildProcess& operator=(ChildProcess&& other) noexcept {
     stop();
+    std::lock_guard<std::mutex> lock(handleMutex_);
 #ifdef _WIN32
     hProcess = other.hProcess;
     readFd = other.readFd;

@@ -16,6 +16,7 @@
 - Fixed: the LTC output's channel and the device's channel count were not saved, so LTC came back on channel 1 of a stereo device.
 - Fixed: a Tone cue's sweep range, sweep length and identify time were not saved.
 - Fixed: a sampler pattern of rests forgot the length chosen for it.
+- Fixed: when a clip's timeline strip was rebuilt, Deckboy could stop the helper program it had just finished with a second time, after the system might have given its number to another program.
 - **Slices expose corner-pin and mesh-point coordinates**, with a scrolling properties panel, mouse-wheel navigation and visible scroll buttons. The controls remain reachable when oscillator rows are expanded.
 - **Recording uses an available graphics-card encoder** for H.264 and HEVC: NVENC, QuickSync or AMF on Windows and Linux, and VideoToolbox on macOS. Deckboy checks each encoder with a test frame in the background. A take switches to CPU encoding if the hardware encoder refuses it; ProRes and DNxHR use the CPU. The render log names the encoder used.
 - **Live edits follow the cue everywhere it plays**, including its own output and group layers. Out points, audio tracks, speed, sound and look update while the cue is on air. Looping clips use the edited out point immediately.

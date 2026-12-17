@@ -94,11 +94,14 @@ void ChildProcess::stop() {
     _close(readFd);
     readFd = -1;
   }
-  if (hProcess != INVALID_HANDLE_VALUE) {
-    TerminateProcess(hProcess, 1);          // force-kill the child
-    WaitForSingleObject(hProcess, 5000);    // wait up to 5s for exit
-    CloseHandle(hProcess);                  // release the process handle
-    hProcess = INVALID_HANDLE_VALUE;
+  {
+    std::lock_guard<std::mutex> lock(handleMutex_);   // see killProcessOnly
+    if (hProcess != INVALID_HANDLE_VALUE) {
+      TerminateProcess(hProcess, 1);          // force-kill the child
+      WaitForSingleObject(hProcess, 5000);    // wait up to 5s for exit
+      CloseHandle(hProcess);                  // release the process handle
+      hProcess = INVALID_HANDLE_VALUE;
+    }
   }
 #else
   // Close pipe fds first — unblocks any thread in read()/write()
@@ -110,6 +113,7 @@ void ChildProcess::stop() {
     close(readFd);
     readFd = -1;
   }
+  std::lock_guard<std::mutex> lock(handleMutex_);   // see killProcessOnly
   if (pid > 0) {
     pid_t target = pid;
     // SIGKILL is uncatchable — guarantees the child exits immediately.
@@ -140,6 +144,7 @@ bool ChildProcess::finish(int timeoutMs) {
   }
   if (hProcess != INVALID_HANDLE_VALUE &&
       WaitForSingleObject(hProcess, static_cast<DWORD>(std::max(0, timeoutMs))) == WAIT_OBJECT_0) {
+    std::lock_guard<std::mutex> lock(handleMutex_);   // see killProcessOnly; the wait stays outside
     DWORD code = 1;
     clean = GetExitCodeProcess(hProcess, &code) && code == 0;
     CloseHandle(hProcess);
@@ -154,6 +159,7 @@ bool ChildProcess::finish(int timeoutMs) {
     int status = 0;
     const pid_t done = waitpid(pid, &status, WNOHANG);
     if (done == pid) {
+      std::lock_guard<std::mutex> lock(handleMutex_);   // see killProcessOnly
       clean = WIFEXITED(status) && WEXITSTATUS(status) == 0;
       pid = -1;
       processGroup = false;
@@ -178,6 +184,7 @@ void ChildProcess::release() {
     readFd = -1;
   }
   if (hProcess != INVALID_HANDLE_VALUE) {
+    std::lock_guard<std::mutex> lock(handleMutex_);   // see killProcessOnly
     // Closing the handle drops OUR reference; on Windows that does not end the
     // process. It carries on with no parent watching, which is the point.
     CloseHandle(hProcess);
@@ -194,12 +201,16 @@ void ChildProcess::release() {
   }
   // No kill and no waitpid: the child keeps running and we stop caring. It was
   // spawned with setsid(), so it already has its own session and survives us.
-  pid = -1;
+  {
+    std::lock_guard<std::mutex> lock(handleMutex_);   // see killProcessOnly
+    pid = -1;
+  }
   processGroup = false;
 #endif
 }
 
 void ChildProcess::killProcessOnly() {
+  std::lock_guard<std::mutex> lock(handleMutex_);   // never a reaped pid or a closed handle
 #ifdef _WIN32
   if (hProcess != INVALID_HANDLE_VALUE) {
     TerminateProcess(hProcess, 1);
