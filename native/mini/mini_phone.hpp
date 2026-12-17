@@ -482,7 +482,8 @@ inline std::string forgetFileStamp(const dbfs::path& file) {
   if (ec) return {};
   const auto when = dbfs::last_write_time(file, ec);
   if (ec) return {};
-  return std::to_string(when.time_since_epoch().count()) + ":" + std::to_string(size);
+  return std::to_string(static_cast<long long>(when.time_since_epoch().count())) + ":" +
+         std::to_string(static_cast<unsigned long long>(size));
 }
 
 }  // namespace mini::phone
