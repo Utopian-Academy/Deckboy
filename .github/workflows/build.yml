@@ -1128,7 +1128,10 @@ jobs:
           python3 tools/check_mini_package.py dist/Deckboy-Mini-*-linux-arm64.tar.gz
           # The Pi's decoder opens slowly (h264_v4l2m2m probes and gives up):
           # a short first clip must still be shown, not timed out while it opens.
-          PATH=/opt/ffmpeg-mini/bin:$PATH LD_LIBRARY_PATH=/opt/ffmpeg-mini/lib python3 tools/check_mini_cold_open.py --exe build/deckboy-mini
+          python3 tools/check_mini_cold_open.py --exe build/deckboy-mini --mini-lib /opt/ffmpeg-mini/lib
+          # Started with nothing, then given a clip: ten times, with the
+          # engine's reason on any failure (intermittent here since 12-12).
+          python3 tools/check_mini_empty_add.py --exe build/deckboy-mini --mini-lib /opt/ffmpeg-mini/lib --tries 10
 
       - name: Upload Deckboy Mini (ARM64)
         if: always()
