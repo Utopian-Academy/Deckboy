@@ -37,6 +37,14 @@
 #include "core/watch_folder.hpp"
 #include "engine/media_engine.hpp"
 #include "engine/stage_timings.hpp"
+#if defined(__linux__) && DECKBOY_INPROC_DECODE
+#include "engine/kms_layers.hpp"
+#endif
+#if defined(DECKBOY_HAS_KMS_LAYERS)
+#define DECKBOY_MINI_VIDEO_LAYER 1
+#else
+#define DECKBOY_MINI_VIDEO_LAYER 0
+#endif
 #include "mini/mini_hud.hpp"
 #include "mini/mini_keys.hpp"
 #include "mini/mini_phone.hpp"
@@ -723,6 +731,9 @@ class Mini {
   }
 
   void shutdown() {
+#if DECKBOY_MINI_VIDEO_LAYER
+    layers_.close();   // while the renderer and the decoder still exist
+#endif
     dropFollowSocket();
     if (subTex_) SDL_DestroyTexture(subTex_);
     if (subFont_) {
@@ -1330,6 +1341,9 @@ class Mini {
   // ── Output ──
 
   void draw() {
+#if DECKBOY_MINI_VIDEO_LAYER
+    if (drawOnVideoLayer()) return;
+#endif
     SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255);
     SDL_RenderClear(renderer_);
     if (!blackout_ && active_ >= 0) {
@@ -1351,11 +1365,7 @@ class Mini {
         ++framesShown_;
       }
     }
-    if (!blackout_) drawSubtitles();
-    if (cues_.empty() && !blackout_) drawEmptyHint();
-    if (overlay_ || followWanted_) drawOverlay();
-    drawPairBadge();
-    drawPairCard();
+    drawOverPicture();
     // OUTSNAP (a test verb, as on the desk): this frame as it leaves.
     if (!snapPath_.empty()) {
       if (SDL_Surface* shot = SDL_RenderReadPixels(renderer_, nullptr)) {
@@ -1368,7 +1378,141 @@ class Mini {
     // (platform/mac_vblank.hpp); its vblank does. A no-op elsewhere.
     deckboy::platform::waitForWindowVblank(window_, 34);
     SDL_RenderPresent(renderer_);
+    ++presents_;
   }
+
+  // What Mini lays over the picture, in order.
+  void drawOverPicture() {
+    if (!blackout_) drawSubtitles();
+    if (cues_.empty() && !blackout_) drawEmptyHint();
+    if (overlay_ || followWanted_) drawOverlay();
+    drawPairBadge();
+    drawPairCard();
+  }
+
+  // Whether drawOverPicture() would draw anything now.
+  bool drawsOverPicture() {
+    if (cardUp_ || !badgeText_.empty() || overlay_ || followWanted_ || cues_.empty()) return true;
+    return !blackout_ && subIndex_ >= 0 && active_ >= 0 && subIndex_ < static_cast<int>(subTracks_.size()) &&
+           subTracks_[static_cast<std::size_t>(subIndex_)].second.entryAtTime(engine_->position()) != nullptr;
+  }
+
+#if DECKBOY_MINI_VIDEO_LAYER
+  // ── The display's own video layer (engine/kms_layers.hpp) ──
+  //
+  // ON A RASPBERRY PI the frame goes to the display's primary layer as the
+  // decoder made it and Mini's drawing to a layer above, the way Kodi plays:
+  // the Pi 3's GPU took about three refreshes to draw a 1080p frame, so Mini
+  // showed 20 fps of a 24 fps film; on the layers, 24.0 at ~21% CPU, and
+  // 720p59.94 at 59.6 (TV Pi, 12-17). Only while the frame is drawn plain
+  // (engine scanoutPlacement); a transition, a fade, blackout or anything not
+  // from the decoder's own buffer is drawn as before, the layers handed back.
+  // DECKBOY_VIDEO_LAYER=0 keeps them off.
+  deckboy::engine::KmsLayers layers_;
+  bool layersTried_ = false;
+  bool layerUiOn_ = false;
+  Uint64 layerUiDrawnAt_ = 0;
+  std::uint64_t layerFrameIndex_ = static_cast<std::uint64_t>(-1);
+
+  bool leaveVideoLayer() {
+    if (layers_.shown()) layers_.hide();   // SDL's own picture back first
+    layerUiOn_ = false;
+    layerFrameIndex_ = static_cast<std::uint64_t>(-1);
+    engine_->setScanoutDrmFrames(false);
+    return false;
+  }
+
+  bool drawOnVideoLayer() {
+    if (!zeroCopyRequested() || blackout_ || active_ < 0) return leaveVideoLayer();
+    if (!layersTried_) {
+      // SDL lights the screen at its first present; the layers are found on it.
+      if (presents_ < 2) return false;
+      layersTried_ = true;
+      const char* env = std::getenv("DECKBOY_VIDEO_LAYER");
+      std::string why = "DECKBOY_VIDEO_LAYER=0";
+      const bool ok = !(env && env[0] == '0') && layers_.open(window_, renderer_, why);
+      std::fprintf(stderr, "video layer: %s (%s)\n", ok ? "on" : "off", why.c_str());
+    }
+    if (!layers_.isOpen()) return false;
+    int w = 0, h = 0;
+    SDL_GetRenderOutputSize(renderer_, &w, &h);
+    SDL_Rect src {}, dst {};
+    const DecodedFrame* f = engine_->currentFrame();
+    if (!f || !engine_->scanoutPlacement(SDL_Rect {0, 0, w, h}, src, dst)) return leaveVideoLayer();
+    engine_->setScanoutDrmFrames(true);
+    const bool newFrame = f->index != layerFrameIndex_ || !layers_.shown();
+    // Mini's drawing: redrawn at most ten times a second while there is any.
+    const bool over = drawsOverPicture();
+    const Uint64 now = SDL_GetTicks();
+    bool drawnOver = false;
+    if (over && (!layerUiOn_ || now - layerUiDrawnAt_ >= 100)) {
+      layers_.beginUi();
+      drawOverPicture();
+      layers_.endUi();
+      layerUiDrawnAt_ = now;
+      drawnOver = true;
+    }
+    if (!newFrame && !drawnOver && over == layerUiOn_) {
+      snapVideoLayer();
+      SDL_Delay(2);   // nothing new: no commit, so nothing paces this loop
+      return true;
+    }
+    deckboy::engine::KmsLayers::Colour colour;
+    const SDL_Colorspace cs = frameColorspace(*f);
+    colour.matrix = SDL_ISCOLORSPACE_MATRIX_BT601(cs) ? 601 : SDL_ISCOLORSPACE_MATRIX_BT2020_NCL(cs) ? 2020 : 709;
+    colour.fullRange = SDL_ISCOLORSPACE_FULL_RANGE(cs);
+    const auto started = std::chrono::steady_clock::now();
+    const bool shown = layers_.present(newFrame ? static_cast<const AVDRMFrameDescriptor*>(f->gpuTexture) : nullptr,
+                                       f->gpuFrameRef, f->width, f->height, src, dst, colour, over);
+    if (!shown) {
+      // The display refused: said once by the layers; drawn as before from now on.
+      layers_.close();
+      engine_->setScanoutDrmFrames(false);
+      return false;
+    }
+    deckboy::libav::StageTimings& timing = deckboy::libav::stageTimings();
+    timing.drawNs += static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+      std::chrono::steady_clock::now() - started).count());
+    timing.draws += 1;
+    layerUiOn_ = over;
+    if (newFrame) {
+      if (lastShownIndex_ != static_cast<std::uint64_t>(-1) && f->index > lastShownIndex_ &&
+          f->index - lastShownIndex_ <= 12) {
+        framesSkipped_ += f->index - lastShownIndex_ - 1;
+      }
+      if (f->index != lastShownIndex_) ++framesShown_;
+      lastShownIndex_ = f->index;
+      layerFrameIndex_ = f->index;
+    }
+    snapVideoLayer();
+    return true;
+  }
+
+  // OUTSNAP while the layers are up: the same picture composed off screen,
+  // through the renderer, so a check sees what the screen shows.
+  void snapVideoLayer() {
+    if (snapPath_.empty()) return;
+    int w = 0, h = 0;
+    SDL_GetRenderOutputSize(renderer_, &w, &h);
+    SDL_Texture* target = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, w, h);
+    if (target) {
+      engine_->setScanoutDrmFrames(false);   // imports the frame on display
+      SDL_SetRenderTarget(renderer_, target);
+      SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255);
+      SDL_RenderClear(renderer_);
+      engine_->render(SDL_Rect {0, 0, w, h});
+      drawOverPicture();
+      if (SDL_Surface* shot = SDL_RenderReadPixels(renderer_, nullptr)) {
+        SDL_SaveBMP(shot, snapPath_.c_str());
+        SDL_DestroySurface(shot);
+      }
+      SDL_SetRenderTarget(renderer_, nullptr);
+      SDL_DestroyTexture(target);
+      engine_->setScanoutDrmFrames(true);
+    }
+    snapPath_.clear();
+  }
+#endif
 
   void pumpEvents() {
     SDL_Event e;
@@ -4012,6 +4156,7 @@ class Mini {
   // clip had that never reached it (a gap in the display-order index). mpv's
   // frame-drop-count is the number to compare with on weak hardware.
   std::uint64_t framesShown_ = 0;
+  std::uint64_t presents_ = 0;   // SDL presents made (the video layer waits for the screen to be lit)
   std::uint64_t framesSkipped_ = 0;
   std::uint64_t lastShownIndex_ = static_cast<std::uint64_t>(-1);
   double speed_ = 1.0;               // for every cue, the way mpv's carries over

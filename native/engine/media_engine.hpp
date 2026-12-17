@@ -632,6 +632,17 @@ class MediaEngine {
   // lock that a Direct3D 12 output's present also takes: 50-70 missed frames
   // a minute at 1080p60. Off unless asked for.
   void setDrawsOwnTexture(bool draws) { drawsOwnTexture_ = draws; }
+  // THE DISPLAY'S OWN VIDEO LAYER (Mini on a Raspberry Pi, engine/kms_layers.hpp).
+  // While on, a decoder's DRM-PRIME frame is NOT imported into the renderer:
+  // the caller hands currentFrame() to the display instead. Turning it off
+  // imports the frame on display, so render() has it at once.
+  void setScanoutDrmFrames(bool on);
+  // The frame on display can go straight to the display's video layer: a
+  // DRM-PRIME frame drawn whole -- no transition, no fade, no flip, turn,
+  // moving geometry or layer style -- and where: `src` the part of the frame
+  // (its crop), `dst` where in `target` it lands (scale mode, scale, offset),
+  // by drawTextureFitted's own arithmetic.
+  bool scanoutPlacement(SDL_Rect target, SDL_Rect& src, SDL_Rect& dst);
   // Draw one picture as a grid of character cells. Public because text mode
   // is no longer a property of the video synth: it is a look that can be put
   // on ANY picture -- a clip, a capture card, a camera -- through the effect
@@ -2307,6 +2318,7 @@ class MediaEngine {
   std::uint64_t lastUploadedFrameIndex_ = static_cast<std::uint64_t>(-1); // skip redundant re-uploads in update()
   bool hiddenUploadTarget_ = false;   // see setHiddenUploadTarget
   bool drawsOwnTexture_ = false;      // see setDrawsOwnTexture
+  bool scanoutDrmFrames_ = false;     // see setScanoutDrmFrames
   // A Draw cue's last built state: which cue, revision, frame, strokes,
   // points, raster. The same again means the same pixels, so nothing is
   // rebuilt or uploaded.
