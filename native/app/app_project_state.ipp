@@ -11,8 +11,9 @@
 //   Save/load:
 //     saveProject()            — serialize project to .deckboy file
 //     loadProject()            — deserialize project from .deckboy file
-//     flushDirtyProject()      — the periodic auto-save: writes 300ms after
-//                                the project is marked dirty, via persistProject()
+//     flushDirtyProject()      — the periodic auto-save: 300ms after the
+//                                project is marked dirty, a copy written on its
+//                                own thread (startBackgroundSave)
 //     markProjectDirty()       — flag unsaved changes
 //
 //   Import/export:
@@ -1596,6 +1597,8 @@
   }
 
   bool saveProjectNow(bool withToast = true, bool patient = true) {
+    // An autosave still writing lands first, so this save is the last word.
+    collectBackgroundSave(true);
     if (!pendingProjectRecoveryFile_.empty()) {
       triggerToast("choose RECOVER or KEEP SAVED before saving", ToastKind::Warning, kToastReadableMs);
       return false;
@@ -2406,6 +2409,7 @@
   }
 
   void prepareProjectOpen(const fs::path& file) {
+    collectBackgroundSave(true);   // the show being left finishes its own autosave
     clearProjectRecovery();
     projectDirty_ = false;
     projectSaveFailed_ = false;
@@ -2805,7 +2809,63 @@
     engineCueSyncPending_ = true;
   }
 
+  // THE AUTOSAVE WRITES BESIDE THE DESK, NOT IN IT (12-17).
+  //
+  // Writing a show out is a second for 5000 cues (6.7 MB: turning every
+  // field into text, not the disk), and it ran in the update step 300 ms
+  // after every change -- choosing a cue is one -- so a big show held the desk
+  // that long after each click, measured: 700-800 ms per SELECT. Now the show
+  // is COPIED (tens of milliseconds at that size) and a thread writes the
+  // copy. One at a time; an edit made while it writes keeps the show dirty,
+  // so the next autosave carries it. A save the operator asks for, opening
+  // another show, and quitting wait for it first (saveProjectNow,
+  // prepareProjectOpen), and a failure is reported exactly as before.
+  void startBackgroundSave() {
+    captureLiveAudioPluginState();
+    normalizeProject(project_);
+    if (currentProjectFile_.empty()) {
+      currentProjectFile_ = defaultProjectFile();
+    }
+    auto job = std::make_unique<BackgroundSave>();
+    job->show = project_;
+    job->file = currentProjectFile_;
+    job->serial = projectEditSerial_;
+    job->patient = !showIsLive();
+    BackgroundSave* raw = job.get();
+    job->worker = std::thread([raw]() {
+      raw->ok = saveProject(raw->file, raw->show, raw->patient);
+      raw->done.store(true, std::memory_order_release);
+    });
+    backgroundSave_ = std::move(job);
+  }
+
+  // wait: block until it lands (a save, an open, a quit, the smoke run);
+  // otherwise only pick up one already finished.
+  void collectBackgroundSave(bool wait) {
+    if (!backgroundSave_) return;
+    if (!wait && !backgroundSave_->done.load(std::memory_order_acquire)) return;
+    if (backgroundSave_->worker.joinable()) backgroundSave_->worker.join();
+    std::unique_ptr<BackgroundSave> job = std::move(backgroundSave_);
+    // A show opened since is not this one: its state is its own.
+    if (job->file != currentProjectFile_) return;
+    if (job->ok) {
+      rememberLastOpenedProjectFile(job->file);
+      projectSaveFailed_ = false;
+      projectSaveRetryAt_ = {};
+      if (projectEditSerial_ == job->serial) projectDirty_ = false;   // nothing edited while it wrote
+    } else {
+      markProjectDirty();
+      projectSaveRetryAt_ = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+      if (!projectSaveFailed_) {
+        triggerToast("save failed - retrying", ToastKind::Warning, kToastReadableMs);
+      }
+      projectSaveFailed_ = true;
+    }
+  }
+
   void flushDirtyProject() {
+    collectBackgroundSave(false);
+    if (backgroundSave_) return;   // one at a time: the next carries any edit made meanwhile
     if (!projectDirty_ || !pendingProjectRecoveryFile_.empty()) {
       return;
     }
@@ -2831,7 +2891,7 @@
     if (now < projectSaveRetryAt_) return;
     auto age = now - projectDirtyAt_;
     if (age >= std::chrono::milliseconds(300)) {
-      persistProject();
+      startBackgroundSave();
     }
   }
 
@@ -3946,8 +4006,12 @@
       if (type == "sutekh") {
         key << '|' << serializeSutekh(cue.sutekh);
       } else if (type == "swirl") {
-        key << '|' << cue.swirl.speed << '|' << cue.swirl.twist << '|'
-            << cue.swirl.cells << '|' << cue.swirl.hue;
+        // Every control that changes the picture, the mode first: a
+        // thumbnail keyed on fewer kept a Strata swirl's picture as Swirl's.
+        const SwirlSettings& sw = cue.swirl;
+        key << '|' << sw.mode << '|' << sw.speed << '|' << sw.twist << '|' << sw.cells << '|' << sw.hue << '|'
+            << sw.zoom << '|' << sw.flow << '|' << sw.centreX << '|' << sw.centreY << '|' << sw.bands << '|'
+            << sw.palette;
       } else if (type == "moire-field") {
         const MoireSettings& m = cue.moire;
         key << '|' << m.shape << '|' << m.palette << '|' << m.density << '|' << m.speed << '|'

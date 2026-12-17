@@ -551,7 +551,8 @@
       if (expect(held.ready(), "hold target through all retries")) {
         app->projectDirtyAt_ -= std::chrono::seconds(1);
         app->flushDirtyProject();
-        expect(app->projectDirty_ && app->projectSaveFailed_ &&
+        app->collectBackgroundSave(true);
+                expect(app->projectDirty_ && app->projectSaveFailed_ &&
                app->toast_.kind == ToastKind::Warning && app->toast_.message == "save failed - retrying",
                "failed autosave stays dirty and raises a warning");
         expect(loadProject(saving).title == "Pending edit", "complete recovery copy survives failure");
@@ -559,7 +560,8 @@
         const auto sidecarTime = fs::last_write_time(saving);
         const auto toasts = app->toastsRaised_;
         app->flushDirtyProject();
-        expect(app->projectSaveRetryAt_ == retryAt && fs::last_write_time(saving) == sidecarTime &&
+        app->collectBackgroundSave(true);
+                expect(app->projectSaveRetryAt_ == retryAt && fs::last_write_time(saving) == sidecarTime &&
                app->toastsRaised_ == toasts, "retry delay avoids writes and repeated warnings every frame");
         app->confirmQuit_ = true;
         expect(!app->saveProjectBeforeQuit() && app->projectDirty_ && !app->confirmQuit_ &&
@@ -570,13 +572,37 @@
     expect(bytes(file) == beforeFailure, "failed replacement preserves saved show byte for byte");
     app->projectSaveRetryAt_ = std::chrono::steady_clock::now() - std::chrono::seconds(1);
     app->flushDirtyProject();
-    expect(!app->projectDirty_ && !app->projectSaveFailed_ &&
+    app->collectBackgroundSave(true);
+        expect(!app->projectDirty_ && !app->projectSaveFailed_ &&
            loadProject(file).title == "Pending edit", "autosave retries successfully after release");
+
+    // The autosave writes beside the desk (12-17): it lands, and an edit made
+    // while it writes keeps the show dirty for the next one.
+    app->project_.title = "Beside the desk";
+    app->markProjectDirty();
+    app->projectDirtyAt_ -= std::chrono::seconds(1);
+    app->flushDirtyProject();
+    const bool started = app->backgroundSave_ != nullptr;
+    app->project_.title = "Edited while writing";
+    app->markProjectDirty();
+    app->collectBackgroundSave(true);
+    expect(started && app->projectDirty_ && loadProject(file).title == "Beside the desk",
+           "an autosave writes on its own thread; an edit made meanwhile stays dirty");
+    app->projectDirtyAt_ -= std::chrono::seconds(1);
+    app->flushDirtyProject();
+    app->collectBackgroundSave(true);
+    expect(!app->projectDirty_ && loadProject(file).title == "Edited while writing", "the next autosave carries it");
+    app->project_.title = "Pending edit";
+    app->markProjectDirty();
+    app->projectDirtyAt_ -= std::chrono::seconds(1);
+    app->flushDirtyProject();
+    app->collectBackgroundSave(true);
 
     app->project_.title = "Quit edit";
     app->markProjectDirty();
     app->flushDirtyProject();
-    expect(app->projectDirty_ && loadProject(file).title == "Pending edit", "autosave delay is still pending");
+    app->collectBackgroundSave(true);
+        expect(app->projectDirty_ && loadProject(file).title == "Pending edit", "autosave delay is still pending");
     gShouldQuit.store(true);
     app->run();  // enters the actual quit gate before any rendering/update
     gShouldQuit.store(false);
@@ -621,7 +647,8 @@
     app->markProjectDirty();
     app->projectDirtyAt_ -= std::chrono::seconds(1);
     app->flushDirtyProject();
-    expect(!app->saveProjectNow(false) && bytes(saving) == recoveryBytes &&
+    app->collectBackgroundSave(true);
+        expect(!app->saveProjectNow(false) && bytes(saving) == recoveryBytes &&
            loadProject(file).title == "Quit edit", "pending recovery blocks automatic and explicit saves");
     app->showDependencyPrompt("Unrelated", "Suggestion", "", "CONTINUE");
     expect(app->depPrompt_.ctaLabel == "RECOVER", "another prompt cannot replace recovery callbacks");
@@ -711,12 +738,14 @@
     app->projectDirtyAt_ -= std::chrono::seconds(1);
     app->project_.loadedCleanly = false;
     app->flushDirtyProject();
-    expect(app->saveProjectBeforeQuit() && loadProject(file).title == "Recovered show",
+    app->collectBackgroundSave(true);
+        expect(app->saveProjectBeforeQuit() && loadProject(file).title == "Recovered show",
            "automatic save and quit preserve an incompletely loaded show");
     app->project_.loadedCleanly = true;
     app->soakMode_ = true;
     app->flushDirtyProject();
-    expect(app->saveProjectBeforeQuit() && loadProject(file).title == "Recovered show", "soak mode still suppresses writes");
+    app->collectBackgroundSave(true);
+        expect(app->saveProjectBeforeQuit() && loadProject(file).title == "Recovered show", "soak mode still suppresses writes");
     app->shutdown();
     std::cout << "autosave-check: " << (failures ? "FAILED" : "passed") << " (" << failures << " failures)\n";
     return failures ? 1 : 0;

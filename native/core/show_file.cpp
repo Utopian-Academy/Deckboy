@@ -10,6 +10,7 @@
 #include "core/sha256.hpp"
 #include <chrono>
 #include <functional>
+#include <mutex>
 #include <set>
 #include <thread>
 #include <fstream>

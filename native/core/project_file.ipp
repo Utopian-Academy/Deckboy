@@ -1440,6 +1440,13 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
 }
 
 bool saveProject(const fs::path& projectFile, const Project& project, bool patient = true) {
+  // ONE SAVE AT A TIME. The desk's autosave runs on its own thread (12-17: a
+  // 5000-cue show took a second to write, and held the desk that long after
+  // every click), so a save the operator asks for can arrive while it is
+  // still writing. They share the temp and recovery files beside the show,
+  // and the list of shows already backed up below: the second waits.
+  static std::mutex saving;
+  std::lock_guard<std::mutex> oneAtATime(saving);
   fs::path resolved = projectFile.empty() ? Paths::defaultProjectFile() : projectFile;
   if (resolved.has_parent_path()) {
     std::error_code ec;
@@ -1463,8 +1470,8 @@ bool saveProject(const fs::path& projectFile, const Project& project, bool patie
   // across volumes is a copy, which reopens the same window.
   // Stage separately so a later short write cannot truncate a complete
   // recovery copy left by an earlier failed replacement.
-  const fs::path saving = projectSavingFile(resolved);
-  fs::path temp = saving;
+  const fs::path savingFile = projectSavingFile(resolved);
+  fs::path temp = savingFile;
   temp += ".tmp";
   std::ofstream output(temp, std::ios::binary | std::ios::trunc);
   if (!output) {
@@ -1496,11 +1503,8 @@ bool saveProject(const fs::path& projectFile, const Project& project, bool patie
   // show as it was when Deckboy opened it rather than as it was a second ago --
   // which is the version worth having, because a mistake is usually noticed
   // after several autosaves, not before the next one.
-  // Not guarded, because every path into saveProject is the main thread:
-  // saveProjectNow and persistProject are called from the update loop, and the
-  // one that arrives from a file dialog is marshalled into sdlDialogActions_
-  // and run at a safe point rather than on whatever thread SDL used. If a save
-  // is ever moved onto a worker, this needs a lock.
+  // Guarded by the one-at-a-time lock at the top: the autosave runs on a
+  // worker since 12-17.
   static std::set<std::string> backedUp;
   const std::string key = resolved.string();
   if (backedUp.find(key) == backedUp.end()) {
@@ -1516,11 +1520,11 @@ bool saveProject(const fs::path& projectFile, const Project& project, bool patie
     }
   }
 
-  if (!renameProjectWithRetry(temp, saving, patient)) {
+  if (!renameProjectWithRetry(temp, savingFile, patient)) {
     return false;
   }
   // A complete .saving survives failure for recovery at the next open.
-  return renameProjectWithRetry(saving, resolved, patient);
+  return renameProjectWithRetry(savingFile, resolved, patient);
 }
 
 // onProgress (optional) receives 0..1 as the file is consumed, so a caller can

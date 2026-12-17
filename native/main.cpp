@@ -11264,6 +11264,21 @@ class App {
   std::chrono::steady_clock::time_point projectDirtyAt_;
   bool projectSaveFailed_ = false;
   std::chrono::steady_clock::time_point projectSaveRetryAt_;
+  // The autosave in flight beside the desk (see flushDirtyProject): a copy of
+  // the show, written by its own thread. Joined on destruction at the latest.
+  struct BackgroundSave {
+    Project show;
+    fs::path file;
+    std::uint64_t serial = 0;
+    bool patient = true;
+    bool ok = false;
+    std::atomic<bool> done {false};
+    std::thread worker;
+    ~BackgroundSave() {
+      if (worker.joinable()) worker.join();
+    }
+  };
+  std::unique_ptr<BackgroundSave> backgroundSave_;
   fs::path pendingProjectRecoveryFile_;
   bool projectRecoveryPromptShown_ = false;
   bool engineCueSyncPending_ = false;  // refresh engine cue snapshots next tick (set by markProjectDirty)
