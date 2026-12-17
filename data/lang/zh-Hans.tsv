@@ -6439,3 +6439,5 @@ Which machine it stands at, 1962 to 2026. Between two, the picture is part of ea
 0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: 更改机器所需的时长，约 0.1 秒至 9 秒，每秒最多三台机器
 LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [值]
 Shift+I phone control on / off   I pair a phone	Shift+I 手机控制开 / 关   I 配对手机
+0 swirl, 1 strata, 2 folded	0 漩涡，1 层叠，2 折叠
+Swirl, Strata (nested bands flown through) or Folded (creased like paper)	漩涡、层叠（穿越层层嵌套的频带）或折叠（像纸一样折出折痕）

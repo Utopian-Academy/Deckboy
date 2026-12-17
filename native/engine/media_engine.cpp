@@ -14071,42 +14071,10 @@ double swirlField(double px, double py, double cw, double ch, double t, double t
 }
 }  // namespace
 
-void buildSwirl(DecodedFrame& frame, double seconds, const SwirlSettings& settings) {
-  const int W = frame.width, H = frame.height;
-  if (W <= 0 || H <= 0) return;
-  frame.format = FramePixelFormat::RGBA32;
-  frame.pixels.resize(static_cast<std::size_t>(W) * static_cast<std::size_t>(H) * 4u);
-  // A fixed field grid keeps both the look and the work independent of the
-  // output raster, including widths that are not multiples of the cell count.
-  const int cw = std::min(W, std::clamp(settings.cells, 64, 960));
-  const int ch = std::clamp((H * cw + W / 2) / W, 1, H);
-  // A little slower than real time, and well into the motion from the start.
-  // Negative speed runs the field backwards from the same starting point.
-  const double t = seconds * 0.9 * std::clamp(settings.speed, -3.0, 3.0) + 40.0;
-  const double twist = std::clamp(settings.twist, 0.0, 4.0);
-  const double zoom = std::clamp(settings.zoom, 0.25, 4.0);
-  const double flow = std::clamp(settings.flow, 0.0, 3.0);
-  const double centreX = std::clamp(settings.centreX, 0.0, 1.0);
-  const double centreY = std::clamp(settings.centreY, 0.0, 1.0);
-  const int bands = std::clamp(settings.bands, 2, 8);
-  // One field value per cell, plus a column and a row more for the outline.
-  std::vector<double> field(static_cast<std::size_t>((cw + 1) * (ch + 1)));
-  // TELL parallelRows THE REAL WORK. It runs on one thread below 120,000
-  // units, and a cell is ~23 trig calls, not one: at the example show's 320
-  // cells the bare grid (58k) fell under that line, and a Swirl on a 4K screen
-  // played at 36 fps where 480 cells (130k, threaded) played at 60.
-  deckboy::effects::detail::parallelRows(ch + 1, (cw + 1) * 16, [&](int r0, int r1) {
-    for (int y = r0; y < r1; ++y) {
-      for (int x = 0; x <= cw; ++x) {
-        // The shader's y runs up the screen; ours runs down.
-        field[static_cast<std::size_t>(y * (cw + 1) + x)] =
-          swirlField(x + 0.5, (ch - 1 - y) + 0.5, cw, ch, t, twist, zoom, flow, centreX, centreY);
-      }
-    }
-  });
-  auto band = [bands](double v) {
-    return std::clamp(static_cast<int>(std::floor((v * 0.5 + 0.5) * bands)), 0, bands - 1);
-  };
+namespace {
+// The band colours, then the crest at [bands] and the outline at [bands + 1],
+// turned by the hue control. Shared by every Swirl mode.
+std::array<std::array<std::uint8_t, 3>, 10> swirlPalette(const SwirlSettings& settings, int bands) {
   // Four stops dark to light, then the crest and the outline. Classic is the
   // original green, and the bands are spread evenly along the four stops, so
   // four bands of Classic are exactly the original four greens.
@@ -14150,6 +14118,148 @@ void buildSwirl(DecodedFrame& frame, double seconds, const SwirlSettings& settin
         colour[c] = static_cast<std::uint8_t>(std::lround(sectors[static_cast<int>(h)][c] * 255));
     }
   }
+  return palette;
+}
+
+// STRATA AND FOLDED (James 12-17, after his "favorite creation" reel): a
+// tunnel of nested bands flown through. The level is LOG-RADIUS, so the rings
+// come at a steady rate however deep they are, minus time, so they stream
+// outward as if flying in. Strata's rings are wobbled by slow angular waves;
+// Folded's are creased into star-like polygons, each facet lit or shaded as
+// folded paper. Twist spirals the rings, flow is how much they bend, zoom
+// their size, speed the flight; colour, bands, palette and pixels as Swirl.
+double swirlTunnelLevel(double px, double py, double cw, double ch, double t, const SwirlSettings& st,
+                        bool folded, bool& lit, double& radius) {
+  const double s = std::min(cw, ch);
+  const double zoom = std::clamp(st.zoom, 0.25, 4.0);
+  const double flow = std::clamp(st.flow, 0.0, 3.0);
+  double ux = (px - std::clamp(st.centreX, 0.0, 1.0) * cw) / s * 2.0 / zoom;
+  double uy = (py - (1.0 - std::clamp(st.centreY, 0.0, 1.0)) * ch) / s * 2.0 / zoom;
+  ux += 0.05 * flow * std::sin(uy * 3.1 + t * 0.7);
+  uy += 0.05 * flow * std::cos(ux * 2.7 - t * 0.6);
+  const double r = std::sqrt(ux * ux + uy * uy) + 1e-6;
+  double lr = std::log(r);
+  const double a = std::atan2(uy, ux) + std::clamp(st.twist, 0.0, 4.0) * 0.35 * lr + t * 0.05;
+  const double bend = 0.4 + 0.6 * flow;
+  if (!folded) {
+    // Five layers of wobble, the finer ones smaller: ragged, as cut by hand.
+    lr += bend * (0.16 * std::sin(4.0 * a + 0.7 * t + 1.9 * lr) + 0.09 * std::sin(7.0 * a - 0.9 * t + 3.1 * lr) +
+                  0.05 * std::sin(11.0 * a + 0.5 * t + 4.3 * lr) + 0.03 * std::sin(17.0 * a - 1.3 * t + 6.1 * lr) +
+                  0.018 * std::sin(29.0 * a + 0.9 * t - 7.7 * lr));
+    lit = true;
+  } else {
+    const double creases = 6.0;
+    const double f = a * creases / 6.283185307179586;
+    const double fr = f - std::floor(f);
+    lr += bend * 0.55 * (std::fabs(fr - 0.5) - 0.25);
+    lit = fr < 0.5;
+  }
+  radius = r;
+  return lr * 6.5 - t * 1.1;   // about 6.5 rings an e-fold: dense strata, flowing at a steady rate
+}
+
+void buildSwirlTunnel(DecodedFrame& frame, double t, const SwirlSettings& settings, bool folded) {
+  const int W = frame.width, H = frame.height;
+  const int cw = std::min(W, std::clamp(settings.cells, 64, 960));
+  const int ch = std::clamp((H * cw + W / 2) / W, 1, H);
+  const int bands = std::clamp(settings.bands, 2, 8);
+  const auto palette = swirlPalette(settings, bands);
+  // A ring number per cell (and a column and a row more, for the ink), the
+  // facet, and the light: the depth darkening and the soft diagonal shafts.
+  std::vector<long long> ring(static_cast<std::size_t>((cw + 1) * (ch + 1)));
+  std::vector<float> light(static_cast<std::size_t>(cw * ch));
+  deckboy::effects::detail::parallelRows(ch + 1, (cw + 1) * 12, [&](int r0, int r1) {
+    for (int y = r0; y < r1; ++y) {
+      for (int x = 0; x <= cw; ++x) {
+        bool lit = true;
+        double radius = 1.0;
+        const double level = swirlTunnelLevel(x + 0.5, (ch - 1 - y) + 0.5, cw, ch, t, settings, folded, lit, radius);
+        ring[static_cast<std::size_t>(y * (cw + 1) + x)] = static_cast<long long>(std::floor(level));
+        if (x < cw && y < ch) {
+          const double shaft = std::sin((static_cast<double>(x) / cw * 1.3 + static_cast<double>(y) / ch) * 6.0 + t * 0.35);
+          const double depth = std::clamp(0.30 + radius * 0.9, 0.30, 1.0);
+          light[static_cast<std::size_t>(y * cw + x)] = static_cast<float>(
+            depth * (lit ? 1.0 : 0.78) * (0.95 + 0.12 * std::max(0.0, shaft) * std::max(0.0, shaft)));
+        }
+      }
+    }
+  });
+  deckboy::effects::detail::parallelRows(ch, W * std::max(1, H / ch), [&](int r0, int r1) {
+    for (int cy = r0; cy < r1; ++cy) {
+      for (int cx = 0; cx < cw; ++cx) {
+        const long long id = ring[static_cast<std::size_t>(cy * (cw + 1) + cx)];
+        const bool edge = ring[static_cast<std::size_t>(cy * (cw + 1) + cx + 1)] != id ||
+                          ring[static_cast<std::size_t>((cy + 1) * (cw + 1) + cx)] != id;
+        std::array<std::uint8_t, 3> c;
+        if (edge) {
+          c = palette[static_cast<std::size_t>(bands + 1)];
+        } else {
+          const auto& base = palette[static_cast<std::size_t>(((id % bands) + bands) % bands)];
+          // Each ring its own shade, steady as it flows (from its number):
+          // strata, not the same few colours repeated.
+          std::uint32_t h = static_cast<std::uint32_t>(id * 2654435761LL);
+          h ^= h >> 15; h *= 2246822519u; h ^= h >> 13;
+          const float shade = 0.84f + 0.32f * static_cast<float>(h & 1023u) / 1023.0f;
+          const float k = light[static_cast<std::size_t>(cy * cw + cx)] * shade;
+          for (int i = 0; i < 3; ++i) c[i] = static_cast<std::uint8_t>(std::min(255.0f, base[i] * k));
+        }
+        for (int py = cy * H / ch; py < (cy + 1) * H / ch; ++py) {
+          std::uint8_t* row = frame.pixels.data() + (static_cast<std::size_t>(py) * W) * 4u;
+          for (int px = cx * W / cw; px < (cx + 1) * W / cw; ++px) {
+            std::uint8_t* p = row + static_cast<std::size_t>(px) * 4u;
+            p[0] = c[0];
+            p[1] = c[1];
+            p[2] = c[2];
+            p[3] = 255;
+          }
+        }
+      }
+    }
+  });
+}
+}  // namespace
+
+void buildSwirl(DecodedFrame& frame, double seconds, const SwirlSettings& settings) {
+  const int W = frame.width, H = frame.height;
+  if (W <= 0 || H <= 0) return;
+  frame.format = FramePixelFormat::RGBA32;
+  frame.pixels.resize(static_cast<std::size_t>(W) * static_cast<std::size_t>(H) * 4u);
+  // A fixed field grid keeps both the look and the work independent of the
+  // output raster, including widths that are not multiples of the cell count.
+  const int cw = std::min(W, std::clamp(settings.cells, 64, 960));
+  const int ch = std::clamp((H * cw + W / 2) / W, 1, H);
+  // A little slower than real time, and well into the motion from the start.
+  // Negative speed runs the field backwards from the same starting point.
+  const double t = seconds * 0.9 * std::clamp(settings.speed, -3.0, 3.0) + 40.0;
+  if (settings.mode == 1 || settings.mode == 2) {
+    buildSwirlTunnel(frame, t, settings, settings.mode == 2);
+    return;
+  }
+  const double twist = std::clamp(settings.twist, 0.0, 4.0);
+  const double zoom = std::clamp(settings.zoom, 0.25, 4.0);
+  const double flow = std::clamp(settings.flow, 0.0, 3.0);
+  const double centreX = std::clamp(settings.centreX, 0.0, 1.0);
+  const double centreY = std::clamp(settings.centreY, 0.0, 1.0);
+  const int bands = std::clamp(settings.bands, 2, 8);
+  // One field value per cell, plus a column and a row more for the outline.
+  std::vector<double> field(static_cast<std::size_t>((cw + 1) * (ch + 1)));
+  // TELL parallelRows THE REAL WORK. It runs on one thread below 120,000
+  // units, and a cell is ~23 trig calls, not one: at the example show's 320
+  // cells the bare grid (58k) fell under that line, and a Swirl on a 4K screen
+  // played at 36 fps where 480 cells (130k, threaded) played at 60.
+  deckboy::effects::detail::parallelRows(ch + 1, (cw + 1) * 16, [&](int r0, int r1) {
+    for (int y = r0; y < r1; ++y) {
+      for (int x = 0; x <= cw; ++x) {
+        // The shader's y runs up the screen; ours runs down.
+        field[static_cast<std::size_t>(y * (cw + 1) + x)] =
+          swirlField(x + 0.5, (ch - 1 - y) + 0.5, cw, ch, t, twist, zoom, flow, centreX, centreY);
+      }
+    }
+  });
+  auto band = [bands](double v) {
+    return std::clamp(static_cast<int>(std::floor((v * 0.5 + 0.5) * bands)), 0, bands - 1);
+  };
+  const auto palette = swirlPalette(settings, bands);
   // Each row of cells fills H / ch whole output rows.
   deckboy::effects::detail::parallelRows(ch, W * std::max(1, H / ch), [&](int r0, int r1) {
     for (int cy = r0; cy < r1; ++cy) {

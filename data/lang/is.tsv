@@ -6433,3 +6433,5 @@ Which machine it stands at, 1962 to 2026. Between two, the picture is part of ea
 0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: hve langan tíma vélaskipti taka, um 0,1 s til 9 s, mest þrjár vélar á sekúndu
 LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [gildi]
 Shift+I phone control on / off   I pair a phone	Shift+I símastýring á / af   I para síma
+0 swirl, 1 strata, 2 folded	0 hvirfill, 1 lög, 2 brotið
+Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Hvirfill, Lög (hreiðruð bönd sem flogið er í gegnum) eða Brotið (krumpað eins og pappír)

@@ -6391,3 +6391,5 @@ Which machine it stands at, 1962 to 2026. Between two, the picture is part of ea
 0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: wie lange ein Maschinenwechsel dauert, etwa 0,1 s bis 9 s, höchstens drei Maschinen pro Sekunde
 LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [Wert]
 Shift+I phone control on / off   I pair a phone	Shift+I Telefonsteuerung ein / aus   I Telefon koppeln
+0 swirl, 1 strata, 2 folded	0 Wirbel, 1 Schichten, 2 gefaltet
+Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Wirbel, Schichten (verschachtelte Bänder im Durchflug) oder Gefaltet (geknickt wie Papier)

@@ -6444,3 +6444,5 @@ Which machine it stands at, 1962 to 2026. Between two, the picture is part of ea
 0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: тривалість зміни машини, приблизно від 0,1 с до 9 с, не більше трьох машин на секунду
 LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [значення]
 Shift+I phone control on / off   I pair a phone	Shift+I керування з телефона увімк. / вимк.   I з'єднати телефон
+0 swirl, 1 strata, 2 folded	0 вихор, 1 шари, 2 складки
+Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Вихор, Шари (політ крізь вкладені смуги) або Складки (згини, як на папері)

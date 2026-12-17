@@ -690,8 +690,18 @@ struct SwirlSettings {
   double centreY = 0.5;   // and 0-1 down
   int bands = 4;          // 2-8 colour steps
   int palette = 0;        // 0 classic, 1 fire, 2 ice, 3 neon, 4 mono
+  // 0 the original swirl; 1 STRATA, nested contour bands flown through;
+  // 2 FOLDED, the same tunnel creased like folded paper (James 12-17,
+  // after his "favorite creation" reel). Appended: a show saved before it
+  // reads 0, the original.
+  int mode = 0;
 };
 inline constexpr int kSwirlPaletteCount = 5;
+inline constexpr int kSwirlModeCount = 3;
+inline const char* swirlModeName(int mode) {
+  static const char* kNames[kSwirlModeCount] = {"swirl", "strata", "folded"};
+  return kNames[mode >= 0 && mode < kSwirlModeCount ? mode : 0];
+}
 inline const char* swirlPaletteName(int palette) {
   static const char* kNames[kSwirlPaletteCount] = {"classic", "fire", "ice", "neon", "mono"};
   return kNames[palette >= 0 && palette < kSwirlPaletteCount ? palette : 0];
