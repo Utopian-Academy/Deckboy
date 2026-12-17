@@ -6457,3 +6457,5 @@ Which machine it stands at, 1962 to 2026. Between two, the picture is part of ea
 0 stands still; above 0 it goes from machine to machine by itself, faster as it rises	0 ثابت می‌ماند؛ بالاتر از 0 خودبه‌خود از دستگاهی به دستگاه دیگر می‌رود، و هرچه بالاتر رود تندتر
 0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: مدت تغییر دستگاه، حدود 0.1 s تا 9 s، حداکثر سه دستگاه در ثانیه
 LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [مقدار]
+0 swirl, 1 strata, 2 folded	0 گرداب، 1 لایه‌ها، 2 تاخورده
+Swirl, Strata (nested bands flown through) or Folded (creased like paper)	گرداب، لایه‌ها (باندهای تودرتو که از میانشان پرواز می‌کنید) یا تاخورده (چین‌خورده مثل کاغذ)

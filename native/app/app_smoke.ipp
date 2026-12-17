@@ -1055,6 +1055,32 @@
                                  worstAt + ")");
       }
     }
+    // SWIRL'S MODES (12-17): Strata and Folded each draw a picture of their
+    // own, unlike each other and the original, and keep flowing.
+    {
+      Cue sw;
+      sw.kind = CueKind::Pattern;
+      sw.path = "pattern://swirl";
+      sw.width = 320;
+      sw.height = 180;
+      auto frameFor = [&](int mode, double t) {
+        sw.swirl.mode = mode;
+        auto f = MediaEngine::buildPatternFrame(sw, t, sw.width, sw.height);
+        return f ? f->pixels : std::vector<std::uint8_t>();
+      };
+      auto change = [](const std::vector<std::uint8_t>& a, const std::vector<std::uint8_t>& b) {
+        if (a.empty() || a.size() != b.size()) return -1.0;
+        double sum = 0.0;
+        for (std::size_t i = 0; i < a.size(); i += 4) sum += std::abs(int(a[i]) - int(b[i])) + std::abs(int(a[i + 1]) - int(b[i + 1]));
+        return sum / (a.size() / 4 * 2.0);
+      };
+      const auto classic = frameFor(0, 2.0), strata = frameFor(1, 2.0), folded = frameFor(2, 2.0);
+      expect(change(classic, strata) > 8.0 && change(classic, folded) > 8.0 && change(strata, folded) > 8.0,
+             "swirl: strata and folded each draw their own picture");
+      expect(change(strata, frameFor(1, 2.5)) > 1.0 && change(folded, frameFor(2, 2.5)) > 1.0,
+             "swirl: strata and folded flow over half a second");
+      expect(!strata.empty() && !folded.empty(), "swirl: every mode draws");
+    }
     // SCHEDULED STARTS AND A CLOCK THAT JUMPS (core/schedule_clock.hpp, the
     // 12-17 audit): what fires, as the date and time of day move.
     {
@@ -3015,6 +3041,7 @@
         seq.swirl.twist = 2.2;
         seq.swirl.cells = 192;
         seq.swirl.hue = 0.6;
+        seq.swirl.mode = 2;
         seq.moire.shape = 4;
         seq.moire.palette = 2;
         seq.moire.density = 0.8;
@@ -3175,7 +3202,7 @@
           // Moire fields went in, only two of five checks were bumped, and the
           // other three trimmed nothing but Moire -- passing without testing
           // the show they were named for.
-          constexpr int kAfterTrackerFields = 97;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one), a Colour cue's colour (one), the separator flag (one), the output target (one), a group's mode and a cue's group (two), a cue's start in a timeline group (one), its own row picture (one), the subtitle look (five), the audio channel mode (one), three reserved (vs+239-241), an Illusion field's rotation (one), a picture's wiggle (one), its layer styles (one), a Sutekh Time Tunneller (one), a Tone's sweep and identify (one)
+          constexpr int kAfterTrackerFields = 98;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one), a Colour cue's colour (one), the separator flag (one), the output target (one), a group's mode and a cue's group (two), a cue's start in a timeline group (one), its own row picture (one), the subtitle look (five), the audio channel mode (one), three reserved (vs+239-241), an Illusion field's rotation (one), a picture's wiggle (one), its layer styles (one), a Sutekh Time Tunneller (one), a Tone's sweep and identify (one), a Swirl's mode (one)
           // A show from immediately before the fixture patch (one tail field
           // fewer) keeps its mic channel and has no fixture levels.
           {
@@ -3275,7 +3302,7 @@
                "a portal's controls persist");
         expect(std::fabs(loadedCue.swirl.speed - 0.4) < 1e-6 &&
                std::fabs(loadedCue.swirl.twist - 2.2) < 1e-6 && loadedCue.swirl.cells == 192 &&
-               std::fabs(loadedCue.swirl.hue - 0.6) < 1e-6, "a swirl's controls persist");
+               std::fabs(loadedCue.swirl.hue - 0.6) < 1e-6 && loadedCue.swirl.mode == 2, "a swirl's controls persist");
         expect(loadedCue.moire.shape == 4 && loadedCue.moire.palette == 2 &&
                std::fabs(loadedCue.moire.density - 0.8) < 1e-6 &&
                std::fabs(loadedCue.moire.turn - 0.25) < 1e-6 &&
@@ -3385,7 +3412,7 @@
         // the spine and trimming 3 stopped reaching preWaitSeconds -- the test
         // failed loudly, which is the only reason this comment exists rather
         // than a silent hole in the backward-compatibility check.
-        constexpr int kSpineTailFields = 190;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, the separator flag, the output target, then a group's mode and a cue's group, then a cue's start in a timeline group, then its own row picture, then the subtitle look (five), then the audio channel mode (one), then three reserved and an Illusion field's rotation (four), then a picture's wiggle, then its layer styles, then a Sutekh Time Tunneller, then a Tone's sweep and identify, added the last twenty-five)
+        constexpr int kSpineTailFields = 191;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, the separator flag, the output target, then a group's mode and a cue's group, then a cue's start in a timeline group, then its own row picture, then the subtitle look (five), then the audio channel mode (one), then three reserved and an Illusion field's rotation (four), then a picture's wiggle, then its layer styles, then a Sutekh Time Tunneller, then a Tone's sweep and identify, then a Swirl's mode, added the last twenty-six)
                                               // target id/deck/verb, armed, panel w/h,
                                               // fade secs/to/what/curve/stop,
                                               // fireside view, overlay lower-third

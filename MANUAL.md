@@ -3497,6 +3497,11 @@ inspector says "made by Deckboy" in place of a pattern picker.
   look of Deckboy's own trailer. Set dressing for a holding screen or a backdrop
   behind a lower third, generated live without a video loop. Its inspector
   controls:
+  - **mode** — **swirl** (the original), **strata** (a tunnel of nested,
+    ragged bands, flown through) or **folded** (the same tunnel creased like
+    folded paper, each facet lit or shaded). In strata and folded, speed is
+    how fast you fly in, twist spirals the rings, flow is how much they bend
+    and zoom is their size;
   - **palette** — classic green, fire, ice, neon or mono, and **colour**, one
     turn around the hue wheel (0 or 100% leaves the palette as it is);
   - **bands** — 2 to 8 colour steps, from stark to smooth;
@@ -3509,9 +3514,9 @@ inspector says "made by Deckboy" in place of a pattern picker.
 
   Changes apply while it plays and are saved with the cue; a Swirl made before
   these controls looks exactly as it did. Over the wire: `SWIRL [STATUS]` and
-  `SWIRL SPEED|TWIST|PIXELS|COLOUR|ZOOM|FLOW|CENTREX|CENTREY|BANDS|PALETTE <n>`
-  (`COLOR` and `CENTERX`/`CENTERY` are also accepted; PALETTE is 0 classic,
-  1 fire, 2 ice, 3 neon, 4 mono).
+  `SWIRL MODE|SPEED|TWIST|PIXELS|COLOUR|ZOOM|FLOW|CENTREX|CENTREY|BANDS|PALETTE <n>`
+  (`COLOR` and `CENTERX`/`CENTERY` are also accepted; MODE is 0 swirl,
+  1 strata, 2 folded; PALETTE is 0 classic, 1 fire, 2 ice, 3 neon, 4 mono).
 - **Moire** — fine rainbow bands with grey zebra stripes, so fine that they
   beat against the screen's pixels and throw up rings and crosses of their own.
   It is drawn at the output's own resolution, one band pixel to one screen

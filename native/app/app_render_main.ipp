@@ -5940,6 +5940,8 @@
             char text[24];
             if (row.id == NumericParam::SwirlPalette)
               std::snprintf(text, sizeof(text), "%s", swirlPaletteName(static_cast<int>(value)));
+            else if (row.id == NumericParam::SwirlMode)
+              std::snprintf(text, sizeof(text), "%s", swirlModeName(static_cast<int>(value)));
             else if (row.id == NumericParam::SwirlCells || row.id == NumericParam::SwirlBands)
               std::snprintf(text, sizeof(text), "%.0f", value);
             else if (row.id == NumericParam::SwirlHue || row.id == NumericParam::SwirlCentreX ||

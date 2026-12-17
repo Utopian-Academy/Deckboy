@@ -6349,3 +6349,5 @@ Which machine it stands at, 1962 to 2026. Between two, the picture is part of ea
 0 stands still; above 0 it goes from machine to machine by itself, faster as it rises	0 ຢູ່ນິ່ງ; ເກີນ 0 ມັນໄປຈາກເຄື່ອງໜຶ່ງຫາອີກເຄື່ອງເອງ, ຍິ່ງສູງ ຍິ່ງໄວ
 0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: ການປ່ຽນເຄື່ອງໃຊ້ເວລາດົນປານໃດ, ປະມານ 0.1 s ຫາ 9 s, ສູງສຸດສາມເຄື່ອງຕໍ່ວິນາທີ
 LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [ຄ່າ]
+0 swirl, 1 strata, 2 folded	0 ໝຸນວົນ, 1 ຊັ້ນ, 2 ພັບ
+Swirl, Strata (nested bands flown through) or Folded (creased like paper)	ໝຸນວົນ, ຊັ້ນ (ບິນຜ່ານແຖບທີ່ຊ້ອນກັນ) ຫຼື ພັບ (ມີຮອຍພັບຄືເຈ້ຍ)

@@ -200,6 +200,8 @@ enum class NumericParam : int {
   SutekhListens,
   SutekhBright,
   SutekhDetail,
+  // Swirl's mode. At the END: oscillators are saved by number.
+  SwirlMode,
 };
 
 struct NumericParamSpec {
@@ -425,6 +427,10 @@ inline const NumericParamSpec* numericParamSpec(NumericParam id, const Cue* cue 
     }
     case NumericParam::SwirlPalette: {
       static const NumericParamSpec s {"swirl.palette", "Palette", "0 classic, 1 fire, 2 ice, 3 neon, 4 mono", 0, 4, 0, true, 1};
+      return &s;
+    }
+    case NumericParam::SwirlMode: {
+      static const NumericParamSpec s {"swirl.mode", "Mode", "0 swirl, 1 strata, 2 folded", 0, kSwirlModeCount - 1, 0, true, 1};
       return &s;
     }
     case NumericParam::MoireShape: {
@@ -974,6 +980,7 @@ inline bool readNumericParam(const Cue& cue, NumericParam id, double& out) {
     case NumericParam::SwirlCentreY:
     case NumericParam::SwirlBands:
     case NumericParam::SwirlPalette:
+    case NumericParam::SwirlMode:
       if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "swirl") return false;
       out = id == NumericParam::SwirlSpeed ? cue.swirl.speed
           : id == NumericParam::SwirlTwist ? cue.swirl.twist
@@ -983,7 +990,8 @@ inline bool readNumericParam(const Cue& cue, NumericParam id, double& out) {
           : id == NumericParam::SwirlFlow ? cue.swirl.flow
           : id == NumericParam::SwirlCentreX ? cue.swirl.centreX
           : id == NumericParam::SwirlCentreY ? cue.swirl.centreY
-          : id == NumericParam::SwirlBands ? cue.swirl.bands : cue.swirl.palette;
+          : id == NumericParam::SwirlBands ? cue.swirl.bands
+          : id == NumericParam::SwirlMode ? cue.swirl.mode : cue.swirl.palette;
       return true;
     case NumericParam::MoireShape:
     case NumericParam::MoirePalette:
@@ -1267,6 +1275,7 @@ inline void writeNumericParam(Cue& cue, NumericParam id, double value) {
     case NumericParam::SwirlCentreY: cue.swirl.centreY = value; break;
     case NumericParam::SwirlBands: cue.swirl.bands = static_cast<int>(std::lround(value)); break;
     case NumericParam::SwirlPalette: cue.swirl.palette = static_cast<int>(std::lround(value)); break;
+    case NumericParam::SwirlMode: cue.swirl.mode = std::clamp(static_cast<int>(std::lround(value)), 0, kSwirlModeCount - 1); break;
     case NumericParam::MoireShape:
       cue.moire.shape = std::clamp(static_cast<int>(std::lround(value)), 0, kMoireShapeCount - 1);
       break;
@@ -1427,6 +1436,7 @@ inline std::vector<ParamRow> paramRowsForCue(const Cue& cue, bool includeHeading
 
   if (cue.kind == CueKind::Pattern && type == "swirl") {
     rows = {
+      {"mode", NumericParam::SwirlMode, "Swirl, Strata (nested bands flown through) or Folded (creased like paper)"},
       {"palette", NumericParam::SwirlPalette, "Classic green, fire, ice, neon or mono"},
       {"colour", NumericParam::SwirlHue, "Turn the palette through all colours; 0 restores it"},
       {"bands", NumericParam::SwirlBands, "Colour steps: 2 is stark, 8 is smooth"},
@@ -2093,6 +2103,7 @@ inline std::vector<ChoiceRow> choiceRowsForCue(const Cue& cue) {
     const char* (*name)(int) = nullptr;
     switch (row.id) {
       case NumericParam::SwirlPalette: count = 5; name = swirlPaletteName; break;
+      case NumericParam::SwirlMode: count = kSwirlModeCount; name = swirlModeName; break;
       case NumericParam::MoireShape: count = kMoireShapeCount; name = moireShapeName; break;
       case NumericParam::MoirePalette: count = kMoirePaletteCount; name = moirePaletteName; break;
       case NumericParam::LumiaPalette: count = kLumiaPaletteCount; name = lumiaPaletteName; break;

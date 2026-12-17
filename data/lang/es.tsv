@@ -6396,3 +6396,5 @@ Which machine it stands at, 1962 to 2026. Between two, the picture is part of ea
 0 stands still; above 0 it goes from machine to machine by itself, faster as it rises	0 se queda quieto; por encima de 0 va solo de máquina en máquina, más rápido cuanto más sube
 0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: cuánto tarda un cambio de máquina, de unos 0,1 s a 9 s, como mucho tres máquinas por segundo
 LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [valor]
+0 swirl, 1 strata, 2 folded	0 remolino, 1 estratos, 2 plegado
+Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Remolino, Estratos (bandas anidadas que se recorren volando) o Plegado (con pliegues como el papel)

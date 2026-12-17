@@ -6438,3 +6438,5 @@ Which machine it stands at, 1962 to 2026. Between two, the picture is part of ea
 0 stands still; above 0 it goes from machine to machine by itself, faster as it rises	0 靜止不動；高於 0 時自動從一台機器走到另一台，數值越高越快
 0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: 變更機器所需的時長，約 0.1 秒至 9 秒，每秒最多三台機器
 LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [值]
+0 swirl, 1 strata, 2 folded	0 漩渦，1 層疊，2 摺疊
+Swirl, Strata (nested bands flown through) or Folded (creased like paper)	漩渦、層疊（穿越層層巢狀的頻帶）或摺疊（像紙一樣摺出摺痕）

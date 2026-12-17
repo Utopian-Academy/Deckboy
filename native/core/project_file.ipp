@@ -1342,6 +1342,8 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
                        ? std::to_string(cue.tone.sweepLowHz) + "|" + std::to_string(cue.tone.sweepHighHz) + "|" +
                            std::to_string(cue.tone.sweepSeconds) + "|" + std::to_string(cue.tone.identifySecondsPerChannel)
                        : std::string())
+        // vs + 247: a Swirl's mode (0 swirl, 1 strata, 2 folded)
+        << '\t' << cue.swirl.mode
         << '\n';
   };
   for (size_t deckIndex = 0; deckIndex < project.decks.size(); ++deckIndex) {
@@ -3540,6 +3542,9 @@ Project loadProject(const fs::path& projectFile,
         }
         if (fields.size() >= static_cast<std::size_t>(vs + 246)) {
           parseSutekh(safeString(fields, vs + 245), cue.sutekh);
+        }
+        if (fields.size() >= static_cast<std::size_t>(vs + 248)) {
+          cue.swirl.mode = std::clamp(safeInt(fields, vs + 247, 0), 0, kSwirlModeCount - 1);
         }
         if (fields.size() >= static_cast<std::size_t>(vs + 247)) {
           const std::string tone = safeString(fields, vs + 246);

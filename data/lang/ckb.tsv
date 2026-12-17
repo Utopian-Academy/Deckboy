@@ -6441,3 +6441,5 @@ Which machine it stands at, 1962 to 2026. Between two, the picture is part of ea
 0 stands still; above 0 it goes from machine to machine by itself, faster as it rises	0 دەوەستێت؛ سەرووی 0 خۆی لە ئامێرێکەوە بۆ ئامێرێکی تر دەچێت، بە بەرزبوونەوەی خێراتر
 0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: ماوەی گۆڕینی ئامێر، نزیکەی 0.1 چرکە بۆ 9 چرکە، زۆرترین سێ ئامێر لە چرکەیەکدا
 LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [بەها]
+0 swirl, 1 strata, 2 folded	0 گێژاو، 1 چینەکان، 2 نووشتاوە
+Swirl, Strata (nested bands flown through) or Folded (creased like paper)	گێژاو، چینەکان (باندی لەناو یەکدا کە بەناویاندا دەفڕیت) یان نووشتاوە (وەک کاغەز قەدکراو)

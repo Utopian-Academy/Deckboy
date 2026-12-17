@@ -8555,7 +8555,8 @@
                << " pixels=" << cue->swirl.cells << " colour=" << cue->swirl.hue
                << " zoom=" << cue->swirl.zoom << " flow=" << cue->swirl.flow
                << " centre=" << cue->swirl.centreX << "," << cue->swirl.centreY
-               << " bands=" << cue->swirl.bands << " palette=" << swirlPaletteName(cue->swirl.palette);
+               << " bands=" << cue->swirl.bands << " palette=" << swirlPaletteName(cue->swirl.palette)
+               << " mode=" << swirlModeName(cue->swirl.mode);
         remoteCommandDetail_ = status.str();
         return;
       }
@@ -8568,7 +8569,8 @@
         : sub == "CENTREX" || sub == "CENTERX" ? NumericParam::SwirlCentreX
         : sub == "CENTREY" || sub == "CENTERY" ? NumericParam::SwirlCentreY
         : sub == "BANDS" ? NumericParam::SwirlBands
-        : sub == "PALETTE" ? NumericParam::SwirlPalette : NumericParam::None;
+        : sub == "PALETTE" ? NumericParam::SwirlPalette
+        : sub == "MODE" ? NumericParam::SwirlMode : NumericParam::None;
       const NumericParamSpec* spec = numericParamSpec(id);
       const auto value = parseNumber(2);
       if (parts.size() != 3 || !spec || !value || !std::isfinite(*value) ||
@@ -8576,7 +8578,7 @@
           (spec->integral && std::floor(*value) != *value)) {
         failRemoteCommand("SWIRL: STATUS | SPEED <-3-3> | TWIST <0-4> | PIXELS <64-960> | COLOUR <0-1> | "
                           "ZOOM <0.25-4> | FLOW <0-3> | CENTREX <0-1> | CENTREY <0-1> | BANDS <2-8> | "
-                          "PALETTE <0-4>");
+                          "PALETTE <0-4> | MODE <0 swirl, 1 strata, 2 folded>");
         return;
       }
       forEachFocusedSelectedCueMutable([&](Cue& each, int) {

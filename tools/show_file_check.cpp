@@ -107,8 +107,8 @@ int main(int argc, char** argv) {
         if (line.rfind("cue\t", 0) == 0) {
           // Everything after vs + 238: #13's slot, the comment and section,
           // then Illusion's rotation, the wiggle, the layer styles, Sutekh's
-          // controls and (12-17) the Tone's sweep and identify.
-          for (int n = 0; n < 7; ++n) line.erase(line.find_last_of('\t'));
+          // controls and (12-17) the Tone's sweep and identify, and a Swirl's mode.
+          for (int n = 0; n < 8; ++n) line.erase(line.find_last_of('\t'));
         }
         old << line << '\n';
       }
