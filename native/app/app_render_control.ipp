@@ -2723,7 +2723,36 @@
     const int metaW = showActionStrip ? std::max(0, actionStripX - nameX - uiScaled(8)) : nameW;
     SDL_Rect metaRect {nameX, row.y + uiScaled(50), metaW, lineH};
     if (compactRow) metaRect = {nameX + nameW - compactMetaW, row.y + uiScaled(4), compactMetaW, lineH};
-    drawTextSafe(controlRenderer_, fontSmall_, metaRect, dc.meta, isProbing ? pal.inkSoft : subInk);
+    // WHAT IS UP, WHAT TAKE FIRES, WHAT GO FIRES (James 12-16: "I want zero
+    // confusion"). The shades of the theme said it only to someone who knew
+    // them: a live row and a selected row could look alike. ON AIR, NEXT and
+    // STANDBY say it in words, in the Operator layout's tally colours, and the
+    // live and next rows get a frame in theirs. NEXT is the cue TAKE fires (the
+    // selection); STANDBY the cue GO fires when one is armed.
+    const bool isTakeTarget = !isLive && index == deck.selectedIndex;
+    const char* stateTag = isLive ? "ON AIR" : isTakeTarget ? "NEXT" : isStandby ? "STANDBY" : nullptr;
+    if (!(compactRow && stateTag)) {
+      drawTextSafe(controlRenderer_, fontSmall_, metaRect, dc.meta, isProbing ? pal.inkSoft : subInk);
+    }
+    if (stateTag) {
+      static const SDL_Color kOnAir {220, 50, 45, 255}, kNext {60, 200, 90, 255}, kStandby {240, 180, 41, 255};
+      const SDL_Color tally = isLive ? kOnAir : isTakeTarget ? kNext : kStandby;
+      const SDL_Color tagInk = isLive ? SDL_Color {255, 255, 255, 255} : SDL_Color {16, 28, 12, 255};
+      // Never over the cue's number: in a narrow row the padding goes first.
+      const int tokenEnd = tokenRect.x + measuredTextWidth(fontMono_, dc.token) + uiScaled(6);
+      const int textW = measuredTextWidth(fontSmall_, stateTag);
+      int tagW = textW + uiScaled(14);
+      if (nameX + nameW - tagW < tokenEnd) tagW = std::max(textW + uiScaled(4), nameX + nameW - tokenEnd);
+      const SDL_Rect tagRect {nameX + nameW - tagW, row.y + uiScaled(4), tagW, lineH};
+      Primitives::fillRect(controlRenderer_, tagRect, tally);
+      drawCenteredTextSafe(controlRenderer_, fontSmall_, tagRect, stateTag, tagInk);
+      if (isLive || isTakeTarget) {
+        const int t = std::max(2, uiScaled(3));
+        for (int k = 0; k < t; ++k) {
+          Primitives::strokeRect(controlRenderer_, SDL_Rect {row.x + k, row.y + k, row.w - 2 * k, row.h - 2 * k}, tally);
+        }
+      }
+    }
 
     // Missing-media badge — right end of the name column, drawn live (not
     // via the display cache) so a relink clears it the same frame.
@@ -3414,6 +3443,21 @@
         }
         std::string clipped = ellipsizeToPixelWidth(titleFont, shownLabel, titleRoom);
         drawCenteredTextSafe(controlRenderer_, titleFont, titleRect, clipped, button.text);
+      }
+      // TAKE NAMES WHAT IT FIRES, under its label, where the button is tall
+      // enough not to crowd it: the selected cue's number and name.
+      if (button.label == "TAKE" && button.rect.h >= uiScaled(64)) {
+        const Deck& focused = focusedDeck();
+        const int sel = focused.selectedIndex;
+        if (sel >= 0 && sel < static_cast<int>(focused.cues.size())) {
+          const int subH = std::max(uiScaled(16), textLineHeight(fontSmall_));
+          const SDL_Rect sub {button.rect.x + uiScaled(6), button.rect.y + button.rect.h - subH - uiScaled(6),
+                              button.rect.w - uiScaled(12), subH};
+          const std::string what = cueNumberLabelForStatus(focused, sel) + "  " +
+                                   focused.cues[static_cast<std::size_t>(sel)].name;
+          drawCenteredTextSafe(controlRenderer_, fontSmall_, sub, ellipsizeToPixelWidth(fontSmall_, what, sub.w),
+                               button.text, false);
+        }
       }
     }
     // Hover tip for bottom-bar buttons
