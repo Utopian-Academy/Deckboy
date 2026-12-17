@@ -6512,11 +6512,22 @@ class Pocket {
         if (!setRemoteNetwork(value == "ON")) return err("set a passphrase first (REMOTE PASS)");
         return ok();
       }
-      if (sub.empty() || sub == "STATUS") {
-        return std::string("OK REMOTE: network=") + (remoteNetwork_ ? "on" : "off") + " pass=" +
-               (remotePass_.size() >= 8 ? "set" : "none") + " address=" + remoteAddressText() + "\n";
+      // EDIT: open the passphrase editor as SET A PASSPHRASE does, for the
+      // check that taps around it (check_pocket_editor_taps).
+      if (sub == "EDIT") {
+        wantNetworkAfterPass_ = false;
+        beginPassEdit();
+        return ok();
       }
-      return err("REMOTE STATUS | NETWORK ON|OFF | PASS <passphrase>");
+      if (sub.empty() || sub == "STATUS") {
+        // menu= the open MENU page (-1 the tiles, "closed" when shut), editing= the text editor open.
+        const std::string page = menuOpen_ ? std::to_string(menuTab_) : std::string("closed");
+        const char* editing = passEditing_ ? "pass" : hostEditing_ ? "host" : renameIndex_ != -1 ? "rename" : "none";
+        return std::string("OK REMOTE: network=") + (remoteNetwork_ ? "on" : "off") + " pass=" +
+               (remotePass_.size() >= 8 ? "set" : "none") + " address=" + remoteAddressText() +
+               " menu=" + page + " editing=" + editing + "\n";
+      }
+      return err("REMOTE STATUS | EDIT | NETWORK ON|OFF | PASS <passphrase>");
     }
     // TOUCH DOWN|MOVE|UP x y: one finger at window pixels, delivered as SDL's own
     // finger events -- so a check can hold, drag and let go on the desktop build
