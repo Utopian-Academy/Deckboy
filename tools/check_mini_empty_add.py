@@ -32,6 +32,12 @@ def main():
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=640x360:r=25:d=8",
                     "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000", "-t", "8",
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", clip], check=True)
+    # What starting the ffprobe program costs here, for the record: Mini used
+    # to start it twice on its main loop for every ADD.
+    started = time.monotonic()
+    subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", clip],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    print("one ffprobe of the clip on this machine: %.0f ms" % ((time.monotonic() - started) * 1000))
     env = dict(os.environ, SDL_AUDIO_DRIVER="dummy")
     if sys.platform.startswith("linux") and "SDL_VIDEO_DRIVER" not in os.environ:
         env["SDL_VIDEO_DRIVER"] = "offscreen"
@@ -90,7 +96,7 @@ def main():
                 except subprocess.TimeoutExpired:
                     proc.kill()
         text = open(log_path, errors="replace").read()
-        ended = [line for line in text.splitlines() if "cue ended" in line or "end of list" in line or "a frame took" in line or "decoders opened" in line]
+        ended = [line for line in text.splitlines() if "cue ended" in line or "end of list" in line or "a frame took" in line or "decoders opened" in line or "took" in line]
         print("try %d: ADD -> %s; %s (decoded=%d, frames_shown=%d) %s"
               % (i + 1, added, "played" if played else "NOT played", decoded, shown, " | ".join(ended)))
         if not played:

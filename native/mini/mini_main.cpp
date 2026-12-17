@@ -267,7 +267,13 @@ std::vector<Cue> cuesFor(const std::vector<fs::path>& inputs, double stillSecond
       cues.push_back(std::move(cue));
       continue;
     }
-    std::optional<Cue> probed = deckboy::core::media::probeCue(fs::absolute(f));
+    // In process first: Mini reads files on its main loop, and starting the
+    // ffprobe program (twice) held that loop for 3-7 s on the Pi runner.
+    const auto probeStarted = std::chrono::steady_clock::now();
+    std::optional<Cue> probed = deckboy::core::media::probeCue(fs::absolute(f), true);
+    const double probeMs =
+      std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - probeStarted).count();
+    if (probeMs > 250.0) std::fprintf(stderr, "mini: reading %s took %.0f ms\n", f.filename().string().c_str(), probeMs);
     if (!probed) {
       report("skipping " + f.string() + " (could not read it)");
       continue;
