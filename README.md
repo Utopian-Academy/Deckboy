@@ -514,6 +514,11 @@ People whose reports made Deckboy better. Thank you.
 
 - [aestetiskdatabehandling](https://github.com/Utopian-Academy/Deckboy/discussions/13): on Windows,
   command-line flags printed nothing. Fixed in 0.99.430.
+- [anholyheal-prog](https://github.com/Utopian-Academy/Deckboy/discussions/15): a camera,
+  window or browser source put green lines on the output at every take. Their screenshot
+  and logs showed where.
+- [alexbritodev](https://github.com/Utopian-Academy/Deckboy/discussions/15): asked the
+  questions (only on the switch? output or preview?) that narrowed it down.
 
 ---
 
