@@ -493,6 +493,10 @@ class Mini {
     take(0, !opt_.paused);
     if (!opt_.follow.empty()) { followHost_ = opt_.follow; startFollowing(); }
     while (!gQuit.load()) {
+      // A FRAME OVER HALF A SECOND is said, with where it went: on a machine
+      // drawing in software a first picture can stall the whole loop, and the
+      // loop is what starts a cue's decoders (the Pi runner, 12-17).
+      const auto loopStarted = std::chrono::steady_clock::now();
       pumpEvents();
       servicePads();
       while (auto key = keys_.poll()) onKey(*key, true);
@@ -516,7 +520,16 @@ class Mini {
       } else if (!followWanted_ && engine_->reachedEnd()) {
         cueEnded();
       }
+      const auto drawStarted = std::chrono::steady_clock::now();
       draw();
+      {
+        const auto ms = [](auto a, auto b) { return std::chrono::duration<double, std::milli>(b - a).count(); };
+        const auto now = std::chrono::steady_clock::now();
+        if (ms(loopStarted, now) > 500.0) {
+          std::fprintf(stderr, "mini: a frame took %.0f ms (before drawing %.0f, drawing %.0f)\n", ms(loopStarted, now),
+                       ms(loopStarted, drawStarted), ms(drawStarted, now));
+        }
+      }
       hud_.frame(hudState());
     }
     keys_.end();

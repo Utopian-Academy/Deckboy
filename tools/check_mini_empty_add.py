@@ -90,7 +90,7 @@ def main():
                 except subprocess.TimeoutExpired:
                     proc.kill()
         text = open(log_path, errors="replace").read()
-        ended = [line for line in text.splitlines() if "cue ended" in line or "end of list" in line]
+        ended = [line for line in text.splitlines() if "cue ended" in line or "end of list" in line or "a frame took" in line or "decoders opened" in line]
         print("try %d: ADD -> %s; %s (decoded=%d, frames_shown=%d) %s"
               % (i + 1, added, "played" if played else "NOT played", decoded, shown, " | ".join(ended)))
         if not played:
