@@ -31,6 +31,11 @@ if [ "$(uname -m)" = aarch64 ]; then
   git init -q "$SRC"
   git -C "$SRC" fetch -q --depth 1 https://github.com/jc-kynesim/rpi-ffmpeg.git "$RPI_FFMPEG_COMMIT"
   git -C "$SRC" checkout -q FETCH_HEAD
+  # Its V4L2 code names one format, P010, that the build machine's kernel
+  # headers (Ubuntu 22.04: Linux 5.15) do not define; Linux 6 does, with this
+  # code. Defined only where missing, so a newer machine uses its own.
+  sed -i 's|#include <linux/videodev2.h>|#include <linux/videodev2.h>\n#ifndef V4L2_PIX_FMT_P010\n#define V4L2_PIX_FMT_P010 v4l2_fourcc('"'"'P'"'"', '"'"'0'"'"', '"'"'1'"'"', '"'"'0'"'"')\n#endif|' "$SRC/libavcodec/v4l2_fmt.c"
+  grep -q "define V4L2_PIX_FMT_P010" "$SRC/libavcodec/v4l2_fmt.c"
 else
   git clone --depth 1 --branch n8.1 https://github.com/FFmpeg/FFmpeg.git "$SRC"
 fi
