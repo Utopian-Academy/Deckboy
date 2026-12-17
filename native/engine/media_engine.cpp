@@ -9847,10 +9847,21 @@ bool MediaEngine::startInprocDecoders(const Cue& cue, const std::string& mediaPa
       const long ms = std::clamp(std::strtol(delay, nullptr, 10), 0L, 5000L);
       std::this_thread::sleep_for(std::chrono::milliseconds(ms));
     }
+    const auto opened = std::chrono::steady_clock::now();
     job->videoOk = !job->video || job->video->open(job->videoParams);
+    const auto videoDone = std::chrono::steady_clock::now();
     // No sound is opened for a picture that failed: the cue falls back to the
     // ffmpeg pipe, which opens both.
     if (job->videoOk && job->audio) job->audioOk = job->audio->open(job->audioParams);
+    // How long a cue waited for its decoders, when it is long enough to
+    // notice (a slow Pi runner took over 2 s now and then, 12-17).
+    const auto ms = [](auto a, auto b) { return std::chrono::duration<double, std::milli>(b - a).count(); };
+    const double total = ms(opened, std::chrono::steady_clock::now());
+    if (total > 250.0) {
+      std::fprintf(stderr, "decoders opened in %.0f ms (picture %.0f ms%s, sound %.0f ms%s)\n", total,
+                   ms(opened, videoDone), job->videoOk ? "" : " FAILED", ms(videoDone, std::chrono::steady_clock::now()),
+                   job->audio ? (job->audioOk ? "" : " FAILED") : " none");
+    }
     job->done.store(true);
   });
   inprocOpen_ = std::move(pending);
