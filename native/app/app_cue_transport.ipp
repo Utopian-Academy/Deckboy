@@ -10736,51 +10736,67 @@
     localtime_r(&now, &lt);
 #endif
     const double secondsToday = lt.tm_hour * 3600.0 + lt.tm_min * 60.0 + lt.tm_sec;
-
-    // ARM FROM NOW, never from the beginning of time. lastScheduleCheckSeconds_
-    // starts at -1, and the crossing test below is "was it before, is it now
-    // after" -- so on the first tick after launch EVERY cue scheduled earlier
-    // today satisfied both halves and went STRAIGHT TO AIR. Open a show at 2pm
-    // and the morning's schedule fired at once, unbidden. A schedule is a
-    // promise about the future; a time that has already passed is not one.
-    if (lastScheduleCheckSeconds_ < 0.0) {
-      lastScheduleCheckSeconds_ = secondsToday;
-      return;
-    }
-
-    // Midnight rollover: clear the fired latches so a daily schedule repeats.
-    if (secondsToday < lastScheduleCheckSeconds_) {
+    const long long day = deckboy::schedule::daysFromCivil(lt.tm_year + 1900, static_cast<unsigned>(lt.tm_mon + 1),
+                                                           static_cast<unsigned>(lt.tm_mday));
+    // A CLOCK THAT JUMPS (core/schedule_clock.hpp). ARM FROM NOW, never from
+    // the beginning of time: the first look only reads the clock (opening a
+    // show at 2pm must not send the morning's schedule straight to air). A new
+    // DAY re-arms; the same day stepping back re-arms nothing (daylight saving
+    // ending, a time sync) -- reading every backward step as midnight fired a
+    // 1:30 cue twice in the hour that repeats; a jump forward takes only each
+    // playlist's latest cue that came due, never the backlog one after another.
+    const deckboy::schedule::ScheduleTick tick = deckboy::schedule::scheduleTick(scheduleClock_, day, secondsToday);
+    if (tick.rearm) {
       for (Deck& deck : project_.decks) {
         for (Cue& cue : deck.cues) {
           cue.scheduledStartFired = false;
         }
       }
-      showLog("SCHEDULE", "midnight rollover, daily schedule re-armed");
+      showLog("SCHEDULE", "a new day, the daily schedule re-armed");
+    }
+    if (tick.steppedBack) {
+      showLog("SCHEDULE", "the clock went back " + std::to_string(static_cast<long long>(-tick.stepSeconds)) +
+                            " s; nothing re-armed, nothing fires twice");
+      return;
+    }
+    if (tick.jumped) {
+      showLog("SCHEDULE", "the clock jumped forward " + std::to_string(static_cast<long long>(tick.stepSeconds)) +
+                            " s; only each playlist's latest cue that came due is taken");
     }
 
     for (int d = 0; d < static_cast<int>(project_.decks.size()); ++d) {
       Deck& deck = project_.decks[d];
+      // Edge-triggered on crossing the time, not "is it now": a tick can be
+      // late, and a schedule that only fires on an exact match would be
+      // skipped entirely by one long frame.
+      std::vector<int> due;
       for (int c = 0; c < static_cast<int>(deck.cues.size()); ++c) {
-        Cue& cue = deck.cues[c];
-        if (cue.scheduledStartSeconds < 0.0 || cue.scheduledStartFired) {
-          continue;
+        const Cue& cue = deck.cues[c];
+        if (cue.scheduledStartSeconds < 0.0 || cue.scheduledStartFired) continue;
+        if (tick.from < cue.scheduledStartSeconds && cue.scheduledStartSeconds <= tick.to) due.push_back(c);
+      }
+      if (due.empty()) continue;
+      if (tick.jumped && due.size() > 1) {
+        // The latest only; the rest are marked done and said.
+        std::sort(due.begin(), due.end(), [&](int x, int y) {
+          return deck.cues[x].scheduledStartSeconds < deck.cues[y].scheduledStartSeconds;
+        });
+        for (std::size_t k = 0; k + 1 < due.size(); ++k) {
+          deck.cues[due[k]].scheduledStartFired = true;
+          showLog("SCHEDULE-MISSED", showLogCueRef(d, due[k]) + " (passed while the clock jumped)");
         }
-        // Edge-triggered on crossing the time, not "is it now": a tick can be
-        // late, and a schedule that only fires on an exact match would be
-        // skipped entirely by one long frame.
-        if (lastScheduleCheckSeconds_ < cue.scheduledStartSeconds &&
-            secondsToday >= cue.scheduledStartSeconds) {
-          cue.scheduledStartFired = true;
-          showLog("SCHEDULED-TAKE", showLogCueRef(d, c));
-          const int savedDeck = project_.focusedDeckIndex;
-          project_.focusedDeckIndex = d;
-          selectOnlyCue(deck, c);
-          takeSelected(true);
-          project_.focusedDeckIndex = savedDeck;
-        }
+        due.erase(due.begin(), due.end() - 1);
+      }
+      for (int c : due) {
+        deck.cues[c].scheduledStartFired = true;
+        showLog("SCHEDULED-TAKE", showLogCueRef(d, c));
+        const int savedDeck = project_.focusedDeckIndex;
+        project_.focusedDeckIndex = d;
+        selectOnlyCue(deck, c);
+        takeSelected(true);
+        project_.focusedDeckIndex = savedDeck;
       }
     }
-    lastScheduleCheckSeconds_ = secondsToday;
   }
 
   // ---- Stage timer controls -----------------------------------------------

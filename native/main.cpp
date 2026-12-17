@@ -55,6 +55,7 @@
 //   OSC server: listener thread for incoming OSC/Companion messages
 // ============================================================================
 
+#include "core/schedule_clock.hpp"
 #include "core/sdl_compat.hpp"
 #include <SDL3_ttf/SDL_ttf.h>
 #ifdef _WIN32
@@ -10710,7 +10711,7 @@ class App {
   // Show log: append-only record of what fired and when. See showLog().
   std::ofstream showLogFile_;
   bool showLogEnabled_ = true;
-  double lastScheduleCheckSeconds_ = -1.0;  // see processScheduledStarts()
+  deckboy::schedule::ScheduleClock scheduleClock_;  // see processScheduledStarts()
 
   std::unordered_map<std::string, PipOverlayRuntime> pipOverlayRuntimes_;
   std::vector<int> deckScrolls_;

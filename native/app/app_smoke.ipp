@@ -1055,6 +1055,47 @@
                                  worstAt + ")");
       }
     }
+    // SCHEDULED STARTS AND A CLOCK THAT JUMPS (core/schedule_clock.hpp, the
+    // 12-17 audit): what fires, as the date and time of day move.
+    {
+      namespace sc = deckboy::schedule;
+      const long long d0 = sc::daysFromCivil(2026, 11, 1);
+      expect(sc::daysFromCivil(2027, 1, 1) - sc::daysFromCivil(2026, 12, 31) == 1 && sc::daysFromCivil(1970, 1, 1) == 0,
+             "schedule: day numbers run on across a year and start at 1970");
+      sc::ScheduleClock clock;
+      sc::ScheduleTick t = sc::scheduleTick(clock, d0, 14 * 3600.0);
+      expect(!t.rearm && t.from == t.to, "schedule: the first look only reads the clock (no morning backlog)");
+      t = sc::scheduleTick(clock, d0, 14 * 3600.0 + 1.0);
+      expect(t.from == 14 * 3600.0 && t.to == 14 * 3600.0 + 1.0 && !t.jumped, "schedule: an ordinary tick opens the second that passed");
+      // Daylight saving ends: 1:59:59 -> 1:00:00, the same day.
+      sc::ScheduleClock dst;
+      sc::scheduleTick(dst, d0, 1 * 3600.0 + 1799.0);
+      sc::scheduleTick(dst, d0, 1 * 3600.0 + 3599.0);
+      t = sc::scheduleTick(dst, d0, 1 * 3600.0);
+      expect(t.steppedBack && !t.rearm && t.from == t.to,
+             "schedule: the hour that repeats when daylight saving ends re-arms nothing (a 1:30 cue fires once)");
+      // A time sync steps back two seconds just after a cue fired.
+      sc::ScheduleClock sync;
+      sc::scheduleTick(sync, d0, 10 * 3600.0);
+      sc::scheduleTick(sync, d0, 10 * 3600.0 + 1.0);
+      t = sc::scheduleTick(sync, d0, 10 * 3600.0 - 1.0);
+      expect(t.steppedBack && !t.rearm, "schedule: a time sync stepping back fires nothing again");
+      // Daylight saving starts / a sleep: forward an hour.
+      sc::ScheduleClock fwd;
+      sc::scheduleTick(fwd, d0, 1 * 3600.0 + 3599.0);
+      t = sc::scheduleTick(fwd, d0, 3 * 3600.0);
+      expect(t.jumped && t.from == 1 * 3600.0 + 3599.0 && t.to == 3 * 3600.0,
+             "schedule: a jump forward is marked, so only each playlist's latest due cue is taken");
+      // Midnight: a new day re-arms and a cue at 00:00:00 fires.
+      sc::ScheduleClock mid;
+      sc::scheduleTick(mid, d0, 86399.0);
+      t = sc::scheduleTick(mid, d0 + 1, 0.0);
+      expect(t.rearm && !t.jumped && t.from < 0.0 && t.to == 0.0,
+             "schedule: midnight re-arms the day and a cue at 00:00:00 fires");
+      // Asleep for three days: re-armed, no backlog.
+      t = sc::scheduleTick(mid, d0 + 4, 9 * 3600.0);
+      expect(t.rearm && t.from == t.to, "schedule: days skipped re-arm with no backlog");
+    }
 
     {
       // A SHOW LINE THAT IS NOT UTF-8 IS MADE UTF-8 (Bob3.deckboy, 2026-11-16:
