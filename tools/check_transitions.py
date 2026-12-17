@@ -556,30 +556,54 @@ def check_live_outgoing_looks(db):
         # picture restarting or its effect's memory starting over -- is a
         # change far past what the time between the snaps explains, on any
         # machine; that is what is judged, at the same 1.5x.
-        on_air_rate = 0.0
-        on1 = strip()
-        for _ in range(3):
-            prev = on1
-            time.sleep(0.4)   # about as long as a snap, the take and a snap take (0.41-0.45 s on Windy)
-            on1 = strip()
-            if prev and on1:
-                dt = max(0.05, on1.info["t"] - prev.info["t"])
-                on_air_rate = max(on_air_rate, change(prev, on1) / dt)
+        # JUDGED AGAINST THE MOTION RIGHT AROUND THE TAKE (12-17). A run of
+        # snaps either side of it; the change across the take, per second, is
+        # set against the fastest of the two snaps before and the two after,
+        # each per its own second. A jump -- the outgoing picture frozen and
+        # catching up, or an effect's memory starting over -- is a spike against
+        # both neighbours. The rate measured seconds before on air could not
+        # judge a BURSTY generator: Surf sits nearly still, then its scene
+        # changes 30 levels a snap; a calm stretch on air and a burst at the
+        # take failed Windows CI as a "jump" (run 50004585386), while snaps
+        # across the take showed no spike in any of four runs on Windy.
+        # Spaced like the take's own window (a snap, the take and a snap: about
+        # 0.4 s): back-to-back snaps are 0.1 s apart, and the level or so any
+        # two snaps differ by, over 0.1 s, read as twice the real motion.
+        def spaced(count):
+            shots_ = []
+            for k in range(count):
+                if k:
+                    time.sleep(0.25)
+                shots_.append(strip())
+            return shots_
+        seq = spaced(4)
         db.send("SELECT 2")
         db.send("TAKE")
-        time.sleep(0.05)
-        out0 = strip()
-        time.sleep(0.9)
+        seq += spaced(4)
+        rates = []
+        for i in range(len(seq) - 1):
+            if seq[i] and seq[i + 1]:
+                dt = max(0.05, seq[i + 1].info["t"] - seq[i].info["t"])
+                rates.append((change(seq[i], seq[i + 1]), dt))
+            else:
+                rates.append((-1.0, 0.3))
+        at_take, take_dt = rates[3]
+        near = [c / dt for c, dt in rates[1:3] + rates[4:6] if c >= 0]
+        on_air_rate = max(near) if near else 0.0
+        expected = on_air_rate * take_dt   # what the motion around it would change in that time
+        time.sleep(0.4)
         out1 = strip()
         time.sleep(0.6)
         out2 = strip()
-        at_take, live = change(on1, out0), change(out1, out2)
-        take_dt = max(0.05, out0.info["t"] - on1.info["t"]) if on1 and out0 else 0.3
-        expected = on_air_rate * take_dt   # what moving on, unbroken, would change in that time
+        # The MOST it moved in any of several windows of the transition: a
+        # frozen outgoing picture is still everywhere, while a bursty generator
+        # (Surf) can sit still for one window of 0.6 s (0.15, Windy 12-17).
+        windows = [(seq[4], seq[6]), (seq[5], seq[7]), (seq[6], out1), (out1, out2)]
+        live = max(change(a, b) for a, b in windows)
         ok_live = live > 0.3
         ok_take = at_take >= 0 and at_take <= expected * 1.5 + 1.0   # + a level: the CPU and the card convert NV12 a hair apart
         print("live outgoing (%s): %.2f change in 0.6 s of the transition -- %s; at the take %.2f in %.2f s "
-              "(on air %.2f a second, so %.2f expected) -- %s"
+              "(around it %.2f a second, so %.2f expected) -- %s"
               % (name, live, "kept moving ok" if ok_live else "FROZEN FAIL", at_take, take_dt, on_air_rate, expected,
                  "no jump ok" if ok_take else "JUMP FAIL"))
         if not ok_live:
