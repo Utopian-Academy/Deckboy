@@ -5552,7 +5552,7 @@ bool MediaEngine::startSourceCapture(const Cue& cue) {
   // last lines are the reason (a busy camera, a device that is not there).
   {
     std::error_code tmpEc;
-    sourceCaptureLogPath_ = (std::filesystem::temp_directory_path(tmpEc) /
+    sourceCaptureLogPath_ = (dbfs::temp_directory_path(tmpEc) /
                              ("deckboy-capture-" + std::to_string(reinterpret_cast<std::uintptr_t>(this)) + ".log"))
                               .string();
     if (tmpEc) sourceCaptureLogPath_.clear();
