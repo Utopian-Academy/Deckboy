@@ -19,12 +19,15 @@ s = socket.create_connection(("127.0.0.1", 5875), 3); s.sendall(("ADD " + sys.ar
 try: print("ADD answered:", s.recv(200))
 except Exception as e: print("ADD:", e)
 PY
+ADDER=$!
 for k in 1 2 3 4 5 6 7 8; do
   sleep 0.7
   echo "== sample $k"
   sudo gdb -p $P -batch -ex "thread 1" -ex "bt 25" 2>/dev/null | grep -E "^#" | cut -c1-220
 done
-wait
+# Only the ADD: a bare wait would wait for Mini too, which never exits (it hung
+# the Pi job for 45 minutes on 12-17).
+wait $ADDER 2>/dev/null
 kill $P 2>/dev/null
 echo "== mini log"; cat "$W/mini.log"
 exit 0
