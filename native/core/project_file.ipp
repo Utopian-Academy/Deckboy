@@ -241,6 +241,11 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
   output << "nmos_interface\t" << escapeField(project.nmosInterfaceName) << '\n';
   output << "ltc_out\t" << (project.ltcOutputEnabled ? 1 : 0) << '\n';
   output << "ltc_out_device\t" << escapeField(project.ltcOutputDeviceName) << '\n';
+  // The output pair and the device's width: read since they were added, never
+  // written, so LTC came back on channel 1 of a stereo device on every open
+  // (12-17 audit, Codex B2-3).
+  output << "ltc_out_channel\t" << project.ltcOutputChannel << '\n';
+  output << "ltc_out_channels\t" << project.ltcOutputChannelCount << '\n';
   output << "midi_device\t" << escapeField(project.midiDeviceName) << '\n';
   output << "update_check\t" << (project.updateCheckEnabled ? 1 : 0) << '\n';
   output << "desk_name\t" << escapeField(project.deskName) << '\n';
@@ -1331,6 +1336,12 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
         // vs + 245: a Sutekh Time Tunneller's controls; empty on every other cue
         << '\t' << escapeField(cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "sutekh"
                                    ? serializeSutekh(cue.sutekh) : std::string())
+        // vs + 246: a Tone's sweep (low|high|seconds) and identify dwell, which
+        // were never saved (12-17 audit, Codex B2-4); empty on every other cue
+        << '\t' << (cue.kind == CueKind::Tone
+                       ? std::to_string(cue.tone.sweepLowHz) + "|" + std::to_string(cue.tone.sweepHighHz) + "|" +
+                           std::to_string(cue.tone.sweepSeconds) + "|" + std::to_string(cue.tone.identifySecondsPerChannel)
+                       : std::string())
         << '\n';
   };
   for (size_t deckIndex = 0; deckIndex < project.decks.size(); ++deckIndex) {
@@ -1409,7 +1420,9 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
     }
     for (int slot = 0; slot < deckboy::sampler::kPatterns; ++slot) {
       const auto& pat = deck.sampler.patterns[static_cast<std::size_t>(slot)];
-      if (pat.empty()) continue;
+      // An all-rest pattern is still written when its length was chosen: it
+      // came back at the default 2 bars (12-17 audit, Codex B2-5).
+      if (pat.empty() && pat.bars == deckboy::sampler::Pattern {}.bars) continue;
       output << "deck_pattern\t" << deckIndex << '\t' << (slot + 1) << '\t' << pat.bars << '\t'
              << escapeField(deckboy::sampler::encodeSteps(pat)) << '\n';
     }
@@ -3527,6 +3540,23 @@ Project loadProject(const fs::path& projectFile,
         }
         if (fields.size() >= static_cast<std::size_t>(vs + 246)) {
           parseSutekh(safeString(fields, vs + 245), cue.sutekh);
+        }
+        if (fields.size() >= static_cast<std::size_t>(vs + 247)) {
+          const std::string tone = safeString(fields, vs + 246);
+          if (!tone.empty()) {
+            std::vector<std::string> t;
+            std::size_t at = 0;
+            for (;;) {
+              const std::size_t bar = tone.find('|', at);
+              t.push_back(tone.substr(at, bar == std::string::npos ? std::string::npos : bar - at));
+              if (bar == std::string::npos) break;
+              at = bar + 1;
+            }
+            cue.tone.sweepLowHz = std::clamp(safeDouble(t, 0, cue.tone.sweepLowHz), 1.0, 24000.0);
+            cue.tone.sweepHighHz = std::clamp(safeDouble(t, 1, cue.tone.sweepHighHz), 1.0, 24000.0);
+            cue.tone.sweepSeconds = std::clamp(safeDouble(t, 2, cue.tone.sweepSeconds), 0.1, 3600.0);
+            cue.tone.identifySecondsPerChannel = std::clamp(safeDouble(t, 3, cue.tone.identifySecondsPerChannel), 0.1, 60.0);
+          }
         }
       }
       // A MASTER CUE HAS NO PATH, and this gate would have dropped it on load

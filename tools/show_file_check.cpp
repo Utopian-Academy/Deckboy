@@ -106,8 +106,9 @@ int main(int argc, char** argv) {
       while (std::getline(input, line)) {
         if (line.rfind("cue\t", 0) == 0) {
           // Everything after vs + 238: #13's slot, the comment and section,
-          // then Illusion's rotation, the wiggle and the layer styles.
-          for (int n = 0; n < 6; ++n) line.erase(line.find_last_of('\t'));
+          // then Illusion's rotation, the wiggle, the layer styles, Sutekh's
+          // controls and (12-17) the Tone's sweep and identify.
+          for (int n = 0; n < 7; ++n) line.erase(line.find_last_of('\t'));
         }
         old << line << '\n';
       }
@@ -317,6 +318,70 @@ int main(int argc, char** argv) {
       require(c.geometryLfo[1].hi == 0.6f, "off-but-limited: geometry high limit lost");
       require(c.paramLfo.count(11) && c.paramLfo.at(11).lo == 0.1f, "off-but-limited: oscillator low limit lost");
       std::cout << "off-but-limited: an oscillator switched off keeps its limits\n";
+    }
+    // CODEX'S ROUND-TRIP FINDINGS, 12-17 (B2-2 .. B2-5): each comes back.
+    {
+      Project p;
+      p.decks.resize(1);
+      p.ltcOutputEnabled = true;
+      p.ltcOutputChannel = 3;            // B2-3
+      p.ltcOutputChannelCount = 8;
+      Cue fxCue;
+      fxCue.kind = CueKind::Pattern;
+      fxCue.name = "LfoLimits";
+      fxCue.path = "pattern://smpte-bars";
+      deckboy::effects::CueEffect blur;
+      blur.kind = deckboy::effects::CueEffectKind::Blur;
+      blur.amount = 0.5f;
+      blur.lfo[0].on = true;             // B2-2: a running oscillator with limits
+      blur.lfo[0].lo = 0.2f;
+      blur.lfo[0].hi = 0.8f;
+      blur.lfo[1].on = true;
+      blur.lfo[1].rateHz = 2.0f;
+      blur.paramE = 0.3f;
+      blur.paramF = 0.4f;
+      blur.choiceA = 2;
+      fxCue.effects.push_back(blur);
+      p.decks[0].cues.push_back(fxCue);
+      Cue tone;
+      tone.kind = CueKind::Tone;         // B2-4
+      tone.name = "Sweep";
+      tone.path = "tone://sweep";
+      tone.tone.waveform = ToneWaveform::Sweep;
+      tone.tone.sweepLowHz = 80.0;
+      tone.tone.sweepHighHz = 18000.0;
+      tone.tone.sweepSeconds = 12.0;
+      tone.tone.identifySecondsPerChannel = 3.0;
+      p.decks[0].cues.push_back(tone);
+      p.decks[0].sampler.patterns[0].bars = 4;   // B2-5: chosen, still all rests
+      p.decks[0].sampler.patterns[0].fit();
+      const auto path = dir / "codex-roundtrip.deckboy";
+      require(deckboy::showfile::save(path.string(), p), "save codex-roundtrip");
+      auto check = [&](const Project& b, const std::string& how) {
+        require(b.ltcOutputChannel == 3 && b.ltcOutputChannelCount == 8, how + ": LTC routing lost");
+        require(b.decks.size() == 1 && b.decks[0].cues.size() == 2, how + ": cues lost");
+        const Cue& c = b.decks[0].cues[0];
+        require(c.effects.size() == 1, how + ": the effect lost");
+        const auto& fx = c.effects[0];
+        require(fx.lfo[0].on && fx.lfo[0].lo == 0.2f && fx.lfo[0].hi == 0.8f, how + ": a running oscillator's limits lost");
+        require(fx.lfo[1].on && fx.lfo[1].rateHz == 2.0f, how + ": the next oscillator lost");
+        require(fx.paramE == 0.3f && fx.paramF == 0.4f && fx.choiceA == 2, how + ": the effect's later settings moved");
+        const Cue& t = b.decks[0].cues[1];
+        require(t.tone.sweepLowHz == 80.0 && t.tone.sweepHighHz == 18000.0 && t.tone.sweepSeconds == 12.0 &&
+                t.tone.identifySecondsPerChannel == 3.0, how + ": the tone's sweep or identify lost");
+        require(b.decks[0].sampler.patterns[0].bars == 4, how + ": an empty pattern's length lost");
+      };
+      check(deckboy::showfile::load(path.string()), "codex-roundtrip");
+      // A show saved before the fix: the limits written "L0.2:0.8" inside the
+      // effect's record. It must come back right too.
+      std::string text = bytes(path);
+      const std::size_t at = text.find(",L0.2~0.8");
+      require(at != std::string::npos, "codex-roundtrip: the limits are not where expected");
+      text[at + 5] = ':';
+      const auto legacy = dir / "codex-roundtrip-legacy.deckboy";
+      { std::ofstream out(legacy, std::ios::binary); out << text; }
+      check(deckboy::showfile::load(legacy.string()), "a show saved with L<lo>:<hi>");
+      std::cout << "codex-roundtrip: effect oscillator limits, LTC routing, tone sweep, an empty pattern's length\n";
     }
     if (argc == 3) roundTrip(fs::path(argv[2]), dir / "desk-again.deckboy");
     std::cout << "show-file failures: 0\n";

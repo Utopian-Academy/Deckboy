@@ -12,6 +12,10 @@
 - Fixed: the text mode of the video synth could glitch differently on two outputs that showed the same frame.
 - Fixed: when a show opened, the HyperDeck, vMix, Web Monitor and OSCQuery servers closed their sockets while their threads still used them.
 - Fixed: scheduled starts when the computer's clock jumps. In the hour that repeats when daylight saving ends, a cue scheduled in that hour fired twice, and a time sync that set the clock back could fire a cue again. After the clock jumps forward (daylight saving starts, or the computer wakes from sleep), each playlist now takes only its latest cue that came due, not every cue it skipped. A cue scheduled for 00:00:00 now fires.
+- Fixed: an effect whose oscillator was running with limits set came back wrong when the show was opened. The limits were lost, the next oscillator was off, and the effect's later settings had moved. Shows saved by earlier versions are mended as they open.
+- Fixed: the LTC output's channel and the device's channel count were not saved, so LTC came back on channel 1 of a stereo device.
+- Fixed: a Tone cue's sweep range, sweep length and identify time were not saved.
+- Fixed: a sampler pattern of rests forgot the length chosen for it.
 - **Slices expose corner-pin and mesh-point coordinates**, with a scrolling properties panel, mouse-wheel navigation and visible scroll buttons. The controls remain reachable when oscillator rows are expanded.
 - **Recording uses an available graphics-card encoder** for H.264 and HEVC: NVENC, QuickSync or AMF on Windows and Linux, and VideoToolbox on macOS. Deckboy checks each encoder with a test frame in the background. A take switches to CPU encoding if the hardware encoder refuses it; ProRes and DNxHR use the CPU. The render log names the encoder used.
 - **Live edits follow the cue everywhere it plays**, including its own output and group layers. Out points, audio tracks, speed, sound and look update while the cue is on air. Looping clips use the edited out point immediately.

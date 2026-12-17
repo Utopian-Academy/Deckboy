@@ -405,11 +405,15 @@ void writeParamLfo(std::ostream& one, const deckboy::effects::ParamLfo& lfo) {
   if (deckboy::effects::lfoShapeIsAudio(lfo.shape) && lfo.listen != 0) {
     one << ',' << lfo.listen;
   }
-  // The limits, last and TAGGED ("L<lo>:<hi>"), only when set: the fields
+  // The limits, last and TAGGED ("L<lo>~<hi>"), only when set: the fields
   // before them vary with the shape, so a position could not say what they
   // are. An older build reads the fields it knows and skips this one.
+  // "~", NOT ":" (12-17 audit, Codex B2-2): an effect's record is split on
+  // ":", so "L0.2:0.8" inside one cut its oscillators in two -- the limits
+  // lost, the next oscillator switched off, the effect's later settings
+  // moved up a place. readParamLfo takes both; parseCueEffects mends old ones.
   if (lfo.lo > 0.0005f || lfo.hi < 0.9995f) {
-    one << ",L" << lfo.lo << ':' << lfo.hi;
+    one << ",L" << lfo.lo << '~' << lfo.hi;
   }
   // The shape's own setting (a pulse's width...), tagged "K", only on a
   // shape that has one and only when it is not the middle.
@@ -438,7 +442,8 @@ void readParamLfo(const std::string& one, deckboy::effects::ParamLfo& lfo) {
   // the limits, tagged, taken out before the positional fields are read
   for (std::size_t i = 1; i < f.size(); ++i) {
     if (f[i].empty() || f[i][0] != 'L') continue;
-    const std::size_t colon = f[i].find(':');
+    // "~" since 12-17; ":" before (and still in geometry and other records).
+    const std::size_t colon = f[i].find_first_of(":~");
     if (colon != std::string::npos) {
       lfo.lo = std::clamp(finiteAtof(f[i].substr(1, colon - 1).c_str()), 0.0f, 1.0f);
       lfo.hi = std::clamp(finiteAtof(f[i].substr(colon + 1).c_str()), 0.0f, 1.0f);
@@ -906,12 +911,23 @@ std::vector<deckboy::effects::CueEffect> parseCueEffects(const std::string& text
     const std::string item =
       text.substr(start, bar == std::string::npos ? std::string::npos : bar - start);
     if (!item.empty()) {
+      // MEND A RECORD SAVED BEFORE 12-17: an oscillator's limits were written
+      // "L<lo>:<hi>" inside this ":"-split record (Codex B2-2). ",L" opens only
+      // a limits tag (never another field), so its ":" becomes "~" here.
+      std::string mended = item;
+      for (std::size_t at = mended.find(",L"); at != std::string::npos; at = mended.find(",L", at + 2)) {
+        std::size_t k = at + 2;
+        while (k < mended.size() && (std::isdigit(static_cast<unsigned char>(mended[k])) || mended[k] == '.' ||
+                                     mended[k] == '-' || mended[k] == 'e' || mended[k] == '+')) ++k;
+        if (k > at + 2 && k < mended.size() && mended[k] == ':') mended[k] = '~';
+      }
+      const std::string& record = mended;
       std::vector<std::string> parts;
       std::size_t p0 = 0;
       for (;;) {
-        const std::size_t colon = item.find(':', p0);
+        const std::size_t colon = record.find(':', p0);
         parts.push_back(
-          item.substr(p0, colon == std::string::npos ? std::string::npos : colon - p0));
+          record.substr(p0, colon == std::string::npos ? std::string::npos : colon - p0));
         if (colon == std::string::npos) break;
         p0 = colon + 1;
       }
