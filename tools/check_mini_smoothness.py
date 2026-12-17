@@ -60,7 +60,7 @@ def main():
     env = dict(os.environ)
     if not args.real_audio:
         env["SDL_AUDIO_DRIVER"] = "dummy"
-    cmd = [args.exe, "--plain", "--volume", "0", "--port", str(args.port), args.file]
+    cmd = [args.exe, "--plain", "--pair-card", "never", "--volume", "0", "--port", str(args.port), args.file]
     if args.window:
         cmd.insert(1, "--window")
     log = open(args.log, "w") if args.log else subprocess.DEVNULL

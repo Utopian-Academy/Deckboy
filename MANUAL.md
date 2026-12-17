@@ -4850,6 +4850,9 @@ once as the memory allows, and fits in a Pi 3 where the whole desk does not.
 | `--plain` | Plain log lines instead of the status panel |
 | `--overlay` | Start with the status bar shown on the output |
 | `--watch DIR` | Add new files that arrive in DIR, each once it has finished copying |
+| `--phone-port N` | Phone control port. Default 8090, the desk's phone port |
+| `--no-phone` | No phone control |
+| `--pair-card W` | When the pairing code shows at start: `first` (fullscreen, until a phone is paired; the default), `always` or `never` |
 
 **Keys** work in the terminal Mini runs in, so the whole show can be run from
 the keyboard there, over SSH included; the same keys work in the output window.
@@ -4869,6 +4872,8 @@ the keyboard there, over SSH included; the same keys work in the output window.
 | `:` | The command line: any remote command, Up recalls the last |
 | `?` | The keys, in the panel: five pages (show, editing, output and sound, playing a file, running order), `?` steps on |
 | Q Q | Quit (twice, so one stray key cannot end a show) |
+| I | Pair a phone: the pairing code on the output, when nothing is playing. I or Esc again closes it |
+| Shift+I Shift+I | Forget every paired phone |
 
 **Editing the list**, in the terminal:
 
@@ -4992,6 +4997,44 @@ A gamepad runs Mini: A is GO, B is STOP, the left face button plays or pauses,
 the top one takes the selected cue. D-pad up and down select a cue; left and
 right take the cue before or after the one on air. LB and RB go 10 seconds back
 or on. Back held for 1 second is BLACKOUT. Remote: `PADS`.
+
+#### Mini and a phone
+
+A phone on the same network runs Mini with big buttons: play and pause, the
+cue before and after, stop, the volume, blackout (held, so a pocket cannot
+press it), and the cue list, where a tap takes a cue.
+
+**Pairing.** The phone pairs from a code on the output, because a Mini box may
+have only the TV for a screen. The **pairing card** shows a QR code, a code of
+six letters and the address (`http://<address>:8090/`, and the box's `.local`
+name). Scan the QR with the phone's camera, or open the address and type the
+code. The code works only while the card is up, and only once; a wrong one
+is used up and the card shows a new one, and five wrong tries from one phone
+lock it out for a while. The phone then keeps a key of its own and stays
+paired, through restarts too.
+
+The card never covers a show. It comes up:
+
+- **at start**, fullscreen, until the first phone is paired. The first cue
+  waits under it and starts when it goes: after 30 seconds, when a phone
+  pairs, or on I or Esc. `--pair-card always` shows it at every start,
+  `--pair-card never` never;
+- **when you ask**, only while nothing is playing: I on a keyboard, the MENU
+  key of a TV remote (through HDMI-CEC), `PAIR SHOW`, or **Pair another
+  phone** on a phone already paired. It stays for a minute, and closes the
+  moment anything plays.
+
+When a phone pairs, a small badge in the corner says so for ten seconds.
+
+**Forgetting phones.** A paired phone lists the paired phones and can forget
+any of them. Shift+I twice on a keyboard forgets them all, and so does a file
+named `deckboy-forget-phones` (anything in it) on the SD card's boot partition,
+the part any computer can open: Mini forgets every phone at its next start.
+
+Phone control answers only on a private network (home and venue networks,
+Tailscale, the box itself). If the desk runs on the same computer it already
+has port 8090: give Mini another with `--phone-port`. Remote: `PAIR
+[SHOW|HIDE|STATUS]`, `PHONES [LIST|FORGET id|FORGET ALL]`.
 
 ## 26. Deckboy Pocket
 

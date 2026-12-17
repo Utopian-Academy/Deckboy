@@ -699,3 +699,20 @@ learned lead and a 600 ms settling interval. Missing cues go dark; loss of
 heartbeat keeps the current cue and retries. Local takes/GO/BACK are locked
 until SYNC STOP, including keyboard paths. Mini accepts `pattern://<type>`
 entries to match local generators.
+
+## Mini's phone control
+
+`native/mini/mini_phone.hpp` is the whole gate, with no sockets or SDL so
+`tools/mini_phone_check.cpp` (ctest `mini-phone`) tests it: request parsing,
+the same-origin rule (Host must be the address the request arrived on, the
+box's `.local` name, or localhost on loopback), the exact list of commands a
+phone may send, the pairing code (one try per code, a wrong one burns it) and
+the keys file (`mini-paired-phones.txt` in the state dir, 0600). `mini_main.cpp`
+"Phone control" does the sockets, the card and the badge on Mini's own loop;
+`tools/check_mini_phone.py` drives it end to end (Windows and the arm64 job).
+Rules that are easy to break: the card never shows while the engine is
+Playing and closes when it starts; the boot card ("first") is fullscreen
+only, so app checks in a window are not held 30 s; new strings in it are
+plain English through `hud_.log` (the card is drawn in SDL's 8x8 debug font,
+ASCII only). The desk's phone control (app_network.ipp) is separate code with
+the same rules; change both if a rule changes.
