@@ -509,16 +509,21 @@ def check_live_outgoing_looks(db):
     failures = []
     shots = [0]
 
+    stamps = {}
+
     def strip():
         shots[0] += 1
         path = os.path.join(db.root, "look%d.bmp" % shots[0])
+        stamps[shots[0]] = time.monotonic()   # when this snap was asked for
         db.send("OUTSNAP %s 1" % path)
         for _ in range(100):
             try:
                 with Image.open(path) as im:
                     im = im.convert("L")
                     w, h = im.size
-                    return im.crop((int(w * 0.82), int(h * 0.1), w, int(h * 0.9))).resize((48, 96))
+                    cropped = im.crop((int(w * 0.82), int(h * 0.1), w, int(h * 0.9))).resize((48, 96))
+                    cropped.info["t"] = stamps[shots[0]]
+                    return cropped
             except (OSError, ValueError):
                 time.sleep(0.05)
         return None
@@ -542,13 +547,24 @@ def check_live_outgoing_looks(db):
         # the take's 1.54 failed as a jump (Windows CI, 2026-12-12; the other
         # runs read 0.13-0.64 at the take). A real jump -- frozen, then caught
         # up -- is still far past the most it moves.
-        on_air = 0.0
+        # PER SECOND, NOT PER SNAP. The on-air windows are 0.3 s; the take's
+        # window is a snap, the take and a snap, which on GitHub's Windows
+        # machine is longer -- so a clip that keeps moving changed more across
+        # it with no jump at all. Melt read 1.3-1.6x its on-air change at the
+        # take there in every run from 12-13 to 12-16 (1.2x on Windy), up to
+        # 6.93 against 6.8 allowed (run 49943273502). A jump -- the outgoing
+        # picture restarting or its effect's memory starting over -- is a
+        # change far past what the time between the snaps explains, on any
+        # machine; that is what is judged, at the same 1.5x.
+        on_air_rate = 0.0
         on1 = strip()
         for _ in range(3):
             prev = on1
-            time.sleep(0.3)   # about as long as a snap, the take and a snap take
+            time.sleep(0.4)   # about as long as a snap, the take and a snap take (0.41-0.45 s on Windy)
             on1 = strip()
-            on_air = max(on_air, change(prev, on1))
+            if prev and on1:
+                dt = max(0.05, on1.info["t"] - prev.info["t"])
+                on_air_rate = max(on_air_rate, change(prev, on1) / dt)
         db.send("SELECT 2")
         db.send("TAKE")
         time.sleep(0.05)
@@ -558,15 +574,19 @@ def check_live_outgoing_looks(db):
         time.sleep(0.6)
         out2 = strip()
         at_take, live = change(on1, out0), change(out1, out2)
+        take_dt = max(0.05, out0.info["t"] - on1.info["t"]) if on1 and out0 else 0.3
+        expected = on_air_rate * take_dt   # what moving on, unbroken, would change in that time
         ok_live = live > 0.3
-        ok_take = at_take >= 0 and at_take <= on_air * 1.5 + 1.0   # + a level: the CPU and the card convert NV12 a hair apart
-        print("live outgoing (%s): %.2f change in 0.6 s of the transition -- %s; at the take %.2f (on air %.2f) -- %s"
-              % (name, live, "kept moving ok" if ok_live else "FROZEN FAIL", at_take, on_air,
+        ok_take = at_take >= 0 and at_take <= expected * 1.5 + 1.0   # + a level: the CPU and the card convert NV12 a hair apart
+        print("live outgoing (%s): %.2f change in 0.6 s of the transition -- %s; at the take %.2f in %.2f s "
+              "(on air %.2f a second, so %.2f expected) -- %s"
+              % (name, live, "kept moving ok" if ok_live else "FROZEN FAIL", at_take, take_dt, on_air_rate, expected,
                  "no jump ok" if ok_take else "JUMP FAIL"))
         if not ok_live:
             failures.append("%s froze for the transition out of it (%.2f)" % (name, live))
         if not ok_take:
-            failures.append("%s jumped at the take (%.2f against %.2f on air)" % (name, at_take, on_air))
+            failures.append("%s jumped at the take (%.2f against %.2f expected from its motion on air)"
+                            % (name, at_take, expected))
         time.sleep(3.0)
     db.send("TRANSITION 0")
     return failures

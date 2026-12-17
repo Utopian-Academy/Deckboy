@@ -859,6 +859,9 @@ class MediaEngine {
   // watchdog trips (playing, no EOF, no frame produced for several seconds):
   // the transport handler should rerack the deck and toast the operator.
   bool inprocDecodeActive() const { return inprocDecodeActive_; }
+  // Why the last cue ended, as the engine saw it at that moment (position,
+  // length, end of file, frames queued, the decode path): for a log line.
+  const std::string& lastEndDetail() const { return lastEndDetail_; }
   void* activeDecodeDevice() const { return activeDecodeDevice_; }
   // Which decoder actually ran. "cpu" answers a different question from
   // "software": on macOS and Linux the decode is on hardware and only the
@@ -2268,6 +2271,7 @@ class MediaEngine {
   DecodeDeviceProvider decodeDeviceProvider_;
   OutputSizeProvider outputSizeProvider_;
   bool inprocDecodeActive_ = false;          // active cue decodes in-process
+  std::string lastEndDetail_;                // lastEndDetail()
   const char* activeDecodeName_ = "software";  // d3d11va / videotoolbox / vaapi
   bool activeDecodeZeroCopy_ = false;        // frames never touched the CPU
   // Whether the running decode withholds keyframes (fixed at its start), and

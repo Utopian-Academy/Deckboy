@@ -760,6 +760,8 @@ class Mini {
   }
 
   void cueEnded() {
+    // Why, for the log (CI: a Pi runner where a clip "ended" before a frame).
+    std::fprintf(stderr, "mini: cue ended %s\n", engine_->lastEndDetail().c_str());
     // E: this was the last one, as asked.
     if (endAfter_) {
       endAfter_ = false;
