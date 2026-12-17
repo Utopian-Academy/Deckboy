@@ -574,6 +574,18 @@ struct Frame {
   float audio = 0;
   float zoom = 1;
   float spriteFrame = 0;
+  // ON THE WAY BETWEEN TWO MACHINES (James 12-17: "some of the morphing could
+  // be morphier"). Each is exactly its resting value AT a machine, so no
+  // machine looks any different on arrival; only the journey changes.
+  // How far an overlay has grown: the mixed amount over the larger of the two
+  // machines' amounts. 1 at a machine that has it; the beam and the figure
+  // grow out of a point and the sprites appear cell by cell, rather than
+  // fading in at full size over the picture.
+  float beamGrow = 1, figureGrow = 1, spriteGrow = 1;
+  float spriteFull = 0;   // the sprites' amount at the machine that has them
+  // 0 at a machine, 1 halfway: a liquid warp that carries one picture into
+  // the next instead of laying one over the other.
+  float between = 0;
 };
 
 // The signal before the scan lines: deflection, oscillators, mixer, figure,
@@ -587,26 +599,59 @@ inline float signalAt(const Frame& F, float u, float v, float& hueOff) {
     const float x = u * c - v * s, y = u * s + v * c;
     u = x; v = y;
   }
+  // Between two fold counts the ANGLES blend at the same radius, and below
+  // one fold the fold line sweeps in from beyond the edge. Blending the folded
+  // COORDINATES crushed part of the plane onto a line on the way (a slab of
+  // streaks halfway into Chromaton 14 and Videomancer). At whole numbers both
+  // are exactly foldKaleido.
   if (r.kaleido >= 1.0f) {
     const float lo = std::floor(r.kaleido), w = r.kaleido - lo;
-    float u1 = u, v1 = v;
-    foldKaleido(u1, v1, lo);
     if (w > 1e-4f) {
-      float u2 = u, v2 = v;
-      foldKaleido(u2, v2, lo + 1.0f);
-      u1 += (u2 - u1) * w;
-      v1 += (v2 - v1) * w;
+      auto folded = [](float a, float n) {
+        const float seg = static_cast<float>(kTau) / n;
+        a = a - seg * std::floor(a / seg);
+        return a > seg * 0.5f ? seg - a : a;
+      };
+      const float rad = std::sqrt(u * u + v * v), a0 = std::atan2(v, u);
+      const float a1 = folded(a0, lo), a2 = folded(a0, lo + 1.0f);
+      const float a = a1 + (a2 - a1) * w;
+      u = rad * std::cos(a);
+      v = rad * std::sin(a);
+    } else {
+      foldKaleido(u, v, lo);
     }
-    u = u1;
-    v = v1;
   } else if (r.kaleido > 0.0f) {
-    float u2 = u, v2 = v;
-    foldKaleido(u2, v2, 1.0f);
-    u += (u2 - u) * r.kaleido;
-    v += (v2 - v) * r.kaleido;
+    // One fold is a mirror across the horizontal axis (v -> |v|).
+    const float reach = std::sqrt(F.asp * F.asp + 1.0f) + 0.05f;
+    const float edge = reach * (1.0f - r.kaleido);
+    if (v < -edge) v = -2.0f * edge - v;
   }
-  u += (std::fabs(u) - u) * r.mirrorX;
-  v += (std::fabs(v) - v) * r.mirrorY;
+  // THE MIRROR LINE SWEEPS IN from beyond the edge to the centre. A blend of
+  // u and |u| crushed every point of the left half onto the centre line at
+  // 0.5: a slab of horizontal streaks with a hard edge, halfway between a
+  // mirrored machine and one that is not. At 0 and 1 this is exactly the old
+  // mirror (identity, |u|).
+  {
+    const float reach = std::sqrt(F.asp * F.asp + 1.0f) + 0.05f;
+    if (r.mirrorX > 0.0f) {
+      const float edge = reach * (1.0f - std::min(1.0f, r.mirrorX));
+      if (u < -edge) u = -2.0f * edge - u;
+    }
+    if (r.mirrorY > 0.0f) {
+      const float edge = reach * (1.0f - std::min(1.0f, r.mirrorY));
+      if (v < -edge) v = -2.0f * edge - v;
+    }
+  }
+  // On the way between two machines, the picture melts from one into the
+  // next: a swirl and a slow ripple, strongest halfway, none at a machine.
+  if (F.between > 0.0f) {
+    const float k = F.between;
+    const float ang = k * 0.9f * std::exp(-(u * u + v * v) * 0.6f);
+    const float ca = std::cos(ang), sa = std::sin(ang);
+    const float x = u * ca - v * sa, y = u * sa + v * ca;
+    u = x + k * 0.18f * std::sin(y * 2.3f + F.wob * 0.7f + 1.3f);
+    v = y + k * 0.18f * std::sin(x * 2.1f - F.twi * 0.6f);
+  }
   // Deflection: the magnet, the twist, the bend, the zoom.
   u += r.wobble * std::sin(v * r.wobbleFreq * 3.14159f + F.wob);
   // The twist turns each line round the upright axis by an angle that grows
@@ -648,9 +693,9 @@ inline float signalAt(const Frame& F, float u, float v, float& hueOff) {
       const float seg = static_cast<float>(kTau) / n;
       float ang = std::atan2(fv, fu) + 1.5708f;
       ang = ang - seg * std::floor(ang / seg) - seg * 0.5f;
-      d = frad * std::cos(ang) / std::cos(seg * 0.5f) - r.figureSize;
+      d = frad * std::cos(ang) / std::cos(seg * 0.5f) - r.figureSize * F.figureGrow;
     } else {
-      d = frad - r.figureSize;
+      d = frad - r.figureSize * F.figureGrow;
     }
     const float core = std::clamp(0.5f - d * 25.0f, 0.0f, 1.0f);
     const float halo = std::exp(-std::fabs(d) * 9.0f) * 0.55f;
@@ -688,8 +733,11 @@ inline float signalAt(const Frame& F, float u, float v, float& hueOff) {
         val = under > 0.42f ? 0.55f + 0.45f * under : 0.0f;
       }
     }
-    hueOff = static_cast<float>(hc % 7) / 7.0f * r.sprites;
-    s = s + (val - s) * r.sprites;
+    // Each cell arrives on its own, at its own moment of the journey.
+    const float due = static_cast<float>(hash32(hc + 3) & 0xffffU) / 65535.0f * 0.9f;
+    const float here = std::clamp((F.spriteGrow - due) * 10.0f, 0.0f, 1.0f) * F.spriteFull;
+    hueOff = static_cast<float>(hc % 7) / 7.0f * here;
+    s = s + (val - s) * here;
   }
   return std::clamp(s, 0.0f, 1.0f);
 }
@@ -720,8 +768,10 @@ inline void drawBeam(State& st, const Frame& F, const Audio& audio, Par&& par) {
             std::sin(static_cast<float>(kTau) * (t * r.beamB * 5.0f) - ph * 2.0f) * 0.25f) * amp;
     }
     const float sx = (t * 2.0f - 1.0f) * 0.96f;
-    const float x = lx + (sx - lx) * r.scope;
-    const float y = ly + (std::clamp(sy, -0.95f, 0.95f) - ly) * r.scope;
+    // Grown from the centre on the way to a machine with a beam (1 there).
+    const float grow = std::sqrt(F.beamGrow);
+    const float x = (lx + (sx - lx) * r.scope) * grow;
+    const float y = (ly + (std::clamp(sy, -0.95f, 0.95f) - ly) * r.scope) * grow;
     // x and y are in half-heights from the centre, so a circle stays round.
     const float px = W * 0.5f + x * H * 0.5f;
     const float py = H * 0.5f - y * H * 0.5f;
@@ -814,9 +864,23 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
   st.started = true;
   const auto& list = stations();
   Frame F;
-  F.r = mixRecipes(list[static_cast<std::size_t>(where.a)].r, list[static_cast<std::size_t>(where.b)].r,
-                   static_cast<float>(where.w));
+  const Recipe& ra = list[static_cast<std::size_t>(where.a)].r;
+  const Recipe& rb = list[static_cast<std::size_t>(where.b)].r;
+  F.r = mixRecipes(ra, rb, static_cast<float>(where.w));
   Recipe& r = F.r;
+  // The journey (Frame::between and the grows): resting values at a machine.
+  {
+    const float w = static_cast<float>(std::clamp(where.w, 0.0, 1.0));
+    F.between = where.a == where.b ? 0.0f : 4.0f * w * (1.0f - w);
+    auto grow = [](float mixed, float x, float y) {
+      const float most = std::max(x, y);
+      return most > 1e-4f ? std::clamp(mixed / most, 0.0f, 1.0f) : 1.0f;
+    };
+    F.beamGrow = grow(r.beam, ra.beam, rb.beam);
+    F.figureGrow = std::sqrt(grow(r.figure, ra.figure, rb.figure));
+    F.spriteGrow = grow(r.sprites, ra.sprites, rb.sprites);
+    F.spriteFull = std::max(ra.sprites, rb.sprites);
+  }
 
   // The sound, smoothed a little so a beat swells rather than flickers.
   const float lvl = static_cast<float>(std::clamp(audio.level, 0.0, 1.0));
