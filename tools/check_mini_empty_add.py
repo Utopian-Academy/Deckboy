@@ -75,11 +75,21 @@ def main():
                             break
                         time.sleep(0.25)
                 added = send("ADD " + clip).strip()
-                time.sleep(2.0)
-                status = send("STATUS")
-                decoded = int((re.search(r"decoded=(\d+)", status) or [0, "0"])[1])
-                shown = int((re.search(r"frames_shown=(\d+)", status) or [0, "0"])[1])
-                played = "status=Playing" in status or (decoded >= 5 and shown >= 1)
+                # Up to 20 s for the first frame (see check_mini_package: the
+                # runner's software OpenGL builds its NV12 path at the first
+                # picture, 3-8 s), and how long it took.
+                added_at = time.monotonic()
+                decoded = shown = 0
+                status = ""
+                while time.monotonic() - added_at < 20.0:
+                    time.sleep(0.5)
+                    status = send("STATUS")
+                    decoded = int((re.search(r"decoded=(\d+)", status) or [0, "0"])[1])
+                    shown = int((re.search(r"frames_shown=(\d+)", status) or [0, "0"])[1])
+                    if decoded >= 5 and shown >= 1:
+                        break
+                first_frame = time.monotonic() - added_at
+                played = decoded >= 5 and shown >= 1
                 try:
                     send("QUIT")
                 except OSError:
@@ -91,8 +101,8 @@ def main():
                     proc.kill()
         text = open(log_path, errors="replace").read()
         ended = [line for line in text.splitlines() if "cue ended" in line or "end of list" in line or "a frame took" in line or "decoders opened" in line]
-        print("try %d: ADD -> %s; %s (decoded=%d, frames_shown=%d) %s"
-              % (i + 1, added, "played" if played else "NOT played", decoded, shown, " | ".join(ended)))
+        print("try %d: ADD -> %s; %s in %.1f s (decoded=%d, frames_shown=%d) %s"
+              % (i + 1, added, "played" if played else "NOT played", first_frame, decoded, shown, " | ".join(ended)))
         if not played:
             failed += 1
             print(text[-1500:])

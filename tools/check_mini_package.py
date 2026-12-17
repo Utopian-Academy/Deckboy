@@ -202,8 +202,21 @@ try:
     else:
         before = send("STATUS")
         added = send("ADD " + clip).strip()
-        time.sleep(2.0)
-        after = send("STATUS")
+        # UP TO 20 S FOR THE FIRST FRAME, as the first case allows. This waited
+        # a fixed 2 s and failed now and then on the ARM runner since 12-12: its
+        # first video picture goes up through Mesa's software OpenGL, which
+        # builds its NV12 path on the CPU and holds Mini's loop 3-8 s (gdb,
+        # 12-17: MediaEngine::uploadFrame -> SDL_UpdateNVTexture -> swrast_dri).
+        # How long it took is printed, so a slower start is seen, not hidden.
+        added_at = time.monotonic()
+        after = ""
+        while time.monotonic() - added_at < 20.0:
+            time.sleep(0.5)
+            after = send("STATUS")
+            if int((re.search(r"decoded=(\d+)", after) or [0, "0"])[1]) >= 5 and \
+               int((re.search(r"frames_shown=(\d+)", after) or [0, "0"])[1]) >= 1:
+                break
+        print("started with nothing: first frame %.1f s after the ADD" % (time.monotonic() - added_at))
         # PLAYED, as the first case judges it: on the ARM runner (no graphics
         # card, about 5 frames a second drawn) the 8 s clip had already ended
         # when STATUS was answered -- status=Stopped with frames shown
