@@ -125,6 +125,7 @@ struct HudState {
   bool shuffle = false;     // Z
   bool endAfter = false;    // E: stops when this cue ends
   double glide = 0.0;       // G: crossfade seconds; 0 is a cut
+  bool phone = false;       // Shift+I: phone control is on
 };
 
 // Terminal-only containment. Own clock/RNG/state, with no reference to a cue,
@@ -555,12 +556,12 @@ class Hud {
        "X X remove it   R rename it   T its still time",
        "Shift+L loop this cue   Shift+W watch folder",
        "Tab completes paths after A, O, W, Shift+W"},
-      {"OUTPUT AND SOUND  3/5                  ? next page",
+      {"OUTPUT, SOUND, PHONE  3/5              ? next page",
        "D next display   F fullscreen / window",
        "V output on / off (the sound carries on)",
-       "P next sound device",
-       ":displays and :audio list what there is",
-       ":display 2   :audio <name>   pick by number/name"},
+       "P next sound device   :displays  :audio list",
+       ":display 2   :audio <name>   pick by number/name",
+       "Shift+I phone control on / off   I pair a phone"},
       {"PLAYING A FILE  4/5                    ? next page",
        ", . one frame back / on (pauses)",
        "{ } one second back / on   [ ] ten seconds",
@@ -602,9 +603,10 @@ class Hud {
                       (s.fullscreen ? "" : " window") + (s.outputOn ? "" : " OFF");
     std::string volText = " " + std::to_string(s.volume);
     // The running order's switches, only when they are on: SHUF (Z), LAST
-    // (E, this is the last cue) and XF (G, crossfading between cues).
+    // (E, this is the last cue) and XF (G, crossfading between cues); and
+    // PHONE (Shift+I), phone control.
     const std::string flags = std::string(s.shuffle ? " SHUF" : "") + (s.endAfter ? " LAST" : "") +
-                              (s.glide > 0.0 ? " XF" : "");
+                              (s.glide > 0.0 ? " XF" : "") + (s.phone ? " PHONE" : "");
     out = fit(out, std::max(8, kInner - 2 - (4 + 10 + 5 + 5 + 3 + columns(flags) + 2)));
     std::string d = std::string(ink::kDim) + "VOL " + ink::kMid + repeat(glyph::kPip, pips) + ink::kDeep + repeat(glyph::kPipOff, 10 - pips) +
                     ink::kReset + fit(volText, 5) + ink::kDim + "LOOP " + ink::kReset + (s.loop ? "on " : "off") +

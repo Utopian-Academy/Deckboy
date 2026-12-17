@@ -290,11 +290,18 @@ inline Ask commandAllowed(const std::string& command, std::string* forgetId = nu
     return Ask::Refused;
   }
   if (words.size() == 2) {
-    if (words[0] == "TAKE") return number(words[1], 1, 99999) ? Ask::Transport : Ask::Refused;
-    if (words[0] == "VOLUME") return number(words[1], 0, 100) ? Ask::Transport : Ask::Refused;
-    if (words[0] == "BLACKOUT") {
+    const std::string& w = words[0];
+    if (w == "TAKE" || w == "SELECT" || w == "QUEUE") return number(words[1], 1, 99999) ? Ask::Transport : Ask::Refused;
+    if (w == "VOLUME") return number(words[1], 0, 100) ? Ask::Transport : Ask::Refused;
+    // SEEK -10 / SEEK 10: whole seconds, at most ten minutes either way.
+    if (w == "SEEK") {
+      const std::string& s = words[1];
+      return number(s[0] == '-' ? s.substr(1) : s, 1, 600) ? Ask::Transport : Ask::Refused;
+    }
+    if (w == "BLACKOUT" || w == "LOOP" || w == "MUTE" || w == "SHUFFLE" || w == "ENDAFTER") {
       return words[1] == "ON" || words[1] == "OFF" || words[1] == "TOGGLE" ? Ask::Transport : Ask::Refused;
     }
+    if (w == "CROSSFADE") return words[1] == "NEXT" ? Ask::Transport : Ask::Refused;
     if (words[0] == "PAIR" && words[1] == "ANOTHER") return Ask::PairAnother;
     return Ask::Refused;
   }

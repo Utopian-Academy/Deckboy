@@ -4851,8 +4851,9 @@ once as the memory allows, and fits in a Pi 3 where the whole desk does not.
 | `--overlay` | Start with the status bar shown on the output |
 | `--watch DIR` | Add new files that arrive in DIR, each once it has finished copying |
 | `--phone-port N` | Phone control port. Default 8090, the desk's phone port |
-| `--no-phone` | No phone control |
-| `--pair-card W` | When the pairing code shows at start: `first` (fullscreen, until a phone is paired; the default), `always` or `never` |
+| `--phone` | Phone control on. Without it, phone control is as Shift+I last left it (off at first) |
+| `--no-phone` | No phone control: I and Shift+I cannot turn it on |
+| `--pair-card W` | The pairing code at start: `never` (the default), `first` (fullscreen, until a phone is paired) or `always` |
 
 **Keys** work in the terminal Mini runs in, so the whole show can be run from
 the keyboard there, over SSH included; the same keys work in the output window.
@@ -4872,8 +4873,8 @@ the keyboard there, over SSH included; the same keys work in the output window.
 | `:` | The command line: any remote command, Up recalls the last |
 | `?` | The keys, in the panel: five pages (show, editing, output and sound, playing a file, running order), `?` steps on |
 | Q Q | Quit (twice, so one stray key cannot end a show) |
-| I | Pair a phone: the pairing code on the output, when nothing is playing. I or Esc again closes it |
-| Shift+I Shift+I | Forget every paired phone |
+| I | Pair a phone: the pairing code on the output, when nothing is playing (it turns phone control on). I or Esc again closes it |
+| Shift+I | Phone control on or off. Mini remembers it |
 
 **Editing the list**, in the terminal:
 
@@ -5000,9 +5001,19 @@ or on. Back held for 1 second is BLACKOUT. Remote: `PADS`.
 
 #### Mini and a phone
 
-A phone on the same network runs Mini with big buttons: play and pause, the
-cue before and after, stop, the volume, blackout (held, so a pocket cannot
-press it), and the cue list, where a tap takes a cue.
+A phone on the same network runs Mini, the way the desk's phone page runs the
+desk. It shows what is on air, its time and what plays next, with a big GO
+(it plays the cue on standby, or pauses and plays the one on air), the cue
+before and after, 10 seconds back and on, stop, blackout (held, so a pocket
+cannot press it), loop, mute, the volume, and the running order's switches:
+shuffle, stop after this cue and crossfade. In the cue list a tap puts a cue on
+standby (or next, while one is on air) and a press held takes it at once.
+
+**Off until you turn it on.** Phone control is off at first, and nothing
+listens on the network. **Shift+I** turns it on and off, and Mini remembers
+that through restarts; turning it off never stops the show, and paired phones
+stay paired. I (pair a phone) turns it on too. `--phone` turns it on for a
+run, and `--no-phone` keeps it off whatever Shift+I said.
 
 **Pairing.** The phone pairs from a code on the output, because a Mini box may
 have only the TV for a screen. The **pairing card** shows a QR code, a code of
@@ -5015,10 +5026,10 @@ paired, through restarts too.
 
 The card never covers a show. It comes up:
 
-- **at start**, fullscreen, until the first phone is paired. The first cue
-  waits under it and starts when it goes: after 30 seconds, when a phone
-  pairs, or on I or Esc. `--pair-card always` shows it at every start,
-  `--pair-card never` never;
+- **at start**, only if you ask for it: `--pair-card first` shows it
+  fullscreen until the first phone is paired, and `--pair-card always` at
+  every start. The first cue waits under it and starts when it goes: after 30
+  seconds, when a phone pairs, or on I or Esc;
 - **when you ask**, only while nothing is playing: I on a keyboard, the MENU
   key of a TV remote (through HDMI-CEC), `PAIR SHOW`, or **Pair another
   phone** on a phone already paired. It stays for a minute, and closes the
@@ -5027,14 +5038,14 @@ The card never covers a show. It comes up:
 When a phone pairs, a small badge in the corner says so for ten seconds.
 
 **Forgetting phones.** A paired phone lists the paired phones and can forget
-any of them. Shift+I twice on a keyboard forgets them all, and so does a file
+any of them. `PHONES FORGET ALL` forgets them all, and so does a file
 named `deckboy-forget-phones` (anything in it) on the SD card's boot partition,
 the part any computer can open: Mini forgets every phone at its next start.
 
 Phone control answers only on a private network (home and venue networks,
 Tailscale, the box itself). If the desk runs on the same computer it already
 has port 8090: give Mini another with `--phone-port`. Remote: `PAIR
-[SHOW|HIDE|STATUS]`, `PHONES [LIST|FORGET id|FORGET ALL]`.
+[SHOW|HIDE|STATUS]`, `PHONES [LIST|ON|OFF|TOGGLE|FORGET id|FORGET ALL]`.
 
 ## 26. Deckboy Pocket
 

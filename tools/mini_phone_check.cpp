@@ -101,12 +101,16 @@ int main(int argc, char** argv) {
 
     // ── What a phone may send ──
     for (const char* ok : {"GO", "PLAY", "PAUSE", "STOP", "SKIP", "SKIPBACK", "NEXT", "PREV", "TAKE 1", "TAKE 12",
-                           "VOLUME 0", "VOLUME 100", "BLACKOUT ON", "BLACKOUT OFF", "BLACKOUT TOGGLE"})
+                           "VOLUME 0", "VOLUME 100", "BLACKOUT ON", "BLACKOUT OFF", "BLACKOUT TOGGLE",
+                           "SELECT 3", "QUEUE 4", "SEEK 10", "SEEK -10", "SEEK 600", "SEEK -600", "LOOP TOGGLE",
+                           "MUTE ON", "SHUFFLE OFF", "ENDAFTER TOGGLE", "CROSSFADE NEXT"})
       check(commandAllowed(ok) == Ask::Transport, "transport allowed");
     for (const char* no : {"", "QUIT", "play", "TAKE", "TAKE 0", "TAKE 01", "TAKE -1", "TAKE 1 2", "VOLUME 101",
                            "VOLUME 50.5", "BLACKOUT", "BLACKOUT MAYBE", "OUTSNAP /tmp/x.bmp", "WATCH /", "PAIR SHOW",
                            "PHONES FORGET ALL", "PHONES FORGET 12345678x", "GO ", " GO", "GO  STOP", "GO\nQUIT",
-                           "SYNC FOLLOW 1.2.3.4", "PHONES LIST"})
+                           "SYNC FOLLOW 1.2.3.4", "PHONES LIST", "PHONES OFF", "PHONES ON", "SEEK 0", "SEEK 601",
+                           "SEEK +10", "SEEK --10", "SEEK -", "SEEK 1.5", "SELECT 0", "QUEUE CLEAR", "LOOP", "MUTE MAYBE",
+                           "CROSSFADE 2", "SEEKPOS 10", "CUELOOP 1 ON", "PANIC", "SPEED 2"})
       check(commandAllowed(no) == Ask::Refused, "everything else refused");
     std::string id;
     check(commandAllowed("PAIR ANOTHER") == Ask::PairAnother, "pair another");
@@ -212,8 +216,22 @@ int main(int argc, char** argv) {
       const std::string page = mini::phone::page();
       check(page.rfind("<!doctype html>", 0) == 0 || page.rfind("<!DOCTYPE html>", 0) == 0, "the page is a page");
       for (const char* needed : {"/mini/pair", "/mini/state", "/mini/command", "X-Deckboy-Key", "X-Deckboy-Pair",
-                                 "PAIR ANOTHER", "PHONES FORGET", "BLACKOUT TOGGLE", "TAKE ", "VOLUME "})
+                                 "PAIR ANOTHER", "PHONES FORGET", "BLACKOUT TOGGLE", "TAKE ", "VOLUME ", "'GO'",
+                                 "SELECT ", "QUEUE ", "SEEK -10", "SEEK 10", "LOOP TOGGLE", "MUTE TOGGLE",
+                                 "SHUFFLE TOGGLE", "ENDAFTER TOGGLE", "CROSSFADE NEXT"})
         check(page.find(needed) != std::string::npos, "the page uses the endpoints and commands the server knows");
+      // Every command the page sends is one a phone may send.
+      for (std::size_t at = page.find("send('"); at != std::string::npos; at = page.find("send('", at + 1)) {
+        const std::size_t end = page.find('\'', at + 6);
+        std::string cmd = page.substr(at + 6, end - at - 6);
+        if (!cmd.empty() && cmd.back() == ' ') cmd += cmd == "PHONES FORGET " ? "0123abcd" : "1";
+        if (commandAllowed(cmd) == Ask::Refused) std::cerr << "  the page sends " << cmd << "\n";
+        check(commandAllowed(cmd) != Ask::Refused, "the page sends only what a phone may");
+      }
+      for (std::size_t at = page.find("data-cmd=\""); at != std::string::npos; at = page.find("data-cmd=\"", at + 1)) {
+        const std::size_t end = page.find('"', at + 10);
+        check(commandAllowed(page.substr(at + 10, end - at - 10)) == Ask::Transport, "the page's buttons send what a phone may");
+      }
       check(page.find("http://") == std::string::npos && page.find("https://") == std::string::npos,
             "the page loads nothing from elsewhere");
     }

@@ -10,12 +10,16 @@ port). It checks:
     out for a while;
   - a paired phone's key works, a made-up one gets 401, and the key survives a
     restart;
-  - a phone may play, pause, take a cue, set the volume and black out, and
-    nothing else (QUIT, OUTSNAP, PAIR SHOW and the like are refused);
+  - phone control is off at first; Shift+I turns it on and Mini remembers it
+    across a restart; PHONES OFF turns it off and the show carries on;
+    --no-phone keeps it off whatever Shift+I said;
+  - a phone may run the show (GO, take, standby and queue a cue, seek, skip,
+    volume, blackout, loop, mute, shuffle, stop after, crossfade) and nothing
+    else (QUIT, OUTSNAP, PAIR SHOW and the like are refused);
   - the card is drawn on the output, never shows while something plays, and
     closes when something does;
   - "pair another phone" from a paired phone, and forgetting one phone;
-  - Shift+I twice forgets every phone, and so does a deckboy-forget-phones
+  - PHONES FORGET ALL forgets every phone, and so does a deckboy-forget-phones
     file in the state folder at the next start;
   - --pair-card always holds the first cue under the card until it closes.
 
@@ -222,7 +226,20 @@ def main():
         print("check: Deckboy Mini's phone control\n")
         start()
         st = pair_status()
-        note("phone control is on, port %d, nothing paired" % PHONE,
+        note("phone control is off at first", field("phone", st) == "off", st)
+        try:
+            http("GET", "/")
+            listening = True
+        except OSError:
+            listening = False
+        note("and nothing answers on the phone port", not listening)
+        send("PRESS I")
+        st = pair_status()
+        note("Shift+I turns it on", field("phone", st) == "on", st)
+        stop()
+        start()
+        st = pair_status()
+        note("phone control is on after a restart (remembered), port %d, nothing paired" % PHONE,
              field("phone", st) == "on" and field("port", st) == str(PHONE) and field("phones", st) == "0", st)
         note("no card at start in a window", field("card", st) == "down", st)
 
@@ -317,9 +334,38 @@ def main():
         note("SKIP takes the next cue", status == 200 and field("active") == "3", "%s %s" % (status, body))
         status, body = command(key, "SKIPBACK")
         note("SKIPBACK the one before", status == 200 and field("active") == "2", "%s %s" % (status, body))
+        _, s = state(key)
+        note("the phone sees what plays next", s.get("next") == 3 and s.get("nextName"), s.get("next"))
+        status, body = command(key, "SELECT 1")
+        note("SELECT 1 picks cue 1", status == 200 and field("selected") == "1", "%s %s" % (status, body))
+        status, body = command(key, "QUEUE 1")
+        note("QUEUE 1 queues a cue", status == 200 and field("queued") == "1", "%s %s" % (status, body))
+        command(key, "QUEUE 1")
+        status, body = command(key, "SEEK 2")
+        note("SEEK 2", status == 200, "%s %s" % (status, body))
+        status, body = command(key, "SEEK -2")
+        note("SEEK -2", status == 200, "%s %s" % (status, body))
+        flags = {}
+        for verb, key_ in [("LOOP", "loop"), ("MUTE", "muted"), ("SHUFFLE", "shuffle"), ("ENDAFTER", "endAfter")]:
+            before = state(key)[1].get(key_)
+            status, _ = command(key, verb + " TOGGLE")
+            after = state(key)[1].get(key_)
+            command(key, verb + " TOGGLE")
+            flags[verb] = (status, before, after)
+        note("LOOP, MUTE, SHUFFLE and ENDAFTER toggle, and the phone sees them",
+             all(st_ == 200 and isinstance(b, bool) and a is (not b) for st_, b, a in flags.values()), flags)
+        status, _ = command(key, "CROSSFADE NEXT")
+        xf = state(key)[1].get("crossfade")
+        note("CROSSFADE NEXT, and the phone sees it", status == 200 and isinstance(xf, (int, float)) and xf > 0, (status, xf))
+        send("CROSSFADE 0")
+        status, body = command(key, "GO")
+        note("GO", status == 200 and wait_for(lambda: field("status"), "Playing") == "Playing", "%s %s" % (status, body))
+        command(key, "PAUSE")
+        wait_for(lambda: field("status"), "Paused")
         refused = []
         for text in ["QUIT", "OUTSNAP " + os.path.join(work, "x.bmp"), "PAIR SHOW", "PHONES FORGET ALL",
-                     "WATCH " + work, "SYNC FOLLOW 127.0.0.1", "VOLUME 101", "TAKE 0", "play", "GO\nQUIT"]:
+                     "WATCH " + work, "SYNC FOLLOW 127.0.0.1", "VOLUME 101", "TAKE 0", "play", "GO\nQUIT",
+                     "PHONES OFF", "SEEK 601", "CROSSFADE 3", "SPEED 2"]:
             status, _ = command(key, text)
             if status != 400:
                 refused.append((text, status))
@@ -359,17 +405,35 @@ def main():
         note("for two seconds the first time", status == 200, status)
         send("PHONES FORGET ALL")
 
-        # ── Kept across a restart; Shift+I twice; the forget file ──
+        # ── Kept across a restart; off and on; forgetting them all ──
         send("PAIR SHOW")
         status, _, key = pair(field("code", pair_status()))
         key = key.strip()
         stop()
         start()
         note("a paired phone stays paired after a restart", state(key)[0] == 200, state(key)[0])
-        send("PRESS I")
-        note("Shift+I once forgets nothing", state(key)[0] == 200, state(key)[0])
-        send("PRESS I")
-        note("Shift+I twice forgets every phone", state(key)[0] == 401 and field("phones", pair_status()) == "0",
+        send("PLAY")
+        wait_for(lambda: field("status"), "Playing")
+        reply = send("PHONES OFF")
+        try:
+            http("GET", "/")
+            listening = True
+        except OSError:
+            listening = False
+        note("PHONES OFF: the phone port closes and the show plays on",
+             reply.startswith("OK") and not listening and field("status") == "Playing", reply)
+        send("PAUSE")
+        stop()
+        start()
+        note("and Mini remembers it is off", field("phone", pair_status()) == "off", pair_status())
+        reply = send("PAIR SHOW")
+        st = pair_status()
+        note("asking for the pairing code turns it on", reply.startswith("OK") and field("phone", st) == "on" and
+             field("card", st) == "up", reply + " | " + st)
+        send("PAIR HIDE")
+        note("with the phone still paired", state(key)[0] == 200, state(key)[0])
+        send("PHONES FORGET ALL")
+        note("PHONES FORGET ALL forgets every phone", state(key)[0] == 401 and field("phones", pair_status()) == "0",
              pair_status())
         send("PAIR SHOW")
         status, _, key = pair(field("code", pair_status()))
@@ -408,7 +472,12 @@ def main():
 
         start(["--no-phone"])
         st = pair_status()
-        note("--no-phone: off, and PAIR SHOW says why", field("phone", st) == "off" and send("PAIR SHOW").startswith("ERR"), st)
+        note("--no-phone: off though Mini remembers it on, and PAIR SHOW says why",
+             field("phone", st) == "off" and send("PAIR SHOW").startswith("ERR"), st)
+        send("PRESS I")
+        reply = send("PHONES ON")
+        note("and Shift+I and PHONES ON cannot turn it on", reply.startswith("ERR") and field("phone", pair_status()) == "off",
+             reply)
         stop()
     finally:
         stop()
