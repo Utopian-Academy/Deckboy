@@ -15,6 +15,16 @@
 - **Remote controls validate their arguments**, including on/off words, speed and pan ranges, and complete, finite numeric values.
 - **Audio plugins receive batches of control changes across successive audio blocks**, preserving settings when many controls move together.
 - **The Dashboard takes its own clicks when opened over Settings.**
+- Fixed: **a camera, window or app source that sends no picture says so.** Until its first frame, a source showed green stripes with no words, which looked like broken video or a graphics fault. It now shows a dark card reading **WAITING FOR** and the source's name, and after 5 seconds with nothing, **NO PICTURE FROM** it, with **IS IT ON, AND NOT IN USE BY ANOTHER APP?** The row keeps the source's icon instead of a picture of the card. An OBS Virtual Camera that OBS has not started sends nothing, for example.
+- Fixed: **the render log says why a source has no picture**: once per take, how long it waited, whether the capture stopped, and what ffmpeg reported (a camera that is not there, one that is busy). Before, a failed capture left no trace in any log.
+- New: **REPORT A PROBLEM makes the report for you.** It saves one file, "Deckboy report" with the date, on your Desktop, with the version, the system, the graphics renderer and the end of Deckboy's logs; shows it selected in a window; and opens the report form on GitHub already holding the log lines that usually say what went wrong. Drag the file into the form and press Submit. Nothing leaves the computer until you do.
+- Fixed: **phone control's address prefers Wi-Fi.** On a computer on both a wired network and Wi-Fi, the QR code and the phone server used the wired address, which a phone on the Wi-Fi cannot reach, so pairing failed.
+
+### Pocket
+- Fixed: **a tap while you type does not press the control under the text.** Setting the remote passphrase (MENU > PHONE), a tap to finish, or any tap after Android's Back had put the keyboard away, went through to the button underneath, such as < MENU, and the PHONE page was gone. A tap on the text brings the keyboard back; a tap anywhere else keeps what you typed, as Enter does. The same goes for the desk address and every name.
+
+### Mini
+- Fixed: **a short clip plays even when the decoder is slow to open.** On a Raspberry Pi, a clip's clock ran while its decoder was still opening, so a short first clip could end before a frame was shown.
 
 ## 2026-12-12 - v0.99.435 (an output with no screen, for NDI and other feeds; lip sync comes back at once after a pause in the sound)
 
