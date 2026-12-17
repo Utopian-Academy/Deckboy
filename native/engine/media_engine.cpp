@@ -6985,12 +6985,17 @@ void MediaEngine::handlePlaybackEnd() {
     return;
   }
   {
+#if DECKBOY_INPROC_DECODE
+    const bool openPending = inprocOpen_ != nullptr;
+#else
+    const bool openPending = false;
+#endif
     char detail[256];
     std::snprintf(detail, sizeof(detail),
                   "at %.3f of %.3f s, eof=%d, queued=%zu, decoding=%s, open=%s, clock trim %.4f",
                   currentPosition_, duration_, decoderEof_.load() ? 1 : 0, static_cast<std::size_t>(queuedFrames()),
                   !decodersRunning_ ? "none" : inprocDecodeActive_ ? "in-process" : "pipe",
-                  inprocOpen_ ? "pending" : "done", clockTrim_);
+                  openPending ? "pending" : "done", clockTrim_);
     lastEndDetail_ = detail;
   }
   CueEndAction act = resolvedCueEndAction(*activeCue_);
