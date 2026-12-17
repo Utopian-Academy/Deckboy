@@ -837,7 +837,10 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
   st.frameNo += 1;
   auto wrap = [](double& p, double m) { p = std::fmod(p, m); };
   wrap(st.phA, 4096.0); wrap(st.phB, 4096.0); wrap(st.wob, 4096.0 * kTau); wrap(st.twi, 4096.0 * kTau);
-  wrap(st.spinA, kTau); wrap(st.cyc, 1.0); wrap(st.beamPh, 4096.0 * kTau); wrap(st.orb, 4096.0 * kTau);
+  // The orbit is also read at 1.37x and the beam at 1.3x: wrapped at 4096
+  // turns those jumped by part of a turn (a one-frame skip every few hours).
+  // At 4000 turns every multiple lands on a whole turn (5480, 5200).
+  wrap(st.spinA, kTau); wrap(st.cyc, 1.0); wrap(st.beamPh, 4000.0 * kTau); wrap(st.orb, 4000.0 * kTau);
   F.phA = static_cast<float>(st.phA);
   F.phB = static_cast<float>(st.phB);
   F.wob = static_cast<float>(st.wob);
