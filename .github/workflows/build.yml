@@ -1972,6 +1972,17 @@ jobs:
         if: matrix.features == 'all'
         run: python -m pip install --disable-pip-version-check pillow
 
+      # Mini's phone control in a step of its own, before the long desk
+      # checks: a desk check that stops the job must not hide Mini's result.
+      - name: Mini phone control
+        if: matrix.features == 'all'
+        shell: pwsh
+        run: |
+          $env:TEMP = $env:RUNNER_TEMP
+          $env:TMP = $env:RUNNER_TEMP
+          python tools/check_mini_phone.py --exe build/Release/deckboy-mini.exe
+          if ($LASTEXITCODE -ne 0) { throw "Mini phone control failed" }
+
       - name: Programme capture cadence and Main 10 picture
         if: matrix.features == 'all'
         shell: pwsh
@@ -2115,8 +2126,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Mini game controllers failed" }
           python tools/check_mini_cold_open.py --exe build/Release/deckboy-mini.exe
           if ($LASTEXITCODE -ne 0) { throw "Mini lost a short first clip to a slow decoder open" }
-          python tools/check_mini_phone.py --exe build/Release/deckboy-mini.exe
-          if ($LASTEXITCODE -ne 0) { throw "Mini phone control failed" }
           python tools/check_audio_patch.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "named outputs and the patch failed" }
           python tools/check_tape_speed.py --exe build\Release\Deckboy.exe
