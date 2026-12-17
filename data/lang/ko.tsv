@@ -6443,3 +6443,4 @@ Which machine it stands at, 1962 to 2026. Between two, the picture is part of ea
 0 stands still; above 0 it goes from machine to machine by itself, faster as it rises	0 정지; 0보다 크면 스스로 머신에서 머신으로 이동하며, 값이 클수록 빠름
 0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: 머신 변경에 걸리는 시간, 약 0.1초~9초, 초당 최대 세 머신
 LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [값]
+Shift+I phone control on / off   I pair a phone	Shift+I 휴대폰 제어 켜기 / 끄기   I 휴대폰 페어링

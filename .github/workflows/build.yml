@@ -1138,6 +1138,8 @@ jobs:
           # Started with nothing, then given a clip: ten times, with the
           # engine's reason on any failure (intermittent here since 12-12).
           python3 tools/check_mini_empty_add.py --exe build/deckboy-mini --mini-lib /opt/ffmpeg-mini/lib --tries 10
+          # Phone control on the Pi's own build: pairing, the gate, the card.
+          python3 tools/check_mini_phone.py --exe build/deckboy-mini --headless --mini-lib /opt/ffmpeg-mini/lib
 
       - name: Upload Deckboy Mini (ARM64)
         if: always()
@@ -2113,6 +2115,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Mini game controllers failed" }
           python tools/check_mini_cold_open.py --exe build/Release/deckboy-mini.exe
           if ($LASTEXITCODE -ne 0) { throw "Mini lost a short first clip to a slow decoder open" }
+          python tools/check_mini_phone.py --exe build/Release/deckboy-mini.exe
+          if ($LASTEXITCODE -ne 0) { throw "Mini phone control failed" }
           python tools/check_audio_patch.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "named outputs and the patch failed" }
           python tools/check_tape_speed.py --exe build\Release\Deckboy.exe

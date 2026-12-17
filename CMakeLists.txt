@@ -1602,6 +1602,15 @@ if(BUILD_TESTING)
   endif()
   add_test(NAME mini-hud COMMAND deckboy-mini-hud-check "${CMAKE_CURRENT_BINARY_DIR}/mini-hud-state")
   set_tests_properties(mini-hud PROPERTIES TIMEOUT 15)
+  # Mini's phone control: the pairing code, keys, lockouts and what a phone
+  # may send (native/mini/mini_phone.hpp), without a network or a window.
+  add_executable(deckboy-mini-phone-check tools/mini_phone_check.cpp)
+  target_include_directories(deckboy-mini-phone-check PRIVATE native)
+  if(WIN32)
+    target_compile_definitions(deckboy-mini-phone-check PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+  endif()
+  add_test(NAME mini-phone COMMAND deckboy-mini-phone-check "${CMAKE_CURRENT_BINARY_DIR}/mini-phone-state")
+  set_tests_properties(mini-phone PROPERTIES TIMEOUT 15)
   # Unicode's bidi conformance files against native/core/bidi.cpp. CI fetches
   # BidiTest.txt and BidiCharacterTest.txt for the Unicode version the tables
   # were generated from and runs this; see tools/bidi_check.cpp.

@@ -39,6 +39,9 @@
 #include "engine/stage_timings.hpp"
 #include "mini/mini_hud.hpp"
 #include "mini/mini_keys.hpp"
+#include "mini/mini_phone.hpp"
+#include "mini/mini_phone_page.hpp"
+#include "extras/upstream/qrcodegen/qrcodegen.hpp"
 #include "platform/network.hpp"
 #include "platform/pdf_import.hpp"
 
@@ -90,6 +93,12 @@ const char* kUsage =
   "  --port N       remote control port. Default 5510 (the desk's).\n"
   "  --follow HOST  follow a desk at IPv4 address[:port]. Default port 5510.\n"
   "  --remote       accept remote control from the network, not only this machine\n"
+  "  --phone-port N phone control port. Default 8090 (the desk's phone port).\n"
+  "  --phone        phone control on. Otherwise it is as Shift+I last left it\n"
+  "                 (off at first)\n"
+  "  --no-phone     no phone control, and I and Shift+I cannot turn it on\n"
+  "  --pair-card W  the pairing code at start: never (the default), first\n"
+  "                 (fullscreen, until a phone is paired) or always\n"
   "  --plain        plain log lines instead of the status panel\n"
   "  --overlay      start with the status bar shown on the output (H toggles it)\n"
   "  --watch DIR    add new files that arrive in DIR, once each has finished copying\n"
@@ -101,6 +110,8 @@ const char* kUsage =
   "  Up/Down pick a cue   Left/Right take previous/next   0-9 type a cue number\n"
   "  [ ] seek 10s   - + volume   S stop   B blackout   L loop   F fullscreen\n"
   "  H status bar on the output   A add files   : command line   ? help   Q Q quit\n"
+  "  I pair a phone: the code on the output (only when nothing is playing)\n"
+  "  Shift+I phone control on / off (Mini remembers)\n"
   "Editing the list, in this terminal:\n"
   "  < > move the selected cue   X X remove it   R rename   T still time\n"
   "  Shift+L loop this cue   W save the list   O open a list\n"
@@ -123,7 +134,7 @@ const char* kRemoteHelp =
   "SPEED 0.25-4 | MUTE ON|OFF|TOGGLE | FRAME [BACK] | ABLOOP [a b|OFF] | SUBS [ON|OFF] | AUDIOTRACK n|NEXT | "
   "FIND words | QUEUE [n|CLEAR] | ENDAFTER ON|OFF|TOGGLE | SHUFFLE ON|OFF|TOGGLE | "
   "SYNC FOLLOW <desk>|STOP|STATUS | BACK | CLOCK REMAINING|ELAPSED|TOGGLE | CROSSFADE seconds|NEXT | WATCH [folder|ON|OFF|TOGGLE] | "
-  "PADS [VIRTUAL ADD [GAMEPAD]|BUTTON i v|HAT i v|REMOVE]\n";
+  "PADS [VIRTUAL ADD [GAMEPAD]|BUTTON i v|HAT i v|REMOVE] | PAIR [SHOW|HIDE|STATUS] | PHONES [LIST|ON|OFF|TOGGLE|FORGET id|FORGET ALL]\n";
 
 std::string upper(std::string s) {
   for (char& c : s) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
@@ -154,6 +165,9 @@ struct Options {
   int volume = 100;
   int port = 5510;
   bool remote = false;
+  int phonePort = 8090;
+  std::string phone;  // "" as Shift+I last left it | "on" --phone | "off" --no-phone
+  std::string pairCard = "never";  // never | first | always
   bool plain = false;
   bool overlay = false;
   std::string follow;
@@ -196,6 +210,16 @@ Options parseArgs(int argc, char** argv) {
     else if (a == "--follow") o.follow = need(i, "--follow");
     else if (a == "--port") o.port = static_cast<int>(number(need(i, "--port"), "--port"));
     else if (a == "--remote") o.remote = true;
+    else if (a == "--phone-port") o.phonePort = static_cast<int>(number(need(i, "--phone-port"), "--phone-port"));
+    else if (a == "--phone") o.phone = "on";
+    else if (a == "--no-phone") o.phone = "off";
+    else if (a == "--pair-card") {
+      o.pairCard = need(i, "--pair-card");
+      if (o.pairCard != "first" && o.pairCard != "always" && o.pairCard != "never") {
+        std::cerr << "deckboy-mini: --pair-card is first, always or never, got '" << o.pairCard << "'\n";
+        std::exit(2);
+      }
+    }
     else if (a == "--plain") o.plain = true;
     else if (a == "--overlay") o.overlay = true;
     else if (a == "--language") o.language = need(i, "--language");
@@ -490,7 +514,13 @@ class Mini {
       hud_.log(say("nothing to play yet: drop files on the output window, or press A and type a path"));
     }
     if (!opt_.watch.empty()) setWatch(opt_.watch.string());
-    take(0, !opt_.paused);
+    startPhone();
+    // THE PAIRING CARD AT START, before the show: a Pi with only a TV for a
+    // screen has nowhere else to show its code. The first cue is loaded under
+    // it and starts when the card goes (30 s, a phone pairing, I or Esc).
+    const bool bootCard = wantsBootCard();
+    take(0, !opt_.paused && !bootCard);
+    if (bootCard) openCard(kStartCardSeconds, true);
     if (!opt_.follow.empty()) { followHost_ = opt_.follow; startFollowing(); }
     while (!gQuit.load()) {
       // A FRAME OVER HALF A SECOND is said, with where it went: on a machine
@@ -501,6 +531,8 @@ class Mini {
       servicePads();
       while (auto key = keys_.poll()) onKey(*key, true);
       pollRemote();
+      pollPhone();
+      serviceCard();
       pollFollow();
       serviceWatch();
       {
@@ -705,6 +737,8 @@ class Mini {
     }
     for (Client& c : clients_) closeSocket(c.socket);
     if (listen_ != kInvalidSocket) closeSocket(listen_);
+    for (PhoneClient& c : phoneClients_) closeSocket(c.socket);
+    if (phoneListen_ != kInvalidSocket) closeSocket(phoneListen_);
     engine_.reset();
     if (audio_) SDL_DestroyAudioStream(audio_);
     if (renderer_) SDL_DestroyRenderer(renderer_);
@@ -1320,6 +1354,8 @@ class Mini {
     if (!blackout_) drawSubtitles();
     if (cues_.empty() && !blackout_) drawEmptyHint();
     if (overlay_ || followWanted_) drawOverlay();
+    drawPairBadge();
+    drawPairCard();
     // OUTSNAP (a test verb, as on the desk): this frame as it leaves.
     if (!snapPath_.empty()) {
       if (SDL_Surface* shot = SDL_RenderReadPixels(renderer_, nullptr)) {
@@ -1569,6 +1605,9 @@ class Mini {
       case SDLK_BACKSPACE: return Key {Key::Backspace};
       case SDLK_TAB: return Key {Key::Char, 'h'};  // the output bar, as before
       case SDLK_SLASH: return Key {Key::Char, '?'};
+      // A TV remote through HDMI-CEC (or an IR receiver) arrives as keys; its
+      // MENU key shows the pairing code, the one thing a remote is needed for.
+      case SDLK_MENU: return Key {Key::Char, 'i'};
       default: break;
     }
     // SDL reports the unshifted key. Shift+L (loop this cue) has to arrive as
@@ -1683,7 +1722,10 @@ class Mini {
           take(selected_);
         }
         return;
-      case Key::Escape: number_.clear(); help_ = false; helpPage_ = 0; return;
+      case Key::Escape:
+        number_.clear(); help_ = false; helpPage_ = 0;
+        if (cardUp_) closeCard("closed");
+        return;
       case Key::Backspace: if (!number_.empty()) number_.pop_back(); return;
       case Key::Up: selected_ = std::max(0, selected_ - 1); return;
       case Key::Down: selected_ = std::min(static_cast<int>(cues_.size()) - 1, selected_ + 1); return;
@@ -1714,6 +1756,16 @@ class Mini {
     }
     if (!fromTerminal && key.ch != 0 && std::strchr("rtwoa:/", std::tolower(static_cast<unsigned char>(key.ch)))) {
       hud_.log(say("that key opens a prompt: use the terminal Mini runs in"));
+      return;
+    }
+    // Shift+I turns phone control on and off, and Mini remembers it. I pairs.
+    if (key.ch == 'I') {
+      setPhone(phoneListen_ == kInvalidSocket);
+      return;
+    }
+    if (key.ch == 'i') {
+      if (cardUp_) closeCard("closed");
+      else showCardOnRequest("key");
       return;
     }
     // CASE MATTERS FOR ONE KEY: Shift+L loops the selected cue, l the list.
@@ -1926,6 +1978,615 @@ class Mini {
     }
   }
 
+  // ── Phone control ──
+  //
+  // A phone on the same network opens Mini's page (mini/mini_phone_page.hpp)
+  // and drives it with big buttons: play and pause, previous and next, stop,
+  // volume, blackout, and the cue list to tap. It PAIRS from a code on the
+  // output, because a Pi with only a TV for a screen has no other: the
+  // PAIRING CARD shows a QR code, a 6-character code and the address. The
+  // rules for the code and the keys are in mini/mini_phone.hpp.
+  //
+  // OFF UNTIL ASKED: Shift+I, --phone (see startPhone).
+  //
+  // THE CARD NEVER COVERS A SHOW. It opens at start only if --pair-card asks
+  // (before the first cue plays), and otherwise only when nothing
+  // is playing: I (or a TV remote's MENU key), PAIR SHOW on the remote port,
+  // or "pair another phone" on a paired phone. It closes after its time, when
+  // a phone pairs, on I or Esc, or the moment something plays. A phone that
+  // pairs gets a corner badge for 10 s instead.
+  //
+  // ONE LISTENER ON EVERY ADDRESS, private peers only. The desk binds to its
+  // LAN address and moves when that changes; a Pi often starts before its
+  // network does, so Mini listens on all of them and refuses anyone outside
+  // a private LAN, this machine or Tailscale, and checks each request's Host
+  // against the address it arrived on (mini_phone.hpp, sameOrigin). Served
+  // on Mini's own loop, like the remote port: requests are a few hundred
+  // bytes, and the page is about 15 KB.
+
+  struct PhoneClient {
+    SocketHandle socket = kInvalidSocket;
+    std::string buffer;
+    std::uint32_t peer = 0;           // host byte order
+    std::string local;                // the address it connected to
+    std::chrono::steady_clock::time_point since {};
+  };
+
+  static constexpr int kStartCardSeconds = 30;
+  static constexpr int kAskedCardSeconds = 60;
+
+  // OFF UNTIL ASKED. Shift+I (or I, PHONES ON, PAIR SHOW) turns it on and
+  // Mini remembers that in mini-phone-control.txt; --phone turns it on for
+  // a run, --no-phone keeps it off for a run, and --pair-card first or
+  // always asks for it too.
+  void startPhone() {
+    pairing_ = mini::phone::Pairing(deckboy::core::Paths::stateDir() / "mini-paired-phones.txt");
+    checkForgetFiles();
+    char host[256] {};
+    std::string name = gethostname(host, static_cast<int>(sizeof(host) - 1)) == 0 ? std::string(host) : std::string();
+    for (char& c : name) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    if (!name.empty() && name.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789-") == std::string::npos) {
+      ownLocalName_ = name + ".local";
+    }
+    if (opt_.phone == "off") return;
+    if (opt_.phone == "on" || opt_.pairCard != "never" || rememberedPhone()) openPhone();
+  }
+
+  fs::path phoneSettingFile() const { return deckboy::core::Paths::stateDir() / "mini-phone-control.txt"; }
+
+  bool rememberedPhone() const {
+    std::ifstream in(phoneSettingFile());
+    std::string word;
+    in >> word;
+    return word == "on";
+  }
+
+  void rememberPhone(bool on) {
+    std::error_code ec;
+    fs::create_directories(deckboy::core::Paths::stateDir(), ec);
+    std::ofstream out(phoneSettingFile(), std::ios::trunc);
+    out << (on ? "on" : "off") << "\n";
+  }
+
+  bool openPhone() {
+    if (phoneListen_ != kInvalidSocket) return true;
+    phoneListen_ = createBoundSocket(SOCK_STREAM, opt_.phonePort, true, false);
+    if (phoneListen_ == kInvalidSocket) {
+      std::cerr << "deckboy-mini: port " << opt_.phonePort
+                << " is taken (is the desk's phone control on?). Phone control is off; use --phone-port to pick another.\n";
+      hud_.log("phone control: port " + std::to_string(opt_.phonePort) + " is taken; --phone-port picks another");
+      return false;
+    }
+    refreshLanAddress(true);
+    hud_.log("phone control on: " + (phoneUrl().empty() ? std::string("waiting for a network, port ") + std::to_string(opt_.phonePort)
+                                                          : phoneUrl()) +
+             "  (" + std::to_string(pairing_.count()) + (pairing_.count() == 1 ? " phone paired)" : " phones paired)"));
+    return true;
+  }
+
+  // The show carries on: only the listener, its phones and the card go.
+  void closePhone() {
+    if (phoneListen_ == kInvalidSocket) return;
+    closeCard("closed: phone control is off");
+    for (PhoneClient& c : phoneClients_) closeSocket(c.socket);
+    phoneClients_.clear();
+    closeSocket(phoneListen_);
+    phoneListen_ = kInvalidSocket;
+    hud_.log("phone control off  (paired phones are kept; Shift+I turns it on)");
+  }
+
+  // Shift+I, I, PHONES ON|OFF|TOGGLE and PAIR SHOW. Empty when done,
+  // otherwise why not.
+  std::string setPhone(bool on) {
+    if (opt_.phone == "off") {
+      const std::string why = "phone control is off for this run (--no-phone)";
+      hud_.log(why);
+      return why;
+    }
+    rememberPhone(on);
+    if (!on) { closePhone(); return {}; }
+    return openPhone() ? std::string() : "port " + std::to_string(opt_.phonePort) + " is taken";
+  }
+
+  // A file named deckboy-forget-phones forgets every paired phone at start:
+  // on the SD card's boot partition (which any computer can open), or in
+  // Mini's own state folder. See mini_phone.hpp, forgetFileStamp.
+  void checkForgetFiles() {
+    std::vector<fs::path> places;
+#if defined(__linux__)
+    places.emplace_back("/boot/firmware/deckboy-forget-phones");
+    places.emplace_back("/boot/deckboy-forget-phones");
+#endif
+    places.push_back(deckboy::core::Paths::stateDir() / "deckboy-forget-phones");
+    const fs::path seenFile = deckboy::core::Paths::stateDir() / "mini-forget-phones-seen";
+    // One line per place: a file Mini may not delete (the boot partition is
+    // root's) is remembered by its stamp, so it forgets once, not every start.
+    std::vector<std::string> seen;
+    {
+      std::ifstream in(seenFile);
+      for (std::string line; std::getline(in, line);) if (!line.empty()) seen.push_back(line);
+    }
+    bool forgot = false;
+    std::vector<std::string> keep;
+    for (const fs::path& file : places) {
+      const std::string stamp = mini::phone::forgetFileStamp(file);
+      if (stamp.empty()) continue;
+      const std::string marked = file.string() + "|" + stamp;
+      if (std::find(seen.begin(), seen.end(), marked) != seen.end()) { keep.push_back(marked); continue; }
+      std::error_code ec;
+      if (!fs::remove(file, ec)) keep.push_back(marked);
+      if (forgot) continue;
+      forgot = true;
+      const int n = pairing_.forgetAll();
+      hud_.log("found " + file.string() + ": forgot " + std::to_string(n) + (n == 1 ? " paired phone" : " paired phones"));
+    }
+    if (keep != seen) {
+      std::ofstream out(seenFile, std::ios::trunc);
+      for (const std::string& line : keep) out << line << '\n';
+    }
+  }
+
+  void refreshLanAddress(bool now = false) {
+    const Uint64 t = SDL_GetTicks();
+    if (!now && t - lanCheckedMs_ < 3000) return;
+    lanCheckedMs_ = t;
+    lanAddress_ = privateLanIPv4Address();
+  }
+
+  std::string phoneUrl() const {
+    if (lanAddress_.empty()) return {};
+    return "http://" + lanAddress_ + ":" + std::to_string(opt_.phonePort) + "/";
+  }
+
+  bool somethingPlaying() const { return active_ >= 0 && engine_->state() == TransportState::Playing; }
+
+  bool wantsBootCard() const {
+    if (phoneListen_ == kInvalidSocket || !opt_.follow.empty() || opt_.pairCard == "never") return false;
+    // "first" is for the box with only a TV: fullscreen, nothing paired yet.
+    // In a window there is a keyboard and a screen (and I shows the card).
+    return opt_.pairCard == "always" || (pairing_.count() == 0 && !opt_.windowed);
+  }
+
+  void openCard(int seconds, bool boot) {
+    pairing_.open();
+    cardUp_ = true;
+    cardBoot_ = boot;
+    cardUntil_ = std::chrono::steady_clock::now() + std::chrono::seconds(seconds);
+    refreshLanAddress(true);
+    hud_.log("pairing code on the output for " + std::to_string(seconds) + " s" +
+             (phoneUrl().empty() ? std::string("  (no network yet)") : "  at " + phoneUrl()));
+  }
+
+  void closeCard(const std::string& why) {
+    if (!cardUp_) return;
+    pairing_.close();
+    cardUp_ = false;
+    if (!why.empty() && why != "paired") hud_.log("pairing code " + why);
+    // The start card held the first cue: it plays now, as it would have.
+    if (cardBoot_) {
+      cardBoot_ = false;
+      if (!opt_.paused && active_ >= 0 && !somethingPlaying()) engine_->play();
+    }
+  }
+
+  // I, PAIR SHOW, or a paired phone's "pair another phone". Empty when the
+  // card went up; otherwise why not.
+  std::string showCardOnRequest(const std::string& from) {
+    // Asking to pair is asking for phone control: it turns on first.
+    if (phoneListen_ == kInvalidSocket) {
+      const std::string why = setPhone(true);
+      if (!why.empty()) return why;
+    }
+    if (somethingPlaying()) {
+      const std::string why = "the pairing code shows only when nothing is playing: pause or stop first";
+      hud_.log(why);
+      return why;
+    }
+    openCard(kAskedCardSeconds, false);
+    if (from != "key") hud_.log("(asked by " + from + ")");
+    return {};
+  }
+
+  void serviceCard() {
+    if (badgeUntil_ != std::chrono::steady_clock::time_point {} && std::chrono::steady_clock::now() >= badgeUntil_) {
+      badgeUntil_ = {};
+      badgeText_.clear();
+    }
+    if (!cardUp_) return;
+    refreshLanAddress();
+    if (std::chrono::steady_clock::now() >= cardUntil_) closeCard("timed out");
+    else if (somethingPlaying()) closeCard("closed: the show is playing");
+  }
+
+  // PAIR [SHOW|HIDE|STATUS] and PHONES [LIST|FORGET id|FORGET ALL], on the
+  // remote port. STATUS gives the code itself, as the output does: the remote
+  // port is this machine's alone unless --remote, which already lets the
+  // network do anything a phone can.
+  std::string phoneVerb(const std::string& verb, const std::vector<std::string>& parts) {
+    const std::string arg = parts.size() > 1 ? upper(parts[1]) : std::string();
+    if (verb == "PAIR") {
+      if (arg.empty() || arg == "SHOW") {
+        const std::string why = showCardOnRequest("the remote port");
+        return why.empty() ? "OK PAIR\n" : "ERR PAIR: " + why + "\n";
+      }
+      if (arg == "HIDE") { closeCard("closed"); return "OK PAIR\n"; }
+      if (arg == "STATUS") {
+        return "OK PAIR: phone=" + std::string(phoneListen_ != kInvalidSocket ? "on" : "off") +
+               " port=" + std::to_string(opt_.phonePort) + " card=" + (cardUp_ ? "up" : "down") +
+               " code=" + (cardUp_ ? pairing_.code() : std::string("-")) +
+               " url=" + (phoneUrl().empty() ? std::string("-") : phoneUrl()) +
+               " phones=" + std::to_string(pairing_.count()) + "\n";
+      }
+      return "ERR PAIR: SHOW, HIDE or STATUS\n";
+    }
+    if (arg == "ON" || arg == "OFF" || arg == "TOGGLE") {
+      const std::string why = setPhone(arg == "ON" || (arg == "TOGGLE" && phoneListen_ == kInvalidSocket));
+      return why.empty() ? "OK PHONES\n" : "ERR PHONES: " + why + "\n";
+    }
+    if (arg.empty() || arg == "LIST") {
+      std::string out = "OK PHONES: " + std::to_string(pairing_.count());
+      for (const auto& p : pairing_.phones()) out += " " + p.id + "=\"" + p.name + "\"";
+      return out + "\n";
+    }
+    if (arg == "FORGET" && parts.size() == 3) {
+      if (upper(parts[2]) == "ALL") {
+        const int n = pairing_.forgetAll();
+        hud_.log("forgot " + std::to_string(n) + (n == 1 ? " paired phone" : " paired phones"));
+        return "OK PHONES\n";
+      }
+      const mini::phone::Phone* p = pairing_.findById(lower(parts[2]));
+      if (!p) return "ERR PHONES: no paired phone " + parts[2] + " (PHONES LIST shows them)\n";
+      const std::string name = p->name;
+      pairing_.forget(lower(parts[2]));
+      hud_.log("forgot " + name);
+      return "OK PHONES\n";
+    }
+    return "ERR PHONES: LIST, ON, OFF, TOGGLE, FORGET <id> or FORGET ALL\n";
+  }
+
+  static void setSendTimeout(SocketHandle s, int ms) {
+#ifdef _WIN32
+    DWORD t = static_cast<DWORD>(ms);
+    setsockopt(static_cast<SOCKET>(s), SOL_SOCKET, SO_SNDTIMEO, reinterpret_cast<const char*>(&t), sizeof(t));
+#else
+    timeval t {ms / 1000, (ms % 1000) * 1000};
+    setsockopt(s, SOL_SOCKET, SO_SNDTIMEO, &t, sizeof(t));
+#endif
+  }
+
+  static void sendAll(SocketHandle s, const std::string& bytes) {
+    std::size_t at = 0;
+    while (at < bytes.size()) {
+      const int n = static_cast<int>(send(s, bytes.data() + at, static_cast<int>(bytes.size() - at), kSocketSendFlags));
+      if (n <= 0) return;
+      at += static_cast<std::size_t>(n);
+    }
+  }
+
+  void pollPhone() {
+    if (phoneListen_ == kInvalidSocket) return;
+    fd_set readable;
+    FD_ZERO(&readable);
+    SocketHandle maxFd = phoneListen_;
+    watchFd(phoneListen_, &readable, maxFd);
+    for (PhoneClient& c : phoneClients_) watchFd(c.socket, &readable, maxFd);
+    timeval none {0, 0};
+    const int ready = select(selectNfds(maxFd), &readable, nullptr, nullptr, &none);
+    const auto now = std::chrono::steady_clock::now();
+    if (ready > 0 && readyFd(phoneListen_, &readable)) {
+      sockaddr_in from {};
+      socklen_t len = sizeof(from);
+      SocketHandle s = static_cast<SocketHandle>(accept(phoneListen_, reinterpret_cast<sockaddr*>(&from), &len));
+      if (s != kInvalidSocket) {
+        setCloseOnExec(s);
+        setSendTimeout(s, 1000);
+        sockaddr_in local {};
+        socklen_t localLen = sizeof(local);
+        const std::uint32_t peer = ntohl(from.sin_addr.s_addr);
+        if (phoneClients_.size() >= 16 || getsockname(s, reinterpret_cast<sockaddr*>(&local), &localLen) != 0) {
+          closeSocket(s);
+        } else if (!mini::phone::privatePeer(peer)) {
+          mini::phone::Response r {403, "text/plain; charset=utf-8", "ERR phone: private LAN or Tailscale only\n"};
+          sendAll(s, mini::phone::httpBytes(r));
+          closeSocket(s);
+        } else {
+          phoneClients_.push_back({s, {}, peer, socketAddressToString(local), now});
+        }
+      }
+    }
+    for (std::size_t i = 0; i < phoneClients_.size();) {
+      PhoneClient& c = phoneClients_[i];
+      bool done = false;
+      if (ready > 0 && readyFd(c.socket, &readable)) {
+        char buf[4096];
+        const int n = static_cast<int>(recv(c.socket, buf, sizeof(buf), 0));
+        if (n <= 0) {
+          done = true;
+        } else {
+          c.buffer.append(buf, static_cast<std::size_t>(n));
+          mini::phone::Request request;
+          std::string why;
+          const mini::phone::Parse parsed = mini::phone::parseRequest(c.buffer, request, why);
+          if (parsed != mini::phone::Parse::NeedMore) {
+            const mini::phone::Response r = parsed == mini::phone::Parse::Ready
+              ? servePhone(request, c)
+              : mini::phone::Response {400, "text/plain; charset=utf-8", "ERR phone: " + why + "\n"};
+            sendAll(c.socket, mini::phone::httpBytes(r));
+            done = true;
+          }
+        }
+      }
+      // A request that has not arrived whole in three seconds is dropped.
+      if (!done && now - c.since > std::chrono::seconds(3)) done = true;
+      if (!done) { ++i; continue; }
+      closeSocket(c.socket);
+      phoneClients_.erase(phoneClients_.begin() + static_cast<std::ptrdiff_t>(i));
+    }
+  }
+
+  mini::phone::Response servePhone(const mini::phone::Request& r, const PhoneClient& from) {
+    using mini::phone::Response;
+    const auto text = [](int status, const std::string& body) {
+      return Response {status, "text/plain; charset=utf-8", body + "\n"};
+    };
+    if (r.method == "GET" && (r.path == "/" || r.path == "/remote" || r.path == "/remote/" || r.path == "/mini")) {
+      return Response {200, "text/html; charset=utf-8", mini::phone::page()};
+    }
+    if (r.method != "POST") return text(r.method == "GET" ? 404 : 405, r.method == "GET" ? "not found" : "ERR phone: POST required");
+    if (r.path != "/mini/pair" && r.path != "/mini/state" && r.path != "/mini/command") return text(404, "ERR phone: unknown endpoint");
+    if (!mini::phone::sameOrigin(r, from.local, opt_.phonePort, ownLocalName_)) {
+      return text(403, "ERR phone: same-origin LAN access required");
+    }
+    const auto header = [&](const char* name) {
+      const auto it = r.headers.find(name);
+      return it == r.headers.end() ? std::string() : it->second;
+    };
+    if (r.path == "/mini/pair") {
+      using Redeem = mini::phone::Pairing::Redeem;
+      mini::phone::Phone paired;
+      switch (pairing_.redeem(header("x-deckboy-pair"), header("user-agent"), from.peer,
+                              std::chrono::steady_clock::now(), &paired)) {
+        case Redeem::Paired:
+          closeCard("paired");
+          badgeText_ = paired.name + " paired";
+          badgeUntil_ = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+          hud_.log("phone paired: " + paired.name + " (" + std::to_string(pairing_.count()) + " paired)");
+          return text(200, paired.key);
+        case Redeem::Wrong:
+          hud_.log("a phone tried a wrong pairing code: the output shows a new one");
+          return text(403, "ERR pair: that is not the code on the TV. It shows a new one now: try that");
+        case Redeem::NotOpen:
+          return text(403, "ERR pair: no code is showing on the TV. Show one first (I on Mini's keyboard)");
+        case Redeem::Locked:
+          return text(429, "ERR pair: too many wrong codes; wait a minute and try again");
+      }
+    }
+    const mini::phone::Phone* phone = pairing_.byKey(header("x-deckboy-key"));
+    if (!phone) return text(401, "ERR phone: this phone is not paired; type the code on the TV");
+    if (r.path == "/mini/state") {
+      return Response {200, "application/json; charset=utf-8", phoneStateJson(*phone, header("x-deckboy-list"))};
+    }
+    // /mini/command
+    std::string command = r.body;
+    while (!command.empty() && (command.back() == '\n' || command.back() == '\r' || command.back() == ' ')) command.pop_back();
+    std::string forgetId;
+    switch (mini::phone::commandAllowed(command, &forgetId)) {
+      case mini::phone::Ask::Refused:
+        return text(400, "ERR phone: command not allowed");
+      case mini::phone::Ask::PairAnother: {
+        const std::string why = showCardOnRequest(phone->name);
+        return why.empty() ? text(200, "OK PAIR") : text(409, "ERR PAIR: " + why);
+      }
+      case mini::phone::Ask::Forget: {
+        const mini::phone::Phone* gone = pairing_.findById(forgetId);
+        if (!gone) return text(404, "ERR PHONES: no such phone");
+        const std::string who = phone->name, name = gone->name;
+        pairing_.forget(forgetId);   // `phone` may point at the one just forgotten
+        hud_.log(who + " forgot " + name);
+        return text(200, "OK PHONES");
+      }
+      case mini::phone::Ask::Transport: break;
+    }
+    hud_.log(phone->name + ": " + command);
+    std::string reply = handle(command, false);
+    while (!reply.empty() && reply.back() == '\n') reply.pop_back();
+    return text(reply.rfind("OK", 0) == 0 ? 200 : 409, reply);
+  }
+
+  // The list's fingerprint: the page asks for the cues only when it changed.
+  std::string cueListRevision() const {
+    std::uint64_t h = 1469598103934665603ull;
+    const auto mix = [&](const std::string& s) {
+      for (unsigned char c : s) { h ^= c; h *= 1099511628211ull; }
+      h ^= 0xff; h *= 1099511628211ull;
+    };
+    mix(std::to_string(cues_.size()));
+    for (const Cue& c : cues_) { mix(c.name); mix(std::to_string(std::lround(c.duration * 10.0))); }
+    char out[17];
+    std::snprintf(out, sizeof(out), "%016llx", static_cast<unsigned long long>(h));
+    return out;
+  }
+
+  static std::string jsonNumber(double v) {
+    if (!std::isfinite(v)) v = 0.0;
+    char out[32];
+    std::snprintf(out, sizeof(out), "%.2f", v);
+    for (char* c = out; *c; ++c) if (*c == ',') *c = '.';   // a decimal comma from the locale
+    return out;
+  }
+
+  std::string phoneStateJson(const mini::phone::Phone& you, const std::string& knownList) const {
+    using deckboy::core::utils::escapeJson;
+    const Cue* live = active_ >= 0 ? &cues_[static_cast<std::size_t>(active_)] : nullptr;
+    std::string s = "{";
+    s += "\"state\":\"" + std::string(active_ < 0 ? "stopped" : somethingPlaying() ? "playing" : "paused") + "\"";
+    s += ",\"blackout\":" + std::string(blackout_ ? "true" : "false");
+    s += ",\"following\":" + std::string(followWanted_ ? "true" : "false");
+    s += ",\"cue\":" + std::to_string(active_ + 1);
+    s += ",\"count\":" + std::to_string(cues_.size());
+    s += ",\"name\":\"" + escapeJson(live ? live->name : std::string()) + "\"";
+    s += ",\"position\":" + jsonNumber(live ? engine_->position() : 0.0);
+    s += ",\"duration\":" + jsonNumber(live ? engine_->duration() : 0.0);
+    s += ",\"volume\":" + std::to_string(opt_.volume);
+    // NEXT, as the status panel has it: what GO or the list plays next.
+    int next = -1;
+    std::string nextName;
+    if (active_ >= 0 && endAfter_) nextName = "nothing: stops after this cue";
+    else if (active_ < 0) next = validIndex(selected_) ? selected_ : -1;
+    else if (const int u = upcoming(); u == -2) nextName = "a shuffled cue";
+    else next = validIndex(u) ? u : -1;
+    if (next >= 0) nextName = cues_[static_cast<std::size_t>(next)].name;
+    s += ",\"next\":" + std::to_string(next + 1);
+    s += ",\"nextName\":\"" + escapeJson(nextName) + "\"";
+    s += ",\"loop\":" + std::string(opt_.loop ? "true" : "false");
+    s += ",\"muted\":" + std::string(muted_ ? "true" : "false");
+    s += ",\"shuffle\":" + std::string(shuffle_ ? "true" : "false");
+    s += ",\"endAfter\":" + std::string(endAfter_ ? "true" : "false");
+    s += ",\"crossfade\":" + jsonNumber(glideSeconds_);
+    s += ",\"cardUp\":" + std::string(cardUp_ ? "true" : "false");
+    s += ",\"pairable\":" + std::string(!cardUp_ && !somethingPlaying() ? "true" : "false");
+    const std::string revision = cueListRevision();
+    s += ",\"list\":\"" + revision + "\"";
+    if (knownList != revision) {
+      s += ",\"cues\":[";
+      for (std::size_t i = 0; i < cues_.size(); ++i) {
+        if (i) s += ",";
+        s += "{\"n\":" + std::to_string(i + 1) + ",\"name\":\"" + escapeJson(cues_[i].name) +
+             "\",\"duration\":" + jsonNumber(cues_[i].duration) + "}";
+      }
+      s += "]";
+    }
+    s += ",\"phones\":[";
+    bool first = true;
+    for (const auto& p : pairing_.phones()) {
+      if (!first) s += ",";
+      first = false;
+      s += "{\"id\":\"" + p.id + "\",\"name\":\"" + escapeJson(p.name) + "\",\"you\":" + (p.id == you.id ? "true" : "false") + "}";
+    }
+    s += "]}";
+    return s;
+  }
+
+  // ── The pairing card and the badge ──
+  //
+  // Drawn in the 8x8 pixel font, like the empty hint: the card is read from
+  // across a room, and its words are few. Black modules on white with a quiet
+  // zone, because phone cameras are less forgiving than eyes.
+  void drawPairCard() {
+    if (!cardUp_) return;
+    int w = 0, h = 0;
+    SDL_GetRenderOutputSize(renderer_, &w, &h);
+    if (w <= 0 || h <= 0) return;
+    SDL_SetRenderScale(renderer_, 1.0f, 1.0f);
+    SDL_SetRenderDrawBlendMode(renderer_, SDL_BLENDMODE_NONE);
+    SDL_SetRenderDrawColor(renderer_, 15, 56, 15, 255);   // deep LCD green, opaque
+    SDL_FRect all {0.0f, 0.0f, static_cast<float>(w), static_cast<float>(h)};
+    SDL_RenderFillRect(renderer_, &all);
+
+    const std::string url = phoneUrl();
+    const std::string code = pairing_.code();
+    const std::string spaced = code.size() == 6 ? code.substr(0, 3) + " " + code.substr(3) : code;
+    const float margin = std::floor(std::min(w, h) * 0.07f);
+    float textX = margin;
+    if (!url.empty()) {
+      const std::string qrText = url + "#pair=" + code;
+      if (qrText != cardQrText_) {
+        const qrcodegen::QrCode qr = qrcodegen::QrCode::encodeText(qrText.c_str(), qrcodegen::QrCode::Ecc::MEDIUM);
+        cardQrSize_ = qr.getSize();
+        cardQrModules_.assign(static_cast<std::size_t>(cardQrSize_ * cardQrSize_), false);
+        for (int y = 0; y < cardQrSize_; ++y)
+          for (int x = 0; x < cardQrSize_; ++x)
+            cardQrModules_[static_cast<std::size_t>(y * cardQrSize_ + x)] = qr.getModule(x, y);
+        cardQrText_ = qrText;
+      }
+      const int quiet = 4;
+      const int span = cardQrSize_ + quiet * 2;
+      const float room = std::min(h - margin * 2.0f, w * 0.42f);
+      const float module = std::max(1.0f, std::floor(room / static_cast<float>(span)));
+      const float side = module * static_cast<float>(span);
+      const float qx = margin, qy = std::floor((h - side) / 2.0f);
+      SDL_SetRenderDrawColor(renderer_, 255, 255, 255, 255);
+      SDL_FRect ground {qx, qy, side, side};
+      SDL_RenderFillRect(renderer_, &ground);
+      SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255);
+      for (int y = 0; y < cardQrSize_; ++y) {
+        for (int x = 0; x < cardQrSize_; ++x) {
+          if (!cardQrModules_[static_cast<std::size_t>(y * cardQrSize_ + x)]) continue;
+          SDL_FRect m {qx + (x + quiet) * module, qy + (y + quiet) * module, module, module};
+          SDL_RenderFillRect(renderer_, &m);
+        }
+      }
+      textX = qx + side + margin;
+    }
+
+    // Lines of text, each at the largest whole scale that fits the column.
+    struct Line { std::string text; float want; Uint8 r, g, b; float gapAfter; };
+    const int left = std::max(0, static_cast<int>(std::ceil(std::chrono::duration<double>(
+      cardUntil_ - std::chrono::steady_clock::now()).count())));
+    std::vector<Line> lines;
+    const float base = std::max(1.0f, std::floor(h / 270.0f));
+    lines.push_back({"PAIR A PHONE", base * 2.0f, 155, 188, 15, 1.2f});
+    if (url.empty()) {
+      lines.push_back({"No network yet: connect Ethernet or Wi-Fi.", base, 230, 180, 60, 0.6f});
+      lines.push_back({"The code appears here when it is up.", base, 139, 172, 15, 1.2f});
+    } else {
+      lines.push_back({"Scan the code with the phone's camera,", base, 139, 172, 15, 0.4f});
+      lines.push_back({"or open this address and type the code:", base, 139, 172, 15, 0.8f});
+      lines.push_back({url, base * 1.5f, 155, 188, 15, 0.4f});
+      if (!ownLocalName_.empty()) {
+        lines.push_back({"(or http://" + ownLocalName_ + ":" + std::to_string(opt_.phonePort) + "/)", base, 139, 172, 15, 1.0f});
+      }
+      lines.push_back({spaced, base * 6.0f, 155, 188, 15, 1.0f});
+    }
+    lines.push_back({(cardBoot_ ? "The show starts in " : "Closes in ") + std::to_string(left) + " s.  I or Esc: now.",
+                     base, 139, 172, 15, 0.0f});
+    const float column = std::max(64.0f, w - textX - margin);
+    std::vector<float> scales;
+    for (const Line& l : lines) {
+      const float fit = std::floor(column / (8.0f * std::max<std::size_t>(1, l.text.size())));
+      scales.push_back(std::max(1.0f, std::min(l.want, fit)));
+    }
+    // The small print is one size: the smallest any of its lines needs.
+    float small = base;
+    for (std::size_t i = 0; i < lines.size(); ++i)
+      if (lines[i].want == base) small = std::min(small, scales[i]);
+    for (std::size_t i = 0; i < lines.size(); ++i)
+      if (lines[i].want == base) scales[i] = small;
+    float total = 0.0f;
+    for (std::size_t i = 0; i < lines.size(); ++i) total += 8.0f * scales[i] + 8.0f * base * lines[i].gapAfter;
+    float y = std::floor((h - total) / 2.0f);
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+      const float scale = scales[i];
+      SDL_SetRenderScale(renderer_, scale, scale);
+      SDL_SetRenderDrawColor(renderer_, lines[i].r, lines[i].g, lines[i].b, 255);
+      SDL_RenderDebugText(renderer_, std::floor(textX / scale), std::floor(y / scale), lines[i].text.c_str());
+      y += 8.0f * scale + 8.0f * base * lines[i].gapAfter;
+    }
+    SDL_SetRenderScale(renderer_, 1.0f, 1.0f);
+  }
+
+  void drawPairBadge() {
+    if (badgeText_.empty() || cardUp_) return;
+    int w = 0, h = 0;
+    SDL_GetRenderOutputSize(renderer_, &w, &h);
+    if (w <= 0 || h <= 0) return;
+    const float scale = std::max(1.0f, std::floor(h / 360.0f));
+    const float vw = w / scale, vh = h / scale;
+    const std::string text = badgeText_;
+    const float pad = 6.0f;
+    const float bw = text.size() * 8.0f + pad * 2.0f, bh = 8.0f + pad * 2.0f;
+    const float x = vw - bw - 8.0f, y = vh - bh - 8.0f - (overlay_ || followWanted_ ? 40.0f : 0.0f);
+    SDL_SetRenderScale(renderer_, scale, scale);
+    SDL_SetRenderDrawBlendMode(renderer_, SDL_BLENDMODE_BLEND);
+    SDL_SetRenderDrawColor(renderer_, 15, 56, 15, 230);
+    SDL_FRect box {x, y, bw, bh};
+    SDL_RenderFillRect(renderer_, &box);
+    SDL_SetRenderDrawColor(renderer_, 155, 188, 15, 255);
+    SDL_RenderDebugText(renderer_, x + pad, y + pad, text.c_str());
+    SDL_SetRenderScale(renderer_, 1.0f, 1.0f);
+  }
+
+
   // ── Remote control ──
 
   struct Client {
@@ -2037,6 +2698,7 @@ class Mini {
     if (verb == "STATUS" || verb == "STATE") return status();
     if (verb == "HELP") return kRemoteHelp;
     if (verb == "PING") return ok();
+    if (verb == "PAIR" || verb == "PHONES") return phoneVerb(verb, parts);
     // PRESS is the keyboard arriving another way: the keys log what they do
     // themselves, and a "remote PRESS" line per key would bury that.
     if (fromNetwork && verb != "PRESS") hud_.log("remote " + raw);
@@ -2802,6 +3464,7 @@ class Mini {
     }
     s.remaining = showRemaining_;
     s.shuffle = shuffle_;
+    s.phone = phoneListen_ != kInvalidSocket;
     s.endAfter = endAfter_;
     s.glide = glideSeconds_;
     s.keysLive = keys_.active();
@@ -3297,6 +3960,21 @@ class Mini {
   std::unique_ptr<MediaEngine> engine_;
   SocketHandle listen_ = kInvalidSocket;
   std::vector<Client> clients_;
+  // -- phone control (see "Phone control") --
+  SocketHandle phoneListen_ = kInvalidSocket;
+  std::vector<PhoneClient> phoneClients_;
+  mini::phone::Pairing pairing_;
+  bool cardUp_ = false;
+  bool cardBoot_ = false;              // the show waits for the start card
+  std::chrono::steady_clock::time_point cardUntil_ {};
+  std::string cardQrText_;
+  int cardQrSize_ = 0;
+  std::vector<bool> cardQrModules_;
+  std::string badgeText_;
+  std::chrono::steady_clock::time_point badgeUntil_ {};
+  std::string lanAddress_;
+  Uint64 lanCheckedMs_ = 0;
+  std::string ownLocalName_;
   int selected_ = 0;
   int active_ = -1;
   bool stopped_ = true;

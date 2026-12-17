@@ -6458,3 +6458,4 @@ Which machine it stands at, 1962 to 2026. Between two, the picture is part of ea
 0 stands still; above 0 it goes from machine to machine by itself, faster as it rises	0 hali; tam 0: dortiri mun jana go jana, zaro tam
 0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: tal toka janaseta, 0.1 s go 9 s, tria janaku ala s
 LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [numa]
+Shift+I phone control on / off   I pair a phone	Shift+I hupa telefona pon / vap   I kuli telefona
