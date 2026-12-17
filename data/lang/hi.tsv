@@ -6446,3 +6446,4 @@ Which machine it stands at, 1962 to 2026. Between two, the picture is part of ea
 0 stands still; above 0 it goes from machine to machine by itself, faster as it rises	0 स्थिर रहता है; 0 से ऊपर यह अपने आप मशीन से मशीन जाता है, बढ़ने पर और तेज़
 0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: मशीन बदलने में कितना समय लगता है, लगभग 0.1 s से 9 s, अधिकतम तीन मशीन प्रति सेकंड
 LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [मान]
+Shift+I phone control on / off   I pair a phone	Shift+I फ़ोन नियंत्रण चालू / बंद   I फ़ोन जोड़ें

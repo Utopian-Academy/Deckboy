@@ -556,7 +556,7 @@ class Hud {
        "X X remove it   R rename it   T its still time",
        "Shift+L loop this cue   Shift+W watch folder",
        "Tab completes paths after A, O, W, Shift+W"},
-      {"OUTPUT, SOUND, PHONE  3/5              ? next page",
+      {"OUTPUT AND SOUND  3/5                  ? next page",
        "D next display   F fullscreen / window",
        "V output on / off (the sound carries on)",
        "P next sound device   :displays  :audio list",

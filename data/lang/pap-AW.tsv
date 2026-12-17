@@ -6402,3 +6402,4 @@ Which machine it stands at, 1962 to 2026. Between two, the picture is part of ea
 0 stands still; above 0 it goes from machine to machine by itself, faster as it rises	0 ta keda trankil; riba 0 e ta bai di mashin pa mashin su so, mas lihe ora e subi
 0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: cuanto tempo un cambio di mashin ta tuma, mas o menos 0,1 s te 9 s, maximo tres mashin pa segundo
 LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [valor]
+Shift+I phone control on / off   I pair a phone	Shift+I control pa telefon cende / paga   I conecta un telefon

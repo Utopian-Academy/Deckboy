@@ -6432,3 +6432,4 @@ Which machine it stands at, 1962 to 2026. Between two, the picture is part of ea
 0 stands still; above 0 it goes from machine to machine by itself, faster as it rises	0 na stad; os cionn 0 thèid e bho inneal gu inneal leis fhèin, nas luaithe mar as àirde a thèid e
 0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100%: dè cho fada ’s a bheir atharrachadh inneil, mu 0.1 s gu 9 s, trì innealan san diog aig a’ char as motha
 LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [luach]
+Shift+I phone control on / off   I pair a phone	Shift+I smachd fòn air / dheth   I paidhrich fòn

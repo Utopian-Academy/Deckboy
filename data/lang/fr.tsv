@@ -6362,3 +6362,4 @@ Which machine it stands at, 1962 to 2026. Between two, the picture is part of ea
 0 stands still; above 0 it goes from machine to machine by itself, faster as it rises	0 reste immobile ; au-dessus de 0, il va seul de machine en machine, plus vite à mesure qu'il monte
 0-100%: how long a change of machine takes, about 0.1 s to 9 s, at most three machines a second	0-100% : durée d'un changement de machine, environ 0,1 s à 9 s, au plus trois machines par seconde
 LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]	LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [valeur]
+Shift+I phone control on / off   I pair a phone	Shift+I contrôle par téléphone oui / non   I coupler un téléphone
