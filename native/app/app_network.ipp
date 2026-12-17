@@ -651,6 +651,13 @@
 
   void stopVmixServer() {
     vmixStop_.store(true);
+    // THE THREAD STOPS BEFORE ITS SOCKET CLOSES. Closing first raced the loop's
+    // select/accept on the same descriptor (ThreadSanitizer, 12-17), and a
+    // closed number can be handed straight to another socket the desk opens.
+    // The loop wakes from select within its timeout and sees the stop flag.
+    if (vmixThread_.joinable()) {
+      vmixThread_.join();
+    }
     if (vmixHttpListen_ != kInvalidSocket) {
       closeSocket(vmixHttpListen_);
       vmixHttpListen_ = kInvalidSocket;
@@ -658,9 +665,6 @@
     if (vmixTcpListen_ != kInvalidSocket) {
       closeSocket(vmixTcpListen_);
       vmixTcpListen_ = kInvalidSocket;
-    }
-    if (vmixThread_.joinable()) {
-      vmixThread_.join();
     }
     {
       std::lock_guard<std::mutex> lock(vmixClientsMutex_);
@@ -3238,6 +3242,15 @@ html,body{width:100%;height:100%;overflow:hidden}
 
   void stopWebMonitor() {
     webMonitorStop_.store(true);
+    for (auto& slot : webMonitorSlots_) {
+      slot.cv.notify_all();
+    }
+    webMonitorEncodeCv_.notify_all();
+    // THE THREAD STOPS BEFORE ITS SOCKET CLOSES. Closing first raced the loop's
+    // select/accept on the same descriptor (ThreadSanitizer, 12-17), and a
+    // closed number can be handed straight to another socket the desk opens.
+    // The loop wakes from select within its timeout and sees the stop flag.
+    if (webMonitorThread_.joinable()) webMonitorThread_.join();
     if (webMonitorListen_ != kInvalidSocket) {
       closeSocket(webMonitorListen_);
       webMonitorListen_ = kInvalidSocket;
@@ -3246,11 +3259,6 @@ html,body{width:100%;height:100%;overflow:hidden}
       closeSocket(webMonitorTailnetListen_);
       webMonitorTailnetListen_ = kInvalidSocket;
     }
-    for (auto& slot : webMonitorSlots_) {
-      slot.cv.notify_all();
-    }
-    webMonitorEncodeCv_.notify_all();
-    if (webMonitorThread_.joinable()) webMonitorThread_.join();
     for (auto& viewer : webMonitorClients_) {
       if (viewer.thread.joinable()) viewer.thread.join();
     }
@@ -3388,12 +3396,16 @@ html,body{width:100%;height:100%;overflow:hidden}
 
   void stopOscQueryServer() {
     oscQueryStop_.store(true);
+    // THE THREAD STOPS BEFORE ITS SOCKET CLOSES. Closing first raced the loop's
+    // select/accept on the same descriptor (ThreadSanitizer, 12-17), and a
+    // closed number can be handed straight to another socket the desk opens.
+    // The loop wakes from select within its timeout and sees the stop flag.
+    if (oscQueryThread_.joinable()) {
+      oscQueryThread_.join();
+    }
     if (oscQueryTcpListen_ != kInvalidSocket) {
       closeSocket(oscQueryTcpListen_);
       oscQueryTcpListen_ = kInvalidSocket;
-    }
-    if (oscQueryThread_.joinable()) {
-      oscQueryThread_.join();
     }
     oscQueryReady_ = false;
   }
@@ -4644,11 +4656,15 @@ html,body{width:100%;height:100%;overflow:hidden}
 
   void stopHyperDeckServer() {
     hyperDeckRunning_.store(false);
+    // THE THREAD STOPS BEFORE ITS SOCKET CLOSES. Closing first raced the loop's
+    // select/accept on the same descriptor (ThreadSanitizer, 12-17), and a
+    // closed number can be handed straight to another socket the desk opens.
+    // The loop wakes from select within its timeout and sees the stop flag.
+    if (hyperDeckThread_.joinable()) hyperDeckThread_.join();
     if (hyperDeckListenFd_ != kInvalidSocket) {
       closeSocket(hyperDeckListenFd_);
       hyperDeckListenFd_ = kInvalidSocket;
     }
-    if (hyperDeckThread_.joinable()) hyperDeckThread_.join();
   }
 
   // Translate a parsed MIDI event into the same remote command the ALSA path
