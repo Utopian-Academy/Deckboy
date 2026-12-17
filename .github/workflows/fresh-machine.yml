@@ -74,7 +74,11 @@ jobs:
       - name: The first fifteen minutes
         shell: pwsh
         run: |
-          $zip = Get-ChildItem package -Recurse -Filter "Deckboy-[0-9]*-windows-x64.zip" | Select-Object -First 1
+          # -Filter is Windows' own wildcard (only * and ?), so [0-9] there is a
+          # literal bracket that matched nothing. The version digit is checked
+          # here instead, which also keeps the Mini zip out.
+          $zip = Get-ChildItem package -Recurse -Filter "Deckboy-*-windows-x64.zip" |
+            Where-Object { $_.Name -match '^Deckboy-[0-9].*-windows-x64\.zip$' } | Select-Object -First 1
           if (-not $zip) { throw "no portable zip in the package" }
           python tools/check_fresh_machine.py --zip $zip.FullName --shots fresh-machine-shots
           if ($LASTEXITCODE -ne 0) { throw "a new user's first session failed" }
