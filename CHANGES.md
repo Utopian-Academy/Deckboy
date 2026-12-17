@@ -17,6 +17,7 @@
 - Fixed: a Tone cue's sweep range, sweep length and identify time were not saved.
 - Fixed: a sampler pattern of rests forgot the length chosen for it.
 - Fixed: when a clip's timeline strip was rebuilt, Deckboy could stop the helper program it had just finished with a second time, after the system might have given its number to another program.
+- Fixed: a clip whose file was cut short while it played (a drive pulled, a share dropped, a file still being copied) froze on its last frame and still said Playing until its full length had passed. After four seconds with no picture and no sound, the desk now takes the playlist off with its MEDIA LOST warning, and Mini says why in its log and moves on, so a looping installation tries the clip again.
 - **Slices expose corner-pin and mesh-point coordinates**, with a scrolling properties panel, mouse-wheel navigation and visible scroll buttons. The controls remain reachable when oscillator rows are expanded.
 - **Recording uses an available graphics-card encoder** for H.264 and HEVC: NVENC, QuickSync or AMF on Windows and Linux, and VideoToolbox on macOS. Deckboy checks each encoder with a test frame in the background. A take switches to CPU encoding if the hardware encoder refuses it; ProRes and DNxHR use the CPU. The render log names the encoder used.
 - **Live edits follow the cue everywhere it plays**, including its own output and group layers. Out points, audio tracks, speed, sound and look update while the cue is on air. Looping clips use the edited out point immediately.

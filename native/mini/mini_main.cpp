@@ -519,6 +519,17 @@ class Mini {
         engine_->seek(abA_);
       } else if (!followWanted_ && engine_->reachedEnd()) {
         cueEnded();
+      } else if (engine_->consumeDecodeStall()) {
+        // NO PICTURE FOR FOUR SECONDS (the engine's stall watchdog): the file
+        // went away under it -- a drive pulled, a share dropped, a file cut
+        // short. Mini never asked, so it sat on the last frame calling itself
+        // Playing (12-17 audit). Say so and move on as at a cue's end: on a
+        // loop that tries it again, so a drive put back recovers by itself.
+        const Cue* stalled = engine_->activeCue();
+        std::fprintf(stderr, "mini: no picture from %s for 4 s -- the file is gone, damaged, or on a drive that went away; moving on\n",
+                     stalled ? stalled->name.c_str() : "the cue");
+        engine_->stop(true);
+        if (!followWanted_) cueEnded();
       }
       const auto drawStarted = std::chrono::steady_clock::now();
       draw();

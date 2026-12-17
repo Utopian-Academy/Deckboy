@@ -2299,6 +2299,8 @@ class MediaEngine {
   void* activeDecodeDevice_ = nullptr;       // device zero-copy frames live on (null = CPU)
   std::atomic<Uint64> lastFramePushMs_ {0};  // decode watchdog: last frame produced
   bool decodeStallLatched_ = false;          // watchdog tripped (consumed by transport)
+  double stallWatchPosition_ = -1.0;   // the sound made so far, last seen growing (a file that ends early)
+  Uint64 stallWatchMovedMs_ = 0;
   std::mutex audioStartFailureMutex_;
   std::string audioStartFailure_;            // why this cue has no sound
   void latchAudioStartFailure(std::string reason);

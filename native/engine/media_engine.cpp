@@ -1988,6 +1988,30 @@ void MediaEngine::update() {
       decodeStallLatched_ = true;
     }
   }
+  // A FILE THAT ENDS EARLY (12-17 audit): cut short under the deck -- a drive
+  // pulled, a share dropped, a file still copying -- the decoder reaches its
+  // end long before the length the file declared, and the cue sat "Playing"
+  // on its last frame for ever: the watchdog above waits only while there is
+  // more to read, and the end below waits for a position that never comes.
+  // Stalled the same way when the decoder is at its end, nothing is queued,
+  // it is well short of the length, and NO SOUND has been made for 4 s
+  // either (a clip whose picture ends before its sound is still sounding).
+  // Not the play position: it follows the clock, and kept moving on TV Pi
+  // with neither picture nor sound left (12-17).
+  {
+    const Uint64 now = SDL_GetTicks();
+    const double soundMade = static_cast<double>(audioFramesQueued_.load(std::memory_order_relaxed));
+    if (soundMade != stallWatchPosition_ || state_ != TransportState::Playing) {
+      stallWatchPosition_ = soundMade;
+      stallWatchMovedMs_ = now;
+    }
+    if (decodersRunning_ && state_ == TransportState::Playing && decoderEof_.load() && activeCue_ &&
+        activeCue_->kind == CueKind::Video && queuedFrames() == 0 && duration_ > 0.0 &&
+        currentPosition_ < duration_ - 0.5 && stallWatchMovedMs_ != 0 && now - stallWatchMovedMs_ > 4000) {
+      decodeStallLatched_ = true;
+      stallWatchMovedMs_ = now;   // once, not every tick
+    }
+  }
 
   // A live source never reaches an end: a dropped feed is the stall
   // watchdog's business, not a cue finishing.
@@ -2023,6 +2047,7 @@ std::string MediaEngine::consumeAudioStartFailure() {
 bool MediaEngine::consumeDecodeStall() {
   if (decodeStallLatched_) {
     decodeStallLatched_ = false;
+  stallWatchMovedMs_ = SDL_GetTicks();   // a new cue starts the position watch afresh
     return true;
   }
   return false;
@@ -8137,6 +8162,7 @@ void MediaEngine::stopDecoderThreads() {
   activeDecodeZeroCopy_ = false;
   lastFramePushMs_.store(0);
   decodeStallLatched_ = false;
+  stallWatchMovedMs_ = SDL_GetTicks();   // a new cue starts the position watch afresh
 
   {
     std::lock_guard<std::mutex> lock(frameMutex_);
@@ -9940,6 +9966,7 @@ bool MediaEngine::startInprocDecoders(const Cue& cue, const std::string& mediaPa
   decodersRunning_ = true;
   decoderEof_ = false;
   decodeStallLatched_ = false;
+  stallWatchMovedMs_ = SDL_GetTicks();   // a new cue starts the position watch afresh
   lastFramePushMs_.store(SDL_GetTicks());
   return true;
 }
@@ -10008,6 +10035,7 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
   inprocDecodeActive_ = true;
   decodersRunning_ = true;
   decodeStallLatched_ = false;
+  stallWatchMovedMs_ = SDL_GetTicks();   // a new cue starts the position watch afresh
   lastFramePushMs_.store(SDL_GetTicks());
 
   // THE PASS, for a seamless loop: one time round the clip, from the cue's
