@@ -90,7 +90,9 @@ function buildAll() {
 	button('multiview_toggle', 'Multiview', 'Multiview on/off', 'MULTI\\nVIEW', 'multiview', { state: 'toggle' })
 	button('multiview_grid', 'Multiview', 'Multiview: even grid', 'GRID', 'multiview_layout', { layout: 'grid' })
 	button('multiview_big', 'Multiview', 'Multiview: one big', 'ONE\\nBIG', 'multiview_layout', { layout: 'big' })
-	button('multiview_twotop', 'Multiview', 'Multiview: two big on top', 'TWO\\nTOP', 'multiview_layout', { layout: 'twotop' })
+	button('multiview_twotop', 'Multiview', 'Multiview: two big on top', 'TWO\\nTOP', 'multiview_layout', {
+		layout: 'twotop',
+	})
 	button('motion_on', 'Motion', 'Motion on', 'MOTION\\nON', 'motion', { state: 'on' })
 	button('motion_off', 'Motion', 'Motion off', 'MOTION\\nOFF', 'motion', { state: 'off' })
 
@@ -125,6 +127,53 @@ function buildAll() {
 			{ feedbackId: 'cue_is_live', options: { deck: 0, cue: '1' }, style: { bgcolor: RED, color: WHITE } },
 		],
 	}
+
+	// ── Sutekh Time Tunneller and Swirl (Deckboy 0.99.436): act on the selected cue ──
+	const SOURCES = 'Sutekh and Swirl'
+	button('sutekh_add', SOURCES, 'Add a Sutekh Time Tunneller cue', 'SUTEKH\\n+ CUE', 'sutekh_add', {}, [], '14')
+	button(
+		'sutekh_travel_on',
+		SOURCES,
+		'Sutekh: travel through the machines',
+		'SUTEKH\\nTRAVEL',
+		'sutekh_set',
+		{ control: 'travel', value: '60' },
+		[],
+		'14',
+	)
+	button(
+		'sutekh_travel_off',
+		SOURCES,
+		'Sutekh: stay at this machine',
+		'SUTEKH\\nSTAY',
+		'sutekh_set',
+		{ control: 'travel', value: '0' },
+		[],
+		'14',
+	)
+	button(
+		'sutekh_first',
+		SOURCES,
+		'Sutekh: go to 1962 (ANIMAC)',
+		'SUTEKH\\n1962',
+		'sutekh_machine',
+		{ which: 'machine', machine: '1' },
+		[],
+		'14',
+	)
+	button(
+		'sutekh_last',
+		SOURCES,
+		'Sutekh: go to 2026 (Videomancer)',
+		'SUTEKH\\n2026',
+		'sutekh_machine',
+		{ which: 'machine', machine: '29' },
+		[],
+		'14',
+	)
+	button('swirl_swirl', SOURCES, 'Swirl: mode Swirl', 'SWIRL', 'swirl_mode', { mode: '0' }, [], '14')
+	button('swirl_strata', SOURCES, 'Swirl: mode Strata', 'SWIRL\\nSTRATA', 'swirl_mode', { mode: '1' }, [], '14')
+	button('swirl_folded', SOURCES, 'Swirl: mode Folded', 'SWIRL\\nFOLDED', 'swirl_mode', { mode: '2' }, [], '14')
 
 	const structure = [...sections.entries()].map(([name, presetIds]) => ({
 		id: name.toLowerCase(),

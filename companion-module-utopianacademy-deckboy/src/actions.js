@@ -11,29 +11,145 @@ import { MAX_DECKS, MAX_OUTPUTS } from './variables.js'
 
 // The Lumia controls LUMIA takes by name (native/app/app_remote_command.ipp).
 const LUMIA_CONTROLS = [
-	'palette', 'mode', 'topbottom', 'listens', 'flow', 'water', 'ripple', 'jet', 'prism', 'split',
-	'focus', 'shimmer', 'mirrors', 'angle', 'spin', 'lens', 'glow', 'bright', 'trail',
+	'palette',
+	'mode',
+	'topbottom',
+	'listens',
+	'flow',
+	'water',
+	'ripple',
+	'jet',
+	'prism',
+	'split',
+	'focus',
+	'shimmer',
+	'mirrors',
+	'angle',
+	'spin',
+	'lens',
+	'glow',
+	'bright',
+	'trail',
 ]
 // Their labels as the desk's inspector writes them (Bitfocus review of 1.1.0, N2).
 const LUMIA_LABELS = {
-	palette: 'Lasers (palette)', mode: 'Mode', topbottom: 'Top / bottom', listens: 'Listens', flow: 'Flow',
-	water: 'Water', ripple: 'Ripple size', jet: 'Second jet', prism: 'Prism', split: 'Split', focus: 'Focus',
-	shimmer: 'Shimmer', mirrors: 'Mirrors', angle: 'Panel angle', spin: 'Spin', lens: 'Lens', glow: 'Glow',
-	bright: 'Brightness', trail: 'Trail',
+	palette: 'Lasers (palette)',
+	mode: 'Mode',
+	topbottom: 'Top / bottom',
+	listens: 'Listens',
+	flow: 'Flow',
+	water: 'Water',
+	ripple: 'Ripple size',
+	jet: 'Second jet',
+	prism: 'Prism',
+	split: 'Split',
+	focus: 'Focus',
+	shimmer: 'Shimmer',
+	mirrors: 'Mirrors',
+	angle: 'Panel angle',
+	spin: 'Spin',
+	lens: 'Lens',
+	glow: 'Glow',
+	bright: 'Brightness',
+	trail: 'Trail',
 }
 // Two choices and two switches have no oscillator.
 const LUMIA_NO_LFO = ['palette', 'mode', 'topbottom', 'listens']
 // The Illusion controls ILLUSION takes by name; the pickers and FLIP have no oscillator.
 const ILLUSION_CONTROLS = [
-	'shape', 'form', 'flow', 'flip', 'palette', 'size', 'count', 'edge', 'speed', 'centrex', 'centrey',
-	'grey', 'hue1', 'hue2', 'rotation',
+	'shape',
+	'form',
+	'flow',
+	'flip',
+	'palette',
+	'size',
+	'count',
+	'edge',
+	'speed',
+	'centrex',
+	'centrey',
+	'grey',
+	'hue1',
+	'hue2',
+	'rotation',
 ]
 // Layer styles (Deckboy 0.99.432): STYLE <style> ON|OFF, their numbers, their colours.
-const STYLE_KINDS = ['border', 'shadow', 'glow', 'corners', 'inner-shadow', 'inner-glow', 'bevel', 'overlay', 'gradient']
+const STYLE_KINDS = [
+	'border',
+	'shadow',
+	'glow',
+	'corners',
+	'inner-shadow',
+	'inner-glow',
+	'bevel',
+	'overlay',
+	'gradient',
+]
 const STYLE_SETTINGS = ['size', 'distance', 'angle', 'softness', 'darkness', 'strength', 'radius']
 const STYLE_COLOURS = ['border', 'shadow', 'glow', 'inner-glow', 'overlay', 'gradient-from', 'gradient-to']
 const named = (ids) => ids.map((id) => ({ id, label: id[0].toUpperCase() + id.slice(1).replace('-', ' ') }))
 const ILLUSION_NO_LFO = ['shape', 'form', 'flow', 'flip', 'palette']
+// The Sutekh Time Tunneller's machines, in Deckboy's order (native/engine/sutekh_tunneller.hpp).
+// Picked by number: several share a year.
+const SUTEKH_MACHINES = [
+	[1962, 'ANIMAC'],
+	[1966, 'Slater'],
+	[1968, 'Scanimate'],
+	[1968, 'Siegel PCS'],
+	[1969, 'Paik/Abe'],
+	[1969, 'VIDIUM'],
+	[1969, 'CVI Quantizer'],
+	[1970, 'Beck DVS'],
+	[1970, 'GROOVE'],
+	[1971, 'Sandin IP'],
+	[1972, 'Rutt/Etra'],
+	[1974, 'Jones Colorizer'],
+	[1974, 'Video Weaver'],
+	[1974, 'EMS Spectre'],
+	[1975, 'Jones Digitizer'],
+	[1976, 'Chromaton 14'],
+	[1976, 'Atari Video Music'],
+	[1977, 'Jones Frame Buffer'],
+	[1979, 'Chromachron'],
+	[1979, 'Chromascope'],
+	[1984, 'Fairlight CVI'],
+	[1995, 'SoundScope'],
+	[2008, 'LZX'],
+	[2010, 'Milkymist'],
+	[2011, 'Video Scope'],
+	[2014, 'Ming Mecca'],
+	[2015, 'Video Equations'],
+	[2022, 'Waveblitter'],
+	[2026, 'Videomancer'],
+]
+const SUTEKH_MACHINE_CHOICES = SUTEKH_MACHINES.map(([year, name], i) => ({
+	id: String(i + 1),
+	label: `${i + 1}  ${year} ${name}`,
+}))
+// Its 0-100 controls, labelled as the desk's inspector labels them.
+const SUTEKH_SLIDERS = [
+	['travel', 'Travel'],
+	['linger', 'Linger'],
+	['glide', 'Glide'],
+	['speed', 'Speed'],
+	['scale', 'Scale'],
+	['colour', 'Colour'],
+	['feedback', 'Feedback'],
+	['listens', 'Listens'],
+	['bright', 'Brightness'],
+]
+// Swirl's numbers: label, lowest, highest, whole numbers only (native/core/numeric_params.hpp).
+const SWIRL_NUMBERS = {
+	speed: ['Speed (-3 to 3; 0 holds still)', -3, 3, false],
+	twist: ['Twist (0 to 4)', 0, 4, false],
+	pixels: ['Pixels (64 to 960, whole)', 64, 960, true],
+	colour: ['Colour (0 to 1, round the wheel)', 0, 1, false],
+	zoom: ['Zoom (0.25 to 4)', 0.25, 4, false],
+	flow: ['Flow (0 to 3)', 0, 3, false],
+	centrex: ['Centre x (0 to 1)', 0, 1, false],
+	centrey: ['Centre y (0 to 1)', 0, 1, false],
+	bands: ['Bands (2 to 8, whole)', 2, 8, true],
+}
 
 export function buildActions(self) {
 	const send = (cmd) => self.sendCommand(cmd)
@@ -146,7 +262,15 @@ export function buildActions(self) {
 			{ id: 'off', label: 'Off' },
 		],
 	})
-	const padDeckOption = () => ({ type: 'number', label: 'Deck', id: 'deck', default: 1, min: 1, max: MAX_DECKS, asInteger: true })
+	const padDeckOption = () => ({
+		type: 'number',
+		label: 'Deck',
+		id: 'deck',
+		default: 1,
+		min: 1,
+		max: MAX_DECKS,
+		asInteger: true,
+	})
 
 	return {
 		take: simple('Take (cue selected cue live)', 'TAKE'),
@@ -600,7 +724,8 @@ export function buildActions(self) {
 		},
 		fx_param: {
 			name: 'Effect parameter',
-			description: "The effect's own shaping controls, A to F. E and F are on the effects that have a fifth and sixth (Chladni, Melt, Tape).",
+			description:
+				"The effect's own shaping controls, A to F. E and F are on the effects that have a fifth and sixth (Chladni, Melt, Tape).",
 			options: [
 				{ type: 'number', label: 'Effect number', id: 'index', default: 1, min: 1, max: 32, asInteger: true },
 				{
@@ -688,7 +813,8 @@ export function buildActions(self) {
 		},
 		fx_lfo: {
 			name: 'Effect parameter LFO',
-			description: 'Hand a parameter to an oscillator. A to D are the first four parameters, E is the effect amount, F and G the fifth and sixth parameters.',
+			description:
+				'Hand a parameter to an oscillator. A to D are the first four parameters, E is the effect amount, F and G the fifth and sixth parameters.',
 			options: [
 				{ type: 'number', label: 'Effect number', id: 'index', default: 1, min: 1, max: 32, asInteger: true },
 				{
@@ -1360,17 +1486,38 @@ export function buildActions(self) {
 			name: 'Layer style: on or off',
 			description: 'A style on the selected picture cue (video included).',
 			options: [
-				{ type: 'dropdown', disableAutoExpression: true, label: 'Style', id: 'kind', default: 'border', choices: named(STYLE_KINDS) },
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Style',
+					id: 'kind',
+					default: 'border',
+					choices: named(STYLE_KINDS),
+				},
 				onOffOption(),
 			],
 			callback: async ({ options }) => send(`STYLE ${choice(options.kind, 'border')} ${choice(options.state, 'on')}`),
 		},
 		style_set: {
 			name: 'Layer style: set a number',
-			description: 'Sizes are a share of the picture\'s short side; angle in degrees; darkness and strength 0-100.',
+			description: "Sizes are a share of the picture's short side; angle in degrees; darkness and strength 0-100.",
 			options: [
-				{ type: 'dropdown', disableAutoExpression: true, label: 'Style', id: 'kind', default: 'shadow', choices: named(STYLE_KINDS) },
-				{ type: 'dropdown', disableAutoExpression: true, label: 'Setting', id: 'what', default: 'size', choices: named(STYLE_SETTINGS) },
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Style',
+					id: 'kind',
+					default: 'shadow',
+					choices: named(STYLE_KINDS),
+				},
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Setting',
+					id: 'what',
+					default: 'size',
+					choices: named(STYLE_SETTINGS),
+				},
 				{ type: 'textinput', label: 'Value', id: 'value', default: '5', useVariables: true },
 			],
 			callback: async ({ options }) => {
@@ -1382,7 +1529,14 @@ export function buildActions(self) {
 		style_colour: {
 			name: 'Layer style: colour',
 			options: [
-				{ type: 'dropdown', disableAutoExpression: true, label: 'Which', id: 'which', default: 'border', choices: named(STYLE_COLOURS) },
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Which',
+					id: 'which',
+					default: 'border',
+					choices: named(STYLE_COLOURS),
+				},
 				{ type: 'textinput', label: 'Colour (#rrggbb)', id: 'colour', default: '#ffffff', useVariables: true },
 			],
 			callback: async ({ options }) => {
@@ -1412,7 +1566,7 @@ export function buildActions(self) {
 		},
 		geometry_spin: {
 			name: 'Rotation: spin',
-			description: 'The selected cue\'s rotation oscillator turns it round and round, one whole turn each cycle.',
+			description: "The selected cue's rotation oscillator turns it round and round, one whole turn each cycle.",
 			options: [
 				{
 					type: 'dropdown',
@@ -1430,7 +1584,7 @@ export function buildActions(self) {
 		},
 		pro_player: {
 			name: 'Pro Player: a player',
-			description: 'The Pro Player layout\'s PREVIEW or PROGRAM player. Speed takes 0.0001 to 10.',
+			description: "The Pro Player layout's PREVIEW or PROGRAM player. Speed takes 0.0001 to 10.",
 			options: [
 				{
 					type: 'dropdown',
@@ -1470,7 +1624,9 @@ export function buildActions(self) {
 					self.log('warn', `Pro Player ${action}: no value given`)
 					return
 				}
-				send(`PROPLAYER ${choice(options.player, 'preview')} ${action}${value && (action === 'SPEED' || action === 'SEEK') ? ' ' + value : ''}`)
+				send(
+					`PROPLAYER ${choice(options.player, 'preview')} ${action}${value && (action === 'SPEED' || action === 'SEEK') ? ' ' + value : ''}`,
+				)
 			},
 		},
 		illusion_set: {
@@ -1513,7 +1669,216 @@ export function buildActions(self) {
 			],
 			callback: async ({ options }) => {
 				const value = String(options.value ?? '').trim()
-				send(`ILLUSION LFO ${choice(options.control, 'speed')} ${choice(options.what, 'on')}${value ? ' ' + value : ''}`)
+				send(
+					`ILLUSION LFO ${choice(options.control, 'speed')} ${choice(options.what, 'on')}${value ? ' ' + value : ''}`,
+				)
+			},
+		},
+
+		// -- Sutekh Time Tunneller (Deckboy 0.99.436) -------------------------
+		sutekh_add: {
+			name: 'Sutekh Time Tunneller: add a cue',
+			description:
+				'Adds a Sutekh Time Tunneller cue to the focused playlist: a video synthesiser that travels through 29 machines of video synthesis, 1962 to 2026. Needs Deckboy 0.99.436 or later.',
+			options: [],
+			callback: async () => send('PATTERN ADD sutekh'),
+		},
+		sutekh_machine: {
+			name: 'Sutekh Time Tunneller: go to a machine',
+			description:
+				'For the selected Sutekh cue. Machine sends it there (it glides, by Glide); From and To set the first and last machine a journey visits.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Set',
+					id: 'which',
+					default: 'machine',
+					choices: [
+						{ id: 'machine', label: 'Machine (go there)' },
+						{ id: 'from', label: 'From (journey starts)' },
+						{ id: 'to', label: 'To (journey ends)' },
+					],
+				},
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Machine',
+					id: 'machine',
+					default: '1',
+					choices: SUTEKH_MACHINE_CHOICES,
+				},
+			],
+			callback: async ({ options }) => {
+				const n = number(options.machine, 'Sutekh machine', { integer: true })
+				if (n === null) return
+				if (n < 1 || n > SUTEKH_MACHINES.length) {
+					self.log('warn', `Sutekh machine ${n} is not 1 to ${SUTEKH_MACHINES.length} — nothing sent`)
+					return
+				}
+				send(`SUTEKH ${choice(options.which, 'machine')} ${n}`)
+			},
+		},
+		sutekh_set: {
+			name: 'Sutekh Time Tunneller: set a control',
+			description:
+				'For the selected Sutekh cue. Each control takes 0 to 100. Travel above 0 sends it from machine to machine by itself; Linger is how long it stays at each; Glide is how long a change of machine takes.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Control',
+					id: 'control',
+					default: 'travel',
+					choices: SUTEKH_SLIDERS.map(([id, label]) => ({ id, label })),
+				},
+				{ type: 'textinput', label: 'Value (0 to 100)', id: 'value', default: '50', useVariables: true },
+			],
+			callback: async ({ options }) => {
+				const value = number(String(options.value ?? '').trim(), 'Sutekh value')
+				if (value === null) return
+				if (value < 0 || value > 100) {
+					self.log('warn', `Sutekh value ${value} is not 0 to 100 — nothing sent`)
+					return
+				}
+				send(`SUTEKH ${choice(options.control, 'travel')} ${value}`)
+			},
+		},
+		sutekh_bounce: {
+			name: 'Sutekh Time Tunneller: there and back',
+			description:
+				'For the selected Sutekh cue, while it travels: On goes back the way it came; Off goes round again from the first machine.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'There and back',
+					id: 'state',
+					default: 'on',
+					choices: [
+						{ id: 'on', label: 'On' },
+						{ id: 'off', label: 'Off' },
+					],
+				},
+			],
+			callback: async ({ options }) => send(`SUTEKH BOUNCE ${choice(options.state, 'on')}`),
+		},
+		sutekh_detail: {
+			name: 'Sutekh Time Tunneller: detail',
+			description: 'For the selected Sutekh cue. Finer costs more of the computer.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Detail',
+					id: 'detail',
+					default: 'normal',
+					choices: [
+						{ id: 'coarse', label: 'Coarse' },
+						{ id: 'normal', label: 'Normal' },
+						{ id: 'fine', label: 'Fine' },
+					],
+				},
+			],
+			callback: async ({ options }) => send(`SUTEKH DETAIL ${choice(options.detail, 'normal')}`),
+		},
+		sutekh_lfo: {
+			name: 'Sutekh Time Tunneller: control LFO',
+			description: 'Hand Machine or a slider of the selected Sutekh cue to an oscillator.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Control',
+					id: 'control',
+					default: 'machine',
+					choices: [{ id: 'machine', label: 'Machine' }, ...SUTEKH_SLIDERS.map(([id, label]) => ({ id, label }))],
+				},
+				lfoSettingOption(),
+				{ type: 'textinput', label: 'Value (blank for on/off)', id: 'value', default: '', useVariables: true },
+			],
+			callback: async ({ options }) => {
+				const value = String(options.value ?? '').trim()
+				send(
+					`SUTEKH LFO ${choice(options.control, 'machine')} ${choice(options.what, 'on')}${value ? ' ' + value : ''}`,
+				)
+			},
+		},
+
+		// -- Swirl ------------------------------------------------------------
+		swirl_mode: {
+			name: 'Swirl: mode',
+			description:
+				'For the selected Swirl cue. Strata is a tunnel of ragged bands you fly through; Folded is the same tunnel creased like paper. Strata and Folded need Deckboy 0.99.436 or later.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Mode',
+					id: 'mode',
+					default: '1',
+					choices: [
+						{ id: '0', label: 'Swirl' },
+						{ id: '1', label: 'Strata' },
+						{ id: '2', label: 'Folded' },
+					],
+				},
+			],
+			callback: async ({ options }) => {
+				const mode = number(options.mode, 'Swirl mode', { integer: true })
+				if (mode !== null && mode >= 0 && mode <= 2) send(`SWIRL MODE ${mode}`)
+			},
+		},
+		swirl_palette: {
+			name: 'Swirl: palette',
+			description: 'For the selected Swirl cue.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Palette',
+					id: 'palette',
+					default: '0',
+					choices: [
+						{ id: '0', label: 'Classic' },
+						{ id: '1', label: 'Fire' },
+						{ id: '2', label: 'Ice' },
+						{ id: '3', label: 'Neon' },
+						{ id: '4', label: 'Mono' },
+					],
+				},
+			],
+			callback: async ({ options }) => {
+				const palette = number(options.palette, 'Swirl palette', { integer: true })
+				if (palette !== null && palette >= 0 && palette <= 4) send(`SWIRL PALETTE ${palette}`)
+			},
+		},
+		swirl_set: {
+			name: 'Swirl: set a control',
+			description: 'For the selected Swirl cue. Each control has its own range, given in its name.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Control',
+					id: 'control',
+					default: 'speed',
+					choices: Object.entries(SWIRL_NUMBERS).map(([id, [label]]) => ({ id, label })),
+				},
+				{ type: 'textinput', label: 'Value', id: 'value', default: '1', useVariables: true },
+			],
+			callback: async ({ options }) => {
+				const id = String(options.control ?? 'speed')
+				const spec = SWIRL_NUMBERS[id]
+				if (!spec) return
+				const [label, lo, hi, whole] = spec
+				const value = number(String(options.value ?? '').trim(), `Swirl ${id}`)
+				if (value === null) return
+				if (value < lo || value > hi || (whole && !Number.isInteger(value))) {
+					self.log('warn', `Swirl ${label}: ${value} is out of range — nothing sent`)
+					return
+				}
+				send(`SWIRL ${id.toUpperCase()} ${value}`)
 			},
 		},
 
@@ -1655,7 +2020,9 @@ export function buildActions(self) {
 		captions_generate: {
 			name: 'Captions: make them for the selected cue',
 			description: 'Deckboy listens to the cue and writes the captions. A model name is optional.',
-			options: [{ type: 'textinput', label: 'Model (blank for the default)', id: 'model', default: '', useVariables: true }],
+			options: [
+				{ type: 'textinput', label: 'Model (blank for the default)', id: 'model', default: '', useVariables: true },
+			],
 			callback: async ({ options }) => {
 				const model = String(options.model ?? '').trim()
 				send(`CAPTIONS GENERATE${model ? ' ' + model : ''}`)
@@ -1684,7 +2051,11 @@ export function buildActions(self) {
 		pad_set: {
 			name: 'Pad: put the pad at a point',
 			description: 'X and Y take 0 to 1. Y = 1 is the top. At least one control must be on the pad.',
-			options: [padDeckOption(), { type: 'number', label: 'X', id: 'x', default: 0.5, min: 0, max: 1, step: 0.01 }, { type: 'number', label: 'Y', id: 'y', default: 0.5, min: 0, max: 1, step: 0.01 }],
+			options: [
+				padDeckOption(),
+				{ type: 'number', label: 'X', id: 'x', default: 0.5, min: 0, max: 1, step: 0.01 },
+				{ type: 'number', label: 'Y', id: 'y', default: 0.5, min: 0, max: 1, step: 0.01 },
+			],
 			callback: ({ options }) => {
 				const deck = number(options.deck, 'Deck', { integer: true })
 				const x = number(options.x, 'X')
@@ -1796,8 +2167,24 @@ export function buildActions(self) {
 				'Sets the picture area and the edge blend of a row of outputs, left to right. Each output overlaps the next by this many projector pixels.',
 			options: [
 				{ type: 'number', label: 'First output', id: 'first', default: 1, min: 1, max: MAX_OUTPUTS, asInteger: true },
-				{ type: 'number', label: 'How many outputs (2 or more)', id: 'count', default: 2, min: 2, max: MAX_OUTPUTS, asInteger: true },
-				{ type: 'number', label: 'Overlap (projector pixels)', id: 'overlap', default: 200, min: 1, max: 4000, asInteger: true },
+				{
+					type: 'number',
+					label: 'How many outputs (2 or more)',
+					id: 'count',
+					default: 2,
+					min: 2,
+					max: MAX_OUTPUTS,
+					asInteger: true,
+				},
+				{
+					type: 'number',
+					label: 'Overlap (projector pixels)',
+					id: 'overlap',
+					default: 200,
+					min: 1,
+					max: 4000,
+					asInteger: true,
+				},
 			],
 			callback: ({ options }) => {
 				const first = number(options.first, 'First output', { integer: true })
@@ -1810,7 +2197,8 @@ export function buildActions(self) {
 		// 0.99.430's remote verbs.
 		surf_drop: {
 			name: 'Surf: throw something in',
-			description: 'A beach thing (duck, ball, chicken, toaster, melon, cone, bottle, board, critter, surprise) or a cue by number or name, into every Surf on air.',
+			description:
+				'A beach thing (duck, ball, chicken, toaster, melon, cone, bottle, board, critter, surprise) or a cue by number or name, into every Surf on air.',
 			options: [{ type: 'textinput', label: 'Thing or cue', id: 'what', default: 'duck', useVariables: true }],
 			callback: async ({ options }) => {
 				const what = String(options.what ?? '').trim()
@@ -1866,7 +2254,8 @@ export function buildActions(self) {
 		// output, group cues, the spoken countdown, crew pages and INFO.
 		output_transition: {
 			name: 'Output: its own transition',
-			description: "PLAYLIST'S takes the take's transition; CUT or a style with a time wins on that output. Selects the output first.",
+			description:
+				"PLAYLIST'S takes the take's transition; CUT or a style with a time wins on that output. Selects the output first.",
 			options: [
 				{ type: 'number', label: 'Output', id: 'output', default: 1, min: 1, max: 16, asInteger: true },
 				{
@@ -1883,7 +2272,15 @@ export function buildActions(self) {
 						{ id: 'dipwhite', label: 'Dip to white' },
 					],
 				},
-				{ type: 'number', label: 'Seconds (dissolves and dips)', id: 'seconds', default: 1, min: 0, max: 10, step: 0.1 },
+				{
+					type: 'number',
+					label: 'Seconds (dissolves and dips)',
+					id: 'seconds',
+					default: 1,
+					min: 0,
+					max: 10,
+					step: 0.1,
+				},
 			],
 			callback: async ({ options }) => {
 				const output = Math.max(1, Math.round(Number(options.output) || 1))
@@ -1895,7 +2292,8 @@ export function buildActions(self) {
 		},
 		output_no_screen: {
 			name: 'Output: no screen (feeds only)',
-			description: 'An output with no window on any display: it only feeds NDI, Spout, DeckLink or ST 2110, at its own size and rate. Or put it on a screen again.',
+			description:
+				'An output with no window on any display: it only feeds NDI, Spout, DeckLink or ST 2110, at its own size and rate. Or put it on a screen again.',
 			options: [
 				{ type: 'number', label: 'Output', id: 'output', default: 1, min: 1, max: 16, asInteger: true },
 				{
@@ -1959,9 +2357,19 @@ export function buildActions(self) {
 			},
 		},
 		output_monitor: {
-			name: "Desk monitor: which output it shows",
+			name: 'Desk monitor: which output it shows',
 			description: "0 gives the monitor back to the playlist's own output.",
-			options: [{ type: 'number', label: 'Output (0 = the playlist\'s)', id: 'output', default: 0, min: 0, max: 16, asInteger: true }],
+			options: [
+				{
+					type: 'number',
+					label: "Output (0 = the playlist's)",
+					id: 'output',
+					default: 0,
+					min: 0,
+					max: 16,
+					asInteger: true,
+				},
+			],
 			callback: async ({ options }) => {
 				const n = Math.max(0, Math.round(Number(options.output) || 0))
 				send(n === 0 ? 'OUTPUT MONITOR PLAYLIST' : `OUTPUT MONITOR ${n}`)
@@ -1986,7 +2394,10 @@ export function buildActions(self) {
 					label: 'Plays',
 					id: 'mode',
 					default: 'sequence',
-					choices: ['sequence', 'layers', 'mosaic', 'timeline', 'multiout'].map((id) => ({ id, label: id.toUpperCase() })),
+					choices: ['sequence', 'layers', 'mosaic', 'timeline', 'multiout'].map((id) => ({
+						id,
+						label: id.toUpperCase(),
+					})),
 				},
 			],
 			callback: async ({ options }) => send(`CUEGROUP MODE ${choice(options.mode, 'sequence')}`),
@@ -2023,7 +2434,8 @@ export function buildActions(self) {
 		},
 		avsync_screen: {
 			name: 'A/V Sync: show or hide the analyser',
-			description: 'The A/V SYNC screen on the desk\'s monitor: how far the focused playlist\'s sound is from its picture.',
+			description:
+				"The A/V SYNC screen on the desk's monitor: how far the focused playlist's sound is from its picture.",
 			options: [
 				{
 					type: 'dropdown',

@@ -756,3 +756,52 @@ test('A/V Sync actions send what Deckboy 0.99.434 answers', async () => {
 		'SCOPES AVSYNC ON',
 	])
 })
+
+test('Sutekh Time Tunneller and Swirl actions send what Deckboy 0.99.436 answers', async () => {
+	const inst = stubInstance()
+	const acts = buildActions(inst)
+	await acts.sutekh_add.callback({ options: {} })
+	await acts.sutekh_machine.callback({ options: { which: 'machine', machine: '13' } })
+	await acts.sutekh_machine.callback({ options: { which: 'from', machine: '1' } })
+	await acts.sutekh_machine.callback({ options: { which: 'to', machine: '29' } })
+	await acts.sutekh_set.callback({ options: { control: 'travel', value: '60' } })
+	await acts.sutekh_set.callback({ options: { control: 'bright', value: ' 42.5 ' } })
+	await acts.sutekh_bounce.callback({ options: { state: 'off' } })
+	await acts.sutekh_detail.callback({ options: { detail: 'fine' } })
+	await acts.sutekh_lfo.callback({ options: { control: 'machine', what: 'on', value: '' } })
+	await acts.sutekh_lfo.callback({ options: { control: 'colour', what: 'rate', value: '0.25' } })
+	await acts.swirl_mode.callback({ options: { mode: '2' } })
+	await acts.swirl_palette.callback({ options: { palette: '3' } })
+	await acts.swirl_set.callback({ options: { control: 'speed', value: '-1.5' } })
+	await acts.swirl_set.callback({ options: { control: 'bands', value: '6' } })
+	assert.deepEqual(inst.sent, [
+		'PATTERN ADD sutekh',
+		'SUTEKH MACHINE 13',
+		'SUTEKH FROM 1',
+		'SUTEKH TO 29',
+		'SUTEKH TRAVEL 60',
+		'SUTEKH BRIGHT 42.5',
+		'SUTEKH BOUNCE OFF',
+		'SUTEKH DETAIL FINE',
+		'SUTEKH LFO MACHINE ON',
+		'SUTEKH LFO COLOUR RATE 0.25',
+		'SWIRL MODE 2',
+		'SWIRL PALETTE 3',
+		'SWIRL SPEED -1.5',
+		'SWIRL BANDS 6',
+	])
+})
+
+test('Sutekh and Swirl send nothing for a value Deckboy would refuse', async () => {
+	const inst = stubInstance()
+	const acts = buildActions(inst)
+	await acts.sutekh_set.callback({ options: { control: 'travel', value: '' } })
+	await acts.sutekh_set.callback({ options: { control: 'travel', value: '101' } })
+	await acts.sutekh_set.callback({ options: { control: 'glide', value: 'fast' } })
+	await acts.sutekh_machine.callback({ options: { which: 'machine', machine: '30' } })
+	await acts.swirl_set.callback({ options: { control: 'bands', value: '2.5' } })
+	await acts.swirl_set.callback({ options: { control: 'zoom', value: '5' } })
+	await acts.swirl_set.callback({ options: { control: 'pixels', value: '' } })
+	await acts.swirl_mode.callback({ options: { mode: '3' } })
+	assert.deepEqual(inst.sent, [], 'a refused value is not sent')
+})
