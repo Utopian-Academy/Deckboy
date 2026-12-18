@@ -232,6 +232,7 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
                            TransitionStyle transitionStyle, bool suppressFadeIn) {
   // ONCE counts from here (deckboy::effects::noteLfoCueTaken).
   if (cue && autoplay) deckboy::effects::noteLfoCueTaken(cue->id, deckboy::effects::readLfoClock().seconds);
+  sourceAwaiting_ = false;    // set again below if this cue is a source taken on air
   devampRequested_ = false;   // a devamp belonged to the cue it was aimed at
   externalAudioTime_ = 0.0;   // outside sound's fades count from this take
   drawClock_ = 0.0;           // a drawing replays from its start at every TAKE
@@ -560,9 +561,13 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   // switching to cue, ... both on a output and in the preview").
   //
   // Taken on air, it now waits the way a video cue does: currentFrame() keeps
-  // the outgoing picture (heldFrame_) for the transition and a second more,
-  // the deck is dark after that, and the source's first frame replaces
-  // either. The card comes up only when there is something to say:
+  // the outgoing picture (heldFrame_), and the transition's clock waits for
+  // the source too (sourceAwaiting_, update): the outgoing picture stays,
+  // still moving if it was live, until the first frame or the card, and the
+  // blend runs from then. (Until 12-17 the clock ran from the take, so a
+  // camera slower than the transition plus a second left the deck black
+  // until the card at 5 s; measured on Windy with a camera that sends
+  // nothing.) The card comes up only when there is something to say:
   // serviceWindowCaptureWatchdog's "no picture" after 5 s, or at once here
   // when the capture could not even start. Racked (autoplay false), nothing is
   // captured, so the waiting card stays as the cue's picture.
@@ -575,6 +580,9 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
       loadSourceFrame(*cue);
     } else if (!startSourceCapture(*cue)) {
       loadSourceFrame(*cue, true);
+    } else {
+      sourceAwaiting_ = true;
+      sourceAwaitSince_ = std::chrono::steady_clock::now();
     }
     return;
   }
@@ -1354,6 +1362,20 @@ void MediaEngine::update() {
 #if DECKBOY_INPROC_DECODE
   serviceInprocOpen();
 #endif
+  // A live source taken on air: the outgoing picture's clock waits for it
+  // (see loadCue). Its first frame or its card ends the wait; six seconds is
+  // the most, past the watchdog's five, so nothing waits for ever.
+  if (sourceAwaiting_) {
+    const auto now = std::chrono::steady_clock::now();
+    // Not ended by the held picture being absent: on the desk the outgoing
+    // one is handed over after this engine's first update (a cut came back
+    // black a second in, tools/check_source_wait.py).
+    if (displayFrame_.has_value() || now - sourceAwaitSince_ > std::chrono::seconds(6)) {
+      sourceAwaiting_ = false;
+    } else if (heldFrame_.has_value() && !tbarHeld_) {
+      heldFrameSince_ = now;
+    }
+  }
   // ── RELEASE THE PRIMED DEVICE ─────────────────────────────────────────
   //
   // Here rather than on the audio thread: the audio thread must not touch

@@ -69,9 +69,13 @@ def main():
 
         send(port, "SELECT 2")
         send(port, "TAKE")
-        # The hold lasts the transition (a cut) and a second more; the camera
-        # cannot say "no picture" before a second has passed either. So for the
-        # first 0.6 s the output must be the red it was showing.
+        # The hold lasts until the camera's first frame or its no-picture card
+        # (since 12-17; before, the transition and a second more, then black
+        # until the card). This camera does not exist, so its capture stops at
+        # about a second and the card comes then: the first 0.6 s is what this
+        # can check. The longer hold, for a camera that exists and sends
+        # nothing, was measured with NDI Webcam on Windy: no black frame, the
+        # held picture until the card at 5 s. A CI runner has no such camera.
         seen = []
         end = time.monotonic() + 0.6
         while time.monotonic() < end:

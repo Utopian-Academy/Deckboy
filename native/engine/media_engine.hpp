@@ -1884,6 +1884,8 @@ class MediaEngine {
     return std::chrono::duration<double>(std::chrono::steady_clock::now() - transitionStartedAt_).count();
   }
   // Seconds since the outgoing frame was held, or where the T-bar holds it.
+  bool sourceAwaiting_ = false;   // a source taken on air, before its first frame (update)
+  std::chrono::steady_clock::time_point sourceAwaitSince_ {};
   double heldElapsed() const {
     if (tbarHeld_) return tbarElapsed_;
     return std::chrono::duration<double>(std::chrono::steady_clock::now() - heldFrameSince_).count();
