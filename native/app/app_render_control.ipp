@@ -3444,21 +3444,9 @@
         std::string clipped = ellipsizeToPixelWidth(titleFont, shownLabel, titleRoom);
         drawCenteredTextSafe(controlRenderer_, titleFont, titleRect, clipped, button.text);
       }
-      // TAKE NAMES WHAT IT FIRES, under its label, where the button is tall
-      // enough not to crowd it: the selected cue's number and name.
-      if (button.label == "TAKE" && button.rect.h >= uiScaled(64)) {
-        const Deck& focused = focusedDeck();
-        const int sel = focused.selectedIndex;
-        if (sel >= 0 && sel < static_cast<int>(focused.cues.size())) {
-          const int subH = std::max(uiScaled(16), textLineHeight(fontSmall_));
-          const SDL_Rect sub {button.rect.x + uiScaled(6), button.rect.y + button.rect.h - subH - uiScaled(6),
-                              button.rect.w - uiScaled(12), subH};
-          const std::string what = cueNumberLabelForStatus(focused, sel) + "  " +
-                                   focused.cues[static_cast<std::size_t>(sel)].name;
-          drawCenteredTextSafe(controlRenderer_, fontSmall_, sub, ellipsizeToPixelWidth(fontSmall_, what, sub.w),
-                               button.text, false);
-        }
-      }
+      // No cue name on TAKE (James 12-18: "I don't like seeing the name of
+      // the clip on the take button"); the playlist's NEXT tag says which cue
+      // TAKE fires.
     }
     // Hover tip for bottom-bar buttons
     for (const auto& button : buttons_) {

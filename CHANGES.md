@@ -1,5 +1,10 @@
 # CHANGES - Incremental Updates (March-October 2026)
 
+## Unreleased - v0.99.437
+
+### Desk
+- Changed: the TAKE button no longer shows the name of the cue it will fire. The playlist's green NEXT tag shows it.
+
 ## 2026-12-18 - v0.99.436 (the Sutekh Time Tunneller; Swirl's Strata and Folded; phone control for Mini; full-rate video on a Raspberry Pi)
 
 ### Desk
