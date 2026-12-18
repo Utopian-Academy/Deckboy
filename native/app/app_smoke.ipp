@@ -1125,9 +1125,9 @@
       };
       const auto classic = frameFor(0, 2.0), strata = frameFor(1, 2.0), folded = frameFor(2, 2.0);
       expect(change(classic, strata) > 8.0 && change(classic, folded) > 8.0 && change(strata, folded) > 8.0,
-             "swirl: strata and folded each draw their own picture");
+             "swirl: strata and paint each draw their own picture");
       expect(change(strata, frameFor(1, 2.5)) > 1.0 && change(folded, frameFor(2, 2.5)) > 1.0,
-             "swirl: strata and folded flow over half a second");
+             "swirl: strata and paint flow over half a second");
       expect(!strata.empty() && !folded.empty(), "swirl: every mode draws");
     }
     // SCHEDULED STARTS AND A CLOCK THAT JUMPS (core/schedule_clock.hpp, the

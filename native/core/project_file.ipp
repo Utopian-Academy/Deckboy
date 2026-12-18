@@ -1342,7 +1342,7 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
                        ? std::to_string(cue.tone.sweepLowHz) + "|" + std::to_string(cue.tone.sweepHighHz) + "|" +
                            std::to_string(cue.tone.sweepSeconds) + "|" + std::to_string(cue.tone.identifySecondsPerChannel)
                        : std::string())
-        // vs + 247: a Swirl's mode (0 swirl, 1 strata, 2 folded)
+        // vs + 247: a Swirl's mode (0 swirl, 1 strata, 2 paint)
         << '\t' << cue.swirl.mode
         << '\n';
   };
