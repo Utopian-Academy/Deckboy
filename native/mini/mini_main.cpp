@@ -3235,10 +3235,15 @@ class Mini {
   }
 
   // The desk's STATUS shape, trimmed to what one deck has.
-  // ON BY ITSELF ON A RASPBERRY PI (12-17), where reading each decoded frame
-  // out costs more than a frame lasts; DECKBOY_ZERO_COPY=0 or =1 decides
-  // anywhere. Elsewhere it stays off unless asked: it swaps the renderer for
-  // OpenGL ES, and a PC's decoders do not hand over their buffers this way.
+  // ON BY ITSELF ON A RASPBERRY PI'S CONSOLE (12-17), where reading each
+  // decoded frame out costs more than a frame lasts and the display's own
+  // video layer takes the decoder's buffer (engine/kms_layers.hpp). Not on a
+  // Pi's desktop: there the frame would go through the desktop's GPU import,
+  // a path no one has tried on a Pi, so a window plays as it did in 0.99.435.
+  // DECKBOY_ZERO_COPY=0 or =1 decides anywhere. Elsewhere it stays off unless
+  // asked: it swaps the renderer for OpenGL ES, and a PC's decoders do not
+  // hand over their buffers this way. Asked after SDL_Init (the video driver
+  // must be known).
   static bool zeroCopyRequested() {
     if (const char* env = std::getenv("DECKBOY_ZERO_COPY"); env && env[0]) return env[0] == '1';
 #if defined(__linux__)
@@ -3248,7 +3253,8 @@ class Mini {
       std::getline(model, text, '\0');
       return text.rfind("Raspberry Pi", 0) == 0;
     }();
-    return pi;
+    const char* driver = SDL_GetCurrentVideoDriver();
+    return pi && driver && SDL_strcmp(driver, "kmsdrm") == 0;
 #else
     return false;
 #endif
