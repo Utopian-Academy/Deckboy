@@ -1411,12 +1411,17 @@ class Mini {
   deckboy::engine::KmsLayers layers_;
   bool layersTried_ = false;
   bool layerUiOn_ = false;
+  bool layerUiPending_ = false;      // drawn, not yet on screen
   Uint64 layerUiDrawnAt_ = 0;
+  Uint64 layerCommitAt_ = 0;
+  std::string layerUiKey_;           // what the drawing layer showed last
   std::uint64_t layerFrameIndex_ = static_cast<std::uint64_t>(-1);
 
   bool leaveVideoLayer() {
     if (layers_.shown()) layers_.hide();   // SDL's own picture back first
     layerUiOn_ = false;
+    layerUiPending_ = false;
+    layerUiKey_.clear();
     layerFrameIndex_ = static_cast<std::uint64_t>(-1);
     engine_->setScanoutDrmFrames(false);
     return false;
@@ -1441,18 +1446,35 @@ class Mini {
     if (!f || !engine_->scanoutPlacement(SDL_Rect {0, 0, w, h}, src, dst)) return leaveVideoLayer();
     engine_->setScanoutDrmFrames(true);
     const bool newFrame = f->index != layerFrameIndex_ || !layers_.shown();
-    // Mini's drawing: redrawn at most ten times a second while there is any.
+    // MINI'S DRAWING, ONLY WHEN IT CHANGES. Redrawing it ten times a second
+    // and committing each redraw on its own skipped 13 frames in 10 s of a
+    // film with subtitles (TV Pi, 12-17): every extra commit waits for a
+    // refresh. Now it is redrawn when what is on it changes -- a subtitle
+    // line, a card or the panel opening -- or four times a second while the
+    // panel, a card or the badge is up (they show times), and a redraw goes
+    // to the screen with the next frame; alone only when none is coming.
     const bool over = drawsOverPicture();
     const Uint64 now = SDL_GetTicks();
-    bool drawnOver = false;
-    if (over && (!layerUiOn_ || now - layerUiDrawnAt_ >= 100)) {
+    std::string key;
+    if (over) {
+      const auto* sub = (!blackout_ && subIndex_ >= 0 && subIndex_ < static_cast<int>(subTracks_.size()))
+                          ? subTracks_[static_cast<std::size_t>(subIndex_)].second.entryAtTime(engine_->position())
+                          : nullptr;
+      key = std::to_string(reinterpret_cast<std::uintptr_t>(sub)) + "|" + (cardUp_ ? "c" : "") + (overlay_ ? "o" : "") +
+            (followWanted_ ? "f" : "") + (cues_.empty() ? "e" : "") + "|" + badgeText_;
+    }
+    const bool live = cardUp_ || overlay_ || followWanted_ || !badgeText_.empty();
+    if (over && (key != layerUiKey_ || !layerUiOn_ || (live && now - layerUiDrawnAt_ >= 250))) {
       layers_.beginUi();
       drawOverPicture();
       layers_.endUi();
       layerUiDrawnAt_ = now;
-      drawnOver = true;
+      layerUiKey_ = key;
+      layerUiPending_ = true;
     }
-    if (!newFrame && !drawnOver && over == layerUiOn_) {
+    if (!over) layerUiKey_.clear();
+    const bool uiDue = (layerUiPending_ && now - layerCommitAt_ >= 60) || over != layerUiOn_;
+    if (!newFrame && !uiDue) {
       snapVideoLayer();
       SDL_Delay(2);   // nothing new: no commit, so nothing paces this loop
       return true;
@@ -1475,6 +1497,8 @@ class Mini {
       std::chrono::steady_clock::now() - started).count());
     timing.draws += 1;
     layerUiOn_ = over;
+    layerUiPending_ = false;
+    layerCommitAt_ = now;
     if (newFrame) {
       if (lastShownIndex_ != static_cast<std::uint64_t>(-1) && f->index > lastShownIndex_ &&
           f->index - lastShownIndex_ <= 12) {
