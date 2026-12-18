@@ -14330,7 +14330,7 @@ void buildSwirlStrata(DecodedFrame& frame, double t, const SwirlSettings& settin
     }
     // Each layer is a sheet, not an endless plane: past rOut it ends, so a
     // tilted sheet's far side never sweeps in from beside the camera.
-    L.rOut = L.rMax + 3.4 * z + 1.2 * bend;
+    L.rOut = L.rMax + 8.0 * z + 3.0 * bend;
     L.inkw = ink * std::max(0.0, 1.0 - z / 5.5);
     const int pick = static_cast<int>(swirlHash01(id, 1) * (bands + 1)) % (bands + 1);   // the crest too, now and then
     const auto col = swirlStrongColour(palette[static_cast<std::size_t>(pick)], id);
@@ -14342,16 +14342,17 @@ void buildSwirlStrata(DecodedFrame& frame, double t, const SwirlSettings& settin
   }
   const std::array<float, 3> inkColour {0.02f, 0.02f, 0.03f};
   const double yaw = bend * 0.42 * std::sin(t * 0.071 + 0.8), pitch = bend * 0.26 * std::sin(t * 0.053 + 2.2);
-  const double sinYaw = std::sin(yaw), cyaw = std::cos(yaw), sinPitch = std::sin(pitch), cpitch = std::cos(pitch);
+  const double shiftU = 1.6 * std::tan(yaw), shiftV = 1.6 * std::tan(pitch);
   deckboy::effects::detail::parallelRows(ch, cw * 400, [&](int r0, int r1) {
     for (int cy = r0; cy < r1; ++cy) {
       const double v = 1.0 - (cy + 0.5) / ch * 2.0;
       for (int cx = 0; cx < cw; ++cx) {
         const double u = (cx + 0.5) / ch * 2.0 - aspect;
-        // The camera looks in at a slant that wanders: the walls run off to
-        // one side, as in James's reel.
-        const double ru = u * cyaw + sinYaw, rz0 = -u * sinYaw + cyaw;
-        const double rv = v * cpitch + rz0 * sinPitch, rz = -v * sinPitch + rz0 * cpitch;
+        // The view is SHIFTED, not turned: the eye wanders off-centre and the
+        // walls run off to one side, as in James's reel, but no ray runs
+        // along a sheet. Turning the camera did that, and the edge of the
+        // picture filled with flat slabs.
+        const double ru = u + shiftU, rv = v + shiftV, rz = 1.0;
         const double rayLen = std::sqrt(ru * ru + rv * rv + rz * rz);
         std::array<float, 3> c {0.03f, 0.01f, 0.04f};   // the dark at the end of the tunnel
         const Layer* fallback = nullptr;
@@ -14371,7 +14372,10 @@ void buildSwirlStrata(DecodedFrame& frame, double t, const SwirlSettings& settin
             continue;
           }
           double R = L.rMax;
-          if (rho < L.rMax + L.inkw * s) {
+          // The exact edge wherever the ink OR the soft shadow beside the
+          // hole needs it; using rMax beyond only the ink drew a seam, a faint
+          // ring, where the shadow switched between the two.
+          if (rho < L.rMax + std::max(L.inkw, 0.05) * s) {
             double at = std::atan2(ly, lx) / 6.283185307179586 * kTable;
             at -= std::floor(at / kTable) * kTable;
             const int i0 = static_cast<int>(at) % kTable;
