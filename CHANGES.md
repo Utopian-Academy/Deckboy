@@ -2,6 +2,8 @@
 
 ## 2026-12-18 - v0.99.436 (the Sutekh Time Tunneller; Swirl's Strata and Paint; phone control for Mini; full-rate video on a Raspberry Pi)
 
+This build of 0.99.436 replaces the first one, released earlier on the same day. Swirl's Strata is drawn again as layers in 3D, Paint replaces Folded (a show saved with Folded opens with Paint), and the TAKE button no longer shows the name of the cue it will fire. If you have the first build, download this one.
+
 ### Desk
 - Fixed: **in the Pro Player, a click selects a clip.** One click on any part of a row, its title included, selects it and puts it in PREVIEW. Before, a click on the title, comment, section or a fade opened its editor, so choosing a clip started renaming it. Double-click a cell to change it. Take, loop, hold and continue still act on one click.
 - New: **the Pro Player has sound meters.** A meter across the top of each player's panel shows its sound, L above R: green to -18 dB, amber to -6 dB, red above, with a white mark for the peak. PROGRAM shows the program's sound; PREVIEW shows its own player's sound.

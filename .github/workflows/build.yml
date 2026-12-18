@@ -2695,14 +2695,25 @@ jobs:
           VERSION: ${{ needs.version-check.outputs.version }}
 
       - name: Publish
+        id: publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ needs.version-check.outputs.version }}
         run: |
-          gh release create "v$VERSION" \
-            --title "$(cat release-title.txt)" \
-            --notes-file release-notes.md \
-            release/*
+          # A release REPLACED IN PLACE (James's call for 0.99.436, 2026-12-18:
+          # the tag moved to a fixed commit) already exists: its files are
+          # replaced and its page rewritten, so the downloads never go missing
+          # and their counts stay. Otherwise it is created as before.
+          if gh release view "v$VERSION" --json tagName >/dev/null 2>&1; then
+            gh release upload "v$VERSION" release/* --clobber
+            gh release edit "v$VERSION" --title "$(cat release-title.txt)" --notes-file release-notes.md
+            echo "replaced=1" >> "$GITHUB_OUTPUT"
+          else
+            gh release create "v$VERSION" \
+              --title "$(cat release-title.txt)" \
+              --notes-file release-notes.md \
+              release/*
+          fi
 
           # The release this one replaces now says so. Search engines keep old
           # release pages, and people arrive on them and download whatever is
@@ -2729,6 +2740,8 @@ jobs:
       # another workflow, so discord.yml's `release: published` never fired
       # (0.99.429 was posted by hand). A workflow_dispatch from here does.
       - name: Post to Discord
+        # Not again for a release replaced in place: it was announced once.
+        if: steps.publish.outputs.replaced != '1'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ needs.version-check.outputs.version }}
