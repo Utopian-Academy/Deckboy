@@ -45,6 +45,10 @@ between two machines the picture is part of each and never cuts. It is under SOU
 
 <a href="https://utopian-academy.github.io/Deckboy/images/readme/release-436/sutekh.mp4"><img src="docs/images/readme/release-436/sutekh.gif" width="720" alt="The Sutekh Time Tunneller moving slowly from one 1970s video synthesiser to the next: a diagonal weave of cyan stripes becomes an orange and yellow checkerboard tunnel, and back"></a>
 
+Three short films of the Tunneller, in three old television styles (click to play):
+
+<a href="https://utopian-academy.github.io/Deckboy/images/readme/release-436/promo-1-howlround.mp4"><img src="docs/images/readme/release-436/promo-1-howlround.jpg" width="240" alt="Howlround: the 1976 Chromaton machine in colour feedback under a glowing DECKBOY title"></a> <a href="https://utopian-academy.github.io/Deckboy/images/readme/release-436/promo-2-regeneration.mp4"><img src="docs/images/readme/release-436/promo-2-regeneration.jpg" width="240" alt="Regeneration: the Paik/Abe, Chromascope and Videomancer machines, then a card of six Tunneller machines"></a> <a href="https://utopian-academy.github.io/Deckboy/images/readme/release-436/promo-3-telerecording.mp4"><img src="docs/images/readme/release-436/promo-3-telerecording.jpg" width="240" alt="Telerecording: DECKBOY, Episode 436, a recovered telerecording, then the ANIMAC, GROOVE and Rutt/Etra machines in black and white"></a>
+
 - **Swirl** has two new modes. **Strata** has cut-out layers in 3D, flown through.
   Each layer has a ragged hole, its own strong colour and a black edge.
   The layers tilt and turn. The tunnel winds so the eye sits off-centre.
