@@ -1,10 +1,5 @@
 # CHANGES - Incremental Updates (March-October 2026)
 
-## Unreleased - v0.99.437
-
-### Desk
-- Changed: the TAKE button no longer shows the name of the cue it will fire. The playlist's green NEXT tag shows it.
-
 ## 2026-12-18 - v0.99.436 (the Sutekh Time Tunneller; Swirl's Strata and Folded; phone control for Mini; full-rate video on a Raspberry Pi)
 
 ### Desk
@@ -44,7 +39,7 @@
 - Fixed: **taking a camera, window or app source on air no longer puts a card on the output while it starts.** The output and preview hold the last cue's picture until the source sends its first frame, as they do for a clip. The NO PICTURE card still comes up if nothing arrives.
 - Fixed: **the render log says why a source has no picture**: once per take, how long it waited, whether the capture stopped, and what ffmpeg reported (a camera that is not there, one that is busy). Before, a failed capture left no trace in any log.
 - New: **REPORT A PROBLEM makes the report for you.** It saves one file, "Deckboy report" with the date, on your Desktop, with the version, the system, the graphics renderer and the end of Deckboy's logs; shows it selected in a window; and opens the report form on GitHub already holding the log lines that usually say what went wrong. Drag the file into the form and press Submit. Nothing leaves the computer until you do.
-- New: **The playlist says what is up and what fires next, in words.** The cue on air wears a red **ON AIR** tag and a red frame; the cue **TAKE** will fire wears a green **NEXT** tag and a green frame; a cue armed for **GO** wears an amber **STANDBY** tag. The TAKE button names the cue it will fire under its label. Before, only shades of the theme told a live cue from a selected one.
+- New: **The playlist says what is up and what fires next, in words.** The cue on air wears a red **ON AIR** tag and a red frame; the cue **TAKE** will fire wears a green **NEXT** tag and a green frame; a cue armed for **GO** wears an amber **STANDBY** tag. Before, only shades of the theme told a live cue from a selected one.
 - Fixed: **phone control's address prefers Wi-Fi.** On a computer on both a wired network and Wi-Fi, the QR code and the phone server used the wired address, which a phone on the Wi-Fi cannot reach, so pairing failed.
 
 ### Pocket
