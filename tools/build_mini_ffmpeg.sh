@@ -19,7 +19,26 @@ SRC="${TMPDIR:-/tmp}/ffmpeg-mini-src"
 # x86 builds need an assembler for the hand-written decoders; ARM does not.
 if [ "$(uname -m)" = x86_64 ] && ! command -v nasm >/dev/null; then sudo apt-get install -y nasm; fi
 rm -rf "$SRC"
-git clone --depth 1 --branch n8.1 https://github.com/FFmpeg/FFmpeg.git "$SRC"
+if [ "$(uname -m)" = aarch64 ]; then
+  # ON ARM: RASPBERRY PI'S FFMPEG (12-17). Upstream's V4L2 decoder (the Pi's
+  # hardware decoder) only hands out frames read into ordinary memory, and on
+  # a Pi 3 reading one out takes 44-50 ms -- longer than a film frame lasts --
+  # so Mini showed 20 fps of a 24 fps film. Raspberry Pi's own FFmpeg (what
+  # Raspberry Pi OS ships; the same 8.1 libraries, drop-in) can hand the
+  # decoder's buffers straight to the GPU (DRM PRIME), which Mini's zero-copy
+  # display draws. Pinned to one commit of its 8.1.2 branch.
+  RPI_FFMPEG_COMMIT=f60aae17021abae85b1ba9759e8b2da33f723902
+  git init -q "$SRC"
+  git -C "$SRC" fetch -q --depth 1 https://github.com/jc-kynesim/rpi-ffmpeg.git "$RPI_FFMPEG_COMMIT"
+  git -C "$SRC" checkout -q FETCH_HEAD
+  # Its V4L2 code names one format, P010, that the build machine's kernel
+  # headers (Ubuntu 22.04: Linux 5.15) do not define; Linux 6 does, with this
+  # code. Defined only where missing, so a newer machine uses its own.
+  sed -i 's|#include <linux/videodev2.h>|#include <linux/videodev2.h>\n#ifndef V4L2_PIX_FMT_P010\n#define V4L2_PIX_FMT_P010 v4l2_fourcc('"'"'P'"'"', '"'"'0'"'"', '"'"'1'"'"', '"'"'0'"'"')\n#endif|' "$SRC/libavcodec/v4l2_fmt.c"
+  grep -q "define V4L2_PIX_FMT_P010" "$SRC/libavcodec/v4l2_fmt.c"
+else
+  git clone --depth 1 --branch n8.1 https://github.com/FFmpeg/FFmpeg.git "$SRC"
+fi
 cd "$SRC"
 ./configure --prefix="$PREFIX" --enable-shared --disable-static \
   --disable-doc --disable-debug --disable-ffplay \

@@ -6696,6 +6696,62 @@ bool MediaEngine::drawTextureFitted(SDL_Texture* texture, int width, int height,
   return true;
 }
 
+void MediaEngine::setScanoutDrmFrames(bool on) {
+  if (scanoutDrmFrames_ == on) return;
+  scanoutDrmFrames_ = on;
+#if defined(__linux__) && DECKBOY_INPROC_DECODE
+  if (!on && displayFrame_ && displayFrame_->gpuKind == DecodedFrame::GpuKind::DrmPrime && drawsOwnTexture_) {
+    showImportedFrame(*displayFrame_);
+  }
+#endif
+}
+
+bool MediaEngine::scanoutPlacement(SDL_Rect target, SDL_Rect& src, SDL_Rect& dst) {
+  if (!displayFrame_ || displayFrame_->gpuKind != DecodedFrame::GpuKind::DrmPrime || !displayFrame_->gpuTexture) {
+    return false;
+  }
+  if (transitionActive_ || transitionTexture_ || visualFadeGainAt(position()) < 0.999) return false;
+  if (flipHorizontal_ || flipVertical_ || std::fabs(outputRotationDegrees_) > 0.001f) return false;
+  if (activeCue_) {
+    if (activeCue_->geometryWiggle || activeCue_->layerStyle.any()) return false;
+    for (const auto& lfo : activeCue_->geometryLfo) {
+      if (lfo.on) return false;
+    }
+  }
+  const int width = displayFrame_->width, height = displayFrame_->height;
+  if (width <= 0 || height <= 0 || target.w <= 0 || target.h <= 0) return false;
+  // drawTextureFitted, steps 1-4, for a frame with no moving geometry.
+  const int cropL = std::clamp(static_cast<int>(std::lround(static_cast<double>(width) * cropLeft_)), 0, width - 1);
+  const int cropR = std::clamp(static_cast<int>(std::lround(static_cast<double>(width) * cropRight_)), 0, width - 1);
+  const int cropT = std::clamp(static_cast<int>(std::lround(static_cast<double>(height) * cropTop_)), 0, height - 1);
+  const int cropB = std::clamp(static_cast<int>(std::lround(static_cast<double>(height) * cropBottom_)), 0, height - 1);
+  const int srcW = std::max(1, width - cropL - cropR);
+  const int srcH = std::max(1, height - cropT - cropB);
+  src = SDL_Rect {cropL, cropT, srcW, srcH};
+  double scale = 1.0;
+  if (scaleMode_ == ScaleMode::Fit) {
+    scale = std::min(static_cast<double>(target.w) / srcW, static_cast<double>(target.h) / srcH);
+  } else if (scaleMode_ == ScaleMode::Fill) {
+    scale = std::max(static_cast<double>(target.w) / srcW, static_cast<double>(target.h) / srcH);
+  }
+  int drawW, drawH;
+  if (scaleMode_ == ScaleMode::Stretch) {
+    drawW = target.w;
+    drawH = target.h;
+  } else if (scaleMode_ == ScaleMode::Unscaled) {
+    drawW = srcW;
+    drawH = srcH;
+  } else {
+    drawW = std::max(1, static_cast<int>(std::round(srcW * scale)));
+    drawH = std::max(1, static_cast<int>(std::round(srcH * scale)));
+  }
+  const int scaledW = std::max(1, static_cast<int>(drawW * outputScaleX_));
+  const int scaledH = std::max(1, static_cast<int>(drawH * outputScaleY_));
+  dst = SDL_Rect {target.x + (target.w - scaledW) / 2 + static_cast<int>(outputOffsetX_),
+                  target.y + (target.h - scaledH) / 2 + static_cast<int>(outputOffsetY_), scaledW, scaledH};
+  return true;
+}
+
 // ---------------------------------------------------------------------------
 // drawTransitionOverlay — Render the transition blend between outgoing and incoming cues.
 //
@@ -7220,7 +7276,7 @@ void MediaEngine::uploadFrame(const DecodedFrame& frame) {
   }
 #if defined(__linux__) && DECKBOY_INPROC_DECODE
   if (frame.gpuKind == DecodedFrame::GpuKind::DrmPrime) {
-    showImportedFrame(frame);
+    if (!scanoutDrmFrames_) showImportedFrame(frame);   // else the display's own layer shows it
     return;
   }
 #endif
