@@ -173,7 +173,7 @@ function buildAll() {
 	)
 	button('swirl_swirl', SOURCES, 'Swirl: mode Swirl', 'SWIRL', 'swirl_mode', { mode: '0' }, [], '14')
 	button('swirl_strata', SOURCES, 'Swirl: mode Strata', 'SWIRL\\nSTRATA', 'swirl_mode', { mode: '1' }, [], '14')
-	button('swirl_folded', SOURCES, 'Swirl: mode Folded', 'SWIRL\\nFOLDED', 'swirl_mode', { mode: '2' }, [], '14')
+	button('swirl_folded', SOURCES, 'Swirl: mode Paint', 'SWIRL\\nPAINT', 'swirl_mode', { mode: '2' }, [], '14')
 
 	const structure = [...sections.entries()].map(([name, presetIds]) => ({
 		id: name.toLowerCase(),

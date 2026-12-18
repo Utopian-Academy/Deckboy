@@ -3502,11 +3502,17 @@ inspector says "made by Deckboy" in place of a pattern picker.
   look of Deckboy's own trailer. Set dressing for a holding screen or a backdrop
   behind a lower third, generated live without a video loop. Its inspector
   controls:
-  - **mode** — **swirl** (the original), **strata** (a tunnel of nested,
-    ragged bands, flown through) or **folded** (the same tunnel creased like
-    folded paper, each facet lit or shaded). In strata and folded, speed is
-    how fast you fly in, twist spirals the rings, flow is how much they bend
-    and zoom is their size;
+  - **mode** — **Swirl** (the original), **Strata** or **Paint**.
+    **Strata** has cut-out layers in 3D, flown through. Each layer has a
+    ragged hole, its own strong colour and a black edge. The layers tilt and
+    turn in 3D. The tunnel winds so the eye sits off-centre. Twist turns
+    each layer's cut a little more than the one in front. Flow sets how much
+    the layers tilt and the tunnel winds. Zoom sets the hole size. Speed
+    sets the flight speed.
+    **Paint** is thick marbled colour that twists into the eye. Twist sets
+    how hard it spins near the eye. Flow sets how much the paint runs. Zoom
+    sets the size of the marbling. Speed sets how fast it moves. Colours
+    come from the palette;
   - **palette** — classic green, fire, ice, neon or mono, and **colour**, one
     turn around the hue wheel (0 or 100% leaves the palette as it is);
   - **bands** — 2 to 8 colour steps, from stark to smooth;
@@ -3517,11 +3523,12 @@ inspector says "made by Deckboy" in place of a pattern picker.
   - **centre x / centre y** — where the eye of the swirl sits;
   - **pixels** — 64–960 horizontal cells.
 
-  Changes apply while it plays and are saved with the cue; a Swirl made before
-  these controls looks exactly as it did. Over the wire: `SWIRL [STATUS]` and
+  Changes apply while it plays and are saved with the cue. The original
+  Swirl mode keeps its look. Over the wire: `SWIRL [STATUS]` and
   `SWIRL MODE|SPEED|TWIST|PIXELS|COLOUR|ZOOM|FLOW|CENTREX|CENTREY|BANDS|PALETTE <n>`
   (`COLOR` and `CENTERX`/`CENTERY` are also accepted; MODE is 0 swirl,
-  1 strata, 2 folded; PALETTE is 0 classic, 1 fire, 2 ice, 3 neon, 4 mono).
+  1 Strata, 2 Paint; PALETTE is 0 classic, 1 fire, 2 ice, 3 neon, 4 mono).
+  A show saved with Folded opens with Paint. The mode is stored as a number.
 - **Moire** — fine rainbow bands with grey zebra stripes, so fine that they
   beat against the screen's pixels and throw up rings and crosses of their own.
   It is drawn at the output's own resolution, one band pixel to one screen

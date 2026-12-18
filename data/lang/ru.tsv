@@ -6446,3 +6446,5 @@ LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON
 Shift+I phone control on / off   I pair a phone	Shift+I управление с телефона вкл. / выкл.   I связать телефон
 0 swirl, 1 strata, 2 folded	0 вихрь, 1 слои, 2 складки
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Вихрь, Слои (полёт сквозь вложенные полосы) или Складки (сгибы, как на бумаге)
+0 swirl, 1 strata, 2 paint	0 вихрь, 1 слои, 2 краска
+Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	Вихрь, Слои (вырезанные слои в 3D, пролёт сквозь них) или Краска (мраморный цвет, закручивающийся внутрь)

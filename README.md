@@ -45,8 +45,10 @@ between two machines the picture is part of each and never cuts. It is under SOU
 
 <a href="https://utopian-academy.github.io/Deckboy/images/readme/release-436/sutekh.mp4"><img src="docs/images/readme/release-436/sutekh.gif" width="720" alt="The Sutekh Time Tunneller moving slowly from one 1970s video synthesiser to the next: a diagonal weave of cyan stripes becomes an orange and yellow checkerboard tunnel, and back"></a>
 
-- **Swirl** has two new modes: **Strata**, a tunnel of ragged bands that you fly through, and
-  **Folded**, the same tunnel creased like paper.
+- **Swirl** has two new modes. **Strata** has cut-out layers in 3D, flown through.
+  Each layer has a ragged hole, its own strong colour and a black edge.
+  The layers tilt and turn. The tunnel winds so the eye sits off-centre.
+  **Paint** is thick marbled colour that twists into the eye. Colours come from the palette.
 - **Deckboy Mini** can be run from a phone. Pair it from the card on its screen, then use GO, the
   cue list, blackout and the volume on the phone. On a Raspberry Pi's console, Mini now plays films
   at their full rate: 1080p at 23.976 and 29.97 fps, and 720p at 59.94 fps.

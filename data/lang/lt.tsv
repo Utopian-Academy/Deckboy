@@ -6166,3 +6166,5 @@ LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON
 Shift+I phone control on / off   I pair a phone	Shift+I valdymas telefonu įj. / išj.   I susieti telefoną
 0 swirl, 1 strata, 2 folded	0 sūkurys, 1 sluoksniai, 2 sulankstytas
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Sūkurys, Sluoksniai (įdėtinės juostos, pro kurias skrendama) arba Sulankstytas (sulenktas kaip popierius)
+0 swirl, 1 strata, 2 paint	0 sūkurys, 1 sluoksniai, 2 dažai
+Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	Sūkurys, Sluoksniai (iškirpti sluoksniai 3D erdvėje, skrendama pro juos) arba Dažai (marmurinė spalva, įsisukanti į vidų)

@@ -430,7 +430,7 @@ inline const NumericParamSpec* numericParamSpec(NumericParam id, const Cue* cue 
       return &s;
     }
     case NumericParam::SwirlMode: {
-      static const NumericParamSpec s {"swirl.mode", "Mode", "0 swirl, 1 strata, 2 folded", 0, kSwirlModeCount - 1, 0, true, 1};
+      static const NumericParamSpec s {"swirl.mode", "Mode", "0 swirl, 1 strata, 2 paint", 0, kSwirlModeCount - 1, 0, true, 1};
       return &s;
     }
     case NumericParam::MoireShape: {
@@ -1436,7 +1436,7 @@ inline std::vector<ParamRow> paramRowsForCue(const Cue& cue, bool includeHeading
 
   if (cue.kind == CueKind::Pattern && type == "swirl") {
     rows = {
-      {"mode", NumericParam::SwirlMode, "Swirl, Strata (nested bands flown through) or Folded (creased like paper)"},
+      {"mode", NumericParam::SwirlMode, "Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)"},
       {"palette", NumericParam::SwirlPalette, "Classic green, fire, ice, neon or mono"},
       {"colour", NumericParam::SwirlHue, "Turn the palette through all colours; 0 restores it"},
       {"bands", NumericParam::SwirlBands, "Colour steps: 2 is stark, 8 is smooth"},

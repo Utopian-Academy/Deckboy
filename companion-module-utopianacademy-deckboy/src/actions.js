@@ -1809,7 +1809,7 @@ export function buildActions(self) {
 		swirl_mode: {
 			name: 'Swirl: mode',
 			description:
-				'For the selected Swirl cue. Strata is a tunnel of ragged bands you fly through; Folded is the same tunnel creased like paper. Strata and Folded need Deckboy 0.99.436 or later.',
+				'For the selected Swirl cue. Strata has cut-out layers in 3D, flown through. Paint is thick marbled colour that twists into the eye. Strata and Paint need Deckboy 0.99.436 or later.',
 			options: [
 				{
 					type: 'dropdown',
@@ -1820,7 +1820,7 @@ export function buildActions(self) {
 					choices: [
 						{ id: '0', label: 'Swirl' },
 						{ id: '1', label: 'Strata' },
-						{ id: '2', label: 'Folded' },
+						{ id: '2', label: 'Paint' },
 					],
 				},
 			],

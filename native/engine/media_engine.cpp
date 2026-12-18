@@ -14199,98 +14199,253 @@ std::array<std::array<std::uint8_t, 3>, 10> swirlPalette(const SwirlSettings& se
   return palette;
 }
 
-// STRATA AND FOLDED (James 12-17, after his "favorite creation" reel): a
-// tunnel of nested bands flown through. The level is LOG-RADIUS, so the rings
-// come at a steady rate however deep they are, minus time, so they stream
-// outward as if flying in. Strata's rings are wobbled by slow angular waves;
-// Folded's are creased into star-like polygons, each facet lit or shaded as
-// folded paper. Twist spirals the rings, flow is how much they bend, zoom
-// their size, speed the flight; colour, bands, palette and pixels as Swirl.
-double swirlTunnelLevel(double px, double py, double cw, double ch, double t, const SwirlSettings& st,
-                        bool folded, bool& lit, double& radius) {
-  const double s = std::min(cw, ch);
-  const double zoom = std::clamp(st.zoom, 0.25, 4.0);
-  const double flow = std::clamp(st.flow, 0.0, 3.0);
-  double ux = (px - std::clamp(st.centreX, 0.0, 1.0) * cw) / s * 2.0 / zoom;
-  double uy = (py - (1.0 - std::clamp(st.centreY, 0.0, 1.0)) * ch) / s * 2.0 / zoom;
-  ux += 0.05 * flow * std::sin(uy * 3.1 + t * 0.7);
-  uy += 0.05 * flow * std::cos(ux * 2.7 - t * 0.6);
-  const double r = std::sqrt(ux * ux + uy * uy) + 1e-6;
-  double lr = std::log(r);
-  const double a = std::atan2(uy, ux) + std::clamp(st.twist, 0.0, 4.0) * 0.35 * lr + t * 0.05;
-  const double bend = 0.4 + 0.6 * flow;
-  if (!folded) {
-    // Five layers of wobble, the finer ones smaller: ragged, as cut by hand.
-    lr += bend * (0.16 * std::sin(4.0 * a + 0.7 * t + 1.9 * lr) + 0.09 * std::sin(7.0 * a - 0.9 * t + 3.1 * lr) +
-                  0.05 * std::sin(11.0 * a + 0.5 * t + 4.3 * lr) + 0.03 * std::sin(17.0 * a - 1.3 * t + 6.1 * lr) +
-                  0.018 * std::sin(29.0 * a + 0.9 * t - 7.7 * lr));
-    lit = true;
-  } else {
-    const double creases = 6.0;
-    const double f = a * creases / 6.283185307179586;
-    const double fr = f - std::floor(f);
-    lr += bend * 0.55 * (std::fabs(fr - 0.5) - 0.25);
-    lit = fr < 0.5;
-  }
-  radius = r;
-  return lr * 6.5 - t * 1.1;   // about 6.5 rings an e-fold: dense strata, flowing at a steady rate
+// STRATA (James 12-18, after his "favorite creation" reel, rebuilt the night
+// 436 first shipped): cut-out layers in 3D, flown through. Each layer is a
+// plane with a ragged four-lobed hole, its own strong colour and a black ink
+// edge. The layers tilt and turn in 3D, so the holes swing into ellipses in
+// perspective; the tunnel winds, so the eye sits off-centre and wanders; soft
+// diagonal light bands sweep across. Twist turns each layer's cut a little
+// more than the one in front (a spiral), flow is how much the layers tilt and
+// the tunnel winds, zoom the size of the holes, speed the flight.
+double swirlHash01(long long n, int salt) {
+  std::uint32_t h = static_cast<std::uint32_t>(n * 2654435761LL + salt * 40503LL);
+  h ^= h >> 15; h *= 2246822519u; h ^= h >> 13;
+  return static_cast<double>(h & 0xFFFFu) / 65535.0;
 }
 
-void buildSwirlTunnel(DecodedFrame& frame, double t, const SwirlSettings& settings, bool folded) {
+std::array<float, 3> swirlStrongColour(std::array<std::uint8_t, 3> base, long long n) {
+  // One strong colour a layer: the palette's colour, its hue nudged, its
+  // saturation and brightness lifted (a grey palette stays grey).
+  double r = base[0] / 255.0, g = base[1] / 255.0, b = base[2] / 255.0;
+  const double hi = std::max({r, g, b}), lo = std::min({r, g, b}), delta = hi - lo;
+  double h = 0.0;
+  if (delta > 0.0) h = hi == r ? (g - b) / delta : hi == g ? (b - r) / delta + 2 : (r - g) / delta + 4;
+  double s = hi > 0.0 ? delta / hi : 0.0;
+  if (s > 0.05) s = std::max(s, 0.70 + 0.30 * swirlHash01(n, 3));
+  const double v = 0.55 + 0.45 * std::max(hi, swirlHash01(n, 4));
+  // Wide spread, a quarter of the layers any hue: the whole rainbow runs
+  // through the tunnel, the palette only leaning it one way.
+  h = swirlHash01(n, 9) < 0.25 ? swirlHash01(n, 10) * 6.0 : h + (swirlHash01(n, 2) - 0.5) * 3.0;
+  h = std::fmod(h + 12.0, 6.0);
+  const double f = h - std::floor(h), p = v * (1 - s), q = v * (1 - s * f), u = v * (1 - s * (1 - f));
+  const double sectors[6][3] {{v, u, p}, {q, v, p}, {p, v, u}, {p, q, v}, {u, p, v}, {v, p, q}};
+  const auto& c = sectors[static_cast<int>(h) % 6];
+  return {static_cast<float>(c[0]), static_cast<float>(c[1]), static_cast<float>(c[2])};
+}
+
+void fillSwirlCell(DecodedFrame& frame, int cw, int ch, int cx, int cy, const std::array<float, 3>& c) {
+  const int W = frame.width, H = frame.height;
+  const std::uint8_t r = static_cast<std::uint8_t>(std::clamp(c[0], 0.0f, 1.0f) * 255.0f + 0.5f);
+  const std::uint8_t g = static_cast<std::uint8_t>(std::clamp(c[1], 0.0f, 1.0f) * 255.0f + 0.5f);
+  const std::uint8_t b = static_cast<std::uint8_t>(std::clamp(c[2], 0.0f, 1.0f) * 255.0f + 0.5f);
+  for (int py = cy * H / ch; py < (cy + 1) * H / ch; ++py) {
+    std::uint8_t* row = frame.pixels.data() + (static_cast<std::size_t>(py) * W) * 4u;
+    for (int px = cx * W / cw; px < (cx + 1) * W / cw; ++px) {
+      std::uint8_t* p = row + static_cast<std::size_t>(px) * 4u;
+      p[0] = r; p[1] = g; p[2] = b; p[3] = 255;
+    }
+  }
+}
+
+void buildSwirlStrata(DecodedFrame& frame, double t, const SwirlSettings& settings) {
   const int W = frame.width, H = frame.height;
   const int cw = std::min(W, std::clamp(settings.cells, 64, 960));
   const int ch = std::clamp((H * cw + W / 2) / W, 1, H);
   const int bands = std::clamp(settings.bands, 2, 8);
   const auto palette = swirlPalette(settings, bands);
-  // A ring number per cell (and a column and a row more, for the ink), the
-  // facet, and the light: the depth darkening and the soft diagonal shafts.
-  std::vector<long long> ring(static_cast<std::size_t>((cw + 1) * (ch + 1)));
-  std::vector<float> light(static_cast<std::size_t>(cw * ch));
-  deckboy::effects::detail::parallelRows(ch + 1, (cw + 1) * 12, [&](int r0, int r1) {
-    for (int y = r0; y < r1; ++y) {
-      for (int x = 0; x <= cw; ++x) {
-        bool lit = true;
-        double radius = 1.0;
-        const double level = swirlTunnelLevel(x + 0.5, (ch - 1 - y) + 0.5, cw, ch, t, settings, folded, lit, radius);
-        ring[static_cast<std::size_t>(y * (cw + 1) + x)] = static_cast<long long>(std::floor(level));
-        if (x < cw && y < ch) {
-          const double shaft = std::sin((static_cast<double>(x) / cw * 1.3 + static_cast<double>(y) / ch) * 6.0 + t * 0.35);
-          const double depth = std::clamp(0.30 + radius * 0.9, 0.30, 1.0);
-          light[static_cast<std::size_t>(y * cw + x)] = static_cast<float>(
-            depth * (lit ? 1.0 : 0.78) * (0.95 + 0.12 * std::max(0.0, shaft) * std::max(0.0, shaft)));
+  const double aspect = static_cast<double>(cw) / ch;
+  const double flow = std::clamp(settings.flow, 0.0, 3.0), bend = 0.35 + 0.65 * std::min(flow, 2.0);
+  const double zoom = std::clamp(settings.zoom, 0.25, 4.0), twist = std::clamp(settings.twist, 0.0, 4.0);
+  const double eyeU = (std::clamp(settings.centreX, 0.0, 1.0) - 0.5) * 2.0 * aspect;
+  const double eyeV = (0.5 - std::clamp(settings.centreY, 0.0, 1.0)) * 2.0;
+  const double ink = 2.3 / ch * 2.0;   // the ink line, in screen units near the camera
+  constexpr int kLayers = 55, kTable = 256;
+  constexpr double kSpacing = 0.13;
+  // The tunnel's winding centre line.
+  auto path = [&](double w, double& px, double& py) {
+    px = bend * (0.55 * std::sin(w * 0.23) + 0.25 * std::sin(w * 0.61 + 1.3));
+    py = bend * (0.40 * std::cos(w * 0.19 + 0.4) + 0.22 * std::sin(w * 0.53 + 2.1));
+  };
+  struct Layer {
+    double c[3], n[3], e1[3], e2[3], z, rMin, rMax, rOut, inkw;
+    float col[3], light;
+    float radius[kTable];
+  };
+  std::vector<Layer> layers;
+  layers.reserve(kLayers);
+  const double travel = t * 0.55;
+  double camX = 0.0, camY = 0.0;
+  path(travel, camX, camY);
+  const long long first = static_cast<long long>(std::floor(travel / kSpacing)) + 1;
+  for (long long id = first; id < first + kLayers; ++id) {
+    const double w = static_cast<double>(id) * kSpacing, z = w - travel;
+    if (z <= 0.02) continue;
+    Layer L {};
+    double px = 0.0, py = 0.0;
+    path(w, px, py);
+    L.z = z;
+    L.c[0] = px - camX + eyeU * z;
+    L.c[1] = py - camY + eyeV * z;
+    L.c[2] = z;
+    // Each layer tilts in 3D; the nearest ones less, so none turns edge-on
+    // beside the camera.
+    const double calm = std::clamp((z - 0.15) / 1.2, 0.0, 1.0);
+    const double ax = calm * bend * 0.45 * std::sin(w * 0.37 + t * 0.21 + 0.9 * std::sin(w * 0.11));
+    const double ay = calm * bend * 0.45 * std::sin(w * 0.29 - t * 0.17 + 1.7);
+    double n[3] = {std::sin(ay) * std::cos(ax), std::sin(ax), std::cos(ay) * std::cos(ax)};
+    const double nl = std::sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
+    for (double& k : n) k /= nl;
+    double e1[3] = {n[2], 0.0, -n[0]};   // up x n
+    const double el = std::sqrt(e1[0] * e1[0] + e1[2] * e1[2]);
+    e1[0] /= el; e1[2] /= el;
+    const double e2[3] = {n[1] * e1[2] - n[2] * e1[1], n[2] * e1[0] - n[0] * e1[2], n[0] * e1[1] - n[1] * e1[0]};
+    for (int i = 0; i < 3; ++i) { L.n[i] = n[i]; L.e1[i] = e1[i]; L.e2[i] = e2[i]; }
+    // The cut: a four-lobed star, turned a little more each layer (twist),
+    // with this layer's own ragged wobble, tabled once per frame.
+    const double spin = twist * 0.35 * w + t * 0.08;
+    L.rMin = 1e9; L.rMax = 0.0;
+    // Cut with scissors: a ragged polygon of 8 to 14 corners, straight
+    // edges between them, on the four-lobed star.
+    const int corners = 8 + static_cast<int>(swirlHash01(id, 5) * 7.0);
+    double vx[16], vy[16];
+    for (int k = 0; k < corners; ++k) {
+      const double phi = (k + 0.35 * (swirlHash01(id * 31 + k, 6) - 0.5)) * 6.283185307179586 / corners + spin;
+      const double r = 0.62 * zoom * (1 + 0.22 * std::cos(4 * (phi - spin) + 0.6 * std::sin(w * 0.5)) +
+                                      bend * 0.16 * (swirlHash01(id * 31 + k, 7) - 0.5));
+      vx[k] = r * std::cos(phi); vy[k] = r * std::sin(phi);
+    }
+    for (int k = 0; k < kTable; ++k) {
+      const double phi = k * 6.283185307179586 / kTable;
+      const double dx = std::cos(phi), dy = std::sin(phi);
+      double r = 0.62 * zoom;
+      for (int e = 0; e < corners; ++e) {   // where this direction crosses the polygon
+        const double ax = vx[e], ay = vy[e], bx = vx[(e + 1) % corners] - ax, by = vy[(e + 1) % corners] - ay;
+        const double den = dx * by - dy * bx;
+        if (std::fabs(den) < 1e-12) continue;
+        const double along = (ax * by - ay * bx) / den, f = (ax * dy - ay * dx) / den;
+        if (along > 0.0 && f >= 0.0 && f <= 1.0) { r = along; break; }
+      }
+      L.radius[k] = static_cast<float>(r);
+      L.rMin = std::min(L.rMin, r); L.rMax = std::max(L.rMax, r);
+    }
+    // Each layer is a sheet, not an endless plane: past rOut it ends, so a
+    // tilted sheet's far side never sweeps in from beside the camera.
+    L.rOut = L.rMax + 3.4 * z + 1.2 * bend;
+    L.inkw = ink * std::max(0.0, 1.0 - z / 5.5);
+    const int pick = static_cast<int>(swirlHash01(id, 1) * (bands + 1)) % (bands + 1);   // the crest too, now and then
+    const auto col = swirlStrongColour(palette[static_cast<std::size_t>(pick)], id);
+    for (int i = 0; i < 3; ++i) L.col[i] = col[i];
+    // Light from above left on the tilt, falling off with depth.
+    const double lam = 0.92 + 0.25 * (n[0] * -0.35 + n[1] * 0.55 + n[2] * -0.76);
+    L.light = static_cast<float>(lam * std::clamp(1.35 - z * 0.12, 0.35, 1.0));
+    layers.push_back(L);
+  }
+  const std::array<float, 3> inkColour {0.02f, 0.02f, 0.03f};
+  const double yaw = bend * 0.42 * std::sin(t * 0.071 + 0.8), pitch = bend * 0.26 * std::sin(t * 0.053 + 2.2);
+  const double sinYaw = std::sin(yaw), cyaw = std::cos(yaw), sinPitch = std::sin(pitch), cpitch = std::cos(pitch);
+  deckboy::effects::detail::parallelRows(ch, cw * 400, [&](int r0, int r1) {
+    for (int cy = r0; cy < r1; ++cy) {
+      const double v = 1.0 - (cy + 0.5) / ch * 2.0;
+      for (int cx = 0; cx < cw; ++cx) {
+        const double u = (cx + 0.5) / ch * 2.0 - aspect;
+        // The camera looks in at a slant that wanders: the walls run off to
+        // one side, as in James's reel.
+        const double ru = u * cyaw + sinYaw, rz0 = -u * sinYaw + cyaw;
+        const double rv = v * cpitch + rz0 * sinPitch, rz = -v * sinPitch + rz0 * cpitch;
+        const double rayLen = std::sqrt(ru * ru + rv * rv + rz * rz);
+        std::array<float, 3> c {0.03f, 0.01f, 0.04f};   // the dark at the end of the tunnel
+        const Layer* fallback = nullptr;
+        bool found = false;
+        for (const Layer& L : layers) {
+          const double denom = ru * L.n[0] + rv * L.n[1] + rz * L.n[2];
+          if (std::fabs(denom) < 1e-4) continue;
+          const double s = (L.c[0] * L.n[0] + L.c[1] * L.n[1] + L.c[2] * L.n[2]) / denom;
+          if (s <= 0.0) continue;
+          const double qx = s * ru - L.c[0], qy = s * rv - L.c[1], qz = s * rz - L.c[2];
+          const double lx = qx * L.e1[0] + qy * L.e1[1] + qz * L.e1[2];
+          const double ly = qx * L.e2[0] + qy * L.e2[1] + qz * L.e2[2];
+          const double rho = std::sqrt(lx * lx + ly * ly);
+          if (rho <= L.rMin) continue;   // in the hole: look further in
+          if (rho > L.rOut) {   // past the sheet's edge
+            if (!fallback) fallback = &L;
+            continue;
+          }
+          double R = L.rMax;
+          if (rho < L.rMax + L.inkw * s) {
+            double at = std::atan2(ly, lx) / 6.283185307179586 * kTable;
+            at -= std::floor(at / kTable) * kTable;
+            const int i0 = static_cast<int>(at) % kTable;
+            const double f = at - std::floor(at);
+            R = L.radius[i0] + (L.radius[(i0 + 1) % kTable] - L.radius[i0]) * f;
+            if (rho <= R) continue;
+          }
+          // A plane seen nearly edge-on is skipped, so it never stacks into
+          // slivers; it still colours a corner nothing else covers.
+          if (std::fabs(denom) / rayLen < 0.25) {
+            if (!fallback) fallback = &L;
+            continue;
+          }
+          if (rho - R < L.inkw * s) {
+            c = inkColour;
+          } else {
+            const double shade = 0.78 + 0.22 * std::min(1.0, (rho - R) / (0.05 * s + 1e-6));
+            const double shaft = std::max(0.0, std::sin((u * 1.3 + v) * 2.2 + t * 0.35));
+            const float k = static_cast<float>(L.light * shade * (0.93 + 0.12 * shaft * shaft));
+            c = {L.col[0] * k, L.col[1] * k, L.col[2] * k};
+          }
+          found = true;
+          break;
         }
+        if (!found && fallback) c = {fallback->col[0] * fallback->light, fallback->col[1] * fallback->light, fallback->col[2] * fallback->light};
+        fillSwirlCell(frame, cw, ch, cx, cy, c);
       }
     }
   });
-  deckboy::effects::detail::parallelRows(ch, W * std::max(1, H / ch), [&](int r0, int r1) {
+}
+
+// PAINT (James 12-18: "one was meant to be this", with a liquid-paint shader
+// he liked): thick marbled colour twisting into the eye. Our own maths: the
+// plane is spun harder near the eye (twist), then warped a few times by slow
+// sine currents (flow), and the result is laid in the palette's colours with
+// soft edges between them and a wet sheen. Zoom sizes the marbling, speed the
+// currents.
+void buildSwirlPaint(DecodedFrame& frame, double t, const SwirlSettings& settings) {
+  const int W = frame.width, H = frame.height;
+  const int cw = std::min(W, std::clamp(settings.cells, 64, 960));
+  const int ch = std::clamp((H * cw + W / 2) / W, 1, H);
+  const int bands = std::clamp(settings.bands, 2, 8);
+  const auto palette = swirlPalette(settings, bands);
+  const double s = std::min(cw, ch);
+  const double zoom = std::clamp(settings.zoom, 0.25, 4.0), twist = std::clamp(settings.twist, 0.0, 4.0);
+  const double flow = std::clamp(settings.flow, 0.0, 3.0);
+  const double ox = std::clamp(settings.centreX, 0.0, 1.0) * cw, oy = std::clamp(settings.centreY, 0.0, 1.0) * ch;
+  deckboy::effects::detail::parallelRows(ch, cw * 30, [&](int r0, int r1) {
     for (int cy = r0; cy < r1; ++cy) {
       for (int cx = 0; cx < cw; ++cx) {
-        const long long id = ring[static_cast<std::size_t>(cy * (cw + 1) + cx)];
-        const bool edge = ring[static_cast<std::size_t>(cy * (cw + 1) + cx + 1)] != id ||
-                          ring[static_cast<std::size_t>((cy + 1) * (cw + 1) + cx)] != id;
-        std::array<std::uint8_t, 3> c;
-        if (edge) {
-          c = palette[static_cast<std::size_t>(bands + 1)];
-        } else {
-          const auto& base = palette[static_cast<std::size_t>(((id % bands) + bands) % bands)];
-          // Each ring its own shade, steady as it flows (from its number):
-          // strata, not the same few colours repeated.
-          std::uint32_t h = static_cast<std::uint32_t>(id * 2654435761LL);
-          h ^= h >> 15; h *= 2246822519u; h ^= h >> 13;
-          const float shade = 0.84f + 0.32f * static_cast<float>(h & 1023u) / 1023.0f;
-          const float k = light[static_cast<std::size_t>(cy * cw + cx)] * shade;
-          for (int i = 0; i < 3; ++i) c[i] = static_cast<std::uint8_t>(std::min(255.0f, base[i] * k));
+        double x = (cx + 0.5 - ox) / s * 2.0 / zoom, y = (cy + 0.5 - oy) / s * 2.0 / zoom;
+        const double r = std::sqrt(x * x + y * y);
+        const double a = std::atan2(y, x) + twist * 1.4 / (r + 0.35) + t * 0.12;
+        x = r * std::cos(a) * 3.2;
+        y = r * std::sin(a) * 3.2;
+        for (int i = 0; i < 4; ++i) {
+          x += 0.55 * flow * std::sin(y * 1.27 + t * 0.43 + i * 1.71);
+          y += 0.55 * flow * std::cos(x * 1.09 - t * 0.37 + i * 2.29);
         }
-        for (int py = cy * H / ch; py < (cy + 1) * H / ch; ++py) {
-          std::uint8_t* row = frame.pixels.data() + (static_cast<std::size_t>(py) * W) * 4u;
-          for (int px = cx * W / cw; px < (cx + 1) * W / cw; ++px) {
-            std::uint8_t* p = row + static_cast<std::size_t>(px) * 4u;
-            p[0] = c[0];
-            p[1] = c[1];
-            p[2] = c[2];
-            p[3] = 255;
-          }
+        double level = (std::sin(x * 0.83 + y * 0.61) * 0.5 + 0.5) * bands + 0.35 * std::sin(r * 3.0 - t * 0.2);
+        level = std::fmod(level + bands * 4.0, static_cast<double>(bands));
+        const int k0 = static_cast<int>(level) % bands, k1 = (k0 + 1) % bands;
+        double f = level - std::floor(level);
+        f = f < 0.8 ? 0.0 : (f - 0.8) / 0.2;   // mostly flat paint, a soft run into the next colour
+        f = f * f * (3 - 2 * f);
+        const auto& p0 = palette[static_cast<std::size_t>(k0)];
+        const auto& p1 = palette[static_cast<std::size_t>(k1)];
+        const double sheen = std::pow(std::max(0.0, std::sin(x * 0.9 - y * 0.7 + t * 0.3)), 14.0) * 0.35;
+        std::array<float, 3> c;
+        for (int i = 0; i < 3; ++i) {
+          const double base = (p0[i] + (p1[i] - p0[i]) * f) / 255.0;
+          c[i] = static_cast<float>(base + (1.0 - base) * sheen);
         }
+        fillSwirlCell(frame, cw, ch, cx, cy, c);
       }
     }
   });
@@ -14310,7 +14465,8 @@ void buildSwirl(DecodedFrame& frame, double seconds, const SwirlSettings& settin
   // Negative speed runs the field backwards from the same starting point.
   const double t = seconds * 0.9 * std::clamp(settings.speed, -3.0, 3.0) + 40.0;
   if (settings.mode == 1 || settings.mode == 2) {
-    buildSwirlTunnel(frame, t, settings, settings.mode == 2);
+    if (settings.mode == 1) buildSwirlStrata(frame, t, settings);
+    else buildSwirlPaint(frame, t, settings);
     return;
   }
   const double twist = std::clamp(settings.twist, 0.0, 4.0);

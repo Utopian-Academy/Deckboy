@@ -6458,3 +6458,5 @@ LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON
 Shift+I phone control on / off   I pair a phone	Shift+I التحكم بالهاتف تشغيل / إيقاف   I إقران هاتف
 0 swirl, 1 strata, 2 folded	0 دوامة، 1 طبقات، 2 مطوي
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	دوامة، أو طبقات (نطاقات متداخلة نحلّق عبرها)، أو مطوي (مثنيّ كالورق)
+0 swirl, 1 strata, 2 paint	0 دوامة، 1 طبقات، 2 طلاء
+Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	دوامة، طبقات (طبقات مفرّغة في 3D يُحلَّق عبرها) أو طلاء (لون رخامي يلتف إلى الداخل)

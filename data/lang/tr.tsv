@@ -6436,3 +6436,5 @@ LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON
 Shift+I phone control on / off   I pair a phone	Shift+I telefon kontrolü açık / kapalı   I telefon eşle
 0 swirl, 1 strata, 2 folded	0 girdap, 1 katmanlar, 2 katlanmış
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Girdap, Katmanlar (iç içe bantlar arasından uçuş) veya Katlanmış (kâğıt gibi kat izli)
+0 swirl, 1 strata, 2 paint	0 girdap, 1 katmanlar, 2 boya
+Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	Girdap, Katmanlar (3D'de kesik katmanlar, içlerinden uçulur) veya Boya (içe doğru kıvrılan ebru renk)

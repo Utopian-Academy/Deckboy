@@ -6446,3 +6446,5 @@ LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON
 Shift+I phone control on / off   I pair a phone	Shift+I 휴대폰 제어 켜기 / 끄기   I 휴대폰 페어링
 0 swirl, 1 strata, 2 folded	0 소용돌이, 1 지층, 2 접힘
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	소용돌이, 지층(겹겹의 대역 사이를 날아 통과) 또는 접힘(종이처럼 접힌 주름)
+0 swirl, 1 strata, 2 paint	0 소용돌이, 1 지층, 2 페인트
+Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	소용돌이, 지층(3D 구멍 레이어 사이를 비행) 또는 페인트(마블링된 색이 휘감겨 들어옴)

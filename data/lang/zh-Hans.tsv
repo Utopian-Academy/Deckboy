@@ -6441,3 +6441,5 @@ LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON
 Shift+I phone control on / off   I pair a phone	Shift+I 手机控制开 / 关   I 配对手机
 0 swirl, 1 strata, 2 folded	0 漩涡，1 层叠，2 折叠
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	漩涡、层叠（穿越层层嵌套的频带）或折叠（像纸一样折出折痕）
+0 swirl, 1 strata, 2 paint	0 漩涡，1 层叠，2 彩绘
+Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	漩涡、层叠（3D 镂空图层，镜头穿行其中）或彩绘（大理石纹色彩旋入）

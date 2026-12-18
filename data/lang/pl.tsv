@@ -6410,3 +6410,5 @@ LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON
 Shift+I phone control on / off   I pair a phone	Shift+I sterowanie z telefonu wł. / wył.   I sparuj telefon
 0 swirl, 1 strata, 2 folded	0 wir, 1 warstwy, 2 zgięcia
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Wir, Warstwy (przelot przez zagnieżdżone pasma) lub Zgięcia (zagięte jak papier)
+0 swirl, 1 strata, 2 paint	0 wir, 1 warstwy, 2 farba
+Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	Wir, Warstwy (wycięte warstwy w 3D, przelot przez nie) lub Farba (marmurkowy kolor wkręcający się do środka)

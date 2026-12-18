@@ -6449,3 +6449,5 @@ LFO <MACHINE|TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT> <ON
 Shift+I phone control on / off   I pair a phone	Shift+I फ़ोन नियंत्रण चालू / बंद   I फ़ोन जोड़ें
 0 swirl, 1 strata, 2 folded	0 भँवर, 1 परतें, 2 मुड़ा
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	भँवर, परतें (एक के भीतर एक बैंड, जिनके बीच से उड़ते हैं) या मुड़ा (कागज़ की तरह सिलवटें)
+0 swirl, 1 strata, 2 paint	0 भँवर, 1 परतें, 2 पेंट
+Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	भँवर, परतें (3D में छेद वाली लेयर, जिनके बीच से उड़ान) या पेंट (मार्बल जैसा रंग, भीतर घूमता हुआ)
