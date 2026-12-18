@@ -35,6 +35,28 @@ Free and open source, for Windows, macOS and Linux.
 **If Deckboy is useful to you, ⭐ star this repository** (top right): it is how the next
 operator finds it, and how you find it again.
 
+### What's new in 0.99.436
+
+[Release notes and downloads](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.436)
+
+0.99.436 adds **the Sutekh Time Tunneller**, a video synthesiser that travels through 29 machines
+of video synthesis, from 1962 to 2026. Each machine is one signal chain set a different way, so
+between two machines the picture is part of each and never cuts. It is under SOURCE > MADE BY DECKBOY.
+
+<a href="https://utopian-academy.github.io/Deckboy/images/readme/release-436/sutekh.mp4"><img src="docs/images/readme/release-436/sutekh.gif" width="720" alt="The Sutekh Time Tunneller moving slowly from one 1970s video synthesiser to the next: a diagonal weave of cyan stripes becomes an orange and yellow checkerboard tunnel, and back"></a>
+
+- **Swirl** has two new modes: **Strata**, a tunnel of ragged bands that you fly through, and
+  **Folded**, the same tunnel creased like paper.
+- **Deckboy Mini** can be run from a phone. Pair it from the card on its screen, then use GO, the
+  cue list, blackout and the volume on the phone. On a Raspberry Pi's console, Mini now plays films
+  at their full rate: 1080p at 23.976 and 29.97 fps, and 720p at 59.94 fps.
+- **The playlist** marks the cue that is **ON AIR**, the cue that **TAKE** fires next, and a cue on
+  **STANDBY**.
+- **A camera or window cue** keeps the last picture on the output until its first frame comes, and
+  says so when no picture comes. **In a big show**, choosing a cue no longer holds the desk.
+- **The Pro Player** selects a clip on one click and edits a cell on a double-click, and each player
+  has a sound meter. **REPORT A PROBLEM** makes the report file and opens the form for you.
+
 ### What's new in 0.99.435
 
 [Release notes and downloads](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.435)

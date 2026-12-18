@@ -1,6 +1,6 @@
 # CHANGES - Incremental Updates (March-October 2026)
 
-## Unreleased - v0.99.436
+## 2026-12-18 - v0.99.436 (the Sutekh Time Tunneller; Swirl's Strata and Folded; phone control for Mini; full-rate video on a Raspberry Pi)
 
 ### Desk
 - Fixed: **in the Pro Player, a click selects a clip.** One click on any part of a row, its title included, selects it and puts it in PREVIEW. Before, a click on the title, comment, section or a fade opened its editor, so choosing a clip started renaming it. Double-click a cell to change it. Take, loop, hold and continue still act on one click.
