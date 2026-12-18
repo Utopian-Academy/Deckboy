@@ -1176,6 +1176,16 @@
   int rundownWheelRows_ = 0;
   int rundownRowsFit_ = 0;   // rows the list shows, for WHEEL RUNDOWN's reply
   int proWheelRows_ = 0;
+  // A CLICK SELECTS; A DOUBLE-CLICK EDITS (James 12-17: "when you click a
+  // clip, it doesn't select it, it tries to rename it"). The table's Title,
+  // Comment, Section and fade cells opened their editor on the first click.
+  // Now one click on any part of a row selects it (it goes to PREVIEW, as a
+  // clip chosen from a playlist does on the players operators know), and a
+  // second click on the same cell within half a second -- SDL's own
+  // double-click time -- edits it. TAKE and the three boxes still act at once.
+  int proLastClickRow_ = -1;
+  int proLastClickAction_ = -1;
+  Uint64 proLastClickMs_ = 0;
   SDL_Rect proTableRect_ {};
 
   SDL_AudioStream* proPreviewAudio_ = nullptr;
@@ -1429,7 +1439,15 @@
       if (action == 0) {
         selectCueInDeck(project_.focusedDeckIndex, row, false, false);
         operatorTake();
-      } else if (action <= 5) proEditMetadata(project_.focusedDeckIndex, row, action - 1);
+      } else if (action <= 5) {
+        const Uint64 now = SDL_GetTicks();
+        const bool second = proLastClickRow_ == row && proLastClickAction_ == action && now - proLastClickMs_ <= 500;
+        proLastClickRow_ = second ? -1 : row;
+        proLastClickAction_ = second ? -1 : action;
+        proLastClickMs_ = now;
+        if (second) proEditMetadata(project_.focusedDeckIndex, row, action - 1);
+        else selectCueInDeck(project_.focusedDeckIndex, row, false, false);
+      }
       else if (action == 6) { setCueLoopsAtEnd(cue, !cueLoopsAtEnd(cue)); markProjectDirty(); }
       else if (action == 7) { setCueHoldsAtEnd(cue, !cueHoldsAtEnd(cue)); markProjectDirty(); }
       else if (action == 8) {
@@ -1655,6 +1673,22 @@
       const int inX = pane.x + gap, inW = pane.w - gap * 2;
       int y = pane.y + gap;
       const SDL_Color tint = side == 0 ? blue : red;
+      // THE PLAYER'S SOUND, ACROSS THE TOP OF ITS PANEL (James 12-17: "also
+      // needs a vu meter", with Playback Pro as the reference, which puts a
+      // segmented level strip at the top of each player's panel). PROGRAM:
+      // the programme's L and R; PREVIEW: its own player's level.
+      {
+        const int meterH = std::max(uiScaled(10), rowH * 2 / 3);
+        if (side == 1) {
+          const VuReading vu = computeVuReading();
+          proDrawVu(SDL_Rect {inX, y, inW, meterH}, vu.rmsLeft, vu.rmsRight, vu.peakLeft, vu.peakRight, tint);
+        } else {
+          const MediaEngine* own = previewMediaEngine_.get();
+          const float level = own ? static_cast<float>(own->programAudioLevel01()) : 0.0f;
+          proDrawVu(SDL_Rect {inX, y, inW, meterH}, level, level, level, level, tint);
+        }
+        y += meterH + gap;
+      }
       const Cue* cue = side == 0 ? selectedCuePtr() : activeCuePtr();
       const std::string who = deckboy::core::i18n::translate(side == 0 ? "PREVIEW" : "PROGRAM");
       const std::string title = cue ? who + "  -  " + cue->name
@@ -1768,6 +1802,41 @@
 
   // The Pro Player's pictures and clocks, where a lesson card must not sit.
   SDL_Rect proProtect_[3] {};
+
+  // A player's sound as a segmented strip, L above R, left to right in the
+  // broadcast colours: green to -18 dB, amber to -6, red above. The lit
+  // segments are the average, the bright tick the peak; -60 dB at the left,
+  // 0 at the right. Framed in the player's colour.
+  void proDrawVu(const SDL_Rect& strip, float rmsL, float rmsR, float peakL, float peakR, SDL_Color tint) {
+    Primitives::fillRect(controlRenderer_, strip, tint);
+    const int frame = std::max(1, uiScaled(2));
+    const SDL_Rect inner {strip.x + frame, strip.y + frame, strip.w - frame * 2, strip.h - frame * 2};
+    Primitives::fillRect(controlRenderer_, inner, SDL_Color {12, 12, 14, 255});
+    auto frac = [](float level) { return std::clamp((linearLevelToDb(level) + 60.0f) / 60.0f, 0.0f, 1.0f); };
+    const int pad = std::max(1, uiScaled(1));
+    const int rowH = std::max(2, (inner.h - pad * 3) / 2);
+    const int segments = 30;
+    const int usable = inner.w - pad * 2;
+    for (int ch = 0; ch < 2; ++ch) {
+      const SDL_Rect bar {inner.x + pad, inner.y + pad + ch * (rowH + pad), usable, rowH};
+      const float lit = frac(ch == 0 ? rmsL : rmsR);
+      for (int seg = 0; seg < segments; ++seg) {
+        const int x0 = bar.x + seg * bar.w / segments, x1 = bar.x + (seg + 1) * bar.w / segments - 1;
+        const float top = static_cast<float>(seg + 1) / segments;
+        const float db = top * 60.0f - 60.0f;
+        const SDL_Color on = db > -6.0f ? SDL_Color {225, 45, 40, 255} : db > -18.0f ? SDL_Color {235, 175, 20, 255}
+                                                                                     : SDL_Color {40, 200, 90, 255};
+        const SDL_Color off {static_cast<Uint8>(on.r / 6), static_cast<Uint8>(on.g / 6), static_cast<Uint8>(on.b / 6), 255};
+        Primitives::fillRect(controlRenderer_, SDL_Rect {x0, bar.y, std::max(1, x1 - x0), bar.h}, lit >= top ? on : off);
+      }
+      const float peak = frac(ch == 0 ? peakL : peakR);
+      if (peak > 0.0f) {
+        const int px = std::clamp(bar.x + static_cast<int>(peak * bar.w), bar.x, bar.x + bar.w - 1);
+        SDL_SetRenderDrawColor(controlRenderer_, 250, 250, 240, 255);
+        SDL_RenderLine(controlRenderer_, px, bar.y, px, bar.y + bar.h - 1);
+      }
+    }
+  }
 
   int proSideWidth(int areaW) const {
     return std::clamp(areaW * 22 / 100, std::min(uiScaled(260), areaW / 3), areaW / 3);

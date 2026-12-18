@@ -3,6 +3,8 @@
 ## Unreleased - v0.99.436
 
 ### Desk
+- Fixed: **in the Pro Player, a click selects a clip.** One click on any part of a row, its title included, selects it and puts it in PREVIEW. Before, a click on the title, comment, section or a fade opened its editor, so choosing a clip started renaming it. Double-click a cell to change it. Take, loop, hold and continue still act on one click.
+- New: **the Pro Player has sound meters.** A meter across the top of each player's panel shows its sound, L above R: green to -18 dB, amber to -6 dB, red above, with a white mark for the peak. PROGRAM shows the program's sound; PREVIEW shows its own player's sound.
 - Fixed: quitting Deckboy within ten seconds of opening a show made the next start skip that show and say it had closed Deckboy. A normal quit now clears the crash guard's mark; a real crash still leaves it.
 - Fixed: in a big show, every click held the desk. Choosing a cue counts as a change, and 300 ms after any change the autosave wrote the whole show on the desk's own thread: about 1 s for 5000 cues, measured as 700-800 ms per cue chosen. The autosave now writes a copy on its own thread. Walking a 5000-cue show now takes at most 162 ms a cue (was 3.4 s), the same as a 100-cue show. A Save, opening another show and quitting still wait for it.
 - Fixed: a Swirl's row picture now changes with its mode, zoom, flow, centre, bands and palette, not only with its speed, twist, pixels and colour.

@@ -301,11 +301,16 @@ LAYOUT > PRO PLAYER puts a cue table over two players, PREVIEW and PROGRAM,
 with a column between them.
 
 - **The table** has Take, number, title, comment, section, length, loop, hold,
-  continue and fades. Click a cell to change it. Comment and Section are fields
-  of each cue. A cue under a separator shows that separator as its section.
+  continue and fades. Click a row to select it: the cue goes to PREVIEW.
+  Double-click a title, comment, section or fade to change it. Take, loop, hold
+  and continue act on one click. Comment and Section are fields of each cue. A
+  cue under a separator shows that separator as its section.
 - **PREVIEW** plays the selected cue with its own sound, on an output that you
   choose for it. It is never the program's output. Set IN and OUT here: TAKE
   then starts the cue at its IN.
+- **Each player** has a sound meter across the top of its panel: L above R,
+  green to -18 dB, amber to -6 dB, red above, with a white mark for the peak.
+  PROGRAM shows the program's sound; PREVIEW shows its own player's sound.
 - **Each player** has GO TO IN, GO TO OUT, a frame step, fades and SPEED. SPEED
   goes from 0.0001x to 10x. TAPE lets the pitch follow the speed; KEEP PITCH
   keeps it.

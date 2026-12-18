@@ -99,7 +99,9 @@ def main():
         with open(show, encoding="utf-8") as f:
             return [line.rstrip("\n").split("\t") for line in f if line.startswith("cue\t")]
 
+    # A double-click edits a cell (since 12-17: one click selects the row).
     def edit(x, y, text):
+        cmd("CLICK %d %d" % (x, y))
         cmd("CLICK %d %d" % (x, y))
         cmd("KEY Ctrl+A")
         cmd("TYPE " + text)
@@ -161,12 +163,29 @@ def main():
         rows(500)
         cmd("SET ui_scale 1")
         time.sleep(1)
+        # ONE CLICK SELECTS (James 12-17: "when you click a clip, it doesn't
+        # select it, it tries to rename it"). Row 2's Title, Comment and Section
+        # cells each select row 2 and open nothing: typed text lands nowhere.
+        before_clicks = saved_rows()
+        for label, x in (("Title", 520), ("Comment", 890), ("Section", 1220)):
+            cmd("SELECT 1")
+            time.sleep(0.6)   # past the double-click time from the last click
+            cmd("CLICK %d 146" % x)
+            check(state().get("selected") == "2", "one click on row 2's %s selects row 2" % label, state())
+            time.sleep(0.6)
+        typed = send(port, "TYPE should not land")
+        check("no editor is open" in typed, "one click opens no editor", typed)
+        check(saved_rows() == before_clicks, "and the show is unchanged")
         # Fixed 2400x1350 fixture at 1x: first row's Comment and Section cells.
-        # Use real pointer/editor/key handlers, then inspect the saved show.
-        cmd("CLICK 890 118")
+        # Use real pointer/editor/key handlers (a double-click edits), then
+        # inspect the saved show.
+        edit_click = lambda x: (cmd("CLICK %d 118" % x), cmd("CLICK %d 118" % x))
+        time.sleep(0.6)
+        edit_click(890)
         cmd("TYPE Pro comment")
         cmd("KEY Return")
-        cmd("CLICK 1220 118")
+        time.sleep(0.6)
+        edit_click(1220)
         cmd("TYPE Act I")
         cmd("KEY Return")
         cmd("KEY Ctrl+S")
