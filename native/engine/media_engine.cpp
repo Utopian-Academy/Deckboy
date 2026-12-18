@@ -14290,9 +14290,9 @@ void buildSwirlStrata(DecodedFrame& frame, double t, const SwirlSettings& settin
     // Each layer tilts in 3D; the nearest ones less, so none turns edge-on
     // beside the camera.
     const double calm = std::clamp((z - 0.15) / 1.2, 0.0, 1.0);
-    const double ax = calm * bend * 0.45 * std::sin(w * 0.37 + t * 0.21 + 0.9 * std::sin(w * 0.11));
-    const double ay = calm * bend * 0.45 * std::sin(w * 0.29 - t * 0.17 + 1.7);
-    double n[3] = {std::sin(ay) * std::cos(ax), std::sin(ax), std::cos(ay) * std::cos(ax)};
+    const double tiltX = calm * bend * 0.45 * std::sin(w * 0.37 + t * 0.21 + 0.9 * std::sin(w * 0.11));
+    const double tiltY = calm * bend * 0.45 * std::sin(w * 0.29 - t * 0.17 + 1.7);
+    double n[3] = {std::sin(tiltY) * std::cos(tiltX), std::sin(tiltX), std::cos(tiltY) * std::cos(tiltX)};
     const double nl = std::sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
     for (double& k : n) k /= nl;
     double e1[3] = {n[2], 0.0, -n[0]};   // up x n
