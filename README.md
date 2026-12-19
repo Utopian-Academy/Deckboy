@@ -39,6 +39,10 @@ operator finds it, and how you find it again.
 
 [Release notes and downloads](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.436)
 
+> **Downloaded 0.99.436 on 18 December before 21:50 UTC? Please download it again.**
+> That first build of 0.99.436 had the old Swirl Strata, the Folded mode and the cue name on the TAKE button. This build fixes them. It has the same version number, so Deckboy's update check will not tell you: install this one over it. Your shows are not changed.
+> To check which build you have: in a Swirl cue, open MODE. The first build lists Folded. This build lists Paint.
+
 0.99.436 adds **the Sutekh Time Tunneller**, a video synthesiser that travels through 29 machines
 of video synthesis, from 1962 to 2026. Each machine is one signal chain set a different way, so
 between two machines the picture is part of each and never cuts. It is under SOURCE > MADE BY DECKBOY.
