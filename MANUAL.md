@@ -58,6 +58,9 @@ stay on the GPU and are composited there.
 
 ## 1. Concepts
 
+> **Downloaded Deckboy 0.99.436 on 18 December 2026 before 21:50 UTC? Please download it again** from the [releases page](https://github.com/Utopian-Academy/Deckboy/releases/latest). That first build had the old Swirl Strata, the Folded mode and the cue name on the TAKE button. The new build fixes them. It has the same version number, so Deckboy's update check will not tell you: install the new one over it. Your shows are not changed. To check which build you have: in a Swirl cue, open MODE. The first build lists Folded; the new build lists Paint.
+
+
 - **Cue** — one playable item (a video, image, pattern, live source, overlay,
   composite, or audio file) with its own trim, fades, geometry, and audio trim.
 - **Deck** — an ordered playlist of cues with its own transport, loop and
