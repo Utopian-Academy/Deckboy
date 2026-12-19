@@ -12,6 +12,9 @@ on:
       tag:
         description: "Release tag to post, e.g. v0.99.429"
         required: true
+      message:
+        description: "Optional first line instead of '<release> is out.' (e.g. a re-download notice)"
+        required: false
 permissions:
   contents: read
 jobs:
@@ -24,6 +27,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
           REPO: ${{ github.repository }}
+          MESSAGE: ${{ inputs.message }}
         shell: bash
         run: |
           if [ -z "$WEBHOOK" ]; then
@@ -47,7 +51,7 @@ jobs:
               text = text[:1500].rsplit("\n", 1)[0] + "\n..."
           payload = {
               "username": "Deckboy",
-              "content": "**%s is out.** %s" % (r.get("name") or os.environ["TAG"], r["url"]),
+              "content": (os.environ.get("MESSAGE") or "**%s is out.**" % (r.get("name") or os.environ["TAG"])) + " " + r["url"],
               "embeds": [{"title": r.get("name") or os.environ["TAG"], "url": r["url"],
                           "description": text, "color": 0x9FB81A}],
               "allowed_mentions": {"parse": []},
