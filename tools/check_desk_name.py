@@ -104,9 +104,16 @@ class Desk:
         env = dict(os.environ, DECKBOY_ROOT=root, DECKBOY_COMPANION_PORT=str(port), DECKBOY_HIDE_WINDOWS="1",
                    DECKBOY_SURF_MOON_AGE="14.77")
         self.out = open(os.path.join(root, "log-%d.txt" % int(time.time() * 1000)), "w")
-        self.proc = subprocess.Popen([exe, show], env=env, cwd=os.path.dirname(exe),
+        # Its own port and root, so it may run beside another desk: without
+        # --allow-multi-instance a desk from the check before, still closing,
+        # made this one refuse to start (exit 2), and the check waited three
+        # minutes for a desk that had gone (Windows CI, 2026-12-19).
+        self.proc = subprocess.Popen([exe, show, "--allow-multi-instance"], env=env, cwd=os.path.dirname(exe),
                                      stdout=self.out, stderr=subprocess.STDOUT)
         for _ in range(120):
+            if self.proc.poll() is not None:
+                raise RuntimeError("the desk exited during start-up (code %s); its log: %s"
+                                   % (self.proc.returncode, self.out.name))
             try:
                 send(port, "HELP", timeout=1.0)
                 break
