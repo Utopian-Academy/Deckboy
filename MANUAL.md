@@ -59,6 +59,7 @@ stay on the GPU and are composited there.
 ## 1. Concepts
 
 > **Downloaded Deckboy 0.99.436 on 18 December 2026 before 21:50 UTC? Please download it again** from the [releases page](https://github.com/Utopian-Academy/Deckboy/releases/latest). That first build had the old Swirl Strata, the Folded mode and the cue name on the TAKE button. The new build fixes them. It has the same version number, so Deckboy's update check will not tell you: install the new one over it. Your shows are not changed. To check which build you have: in a Swirl cue, open MODE. The first build lists Folded; the new build lists Paint.
+> **How to replace it:** Windows installer: run the new `setup.exe`, which installs over the old one. Windows zip, Linux `.tar.gz` or AppImage: delete the old folder or file, then put the new one in its place. macOS: drag the new Deckboy to Applications and choose Replace. Flatpak: `flatpak install --reinstall Deckboy-0.99.436-x86_64.flatpak`. winget and the Pocket phone app are not affected.
 
 
 - **Cue** — one playable item (a video, image, pattern, live source, overlay,

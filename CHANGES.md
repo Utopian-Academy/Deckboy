@@ -5,6 +5,7 @@
 > **Downloaded 0.99.436 on 18 December before 21:50 UTC? Please download it again.**
 > That first build of 0.99.436 had the old Swirl Strata, the Folded mode and the cue name on the TAKE button. This build fixes them. It has the same version number, so Deckboy's update check will not tell you: install this one over it. Your shows are not changed.
 > To check which build you have: in a Swirl cue, open MODE. The first build lists Folded. This build lists Paint.
+> **How to replace it:** Windows installer: run the new `setup.exe`, which installs over the old one. Windows zip, Linux `.tar.gz` or AppImage: delete the old folder or file, then put the new one in its place. macOS: drag the new Deckboy to Applications and choose Replace. Flatpak: `flatpak install --reinstall Deckboy-0.99.436-x86_64.flatpak`. winget and the Pocket phone app are not affected.
 
 ### Desk
 - Fixed: **in the Pro Player, a click selects a clip.** One click on any part of a row, its title included, selects it and puts it in PREVIEW. Before, a click on the title, comment, section or a fade opened its editor, so choosing a clip started renaming it. Double-click a cell to change it. Take, loop, hold and continue still act on one click.
