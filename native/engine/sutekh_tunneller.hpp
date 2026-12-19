@@ -907,12 +907,24 @@ inline void boxBlurRgb(std::vector<float>& img, std::vector<float>& tmp, int W, 
   });
 }
 
-// Build one frame into `rgba` (outW x outH, RGBA8). `par(height, width, fn)`
-// runs fn(firstRow, endRow) over bands, as detail::parallelRows does.
-template <typename Par>
-inline Where render(State& st, const Controls& c, double animTime, const Audio& audio, int outW, int outH,
-                    std::uint8_t* rgba, Par&& par) {
-  if (outW <= 0 || outH <= 0) return {};
+// ---------------------------------------------------------------------------
+// ONE MOMENT, WITHOUT ITS PIXELS. stepFrame moves the tunnel on and works out
+// every number the frame's pixels read; render (the CPU) and the graphics
+// card's plan (MediaEngine::planGpuSource) both start from it, so the two
+// travel, swing and listen the same way.
+// ---------------------------------------------------------------------------
+struct Step {
+  Where where;
+  Frame F;
+  double dt = 0.0;
+  bool reset = false;        // start the picture afresh (a jump in time, the first frame)
+  int IW = 0, IH = 0;        // the internal raster
+  float fbAmount = 0.0f;
+  float brightK = 1.0f;
+};
+
+inline Step stepFrame(State& st, const Controls& c, double animTime, const Audio& audio, int outW, int outH) {
+  Step out;
   // The time step. A jump back or a long gap (a restart, a scrub) starts
   // clean rather than integrating a minute in one frame.
   double dt = animTime - st.lastTime;
@@ -923,9 +935,10 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
 
   // Where in time, and the recipe there.
   const Where where = advance(st, c, dt);
+  out.where = where;
   st.started = true;
   const auto& list = stations();
-  Frame F;
+  Frame& F = out.F;
   const Recipe& ra = list[static_cast<std::size_t>(where.a)].r;
   const Recipe& rb = list[static_cast<std::size_t>(where.b)].r;
   F.r = mixRecipes(ra, rb, static_cast<float>(where.w));
@@ -1018,6 +1031,81 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
   const int IW = std::max(16, static_cast<int>(std::lround(static_cast<double>(IH) * outW / outH)));
   F.asp = static_cast<float>(IW) / IH;
   F.reach = std::sqrt(F.asp * F.asp + 1.0f) + 0.05f;
+  out.dt = dt;
+  out.reset = reset;
+  out.IW = IW;
+  out.IH = IH;
+  out.fbAmount = fbAmount;
+  out.brightK = brightK;
+  return out;
+}
+
+// The rest of the frame's own numbers: the feedback's turn and zoom, the scan
+// lines, the echoes, the beam's colour, the blocks and the snow.
+struct Numbers {
+  float fzc = 1, fzs = 0;
+  HueTurn fbTurn {0.0f};
+  float lineDy = 0.5f, lineHalf = 0.1f;
+  int lineRows = 0;
+  int gap = 1;
+  HueTurn echoTurns[3] = {HueTurn {0.0f}, HueTurn {0.0f}, HueTurn {0.0f}};
+  float beamR = 0, beamG = 0, beamB = 0;
+  float blockF = 1, b0 = 1, b1 = 2, bw = 0, blockMix = 0;
+  float noiseK = 0;
+};
+
+inline Numbers numbersFor(const Step& sp) {
+  Numbers n;
+  const Recipe& r = sp.F.r;
+  const double dt = sp.dt;
+  const int IH = sp.IH;
+  // Feedback's per-frame transform: zoom and turn per SECOND, taken per frame.
+  const float fz = static_cast<float>(std::pow(static_cast<double>(r.fbZoom), dt));
+  const float fr = static_cast<float>(r.fbRotate * dt * kTau / 360.0);
+  n.fzc = std::cos(fr) / fz;
+  n.fzs = std::sin(fr) / fz;
+  n.fbTurn = HueTurn(r.fbHue * static_cast<float>(dt * 60.0));
+  n.lineDy = 2.0f / std::max(4.0f, r.lineCount);
+  // Never thinner than about a pixel of the raster, or lines break up.
+  n.lineHalf = std::max(n.lineDy * std::max(0.08f, r.lineWidth) * 0.5f, 1.1f / IH);
+  n.lineRows = static_cast<int>(std::ceil(2.0f / n.lineDy)) + 4;   // k from -1 to the last + 2
+  // The echoes' delays and colours.
+  n.gap = std::clamp(static_cast<int>(std::lround(r.echoGap)), 1, 5);
+  n.echoTurns[0] = HueTurn(r.echoHue);
+  n.echoTurns[1] = HueTurn(r.echoHue * 2);
+  n.echoTurns[2] = HueTurn(r.echoHue * 3);
+  // The beam's own colour is one colour for the whole frame.
+  if (r.beam > 0.001f) {
+    hsvToRgb(r.hue + sp.F.colourTurn + r.hueSpread * 0.5f + sp.F.cyc, std::clamp(r.sat, 0.0f, 1.0f) * (1.0f - r.mono), 1.0f,
+             n.beamR, n.beamG, n.beamB);
+    if (r.mono > 0.0f) {
+      n.beamR += (r.tintR - n.beamR) * r.mono; n.beamG += (r.tintG - n.beamG) * r.mono; n.beamB += (r.tintB - n.beamB) * r.mono;
+    }
+  }
+  // Up to the output: bilinear, or blocks for the pixel look, faded between
+  // the two block sizes either side so growing pixels never snap.
+  n.blockF = 1.0f + r.pixel * r.pixel * 14.0f;
+  n.b0 = std::floor(n.blockF);
+  n.b1 = n.b0 + 1.0f;
+  n.bw = n.blockF - n.b0;
+  n.blockMix = std::clamp(r.pixel * 5.0f, 0.0f, 1.0f);
+  n.noiseK = r.noise * 0.35f;
+  return n;
+}
+
+// Build one frame into `rgba` (outW x outH, RGBA8). `par(height, width, fn)`
+// runs fn(firstRow, endRow) over bands, as detail::parallelRows does.
+template <typename Par>
+inline Where render(State& st, const Controls& c, double animTime, const Audio& audio, int outW, int outH,
+                    std::uint8_t* rgba, Par&& par) {
+  if (outW <= 0 || outH <= 0) return {};
+  Step sp = stepFrame(st, c, animTime, audio, outW, outH);
+  const Where where = sp.where;
+  Frame& F = sp.F;
+  const Recipe& r = F.r;
+  bool reset = sp.reset;
+  const int IW = sp.IW, IH = sp.IH;
+  const float fbAmount = sp.fbAmount, brightK = sp.brightK;
   if (st.iw != IW || st.ih != IH) {
     st.iw = IW; st.ih = IH;
     const std::size_t n = static_cast<std::size_t>(IW) * IH;
@@ -1037,18 +1125,15 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
 
   drawBeam(st, F, audio, par);
 
-  // Feedback's per-frame transform: zoom and turn per SECOND, taken per frame.
-  const float fz = static_cast<float>(std::pow(static_cast<double>(r.fbZoom), dt));
-  const float fr = static_cast<float>(r.fbRotate * dt * kTau / 360.0);
-  const float fzc = std::cos(fr) / fz, fzs = std::sin(fr) / fz;
-  const HueTurn fbTurn(r.fbHue * static_cast<float>(dt * 60.0));
-  const float lineDy = 2.0f / std::max(4.0f, r.lineCount);
-  // Never thinner than about a pixel of the raster, or lines break up.
-  float lineHalf = std::max(lineDy * std::max(0.08f, r.lineWidth) * 0.5f, 1.1f / IH);
+  const Numbers nums = numbersFor(sp);
+  const float fzc = nums.fzc, fzs = nums.fzs;
+  const HueTurn& fbTurn = nums.fbTurn;
+  const float lineDy = nums.lineDy;
+  const float lineHalf = nums.lineHalf;
   // A scan line's signal depends only on its column, so each is worked out
   // once per column here rather than four times per pixel below (Videomancer
   // and Scanimate: about half their frame).
-  const int lineRows = static_cast<int>(std::ceil(2.0f / lineDy)) + 4;   // k from -1 to the last + 2
+  const int lineRows = nums.lineRows;
   if (r.lines > 0.001f) {
     st.lineSig.resize(static_cast<std::size_t>(lineRows) * IW);
     par(lineRows, IW * 24, [&](int k0, int k1) {
@@ -1064,8 +1149,8 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
   }
 
   // The echoes' delays and colours.
-  const int gap = std::clamp(static_cast<int>(std::lround(r.echoGap)), 1, 5);
-  const HueTurn echoTurns[3] = {HueTurn(r.echoHue), HueTurn(r.echoHue * 2), HueTurn(r.echoHue * 3)};
+  const int gap = nums.gap;
+  const HueTurn* echoTurns = nums.echoTurns;
   const std::uint8_t* echoFrames[3] = {nullptr, nullptr, nullptr};
   if (r.echo > 0.001f) {
     for (int k = 0; k < 3; ++k) {
@@ -1078,14 +1163,7 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
   }
 
   const float colourTurn = F.colourTurn;
-  // The beam's own colour is one colour for the whole frame.
-  float beamR = 0, beamG = 0, beamB = 0;
-  if (r.beam > 0.001f) {
-    hsvToRgb(r.hue + colourTurn + r.hueSpread * 0.5f + F.cyc, std::clamp(r.sat, 0.0f, 1.0f) * (1.0f - r.mono), 1.0f, beamR, beamG, beamB);
-    if (r.mono > 0.0f) {
-      beamR += (r.tintR - beamR) * r.mono; beamG += (r.tintG - beamG) * r.mono; beamB += (r.tintB - beamB) * r.mono;
-    }
-  }
+  const float beamR = nums.beamR, beamG = nums.beamG, beamB = nums.beamB;
   std::uint8_t* const ringSlot = st.ring.data() + static_cast<std::size_t>(st.ringHead) * IW * IH * 3;
   par(IH, IW * 12, [&](int y0, int y1) {
     for (int y = y0; y < y1; ++y) {
@@ -1252,13 +1330,12 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
   // Up to the output: bilinear, or blocks for the pixel look, faded between
   // the two block sizes either side so growing pixels never snap; then the
   // CRT's lines and the snow.
-  const float blockF = 1.0f + r.pixel * r.pixel * 14.0f;
-  const float b0 = std::floor(blockF), b1 = b0 + 1.0f, bw = blockF - b0;
-  const float blockMix = std::clamp(r.pixel * 5.0f, 0.0f, 1.0f);
+  const float b0 = nums.b0, b1 = nums.b1, bw = nums.bw;
+  const float blockMix = nums.blockMix;
   const float sxK = static_cast<float>(IW) / outW, syK = static_cast<float>(IH) / outH;
   const float scanPeriod = std::max(2.0f, static_cast<float>(outH) / std::min(IH, 288));
   const std::uint32_t frameSeed = static_cast<std::uint32_t>(st.frameNo) * 0x9e3779b9U;
-  const float noiseK = r.noise * 0.35f;
+  const float noiseK = nums.noiseK;
   // Where each output column reads the raster depends only on the column, so
   // it is worked out once per frame here, not once per pixel below: the same
   // arithmetic, a sixth of the work of this stage. (At 1080p this stage, two
@@ -1367,5 +1444,78 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
   }
   return where;
 }
+
+// ---------------------------------------------------------------------------
+// FOR THE GRAPHICS CARD (gpu_effects.hlsl sutekh*Main, gpu_effects.metal line
+// for line). The frame's numbers as 256 floats, in the layout the kernels
+// read (SUTEKH_T_* below, and the same numbers in both shader files): the
+// recipe first, in SUTEKH_RECIPE_FIELDS order, then the frame's own.
+//
+// Two phases the CPU keeps as large numbers are passed turned back into one
+// turn (the wobble's, and each flow wave's), because a graphics card's sine
+// of a number in the thousands is not the CPU's. That moves them by less
+// than the float rounding the CPU itself has at those sizes.
+// ---------------------------------------------------------------------------
+constexpr int kCardRecipe = 0;      // 73 recipe fields
+constexpr int kCardFrame = 80;      // asp, reach, phA, phB, wobble (one turn), spin, cyc, spin cos/sin,
+                                    // twist sway, orbit u/v, colour turn, audio, zoom, sprite frame,
+                                    // beam/figure/sprite grow, sprite full, between, flow centre u/v, turn
+constexpr int kCardFlow = 104;      // 4 waves x 6: cos, sin, size, phase (one turn), 0, strength
+constexpr int kCardPass = 128;      // fb amount, bright, fzc, fzs, fb turn (9), line dy, half, rows, gap,
+                                    // echo turns (27), beam rgb, b0, b1, bw, block mix, noise, crawl, glow radius
+constexpr int kCardRunner = 183;    // the runner's own: echo slots (3), ring head, raster w, h, beam on
+
+inline void packForCard(const Step& sp, const Numbers& n, const State& st, float* tab) {
+  std::fill(tab, tab + 256, 0.0f);
+  const Frame& F = sp.F;
+  const Recipe& r = F.r;
+  {
+    int i = kCardRecipe;
+#define SUTEKH_PACK(name, def, kind) tab[i++] = r.name;
+    SUTEKH_RECIPE_FIELDS(SUTEKH_PACK)
+#undef SUTEKH_PACK
+  }
+  const float frame[] = {F.asp, F.reach, F.phA, F.phB, static_cast<float>(std::fmod(st.wob, kTau)), F.spinA, F.cyc,
+                         F.spinCos, F.spinSin, F.twistSway, F.orbitU, F.orbitV, F.colourTurn, F.audio, F.zoom,
+                         F.spriteFrame, F.beamGrow, F.figureGrow, F.spriteGrow, F.spriteFull, F.between,
+                         F.flowCentreU, F.flowCentreV, F.flowTurn};
+  std::copy(std::begin(frame), std::end(frame), tab + kCardFrame);
+  for (int w = 0; w < 4; ++w) {
+    float* d = tab + kCardFlow + w * 6;
+    const float* wave = F.flowWave[w];
+    d[0] = wave[0];
+    d[1] = wave[1];
+    d[2] = wave[2];
+    d[3] = static_cast<float>(std::fmod(static_cast<double>(F.flowClock) * wave[3] + wave[4], kTau));
+    d[4] = 0.0f;
+    d[5] = wave[5];
+  }
+  float* q = tab + kCardPass;
+  *q++ = sp.fbAmount;
+  *q++ = sp.brightK;
+  *q++ = n.fzc;
+  *q++ = n.fzs;
+  for (float m : n.fbTurn.m) *q++ = m;
+  *q++ = n.lineDy;
+  *q++ = n.lineHalf;
+  *q++ = static_cast<float>(n.lineRows);
+  *q++ = static_cast<float>(n.gap);
+  for (const HueTurn& t : n.echoTurns) {
+    for (float m : t.m) *q++ = m;
+  }
+  *q++ = n.beamR;
+  *q++ = n.beamG;
+  *q++ = n.beamB;
+  *q++ = n.b0;
+  *q++ = n.b1;
+  *q++ = n.bw;
+  *q++ = n.blockMix;
+  *q++ = n.noiseK;
+  *q++ = std::fmod(st.frameNo, 2.0) != 0.0 ? 3.14159f : 0.0f;   // the composite's crawl
+  *q++ = static_cast<float>(std::max(1, sp.IH / 90));          // the glow's blur radius
+}
+
+// The noise's seed for this frame (Params.frame on the card).
+inline std::uint32_t noiseSeed(const State& st) { return static_cast<std::uint32_t>(st.frameNo) * 0x9e3779b9U; }
 
 }  // namespace deckboy::sutekh

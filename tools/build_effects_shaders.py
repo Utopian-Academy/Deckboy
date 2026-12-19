@@ -81,6 +81,33 @@ def compile_hlsl(dxc, entry, spirv):
         return out.read_bytes()
 
 
+SUTEKH = ENGINE / "sutekh_tunneller.hpp"
+
+
+def sutekh_layout_problems():
+    """The Tunneller's kernels read its recipe from the uniforms by name
+    (SR_<field> in both shader files); packForCard writes the fields in
+    SUTEKH_RECIPE_FIELDS order. A field added to the recipe and not to the
+    shaders, or out of order, would read a neighbour's number: say which."""
+    header = SUTEKH.read_text(encoding="utf-8")
+    block = header[header.index("#define SUTEKH_RECIPE_FIELDS(X)"):header.index("struct Recipe {")]
+    fields = re.findall(r"X\((\w+),", block)
+    want = {name: i for i, name in enumerate(fields)}
+    problems = []
+    for path in (HLSL, MSL):
+        found = dict((m.group(1), int(m.group(2))) for m in
+                     re.finditer(r"#define SR_(\w+) tabAt\((?:p, )?(\d+)\)", path.read_text(encoding="utf-8")))
+        if found != want:
+            missing = sorted(set(want) - set(found))
+            wrong = sorted(k for k in want if k in found and found[k] != want[k])
+            extra = sorted(set(found) - set(want))
+            problems.append(f"{path.name}: SR_ defines out of step with SUTEKH_RECIPE_FIELDS "
+                            f"(missing {missing}, misplaced {wrong}, unknown {extra})")
+    if len(fields) > 80:
+        problems.append("SUTEKH_RECIPE_FIELDS has %d fields; packForCard has room for 80" % len(fields))
+    return problems
+
+
 def stem_of(entry):
     return entry[0].upper() + entry[1:-4]   # columnsMain -> Columns
 
@@ -106,6 +133,9 @@ def raw_string(name, text, tag):
 
 
 def main():
+    layout = sutekh_layout_problems()
+    if layout:
+        sys.exit("\n".join(layout))
     if "--check" in sys.argv:
         text = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
         recorded = text.splitlines()[2] if text else ""

@@ -7054,6 +7054,18 @@
 
   // gpu: --gpu-source-dump, the same frame made on the card (runGpuSource
   // from MediaEngine::planGpuSource) and read back, for check_gpu_sources.py.
+  // DECKBOY_SOURCE_EVERY=<prefix>: each warm-up frame (DECKBOY_SOURCE_WARM)
+  // also written, as <prefix>0000.ppm on, for a clip of either path.
+  static void writeWarmFrame(int index, const std::vector<std::uint8_t>& rgba, int w, int h) {
+    const char* prefix = std::getenv("DECKBOY_SOURCE_EVERY");
+    if (!prefix || !*prefix || w <= 0 || h <= 0 || rgba.size() < static_cast<std::size_t>(w) * h * 4) return;
+    char name[16];
+    std::snprintf(name, sizeof(name), "%04d.ppm", index);
+    std::ofstream out(std::string(prefix) + name, std::ios::binary | std::ios::trunc);
+    out << "P6\n" << w << ' ' << h << "\n255\n";
+    for (std::size_t i = 0; i + 3 < rgba.size(); i += 4) out.write(reinterpret_cast<const char*>(&rgba[i]), 3);
+  }
+
   static int runPatternDump(const std::string& patternId, const std::string& outPath,
                             int w, int h, double t, bool gpu = false) {
     // Fonts, for a pattern that draws words (the Magic 8 Ball, a timer): a
@@ -7132,6 +7144,34 @@
           else if (key == "hue1") il.hue1 = v;
           else if (key == "hue2") il.hue2 = v;
           else if (key == "angle") il.angle = v;
+        }
+      } else if (id == "sutekh") {
+        // `sutekh:machine=10,detail=2,travel=0.4` -- any control by its
+        // stored value (machine 0-28, detail 0-2, the rest 0-1), and bounce.
+        std::stringstream parts(variant);
+        std::string part;
+        while (std::getline(parts, part, ',')) {
+          SutekhSettings& tun = cue.sutekh;
+          const std::size_t eq = part.find('=');
+          if (eq == std::string::npos) {
+            if (part == "bounce") tun.bounce = true;
+            continue;
+          }
+          const std::string key = part.substr(0, eq);
+          const double v = std::atof(part.substr(eq + 1).c_str());
+          if (key == "machine") tun.machine = std::clamp(v, 0.0, kSutekhMachines - 1.0);
+          else if (key == "travel") tun.travel = v;
+          else if (key == "linger") tun.linger = v;
+          else if (key == "glide") tun.glide = v;
+          else if (key == "from") tun.from = std::clamp(static_cast<int>(v), 0, kSutekhMachines - 1);
+          else if (key == "to") tun.to = std::clamp(static_cast<int>(v), 0, kSutekhMachines - 1);
+          else if (key == "speed") tun.speed = v;
+          else if (key == "scale") tun.scale = v;
+          else if (key == "colour") tun.colour = v;
+          else if (key == "feedback") tun.feedback = v;
+          else if (key == "listens") tun.listens = v;
+          else if (key == "bright") tun.bright = v;
+          else if (key == "detail") tun.detail = std::clamp(static_cast<int>(v), 0, 2);
         }
       } else if (id == "lumia") {
         // `lumia:mandala,palette=3,flow=0.8` -- a mode by name, and any
@@ -7213,11 +7253,25 @@
       made.height = h;
       int rw = 0, rh = 0;
       double at = t;
+      // DECKBOY_SOURCE_WARM=<n>: n frames a 60th of a second apart before the
+      // one written, ending at `seconds`, so a source with a history (the
+      // Tunneller's feedback and echoes) is dumped with one. The CPU dump
+      // takes the same frames.
+      const int warm = std::getenv("DECKBOY_SOURCE_WARM") ? std::clamp(std::atoi(std::getenv("DECKBOY_SOURCE_WARM")), 0, 3600) : 0;
+      // The card's picture may be drawn smaller than asked (the Tunneller's,
+      // as its CPU picture is): read back whatever size it made.
       const auto run = [&]() {
         return MediaEngine::planGpuSource(cue, at, w, h, plan) && deckboy::gpu::runGpuSource(g, 0, plan) &&
-               deckboy::gpu::readGpuEffectsResult(g, 0, made.pixels, rw, rh) && rw == w && rh == h;
+               deckboy::gpu::readGpuEffectsResult(g, 0, made.pixels, rw, rh) && rw == plan.width && rh == plan.height;
       };
+      for (int k = warm; k > 0; --k) {
+        at = t - k / 60.0;
+        if (run()) writeWarmFrame(warm - k, made.pixels, rw, rh);
+      }
+      at = t;
       const bool ok = run();
+      made.width = rw;
+      made.height = rh;
       // DECKBOY_SOURCE_BENCH=<n>: n more frames, a 60th of a second apart (so
       // each traces afresh, as on air), planned, drawn and read back; the
       // median. The read-back waits for the card, so this is an upper bound:
@@ -7270,6 +7324,11 @@
       }
       frame = std::move(made);
     } else {
+      const int warm = std::getenv("DECKBOY_SOURCE_WARM") ? std::clamp(std::atoi(std::getenv("DECKBOY_SOURCE_WARM")), 0, 3600) : 0;
+      for (int k = warm; k > 0; --k) {
+        const auto made = MediaEngine::buildPatternFrame(cue, t - k / 60.0, w, h);
+        if (made) writeWarmFrame(warm - k, made->pixels, made->width, made->height);
+      }
       frame = MediaEngine::buildPatternFrame(cue, t, w, h);
     }
     if (!frame || frame->pixels.empty()) {

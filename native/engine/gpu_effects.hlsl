@@ -1438,3 +1438,509 @@ void mripShowMain(uint3 id : SV_DispatchThreadID) {
   }
   put(id.xy, float4(clamp8(c.r * g.b + g.a), clamp8(c.g * g.b + g.a), clamp8(c.b * g.b + g.a), floor(pic.a)));
 }
+
+// ---------------------------------------------------------------------------
+// THE SUTEKH TIME TUNNELLER (engine/sutekh_tunneller.hpp, the reference: its
+// signalAt and render, step for step). MediaEngine::planGpuSource moves the
+// tunnel on and works out the frame's numbers on the CPU (sutekh::stepFrame,
+// numbersFor, packForCard: tab, laid out as SR_* and ST_* below); these
+// kernels do the pixels. srcW x srcH is the internal raster (IW x IH), n
+// pixels; the source's buffers hold four times n each:
+//   lumiaAccum  the frame store, sixteen frames of packed RGB8
+//   lumiaA      [0, n) and [n, 2n) the two feedback pictures (one read, one
+//               written, swapped each frame); [2n, 3n) the beam, four floats
+//               an element, sent from the CPU; [3n, 4n) the scan lines'
+//               signals, four an element
+//   lumiaB      the glow's two halves [0, n) and [n, 2n), the picture with
+//               its glow [2n, 3n), and after the composite stage [3n, 4n)
+// Two numbers the CPU keeps large (the wobble's phase and each flow wave's)
+// come already turned back into one turn: a graphics card's sine of a number
+// in the thousands is not the CPU's.
+#define SR_fA tabAt(0)
+#define SR_fB tabAt(1)
+#define SR_shapeA tabAt(2)
+#define SR_shapeB tabAt(3)
+#define SR_hA tabAt(4)
+#define SR_vA tabAt(5)
+#define SR_rA tabAt(6)
+#define SR_hB tabAt(7)
+#define SR_vB tabAt(8)
+#define SR_rB tabAt(9)
+#define SR_driftA tabAt(10)
+#define SR_driftB tabAt(11)
+#define SR_fm tabAt(12)
+#define SR_sum tabAt(13)
+#define SR_diff tabAt(14)
+#define SR_mul tabAt(15)
+#define SR_logic tabAt(16)
+#define SR_key tabAt(17)
+#define SR_keyLevel tabAt(18)
+#define SR_keySoft tabAt(19)
+#define SR_wobble tabAt(20)
+#define SR_wobbleFreq tabAt(21)
+#define SR_wobbleRate tabAt(22)
+#define SR_twist tabAt(23)
+#define SR_twistRate tabAt(24)
+#define SR_bend tabAt(25)
+#define SR_zoom tabAt(26)
+#define SR_spin tabAt(27)
+#define SR_figure tabAt(28)
+#define SR_figureSides tabAt(29)
+#define SR_figureSize tabAt(30)
+#define SR_orbit tabAt(31)
+#define SR_orbitRate tabAt(32)
+#define SR_lines tabAt(33)
+#define SR_lineCount tabAt(34)
+#define SR_lineLift tabAt(35)
+#define SR_lineWidth tabAt(36)
+#define SR_beam tabAt(37)
+#define SR_beamA tabAt(38)
+#define SR_beamB tabAt(39)
+#define SR_beamRate tabAt(40)
+#define SR_scope tabAt(41)
+#define SR_sprites tabAt(42)
+#define SR_spriteGrid tabAt(43)
+#define SR_fill tabAt(44)
+#define SR_hue tabAt(45)
+#define SR_hueSpread tabAt(46)
+#define SR_hueCycle tabAt(47)
+#define SR_sat tabAt(48)
+#define SR_levels tabAt(49)
+#define SR_quant tabAt(50)
+#define SR_mono tabAt(51)
+#define SR_tintR tabAt(52)
+#define SR_tintG tabAt(53)
+#define SR_tintB tabAt(54)
+#define SR_gain tabAt(55)
+#define SR_contrast tabAt(56)
+#define SR_kaleido tabAt(57)
+#define SR_mirrorX tabAt(58)
+#define SR_mirrorY tabAt(59)
+#define SR_fb tabAt(60)
+#define SR_fbZoom tabAt(61)
+#define SR_fbRotate tabAt(62)
+#define SR_fbHue tabAt(63)
+#define SR_echo tabAt(64)
+#define SR_echoGap tabAt(65)
+#define SR_echoHue tabAt(66)
+#define SR_pixel tabAt(67)
+#define SR_scan tabAt(68)
+#define SR_composite tabAt(69)
+#define SR_glow tabAt(70)
+#define SR_noise tabAt(71)
+#define SR_audio tabAt(72)
+#define ST_ASP tabAt(80)
+#define ST_REACH tabAt(81)
+#define ST_PHA tabAt(82)
+#define ST_PHB tabAt(83)
+#define ST_WOB tabAt(84)
+#define ST_SPIN tabAt(85)
+#define ST_CYC tabAt(86)
+#define ST_SPINCOS tabAt(87)
+#define ST_SPINSIN tabAt(88)
+#define ST_SWAY tabAt(89)
+#define ST_ORBITU tabAt(90)
+#define ST_ORBITV tabAt(91)
+#define ST_COLOURTURN tabAt(92)
+#define ST_AUDIO tabAt(93)
+#define ST_ZOOM tabAt(94)
+#define ST_SPRITEFRAME tabAt(95)
+#define ST_BEAMGROW tabAt(96)
+#define ST_FIGUREGROW tabAt(97)
+#define ST_SPRITEGROW tabAt(98)
+#define ST_SPRITEFULL tabAt(99)
+#define ST_BETWEEN tabAt(100)
+#define ST_FLOWCU tabAt(101)
+#define ST_FLOWCV tabAt(102)
+#define ST_FLOWTURN tabAt(103)
+#define ST_FLOW 104
+#define ST_FBAMOUNT tabAt(128)
+#define ST_BRIGHT tabAt(129)
+#define ST_FZC tabAt(130)
+#define ST_FZS tabAt(131)
+#define ST_FBTURN 132
+#define ST_LINEDY tabAt(141)
+#define ST_LINEHALF tabAt(142)
+#define ST_LINEROWS int(tabAt(143))
+#define ST_ECHOTURN 145
+#define ST_BEAMRGB float3(tabAt(172), tabAt(173), tabAt(174))
+#define ST_B0 tabAt(175)
+#define ST_B1 tabAt(176)
+#define ST_BW tabAt(177)
+#define ST_BLOCKMIX tabAt(178)
+#define ST_NOISE tabAt(179)
+#define ST_CRAWL tabAt(180)
+#define ST_ECHOSLOT 183
+#define ST_BEAMON tabAt(189)
+#define SUTEKH_TAU 6.283185307179586
+
+float sutekhFract(float x) { return x - floor(x); }
+// A wave in 0-1 (sutekh::waveOf): shape 0 a sine, 0.5 a triangle, 1 a square.
+float sutekhWave(float cycles, float shape) {
+  const float p = sutekhFract(cycles);
+  const float s = sin(SUTEKH_TAU * p);
+  if (shape == 0.0) return 0.5 + 0.5 * s;
+  const float tri = 1.0 - 4.0 * abs(sutekhFract(p + 0.25) - 0.5);
+  if (shape <= 0.5) return 0.5 + 0.5 * (s + (tri - s) * (shape * 2.0));
+  const float sq = tanh(s * 9.0) / tanh(9.0);
+  return 0.5 + 0.5 * (tri + (sq - tri) * ((shape - 0.5) * 2.0));
+}
+uint sutekhHash(uint x) {
+  x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16;
+  return x;
+}
+float3 sutekhHsv(float h, float s, float v) {
+  h = sutekhFract(h) * 6.0;
+  const int i = min(5, int(h));
+  const float f = h - float(i);
+  const float p = v * (1.0 - s), q = v * (1.0 - s * f), t = v * (1.0 - s * (1.0 - f));
+  if (i == 0) return float3(v, t, p);
+  if (i == 1) return float3(q, v, p);
+  if (i == 2) return float3(p, v, t);
+  if (i == 3) return float3(p, q, v);
+  if (i == 4) return float3(t, p, v);
+  return float3(v, p, q);
+}
+// A hue turn (sutekh::HueTurn), its matrix at tab[at..at+8].
+float3 sutekhTurn(uint at, float3 c) {
+  return float3(tabAt(at) * c.r + tabAt(at + 1) * c.g + tabAt(at + 2) * c.b,
+                tabAt(at + 3) * c.r + tabAt(at + 4) * c.g + tabAt(at + 5) * c.b,
+                tabAt(at + 6) * c.r + tabAt(at + 7) * c.g + tabAt(at + 8) * c.b);
+}
+// atan2 with the C library's answer at the origin (0), which a card need not give.
+float sutekhAtan2(float y, float x) { return (x == 0.0 && y == 0.0) ? 0.0 : atan2(y, x); }
+float sutekhFold(float a, float n) {
+  const float seg = SUTEKH_TAU / n;
+  a = a - seg * floor(a / seg);
+  return a > seg * 0.5 ? seg - a : a;
+}
+
+// signalAt up to its sprite stage: (u, v) come back deflected, where the
+// sprites read them.
+float sutekhChain(inout float u, inout float v) {
+  if (ST_SPIN != 0.0) {
+    const float x = u * ST_SPINCOS - v * ST_SPINSIN, y = u * ST_SPINSIN + v * ST_SPINCOS;
+    u = x; v = y;
+  }
+  const float kal = SR_kaleido;
+  if (kal >= 1.0) {
+    const float lo = floor(kal), w = kal - lo;
+    const float rad = sqrt(u * u + v * v), a0 = sutekhAtan2(v, u);
+    float a;
+    if (w > 1e-4) {
+      const float a1 = sutekhFold(a0, lo), a2 = sutekhFold(a0, lo + 1.0);
+      a = a1 + (a2 - a1) * w;
+    } else {
+      a = sutekhFold(a0, lo);
+    }
+    u = rad * cos(a);
+    v = rad * sin(a);
+  } else if (kal > 0.0) {
+    const float edge = ST_REACH * (1.0 - kal);
+    if (v < -edge) v = -2.0 * edge - v;
+  }
+  if (SR_mirrorX > 0.0) {
+    const float edge = ST_REACH * (1.0 - min(1.0, SR_mirrorX));
+    if (u < -edge) u = -2.0 * edge - u;
+  }
+  if (SR_mirrorY > 0.0) {
+    const float edge = ST_REACH * (1.0 - min(1.0, SR_mirrorY));
+    if (v < -edge) v = -2.0 * edge - v;
+  }
+  if (ST_BETWEEN > 0.0) {
+    const float k = ST_BETWEEN;
+    const float du = u - ST_FLOWCU, dv = v - ST_FLOWCV;
+    const float ang = ST_FLOWTURN * k * 1.1 * exp(-(du * du + dv * dv) * 0.5);
+    const float ca = cos(ang), sa = sin(ang);
+    u = ST_FLOWCU + du * ca - dv * sa;
+    v = ST_FLOWCV + du * sa + dv * ca;
+    for (int pass = 0; pass < 2; ++pass) {
+      for (uint wv = 0; wv < 4; ++wv) {
+        const uint at = ST_FLOW + wv * 6;
+        const float w0 = tabAt(at), w1 = tabAt(at + 1);
+        const float along = u * w0 + v * w1;
+        const float push = k * tabAt(at + 5) * sin(along * tabAt(at + 2) + tabAt(at + 3) + float(pass) * 1.7);
+        u += -w1 * push;
+        v += w0 * push;
+      }
+    }
+  }
+  u += SR_wobble * sin(v * SR_wobbleFreq * 3.14159 + ST_WOB);
+  if (SR_twist != 0.0) u *= cos(SR_twist * (v * 2.0 + 0.8 * ST_SWAY));
+  v += SR_bend * (u * u - 0.3);
+  u *= ST_ZOOM;
+  v *= ST_ZOOM;
+  const float rad = sqrt(u * u + v * v);
+  const float b = sutekhWave(SR_fB * (SR_hB * u + SR_vB * v + SR_rB * rad) + ST_PHB, SR_shapeB);
+  const float a = sutekhWave(SR_fA * (SR_hA * u + SR_vA * v + SR_rA * rad) + ST_PHA + SR_fm * (b - 0.5), SR_shapeA);
+  const float total = SR_sum + SR_diff + SR_mul + SR_logic;
+  float s;
+  if (total < 1e-4) {
+    s = a;
+  } else {
+    float acc = SR_sum * (a + b) * 0.5 + SR_diff * abs(a - b) * 1.6 + SR_mul * a * b * 1.8;
+    if (SR_logic > 0.0) {
+      const int qa = int(a * 15.99), qb = int(b * 15.99);
+      acc += SR_logic * float(qa ^ qb) / 15.0;
+    }
+    s = acc / total;
+  }
+  if (SR_figure > 0.0) {
+    const float fu = u - SR_orbit * ST_ORBITU, fv = v - SR_orbit * 0.6 * ST_ORBITV;
+    const float frad = sqrt(fu * fu + fv * fv);
+    float d;
+    if (SR_figureSides >= 3.0) {
+      const float seg = SUTEKH_TAU / SR_figureSides;
+      float ang = sutekhAtan2(fv, fu) + 1.5708;
+      ang = ang - seg * floor(ang / seg) - seg * 0.5;
+      d = frad * cos(ang) / cos(seg * 0.5) - SR_figureSize * ST_FIGUREGROW;
+    } else {
+      d = frad - SR_figureSize * ST_FIGUREGROW;
+    }
+    const float core = clamp(0.5 - d * 25.0, 0.0, 1.0);
+    const float halo = exp(-abs(d) * 9.0) * 0.55;
+    const float f = clamp(core * (0.55 + 0.45 * s) + halo, 0.0, 1.0);
+    s = s + (f - s) * SR_figure;
+  }
+  if (SR_key > 0.0) {
+    const float soft = max(0.005, SR_keySoft);
+    const float k = clamp((s - (SR_keyLevel - soft)) / (2.0 * soft), 0.0, 1.0);
+    const float kk = k * k * (3.0 - 2.0 * k);
+    s = s + (kk - s) * SR_key;
+  }
+  return s;
+}
+
+// signalAt, sprites and all.
+float sutekhSignal(float u, float v, out float hueOff) {
+  hueOff = 0.0;
+  float s = sutekhChain(u, v);
+  if (SR_sprites > 0.0) {
+    const float cell = 2.0 / max(2.0, SR_spriteGrid);
+    const float gx = (u + ST_ASP) / cell, gy = (v + 1.0) / cell;
+    const float cx = floor(gx), cy = floor(gy);
+    const int px = clamp(int((gx - cx) * 10.0) - 1, -1, 8);
+    const int py = clamp(int((gy - cy) * 10.0) - 1, -1, 8);
+    const uint hc = sutekhHash(asuint(int(cx) * 7919 + int(cy) * 104729 + 13));
+    const uint bits = sutekhHash(hc) & 0x7ffffffeu;
+    const uint frameBits = (int(ST_SPRITEFRAME) & 1) != 0 ? bits ^ (sutekhHash(hc + 7) & 0x00ff0ff0u) : bits;
+    float val = 0.0;
+    if (px >= 0 && px < 8 && py >= 0 && py < 8) {
+      const int col = px < 4 ? px : 7 - px;
+      if (((frameBits >> uint(py * 4 + col)) & 1u) != 0) {
+        float cu = (cx + 0.5) * cell - ST_ASP, cv = (cy + 0.5) * cell - 1.0;
+        const float under = clamp(sutekhChain(cu, cv), 0.0, 1.0);
+        val = under > 0.42 ? 0.55 + 0.45 * under : 0.0;
+      }
+    }
+    const float due = float(sutekhHash(hc + 3) & 0xffffu) / 65535.0 * 0.9;
+    const float here = clamp((ST_SPRITEGROW - due) * 10.0, 0.0, 1.0) * ST_SPRITEFULL;
+    hueOff = float(hc % 7u) / 7.0 * here;
+    s = s + (val - s) * here;
+  }
+  return clamp(s, 0.0, 1.0);
+}
+
+float sutekhPacked(int base, int i) { return lumiaA[base + (i >> 2)][i & 3]; }
+
+// The buffers when they are new or the picture starts afresh: no feedback.
+[numthreads(8, 8, 1)]
+void sutekhClearMain(uint3 id : SV_DispatchThreadID) {
+  if (id.x >= srcW || id.y >= srcH) return;
+  const int n = int(srcW * srcH), i = int(id.y * srcW + id.x);
+  lumiaA[i] = float4(0.0, 0.0, 0.0, 0.0);
+  lumiaA[n + i] = float4(0.0, 0.0, 0.0, 0.0);
+}
+
+// The scan lines' signals: four of (row k, column x) to an element.
+// i0 the threads across the dispatch.
+[numthreads(8, 8, 1)]
+void sutekhLinesMain(uint3 id : SV_DispatchThreadID) {
+  const int IW = int(srcW), IH = int(srcH), n = IW * IH;
+  const int e = int(id.y) * i0 + int(id.x);
+  const int count = ST_LINEROWS * IW;
+  if (e * 4 >= count) return;
+  float4 out4 = float4(0.0, 0.0, 0.0, 0.0);
+  for (int c = 0; c < 4; ++c) {
+    const int i = e * 4 + c;
+    if (i >= count) break;
+    const int k = i / IW, x = i - k * IW;
+    const float yk = 1.0 - (float(k - 1) + 0.5) * ST_LINEDY;
+    float ho;
+    out4[c] = sutekhSignal((float(x) + 0.5) * 2.0 / float(IH) - ST_ASP, yk, ho);
+  }
+  lumiaA[3 * n + e] = out4;
+}
+
+// The frame: render's main loop. i0 the feedback picture read, i1 the one
+// written (offsets into lumiaA), i2 the frame store's slot written.
+[numthreads(8, 8, 1)]
+void sutekhMainMain(uint3 id : SV_DispatchThreadID) {
+  const int IW = int(srcW), IH = int(srcH), n = IW * IH;
+  if (int(id.x) >= IW || int(id.y) >= IH) return;
+  const int x = int(id.x), y = int(id.y), at = y * IW + x;
+  const float v = 1.0 - (float(y) + 0.5) * 2.0 / float(IH);
+  const float u = (float(x) + 0.5) * 2.0 / float(IH) - ST_ASP;
+  float hueOff;
+  const float s = sutekhSignal(u, v, hueOff);
+  float sv = s * SR_fill;
+  if (SR_lines > 0.001) {
+    const float lineDy = ST_LINEDY;
+    const int rows = ST_LINEROWS;
+    const int k0 = int(floor((1.0 - v) / lineDy));
+    float best = 0.0;
+    for (int k = -1; k <= 2; ++k) {
+      const int kk = clamp(k0 + k + 1, 0, rows - 1);
+      const float yk = 1.0 - (float(kk - 1) + 0.5) * lineDy;
+      const float sk = sutekhPacked(3 * n, kk * IW + x);
+      const float lifted = yk + SR_lineLift * (sk - 0.3) * 2.0;
+      const float d = (v - lifted) / ST_LINEHALF;
+      best = max(best, (0.35 + 0.65 * sk) * exp(-d * d));
+    }
+    sv = sv + (best - sv) * SR_lines;
+  }
+  const float L = max(2.0, SR_levels);
+  const float xs = sv * L;
+  const float xi = floor(xs), xf = xs - xi;
+  const float ramp = clamp((xf - 0.75) / 0.25, 0.0, 1.0);
+  const float q = clamp((xi + ramp * ramp * (3.0 - 2.0 * ramp) + 0.5) / L, 0.0, 1.0);
+  const float sq = sv + (q - sv) * SR_quant;
+  const float base = clamp(sq, 0.0, 1.0);
+  const float value = (SR_contrast == 1.0 ? base : pow(base, SR_contrast)) * SR_gain;
+  float3 c = sutekhHsv(SR_hue + ST_COLOURTURN + SR_hueSpread * sq + ST_CYC + hueOff, clamp(SR_sat, 0.0, 1.0), value);
+  if (SR_mono > 0.0) c += (float3(SR_tintR, SR_tintG, SR_tintB) * value - c) * SR_mono;
+  if (SR_beam > 0.001 && ST_BEAMON > 0.5) {
+    const float bv = min(1.5, sutekhPacked(2 * n, at)) * SR_beam;
+    if (bv > 0.0) c += ST_BEAMRGB * bv;
+  }
+  // The frame store keeps this frame before feedback and the echoes.
+  const uint3 dry = uint3(clamp(c, 0.0, 1.0) * 255.0 + 0.5);
+  lumiaAccum[i2 * n + at] = dry.r | (dry.g << 8) | (dry.b << 16);
+  if (ST_FBAMOUNT > 0.001) {
+    const float px = u * ST_FZC - v * ST_FZS, py = u * ST_FZS + v * ST_FZC;
+    const float fx = (px + ST_ASP) * float(IH) * 0.5 - 0.5;
+    const float fy = (1.0 - py) * float(IH) * 0.5 - 0.5;
+    const int ix = int(floor(fx)), iy = int(floor(fy));
+    const float wx = fx - float(ix), wy = fy - float(iy);
+    const int x0 = clamp(ix, 0, IW - 1), x1 = clamp(ix + 1, 0, IW - 1);
+    const int y0 = clamp(iy, 0, IH - 1), y1 = clamp(iy + 1, 0, IH - 1);
+    float3 pc = lumiaA[i0 + y0 * IW + x0].rgb * ((1.0 - wx) * (1.0 - wy)) +
+                lumiaA[i0 + y0 * IW + x1].rgb * (wx * (1.0 - wy)) +
+                lumiaA[i0 + y1 * IW + x0].rgb * ((1.0 - wx) * wy) +
+                lumiaA[i0 + y1 * IW + x1].rgb * (wx * wy);
+    pc = sutekhTurn(ST_FBTURN, pc) * ST_FBAMOUNT;
+    c = c + pc - c * pc;
+  }
+  if (SR_echo > 0.001) {
+    float fall = 0.62 * SR_echo;
+    for (uint k = 0; k < 3; ++k) {
+      const float slot = tabAt(ST_ECHOSLOT + k);
+      if (slot < 0.0) break;
+      const uint e = lumiaAccum[int(slot) * n + at];
+      float3 ec = float3(float(e & 255u), float((e >> 8) & 255u), float((e >> 16) & 255u)) / 255.0 * fall;
+      ec = max(sutekhTurn(ST_ECHOTURN + k * 9, ec), 0.0);
+      c = c + ec - c * ec;
+      fall *= 0.6;
+    }
+  }
+  lumiaA[i1 + at] = float4(clamp(c, 0.0, 1.0), 0.0);
+}
+
+// The glow's bright parts: i0 the picture (in lumiaA), into lumiaB [0, n).
+[numthreads(8, 8, 1)]
+void sutekhBrightMain(uint3 id : SV_DispatchThreadID) {
+  if (id.x >= srcW || id.y >= srcH) return;
+  const int at = int(id.y * srcW + id.x);
+  lumiaB[at] = float4(max(lumiaA[i0 + at].rgb - 0.25, 0.0) * 1.4, 0.0);
+}
+
+// A box blur along rows (i0 0) or columns (1), radius i1, from lumiaB at i2
+// to lumiaB at i3: the same average as the CPU's running sum.
+[numthreads(8, 8, 1)]
+void sutekhBlurMain(uint3 id : SV_DispatchThreadID) {
+  const int W = int(srcW), H = int(srcH);
+  if (int(id.x) >= W || int(id.y) >= H) return;
+  const int x = int(id.x), y = int(id.y);
+  float3 acc = float3(0.0, 0.0, 0.0);
+  for (int k = -i1; k <= i1; ++k) {
+    const int xx = i0 == 0 ? clamp(x + k, 0, W - 1) : x;
+    const int yy = i0 == 0 ? y : clamp(y + k, 0, H - 1);
+    acc += lumiaB[i2 + yy * W + xx].rgb;
+  }
+  lumiaB[i3 + y * W + x] = float4(acc / float(2 * i1 + 1), 0.0);
+}
+
+// The glow screened back over: the picture (lumiaA at i0) and its blurred
+// bright parts (lumiaB [0, n)) into lumiaB [2n, 3n).
+[numthreads(8, 8, 1)]
+void sutekhGlowMain(uint3 id : SV_DispatchThreadID) {
+  if (id.x >= srcW || id.y >= srcH) return;
+  const int n = int(srcW * srcH), at = int(id.y * srcW + id.x);
+  const float3 c = lumiaA[i0 + at].rgb;
+  const float3 g = min(lumiaB[at].rgb * SR_glow * 1.6, 1.0);
+  lumiaB[2 * n + at] = float4(c + g - c * g, 0.0);
+}
+
+float3 sutekhYiq(float3 c) {
+  return float3(0.299 * c.r + 0.587 * c.g + 0.114 * c.b, 0.596 * c.r - 0.274 * c.g - 0.322 * c.b,
+                0.211 * c.r - 0.523 * c.g + 0.312 * c.b);
+}
+float4 sutekhFrom(int buf, int at) { return buf == 0 ? lumiaA[at] : lumiaB[at]; }
+
+// The composite stage: the picture (buffer i0, offset i1) into lumiaB [3n, 4n).
+[numthreads(8, 8, 1)]
+void sutekhCompositeMain(uint3 id : SV_DispatchThreadID) {
+  const int W = int(srcW), H = int(srcH), n = W * H;
+  if (int(id.x) >= W || int(id.y) >= H) return;
+  const int x = int(id.x), y = int(id.y);
+  const float cmp = SR_composite;
+  const int smear = 1 + int(cmp * 3.0);
+  float I = 0.0, Q = 0.0, cnt = 0.0;
+  for (int k = -smear; k <= smear; ++k) {
+    const int xx = clamp(x + k - smear / 2, 0, W - 1);
+    const float3 iq = sutekhYiq(sutekhFrom(i0, i1 + y * W + xx).rgb);
+    I += iq.y; Q += iq.z; cnt += 1.0;
+  }
+  I /= cnt; Q /= cnt;
+  float Y = sutekhYiq(sutekhFrom(i0, i1 + y * W + x).rgb).x;
+  Y += cmp * 0.18 * (abs(I) + abs(Q)) * sin(1.5708 * float(x + y) + ST_CRAWL);
+  lumiaB[3 * n + y * W + x] = float4(clamp(float3(Y + 0.956 * I + 0.621 * Q, Y - 0.272 * I - 0.647 * Q,
+                                                  Y - 1.106 * I + 1.703 * Q), 0.0, 1.0), 0.0);
+}
+
+// Up to the output (width x height): render's last stage, from the finished
+// raster (buffer i0, offset i1). Params.frame is the snow's seed.
+[numthreads(8, 8, 1)]
+void sutekhDrawMain(uint3 id : SV_DispatchThreadID) {
+  if (id.x >= width || id.y >= height) return;
+  const int IW = int(srcW), IH = int(srcH);
+  const int x = int(id.x), y = int(id.y);
+  const float sxK = float(IW) / float(width), syK = float(IH) / float(height);
+  const float scanPeriod = max(2.0, float(height) / float(min(IH, 288)));
+  const float sy = (float(y) + 0.5) * syK - 0.5;
+  const float sx = (float(x) + 0.5) * sxK - 0.5;
+  const int iy = clamp(int(floor(sy)), 0, IH - 1), iy1 = min(IH - 1, iy + 1);
+  const int ix = clamp(int(floor(sx)), 0, IW - 1), ix1 = min(IW - 1, ix + 1);
+  const float wy = clamp(sy - floor(sy), 0.0, 1.0), wx = clamp(sx - floor(sx), 0.0, 1.0);
+  const float3 c00 = sutekhFrom(i0, i1 + iy * IW + ix).rgb, c01 = sutekhFrom(i0, i1 + iy * IW + ix1).rgb;
+  const float3 c10 = sutekhFrom(i0, i1 + iy1 * IW + ix).rgb, c11 = sutekhFrom(i0, i1 + iy1 * IW + ix1).rgb;
+  const float3 top = c00 + (c01 - c00) * wx, bot = c10 + (c11 - c10) * wx;
+  float3 px = top + (bot - top) * wy;
+  const float blockMix = ST_BLOCKMIX;
+  if (blockMix > 0.0) {
+    const float b0 = ST_B0, b1 = ST_B1;
+    const int qx0 = clamp(int((floor((sx + 0.5) / b0) + 0.5) * b0), 0, IW - 1);
+    const int qx1 = clamp(int((floor((sx + 0.5) / b1) + 0.5) * b1), 0, IW - 1);
+    const int qy0 = clamp(int((floor((sy + 0.5) / b0) + 0.5) * b0), 0, IH - 1);
+    const int qy1 = clamp(int((floor((sy + 0.5) / b1) + 0.5) * b1), 0, IH - 1);
+    const float3 a = sutekhFrom(i0, i1 + qy0 * IW + qx0).rgb, b = sutekhFrom(i0, i1 + qy1 * IW + qx1).rgb;
+    px += (a + (b - a) * ST_BW - px) * blockMix;
+  }
+  const float scanK = 1.0 - SR_scan * 0.55 * (0.5 - 0.5 * cos(SUTEKH_TAU * (float(y) + 0.5) / scanPeriod));
+  float nz = 0.0;
+  if (ST_NOISE > 0.0) {
+    nz = (float(sutekhHash((uint(y) * 8191u + uint(x)) ^ frame) & 0xffffu) / 65535.0 - 0.5) * ST_NOISE;
+  }
+  const float3 vv = (px * scanK + nz) * ST_BRIGHT;
+  put(id.xy, float4(floor(clamp(vv, 0.0, 1.0) * 255.0 + 0.5), 255.0));
+}

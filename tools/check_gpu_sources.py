@@ -58,6 +58,14 @@ CASES = [
     ("illusion:grid,speed=0.5,count=0.2,edge=0.8", 2),
     ("illusion:dancer", 1),
     ("illusion:dancer,edge=1,size=1,flip,speed=0.6", 2.2),
+    # The Sutekh Time Tunneller: scan lines and a figure, a beam, the logic
+    # unit, sprites, the composite stage and snow, and everything at once.
+    ("sutekh:machine=0", 3),
+    ("sutekh:machine=5", 3),
+    ("sutekh:machine=12,detail=2", 3),
+    ("sutekh:machine=25", 3),
+    ("sutekh:machine=27,detail=0", 3),
+    ("sutekh:machine=28,feedback=1,colour=0.3", 3),
 ]
 MEAN_MAX = 1.0      # the CPU reads its rim and glow from tables
 FAR_MAX = 0.01      # % of pixels more than 8 levels apart (panel edges)
