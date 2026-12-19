@@ -1278,8 +1278,10 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
   // The pixel look and the snow are decided once for the frame, so the loop
   // over two million pixels carries no test it does not need.
   auto scaleUp = [&](auto blocks, auto snow) {
-    constexpr bool kBlocks = decltype(blocks)::value, kSnow = decltype(snow)::value;
     par(outH, outW, [&](int y0, int y1) {
+      // Inside the band's own lambda: MSVC takes a constexpr local of the
+      // outer one, read only in here, for an unused variable (C4189).
+      constexpr bool kBlocks = decltype(blocks)::value, kSnow = decltype(snow)::value;
       // A raster row smoothed out to the output's width depends only on the
       // row, and about three output rows in a row read the same pair (1080
       // from 360), so each is made once and kept while it is still wanted:
