@@ -16250,18 +16250,30 @@ void buildSutekh(DecodedFrame& frame, double animTime, const SutekhSettings& set
   frame.format = FramePixelFormat::RGBA32;
   frame.pixels.resize(static_cast<std::size_t>(W) * static_cast<std::size_t>(H) * 4u);
   struct Kept {
+    std::mutex mutex;
     deckboy::sutekh::State state;
     std::vector<std::uint8_t> last;
     double at = -1.0;
     SutekhSettings settings;
     bool drawn = false;
   };
-  static std::mutex mutex;
-  static std::map<std::string, Kept> states;
-  std::lock_guard<std::mutex> lock(mutex);
+  // Each cue-and-size keeps its own lock, so the desk's row picture (its own
+  // thread, its own moments) never makes the output wait for it: under one
+  // lock for all of them, the output's frame queued behind every small one.
+  // The table's lock is held only to find the entry.
+  static std::mutex tableMutex;
+  static std::map<std::string, std::shared_ptr<Kept>> states;
   const std::string key = cueId + "#" + std::to_string(W) + "x" + std::to_string(H);
-  if (states.size() > 16 && states.find(key) == states.end()) states.clear();
-  Kept& kept = states[key];
+  std::shared_ptr<Kept> keptHere;
+  {
+    std::lock_guard<std::mutex> tableLock(tableMutex);
+    if (states.size() > 16 && states.find(key) == states.end()) states.clear();
+    std::shared_ptr<Kept>& slot = states[key];
+    if (!slot) slot = std::make_shared<Kept>();
+    keptHere = slot;
+  }
+  std::lock_guard<std::mutex> lock(keptHere->mutex);
+  Kept& kept = *keptHere;
   if (kept.drawn && kept.at == animTime && kept.last.size() == frame.pixels.size() && kept.settings == set) {
     std::memcpy(frame.pixels.data(), kept.last.data(), kept.last.size());
     return;
