@@ -1398,6 +1398,32 @@
       case QuickAction::CueSectionSwirlToggle:
         cueSectionSwirlOpen_ = !cueSectionSwirlOpen_;
         return;
+      case QuickAction::CueSectionSutekhMachineToggle:
+        cueSectionSutekhMachineOpen_ = !cueSectionSutekhMachineOpen_;
+        return;
+      case QuickAction::SutekhKnobAllToggle:
+        sutekhKnobAllOpen_ = !sutekhKnobAllOpen_;
+        return;
+      case QuickAction::SutekhKnobMachineDec:
+      case QuickAction::SutekhKnobMachineInc: {
+        Cue* cue = selectedCueMutable();
+        if (!cue || !deckboy::params::isSutekhCue(*cue)) return;
+        const int shown = sutekhKnobMachineShown(*cue);
+        const int step = action == QuickAction::SutekhKnobMachineInc ? 1 : -1;
+        sutekhKnobMachine_ = (shown + step + kSutekhMachines) % kSutekhMachines;
+        sutekhKnobCueId_ = cue->id;
+        return;
+      }
+      case QuickAction::SutekhKnobReset: {
+        Cue* cue = selectedCueMutable();
+        if (!cue || !deckboy::params::isSutekhCue(*cue)) return;
+        const int shown = sutekhKnobMachineShown(*cue);
+        pushUndoSnapshot();
+        forEachFocusedSelectedCueMutable([&](Cue& each, int) { deckboy::params::resetSutekhMachine(each, shown); });
+        markProjectDirty();
+        triggerToast(deckboy::core::i18n::format("{1} is as built", {deckboy::sutekh::stations()[static_cast<std::size_t>(shown)].name}));
+        return;
+      }
       case QuickAction::CueSectionFiresideToggle:
         cueSectionFiresideOpen_ = !cueSectionFiresideOpen_;
         break;

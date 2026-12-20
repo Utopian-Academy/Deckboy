@@ -1026,6 +1026,49 @@
       expect(run("SUTEKH LFO COLOUR ON") && app.project_.decks[0].cues[0].paramLfo.count(
                                                static_cast<int>(NumericParam::SutekhColour)) == 1,
              "a control goes on an oscillator");
+      // EACH MACHINE'S OWN CONTROLS: by number, year or name, a control by its
+      // desk name; RESET; KNOBS; refused when unknown or out of range.
+      expect(t.tweak.empty(), "a new tunneller stores no machine controls");
+      expect(run("SUTEKH SET 11 line count 70") && run("SUTEKH SET videomancer feedback zoom 20") &&
+             run("SUTEKH SET 1974 colour steps 0") && run("SUTEKH SET 14 Mirror Left/Right 100"),
+             "SUTEKH SET takes a machine and a control by name");
+      const auto knob = [&](int m, const char* label) {
+        const int f = deckboy::sutekh::knobField(label);
+        return f < 0 || t.tweak.empty() ? -1.0f : t.tweak[static_cast<std::size_t>(m) * kSutekhTweakStride + f];
+      };
+      expect(std::fabs(knob(10, "line count") - 0.7f) < 1e-6f && std::fabs(knob(28, "feedback zoom") - 0.2f) < 1e-6f &&
+             knob(11, "colour steps") == 0.0f && knob(13, "mirror left/right") == 1.0f && knob(10, "glow") == 0.5f,
+             "each lands on its own machine and control, the rest as built");
+      expect(!run("SUTEKH SET 30 glow 50") && !run("SUTEKH SET 11 warp 50") && !run("SUTEKH SET 11 glow 101") &&
+             !run("SUTEKH SET 11 glow") && !run("SUTEKH RESET nobody"), "SUTEKH SET refuses what it cannot do");
+      expect(run("SUTEKH KNOBS 11") && app.remoteCommandDetail_.find("line count=70 (short set)") != std::string::npos,
+             "SUTEKH KNOBS lists a machine's controls");
+      expect(run("SUTEKH RESET 14") && knob(13, "mirror left/right") == 0.5f && knob(10, "line count") > 0.69f,
+             "RESET puts one machine back as built");
+      {
+        Cue copy = app.project_.decks[0].cues[0];
+        deckboy::params::resetSutekhMachine(copy, 10);
+        deckboy::params::resetSutekhMachine(copy, 11);
+        deckboy::params::resetSutekhMachine(copy, 28);
+        expect(copy.sutekh.tweak.empty(), "with every machine as built again, nothing is stored");
+      }
+      {
+        // Every machine with every control at 50 is that machine as built, to the bit.
+        bool same = true;
+        std::vector<float> half(static_cast<std::size_t>(kSutekhMachines) * deckboy::sutekh::kTweakStride, 0.5f);
+        for (int m = 0; m < kSutekhMachines && same; ++m) {
+          const auto& built = deckboy::sutekh::stations()[static_cast<std::size_t>(m)].r;
+          const auto r = deckboy::sutekh::tweakedRecipe(built, half.data() + m * deckboy::sutekh::kTweakStride);
+          same = std::memcmp(&r, &built, sizeof(r)) == 0;
+        }
+        expect(same, "every machine at 50 is the machine as built");
+        bool shortOk = true;
+        for (int m = 0; m < kSutekhMachines; ++m) {
+          const auto& set = deckboy::sutekh::shortSet(m);
+          shortOk = shortOk && set.size() >= 4 && set.size() <= 6;
+        }
+        expect(shortOk, "every machine has a short set of four to six");
+      }
       // The show file keeps every control.
       const fs::path showPath = fs::temp_directory_path() / "deckboy-sutekh-check.deckboy";
       expect(saveProject(showPath, app.project_), "save a show with a tunneller");

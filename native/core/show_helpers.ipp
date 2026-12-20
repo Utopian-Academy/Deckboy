@@ -545,6 +545,17 @@ std::string serializeSutekh(const SutekhSettings& t) {
   out << t.machine << '|' << t.travel << '|' << t.linger << '|' << t.glide << '|' << t.from << '|' << t.to
       << '|' << (t.bounce ? 1 : 0) << '|' << t.speed << '|' << t.scale << '|' << t.colour << '|' << t.feedback
       << '|' << t.listens << '|' << t.bright << '|' << t.detail;
+  // Then each machine's own controls that are not as built, as
+  // "machine:field:value" joined by ';' (machine and field from 0, the field
+  // in sutekh::SUTEKH_RECIPE_FIELDS' order). None: the part is left off.
+  std::string tweaks;
+  for (std::size_t i = 0; i < t.tweak.size(); ++i) {
+    if (t.tweak[i] == 0.5f) continue;
+    std::ostringstream one;
+    one << i / kSutekhTweakStride << ':' << i % kSutekhTweakStride << ':' << t.tweak[i];
+    tweaks += (tweaks.empty() ? "" : ";") + one.str();
+  }
+  if (!tweaks.empty()) out << '|' << tweaks;
   return out.str();
 }
 
@@ -580,6 +591,31 @@ void parseSutekh(const std::string& field, SutekhSettings& t) {
   t.listens = unit(v[11]);
   t.bright = unit(v[12]);
   t.detail = std::clamp(static_cast<int>(std::lround(v[13])), 0, 2);
+  // The fifteenth part: each machine's own controls (serializeSutekh).
+  t.tweak.clear();
+  std::size_t bars = 0, cut = std::string::npos;
+  for (std::size_t i = 0; i < field.size(); ++i) {
+    if (field[i] == '|' && ++bars == 14) { cut = i + 1; break; }
+  }
+  if (cut == std::string::npos || cut >= field.size()) return;
+  const std::string rest = field.substr(cut, field.find('|', cut) == std::string::npos ? std::string::npos
+                                                                                       : field.find('|', cut) - cut);
+  std::size_t at2 = 0;
+  while (at2 < rest.size()) {
+    const std::size_t semi = rest.find(';', at2);
+    const std::string one = rest.substr(at2, semi == std::string::npos ? std::string::npos : semi - at2);
+    int m = -1, f = -1;
+    double value = 0.5;
+    char tail = 0;
+    if (std::sscanf(one.c_str(), "%d:%d:%lf%c", &m, &f, &value, &tail) == 3 && m >= 0 && m < kSutekhMachines &&
+        f >= 0 && f < kSutekhTweakStride && std::isfinite(value)) {
+      if (t.tweak.empty()) t.tweak.assign(static_cast<std::size_t>(kSutekhMachines) * kSutekhTweakStride, 0.5f);
+      t.tweak[static_cast<std::size_t>(m) * kSutekhTweakStride + static_cast<std::size_t>(f)] =
+        static_cast<float>(std::clamp(value, 0.0, 1.0));
+    }
+    if (semi == std::string::npos) break;
+    at2 = semi + 1;
+  }
 }
 
 void parseColourFill(const std::string& field, Cue::ColourFill& c) {

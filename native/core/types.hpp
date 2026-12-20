@@ -925,8 +925,13 @@ struct SutekhSettings {
   double listens = 0.5;   // how much the programme sound moves it
   double bright = 0.5;
   int detail = 1;         // 0 coarse, 1 normal, 2 fine
+  // EACH MACHINE'S OWN CONTROLS (sutekh::knobs): kSutekhTweakStride values a
+  // machine, machine by machine, each 0-1 with 0.5 the machine as built.
+  // Empty while every machine is as built (most cues), so nothing is stored.
+  std::vector<float> tweak;
   bool operator==(const SutekhSettings&) const = default;
 };
+inline constexpr int kSutekhTweakStride = 80;   // engine/sutekh_tunneller.hpp kTweakStride
 
 struct PortalSettings {
   int blobs = 18;        // how many are alive at once, 3-48
@@ -4356,7 +4361,11 @@ enum class QuickAction {
   GeometryWiggleToggle,
   // LAYER STYLES (core/layer_style.hpp), appended: the section, a style's
   // switch (param = StyleKind) and a colour chip (param = StyleColour).
-  CueSectionStyleToggle, StyleToggle, StyleColourPick
+  CueSectionStyleToggle, StyleToggle, StyleColourPick,
+  // THE SUTEKH TIME TUNNELLER'S MACHINE section (appended): the section, the
+  // machine shown (- and +), RESET MACHINE, and ALL SETTINGS unfolding.
+  CueSectionSutekhMachineToggle, SutekhKnobMachineDec, SutekhKnobMachineInc, SutekhKnobReset,
+  SutekhKnobAllToggle
 };
 
 // ---------------------------------------------------------------------------

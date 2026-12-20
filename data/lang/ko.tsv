@@ -6448,3 +6448,11 @@ Shift+I phone control on / off   I pair a phone	Shift+I 휴대폰 제어 켜기 
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	소용돌이, 지층(겹겹의 대역 사이를 날아 통과) 또는 접힘(종이처럼 접힌 주름)
 0 swirl, 1 strata, 2 paint	0 소용돌이, 1 지층, 2 페인트
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	소용돌이, 지층(3D 구멍 레이어 사이를 비행) 또는 페인트(마블링된 색이 휘감겨 들어옴)
+- and + pick another machine; another cue shows the one on screen	- 와 + 로 다른 머신을 고릅니다. 다른 큐에서는 화면의 머신으로 돌아갑니다
+50 is this machine as built	50 은 만들어진 그대로의 이 머신
+Every control of this machine back to as built	이 머신의 모든 컨트롤을 원래대로
+Every number this machine sets, below its short set	이 머신이 정하는 모든 숫자, 짧은 세트 아래에
+The machine on screen. - and + pick another	화면의 머신. - 와 + 로 다른 머신을 고릅니다
+all settings	모든 설정
+reset machine	머신 초기화
+{1} is as built	{1} 원래대로

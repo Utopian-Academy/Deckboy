@@ -5,6 +5,7 @@
 #include "pattern_helpers.hpp"
 #include "isf_cue.hpp"
 #include "cue_helpers.hpp"
+#include "../engine/sutekh_tunneller.hpp"   // each machine's own controls (sutekh::knobs)
 #include <cstdio>
 #include <functional>
 #include <memory>
@@ -227,6 +228,61 @@ inline int isfParamId(int input, int comp) { return kIsfParamBase + input * 4 + 
 inline bool isfParamIs(NumericParam id) {
   const int v = static_cast<int>(id);
   return v >= kIsfParamBase && v < kIsfParamBase + kIsfMaxInputs * 4;
+}
+// EACH SUTEKH MACHINE'S OWN CONTROLS: one number a machine and recipe field,
+// shown 0-100 with 50 the machine as built (SutekhSettings::tweak, 0-1).
+inline constexpr int kSutekhKnobParamBase = 5000;
+inline NumericParam sutekhKnobParam(int machine, int field) {
+  return static_cast<NumericParam>(kSutekhKnobParamBase + machine * kSutekhTweakStride + field);
+}
+inline bool sutekhKnobParamIs(NumericParam id, int* machine = nullptr, int* field = nullptr) {
+  const int v = static_cast<int>(id) - kSutekhKnobParamBase;
+  if (v < 0 || v >= kSutekhMachines * kSutekhTweakStride) return false;
+  const int f = v % kSutekhTweakStride;
+  if (f >= deckboy::sutekh::kRecipeFields) return false;
+  if (machine) *machine = v / kSutekhTweakStride;
+  if (field) *field = f;
+  return true;
+}
+inline bool isSutekhCue(const Cue& cue) {
+  return cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "sutekh";
+}
+inline const NumericParamSpec* sutekhKnobSpec(NumericParam id) {
+  int m = 0, f = 0;
+  if (!sutekhKnobParamIs(id, &m, &f)) return nullptr;
+  static thread_local NumericParamSpec spec;
+  static thread_local std::string token;
+  token = "sutekh.m" + std::to_string(m + 1) + "." + std::to_string(f);
+  spec = NumericParamSpec {token.c_str(), deckboy::sutekh::knobLabel(f), "0-100%: 50 is this machine as built", 0, 100,
+                           0, false, 0.0};
+  return &spec;
+}
+inline bool readSutekhKnob(const Cue& cue, NumericParam id, double& out) {
+  int m = 0, f = 0;
+  if (!sutekhKnobParamIs(id, &m, &f) || !isSutekhCue(cue)) return false;
+  const auto& t = cue.sutekh.tweak;
+  const std::size_t at = static_cast<std::size_t>(m) * kSutekhTweakStride + static_cast<std::size_t>(f);
+  out = (at < t.size() ? t[at] : 0.5f) * 100.0;
+  return true;
+}
+inline void writeSutekhKnob(Cue& cue, NumericParam id, double value) {
+  int m = 0, f = 0;
+  if (!sutekhKnobParamIs(id, &m, &f) || !isSutekhCue(cue) || !std::isfinite(value)) return;
+  auto& t = cue.sutekh.tweak;
+  const float v = static_cast<float>(std::clamp(value, 0.0, 100.0) / 100.0);
+  if (t.empty()) {
+    if (v == 0.5f) return;   // nothing stored while every machine is as built
+    t.assign(static_cast<std::size_t>(kSutekhMachines) * kSutekhTweakStride, 0.5f);
+  }
+  t[static_cast<std::size_t>(m) * kSutekhTweakStride + static_cast<std::size_t>(f)] = v;
+}
+// RESET MACHINE: every control of one machine back to as built.
+inline void resetSutekhMachine(Cue& cue, int machine) {
+  auto& t = cue.sutekh.tweak;
+  if (t.empty() || machine < 0 || machine >= kSutekhMachines) return;
+  std::fill(t.begin() + static_cast<std::ptrdiff_t>(machine) * kSutekhTweakStride,
+            t.begin() + static_cast<std::ptrdiff_t>(machine + 1) * kSutekhTweakStride, 0.5f);
+  if (std::all_of(t.begin(), t.end(), [](float x) { return x == 0.5f; })) t.clear();
 }
 inline bool isShaderCue(const Cue& cue) {
   return cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "isf";
@@ -931,6 +987,7 @@ inline const NumericParamSpec* numericParamSpec(NumericParam id, const Cue* cue 
       return &s;
     }
     default:
+      if (const NumericParamSpec* knob = sutekhKnobSpec(id)) return knob;
       return isfParamSpec(cue, id);
   }
 }
@@ -1230,7 +1287,9 @@ inline bool readNumericParam(const Cue& cue, NumericParam id, double& out) {
           : l.holdSeconds;
       return true;
     }
-    default: return readIsfParam(cue, id, out);
+    default:
+      if (sutekhKnobParamIs(id)) return readSutekhKnob(cue, id, out);
+      return readIsfParam(cue, id, out);
   }
 }
 
@@ -1390,7 +1449,10 @@ inline void writeNumericParam(Cue& cue, NumericParam id, double value) {
     case NumericParam::L3HoldSeconds: cue.lowerThird.holdSeconds = value; break;
     case NumericParam::LedPanelWidth:  cue.ledPanelWidth = static_cast<int>(std::lround(value)); break;
     case NumericParam::LedPanelHeight: cue.ledPanelHeight = static_cast<int>(std::lround(value)); break;
-    default: writeIsfParam(cue, id, value); break;
+    default:
+      if (sutekhKnobParamIs(id)) writeSutekhKnob(cue, id, value);
+      else writeIsfParam(cue, id, value);
+      break;
   }
 }
 

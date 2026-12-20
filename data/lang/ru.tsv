@@ -6448,3 +6448,11 @@ Shift+I phone control on / off   I pair a phone	Shift+I управление с 
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Вихрь, Слои (полёт сквозь вложенные полосы) или Складки (сгибы, как на бумаге)
 0 swirl, 1 strata, 2 paint	0 вихрь, 1 слои, 2 краска
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	Вихрь, Слои (вырезанные слои в 3D, пролёт сквозь них) или Краска (мраморный цвет, закручивающийся внутрь)
+- and + pick another machine; another cue shows the one on screen	- и + выбирают другую машину; другой кью показывает ту, что на экране
+50 is this machine as built	50 — это машина такой, какой её построили
+Every control of this machine back to as built	Все регуляторы этой машины обратно к исходным
+Every number this machine sets, below its short set	Каждое число, которое задаёт эта машина, под её коротким набором
+The machine on screen. - and + pick another	Машина на экране. - и + выбирают другую
+all settings	все настройки
+reset machine	сбросить машину
+{1} is as built	{1} — как построена

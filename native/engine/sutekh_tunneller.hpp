@@ -333,6 +333,184 @@ inline const std::vector<Station>& stations() {
 inline int stationCount() { return static_cast<int>(stations().size()); }
 
 // ---------------------------------------------------------------------------
+// EACH MACHINE'S OWN CONTROLS (James 12-19: "a short set, with unfoldable long
+// settings per machine"; 12-20: in 437). Every number of a machine's recipe
+// can be turned from 0 to 1, 0.5 being the machine exactly as built: below,
+// towards nothing; above, towards more. A frequency or a count (a field of
+// kind 1) goes from a quarter to four times; a hue half a turn either way.
+// Kept per machine, so a journey blends one machine's settings into the
+// next's as it blends the machines.
+// ---------------------------------------------------------------------------
+#define SUTEKH_COUNT_FIELD(name, def, kind) +1
+inline constexpr int kRecipeFields = 0 SUTEKH_RECIPE_FIELDS(SUTEKH_COUNT_FIELD);
+#undef SUTEKH_COUNT_FIELD
+// The stride of a cue's stored settings, machine by machine (core/types.hpp
+// kSutekhTweakStride, and the card's 80 recipe slots).
+inline constexpr int kTweakStride = 80;
+static_assert(kRecipeFields <= kTweakStride, "a machine's settings outgrew their stride");
+
+struct Knob {
+  const char* label;   // as the desk shows it
+  float most;          // the largest it goes; from nothing, how far up it goes
+};
+// In SUTEKH_RECIPE_FIELDS' order.
+inline const Knob* knobs() {
+  static const Knob k[] = {
+    {"pattern A size", 0}, {"pattern B size", 0}, {"pattern A shape", 1}, {"pattern B shape", 1},
+    {"pattern A x", 1}, {"pattern A y", 1}, {"pattern A rings", 1},
+    {"pattern B x", 1}, {"pattern B y", 1}, {"pattern B rings", 1},
+    {"pattern A drift", 2}, {"pattern B drift", 2}, {"cross-modulation", 3},
+    {"sum", 2}, {"difference", 2}, {"multiply", 2}, {"logic", 2},
+    {"key", 1}, {"key level", 1}, {"key softness", 0.5f},
+    {"wobble", 0.6f}, {"wobble size", 0}, {"wobble speed", 3},
+    {"twist", 2}, {"twist speed", 2}, {"bend", 1.5f}, {"zoom", 0},
+    {"spin", 1},
+    {"figure", 1}, {"figure sides", 12}, {"figure size", 1}, {"orbit", 1}, {"orbit speed", 2},
+    {"scan lines", 1}, {"line count", 0}, {"lift", 1}, {"line width", 1},
+    {"trace", 1}, {"beam ratio A", 0}, {"beam ratio B", 0}, {"beam turn", 2}, {"scope", 1},
+    {"sprites", 1}, {"sprite grid", 0},
+    {"fill", 1}, {"hue", 1}, {"colour spread", 2}, {"colour cycle", 0.5f},
+    {"saturation", 1}, {"colour steps", 0}, {"posterise", 1}, {"monochrome", 1},
+    {"tint red", 2}, {"tint green", 2}, {"tint blue", 2}, {"gain", 3},
+    {"contrast", 0},
+    {"kaleidoscope", 16}, {"mirror left/right", 1}, {"mirror top/bottom", 1},
+    {"feedback", 0.98f}, {"feedback zoom", 0}, {"feedback turn", 180}, {"feedback hue", 0.5f},
+    {"echoes", 1}, {"echo gap", 5}, {"echo hue", 0.5f},
+    {"pixels", 1}, {"screen lines", 1}, {"composite smear", 1}, {"glow", 2},
+    {"noise", 1},
+    {"listens", 1},
+  };
+  static_assert(sizeof(k) / sizeof(k[0]) == kRecipeFields, "one knob for each recipe field");
+  return k;
+}
+inline const char* knobLabel(int field) {
+  return field >= 0 && field < kRecipeFields ? knobs()[field].label : "";
+}
+// The field a desk label names, or -1.
+inline int knobField(const char* label) {
+  for (int f = 0; f < kRecipeFields; ++f) {
+    if (std::strcmp(knobs()[f].label, label) == 0) return f;
+  }
+  return -1;
+}
+inline int fieldKind(int field) {
+  static const int kinds[] = {
+#define SUTEKH_KIND(name, def, kind) kind,
+    SUTEKH_RECIPE_FIELDS(SUTEKH_KIND)
+#undef SUTEKH_KIND
+  };
+  return field >= 0 && field < kRecipeFields ? kinds[field] : 0;
+}
+inline float* fieldOf(Recipe& r, int field) { return reinterpret_cast<float*>(&r) + field; }
+inline float fieldOf(const Recipe& r, int field) { return reinterpret_cast<const float*>(&r)[field]; }
+static_assert(sizeof(Recipe) == sizeof(float) * kRecipeFields, "a recipe is its fields, in order");
+
+// A field's value with its control at `s` (0-1), the machine having built it
+// at `built`. At 0.5 it IS `built`, to the bit.
+inline float knobValue(int field, float built, float s) {
+  if (s == 0.5f) return built;
+  s = std::clamp(s, 0.0f, 1.0f);
+  const float most = knobs()[field].most;
+  switch (fieldKind(field)) {
+    case 1:   // a frequency, a ratio, a count: a quarter to four times
+      return built * std::pow(4.0f, (s - 0.5f) * 2.0f);
+    case 2:   // a hue: half a turn either way
+      return built + (s - 0.5f);
+    default: {
+      if (s < 0.5f) return built * (s * 2.0f);   // down to nothing
+      const float up = (s - 0.5f) * 2.0f;
+      if (built == 0.0f) return most * up;        // from nothing, up to its most
+      // Up to three times what it was, or its most, whichever is nearer
+      // (signed: a turn the other way stays the other way).
+      const float far = built > 0.0f ? std::min(built * 3.0f, std::max(most, built))
+                                     : std::max(built * 3.0f, std::min(-most, built));
+      return built + (far - built) * up;
+    }
+  }
+}
+
+// A machine's recipe with its controls applied (`at` its kTweakStride values).
+inline Recipe tweakedRecipe(const Recipe& built, const float* at) {
+  Recipe r = built;
+  for (int f = 0; f < kRecipeFields; ++f) {
+    if (at[f] != 0.5f) *fieldOf(r, f) = knobValue(f, fieldOf(built, f), at[f]);
+  }
+  return r;
+}
+
+// THE SHORT SET: each machine's four to six controls, named for what it was
+// known for (windy's list, approved with the design on 12-19).
+inline const std::vector<int>& shortSet(int machine) {
+  static const std::vector<std::vector<int>> sets = [] {
+    static const char* const lists[][6] = {
+      {"figure size", "line count", "lift", "wobble", "glow", nullptr},                           // ANIMAC
+      {"feedback zoom", "twist", "spin", "colour spread", "glow", nullptr},                      // Slater
+      {"bend", "twist", "wobble", "echoes", "figure size", "glow"},                              // Scanimate
+      {"pattern A size", "pattern B size", "wobble", "colour cycle", "colour spread", nullptr}, // Siegel PCS
+      {"feedback zoom", "feedback turn", "feedback hue", "bend", "wobble", "noise"},             // Paik/Abe
+      {"beam ratio A", "beam ratio B", "beam turn", "feedback", "glow", nullptr},                // VIDIUM
+      {"colour steps", "posterise", "pixels", "pattern A size", "colour cycle", nullptr},        // CVI Quantizer
+      {"cross-modulation", "key level", "colour steps", "pattern A size", "colour spread", nullptr},   // Beck DVS
+      {"beam ratio A", "beam ratio B", "beam turn", "echoes", "echo hue", nullptr},              // GROOVE
+      {"feedback", "feedback zoom", "cross-modulation", "key level", "colour spread", nullptr},  // Sandin IP
+      {"line count", "lift", "line width", "twist", "zoom", "glow"},                             // Rutt/Etra
+      {"colour steps", "posterise", "hue", "colour spread", "glow", nullptr},                    // Jones Colorizer
+      {"logic", "cross-modulation", "colour steps", "pixels", "pattern A drift", nullptr},       // Video Weaver
+      {"logic", "mirror left/right", "mirror top/bottom", "pixels", "colour steps", nullptr},    // EMS Spectre
+      {"pixels", "logic", "colour steps", "posterise", "screen lines", nullptr},                 // Jones Digitizer
+      {"kaleidoscope", "colour steps", "colour cycle", "pattern A size", "pattern A shape", nullptr},  // Chromaton 14
+      {"mirror left/right", "mirror top/bottom", "pixels", "colour cycle", "listens", nullptr},  // Atari Video Music
+      {"echoes", "echo gap", "figure size", "orbit", "pixels", nullptr},                         // Jones Frame Buffer
+      {"echoes", "echo hue", "figure sides", "orbit", "spin", nullptr},                          // Chromachron
+      {"kaleidoscope", "spin", "colour cycle", "contrast", "pattern A size", nullptr},           // Chromascope
+      {"pixels", "colour steps", "mirror left/right", "wobble", "screen lines", nullptr},        // Fairlight CVI
+      {"trace", "feedback zoom", "feedback turn", "twist", "listens", nullptr},                  // SoundScope
+      {"key level", "key softness", "contrast", "spin", "glow", nullptr},                        // LZX
+      {"feedback zoom", "feedback turn", "feedback hue", "wobble", "listens", nullptr},          // Milkymist
+      {"trace", "feedback zoom", "mirror left/right", "glow", "listens", nullptr},               // Video Scope
+      {"sprites", "sprite grid", "pixels", "colour steps", "screen lines", nullptr},             // Ming Mecca
+      {"cross-modulation", "difference", "multiply", "twist", "pattern A size", nullptr},        // Video Equations
+      {"trace", "composite smear", "noise", "pixels", "logic", nullptr},                         // Waveblitter
+      {"feedback zoom", "feedback turn", "kaleidoscope", "echoes", "key", "glow"},               // Videomancer
+    };
+    std::vector<std::vector<int>> out;
+    for (const auto& list : lists) {
+      std::vector<int> fields;
+      for (const char* label : list) {
+        if (label && knobField(label) >= 0) fields.push_back(knobField(label));
+      }
+      out.push_back(fields);
+    }
+    return out;
+  }();
+  static const std::vector<int> none;
+  return machine >= 0 && machine < static_cast<int>(sets.size()) ? sets[static_cast<std::size_t>(machine)] : none;
+}
+
+// ALL OF A MACHINE'S SETTINGS: every field it sets differently from the
+// plain recipe, in the chain's order, with its short set's fields too.
+inline const std::vector<int>& machineFields(int machine) {
+  static const std::vector<std::vector<int>> all = [] {
+    std::vector<std::vector<int>> out;
+    const Recipe plain;
+    for (int m = 0; m < stationCount(); ++m) {
+      const Recipe& r = stations()[static_cast<std::size_t>(m)].r;
+      const auto& mine = shortSet(m);
+      std::vector<int> fields;
+      for (int f = 0; f < kRecipeFields; ++f) {
+        if (fieldOf(r, f) != fieldOf(plain, f) || std::find(mine.begin(), mine.end(), f) != mine.end()) {
+          fields.push_back(f);
+        }
+      }
+      out.push_back(fields);
+    }
+    return out;
+  }();
+  static const std::vector<int> none;
+  return machine >= 0 && machine < static_cast<int>(all.size()) ? all[static_cast<std::size_t>(machine)] : none;
+}
+
+// ---------------------------------------------------------------------------
 // The operator's controls. Numbers are 0-1 so an oscillator can swing them.
 // ---------------------------------------------------------------------------
 struct Controls {
@@ -351,6 +529,9 @@ struct Controls {
   double bright = 0.5;
   int detail = 1;         // 0 coarse, 1 normal, 2 fine (the internal raster)
   std::uint32_t seed = 0; // the cue's own dice: its journeys' order and each morph's flow
+  // Each machine's own controls: kTweakStride values a machine, 0-1, 0.5 as
+  // built (nullptr: every machine as built). Read during the call only.
+  const float* tweak = nullptr;
 };
 
 // The sound, when there is some: a level and, if the caller has them, the
@@ -1002,8 +1183,19 @@ inline Step stepFrame(State& st, const Controls& c, double animTime, const Audio
   st.started = true;
   const auto& list = stations();
   Frame& F = out.F;
-  const Recipe& ra = list[static_cast<std::size_t>(where.a)].r;
-  const Recipe& rb = list[static_cast<std::size_t>(where.b)].r;
+  // Each machine with its own controls applied, before the two are mixed, so
+  // a journey blends one machine's settings into the next's.
+  Recipe tweakA, tweakB;
+  const Recipe* pa = &list[static_cast<std::size_t>(where.a)].r;
+  const Recipe* pb = &list[static_cast<std::size_t>(where.b)].r;
+  if (c.tweak) {
+    tweakA = tweakedRecipe(*pa, c.tweak + static_cast<std::ptrdiff_t>(where.a) * kTweakStride);
+    tweakB = tweakedRecipe(*pb, c.tweak + static_cast<std::ptrdiff_t>(where.b) * kTweakStride);
+    pa = &tweakA;
+    pb = &tweakB;
+  }
+  const Recipe& ra = *pa;
+  const Recipe& rb = *pb;
   F.r = mixRecipes(ra, rb, static_cast<float>(where.w));
   Recipe& r = F.r;
   // The journey (Frame::between and the grows): resting values at a machine.

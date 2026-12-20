@@ -1744,6 +1744,80 @@ export function buildActions(self) {
 				send(`SUTEKH ${choice(options.control, 'travel')} ${value}`)
 			},
 		},
+		sutekh_machine_set: {
+			name: "Sutekh Time Tunneller: set one machine's own control",
+			description:
+				"For the selected Sutekh cue: one control of one machine, 0 to 100, 50 being the machine as built. The control by its name in the desk's MACHINE section (e.g. glow, line count, feedback zoom); Deckboy's SUTEKH KNOBS lists a machine's. Needs Deckboy 0.99.437 or later.",
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Machine',
+					id: 'machine',
+					default: '11',
+					choices: SUTEKH_MACHINE_CHOICES,
+				},
+				{
+					type: 'textinput',
+					label: 'Control (as the desk names it)',
+					id: 'control',
+					default: 'glow',
+					useVariables: true,
+				},
+				{ type: 'textinput', label: 'Value (0 to 100; 50 as built)', id: 'value', default: '50', useVariables: true },
+			],
+			callback: async ({ options }) => {
+				const n = number(options.machine, 'Sutekh machine', { integer: true })
+				if (n === null) return
+				if (n < 1 || n > SUTEKH_MACHINES.length) {
+					self.log('warn', `Sutekh machine ${n} is not 1 to ${SUTEKH_MACHINES.length} — nothing sent`)
+					return
+				}
+				const control = String(options.control ?? '')
+					.trim()
+					.replace(/\s+/g, ' ')
+				if (!control || !/^[A-Za-z][A-Za-z /-]*$/.test(control)) {
+					self.log('warn', `Sutekh control "${control}" is not a control's name — nothing sent`)
+					return
+				}
+				const value = number(String(options.value ?? '').trim(), 'Sutekh value')
+				if (value === null) return
+				if (value < 0 || value > 100) {
+					self.log('warn', `Sutekh value ${value} is not 0 to 100 — nothing sent`)
+					return
+				}
+				send(`SUTEKH SET ${n} ${control} ${value}`)
+			},
+		},
+		sutekh_machine_reset: {
+			name: 'Sutekh Time Tunneller: reset a machine',
+			description:
+				'For the selected Sutekh cue: every control of one machine, or of all of them, back to as built. Needs Deckboy 0.99.437 or later.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Machine',
+					id: 'machine',
+					default: 'all',
+					choices: [{ id: 'all', label: 'Every machine' }, ...SUTEKH_MACHINE_CHOICES],
+				},
+			],
+			callback: async ({ options }) => {
+				const which = String(options.machine ?? 'all')
+				if (which !== 'all') {
+					const n = number(which, 'Sutekh machine', { integer: true })
+					if (n === null) return
+					if (n < 1 || n > SUTEKH_MACHINES.length) {
+						self.log('warn', `Sutekh machine ${n} is not 1 to ${SUTEKH_MACHINES.length} — nothing sent`)
+						return
+					}
+					send(`SUTEKH RESET ${n}`)
+					return
+				}
+				send('SUTEKH RESET ALL')
+			},
+		},
 		sutekh_bounce: {
 			name: 'Sutekh Time Tunneller: there and back',
 			description:

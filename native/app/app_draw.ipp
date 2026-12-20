@@ -1121,6 +1121,7 @@
       {QuickAction::CueSectionDrawToggle, &cueSectionDrawOpen_},
       {QuickAction::CueSectionExtraToggle, &cueSectionExtraOpen_},
       {QuickAction::CueSectionSwirlToggle, &cueSectionSwirlOpen_},
+      {QuickAction::CueSectionSutekhMachineToggle, &cueSectionSutekhMachineOpen_},
       {QuickAction::CueSectionMoireToggle, &cueSectionMoireOpen_},
       {QuickAction::CueSectionPlaybackToggle, &cueSectionPlaybackOpen_},
       {QuickAction::CueSectionMetadataToggle, &cueSectionMetadataOpen_},

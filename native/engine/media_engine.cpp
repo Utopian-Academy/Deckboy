@@ -16294,6 +16294,8 @@ deckboy::sutekh::Controls sutekhControls(const SutekhSettings& set, const std::s
   c.listens = set.listens;
   c.bright = set.bright;
   c.detail = set.detail;
+  // Each machine's own controls; `set` outlives every use of `c`.
+  if (set.tweak.size() == static_cast<std::size_t>(kSutekhMachines) * kSutekhTweakStride) c.tweak = set.tweak.data();
   return c;
 }
 
