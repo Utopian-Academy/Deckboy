@@ -1491,12 +1491,12 @@ static float sutekhChain(constant Params& p, thread float& u, thread float& v) {
     const float ca = cos(ang), sa = sin(ang);
     u = ST_FLOWCU + du * ca - dv * sa;
     v = ST_FLOWCV + du * sa + dv * ca;
-    for (int pass = 0; pass < 2; ++pass) {
+    for (int twice = 0; twice < 2; ++twice) {   // not "pass": a keyword to fxc
       for (uint wv = 0; wv < 4; ++wv) {
         const uint at = ST_FLOW + wv * 6;
         const float w0 = tabAt(p, at), w1 = tabAt(p, at + 1);
         const float along = u * w0 + v * w1;
-        const float push = k * tabAt(p, at + 5) * sin(along * tabAt(p, at + 2) + tabAt(p, at + 3) + float(pass) * 1.7f);
+        const float push = k * tabAt(p, at + 5) * sin(along * tabAt(p, at + 2) + tabAt(p, at + 3) + float(twice) * 1.7f);
         u += -w1 * push;
         v += w0 * push;
       }

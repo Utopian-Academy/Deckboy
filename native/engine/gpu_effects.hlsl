@@ -1654,12 +1654,12 @@ float sutekhChain(inout float u, inout float v) {
     const float ca = cos(ang), sa = sin(ang);
     u = ST_FLOWCU + du * ca - dv * sa;
     v = ST_FLOWCV + du * sa + dv * ca;
-    for (int pass = 0; pass < 2; ++pass) {
+    for (int twice = 0; twice < 2; ++twice) {   // not "pass": a keyword to fxc
       for (uint wv = 0; wv < 4; ++wv) {
         const uint at = ST_FLOW + wv * 6;
         const float w0 = tabAt(at), w1 = tabAt(at + 1);
         const float along = u * w0 + v * w1;
-        const float push = k * tabAt(at + 5) * sin(along * tabAt(at + 2) + tabAt(at + 3) + float(pass) * 1.7);
+        const float push = k * tabAt(at + 5) * sin(along * tabAt(at + 2) + tabAt(at + 3) + float(twice) * 1.7);
         u += -w1 * push;
         v += w0 * push;
       }
@@ -1715,7 +1715,7 @@ float sutekhChain(inout float u, inout float v) {
 float sutekhSignal(float u, float v, out float hueOff) {
   hueOff = 0.0;
   float s = sutekhChain(u, v);
-  if (SR_sprites > 0.0) {
+  [branch] if (SR_sprites > 0.0) {
     const float cell = 2.0 / max(2.0, SR_spriteGrid);
     const float gx = (u + ST_ASP) / cell, gy = (v + 1.0) / cell;
     const float cx = floor(gx), cy = floor(gy);
@@ -1761,13 +1761,16 @@ void sutekhLinesMain(uint3 id : SV_DispatchThreadID) {
   const int count = ST_LINEROWS * IW;
   if (e * 4 >= count) return;
   float4 out4 = float4(0.0, 0.0, 0.0, 0.0);
-  for (int c = 0; c < 4; ++c) {
+  // A real loop, not four copies of the signal (fxc unrolls a fixed count,
+  // and compiles the copies one by one); so no out4[c] =, which fxc can only
+  // write with the loop unrolled.
+  [loop] for (int c = 0; c < 4; ++c) {
     const int i = e * 4 + c;
     if (i >= count) break;
     const int k = i / IW, x = i - k * IW;
     const float yk = 1.0 - (float(k - 1) + 0.5) * ST_LINEDY;
     float ho;
-    out4[c] = sutekhSignal((float(x) + 0.5) * 2.0 / float(IH) - ST_ASP, yk, ho);
+    out4 += float4(c == 0, c == 1, c == 2, c == 3) * sutekhSignal((float(x) + 0.5) * 2.0 / float(IH) - ST_ASP, yk, ho);
   }
   lumiaA[3 * n + e] = out4;
 }
