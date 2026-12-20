@@ -15,7 +15,7 @@
 - New: **layer styles can go round what is in the picture**, such as a title's letters, not only round its box. The new **goes round** row picks auto, the box or the shape. Auto follows the shape when the picture has see-through parts. Remote: `STYLE SHAPE AUTO|BOX|SHAPE`.
 - New: **Light Sweep**, a band of light that crosses the picture, inside its solid parts only. Speed, width, angle, softness, the pause between sweeps and a tint, and it runs over and over or once from the take.
 - Fixed: a clip with alpha keeps its see-through parts. Where the graphics card's decoder would drop the alpha, Deckboy decodes that clip in software. On a Mac, ProRes 4444 keeps the card's decoder.
-- To go back to the old look for glow, blur and styles, start Deckboy with `DECKBOY_OLD_ALPHA_LOOK=1`.
+- **A look that changes in shows you already have:** a keyed clip, a PNG, a text cue or a lower third with a border, glow or shadow now draws it round the shape, not round the picture's box, and Glow and Blur on it spread into its see-through parts. To keep the box on one cue, set its **goes round** row to **the box** (remote: `STYLE SHAPE BOX`). To bring back the whole old look, for glow, blur and styles on every cue, start Deckboy with `DECKBOY_OLD_ALPHA_LOOK=1`.
 
 ## 2026-12-18 - v0.99.436 (the Sutekh Time Tunneller; Swirl's Strata and Paint; phone control for Mini; full-rate video on a Raspberry Pi)
 
