@@ -1239,6 +1239,9 @@ class MediaEngine {
   // travelling, or gliding to where it was set): from its biggest picture
   // drawn in the last two seconds. -1 when none was.
   static double sutekhPositionNow(const std::string& cueId);
+  // The same moment as the two machines it is between and how far from the
+  // first (a route can go between any two). False when no picture was drawn.
+  static bool sutekhLegNow(const std::string& cueId, int& a, int& b, double& w);
 
   static std::optional<DecodedFrame> buildPatternFrame(const Cue& cue, double animTime = 0.0,
                                                        int fallbackWidth = kOutputWidth,

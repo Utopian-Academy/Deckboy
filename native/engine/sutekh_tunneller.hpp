@@ -350,6 +350,7 @@ struct Controls {
   double listens = 0.5;   // how much the sound moves it
   double bright = 0.5;
   int detail = 1;         // 0 coarse, 1 normal, 2 fine (the internal raster)
+  std::uint32_t seed = 0; // the cue's own dice: its journeys' order and each morph's flow
 };
 
 // The sound, when there is some: a level and, if the caller has them, the
@@ -375,9 +376,21 @@ struct State {
   double lastTime = 0.0;
   // Where the tunnel is, in stations, and how fast it is moving (the spring).
   double pos = 0.0, vel = 0.0;
-  // The journey, in stations; -1 while parked.
+  // The journey, in legs; -1 while parked.
   double journey = -1.0;
   int journeyDir = 1;
+  // THE ROUTE (James 12-19: "more randomized"): the machines in the order
+  // this lap visits them, and one more, where the next lap starts; the range
+  // it was made for; the dice it was drawn with.
+  std::vector<int> route;
+  int routeLo = -1, routeHi = -1;
+  bool routeBounce = false;
+  std::uint32_t dice = 0;
+  bool diced = false;
+  // Each morph's own flow: drawn afresh whenever the pair of machines the
+  // picture is between changes, so no two journeys pour the same way.
+  std::uint32_t legSeed = 0;
+  int legA = -1, legB = -1, legDir = 0;
   // Integrated phases.
   double phA = 0, phB = 0, wob = 0, twi = 0, spinA = 0, cyc = 0, beamPh = 0, orb = 0;
   double frameNo = 0;
@@ -437,6 +450,10 @@ inline Where advance(State& st, const Controls& c, double dt) {
     st.vel = 0;
   }
   Where w;
+  if (!st.diced) {
+    st.dice = (c.seed ^ 0x9e3779b9U) | 1U;
+    st.diced = true;
+  }
   if (c.travel > 0.0005 && hi > lo) {
     // Machines per second: about one a minute at the bottom to one every
     // three seconds at the top, on a square so the low end is fine. Faster
@@ -444,38 +461,84 @@ inline Where advance(State& st, const Controls& c, double dt) {
     // move took a tenth of a second. An oscillator on MACHINE goes faster if
     // wanted.
     const double rate = 0.015 + c.travel * c.travel * 0.3;
-    const double span = static_cast<double>(hi - lo);
-    if (st.journey < 0) {
-      // Begin from where the picture already is: find the journey point whose
-      // eased position IS this one, so starting never jumps.
-      double p = std::clamp(st.pos, static_cast<double>(lo), static_cast<double>(hi));
-      const double i = std::floor(p);
-      p = i + easeLingerInverse(p - i, c.linger);
-      st.journey = p - lo;
+    const int count = hi - lo + 1;                       // machines on the route
+    const int legs = c.bounce ? count - 1 : count;       // a lap's legs (round again: one more, to the next lap)
+    // A whole number below `among`, at random.
+    auto roll = [&st](int among) {
+      st.dice ^= st.dice << 13; st.dice ^= st.dice >> 17; st.dice ^= st.dice << 5;
+      return static_cast<int>(st.dice % static_cast<std::uint32_t>(among));
+    };
+    // The range's machines from `first` (and `second`, when not -1), the
+    // rest shuffled, then where the next lap starts (not the last machine).
+    auto drawRoute = [&](int first, int second) {
+      std::vector<int> rest;
+      for (int m = lo; m <= hi; ++m) {
+        if (m != first && m != second) rest.push_back(m);
+      }
+      for (int i = static_cast<int>(rest.size()) - 1; i > 0; --i) std::swap(rest[i], rest[roll(i + 1)]);
+      st.route.assign(1, first);
+      if (second >= 0) st.route.push_back(second);
+      st.route.insert(st.route.end(), rest.begin(), rest.end());
+      int next = lo + roll(count);
+      if (next == st.route.back()) next = next == hi ? lo : next + 1;
+      st.route.push_back(next);
+      st.routeLo = lo;
+      st.routeHi = hi;
+      st.routeBounce = c.bounce;
+    };
+    if (st.journey < 0 || st.routeLo != lo || st.routeHi != hi || st.routeBounce != c.bounce) {
+      // Begin from where the picture already is: the machine it stands at,
+      // or, between two, the leg to the next one with the eased point whose
+      // position IS this one, so starting never jumps.
+      const double p = std::clamp(st.pos, static_cast<double>(lo), static_cast<double>(hi));
+      const int i = static_cast<int>(std::floor(p));
+      const double frac = p - i;
+      if (frac > 1e-6 && i + 1 <= hi) {
+        drawRoute(i, i + 1);
+        st.journey = easeLingerInverse(frac, c.linger);
+      } else {
+        drawRoute(std::min(i, hi), -1);
+        st.journey = 0.0;
+      }
       st.journeyDir = 1;
     }
-    const double cycle = c.bounce ? span : span + 1.0;   // round again: one more leg, last back to first
     st.journey += rate * dt * st.journeyDir;
     if (c.bounce) {
-      if (st.journey > span) { st.journey = 2 * span - st.journey; st.journeyDir = -1; }
-      if (st.journey < 0) { st.journey = -st.journey; st.journeyDir = 1; }
-      st.journey = std::clamp(st.journey, 0.0, span);
+      // There and back along the route; home again, a new route from here.
+      if (st.journey > legs) { st.journey = 2.0 * legs - st.journey; st.journeyDir = -1; }
+      if (st.journey < 0) {
+        st.journey = -st.journey;
+        st.journeyDir = 1;
+        drawRoute(st.route.front(), -1);
+      }
+      st.journey = std::clamp(st.journey, 0.0, static_cast<double>(legs));
     } else {
-      st.journey = std::fmod(std::fmod(st.journey, cycle) + cycle, cycle);
+      // Round again: each lap a new order, starting where the last one led.
+      while (st.journey >= legs) {
+        st.journey -= legs;
+        drawRoute(st.route[static_cast<std::size_t>(legs)], -1);
+      }
     }
-    const double leg = std::floor(st.journey);
+    const int leg = std::min(legs - 1, static_cast<int>(std::floor(st.journey)));
     const double f = easeLinger(st.journey - leg, c.linger);
-    const int a = lo + static_cast<int>(leg);
-    const int b = (a >= hi) ? lo : a + 1;                // the leg home
-    w.a = std::min(a, hi);
+    int a = st.route[static_cast<std::size_t>(leg)];
+    int b = st.route[static_cast<std::size_t>(leg + 1)];
+    double along = f;
+    // On the way back, the machine it is leaving comes first (the mix is the
+    // same picture either way round; the desk says where it is going).
+    if (st.journeyDir < 0) {
+      std::swap(a, b);
+      along = 1.0 - f;
+    }
+    w.a = a;
     w.b = b;
-    w.w = f;
+    w.w = along;
     // The spring's position follows, so stopping glides from here.
-    const double p = (w.a >= hi && b == lo) ? (f < 0.5 ? hi : lo) : w.a + f;
+    const double p = a + (b - a) * along;
     st.vel = st.started ? (p - st.pos) / std::max(1e-3, dt) : 0.0;
     st.vel = std::clamp(st.vel, -5.0, 5.0);
     st.pos = p;
-    w.pos = w.a + f;
+    w.pos = p;
   } else {
     st.journey = -1;
     // Critically damped spring to the year: continuous position and speed.
@@ -947,10 +1010,19 @@ inline Step stepFrame(State& st, const Controls& c, double animTime, const Audio
   {
     const float w = static_cast<float>(std::clamp(where.w, 0.0, 1.0));
     F.between = where.a == where.b ? 0.0f : 4.0f * w * (1.0f - w);
-    // The journey's flow, from the pair of machines (either direction).
+    // The journey's flow: its own each time the picture sets off between
+    // two machines (James 12-19: "more randomized, particularly direction"),
+    // drawn while it is still at a machine, where the flow has no strength.
     {
-      const int lo = std::min(where.a, where.b), hi = std::max(where.a, where.b);
-      std::uint32_t seed = static_cast<std::uint32_t>(lo * 7919 + hi * 104729 + 17);
+      // (Turning back along the same two, there and back, is a journey too.)
+      if (where.a != st.legA || where.b != st.legB || st.journeyDir != st.legDir) {
+        st.dice ^= st.dice << 13; st.dice ^= st.dice >> 17; st.dice ^= st.dice << 5;
+        st.legSeed = st.dice;
+        st.legA = where.a;
+        st.legB = where.b;
+        st.legDir = st.journeyDir;
+      }
+      std::uint32_t seed = st.legSeed | 1U;
       auto next01 = [&seed]() {
         seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5;
         return static_cast<float>(seed % 100000u) / 100000.0f;

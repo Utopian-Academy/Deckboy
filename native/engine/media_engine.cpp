@@ -16243,16 +16243,39 @@ static bool planIllusionSource(const Cue& cue, double animTime, int width, int h
 // cue id -> (where it is, the picture's pixel count, when), for the desk.
 struct SutekhWhere {
   double pos = -1.0;
+  int a = 0, b = 0;      // the machines it is between (not next to each other on a random route)
+  double w = 0.0;        // how far from a to b
   long long pixels = 0;
   std::chrono::steady_clock::time_point at {};
 };
 std::mutex& sutekhWhereMutex() { static std::mutex m; return m; }
 std::map<std::string, SutekhWhere>& sutekhWhere() { static std::map<std::string, SutekhWhere> m; return m; }
 
+// The biggest picture of the cue is the one on air; a row picture or the
+// desk's small copy must not say where IT is. The card's plan says it too,
+// since with the card drawing the output no CPU picture of it may be made.
+void noteSutekhWhere(const std::string& cueId, const deckboy::sutekh::Where& where, long long px) {
+  const auto now = std::chrono::steady_clock::now();
+  std::lock_guard<std::mutex> whereLock(sutekhWhereMutex());
+  SutekhWhere& w = sutekhWhere()[cueId];
+  if (px >= w.pixels || now - w.at > std::chrono::seconds(2)) {
+    w.pos = where.pos;
+    w.a = where.a;
+    w.b = where.b;
+    w.w = where.w;
+    w.pixels = px;
+    w.at = now;
+  }
+}
+
 // The cue's settings as the tunneller's controls: one place, for the CPU
-// picture and the card's plan alike.
-deckboy::sutekh::Controls sutekhControls(const SutekhSettings& set) {
+// picture and the card's plan alike. The dice come from the cue's id, so the
+// desk's picture and the card's take the same random route.
+deckboy::sutekh::Controls sutekhControls(const SutekhSettings& set, const std::string& cueId) {
   deckboy::sutekh::Controls c;
+  std::uint32_t h = 2166136261u;
+  for (unsigned char ch : cueId) h = (h ^ ch) * 16777619u;
+  c.seed = h;
   c.year = set.machine / std::max(1.0, kSutekhMachines - 1.0);
   c.travel = set.travel;
   c.linger = set.linger;
@@ -16319,7 +16342,7 @@ void buildSutekh(DecodedFrame& frame, double animTime, const SutekhSettings& set
   if (kept.drawn && animTime <= kept.at && !(kept.settings == set)) kept.state = deckboy::sutekh::State{};
   kept.settings = set;
   kept.drawn = true;
-  const deckboy::sutekh::Controls c = sutekhControls(set);
+  const deckboy::sutekh::Controls c = sutekhControls(set, cueId);
   static thread_local std::vector<float> wave;
   const deckboy::sutekh::Audio audio = sutekhAudioNow(wave);
   const deckboy::sutekh::Where where =
@@ -16327,19 +16350,7 @@ void buildSutekh(DecodedFrame& frame, double animTime, const SutekhSettings& set
                             [](int height, int width, auto&& fn) {
                               deckboy::effects::detail::parallelRows(height, width, fn);
                             });
-  {
-    // The biggest picture of the cue is the one on air; a row picture or the
-    // desk's small copy must not say where IT is.
-    const auto now = std::chrono::steady_clock::now();
-    std::lock_guard<std::mutex> whereLock(sutekhWhereMutex());
-    SutekhWhere& w = sutekhWhere()[cueId];
-    const long long px = static_cast<long long>(W) * H;
-    if (px >= w.pixels || now - w.at > std::chrono::seconds(2)) {
-      w.pos = where.pos;
-      w.pixels = px;
-      w.at = now;
-    }
-  }
+  noteSutekhWhere(cueId, where, static_cast<long long>(W) * H);
   kept.last = frame.pixels;
   kept.at = animTime;
 }
@@ -16351,6 +16362,18 @@ double MediaEngine::sutekhPositionNow(const std::string& cueId) {
     return -1.0;
   }
   return found->second.pos;
+}
+
+bool MediaEngine::sutekhLegNow(const std::string& cueId, int& a, int& b, double& w) {
+  std::lock_guard<std::mutex> lock(sutekhWhereMutex());
+  const auto found = sutekhWhere().find(cueId);
+  if (found == sutekhWhere().end() || std::chrono::steady_clock::now() - found->second.at > std::chrono::seconds(2)) {
+    return false;
+  }
+  a = found->second.a;
+  b = found->second.b;
+  w = found->second.w;
+  return true;
 }
 
 void buildLumia(DecodedFrame& frame, double animTime, const LumiaSettings& base, const std::string& cueId) {
@@ -16458,7 +16481,7 @@ static bool planSutekhSource(const Cue& cue, double animTime, int width, int hei
   }
   deckboy::sutekh::State& st = kept.state;
   if (kept.at >= 0.0 && animTime <= kept.at && !(kept.settings == cue.sutekh)) st = deckboy::sutekh::State {};
-  const deckboy::sutekh::Controls c = sutekhControls(cue.sutekh);
+  const deckboy::sutekh::Controls c = sutekhControls(cue.sutekh, cue.id);
   static thread_local std::vector<float> wave;
   const deckboy::sutekh::Audio audio = sutekhAudioNow(wave);
   const deckboy::sutekh::Step sp = deckboy::sutekh::stepFrame(st, c, animTime, audio, width, height);
@@ -16491,6 +16514,7 @@ static bool planSutekhSource(const Cue& cue, double animTime, int width, int hei
     });
     plan.beam = st.beamBuf;
   }
+  noteSutekhWhere(cue.id, sp.where, static_cast<long long>(width) * height);
   kept.at = animTime;
   kept.settings = cue.sutekh;
   kept.plan = plan;

@@ -5878,15 +5878,18 @@
           // WHERE IT IS NOW, while it travels or glides: the machine row is
           // where it was SET, which says nothing on a journey.
           const double nowAt = MediaEngine::sutekhPositionNow(selectedCue->id);
-          if (nowAt >= 0.0 && (selectedCue->sutekh.travel > 0.0005 ||
-                               std::fabs(nowAt - selectedCue->sutekh.machine) > 0.02)) {
-            const int a = std::clamp(static_cast<int>(std::floor(nowAt)), 0, static_cast<int>(machines.size()) - 1);
-            const double part = nowAt - a;
+          int legA = 0, legB = 0;
+          double part = 0.0;
+          if (nowAt >= 0.0 && MediaEngine::sutekhLegNow(selectedCue->id, legA, legB, part) &&
+              (selectedCue->sutekh.travel > 0.0005 || std::fabs(nowAt - selectedCue->sutekh.machine) > 0.02)) {
+            // The two it is between: a journey can go from any machine to any other.
+            const int last = static_cast<int>(machines.size()) - 1;
+            const int a = std::clamp(legA, 0, last), b = std::clamp(legB, 0, last);
             std::string where;
-            if (part < 0.02 || a + 1 >= static_cast<int>(machines.size())) where = machineName(a);
-            else if (part > 0.98) where = machineName(a + 1);
+            if (part < 0.02 || a == b) where = machineName(a);
+            else if (part > 0.98) where = machineName(b);
             else where = std::string(machines[static_cast<std::size_t>(a)].name) + " > " +
-                         machines[static_cast<std::size_t>(a + 1)].name;
+                         machines[static_cast<std::size_t>(b)].name;
             const SDL_Rect nowRect {ix.ctrl.x + ix.inset, stY, ix.ctrlW - 2 * ix.inset, ix.rowH};
             // The machines' names are names: the template is translated, they are not.
             drawTextSafe(controlRenderer_, ix.labelFont, nowRect,

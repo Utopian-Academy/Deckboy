@@ -8454,7 +8454,12 @@
                << " bright=" << std::lround(t.bright * 100) << " detail=" << t.detail;
         // Where it is now (travelling or gliding), once a picture of it was drawn.
         const double nowAt = MediaEngine::sutekhPositionNow(cue->id);
-        if (nowAt >= 0.0) status << " now=" << (nowAt + 1.0) << " (" << named(static_cast<int>(std::lround(nowAt))) << ")";
+        // The nearer of the two machines it is between (a route goes between any two).
+        int legA = 0, legB = 0;
+        double legW = 0.0;
+        if (nowAt >= 0.0 && MediaEngine::sutekhLegNow(cue->id, legA, legB, legW)) {
+          status << " now=" << (nowAt + 1.0) << " (" << named(legW < 0.5 ? legA : legB) << ")";
+        }
         remoteCommandDetail_ = status.str();
         return;
       }
