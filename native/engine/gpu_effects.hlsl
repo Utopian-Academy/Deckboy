@@ -1577,10 +1577,18 @@ void mripShowMain(uint3 id : SV_DispatchThreadID) {
 #define ST_NOISE tabAt(179)
 #define ST_CRAWL tabAt(180)
 #define ST_ECHOSLOT 183
+#define ST_ECHONEXT 190
+#define ST_ECHOMIX 193
 #define ST_BEAMON tabAt(189)
 #define SUTEKH_TAU 6.283185307179586
 
 float sutekhFract(float x) { return x - floor(x); }
+// The figure's polygon: how far outside an n-sided one of circumradius `size`.
+float sutekhPolygon(float frad, float ang0, float n, float size) {
+  const float seg = SUTEKH_TAU / n;
+  const float ang = ang0 - seg * floor(ang0 / seg) - seg * 0.5;
+  return frad * cos(ang) / cos(seg * 0.5) - size;
+}
 // A wave in 0-1 (sutekh::waveOf): shape 0 a sine, 0.5 a triangle, 1 a square.
 float sutekhWave(float cycles, float shape) {
   const float p = sutekhFract(cycles);
@@ -1694,14 +1702,19 @@ float sutekhChain(inout float u, inout float v) {
   if (SR_figure > 0.0) {
     const float fu = u - SR_orbit * ST_ORBITU, fv = v - SR_orbit * 0.6 * ST_ORBITV;
     const float frad = sqrt(fu * fu + fv * fv);
+    // A disc turning into a triangle from 0 to 3 sides, n sides into n + 1
+    // between whole numbers (sutekh::signalAt).
+    const float size = SR_figureSize * ST_FIGUREGROW;
+    const float sides = max(0.0, SR_figureSides);
+    const float ang0 = sutekhAtan2(fv, fu) + 1.5708;
     float d;
-    if (SR_figureSides >= 3.0) {
-      const float seg = SUTEKH_TAU / SR_figureSides;
-      float ang = sutekhAtan2(fv, fu) + 1.5708;
-      ang = ang - seg * floor(ang / seg) - seg * 0.5;
-      d = frad * cos(ang) / cos(seg * 0.5) - SR_figureSize * ST_FIGUREGROW;
+    if (sides >= 3.0) {
+      const float lo = floor(sides), t = sides - lo;
+      const float a = sutekhPolygon(frad, ang0, lo, size);
+      d = t > 0.0 ? a + (sutekhPolygon(frad, ang0, lo + 1.0, size) - a) * t : a;
     } else {
-      d = frad - SR_figureSize * ST_FIGUREGROW;
+      const float disc = frad - size;
+      d = sides > 0.0 ? disc + (sutekhPolygon(frad, ang0, 3.0, size) - disc) * (sides / 3.0) : disc;
     }
     const float core = clamp(0.5 - d * 25.0, 0.0, 1.0);
     const float halo = exp(-abs(d) * 9.0) * 0.55;
@@ -1846,7 +1859,10 @@ void sutekhMainMain(uint3 id : SV_DispatchThreadID) {
       const float slot = tabAt(ST_ECHOSLOT + k);
       if (slot < 0.0) break;
       const uint e = lumiaAccum[int(slot) * n + at];
-      float3 ec = float3(float(e & 255u), float((e >> 8) & 255u), float((e >> 16) & 255u)) / 255.0 * fall;
+      const uint e2 = lumiaAccum[int(tabAt(ST_ECHONEXT + k)) * n + at];
+      const float3 c1 = float3(float(e & 255u), float((e >> 8) & 255u), float((e >> 16) & 255u));
+      const float3 c2 = float3(float(e2 & 255u), float((e2 >> 8) & 255u), float((e2 >> 16) & 255u));
+      float3 ec = (c1 + (c2 - c1) * tabAt(ST_ECHOMIX + k)) / 255.0 * fall;
       ec = max(sutekhTurn(ST_ECHOTURN + k * 9, ec), 0.0);
       c = c + ec - c * ec;
       fall *= 0.6;

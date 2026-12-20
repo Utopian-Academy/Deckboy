@@ -972,16 +972,29 @@ inline float signalAt(const Frame& F, float u, float v, float& hueOff) {
     // to show.
     const float fu = u - r.orbit * F.orbitU, fv = v - r.orbit * 0.6f * F.orbitV;
     const float frad = std::sqrt(fu * fu + fv * fv);
-    float d;
-    const float sides = r.figureSides;
-    if (sides >= 3.0f) {
-      const float n = sides;
+    // THE SHAPE MORPHS, NOT SNAPS (12-20): a disc below 3 sides, a polygon
+    // from 3. On the way between a disc and a triangle the sides crossed 3 in
+    // one frame and the figure jumped from one to the other, and between whole
+    // numbers of sides the polygon's segments did not meet (James: "a weird
+    // skip/jump" around 22 s). Now the disc turns into the triangle as the
+    // sides go from 0 to 3, and n sides turns into n + 1 between them; at a
+    // whole number it is exactly the shape it always was.
+    const float size = r.figureSize * F.figureGrow;
+    const float sides = std::max(0.0f, r.figureSides);
+    const float ang0 = std::atan2(fv, fu) + 1.5708f;
+    auto polygon = [&](float n) {
       const float seg = static_cast<float>(kTau) / n;
-      float ang = std::atan2(fv, fu) + 1.5708f;
-      ang = ang - seg * std::floor(ang / seg) - seg * 0.5f;
-      d = frad * std::cos(ang) / std::cos(seg * 0.5f) - r.figureSize * F.figureGrow;
+      const float ang = ang0 - seg * std::floor(ang0 / seg) - seg * 0.5f;
+      return frad * std::cos(ang) / std::cos(seg * 0.5f) - size;
+    };
+    float d;
+    if (sides >= 3.0f) {
+      const float lo = std::floor(sides), t = sides - lo;
+      const float a = polygon(lo);
+      d = t > 0.0f ? a + (polygon(lo + 1.0f) - a) * t : a;
     } else {
-      d = frad - r.figureSize * F.figureGrow;
+      const float disc = frad - size;
+      d = sides > 0.0f ? disc + (polygon(3.0f) - disc) * (sides / 3.0f) : disc;
     }
     const float core = std::clamp(0.5f - d * 25.0f, 0.0f, 1.0f);
     const float halo = std::exp(-std::fabs(d) * 9.0f) * 0.55f;
@@ -1341,11 +1354,35 @@ struct Numbers {
   float lineDy = 0.5f, lineHalf = 0.1f;
   int lineRows = 0;
   int gap = 1;
+  // THE ECHOES' DELAY IN FRAMES, NOT ROUNDED (12-20): on the way between two
+  // machines with different gaps, a rounded gap stepped from 5 frames to 4 in
+  // one frame and every echo jumped (James: "the transition and morph around
+  // 22 to 24 seconds had a weird skip/jump"). Each echo now reads the two
+  // stored frames either side of its delay and mixes them, so the echoes
+  // slide in as smoothly as the rest of the journey.
+  float gapF = 1.0f;
   HueTurn echoTurns[3] = {HueTurn {0.0f}, HueTurn {0.0f}, HueTurn {0.0f}};
   float beamR = 0, beamG = 0, beamB = 0;
   float blockF = 1, b0 = 1, b1 = 2, bw = 0, blockMix = 0;
   float noiseK = 0;
 };
+
+// Which stored frames echo k reads (0, 1, 2: a delay of 1, 2, 3 gaps):
+// `first` the one at the delay rounded down, `second` the next older, `mix`
+// how far toward it. -1 for one not stored yet. The store's slot being
+// written (ringHead) is never one read, so the oldest kept is kRing - 1 back.
+struct EchoSlots { int first = -1, second = -1; float mix = 0.0f; };
+inline EchoSlots echoSlots(float gapF, int k, int ringHead, int ringFilled, int ring) {
+  EchoSlots out;
+  const float delay = std::clamp(gapF, 1.0f, 5.0f) * static_cast<float>(k + 1);
+  const int back = static_cast<int>(std::floor(delay));
+  if (back > ringFilled || back >= ring) return out;
+  const int next = std::min({back + 1, ringFilled, ring - 1});
+  out.first = ((ringHead - back) % ring + ring) % ring;
+  out.second = ((ringHead - next) % ring + ring) % ring;
+  out.mix = next > back ? delay - static_cast<float>(back) : 0.0f;
+  return out;
+}
 
 inline Numbers numbersFor(const Step& sp) {
   Numbers n;
@@ -1364,6 +1401,7 @@ inline Numbers numbersFor(const Step& sp) {
   n.lineRows = static_cast<int>(std::ceil(2.0f / n.lineDy)) + 4;   // k from -1 to the last + 2
   // The echoes' delays and colours.
   n.gap = std::clamp(static_cast<int>(std::lround(r.echoGap)), 1, 5);
+  n.gapF = std::clamp(r.echoGap, 1.0f, 5.0f);
   n.echoTurns[0] = HueTurn(r.echoHue);
   n.echoTurns[1] = HueTurn(r.echoHue * 2);
   n.echoTurns[2] = HueTurn(r.echoHue * 3);
@@ -1441,17 +1479,19 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
     });
   }
 
-  // The echoes' delays and colours.
-  const int gap = nums.gap;
+  // The echoes' delays and colours: each echo between the two stored frames
+  // either side of its delay (echoSlots), mixed by how far between it is.
   const HueTurn* echoTurns = nums.echoTurns;
   const std::uint8_t* echoFrames[3] = {nullptr, nullptr, nullptr};
+  const std::uint8_t* echoNext[3] = {nullptr, nullptr, nullptr};
+  float echoMix[3] = {0.0f, 0.0f, 0.0f};
   if (r.echo > 0.001f) {
     for (int k = 0; k < 3; ++k) {
-      const int back = gap * (k + 1);
-      if (back <= st.ringFilled) {
-        const int idx = ((st.ringHead - back) % State::kRing + State::kRing) % State::kRing;
-        echoFrames[k] = st.ring.data() + static_cast<std::size_t>(idx) * IW * IH * 3;
-      }
+      const EchoSlots e = echoSlots(nums.gapF, k, st.ringHead, st.ringFilled, State::kRing);
+      if (e.first < 0) continue;
+      echoFrames[k] = st.ring.data() + static_cast<std::size_t>(e.first) * IW * IH * 3;
+      echoNext[k] = st.ring.data() + static_cast<std::size_t>(e.second) * IW * IH * 3;
+      echoMix[k] = e.mix;
     }
   }
 
@@ -1544,8 +1584,12 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
           float fall = 0.62f * r.echo;
           for (int k = 0; k < 3; ++k) {
             if (!echoFrames[k]) break;
-            const std::uint8_t* e = echoFrames[k] + (static_cast<std::size_t>(y) * IW + x) * 3;
-            float er = e[0] / 255.0f * fall, eg = e[1] / 255.0f * fall, eb = e[2] / 255.0f * fall;
+            const std::size_t at = (static_cast<std::size_t>(y) * IW + x) * 3;
+            const std::uint8_t* e = echoFrames[k] + at;
+            const std::uint8_t* e2 = echoNext[k] + at;
+            const float t = echoMix[k];
+            float er = (e[0] + (e2[0] - e[0]) * t) / 255.0f * fall, eg = (e[1] + (e2[1] - e[1]) * t) / 255.0f * fall,
+                  eb = (e[2] + (e2[2] - e[2]) * t) / 255.0f * fall;
             echoTurns[k].apply(er, eg, eb);
             er = std::max(0.0f, er); eg = std::max(0.0f, eg); eb = std::max(0.0f, eb);
             R = R + er - R * er; G = G + eg - G * eg; B = B + eb - B * eb;
@@ -1758,7 +1802,9 @@ constexpr int kCardFrame = 80;      // asp, reach, phA, phB, wobble (one turn), 
 constexpr int kCardFlow = 104;      // 4 waves x 6: cos, sin, size, phase (one turn), 0, strength
 constexpr int kCardPass = 128;      // fb amount, bright, fzc, fzs, fb turn (9), line dy, half, rows, gap,
                                     // echo turns (27), beam rgb, b0, b1, bw, block mix, noise, crawl, glow radius
-constexpr int kCardRunner = 183;    // the runner's own: echo slots (3), ring head, raster w, h, beam on
+constexpr int kCardRunner = 183;    // the runner's own: echo slots (3), ring head, raster w, h, beam on,
+                                    // then (190) the echoes' next-older slots (3) and how far toward them (3)
+constexpr int kCardGap = kCardPass + 16;   // the echoes' gap, unrounded (Numbers::gapF)
 
 inline void packForCard(const Step& sp, const Numbers& n, const State& st, float* tab) {
   std::fill(tab, tab + 256, 0.0f);
@@ -1794,7 +1840,7 @@ inline void packForCard(const Step& sp, const Numbers& n, const State& st, float
   *q++ = n.lineDy;
   *q++ = n.lineHalf;
   *q++ = static_cast<float>(n.lineRows);
-  *q++ = static_cast<float>(n.gap);
+  *q++ = n.gapF;   // the runner reads it here (gpu_effects.cpp sutekhPasses)
   for (const HueTurn& t : n.echoTurns) {
     for (float m : t.m) *q++ = m;
   }

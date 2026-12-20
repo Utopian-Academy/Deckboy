@@ -1413,10 +1413,18 @@ kernel void mripShowMain(MRIP_ARGS) {
 #define ST_NOISE tabAt(p, 179)
 #define ST_CRAWL tabAt(p, 180)
 #define ST_ECHOSLOT 183
+#define ST_ECHONEXT 190
+#define ST_ECHOMIX 193
 #define ST_BEAMON tabAt(p, 189)
 #define SUTEKH_TAU 6.283185307179586f
 
 static float sutekhFract(float x) { return x - floor(x); }
+// The figure's polygon: how far outside an n-sided one of circumradius `size`.
+static float sutekhPolygon(float frad, float ang0, float n, float size) {
+  const float seg = SUTEKH_TAU / n;
+  const float ang = ang0 - seg * floor(ang0 / seg) - seg * 0.5f;
+  return frad * cos(ang) / cos(seg * 0.5f) - size;
+}
 static float sutekhWave(float cycles, float shape) {
   const float q = sutekhFract(cycles);
   const float s = sin(SUTEKH_TAU * q);
@@ -1525,14 +1533,19 @@ static float sutekhChain(constant Params& p, thread float& u, thread float& v) {
   if (SR_figure > 0.0f) {
     const float fu = u - SR_orbit * ST_ORBITU, fv = v - SR_orbit * 0.6f * ST_ORBITV;
     const float frad = sqrt(fu * fu + fv * fv);
+    // A disc turning into a triangle from 0 to 3 sides, n sides into n + 1
+    // between whole numbers (sutekh::signalAt).
+    const float size = SR_figureSize * ST_FIGUREGROW;
+    const float sides = max(0.0f, SR_figureSides);
+    const float ang0 = sutekhAtan2(fv, fu) + 1.5708f;
     float d;
-    if (SR_figureSides >= 3.0f) {
-      const float seg = SUTEKH_TAU / SR_figureSides;
-      float ang = sutekhAtan2(fv, fu) + 1.5708f;
-      ang = ang - seg * floor(ang / seg) - seg * 0.5f;
-      d = frad * cos(ang) / cos(seg * 0.5f) - SR_figureSize * ST_FIGUREGROW;
+    if (sides >= 3.0f) {
+      const float lo = floor(sides), t = sides - lo;
+      const float a = sutekhPolygon(frad, ang0, lo, size);
+      d = t > 0.0f ? a + (sutekhPolygon(frad, ang0, lo + 1.0f, size) - a) * t : a;
     } else {
-      d = frad - SR_figureSize * ST_FIGUREGROW;
+      const float disc = frad - size;
+      d = sides > 0.0f ? disc + (sutekhPolygon(frad, ang0, 3.0f, size) - disc) * (sides / 3.0f) : disc;
     }
     const float core = clamp(0.5f - d * 25.0f, 0.0f, 1.0f);
     const float halo = exp(-fabs(d) * 9.0f) * 0.55f;
@@ -1664,7 +1677,10 @@ kernel void sutekhMainMain(LARGS) {
       const float slot = tabAt(p, ST_ECHOSLOT + k);
       if (slot < 0.0f) break;
       const uint e = atomic_load_explicit(&lumiaAccum[int(slot) * n + at], memory_order_relaxed);
-      float3 ec = float3(float(e & 255u), float((e >> 8) & 255u), float((e >> 16) & 255u)) / 255.0f * fall;
+      const uint e2 = atomic_load_explicit(&lumiaAccum[int(tabAt(p, ST_ECHONEXT + k)) * n + at], memory_order_relaxed);
+      const float3 c1 = float3(float(e & 255u), float((e >> 8) & 255u), float((e >> 16) & 255u));
+      const float3 c2 = float3(float(e2 & 255u), float((e2 >> 8) & 255u), float((e2 >> 16) & 255u));
+      float3 ec = (c1 + (c2 - c1) * tabAt(p, ST_ECHOMIX + k)) / 255.0f * fall;
       ec = max(sutekhTurn(p, ST_ECHOTURN + k * 9, ec), float3(0.0f));
       c = c + ec - c * ec;
       fall *= 0.6f;
