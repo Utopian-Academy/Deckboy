@@ -31,7 +31,10 @@ def main():
             db.send("PING")
             time.sleep(.1)
         else:
-            raise AssertionError("source never reached the GPU: " + str(work))
+            # What the effects said about their shaders (a compile error names
+            # the kernel and the line), so a failure here says why.
+            said = [l for l in log.read_text(errors="replace").splitlines() if "gpu-effects" in l]
+            raise AssertionError("source never reached the GPU: " + str(work) + "\n" + "\n".join(said[-40:]))
         time.sleep(1)
         snap = db.snapshot(work / "output.bmp", output=True)
         width, height, pixels = read_bmp(snap)
