@@ -35,14 +35,26 @@ Free and open source, for Windows, macOS and Linux.
 **If Deckboy is useful to you, ⭐ star this repository** (top right): it is how the next
 operator finds it, and how you find it again.
 
+### What's new in 0.99.437
+
+[Release notes and downloads](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.437)
+
+0.99.437 puts **the Sutekh Time Tunneller on the graphics card**, and gives **each of its 29
+machines its own controls**: a short set of four to six, and every number the machine sets
+unfolding below. 50 is the machine as built. Travel takes a random route through the machines.
+
+<a href="https://utopian-academy.github.io/Deckboy/images/readme/release-437/sutekh.mp4"><img src="docs/images/readme/release-437/sutekh.gif" width="720" alt="The Sutekh Time Tunneller travelling through its machines, ending on the Chromascope as a glowing white DECKBOY title fades in"></a>
+
+- **Glow and Blur spread into see-through areas** of text, lower thirds, timers, PNGs and clips
+  with alpha such as ProRes 4444. Text cues and lower thirds take effects and layer styles, and
+  a style can **go round the letters**, not only the box.
+- **Light Sweep**: a band of light that crosses the solid parts of a picture, over and over or
+  once from the take.
+
 ### What's new in 0.99.436
 
 [Release notes and downloads](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.436)
 
-> **Downloaded 0.99.436 on 18 December before 21:50 UTC? Please download it again.**
-> That first build of 0.99.436 had the old Swirl Strata, the Folded mode and the cue name on the TAKE button. This build fixes them. It has the same version number, so Deckboy's update check will not tell you: install this one over it. Your shows are not changed.
-> To check which build you have: in a Swirl cue, open MODE. The first build lists Folded. This build lists Paint.
-> **How to replace it:** Windows installer: run the new `setup.exe`, which installs over the old one. Windows zip, Linux `.tar.gz` or AppImage: delete the old folder or file, then put the new one in its place. macOS: drag the new Deckboy to Applications and choose Replace. Flatpak: `flatpak install --reinstall Deckboy-0.99.436-x86_64.flatpak`. winget and the Pocket phone app are not affected.
 
 0.99.436 adds **the Sutekh Time Tunneller**, a video synthesiser that travels through 29 machines
 of video synthesis, from 1962 to 2026. Each machine is one signal chain set a different way, so

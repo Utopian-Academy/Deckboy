@@ -6446,3 +6446,27 @@ Shift+I phone control on / off   I pair a phone	Shift+I کۆنترۆڵی تەل�
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	گێژاو، چینەکان (باندی لەناو یەکدا کە بەناویاندا دەفڕیت) یان نووشتاوە (وەک کاغەز قەدکراو)
 0 swirl, 1 strata, 2 paint	0 گێژاو، 1 چینەکان، 2 بۆیە
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	گێژاو، چینەکان (چینی کونکراو بە 3D، کە بەناویاندا دەفڕیت) یان بۆیە (ڕەنگی مەڕمەڕی کە بەرەو ناوەوە دەسووڕێتەوە)
+- and + pick another machine; another cue shows the one on screen	- و + ئامێرێکی تر هەڵدەبژێرن؛ کیوێکی تر ئەوەی سەر شاشە پیشان دەدات
+50 is this machine as built	50 ئەم ئامێرەیە وەک دروستکراوە
+Every control of this machine back to as built	هەموو کۆنترۆڵەکانی ئەم ئامێرە بۆ وەک دروستکراو
+Every number this machine sets, below its short set	هەموو ژمارەیەک کە ئەم ئامێرە دایدەنێت، لە ژێر کۆمەڵە کورتەکەیدا
+The machine on screen. - and + pick another	ئامێرەکەی سەر شاشە. - و + یەکێکی تر هەڵدەبژێرن
+all settings	هەموو ڕێکخستنەکان
+reset machine	ڕێکخستنەوەی ئامێر
+{1} is as built	{1} وەک دروستکراوە
+goes round	دەسووڕێتەوە بە دەوری
+the box	چوارچێوەکە
+the shape	شێوەکە
+Styles go round {1}	ستایلەکان دەسووڕێنەوە بە دەوری {1}
+auto ({1})	خۆکار ({1})
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	بە دەوری چوارچێوەی وێنەکە، یان بە دەوری ئەوەی تێیدایە، وەک پیتەکانی ناونیشانێک. خۆکار شێوەکە دەگرێتەبەر کاتێک وێنەکە بەشی ڕوونی هەیە
+How fast the band crosses: four seconds at the left, under half a second at the right.	پەڕەکە چەند خێرا تێدەپەڕێت: لە چەپ چوار چرکە، لە ڕاست کەمتر لە نیو چرکە.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	لێوارەکانی چەند نەرمن: لە چەپ شریتێکی ڕەق، لە ڕاست درەوشانەوەیەکی نەرم.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	پەڕەی ڕووناکی چەند پانە: لە چەپ درەوشانەوەیەکی باریک، لە ڕاست نیوەی وێنەکە.
+The light's colour: white at the left, all the colour on the chip at the right.	ڕەنگی ڕووناکی: لە چەپ سپی، لە ڕاست هەموو ڕەنگی خانەی ڕەنگ.
+The wait between one sweep and the next: none at the left, six seconds at the right.	چاوەڕوانی نێوان تێپەڕینێک و تێپەڕینی دواتر: لە چەپ هیچ، لە ڕاست شەش چرکە.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	بەرەو کام لا دەڕوات، بە سووڕانێکی تەواو: 0 لە چەپەوە بۆ ڕاست، 25 لە سەرەوە بۆ خوارەوە.
+light sweep	تێپەڕینی ڕووناکی
+once, from the take	یەک جار، لە کاتی پەخشەوە
+over and over	دووبارە و دووبارە
+repeat	دووبارەکردنەوە

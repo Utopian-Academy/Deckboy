@@ -6440,3 +6440,27 @@ Shift+I phone control on / off   I pair a phone	Shift+I puhelinohjaus päällä 
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Pyörre, Kerrostumat (sisäkkäiset kaistat, joiden läpi lennetään) tai Taitettu (taitteinen kuin paperi)
 0 swirl, 1 strata, 2 paint	0 pyörre, 1 kerrostumat, 2 maalaus
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	Pyörre, Kerrostumat (leikatut 3D-tasot, joiden läpi lennetään) tai Maalaus (marmoroitu väri kiertyy sisään)
+- and + pick another machine; another cue shows the one on screen	- ja + valitsevat toisen koneen; toinen cue näyttää ruudulla olevan
+50 is this machine as built	50 on tämä kone sellaisena kuin se rakennettiin
+Every control of this machine back to as built	Kaikki tämän koneen säätimet takaisin alkuperäisiksi
+Every number this machine sets, below its short set	Jokainen luku, jonka tämä kone asettaa, sen lyhyen sarjan alla
+The machine on screen. - and + pick another	Ruudulla oleva kone. - ja + valitsevat toisen
+all settings	kaikki asetukset
+reset machine	palauta kone
+{1} is as built	{1} on alkuperäinen
+goes round	kiertää
+the box	laatikon
+the shape	muodon
+Styles go round {1}	Tyylit kiertävät {1}
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	Kuvan laatikon ympäri tai sen sisällön ympäri, kuten otsikon kirjainten. Auto seuraa muotoa, kun kuvassa on läpinäkyviä osia
+auto ({1})	auto ({1})
+How fast the band crosses: four seconds at the left, under half a second at the right.	Kuinka nopeasti kaista ylittää kuvan: neljä sekuntia vasemmalla, alle puoli sekuntia oikealla.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	Kuinka pehmeät sen reunat ovat: terävä palkki vasemmalla, pehmeä hehku oikealla.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	Kuinka leveä valokaista on: ohut välähdys vasemmalla, puolet kuvasta oikealla.
+The light's colour: white at the left, all the colour on the chip at the right.	Valon väri: valkoinen vasemmalla, koko värilaatan väri oikealla.
+The wait between one sweep and the next: none at the left, six seconds at the right.	Tauko pyyhkäisystä seuraavaan: ei taukoa vasemmalla, kuusi sekuntia oikealla.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	Mihin suuntaan se kulkee, koko kierroksen ympäri: 0 vasemmalta oikealle, 25 ylhäältä alas.
+light sweep	valopyyhkäisy
+once, from the take	kerran, otosta alkaen
+over and over	yhä uudelleen
+repeat	toisto

@@ -583,6 +583,10 @@ struct VideoPipeline::Impl {
     }
   }
 
+  // The stream carries alpha, and a hardware frame came down without it.
+  bool sourceAlpha = false;
+  bool alphaLost = false;
+
   bool openInternal(bool tryHw) {
     closeAll();
 
@@ -642,6 +646,20 @@ struct VideoPipeline::Impl {
       havePending = true;
       return true;
     }
+
+    // A PICTURE WITH AN ALPHA CHANNEL (ProRes 4444, QuickTime Animation, a
+    // VP9 or PNG clip with alpha). On a Mac, VideoToolbox decodes ProRes 4444
+    // with its alpha (ffmpeg asks it for AYUV64 when the stream has alpha),
+    // so it stays on the hardware -- and if a frame ever comes down without
+    // its alpha, the first one fails the open and the clip reopens in software
+    // (alphaLost, the prime below). Elsewhere the hardware decoders have no
+    // alpha to give, so such a clip decodes in software from the start.
+    alphaLost = false;
+    const AVPixFmtDescriptor* sourceDesc = av_pix_fmt_desc_get(static_cast<AVPixelFormat>(stream->codecpar->format));
+    sourceAlpha = sourceDesc && (sourceDesc->flags & AV_PIX_FMT_FLAG_ALPHA);
+#if !defined(__APPLE__)
+    if (sourceAlpha) tryHw = false;
+#endif
 
 #if defined(__ANDROID__)
     // The phone's hardware decoder. One that will not take this stream fails
@@ -774,6 +792,9 @@ struct VideoPipeline::Impl {
         return false;
       }
       int produced = pumpOnce(pendingFrame);
+      if (alphaLost) {
+        return false;   // the hardware dropped the alpha: open() retries in software
+      }
       if (produced > 0) {
         havePending = true;
         return true;
@@ -1116,6 +1137,13 @@ struct VideoPipeline::Impl {
       av_frame_unref(swFrame);
       if (av_hwframe_transfer_data(swFrame, frame, 0) < 0) {
         return false;
+      }
+      if (sourceAlpha) {
+        const AVPixFmtDescriptor* got = av_pix_fmt_desc_get(static_cast<AVPixelFormat>(swFrame->format));
+        if (!got || !(got->flags & AV_PIX_FMT_FLAG_ALPHA)) {
+          alphaLost = true;   // see openInternal: a software decode keeps it
+          return false;
+        }
       }
       av_frame_copy_props(swFrame, frame);
       src = swFrame;

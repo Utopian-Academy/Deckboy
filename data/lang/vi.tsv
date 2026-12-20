@@ -6426,3 +6426,27 @@ Shift+I phone control on / off   I pair a phone	Shift+I bật / tắt điều kh
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Xoáy, Tầng (bay xuyên qua các dải lồng nhau) hoặc Gấp nếp (nhăn như giấy)
 0 swirl, 1 strata, 2 paint	0 xoáy, 1 tầng, 2 sơn
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	Xoáy, Tầng (các layer khoét lỗ trong 3D, bay xuyên qua) hoặc Sơn (màu vân cẩm thạch xoắn vào)
+- and + pick another machine; another cue shows the one on screen	- và + chọn máy khác; cue khác hiện máy trên màn hình
+50 is this machine as built	50 là máy này như lúc chế tạo
+Every control of this machine back to as built	Mọi điều khiển của máy này trở về như lúc chế tạo
+Every number this machine sets, below its short set	Mọi con số máy này đặt, dưới bộ ngắn của nó
+The machine on screen. - and + pick another	Máy trên màn hình. - và + chọn máy khác
+all settings	mọi thiết lập
+reset machine	đặt lại máy
+{1} is as built	{1} như lúc chế tạo
+goes round	bao quanh
+the box	khung
+the shape	hình dạng
+Styles go round {1}	Hiệu ứng bao quanh {1}
+auto ({1})	tự động ({1})
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	Quanh khung của hình, hoặc quanh những gì bên trong, như các chữ của một tiêu đề. Tự động sẽ theo hình dạng khi hình có phần trong suốt
+How fast the band crosses: four seconds at the left, under half a second at the right.	Dải sáng lướt qua nhanh đến đâu: bốn giây ở bên trái, dưới nửa giây ở bên phải.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	Mép của nó mềm đến đâu: một thanh cứng ở bên trái, ánh sáng dịu ở bên phải.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	Dải sáng rộng đến đâu: một tia mảnh ở bên trái, nửa khung hình ở bên phải.
+The light's colour: white at the left, all the colour on the chip at the right.	Màu của ánh sáng: trắng ở bên trái, toàn bộ màu của ô màu ở bên phải.
+The wait between one sweep and the next: none at the left, six seconds at the right.	Thời gian chờ giữa hai lần quét: không có ở bên trái, sáu giây ở bên phải.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	Hướng nó di chuyển, trọn một vòng: 0 từ trái sang phải, 25 từ trên xuống dưới.
+light sweep	quét sáng
+once, from the take	một lần, từ lúc phát
+over and over	lặp mãi
+repeat	lặp lại

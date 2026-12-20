@@ -58,6 +58,14 @@ CASES = [
     ("illusion:grid,speed=0.5,count=0.2,edge=0.8", 2),
     ("illusion:dancer", 1),
     ("illusion:dancer,edge=1,size=1,flip,speed=0.6", 2.2),
+    # The Sutekh Time Tunneller: scan lines and a figure, a beam, the logic
+    # unit, sprites, the composite stage and snow, and everything at once.
+    ("sutekh:machine=0", 3),
+    ("sutekh:machine=5", 3),
+    ("sutekh:machine=12,detail=2", 3),
+    ("sutekh:machine=25", 3),
+    ("sutekh:machine=27,detail=0", 3),
+    ("sutekh:machine=28,feedback=1,colour=0.3", 3),
 ]
 MEAN_MAX = 1.0      # the CPU reads its rim and glow from tables
 FAR_MAX = 0.01      # % of pixels more than 8 levels apart (panel edges)
@@ -96,9 +104,11 @@ def compare(a, b):
     return total / (n * 3), far * 100.0 / n
 
 
-def offline(exe, work):
+def offline(exe, work, only=None):
     failures = 0
     for pattern, t in CASES:
+        if only and not pattern.startswith(only):
+            continue
         tag = re.sub(r"[^a-z0-9]+", "_", pattern)
         cpu, gpu = work / (tag + "-cpu.ppm"), work / (tag + "-gpu.ppm")
         env = dict(os.environ, SDL_AUDIODRIVER="dummy")
@@ -172,13 +182,14 @@ def main():
     ap.add_argument("--exe", default=str(ROOT / "build/windows/Release/Deckboy.exe"))
     ap.add_argument("--work", default=str(ROOT / "build/gpu-sources"))
     ap.add_argument("--skip-app", action="store_true", help="the offline comparison only")
+    ap.add_argument("--only", help="only the offline cases whose pattern starts with this (e.g. sutekh)")
     args = ap.parse_args()
     work = Path(args.work).resolve()
     work.mkdir(parents=True, exist_ok=True)
     exe = str(Path(args.exe).resolve())
 
     print("offline: --gpu-source-dump against --pattern-dump (960x540)")
-    failures = offline(exe, work)
+    failures = offline(exe, work, args.only)
     if args.skip_app:
         print("gpu sources: %s" % ("FAIL (%d)" % failures if failures else "ok"))
         return 1 if failures else 0

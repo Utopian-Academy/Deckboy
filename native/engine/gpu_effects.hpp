@@ -124,7 +124,7 @@ SDL_Texture* runGpuTransition(GpuEffects* g, int slot, const TransitionSource& s
 // The CPU builder stays the reference: --gpu-source-dump against
 // --pattern-dump (tools/check_gpu_sources.py).
 struct SourcePlan {
-  enum Kind : int { None = 0, Lumia = 1, Isf = 2, Illusion = 3 };
+  enum Kind : int { None = 0, Lumia = 1, Isf = 2, Illusion = 3, Sutekh = 4 };
   int kind = None;
   int width = 0, height = 0;     // the picture to make
   int srcW = 0, srcH = 0;        // the traced source
@@ -153,6 +153,14 @@ struct SourcePlan {
   std::vector<float> isfValues;
   double isfTime = 0.0, isfDelta = 0.0;
   std::int64_t isfFrame = 0;
+  // THE SUTEKH TIME TUNNELLER (kind Sutekh): tab holds the frame's numbers
+  // (sutekh::packForCard), srcW x srcH/4 is its internal raster (the buffers
+  // are four rasters each), i the stages it runs (i[0]: 1 scan lines, 2 glow,
+  // 4 composite), the echoes' gap, the scan lines' rows and the glow's
+  // radius; seed the snow's; beam the beam's light, a float a raster pixel
+  // (empty without a beam), drawn on the CPU and sent with the moment.
+  std::uint32_t seed = 0;
+  std::vector<float> beam;
 };
 
 // Whether this device can run a shader (ISF) and, when it cannot, why.
@@ -175,5 +183,9 @@ void warmGpuEffectsShaders();
 // False while this renderer's background compilation is unfinished. The
 // live desk can keep its CPU path and retry without waiting on the compiler.
 bool gpuEffectsShadersReady(SDL_Renderer* renderer);
+// False while the Time Tunneller cannot run on the card: its kernels failed to
+// build, or (Direct3D 11) they are still compiling -- the first call starts
+// that, in the background. The live path then draws it on the CPU.
+bool gpuSutekhReady();
 
 }  // namespace deckboy::gpu

@@ -67,6 +67,33 @@ struct LayerStyle {
   std::uint32_t gradientFrom = 0x000000;
   std::uint32_t gradientTo = 0xFFFFFF;
 
+  // FOLLOW THE SHAPE (2026-12-20): whether the border, the glow, the shadows
+  // and the bevel go round the picture's box or round what is actually in it
+  // -- the letters of a title, the edge of a keyed clip or a PNG. 0 picks by
+  // the picture: the shape where it has see-through parts, the box where it
+  // has none (an opaque picture's shape IS its box). 1 the box, 2 the shape.
+  int shape = 0;
+  // Not saved: set where the style is read for drawing (layerStyleNow), from
+  // whether the cue's picture can have see-through parts.
+  bool pictureHasAlpha = false;
+  bool followsShape() const {
+    // DECKBOY_OLD_ALPHA_LOOK=1: round the box, as before 2026-12-20 (and see
+    // effects::detail::oldAlphaLook).
+    static const bool old = [] {
+#if defined(_MSC_VER)
+      char* buf = nullptr;
+      std::size_t len = 0;
+      const bool on = _dupenv_s(&buf, &len, "DECKBOY_OLD_ALPHA_LOOK") == 0 && buf && *buf && *buf != '0';
+      std::free(buf);
+      return on;
+#else
+      const char* v = std::getenv("DECKBOY_OLD_ALPHA_LOOK");
+      return v && *v && *v != '0';
+#endif
+    }();
+    return !old && (shape == 2 || (shape == 0 && pictureHasAlpha));
+  }
+
   bool any() const {
     return border || shadow || glow || rounded || innerShadow || innerGlow || bevel || overlay || gradient;
   }
@@ -156,6 +183,13 @@ inline const char* styleColourToken(StyleColour c) {
   }
 }
 
+// The three ways the outside styles can go round a picture, as the inspector
+// and the remote name them.
+inline const char* styleShapeToken(int shape) { return shape == 1 ? "box" : shape == 2 ? "shape" : "auto"; }
+inline const char* styleShapeLabel(int shape) {
+  return shape == 1 ? "the box" : shape == 2 ? "the shape" : "auto";
+}
+
 // The show file: "key=value;..." with only what differs from a fresh style,
 // so a cue with none writes nothing and a style added later reads as off.
 inline std::string serialize(const LayerStyle& s) {
@@ -186,6 +220,7 @@ inline std::string serialize(const LayerStyle& s) {
   flag("overlay", s.overlay, d.overlay); num("oo", s.overlayOpacity, d.overlayOpacity); rgb("oc", s.overlayColour, d.overlayColour);
   flag("gradient", s.gradient, d.gradient); num("ga", s.gradientAngle, d.gradientAngle);
   num("gro", s.gradientOpacity, d.gradientOpacity); rgb("gf", s.gradientFrom, d.gradientFrom); rgb("gt", s.gradientTo, d.gradientTo);
+  if (s.shape != d.shape) put("shape", s.shape == 1 ? "box" : "shape");
   return out.str();
 }
 
@@ -238,6 +273,7 @@ inline LayerStyle parse(const std::string& text) {
     else if (key == "gro") s.gradientOpacity = frac(v, 1.0);
     else if (key == "gf") s.gradientFrom = c;
     else if (key == "gt") s.gradientTo = c;
+    else if (key == "shape") s.shape = value == "box" ? 1 : value == "shape" ? 2 : 0;
   }
   return s;
 }

@@ -6437,3 +6437,27 @@ Shift+I phone control on / off   I pair a phone	Shift+I smachd fòn air / dheth 
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Cuairteag, Sreathan (bannan am broinn a chèile, ag itealaich tromhpa) no Paisgte (le filltean mar phàipear)
 0 swirl, 1 strata, 2 paint	0 cuairteag, 1 sreathan, 2 peant
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	Cuairteag, Sreathan (breathan le tuill ann an 3D, ag itealaich tromhpa) no Peant (dath mar mhàrmor a' toinneamh a-steach)
+- and + pick another machine; another cue shows the one on screen	Taghaidh - agus + inneal eile; seallaidh cue eile am fear air an sgrìn
+50 is this machine as built	Is e 50 an t-inneal seo mar a chaidh a thogail
+Every control of this machine back to as built	Gach smachd air an inneal seo air ais mar a chaidh a thogail
+Every number this machine sets, below its short set	Gach àireamh a shuidhicheas an t-inneal seo, fon t-seata ghoirid aige
+The machine on screen. - and + pick another	An t-inneal air an sgrìn. Taghaidh - agus + fear eile
+all settings	a h-uile roghainn
+reset machine	ath-shuidhich an t-inneal
+{1} is as built	Tha {1} mar a chaidh a thogail
+goes round	a' dol timcheall
+the box	am bogsa
+the shape	an cumadh
+Styles go round {1}	Thèid na stoidhlean timcheall {1}
+auto ({1})	fèin-obrachail ({1})
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	Timcheall bogsa an deilbh, no timcheall na tha na bhroinn, mar litrichean tiotail. Leanaidh fèin-obrachail an cumadh nuair a tha pàirtean trìd-shoilleir san dealbh
+How fast the band crosses: four seconds at the left, under half a second at the right.	Dè cho luath ’s a thèid an stiall tarsainn: ceithir diogan air a’ chlì, nas lugha na leth-dhiog air an taobh deas.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	Dè cho bog ’s a tha na h-oirean: bàr cruaidh air a’ chlì, deàrrsadh socair air an taobh deas.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	Dè cho farsaing ’s a tha stiall an t-solais: boillsgeadh tana air a’ chlì, leth an deilbh air an taobh deas.
+The light's colour: white at the left, all the colour on the chip at the right.	Dath an t-solais: geal air a’ chlì, dath slàn a’ phìos-dhatha air an taobh deas.
+The wait between one sweep and the next: none at the left, six seconds at the right.	An fheitheamh eadar aon sguabadh is an ath fhear: chan eil gin air a’ chlì, sia diogan air an taobh deas.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	Dè an taobh a thèid e, timcheall cuairt shlàn: 0 clì gu deas, 25 bhon mhullach sìos.
+light sweep	sguabadh solais
+once, from the take	aon turas, on a’ chraoladh
+over and over	a-rithist ’s a-rithist
+repeat	ath-dhèan

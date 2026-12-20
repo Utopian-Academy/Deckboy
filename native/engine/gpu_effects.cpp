@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <memory>
 #include <atomic>
+#include <thread>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -55,16 +56,29 @@ enum Entry { E_POINT = 0, E_DOWN, E_BOX, E_STREAK, E_TILE, E_NV12, E_TRANS, E_ST
              // Mega Ripple's three, with a THIRD texture (its water grid). Built
              // apart from the rest: their failure leaves Mega Ripple on the CPU and
              // nothing else (kCoreEntries is where the shared build loops stop).
-             E_MRIP_INIT, E_MRIP_STEP, E_MRIP_SHOW, E_COUNT };
+             E_MRIP_INIT, E_MRIP_STEP, E_MRIP_SHOW,
+             // The Sutekh Time Tunneller's (sutekhPasses), apart too: their
+             // failure leaves the Tunneller on the CPU and nothing else. Direct3D
+             // 11 compiles them (the biggest kernels here) only when a Tunneller
+             // first asks for the card, and builds them when one first runs.
+             E_SUTEKH_CLEAR, E_SUTEKH_LINES, E_SUTEKH_MAIN, E_SUTEKH_BRIGHT, E_SUTEKH_BLUR, E_SUTEKH_GLOW,
+             E_SUTEKH_COMPOSITE, E_SUTEKH_DRAW, E_COUNT };
 constexpr int kCoreEntries = E_MRIP_INIT;
+constexpr int kSutekhFirst = E_SUTEKH_CLEAR;
 // False once a device could not build the three: Mega Ripple then has no GPU version.
 std::atomic<bool> gMripGpuOk {true};
+// False once a device could not build the Tunneller's eight: it stays on the CPU.
+std::atomic<bool> gSutekhGpuOk {true};
+// Direct3D 11: true once the Tunneller's eight have been compiled (gpuSutekhReady starts it).
+std::atomic<bool> gSutekhCodeDone {false};
 const char* const kEntryNames[E_COUNT] = {"pointMain", "downMain", "boxMain", "streakMain", "tileMain", "nv12Main",
                                           "transMain", "stereoMain", "tapeMain", "meltInitMain", "meltStepMain",
                                           "meltShowMain", "sourceMain", "lumiaClearMain", "lumiaWaterMain",
                                           "lumiaPrismMain", "lumiaResolveMain", "lumiaBlurMain",
-                                          "lumiaTrailMain", "bendMain", "illusionMain",
-                                          "mripInitMain", "mripStepMain", "mripShowMain"};
+                                          "lumiaTrailMain", "bendMain", "illusionMain", "mripInitMain", "mripStepMain",
+                                          "mripShowMain", "sutekhClearMain", "sutekhLinesMain", "sutekhMainMain",
+                                          "sutekhBrightMain", "sutekhBlurMain", "sutekhGlowMain",
+                                          "sutekhCompositeMain", "sutekhDrawMain"};
 // Threads per group: 8 x 8 for every kernel but the stereogram's, which is
 // one row of 64 (stereoMain in gpu_effects.hlsl).
 constexpr int kStereoThreads = 64;
@@ -893,9 +907,23 @@ bool gpuEffectsSupportStack(const std::vector<fx::CueEffect>& stack) {
 
 // ---------------------------------------------------------------------------
 // The backends share this: a slot's buffers and the display texture.
+// A Sutekh Time Tunneller's place in its own buffers, kept per slot: which
+// feedback picture the next frame reads, the frame store's next slot and how
+// many it holds, and where the finished raster is (for a draw with no new
+// moment: a second output, a pause).
+struct SutekhRun {
+  int read = 0;
+  int head = 0, filled = 0;
+  int finalBuf = 0, finalAt = 0;
+};
+
 struct SlotBase {
   int w = 0, h = 0;
   SDL_Texture* display = nullptr;
+  // The kind of source the slot's buffers were last traced for: another
+  // kind's leftovers are never read as this one's.
+  int sourceKind = 0;
+  SutekhRun sutekh;
   // Melt's kept picture: which of K0/K1 holds it, whether it holds anything,
   // what it was made for, and the frame it was last stepped on.
   int keptCur = K0;
@@ -918,11 +946,24 @@ std::mutex gCodeLock;
 std::map<std::string, std::vector<char>> gCode;   // empty = did not compile
 std::atomic<bool> gCodeWarmComplete {false};
 
+std::vector<char> d3d11CompileEntry(const char* entry);
+
 const std::vector<char>& d3d11Bytecode(const char* entry) {
+  {
+    std::lock_guard<std::mutex> hold(gCodeLock);
+    auto found = gCode.find(entry);
+    if (found != gCode.end()) return found->second;
+  }
+  // Compiled with the lock let go, so a long compile in the background (the
+  // Tunneller's) never holds up a lookup of one that is done. Two at once
+  // keep the first; an entry is never removed, so the reference stays good.
+  std::vector<char> made = d3d11CompileEntry(entry);
   std::lock_guard<std::mutex> hold(gCodeLock);
-  auto found = gCode.find(entry);
-  if (found != gCode.end()) return found->second;
-  std::vector<char>& out = gCode[entry];
+  return gCode.emplace(entry, std::move(made)).first->second;
+}
+
+std::vector<char> d3d11CompileEntry(const char* entry) {
+  std::vector<char> out;
   static HMODULE compiler = LoadLibraryW(L"d3dcompiler_47.dll");
   if (!compiler) return out;
   auto compile = reinterpret_cast<D3DCompileFn>(GetProcAddress(compiler, "D3DCompile"));
@@ -930,8 +971,13 @@ const std::vector<char>& d3d11Bytecode(const char* entry) {
   ID3DBlob* code = nullptr;
   ID3DBlob* errors = nullptr;
   constexpr UINT kOptimise = 1u << 15;   // D3DCOMPILE_OPTIMIZATION_LEVEL3
-  const HRESULT hr = compile(kEffectsHlsl, sizeof(kEffectsHlsl) - 1, "gpu_effects", nullptr, nullptr, entry,
-                             "cs_5_0", kOptimise, 0, &code, &errors);
+  // Every entry but the Tunneller's without the Tunneller's code (see the
+  // note at DECKBOY_CORE_ONLY in gpu_effects.hlsl). D3D_SHADER_MACRO's layout.
+  struct Macro { const char* name; const char* definition; };
+  static const Macro kCoreOnly[] = {{"DECKBOY_CORE_ONLY", "1"}, {nullptr, nullptr}};
+  const bool tunneller = std::strncmp(entry, "sutekh", 6) == 0;
+  const HRESULT hr = compile(kEffectsHlsl, sizeof(kEffectsHlsl) - 1, "gpu_effects", tunneller ? nullptr : kCoreOnly,
+                             nullptr, entry, "cs_5_0", kOptimise, 0, &code, &errors);
   if (FAILED(hr) || !code) {
     if (errors) {
       std::cerr << "gpu-effects: shader " << entry << " did not compile: "
@@ -1107,6 +1153,9 @@ struct GpuEffects {
     SDL_GPUBuffer* lumiaBuf[5] = {};
     int lumiaW = 0, lumiaH = 0;
     std::uint64_t lumiaMoment = 0;
+    // A Tunneller's beam on its way up.
+    SDL_GPUTransferBuffer* sutekhUp = nullptr;
+    Uint32 sutekhUpBytes = 0;
     // Its desk copy (see the Direct3D 11 slot), read back behind fences.
     SDL_GPUTexture* deskTex = nullptr;
     int deskW = 0, deskH = 0;
@@ -1182,7 +1231,7 @@ bool d3d11Create(GpuEffects* g) {
       return false;
     }
   }
-  for (int e = kCoreEntries; e < E_COUNT; ++e) {
+  for (int e = kCoreEntries; e < kSutekhFirst; ++e) {
     const auto& code = d3d11Bytecode(kEntryNames[e]);
     if (code.empty() || FAILED(g->device->CreateComputeShader(code.data(), code.size(), nullptr, &g->shaders[e]))) {
       std::cerr << "gpu-effects: " << kEntryNames[e] << " did not build -- Mega Ripple stays on the CPU" << std::endl;
@@ -1190,6 +1239,7 @@ bool d3d11Create(GpuEffects* g) {
       break;
     }
   }
+  // The Tunneller's are built when one first runs (d3d11SutekhBuilt).
   D3D11_BUFFER_DESC cb {};
   cb.ByteWidth = sizeof(Params);
   cb.Usage = D3D11_USAGE_DYNAMIC;
@@ -1494,8 +1544,10 @@ bool sdlCreate(GpuEffects* g) {
   }
   const SDL_GPUShaderFormat formats = SDL_GetGPUShaderFormats(g->gpu);
   for (int e = 0; e < E_COUNT; ++e) {
-    const bool mrip = e >= kCoreEntries;   // built here too, but a failure only parks Mega Ripple
-    if (mrip && !gMripGpuOk.load()) break;
+    // Built here too, but a failure only parks Mega Ripple, or the Tunneller.
+    const bool mrip = e >= kCoreEntries && e < kSutekhFirst;
+    const bool sutekh = e >= kSutekhFirst;
+    if ((mrip && !gMripGpuOk.load()) || (sutekh && !gSutekhGpuOk.load())) continue;
     SDL_GPUComputePipelineCreateInfo info {};
     info.entrypoint = kEntryNames[e];
     // Each kernel's code by name (tools/build_effects_shaders.py). One the
@@ -1514,7 +1566,11 @@ bool sdlCreate(GpuEffects* g) {
                 << " (run tools/build_effects_shaders.py) -- CPU effects" << std::endl;
       if (mrip) {
         gMripGpuOk = false;
-        break;
+        continue;
+      }
+      if (sutekh) {
+        gSutekhGpuOk = false;
+        continue;
       }
       return false;
     } else if ((formats & SDL_GPU_SHADERFORMAT_SPIRV) != 0 && !kEffectsPointSpirvMissing) {
@@ -1539,7 +1595,8 @@ bool sdlCreate(GpuEffects* g) {
     // Samsung's driver read through one and crashed Pocket (2026-11-27, Mega
     // Ripple as a fresh process's first effect; a reused command buffer held
     // a Lumia source's old handles otherwise). Direct3D 12 tolerated it.
-    const bool sourceKernel = (e >= E_SOURCE && e <= E_LUMIA_TRAIL) || e == E_ILLUSION;
+    const bool sourceKernel = (e >= E_SOURCE && e <= E_LUMIA_TRAIL) || e == E_ILLUSION ||
+                              (e >= E_SUTEKH_CLEAR && e <= E_SUTEKH_DRAW);
     info.num_readwrite_storage_buffers = sourceKernel ? 5 : 0;
     info.num_uniform_buffers = 1;
     info.threadcount_x = e == E_STEREO ? kStereoThreads : 8;
@@ -1551,7 +1608,12 @@ bool sdlCreate(GpuEffects* g) {
       if (mrip) {
         std::cerr << "gpu-effects: Mega Ripple stays on the CPU" << std::endl;
         gMripGpuOk = false;
-        break;
+        continue;
+      }
+      if (sutekh) {
+        std::cerr << "gpu-effects: the Time Tunneller stays on the CPU" << std::endl;
+        gSutekhGpuOk = false;
+        continue;
       }
       return false;
     }
@@ -1597,6 +1659,11 @@ void sdlReleaseSlot(GpuEffects* g, GpuEffects::SdlSlot& s) {
   }
   s.lumiaW = s.lumiaH = 0;
   s.lumiaMoment = 0;
+  s.sourceKind = 0;
+  s.sutekh = SutekhRun {};
+  if (s.sutekhUp) SDL_ReleaseGPUTransferBuffer(g->gpu, s.sutekhUp);
+  s.sutekhUp = nullptr;
+  s.sutekhUpBytes = 0;
   if (s.deskTex) SDL_ReleaseGPUTexture(g->gpu, s.deskTex);
   s.deskTex = nullptr;
   s.deskW = s.deskH = 0;
@@ -1878,6 +1945,15 @@ std::string gpuEffectsBackend(const GpuEffects* g) { return g ? g->backend : std
 SDL_Texture* runGpuEffects(GpuEffects* g, int slot, const std::uint8_t* rgba, int w, int h,
                            const std::vector<fx::CueEffect>& stack, const fx::CueEffectContext& ctx) {
   if (!g || !rgba || w < 2 || h < 2) return nullptr;
+  // A SEE-THROUGH PICTURE'S BLUR OR GLOW runs on the CPU (applyCueEffectStack
+  // carries its alpha; the card's kernels work on the colour alone), so every
+  // card and every system draws it the same. An opaque one stays here.
+  for (const fx::CueEffect& e : stack) {
+    if ((e.kind == fx::CueEffectKind::Blur || e.kind == fx::CueEffectKind::Glow) && !e.bypassed && e.amount > 0.0005f) {
+      if (fx::detail::hasSeeThrough(rgba, static_cast<std::size_t>(w) * static_cast<std::size_t>(h))) return nullptr;
+      break;
+    }
+  }
   bool ok = false;
   const std::vector<Pass> plan = makePlan(stack, w, h, ctx, ok);
   if (!ok) return nullptr;
@@ -2480,6 +2556,107 @@ std::vector<LumiaPass> lumiaPasses(const SourcePlan& plan, bool trace, bool clea
   return out;
 }
 
+// THE SUTEKH TIME TUNNELLER's passes (gpu_effects.hlsl sutekh*Main): a new
+// moment runs the frame (scan lines, the main pass, glow, composite) into the
+// slot's buffers and moves the slot's frame store and feedback on; every call
+// ends with the draw at the output's size. The layout of the buffers is in
+// gpu_effects.hlsl. clear: the buffers are new, or the picture starts afresh.
+Params sutekhBase(const SourcePlan& plan) {
+  Params p;
+  p.kind = static_cast<std::uint32_t>(plan.kind);
+  p.width = static_cast<std::uint32_t>(plan.width);
+  p.height = static_cast<std::uint32_t>(plan.height);
+  p.srcW = static_cast<std::uint32_t>(plan.srcW);
+  p.srcH = static_cast<std::uint32_t>(plan.srcH / 4);
+  p.frame = plan.seed;
+  std::copy(std::begin(plan.tab), std::end(plan.tab), std::begin(p.tab));
+  return p;
+}
+
+std::vector<LumiaPass> sutekhPasses(SutekhRun& run, const SourcePlan& plan, bool trace, bool clear) {
+  std::vector<LumiaPass> out;
+  const int IW = plan.srcW, IH = plan.srcH / 4, n = IW * IH;
+  const int gx = (IW + 7) / 8, gy = (IH + 7) / 8;
+  auto pass = [&](Entry entry, int a, int b, int c, int d) {
+    Params p = sutekhBase(plan);
+    p.i0 = a;
+    p.i1 = b;
+    p.i2 = c;
+    p.i3 = d;
+    // The runner's own numbers (sutekh::kCardRunner): which frames the
+    // echoes read, the store's slot written, the raster, the beam.
+    // Each echo between the two stored frames either side of its delay, the
+    // unrounded gap packed at sutekh::kCardGap (144) -- sutekh::echoSlots, the
+    // CPU's, step for step.
+    const float gapF = std::clamp(plan.tab[144] > 0.0f ? plan.tab[144] : static_cast<float>(std::max(1, plan.i[1])),
+                                  1.0f, 5.0f);
+    for (int k = 0; k < 3; ++k) {
+      const float delay = gapF * static_cast<float>(k + 1);
+      const int back = static_cast<int>(std::floor(delay));
+      if (back > run.filled || back >= 16) {
+        p.tab[183 + k] = p.tab[190 + k] = -1.0f;
+        p.tab[193 + k] = 0.0f;
+        continue;
+      }
+      const int next = std::min({back + 1, run.filled, 15});
+      p.tab[183 + k] = static_cast<float>(((run.head - back) % 16 + 16) % 16);
+      p.tab[190 + k] = static_cast<float>(((run.head - next) % 16 + 16) % 16);
+      p.tab[193 + k] = next > back ? delay - static_cast<float>(back) : 0.0f;
+    }
+    p.tab[186] = static_cast<float>(run.head);
+    p.tab[187] = static_cast<float>(IW);
+    p.tab[188] = static_cast<float>(IH);
+    p.tab[189] = plan.beam.empty() ? 0.0f : 1.0f;
+    out.push_back({entry, p, gx, gy});
+  };
+  if (trace) {
+    if (clear || plan.reset) {
+      pass(E_SUTEKH_CLEAR, 0, 0, 0, 0);
+      run.filled = 0;
+    }
+    if ((plan.i[0] & 1) != 0) {
+      // Four signals an element, 512 threads across.
+      const int elems = (plan.i[2] * IW + 3) / 4;
+      pass(E_SUTEKH_LINES, 512, 0, 0, 0);
+      out.back().groupsX = 64;
+      out.back().groupsY = std::max(1, (elems + 511) / 512 / 8 + 1);
+    }
+    const int readAt = run.read * n, writeAt = (1 - run.read) * n;
+    pass(E_SUTEKH_MAIN, readAt, writeAt, run.head, 0);
+    run.finalBuf = 0;
+    run.finalAt = writeAt;
+    if ((plan.i[0] & 2) != 0) {
+      const int rad = std::max(1, plan.i[3]);
+      pass(E_SUTEKH_BRIGHT, writeAt, 0, 0, 0);
+      pass(E_SUTEKH_BLUR, 0, rad, 0, n);
+      pass(E_SUTEKH_BLUR, 1, rad, n, 0);
+      pass(E_SUTEKH_BLUR, 0, rad * 2, 0, n);
+      pass(E_SUTEKH_BLUR, 1, rad * 2, n, 0);
+      pass(E_SUTEKH_GLOW, writeAt, 0, 0, 0);
+      run.finalBuf = 1;
+      run.finalAt = 2 * n;
+    }
+    if ((plan.i[0] & 4) != 0) {
+      pass(E_SUTEKH_COMPOSITE, run.finalBuf, run.finalAt, 0, 0);
+      run.finalBuf = 1;
+      run.finalAt = 3 * n;
+    }
+    run.read = 1 - run.read;
+    run.head = (run.head + 1) % 16;
+    run.filled = std::min(15, run.filled + 1);
+  }
+  pass(E_SUTEKH_DRAW, run.finalBuf, run.finalAt, 0, 0);
+  out.back().groupsX = (plan.width + 7) / 8;
+  out.back().groupsY = (plan.height + 7) / 8;
+  return out;
+}
+
+// Whichever source's passes this plan takes.
+std::vector<LumiaPass> sourcePasses(SlotBase& slot, const SourcePlan& plan, bool trace, bool clear) {
+  if (plan.kind == SourcePlan::Sutekh) return sutekhPasses(slot.sutekh, plan, trace, clear);
+  return lumiaPasses(plan, trace, clear);
+}
+
 #ifdef _WIN32
 void releaseLumia(D3DSlot& slot) {
   for (int b = 0; b < LB_COUNT; ++b) {
@@ -2517,6 +2694,24 @@ bool makeLumia(ID3D11Device* device, D3DSlot& slot, int w, int h) {
   return true;
 }
 
+// The Tunneller's eight, built the first time one runs on this device (the
+// background compile has them by then on the live path; a dump compiles here).
+bool d3d11SutekhBuilt(GpuEffects* g) {
+  if (g->shaders[E_COUNT - 1]) return true;
+  if (!gSutekhGpuOk.load()) return false;
+  for (int e = kSutekhFirst; e < E_COUNT; ++e) {
+    const auto& code = d3d11Bytecode(kEntryNames[e]);
+    if (code.empty() || FAILED(g->device->CreateComputeShader(code.data(), code.size(), nullptr, &g->shaders[e]))) {
+      std::cerr << "gpu-effects: " << kEntryNames[e] << " did not build -- the Time Tunneller stays on the CPU"
+                << std::endl;
+      gSutekhGpuOk = false;
+      for (int k = kSutekhFirst; k < E_COUNT; ++k) releaseCom(g->shaders[k]);
+      return false;
+    }
+  }
+  return true;
+}
+
 SDL_Texture* d3d11Source(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   const int w = plan.width;
   const int h = plan.height;
@@ -2527,16 +2722,31 @@ SDL_Texture* d3d11Source(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   slot.displayTex = static_cast<ID3D11Texture2D*>(
     SDL_GetPointerProperty(SDL_GetTextureProperties(display), SDL_PROP_TEXTURE_D3D11_TEXTURE_POINTER, nullptr));
   if (!slot.displayTex) return nullptr;
-  const bool fresh = slot.lumiaW != plan.srcW || slot.lumiaH != plan.srcH;
+  const bool fresh = slot.lumiaW != plan.srcW || slot.lumiaH != plan.srcH || slot.sourceKind != plan.kind;
+  if (plan.kind == SourcePlan::Sutekh && !d3d11SutekhBuilt(g)) return nullptr;
   if (fresh && !makeLumia(g->device, slot, plan.srcW, plan.srcH)) return nullptr;
+  slot.sourceKind = plan.kind;
   const bool trace = fresh || plan.moment != slot.lumiaMoment;
   SDL_FlushRenderer(g->renderer);   // SDL's queued draws first, in order
+  // A Tunneller's beam, drawn on the CPU: into lumiaA after the two feedback
+  // pictures, four floats an element (gpu_effects.hlsl).
+  if (trace && plan.kind == SourcePlan::Sutekh && !plan.beam.empty()) {
+    const UINT n = static_cast<UINT>(plan.srcW) * static_cast<UINT>(plan.srcH / 4);
+    D3D11_BOX box {};
+    box.left = 2u * n * 16u;
+    box.right = box.left + static_cast<UINT>((plan.beam.size() + 3) / 4 * 16);
+    box.bottom = 1;
+    box.back = 1;
+    std::vector<float> padded((plan.beam.size() + 3) / 4 * 4, 0.0f);
+    std::copy(plan.beam.begin(), plan.beam.end(), padded.begin());
+    g->context->UpdateSubresource(slot.lumiaBuf[LB_A], 0, &box, padded.data(), 0, 0);
+  }
 
   ID3D11UnorderedAccessView* uavs[1 + LB_COUNT] = {slot.buf[ALT].uav};
   for (int b = 0; b < LB_COUNT; ++b) uavs[1 + b] = slot.lumiaUav[b];
   g->context->CSSetUnorderedAccessViews(0, 1 + LB_COUNT, uavs, nullptr);
   g->context->CSSetConstantBuffers(0, 1, &g->constants);
-  std::vector<LumiaPass> passes = lumiaPasses(plan, trace, fresh);
+  std::vector<LumiaPass> passes = sourcePasses(slot, plan, trace, fresh);
   // The desk's copy: the draw again, small, into its own texture.
   const bool desk = plan.deskW >= 2 && plan.deskH >= 2 && makeBuf(g->device, slot.desk, plan.deskW, plan.deskH);
   if (desk) {
@@ -2737,7 +2947,7 @@ SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
     slot.auxW = slot.auxH = slot.auxTex ? 2 : 0;
     if (!slot.auxTex) return nullptr;
   }
-  const bool fresh = slot.lumiaW != plan.srcW || slot.lumiaH != plan.srcH;
+  const bool fresh = slot.lumiaW != plan.srcW || slot.lumiaH != plan.srcH || slot.sourceKind != plan.kind;
   if (fresh) {
     releaseSdlLumia(g, slot);
     const Uint32 n = static_cast<Uint32>(plan.srcW) * static_cast<Uint32>(plan.srcH);
@@ -2754,10 +2964,42 @@ SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
     slot.lumiaW = plan.srcW;
     slot.lumiaH = plan.srcH;
   }
+  slot.sourceKind = plan.kind;
   const bool trace = fresh || plan.moment != slot.lumiaMoment;
 
   SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(g->gpu);
   if (!cmd) return nullptr;
+  // A Tunneller's beam, drawn on the CPU: into lumiaA after the two feedback
+  // pictures, four floats an element (gpu_effects.hlsl).
+  if (trace && plan.kind == SourcePlan::Sutekh && !plan.beam.empty()) {
+    const Uint32 bytes = static_cast<Uint32>((plan.beam.size() + 3) / 4 * 16);
+    if (!slot.sutekhUp || slot.sutekhUpBytes < bytes) {
+      if (slot.sutekhUp) SDL_ReleaseGPUTransferBuffer(g->gpu, slot.sutekhUp);
+      SDL_GPUTransferBufferCreateInfo info {};
+      info.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+      info.size = bytes;
+      slot.sutekhUp = SDL_CreateGPUTransferBuffer(g->gpu, &info);
+      slot.sutekhUpBytes = slot.sutekhUp ? bytes : 0;
+    }
+    void* mapped = slot.sutekhUp ? SDL_MapGPUTransferBuffer(g->gpu, slot.sutekhUp, true) : nullptr;
+    if (!mapped) {
+      SDL_CancelGPUCommandBuffer(cmd);
+      return nullptr;
+    }
+    std::memset(mapped, 0, bytes);
+    std::memcpy(mapped, plan.beam.data(), plan.beam.size() * sizeof(float));
+    SDL_UnmapGPUTransferBuffer(g->gpu, slot.sutekhUp);
+    const Uint32 n = static_cast<Uint32>(plan.srcW) * static_cast<Uint32>(plan.srcH / 4);
+    SDL_GPUCopyPass* up = SDL_BeginGPUCopyPass(cmd);
+    SDL_GPUTransferBufferLocation from {};
+    from.transfer_buffer = slot.sutekhUp;
+    SDL_GPUBufferRegion to {};
+    to.buffer = slot.lumiaBuf[LB_A];
+    to.offset = 2u * n * 16u;
+    to.size = bytes;
+    SDL_UploadToGPUBuffer(up, &from, &to, false);
+    SDL_EndGPUCopyPass(up);
+  }
   SDL_GPUStorageTextureReadWriteBinding out {};
   out.texture = slot.buf[ALT];
   out.cycle = false;
@@ -2769,7 +3011,8 @@ SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   const SDL_GPUTextureSamplerBinding views[2] = {{slot.auxTex, g->sampler}, {slot.auxTex, g->sampler}};
   // A pass each: SDL orders what one compute pass writes before the next
   // reads it, not one dispatch before the next inside a pass.
-  for (const LumiaPass& pass : lumiaPasses(plan, trace, fresh)) {
+  const std::vector<LumiaPass> passes = sourcePasses(slot, plan, trace, fresh);
+  for (const LumiaPass& pass : passes) {
     SDL_GPUComputePass* cp = SDL_BeginGPUComputePass(cmd, &out, 1, bufs, LB_COUNT);
     SDL_BindGPUComputePipeline(cp, g->pipelines[pass.entry]);
     SDL_BindGPUComputeSamplers(cp, 0, views, 2);
@@ -2808,14 +3051,14 @@ SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   }
   desk = desk && slot.deskTex && slot.deskDown[k];
   if (desk) {
-    LumiaPass deskPass = lumiaPasses(plan, false, false).back();
+    LumiaPass deskPass = passes.back();   // the draw
     deskPass.params.width = static_cast<std::uint32_t>(plan.deskW);
     deskPass.params.height = static_cast<std::uint32_t>(plan.deskH);
     SDL_GPUStorageTextureReadWriteBinding smallOut {};
     smallOut.texture = slot.deskTex;
     smallOut.cycle = false;
     SDL_GPUComputePass* cp = SDL_BeginGPUComputePass(cmd, &smallOut, 1, bufs, LB_COUNT);
-    SDL_BindGPUComputePipeline(cp, g->pipelines[E_SOURCE]);
+    SDL_BindGPUComputePipeline(cp, g->pipelines[deskPass.entry]);
     SDL_BindGPUComputeSamplers(cp, 0, views, 2);
     SDL_PushGPUComputeUniformData(cmd, 0, &deskPass.params, sizeof(Params));
     SDL_DispatchGPUCompute(cp, static_cast<Uint32>((plan.deskW + 7) / 8), static_cast<Uint32>((plan.deskH + 7) / 8),
@@ -3324,8 +3567,32 @@ void releaseGpuEffectsSlot(GpuEffects* g, int slot) {
 
 void warmGpuEffectsShaders() {
 #ifdef _WIN32
-  for (const char* entry : kEntryNames) d3d11Bytecode(entry);
+  // Everything but the Tunneller: the outputs wait for these. Its eight are
+  // compiled only when a Tunneller first asks for the card (gpuSutekhReady):
+  // compiled here, at every launch, they kept the processor busy for the
+  // first seconds and a dissolve taken then stalled (check_output_edges).
+  for (int e = 0; e < kSutekhFirst; ++e) d3d11Bytecode(kEntryNames[e]);
   gCodeWarmComplete.store(true, std::memory_order_release);
+#endif
+}
+
+bool gpuSutekhReady() {
+  if (!gSutekhGpuOk.load()) return false;
+#ifdef _WIN32
+  if (gSutekhCodeDone.load(std::memory_order_acquire)) return true;
+  // The first ask starts the compile, on a thread of its own at low priority;
+  // the Tunneller draws on the CPU until it is done.
+  static std::atomic<bool> started {false};
+  if (!started.exchange(true)) {
+    std::thread([] {
+      SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
+      for (int e = kSutekhFirst; e < E_COUNT; ++e) d3d11Bytecode(kEntryNames[e]);
+      gSutekhCodeDone.store(true, std::memory_order_release);
+    }).detach();
+  }
+  return false;
+#else
+  return true;
 #endif
 }
 

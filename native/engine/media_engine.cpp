@@ -5086,7 +5086,11 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
                          colorControlsActive(cue.brightness, cue.contrast, cue.saturation, cue.hueShift) ||
                          deckboy::effects::cueEffectStackActive(cue.effects) ||
                          deckboy::audiofx::audioChainNeedsPicture(cue.audioEffects) || forcePixelFrames_;
-  if (sourcesOnGpu_ && !lookOnCpu && patternMadeOnGpu(cue.path) && fallbackW >= 2 && fallbackH >= 2) {
+  // The Tunneller waits on the CPU while its kernels are not ready on the card
+  // (gpuSutekhReady): a plan the card cannot draw would show the small picture.
+  const bool cardCanDraw = stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) != "sutekh" ||
+                           deckboy::gpu::gpuSutekhReady();
+  if (sourcesOnGpu_ && !lookOnCpu && cardCanDraw && patternMadeOnGpu(cue.path) && fallbackW >= 2 && fallbackH >= 2) {
     auto plan = std::make_shared<deckboy::gpu::SourcePlan>();
     if (planGpuSource(cue, animTime, fallbackW, fallbackH, *plan)) {
       const int sw = std::min(fallbackW, 640);
@@ -5101,8 +5105,13 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
       bool fromCard = false;
       {
         std::lock_guard<std::mutex> lock(gpuDeskMutex_);
+        // The Tunneller's own CPU picture costs as much as the frame the card
+        // took over (tens of milliseconds on this thread), so a card that is
+        // a little behind keeps showing its last copy, up to a second's
+        // moments, rather than the desk drawing one itself.
+        const std::uint64_t stale = plan->kind == deckboy::gpu::SourcePlan::Sutekh ? 60 : 8;
         if (gpuDeskW_ == sw && gpuDeskH_ == sh && gpuDeskMoment_ != 0 && plan->moment >= gpuDeskMoment_ &&
-            plan->moment - gpuDeskMoment_ <= 8) {
+            plan->moment - gpuDeskMoment_ <= stale) {
           displayFrame_->pixels = gpuDeskPixels_;
           fromCard = true;
         }
@@ -8541,7 +8550,8 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
     "-threads", std::to_string(cliDecodeThreads)
   };
   if (!isLiveStream) {
-    videoArgs.insert(videoArgs.end(), {"-hwaccel", "auto"});
+    // Not for a clip with alpha: a hardware decoder drops it (libav_decoder).
+    if (!cue.sourceHasAlpha) videoArgs.insert(videoArgs.end(), {"-hwaccel", "auto"});
     videoArgs.insert(videoArgs.end(), {"-ss", std::to_string(mediaStartSeconds)});
   }
   if (isNdiSource) {
@@ -16238,40 +16248,39 @@ static bool planIllusionSource(const Cue& cue, double animTime, int width, int h
 // cue id -> (where it is, the picture's pixel count, when), for the desk.
 struct SutekhWhere {
   double pos = -1.0;
+  int a = 0, b = 0;      // the machines it is between (not next to each other on a random route)
+  double w = 0.0;        // how far from a to b
   long long pixels = 0;
   std::chrono::steady_clock::time_point at {};
 };
 std::mutex& sutekhWhereMutex() { static std::mutex m; return m; }
 std::map<std::string, SutekhWhere>& sutekhWhere() { static std::map<std::string, SutekhWhere> m; return m; }
 
-void buildSutekh(DecodedFrame& frame, double animTime, const SutekhSettings& set, const std::string& cueId) {
-  const int W = frame.width, H = frame.height;
-  if (W <= 0 || H <= 0) return;
-  frame.format = FramePixelFormat::RGBA32;
-  frame.pixels.resize(static_cast<std::size_t>(W) * static_cast<std::size_t>(H) * 4u);
-  struct Kept {
-    deckboy::sutekh::State state;
-    std::vector<std::uint8_t> last;
-    double at = -1.0;
-    SutekhSettings settings;
-    bool drawn = false;
-  };
-  static std::mutex mutex;
-  static std::map<std::string, Kept> states;
-  std::lock_guard<std::mutex> lock(mutex);
-  const std::string key = cueId + "#" + std::to_string(W) + "x" + std::to_string(H);
-  if (states.size() > 16 && states.find(key) == states.end()) states.clear();
-  Kept& kept = states[key];
-  if (kept.drawn && kept.at == animTime && kept.last.size() == frame.pixels.size() && kept.settings == set) {
-    std::memcpy(frame.pixels.data(), kept.last.data(), kept.last.size());
-    return;
+// The biggest picture of the cue is the one on air; a row picture or the
+// desk's small copy must not say where IT is. The card's plan says it too,
+// since with the card drawing the output no CPU picture of it may be made.
+void noteSutekhWhere(const std::string& cueId, const deckboy::sutekh::Where& where, long long px) {
+  const auto now = std::chrono::steady_clock::now();
+  std::lock_guard<std::mutex> whereLock(sutekhWhereMutex());
+  SutekhWhere& w = sutekhWhere()[cueId];
+  if (px >= w.pixels || now - w.at > std::chrono::seconds(2)) {
+    w.pos = where.pos;
+    w.a = where.a;
+    w.b = where.b;
+    w.w = where.w;
+    w.pixels = px;
+    w.at = now;
   }
-  // The same moment with other settings is a picture drawn at a fixed time
-  // (the row's): no time passes for it to glide in, so start where it is set.
-  if (kept.drawn && animTime <= kept.at && !(kept.settings == set)) kept.state = deckboy::sutekh::State{};
-  kept.settings = set;
-  kept.drawn = true;
+}
+
+// The cue's settings as the tunneller's controls: one place, for the CPU
+// picture and the card's plan alike. The dice come from the cue's id, so the
+// desk's picture and the card's take the same random route.
+deckboy::sutekh::Controls sutekhControls(const SutekhSettings& set, const std::string& cueId) {
   deckboy::sutekh::Controls c;
+  std::uint32_t h = 2166136261u;
+  for (unsigned char ch : cueId) h = (h ^ ch) * 16777619u;
+  c.seed = h;
   c.year = set.machine / std::max(1.0, kSutekhMachines - 1.0);
   c.travel = set.travel;
   c.linger = set.linger;
@@ -16286,30 +16295,69 @@ void buildSutekh(DecodedFrame& frame, double animTime, const SutekhSettings& set
   c.listens = set.listens;
   c.bright = set.bright;
   c.detail = set.detail;
-  static thread_local std::vector<float> wave;
+  // Each machine's own controls; `set` outlives every use of `c`.
+  if (set.tweak.size() == static_cast<std::size_t>(kSutekhMachines) * kSutekhTweakStride) c.tweak = set.tweak.data();
+  return c;
+}
+
+// The programme's sound now: its level and its latest samples (in `wave`).
+deckboy::sutekh::Audio sutekhAudioNow(std::vector<float>& wave) {
   deckboy::effects::readProgramWave(wave);
   deckboy::sutekh::Audio audio;
   audio.level = deckboy::effects::readLfoClock().audio01;
   audio.wave = wave.size() > 1 ? wave.data() : nullptr;
   audio.count = static_cast<int>(wave.size());
+  return audio;
+}
+
+void buildSutekh(DecodedFrame& frame, double animTime, const SutekhSettings& set, const std::string& cueId) {
+  const int W = frame.width, H = frame.height;
+  if (W <= 0 || H <= 0) return;
+  frame.format = FramePixelFormat::RGBA32;
+  frame.pixels.resize(static_cast<std::size_t>(W) * static_cast<std::size_t>(H) * 4u);
+  struct Kept {
+    std::mutex mutex;
+    deckboy::sutekh::State state;
+    std::vector<std::uint8_t> last;
+    double at = -1.0;
+    SutekhSettings settings;
+    bool drawn = false;
+  };
+  // Each cue-and-size keeps its own lock, so the desk's row picture (its own
+  // thread, its own moments) never makes the output wait for it: under one
+  // lock for all of them, the output's frame queued behind every small one.
+  // The table's lock is held only to find the entry.
+  static std::mutex tableMutex;
+  static std::map<std::string, std::shared_ptr<Kept>> states;
+  const std::string key = cueId + "#" + std::to_string(W) + "x" + std::to_string(H);
+  std::shared_ptr<Kept> keptHere;
+  {
+    std::lock_guard<std::mutex> tableLock(tableMutex);
+    if (states.size() > 16 && states.find(key) == states.end()) states.clear();
+    std::shared_ptr<Kept>& slot = states[key];
+    if (!slot) slot = std::make_shared<Kept>();
+    keptHere = slot;
+  }
+  std::lock_guard<std::mutex> lock(keptHere->mutex);
+  Kept& kept = *keptHere;
+  if (kept.drawn && kept.at == animTime && kept.last.size() == frame.pixels.size() && kept.settings == set) {
+    std::memcpy(frame.pixels.data(), kept.last.data(), kept.last.size());
+    return;
+  }
+  // The same moment with other settings is a picture drawn at a fixed time
+  // (the row's): no time passes for it to glide in, so start where it is set.
+  if (kept.drawn && animTime <= kept.at && !(kept.settings == set)) kept.state = deckboy::sutekh::State{};
+  kept.settings = set;
+  kept.drawn = true;
+  const deckboy::sutekh::Controls c = sutekhControls(set, cueId);
+  static thread_local std::vector<float> wave;
+  const deckboy::sutekh::Audio audio = sutekhAudioNow(wave);
   const deckboy::sutekh::Where where =
     deckboy::sutekh::render(kept.state, c, animTime, audio, W, H, frame.pixels.data(),
                             [](int height, int width, auto&& fn) {
                               deckboy::effects::detail::parallelRows(height, width, fn);
                             });
-  {
-    // The biggest picture of the cue is the one on air; a row picture or the
-    // desk's small copy must not say where IT is.
-    const auto now = std::chrono::steady_clock::now();
-    std::lock_guard<std::mutex> whereLock(sutekhWhereMutex());
-    SutekhWhere& w = sutekhWhere()[cueId];
-    const long long px = static_cast<long long>(W) * H;
-    if (px >= w.pixels || now - w.at > std::chrono::seconds(2)) {
-      w.pos = where.pos;
-      w.pixels = px;
-      w.at = now;
-    }
-  }
+  noteSutekhWhere(cueId, where, static_cast<long long>(W) * H);
   kept.last = frame.pixels;
   kept.at = animTime;
 }
@@ -16321,6 +16369,18 @@ double MediaEngine::sutekhPositionNow(const std::string& cueId) {
     return -1.0;
   }
   return found->second.pos;
+}
+
+bool MediaEngine::sutekhLegNow(const std::string& cueId, int& a, int& b, double& w) {
+  std::lock_guard<std::mutex> lock(sutekhWhereMutex());
+  const auto found = sutekhWhere().find(cueId);
+  if (found == sutekhWhere().end() || std::chrono::steady_clock::now() - found->second.at > std::chrono::seconds(2)) {
+    return false;
+  }
+  a = found->second.a;
+  b = found->second.b;
+  w = found->second.w;
+  return true;
 }
 
 void buildLumia(DecodedFrame& frame, double animTime, const LumiaSettings& base, const std::string& cueId) {
@@ -16349,12 +16409,17 @@ void MediaEngine::buildGpuSourceDeskPicture(DecodedFrame& frame, const Cue& cue,
     buildIllusion(frame, animTime, cue.illusion, cue.id);
     return;
   }
+  if (normalizePatternTypeId(cue.path) == "sutekh") {
+    // The CPU's own picture at the desk's size (its own clock, by size).
+    buildSutekh(frame, animTime, cue.sutekh, cue.id);
+    return;
+  }
   buildLumiaAt(frame, animTime, cue.lumia, cue.id, 1);
 }
 
 bool MediaEngine::patternMadeOnGpu(const std::string& patternPath) {
   const std::string base = stripPatternMotionSuffix(normalizePatternTypeId(patternPath));
-  return base == "lumia" || base == "isf" || base == "illusion";
+  return base == "lumia" || base == "isf" || base == "illusion" || base == "sutekh";
 }
 
 // A SHADER's plan (ISF): the compiled program, each input's value for this
@@ -16388,6 +16453,81 @@ static bool planIsfSource(const Cue& cue, double animTime, int width, int height
   return true;
 }
 
+// planSutekhSource - one moment of the Sutekh Time Tunneller for the card
+// (gpu_effects.hlsl sutekh*Main). The CPU moves the tunnel on and works out
+// every number its pixels read (sutekh::stepFrame, the code the CPU picture
+// runs), and draws the beam, which is three thousand points and no pixels;
+// the card does the rest. Its own clock per cue, as Lumia's: the desk's CPU
+// picture keeps another. The size is the one the CPU picture would be drawn
+// at (half, while that is above 1200 rows): the scan lines, the blocks and
+// the snow are a share of that size, and the output stretches it as before.
+static bool planSutekhSource(const Cue& cue, double animTime, int width, int height,
+                             deckboy::gpu::SourcePlan& plan) {
+  while (height > 1200 && width % 2 == 0 && height % 2 == 0 && width / 2 >= 320 && height / 2 >= 180) {
+    width /= 2;
+    height /= 2;
+  }
+  struct Kept {
+    deckboy::sutekh::State state;
+    double at = -1.0;
+    SutekhSettings settings;
+    deckboy::gpu::SourcePlan plan;
+  };
+  static std::mutex mutex;
+  static std::map<std::string, Kept> states;
+  static std::uint64_t moments = 0;
+  std::lock_guard<std::mutex> lock(mutex);
+  const std::string key = cue.id + "#" + std::to_string(width) + "x" + std::to_string(height);
+  if (states.size() > 16 && states.find(key) == states.end()) states.clear();
+  Kept& kept = states[key];
+  // The same moment again (a pause, the engine asking twice): the same plan,
+  // so the card draws it again rather than moving the tunnel on.
+  if (kept.plan.kind == deckboy::gpu::SourcePlan::Sutekh && kept.at == animTime && kept.settings == cue.sutekh) {
+    plan = kept.plan;
+    return true;
+  }
+  deckboy::sutekh::State& st = kept.state;
+  if (kept.at >= 0.0 && animTime <= kept.at && !(kept.settings == cue.sutekh)) st = deckboy::sutekh::State {};
+  const deckboy::sutekh::Controls c = sutekhControls(cue.sutekh, cue.id);
+  static thread_local std::vector<float> wave;
+  const deckboy::sutekh::Audio audio = sutekhAudioNow(wave);
+  const deckboy::sutekh::Step sp = deckboy::sutekh::stepFrame(st, c, animTime, audio, width, height);
+  const deckboy::sutekh::Numbers nums = deckboy::sutekh::numbersFor(sp);
+  const deckboy::sutekh::Recipe& r = sp.F.r;
+
+  plan = deckboy::gpu::SourcePlan {};
+  plan.kind = deckboy::gpu::SourcePlan::Sutekh;
+  plan.width = width;
+  plan.height = height;
+  plan.srcW = sp.IW;
+  plan.srcH = sp.IH * 4;   // the buffers are four rasters each
+  plan.moment = ++moments;
+  plan.reset = sp.reset;
+  plan.i[0] = (r.lines > 0.001f ? 1 : 0) | (r.glow > 0.001f ? 2 : 0) | (r.composite > 0.001f ? 4 : 0);
+  plan.i[1] = nums.gap;
+  plan.i[2] = nums.lineRows;
+  plan.i[3] = std::max(1, sp.IH / 90);
+  plan.seed = deckboy::sutekh::noiseSeed(st);
+  deckboy::sutekh::packForCard(sp, nums, st, plan.tab);
+  if (r.beam > 0.001f) {
+    // drawBeam on the CPU, at the raster's size, into the state's own buffer.
+    if (st.iw != sp.IW || st.ih != sp.IH) {
+      st.iw = sp.IW;
+      st.ih = sp.IH;
+      st.beamBuf.assign(static_cast<std::size_t>(sp.IW) * sp.IH, 0.0f);
+    }
+    deckboy::sutekh::drawBeam(st, sp.F, audio, [](int h, int w, auto&& fn) {
+      deckboy::effects::detail::parallelRows(h, w, fn);
+    });
+    plan.beam = st.beamBuf;
+  }
+  noteSutekhWhere(cue.id, sp.where, static_cast<long long>(width) * height);
+  kept.at = animTime;
+  kept.settings = cue.sutekh;
+  kept.plan = plan;
+  return true;
+}
+
 // planGpuSource - one moment of Lumia for the card (gpu_effects.hlsl
 // lumia*Main and sourceMain). The CPU steps the clocks and works out every
 // number (lumiaStep, the code the CPU trace runs); the card traces and draws.
@@ -16401,6 +16541,9 @@ bool MediaEngine::planGpuSource(const Cue& cue, double animTime, int width, int 
   }
   if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "illusion") {
     return planIllusionSource(cue, animTime, width, height, plan);
+  }
+  if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "sutekh") {
+    return planSutekhSource(cue, animTime, width, height, plan);
   }
   const int q = height >= 600 ? 2 : 1;
   static std::mutex mutex;

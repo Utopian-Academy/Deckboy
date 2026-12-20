@@ -6460,3 +6460,27 @@ Shift+I phone control on / off   I pair a phone	Shift+I التحكم بالها�
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	دوامة، أو طبقات (نطاقات متداخلة نحلّق عبرها)، أو مطوي (مثنيّ كالورق)
 0 swirl, 1 strata, 2 paint	0 دوامة، 1 طبقات، 2 طلاء
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	دوامة، طبقات (طبقات مفرّغة في 3D يُحلَّق عبرها) أو طلاء (لون رخامي يلتف إلى الداخل)
+- and + pick another machine; another cue shows the one on screen	- و + تختار آلة أخرى؛ وإشارة أخرى تُظهر الآلة التي على الشاشة
+50 is this machine as built	50 هي هذه الآلة كما صُنعت
+Every control of this machine back to as built	كل أدوات التحكم في هذه الآلة تعود كما صُنعت
+Every number this machine sets, below its short set	كل رقم تضبطه هذه الآلة، تحت مجموعتها المختصرة
+The machine on screen. - and + pick another	الآلة التي على الشاشة. - و + تختار غيرها
+all settings	كل الإعدادات
+reset machine	إعادة ضبط الآلة
+{1} is as built	{1} كما صُنعت
+goes round	يلتف حول
+the box	الإطار
+the shape	الشكل
+Styles go round {1}	الأنماط تلتف حول {1}
+auto ({1})	تلقائي ({1})
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	حول إطار الصورة أو حول ما بداخلها، مثل حروف العنوان. التلقائي يتبع الشكل عندما تحتوي الصورة على أجزاء شفافة
+How fast the band crosses: four seconds at the left, under half a second at the right.	مدى سرعة عبور الشريط: أربع ثوانٍ في اليسار، وأقل من نصف ثانية في اليمين.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	مدى نعومة حوافه: شريط حاد في اليسار، وتوهج لطيف في اليمين.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	مدى عرض شريط الضوء: لمعة رفيعة في اليسار، ونصف الصورة في اليمين.
+The light's colour: white at the left, all the colour on the chip at the right.	لون الضوء: أبيض في اليسار، ولون العيّنة كله في اليمين.
+The wait between one sweep and the next: none at the left, six seconds at the right.	الانتظار بين مسحة والتي تليها: لا شيء في اليسار، وست ثوانٍ في اليمين.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	الاتجاه الذي يسلكه، على دورة كاملة: 0 من اليسار إلى اليمين، 25 من الأعلى إلى الأسفل.
+light sweep	مسحة ضوء
+once, from the take	مرة واحدة، من لحظة البث
+over and over	مرارًا وتكرارًا
+repeat	التكرار

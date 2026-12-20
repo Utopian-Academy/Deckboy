@@ -6444,3 +6444,27 @@ Shift+I phone control on / off   I pair a phone	Shift+I управление о�
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Вихър, Пластове (вложени ленти, през които се лети) или Сгънато (с гънки като хартия)
 0 swirl, 1 strata, 2 paint	0 вихър, 1 пластове, 2 боя
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	Вихър, Пластове (слоеве с изрези в 3D, през които се лети) или Боя (мраморен цвят, който се завихря навътре)
+- and + pick another machine; another cue shows the one on screen	- и + избират друга машина; друг кю показва тази на екрана
+50 is this machine as built	50 е тази машина, каквато е създадена
+Every control of this machine back to as built	Всички контроли на тази машина обратно както е създадена
+Every number this machine sets, below its short set	Всяко число, което тази машина задава, под краткия ѝ набор
+The machine on screen. - and + pick another	Машината на екрана. - и + избират друга
+all settings	всички настройки
+reset machine	нулирай машината
+{1} is as built	{1} е каквато е създадена
+goes round	обикаля
+the box	кутията
+the shape	формата
+Styles go round {1}	Стиловете обикалят {1}
+auto ({1})	автоматично ({1})
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	Около рамката на картината или около това, което е в нея, например буквите на заглавие. Автоматично следва формата, когато картината има прозрачни части
+How fast the band crosses: four seconds at the left, under half a second at the right.	Колко бързо минава лентата: четири секунди вляво, под половин секунда вдясно.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	Колко меки са краищата ѝ: твърда черта вляво, нежно сияние вдясно.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	Колко широка е светлинната лента: тънък отблясък вляво, половината картина вдясно.
+The light's colour: white at the left, all the colour on the chip at the right.	Цветът на светлината: бял вляво, целият цвят от мострата вдясно.
+The wait between one sweep and the next: none at the left, six seconds at the right.	Паузата между едно минаване и следващото: няма вляво, шест секунди вдясно.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	Накъде се движи, в пълен кръг: 0 отляво надясно, 25 отгоре надолу.
+light sweep	светлинен проблясък
+once, from the take	веднъж, от пускането
+over and over	отново и отново
+repeat	повтаряне

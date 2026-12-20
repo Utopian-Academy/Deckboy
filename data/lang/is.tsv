@@ -6437,3 +6437,27 @@ Shift+I phone control on / off   I pair a phone	Shift+I símastýring á / af   
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Hvirfill, Lög (hreiðruð bönd sem flogið er í gegnum) eða Brotið (krumpað eins og pappír)
 0 swirl, 1 strata, 2 paint	0 hvirfill, 1 lög, 2 málning
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	Hvirfill, Lög (lög með opum í 3D, flogið í gegn) eða Málning (marmaralitur sem snýst inn)
+- and + pick another machine; another cue shows the one on screen	- og + velja aðra vél; önnur vísbending sýnir þá á skjánum
+50 is this machine as built	50 er þessi vél eins og hún var smíðuð
+Every control of this machine back to as built	Allar stýringar þessarar vélar aftur eins og smíðað
+Every number this machine sets, below its short set	Hver tala sem þessi vél stillir, undir stutta settinu hennar
+The machine on screen. - and + pick another	Vélin á skjánum. - og + velja aðra
+all settings	allar stillingar
+reset machine	endurstilla vél
+{1} is as built	{1} er eins og smíðuð
+goes round	fer í kringum
+the box	rammann
+the shape	lögunina
+Styles go round {1}	Stílar fara í kringum {1}
+auto ({1})	sjálfvirkt ({1})
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	Í kringum ramma myndarinnar, eða í kringum það sem er í henni, eins og stafi titils. Sjálfvirkt fylgir lögun þegar myndin hefur gegnsæja hluta
+How fast the band crosses: four seconds at the left, under half a second at the right.	Hversu hratt bandið fer yfir: fjórar sekúndur vinstra megin, undir hálfri sekúndu hægra megin.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	Hversu mjúkar brúnirnar eru: hörð slá vinstra megin, mildur bjarmi hægra megin.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	Hversu breitt ljósbandið er: mjór glampi vinstra megin, hálf myndin hægra megin.
+The light's colour: white at the left, all the colour on the chip at the right.	Litur ljóssins: hvítur vinstra megin, allur liturinn í reitnum hægra megin.
+The wait between one sweep and the next: none at the left, six seconds at the right.	Biðin milli einnar umferðar og þeirrar næstu: engin vinstra megin, sex sekúndur hægra megin.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	Í hvaða átt það fer, heilan hring: 0 frá vinstri til hægri, 25 ofan frá og niður.
+light sweep	ljósstrok
+once, from the take	einu sinni, frá töku
+over and over	aftur og aftur
+repeat	endurtaka

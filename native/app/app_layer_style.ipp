@@ -33,6 +33,103 @@
     return drawn;
   }
 
+  // ── A DRAWN PICTURE'S LOOK (2026-12-20) ──────────────────────────────────
+  //
+  // Words and lower thirds are drawn straight onto the output, so there was
+  // never a picture of them for an effect to work on or a style to go round:
+  // Glow on a title did nothing at all. When such a cue wears an effect or a
+  // style, `draw` paints it into a picture of its own first -- clear where
+  // nothing is drawn -- the effects run on that, and it goes on the output
+  // with its styles, which follow the letters (cueCarriesAlpha). A cue with
+  // neither is drawn straight on, as before, at no extra cost.
+  void drawCueLook(SDL_Renderer* renderer, const Cue& cue, const SDL_Rect& area,
+                   const std::function<void(const SDL_Rect&)>& draw) {
+    const bool fx = deckboy::effects::cueEffectStackActive(cue.effects);
+    const bool styled = cue.layerStyle.any();
+    if ((!fx && !styled) || !renderer || area.w <= 0 || area.h <= 0 || deckboy::effects::detail::oldAlphaLook()) {
+      draw(area);
+      return;
+    }
+    const int w = std::min(area.w, 4096), h = std::min(area.h, 4096);
+    deckboy::render::CueLookCache& look = deckboy::render::cueLookCacheFor(renderer);
+    if (!look.target || look.targetW < w || look.targetH < h) {
+      if (look.target) SDL_DestroyTexture(look.target);
+      look.targetW = std::max(look.targetW, (w + 255) / 256 * 256);
+      look.targetH = std::max(look.targetH, (h + 255) / 256 * 256);
+      look.target = deckboyCreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET,
+                                         look.targetW, look.targetH);
+      if (!look.target) look.targetW = look.targetH = 0;
+    }
+    if (!look.target) {
+      draw(area);
+      return;
+    }
+    SDL_Texture* picture = look.target;
+    // Drawn into a clear picture, the colours land multiplied by their alpha.
+    SDL_BlendMode mode = SDL_BLENDMODE_BLEND_PREMULTIPLIED;
+    {
+      deckboy::render::RenderStateKeep keep(renderer);
+      if (!deckboy::render::shapeBegin(renderer, look.target, 0)) {
+        draw(area);
+        return;
+      }
+      SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+      SDL_RenderClear(renderer);
+      draw(SDL_Rect {0, 0, w, h});
+      if (fx) {
+        // The effects work on the CPU picture, as every cue's do when the
+        // card cannot run them: read back, straight alpha, the stack, up again.
+        const SDL_Rect whole {0, 0, w, h};
+        SDL_Surface* read = SDL_RenderReadPixels(renderer, &whole);
+        SDL_Surface* rgba = read ? SDL_ConvertSurface(read, SDL_PIXELFORMAT_RGBA32) : nullptr;
+        if (read) SDL_DestroySurface(read);
+        if (rgba) {
+          look.pixels.resize(static_cast<std::size_t>(w) * h * 4);
+          for (int y = 0; y < h; ++y) {
+            std::memcpy(look.pixels.data() + static_cast<std::size_t>(y) * w * 4,
+                        static_cast<const std::uint8_t*>(rgba->pixels) + static_cast<std::size_t>(y) * rgba->pitch,
+                        static_cast<std::size_t>(w) * 4);
+          }
+          SDL_DestroySurface(rgba);
+          deckboy::effects::detail::unpremultiplyRgba(look.pixels.data(), w, h);
+          deckboy::effects::CueEffectContext ctx;
+          ctx.width = w;
+          ctx.height = h;
+          ctx.frameIndex = motionDriverFrameCounter_;
+          ctx.seconds = lfoSeconds_;
+          std::vector<deckboy::effects::CueEffect> modulated;
+          const deckboy::effects::LfoTakeScope onceFrom(cue.id);
+          const bool moving = deckboy::effects::modulateCueEffectStack(cue.effects, lfoSeconds_, lfoBeats_, modulated, 0.0);
+          deckboy::effects::applyCueEffectStack(look.pixels, moving ? modulated : cue.effects, ctx);
+          if (!look.stream || look.streamW < w || look.streamH < h) {
+            if (look.stream) SDL_DestroyTexture(look.stream);
+            look.streamW = std::max(look.streamW, (w + 255) / 256 * 256);
+            look.streamH = std::max(look.streamH, (h + 255) / 256 * 256);
+            look.stream = deckboyCreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STREAMING,
+                                               look.streamW, look.streamH);
+            if (!look.stream) look.streamW = look.streamH = 0;
+          }
+          if (look.stream && SDL_UpdateTexture(look.stream, &whole, look.pixels.data(), w * 4)) {
+            SDL_SetTextureScaleMode(look.stream, SDL_SCALEMODE_LINEAR);
+            picture = look.stream;
+            mode = SDL_BLENDMODE_BLEND;
+          }
+        }
+      }
+    }
+    const SDL_FRect src {0.0f, 0.0f, static_cast<float>(w), static_cast<float>(h)};
+    const SDL_FRect dst {static_cast<float>(area.x), static_cast<float>(area.y), static_cast<float>(area.w),
+                         static_cast<float>(area.h)};
+    SDL_SetTextureAlphaModFloat(picture, 1.0f);
+    if (styled) {
+      const deckboy::effects::LfoTakeScope onceFrom(cue.id);
+      const deckboy::style::LayerStyle styleNow = deckboy::params::layerStyleNow(cue, lfoSeconds_, lfoBeats_, 0.0);
+      if (deckboy::render::drawStyledLayer(renderer, picture, src, dst, 0.0, SDL_FLIP_NONE, mode, styleNow, 1.0)) return;
+    }
+    SDL_SetTextureBlendMode(picture, mode);
+    SDL_RenderTexture(renderer, picture, &src, &dst);
+  }
+
   bool cueSectionStyleOpen_ = false;
 
   // ── THE STYLE SECTION'S ROWS ────────────────────────────────────────────
@@ -67,6 +164,20 @@
                                "Any colour: from the palette, the screen, a hex or a name", static_cast<int>(which)});
       y += ix.rowStep;
     };
+    // ROUND THE BOX OR THE SHAPE: auto goes round the letters of a title or
+    // the edge of a keyed clip, and round the box of an opaque picture.
+    if (st.any()) {
+      const bool follows = deckboy::params::layerStyleNow(cue, 0.0, 0.0, 0.0).followsShape();
+      const std::string shown = st.shape == 0
+        ? deckboy::core::i18n::format("auto ({1})", {deckboy::core::i18n::translate(follows ? "the shape" : "the box")})
+        : deckboy::core::i18n::translate(deckboy::style::styleShapeLabel(st.shape));
+      y += inspDrawQuickRow(ix, y, "goes round", QuickAction::StyleShapeCycle, shown, QuickAction::StyleShapeCycle,
+                            QuickAction::StyleShapeCycle, true, st.shape != 0,
+                            "Round the picture's box, or round what is in it, such as a title's letters. Auto follows "
+                            "the shape when the picture has see-through parts",
+                            false, QuickAction::ToggleLoop, 0);
+      y += ix.rowStep;
+    }
     for (int k = 0; k < static_cast<int>(StyleKind::Count); ++k) {
       const auto kind = static_cast<StyleKind>(k);
       const bool on = deckboy::style::styleOn(st, kind);

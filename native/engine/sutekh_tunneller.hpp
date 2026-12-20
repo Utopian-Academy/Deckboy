@@ -36,6 +36,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <type_traits>
 #include <vector>
 
 namespace deckboy::sutekh {
@@ -332,6 +333,185 @@ inline const std::vector<Station>& stations() {
 inline int stationCount() { return static_cast<int>(stations().size()); }
 
 // ---------------------------------------------------------------------------
+// EACH MACHINE'S OWN CONTROLS (James 12-19: "a short set, with unfoldable long
+// settings per machine"; 12-20: in 437). Every number of a machine's recipe
+// can be turned from 0 to 1, 0.5 being the machine exactly as built: below,
+// towards nothing; above, towards more. A frequency or a count (a field of
+// kind 1) goes from a quarter to four times; a hue half a turn either way.
+// Kept per machine, so a journey blends one machine's settings into the
+// next's as it blends the machines.
+// ---------------------------------------------------------------------------
+#define SUTEKH_COUNT_FIELD(name, def, kind) +1
+inline constexpr int kRecipeFields = 0 SUTEKH_RECIPE_FIELDS(SUTEKH_COUNT_FIELD);
+#undef SUTEKH_COUNT_FIELD
+// The stride of a cue's stored settings, machine by machine (core/types.hpp
+// kSutekhTweakStride, and the card's 80 recipe slots).
+inline constexpr int kTweakStride = 80;
+static_assert(kRecipeFields <= kTweakStride, "a machine's settings outgrew their stride");
+
+struct Knob {
+  const char* label;   // as the desk shows it
+  float most;          // the largest it goes; from nothing, how far up it goes
+};
+// In SUTEKH_RECIPE_FIELDS' order.
+inline const Knob* knobs() {
+  static const Knob k[] = {
+    {"pattern A size", 0}, {"pattern B size", 0}, {"pattern A shape", 1}, {"pattern B shape", 1},
+    {"pattern A x", 1}, {"pattern A y", 1}, {"pattern A rings", 1},
+    {"pattern B x", 1}, {"pattern B y", 1}, {"pattern B rings", 1},
+    {"pattern A drift", 2}, {"pattern B drift", 2}, {"cross-modulation", 3},
+    {"sum", 2}, {"difference", 2}, {"multiply", 2}, {"logic", 2},
+    {"key", 1}, {"key level", 1}, {"key softness", 0.5f},
+    {"wobble", 0.6f}, {"wobble size", 0}, {"wobble speed", 3},
+    {"twist", 2}, {"twist speed", 2}, {"bend", 1.5f}, {"zoom", 0},
+    {"spin", 1},
+    {"figure", 1}, {"figure sides", 12}, {"figure size", 1}, {"orbit", 1}, {"orbit speed", 2},
+    {"scan lines", 1}, {"line count", 0}, {"lift", 1}, {"line width", 1},
+    {"trace", 1}, {"beam ratio A", 0}, {"beam ratio B", 0}, {"beam turn", 2}, {"scope", 1},
+    {"sprites", 1}, {"sprite grid", 0},
+    {"fill", 1}, {"hue", 1}, {"colour spread", 2}, {"colour cycle", 0.5f},
+    {"saturation", 1}, {"colour steps", 0}, {"posterise", 1}, {"monochrome", 1},
+    {"tint red", 2}, {"tint green", 2}, {"tint blue", 2}, {"gain", 3},
+    {"contrast", 0},
+    {"kaleidoscope", 16}, {"mirror left/right", 1}, {"mirror top/bottom", 1},
+    {"feedback", 0.98f}, {"feedback zoom", 0}, {"feedback turn", 180}, {"feedback hue", 0.5f},
+    {"echoes", 1}, {"echo gap", 5}, {"echo hue", 0.5f},
+    {"pixels", 1}, {"screen lines", 1}, {"composite smear", 1}, {"glow", 2},
+    {"noise", 1},
+    {"listens", 1},
+  };
+  static_assert(sizeof(k) / sizeof(k[0]) == kRecipeFields, "one knob for each recipe field");
+  return k;
+}
+inline const char* knobLabel(int field) {
+  return field >= 0 && field < kRecipeFields ? knobs()[field].label : "";
+}
+// The field a desk label names, or -1.
+inline int knobField(const char* label) {
+  for (int f = 0; f < kRecipeFields; ++f) {
+    if (std::strcmp(knobs()[f].label, label) == 0) return f;
+  }
+  return -1;
+}
+inline int fieldKind(int field) {
+  static const int kinds[] = {
+#define SUTEKH_KIND(name, def, kind) kind,
+    SUTEKH_RECIPE_FIELDS(SUTEKH_KIND)
+#undef SUTEKH_KIND
+  };
+  return field >= 0 && field < kRecipeFields ? kinds[field] : 0;
+}
+inline float* fieldOf(Recipe& r, int field) { return reinterpret_cast<float*>(&r) + field; }
+inline float fieldOf(const Recipe& r, int field) { return reinterpret_cast<const float*>(&r)[field]; }
+static_assert(sizeof(Recipe) == sizeof(float) * kRecipeFields, "a recipe is its fields, in order");
+
+// A field's value with its control at `s` (0-1), the machine having built it
+// at `built`. At 0.5 it IS `built`, to the bit.
+inline float knobValue(int field, float built, float s) {
+  if (s == 0.5f) return built;
+  s = std::clamp(s, 0.0f, 1.0f);
+  const float most = knobs()[field].most;
+  switch (fieldKind(field)) {
+    case 1:   // a frequency, a ratio, a count: a quarter to four times
+      return built * std::pow(4.0f, (s - 0.5f) * 2.0f);
+    case 2:   // a hue: half a turn either way
+      return built + (s - 0.5f);
+    default: {
+      if (s < 0.5f) return built * (s * 2.0f);   // down to nothing
+      const float up = (s - 0.5f) * 2.0f;
+      if (built == 0.0f) return most * up;        // from nothing, up to its most
+      // Up to three times what it was, or its most, whichever is nearer
+      // (signed: a turn the other way stays the other way).
+      // (Not called "far": windows.h defines that away.)
+      const float reach = built > 0.0f ? std::min(built * 3.0f, std::max(most, built))
+                                       : std::max(built * 3.0f, std::min(-most, built));
+      return built + (reach - built) * up;
+    }
+  }
+}
+
+// A machine's recipe with its controls applied (`at` its kTweakStride values).
+inline Recipe tweakedRecipe(const Recipe& built, const float* at) {
+  Recipe r = built;
+  for (int f = 0; f < kRecipeFields; ++f) {
+    if (at[f] != 0.5f) *fieldOf(r, f) = knobValue(f, fieldOf(built, f), at[f]);
+  }
+  return r;
+}
+
+// THE SHORT SET: each machine's four to six controls, named for what it was
+// known for (windy's list, approved with the design on 12-19).
+inline const std::vector<int>& shortSet(int machine) {
+  static const std::vector<std::vector<int>> sets = [] {
+    static const char* const lists[][6] = {
+      {"figure size", "line count", "lift", "wobble", "glow", nullptr},                           // ANIMAC
+      {"feedback zoom", "twist", "spin", "colour spread", "glow", nullptr},                      // Slater
+      {"bend", "twist", "wobble", "echoes", "figure size", "glow"},                              // Scanimate
+      {"pattern A size", "pattern B size", "wobble", "colour cycle", "colour spread", nullptr}, // Siegel PCS
+      {"feedback zoom", "feedback turn", "feedback hue", "bend", "wobble", "noise"},             // Paik/Abe
+      {"beam ratio A", "beam ratio B", "beam turn", "feedback", "glow", nullptr},                // VIDIUM
+      {"colour steps", "posterise", "pixels", "pattern A size", "colour cycle", nullptr},        // CVI Quantizer
+      {"cross-modulation", "key level", "colour steps", "pattern A size", "colour spread", nullptr},   // Beck DVS
+      {"beam ratio A", "beam ratio B", "beam turn", "echoes", "echo hue", nullptr},              // GROOVE
+      {"feedback", "feedback zoom", "cross-modulation", "key level", "colour spread", nullptr},  // Sandin IP
+      {"line count", "lift", "line width", "twist", "zoom", "glow"},                             // Rutt/Etra
+      {"colour steps", "posterise", "hue", "colour spread", "glow", nullptr},                    // Jones Colorizer
+      {"logic", "cross-modulation", "colour steps", "pixels", "pattern A drift", nullptr},       // Video Weaver
+      {"logic", "mirror left/right", "mirror top/bottom", "pixels", "colour steps", nullptr},    // EMS Spectre
+      {"pixels", "logic", "colour steps", "posterise", "screen lines", nullptr},                 // Jones Digitizer
+      {"kaleidoscope", "colour steps", "colour cycle", "pattern A size", "pattern A shape", nullptr},  // Chromaton 14
+      {"mirror left/right", "mirror top/bottom", "pixels", "colour cycle", "listens", nullptr},  // Atari Video Music
+      {"echoes", "echo gap", "figure size", "orbit", "pixels", nullptr},                         // Jones Frame Buffer
+      {"echoes", "echo hue", "figure sides", "orbit", "spin", nullptr},                          // Chromachron
+      {"kaleidoscope", "spin", "colour cycle", "contrast", "pattern A size", nullptr},           // Chromascope
+      {"pixels", "colour steps", "mirror left/right", "wobble", "screen lines", nullptr},        // Fairlight CVI
+      {"trace", "feedback zoom", "feedback turn", "twist", "listens", nullptr},                  // SoundScope
+      {"key level", "key softness", "contrast", "spin", "glow", nullptr},                        // LZX
+      {"feedback zoom", "feedback turn", "feedback hue", "wobble", "listens", nullptr},          // Milkymist
+      {"trace", "feedback zoom", "mirror left/right", "glow", "listens", nullptr},               // Video Scope
+      {"sprites", "sprite grid", "pixels", "colour steps", "screen lines", nullptr},             // Ming Mecca
+      {"cross-modulation", "difference", "multiply", "twist", "pattern A size", nullptr},        // Video Equations
+      {"trace", "composite smear", "noise", "pixels", "logic", nullptr},                         // Waveblitter
+      {"feedback zoom", "feedback turn", "kaleidoscope", "echoes", "key", "glow"},               // Videomancer
+    };
+    std::vector<std::vector<int>> out;
+    for (const auto& list : lists) {
+      std::vector<int> fields;
+      for (const char* label : list) {
+        if (label && knobField(label) >= 0) fields.push_back(knobField(label));
+      }
+      out.push_back(fields);
+    }
+    return out;
+  }();
+  static const std::vector<int> none;
+  return machine >= 0 && machine < static_cast<int>(sets.size()) ? sets[static_cast<std::size_t>(machine)] : none;
+}
+
+// ALL OF A MACHINE'S SETTINGS: every field it sets differently from the
+// plain recipe, in the chain's order, with its short set's fields too.
+inline const std::vector<int>& machineFields(int machine) {
+  static const std::vector<std::vector<int>> all = [] {
+    std::vector<std::vector<int>> out;
+    const Recipe plain;
+    for (int m = 0; m < stationCount(); ++m) {
+      const Recipe& r = stations()[static_cast<std::size_t>(m)].r;
+      const auto& mine = shortSet(m);
+      std::vector<int> fields;
+      for (int f = 0; f < kRecipeFields; ++f) {
+        if (fieldOf(r, f) != fieldOf(plain, f) || std::find(mine.begin(), mine.end(), f) != mine.end()) {
+          fields.push_back(f);
+        }
+      }
+      out.push_back(fields);
+    }
+    return out;
+  }();
+  static const std::vector<int> none;
+  return machine >= 0 && machine < static_cast<int>(all.size()) ? all[static_cast<std::size_t>(machine)] : none;
+}
+
+// ---------------------------------------------------------------------------
 // The operator's controls. Numbers are 0-1 so an oscillator can swing them.
 // ---------------------------------------------------------------------------
 struct Controls {
@@ -349,6 +529,10 @@ struct Controls {
   double listens = 0.5;   // how much the sound moves it
   double bright = 0.5;
   int detail = 1;         // 0 coarse, 1 normal, 2 fine (the internal raster)
+  std::uint32_t seed = 0; // the cue's own dice: its journeys' order and each morph's flow
+  // Each machine's own controls: kTweakStride values a machine, 0-1, 0.5 as
+  // built (nullptr: every machine as built). Read during the call only.
+  const float* tweak = nullptr;
 };
 
 // The sound, when there is some: a level and, if the caller has them, the
@@ -359,6 +543,13 @@ struct Audio {
   int count = 0;
 };
 
+// Where one output column reads the internal raster (offsets in floats).
+struct Column {
+  int i0 = 0, i1 = 0;   // the two columns either side, for the smooth picture
+  int q0 = 0, q1 = 0;   // the block centres either side, for the pixel look
+  float w = 0.0f;       // how far between i0 and i1
+};
+
 // ---------------------------------------------------------------------------
 // State kept between frames, one per cue.
 // ---------------------------------------------------------------------------
@@ -367,9 +558,21 @@ struct State {
   double lastTime = 0.0;
   // Where the tunnel is, in stations, and how fast it is moving (the spring).
   double pos = 0.0, vel = 0.0;
-  // The journey, in stations; -1 while parked.
+  // The journey, in legs; -1 while parked.
   double journey = -1.0;
   int journeyDir = 1;
+  // THE ROUTE (James 12-19: "more randomized"): the machines in the order
+  // this lap visits them, and one more, where the next lap starts; the range
+  // it was made for; the dice it was drawn with.
+  std::vector<int> route;
+  int routeLo = -1, routeHi = -1;
+  bool routeBounce = false;
+  std::uint32_t dice = 0;
+  bool diced = false;
+  // Each morph's own flow: drawn afresh whenever the pair of machines the
+  // picture is between changes, so no two journeys pour the same way.
+  std::uint32_t legSeed = 0;
+  int legA = -1, legB = -1, legDir = 0;
   // Integrated phases.
   double phA = 0, phB = 0, wob = 0, twi = 0, spinA = 0, cyc = 0, beamPh = 0, orb = 0;
   double frameNo = 0;
@@ -377,11 +580,11 @@ struct State {
   int iw = 0, ih = 0;
   std::vector<float> prev;               // last frame, RGB float, for feedback
   std::vector<float> cur;                // this frame
-  std::vector<float> dry;                // this frame before feedback and echoes: what the store keeps
   std::vector<float> beamBuf;            // the beam's light
   std::vector<float> tmp;                // blur scratch
   std::vector<float> lineSig;            // each scan line's signal, per column
   std::vector<float> blurTmp;            // the glow blur's other half
+  std::vector<Column> colAt;             // the output's columns, where each reads the raster
   std::vector<std::uint8_t> ring;        // the frame store, RGB8 x kRing
   int ringHead = 0, ringFilled = 0;
   static constexpr int kRing = 16;
@@ -429,6 +632,10 @@ inline Where advance(State& st, const Controls& c, double dt) {
     st.vel = 0;
   }
   Where w;
+  if (!st.diced) {
+    st.dice = (c.seed ^ 0x9e3779b9U) | 1U;
+    st.diced = true;
+  }
   if (c.travel > 0.0005 && hi > lo) {
     // Machines per second: about one a minute at the bottom to one every
     // three seconds at the top, on a square so the low end is fine. Faster
@@ -436,38 +643,84 @@ inline Where advance(State& st, const Controls& c, double dt) {
     // move took a tenth of a second. An oscillator on MACHINE goes faster if
     // wanted.
     const double rate = 0.015 + c.travel * c.travel * 0.3;
-    const double span = static_cast<double>(hi - lo);
-    if (st.journey < 0) {
-      // Begin from where the picture already is: find the journey point whose
-      // eased position IS this one, so starting never jumps.
-      double p = std::clamp(st.pos, static_cast<double>(lo), static_cast<double>(hi));
-      const double i = std::floor(p);
-      p = i + easeLingerInverse(p - i, c.linger);
-      st.journey = p - lo;
+    const int count = hi - lo + 1;                       // machines on the route
+    const int legs = c.bounce ? count - 1 : count;       // a lap's legs (round again: one more, to the next lap)
+    // A whole number below `among`, at random.
+    auto roll = [&st](int among) {
+      st.dice ^= st.dice << 13; st.dice ^= st.dice >> 17; st.dice ^= st.dice << 5;
+      return static_cast<int>(st.dice % static_cast<std::uint32_t>(among));
+    };
+    // The range's machines from `first` (and `second`, when not -1), the
+    // rest shuffled, then where the next lap starts (not the last machine).
+    auto drawRoute = [&](int first, int second) {
+      std::vector<int> rest;
+      for (int m = lo; m <= hi; ++m) {
+        if (m != first && m != second) rest.push_back(m);
+      }
+      for (int i = static_cast<int>(rest.size()) - 1; i > 0; --i) std::swap(rest[i], rest[roll(i + 1)]);
+      st.route.assign(1, first);
+      if (second >= 0) st.route.push_back(second);
+      st.route.insert(st.route.end(), rest.begin(), rest.end());
+      int next = lo + roll(count);
+      if (next == st.route.back()) next = next == hi ? lo : next + 1;
+      st.route.push_back(next);
+      st.routeLo = lo;
+      st.routeHi = hi;
+      st.routeBounce = c.bounce;
+    };
+    if (st.journey < 0 || st.routeLo != lo || st.routeHi != hi || st.routeBounce != c.bounce) {
+      // Begin from where the picture already is: the machine it stands at,
+      // or, between two, the leg to the next one with the eased point whose
+      // position IS this one, so starting never jumps.
+      const double p = std::clamp(st.pos, static_cast<double>(lo), static_cast<double>(hi));
+      const int i = static_cast<int>(std::floor(p));
+      const double frac = p - i;
+      if (frac > 1e-6 && i + 1 <= hi) {
+        drawRoute(i, i + 1);
+        st.journey = easeLingerInverse(frac, c.linger);
+      } else {
+        drawRoute(std::min(i, hi), -1);
+        st.journey = 0.0;
+      }
       st.journeyDir = 1;
     }
-    const double cycle = c.bounce ? span : span + 1.0;   // round again: one more leg, last back to first
     st.journey += rate * dt * st.journeyDir;
     if (c.bounce) {
-      if (st.journey > span) { st.journey = 2 * span - st.journey; st.journeyDir = -1; }
-      if (st.journey < 0) { st.journey = -st.journey; st.journeyDir = 1; }
-      st.journey = std::clamp(st.journey, 0.0, span);
+      // There and back along the route; home again, a new route from here.
+      if (st.journey > legs) { st.journey = 2.0 * legs - st.journey; st.journeyDir = -1; }
+      if (st.journey < 0) {
+        st.journey = -st.journey;
+        st.journeyDir = 1;
+        drawRoute(st.route.front(), -1);
+      }
+      st.journey = std::clamp(st.journey, 0.0, static_cast<double>(legs));
     } else {
-      st.journey = std::fmod(std::fmod(st.journey, cycle) + cycle, cycle);
+      // Round again: each lap a new order, starting where the last one led.
+      while (st.journey >= legs) {
+        st.journey -= legs;
+        drawRoute(st.route[static_cast<std::size_t>(legs)], -1);
+      }
     }
-    const double leg = std::floor(st.journey);
+    const int leg = std::min(legs - 1, static_cast<int>(std::floor(st.journey)));
     const double f = easeLinger(st.journey - leg, c.linger);
-    const int a = lo + static_cast<int>(leg);
-    const int b = (a >= hi) ? lo : a + 1;                // the leg home
-    w.a = std::min(a, hi);
+    int a = st.route[static_cast<std::size_t>(leg)];
+    int b = st.route[static_cast<std::size_t>(leg + 1)];
+    double along = f;
+    // On the way back, the machine it is leaving comes first (the mix is the
+    // same picture either way round; the desk says where it is going).
+    if (st.journeyDir < 0) {
+      std::swap(a, b);
+      along = 1.0 - f;
+    }
+    w.a = a;
     w.b = b;
-    w.w = f;
+    w.w = along;
     // The spring's position follows, so stopping glides from here.
-    const double p = (w.a >= hi && b == lo) ? (f < 0.5 ? hi : lo) : w.a + f;
+    const double p = a + (b - a) * along;
     st.vel = st.started ? (p - st.pos) / std::max(1e-3, dt) : 0.0;
     st.vel = std::clamp(st.vel, -5.0, 5.0);
     st.pos = p;
-    w.pos = w.a + f;
+    w.pos = p;
   } else {
     st.journey = -1;
     // Critically damped spring to the year: continuous position and speed.
@@ -506,10 +759,15 @@ inline float fract(float x) { return x - std::floor(x); }
 inline float waveOf(float cycles, float shape) {
   const float p = fract(cycles);
   const float s = std::sin(static_cast<float>(kTau) * p);
+  // Only the shapes this wave is made of are worked out: a sine needs no
+  // triangle and nothing below a triangle needs the square's tanh. Each is the
+  // same arithmetic as before where it is used, so the wave is unchanged
+  // (a sine plus nothing times the triangle is the sine).
+  if (shape == 0.0f) return 0.5f + 0.5f * s;
   const float tri = 1.0f - 4.0f * std::fabs(fract(p + 0.25f) - 0.5f);
+  if (shape <= 0.5f) return 0.5f + 0.5f * (s + (tri - s) * (shape * 2.0f));
   const float sq = std::tanh(s * 9.0f) / std::tanh(9.0f);
-  const float v = shape <= 0.5f ? s + (tri - s) * (shape * 2.0f) : tri + (sq - tri) * ((shape - 0.5f) * 2.0f);
-  return 0.5f + 0.5f * v;
+  return 0.5f + 0.5f * (tri + (sq - tri) * ((shape - 0.5f) * 2.0f));
 }
 
 inline std::uint32_t hash32(std::uint32_t x) {
@@ -569,7 +827,13 @@ inline void foldKaleido(float& u, float& v, float n) {
 struct Frame {
   Recipe r;
   float asp = 1.0f;
+  float reach = 1.0f;     // sqrt(asp^2 + 1) + 0.05: beyond the corners, where a fold or mirror line starts
   float phA = 0, phB = 0, wob = 0, twi = 0, spinA = 0, cyc = 0, orb = 0;
+  // The same for every pixel of the frame, so worked out once for it (in
+  // render, by the very calls signalAt made for each pixel before).
+  float spinCos = 1, spinSin = 0;       // cos and sin of spinA
+  float twistSway = 0;                  // sin(twi)
+  float orbitU = 0, orbitV = 0;         // sin(orb), sin(orb x 1.37 + 1)
   float colourTurn = 0;
   float audio = 0;
   float zoom = 1;
@@ -596,13 +860,17 @@ struct Frame {
 };
 
 // The signal before the scan lines: deflection, oscillators, mixer, figure,
-// keyer. Also gives the sprite's hue offset.
+// keyer. Also gives the sprite's hue offset. kSprites false is the signal
+// under a sprite (the chain without its sprite stage); keeping that a
+// separate instance keeps this function out of its own call, so the compiler
+// can put it inline in the per-pixel loops.
+template <bool kSprites = true>
 inline float signalAt(const Frame& F, float u, float v, float& hueOff) {
   const Recipe& r = F.r;
   hueOff = 0.0f;
   // Turn, fold, mirror.
   if (F.spinA != 0.0f) {
-    const float c = std::cos(F.spinA), s = std::sin(F.spinA);
+    const float c = F.spinCos, s = F.spinSin;
     const float x = u * c - v * s, y = u * s + v * c;
     u = x; v = y;
   }
@@ -629,8 +897,7 @@ inline float signalAt(const Frame& F, float u, float v, float& hueOff) {
     }
   } else if (r.kaleido > 0.0f) {
     // One fold is a mirror across the horizontal axis (v -> |v|).
-    const float reach = std::sqrt(F.asp * F.asp + 1.0f) + 0.05f;
-    const float edge = reach * (1.0f - r.kaleido);
+    const float edge = F.reach * (1.0f - r.kaleido);
     if (v < -edge) v = -2.0f * edge - v;
   }
   // THE MIRROR LINE SWEEPS IN from beyond the edge to the centre. A blend of
@@ -639,7 +906,7 @@ inline float signalAt(const Frame& F, float u, float v, float& hueOff) {
   // mirrored machine and one that is not. At 0 and 1 this is exactly the old
   // mirror (identity, |u|).
   {
-    const float reach = std::sqrt(F.asp * F.asp + 1.0f) + 0.05f;
+    const float reach = F.reach;
     if (r.mirrorX > 0.0f) {
       const float edge = reach * (1.0f - std::min(1.0f, r.mirrorX));
       if (u < -edge) u = -2.0f * edge - u;
@@ -678,7 +945,7 @@ inline float signalAt(const Frame& F, float u, float v, float& hueOff) {
   // a machine without one is not squashed: cos(phase) on its own made the
   // last moment before arriving somewhere a different picture from the
   // arrival (a 0.28 jump in one frame, measured).
-  if (r.twist != 0.0f) u *= std::cos(r.twist * (v * 2.0f + 0.8f * std::sin(F.twi)));
+  if (r.twist != 0.0f) u *= std::cos(r.twist * (v * 2.0f + 0.8f * F.twistSway));
   v += r.bend * (u * u - 0.3f);
   u *= F.zoom;
   v *= F.zoom;
@@ -703,18 +970,31 @@ inline float signalAt(const Frame& F, float u, float v, float& hueOff) {
   if (r.figure > 0.0f) {
     // It wanders on a slow Lissajous path, so the frame store has a trail
     // to show.
-    const float fu = u - r.orbit * std::sin(F.orb), fv = v - r.orbit * 0.6f * std::sin(F.orb * 1.37f + 1.0f);
+    const float fu = u - r.orbit * F.orbitU, fv = v - r.orbit * 0.6f * F.orbitV;
     const float frad = std::sqrt(fu * fu + fv * fv);
-    float d;
-    const float sides = r.figureSides;
-    if (sides >= 3.0f) {
-      const float n = sides;
+    // THE SHAPE MORPHS, NOT SNAPS (12-20): a disc below 3 sides, a polygon
+    // from 3. On the way between a disc and a triangle the sides crossed 3 in
+    // one frame and the figure jumped from one to the other, and between whole
+    // numbers of sides the polygon's segments did not meet (James: "a weird
+    // skip/jump" around 22 s). Now the disc turns into the triangle as the
+    // sides go from 0 to 3, and n sides turns into n + 1 between them; at a
+    // whole number it is exactly the shape it always was.
+    const float size = r.figureSize * F.figureGrow;
+    const float sides = std::max(0.0f, r.figureSides);
+    const float ang0 = std::atan2(fv, fu) + 1.5708f;
+    auto polygon = [&](float n) {
       const float seg = static_cast<float>(kTau) / n;
-      float ang = std::atan2(fv, fu) + 1.5708f;
-      ang = ang - seg * std::floor(ang / seg) - seg * 0.5f;
-      d = frad * std::cos(ang) / std::cos(seg * 0.5f) - r.figureSize * F.figureGrow;
+      const float ang = ang0 - seg * std::floor(ang0 / seg) - seg * 0.5f;
+      return frad * std::cos(ang) / std::cos(seg * 0.5f) - size;
+    };
+    float d;
+    if (sides >= 3.0f) {
+      const float lo = std::floor(sides), t = sides - lo;
+      const float fewer = polygon(lo);
+      d = t > 0.0f ? fewer + (polygon(lo + 1.0f) - fewer) * t : fewer;
     } else {
-      d = frad - r.figureSize * F.figureGrow;
+      const float disc = frad - size;
+      d = sides > 0.0f ? disc + (polygon(3.0f) - disc) * (sides / 3.0f) : disc;
     }
     const float core = std::clamp(0.5f - d * 25.0f, 0.0f, 1.0f);
     const float halo = std::exp(-std::fabs(d) * 9.0f) * 0.55f;
@@ -730,7 +1010,7 @@ inline float signalAt(const Frame& F, float u, float v, float& hueOff) {
   }
   // Sprites: 8x8 left-right symmetric pixel figures, chosen by the cell's
   // hash, shown where the signal under the cell is bright, two frames each.
-  if (r.sprites > 0.0f) {
+  if (kSprites && r.sprites > 0.0f) {
     const float cell = 2.0f / std::max(2.0f, r.spriteGrid);
     const float gx = (u + F.asp) / cell, gy = (v + 1.0f) / cell;
     const float cx = std::floor(gx), cy = std::floor(gy);
@@ -746,9 +1026,7 @@ inline float signalAt(const Frame& F, float u, float v, float& hueOff) {
       const int col = px < 4 ? px : 7 - px;
       if ((frameBits >> (py * 4 + col)) & 1U) {
         float dummy;
-        Frame G = F;
-        G.r.sprites = 0;
-        const float under = signalAt(G, (cx + 0.5f) * cell - F.asp, (cy + 0.5f) * cell - 1.0f, dummy);
+        const float under = signalAt<false>(F, (cx + 0.5f) * cell - F.asp, (cy + 0.5f) * cell - 1.0f, dummy);
         val = under > 0.42f ? 0.55f + 0.45f * under : 0.0f;
       }
     }
@@ -765,9 +1043,10 @@ inline float signalAt(const Frame& F, float u, float v, float& hueOff) {
 template <typename Par>
 inline void drawBeam(State& st, const Frame& F, const Audio& audio, Par&& par) {
   const int W = st.iw, H = st.ih;
-  std::fill(st.beamBuf.begin(), st.beamBuf.end(), 0.0f);
   const Recipe& r = F.r;
+  // Without a beam the buffer is not read (the frame tests the same amount).
   if (r.beam <= 0.001f) return;
+  std::fill(st.beamBuf.begin(), st.beamBuf.end(), 0.0f);
   const int M = 3000;
   const float ph = static_cast<float>(st.beamPh);
   const float amp = 0.55f + 0.6f * F.audio;
@@ -838,38 +1117,72 @@ inline void boxBlurRgb(std::vector<float>& img, std::vector<float>& tmp, int W, 
     for (int y = y0; y < y1; ++y) {
       const float* row = img.data() + static_cast<std::size_t>(y) * W * 3;
       float* out = tmp.data() + static_cast<std::size_t>(y) * W * 3;
-      for (int c = 0; c < 3; ++c) {
-        float acc = 0;
-        for (int k = -rad; k <= rad; ++k) acc += row[std::clamp(k, 0, W - 1) * 3 + c];
-        for (int x = 0; x < W; ++x) {
-          out[x * 3 + c] = acc * inv;
-          acc += row[std::min(W - 1, x + rad + 1) * 3 + c] - row[std::max(0, x - rad) * 3 + c];
-        }
+      // The three channels' running sums move along the row together, each
+      // the same sum in the same order as one channel at a time; only the
+      // two ends need the edge clamped.
+      float acc[3] = {0, 0, 0};
+      for (int k = -rad; k <= rad; ++k) {
+        const float* p = row + std::clamp(k, 0, W - 1) * 3;
+        for (int c = 0; c < 3; ++c) acc[c] += p[c];
       }
+      const int midLo = std::min(W, rad), midHi = std::max(midLo, W - rad - 1);
+      auto step = [&](int x, int addAt, int subAt) {
+        const float* a = row + addAt * 3;
+        const float* s = row + subAt * 3;
+        float* o = out + x * 3;
+        for (int c = 0; c < 3; ++c) {
+          o[c] = acc[c] * inv;
+          acc[c] += a[c] - s[c];
+        }
+      };
+      int x = 0;
+      for (; x < midLo; ++x) step(x, std::min(W - 1, x + rad + 1), std::max(0, x - rad));
+      for (; x < midHi; ++x) step(x, x + rad + 1, x - rad);
+      for (; x < W; ++x) step(x, std::min(W - 1, x + rad + 1), std::max(0, x - rad));
     }
   });
   // Columns, in bands of columns (the helper splits by its first number).
+  // Every column of the band runs down the picture together, a row at a
+  // time, each with its own running sum: the same sums in the same order as
+  // one column at a time, but reading memory along the rows instead of a
+  // whole row apart at every step (that was most of the glow's time).
   par(W, H * 6, [&](int x0, int x1) {
-    for (int x = x0; x < x1; ++x) {
-      for (int c = 0; c < 3; ++c) {
-        float acc = 0;
-        for (int k = -rad; k <= rad; ++k) acc += tmp[(static_cast<std::size_t>(std::clamp(k, 0, H - 1)) * W + x) * 3 + c];
-        for (int y = 0; y < H; ++y) {
-          img[(static_cast<std::size_t>(y) * W + x) * 3 + c] = acc * inv;
-          acc += tmp[(static_cast<std::size_t>(std::min(H - 1, y + rad + 1)) * W + x) * 3 + c] -
-                 tmp[(static_cast<std::size_t>(std::max(0, y - rad)) * W + x) * 3 + c];
-        }
+    const std::size_t n = static_cast<std::size_t>(x1 - x0) * 3;
+    std::vector<float> acc(n, 0.0f);
+    for (int k = -rad; k <= rad; ++k) {
+      const float* src = tmp.data() + (static_cast<std::size_t>(std::clamp(k, 0, H - 1)) * W + x0) * 3;
+      for (std::size_t i = 0; i < n; ++i) acc[i] += src[i];
+    }
+    for (int y = 0; y < H; ++y) {
+      float* dst = img.data() + (static_cast<std::size_t>(y) * W + x0) * 3;
+      const float* add = tmp.data() + (static_cast<std::size_t>(std::min(H - 1, y + rad + 1)) * W + x0) * 3;
+      const float* sub = tmp.data() + (static_cast<std::size_t>(std::max(0, y - rad)) * W + x0) * 3;
+      for (std::size_t i = 0; i < n; ++i) {
+        dst[i] = acc[i] * inv;
+        acc[i] += add[i] - sub[i];
       }
     }
   });
 }
 
-// Build one frame into `rgba` (outW x outH, RGBA8). `par(height, width, fn)`
-// runs fn(firstRow, endRow) over bands, as detail::parallelRows does.
-template <typename Par>
-inline Where render(State& st, const Controls& c, double animTime, const Audio& audio, int outW, int outH,
-                    std::uint8_t* rgba, Par&& par) {
-  if (outW <= 0 || outH <= 0) return {};
+// ---------------------------------------------------------------------------
+// ONE MOMENT, WITHOUT ITS PIXELS. stepFrame moves the tunnel on and works out
+// every number the frame's pixels read; render (the CPU) and the graphics
+// card's plan (MediaEngine::planGpuSource) both start from it, so the two
+// travel, swing and listen the same way.
+// ---------------------------------------------------------------------------
+struct Step {
+  Where where;
+  Frame F;
+  double dt = 0.0;
+  bool reset = false;        // start the picture afresh (a jump in time, the first frame)
+  int IW = 0, IH = 0;        // the internal raster
+  float fbAmount = 0.0f;
+  float brightK = 1.0f;
+};
+
+inline Step stepFrame(State& st, const Controls& c, double animTime, const Audio& audio, int outW, int outH) {
+  Step out;
   // The time step. A jump back or a long gap (a restart, a scrub) starts
   // clean rather than integrating a minute in one frame.
   double dt = animTime - st.lastTime;
@@ -880,21 +1193,42 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
 
   // Where in time, and the recipe there.
   const Where where = advance(st, c, dt);
+  out.where = where;
   st.started = true;
   const auto& list = stations();
-  Frame F;
-  const Recipe& ra = list[static_cast<std::size_t>(where.a)].r;
-  const Recipe& rb = list[static_cast<std::size_t>(where.b)].r;
+  Frame& F = out.F;
+  // Each machine with its own controls applied, before the two are mixed, so
+  // a journey blends one machine's settings into the next's.
+  Recipe tweakA, tweakB;
+  const Recipe* pa = &list[static_cast<std::size_t>(where.a)].r;
+  const Recipe* pb = &list[static_cast<std::size_t>(where.b)].r;
+  if (c.tweak) {
+    tweakA = tweakedRecipe(*pa, c.tweak + static_cast<std::ptrdiff_t>(where.a) * kTweakStride);
+    tweakB = tweakedRecipe(*pb, c.tweak + static_cast<std::ptrdiff_t>(where.b) * kTweakStride);
+    pa = &tweakA;
+    pb = &tweakB;
+  }
+  const Recipe& ra = *pa;
+  const Recipe& rb = *pb;
   F.r = mixRecipes(ra, rb, static_cast<float>(where.w));
   Recipe& r = F.r;
   // The journey (Frame::between and the grows): resting values at a machine.
   {
     const float w = static_cast<float>(std::clamp(where.w, 0.0, 1.0));
     F.between = where.a == where.b ? 0.0f : 4.0f * w * (1.0f - w);
-    // The journey's flow, from the pair of machines (either direction).
+    // The journey's flow: its own each time the picture sets off between
+    // two machines (James 12-19: "more randomized, particularly direction"),
+    // drawn while it is still at a machine, where the flow has no strength.
     {
-      const int lo = std::min(where.a, where.b), hi = std::max(where.a, where.b);
-      std::uint32_t seed = static_cast<std::uint32_t>(lo * 7919 + hi * 104729 + 17);
+      // (Turning back along the same two, there and back, is a journey too.)
+      if (where.a != st.legA || where.b != st.legB || st.journeyDir != st.legDir) {
+        st.dice ^= st.dice << 13; st.dice ^= st.dice >> 17; st.dice ^= st.dice << 5;
+        st.legSeed = st.dice;
+        st.legA = where.a;
+        st.legB = where.b;
+        st.legDir = st.journeyDir;
+      }
+      std::uint32_t seed = st.legSeed | 1U;
       auto next01 = [&seed]() {
         seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5;
         return static_cast<float>(seed % 100000u) / 100000.0f;
@@ -916,13 +1250,41 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
       F.flowTurn = next01() < 0.5f ? -1.0f : 1.0f;
     }
     F.flowClock = static_cast<float>(std::fmod(animTime, 100.0 * kTau));
-    auto grow = [](float mixed, float x, float y) {
+    // How grown the beam, the figure and the sprites are. Parked at a
+    // machine each has its size as built: the amount there over the larger
+    // of that machine's and the next one's (the last machine: the one before),
+    // worked out from that pair exactly as when parked.
+    const int last = static_cast<int>(list.size()) - 1;
+    auto atRest = [&](int s, float Recipe::*f) {
+      const int p = std::min(s, std::max(0, last - 1));
+      const float x = list[static_cast<std::size_t>(p)].r.*f;
+      const float y = list[static_cast<std::size_t>(std::min(last, p + 1))].r.*f;
+      const float there = x + (y - x) * (s > p ? 1.0f : 0.0f);
       const float most = std::max(x, y);
-      return most > 1e-4f ? std::clamp(mixed / most, 0.0f, 1.0f) : 1.0f;
+      return most > 1e-4f ? std::clamp(there / most, 0.0f, 1.0f) : 1.0f;
     };
-    F.beamGrow = grow(r.beam, ra.beam, rb.beam);
-    F.figureGrow = std::sqrt(grow(r.figure, ra.figure, rb.figure));
-    F.spriteGrow = grow(r.sprites, ra.sprites, rb.sprites);
+    // Between two machines it runs from the one's size to the other's. It
+    // was the amount over the larger of the two it was between, which jumped
+    // where a journey left a machine by another pair than it came by: at
+    // Waveblitter the trace arrived from VIDIUM at half the size it set off
+    // with towards Chromascope (James 12-20: "a weird jump cut"). Now what it
+    // is measured against glides from the one machine's to the other's; a
+    // machine without it takes the other's, so it still grows from the centre.
+    auto grow = [&](float Recipe::*f) {
+      const float x = ra.*f, y = rb.*f;
+      const bool hasX = x > 1e-4f, hasY = y > 1e-4f;
+      if (!hasX && !hasY) return 1.0f;
+      const float gx = hasX ? atRest(where.a, f) : 0.0f;
+      const float gy = hasY ? atRest(where.b, f) : 0.0f;
+      if (w <= 0.0f && hasX) return gx;
+      if (w >= 1.0f && hasY) return gy;
+      const float dx = hasX ? x / gx : y / gy;
+      const float dy = hasY ? y / gy : dx;
+      return std::clamp(r.*f / (dx + (dy - dx) * w), 0.0f, 1.0f);
+    };
+    F.beamGrow = grow(&Recipe::beam);
+    F.figureGrow = std::sqrt(grow(&Recipe::figure));
+    F.spriteGrow = grow(&Recipe::sprites);
     F.spriteFull = std::max(ra.sprites, rb.sprites);
   }
 
@@ -956,6 +1318,11 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
   F.spinA = static_cast<float>(st.spinA);
   F.cyc = static_cast<float>(st.cyc);
   F.orb = static_cast<float>(st.orb);
+  F.spinCos = std::cos(F.spinA);
+  F.spinSin = std::sin(F.spinA);
+  F.twistSway = std::sin(F.twi);
+  F.orbitU = std::sin(F.orb);
+  F.orbitV = std::sin(F.orb * 1.37f + 1.0f);
   F.colourTurn = static_cast<float>(c.colour);
   F.spriteFrame = static_cast<float>(std::floor(animTime * speed * 1.6));
   const double scaleK = std::pow(2.0, (0.5 - std::clamp(c.scale, 0.0, 1.0)) * 2.0);   // 0.5x - 2x
@@ -969,12 +1336,112 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
   const int IH = std::min(detail == 0 ? 240 : (detail == 1 ? 360 : 540), std::max(90, outH));
   const int IW = std::max(16, static_cast<int>(std::lround(static_cast<double>(IH) * outW / outH)));
   F.asp = static_cast<float>(IW) / IH;
+  F.reach = std::sqrt(F.asp * F.asp + 1.0f) + 0.05f;
+  out.dt = dt;
+  out.reset = reset;
+  out.IW = IW;
+  out.IH = IH;
+  out.fbAmount = fbAmount;
+  out.brightK = brightK;
+  return out;
+}
+
+// The rest of the frame's own numbers: the feedback's turn and zoom, the scan
+// lines, the echoes, the beam's colour, the blocks and the snow.
+struct Numbers {
+  float fzc = 1, fzs = 0;
+  HueTurn fbTurn {0.0f};
+  float lineDy = 0.5f, lineHalf = 0.1f;
+  int lineRows = 0;
+  int gap = 1;
+  // THE ECHOES' DELAY IN FRAMES, NOT ROUNDED (12-20): on the way between two
+  // machines with different gaps, a rounded gap stepped from 5 frames to 4 in
+  // one frame and every echo jumped (James: "the transition and morph around
+  // 22 to 24 seconds had a weird skip/jump"). Each echo now reads the two
+  // stored frames either side of its delay and mixes them, so the echoes
+  // slide in as smoothly as the rest of the journey.
+  float gapF = 1.0f;
+  HueTurn echoTurns[3] = {HueTurn {0.0f}, HueTurn {0.0f}, HueTurn {0.0f}};
+  float beamR = 0, beamG = 0, beamB = 0;
+  float blockF = 1, b0 = 1, b1 = 2, bw = 0, blockMix = 0;
+  float noiseK = 0;
+};
+
+// Which stored frames echo k reads (0, 1, 2: a delay of 1, 2, 3 gaps):
+// `first` the one at the delay rounded down, `second` the next older, `mix`
+// how far toward it. -1 for one not stored yet. The store's slot being
+// written (ringHead) is never one read, so the oldest kept is kRing - 1 back.
+struct EchoSlots { int first = -1, second = -1; float mix = 0.0f; };
+inline EchoSlots echoSlots(float gapF, int k, int ringHead, int ringFilled, int ring) {
+  EchoSlots out;
+  const float delay = std::clamp(gapF, 1.0f, 5.0f) * static_cast<float>(k + 1);
+  const int back = static_cast<int>(std::floor(delay));
+  if (back > ringFilled || back >= ring) return out;
+  const int next = std::min({back + 1, ringFilled, ring - 1});
+  out.first = ((ringHead - back) % ring + ring) % ring;
+  out.second = ((ringHead - next) % ring + ring) % ring;
+  out.mix = next > back ? delay - static_cast<float>(back) : 0.0f;
+  return out;
+}
+
+inline Numbers numbersFor(const Step& sp) {
+  Numbers n;
+  const Recipe& r = sp.F.r;
+  const double dt = sp.dt;
+  const int IH = sp.IH;
+  // Feedback's per-frame transform: zoom and turn per SECOND, taken per frame.
+  const float fz = static_cast<float>(std::pow(static_cast<double>(r.fbZoom), dt));
+  const float fr = static_cast<float>(r.fbRotate * dt * kTau / 360.0);
+  n.fzc = std::cos(fr) / fz;
+  n.fzs = std::sin(fr) / fz;
+  n.fbTurn = HueTurn(r.fbHue * static_cast<float>(dt * 60.0));
+  n.lineDy = 2.0f / std::max(4.0f, r.lineCount);
+  // Never thinner than about a pixel of the raster, or lines break up.
+  n.lineHalf = std::max(n.lineDy * std::max(0.08f, r.lineWidth) * 0.5f, 1.1f / IH);
+  n.lineRows = static_cast<int>(std::ceil(2.0f / n.lineDy)) + 4;   // k from -1 to the last + 2
+  // The echoes' delays and colours.
+  n.gap = std::clamp(static_cast<int>(std::lround(r.echoGap)), 1, 5);
+  n.gapF = std::clamp(r.echoGap, 1.0f, 5.0f);
+  n.echoTurns[0] = HueTurn(r.echoHue);
+  n.echoTurns[1] = HueTurn(r.echoHue * 2);
+  n.echoTurns[2] = HueTurn(r.echoHue * 3);
+  // The beam's own colour is one colour for the whole frame.
+  if (r.beam > 0.001f) {
+    hsvToRgb(r.hue + sp.F.colourTurn + r.hueSpread * 0.5f + sp.F.cyc, std::clamp(r.sat, 0.0f, 1.0f) * (1.0f - r.mono), 1.0f,
+             n.beamR, n.beamG, n.beamB);
+    if (r.mono > 0.0f) {
+      n.beamR += (r.tintR - n.beamR) * r.mono; n.beamG += (r.tintG - n.beamG) * r.mono; n.beamB += (r.tintB - n.beamB) * r.mono;
+    }
+  }
+  // Up to the output: bilinear, or blocks for the pixel look, faded between
+  // the two block sizes either side so growing pixels never snap.
+  n.blockF = 1.0f + r.pixel * r.pixel * 14.0f;
+  n.b0 = std::floor(n.blockF);
+  n.b1 = n.b0 + 1.0f;
+  n.bw = n.blockF - n.b0;
+  n.blockMix = std::clamp(r.pixel * 5.0f, 0.0f, 1.0f);
+  n.noiseK = r.noise * 0.35f;
+  return n;
+}
+
+// Build one frame into `rgba` (outW x outH, RGBA8). `par(height, width, fn)`
+// runs fn(firstRow, endRow) over bands, as detail::parallelRows does.
+template <typename Par>
+inline Where render(State& st, const Controls& c, double animTime, const Audio& audio, int outW, int outH,
+                    std::uint8_t* rgba, Par&& par) {
+  if (outW <= 0 || outH <= 0) return {};
+  Step sp = stepFrame(st, c, animTime, audio, outW, outH);
+  const Where where = sp.where;
+  Frame& F = sp.F;
+  const Recipe& r = F.r;
+  bool reset = sp.reset;
+  const int IW = sp.IW, IH = sp.IH;
+  const float fbAmount = sp.fbAmount, brightK = sp.brightK;
   if (st.iw != IW || st.ih != IH) {
     st.iw = IW; st.ih = IH;
     const std::size_t n = static_cast<std::size_t>(IW) * IH;
     st.prev.assign(n * 3, 0.0f);
     st.cur.assign(n * 3, 0.0f);
-    st.dry.assign(n * 3, 0.0f);
     st.beamBuf.assign(n, 0.0f);
     st.ring.assign(n * 3 * State::kRing, 0);
     st.ringHead = 0;
@@ -989,18 +1456,15 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
 
   drawBeam(st, F, audio, par);
 
-  // Feedback's per-frame transform: zoom and turn per SECOND, taken per frame.
-  const float fz = static_cast<float>(std::pow(static_cast<double>(r.fbZoom), dt));
-  const float fr = static_cast<float>(r.fbRotate * dt * kTau / 360.0);
-  const float fzc = std::cos(fr) / fz, fzs = std::sin(fr) / fz;
-  const HueTurn fbTurn(r.fbHue * static_cast<float>(dt * 60.0));
-  const float lineDy = 2.0f / std::max(4.0f, r.lineCount);
-  // Never thinner than about a pixel of the raster, or lines break up.
-  float lineHalf = std::max(lineDy * std::max(0.08f, r.lineWidth) * 0.5f, 1.1f / IH);
+  const Numbers nums = numbersFor(sp);
+  const float fzc = nums.fzc, fzs = nums.fzs;
+  const HueTurn& fbTurn = nums.fbTurn;
+  const float lineDy = nums.lineDy;
+  const float lineHalf = nums.lineHalf;
   // A scan line's signal depends only on its column, so each is worked out
   // once per column here rather than four times per pixel below (Videomancer
   // and Scanimate: about half their frame).
-  const int lineRows = static_cast<int>(std::ceil(2.0f / lineDy)) + 4;   // k from -1 to the last + 2
+  const int lineRows = nums.lineRows;
   if (r.lines > 0.001f) {
     st.lineSig.resize(static_cast<std::size_t>(lineRows) * IW);
     par(lineRows, IW * 24, [&](int k0, int k1) {
@@ -1015,21 +1479,25 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
     });
   }
 
-  // The echoes' delays and colours.
-  const int gap = std::clamp(static_cast<int>(std::lround(r.echoGap)), 1, 5);
-  const HueTurn echoTurns[3] = {HueTurn(r.echoHue), HueTurn(r.echoHue * 2), HueTurn(r.echoHue * 3)};
+  // The echoes' delays and colours: each echo between the two stored frames
+  // either side of its delay (echoSlots), mixed by how far between it is.
+  const HueTurn* echoTurns = nums.echoTurns;
   const std::uint8_t* echoFrames[3] = {nullptr, nullptr, nullptr};
+  const std::uint8_t* echoNext[3] = {nullptr, nullptr, nullptr};
+  float echoMix[3] = {0.0f, 0.0f, 0.0f};
   if (r.echo > 0.001f) {
     for (int k = 0; k < 3; ++k) {
-      const int back = gap * (k + 1);
-      if (back <= st.ringFilled) {
-        const int idx = ((st.ringHead - back) % State::kRing + State::kRing) % State::kRing;
-        echoFrames[k] = st.ring.data() + static_cast<std::size_t>(idx) * IW * IH * 3;
-      }
+      const EchoSlots e = echoSlots(nums.gapF, k, st.ringHead, st.ringFilled, State::kRing);
+      if (e.first < 0) continue;
+      echoFrames[k] = st.ring.data() + static_cast<std::size_t>(e.first) * IW * IH * 3;
+      echoNext[k] = st.ring.data() + static_cast<std::size_t>(e.second) * IW * IH * 3;
+      echoMix[k] = e.mix;
     }
   }
 
   const float colourTurn = F.colourTurn;
+  const float beamR = nums.beamR, beamG = nums.beamG, beamB = nums.beamB;
+  std::uint8_t* const ringSlot = st.ring.data() + static_cast<std::size_t>(st.ringHead) * IW * IH * 3;
   par(IH, IW * 12, [&](int y0, int y1) {
     for (int y = y0; y < y1; ++y) {
       const float v = 1.0f - (y + 0.5f) * 2.0f / IH;
@@ -1063,7 +1531,9 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
         const float ramp = std::clamp((xf - 0.75f) / 0.25f, 0.0f, 1.0f);
         const float q = std::clamp((xi + ramp * ramp * (3.0f - 2.0f * ramp) + 0.5f) / L, 0.0f, 1.0f);
         const float sq = sv + (q - sv) * r.quant;
-        const float value = std::pow(std::clamp(sq, 0.0f, 1.0f), r.contrast) * r.gain;
+        // pow(x, 1) is x, and most machines leave the contrast at 1.
+        const float base = std::clamp(sq, 0.0f, 1.0f);
+        const float value = (r.contrast == 1.0f ? base : std::pow(base, r.contrast)) * r.gain;
         float R, G, B;
         hsvToRgb(r.hue + colourTurn + r.hueSpread * sq + F.cyc + hueOff, std::clamp(r.sat, 0.0f, 1.0f), value, R, G, B);
         if (r.mono > 0.0f) {
@@ -1076,17 +1546,16 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
         if (r.beam > 0.001f) {
           const float bv = std::min(1.5f, st.beamBuf[static_cast<std::size_t>(y) * IW + x]) * r.beam;
           if (bv > 0.0f) {
-            float br, bg, bb;
-            hsvToRgb(r.hue + colourTurn + r.hueSpread * 0.5f + F.cyc, std::clamp(r.sat, 0.0f, 1.0f) * (1.0f - r.mono), 1.0f, br, bg, bb);
-            if (r.mono > 0.0f) {
-              br += (r.tintR - br) * r.mono; bg += (r.tintG - bg) * r.mono; bb += (r.tintB - bb) * r.mono;
-            }
-            R += br * bv; G += bg * bv; B += bb * bv;
+            R += beamR * bv; G += beamG * bv; B += beamB * bv;
           }
         }
         {
-          float* d = st.dry.data() + (static_cast<std::size_t>(y) * IW + x) * 3;
-          d[0] = std::clamp(R, 0.0f, 1.0f); d[1] = std::clamp(G, 0.0f, 1.0f); d[2] = std::clamp(B, 0.0f, 1.0f);
+          // The frame store keeps this frame as it is now, before feedback
+          // and the echoes. Its slot (the oldest) is never one an echo reads.
+          std::uint8_t* d = ringSlot + (static_cast<std::size_t>(y) * IW + x) * 3;
+          d[0] = static_cast<std::uint8_t>(std::clamp(R, 0.0f, 1.0f) * 255.0f + 0.5f);
+          d[1] = static_cast<std::uint8_t>(std::clamp(G, 0.0f, 1.0f) * 255.0f + 0.5f);
+          d[2] = static_cast<std::uint8_t>(std::clamp(B, 0.0f, 1.0f) * 255.0f + 0.5f);
         }
         // Feedback: the last frame, turned, zoomed and tinted, screened under.
         if (fbAmount > 0.001f) {
@@ -1115,8 +1584,12 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
           float fall = 0.62f * r.echo;
           for (int k = 0; k < 3; ++k) {
             if (!echoFrames[k]) break;
-            const std::uint8_t* e = echoFrames[k] + (static_cast<std::size_t>(y) * IW + x) * 3;
-            float er = e[0] / 255.0f * fall, eg = e[1] / 255.0f * fall, eb = e[2] / 255.0f * fall;
+            const std::size_t at = (static_cast<std::size_t>(y) * IW + x) * 3;
+            const std::uint8_t* e = echoFrames[k] + at;
+            const std::uint8_t* e2 = echoNext[k] + at;
+            const float t = echoMix[k];
+            float er = (e[0] + (e2[0] - e[0]) * t) / 255.0f * fall, eg = (e[1] + (e2[1] - e[1]) * t) / 255.0f * fall,
+                  eb = (e[2] + (e2[2] - e[2]) * t) / 255.0f * fall;
             echoTurns[k].apply(er, eg, eb);
             er = std::max(0.0f, er); eg = std::max(0.0f, eg); eb = std::max(0.0f, eb);
             R = R + er - R * er; G = G + eg - G * eg; B = B + eb - B * eb;
@@ -1136,19 +1609,18 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
   // its own echoes too: an echo of an echo screened back each frame ran
   // away to white.
   st.prev = st.cur;
-  {
-    std::uint8_t* slot = st.ring.data() + static_cast<std::size_t>(st.ringHead) * IW * IH * 3;
-    const std::size_t n = static_cast<std::size_t>(IW) * IH * 3;
-    for (std::size_t i = 0; i < n; ++i) slot[i] = static_cast<std::uint8_t>(st.dry[i] * 255.0f + 0.5f);
-    st.ringHead = (st.ringHead + 1) % State::kRing;
-    st.ringFilled = std::min(State::kRing - 1, st.ringFilled + 1);
-  }
+  st.ringHead = (st.ringHead + 1) % State::kRing;
+  st.ringFilled = std::min(State::kRing - 1, st.ringFilled + 1);
 
   // Glow: the bright parts, blurred, screened back over.
   if (r.glow > 0.001f) {
     std::vector<float>& bright = st.tmp;
     bright.resize(st.cur.size());
-    for (std::size_t i = 0; i < st.cur.size(); ++i) bright[i] = std::max(0.0f, st.cur[i] - 0.25f) * 1.4f;
+    par(IH, IW * 3, [&](int y0, int y1) {
+      for (std::size_t i = static_cast<std::size_t>(y0) * IW * 3; i < static_cast<std::size_t>(y1) * IW * 3; ++i) {
+        bright[i] = std::max(0.0f, st.cur[i] - 0.25f) * 1.4f;
+      }
+    });
     const int rad = std::max(1, IH / 90);
     boxBlurRgb(bright, st.blurTmp, IW, IH, rad, par);
     boxBlurRgb(bright, st.blurTmp, IW, IH, rad * 2, par);
@@ -1195,59 +1667,196 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
   // Up to the output: bilinear, or blocks for the pixel look, faded between
   // the two block sizes either side so growing pixels never snap; then the
   // CRT's lines and the snow.
-  const float blockF = 1.0f + r.pixel * r.pixel * 14.0f;
-  const float b0 = std::floor(blockF), b1 = b0 + 1.0f, bw = blockF - b0;
-  const float blockMix = std::clamp(r.pixel * 5.0f, 0.0f, 1.0f);
+  const float b0 = nums.b0, b1 = nums.b1, bw = nums.bw;
+  const float blockMix = nums.blockMix;
   const float sxK = static_cast<float>(IW) / outW, syK = static_cast<float>(IH) / outH;
   const float scanPeriod = std::max(2.0f, static_cast<float>(outH) / std::min(IH, 288));
   const std::uint32_t frameSeed = static_cast<std::uint32_t>(st.frameNo) * 0x9e3779b9U;
-  const float noiseK = r.noise * 0.35f;
-  par(outH, outW, [&](int y0, int y1) {
-    for (int y = y0; y < y1; ++y) {
-      const float sy = (y + 0.5f) * syK - 0.5f;
-      const int iy = std::clamp(static_cast<int>(std::floor(sy)), 0, IH - 1);
-      const int iy1 = std::min(IH - 1, iy + 1);
-      const float wy = std::clamp(sy - std::floor(sy), 0.0f, 1.0f);
-      const float scanK = 1.0f - r.scan * 0.55f * (0.5f - 0.5f * std::cos(static_cast<float>(kTau) * (y + 0.5f) / scanPeriod));
-      const int qy0 = std::clamp(static_cast<int>((std::floor((sy + 0.5f) / b0) + 0.5f) * b0), 0, IH - 1);
-      const int qy1 = std::clamp(static_cast<int>((std::floor((sy + 0.5f) / b1) + 0.5f) * b1), 0, IH - 1);
-      const float* r0 = st.cur.data() + static_cast<std::size_t>(iy) * IW * 3;
-      const float* r1 = st.cur.data() + static_cast<std::size_t>(iy1) * IW * 3;
-      std::uint8_t* out = rgba + static_cast<std::size_t>(y) * outW * 4;
-      for (int x = 0; x < outW; ++x) {
-        const float sx = (x + 0.5f) * sxK - 0.5f;
-        const int ix = std::clamp(static_cast<int>(std::floor(sx)), 0, IW - 1);
-        const int ix1 = std::min(IW - 1, ix + 1);
-        const float wx = std::clamp(sx - std::floor(sx), 0.0f, 1.0f);
-        float px[3];
-        for (int k = 0; k < 3; ++k) {
-          const float top = r0[ix * 3 + k] + (r0[ix1 * 3 + k] - r0[ix * 3 + k]) * wx;
-          const float bot = r1[ix * 3 + k] + (r1[ix1 * 3 + k] - r1[ix * 3 + k]) * wx;
-          px[k] = top + (bot - top) * wy;
+  const float noiseK = nums.noiseK;
+  // Where each output column reads the raster depends only on the column, so
+  // it is worked out once per frame here, not once per pixel below: the same
+  // arithmetic, a sixth of the work of this stage. (At 1080p this stage, two
+  // million pixels, was as long as drawing the raster itself.)
+  st.colAt.resize(static_cast<std::size_t>(outW));
+  for (int x = 0; x < outW; ++x) {
+    Column& col = st.colAt[static_cast<std::size_t>(x)];
+    const float sx = (x + 0.5f) * sxK - 0.5f;
+    const int ix = std::clamp(static_cast<int>(std::floor(sx)), 0, IW - 1);
+    col.i0 = ix * 3;
+    col.i1 = std::min(IW - 1, ix + 1) * 3;
+    col.w = std::clamp(sx - std::floor(sx), 0.0f, 1.0f);
+    col.q0 = std::clamp(static_cast<int>((std::floor((sx + 0.5f) / b0) + 0.5f) * b0), 0, IW - 1) * 3;
+    col.q1 = std::clamp(static_cast<int>((std::floor((sx + 0.5f) / b1) + 0.5f) * b1), 0, IW - 1) * 3;
+  }
+  const Column* cols = st.colAt.data();
+  // The pixel look and the snow are decided once for the frame, so the loop
+  // over two million pixels carries no test it does not need.
+  auto scaleUp = [&](auto blocks, auto snow) {
+    par(outH, outW, [&](int y0, int y1) {
+      // Inside the band's own lambda: MSVC takes a constexpr local of the
+      // outer one, read only in here, for an unused variable (C4189).
+      constexpr bool kBlocks = decltype(blocks)::value, kSnow = decltype(snow)::value;
+      // A raster row smoothed out to the output's width depends only on the
+      // row, and about three output rows in a row read the same pair (1080
+      // from 360), so each is made once and kept while it is still wanted:
+      // the same sums, a third as many.
+      const std::size_t rowLen = static_cast<std::size_t>(outW) * 3;
+      std::vector<float> wideA(rowLen), wideB(rowLen);
+      float* wideTop = wideA.data();
+      float* wideBot = wideB.data();
+      int topRow = -1, botRow = -1;
+      auto widen = [&](int row, float* dst) {
+        const float* src = st.cur.data() + static_cast<std::size_t>(row) * IW * 3;
+        for (int x = 0; x < outW; ++x) {
+          const Column& col = cols[x];
+          const float wx = col.w;
+          const float* a = src + col.i0;
+          const float* b = src + col.i1;
+          float* d = dst + static_cast<std::size_t>(x) * 3;
+          for (int k = 0; k < 3; ++k) d[k] = a[k] + (b[k] - a[k]) * wx;
         }
-        if (blockMix > 0.0f) {
-          const int qx0 = std::clamp(static_cast<int>((std::floor((sx + 0.5f) / b0) + 0.5f) * b0), 0, IW - 1);
-          const int qx1 = std::clamp(static_cast<int>((std::floor((sx + 0.5f) / b1) + 0.5f) * b1), 0, IW - 1);
-          const float* a = st.cur.data() + (static_cast<std::size_t>(qy0) * IW + qx0) * 3;
-          const float* b = st.cur.data() + (static_cast<std::size_t>(qy1) * IW + qx1) * 3;
-          for (int k = 0; k < 3; ++k) {
-            const float blk = a[k] + (b[k] - a[k]) * bw;
-            px[k] += (blk - px[k]) * blockMix;
+      };
+      for (int y = y0; y < y1; ++y) {
+        const float sy = (y + 0.5f) * syK - 0.5f;
+        const int iy = std::clamp(static_cast<int>(std::floor(sy)), 0, IH - 1);
+        const int iy1 = std::min(IH - 1, iy + 1);
+        const float wy = std::clamp(sy - std::floor(sy), 0.0f, 1.0f);
+        const float scanK = 1.0f - r.scan * 0.55f * (0.5f - 0.5f * std::cos(static_cast<float>(kTau) * (y + 0.5f) / scanPeriod));
+        const int qy0 = std::clamp(static_cast<int>((std::floor((sy + 0.5f) / b0) + 0.5f) * b0), 0, IH - 1);
+        const int qy1 = std::clamp(static_cast<int>((std::floor((sy + 0.5f) / b1) + 0.5f) * b1), 0, IH - 1);
+        if (iy != topRow) {
+          if (iy == botRow) {
+            std::swap(wideTop, wideBot);
+            botRow = -1;
+          } else {
+            widen(iy, wideTop);
           }
+          topRow = iy;
         }
-        float nz = 0.0f;
-        if (noiseK > 0.0f) {
-          nz = (static_cast<float>(hash32(static_cast<std::uint32_t>(y * 8191 + x) ^ frameSeed) & 0xffff) / 65535.0f - 0.5f) * noiseK;
+        if (iy1 != botRow) {
+          if (iy1 == topRow) std::memcpy(wideBot, wideTop, rowLen * sizeof(float));
+          else widen(iy1, wideBot);
+          botRow = iy1;
         }
-        for (int k = 0; k < 3; ++k) {
-          const float vv = (px[k] * scanK + nz) * brightK;
-          out[x * 4 + k] = static_cast<std::uint8_t>(std::clamp(vv, 0.0f, 1.0f) * 255.0f + 0.5f);
+        const float* rq0 = st.cur.data() + static_cast<std::size_t>(qy0) * IW * 3;
+        const float* rq1 = st.cur.data() + static_cast<std::size_t>(qy1) * IW * 3;
+        const std::uint32_t rowSeed = static_cast<std::uint32_t>(y * 8191);
+        const float* top = wideTop;
+        const float* bot = wideBot;
+        std::uint8_t* out = rgba + static_cast<std::size_t>(y) * outW * 4;
+        for (int x = 0; x < outW; ++x) {
+          float px[3];
+          for (int k = 0; k < 3; ++k) {
+            const float t = top[x * 3 + k], b = bot[x * 3 + k];
+            px[k] = t + (b - t) * wy;
+          }
+          if constexpr (kBlocks) {
+            const Column& col = cols[x];
+            const float* a = rq0 + col.q0;
+            const float* b = rq1 + col.q1;
+            for (int k = 0; k < 3; ++k) {
+              const float blk = a[k] + (b[k] - a[k]) * bw;
+              px[k] += (blk - px[k]) * blockMix;
+            }
+          }
+          float nz = 0.0f;
+          if constexpr (kSnow) {
+            nz = (static_cast<float>(hash32((rowSeed + static_cast<std::uint32_t>(x)) ^ frameSeed) & 0xffff) / 65535.0f - 0.5f) * noiseK;
+          }
+          std::uint8_t pix[4];
+          for (int k = 0; k < 3; ++k) {
+            const float vv = (px[k] * scanK + nz) * brightK;
+            pix[k] = static_cast<std::uint8_t>(std::clamp(vv, 0.0f, 1.0f) * 255.0f + 0.5f);
+          }
+          pix[3] = 255;
+          std::memcpy(out + static_cast<std::size_t>(x) * 4, pix, 4);
         }
-        out[x * 4 + 3] = 255;
       }
-    }
-  });
+    });
+  };
+  using Yes = std::true_type;
+  using No = std::false_type;
+  if (blockMix > 0.0f) {
+    if (noiseK > 0.0f) scaleUp(Yes {}, Yes {}); else scaleUp(Yes {}, No {});
+  } else {
+    if (noiseK > 0.0f) scaleUp(No {}, Yes {}); else scaleUp(No {}, No {});
+  }
   return where;
 }
+
+// ---------------------------------------------------------------------------
+// FOR THE GRAPHICS CARD (gpu_effects.hlsl sutekh*Main, gpu_effects.metal line
+// for line). The frame's numbers as 256 floats, in the layout the kernels
+// read (SUTEKH_T_* below, and the same numbers in both shader files): the
+// recipe first, in SUTEKH_RECIPE_FIELDS order, then the frame's own.
+//
+// Two phases the CPU keeps as large numbers are passed turned back into one
+// turn (the wobble's, and each flow wave's), because a graphics card's sine
+// of a number in the thousands is not the CPU's. That moves them by less
+// than the float rounding the CPU itself has at those sizes.
+// ---------------------------------------------------------------------------
+constexpr int kCardRecipe = 0;      // 73 recipe fields
+constexpr int kCardFrame = 80;      // asp, reach, phA, phB, wobble (one turn), spin, cyc, spin cos/sin,
+                                    // twist sway, orbit u/v, colour turn, audio, zoom, sprite frame,
+                                    // beam/figure/sprite grow, sprite full, between, flow centre u/v, turn
+constexpr int kCardFlow = 104;      // 4 waves x 6: cos, sin, size, phase (one turn), 0, strength
+constexpr int kCardPass = 128;      // fb amount, bright, fzc, fzs, fb turn (9), line dy, half, rows, gap,
+                                    // echo turns (27), beam rgb, b0, b1, bw, block mix, noise, crawl, glow radius
+constexpr int kCardRunner = 183;    // the runner's own: echo slots (3), ring head, raster w, h, beam on,
+                                    // then (190) the echoes' next-older slots (3) and how far toward them (3)
+constexpr int kCardGap = kCardPass + 16;   // the echoes' gap, unrounded (Numbers::gapF)
+
+inline void packForCard(const Step& sp, const Numbers& n, const State& st, float* tab) {
+  std::fill(tab, tab + 256, 0.0f);
+  const Frame& F = sp.F;
+  const Recipe& r = F.r;
+  {
+    int i = kCardRecipe;
+#define SUTEKH_PACK(name, def, kind) tab[i++] = r.name;
+    SUTEKH_RECIPE_FIELDS(SUTEKH_PACK)
+#undef SUTEKH_PACK
+  }
+  const float frame[] = {F.asp, F.reach, F.phA, F.phB, static_cast<float>(std::fmod(st.wob, kTau)), F.spinA, F.cyc,
+                         F.spinCos, F.spinSin, F.twistSway, F.orbitU, F.orbitV, F.colourTurn, F.audio, F.zoom,
+                         F.spriteFrame, F.beamGrow, F.figureGrow, F.spriteGrow, F.spriteFull, F.between,
+                         F.flowCentreU, F.flowCentreV, F.flowTurn};
+  std::copy(std::begin(frame), std::end(frame), tab + kCardFrame);
+  for (int w = 0; w < 4; ++w) {
+    float* d = tab + kCardFlow + w * 6;
+    const float* wave = F.flowWave[w];
+    d[0] = wave[0];
+    d[1] = wave[1];
+    d[2] = wave[2];
+    d[3] = static_cast<float>(std::fmod(static_cast<double>(F.flowClock) * wave[3] + wave[4], kTau));
+    d[4] = 0.0f;
+    d[5] = wave[5];
+  }
+  float* q = tab + kCardPass;
+  *q++ = sp.fbAmount;
+  *q++ = sp.brightK;
+  *q++ = n.fzc;
+  *q++ = n.fzs;
+  for (float m : n.fbTurn.m) *q++ = m;
+  *q++ = n.lineDy;
+  *q++ = n.lineHalf;
+  *q++ = static_cast<float>(n.lineRows);
+  *q++ = n.gapF;   // the runner reads it here (gpu_effects.cpp sutekhPasses)
+  for (const HueTurn& t : n.echoTurns) {
+    for (float m : t.m) *q++ = m;
+  }
+  *q++ = n.beamR;
+  *q++ = n.beamG;
+  *q++ = n.beamB;
+  *q++ = n.b0;
+  *q++ = n.b1;
+  *q++ = n.bw;
+  *q++ = n.blockMix;
+  *q++ = n.noiseK;
+  *q++ = std::fmod(st.frameNo, 2.0) != 0.0 ? 3.14159f : 0.0f;   // the composite's crawl
+  *q++ = static_cast<float>(std::max(1, sp.IH / 90));          // the glow's blur radius
+}
+
+// The noise's seed for this frame (Params.frame on the card).
+inline std::uint32_t noiseSeed(const State& st) { return static_cast<std::uint32_t>(st.frameNo) * 0x9e3779b9U; }
 
 }  // namespace deckboy::sutekh

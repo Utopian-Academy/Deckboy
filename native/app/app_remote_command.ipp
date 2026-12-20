@@ -6625,6 +6625,7 @@
     //   STYLE <style> ON|OFF        border shadow glow corners inner-shadow inner-glow bevel overlay gradient
     //   STYLE <style> <setting> <n> as the inspector shows it (sizes in % of the short side)
     //   STYLE COLOUR <which> #rrggbb  border shadow glow inner-glow overlay gradient-from gradient-to
+    //   STYLE SHAPE AUTO|BOX|SHAPE    round the picture's box, or round what is in it
     if (command == "STYLE") {
       Cue* cue = selectedCueMutable();
       if (!cue || !deckboy::params::cueTakesLayerStyle(*cue)) {
@@ -6643,6 +6644,19 @@
         cue->layerStyle = deckboy::style::LayerStyle {};
         markProjectDirty();
         remoteCommandDetail_ = "none";
+        return;
+      }
+      // STYLE SHAPE AUTO|BOX|SHAPE: round the picture's box or what is in it.
+      if (first == "shape") {
+        const std::string how = parts.size() > 2 ? toLower(parts[2]) : std::string();
+        const int shape = how == "auto" ? 0 : how == "box" ? 1 : how == "shape" ? 2 : -1;
+        if (shape < 0) {
+          failRemoteCommand("STYLE SHAPE: AUTO, BOX or SHAPE");
+          return;
+        }
+        cue->layerStyle.shape = shape;
+        markProjectDirty();
+        remoteCommandDetail_ = std::string("shape ") + deckboy::style::styleShapeToken(shape);
         return;
       }
       if (first == "colour" || first == "color") {
@@ -6674,7 +6688,7 @@
         if (first == deckboy::style::styleToken(static_cast<StyleKind>(k))) kind = k;
       }
       if (kind < 0) {
-        failRemoteCommand("STYLE: border, shadow, glow, corners, inner-shadow, inner-glow, bevel, overlay, gradient, COLOUR, STATUS or CLEAR");
+        failRemoteCommand("STYLE: border, shadow, glow, corners, inner-shadow, inner-glow, bevel, overlay, gradient, SHAPE, COLOUR, STATUS or CLEAR");
         return;
       }
       const auto sk = static_cast<StyleKind>(kind);
@@ -8406,7 +8420,8 @@
       static const char* kUsage =
         "STATUS | MACHINES | MACHINE|FROM|TO <1-29|year|name> | "
         "TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT <0-100> | BOUNCE ON|OFF | "
-        "DETAIL <0-2|coarse|normal|fine> | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]";
+        "DETAIL <0-2|coarse|normal|fine> | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value] | "
+        "SET <machine> <control> <0-100> | RESET <machine|ALL> | KNOBS <machine>";
       const auto& machines = deckboy::sutekh::stations();
       const std::string sub = parts.size() > 1 ? toUpper(parts[1]) : "STATUS";
       if (sub == "MACHINES") {
@@ -8454,8 +8469,93 @@
                << " bright=" << std::lround(t.bright * 100) << " detail=" << t.detail;
         // Where it is now (travelling or gliding), once a picture of it was drawn.
         const double nowAt = MediaEngine::sutekhPositionNow(cue->id);
-        if (nowAt >= 0.0) status << " now=" << (nowAt + 1.0) << " (" << named(static_cast<int>(std::lround(nowAt))) << ")";
+        // The nearer of the two machines it is between (a route goes between any two).
+        int legA = 0, legB = 0;
+        double legW = 0.0;
+        if (nowAt >= 0.0 && MediaEngine::sutekhLegNow(cue->id, legA, legB, legW)) {
+          status << " now=" << (nowAt + 1.0) << " (" << named(legW < 0.5 ? legA : legB) << ")";
+        }
         remoteCommandDetail_ = status.str();
+        return;
+      }
+      // EACH MACHINE'S OWN CONTROLS. SET <machine> <control> <0-100> (50 as
+      // built), RESET <machine|ALL>, KNOBS <machine>. The machine by number,
+      // year or name; the control by its name as the inspector shows it,
+      // spaces and case not counting (SUTEKH KNOBS lists them).
+      if (sub == "SET" || sub == "RESET" || sub == "KNOBS") {
+        auto squashed = [](const std::string& text) {
+          std::string out;
+          for (char ch : text) if (std::isalnum(static_cast<unsigned char>(ch))) out += static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+          return out;
+        };
+        auto machineOf = [&](const std::string& arg) -> int {
+          char* end = nullptr;
+          const double d = std::strtod(arg.c_str(), &end);
+          if (!arg.empty() && end && *end == '\0' && std::isfinite(d) && std::floor(d) == d) {
+            if (d >= 1 && d <= static_cast<double>(machines.size())) return static_cast<int>(d) - 1;
+            for (std::size_t i = 0; i < machines.size(); ++i) if (machines[i].year == static_cast<int>(d)) return static_cast<int>(i);
+            return -1;
+          }
+          const std::string want = squashed(arg);
+          for (std::size_t i = 0; i < machines.size() && !want.empty(); ++i) {
+            if (squashed(machines[i].name).rfind(want, 0) == 0) return static_cast<int>(i);
+          }
+          return -1;
+        };
+        if (sub == "RESET" && parts.size() == 3 && toUpper(parts[2]) == "ALL") {
+          forEachFocusedSelectedCueMutable([&](Cue& each, int) {
+            if (deckboy::params::isSutekhCue(each)) each.sutekh.tweak.clear();
+          });
+          markProjectDirty();
+          remoteCommandDetail_ = "every machine as built";
+          return;
+        }
+        const int m = parts.size() > 2 ? machineOf(parts[2]) : -1;
+        if (m < 0 || (sub == "SET" && parts.size() < 5) || (sub != "SET" && parts.size() != 3)) {
+          failRemoteCommand("SET <machine> <control> <0-100> | RESET <machine|ALL> | KNOBS <machine> "
+                            "(a machine by 1-29, year or name; SUTEKH MACHINES lists them)");
+          return;
+        }
+        if (sub == "RESET") {
+          forEachFocusedSelectedCueMutable([&](Cue& each, int) { deckboy::params::resetSutekhMachine(each, m); });
+          markProjectDirty();
+          remoteCommandDetail_ = std::string(machines[static_cast<std::size_t>(m)].name) + " as built";
+          return;
+        }
+        if (sub == "KNOBS") {
+          std::ostringstream list;
+          const auto& mine = deckboy::sutekh::shortSet(m);
+          for (int f : deckboy::sutekh::machineFields(m)) {
+            double v = 50.0;
+            readNumericParam(*cue, deckboy::params::sutekhKnobParam(m, f), v);
+            const bool inShort = std::find(mine.begin(), mine.end(), f) != mine.end();
+            list << (list.tellp() > 0 ? "\n" : "") << deckboy::sutekh::knobLabel(f) << '=' << std::lround(v)
+                 << (inShort ? " (short set)" : "");
+          }
+          remoteCommandDetail_ = list.str();
+          return;
+        }
+        const std::string control = squashed(joinParts(std::vector<std::string>(parts.begin(), parts.end() - 1), 3));
+        int field = -1;
+        for (int f = 0; f < deckboy::sutekh::kRecipeFields && field < 0; ++f) {
+          if (squashed(deckboy::sutekh::knobLabel(f)) == control) field = f;
+        }
+        if (field < 0) {
+          failRemoteCommand("SET: no control called " + joinParts(std::vector<std::string>(parts.begin(), parts.end() - 1), 3) +
+                            " (SUTEKH KNOBS " + parts[2] + " lists them)");
+          return;
+        }
+        char* end = nullptr;
+        const double v = std::strtod(parts.back().c_str(), &end);
+        if (parts.back().empty() || !end || *end != '\0' || !std::isfinite(v) || v < 0.0 || v > 100.0) {
+          failRemoteCommand("SET: a value 0-100, 50 being the machine as built");
+          return;
+        }
+        const NumericParam knob = deckboy::params::sutekhKnobParam(m, field);
+        forEachFocusedSelectedCueMutable([&](Cue& each, int) { writeNumericParam(each, knob, v); });
+        markProjectDirty();
+        remoteCommandDetail_ = std::string(machines[static_cast<std::size_t>(m)].name) + " " +
+                               deckboy::sutekh::knobLabel(field) + "=" + std::to_string(std::lround(v));
         return;
       }
       if (sub == "LFO") {

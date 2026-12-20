@@ -3750,6 +3750,18 @@
     if (!renderer || !fontLarge_ || target.w <= 0 || target.h <= 0) {
       return;
     }
+    // With an effect or a style, as a picture of its own (drawCueLook).
+    drawCueLook(renderer, cue, target, [&](const SDL_Rect& at) {
+      renderTextCueWords(renderer, cue, at, seconds, lowerThirdOutAt);
+    });
+  }
+
+  void renderTextCueWords(SDL_Renderer* renderer, const Cue& cue,
+                          const SDL_Rect& target, double seconds,
+                          double lowerThirdOutAt = -1.0) {
+    if (!renderer || !fontLarge_ || target.w <= 0 || target.h <= 0) {
+      return;
+    }
     if (cue.lowerThird.on) {
       renderLowerThirdIntoOutput(renderer, cue, target, seconds, lowerThirdOutAt);
       return;
@@ -6928,6 +6940,9 @@
         if (ovIdx < 0 || ovIdx >= static_cast<int>(hostDeck.cues.size())) continue;
         const Cue& lc = hostDeck.cues[ovIdx];
         if (lc.kind == CueKind::LowerThird) {
+         // With an effect or a style, drawn as a picture of its own the size
+         // of the output (drawCueLook), so the coordinates below hold.
+         drawCueLook(runtime->outputRenderer, lc, SDL_Rect {0, 0, renderW, renderH}, [&](const SDL_Rect&) {
           // Stack lower-thirds bottom-up: first slot at bottom, each extra one steps up.
           int barH = renderH / 6;
           int barY = renderH - barH - renderH / 20 - overlaySlot * (barH + 8);
@@ -6954,7 +6969,7 @@
           // Nothing to draw yet, and nothing left to draw.
           if (alphaScale <= 0.003 || bar.w <= 0) {
             ++overlaySlot;
-            continue;
+            return;   // out of this lower third's drawing
           }
           // THE TEXT IS CLIPPED TO THE BAR. Without this a wipe reveals the
           // bar while the words sit there in full from the first frame,
@@ -6997,6 +7012,7 @@
           SDL_SetRenderClipRect(runtime->outputRenderer,
                                 hadClip ? &priorClip : nullptr);
           ++overlaySlot;
+         });
         } else if (lc.kind == CueKind::Pip) {
           PipOverlayRuntime* pipRuntime = pipOverlayRuntimeForCue(hostDeckIndex, ovIdx);
           const DecodedFrame* pipFrame =

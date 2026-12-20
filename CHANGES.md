@@ -1,5 +1,22 @@
 # CHANGES - Incremental Updates (March-October 2026)
 
+## 2026-12-20 - v0.99.437 (the Time Tunneller on the graphics card, its machines' own controls, see-through glow and styles, Light Sweep)
+
+### The Sutekh Time Tunneller
+- New: **the Tunneller is drawn on the graphics card** (Direct3D, Metal or Vulkan), like the other generated sources. Where there is no card it is drawn on the CPU, now with about 40% less work a frame: at 1080p on four cores, 33 ms became 19 ms. Both draw the same picture.
+- New: **each machine has its own controls.** A MACHINE section under the Tunneller shows the machine on screen (or pick one with - and +), its short set of four to six controls, RESET MACHINE, and ALL SETTINGS, which unfolds every number the machine sets. 50 is the machine exactly as built. Each control has its ~. A journey blends one machine's settings into the next. Remote: `SUTEKH SET <machine> <control> <0-100>`, `SUTEKH RESET <machine|ALL>`, `SUTEKH KNOBS <machine>`. Companion 1.2.7 has two new actions for them.
+- New: **travel takes a random route.** Each lap visits the machines in a new order, and each change of machine swirls its own way. The desk and the output take the same route. The "now" line and `SUTEKH STATUS` name the two machines it is between.
+- Fixed: the beam, the figure and the sprites keep their size from one journey to the next, so arriving at a machine no longer jumps.
+- Fixed: the figure blends between shapes (a disc into a triangle, a triangle into a square) and the echoes slide between frames, so a journey no longer jumps where the shape or the echo gap changed.
+
+### Effects and layer styles
+- New: **Glow and Blur spread into the see-through parts of a picture**: text cues, lower thirds, a timer on a transparent backdrop, a PNG, and a clip with alpha such as ProRes 4444 or QuickTime Animation. A picture with no see-through parts looks exactly as before.
+- New: **text cues and lower thirds take effects and layer styles.**
+- New: **layer styles can go round what is in the picture**, such as a title's letters, not only round its box. The new **goes round** row picks auto, the box or the shape. Auto follows the shape when the picture has see-through parts. Remote: `STYLE SHAPE AUTO|BOX|SHAPE`.
+- New: **Light Sweep**, a band of light that crosses the picture, inside its solid parts only. Speed, width, angle, softness, the pause between sweeps and a tint, and it runs over and over or once from the take.
+- Fixed: a clip with alpha keeps its see-through parts. Where the graphics card's decoder would drop the alpha, Deckboy decodes that clip in software. On a Mac, ProRes 4444 keeps the card's decoder.
+- **A look that changes in shows you already have:** a keyed clip, a PNG, a text cue or a lower third with a border, glow or shadow now draws it round the shape, not round the picture's box, and Glow and Blur on it spread into its see-through parts. To keep the box on one cue, set its **goes round** row to **the box** (remote: `STYLE SHAPE BOX`). To bring back the whole old look, for glow, blur and styles on every cue, start Deckboy with `DECKBOY_OLD_ALPHA_LOOK=1`.
+
 ## 2026-12-18 - v0.99.436 (the Sutekh Time Tunneller; Swirl's Strata and Paint; phone control for Mini; full-rate video on a Raspberry Pi)
 
 > **Downloaded 0.99.436 on 18 December before 21:50 UTC? Please download it again.**

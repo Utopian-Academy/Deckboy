@@ -6437,3 +6437,27 @@ Shift+I phone control on / off   I pair a phone	Shift+I kontrola telefonê vekir
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Gerdêlok, Tebeq (bandên di nav hev de, tu di nav wan re difirî) an Qatkirî (wek kaxezê qatkirî)
 0 swirl, 1 strata, 2 paint	0 gerdêlok, 1 tebeq, 2 boyax
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	Gerdêlok, Tebeq (layerên qulan di 3D de, di nav wan re tê firîn) an Boyax (rengê mermerî ku zivirî dikeve)
+- and + pick another machine; another cue shows the one on screen	- û + makîneyeke din hildibijêrin; kueyeke din ya li ser ekranê nîşan dide
+50 is this machine as built	50 ev makîne ye wekî hatiye çêkirin
+Every control of this machine back to as built	Hemû kontrolên vê makîneyê vedigerin wekî hatine çêkirin
+Every number this machine sets, below its short set	Her hejmara ku ev makîne datîne, di bin koma wê ya kurt de
+The machine on screen. - and + pick another	Makîneya li ser ekranê. - û + yeke din hildibijêrin
+all settings	hemû mîheng
+reset machine	makîneyê vegerîne
+{1} is as built	{1} wekî hatiye çêkirin e
+goes round	dor digire
+the box	çarçoveyê
+the shape	şiklê
+Styles go round {1}	Şêwaz dora {1} digirin
+auto ({1})	otomatîk ({1})
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	Li dora çarçoveya wêneyê, an li dora tiştê tê de, wek tîpên sernavekê. Otomatîk şiklê dişopîne dema wêne beşên zelal hebin
+How fast the band crosses: four seconds at the left, under half a second at the right.	Bend çiqas zû derbas dibe: li çepê çar çirke, li rastê ji nîv çirkeyê kêmtir.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	Keviyên wê çiqas nerm in: li çepê darikek hişk, li rastê ronahiyeke nazik.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	Benda ronahiyê çiqas fireh e: li çepê biriqînek zirav, li rastê nîvê wêneyê.
+The light's colour: white at the left, all the colour on the chip at the right.	Rengê ronahiyê: li çepê spî, li rastê hemû rengê qutîka rengan.
+The wait between one sweep and the next: none at the left, six seconds at the right.	Bendewariya di navbera derbasbûnekê û ya din de: li çepê tune, li rastê şeş çirke.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	Ber bi kîjan alî ve diçe, li dora zivirînek tevahî: 0 ji çepê ber bi rastê, 25 ji jor ber bi jêr.
+light sweep	şûştina ronahiyê
+once, from the take	carekê, ji weşanê ve
+over and over	dîsa û dîsa
+repeat	dubarekirin

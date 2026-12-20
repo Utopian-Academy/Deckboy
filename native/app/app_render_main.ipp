@@ -5878,15 +5878,18 @@
           // WHERE IT IS NOW, while it travels or glides: the machine row is
           // where it was SET, which says nothing on a journey.
           const double nowAt = MediaEngine::sutekhPositionNow(selectedCue->id);
-          if (nowAt >= 0.0 && (selectedCue->sutekh.travel > 0.0005 ||
-                               std::fabs(nowAt - selectedCue->sutekh.machine) > 0.02)) {
-            const int a = std::clamp(static_cast<int>(std::floor(nowAt)), 0, static_cast<int>(machines.size()) - 1);
-            const double part = nowAt - a;
+          int legA = 0, legB = 0;
+          double part = 0.0;
+          if (nowAt >= 0.0 && MediaEngine::sutekhLegNow(selectedCue->id, legA, legB, part) &&
+              (selectedCue->sutekh.travel > 0.0005 || std::fabs(nowAt - selectedCue->sutekh.machine) > 0.02)) {
+            // The two it is between: a journey can go from any machine to any other.
+            const int last = static_cast<int>(machines.size()) - 1;
+            const int a = std::clamp(legA, 0, last), b = std::clamp(legB, 0, last);
             std::string where;
-            if (part < 0.02 || a + 1 >= static_cast<int>(machines.size())) where = machineName(a);
-            else if (part > 0.98) where = machineName(a + 1);
+            if (part < 0.02 || a == b) where = machineName(a);
+            else if (part > 0.98) where = machineName(b);
             else where = std::string(machines[static_cast<std::size_t>(a)].name) + " > " +
-                         machines[static_cast<std::size_t>(a + 1)].name;
+                         machines[static_cast<std::size_t>(b)].name;
             const SDL_Rect nowRect {ix.ctrl.x + ix.inset, stY, ix.ctrlW - 2 * ix.inset, ix.rowH};
             // The machines' names are names: the template is translated, they are not.
             drawTextSafe(controlRenderer_, ix.labelFont, nowRect,
@@ -5926,6 +5929,53 @@
         }
         finishInspectorSection(stSection, stY);
         ry = stY + kInspectorSectionGap;
+        // MACHINE: one machine's own controls (James 12-19: "a short set, with
+        // unfoldable long settings per machine"). The machine on screen, or
+        // the one picked with - and +; its short set; RESET MACHINE; and ALL
+        // SETTINGS unfolding below with every number the machine sets. 50 is
+        // the machine as built. Each row has its ~ (Cue::paramLfo).
+        auto kmSection = beginInspectorSection(ry, "MACHINE", cueSectionSutekhMachineOpen_,
+          QuickAction::CueSectionSutekhMachineToggle, "Collapse/expand one machine's own controls");
+        int kmY = kmSection.bodyStartY;
+        if (cueSectionSutekhMachineOpen_) {
+          const auto& machines = deckboy::sutekh::stations();
+          const int shown = sutekhKnobMachineShown(*selectedCue);
+          const auto& station = machines[static_cast<std::size_t>(shown)];
+          const std::string shownName = std::to_string(station.year) + " " + station.name;
+          kmY += inspDrawQuickRow(ix, kmY, "machine", QuickAction::SutekhKnobMachineDec, shownName,
+            QuickAction::SutekhKnobMachineInc, QuickAction::ToggleLoop, false, false,
+            sutekhKnobMachine_ < 0 ? "The machine on screen. - and + pick another"
+                                   : "- and + pick another machine; another cue shows the one on screen");
+          kmY += kInspectorRowStep;
+          auto knobRow = [&](int field) {
+            const NumericParam id = deckboy::params::sutekhKnobParam(shown, field);
+            double value = 50.0;
+            readNumericParam(*selectedCue, id, value);
+            char text[24];
+            std::snprintf(text, sizeof(text), "%.0f%%", value);
+            kmY += inspDrawQuickRow(ix, kmY, deckboy::sutekh::knobLabel(field), QuickAction::NumericParamDec, text,
+              QuickAction::NumericParamInc, QuickAction::ToggleLoop, false, false,
+              "50 is this machine as built", true, QuickAction::EditNumericParam, static_cast<int>(id));
+            kmY += kInspectorRowStep;
+          };
+          const auto& mine = deckboy::sutekh::shortSet(shown);
+          for (int field : mine) knobRow(field);
+          kmY += inspDrawQuickRow(ix, kmY, "reset machine", QuickAction::ToggleLoop, "RESET",
+            QuickAction::ToggleLoop, QuickAction::SutekhKnobReset, true, false,
+            "Every control of this machine back to as built");
+          kmY += kInspectorRowStep;
+          kmY += inspDrawQuickRow(ix, kmY, "all settings", QuickAction::ToggleLoop, sutekhKnobAllOpen_ ? "hide" : "show",
+            QuickAction::ToggleLoop, QuickAction::SutekhKnobAllToggle, true, sutekhKnobAllOpen_,
+            "Every number this machine sets, below its short set");
+          kmY += kInspectorRowStep;
+          if (sutekhKnobAllOpen_) {
+            for (int field : deckboy::sutekh::machineFields(shown)) {
+              if (std::find(mine.begin(), mine.end(), field) == mine.end()) knobRow(field);
+            }
+          }
+        }
+        finishInspectorSection(kmSection, kmY);
+        ry = kmY + kInspectorSectionGap;
       }
       if (selectedCue->kind == CueKind::Pattern &&
           normalizePatternTypeId(selectedCue->path) == "swirl") {

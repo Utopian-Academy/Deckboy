@@ -6354,3 +6354,27 @@ Shift+I phone control on / off   I pair a phone	Shift+I ຄວບຄຸມດ້
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	ໝຸນວົນ, ຊັ້ນ (ບິນຜ່ານແຖບທີ່ຊ້ອນກັນ) ຫຼື ພັບ (ມີຮອຍພັບຄືເຈ້ຍ)
 0 swirl, 1 strata, 2 paint	0 ໝຸນວົນ, 1 ຊັ້ນ, 2 ສີທາ
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	ໝຸນວົນ, ຊັ້ນ (LAYER ຮູຕັດໃນ 3D, ບິນຜ່ານ) ຫຼື ສີທາ (ສີລາຍຫິນອ່ອນບິດເຂົ້າ)
+- and + pick another machine; another cue shows the one on screen	- ແລະ + ເລືອກເຄື່ອງອື່ນ; ຄິວອື່ນສະແດງເຄື່ອງທີ່ຢູ່ເທິງຈໍ
+50 is this machine as built	50 ແມ່ນເຄື່ອງນີ້ຕາມທີ່ສ້າງມາ
+Every control of this machine back to as built	ຕົວຄວບຄຸມທັງໝົດຂອງເຄື່ອງນີ້ກັບຄືນຕາມທີ່ສ້າງມາ
+Every number this machine sets, below its short set	ທຸກຕົວເລກທີ່ເຄື່ອງນີ້ຕັ້ງ, ຢູ່ລຸ່ມຊຸດສັ້ນຂອງມັນ
+The machine on screen. - and + pick another	ເຄື່ອງທີ່ຢູ່ເທິງຈໍ. - ແລະ + ເລືອກເຄື່ອງອື່ນ
+all settings	ການຕັ້ງຄ່າທັງໝົດ
+reset machine	ຣີເຊັດເຄື່ອງ
+{1} is as built	{1} ຕາມທີ່ສ້າງມາ
+goes round	ອ້ອມ
+the box	ກອບ
+the shape	ຮູບຮ່າງ
+Styles go round {1}	ສະໄຕລ໌ອ້ອມ {1}
+auto ({1})	ອັດຕະໂນມັດ ({1})
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	ອ້ອມກອບຂອງຮູບ, ຫຼື ອ້ອມສິ່ງທີ່ຢູ່ໃນມັນ, ເຊັ່ນຕົວອັກສອນຂອງຫົວຂໍ້. ອັດຕະໂນມັດຈະຕາມຮູບຮ່າງເມື່ອຮູບມີສ່ວນທີ່ໂປ່ງໃສ
+How fast the band crosses: four seconds at the left, under half a second at the right.	ແຖບແສງຜ່ານໄວປານໃດ: ສີ່ວິນາທີ ຢູ່ຊ້າຍ, ບໍ່ເຖິງເຄິ່ງວິນາທີ ຢູ່ຂວາ.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	ຂອບຂອງມັນອ່ອນປານໃດ: ແຖບແຂງ ຢູ່ຊ້າຍ, ແສງອ່ອນໆ ຢູ່ຂວາ.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	ແຖບແສງກວ້າງປານໃດ: ປະກາຍບາງໆ ຢູ່ຊ້າຍ, ເຄິ່ງໜຶ່ງຂອງພາບ ຢູ່ຂວາ.
+The light's colour: white at the left, all the colour on the chip at the right.	ສີຂອງແສງ: ສີຂາວ ຢູ່ຊ້າຍ, ສີທັງໝົດຂອງຊ່ອງສີ ຢູ່ຂວາ.
+The wait between one sweep and the next: none at the left, six seconds at the right.	ເວລາລໍຖ້າລະຫວ່າງການກວາດຄັ້ງໜຶ່ງກັບຄັ້ງຕໍ່ໄປ: ບໍ່ມີ ຢູ່ຊ້າຍ, ຫົກວິນາທີ ຢູ່ຂວາ.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	ມັນເຄື່ອນໄປທາງໃດ, ຮອບໜຶ່ງເຕັມ: 0 ຈາກຊ້າຍໄປຂວາ, 25 ຈາກເທິງລົງລຸ່ມ.
+light sweep	ກວາດແສງ
+once, from the take	ຄັ້ງດຽວ, ຈາກຕອນອອກອາກາດ
+over and over	ຊ້ຳແລ້ວຊ້ຳອີກ
+repeat	ຊ້ຳ

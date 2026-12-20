@@ -6377,3 +6377,27 @@ Shift+I phone control on / off   I pair a phone	Shift+I telefonstyring til / fra
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Hvirvel, Lag (indlejrede bånd, man flyver igennem) eller Foldet (med folder som papir)
 0 swirl, 1 strata, 2 paint	0 hvirvel, 1 lag, 2 maling
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	Hvirvel, Lag (udskårne lag i 3D, som man flyver igennem) eller Maling (marmoreret farve, der snor sig ind)
+- and + pick another machine; another cue shows the one on screen	- og + vælger en anden maskine; et andet cue viser den på skærmen
+50 is this machine as built	50 er denne maskine, som den blev bygget
+Every control of this machine back to as built	Alle kontroller på denne maskine tilbage til som bygget
+Every number this machine sets, below its short set	Hvert tal denne maskine sætter, under dens korte sæt
+The machine on screen. - and + pick another	Maskinen på skærmen. - og + vælger en anden
+all settings	alle indstillinger
+reset machine	nulstil maskine
+{1} is as built	{1} er som bygget
+goes round	går rundt om
+the box	boksen
+the shape	formen
+Styles go round {1}	Stilene går rundt om {1}
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	Rundt om billedets boks, eller rundt om det, der er i det, som en titels bogstaver. Auto følger formen, når billedet har gennemsigtige dele
+auto ({1})	auto ({1})
+How fast the band crosses: four seconds at the left, under half a second at the right.	Hvor hurtigt båndet krydser: fire sekunder til venstre, under et halvt sekund til højre.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	Hvor bløde kanterne er: en skarp bjælke til venstre, et blødt skær til højre.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	Hvor bredt lysbåndet er: et tyndt glimt til venstre, det halve billede til højre.
+The light's colour: white at the left, all the colour on the chip at the right.	Lysets farve: hvid til venstre, hele farven i feltet til højre.
+The wait between one sweep and the next: none at the left, six seconds at the right.	Pausen mellem et strøg og det næste: ingen til venstre, seks sekunder til højre.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	Hvilken vej det går, en hel omgang rundt: 0 fra venstre mod højre, 25 oppefra og ned.
+light sweep	lysstrøg
+once, from the take	én gang, fra take
+over and over	igen og igen
+repeat	gentag

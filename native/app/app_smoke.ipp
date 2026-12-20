@@ -982,6 +982,64 @@
     }
 
     {
+      // SEE-THROUGH PICTURES (2026-12-20): Blur and Glow carry the alpha, an
+      // opaque picture's Blur and Glow are as they were, the styles follow
+      // the shape where they should, and the setting survives the show file.
+      namespace fx = deckboy::effects;
+      const int W = 128, H = 64;
+      auto picture = [&](bool clear) {
+        std::vector<std::uint8_t> px(static_cast<std::size_t>(W) * H * 4, 0);
+        for (int y = 0; y < H; ++y) {
+          for (int x = 0; x < W; ++x) {
+            std::uint8_t* p = &px[(static_cast<std::size_t>(y) * W + x) * 4];
+            const bool in = x >= 48 && x < 80 && y >= 16 && y < 48;
+            p[0] = p[1] = p[2] = in ? 255 : 20;
+            p[3] = clear ? (in ? 255 : 0) : 255;
+          }
+        }
+        return px;
+      };
+      auto run = [&](std::vector<std::uint8_t> px, fx::CueEffectKind kind, bool colourOnly) {
+        fx::CueEffect e;
+        e.kind = kind;
+        e.amount = 1.0f;
+        e.paramA = 0.9f;
+        e.paramB = 0.6f;
+        fx::CueEffectContext ctx;
+        ctx.width = W;
+        ctx.height = H;
+        ctx.colourOnly = colourOnly;
+        fx::applyCueEffectStack(px, {e}, ctx);
+        return px;
+      };
+      const std::size_t beside = (static_cast<std::size_t>(32) * W + 46) * 4;   // just left of the square
+      for (const auto kind : {fx::CueEffectKind::Glow, fx::CueEffectKind::Blur}) {
+        const std::string name = kind == fx::CueEffectKind::Glow ? "glow" : "blur";
+        const auto clear = run(picture(true), kind, false);
+        expect(clear[beside + 3] > 20, name + " on a see-through picture spreads into the clear part beside it");
+        expect(clear[3] == 0, name + " on a see-through picture leaves the far clear part clear");
+        expect(run(picture(false), kind, false) == run(picture(false), kind, true),
+               name + " on an opaque picture is exactly as before");
+      }
+      deckboy::style::LayerStyle st;
+      st.glow = true;
+      expect(!st.followsShape(), "a style on an opaque picture goes round its box");
+      st.pictureHasAlpha = true;
+      expect(st.followsShape(), "a style on a picture with see-through parts goes round its shape");
+      st.shape = 1;
+      expect(!st.followsShape(), "...unless it is set to the box");
+      expect(deckboy::style::parse(deckboy::style::serialize(st)).shape == 1, "the box setting survives the show file");
+      st.shape = 2;
+      st.pictureHasAlpha = false;
+      expect(st.followsShape() && deckboy::style::parse(deckboy::style::serialize(st)).shape == 2,
+             "the shape setting holds on an opaque picture and survives the show file");
+      Cue words;
+      words.kind = CueKind::Text;
+      expect(deckboy::params::cueTakesLayerStyle(words) && deckboy::params::cueCarriesAlpha(words),
+             "a text cue takes styles, and they follow its letters");
+    }
+
+    {
       // THE SUTEKH TIME TUNNELLER: the SOURCE entry, every control from the
       // wire, a machine by number, year and name, the show file, and a
       // picture from every machine.
@@ -1026,6 +1084,49 @@
       expect(run("SUTEKH LFO COLOUR ON") && app.project_.decks[0].cues[0].paramLfo.count(
                                                static_cast<int>(NumericParam::SutekhColour)) == 1,
              "a control goes on an oscillator");
+      // EACH MACHINE'S OWN CONTROLS: by number, year or name, a control by its
+      // desk name; RESET; KNOBS; refused when unknown or out of range.
+      expect(t.tweak.empty(), "a new tunneller stores no machine controls");
+      expect(run("SUTEKH SET 11 line count 70") && run("SUTEKH SET videomancer feedback zoom 20") &&
+             run("SUTEKH SET 1974 colour steps 0") && run("SUTEKH SET 14 Mirror Left/Right 100"),
+             "SUTEKH SET takes a machine and a control by name");
+      const auto knob = [&](int m, const char* label) {
+        const int f = deckboy::sutekh::knobField(label);
+        return f < 0 || t.tweak.empty() ? -1.0f : t.tweak[static_cast<std::size_t>(m) * kSutekhTweakStride + f];
+      };
+      expect(std::fabs(knob(10, "line count") - 0.7f) < 1e-6f && std::fabs(knob(28, "feedback zoom") - 0.2f) < 1e-6f &&
+             knob(11, "colour steps") == 0.0f && knob(13, "mirror left/right") == 1.0f && knob(10, "glow") == 0.5f,
+             "each lands on its own machine and control, the rest as built");
+      expect(!run("SUTEKH SET 30 glow 50") && !run("SUTEKH SET 11 warp 50") && !run("SUTEKH SET 11 glow 101") &&
+             !run("SUTEKH SET 11 glow") && !run("SUTEKH RESET nobody"), "SUTEKH SET refuses what it cannot do");
+      expect(run("SUTEKH KNOBS 11") && app.remoteCommandDetail_.find("line count=70 (short set)") != std::string::npos,
+             "SUTEKH KNOBS lists a machine's controls");
+      expect(run("SUTEKH RESET 14") && knob(13, "mirror left/right") == 0.5f && knob(10, "line count") > 0.69f,
+             "RESET puts one machine back as built");
+      {
+        Cue copy = app.project_.decks[0].cues[0];
+        deckboy::params::resetSutekhMachine(copy, 10);
+        deckboy::params::resetSutekhMachine(copy, 11);
+        deckboy::params::resetSutekhMachine(copy, 28);
+        expect(copy.sutekh.tweak.empty(), "with every machine as built again, nothing is stored");
+      }
+      {
+        // Every machine with every control at 50 is that machine as built, to the bit.
+        bool same = true;
+        std::vector<float> half(static_cast<std::size_t>(kSutekhMachines) * deckboy::sutekh::kTweakStride, 0.5f);
+        for (int m = 0; m < kSutekhMachines && same; ++m) {
+          const auto& built = deckboy::sutekh::stations()[static_cast<std::size_t>(m)].r;
+          const auto r = deckboy::sutekh::tweakedRecipe(built, half.data() + m * deckboy::sutekh::kTweakStride);
+          same = std::memcmp(&r, &built, sizeof(r)) == 0;
+        }
+        expect(same, "every machine at 50 is the machine as built");
+        bool shortOk = true;
+        for (int m = 0; m < kSutekhMachines; ++m) {
+          const auto& set = deckboy::sutekh::shortSet(m);
+          shortOk = shortOk && set.size() >= 4 && set.size() <= 6;
+        }
+        expect(shortOk, "every machine has a short set of four to six");
+      }
       // The show file keeps every control.
       const fs::path showPath = fs::temp_directory_path() / "deckboy-sutekh-check.deckboy";
       expect(saveProject(showPath, app.project_), "save a show with a tunneller");
@@ -7054,6 +7155,18 @@
 
   // gpu: --gpu-source-dump, the same frame made on the card (runGpuSource
   // from MediaEngine::planGpuSource) and read back, for check_gpu_sources.py.
+  // DECKBOY_SOURCE_EVERY=<prefix>: each warm-up frame (DECKBOY_SOURCE_WARM)
+  // also written, as <prefix>0000.ppm on, for a clip of either path.
+  static void writeWarmFrame(int index, const std::vector<std::uint8_t>& rgba, int w, int h) {
+    const char* prefix = std::getenv("DECKBOY_SOURCE_EVERY");
+    if (!prefix || !*prefix || w <= 0 || h <= 0 || rgba.size() < static_cast<std::size_t>(w) * h * 4) return;
+    char name[16];
+    std::snprintf(name, sizeof(name), "%04d.ppm", index);
+    std::ofstream out(std::string(prefix) + name, std::ios::binary | std::ios::trunc);
+    out << "P6\n" << w << ' ' << h << "\n255\n";
+    for (std::size_t i = 0; i + 3 < rgba.size(); i += 4) out.write(reinterpret_cast<const char*>(&rgba[i]), 3);
+  }
+
   static int runPatternDump(const std::string& patternId, const std::string& outPath,
                             int w, int h, double t, bool gpu = false) {
     // Fonts, for a pattern that draws words (the Magic 8 Ball, a timer): a
@@ -7132,6 +7245,34 @@
           else if (key == "hue1") il.hue1 = v;
           else if (key == "hue2") il.hue2 = v;
           else if (key == "angle") il.angle = v;
+        }
+      } else if (id == "sutekh") {
+        // `sutekh:machine=10,detail=2,travel=0.4` -- any control by its
+        // stored value (machine 0-28, detail 0-2, the rest 0-1), and bounce.
+        std::stringstream parts(variant);
+        std::string part;
+        while (std::getline(parts, part, ',')) {
+          SutekhSettings& tun = cue.sutekh;
+          const std::size_t eq = part.find('=');
+          if (eq == std::string::npos) {
+            if (part == "bounce") tun.bounce = true;
+            continue;
+          }
+          const std::string key = part.substr(0, eq);
+          const double v = std::atof(part.substr(eq + 1).c_str());
+          if (key == "machine") tun.machine = std::clamp(v, 0.0, kSutekhMachines - 1.0);
+          else if (key == "travel") tun.travel = v;
+          else if (key == "linger") tun.linger = v;
+          else if (key == "glide") tun.glide = v;
+          else if (key == "from") tun.from = std::clamp(static_cast<int>(v), 0, kSutekhMachines - 1);
+          else if (key == "to") tun.to = std::clamp(static_cast<int>(v), 0, kSutekhMachines - 1);
+          else if (key == "speed") tun.speed = v;
+          else if (key == "scale") tun.scale = v;
+          else if (key == "colour") tun.colour = v;
+          else if (key == "feedback") tun.feedback = v;
+          else if (key == "listens") tun.listens = v;
+          else if (key == "bright") tun.bright = v;
+          else if (key == "detail") tun.detail = std::clamp(static_cast<int>(v), 0, 2);
         }
       } else if (id == "lumia") {
         // `lumia:mandala,palette=3,flow=0.8` -- a mode by name, and any
@@ -7213,11 +7354,25 @@
       made.height = h;
       int rw = 0, rh = 0;
       double at = t;
+      // DECKBOY_SOURCE_WARM=<n>: n frames a 60th of a second apart before the
+      // one written, ending at `seconds`, so a source with a history (the
+      // Tunneller's feedback and echoes) is dumped with one. The CPU dump
+      // takes the same frames.
+      const int warm = std::getenv("DECKBOY_SOURCE_WARM") ? std::clamp(std::atoi(std::getenv("DECKBOY_SOURCE_WARM")), 0, 3600) : 0;
+      // The card's picture may be drawn smaller than asked (the Tunneller's,
+      // as its CPU picture is): read back whatever size it made.
       const auto run = [&]() {
         return MediaEngine::planGpuSource(cue, at, w, h, plan) && deckboy::gpu::runGpuSource(g, 0, plan) &&
-               deckboy::gpu::readGpuEffectsResult(g, 0, made.pixels, rw, rh) && rw == w && rh == h;
+               deckboy::gpu::readGpuEffectsResult(g, 0, made.pixels, rw, rh) && rw == plan.width && rh == plan.height;
       };
+      for (int k = warm; k > 0; --k) {
+        at = t - k / 60.0;
+        if (run()) writeWarmFrame(warm - k, made.pixels, rw, rh);
+      }
+      at = t;
       const bool ok = run();
+      made.width = rw;
+      made.height = rh;
       // DECKBOY_SOURCE_BENCH=<n>: n more frames, a 60th of a second apart (so
       // each traces afresh, as on air), planned, drawn and read back; the
       // median. The read-back waits for the card, so this is an upper bound:
@@ -7270,6 +7425,11 @@
       }
       frame = std::move(made);
     } else {
+      const int warm = std::getenv("DECKBOY_SOURCE_WARM") ? std::clamp(std::atoi(std::getenv("DECKBOY_SOURCE_WARM")), 0, 3600) : 0;
+      for (int k = warm; k > 0; --k) {
+        const auto made = MediaEngine::buildPatternFrame(cue, t - k / 60.0, w, h);
+        if (made) writeWarmFrame(warm - k, made->pixels, made->width, made->height);
+      }
       frame = MediaEngine::buildPatternFrame(cue, t, w, h);
     }
     if (!frame || frame->pixels.empty()) {

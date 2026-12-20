@@ -6443,3 +6443,27 @@ Shift+I phone control on / off   I pair a phone	Shift+I 手机控制开 / 关   
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	漩涡、层叠（穿越层层嵌套的频带）或折叠（像纸一样折出折痕）
 0 swirl, 1 strata, 2 paint	0 漩涡，1 层叠，2 彩绘
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	漩涡、层叠（3D 镂空图层，镜头穿行其中）或彩绘（大理石纹色彩旋入）
+- and + pick another machine; another cue shows the one on screen	- 和 + 选择另一台机器；换一个提示则显示屏幕上的那台
+50 is this machine as built	50 是这台机器的原样
+Every control of this machine back to as built	这台机器的所有控件恢复原样
+Every number this machine sets, below its short set	这台机器设定的每个数值，在其简短组下方
+The machine on screen. - and + pick another	屏幕上的机器。- 和 + 选择另一台
+all settings	所有设置
+reset machine	重置机器
+{1} is as built	{1} 已恢复原样
+goes round	环绕
+the box	边框
+the shape	形状
+Styles go round {1}	样式环绕{1}
+auto ({1})	自动（{1}）
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	环绕画面的边框，或环绕画面里的内容，比如标题的字母。画面有透明部分时，自动会跟随形状
+How fast the band crosses: four seconds at the left, under half a second at the right.	光带掠过的速度：左边四秒，右边不到半秒。
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	边缘的柔和度：左边是硬边条，右边是柔和的光晕。
+How wide the band of light is: a thin glint at the left, half the picture at the right.	光带的宽度：左边是一道细闪，右边是半个画面。
+The light's colour: white at the left, all the colour on the chip at the right.	光的颜色：左边为白色，右边完全是色块的颜色。
+The wait between one sweep and the next: none at the left, six seconds at the right.	两次扫光之间的间隔：左边没有，右边六秒。
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	移动方向，绕一整圈：0 从左到右，25 从上到下。
+light sweep	扫光
+once, from the take	一次，从切入开始
+over and over	一遍又一遍
+repeat	重复

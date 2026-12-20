@@ -6448,3 +6448,27 @@ Shift+I phone control on / off   I pair a phone	Shift+I 휴대폰 제어 켜기 
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	소용돌이, 지층(겹겹의 대역 사이를 날아 통과) 또는 접힘(종이처럼 접힌 주름)
 0 swirl, 1 strata, 2 paint	0 소용돌이, 1 지층, 2 페인트
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	소용돌이, 지층(3D 구멍 레이어 사이를 비행) 또는 페인트(마블링된 색이 휘감겨 들어옴)
+- and + pick another machine; another cue shows the one on screen	- 와 + 로 다른 머신을 고릅니다. 다른 큐에서는 화면의 머신으로 돌아갑니다
+50 is this machine as built	50 은 만들어진 그대로의 이 머신
+Every control of this machine back to as built	이 머신의 모든 컨트롤을 원래대로
+Every number this machine sets, below its short set	이 머신이 정하는 모든 숫자, 짧은 세트 아래에
+The machine on screen. - and + pick another	화면의 머신. - 와 + 로 다른 머신을 고릅니다
+all settings	모든 설정
+reset machine	머신 초기화
+{1} is as built	{1} 원래대로
+goes round	두르는 대상
+the box	상자
+the shape	모양
+Styles go round {1}	스타일이 {1}을(를) 두름
+auto ({1})	자동 ({1})
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	그림의 상자 둘레, 또는 제목의 글자처럼 그 안에 있는 것의 둘레. 그림에 투명한 부분이 있으면 자동은 모양을 따릅니다
+How fast the band crosses: four seconds at the left, under half a second at the right.	띠가 지나가는 속도: 왼쪽은 4초, 오른쪽은 0.5초 미만.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	가장자리의 부드러움: 왼쪽은 딱딱한 막대, 오른쪽은 부드러운 빛.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	빛의 띠 너비: 왼쪽은 가는 반짝임, 오른쪽은 화면의 절반.
+The light's colour: white at the left, all the colour on the chip at the right.	빛의 색: 왼쪽은 흰색, 오른쪽은 색상 칩의 색 그대로.
+The wait between one sweep and the next: none at the left, six seconds at the right.	한 번 쓸고 다음까지의 대기: 왼쪽은 없음, 오른쪽은 6초.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	나아가는 방향, 한 바퀴 전체: 0은 왼쪽에서 오른쪽, 25는 위에서 아래.
+light sweep	라이트 스윕
+once, from the take	한 번, 테이크부터
+over and over	계속 반복
+repeat	반복

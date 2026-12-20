@@ -1279,3 +1279,501 @@ kernel void mripShowMain(MRIP_ARGS) {
   const float3 o = floor(clamp(c * g.b + g.a, float3(0.0f), float3(255.0f)));
   put(dst, id, float4(o, floor(pic.a)));
 }
+
+// ---------------------------------------------------------------------------
+// THE SUTEKH TIME TUNNELLER (gpu_effects.hlsl sutekh*Main, line for line;
+// engine/sutekh_tunneller.hpp is the reference: its
+// signalAt and render, step for step). MediaEngine::planGpuSource moves the
+// tunnel on and works out the frame's numbers on the CPU (sutekh::stepFrame,
+// numbersFor, packForCard: tab, laid out as SR_* and ST_* below); these
+// kernels do the pixels. srcW x srcH is the internal raster (IW x IH), n
+// pixels; the source's buffers hold four times n each:
+//   lumiaAccum  the frame store, sixteen frames of packed RGB8
+//   lumiaA      [0, n) and [n, 2n) the two feedback pictures (one read, one
+//               written, swapped each frame); [2n, 3n) the beam, four floats
+//               an element, sent from the CPU; [3n, 4n) the scan lines'
+//               signals, four an element
+//   lumiaB      the glow's two halves [0, n) and [n, 2n), the picture with
+//               its glow [2n, 3n), and after the composite stage [3n, 4n)
+// Two numbers the CPU keeps large (the wobble's phase and each flow wave's)
+// come already turned back into one turn: a graphics card's sine of a number
+// in the thousands is not the CPU's.
+#define SR_fA tabAt(p, 0)
+#define SR_fB tabAt(p, 1)
+#define SR_shapeA tabAt(p, 2)
+#define SR_shapeB tabAt(p, 3)
+#define SR_hA tabAt(p, 4)
+#define SR_vA tabAt(p, 5)
+#define SR_rA tabAt(p, 6)
+#define SR_hB tabAt(p, 7)
+#define SR_vB tabAt(p, 8)
+#define SR_rB tabAt(p, 9)
+#define SR_driftA tabAt(p, 10)
+#define SR_driftB tabAt(p, 11)
+#define SR_fm tabAt(p, 12)
+#define SR_sum tabAt(p, 13)
+#define SR_diff tabAt(p, 14)
+#define SR_mul tabAt(p, 15)
+#define SR_logic tabAt(p, 16)
+#define SR_key tabAt(p, 17)
+#define SR_keyLevel tabAt(p, 18)
+#define SR_keySoft tabAt(p, 19)
+#define SR_wobble tabAt(p, 20)
+#define SR_wobbleFreq tabAt(p, 21)
+#define SR_wobbleRate tabAt(p, 22)
+#define SR_twist tabAt(p, 23)
+#define SR_twistRate tabAt(p, 24)
+#define SR_bend tabAt(p, 25)
+#define SR_zoom tabAt(p, 26)
+#define SR_spin tabAt(p, 27)
+#define SR_figure tabAt(p, 28)
+#define SR_figureSides tabAt(p, 29)
+#define SR_figureSize tabAt(p, 30)
+#define SR_orbit tabAt(p, 31)
+#define SR_orbitRate tabAt(p, 32)
+#define SR_lines tabAt(p, 33)
+#define SR_lineCount tabAt(p, 34)
+#define SR_lineLift tabAt(p, 35)
+#define SR_lineWidth tabAt(p, 36)
+#define SR_beam tabAt(p, 37)
+#define SR_beamA tabAt(p, 38)
+#define SR_beamB tabAt(p, 39)
+#define SR_beamRate tabAt(p, 40)
+#define SR_scope tabAt(p, 41)
+#define SR_sprites tabAt(p, 42)
+#define SR_spriteGrid tabAt(p, 43)
+#define SR_fill tabAt(p, 44)
+#define SR_hue tabAt(p, 45)
+#define SR_hueSpread tabAt(p, 46)
+#define SR_hueCycle tabAt(p, 47)
+#define SR_sat tabAt(p, 48)
+#define SR_levels tabAt(p, 49)
+#define SR_quant tabAt(p, 50)
+#define SR_mono tabAt(p, 51)
+#define SR_tintR tabAt(p, 52)
+#define SR_tintG tabAt(p, 53)
+#define SR_tintB tabAt(p, 54)
+#define SR_gain tabAt(p, 55)
+#define SR_contrast tabAt(p, 56)
+#define SR_kaleido tabAt(p, 57)
+#define SR_mirrorX tabAt(p, 58)
+#define SR_mirrorY tabAt(p, 59)
+#define SR_fb tabAt(p, 60)
+#define SR_fbZoom tabAt(p, 61)
+#define SR_fbRotate tabAt(p, 62)
+#define SR_fbHue tabAt(p, 63)
+#define SR_echo tabAt(p, 64)
+#define SR_echoGap tabAt(p, 65)
+#define SR_echoHue tabAt(p, 66)
+#define SR_pixel tabAt(p, 67)
+#define SR_scan tabAt(p, 68)
+#define SR_composite tabAt(p, 69)
+#define SR_glow tabAt(p, 70)
+#define SR_noise tabAt(p, 71)
+#define SR_audio tabAt(p, 72)
+#define ST_ASP tabAt(p, 80)
+#define ST_REACH tabAt(p, 81)
+#define ST_PHA tabAt(p, 82)
+#define ST_PHB tabAt(p, 83)
+#define ST_WOB tabAt(p, 84)
+#define ST_SPIN tabAt(p, 85)
+#define ST_CYC tabAt(p, 86)
+#define ST_SPINCOS tabAt(p, 87)
+#define ST_SPINSIN tabAt(p, 88)
+#define ST_SWAY tabAt(p, 89)
+#define ST_ORBITU tabAt(p, 90)
+#define ST_ORBITV tabAt(p, 91)
+#define ST_COLOURTURN tabAt(p, 92)
+#define ST_AUDIO tabAt(p, 93)
+#define ST_ZOOM tabAt(p, 94)
+#define ST_SPRITEFRAME tabAt(p, 95)
+#define ST_BEAMGROW tabAt(p, 96)
+#define ST_FIGUREGROW tabAt(p, 97)
+#define ST_SPRITEGROW tabAt(p, 98)
+#define ST_SPRITEFULL tabAt(p, 99)
+#define ST_BETWEEN tabAt(p, 100)
+#define ST_FLOWCU tabAt(p, 101)
+#define ST_FLOWCV tabAt(p, 102)
+#define ST_FLOWTURN tabAt(p, 103)
+#define ST_FLOW 104
+#define ST_FBAMOUNT tabAt(p, 128)
+#define ST_BRIGHT tabAt(p, 129)
+#define ST_FZC tabAt(p, 130)
+#define ST_FZS tabAt(p, 131)
+#define ST_FBTURN 132
+#define ST_LINEDY tabAt(p, 141)
+#define ST_LINEHALF tabAt(p, 142)
+#define ST_LINEROWS int(tabAt(p, 143))
+#define ST_ECHOTURN 145
+#define ST_BEAMRGB float3(tabAt(p, 172), tabAt(p, 173), tabAt(p, 174))
+#define ST_B0 tabAt(p, 175)
+#define ST_B1 tabAt(p, 176)
+#define ST_BW tabAt(p, 177)
+#define ST_BLOCKMIX tabAt(p, 178)
+#define ST_NOISE tabAt(p, 179)
+#define ST_CRAWL tabAt(p, 180)
+#define ST_ECHOSLOT 183
+#define ST_ECHONEXT 190
+#define ST_ECHOMIX 193
+#define ST_BEAMON tabAt(p, 189)
+#define SUTEKH_TAU 6.283185307179586f
+
+static float sutekhFract(float x) { return x - floor(x); }
+// The figure's polygon: how far outside an n-sided one of circumradius `size`.
+static float sutekhPolygon(float frad, float ang0, float n, float size) {
+  const float seg = SUTEKH_TAU / n;
+  const float ang = ang0 - seg * floor(ang0 / seg) - seg * 0.5f;
+  return frad * cos(ang) / cos(seg * 0.5f) - size;
+}
+static float sutekhWave(float cycles, float shape) {
+  const float q = sutekhFract(cycles);
+  const float s = sin(SUTEKH_TAU * q);
+  if (shape == 0.0f) return 0.5f + 0.5f * s;
+  const float tri = 1.0f - 4.0f * fabs(sutekhFract(q + 0.25f) - 0.5f);
+  if (shape <= 0.5f) return 0.5f + 0.5f * (s + (tri - s) * (shape * 2.0f));
+  const float sq = tanh(s * 9.0f) / tanh(9.0f);
+  return 0.5f + 0.5f * (tri + (sq - tri) * ((shape - 0.5f) * 2.0f));
+}
+static uint sutekhHash(uint x) {
+  x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16;
+  return x;
+}
+static float3 sutekhHsv(float h, float s, float v) {
+  h = sutekhFract(h) * 6.0f;
+  const int i = min(5, int(h));
+  const float f = h - float(i);
+  const float a = v * (1.0f - s), b = v * (1.0f - s * f), c = v * (1.0f - s * (1.0f - f));
+  if (i == 0) return float3(v, c, a);
+  if (i == 1) return float3(b, v, a);
+  if (i == 2) return float3(a, v, c);
+  if (i == 3) return float3(a, b, v);
+  if (i == 4) return float3(c, a, v);
+  return float3(v, a, b);
+}
+static float3 sutekhTurn(constant Params& p, uint at, float3 c) {
+  return float3(tabAt(p, at) * c.r + tabAt(p, at + 1) * c.g + tabAt(p, at + 2) * c.b,
+                tabAt(p, at + 3) * c.r + tabAt(p, at + 4) * c.g + tabAt(p, at + 5) * c.b,
+                tabAt(p, at + 6) * c.r + tabAt(p, at + 7) * c.g + tabAt(p, at + 8) * c.b);
+}
+static float sutekhAtan2(float y, float x) { return (x == 0.0f && y == 0.0f) ? 0.0f : atan2(y, x); }
+static float sutekhFold(float a, float n) {
+  const float seg = SUTEKH_TAU / n;
+  a = a - seg * floor(a / seg);
+  return a > seg * 0.5f ? seg - a : a;
+}
+
+static float sutekhChain(constant Params& p, thread float& u, thread float& v) {
+  if (ST_SPIN != 0.0f) {
+    const float x = u * ST_SPINCOS - v * ST_SPINSIN, y = u * ST_SPINSIN + v * ST_SPINCOS;
+    u = x; v = y;
+  }
+  const float kal = SR_kaleido;
+  if (kal >= 1.0f) {
+    const float lo = floor(kal), w = kal - lo;
+    const float rad = sqrt(u * u + v * v), a0 = sutekhAtan2(v, u);
+    float a;
+    if (w > 1e-4f) {
+      const float a1 = sutekhFold(a0, lo), a2 = sutekhFold(a0, lo + 1.0f);
+      a = a1 + (a2 - a1) * w;
+    } else {
+      a = sutekhFold(a0, lo);
+    }
+    u = rad * cos(a);
+    v = rad * sin(a);
+  } else if (kal > 0.0f) {
+    const float edge = ST_REACH * (1.0f - kal);
+    if (v < -edge) v = -2.0f * edge - v;
+  }
+  if (SR_mirrorX > 0.0f) {
+    const float edge = ST_REACH * (1.0f - min(1.0f, SR_mirrorX));
+    if (u < -edge) u = -2.0f * edge - u;
+  }
+  if (SR_mirrorY > 0.0f) {
+    const float edge = ST_REACH * (1.0f - min(1.0f, SR_mirrorY));
+    if (v < -edge) v = -2.0f * edge - v;
+  }
+  if (ST_BETWEEN > 0.0f) {
+    const float k = ST_BETWEEN;
+    const float du = u - ST_FLOWCU, dv = v - ST_FLOWCV;
+    const float ang = ST_FLOWTURN * k * 1.1f * exp(-(du * du + dv * dv) * 0.5f);
+    const float ca = cos(ang), sa = sin(ang);
+    u = ST_FLOWCU + du * ca - dv * sa;
+    v = ST_FLOWCV + du * sa + dv * ca;
+    for (int twice = 0; twice < 2; ++twice) {   // not "pass": a keyword to fxc
+      for (uint wv = 0; wv < 4; ++wv) {
+        const uint at = ST_FLOW + wv * 6;
+        const float w0 = tabAt(p, at), w1 = tabAt(p, at + 1);
+        const float along = u * w0 + v * w1;
+        const float push = k * tabAt(p, at + 5) * sin(along * tabAt(p, at + 2) + tabAt(p, at + 3) + float(twice) * 1.7f);
+        u += -w1 * push;
+        v += w0 * push;
+      }
+    }
+  }
+  u += SR_wobble * sin(v * SR_wobbleFreq * 3.14159f + ST_WOB);
+  if (SR_twist != 0.0f) u *= cos(SR_twist * (v * 2.0f + 0.8f * ST_SWAY));
+  v += SR_bend * (u * u - 0.3f);
+  u *= ST_ZOOM;
+  v *= ST_ZOOM;
+  const float rad = sqrt(u * u + v * v);
+  const float b = sutekhWave(SR_fB * (SR_hB * u + SR_vB * v + SR_rB * rad) + ST_PHB, SR_shapeB);
+  const float a = sutekhWave(SR_fA * (SR_hA * u + SR_vA * v + SR_rA * rad) + ST_PHA + SR_fm * (b - 0.5f), SR_shapeA);
+  const float total = SR_sum + SR_diff + SR_mul + SR_logic;
+  float s;
+  if (total < 1e-4f) {
+    s = a;
+  } else {
+    float acc = SR_sum * (a + b) * 0.5f + SR_diff * fabs(a - b) * 1.6f + SR_mul * a * b * 1.8f;
+    if (SR_logic > 0.0f) {
+      const int qa = int(a * 15.99f), qb = int(b * 15.99f);
+      acc += SR_logic * float(qa ^ qb) / 15.0f;
+    }
+    s = acc / total;
+  }
+  if (SR_figure > 0.0f) {
+    const float fu = u - SR_orbit * ST_ORBITU, fv = v - SR_orbit * 0.6f * ST_ORBITV;
+    const float frad = sqrt(fu * fu + fv * fv);
+    // A disc turning into a triangle from 0 to 3 sides, n sides into n + 1
+    // between whole numbers (sutekh::signalAt).
+    const float size = SR_figureSize * ST_FIGUREGROW;
+    const float sides = max(0.0f, SR_figureSides);
+    const float ang0 = sutekhAtan2(fv, fu) + 1.5708f;
+    float d;
+    if (sides >= 3.0f) {
+      const float lo = floor(sides), t = sides - lo;
+      const float a = sutekhPolygon(frad, ang0, lo, size);
+      d = t > 0.0f ? a + (sutekhPolygon(frad, ang0, lo + 1.0f, size) - a) * t : a;
+    } else {
+      const float disc = frad - size;
+      d = sides > 0.0f ? disc + (sutekhPolygon(frad, ang0, 3.0f, size) - disc) * (sides / 3.0f) : disc;
+    }
+    const float core = clamp(0.5f - d * 25.0f, 0.0f, 1.0f);
+    const float halo = exp(-fabs(d) * 9.0f) * 0.55f;
+    const float f = clamp(core * (0.55f + 0.45f * s) + halo, 0.0f, 1.0f);
+    s = s + (f - s) * SR_figure;
+  }
+  if (SR_key > 0.0f) {
+    const float soft = max(0.005f, SR_keySoft);
+    const float k = clamp((s - (SR_keyLevel - soft)) / (2.0f * soft), 0.0f, 1.0f);
+    const float kk = k * k * (3.0f - 2.0f * k);
+    s = s + (kk - s) * SR_key;
+  }
+  return s;
+}
+
+static float sutekhSignal(constant Params& p, float u, float v, thread float& hueOff) {
+  hueOff = 0.0f;
+  float s = sutekhChain(p, u, v);
+  if (SR_sprites > 0.0f) {
+    const float cell = 2.0f / max(2.0f, SR_spriteGrid);
+    const float gx = (u + ST_ASP) / cell, gy = (v + 1.0f) / cell;
+    const float cx = floor(gx), cy = floor(gy);
+    const int px = clamp(int((gx - cx) * 10.0f) - 1, -1, 8);
+    const int py = clamp(int((gy - cy) * 10.0f) - 1, -1, 8);
+    const uint hc = sutekhHash(as_type<uint>(int(cx) * 7919 + int(cy) * 104729 + 13));
+    const uint bits = sutekhHash(hc) & 0x7ffffffeu;
+    const uint frameBits = (int(ST_SPRITEFRAME) & 1) != 0 ? bits ^ (sutekhHash(hc + 7) & 0x00ff0ff0u) : bits;
+    float val = 0.0f;
+    if (px >= 0 && px < 8 && py >= 0 && py < 8) {
+      const int col = px < 4 ? px : 7 - px;
+      if (((frameBits >> uint(py * 4 + col)) & 1u) != 0) {
+        float cu = (cx + 0.5f) * cell - ST_ASP, cv = (cy + 0.5f) * cell - 1.0f;
+        const float under = clamp(sutekhChain(p, cu, cv), 0.0f, 1.0f);
+        val = under > 0.42f ? 0.55f + 0.45f * under : 0.0f;
+      }
+    }
+    const float due = float(sutekhHash(hc + 3) & 0xffffu) / 65535.0f * 0.9f;
+    const float here = clamp((ST_SPRITEGROW - due) * 10.0f, 0.0f, 1.0f) * ST_SPRITEFULL;
+    hueOff = float(hc % 7u) / 7.0f * here;
+    s = s + (val - s) * here;
+  }
+  return clamp(s, 0.0f, 1.0f);
+}
+
+static float sutekhPacked(device float4* a, int base, int i) { return a[base + (i >> 2)][i & 3]; }
+
+kernel void sutekhClearMain(LARGS) {
+  if (id.x >= p.srcW || id.y >= p.srcH) return;
+  const int n = int(p.srcW * p.srcH), i = int(id.y * p.srcW + id.x);
+  lumiaA[i] = float4(0.0f);
+  lumiaA[n + i] = float4(0.0f);
+}
+
+kernel void sutekhLinesMain(LARGS) {
+  const int IW = int(p.srcW), IH = int(p.srcH), n = IW * IH;
+  const int e = int(id.y) * p.i0 + int(id.x);
+  const int count = ST_LINEROWS * IW;
+  if (e * 4 >= count) return;
+  float4 out4 = float4(0.0f);
+  for (int c = 0; c < 4; ++c) {
+    const int i = e * 4 + c;
+    if (i >= count) break;
+    const int k = i / IW, x = i - k * IW;
+    const float yk = 1.0f - (float(k - 1) + 0.5f) * ST_LINEDY;
+    float ho;
+    out4[c] = sutekhSignal(p, (float(x) + 0.5f) * 2.0f / float(IH) - ST_ASP, yk, ho);
+  }
+  lumiaA[3 * n + e] = out4;
+}
+
+kernel void sutekhMainMain(LARGS) {
+  const int IW = int(p.srcW), IH = int(p.srcH), n = IW * IH;
+  if (int(id.x) >= IW || int(id.y) >= IH) return;
+  const int x = int(id.x), y = int(id.y), at = y * IW + x;
+  const float v = 1.0f - (float(y) + 0.5f) * 2.0f / float(IH);
+  const float u = (float(x) + 0.5f) * 2.0f / float(IH) - ST_ASP;
+  float hueOff;
+  const float s = sutekhSignal(p, u, v, hueOff);
+  float sv = s * SR_fill;
+  if (SR_lines > 0.001f) {
+    const float lineDy = ST_LINEDY;
+    const int rows = ST_LINEROWS;
+    const int k0 = int(floor((1.0f - v) / lineDy));
+    float best = 0.0f;
+    for (int k = -1; k <= 2; ++k) {
+      const int kk = clamp(k0 + k + 1, 0, rows - 1);
+      const float yk = 1.0f - (float(kk - 1) + 0.5f) * lineDy;
+      const float sk = sutekhPacked(lumiaA, 3 * n, kk * IW + x);
+      const float lifted = yk + SR_lineLift * (sk - 0.3f) * 2.0f;
+      const float d = (v - lifted) / ST_LINEHALF;
+      best = max(best, (0.35f + 0.65f * sk) * exp(-d * d));
+    }
+    sv = sv + (best - sv) * SR_lines;
+  }
+  const float L = max(2.0f, SR_levels);
+  const float xs = sv * L;
+  const float xi = floor(xs), xf = xs - xi;
+  const float ramp = clamp((xf - 0.75f) / 0.25f, 0.0f, 1.0f);
+  const float q = clamp((xi + ramp * ramp * (3.0f - 2.0f * ramp) + 0.5f) / L, 0.0f, 1.0f);
+  const float sq = sv + (q - sv) * SR_quant;
+  const float base = clamp(sq, 0.0f, 1.0f);
+  const float value = (SR_contrast == 1.0f ? base : pow(base, SR_contrast)) * SR_gain;
+  float3 c = sutekhHsv(SR_hue + ST_COLOURTURN + SR_hueSpread * sq + ST_CYC + hueOff, clamp(SR_sat, 0.0f, 1.0f), value);
+  if (SR_mono > 0.0f) c += (float3(SR_tintR, SR_tintG, SR_tintB) * value - c) * SR_mono;
+  if (SR_beam > 0.001f && ST_BEAMON > 0.5f) {
+    const float bv = min(1.5f, sutekhPacked(lumiaA, 2 * n, at)) * SR_beam;
+    if (bv > 0.0f) c += ST_BEAMRGB * bv;
+  }
+  const uint3 dry = uint3(clamp(c, float3(0.0f), float3(1.0f)) * 255.0f + 0.5f);
+  atomic_store_explicit(&lumiaAccum[p.i2 * n + at], dry.r | (dry.g << 8) | (dry.b << 16), memory_order_relaxed);
+  if (ST_FBAMOUNT > 0.001f) {
+    const float px = u * ST_FZC - v * ST_FZS, py = u * ST_FZS + v * ST_FZC;
+    const float fx = (px + ST_ASP) * float(IH) * 0.5f - 0.5f;
+    const float fy = (1.0f - py) * float(IH) * 0.5f - 0.5f;
+    const int ix = int(floor(fx)), iy = int(floor(fy));
+    const float wx = fx - float(ix), wy = fy - float(iy);
+    const int x0 = clamp(ix, 0, IW - 1), x1 = clamp(ix + 1, 0, IW - 1);
+    const int y0 = clamp(iy, 0, IH - 1), y1 = clamp(iy + 1, 0, IH - 1);
+    float3 pc = lumiaA[p.i0 + y0 * IW + x0].rgb * ((1.0f - wx) * (1.0f - wy)) +
+                lumiaA[p.i0 + y0 * IW + x1].rgb * (wx * (1.0f - wy)) +
+                lumiaA[p.i0 + y1 * IW + x0].rgb * ((1.0f - wx) * wy) +
+                lumiaA[p.i0 + y1 * IW + x1].rgb * (wx * wy);
+    pc = sutekhTurn(p, ST_FBTURN, pc) * ST_FBAMOUNT;
+    c = c + pc - c * pc;
+  }
+  if (SR_echo > 0.001f) {
+    float fall = 0.62f * SR_echo;
+    for (uint k = 0; k < 3; ++k) {
+      const float slot = tabAt(p, ST_ECHOSLOT + k);
+      if (slot < 0.0f) break;
+      const uint e = atomic_load_explicit(&lumiaAccum[int(slot) * n + at], memory_order_relaxed);
+      const uint e2 = atomic_load_explicit(&lumiaAccum[int(tabAt(p, ST_ECHONEXT + k)) * n + at], memory_order_relaxed);
+      const float3 c1 = float3(float(e & 255u), float((e >> 8) & 255u), float((e >> 16) & 255u));
+      const float3 c2 = float3(float(e2 & 255u), float((e2 >> 8) & 255u), float((e2 >> 16) & 255u));
+      float3 ec = (c1 + (c2 - c1) * tabAt(p, ST_ECHOMIX + k)) / 255.0f * fall;
+      ec = max(sutekhTurn(p, ST_ECHOTURN + k * 9, ec), float3(0.0f));
+      c = c + ec - c * ec;
+      fall *= 0.6f;
+    }
+  }
+  lumiaA[p.i1 + at] = float4(clamp(c, float3(0.0f), float3(1.0f)), 0.0f);
+}
+
+kernel void sutekhBrightMain(LARGS) {
+  if (id.x >= p.srcW || id.y >= p.srcH) return;
+  const int at = int(id.y * p.srcW + id.x);
+  lumiaB[at] = float4(max(lumiaA[p.i0 + at].rgb - 0.25f, float3(0.0f)) * 1.4f, 0.0f);
+}
+
+kernel void sutekhBlurMain(LARGS) {
+  const int W = int(p.srcW), H = int(p.srcH);
+  if (int(id.x) >= W || int(id.y) >= H) return;
+  const int x = int(id.x), y = int(id.y);
+  float3 acc = float3(0.0f);
+  for (int k = -p.i1; k <= p.i1; ++k) {
+    const int xx = p.i0 == 0 ? clamp(x + k, 0, W - 1) : x;
+    const int yy = p.i0 == 0 ? y : clamp(y + k, 0, H - 1);
+    acc += lumiaB[p.i2 + yy * W + xx].rgb;
+  }
+  lumiaB[p.i3 + y * W + x] = float4(acc / float(2 * p.i1 + 1), 0.0f);
+}
+
+kernel void sutekhGlowMain(LARGS) {
+  if (id.x >= p.srcW || id.y >= p.srcH) return;
+  const int n = int(p.srcW * p.srcH), at = int(id.y * p.srcW + id.x);
+  const float3 c = lumiaA[p.i0 + at].rgb;
+  const float3 g = min(lumiaB[at].rgb * SR_glow * 1.6f, float3(1.0f));
+  lumiaB[2 * n + at] = float4(c + g - c * g, 0.0f);
+}
+
+static float3 sutekhYiq(float3 c) {
+  return float3(0.299f * c.r + 0.587f * c.g + 0.114f * c.b, 0.596f * c.r - 0.274f * c.g - 0.322f * c.b,
+                0.211f * c.r - 0.523f * c.g + 0.312f * c.b);
+}
+static float4 sutekhFrom(device float4* a, device float4* b, int buf, int at) { return buf == 0 ? a[at] : b[at]; }
+
+kernel void sutekhCompositeMain(LARGS) {
+  const int W = int(p.srcW), H = int(p.srcH), n = W * H;
+  if (int(id.x) >= W || int(id.y) >= H) return;
+  const int x = int(id.x), y = int(id.y);
+  const float cmp = SR_composite;
+  const int smear = 1 + int(cmp * 3.0f);
+  float I = 0.0f, Q = 0.0f, cnt = 0.0f;
+  for (int k = -smear; k <= smear; ++k) {
+    const int xx = clamp(x + k - smear / 2, 0, W - 1);
+    const float3 iq = sutekhYiq(sutekhFrom(lumiaA, lumiaB, p.i0, p.i1 + y * W + xx).rgb);
+    I += iq.y; Q += iq.z; cnt += 1.0f;
+  }
+  I /= cnt; Q /= cnt;
+  float Y = sutekhYiq(sutekhFrom(lumiaA, lumiaB, p.i0, p.i1 + y * W + x).rgb).x;
+  Y += cmp * 0.18f * (fabs(I) + fabs(Q)) * sin(1.5708f * float(x + y) + ST_CRAWL);
+  lumiaB[3 * n + y * W + x] = float4(clamp(float3(Y + 0.956f * I + 0.621f * Q, Y - 0.272f * I - 0.647f * Q,
+                                                  Y - 1.106f * I + 1.703f * Q), float3(0.0f), float3(1.0f)), 0.0f);
+}
+
+kernel void sutekhDrawMain(LARGS) {
+  if (id.x >= p.width || id.y >= p.height) return;
+  const int IW = int(p.srcW), IH = int(p.srcH);
+  const int x = int(id.x), y = int(id.y);
+  const float sxK = float(IW) / float(p.width), syK = float(IH) / float(p.height);
+  const float scanPeriod = max(2.0f, float(p.height) / float(min(IH, 288)));
+  const float sy = (float(y) + 0.5f) * syK - 0.5f;
+  const float sx = (float(x) + 0.5f) * sxK - 0.5f;
+  const int iy = clamp(int(floor(sy)), 0, IH - 1), iy1 = min(IH - 1, iy + 1);
+  const int ix = clamp(int(floor(sx)), 0, IW - 1), ix1 = min(IW - 1, ix + 1);
+  const float wy = clamp(sy - floor(sy), 0.0f, 1.0f), wx = clamp(sx - floor(sx), 0.0f, 1.0f);
+  const float3 c00 = sutekhFrom(lumiaA, lumiaB, p.i0, p.i1 + iy * IW + ix).rgb;
+  const float3 c01 = sutekhFrom(lumiaA, lumiaB, p.i0, p.i1 + iy * IW + ix1).rgb;
+  const float3 c10 = sutekhFrom(lumiaA, lumiaB, p.i0, p.i1 + iy1 * IW + ix).rgb;
+  const float3 c11 = sutekhFrom(lumiaA, lumiaB, p.i0, p.i1 + iy1 * IW + ix1).rgb;
+  const float3 top = c00 + (c01 - c00) * wx, bot = c10 + (c11 - c10) * wx;
+  float3 px = top + (bot - top) * wy;
+  const float blockMix = ST_BLOCKMIX;
+  if (blockMix > 0.0f) {
+    const float b0 = ST_B0, b1 = ST_B1;
+    const int qx0 = clamp(int((floor((sx + 0.5f) / b0) + 0.5f) * b0), 0, IW - 1);
+    const int qx1 = clamp(int((floor((sx + 0.5f) / b1) + 0.5f) * b1), 0, IW - 1);
+    const int qy0 = clamp(int((floor((sy + 0.5f) / b0) + 0.5f) * b0), 0, IH - 1);
+    const int qy1 = clamp(int((floor((sy + 0.5f) / b1) + 0.5f) * b1), 0, IH - 1);
+    const float3 a = sutekhFrom(lumiaA, lumiaB, p.i0, p.i1 + qy0 * IW + qx0).rgb;
+    const float3 b = sutekhFrom(lumiaA, lumiaB, p.i0, p.i1 + qy1 * IW + qx1).rgb;
+    px += (a + (b - a) * ST_BW - px) * blockMix;
+  }
+  const float scanK = 1.0f - SR_scan * 0.55f * (0.5f - 0.5f * cos(SUTEKH_TAU * (float(y) + 0.5f) / scanPeriod));
+  float nz = 0.0f;
+  if (ST_NOISE > 0.0f) {
+    nz = (float(sutekhHash((uint(y) * 8191u + uint(x)) ^ p.frame) & 0xffffu) / 65535.0f - 0.5f) * ST_NOISE;
+  }
+  const float3 vv = (px * scanK + nz) * ST_BRIGHT;
+  put(dst, id, float4(floor(clamp(vv, float3(0.0f), float3(1.0f)) * 255.0f + 0.5f), 255.0f));
+}

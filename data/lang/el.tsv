@@ -6436,3 +6436,27 @@ Shift+I phone control on / off   I pair a phone	Shift+I έλεγχος από τ
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Δίνη, Στρώματα (εμφωλευμένες ζώνες που διασχίζεις πετώντας) ή Διπλωμένο (τσακισμένο σαν χαρτί)
 0 swirl, 1 strata, 2 paint	0 δίνη, 1 στρώματα, 2 βαφή
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	Δίνη, Στρώματα (επίπεδα με οπές σε 3D, που τα διασχίζεις πετώντας) ή Βαφή (μαρμαρωτό χρώμα που στροβιλίζεται προς τα μέσα)
+- and + pick another machine; another cue shows the one on screen	Τα - και + διαλέγουν άλλη μηχανή· άλλο cue δείχνει αυτή της οθόνης
+50 is this machine as built	Το 50 είναι αυτή η μηχανή όπως φτιάχτηκε
+Every control of this machine back to as built	Κάθε χειριστήριο αυτής της μηχανής πίσω όπως φτιάχτηκε
+Every number this machine sets, below its short set	Κάθε αριθμός που ορίζει αυτή η μηχανή, κάτω από το σύντομο σετ της
+The machine on screen. - and + pick another	Η μηχανή στην οθόνη. Τα - και + διαλέγουν άλλη
+all settings	όλες οι ρυθμίσεις
+reset machine	επαναφορά μηχανής
+{1} is as built	Η {1} είναι όπως φτιάχτηκε
+goes round	γύρω από
+the box	το πλαίσιο
+the shape	το σχήμα
+Styles go round {1}	Τα στυλ γύρω από {1}
+auto ({1})	αυτόματο ({1})
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	Γύρω από το πλαίσιο της εικόνας ή γύρω από ό,τι έχει μέσα, όπως τα γράμματα ενός τίτλου. Το αυτόματο ακολουθεί το σχήμα όταν η εικόνα έχει διάφανα σημεία
+How fast the band crosses: four seconds at the left, under half a second at the right.	Πόσο γρήγορα περνά η λωρίδα: τέσσερα δευτερόλεπτα αριστερά, κάτω από μισό δευτερόλεπτο δεξιά.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	Πόσο απαλές είναι οι άκρες της: σκληρή μπάρα αριστερά, απαλή λάμψη δεξιά.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	Πόσο φαρδιά είναι η λωρίδα φωτός: λεπτή ανταύγεια αριστερά, η μισή εικόνα δεξιά.
+The light's colour: white at the left, all the colour on the chip at the right.	Το χρώμα του φωτός: λευκό αριστερά, όλο το χρώμα του δείγματος δεξιά.
+The wait between one sweep and the next: none at the left, six seconds at the right.	Η αναμονή ανάμεσα σε δύο περάσματα: καμία αριστερά, έξι δευτερόλεπτα δεξιά.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	Προς τα πού κινείται, σε μια πλήρη στροφή: 0 από αριστερά προς δεξιά, 25 από πάνω προς τα κάτω.
+light sweep	σάρωση φωτός
+once, from the take	μία φορά, από τη μετάδοση
+over and over	ξανά και ξανά
+repeat	επανάληψη

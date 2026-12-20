@@ -537,6 +537,11 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_output_edges.py --exe ./build/Deckboy
 
+      # A ProRes 4444, an Animation clip and a PNG keep their alpha.
+      - name: A clip with an alpha channel keeps it
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_alpha_clip.py --exe ./build/Deckboy
+
       - name: Sequences on a dashboard tile
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_sequences.py --exe ./build/Deckboy
@@ -1232,6 +1237,16 @@ jobs:
           xcrun -sdk macosx metal -c native/engine/gpu_scopes.metal -o "$RUNNER_TEMP/gpu_scopes.air"
           SCOPES_GPU_DEBUG=1 ./build/deckboy-scopes-gpu-check
 
+      # The effects' and generated sources' Metal shader is compiled from source
+      # at run time too, and one error in it leaves every GPU effect on the CPU.
+      # Compile it here, then the Time Tunneller on the card against the CPU
+      # (a skip on a runner with no Metal device that runs it).
+      - name: Effects and sources on Metal
+        run: |
+          xcrun -sdk macosx metal -c native/engine/gpu_effects.metal -o "$RUNNER_TEMP/gpu_effects.air"
+          python3 tools/check_gpu_sources.py --exe ./build/Deckboy --skip-app --only sutekh \
+            --work "$RUNNER_TEMP/gpu-sources"
+
       # CoreGraphics only ever scales a PDF page down; every slide imported on
       # a Mac from v0.89.0 came out at its own size in a white frame.
       - name: Slides and PDFs render at full size
@@ -1250,6 +1265,14 @@ jobs:
         if: matrix.features == 'all'
         timeout-minutes: 10
         run: python3 tools/check_programme_colour.py --exe ./build/Deckboy --renderer metal
+
+      # ProRes 4444's alpha through VideoToolbox (or, should a frame come down
+      # without it, the software decode it falls back to), an Animation clip's
+      # and a PNG's, on Metal.
+      - name: A clip with an alpha channel keeps it
+        if: matrix.features == 'all'
+        timeout-minutes: 10
+        run: python3 tools/check_alpha_clip.py --exe ./build/Deckboy
 
       # Fullscreen switches fast and mid-animation, which is when AppKit
       # ended the app (0.99.406, about one CI run in six). After every
@@ -2047,6 +2070,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "selection follow failed" }
           python tools/check_output_edges.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "output edges failed" }
+          python tools/check_alpha_clip.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "a clip with alpha lost it" }
           python tools/check_sequences.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "sequences failed" }
           python tools/check_input_monitor.py --exe build\Release\Deckboy.exe
@@ -2187,7 +2212,17 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "the Screens window failed" }
           python tools/check_screens.py --exe build\Release\Deckboy.exe --scale 1.5 --theme ganon
           if ($LASTEXITCODE -ne 0) { throw "the scaled Screens window failed" }
-
+          # The Time Tunneller on the card, Direct3D 11 (its kernels compile at
+          # run time there): the card's picture against the CPU's. LAST in this
+          # step: on the runner, the interrupted dissolve in check_output_edges
+          # jumped (worst step 252) in every run that came after this one and
+          # passed in the same job before it, CPU transitions and CPU effects
+          # alike. Something it leaves on the runner, not in Deckboy's state.
+          $env:DECKBOY_OUTPUT_RENDERER = 'direct3d11'
+          python tools/check_gpu_sources.py --exe build\Release\Deckboy.exe --skip-app --only sutekh `
+            --work "$env:RUNNER_TEMP/gpu-sources"
+          if ($LASTEXITCODE -ne 0) { throw "the Time Tunneller on Direct3D 11 failed" }
+          Remove-Item Env:DECKBOY_OUTPUT_RENDERER
       - uses: actions/setup-node@v4
         if: matrix.features == 'all'
         with:

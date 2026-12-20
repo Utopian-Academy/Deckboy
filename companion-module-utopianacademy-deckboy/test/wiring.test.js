@@ -792,6 +792,27 @@ test('Sutekh Time Tunneller and Swirl actions send what Deckboy 0.99.436 answers
 	])
 })
 
+test('Sutekh machine controls send what Deckboy 0.99.437 answers, and nothing it would refuse', async () => {
+	const inst = stubInstance()
+	const acts = buildActions(inst)
+	await acts.sutekh_machine_set.callback({ options: { machine: '11', control: 'line count', value: '70' } })
+	await acts.sutekh_machine_set.callback({ options: { machine: '29', control: ' feedback  zoom ', value: '12.5' } })
+	await acts.sutekh_machine_set.callback({ options: { machine: '14', control: 'mirror left/right', value: '0' } })
+	await acts.sutekh_machine_reset.callback({ options: { machine: '6' } })
+	await acts.sutekh_machine_reset.callback({ options: { machine: 'all' } })
+	await acts.sutekh_machine_set.callback({ options: { machine: '30', control: 'glow', value: '50' } })
+	await acts.sutekh_machine_set.callback({ options: { machine: '1', control: 'glow', value: '101' } })
+	await acts.sutekh_machine_set.callback({ options: { machine: '1', control: '', value: '50' } })
+	await acts.sutekh_machine_set.callback({ options: { machine: '1', control: 'glow; STOP', value: '50' } })
+	assert.deepEqual(inst.sent, [
+		'SUTEKH SET 11 line count 70',
+		'SUTEKH SET 29 feedback zoom 12.5',
+		'SUTEKH SET 14 mirror left/right 0',
+		'SUTEKH RESET 6',
+		'SUTEKH RESET ALL',
+	])
+})
+
 test('Sutekh and Swirl send nothing for a value Deckboy would refuse', async () => {
 	const inst = stubInstance()
 	const acts = buildActions(inst)

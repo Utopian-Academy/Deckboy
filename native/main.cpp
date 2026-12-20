@@ -9606,6 +9606,25 @@ class App {
   // The commands behind a private extra's inspector buttons, drawn this frame.
   std::vector<std::string> extraDeskCommands_;
   bool cueSectionSwirlOpen_ = true;
+  // The Sutekh Time Tunneller's MACHINE section: open, its ALL SETTINGS
+  // unfolded, and the machine shown (-1: the one on screen) for which cue.
+  bool cueSectionSutekhMachineOpen_ = true;
+  bool sutekhKnobAllOpen_ = false;
+  int sutekhKnobMachine_ = -1;
+  std::string sutekhKnobCueId_;
+  // The machine the MACHINE section shows: the one picked with - and +, or,
+  // until then (or once another cue is selected), the one on screen.
+  int sutekhKnobMachineShown(const Cue& cue) {
+    if (sutekhKnobCueId_ != cue.id) {
+      sutekhKnobCueId_ = cue.id;
+      sutekhKnobMachine_ = -1;
+    }
+    if (sutekhKnobMachine_ >= 0) return std::clamp(sutekhKnobMachine_, 0, kSutekhMachines - 1);
+    int a = 0, b = 0;
+    double w = 0.0;
+    if (MediaEngine::sutekhLegNow(cue.id, a, b, w)) return std::clamp(w < 0.5 ? a : b, 0, kSutekhMachines - 1);
+    return std::clamp(static_cast<int>(std::lround(cue.sutekh.machine)), 0, kSutekhMachines - 1);
+  }
   bool cueSectionMoireOpen_ = true;
   // Which dashboard tile is one press away from being deleted, and when it
   // was armed. A button that runs a command is easy to hit by accident.

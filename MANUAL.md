@@ -58,10 +58,6 @@ stay on the GPU and are composited there.
 
 ## 1. Concepts
 
-> **Downloaded Deckboy 0.99.436 on 18 December 2026 before 21:50 UTC? Please download it again** from the [releases page](https://github.com/Utopian-Academy/Deckboy/releases/latest). That first build had the old Swirl Strata, the Folded mode and the cue name on the TAKE button. The new build fixes them. It has the same version number, so Deckboy's update check will not tell you: install the new one over it. Your shows are not changed. To check which build you have: in a Swirl cue, open MODE. The first build lists Folded; the new build lists Paint.
-> **How to replace it:** Windows installer: run the new `setup.exe`, which installs over the old one. Windows zip, Linux `.tar.gz` or AppImage: delete the old folder or file, then put the new one in its place. macOS: drag the new Deckboy to Applications and choose Replace. Flatpak: `flatpak install --reinstall Deckboy-0.99.436-x86_64.flatpak`. winget and the Pocket phone app are not affected.
-
-
 - **Cue** — one playable item (a video, image, pattern, live source, overlay,
   composite, or audio file) with its own trim, fades, geometry, and audio trim.
 - **Deck** — an ordered playlist of cues with its own transport, loop and
@@ -2133,6 +2129,15 @@ lit like liquid metal where the flow slopes, with a slow wave rolling through. I
 swirl across the whole picture), **smoke** (a smooth liquid to a billowing one), **gloss** (the
 highlights) and **wave**, with the picture's own colours, chrome or gold. It runs on the graphics card.
 
+**Light Sweep** sends a band of light across the picture, the way a light glints across a logo. It
+lights only what is there: on a title it runs along the letters, and on a keyed clip or a PNG it
+crosses the shape, leaving the clear parts clear. Its controls are **amount** (how bright),
+**speed** (a pass every four seconds to under half a second), **width**, **angle** (which way it
+travels, round a whole turn), **softness** (a hard bar to a gentle glow), **pause** (the wait between
+passes, up to six seconds) and **tint**, with its colour chip (white to all the chip's colour).
+**Repeat** sends it over and over, or once from the take. It runs on the CPU. Remote:
+`FX ADD light_sweep`.
+
 **Breath** makes the picture swell and settle on a slow, uneven breath, with a soft swell drifting
 through it. **Pace** sets a breath every 12 seconds to every 2.5; **flow** sets the drift. At its
 starting 35% it moves about two pixels at the edges of a 1080p picture. It runs on the graphics card.
@@ -2404,6 +2409,31 @@ strengths and colours. Sizes are a share of the picture's short side, so a style
 looks the same on a small picture-in-picture and on a full screen. The glow and
 the shadow fall from the outside of the border. Every number can have an
 oscillator. Pocket and Deckboy Mini show the styles too. Remote: `STYLE`.
+
+**Round the box or round the shape.** On a picture with see-through parts (a
+text cue or Lower Third, a clip or PNG with an alpha channel, a timer with no
+backdrop, an NDI or Syphon/Spout feed) the border, glow, shadows and bevel go
+round what is in the picture: the letters of a title, the edge of a keyed
+figure. The colour and gradient overlays stay inside it. On an opaque picture
+they go round its box, as they always have. **goes round**, at the top of the
+section, picks: auto (as above), the box, or the shape. Remote:
+`STYLE SHAPE AUTO|BOX|SHAPE`.
+
+**Text and Lower Thirds wear effects and styles too.** A text cue with an effect
+or a style is drawn as a picture of its own, clear where there are no words, so
+Glow lights the letters and the styles follow them. With neither it is drawn as
+before, at no extra cost. Subtitles take neither: they stay plain, so a clip's
+blur never blurs its captions.
+
+**Blur and Glow spread into see-through parts.** On a picture with see-through
+parts, Blur softens its edge into the clear area rather than stopping dead at
+it, and Glow's halo shows round the letters or the figure over whatever is
+behind. On such a picture these two run on the CPU, so every graphics card and
+every system draws them the same; an opaque picture keeps them on the card.
+
+To bring back the look from before 0.99.437 for a whole show (Blur and Glow on
+the colour alone, styles round the box, words drawn straight on), start Deckboy
+with `DECKBOY_OLD_ALPHA_LOOK=1`.
 
 ## 14a. The Code Source
 
@@ -3667,8 +3697,9 @@ inspector says "made by Deckboy" in place of a pattern picker.
     and name; between two whole numbers it shows both names.
   - **travel** — 0 stands still. Above 0 it goes from machine to machine by
     itself, faster as it rises. **from** and **to** limit the journey to the
-    machines between them. **there and back** makes it turn round at the end;
-    off, it goes on from the last back to the first.
+    machines between them, in a new random order each lap, and each change of
+    machine swirls its own way. **there and back** retraces the route and
+    draws a new one at home; off, it goes on round.
   - **linger** — how long it stays at each machine on the way. At 0 it never
     stops moving. It always leaves and arrives at a standstill.
   - **glide** — how long a change of **machine** takes to arrive, from about
@@ -3683,13 +3714,23 @@ inspector says "made by Deckboy" in place of a pattern picker.
   - **brightness** and **detail** (coarse, normal or fine; finer uses more of
     the processor).
 
+  The **MACHINE** section below gives each machine its own controls. It shows
+  the machine on screen; **-** and **+** pick another. Its short set has the
+  four to six controls that change that machine most, **ALL SETTINGS** unfolds
+  every number it sets, and **RESET MACHINE** puts them back. 50 is the
+  machine exactly as built: lower takes it down to nothing, higher up to about
+  three times. The settings are kept per cue and per machine, and a journey
+  blends one machine's settings into the next's. The Tunneller is drawn on
+  the graphics card where there is one, and on the processor otherwise.
+
   While it travels or glides, the section shows where it is **now**. Every
   number has a **~**. Over the wire: `SUTEKH [STATUS]` (with `now=` while it
   draws), `SUTEKH MACHINES` (the list), `SUTEKH MACHINE|FROM|TO <1-29, a year
   or a name>`, `SUTEKH TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT <0-100>`,
   `SUTEKH BOUNCE ON|OFF`, `SUTEKH DETAIL <0-2 or coarse|normal|fine>` and
-  `SUTEKH LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]`. A year
-  picks the first machine of that year.
+  `SUTEKH LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]`,
+  `SUTEKH SET <machine> <control> <0-100>`, `SUTEKH RESET <machine|ALL>` and
+  `SUTEKH KNOBS <machine>`. A year picks the first machine of that year.
 - **Shader** — a picture made by a small program that runs on the graphics
   card, in the ISF format (`.fs` files; see isf.video). SOURCE > MADE BY
   DECKBOY lists **Shader (.fs)...**, which asks for a file, then **Shader:

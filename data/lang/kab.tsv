@@ -6380,3 +6380,27 @@ Shift+I phone control on / off   I pair a phone	Shift+I asefrek s tiliɣri terme
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Tuzzya, Tissiwin (tisfifin yekcmen deg tiyaḍ, nttafeg gar-asent) neɣ Iṭwiyen (ttwaṭwint am lkaɣeḍ)
 0 swirl, 1 strata, 2 paint	0 tuzzya, 1 tissiwin, 2 asebɣ
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	Tuzzya, Tissiwin (tissiwin s yisufag deg 3D, ad tafgeḍ gar-asent) neɣ Asebɣ (ini yettwaxelḍen i d-ikeččmen s tuzzya)
+- and + pick another machine; another cue shows the one on screen	- d + ad fernen tamacint nniḍen; asentel nniḍen ad d-yesken tin yellan ɣef ugdil
+50 is this machine as built	50 d tamacint-agi akken i tella
+Every control of this machine back to as built	Akk isefrak n tmacint-agi ad uɣalen akken i llan
+Every number this machine sets, below its short set	Yal amḍan i tesbeddad tmacint-agi, ddaw n tegrumma-ines tawezlant
+The machine on screen. - and + pick another	Tamacint yellan ɣef ugdil. - d + ad fernen tayeḍ
+all settings	akk iɣewwaren
+reset machine	ales awennez i tmacint
+{1} is as built	{1} akken i tella
+goes round	yezzi i
+the box	tanaka
+the shape	talɣa
+Styles go round {1}	Iɣunab zzin i {1}
+auto ({1})	awurman ({1})
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	Ɣer tanaka n tugna, neɣ ɣer wayen yellan deg-s, am isekkilen n uzwel. Awurman yeṭṭafar talɣa mi ara yesɛu tugna iḥricen iferdisen
+How fast the band crosses: four seconds at the left, under half a second at the right.	Amek i tettɛeddi tegzirt s lemɣawla: ukuẓ n tesdatin ɣer uzelmaḍ, ddaw n uzgen n tsint ɣer uyeffus.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	Amek leqqaqit yiran-is: tagejdit tuqsiḥt ɣer uzelmaḍ, tafat leqqaqen ɣer uyeffus.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	Amek i tehrew tegzirt n tafat: tafat tazdadt ɣer uzelmaḍ, azgen n tugna ɣer uyeffus.
+The light's colour: white at the left, all the colour on the chip at the right.	Ini n tafat: amellal ɣer uzelmaḍ, ini n teflut meṛṛa ɣer uyeffus.
+The wait between one sweep and the next: none at the left, six seconds at the right.	Araǧu gar yiwen n uzerri d win d-iteddun: ulac ɣer uzelmaḍ, sḍis n tesdatin ɣer uyeffus.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	Anida i teddu, i tuzzya meṛṛa: 0 seg uzelmaḍ ɣer uyeffus, 25 seg ufella ɣer wadda.
+light sweep	azerri n tafat
+once, from the take	yiwet n tikkelt, seg usuffeɣ
+over and over	tikkelt deffir tayeḍ
+repeat	ales
