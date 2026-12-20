@@ -2674,11 +2674,16 @@ inline void applyChannelLut(std::uint8_t* pixels, int width, int height,
 // straight onto the output. A way back for a show built on the old look.
 inline bool oldAlphaLook() {
   static const bool old = [] {
-    #if defined(_MSC_VER)
-#pragma warning(suppress : 4996)  // getenv: read once, never kept
-#endif
+#if defined(_MSC_VER)
+    char* buf = nullptr;
+    std::size_t len = 0;
+    const bool on = _dupenv_s(&buf, &len, "DECKBOY_OLD_ALPHA_LOOK") == 0 && buf && *buf && *buf != '0';
+    std::free(buf);
+    return on;
+#else
     const char* v = std::getenv("DECKBOY_OLD_ALPHA_LOOK");
     return v && *v && *v != '0';
+#endif
   }();
   return old;
 }

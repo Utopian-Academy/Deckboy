@@ -80,11 +80,16 @@ struct LayerStyle {
     // DECKBOY_OLD_ALPHA_LOOK=1: round the box, as before 2026-12-20 (and see
     // effects::detail::oldAlphaLook).
     static const bool old = [] {
-      #if defined(_MSC_VER)
-#pragma warning(suppress : 4996)  // getenv: read once, never kept
-#endif
-    const char* v = std::getenv("DECKBOY_OLD_ALPHA_LOOK");
+#if defined(_MSC_VER)
+      char* buf = nullptr;
+      std::size_t len = 0;
+      const bool on = _dupenv_s(&buf, &len, "DECKBOY_OLD_ALPHA_LOOK") == 0 && buf && *buf && *buf != '0';
+      std::free(buf);
+      return on;
+#else
+      const char* v = std::getenv("DECKBOY_OLD_ALPHA_LOOK");
       return v && *v && *v != '0';
+#endif
     }();
     return !old && (shape == 2 || (shape == 0 && pictureHasAlpha));
   }
