@@ -990,8 +990,8 @@ inline float signalAt(const Frame& F, float u, float v, float& hueOff) {
     float d;
     if (sides >= 3.0f) {
       const float lo = std::floor(sides), t = sides - lo;
-      const float a = polygon(lo);
-      d = t > 0.0f ? a + (polygon(lo + 1.0f) - a) * t : a;
+      const float fewer = polygon(lo);
+      d = t > 0.0f ? fewer + (polygon(lo + 1.0f) - fewer) * t : fewer;
     } else {
       const float disc = frad - size;
       d = sides > 0.0f ? disc + (polygon(3.0f) - disc) * (sides / 3.0f) : disc;
