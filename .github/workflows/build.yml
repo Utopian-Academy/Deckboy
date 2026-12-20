@@ -1232,6 +1232,16 @@ jobs:
           xcrun -sdk macosx metal -c native/engine/gpu_scopes.metal -o "$RUNNER_TEMP/gpu_scopes.air"
           SCOPES_GPU_DEBUG=1 ./build/deckboy-scopes-gpu-check
 
+      # The effects' and generated sources' Metal shader is compiled from source
+      # at run time too, and one error in it leaves every GPU effect on the CPU.
+      # Compile it here, then the Time Tunneller on the card against the CPU
+      # (a skip on a runner with no Metal device that runs it).
+      - name: Effects and sources on Metal
+        run: |
+          xcrun -sdk macosx metal -c native/engine/gpu_effects.metal -o "$RUNNER_TEMP/gpu_effects.air"
+          python3 tools/check_gpu_sources.py --exe ./build/Deckboy --skip-app --only sutekh \
+            --work "$RUNNER_TEMP/gpu-sources"
+
       # CoreGraphics only ever scales a PDF page down; every slide imported on
       # a Mac from v0.89.0 came out at its own size in a white frame.
       - name: Slides and PDFs render at full size
