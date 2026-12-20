@@ -33,7 +33,7 @@
       "description": "Open-source cue-based media playback and show control for live video. Clips, stills, slide decks, cameras, captured windows, web pages, NDI sources, SRT and SDI inputs, test patterns and generated sources are all cues on one list, sharing one transport, one set of transitions and one effect rack. SRT, RTMP, NDI, DeckLink and SMPTE ST 2110 output, driven from Stream Deck, Bitfocus Companion, OSC, MIDI or LTC timecode.",
       "url": "https://utopian-academy.github.io/Deckboy/",
       "sameAs": ["https://github.com/Utopian-Academy/Deckboy"],
-      "softwareVersion": "0.99.436",
+      "softwareVersion": "0.99.437",
       "downloadUrl": "https://github.com/Utopian-Academy/Deckboy/releases/latest",
       "softwareHelp": "https://utopian-academy.github.io/Deckboy/manual.html",
       "license": "https://www.gnu.org/licenses/gpl-3.0.html",
@@ -115,7 +115,7 @@
                 <figcaption>What you press, and what the audience sees, from one run of v0.99.433. Turn the sound on for the Deckboy theme. Footage: <a href="https://mango.blender.org/"><i>Tears of Steel</i></a>, Blender Foundation, CC BY 3.0.</figcaption>
             </figure>
             <div class="cta-group animate-up delay-2">
-                <a href="https://github.com/Utopian-Academy/Deckboy/releases/latest" class="btn-large">Download v0.99.436</a>
+                <a href="https://github.com/Utopian-Academy/Deckboy/releases/latest" class="btn-large">Download v0.99.437</a>
                 <a href="https://github.com/Utopian-Academy/Deckboy" class="btn-large btn-outline">&#9733; Star on GitHub</a>
             </div>
         </div>
@@ -187,13 +187,12 @@
     </section>
 
     <section class="site-section latest-short" id="latest" aria-labelledby="latest-title">
-        <p class="eyebrow" id="latest-title">What&rsquo;s new in 0.99.436</p>
+        <p class="eyebrow" id="latest-title">What&rsquo;s new in 0.99.437</p>
         <a href="pocket-zine.html" style="float: right; margin: 0 0 12px 16px;"><img src="images/zine/cover.png" width="160" height="160" alt="Deckboy stands on a phone held by Dr. Pixel and Prof. Video: the cover of the Pocket zine" loading="lazy" style="display: block; max-width: 38vw; height: auto;"></a>
-        <p class="notice" style="border-left: 4px solid #e0a000; padding: 8px 12px; background: rgba(224,160,0,0.12);"><b>Downloaded 0.99.436 on 18 December before 21:50 UTC? Please download it again.</b> That first build had the old Swirl Strata, the Folded mode and the cue name on the TAKE button. This build fixes them. It has the same version number, so Deckboy&rsquo;s update check will not tell you: install this one over it. Your shows are not changed. To check which build you have: in a Swirl cue, open MODE. The first build lists Folded; this build lists Paint.<br><b>How to replace it:</b> Windows installer: run the new <code>setup.exe</code>, which installs over the old one. Windows zip, Linux <code>.tar.gz</code> or AppImage: delete the old folder or file, then put the new one in its place. macOS: drag the new Deckboy to Applications and choose Replace. Flatpak: <code>flatpak install --reinstall Deckboy-0.99.436-x86_64.flatpak</code>. winget and the Pocket phone app are not affected.</p>
-        <p>0.99.436: <b>the Sutekh Time Tunneller</b>, a video synthesiser that travels through 29 machines of video synthesis, 1962 to 2026, and never cuts between two. Swirl gets two new modes, <b>Strata</b> and <b>Paint</b>. Deckboy Mini can be run from a phone, and on a Raspberry Pi's console it plays films at their full rate.
-        <a href="https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.436">What&rsquo;s new &rarr;</a></p>
+        <p>0.99.437: <b>the Sutekh Time Tunneller</b> on the graphics card, and <b>each of its 29 machines has its own controls</b>. Glow and Blur spread into the see-through parts of text, lower thirds and clips with alpha, layer styles can go round a title&rsquo;s letters, and <b>Light Sweep</b> sends a band of light across a picture.
+        <a href="https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.437">What&rsquo;s new &rarr;</a></p>
         <div class="demo-grid" style="clear: both;">
-            <figure><video data-loop-demo controls loop muted playsinline preload="none" poster="images/readme/release-436/sutekh.png" width="720" height="405" aria-label="The Sutekh Time Tunneller moving slowly from one 1970s video synthesiser to the next"><source src="images/readme/release-436/sutekh.mp4" type="video/mp4"><a href="images/readme/release-436/sutekh.mp4">Watch the video</a></video><figcaption><h3>The Sutekh Time Tunneller.</h3><p>A video synthesiser that travels through 29 machines of video synthesis, 1962 to 2026, and never cuts between two.</p></figcaption></figure>
+            <figure><video data-loop-demo controls loop muted playsinline preload="none" poster="images/readme/release-437/sutekh.png" width="720" height="405" aria-label="The Sutekh Time Tunneller travelling through its machines, ending on the Chromascope as a glowing white DECKBOY title fades in"><source src="images/readme/release-437/sutekh.mp4" type="video/mp4"><a href="images/readme/release-437/sutekh.mp4">Watch the video</a></video><figcaption><h3>The Sutekh Time Tunneller.</h3><p>A video synthesiser that travels through 29 machines of video synthesis, 1962 to 2026, and never cuts between two. Now on the graphics card, with each machine&rsquo;s own controls.</p></figcaption></figure>
             <figure><video data-loop-demo controls loop muted playsinline preload="none" poster="images/readme/release-436/strata.png" width="720" height="405" aria-label="Swirl Strata: cut-out layers in strong colours with black edges, tilting in 3D as the camera flies through"><source src="images/readme/release-436/strata.mp4" type="video/mp4"><a href="images/readme/release-436/strata.mp4">Watch the video</a></video><figcaption><h3>Swirl: Strata.</h3><p>Cut-out layers in 3D, flown through. Each has a ragged hole, its own colour and a black edge.</p></figcaption></figure>
             <figure><video data-loop-demo controls loop muted playsinline preload="none" poster="images/readme/release-436/paint.png" width="720" height="405" aria-label="Swirl Paint: thick marbled neon colour twisting into the centre"><source src="images/readme/release-436/paint.mp4" type="video/mp4"><a href="images/readme/release-436/paint.mp4">Watch the video</a></video><figcaption><h3>Swirl: Paint.</h3><p>Thick marbled colour that twists into the eye, in the palette you choose.</p></figcaption></figure>
             <figure><video controls playsinline preload="none" poster="images/readme/release-436/promo-1-howlround.jpg" width="720" height="405" aria-label="Howlround: the 1976 Chromaton machine in colour feedback under a glowing DECKBOY title"><source src="images/readme/release-436/promo-1-howlround.mp4" type="video/mp4"><a href="images/readme/release-436/promo-1-howlround.mp4">Watch the video</a></video><figcaption><h3>Howlround.</h3><p>A short film of the Tunneller: the 1976 Chromaton, in feedback. With sound.</p></figcaption></figure>

@@ -58,10 +58,6 @@ stay on the GPU and are composited there.
 
 ## 1. Concepts
 
-> **Downloaded Deckboy 0.99.436 on 18 December 2026 before 21:50 UTC? Please download it again** from the [releases page](https://github.com/Utopian-Academy/Deckboy/releases/latest). That first build had the old Swirl Strata, the Folded mode and the cue name on the TAKE button. The new build fixes them. It has the same version number, so Deckboy's update check will not tell you: install the new one over it. Your shows are not changed. To check which build you have: in a Swirl cue, open MODE. The first build lists Folded; the new build lists Paint.
-> **How to replace it:** Windows installer: run the new `setup.exe`, which installs over the old one. Windows zip, Linux `.tar.gz` or AppImage: delete the old folder or file, then put the new one in its place. macOS: drag the new Deckboy to Applications and choose Replace. Flatpak: `flatpak install --reinstall Deckboy-0.99.436-x86_64.flatpak`. winget and the Pocket phone app are not affected.
-
-
 - **Cue** — one playable item (a video, image, pattern, live source, overlay,
   composite, or audio file) with its own trim, fades, geometry, and audio trim.
 - **Deck** — an ordered playlist of cues with its own transport, loop and
@@ -3701,8 +3697,9 @@ inspector says "made by Deckboy" in place of a pattern picker.
     and name; between two whole numbers it shows both names.
   - **travel** — 0 stands still. Above 0 it goes from machine to machine by
     itself, faster as it rises. **from** and **to** limit the journey to the
-    machines between them. **there and back** makes it turn round at the end;
-    off, it goes on from the last back to the first.
+    machines between them, in a new random order each lap, and each change of
+    machine swirls its own way. **there and back** retraces the route and
+    draws a new one at home; off, it goes on round.
   - **linger** — how long it stays at each machine on the way. At 0 it never
     stops moving. It always leaves and arrives at a standstill.
   - **glide** — how long a change of **machine** takes to arrive, from about
@@ -3717,13 +3714,23 @@ inspector says "made by Deckboy" in place of a pattern picker.
   - **brightness** and **detail** (coarse, normal or fine; finer uses more of
     the processor).
 
+  The **MACHINE** section below gives each machine its own controls. It shows
+  the machine on screen; **-** and **+** pick another. Its short set has the
+  four to six controls that change that machine most, **ALL SETTINGS** unfolds
+  every number it sets, and **RESET MACHINE** puts them back. 50 is the
+  machine exactly as built: lower takes it down to nothing, higher up to about
+  three times. The settings are kept per cue and per machine, and a journey
+  blends one machine's settings into the next's. The Tunneller is drawn on
+  the graphics card where there is one, and on the processor otherwise.
+
   While it travels or glides, the section shows where it is **now**. Every
   number has a **~**. Over the wire: `SUTEKH [STATUS]` (with `now=` while it
   draws), `SUTEKH MACHINES` (the list), `SUTEKH MACHINE|FROM|TO <1-29, a year
   or a name>`, `SUTEKH TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT <0-100>`,
   `SUTEKH BOUNCE ON|OFF`, `SUTEKH DETAIL <0-2 or coarse|normal|fine>` and
-  `SUTEKH LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]`. A year
-  picks the first machine of that year.
+  `SUTEKH LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]`,
+  `SUTEKH SET <machine> <control> <0-100>`, `SUTEKH RESET <machine|ALL>` and
+  `SUTEKH KNOBS <machine>`. A year picks the first machine of that year.
 - **Shader** — a picture made by a small program that runs on the graphics
   card, in the ISF format (`.fs` files; see isf.video). SOURCE > MADE BY
   DECKBOY lists **Shader (.fs)...**, which asks for a file, then **Shader:
