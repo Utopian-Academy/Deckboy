@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <memory>
 #include <atomic>
+#include <thread>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -58,8 +59,8 @@ enum Entry { E_POINT = 0, E_DOWN, E_BOX, E_STREAK, E_TILE, E_NV12, E_TRANS, E_ST
              E_MRIP_INIT, E_MRIP_STEP, E_MRIP_SHOW,
              // The Sutekh Time Tunneller's (sutekhPasses), apart too: their
              // failure leaves the Tunneller on the CPU and nothing else. Direct3D
-             // 11 compiles them last, after the rest are ready (they are the
-             // biggest kernels here), and builds them when a Tunneller first runs.
+             // 11 compiles them (the biggest kernels here) only when a Tunneller
+             // first asks for the card, and builds them when one first runs.
              E_SUTEKH_CLEAR, E_SUTEKH_LINES, E_SUTEKH_MAIN, E_SUTEKH_BRIGHT, E_SUTEKH_BLUR, E_SUTEKH_GLOW,
              E_SUTEKH_COMPOSITE, E_SUTEKH_DRAW, E_COUNT };
 constexpr int kCoreEntries = E_MRIP_INIT;
@@ -68,7 +69,7 @@ constexpr int kSutekhFirst = E_SUTEKH_CLEAR;
 std::atomic<bool> gMripGpuOk {true};
 // False once a device could not build the Tunneller's eight: it stays on the CPU.
 std::atomic<bool> gSutekhGpuOk {true};
-// Direct3D 11: true once the background compile has been through the Tunneller's eight.
+// Direct3D 11: true once the Tunneller's eight have been compiled (gpuSutekhReady starts it).
 std::atomic<bool> gSutekhCodeDone {false};
 const char* const kEntryNames[E_COUNT] = {"pointMain", "downMain", "boxMain", "streakMain", "tileMain", "nv12Main",
                                           "transMain", "stereoMain", "tapeMain", "meltInitMain", "meltStepMain",
@@ -3539,20 +3540,30 @@ void releaseGpuEffectsSlot(GpuEffects* g, int slot) {
 
 void warmGpuEffectsShaders() {
 #ifdef _WIN32
-  // Everything but the Tunneller first: the outputs wait for these.
+  // Everything but the Tunneller: the outputs wait for these. Its eight are
+  // compiled only when a Tunneller first asks for the card (gpuSutekhReady):
+  // compiled here, at every launch, they kept the processor busy for the
+  // first seconds and a dissolve taken then stalled (check_output_edges).
   for (int e = 0; e < kSutekhFirst; ++e) d3d11Bytecode(kEntryNames[e]);
   gCodeWarmComplete.store(true, std::memory_order_release);
-  // Then the Tunneller's eight, which nothing waits for: it draws on the CPU
-  // until they are done (gpuSutekhReady).
-  for (int e = kSutekhFirst; e < E_COUNT; ++e) d3d11Bytecode(kEntryNames[e]);
-  gSutekhCodeDone.store(true, std::memory_order_release);
 #endif
 }
 
 bool gpuSutekhReady() {
   if (!gSutekhGpuOk.load()) return false;
 #ifdef _WIN32
-  return gSutekhCodeDone.load(std::memory_order_acquire);
+  if (gSutekhCodeDone.load(std::memory_order_acquire)) return true;
+  // The first ask starts the compile, on a thread of its own at low priority;
+  // the Tunneller draws on the CPU until it is done.
+  static std::atomic<bool> started {false};
+  if (!started.exchange(true)) {
+    std::thread([] {
+      SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
+      for (int e = kSutekhFirst; e < E_COUNT; ++e) d3d11Bytecode(kEntryNames[e]);
+      gSutekhCodeDone.store(true, std::memory_order_release);
+    }).detach();
+  }
+  return false;
 #else
   return true;
 #endif

@@ -184,8 +184,8 @@ void warmGpuEffectsShaders();
 // live desk can keep its CPU path and retry without waiting on the compiler.
 bool gpuEffectsShadersReady(SDL_Renderer* renderer);
 // False while the Time Tunneller cannot run on the card: its kernels failed to
-// build, or (Direct3D 11) the background compile has not reached them yet. The
-// live path then draws it on the CPU.
+// build, or (Direct3D 11) they are still compiling -- the first call starts
+// that, in the background. The live path then draws it on the CPU.
 bool gpuSutekhReady();
 
 }  // namespace deckboy::gpu
