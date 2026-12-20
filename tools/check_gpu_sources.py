@@ -104,9 +104,11 @@ def compare(a, b):
     return total / (n * 3), far * 100.0 / n
 
 
-def offline(exe, work):
+def offline(exe, work, only=None):
     failures = 0
     for pattern, t in CASES:
+        if only and not pattern.startswith(only):
+            continue
         tag = re.sub(r"[^a-z0-9]+", "_", pattern)
         cpu, gpu = work / (tag + "-cpu.ppm"), work / (tag + "-gpu.ppm")
         env = dict(os.environ, SDL_AUDIODRIVER="dummy")
@@ -180,13 +182,14 @@ def main():
     ap.add_argument("--exe", default=str(ROOT / "build/windows/Release/Deckboy.exe"))
     ap.add_argument("--work", default=str(ROOT / "build/gpu-sources"))
     ap.add_argument("--skip-app", action="store_true", help="the offline comparison only")
+    ap.add_argument("--only", help="only the offline cases whose pattern starts with this (e.g. sutekh)")
     args = ap.parse_args()
     work = Path(args.work).resolve()
     work.mkdir(parents=True, exist_ok=True)
     exe = str(Path(args.exe).resolve())
 
     print("offline: --gpu-source-dump against --pattern-dump (960x540)")
-    failures = offline(exe, work)
+    failures = offline(exe, work, args.only)
     if args.skip_app:
         print("gpu sources: %s" % ("FAIL (%d)" % failures if failures else "ok"))
         return 1 if failures else 0
