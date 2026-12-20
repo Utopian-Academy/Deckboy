@@ -422,9 +422,10 @@ inline float knobValue(int field, float built, float s) {
       if (built == 0.0f) return most * up;        // from nothing, up to its most
       // Up to three times what it was, or its most, whichever is nearer
       // (signed: a turn the other way stays the other way).
-      const float far = built > 0.0f ? std::min(built * 3.0f, std::max(most, built))
-                                     : std::max(built * 3.0f, std::min(-most, built));
-      return built + (far - built) * up;
+      // (Not called "far": windows.h defines that away.)
+      const float reach = built > 0.0f ? std::min(built * 3.0f, std::max(most, built))
+                                       : std::max(built * 3.0f, std::min(-most, built));
+      return built + (reach - built) * up;
     }
   }
 }
