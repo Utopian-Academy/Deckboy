@@ -537,6 +537,11 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_output_edges.py --exe ./build/Deckboy
 
+      # A ProRes 4444, an Animation clip and a PNG keep their alpha.
+      - name: A clip with an alpha channel keeps it
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_alpha_clip.py --exe ./build/Deckboy
+
       - name: Sequences on a dashboard tile
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_sequences.py --exe ./build/Deckboy
@@ -1260,6 +1265,14 @@ jobs:
         if: matrix.features == 'all'
         timeout-minutes: 10
         run: python3 tools/check_programme_colour.py --exe ./build/Deckboy --renderer metal
+
+      # ProRes 4444's alpha through VideoToolbox (or, should a frame come down
+      # without it, the software decode it falls back to), an Animation clip's
+      # and a PNG's, on Metal.
+      - name: A clip with an alpha channel keeps it
+        if: matrix.features == 'all'
+        timeout-minutes: 10
+        run: python3 tools/check_alpha_clip.py --exe ./build/Deckboy
 
       # Fullscreen switches fast and mid-animation, which is when AppKit
       # ended the app (0.99.406, about one CI run in six). After every
@@ -2051,6 +2064,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "idle text diagnostic failed" }
           python tools/check_gpu_warmup.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "background graphics preparation failed" }
+          # DIAGNOSTIC, TEMPORARY (PR #18): the edges checks before the
+          # Tunneller's own check runs, to see whether that run is what
+          # disturbs them. Reports only.
+          python tools/check_output_edges.py --exe build\Release\Deckboy.exe
           # The Time Tunneller on the card, Direct3D 11 (its kernels compile at
           # run time there): the card's picture against the CPU's.
           $env:DECKBOY_OUTPUT_RENDERER = 'direct3d11'
@@ -2062,8 +2079,20 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "undo and the live show failed" }
           python tools/check_selection_follow.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "selection follow failed" }
+          # DIAGNOSTIC, TEMPORARY (PR #18): the same checks with the CPU's
+          # transitions, then with every GPU effect off, to tell which path
+          # the interrupted dissolve's jump on this runner comes from. They
+          # report only; the real run below decides.
+          $env:DECKBOY_CPU_TRANSITIONS = '1'
+          python tools/check_output_edges.py --exe build\Release\Deckboy.exe
+          Remove-Item Env:DECKBOY_CPU_TRANSITIONS
+          $env:DECKBOY_CPU_EFFECTS = '1'
+          python tools/check_output_edges.py --exe build\Release\Deckboy.exe
+          Remove-Item Env:DECKBOY_CPU_EFFECTS
           python tools/check_output_edges.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "output edges failed" }
+          python tools/check_alpha_clip.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "a clip with alpha lost it" }
           python tools/check_sequences.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "sequences failed" }
           python tools/check_input_monitor.py --exe build\Release\Deckboy.exe
