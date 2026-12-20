@@ -52,24 +52,32 @@ enum Entry { E_POINT = 0, E_DOWN, E_BOX, E_STREAK, E_TILE, E_NV12, E_TRANS, E_ST
              E_MELT_INIT, E_MELT_STEP, E_MELT_SHOW, E_SOURCE,
              E_LUMIA_CLEAR, E_LUMIA_WATER, E_LUMIA_PRISM, E_LUMIA_RESOLVE, E_LUMIA_BLUR, E_LUMIA_TRAIL,
              E_BEND, E_ILLUSION,
-             // The Sutekh Time Tunneller's (sutekhPasses).
-             E_SUTEKH_CLEAR, E_SUTEKH_LINES, E_SUTEKH_MAIN, E_SUTEKH_BRIGHT, E_SUTEKH_BLUR, E_SUTEKH_GLOW,
-             E_SUTEKH_COMPOSITE, E_SUTEKH_DRAW,
              // Mega Ripple's three, with a THIRD texture (its water grid). Built
              // apart from the rest: their failure leaves Mega Ripple on the CPU and
              // nothing else (kCoreEntries is where the shared build loops stop).
-             E_MRIP_INIT, E_MRIP_STEP, E_MRIP_SHOW, E_COUNT };
+             E_MRIP_INIT, E_MRIP_STEP, E_MRIP_SHOW,
+             // The Sutekh Time Tunneller's (sutekhPasses), apart too: their
+             // failure leaves the Tunneller on the CPU and nothing else. Direct3D
+             // 11 compiles them last, after the rest are ready (they are the
+             // biggest kernels here), and builds them when a Tunneller first runs.
+             E_SUTEKH_CLEAR, E_SUTEKH_LINES, E_SUTEKH_MAIN, E_SUTEKH_BRIGHT, E_SUTEKH_BLUR, E_SUTEKH_GLOW,
+             E_SUTEKH_COMPOSITE, E_SUTEKH_DRAW, E_COUNT };
 constexpr int kCoreEntries = E_MRIP_INIT;
+constexpr int kSutekhFirst = E_SUTEKH_CLEAR;
 // False once a device could not build the three: Mega Ripple then has no GPU version.
 std::atomic<bool> gMripGpuOk {true};
+// False once a device could not build the Tunneller's eight: it stays on the CPU.
+std::atomic<bool> gSutekhGpuOk {true};
+// Direct3D 11: true once the background compile has been through the Tunneller's eight.
+std::atomic<bool> gSutekhCodeDone {false};
 const char* const kEntryNames[E_COUNT] = {"pointMain", "downMain", "boxMain", "streakMain", "tileMain", "nv12Main",
                                           "transMain", "stereoMain", "tapeMain", "meltInitMain", "meltStepMain",
                                           "meltShowMain", "sourceMain", "lumiaClearMain", "lumiaWaterMain",
                                           "lumiaPrismMain", "lumiaResolveMain", "lumiaBlurMain",
-                                          "lumiaTrailMain", "bendMain", "illusionMain", "sutekhClearMain",
-                                          "sutekhLinesMain", "sutekhMainMain", "sutekhBrightMain", "sutekhBlurMain",
-                                          "sutekhGlowMain", "sutekhCompositeMain", "sutekhDrawMain",
-                                          "mripInitMain", "mripStepMain", "mripShowMain"};
+                                          "lumiaTrailMain", "bendMain", "illusionMain", "mripInitMain", "mripStepMain",
+                                          "mripShowMain", "sutekhClearMain", "sutekhLinesMain", "sutekhMainMain",
+                                          "sutekhBrightMain", "sutekhBlurMain", "sutekhGlowMain",
+                                          "sutekhCompositeMain", "sutekhDrawMain"};
 // Threads per group: 8 x 8 for every kernel but the stereogram's, which is
 // one row of 64 (stereoMain in gpu_effects.hlsl).
 constexpr int kStereoThreads = 64;
@@ -937,11 +945,24 @@ std::mutex gCodeLock;
 std::map<std::string, std::vector<char>> gCode;   // empty = did not compile
 std::atomic<bool> gCodeWarmComplete {false};
 
+std::vector<char> d3d11CompileEntry(const char* entry);
+
 const std::vector<char>& d3d11Bytecode(const char* entry) {
+  {
+    std::lock_guard<std::mutex> hold(gCodeLock);
+    auto found = gCode.find(entry);
+    if (found != gCode.end()) return found->second;
+  }
+  // Compiled with the lock let go, so a long compile in the background (the
+  // Tunneller's) never holds up a lookup of one that is done. Two at once
+  // keep the first; an entry is never removed, so the reference stays good.
+  std::vector<char> made = d3d11CompileEntry(entry);
   std::lock_guard<std::mutex> hold(gCodeLock);
-  auto found = gCode.find(entry);
-  if (found != gCode.end()) return found->second;
-  std::vector<char>& out = gCode[entry];
+  return gCode.emplace(entry, std::move(made)).first->second;
+}
+
+std::vector<char> d3d11CompileEntry(const char* entry) {
+  std::vector<char> out;
   static HMODULE compiler = LoadLibraryW(L"d3dcompiler_47.dll");
   if (!compiler) return out;
   auto compile = reinterpret_cast<D3DCompileFn>(GetProcAddress(compiler, "D3DCompile"));
@@ -1204,7 +1225,7 @@ bool d3d11Create(GpuEffects* g) {
       return false;
     }
   }
-  for (int e = kCoreEntries; e < E_COUNT; ++e) {
+  for (int e = kCoreEntries; e < kSutekhFirst; ++e) {
     const auto& code = d3d11Bytecode(kEntryNames[e]);
     if (code.empty() || FAILED(g->device->CreateComputeShader(code.data(), code.size(), nullptr, &g->shaders[e]))) {
       std::cerr << "gpu-effects: " << kEntryNames[e] << " did not build -- Mega Ripple stays on the CPU" << std::endl;
@@ -1212,6 +1233,7 @@ bool d3d11Create(GpuEffects* g) {
       break;
     }
   }
+  // The Tunneller's are built when one first runs (d3d11SutekhBuilt).
   D3D11_BUFFER_DESC cb {};
   cb.ByteWidth = sizeof(Params);
   cb.Usage = D3D11_USAGE_DYNAMIC;
@@ -1516,8 +1538,10 @@ bool sdlCreate(GpuEffects* g) {
   }
   const SDL_GPUShaderFormat formats = SDL_GetGPUShaderFormats(g->gpu);
   for (int e = 0; e < E_COUNT; ++e) {
-    const bool mrip = e >= kCoreEntries;   // built here too, but a failure only parks Mega Ripple
-    if (mrip && !gMripGpuOk.load()) break;
+    // Built here too, but a failure only parks Mega Ripple, or the Tunneller.
+    const bool mrip = e >= kCoreEntries && e < kSutekhFirst;
+    const bool sutekh = e >= kSutekhFirst;
+    if ((mrip && !gMripGpuOk.load()) || (sutekh && !gSutekhGpuOk.load())) continue;
     SDL_GPUComputePipelineCreateInfo info {};
     info.entrypoint = kEntryNames[e];
     // Each kernel's code by name (tools/build_effects_shaders.py). One the
@@ -1536,7 +1560,11 @@ bool sdlCreate(GpuEffects* g) {
                 << " (run tools/build_effects_shaders.py) -- CPU effects" << std::endl;
       if (mrip) {
         gMripGpuOk = false;
-        break;
+        continue;
+      }
+      if (sutekh) {
+        gSutekhGpuOk = false;
+        continue;
       }
       return false;
     } else if ((formats & SDL_GPU_SHADERFORMAT_SPIRV) != 0 && !kEffectsPointSpirvMissing) {
@@ -1574,7 +1602,12 @@ bool sdlCreate(GpuEffects* g) {
       if (mrip) {
         std::cerr << "gpu-effects: Mega Ripple stays on the CPU" << std::endl;
         gMripGpuOk = false;
-        break;
+        continue;
+      }
+      if (sutekh) {
+        std::cerr << "gpu-effects: the Time Tunneller stays on the CPU" << std::endl;
+        gSutekhGpuOk = false;
+        continue;
       }
       return false;
     }
@@ -2633,6 +2666,24 @@ bool makeLumia(ID3D11Device* device, D3DSlot& slot, int w, int h) {
   return true;
 }
 
+// The Tunneller's eight, built the first time one runs on this device (the
+// background compile has them by then on the live path; a dump compiles here).
+bool d3d11SutekhBuilt(GpuEffects* g) {
+  if (g->shaders[E_COUNT - 1]) return true;
+  if (!gSutekhGpuOk.load()) return false;
+  for (int e = kSutekhFirst; e < E_COUNT; ++e) {
+    const auto& code = d3d11Bytecode(kEntryNames[e]);
+    if (code.empty() || FAILED(g->device->CreateComputeShader(code.data(), code.size(), nullptr, &g->shaders[e]))) {
+      std::cerr << "gpu-effects: " << kEntryNames[e] << " did not build -- the Time Tunneller stays on the CPU"
+                << std::endl;
+      gSutekhGpuOk = false;
+      for (int k = kSutekhFirst; k < E_COUNT; ++k) releaseCom(g->shaders[k]);
+      return false;
+    }
+  }
+  return true;
+}
+
 SDL_Texture* d3d11Source(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   const int w = plan.width;
   const int h = plan.height;
@@ -2644,6 +2695,7 @@ SDL_Texture* d3d11Source(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
     SDL_GetPointerProperty(SDL_GetTextureProperties(display), SDL_PROP_TEXTURE_D3D11_TEXTURE_POINTER, nullptr));
   if (!slot.displayTex) return nullptr;
   const bool fresh = slot.lumiaW != plan.srcW || slot.lumiaH != plan.srcH || slot.sourceKind != plan.kind;
+  if (plan.kind == SourcePlan::Sutekh && !d3d11SutekhBuilt(g)) return nullptr;
   if (fresh && !makeLumia(g->device, slot, plan.srcW, plan.srcH)) return nullptr;
   slot.sourceKind = plan.kind;
   const bool trace = fresh || plan.moment != slot.lumiaMoment;
@@ -3487,8 +3539,22 @@ void releaseGpuEffectsSlot(GpuEffects* g, int slot) {
 
 void warmGpuEffectsShaders() {
 #ifdef _WIN32
-  for (const char* entry : kEntryNames) d3d11Bytecode(entry);
+  // Everything but the Tunneller first: the outputs wait for these.
+  for (int e = 0; e < kSutekhFirst; ++e) d3d11Bytecode(kEntryNames[e]);
   gCodeWarmComplete.store(true, std::memory_order_release);
+  // Then the Tunneller's eight, which nothing waits for: it draws on the CPU
+  // until they are done (gpuSutekhReady).
+  for (int e = kSutekhFirst; e < E_COUNT; ++e) d3d11Bytecode(kEntryNames[e]);
+  gSutekhCodeDone.store(true, std::memory_order_release);
+#endif
+}
+
+bool gpuSutekhReady() {
+  if (!gSutekhGpuOk.load()) return false;
+#ifdef _WIN32
+  return gSutekhCodeDone.load(std::memory_order_acquire);
+#else
+  return true;
 #endif
 }
 

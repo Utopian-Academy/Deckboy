@@ -5086,7 +5086,11 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
                          colorControlsActive(cue.brightness, cue.contrast, cue.saturation, cue.hueShift) ||
                          deckboy::effects::cueEffectStackActive(cue.effects) ||
                          deckboy::audiofx::audioChainNeedsPicture(cue.audioEffects) || forcePixelFrames_;
-  if (sourcesOnGpu_ && !lookOnCpu && patternMadeOnGpu(cue.path) && fallbackW >= 2 && fallbackH >= 2) {
+  // The Tunneller waits on the CPU while its kernels are not ready on the card
+  // (gpuSutekhReady): a plan the card cannot draw would show the small picture.
+  const bool cardCanDraw = stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) != "sutekh" ||
+                           deckboy::gpu::gpuSutekhReady();
+  if (sourcesOnGpu_ && !lookOnCpu && cardCanDraw && patternMadeOnGpu(cue.path) && fallbackW >= 2 && fallbackH >= 2) {
     auto plan = std::make_shared<deckboy::gpu::SourcePlan>();
     if (planGpuSource(cue, animTime, fallbackW, fallbackH, *plan)) {
       const int sw = std::min(fallbackW, 640);
