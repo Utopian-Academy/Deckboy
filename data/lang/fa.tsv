@@ -6470,3 +6470,19 @@ The machine on screen. - and + pick another	دستگاه روی صفحه. - و +
 all settings	همهٔ تنظیمات
 reset machine	بازنشانی دستگاه
 {1} is as built	{1} همان‌طور است که ساخته شد
+goes round	دور
+the box	کادر
+the shape	شکل
+Styles go round {1}	سبک‌ها دور {1}
+auto ({1})	خودکار ({1})
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	دور کادر تصویر، یا دور آنچه در آن است، مانند حروف یک عنوان. خودکار وقتی تصویر بخش‌های شفاف دارد از شکل پیروی می‌کند
+How fast the band crosses: four seconds at the left, under half a second at the right.	نوار با چه سرعتی رد می‌شود: چهار ثانیه در چپ، کمتر از نیم ثانیه در راست.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	لبه‌هایش چقدر نرم است: یک میلهٔ تیز در چپ، درخششی ملایم در راست.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	نوار نور چقدر پهن است: برقی باریک در چپ، نیمی از تصویر در راست.
+The light's colour: white at the left, all the colour on the chip at the right.	رنگ نور: سفید در چپ، همهٔ رنگ نمونه در راست.
+The wait between one sweep and the next: none at the left, six seconds at the right.	مکث میان یک گذر و گذر بعدی: هیچ در چپ، شش ثانیه در راست.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	به کدام سو می‌رود، در یک دور کامل: 0 از چپ به راست، 25 از بالا به پایین.
+light sweep	گذر نور
+once, from the take	یک بار، از لحظهٔ پخش
+over and over	بارها و بارها
+repeat	تکرار

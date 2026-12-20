@@ -6451,3 +6451,19 @@ The machine on screen. - and + pick another	螢幕上的機器。- 和 + 選擇�
 all settings	所有設定
 reset machine	重設機器
 {1} is as built	{1} 已恢復原樣
+goes round	環繞
+the box	邊框
+the shape	形狀
+Styles go round {1}	樣式環繞{1}
+auto ({1})	自動（{1}）
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	環繞畫面的邊框，或環繞畫面裡的內容，例如標題的字母。畫面有透明部分時，自動會跟隨形狀
+How fast the band crosses: four seconds at the left, under half a second at the right.	光帶掠過的速度：左邊四秒，右邊不到半秒。
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	邊緣的柔和度：左邊是硬邊條，右邊是柔和的光暈。
+How wide the band of light is: a thin glint at the left, half the picture at the right.	光帶的寬度：左邊是一道細閃，右邊是半個畫面。
+The light's colour: white at the left, all the colour on the chip at the right.	光的顏色：左邊為白色，右邊完全是色塊的顏色。
+The wait between one sweep and the next: none at the left, six seconds at the right.	兩次掃光之間的間隔：左邊沒有，右邊六秒。
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	移動方向，繞一整圈：0 從左到右，25 從上到下。
+light sweep	掃光
+once, from the take	一次，從切入開始
+over and over	一遍又一遍
+repeat	重複

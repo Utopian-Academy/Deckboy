@@ -6456,3 +6456,19 @@ The machine on screen. - and + pick another	Машина на экране. - и
 all settings	все настройки
 reset machine	сбросить машину
 {1} is as built	{1} — как построена
+goes round	обходит
+the box	рамку
+the shape	форму
+Styles go round {1}	Стили обходят {1}
+auto ({1})	авто ({1})
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	Вокруг рамки картинки или вокруг того, что в ней, например букв заголовка. Авто следует форме, когда у картинки есть прозрачные части
+How fast the band crosses: four seconds at the left, under half a second at the right.	Как быстро проходит полоса: четыре секунды слева, меньше полсекунды справа.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	Насколько мягкие у неё края: жёсткая планка слева, мягкое свечение справа.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	Насколько широка полоса света: тонкий блик слева, половина кадра справа.
+The light's colour: white at the left, all the colour on the chip at the right.	Цвет света: белый слева, весь цвет образца справа.
+The wait between one sweep and the next: none at the left, six seconds at the right.	Пауза между проходами: нет слева, шесть секунд справа.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	Куда она движется, на полный оборот: 0 слева направо, 25 сверху вниз.
+light sweep	световой проход
+once, from the take	один раз, с выхода в эфир
+over and over	снова и снова
+repeat	повтор

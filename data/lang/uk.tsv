@@ -6456,3 +6456,19 @@ The machine on screen. - and + pick another	Машина на екрані. - і
 all settings	усі налаштування
 reset machine	скинути машину
 {1} is as built	{1} — така, як створена
+goes round	огинає
+the box	рамку
+the shape	форму
+Styles go round {1}	Стилі огинають {1}
+auto ({1})	авто ({1})
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	Навколо рамки зображення або навколо того, що в ньому, наприклад літер заголовка. Авто стежить за формою, коли зображення має прозорі частини
+How fast the band crosses: four seconds at the left, under half a second at the right.	Як швидко проходить смуга: чотири секунди ліворуч, менше пів секунди праворуч.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	Наскільки м’які її краї: тверда планка ліворуч, м’яке сяйво праворуч.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	Наскільки широка смуга світла: тонкий відблиск ліворуч, половина кадру праворуч.
+The light's colour: white at the left, all the colour on the chip at the right.	Колір світла: білий ліворуч, увесь колір зразка праворуч.
+The wait between one sweep and the next: none at the left, six seconds at the right.	Пауза між проходами: немає ліворуч, шість секунд праворуч.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	Куди вона рухається, на повний оберт: 0 зліва направо, 25 згори донизу.
+light sweep	світловий прохід
+once, from the take	один раз, з виходу в ефір
+over and over	знову і знову
+repeat	повтор

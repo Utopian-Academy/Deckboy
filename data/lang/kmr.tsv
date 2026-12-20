@@ -6445,3 +6445,19 @@ The machine on screen. - and + pick another	Makîneya li ser ekranê. - û + yek
 all settings	hemû mîheng
 reset machine	makîneyê vegerîne
 {1} is as built	{1} wekî hatiye çêkirin e
+goes round	dor digire
+the box	çarçoveyê
+the shape	şiklê
+Styles go round {1}	Şêwaz dora {1} digirin
+auto ({1})	otomatîk ({1})
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	Li dora çarçoveya wêneyê, an li dora tiştê tê de, wek tîpên sernavekê. Otomatîk şiklê dişopîne dema wêne beşên zelal hebin
+How fast the band crosses: four seconds at the left, under half a second at the right.	Bend çiqas zû derbas dibe: li çepê çar çirke, li rastê ji nîv çirkeyê kêmtir.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	Keviyên wê çiqas nerm in: li çepê darikek hişk, li rastê ronahiyeke nazik.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	Benda ronahiyê çiqas fireh e: li çepê biriqînek zirav, li rastê nîvê wêneyê.
+The light's colour: white at the left, all the colour on the chip at the right.	Rengê ronahiyê: li çepê spî, li rastê hemû rengê qutîka rengan.
+The wait between one sweep and the next: none at the left, six seconds at the right.	Bendewariya di navbera derbasbûnekê û ya din de: li çepê tune, li rastê şeş çirke.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	Ber bi kîjan alî ve diçe, li dora zivirînek tevahî: 0 ji çepê ber bi rastê, 25 ji jor ber bi jêr.
+light sweep	şûştina ronahiyê
+once, from the take	carekê, ji weşanê ve
+over and over	dîsa û dîsa
+repeat	dubarekirin

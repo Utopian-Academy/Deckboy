@@ -6372,3 +6372,19 @@ The machine on screen. - and + pick another	De machine op het scherm. - en + kie
 all settings	alle instellingen
 reset machine	machine terugzetten
 {1} is as built	{1} is zoals gebouwd
+goes round	gaat om
+the box	het kader
+the shape	de vorm
+Styles go round {1}	Stijlen gaan om {1}
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	Om het kader van het beeld, of om wat erin staat, zoals de letters van een titel. Auto volgt de vorm als het beeld doorzichtige delen heeft
+auto ({1})	auto ({1})
+How fast the band crosses: four seconds at the left, under half a second at the right.	Hoe snel de band oversteekt: vier seconden links, minder dan een halve seconde rechts.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	Hoe zacht de randen zijn: links een harde balk, rechts een zachte gloed.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	Hoe breed de lichtband is: links een dunne glinstering, rechts het halve beeld.
+The light's colour: white at the left, all the colour on the chip at the right.	De kleur van het licht: links wit, rechts helemaal de kleur van het vakje.
+The wait between one sweep and the next: none at the left, six seconds at the right.	De wachttijd tussen twee vegen: links geen, rechts zes seconden.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	Welke kant het op gaat, een hele draai rond: 0 van links naar rechts, 25 van boven naar beneden.
+light sweep	lichtveeg
+once, from the take	één keer, vanaf de take
+over and over	steeds weer
+repeat	herhalen

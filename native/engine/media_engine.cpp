@@ -8550,7 +8550,8 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
     "-threads", std::to_string(cliDecodeThreads)
   };
   if (!isLiveStream) {
-    videoArgs.insert(videoArgs.end(), {"-hwaccel", "auto"});
+    // Not for a clip with alpha: a hardware decoder drops it (libav_decoder).
+    if (!cue.sourceHasAlpha) videoArgs.insert(videoArgs.end(), {"-hwaccel", "auto"});
     videoArgs.insert(videoArgs.end(), {"-ss", std::to_string(mediaStartSeconds)});
   }
   if (isNdiSource) {

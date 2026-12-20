@@ -2987,3 +2987,4 @@ zh-Hant	STATUS | MACHINES | MACHINE|FROM|TO <1-29|year|name> | TRAVEL|LINGER|GLI
 zu	STATUS | MACHINES | MACHINE|FROM|TO <1-29|year|name> | TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT <0-100> | BOUNCE ON|OFF | DETAIL <0-2|coarse|normal|fine> | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]
 *	SET <machine> <control> <0-100> | RESET <machine|ALL> | KNOBS <machine> (a machine by 1-29, year or name; SUTEKH MACHINES lists them)
 *	STATUS | MACHINES | MACHINE|FROM|TO <1-29|year|name> | TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT <0-100> | BOUNCE ON|OFF | DETAIL <0-2|coarse|normal|fine> | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value] | SET <machine> <control> <0-100> | RESET <machine|ALL> | KNOBS <machine>
+*	STYLE SHAPE: AUTO, BOX or SHAPE

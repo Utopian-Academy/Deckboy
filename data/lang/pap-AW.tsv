@@ -6415,3 +6415,19 @@ The machine on screen. - and + pick another	E mashin riba e pantaya. - i + ta sc
 all settings	tur ajuste
 reset machine	reset e mashin
 {1} is as built	{1} ta manera e ta traha
+goes round	ta rond di
+the box	e cuadro
+the shape	e forma
+Styles go round {1}	Estilonan ta rond di {1}
+auto ({1})	outomatico ({1})
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	Rond di e cuadro di e imagen, of rond di loke tin den dje, manera e letranan di un titulo. Outomatico ta sigui e forma ora e imagen tin partinan transparente
+How fast the band crosses: four seconds at the left, under half a second at the right.	Con lihe e banda ta pasa: cuater segundo na robes, menos cu mei segundo na drechi.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	Con suave su rantnan ta: un bara duro na robes, un brio suave na drechi.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	Con hancho e banda di luz ta: un brio fini na robes, mitar di e plachi na drechi.
+The light's colour: white at the left, all the colour on the chip at the right.	E color di e luz: blanco na robes, henter e color di e cuadro di color na drechi.
+The wait between one sweep and the next: none at the left, six seconds at the right.	E sperada entre un pasada i e siguiente: nada na robes, seis segundo na drechi.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	Pa unda e ta bai, rond di un bira completo: 0 di robes pa drechi, 25 di ariba pa abou.
+light sweep	pasada di luz
+once, from the take	un biaha, for di e take
+over and over	bez tras bez
+repeat	ripiti

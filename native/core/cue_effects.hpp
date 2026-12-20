@@ -29,6 +29,7 @@
 #include <array>
 #include <atomic>
 #include <algorithm>
+#include <cstdlib>
 #include <chrono>
 #include <ctime>
 #include <limits>
@@ -178,6 +179,11 @@ enum class CueEffectKind : int {
   // molten: pulled along a billowing flow (a warp of a warp, so it rolls like
   // smoke), lit as a liquid surface, with a slow wave rolling through.
   SuperRipple,
+  // LIGHT SWEEP (James 2026-12-20: "Is there a cc light sweep like effect as
+  // well? If not, why not?"). A band of light crossing the picture at an
+  // angle, over and over or once from the take, lighting only what is there:
+  // on a title it runs along the letters and leaves the clear parts clear.
+  LightSweep,
   Count,
 };
 
@@ -243,6 +249,7 @@ inline const char* cueEffectLabel(CueEffectKind kind) {
     case CueEffectKind::Breath:         return "breath";
     case CueEffectKind::MegaRipple:     return "mega ripple";
     case CueEffectKind::SuperRipple:    return "super ripple";
+    case CueEffectKind::LightSweep:     return "light sweep";
     default:                            return "none";
   }
 }
@@ -311,6 +318,7 @@ inline const char* cueEffectToken(CueEffectKind kind) {
     case CueEffectKind::Breath:         return "breath";
     case CueEffectKind::MegaRipple:     return "mega_ripple";
     case CueEffectKind::SuperRipple:    return "super_ripple";
+    case CueEffectKind::LightSweep:     return "light_sweep";
     default:                            return "none";
   }
 }
@@ -386,6 +394,8 @@ inline bool cueEffectKindAnimates(CueEffectKind kind) {
     case CueEffectKind::MegaRipple:
     // It flows on the clock.
     case CueEffectKind::SuperRipple:
+    // Its band crosses on the clock.
+    case CueEffectKind::LightSweep:
       return true;
     default:
       return false;
@@ -421,6 +431,7 @@ inline bool cueEffectParamIsHue(CueEffectKind kind, int which) {
 inline int cueEffectColourSlot(CueEffectKind kind) {
   switch (kind) {
     case CueEffectKind::Strobe: return 1;   // flash to: the colour, toward black
+    case CueEffectKind::LightSweep: return 5;   // tint: the light's colour, from white
     case CueEffectKind::Edges:  return 2;   // line colour: the colour, toward the picture's
     default:                    return -1;
   }
@@ -467,6 +478,7 @@ inline std::uint32_t hueColour(double hue01) {
 inline bool cueEffectParamIsTurn(CueEffectKind kind, int which) {
   switch (kind) {
     case CueEffectKind::ChannelOffset: return which == 0;   // (A-0.5) * 2 pi
+    case CueEffectKind::LightSweep:    return which == 2;   // C * 2 pi
     case CueEffectKind::Kaleidoscope:  return which == 1;   // B * 2 pi
     case CueEffectKind::Colour:        return which == 0;   // hue turn, (A-0.5) * 2 pi
     case CueEffectKind::Blur:          return which == 2;   // streak angle, C * pi
@@ -589,6 +601,9 @@ inline const char* cueEffectParamLabel(CueEffectKind kind, int which) {
     case CueEffectKind::SuperRipple:
       return which == 0 ? "speed" : which == 1 ? "size"
            : which == 2 ? "smoke" : which == 3 ? "gloss" : nullptr;
+    case CueEffectKind::LightSweep:
+      return which == 0 ? "speed" : which == 1 ? "width"
+           : which == 2 ? "angle" : which == 3 ? "softness" : nullptr;
     case CueEffectKind::Schlieren:
       return which == 0 ? "knife angle" : which == 1 ? "sensitivity"
            : which == 2 ? "colour" : nullptr;
@@ -951,6 +966,14 @@ inline const char* cueEffectParamTip(CueEffectKind kind, int which) {
           "thin neck with a heavier head."
         : "How fast what has dripped hardens away. At the left the drips "
           "stay until the cue changes.";
+    case CueEffectKind::LightSweep:
+      return which == 0
+        ? "How fast the band crosses: four seconds at the left, under half a second at the right."
+        : which == 1
+        ? "How wide the band of light is: a thin glint at the left, half the picture at the right."
+        : which == 2
+        ? "Which way it travels, round a whole turn: 0 left to right, 25 top to bottom."
+        : "How soft its edges are: a hard bar at the left, a gentle glow at the right.";
     case CueEffectKind::SuperRipple:
       return which == 0
         ? "How fast it flows: slow lava at the left, quick smoke at the right."
@@ -1999,6 +2022,7 @@ inline const char* cueEffectChoiceLabel(CueEffectKind kind, int which) {
     case CueEffectKind::Tape: return which == 0 ? "speed" : which == 1 ? "interference" : nullptr;
     case CueEffectKind::MegaRipple: return which == 0 ? "colour" : nullptr;
     case CueEffectKind::SuperRipple: return which == 0 ? "colour" : nullptr;
+    case CueEffectKind::LightSweep: return which == 0 ? "repeat" : nullptr;
     default: return nullptr;
   }
 }
@@ -2016,6 +2040,9 @@ inline std::vector<const char*> cueEffectChoiceOptions(CueEffectKind kind, int w
     case CueEffectKind::MegaRipple:
     case CueEffectKind::SuperRipple:
       if (which == 0) return {"the picture's own", "chrome", "gold"};
+      break;
+    case CueEffectKind::LightSweep:
+      if (which == 0) return {"over and over", "once, from the take"};
       break;
     default: break;
   }
@@ -2077,6 +2104,13 @@ inline void applyCueEffectArrivalDefaults(CueEffect& fx) {
       fx.paramA = 0.55f; fx.paramB = 0.5f; fx.paramC = 0.65f; fx.paramD = 0.55f; fx.paramE = 0.4f; fx.paramF = 0.0f;
       fx.choiceA = 0;
       break;
+    case CueEffectKind::LightSweep:
+      // A white glint every couple of seconds, leaning like a reflection.
+      fx.amount = 0.8f;
+      fx.paramA = 0.45f; fx.paramB = 0.22f; fx.paramC = 0.08f; fx.paramD = 0.6f; fx.paramE = 0.25f; fx.paramF = 0.0f;
+      fx.choiceA = 0;
+      fx.colour = 0xFFFFFF;
+      break;
     default:
       break;
   }
@@ -2125,6 +2159,10 @@ inline const char* cueEffectParamLabelFor(const CueEffect& fx, int which) {
     if (which == 4) return "wave";
     if (which == 5) return nullptr;
   }
+  if (fx.kind == CueEffectKind::LightSweep) {
+    if (which == 4) return "pause";
+    if (which == 5) return "tint";
+  }
   return cueEffectParamLabel(fx.kind, which);
 }
 
@@ -2155,6 +2193,12 @@ inline const char* cueEffectParamTipFor(const CueEffect& fx, int which) {
   }
   if (fx.kind == CueEffectKind::SuperRipple && which == 4) {
     return "A slow wave rolling through: none at the left, a big swell at the right.";
+  }
+  if (fx.kind == CueEffectKind::LightSweep && which == 4) {
+    return "The wait between one sweep and the next: none at the left, six seconds at the right.";
+  }
+  if (fx.kind == CueEffectKind::LightSweep && which == 5) {
+    return "The light's colour: white at the left, all the colour on the chip at the right.";
   }
   if (fx.kind == CueEffectKind::MegaRipple && which == 4) {
     return "How long the picture under the water keeps what it was: at the right it melts and "
@@ -2250,6 +2294,10 @@ struct CueEffectContext {
   // screens drifting apart. The same fault the motion driver had, and the same
   // shape of answer.
   bool stateHold = false;
+  // Set on the inner runs of a see-through picture's Blur or Glow (below):
+  // the picture is already premultiplied and its alpha is being dealt with,
+  // so the effect works on the colour alone, as it does on an opaque one.
+  bool colourOnly = false;
 
   // The deck's recent PLAYED audio, mono, newest last, at the audio rate.
   // Audioprint draws with it. Null wherever the caller has none to offer -- the
@@ -2612,6 +2660,58 @@ inline void applyChannelLut(std::uint8_t* pixels, int width, int height,
 }
 
 // ── The basics' shared machinery (2026-10-29) ──────────────────────────────
+
+// ── SEE-THROUGH PICTURES (2026-12-20) ──────────────────────────────────────
+//
+// Blur and Glow worked on the colour alone, so on a picture with see-through
+// parts (a keyed clip, a PNG, a timer with no backdrop, a text cue) the blur
+// stopped dead at the edge and the glow's halo had nowhere to go: the clear
+// pixels round the letters stayed clear. On such a picture both now run on
+// the premultiplied colour and carry the alpha with them. An opaque picture
+// takes the old path untouched, so it looks exactly as it always did.
+// DECKBOY_OLD_ALPHA_LOOK=1 puts back the looks of before 2026-12-20: Blur and
+// Glow on the colour alone, the layer styles round the box, words drawn
+// straight onto the output. A way back for a show built on the old look.
+inline bool oldAlphaLook() {
+  static const bool old = [] {
+    const char* v = std::getenv("DECKBOY_OLD_ALPHA_LOOK");
+    return v && *v && *v != '0';
+  }();
+  return old;
+}
+inline bool hasSeeThrough(const std::uint8_t* px, std::size_t count) {
+  if (oldAlphaLook()) return false;
+  for (std::size_t i = 0; i < count; ++i) {
+    if (px[i * 4 + 3] != 255) return true;
+  }
+  return false;
+}
+inline void premultiplyRgba(std::uint8_t* px, int w, int h) {
+  parallelRows(h, w, [&](int firstRow, int lastRow) {
+    for (int y = firstRow; y < lastRow; ++y) {
+      std::uint8_t* p = px + static_cast<std::size_t>(y) * w * 4;
+      for (int x = 0; x < w; ++x, p += 4) {
+        const unsigned a = p[3];
+        for (int k = 0; k < 3; ++k) p[k] = static_cast<std::uint8_t>((p[k] * a + 127) / 255);
+      }
+    }
+  });
+}
+inline void unpremultiplyRgba(std::uint8_t* px, int w, int h) {
+  parallelRows(h, w, [&](int firstRow, int lastRow) {
+    for (int y = firstRow; y < lastRow; ++y) {
+      std::uint8_t* p = px + static_cast<std::size_t>(y) * w * 4;
+      for (int x = 0; x < w; ++x, p += 4) {
+        const unsigned a = p[3];
+        if (a == 0) {
+          p[0] = p[1] = p[2] = 0;
+        } else if (a < 255) {
+          for (int k = 0; k < 3; ++k) p[k] = static_cast<std::uint8_t>(std::min(255u, (p[k] * 255u + a / 2) / a));
+        }
+      }
+    }
+  });
+}
 
 inline double smoothstep01(double edge0, double edge1, double x) {
   const double t = std::clamp((x - edge0) / (edge1 - edge0), 0.0, 1.0);
@@ -3482,6 +3582,52 @@ inline void applyCueEffectStack(std::vector<std::uint8_t>& pixels,
     (void) pC; (void) pD; (void) pE; (void) pF;
     if (fx.kind == CueEffectKind::None || fx.bypassed || amt <= 0.0005) {
       continue;   // zero and bypass both cost nothing
+    }
+    // A SEE-THROUGH PICTURE'S BLUR AND GLOW spread into the clear parts (see
+    // hasSeeThrough). Blur: the premultiplied colour and the alpha are each
+    // blurred by the same blur, so a soft edge fades out rather than going
+    // dark. Glow: the halo of the premultiplied colour, its alpha at least as
+    // strong as its light, so it shows over whatever is behind the layer.
+    if (!ctx.colourOnly && (fx.kind == CueEffectKind::Blur || fx.kind == CueEffectKind::Glow) &&
+        detail::hasSeeThrough(pixels.data(), count)) {
+      CueEffectContext inner = ctx;
+      inner.colourOnly = true;
+      inner.effectState = nullptr;
+      const std::vector<CueEffect> one {fx};
+      // A pixel the effect left as it was keeps its own colour exactly: the
+      // trip through premultiplied 8 bits and back is not exact on its own
+      // (a flat picture at alpha 90 came back one level brighter).
+      const std::vector<std::uint8_t> original(pixels.begin(), pixels.begin() + static_cast<std::ptrdiff_t>(count * 4));
+      detail::premultiplyRgba(pixels.data(), ctx.width, ctx.height);
+      const std::vector<std::uint8_t> before(pixels.begin(), pixels.begin() + static_cast<std::ptrdiff_t>(count * 4));
+      if (fx.kind == CueEffectKind::Blur) {
+        std::vector<std::uint8_t> alpha(count * 4);
+        for (std::size_t i = 0; i < count; ++i) {
+          const std::uint8_t a = pixels[i * 4 + 3];
+          alpha[i * 4] = alpha[i * 4 + 1] = alpha[i * 4 + 2] = a;
+          alpha[i * 4 + 3] = 255;
+        }
+        applyCueEffectStack(pixels, one, inner);
+        applyCueEffectStack(alpha, one, inner);
+        for (std::size_t i = 0; i < count; ++i) {
+          std::uint8_t* p = &pixels[i * 4];
+          const std::uint8_t a = alpha[i * 4];
+          p[3] = std::max({a, p[0], p[1], p[2]});
+        }
+      } else {
+        applyCueEffectStack(pixels, one, inner);
+        for (std::size_t i = 0; i < count; ++i) {
+          std::uint8_t* p = &pixels[i * 4];
+          p[3] = std::max({p[3], p[0], p[1], p[2]});
+        }
+      }
+      std::vector<std::uint8_t> same(count, 0);
+      for (std::size_t i = 0; i < count; ++i) same[i] = std::memcmp(&before[i * 4], &pixels[i * 4], 4) == 0;
+      detail::unpremultiplyRgba(pixels.data(), ctx.width, ctx.height);
+      for (std::size_t i = 0; i < count; ++i) {
+        if (same[i]) std::memcpy(&pixels[i * 4], &original[i * 4], 4);
+      }
+      continue;
     }
     switch (fx.kind) {
       case CueEffectKind::Invert: {
@@ -7775,6 +7921,67 @@ inline void applyCueEffectStack(std::vector<std::uint8_t>& pixels,
       case CueEffectKind::SuperRipple:
         applySuperRipple(pixels, fx, ctx, amt, pA, pB, pC, pD, pE);
         break;
+
+      case CueEffectKind::LightSweep: {
+        // LIGHT SWEEP (see the enum). Each pixel's place along the direction
+        // of travel, from 0 at the corner the band starts from to 1 at the far
+        // one; the band's centre crosses from just before 0 to just past 1 in
+        // one pass. Its light is screened over the colour, so it brightens
+        // toward the light's colour and never past white, and the alpha is
+        // left alone: what is clear stays clear, so it lights only the letters
+        // or the shape.
+        const int W = ctx.width, H = ctx.height;
+        if (W < 1 || H < 1) break;
+        const double t = ctx.seconds >= 0.0 ? ctx.seconds : static_cast<double>(ctx.frameIndex) / 30.0;
+        const double pass = 4.0 * std::pow(0.4 / 4.0, pA);   // 4 s at the left, 0.4 s at the right
+        const double wait = pE * 6.0;
+        double along;   // where the band's centre is in its pass, 0-1; outside it, no light
+        if (fx.choiceA == 1) {
+          // Once, from the take (lfoTakeSecondsHere, set while this cue's
+          // stack runs); with no take known, from the clock's start.
+          const double taken = lfoTakeSecondsHere();
+          const double since = std::isfinite(taken) ? t - taken : t;
+          along = since / pass;
+        } else {
+          along = std::fmod(std::max(0.0, t), pass + wait) / pass;
+        }
+        if (along < 0.0 || along > 1.0) break;
+        const double width = 0.02 + pB * 0.5;
+        const double angle = pC * 6.283185307179586;
+        const double ux = std::cos(angle), uy = std::sin(angle);
+        // The picture's corners along the direction, so the band starts and
+        // ends just off the picture whichever way it travels.
+        const double lo = std::min(0.0, ux * (W - 1)) + std::min(0.0, uy * (H - 1));
+        const double hi = std::max(0.0, ux * (W - 1)) + std::max(0.0, uy * (H - 1));
+        const double span = std::max(1.0, hi - lo);
+        const double centre = -width + along * (1.0 + 2.0 * width);
+        const double half = width * 0.5;
+        const double inner = half * (1.0 - std::clamp(pD, 0.0, 1.0));
+        const double tint = std::clamp(pF, 0.0, 1.0);
+        double light[3];
+        for (int k = 0; k < 3; ++k) {
+          const double c = ((fx.colour >> (16 - 8 * k)) & 0xFF) / 255.0;
+          light[k] = 255.0 * (1.0 + (c - 1.0) * tint);
+        }
+        detail::parallelRows(H, W, [&](int firstRow, int lastRow) {
+          for (int y = firstRow; y < lastRow; ++y) {
+            std::uint8_t* p = pixels.data() + static_cast<std::size_t>(y) * W * 4;
+            for (int x = 0; x < W; ++x, p += 4) {
+              if (p[3] == 0) continue;
+              const double pos = (ux * x + uy * y - lo) / span;
+              const double d = std::fabs(pos - centre);
+              if (d >= half) continue;
+              const double f = d <= inner ? 1.0 : detail::smoothstep01(half, inner, d);
+              const double k = amt * f;
+              for (int c = 0; c < 3; ++c) {
+                const double l = light[c] * k;
+                p[c] = detail::clamp8(255.0 - (255.0 - p[c]) * (255.0 - l) / 255.0 + 0.5);
+              }
+            }
+          }
+        });
+        break;
+      }
 
       case CueEffectKind::CircuitBend: {
         // CIRCUIT BEND (see the enum). The GPU's bendMain does this line for

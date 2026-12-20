@@ -1945,6 +1945,15 @@ std::string gpuEffectsBackend(const GpuEffects* g) { return g ? g->backend : std
 SDL_Texture* runGpuEffects(GpuEffects* g, int slot, const std::uint8_t* rgba, int w, int h,
                            const std::vector<fx::CueEffect>& stack, const fx::CueEffectContext& ctx) {
   if (!g || !rgba || w < 2 || h < 2) return nullptr;
+  // A SEE-THROUGH PICTURE'S BLUR OR GLOW runs on the CPU (applyCueEffectStack
+  // carries its alpha; the card's kernels work on the colour alone), so every
+  // card and every system draws it the same. An opaque one stays here.
+  for (const fx::CueEffect& e : stack) {
+    if ((e.kind == fx::CueEffectKind::Blur || e.kind == fx::CueEffectKind::Glow) && !e.bypassed && e.amount > 0.0005f) {
+      if (fx::detail::hasSeeThrough(rgba, static_cast<std::size_t>(w) * static_cast<std::size_t>(h))) return nullptr;
+      break;
+    }
+  }
   bool ok = false;
   const std::vector<Pass> plan = makePlan(stack, w, h, ctx, ok);
   if (!ok) return nullptr;
@@ -2576,10 +2585,23 @@ std::vector<LumiaPass> sutekhPasses(SutekhRun& run, const SourcePlan& plan, bool
     p.i3 = d;
     // The runner's own numbers (sutekh::kCardRunner): which frames the
     // echoes read, the store's slot written, the raster, the beam.
-    const int gap = std::max(1, plan.i[1]);
+    // Each echo between the two stored frames either side of its delay, the
+    // unrounded gap packed at sutekh::kCardGap (144) -- sutekh::echoSlots, the
+    // CPU's, step for step.
+    const float gapF = std::clamp(plan.tab[144] > 0.0f ? plan.tab[144] : static_cast<float>(std::max(1, plan.i[1])),
+                                  1.0f, 5.0f);
     for (int k = 0; k < 3; ++k) {
-      const int back = gap * (k + 1);
-      p.tab[183 + k] = back <= run.filled ? static_cast<float>(((run.head - back) % 16 + 16) % 16) : -1.0f;
+      const float delay = gapF * static_cast<float>(k + 1);
+      const int back = static_cast<int>(std::floor(delay));
+      if (back > run.filled || back >= 16) {
+        p.tab[183 + k] = p.tab[190 + k] = -1.0f;
+        p.tab[193 + k] = 0.0f;
+        continue;
+      }
+      const int next = std::min({back + 1, run.filled, 15});
+      p.tab[183 + k] = static_cast<float>(((run.head - back) % 16 + 16) % 16);
+      p.tab[190 + k] = static_cast<float>(((run.head - next) % 16 + 16) % 16);
+      p.tab[193 + k] = next > back ? delay - static_cast<float>(back) : 0.0f;
     }
     p.tab[186] = static_cast<float>(run.head);
     p.tab[187] = static_cast<float>(IW);

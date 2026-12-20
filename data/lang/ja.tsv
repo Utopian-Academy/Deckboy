@@ -6458,3 +6458,19 @@ The machine on screen. - and + pick another	画面のマシン。- と + で別�
 all settings	すべての設定
 reset machine	マシンをリセット
 {1} is as built	{1} は元の状態
+goes round	囲む対象
+the box	ボックス
+the shape	形
+Styles go round {1}	スタイルの対象: {1}
+auto ({1})	自動 ({1})
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	画像の枠の周り、またはタイトルの文字のように中身の周り。画像に透明な部分がある場合、自動では形に沿います
+How fast the band crosses: four seconds at the left, under half a second at the right.	帯が横切る速さ：左で4秒、右で0.5秒未満。
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	縁の柔らかさ：左でくっきりした帯、右でやわらかな光。
+How wide the band of light is: a thin glint at the left, half the picture at the right.	光の帯の幅：左で細いきらめき、右で画面の半分。
+The light's colour: white at the left, all the colour on the chip at the right.	光の色：左で白、右で色チップの色そのもの。
+The wait between one sweep and the next: none at the left, six seconds at the right.	1回のスイープと次の間の待ち時間：左でなし、右で6秒。
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	進む向き（1周分）：0で左から右、25で上から下。
+light sweep	ライトスイープ
+once, from the take	1回、テイクから
+over and over	繰り返し
+repeat	リピート

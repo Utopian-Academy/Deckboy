@@ -6349,3 +6349,19 @@ The machine on screen. - and + pick another	Ka mīkini ma ka pākaukau. Koho ʻo
 all settings	nā hoʻonohonoho a pau
 reset machine	hoʻihoʻi i ka mīkini
 {1} is as built	Ua like ʻo {1} me kona hana ʻia ʻana
+goes round	puni a puni
+the box	ka pahu
+the shape	ke ʻano
+Styles go round {1}	Puni nā kaila i {1}
+auto ({1})	ʻakomi ({1})
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	A puni ka pahu o ke kiʻi, a i ʻole a puni ka mea i loko, e like me nā hua o ke poʻo inoa. Hahai ka ʻakomi i ke ʻano inā he mau wahi aniani ko ke kiʻi
+How fast the band crosses: four seconds at the left, under half a second at the right.	Ka māmā o ka hele ʻana o ke kāʻei: ʻehā kekona ma ka hema, ma lalo o ka hapalua kekona ma ka ʻākau.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	Ka palupalu o kona mau kaʻe: he kaola ʻoʻoleʻa ma ka hema, he ʻālohilohi mālie ma ka ʻākau.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	Ka laulā o ke kāʻei kukui: he kiko ʻālohi lahilahi ma ka hema, ka hapalua o ke kiʻi ma ka ʻākau.
+The light's colour: white at the left, all the colour on the chip at the right.	Ke kala o ke kukui: keʻokeʻo ma ka hema, ke kala piha o ka pahu kala ma ka ʻākau.
+The wait between one sweep and the next: none at the left, six seconds at the right.	Ke kali ʻana ma waena o kekahi kahili ʻana a me ka mea aʻe: ʻaʻohe ma ka hema, ʻeono kekona ma ka ʻākau.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	Ke ala āna e hele ai, puni hoʻokahi: 0 mai ka hema a i ka ʻākau, 25 mai luna a i lalo.
+light sweep	kahili kukui
+once, from the take	hoʻokahi manawa, mai ka hoʻolele ʻana
+over and over	pēlā mau
+repeat	hana hou

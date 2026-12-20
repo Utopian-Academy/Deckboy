@@ -6459,3 +6459,19 @@ The machine on screen. - and + pick another	स्क्रीन पर मश�
 all settings	सभी सेटिंग्स
 reset machine	मशीन रीसेट करें
 {1} is as built	{1} मूल रूप में है
+goes round	के चारों ओर
+the box	बॉक्स
+the shape	आकार
+Styles go round {1}	स्टाइल {1} के चारों ओर
+auto ({1})	स्वचालित ({1})
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	चित्र के बॉक्स के चारों ओर, या उसमें जो है उसके चारों ओर, जैसे शीर्षक के अक्षर। जब चित्र में पारदर्शी हिस्से हों तो स्वचालित आकार का अनुसरण करता है
+How fast the band crosses: four seconds at the left, under half a second at the right.	पट्टी कितनी तेज़ी से गुज़रती है: बाएँ चार सेकंड, दाएँ आधे सेकंड से कम।
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	इसके किनारे कितने नरम हैं: बाएँ सख़्त पट्टी, दाएँ हल्की चमक।
+How wide the band of light is: a thin glint at the left, half the picture at the right.	रोशनी की पट्टी कितनी चौड़ी है: बाएँ पतली झलक, दाएँ आधी तस्वीर।
+The light's colour: white at the left, all the colour on the chip at the right.	रोशनी का रंग: बाएँ सफ़ेद, दाएँ नमूने का पूरा रंग।
+The wait between one sweep and the next: none at the left, six seconds at the right.	एक गुज़र और अगले के बीच का इंतज़ार: बाएँ कोई नहीं, दाएँ छह सेकंड।
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	यह किस ओर चलती है, पूरे एक चक्कर में: 0 बाएँ से दाएँ, 25 ऊपर से नीचे।
+light sweep	रोशनी की लहर
+once, from the take	एक बार, टेक से
+over and over	बार-बार
+repeat	दोहराव

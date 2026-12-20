@@ -4365,7 +4365,10 @@ enum class QuickAction {
   // THE SUTEKH TIME TUNNELLER'S MACHINE section (appended): the section, the
   // machine shown (- and +), RESET MACHINE, and ALL SETTINGS unfolding.
   CueSectionSutekhMachineToggle, SutekhKnobMachineDec, SutekhKnobMachineInc, SutekhKnobReset,
-  SutekhKnobAllToggle
+  SutekhKnobAllToggle,
+  // Whether the layer styles go round the picture's box or its shape: auto,
+  // the box, the shape, and round again (LayerStyle::shape).
+  StyleShapeCycle
 };
 
 // ---------------------------------------------------------------------------

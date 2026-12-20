@@ -3769,7 +3769,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "              GEOLFO ROTATION SPIN [RIGHT|LEFT]   (a whole turn every cycle, no jump)\n"
         "wiggle: WIGGLE [ON|OFF|TOGGLE]   (the selected picture bobs and tilts, like the Arcade Lower Third)\n"
         "style: STYLE [STATUS] | CLEAR | STYLE <border|shadow|glow|corners|inner-shadow|inner-glow|bevel|overlay|gradient> ON|OFF\n"
-        "       STYLE <style> <size|distance|angle|softness|darkness|strength|radius> <n> | STYLE COLOUR <which> #rrggbb\n"
+        "       STYLE <style> <size|distance|angle|softness|darkness|strength|radius> <n> | STYLE COLOUR <which> #rrggbb | STYLE SHAPE AUTO|BOX|SHAPE\n"
         "browser: BROWSER <url>  (makes a cue)   -- on the LIVE browser cue:\n"
         "         BROWSER SCROLL <px> | TOP | BOTTOM | CLICK <x0-1> <y0-1>\n"
         "         BROWSER BACK | FORWARD | RELOAD | URL <addr> | SCROLLBAR on|off\n"

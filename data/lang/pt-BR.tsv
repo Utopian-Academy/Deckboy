@@ -6401,3 +6401,19 @@ The machine on screen. - and + pick another	A máquina na tela. - e + escolhem o
 all settings	todos os ajustes
 reset machine	redefinir máquina
 {1} is as built	{1} está como foi construída
+goes round	contorna
+the box	a caixa
+the shape	a forma
+Styles go round {1}	Os estilos contornam {1}
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	Em volta da caixa da imagem, ou em volta do que há nela, como as letras de um título. Auto segue a forma quando a imagem tem partes transparentes
+auto ({1})	auto ({1})
+How fast the band crosses: four seconds at the left, under half a second at the right.	Velocidade com que a faixa atravessa: quatro segundos à esquerda, menos de meio segundo à direita.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	Suavidade das bordas: uma barra dura à esquerda, um brilho suave à direita.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	Largura da faixa de luz: um reflexo fino à esquerda, metade da imagem à direita.
+The light's colour: white at the left, all the colour on the chip at the right.	A cor da luz: branco à esquerda, toda a cor da amostra à direita.
+The wait between one sweep and the next: none at the left, six seconds at the right.	A espera entre uma passada e a próxima: nenhuma à esquerda, seis segundos à direita.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	Para onde ela vai, numa volta inteira: 0 da esquerda para a direita, 25 de cima para baixo.
+light sweep	varredura de luz
+once, from the take	uma vez, a partir do take
+over and over	sem parar
+repeat	repetir

@@ -2133,6 +2133,15 @@ lit like liquid metal where the flow slopes, with a slow wave rolling through. I
 swirl across the whole picture), **smoke** (a smooth liquid to a billowing one), **gloss** (the
 highlights) and **wave**, with the picture's own colours, chrome or gold. It runs on the graphics card.
 
+**Light Sweep** sends a band of light across the picture, the way a light glints across a logo. It
+lights only what is there: on a title it runs along the letters, and on a keyed clip or a PNG it
+crosses the shape, leaving the clear parts clear. Its controls are **amount** (how bright),
+**speed** (a pass every four seconds to under half a second), **width**, **angle** (which way it
+travels, round a whole turn), **softness** (a hard bar to a gentle glow), **pause** (the wait between
+passes, up to six seconds) and **tint**, with its colour chip (white to all the chip's colour).
+**Repeat** sends it over and over, or once from the take. It runs on the CPU. Remote:
+`FX ADD light_sweep`.
+
 **Breath** makes the picture swell and settle on a slow, uneven breath, with a soft swell drifting
 through it. **Pace** sets a breath every 12 seconds to every 2.5; **flow** sets the drift. At its
 starting 35% it moves about two pixels at the edges of a 1080p picture. It runs on the graphics card.
@@ -2404,6 +2413,31 @@ strengths and colours. Sizes are a share of the picture's short side, so a style
 looks the same on a small picture-in-picture and on a full screen. The glow and
 the shadow fall from the outside of the border. Every number can have an
 oscillator. Pocket and Deckboy Mini show the styles too. Remote: `STYLE`.
+
+**Round the box or round the shape.** On a picture with see-through parts (a
+text cue or Lower Third, a clip or PNG with an alpha channel, a timer with no
+backdrop, an NDI or Syphon/Spout feed) the border, glow, shadows and bevel go
+round what is in the picture: the letters of a title, the edge of a keyed
+figure. The colour and gradient overlays stay inside it. On an opaque picture
+they go round its box, as they always have. **goes round**, at the top of the
+section, picks: auto (as above), the box, or the shape. Remote:
+`STYLE SHAPE AUTO|BOX|SHAPE`.
+
+**Text and Lower Thirds wear effects and styles too.** A text cue with an effect
+or a style is drawn as a picture of its own, clear where there are no words, so
+Glow lights the letters and the styles follow them. With neither it is drawn as
+before, at no extra cost. Subtitles take neither: they stay plain, so a clip's
+blur never blurs its captions.
+
+**Blur and Glow spread into see-through parts.** On a picture with see-through
+parts, Blur softens its edge into the clear area rather than stopping dead at
+it, and Glow's halo shows round the letters or the figure over whatever is
+behind. On such a picture these two run on the CPU, so every graphics card and
+every system draws them the same; an opaque picture keeps them on the card.
+
+To bring back the look from before 0.99.437 for a whole show (Blur and Glow on
+the colour alone, styles round the box, words drawn straight on), start Deckboy
+with `DECKBOY_OLD_ALPHA_LOOK=1`.
 
 ## 14a. The Code Source
 

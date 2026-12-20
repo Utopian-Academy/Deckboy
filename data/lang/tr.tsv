@@ -6446,3 +6446,19 @@ The machine on screen. - and + pick another	Ekrandaki makine. - ve + başkasın�
 all settings	tüm ayarlar
 reset machine	makineyi sıfırla
 {1} is as built	{1} yapıldığı hâlinde
+goes round	etrafını sarar
+the box	kutu
+the shape	şekil
+Styles go round {1}	Stiller {1} etrafını sarar
+auto ({1})	otomatik ({1})
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	Resmin kutusunun etrafında ya da içindekinin, örneğin bir başlığın harflerinin etrafında. Resimde saydam kısımlar varsa otomatik şekli izler
+How fast the band crosses: four seconds at the left, under half a second at the right.	Bant ne kadar hızlı geçer: solda dört saniye, sağda yarım saniyenin altında.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	Kenarları ne kadar yumuşak: solda sert bir çubuk, sağda hafif bir parıltı.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	Işık bandı ne kadar geniş: solda ince bir parıltı, sağda resmin yarısı.
+The light's colour: white at the left, all the colour on the chip at the right.	Işığın rengi: solda beyaz, sağda renk kutusundaki rengin tamamı.
+The wait between one sweep and the next: none at the left, six seconds at the right.	Bir geçişle sonraki arasındaki bekleme: solda yok, sağda altı saniye.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	Hangi yöne gider, tam bir tur boyunca: 0 soldan sağa, 25 yukarıdan aşağı.
+light sweep	ışık süpürmesi
+once, from the take	bir kez, yayından itibaren
+over and over	tekrar tekrar
+repeat	tekrar

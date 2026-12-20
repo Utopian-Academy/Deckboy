@@ -982,6 +982,64 @@
     }
 
     {
+      // SEE-THROUGH PICTURES (2026-12-20): Blur and Glow carry the alpha, an
+      // opaque picture's Blur and Glow are as they were, the styles follow
+      // the shape where they should, and the setting survives the show file.
+      namespace fx = deckboy::effects;
+      const int W = 128, H = 64;
+      auto picture = [&](bool clear) {
+        std::vector<std::uint8_t> px(static_cast<std::size_t>(W) * H * 4, 0);
+        for (int y = 0; y < H; ++y) {
+          for (int x = 0; x < W; ++x) {
+            std::uint8_t* p = &px[(static_cast<std::size_t>(y) * W + x) * 4];
+            const bool in = x >= 48 && x < 80 && y >= 16 && y < 48;
+            p[0] = p[1] = p[2] = in ? 255 : 20;
+            p[3] = clear ? (in ? 255 : 0) : 255;
+          }
+        }
+        return px;
+      };
+      auto run = [&](std::vector<std::uint8_t> px, fx::CueEffectKind kind, bool colourOnly) {
+        fx::CueEffect e;
+        e.kind = kind;
+        e.amount = 1.0f;
+        e.paramA = 0.9f;
+        e.paramB = 0.6f;
+        fx::CueEffectContext ctx;
+        ctx.width = W;
+        ctx.height = H;
+        ctx.colourOnly = colourOnly;
+        fx::applyCueEffectStack(px, {e}, ctx);
+        return px;
+      };
+      const std::size_t beside = (static_cast<std::size_t>(32) * W + 46) * 4;   // just left of the square
+      for (const auto kind : {fx::CueEffectKind::Glow, fx::CueEffectKind::Blur}) {
+        const std::string name = kind == fx::CueEffectKind::Glow ? "glow" : "blur";
+        const auto clear = run(picture(true), kind, false);
+        expect(clear[beside + 3] > 20, name + " on a see-through picture spreads into the clear part beside it");
+        expect(clear[3] == 0, name + " on a see-through picture leaves the far clear part clear");
+        expect(run(picture(false), kind, false) == run(picture(false), kind, true),
+               name + " on an opaque picture is exactly as before");
+      }
+      deckboy::style::LayerStyle st;
+      st.glow = true;
+      expect(!st.followsShape(), "a style on an opaque picture goes round its box");
+      st.pictureHasAlpha = true;
+      expect(st.followsShape(), "a style on a picture with see-through parts goes round its shape");
+      st.shape = 1;
+      expect(!st.followsShape(), "...unless it is set to the box");
+      expect(deckboy::style::parse(deckboy::style::serialize(st)).shape == 1, "the box setting survives the show file");
+      st.shape = 2;
+      st.pictureHasAlpha = false;
+      expect(st.followsShape() && deckboy::style::parse(deckboy::style::serialize(st)).shape == 2,
+             "the shape setting holds on an opaque picture and survives the show file");
+      Cue words;
+      words.kind = CueKind::Text;
+      expect(deckboy::params::cueTakesLayerStyle(words) && deckboy::params::cueCarriesAlpha(words),
+             "a text cue takes styles, and they follow its letters");
+    }
+
+    {
       // THE SUTEKH TIME TUNNELLER: the SOURCE entry, every control from the
       // wire, a machine by number, year and name, the show file, and a
       // picture from every machine.

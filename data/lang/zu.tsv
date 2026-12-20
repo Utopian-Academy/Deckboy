@@ -6442,3 +6442,19 @@ The machine on screen. - and + pick another	Umshini osesikrinini. - no + kukheth
 all settings	zonke izilungiselelo
 reset machine	setha kabusha umshini
 {1} is as built	{1} unjengoba wakhiwa
+goes round	izungeza
+the box	ibhokisi
+the shape	isimo
+Styles go round {1}	Izitayela zizungeza {1}
+auto ({1})	okuzenzakalelayo ({1})
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	Kuzungeza ibhokisi lesithombe, noma kuzungeza okukuso, njengezinhlamvu zesihloko. Okuzenzakalelayo kulandela isimo uma isithombe sinezingxenye ezibonisa ngale
+How fast the band crosses: four seconds at the left, under half a second at the right.	Ibhande lidlula ngokushesha kangakanani: imizuzwana emine kwesobunxele, ngaphansi kwengxenye yomzuzwana kwesokudla.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	Imiphetho yalo ithambile kangakanani: ibha eqinile kwesobunxele, ukukhanya okuthambile kwesokudla.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	Ibhande lokukhanya libanzi kangakanani: ukucwazimula okuncane kwesobunxele, ingxenye yesithombe kwesokudla.
+The light's colour: white at the left, all the colour on the chip at the right.	Umbala wokukhanya: omhlophe kwesobunxele, wonke umbala webhokisi lombala kwesokudla.
+The wait between one sweep and the next: none at the left, six seconds at the right.	Ukulinda phakathi kokushanela okukodwa nokulandelayo: lutho kwesobunxele, imizuzwana eyisithupha kwesokudla.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	Liya ngakuphi, lizungeza kanye ngokuphelele: 0 kusuka kwesobunxele kuya kwesokudla, 25 kusuka phezulu kuya phansi.
+light sweep	ukushanela kokukhanya
+once, from the take	kanye, kusukela ekuthatheni
+over and over	kaningi kaningi
+repeat	phinda

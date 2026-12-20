@@ -377,9 +377,29 @@ inline const StyleParamEntry* styleParam(NumericParam id) {
 }
 // The cues that have a picture to style (as the desk's cueSupportsGeometry).
 inline bool cueTakesLayerStyle(const Cue& cue) {
+  // Text and Lower Third since 2026-12-20: they are drawn as a picture of
+  // their own (renderTextCueLooked) when they wear a style or an effect.
   return cue.kind == CueKind::Video || cue.kind == CueKind::Image || cue.kind == CueKind::Pattern ||
          cue.kind == CueKind::Browser || cue.kind == CueKind::Pip || cue.kind == CueKind::Timer ||
-         isSourceCueKind(cue.kind);
+         cue.kind == CueKind::Text || cue.kind == CueKind::LowerThird || isSourceCueKind(cue.kind);
+}
+
+// WHETHER A CUE'S PICTURE CAN HAVE SEE-THROUGH PARTS, which is what an
+// automatic layer style goes by (LayerStyle::followsShape): words on nothing,
+// a clip or still with an alpha channel, a timer with no backdrop, and the
+// live feeds that can carry a key (NDI, Syphon/Spout).
+inline bool cueCarriesAlpha(const Cue& cue) {
+  switch (cue.kind) {
+    case CueKind::Text:
+    case CueKind::LowerThird:
+    case CueKind::NdiSource:
+    case CueKind::Syphon:
+      return true;
+    case CueKind::Timer:
+      return cue.timer.colorBackground == kTimerBackdropTransparent;
+    default:
+      return cue.sourceHasAlpha;
+  }
 }
 
 inline const NumericParamSpec* numericParamSpec(NumericParam id, const Cue* cue = nullptr) {
@@ -1879,6 +1899,7 @@ inline void applyParamLfos(Cue& cue, double seconds, double beats, double audio0
 // numbers applied (as applyParamLfos does for a source's numbers).
 inline deckboy::style::LayerStyle layerStyleNow(const Cue& cue, double seconds, double beats, double audio01) {
   deckboy::style::LayerStyle st = cue.layerStyle;
+  st.pictureHasAlpha = cueCarriesAlpha(cue);
   for (const auto& kv : cue.paramLfo) {
     const StyleParamEntry* e = styleParam(static_cast<NumericParam>(kv.first));
     if (!e || !kv.second.on) continue;

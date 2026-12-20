@@ -6176,3 +6176,19 @@ The machine on screen. - and + pick another	Mašina ekrane. - ir + parenka kitą
 all settings	visi nustatymai
 reset machine	atstatyti mašiną
 {1} is as built	{1} tokia, kokia sukurta
+goes round	apeina
+the box	rėmelį
+the shape	formą
+Styles go round {1}	Stiliai apeina {1}
+Round the picture's box, or round what is in it, such as a title's letters. Auto follows the shape when the picture has see-through parts	Aplink paveikslo rėmelį arba aplink tai, kas jame yra, pavyzdžiui, pavadinimo raides. Auto seka formą, kai paveikslas turi permatomų dalių
+auto ({1})	auto ({1})
+How fast the band crosses: four seconds at the left, under half a second at the right.	Kaip greitai juosta pereina: keturios sekundės kairėje, mažiau nei pusė sekundės dešinėje.
+How soft its edges are: a hard bar at the left, a gentle glow at the right.	Kokie švelnūs jos kraštai: kietas brūkšnys kairėje, švelnus švytėjimas dešinėje.
+How wide the band of light is: a thin glint at the left, half the picture at the right.	Kokia plati šviesos juosta: plonas blyksnis kairėje, pusė vaizdo dešinėje.
+The light's colour: white at the left, all the colour on the chip at the right.	Šviesos spalva: balta kairėje, visa langelio spalva dešinėje.
+The wait between one sweep and the next: none at the left, six seconds at the right.	Laukimas tarp vieno perbraukimo ir kito: jokio kairėje, šešios sekundės dešinėje.
+Which way it travels, round a whole turn: 0 left to right, 25 top to bottom.	Kuria kryptimi ji eina, visu ratu: 0 iš kairės į dešinę, 25 iš viršaus į apačią.
+light sweep	šviesos perbraukimas
+once, from the take	vieną kartą, nuo paleidimo
+over and over	vėl ir vėl
+repeat	kartoti

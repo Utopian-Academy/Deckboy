@@ -6625,6 +6625,7 @@
     //   STYLE <style> ON|OFF        border shadow glow corners inner-shadow inner-glow bevel overlay gradient
     //   STYLE <style> <setting> <n> as the inspector shows it (sizes in % of the short side)
     //   STYLE COLOUR <which> #rrggbb  border shadow glow inner-glow overlay gradient-from gradient-to
+    //   STYLE SHAPE AUTO|BOX|SHAPE    round the picture's box, or round what is in it
     if (command == "STYLE") {
       Cue* cue = selectedCueMutable();
       if (!cue || !deckboy::params::cueTakesLayerStyle(*cue)) {
@@ -6643,6 +6644,19 @@
         cue->layerStyle = deckboy::style::LayerStyle {};
         markProjectDirty();
         remoteCommandDetail_ = "none";
+        return;
+      }
+      // STYLE SHAPE AUTO|BOX|SHAPE: round the picture's box or what is in it.
+      if (first == "shape") {
+        const std::string how = parts.size() > 2 ? toLower(parts[2]) : std::string();
+        const int shape = how == "auto" ? 0 : how == "box" ? 1 : how == "shape" ? 2 : -1;
+        if (shape < 0) {
+          failRemoteCommand("STYLE SHAPE: AUTO, BOX or SHAPE");
+          return;
+        }
+        cue->layerStyle.shape = shape;
+        markProjectDirty();
+        remoteCommandDetail_ = std::string("shape ") + deckboy::style::styleShapeToken(shape);
         return;
       }
       if (first == "colour" || first == "color") {
@@ -6674,7 +6688,7 @@
         if (first == deckboy::style::styleToken(static_cast<StyleKind>(k))) kind = k;
       }
       if (kind < 0) {
-        failRemoteCommand("STYLE: border, shadow, glow, corners, inner-shadow, inner-glow, bevel, overlay, gradient, COLOUR, STATUS or CLEAR");
+        failRemoteCommand("STYLE: border, shadow, glow, corners, inner-shadow, inner-glow, bevel, overlay, gradient, SHAPE, COLOUR, STATUS or CLEAR");
         return;
       }
       const auto sk = static_cast<StyleKind>(kind);

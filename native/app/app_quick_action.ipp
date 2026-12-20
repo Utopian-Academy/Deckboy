@@ -583,6 +583,18 @@
         markProjectDirty();
         return;
       }
+      case QuickAction::StyleShapeCycle: {
+        const Cue* lead = selectedCuePtr();
+        if (!lead) return;
+        const int next = (lead->layerStyle.shape + 1) % 3;
+        forEachFocusedSelectedCueMutable([&](Cue& c, int) {
+          if (deckboy::params::cueTakesLayerStyle(c)) c.layerStyle.shape = next;
+        });
+        triggerToast(deckboy::core::i18n::format("Styles go round {1}",
+                                                 {deckboy::core::i18n::translate(deckboy::style::styleShapeLabel(next))}));
+        markProjectDirty();
+        return;
+      }
       case QuickAction::StyleColourPick:
         openStyleColourPicker(param);
         return;
