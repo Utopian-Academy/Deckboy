@@ -1044,13 +1044,41 @@ inline Step stepFrame(State& st, const Controls& c, double animTime, const Audio
       F.flowTurn = next01() < 0.5f ? -1.0f : 1.0f;
     }
     F.flowClock = static_cast<float>(std::fmod(animTime, 100.0 * kTau));
-    auto grow = [](float mixed, float x, float y) {
+    // How grown the beam, the figure and the sprites are. Parked at a
+    // machine each has its size as built: the amount there over the larger
+    // of that machine's and the next one's (the last machine: the one before),
+    // worked out from that pair exactly as when parked.
+    const int last = static_cast<int>(list.size()) - 1;
+    auto atRest = [&](int s, float Recipe::*f) {
+      const int p = std::min(s, std::max(0, last - 1));
+      const float x = list[static_cast<std::size_t>(p)].r.*f;
+      const float y = list[static_cast<std::size_t>(std::min(last, p + 1))].r.*f;
+      const float there = x + (y - x) * (s > p ? 1.0f : 0.0f);
       const float most = std::max(x, y);
-      return most > 1e-4f ? std::clamp(mixed / most, 0.0f, 1.0f) : 1.0f;
+      return most > 1e-4f ? std::clamp(there / most, 0.0f, 1.0f) : 1.0f;
     };
-    F.beamGrow = grow(r.beam, ra.beam, rb.beam);
-    F.figureGrow = std::sqrt(grow(r.figure, ra.figure, rb.figure));
-    F.spriteGrow = grow(r.sprites, ra.sprites, rb.sprites);
+    // Between two machines it runs from the one's size to the other's. It
+    // was the amount over the larger of the two it was between, which jumped
+    // where a journey left a machine by another pair than it came by: at
+    // Waveblitter the trace arrived from VIDIUM at half the size it set off
+    // with towards Chromascope (James 12-20: "a weird jump cut"). Now what it
+    // is measured against glides from the one machine's to the other's; a
+    // machine without it takes the other's, so it still grows from the centre.
+    auto grow = [&](float Recipe::*f) {
+      const float x = ra.*f, y = rb.*f;
+      const bool hasX = x > 1e-4f, hasY = y > 1e-4f;
+      if (!hasX && !hasY) return 1.0f;
+      const float gx = hasX ? atRest(where.a, f) : 0.0f;
+      const float gy = hasY ? atRest(where.b, f) : 0.0f;
+      if (w <= 0.0f && hasX) return gx;
+      if (w >= 1.0f && hasY) return gy;
+      const float dx = hasX ? x / gx : y / gy;
+      const float dy = hasY ? y / gy : dx;
+      return std::clamp(r.*f / (dx + (dy - dx) * w), 0.0f, 1.0f);
+    };
+    F.beamGrow = grow(&Recipe::beam);
+    F.figureGrow = std::sqrt(grow(&Recipe::figure));
+    F.spriteGrow = grow(&Recipe::sprites);
     F.spriteFull = std::max(ra.sprites, rb.sprites);
   }
 
