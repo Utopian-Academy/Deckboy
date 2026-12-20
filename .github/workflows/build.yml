@@ -2064,31 +2064,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "idle text diagnostic failed" }
           python tools/check_gpu_warmup.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "background graphics preparation failed" }
-          # DIAGNOSTIC, TEMPORARY (PR #18): the edges checks before the
-          # Tunneller's own check runs, to see whether that run is what
-          # disturbs them. Reports only.
-          python tools/check_output_edges.py --exe build\Release\Deckboy.exe
-          # The Time Tunneller on the card, Direct3D 11 (its kernels compile at
-          # run time there): the card's picture against the CPU's.
-          $env:DECKBOY_OUTPUT_RENDERER = 'direct3d11'
-          python tools/check_gpu_sources.py --exe build\Release\Deckboy.exe --skip-app --only sutekh `
-            --work "$env:RUNNER_TEMP/gpu-sources"
-          if ($LASTEXITCODE -ne 0) { throw "the Time Tunneller on Direct3D 11 failed" }
-          Remove-Item Env:DECKBOY_OUTPUT_RENDERER
           python tools/check_undo_live.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "undo and the live show failed" }
           python tools/check_selection_follow.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "selection follow failed" }
-          # DIAGNOSTIC, TEMPORARY (PR #18): the same checks with the CPU's
-          # transitions, then with every GPU effect off, to tell which path
-          # the interrupted dissolve's jump on this runner comes from. They
-          # report only; the real run below decides.
-          $env:DECKBOY_CPU_TRANSITIONS = '1'
-          python tools/check_output_edges.py --exe build\Release\Deckboy.exe
-          Remove-Item Env:DECKBOY_CPU_TRANSITIONS
-          $env:DECKBOY_CPU_EFFECTS = '1'
-          python tools/check_output_edges.py --exe build\Release\Deckboy.exe
-          Remove-Item Env:DECKBOY_CPU_EFFECTS
           python tools/check_output_edges.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "output edges failed" }
           python tools/check_alpha_clip.py --exe build\Release\Deckboy.exe
@@ -2233,7 +2212,17 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "the Screens window failed" }
           python tools/check_screens.py --exe build\Release\Deckboy.exe --scale 1.5 --theme ganon
           if ($LASTEXITCODE -ne 0) { throw "the scaled Screens window failed" }
-
+          # The Time Tunneller on the card, Direct3D 11 (its kernels compile at
+          # run time there): the card's picture against the CPU's. LAST in this
+          # step: on the runner, the interrupted dissolve in check_output_edges
+          # jumped (worst step 252) in every run that came after this one and
+          # passed in the same job before it, CPU transitions and CPU effects
+          # alike. Something it leaves on the runner, not in Deckboy's state.
+          $env:DECKBOY_OUTPUT_RENDERER = 'direct3d11'
+          python tools/check_gpu_sources.py --exe build\Release\Deckboy.exe --skip-app --only sutekh `
+            --work "$env:RUNNER_TEMP/gpu-sources"
+          if ($LASTEXITCODE -ne 0) { throw "the Time Tunneller on Direct3D 11 failed" }
+          Remove-Item Env:DECKBOY_OUTPUT_RENDERER
       - uses: actions/setup-node@v4
         if: matrix.features == 'all'
         with:
