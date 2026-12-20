@@ -971,8 +971,13 @@ std::vector<char> d3d11CompileEntry(const char* entry) {
   ID3DBlob* code = nullptr;
   ID3DBlob* errors = nullptr;
   constexpr UINT kOptimise = 1u << 15;   // D3DCOMPILE_OPTIMIZATION_LEVEL3
-  const HRESULT hr = compile(kEffectsHlsl, sizeof(kEffectsHlsl) - 1, "gpu_effects", nullptr, nullptr, entry,
-                             "cs_5_0", kOptimise, 0, &code, &errors);
+  // Every entry but the Tunneller's without the Tunneller's code (see the
+  // note at DECKBOY_CORE_ONLY in gpu_effects.hlsl). D3D_SHADER_MACRO's layout.
+  struct Macro { const char* name; const char* definition; };
+  static const Macro kCoreOnly[] = {{"DECKBOY_CORE_ONLY", "1"}, {nullptr, nullptr}};
+  const bool tunneller = std::strncmp(entry, "sutekh", 6) == 0;
+  const HRESULT hr = compile(kEffectsHlsl, sizeof(kEffectsHlsl) - 1, "gpu_effects", tunneller ? nullptr : kCoreOnly,
+                             nullptr, entry, "cs_5_0", kOptimise, 0, &code, &errors);
   if (FAILED(hr) || !code) {
     if (errors) {
       std::cerr << "gpu-effects: shader " << entry << " did not compile: "

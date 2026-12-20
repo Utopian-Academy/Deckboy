@@ -1439,6 +1439,12 @@ void mripShowMain(uint3 id : SV_DispatchThreadID) {
   put(id.xy, float4(clamp8(c.r * g.b + g.a), clamp8(c.g * g.b + g.a), clamp8(c.b * g.b + g.a), floor(pic.a)));
 }
 
+// The Tunneller's kernels are a third of this file. Direct3D 11 compiles the
+// file once per entry at run time, so the others are compiled without them
+// (DECKBOY_CORE_ONLY, gpu_effects.cpp): the launch warm-up takes as long as
+// it did before the Tunneller came, and the outputs' first transitions and
+// effects reach the card as soon as they did.
+#ifndef DECKBOY_CORE_ONLY
 // ---------------------------------------------------------------------------
 // THE SUTEKH TIME TUNNELLER (engine/sutekh_tunneller.hpp, the reference: its
 // signalAt and render, step for step). MediaEngine::planGpuSource moves the
@@ -1947,3 +1953,4 @@ void sutekhDrawMain(uint3 id : SV_DispatchThreadID) {
   const float3 vv = (px * scanK + nz) * ST_BRIGHT;
   put(id.xy, float4(floor(clamp(vv, 0.0, 1.0) * 255.0 + 0.5), 255.0));
 }
+#endif  // DECKBOY_CORE_ONLY
