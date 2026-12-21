@@ -114,8 +114,11 @@ class VmixTcp:
     def line(self, command=None, seconds=2.0):
         if command is not None:
             self.sock.sendall((command + "\r\n").encode("utf-8"))
+        # Waits the whole `seconds`: the socket's own timeout used to cut a
+        # longer wait off at three seconds.
         deadline = time.time() + seconds
         while b"\r\n" not in self.buf and time.time() < deadline:
+            self.sock.settimeout(max(0.05, deadline - time.time()))
             try:
                 chunk = self.sock.recv(65536)
             except socket.timeout:
@@ -123,6 +126,7 @@ class VmixTcp:
             if not chunk:
                 break
             self.buf += chunk
+        self.sock.settimeout(3.0)
         if b"\r\n" not in self.buf:
             return ""
         line, self.buf = self.buf.split(b"\r\n", 1)
