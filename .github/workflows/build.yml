@@ -617,6 +617,13 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_tally_switch_off.py --exe ./build/Deckboy
 
+      # The vMix surface as a panel sees it: the XML parses, tally is a digit
+      # per input, an unknown Function is refused, SUBSCRIBE pushes, and a
+      # panel that stops reading does not stall the others.
+      - name: The vMix API
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_vmix_api.py --exe ./build/Deckboy
+
       # The spoken countdown: the SPOKEN chip, each number said once as the
       # time left passes it, a seek and a pause, TRY, the setup kept with the
       # computer across a restart.

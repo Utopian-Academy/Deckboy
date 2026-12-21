@@ -11965,6 +11965,7 @@ class App {
   std::mutex vmixClientsMutex_;            // protects the two containers below
   std::vector<SocketHandle> vmixClients_;
   std::set<SocketHandle> vmixSubscribers_;
+  std::set<SocketHandle> vmixSendFailed_;  // vMix thread only: dropped at the end of the pass
   // The document and the tally string, rebuilt on the MAIN thread beside the
   // status snapshot. The server thread only ever reads these two strings, so
   // it never walks the project while the main thread is editing it.

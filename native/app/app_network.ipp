@@ -203,7 +203,8 @@
            << "\r\n";
     std::string response = header.str();
     response += body;
-    send(client, response.c_str(), static_cast<int>(response.size()), kSocketSendFlags);
+    // All of it: one send can take only part of a long XML document.
+    webMonitorSendAll(client, response.data(), response.size());
   }
 
   void handleOscQueryHttpClient(SocketHandle client) {
@@ -662,12 +663,41 @@
       vmixClients_.clear();
       vmixSubscribers_.clear();
     }
+    vmixSendFailed_.clear();  // the thread is gone, so nothing else touches it
     vmixReady_ = false;
+  }
+
+  // A panel that stops reading (a laptop asleep with vMix's port open) used
+  // to block this thread's next send for good, and with it every other
+  // panel's tally. Now a send gives up after two seconds, and the client
+  // that would not take it is dropped on this pass.
+  static void vmixPrepareClient(SocketHandle client) {
+#ifdef _WIN32
+    DWORD sendTimeoutMs = 2000;
+    setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, reinterpret_cast<const char*>(&sendTimeoutMs), sizeof(sendTimeoutMs));
+#else
+    timeval sendTimeout {2, 0};
+    setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, &sendTimeout, sizeof(sendTimeout));
+#ifdef SO_NOSIGPIPE
+    int noSigPipe = 1;
+    setsockopt(client, SOL_SOCKET, SO_NOSIGPIPE, &noSigPipe, sizeof(noSigPipe));
+#endif
+#endif
+  }
+
+  // Sends all of it (a short write used to lose the rest of an XML body,
+  // which wedges a panel that reads exactly the length it was promised), or
+  // marks the client to be dropped. vMix thread only.
+  bool vmixSendAll(SocketHandle client, const char* data, std::size_t size) {
+    if (vmixSendFailed_.count(client)) return false;  // one wait per client, not one per line
+    if (webMonitorSendAll(client, data, size)) return true;
+    vmixSendFailed_.insert(client);
+    return false;
   }
 
   void vmixSendLine(SocketHandle client, const std::string& line) {
     const std::string wire = line + "\r\n";
-    send(client, wire.data(), static_cast<int>(wire.size()), kSocketSendFlags);
+    vmixSendAll(client, wire.data(), wire.size());
   }
 
   // One TCP command. Replies follow vMix's shape: "<COMMAND> OK ..." or
@@ -731,7 +761,7 @@
       // number and then read that many; a mismatch wedges the client until it
       // times out, which is why the body is sent raw rather than line-wise.
       vmixSendLine(client, "XML " + std::to_string(xml.size()));
-      send(client, xml.data(), static_cast<int>(xml.size()), kSocketSendFlags);
+      vmixSendAll(client, xml.data(), xml.size());
       return;
     }
     if (verb == "FUNCTION") {
@@ -895,7 +925,7 @@
       // is waiting to be told; polling it back would defeat the point of
       // SUBSCRIBE existing.
       vmixPushTallyIfChanged();
-      if (ready == 0) continue;
+      if (ready == 0 && vmixSendFailed_.empty()) continue;
 
       if (vmixHttpListen_ != kInvalidSocket && readyFd(vmixHttpListen_, &readFds)) {
         sockaddr_in address {};
@@ -908,6 +938,7 @@
         }
         if (client != kInvalidSocket) {
           setCloseOnExec(client);
+          vmixPrepareClient(client);
           // HTTP here is one request per connection, answered inline, exactly
           // like the OSC query server. The TCP surface is the one that holds
           // connections open.
@@ -927,6 +958,7 @@
         }
         if (client != kInvalidSocket) {
           setCloseOnExec(client);
+          vmixPrepareClient(client);
           std::lock_guard<std::mutex> lock(vmixClientsMutex_);
           constexpr std::size_t kMaxVmixClients = 16;
           if (vmixClients_.size() >= kMaxVmixClients) {
@@ -969,11 +1001,17 @@
           const std::string line = pending.substr(at, nl - at);
           at = nl + 1;
           vmixHandleTcpCommand(client, line, disconnect);
+          if (vmixSendFailed_.count(client)) disconnect = true;
           if (disconnect) break;
         }
         pending.erase(0, at);
         if (disconnect) dead.push_back(client);
       }
+      // Clients a send gave up on, here or in the tally push above.
+      for (SocketHandle client : vmixSendFailed_) {
+        if (std::find(dead.begin(), dead.end(), client) == dead.end()) dead.push_back(client);
+      }
+      vmixSendFailed_.clear();
       if (!dead.empty()) {
         std::lock_guard<std::mutex> lock(vmixClientsMutex_);
         for (SocketHandle client : dead) {
