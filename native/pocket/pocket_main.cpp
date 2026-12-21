@@ -18,6 +18,7 @@
 #define SDL_MAIN_USE_CALLBACKS 1
 #undef SDL_MAIN_HANDLED   // the desk's sources bring it; Pocket's main is SDL's
 #include "core/av_sync_analyser.hpp"
+#include "core/follow_sync.hpp"
 #include "core/magic_8_ball.hpp"
 #include "core/sampler.hpp"
 #include "platform/link_session.hpp"
@@ -690,12 +691,27 @@ bool cueHasTimeline(const Cue& c) {
   return (c.kind == CueKind::Video || c.kind == CueKind::Audio) && c.duration > 0.0;
 }
 
-// What a cue does at its end, as the three choices Pocket offers.
-enum class EndMode { Hold, Loop, Next };
+// What a cue does at its end: the three choices Pocket offers, and Stop,
+// which a desk show can hold. READ AS THE DESK AND THE ENGINE READ IT
+// (resolvedCueEndAction): an explicit end action wins over the loop switch,
+// and Inherit falls back to loop, then hold, then next. Pocket's own reading
+// used to call a desk cue with no end action set HOLD (the desk plays the
+// next cue, the engine ends it, Pocket then sat there), a cue with
+// the loop switch on and an end action of STOP or NEXT LOOP, and STOP HOLD.
+enum class EndMode { Hold, Loop, Next, Stop };
 EndMode endModeOf(const Cue& c) {
-  if (c.loop || c.endAction == CueEndAction::Loop) return EndMode::Loop;
-  if (c.endAction == CueEndAction::AutoNext) return EndMode::Next;
-  return EndMode::Hold;
+  switch (resolvedCueEndAction(c)) {
+    case CueEndAction::Loop: return EndMode::Loop;
+    case CueEndAction::AutoNext: return EndMode::Next;
+    case CueEndAction::Stop: return EndMode::Stop;
+    default: return EndMode::Hold;
+  }
+}
+const char* endModeWord(EndMode m) {
+  return m == EndMode::Loop ? "LOOP" : m == EndMode::Next ? "NEXT" : m == EndMode::Stop ? "STOP" : "HOLD";
+}
+const char* endModeToken(EndMode m) {   // STATUS's end=
+  return m == EndMode::Loop ? "loop" : m == EndMode::Next ? "next" : m == EndMode::Stop ? "stop" : "hold";
 }
 void setEndMode(Cue& c, EndMode m) {
   c.loop = (m == EndMode::Loop);
@@ -5421,7 +5437,7 @@ class Pocket {
       text_.draw(pixelSmall_, qp ? "NEXT " + std::to_string(qp) : std::string(kindTag(c)), soft,
                  {row.x + row.w - 22.5f * u, row.y, 13 * u, row.h}, true);
       const EndMode m = endModeOf(c);
-      std::string right = m == EndMode::Loop ? "LOOP" : m == EndMode::Next ? "NEXT" : "HOLD";
+      std::string right = endModeWord(m);
       const bool swiped = swiping_ && i == swipeRow_;
       if (cueHasTimeline(c) && m != EndMode::Loop) {
         const int secs = static_cast<int>(std::lround(cueOut(c) - cueIn(c)));
@@ -6252,7 +6268,13 @@ class Pocket {
         if (!deckboy::params::readNumericParam(c, pr.id, v)) continue;
         if (key == "LIST") { out += " | " + k + "=" + std::to_string(v); continue; }
         if (k != key) continue;
-        deckboy::params::writeNumericParam(c, pr.id, std::atof(value.c_str()));
+        // A whole, finite number or nothing: atof read "fast" as 0 and "nan"
+        // as NaN, and wrote either into the cue as if it had been asked for.
+        char* end = nullptr;
+        const double wanted = std::strtod(value.c_str(), &end);
+        if (value.empty() || end != value.c_str() + value.size() || !std::isfinite(wanted))
+          return err("a number for " + k);
+        deckboy::params::writeNumericParam(c, pr.id, wanted);
         settingChanged(i);
         return ok();
       }
@@ -6380,7 +6402,7 @@ class Pocket {
     if (verb == "CROSSFADE" || verb == "GLIDE") {
       char* end = nullptr;
       const double v = std::strtod(rest.c_str(), &end);
-      if (end == rest.c_str() || v < 0 || v > 10) return err("seconds, 0-10 (0 is a cut)");
+      if (end == rest.c_str() || !std::isfinite(v) || v < 0 || v > 10) return err("seconds, 0-10 (0 is a cut)");
       glideSeconds_ = v;
       return ok();
     }
@@ -6822,7 +6844,7 @@ class Pocket {
     if (verb == "VOLUME" || verb == "MASTERVOL") {
       char* end = nullptr;
       const double v = std::strtod(rest.c_str(), &end);
-      if (end == rest.c_str() || v < 0 || v > 100) return err("a percent, 0-100");   // never clamped silently
+      if (end == rest.c_str() || !std::isfinite(v) || v < 0 || v > 100) return err("a percent, 0-100");   // never clamped silently
       volume_ = static_cast<int>(std::lround(v));
       setMuted(muted_);   // the new level, still silent while muted
       return ok();
@@ -6854,7 +6876,7 @@ class Pocket {
     for (std::size_t i = 0; i < cues_.size(); ++i) {   // one line per cue: what the list shows
       const EndMode m = endModeOf(cues_[i]);
       o << "CUE " << i + 1 << " kind=" << kindTag(cues_[i])
-        << " end=" << (m == EndMode::Loop ? "loop" : m == EndMode::Next ? "next" : "hold") << " name=\"" << cues_[i].name << "\"\n";
+        << " end=" << endModeToken(m) << " name=\"" << cues_[i].name << "\"\n";
     }
     return o.str();
   }
@@ -6871,14 +6893,8 @@ class Pocket {
 
   enum class Follow { Off, Connecting, Joining, Following, Lost };
 
-  struct SyncLine {
-    std::string cue = "-", file, name, state = "stopped", transStyle = "crossfade";
-    int num = 0;
-    double pos = 0.0, speed = 1.0, transSeconds = 0.5;
-    Uint64 at = 0;
-  };
-
-  struct ClockSample { Sint64 offset; Uint64 rtt; };
+  using SyncLine = deckboy::core::follow::SyncLine;
+  using ClockSample = deckboy::core::follow::ClockSample;
 
   // key=value pairs; a value in quotes may hold spaces.
   static std::map<std::string, std::string> syncFields(const std::string& body) {
@@ -6903,40 +6919,7 @@ class Pocket {
   }
 
   static bool parseSyncLine(const std::string& line, SyncLine& out) {
-    if (line.rfind("SYNC ", 0) != 0) return false;
-    // key=value pairs; a value in quotes may hold spaces (file=, name=).
-    const std::string body = line.substr(5);
-    std::size_t at = 0;
-    while (at < body.size()) {
-      while (at < body.size() && body[at] == ' ') ++at;
-      const std::size_t eq = body.find('=', at);
-      if (eq == std::string::npos) break;
-      const std::string k = body.substr(at, eq - at);
-      std::string v;
-      if (eq + 1 < body.size() && body[eq + 1] == '"') {
-        const std::size_t close = body.find('"', eq + 2);
-        v = body.substr(eq + 2, (close == std::string::npos ? body.size() : close) - eq - 2);
-        at = close == std::string::npos ? body.size() : close + 1;
-      } else {
-        const std::size_t sp = body.find(' ', eq + 1);
-        v = body.substr(eq + 1, (sp == std::string::npos ? body.size() : sp) - eq - 1);
-        at = sp == std::string::npos ? body.size() : sp + 1;
-      }
-      if (k == "cue") out.cue = v;
-      else if (k == "file") out.file = v;
-      else if (k == "name") out.name = v;
-      else if (k == "num") out.num = std::atoi(v.c_str());
-      else if (k == "state") out.state = v;
-      else if (k == "pos") out.pos = std::atof(v.c_str());
-      else if (k == "at") out.at = std::strtoull(v.c_str(), nullptr, 10);
-      else if (k == "speed") out.speed = std::atof(v.c_str());
-      else if (k == "trans") {
-        const std::size_t slash = v.find('/');
-        out.transStyle = v.substr(0, slash);
-        out.transSeconds = slash == std::string::npos ? 0.0 : std::atof(v.c_str() + slash + 1);
-      }
-    }
-    return out.at != 0;
+    return deckboy::core::follow::parseSyncLine(line, out);
   }
 
   static void setNonBlocking(SocketHandle sock) {
@@ -7955,17 +7938,6 @@ class Pocket {
     return SDL_GetPathInfo(c.directionPath.c_str(), &info) && info.size > 0;
   }
 
-  std::string directionStatus(const Cue& c) const {
-    if (directionReady(c)) return c.playDirection == kCueBounce ? "Bounces, copy ready" : "Reversed, copy ready";
-    if (dirBusy_.load() && dirJob_.cueId == c.id && dirJob_.key == cueDirectionKey(c)) {
-      char b[64];
-      std::snprintf(b, sizeof b, "Making the copy... %d%%", static_cast<int>(dirProgress_.load() * 100));
-      return b;
-    }
-    if (!dirFailed_.empty() && dirFailedKey_ == c.id + "|" + cueDirectionKey(c)) return "No copy: " + dirFailed_;
-    return "Plays forwards until the copy is made";
-  }
-
   void serviceDirection() {
     // A finished job: give the cue its copy if it still wants that one.
     if (dirFinished_.load()) {
@@ -8033,22 +8005,6 @@ class Pocket {
       });
       return;
     }
-  }
-
-  static std::string speedLabel(double s) {
-    char b[24];
-    std::snprintf(b, sizeof b, "%.2gx", s);
-    return std::fabs(s - 1.0) < 1e-6 ? std::string("1x (normal)") : std::string(b);
-  }
-
-  void stepSpeed(int by) {
-    if (sheet_ < 0) return;
-    static const double kSteps[] = {0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0, 4.0};
-    Cue& c = cues_[static_cast<std::size_t>(sheet_)];
-    int i = 3;
-    for (int k = 0; k < 9; ++k) if (std::fabs(kSteps[k] - c.playbackSpeed) < 1e-6) i = k;
-    c.playbackSpeed = kSteps[std::clamp(i + by, 0, 8)];
-    if (sheet_ == active_) engine_->refreshActiveCueRuntime(&forEngine(c));
   }
 
   // -- Rendered shells (pocket-skins/devices.py, TALL family) --
@@ -12371,13 +12327,6 @@ class Pocket {
     if (sheet_ < 0) return;
     Cue& c = cues_[static_cast<std::size_t>(sheet_)];
     c.cueTransitionStyle = deckboy::core::utils::transitionStyleToken(stepStyle(cueStyle(c), by));
-  }
-
-  void bumpTransition(double by) {
-    if (sheet_ < 0) return;
-    Cue& c = cues_[static_cast<std::size_t>(sheet_)];
-    const double now = c.cueTransitionSeconds < 0 ? 0.5 : c.cueTransitionSeconds;
-    c.cueTransitionSeconds = std::clamp(now + by, 0.0, 10.0);
   }
 
   void duplicateSheetCue() {

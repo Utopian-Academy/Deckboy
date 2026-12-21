@@ -48,8 +48,6 @@ namespace {
   SDL_Color kInMarker() { return {80, 220, 80, 255}; }
   // Out point marker (red)
   SDL_Color kOutMarker() { return {220, 80, 80, 255}; }
-  // Pause point (orange)
-  SDL_Color kPauseMarker() { return {220, 120, 30, 200}; }
 }
 
 void WaveformRenderer::render(SDL_Renderer* renderer, const SDL_Rect& bounds,

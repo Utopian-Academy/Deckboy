@@ -1314,8 +1314,6 @@ bool VideoPipeline::nextFrame(DecodedFrame& out) {
 
 bool VideoPipeline::zeroCopyActive() const { return impl_->zeroCopy; }
 
-bool VideoPipeline::hardwareDecodeActive() const { return impl_->hwDecode; }
-
 const char* VideoPipeline::hardwareDecodeName() const {
   return impl_->hwDecode ? hwDeviceName() : "software";
 }
@@ -1661,29 +1659,6 @@ struct AudioPipeline::Impl {
     // swr / filter graph are initialized lazily from the first decoded frame,
     // whose sample format/rate/layout are authoritative.
     return true;
-  }
-
-  // Mirror the CLI's atempo chain construction: atempo only accepts
-  // [0.5, 2.0], so factor extreme speeds into a chain.
-  static std::string buildAtempoChain(double speed) {
-    std::string chain;
-    auto append = [&chain](const std::string& part) {
-      if (!chain.empty()) chain += ",";
-      chain += part;
-    };
-    double remaining = speed;
-    while (remaining < 0.5 - 0.001) {
-      append("atempo=0.5");
-      remaining /= 0.5;
-    }
-    while (remaining > 2.0 + 0.001) {
-      append("atempo=2.0");
-      remaining /= 2.0;
-    }
-    char buf[48];
-    std::snprintf(buf, sizeof(buf), "atempo=%.4f", remaining);
-    append(buf);
-    return chain;
   }
 
   bool initFilterGraph(const AVFrame* first) {

@@ -5432,10 +5432,6 @@ void MediaEngine::stopNdiCapture() {
   ndiCapturing_ = false;
 }
 
-std::string MediaEngine::ndiCaptureError() const {
-  return ndiInput_ ? ndiInput_->lastError() : std::string();
-}
-
 bool MediaEngine::startSpoutCapture(const Cue& cue) {
   stopSpoutCapture();
 #if defined(DECKBOY_HAS_SPOUT)
@@ -5509,18 +5505,6 @@ void MediaEngine::stopSpoutCapture() {
     spoutInput_.reset();
   }
   spoutCapturing_ = false;
-}
-
-std::string MediaEngine::spoutCaptureError() const {
-  return spoutInput_ ? spoutInput_->lastError() : std::string();
-}
-
-int MediaEngine::deckLinkSignalWidth() const {
-  return deckLinkInput_ ? deckLinkInput_->detectedWidth() : 0;
-}
-
-int MediaEngine::deckLinkSignalHeight() const {
-  return deckLinkInput_ ? deckLinkInput_->detectedHeight() : 0;
 }
 
 void MediaEngine::pushBrowserFrame(const uint8_t* rgba, int w, int h) {
@@ -9292,10 +9276,6 @@ void MediaEngine::setOutputPaused(bool paused) {
   if (externalSink_.pause) externalSink_.pause(paused);
 }
 
-bool MediaEngine::usingExternalAudioSink() const {
-  return static_cast<bool>(externalSink_.write);
-}
-
 void MediaEngine::putWideAudioToStream(const std::vector<std::int16_t>& wide,
                                        int channels) {
   if (wide.empty() || channels <= 0) return;
@@ -10520,24 +10500,6 @@ void MediaEngine::fillPixelRect(DecodedFrame& frame, int x, int y, int w, int h,
   }
   for (int py = y0 + 1; py < y1; ++py) {
     std::memcpy(first + static_cast<std::size_t>(py - y0) * stride, first, bytes);
-  }
-}
-
-// Draw a filled heart shape using the implicit heart curve equation:
-//   (x² + y² - 1)³ - x²y³ ≤ 0
-// The radius parameter scales the heart. Used by the pocket-test pattern
-// as a decorative element. The equation produces a mathematically perfect
-// heart shape that fills solidly (no outline-only mode).
-void MediaEngine::drawHeart(DecodedFrame& frame, int centerX, int centerY, int radius, SDL_Color color) {
-  for (int y = -radius * 2; y <= radius * 2; ++y) {
-    for (int x = -radius * 2; x <= radius * 2; ++x) {
-      double fx = static_cast<double>(x) / static_cast<double>(radius);
-      double fy = static_cast<double>(y) / static_cast<double>(radius);
-      double equation = std::pow(fx * fx + fy * fy - 1.0, 3.0) - fx * fx * std::pow(fy, 3.0);
-      if (equation <= 0.0) {
-        writePixel(frame, centerX + x, centerY + y, color);
-      }
-    }
   }
 }
 
