@@ -14,6 +14,7 @@ port: no NDI runtime is needed. Two faults it guards:
 """
 import argparse
 import re
+import shutil
 import sys
 import tempfile
 import time
@@ -44,7 +45,10 @@ def main():
     ap.add_argument("--exe", default=str(ROOT / "build/windows/Release/Deckboy.exe"))
     args = ap.parse_args()
     work = Path(tempfile.mkdtemp(prefix="deckboy-ndi-event-"))
-    with Runtime(args.exe, work, SHOW) as db:
+    # A copy: the desk saves into the show it runs, and the starter pack in
+    # the checkout is what the later checks copy from.
+    shutil.copytree(SHOW.parent, work / "show")
+    with Runtime(args.exe, work / "run", work / "show" / SHOW.name) as db:
         time.sleep(1.5)
         db.send("DECK 1")
         db.send("ATEM OFF")
