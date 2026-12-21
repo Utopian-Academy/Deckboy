@@ -2414,7 +2414,7 @@ float3 ndShadeRay(float3 ro, float3 rd, int maxSteps, NdFrame F) {
     int wh;
     NdRibbon r2;
     float grad[6];
-    [loop] for (int j = 0; j < 6; ++j) {
+    [unroll] for (int j = 0; j < 6; ++j) {   // unrolled: Direct3D 11 cannot write o[j >> 1] in a loop
       float3 o = float3(0.0, 0.0, 0.0);
       o[j >> 1] = (j & 1) != 0 ? -e : e;
       grad[j] = ndScene(p + o, t0, t1, F, g0, g1, wh, r2);
