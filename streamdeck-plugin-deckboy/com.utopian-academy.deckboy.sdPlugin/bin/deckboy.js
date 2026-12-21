@@ -27,6 +27,7 @@ export class DeckboyLink extends EventEmitter {
 		this.retryTimer = null
 		this.statusTimer = null
 		this.status = {}
+		this.pending = null
 		this.stopped = false
 	}
 
@@ -94,8 +95,11 @@ export class DeckboyLink extends EventEmitter {
 		return true
 	}
 
-	// Deckboy answers line by line. STATUS comes back as one line of
-	// space-separated key=value pairs, which is what drives the key titles.
+	// Deckboy answers line by line. STATUS comes back as a header line
+	// (DECKBOY_0.01 focus=2 decks=3 ...), then one DECK n line per playlist,
+	// then OUTPUT lines. The header and the DECK lines drive the key titles;
+	// every other line that is not a reply (OUTPUT ...) is skipped, so the
+	// last line of a STATUS no longer replaces what the first ones said.
 	onData(chunk) {
 		this.buffer += chunk
 		let cut
@@ -103,12 +107,19 @@ export class DeckboyLink extends EventEmitter {
 			const line = this.buffer.slice(0, cut).trim()
 			this.buffer = this.buffer.slice(cut + 1)
 			if (!line) continue
-			if (line.includes('=')) {
-				this.status = parseStatus(line)
-				this.emit('status', this.status)
-			} else {
-				this.emit('reply', line)
+			if (line.startsWith('DECKBOY_')) {
+				this.pending = { ...parseStatus(line), decks: {} }
+				continue
 			}
+			const deck = /^DECK (\d+) /.exec(line)
+			if (deck && line.includes('=')) {
+				if (!this.pending) this.pending = { decks: {} }
+				this.pending.decks[deck[1]] = parseStatus(line)
+				this.status = this.pending
+				this.emit('status', this.status)
+				continue
+			}
+			if (/^(OK|ERR)\b/.test(line) || !line.includes('=')) this.emit('reply', line)
 		}
 	}
 
@@ -125,25 +136,34 @@ export class DeckboyLink extends EventEmitter {
 }
 
 // One line of `key=value key=value` into an object. Values keep their text:
-// a timecode is not a number and turning it into one loses the frames.
+// a timecode is not a number and turning it into one loses the frames. A
+// quoted value (name="Main stage") is one value, spaces and all.
 export function parseStatus(line) {
 	const out = {}
-	for (const token of String(line).split(/\s+/)) {
-		const eq = token.indexOf('=')
-		if (eq <= 0) continue
-		out[token.slice(0, eq)] = token.slice(eq + 1)
+	for (const m of String(line).matchAll(/(?:^|\s)([A-Za-z_][\w]*)=("([^"]*)"|\S*)/g)) {
+		out[m[1]] = m[3] !== undefined ? m[3] : m[2]
 	}
 	return out
 }
 
 // What a transport key should say under it. Deliberately short: a Stream Deck
 // key is 72 pixels and a title that wraps to three lines says less than one
-// that says "LIVE".
+// that says "LIVE". It reads the FOCUSED playlist's status=, which is where
+// the desk says it (DECK n ... status=Playing). It used to look for a
+// state= field the desk never sends, so every key read "ready".
 export function transportTitle(status) {
 	if (!status || Object.keys(status).length === 0) return 'offline'
-	const state = status.state || status.deck1_state || ''
-	if (state === 'playing') return 'LIVE'
-	if (state === 'paused') return 'HELD'
-	if (state === 'stopped') return 'STOP'
-	return state || 'ready'
+	const decks = status.decks || {}
+	const deck = decks[status.focus] || decks['1'] || {}
+	const state = String(deck.status || '')
+	switch (state.toLowerCase()) {
+		case 'playing':
+			return 'LIVE'
+		case 'paused':
+			return 'HELD'
+		case 'stopped':
+			return 'STOP'
+		default:
+			return state || 'ready'
+	}
 }

@@ -25,10 +25,19 @@ test('rubbish in a STATUS line is skipped, not guessed at', () => {
 	assert.equal(Object.keys(s).length, 1)
 })
 
-test('a key says what the deck is doing', () => {
-	assert.equal(transportTitle({ state: 'playing' }), 'LIVE')
-	assert.equal(transportTitle({ state: 'paused' }), 'HELD')
-	assert.equal(transportTitle({ state: 'stopped' }), 'STOP')
+test('a quoted value is one value, spaces and all', () => {
+	const s = parseStatus('DECK 1 name="Main stage" status=Playing selected=3')
+	assert.equal(s.name, 'Main stage')
+	assert.equal(s.status, 'Playing')
+	assert.equal(s.selected, '3')
+})
+
+test('a key says what the focused playlist is doing', () => {
+	const on = (status, focus = '1') => ({ focus, decks: { 1: { status }, 2: { status: 'Stopped' } } })
+	assert.equal(transportTitle(on('Playing')), 'LIVE')
+	assert.equal(transportTitle(on('Paused')), 'HELD')
+	assert.equal(transportTitle(on('Stopped')), 'STOP')
+	assert.equal(transportTitle(on('Playing', '2')), 'STOP')
 	// Nothing known is not the same as stopped, and must not read as it.
 	assert.equal(transportTitle({}), 'offline')
 })
@@ -51,7 +60,11 @@ test('it connects, sends, and reads a status line back', async () => {
 				if (!trimmed) continue
 				received.push(trimmed)
 				if (trimmed === 'STATUS') {
-					socket.write('state=playing deck=1\n')
+					// What the desk really sends: a header, a line per playlist, the
+					// outputs. The OUTPUT line comes last and must not win.
+					socket.write('DECKBOY_0.01 focus=1 decks=1 desk="Main"\n' +
+						'DECK 1 name="Deck 1" status=Playing selected=1 active=1\n' +
+						'OUTPUT 1 name="Output 1" enabled=1 status=ok\n')
 				}
 			}
 		})
@@ -66,7 +79,8 @@ test('it connects, sends, and reads a status line back', async () => {
 
 	assert.equal(link.send('TAKE 3'), true)
 	const fields = await status
-	assert.equal(fields.state, 'playing')
+	assert.equal(fields.decks['1'].status, 'Playing')
+	assert.equal(transportTitle(link.status), 'LIVE')
 	assert.ok(received.includes('STATUS'), 'polls for status on connect')
 	assert.ok(received.includes('TAKE 3'), 'sends the command it was given')
 
