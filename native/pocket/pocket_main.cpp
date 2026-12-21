@@ -690,12 +690,27 @@ bool cueHasTimeline(const Cue& c) {
   return (c.kind == CueKind::Video || c.kind == CueKind::Audio) && c.duration > 0.0;
 }
 
-// What a cue does at its end, as the three choices Pocket offers.
-enum class EndMode { Hold, Loop, Next };
+// What a cue does at its end: the three choices Pocket offers, and Stop,
+// which a desk show can hold. READ AS THE DESK AND THE ENGINE READ IT
+// (resolvedCueEndAction): an explicit end action wins over the loop switch,
+// and Inherit falls back to loop, then hold, then next. Pocket's own reading
+// used to call a desk cue with no end action set HOLD (the desk plays the
+// next cue, the engine ends it, Pocket then sat there), a cue with
+// the loop switch on and an end action of STOP or NEXT LOOP, and STOP HOLD.
+enum class EndMode { Hold, Loop, Next, Stop };
 EndMode endModeOf(const Cue& c) {
-  if (c.loop || c.endAction == CueEndAction::Loop) return EndMode::Loop;
-  if (c.endAction == CueEndAction::AutoNext) return EndMode::Next;
-  return EndMode::Hold;
+  switch (resolvedCueEndAction(c)) {
+    case CueEndAction::Loop: return EndMode::Loop;
+    case CueEndAction::AutoNext: return EndMode::Next;
+    case CueEndAction::Stop: return EndMode::Stop;
+    default: return EndMode::Hold;
+  }
+}
+const char* endModeWord(EndMode m) {
+  return m == EndMode::Loop ? "LOOP" : m == EndMode::Next ? "NEXT" : m == EndMode::Stop ? "STOP" : "HOLD";
+}
+const char* endModeToken(EndMode m) {   // STATUS's end=
+  return m == EndMode::Loop ? "loop" : m == EndMode::Next ? "next" : m == EndMode::Stop ? "stop" : "hold";
 }
 void setEndMode(Cue& c, EndMode m) {
   c.loop = (m == EndMode::Loop);
@@ -5421,7 +5436,7 @@ class Pocket {
       text_.draw(pixelSmall_, qp ? "NEXT " + std::to_string(qp) : std::string(kindTag(c)), soft,
                  {row.x + row.w - 22.5f * u, row.y, 13 * u, row.h}, true);
       const EndMode m = endModeOf(c);
-      std::string right = m == EndMode::Loop ? "LOOP" : m == EndMode::Next ? "NEXT" : "HOLD";
+      std::string right = endModeWord(m);
       const bool swiped = swiping_ && i == swipeRow_;
       if (cueHasTimeline(c) && m != EndMode::Loop) {
         const int secs = static_cast<int>(std::lround(cueOut(c) - cueIn(c)));
@@ -6851,7 +6866,7 @@ class Pocket {
     for (std::size_t i = 0; i < cues_.size(); ++i) {   // one line per cue: what the list shows
       const EndMode m = endModeOf(cues_[i]);
       o << "CUE " << i + 1 << " kind=" << kindTag(cues_[i])
-        << " end=" << (m == EndMode::Loop ? "loop" : m == EndMode::Next ? "next" : "hold") << " name=\"" << cues_[i].name << "\"\n";
+        << " end=" << endModeToken(m) << " name=\"" << cues_[i].name << "\"\n";
     }
     return o.str();
   }
