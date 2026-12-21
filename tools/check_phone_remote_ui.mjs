@@ -107,6 +107,19 @@ try {
   await page.waitForFunction(() => document.querySelector('#go').disabled);
   await context.setOffline(false);
   await page.waitForFunction(() => !document.querySelector('#go').disabled);
+  // A PHONE BACK ON THE WI-FI. A drop that leaves the poll waiting (no answer
+  // and no error, as when the phone leaves the Wi-Fi mid-request) used to keep
+  // the page on NO LINK for up to six seconds after the phone was back. Back
+  // online, it reconnects at once.
+  const held = [];
+  await page.route('**/remote/state', route => { held.push(route); });
+  await page.waitForFunction(() => document.querySelector('#go').disabled, null, {timeout: 10000});
+  await page.unroute('**/remote/state');
+  const backAt = Date.now();
+  await page.evaluate(() => dispatchEvent(new Event('online')));
+  await page.waitForFunction(() => !document.querySelector('#go').disabled, null, {timeout: 2000});
+  console.log(`phone-remote-ui: link back ${Date.now() - backAt} ms after the network`);
+  for (const route of held) await route.abort().catch(() => {});
   await page.locator('#lock').click();
   assert.equal(await page.locator('#controls').isVisible(), false);
   await unlock();
