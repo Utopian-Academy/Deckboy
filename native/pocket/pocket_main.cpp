@@ -6252,7 +6252,13 @@ class Pocket {
         if (!deckboy::params::readNumericParam(c, pr.id, v)) continue;
         if (key == "LIST") { out += " | " + k + "=" + std::to_string(v); continue; }
         if (k != key) continue;
-        deckboy::params::writeNumericParam(c, pr.id, std::atof(value.c_str()));
+        // A whole, finite number or nothing: atof read "fast" as 0 and "nan"
+        // as NaN, and wrote either into the cue as if it had been asked for.
+        char* end = nullptr;
+        const double wanted = std::strtod(value.c_str(), &end);
+        if (value.empty() || end != value.c_str() + value.size() || !std::isfinite(wanted))
+          return err("a number for " + k);
+        deckboy::params::writeNumericParam(c, pr.id, wanted);
         settingChanged(i);
         return ok();
       }
@@ -6380,7 +6386,7 @@ class Pocket {
     if (verb == "CROSSFADE" || verb == "GLIDE") {
       char* end = nullptr;
       const double v = std::strtod(rest.c_str(), &end);
-      if (end == rest.c_str() || v < 0 || v > 10) return err("seconds, 0-10 (0 is a cut)");
+      if (end == rest.c_str() || !std::isfinite(v) || v < 0 || v > 10) return err("seconds, 0-10 (0 is a cut)");
       glideSeconds_ = v;
       return ok();
     }
@@ -6819,7 +6825,7 @@ class Pocket {
     if (verb == "VOLUME" || verb == "MASTERVOL") {
       char* end = nullptr;
       const double v = std::strtod(rest.c_str(), &end);
-      if (end == rest.c_str() || v < 0 || v > 100) return err("a percent, 0-100");   // never clamped silently
+      if (end == rest.c_str() || !std::isfinite(v) || v < 0 || v > 100) return err("a percent, 0-100");   // never clamped silently
       volume_ = static_cast<int>(std::lround(v));
       setMuted(muted_);   // the new level, still silent while muted
       return ok();
@@ -6933,7 +6939,11 @@ class Pocket {
         out.transSeconds = slash == std::string::npos ? 0.0 : std::atof(v.c_str() + slash + 1);
       }
     }
-    return out.at != 0;
+    // As Mini does: a line whose numbers are not numbers is dropped whole. An
+    // "inf" fade loaded the cue with a fade that never ends (a black phone),
+    // and an "inf" speed sent the playhead to the cue's end.
+    return out.at != 0 && std::isfinite(out.pos) && std::isfinite(out.speed) &&
+           std::isfinite(out.transSeconds);
   }
 
   static void setNonBlocking(SocketHandle sock) {
