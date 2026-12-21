@@ -74,6 +74,7 @@ CASES = [
     ("neondrift:detail=2,speed=1,look=0.3", 20),
     ("neondrift:360,detail=2,wind=1,size=1,density=1", 5),
     ("neondrift:detail=2,ribbons=0,colour=0.5,lens=1,bank=1", 4),
+    ("neondrift:360,detail=2,speed=1", 900),   # far down the path: the float clock still agrees
 ]
 MEAN_MAX = 1.0      # the CPU reads its rim and glow from tables
 FAR_MAX = 0.01      # % of pixels more than 8 levels apart (panel edges)

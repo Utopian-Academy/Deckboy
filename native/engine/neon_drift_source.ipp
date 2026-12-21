@@ -51,7 +51,10 @@ deckboy::neondrift::State neonDriftStateAt(const std::string& cueId, double anim
   NeonDriftClock& clock = clocks[cueId];
   clock.used = std::chrono::steady_clock::now();
   auto& list = clock.stretches;
-  if (list.empty()) list.push_back({animTime, 0.0, 0.0, speed, spin});
+  // The clock starts at the cue's time 0, not at the first picture asked for,
+  // so a picture of second 4 is the same place whoever asks first: the desk,
+  // an output, a file render or a second Deckboy drawing the same moment.
+  if (list.empty()) list.push_back({std::min(0.0, animTime), 0.0, 0.0, speed, spin});
   // The stretch this moment is in: the last that starts at or before it (or
   // the first, run backwards, for a moment before the clock began).
   std::size_t k = list.size() - 1;
