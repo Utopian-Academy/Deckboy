@@ -1474,6 +1474,82 @@ A step can also start a named **section**.
 `TRACKER MUTE|SOLO <playlist> [on|off]`, `TRACKER JUMP <step> <row>|NONE`,
 `TRACKER SECTION <step> <name>|NONE` and `TRACKER VIEW PATTERN|CLASSIC`.
 
+### Music mode: a tracker that plays clips and sounds
+
+The tracker has two modes. **SHOW | MUSIC**, beside the TILES and TRACKER tabs,
+switches between them. **SHOW** is the master tracker described above, and it
+is not changed by the other mode. **MUSIC** is a music tracker in the style of
+PoopTracker and FastTracker 2: each note in a pattern plays an **instrument**,
+and an instrument is a stretch of a video or a sound file. A video instrument
+plays its picture and its sound; a sound instrument (WAV, MP3, FLAC and the
+like) plays only sound, and its tile shows its name and level. One song can mix
+both.
+
+**The screen.** On the left is the **order**: the patterns in the order the
+song plays them. In the middle is the **pattern**: rows down, channels across
+(1 to 10), each cell a note, an instrument, a volume and an effect, written as
+`C-4 01 40 S40`. On the right are the **instruments** and, under them, the
+**output**: the song's picture as it will look, one tile per channel. Up to
+three channels stand in one column; four to ten use two.
+
+**Instruments.** Drop videos or sounds on the instruments list, or press
+**NEW** and pick them. **LOAD** swaps an instrument's file and keeps how it
+sounds; **DUP** makes a second instrument from the same file, for another
+stretch of it. Each instrument has a **start** and an **end** (at most 8 seconds),
+a **hit** (the moment that lands on the beat: the picture before it plays
+before the row, so the hit is on time), **tune** (its note and fine tune;
+playing it an octave up plays it twice as fast), **vol**, **rev** (reverb),
+**loop** (none, forward, or pingpong), an **ADSR** envelope, and an **A/V**
+offset for clips whose sound is early or late. **AUTO HIT** finds the first
+strong attack, **TUNE** finds the sound's pitch, and **FIT** sets a loop that
+lasts a whole number of rows. A **.poop** file
+from PoopTracker opens with **OPEN .POOP** or by dropping it. Its videos are
+copied into a folder beside the show.
+
+**Keys** (while the music tracker is open and no text box has the keyboard):
+
+| Key | Does |
+|---|---|
+| **Z S X D C V G B H N J M** and **Q 2 W 3 E R 5 T 6 Y 7 U** | Play notes, two octaves, as on a piano; with EDIT on they also write them |
+| **1** or **Caps Lock** | Key-off (`===`) |
+| **0-9**, **A-F** | Instrument, volume and effect values, in hex |
+| **Space** | EDIT on or off; while playing, stop |
+| **Enter** / **Ctrl+Enter** | Play the song / loop the pattern you are editing |
+| **F1-F8** | Octave |
+| **F9-F12** | Jump to a quarter of the pattern |
+| **`** | The step: how many rows the cursor moves after a note (Shift+` steps back) |
+| **Tab** | The next channel |
+| **Shift+Left / Right** | The order position before or after |
+| **Shift+M**, **Shift+U** | Mute the channel; unmute every channel |
+| **Alt+arrows**, **Ctrl+C / X / V** | Select a block, then copy, cut, paste |
+| **Del** or **Backspace** | Clear the field under the cursor (with Shift, the whole cell) |
+| **Ins**, **Shift+Backspace** | Push the rows below down; pull them up |
+
+**Effects.** `0xy` arpeggio, `1xx` and `2xx` slide up and down, `3xx` slide
+to the note, `4xy` vibrato, `5xy` and `6xy` those with a volume slide, `8xx`
+pan, `9xx` start further into the clip, `Axy` volume slide, `Bxx` jump to an
+order position, `Cxx` volume, `Dxx` next pattern at row xx, `E9x` retrigger,
+`ECx` cut, `EDx` delay, `Fxx` speed (below 20) or BPM. Three effects act on
+the picture only: `Sxx` **punch** (a zoom that lands on the hit), `Ixx`
+**invert**, and `Gxy` **grow** (the tile takes the space of y more channels).
+
+**On air.** Any playlist can carry the song: in its source list choose
+**Tracker (the music tracker's song)**. It plays picture and sound together
+through that playlist's outputs, fades and gain, like any other source. While
+a playlist carries it, the desk's own preview sound goes quiet so the song is
+never heard twice. The picture is 9:16 in the middle of the output, as
+PoopTracker's video is; **9:16 / FILL** under the instruments makes it fill
+the output instead. **RENDER** writes the song to an MP4 file.
+
+Over the wire: `TRACKER MODE SHOW|MUSIC`, and `MUSIC PLAY [PATTERN]`, `STOP`,
+`BPM <n>`, `SPEED <n>`, `CHANNELS <1-10>`, `TITLE <text>`,
+`INST ADD <file>`, `INST <n> SET <key=value ...>`, `INST <n> DEL`,
+`CELL <pattern> <row> <channel> <note> <inst> <vol> <effect>`,
+`PATTERN ADD [rows]`, `PATTERN <n> ROWS <rows>`, `ORDER <hex ...>`,
+`MUTE|SOLO <channel>`, `IMPORT <file.poop>`, `RENDER <out.mp4> [seconds] [WxH]`,
+`SHAPE 916|FILL`, `SONG` (the whole song as text) and `MUSIC` alone for its
+state.
+
 **The multiview on a screen.** **MULTI** on the programme monitor shows every
 window you have arranged: the programme, each playlist, labels and level
 meters. A window can also show the picture scopes (see below). An output whose **Shows** is **MULTIVIEW** puts that same arrangement
