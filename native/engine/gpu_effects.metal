@@ -1199,6 +1199,7 @@ kernel void illusionMain(LARGS) {
   put(dst, id, float4(floor(clamp(col, 0.0f, 255.0f) + 0.5f), 255.0f));
 }
 
+
 // ---- SWIRL'S ECHO (media_engine.cpp buildSwirlEchoAt and echoPixel, step for step)
 // tab: 0 how far the newest copy has fallen (copies), 1 the turn a copy, 2
 // zoom, 3-4 the eye, 5 the warp's size, 6 the spin, 7-8 the warp's phases, 9
@@ -1206,9 +1207,9 @@ kernel void illusionMain(LARGS) {
 // way), from 18 the palette's bands (0-255). i0 the newest copy's number, i2
 // the bands. Drawn per pixel at the output's size, edges a pixel soft. Each
 // copy's cut is worked out at the CPU's two table angles and blended, as the
-// CPU reads its table.
+// CPU reads its table; copy -1 is the ring being laid this moment.
 static void echoStamp(float tau, float a, thread float& lo, thread float& hi, thread float& body, thread float& open) {
-  const float mid = 0.50078f + 0.18f * sin(tau * 0.71f + 0.4f) + 0.08f * sin(tau * 1.9f);
+  const float mid = 0.70078f + 0.18f * sin(tau * 0.71f + 0.4f) + 0.08f * sin(tau * 1.9f);
   const float thick = 0.16f + 0.08f * sin(tau * 0.53f + 2.0f);
   const float gate = -0.66f + 0.18f * sin(tau * 0.37f + 1.3f);
   const float g = 0.55f * cos(5.0f * a + tau * 0.90f) + 0.35f * cos(3.0f * a - tau * 1.30f + 1.1f) +
@@ -1219,7 +1220,7 @@ static void echoStamp(float tau, float a, thread float& lo, thread float& hi, th
   const float tooth1 = fabs(x1 - floor(x1) - 0.5f) * 2.0f - 0.5f;
   const float tooth2 = fabs(x2 - floor(x2) - 0.5f) * 2.0f - 0.5f;
   lo = mid + 0.007f * tooth1 + 0.030f * sin(a * 9.0f + tau * 0.5f);
-  hi = mid + thick * (0.35f + 0.65f * clamp((g - gate) * 2.5f, 0.0f, 1.0f)) + 0.030f * tooth2 + 0.040f * sin(a * 7.0f - tau * 0.4f);
+  hi = mid + thick * (0.35f + 0.65f * clamp((g - gate) * 2.5f, 0.0f, 1.0f)) + 0.012f * tooth2 + 0.040f * sin(a * 7.0f - tau * 0.4f);
   body = sqrt(clamp((beat + 0.80f) / 1.80f, 0.0f, 1.0f));
 }
 static float3 echoColour(constant Params& p, float tau) {
@@ -1239,10 +1240,10 @@ static float3 echoColour(constant Params& p, float tau) {
   if (delta > 0.0f) h = hiC == r ? (g - b) / delta : (hiC == g ? (b - r) / delta + 2.0f : (r - g) / delta + 4.0f);
   float s = hiC > 0.0f ? delta / hiC : 0.0f;
   if (s > 0.05f) {
-    s = max(s, 0.74f) * (0.80f + 0.20f * sin(tau * 1.7f + 0.5f));
+    s = max(s, 0.90f) * (0.93f + 0.07f * sin(tau * 1.7f + 0.5f));
     h += tabAt(p, 9) + 1.2f * seam;
   }
-  const float v = 0.52f + 0.48f * max(hiC, 0.5f + 0.5f * sin(tau * 0.9f));
+  const float v = 0.74f + 0.26f * max(hiC, 0.5f + 0.5f * sin(tau * 0.9f));
   h = fmod(fmod(h, 6.0f) + 6.0f, 6.0f);
   const float fh = h - floor(h), pp = v * (1.0f - s), q = v * (1.0f - s * fh), u = v * (1.0f - s * (1.0f - fh));
   const int sector = int(h) % 6;
@@ -1252,6 +1253,58 @@ static float3 echoColour(constant Params& p, float tau) {
   if (sector == 3) return float3(pp, q, v);
   if (sector == 4) return float3(u, pp, v);
   return float3(v, pp, q);
+}
+// Copy k's cut where the pixel's ray meets it (k -1: the ring being laid
+// now), and how deep inside it the pixel is: from its inside edge, its outside
+// edge and its gaps. Returns the copy's log radius at the pixel.
+static float echoSample(constant Params& p, int k, float U0, float A0, float frac, float turn, thread float3& d, thread float& body, thread float& tau) {
+  const float age = k < 0 ? 0.0f : frac + float(k);
+  const float uu = U0 + age * 0.030f;
+  float at = (A0 + age * turn) * (512.0f / 6.2831853f);
+  at -= floor(at / 512.0f) * 512.0f;
+  tau = k < 0 ? (float(p.i0) + frac) / 33.0f : float(p.i0 - k) / 33.0f;
+  const int a0 = int(at) % 512, a1 = (a0 + 1) % 512;
+  const float fa = at - floor(at);
+  float lo0, hi0, b0, o0, lo1, hi1, b1, o1;
+  echoStamp(tau, float(a0) * (6.2831853f / 512.0f), lo0, hi0, b0, o0);
+  echoStamp(tau, float(a1) * (6.2831853f / 512.0f), lo1, hi1, b1, o1);
+  const float lo = lo0 + (lo1 - lo0) * fa, hi = hi0 + (hi1 - hi0) * fa;
+  body = b0 + (b1 - b0) * fa;
+  d = float3(uu - lo, hi - uu, o0 + (o1 - o0) * fa);
+  return uu;
+}
+static float echoFade(float age) {
+  return clamp((96.0f - age) / 36.0f, 0.0f, 1.0f) * (0.62f + 0.38f * exp(-age / 30.0f));
+}
+// The trail between two copies next to each other (echoSweep in media_engine.cpp).
+static void echoSweep(float3 a, float3 b, thread float& peak, thread float& at) {
+  peak = min(a.x, min(a.y, a.z));
+  at = 0.0f;
+  const float end = min(b.x, min(b.y, b.z));
+  if (end > peak) {
+    peak = end;
+    at = 1.0f;
+  }
+  for (int i = 0; i < 3; ++i)
+    for (int j = i + 1; j < 3; ++j) {
+      const float slope = (b[i] - a[i]) - (b[j] - a[j]);
+      if (fabs(slope) < 1e-9f) continue;
+      const float s = (a[j] - a[i]) / slope;
+      if (s > 0.0f && s < 1.0f) {
+        const float3 m = a + (b - a) * s;
+        const float d = min(m.x, min(m.y, m.z));
+        if (d > peak) {
+          peak = d;
+          at = s;
+        }
+      }
+    }
+  if (peak > 0.0f) {
+    float front = 0.0f;
+    for (int i = 0; i < 3; ++i)
+      if (a[i] <= 0.0f && b[i] > a[i]) front = max(front, -a[i] / (b[i] - a[i]));
+    at = front;
+  }
 }
 kernel void swirlEchoMain(LARGS) {
   if (id.x >= p.width || id.y >= p.height) return;
@@ -1287,35 +1340,74 @@ kernel void swirlEchoMain(LARGS) {
     const float A0 = atan2(zy, zx) + tabAt(p, 6);
     const float pix = max(1e-6f, (1.0f / rz + steep) * 2.0f / (H * zoom));
     const float rimShow = clamp((0.030f / pix - 2.0f) / 3.0f, 0.0f, 1.0f);
-    float cover = 0.0f;
-    for (int k = max(0, int(ceil((0.20f - U0 - pix) / 0.030f - frac)) - 1); k < 96; ++k) {
-      const float age = frac + float(k);
-      const float uu = U0 + age * 0.030f;
-      if (uu > 1.09f + pix) break;
-      float at = (A0 + age * turn) * (512.0f / 6.2831853f);
-      at -= floor(at / 512.0f) * 512.0f;
-      const int a0 = int(at) % 512, a1 = (a0 + 1) % 512;
-      const float fa = at - floor(at);
-      const float tau = float(p.i0 - k) / 33.0f;
-      float lo0, hi0, b0, o0, lo1, hi1, b1, o1;
-      echoStamp(tau, float(a0) * (6.2831853f / 512.0f), lo0, hi0, b0, o0);
-      echoStamp(tau, float(a1) * (6.2831853f / 512.0f), lo1, hi1, b1, o1);
-      const float lo = lo0 + (lo1 - lo0) * fa, hi = hi0 + (hi1 - hi0) * fa;
-      const float body = b0 + (b1 - b0) * fa, open = o0 + (o1 - o0) * fa;
-      const float alpha = clamp(min(uu - lo, hi - uu) / pix + 0.5f, 0.0f, 1.0f) * clamp(open / pix + 0.5f, 0.0f, 1.0f);
-      if (alpha <= 0.0f) continue;
-      const float fade = clamp((96.0f - (float(k) + frac)) / 36.0f, 0.0f, 1.0f);
-      const float glow = clamp((body - 0.80f) / 0.20f, 0.0f, 1.0f);
-      const float gloss = 0.30f * glow * glow * fade;
-      const float shade = (0.40f + 0.60f * body) * fade;
-      const float rim = 0.55f * rimShow * fade * clamp(1.0f - (uu - lo) / (1.2f * pix), 0.0f, 1.0f);
-      const float w = (1.0f - cover) * alpha;
-      float3 c = echoColour(p, tau) * shade;
-      c += (float3(1.0f, 1.0f, 1.0f) - c) * gloss;
-      c += (float3(1.0f, 1.0f, 1.0f) - c) * rim;
-      rgb += w * c;
-      cover += w;
-      if (cover > 0.996f) break;
+    const float first = ceil((0.40f - U0 - pix) / 0.030f - frac);
+    if (first < 96.0f) {
+      int k = max(0, int(first));
+      float3 da, db;
+      float bodyA, bodyB, tauA, tauB;
+      float uuA = echoSample(p, k - 1, U0, A0, frac, turn, da, bodyA, tauA);
+      float cover = 0.0f, miss = 1e9f, lastNear = -1e9f, nearBefore = -1e9f, runBest = 0.0f;
+      bool inRun = false;
+      float3 runCol = float3(0.0f, 0.0f, 0.0f);
+      for (; k < 96; ++k) {
+        if (uuA > 1.27f + pix) break;
+        const float uuB = echoSample(p, k, U0, A0, frac, turn, db, bodyB, tauB);
+        float peak, s;
+        echoSweep(da, db, peak, s);
+        if (peak > -0.5f * pix) {
+          if (!inRun) {
+            inRun = true;
+            runBest = peak;
+            const float fadeA = echoFade(k - 1 < 0 ? 0.0f : frac + float(k - 1)), fadeB = echoFade(frac + float(k));
+            const float body = bodyA + (bodyB - bodyA) * s;
+            const float fade = fadeA + (fadeB - fadeA) * s;
+            const float glow = clamp((body - 0.80f) / 0.20f, 0.0f, 1.0f);
+            const float gloss = 0.24f * glow * glow * fade;
+            const float deepen = 1.0f + 0.8f * (1.0f - body);
+            const float shade = (0.74f + 0.26f * body) * fade;
+            const float shadow = 1.0f - 0.72f * exp(-miss / 0.05f);
+            const float edge = min(fabs(da.x), fabs(db.x));
+            const float rim = 0.30f * rimShow * fade * clamp(1.0f - edge / (0.9f * pix), 0.0f, 1.0f);
+            const float3 colA = echoColour(p, tauA), colB = echoColour(p, tauB);
+            float3 e = pow(colA + (colB - colA) * s, float3(deepen, deepen, deepen)) * shade * shadow;
+            e += (float3(1.0f, 1.0f, 1.0f) - e) * gloss;
+            e += (float3(1.0f, 1.0f, 1.0f) - e) * rim;
+            runCol = e;
+          } else {
+            runBest = max(runBest, peak);
+          }
+          if (runBest >= 0.5f * pix) {
+            rgb += (1.0f - cover) * runCol;
+            cover = 1.0f;
+            break;
+          }
+        } else {
+          if (inRun) {
+            const float w = (1.0f - cover) * clamp(runBest / pix + 0.5f, 0.0f, 1.0f);
+            rgb += w * runCol;
+            cover += w;
+            inRun = false;
+            lastNear = -1e9f;
+            nearBefore = -1e9f;
+            if (cover > 0.996f) break;
+          }
+          const float near0 = min(da.x, da.z), near1 = min(db.x, db.z);
+          float nearest = max(near0, near1);
+          const float slope = (db.x - da.x) - (db.z - da.z);
+          if (fabs(slope) > 1e-9f) {
+            const float x = (da.z - da.x) / slope;
+            if (x > 0.0f && x < 1.0f) nearest = max(nearest, da.x + (db.x - da.x) * x);
+          }
+          if (nearest < lastNear && lastNear >= nearBefore && lastNear < 0.0f) miss = min(miss, -lastNear);
+          nearBefore = lastNear;
+          lastNear = nearest;
+        }
+        da = db;
+        bodyA = bodyB;
+        tauA = tauB;
+        uuA = uuB;
+      }
+      if (inRun && cover < 1.0f) rgb += (1.0f - cover) * clamp(runBest / pix + 0.5f, 0.0f, 1.0f) * runCol;
     }
   }
   put(dst, id, float4(floor(clamp(rgb, float3(0.0f), float3(1.0f)) * 255.0f + 0.5f), 255.0f));

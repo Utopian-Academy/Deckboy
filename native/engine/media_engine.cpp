@@ -14430,10 +14430,11 @@ void buildSwirlPaint(DecodedFrame& frame, double t, const SwirlSettings& setting
 // ECHO (James 12-21, after his spiral clip): a feedback trail into the eye.
 // A ragged ring of colour is laid down many times a second, and every copy
 // already laid shrinks toward the eye and turns a little, as a camera pointed
-// at its own monitor does. The copies stack into thick spiral arms, each
-// copy's lit rim a fine line across the arm, with black wherever no copy
-// fell. It keeps no frames: each cell traces back to the copies that land on
-// it, newest first, so a seek or a second output draws the same picture.
+// at its own monitor does. The copies sweep into smooth spiral sheets, each
+// copy's inside edge a fine lit line across the sheet; a sheet casts a shadow
+// on the ones behind it and the deeper ones darken, so the eye reads as a
+// tunnel. It keeps no frames: each pixel traces back to the copies that land
+// on it, newest first, so a seek or a second output draws the same picture.
 // Flow brings in a second and third eye now and then, which fold the bands
 // round themselves in marbled curls; twist sets how far each copy turns, zoom
 // the size of the ring, speed the fall.
@@ -14449,7 +14450,7 @@ inline constexpr double kEchoRate = 33.0;      // copies laid per unit of the sw
 inline constexpr double kEchoShrink = 0.030;   // log radius each copy falls toward the eye
 // Every copy's cut lies inside these, in its own log radius (the sums of the
 // largest swings in echoStampAt), so a cell skips the copies that cannot reach it.
-inline constexpr double kEchoBandLo = 0.20, kEchoBandHi = 1.09;
+inline constexpr double kEchoBandLo = 0.40, kEchoBandHi = 1.27;
 inline constexpr double kEchoTwoPi = 6.283185307179586;
 
 struct EchoMoment {
@@ -14507,7 +14508,7 @@ inline EchoMoment echoMomentFor(double t, const SwirlSettings& settings, int cw,
 // black shows through), so an edge can be drawn soft. The kernels repeat
 // this line for line, in float.
 inline void echoStampAt(double tau, double a, double& lo, double& hi, double& body, double& open) {
-  const double mid = 0.50078 + 0.18 * std::sin(tau * 0.71 + 0.4) + 0.08 * std::sin(tau * 1.9);   // log 1.65
+  const double mid = 0.70078 + 0.18 * std::sin(tau * 0.71 + 0.4) + 0.08 * std::sin(tau * 1.9);   // log 2.0
   const double thick = 0.16 + 0.08 * std::sin(tau * 0.53 + 2.0);
   const double gate = -0.66 + 0.18 * std::sin(tau * 0.37 + 1.3);
   const double g = 0.55 * std::cos(5 * a + tau * 0.90) + 0.35 * std::cos(3 * a - tau * 1.30 + 1.1) +
@@ -14524,7 +14525,7 @@ inline void echoStampAt(double tau, double a, double& lo, double& hi, double& bo
   // A narrow ring: only the newest copy shows whole, so the outside is a
   // torn rim and not a flat field; the arms are the copies inside it.
   lo = mid + 0.007 * tooth1 + 0.030 * std::sin(a * 9.0 + tau * 0.5);
-  hi = mid + thick * (0.35 + 0.65 * std::clamp((g - gate) * 2.5, 0.0, 1.0)) + 0.030 * tooth2 + 0.040 * std::sin(a * 7.0 - tau * 0.4);
+  hi = mid + thick * (0.35 + 0.65 * std::clamp((g - gate) * 2.5, 0.0, 1.0)) + 0.012 * tooth2 + 0.040 * std::sin(a * 7.0 - tau * 0.4);
   // Each band is lit in its middle, darker toward its edges, with a gloss
   // along its crest, so the arms read as rounded, shining tubes.
   body = std::sqrt(std::clamp((beat + 0.80) / 1.80, 0.0, 1.0));
@@ -14550,10 +14551,10 @@ inline std::array<double, 3> echoCopyColour(const EchoMoment& m, double tau) {
   if (delta > 0.0) h = hiC == r ? (g - b) / delta : hiC == g ? (b - r) / delta + 2 : (r - g) / delta + 4;
   double s = hiC > 0.0 ? delta / hiC : 0.0;
   if (s > 0.05) {
-    s = std::max(s, 0.74) * (0.80 + 0.20 * std::sin(tau * 1.7 + 0.5));   // now and then toward pastel
+    s = std::max(s, 0.90) * (0.93 + 0.07 * std::sin(tau * 1.7 + 0.5));   // strong, as the clip's neon
     h += m.hueDrift + 1.2 * seam;
   }
-  const double v = 0.52 + 0.48 * std::max(hiC, 0.5 + 0.5 * std::sin(tau * 0.9));
+  const double v = 0.74 + 0.26 * std::max(hiC, 0.5 + 0.5 * std::sin(tau * 0.9));
   h = std::fmod(std::fmod(h, 6.0) + 6.0, 6.0);
   const double fh = h - std::floor(h), p = v * (1 - s), q = v * (1 - s * fh), u = v * (1 - s * (1 - fh));
   const int sector = static_cast<int>(h) % 6;
@@ -14573,11 +14574,58 @@ struct EchoCut {
   float fade = 1.0f;
 };
 
-// One pixel at (u, v) (half the height is 1): every copy that lands on it,
-// newest in front, each with soft edges a pixel wide, laid over the ones
-// behind until the pixel is covered. cutAt(k, tableAngle, blend) gives copy
-// k's cut. In float, as the kernels work it out (gpu_effects.hlsl
-// swirlEchoMain repeats this line for line, with the cut worked out in place).
+// How lit a copy still is at an age (in copies): a little less with every
+// copy, so the tunnel deepens, and to black over the last of them.
+inline float echoFadeAt(float age) {
+  return std::clamp((static_cast<float>(kEchoCopies) - age) / 36.0f, 0.0f, 1.0f) * (0.62f + 0.38f * std::exp(-age / 30.0f));
+}
+
+// The trail between two copies next to each other, as a pixel sees it: how
+// far inside the cloth the pixel is (in log radius, from the cut's inside
+// edge, its outside edge and its gaps) runs straight from one copy to the
+// next, so the copies sweep into one smooth sheet with no steps. peak is the
+// deepest the pixel gets on the way and at where along it (0 the newer copy,
+// 1 the older) the sheet first covers it, or its deepest point if it never does.
+inline void echoSweep(const float a[3], const float b[3], float& peak, float& at) {
+  auto deepest = [&](float s) {
+    return std::min({a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s, a[2] + (b[2] - a[2]) * s});
+  };
+  peak = std::min({a[0], a[1], a[2]});
+  at = 0.0f;
+  const float end = std::min({b[0], b[1], b[2]});
+  if (end > peak) {
+    peak = end;
+    at = 1.0f;
+  }
+  for (int i = 0; i < 3; ++i)
+    for (int j = i + 1; j < 3; ++j) {
+      const float slope = (b[i] - a[i]) - (b[j] - a[j]);
+      if (std::fabs(slope) < 1e-9f) continue;
+      const float s = (a[j] - a[i]) / slope;
+      if (s > 0.0f && s < 1.0f) {
+        const float d = deepest(s);
+        if (d > peak) {
+          peak = d;
+          at = s;
+        }
+      }
+    }
+  if (peak > 0.0f) {
+    float front = 0.0f;
+    for (int i = 0; i < 3; ++i)
+      if (a[i] <= 0.0f && b[i] > a[i]) front = std::max(front, -a[i] / (b[i] - a[i]));
+    at = front;
+  }
+}
+
+// One pixel at (u, v) (half the height is 1): the trail of copies that lands
+// on it, newest in front. cutAt(k, tableAngle, blend) gives copy k's cut, and
+// cutAt(-1, ...) the ring being laid this moment, the trail's front edge.
+// Between copies the trail sweeps smoothly (echoSweep), so its edges are soft
+// curves a pixel wide; each copy's inside edge is a fine lit line across it,
+// a sheet that hangs over another casts a shadow onto it, and copies darken
+// as they fall away into the eye. In float, as the kernels work it out
+// (gpu_effects.hlsl swirlEchoMain repeats this line for line).
 template <typename CutAt>
 void echoPixel(const EchoMoment& m, float u, float v, int H, CutAt cutAt, float rgb[3]) {
   const float zoom = static_cast<float>(m.zoom), marble = static_cast<float>(m.marble);
@@ -14611,37 +14659,103 @@ void echoPixel(const EchoMoment& m, float u, float v, int H, CutAt cutAt, float 
   // A pixel's size in log radius (and in angle: the map keeps shapes), the
   // width of every soft edge.
   const float pix = std::max(1e-6f, (1.0f / rz + steep) * 2.0f / (static_cast<float>(H) * zoom));
-  // The rims are drawn while they are a few pixels apart, and fade into the
+  // The lines are drawn while they are a few pixels apart, and fade into the
   // band's own colour as they crowd toward the eye.
   const float shrink = static_cast<float>(kEchoShrink), frac = static_cast<float>(m.frac);
   const float turn = static_cast<float>(m.turn), perTurn = static_cast<float>(kEchoTable / kEchoTwoPi);
   const float rimShow = std::clamp((shrink / pix - 2.0f) / 3.0f, 0.0f, 1.0f);
-  float cover = 0.0f;
-  int k = std::max(0, static_cast<int>(std::ceil((static_cast<float>(kEchoBandLo) - U0 - pix) / shrink - frac)) - 1);
-  for (; k < kEchoCopies; ++k) {
-    const float age = frac + static_cast<float>(k);
+  auto sample = [&](int k, EchoCut& c, float d[3]) {
+    const float age = k < 0 ? 0.0f : frac + static_cast<float>(k);
     const float uu = U0 + age * shrink;
-    if (uu > static_cast<float>(kEchoBandHi) + pix) break;
     float at = (A0 + age * turn) * perTurn;
     at -= std::floor(at / static_cast<float>(kEchoTable)) * static_cast<float>(kEchoTable);
-    const EchoCut c = cutAt(k, at, at - std::floor(at));
-    const float alpha = std::clamp(std::min(uu - c.lo, c.hi - uu) / pix + 0.5f, 0.0f, 1.0f) *
-                        std::clamp(c.open / pix + 0.5f, 0.0f, 1.0f);
-    if (alpha <= 0.0f) continue;
-    const float glow = std::clamp((c.body - 0.80f) / 0.20f, 0.0f, 1.0f);
-    const float gloss = 0.30f * glow * glow * c.fade;
-    const float shade = (0.40f + 0.60f * c.body) * c.fade;
-    const float rim = 0.55f * rimShow * c.fade * std::clamp(1.0f - (uu - c.lo) / (1.2f * pix), 0.0f, 1.0f);
+    c = cutAt(k, at, at - std::floor(at));
+    d[0] = uu - c.lo;
+    d[1] = c.hi - uu;
+    d[2] = c.open;
+    return uu;
+  };
+  // The first stretch of trail that can reach the pixel: before it, every
+  // copy is still too big; near the eye, past the last copy, there is none.
+  const float first = std::ceil((static_cast<float>(kEchoBandLo) - U0 - pix) / shrink - frac);
+  if (first >= static_cast<float>(kEchoCopies)) return;
+  int k = std::max(0, static_cast<int>(first));
+  EchoCut ca, cb;
+  float da[3], db[3];
+  float uuA = sample(k - 1, ca, da);
+  float cover = 0.0f, miss = 1e9f, lastNear = -1e9f, nearBefore = -1e9f;
+  bool inRun = false;
+  float runBest = 0.0f, runCol[3] = {0.0f, 0.0f, 0.0f};
+  auto lay = [&](float alpha) {
     const float w = (1.0f - cover) * alpha;
-    for (int i = 0; i < 3; ++i) {
-      float e = c.col[i] * shade;
-      e += (1.0f - e) * gloss;
-      e += (1.0f - e) * rim;
-      rgb[i] += w * e;
-    }
+    for (int i = 0; i < 3; ++i) rgb[i] += w * runCol[i];
     cover += w;
-    if (cover > 0.996f) break;
+  };
+  for (; k < kEchoCopies; ++k) {
+    if (uuA > static_cast<float>(kEchoBandHi) + pix) break;
+    sample(k, cb, db);
+    float peak = 0.0f, s = 0.0f;
+    echoSweep(da, db, peak, s);
+    if (peak > -0.5f * pix) {
+      if (!inRun) {
+        // The sheet starts here: its colour where it first covers the pixel.
+        inRun = true;
+        runBest = peak;
+        const float body = ca.body + (cb.body - ca.body) * s;
+        const float fade = ca.fade + (cb.fade - ca.fade) * s;
+        const float glow = std::clamp((body - 0.80f) / 0.20f, 0.0f, 1.0f);
+        const float gloss = 0.24f * glow * glow * fade;
+        // Toward a band's dark edges the colour deepens instead of greying.
+        const float deepen = 1.0f + 0.8f * (1.0f - body);
+        const float shade = (0.74f + 0.26f * body) * fade;
+        // A sheet that hangs just in front casts its shadow here.
+        const float shadow = 1.0f - 0.72f * std::exp(-miss / 0.05f);
+        // The copies' inside edges: a lit line where this pixel is within a
+        // pixel of either copy's edge.
+        const float edge = std::min(std::fabs(da[0]), std::fabs(db[0]));
+        const float rim = 0.30f * rimShow * fade * std::clamp(1.0f - edge / (0.9f * pix), 0.0f, 1.0f);
+        for (int i = 0; i < 3; ++i) {
+          const float col = ca.col[i] + (cb.col[i] - ca.col[i]) * s;
+          float e = std::pow(col, deepen) * shade * shadow;
+          e += (1.0f - e) * gloss;
+          e += (1.0f - e) * rim;
+          runCol[i] = e;
+        }
+      } else {
+        runBest = std::max(runBest, peak);
+      }
+      if (runBest >= 0.5f * pix) {
+        lay(1.0f);
+        break;
+      }
+    } else {
+      if (inRun) {
+        lay(std::clamp(runBest / pix + 0.5f, 0.0f, 1.0f));
+        inRun = false;
+        lastNear = nearBefore = -1e9f;
+        if (cover > 0.996f) break;
+      }
+      // How near this stretch of trail comes to covering the pixel, through
+      // its inside edge or a gap (not its outside edge). Where a sheet comes
+      // near and turns away again it hangs in front of whatever lies behind,
+      // and casts its shadow there; the sheet the pixel is about to meet
+      // only comes nearer, so it casts none on itself.
+      const float near0 = std::min(da[0], da[2]), near1 = std::min(db[0], db[2]);
+      float nearest = std::max(near0, near1);
+      const float slope = (db[0] - da[0]) - (db[2] - da[2]);
+      if (std::fabs(slope) > 1e-9f) {
+        const float x = (da[2] - da[0]) / slope;
+        if (x > 0.0f && x < 1.0f) nearest = std::max(nearest, da[0] + (db[0] - da[0]) * x);
+      }
+      if (nearest < lastNear && lastNear >= nearBefore && lastNear < 0.0f) miss = std::min(miss, -lastNear);
+      nearBefore = lastNear;
+      lastNear = nearest;
+    }
+    ca = cb;
+    for (int i = 0; i < 3; ++i) da[i] = db[i];
+    uuA = U0 + (frac + static_cast<float>(k)) * shrink;
   }
+  if (inRun && cover < 1.0f) lay(std::clamp(runBest / pix + 0.5f, 0.0f, 1.0f));
 }
 
 // Echo is drawn per pixel, edges soft: unlike the other modes its picture is
@@ -14696,12 +14810,17 @@ void buildSwirlEchoAt(DecodedFrame& frame, double t, const SwirlSettings& settin
     float col[3];
     float fade;
   };
-  std::vector<Copy> copies(kEchoCopies);
-  deckboy::effects::detail::parallelRows(kEchoCopies, kEchoTable * 400, [&](int k0, int k1) {
-  for (int k = k0; k < k1; ++k) {
+  // copies[0] is the ring being laid this moment, the trail's front edge;
+  // copies[k + 1] is copy k.
+  std::vector<Copy> copies(kEchoCopies + 1);
+  deckboy::effects::detail::parallelRows(kEchoCopies + 1, kEchoTable * 400, [&](int j0, int j1) {
+  for (int j = j0; j < j1; ++j) {
+    const int k = j - 1;
     // In float, as the card works it out, so both cut the same copy.
-    const double tau = static_cast<float>(m.newest - k) / static_cast<float>(kEchoRate);
-    Copy& C = copies[static_cast<std::size_t>(k)];
+    const float tauF = k < 0 ? (static_cast<float>(m.newest) + static_cast<float>(m.frac)) / static_cast<float>(kEchoRate)
+                             : static_cast<float>(m.newest - k) / static_cast<float>(kEchoRate);
+    const double tau = tauF;
+    Copy& C = copies[static_cast<std::size_t>(j)];
     for (int i = 0; i < kEchoTable; ++i) {
       double lo = 0.0, hi = 0.0, body = 0.0, open = 0.0;
       echoStampAt(tau, i * kEchoTwoPi / kEchoTable, lo, hi, body, open);
@@ -14712,8 +14831,7 @@ void buildSwirlEchoAt(DecodedFrame& frame, double t, const SwirlSettings& settin
     }
     const auto col = echoCopyColour(m, tau);
     for (int c = 0; c < 3; ++c) C.col[c] = static_cast<float>(col[static_cast<std::size_t>(c)]);
-    // Older copies darken toward the eye, which ends in black.
-    C.fade = static_cast<float>(std::clamp((kEchoCopies - (k + m.frac)) / 36.0, 0.0, 1.0));
+    C.fade = echoFadeAt(k < 0 ? 0.0f : static_cast<float>(m.frac) + static_cast<float>(k));
   }
   });
   deckboy::effects::detail::parallelRows(H, W * 40, [&](int r0, int r1) {
@@ -14724,7 +14842,7 @@ void buildSwirlEchoAt(DecodedFrame& frame, double t, const SwirlSettings& settin
         const float u = (static_cast<float>(px) + 0.5f) / static_cast<float>(H) * 2.0f - aspect;
         float rgb[3] = {0.0f, 0.0f, 0.0f};
         echoPixel(m, u, v, H, [&](int k, float at, float fa) {
-          const Copy& C = copies[static_cast<std::size_t>(k)];
+          const Copy& C = copies[static_cast<std::size_t>(k + 1)];
           const int i0 = static_cast<int>(at) % kEchoTable, i1 = (i0 + 1) % kEchoTable;
           EchoCut cut;
           cut.lo = C.lo[i0] + (C.lo[i1] - C.lo[i0]) * fa;
