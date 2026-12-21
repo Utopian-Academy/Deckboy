@@ -1514,9 +1514,19 @@ void MediaEngine::update() {
     // Surf's song the same way: while its picture is up, MUSIC ON.
     if (activeCue_->kind == CueKind::Pattern &&
         stripPatternMotionSuffix(normalizePatternTypeId(activeCue_->path)) == "tracker") {
-      deckboy::music::Live::get().deckSeen().flags.store(
+      auto& live = deckboy::music::Live::get();
+      live.deckSeen().flags.store(
           (displayFrame_.has_value() ? 1 : 0) | (audioStream_ != nullptr ? 2 : 0) | (activeCue_->audioEnabled ? 4 : 0),
           std::memory_order_relaxed);
+      // NO SOUND ON THIS DECK (no device, or the cue's sound off): the song
+      // still plays, its picture on the deck's outputs, on the wall clock.
+      if (displayFrame_.has_value() && (audioStream_ == nullptr || !activeCue_->audioEnabled)) {
+        std::lock_guard<std::mutex> lock(live.mutex());
+        const std::uint64_t now = SDL_GetTicks();
+        if (!live.deckListening(now)) live.deckTook(now);
+        else live.deckStillListening(now);
+        live.advanceSilently(now, deckboy::music::Live::Sink::Deck);
+      }
     }
     if (displayFrame_.has_value() && audioStream_ != nullptr &&
         activeCue_->kind == CueKind::Pattern && activeCue_->audioEnabled) {

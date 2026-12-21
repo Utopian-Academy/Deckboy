@@ -258,7 +258,14 @@ def main():
         if rec:
             video, audio, seconds, mean = probe(ffmpeg, rec)
             note("the recording has picture and sound", video and audio, "video=%s audio=%s" % (video, audio))
-            note("the song is heard on the programme (not silent)", mean > -60.0, "mean volume %.1f dB" % mean)
+            # A runner with no sound card gives the playlist no audio device
+            # (deckseen's 2 bit), and then nothing reaches the programme's
+            # sound from any generator: the song still plays, silently.
+            flags = int((st.get("deckseen", "0/0/0").split("/") or ["0"])[0] or 0)
+            if flags & 2:
+                note("the song is heard on the programme (not silent)", mean > -60.0, "mean volume %.1f dB" % mean)
+            else:
+                notes.append("no audio device for the playlist on this machine: the programme's sound was not checked")
             frame = mean_rgb(db.frame(rec, "00:00:03"))
             note("the recording shows a picture", bool(frame) and frame["r"] + frame["g"] + frame["b"] > 30, frame)
             shutil.copy(rec, os.path.join(out, "5-on-air-programme.mp4"))

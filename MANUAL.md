@@ -1500,8 +1500,8 @@ a **hit** (the moment that lands on the beat: the picture before it plays
 before the row, so the hit is on time), **tune** (its note and fine tune;
 playing it an octave up plays it twice as fast), **vol**, **rev** (reverb),
 **loop** (none, forward, or pingpong), an **ADSR** envelope, and an **A/V**
-offset for clips whose sound is early or late. **AUTO HIT** finds the first
-strong attack, **TUNE** finds the sound's pitch, and **FIT** sets a loop that
+offset for clips whose sound is early or late. **AUTO** finds the hit (the first
+strong attack), **TUNE** finds the sound's pitch, and **FIT** sets a loop that
 lasts a whole number of rows. A **.poop** file
 from PoopTracker opens with **OPEN .POOP** or by dropping it. Its videos are
 copied into a folder beside the show.

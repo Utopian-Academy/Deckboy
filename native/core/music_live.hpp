@@ -77,16 +77,17 @@ class Live {
     markHeard(Sink::Desk, queuedSeconds + static_cast<double>(frames) / engine_.rate(), wallMs);
   }
 
-  // No sound device for the desk: the song still moves, on the wall clock, so
+  // No sound to play it on (no device for the desk, or a deck with none or
+  // with the cue's sound off): the song still moves, on the wall clock, so
   // the picture plays and the rows go by. Mutex held.
-  void advanceSilently(std::uint64_t wallMs) {
+  void advanceSilently(std::uint64_t wallMs, Sink sink = Sink::Desk) {
     if (silentWallMs_ == 0 || wallMs < silentWallMs_ || wallMs - silentWallMs_ > 500) silentWallMs_ = wallMs;
     const int frames = static_cast<int>((wallMs - silentWallMs_) * static_cast<std::uint64_t>(engine_.rate()) / 1000u);
     if (frames <= 0) return;
     silentWallMs_ += static_cast<std::uint64_t>(frames) * 1000u / static_cast<std::uint64_t>(engine_.rate());
     scratch_.resize(static_cast<std::size_t>(frames) * 2u);
     engine_.render(scratch_.data(), frames);
-    markHeard(Sink::Desk, 0.0, wallMs);
+    markHeard(sink, 0.0, wallMs);
   }
 
   // A deck has pulled sound within the last moment.

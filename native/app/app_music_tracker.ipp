@@ -1619,14 +1619,19 @@
       // -- the legend
       const SDL_Rect legend {grid.x, bodyBottom, grid.w, legendH};
       Primitives::fillRect(controlRenderer_, SDL_Rect {legend.x, legend.y, legend.w, 1}, rule);
-      std::string where = playing ? (haveHeard ? "PLAYING - POS " + hex2(heard.order) + " PAT " + hex2(heard.pattern) + " ROW " + hex2(heard.row)
+      // Playing, the position takes the whole line; stopped, half of it, and
+      // the other half says what the keys do.
+      std::string where = playing ? (haveHeard ? "POS " + hex2(heard.order) + " PAT " + hex2(heard.pattern) + " ROW " + hex2(heard.row)
                                                : std::string("PLAYING"))
                                   : std::string("STOPPED");
-      where += " - " + std::to_string(voices) + " VOICES";
-      drawTextSafe(controlRenderer_, mono, SDL_Rect {legend.x + uiScaled(8), legend.y + uiScaled(4), legend.w / 2, legendH}, where, pal.fg, false);
-      drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {legend.x + legend.w / 2, legend.y + uiScaled(4), legend.w / 2 - uiScaled(8), legendH},
-                   musicEdit_ ? "EDIT is on: the keys write notes" : "Z S X D C... play notes - Space: EDIT",
-                   musicEdit_ ? pal.deleteBezel : inkDim);
+      where += "  " + std::to_string(voices) + " VOICES";
+      const int whereW = playing ? legend.w - uiScaled(16) : legend.w / 2;
+      drawTextSafe(controlRenderer_, mono, SDL_Rect {legend.x + uiScaled(8), legend.y + uiScaled(4), whereW, legendH}, where, pal.fg, false);
+      if (!playing) {
+        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {legend.x + legend.w / 2, legend.y + uiScaled(4), legend.w / 2 - uiScaled(8), legendH},
+                     musicEdit_ ? "EDIT is on: the keys write notes" : "Z S X D C... play notes - Space: EDIT",
+                     musicEdit_ ? pal.deleteBezel : inkDim);
+      }
     }
 
     // -- INSTRUMENTS --------------------------------------------------------------------
@@ -1698,7 +1703,7 @@
         row("ADSR", b, kMfA, "Attack, decay, sustain level and release");
         const int b4 = (instRect.w - uiScaled(8)) / 4;
         const struct { const char* l; int code; const char* tip; } ab[4] = {
-          {"> HIT", kMbInstPlayHit, "Play it from its hit"}, {"AUTO HIT", kMbInstAutoHit, "Find the hit in its sound"},
+          {"> HIT", kMbInstPlayHit, "Play it from its hit"}, {"AUTO", kMbInstAutoHit, "Find the hit in its sound"},
           {"TUNE", kMbInstAutoTune, "Find its pitch, so the notes sound as written"},
           {"FIT", kMbInstFit, "A loop that lasts a whole number of rows at C-4"}};
         for (int i = 0; i < 4; ++i) {
