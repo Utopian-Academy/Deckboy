@@ -1,5 +1,13 @@
 # CHANGES - Incremental Updates (March-October 2026)
 
+## Unreleased
+
+### Neon Drift
+- New: **Neon Drift**, under SOURCE > MADE BY DECKBOY. A flight in 3D through an endless neon space: dark cubes, slabs and pillars with glowing edges and screens, neon frames and triangles, lanterns of lit window panes in brass, spiral discs, marbled balls, rings, crystals, brass cages with a lit core, striped pills, stars, drums, arrows and lamps, each turning on its own axis, with striped ribbons winding round the path. Nothing ever touches the camera, a ribbon or another thing.
+- **view** is flat (a lens, 60 to 130 degrees across with **lens**) or **360**: the whole sphere round the camera on one frame (equirectangular), for domes, VR headsets and 360 players. **look** turns the camera round the path (0 ahead, 180 behind). Also **speed**, **density**, **size**, **spin**, **ribbons**, **wind** (how much the path winds), **bank**, **glow**, **colour**, **brightness** and **detail**. Each number has a ~ control.
+- Drawn on the graphics card (Direct3D, Metal or Vulkan), like the other generated sources. Where there is no card it is drawn on the CPU, at a lower raster.
+- Remote: `NEONDRIFT` (`STATUS`, `VIEW FLAT|360`, a control and a value, `LFO`). Companion: Neon Drift add, view and set.
+
 ## 2026-12-20 - v0.99.437 (the Time Tunneller on the graphics card, its machines' own controls, see-through glow and styles, Light Sweep)
 
 ### The Sutekh Time Tunneller

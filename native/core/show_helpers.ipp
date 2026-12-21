@@ -536,6 +536,51 @@ std::string serializeColourFill(const Cue::ColourFill& c) {
   return out.str();
 }
 
+// Neon Drift's controls, one field, in NeonDriftSettings' order:
+// "view|speed|density|size|spin|ribbons|wind|look|roll|glow|fov|colour|
+// bright|detail". A missing or unreadable part keeps its default, so a
+// control added later appends a part and old shows still read.
+std::string serializeNeonDrift(const NeonDriftSettings& n) {
+  std::ostringstream out;
+  out << n.view << '|' << n.speed << '|' << n.density << '|' << n.size << '|' << n.spin << '|' << n.ribbons << '|'
+      << n.wind << '|' << n.look << '|' << n.roll << '|' << n.glow << '|' << n.fov << '|' << n.colour << '|'
+      << n.bright << '|' << n.detail;
+  return out.str();
+}
+
+void parseNeonDrift(const std::string& field, NeonDriftSettings& n) {
+  if (field.empty()) return;
+  const NeonDriftSettings fresh;
+  double v[14] = {static_cast<double>(fresh.view), fresh.speed, fresh.density, fresh.size, fresh.spin, fresh.ribbons,
+                  fresh.wind, fresh.look, fresh.roll, fresh.glow, fresh.fov, fresh.colour, fresh.bright,
+                  static_cast<double>(fresh.detail)};
+  std::size_t at = 0;
+  for (int i = 0; i < 14 && at <= field.size(); ++i) {
+    const std::size_t bar = field.find('|', at);
+    const std::string part = field.substr(at, bar == std::string::npos ? std::string::npos : bar - at);
+    char* end = nullptr;
+    const double d = std::strtod(part.c_str(), &end);
+    if (!part.empty() && end && *end == '\0' && std::isfinite(d)) v[i] = d;
+    if (bar == std::string::npos) break;
+    at = bar + 1;
+  }
+  auto unit = [](double x) { return std::clamp(x, 0.0, 1.0); };
+  n.view = std::clamp(static_cast<int>(std::lround(v[0])), 0, kNeonDriftViewCount - 1);
+  n.speed = unit(v[1]);
+  n.density = unit(v[2]);
+  n.size = unit(v[3]);
+  n.spin = unit(v[4]);
+  n.ribbons = unit(v[5]);
+  n.wind = unit(v[6]);
+  n.look = unit(v[7]);
+  n.roll = unit(v[8]);
+  n.glow = unit(v[9]);
+  n.fov = unit(v[10]);
+  n.colour = unit(v[11]);
+  n.bright = unit(v[12]);
+  n.detail = std::clamp(static_cast<int>(std::lround(v[13])), 0, 2);
+}
+
 // A Sutekh Time Tunneller's controls, one field, in SutekhSettings' order:
 // "machine|travel|linger|glide|from|to|bounce|speed|scale|colour|feedback|
 // listens|bright|detail". A missing or unreadable part keeps its default, so

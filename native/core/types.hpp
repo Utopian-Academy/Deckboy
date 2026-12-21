@@ -933,6 +933,30 @@ struct SutekhSettings {
 };
 inline constexpr int kSutekhTweakStride = 80;   // engine/sutekh_tunneller.hpp kTweakStride
 
+// A NEON DRIFT source (engine/neon_drift.hpp): a flight in 3D through an
+// endless neon space of lit cubes, lanterns, spiral discs, rings, stars and
+// striped ribbons. `view` is 0 flat (a lens) or 1 360 (equirectangular). The
+// rest are 0-1 so an oscillator can swing them (Cue::paramLfo).
+inline constexpr int kNeonDriftViewCount = 2;
+inline const char* neonDriftViewName(int view) { return view == 1 ? "360" : "flat"; }
+struct NeonDriftSettings {
+  int view = 0;           // 0 flat, 1 360
+  double speed = 0.35;    // how fast it flies
+  double density = 0.6;   // how full space is
+  double size = 0.6;      // how big the things are
+  double spin = 0.35;     // how fast each thing turns
+  double ribbons = 0.8;   // how many ribbons wind round the path
+  double wind = 0.4;      // how much the path winds
+  double look = 0.0;      // which way the camera looks, round the path (0-1 = 360 degrees)
+  double roll = 0.25;     // how far it banks into the bends
+  double glow = 0.5;      // the neon haze
+  double fov = 0.5;       // flat view: 60 to 130 degrees across
+  double colour = 0.0;    // turns every colour round the wheel
+  double bright = 0.5;
+  int detail = 1;         // 0 coarse, 1 normal, 2 fine (the march's steps; the CPU's raster)
+  bool operator==(const NeonDriftSettings&) const = default;
+};
+
 struct PortalSettings {
   int blobs = 18;        // how many are alive at once, 3-48
   double size = 0.5;     // how big a blob grows, 0-1
@@ -2262,6 +2286,8 @@ struct Cue {
   SwirlSettings swirl;
   // A Sutekh Time Tunneller's controls. Only meaningful on a "sutekh" pattern cue.
   SutekhSettings sutekh;
+  // Neon Drift's controls. Only meaningful on a "neondrift" pattern cue.
+  NeonDriftSettings neonDrift;
   // A Moire source's controls. Only meaningful on a "moire-field" pattern cue.
   MoireSettings moire;
   LumiaSettings lumia;

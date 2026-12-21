@@ -134,6 +134,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "engine/gpu_effects.hpp"
 #include "engine/motion_field.hpp"
 #include "engine/sutekh_tunneller.hpp"
+#include "engine/neon_drift.hpp"
 #include "platform/capture_backend.hpp"
 #include "platform/display_topology.hpp"
 #include "platform/audio_plugin.hpp"

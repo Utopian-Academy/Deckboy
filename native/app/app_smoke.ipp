@@ -1040,6 +1040,67 @@
     }
 
     {
+      // NEON DRIFT: the SOURCE entry, every control from the wire, the show
+      // file, and a picture in both views.
+      App app;
+      app.showSplashOverlay_ = false;
+      app.showStartupDialog_ = false;
+      app.project_.decks = {Deck {}};
+      expect(app.isKnownPatternType("neondrift") && patternTypeIsAnimated("neondrift") &&
+             patternTypeIsGenerator("neondrift") && normalizePatternTypeId("neon_drift") == "neondrift",
+             "neondrift is a known, animated source");
+      app.addGeneratorCue("neondrift");
+      expect(app.project_.decks[0].cues.size() == 1 &&
+             normalizePatternTypeId(app.project_.decks[0].cues[0].path) == "neondrift" &&
+             app.project_.decks[0].cues[0].name == "Neon Drift", "the SOURCE entry adds a Neon Drift");
+      app.project_.decks[0].selectedIndex = 0;
+      const auto run = [&](const std::string& line) {
+        app.handleRemoteCommand(line);
+        return app.remoteCommandError_.empty();
+      };
+      const NeonDriftSettings& n = app.project_.decks[0].cues[0].neonDrift;
+      expect(run("NEONDRIFT VIEW 360") && run("NEONDRIFT SPEED 40") && run("NEONDRIFT DENSITY 70") &&
+             run("NEONDRIFT SIZE 20") && run("NEONDRIFT SPIN 10") && run("NEONDRIFT RIBBONS 30") &&
+             run("NEONDRIFT WIND 90") && run("NEONDRIFT LOOK 180") && run("NEONDRIFT BANK 50") &&
+             run("NEONDRIFT GLOW 60") && run("NEONDRIFT LENS 80") && run("NEONDRIFT COLOUR 25") &&
+             run("NEONDRIFT BRIGHT 45") && run("NEONDRIFT DETAIL fine"),
+             "every NEONDRIFT control is accepted from the wire");
+      expect(n.view == 1 && std::fabs(n.speed - 0.4) < 1e-9 && std::fabs(n.density - 0.7) < 1e-9 &&
+             std::fabs(n.size - 0.2) < 1e-9 && std::fabs(n.spin - 0.1) < 1e-9 && std::fabs(n.ribbons - 0.3) < 1e-9 &&
+             std::fabs(n.wind - 0.9) < 1e-9 && std::fabs(n.look - 0.5) < 1e-9 && std::fabs(n.roll - 0.5) < 1e-9 &&
+             std::fabs(n.glow - 0.6) < 1e-9 && std::fabs(n.fov - 0.8) < 1e-9 && std::fabs(n.colour - 0.25) < 1e-9 &&
+             std::fabs(n.bright - 0.45) < 1e-9 && n.detail == 2, "NEONDRIFT values land in the cue");
+      expect(!run("NEONDRIFT SPEED 101") && !run("NEONDRIFT LOOK 361") && !run("NEONDRIFT VIEW sideways") &&
+             !run("NEONDRIFT WARP 5"), "NEONDRIFT refuses what is out of range or unknown");
+      expect(run("NEONDRIFT LFO LOOK ON") && app.project_.decks[0].cues[0].paramLfo.count(
+               static_cast<int>(deckboy::params::NumericParam::NeonLook)) == 1, "NEONDRIFT LFO puts an oscillator on a control");
+      const fs::path showPath = fs::temp_directory_path() / "deckboy-neondrift-check.deckboy";
+      expect(saveProject(showPath, app.project_), "save a show with a Neon Drift");
+      const Project back = loadProject(showPath);
+      const NeonDriftSettings& b =
+        back.decks.empty() || back.decks[0].cues.empty() ? NeonDriftSettings {} : back.decks[0].cues[0].neonDrift;
+      expect(b == n, "Neon Drift's controls come back from the show file");
+      std::error_code rmEc;
+      fs::remove(showPath, rmEc);
+      // A picture in each view: lit, and not the same picture.
+      std::vector<std::vector<std::uint8_t>> pictures;
+      for (int view = 0; view < 2; ++view) {
+        deckboy::neondrift::Controls c;
+        c.view = view;
+        c.detail = 0;
+        deckboy::neondrift::State st;
+        st.travel = 40.0;
+        std::vector<std::uint8_t> rgba(320u * 180u * 4u);
+        deckboy::neondrift::renderAt(st, c, 320, 180, rgba.data(), [](int rows, int, auto&& fn) { fn(0, rows); });
+        long long lit = 0;
+        for (std::size_t i = 0; i + 3 < rgba.size(); i += 4) lit += rgba[i] + rgba[i + 1] + rgba[i + 2] > 120;
+        expect(lit > 320 * 180 / 20, std::string("Neon Drift draws a lit picture, ") + (view ? "360" : "flat"));
+        pictures.push_back(rgba);
+      }
+      expect(pictures.size() == 2 && pictures[0] != pictures[1], "the flat and 360 views differ");
+    }
+
+    {
       // THE SUTEKH TIME TUNNELLER: the SOURCE entry, every control from the
       // wire, a machine by number, year and name, the show file, and a
       // picture from every machine.

@@ -122,7 +122,7 @@ SDL_Texture* runGpuTransition(GpuEffects* g, int slot, const TransitionSource& s
 // The CPU builder stays the reference: --gpu-source-dump against
 // --pattern-dump (tools/check_gpu_sources.py).
 struct SourcePlan {
-  enum Kind : int { None = 0, Lumia = 1, Isf = 2, Illusion = 3, Sutekh = 4 };
+  enum Kind : int { None = 0, Lumia = 1, Isf = 2, Illusion = 3, Sutekh = 4, NeonDrift = 5 };
   int kind = None;
   int width = 0, height = 0;     // the picture to make
   int srcW = 0, srcH = 0;        // the traced source
@@ -159,6 +159,8 @@ struct SourcePlan {
   // (empty without a beam), drawn on the CPU and sent with the moment.
   std::uint32_t seed = 0;
   std::vector<float> beam;
+  // NEON DRIFT (kind NeonDrift): tab holds the frame's numbers
+  // (neondrift::packForCard), seed the cue's dice. srcW x srcH is a token size.
 };
 
 // Whether this device can run a shader (ISF) and, when it cannot, why.
@@ -185,5 +187,7 @@ bool gpuEffectsShadersReady(SDL_Renderer* renderer);
 // build, or (Direct3D 11) they are still compiling -- the first call starts
 // that, in the background. The live path then draws it on the CPU.
 bool gpuSutekhReady();
+// The same for Neon Drift's march (neonMain).
+bool gpuNeonReady();
 
 }  // namespace deckboy::gpu

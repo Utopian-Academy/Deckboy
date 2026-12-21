@@ -8642,6 +8642,96 @@
       markProjectDirty();
       return;
     }
+    // NEONDRIFT: the selected Neon Drift. STATUS; a control and a value in
+    // the units the inspector shows; VIEW FLAT|360; DETAIL; or
+    // LFO <control> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC ...>.
+    if (command == "NEONDRIFT") {
+      static const char* kUsage =
+        "STATUS | VIEW FLAT|360 | SPEED|DENSITY|SIZE|SPIN|RIBBONS|WIND|BANK|GLOW|LENS|COLOUR|BRIGHT <0-100> | "
+        "LOOK <0-360> | DETAIL <0-2|coarse|normal|fine> | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]";
+      const std::string sub = parts.size() > 1 ? toUpper(parts[1]) : "STATUS";
+      Cue* cue = selectedCueMutable();
+      if (!cue || cue->kind != CueKind::Pattern || normalizePatternTypeId(cue->path) != "neondrift") {
+        failRemoteCommand("select a Neon Drift cue first");
+        return;
+      }
+      auto controlId = [](const std::string& name) {
+        return name == "VIEW" ? NumericParam::NeonView
+             : name == "SPEED" ? NumericParam::NeonSpeed
+             : name == "DENSITY" ? NumericParam::NeonDensity
+             : name == "SIZE" ? NumericParam::NeonSize
+             : name == "SPIN" ? NumericParam::NeonSpin
+             : name == "RIBBONS" ? NumericParam::NeonRibbons
+             : name == "WIND" ? NumericParam::NeonWind
+             : name == "LOOK" ? NumericParam::NeonLook
+             : name == "BANK" || name == "ROLL" ? NumericParam::NeonRoll
+             : name == "GLOW" ? NumericParam::NeonGlow
+             : name == "LENS" || name == "FOV" ? NumericParam::NeonFov
+             : name == "COLOUR" || name == "COLOR" ? NumericParam::NeonColour
+             : name == "BRIGHT" || name == "BRIGHTNESS" ? NumericParam::NeonBright
+             : name == "DETAIL" ? NumericParam::NeonDetail : NumericParam::None;
+      };
+      if (sub == "STATUS" && parts.size() <= 2) {
+        const NeonDriftSettings& n = cue->neonDrift;
+        std::ostringstream status;
+        status << "neondrift view=" << neonDriftViewName(n.view) << " speed=" << std::lround(n.speed * 100)
+               << " density=" << std::lround(n.density * 100) << " size=" << std::lround(n.size * 100)
+               << " spin=" << std::lround(n.spin * 100) << " ribbons=" << std::lround(n.ribbons * 100)
+               << " wind=" << std::lround(n.wind * 100) << " look=" << std::lround(n.look * 360)
+               << " bank=" << std::lround(n.roll * 100) << " glow=" << std::lround(n.glow * 100)
+               << " lens=" << std::lround(n.fov * 100) << " colour=" << std::lround(n.colour * 100)
+               << " bright=" << std::lround(n.bright * 100) << " detail=" << n.detail;
+        remoteCommandDetail_ = status.str();
+        return;
+      }
+      if (sub == "LFO") {
+        const NumericParam lfoId = parts.size() > 2 ? controlId(toUpper(parts[2])) : NumericParam::None;
+        const NumericParamSpec* lfoSpec = numericParamSpec(lfoId);
+        deckboy::effects::ParamLfo* lfo = (lfoSpec && !lfoSpec->integral) ? deckboy::params::paramLfoFor(*cue, lfoId) : nullptr;
+        if (!lfo) {
+          failRemoteCommand("LFO <SPEED|DENSITY|SIZE|SPIN|RIBBONS|WIND|LOOK|BANK|GLOW|LENS|COLOUR|BRIGHT> "
+                            "<ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]");
+          return;
+        }
+        if (setLfoFromRemote(*lfo, parts, 3, "NEONDRIFT LFO")) {
+          markProjectDirty();
+          remoteCommandDetail_ = toLower(parts[2]) + (lfo->on ? " moving" : " still");
+        }
+        return;
+      }
+      const NumericParam id = controlId(sub);
+      const NumericParamSpec* spec = numericParamSpec(id);
+      if (!spec || parts.size() < 3) {
+        failRemoteCommand(kUsage);
+        return;
+      }
+      const std::string arg = joinParts(parts, 2);
+      std::optional<double> value;
+      if (id == NumericParam::NeonView) {
+        const std::string word = toUpper(arg);
+        if (word == "FLAT" || word == "0") value = 0.0;
+        else if (word == "360" || word == "1" || word == "EQUIRECT" || word == "EQUIRECTANGULAR") value = 1.0;
+      } else if (id == NumericParam::NeonDetail) {
+        const std::string word = toLower(arg);
+        if (word == "coarse") value = 0.0;
+        else if (word == "normal") value = 1.0;
+        else if (word == "fine") value = 2.0;
+        else value = parseNumber(2);
+      } else {
+        value = parseNumber(2);
+      }
+      if (!value || !std::isfinite(*value) || *value < spec->lo || *value > spec->hi ||
+          (spec->integral && std::floor(*value) != *value)) {
+        failRemoteCommand(sub + ": " + spec->hint);
+        return;
+      }
+      forEachFocusedSelectedCueMutable([&](Cue& each, int) {
+        double ignored = 0.0;
+        if (readNumericParam(each, id, ignored)) writeNumericParam(each, id, *value);
+      });
+      markProjectDirty();
+      return;
+    }
     if (command == "SWIRL") {
       Cue* cue = selectedCueMutable();
       if (!cue || cue->kind != CueKind::Pattern || normalizePatternTypeId(cue->path) != "swirl") {

@@ -74,6 +74,7 @@ void deckboy::engine::DrmPrimeImporterDeleter::operator()(DrmPrimeImporter* impo
 #include "core/pattern_helpers.hpp"   // normalizePatternTypeId, patternTypeIsAnimated
 #include "core/numeric_params.hpp"    // applyParamLfos: oscillators on any number
 #include "engine/sutekh_tunneller.hpp"  // the Sutekh Time Tunneller source
+#include "engine/neon_drift.hpp"        // the Neon Drift source
 #include "core/paths.hpp"             // dataDir, for the bundled face
 #include "render/text_shaper.hpp"     // frame text: bidi, fallback faces, one baseline
 #include "core/pixel_effects.hpp"     // applyChromaKeyToPixels, applyColorControlsToPixels
@@ -5088,8 +5089,10 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
                          deckboy::audiofx::audioChainNeedsPicture(cue.audioEffects) || forcePixelFrames_;
   // The Tunneller waits on the CPU while its kernels are not ready on the card
   // (gpuSutekhReady): a plan the card cannot draw would show the small picture.
-  const bool cardCanDraw = stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) != "sutekh" ||
-                           deckboy::gpu::gpuSutekhReady();
+  // Neon Drift's march waits the same way (gpuNeonReady).
+  const std::string madeType = stripPatternMotionSuffix(normalizePatternTypeId(cue.path));
+  const bool cardCanDraw = (madeType != "sutekh" || deckboy::gpu::gpuSutekhReady()) &&
+                           (madeType != "neondrift" || deckboy::gpu::gpuNeonReady());
   if (sourcesOnGpu_ && !lookOnCpu && cardCanDraw && patternMadeOnGpu(cue.path) && fallbackW >= 2 && fallbackH >= 2) {
     auto plan = std::make_shared<deckboy::gpu::SourcePlan>();
     if (planGpuSource(cue, animTime, fallbackW, fallbackH, *plan)) {
@@ -5109,7 +5112,8 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
         // took over (tens of milliseconds on this thread), so a card that is
         // a little behind keeps showing its last copy, up to a second's
         // moments, rather than the desk drawing one itself.
-        const std::uint64_t stale = plan->kind == deckboy::gpu::SourcePlan::Sutekh ? 60 : 8;
+        const std::uint64_t stale =
+          plan->kind == deckboy::gpu::SourcePlan::Sutekh || plan->kind == deckboy::gpu::SourcePlan::NeonDrift ? 60 : 8;
         if (gpuDeskW_ == sw && gpuDeskH_ == sh && gpuDeskMoment_ != 0 && plan->moment >= gpuDeskMoment_ &&
             plan->moment - gpuDeskMoment_ <= stale) {
           displayFrame_->pixels = gpuDeskPixels_;
@@ -16358,6 +16362,8 @@ void MediaEngine::offerGpuSourceDesk(const std::vector<std::uint8_t>& rgba, int 
   gpuDeskMoment_ = moment;
 }
 
+#include "engine/neon_drift_source.ipp"   // Neon Drift's clock, CPU picture and card plan
+
 void MediaEngine::buildGpuSourceDeskPicture(DecodedFrame& frame, const Cue& cue, double animTime) {
   if (normalizePatternTypeId(cue.path) == "isf") {
     // A shader has no CPU version: until the card's own copy comes back the
@@ -16376,12 +16382,17 @@ void MediaEngine::buildGpuSourceDeskPicture(DecodedFrame& frame, const Cue& cue,
     buildSutekh(frame, animTime, cue.sutekh, cue.id);
     return;
   }
+  if (normalizePatternTypeId(cue.path) == "neondrift") {
+    // The CPU's own picture at the desk's size, on the cue's one clock.
+    buildNeonDrift(frame, animTime, cue.neonDrift, cue.id);
+    return;
+  }
   buildLumiaAt(frame, animTime, cue.lumia, cue.id, 1);
 }
 
 bool MediaEngine::patternMadeOnGpu(const std::string& patternPath) {
   const std::string base = stripPatternMotionSuffix(normalizePatternTypeId(patternPath));
-  return base == "lumia" || base == "isf" || base == "illusion" || base == "sutekh";
+  return base == "lumia" || base == "isf" || base == "illusion" || base == "sutekh" || base == "neondrift";
 }
 
 // A SHADER's plan (ISF): the compiled program, each input's value for this
@@ -16506,6 +16517,9 @@ bool MediaEngine::planGpuSource(const Cue& cue, double animTime, int width, int 
   }
   if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "sutekh") {
     return planSutekhSource(cue, animTime, width, height, plan);
+  }
+  if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "neondrift") {
+    return planNeonDriftSource(cue, animTime, width, height, plan);
   }
   const int q = height >= 600 ? 2 : 1;
   static std::mutex mutex;
@@ -19658,7 +19672,8 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
   // 39 fps on a 60 Hz 4K screen. Halved only while it divides evenly.
   // The Sutekh Time Tunneller draws on a raster of at most 540 rows and
   // scales up, so a 4K frame is four times the pixels of nothing new too.
-  if (basePatternType == "swirl" || basePatternType == "fireside" || basePatternType == "sutekh") {
+  if (basePatternType == "swirl" || basePatternType == "fireside" || basePatternType == "sutekh" ||
+      basePatternType == "neondrift") {
     // Never below the frame's 320x180 floor on either side: the floor clamps
     // each axis on its own, so 480x1920 halved to 240x960 came back 320x960
     // and the picture changed shape (Codex audit #6).
@@ -19924,6 +19939,9 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
   } else if (basePatternType == "sutekh") {
     // Always animated: it travels.
     buildSutekh(frame, animTime, cue.sutekh, cue.id);
+  } else if (basePatternType == "neondrift") {
+    // Always animated: it flies.
+    buildNeonDrift(frame, animTime, cue.neonDrift, cue.id);
   } else if (basePatternType == "lumia") {
     // Always animated: the water flows.
     buildLumia(frame, animTime, cue.lumia, cue.id);

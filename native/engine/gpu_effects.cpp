@@ -62,15 +62,24 @@ enum Entry { E_POINT = 0, E_DOWN, E_BOX, E_STREAK, E_TILE, E_NV12, E_TRANS, E_ST
              // 11 compiles them (the biggest kernels here) only when a Tunneller
              // first asks for the card, and builds them when one first runs.
              E_SUTEKH_CLEAR, E_SUTEKH_LINES, E_SUTEKH_MAIN, E_SUTEKH_BRIGHT, E_SUTEKH_BLUR, E_SUTEKH_GLOW,
-             E_SUTEKH_COMPOSITE, E_SUTEKH_DRAW, E_COUNT };
+             E_SUTEKH_COMPOSITE, E_SUTEKH_DRAW,
+             // NEON DRIFT's march (neonMain), apart as well: its failure leaves
+             // Neon Drift on the CPU and nothing else, and Direct3D 11 compiles
+             // it only when a Neon Drift first asks for the card (gpuNeonReady).
+             E_NEON, E_COUNT };
 constexpr int kCoreEntries = E_MRIP_INIT;
 constexpr int kSutekhFirst = E_SUTEKH_CLEAR;
+constexpr int kNeonFirst = E_NEON;
 // False once a device could not build the three: Mega Ripple then has no GPU version.
 std::atomic<bool> gMripGpuOk {true};
 // False once a device could not build the Tunneller's eight: it stays on the CPU.
 std::atomic<bool> gSutekhGpuOk {true};
 // Direct3D 11: true once the Tunneller's eight have been compiled (gpuSutekhReady starts it).
 std::atomic<bool> gSutekhCodeDone {false};
+// False once a device could not build Neon Drift's march: it stays on the CPU.
+std::atomic<bool> gNeonGpuOk {true};
+// Direct3D 11: true once Neon Drift's march has been compiled (gpuNeonReady starts it).
+std::atomic<bool> gNeonCodeDone {false};
 const char* const kEntryNames[E_COUNT] = {"pointMain", "downMain", "boxMain", "streakMain", "tileMain", "nv12Main",
                                           "transMain", "stereoMain", "tapeMain", "meltInitMain", "meltStepMain",
                                           "meltShowMain", "sourceMain", "lumiaClearMain", "lumiaWaterMain",
@@ -78,7 +87,7 @@ const char* const kEntryNames[E_COUNT] = {"pointMain", "downMain", "boxMain", "s
                                           "lumiaTrailMain", "bendMain", "illusionMain", "mripInitMain", "mripStepMain",
                                           "mripShowMain", "sutekhClearMain", "sutekhLinesMain", "sutekhMainMain",
                                           "sutekhBrightMain", "sutekhBlurMain", "sutekhGlowMain",
-                                          "sutekhCompositeMain", "sutekhDrawMain"};
+                                          "sutekhCompositeMain", "sutekhDrawMain", "neonMain"};
 // Threads per group: 8 x 8 for every kernel but the stereogram's, which is
 // one row of 64 (stereoMain in gpu_effects.hlsl).
 constexpr int kStereoThreads = 64;
@@ -973,7 +982,7 @@ std::vector<char> d3d11CompileEntry(const char* entry) {
   // note at DECKBOY_CORE_ONLY in gpu_effects.hlsl). D3D_SHADER_MACRO's layout.
   struct Macro { const char* name; const char* definition; };
   static const Macro kCoreOnly[] = {{"DECKBOY_CORE_ONLY", "1"}, {nullptr, nullptr}};
-  const bool tunneller = std::strncmp(entry, "sutekh", 6) == 0;
+  const bool tunneller = std::strncmp(entry, "sutekh", 6) == 0 || std::strcmp(entry, "neonMain") == 0;
   const HRESULT hr = compile(kEffectsHlsl, sizeof(kEffectsHlsl) - 1, "gpu_effects", tunneller ? nullptr : kCoreOnly,
                              nullptr, entry, "cs_5_0", kOptimise, 0, &code, &errors);
   if (FAILED(hr) || !code) {
@@ -1544,8 +1553,9 @@ bool sdlCreate(GpuEffects* g) {
   for (int e = 0; e < E_COUNT; ++e) {
     // Built here too, but a failure only parks Mega Ripple, or the Tunneller.
     const bool mrip = e >= kCoreEntries && e < kSutekhFirst;
-    const bool sutekh = e >= kSutekhFirst;
-    if ((mrip && !gMripGpuOk.load()) || (sutekh && !gSutekhGpuOk.load())) continue;
+    const bool sutekh = e >= kSutekhFirst && e < kNeonFirst;
+    const bool neon = e >= kNeonFirst;
+    if ((mrip && !gMripGpuOk.load()) || (sutekh && !gSutekhGpuOk.load()) || (neon && !gNeonGpuOk.load())) continue;
     SDL_GPUComputePipelineCreateInfo info {};
     info.entrypoint = kEntryNames[e];
     // Each kernel's code by name (tools/build_effects_shaders.py). One the
@@ -1568,6 +1578,10 @@ bool sdlCreate(GpuEffects* g) {
       }
       if (sutekh) {
         gSutekhGpuOk = false;
+        continue;
+      }
+      if (neon) {
+        gNeonGpuOk = false;
         continue;
       }
       return false;
@@ -1594,7 +1608,7 @@ bool sdlCreate(GpuEffects* g) {
     // Ripple as a fresh process's first effect; a reused command buffer held
     // a Lumia source's old handles otherwise). Direct3D 12 tolerated it.
     const bool sourceKernel = (e >= E_SOURCE && e <= E_LUMIA_TRAIL) || e == E_ILLUSION ||
-                              (e >= E_SUTEKH_CLEAR && e <= E_SUTEKH_DRAW);
+                              (e >= E_SUTEKH_CLEAR && e <= E_SUTEKH_DRAW) || e == E_NEON;
     info.num_readwrite_storage_buffers = sourceKernel ? 5 : 0;
     info.num_uniform_buffers = 1;
     info.threadcount_x = e == E_STEREO ? kStereoThreads : 8;
@@ -1611,6 +1625,11 @@ bool sdlCreate(GpuEffects* g) {
       if (sutekh) {
         std::cerr << "gpu-effects: the Time Tunneller stays on the CPU" << std::endl;
         gSutekhGpuOk = false;
+        continue;
+      }
+      if (neon) {
+        std::cerr << "gpu-effects: Neon Drift stays on the CPU" << std::endl;
+        gNeonGpuOk = false;
         continue;
       }
       return false;
@@ -2481,6 +2500,15 @@ struct LumiaPass {
 // The passes for one plan. trace: a new moment; clear: the buffers are new.
 std::vector<LumiaPass> lumiaPasses(const SourcePlan& plan, bool trace, bool clear) {
   std::vector<LumiaPass> out;
+  // NEON DRIFT is one pass too: every pixel a ray, the frame's numbers in
+  // tab (neondrift::packForCard), the cue's dice in frame.
+  if (plan.kind == SourcePlan::NeonDrift) {
+    Params draw = lumiaBase(plan);
+    draw.frame = plan.seed;
+    std::copy(std::begin(plan.tab), std::end(plan.tab), std::begin(draw.tab));
+    out.push_back({E_NEON, draw, (plan.width + 7) / 8, (plan.height + 7) / 8});
+    return out;
+  }
   // AN ILLUSION is the draw alone: nothing to trace, nothing kept.
   if (plan.kind == SourcePlan::Illusion) {
     Params draw = lumiaBase(plan);
@@ -2695,17 +2723,31 @@ bool makeLumia(ID3D11Device* device, D3DSlot& slot, int w, int h) {
 // The Tunneller's eight, built the first time one runs on this device (the
 // background compile has them by then on the live path; a dump compiles here).
 bool d3d11SutekhBuilt(GpuEffects* g) {
-  if (g->shaders[E_COUNT - 1]) return true;
+  if (g->shaders[kNeonFirst - 1]) return true;
   if (!gSutekhGpuOk.load()) return false;
-  for (int e = kSutekhFirst; e < E_COUNT; ++e) {
+  for (int e = kSutekhFirst; e < kNeonFirst; ++e) {
     const auto& code = d3d11Bytecode(kEntryNames[e]);
     if (code.empty() || FAILED(g->device->CreateComputeShader(code.data(), code.size(), nullptr, &g->shaders[e]))) {
       std::cerr << "gpu-effects: " << kEntryNames[e] << " did not build -- the Time Tunneller stays on the CPU"
                 << std::endl;
       gSutekhGpuOk = false;
-      for (int k = kSutekhFirst; k < E_COUNT; ++k) releaseCom(g->shaders[k]);
+      for (int k = kSutekhFirst; k < kNeonFirst; ++k) releaseCom(g->shaders[k]);
       return false;
     }
+  }
+  return true;
+}
+
+// Neon Drift's march, built the first time one runs on this device.
+bool d3d11NeonBuilt(GpuEffects* g) {
+  if (g->shaders[E_NEON]) return true;
+  if (!gNeonGpuOk.load()) return false;
+  const auto& code = d3d11Bytecode(kEntryNames[E_NEON]);
+  if (code.empty() || FAILED(g->device->CreateComputeShader(code.data(), code.size(), nullptr, &g->shaders[E_NEON]))) {
+    std::cerr << "gpu-effects: neonMain did not build -- Neon Drift stays on the CPU" << std::endl;
+    gNeonGpuOk = false;
+    releaseCom(g->shaders[E_NEON]);
+    return false;
   }
   return true;
 }
@@ -2722,6 +2764,7 @@ SDL_Texture* d3d11Source(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   if (!slot.displayTex) return nullptr;
   const bool fresh = slot.lumiaW != plan.srcW || slot.lumiaH != plan.srcH || slot.sourceKind != plan.kind;
   if (plan.kind == SourcePlan::Sutekh && !d3d11SutekhBuilt(g)) return nullptr;
+  if (plan.kind == SourcePlan::NeonDrift && !d3d11NeonBuilt(g)) return nullptr;
   if (fresh && !makeLumia(g->device, slot, plan.srcW, plan.srcH)) return nullptr;
   slot.sourceKind = plan.kind;
   const bool trace = fresh || plan.moment != slot.lumiaMoment;
@@ -2909,6 +2952,7 @@ void releaseSdlLumia(GpuEffects* g, GpuEffects::SdlSlot& slot) {
 SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   const int w = plan.width;
   const int h = plan.height;
+  if (plan.kind == SourcePlan::NeonDrift && !g->pipelines[E_NEON]) return nullptr;   // its march did not build
   GpuEffects::SdlSlot& slot = g->sdlSlots[slotIndex];
   if (!slot.buf[ALT] || slot.bw[ALT] != w || slot.bh[ALT] != h) {
     if (slot.buf[ALT]) SDL_ReleaseGPUTexture(g->gpu, slot.buf[ALT]);
@@ -3584,8 +3628,28 @@ bool gpuSutekhReady() {
   if (!started.exchange(true)) {
     std::thread([] {
       SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
-      for (int e = kSutekhFirst; e < E_COUNT; ++e) d3d11Bytecode(kEntryNames[e]);
+      for (int e = kSutekhFirst; e < kNeonFirst; ++e) d3d11Bytecode(kEntryNames[e]);
       gSutekhCodeDone.store(true, std::memory_order_release);
+    }).detach();
+  }
+  return false;
+#else
+  return true;
+#endif
+}
+
+bool gpuNeonReady() {
+  if (!gNeonGpuOk.load()) return false;
+#ifdef _WIN32
+  if (gNeonCodeDone.load(std::memory_order_acquire)) return true;
+  // As the Tunneller's: the first ask compiles it on a thread of its own, at
+  // low priority, and Neon Drift draws on the CPU until it is done.
+  static std::atomic<bool> started {false};
+  if (!started.exchange(true)) {
+    std::thread([] {
+      SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
+      d3d11Bytecode(kEntryNames[E_NEON]);
+      gNeonCodeDone.store(true, std::memory_order_release);
     }).detach();
   }
   return false;

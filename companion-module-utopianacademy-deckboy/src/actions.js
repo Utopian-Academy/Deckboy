@@ -126,6 +126,22 @@ const SUTEKH_MACHINE_CHOICES = SUTEKH_MACHINES.map(([year, name], i) => ({
 	id: String(i + 1),
 	label: `${i + 1}  ${year} ${name}`,
 }))
+// Neon Drift's 0-100 controls, labelled as the desk's inspector labels them
+// (LOOK takes degrees, 0 to 360, so it is the last and checked apart).
+const NEONDRIFT_SLIDERS = [
+	['speed', 'Speed'],
+	['density', 'Density'],
+	['size', 'Size'],
+	['spin', 'Spin'],
+	['ribbons', 'Ribbons'],
+	['wind', 'Wind'],
+	['bank', 'Bank'],
+	['glow', 'Glow'],
+	['lens', 'Lens'],
+	['colour', 'Colour'],
+	['bright', 'Brightness'],
+	['look', 'Look (degrees)'],
+]
 // Its 0-100 controls, labelled as the desk's inspector labels them.
 const SUTEKH_SLIDERS = [
 	['travel', 'Travel'],
@@ -1675,6 +1691,60 @@ export function buildActions(self) {
 			},
 		},
 
+		// -- Neon Drift ---------------------------------------------------------
+		neondrift_add: {
+			name: 'Neon Drift: add a cue',
+			description:
+				'Adds a Neon Drift cue to the focused playlist: a flight in 3D through neon space, flat or 360. Needs the Deckboy release that adds Neon Drift.',
+			options: [],
+			callback: async () => send('PATTERN ADD neondrift'),
+		},
+		neondrift_view: {
+			name: 'Neon Drift: flat or 360',
+			description:
+				'For the selected Neon Drift cue. Flat looks through a lens; 360 puts the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'View',
+					id: 'view',
+					default: 'FLAT',
+					choices: [
+						{ id: 'FLAT', label: 'Flat' },
+						{ id: '360', label: '360' },
+					],
+				},
+			],
+			callback: async ({ options }) => send(`NEONDRIFT VIEW ${choice(options.view, 'FLAT')}`),
+		},
+		neondrift_set: {
+			name: 'Neon Drift: set a control',
+			description:
+				'For the selected Neon Drift cue. Look takes 0 to 360 degrees (0 ahead, 180 behind); the rest take 0 to 100.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Control',
+					id: 'control',
+					default: 'speed',
+					choices: NEONDRIFT_SLIDERS.map(([id, label]) => ({ id, label })),
+				},
+				{ type: 'textinput', label: 'Value', id: 'value', default: '50', useVariables: true },
+			],
+			callback: async ({ options }) => {
+				const control = choice(options.control, 'speed')
+				const value = number(String(options.value ?? '').trim(), 'Neon Drift value')
+				if (value === null) return
+				const top = control === 'LOOK' ? 360 : 100
+				if (value < 0 || value > top) {
+					self.log('warn', `Neon Drift ${control.toLowerCase()} ${value} is not 0 to ${top} — nothing sent`)
+					return
+				}
+				send(`NEONDRIFT ${control} ${value}`)
+			},
+		},
 		// -- Sutekh Time Tunneller (Deckboy 0.99.436) -------------------------
 		sutekh_add: {
 			name: 'Sutekh Time Tunneller: add a cue',
