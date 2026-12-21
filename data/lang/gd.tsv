@@ -6461,3 +6461,30 @@ light sweep	sguabadh solais
 once, from the take	aon turas, on a’ chraoladh
 over and over	a-rithist ’s a-rithist
 repeat	ath-dhèan
+EDIT is on: the keys write notes	Tha DEASAICH air: sgrìobhaidh na h-iuchraichean pongan
+INSTRUMENTS	INNEALAN-CIÙIL
+MUSIC CELL: no such row or channel	MUSIC CELL: chan eil an sreath no an t-seanail sin ann
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: chan eil rùm airson inneal-ciùil eile
+MUSIC INST ADD: no such file	MUSIC INST ADD: chan eil am faidhle sin ann
+MUSIC INST: no such instrument	MUSIC INST: chan eil an t-inneal-ciùil sin ann
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: àireamhan pàtrain ann an hex, m.e. 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 sreathan
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: 256 pàtran aig a' char as motha
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: 64 caractar aig a' char as motha
+Song title	Tiotal an òrain
+Z S X D C... play notes - Space: EDIT	Z S X D C... cluichidh iad pongan - Space: DEASAICH
+a deck plays this as the Tracker source	cluichidh deck seo mar thùs Tracker
+a parameter needs an effect: type its letter first	feumaidh paramadair buaidh: sgrìobh a litir an toiseach
+a song has at most 255 instruments	tha 255 inneal-ciùil aig a' char as motha ann an òran
+at most 64 characters	64 caractar aig a' char as motha
+could not write the sound	cha b' urrainn dhuinn an fhuaim a sgrìobhadh
+drop a video or a sound here	leig às bhidio no fuaim an-seo
+no clear pitch in this sound: the tune stays as it is	chan eil àirde shoilleir san fhuaim seo: fanaidh an gleus mar a tha e
+nothing could be read from it	cha b' urrainn dad a leughadh dheth
+pingpong: start to end to start	ping-pong: bhon toiseach chun na crìche 's air ais
+that would leave C-0 to B-7	bhiodh sin taobh a-muigh C-0 gu B-7
+the instrument's file is still being read	thathar fhathast a' leughadh faidhle an inneil-chiùil
+the tracker source fills its output's shape	lìonaidh an tùs tracker cumadh an às-chuir aige
+the tracker source is 9:16, as PoopTracker's video	tha an tùs tracker 9:16, mar bhidio PoopTracker
+there is no {1}xx effect here	chan eil buaidh {1}xx an-seo
+the demo song is not in this download	chan eil an t-òran taisbeanaidh san luchdachadh a-nuas seo

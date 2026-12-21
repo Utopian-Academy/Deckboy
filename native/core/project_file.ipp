@@ -314,6 +314,17 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
   output << "tracker_solo\t" << project.trackerSoloDecks << '\n';
   output << "tracker_classic\t" << (project.trackerClassicView ? 1 : 0) << '\n';
   output << "clicker_tracker\t" << (project.clickerDrivesTracker ? 1 : 0) << '\n';
+  // The tracker's music mode: which mode, the source's shape, the muted
+  // channels, and the song as its own plain text (PoopTracker's format) in
+  // one escaped field -- only once it differs from a new song, so a show that
+  // never used it carries nothing.
+  output << "tracker_music\t" << (project.trackerMusicMode ? 1 : 0) << '\n';
+  output << "music_shape\t" << project.musicShape << '\n';
+  output << "music_muted\t" << project.musicMuted << '\n';
+  if (const std::string song = deckboy::music::formatSong(project.music);
+      song != deckboy::music::formatSong(deckboy::music::newSong())) {
+    output << "music_song\t" << escapeField(song) << '\n';
+  }
   // One line per window, in the order they are drawn. Written only when the
   // operator has actually arranged them: an empty list means "the automatic
   // set", and writing no lines at all is how that round-trips.
@@ -1833,6 +1844,20 @@ bool applyProjectScalarLinePart2(Project& project, const std::vector<std::string
     project.trackerLoop = safeBool(fields, 1, false);
   } else if (fields[0] == "clicker_tracker") {
     project.clickerDrivesTracker = safeBool(fields, 1, false);
+  } else if (fields[0] == "tracker_music") {
+    project.trackerMusicMode = safeBool(fields, 1, false);
+  } else if (fields[0] == "music_shape") {
+    project.musicShape = std::clamp(safeInt(fields, 1, 0), 0, 1);
+  } else if (fields[0] == "music_muted") {
+    project.musicMuted = static_cast<std::uint32_t>(std::max(0, safeInt(fields, 1, 0))) & 0x3FFu;
+  } else if (fields[0] == "music_song") {
+    // A song that does not read is left out, with what was wrong on the log,
+    // rather than costing the show: the rest of the show is the show.
+    deckboy::music::ParseResult read = deckboy::music::parseSong(safeString(fields, 1), "music_song");
+    if (!read.song.patterns.empty() && deckboy::music::checkSong(read.song).empty()) {
+      project.music = read.song;
+    }
+    for (const std::string& e : read.errors) std::fprintf(stderr, "tracker song: %s\n", e.c_str());
   } else if (fields[0] == "preset") {
     if (project.presets.size() < 512) {   // a bound, as for the dashboard
       ShowPreset preset;

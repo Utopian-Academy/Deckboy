@@ -144,6 +144,19 @@ def main():
         got = number_in(found[-1]) if len(found) >= 3 else None
         check(got == want, "and the second is the same frame", got)
 
+        # 3b. A SIGNED SEEK MOVES FROM THE PLAYHEAD; a bare one is a time from
+        # the start (Companion's "Relative" seek sends "SEEK +10", which until
+        # 0.99.437 jumped the cue to 0:10). Paused at 2.5 s, so exact.
+        def playhead():
+            pos = field(deck_line(port), "pos") or ""
+            m = re.match(r"(\d+):(\d+(?:\.\d+)?)$", pos)
+            return round(int(m.group(1)) * 60 + float(m.group(2)), 1) if m else None
+        for line, at in (("SEEK +1", 3.5), ("SEEK -2", 1.5), ("SEEK -9", 0.0), ("SEEK 2.5", 2.5)):
+            send(port, line)
+            time.sleep(0.3)
+            got = playhead()
+            check(got == at, "%s: the playhead at %.1f s" % (line, at), got)
+
         # 4. The same from the cue's right-click menu, as an operator does it.
         send(port, "PRESS OFF")
         send(port, "SELECT 1")

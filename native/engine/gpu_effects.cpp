@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "../core/sdl_compat.hpp"
+#include "../core/music_engine.hpp"
 
 #ifdef _WIN32
 #include <d3d11_3.h>
@@ -1115,6 +1116,19 @@ bool makeBuf(ID3D11Device* device, D3DBuf& b, int w, int h) {
 struct GpuEffects {
   SDL_Renderer* renderer = nullptr;
   std::string backend;
+  // THE TRACKER'S SONG (drawTrackerOnCard): each slot's picture, and the clip
+  // frames already on the card, by Picture and frame, least recently used
+  // going first past a budget. A Picture that is gone takes its frames with it.
+  std::map<int, SDL_Texture*> trackerTargets;
+  struct TrackerFrame {
+    std::weak_ptr<const deckboy::music::Picture> owner;
+    SDL_Texture* texture = nullptr;
+    std::uint64_t used = 0;
+    std::size_t bytes = 0;
+  };
+  std::map<std::pair<const void*, int>, TrackerFrame> trackerFrames;
+  std::size_t trackerBytes = 0;
+  std::uint64_t trackerClock = 0;
 #ifdef _WIN32
   ID3D11Device* device = nullptr;
   ID3D11DeviceContext* context = nullptr;
@@ -1165,6 +1179,16 @@ struct GpuEffects {
   std::map<int, SdlSlot> sdlSlots;
 #endif
 };
+
+// A slot whose picture now comes from elsewhere lets go of the tracker's, so
+// a copy or a read of the slot (copyGpuEffectsResult) takes the right one.
+static void dropTrackerSlot(GpuEffects* g, int slot) {
+  if (!g) return;
+  if (auto it = g->trackerTargets.find(slot); it != g->trackerTargets.end()) {
+    if (it->second) SDL_DestroyTexture(it->second);
+    g->trackerTargets.erase(it);
+  }
+}
 
 namespace {
 // The display texture SDL owns and draws: made by SDL, so its state is SDL's.
@@ -1929,6 +1953,14 @@ GpuEffects* createGpuEffects(SDL_Renderer* renderer) {
 
 void destroyGpuEffects(GpuEffects* g) {
   if (!g) return;
+  for (auto& [slot, t] : g->trackerTargets) {
+    if (t) SDL_DestroyTexture(t);
+  }
+  g->trackerTargets.clear();
+  for (auto& [key, f] : g->trackerFrames) {
+    if (f.texture) SDL_DestroyTexture(f.texture);
+  }
+  g->trackerFrames.clear();
 #ifdef _WIN32
   d3d11Destroy(g);
 #endif
@@ -1943,6 +1975,7 @@ std::string gpuEffectsBackend(const GpuEffects* g) { return g ? g->backend : std
 SDL_Texture* runGpuEffects(GpuEffects* g, int slot, const std::uint8_t* rgba, int w, int h,
                            const std::vector<fx::CueEffect>& stack, const fx::CueEffectContext& ctx) {
   if (!g || !rgba || w < 2 || h < 2) return nullptr;
+  dropTrackerSlot(g, slot);   // this slot's picture is no longer the tracker's
   // A SEE-THROUGH PICTURE'S BLUR OR GLOW runs on the CPU (applyCueEffectStack
   // carries its alpha; the card's kernels work on the colour alone), so every
   // card and every system draws it the same. An opaque one stays here.
@@ -1977,6 +2010,7 @@ SDL_Texture* runGpuEffectsNv12(GpuEffects* g, int slot, SDL_Texture* nv12, int s
                                unsigned colorspace, const std::vector<fx::CueEffect>& stack,
                                const fx::CueEffectContext& ctx) {
   if (!gpuEffectsTakeNv12(g) || !nv12 || srcW < 4 || srcH < 4) return nullptr;
+  dropTrackerSlot(g, slot);   // this slot's picture is no longer the tracker's
 #ifdef _WIN32
   shrink = std::clamp(shrink, 1, 8);
   const int w = std::max(2, srcW / shrink);
@@ -2153,6 +2187,7 @@ SDL_Texture* runGpuEffectsDecoded(GpuEffects* g, int slot, void* texture2D, int 
                                   int shrink, unsigned colorspace, const std::vector<fx::CueEffect>& stack,
                                   const fx::CueEffectContext& ctx) {
   if (!gpuEffectsTakeNv12(g) || !texture2D || srcW < 4 || srcH < 4) return nullptr;
+  dropTrackerSlot(g, slot);   // this slot's picture is no longer the tracker's
 #ifdef _WIN32
   auto* source = static_cast<ID3D11Texture2D*>(texture2D);
   ID3D11Device* sourceDevice = nullptr;
@@ -3323,7 +3358,170 @@ bool readGpuSourceDesk(GpuEffects* g, int slotIndex, std::vector<std::uint8_t>& 
   return false;
 }
 
+// THE TRACKER'S SONG ON THE CARD. The engine describes the moment
+// (music::Engine::drawList); this draws that list with the output's renderer
+// into the slot's own target: each clip frame a texture (uploaded once, kept
+// while used), its brightness a colour mod, the punch a bigger destination,
+// the invert a blend of (1 - dst) * a + dst * (1 - a), the waveform of a
+// sound bars of colour. music::rasterDrawList draws the same list on the CPU
+// for the desk and the file render; keep the two in step.
+namespace {
+constexpr std::size_t kTrackerFrameBudget = 256u << 20;
+
+void trackerForget(GpuEffects* g, std::map<std::pair<const void*, int>, GpuEffects::TrackerFrame>::iterator it) {
+  if (it->second.texture) SDL_DestroyTexture(it->second.texture);
+  g->trackerBytes -= std::min(g->trackerBytes, it->second.bytes);
+  g->trackerFrames.erase(it);
+}
+
+SDL_Texture* trackerFrameTexture(GpuEffects* g, const std::shared_ptr<const deckboy::music::Picture>& picture, int index) {
+  const auto key = std::make_pair(static_cast<const void*>(picture.get()), index);
+  auto it = g->trackerFrames.find(key);
+  if (it != g->trackerFrames.end() && it->second.owner.lock() != picture) {
+    trackerForget(g, it);   // another Picture at the same address: not this frame
+    it = g->trackerFrames.end();
+  }
+  if (it == g->trackerFrames.end()) {
+    const auto& fr = picture->frames[static_cast<std::size_t>(index)];
+    SDL_Texture* t = deckboyCreateTexture(g->renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC, fr.w, fr.h);
+    if (!t) return nullptr;
+    SDL_UpdateTexture(t, nullptr, fr.rgba.data(), fr.w * 4);
+    SDL_SetTextureScaleMode(t, SDL_SCALEMODE_LINEAR);
+    GpuEffects::TrackerFrame f;
+    f.owner = picture;
+    f.texture = t;
+    f.bytes = static_cast<std::size_t>(fr.w) * static_cast<std::size_t>(fr.h) * 4u;
+    g->trackerBytes += f.bytes;
+    it = g->trackerFrames.emplace(key, std::move(f)).first;
+  }
+  it->second.used = ++g->trackerClock;
+  return it->second.texture;
+}
+
+void trackerTrim(GpuEffects* g) {
+  for (auto it = g->trackerFrames.begin(); it != g->trackerFrames.end();) {
+    auto next = std::next(it);
+    if (it->second.owner.expired()) trackerForget(g, it);
+    it = next;
+  }
+  while (g->trackerBytes > kTrackerFrameBudget && !g->trackerFrames.empty()) {
+    auto oldest = g->trackerFrames.begin();
+    for (auto it = g->trackerFrames.begin(); it != g->trackerFrames.end(); ++it) {
+      if (it->second.used < oldest->second.used) oldest = it;
+    }
+    trackerForget(g, oldest);
+  }
+}
+
+SDL_Texture* drawTrackerOnCard(GpuEffects* g, int slot, const SourcePlan& plan) {
+  if (!g->renderer || !plan.tracker) return nullptr;
+  const deckboy::music::DrawList& L = *plan.tracker;
+  SDL_Renderer* r = g->renderer;
+  SDL_Texture*& target = g->trackerTargets[slot];
+  if (target) {
+    float tw = 0, th = 0;
+    SDL_GetTextureSize(target, &tw, &th);
+    if (static_cast<int>(tw) != plan.width || static_cast<int>(th) != plan.height) {
+      SDL_DestroyTexture(target);
+      target = nullptr;
+    }
+  }
+  if (!target) {
+    target = deckboyCreateTexture(r, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, plan.width, plan.height);
+    if (!target) return nullptr;
+  }
+  // The renderer's state is the output's: put back what this changes.
+  SDL_Texture* previous = SDL_GetRenderTarget(r);
+  Uint8 pr = 0, pg = 0, pb = 0, pa = 0;
+  SDL_GetRenderDrawColor(r, &pr, &pg, &pb, &pa);
+  SDL_BlendMode previousBlend = SDL_BLENDMODE_NONE;
+  SDL_GetRenderDrawBlendMode(r, &previousBlend);
+  if (!SDL_SetRenderTarget(r, target)) return nullptr;
+  SDL_SetRenderClipRect(r, nullptr);
+  SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_NONE);
+  SDL_SetRenderDrawColor(r, 0, 0, 0, 255);
+  SDL_RenderClear(r);
+  const SDL_BlendMode invertBlend =
+    SDL_ComposeCustomBlendMode(SDL_BLENDFACTOR_ONE_MINUS_DST_COLOR, SDL_BLENDFACTOR_ONE_MINUS_SRC_ALPHA,
+                               SDL_BLENDOPERATION_ADD, SDL_BLENDFACTOR_ZERO, SDL_BLENDFACTOR_ONE, SDL_BLENDOPERATION_ADD);
+  const float ox = static_cast<float>(plan.trackerX), oy = static_cast<float>(plan.trackerY);
+  const auto fill = [&](float x0, float y0, float x1, float y1, std::uint32_t rgb, double alpha) {
+    if (x1 <= x0 || y1 <= y0 || alpha <= 0.0) return;
+    SDL_SetRenderDrawBlendMode(r, alpha >= 1.0 ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
+    SDL_SetRenderDrawColor(r, static_cast<Uint8>((rgb >> 16) & 255), static_cast<Uint8>((rgb >> 8) & 255),
+                           static_cast<Uint8>(rgb & 255), static_cast<Uint8>(std::clamp(alpha, 0.0, 1.0) * 255.0));
+    const SDL_FRect box {ox + x0, oy + y0, x1 - x0, y1 - y0};
+    SDL_RenderFillRect(r, &box);
+  };
+  std::vector<SDL_FRect> bars;
+  for (const deckboy::music::TileDraw& D : L.tiles) {
+    if (D.x1 <= D.x0 || D.y1 <= D.y0) continue;
+    const SDL_Rect clip {plan.trackerX + D.x0, plan.trackerY + D.y0, D.x1 - D.x0, D.y1 - D.y0};
+    SDL_SetRenderClipRect(r, &clip);
+    fill(static_cast<float>(D.x0), static_cast<float>(D.y0), static_cast<float>(D.x1), static_cast<float>(D.y1), 0, 1.0);
+    if (D.picture && D.frame >= 0 && static_cast<std::size_t>(D.frame) < D.picture->frames.size() &&
+        D.dw > 0 && D.dh > 0) {
+      if (SDL_Texture* t = trackerFrameTexture(g, D.picture, D.frame)) {
+        const Uint8 b = static_cast<Uint8>(std::clamp(D.bright, 0.0, 1.0) * 255.0);
+        SDL_SetTextureColorMod(t, b, b, b);
+        SDL_SetTextureBlendMode(t, SDL_BLENDMODE_NONE);
+        const SDL_FRect src {static_cast<float>(D.sx), static_cast<float>(D.sy), static_cast<float>(D.sw),
+                             static_cast<float>(D.sh)};
+        const SDL_FRect dst {ox + static_cast<float>(D.dx), oy + static_cast<float>(D.dy), static_cast<float>(D.dw),
+                             static_cast<float>(D.dh)};
+        SDL_RenderTexture(r, t, &src, &dst);
+      }
+    } else if (!D.bars.empty()) {
+      fill(static_cast<float>(D.x0), static_cast<float>(D.y0), static_cast<float>(D.x1), static_cast<float>(D.y1),
+           D.colour, D.wash);
+      bars.clear();
+      for (std::size_t i = 0; i + 2 < D.bars.size(); i += 3) {
+        if (D.bars[i + 2] <= D.bars[i + 1]) continue;
+        bars.push_back(SDL_FRect {ox + static_cast<float>(D.bars[i]), oy + static_cast<float>(D.bars[i + 1]),
+                                  static_cast<float>(D.barW), static_cast<float>(D.bars[i + 2] - D.bars[i + 1])});
+      }
+      if (!bars.empty()) {
+        SDL_SetRenderDrawBlendMode(r, D.barAlpha >= 1.0 ? SDL_BLENDMODE_NONE : SDL_BLENDMODE_BLEND);
+        SDL_SetRenderDrawColor(r, static_cast<Uint8>((D.colour >> 16) & 255), static_cast<Uint8>((D.colour >> 8) & 255),
+                               static_cast<Uint8>(D.colour & 255),
+                               static_cast<Uint8>(std::clamp(D.barAlpha, 0.0, 1.0) * 255.0));
+        SDL_RenderFillRects(r, bars.data(), static_cast<int>(bars.size()));
+      }
+    }
+    if (D.invert > 0.0 && SDL_SetRenderDrawBlendMode(r, invertBlend)) {
+      const Uint8 a = static_cast<Uint8>(std::clamp(D.invert, 0.0, 1.0) * 255.0);
+      SDL_SetRenderDrawColor(r, a, a, a, a);
+      const SDL_FRect box {static_cast<float>(clip.x), static_cast<float>(clip.y), static_cast<float>(clip.w),
+                           static_cast<float>(clip.h)};
+      SDL_RenderFillRect(r, &box);
+    }
+    if (D.dark > 0.0) {
+      fill(static_cast<float>(D.x0), static_cast<float>(D.y0), static_cast<float>(D.x1), static_cast<float>(D.y1), 0,
+           D.dark);
+    }
+    if (D.borderW > 0) {
+      const float x0 = static_cast<float>(D.x0), y0 = static_cast<float>(D.y0);
+      const float x1 = static_cast<float>(D.x1), y1 = static_cast<float>(D.y1), lw = static_cast<float>(D.borderW);
+      fill(x0, y0, x1, y0 + lw, D.accent, D.borderAlpha);
+      fill(x0, y1 - lw, x1, y1, D.accent, D.borderAlpha);
+      fill(x0, y0 + lw, x0 + lw, y1 - lw, D.accent, D.borderAlpha);
+      fill(x1 - lw, y0 + lw, x1, y1 - lw, D.accent, D.borderAlpha);
+    }
+  }
+  SDL_SetRenderClipRect(r, nullptr);
+  SDL_SetRenderTarget(r, previous);
+  SDL_SetRenderDrawBlendMode(r, previousBlend);
+  SDL_SetRenderDrawColor(r, pr, pg, pb, pa);
+  trackerTrim(g);
+  return target;
+}
+}  // namespace
+
 SDL_Texture* runGpuSource(GpuEffects* g, int slot, const SourcePlan& plan) {
+  if (g && plan.kind == SourcePlan::Tracker && plan.width >= 2 && plan.height >= 2) {
+    return drawTrackerOnCard(g, slot, plan);
+  }
+  dropTrackerSlot(g, slot);
   if (!g || plan.kind == SourcePlan::None || plan.width < 2 || plan.height < 2 || plan.srcW < 2 ||
       plan.srcH < 2) {
     return nullptr;
@@ -3361,6 +3559,28 @@ SDL_Texture* runGpuTransition(GpuEffects* g, int slot, const TransitionSource& s
 
 bool readGpuEffectsResult(GpuEffects* g, int slot, std::vector<std::uint8_t>& rgba, int& w, int& h) {
   if (!g) return false;
+  if (auto it = g->trackerTargets.find(slot); it != g->trackerTargets.end() && it->second) {
+    // The tracker's picture is a render target: read it back through the renderer.
+    SDL_Renderer* r = g->renderer;
+    SDL_Texture* previous = SDL_GetRenderTarget(r);
+    if (!SDL_SetRenderTarget(r, it->second)) return false;
+    SDL_Surface* got = SDL_RenderReadPixels(r, nullptr);
+    SDL_SetRenderTarget(r, previous);
+    if (!got) return false;
+    SDL_Surface* rgba32 = SDL_ConvertSurface(got, SDL_PIXELFORMAT_RGBA32);
+    SDL_DestroySurface(got);
+    if (!rgba32) return false;
+    w = rgba32->w;
+    h = rgba32->h;
+    rgba.resize(static_cast<std::size_t>(w) * static_cast<std::size_t>(h) * 4u);
+    for (int y = 0; y < h; ++y) {
+      std::memcpy(rgba.data() + static_cast<std::size_t>(y) * static_cast<std::size_t>(w) * 4u,
+                  static_cast<const std::uint8_t*>(rgba32->pixels) + static_cast<std::size_t>(y) * rgba32->pitch,
+                  static_cast<std::size_t>(w) * 4u);
+    }
+    SDL_DestroySurface(rgba32);
+    return true;
+  }
 #ifdef _WIN32
   if (g->device) return d3d11Read(g, slot, rgba, w, h);
 #endif
@@ -3372,6 +3592,30 @@ bool readGpuEffectsResult(GpuEffects* g, int slot, std::vector<std::uint8_t>& rg
 
 SDL_Texture* copyGpuEffectsResult(GpuEffects* g, int slot) {
   if (!g) return nullptr;
+  if (auto it = g->trackerTargets.find(slot); it != g->trackerTargets.end() && it->second) {
+    // The tracker's picture: drawn into a texture of the caller's own.
+    float tw = 0, th = 0;
+    SDL_GetTextureSize(it->second, &tw, &th);
+    SDL_Texture* copy = deckboyCreateTexture(g->renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET,
+                                             static_cast<int>(tw), static_cast<int>(th));
+    if (!copy) return nullptr;
+    SDL_Renderer* r = g->renderer;
+    SDL_Texture* previous = SDL_GetRenderTarget(r);
+    SDL_BlendMode blend = SDL_BLENDMODE_NONE;
+    SDL_GetTextureBlendMode(it->second, &blend);
+    bool ok = SDL_SetRenderTarget(r, copy);
+    if (ok) {
+      SDL_SetTextureBlendMode(it->second, SDL_BLENDMODE_NONE);
+      ok = SDL_RenderTexture(r, it->second, static_cast<const SDL_FRect*>(nullptr), static_cast<const SDL_FRect*>(nullptr));
+      SDL_SetTextureBlendMode(it->second, blend);
+      SDL_SetRenderTarget(r, previous);
+    }
+    if (!ok) {
+      SDL_DestroyTexture(copy);
+      return nullptr;
+    }
+    return copy;
+  }
   SDL_Texture* display = nullptr;
   int w = 0, h = 0;
 #ifdef _WIN32
@@ -3513,6 +3757,13 @@ bool readGpuEffectsTexture(GpuEffects* g, SDL_Texture* texture, std::vector<std:
 bool moveGpuEffectsSlot(GpuEffects* g, int from, int to) {
   if (!g || from == to) return false;
   bool moved = false;
+  // The tracker's picture is moved last, by hand: releasing `to` would undo
+  // a move made above.
+  SDL_Texture* trackerFrom = nullptr;
+  if (auto it = g->trackerTargets.find(from); it != g->trackerTargets.end()) {
+    trackerFrom = it->second;
+    g->trackerTargets.erase(it);
+  }
 #ifdef _WIN32
   if (g->d3dSlots.count(from) != 0) {
     releaseGpuEffectsSlot(g, to);
@@ -3531,11 +3782,20 @@ bool moveGpuEffectsSlot(GpuEffects* g, int from, int to) {
     moved = true;
   }
 #endif
+  if (trackerFrom) {
+    if (auto it = g->trackerTargets.find(to); it != g->trackerTargets.end() && it->second) SDL_DestroyTexture(it->second);
+    g->trackerTargets[to] = trackerFrom;
+    moved = true;
+  }
   return moved;
 }
 
 void releaseGpuEffectsSlot(GpuEffects* g, int slot) {
   if (!g) return;
+  if (auto it = g->trackerTargets.find(slot); it != g->trackerTargets.end()) {
+    if (it->second) SDL_DestroyTexture(it->second);
+    g->trackerTargets.erase(it);
+  }
 #ifdef _WIN32
   if (auto it = g->d3dSlots.find(slot); it != g->d3dSlots.end()) {
     releaseVp(it->second);

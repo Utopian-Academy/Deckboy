@@ -51,9 +51,9 @@ EXPECT_SHIPPED = {
 # rather than written as stateDir() / "name". Each needs a source reference so
 # it can be rechecked rather than trusted.
 INDIRECT = {
-    # app_output_mgmt.ipp: base = <project dir> or Paths::stateDir(), then
+    # app_output_egress.ipp: base = <project dir> or Paths::stateDir(), then
     # base / "recordings". With no show open it lands in the state dir.
-    'recordings': 'native/app/app_output_mgmt.ipp (base / "recordings")',
+    'recordings': 'native/app/app_output_egress.ipp (base / "recordings")',
 }
 
 
