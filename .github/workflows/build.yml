@@ -609,6 +609,10 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_still_frame.py --exe ./build/Deckboy
 
+      - name: The tally "When taken off air" row changes the setting
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tally_switch_off.py --exe ./build/Deckboy
+
       # The spoken countdown: the SPOKEN chip, each number said once as the
       # time left passes it, a seek and a pause, TRY, the setup kept with the
       # computer across a restart.

@@ -3049,7 +3049,9 @@
         Primitives::drawFramedPanel(controlRenderer_, offRow, pal.mid, pal.deep, pal.light);
         drawCenteredText(controlRenderer_, fontSmall_,
                          tallySwitchOffLabel(project_.tallySwitchOffAction), ink, offRow);
-        settingsBtns_.push_back({offRow, kSettingsActionTallySwitchOffPick, "tally_switch_off"});
+        // The handler cycles on 728; this row used to send 752, which nothing
+        // handled, so a click did nothing (tools/check_tally_switch_off.py).
+        settingsBtns_.push_back({offRow, kSettingsActionTallySwitchOffCycle, "tally_switch_off"});
 
         drawTextSafe(controlRenderer_, fontSmall_,
                      SDL_Rect{tX, tY, tW, sLineH},
