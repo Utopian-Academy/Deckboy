@@ -1,0 +1,18 @@
+Collage: footage credits
+
+Every clip here is an excerpt, with its own sound, from a film in the Prelinger Archives
+at the Internet Archive. Each item's own page marks it "Public Domain".
+
+A1, A2  Precisely So (Part II), 1937. Handy (Jam) Organization for the Chevrolet Division,
+        General Motors.  https://archive.org/details/Precisel1937_2
+F1, F2  Precisely So (Part I), 1937. Handy (Jam) Organization.
+        https://archive.org/details/Precisel1937
+B1, B2  Exercise and Health, 1949. Coronet Instructional Films.
+        https://archive.org/details/Exercise1949
+C1, C2  Shy Guy, 1947. Coronet Instructional Films.  https://archive.org/details/ShyGuy1947
+D1, D2  Health: Your Posture, 1953. Centron Corporation.  https://archive.org/details/HealthYo1953
+E1, E2  Speech: Platform Posture and Appearance, 1949. Centron Corporation.
+        https://archive.org/details/SpeechPl1949
+G1, G2  Body Care and Grooming, 1948. Audio Productions.  https://archive.org/details/BodyCare1948
+
+Cut points (source file, start, length) are in cuts.txt beside this file.

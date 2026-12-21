@@ -1,0 +1,14 @@
+A1 Precisel1937_2 07:13.000 3.000 apparatus-pulse
+A2 Precisel1937_2 03:52.550 2.060 fit-perfectly
+B1 Exercise1949 00:13.590 2.360 lets-stop
+B2 Exercise1949 00:25.430 3.050 real-balance
+C1 ShyGuy1947 01:45.610 2.030 oscillator
+C2 ShyGuy1947 00:38.850 2.230 outside-looking-in
+D1 HealthYo1953 02:55.310 2.820 mirror-crazy
+D2 HealthYo1953 02:59.000 2.700 tell-the-truth
+E1 SpeechPl1949 03:27.270 1.720 see-before-hear
+E2 SpeechPl1949 07:12.520 3.000 circular-motion
+F1 Precisel1937 05:35.980 2.010 light-pressure
+F2 Precisel1937 08:01.880 2.340 sharp-edge
+G1 BodyCare1948 02:20.400 2.360 wait-come-back
+G2 BodyCare1948 07:35.810 3.520 feel-it
