@@ -354,7 +354,7 @@ def main():
 
         # SAVED AND OPENED AGAIN: the song is in the show file.
         saved = db.saved_show()
-        note("the show file keeps the song", "music_song" in saved and "Check song" in saved,
+        note("the show file keeps the song", "music_song" in saved and "Steel Circuit" in saved,
              "music_song %s" % ("present" if "music_song" in saved else "missing"))
 
     notes.append("evidence in %s: %s" % (out, ", ".join(sorted(os.listdir(out)))))

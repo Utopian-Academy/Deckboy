@@ -1751,8 +1751,14 @@
       }
       // the song's own buttons, at the foot of the column
       const int fy = instRect.y + instRect.h - uiScaled(24);
-      const int b4 = (instRect.w - uiScaled(10)) / 4;
-      const auto foot = [&](int i) { return SDL_Rect {instRect.x + uiScaled(2) + i * (b4 + uiScaled(2)), fy, b4, uiScaled(22)}; };
+      // Shared by the length of each label (OPEN DEMO RENDER 9:16), so RENDER is not cut short.
+      static constexpr int kWeight[4] = {4, 4, 6, 4};
+      const int room = instRect.w - uiScaled(10);
+      const auto foot = [&](int i) {
+        int x = 0;
+        for (int k = 0; k < i; ++k) x += room * kWeight[k] / 18 + uiScaled(2);
+        return SDL_Rect {instRect.x + uiScaled(2) + x, fy, room * kWeight[i] / 18, uiScaled(22)};
+      };
       musicButton(foot(0), "OPEN", kMbImport, 0, "Open a PoopTracker song (.poop), or drop it here");
       musicButton(foot(1), "DEMO", kMbDemo, 0, "Open the demo song that comes with Deckboy");
       musicButton(foot(2), "RENDER", kMbRender, 0, "The song as a video file", musicRendering_);
