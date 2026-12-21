@@ -107,6 +107,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/code_source.hpp"
 #include "core/creatures.hpp"
 #include "core/io_utils.hpp"
+#include "core/atomic_file.hpp"
 #include "core/subtitle_parser.hpp"
 #include "core/caption_formats.hpp"
 #include "core/captioning.hpp"
