@@ -688,6 +688,10 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_av_sync.py --exe ./build/Deckboy
 
+      - name: Refused remote commands answer ERR
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_remote_answers.py --exe ./build/Deckboy
+
       # Lip sync comes back at once after a pause in the sound (a 70 ms freeze).
       - name: A/V step after a pause
         if: matrix.features == 'all'
