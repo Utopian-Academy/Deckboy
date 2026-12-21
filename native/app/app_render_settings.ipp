@@ -534,9 +534,11 @@
   // needed, each choosing its own widths, so two of them on the same card did
   // not line up with each other or with anything else. Handed a row's control
   // rect, a stepper now ends where every other control on the card ends.
-  void drawSettingsStepper(const SDL_Rect& rect, const std::string& value,
-                           int decAction, int incAction, const char* tag,
-                           const char* decGlyph = "-", const char* incGlyph = "+") {
+  // Returns the value box between the two steps, for a row that also
+  // clicks there.
+  SDL_Rect drawSettingsStepper(const SDL_Rect& rect, const std::string& value,
+                               int decAction, int incAction, const char* tag,
+                               const char* decGlyph = "-", const char* incGlyph = "+") {
     const int stepW = std::clamp(rect.w / 5, uiScaled(22), uiScaled(34));
     const SDL_Rect dec {rect.x, rect.y, stepW, rect.h};
     const SDL_Rect inc {rect.x + rect.w - stepW, rect.y, stepW, rect.h};
@@ -550,6 +552,7 @@
     drawSettingsStateFill(inc, false);
     drawCenteredTextSafe(controlRenderer_, fontSmall_, inc, incGlyph, settingsStateInk(false));
     settingsBtns_.push_back({inc, incAction, std::string(tag) + "_inc"});
+    return val;
   }
 
   // The settings page's row metrics, for card functions drawn outside the
@@ -1844,8 +1847,16 @@
           std::snprintf(g, sizeof(g), "%+.1f dB", project_.audioInputGainDb);
           std::string gl = g;
           if (project_.audioInputClipLatch) gl += "   CLIP";
-          drawSettingsStepper(gainRow, gl, kSettingsActionAudioInputGainDec,
-                              kSettingsActionAudioInputGainInc, "audio_input_gain");
+          const SDL_Rect gainValue =
+            drawSettingsStepper(gainRow, gl, kSettingsActionAudioInputGainDec,
+                                kSettingsActionAudioInputGainInc, "audio_input_gain");
+          // CLIP latches, so it needs a way off: clicking it. Nothing sent
+          // this action, so once the input clipped, CLIP stayed lit here and
+          // on the toolbar's recording meter until Deckboy was restarted.
+          if (project_.audioInputClipLatch) {
+            settingsBtns_.push_back({gainValue, kSettingsActionAudioInputClipClear,
+                                     "Lights when the input reached full scale with this gain. Click to clear."});
+          }
 
           SDL_Rect monoBtn = settingsRow(audioX, audioW, rowY, sRowH, "Input mono", sGap);
           drawPillToggle(monoBtn, project_.audioInputMono, "SUMMED", "STEREO");
@@ -8171,10 +8182,12 @@
         setOutputDisplayIndex(selectedDisplay);
       } else if (sb.action == kSettingsActionAudioInputGainDec) {
         project_.audioInputGainDb = std::clamp(project_.audioInputGainDb - 1.0, -40.0, 40.0);
+        project_.audioInputClipLatch = false;  // CLIP says "at this gain"
         markProjectDirty();
         return;
       } else if (sb.action == kSettingsActionAudioInputGainInc) {
         project_.audioInputGainDb = std::clamp(project_.audioInputGainDb + 1.0, -40.0, 40.0);
+        project_.audioInputClipLatch = false;  // CLIP says "at this gain"
         markProjectDirty();
         return;
       } else if (sb.action == kSettingsActionAudioInputClipClear) {
