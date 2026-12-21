@@ -509,7 +509,7 @@ to know about every kind, and each fails differently when one is missed:
 |-------|-------------------------|
 | `cueKindToken` (`core/utils.cpp`) | Saved as `"video"`, comes back a video cue pointed at a `timer://` path, racks and never plays |
 | `cueKindLabel` (`core/utils.cpp`) | The cue calls itself a Video everywhere in the UI |
-| The inspector's per-kind chain (`app_render_main.ipp`) | "no per-cue settings for this type" |
+| The inspector's per-kind chain (`app_render_inspector.ipp`) | "no per-cue settings for this type" |
 | `isSourceCueKind` / friends (`core/cue_helpers.hpp`) | Routed into the wrong capture backend, or out of one it needs |
 
 **There must be exactly one definition of each of those functions.** Both have
