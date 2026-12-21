@@ -90,7 +90,9 @@ nowhere near done, and the README linked a release page that did not exist.
 | `native/platform/pdf_import.hpp/cpp` | Slide decks. A PDF imports as one image cue per page, rendered once at import via each platform's OWN engine -- `Windows.Data.Pdf` (Edge's), CoreGraphics (Preview's), `pdftoppm` on Linux -- so nothing is bundled and nothing during a show depends on a document renderer. PowerPoint flattens builds and drops transitions on export; capture it live with a window-source cue instead. CoreGraphics' `CGPDFPageGetDrawingTransform` only scales DOWN, so the Mac sets the scale itself (every Mac slide came in at a quarter width from v0.89.0 to 0.99.421); `pdftoppm` needs `-cropbox` and `-scale-dimension-before-rotation` to match the other two; `tools/check_pdf_render.py` renders known pages on all three in CI |
 | `native/app/app_render_settings.ipp` | Settings modal render + action handler |
 | `native/app/app_render_output.ipp` | Output compositor → window/NDI/DeckLink/Spout blit |
-| `native/app/app_output_mgmt.ipp` | Output lifecycle: windows, streams, NDI, DeckLink, Spout |
+| `native/app/app_output_mgmt.ipp` | Output lifecycle: windows, displays, audio devices and patching, LTC, runtimes, warp. Includes the two below where their code used to stand |
+| `native/app/app_output_egress.ipp` | Recording, SRT/RTMP streams, the ffmpeg stream writer, the preview tap, HDR readback, `sendOutputStreamFrame()` |
+| `native/app/app_output_network.ipp` | NDI (with key and tally), DeckLink, Spout, ST 2110 + PTP, the NMOS node |
 | `native/platform/output_backend.hpp/cpp` | Output backend catalog + route planning |
 | `native/platform/nmos_node.hpp/cpp` | NMOS IS-04 registration + Node API and IS-05 Connection API for the ST 2110 senders. Own HTTP server + registration threads. Tear down ONLY via `shutdownNmosNode()` — see DEVNOTES |
 | `native/platform/siphon_spout.hpp/cpp` | Spout (Windows) / Syphon (macOS) texture sharing |
@@ -123,7 +125,7 @@ nowhere near done, and the README linked a release page that did not exist.
 ## Program-Monitor Tap (v0.81.0)
 
 The control window's preview is sampled from the **output's** finished composite,
-not the decoder. `captureOutputPreviewTap()` (`app_output_mgmt.ipp`) renders
+not the decoder. `captureOutputPreviewTap()` (`app_output_egress.ipp`) renders
 `compositorTexture` into a small target on the output renderer and reads it back
 once per presented frame; `app_update.ipp` uploads it to `controlPreviewTex_`.
 Two invariants: the tap is taken **before** warp/AOI -- the monitor is the
@@ -478,7 +480,7 @@ Output destinations (window, stream, NDI, DeckLink, Spout) follow a catalog + ro
 2. `OutputBackendRouteRequest` in `output_backend.hpp` — built from `OutputTarget` fields (per-output enable flags)
 3. `planOutputBackendRoute()` — converts request → `OutputBackendRoutePlan` with ordered steps annotated with support status
 4. `OutputBackendRuntimeRoute` in `app_output_mgmt.ipp` — resolved at runtime, drives `*RouteActive` bools in the render loop
-5. Send/shutdown functions in `app_output_mgmt.ipp` — `sendOutputNdiFrame()`, `sendOutputDeckLinkFrame()`, `sendOutputSpoutFrame()`, etc.
+5. Send/shutdown functions in `app_output_network.ipp` — `sendOutputNdiFrame()`, `sendOutputDeckLinkFrame()`, `sendOutputSpoutFrame()`, etc.
 6. Render loop in `app_render_output.ipp` — checks `*RouteActive`, calls send functions, manages egress capture
 7. Settings UI in `app_render_settings.ipp` — toggle + config per backend in the Video Outputs tab
 8. Serialization in `main.cpp` — fields appended to OutputTarget record
