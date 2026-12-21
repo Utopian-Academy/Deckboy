@@ -88,7 +88,8 @@ nowhere near done, and the README linked a release page that did not exist.
 | `native/platform/integration_backend.cpp` | Backend catalog for ATEM/NDI/MTC/LTC/Art-Net |
 | `native/platform/capture_backend.cpp/hpp` | Source capture (camera/window/screen). Windows WINDOW capture is Windows.Graphics.Capture via ffmpeg's `gfxcapture` (DPI-correct, follows the window, ignores occlusion), selected by HWND; gdigrab is the desktop/region path and the automatic fallback. WGC is REPAINT-driven, so the engine's `serviceWindowCaptureWatchdog` nudges a silent window and swaps to the fallback if nothing ever arrives |
 | `native/platform/pdf_import.hpp/cpp` | Slide decks. A PDF imports as one image cue per page, rendered once at import via each platform's OWN engine -- `Windows.Data.Pdf` (Edge's), CoreGraphics (Preview's), `pdftoppm` on Linux -- so nothing is bundled and nothing during a show depends on a document renderer. PowerPoint flattens builds and drops transitions on export; capture it live with a window-source cue instead. CoreGraphics' `CGPDFPageGetDrawingTransform` only scales DOWN, so the Mac sets the scale itself (every Mac slide came in at a quarter width from v0.89.0 to 0.99.421); `pdftoppm` needs `-cropbox` and `-scale-dimension-before-rotation` to match the other two; `tools/check_pdf_render.py` renders known pages on all three in CI |
-| `native/app/app_render_settings.ipp` | Settings modal render + action handler |
+| `native/app/app_render_settings.ipp` | Settings modal render |
+| `native/app/app_settings_actions.ipp` | Settings action handler (`handleSettingsClick` and its Part2/Part3), included by `app_render_settings.ipp` |
 | `native/app/app_render_output.ipp` | Output compositor → window/NDI/DeckLink/Spout blit |
 | `native/app/app_output_mgmt.ipp` | Output lifecycle: windows, displays, audio devices and patching, LTC, runtimes, warp. Includes the two below where their code used to stand |
 | `native/app/app_output_egress.ipp` | Recording, SRT/RTMP streams, the ffmpeg stream writer, the preview tap, HDR readback, `sendOutputStreamFrame()` |
@@ -354,7 +355,7 @@ and let the audit confirm it. Two constants sharing a value once killed the
 Processing sub-tab (634–637, v0.76.24); a value inside a block does the same
 thing to whichever handler runs second.
 
-Pattern: define constants → add UI in `app_render_settings.ipp` → handle in settings action handler.
+Pattern: define constants → add UI in `app_render_settings.ipp` → handle in the settings action handler (`app_settings_actions.ipp`).
 
 Recent additions (v0.76.14):
 - `kSettingsActionMascotToggle = 634` — flips `Project::splashCharacter` between `deckbot` and `deckgirl`; calls `refreshSplashAsset`.

@@ -32,6 +32,7 @@ UI_FILES = [
     "native/app/app_render_inspector.ipp",
     "native/app/app_render_control.ipp",
     "native/app/app_render_settings.ipp",
+    "native/app/app_settings_actions.ipp",
     "native/app/app_render_output.ipp",
     "native/app/app_overlays.ipp",
     "native/app/app_ui_widgets.ipp",
