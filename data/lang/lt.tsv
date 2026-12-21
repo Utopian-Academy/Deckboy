@@ -6192,3 +6192,30 @@ light sweep	šviesos perbraukimas
 once, from the take	vieną kartą, nuo paleidimo
 over and over	vėl ir vėl
 repeat	kartoti
+EDIT is on: the keys write notes	REDAGUOTI įjungta: klavišai rašo natas
+INSTRUMENTS	INSTRUMENTAI
+MUSIC CELL: no such row or channel	MUSIC CELL: tokios eilutės ar kanalo nėra
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: nėra vietos kitam instrumentui
+MUSIC INST ADD: no such file	MUSIC INST ADD: tokio failo nėra
+MUSIC INST: no such instrument	MUSIC INST: tokio instrumento nėra
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: šablonų numeriai šešioliktainiai, pvz. 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 eilučių
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: daugiausia 256 šablonai
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: daugiausia 64 simboliai
+Song title	Dainos pavadinimas
+Z S X D C... play notes - Space: EDIT	Z S X D C... groja natas - Space: REDAGUOTI
+a deck plays this as the Tracker source	rinkinys groja tai kaip Tracker šaltinį
+a parameter needs an effect: type its letter first	parametrui reikia efekto: pirmiausia įveskite jo raidę
+a song has at most 255 instruments	dainoje daugiausia 255 instrumentai
+at most 64 characters	daugiausia 64 simboliai
+could not write the sound	nepavyko įrašyti garso
+drop a video or a sound here	numeskite čia vaizdo įrašą arba garsą
+no clear pitch in this sound: the tune stays as it is	šiame garse nėra aiškaus aukščio: derinimas lieka toks, koks yra
+nothing could be read from it	iš jo nepavyko nieko perskaityti
+pingpong: start to end to start	pingpongas: nuo pradžios iki pabaigos ir atgal
+that would leave C-0 to B-7	tai išeitų už C-0 - B-7 ribų
+the instrument's file is still being read	instrumento failas dar skaitomas
+the tracker source fills its output's shape	trekerio šaltinis užpildo savo išvesties formą
+the tracker source is 9:16, as PoopTracker's video	trekerio šaltinis yra 9:16, kaip PoopTracker vaizdo įrašas
+there is no {1}xx effect here	čia nėra efekto {1}xx
+the demo song is not in this download	demonstracinės dainos šiame atsisiuntime nėra

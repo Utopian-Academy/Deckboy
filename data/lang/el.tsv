@@ -6460,3 +6460,30 @@ light sweep	σάρωση φωτός
 once, from the take	μία φορά, από τη μετάδοση
 over and over	ξανά και ξανά
 repeat	επανάληψη
+EDIT is on: the keys write notes	Η ΕΠΕΞΕΡΓΑΣΙΑ είναι ενεργή: τα πλήκτρα γράφουν νότες
+INSTRUMENTS	ΟΡΓΑΝΑ
+MUSIC CELL: no such row or channel	MUSIC CELL: δεν υπάρχει τέτοια γραμμή ή κανάλι
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: δεν υπάρχει χώρος για άλλο όργανο
+MUSIC INST ADD: no such file	MUSIC INST ADD: δεν υπάρχει τέτοιο αρχείο
+MUSIC INST: no such instrument	MUSIC INST: δεν υπάρχει τέτοιο όργανο
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: αριθμοί μοτίβων σε hex, π.χ. 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 γραμμές
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: το πολύ 256 μοτίβα
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: το πολύ 64 χαρακτήρες
+Song title	Τίτλος τραγουδιού
+Z S X D C... play notes - Space: EDIT	Z S X D C... παίζουν νότες - Space: ΕΠΕΞΕΡΓΑΣΙΑ
+a deck plays this as the Tracker source	ένα deck το παίζει ως πηγή Tracker
+a parameter needs an effect: type its letter first	μια παράμετρος θέλει εφέ: πληκτρολογήστε πρώτα το γράμμα του
+a song has at most 255 instruments	ένα τραγούδι έχει το πολύ 255 όργανα
+at most 64 characters	το πολύ 64 χαρακτήρες
+could not write the sound	δεν ήταν δυνατή η εγγραφή του ήχου
+drop a video or a sound here	αφήστε εδώ ένα βίντεο ή έναν ήχο
+no clear pitch in this sound: the tune stays as it is	κανένα σαφές τονικό ύψος σε αυτόν τον ήχο: το κούρδισμα μένει ως έχει
+nothing could be read from it	δεν διαβάστηκε τίποτα από αυτό
+pingpong: start to end to start	πινγκ-πονγκ: από την αρχή στο τέλος και πίσω
+that would leave C-0 to B-7	έτσι θα έβγαινε εκτός C-0 έως B-7
+the instrument's file is still being read	το αρχείο του οργάνου διαβάζεται ακόμη
+the tracker source fills its output's shape	η πηγή tracker γεμίζει το σχήμα της εξόδου της
+the tracker source is 9:16, as PoopTracker's video	η πηγή tracker είναι 9:16, όπως το βίντεο του PoopTracker
+there is no {1}xx effect here	δεν υπάρχει εφέ {1}xx εδώ
+the demo song is not in this download	το τραγούδι επίδειξης δεν περιλαμβάνεται σε αυτή τη λήψη

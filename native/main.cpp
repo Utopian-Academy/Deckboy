@@ -36,6 +36,7 @@
 //          app_overlays.ipp     — lower-third overlay management
 //          app_render_control.ipp — transport control panel rendering
 //          app_render_main.ipp  — main control window rendering
+//          app_render_inspector.ipp — the cue inspector
 //          app_geometry.ipp     — cue/output geometry calculations
 //          app_render_output.ipp — output window compositor + NDI/DeckLink
 //          app_ui_widgets.ipp   — reusable UI widget functions
@@ -127,6 +128,8 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/dmg_chip.hpp"
 #include "extras/tide/tide.hpp"
 #include "core/caroline_song.hpp"
+#include "core/music_live.hpp"
+#include "core/poop_import.hpp"
 #include "engine/stage_timings.hpp"
 #include "engine/hap_decoder.hpp"
 #include "engine/gpu_readback.hpp"
@@ -4105,6 +4108,8 @@ class App {
 #include "app/app_update.ipp"
   // Lower-third overlay management
 #include "app/app_overlays.ipp"
+  // The tracker's music mode: notes that play clips, as PoopTracker
+#include "app/app_music_tracker.ipp"
   // The MIDI and OSC monitor: every message, and what Deckboy did with it
 #include "app/app_input_monitor.ipp"
 #include "app/app_midi_map.ipp"
@@ -4121,6 +4126,7 @@ class App {
   // deleted in v0.81.5 after ~1,646 lines of it had silently drifted out of sync
   // with the real one and been edited by mistake more than once.)
 #include "app/app_render_main.ipp"
+#include "app/app_render_inspector.ipp"
 #include "app/app_layouts.ipp"
   // Geometry: cue/output geometry calculations (crop, scale, rotation)
 #include "app/app_geometry.ipp"
@@ -11965,6 +11971,7 @@ class App {
   std::mutex vmixClientsMutex_;            // protects the two containers below
   std::vector<SocketHandle> vmixClients_;
   std::set<SocketHandle> vmixSubscribers_;
+  std::set<SocketHandle> vmixSendFailed_;  // vMix thread only: dropped at the end of the pass
   // The document and the tally string, rebuilt on the MAIN thread beside the
   // status snapshot. The server thread only ever reads these two strings, so
   // it never walks the project while the main thread is editing it.

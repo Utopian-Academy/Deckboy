@@ -6470,3 +6470,30 @@ light sweep	تێپەڕینی ڕووناکی
 once, from the take	یەک جار، لە کاتی پەخشەوە
 over and over	دووبارە و دووبارە
 repeat	دووبارەکردنەوە
+EDIT is on: the keys write notes	دەستکاری چالاکە: کلیلەکان نۆتە دەنووسن
+INSTRUMENTS	ئامێرەکانی مۆسیقا
+MUSIC CELL: no such row or channel	MUSIC CELL: ڕیز یان کەناڵی وا نییە
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: شوێن بۆ ئامێرێکی تر نییە
+MUSIC INST ADD: no such file	MUSIC INST ADD: پەڕگەی وا نییە
+MUSIC INST: no such instrument	MUSIC INST: ئامێری وا نییە
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: ژمارەی نەخشەکان بە هێکس، بۆ نموونە 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1 تا 256 ڕیز
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: زۆرترین 256 نەخشە
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: زۆرترین 64 پیت
+Song title	ناونیشانی گۆرانی
+Z S X D C... play notes - Space: EDIT	Z S X D C... نۆتە لێدەدەن - Space: دەستکاری
+a deck plays this as the Tracker source	دێکێک ئەمە وەک سەرچاوەی تراکەر لێدەدات
+a parameter needs an effect: type its letter first	پارامەتەر کاریگەرییەکی دەوێت: یەکەم پیتەکەی بنووسە
+a song has at most 255 instruments	گۆرانییەک زۆرترین 255 ئامێری هەیە
+at most 64 characters	زۆرترین 64 پیت
+could not write the sound	نەتوانرا دەنگەکە بنووسرێت
+drop a video or a sound here	ڤیدیۆ یان دەنگێک لێرە دابنێ
+no clear pitch in this sound: the tune stays as it is	ئەم دەنگە بەرزییەکی ڕوونی نییە: کۆکەکە وەک خۆی دەمێنێتەوە
+nothing could be read from it	هیچ شتێک لێی نەخوێندرایەوە
+pingpong: start to end to start	چوون و هاتنەوە: لە سەرەتاوە بۆ کۆتایی و بۆ سەرەتا
+that would leave C-0 to B-7	ئەوە لە C-0 تا B-7 دەردەچێت
+the instrument's file is still being read	پەڕگەی ئامێرەکە هێشتا دەخوێندرێتەوە
+the tracker source fills its output's shape	سەرچاوەی تراکەر شێوەی دەرچوونەکەی پڕ دەکاتەوە
+the tracker source is 9:16, as PoopTracker's video	سەرچاوەی تراکەر 9:16ە، وەک ڤیدیۆی PoopTracker
+there is no {1}xx effect here	کاریگەریی {1}xx لێرە نییە
+the demo song is not in this download	گۆرانیی نموونە لەم داگرتنەدا نییە
