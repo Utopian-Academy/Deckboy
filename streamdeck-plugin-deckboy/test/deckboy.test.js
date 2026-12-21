@@ -134,6 +134,74 @@ test('a key hears OK, ERR or nothing, in the order it pressed', async () => {
 	await new Promise((resolve) => server.close(resolve))
 })
 
+// A stand-in desk with a passphrase set: nothing but ERR AUTH until it hears
+// the right one, OK AUTH for it, and ERR AUTH: wrong passphrase otherwise.
+async function lockedDesk(passphrase) {
+	const accepted = []
+	const heard = []
+	const server = net.createServer((socket) => {
+		accepted.push(socket)
+		socket.setEncoding('utf8')
+		let authed = false
+		let pending = ''
+		socket.on('data', (chunk) => {
+			pending += chunk
+			let cut
+			while ((cut = pending.indexOf('\n')) >= 0) {
+				const line = pending.slice(0, cut).trim()
+				pending = pending.slice(cut + 1)
+				heard.push(line)
+				if (line.startsWith('AUTH ')) {
+					authed = line.slice(5) === passphrase
+					socket.write(authed ? 'OK AUTH\n' : 'ERR AUTH: wrong passphrase\n')
+				} else if (!authed) socket.write('ERR AUTH: send AUTH <passphrase> first\n')
+				else if (line === 'STATUS') socket.write('DECKBOY_0.01 focus=1 decks=1\nDECK 1 status=Paused\n')
+				else socket.write('OK ' + line + '\n')
+			}
+		})
+	})
+	await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+	const stop = async () => {
+		for (const s of accepted) s.destroy()
+		await new Promise((resolve) => server.close(resolve))
+	}
+	return { port: server.address().port, heard, stop }
+}
+
+test('with the passphrase, a locked desk answers and the key reads its state', async () => {
+	const desk = await lockedDesk('show-night-42')
+	const link = new DeckboyLink()
+	const status = new Promise((resolve) => link.on('status', (s) => s.decks && resolve(s)))
+	link.configure('127.0.0.1', desk.port, 'show-night-42')
+	const fields = await status
+	assert.equal(desk.heard[0], 'AUTH show-night-42', 'AUTH goes first')
+	assert.equal(transportTitle(fields, link.authProblem), 'HELD')
+	const ok = await new Promise((resolve) => link.send('TAKE 2', resolve))
+	assert.equal(ok, true, 'OK AUTH did not stand in for the TAKE\'s answer')
+	link.shutdown()
+	await desk.stop()
+})
+
+test('without it the key says so, and a wrong one is not sent again', async () => {
+	const desk = await lockedDesk('show-night-42')
+	const link = new DeckboyLink()
+	const needed = new Promise((resolve) => link.on('status', () => link.authProblem && resolve()))
+	link.configure('127.0.0.1', desk.port)
+	await needed
+	assert.equal(link.authProblem, 'needed')
+	assert.equal(transportTitle(link.status, link.authProblem), 'pass?')
+
+	const refused = new Promise((resolve) => link.once('disconnected', resolve))
+	link.configure('127.0.0.1', desk.port, 'wrong-one')
+	await refused
+	assert.equal(link.authProblem, 'refused')
+	await new Promise((resolve) => setTimeout(resolve, 2500))   // past the reconnect delay
+	assert.equal(desk.heard.filter((l) => l === 'AUTH wrong-one').length, 1,
+		'a refused passphrase is not tried again by itself')
+	link.shutdown()
+	await desk.stop()
+})
+
 test('it comes back on its own after Deckboy restarts', async () => {
 	const accepted = []
 	const server = net.createServer((socket) => accepted.push(socket))

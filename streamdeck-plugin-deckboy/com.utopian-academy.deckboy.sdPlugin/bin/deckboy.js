@@ -39,17 +39,29 @@ export class DeckboyLink extends EventEmitter {
 		// ERR, so the next OK or ERR is the oldest press's answer.
 		this.awaiting = []
 		this.answerMs = ANSWER_MS
+		// Deckboy's Companion passphrase, for a desk on another machine that
+		// has one set. Without it such a desk answers nothing but
+		// "ERR AUTH", which used to read as an idle deck.
+		this.passphrase = ''
+		// 'needed' (the desk wants a passphrase), 'refused' (the one given is
+		// wrong), or '' (nothing in the way).
+		this.authProblem = ''
 	}
 
 	// Called whenever a key's settings name a different machine. Reconnects
 	// only when something actually changed, so retyping a port in the property
 	// inspector does not drop a live connection on every keystroke.
-	configure(host, port) {
+	configure(host, port, passphrase) {
 		const nextHost = (host || '127.0.0.1').trim() || '127.0.0.1'
 		const nextPort = Number(port) || 5510
-		if (nextHost === this.host && nextPort === this.port && this.socket) return
+		// One line, as Deckboy reads it: a line break would end the AUTH.
+		const nextPass = String(passphrase || '').replace(/[\r\n]+/g, '')
+		if (nextHost === this.host && nextPort === this.port && nextPass === this.passphrase &&
+			(this.socket || this.authProblem === 'refused')) return
 		this.host = nextHost
 		this.port = nextPort
+		this.passphrase = nextPass
+		this.authProblem = ''
 		this.connect()
 	}
 
@@ -61,6 +73,11 @@ export class DeckboyLink extends EventEmitter {
 		socket.setEncoding('utf8')
 		socket.on('connect', () => {
 			this.connected = true
+			// First, before anything else: with a passphrase set, Deckboy
+			// answers nothing from another machine until it has heard this.
+			// Its answer (OK AUTH, or ERR AUTH: wrong passphrase) belongs to
+			// no key, so it never settles a press.
+			if (this.passphrase) socket.write(`AUTH ${this.passphrase}\n`)
 			this.emit('connected')
 			this.startStatusPolling()
 		})
@@ -77,7 +94,9 @@ export class DeckboyLink extends EventEmitter {
 		this.stopStatusPolling()
 		this.settleAll(false)
 		this.emit('disconnected')
-		if (this.stopped) return
+		// A refused passphrase is not tried again until the settings change:
+		// Deckboy ends the connection after five wrong ones.
+		if (this.stopped || this.authProblem === 'refused') return
 		clearTimeout(this.retryTimer)
 		this.retryTimer = setTimeout(() => this.connect(), RETRY_MS)
 	}
@@ -143,7 +162,32 @@ export class DeckboyLink extends EventEmitter {
 			const line = this.buffer.slice(0, cut).trim()
 			this.buffer = this.buffer.slice(cut + 1)
 			if (!line) continue
+			if (line === 'OK AUTH') {
+				this.authProblem = ''
+				continue
+			}
+			if (line.startsWith('ERR AUTH: wrong')) {
+				this.authProblem = 'refused'
+				this.status = {}
+				this.emit('status', this.status)
+				this.close()
+				this.buffer = ''
+				this.emit('disconnected')
+				return
+			}
+			if (line.startsWith('ERR AUTH')) {
+				// The answer to a command sent without the passphrase: that
+				// command's ERR, and the reason the deck shows no state.
+				if (this.authProblem !== 'needed') {
+					this.authProblem = 'needed'
+					this.emit('status', this.status)
+				}
+				this.settle(false)
+				this.emit('reply', line)
+				continue
+			}
 			if (line.startsWith('DECKBOY_')) {
+				this.authProblem = ''        // a report means the desk is talking to us
 				this.pending = { ...parseStatus(line), decks: {} }
 				continue
 			}
@@ -189,7 +233,10 @@ export function parseStatus(line) {
 // that says "LIVE". It reads the FOCUSED playlist's status=, which is where
 // the desk says it (DECK n ... status=Playing). It used to look for a
 // state= field the desk never sends, so every key read "ready".
-export function transportTitle(status) {
+export function transportTitle(status, authProblem = '') {
+	// What the desk is waiting for, in a word that fits a key: it refuses
+	// everything until it hears the right passphrase.
+	if (authProblem) return 'pass?'
 	if (!status || Object.keys(status).length === 0) return 'offline'
 	const decks = status.decks || {}
 	const deck = decks[status.focus] || decks['1'] || {}
