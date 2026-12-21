@@ -10,6 +10,7 @@ choice and says so (a toast); four clicks are four changes.
 """
 import argparse
 import re
+import shutil
 import sys
 import tempfile
 import time
@@ -55,7 +56,10 @@ def main():
     ap.add_argument("--exe", default=str(ROOT / "build/windows/Release/Deckboy.exe"))
     args = ap.parse_args()
     work = Path(tempfile.mkdtemp(prefix="deckboy-tally-off-"))
-    with Runtime(args.exe, work, SHOW) as db:
+    # A copy: the desk saves into the show it runs, and the starter pack in
+    # the checkout is what the later checks copy from.
+    shutil.copytree(SHOW.parent, work / "show")
+    with Runtime(args.exe, work / "run", work / "show" / SHOW.name) as db:
         time.sleep(2.0)
         check(click(db, "SETTINGS", "SETUP", "MENU"), "the settings window opens")
         check(click(db, "CONTROL"), "its Control tab opens")
