@@ -15,6 +15,10 @@ import { EventEmitter } from 'node:events'
 
 const RETRY_MS = 2000
 const STATUS_MS = 500
+// How long a key waits for Deckboy's OK or ERR before it says the press was
+// not answered. The desk runs a command on its next frame, so a healthy one
+// answers in well under this.
+const ANSWER_MS = 3000
 
 export class DeckboyLink extends EventEmitter {
 	constructor() {
@@ -27,7 +31,14 @@ export class DeckboyLink extends EventEmitter {
 		this.retryTimer = null
 		this.statusTimer = null
 		this.status = {}
+		this.pending = null
 		this.stopped = false
+		// Presses waiting for their OK or ERR, oldest first. Deckboy answers a
+		// connection's commands in the order they came, and STATUS (the only
+		// thing sent without a press) answers with report lines, never OK or
+		// ERR, so the next OK or ERR is the oldest press's answer.
+		this.awaiting = []
+		this.answerMs = ANSWER_MS
 	}
 
 	// Called whenever a key's settings name a different machine. Reconnects
@@ -64,6 +75,7 @@ export class DeckboyLink extends EventEmitter {
 		this.connected = false
 		this.socket = null
 		this.stopStatusPolling()
+		this.settleAll(false)
 		this.emit('disconnected')
 		if (this.stopped) return
 		clearTimeout(this.retryTimer)
@@ -73,6 +85,7 @@ export class DeckboyLink extends EventEmitter {
 	close() {
 		clearTimeout(this.retryTimer)
 		this.stopStatusPolling()
+		this.settleAll(false)
 		if (this.socket) {
 			this.socket.removeAllListeners()
 			this.socket.destroy()
@@ -86,16 +99,43 @@ export class DeckboyLink extends EventEmitter {
 		this.close()
 	}
 
-	send(command) {
+	// With onAnswer, it is called once: true for Deckboy's OK, false for its
+	// ERR, for a dropped connection or for no answer in ANSWER_MS. A key used
+	// to show its tick the moment the line was written, so a TAKE of a cue
+	// that is not there, or one refused for want of a passphrase, looked done.
+	send(command, onAnswer) {
 		const line = String(command || '').trim()
 		if (!line) return false
 		if (!this.connected || !this.socket) return false
+		if (onAnswer) {
+			const entry = { onAnswer, timer: null }
+			entry.timer = setTimeout(() => {
+				const at = this.awaiting.indexOf(entry)
+				if (at >= 0) this.awaiting.splice(at, 1)
+				onAnswer(false)
+			}, this.answerMs)
+			this.awaiting.push(entry)
+		}
 		this.socket.write(line + '\n')
 		return true
 	}
 
-	// Deckboy answers line by line. STATUS comes back as one line of
-	// space-separated key=value pairs, which is what drives the key titles.
+	settle(ok) {
+		const entry = this.awaiting.shift()
+		if (!entry) return
+		clearTimeout(entry.timer)
+		entry.onAnswer(ok)
+	}
+
+	settleAll(ok) {
+		while (this.awaiting.length) this.settle(ok)
+	}
+
+	// Deckboy answers line by line. STATUS comes back as a header line
+	// (DECKBOY_0.01 focus=2 decks=3 ...), then one DECK n line per playlist,
+	// then OUTPUT lines. The header and the DECK lines drive the key titles;
+	// every other line that is not a reply (OUTPUT ...) is skipped, so the
+	// last line of a STATUS no longer replaces what the first ones said.
 	onData(chunk) {
 		this.buffer += chunk
 		let cut
@@ -103,12 +143,21 @@ export class DeckboyLink extends EventEmitter {
 			const line = this.buffer.slice(0, cut).trim()
 			this.buffer = this.buffer.slice(cut + 1)
 			if (!line) continue
-			if (line.includes('=')) {
-				this.status = parseStatus(line)
-				this.emit('status', this.status)
-			} else {
-				this.emit('reply', line)
+			if (line.startsWith('DECKBOY_')) {
+				this.pending = { ...parseStatus(line), decks: {} }
+				continue
 			}
+			const deck = /^DECK (\d+) /.exec(line)
+			if (deck && line.includes('=')) {
+				if (!this.pending) this.pending = { decks: {} }
+				this.pending.decks[deck[1]] = parseStatus(line)
+				this.status = this.pending
+				this.emit('status', this.status)
+				continue
+			}
+			if (/^OK\b/.test(line)) this.settle(true)
+			else if (/^ERR\b/.test(line)) this.settle(false)
+			if (/^(OK|ERR)\b/.test(line) || !line.includes('=')) this.emit('reply', line)
 		}
 	}
 
@@ -125,25 +174,34 @@ export class DeckboyLink extends EventEmitter {
 }
 
 // One line of `key=value key=value` into an object. Values keep their text:
-// a timecode is not a number and turning it into one loses the frames.
+// a timecode is not a number and turning it into one loses the frames. A
+// quoted value (name="Main stage") is one value, spaces and all.
 export function parseStatus(line) {
 	const out = {}
-	for (const token of String(line).split(/\s+/)) {
-		const eq = token.indexOf('=')
-		if (eq <= 0) continue
-		out[token.slice(0, eq)] = token.slice(eq + 1)
+	for (const m of String(line).matchAll(/(?:^|\s)([A-Za-z_][\w]*)=("([^"]*)"|\S*)/g)) {
+		out[m[1]] = m[3] !== undefined ? m[3] : m[2]
 	}
 	return out
 }
 
 // What a transport key should say under it. Deliberately short: a Stream Deck
 // key is 72 pixels and a title that wraps to three lines says less than one
-// that says "LIVE".
+// that says "LIVE". It reads the FOCUSED playlist's status=, which is where
+// the desk says it (DECK n ... status=Playing). It used to look for a
+// state= field the desk never sends, so every key read "ready".
 export function transportTitle(status) {
 	if (!status || Object.keys(status).length === 0) return 'offline'
-	const state = status.state || status.deck1_state || ''
-	if (state === 'playing') return 'LIVE'
-	if (state === 'paused') return 'HELD'
-	if (state === 'stopped') return 'STOP'
-	return state || 'ready'
+	const decks = status.decks || {}
+	const deck = decks[status.focus] || decks['1'] || {}
+	const state = String(deck.status || '')
+	switch (state.toLowerCase()) {
+		case 'playing':
+			return 'LIVE'
+		case 'paused':
+			return 'HELD'
+		case 'stopped':
+			return 'STOP'
+		default:
+			return state || 'ready'
+	}
 }
