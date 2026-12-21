@@ -15,6 +15,10 @@ import { EventEmitter } from 'node:events'
 
 const RETRY_MS = 2000
 const STATUS_MS = 500
+// How long a key waits for Deckboy's OK or ERR before it says the press was
+// not answered. The desk runs a command on its next frame, so a healthy one
+// answers in well under this.
+const ANSWER_MS = 3000
 
 export class DeckboyLink extends EventEmitter {
 	constructor() {
@@ -29,6 +33,12 @@ export class DeckboyLink extends EventEmitter {
 		this.status = {}
 		this.pending = null
 		this.stopped = false
+		// Presses waiting for their OK or ERR, oldest first. Deckboy answers a
+		// connection's commands in the order they came, and STATUS (the only
+		// thing sent without a press) answers with report lines, never OK or
+		// ERR, so the next OK or ERR is the oldest press's answer.
+		this.awaiting = []
+		this.answerMs = ANSWER_MS
 	}
 
 	// Called whenever a key's settings name a different machine. Reconnects
@@ -65,6 +75,7 @@ export class DeckboyLink extends EventEmitter {
 		this.connected = false
 		this.socket = null
 		this.stopStatusPolling()
+		this.settleAll(false)
 		this.emit('disconnected')
 		if (this.stopped) return
 		clearTimeout(this.retryTimer)
@@ -74,6 +85,7 @@ export class DeckboyLink extends EventEmitter {
 	close() {
 		clearTimeout(this.retryTimer)
 		this.stopStatusPolling()
+		this.settleAll(false)
 		if (this.socket) {
 			this.socket.removeAllListeners()
 			this.socket.destroy()
@@ -87,12 +99,36 @@ export class DeckboyLink extends EventEmitter {
 		this.close()
 	}
 
-	send(command) {
+	// With onAnswer, it is called once: true for Deckboy's OK, false for its
+	// ERR, for a dropped connection or for no answer in ANSWER_MS. A key used
+	// to show its tick the moment the line was written, so a TAKE of a cue
+	// that is not there, or one refused for want of a passphrase, looked done.
+	send(command, onAnswer) {
 		const line = String(command || '').trim()
 		if (!line) return false
 		if (!this.connected || !this.socket) return false
+		if (onAnswer) {
+			const entry = { onAnswer, timer: null }
+			entry.timer = setTimeout(() => {
+				const at = this.awaiting.indexOf(entry)
+				if (at >= 0) this.awaiting.splice(at, 1)
+				onAnswer(false)
+			}, this.answerMs)
+			this.awaiting.push(entry)
+		}
 		this.socket.write(line + '\n')
 		return true
+	}
+
+	settle(ok) {
+		const entry = this.awaiting.shift()
+		if (!entry) return
+		clearTimeout(entry.timer)
+		entry.onAnswer(ok)
+	}
+
+	settleAll(ok) {
+		while (this.awaiting.length) this.settle(ok)
 	}
 
 	// Deckboy answers line by line. STATUS comes back as a header line
@@ -119,6 +155,8 @@ export class DeckboyLink extends EventEmitter {
 				this.emit('status', this.status)
 				continue
 			}
+			if (/^OK\b/.test(line)) this.settle(true)
+			else if (/^ERR\b/.test(line)) this.settle(false)
 			if (/^(OK|ERR)\b/.test(line) || !line.includes('=')) this.emit('reply', line)
 		}
 	}

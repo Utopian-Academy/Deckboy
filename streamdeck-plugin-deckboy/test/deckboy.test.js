@@ -91,6 +91,49 @@ test('it connects, sends, and reads a status line back', async () => {
 	await new Promise((resolve) => server.close(resolve))
 })
 
+test('a key hears OK, ERR or nothing, in the order it pressed', async () => {
+	// What the desk does: every command gets one OK or ERR, in order; STATUS
+	// gets its report and no OK. SILENT stands for a desk that never answers.
+	const accepted = []
+	const server = net.createServer((socket) => {
+		accepted.push(socket)
+		socket.setEncoding('utf8')
+		let pending = ''
+		socket.on('data', (chunk) => {
+			pending += chunk
+			let cut
+			while ((cut = pending.indexOf('\n')) >= 0) {
+				const line = pending.slice(0, cut).trim()
+				pending = pending.slice(cut + 1)
+				if (line === 'STATUS') socket.write('DECKBOY_0.01 focus=1 decks=1\nDECK 1 status=Stopped\n')
+				else if (line === 'TAKE 3') socket.write('OK TAKE: cue 3\n')
+				else if (line === 'TAKE 99') socket.write('ERR TAKE: no cue 99\n')
+			}
+		})
+	})
+	await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+	const port = server.address().port
+
+	const link = new DeckboyLink()
+	link.answerMs = 200
+	link.configure('127.0.0.1', port)
+	await new Promise((resolve) => link.once('connected', resolve))
+
+	const answer = (command) => new Promise((resolve) => assert.equal(link.send(command, resolve), true))
+	const [good, bad, silent] = await Promise.all([answer('TAKE 3'), answer('TAKE 99'), answer('SILENT')])
+	assert.equal(good, true, 'OK shows the tick')
+	assert.equal(bad, false, 'ERR shows the alert')
+	assert.equal(silent, false, 'no answer at all is not a tick either')
+
+	// A dropped connection answers every waiting press, with an alert.
+	const lost = answer('SILENT')
+	link.shutdown()
+	assert.equal(await lost, false)
+
+	for (const s of accepted) s.destroy()
+	await new Promise((resolve) => server.close(resolve))
+})
+
 test('it comes back on its own after Deckboy restarts', async () => {
 	const accepted = []
 	const server = net.createServer((socket) => accepted.push(socket))

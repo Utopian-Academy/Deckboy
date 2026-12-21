@@ -136,9 +136,11 @@ function connectToStreamDeck() {
 				}
 				// The alert is the honest answer to a key that did nothing:
 				// on a show machine, a button that looks like it worked and
-				// did not is worse than one that says so.
-				if (link.send(command)) showOk(context)
-				else showAlert(context)
+				// did not is worse than one that says so. So the tick waits
+				// for Deckboy's OK, and its ERR is an alert.
+				if (!link.send(command, (ok) => (ok ? showOk(context) : showAlert(context)))) {
+					showAlert(context)
+				}
 				break
 			}
 			default:
