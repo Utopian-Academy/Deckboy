@@ -6427,3 +6427,30 @@ light sweep	barrido de luz
 once, from the take	una vez, desde la toma
 over and over	una y otra vez
 repeat	repetir
+EDIT is on: the keys write notes	EDITAR está activo: las teclas escriben notas
+INSTRUMENTS	INSTRUMENTOS
+MUSIC CELL: no such row or channel	MUSIC CELL: no existe esa fila o canal
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: no hay sitio para otro instrumento
+MUSIC INST ADD: no such file	MUSIC INST ADD: no existe ese archivo
+MUSIC INST: no such instrument	MUSIC INST: no existe ese instrumento
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: números de patrón en hex, p. ej. 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: de 1 a 256 filas
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: 256 patrones como máximo
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: 64 caracteres como máximo
+Song title	Título de la canción
+Z S X D C... play notes - Space: EDIT	Z S X D C... tocan notas - Space: EDITAR
+a deck plays this as the Tracker source	un deck lo reproduce como fuente Tracker
+a parameter needs an effect: type its letter first	un parámetro necesita un efecto: escribe primero su letra
+a song has at most 255 instruments	una canción tiene 255 instrumentos como máximo
+at most 64 characters	64 caracteres como máximo
+could not write the sound	no se pudo escribir el sonido
+drop a video or a sound here	suelta aquí un vídeo o un sonido
+no clear pitch in this sound: the tune stays as it is	este sonido no tiene un tono claro: la afinación se queda como está
+nothing could be read from it	no se pudo leer nada
+pingpong: start to end to start	ping-pong: del inicio al final y al inicio
+that would leave C-0 to B-7	eso se saldría de C-0 a B-7
+the instrument's file is still being read	el archivo del instrumento todavía se está leyendo
+the tracker source fills its output's shape	la fuente tracker llena la forma de su salida
+the tracker source is 9:16, as PoopTracker's video	la fuente tracker es 9:16, como el vídeo de PoopTracker
+there is no {1}xx effect here	aquí no hay efecto {1}xx
+the demo song is not in this download	la canción de demostración no está en esta descarga

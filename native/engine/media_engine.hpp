@@ -1343,6 +1343,7 @@ class MediaEngine {
   void queuePocketSyncAudio();                             // synthesize the pocket-test A/V sync pop
   void queueAvSyncAudio();                                 // the av-sync card's burst and channel idents
   void queueSurfMusic(const Cue& cue);                     // a Surf cue's song (MUSIC ON), the take chosen by its sky
+  void queueTrackerMusic();                                // the tracker's song (core/music_live.hpp) on this deck
   size_t queuedFrames();                                   // number of frames waiting in frameQueue_
   void stopDecoderThreads();                               // kill ffmpeg processes and join threads
   bool buildSourceCaptureArgs(const Cue& cue, int w, int h, std::vector<std::string>& args) const; // build ffmpeg args for source capture

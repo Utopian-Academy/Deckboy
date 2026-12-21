@@ -6470,3 +6470,30 @@ light sweep	светлинен проблясък
 once, from the take	веднъж, от пускането
 over and over	отново и отново
 repeat	повтаряне
+EDIT is on: the keys write notes	РЕДАКТИРАЙ е включено: клавишите пишат ноти
+INSTRUMENTS	ИНСТРУМЕНТИ
+MUSIC CELL: no such row or channel	MUSIC CELL: няма такъв ред или канал
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: няма място за още един инструмент
+MUSIC INST ADD: no such file	MUSIC INST ADD: няма такъв файл
+MUSIC INST: no such instrument	MUSIC INST: няма такъв инструмент
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: номера на патерни в hex, напр. 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 реда
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: най-много 256 патерна
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: най-много 64 знака
+Song title	Заглавие на песента
+Z S X D C... play notes - Space: EDIT	Z S X D C... свирят ноти - Space: РЕДАКТИРАЙ
+a deck plays this as the Tracker source	дек пуска това като източник Tracker
+a parameter needs an effect: type its letter first	параметърът иска ефект: първо въведете буквата му
+a song has at most 255 instruments	една песен има най-много 255 инструмента
+at most 64 characters	най-много 64 знака
+could not write the sound	звукът не можа да бъде записан
+drop a video or a sound here	пуснете тук видео или звук
+no clear pitch in this sound: the tune stays as it is	този звук няма ясна височина: настройката остава както е
+nothing could be read from it	нищо не можа да се прочете от него
+pingpong: start to end to start	пинг-понг: от началото до края и обратно
+that would leave C-0 to B-7	така ще излезе извън C-0 до B-7
+the instrument's file is still being read	файлът на инструмента още се чете
+the tracker source fills its output's shape	източникът на тракера запълва формата на изхода си
+the tracker source is 9:16, as PoopTracker's video	източникът на тракера е 9:16, като видеото на PoopTracker
+there is no {1}xx effect here	тук няма ефект {1}xx
+the demo song is not in this download	демо песента не е в това изтегляне

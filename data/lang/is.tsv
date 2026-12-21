@@ -6463,3 +6463,30 @@ light sweep	ljósstrok
 once, from the take	einu sinni, frá töku
 over and over	aftur og aftur
 repeat	endurtaka
+EDIT is on: the keys write notes	BREYTA er á: takkarnir skrifa nótur
+INSTRUMENTS	HLJÓÐFÆRI
+MUSIC CELL: no such row or channel	MUSIC CELL: engin slík röð eða rás
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: ekkert pláss fyrir annað hljóðfæri
+MUSIC INST ADD: no such file	MUSIC INST ADD: engin slík skrá
+MUSIC INST: no such instrument	MUSIC INST: ekkert slíkt hljóðfæri
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: mynsturnúmer í hex, t.d. 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 raðir
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: í mesta lagi 256 mynstur
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: í mesta lagi 64 stafir
+Song title	Titill lags
+Z S X D C... play notes - Space: EDIT	Z S X D C... spila nótur - Space: BREYTA
+a deck plays this as the Tracker source	deck spilar þetta sem Tracker-uppsprettu
+a parameter needs an effect: type its letter first	færibreyta þarf áhrif: sláðu fyrst inn staf þeirra
+a song has at most 255 instruments	lag hefur í mesta lagi 255 hljóðfæri
+at most 64 characters	í mesta lagi 64 stafir
+could not write the sound	ekki tókst að skrifa hljóðið
+drop a video or a sound here	slepptu myndskeiði eða hljóði hér
+no clear pitch in this sound: the tune stays as it is	engin skýr tónhæð í þessu hljóði: stillingin helst óbreytt
+nothing could be read from it	ekkert var hægt að lesa úr því
+pingpong: start to end to start	pingpong: frá upphafi til enda og aftur til upphafs
+that would leave C-0 to B-7	það færi út fyrir C-0 til B-7
+the instrument's file is still being read	enn er verið að lesa skrá hljóðfærisins
+the tracker source fills its output's shape	tracker-uppsprettan fyllir lögun úttaksins
+the tracker source is 9:16, as PoopTracker's video	tracker-uppsprettan er 9:16, eins og myndskeið PoopTracker
+there is no {1}xx effect here	hér eru engin {1}xx-áhrif
+the demo song is not in this download	kynningarlagið er ekki í þessu niðurhali

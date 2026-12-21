@@ -3707,6 +3707,15 @@
         (project_.webRemoteHaptics ? "on" : "off") + " | paired " + std::to_string(pairedPhoneCount());
       return;
     }
+    // The tracker's music mode (app_music_tracker.ipp); TRACKER MODE is its switch.
+    if (command == "MUSIC") {
+      handleMusicRemoteCommand(parts);
+      return;
+    }
+    if ((command == "TRACKER" || command == "SEQUENCE") && parts.size() > 1 && toUpper(parts[1]) == "MODE") {
+      handleMusicRemoteCommand(parts);
+      return;
+    }
     if (command == "TRACKER" || command == "SEQUENCE") {
       // TRACKER GO|NEXT        -> fire the next step
       // TRACKER BACK|PREV      -> fire the step before
@@ -7132,6 +7141,15 @@
         MediaEngine* engine = focusedMediaEngine();
         if (!engine) {
           return;
+        }
+        // A SIGNED NUMBER MOVES FROM HERE. "SEEK +10" is ten seconds on and
+        // "SEEK -5" five back, as on Pocket and as Companion's
+        // "Relative" seek sends it; a bare number is a time from the start.
+        // Until 0.99.437 both read as a time, so Companion's "+10 s" button
+        // jumped the playing cue to 0:10. SEEKPOS is always a time.
+        const char sign = parts[1].empty() ? '\0' : parts[1][0];
+        if (command == "SEEK" && (sign == '+' || sign == '-')) {
+          *value = std::max(0.0, engine->position() + *value);
         }
         // Logged for the same reason TAKE is: so a render-side drop on
         // another deck's layer (see noteLayerVisibility in

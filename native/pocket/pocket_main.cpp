@@ -5966,7 +5966,7 @@ class Pocket {
     if (verb == "PING") return ok();
     if (verb == "HELP") {
       return "OK HELP\nPocket answers: PING STATUS GO BACK TAKE <n> SELECT <n> NEXT PREV PLAY PAUSE STOP\n"
-             "SEEK <seconds|+s|-s> BLACK [ON|OFF] VOLUME <0-100> MUTE DECK 1 SKIP SKIPBACK\n"
+             "SEEK <seconds|+s|-s> SEEKPOS <seconds> BLACK [ON|OFF] VOLUME <0-100> MUTE DECK 1 SKIP SKIPBACK\n"
              "SHUFFLE LOOP ENDAFTER [ON|OFF|TOGGLE] CROSSFADE <s> QUEUE <n>|CLEAR RENAME <n> <name>\n"
              "DIRECTION <n> FORWARD|REVERSE|BOUNCE SHELL <name>|FLAT SNAP <file.bmp>\n"
              "TBAR [HOLD|MOVE <seconds>|RUN] LANGUAGE [<code>|PHONE] PLACE <cue> SHOW TOUR\n"
@@ -6817,12 +6817,15 @@ class Pocket {
       active_ = -1;
       return ok();
     }
-    if (verb == "SEEK") {
+    // SEEKPOS is always a time from the start, as on the desk and Mini, so
+    // Companion's "Absolute" seek works here too; SEEK with a sign moves.
+    if (verb == "SEEK" || verb == "SEEKPOS") {
       if (active_ < 0) return err("nothing is live");
       char* end = nullptr;
       const double t = std::strtod(rest.c_str(), &end);
-      if (end == rest.c_str()) return err("seconds, please");
-      if (!rest.empty() && (rest[0] == '+' || rest[0] == '-')) { skipBy(t); return ok(); }   // SEEK +10 / SEEK -10
+      // strtod reads "nan" and "inf" too; neither is a place in a clip.
+      if (end == rest.c_str() || !std::isfinite(t)) return err("seconds, please");
+      if (verb == "SEEK" && !rest.empty() && (rest[0] == '+' || rest[0] == '-')) { skipBy(t); return ok(); }   // SEEK +10 / SEEK -10
       if (t < 0) return err("seconds, please");
       const Cue& c = cues_[static_cast<std::size_t>(active_)];
       if (cueHasTimeline(c) && t > c.duration) return err("past the end");
