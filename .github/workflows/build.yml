@@ -2223,6 +2223,10 @@ jobs:
             --work "$env:RUNNER_TEMP/gpu-sources"
           if ($LASTEXITCODE -ne 0) { throw "the Time Tunneller on Direct3D 11 failed" }
           Remove-Item Env:DECKBOY_OUTPUT_RENDERER
+          # A lead on the dissolve above, printed, not judged: any Deckboy or
+          # ffmpeg still running once every check here has closed its own.
+          Get-Process -Name Deckboy*, ffmpeg* -ErrorAction SilentlyContinue |
+            Format-Table Id, Name, CPU, StartTime -AutoSize | Out-String | Write-Host
       - uses: actions/setup-node@v4
         if: matrix.features == 'all'
         with:

@@ -223,22 +223,51 @@ def main():
         # (idle, and with the same client polling), the order swapped every
         # round so slow drift lands on both sides alike; the gate reads the
         # median of the four differences, which one slow round cannot move.
-        idle_diffs, poll_diffs = [], []
-        for rnd in range(4):
-            order = ("off", "on") if rnd % 2 == 0 else ("on", "off")
-            got = {}
-            for state_name in order:
-                command("CREW ON" if state_name == "on" else "CREW OFF")
-                time.sleep(1.5)
-                got[state_name] = performance(port, "%s, round %d" % (state_name.upper(), rnd + 1), seconds=5)
-                if base:
-                    poller = state if state_name == "on" else poll_404
-                    got[state_name + "_poll"] = performance(
-                        port, "%s polled, round %d" % (state_name.upper(), rnd + 1), poller, seconds=5)
-            if got.get("on") is not None and got.get("off") is not None:
-                idle_diffs.append(got["on"] - got["off"])
-            if base and got.get("on_poll") is not None and got.get("off_poll") is not None:
-                poll_diffs.append(got["on_poll"] - got["off_poll"])
+        # A STEADY BASELINE FIRST. On a runner that stalls on its own (CI on
+        # d27a17a1: the OFF windows alone read 26.9, 28.6, 33.2 and 28.5 ms,
+        # while steady runs keep them within about a millisecond), no gate of
+        # a millisecond can tell the pages from the machine. So the four rounds
+        # are measured again, up to twice, until the OFF windows agree within
+        # OFF_SPREAD_MS; only a steady set is judged. A runner that never
+        # steadies is reported as such and fails, never charged to the pages.
+        OFF_SPREAD_MS = 2.0
+
+        def rounds(attempt):
+            idle, polled, offs = [], [], []
+            for rnd in range(4):
+                order = ("off", "on") if rnd % 2 == 0 else ("on", "off")
+                got = {}
+                for state_name in order:
+                    command("CREW ON" if state_name == "on" else "CREW OFF")
+                    time.sleep(1.5)
+                    tag = "%s, round %d%s" % (state_name.upper(), rnd + 1,
+                                               "" if attempt == 1 else " (attempt %d)" % attempt)
+                    got[state_name] = performance(port, tag, seconds=5)
+                    if base:
+                        poller = state if state_name == "on" else poll_404
+                        got[state_name + "_poll"] = performance(
+                            port, tag.replace(",", " polled,", 1), poller, seconds=5)
+                if got.get("off") is not None:
+                    offs.append(got["off"])
+                if got.get("on") is not None and got.get("off") is not None:
+                    idle.append(got["on"] - got["off"])
+                if base and got.get("on_poll") is not None and got.get("off_poll") is not None:
+                    polled.append(got["on_poll"] - got["off_poll"])
+            return idle, polled, offs
+
+        steady = False
+        for attempt in range(1, 4):
+            idle_diffs, poll_diffs, offs = rounds(attempt)
+            spread = (max(offs) - min(offs)) if len(offs) == 4 else None
+            steady = spread is not None and spread <= OFF_SPREAD_MS
+            print("  OFF windows spread %s ms (steady at <= %.1f): %s" %
+                  ("%.2f" % spread if spread is not None else "?", OFF_SPREAD_MS,
+                   "steady" if steady else "unsteady, measuring again" if attempt < 3 else "unsteady"),
+                  flush=True)
+            if steady:
+                break
+        check(steady, "the runner holds a steady baseline for the timing windows",
+              "OFF windows %s ms" % " ".join("%.1f" % v for v in offs))
         command("CREW OFF")
         if base:
             check(http(base, "/crew/state", pin)[0] == 404, "disable closes state immediately")

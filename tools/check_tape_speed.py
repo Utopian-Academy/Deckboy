@@ -137,12 +137,21 @@ def main():
         for line in ("FADE WHAT speed", "FADE TO 0.5", "FADE OVER 0", "FADE FIRE"):
             db.send(line)
         time.sleep(0.5)
+        # Judged against the time that really passed between the two
+        # answers, not the 2 s slept: each STATUS takes its own time to come
+        # back, and the playhead is reported to a tenth, so the old fixed
+        # window (0.8-1.2 s) failed on a correct (2.3, 3.5) because
+        # 3.5 - 2.3 is 1.2000000000000002 in floating point.
+        t0 = time.monotonic()
         before = seconds(db.send("STATUS"))
         time.sleep(2.0)
+        t1 = time.monotonic()
         after = seconds(db.send("STATUS"))
+        expected = 0.5 * (t1 - t0)
         moved = (after - before) if before is not None and after is not None else None
         note("a video at 0.5x: its playhead moves about one second in two",
-             moved is not None and 0.8 <= moved <= 1.2, (before, after))
+             moved is not None and abs(moved - expected) <= 0.2,
+             (before, after, "expected %.2f" % expected))
         status = db.send("STATUS")
         note("and it is still playing", "status=Playing" in status, status[:200])
 
