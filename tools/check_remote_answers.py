@@ -12,6 +12,7 @@ command that worked from one that was refused:
     python tools/check_remote_answers.py --exe build/windows/Release/Deckboy.exe
 """
 import argparse
+import shutil
 import sys
 import tempfile
 import time
@@ -44,7 +45,10 @@ def main():
     ap.add_argument("--exe", default=str(ROOT / "build/windows/Release/Deckboy.exe"))
     args = ap.parse_args()
     work = Path(tempfile.mkdtemp(prefix="deckboy-answers-"))
-    with Runtime(args.exe, work, SHOW) as db:
+    # A copy: the desk saves into the show it runs, and the starter pack in
+    # the checkout is what the later checks copy from.
+    shutil.copytree(SHOW.parent, work / "show")
+    with Runtime(args.exe, work / "run", work / "show" / SHOW.name) as db:
         time.sleep(1.5)
         answer(db, "DECK 1")
         answer(db, "CLEAR")
