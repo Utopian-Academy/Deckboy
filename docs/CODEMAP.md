@@ -47,7 +47,8 @@ bodies of App**, not separate translation units. The whole app plus engine is
 | `app/app_project_state.ipp` | 2,600 | `saveProject`/`loadProject` (tab-delimited `.deckboy`), STATUS/STATE JSON snapshot builders, undo snapshots, workspace persistence |
 | `app/app_cue_mgmt.ipp` | 2,200 | Import (async ffprobe), add/delete/reorder cues, cue editing actions, clipboard |
 | `app/app_remote_command.ipp` | 2,100 | `handleRemoteCommand()` text-command dispatcher (Companion/OSC/HyperDeck all funnel here) |
-| `app/app_render_settings.ipp` | 2,100 | Settings modal render + `handleSettingsClick` Part1/2/3 |
+| `app/app_render_settings.ipp` | 5,500 | Settings modal render |
+| `app/app_settings_actions.ipp` | 3,000 | `handleSettingsClick` Part1/2/3 and the phone, sync and no-screen handlers (included by `app_render_settings.ipp`) |
 | `app/app_network.ipp` | 2,000 | Companion TCP/UDP loop, OSC parse/feedback, OSC Query HTTP, HyperDeck server, ATEM/Art-Net/NMC/TSL bridges |
 | `app/app_render_inspector.ipp` | 1,600 | Cue inspector sections (uses shared `insp*()` helpers) |
 | `app/app_render_control.ipp` | 1,400 | Playlist column, cue rows, header/footer chrome |
