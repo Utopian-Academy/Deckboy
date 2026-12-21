@@ -14219,10 +14219,20 @@ void fillSwirlCell(DecodedFrame& frame, int cw, int ch, int cx, int cy, const st
   }
 }
 
-void buildSwirlStrata(DecodedFrame& frame, double t, const SwirlSettings& settings) {
-  const int W = frame.width, H = frame.height;
-  const int cw = std::min(W, std::clamp(settings.cells, 64, 960));
-  const int ch = std::clamp((H * cw + W / 2) / W, 1, H);
+// One moment of Strata: its layers, each tabled once, and the view's shift.
+// The CPU picture and the card's plan (gpu_effects.hlsl swirlStrataMain)
+// both start from it.
+inline constexpr int kStrataLayers = 55, kStrataTable = 256;
+struct StrataLayer {
+  double c[3], n[3], e1[3], e2[3], z, rMin, rMax, rOut, inkw;
+  float col[3], light;
+  float radius[kStrataTable];
+};
+struct StrataFrame {
+  std::vector<StrataLayer> layers;
+  double shiftU = 0.0, shiftV = 0.0;
+};
+StrataFrame strataFrameFor(double t, const SwirlSettings& settings, int cw, int ch) {
   const int bands = std::clamp(settings.bands, 2, 8);
   const auto palette = swirlPalette(settings, bands);
   const double aspect = static_cast<double>(cw) / ch;
@@ -14231,19 +14241,16 @@ void buildSwirlStrata(DecodedFrame& frame, double t, const SwirlSettings& settin
   const double eyeU = (std::clamp(settings.centreX, 0.0, 1.0) - 0.5) * 2.0 * aspect;
   const double eyeV = (0.5 - std::clamp(settings.centreY, 0.0, 1.0)) * 2.0;
   const double ink = 2.3 / ch * 2.0;   // the ink line, in screen units near the camera
-  constexpr int kLayers = 55, kTable = 256;
+  constexpr int kLayers = kStrataLayers, kTable = kStrataTable;
   constexpr double kSpacing = 0.13;
   // The tunnel's winding centre line.
   auto path = [&](double w, double& px, double& py) {
     px = bend * (0.55 * std::sin(w * 0.23) + 0.25 * std::sin(w * 0.61 + 1.3));
     py = bend * (0.40 * std::cos(w * 0.19 + 0.4) + 0.22 * std::sin(w * 0.53 + 2.1));
   };
-  struct Layer {
-    double c[3], n[3], e1[3], e2[3], z, rMin, rMax, rOut, inkw;
-    float col[3], light;
-    float radius[kTable];
-  };
-  std::vector<Layer> layers;
+  using Layer = StrataLayer;
+  StrataFrame frame;
+  std::vector<Layer>& layers = frame.layers;
   layers.reserve(kLayers);
   const double travel = t * 0.55;
   double camX = 0.0, camY = 0.0;
@@ -14312,9 +14319,23 @@ void buildSwirlStrata(DecodedFrame& frame, double t, const SwirlSettings& settin
     L.light = static_cast<float>(lam * std::clamp(1.35 - z * 0.12, 0.35, 1.0));
     layers.push_back(L);
   }
-  const std::array<float, 3> inkColour {0.02f, 0.02f, 0.03f};
   const double yaw = bend * 0.42 * std::sin(t * 0.071 + 0.8), pitch = bend * 0.26 * std::sin(t * 0.053 + 2.2);
-  const double shiftU = 1.6 * std::tan(yaw), shiftV = 1.6 * std::tan(pitch);
+  frame.shiftU = 1.6 * std::tan(yaw);
+  frame.shiftV = 1.6 * std::tan(pitch);
+  return frame;
+}
+
+void buildSwirlStrata(DecodedFrame& frame, double t, const SwirlSettings& settings) {
+  const int W = frame.width, H = frame.height;
+  const int cw = std::min(W, std::clamp(settings.cells, 64, 960));
+  const int ch = std::clamp((H * cw + W / 2) / W, 1, H);
+  const double aspect = static_cast<double>(cw) / ch;
+  constexpr int kTable = kStrataTable;
+  using Layer = StrataLayer;
+  const StrataFrame strata = strataFrameFor(t, settings, cw, ch);
+  const std::vector<Layer>& layers = strata.layers;
+  const double shiftU = strata.shiftU, shiftV = strata.shiftV;
+  const std::array<float, 3> inkColour {0.02f, 0.02f, 0.03f};
   deckboy::effects::detail::parallelRows(ch, cw * 400, [&](int r0, int r1) {
     for (int cy = r0; cy < r1; ++cy) {
       const double v = 1.0 - (cy + 0.5) / ch * 2.0;
@@ -16711,7 +16732,9 @@ bool MediaEngine::patternMadeOnGpu(const std::string& patternPath) {
 
 bool MediaEngine::cueMadeOnGpu(const Cue& cue) {
   if (patternMadeOnGpu(cue.path)) return true;
-  return stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "swirl" && cue.swirl.mode == 3;
+  // Swirl's Strata, Paint and Echo; the original Swirl stays on the CPU.
+  return stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "swirl" && cue.swirl.mode >= 1 &&
+         cue.swirl.mode <= 3;
 }
 
 // planSwirlEchoSource - one moment of Swirl's Echo for the card
@@ -16741,6 +16764,75 @@ static bool planSwirlEchoSource(const Cue& cue, double animTime, int width, int 
     for (int j = 0; j < 4; ++j) plan.tab[10 + e * 4 + j] = static_cast<float>(m.eye[e][j]);
   for (int k = 0; k < m.bands; ++k)
     for (int c = 0; c < 3; ++c) plan.tab[18 + k * 3 + c] = m.palette[k][c];
+  return true;
+}
+
+// planSwirlStrataSource - one moment of Swirl's Strata for the card
+// (gpu_effects.hlsl swirlStrataMain): strataFrameFor's layers, the numbers the
+// CPU picture starts from, laid in `data` STRATA_STRIDE float4s apiece; the
+// kernel traces each cell's ray through them as buildSwirlStrata does.
+static bool planSwirlStrataSource(const Cue& cue, double animTime, int width, int height,
+                                  deckboy::gpu::SourcePlan& plan) {
+  static std::atomic<std::uint64_t> moments {0};
+  constexpr int kStride = 5 + kStrataTable / 4;   // float4s a layer (STRATA_STRIDE)
+  const double swirlTime = moireFieldTime(cue.id + "#swirl", animTime, std::clamp(cue.swirl.speed, -3.0, 3.0));
+  const double t = swirlTime * 0.9 + 40.0;   // buildSwirl's clock at speed 1
+  const int cw = std::min(width, std::clamp(cue.swirl.cells, 64, 960));
+  const int ch = std::clamp((height * cw + width / 2) / width, 1, height);
+  const StrataFrame frame = strataFrameFor(t, cue.swirl, cw, ch);
+  plan.kind = deckboy::gpu::SourcePlan::SwirlStrata;
+  plan.width = width;
+  plan.height = height;
+  // lumiaA holds srcW x srcH float4s: room for every layer, the same size
+  // every moment so the buffers are made once.
+  plan.srcW = 64;
+  plan.srcH = (kStrataLayers * kStride + 63) / 64;
+  plan.moment = ++moments;
+  plan.i[0] = static_cast<std::int32_t>(frame.layers.size());
+  plan.i[1] = cue.swirl.cells;
+  plan.tab[0] = static_cast<float>(frame.shiftU);
+  plan.tab[1] = static_cast<float>(frame.shiftV);
+  plan.tab[2] = static_cast<float>(std::fmod(t * 0.35, 6.283185307179586));   // the light shafts' phase
+  plan.data.assign(frame.layers.size() * kStride * 4, 0.0f);
+  for (std::size_t k = 0; k < frame.layers.size(); ++k) {
+    const StrataLayer& L = frame.layers[k];
+    float* d = plan.data.data() + k * kStride * 4;
+    const double head[20] = {L.c[0],  L.c[1],  L.c[2],  L.rMin, L.n[0],   L.n[1],   L.n[2],   L.rMax,
+                             L.e1[0], L.e1[1], L.e1[2], L.rOut, L.e2[0],  L.e2[1],  L.e2[2],  L.inkw,
+                             L.col[0], L.col[1], L.col[2], L.light};
+    for (int i = 0; i < 20; ++i) d[i] = static_cast<float>(head[i]);
+    for (int i = 0; i < kStrataTable; ++i) d[20 + i] = L.radius[i];
+  }
+  return true;
+}
+
+// planSwirlPaintSource - one moment of Swirl's Paint for the card
+// (gpu_effects.hlsl swirlPaintMain): the palette, the controls and the
+// clock's phases; the kernel paints each cell as buildSwirlPaint does.
+static bool planSwirlPaintSource(const Cue& cue, double animTime, int width, int height,
+                                 deckboy::gpu::SourcePlan& plan) {
+  static std::atomic<std::uint64_t> moments {0};
+  const double swirlTime = moireFieldTime(cue.id + "#swirl", animTime, std::clamp(cue.swirl.speed, -3.0, 3.0));
+  const double t = swirlTime * 0.9 + 40.0;
+  const SwirlSettings& s = cue.swirl;
+  plan.kind = deckboy::gpu::SourcePlan::SwirlPaint;
+  plan.width = width;
+  plan.height = height;
+  plan.srcW = 2;   // nothing traced: the runner's buffers stay a token size
+  plan.srcH = 2;
+  plan.moment = ++moments;
+  plan.i[0] = s.cells;
+  plan.i[1] = std::clamp(s.bands, 2, 8);
+  const auto palette = swirlPalette(s, plan.i[1]);
+  for (int k = 0; k < plan.i[1]; ++k)
+    for (int c = 0; c < 3; ++c)
+      plan.tab[k * 3 + c] = palette[static_cast<std::size_t>(k)][static_cast<std::size_t>(c)];
+  constexpr double kTurn = 6.283185307179586;
+  const double at[10] = {std::clamp(s.zoom, 0.25, 4.0), std::clamp(s.twist, 0.0, 4.0), std::clamp(s.flow, 0.0, 3.0),
+                         std::clamp(s.centreX, 0.0, 1.0), std::clamp(s.centreY, 0.0, 1.0),
+                         std::fmod(t * 0.12, kTurn), std::fmod(t * 0.43, kTurn), std::fmod(t * 0.37, kTurn),
+                         std::fmod(t * 0.2, kTurn), std::fmod(t * 0.3, kTurn)};
+  for (int i = 0; i < 10; ++i) plan.tab[24 + i] = static_cast<float>(at[i]);
   return true;
 }
 
@@ -16859,6 +16951,8 @@ bool MediaEngine::planGpuSource(const Cue& cue, double animTime, int width, int 
                                 deckboy::gpu::SourcePlan& plan) {
   if (!cueMadeOnGpu(cue) || width < 2 || height < 2) return false;
   if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "swirl") {
+    if (cue.swirl.mode == 1) return planSwirlStrataSource(cue, animTime, width, height, plan);
+    if (cue.swirl.mode == 2) return planSwirlPaintSource(cue, animTime, width, height, plan);
     return planSwirlEchoSource(cue, animTime, width, height, plan);
   }
   if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "isf") {

@@ -72,6 +72,12 @@ CASES = [
     ("swirl:echo,palette=1,flow=1", 14),
     ("swirl:echo,palette=2,flow=2,twist=3,zoom=0.6", 30),
     ("swirl:echo,palette=4,flow=0,twist=0.5,zoom=2", 5),
+    # Swirl's Strata and Paint, in their cells: a wide tunnel, a winding one
+    # in fewer cells, and Paint's marbling calm and boiling.
+    ("swirl:strata,palette=3", 2),
+    ("swirl:strata,palette=2,flow=2,twist=3,zoom=0.6,pixels=320", 9),
+    ("swirl:paint,palette=3", 3),
+    ("swirl:paint,palette=1,flow=2.5,twist=3,zoom=0.6,pixels=960", 20),
 ]
 MEAN_MAX = 1.0      # the CPU reads its rim and glow from tables
 FAR_MAX = 0.01      # % of pixels more than 8 levels apart (panel edges)

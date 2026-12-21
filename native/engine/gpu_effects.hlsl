@@ -1478,6 +1478,115 @@ void swirlEchoMain(uint3 id : SV_DispatchThreadID) {
   put(id.xy, float4(floor(clamp(rgb, 0.0, 1.0) * 255.0 + 0.5), 255.0));
 }
 
+// ---- SWIRL'S STRATA (media_engine.cpp buildSwirlStrata, step for step) -----
+// Each layer is laid in lumiaA by the CPU (strataFrameFor), STRATA_STRIDE
+// float4s apiece: centre and rMin, normal and rMax, e1 and rOut, e2 and the
+// ink's width, colour and light, then the 256-entry radius table. tab: 0-1
+// the view's shift, 2 the light shafts' phase. i0 the layers, i1 the cells.
+// Drawn in the CPU's cells, each one colour.
+#define STRATA_STRIDE 69
+float strataRadius(int base, int i) { return lumiaA[base + 5 + (i >> 2)][i & 3]; }
+[numthreads(8, 8, 1)]
+void swirlStrataMain(uint3 id : SV_DispatchThreadID) {
+  if (id.x >= width || id.y >= height) return;
+  const int W = int(width), H = int(height);
+  const int cw = min(W, clamp(i1, 64, 960));
+  const int ch = clamp((H * cw + W / 2) / W, 1, H);
+  const int cx = ((int(id.x) + 1) * cw - 1) / W, cy = ((int(id.y) + 1) * ch - 1) / H;
+  const float aspect = float(cw) / float(ch);
+  const float v = 1.0 - (float(cy) + 0.5) / float(ch) * 2.0;
+  const float u = (float(cx) + 0.5) / float(ch) * 2.0 - aspect;
+  const float ru = u + tabAt(0), rv = v + tabAt(1), rz = 1.0;
+  const float rayLen = sqrt(ru * ru + rv * rv + rz * rz);
+  float3 c = float3(0.03, 0.01, 0.04);   // the dark at the end of the tunnel
+  int fallback = -1;
+  bool found = false;
+  for (int k = 0; k < i0; ++k) {
+    const int base = k * STRATA_STRIDE;
+    const float4 cr = lumiaA[base], nr = lumiaA[base + 1], e1 = lumiaA[base + 2], e2 = lumiaA[base + 3];
+    const float denom = ru * nr.x + rv * nr.y + rz * nr.z;
+    if (abs(denom) < 1e-4) continue;
+    const float s = (cr.x * nr.x + cr.y * nr.y + cr.z * nr.z) / denom;
+    if (s <= 0.0) continue;
+    const float qx = s * ru - cr.x, qy = s * rv - cr.y, qz = s * rz - cr.z;
+    const float lx = qx * e1.x + qy * e1.y + qz * e1.z;
+    const float ly = qx * e2.x + qy * e2.y + qz * e2.z;
+    const float rho = sqrt(lx * lx + ly * ly);
+    const float rMin = cr.w, rMax = nr.w, rOut = e1.w, inkw = e2.w;
+    if (rho <= rMin) continue;   // in the hole: look further in
+    if (rho > rOut) {            // past the sheet's edge
+      if (fallback < 0) fallback = k;
+      continue;
+    }
+    float R = rMax;
+    if (rho < rMax + max(inkw, 0.05) * s) {
+      float at = atan2(ly, lx) / 6.2831853 * 256.0;
+      at -= floor(at / 256.0) * 256.0;
+      const int a0 = int(at) % 256;
+      const float f = at - floor(at);
+      R = strataRadius(base, a0) + (strataRadius(base, (a0 + 1) % 256) - strataRadius(base, a0)) * f;
+      if (rho <= R) continue;
+    }
+    if (abs(denom) / rayLen < 0.25) {   // edge-on: only a corner nothing else covers
+      if (fallback < 0) fallback = k;
+      continue;
+    }
+    const float4 col = lumiaA[base + 4];
+    if (rho - R < inkw * s) {
+      c = float3(0.02, 0.02, 0.03);
+    } else {
+      const float shade = 0.78 + 0.22 * min(1.0, (rho - R) / (0.05 * s + 1e-6));
+      const float shaft = max(0.0, sin((u * 1.3 + v) * 2.2 + tabAt(2)));
+      c = col.rgb * (col.a * shade * (0.93 + 0.12 * shaft * shaft));
+    }
+    found = true;
+    break;
+  }
+  if (!found && fallback >= 0) {
+    const float4 col = lumiaA[fallback * STRATA_STRIDE + 4];
+    c = col.rgb * col.a;
+  }
+  put(id.xy, float4(floor(clamp(c, 0.0, 1.0) * 255.0 + 0.5), 255.0));
+}
+
+// ---- SWIRL'S PAINT (media_engine.cpp buildSwirlPaint, step for step) -------
+// tab: 0-23 the palette's bands (0-255), 24 zoom, 25 twist, 26 flow, 27-28
+// the eye, 29-33 the clock's five phases. i0 the cells, i1 the bands. Drawn
+// in the CPU's cells, each one colour.
+[numthreads(8, 8, 1)]
+void swirlPaintMain(uint3 id : SV_DispatchThreadID) {
+  if (id.x >= width || id.y >= height) return;
+  const int W = int(width), H = int(height);
+  const int cw = min(W, clamp(i0, 64, 960));
+  const int ch = clamp((H * cw + W / 2) / W, 1, H);
+  const int cx = ((int(id.x) + 1) * cw - 1) / W, cy = ((int(id.y) + 1) * ch - 1) / H;
+  const int bands = i1;
+  const float s = float(min(cw, ch));
+  const float zoom = tabAt(24), twist = tabAt(25), flow = tabAt(26);
+  const float ox = tabAt(27) * float(cw), oy = tabAt(28) * float(ch);
+  float x = (float(cx) + 0.5 - ox) / s * 2.0 / zoom, y = (float(cy) + 0.5 - oy) / s * 2.0 / zoom;
+  const float r = sqrt(x * x + y * y);
+  const float a = atan2(y, x) + twist * 1.4 / (r + 0.35) + tabAt(29);
+  x = r * cos(a) * 3.2;
+  y = r * sin(a) * 3.2;
+  for (int i = 0; i < 4; ++i) {
+    x += 0.55 * flow * sin(y * 1.27 + tabAt(30) + float(i) * 1.71);
+    y += 0.55 * flow * cos(x * 1.09 - tabAt(31) + float(i) * 2.29);
+  }
+  float level = (sin(x * 0.83 + y * 0.61) * 0.5 + 0.5) * float(bands) + 0.35 * sin(r * 3.0 - tabAt(32));
+  level = fmod(level + float(bands) * 4.0, float(bands));
+  const int k0 = int(level) % bands, k1 = (k0 + 1) % bands;
+  float f = level - floor(level);
+  f = f < 0.8 ? 0.0 : (f - 0.8) / 0.2;   // mostly flat paint, a soft run into the next colour
+  f = f * f * (3.0 - 2.0 * f);
+  const float sheen = pow(max(0.0, sin(x * 0.9 - y * 0.7 + tabAt(33))), 14.0) * 0.35;
+  const float3 p0 = float3(tabAt(uint(k0 * 3)), tabAt(uint(k0 * 3 + 1)), tabAt(uint(k0 * 3 + 2)));
+  const float3 p1 = float3(tabAt(uint(k1 * 3)), tabAt(uint(k1 * 3 + 1)), tabAt(uint(k1 * 3 + 2)));
+  const float3 base = (p0 + (p1 - p0) * f) / 255.0;
+  const float3 c = base + (float3(1.0, 1.0, 1.0) - base) * sheen;
+  put(id.xy, float4(floor(clamp(c, 0.0, 1.0) * 255.0 + 0.5), 255.0));
+}
+
 // ---------------------------------------------------------------------------
 // MEGA RIPPLE (cue_effects.hpp applyMegaRipple). The water -- the wave
 // equation, the rain, RIPPLE DROP -- is the CPU's own megaRippleWater, run on
