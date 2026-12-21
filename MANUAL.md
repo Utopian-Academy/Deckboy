@@ -1503,8 +1503,14 @@ playing it an octave up plays it twice as fast), **vol**, **rev** (reverb),
 offset for clips whose sound is early or late. **AUTO** finds the hit (the first
 strong attack), **TUNE** finds the sound's pitch, and **FIT** sets a loop that
 lasts a whole number of rows. A **.poop** file
-from PoopTracker opens with **OPEN .POOP** or by dropping it. Its videos are
+from PoopTracker opens with **OPEN** or by dropping it. Its videos are
 copied into a folder beside the show.
+
+**The demo song.** **DEMO** opens *Steel Circuit*, a 31-second song that comes
+with Deckboy: a kick, a bass and a lead that are clips, a snare and hats that
+are sound alone, and two moments of *Tears of Steel* that punch in on the bar.
+Its clips are copied beside the show (or, for a show not saved yet, to
+Documents > Deckboy Examples). Press **> SONG** to hear it, then take it apart.
 
 **Keys** (while the music tracker is open and no text box has the keyboard):
 
@@ -1546,7 +1552,7 @@ Over the wire: `TRACKER MODE SHOW|MUSIC`, and `MUSIC PLAY [PATTERN]`, `STOP`,
 `INST ADD <file>`, `INST <n> SET <key=value ...>`, `INST <n> DEL`,
 `CELL <pattern> <row> <channel> <note> <inst> <vol> <effect>`,
 `PATTERN ADD [rows]`, `PATTERN <n> ROWS <rows>`, `ORDER <hex ...>`,
-`MUTE|SOLO <channel>`, `IMPORT <file.poop>`, `RENDER <out.mp4> [seconds] [WxH]`,
+`MUTE|SOLO <channel>`, `IMPORT <file.poop>`, `DEMO`, `RENDER <out.mp4> [seconds] [WxH]`,
 `SHAPE 916|FILL`, `SONG` (the whole song as text) and `MUSIC` alone for its
 state.
 

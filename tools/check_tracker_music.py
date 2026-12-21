@@ -296,6 +296,43 @@ def main():
             note("the render is 8 seconds", abs(seconds - 8.0) < 0.6, "%.2f s" % seconds)
             note("the render is not silent", mean > -60.0, "mean volume %.1f dB" % mean)
 
+        # THE DEMO SONG that ships (data/demos/tracker-demo.poop): it opens,
+        # every clip is read, it plays on the desk and renders whole.
+        db.send("DASH TRACKER")
+        reply = db.send("MUSIC DEMO")
+        note("MUSIC DEMO opens the demo song", reply.startswith("OK"), reply)
+        deadline = time.monotonic() + 60
+        loaded = ""
+        while time.monotonic() < deadline:
+            loaded = db.send("MUSIC LOADED")
+            if re.search(r"loaded=(\d+) failed=0 of \1$", loaded) or "failed=0" not in loaded:
+                break
+            time.sleep(0.5)
+        note("every clip of the demo song is read", re.search(r"loaded=(\d+) failed=0 of \1$", loaded) is not None,
+             loaded)
+        db.send("MUSIC PLAY")
+        time.sleep(11.0)   # into the second pattern, where the lead comes in
+        st, reply = music_status(db)
+        note("the demo song plays", st.get("state") == "song" and st.get("voices", "0") != "0", reply)
+        path = os.path.join(out, "9-demo-song-playing.bmp")
+        note("a picture of the demo song playing", snap(db, "UISNAP", path))
+        if os.path.exists(path):
+            to_png(path)
+        db.send("MUSIC STOP")
+        demo = os.path.join(out, "10-demo-song.mp4")
+        if os.path.exists(demo):
+            os.unlink(demo)
+        reply = db.send("MUSIC RENDER %s 0 540x960" % demo)
+        note("the demo song renders", reply.startswith("OK"), reply)
+        st, reply = wait_for(db, lambda s: "rendering" not in s.get("render", "") and "demo" in s.get("render", ""), 400)
+        if os.path.exists(demo):
+            video, audio, seconds, mean = probe(ffmpeg, demo)
+            note("the demo render has picture and sound", video and audio, "video=%s audio=%s" % (video, audio))
+            note("the demo render is the whole song (about 31 s)", 30.0 <= seconds <= 33.5, "%.2f s" % seconds)
+            note("the demo render is not silent", mean > -50.0, "mean volume %.1f dB" % mean)
+        else:
+            note("the demo render finishes", False, reply)
+
         # BACK TO SHOW MODE.
         db.send("DASH TRACKER")
         reply = db.send("TRACKER MODE SHOW")

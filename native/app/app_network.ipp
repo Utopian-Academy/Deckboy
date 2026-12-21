@@ -3732,7 +3732,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "music:     MUSIC [PLAY [SONG|PATTERN]|STOP|BPM <n>|SPEED <n>|CHANNELS <n>|TITLE <text>|SHAPE 916|FILL|LOADED|SONG|NEW]\n"
         "           MUSIC INST ADD <file> | INST <n> [SET key=value;...|DEL] - a clip or sound as an instrument (TURD1 keys)\n"
         "           MUSIC CELL <pat> <row> <ch> <note> <inst> <vol> <fx> | PATTERN ADD [rows] | PATTERN <n> ROWS <r> | ORDER <hex>...\n"
-        "           MUSIC MUTE|SOLO <ch> | IMPORT <file.poop> | RENDER <out.mp4> [seconds] [WxH] - the song as a video\n"
+        "           MUSIC MUTE|SOLO <ch> | IMPORT <file.poop> | DEMO (the demo song) | RENDER <out.mp4> [seconds] [WxH] - the song as a video\n"
         "presenter: NOTESTEP [NEXT|PREV|FIRST|LAST|SCROLL <rows>|<n>|STATUS]   (a cue's note builds, split on a line of ---)\n"
         "           PRESENTER LAYOUT wide|filmstrip|notes|custom | LIVE|PREV|NEXT|NOTES|CLOCK|TIMERS|BUILDS [on|off]\n"
         "           PRESENTER PANEL <live|prev|next|notes> <x> <y> <w> <h>   (percent; CAPTURE makes the current layout editable)\n"

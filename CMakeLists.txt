@@ -1631,7 +1631,7 @@ if(BUILD_TESTING)
       target_compile_options(deckboy-music-tracker-check PRIVATE -Wno-restrict)
     endif()
   endif()
-  add_test(NAME music-tracker COMMAND deckboy-music-tracker-check)
+  add_test(NAME music-tracker COMMAND deckboy-music-tracker-check ${CMAKE_SOURCE_DIR}/data/demos/tracker-demo.poop)
   set_tests_properties(music-tracker PROPERTIES TIMEOUT 60)
   # Unicode's bidi conformance files against native/core/bidi.cpp. CI fetches
   # BidiTest.txt and BidiCharacterTest.txt for the Unicode version the tables

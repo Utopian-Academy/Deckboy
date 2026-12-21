@@ -73,7 +73,7 @@
     kMbPatPrev, kMbPatNext, kMbPatNew, kMbPatDup, kMbPatDel, kMbPatLen, kMbChanAdd, kMbChanDel,
     kMbChanMute, kMbChanSolo, kMbOrderSelect, kMbOrderIns, kMbOrderDel, kMbOrderUp, kMbOrderDown,
     kMbOrderPatDec, kMbOrderPatInc, kMbCell, kMbInstSelect, kMbInstNew, kMbInstLoad, kMbInstDel, kMbInstDup,
-    kMbInstField, kMbInstAutoHit, kMbInstAutoTune, kMbInstFit, kMbInstPlayHit, kMbInstPlayStart, kMbImport,
+    kMbInstField, kMbInstAutoHit, kMbInstAutoTune, kMbInstFit, kMbInstPlayHit, kMbInstPlayStart, kMbImport, kMbDemo,
     kMbShape, kMbTitle, kMbRender,
   };
   enum MusicField : int {
@@ -875,7 +875,32 @@
 
   // A PoopTracker song: its videos go beside the show (or beside the .poop
   // when the show has never been saved), and the song replaces this one.
-  bool musicImportPoop(const std::string& path, std::string* why = nullptr) {
+  // THE DEMO SONG (data/demos/tracker-demo.poop, tools/build_tracker_demo.py;
+  // James, 2026-12-21: "Please do a demo song as well"). Opened like any
+  // .poop, but its clips cannot go beside it -- the data folder is read-only,
+  // and inside a Mac app bundle writing there breaks the signature -- so they
+  // go beside the show, or, for a show never saved, where the example shows
+  // go: Documents/Deckboy Examples.
+  bool musicOpenDemo(std::string* why = nullptr) {
+    const fs::path demo = Paths::dataDir() / "demos" / "tracker-demo.poop";
+    std::error_code ec;
+    if (!fs::exists(demo, ec)) {
+      if (why) *why = "the demo song is not in this download";
+      triggerToast("the demo song is not in this download", ToastKind::Warning, kToastReadableMs);
+      return false;
+    }
+    fs::path base;
+    if (!currentProjectFile_.empty()) {
+      base = currentProjectFile_.parent_path();
+    } else {
+      if (const char* documents = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS)) base = fs::u8path(documents);
+      if (base.empty() || !fs::is_directory(base, ec)) base = Paths::stateDir();
+      base /= "Deckboy Examples";
+    }
+    return musicImportPoop(demo.string(), why, base);
+  }
+
+  bool musicImportPoop(const std::string& path, std::string* why = nullptr, const fs::path& mediaBase = {}) {
     std::ifstream in(fs::path(path), std::ios::binary);
     if (!in) {
       if (why) *why = "cannot read " + path;
@@ -889,7 +914,8 @@
       triggerToast("not opened: " + imp.parsed.errors.front(), ToastKind::Warning, kToastReadableMs);
       return false;
     }
-    const fs::path base = currentProjectFile_.empty() ? fs::path(path).parent_path() : currentProjectFile_.parent_path();
+    const fs::path base = !mediaBase.empty() ? mediaBase
+                          : currentProjectFile_.empty() ? fs::path(path).parent_path() : currentProjectFile_.parent_path();
     const fs::path folder = base / (fs::path(path).stem().string() + " tracker media");
     std::error_code ec;
     fs::create_directories(folder, ec);
@@ -1272,6 +1298,9 @@
         });
         return;
       }
+      case kMbDemo:
+        musicOpenDemo();
+        return;
       case kMbShape:
         project_.musicShape = project_.musicShape == 0 ? 1 : 0;
         markProjectDirty();
@@ -1722,11 +1751,12 @@
       }
       // the song's own buttons, at the foot of the column
       const int fy = instRect.y + instRect.h - uiScaled(24);
-      const int b3 = (instRect.w - uiScaled(8)) / 3;
-      musicButton(SDL_Rect {instRect.x + uiScaled(2), fy, b3, uiScaled(22)}, "OPEN .POOP", kMbImport, 0, "Open a PoopTracker song (or drop it here)");
-      musicButton(SDL_Rect {instRect.x + uiScaled(4) + b3, fy, b3, uiScaled(22)}, musicRendering_ ? "RENDERING" : "RENDER", kMbRender, 0,
-                  "The song as a video file", musicRendering_);
-      musicButton(SDL_Rect {instRect.x + uiScaled(6) + b3 * 2, fy, b3, uiScaled(22)}, project_.musicShape == 0 ? "9:16" : "FILL", kMbShape, 0,
+      const int b4 = (instRect.w - uiScaled(10)) / 4;
+      const auto foot = [&](int i) { return SDL_Rect {instRect.x + uiScaled(2) + i * (b4 + uiScaled(2)), fy, b4, uiScaled(22)}; };
+      musicButton(foot(0), "OPEN", kMbImport, 0, "Open a PoopTracker song (.poop), or drop it here");
+      musicButton(foot(1), "DEMO", kMbDemo, 0, "Open the demo song that comes with Deckboy");
+      musicButton(foot(2), "RENDER", kMbRender, 0, "The song as a video file", musicRendering_);
+      musicButton(foot(3), project_.musicShape == 0 ? "9:16" : "FILL", kMbShape, 0,
                   "The tracker source's shape on an output: 9:16, or the output's own");
     }
 
@@ -2208,6 +2238,15 @@
                              std::to_string(s.instruments.size());
       return;
     }
+    if (sub == "DEMO") {
+      std::string why;
+      if (!musicOpenDemo(&why)) {
+        failRemoteCommand("MUSIC DEMO: " + why);
+        return;
+      }
+      remoteCommandDetail_ = "the demo song: " + std::to_string(s.instruments.size()) + " instruments";
+      return;
+    }
     if (sub == "SONG") {
       // One line: a reply ends at its first newline, so the song's lines are
       // joined with " // " (no line of the format contains it).
@@ -2220,5 +2259,5 @@
       remoteCommandDetail_ = line;
       return;
     }
-    failRemoteCommand("MUSIC: PLAY STOP MODE BPM SPEED CHANNELS TITLE INST CELL PATTERN ORDER MUTE SOLO IMPORT RENDER SHAPE LOADED SONG NEW");
+    failRemoteCommand("MUSIC: PLAY STOP MODE BPM SPEED CHANNELS TITLE INST CELL PATTERN ORDER MUTE SOLO IMPORT DEMO RENDER SHAPE LOADED SONG NEW");
   }

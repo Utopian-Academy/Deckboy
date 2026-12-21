@@ -15,6 +15,8 @@
 #include "core/poop_import.hpp"
 
 #include <cmath>
+#include <fstream>
+#include <iterator>
 #include <cstdio>
 #include <iostream>
 #include <memory>
@@ -166,7 +168,7 @@ Song oneChannelSong(int rows = 16) {
 
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
   // ---------------------------------------------------------------- notes
   check(noteName(48) == "C-4", "note 48 is C-4");
   check(noteName(kKeyOff) == "===", "key-off is ===");
@@ -539,6 +541,21 @@ int main() {
     check(live.engine().playing() && live.startedByDeck(), "the deck's song starts once the engine has one");
     live.service(2000);
     check(!live.engine().playing(), "...and stops when the deck stops listening");
+  }
+
+  // ------------------------------------------------- the demo song that ships
+  // data/demos/tracker-demo.poop, made by tools/build_tracker_demo.py: CMake
+  // passes its path. It must open, every instrument must have its clip, and
+  // the song must be sound.
+  if (argc > 1) {
+    std::ifstream in(argv[1], std::ios::binary);
+    const std::vector<std::uint8_t> bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    check(!bytes.empty(), "the demo song is there", argv[1]);
+    const PoopImport demo = importPoop(bytes);
+    check(demo.parsed.ok(), "the demo song opens", demo.parsed.errors.empty() ? "" : demo.parsed.errors[0]);
+    check(demo.videos.size() == demo.parsed.song.instruments.size() && !demo.videos.empty(),
+          "...with every instrument's clip");
+    check(checkSong(demo.parsed.song).empty(), "...and is a sound song", checkSong(demo.parsed.song));
   }
 
   std::cout << (checks - failures) << " of " << checks << " music tracker checks passed\n";
