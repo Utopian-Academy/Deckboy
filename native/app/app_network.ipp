@@ -3716,7 +3716,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "crew: CREW [STATUS] | ON | OFF - crew pages at /crew, on this computer\n"
         "queries (answered immediately): STATUS | STATUS JSON | STATUS CUES | STATUS <deck> | FINDSTATUS | HELP\n"
         "player: PROPLAYER PREVIEW|PROGRAM STATUS|PLAY|PAUSE|START|END|STEP|SPEED <rate> [TAPE|KEEP]|SEEK <s>; PREVIEW IN|OUT; PROGRAM SCRUB ON|OFF\n"
-        "transport: GOENDIN <10|20|30> ENDALL TAKE GO PLAY PAUSE STOP TOGGLE RERACK CLEAR SKIP SKIPBACK GOEND NEXT PREV SEEK <s> LOOP <on|off>\n"
+        "transport: GOENDIN <10|20|30> ENDALL TAKE GO PLAY PAUSE STOP TOGGLE RERACK CLEAR SKIP SKIPBACK GOEND NEXT PREV SEEK <s|+s|-s> SEEKPOS <s> LOOP <on|off>\n"
         "standby:   STANDBY [<cue>|NEXT|PREV|CLEAR] - the cue GO will fire, kept apart from the selection\n"
         "spine:     PREWAIT <s> POSTWAIT <s> CONTINUE OFF|AUTO|FOLLOW - AUTO counts from the cue STARTING, FOLLOW from it ENDING\n"
         "           PENDING - what each deck is about to take, and in how long\n"
