@@ -18,6 +18,7 @@
 #define SDL_MAIN_USE_CALLBACKS 1
 #undef SDL_MAIN_HANDLED   // the desk's sources bring it; Pocket's main is SDL's
 #include "core/av_sync_analyser.hpp"
+#include "core/follow_sync.hpp"
 #include "core/magic_8_ball.hpp"
 #include "core/sampler.hpp"
 #include "platform/link_session.hpp"
@@ -6874,14 +6875,8 @@ class Pocket {
 
   enum class Follow { Off, Connecting, Joining, Following, Lost };
 
-  struct SyncLine {
-    std::string cue = "-", file, name, state = "stopped", transStyle = "crossfade";
-    int num = 0;
-    double pos = 0.0, speed = 1.0, transSeconds = 0.5;
-    Uint64 at = 0;
-  };
-
-  struct ClockSample { Sint64 offset; Uint64 rtt; };
+  using SyncLine = deckboy::core::follow::SyncLine;
+  using ClockSample = deckboy::core::follow::ClockSample;
 
   // key=value pairs; a value in quotes may hold spaces.
   static std::map<std::string, std::string> syncFields(const std::string& body) {
@@ -6906,44 +6901,7 @@ class Pocket {
   }
 
   static bool parseSyncLine(const std::string& line, SyncLine& out) {
-    if (line.rfind("SYNC ", 0) != 0) return false;
-    // key=value pairs; a value in quotes may hold spaces (file=, name=).
-    const std::string body = line.substr(5);
-    std::size_t at = 0;
-    while (at < body.size()) {
-      while (at < body.size() && body[at] == ' ') ++at;
-      const std::size_t eq = body.find('=', at);
-      if (eq == std::string::npos) break;
-      const std::string k = body.substr(at, eq - at);
-      std::string v;
-      if (eq + 1 < body.size() && body[eq + 1] == '"') {
-        const std::size_t close = body.find('"', eq + 2);
-        v = body.substr(eq + 2, (close == std::string::npos ? body.size() : close) - eq - 2);
-        at = close == std::string::npos ? body.size() : close + 1;
-      } else {
-        const std::size_t sp = body.find(' ', eq + 1);
-        v = body.substr(eq + 1, (sp == std::string::npos ? body.size() : sp) - eq - 1);
-        at = sp == std::string::npos ? body.size() : sp + 1;
-      }
-      if (k == "cue") out.cue = v;
-      else if (k == "file") out.file = v;
-      else if (k == "name") out.name = v;
-      else if (k == "num") out.num = std::atoi(v.c_str());
-      else if (k == "state") out.state = v;
-      else if (k == "pos") out.pos = std::atof(v.c_str());
-      else if (k == "at") out.at = std::strtoull(v.c_str(), nullptr, 10);
-      else if (k == "speed") out.speed = std::atof(v.c_str());
-      else if (k == "trans") {
-        const std::size_t slash = v.find('/');
-        out.transStyle = v.substr(0, slash);
-        out.transSeconds = slash == std::string::npos ? 0.0 : std::atof(v.c_str() + slash + 1);
-      }
-    }
-    // As Mini does: a line whose numbers are not numbers is dropped whole. An
-    // "inf" fade loaded the cue with a fade that never ends (a black phone),
-    // and an "inf" speed sent the playhead to the cue's end.
-    return out.at != 0 && std::isfinite(out.pos) && std::isfinite(out.speed) &&
-           std::isfinite(out.transSeconds);
+    return deckboy::core::follow::parseSyncLine(line, out);
   }
 
   static void setNonBlocking(SocketHandle sock) {
