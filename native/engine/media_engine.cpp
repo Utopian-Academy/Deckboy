@@ -47,6 +47,7 @@ void deckboy::engine::DrmPrimeImporterDeleter::operator()(DrmPrimeImporter* impo
 #include "core/media_probe.hpp"
 #include <SDL3_ttf/SDL_ttf.h>
 #include "core/code_source.hpp"
+#include "core/music_live.hpp"
 #include "core/critter_card.hpp"
 #include <ctime>
 #include "core/fs.hpp"
@@ -1511,12 +1512,29 @@ void MediaEngine::update() {
     // transport state — if the lamp is flashing on the output, it pops;
     // STOP-dark clears the frame and silences it.
     // Surf's song the same way: while its picture is up, MUSIC ON.
+    if (activeCue_->kind == CueKind::Pattern &&
+        stripPatternMotionSuffix(normalizePatternTypeId(activeCue_->path)) == "tracker") {
+      auto& live = deckboy::music::Live::get();
+      live.deckSeen().flags.store(
+          (displayFrame_.has_value() ? 1 : 0) | (audioStream_ != nullptr ? 2 : 0) | (activeCue_->audioEnabled ? 4 : 0),
+          std::memory_order_relaxed);
+      // NO SOUND ON THIS DECK (no device, or the cue's sound off): the song
+      // still plays, its picture on the deck's outputs, on the wall clock.
+      if (displayFrame_.has_value() && (audioStream_ == nullptr || !activeCue_->audioEnabled)) {
+        std::lock_guard<std::mutex> lock(live.mutex());
+        const std::uint64_t now = SDL_GetTicks();
+        if (!live.deckListening(now)) live.deckTook(now);
+        else live.deckStillListening(now);
+        live.advanceSilently(now, deckboy::music::Live::Sink::Deck);
+      }
+    }
     if (displayFrame_.has_value() && audioStream_ != nullptr &&
         activeCue_->kind == CueKind::Pattern && activeCue_->audioEnabled) {
       const std::string type = stripPatternMotionSuffix(normalizePatternTypeId(activeCue_->path));
       if (type == "pocket-test") queuePocketSyncAudio();
       else if (type == "av-sync") queueAvSyncAudio();
       else if (type == "surf" && activeCue_->surf.music) queueSurfMusic(*activeCue_);
+      else if (type == "tracker") queueTrackerMusic();
     }
     serviceLoopSeam();
     if (duration_ > 0.0 && state_ == TransportState::Playing) {
@@ -8181,6 +8199,62 @@ void MediaEngine::queueSurfMusic(const Cue& cue) {
     }
     queueDelayedAudio(samples);
     queuedSeconds += static_cast<double>(kChunkFrames) / kRate;
+  }
+}
+
+// THE TRACKER'S SONG on this deck (core/music_live.hpp). Taking the source
+// starts the song from the top unless it already plays; this deck's sound is
+// then the song's clock, so the picture on the outputs follows this deck. The
+// deck's volume, master, the cue's gain and pan, and its fades apply, as for
+// Surf's song. Queued a little ahead, as the other generated sounds are.
+void MediaEngine::queueTrackerMusic() {
+  deckboy::music::Live::get().deckSeen().asks.fetch_add(1, std::memory_order_relaxed);
+  const int rate = audioRate_;
+  const int bytesPerFrame = std::max(1, audioStreamBytesPerFrame());
+  double queuedSeconds = static_cast<double>(std::max(0, queuedAudioBytes())) / (rate * static_cast<double>(bytesPerFrame));
+  // Unpaused and counted as listening on EVERY call, full queue or not: a
+  // generator is held, not Playing, so nothing else starts this deck's sound,
+  // and a deck that only said so when it pulled looked gone while its queue
+  // drained -- and the song it had started was stopped under it.
+  setOutputPaused(false);
+  auto& live = deckboy::music::Live::get();
+  std::lock_guard<std::mutex> lock(live.mutex());
+  const std::uint64_t now = SDL_GetTicks();
+  if (!live.deckListening(now)) live.deckTook(now);
+  else live.deckStillListening(now);
+  if (queuedSeconds > 0.12) return;
+  const double gain = static_cast<double>(volume_.load()) * static_cast<double>(masterGain_.load()) *
+                      audioCueGain_.load(std::memory_order_relaxed) * audioFadeGainAt(fadeRidePositionSeconds()) * 32767.0;
+  const double pan = static_cast<double>(audioCuePan_.load(std::memory_order_relaxed));
+  const double panL = pan > 0.0 ? 1.0 - pan : 1.0;
+  const double panR = pan < 0.0 ? 1.0 + pan : 1.0;
+  const int engineRate = live.engine().rate();
+  constexpr int kChunkFrames = 1024;
+  // At the engine's own rate, then to the deck's (a deck at 44.1 or 96 kHz).
+  const int pull = rate == engineRate ? kChunkFrames
+                                      : static_cast<int>(std::ceil(kChunkFrames * static_cast<double>(engineRate) / rate)) + 1;
+  std::vector<float> song(static_cast<std::size_t>(pull) * 2);
+  std::vector<std::int16_t> samples(static_cast<std::size_t>(kChunkFrames) * 2);
+  auto clip = [](double v) { return static_cast<std::int16_t>(std::clamp(static_cast<int>(std::lround(v)), -32768, 32767)); };
+  for (int chunk = 0; chunk < 12 && queuedSeconds <= 0.12; ++chunk) {
+    live.pullForDeck(song.data(), pull, queuedSeconds, now);
+    for (int i = 0; i < kChunkFrames; ++i) {
+      double l = 0, r = 0;
+      if (rate == engineRate) {
+        l = song[static_cast<std::size_t>(i) * 2];
+        r = song[static_cast<std::size_t>(i) * 2 + 1];
+      } else {
+        const double at = i * static_cast<double>(engineRate) / rate;
+        const int a = std::min(pull - 2, static_cast<int>(at));
+        const double f = at - a;
+        l = song[static_cast<std::size_t>(a) * 2] * (1 - f) + song[static_cast<std::size_t>(a + 1) * 2] * f;
+        r = song[static_cast<std::size_t>(a) * 2 + 1] * (1 - f) + song[static_cast<std::size_t>(a + 1) * 2 + 1] * f;
+      }
+      samples[static_cast<std::size_t>(i) * 2] = clip(l * gain * panL);
+      samples[static_cast<std::size_t>(i) * 2 + 1] = clip(r * gain * panR);
+    }
+    queueDelayedAudio(samples);
+    queuedSeconds += static_cast<double>(kChunkFrames) / rate;
   }
 }
 
@@ -16793,7 +16867,52 @@ void MediaEngine::offerGpuSourceDesk(const std::vector<std::uint8_t>& rgba, int 
   gpuDeskMoment_ = moment;
 }
 
+// THE TRACKER'S SONG (core/music_live.hpp) on the CPU: the clips each channel
+// plays, tiled, at the moment its sound is coming out -- of this deck when
+// this deck carries it, which is the usual case. The desk's picture, the
+// file render's, and an output's when the card cannot draw it (planTracker).
+static void composeTrackerFrame(DecodedFrame& frame) {
+  auto& live = deckboy::music::Live::get();
+  std::lock_guard<std::mutex> lock(live.mutex());
+  const double t = live.heardTime(SDL_GetTicks());
+  frame.pixels.resize(static_cast<std::size_t>(frame.width) * static_cast<std::size_t>(frame.height) * 4u);
+  std::fill(frame.pixels.begin(), frame.pixels.end(), static_cast<std::uint8_t>(0));
+  for (std::size_t i = 3; i < frame.pixels.size(); i += 4) frame.pixels[i] = 255;
+  int x = 0, y = 0, fw = frame.width, fh = frame.height;
+  if (live.shape() == 0) deckboy::music::fitNineSixteen(frame.width, frame.height, x, y, fw, fh);
+  live.engine().compose(t, frame.pixels.data() + (static_cast<std::size_t>(y) * static_cast<std::size_t>(frame.width) +
+                                                   static_cast<std::size_t>(x)) * 4u,
+                        fw, fh, frame.width * 4);
+}
+
+// THE TRACKER'S SONG ON THE CARD (James, 2026-12-21: "All of these new things
+// need to be on gpu as well"): the same moment, as the list of tiles the
+// output's renderer draws at its full size (gpu_effects.cpp). The clip frames
+// go to the card once each and stay while they are used.
+static bool planTrackerSource(int width, int height, deckboy::gpu::SourcePlan& plan) {
+  static std::atomic<std::uint64_t> moments {0};
+  auto& live = deckboy::music::Live::get();
+  std::lock_guard<std::mutex> lock(live.mutex());
+  const double t = live.heardTime(SDL_GetTicks());
+  int x = 0, y = 0, fw = width, fh = height;
+  if (live.shape() == 0) deckboy::music::fitNineSixteen(width, height, x, y, fw, fh);
+  plan.kind = deckboy::gpu::SourcePlan::Tracker;
+  plan.width = width;
+  plan.height = height;
+  plan.srcW = width;
+  plan.srcH = height;
+  plan.moment = ++moments;
+  plan.tracker = std::make_shared<const deckboy::music::DrawList>(live.engine().drawList(t, fw, fh));
+  plan.trackerX = x;
+  plan.trackerY = y;
+  return true;
+}
+
 void MediaEngine::buildGpuSourceDeskPicture(DecodedFrame& frame, const Cue& cue, double animTime) {
+  if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "tracker") {
+    composeTrackerFrame(frame);
+    return;
+  }
   if (normalizePatternTypeId(cue.path) == "isf") {
     // A shader has no CPU version: until the card's own copy comes back the
     // desk shows black, not a card that says the shader cannot run.
@@ -16824,7 +16943,7 @@ void MediaEngine::buildGpuSourceDeskPicture(DecodedFrame& frame, const Cue& cue,
 
 bool MediaEngine::patternMadeOnGpu(const std::string& patternPath) {
   const std::string base = stripPatternMotionSuffix(normalizePatternTypeId(patternPath));
-  return base == "lumia" || base == "isf" || base == "illusion" || base == "sutekh";
+  return base == "lumia" || base == "isf" || base == "illusion" || base == "sutekh" || base == "tracker";
 }
 
 bool MediaEngine::cueMadeOnGpu(const Cue& cue) {
@@ -16987,6 +17106,9 @@ bool MediaEngine::planGpuSource(const Cue& cue, double animTime, int width, int 
   }
   if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "sutekh") {
     return planSutekhSource(cue, animTime, width, height, plan);
+  }
+  if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "tracker") {
+    return planTrackerSource(width, height, plan);
   }
   const int q = height >= 600 ? 2 : 1;
   static std::mutex mutex;
@@ -20139,6 +20261,15 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
   // 39 fps on a 60 Hz 4K screen. Halved only while it divides evenly.
   // The Sutekh Time Tunneller draws on a raster of at most 540 rows and
   // scales up, so a 4K frame is four times the pixels of nothing new too.
+  // THE TRACKER'S SONG is clips no bigger than 512 pixels, tiled: drawn at
+  // no more than 720 rows and scaled up, so a 4K output costs the main thread
+  // a ninth of its pixels.
+  if (basePatternType == "tracker") {
+    while (sourceH > 720 && sourceW % 2 == 0 && sourceH % 2 == 0 && sourceW / 2 >= 320 && sourceH / 2 >= 180) {
+      sourceW /= 2;
+      sourceH /= 2;
+    }
+  }
   if (basePatternType == "swirl" || basePatternType == "fireside" || basePatternType == "sutekh") {
     // Never below the frame's 320x180 floor on either side: the floor clamps
     // each axis on its own, so 480x1920 halved to 240x960 came back 320x960
@@ -20463,6 +20594,8 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
         deckboy::draw::drawCritters(px, fw, fh, drawn, moment.strokes, moment.lastPoints, animTime, r0, r1);
       });
     }
+  } else if (basePatternType == "tracker") {
+    composeTrackerFrame(frame);
   } else if (basePatternType == "surf") {
     // SURF (core/surf.hpp): a particle sea kept per cue, stepped on the clock,
     // a new beach when the seed changes, and whatever has been thrown in.

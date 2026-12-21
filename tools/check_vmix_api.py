@@ -31,6 +31,11 @@ panel silently:
   rather than polling XML, and a subscription that never pushes looks exactly
   like a quiet show.
 
+  A PANEL THAT STOPS READING DOES NOT STOP THE OTHERS. A laptop that sleeps
+  with its panel open keeps the connection and reads nothing. Every send to
+  it used to block the vMix thread for good, so every other panel's tally
+  froze with it.
+
 Usage:
     python tools/check_vmix_api.py [--exe PATH]
 """
@@ -109,8 +114,11 @@ class VmixTcp:
     def line(self, command=None, seconds=2.0):
         if command is not None:
             self.sock.sendall((command + "\r\n").encode("utf-8"))
+        # Waits the whole `seconds`: the socket's own timeout used to cut a
+        # longer wait off at three seconds.
         deadline = time.time() + seconds
         while b"\r\n" not in self.buf and time.time() < deadline:
+            self.sock.settimeout(max(0.05, deadline - time.time()))
             try:
                 chunk = self.sock.recv(65536)
             except socket.timeout:
@@ -118,6 +126,7 @@ class VmixTcp:
             if not chunk:
                 break
             self.buf += chunk
+        self.sock.settimeout(3.0)
         if b"\r\n" not in self.buf:
             return ""
         line, self.buf = self.buf.split(b"\r\n", 1)
@@ -357,6 +366,45 @@ def main():
             print("  SUBSCRIBE pushed: " + pushed)
             if "1" not in pushed.split(None, 2)[-1]:
                 failures.append("the pushed tally shows nothing on air: %r" % pushed)
+
+        # ── A panel that stops reading must not stall the others ───────────
+        # It asks for the XML over and over and never reads, until the
+        # desk's sends to it can no longer go anywhere; then a second panel
+        # must still be answered, and the stuck one let go.
+        stuck = socket.create_connection(("127.0.0.1", args.tcp), 3.0)
+        stuck.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4096)
+        stuck.settimeout(0.2)
+        asked = 0
+        try:
+            for _ in range(4000):
+                stuck.sendall(b"XML\r\n")
+                asked += 1
+        except OSError:
+            pass                    # its own send filling up is fine too
+        time.sleep(1.0)
+        other = VmixTcp(args.tcp)
+        started = time.time()
+        answered = other.line("VERSION", seconds=10.0)
+        took = time.time() - started
+        other.close()
+        if not answered.startswith("VERSION OK"):
+            failures.append("with a panel that stopped reading, another panel "
+                            "got no answer in %.1f s (got %r)" % (took, answered))
+        print("  a stuck panel (%d XML asks, unread): another panel answered in %.1f s"
+              % (asked, took))
+        stuck.settimeout(10.0)
+        dropped = False
+        try:
+            while stuck.recv(1 << 20):
+                pass
+            dropped = True          # it read to the end: the desk closed it
+        except socket.timeout:
+            dropped = False         # still open, ten seconds on
+        except OSError:
+            dropped = True          # reset, which is also let go
+        stuck.close()
+        if not dropped:
+            failures.append("the stuck panel was never let go")
 
         # ── OFF means the ports close ───────────────────────────────────────
         panel.close()

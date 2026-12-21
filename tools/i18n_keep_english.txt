@@ -2996,3 +2996,13 @@ zgh	0 swirl, 1 strata, 2 paint, 3 echo
 zgh	Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)
 zu	0 swirl, 1 strata, 2 paint, 3 echo
 zu	Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)
+*	MUSIC CELL <pattern> <row> <channel> <note> <inst> <vol> <effect>
+*	MUSIC PATTERN ADD [rows] | MUSIC PATTERN <n> ROWS <rows>
+*	MUSIC RENDER <out.mp4> [seconds] [WxH]
+*	MUSIC SHAPE 916|FILL
+*	MUSIC: PLAY STOP MODE BPM SPEED CHANNELS TITLE INST CELL PATTERN ORDER MUTE SOLO IMPORT DEMO RENDER SHAPE LOADED SONG NEW
+*	MUSIC MODE: SHOW or MUSIC
+haw	Tracker
+fr	INSTRUMENTS
+*	demos
+*	tracker-demo.poop

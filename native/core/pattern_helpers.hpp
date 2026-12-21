@@ -142,6 +142,7 @@ inline bool patternTypeSupportsMotion(const std::string& typeId) {
 inline bool patternTypeIsGenerator(const std::string& typeId) {
   const std::string t = normalizePatternTypeId(typeId);
   return t == "fireside" || t == "portal" || t == "swirl" || t == "code" || t == "moire-field" || t == "illusion" || t == "lumia" || t == "isf" || t == "draw" || t == "surf" ||
+         t == "tracker" ||
          t == "sutekh" || deckboy::extras::findGenerator(t) != nullptr;
 }
 
@@ -198,6 +199,7 @@ inline std::string generatorPatternName(const std::string& typeId) {
   if (t == "moire-field") return "Moire";
   if (t == "illusion") return "Illusion";
   if (t == "surf") return "Surf";
+  if (t == "tracker") return "Tracker";
   if (t == "lumia") return "Lumia";
   if (t == "sutekh") return "Sutekh Time Tunneller";
   if (t == "isf") return "Shader";
@@ -214,7 +216,8 @@ inline std::string generatorPatternName(const std::string& typeId) {
 // A/V Sync card's burst and channel idents. A cue of one has audio, on.
 inline bool patternMakesSound(const std::string& typeId) {
   const std::string base = normalizePatternTypeId(typeId);
-  return base == "pocket-test" || base == "av-sync";
+  // The tracker's song (app_music_tracker.ipp) is sound as much as picture.
+  return base == "pocket-test" || base == "av-sync" || base == "tracker";
 }
 
 inline bool patternTypeIsAnimated(const std::string& typeId) {
@@ -242,6 +245,7 @@ inline bool patternTypeIsAnimated(const std::string& typeId) {
          normalized == "sutekh" ||                     // sixty years of video synthesisers, travelling
          normalized == "illusion" ||                   // its controls can slide, turn and wander
          normalized == "surf" ||                       // the sea never stops
+         normalized == "tracker" ||                    // the tracker's song, as it plays
          normalized == "isf" ||                        // a shader: time is an input
          normalized == "portal" ||                     // born, drifting, melting
          // A DRAWING is rebuilt as it is drawn on and as it replays; the

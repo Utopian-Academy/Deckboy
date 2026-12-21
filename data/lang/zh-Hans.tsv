@@ -6469,3 +6469,30 @@ light sweep	扫光
 once, from the take	一次，从切入开始
 over and over	一遍又一遍
 repeat	重复
+EDIT is on: the keys write notes	编辑已开启: 按键写入音符
+INSTRUMENTS	乐器
+MUSIC CELL: no such row or channel	MUSIC CELL: 没有这一行或通道
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: 没有空间再加乐器
+MUSIC INST ADD: no such file	MUSIC INST ADD: 没有这个文件
+MUSIC INST: no such instrument	MUSIC INST: 没有这个乐器
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: 十六进制样式编号, 如 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 行
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: 最多 256 个样式
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: 最多 64 个字符
+Song title	歌曲标题
+Z S X D C... play notes - Space: EDIT	Z S X D C... 弹奏音符 - Space: 编辑
+a deck plays this as the Tracker source	卡座把它当作追踪器源来播放
+a parameter needs an effect: type its letter first	参数需要效果: 先输入效果的字母
+a song has at most 255 instruments	一首歌最多 255 个乐器
+at most 64 characters	最多 64 个字符
+could not write the sound	无法写入声音
+drop a video or a sound here	把视频或声音拖到这里
+no clear pitch in this sound: the tune stays as it is	这个声音没有清晰的音高: 调音保持不变
+nothing could be read from it	无法从中读取任何内容
+pingpong: start to end to start	往返: 从头到尾再回到头
+that would leave C-0 to B-7	那会超出 C-0 到 B-7
+the instrument's file is still being read	乐器的文件仍在读取
+the tracker source fills its output's shape	追踪器源填满输出的形状
+the tracker source is 9:16, as PoopTracker's video	追踪器源为 9:16, 与 PoopTracker 的视频相同
+there is no {1}xx effect here	这里没有 {1}xx 效果
+the demo song is not in this download	此下载中不含示范歌曲

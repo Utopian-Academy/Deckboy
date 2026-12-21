@@ -6421,3 +6421,30 @@ light sweep	Lichtschweif
 once, from the take	einmal, ab dem Take
 over and over	immer wieder
 repeat	Wiederholen
+EDIT is on: the keys write notes	BEARBEITEN ist an: die Tasten schreiben Noten
+INSTRUMENTS	INSTRUMENTE
+MUSIC CELL: no such row or channel	MUSIC CELL: diese Zeile oder dieser Kanal existiert nicht
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: kein Platz für ein weiteres Instrument
+MUSIC INST ADD: no such file	MUSIC INST ADD: diese Datei existiert nicht
+MUSIC INST: no such instrument	MUSIC INST: dieses Instrument existiert nicht
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: Pattern-Nummern in Hex, z. B. 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 Zeilen
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: höchstens 256 Patterns
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: höchstens 64 Zeichen
+Song title	Songtitel
+Z S X D C... play notes - Space: EDIT	Z S X D C... spielen Noten - Space: BEARBEITEN
+a deck plays this as the Tracker source	ein Deck spielt dies als Tracker-Quelle
+a parameter needs an effect: type its letter first	ein Parameter braucht einen Effekt: zuerst dessen Buchstaben tippen
+a song has at most 255 instruments	ein Song hat höchstens 255 Instrumente
+at most 64 characters	höchstens 64 Zeichen
+could not write the sound	der Ton konnte nicht geschrieben werden
+drop a video or a sound here	ein Video oder einen Ton hier ablegen
+no clear pitch in this sound: the tune stays as it is	keine klare Tonhöhe in diesem Ton: die Stimmung bleibt, wie sie ist
+nothing could be read from it	daraus ließ sich nichts lesen
+pingpong: start to end to start	Pingpong: vom Anfang zum Ende zum Anfang
+that would leave C-0 to B-7	das ginge über C-0 bis B-7 hinaus
+the instrument's file is still being read	die Datei des Instruments wird noch gelesen
+the tracker source fills its output's shape	die Tracker-Quelle füllt die Form ihres Ausgangs
+the tracker source is 9:16, as PoopTracker's video	die Tracker-Quelle ist 9:16, wie das Video von PoopTracker
+there is no {1}xx effect here	hier gibt es keinen {1}xx-Effekt
+the demo song is not in this download	der Demo-Song ist nicht in diesem Download

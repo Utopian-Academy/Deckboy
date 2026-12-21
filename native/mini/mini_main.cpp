@@ -2885,6 +2885,7 @@ class Mini {
     if (verb == "SEEK" || verb == "SEEKPOS") {
       double s = 0.0;
       try { s = std::stod(arg); } catch (...) { return err("expected seconds"); }
+      if (!std::isfinite(s)) return err("expected seconds");   // stod reads "nan" and "inf"
       if (active_ < 0) return err("nothing is playing");
       engine_->seek(std::max(0.0, verb == "SEEK" ? engine_->position() + s : s));
       return ok();

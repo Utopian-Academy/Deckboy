@@ -6452,3 +6452,30 @@ light sweep	quét sáng
 once, from the take	một lần, từ lúc phát
 over and over	lặp mãi
 repeat	lặp lại
+EDIT is on: the keys write notes	SỬA đang bật: các phím ghi nốt
+INSTRUMENTS	NHẠC CỤ
+MUSIC CELL: no such row or channel	MUSIC CELL: không có hàng hoặc kênh đó
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: không còn chỗ cho nhạc cụ khác
+MUSIC INST ADD: no such file	MUSIC INST ADD: không có tệp đó
+MUSIC INST: no such instrument	MUSIC INST: không có nhạc cụ đó
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: số mẫu dạng hex, ví dụ 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 hàng
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: tối đa 256 mẫu
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: tối đa 64 ký tự
+Song title	Tên bài hát
+Z S X D C... play notes - Space: EDIT	Z S X D C... chơi nốt - Space: SỬA
+a deck plays this as the Tracker source	một deck phát cái này làm nguồn Tracker
+a parameter needs an effect: type its letter first	tham số cần một hiệu ứng: gõ chữ cái của nó trước
+a song has at most 255 instruments	một bài hát có tối đa 255 nhạc cụ
+at most 64 characters	tối đa 64 ký tự
+could not write the sound	không thể ghi âm thanh
+drop a video or a sound here	thả video hoặc âm thanh vào đây
+no clear pitch in this sound: the tune stays as it is	âm thanh này không có cao độ rõ: cao độ giữ nguyên
+nothing could be read from it	không đọc được gì từ nó
+pingpong: start to end to start	ping-pong: từ đầu đến cuối rồi về đầu
+that would leave C-0 to B-7	như vậy sẽ ra ngoài C-0 đến B-7
+the instrument's file is still being read	tệp của nhạc cụ vẫn đang được đọc
+the tracker source fills its output's shape	nguồn tracker lấp đầy hình dạng đầu ra của nó
+the tracker source is 9:16, as PoopTracker's video	nguồn tracker là 9:16, như video của PoopTracker
+there is no {1}xx effect here	không có hiệu ứng {1}xx ở đây
+the demo song is not in this download	bài hát mẫu không có trong bản tải này
