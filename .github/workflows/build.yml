@@ -286,8 +286,10 @@ jobs:
           # turns it off explicitly, which keeps the no-SDK stub path covered
           # too -- both halves of that file are built, which is what stopped
           # being true when the SDK was a manual download.
+          # Pocket's desktop build rides along: CI built no Pocket at all, so
+          # a change to pocket_main.cpp reached the phone app uncompiled.
           - features: all
-            cmake_args: "-DENABLE_MIDI=ON"
+            cmake_args: "-DENABLE_MIDI=ON -DDECKBOY_BUILD_POCKET=ON"
     steps:
       - uses: actions/checkout@v4
 
