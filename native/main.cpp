@@ -9473,7 +9473,6 @@ class App {
   static constexpr int kSettingsActionLessons = 882;       // MENU > LESSONS (part two)
   static constexpr int kSettingsActionLanguageDropdown = 750;
   static constexpr int kSettingsActionLanguagePanic = 751;
-  static constexpr int kSettingsActionTallySwitchOffPick = 752;
   static constexpr int kSettingsActionReportProblem = 753;  // next free: 754
   static constexpr int kSettingsActionAboutVersion = 799;   // the About version line
   static constexpr int kSettingsActionCrewPages = 60101;
