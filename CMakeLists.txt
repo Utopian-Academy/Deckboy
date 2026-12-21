@@ -1624,6 +1624,12 @@ if(BUILD_TESTING)
     target_compile_options(deckboy-music-tracker-check PRIVATE /W3 /EHsc /utf-8)
   else()
     target_compile_options(deckboy-music-tracker-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+    # GCC 12 at -O2 reports std::string operator+ on temporaries as an
+    # overlapping memcpy (GCC bug 105651, fixed in 13): a false alarm in the
+    # standard library's own code that -Werror turned into a failed build.
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 13)
+      target_compile_options(deckboy-music-tracker-check PRIVATE -Wno-restrict)
+    endif()
   endif()
   add_test(NAME music-tracker COMMAND deckboy-music-tracker-check)
   set_tests_properties(music-tracker PROPERTIES TIMEOUT 60)

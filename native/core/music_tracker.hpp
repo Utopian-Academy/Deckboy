@@ -93,7 +93,9 @@ inline std::string noteName(int n) {
   if (n == kNoNote || n < 0) return "...";
   if (n == kKeyOff) return "===";
   if (n > kTopNote) return "???";
-  return std::string(kNoteNames[n % 12]) + std::to_string(n / 12);
+  std::string name(kNoteNames[n % 12]);
+  name += std::to_string(n / 12);
+  return name;
 }
 
 // "C-4", "C#4", "===" / "OFF" -> note; -1 when it is not one.
@@ -561,16 +563,39 @@ inline bool parseHexMax(const std::string& v, int max, int& out) {
 inline std::string formatInstrument(const Instrument& I, const std::string& video) {
   using detail::esc;
   using detail::t3;
-  std::string f = std::string(kTurdVersion) + ";name=" + esc(I.name);
-  if (!video.empty()) f += ";video=" + esc(video);
-  f += ";start=" + t3(I.start) + ";end=" + t3(I.end) + ";hit=" + t3(I.hit) + ";base=" + noteName(I.baseNote);
-  if (I.fine) f += ";fine=" + std::to_string(I.fine);
-  f += ";vol=" + hex2(I.vol) + ";rev=" + hex2(I.reverb) + ";a=" + detail::envStr(I.a) + ";d=" + detail::envStr(I.d) +
-       ";s=" + hex2(I.s) + ";r=" + detail::envStr(I.r) + ";loop=" + detail::loopToken(I.loop) + ";ls=" + t3(I.loopStart) +
-       ";le=" + t3(I.loopEnd) + ";av=" + std::to_string(I.avOffsetMs);
+  // Appended a field at a time (GCC 12 -Werror=restrict, see formatCell).
+  std::string f = kTurdVersion;
+  const auto kv = [&f](const char* key, const std::string& value) {
+    f += ';';
+    f += key;
+    f += '=';
+    f += value;
+  };
+  kv("name", esc(I.name));
+  if (!video.empty()) kv("video", esc(video));
+  kv("start", t3(I.start));
+  kv("end", t3(I.end));
+  kv("hit", t3(I.hit));
+  kv("base", noteName(I.baseNote));
+  if (I.fine) kv("fine", std::to_string(I.fine));
+  kv("vol", hex2(I.vol));
+  kv("rev", hex2(I.reverb));
+  kv("a", detail::envStr(I.a));
+  kv("d", detail::envStr(I.d));
+  kv("s", hex2(I.s));
+  kv("r", detail::envStr(I.r));
+  kv("loop", detail::loopToken(I.loop));
+  kv("ls", t3(I.loopStart));
+  kv("le", t3(I.loopEnd));
+  kv("av", std::to_string(I.avOffsetMs));
   if (!I.amp.empty()) {
     f += ";amp=";
-    for (std::size_t i = 0; i < I.amp.size(); ++i) f += (i ? "|" : "") + std::to_string(I.amp[i].a) + "-" + std::to_string(I.amp[i].b);
+    for (std::size_t i = 0; i < I.amp.size(); ++i) {
+      if (i) f += '|';
+      f += std::to_string(I.amp[i].a);
+      f += '-';
+      f += std::to_string(I.amp[i].b);
+    }
   }
   if (!I.focus.empty()) {
     f += ";focus=";
@@ -582,9 +607,12 @@ inline std::string formatInstrument(const Instrument& I, const std::string& vide
   }
   if (!I.tags.empty()) {
     f += ";tags=";
-    for (std::size_t i = 0; i < I.tags.size(); ++i) f += (i ? "|" : "") + I.tags[i];
+    for (std::size_t i = 0; i < I.tags.size(); ++i) {
+      if (i) f += '|';
+      f += I.tags[i];
+    }
   }
-  if (!I.source.empty()) f += ";src=" + esc(I.source);
+  if (!I.source.empty()) kv("src", esc(I.source));
   return f;
 }
 
@@ -753,7 +781,14 @@ inline std::string formatCell(const Cell& c) {
   s += " ";
   s += c.vol >= 0 ? hex2(c.vol) : std::string("..");
   s += " ";
-  s += c.fx >= 0 ? std::string(1, fxLetter(c.fx)) + hex2(c.param) : std::string("...");
+  if (c.fx >= 0) {
+    // Appended a piece at a time: GCC 12 at -O2 reads string&& + string&& as
+    // an overlapping memcpy (-Werror=restrict), a false alarm that fails CI.
+    s += fxLetter(c.fx);
+    s += hex2(c.param);
+  } else {
+    s += "...";
+  }
   return s;
 }
 
@@ -807,9 +842,13 @@ inline bool parseCell(const std::string& text, Cell& out, std::string& why) {
 inline std::string formatPatternRows(const Pattern& P) {
   std::string o;
   for (std::size_t r = 0; r < P.rows.size(); ++r) {
-    o += hex2(static_cast<int>(r)) + " |";
+    // Appended piece by piece throughout: GCC 12 at -O2 reports a string
+    // built from two temporaries as an overlapping copy (-Werror=restrict).
+    o += hex2(static_cast<int>(r));
+    o += " |";
     for (std::size_t ch = 0; ch < P.rows[r].size(); ++ch) {
-      o += (ch ? " | " : " ") + formatCell(P.rows[r][ch]);
+      o += ch ? " | " : " ";
+      o += formatCell(P.rows[r][ch]);
     }
     o += '\n';
   }
@@ -828,14 +867,25 @@ inline std::string formatSongHeader(const Song& S, VideoName videoName) {
   L += "rowsPerBeat=" + std::to_string(S.rowsPerBeat) + "\n";
   L += "channels=" + std::to_string(S.channels.size()) + "\n";
   L += "order=";
-  for (std::size_t k = 0; k < S.order.size(); ++k) L += (k ? " " : "") + hex2(S.order[k]);
+  for (std::size_t k = 0; k < S.order.size(); ++k) {
+    if (k) L += ' ';
+    L += hex2(S.order[k]);
+  }
   L += "\n\n=== CHANNELS ===\n";
   for (std::size_t k = 0; k < S.channels.size(); ++k) {
-    L += std::to_string(k + 1) + ";name=" + detail::esc(S.channels[k].name) + ";pan=" + hex2(S.channels[k].pan) + "\n";
+    L += std::to_string(k + 1);
+    L += ";name=";
+    L += detail::esc(S.channels[k].name);
+    L += ";pan=";
+    L += hex2(S.channels[k].pan);
+    L += '\n';
   }
   for (std::size_t k = 0; k < S.instruments.size(); ++k) {
-    L += "\n=== INSTRUMENT " + hex2(static_cast<int>(k + 1)) + " ===\n";
-    L += formatInstrument(S.instruments[k], videoName(static_cast<int>(k + 1), S.instruments[k])) + "\n";
+    L += "\n=== INSTRUMENT ";
+    L += hex2(static_cast<int>(k + 1));
+    L += " ===\n";
+    L += formatInstrument(S.instruments[k], videoName(static_cast<int>(k + 1), S.instruments[k]));
+    L += '\n';
   }
   return L;
 }
@@ -845,7 +895,9 @@ inline std::string formatSongHeader(const Song& S, VideoName videoName) {
 inline std::string formatSong(const Song& S) {
   std::string o = formatSongHeader(S, [](int, const Instrument& I) { return I.video; });
   for (std::size_t p = 0; p < S.patterns.size(); ++p) {
-    o += "\n=== PATTERN " + hex2(static_cast<int>(p)) + " ===\n";
+    o += "\n=== PATTERN ";
+    o += hex2(static_cast<int>(p));
+    o += " ===\n";
     o += formatPatternRows(S.patterns[p]);
   }
   return o;
