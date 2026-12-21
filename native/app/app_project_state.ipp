@@ -303,46 +303,6 @@
 #endif
   }
 
-  std::string currentTransitionLabel() const {
-    const Deck& deck = focusedDeck();
-    return transitionStyleToken(parseTransitionStyleToken(deck.transitionStyle)) + " " + formatSeconds(deck.transitionSeconds);
-  }
-
-  std::string currentTimecodeLabel() const {
-    const Deck& deck = focusedDeck();
-    return formatTimecode(deck.timecodeCurrentSeconds, deck.timecodeFps) +
-           " @" + std::to_string(static_cast<int>(std::round(deck.timecodeFps))) +
-           (deck.timecodeChaseEnabled ? " chase" : " free");
-  }
-
-  std::string deckSummaryLabel() const {
-    return focusedDeckLabel() + "  (" + std::to_string(project_.focusedDeckIndex + 1) + "/" + std::to_string(project_.decks.size()) + ")";
-  }
-
-  std::string deckStatusSummary(int deckIndex) const {
-    if (deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size())) {
-      return "offline";
-    }
-    const Deck& deck = project_.decks[deckIndex];
-    const Cue* activeCue = activeCuePtr(deckIndex);
-    const MediaEngine* engine = mediaEngineForDeck(deckIndex);
-    std::ostringstream output;
-    output << (deck.name.empty() ? deckDefaultName(deckIndex) : deck.name) << " | " << transportStatusLabel(deckIndex);
-    if (activeCue) {
-      output << " | " << activeCue->name;
-    } else {
-      output << " | idle";
-    }
-    if (engine) {
-      output << " | " << formatSeconds(engine->position()) << "/" << formatSeconds(engine->duration());
-    }
-    output << " | " << deckOutputRoutingLabel(deckIndex);
-    if (deck.timecodeChaseEnabled) {
-      output << " | tc:" << formatTimecode(deck.timecodeCurrentSeconds, deck.timecodeFps);
-    }
-    return output.str();
-  }
-
   std::string cueNumberLabelForStatus(const Deck& deck, int cueIndex) const {
     if (cueIndex < 0 || cueIndex >= static_cast<int>(deck.cues.size())) {
       return "";

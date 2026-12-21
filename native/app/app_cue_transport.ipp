@@ -3985,11 +3985,6 @@
     (void)fireDmxCue(deckIndex, deck.selectedIndex);
   }
 
-  Cue* selectedScriptCue() {
-    Cue* cue = selectedCueMutable();
-    return (cue && cue->kind == CueKind::Script) ? cue : nullptr;
-  }
-
   void runSelectedScriptCue() {
     const int deckIndex = project_.focusedDeckIndex;
     if (deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size())) {
@@ -8274,18 +8269,6 @@
     return &targetCue;
   }
 
-  std::string pipTargetSummaryLabel(const Deck& deck, const Cue& pipCue) const {
-    std::string token = pipCueTargetDisplayToken(pipCue);
-    if (token.empty()) {
-      return "(choose cue)";
-    }
-    int targetCueIndex = -1;
-    if (const Cue* targetCue = resolvePipTargetCue(deck, pipCue, &targetCueIndex)) {
-      return cueDisplayToken(*targetCue, targetCueIndex) + "  " + targetCue->name;
-    }
-    return token + "  (missing)";
-  }
-
   std::string pipSourceDisplayLabel(const Cue& pipCue) const {
     std::string sourceType = pipSourceTypeTokenFromCue(pipCue);
     if (sourceType == "legacy") {
@@ -9092,17 +9075,6 @@
     }
     selectCueInDeck(project_.focusedDeckIndex, *index, false, false);
     triggerToast("cue " + std::to_string(*index + 1) + " armed");
-    return true;
-  }
-
-  bool takeCueById(const std::string& cueId, bool autoplay) {
-    Deck& deck = focusedDeckMutable();
-    auto index = cueIndexById(deck, cueId);
-    if (!index) {
-      return false;
-    }
-    selectCueInDeck(project_.focusedDeckIndex, *index, false, false);
-    takeSelected(autoplay);
     return true;
   }
 

@@ -7952,17 +7952,6 @@ class Pocket {
     return SDL_GetPathInfo(c.directionPath.c_str(), &info) && info.size > 0;
   }
 
-  std::string directionStatus(const Cue& c) const {
-    if (directionReady(c)) return c.playDirection == kCueBounce ? "Bounces, copy ready" : "Reversed, copy ready";
-    if (dirBusy_.load() && dirJob_.cueId == c.id && dirJob_.key == cueDirectionKey(c)) {
-      char b[64];
-      std::snprintf(b, sizeof b, "Making the copy... %d%%", static_cast<int>(dirProgress_.load() * 100));
-      return b;
-    }
-    if (!dirFailed_.empty() && dirFailedKey_ == c.id + "|" + cueDirectionKey(c)) return "No copy: " + dirFailed_;
-    return "Plays forwards until the copy is made";
-  }
-
   void serviceDirection() {
     // A finished job: give the cue its copy if it still wants that one.
     if (dirFinished_.load()) {
@@ -8030,22 +8019,6 @@ class Pocket {
       });
       return;
     }
-  }
-
-  static std::string speedLabel(double s) {
-    char b[24];
-    std::snprintf(b, sizeof b, "%.2gx", s);
-    return std::fabs(s - 1.0) < 1e-6 ? std::string("1x (normal)") : std::string(b);
-  }
-
-  void stepSpeed(int by) {
-    if (sheet_ < 0) return;
-    static const double kSteps[] = {0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0, 4.0};
-    Cue& c = cues_[static_cast<std::size_t>(sheet_)];
-    int i = 3;
-    for (int k = 0; k < 9; ++k) if (std::fabs(kSteps[k] - c.playbackSpeed) < 1e-6) i = k;
-    c.playbackSpeed = kSteps[std::clamp(i + by, 0, 8)];
-    if (sheet_ == active_) engine_->refreshActiveCueRuntime(&forEngine(c));
   }
 
   // -- Rendered shells (pocket-skins/devices.py, TALL family) --
@@ -12368,13 +12341,6 @@ class Pocket {
     if (sheet_ < 0) return;
     Cue& c = cues_[static_cast<std::size_t>(sheet_)];
     c.cueTransitionStyle = deckboy::core::utils::transitionStyleToken(stepStyle(cueStyle(c), by));
-  }
-
-  void bumpTransition(double by) {
-    if (sheet_ < 0) return;
-    Cue& c = cues_[static_cast<std::size_t>(sheet_)];
-    const double now = c.cueTransitionSeconds < 0 ? 0.5 : c.cueTransitionSeconds;
-    c.cueTransitionSeconds = std::clamp(now + by, 0.0, 10.0);
   }
 
   void duplicateSheetCue() {

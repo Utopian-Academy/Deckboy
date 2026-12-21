@@ -2795,11 +2795,6 @@
                          });
   }
 
-  void openInlineMasterSceneRenameEditor() {
-    // Group preset functions removed — no-op
-    triggerToast("master scene rename: removed");
-  }
-
   void openInlineGotoCueEditor() {
     openInlineTextEditor("tool.goto_cue",
                          "GOTO Cue",
@@ -3157,11 +3152,6 @@
     addGeneratorCue("plinth");
     settingsOpen_ = false;
     triggerToast(deckboy::core::i18n::format("{1} added - SOURCE > MADE BY DECKBOY", {name}));
-  }
-
-  void addSourceCueFromMenu() {
-    CueKind kind = sourceCueKindFromToken(sourceDefaultTypeId_);
-    addSourceCue(kind, defaultSourceRefForKind(kind));
   }
 
   void openSourceTypeMenu() {
@@ -3603,38 +3593,6 @@
     deck.selectedIndices.clear();   // the new cue alone
     onSelectionChanged();
     triggerToast("pip cue added");
-    playUiSound(UiSoundEffect::Import);
-    markProjectDirty();
-  }
-
-  void addCompositeCue() {
-    Cue cue;
-    cue.kind = CueKind::Composite;
-    cue.path = "graphic://composite";
-    cue.name = "Composite";
-    cue.formatName = "scene";
-    cue.color = SDL_Color {155, 188, 15, 255};
-    cue.audioEnabled = false;
-    cue.pauseOnLastFrame = true;
-    cue.stillDurationSeconds = 0.0;
-    cue.compositeBackgroundColor = SDL_Color {18, 24, 18, 255};
-    applyCompositePresetToCue(cue, "2up");
-
-    Deck& deck = focusedDeckMutable();
-    applyDeckDefaultsToCue(cue, deck);
-    cue.audioEnabled = false;
-    cue.pauseOnLastFrame = true;
-    cue.stillDurationSeconds = 0.0;
-    cue.formatName = "scene";
-    cue.path = "graphic://composite";
-    cue.compositeBackgroundColor = SDL_Color {18, 24, 18, 255};
-    applyCompositePresetToCue(cue, cue.compositeLayoutPreset.empty() ? "2up" : cue.compositeLayoutPreset);
-    pushUndoSnapshot();   // every add is undoable
-    deck.cues.push_back(cue);
-    deck.selectedIndex = static_cast<int>(deck.cues.size()) - 1;
-    deck.selectedIndices.clear();   // the new cue alone
-    onSelectionChanged();
-    triggerToast("composite cue added");
     playUiSound(UiSoundEffect::Import);
     markProjectDirty();
   }
@@ -7707,65 +7665,8 @@
     }
   }
 
-  // Datamosh output sits BESIDE the original: the effect toggles between the
-  // two, so both have to survive.
-  static bool formatKeepsOriginal(const EncoderFormat& fmt) {
-    const std::string id = fmt.id;
-    return id.rfind("datamosh", 0) == 0;
-  }
-
   static bool presetKeepsOriginal(EncoderPreset preset) {
     return preset == EncoderPreset::DatamoshFriendly;
-  }
-
-  // Attempts in order; the queue keeps the first that produces a file.
-  static std::vector<std::vector<std::string>> encodeAttemptsFor(
-      EncoderPreset preset, const std::string& src, const std::string& dst) {
-    const std::vector<std::string> head {"ffmpeg", "-y", "-i", src};
-    auto build = [&](std::vector<std::string> mid) {
-      std::vector<std::string> args = head;
-      args.insert(args.end(), mid.begin(), mid.end());
-      args.push_back("-movflags");
-      args.push_back("+faststart");
-      args.push_back(dst);
-      return args;
-    };
-    switch (preset) {
-      case EncoderPreset::DatamoshFriendly:
-        // Deliberately hostile to normal encoding practice, because the point
-        // is a stream that smears when its keyframes are dropped at decode:
-        //   -bf 0          B-frames reference both directions and break worst
-        //   -sc_threshold 0 no keyframe at every scene change - those cuts are
-        //                  exactly the moments the effect should carry through
-        //   -refs 1        motion vectors read only the previous frame
-        //   -g 120         regular keyframes for SEEKING only; the decoder
-        //                  drops them at playback, so this is seek granularity,
-        //                  not an effect parameter
-        //   -fps_mode cfr  the moshed copy must stay frame-for-frame
-        //                  interchangeable with the original, or swapping
-        //                  between them shifts sync
-        // libx264 ONLY: NVENC ignores or constrains refs/scenecut and injects
-        // its own IDR frames, which would quietly undo all of this.
-        return { build({"-c:v", "libx264", "-preset", "medium", "-crf", "18",
-                        "-bf", "0", "-sc_threshold", "0", "-refs", "1", "-g", "120",
-                        "-pix_fmt", "yuv420p", "-fps_mode", "cfr",
-                        "-c:a", "aac", "-b:a", "192k"}) };
-      case EncoderPreset::Proxy:
-        return { build({"-c:v", "libx264", "-preset", "veryfast", "-crf", "26",
-                        "-vf", "scale=-2:720", "-pix_fmt", "yuv420p",
-                        "-c:a", "aac", "-b:a", "128k"}) };
-      case EncoderPreset::MatchSource:
-        return { build({"-c:v", "libx264", "-preset", "slow", "-crf", "18",
-                        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k"}) };
-      case EncoderPreset::DeliveryH264:
-      default:
-        // GPU first with a CPU decode (robust on odd inputs); libx264 if NVENC
-        // is unavailable or produced nothing.
-        return { build({"-c:v", "h264_nvenc", "-preset", "p4", "-cq", "23",
-                        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k"}),
-                 build({"-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
-                        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k"}) };
-    }
   }
 
   // "" when this cue has no job, otherwise whether it is actually encoding or

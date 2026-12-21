@@ -156,10 +156,6 @@ class VerticalLayout {
     return rect;
   }
 
-  int remainingHeight() const {
-    return std::max(0, bounds_.y + bounds_.h - cursorY_);
-  }
-
  private:
   SDL_Rect bounds_ {};
   int cursorY_ = 0;  // Advances downward as children are placed
@@ -200,10 +196,6 @@ class HorizontalLayout {
     SDL_Rect rect {cursorX_, bounds_.y, w, bounds_.h};
     cursorX_ = right;
     return rect;
-  }
-
-  int remainingWidth() const {
-    return std::max(0, bounds_.x + bounds_.w - cursorX_);
   }
 
  private:

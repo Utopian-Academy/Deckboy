@@ -56,14 +56,6 @@
     return deck.activeIndex;
   }
 
-  bool deckHasLanes(int deckIndex) const {
-    if (deckIndex < 0 || deckIndex >= static_cast<int>(deckRuntimes_.size())) return false;
-    for (const auto& entry : deckRuntimes_[static_cast<std::size_t>(deckIndex)].lanes) {
-      if (entry.second.rt) return true;
-    }
-    return false;
-  }
-
   // The output whose lane plays this cue now, or -1.
   // EVERY ENGINE PLAYING THIS CUE NOW: the playlist's own, when it is the
   // cue on air, and each lane -- an output of its own (CUEOUTPUT), a group
