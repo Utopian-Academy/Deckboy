@@ -1966,6 +1966,10 @@
     if (paths.empty()) {
       return;
     }
+    // On the tracker's music mode a clip is an instrument, a .poop a song.
+    if (handleMusicDrop(paths)) {
+      return;
+    }
     // Finder delivers document-open requests through SDL's drop events too.
     // Use the same live-show guard and undo path as the OPEN picker.
     if (paths.size() == 1) {
@@ -3298,6 +3302,13 @@
       {0, 0, 0, 0},
       [this]() { addGeneratorCue("surf"); }
     });
+    // The tracker's music mode as a source: the song plays on the playlist
+    // that takes it, picture and sound, so it reaches every output it feeds.
+    contextItems_.push_back({
+      "  Tracker (the music tracker's song)",
+      {0, 0, 0, 0},
+      [this]() { addGeneratorCue("tracker"); }
+    });
     contextItems_.push_back({
       "  Colour (any colour, and it can move)",
       {0, 0, 0, 0},
@@ -3639,6 +3650,7 @@
       list.emplace_back("moire-field",    "Moire (interference bands)");
       list.emplace_back("illusion",       "Illusion (Pictures that move!?)");
       list.emplace_back("surf",           "Surf (a sea to throw things into)");
+      list.emplace_back("tracker",        "Tracker (the music tracker's song)");
       list.emplace_back("lumia",          "Lumia (laser light and mirrors)");
       list.emplace_back("sutekh",         "Sutekh Time Tunneller (video synths, 1962 to 2026)");
       list.emplace_back("isf",            "Shader (an ISF .fs file)");

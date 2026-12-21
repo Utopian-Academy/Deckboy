@@ -6378,3 +6378,30 @@ light sweep	ກວາດແສງ
 once, from the take	ຄັ້ງດຽວ, ຈາກຕອນອອກອາກາດ
 over and over	ຊ້ຳແລ້ວຊ້ຳອີກ
 repeat	ຊ້ຳ
+EDIT is on: the keys write notes	ແກ້ໄຂ ເປີດຢູ່: ປຸ່ມ ຂຽນ ໂນ້ດ
+INSTRUMENTS	ເຄື່ອງດົນຕີ
+MUSIC CELL: no such row or channel	MUSIC CELL: ບໍ່ມີ ແຖວ ຫຼື ຊ່ອງ ນັ້ນ
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: ບໍ່ມີ ບ່ອນ ສຳລັບ ເຄື່ອງດົນຕີ ອື່ນ
+MUSIC INST ADD: no such file	MUSIC INST ADD: ບໍ່ມີ ໄຟລ໌ ນັ້ນ
+MUSIC INST: no such instrument	MUSIC INST: ບໍ່ມີ ເຄື່ອງດົນຕີ ນັ້ນ
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: ເລກ ແພັດເທີນ ເປັນ hex ເຊັ່ນ 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 ແຖວ
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: ຫຼາຍສຸດ 256 ແພັດເທີນ
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: ຫຼາຍສຸດ 64 ຕົວອັກສອນ
+Song title	ຊື່ ເພງ
+Z S X D C... play notes - Space: EDIT	Z S X D C... ຫຼິ້ນ ໂນ້ດ - Space: ແກ້ໄຂ
+a deck plays this as the Tracker source	deck ຫຼິ້ນ ອັນນີ້ ເປັນ ແຫຼ່ງ Tracker
+a parameter needs an effect: type its letter first	ພາລາມິເຕີ ຕ້ອງການ ເອັບເຟັກ: ພິມ ຕົວອັກສອນ ຂອງມັນ ກ່ອນ
+a song has at most 255 instruments	ເພງ ໜຶ່ງ ມີ ເຄື່ອງດົນຕີ ຫຼາຍສຸດ 255
+at most 64 characters	ຫຼາຍສຸດ 64 ຕົວອັກສອນ
+could not write the sound	ຂຽນ ສຽງ ບໍ່ໄດ້
+drop a video or a sound here	ວາງ ວິດີໂອ ຫຼື ສຽງ ໄວ້ ບ່ອນນີ້
+no clear pitch in this sound: the tune stays as it is	ສຽງ ນີ້ ບໍ່ມີ ລະດັບສຽງ ທີ່ ຊັດເຈນ: ການ ຕັ້ງສຽງ ຄົງເດີມ
+nothing could be read from it	ອ່ານ ຫຍັງ ຈາກ ມັນ ບໍ່ໄດ້
+pingpong: start to end to start	ໄປ-ກັບ: ຈາກ ຕົ້ນ ຫາ ທ້າຍ ແລ້ວ ກັບ ຫາ ຕົ້ນ
+that would leave C-0 to B-7	ແບບນັ້ນ ຈະ ອອກ ນອກ C-0 ຫາ B-7
+the instrument's file is still being read	ໄຟລ໌ ຂອງ ເຄື່ອງດົນຕີ ຍັງ ກຳລັງ ອ່ານ
+the tracker source fills its output's shape	ແຫຼ່ງ Tracker ເຕັມ ຮູບຮ່າງ ຂອງ ເອົາພຸດ ຂອງມັນ
+the tracker source is 9:16, as PoopTracker's video	ແຫຼ່ງ Tracker ເປັນ 9:16 ຄື ວິດີໂອ ຂອງ PoopTracker
+there is no {1}xx effect here	ບໍ່ມີ ເອັບເຟັກ {1}xx ຢູ່ນີ້
+the demo song is not in this download	ການດາວໂຫຼດນີ້ບໍ່ມີເພງຕົວຢ່າງ

@@ -6467,3 +6467,30 @@ light sweep	掃光
 once, from the take	一次，從切入開始
 over and over	一遍又一遍
 repeat	重複
+EDIT is on: the keys write notes	編輯已開啟: 按鍵寫入音符
+INSTRUMENTS	樂器
+MUSIC CELL: no such row or channel	MUSIC CELL: 沒有這一行或通道
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: 沒有空間再加樂器
+MUSIC INST ADD: no such file	MUSIC INST ADD: 沒有這個檔案
+MUSIC INST: no such instrument	MUSIC INST: 沒有這個樂器
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: 十六進位樣式編號, 如 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 行
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: 最多 256 個樣式
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: 最多 64 個字元
+Song title	歌曲標題
+Z S X D C... play notes - Space: EDIT	Z S X D C... 彈奏音符 - Space: 編輯
+a deck plays this as the Tracker source	卡座把它當作追蹤器來源播放
+a parameter needs an effect: type its letter first	參數需要效果: 先輸入效果的字母
+a song has at most 255 instruments	一首歌最多 255 個樂器
+at most 64 characters	最多 64 個字元
+could not write the sound	無法寫入聲音
+drop a video or a sound here	把影片或聲音拖到這裡
+no clear pitch in this sound: the tune stays as it is	這個聲音沒有清楚的音高: 調音保持不變
+nothing could be read from it	無法從中讀取任何內容
+pingpong: start to end to start	往返: 從頭到尾再回到頭
+that would leave C-0 to B-7	那會超出 C-0 到 B-7
+the instrument's file is still being read	樂器的檔案仍在讀取
+the tracker source fills its output's shape	追蹤器來源填滿輸出的形狀
+the tracker source is 9:16, as PoopTracker's video	追蹤器來源為 9:16, 與 PoopTracker 的影片相同
+there is no {1}xx effect here	這裡沒有 {1}xx 效果
+the demo song is not in this download	此下載中不含示範歌曲

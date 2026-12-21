@@ -6484,3 +6484,30 @@ light sweep	مسحة ضوء
 once, from the take	مرة واحدة، من لحظة البث
 over and over	مرارًا وتكرارًا
 repeat	التكرار
+EDIT is on: the keys write notes	تحرير مفعّل: المفاتيح تكتب النوتات
+INSTRUMENTS	الآلات
+MUSIC CELL: no such row or channel	MUSIC CELL: لا يوجد صف أو قناة بهذا الرقم
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: لا مكان لآلة أخرى
+MUSIC INST ADD: no such file	MUSIC INST ADD: لا يوجد ملف كهذا
+MUSIC INST: no such instrument	MUSIC INST: لا توجد آلة كهذه
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: أرقام الأنماط بالست عشري، مثل 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: من 1 إلى 256 صفًا
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: 256 نمطًا على الأكثر
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: 64 حرفًا على الأكثر
+Song title	عنوان الأغنية
+Z S X D C... play notes - Space: EDIT	Z S X D C... تعزف النوتات - Space: تحرير
+a deck plays this as the Tracker source	يشغّل ديك هذا كمصدر للمتتبع
+a parameter needs an effect: type its letter first	المعامل يحتاج إلى مؤثر: اكتب حرفه أولًا
+a song has at most 255 instruments	للأغنية 255 آلة على الأكثر
+at most 64 characters	64 حرفًا على الأكثر
+could not write the sound	تعذّرت كتابة الصوت
+drop a video or a sound here	أفلت فيديو أو صوتًا هنا
+no clear pitch in this sound: the tune stays as it is	لا طبقة واضحة في هذا الصوت: يبقى الضبط كما هو
+nothing could be read from it	تعذّرت قراءة أي شيء منه
+pingpong: start to end to start	ذهاب وإياب: من البداية إلى النهاية ثم إلى البداية
+that would leave C-0 to B-7	سيخرج ذلك عن C-0 إلى B-7
+the instrument's file is still being read	ما زال ملف الآلة قيد القراءة
+the tracker source fills its output's shape	مصدر المتتبع يملأ شكل مخرجه
+the tracker source is 9:16, as PoopTracker's video	مصدر المتتبع بنسبة 9:16، مثل فيديو PoopTracker
+there is no {1}xx effect here	لا يوجد مؤثر {1}xx هنا
+the demo song is not in this download	أغنية العرض غير موجودة في هذا التنزيل
