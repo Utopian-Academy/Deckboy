@@ -27,6 +27,8 @@
 //      - Integration thread management (ATEM, NDI trigger, NMC, MTC, LTC, Art-Net)
 //      - .ipp file includes for modular organization of App methods:
 //          app_smoke.ipp        — startup self-test / smoke test
+//          app_cli_reports.ipp  — command-line reports and probes
+//          app_cli_checks.ipp   — command-line checks and benches
 //          app_accessors.ipp    — getters for deck/cue/output state
 //          app_network.ipp      — OSC server, Companion integration
 //          app_output_mgmt.ipp  — output window lifecycle, stream writer
@@ -4084,6 +4086,8 @@ class App {
 
   // ── Startup self-test ─────────────────────────────────────────────────────
 #include "app/app_smoke.ipp"
+#include "app/app_cli_reports.ipp"
+#include "app/app_cli_checks.ipp"
 
  private:
   struct BusyCritter;
@@ -11017,6 +11021,12 @@ class App {
   // with this computer's (serviceWebServerAddress).
   std::string webMonitorBoundLan_;
   Uint64 webServerAddressCheckedMs_ = 0;
+  // The bound address went away (Wi-Fi dropped) since the last check: when it
+  // comes back, even the same address, the server is bound again.
+  bool webServerAddressLost_ = false;
+  // Set by the accept thread when a listener stops working (select or
+  // accept fails); the main thread binds the server again.
+  std::atomic<bool> webMonitorListenerFailed_ {false};
   std::atomic<bool> webMonitorStop_ {true};
   SocketHandle webMonitorListen_ = kInvalidSocket;
   SocketHandle webMonitorTailnetListen_ = kInvalidSocket;   // phone control on the Tailscale address

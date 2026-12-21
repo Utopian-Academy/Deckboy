@@ -44,10 +44,15 @@ bodies of App**, not separate translation units. The whole app plus engine is
 | `app/app_output_mgmt.ipp` | 5,700 | Output runtime lifecycle: windows, fullscreen recovery, display selection/hot-plug, audio devices and patching, `OutputBackendRuntimeRoute` |
 | `app/app_output_egress.ipp` | 4,500 | Recording, SRT/RTMP streams and the ffmpeg writer, preview tap, HDR readback (included by `app_output_mgmt.ipp`) |
 | `app/app_output_network.ipp` | 1,600 | NDI, DeckLink, Spout, ST 2110, NMOS (included by `app_output_mgmt.ipp`) |
-| `app/app_cue_transport.ipp` | 3,000 | Take/go/stop/seek, deck transitions, auto-advance, overlay (PIP/lower-third) runtimes, panic profiles |
+| `app/app_cue_transport.ipp` | 6,900 | Take/go/stop/seek, deck transitions, auto-advance, overlay (PIP/lower-third) runtimes, panic profiles |
+| `app/app_control_cues.ipp` | 2,500 | MIDI, timecode, script, DMX, network cues, the audio matrix, MIDI files, presets, lower thirds (included by `app_cue_transport.ipp`) |
+| `app/app_cue_triggers.ipp` | 800 | Hotkey/MIDI/OSC/time triggers, timecode chase, integration events (included by `app_cue_transport.ipp`) |
+| `app/app_cue_settings.ipp` | 1,500 | The selected cue's setters: end action, geometry, keying, markers, timers, direction (included by `app_cue_transport.ipp`) |
 | `app/app_render_main.ipp` | 2,800 | Control-window Program/Transport panel, timeline, inspector host, loading animations |
 | `app/app_project_state.ipp` | 2,600 | `saveProject`/`loadProject` (tab-delimited `.deckboy`), STATUS/STATE JSON snapshot builders, undo snapshots, workspace persistence |
-| `app/app_cue_mgmt.ipp` | 2,200 | Import (async ffprobe), add/delete/reorder cues, cue editing actions, clipboard |
+| `app/app_cue_mgmt.ipp` | 6,800 | Import (async ffprobe), add/delete/reorder cues, cue editing actions, clipboard |
+| `app/app_cue_import.ipp` | 1,300 | Surf, slide decks, M3U lists, notes into cues, watch folders, media browser (included by `app_cue_mgmt.ipp`) |
+| `app/app_media_convert.ipp` | 1,400 | The media converter, encoder catalog and settings, still of a frame, HAP/datamosh prep (included by `app_cue_mgmt.ipp`) |
 | `app/app_remote_command.ipp` | 2,100 | `handleRemoteCommand()` text-command dispatcher (Companion/OSC/HyperDeck all funnel here) |
 | `app/app_render_settings.ipp` | 5,500 | Settings modal render |
 | `app/app_settings_actions.ipp` | 3,000 | `handleSettingsClick` Part1/2/3 and the phone, sync and no-screen handlers (included by `app_render_settings.ipp`) |
@@ -69,7 +74,9 @@ bodies of App**, not separate translation units. The whole app plus engine is
 | File | ~Lines | Owns |
 |------|-------:|------|
 | `core/sdl_compat.hpp` | ~200 | SDL3 compat layer: int-rect draw overloads, SDL2-style display indices, nearest-scale texture creation, audio pause helper (v0.77.0) |
-| `engine/media_engine.cpp/.hpp` | 3,300 | One instance per deck. Decode via in-process libav (v0.78.0, file cues) with ffmpeg-subprocess pipe fallback (live streams, break-glass); frames → `frameQueue_`, audio → SDL stream; stills/patterns/browser/source frames, transport, fades, transitions. Threading model documented in the .hpp header |
+| `engine/media_engine.cpp/.hpp` | 14,400 | One instance per deck. Decode via in-process libav (v0.78.0, file cues) with ffmpeg-subprocess pipe fallback (live streams, break-glass); frames → `frameQueue_`, audio → SDL stream; stills/patterns/browser/source frames, transport, fades, transitions. Threading model documented in the .hpp header |
+| `engine/media_engine_patterns.ipp` | 2,100 | Static test patterns (included by `media_engine.cpp`) |
+| `engine/media_engine_generators.ipp` | 3,900 | Generated pictures and the Portal/Shatter transitions (included by `media_engine.cpp`) |
 | `engine/libav_decoder.cpp/.hpp` | 1,100 | In-process libav\* pipelines (`DECKBOY_INPROC_DECODE`, v0.78.0): VideoPipeline (d3d11va zero-copy on the output renderer's device, or CPU frames), AudioPipeline (s16/48k stereo, atempo speed), D3D11 interop helpers for the compositor's GPU bridge. Pimpl — header is libav-free |
 
 ### Core (freestanding utilities)

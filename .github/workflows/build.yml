@@ -688,6 +688,10 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_av_sync.py --exe ./build/Deckboy
 
+      - name: Refused remote commands answer ERR
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_remote_answers.py --exe ./build/Deckboy
+
       # Lip sync comes back at once after a pause in the sound (a 70 ms freeze).
       - name: A/V step after a pause
         if: matrix.features == 'all'
@@ -954,6 +958,14 @@ jobs:
       - name: The Web Monitor's rewind
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_web_rewind.py --exe ./build/Deckboy
+
+      # Phone control follows this computer's network: up when a network
+      # appears, moved when the address changes, and bound again when the same
+      # address comes back after a drop (a phone used to time out loading the
+      # page until the desk restarted). 127.0.0.x stands for the Wi-Fi address.
+      - name: Phone control follows the network
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_web_monitor_load.py --exe ./build/Deckboy --address-only
 
       # The programme's colours against independently decoded references, on
       # the renderers a Linux desktop uses: Mesa's OpenGL and SDL's software
