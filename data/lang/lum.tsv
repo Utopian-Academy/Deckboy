@@ -6487,3 +6487,29 @@ light sweep	luma tiri
 once, from the take	UNATOK, kae TAKE
 over and over	novtoki novtoki
 repeat	Novtoki
+EDIT is on: the keys write notes	SETI lumo: batku grai sonakaeku
+INSTRUMENTS	SONAJANAKU
+MUSIC CELL: no such row or channel	MUSIC CELL: vaala rana o kana so num
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: vaala kaea sov sonajana nova
+MUSIC INST ADD: no such file	MUSIC INST ADD: vaala gurka so num
+MUSIC INST: no such instrument	MUSIC INST: vaala sonajana so num
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: vekaretanumaku hex, mun 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 ranaku
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: tam 256 vekaretaku
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: tam 64 holaku
+Song title	Sonakorhola
+Z S X D C... play notes - Space: EDIT	Z S X D C... lumakori sonakaeku - Space: SETI
+a deck plays this as the Tracker source	deka lumakori sa so munga Tirwia
+a parameter needs an effect: type its letter first	setanuma pel pena patakora: grai muna hola so
+a song has at most 255 instruments	sona tam 255 sonajanaku
+at most 64 characters	tam 64 holaku
+could not write the sound	sona vagra
+drop a video or a sound here	lani veka o sona kae sa
+no clear pitch in this sound: the tune stays as it is	vaala sonasa lumo so sona: sonaseta halpi
+nothing could be read from it	vaala miri mun sa
+pingpong: start to end to start	tiriseta: tiri a ranatoka a tiri
+that would leave C-0 to B-7	sa ranai C-0 a B-7
+the instrument's file is still being read	gurka sonajanaso pen miri
+the tracker source fills its output's shape	munga Tirwia tami pata senadoraso
+the tracker source is 9:16, as PoopTracker's video	munga Tirwia 9:16, so veka PoopTracker
+there is no {1}xx effect here	vaala patakora {1}xx kae sa

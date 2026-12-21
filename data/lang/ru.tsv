@@ -6472,3 +6472,29 @@ light sweep	световой проход
 once, from the take	один раз, с выхода в эфир
 over and over	снова и снова
 repeat	повтор
+EDIT is on: the keys write notes	ПРАВКА включена: клавиши пишут ноты
+INSTRUMENTS	ИНСТРУМЕНТЫ
+MUSIC CELL: no such row or channel	MUSIC CELL: нет такой строки или канала
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: нет места для ещё одного инструмента
+MUSIC INST ADD: no such file	MUSIC INST ADD: нет такого файла
+MUSIC INST: no such instrument	MUSIC INST: нет такого инструмента
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: номера паттернов в hex, напр. 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 строк
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: не более 256 паттернов
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: не более 64 символов
+Song title	Название песни
+Z S X D C... play notes - Space: EDIT	Z S X D C... играют ноты - Space: ПРАВКА
+a deck plays this as the Tracker source	дека играет это как источник трекера
+a parameter needs an effect: type its letter first	параметру нужен эффект: сначала введите его букву
+a song has at most 255 instruments	в песне не более 255 инструментов
+at most 64 characters	не более 64 символов
+could not write the sound	не удалось записать звук
+drop a video or a sound here	перетащите сюда видео или звук
+no clear pitch in this sound: the tune stays as it is	у этого звука нет ясной высоты: настройка остаётся как есть
+nothing could be read from it	из него ничего не удалось прочитать
+pingpong: start to end to start	пинг-понг: от начала к концу и обратно к началу
+that would leave C-0 to B-7	тогда выйдет за пределы C-0 - B-7
+the instrument's file is still being read	файл инструмента ещё читается
+the tracker source fills its output's shape	источник трекера заполняет форму своего выхода
+the tracker source is 9:16, as PoopTracker's video	источник трекера 9:16, как видео PoopTracker
+there is no {1}xx effect here	здесь нет эффекта {1}xx

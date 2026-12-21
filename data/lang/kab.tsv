@@ -6404,3 +6404,29 @@ light sweep	azerri n tafat
 once, from the take	yiwet n tikkelt, seg usuffeɣ
 over and over	tikkelt deffir tayeḍ
 repeat	ales
+EDIT is on: the keys write notes	ẒREG yermed: tisura ttarunt tinotiwin
+INSTRUMENTS	IMEẒLA
+MUSIC CELL: no such row or channel	MUSIC CELL: ulac izirig neɣ abadu-a
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: ulac amḍiq i yimeẓli nniḍen
+MUSIC INST ADD: no such file	MUSIC INST ADD: ulac afaylu-a
+MUSIC INST: no such instrument	MUSIC INST: ulac ameẓli-a
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: uṭṭunen n tneɣrufin s hex, md. 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 yizirigen
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: 256 n tneɣrufin d afellay
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: 64 n yisekkilen d afellay
+Song title	Azwel n ccna
+Z S X D C... play notes - Space: EDIT	Z S X D C... urarent tinotiwin - Space: ẒREG
+a deck plays this as the Tracker source	deck yettɣer-it d aɣbalu Tracker
+a parameter needs an effect: type its letter first	aɣewwar yesra asemdu: aru qbel asekkil-is
+a song has at most 255 instruments	ccna tesɛa 255 n yimeẓla d afellay
+at most 64 characters	64 n yisekkilen d afellay
+could not write the sound	ur yezmir ara ad yaru imesli
+drop a video or a sound here	sers da tavidyut neɣ imesli
+no clear pitch in this sound: the tune stays as it is	ulac taɣect tazeddigt deg yimesli-a: aswel yeqqim akken yella
+nothing could be read from it	ur d-yettwaɣer kra segs
+pingpong: start to end to start	ping-pong: si tazwara ɣer taggara syin ɣer tazwara
+that would leave C-0 to B-7	ad iffeɣ i C-0 ar B-7
+the instrument's file is still being read	afaylu n yimeẓli mazal yettwaɣer
+the tracker source fills its output's shape	aɣbalu n uḍfar yeččur talɣa n tuffɣa-s
+the tracker source is 9:16, as PoopTracker's video	aɣbalu n uḍfar d 9:16, am tvidyut n PoopTracker
+there is no {1}xx effect here	ulac asemdu {1}xx da

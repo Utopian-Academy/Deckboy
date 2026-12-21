@@ -6407,3 +6407,29 @@ light sweep	ⴰⵣⵔⵔⵉ ⵏ ⵜⴰⴼⴰⵡⵜ
 once, from the take	ⵢⴰⵜ ⵜⵉⴽⴽⴰⵍⵜ, ⵙⴳ ⵓⵙⵙⵓⴼⵖ
 over and over	ⵜⵉⴽⴽⴰⵍⵜ ⴹⴼⵕ ⵜⴰⵢⴹ
 repeat	ⴰⵍⵙ
+EDIT is on: the keys write notes	ⵙⵏⴼⵍ ⵉⵔⵎⴷ: ⵜⵉⵙⵓⵔⴰ ⴰⵔ ⵜⴰⵔⵓⵏⵜ ⵜⵉⵏⵓⵜⵉⵡⵉⵏ
+INSTRUMENTS	ⵉⵎⵥⵍⴰ
+MUSIC CELL: no such row or channel	MUSIC CELL: ⵓⵔ ⵉⵍⵍⵉ ⵓⵣⵔⵉⴳ ⵏⵖ ⵓⴱⴰⴷⵓ ⴰⴷ
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: ⵓⵔ ⵉⵍⵍⵉ ⵓⴷⵖⴰⵔ ⵉ ⵢⴰⵏ ⵓⵎⵥⵍⵉ ⵢⴰⴹⵏ
+MUSIC INST ADD: no such file	MUSIC INST ADD: ⵓⵔ ⵉⵍⵍⵉ ⵓⴼⴰⵢⵍⵓ ⴰⴷ
+MUSIC INST: no such instrument	MUSIC INST: ⵓⵔ ⵉⵍⵍⵉ ⵓⵎⵥⵍⵉ ⴰⴷ
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: ⵓⵟⵟⵓⵏⵏ ⵏ ⵜⵖⵓⵔⵉⵡⵉⵏ ⵙ hex, ⵎⴷ. 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 ⵏ ⵉⵣⵔⵉⴳⵏ
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: 256 ⵏ ⵜⵖⵓⵔⵉⵡⵉⵏ ⵎⴰⵙⵙ
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: 64 ⵏ ⵉⵙⴽⴽⵉⵍⵏ ⵎⴰⵙⵙ
+Song title	ⴰⵣⵡⵍ ⵏ ⵜⵓⵖⵏⵉⵜ
+Z S X D C... play notes - Space: EDIT	Z S X D C... ⴰⵔ ⵓⵜⵜⴰⵏⵜ ⵜⵉⵏⵓⵜⵉⵡⵉⵏ - Space: ⵙⵏⴼⵍ
+a deck plays this as the Tracker source	deck ⴰⵔ ⵉⵙⵙⵓⵜⵜⵓ ⴰⵢⴰ ⵥⵓⵏ ⴰⵙⴰⴳⵎ ⵏ ⵓⵎⴹⴼⴰⵔ
+a parameter needs an effect: type its letter first	ⴰⵏⵣⵡⴰⵢ ⵉⵅⵙⴰ ⵢⴰⵏ ⵓⵙⵎⴷⵓ: ⴰⵔⴰ ⵜⵉⵣⵡⵓⵔⵉ ⴰⵙⴽⴽⵉⵍ ⵏⵏⵙ
+a song has at most 255 instruments	ⵜⵓⵖⵏⵉⵜ ⵖⵓⵔⵙ 255 ⵏ ⵉⵎⵥⵍⴰ ⵎⴰⵙⵙ
+at most 64 characters	64 ⵏ ⵉⵙⴽⴽⵉⵍⵏ ⵎⴰⵙⵙ
+could not write the sound	ⵓⵔ ⵉⵜⵜⵢⴰⵔⴰ ⵓⵎⵙⵍⵉ
+drop a video or a sound here	ⵙⵔⵙ ⴷⴰ ⵢⴰⵜ ⵜⴼⵉⴷⵢⵓⵜ ⵏⵖ ⵢⴰⵏ ⵓⵎⵙⵍⵉ
+no clear pitch in this sound: the tune stays as it is	ⵓⵔ ⵉⵍⵍⵉ ⵓⵙⴰⵡⵏ ⵉⴼⵙⵔⵏ ⴳ ⵓⵎⵙⵍⵉ ⴰⴷ: ⴰⵙⵡⵍ ⵉⵇⵇⵉⵎ ⵎⴰⵏⵉⵎⴽ ⵉⵍⵍⴰ
+nothing could be read from it	ⵓⵔ ⵉⵜⵜⵢⴰⵖⵔⴰ ⴽⵔⴰ ⴳⵉⵙ
+pingpong: start to end to start	ping-pong: ⵙⴳ ⵜⵉⵣⵡⵓⵔⵉ ⴰⵔ ⵜⵉⴳⵉⵔⴰ ⴷ ⵜⵉⵣⵡⵓⵔⵉ
+that would leave C-0 to B-7	ⴰⴷ ⵉⴼⴼⵖ ⵙⴳ C-0 ⴰⵔ B-7
+the instrument's file is still being read	ⴰⴼⴰⵢⵍⵓ ⵏ ⵓⵎⵥⵍⵉ ⴰⵔ ⵉⵜⵜⵢⴰⵖⵔⴰ ⴰⵇⵇⴰ
+the tracker source fills its output's shape	ⴰⵙⴰⴳⵎ ⵏ ⵓⵎⴹⴼⴰⵔ ⵉⵜⵜⵄⵎⵎⴰⵔ ⵜⴰⵍⵖⴰ ⵏ ⵜⵓⴼⵓⵖⵜ ⵏⵏⵙ
+the tracker source is 9:16, as PoopTracker's video	ⴰⵙⴰⴳⵎ ⵏ ⵓⵎⴹⴼⴰⵔ ⴷ 9:16, ⵥⵓⵏ ⵜⴰⴼⵉⴷⵢⵓⵜ ⵏ PoopTracker
+there is no {1}xx effect here	ⵓⵔ ⵉⵍⵍⵉ ⵓⵙⵎⴷⵓ {1}xx ⴷⴰ

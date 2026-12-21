@@ -6458,3 +6458,29 @@ light sweep	ukushanela kokukhanya
 once, from the take	kanye, kusukela ekuthatheni
 over and over	kaningi kaningi
 repeat	phinda
+EDIT is on: the keys write notes	HLELA kuvuliwe: okhiye babhala amanothi
+INSTRUMENTS	IZINSIMBI
+MUSIC CELL: no such row or channel	MUSIC CELL: awukho umugqa noma isiteshi esinjalo
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: ayikho indawo yenye insimbi
+MUSIC INST ADD: no such file	MUSIC INST ADD: alikho ifayela elinjalo
+MUSIC INST: no such instrument	MUSIC INST: ayikho insimbi enjalo
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: izinombolo zamaphethini ngo-hex, isib. 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: imigqa engu-1-256
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: amaphethini angu-256 ubuningi
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: izinhlamvu ezingu-64 ubuningi
+Song title	Isihloko sengoma
+Z S X D C... play notes - Space: EDIT	Z S X D C... badlala amanothi - Space: HLELA
+a deck plays this as the Tracker source	i-deck idlala lokhu njengomthombo we-Tracker
+a parameter needs an effect: type its letter first	ipharamitha idinga umphumela: thayipha uhlamvu lwawo kuqala
+a song has at most 255 instruments	ingoma inezinsimbi ezingu-255 ubuningi
+at most 64 characters	izinhlamvu ezingu-64 ubuningi
+could not write the sound	umsindo awukwazanga ukubhalwa
+drop a video or a sound here	faka lapha ividiyo noma umsindo
+no clear pitch in this sound: the tune stays as it is	akukho ukuphakama okucacile kulo msindo: ukushuna kuhlala kunjalo
+nothing could be read from it	akukho okufundekile kukho
+pingpong: start to end to start	i-pingpong: kusukela ekuqaleni kuya ekugcineni kuphinde kuye ekuqaleni
+that would leave C-0 to B-7	lokho kungaphuma ngaphandle kuka-C-0 kuya ku-B-7
+the instrument's file is still being read	ifayela lensimbi lisafundwa
+the tracker source fills its output's shape	umthombo we-tracker ugcwalisa isimo sokuphuma kwawo
+the tracker source is 9:16, as PoopTracker's video	umthombo we-tracker ungu-9:16, njengevidiyo ye-PoopTracker
+there is no {1}xx effect here	awukho umphumela we-{1}xx lapha
