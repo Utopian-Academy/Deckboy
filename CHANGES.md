@@ -1,5 +1,10 @@
 # CHANGES - Incremental Updates (March-October 2026)
 
+## Unreleased
+
+### Swirl
+- New: **Echo**, a fourth Swirl mode, after James's spiral clip: torn rings of colour laid down again and again, each one shrinking and turning into the eye, so they stack into spiral arms with a fine lit line for every ring and black where none fell. The colour walks through the palette and slowly round the wheel. Flow brings a second and third eye in now and then and marbles the arms; twist sets how tightly the arms wind, zoom the size of the rings, speed how fast they fall. Remote: `SWIRL MODE 3`. Companion: Echo in **Swirl: mode** and a SWIRL ECHO preset.
+
 ## 2026-12-20 - v0.99.437 (the Time Tunneller on the graphics card, its machines' own controls, see-through glow and styles, Light Sweep)
 
 ### The Sutekh Time Tunneller

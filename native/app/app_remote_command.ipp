@@ -8678,7 +8678,7 @@
           (spec->integral && std::floor(*value) != *value)) {
         failRemoteCommand("SWIRL: STATUS | SPEED <-3-3> | TWIST <0-4> | PIXELS <64-960> | COLOUR <0-1> | "
                           "ZOOM <0.25-4> | FLOW <0-3> | CENTREX <0-1> | CENTREY <0-1> | BANDS <2-8> | "
-                          "PALETTE <0-4> | MODE <0 swirl, 1 strata, 2 paint>");
+                          "PALETTE <0-4> | MODE <0 swirl, 1 strata, 2 paint, 3 echo>");
         return;
       }
       forEachFocusedSelectedCueMutable([&](Cue& each, int) {

@@ -6354,6 +6354,8 @@ Shift+I phone control on / off   I pair a phone	Shift+I ຄວບຄຸມດ້
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	ໝຸນວົນ, ຊັ້ນ (ບິນຜ່ານແຖບທີ່ຊ້ອນກັນ) ຫຼື ພັບ (ມີຮອຍພັບຄືເຈ້ຍ)
 0 swirl, 1 strata, 2 paint	0 ໝຸນວົນ, 1 ຊັ້ນ, 2 ສີທາ
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	ໝຸນວົນ, ຊັ້ນ (LAYER ຮູຕັດໃນ 3D, ບິນຜ່ານ) ຫຼື ສີທາ (ສີລາຍຫິນອ່ອນບິດເຂົ້າ)
+0 swirl, 1 strata, 2 paint, 3 echo	0 ໝຸນວົນ, 1 ຊັ້ນ, 2 ສີທາ, 3 ສຽງສະທ້ອນ
+Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)	ໝຸນວົນ, ຊັ້ນ (LAYER ຮູຕັດໃນ 3D, ບິນຜ່ານ), ສີທາ (ສີລາຍຫິນອ່ອນບິດເຂົ້າ) ຫຼື ສຽງສະທ້ອນ (ວົງຂາດຕົກລົງສູ່ໃຈກາງ)
 - and + pick another machine; another cue shows the one on screen	- ແລະ + ເລືອກເຄື່ອງອື່ນ; ຄິວອື່ນສະແດງເຄື່ອງທີ່ຢູ່ເທິງຈໍ
 50 is this machine as built	50 ແມ່ນເຄື່ອງນີ້ຕາມທີ່ສ້າງມາ
 Every control of this machine back to as built	ຕົວຄວບຄຸມທັງໝົດຂອງເຄື່ອງນີ້ກັບຄືນຕາມທີ່ສ້າງມາ

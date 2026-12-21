@@ -6462,6 +6462,8 @@ Shift+I phone control on / off   I pair a phone	Shift+I کنترل با تلفن
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	گرداب، لایه‌ها (باندهای تودرتو که از میانشان پرواز می‌کنید) یا تاخورده (چین‌خورده مثل کاغذ)
 0 swirl, 1 strata, 2 paint	0 گرداب، 1 لایه‌ها، 2 رنگ‌آمیزی
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	گرداب، لایه‌ها (لایه‌های بریده در 3D که از میانشان پرواز می‌شود) یا رنگ‌آمیزی (رنگ مرمری که پیچان وارد می‌شود)
+0 swirl, 1 strata, 2 paint, 3 echo	0 گرداب، 1 لایه‌ها، 2 رنگ‌آمیزی، 3 پژواک
+Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)	گرداب، لایه‌ها (لایه‌های بریده در 3D که از میانشان پرواز می‌شود)، رنگ‌آمیزی (رنگ مرمری که پیچان وارد می‌شود) یا پژواک (حلقه‌های پاره که به سوی مرکز می‌افتند)
 - and + pick another machine; another cue shows the one on screen	- و + دستگاه دیگری را برمی‌گزینند؛ کیوی دیگر دستگاه روی صفحه را نشان می‌دهد
 50 is this machine as built	50 یعنی این دستگاه همان‌طور که ساخته شد
 Every control of this machine back to as built	همهٔ کنترل‌های این دستگاه به حالت ساخت برمی‌گردند

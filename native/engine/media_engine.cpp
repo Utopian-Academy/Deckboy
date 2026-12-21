@@ -14426,6 +14426,196 @@ void buildSwirlPaint(DecodedFrame& frame, double t, const SwirlSettings& setting
     }
   });
 }
+
+// ECHO (James 12-21, after his spiral clip): a feedback trail into the eye.
+// A ragged ring of colour is laid down many times a second, and every copy
+// already laid shrinks toward the eye and turns a little, as a camera pointed
+// at its own monitor does. The copies stack into thick spiral arms, each
+// copy's lit rim a fine line across the arm, with black wherever no copy
+// fell. It keeps no frames: each cell traces back to the copies that land on
+// it, newest first, so a seek or a second output draws the same picture.
+// Flow brings in a second and third eye now and then and marbles the arms,
+// twist how far each copy turns, zoom the size of the ring, speed the fall.
+void buildSwirlEcho(DecodedFrame& frame, double t, const SwirlSettings& settings) {
+  const int W = frame.width, H = frame.height;
+  const int cw = std::min(W, std::clamp(settings.cells, 64, 960));
+  const int ch = std::clamp((H * cw + W / 2) / W, 1, H);
+  const int bands = std::clamp(settings.bands, 2, 8);
+  const auto palette = swirlPalette(settings, bands);
+  const double aspect = static_cast<double>(cw) / ch;
+  const double zoom = std::clamp(settings.zoom, 0.25, 4.0), twist = std::clamp(settings.twist, 0.0, 4.0);
+  const double flow = std::clamp(settings.flow, 0.0, 3.0);
+  const double eyeU = (std::clamp(settings.centreX, 0.0, 1.0) - 0.5) * 2.0 * aspect;
+  const double eyeV = (0.5 - std::clamp(settings.centreY, 0.0, 1.0)) * 2.0;
+  constexpr int kCopies = 200, kTable = 512;
+  constexpr double kTwoPi = 6.283185307179586;
+  constexpr double kRate = 33.0;   // copies laid per unit of t
+  const double shrink = 0.030;     // log radius each copy falls toward the eye
+  const double turn = shrink * (0.15 + 0.55 * twist);   // radians per copy: how tightly the arms wind   // and the angle it turns
+  const double f = t * kRate;
+  const double n0 = std::floor(f), frac = f - n0;
+  const long long newest = static_cast<long long>(n0);
+
+  struct Copy {
+    float lo[kTable], hi[kTable];
+    float col[3];
+  };
+  std::vector<Copy> copies(kCopies);
+  double bandLo = 1e9, bandHi = -1e9;
+  const double hueDrift = (t - 40.0) * 0.07;   // sixths of the wheel: a turn in about 95 s, from the palette as set
+  for (int k = 0; k < kCopies; ++k) {
+    const long long id = newest - k;
+    const double tau = static_cast<double>(id) / kRate;
+    Copy& C = copies[static_cast<std::size_t>(k)];
+    const double mid = std::log(1.45) + 0.18 * std::sin(tau * 0.71 + 0.4) + 0.08 * std::sin(tau * 1.9);
+    const double thick = 0.16 + 0.08 * std::sin(tau * 0.53 + 2.0);
+    const double p1 = tau * 0.90, p2 = -tau * 1.30 + 1.1, p3 = tau * 0.43 + 0.7;
+    const double gate = -0.40 + 0.20 * std::sin(tau * 0.37 + 1.3);
+    for (int i = 0; i < kTable; ++i) {
+      const double a = i * kTwoPi / kTable;
+      const double g = 0.55 * std::cos(5 * a + p1) + 0.35 * std::cos(3 * a + p2) + 0.25 * std::cos(2 * a - p3);
+      // The ring is laid in beats, not all the time, so black rings fall
+      // into the eye between the bands; slanted by the angle, they wind.
+      const double beat = std::sin(tau * 15.0 + 0.9 * std::cos(2 * a + tau * 0.8) + 0.6 * std::sin(3 * a - tau * 0.5));
+      if (g < gate || beat < -0.62) {
+        C.lo[i] = 1.0f;
+        C.hi[i] = -1.0f;   // empty here: a gap the black shows through
+        continue;
+      }
+      // Torn edges: a fine zigzag along the cut, the same from one copy to
+      // the next but sliding slowly, so the rims stack into parallel lines.
+      auto tooth = [](double x) { x -= std::floor(x); return std::fabs(x - 0.5) * 2.0 - 0.5; };
+      const double jagLo = 0.022 * tooth(a * 38.0 / kTwoPi + tau * 0.06) + 0.030 * std::sin(a * 11.0 + tau * 0.5);
+      const double jagHi = 0.080 * tooth(a * 23.0 / kTwoPi - tau * 0.17) + 0.040 * std::sin(a * 7.0 - tau * 0.4);
+      // A narrow ring: only the newest copy shows whole, so the outside is
+      // a torn rim and not a flat field; the arms are the copies inside it.
+      const double body = thick * (0.35 + 0.65 * std::min(1.0, (g - gate) * 2.5));
+      C.lo[i] = static_cast<float>(mid + jagLo);
+      C.hi[i] = static_cast<float>(mid + body + jagHi);
+      bandLo = std::min(bandLo, static_cast<double>(C.lo[i]));
+      bandHi = std::max(bandHi, static_cast<double>(C.hi[i]));
+    }
+    // The colour walks through the palette copy by copy, so an arm runs from
+    // one colour to the next along its length; now and then a copy is the
+    // palette's crest, a bright seam.
+    std::array<std::uint8_t, 3> base;
+    {
+      double at = std::fmod(tau * 2.4, static_cast<double>(bands));
+      if (at < 0) at += bands;
+      const int k0 = static_cast<int>(at) % bands, k1 = (k0 + 1) % bands;
+      double fr = at - std::floor(at);
+      fr = fr * fr * (3 - 2 * fr);
+      for (int c = 0; c < 3; ++c)
+        base[c] = static_cast<std::uint8_t>(std::lround(palette[k0][c] + (palette[k1][c] - palette[k0][c]) * fr));
+    }
+    // Now and then a few copies in a row take the opposite hue: a seam of
+    // orange through purple, as in the clip.
+    const bool seam = swirlHash01(id / 2, 21) < 0.035;
+    // Lifted to a strong colour and turned slowly round the wheel.
+    double r = base[0] / 255.0, gg = base[1] / 255.0, b = base[2] / 255.0;
+    const double hiC = std::max({r, gg, b}), loC = std::min({r, gg, b}), delta = hiC - loC;
+    double h = 0.0;
+    if (delta > 0.0) h = hiC == r ? (gg - b) / delta : hiC == gg ? (b - r) / delta + 2 : (r - gg) / delta + 4;
+    double s = hiC > 0.0 ? delta / hiC : 0.0;
+    if (s > 0.05) {
+      s = std::max(s, 0.62) * (0.80 + 0.20 * std::sin(tau * 1.7 + 0.5));   // now and then toward pastel
+      h += hueDrift + (seam ? 2.2 : 0.0);
+    }
+    const double v = 0.66 + 0.34 * std::max(hiC, 0.5 + 0.5 * std::sin(tau * 0.9));
+    h = std::fmod(std::fmod(h, 6.0) + 6.0, 6.0);
+    const double fh = h - std::floor(h), p = v * (1 - s), q = v * (1 - s * fh), u = v * (1 - s * (1 - fh));
+    const double sectors[6][3] {{v, u, p}, {q, v, p}, {p, v, u}, {p, q, v}, {u, p, v}, {v, p, q}};
+    const auto& cc = sectors[static_cast<int>(h) % 6];
+    for (int c = 0; c < 3; ++c) C.col[c] = static_cast<float>(cc[c]);
+  }
+  // FLOW: now and then a second and a third eye swim in from far off. Each
+  // is a zero of the map the copies are traced through, so each has its own
+  // spiral, and the arms between them fold into marbling.
+  const double flowIn = std::min(flow, 1.5);
+  auto eyeAt = [&](double phase, double speed, double ang, double& x, double& y) {
+    const double come = std::pow(std::max(0.0, std::sin(t * speed + phase)), 3.0) * flowIn;
+    const double dist = 0.9 / std::max(0.01, come);   // far off the picture unless it comes in
+    x = dist * std::cos(ang);
+    y = dist * std::sin(ang);
+  };
+  double c2x, c2y, c3x, c3y;
+  eyeAt(0.0, 0.090, t * 0.11, c2x, c2y);
+  eyeAt(2.4, 0.071, t * -0.09 + 2.5, c3x, c3y);
+  const double marble = 0.12 * flow;
+  const double spin = t * 1.7;   // the whole picture turns, as the clip's does
+  deckboy::effects::detail::parallelRows(ch, cw * 40, [&](int r0, int r1) {
+    for (int cy = r0; cy < r1; ++cy) {
+      const double v = 1.0 - (cy + 0.5) / ch * 2.0;
+      for (int cx = 0; cx < cw; ++cx) {
+        const double u = (cx + 0.5) / ch * 2.0 - aspect;
+        double zx = (u - eyeU) / zoom, zy = (v - eyeV) / zoom;
+        if (marble > 0.0) {
+          const double wx = zx + marble * std::sin(zy * 2.3 + t * 0.37);
+          zy += marble * std::cos(zx * 1.9 - t * 0.29);
+          zx = wx;
+        }
+        // An eye at 0, c2 and c3: the angle is arg z + arg(1 - z/c) for each
+        // other eye, and the log radius log|z| + log(|c - z| / (|c| + |z|)),
+        // which falls away at c, is 0 by the main eye and far out, and goes
+        // to 0 as c leaves -- so the eyes come and go with no seam.
+        std::array<float, 3> c {0.0f, 0.0f, 0.0f};
+        const double rz = std::sqrt(zx * zx + zy * zy);
+        auto other = [&](double ex, double ey, double& lr, double& ang) {
+          const double dx = ex - zx, dy = ey - zy;
+          const double ce = std::sqrt(ex * ex + ey * ey);
+          lr = std::log(std::max(1e-12, std::sqrt(dx * dx + dy * dy) / (ce + rz)));
+          ang = std::atan2(dy * ex - dx * ey, dx * ex + dy * ey);   // arg((c - z) / c)
+        };
+        double l2, a2, l3, a3;
+        other(c2x, c2y, l2, a2);
+        other(c3x, c3y, l3, a3);
+        if (rz > 1e-9 && l2 > -27.0 && l3 > -27.0) {
+          const double U0 = std::log(rz) + l2 + l3;
+          const double A0 = std::atan2(zy, zx) + a2 + a3 + spin;
+          // How far a cell spans in log radius, for the width of a rim:
+          // |d log w / dz| = |1/z - 1/(c2 - z) - 1/(c3 - z)|.
+          auto inv = [](double x, double y, double& ix, double& iy) {
+            const double d = std::max(1e-12, x * x + y * y);
+            ix = x / d;
+            iy = -y / d;
+          };
+          double gx, gy, hx, hy, kx, ky;
+          inv(zx, zy, gx, gy);
+          inv(c2x - zx, c2y - zy, hx, hy);
+          inv(c3x - zx, c3y - zy, kx, ky);
+          const double dl = std::hypot(gx - hx - kx, gy - hy - ky);
+          const double rim = std::min(0.42 * shrink, 1.25 * dl * 2.0 / (ch * zoom));
+          // Skip the copies that fall short of this cell: the copy of age k
+          // sits at U0 + age * shrink in its own log radius.
+          int k = std::max(0, static_cast<int>(std::ceil((bandLo - U0) / shrink - frac)) - 1);
+          for (; k < kCopies; ++k) {
+            const double age = frac + k;
+            const double uu = U0 + age * shrink;
+            if (uu > bandHi) break;
+            double at = (A0 + age * turn) / kTwoPi * kTable;
+            at -= std::floor(at / kTable) * kTable;
+            const int i0 = static_cast<int>(at) % kTable, i1 = (i0 + 1) % kTable;
+            const Copy& C = copies[static_cast<std::size_t>(k)];
+            const float fa = static_cast<float>(at - std::floor(at));
+            if (C.lo[i0] > C.hi[i0] || C.lo[i1] > C.hi[i1]) continue;
+            const double lo = C.lo[i0] + (C.lo[i1] - C.lo[i0]) * fa;
+            const double hi = C.hi[i0] + (C.hi[i1] - C.hi[i0]) * fa;
+            if (uu < lo || uu > hi) continue;
+            const float shade = static_cast<float>(0.70 + 0.30 * std::min(1.0, (uu - lo) / (shrink * 1.6)));
+            c = {C.col[0] * shade, C.col[1] * shade, C.col[2] * shade};
+            if (uu - lo < rim) {   // the lit rim: one fine line per copy
+              for (float& e : c) e = e + (1.0f - e) * 0.70f;
+            } else if (hi - uu < rim * 0.8) {
+              for (float& e : c) e *= 0.35f;
+            }
+            break;
+          }
+        }
+        fillSwirlCell(frame, cw, ch, cx, cy, c);
+      }
+    }
+  });
+}
 }  // namespace
 
 void buildSwirl(DecodedFrame& frame, double seconds, const SwirlSettings& settings) {
@@ -14440,9 +14630,10 @@ void buildSwirl(DecodedFrame& frame, double seconds, const SwirlSettings& settin
   // A little slower than real time, and well into the motion from the start.
   // Negative speed runs the field backwards from the same starting point.
   const double t = seconds * 0.9 * std::clamp(settings.speed, -3.0, 3.0) + 40.0;
-  if (settings.mode == 1 || settings.mode == 2) {
+  if (settings.mode >= 1 && settings.mode <= 3) {
     if (settings.mode == 1) buildSwirlStrata(frame, t, settings);
-    else buildSwirlPaint(frame, t, settings);
+    else if (settings.mode == 2) buildSwirlPaint(frame, t, settings);
+    else buildSwirlEcho(frame, t, settings);
     return;
   }
   const double twist = std::clamp(settings.twist, 0.0, 4.0);

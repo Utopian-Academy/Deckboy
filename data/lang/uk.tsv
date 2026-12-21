@@ -6448,6 +6448,8 @@ Shift+I phone control on / off   I pair a phone	Shift+I керування з т
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Вихор, Шари (політ крізь вкладені смуги) або Складки (згини, як на папері)
 0 swirl, 1 strata, 2 paint	0 вихор, 1 шари, 2 фарба
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	Вихор, Шари (вирізані шари в 3D, проліт крізь них) або Фарба (мармуровий колір, що закручується всередину)
+0 swirl, 1 strata, 2 paint, 3 echo	0 вихор, 1 шари, 2 фарба, 3 відлуння
+Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)	Вихор, Шари (вирізані шари в 3D, проліт крізь них), Фарба (мармуровий колір, що закручується всередину) або Відлуння (рвані кільця, що падають до центру)
 - and + pick another machine; another cue shows the one on screen	- і + обирають іншу машину; інший кю показує ту, що на екрані
 50 is this machine as built	50 — це машина такою, якою її створили
 Every control of this machine back to as built	Усі регулятори цієї машини назад до початкових

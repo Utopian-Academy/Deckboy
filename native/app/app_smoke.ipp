@@ -1205,8 +1205,9 @@
                                  worstAt + ")");
       }
     }
-    // SWIRL'S MODES (12-17): Strata and Folded each draw a picture of their
-    // own, unlike each other and the original, and keep flowing.
+    // SWIRL'S MODES (12-17): Strata, Paint (once Folded) and Echo (12-21)
+    // each draw a picture of their own, unlike each other and the original,
+    // and keep flowing.
     {
       Cue sw;
       sw.kind = CueKind::Pattern;
@@ -1225,11 +1226,16 @@
         return sum / (a.size() / 4 * 2.0);
       };
       const auto classic = frameFor(0, 2.0), strata = frameFor(1, 2.0), folded = frameFor(2, 2.0);
+      const auto echo = frameFor(3, 2.0);
       expect(change(classic, strata) > 8.0 && change(classic, folded) > 8.0 && change(strata, folded) > 8.0,
              "swirl: strata and paint each draw their own picture");
+      expect(change(classic, echo) > 8.0 && change(strata, echo) > 8.0 && change(folded, echo) > 8.0,
+             "swirl: echo draws its own picture");
       expect(change(strata, frameFor(1, 2.5)) > 1.0 && change(folded, frameFor(2, 2.5)) > 1.0,
              "swirl: strata and paint flow over half a second");
-      expect(!strata.empty() && !folded.empty(), "swirl: every mode draws");
+      expect(change(echo, frameFor(3, 2.5)) > 1.0, "swirl: echo flows over half a second");
+      expect(change(echo, frameFor(3, 2.0)) == 0.0, "swirl: echo draws the same moment the same way twice");
+      expect(!strata.empty() && !folded.empty() && !echo.empty(), "swirl: every mode draws");
     }
     // SCHEDULED STARTS AND A CLOCK THAT JUMPS (core/schedule_clock.hpp, the
     // 12-17 audit): what fires, as the date and time of day move.

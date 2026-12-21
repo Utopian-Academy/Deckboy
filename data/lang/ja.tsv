@@ -6450,6 +6450,8 @@ Shift+I phone control on / off   I pair a phone	Shift+I 電話操作オン / オ
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	渦、地層（入れ子のバンドの中を飛び抜ける）、または折り目（紙のように折れ目がつく）
 0 swirl, 1 strata, 2 paint	0 渦、1 地層、2 ペイント
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	渦、地層（3Dの切り抜きレイヤーの中を飛び抜ける）、またはペイント（マーブル状の色が渦を巻いて流れ込む）
+0 swirl, 1 strata, 2 paint, 3 echo	0 渦、1 地層、2 ペイント、3 エコー
+Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)	渦、地層（3Dの切り抜きレイヤーの中を飛び抜ける）、ペイント（マーブル状の色が渦を巻いて流れ込む）、またはエコー（破れた輪が中心へ落ちていく）
 - and + pick another machine; another cue shows the one on screen	- と + で別のマシンを選ぶ。別のキューでは画面のマシンに戻る
 50 is this machine as built	50 は作られたままのこのマシン
 Every control of this machine back to as built	このマシンのすべてのコントロールを元の状態に

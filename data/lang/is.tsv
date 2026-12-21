@@ -6437,6 +6437,8 @@ Shift+I phone control on / off   I pair a phone	Shift+I símastýring á / af   
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Hvirfill, Lög (hreiðruð bönd sem flogið er í gegnum) eða Brotið (krumpað eins og pappír)
 0 swirl, 1 strata, 2 paint	0 hvirfill, 1 lög, 2 málning
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	Hvirfill, Lög (lög með opum í 3D, flogið í gegn) eða Málning (marmaralitur sem snýst inn)
+0 swirl, 1 strata, 2 paint, 3 echo	0 hvirfill, 1 lög, 2 málning, 3 bergmál
+Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)	Hvirfill, Lög (lög með opum í 3D, flogið í gegn), Málning (marmaralitur sem snýst inn) eða Bergmál (rifnir hringir sem falla inn að miðju)
 - and + pick another machine; another cue shows the one on screen	- og + velja aðra vél; önnur vísbending sýnir þá á skjánum
 50 is this machine as built	50 er þessi vél eins og hún var smíðuð
 Every control of this machine back to as built	Allar stýringar þessarar vélar aftur eins og smíðað

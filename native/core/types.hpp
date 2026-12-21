@@ -692,14 +692,15 @@ struct SwirlSettings {
   int palette = 0;        // 0 classic, 1 fire, 2 ice, 3 neon, 4 mono
   // 0 the original swirl; 1 STRATA, cut-out layers in 3D flown through;
   // 2 PAINT, thick marbled colour twisting into the eye (James 12-18; it
-  // replaced 12-17's FOLDED, so a show saved with Folded opens as Paint).
+  // replaced 12-17's FOLDED, so a show saved with Folded opens as Paint);
+  // 3 ECHO, a feedback trail of torn rings falling into the eye (12-21).
   // Appended: a show saved before it reads 0, the original.
   int mode = 0;
 };
 inline constexpr int kSwirlPaletteCount = 5;
-inline constexpr int kSwirlModeCount = 3;
+inline constexpr int kSwirlModeCount = 4;
 inline const char* swirlModeName(int mode) {
-  static const char* kNames[kSwirlModeCount] = {"swirl", "strata", "paint"};
+  static const char* kNames[kSwirlModeCount] = {"swirl", "strata", "paint", "echo"};
   return kNames[mode >= 0 && mode < kSwirlModeCount ? mode : 0];
 }
 inline const char* swirlPaletteName(int palette) {
