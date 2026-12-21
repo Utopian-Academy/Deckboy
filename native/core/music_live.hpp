@@ -26,6 +26,7 @@
 #include "core/music_engine.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <cstdint>
 #include <mutex>
 #include <vector>
@@ -58,9 +59,13 @@ class Live {
     }
   }
 
+  // The deck still carries the song, with sound queued from before. Mutex held.
+  void deckStillListening(std::uint64_t wallMs) { lastDeckPullMs_ = wallMs; }
+
   // Sound for a deck: `frames` stereo frames at the engine's rate. queued:
   // seconds the deck still has queued ahead of this. Mutex held.
   void pullForDeck(float* out, int frames, double queuedSeconds, std::uint64_t wallMs) {
+    deckSeen_.pulls.fetch_add(1, std::memory_order_relaxed);
     engine_.render(out, frames);
     lastDeckPullMs_ = wallMs;
     markHeard(Sink::Deck, queuedSeconds + static_cast<double>(frames) / engine_.rate(), wallMs);
@@ -70,6 +75,18 @@ class Live {
   void pullForDesk(float* out, int frames, double queuedSeconds, std::uint64_t wallMs) {
     engine_.render(out, frames);
     markHeard(Sink::Desk, queuedSeconds + static_cast<double>(frames) / engine_.rate(), wallMs);
+  }
+
+  // No sound device for the desk: the song still moves, on the wall clock, so
+  // the picture plays and the rows go by. Mutex held.
+  void advanceSilently(std::uint64_t wallMs) {
+    if (silentWallMs_ == 0 || wallMs < silentWallMs_ || wallMs - silentWallMs_ > 500) silentWallMs_ = wallMs;
+    const int frames = static_cast<int>((wallMs - silentWallMs_) * static_cast<std::uint64_t>(engine_.rate()) / 1000u);
+    if (frames <= 0) return;
+    silentWallMs_ += static_cast<std::uint64_t>(frames) * 1000u / static_cast<std::uint64_t>(engine_.rate());
+    scratch_.resize(static_cast<std::size_t>(frames) * 2u);
+    engine_.render(scratch_.data(), frames);
+    markHeard(Sink::Desk, 0.0, wallMs);
   }
 
   // A deck has pulled sound within the last moment.
@@ -119,7 +136,23 @@ class Live {
   Engine engine_ {48000};
   std::uint64_t lastDeckPullMs_ = 0;
   bool startedByDeck_ = false;
+  std::uint64_t silentWallMs_ = 0;
+  std::vector<float> scratch_;
   bool deckWantsStart_ = false;
+
+ public:
+  // WHAT THE DECK PATH SAW, for MUSIC's status line: whether a deck carrying
+  // the source got as far as asking for sound, and why not when it did not.
+  // Written by a deck's own update without the mutex, hence atomics.
+  struct DeckSeen {
+    std::atomic<std::uint64_t> asks {0};    // queueTrackerMusic entered
+    std::atomic<std::uint64_t> pulls {0};   // sound pulled for the deck
+    std::atomic<int> flags {0};             // 1 a picture, 2 an audio stream, 4 the cue's sound on
+  };
+  DeckSeen& deckSeen() { return deckSeen_; }
+
+ private:
+  DeckSeen deckSeen_;
   Sink sink_ = Sink::None;
   double heardRendered_ = 0.0;
   double heardQueued_ = 0.0;

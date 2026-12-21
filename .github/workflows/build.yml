@@ -600,6 +600,19 @@ jobs:
           path: build/tracker-music/
           if-no-files-found: warn
 
+      # The same files in the log, on this feature's own branch only: a review
+      # machine that cannot reach artifact storage can still read a job's log.
+      - name: The music mode's pictures and clips, in the log
+        if: always() && matrix.features == 'all' && startsWith(github.head_ref, 'claude/tracker-music')
+        continue-on-error: true
+        run: |
+          for f in build/tracker-music/*; do
+            [ -f "$f" ] || continue
+            echo "=== EVIDENCE BEGIN $(basename "$f")"
+            base64 -w 120 "$f"
+            echo "=== EVIDENCE END"
+          done
+
       # SPIN: GEOLFO ROTATION SPIN and FX LFO <n> <slot> SPIN on an angle,
       # and the refusals (not an angle, a way that is not RIGHT or LEFT).
       - name: Spin on an angle

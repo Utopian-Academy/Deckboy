@@ -1512,6 +1512,12 @@ void MediaEngine::update() {
     // transport state — if the lamp is flashing on the output, it pops;
     // STOP-dark clears the frame and silences it.
     // Surf's song the same way: while its picture is up, MUSIC ON.
+    if (activeCue_->kind == CueKind::Pattern &&
+        stripPatternMotionSuffix(normalizePatternTypeId(activeCue_->path)) == "tracker") {
+      deckboy::music::Live::get().deckSeen().flags.store(
+          (displayFrame_.has_value() ? 1 : 0) | (audioStream_ != nullptr ? 2 : 0) | (activeCue_->audioEnabled ? 4 : 0),
+          std::memory_order_relaxed);
+    }
     if (displayFrame_.has_value() && audioStream_ != nullptr &&
         activeCue_->kind == CueKind::Pattern && activeCue_->audioEnabled) {
       const std::string type = stripPatternMotionSuffix(normalizePatternTypeId(activeCue_->path));
@@ -8192,15 +8198,21 @@ void MediaEngine::queueSurfMusic(const Cue& cue) {
 // deck's volume, master, the cue's gain and pan, and its fades apply, as for
 // Surf's song. Queued a little ahead, as the other generated sounds are.
 void MediaEngine::queueTrackerMusic() {
+  deckboy::music::Live::get().deckSeen().asks.fetch_add(1, std::memory_order_relaxed);
   const int rate = audioRate_;
   const int bytesPerFrame = std::max(1, audioStreamBytesPerFrame());
   double queuedSeconds = static_cast<double>(std::max(0, queuedAudioBytes())) / (rate * static_cast<double>(bytesPerFrame));
-  if (queuedSeconds > 0.12) return;
+  // Unpaused and counted as listening on EVERY call, full queue or not: a
+  // generator is held, not Playing, so nothing else starts this deck's sound,
+  // and a deck that only said so when it pulled looked gone while its queue
+  // drained -- and the song it had started was stopped under it.
   setOutputPaused(false);
   auto& live = deckboy::music::Live::get();
   std::lock_guard<std::mutex> lock(live.mutex());
   const std::uint64_t now = SDL_GetTicks();
   if (!live.deckListening(now)) live.deckTook(now);
+  else live.deckStillListening(now);
+  if (queuedSeconds > 0.12) return;
   const double gain = static_cast<double>(volume_.load()) * static_cast<double>(masterGain_.load()) *
                       audioCueGain_.load(std::memory_order_relaxed) * audioFadeGainAt(fadeRidePositionSeconds()) * 32767.0;
   const double pan = static_cast<double>(audioCuePan_.load(std::memory_order_relaxed));

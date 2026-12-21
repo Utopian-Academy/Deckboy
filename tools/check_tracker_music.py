@@ -302,6 +302,10 @@ def main():
         if os.path.exists(path):
             to_png(path)
 
+        if fails:
+            # The app's own account of the music mode and the deck's sound.
+            db.log_excerpt(r"music|tracker|audio|sound", lines=40)
+
         # SAVED AND OPENED AGAIN: the song is in the show file.
         saved = db.saved_show()
         note("the show file keeps the song", "music_song" in saved and "Check song" in saved,

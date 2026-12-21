@@ -63,6 +63,7 @@
   std::vector<std::vector<deckboy::music::Cell>> musicClipboard_;
   std::map<SDL_Keycode, int> musicHeldKeys_;   // a note key held -> its channel
   std::uint64_t musicLastAudioMs_ = 0;
+  std::uint64_t musicStreamRetryMs_ = 0;
   bool musicRendering_ = false;
   std::string musicRenderResult_;
 
@@ -348,6 +349,10 @@
       }
       return;
     }
+    if (!musicStream_ && now < musicStreamRetryMs_) {
+      live.advanceSilently(now);
+      return;
+    }
     if (!musicStream_) {
       SDL_AudioSpec spec {};
       spec.freq = 48000;
@@ -358,7 +363,14 @@
       if (!musicStream_ && target != SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK) {
         musicStream_ = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nullptr, nullptr);
       }
-      if (!musicStream_) return;
+      if (!musicStream_) {
+        // No device to play it on: the song keeps time all the same, and the
+        // device is asked for again in a couple of seconds, not every frame.
+        musicStreamRetryMs_ = now + 2000;
+        std::cerr << "music tracker: no sound device for the desk (" << SDL_GetError() << ")" << std::endl;
+        live.advanceSilently(now);
+        return;
+      }
       deckboySetAudioPaused(musicStream_, false);
     }
     musicLastAudioMs_ = now;
@@ -1922,6 +1934,9 @@
                              " voices=" + std::to_string(e.activeVoices()) +
                              (have ? " order=" + hex2(at.order) + " pattern=" + hex2(at.pattern) + " row=" + hex2(at.row) : std::string()) +
                              " deck=" + (live.deckListening(SDL_GetTicks()) ? "1" : "0") +
+                             " deckseen=" + std::to_string(live.deckSeen().flags.load()) + "/" +
+                             std::to_string(live.deckSeen().asks.load()) + "/" + std::to_string(live.deckSeen().pulls.load()) +
+                             " desk_audio=" + (musicStream_ ? "1" : "0") +
                              " render=\"" + musicRenderResult_ + "\"";
       return;
     }
