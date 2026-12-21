@@ -3650,7 +3650,7 @@
       list.emplace_back("moire-field",    "Moire (interference bands)");
       list.emplace_back("illusion",       "Illusion (Pictures that move!?)");
       list.emplace_back("surf",           "Surf (a sea to throw things into)");
-      list.emplace_back("tracker",        "Tracker (the music tracker's song: clips and sound)");
+      list.emplace_back("tracker",        "Tracker (the music tracker's song)");
       list.emplace_back("lumia",          "Lumia (laser light and mirrors)");
       list.emplace_back("sutekh",         "Sutekh Time Tunneller (video synths, 1962 to 2026)");
       list.emplace_back("isf",            "Shader (an ISF .fs file)");

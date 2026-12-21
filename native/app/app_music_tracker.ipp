@@ -741,7 +741,8 @@
         if (!letter) return false;
         const int fx = fxIndex(letter);
         if (!fxAllowed(fx)) {
-          triggerToast(std::string("there is no ") + letter + "xx effect here", ToastKind::Warning);
+          triggerToast(deckboy::core::i18n::format("there is no {1}xx effect here", {std::string(1, letter)}),
+                       ToastKind::Warning);
           return true;
         }
         c.fx = fx;
