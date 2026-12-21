@@ -1853,11 +1853,12 @@
 
   // Caller holds webMonitorDirMutex_.
   // Replaced whole: a crash or a full disk mid-write used to leave a
-  // truncated file, and every paired phone needed pairing again.
+  // truncated file, and every paired phone needed pairing again. The keys
+  // let a phone run the show, so the file is the owner's alone, as Mini's is.
   void saveWebRemoteKeysLocked() {
     std::string text;
     for (const auto& entry : webRemoteDeviceKeys_) text += entry.first + '\t' + entry.second + '\n';
-    deckboy::core::replaceFileAtomically(webRemoteKeysPath(), text);
+    deckboy::core::replaceFileAtomically(webRemoteKeysPath(), text, 1, true);
   }
 
   int pairedPhoneCount() {
