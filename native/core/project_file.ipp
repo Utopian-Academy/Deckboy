@@ -173,36 +173,6 @@ inline std::vector<AudioPatchPoint> parseAudioPatch(const std::string& text) {
   return out;
 }
 
-inline std::string joinIntList(const std::vector<int>& values) {
-  std::string out;
-  for (std::size_t i = 0; i < values.size(); ++i) {
-    if (i) out += ',';
-    out += std::to_string(values[i]);
-  }
-  return out;
-}
-
-inline std::vector<int> parseIntList(const std::string& text) {
-  std::vector<int> out;
-  std::size_t start = 0;
-  while (start <= text.size()) {
-    std::size_t comma = text.find(',', start);
-    if (comma == std::string::npos) comma = text.size();
-    const std::string token = trim(text.substr(start, comma - start));
-    if (!token.empty()) {
-      try {
-        out.push_back(std::stoi(token));
-      } catch (...) {
-        // A field that is not a number is dropped rather than defaulted to
-        // zero: zero is deck 1, and silently layering deck 1 onto an output
-        // because a show file was damaged is worse than losing the layer.
-      }
-    }
-    start = comma + 1;
-  }
-  return out;
-}
-
 inline bool cueHasTextModeEffect(const Cue& cue) {
   for (const auto& fx : cue.effects) {
     if (fx.kind == deckboy::effects::CueEffectKind::TextMode && !fx.bypassed) {

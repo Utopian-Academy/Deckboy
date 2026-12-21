@@ -335,27 +335,6 @@
     return true;
   }
 
-  bool cycleFocusedOutputStreamProtocol(int direction) {
-    normalizeProject(project_);
-    OutputTarget& output = focusedOutputMutable();
-    // Derived from the dropdown rather than repeated here. The two lists had
-    // already drifted -- this one was {"srt","rtmp"} while the dropdown offered
-    // more -- so cycling could never reach the extra protocols.
-    const auto choices = outputStreamProtocolDropdownChoices();
-    if (choices.empty()) return false;
-    const int count = static_cast<int>(choices.size());
-    std::string current = normalizeOutputStreamProtocol(output.streamProtocol);
-    int index = 0;
-    for (int i = 0; i < count; ++i) {
-      if (choices[i].first == current) {
-        index = i;
-        break;
-      }
-    }
-    int next = ((index + direction) % count + count) % count;
-    return setFocusedOutputStreamProtocol(choices[next].first);
-  }
-
   bool setFocusedOutputStreamUrl(const std::string& streamUrl) {
     normalizeProject(project_);
     OutputTarget& output = focusedOutputMutable();
@@ -7572,10 +7551,6 @@
     markProjectDirty();
   }
 
-  void toggleFocusedOutputSpout() {
-    setFocusedOutputSpoutEnabled(!focusedOutput().spoutEnabled);
-  }
-
   void setFocusedOutputSpoutName(const std::string& requestedName) {
     normalizeProject(project_);
     if (project_.outputs.empty()) {
@@ -10358,6 +10333,16 @@
     // copy), its effect cost, its timecode triggers and its presenter notes
     // are its own: left keyed by number, a playlist that moved up would read
     // its neighbour's echo and its neighbour's place in the notes.
+    // A removed playlist's motion driver is closed, not just dropped from the
+    // map: remapDeckKeys forgets it, and its decoder stayed open until quit.
+    for (auto& [deckIndex, driver] : motionDrivers_) {
+      const bool kept = deckIndex >= 0 && deckIndex < static_cast<int>(oldToNew.size()) &&
+                        oldToNew[static_cast<std::size_t>(deckIndex)] >= 0;
+      if (!kept && driver.handle) {
+        deckboy::motion::closeMotionSource(driver.handle);
+        driver.handle = nullptr;
+      }
+    }
     remapDeckKeys(motionDrivers_, oldToNew);
     remapDeckKeys(effectStateBuffers_, oldToNew);
     remapDeckKeys(previewEffectStateBuffers_, oldToNew);

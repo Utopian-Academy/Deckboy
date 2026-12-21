@@ -286,8 +286,10 @@ jobs:
           # turns it off explicitly, which keeps the no-SDK stub path covered
           # too -- both halves of that file are built, which is what stopped
           # being true when the SDK was a manual download.
+          # Pocket's desktop build rides along: CI built no Pocket at all, so
+          # a change to pocket_main.cpp reached the phone app uncompiled.
           - features: all
-            cmake_args: "-DENABLE_MIDI=ON"
+            cmake_args: "-DENABLE_MIDI=ON -DDECKBOY_BUILD_POCKET=ON"
     steps:
       - uses: actions/checkout@v4
 
@@ -577,6 +579,10 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_colour_fill.py --exe ./build/Deckboy
 
+      - name: NDI metadata triggers, as text and as XML, on their own switch
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_ndi_event.py --exe ./build/Deckboy
+
       # SPIN: GEOLFO ROTATION SPIN and FX LFO <n> <slot> SPIN on an angle,
       # and the refusals (not an angle, a way that is not RIGHT or LEFT).
       - name: Spin on an angle
@@ -606,6 +612,10 @@ jobs:
       - name: A still of a video's frame
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_still_frame.py --exe ./build/Deckboy
+
+      - name: The tally "When taken off air" row changes the setting
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tally_switch_off.py --exe ./build/Deckboy
 
       # The vMix surface as a panel sees it: the XML parses, tally is a digit
       # per input, an unknown Function is refused, SUBSCRIBE pushes, and a
@@ -2093,6 +2103,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "fades on effect knobs failed" }
           python tools/check_colour_fill.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "the Colour cue failed" }
+          # Windows above all: the XML parse used to be compiled out here.
+          python tools/check_ndi_event.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "NDI metadata triggers failed" }
           python tools/check_lfo_spin.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "spin on an angle failed" }
           python tools/check_wiggle.py --exe build\Release\Deckboy.exe
@@ -2230,6 +2243,10 @@ jobs:
             --work "$env:RUNNER_TEMP/gpu-sources"
           if ($LASTEXITCODE -ne 0) { throw "the Time Tunneller on Direct3D 11 failed" }
           Remove-Item Env:DECKBOY_OUTPUT_RENDERER
+          # A lead on the dissolve above, printed, not judged: any Deckboy or
+          # ffmpeg still running once every check here has closed its own.
+          Get-Process -Name Deckboy*, ffmpeg* -ErrorAction SilentlyContinue |
+            Format-Table Id, Name, CPU, StartTime -AutoSize | Out-String | Write-Host
       - uses: actions/setup-node@v4
         if: matrix.features == 'all'
         with:

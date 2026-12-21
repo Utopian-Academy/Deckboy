@@ -72,7 +72,8 @@ function commandFor(action, settings) {
 }
 
 function refreshTitles() {
-	const title = link.connected ? transportTitle(link.status) : 'offline'
+	const title = link.authProblem ? transportTitle(link.status, link.authProblem)
+		: link.connected ? transportTitle(link.status) : 'offline'
 	for (const [context, entry] of contexts) {
 		// A key with its own words keeps them: someone who labelled a key
 		// "HOUSE LIGHTS" did not ask for a transport readout on it.
@@ -81,6 +82,8 @@ function refreshTitles() {
 			entry.action === 'com.utopian-academy.deckboy.stop' ||
 			entry.action === 'com.utopian-academy.deckboy.pause') {
 			setTitle(context, title)
+		} else if (link.authProblem) {
+			setTitle(context, 'pass?')
 		} else if (!link.connected) {
 			setTitle(context, 'offline')
 		} else {
@@ -92,6 +95,15 @@ function refreshTitles() {
 link.on('status', refreshTitles)
 link.on('connected', refreshTitles)
 link.on('disconnected', refreshTitles)
+
+// Only a key that names a machine says where to connect. Stop, Pause, Panic
+// and Blackout have no settings page, so their empty settings used to point
+// the one shared connection back at this computer whenever one of them
+// appeared after a Take key that named the show machine.
+function configureFrom(settings) {
+	const named = ['host', 'port', 'passphrase'].some((key) => String(settings[key] || '').trim())
+	if (named || !link.socket) link.configure(settings.host, settings.port, settings.passphrase)
+}
 
 function connectToStreamDeck() {
 	ws = new WebSocket(`ws://127.0.0.1:${args.port}`)
@@ -116,7 +128,7 @@ function connectToStreamDeck() {
 		switch (name) {
 			case 'willAppear':
 				contexts.set(context, { action, settings })
-				link.configure(settings.host, settings.port)
+				configureFrom(settings)
 				refreshTitles()
 				break
 			case 'willDisappear':
@@ -125,7 +137,7 @@ function connectToStreamDeck() {
 			case 'didReceiveSettings': {
 				const entry = contexts.get(context)
 				if (entry) entry.settings = settings
-				link.configure(settings.host, settings.port)
+				configureFrom(settings)
 				break
 			}
 			case 'keyDown': {
@@ -136,9 +148,11 @@ function connectToStreamDeck() {
 				}
 				// The alert is the honest answer to a key that did nothing:
 				// on a show machine, a button that looks like it worked and
-				// did not is worse than one that says so.
-				if (link.send(command)) showOk(context)
-				else showAlert(context)
+				// did not is worse than one that says so. So the tick waits
+				// for Deckboy's OK, and its ERR is an alert.
+				if (!link.send(command, (ok) => (ok ? showOk(context) : showAlert(context)))) {
+					showAlert(context)
+				}
 				break
 			}
 			default:
