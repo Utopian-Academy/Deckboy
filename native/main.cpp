@@ -2878,6 +2878,8 @@ class App {
       previewMediaEngine_->stopAll();
       previewMediaEngine_.reset();
     }
+    // The motion drivers' decoders: never closed before, at quit or anywhere.
+    closeMotionDrivers();
     clearPreviewCueTexture();
     previewCueKey_.clear();
     if (controlPreviewTex_) {
