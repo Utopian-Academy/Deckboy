@@ -127,6 +127,8 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/dmg_chip.hpp"
 #include "extras/tide/tide.hpp"
 #include "core/caroline_song.hpp"
+#include "core/music_live.hpp"
+#include "core/poop_import.hpp"
 #include "engine/stage_timings.hpp"
 #include "engine/hap_decoder.hpp"
 #include "engine/gpu_readback.hpp"
@@ -4105,6 +4107,8 @@ class App {
 #include "app/app_update.ipp"
   // Lower-third overlay management
 #include "app/app_overlays.ipp"
+  // The tracker's music mode: notes that play clips, as PoopTracker
+#include "app/app_music_tracker.ipp"
   // The MIDI and OSC monitor: every message, and what Deckboy did with it
 #include "app/app_input_monitor.ipp"
 #include "app/app_midi_map.ipp"

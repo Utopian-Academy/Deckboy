@@ -3707,6 +3707,15 @@
         (project_.webRemoteHaptics ? "on" : "off") + " | paired " + std::to_string(pairedPhoneCount());
       return;
     }
+    // The tracker's music mode (app_music_tracker.ipp); TRACKER MODE is its switch.
+    if (command == "MUSIC") {
+      handleMusicRemoteCommand(parts);
+      return;
+    }
+    if ((command == "TRACKER" || command == "SEQUENCE") && parts.size() > 1 && toUpper(parts[1]) == "MODE") {
+      handleMusicRemoteCommand(parts);
+      return;
+    }
     if (command == "TRACKER" || command == "SEQUENCE") {
       // TRACKER GO|NEXT        -> fire the next step
       // TRACKER BACK|PREV      -> fire the step before
