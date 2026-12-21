@@ -42,7 +42,10 @@ bodies of App**, not separate translation units. The whole app plus engine is
 |------|-------:|------|
 | `main.cpp` | 5,700 | App class decl, settings action constants, palette/theme, fonts, save/load field helpers (`escapeField`), `run()` loop, `WinMain`, all member state |
 | `app/app_output_mgmt.ipp` | 4,200 | Output runtime lifecycle: windows, fullscreen recovery, display selection/hot-plug, stream/NDI/DeckLink/Spout egress start/stop, `OutputBackendRuntimeRoute` |
-| `app/app_cue_transport.ipp` | 3,000 | Take/go/stop/seek, deck transitions, auto-advance, overlay (PIP/lower-third) runtimes, panic profiles |
+| `app/app_cue_transport.ipp` | 6,900 | Take/go/stop/seek, deck transitions, auto-advance, overlay (PIP/lower-third) runtimes, panic profiles |
+| `app/app_control_cues.ipp` | 2,500 | MIDI, timecode, script, DMX, network cues, the audio matrix, MIDI files, presets, lower thirds (included by `app_cue_transport.ipp`) |
+| `app/app_cue_triggers.ipp` | 800 | Hotkey/MIDI/OSC/time triggers, timecode chase, integration events (included by `app_cue_transport.ipp`) |
+| `app/app_cue_settings.ipp` | 1,500 | The selected cue's setters: end action, geometry, keying, markers, timers, direction (included by `app_cue_transport.ipp`) |
 | `app/app_render_main.ipp` | 2,800 | Control-window Program/Transport panel, timeline, inspector host, loading animations |
 | `app/app_project_state.ipp` | 2,600 | `saveProject`/`loadProject` (tab-delimited `.deckboy`), STATUS/STATE JSON snapshot builders, undo snapshots, workspace persistence |
 | `app/app_cue_mgmt.ipp` | 2,200 | Import (async ffprobe), add/delete/reorder cues, cue editing actions, clipboard |
