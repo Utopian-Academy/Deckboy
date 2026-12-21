@@ -2252,6 +2252,10 @@ jobs:
             --work "$env:RUNNER_TEMP/gpu-sources"
           if ($LASTEXITCODE -ne 0) { Fail-Check "the Time Tunneller on Direct3D 11 failed" }
           Remove-Item Env:DECKBOY_OUTPUT_RENDERER
+          # A lead on the dissolve above, printed, not judged: any Deckboy or
+          # ffmpeg still running once every check here has closed its own.
+          Get-Process -Name Deckboy*, ffmpeg* -ErrorAction SilentlyContinue |
+            Format-Table Id, Name, CPU, StartTime -AutoSize | Out-String | Write-Host
           if ($failedChecks.Count -gt 0) {
             throw ("{0} Windows app check(s) failed: {1}" -f $failedChecks.Count, ($failedChecks -join '; '))
           }
