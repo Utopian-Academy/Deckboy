@@ -615,18 +615,6 @@ std::string sourceCueEditorPrompt(CueKind kind) {
 
 // ── Cue display and formatting helpers ──────────────────────────────────────
 
-// Returns the transport status label for the cue's end action (shown in UI).
-std::string cueEndStatusLabel(const Cue& cue) {
-  switch (resolvedCueEndAction(cue)) {
-    case CueEndAction::Loop: return "END LOOP";
-    case CueEndAction::PauseOnLast: return "END HOLD";
-    case CueEndAction::Stop: return "END STOP";
-    case CueEndAction::AutoNext:
-    case CueEndAction::Inherit:
-    default: return "END NEXT";
-  }
-}
-
 std::string jumpModeLabelFromToken(const std::string& token) {
   return normalizeJumpModeToken(token) == "load" ? "Load" : "Trigger";
 }
@@ -7650,29 +7638,6 @@ class App {
     drawTextSafe(controlRenderer_, font ? font : fontSmall_, rect, text, color);
   }
 
-  void drawUIButton(const SDL_Rect& rect, const std::string& text, SDL_Color fill, SDL_Color ink,
-                    bool emphasized = false, const std::string& sublabel = "") {
-    if (rect.w <= 0 || rect.h <= 0) {
-      return;
-    }
-    SDL_Color accent = emphasized ? pal.light : pal.dark;
-    drawUIPanel(rect, fill, pal.deep, accent);
-    SDL_Rect topBand {rect.x + 2, rect.y + 2, std::max(0, rect.w - 4), std::min(6, std::max(3, rect.h / 6))};
-    SDL_Color bandFill = emphasized ? pal.light : pal.mid;
-    Primitives::fillRect(controlRenderer_, topBand, bandFill);
-    TTF_Font* titleFont = (rect.h < 34 || rect.w < 112 || text.size() > 7) ? fontSmall_ : fontBase_;
-    std::string clippedTitle = ellipsizeToPixelWidth(titleFont, text, std::max(0, rect.w - 10));
-    if (sublabel.empty()) {
-      SDL_Rect titleRect {rect.x + 4, rect.y + 8, rect.w - 8, std::max(14, rect.h - 14)};
-      drawCenteredTextSafe(controlRenderer_, titleFont, titleRect, clippedTitle, ink);
-      return;
-    }
-    SDL_Rect titleRect {rect.x, rect.y + 6, rect.w, std::max(14, rect.h / 2 - 2)};
-    SDL_Rect hintRect {rect.x, rect.y + rect.h / 2 + 2, rect.w, std::max(10, rect.h / 2 - 4)};
-    drawCenteredTextSafe(controlRenderer_, titleFont, titleRect, clippedTitle, ink);
-    drawCenteredTextSafe(controlRenderer_, fontSmall_, hintRect, sublabel, ink);
-  }
-
   // OPEN IS BRIGHTER, NOT INVERTED.
   //
   // An open dropdown used to fill with pal.dark and ink in pal.light, which is
@@ -8926,12 +8891,6 @@ class App {
     SDL_Rect rowRect {};
   };
 
-  struct DecksPanelDeckButtonHit {
-    int deckIndex = -1;
-    int action = 0;
-    SDL_Rect rect {};
-  };
-
 
   struct MasterCueRowHit {
     int presetIndex = -1;
@@ -8956,9 +8915,6 @@ class App {
     std::string tip;
   };
 
-  static constexpr int kDecksPanelDeckActionTake = 200;
-  static constexpr int kDecksPanelDeckActionStop = 201;
-  static constexpr int kDecksPanelDeckActionPlay = 202;
   static constexpr int kOutputMenuActionFocus = 1;
   static constexpr int kOutputMenuActionAddOutput = 3;
   static constexpr int kOutputMenuActionRouteFocusDeck = 4;
@@ -9355,8 +9311,6 @@ class App {
   // 690 -- from the 690-701 gap; the 700s are not contiguous (see CLAUDE.md).
   static constexpr int kSettingsActionDeckAdd = 690;
   static constexpr int kSettingsActionAsioDropdown   = 775;
-  static constexpr int kSettingsActionAsioChannelsDec = 776;
-  static constexpr int kSettingsActionAsioChannelsInc = 777;
   static constexpr int kSettingsActionRecordToggle   = 770;
   // Five settings that were STORED, PERSISTED AND UNREACHABLE. Each was saved
   // in the show and read back on load, and no control anywhere could set it --
@@ -10216,8 +10170,6 @@ class App {
   Uint32 previewCueTexFormat_ = 0;
   std::uint64_t previewCueFrameIdx_ = static_cast<std::uint64_t>(-1);
   std::string previewCueKey_;
-  Cue previewResolvedCue_;
-  bool previewResolvedCueValid_ = false;
   // One small picture per playlist, for the multiview. Refreshed one deck
   // per tick (see syncDeckPreviewTextures) so the cost does not grow with the
   // number of playlists.
@@ -10295,7 +10247,6 @@ class App {
   int valueScrubLastStepX_ = 0;
   std::vector<MonitorsTileHit> monitorsTileHits_;
   std::vector<DecksPanelCueHit> decksPanelCueHits_;
-  std::vector<DecksPanelDeckButtonHit> decksPanelDeckButtonHits_;
   std::vector<CueRowActionHit> cueRowActionHits_;
   std::vector<OutputMenuButton> outputMenuButtons_;
   bool outputFpsCounterEnabled_ = true;
@@ -11219,7 +11170,6 @@ class App {
   // LOCAL ONLY, so we are deliberately withholding registration rather than
   // publishing an href nothing can reach.
   bool nmosLocalOnlyBlocked_ = false;
-  bool nmosLastEnabled_ = false;
   bool nmosLastAllowRemote_ = false;
   std::string nmosLastLabel_;
   // THIS DESK'S NAME for the server threads (OSC Query, the web pages), which
@@ -11637,17 +11587,6 @@ class App {
   void presenterNoteScrollBy(int deckIndex, int rows) {
     presenterNoteExtraRows_[deckIndex] =
       std::max(0, presenterNoteExtraRowsFor(deckIndex) + rows);
-  }
-
-  // True when at least one armed output is showing a presenter view, so the
-  // transport can tell whether note builds are visible to anybody at all.
-  bool presenterViewLive() const {
-    for (const OutputTarget& out : project_.outputs) {
-      if (out.enabled && normalizeOutputType(out.outputType) == "presenter") {
-        return true;
-      }
-    }
-    return false;
   }
 
   // ── SHOULD THE CLICKER SPEND A BUILD INSTEAD OF CHANGING THE SLIDE? ──────

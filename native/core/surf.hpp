@@ -432,9 +432,6 @@ class Sim {
     if (night) drawGhosts(out, W, H, sx, sy);
   }
 
-  bool crossingOn() const { return crossOn_; }
-
-  int thingCount() const { return static_cast<int>(things_.size()); }
   const std::vector<Thing>& things() const { return things_; }
 
  private:

@@ -1401,15 +1401,6 @@ inline const char* cueContinueModeToken(CueContinueMode mode) {
   return "none";
 }
 
-inline const char* cueContinueModeLabel(CueContinueMode mode) {
-  switch (mode) {
-    case CueContinueMode::AutoContinue: return "Auto-continue";
-    case CueContinueMode::AutoFollow:   return "Auto-follow";
-    case CueContinueMode::DoNotContinue: break;
-  }
-  return "Do not continue";
-}
-
 inline CueContinueMode cueContinueModeFromToken(const std::string& token) {
   if (token == "auto-continue") return CueContinueMode::AutoContinue;
   if (token == "auto-follow")   return CueContinueMode::AutoFollow;

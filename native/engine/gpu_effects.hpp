@@ -30,8 +30,6 @@ struct GpuEffects;
 // version. Bypassed and zero-amount effects do not count: they do nothing on
 // either path.
 bool gpuEffectsSupportStack(const std::vector<deckboy::effects::CueEffect>& stack);
-// The effect kinds that have one, for the inspector and the checks.
-bool gpuEffectKindSupported(deckboy::effects::CueEffectKind kind);
 
 // Null when the renderer is not one this can drive, or its shaders would not
 // build (the reason goes to the log once).

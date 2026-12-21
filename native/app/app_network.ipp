@@ -387,16 +387,6 @@
     return out;
   }
 
-  static std::string vmixTimeString(double ms) {
-    if (!(ms > 0.0)) return "00:00:00.000";
-    const long long total = static_cast<long long>(ms);
-    char buffer[32];
-    std::snprintf(buffer, sizeof(buffer), "%02lld:%02lld:%02lld.%03lld",
-                  total / 3600000, (total / 60000) % 60,
-                  (total / 1000) % 60, total % 1000);
-    return buffer;
-  }
-
   // The state document. Both transports serve this one string, so the HTTP
   // and TCP surfaces can never disagree about what the desk is doing.
   std::string vmixStatusXml() const {
@@ -4862,10 +4852,6 @@ html,body{width:100%;height:100%;overflow:hidden}
 #else
     return "-x86_64.AppImage";
 #endif
-  }
-
-  bool anythingIsLive() const {
-    return !whatIsLive().empty();
   }
 
   // WHICH thing is live, named, or empty when nothing is.
