@@ -36,6 +36,7 @@
 //          app_overlays.ipp     — lower-third overlay management
 //          app_render_control.ipp — transport control panel rendering
 //          app_render_main.ipp  — main control window rendering
+//          app_render_inspector.ipp — the cue inspector
 //          app_geometry.ipp     — cue/output geometry calculations
 //          app_render_output.ipp — output window compositor + NDI/DeckLink
 //          app_ui_widgets.ipp   — reusable UI widget functions
@@ -4130,6 +4131,7 @@ class App {
   // deleted in v0.81.5 after ~1,646 lines of it had silently drifted out of sync
   // with the real one and been edited by mistake more than once.)
 #include "app/app_render_main.ipp"
+#include "app/app_render_inspector.ipp"
 #include "app/app_layouts.ipp"
   // Geometry: cue/output geometry calculations (crop, scale, rotation)
 #include "app/app_geometry.ipp"

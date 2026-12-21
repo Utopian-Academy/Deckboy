@@ -29,6 +29,7 @@ BASELINE_FILE = pathlib.Path(__file__).with_name("scaled_layout_baseline.txt")
 
 UI_FILES = [
     "native/app/app_render_main.ipp",
+    "native/app/app_render_inspector.ipp",
     "native/app/app_render_control.ipp",
     "native/app/app_render_settings.ipp",
     "native/app/app_render_output.ipp",
