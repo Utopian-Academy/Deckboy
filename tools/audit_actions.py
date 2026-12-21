@@ -26,11 +26,20 @@ So it is a script now. Three checks:
      handlers' own `action >= X && action < Y` tests, so a new block is
      covered the moment it has a handler.
 
+  5. A settings id a button SENDS that no handler takes. The Tally "When
+     taken off air" row sent 752 while its handler waited for 728, which
+     nothing sent: a click did nothing from the day it was written, and checks
+     1-4 were clean. A reference to a constant is a send unless it is compared
+     (`== k`, `case k`) or used as arithmetic (a Base or a Stride); a sent id
+     passes when some handler compares it or a handled range holds it. The
+     reverse -- handled, never sent -- is listed but not failed: a handler
+     whose button went away is dead code to clear, not a broken control.
+
     python3 tools/audit_actions.py            # report
     python3 tools/audit_actions.py --strict   # non-zero exit if anything is
                                               # unreachable, for CI
 
-Exit code is 1 when check 1 or 3 finds anything, always. `--strict` also fails
+Exit code is 1 when check 1, 3, 4 or 5 finds anything, always. `--strict` also fails
 on check 2.
 """
 
@@ -263,6 +272,41 @@ def audit_ranges(root, values):
     return intruders, unsized, len(ranges)
 
 
+def settings_traffic(root, values):
+    """For each kSettingsAction constant: is it sent, compared, or arithmetic?"""
+    sent, compared, arithmetic = set(), set(), set()
+    names = sorted(values, key=len, reverse=True)
+    pattern = re.compile(r"\b(%s)\b" % "|".join(map(re.escape, names)))
+    for glob_pattern in ("native/**/*.cpp", "native/**/*.hpp", "native/**/*.ipp"):
+        for path in sorted(glob.glob(os.path.join(root, glob_pattern), recursive=True)):
+            code = re.sub(r"//[^\n]*", "", read(path))
+            for match in pattern.finditer(code):
+                name = match.group(1)
+                line_start = code.rfind("\n", 0, match.start()) + 1
+                line = code[line_start:code.find("\n", match.end())]
+                if re.search(r"constexpr\s+int\s+%s\s*=" % name, line):
+                    continue
+                before = code[max(0, match.start() - 8):match.start()]
+                after = code[match.end():match.end() + 4]
+                if re.search(r"(==|case)\s*$", before) or re.match(r"\s*==", after):
+                    compared.add(name)
+                elif re.search(r"(>=|<=|[<>+*/-])\s*$", before) or re.match(r"\s*(>=|<=|[<>+*/-])", after):
+                    arithmetic.add(name)
+                else:
+                    sent.add(name)
+    return sent, compared, arithmetic
+
+
+def audit_sent_unhandled(root, values):
+    """Settings ids sent by a control that nothing handles, and the reverse."""
+    sent, compared, arithmetic = settings_traffic(root, values)
+    held = [(lo, hi) for lo, hi, _low, _upper, _where in action_ranges(root, values) if hi is not None]
+    in_range = lambda v: any(lo <= v < hi for lo, hi in held)
+    unhandled = sorted(n for n in sent - compared - arithmetic if not in_range(values[n]))
+    unsent = sorted(n for n in compared - sent - arithmetic)
+    return unhandled, unsent
+
+
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -276,6 +320,7 @@ def main():
     values = settings_constants(root)
     duplicates = audit_settings_ids(values)
     intruders, unsized, range_count = audit_ranges(root, values)
+    unhandled_ids, unsent_ids = audit_sent_unhandled(root, values)
 
     print("QuickAction values: %d" % len(actions))
 
@@ -323,7 +368,15 @@ def main():
         print("      cannot size %s .. %s (%s): teach size_limits() this bound"
               % (low, upper, where))
 
-    failed = bool(no_handler) or bool(duplicates) or bool(intruders) or bool(unsized)
+    print("\n[5] settings ids a control sends that no handler takes: %d" % len(unhandled_ids))
+    for name in unhandled_ids:
+        print("      %d %s" % (values[name], name))
+    print("    handled, but no control sends them (dead handlers): %d" % len(unsent_ids))
+    for name in unsent_ids:
+        print("      %d %s" % (values[name], name))
+
+    failed = (bool(no_handler) or bool(duplicates) or bool(intruders) or bool(unsized)
+              or bool(unhandled_ids))
     if args.strict and no_caller:
         failed = True
     print("\n%s" % ("FAIL" if failed else "clean"))

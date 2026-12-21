@@ -106,9 +106,6 @@
   static const char* renderCodecLabel(int codec) {
     return codec == 1 ? "H.264" : codec == 2 ? "PNG frames" : "ProRes 4444 (alpha)";
   }
-  static const char* renderCodecName(RenderCodec codec) {
-    return codec == RenderCodec::H264 ? "h264" : codec == RenderCodec::Png ? "png" : "prores";
-  }
 
   // Why a cue cannot be drawn frame by frame yet. Empty: it can.
   static std::string renderRefusal(const Cue& cue) {

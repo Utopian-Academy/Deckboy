@@ -14,8 +14,8 @@
 // App class. Each button/toggle in the settings UI has a unique action ID.
 // When clicked, handleSettingsAction() routes to the appropriate handler.
 //
-// Current highest action constant: 623 (kSettingsActionOutputAoiBDec).
-// New actions should be allocated from 624+.
+// Each constant's comment in main.cpp names the next free id in its group;
+// tools/audit_actions.py checks that every id a control sends is handled.
 //
 // Part of class App — included inside the class body in main.cpp.
 // Do NOT compile this file separately.
@@ -534,9 +534,11 @@
   // needed, each choosing its own widths, so two of them on the same card did
   // not line up with each other or with anything else. Handed a row's control
   // rect, a stepper now ends where every other control on the card ends.
-  void drawSettingsStepper(const SDL_Rect& rect, const std::string& value,
-                           int decAction, int incAction, const char* tag,
-                           const char* decGlyph = "-", const char* incGlyph = "+") {
+  // Returns the value box between the two steps, for a row that also
+  // clicks there.
+  SDL_Rect drawSettingsStepper(const SDL_Rect& rect, const std::string& value,
+                               int decAction, int incAction, const char* tag,
+                               const char* decGlyph = "-", const char* incGlyph = "+") {
     const int stepW = std::clamp(rect.w / 5, uiScaled(22), uiScaled(34));
     const SDL_Rect dec {rect.x, rect.y, stepW, rect.h};
     const SDL_Rect inc {rect.x + rect.w - stepW, rect.y, stepW, rect.h};
@@ -550,6 +552,7 @@
     drawSettingsStateFill(inc, false);
     drawCenteredTextSafe(controlRenderer_, fontSmall_, inc, incGlyph, settingsStateInk(false));
     settingsBtns_.push_back({inc, incAction, std::string(tag) + "_inc"});
+    return val;
   }
 
   // The settings page's row metrics, for card functions drawn outside the
@@ -1844,8 +1847,16 @@
           std::snprintf(g, sizeof(g), "%+.1f dB", project_.audioInputGainDb);
           std::string gl = g;
           if (project_.audioInputClipLatch) gl += "   CLIP";
-          drawSettingsStepper(gainRow, gl, kSettingsActionAudioInputGainDec,
-                              kSettingsActionAudioInputGainInc, "audio_input_gain");
+          const SDL_Rect gainValue =
+            drawSettingsStepper(gainRow, gl, kSettingsActionAudioInputGainDec,
+                                kSettingsActionAudioInputGainInc, "audio_input_gain");
+          // CLIP latches, so it needs a way off: clicking it. Nothing sent
+          // this action, so once the input clipped, CLIP stayed lit here and
+          // on the toolbar's recording meter until Deckboy was restarted.
+          if (project_.audioInputClipLatch) {
+            settingsBtns_.push_back({gainValue, kSettingsActionAudioInputClipClear,
+                                     "Lights when the input reached full scale with this gain. Click to clear."});
+          }
 
           SDL_Rect monoBtn = settingsRow(audioX, audioW, rowY, sRowH, "Input mono", sGap);
           drawPillToggle(monoBtn, project_.audioInputMono, "SUMMED", "STEREO");
@@ -3049,7 +3060,9 @@
         Primitives::drawFramedPanel(controlRenderer_, offRow, pal.mid, pal.deep, pal.light);
         drawCenteredText(controlRenderer_, fontSmall_,
                          tallySwitchOffLabel(project_.tallySwitchOffAction), ink, offRow);
-        settingsBtns_.push_back({offRow, kSettingsActionTallySwitchOffPick, "tally_switch_off"});
+        // The handler cycles on 728; this row used to send 752, which nothing
+        // handled, so a click did nothing (tools/check_tally_switch_off.py).
+        settingsBtns_.push_back({offRow, kSettingsActionTallySwitchOffCycle, "tally_switch_off"});
 
         drawTextSafe(controlRenderer_, fontSmall_,
                      SDL_Rect{tX, tY, tW, sLineH},
@@ -6586,8 +6599,6 @@
                                  triggerToast("view: invalid");
                                }
                              });
-      } else if (sb.action == kSettingsActionOutputWarpModeCycle) {
-        cycleFocusedDeckWarpMode(1);
       } else {
         handleSettingsClickPart2(sb);
       }
@@ -6615,19 +6626,6 @@
                      });
       } else if (sb.action == kSettingsActionOutputRemove) {
         removeOutput(project_.focusedOutputIndex);
-      } else if (sb.action == kSettingsActionStreamKeyPrompt) {
-        settingsOpen_ = false;
-        openInlineTextEditor("settings.stream_key", "Stream Key",
-                             "paste your stream key here", focusedOutput().streamKey,
-                             [this](const std::string& value) {
-                               if (project_.focusedOutputIndex >= 0 &&
-                                   project_.focusedOutputIndex < static_cast<int>(project_.outputs.size())) {
-                                 project_.outputs[project_.focusedOutputIndex].streamKey = trim(value);
-                                 markProjectDirty();
-                               }
-                             });
-      } else if (sb.action == kSettingsActionOutputOverlayToggle) {
-        toggleFocusedOutputTimeOverlayEnabled();
       } else if (sb.action == kSettingsActionOutputAlphaPrompt) {
         int initialPct = static_cast<int>(std::lround(std::clamp(focusedOutput().outputAlpha, 0.0f, 1.0f) * 100.0f));
         openInlineTextEditor("settings.output_alpha", "Output Alpha",
@@ -6649,14 +6647,8 @@
                                  triggerToast("delay: invalid");
                                }
                              });
-      } else if (sb.action == kSettingsActionOutputColorSpaceCycle) {
-        cycleFocusedOutputColorSpace(1);
-      } else if (sb.action == kSettingsActionOutputDelayInc) {
-        setFocusedOutputDelayMs(focusedOutput().outputDelayMs + 100);
       } else if (sb.action == kSettingsActionOutputLayoutSpan) {
         setFocusedOutputLayoutMode("span");
-      } else if (sb.action == kSettingsActionOutputLayoutDuplicate) {
-        setFocusedOutputLayoutMode("duplicate");
       } else if (sb.action == kSettingsActionOutputOrientationCycle) {
         cycleFocusedOutputOrientation(1);
       } else if (sb.action == kSettingsActionOutputFlipCycle) {
@@ -6751,10 +6743,6 @@
           case kSettingsActionOutputAoiXDec: applyFocusedOutputAoiRectPx(aoi.x - kAoiStepPx, aoi.y, aoi.w, aoi.h); break;
           case kSettingsActionOutputAoiYInc: applyFocusedOutputAoiRectPx(aoi.x, aoi.y + kAoiStepPx, aoi.w, aoi.h); break;
           case kSettingsActionOutputAoiYDec: applyFocusedOutputAoiRectPx(aoi.x, aoi.y - kAoiStepPx, aoi.w, aoi.h); break;
-          case kSettingsActionOutputAoiWInc: applyFocusedOutputAoiRectPx(aoi.x, aoi.y, aoi.w + kAoiStepPx, aoi.h); break;
-          case kSettingsActionOutputAoiWDec: applyFocusedOutputAoiRectPx(aoi.x, aoi.y, aoi.w - kAoiStepPx, aoi.h); break;
-          case kSettingsActionOutputAoiHInc: applyFocusedOutputAoiRectPx(aoi.x, aoi.y, aoi.w, aoi.h + kAoiStepPx); break;
-          case kSettingsActionOutputAoiHDec: applyFocusedOutputAoiRectPx(aoi.x, aoi.y, aoi.w, aoi.h - kAoiStepPx); break;
           case kSettingsActionOutputAoiReset: {
             OutputTarget& ot = focusedOutputMutable();
             ot.aoiLeft = ot.aoiRight = ot.aoiTop = ot.aoiBottom = 0.0f;
@@ -6772,14 +6760,6 @@
         AoiRectPx aoi = focusedOutputAoiRectPx();
         openAoiValueEditor("settings.aoi_y", "AOI Y Position", aoi.y,
                            [this, aoi](int px) { applyFocusedOutputAoiRectPx(aoi.x, px, aoi.w, aoi.h); });
-      } else if (sb.action == kSettingsActionOutputAoiWEdit) {
-        AoiRectPx aoi = focusedOutputAoiRectPx();
-        openAoiValueEditor("settings.aoi_w", "AOI Width", aoi.w,
-                           [this, aoi](int px) { applyFocusedOutputAoiRectPx(aoi.x, aoi.y, px, aoi.h); });
-      } else if (sb.action == kSettingsActionOutputAoiHEdit) {
-        AoiRectPx aoi = focusedOutputAoiRectPx();
-        openAoiValueEditor("settings.aoi_h", "AOI Height", aoi.h,
-                           [this, aoi](int px) { applyFocusedOutputAoiRectPx(aoi.x, aoi.y, aoi.w, px); });
       } else if (sb.action == kSettingsActionCanvasToggle) {
         project_.outputCanvasEnabled = !project_.outputCanvasEnabled;
         markProjectDirty();
@@ -8131,18 +8111,8 @@
         applyUiScale();
         triggerToast(active ? "pocket 3 preset: off" : "pocket 3 preset: on");
         markProjectDirty();
-      } else if (sb.action == kSettingsActionOutputAdvancedToggle) {
-        videoOutputsAdvanced_ = !videoOutputsAdvanced_;
       } else if (sb.action == kSettingsActionOutputToggle) {
         toggleFocusedOutputEnabled();
-      } else if (sb.action == kSettingsActionOutputDisplayPrev) {
-        cycleOutputDisplay(-1);
-      } else if (sb.action == kSettingsActionOutputDisplayNext) {
-        cycleOutputDisplay(1);
-      } else if (sb.action == kSettingsActionOutputDisplayRescan) {
-        // Manual RESCAN is the operator saying "put the outputs back where
-        // they belong" — force the re-home even when the fingerprints match.
-        refreshDisplayTopology(true, true);
       } else if (sb.action == kSettingsActionOutputDisplayDropdown) {
         openDropdown(
           "settings.output_display",
@@ -8169,10 +8139,12 @@
         setOutputDisplayIndex(selectedDisplay);
       } else if (sb.action == kSettingsActionAudioInputGainDec) {
         project_.audioInputGainDb = std::clamp(project_.audioInputGainDb - 1.0, -40.0, 40.0);
+        project_.audioInputClipLatch = false;  // CLIP says "at this gain"
         markProjectDirty();
         return;
       } else if (sb.action == kSettingsActionAudioInputGainInc) {
         project_.audioInputGainDb = std::clamp(project_.audioInputGainDb + 1.0, -40.0, 40.0);
+        project_.audioInputClipLatch = false;  // CLIP says "at this gain"
         markProjectDirty();
         return;
       } else if (sb.action == kSettingsActionAudioInputClipClear) {
@@ -8227,16 +8199,6 @@
               // pointed at a device that is not playing anything.
               project_.asioDriverName.clear();
             }
-          });
-        return;
-      } else if (sb.action == kSettingsActionOutputStreamProtocolDropdown) {
-        openDropdown(
-          "settings.stream_proto",
-          sb.rect,
-          outputStreamProtocolDropdownChoices(),
-          normalizeOutputStreamProtocol(focusedOutput().streamProtocol),
-          [this](const std::string& value) {
-            setFocusedOutputStreamProtocol(value);
           });
         return;
       } else if (sb.action == kSettingsActionOutputMirrorDropdown) {
@@ -8349,37 +8311,6 @@
         } else {
           assignDeckToOutput(deckIndex, routeOutput);
         }
-      } else if (sb.action == kSettingsActionRoutingLayerDec ||
-                 sb.action == kSettingsActionRoutingLayerInc) {
-        int deckIndex = std::clamp(project_.focusedDeckIndex, 0, std::max(0, static_cast<int>(project_.decks.size()) - 1));
-        int outputIndex = std::clamp(project_.focusedOutputIndex, 0, std::max(0, static_cast<int>(project_.outputs.size()) - 1));
-        auto assignmentIndex = assignmentIndexForDeckOutput(deckIndex, outputIndex);
-        if (!assignmentIndex) {
-          triggerToast("assign route first");
-        } else {
-          int currentLayer = 0; // Single-deck: always layer 0
-          bool shiftHeld = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;
-          bool ctrlHeld = deckboyShortcutHeld(SDL_GetModState());
-          int step = ctrlHeld ? 10 : 1;
-          int delta = (sb.action == kSettingsActionRoutingLayerDec) ? -step : step;
-          if (shiftHeld) {
-            delta = -delta;
-          }
-          setDeckOutputAssignmentLayer(deckIndex, outputIndex, currentLayer + delta);
-        }
-      } else if (sb.action == kSettingsActionRoutingAssignToggle) {
-        int deckIndex = std::clamp(project_.focusedDeckIndex, 0, std::max(0, static_cast<int>(project_.decks.size()) - 1));
-        int outputIndex = std::clamp(project_.focusedOutputIndex, 0, std::max(0, static_cast<int>(project_.outputs.size()) - 1));
-        auto assignmentIndex = assignmentIndexForDeckOutput(deckIndex, outputIndex);
-        if (assignmentIndex) {
-          unassignDeckFromOutput(deckIndex, outputIndex);
-        } else {
-          assignDeckToOutput(deckIndex, outputIndex);
-        }
-      } else if (sb.action == kSettingsActionRoutingModeToggle) {
-        routingMoveMode_ = !routingMoveMode_;
-        triggerToast(std::string("routing mode: ") + (routingMoveMode_ ? "Move" : "Add"));
-        playUiSound(UiSoundEffect::Toggle);
       } else if (sb.action >= kSettingsActionRoutingDeckFocusBase &&
                  sb.action < kSettingsActionRoutingDeckFocusBase + static_cast<int>(project_.decks.size())) {
         int deckIndex = sb.action - kSettingsActionRoutingDeckFocusBase;
@@ -8399,28 +8330,13 @@
           auto assignmentIndex = assignmentIndexForDeckOutput(deckIndex, outputIndex);
           bool shiftHeld = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;
           bool ctrlHeld = deckboyShortcutHeld(SDL_GetModState());
-          if (routingMoveMode_) {
-            if (assignmentIndex) {
-              int currentLayer = 0; // Single-deck: always layer 0
-              int step = ctrlHeld ? 10 : 1;
-              int delta = shiftHeld ? -step : step;
-              setDeckOutputAssignmentLayer(deckIndex, outputIndex, currentLayer + delta);
-            } else {
-              moveDeckToOutput(deckIndex, outputIndex);
-            }
+          if (assignmentIndex) {
+            int currentLayer = 0; // Single-deck: always layer 0
+            int step = ctrlHeld ? 10 : 1;
+            int delta = shiftHeld ? -step : step;
+            setDeckOutputAssignmentLayer(deckIndex, outputIndex, currentLayer + delta);
           } else {
-            if (assignmentIndex) {
-              if (shiftHeld || ctrlHeld) {
-                int currentLayer = 0; // Single-deck: always layer 0
-                int step = ctrlHeld ? 10 : 1;
-                int delta = shiftHeld ? -step : step;
-                setDeckOutputAssignmentLayer(deckIndex, outputIndex, currentLayer + delta);
-              } else {
-                unassignDeckFromOutput(deckIndex, outputIndex);
-              }
-            } else {
-              assignDeckToOutput(deckIndex, outputIndex);
-            }
+            moveDeckToOutput(deckIndex, outputIndex);
           }
         }
       } else if (sb.action >= kSettingsActionVideoSubTabBase &&

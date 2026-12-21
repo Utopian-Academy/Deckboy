@@ -143,12 +143,6 @@ class VideoPipeline {
 
   bool zeroCopyActive() const;         // frames carry GPU payloads
   void* device() const;                // ID3D11Device* in use (null in CPU/sw mode)
-  // Whether the DECODE ran on hardware, which is a different question from
-  // whether the frames avoided a copy. Everywhere but Windows the answer is
-  // "hardware decode, then a download" -- the expensive half is still off the
-  // CPU, and a report that only said "cpu" could not tell that from software
-  // decode, which is the whole thing this distinguishes.
-  bool hardwareDecodeActive() const;
   const char* hardwareDecodeName() const;   // "d3d11va" / "videotoolbox" / "vaapi" / "software"
 
   // Unblock any av_read_frame stuck in I/O; nextFrame() then returns false.

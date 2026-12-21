@@ -359,10 +359,6 @@ inline double spectrogramRowHz(int row) {
   return kSpectrogramHighHz * std::pow(kSpectrogramLowHz / kSpectrogramHighHz,
                                        static_cast<double>(row) / (kSpectrogramRows - 1));
 }
-inline int spectrogramRowFor(double hz) {
-  const double t = std::log(hz / kSpectrogramHighHz) / std::log(kSpectrogramLowHz / kSpectrogramHighHz);
-  return std::clamp(static_cast<int>(std::lround(t * (kSpectrogramRows - 1))), 0, kSpectrogramRows - 1);
-}
 
 // Dark to bright, so a quiet floor sits into the panel and the loud parts
 // stand out on it: black, indigo, magenta, orange, yellow, white (the

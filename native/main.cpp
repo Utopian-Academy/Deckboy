@@ -107,6 +107,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/code_source.hpp"
 #include "core/creatures.hpp"
 #include "core/io_utils.hpp"
+#include "core/atomic_file.hpp"
 #include "core/subtitle_parser.hpp"
 #include "core/caption_formats.hpp"
 #include "core/captioning.hpp"
@@ -614,18 +615,6 @@ std::string sourceCueEditorPrompt(CueKind kind) {
 // resolvedCueEndAction, cueAdvancesWhenFinished → core/cue_helpers.hpp
 
 // ── Cue display and formatting helpers ──────────────────────────────────────
-
-// Returns the transport status label for the cue's end action (shown in UI).
-std::string cueEndStatusLabel(const Cue& cue) {
-  switch (resolvedCueEndAction(cue)) {
-    case CueEndAction::Loop: return "END LOOP";
-    case CueEndAction::PauseOnLast: return "END HOLD";
-    case CueEndAction::Stop: return "END STOP";
-    case CueEndAction::AutoNext:
-    case CueEndAction::Inherit:
-    default: return "END NEXT";
-  }
-}
 
 std::string jumpModeLabelFromToken(const std::string& token) {
   return normalizeJumpModeToken(token) == "load" ? "Load" : "Trigger";
@@ -2889,6 +2878,8 @@ class App {
       previewMediaEngine_->stopAll();
       previewMediaEngine_.reset();
     }
+    // The motion drivers' decoders: never closed before, at quit or anywhere.
+    closeMotionDrivers();
     clearPreviewCueTexture();
     previewCueKey_.clear();
     if (controlPreviewTex_) {
@@ -7650,29 +7641,6 @@ class App {
     drawTextSafe(controlRenderer_, font ? font : fontSmall_, rect, text, color);
   }
 
-  void drawUIButton(const SDL_Rect& rect, const std::string& text, SDL_Color fill, SDL_Color ink,
-                    bool emphasized = false, const std::string& sublabel = "") {
-    if (rect.w <= 0 || rect.h <= 0) {
-      return;
-    }
-    SDL_Color accent = emphasized ? pal.light : pal.dark;
-    drawUIPanel(rect, fill, pal.deep, accent);
-    SDL_Rect topBand {rect.x + 2, rect.y + 2, std::max(0, rect.w - 4), std::min(6, std::max(3, rect.h / 6))};
-    SDL_Color bandFill = emphasized ? pal.light : pal.mid;
-    Primitives::fillRect(controlRenderer_, topBand, bandFill);
-    TTF_Font* titleFont = (rect.h < 34 || rect.w < 112 || text.size() > 7) ? fontSmall_ : fontBase_;
-    std::string clippedTitle = ellipsizeToPixelWidth(titleFont, text, std::max(0, rect.w - 10));
-    if (sublabel.empty()) {
-      SDL_Rect titleRect {rect.x + 4, rect.y + 8, rect.w - 8, std::max(14, rect.h - 14)};
-      drawCenteredTextSafe(controlRenderer_, titleFont, titleRect, clippedTitle, ink);
-      return;
-    }
-    SDL_Rect titleRect {rect.x, rect.y + 6, rect.w, std::max(14, rect.h / 2 - 2)};
-    SDL_Rect hintRect {rect.x, rect.y + rect.h / 2 + 2, rect.w, std::max(10, rect.h / 2 - 4)};
-    drawCenteredTextSafe(controlRenderer_, titleFont, titleRect, clippedTitle, ink);
-    drawCenteredTextSafe(controlRenderer_, fontSmall_, hintRect, sublabel, ink);
-  }
-
   // OPEN IS BRIGHTER, NOT INVERTED.
   //
   // An open dropdown used to fill with pal.dark and ink in pal.light, which is
@@ -8926,12 +8894,6 @@ class App {
     SDL_Rect rowRect {};
   };
 
-  struct DecksPanelDeckButtonHit {
-    int deckIndex = -1;
-    int action = 0;
-    SDL_Rect rect {};
-  };
-
 
   struct MasterCueRowHit {
     int presetIndex = -1;
@@ -8956,9 +8918,6 @@ class App {
     std::string tip;
   };
 
-  static constexpr int kDecksPanelDeckActionTake = 200;
-  static constexpr int kDecksPanelDeckActionStop = 201;
-  static constexpr int kDecksPanelDeckActionPlay = 202;
   static constexpr int kOutputMenuActionFocus = 1;
   static constexpr int kOutputMenuActionAddOutput = 3;
   static constexpr int kOutputMenuActionRouteFocusDeck = 4;
@@ -8974,28 +8933,16 @@ class App {
   static constexpr int kOutputMenuActionSelectDisplay = 14;
   static constexpr int kSettingsActionOutputRemove = 269;
   static constexpr int kSettingsActionOutputToggle = 262;
-  static constexpr int kSettingsActionOutputDisplayPrev = 263;
-  static constexpr int kSettingsActionOutputDisplayNext = 264;
-  static constexpr int kSettingsActionOutputDisplayRescan = 265;
-  static constexpr int kSettingsActionRoutingLayerDec = 266;
-  static constexpr int kSettingsActionRoutingLayerInc = 267;
-  static constexpr int kSettingsActionRoutingAssignToggle = 268;
-  static constexpr int kSettingsActionOutputOverlayToggle = 283;
   static constexpr int kSettingsActionOutputAlphaPrompt = 284;
   static constexpr int kSettingsActionOutputDelayPrompt = 285;
-  static constexpr int kSettingsActionOutputColorSpaceCycle = 286;
-  static constexpr int kSettingsActionOutputDelayInc = 287;
   static constexpr int kSettingsActionOutputLayoutSpan = 288;
-  static constexpr int kSettingsActionOutputLayoutDuplicate = 289;
   static constexpr int kSettingsActionOutputOrientationCycle = 290;
   static constexpr int kSettingsActionOutputFlipCycle = 297;   // Mirror: off, horizontal, vertical, both
   static constexpr int kSettingsActionOutputTestCardToggle = 291;
   static constexpr int kSettingsActionOutputTestCardAllToggle = 292;
   static constexpr int kSettingsActionOutputTestCardExport = 769;   // test card -> movie files
-  static constexpr int kSettingsActionOutputWarpModeCycle = 293;
   static constexpr int kSettingsActionOutputDisplayDropdown = 294;
   static constexpr int kSettingsActionOutputDisplaySelectBase = 800; // 800 + displayIndex
-  static constexpr int kSettingsActionOutputStreamProtocolDropdown = 295;
   static constexpr int kSettingsActionOutputMirrorDropdown = 296;
   static constexpr int kSettingsActionPlaylistPrefsEdit = 500;
   static constexpr int kSettingsActionPlaylistDefaultLoopToggle = 501;
@@ -9047,10 +8994,6 @@ class App {
   static constexpr int kSettingsActionOutputAoiXDec  = 616;
   static constexpr int kSettingsActionOutputAoiYInc  = 617;
   static constexpr int kSettingsActionOutputAoiYDec  = 618;
-  static constexpr int kSettingsActionOutputAoiWInc  = 619;
-  static constexpr int kSettingsActionOutputAoiWDec  = 620;
-  static constexpr int kSettingsActionOutputAoiHInc  = 621;
-  static constexpr int kSettingsActionOutputAoiHDec  = 622;
   static constexpr int kSettingsActionOutputAoiReset = 623;
   static constexpr int kSettingsActionIntegrationTslToggle    = 624;
   static constexpr int kSettingsActionIntegrationTslPortPrompt = 625;
@@ -9102,7 +9045,6 @@ class App {
   static constexpr int kSettingsActionOutputBlendPairInc = 866;
   static constexpr int kSettingsActionOutputHdrSignal = 867;
   static constexpr int kSettingsActionLearnBasics = 868;   // MENU > LEARN THE BASICS (the tour)
-  static constexpr int kSettingsActionStreamKeyPrompt = 641;
   static constexpr int kSettingsActionVideoSubTabBase = 642; // 642–646 for 5 sub-tabs
   static constexpr int kSettingsActionEncoderConvertAll = 647;
   static constexpr int kSettingsActionEncoderAddFile = 648;
@@ -9141,8 +9083,6 @@ class App {
   static constexpr int kSettingsActionAudioChannelsCycle = 651;
   static constexpr int kSettingsActionOutputAoiXEdit = 652;
   static constexpr int kSettingsActionOutputAoiYEdit = 653;
-  static constexpr int kSettingsActionOutputAoiWEdit = 654;
-  static constexpr int kSettingsActionOutputAoiHEdit = 655;
   // AOI as a raster, not four edges: pick a standard size, then place it.
   static constexpr int kSettingsActionOutputAoiSizeDropdown = 656;
   static constexpr int kSettingsActionOutputAoiCentre = 657;
@@ -9355,8 +9295,6 @@ class App {
   // 690 -- from the 690-701 gap; the 700s are not contiguous (see CLAUDE.md).
   static constexpr int kSettingsActionDeckAdd = 690;
   static constexpr int kSettingsActionAsioDropdown   = 775;
-  static constexpr int kSettingsActionAsioChannelsDec = 776;
-  static constexpr int kSettingsActionAsioChannelsInc = 777;
   static constexpr int kSettingsActionRecordToggle   = 770;
   // Five settings that were STORED, PERSISTED AND UNREACHABLE. Each was saved
   // in the show and read back on load, and no control anywhere could set it --
@@ -9447,10 +9385,9 @@ class App {
   static constexpr int kSettingsActionNmcSourcePrompt = 744;
   // Matte & house overlay, per output. Next free: 750.
   //
-  // "House" in the names because kSettingsActionOutputOverlayToggle (283) is
-  // already the burned-in time/ID overlay -- two different things that both
-  // want to be called "the output overlay", and the compiler caught the second
-  // one trying.
+  // "House" in the names because "the output overlay" already meant the
+  // burned-in time/ID overlay (OVERLAY over the network) -- two different
+  // things that both want the name.
   static constexpr int kSettingsActionOutputMatteCycle = 745;
   static constexpr int kSettingsActionOutputMatteOpacity = 746;
   static constexpr int kSettingsActionOutputHouseOverlayToggle = 747;
@@ -9473,15 +9410,12 @@ class App {
   static constexpr int kSettingsActionLessons = 882;       // MENU > LESSONS (part two)
   static constexpr int kSettingsActionLanguageDropdown = 750;
   static constexpr int kSettingsActionLanguagePanic = 751;
-  static constexpr int kSettingsActionTallySwitchOffPick = 752;
   static constexpr int kSettingsActionReportProblem = 753;  // next free: 754
   static constexpr int kSettingsActionAboutVersion = 799;   // the About version line
   static constexpr int kSettingsActionCrewPages = 60101;
   static constexpr int kSettingsActionRenderFile = 60100;   // RECORDING card: RENDER TO FILE...
   // 730/731 are the encoder's -- the audit caught that collision.
   static constexpr int kSettingsActionOutputDisplayFocusBase = 32000;
-  static constexpr int kSettingsActionOutputAdvancedToggle = 270;
-  static constexpr int kSettingsActionRoutingModeToggle = 261;
   static constexpr int kSettingsActionRoutingCellBase = 20000;
   static constexpr int kSettingsActionRoutingCellStride = 256;
   static constexpr int kSettingsActionRoutingDeckFocusBase = 26000;
@@ -10216,8 +10150,6 @@ class App {
   Uint32 previewCueTexFormat_ = 0;
   std::uint64_t previewCueFrameIdx_ = static_cast<std::uint64_t>(-1);
   std::string previewCueKey_;
-  Cue previewResolvedCue_;
-  bool previewResolvedCueValid_ = false;
   // One small picture per playlist, for the multiview. Refreshed one deck
   // per tick (see syncDeckPreviewTextures) so the cost does not grow with the
   // number of playlists.
@@ -10295,7 +10227,6 @@ class App {
   int valueScrubLastStepX_ = 0;
   std::vector<MonitorsTileHit> monitorsTileHits_;
   std::vector<DecksPanelCueHit> decksPanelCueHits_;
-  std::vector<DecksPanelDeckButtonHit> decksPanelDeckButtonHits_;
   std::vector<CueRowActionHit> cueRowActionHits_;
   std::vector<OutputMenuButton> outputMenuButtons_;
   bool outputFpsCounterEnabled_ = true;
@@ -11219,7 +11150,6 @@ class App {
   // LOCAL ONLY, so we are deliberately withholding registration rather than
   // publishing an href nothing can reach.
   bool nmosLocalOnlyBlocked_ = false;
-  bool nmosLastEnabled_ = false;
   bool nmosLastAllowRemote_ = false;
   std::string nmosLastLabel_;
   // THIS DESK'S NAME for the server threads (OSC Query, the web pages), which
@@ -11639,17 +11569,6 @@ class App {
       std::max(0, presenterNoteExtraRowsFor(deckIndex) + rows);
   }
 
-  // True when at least one armed output is showing a presenter view, so the
-  // transport can tell whether note builds are visible to anybody at all.
-  bool presenterViewLive() const {
-    for (const OutputTarget& out : project_.outputs) {
-      if (out.enabled && normalizeOutputType(out.outputType) == "presenter") {
-        return true;
-      }
-    }
-    return false;
-  }
-
   // ── SHOULD THE CLICKER SPEND A BUILD INSTEAD OF CHANGING THE SLIDE? ──────
   //
   // Only when all three are true: an armed presenter view is showing THIS
@@ -11904,8 +11823,6 @@ class App {
   bool settingsOpen_ = false;
   int settingsTab_ = 0; // 0=System 1=Audio 2=Network 3=Video Outputs 4=About 5=Encoder 6=Control
   int settingsVideoSubTab_ = 0; // 0=Display 1=Processing 2=Backends 3=Streaming 4=Phones
-  bool videoOutputsAdvanced_ = false;
-  bool routingMoveMode_ = true; // true=single-output move, false=add/remove fan-out
   SDL_Rect settingsCloseBtn_ {};
   SDL_Rect settingsGearRect_ {};
   SDL_Rect deckSidebarToggleRect_ {};

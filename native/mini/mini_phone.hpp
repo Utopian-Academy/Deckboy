@@ -33,6 +33,7 @@
 #pragma once
 
 #include "core/fs.hpp"
+#include "core/atomic_file.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -451,15 +452,12 @@ class Pairing {
  private:
   void save() {
     if (file_.empty()) return;
-    std::error_code ec;
-    dbfs::create_directories(file_.parent_path(), ec);
-    {
-      std::ofstream out(file_, std::ios::trunc);
-      for (const Phone& p : phones_) out << p.key << '\t' << p.id << '\t' << p.name << '\n';
-    }
-#ifndef _WIN32
-    ::chmod(file_.string().c_str(), 0600);   // the keys are credentials
-#endif
+    // The keys are credentials: replaced whole (a crash mid-write used to
+    // leave an empty file and every phone unpaired), and owner-only before a
+    // key is written (the file was briefly readable at the default umask).
+    std::string text;
+    for (const Phone& p : phones_) text += p.key + '\t' + p.id + '\t' + p.name + '\n';
+    deckboy::core::replaceFileAtomically(file_, text, 1, true);
   }
 
   struct Failures {

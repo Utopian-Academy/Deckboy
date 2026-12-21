@@ -883,8 +883,6 @@ bool cpuForced() {
 // to the slot's display texture.
 }  // namespace
 
-bool gpuEffectKindSupported(CueEffectKind kind) { return supportedKind(kind); }
-
 bool gpuEffectsSupportStack(const std::vector<fx::CueEffect>& stack) {
   if (cpuForced()) return false;
   bool any = false;

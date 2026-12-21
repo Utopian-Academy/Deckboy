@@ -711,19 +711,6 @@
     return (list.find(',') == std::string::npos ? "to Out " : "to Outs ") + list;
   }
 
-  // The same thing for one output, for a tile or a row that already knows
-  // which output it is talking about.
-  std::string layerRoleLabel(int deckIndex, int outputIndex) const {
-    const auto layer = assignmentIndexForDeckOutput(deckIndex, outputIndex);
-    if (!layer) {
-      return "not on this output";
-    }
-    if (*layer == 0) {
-      return "base layer";
-    }
-    return "over, layer " + std::to_string(*layer);
-  }
-
   void openContextMenu(int deckIdx, int cueIdx, int mx, int my) {
     contextMenuOpen_ = true;
     contextMenuDeckIdx_ = deckIdx;
@@ -1360,13 +1347,6 @@
       choices.push_back({std::to_string(outputIndex), outputSourceLabel(outputIndex)});
     }
     return choices;
-  }
-
-  std::string outputMirrorSourceDropdownLabel(int sourceOutputIndex) const {
-    if (sourceOutputIndex < 0 || sourceOutputIndex >= static_cast<int>(project_.outputs.size())) {
-      return "Off";
-    }
-    return "Output " + std::to_string(sourceOutputIndex + 1) + "  " + outputLabel(sourceOutputIndex);
   }
 
   // Installed ASIO drivers, with the SDL device as an explicit first choice
