@@ -368,7 +368,7 @@ int main() {
     e.setSong(&s);
     e.setMedia(1, InstrumentMedia {clickSound(0.3, 0.0), nullptr});
     e.play(Engine::Mode::Song);
-    const auto on = onsets(renderSeconds(e, 1.0), 0.02, 0.005);
+    const auto on = onsets(renderSeconds(e, 1.0), 0.02f, 0.005);
     const double tick = 2.5 / 125.0;
     bool ok = on.size() >= 5;
     std::string info;
