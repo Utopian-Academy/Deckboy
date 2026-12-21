@@ -1611,6 +1611,11 @@ if(BUILD_TESTING)
   endif()
   add_test(NAME mini-phone COMMAND deckboy-mini-phone-check "${CMAKE_CURRENT_BINARY_DIR}/mini-phone-state")
   set_tests_properties(mini-phone PROPERTIES TIMEOUT 15)
+  # The desk's SYNC line as Mini and Pocket read it (native/core/follow_sync.hpp).
+  add_executable(deckboy-follow-sync-check tools/follow_sync_check.cpp)
+  target_include_directories(deckboy-follow-sync-check PRIVATE native)
+  add_test(NAME follow-sync COMMAND deckboy-follow-sync-check)
+  set_tests_properties(follow-sync PROPERTIES TIMEOUT 15)
   # Unicode's bidi conformance files against native/core/bidi.cpp. CI fetches
   # BidiTest.txt and BidiCharacterTest.txt for the Unicode version the tables
   # were generated from and runs this; see tools/bidi_check.cpp.
