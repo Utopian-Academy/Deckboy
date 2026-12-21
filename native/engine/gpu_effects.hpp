@@ -22,6 +22,8 @@
 struct SDL_Renderer;
 struct SDL_Texture;
 
+namespace deckboy::music { struct DrawList; }
+
 namespace deckboy::gpu {
 
 struct GpuEffects;
@@ -122,7 +124,7 @@ SDL_Texture* runGpuTransition(GpuEffects* g, int slot, const TransitionSource& s
 // The CPU builder stays the reference: --gpu-source-dump against
 // --pattern-dump (tools/check_gpu_sources.py).
 struct SourcePlan {
-  enum Kind : int { None = 0, Lumia = 1, Isf = 2, Illusion = 3, Sutekh = 4, NeonDrift = 5 };
+  enum Kind : int { None = 0, Lumia = 1, Isf = 2, Illusion = 3, Sutekh = 4, Tracker = 5, NeonDrift = 6 };
   int kind = None;
   int width = 0, height = 0;     // the picture to make
   int srcW = 0, srcH = 0;        // the traced source
@@ -159,6 +161,11 @@ struct SourcePlan {
   // (empty without a beam), drawn on the CPU and sent with the moment.
   std::uint32_t seed = 0;
   std::vector<float> beam;
+  // THE TRACKER'S SONG (kind Tracker): the moment as a list of tiles to draw
+  // (core/music_engine.hpp), placed at (trackerX, trackerY) in the picture.
+  // Drawn with the output's own renderer: textured quads, no kernel.
+  std::shared_ptr<const deckboy::music::DrawList> tracker;
+  int trackerX = 0, trackerY = 0;
   // NEON DRIFT (kind NeonDrift): tab holds the frame's numbers
   // (neondrift::packForCard), seed the cue's dice. srcW x srcH is a token size.
 };

@@ -6495,3 +6495,30 @@ ribbons	nauhat
 select a Neon Drift cue first	valitse ensin Neon Drift -cue
 Look	Katse
 look	katse
+EDIT is on: the keys write notes	MUOKKAA on päällä: näppäimet kirjoittavat nuotteja
+INSTRUMENTS	SOITTIMET
+MUSIC CELL: no such row or channel	MUSIC CELL: riviä tai kanavaa ei ole
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: toiselle soittimelle ei ole tilaa
+MUSIC INST ADD: no such file	MUSIC INST ADD: tiedostoa ei ole
+MUSIC INST: no such instrument	MUSIC INST: soitinta ei ole
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: kuvionumerot heksoina, esim. 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 riviä
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: enintään 256 kuviota
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: enintään 64 merkkiä
+Song title	Kappaleen nimi
+Z S X D C... play notes - Space: EDIT	Z S X D C... soittavat nuotteja - Space: MUOKKAA
+a deck plays this as the Tracker source	deck toistaa tämän Tracker-lähteenä
+a parameter needs an effect: type its letter first	parametri tarvitsee efektin: kirjoita ensin sen kirjain
+a song has at most 255 instruments	kappaleessa on enintään 255 soitinta
+at most 64 characters	enintään 64 merkkiä
+could not write the sound	ääntä ei voitu kirjoittaa
+drop a video or a sound here	pudota tähän video tai ääni
+no clear pitch in this sound: the tune stays as it is	äänessä ei ole selvää sävelkorkeutta: viritys pysyy ennallaan
+nothing could be read from it	siitä ei voitu lukea mitään
+pingpong: start to end to start	pingpong: alusta loppuun ja takaisin alkuun
+that would leave C-0 to B-7	se menisi alueen C-0 - B-7 ulkopuolelle
+the instrument's file is still being read	soittimen tiedostoa luetaan vielä
+the tracker source fills its output's shape	tracker-lähde täyttää ulostulonsa muodon
+the tracker source is 9:16, as PoopTracker's video	tracker-lähde on 9:16, kuten PoopTrackerin video
+there is no {1}xx effect here	tässä ei ole efektiä {1}xx
+the demo song is not in this download	demokappale ei ole tässä latauksessa

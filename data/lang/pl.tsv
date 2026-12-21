@@ -6467,3 +6467,30 @@ ribbons	wstęgi
 select a Neon Drift cue first	najpierw wybierz cue Neon Drift
 Look	Spojrzenie
 look	spojrzenie
+EDIT is on: the keys write notes	EDYTUJ włączone: klawisze wpisują nuty
+INSTRUMENTS	INSTRUMENTY
+MUSIC CELL: no such row or channel	MUSIC CELL: nie ma takiego wiersza ani kanału
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: brak miejsca na kolejny instrument
+MUSIC INST ADD: no such file	MUSIC INST ADD: nie ma takiego pliku
+MUSIC INST: no such instrument	MUSIC INST: nie ma takiego instrumentu
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: numery wzorców szesnastkowo, np. 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 wierszy
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: najwyżej 256 wzorców
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: najwyżej 64 znaki
+Song title	Tytuł utworu
+Z S X D C... play notes - Space: EDIT	Z S X D C... grają nuty - Space: EDYTUJ
+a deck plays this as the Tracker source	deck odtwarza to jako źródło Tracker
+a parameter needs an effect: type its letter first	parametr wymaga efektu: najpierw wpisz jego literę
+a song has at most 255 instruments	utwór ma najwyżej 255 instrumentów
+at most 64 characters	najwyżej 64 znaki
+could not write the sound	nie udało się zapisać dźwięku
+drop a video or a sound here	upuść tu wideo lub dźwięk
+no clear pitch in this sound: the tune stays as it is	brak wyraźnej wysokości w tym dźwięku: strój zostaje bez zmian
+nothing could be read from it	nie udało się z niego nic odczytać
+pingpong: start to end to start	ping-pong: od początku do końca i z powrotem
+that would leave C-0 to B-7	to wyszłoby poza zakres C-0 do B-7
+the instrument's file is still being read	plik instrumentu jest wciąż wczytywany
+the tracker source fills its output's shape	źródło trackera wypełnia kształt swojego wyjścia
+the tracker source is 9:16, as PoopTracker's video	źródło trackera ma 9:16, jak wideo PoopTrackera
+there is no {1}xx effect here	nie ma tu efektu {1}xx
+the demo song is not in this download	utworu demonstracyjnego nie ma w tym pobraniu

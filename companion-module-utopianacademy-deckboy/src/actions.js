@@ -352,10 +352,14 @@ export function buildActions(self) {
 			],
 			callback: async ({ options }) => {
 				// Checked like every other number, but sent as typed, so a relative
-				// "+10" keeps its sign. A blank or text value sends nothing.
+				// "-5" keeps its sign. A blank or text value sends nothing.
+				// RELATIVE IS ALWAYS SIGNED. Deckboy reads a bare SEEK number as a
+				// time from the start, so the default "10" in Relative mode used
+				// to jump the cue to 0:10. It goes as "+10".
 				const secs = String(options.seconds ?? '').trim()
 				if (number(secs, 'Seconds') === null) return
-				await withDeck(options, options.mode === 'abs' ? `SEEKPOS ${secs}` : `SEEK ${secs}`)
+				const relative = /^[+-]/.test(secs) ? secs : `+${secs}`
+				await withDeck(options, options.mode === 'abs' ? `SEEKPOS ${secs}` : `SEEK ${relative}`)
 			},
 		},
 

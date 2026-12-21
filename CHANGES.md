@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Tracker
+- New: **the tracker has a music mode.** SHOW | MUSIC beside the TILES and TRACKER tabs switches it. SHOW is the master tracker as before. MUSIC is a tracker in the style of PoopTracker and FastTracker 2, where each note plays a stretch of a video or a sound file: pitched by speed, with a hit point that lands on the beat, loops, an ADSR envelope, pan, reverb and the FT2 effects, plus three for the picture (punch, invert and grow). Songs and `.poop` files from PoopTracker open in it. See MANUAL §11a.
+- New: **a demo song**, *Steel Circuit*: **DEMO** in the music tracker (remote: `MUSIC DEMO`) opens it, ready to play and take apart.
+- New: **Tracker** in a playlist's source list plays the song on air, picture and sound, 9:16 in the middle of the output or filling it. RENDER writes the song to an MP4. Remote: `TRACKER MODE SHOW|MUSIC` and `MUSIC`. Where the outputs draw generated sources on the graphics card, the song is drawn there too: its clip frames go to the card once and each moment is drawn as textured tiles.
+
 ### Neon Drift
 - New: **Neon Drift**, under SOURCE > MADE BY DECKBOY. A flight in 3D through an endless neon space: dark cubes, slabs and pillars with glowing edges and screens, neon frames and triangles, lanterns of lit window panes in brass, spiral discs, marbled balls, rings, crystals, brass cages with a lit core, striped pills, stars, drums, arrows and lamps, each turning on its own axis, with striped ribbons winding round the path. Nothing ever touches the camera, a ribbon or another thing.
 - **view** is flat (a lens, 60 to 130 degrees across with **lens**) or **360**: the whole sphere round the camera on one frame (equirectangular), for domes, VR headsets and 360 players. **look** turns the camera round the path (0 ahead, 180 behind). Also **speed**, **density**, **size**, **spin**, **ribbons**, **wind** (how much the path winds), **bank**, **glow**, **colour**, **brightness** and **detail**. Each number has a ~ control.

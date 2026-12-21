@@ -6501,3 +6501,30 @@ Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	
 bank	기울기
 ribbons	리본
 select a Neon Drift cue first	먼저 Neon Drift 큐를 선택하세요
+EDIT is on: the keys write notes	편집이 켜짐: 키로 음표를 입력합니다
+INSTRUMENTS	악기
+MUSIC CELL: no such row or channel	MUSIC CELL: 그런 행이나 채널이 없습니다
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: 악기를 더 넣을 자리가 없습니다
+MUSIC INST ADD: no such file	MUSIC INST ADD: 그런 파일이 없습니다
+MUSIC INST: no such instrument	MUSIC INST: 그런 악기가 없습니다
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: 16진수 패턴 번호, 예: 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 행
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: 패턴은 최대 256개
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: 최대 64자
+Song title	곡 제목
+Z S X D C... play notes - Space: EDIT	Z S X D C... 로 음 연주 - Space: 편집
+a deck plays this as the Tracker source	덱이 이것을 트래커 소스로 재생합니다
+a parameter needs an effect: type its letter first	파라미터에는 효과가 필요합니다: 먼저 효과 글자를 입력하세요
+a song has at most 255 instruments	한 곡의 악기는 최대 255개
+at most 64 characters	최대 64자
+could not write the sound	소리를 쓸 수 없습니다
+drop a video or a sound here	여기에 영상이나 소리를 놓으세요
+no clear pitch in this sound: the tune stays as it is	이 소리에는 뚜렷한 음높이가 없습니다: 튜닝은 그대로입니다
+nothing could be read from it	아무것도 읽을 수 없습니다
+pingpong: start to end to start	핑퐁: 처음에서 끝으로, 다시 처음으로
+that would leave C-0 to B-7	그러면 C-0 ~ B-7 범위를 벗어납니다
+the instrument's file is still being read	악기 파일을 아직 읽는 중입니다
+the tracker source fills its output's shape	트래커 소스가 출력 모양을 채웁니다
+the tracker source is 9:16, as PoopTracker's video	트래커 소스는 PoopTracker 영상처럼 9:16입니다
+there is no {1}xx effect here	여기에는 {1}xx 효과가 없습니다
+the demo song is not in this download	이 다운로드에는 데모 곡이 없습니다

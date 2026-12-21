@@ -12,6 +12,12 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# A newer push to the same pull request replaces the run still going for the
+# older one. Pushes to main and tags are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   version-check:
     name: Version Guard
@@ -583,6 +589,36 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_ndi_event.py --exe ./build/Deckboy
 
+      # THE TRACKER'S MUSIC MODE: clips and a sound as instruments, the song
+      # played on the desk, carried on air by a playlist's Tracker source
+      # (picture and sound on the programme), rendered to a file, and show
+      # mode as it was. Its pictures and clips are uploaded for a person.
+      - name: The tracker's music mode
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_music.py --exe ./build/Deckboy --out build/tracker-music
+
+      - name: Upload the music mode's pictures and clips
+        if: always() && matrix.features == 'all'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: tracker-music-mode-evidence
+          path: build/tracker-music/
+          if-no-files-found: warn
+
+      # The same files in the log, on this feature's own branch only: a review
+      # machine that cannot reach artifact storage can still read a job's log.
+      - name: The music mode's pictures and clips, in the log
+        if: always() && matrix.features == 'all' && startsWith(github.head_ref, 'claude/tracker-music')
+        continue-on-error: true
+        run: |
+          for f in build/tracker-music/*; do
+            [ -f "$f" ] || continue
+            echo "=== EVIDENCE BEGIN $(basename "$f")"
+            base64 -w 120 "$f"
+            echo "=== EVIDENCE END"
+          done
+
       # SPIN: GEOLFO ROTATION SPIN and FX LFO <n> <slot> SPIN on an angle,
       # and the refusals (not an angle, a way that is not RIGHT or LEFT).
       - name: Spin on an angle
@@ -616,6 +652,13 @@ jobs:
       - name: The tally "When taken off air" row changes the setting
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_tally_switch_off.py --exe ./build/Deckboy
+
+      # The vMix surface as a panel sees it: the XML parses, tally is a digit
+      # per input, an unknown Function is refused, SUBSCRIBE pushes, and a
+      # panel that stops reading does not stall the others.
+      - name: The vMix API
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_vmix_api.py --exe ./build/Deckboy
 
       # The spoken countdown: the SPOKEN chip, each number said once as the
       # time left passes it, a seek and a pause, TRY, the setup kept with the
@@ -2027,10 +2070,20 @@ jobs:
           python tools/check_mini_phone.py --exe build/Release/deckboy-mini.exe
           if ($LASTEXITCODE -ne 0) { throw "Mini phone control failed" }
 
-      - name: Programme capture cadence and Main 10 picture
+      # EVERY CHECK RUNS, AND EACH FAILURE IS NAMED. This step used to stop at
+      # the first check that failed, so the run's page showed one step name for
+      # some 95 checks and whatever came after the failure never ran. Now a
+      # failure is written as an error annotation under its own name, the rest
+      # still run, and the step fails at the end with the list.
+      - name: Windows app checks (every check runs; failures listed at the end)
         if: matrix.features == 'all'
         shell: pwsh
         run: |
+          $failedChecks = [System.Collections.Generic.List[string]]::new()
+          function Fail-Check([string]$what) {
+            $failedChecks.Add($what)
+            Write-Host "::error title=Windows app check::$what"
+          }
           # Keep Python's temporary evidence where the artifact step looks.
           $env:TEMP = $env:RUNNER_TEMP
           $env:TMP = $env:RUNNER_TEMP
@@ -2045,17 +2098,17 @@ jobs:
           $env:DECKBOY_FFPROBE = Join-Path $real.DirectoryName 'ffprobe.exe'
           python tools/check_programme_colour.py --exe build\Release\Deckboy.exe `
             --ffmpeg $real.FullName --renderer direct3d11 --web-player
-          if ($LASTEXITCODE -ne 0) { throw "primary programme colour or web audio failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "primary programme colour or web audio failed" }
           python tools/record_rate_check.py --exe build\Release\Deckboy.exe `
             --fixture main10 --renderer software --readback sync `
             --standard 640x360@25 --seconds 8
-          if ($LASTEXITCODE -ne 0) { throw "programme capture failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "programme capture failed" }
           python tools/check_record_encoder_fallback.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "a refused graphics-card encoder lost the take" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "a refused graphics-card encoder lost the take" }
           $env:DECKBOY_OUTPUT_RENDERER = 'software'
           $env:DECKBOY_EGRESS_READBACK = 'sync'
           python tools/check_transitions.py --exe build\Release\Deckboy.exe --playout
-          if ($LASTEXITCODE -ne 0) { throw "transition placement failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "transition placement failed" }
           # Loops: picture and sound read back from a recording at every seam,
           # and repeats stopping after the count (tools/check_loop_seam.py).
           # The PICTURE is judged; the sound is reported, as for the A/V timing
@@ -2065,168 +2118,168 @@ jobs:
           # steady clock the check judges the sound too.
           $env:SDL_AUDIODRIVER = 'dummy'
           python tools/check_loop_seam.py --exe build\Release\Deckboy.exe --rate 30 --report-sound
-          if ($LASTEXITCODE -ne 0) { throw "a looping clip is not seamless" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "a looping clip is not seamless" }
           python tools/check_loop_seam.py --exe build\Release\Deckboy.exe --rate 30 --loop-count 3
-          if ($LASTEXITCODE -ne 0) { throw "repeats did not stop after three passes" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "repeats did not stop after three passes" }
           Remove-Item Env:SDL_AUDIODRIVER
           python tools/check_tracker_follow.py --exe build\Release\Deckboy.exe --late 1.5 `
             --keep "$env:RUNNER_TEMP/tracker-follow-windows"
-          if ($LASTEXITCODE -ne 0) { throw "tracker follow failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "tracker follow failed" }
           python tools/check_live_text_probe.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "idle text diagnostic failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "idle text diagnostic failed" }
           python tools/check_gpu_warmup.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "background graphics preparation failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "background graphics preparation failed" }
           python tools/check_undo_live.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "undo and the live show failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "undo and the live show failed" }
           python tools/check_selection_follow.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "selection follow failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "selection follow failed" }
           python tools/check_output_edges.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "output edges failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "output edges failed" }
           python tools/check_alpha_clip.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "a clip with alpha lost it" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "a clip with alpha lost it" }
           python tools/check_sequences.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "sequences failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "sequences failed" }
           python tools/check_input_monitor.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "the MIDI and OSC monitor failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the MIDI and OSC monitor failed" }
           python tools/check_sound_scopes.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "the sound scopes failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the sound scopes failed" }
           python tools/check_output_limiter.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "the output limiter failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the output limiter failed" }
           python tools/check_web_rewind.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "the Web Monitor rewind failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the Web Monitor rewind failed" }
           python tools/check_fade_knobs.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "fades on effect knobs failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "fades on effect knobs failed" }
           python tools/check_colour_fill.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "the Colour cue failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the Colour cue failed" }
           # Windows above all: the XML parse used to be compiled out here.
           python tools/check_ndi_event.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "NDI metadata triggers failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "NDI metadata triggers failed" }
           python tools/check_lfo_spin.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "spin on an angle failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "spin on an angle failed" }
           python tools/check_wiggle.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "a picture's wiggle failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "a picture's wiggle failed" }
           python tools/check_layer_style.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "layer styles failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "layer styles failed" }
           python tools/check_pro_player.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "Pro Player failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "Pro Player failed" }
           python tools/check_pro_player_preview.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "Pro Player preview failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "Pro Player preview failed" }
           python tools/check_still_frame.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "a still of a video's frame failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "a still of a video's frame failed" }
           python tools/check_spoken_countdown.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "the spoken countdown failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the spoken countdown failed" }
           python tools/check_sound_gaps.py --exe build\Release\Deckboy.exe --report-idle-gaps
-          if ($LASTEXITCODE -ne 0) { throw "gaps in the sound failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "gaps in the sound failed" }
           python tools/check_output_transitions.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "output transitions failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "output transitions failed" }
           python tools/check_av_sync.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "the A/V sync card or analyser failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the A/V sync card or analyser failed" }
           python tools/check_av_step.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "lip sync after a pause failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "lip sync after a pause failed" }
           python tools/check_ndi_only.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "the output with no screen failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the output with no screen failed" }
           python tools/check_runtime_prompts.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "a runtime prompt was not seen on top" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "a runtime prompt was not seen on top" }
           python tools/check_modal_order.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "the Dashboard over Settings did not take its click" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the Dashboard over Settings did not take its click" }
           python tools/check_stuck_media_tool.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "an ffmpeg that never answered held the desk" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "an ffmpeg that never answered held the desk" }
           python tools/check_converter_discovery.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "LibreOffice was not found where it is" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "LibreOffice was not found where it is" }
           python tools/check_live_edits.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "a setting changed on a playing cue did not act" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "a setting changed on a playing cue did not act" }
           python tools/check_cue_audio_live.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "the cue audio switch on air failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the cue audio switch on air failed" }
           python tools/check_audio_monitor.py build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "the audio monitor failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the audio monitor failed" }
           python tools/check_desk_settings.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "desk settings failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "desk settings failed" }
           python tools/check_desk_name.py --exe build/Release/Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "this desk's name failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "this desk's name failed" }
           python tools/check_transition_hold.py --exe build/Release/Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "hold, run and cut a transition failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "hold, run and cut a transition failed" }
           python tools/check_separators.py --exe build/Release/Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "separators and waits failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "separators and waits failed" }
           python tools/check_crew_pages.py --exe build/Release/Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "crew pages failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "crew pages failed" }
           python tools/check_cue_output.py --exe build/Release/Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "one output per cue failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "one output per cue failed" }
           python tools/check_source_wait.py --exe build/Release/Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "a source taken on air waits without a card failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "a source taken on air waits without a card failed" }
           python tools/check_test_card_toggle.py --exe build/Release/Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "test card toggle failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "test card toggle failed" }
           python tools/check_group_cues.py --exe build/Release/Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "group cues failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "group cues failed" }
           python tools/check_undo_add.py --exe build/Release/Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "undo of every add failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "undo of every add failed" }
           python tools/check_row_pictures.py --exe build/Release/Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "row pictures failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "row pictures failed" }
           python tools/check_controllers.py --exe build/Release/Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "game controllers failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "game controllers failed" }
           python tools/check_shortcuts.py --exe build/Release/Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "keyboard shortcuts failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "keyboard shortcuts failed" }
           python tools/check_subtitle_look.py --exe build/Release/Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "subtitle look failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "subtitle look failed" }
           python tools/check_info_panel.py --exe build/Release/Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "info panel failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "info panel failed" }
           python tools/check_rundown_wheel.py --exe build/Release/Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "rundown wheel failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "rundown wheel failed" }
           python tools/check_mini_pads.py --exe build/Release/deckboy-mini.exe
-          if ($LASTEXITCODE -ne 0) { throw "Mini game controllers failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "Mini game controllers failed" }
           python tools/check_mini_cold_open.py --exe build/Release/deckboy-mini.exe
-          if ($LASTEXITCODE -ne 0) { throw "Mini lost a short first clip to a slow decoder open" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "Mini lost a short first clip to a slow decoder open" }
           python tools/check_audio_patch.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "named outputs and the patch failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "named outputs and the patch failed" }
           python tools/check_tape_speed.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "speed like tape failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "speed like tape failed" }
           # Report-only continuity here: this runner's virtual sound device plays
           # about 15% slow, so recordings pad to keep sync with or without a removal.
           python tools/check_deck_remove.py --exe build\Release\Deckboy.exe --report-continuity
-          if ($LASTEXITCODE -ne 0) { throw "removing one playlist failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "removing one playlist failed" }
           python tools/check_update_install.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "install and restart failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "install and restart failed" }
           python tools/check_desk_basics.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "the desk's small promises failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the desk's small promises failed" }
           python tools/check_colour_picker.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "the effect colour picker failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the effect colour picker failed" }
           python tools/check_timer_fonts.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "the timer's font list failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the timer's font list failed" }
           python tools/check_backdrop.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "backdrops behind overlay cues failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "backdrops behind overlay cues failed" }
           python tools/check_midi_map.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "the MIDI map failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the MIDI map failed" }
           python tools/check_panel_map_size.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "the panel map's tile size failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the panel map's tile size failed" }
           python tools/check_masks.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "masks failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "masks failed" }
           python tools/check_masks.py --exe build\Release\Deckboy.exe --renderer software
-          if ($LASTEXITCODE -ne 0) { throw "masks on the software renderer failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "masks on the software renderer failed" }
           python tools/check_mask_editor.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "the mask editor failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the mask editor failed" }
           python tools/check_multiview_feeds.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "the multiview's layouts and feeds failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the multiview's layouts and feeds failed" }
           python tools/check_motion.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "motion failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "motion failed" }
           python tools/check_bugswat.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "bug swat failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "bug swat failed" }
           python tools/check_lessons.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "the lessons failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the lessons failed" }
           python tools/check_datamosh_cuts.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "a datamosh cut without a keyframe" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "a datamosh cut without a keyframe" }
           python tools/check_midi_file_synth.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "a MIDI file to Deckboy's synth failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "a MIDI file to Deckboy's synth failed" }
           python tools/check_audio_bands.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "audio band or listen-source checks failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "audio band or listen-source checks failed" }
           python tools/check_render_datamosh.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "Render to file did not draw DATAMOSH or Direction" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "Render to file did not draw DATAMOSH or Direction" }
           python tools/check_draw.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "the Draw source failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the Draw source failed" }
           python tools/check_slices.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "slices failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "slices failed" }
           python tools/check_screens.py --exe build\Release\Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { throw "the Screens window failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the Screens window failed" }
           python tools/check_screens.py --exe build\Release\Deckboy.exe --scale 1.5 --theme ganon
-          if ($LASTEXITCODE -ne 0) { throw "the scaled Screens window failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the scaled Screens window failed" }
           # The Time Tunneller on the card, Direct3D 11 (its kernels compile at
           # run time there): the card's picture against the CPU's. LAST in this
           # step: on the runner, the interrupted dissolve in check_output_edges
@@ -2236,15 +2289,18 @@ jobs:
           $env:DECKBOY_OUTPUT_RENDERER = 'direct3d11'
           python tools/check_gpu_sources.py --exe build\Release\Deckboy.exe --skip-app --only sutekh `
             --work "$env:RUNNER_TEMP/gpu-sources"
-          if ($LASTEXITCODE -ne 0) { throw "the Time Tunneller on Direct3D 11 failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the Time Tunneller on Direct3D 11 failed" }
           python tools/check_gpu_sources.py --exe build\Release\Deckboy.exe --skip-app --only neondrift `
             --work "$env:RUNNER_TEMP/gpu-sources"
-          if ($LASTEXITCODE -ne 0) { throw "Neon Drift on Direct3D 11 failed" }
+          if ($LASTEXITCODE -ne 0) { Fail-Check "Neon Drift on Direct3D 11 failed" }
           Remove-Item Env:DECKBOY_OUTPUT_RENDERER
           # A lead on the dissolve above, printed, not judged: any Deckboy or
           # ffmpeg still running once every check here has closed its own.
           Get-Process -Name Deckboy*, ffmpeg* -ErrorAction SilentlyContinue |
             Format-Table Id, Name, CPU, StartTime -AutoSize | Out-String | Write-Host
+          if ($failedChecks.Count -gt 0) {
+            throw ("{0} Windows app check(s) failed: {1}" -f $failedChecks.Count, ($failedChecks -join '; '))
+          }
       - uses: actions/setup-node@v4
         if: matrix.features == 'all'
         with:

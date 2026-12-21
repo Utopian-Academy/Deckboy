@@ -6419,3 +6419,30 @@ ribbons	linten
 select a Neon Drift cue first	kies eerst een Neon Drift-cue
 Look	Blik
 look	blik
+EDIT is on: the keys write notes	BEWERKEN staat aan: de toetsen schrijven noten
+INSTRUMENTS	INSTRUMENTEN
+MUSIC CELL: no such row or channel	MUSIC CELL: die rij of dat kanaal bestaat niet
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: geen ruimte voor nog een instrument
+MUSIC INST ADD: no such file	MUSIC INST ADD: dat bestand bestaat niet
+MUSIC INST: no such instrument	MUSIC INST: dat instrument bestaat niet
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: patroonnummers in hex, bijv. 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 rijen
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: hoogstens 256 patronen
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: hoogstens 64 tekens
+Song title	Titel van het nummer
+Z S X D C... play notes - Space: EDIT	Z S X D C... spelen noten - Space: BEWERKEN
+a deck plays this as the Tracker source	een deck speelt dit als Tracker-bron
+a parameter needs an effect: type its letter first	een parameter heeft een effect nodig: typ eerst de letter ervan
+a song has at most 255 instruments	een nummer heeft hoogstens 255 instrumenten
+at most 64 characters	hoogstens 64 tekens
+could not write the sound	kon het geluid niet wegschrijven
+drop a video or a sound here	sleep hier een video of een geluid heen
+no clear pitch in this sound: the tune stays as it is	geen duidelijke toonhoogte in dit geluid: de stemming blijft zoals ze is
+nothing could be read from it	er kon niets uit gelezen worden
+pingpong: start to end to start	pingpong: van begin naar eind naar begin
+that would leave C-0 to B-7	dan valt het buiten C-0 tot B-7
+the instrument's file is still being read	het bestand van het instrument wordt nog gelezen
+the tracker source fills its output's shape	de tracker-bron vult de vorm van zijn uitgang
+the tracker source is 9:16, as PoopTracker's video	de tracker-bron is 9:16, zoals de video van PoopTracker
+there is no {1}xx effect here	hier bestaat geen {1}xx-effect
+the demo song is not in this download	het demonummer zit niet in deze download

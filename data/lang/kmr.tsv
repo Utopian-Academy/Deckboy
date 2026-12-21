@@ -6490,3 +6490,30 @@ Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	
 bank	xwarbûn
 ribbons	şerît
 select a Neon Drift cue first	pêşî cueyeke Neon Drift hilbijêre
+EDIT is on: the keys write notes	BIGUHERÎNE vekirî ye: biskok notayan dinivîsin
+INSTRUMENTS	AMÛR
+MUSIC CELL: no such row or channel	MUSIC CELL: rêz an kanalek wiha tune
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: ji bo amûrek din cih tune
+MUSIC INST ADD: no such file	MUSIC INST ADD: pelek wiha tune
+MUSIC INST: no such instrument	MUSIC INST: amûrek wiha tune
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: hejmarên şablonan bi hex, mînak 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 rêz
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: herî zêde 256 şablon
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: herî zêde 64 tîp
+Song title	Navê stranê
+Z S X D C... play notes - Space: EDIT	Z S X D C... notayan lê dixin - Space: BIGUHERÎNE
+a deck plays this as the Tracker source	deckek vê wekî çavkaniya Tracker lê dixe
+a parameter needs an effect: type its letter first	parametre bandorekê dixwaze: pêşî tîpa wê binivîse
+a song has at most 255 instruments	di stranekê de herî zêde 255 amûr hene
+at most 64 characters	herî zêde 64 tîp
+could not write the sound	deng nehate nivîsandin
+drop a video or a sound here	vîdyoyek an dengek li vir berde
+no clear pitch in this sound: the tune stays as it is	di vî dengî de bilindahiyeke zelal tune: akord wekî xwe dimîne
+nothing could be read from it	tiştek jê nehate xwendin
+pingpong: start to end to start	ping-pong: ji destpêkê heta dawiyê û dîsa destpêkê
+that would leave C-0 to B-7	ev ê ji C-0 heta B-7 derkeve
+the instrument's file is still being read	pela amûrê hîn tê xwendin
+the tracker source fills its output's shape	çavkaniya tracker şiklê derketina xwe tije dike
+the tracker source is 9:16, as PoopTracker's video	çavkaniya tracker 9:16 e, wekî vîdyoya PoopTracker
+there is no {1}xx effect here	li vir bandora {1}xx tune
+the demo song is not in this download	strana nîşandanê di vê daxistinê de nîne

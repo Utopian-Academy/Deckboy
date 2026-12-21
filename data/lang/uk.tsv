@@ -6503,3 +6503,30 @@ ribbons	стрічки
 select a Neon Drift cue first	спершу виберіть cue Neon Drift
 Look	Погляд
 look	погляд
+EDIT is on: the keys write notes	РЕДАГУВАТИ увімкнено: клавіші пишуть ноти
+INSTRUMENTS	ІНСТРУМЕНТИ
+MUSIC CELL: no such row or channel	MUSIC CELL: немає такого рядка чи каналу
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: немає місця для ще одного інструмента
+MUSIC INST ADD: no such file	MUSIC INST ADD: немає такого файлу
+MUSIC INST: no such instrument	MUSIC INST: немає такого інструмента
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: номери патернів у hex, напр. 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 рядків
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: щонайбільше 256 патернів
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: щонайбільше 64 символи
+Song title	Назва пісні
+Z S X D C... play notes - Space: EDIT	Z S X D C... грають ноти - Space: РЕДАГУВАТИ
+a deck plays this as the Tracker source	дека грає це як джерело трекера
+a parameter needs an effect: type its letter first	параметру потрібен ефект: спершу введіть його літеру
+a song has at most 255 instruments	у пісні щонайбільше 255 інструментів
+at most 64 characters	щонайбільше 64 символи
+could not write the sound	не вдалося записати звук
+drop a video or a sound here	перетягніть сюди відео або звук
+no clear pitch in this sound: the tune stays as it is	у цьому звуці немає чіткої висоти: настроювання лишається як є
+nothing could be read from it	з нього нічого не вдалося прочитати
+pingpong: start to end to start	пінг-понг: від початку до кінця і назад до початку
+that would leave C-0 to B-7	тоді вийде за межі C-0 - B-7
+the instrument's file is still being read	файл інструмента ще читається
+the tracker source fills its output's shape	джерело трекера заповнює форму свого виходу
+the tracker source is 9:16, as PoopTracker's video	джерело трекера 9:16, як відео PoopTracker
+there is no {1}xx effect here	тут немає ефекту {1}xx
+the demo song is not in this download	демо-пісні немає в цьому завантаженні

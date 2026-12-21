@@ -20,3 +20,16 @@ Regenerate with:
 ```bash
 ./scripts/generate_demo_shows.sh
 ```
+
+## The music tracker's demo song
+
+- `tracker-demo.poop`: *Steel Circuit*, the song DEMO opens in the tracker's
+  MUSIC mode (a PoopTracker song file). Its kick, bass and lead clips and its
+  sounds are made for Deckboy; `street.mp4` and `workshop.mp4` are moments of
+  Tears of Steel (CC BY 3.0, Blender Foundation; see `CREDITS.txt` inside it).
+
+Rebuild with:
+
+```bash
+python tools/build_tracker_demo.py
+```

@@ -6430,3 +6430,30 @@ Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	
 bank	krængning
 ribbons	bånd
 select a Neon Drift cue first	vælg først en Neon Drift-cue
+EDIT is on: the keys write notes	REDIGER er slået til: tasterne skriver noder
+INSTRUMENTS	INSTRUMENTER
+MUSIC CELL: no such row or channel	MUSIC CELL: den række eller kanal findes ikke
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: ikke plads til flere instrumenter
+MUSIC INST ADD: no such file	MUSIC INST ADD: den fil findes ikke
+MUSIC INST: no such instrument	MUSIC INST: det instrument findes ikke
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: mønsternumre i hex, f.eks. 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 rækker
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: højst 256 mønstre
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: højst 64 tegn
+Song title	Sangens titel
+Z S X D C... play notes - Space: EDIT	Z S X D C... spiller noder - Space: REDIGER
+a deck plays this as the Tracker source	et deck spiller dette som Tracker-kilde
+a parameter needs an effect: type its letter first	en parameter kræver en effekt: skriv dens bogstav først
+a song has at most 255 instruments	en sang har højst 255 instrumenter
+at most 64 characters	højst 64 tegn
+could not write the sound	kunne ikke skrive lyden
+drop a video or a sound here	slip en video eller en lyd her
+no clear pitch in this sound: the tune stays as it is	ingen tydelig tonehøjde i denne lyd: stemningen forbliver som den er
+nothing could be read from it	intet kunne læses fra den
+pingpong: start to end to start	pingpong: fra start til slut til start
+that would leave C-0 to B-7	det ville gå uden for C-0 til B-7
+the instrument's file is still being read	instrumentets fil bliver stadig læst
+the tracker source fills its output's shape	tracker-kilden fylder sin udgangs form
+the tracker source is 9:16, as PoopTracker's video	tracker-kilden er 9:16 ligesom PoopTrackers video
+there is no {1}xx effect here	der er ingen {1}xx-effekt her
+the demo song is not in this download	demosangen er ikke i denne download

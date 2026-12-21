@@ -6491,3 +6491,30 @@ Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	
 bank	yatış
 ribbons	şeritler
 select a Neon Drift cue first	önce bir Neon Drift cue seçin
+EDIT is on: the keys write notes	DÜZENLE açık: tuşlar nota yazar
+INSTRUMENTS	ENSTRÜMANLAR
+MUSIC CELL: no such row or channel	MUSIC CELL: böyle bir satır ya da kanal yok
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: başka bir enstrüman için yer yok
+MUSIC INST ADD: no such file	MUSIC INST ADD: böyle bir dosya yok
+MUSIC INST: no such instrument	MUSIC INST: böyle bir enstrüman yok
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: hex desen numaraları, ör. 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 satır
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: en fazla 256 desen
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: en fazla 64 karakter
+Song title	Şarkı adı
+Z S X D C... play notes - Space: EDIT	Z S X D C... nota çalar - Space: DÜZENLE
+a deck plays this as the Tracker source	bir deck bunu Tracker kaynağı olarak çalar
+a parameter needs an effect: type its letter first	bir parametre efekt ister: önce harfini yazın
+a song has at most 255 instruments	bir şarkıda en fazla 255 enstrüman olur
+at most 64 characters	en fazla 64 karakter
+could not write the sound	ses yazılamadı
+drop a video or a sound here	buraya bir video ya da ses bırakın
+no clear pitch in this sound: the tune stays as it is	bu seste net bir perde yok: akort olduğu gibi kalır
+nothing could be read from it	ondan hiçbir şey okunamadı
+pingpong: start to end to start	pinpon: baştan sona ve yeniden başa
+that would leave C-0 to B-7	bu C-0 ile B-7 aralığının dışına çıkar
+the instrument's file is still being read	enstrümanın dosyası hâlâ okunuyor
+the tracker source fills its output's shape	tracker kaynağı çıkışının şeklini doldurur
+the tracker source is 9:16, as PoopTracker's video	tracker kaynağı PoopTracker videosu gibi 9:16
+there is no {1}xx effect here	burada {1}xx efekti yok
+the demo song is not in this download	demo şarkı bu indirmede yok

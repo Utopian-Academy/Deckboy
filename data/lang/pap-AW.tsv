@@ -6462,3 +6462,30 @@ ribbons	cintanan
 select a Neon Drift cue first	skohe un cue di Neon Drift promé
 Look	Bista
 look	bista
+EDIT is on: the keys write notes	EDITA ta prendi: e tecla ta skirbi nota
+INSTRUMENTS	INSTRUMENTO
+MUSIC CELL: no such row or channel	MUSIC CELL: no tin e rij of canal ei
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: no tin lugar pa otro instrumento
+MUSIC INST ADD: no such file	MUSIC INST ADD: no tin e archivo ei
+MUSIC INST: no such instrument	MUSIC INST: no tin e instrumento ei
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: numbernan di patron na hex, p.e. 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 rij
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: maximo 256 patron
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: maximo 64 caracter
+Song title	Titulo di e cancion
+Z S X D C... play notes - Space: EDIT	Z S X D C... ta toca nota - Space: EDITA
+a deck plays this as the Tracker source	un deck ta toca esaki como fuente Tracker
+a parameter needs an effect: type its letter first	un parameter mester di un efecto: tecla su letter prome
+a song has at most 255 instruments	un cancion tin maximo 255 instrumento
+at most 64 characters	maximo 64 caracter
+could not write the sound	no por a skirbi e zonido
+drop a video or a sound here	laga un video of un zonido cai aki
+no clear pitch in this sound: the tune stays as it is	no tin un altura cla den e zonido aki: e afinacion ta keda manera e ta
+nothing could be read from it	no por a lesa nada for di dje
+pingpong: start to end to start	ping-pong: for di cuminsamento te final y bek
+that would leave C-0 to B-7	esey lo sali for di C-0 te B-7
+the instrument's file is still being read	ainda e archivo di e instrumento ta wordo lesa
+the tracker source fills its output's shape	e fuente tracker ta yena e forma di su salida
+the tracker source is 9:16, as PoopTracker's video	e fuente tracker ta 9:16, manera e video di PoopTracker
+there is no {1}xx effect here	no tin efecto {1}xx aki
+the demo song is not in this download	e cancion di demostracion no ta den e download aki

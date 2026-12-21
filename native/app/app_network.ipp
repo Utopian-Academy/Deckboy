@@ -203,7 +203,8 @@
            << "\r\n";
     std::string response = header.str();
     response += body;
-    send(client, response.c_str(), static_cast<int>(response.size()), kSocketSendFlags);
+    // All of it: one send can take only part of a long XML document.
+    webMonitorSendAll(client, response.data(), response.size());
   }
 
   void handleOscQueryHttpClient(SocketHandle client) {
@@ -662,12 +663,41 @@
       vmixClients_.clear();
       vmixSubscribers_.clear();
     }
+    vmixSendFailed_.clear();  // the thread is gone, so nothing else touches it
     vmixReady_ = false;
+  }
+
+  // A panel that stops reading (a laptop asleep with vMix's port open) used
+  // to block this thread's next send for good, and with it every other
+  // panel's tally. Now a send gives up after two seconds, and the client
+  // that would not take it is dropped on this pass.
+  static void vmixPrepareClient(SocketHandle client) {
+#ifdef _WIN32
+    DWORD sendTimeoutMs = 2000;
+    setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, reinterpret_cast<const char*>(&sendTimeoutMs), sizeof(sendTimeoutMs));
+#else
+    timeval sendTimeout {2, 0};
+    setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, &sendTimeout, sizeof(sendTimeout));
+#ifdef SO_NOSIGPIPE
+    int noSigPipe = 1;
+    setsockopt(client, SOL_SOCKET, SO_NOSIGPIPE, &noSigPipe, sizeof(noSigPipe));
+#endif
+#endif
+  }
+
+  // Sends all of it (a short write used to lose the rest of an XML body,
+  // which wedges a panel that reads exactly the length it was promised), or
+  // marks the client to be dropped. vMix thread only.
+  bool vmixSendAll(SocketHandle client, const char* data, std::size_t size) {
+    if (vmixSendFailed_.count(client)) return false;  // one wait per client, not one per line
+    if (webMonitorSendAll(client, data, size)) return true;
+    vmixSendFailed_.insert(client);
+    return false;
   }
 
   void vmixSendLine(SocketHandle client, const std::string& line) {
     const std::string wire = line + "\r\n";
-    send(client, wire.data(), static_cast<int>(wire.size()), kSocketSendFlags);
+    vmixSendAll(client, wire.data(), wire.size());
   }
 
   // One TCP command. Replies follow vMix's shape: "<COMMAND> OK ..." or
@@ -731,7 +761,7 @@
       // number and then read that many; a mismatch wedges the client until it
       // times out, which is why the body is sent raw rather than line-wise.
       vmixSendLine(client, "XML " + std::to_string(xml.size()));
-      send(client, xml.data(), static_cast<int>(xml.size()), kSocketSendFlags);
+      vmixSendAll(client, xml.data(), xml.size());
       return;
     }
     if (verb == "FUNCTION") {
@@ -895,7 +925,7 @@
       // is waiting to be told; polling it back would defeat the point of
       // SUBSCRIBE existing.
       vmixPushTallyIfChanged();
-      if (ready == 0) continue;
+      if (ready == 0 && vmixSendFailed_.empty()) continue;
 
       if (vmixHttpListen_ != kInvalidSocket && readyFd(vmixHttpListen_, &readFds)) {
         sockaddr_in address {};
@@ -908,6 +938,7 @@
         }
         if (client != kInvalidSocket) {
           setCloseOnExec(client);
+          vmixPrepareClient(client);
           // HTTP here is one request per connection, answered inline, exactly
           // like the OSC query server. The TCP surface is the one that holds
           // connections open.
@@ -927,6 +958,7 @@
         }
         if (client != kInvalidSocket) {
           setCloseOnExec(client);
+          vmixPrepareClient(client);
           std::lock_guard<std::mutex> lock(vmixClientsMutex_);
           constexpr std::size_t kMaxVmixClients = 16;
           if (vmixClients_.size() >= kMaxVmixClients) {
@@ -969,11 +1001,17 @@
           const std::string line = pending.substr(at, nl - at);
           at = nl + 1;
           vmixHandleTcpCommand(client, line, disconnect);
+          if (vmixSendFailed_.count(client)) disconnect = true;
           if (disconnect) break;
         }
         pending.erase(0, at);
         if (disconnect) dead.push_back(client);
       }
+      // Clients a send gave up on, here or in the tally push above.
+      for (SocketHandle client : vmixSendFailed_) {
+        if (std::find(dead.begin(), dead.end(), client) == dead.end()) dead.push_back(client);
+      }
+      vmixSendFailed_.clear();
       if (!dead.empty()) {
         std::lock_guard<std::mutex> lock(vmixClientsMutex_);
         for (SocketHandle client : dead) {
@@ -3619,7 +3657,7 @@ html,body{width:100%;height:100%;overflow:hidden}
     // without something saying so.
     if (upper == "HELP ALL" || upper == "HELP FULL" || upper == "?? ") {
       sendSnapshot(
-        "DECKBOY_0.01 every verb (436)\n"
+        "DECKBOY_0.01 every verb (437)\n"
         "ADDTIMER ALLGO ALLPAUSE ALLPLAY ALLSTOP ALLTAKE ANIM ANIMATION ARM AUDITION\n"
         "ARTNET ARTNETEVENT ARTNETPORT ART_NET_PORT ASCII ATEM ATEMEVENT\n"
         "ATEMTRIGGER AUDIO AUDIOCUE AUDIOENABLED AUDIOFX AUDIOGAIN AUDIOMONO\n"
@@ -3663,7 +3701,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "TIMECODEEXT FOLLOW UNFOLLOW SYNC TIME\n"
         "TIMECODELTC TIMECODEMARK TIMEOVERLAY TIMER TIMERCUE TOGGLE\n"
         "TRANSITION TRANSITIONSTYLE TRANSITIONTONEXT TRIM TRIMIN TRIMOUT\n"
-        "TUTORIAL TRACKER SEQUENCE GEOLFO UNDO REDO TRIGGER MIDINOTE MIDIMAP MIDIIN OSCTRIGGER MEMOCUE MEMO DEVAMP CAPTIONS MEDIAMTX AUDIOTRACK MIC FIXTURE VIDEODIP\n"
+        "TUTORIAL TRACKER SEQUENCE MUSIC GEOLFO UNDO REDO TRIGGER MIDINOTE MIDIMAP MIDIIN OSCTRIGGER MEMOCUE MEMO DEVAMP CAPTIONS MEDIAMTX AUDIOTRACK MIC FIXTURE VIDEODIP\n"
         "UPDATE VIDEO VIEW VJ VMIX VOICE VOLUME WARP WATCH WEBMONITOR WHEEL WIDTH WIGGLE WINDOWSOURCE XFADE\n"
         "cue indices are 1-based; every command answers OK or ERR.\n"
       );
@@ -3678,7 +3716,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "crew: CREW [STATUS] | ON | OFF - crew pages at /crew, on this computer\n"
         "queries (answered immediately): STATUS | STATUS JSON | STATUS CUES | STATUS <deck> | FINDSTATUS | HELP\n"
         "player: PROPLAYER PREVIEW|PROGRAM STATUS|PLAY|PAUSE|START|END|STEP|SPEED <rate> [TAPE|KEEP]|SEEK <s>; PREVIEW IN|OUT; PROGRAM SCRUB ON|OFF\n"
-        "transport: GOENDIN <10|20|30> ENDALL TAKE GO PLAY PAUSE STOP TOGGLE RERACK CLEAR SKIP SKIPBACK GOEND NEXT PREV SEEK <s> LOOP <on|off>\n"
+        "transport: GOENDIN <10|20|30> ENDALL TAKE GO PLAY PAUSE STOP TOGGLE RERACK CLEAR SKIP SKIPBACK GOEND NEXT PREV SEEK <s|+s|-s> SEEKPOS <s> LOOP <on|off>\n"
         "standby:   STANDBY [<cue>|NEXT|PREV|CLEAR] - the cue GO will fire, kept apart from the selection\n"
         "spine:     PREWAIT <s> POSTWAIT <s> CONTINUE OFF|AUTO|FOLLOW - AUTO counts from the cue STARTING, FOLLOW from it ENDING\n"
         "           PENDING - what each deck is about to take, and in how long\n"
@@ -3728,6 +3766,11 @@ html,body{width:100%;height:100%;overflow:hidden}
         "           cues position look effects levels routing master (a preset always captures all of it)\n"
         "tracker:   TRACKER [GO|BACK|PLAY|STOP|STEP <n>|LOOP [on|off]|CLICKER [on|off]] - the master cues as a sequence\n"
         "           TRACKER ADD | TRACKER SET <step> <deck> <cue|none> - make a step, choose what it fires on a playlist\n"
+        "           TRACKER MODE SHOW|MUSIC - the show tracker, or the music tracker whose notes play clips\n"
+        "music:     MUSIC [PLAY [SONG|PATTERN]|STOP|BPM <n>|SPEED <n>|CHANNELS <n>|TITLE <text>|SHAPE 916|FILL|LOADED|SONG|NEW]\n"
+        "           MUSIC INST ADD <file> | INST <n> [SET key=value;...|DEL] - a clip or sound as an instrument (TURD1 keys)\n"
+        "           MUSIC CELL <pat> <row> <ch> <note> <inst> <vol> <fx> | PATTERN ADD [rows] | PATTERN <n> ROWS <r> | ORDER <hex>...\n"
+        "           MUSIC MUTE|SOLO <ch> | IMPORT <file.poop> | DEMO (the demo song) | RENDER <out.mp4> [seconds] [WxH] - the song as a video\n"
         "presenter: NOTESTEP [NEXT|PREV|FIRST|LAST|SCROLL <rows>|<n>|STATUS]   (a cue's note builds, split on a line of ---)\n"
         "           PRESENTER LAYOUT wide|filmstrip|notes|custom | LIVE|PREV|NEXT|NOTES|CLOCK|TIMERS|BUILDS [on|off]\n"
         "           PRESENTER PANEL <live|prev|next|notes> <x> <y> <w> <h>   (percent; CAPTURE makes the current layout editable)\n"
