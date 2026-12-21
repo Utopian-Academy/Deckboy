@@ -54,6 +54,9 @@
       //
       // The slot index rides in QuickButton::param, so one action serves any
       // number of tiles rather than needing an action apiece.
+      case QuickAction::TrackerMusic:
+        handleMusicButton(param);
+        return;
       case QuickAction::TrackerToggle:
         project_.dashboardMode = project_.dashboardMode == 1 ? 0 : 1;
         markProjectDirty();

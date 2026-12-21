@@ -319,7 +319,6 @@ class MediaEngine {
     int channels = 0;
   };
   void setExternalAudioSink(ExternalAudioSink sink);
-  bool usingExternalAudioSink() const;
   // Give the output device back before the owner destroys it. Stops decode
   // (which joins the audio thread) and forgets the stream, so nothing in the
   // engine — including the destructor's own stopAll() — can touch a stream
@@ -716,12 +715,8 @@ class MediaEngine {
   void applyAudioEffectsToGeneratedAudio(std::vector<std::int16_t>& out,
                                          std::size_t frames, int channels);
   void synthNoteOff(double hz);
-  // The keys' effect right now, for the synth's renderer and for STATUS.
-  double videoSynthKeyScale() const { return vsKeyScale_.load(std::memory_order_relaxed); }
-  double videoSynthKeyBloom() const { return vsKeyBloom_.load(std::memory_order_relaxed); }
   void synthAllNotesOff();
   double chipNoteNow() const { return chipGateOpen_ ? chipNoteHz_ : 0.0; }   // 0 when no key is down
-  bool synthGated() const { return chipGated_; }
 
   // Sprite sheet slicing. Public because --sheet-probe drives it
   // directly: a sheet that yields no tiles needs diagnosing without
@@ -754,27 +749,16 @@ class MediaEngine {
   // linked here for playout.
   bool startDeckLinkCapture(const Cue& cue);
   void stopDeckLinkCapture();
-  bool isDeckLinkCapturing() const { return deckLinkCapturing_; }
 
   // NDI input, received natively for the same reason DeckLink is captured
   // natively: no ffmpeg build has carried the libndi_newtek device since 2021.
   bool startNdiCapture(const Cue& cue);
   void stopNdiCapture();
-  bool isNdiCapturing() const { return ndiCapturing_; }
 
   // Spout input, received natively for the same reason NDI is: no ffmpeg can
   // do it, and the platform capture backend has only ever been a scaffold.
   bool startSpoutCapture(const Cue& cue);
   void stopSpoutCapture();
-  bool isSpoutCapturing() const { return spoutCapturing_; }
-  std::string spoutCaptureError() const;
-  // Why there is no picture, in words an operator can act on. Empty when the
-  // source is arriving.
-  std::string ndiCaptureError() const;
-  // What the card reports it is receiving. Zero until the first frame lands,
-  // which is the difference between "connected" and "has a picture".
-  int deckLinkSignalWidth() const;
-  int deckLinkSignalHeight() const;
 
   // -- Source capture interface (called from platform/capture_backend.*) --------
   bool startSourceCapture(const Cue& cue);
@@ -849,8 +833,6 @@ class MediaEngine {
   // Let a looping cue out: it finishes the pass it is on and then ends as if
   // it had not looped. Cleared by the next cue load.
   void devamp() { devampRequested_ = true; }
-  bool devampPending() const { return devampRequested_; }
-  bool shouldClearVisualOnReachedEnd() const { return clearVisualOnReachedEnd_; }
   bool isBrowserCapturing() const { return isBrowserCapturing_; }
   bool isSourceCapturing() const { return isSourceCapturing_; }
   const DecodedFrame* currentFrame() const; // pointer to the currently displayed frame
@@ -1217,7 +1199,6 @@ class MediaEngine {
   // these, and on a slide deck that run is the black flash between pages.
   // Reported by STATUS so it can be measured over the wire instead of filmed.
   std::uint64_t blankFrameCount() const { return blankFrames_; }
-  void resetBlankFrameCount() { blankFrames_ = 0; }
 
   // -- Single-frame decode (for thumbnail generation) --------------------------
   std::optional<DecodedFrame> decodeSingleFrame(ChildProcess& process, const std::string& path,
@@ -1359,6 +1340,7 @@ class MediaEngine {
   void queuePocketSyncAudio();                             // synthesize the pocket-test A/V sync pop
   void queueAvSyncAudio();                                 // the av-sync card's burst and channel idents
   void queueSurfMusic(const Cue& cue);                     // a Surf cue's song (MUSIC ON), the take chosen by its sky
+  void queueTrackerMusic();                                // the tracker's song (core/music_live.hpp) on this deck
   size_t queuedFrames();                                   // number of frames waiting in frameQueue_
   void stopDecoderThreads();                               // kill ffmpeg processes and join threads
   bool buildSourceCaptureArgs(const Cue& cue, int w, int h, std::vector<std::string>& args) const; // build ffmpeg args for source capture
@@ -1507,7 +1489,6 @@ class MediaEngine {
   // -- Pattern rendering helpers (static, pure) --------------------------------
   static void writePixel(DecodedFrame& frame, int x, int y, SDL_Color color);
   static void fillPixelRect(DecodedFrame& frame, int x, int y, int w, int h, SDL_Color color);
-  static void drawHeart(DecodedFrame& frame, int centerX, int centerY, int radius, SDL_Color color);
   static void buildSmpte75Bars(DecodedFrame& frame);       // SMPTE 75% color bars
   static void buildCrosshatch(DecodedFrame& frame, int phaseX = 0, int phaseY = 0);   // crosshatch grid
   static void buildCheckerboard(DecodedFrame& frame, int phaseX = 0, int phaseY = 0); // checkerboard

@@ -26,6 +26,7 @@
 
 #include "core/constants.hpp"
 #include "core/i18n.hpp"
+#include "core/follow_sync.hpp"
 #include "core/utils.hpp"
 #include <iomanip>
 #include "core/types.hpp"
@@ -35,6 +36,7 @@
 #include "core/paths.hpp"
 #include "core/subtitle_parser.hpp"
 #include "core/watch_folder.hpp"
+#include "core/atomic_file.hpp"
 #include "engine/media_engine.hpp"
 #include "engine/stage_timings.hpp"
 #if defined(__linux__) && DECKBOY_INPROC_DECODE
@@ -439,34 +441,23 @@ std::vector<PlaylistEntry> readPlaylist(const fs::path& file, const Report& repo
 
 bool writePlaylist(const fs::path& file, const std::vector<Cue>& cues) {
   const fs::path dir = fs::absolute(file).parent_path();
-  const fs::path temp = file.string() + ".tmp";
-  {
-    std::ofstream out(temp, std::ios::binary | std::ios::trunc);
-    if (!out) return false;
-    out << "#EXTM3U\n";
-    for (const Cue& c : cues) {
-      out << "#EXTINF:" << (c.duration > 0.0 ? c.duration : -1.0) << "," << c.name << "\n";
-      if (c.loop || c.kind == CueKind::Image) {
-        out << "#DECKBOY:loop=" << (c.loop ? 1 : 0);
-        if (c.kind == CueKind::Image) out << ";still=" << c.stillDurationSeconds;
-        out << "\n";
-      }
-      if (c.path.rfind("pattern://", 0) == 0) { out << c.path << "\n"; continue; }
-      fs::path p = fs::path(c.path);
-      const fs::path rel = p.lexically_relative(dir);
-      const bool inside = !rel.empty() && rel.native().find(fs::path("..").native()) != 0;
-      out << utf8Of(inside ? rel : p) << "\n";
+  std::ostringstream out;
+  out << "#EXTM3U\n";
+  for (const Cue& c : cues) {
+    out << "#EXTINF:" << (c.duration > 0.0 ? c.duration : -1.0) << "," << c.name << "\n";
+    if (c.loop || c.kind == CueKind::Image) {
+      out << "#DECKBOY:loop=" << (c.loop ? 1 : 0);
+      if (c.kind == CueKind::Image) out << ";still=" << c.stillDurationSeconds;
+      out << "\n";
     }
-    out.close();
-    if (!out) return false;
+    if (c.path.rfind("pattern://", 0) == 0) { out << c.path << "\n"; continue; }
+    fs::path p = fs::path(c.path);
+    const fs::path rel = p.lexically_relative(dir);
+    const bool inside = !rel.empty() && rel.native().find(fs::path("..").native()) != 0;
+    out << utf8Of(inside ? rel : p) << "\n";
   }
-  std::error_code ec;
-  fs::rename(temp, file, ec);
-  if (ec) {
-    fs::remove(file, ec);
-    fs::rename(temp, file, ec);
-  }
-  return !ec;
+  // The old playlist stays whole if this cannot replace it (core/atomic_file.hpp).
+  return deckboy::core::replaceFileAtomically(file, out.str());
 }
 
 // Inputs with any playlists opened up into their entries, and the playlist
@@ -2894,6 +2885,7 @@ class Mini {
     if (verb == "SEEK" || verb == "SEEKPOS") {
       double s = 0.0;
       try { s = std::stod(arg); } catch (...) { return err("expected seconds"); }
+      if (!std::isfinite(s)) return err("expected seconds");   // stod reads "nan" and "inf"
       if (active_ < 0) return err("nothing is playing");
       engine_->seek(std::max(0.0, verb == "SEEK" ? engine_->position() + s : s));
       return ok();
@@ -3677,50 +3669,11 @@ class Mini {
 
   enum class Follow { Off, Connecting, Joining, Following, Lost };
 
-  struct SyncLine {
-    std::string cue = "-", file, name, state = "stopped", transStyle = "crossfade";
-    int num = 0;
-    double pos = 0.0, speed = 1.0, transSeconds = 0.5;
-    Uint64 at = 0;
-  };
-
-  struct ClockSample { Sint64 offset; Uint64 rtt; };
+  using SyncLine = deckboy::core::follow::SyncLine;
+  using ClockSample = deckboy::core::follow::ClockSample;
 
   static bool parseSyncLine(const std::string& line, SyncLine& out) {
-    if (line.rfind("SYNC ", 0) != 0) return false;
-    // key=value pairs; a value in quotes may hold spaces (file=, name=).
-    const std::string body = line.substr(5);
-    std::size_t at = 0;
-    while (at < body.size()) {
-      while (at < body.size() && body[at] == ' ') ++at;
-      const std::size_t eq = body.find('=', at);
-      if (eq == std::string::npos) break;
-      const std::string k = body.substr(at, eq - at);
-      std::string v;
-      if (eq + 1 < body.size() && body[eq + 1] == '"') {
-        const std::size_t close = body.find('"', eq + 2);
-        v = body.substr(eq + 2, (close == std::string::npos ? body.size() : close) - eq - 2);
-        at = close == std::string::npos ? body.size() : close + 1;
-      } else {
-        const std::size_t sp = body.find(' ', eq + 1);
-        v = body.substr(eq + 1, (sp == std::string::npos ? body.size() : sp) - eq - 1);
-        at = sp == std::string::npos ? body.size() : sp + 1;
-      }
-      if (k == "cue") out.cue = v;
-      else if (k == "file") out.file = v;
-      else if (k == "name") out.name = v;
-      else if (k == "num") out.num = std::atoi(v.c_str());
-      else if (k == "state") out.state = v;
-      else if (k == "pos") out.pos = std::atof(v.c_str());
-      else if (k == "at") out.at = std::strtoull(v.c_str(), nullptr, 10);
-      else if (k == "speed") out.speed = std::atof(v.c_str());
-      else if (k == "trans") {
-        const std::size_t slash = v.find('/');
-        out.transStyle = v.substr(0, slash);
-        out.transSeconds = slash == std::string::npos ? 0.0 : std::atof(v.c_str() + slash + 1);
-      }
-    }
-    return out.at != 0 && std::isfinite(out.pos) && std::isfinite(out.speed) && std::isfinite(out.transSeconds);
+    return deckboy::core::follow::parseSyncLine(line, out);
   }
 
   static void setNonBlocking(SocketHandle sock) {

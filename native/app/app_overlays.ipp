@@ -1626,7 +1626,8 @@
     SDL_SetRenderDrawBlendMode(controlRenderer_, SDL_BLENDMODE_NONE);
 
     // The pattern tracker wants the room its design was drawn at.
-    const bool patternTracker = project_.dashboardMode == 1 && !project_.trackerClassicView;
+    const bool patternTracker =
+      project_.dashboardMode == 1 && (!project_.trackerClassicView || project_.trackerMusicMode);
     const int mw = std::min(uiScaled(patternTracker ? 1240 : 900), ww - 40);
     const int mh = std::min(uiScaled(patternTracker ? 760 : 640), wh - 40);
     SDL_Rect modal {(ww - mw) / 2, (wh - mh) / 2, mw, mh};
@@ -1676,6 +1677,8 @@
                                          : "The dashboard's buttons"});
         }
       }
+      // SHOW | MUSIC: the tracker's two modes, beside its tab while it is open.
+      if (trackerOpen) renderTrackerModeSwitch(tabsX - uiScaled(10), modal.y + uiScaled(8), tabH);
     }
 
     // ── The grid ────────────────────────────────────────────────────────────
@@ -1692,7 +1695,11 @@
     const int cols = std::max(1, (area.w + gap) / (tileW + gap));
 
     if (project_.dashboardMode == 1) {
-      renderMasterTracker(area);
+      if (project_.trackerMusicMode) {
+        renderMusicTracker(area);
+      } else {
+        renderMasterTracker(area);
+      }
       return;
     }
 

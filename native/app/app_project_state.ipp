@@ -134,15 +134,11 @@
     if (kept.size() > kRecentProjectsKept) {
       kept.resize(kRecentProjectsKept);
     }
-    std::error_code ec;
-    fs::create_directories(recentProjectsFile().parent_path(), ec);
-    std::ofstream output(recentProjectsFile(), std::ios::binary | std::ios::trunc);
-    if (!output) {
-      return;
-    }
+    std::string text;
     for (const fs::path& entry : kept) {
-      output << entry.string() << "\n";
+      text += entry.string() + "\n";
     }
+    deckboy::core::replaceFileAtomically(recentProjectsFile(), text);
   }
 
   // A SHOW THAT KILLED DECKBOY IS NOT REOPENED BY ITSELF. Opening a show
@@ -210,13 +206,8 @@
     // call sites rather than a fourth set that could miss one.
     noteRecentProject(projectFile);
     fs::path normalized = normalizeProjectPath(projectFile);
-    std::error_code ec;
-    fs::create_directories(lastOpenedProjectPointerFile().parent_path(), ec);
-    std::ofstream output(lastOpenedProjectPointerFile(), std::ios::binary | std::ios::trunc);
-    if (!output) {
-      return;
-    }
-    output << normalized.string();
+    // Replaced whole: a torn pointer made the next start open the default show.
+    deckboy::core::replaceFileAtomically(lastOpenedProjectPointerFile(), normalized.string());
   }
 
   fs::path normalizeProjectPath(fs::path path) const {
@@ -301,46 +292,6 @@
 #else
     return "unavailable";
 #endif
-  }
-
-  std::string currentTransitionLabel() const {
-    const Deck& deck = focusedDeck();
-    return transitionStyleToken(parseTransitionStyleToken(deck.transitionStyle)) + " " + formatSeconds(deck.transitionSeconds);
-  }
-
-  std::string currentTimecodeLabel() const {
-    const Deck& deck = focusedDeck();
-    return formatTimecode(deck.timecodeCurrentSeconds, deck.timecodeFps) +
-           " @" + std::to_string(static_cast<int>(std::round(deck.timecodeFps))) +
-           (deck.timecodeChaseEnabled ? " chase" : " free");
-  }
-
-  std::string deckSummaryLabel() const {
-    return focusedDeckLabel() + "  (" + std::to_string(project_.focusedDeckIndex + 1) + "/" + std::to_string(project_.decks.size()) + ")";
-  }
-
-  std::string deckStatusSummary(int deckIndex) const {
-    if (deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size())) {
-      return "offline";
-    }
-    const Deck& deck = project_.decks[deckIndex];
-    const Cue* activeCue = activeCuePtr(deckIndex);
-    const MediaEngine* engine = mediaEngineForDeck(deckIndex);
-    std::ostringstream output;
-    output << (deck.name.empty() ? deckDefaultName(deckIndex) : deck.name) << " | " << transportStatusLabel(deckIndex);
-    if (activeCue) {
-      output << " | " << activeCue->name;
-    } else {
-      output << " | idle";
-    }
-    if (engine) {
-      output << " | " << formatSeconds(engine->position()) << "/" << formatSeconds(engine->duration());
-    }
-    output << " | " << deckOutputRoutingLabel(deckIndex);
-    if (deck.timecodeChaseEnabled) {
-      output << " | tc:" << formatTimecode(deck.timecodeCurrentSeconds, deck.timecodeFps);
-    }
-    return output.str();
   }
 
   std::string cueNumberLabelForStatus(const Deck& deck, int cueIndex) const {

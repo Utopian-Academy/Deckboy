@@ -6475,3 +6475,30 @@ light sweep	रोशनी की लहर
 once, from the take	एक बार, टेक से
 over and over	बार-बार
 repeat	दोहराव
+EDIT is on: the keys write notes	संपादित करें चालू है: कुंजियाँ सुर लिखती हैं
+INSTRUMENTS	वाद्य
+MUSIC CELL: no such row or channel	MUSIC CELL: ऐसी कोई पंक्ति या चैनल नहीं
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: एक और वाद्य के लिए जगह नहीं
+MUSIC INST ADD: no such file	MUSIC INST ADD: ऐसी कोई फ़ाइल नहीं
+MUSIC INST: no such instrument	MUSIC INST: ऐसा कोई वाद्य नहीं
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: hex में पैटर्न संख्याएँ, जैसे 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 पंक्तियाँ
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: अधिकतम 256 पैटर्न
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: अधिकतम 64 अक्षर
+Song title	गीत का शीर्षक
+Z S X D C... play notes - Space: EDIT	Z S X D C... सुर बजाते हैं - Space: संपादित करें
+a deck plays this as the Tracker source	कोई डेक इसे Tracker स्रोत के रूप में चलाता है
+a parameter needs an effect: type its letter first	पैरामीटर को एक इफ़ेक्ट चाहिए: पहले उसका अक्षर टाइप करें
+a song has at most 255 instruments	एक गीत में अधिकतम 255 वाद्य होते हैं
+at most 64 characters	अधिकतम 64 अक्षर
+could not write the sound	ध्वनि नहीं लिखी जा सकी
+drop a video or a sound here	यहाँ कोई वीडियो या ध्वनि छोड़ें
+no clear pitch in this sound: the tune stays as it is	इस ध्वनि में स्पष्ट तारत्व नहीं: ट्यूनिंग जैसी है वैसी रहती है
+nothing could be read from it	इससे कुछ भी पढ़ा नहीं जा सका
+pingpong: start to end to start	पिंगपोंग: शुरू से अंत तक और फिर शुरू तक
+that would leave C-0 to B-7	इससे यह C-0 से B-7 के बाहर चला जाएगा
+the instrument's file is still being read	वाद्य की फ़ाइल अभी पढ़ी जा रही है
+the tracker source fills its output's shape	Tracker स्रोत अपने आउटपुट का आकार भर देता है
+the tracker source is 9:16, as PoopTracker's video	Tracker स्रोत 9:16 है, PoopTracker के वीडियो की तरह
+there is no {1}xx effect here	यहाँ {1}xx इफ़ेक्ट नहीं है
+the demo song is not in this download	डेमो गीत इस डाउनलोड में नहीं है

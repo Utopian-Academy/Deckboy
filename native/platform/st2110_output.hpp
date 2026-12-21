@@ -236,7 +236,6 @@ class St2110AudioOutput {
   // sender thread emits 1 ms packets independently of the caller's cadence.
   void pushSamples(const std::int16_t* interleaved, std::size_t frameCount);
 
-  std::uint64_t packetsSent() const { return packetsSent_.load(std::memory_order_relaxed); }
   const St2110AudioConfig& config() const { return config_; }
   int boundSourcePort() const { return boundSourcePort_; }
   std::string lastError() const;
