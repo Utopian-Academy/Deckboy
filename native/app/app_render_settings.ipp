@@ -14,8 +14,8 @@
 // App class. Each button/toggle in the settings UI has a unique action ID.
 // When clicked, handleSettingsAction() routes to the appropriate handler.
 //
-// Current highest action constant: 623 (kSettingsActionOutputAoiBDec).
-// New actions should be allocated from 624+.
+// Each constant's comment in main.cpp names the next free id in its group;
+// tools/audit_actions.py checks that every id a control sends is handled.
 //
 // Part of class App — included inside the class body in main.cpp.
 // Do NOT compile this file separately.
@@ -6599,8 +6599,6 @@
                                  triggerToast("view: invalid");
                                }
                              });
-      } else if (sb.action == kSettingsActionOutputWarpModeCycle) {
-        cycleFocusedDeckWarpMode(1);
       } else {
         handleSettingsClickPart2(sb);
       }
@@ -6628,19 +6626,6 @@
                      });
       } else if (sb.action == kSettingsActionOutputRemove) {
         removeOutput(project_.focusedOutputIndex);
-      } else if (sb.action == kSettingsActionStreamKeyPrompt) {
-        settingsOpen_ = false;
-        openInlineTextEditor("settings.stream_key", "Stream Key",
-                             "paste your stream key here", focusedOutput().streamKey,
-                             [this](const std::string& value) {
-                               if (project_.focusedOutputIndex >= 0 &&
-                                   project_.focusedOutputIndex < static_cast<int>(project_.outputs.size())) {
-                                 project_.outputs[project_.focusedOutputIndex].streamKey = trim(value);
-                                 markProjectDirty();
-                               }
-                             });
-      } else if (sb.action == kSettingsActionOutputOverlayToggle) {
-        toggleFocusedOutputTimeOverlayEnabled();
       } else if (sb.action == kSettingsActionOutputAlphaPrompt) {
         int initialPct = static_cast<int>(std::lround(std::clamp(focusedOutput().outputAlpha, 0.0f, 1.0f) * 100.0f));
         openInlineTextEditor("settings.output_alpha", "Output Alpha",
@@ -6662,14 +6647,8 @@
                                  triggerToast("delay: invalid");
                                }
                              });
-      } else if (sb.action == kSettingsActionOutputColorSpaceCycle) {
-        cycleFocusedOutputColorSpace(1);
-      } else if (sb.action == kSettingsActionOutputDelayInc) {
-        setFocusedOutputDelayMs(focusedOutput().outputDelayMs + 100);
       } else if (sb.action == kSettingsActionOutputLayoutSpan) {
         setFocusedOutputLayoutMode("span");
-      } else if (sb.action == kSettingsActionOutputLayoutDuplicate) {
-        setFocusedOutputLayoutMode("duplicate");
       } else if (sb.action == kSettingsActionOutputOrientationCycle) {
         cycleFocusedOutputOrientation(1);
       } else if (sb.action == kSettingsActionOutputFlipCycle) {
@@ -6764,10 +6743,6 @@
           case kSettingsActionOutputAoiXDec: applyFocusedOutputAoiRectPx(aoi.x - kAoiStepPx, aoi.y, aoi.w, aoi.h); break;
           case kSettingsActionOutputAoiYInc: applyFocusedOutputAoiRectPx(aoi.x, aoi.y + kAoiStepPx, aoi.w, aoi.h); break;
           case kSettingsActionOutputAoiYDec: applyFocusedOutputAoiRectPx(aoi.x, aoi.y - kAoiStepPx, aoi.w, aoi.h); break;
-          case kSettingsActionOutputAoiWInc: applyFocusedOutputAoiRectPx(aoi.x, aoi.y, aoi.w + kAoiStepPx, aoi.h); break;
-          case kSettingsActionOutputAoiWDec: applyFocusedOutputAoiRectPx(aoi.x, aoi.y, aoi.w - kAoiStepPx, aoi.h); break;
-          case kSettingsActionOutputAoiHInc: applyFocusedOutputAoiRectPx(aoi.x, aoi.y, aoi.w, aoi.h + kAoiStepPx); break;
-          case kSettingsActionOutputAoiHDec: applyFocusedOutputAoiRectPx(aoi.x, aoi.y, aoi.w, aoi.h - kAoiStepPx); break;
           case kSettingsActionOutputAoiReset: {
             OutputTarget& ot = focusedOutputMutable();
             ot.aoiLeft = ot.aoiRight = ot.aoiTop = ot.aoiBottom = 0.0f;
@@ -6785,14 +6760,6 @@
         AoiRectPx aoi = focusedOutputAoiRectPx();
         openAoiValueEditor("settings.aoi_y", "AOI Y Position", aoi.y,
                            [this, aoi](int px) { applyFocusedOutputAoiRectPx(aoi.x, px, aoi.w, aoi.h); });
-      } else if (sb.action == kSettingsActionOutputAoiWEdit) {
-        AoiRectPx aoi = focusedOutputAoiRectPx();
-        openAoiValueEditor("settings.aoi_w", "AOI Width", aoi.w,
-                           [this, aoi](int px) { applyFocusedOutputAoiRectPx(aoi.x, aoi.y, px, aoi.h); });
-      } else if (sb.action == kSettingsActionOutputAoiHEdit) {
-        AoiRectPx aoi = focusedOutputAoiRectPx();
-        openAoiValueEditor("settings.aoi_h", "AOI Height", aoi.h,
-                           [this, aoi](int px) { applyFocusedOutputAoiRectPx(aoi.x, aoi.y, aoi.w, px); });
       } else if (sb.action == kSettingsActionCanvasToggle) {
         project_.outputCanvasEnabled = !project_.outputCanvasEnabled;
         markProjectDirty();
@@ -8144,18 +8111,8 @@
         applyUiScale();
         triggerToast(active ? "pocket 3 preset: off" : "pocket 3 preset: on");
         markProjectDirty();
-      } else if (sb.action == kSettingsActionOutputAdvancedToggle) {
-        videoOutputsAdvanced_ = !videoOutputsAdvanced_;
       } else if (sb.action == kSettingsActionOutputToggle) {
         toggleFocusedOutputEnabled();
-      } else if (sb.action == kSettingsActionOutputDisplayPrev) {
-        cycleOutputDisplay(-1);
-      } else if (sb.action == kSettingsActionOutputDisplayNext) {
-        cycleOutputDisplay(1);
-      } else if (sb.action == kSettingsActionOutputDisplayRescan) {
-        // Manual RESCAN is the operator saying "put the outputs back where
-        // they belong" — force the re-home even when the fingerprints match.
-        refreshDisplayTopology(true, true);
       } else if (sb.action == kSettingsActionOutputDisplayDropdown) {
         openDropdown(
           "settings.output_display",
@@ -8242,16 +8199,6 @@
               // pointed at a device that is not playing anything.
               project_.asioDriverName.clear();
             }
-          });
-        return;
-      } else if (sb.action == kSettingsActionOutputStreamProtocolDropdown) {
-        openDropdown(
-          "settings.stream_proto",
-          sb.rect,
-          outputStreamProtocolDropdownChoices(),
-          normalizeOutputStreamProtocol(focusedOutput().streamProtocol),
-          [this](const std::string& value) {
-            setFocusedOutputStreamProtocol(value);
           });
         return;
       } else if (sb.action == kSettingsActionOutputMirrorDropdown) {
@@ -8364,37 +8311,6 @@
         } else {
           assignDeckToOutput(deckIndex, routeOutput);
         }
-      } else if (sb.action == kSettingsActionRoutingLayerDec ||
-                 sb.action == kSettingsActionRoutingLayerInc) {
-        int deckIndex = std::clamp(project_.focusedDeckIndex, 0, std::max(0, static_cast<int>(project_.decks.size()) - 1));
-        int outputIndex = std::clamp(project_.focusedOutputIndex, 0, std::max(0, static_cast<int>(project_.outputs.size()) - 1));
-        auto assignmentIndex = assignmentIndexForDeckOutput(deckIndex, outputIndex);
-        if (!assignmentIndex) {
-          triggerToast("assign route first");
-        } else {
-          int currentLayer = 0; // Single-deck: always layer 0
-          bool shiftHeld = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;
-          bool ctrlHeld = deckboyShortcutHeld(SDL_GetModState());
-          int step = ctrlHeld ? 10 : 1;
-          int delta = (sb.action == kSettingsActionRoutingLayerDec) ? -step : step;
-          if (shiftHeld) {
-            delta = -delta;
-          }
-          setDeckOutputAssignmentLayer(deckIndex, outputIndex, currentLayer + delta);
-        }
-      } else if (sb.action == kSettingsActionRoutingAssignToggle) {
-        int deckIndex = std::clamp(project_.focusedDeckIndex, 0, std::max(0, static_cast<int>(project_.decks.size()) - 1));
-        int outputIndex = std::clamp(project_.focusedOutputIndex, 0, std::max(0, static_cast<int>(project_.outputs.size()) - 1));
-        auto assignmentIndex = assignmentIndexForDeckOutput(deckIndex, outputIndex);
-        if (assignmentIndex) {
-          unassignDeckFromOutput(deckIndex, outputIndex);
-        } else {
-          assignDeckToOutput(deckIndex, outputIndex);
-        }
-      } else if (sb.action == kSettingsActionRoutingModeToggle) {
-        routingMoveMode_ = !routingMoveMode_;
-        triggerToast(std::string("routing mode: ") + (routingMoveMode_ ? "Move" : "Add"));
-        playUiSound(UiSoundEffect::Toggle);
       } else if (sb.action >= kSettingsActionRoutingDeckFocusBase &&
                  sb.action < kSettingsActionRoutingDeckFocusBase + static_cast<int>(project_.decks.size())) {
         int deckIndex = sb.action - kSettingsActionRoutingDeckFocusBase;
@@ -8414,28 +8330,13 @@
           auto assignmentIndex = assignmentIndexForDeckOutput(deckIndex, outputIndex);
           bool shiftHeld = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;
           bool ctrlHeld = deckboyShortcutHeld(SDL_GetModState());
-          if (routingMoveMode_) {
-            if (assignmentIndex) {
-              int currentLayer = 0; // Single-deck: always layer 0
-              int step = ctrlHeld ? 10 : 1;
-              int delta = shiftHeld ? -step : step;
-              setDeckOutputAssignmentLayer(deckIndex, outputIndex, currentLayer + delta);
-            } else {
-              moveDeckToOutput(deckIndex, outputIndex);
-            }
+          if (assignmentIndex) {
+            int currentLayer = 0; // Single-deck: always layer 0
+            int step = ctrlHeld ? 10 : 1;
+            int delta = shiftHeld ? -step : step;
+            setDeckOutputAssignmentLayer(deckIndex, outputIndex, currentLayer + delta);
           } else {
-            if (assignmentIndex) {
-              if (shiftHeld || ctrlHeld) {
-                int currentLayer = 0; // Single-deck: always layer 0
-                int step = ctrlHeld ? 10 : 1;
-                int delta = shiftHeld ? -step : step;
-                setDeckOutputAssignmentLayer(deckIndex, outputIndex, currentLayer + delta);
-              } else {
-                unassignDeckFromOutput(deckIndex, outputIndex);
-              }
-            } else {
-              assignDeckToOutput(deckIndex, outputIndex);
-            }
+            moveDeckToOutput(deckIndex, outputIndex);
           }
         }
       } else if (sb.action >= kSettingsActionVideoSubTabBase &&
