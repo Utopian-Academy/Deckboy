@@ -10358,6 +10358,16 @@
     // copy), its effect cost, its timecode triggers and its presenter notes
     // are its own: left keyed by number, a playlist that moved up would read
     // its neighbour's echo and its neighbour's place in the notes.
+    // A removed playlist's motion driver is closed, not just dropped from the
+    // map: remapDeckKeys forgets it, and its decoder stayed open until quit.
+    for (auto& [deckIndex, driver] : motionDrivers_) {
+      const bool kept = deckIndex >= 0 && deckIndex < static_cast<int>(oldToNew.size()) &&
+                        oldToNew[static_cast<std::size_t>(deckIndex)] >= 0;
+      if (!kept && driver.handle) {
+        deckboy::motion::closeMotionSource(driver.handle);
+        driver.handle = nullptr;
+      }
+    }
     remapDeckKeys(motionDrivers_, oldToNew);
     remapDeckKeys(effectStateBuffers_, oldToNew);
     remapDeckKeys(previewEffectStateBuffers_, oldToNew);
