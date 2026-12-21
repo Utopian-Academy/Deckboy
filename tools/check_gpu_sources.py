@@ -67,18 +67,14 @@ CASES = [
     ("sutekh:machine=27,detail=0", 3),
     ("sutekh:machine=28,feedback=1,colour=0.3", 3),
     # Swirl's Echo: the newest rings, the extra eyes coming in, a tight wind
-    # in fewer cells, and the full grid in mono.
+    # zoomed out, and big rings in mono with no flow.
     ("swirl:echo,palette=3", 2),
     ("swirl:echo,palette=1,flow=1", 14),
-    ("swirl:echo,palette=2,flow=2,twist=3,zoom=0.6,pixels=320", 30),
-    ("swirl:echo,palette=4,flow=0,twist=0.5,zoom=2,pixels=960", 5),
+    ("swirl:echo,palette=2,flow=2,twist=3,zoom=0.6", 30),
+    ("swirl:echo,palette=4,flow=0,twist=0.5,zoom=2", 5),
 ]
 MEAN_MAX = 1.0      # the CPU reads its rim and glow from tables
 FAR_MAX = 0.01      # % of pixels more than 8 levels apart (panel edges)
-# Echo's rings are cut hard, cell by cell, and where float (the card) and
-# double (the CPU) fall either side of a cut a whole cell flips: a float copy
-# of the kernel against the CPU builder put that at up to 0.04%.
-FAR_MAX_FOR = {"swirl": 0.06}
 
 
 def read_ppm(path):
@@ -137,7 +133,7 @@ def offline(exe, work, only=None):
         _, _, a = read_ppm(cpu)
         _, _, b = read_ppm(gpu)
         mean, far = compare(a, b)
-        ok = mean <= MEAN_MAX and far <= FAR_MAX_FOR.get(pattern.split(":")[0], FAR_MAX)
+        ok = mean <= MEAN_MAX and far <= FAR_MAX
         failures += not ok
         print("%s  %-48s %s  mean %.3f  >8 levels %.4f%%" % ("ok  " if ok else "FAIL", pattern, backend, mean, far))
     return failures

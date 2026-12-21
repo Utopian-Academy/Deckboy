@@ -14501,34 +14501,33 @@ inline EchoMoment echoMomentFor(double t, const SwirlSettings& settings, int cw,
   return m;
 }
 
-// One copy's cut at angle a: false where it has a gap the black shows
-// through; else the log radius it starts at (lo) and ends at (hi), and how lit
-// it is there (body). The kernels repeat this line for line, in float.
-inline bool echoStampAt(double tau, double a, double& lo, double& hi, double& body) {
+// One copy's cut at angle a: the log radius it starts at (lo) and ends at
+// (hi), how lit it is there (body, the band's rounded light), and how far
+// inside its cloth the angle is (open, about in radians: below 0 is a gap the
+// black shows through), so an edge can be drawn soft. The kernels repeat
+// this line for line, in float.
+inline void echoStampAt(double tau, double a, double& lo, double& hi, double& body, double& open) {
   const double mid = 0.50078 + 0.18 * std::sin(tau * 0.71 + 0.4) + 0.08 * std::sin(tau * 1.9);   // log 1.65
   const double thick = 0.16 + 0.08 * std::sin(tau * 0.53 + 2.0);
-  const double gate = -0.52 + 0.20 * std::sin(tau * 0.37 + 1.3);
+  const double gate = -0.66 + 0.18 * std::sin(tau * 0.37 + 1.3);
   const double g = 0.55 * std::cos(5 * a + tau * 0.90) + 0.35 * std::cos(3 * a - tau * 1.30 + 1.1) +
                    0.25 * std::cos(2 * a - tau * 0.43 - 0.7);
-  // The ring is laid in beats, not all the time, so black rings fall into
-  // the eye between the bands; slanted by the angle, they wind.
-  const double beat = std::sin(tau * 15.0 + 0.5 * std::cos(2 * a + tau * 0.8) + 0.3 * std::sin(3 * a - tau * 0.5));
-  if (g < gate || beat < -0.60) return false;
+  // The ring is laid in beats, not all the time, so wide bands fall into the
+  // eye with black between them; slanted by the angle, they wind.
+  const double beat = std::sin(tau * 9.0 + 0.5 * std::cos(2 * a + tau * 0.8) + 0.3 * std::sin(3 * a - tau * 0.5));
+  open = std::min((g - gate) / 4.3, (beat + 0.80) / 1.3);
   // Torn edges: a fine zigzag along the cut, the same from one copy to the
   // next but sliding slowly, so the rims stack into parallel lines.
-  const double x1 = a * (38.0 / kEchoTwoPi) + tau * 0.06, x2 = a * (23.0 / kEchoTwoPi) - tau * 0.17;
+  const double x1 = a * (38.0 / kEchoTwoPi) + tau * 0.06, x2 = a * (41.0 / kEchoTwoPi) - tau * 0.17;
   const double tooth1 = std::fabs(x1 - std::floor(x1) - 0.5) * 2.0 - 0.5;
   const double tooth2 = std::fabs(x2 - std::floor(x2) - 0.5) * 2.0 - 0.5;
-  const double jagLo = 0.007 * tooth1 + 0.030 * std::sin(a * 9.0 + tau * 0.5);
-  const double jagHi = 0.080 * tooth2 + 0.040 * std::sin(a * 7.0 - tau * 0.4);
   // A narrow ring: only the newest copy shows whole, so the outside is a
   // torn rim and not a flat field; the arms are the copies inside it.
-  lo = mid + jagLo;
-  hi = mid + thick * (0.35 + 0.65 * std::min(1.0, (g - gate) * 2.5)) + jagHi;
-  // Each band is lit in its middle and darker toward its edges, so the arms
-  // read as rounded tubes.
-  body = 0.50 + 0.50 * std::sqrt(std::clamp((beat + 0.60) / 1.1, 0.0, 1.0));
-  return true;
+  lo = mid + 0.007 * tooth1 + 0.030 * std::sin(a * 9.0 + tau * 0.5);
+  hi = mid + thick * (0.35 + 0.65 * std::clamp((g - gate) * 2.5, 0.0, 1.0)) + 0.030 * tooth2 + 0.040 * std::sin(a * 7.0 - tau * 0.4);
+  // Each band is lit in its middle, darker toward its edges, with a gloss
+  // along its crest, so the arms read as rounded, shining tubes.
+  body = std::sqrt(std::clamp((beat + 0.80) / 1.80, 0.0, 1.0));
 }
 
 // One copy's colour, 0-1. It walks through the palette copy by copy, so an
@@ -14566,99 +14565,179 @@ inline std::array<double, 3> echoCopyColour(const EchoMoment& m, double tau) {
   return {v, p, q};
 }
 
+// One copy where a pixel's ray meets it: its cut there, blended between the
+// table's two angles, its colour and how far it has faded.
+struct EchoCut {
+  float lo = 0.0f, hi = 0.0f, body = 0.0f, open = 0.0f;
+  float col[3] = {};
+  float fade = 1.0f;
+};
+
+// One pixel at (u, v) (half the height is 1): every copy that lands on it,
+// newest in front, each with soft edges a pixel wide, laid over the ones
+// behind until the pixel is covered. cutAt(k, tableAngle, blend) gives copy
+// k's cut. In float, as the kernels work it out (gpu_effects.hlsl
+// swirlEchoMain repeats this line for line, with the cut worked out in place).
+template <typename CutAt>
+void echoPixel(const EchoMoment& m, float u, float v, int H, CutAt cutAt, float rgb[3]) {
+  const float zoom = static_cast<float>(m.zoom), marble = static_cast<float>(m.marble);
+  float zx = (u - static_cast<float>(m.eyeU)) / zoom, zy = (v - static_cast<float>(m.eyeV)) / zoom;
+  if (marble > 0.0f) {
+    const float wx = zx + marble * std::sin(zy * 2.3f + static_cast<float>(m.phaseA));
+    zy += marble * std::cos(zx * 1.9f - static_cast<float>(m.phaseB));
+    zx = wx;
+  }
+  // The other eyes: a twist round each, harder toward its middle, then the
+  // log radius sinks toward it, half of log(r / (r + 0.4)), which is 0 far
+  // off and when it fades out.
+  float sink = 0.0f, steep = 0.0f;
+  for (const auto& e : m.eye) {
+    const float ex = static_cast<float>(e[0]), ey = static_cast<float>(e[1]);
+    const float come = static_cast<float>(e[2]), dir = static_cast<float>(e[3]);
+    if (come <= 1e-4f) continue;
+    const float dx = zx - ex, dy = zy - ey;
+    const float r = std::sqrt(dx * dx + dy * dy);
+    const float ang = dir * come * 2.4f * std::exp(-r * r / 0.25f) / (0.22f + r);
+    const float ca = std::cos(ang), sa = std::sin(ang);
+    zx = ex + dx * ca - dy * sa;
+    zy = ey + dx * sa + dy * ca;
+    sink += 0.5f * come * std::log(std::max(1e-12f, r / (r + 0.40f)));
+    steep += 0.5f * come * (1.0f / std::max(1e-6f, r) - 1.0f / (r + 0.40f));
+  }
+  const float rz = std::sqrt(zx * zx + zy * zy);
+  if (!(rz > 1e-9f) || sink < -27.0f) return;
+  const float U0 = std::log(rz) + sink;
+  const float A0 = std::atan2(zy, zx) + static_cast<float>(m.spin);
+  // A pixel's size in log radius (and in angle: the map keeps shapes), the
+  // width of every soft edge.
+  const float pix = std::max(1e-6f, (1.0f / rz + steep) * 2.0f / (static_cast<float>(H) * zoom));
+  // The rims are drawn while they are a few pixels apart, and fade into the
+  // band's own colour as they crowd toward the eye.
+  const float shrink = static_cast<float>(kEchoShrink), frac = static_cast<float>(m.frac);
+  const float turn = static_cast<float>(m.turn), perTurn = static_cast<float>(kEchoTable / kEchoTwoPi);
+  const float rimShow = std::clamp((shrink / pix - 2.0f) / 3.0f, 0.0f, 1.0f);
+  float cover = 0.0f;
+  int k = std::max(0, static_cast<int>(std::ceil((static_cast<float>(kEchoBandLo) - U0 - pix) / shrink - frac)) - 1);
+  for (; k < kEchoCopies; ++k) {
+    const float age = frac + static_cast<float>(k);
+    const float uu = U0 + age * shrink;
+    if (uu > static_cast<float>(kEchoBandHi) + pix) break;
+    float at = (A0 + age * turn) * perTurn;
+    at -= std::floor(at / static_cast<float>(kEchoTable)) * static_cast<float>(kEchoTable);
+    const EchoCut c = cutAt(k, at, at - std::floor(at));
+    const float alpha = std::clamp(std::min(uu - c.lo, c.hi - uu) / pix + 0.5f, 0.0f, 1.0f) *
+                        std::clamp(c.open / pix + 0.5f, 0.0f, 1.0f);
+    if (alpha <= 0.0f) continue;
+    const float glow = std::clamp((c.body - 0.80f) / 0.20f, 0.0f, 1.0f);
+    const float gloss = 0.30f * glow * glow * c.fade;
+    const float shade = (0.40f + 0.60f * c.body) * c.fade;
+    const float rim = 0.55f * rimShow * c.fade * std::clamp(1.0f - (uu - c.lo) / (1.2f * pix), 0.0f, 1.0f);
+    const float w = (1.0f - cover) * alpha;
+    for (int i = 0; i < 3; ++i) {
+      float e = c.col[i] * shade;
+      e += (1.0f - e) * gloss;
+      e += (1.0f - e) * rim;
+      rgb[i] += w * e;
+    }
+    cover += w;
+    if (cover > 0.996f) break;
+  }
+}
+
+// Echo is drawn per pixel, edges soft: unlike the other modes its picture is
+// not made of cells, so pixels does not apply. The card draws it at the
+// output's full size; here, above kEchoCpuWidth it is drawn at that width and
+// stretched smoothly, since every pixel here costs what a cell of the other
+// modes costs many times over.
+inline constexpr int kEchoCpuWidth = 960;
+void buildSwirlEchoAt(DecodedFrame& frame, double t, const SwirlSettings& settings);
 void buildSwirlEcho(DecodedFrame& frame, double t, const SwirlSettings& settings) {
+  if (frame.width <= kEchoCpuWidth) {
+    buildSwirlEchoAt(frame, t, settings);
+    return;
+  }
+  DecodedFrame small;
+  small.width = kEchoCpuWidth;
+  small.height = std::max(1, static_cast<int>(std::lround(static_cast<double>(frame.height) * kEchoCpuWidth / frame.width)));
+  small.format = FramePixelFormat::RGBA32;
+  small.pixels.resize(static_cast<std::size_t>(small.width) * small.height * 4u);
+  buildSwirlEchoAt(small, t, settings);
+  const int W = frame.width, H = frame.height, sw = small.width, sh = small.height;
+  deckboy::effects::detail::parallelRows(H, W * 8, [&](int r0, int r1) {
+    for (int y = r0; y < r1; ++y) {
+      const float fy = std::clamp((static_cast<float>(y) + 0.5f) * sh / H - 0.5f, 0.0f, static_cast<float>(sh - 1));
+      const int y0 = static_cast<int>(fy), y1 = std::min(y0 + 1, sh - 1);
+      const float ty = fy - static_cast<float>(y0);
+      std::uint8_t* out = frame.pixels.data() + static_cast<std::size_t>(y) * W * 4u;
+      for (int x = 0; x < W; ++x) {
+        const float fx = std::clamp((static_cast<float>(x) + 0.5f) * sw / W - 0.5f, 0.0f, static_cast<float>(sw - 1));
+        const int x0 = static_cast<int>(fx), x1 = std::min(x0 + 1, sw - 1);
+        const float tx = fx - static_cast<float>(x0);
+        const std::uint8_t* a = small.pixels.data() + (static_cast<std::size_t>(y0) * sw + x0) * 4u;
+        const std::uint8_t* b = small.pixels.data() + (static_cast<std::size_t>(y0) * sw + x1) * 4u;
+        const std::uint8_t* c = small.pixels.data() + (static_cast<std::size_t>(y1) * sw + x0) * 4u;
+        const std::uint8_t* d = small.pixels.data() + (static_cast<std::size_t>(y1) * sw + x1) * 4u;
+        for (int i = 0; i < 3; ++i) {
+          const float top = a[i] + (b[i] - a[i]) * tx, bottom = c[i] + (d[i] - c[i]) * tx;
+          out[x * 4 + i] = static_cast<std::uint8_t>(top + (bottom - top) * ty + 0.5f);
+        }
+        out[x * 4 + 3] = 255;
+      }
+    }
+  });
+}
+
+void buildSwirlEchoAt(DecodedFrame& frame, double t, const SwirlSettings& settings) {
   const int W = frame.width, H = frame.height;
-  const int cw = std::min(W, std::clamp(settings.cells, 64, 960));
-  const int ch = std::clamp((H * cw + W / 2) / W, 1, H);
-  const double aspect = static_cast<double>(cw) / ch;
-  const EchoMoment m = echoMomentFor(t, settings, cw, ch);
+  const float aspect = static_cast<float>(W) / static_cast<float>(H);
+  const EchoMoment m = echoMomentFor(t, settings, W, H);
   struct Copy {
-    float lo[kEchoTable], hi[kEchoTable], body[kEchoTable];
+    float lo[kEchoTable], hi[kEchoTable], body[kEchoTable], open[kEchoTable];
     float col[3];
     float fade;
   };
   std::vector<Copy> copies(kEchoCopies);
-  for (int k = 0; k < kEchoCopies; ++k) {
+  deckboy::effects::detail::parallelRows(kEchoCopies, kEchoTable * 400, [&](int k0, int k1) {
+  for (int k = k0; k < k1; ++k) {
     // In float, as the card works it out, so both cut the same copy.
     const double tau = static_cast<float>(m.newest - k) / static_cast<float>(kEchoRate);
     Copy& C = copies[static_cast<std::size_t>(k)];
     for (int i = 0; i < kEchoTable; ++i) {
-      double lo = 0.0, hi = 0.0, body = 0.0;
-      if (!echoStampAt(tau, i * kEchoTwoPi / kEchoTable, lo, hi, body)) {
-        C.lo[i] = 1.0f;
-        C.hi[i] = -1.0f;   // a gap
-        continue;
-      }
+      double lo = 0.0, hi = 0.0, body = 0.0, open = 0.0;
+      echoStampAt(tau, i * kEchoTwoPi / kEchoTable, lo, hi, body, open);
       C.lo[i] = static_cast<float>(lo);
       C.hi[i] = static_cast<float>(hi);
       C.body[i] = static_cast<float>(body);
+      C.open[i] = static_cast<float>(open);
     }
     const auto col = echoCopyColour(m, tau);
     for (int c = 0; c < 3; ++c) C.col[c] = static_cast<float>(col[static_cast<std::size_t>(c)]);
     // Older copies darken toward the eye, which ends in black.
     C.fade = static_cast<float>(std::clamp((kEchoCopies - (k + m.frac)) / 36.0, 0.0, 1.0));
   }
-  deckboy::effects::detail::parallelRows(ch, cw * 40, [&](int r0, int r1) {
-    for (int cy = r0; cy < r1; ++cy) {
-      const double v = 1.0 - (cy + 0.5) / ch * 2.0;
-      for (int cx = 0; cx < cw; ++cx) {
-        const double u = (cx + 0.5) / ch * 2.0 - aspect;
-        double zx = (u - m.eyeU) / m.zoom, zy = (v - m.eyeV) / m.zoom;
-        if (m.marble > 0.0) {
-          const double wx = zx + m.marble * std::sin(zy * 2.3 + m.phaseA);
-          zy += m.marble * std::cos(zx * 1.9 - m.phaseB);
-          zx = wx;
-        }
-        // The other eyes: a twist round each, harder toward its middle, then
-        // the log radius sinks toward it, half of log(r / (r + 0.4)), which is
-        // 0 far off and when it fades out.
-        double sink = 0.0, steep = 0.0;
-        for (const auto& e : m.eye) {
-          if (e[2] <= 1e-4) continue;
-          const double dx = zx - e[0], dy = zy - e[1];
-          const double r = std::sqrt(dx * dx + dy * dy);
-          const double ang = e[3] * e[2] * 2.4 * std::exp(-r * r / 0.25) / (0.22 + r);
-          const double ca = std::cos(ang), sa = std::sin(ang);
-          zx = e[0] + dx * ca - dy * sa;
-          zy = e[1] + dx * sa + dy * ca;
-          sink += 0.5 * e[2] * std::log(std::max(1e-12, r / (r + 0.40)));
-          steep += 0.5 * e[2] * (1.0 / std::max(1e-6, r) - 1.0 / (r + 0.40));
-        }
-        std::array<float, 3> c {0.0f, 0.0f, 0.0f};
-        const double rz = std::sqrt(zx * zx + zy * zy);
-        if (rz > 1e-9 && sink > -27.0) {
-          const double U0 = std::log(rz) + sink;
-          const double A0 = std::atan2(zy, zx) + m.spin;
-          // How far a cell spans in log radius, for the width of a rim.
-          const double rim = std::min(0.42 * kEchoShrink, 1.25 * (1.0 / rz + steep) * 2.0 / (ch * m.zoom));
-          // Skip the copies that fall short of this cell: the copy of age k
-          // sits at U0 + age * shrink in its own log radius.
-          int k = std::max(0, static_cast<int>(std::ceil((kEchoBandLo - U0) / kEchoShrink - m.frac)) - 1);
-          for (; k < kEchoCopies; ++k) {
-            const double age = m.frac + k;
-            const double uu = U0 + age * kEchoShrink;
-            if (uu > kEchoBandHi) break;
-            double at = (A0 + age * m.turn) / kEchoTwoPi * kEchoTable;
-            at -= std::floor(at / kEchoTable) * kEchoTable;
-            const int i0 = static_cast<int>(at) % kEchoTable, i1 = (i0 + 1) % kEchoTable;
-            const Copy& C = copies[static_cast<std::size_t>(k)];
-            const double fa = at - std::floor(at);
-            if (C.lo[i0] > C.hi[i0] || C.lo[i1] > C.hi[i1]) continue;
-            const double lo = C.lo[i0] + (C.lo[i1] - C.lo[i0]) * fa;
-            const double hi = C.hi[i0] + (C.hi[i1] - C.hi[i0]) * fa;
-            if (uu < lo || uu > hi) continue;
-            const double lit = C.body[i0] + (C.body[i1] - C.body[i0]) * fa;
-            const float shade = static_cast<float>((0.86 + 0.14 * std::min(1.0, (uu - lo) / (kEchoShrink * 1.6))) * C.fade * lit);
-            c = {C.col[0] * shade, C.col[1] * shade, C.col[2] * shade};
-            if (uu - lo < rim) {   // the lit rim: one fine line per copy
-              for (float& e : c) e = e + (1.0f - e) * 0.42f;
-            } else if (hi - uu < rim * 0.8) {
-              for (float& e : c) e *= 0.35f;
-            }
-            break;
-          }
-        }
-        fillSwirlCell(frame, cw, ch, cx, cy, c);
+  });
+  deckboy::effects::detail::parallelRows(H, W * 40, [&](int r0, int r1) {
+    for (int py = r0; py < r1; ++py) {
+      std::uint8_t* row = frame.pixels.data() + static_cast<std::size_t>(py) * W * 4u;
+      const float v = 1.0f - (static_cast<float>(py) + 0.5f) / static_cast<float>(H) * 2.0f;
+      for (int px = 0; px < W; ++px) {
+        const float u = (static_cast<float>(px) + 0.5f) / static_cast<float>(H) * 2.0f - aspect;
+        float rgb[3] = {0.0f, 0.0f, 0.0f};
+        echoPixel(m, u, v, H, [&](int k, float at, float fa) {
+          const Copy& C = copies[static_cast<std::size_t>(k)];
+          const int i0 = static_cast<int>(at) % kEchoTable, i1 = (i0 + 1) % kEchoTable;
+          EchoCut cut;
+          cut.lo = C.lo[i0] + (C.lo[i1] - C.lo[i0]) * fa;
+          cut.hi = C.hi[i0] + (C.hi[i1] - C.hi[i0]) * fa;
+          cut.body = C.body[i0] + (C.body[i1] - C.body[i0]) * fa;
+          cut.open = C.open[i0] + (C.open[i1] - C.open[i0]) * fa;
+          for (int c = 0; c < 3; ++c) cut.col[c] = C.col[c];
+          cut.fade = C.fade;
+          return cut;
+        }, rgb);
+        std::uint8_t* q = row + static_cast<std::size_t>(px) * 4u;
+        for (int c = 0; c < 3; ++c) q[c] = static_cast<std::uint8_t>(std::clamp(rgb[c], 0.0f, 1.0f) * 255.0f + 0.5f);
+        q[3] = 255;
       }
     }
   });
@@ -16638,17 +16717,15 @@ bool MediaEngine::cueMadeOnGpu(const Cue& cue) {
 // planSwirlEchoSource - one moment of Swirl's Echo for the card
 // (gpu_effects.hlsl swirlEchoMain): echoMomentFor, the numbers the CPU
 // builder starts from, on the swirl's own clock (moireFieldTime, as the CPU
-// path keeps it). The kernel draws them at whatever size it is asked for, in
-// the CPU's cells. tab: the frame's numbers, then the eyes and the palette
-// (swirlEchoMain has the layout); i: the newest copy, the cells, the bands.
+// path keeps it). The kernel draws them per pixel at whatever size it is
+// asked for. tab: the frame's numbers, then the eyes and the palette
+// (swirlEchoMain has the layout); i: the newest copy, the cells (unused), the bands.
 static bool planSwirlEchoSource(const Cue& cue, double animTime, int width, int height,
                                 deckboy::gpu::SourcePlan& plan) {
   static std::atomic<std::uint64_t> moments {0};
   const double swirlTime = moireFieldTime(cue.id + "#swirl", animTime, std::clamp(cue.swirl.speed, -3.0, 3.0));
   const double t = swirlTime * 0.9 + 40.0;   // buildSwirl's clock at speed 1
-  const int cw = std::min(width, std::clamp(cue.swirl.cells, 64, 960));
-  const int ch = std::clamp((height * cw + width / 2) / width, 1, height);
-  const EchoMoment m = echoMomentFor(t, cue.swirl, cw, ch);
+  const EchoMoment m = echoMomentFor(t, cue.swirl, width, height);
   plan.kind = deckboy::gpu::SourcePlan::SwirlEcho;
   plan.width = width;
   plan.height = height;

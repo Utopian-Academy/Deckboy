@@ -1199,31 +1199,28 @@ kernel void illusionMain(LARGS) {
   put(dst, id, float4(floor(clamp(col, 0.0f, 255.0f) + 0.5f), 255.0f));
 }
 
-// ---- SWIRL'S ECHO (media_engine.cpp buildSwirlEcho, step for step) --------
+// ---- SWIRL'S ECHO (media_engine.cpp buildSwirlEchoAt and echoPixel, step for step)
 // tab: 0 how far the newest copy has fallen (copies), 1 the turn a copy, 2
 // zoom, 3-4 the eye, 5 the warp's size, 6 the spin, 7-8 the warp's phases, 9
 // the hue's drift (sixths), 10-17 the other two eyes (x, y, strength, which
-// way), from 18 the palette's bands (0-255). i0 the newest copy's number, i1
-// the cells across, i2 the bands. Drawn in the CPU's cells, each one colour,
-// so the blocks are the CPU's at any size.
-static bool echoStamp(float tau, float a, thread float& lo, thread float& hi, thread float& body) {
-  lo = 0.0f;
-  hi = 0.0f;
-  body = 0.0f;
+// way), from 18 the palette's bands (0-255). i0 the newest copy's number, i2
+// the bands. Drawn per pixel at the output's size, edges a pixel soft. Each
+// copy's cut is worked out at the CPU's two table angles and blended, as the
+// CPU reads its table.
+static void echoStamp(float tau, float a, thread float& lo, thread float& hi, thread float& body, thread float& open) {
   const float mid = 0.50078f + 0.18f * sin(tau * 0.71f + 0.4f) + 0.08f * sin(tau * 1.9f);
   const float thick = 0.16f + 0.08f * sin(tau * 0.53f + 2.0f);
-  const float gate = -0.52f + 0.20f * sin(tau * 0.37f + 1.3f);
+  const float gate = -0.66f + 0.18f * sin(tau * 0.37f + 1.3f);
   const float g = 0.55f * cos(5.0f * a + tau * 0.90f) + 0.35f * cos(3.0f * a - tau * 1.30f + 1.1f) +
                   0.25f * cos(2.0f * a - tau * 0.43f - 0.7f);
-  const float beat = sin(tau * 15.0f + 0.5f * cos(2.0f * a + tau * 0.8f) + 0.3f * sin(3.0f * a - tau * 0.5f));
-  if (g < gate || beat < -0.60f) return false;
-  const float x1 = a * (38.0f / 6.2831853f) + tau * 0.06f, x2 = a * (23.0f / 6.2831853f) - tau * 0.17f;
+  const float beat = sin(tau * 9.0f + 0.5f * cos(2.0f * a + tau * 0.8f) + 0.3f * sin(3.0f * a - tau * 0.5f));
+  open = min((g - gate) / 4.3f, (beat + 0.80f) / 1.3f);
+  const float x1 = a * (38.0f / 6.2831853f) + tau * 0.06f, x2 = a * (41.0f / 6.2831853f) - tau * 0.17f;
   const float tooth1 = fabs(x1 - floor(x1) - 0.5f) * 2.0f - 0.5f;
   const float tooth2 = fabs(x2 - floor(x2) - 0.5f) * 2.0f - 0.5f;
   lo = mid + 0.007f * tooth1 + 0.030f * sin(a * 9.0f + tau * 0.5f);
-  hi = mid + thick * (0.35f + 0.65f * min(1.0f, (g - gate) * 2.5f)) + 0.080f * tooth2 + 0.040f * sin(a * 7.0f - tau * 0.4f);
-  body = 0.50f + 0.50f * sqrt(clamp((beat + 0.60f) / 1.1f, 0.0f, 1.0f));
-  return true;
+  hi = mid + thick * (0.35f + 0.65f * clamp((g - gate) * 2.5f, 0.0f, 1.0f)) + 0.030f * tooth2 + 0.040f * sin(a * 7.0f - tau * 0.4f);
+  body = sqrt(clamp((beat + 0.80f) / 1.80f, 0.0f, 1.0f));
 }
 static float3 echoColour(constant Params& p, float tau) {
   const int bands = p.i2;
@@ -1258,13 +1255,10 @@ static float3 echoColour(constant Params& p, float tau) {
 }
 kernel void swirlEchoMain(LARGS) {
   if (id.x >= p.width || id.y >= p.height) return;
-  const int W = int(p.width), H = int(p.height);
-  const int cw = min(W, clamp(p.i1, 64, 960));
-  const int ch = clamp((H * cw + W / 2) / W, 1, H);
-  const int cx = ((int(id.x) + 1) * cw - 1) / W, cy = ((int(id.y) + 1) * ch - 1) / H;
-  const float aspect = float(cw) / float(ch);
-  const float v = 1.0f - (float(cy) + 0.5f) / float(ch) * 2.0f;
-  const float u = (float(cx) + 0.5f) / float(ch) * 2.0f - aspect;
+  const float H = float(p.height);
+  const float aspect = float(p.width) / H;
+  const float v = 1.0f - (float(id.y) + 0.5f) / H * 2.0f;
+  const float u = (float(id.x) + 0.5f) / H * 2.0f - aspect;
   const float frac = tabAt(p, 0), turn = tabAt(p, 1), zoom = tabAt(p, 2), marble = tabAt(p, 5);
   float zx = (u - tabAt(p, 3)) / zoom, zy = (v - tabAt(p, 4)) / zoom;
   if (marble > 0.0f) {
@@ -1286,36 +1280,45 @@ kernel void swirlEchoMain(LARGS) {
     sink += 0.5f * come * log(max(1e-12f, r / (r + 0.40f)));
     steep += 0.5f * come * (1.0f / max(1e-6f, r) - 1.0f / (r + 0.40f));
   }
-  float3 c = float3(0.0f, 0.0f, 0.0f);
+  float3 rgb = float3(0.0f, 0.0f, 0.0f);
   const float rz = sqrt(zx * zx + zy * zy);
-  if (rz > 1e-9f && sink > -27.0f) {
+  if (rz > 1e-9f && sink >= -27.0f) {
     const float U0 = log(rz) + sink;
     const float A0 = atan2(zy, zx) + tabAt(p, 6);
-    const float rim = min(0.42f * 0.030f, 1.25f * (1.0f / rz + steep) * 2.0f / (float(ch) * zoom));
-    for (int k = max(0, int(ceil((0.20f - U0) / 0.030f - frac)) - 1); k < 96; ++k) {
+    const float pix = max(1e-6f, (1.0f / rz + steep) * 2.0f / (H * zoom));
+    const float rimShow = clamp((0.030f / pix - 2.0f) / 3.0f, 0.0f, 1.0f);
+    float cover = 0.0f;
+    for (int k = max(0, int(ceil((0.20f - U0 - pix) / 0.030f - frac)) - 1); k < 96; ++k) {
       const float age = frac + float(k);
       const float uu = U0 + age * 0.030f;
-      if (uu > 1.09f) break;
-      float at = (A0 + age * turn) / 6.2831853f * 512.0f;
+      if (uu > 1.09f + pix) break;
+      float at = (A0 + age * turn) * (512.0f / 6.2831853f);
       at -= floor(at / 512.0f) * 512.0f;
       const int a0 = int(at) % 512, a1 = (a0 + 1) % 512;
       const float fa = at - floor(at);
       const float tau = float(p.i0 - k) / 33.0f;
-      float lo0, hi0, b0, lo1, hi1, b1;
-      if (!echoStamp(tau, float(a0) * (6.2831853f / 512.0f), lo0, hi0, b0)) continue;
-      if (!echoStamp(tau, float(a1) * (6.2831853f / 512.0f), lo1, hi1, b1)) continue;
+      float lo0, hi0, b0, o0, lo1, hi1, b1, o1;
+      echoStamp(tau, float(a0) * (6.2831853f / 512.0f), lo0, hi0, b0, o0);
+      echoStamp(tau, float(a1) * (6.2831853f / 512.0f), lo1, hi1, b1, o1);
       const float lo = lo0 + (lo1 - lo0) * fa, hi = hi0 + (hi1 - hi0) * fa;
-      if (uu < lo || uu > hi) continue;
-      const float lit = b0 + (b1 - b0) * fa;
+      const float body = b0 + (b1 - b0) * fa, open = o0 + (o1 - o0) * fa;
+      const float alpha = clamp(min(uu - lo, hi - uu) / pix + 0.5f, 0.0f, 1.0f) * clamp(open / pix + 0.5f, 0.0f, 1.0f);
+      if (alpha <= 0.0f) continue;
       const float fade = clamp((96.0f - (float(k) + frac)) / 36.0f, 0.0f, 1.0f);
-      const float shade = (0.86f + 0.14f * min(1.0f, (uu - lo) / (0.030f * 1.6f))) * fade * lit;
-      c = echoColour(p, tau) * shade;
-      if (uu - lo < rim) c = c + (float3(1.0f, 1.0f, 1.0f) - c) * 0.42f;   // the lit rim: one line per copy
-      else if (hi - uu < rim * 0.8f) c *= 0.35f;
-      break;
+      const float glow = clamp((body - 0.80f) / 0.20f, 0.0f, 1.0f);
+      const float gloss = 0.30f * glow * glow * fade;
+      const float shade = (0.40f + 0.60f * body) * fade;
+      const float rim = 0.55f * rimShow * fade * clamp(1.0f - (uu - lo) / (1.2f * pix), 0.0f, 1.0f);
+      const float w = (1.0f - cover) * alpha;
+      float3 c = echoColour(p, tau) * shade;
+      c += (float3(1.0f, 1.0f, 1.0f) - c) * gloss;
+      c += (float3(1.0f, 1.0f, 1.0f) - c) * rim;
+      rgb += w * c;
+      cover += w;
+      if (cover > 0.996f) break;
     }
   }
-  put(dst, id, float4(floor(clamp(c, float3(0.0f), float3(1.0f)) * 255.0f + 0.5f), 255.0f));
+  put(dst, id, float4(floor(clamp(rgb, float3(0.0f), float3(1.0f)) * 255.0f + 0.5f), 255.0f));
 }
 
 // ---------------------------------------------------------------------------
