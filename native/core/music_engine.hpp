@@ -268,6 +268,17 @@ class Engine {
 
   // The song it plays, read every row (so an edit is heard on the next one).
   void setSong(const Song* song) { song_ = song; }
+  // The engine's OWN copy of the song, for an engine that another thread
+  // renders from (a deck): the editor changes its song whenever it likes, and
+  // this copy changes only here, under whatever lock the caller holds for
+  // render(). Copied only when it differs, so a song nobody edits costs one
+  // comparison.
+  void adoptSong(const Song& song) {
+    if (song_ != &own_ || !(own_ == song)) {
+      own_ = song;
+      song_ = &own_;
+    }
+  }
   const Song* song() const { return song_; }
 
   // What instrument n (1-based) plays. A missing one plays nothing.
@@ -712,6 +723,7 @@ class Engine {
   int rate_;
   double now_ = 0.0;
   const Song* song_ = nullptr;
+  Song own_;
   std::vector<InstrumentMedia> media_;
   bool playing_ = false;
   Seq P_;

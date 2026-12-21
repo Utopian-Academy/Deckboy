@@ -136,11 +136,13 @@ struct Cell {
 
 struct Pattern {
   std::vector<std::vector<Cell>> rows;   // rows x channels
+  bool operator==(const Pattern&) const = default;
 };
 
 struct Channel {
   std::string name;
   int pan = 0x80;   // 00 left, 80 centre, FF right
+  bool operator==(const Channel&) const = default;
 };
 
 // An ADSR time keeps its unit: ticks follow the tempo, ms stay fixed.
@@ -158,12 +160,14 @@ enum class LoopMode { None, Forward, PingPong };
 struct AmpStep {
   int a = 100;   // gain in percent at the region's start
   int b = 100;   // ... and at its end
+  bool operator==(const AmpStep&) const = default;
 };
 
 struct FocusKey {
   double t = 0.0;   // seconds on the clip's own timeline
   double x = 0.5;   // 0-1 across the frame
   double y = 0.5;
+  bool operator==(const FocusKey&) const = default;
 };
 
 // An instrument is a REGION of a media file (a video, or a sound file for a
@@ -191,6 +195,7 @@ struct Instrument {
   std::vector<FocusKey> focus;
   std::string source;
   std::vector<std::string> tags;
+  bool operator==(const Instrument&) const = default;
 };
 
 struct Song {
@@ -202,6 +207,7 @@ struct Song {
   std::vector<Pattern> patterns;
   std::vector<int> order {0};
   std::vector<Instrument> instruments;   // instrument n is instruments[n - 1]
+  bool operator==(const Song&) const = default;
 
   int channelCount() const { return static_cast<int>(channels.size()); }
   const Instrument* instrument(int n) const {

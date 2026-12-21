@@ -583,6 +583,23 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_ndi_event.py --exe ./build/Deckboy
 
+      # THE TRACKER'S MUSIC MODE: clips and a sound as instruments, the song
+      # played on the desk, carried on air by a playlist's Tracker source
+      # (picture and sound on the programme), rendered to a file, and show
+      # mode as it was. Its pictures and clips are uploaded for a person.
+      - name: The tracker's music mode
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_music.py --exe ./build/Deckboy --out build/tracker-music
+
+      - name: Upload the music mode's pictures and clips
+        if: always() && matrix.features == 'all'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: tracker-music-mode-evidence
+          path: build/tracker-music/
+          if-no-files-found: warn
+
       # SPIN: GEOLFO ROTATION SPIN and FX LFO <n> <slot> SPIN on an angle,
       # and the refusals (not an angle, a way that is not RIGHT or LEFT).
       - name: Spin on an angle

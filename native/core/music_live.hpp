@@ -51,7 +51,10 @@ class Live {
     lastDeckPullMs_ = wallMs;
     if (!engine_.playing()) {
       engine_.play(Engine::Mode::Song);
-      startedByDeck_ = true;
+      startedByDeck_ = engine_.playing();
+      // No song in the engine yet (the desk had not used the music mode
+      // since the show opened): the desk starts it on its next frame.
+      deckWantsStart_ = !engine_.playing();
     }
   }
 
@@ -90,6 +93,13 @@ class Live {
 
   // The deck stopped listening: a song it started stops too.
   void service(std::uint64_t wallMs) {
+    if (deckWantsStart_) {
+      deckWantsStart_ = false;
+      if (deckListening(wallMs) && !engine_.playing()) {
+        engine_.play(Engine::Mode::Song);
+        startedByDeck_ = engine_.playing();
+      }
+    }
     if (startedByDeck_ && !deckListening(wallMs)) {
       if (engine_.playing()) engine_.stop();
       startedByDeck_ = false;
@@ -109,6 +119,7 @@ class Live {
   Engine engine_ {48000};
   std::uint64_t lastDeckPullMs_ = 0;
   bool startedByDeck_ = false;
+  bool deckWantsStart_ = false;
   Sink sink_ = Sink::None;
   double heardRendered_ = 0.0;
   double heardQueued_ = 0.0;

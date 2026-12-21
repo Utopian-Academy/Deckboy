@@ -10,6 +10,7 @@
 // speed, or a tile that shows the wrong frame fails here and not on stage.
 
 #include "core/music_engine.hpp"
+#include "core/music_live.hpp"
 #include "core/music_tracker.hpp"
 #include "core/poop_import.hpp"
 
@@ -505,6 +506,39 @@ int main() {
     check(!importPoop(damaged).parsed.errors.empty(), "a damaged .poop is refused (CRC)");
     const auto folder = writeStoredZip({{"Song/song.txt", bytes(songTxt)}, {"Song/patterns/00.txt", bytes(pat)}, {"Song/videos/01.mp4", video}});
     check(importPoop(folder).parsed.ok(), "a zip of the song's folder opens too");
+  }
+
+  // ------------------------------------------- the live engine and its song
+  {
+    // The deck's engine renders from its own copy: the editor's song can
+    // change (even grow its vectors) with no lock, and the engine sees it only
+    // when the desk hands it over.
+    Engine e(48000);
+    Song edited = newSong();
+    edited.title = "One";
+    e.adoptSong(edited);
+    edited.title = "Two";
+    edited.patterns.push_back(newPattern(32, edited.channelCount()));
+    check(e.song() && e.song()->title == "One" && e.song()->patterns.size() == 1,
+          "the engine keeps its own copy of the song");
+    e.adoptSong(edited);
+    check(e.song()->title == "Two" && e.song()->patterns.size() == 2, "...and takes the edit when handed it");
+
+    // A deck that takes the source before the desk has handed the engine a
+    // song: the song starts as soon as it has one, while the deck listens.
+    auto& live = Live::get();
+    std::lock_guard<std::mutex> lock(live.mutex());
+    live.engine().setSong(nullptr);
+    live.engine().stop();
+    live.deckTook(1000);
+    check(!live.engine().playing(), "no song yet: nothing plays");
+    Song s = newSong();
+    s.patterns[0].rows[0][0] = Cell {48, 0, -1, -1, 0};
+    live.engine().adoptSong(s);
+    live.service(1100);
+    check(live.engine().playing() && live.startedByDeck(), "the deck's song starts once the engine has one");
+    live.service(2000);
+    check(!live.engine().playing(), "...and stops when the deck stops listening");
   }
 
   std::cout << (checks - failures) << " of " << checks << " music tracker checks passed\n";

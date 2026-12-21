@@ -323,7 +323,7 @@
                        musicStream_ != nullptr;
     if (!inUse) return;
     musicNormalise();
-    engine.setSong(&musicSong());
+    engine.adoptSong(musicSong());
     live.setShape(project_.musicShape);
     const auto& s = musicSong();
     for (int i = 0; i < static_cast<int>(s.instruments.size()); ++i) {
@@ -382,7 +382,7 @@
     std::lock_guard<std::mutex> lock(live.mutex());
     live.clearStartedByDeck();
     auto& engine = live.engine();
-    engine.setSong(&musicSong());
+    engine.adoptSong(musicSong());
     engine.setLoopPattern(musicPattern_);
     if (pattern) {
       engine.play(deckboy::music::Engine::Mode::Pattern, 0, fromCursor ? musicRow_ : 0);
@@ -483,7 +483,7 @@
   void musicPreview(int note, int ch) {
     auto& live = deckboy::music::Live::get();
     std::lock_guard<std::mutex> lock(live.mutex());
-    live.engine().setSong(&musicSong());
+    live.engine().adoptSong(musicSong());
     if (const auto* I = musicSong().instrument(musicInst_)) {
       live.engine().setMedia(musicInst_, musicMediaFor(*I));
     }
@@ -1247,7 +1247,7 @@
         auto& live = Live::get();
         std::lock_guard<std::mutex> lock(live.mutex());
         if (const Instrument* I = s.instrument(musicInst_)) {
-          live.engine().setSong(&musicSong());
+          live.engine().adoptSong(musicSong());
           live.engine().setMedia(musicInst_, musicMediaFor(*I));
           live.engine().previewNote(musicInst_, musicCh_, I->baseNote, code == kMbInstPlayStart);
         }
@@ -2189,7 +2189,15 @@
       return;
     }
     if (sub == "SONG") {
-      remoteCommandDetail_ = formatSong(s);
+      // One line: a reply ends at its first newline, so the song's lines are
+      // joined with " // " (no line of the format contains it).
+      std::string text = formatSong(s);
+      std::string line;
+      for (char ch : text) {
+        if (ch == '\r') continue;
+        line += ch == '\n' ? std::string(" // ") : std::string(1, ch);
+      }
+      remoteCommandDetail_ = line;
       return;
     }
     failRemoteCommand("MUSIC: PLAY STOP MODE BPM SPEED CHANNELS TITLE INST CELL PATTERN ORDER MUTE SOLO IMPORT RENDER SHAPE LOADED SONG NEW");
