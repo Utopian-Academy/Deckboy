@@ -1616,6 +1616,17 @@ if(BUILD_TESTING)
   target_include_directories(deckboy-follow-sync-check PRIVATE native)
   add_test(NAME follow-sync COMMAND deckboy-follow-sync-check)
   set_tests_properties(follow-sync PROPERTIES TIMEOUT 15)
+  # The tracker's music mode (native/core/music_tracker.hpp, music_engine.hpp,
+  # poop_import.hpp): songs written and read back, and played into memory.
+  add_executable(deckboy-music-tracker-check tools/music_tracker_check.cpp)
+  target_include_directories(deckboy-music-tracker-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-music-tracker-check PRIVATE /W3 /EHsc /utf-8)
+  else()
+    target_compile_options(deckboy-music-tracker-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+  endif()
+  add_test(NAME music-tracker COMMAND deckboy-music-tracker-check)
+  set_tests_properties(music-tracker PROPERTIES TIMEOUT 60)
   # Unicode's bidi conformance files against native/core/bidi.cpp. CI fetches
   # BidiTest.txt and BidiCharacterTest.txt for the Unicode version the tables
   # were generated from and runs this; see tools/bidi_check.cpp.
