@@ -14447,18 +14447,19 @@ void buildSwirlEcho(DecodedFrame& frame, double t, const SwirlSettings& settings
   const double flow = std::clamp(settings.flow, 0.0, 3.0);
   const double eyeU = (std::clamp(settings.centreX, 0.0, 1.0) - 0.5) * 2.0 * aspect;
   const double eyeV = (0.5 - std::clamp(settings.centreY, 0.0, 1.0)) * 2.0;
-  constexpr int kCopies = 200, kTable = 512;
+  constexpr int kCopies = 96, kTable = 512;
   constexpr double kTwoPi = 6.283185307179586;
   constexpr double kRate = 33.0;   // copies laid per unit of t
   const double shrink = 0.030;     // log radius each copy falls toward the eye
-  const double turn = shrink * (0.15 + 0.55 * twist);   // radians per copy: how tightly the arms wind   // and the angle it turns
+  const double turn = shrink * (0.30 + 0.90 * twist);   // radians per copy: how tightly the arms wind   // and the angle it turns
   const double f = t * kRate;
   const double n0 = std::floor(f), frac = f - n0;
   const long long newest = static_cast<long long>(n0);
 
   struct Copy {
-    float lo[kTable], hi[kTable];
+    float lo[kTable], hi[kTable], body[kTable];
     float col[3];
+    float fade;
   };
   std::vector<Copy> copies(kCopies);
   double bandLo = 1e9, bandHi = -1e9;
@@ -14467,17 +14468,17 @@ void buildSwirlEcho(DecodedFrame& frame, double t, const SwirlSettings& settings
     const long long id = newest - k;
     const double tau = static_cast<double>(id) / kRate;
     Copy& C = copies[static_cast<std::size_t>(k)];
-    const double mid = std::log(1.45) + 0.18 * std::sin(tau * 0.71 + 0.4) + 0.08 * std::sin(tau * 1.9);
+    const double mid = std::log(1.65) + 0.18 * std::sin(tau * 0.71 + 0.4) + 0.08 * std::sin(tau * 1.9);
     const double thick = 0.16 + 0.08 * std::sin(tau * 0.53 + 2.0);
     const double p1 = tau * 0.90, p2 = -tau * 1.30 + 1.1, p3 = tau * 0.43 + 0.7;
-    const double gate = -0.40 + 0.20 * std::sin(tau * 0.37 + 1.3);
+    const double gate = -0.52 + 0.20 * std::sin(tau * 0.37 + 1.3);
     for (int i = 0; i < kTable; ++i) {
       const double a = i * kTwoPi / kTable;
       const double g = 0.55 * std::cos(5 * a + p1) + 0.35 * std::cos(3 * a + p2) + 0.25 * std::cos(2 * a - p3);
       // The ring is laid in beats, not all the time, so black rings fall
       // into the eye between the bands; slanted by the angle, they wind.
-      const double beat = std::sin(tau * 15.0 + 0.9 * std::cos(2 * a + tau * 0.8) + 0.6 * std::sin(3 * a - tau * 0.5));
-      if (g < gate || beat < -0.62) {
+      const double beat = std::sin(tau * 15.0 + 0.5 * std::cos(2 * a + tau * 0.8) + 0.3 * std::sin(3 * a - tau * 0.5));
+      if (g < gate || beat < -0.60) {
         C.lo[i] = 1.0f;
         C.hi[i] = -1.0f;   // empty here: a gap the black shows through
         continue;
@@ -14485,12 +14486,15 @@ void buildSwirlEcho(DecodedFrame& frame, double t, const SwirlSettings& settings
       // Torn edges: a fine zigzag along the cut, the same from one copy to
       // the next but sliding slowly, so the rims stack into parallel lines.
       auto tooth = [](double x) { x -= std::floor(x); return std::fabs(x - 0.5) * 2.0 - 0.5; };
-      const double jagLo = 0.022 * tooth(a * 38.0 / kTwoPi + tau * 0.06) + 0.030 * std::sin(a * 11.0 + tau * 0.5);
+      const double jagLo = 0.007 * tooth(a * 38.0 / kTwoPi + tau * 0.06) + 0.030 * std::sin(a * 9.0 + tau * 0.5);
       const double jagHi = 0.080 * tooth(a * 23.0 / kTwoPi - tau * 0.17) + 0.040 * std::sin(a * 7.0 - tau * 0.4);
       // A narrow ring: only the newest copy shows whole, so the outside is
       // a torn rim and not a flat field; the arms are the copies inside it.
       const double body = thick * (0.35 + 0.65 * std::min(1.0, (g - gate) * 2.5));
       C.lo[i] = static_cast<float>(mid + jagLo);
+      // Each band is lit in its middle and darker toward its edges, so the
+      // arms read as rounded tubes.
+      C.body[i] = static_cast<float>(0.50 + 0.50 * std::sqrt(std::clamp((beat + 0.60) / 1.1, 0.0, 1.0)));
       C.hi[i] = static_cast<float>(mid + body + jagHi);
       bandLo = std::min(bandLo, static_cast<double>(C.lo[i]));
       bandHi = std::max(bandHi, static_cast<double>(C.hi[i]));
@@ -14508,9 +14512,9 @@ void buildSwirlEcho(DecodedFrame& frame, double t, const SwirlSettings& settings
       for (int c = 0; c < 3; ++c)
         base[c] = static_cast<std::uint8_t>(std::lround(palette[k0][c] + (palette[k1][c] - palette[k0][c]) * fr));
     }
-    // Now and then a few copies in a row take the opposite hue: a seam of
-    // orange through purple, as in the clip.
-    const bool seam = swirlHash01(id / 2, 21) < 0.035;
+    // Now and then the colour swings warm for a while: orange through
+    // purple, as in the clip.
+    const double seam = std::pow(std::max(0.0, std::sin(tau * 0.9 + 2.0 * std::sin(tau * 0.31))), 6.0);
     // Lifted to a strong colour and turned slowly round the wheel.
     double r = base[0] / 255.0, gg = base[1] / 255.0, b = base[2] / 255.0;
     const double hiC = std::max({r, gg, b}), loC = std::min({r, gg, b}), delta = hiC - loC;
@@ -14518,15 +14522,16 @@ void buildSwirlEcho(DecodedFrame& frame, double t, const SwirlSettings& settings
     if (delta > 0.0) h = hiC == r ? (gg - b) / delta : hiC == gg ? (b - r) / delta + 2 : (r - gg) / delta + 4;
     double s = hiC > 0.0 ? delta / hiC : 0.0;
     if (s > 0.05) {
-      s = std::max(s, 0.62) * (0.80 + 0.20 * std::sin(tau * 1.7 + 0.5));   // now and then toward pastel
-      h += hueDrift + (seam ? 2.2 : 0.0);
+      s = std::max(s, 0.74) * (0.80 + 0.20 * std::sin(tau * 1.7 + 0.5));   // now and then toward pastel
+      h += hueDrift + 1.2 * seam;
     }
-    const double v = 0.66 + 0.34 * std::max(hiC, 0.5 + 0.5 * std::sin(tau * 0.9));
+    const double v = 0.52 + 0.48 * std::max(hiC, 0.5 + 0.5 * std::sin(tau * 0.9));
     h = std::fmod(std::fmod(h, 6.0) + 6.0, 6.0);
     const double fh = h - std::floor(h), p = v * (1 - s), q = v * (1 - s * fh), u = v * (1 - s * (1 - fh));
     const double sectors[6][3] {{v, u, p}, {q, v, p}, {p, v, u}, {p, q, v}, {u, p, v}, {v, p, q}};
     const auto& cc = sectors[static_cast<int>(h) % 6];
     for (int c = 0; c < 3; ++c) C.col[c] = static_cast<float>(cc[c]);
+    C.fade = static_cast<float>(std::clamp((kCopies - (k + frac)) / 36.0, 0.0, 1.0));
   }
   // FLOW: now and then a second and a third eye swim in from far off. Each
   // is a zero of the map the copies are traced through, so each has its own
@@ -14542,7 +14547,7 @@ void buildSwirlEcho(DecodedFrame& frame, double t, const SwirlSettings& settings
   eyeAt(0.0, 0.090, t * 0.11, c2x, c2y);
   eyeAt(2.4, 0.071, t * -0.09 + 2.5, c3x, c3y);
   const double marble = 0.12 * flow;
-  const double spin = t * 1.7;   // the whole picture turns, as the clip's does
+  const double spin = t * 2.4;   // the whole picture turns, as the clip's does
   deckboy::effects::detail::parallelRows(ch, cw * 40, [&](int r0, int r1) {
     for (int cy = r0; cy < r1; ++cy) {
       const double v = 1.0 - (cy + 0.5) / ch * 2.0;
@@ -14601,10 +14606,12 @@ void buildSwirlEcho(DecodedFrame& frame, double t, const SwirlSettings& settings
             const double lo = C.lo[i0] + (C.lo[i1] - C.lo[i0]) * fa;
             const double hi = C.hi[i0] + (C.hi[i1] - C.hi[i0]) * fa;
             if (uu < lo || uu > hi) continue;
-            const float shade = static_cast<float>(0.70 + 0.30 * std::min(1.0, (uu - lo) / (shrink * 1.6)));
+            // Older copies darken toward the eye, which ends in black.
+            const float lit = C.body[i0] + (C.body[i1] - C.body[i0]) * fa;
+            const float shade = static_cast<float>((0.86 + 0.14 * std::min(1.0, (uu - lo) / (shrink * 1.6))) * C.fade) * lit;
             c = {C.col[0] * shade, C.col[1] * shade, C.col[2] * shade};
             if (uu - lo < rim) {   // the lit rim: one fine line per copy
-              for (float& e : c) e = e + (1.0f - e) * 0.70f;
+              for (float& e : c) e = e + (1.0f - e) * 0.42f;
             } else if (hi - uu < rim * 0.8) {
               for (float& e : c) e *= 0.35f;
             }
