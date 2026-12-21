@@ -134,15 +134,11 @@
     if (kept.size() > kRecentProjectsKept) {
       kept.resize(kRecentProjectsKept);
     }
-    std::error_code ec;
-    fs::create_directories(recentProjectsFile().parent_path(), ec);
-    std::ofstream output(recentProjectsFile(), std::ios::binary | std::ios::trunc);
-    if (!output) {
-      return;
-    }
+    std::string text;
     for (const fs::path& entry : kept) {
-      output << entry.string() << "\n";
+      text += entry.string() + "\n";
     }
+    deckboy::core::replaceFileAtomically(recentProjectsFile(), text);
   }
 
   // A SHOW THAT KILLED DECKBOY IS NOT REOPENED BY ITSELF. Opening a show
@@ -210,13 +206,8 @@
     // call sites rather than a fourth set that could miss one.
     noteRecentProject(projectFile);
     fs::path normalized = normalizeProjectPath(projectFile);
-    std::error_code ec;
-    fs::create_directories(lastOpenedProjectPointerFile().parent_path(), ec);
-    std::ofstream output(lastOpenedProjectPointerFile(), std::ios::binary | std::ios::trunc);
-    if (!output) {
-      return;
-    }
-    output << normalized.string();
+    // Replaced whole: a torn pointer made the next start open the default show.
+    deckboy::core::replaceFileAtomically(lastOpenedProjectPointerFile(), normalized.string());
   }
 
   fs::path normalizeProjectPath(fs::path path) const {

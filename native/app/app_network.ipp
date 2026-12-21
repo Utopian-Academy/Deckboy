@@ -1852,11 +1852,12 @@
   }
 
   // Caller holds webMonitorDirMutex_.
+  // Replaced whole: a crash or a full disk mid-write used to leave a
+  // truncated file, and every paired phone needed pairing again.
   void saveWebRemoteKeysLocked() {
-    std::error_code ec;
-    dbfs::create_directories(webRemoteKeysPath().parent_path(), ec);
-    std::ofstream out(webRemoteKeysPath(), std::ios::trunc);
-    for (const auto& entry : webRemoteDeviceKeys_) out << entry.first << '\t' << entry.second << '\n';
+    std::string text;
+    for (const auto& entry : webRemoteDeviceKeys_) text += entry.first + '\t' + entry.second + '\n';
+    deckboy::core::replaceFileAtomically(webRemoteKeysPath(), text);
   }
 
   int pairedPhoneCount() {

@@ -35,6 +35,7 @@
 #include "core/paths.hpp"
 #include "core/subtitle_parser.hpp"
 #include "core/watch_folder.hpp"
+#include "core/atomic_file.hpp"
 #include "engine/media_engine.hpp"
 #include "engine/stage_timings.hpp"
 #if defined(__linux__) && DECKBOY_INPROC_DECODE
@@ -439,34 +440,23 @@ std::vector<PlaylistEntry> readPlaylist(const fs::path& file, const Report& repo
 
 bool writePlaylist(const fs::path& file, const std::vector<Cue>& cues) {
   const fs::path dir = fs::absolute(file).parent_path();
-  const fs::path temp = file.string() + ".tmp";
-  {
-    std::ofstream out(temp, std::ios::binary | std::ios::trunc);
-    if (!out) return false;
-    out << "#EXTM3U\n";
-    for (const Cue& c : cues) {
-      out << "#EXTINF:" << (c.duration > 0.0 ? c.duration : -1.0) << "," << c.name << "\n";
-      if (c.loop || c.kind == CueKind::Image) {
-        out << "#DECKBOY:loop=" << (c.loop ? 1 : 0);
-        if (c.kind == CueKind::Image) out << ";still=" << c.stillDurationSeconds;
-        out << "\n";
-      }
-      if (c.path.rfind("pattern://", 0) == 0) { out << c.path << "\n"; continue; }
-      fs::path p = fs::path(c.path);
-      const fs::path rel = p.lexically_relative(dir);
-      const bool inside = !rel.empty() && rel.native().find(fs::path("..").native()) != 0;
-      out << utf8Of(inside ? rel : p) << "\n";
+  std::ostringstream out;
+  out << "#EXTM3U\n";
+  for (const Cue& c : cues) {
+    out << "#EXTINF:" << (c.duration > 0.0 ? c.duration : -1.0) << "," << c.name << "\n";
+    if (c.loop || c.kind == CueKind::Image) {
+      out << "#DECKBOY:loop=" << (c.loop ? 1 : 0);
+      if (c.kind == CueKind::Image) out << ";still=" << c.stillDurationSeconds;
+      out << "\n";
     }
-    out.close();
-    if (!out) return false;
+    if (c.path.rfind("pattern://", 0) == 0) { out << c.path << "\n"; continue; }
+    fs::path p = fs::path(c.path);
+    const fs::path rel = p.lexically_relative(dir);
+    const bool inside = !rel.empty() && rel.native().find(fs::path("..").native()) != 0;
+    out << utf8Of(inside ? rel : p) << "\n";
   }
-  std::error_code ec;
-  fs::rename(temp, file, ec);
-  if (ec) {
-    fs::remove(file, ec);
-    fs::rename(temp, file, ec);
-  }
-  return !ec;
+  // The old playlist stays whole if this cannot replace it (core/atomic_file.hpp).
+  return deckboy::core::replaceFileAtomically(file, out.str());
 }
 
 // Inputs with any playlists opened up into their entries, and the playlist
