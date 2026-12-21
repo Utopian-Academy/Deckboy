@@ -346,6 +346,8 @@ def main():
         if os.path.exists(path):
             to_png(path)
 
+        # Where the playlist's source was drawn: on the graphics card or the CPU.
+        db.log_excerpt(r"gpu-sources", lines=6)
         if fails:
             # The app's own account of the music mode and the deck's sound.
             db.log_excerpt(r"music|tracker|audio|sound", lines=40)

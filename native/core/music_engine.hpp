@@ -61,6 +61,12 @@ struct Picture {
   };
   std::vector<Frame> frames;
   // The frame showing at file time t: the last one at or before it.
+  // The index of the frame at(t) returns, or -1.
+  int indexAt(double t) const {
+    if (frames.empty()) return -1;
+    auto it = std::upper_bound(frames.begin(), frames.end(), t, [](double v, const Frame& f) { return v < f.t; });
+    return it == frames.begin() ? 0 : static_cast<int>(it - frames.begin()) - 1;
+  }
   const Frame* at(double t) const {
     if (frames.empty()) return nullptr;
     auto it = std::upper_bound(frames.begin(), frames.end(), t, [](double v, const Frame& f) { return v < f.t; });
@@ -73,6 +79,40 @@ struct InstrumentMedia {
   std::shared_ptr<const Sound> sound;
   std::shared_ptr<const Picture> picture;
 };
+
+// WHAT ONE MOMENT OF THE SONG LOOKS LIKE, as a list of things to draw: the
+// CPU rasters it (Engine::compose, rasterDrawList) and an output's graphics
+// card draws the same list with its renderer (gpu_effects.cpp), so the two
+// pictures are one picture. Clip frames are held by their Picture, shared:
+// a list stays valid on another thread after the voice that made it is gone.
+struct TileDraw {
+  int x0 = 0, y0 = 0, x1 = 0, y1 = 0;          // the tile on the frame, clipped to it
+  // A CLIP'S FRAME: picture->frames[frame], its part (sx, sy, sw, sh)
+  // stretched over (dx, dy, dw, dh) -- which may overhang the tile, cut to it.
+  std::shared_ptr<const Picture> picture;
+  int frame = -1;
+  double sx = 0, sy = 0, sw = 0, sh = 0;
+  double dx = 0, dy = 0, dw = 0, dh = 0;
+  double bright = 1.0;                         // the frame's colour times this
+  // A SOUND WITH NO PICTURE: the tile washed in its colour, and one bar per
+  // column of the waveform (x, top, bottom), barW wide.
+  std::uint32_t colour = 0;
+  double wash = 0.0;
+  double barAlpha = 0.0;
+  int barW = 1;
+  std::vector<std::int32_t> bars;              // x, top, bottom; x, top, bottom; ...
+  double invert = 0.0;                         // Ixx
+  double dark = 0.0;                           // a muted channel dimmed
+  std::uint32_t accent = 0;                    // the hit flash's border
+  double borderAlpha = 0.0;
+  int borderW = 0;
+};
+
+struct DrawList {
+  int w = 0, h = 0;
+  std::vector<TileDraw> tiles;
+};
+inline void rasterDrawList(const DrawList& L, std::uint8_t* rgba, int stride);
 
 // FT2's sample editor Volume: a gain from a% at the start to b% at the end,
 // clipped at full scale after each step (so 200-200 distorts, as in FT2).
@@ -497,8 +537,19 @@ class Engine {
       }
     }
     if (!song_) return;
+    rasterDrawList(drawList(t, w, h, opt), rgba, stride);
+  }
+
+  // The moment t as a list of things to draw (see TileDraw): what compose
+  // rasters, and what an output's graphics card draws instead.
+  DrawList drawList(double t, int w, int h, const ComposeOptions& opt = {}) const {
+    DrawList L;
+    L.w = w;
+    L.h = h;
+    if (!song_ || w <= 0 || h <= 0) return L;
     const double scale = std::min(w, h) / 540.0;
-    for (const Tile& T : tiles(t, w, h)) drawTile(T, t, rgba, w, h, stride, scale, opt);
+    for (const Tile& T : tiles(t, w, h)) L.tiles.push_back(describeTile(T, t, w, h, scale, opt));
+    return L;
   }
 
   // The grid for n channels in a w x h frame: 9:16 and square stack one to
@@ -1208,8 +1259,99 @@ class Engine {
     }
   }
 
-  static void fillRect(std::uint8_t* rgba, int w, int h, int stride, int x0, int y0, int x1, int y1, std::uint32_t rgb,
-                       double alpha) {
+  // ONE TILE, described: what drawTile used to draw straight into the frame.
+  // The CPU and the card each draw this (rasterTile / gpu_effects.cpp).
+  TileDraw describeTile(const Tile& T, double t, int w, int h, double scale, const ComposeOptions& opt) const {
+    TileDraw D;
+    const int ch = T.ch;
+    double punch = 0, inv = 0;
+    visualFx(ch, t, punch, inv);
+    const Voice* v = shownVoice(ch, t);
+    D.x0 = std::max(0, T.x);
+    D.y0 = std::max(0, T.y);
+    D.x1 = std::min(w, T.x + T.w);
+    D.y1 = std::min(h, T.y + T.h);
+    if (D.x1 <= D.x0 || D.y1 <= D.y0) return D;
+    const int cx0 = D.x0, cy0 = D.y0, cx1 = D.x1, cy1 = D.y1;
+    if (v) {
+      const double bright = std::sqrt(std::clamp(v->gainAt(t), 0.0, 1.0));
+      const double zoom = 1 + punch * 0.35;
+      const double dw = T.w * zoom, dh = T.h * zoom;
+      const double dx = T.x + (T.w - dw) / 2 + punch * 10 * scale * std::sin(t * 97);
+      const double dy = T.y + (T.h - dh) / 2 + punch * 8 * scale * std::cos(t * 83);
+      const double pos = v->posAt(t);
+      const double fileT = v->I.start + pos + v->I.avOffsetMs / 1000.0;
+      const int fi = v->picture ? v->picture->indexAt(fileT) : -1;
+      const Picture::Frame* fr = fi >= 0 ? &v->picture->frames[static_cast<std::size_t>(fi)] : nullptr;
+      D.bright = bright;
+      if (fr && fr->w > 0 && fr->h > 0 && fr->rgba.size() >= static_cast<std::size_t>(fr->w) * fr->h * 4) {
+        // cover: the part of the frame a box of this shape shows, around the focus
+        const FocusKey f = focusAt(v->I, fileT);
+        const double aspect = dw / std::max(1.0, dh);
+        D.picture = v->picture;
+        D.frame = fi;
+        D.sw = std::min<double>(fr->w, fr->h * aspect);
+        D.sh = D.sw / aspect;
+        D.sx = std::clamp(f.x * fr->w - D.sw / 2, 0.0, fr->w - D.sw);
+        D.sy = std::clamp(f.y * fr->h - D.sh / 2, 0.0, fr->h - D.sh);
+        D.dx = dx;
+        D.dy = dy;
+        D.dw = dw;
+        D.dh = dh;
+      } else if (v->sound && !v->sound->pcm.empty()) {
+        // A SOUND WITH NO PICTURE: its waveform around where it plays, in
+        // the instrument's own colour, as bright as it sounds.
+        const double hue = std::fmod(v->inst * 0.137, 1.0);
+        const auto chan = [&](double off) {
+          const double k = std::fmod(hue + off, 1.0) * 6.0;
+          const double c = std::clamp(std::fabs(std::fmod(k, 6.0) - 3.0) - 1.0, 0.0, 1.0);
+          return static_cast<int>(70 + 185 * c);
+        };
+        D.colour = (static_cast<std::uint32_t>(chan(0.0)) << 16) | (static_cast<std::uint32_t>(chan(2.0 / 3.0)) << 8) |
+                   static_cast<std::uint32_t>(chan(1.0 / 3.0));
+        D.wash = 0.12 * bright;
+        D.barAlpha = bright;
+        D.barW = 1;
+        const Sound& S = *v->sound;
+        const int mid = (cy0 + cy1) / 2, half = std::max(1, (cy1 - cy0) / 2 - 2);
+        const double span = 0.04;   // seconds across the tile
+        const int thick = std::max(1, static_cast<int>(scale));
+        D.bars.reserve(static_cast<std::size_t>(cx1 - cx0) * 3);
+        for (int x = cx0; x < cx1; ++x) {
+          const double at = pos + ((x - cx0) / std::max(1.0, static_cast<double>(cx1 - cx0)) - 0.5) * span;
+          const long i = static_cast<long>(at * S.rate);
+          double sv = 0;
+          if (i >= 0 && static_cast<std::size_t>(i) < S.frames()) sv = 0.5 * (S.pcm[static_cast<std::size_t>(i) * 2] + S.pcm[static_cast<std::size_t>(i) * 2 + 1]);
+          const int yy = mid - static_cast<int>(sv * half * 1.6);
+          const int ya = std::min(mid, yy), yb = std::max(mid, yy) + 1;
+          D.bars.push_back(x);
+          D.bars.push_back(std::max(cy0, ya));
+          D.bars.push_back(std::min(cy1, yb + thick));
+        }
+      }
+    }
+    D.invert = inv > 0.01 ? std::clamp(inv, 0.0, 1.0) : 0.0;
+    if (opt.muteDark && muted(ch)) D.dark = 0.75;
+    if (opt.hitFlash) {
+      double lastHit = -kNever;
+      for (const Voice& x : voices_[static_cast<std::size_t>(ch)]) {
+        if (x.hitT <= t && x.hitT > lastHit) lastHit = x.hitT;
+      }
+      const double ha = lastHit > -kNever ? std::exp(-(t - lastHit) / 0.09) : 0.0;
+      D.borderW = std::max(1, static_cast<int>(std::lround((1 + ha * 4) * scale)));
+      D.borderAlpha = 0.15 + ha * 0.85;
+      D.accent = opt.accent;
+    }
+    return D;
+  }
+};
+
+// A DRAW LIST ON THE CPU, into an RGBA frame already cleared to black. The
+// card draws the same list (gpu_effects.cpp, drawTrackerOnCard); keep the two
+// in step.
+inline void rasterDrawList(const DrawList& L, std::uint8_t* rgba, int stride) {
+  const int w = L.w, h = L.h;
+  const auto fill = [&](int x0, int y0, int x1, int y1, std::uint32_t rgb, double alpha) {
     x0 = std::max(0, x0);
     y0 = std::max(0, y0);
     x1 = std::min(w, x1);
@@ -1224,76 +1366,38 @@ class Engine {
         p[2] = static_cast<std::uint8_t>(p[2] + (((b - p[2]) * a) >> 8));
       }
     }
-  }
-
-  void drawTile(const Tile& T, double t, std::uint8_t* rgba, int w, int h, int stride, double scale,
-                const ComposeOptions& opt) const {
-    const int ch = T.ch;
-    double punch = 0, inv = 0;
-    visualFx(ch, t, punch, inv);
-    const Voice* v = shownVoice(ch, t);
-    const int cx0 = std::max(0, T.x), cy0 = std::max(0, T.y), cx1 = std::min(w, T.x + T.w), cy1 = std::min(h, T.y + T.h);
-    if (cx1 <= cx0 || cy1 <= cy0) return;
+  };
+  for (const TileDraw& D : L.tiles) {
+    const int cx0 = D.x0, cy0 = D.y0, cx1 = D.x1, cy1 = D.y1;
+    if (cx1 <= cx0 || cy1 <= cy0) continue;
     // the tile cleared first: a grown tile covers what is under it
-    fillRect(rgba, w, h, stride, cx0, cy0, cx1, cy1, 0x000000, 1.0);
-    if (v) {
-      const double bright = std::sqrt(std::clamp(v->gainAt(t), 0.0, 1.0));
-      const double zoom = 1 + punch * 0.35;
-      const double dw = T.w * zoom, dh = T.h * zoom;
-      const double dx = T.x + (T.w - dw) / 2 + punch * 10 * scale * std::sin(t * 97);
-      const double dy = T.y + (T.h - dh) / 2 + punch * 8 * scale * std::cos(t * 83);
-      const double pos = v->posAt(t);
-      const double fileT = v->I.start + pos + v->I.avOffsetMs / 1000.0;
-      const Picture::Frame* fr = v->picture ? v->picture->at(fileT) : nullptr;
-      const int b256 = static_cast<int>(bright * 256.0);
-      if (fr && fr->w > 0 && fr->h > 0 && fr->rgba.size() >= static_cast<std::size_t>(fr->w) * fr->h * 4) {
-        // cover: the part of the frame a box of this shape shows, around the focus
-        const FocusKey f = focusAt(v->I, fileT);
-        const double aspect = dw / std::max(1.0, dh);
-        const double sw = std::min<double>(fr->w, fr->h * aspect), sh = sw / aspect;
-        const double sx = std::clamp(f.x * fr->w - sw / 2, 0.0, fr->w - sw);
-        const double sy = std::clamp(f.y * fr->h - sh / 2, 0.0, fr->h - sh);
-        const double kx = sw / dw, ky = sh / dh;
+    fill(cx0, cy0, cx1, cy1, 0x000000, 1.0);
+    if (D.picture && D.frame >= 0 && static_cast<std::size_t>(D.frame) < D.picture->frames.size()) {
+      const Picture::Frame& fr = D.picture->frames[static_cast<std::size_t>(D.frame)];
+      if (fr.w > 0 && fr.h > 0 && fr.rgba.size() >= static_cast<std::size_t>(fr.w) * fr.h * 4) {
+        const int b256 = static_cast<int>(D.bright * 256.0);
+        const double kx = D.sw / D.dw, ky = D.sh / D.dh;
         for (int y = cy0; y < cy1; ++y) {
-          const int syi = std::clamp(static_cast<int>(sy + (y + 0.5 - dy) * ky), 0, fr->h - 1);
-          const std::uint8_t* srow = fr->rgba.data() + static_cast<std::size_t>(syi) * static_cast<std::size_t>(fr->w) * 4;
+          const int syi = std::clamp(static_cast<int>(D.sy + (y + 0.5 - D.dy) * ky), 0, fr.h - 1);
+          const std::uint8_t* srow = fr.rgba.data() + static_cast<std::size_t>(syi) * static_cast<std::size_t>(fr.w) * 4;
           std::uint8_t* d = rgba + static_cast<std::size_t>(y) * static_cast<std::size_t>(stride) + static_cast<std::size_t>(cx0) * 4;
           for (int x = cx0; x < cx1; ++x, d += 4) {
-            const int sxi = std::clamp(static_cast<int>(sx + (x + 0.5 - dx) * kx), 0, fr->w - 1);
-            const std::uint8_t* s = srow + static_cast<std::size_t>(sxi) * 4;
-            d[0] = static_cast<std::uint8_t>((s[0] * b256) >> 8);
-            d[1] = static_cast<std::uint8_t>((s[1] * b256) >> 8);
-            d[2] = static_cast<std::uint8_t>((s[2] * b256) >> 8);
+            const int sxi = std::clamp(static_cast<int>(D.sx + (x + 0.5 - D.dx) * kx), 0, fr.w - 1);
+            const std::uint8_t* sp = srow + static_cast<std::size_t>(sxi) * 4;
+            d[0] = static_cast<std::uint8_t>((sp[0] * b256) >> 8);
+            d[1] = static_cast<std::uint8_t>((sp[1] * b256) >> 8);
+            d[2] = static_cast<std::uint8_t>((sp[2] * b256) >> 8);
           }
         }
-      } else if (v->sound && !v->sound->pcm.empty()) {
-        // A SOUND WITH NO PICTURE: its waveform around where it plays, in
-        // the instrument's own colour, as bright as it sounds.
-        const double hue = std::fmod(v->inst * 0.137, 1.0);
-        const auto chan = [&](double off) {
-          const double k = std::fmod(hue + off, 1.0) * 6.0;
-          const double c = std::clamp(std::fabs(std::fmod(k, 6.0) - 3.0) - 1.0, 0.0, 1.0);
-          return static_cast<int>(70 + 185 * c);
-        };
-        const std::uint32_t col = (static_cast<std::uint32_t>(chan(0.0)) << 16) | (static_cast<std::uint32_t>(chan(2.0 / 3.0)) << 8) |
-                                  static_cast<std::uint32_t>(chan(1.0 / 3.0));
-        fillRect(rgba, w, h, stride, cx0, cy0, cx1, cy1, col, 0.12 * bright);
-        const Sound& S = *v->sound;
-        const int mid = (cy0 + cy1) / 2, half = std::max(1, (cy1 - cy0) / 2 - 2);
-        const double span = 0.04;   // seconds across the tile
-        for (int x = cx0; x < cx1; ++x) {
-          const double at = pos + ((x - cx0) / std::max(1.0, static_cast<double>(cx1 - cx0)) - 0.5) * span;
-          const long i = static_cast<long>(at * S.rate);
-          double s = 0;
-          if (i >= 0 && static_cast<std::size_t>(i) < S.frames()) s = 0.5 * (S.pcm[static_cast<std::size_t>(i) * 2] + S.pcm[static_cast<std::size_t>(i) * 2 + 1]);
-          const int yy = mid - static_cast<int>(s * half * 1.6);
-          const int ya = std::min(mid, yy), yb = std::max(mid, yy) + 1;
-          fillRect(rgba, w, h, stride, x, std::max(cy0, ya), x + 1, std::min(cy1, yb + std::max(1, static_cast<int>(scale))), col, bright);
-        }
+      }
+    } else if (!D.bars.empty()) {
+      fill(cx0, cy0, cx1, cy1, D.colour, D.wash);
+      for (std::size_t i = 0; i + 2 < D.bars.size(); i += 3) {
+        fill(D.bars[i], D.bars[i + 1], D.bars[i] + D.barW, D.bars[i + 2], D.colour, D.barAlpha);
       }
     }
-    if (inv > 0.01) {
-      const int a = static_cast<int>(std::clamp(inv, 0.0, 1.0) * 256.0);
+    if (D.invert > 0.0) {
+      const int a = static_cast<int>(D.invert * 256.0);
       for (int y = cy0; y < cy1; ++y) {
         std::uint8_t* d = rgba + static_cast<std::size_t>(y) * static_cast<std::size_t>(stride) + static_cast<std::size_t>(cx0) * 4;
         for (int x = cx0; x < cx1; ++x, d += 4) {
@@ -1301,22 +1405,16 @@ class Engine {
         }
       }
     }
-    if (opt.muteDark && muted(ch)) fillRect(rgba, w, h, stride, cx0, cy0, cx1, cy1, 0x000000, 0.75);
-    if (opt.hitFlash) {
-      double lastHit = -kNever;
-      for (const Voice& x : voices_[static_cast<std::size_t>(ch)]) {
-        if (x.hitT <= t && x.hitT > lastHit) lastHit = x.hitT;
-      }
-      const double ha = lastHit > -kNever ? std::exp(-(t - lastHit) / 0.09) : 0.0;
-      const int lw = std::max(1, static_cast<int>(std::lround((1 + ha * 4) * scale)));
-      const double alpha = 0.15 + ha * 0.85;
-      fillRect(rgba, w, h, stride, cx0, cy0, cx1, cy0 + lw, opt.accent, alpha);
-      fillRect(rgba, w, h, stride, cx0, cy1 - lw, cx1, cy1, opt.accent, alpha);
-      fillRect(rgba, w, h, stride, cx0, cy0 + lw, cx0 + lw, cy1 - lw, opt.accent, alpha);
-      fillRect(rgba, w, h, stride, cx1 - lw, cy0 + lw, cx1, cy1 - lw, opt.accent, alpha);
+    if (D.dark > 0.0) fill(cx0, cy0, cx1, cy1, 0x000000, D.dark);
+    if (D.borderW > 0) {
+      const int lw = D.borderW;
+      fill(cx0, cy0, cx1, cy0 + lw, D.accent, D.borderAlpha);
+      fill(cx0, cy1 - lw, cx1, cy1, D.accent, D.borderAlpha);
+      fill(cx0, cy0 + lw, cx0 + lw, cy1 - lw, D.accent, D.borderAlpha);
+      fill(cx1 - lw, cy0 + lw, cx1, cy1 - lw, D.accent, D.borderAlpha);
     }
   }
-};
+}
 
 // The picture of a 9:16 music video inside any frame: the largest 9:16
 // rectangle centred in w x h (letterboxed or pillarboxed).
