@@ -6378,3 +6378,32 @@ light sweep	ກວາດແສງ
 once, from the take	ຄັ້ງດຽວ, ຈາກຕອນອອກອາກາດ
 over and over	ຊ້ຳແລ້ວຊ້ຳອີກ
 repeat	ຊ້ຳ
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 ຫຍາບ, 1 ປົກກະຕິ, 2 ລະອຽດ. ລະອຽດກວ່າເຫັນໄກກວ່າ ແລະ ໃຊ້ຫຼາຍກວ່າ
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 ຫຍາບ, 1 ປົກກະຕິ, 2 ລະອຽດ; ລະອຽດກວ່າໃຊ້ກາດຈໍຫຼາຍກວ່າ
+0 flat, 1 360 (equirectangular)	0 ແບນ, 1 360 (equirectangular)
+0-100%: 0 holds the camera still	0-100%: 0 ໃຫ້ກ້ອງຢູ່ນິ່ງ
+0-100%: flat view only, 60 to 130 degrees across	0-100%: ສະເພາະມຸມມອງແບນ, ກວ້າງ 60 ຫາ 130 ອົງສາ
+0-100%: how big the things are	0-100%: ສິ່ງຂອງໃຫຍ່ປານໃດ
+0-100%: how far the camera leans into the bends	0-100%: ກ້ອງອຽງເຂົ້າໂຄ້ງຫຼາຍປານໃດ
+0-100%: how fast each thing turns; 0 holds them	0-100%: ແຕ່ລະສິ່ງໝຸນໄວປານໃດ; 0 ໃຫ້ພວກມັນຢຸດ
+0-100%: how full space is	0-100%: ອາວະກາດເຕັມປານໃດ
+0-100%: how many ribbons wind round, 0 none	0-100%: ຈຳນວນໂບທີ່ພັນອ້ອມ, 0 ບໍ່ມີ
+0-100%: how much the path winds	0-100%: ເສັ້ນທາງຄົດລ້ຽວຫຼາຍປານໃດ
+0-100%: the neon haze	0-100%: ໝອກນີອອນ
+Bank	ອຽງ
+Flat view only: 0 is 60 degrees across, 100 is 130	ສະເພາະມຸມມອງແບນ: 0 ຄືກວ້າງ 60 ອົງສາ, 100 ຄື 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	ແບນ, ຜ່ານເລນ; ຫຼື 360, ທັງໝົດຂອງຮູບກົມອ້ອມກ້ອງໃນເຟຣມດຽວ (equirectangular), ສຳລັບໂດມ, VR ແລະ ເຄື່ອງຫຼິ້ນ 360
+How big the things are	ສິ່ງຂອງໃຫຍ່ປານໃດ
+How far the camera leans into the bends	ກ້ອງອຽງເຂົ້າໂຄ້ງຫຼາຍປານໃດ
+How fast each thing turns on its own axis	ແຕ່ລະສິ່ງໝຸນອ້ອມແກນຂອງມັນໄວປານໃດ
+How fast it flies. 0 holds the camera still while things turn	ບິນໄວປານໃດ. 0 ໃຫ້ກ້ອງຢູ່ນິ່ງໃນຂະນະທີ່ສິ່ງຂອງໝຸນ
+How full space is	ອາວະກາດເຕັມປານໃດ
+How many striped ribbons wind round the path. 0 none	ຈຳນວນໂບລາຍທາງທີ່ພັນອ້ອມເສັ້ນທາງ. 0 ບໍ່ມີ
+How much the path winds. Things move aside to keep it clear	ເສັ້ນທາງຄົດລ້ຽວຫຼາຍປານໃດ. ສິ່ງຂອງຫຼີກທາງໃຫ້ເສັ້ນທາງຫວ່າງ
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (ການບິນຜ່ານອາວະກາດນີອອນ, ແບນ ຫຼື 360)
+Ribbons	ໂບ
+The neon haze round everything lit	ໝອກນີອອນອ້ອມທຸກສິ່ງທີ່ສ່ອງແສງ
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	ກ້ອງເບິ່ງທາງໃດ: 0 ທາງໜ້າ, 180 ທາງຫຼັງ. ໃສ່ LFO ເພື່ອໃຫ້ເບິ່ງອ້ອມ
+bank	ອຽງ
+ribbons	ໂບ
+select a Neon Drift cue first	ເລືອກ cue Neon Drift ກ່ອນ

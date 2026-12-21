@@ -6467,3 +6467,32 @@ light sweep	扫光
 once, from the take	一次，从切入开始
 over and over	一遍又一遍
 repeat	重复
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 粗糙,1 普通,2 精细。越精细看得越远,开销越大
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 粗糙,1 普通,2 精细;越精细越耗显卡
+0 flat, 1 360 (equirectangular)	0 平面,1 360(等距柱状)
+0-100%: 0 holds the camera still	0-100%:0 让镜头静止
+0-100%: flat view only, 60 to 130 degrees across	0-100%:仅平面视图,横向 60 到 130 度
+0-100%: how big the things are	0-100%:物体有多大
+0-100%: how far the camera leans into the bends	0-100%:镜头在弯道中倾斜多少
+0-100%: how fast each thing turns; 0 holds them	0-100%:每个物体转得多快;0 让它们静止
+0-100%: how full space is	0-100%:空间有多满
+0-100%: how many ribbons wind round, 0 none	0-100%:缠绕的彩带数量,0 为没有
+0-100%: how much the path winds	0-100%:路径弯曲多少
+0-100%: the neon haze	0-100%:霓虹薄雾
+Bank	倾斜
+Flat view only: 0 is 60 degrees across, 100 is 130	仅平面视图:0 为横向 60 度,100 为 130 度
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	平面,透过镜头;或 360,把镜头周围的整个球面放进一帧(等距柱状),用于穹顶、VR 和 360 播放器
+How big the things are	物体有多大
+How far the camera leans into the bends	镜头在弯道中倾斜多少
+How fast each thing turns on its own axis	每个物体绕自身轴转得多快
+How fast it flies. 0 holds the camera still while things turn	飞得多快。0 让镜头静止,物体照样旋转
+How full space is	空间有多满
+How many striped ribbons wind round the path. 0 none	绕着路径的条纹彩带数量。0 为没有
+How much the path winds. Things move aside to keep it clear	路径弯曲多少。物体会让开,保持路径畅通
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift(穿越霓虹空间的飞行,平面或 360)
+Ribbons	彩带
+The neon haze round everything lit	一切发光物周围的霓虹薄雾
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	镜头朝向:0 向前,180 向后。加上 LFO 可环顾四周
+bank	倾斜
+ribbons	彩带
+select a Neon Drift cue first	请先选择一个 Neon Drift cue

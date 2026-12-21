@@ -6365,3 +6365,32 @@ light sweep	kahili kukui
 once, from the take	hoʻokahi manawa, mai ka hoʻolele ʻana
 over and over	pēlā mau
 repeat	hana hou
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 kalakala, 1 maʻamau, 2 maikaʻi. ʻIke ka maikaʻi i kahi mamao a ʻoi aku ke kumukūʻai
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 kalakala, 1 maʻamau, 2 maikaʻi; hoʻohana nui ka maikaʻi i ke kāleka kiʻi
+0 flat, 1 360 (equirectangular)	0 pālahalaha, 1 360 (equirectangular)
+0-100%: 0 holds the camera still	0-100%: hoʻopaʻa ʻo 0 i ka pahupaʻikiʻi
+0-100%: flat view only, 60 to 130 degrees across	0-100%: no ka ʻike pālahalaha wale nō, 60 a 130 kekelē ka laulā
+0-100%: how big the things are	0-100%: ka nui o nā mea
+0-100%: how far the camera leans into the bends	0-100%: ka hiō ʻana o ka pahupaʻikiʻi ma nā piko
+0-100%: how fast each thing turns; 0 holds them	0-100%: ka māmā o ka wili ʻana o kēlā me kēia mea; hoʻopaʻa ʻo 0 iā lākou
+0-100%: how full space is	0-100%: ka piha o ka lewa
+0-100%: how many ribbons wind round, 0 none	0-100%: ka nui o nā lipine e wili a puni, 0 ʻaʻohe
+0-100%: how much the path winds	0-100%: ka wili ʻana o ke ala
+0-100%: the neon haze	0-100%: ka ʻohu neon
+Bank	Hiō
+Flat view only: 0 is 60 degrees across, 100 is 130	No ka ʻike pālahalaha wale nō: he 60 kekelē ka laulā ʻo 0, he 130 ʻo 100
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Pālahalaha, ma o ka aniani; a i ʻole 360, ka poepoe holoʻokoʻa a puni ka pahupaʻikiʻi ma hoʻokahi kiʻi (equirectangular), no nā kaupoku poepoe, VR a me nā mea pāʻani 360
+How big the things are	Ka nui o nā mea
+How far the camera leans into the bends	Ka hiō ʻana o ka pahupaʻikiʻi ma nā piko
+How fast each thing turns on its own axis	Ka māmā o ka wili ʻana o kēlā me kēia mea ma kona iho
+How fast it flies. 0 holds the camera still while things turn	Ka māmā o ka lele ʻana. Hoʻopaʻa ʻo 0 i ka pahupaʻikiʻi ʻoiai e wili ana nā mea
+How full space is	Ka piha o ka lewa
+How many striped ribbons wind round the path. 0 none	Ka nui o nā lipine kaha e wili a puni ke ala. 0 ʻaʻohe
+How much the path winds. Things move aside to keep it clear	Ka wili ʻana o ke ala. Neʻe nā mea i ka ʻaoʻao i mea e kaʻawale ai ke ala
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (he lele ma ka lewa neon, pālahalaha a i ʻole 360)
+Ribbons	Lipine
+The neon haze round everything lit	Ka ʻohu neon a puni nā mea ʻā a pau
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Ke nānā ʻana o ka pahupaʻikiʻi: 0 i mua, 180 i hope. E kau i LFO ma luna e nānā a puni
+bank	hiō
+ribbons	lipine
+select a Neon Drift cue first	e koho mua i kahi cue Neon Drift

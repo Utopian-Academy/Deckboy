@@ -6436,3 +6436,34 @@ light sweep	przebłysk światła
 once, from the take	raz, od wejścia na wizję
 over and over	raz za razem
 repeat	powtarzanie
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 zgrubnie, 1 normalnie, 2 dokładnie. Dokładniej widzi dalej i kosztuje więcej
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 zgrubnie, 1 normalnie, 2 dokładnie; dokładniej bardziej obciąża kartę graficzną
+0 flat, 1 360 (equirectangular)	0 płasko, 1 360 (równoprostokątnie)
+0-100%: 0 holds the camera still	0-100%: 0 trzyma kamerę w miejscu
+0-100%: flat view only, 60 to 130 degrees across	0-100%: tylko widok płaski, od 60 do 130 stopni szerokości
+0-100%: how big the things are	0-100%: jak duże są obiekty
+0-100%: how far the camera leans into the bends	0-100%: jak mocno kamera przechyla się w zakrętach
+0-100%: how fast each thing turns; 0 holds them	0-100%: jak szybko obraca się każdy obiekt; 0 je zatrzymuje
+0-100%: how full space is	0-100%: jak pełna jest przestrzeń
+0-100%: how many ribbons wind round, 0 none	0-100%: ile wstęg się owija, 0 żadnej
+0-100%: how much the path winds	0-100%: jak bardzo kręci się trasa
+0-100%: the neon haze	0-100%: neonowa mgiełka
+Bank	Przechył
+Flat view only: 0 is 60 degrees across, 100 is 130	Tylko widok płaski: 0 to 60 stopni szerokości, 100 to 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Płasko, przez obiektyw; albo 360, cała sfera wokół kamery w jednej klatce (równoprostokątnie), do kopuł, VR i odtwarzaczy 360
+How big the things are	Jak duże są obiekty
+How far the camera leans into the bends	Jak mocno kamera przechyla się w zakrętach
+How fast each thing turns on its own axis	Jak szybko każdy obiekt obraca się wokół własnej osi
+How fast it flies. 0 holds the camera still while things turn	Jak szybko leci. 0 trzyma kamerę w miejscu, a obiekty się obracają
+How full space is	Jak pełna jest przestrzeń
+How many striped ribbons wind round the path. 0 none	Ile pasiastych wstęg owija się wokół trasy. 0 żadnej
+How much the path winds. Things move aside to keep it clear	Jak bardzo kręci się trasa. Obiekty usuwają się, by była wolna
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (lot przez neonową przestrzeń, płasko lub 360)
+Ribbons	Wstęgi
+The neon haze round everything lit	Neonowa mgiełka wokół wszystkiego, co świeci
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Gdzie patrzy kamera: 0 do przodu, 180 do tyłu. Dodaj LFO, żeby się rozglądała
+bank	przechył
+ribbons	wstęgi
+select a Neon Drift cue first	najpierw wybierz cue Neon Drift
+Look	Spojrzenie
+look	spojrzenie

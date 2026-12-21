@@ -6391,3 +6391,34 @@ light sweep	balayage lumineux
 once, from the take	une fois, dès la prise
 over and over	encore et encore
 repeat	répétition
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 grossier, 1 normal, 2 fin. Plus fin voit plus loin et coûte plus
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 grossier, 1 normal, 2 fin ; plus fin demande plus à la carte graphique
+0 flat, 1 360 (equirectangular)	0 plat, 1 360 (équirectangulaire)
+0-100%: 0 holds the camera still	0-100% : 0 tient la caméra immobile
+0-100%: flat view only, 60 to 130 degrees across	0-100% : vue plate seulement, de 60 à 130 degrés de large
+0-100%: how big the things are	0-100% : la taille des objets
+0-100%: how far the camera leans into the bends	0-100% : combien la caméra penche dans les virages
+0-100%: how fast each thing turns; 0 holds them	0-100% : la vitesse de rotation de chaque objet ; 0 les fige
+0-100%: how full space is	0-100% : à quel point l’espace est rempli
+0-100%: how many ribbons wind round, 0 none	0-100% : combien de rubans s’enroulent, 0 aucun
+0-100%: how much the path winds	0-100% : combien le chemin serpente
+0-100%: the neon haze	0-100% : la brume néon
+Bank	Inclinaison
+Flat view only: 0 is 60 degrees across, 100 is 130	Vue plate seulement : 0 fait 60 degrés de large, 100 en fait 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Plat, à travers un objectif ; ou 360, toute la sphère autour de la caméra sur une seule image (équirectangulaire), pour dômes, VR et lecteurs 360
+How big the things are	La taille des objets
+How far the camera leans into the bends	Combien la caméra penche dans les virages
+How fast each thing turns on its own axis	La vitesse à laquelle chaque objet tourne sur son axe
+How fast it flies. 0 holds the camera still while things turn	La vitesse du vol. 0 tient la caméra immobile pendant que les objets tournent
+How full space is	À quel point l’espace est rempli
+How many striped ribbons wind round the path. 0 none	Combien de rubans rayés s’enroulent autour du chemin. 0 aucun
+How much the path winds. Things move aside to keep it clear	Combien le chemin serpente. Les objets s’écartent pour le laisser libre
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (un vol dans un espace néon, plat ou 360)
+Ribbons	Rubans
+The neon haze round everything lit	La brume néon autour de tout ce qui brille
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Où regarde la caméra : 0 devant, 180 derrière. Mettez-y un LFO pour regarder autour
+bank	inclinaison
+ribbons	rubans
+select a Neon Drift cue first	choisissez d’abord un cue Neon Drift
+Look	Regard
+look	regard

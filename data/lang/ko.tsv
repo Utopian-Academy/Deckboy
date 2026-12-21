@@ -6472,3 +6472,32 @@ light sweep	라이트 스윕
 once, from the take	한 번, 테이크부터
 over and over	계속 반복
 repeat	반복
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 거칠게, 1 보통, 2 세밀하게. 세밀할수록 더 멀리 보이고 부담이 커진다
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 거칠게, 1 보통, 2 세밀하게. 세밀할수록 그래픽 카드 부담이 커진다
+0 flat, 1 360 (equirectangular)	0 평면, 1 360 (등장방형)
+0-100%: 0 holds the camera still	0-100%: 0이면 카메라가 멈춘다
+0-100%: flat view only, 60 to 130 degrees across	0-100%: 평면 보기 전용, 가로 60~130도
+0-100%: how big the things are	0-100%: 물체의 크기
+0-100%: how far the camera leans into the bends	0-100%: 커브에서 카메라가 기우는 정도
+0-100%: how fast each thing turns; 0 holds them	0-100%: 각 물체가 도는 속도. 0이면 멈춘다
+0-100%: how full space is	0-100%: 공간이 얼마나 차 있는지
+0-100%: how many ribbons wind round, 0 none	0-100%: 감겨 도는 리본 수, 0이면 없음
+0-100%: how much the path winds	0-100%: 경로가 굽이치는 정도
+0-100%: the neon haze	0-100%: 네온 안개
+Bank	기울기
+Flat view only: 0 is 60 degrees across, 100 is 130	평면 보기 전용: 0은 가로 60도, 100은 130도
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	평면은 렌즈를 통해, 360은 카메라를 둘러싼 구 전체를 한 프레임에 (등장방형). 돔, VR, 360 플레이어용
+How big the things are	물체의 크기
+How far the camera leans into the bends	커브에서 카메라가 기우는 정도
+How fast each thing turns on its own axis	각 물체가 자기 축을 중심으로 도는 속도
+How fast it flies. 0 holds the camera still while things turn	나는 속도. 0이면 물체가 도는 동안 카메라는 멈춰 있다
+How full space is	공간이 얼마나 차 있는지
+How many striped ribbons wind round the path. 0 none	경로를 감아 도는 줄무늬 리본 수. 0이면 없음
+How much the path winds. Things move aside to keep it clear	경로가 굽이치는 정도. 물체가 비켜서 길을 비워 둔다
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (네온 공간을 나는 비행, 평면 또는 360)
+Ribbons	리본
+The neon haze round everything lit	빛나는 모든 것을 감싼 네온 안개
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	카메라가 보는 방향: 0은 앞, 180은 뒤. LFO를 걸면 둘러본다
+bank	기울기
+ribbons	리본
+select a Neon Drift cue first	먼저 Neon Drift 큐를 선택하세요

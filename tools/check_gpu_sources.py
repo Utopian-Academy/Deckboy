@@ -66,6 +66,14 @@ CASES = [
     ("sutekh:machine=25", 3),
     ("sutekh:machine=27,detail=0", 3),
     ("sutekh:machine=28,feedback=1,colour=0.3", 3),
+    # Neon Drift, on the CPU's full raster (detail 2): flat and 360, a long
+    # flight, the most winding path with the biggest things, no ribbons, and
+    # every colour turned.
+    ("neondrift:detail=2", 3),
+    ("neondrift:360,detail=2", 3),
+    ("neondrift:detail=2,speed=1,look=0.3", 20),
+    ("neondrift:360,detail=2,wind=1,size=1,density=1", 5),
+    ("neondrift:detail=2,ribbons=0,colour=0.5,lens=1,bank=1", 4),
 ]
 MEAN_MAX = 1.0      # the CPU reads its rim and glow from tables
 FAR_MAX = 0.01      # % of pixels more than 8 levels apart (panel edges)

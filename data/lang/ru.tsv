@@ -6472,3 +6472,34 @@ light sweep	световой проход
 once, from the take	один раз, с выхода в эфир
 over and over	снова и снова
 repeat	повтор
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 грубо, 1 нормально, 2 тонко. Тоньше видит дальше и стоит дороже
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 грубо, 1 нормально, 2 тонко; тоньше сильнее нагружает видеокарту
+0 flat, 1 360 (equirectangular)	0 плоский, 1 360 (равнопромежуточный)
+0-100%: 0 holds the camera still	0-100%: 0 держит камеру на месте
+0-100%: flat view only, 60 to 130 degrees across	0-100%: только плоский вид, от 60 до 130 градусов в ширину
+0-100%: how big the things are	0-100%: насколько велики предметы
+0-100%: how far the camera leans into the bends	0-100%: насколько камера кренится в поворотах
+0-100%: how fast each thing turns; 0 holds them	0-100%: как быстро вращается каждый предмет; 0 останавливает их
+0-100%: how full space is	0-100%: насколько заполнено пространство
+0-100%: how many ribbons wind round, 0 none	0-100%: сколько лент вьётся вокруг, 0 ни одной
+0-100%: how much the path winds	0-100%: насколько петляет путь
+0-100%: the neon haze	0-100%: неоновая дымка
+Bank	Крен
+Flat view only: 0 is 60 degrees across, 100 is 130	Только плоский вид: 0 — 60 градусов в ширину, 100 — 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Плоский, через объектив; или 360, вся сфера вокруг камеры в одном кадре (равнопромежуточный), для куполов, VR и 360-плееров
+How big the things are	Насколько велики предметы
+How far the camera leans into the bends	Насколько камера кренится в поворотах
+How fast each thing turns on its own axis	Как быстро каждый предмет вращается вокруг своей оси
+How fast it flies. 0 holds the camera still while things turn	Как быстро она летит. 0 держит камеру на месте, пока предметы вращаются
+How full space is	Насколько заполнено пространство
+How many striped ribbons wind round the path. 0 none	Сколько полосатых лент вьётся вокруг пути. 0 ни одной
+How much the path winds. Things move aside to keep it clear	Насколько петляет путь. Предметы расступаются, чтобы он оставался свободным
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (полёт сквозь неоновое пространство, плоский или 360)
+Ribbons	Ленты
+The neon haze round everything lit	Неоновая дымка вокруг всего светящегося
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Куда смотрит камера: 0 вперёд, 180 назад. Поставьте на это LFO, чтобы она оглядывалась
+bank	крен
+ribbons	ленты
+select a Neon Drift cue first	сначала выберите cue Neon Drift
+Look	Взгляд
+look	взгляд

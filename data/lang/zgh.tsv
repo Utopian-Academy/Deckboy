@@ -6407,3 +6407,32 @@ light sweep	ⴰⵣⵔⵔⵉ ⵏ ⵜⴰⴼⴰⵡⵜ
 once, from the take	ⵢⴰⵜ ⵜⵉⴽⴽⴰⵍⵜ, ⵙⴳ ⵓⵙⵙⵓⴼⵖ
 over and over	ⵜⵉⴽⴽⴰⵍⵜ ⴹⴼⵕ ⵜⴰⵢⴹ
 repeat	ⴰⵍⵙ
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 ⴰⵣⵓⵔⴰⵏ, 1 ⴰⵎⴰⴳⵏⵓ, 2 ⴰⵔⵇⵇⴰⵇ. ⴰⵔⵇⵇⴰⵇ ⵉⵜⵜⵥⵕⴰ ⵙ ⵓⴳⴳⴰⵔ ⵜⴰⵢⵓⴳⴰ ⴷ ⵉⵙⵡⴰ ⵓⴳⴳⴰⵔ
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 ⴰⵣⵓⵔⴰⵏ, 1 ⴰⵎⴰⴳⵏⵓ, 2 ⴰⵔⵇⵇⴰⵇ; ⴰⵔⵇⵇⴰⵇ ⵉⵙⵙⵎⵔⴰⵙ ⵓⴳⴳⴰⵔ ⵜⴰⴽⴰⵕⴹⴰ ⵏ ⵡⵓⵍⴰⵖⵏ
+0 flat, 1 360 (equirectangular)	0 ⴰⵙⵓⵔⴰⴼ, 1 360 (equirectangular)
+0-100%: 0 holds the camera still	0-100%: 0 ⵉⵙⵙⴱⴷⴰⴷ ⵜⴰⴽⴰⵎⵉⵔⴰ
+0-100%: flat view only, 60 to 130 degrees across	0-100%: ⵉ ⵜⵎⵥⵕⵉ ⵜⴰⵙⵓⵔⴰⴼⵜ ⵖⴰⵙ, ⵙⴳ 60 ⴰⵔ 130 ⵏ ⵜⴼⵔⴽⵉⵡⵉⵏ ⴳ ⵓⵔⵓⵜ
+0-100%: how big the things are	0-100%: ⵎⵏⵛⴽ ⴰⴷ ⵎⵇⵇⵓⵔⵏⵜ ⵜⵖⴰⵡⵙⵉⵡⵉⵏ
+0-100%: how far the camera leans into the bends	0-100%: ⵎⵏⵛⴽ ⴰⴷ ⵜⵜⵎⵢⴰⵍ ⵜⴽⴰⵎⵉⵔⴰ ⴳ ⵉⵙⵓⵜⵔⴰ
+0-100%: how fast each thing turns; 0 holds them	0-100%: ⵎⵏⵛⴽ ⴰⴷ ⵜⵣⵣⵉ ⴽⵓ ⵜⴰⵖⴰⵡⵙⴰ ⵙ ⵜⴰⵣⵣⵍⴰ; 0 ⵉⵙⵙⴱⴷⴰⴷ ⵜⵏ
+0-100%: how full space is	0-100%: ⵎⵏⵛⴽ ⴰⴷ ⵉⵛⵛⵓⵔ ⵓⴳⵏⵏⴰ
+0-100%: how many ribbons wind round, 0 none	0-100%: ⵎⵏⵛⴽ ⵏ ⵜⵙⵖⵡⴰⵏ ⴰⵔ ⵜⵜⵣⵣⵉⵏⵜ, 0 ⵓⵍⴰ ⵢⴰⵜ
+0-100%: how much the path winds	0-100%: ⵎⵏⵛⴽ ⴰⴷ ⵉⵜⵜⵄⵡⴰⵊ ⵓⴱⵔⵉⴷ
+0-100%: the neon haze	0-100%: ⵜⴰⴳⵓⵜ ⵏ ⵏⵢⵓⵏ
+Bank	ⴰⵎⵢⴰⵍ
+Flat view only: 0 is 60 degrees across, 100 is 130	ⵉ ⵜⵎⵥⵕⵉ ⵜⴰⵙⵓⵔⴰⴼⵜ ⵖⴰⵙ: 0 ⴷ 60 ⵏ ⵜⴼⵔⴽⵉⵡⵉⵏ ⴳ ⵓⵔⵓⵜ, 100 ⴷ 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	ⴰⵙⵓⵔⴰⴼ, ⵙ ⵜⵎⵍⴰⵍⵜ; ⵏⵖ 360, ⴰⴽⴽ ⵜⴰⴽⵔⵓⵔⵜ ⵅⴼ ⵜⴽⴰⵎⵉⵔⴰ ⴳ ⵢⴰⵏ ⵓⵍⴰⵖ (equirectangular), ⵉ ⵜⵇⵓⴱⴱⴰⵜⵉⵏ, VR ⴷ ⵉⵎⵖⵔⵉⵢⵏ ⵏ 360
+How big the things are	ⵎⵏⵛⴽ ⴰⴷ ⵎⵇⵇⵓⵔⵏⵜ ⵜⵖⴰⵡⵙⵉⵡⵉⵏ
+How far the camera leans into the bends	ⵎⵏⵛⴽ ⴰⴷ ⵜⵜⵎⵢⴰⵍ ⵜⴽⴰⵎⵉⵔⴰ ⴳ ⵉⵙⵓⵜⵔⴰ
+How fast each thing turns on its own axis	ⵎⵏⵛⴽ ⴰⴷ ⵜⵣⵣⵉ ⴽⵓ ⵜⴰⵖⴰⵡⵙⴰ ⵅⴼ ⵜⵉⴳⵊⴷⵉⵜ ⵏⵏⵙ
+How fast it flies. 0 holds the camera still while things turn	ⵎⵏⵛⴽ ⴰⴷ ⵜⵙⵙⴰⴼⴳ. 0 ⵉⵙⵙⴱⴷⴰⴷ ⵜⴰⴽⴰⵎⵉⵔⴰ ⵎⴰⵏⵉ ⵜⵣⵣⵉⵏⵜ ⵜⵖⴰⵡⵙⵉⵡⵉⵏ
+How full space is	ⵎⵏⵛⴽ ⴰⴷ ⵉⵛⵛⵓⵔ ⵓⴳⵏⵏⴰ
+How many striped ribbons wind round the path. 0 none	ⵎⵏⵛⴽ ⵏ ⵜⵙⵖⵡⴰⵏ ⵙ ⵉⵣⵔⵉⴳⵏ ⴰⵔ ⵜⵜⵣⵣⵉⵏⵜ ⵅⴼ ⵓⴱⵔⵉⴷ. 0 ⵓⵍⴰ ⵢⴰⵜ
+How much the path winds. Things move aside to keep it clear	ⵎⵏⵛⴽ ⴰⴷ ⵉⵜⵜⵄⵡⴰⵊ ⵓⴱⵔⵉⴷ. ⵜⵉⵖⴰⵡⵙⵉⵡⵉⵏ ⴰⵔ ⵜⵜⵎⵓⵜⵜⵓⵢⵏⵜ ⴰⴼⴰⴷ ⴰⴷ ⵉⵇⵇⵉⵎ ⵢⵓⵏⵙ
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (ⴰⴼⵔⴰⴳ ⴳ ⵓⴳⵏⵏⴰ ⵏ ⵏⵢⵓⵏ, ⴰⵙⵓⵔⴰⴼ ⵏⵖ 360)
+Ribbons	ⵜⵉⵙⵖⵡⴰⵏ
+The neon haze round everything lit	ⵜⴰⴳⵓⵜ ⵏ ⵏⵢⵓⵏ ⵅⴼ ⴽⵓⵍⵍⵓ ⵎⴰ ⵉⴼⴰⵡⵏ
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	ⵎⴰⵏⵉ ⵜⵙⵎⵓⵇⵇⵓⵍ ⵜⴽⴰⵎⵉⵔⴰ: 0 ⵣⴷⴰⵜ, 180 ⴷⴼⴼⵉⵔ. ⵔⵏⵓ LFO ⴼⵍⵍⴰⵙ ⴰⴼⴰⴷ ⴰⴷ ⵜⵙⵎⵓⵇⵇⵍ ⵙ ⵜⵉⵙⴳⴰ
+bank	ⴰⵎⵢⴰⵍ
+ribbons	ⵜⵉⵙⵖⵡⴰⵏ
+select a Neon Drift cue first	ⵙⵜⵉ ⴰⵎⵣⵡⴰⵔⵓ ⵢⴰⵏ cue ⵏ Neon Drift

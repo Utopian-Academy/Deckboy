@@ -2988,3 +2988,8 @@ zu	STATUS | MACHINES | MACHINE|FROM|TO <1-29|year|name> | TRAVEL|LINGER|GLIDE|SP
 *	SET <machine> <control> <0-100> | RESET <machine|ALL> | KNOBS <machine> (a machine by 1-29, year or name; SUTEKH MACHINES lists them)
 *	STATUS | MACHINES | MACHINE|FROM|TO <1-29|year|name> | TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT <0-100> | BOUNCE ON|OFF | DETAIL <0-2|coarse|normal|fine> | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value] | SET <machine> <control> <0-100> | RESET <machine|ALL> | KNOBS <machine>
 *	STYLE SHAPE: AUTO, BOX or SHAPE
+# 2026-12-21: Neon Drift. The source's name stays English, as Lumia and the Sutekh
+# Time Tunneller do; its remote command syntax is typed as written.
+*	Neon Drift
+*	LFO <SPEED|DENSITY|SIZE|SPIN|RIBBONS|WIND|LOOK|BANK|GLOW|LENS|COLOUR|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]
+*	STATUS | VIEW FLAT|360 | SPEED|DENSITY|SIZE|SPIN|RIBBONS|WIND|BANK|GLOW|LENS|COLOUR|BRIGHT <0-100> | LOOK <0-360> | DETAIL <0-2|coarse|normal|fine> | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]

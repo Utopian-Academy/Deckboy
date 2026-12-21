@@ -6423,3 +6423,32 @@ light sweep	passata di luce
 once, from the take	una volta, dal take
 over and over	di continuo
 repeat	ripeti
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 grezzo, 1 normale, 2 fine. Più fine vede più lontano e costa di più
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 grezzo, 1 normale, 2 fine; più fine chiede di più alla scheda grafica
+0 flat, 1 360 (equirectangular)	0 piatto, 1 360 (equirettangolare)
+0-100%: 0 holds the camera still	0-100%: 0 tiene ferma la telecamera
+0-100%: flat view only, 60 to 130 degrees across	0-100%: solo vista piatta, da 60 a 130 gradi di ampiezza
+0-100%: how big the things are	0-100%: quanto sono grandi gli oggetti
+0-100%: how far the camera leans into the bends	0-100%: quanto la telecamera si inclina nelle curve
+0-100%: how fast each thing turns; 0 holds them	0-100%: quanto velocemente gira ogni oggetto; 0 li ferma
+0-100%: how full space is	0-100%: quanto è pieno lo spazio
+0-100%: how many ribbons wind round, 0 none	0-100%: quanti nastri si avvolgono, 0 nessuno
+0-100%: how much the path winds	0-100%: quanto serpeggia il percorso
+0-100%: the neon haze	0-100%: la foschia al neon
+Bank	Inclinazione
+Flat view only: 0 is 60 degrees across, 100 is 130	Solo vista piatta: 0 è 60 gradi di ampiezza, 100 è 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Piatto, attraverso un obiettivo; oppure 360, l’intera sfera attorno alla telecamera in un solo fotogramma (equirettangolare), per cupole, VR e lettori 360
+How big the things are	Quanto sono grandi gli oggetti
+How far the camera leans into the bends	Quanto la telecamera si inclina nelle curve
+How fast each thing turns on its own axis	Quanto velocemente ogni oggetto gira sul proprio asse
+How fast it flies. 0 holds the camera still while things turn	Quanto velocemente vola. 0 tiene ferma la telecamera mentre gli oggetti girano
+How full space is	Quanto è pieno lo spazio
+How many striped ribbons wind round the path. 0 none	Quanti nastri a strisce si avvolgono attorno al percorso. 0 nessuno
+How much the path winds. Things move aside to keep it clear	Quanto serpeggia il percorso. Gli oggetti si spostano per lasciarlo libero
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (un volo nello spazio al neon, piatto o 360)
+Ribbons	Nastri
+The neon haze round everything lit	La foschia al neon attorno a tutto ciò che è acceso
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Dove guarda la telecamera: 0 avanti, 180 dietro. Mettici un LFO per guardarsi intorno
+bank	inclinazione
+ribbons	nastri
+select a Neon Drift cue first	seleziona prima un cue Neon Drift

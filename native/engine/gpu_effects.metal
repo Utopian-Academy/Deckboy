@@ -2230,7 +2230,8 @@ static float3 ndShadeRay(float3 ro, float3 rd, int maxSteps, NdFrame F) {
     const float3 n = normalize(float3(grad[0] - grad[1], grad[2] - grad[3], grad[4] - grad[5]));
     float3 albedo = float3(0.0f, 0.0f, 0.0f), emit = float3(0.0f, 0.0f, 0.0f);
     if (what < 2) {
-      const NdThing th = what == 0 ? t0 : t1;
+      NdThing th = t1;
+      if (what == 0) th = t0;
       const float3 q = ndLocal(th, p);
       const float3 nl = float3(dot(n, th.ax), dot(n, th.ay), dot(n, th.az));
       ndSurface(th, q, nl, F, albedo, emit);

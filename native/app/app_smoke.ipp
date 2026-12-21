@@ -3413,7 +3413,7 @@
           // Moire fields went in, only two of five checks were bumped, and the
           // other three trimmed nothing but Moire -- passing without testing
           // the show they were named for.
-          constexpr int kAfterTrackerFields = 98;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one), a Colour cue's colour (one), the separator flag (one), the output target (one), a group's mode and a cue's group (two), a cue's start in a timeline group (one), its own row picture (one), the subtitle look (five), the audio channel mode (one), three reserved (vs+239-241), an Illusion field's rotation (one), a picture's wiggle (one), its layer styles (one), a Sutekh Time Tunneller (one), a Tone's sweep and identify (one), a Swirl's mode (one)
+          constexpr int kAfterTrackerFields = 99;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one), a Colour cue's colour (one), the separator flag (one), the output target (one), a group's mode and a cue's group (two), a cue's start in a timeline group (one), its own row picture (one), the subtitle look (five), the audio channel mode (one), three reserved (vs+239-241), an Illusion field's rotation (one), a picture's wiggle (one), its layer styles (one), a Sutekh Time Tunneller (one), a Tone's sweep and identify (one), a Swirl's mode (one), Neon Drift (one)
           // A show from immediately before the fixture patch (one tail field
           // fewer) keeps its mic channel and has no fixture levels.
           {
@@ -3623,7 +3623,7 @@
         // the spine and trimming 3 stopped reaching preWaitSeconds -- the test
         // failed loudly, which is the only reason this comment exists rather
         // than a silent hole in the backward-compatibility check.
-        constexpr int kSpineTailFields = 191;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, the separator flag, the output target, then a group's mode and a cue's group, then a cue's start in a timeline group, then its own row picture, then the subtitle look (five), then the audio channel mode (one), then three reserved and an Illusion field's rotation (four), then a picture's wiggle, then its layer styles, then a Sutekh Time Tunneller, then a Tone's sweep and identify, then a Swirl's mode, added the last twenty-six)
+        constexpr int kSpineTailFields = 192;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, the separator flag, the output target, then a group's mode and a cue's group, then a cue's start in a timeline group, then its own row picture, then the subtitle look (five), then the audio channel mode (one), then three reserved and an Illusion field's rotation (four), then a picture's wiggle, then its layer styles, then a Sutekh Time Tunneller, then a Tone's sweep and identify, then a Swirl's mode, then Neon Drift, added the last twenty-seven)
                                               // target id/deck/verb, armed, panel w/h,
                                               // fade secs/to/what/curve/stop,
                                               // fireside view, overlay lower-third
@@ -7306,6 +7306,35 @@
           else if (key == "hue1") il.hue1 = v;
           else if (key == "hue2") il.hue2 = v;
           else if (key == "angle") il.angle = v;
+        }
+      } else if (id == "neondrift") {
+        // `neondrift:360,detail=2,wind=0.9` -- the view by name, and any
+        // control by its stored value (look 0-1, detail 0-2, the rest 0-1).
+        std::stringstream parts(variant);
+        std::string part;
+        while (std::getline(parts, part, ',')) {
+          NeonDriftSettings& nd = cue.neonDrift;
+          const std::size_t eq = part.find('=');
+          if (eq == std::string::npos) {
+            if (part == "360") nd.view = 1;
+            if (part == "flat") nd.view = 0;
+            continue;
+          }
+          const std::string key = part.substr(0, eq);
+          const double v = std::atof(part.substr(eq + 1).c_str());
+          if (key == "speed") nd.speed = v;
+          else if (key == "density") nd.density = v;
+          else if (key == "size") nd.size = v;
+          else if (key == "spin") nd.spin = v;
+          else if (key == "ribbons") nd.ribbons = v;
+          else if (key == "wind") nd.wind = v;
+          else if (key == "look") nd.look = v;
+          else if (key == "bank") nd.roll = v;
+          else if (key == "glow") nd.glow = v;
+          else if (key == "lens") nd.fov = v;
+          else if (key == "colour") nd.colour = v;
+          else if (key == "bright") nd.bright = v;
+          else if (key == "detail") nd.detail = std::clamp(static_cast<int>(v), 0, 2);
         }
       } else if (id == "sutekh") {
         // `sutekh:machine=10,detail=2,travel=0.4` -- any control by its

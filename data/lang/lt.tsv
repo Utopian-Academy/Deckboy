@@ -6192,3 +6192,32 @@ light sweep	šviesos perbraukimas
 once, from the take	vieną kartą, nuo paleidimo
 over and over	vėl ir vėl
 repeat	kartoti
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 grubiai, 1 įprastai, 2 smulkiai. Smulkiau mato toliau ir kainuoja daugiau
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 grubiai, 1 įprastai, 2 smulkiai; smulkiau labiau apkrauna vaizdo plokštę
+0 flat, 1 360 (equirectangular)	0 plokščias, 1 360 (ekvistačiakampis)
+0-100%: 0 holds the camera still	0-100%: 0 laiko kamerą vietoje
+0-100%: flat view only, 60 to 130 degrees across	0-100%: tik plokščias vaizdas, nuo 60 iki 130 laipsnių pločio
+0-100%: how big the things are	0-100%: kokie dideli daiktai
+0-100%: how far the camera leans into the bends	0-100%: kiek kamera pakrypsta posūkiuose
+0-100%: how fast each thing turns; 0 holds them	0-100%: kaip greitai sukasi kiekvienas daiktas; 0 juos sustabdo
+0-100%: how full space is	0-100%: kiek pilna erdvė
+0-100%: how many ribbons wind round, 0 none	0-100%: kiek juostų vyniojasi aplink, 0 nė vienos
+0-100%: how much the path winds	0-100%: kiek vingiuoja kelias
+0-100%: the neon haze	0-100%: neoninė migla
+Bank	Posvyris
+Flat view only: 0 is 60 degrees across, 100 is 130	Tik plokščias vaizdas: 0 yra 60 laipsnių pločio, 100 yra 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Plokščias, per objektyvą; arba 360, visa sfera aplink kamerą viename kadre (ekvistačiakampis), kupolams, VR ir 360 grotuvams
+How big the things are	Kokie dideli daiktai
+How far the camera leans into the bends	Kiek kamera pakrypsta posūkiuose
+How fast each thing turns on its own axis	Kaip greitai kiekvienas daiktas sukasi apie savo ašį
+How fast it flies. 0 holds the camera still while things turn	Kaip greitai skrenda. 0 laiko kamerą vietoje, kol daiktai sukasi
+How full space is	Kiek pilna erdvė
+How many striped ribbons wind round the path. 0 none	Kiek dryžuotų juostų vyniojasi aplink kelią. 0 nė vienos
+How much the path winds. Things move aside to keep it clear	Kiek vingiuoja kelias. Daiktai pasitraukia, kad jis liktų laisvas
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (skrydis per neoninę erdvę, plokščias arba 360)
+Ribbons	Juostos
+The neon haze round everything lit	Neoninė migla aplink viską, kas šviečia
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Kur žiūri kamera: 0 pirmyn, 180 atgal. Uždėkite LFO, kad ji dairytųsi
+bank	posvyris
+ribbons	juostos
+select a Neon Drift cue first	pirmiausia pasirinkite Neon Drift cue
