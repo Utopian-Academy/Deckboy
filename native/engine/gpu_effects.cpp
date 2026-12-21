@@ -52,7 +52,7 @@ enum GpuKind : std::uint32_t {
 enum Entry { E_POINT = 0, E_DOWN, E_BOX, E_STREAK, E_TILE, E_NV12, E_TRANS, E_STEREO, E_TAPE,
              E_MELT_INIT, E_MELT_STEP, E_MELT_SHOW, E_SOURCE,
              E_LUMIA_CLEAR, E_LUMIA_WATER, E_LUMIA_PRISM, E_LUMIA_RESOLVE, E_LUMIA_BLUR, E_LUMIA_TRAIL,
-             E_BEND, E_ILLUSION,
+             E_BEND, E_ILLUSION, E_SWIRL_ECHO,
              // Mega Ripple's three, with a THIRD texture (its water grid). Built
              // apart from the rest: their failure leaves Mega Ripple on the CPU and
              // nothing else (kCoreEntries is where the shared build loops stop).
@@ -75,7 +75,8 @@ const char* const kEntryNames[E_COUNT] = {"pointMain", "downMain", "boxMain", "s
                                           "transMain", "stereoMain", "tapeMain", "meltInitMain", "meltStepMain",
                                           "meltShowMain", "sourceMain", "lumiaClearMain", "lumiaWaterMain",
                                           "lumiaPrismMain", "lumiaResolveMain", "lumiaBlurMain",
-                                          "lumiaTrailMain", "bendMain", "illusionMain", "mripInitMain", "mripStepMain",
+                                          "lumiaTrailMain", "bendMain", "illusionMain", "swirlEchoMain", "mripInitMain",
+                                          "mripStepMain",
                                           "mripShowMain", "sutekhClearMain", "sutekhLinesMain", "sutekhMainMain",
                                           "sutekhBrightMain", "sutekhBlurMain", "sutekhGlowMain",
                                           "sutekhCompositeMain", "sutekhDrawMain"};
@@ -1593,7 +1594,7 @@ bool sdlCreate(GpuEffects* g) {
     // Samsung's driver read through one and crashed Pocket (2026-11-27, Mega
     // Ripple as a fresh process's first effect; a reused command buffer held
     // a Lumia source's old handles otherwise). Direct3D 12 tolerated it.
-    const bool sourceKernel = (e >= E_SOURCE && e <= E_LUMIA_TRAIL) || e == E_ILLUSION ||
+    const bool sourceKernel = (e >= E_SOURCE && e <= E_LUMIA_TRAIL) || e == E_ILLUSION || e == E_SWIRL_ECHO ||
                               (e >= E_SUTEKH_CLEAR && e <= E_SUTEKH_DRAW);
     info.num_readwrite_storage_buffers = sourceKernel ? 5 : 0;
     info.num_uniform_buffers = 1;
@@ -2481,15 +2482,16 @@ struct LumiaPass {
 // The passes for one plan. trace: a new moment; clear: the buffers are new.
 std::vector<LumiaPass> lumiaPasses(const SourcePlan& plan, bool trace, bool clear) {
   std::vector<LumiaPass> out;
-  // AN ILLUSION is the draw alone: nothing to trace, nothing kept.
-  if (plan.kind == SourcePlan::Illusion) {
+  // AN ILLUSION, or SWIRL'S ECHO, is the draw alone: nothing to trace, nothing kept.
+  if (plan.kind == SourcePlan::Illusion || plan.kind == SourcePlan::SwirlEcho) {
     Params draw = lumiaBase(plan);
     draw.i0 = plan.i[0];
     draw.i1 = plan.i[1];
     draw.i2 = plan.i[2];
     draw.i3 = plan.i[3];
     std::copy(std::begin(plan.tab), std::end(plan.tab), std::begin(draw.tab));
-    out.push_back({E_ILLUSION, draw, (plan.width + 7) / 8, (plan.height + 7) / 8});
+    out.push_back({plan.kind == SourcePlan::Illusion ? E_ILLUSION : E_SWIRL_ECHO, draw, (plan.width + 7) / 8,
+                   (plan.height + 7) / 8});
     return out;
   }
   const int gx = (plan.srcW + 7) / 8, gy = (plan.srcH + 7) / 8;

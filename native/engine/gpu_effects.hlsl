@@ -1355,6 +1355,126 @@ void illusionMain(uint3 id : SV_DispatchThreadID) {
   put(id.xy, float4(floor(clamp(col, 0.0, 255.0) + 0.5), 255.0));
 }
 
+// ---- SWIRL'S ECHO (media_engine.cpp buildSwirlEcho, step for step) --------
+// tab: 0 how far the newest copy has fallen (copies), 1 the turn a copy, 2
+// zoom, 3-4 the eye, 5 the warp's size, 6 the spin, 7-8 the warp's phases, 9
+// the hue's drift (sixths), 10-17 the other two eyes (x, y, strength, which
+// way), from 18 the palette's bands (0-255). i0 the newest copy's number, i1
+// the cells across, i2 the bands. Drawn in the CPU's cells, each one colour,
+// so the blocks are the CPU's at any size.
+bool echoStamp(float tau, float a, out float lo, out float hi, out float body) {
+  lo = 0.0;
+  hi = 0.0;
+  body = 0.0;
+  const float mid = 0.50078 + 0.18 * sin(tau * 0.71 + 0.4) + 0.08 * sin(tau * 1.9);
+  const float thick = 0.16 + 0.08 * sin(tau * 0.53 + 2.0);
+  const float gate = -0.52 + 0.20 * sin(tau * 0.37 + 1.3);
+  const float g = 0.55 * cos(5.0 * a + tau * 0.90) + 0.35 * cos(3.0 * a - tau * 1.30 + 1.1) +
+                  0.25 * cos(2.0 * a - tau * 0.43 - 0.7);
+  const float beat = sin(tau * 15.0 + 0.5 * cos(2.0 * a + tau * 0.8) + 0.3 * sin(3.0 * a - tau * 0.5));
+  if (g < gate || beat < -0.60) return false;
+  const float x1 = a * (38.0 / 6.2831853) + tau * 0.06, x2 = a * (23.0 / 6.2831853) - tau * 0.17;
+  const float tooth1 = abs(x1 - floor(x1) - 0.5) * 2.0 - 0.5;
+  const float tooth2 = abs(x2 - floor(x2) - 0.5) * 2.0 - 0.5;
+  lo = mid + 0.007 * tooth1 + 0.030 * sin(a * 9.0 + tau * 0.5);
+  hi = mid + thick * (0.35 + 0.65 * min(1.0, (g - gate) * 2.5)) + 0.080 * tooth2 + 0.040 * sin(a * 7.0 - tau * 0.4);
+  body = 0.50 + 0.50 * sqrt(clamp((beat + 0.60) / 1.1, 0.0, 1.0));
+  return true;
+}
+float3 echoColour(float tau) {
+  const int bands = i2;
+  float at = fmod(tau * 2.4, float(bands));
+  if (at < 0.0) at += float(bands);
+  const int k0 = int(at) % bands, k1 = (k0 + 1) % bands;
+  float fr = at - floor(at);
+  fr = fr * fr * (3.0 - 2.0 * fr);
+  const float3 c0 = float3(tabAt(uint(18 + k0 * 3)), tabAt(uint(19 + k0 * 3)), tabAt(uint(20 + k0 * 3)));
+  const float3 c1 = float3(tabAt(uint(18 + k1 * 3)), tabAt(uint(19 + k1 * 3)), tabAt(uint(20 + k1 * 3)));
+  const float3 base = floor(c0 + (c1 - c0) * fr + 0.5) / 255.0;
+  const float seam = pow(max(0.0, sin(tau * 0.9 + 2.0 * sin(tau * 0.31))), 6.0);
+  const float r = base.r, g = base.g, b = base.b;
+  const float hiC = max(r, max(g, b)), loC = min(r, min(g, b)), delta = hiC - loC;
+  float h = 0.0;
+  if (delta > 0.0) h = hiC == r ? (g - b) / delta : (hiC == g ? (b - r) / delta + 2.0 : (r - g) / delta + 4.0);
+  float s = hiC > 0.0 ? delta / hiC : 0.0;
+  if (s > 0.05) {
+    s = max(s, 0.74) * (0.80 + 0.20 * sin(tau * 1.7 + 0.5));
+    h += tabAt(9) + 1.2 * seam;
+  }
+  const float v = 0.52 + 0.48 * max(hiC, 0.5 + 0.5 * sin(tau * 0.9));
+  h = fmod(fmod(h, 6.0) + 6.0, 6.0);
+  const float fh = h - floor(h), pp = v * (1.0 - s), q = v * (1.0 - s * fh), u = v * (1.0 - s * (1.0 - fh));
+  const int sector = int(h) % 6;
+  if (sector == 0) return float3(v, u, pp);
+  if (sector == 1) return float3(q, v, pp);
+  if (sector == 2) return float3(pp, v, u);
+  if (sector == 3) return float3(pp, q, v);
+  if (sector == 4) return float3(u, pp, v);
+  return float3(v, pp, q);
+}
+[numthreads(8, 8, 1)]
+void swirlEchoMain(uint3 id : SV_DispatchThreadID) {
+  if (id.x >= width || id.y >= height) return;
+  const int W = int(width), H = int(height);
+  const int cw = min(W, clamp(i1, 64, 960));
+  const int ch = clamp((H * cw + W / 2) / W, 1, H);
+  const int cx = ((int(id.x) + 1) * cw - 1) / W, cy = ((int(id.y) + 1) * ch - 1) / H;
+  const float aspect = float(cw) / float(ch);
+  const float v = 1.0 - (float(cy) + 0.5) / float(ch) * 2.0;
+  const float u = (float(cx) + 0.5) / float(ch) * 2.0 - aspect;
+  const float frac = tabAt(0), turn = tabAt(1), zoom = tabAt(2), marble = tabAt(5);
+  float zx = (u - tabAt(3)) / zoom, zy = (v - tabAt(4)) / zoom;
+  if (marble > 0.0) {
+    const float wx = zx + marble * sin(zy * 2.3 + tabAt(7));
+    zy += marble * cos(zx * 1.9 - tabAt(8));
+    zx = wx;
+  }
+  float sink = 0.0, steep = 0.0;
+  for (int e = 0; e < 2; ++e) {
+    const float ex = tabAt(uint(10 + e * 4)), ey = tabAt(uint(11 + e * 4));
+    const float come = tabAt(uint(12 + e * 4)), dir = tabAt(uint(13 + e * 4));
+    if (come <= 1e-4) continue;
+    const float dx = zx - ex, dy = zy - ey;
+    const float r = sqrt(dx * dx + dy * dy);
+    const float ang = dir * come * 2.4 * exp(-r * r / 0.25) / (0.22 + r);
+    const float ca = cos(ang), sa = sin(ang);
+    zx = ex + dx * ca - dy * sa;
+    zy = ey + dx * sa + dy * ca;
+    sink += 0.5 * come * log(max(1e-12, r / (r + 0.40)));
+    steep += 0.5 * come * (1.0 / max(1e-6, r) - 1.0 / (r + 0.40));
+  }
+  float3 c = float3(0.0, 0.0, 0.0);
+  const float rz = sqrt(zx * zx + zy * zy);
+  if (rz > 1e-9 && sink > -27.0) {
+    const float U0 = log(rz) + sink;
+    const float A0 = atan2(zy, zx) + tabAt(6);
+    const float rim = min(0.42 * 0.030, 1.25 * (1.0 / rz + steep) * 2.0 / (float(ch) * zoom));
+    for (int k = max(0, int(ceil((0.20 - U0) / 0.030 - frac)) - 1); k < 96; ++k) {
+      const float age = frac + float(k);
+      const float uu = U0 + age * 0.030;
+      if (uu > 1.09) break;
+      float at = (A0 + age * turn) / 6.2831853 * 512.0;
+      at -= floor(at / 512.0) * 512.0;
+      const int a0 = int(at) % 512, a1 = (a0 + 1) % 512;
+      const float fa = at - floor(at);
+      const float tau = float(i0 - k) / 33.0;
+      float lo0, hi0, b0, lo1, hi1, b1;
+      if (!echoStamp(tau, float(a0) * (6.2831853 / 512.0), lo0, hi0, b0)) continue;
+      if (!echoStamp(tau, float(a1) * (6.2831853 / 512.0), lo1, hi1, b1)) continue;
+      const float lo = lo0 + (lo1 - lo0) * fa, hi = hi0 + (hi1 - hi0) * fa;
+      if (uu < lo || uu > hi) continue;
+      const float lit = b0 + (b1 - b0) * fa;
+      const float fade = clamp((96.0 - (float(k) + frac)) / 36.0, 0.0, 1.0);
+      const float shade = (0.86 + 0.14 * min(1.0, (uu - lo) / (0.030 * 1.6))) * fade * lit;
+      c = echoColour(tau) * shade;
+      if (uu - lo < rim) c = c + (float3(1.0, 1.0, 1.0) - c) * 0.42;   // the lit rim: one line per copy
+      else if (hi - uu < rim * 0.8) c *= 0.35;
+      break;
+    }
+  }
+  put(id.xy, float4(floor(clamp(c, 0.0, 1.0) * 255.0 + 0.5), 255.0));
+}
+
 // ---------------------------------------------------------------------------
 // MEGA RIPPLE (cue_effects.hpp applyMegaRipple). The water -- the wave
 // equation, the rain, RIPPLE DROP -- is the CPU's own megaRippleWater, run on
