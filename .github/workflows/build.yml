@@ -577,6 +577,10 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_colour_fill.py --exe ./build/Deckboy
 
+      - name: NDI metadata triggers, as text and as XML, on their own switch
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_ndi_event.py --exe ./build/Deckboy
+
       # SPIN: GEOLFO ROTATION SPIN and FX LFO <n> <slot> SPIN on an angle,
       # and the refusals (not an angle, a way that is not RIGHT or LEFT).
       - name: Spin on an angle
@@ -2086,6 +2090,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "fades on effect knobs failed" }
           python tools/check_colour_fill.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "the Colour cue failed" }
+          # Windows above all: the XML parse used to be compiled out here.
+          python tools/check_ndi_event.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { throw "NDI metadata triggers failed" }
           python tools/check_lfo_spin.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { throw "spin on an angle failed" }
           python tools/check_wiggle.py --exe build\Release\Deckboy.exe

@@ -9919,6 +9919,14 @@
     if (!project_.atemTriggerEnabled) {
       return;
     }
+    applyIntegrationEventPayload(payloadRaw);
+  }
+
+  // What a switcher's or a sender's event may do, for every integration that
+  // fires one. Each caller checks its OWN switch first: an NDI trigger used to
+  // come through handleAtemEventPayload and so did nothing unless the ATEM
+  // trigger was on as well.
+  void applyIntegrationEventPayload(const std::string& payloadRaw) {
     std::string payload = toUpper(trim(payloadRaw));
     if (payload.empty()) {
       return;
@@ -9979,7 +9987,7 @@
     if (upper.empty()) {
       return;
     }
-    handleAtemEventPayload(upper);
+    applyIntegrationEventPayload(upper);   // the NDI trigger's switch was checked by the caller
   }
 
   void handleNdiTriggerPayload(const std::string& payloadRaw) {
@@ -10002,10 +10010,12 @@
       }
     };
 
+    // NDI metadata is XML. This parse was compiled out on Windows (an
+    // #ifndef _WIN32 with no reason given; the helpers are portable), so a
+    // Windows desk dropped every XML trigger without a word.
     if (payload.find('<') == std::string::npos) {
       pushCandidate(payload);
     } else {
-#ifndef _WIN32
       for (const char* attr : {"command", "cmd", "action", "event", "payload"}) {
         if (auto value = xmlAttributeValueCaseInsensitive(payload, attr)) {
           pushCandidate(*value);
@@ -10025,7 +10035,6 @@
           pushCandidate(*value);
         }
       }
-#endif
     }
 
     for (const auto& candidate : candidates) {
