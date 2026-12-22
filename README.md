@@ -35,6 +35,16 @@ Free and open source, for Windows, macOS and Linux.
 **If Deckboy is useful to you, ⭐ star this repository** (top right): it is how the next
 operator finds it, and how you find it again.
 
+### The music tracker plays people
+
+The tracker has a **music mode**, in the style of PoopTracker: every note plays a stretch of a
+video, its picture and its sound. Its new demo song, **Deckboy Collage**, is the Deckboy theme
+played by musicians on film, and the new lesson *The tracker* teaches the music mode with it.
+
+<a href="https://utopian-academy.github.io/Deckboy/images/readme/tracker/deckboy-collage.mp4"><img src="docs/images/readme/tracker/deckboy-collage.gif" width="300" alt="Deckboy Collage in the music tracker: the Deckboy theme played by musicians on film, each tile a player and their own note. Tap to watch it with sound"></a>
+
+<sub>Rendered by Deckboy. [Tap the picture to watch it with sound](https://utopian-academy.github.io/Deckboy/images/readme/tracker/deckboy-collage.mp4). Players on film, from Wikimedia Commons: marimba, KijadaStudio ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)); bombarde and tabor, Soinuenea Fundazioa ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)); ophicleide, St Cecilia's Hall (CC BY 3.0); handpan, Geert Bevin (CC BY 3.0); tabla, tabladrumsonline (CC BY 3.0); metronome, Daniel Eriksson (CC BY 4.0); typewriter, Sounds of Changes (CC BY 3.0); log xylophone, RelanceK; taiko, OtharLuin; and a pool break (all three [CC0](https://creativecommons.org/publicdomain/zero/1.0/)). Cut to single notes and hits and sequenced for Deckboy; no endorsement implied. [Full credits](data/demos/collage-clean/CREDITS.txt).</sub>
+
 ### What's new in 0.99.437
 
 [Release notes and downloads](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.437)
