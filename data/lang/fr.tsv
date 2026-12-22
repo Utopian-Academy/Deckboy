@@ -6419,3 +6419,9 @@ the tracker source fills its output's shape	la source tracker remplit la forme d
 the tracker source is 9:16, as PoopTracker's video	la source tracker est en 9:16, comme la vidéo de PoopTracker
 there is no {1}xx effect here	il n'y a pas d'effet {1}xx ici
 the demo song is not in this download	le morceau de démonstration n'est pas dans ce téléchargement
+{1} crashed: the song plays on without it	{1} a planté : le morceau continue sans lui
+{1} is too slow here: the song plays on without it	{1} est trop lent ici : le morceau continue sans lui
+this build has no plugin host	cette version n'a pas d'hôte de plugin
+at most 16 characters	16 caractères au plus
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD : chaîne pleine (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: impossible de charger ce plugin

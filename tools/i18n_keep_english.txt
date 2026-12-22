@@ -3006,3 +3006,14 @@ haw	Tracker
 fr	INSTRUMENTS
 *	demos
 *	tracker-demo.poop
+*	> <00-40, hex>
+*	MUSIC FX <strip> <n>: OFF, BYPASS, MOVE, PLUGIN, PARAMS, PARAM or <amount> [a b c d]
+*	MUSIC FX <strip> ADD <effect> | CLEAR | <n> OFF|BYPASS|MOVE|PLUGIN|PARAMS|PARAM or <n> <amount> [a b c d]
+*	MUSIC FX MOVE: to a place in the chain
+*	MUSIC FX PARAM <number or name> <0-100>: PARAMS lists them
+*	MUSIC GAIN <strip> <-60 to 12 dB>
+*	MUSIC PAN <channel> <-100 left to 100 right>
+*	MUSIC SEND <channel> <send, 1-
+*	MUSIC SENDS ADD [name] | DEL <n> | NAME <n> <name>
+*	MUSIC SENDS ADD: at most 4 sends
+*	MUSIC VIEW: PATTERN, FX or MIX

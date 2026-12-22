@@ -1547,6 +1547,36 @@ never heard twice. The picture is 9:16 in the middle of the output, as
 PoopTracker's video is; **9:16 / FILL** under the instruments makes it fill
 the output instead. **RENDER** writes the song to an MP4 file.
 
+**The mixer.** **MIX**, over the pattern, puts a mixing desk in the pattern's
+place: a strip for each channel, one for each **send**, and the **master** at
+the right-hand end. A channel's strip has its name, its effects, what it feeds
+each send, its **pan**, **M** and **S** (mute and solo), and its **fader** with
+a level meter beside it. The fader runs from off to +12 dB, after the effects,
+and clicks into 0 dB; pan clicks into the middle. Press a strip to see its
+effects underneath, with their knobs. **PATTERN** goes back. A song that does
+not use the mixer sounds exactly as it always did.
+
+**Effects on a channel.** **FX**, beside MIX, keeps the pattern on the screen
+and shows one strip under it: the channel the cursor is on, or any strip you
+press. **+ EFFECT** adds one of Deckboy's audio effects or a **VST3 plugin**, up
+to eight in a row. Press or drag a knob to set it. **ON** switches an effect
+off and keeps its settings, **<** and **>** move it, and **x** takes it out. A
+plugin shows its first four knobs here; the rest are set over the wire. A
+plugin that holds the sound back (a look-ahead limiter, say) does not put its
+channel late: the other channels wait for it, and so does the picture.
+
+**Sends.** **+ SEND** makes a track of its own for an echo or a room, up to
+four. Put a delay or a reverb on it and turn up **S1** on the channels that
+should have it. What a channel gives a send is taken after its fader, and only
+the effect's own sound comes back, so the channel itself is not heard twice.
+
+**If a plugin goes wrong.** One that crashes is switched off and named, and the
+song plays on without it; press **ON** to try it again. One that is too slow
+for this computer is switched off the same way. A song made with a plugin you
+do not have opens and plays without it, and says which one is missing. The
+mix is part of the song, so it is saved with the show, and **RENDER** has all
+of it.
+
 The cue's **AUDIO FX** (in the inspector) treat the whole song on its way out,
 your own VST3 plugins included: a limiter or a room over everything, on this
 cue only. They are the cue's, so the desk's preview and RENDER do not have them.
@@ -1558,7 +1588,13 @@ Over the wire: `TRACKER MODE SHOW|MUSIC`, and `MUSIC PLAY [PATTERN]`, `STOP`,
 `PATTERN ADD [rows]`, `PATTERN <n> ROWS <rows>`, `ORDER <hex ...>`,
 `MUTE|SOLO <channel>`, `IMPORT <file.poop>`, `DEMO`, `RENDER <out.mp4> [seconds] [WxH]`,
 `SHAPE 916|FILL`, `SONG` (the whole song as text) and `MUSIC` alone for its
-state.
+state. The mixer: `MUSIC FX <strip>` reads a strip's chain, where a strip is a
+channel (1-10), a send (S1-S4) or MASTER, and `MUSIC FX <strip> ADD <effect> [amount]`,
+`<n> <amount> [a b c d]`, `<n> BYPASS ON|OFF`, `<n> MOVE <place>`, `<n> PLUGIN <name>`,
+`<n> PARAMS`, `<n> PARAM <name> <0-100>`, `<n> OFF` and `CLEAR` change it, as
+AUDIOFX does a cue's. `MUSIC GAIN <strip> <dB>`, `PAN <channel> <-100 to 100>`,
+`SEND <channel> <send> <00-40>`, `SENDS ADD [name]|DEL <n>|NAME <n> <name>`,
+and `VIEW PATTERN|FX|MIX`.
 
 **The multiview on a screen.** **MULTI** on the programme monitor shows every
 window you have arranged: the programme, each playlist, labels and level

@@ -6501,3 +6501,9 @@ the tracker source fills its output's shape	джерело трекера зап
 the tracker source is 9:16, as PoopTracker's video	джерело трекера 9:16, як відео PoopTracker
 there is no {1}xx effect here	тут немає ефекту {1}xx
 the demo song is not in this download	демо-пісні немає в цьому завантаженні
+{1} crashed: the song plays on without it	{1} аварійно завершився: пісня грає далі без нього
+{1} is too slow here: the song plays on without it	{1} тут надто повільний: пісня грає далі без нього
+this build has no plugin host	у цій збірці немає хоста плагінів
+at most 16 characters	щонайбільше 16 символи
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: ланцюг повний (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: не вдалося завантажити цей плагін
