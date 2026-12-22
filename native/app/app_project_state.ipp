@@ -3969,6 +3969,8 @@
       const std::string type = stripPatternMotionSuffix(normalizePatternTypeId(cue.path));
       if (type == "sutekh") {
         key << '|' << serializeSutekh(cue.sutekh);
+      } else if (type == "neondrift") {
+        key << '|' << serializeNeonDrift(cue.neonDrift);
       } else if (type == "swirl") {
         // Every control that changes the picture, the mode first: a
         // thumbnail keyed on fewer kept a Strata swirl's picture as Swirl's.

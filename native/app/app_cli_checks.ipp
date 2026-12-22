@@ -374,6 +374,52 @@
           else if (key == "hue2") il.hue2 = v;
           else if (key == "angle") il.angle = v;
         }
+      } else if (id == "neondrift") {
+        // `neondrift:360,detail=2,wind=0.9` -- the view by name, and any
+        // control by its stored value (look 0-1, detail 0-2, the rest 0-1).
+        std::stringstream parts(variant);
+        std::string part;
+        while (std::getline(parts, part, ',')) {
+          NeonDriftSettings& nd = cue.neonDrift;
+          const std::size_t eq = part.find('=');
+          if (eq == std::string::npos) {
+            if (part == "360") nd.view = 1;
+            if (part == "flat") nd.view = 0;
+            continue;
+          }
+          const std::string key = part.substr(0, eq);
+          const double v = std::atof(part.substr(eq + 1).c_str());
+          if (key == "speed") nd.speed = v;
+          else if (key == "density") nd.density = v;
+          else if (key == "size") nd.size = v;
+          else if (key == "spin") nd.spin = v;
+          else if (key == "ribbons") nd.ribbons = v;
+          else if (key == "wind") nd.wind = v;
+          else if (key == "look") nd.look = v;
+          else if (key == "bank") nd.roll = v;
+          else if (key == "glow") nd.glow = v;
+          else if (key == "lens") nd.fov = v;
+          else if (key == "colour") nd.colour = v;
+          else if (key == "bright") nd.bright = v;
+          else if (key == "detail") nd.detail = std::clamp(static_cast<int>(v), 0, 2);
+          // The swappable parts: a colour set, an object set, MIX (mix1 to
+          // mix17), your own colours (c1 to c7 as hex), where the picture
+          // shows, and the operator's own files.
+          else if (key == "palette") nd.palette = std::clamp(static_cast<int>(v), 0, kNeonDriftPalettes - 1);
+          else if (key == "objects") nd.objects = std::clamp(static_cast<int>(v), 0, kNeonDriftObjectSets - 1);
+          else if (key == "on") nd.pictureOn = std::clamp(static_cast<int>(v), 0, kNeonDriftPictureOns - 1);
+          else if (key.size() > 3 && key.compare(0, 3, "mix") == 0) {
+            const int k = std::atoi(key.c_str() + 3);
+            if (k >= 1 && k <= kNeonDriftMixKinds) nd.mix[static_cast<std::size_t>(k - 1)] = std::clamp(v, 0.0, 1.0);
+          } else if (key.size() == 2 && key[0] == 'c' && key[1] >= '1' && key[1] <= '7') {
+            nd.colours[static_cast<std::size_t>(key[1] - '1')] =
+                static_cast<int>(std::strtol(part.substr(eq + 1).c_str(), nullptr, 16) & 0xFFFFFF);
+          } else if (key == "picture") nd.picture = part.substr(eq + 1);
+          else if (key == "logo") nd.logo = part.substr(eq + 1);
+          else if (key == "model" && nd.models.size() < static_cast<std::size_t>(kNeonDriftMaxModels)) {
+            nd.models.push_back(part.substr(eq + 1));
+          }
+        }
       } else if (id == "sutekh") {
         // `sutekh:machine=10,detail=2,travel=0.4` -- any control by its
         // stored value (machine 0-28, detail 0-2, the rest 0-1), and bounce.
@@ -446,6 +492,12 @@
     cue.path = isfFile.empty() ? id : deckboy::isf::cuePathFor(isfFile);
     cue.width = w;
     cue.height = h;
+    // Neon Drift's own files load in the background: the dump waits for them.
+    // DECKBOY_NEON_ADAPTIVE=1 keeps the slow-processor raster on, to test it.
+    if (id == "neondrift") MediaEngine::setNeonDriftAdaptive(std::getenv("DECKBOY_NEON_ADAPTIVE") != nullptr);
+    if (id == "neondrift" && !MediaEngine::awaitNeonDriftAssets(cue, 120000)) {
+      std::cerr << "pattern-dump: Neon Drift's files did not load in time\n";
+    }
     std::optional<DecodedFrame> frame;
     if (gpu && !isfFile.empty()) {
       const auto shader = deckboy::isf::loadShader(isfFile);

@@ -127,7 +127,7 @@ SDL_Texture* runGpuTransition(GpuEffects* g, int slot, const TransitionSource& s
 // --pattern-dump (tools/check_gpu_sources.py).
 struct SourcePlan {
   enum Kind : int { None = 0, Lumia = 1, Isf = 2, Illusion = 3, Sutekh = 4, Tracker = 5, SwirlEcho = 6,
-                    SwirlStrata = 7, SwirlPaint = 8 };
+                    SwirlStrata = 7, SwirlPaint = 8, NeonDrift = 9 };
   int kind = None;
   int width = 0, height = 0;     // the picture to make
   int srcW = 0, srcH = 0;        // the traced source
@@ -172,6 +172,15 @@ struct SourcePlan {
   // Drawn with the output's own renderer: textured quads, no kernel.
   std::shared_ptr<const deckboy::music::DrawList> tracker;
   int trackerX = 0, trackerY = 0;
+  // NEON DRIFT (kind NeonDrift): tab holds the frame's numbers
+  // (neondrift::packForCard), seed the cue's dice. srcW x srcH is a token size,
+  // or, with the operator's own, as big as they need: words (the picture's
+  // frame, then the logo's colours) go to the word buffer and floats (the
+  // logo's outline, then the models' fields) to lumiaA, each sent only when
+  // its key changes.
+  std::shared_ptr<const std::vector<std::uint32_t>> neonWords;
+  std::shared_ptr<const std::vector<float>> neonFloats;
+  std::uint64_t neonWordsKey = 0, neonFloatsKey = 0;
 };
 
 // Whether this device can run a shader (ISF) and, when it cannot, why.
@@ -198,5 +207,7 @@ bool gpuEffectsShadersReady(SDL_Renderer* renderer);
 // build, or (Direct3D 11) they are still compiling -- the first call starts
 // that, in the background. The live path then draws it on the CPU.
 bool gpuSutekhReady();
+// The same for Neon Drift's march (neonMain).
+bool gpuNeonReady();
 
 }  // namespace deckboy::gpu
