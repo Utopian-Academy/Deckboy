@@ -59,7 +59,10 @@ bodies of App**, not separate translation units. The whole app plus engine is
 | `app/app_render_control.ipp` | 1,400 | Playlist column, cue rows, header/footer chrome |
 | `app/app_input.ipp` | 1,100 | Keyboard + mouse dispatch, hotkeys |
 | `app/app_ui_widgets.ipp` | 1,000 | Dropdowns, inline text editor, toasts, context menus |
-| `app/app_render_output.ipp` | 900 | Per-output compositor: deck layers → output texture → window present + egress capture (`SDL_RenderReadPixels` → convert) |
+| `app/app_render_output.ipp` | 3,800 | Per-output compositor: deck layers → output texture → window present + egress capture (`SDL_RenderReadPixels` → convert) |
+| `app/app_presenter_view.ipp` | 1,100 | Presenter screen (four panels, layouts, stills, notes) and the prompter (included by `app_render_output.ipp`) |
+| `app/app_render_titles.ipp` | 1,900 | Lower thirds and text cues on an output (included by `app_render_output.ipp`) |
+| `app/app_test_card.ipp` | 600 | The output test card and its movie export (included by `app_render_output.ipp`) |
 | `app/app_accessors.ipp` | 700 | Focused deck/output/cue accessors, small state helpers |
 | `app/app_smoke.ipp` | 700 | `--smoke` / `--self-check` harness |
 | `app/app_update.ipp` | 650 | Per-tick `update()`: event pump, async future polling, display poll, output recovery poll |
