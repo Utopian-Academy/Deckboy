@@ -101,7 +101,7 @@ def main():
         same = apart(tile(plain, 0), tile(render(app), 0))
         note("the song renders, the same twice", len(plain) == W * H * 3 and same < 0.5, "%d bytes, %.2f apart" % (len(plain), same))
 
-        send(app, "MUSIC PIC 1 ADD posterize", "MUSIC PIC 1 ADD kaleidoscope")
+        send(app, "MUSIC PIC 1 ADD posterise", "MUSIC PIC 1 ADD kaleidoscope")
         both = render(app)
         note("1 effects on channel 1 change its tile", apart(tile(plain, 0), tile(both, 0)) > 8, apart(tile(plain, 0), tile(both, 0)))
         note("1 and leave channel 2's", apart(tile(plain, 1), tile(both, 1)) < 1.5, apart(tile(plain, 1), tile(both, 1)))
@@ -128,9 +128,9 @@ def main():
 
         # Ixx: at the row it lands on, over a colour effect that keeps the shapes.
         send(app, "MUSIC CELL 00 04 2 ... .. .. IFF")
-        dark = render(app, 0.55)
+        dark = render(app, 0.63)
         send(app, "MUSIC PIC 2 ADD blur")
-        treated = render(app, 0.55)
+        treated = render(app, 0.63)
         note("5 Ixx inverts the tile under an effect too", apart(tile(plain, 1), tile(dark, 1)) > 20 and
              apart(tile(plain, 1), tile(treated, 1)) > 20, "%.1f and %.1f" % (apart(tile(plain, 1), tile(dark, 1)), apart(tile(plain, 1), tile(treated, 1))))
 
@@ -143,7 +143,7 @@ def main():
         with again as back:
             loaded(back)
             chain = back.send("MUSIC PIC 1")
-            note("6 opened again, the chain is there", "1:posterize" in chain and "2:kaleidoscope" in chain, chain)
+            note("6 opened again, the chain is there", "1:posterise" in chain and "2:kaleidoscope" in chain, chain)
             shown = render(back)
             note("6 and draws the same picture", apart(tile(both, 0), tile(shown, 0)) < 1.0, apart(tile(both, 0), tile(shown, 0)))
         if fails:
