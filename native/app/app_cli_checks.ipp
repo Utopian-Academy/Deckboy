@@ -1741,7 +1741,7 @@
       return median(times);
     };
     const auto plain = lists(false), treated = lists(true);
-    if (treated.empty() || treated[0]->tiles.empty() || !treated[0]->tiles[0].effects || !treated[0]->tiles[0].picture) {
+    if (treated.empty() || treated.back()->tiles.empty() || !treated.back()->tiles[0].effects || !treated.back()->tiles[0].picture) {
       std::cerr << "tracker-picture-bench: the song made no treated tile\n";
       return 1;
     }
