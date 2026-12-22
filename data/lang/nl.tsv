@@ -6417,3 +6417,53 @@ the tracker source fills its output's shape	de tracker-bron vult de vorm van zij
 the tracker source is 9:16, as PoopTracker's video	de tracker-bron is 9:16, zoals de video van PoopTracker
 there is no {1}xx effect here	hier bestaat geen {1}xx-effect
 the demo song is not in this download	het demonummer zit niet in deze download
+sum	som
+logic	logica
+orbit	omloop
+trace	spoor
+echoes	echo's
+figure	figuur
+echo gap	echotussenruimte
+echo hue	echotint
+multiply	vermenigvuldigen
+tint red	tint rood
+beam turn	straaldraai
+key level	key-niveau
+tint blue	tint blauw
+difference	verschil
+line count	aantal lijnen
+line width	lijnbreedte
+monochrome	monochroom
+scan lines	scanlijnen
+tint green	tint groen
+figure size	figuurgrootte
+pattern A x	testbeeld A x
+pattern A y	testbeeld A y
+pattern B x	testbeeld B x
+pattern B y	testbeeld B y
+sprite grid	spriteraster
+twist speed	verdraaisnelheid
+wobble size	wiebelgrootte
+beam ratio A	straalverhouding A
+beam ratio B	straalverhouding B
+colour cycle	kleurcyclus
+colour steps	kleurstappen
+feedback hue	terugkoppelingstint
+figure sides	figuurzijden
+key softness	key-zachtheid
+screen lines	schermlijnen
+wobble speed	wiebelsnelheid
+colour spread	kleurspreiding
+feedback turn	terugkoppelingsdraai
+pattern A size	grootte testbeeld A
+pattern B size	grootte testbeeld B
+composite smear	uitsmeren compositie
+pattern A drift	drift testbeeld A
+pattern A rings	ringen testbeeld A
+pattern A shape	vorm testbeeld A
+pattern B drift	drift testbeeld B
+pattern B rings	ringen testbeeld B
+pattern B shape	vorm testbeeld B
+cross-modulation	kruismodulatie
+mirror left/right	spiegelen links/rechts
+mirror top/bottom	spiegelen boven/onder

@@ -6496,3 +6496,55 @@ the tracker source fills its output's shape	追踪器源填满输出的形状
 the tracker source is 9:16, as PoopTracker's video	追踪器源为 9:16, 与 PoopTracker 的视频相同
 there is no {1}xx effect here	这里没有 {1}xx 效果
 the demo song is not in this download	此下载中不含示范歌曲
+sum	相加
+bend	弯折
+logic	逻辑
+orbit	环绕
+trace	拖尾
+echoes	重影
+figure	图形
+sprites	精灵
+echo gap	重影间隙
+echo hue	重影色相
+multiply	正片叠底
+tint red	染色红
+beam turn	光束转动
+key level	键控电平
+tint blue	染色蓝
+difference	差值
+line count	线条数量
+line width	线条宽度
+monochrome	单色
+scan lines	扫描线
+tint green	染色绿
+figure size	图形尺寸
+pattern A x	图案 A x
+pattern A y	图案 A y
+pattern B x	图案 B x
+pattern B y	图案 B y
+sprite grid	精灵网格
+twist speed	扭转速度
+wobble size	摆动尺寸
+beam ratio A	光束比率 A
+beam ratio B	光束比率 B
+colour cycle	颜色循环
+colour steps	颜色步数
+feedback hue	反馈色相
+figure sides	图形边数
+key softness	键控柔和度
+screen lines	屏幕线条
+wobble speed	摆动速度
+colour spread	色彩扩散
+feedback turn	反馈转动
+pattern A size	图案 A 尺寸
+pattern B size	图案 B 尺寸
+composite smear	合成拖抹
+pattern A drift	图案 A 漂移
+pattern A rings	图案 A 环数
+pattern A shape	图案 A 形状
+pattern B drift	图案 B 漂移
+pattern B rings	图案 B 环数
+pattern B shape	图案 B 形状
+cross-modulation	交叉调制
+mirror left/right	镜像 左/右
+mirror top/bottom	镜像 上/下

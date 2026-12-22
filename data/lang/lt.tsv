@@ -6222,3 +6222,57 @@ the tracker source fills its output's shape	trekerio šaltinis užpildo savo iš
 the tracker source is 9:16, as PoopTracker's video	trekerio šaltinis yra 9:16, kaip PoopTracker vaizdo įrašas
 there is no {1}xx effect here	čia nėra efekto {1}xx
 the demo song is not in this download	demonstracinės dainos šiame atsisiuntime nėra
+key	raktas
+sum	suma
+bend	lenkimas
+fill	užpildas
+logic	logika
+orbit	orbita
+trace	pėdsakas
+echoes	aidai
+figure	figūra
+sprites	spraitai
+echo gap	aido tarpas
+echo hue	aido atspalvis
+multiply	daugyba
+tint red	raudonas atspalvis
+beam turn	spindulio posūkis
+key level	rakto lygis
+tint blue	mėlynas atspalvis
+difference	skirtumas
+line count	linijų kiekis
+line width	linijos plotis
+monochrome	vienspalvis
+scan lines	skleidimo linijos
+tint green	žalias atspalvis
+figure size	figūros dydis
+pattern A x	raštas A x
+pattern A y	raštas A y
+pattern B x	raštas B x
+pattern B y	raštas B y
+sprite grid	spraitų tinklelis
+twist speed	sukimo greitis
+wobble size	svyravimo dydis
+beam ratio A	spindulio santykis A
+beam ratio B	spindulio santykis B
+colour cycle	spalvų ciklas
+colour steps	spalvų žingsniai
+feedback hue	grįžtamojo ryšio atspalvis
+figure sides	figūros kraštinės
+key softness	rakto minkštumas
+screen lines	ekrano linijos
+wobble speed	svyravimo greitis
+colour spread	spalvų sklaida
+feedback turn	grįžtamojo ryšio posūkis
+pattern A size	rašto A dydis
+pattern B size	rašto B dydis
+composite smear	kompozitinis ištepimas
+pattern A drift	rašto A dreifas
+pattern A rings	rašto A žiedai
+pattern A shape	rašto A forma
+pattern B drift	rašto B dreifas
+pattern B rings	rašto B žiedai
+pattern B shape	rašto B forma
+cross-modulation	kryžminė moduliacija
+mirror left/right	veidrodis kairė/dešinė
+mirror top/bottom	veidrodis viršus/apačia

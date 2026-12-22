@@ -6515,3 +6515,55 @@ the tracker source fills its output's shape	منبع ترکر شکل خروجی�
 the tracker source is 9:16, as PoopTracker's video	منبع ترکر 9:16 است، مانند ویدیوی PoopTracker
 there is no {1}xx effect here	اینجا افکت {1}xx وجود ندارد
 the demo song is not in this download	آهنگ نمونه در این دانلود نیست
+sum	جمع
+bend	خم
+logic	منطق
+orbit	مدار
+trace	رد
+echoes	پژواک‌ها
+figure	شکل
+sprites	اسپرایت‌ها
+echo gap	فاصلهٔ پژواک
+echo hue	فام پژواک
+multiply	ضرب
+tint red	ته‌رنگ قرمز
+beam turn	گردش پرتو
+key level	سطح کی
+tint blue	ته‌رنگ آبی
+difference	تفاضل
+line count	تعداد خطوط
+line width	عرض خط
+monochrome	تک‌رنگ
+scan lines	خطوط اسکن
+tint green	ته‌رنگ سبز
+figure size	اندازهٔ شکل
+pattern A x	الگو A x
+pattern A y	الگو A y
+pattern B x	الگو B x
+pattern B y	الگو B y
+sprite grid	شبکهٔ اسپرایت
+twist speed	سرعت پیچش
+wobble size	اندازهٔ لرزش
+beam ratio A	نسبت پرتو A
+beam ratio B	نسبت پرتو B
+colour cycle	چرخهٔ رنگ
+colour steps	گام‌های رنگ
+feedback hue	فام بازخورد
+figure sides	اضلاع شکل
+key softness	نرمی کی
+screen lines	خطوط صفحه‌نمایش
+wobble speed	سرعت لرزش
+colour spread	پخش رنگ
+feedback turn	گردش بازخورد
+pattern A size	اندازهٔ الگوی A
+pattern B size	اندازهٔ الگوی B
+composite smear	کشیدگی ترکیب
+pattern A drift	رانش الگوی A
+pattern A rings	حلقه‌های الگوی A
+pattern A shape	شکل الگوی A
+pattern B drift	رانش الگوی B
+pattern B rings	حلقه‌های الگوی B
+pattern B shape	شکل الگوی B
+cross-modulation	مدولاسیون متقاطع
+mirror left/right	آینه چپ/راست
+mirror top/bottom	آینه بالا/پایین

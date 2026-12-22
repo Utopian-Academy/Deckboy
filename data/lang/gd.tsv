@@ -6490,3 +6490,54 @@ the tracker source fills its output's shape	lìonaidh an tùs tracker cumadh an 
 the tracker source is 9:16, as PoopTracker's video	tha an tùs tracker 9:16, mar bhidio PoopTracker
 there is no {1}xx effect here	chan eil buaidh {1}xx an-seo
 the demo song is not in this download	chan eil an t-òran taisbeanaidh san luchdachadh a-nuas seo
+sum	suim
+bend	lùb
+logic	loidsig
+orbit	cuairt
+trace	lorg
+echoes	macallan
+figure	cumadh
+echo gap	beàrn macalla
+echo hue	dath macalla
+multiply	iomadaich
+tint red	dathadh dearg
+beam turn	tionndadh gatha
+key level	ìre na h-iuchrach
+tint blue	dathadh gorm
+difference	eadar-dhealachadh
+line count	àireamh loidhnichean
+line width	leud loidhne
+monochrome	aon-dathach
+scan lines	loidhnichean sganaidh
+tint green	dathadh uaine
+figure size	meud cumaidh
+pattern A x	pàtran A x
+pattern A y	pàtran A y
+pattern B x	pàtran B x
+pattern B y	pàtran B y
+sprite grid	griod sprite
+twist speed	luaths toinneimh
+wobble size	meud na crithe
+beam ratio A	co-mheas gatha A
+beam ratio B	co-mheas gatha B
+colour cycle	cuairt datha
+colour steps	ceumannan datha
+feedback hue	dath ais-bhiadhaidh
+figure sides	taobhan cumaidh
+key softness	buigead na h-iuchrach
+screen lines	loidhnichean sgrìn
+wobble speed	luaths na crithe
+colour spread	sgaoileadh datha
+feedback turn	tionndaidh ais-bhiadhadh
+pattern A size	meud pàtran A
+pattern B size	meud pàtran B
+composite smear	smàladh co-dhèanta
+pattern A drift	siabadh pàtran A
+pattern A rings	fàinneachan pàtran A
+pattern A shape	cumadh pàtran A
+pattern B drift	siabadh pàtran B
+pattern B rings	fàinneachan pàtran B
+pattern B shape	cumadh pàtran B
+cross-modulation	tar-mhodaladh
+mirror left/right	sgàthan clì/deas
+mirror top/bottom	sgàthan barr/bonn

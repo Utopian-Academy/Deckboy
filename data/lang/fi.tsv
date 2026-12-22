@@ -6493,3 +6493,55 @@ the tracker source fills its output's shape	tracker-lähde täyttää ulostulons
 the tracker source is 9:16, as PoopTracker's video	tracker-lähde on 9:16, kuten PoopTrackerin video
 there is no {1}xx effect here	tässä ei ole efektiä {1}xx
 the demo song is not in this download	demokappale ei ole tässä latauksessa
+sum	summa
+bend	bendi
+logic	logiikka
+orbit	kierto
+trace	jälki
+echoes	kaiut
+figure	muoto
+sprites	spritet
+echo gap	kaiun väli
+echo hue	kaiun sävy
+multiply	kerro
+tint red	punainen sävytys
+beam turn	säteen kierto
+key level	avaimen taso
+tint blue	sininen sävytys
+difference	erotus
+line count	viivojen määrä
+line width	viivan leveys
+monochrome	yksivärinen
+scan lines	pyyhkäisyjuovat
+tint green	vihreä sävytys
+figure size	muodon koko
+pattern A x	kuvio A x
+pattern A y	kuvio A y
+pattern B x	kuvio B x
+pattern B y	kuvio B y
+sprite grid	sprite-ruudukko
+twist speed	kierteen nopeus
+wobble size	huojunnan koko
+beam ratio A	säteen suhde A
+beam ratio B	säteen suhde B
+colour cycle	värikierto
+colour steps	väriaskeleet
+feedback hue	takaisinkytk. sävy
+figure sides	muodon sivut
+key softness	avaimen pehmeys
+screen lines	näytön viivat
+wobble speed	huojunnan nopeus
+colour spread	värin levitys
+feedback turn	takaisinkytk. käännä
+pattern A size	kuvion A koko
+pattern B size	kuvion B koko
+composite smear	koosteen suttaus
+pattern A drift	kuvion A ajautuma
+pattern A rings	kuvion A renkaat
+pattern A shape	kuvion A muoto
+pattern B drift	kuvion B ajautuma
+pattern B rings	kuvion B renkaat
+pattern B shape	kuvion B muoto
+cross-modulation	ristimodulaatio
+mirror left/right	peili vasen/oikea
+mirror top/bottom	peili ylä/ala

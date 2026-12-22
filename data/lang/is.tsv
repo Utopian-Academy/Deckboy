@@ -6490,3 +6490,55 @@ the tracker source fills its output's shape	tracker-uppsprettan fyllir lögun ú
 the tracker source is 9:16, as PoopTracker's video	tracker-uppsprettan er 9:16, eins og myndskeið PoopTracker
 there is no {1}xx effect here	hér eru engin {1}xx-áhrif
 the demo song is not in this download	kynningarlagið er ekki í þessu niðurhali
+sum	summa
+bend	beygja
+logic	rökvísi
+orbit	sporbraut
+trace	slóð
+echoes	bergmál
+figure	mynd
+sprites	sprite-myndir
+echo gap	bergmálsbil
+echo hue	bergmálslitblær
+multiply	margfalda
+tint red	litun rautt
+beam turn	geislasnúningur
+key level	lykilstig
+tint blue	litun blátt
+difference	mismunur
+line count	línufjöldi
+line width	línubreidd
+monochrome	einlita
+scan lines	skannlínur
+tint green	litun grænt
+figure size	myndastærð
+pattern A x	mynstur A x
+pattern A y	mynstur A y
+pattern B x	mynstur B x
+pattern B y	mynstur B y
+sprite grid	sprite-hnitanet
+twist speed	vindunarhraði
+wobble size	vaggstærð
+beam ratio A	geislahlutfall A
+beam ratio B	geislahlutfall B
+colour cycle	litahringrás
+colour steps	litþrep
+feedback hue	endurgjafarlitblær
+figure sides	myndhliðar
+key softness	lykilmýkt
+screen lines	skjálínur
+wobble speed	vagghraði
+colour spread	litadreifing
+feedback turn	snúa endurgjöf
+pattern A size	stærð mynsturs A
+pattern B size	stærð mynsturs B
+composite smear	smurning samsetningar
+pattern A drift	rek mynsturs A
+pattern A rings	hringir mynsturs A
+pattern A shape	lögun mynsturs A
+pattern B drift	rek mynsturs B
+pattern B rings	hringir mynsturs B
+pattern B shape	lögun mynsturs B
+cross-modulation	krossmótun
+mirror left/right	spegill vinstri/hægri
+mirror top/bottom	spegill efst/neðst

@@ -6419,3 +6419,51 @@ the tracker source fills its output's shape	la source tracker remplit la forme d
 the tracker source is 9:16, as PoopTracker's video	la source tracker est en 9:16, comme la vidéo de PoopTracker
 there is no {1}xx effect here	il n'y a pas d'effet {1}xx ici
 the demo song is not in this download	le morceau de démonstration n'est pas dans ce téléchargement
+sum	somme
+bend	distorsion
+logic	logique
+orbit	orbite
+echoes	échos
+echo gap	espacement d'écho
+echo hue	teinte d'écho
+multiply	produit
+tint red	coloration rouge
+beam turn	rotation du faisceau
+key level	niveau de clé
+tint blue	coloration bleue
+difference	différence
+line count	nombre de lignes
+line width	largeur de ligne
+scan lines	lignes de balayage
+tint green	coloration verte
+figure size	taille de figure
+pattern A x	mire A x
+pattern A y	mire A y
+pattern B x	mire B x
+pattern B y	mire B y
+sprite grid	grille de sprites
+twist speed	vitesse de torsion
+wobble size	taille d'oscillation
+beam ratio A	rapport de faisceau A
+beam ratio B	rapport de faisceau B
+colour cycle	cycle de couleur
+colour steps	pas de couleur
+feedback hue	teinte de rétroaction
+figure sides	côtés de figure
+key softness	douceur de clé
+screen lines	lignes d'écran
+wobble speed	vitesse d'oscillation
+colour spread	étalement couleur
+feedback turn	rotation de rétroaction
+pattern A size	taille de la mire A
+pattern B size	taille de la mire B
+composite smear	traînée de composition
+pattern A drift	dérive de la mire A
+pattern A rings	anneaux de la mire A
+pattern A shape	forme de la mire A
+pattern B drift	dérive de la mire B
+pattern B rings	anneaux de la mire B
+pattern B shape	forme de la mire B
+cross-modulation	modulation croisée
+mirror left/right	miroir gauche/droite
+mirror top/bottom	miroir haut/bas

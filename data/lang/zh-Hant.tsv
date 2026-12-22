@@ -6496,3 +6496,55 @@ the tracker source fills its output's shape	追蹤器來源填滿輸出的形狀
 the tracker source is 9:16, as PoopTracker's video	追蹤器來源為 9:16, 與 PoopTracker 的影片相同
 there is no {1}xx effect here	這裡沒有 {1}xx 效果
 the demo song is not in this download	此下載中不含示範歌曲
+sum	相加
+bend	彎折
+logic	邏輯
+orbit	環繞
+trace	拖尾
+echoes	重影
+figure	圖形
+sprites	精靈
+echo gap	重影間隙
+echo hue	重影色相
+multiply	色彩增值
+tint red	染色紅
+beam turn	光束轉動
+key level	鍵控電平
+tint blue	染色藍
+difference	差異化
+line count	線條數量
+line width	線條寬度
+monochrome	單色
+scan lines	掃描線
+tint green	染色綠
+figure size	圖形尺寸
+pattern A x	圖案 A x
+pattern A y	圖案 A y
+pattern B x	圖案 B x
+pattern B y	圖案 B y
+sprite grid	精靈網格
+twist speed	扭轉速度
+wobble size	擺動尺寸
+beam ratio A	光束比率 A
+beam ratio B	光束比率 B
+colour cycle	顏色循環
+colour steps	顏色步數
+feedback hue	回授色相
+figure sides	圖形邊數
+key softness	鍵控柔和度
+screen lines	螢幕線條
+wobble speed	擺動速度
+colour spread	色彩擴散
+feedback turn	回授轉動
+pattern A size	圖案 A 尺寸
+pattern B size	圖案 B 尺寸
+composite smear	合成拖抹
+pattern A drift	圖案 A 漂移
+pattern A rings	圖案 A 環數
+pattern A shape	圖案 A 形狀
+pattern B drift	圖案 B 漂移
+pattern B rings	圖案 B 環數
+pattern B shape	圖案 B 形狀
+cross-modulation	交叉調變
+mirror left/right	鏡像 左/右
+mirror top/bottom	鏡像 上/下

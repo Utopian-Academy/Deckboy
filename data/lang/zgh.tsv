@@ -6434,3 +6434,53 @@ the tracker source fills its output's shape	ⴰⵙⴰⴳⵎ ⵏ ⵓⵎⴹⴼⴰ�
 the tracker source is 9:16, as PoopTracker's video	ⴰⵙⴰⴳⵎ ⵏ ⵓⵎⴹⴼⴰⵔ ⴷ 9:16, ⵥⵓⵏ ⵜⴰⴼⵉⴷⵢⵓⵜ ⵏ PoopTracker
 there is no {1}xx effect here	ⵓⵔ ⵉⵍⵍⵉ ⵓⵙⵎⴷⵓ {1}xx ⴷⴰ
 the demo song is not in this download	ⵜⵓⵖⵏⵉⵜ ⵏ ⵓⵙⴽⵏ ⵓⵔ ⵜⵍⵍⵉ ⴷⵉ ⵜⵙⵙⵉⴷⵔⵜ ⴰⴷ
+sum	ⴰⵙⵎⵓⵏ
+logic	ⵜⴰⵍⵓⴳⵉⵇⵜ
+orbit	ⵜⵓⵣⵣⵢⴰ
+trace	ⴰⵎⴰⵜⴰⵔ
+echoes	ⵉⵙⵓⵖⵍⵏ
+figure	ⵜⴰⵍⵖⴰ
+echo gap	ⵜⴰⵍⵍⵓⵏⵜ ⵏ ⵓⵙⵓⵖⵍ
+echo hue	ⵉⵏⵉ ⵏ ⵓⵙⵓⵖⵍ
+multiply	ⴰⵙⴳⴳⵓⵜ
+tint red	ⵜⵉⵔⴰ ⵏ ⵉⵏⵉ ⴰⵣⴳⴳⴰⵖ
+beam turn	ⵣⵣⵉ ⵏ ⵓⴼⴰⵡ
+key level	ⴰⵙⵡⵉⵔ ⵏ ⵜⵙⴰⵔⵓⵜ
+tint blue	ⵜⵉⵔⴰ ⵏ ⵉⵏⵉ ⴰⵏⵉⵍⵉ
+difference	ⴰⵎⵣⴰⵔⴰⵢ
+line count	ⴰⵎⴹⴰⵏ ⵏ ⵉⵣⵉⵔⵉⴳⵏ
+line width	ⵜⴰⵍⴱⴰⴹⵜ ⵏ ⵉⵣⵉⵔⵉ
+monochrome	ⵢⴰⵏ ⵉⵏⵉ
+scan lines	ⵉⵣⵉⵔⵉⴳⵏ ⵏ ⵓⵙⴽⴰⵏ
+tint green	ⵜⵉⵔⴰ ⵏ ⵉⵏⵉ ⴰⵣⴳⵣⴰⵡ
+figure size	ⵜⵉⴷⴷⵉ ⵏ ⵜⵍⵖⴰ
+pattern A x	ⴰⵍⴳⵓⵖ A x
+pattern A y	ⴰⵍⴳⵓⵖ A y
+pattern B x	ⴰⵍⴳⵓⵖ B x
+pattern B y	ⴰⵍⴳⵓⵖ B y
+sprite grid	ⴰⴼⵔⵔⵓⴳ ⵏ sprite
+twist speed	ⴰⵣⵣⴰⵍ ⵏ ⵣⵍⴳ
+wobble size	ⵜⵉⴷⴷⵉ ⵏ ⵓⵎⵓⵙⵙⵓ
+beam ratio A	ⴰⵙⵙⴰⵖ ⵏ ⵓⴼⴰⵡ A
+beam ratio B	ⴰⵙⵙⴰⵖ ⵏ ⵓⴼⴰⵡ B
+colour cycle	ⴰⵙⵓⵜⵍ ⵏ ⵉⵏⵉ
+colour steps	ⵉⵙⵓⵔⵉⴼⵏ ⵏ ⵉⵏⵉ
+feedback hue	ⵉⵏⵉ ⵏ ⵜⵓⴼⵔⵏⵜ
+figure sides	ⵜⵉⵙⴳⵉⵡⵉⵏ ⵏ ⵜⵍⵖⴰ
+key softness	ⵜⴰⵍⵎⴰⵢⵜ ⵏ ⵜⵙⴰⵔⵓⵜ
+screen lines	ⵉⵣⵉⵔⵉⴳⵏ ⵏ ⵓⴳⴷⵉⵍ
+wobble speed	ⴰⵣⵣⴰⵍ ⵏ ⵓⵎⵓⵙⵙⵓ
+colour spread	ⴰⵙⵎⵖⵔ ⵏ ⵉⵏⵉ
+feedback turn	ⵣⵣⵉ ⵏ ⵜⵓⴼⵔⵏⵜ
+pattern A size	ⵜⵉⴷⴷⵉ ⵏ ⵓⵍⴳⵓⵖ A
+pattern B size	ⵜⵉⴷⴷⵉ ⵏ ⵓⵍⴳⵓⵖ B
+composite smear	ⵙⵙⵎⵎⴹ ⵏ ⵓⵙⵎⵓⵏ
+pattern A drift	ⴰⵎⵓⵜⵉ ⵏ ⵓⵍⴳⵓⵖ A
+pattern A rings	ⵜⵉⵡⵏⵉⵙⵉⵏ ⵏ ⵓⵍⴳⵓⵖ A
+pattern A shape	ⵜⴰⵍⵖⴰ ⵏ ⵓⵍⴳⵓⵖ A
+pattern B drift	ⴰⵎⵓⵜⵉ ⵏ ⵓⵍⴳⵓⵖ B
+pattern B rings	ⵜⵉⵡⵏⵉⵙⵉⵏ ⵏ ⵓⵍⴳⵓⵖ B
+pattern B shape	ⵜⴰⵍⵖⴰ ⵏ ⵓⵍⴳⵓⵖ B
+cross-modulation	ⴰⵙⵏⴼⵍ ⴰⵎⵢⴰⵏⴰⵡ
+mirror left/right	ⵍⵎⵔⵉ ⴰⵥⵍⵎⴰⴹ/ⴰⴼⴰⵙⵙⵉ
+mirror top/bottom	ⵍⵎⵔⵉ ⴰⴼⵍⵍⴰ/ⴰⴷⴷⴰⵢ
