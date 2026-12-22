@@ -35,13 +35,13 @@ python tools/build_tracker_demo.py
 ```
 
 - `tracker-collage.poop`: *Deckboy Collage*, the Deckboy theme note for note
-  at 145 BPM, played by real footage with its own recorded sound: a farm
-  bell, a glass harp, a ship's horn and a locomotive's horn carry the tune,
-  the ship's horn the bass, a printing press and a smith's hammer the beat,
-  with two 1950s voices, splashes and an RS-25 engine test. Open it with OPEN
-  in MUSIC mode. Its clips are public domain, CC0, CC BY 3.0 and CC BY 4.0,
-  credited in `collage-colour/CREDITS.txt` (and inside the song); `cuts.txt`
-  there says where each was cut.
+  at 145 BPM, played by real footage with its own recorded sound: a ship's
+  horn carries the tune and, slowed down, the bass; a farm bell doubles it; a
+  smith's hammer, a bucket of water, a typewriter key and a pool break are the
+  beat, with rain at the start and an RS-25 engine test at the top. Open it
+  with OPEN in MUSIC mode. Its clips are public domain, CC0, CC BY 3.0 and
+  CC BY 4.0, credited in `collage-colour/CREDITS.txt` (and inside the song);
+  `cuts.txt` there says where each was cut.
 
 Rebuild with (the cut clips are on the branch `claude/collage-footage`):
 

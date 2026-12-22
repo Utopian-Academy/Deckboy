@@ -13,14 +13,15 @@ footage, nor the sounds you've chosen it sounds a right mess ... And I love
 avant garde experimental music". So this is musique concrete in colour: one
 idea at a time, with room around each sound.
 
-THE PIECE, 145 BPM, A minor, about 45 seconds: the Deckboy theme, note for
+THE PIECE, 145 BPM, A minor, about 40 seconds: the Deckboy theme, note for
 note, as the site loop's lead plays it (James, 2026-12-22: "how is this the
-deckboy theme?"). A farm bell plays it first, alone, over rain; then a glass
-harp plays it with a ship's horn as the bass (F, G, A minor, E) and a
-printing press and a smith's hammer as the beat; two voices from 1950s films
-answer its first half; the ship's horn sings it; and at an RS-25 engine test
-a locomotive's horn and the bell play it together, before the glass harp and
-the bell bring it home over a waterfall and a fire.
+deckboy theme?", then "Feels weird and sloppy, not clean ... No talking"). It
+is played by the two steadiest pitches in the footage: a ship's horn (the
+tune, and slowed down the bass: F, G, A minor, E) and a farm bell. The beat is
+the cleanest hits: a smith's hammer, a bucket of water, a typewriter key and a
+pool break. Every note is cut at its length, and every window is brought to
+one level for its part, so nothing smears or jumps out. Rain opens it and an
+RS-25 engine test is the top; no voices.
 
 THE FOOTAGE (22 excerpts, cut by Windy from Wikimedia Commons, the Prelinger
 Archives, NASA and DVIDS; public domain, CC0, CC BY 3.0 and CC BY 4.0) is
@@ -39,6 +40,8 @@ import subprocess
 import tempfile
 import zipfile
 from pathlib import Path
+
+import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "data" / "demos" / "collage-colour"
@@ -146,128 +149,123 @@ HOOK = [(0, "A-4", 3), (3, "E-5", 3), (6, "D-5", 3), (9, "C-5", 2), (11, "A-4", 
 ROOTS = ["F-", "G-", "A-", "E-"]
 
 
+# Each instrument's role sets how loud its window is made (dB, RMS), so the
+# mix stays even whatever the films' own levels were.
+LEVEL = {"lead": -17.0, "bass": -19.0, "bell": -20.0, "kick": -15.0, "snare": -19.0, "hat": -27.0,
+         "air": -32.0, "engine": -24.0, "accent": -20.0}
+
+
 def build():
     song = Song("Deckboy Collage (the Deckboy theme, in found sound)", 145,
-                [("Bass", 0x78), ("Tune", 0x88), ("Bell", 0x68), ("Pulse", 0x90), ("Hits", 0x70), ("World", 0x80)])
+                [("Bass", 0x78), ("Tune", 0x88), ("Bell", 0x68), ("Beat", 0x80), ("Hat", 0x98), ("Air", 0x70)])
     I = {}
-    # TONES, each measured and played at its own pitch (fine is 1/128 semitone).
-    I["horn"] = song.inst("Ship horn", "horn", 0.20, 3.50, 0.20, base="F-4", fine=31, vol=0x34, rel="3t")
-    I["glass"] = song.inst("Glass harp", "glass", 0.38, 1.50, 0.40, base="A-3", fine=20, vol=0x40, rev=0x10, rel="3t")
-    I["bell"] = song.inst("Farm bell", "bell", 0.30, 1.40, 0.34, base="G-5", fine=35, vol=0x3c, rev=0x14, rel="4t")
-    I["loco"] = song.inst("Locomotive horn", "loco", 0.40, 3.00, 0.45, base="D#4", vol=0x34, rev=0x10, rel="3t")
-    I["furnace"] = song.inst("Glass furnace", "furnace", 0.50, 5.50, 0.50, base="E-2", vol=0x28, a="3t", rel="8t")
-    # THE BEAT.
-    I["press"] = song.inst("Printing press", "press", 1.97, 2.30, 2.01, vol=0x3c, rel="1t")
-    I["hammer"] = song.inst("Hammer", "hammer", 0.88, 1.30, 0.92, vol=0x3c, rel="2t")
-    I["slam"] = song.inst("Mine door", "door", 3.40, 4.00, 3.47, vol=0x40, rev=0x10, rel="3t")
-    I["tw1"] = song.inst("Typewriter", "typewriter", 1.28, 1.55, 1.31, vol=0x2c, rel="1t")
-    I["tw2"] = song.inst("Typewriter 2", "typewriter", 1.57, 1.90, 1.60, vol=0x2c, rel="1t")
-    I["pool"] = song.inst("Pool break", "pool", 2.28, 3.40, 2.33, vol=0x3c, rev=0x10, rel="3t")
-    I["splash"] = song.inst("Splash", "splash", 1.90, 2.70, 1.96, vol=0x38, rev=0x10, rel="3t")
-    I["sauna"] = song.inst("Bucket", "sauna", 0.98, 2.00, 1.03, vol=0x34, rel="3t")
-    # THE WORLD.
-    I["rain"] = song.inst("Rain", "rain", 0.00, 5.00, vol=0x24, a="4t", rel="8t")
-    I["falls"] = song.inst("Waterfall", "falls", 0.00, 6.00, vol=0x22, a="4t", rel="8t")
-    I["fire"] = song.inst("Fire", "fire", 0.00, 6.00, vol=0x24, a="4t", rel="8t")
-    I["valve"] = song.inst("Air valve", "valve", 3.80, 5.00, 4.17, vol=0x2c, rel="4t")
-    I["voice1"] = song.inst("Discovery", "voice1", 0.00, 4.40, vol=0x3c, rev=0x10, rel="4t")
-    I["voice2"] = song.inst("Relax", "voice2", 1.10, 2.37, 1.20, vol=0x3c, rev=0x18, rel="4t")
-    I["engine"] = song.inst("RS-25", "engine", 0.00, 6.00, vol=0x40, rel="8t")
-    BASS, TUNE, BELL, PULSE, HITS, WORLD = range(6)
+    # THE TUNE AND THE BASS: the ship's horn, the steadiest pitch of all the
+    # films (F4 and a quarter, never more than a tenth of a semitone off), and
+    # the farm bell's hum (G5 and a quarter). The glass harp and the
+    # locomotive's horn drift too far to play a tune in tune, so they are out.
+    I["horn"] = song.inst("Ship horn", "horn", 0.20, 3.50, 0.20, base="F-4", fine=31, a="1t", rel="1t")
+    I["hornbass"] = song.inst("Ship horn (bass)", "horn", 0.20, 3.50, 0.20, base="F-4", fine=31, a="1t", rel="2t")
+    I["bell"] = song.inst("Farm bell", "bell", 0.33, 1.40, 0.34, base="G-5", fine=35, rev=0x10, rel="3t")
+    # THE BEAT: the cleanest hits in the footage, each a few frames.
+    I["kick"] = song.inst("Hammer (low)", "hammer", 2.21, 2.50, 2.22, rel="1t")
+    I["snare"] = song.inst("Bucket splash", "sauna", 1.04, 1.30, 1.05, rel="1t")
+    I["hat"] = song.inst("Typewriter", "typewriter", 1.27, 1.36, 1.28, rel="1t")
+    I["break"] = song.inst("Pool break", "pool", 2.35, 2.90, 2.36, rev=0x10, rel="2t")
+    # THE AIR: rain at the start, the engine test at the top.
+    I["rain"] = song.inst("Rain", "rain", 0.00, 5.00, a="4t", rel="6t")
+    I["engine"] = song.inst("RS-25", "engine", 0.00, 6.00, a="2t", rel="6t")
+    ROLE = {"horn": "lead", "hornbass": "bass", "bell": "bell", "kick": "kick", "snare": "snare", "hat": "hat",
+            "break": "accent", "rain": "air", "engine": "engine"}
+    for key, n in I.items():
+        song.instruments[n - 1]["role"] = ROLE[key]
+    BASS, TUNE, BELL, BEAT, HAT, AIR = range(6)
 
-    def hook(rows, ch, inst, octave=0, vol=0x3c, first_half=False):
+    def hook(rows, ch, inst, octave=0, vol=0x40, first_half=False):
         """The theme, note for note, each note cut at its length."""
         for at, n, ln in HOOK:
             if first_half and at >= 32:
                 break
             rows[at][ch] = cell(transpose(n, octave), inst, vol)
-            if at + ln < 64 and rows[at + ln][ch].startswith("..."):
-                rows[at + ln][ch] = OFF
+            end = at + ln
+            if end < 64 and rows[end][ch].startswith("..."):
+                rows[end][ch] = OFF
 
-    def bass(rows, octave=3, pumping=False, vol=0x34):
+    def bass(rows, octave=2, eighths=False):
         for bar, root in enumerate(ROOTS):
             b = bar * 16
-            rows[b][BASS] = cell(root + str(octave), I["horn"], vol)
-            if pumping:
-                rows[b + 6][BASS] = cell(root + str(octave), I["horn"], vol - 8)
-                rows[b + 10][BASS] = cell(root + str(octave + 1), I["horn"], vol - 8)
-                rows[b + 14][BASS] = OFF
+            if eighths:
+                for e in range(0, 16, 2):
+                    rows[b + e][BASS] = cell(root + str(octave + (1 if e % 4 == 2 else 0)), I["hornbass"], 0x40)
+                    rows[b + e + 1][BASS] = OFF
+            else:
+                rows[b][BASS] = cell(root + str(octave), I["hornbass"], 0x40)
+                rows[b + 8][BASS] = cell(root + str(octave), I["hornbass"], 0x38)
+                rows[b + 15][BASS] = OFF
 
-    def beat(rows, busy=False):
-        for bar in range(4):
+    def beat(rows, hats=True, bars=range(4)):
+        for bar in bars:
             b = bar * 16
             for q in (0, 8):
-                rows[b + q][PULSE] = cell("C-4", I["press"], 0x3c)
-            if busy:
-                for q in (4, 12):
-                    rows[b + q][PULSE] = cell("G-3", I["press"], 0x2c)
-            rows[b + 4][HITS] = cell("C-4", I["hammer"], 0x3c)
-            rows[b + 12][HITS] = cell("C-4", I["hammer"], 0x3c)
-            if busy:
-                rows[b + 14][HITS] = cell("C-4", I["tw1"], 0x28)
-                rows[b + 15][HITS] = cell("C-4", I["tw2"], 0x24)
+                rows[b + q][BEAT] = cell("F-3", I["kick"], 0x40)
+            for q in (4, 12):
+                rows[b + q][BEAT] = cell("C-4", I["snare"], 0x40)
+            rows[b + 10][BEAT] = cell("F-3", I["kick"], 0x30)
+            if hats:
+                for q in range(2, 16, 4):
+                    rows[b + q][HAT] = cell("C-4", I["hat"], 0x40)
 
     pats = []
-    # 00 THE TUNE ALONE: the bell plays the theme over rain.
+    # 00 THE TUNE ALONE: the bell plays the theme over a little rain.
     r = blank(6)
-    r[0][WORLD] = cell("C-4", I["rain"], 0x24)
-    hook(r, BELL, I["bell"], 0, 0x3c)
+    r[0][AIR] = cell("C-4", I["rain"], 0x40)
+    hook(r, BELL, I["bell"])
     pats.append(r)
-    # 01 THE BAND COMES IN: the glass harp has the tune, the horn the bass, the press the beat.
+    # 01 THE BAND: the ship's horn has the tune, its slowed twin the bass, the hits the beat.
     r = blank(6)
-    hook(r, TUNE, I["glass"], -12)
+    hook(r, TUNE, I["horn"], -12)
     bass(r)
-    beat(r)
-    r[0][WORLD] = cell("C-4", I["slam"], 0x3c, "S30")
+    beat(r, hats=False)
+    r[0][AIR] = cell("C-4", I["break"], 0x40)
     pats.append(r)
-    # 02 AGAIN, WITH THE BELL ON TOP.
+    # 02 AGAIN, FULLER: the bell doubles the tune an octave up; the bass moves in eighths.
     r = blank(6)
-    hook(r, TUNE, I["glass"], -12)
+    hook(r, TUNE, I["horn"], -12)
     hook(r, BELL, I["bell"], 0, 0x30)
-    bass(r, pumping=True)
-    beat(r, busy=True)
-    r[0][WORLD] = cell("C-4", I["pool"], 0x3c, "G40")
+    bass(r, eighths=True)
+    beat(r)
     pats.append(r)
-    # 03 VOICES: the first half of the tune answered by two voices from 1950s films.
+    # 03 THE BREAK: the bell and the bass alone, the kick on each bar.
     r = blank(6)
-    hook(r, BELL, I["bell"], 0, 0x34, first_half=True)
-    r[32][WORLD] = cell("C-4", I["voice1"], 0x3c)
-    r[48][TUNE] = cell("C-4", I["voice2"], 0x3c, "S30")
+    hook(r, BELL, I["bell"])
     bass(r)
     for bar in range(4):
-        r[bar * 16][PULSE] = cell("C-4", I["press"], 0x34)
+        r[bar * 16][BEAT] = cell("F-3", I["kick"], 0x40)
     pats.append(r)
-    # 04 THE SHIP SINGS IT: the ship's horn plays the tune; splashes on the beat.
+    # 04 THE TOP: the engine test under the full band.
     r = blank(6)
-    hook(r, TUNE, I["horn"], -12, 0x3c)
-    r[0][BASS] = cell("F-2", I["furnace"], 0x2c)
-    beat(r)
-    for row in (16, 48):
-        r[row][WORLD] = cell("C-4", I["splash" if row == 16 else "sauna"], 0x34)
-    r[32][BELL] = cell("A-4", I["bell"], 0x30)
+    hook(r, TUNE, I["horn"], -12)
+    hook(r, BELL, I["bell"], 0, 0x30)
+    bass(r, eighths=True)
+    beat(r, hats=False)
+    for bar in range(4):
+        for q in range(2, 16, 2):
+            r[bar * 16 + q][HAT] = cell("C-4", I["hat"], 0x38 if q % 4 == 2 else 0x28)
+    r[0][AIR] = cell("C-4", I["engine"], 0x40, "G40")
     pats.append(r)
-    # 05 IGNITION: the engine test, the tune on the locomotive's horn and the bell together.
+    # 05 HOME: the tune once more, the beat drops away, and it ends on A.
     r = blank(6)
-    r[0][WORLD] = cell("C-4", I["engine"], 0x40, "G40")
-    hook(r, TUNE, I["loco"], -12, 0x38)
-    hook(r, BELL, I["bell"], 0, 0x34)
-    bass(r, pumping=True)
-    beat(r, busy=True)
-    r[56][WORLD] = cell("C-4", I["valve"], 0x30, "S30")
-    pats.append(r)
-    # 06 HOME: the glass harp and the bell once more, the beat thins, the waterfall and the fire.
-    r = blank(6)
-    hook(r, TUNE, I["glass"], -12, 0x38)
-    hook(r, BELL, I["bell"], 0, 0x2c)
-    r[0][WORLD] = cell("C-4", I["falls"], 0x24)
-    r[32][WORLD] = cell("C-4", I["fire"], 0x24)
+    hook(r, TUNE, I["horn"], -12)
     bass(r)
-    for bar in range(2):
-        for q in (0, 8):
-            r[bar * 16 + q][PULSE] = cell("C-4", I["press"], 0x30)
-    r[59][BELL] = cell("A-4", I["bell"], 0x3c)
-    r[59][BASS] = cell("A-2", I["horn"], 0x34)
-    r[59][HITS] = cell("C-4", I["slam"], 0x3c)
+    beat(r, hats=False, bars=range(2))
+    for row in range(56, 64):
+        r[row][TUNE] = "... .. .. ..."
+        r[row][BELL] = "... .. .. ..."
+        r[row][BASS] = "... .. .. ..."
+    r[56][TUNE] = cell("A-3", I["horn"], 0x40)
+    r[56][BELL] = cell("A-4", I["bell"], 0x40)
+    r[56][BASS] = cell("A-2", I["hornbass"], 0x40)
+    r[56][BEAT] = cell("F-3", I["kick"], 0x40)
+    r[56][AIR] = cell("C-4", I["break"], 0x40)
     pats.append(r)
     song.order = list(range(len(pats)))
     return song, pats
@@ -294,6 +292,7 @@ def main():
     for i, rows in enumerate(pats):
         entries.append(("patterns/%02X.txt" % i, pattern_text(rows).encode()))
     entries.append(("CREDITS.txt", (SRC / "CREDITS.txt").read_bytes()))
+    levels = {}
     with tempfile.TemporaryDirectory(prefix="tracker-collage-") as tmp:
         for clip, (lo, hi) in sorted(span.items()):
             name = CLIPS[clip]
@@ -306,6 +305,16 @@ def main():
                             "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-ac", "2", "-c:a", "aac",
                             "-b:a", "128k", "-movflags", "+faststart", str(cut)], check=True)
             entries.append(("videos/" + name, cut.read_bytes()))
+            # The instrument's own level: its window's RMS, brought to its role's level.
+            pcm = subprocess.run([args.ffmpeg, "-nostdin", "-loglevel", "error", "-i", str(cut), "-ac", "1",
+                                  "-ar", "48000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
+            levels[clip] = (np.frombuffer(pcm, dtype=np.float32), start)
+        for I in song.instruments:
+            x, start = levels[I["clip"]]
+            win = x[int((I["start"] - start) * 48000):int((I["end"] - start) * 48000)]
+            rms = 20 * np.log10(np.sqrt(np.mean(win.astype(float) ** 2)) + 1e-9)
+            I["vol"] = int(max(4, min(64, round(64 * 10 ** ((LEVEL[I["role"]] - rms) / 20)))))
+        entries[0] = ("song.txt", song.text(offsets).encode())
         out = Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
         # STORED, not deflated: PoopTracker writes and reads .poop files so.
