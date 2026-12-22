@@ -158,6 +158,40 @@ struct Broken final : MixPlugin {
   }
 };
 
+// Somebody else's instrument, written down: every key it was given and on
+// which frame, and a steady 0.2 for as long as one is down.
+struct Keys final : MixPlugin {
+  struct Heard {
+    bool on;
+    int key;
+    float velocity;
+    long frame;
+    int id;
+  };
+  std::vector<Heard> heard;
+  long at = 0;
+  int down = 0, late = 0;
+  FrameDelay d;
+  explicit Keys(int latency = 0) : late(latency) { d.size(latency); }
+  bool run(double*, std::size_t) override { return false; }
+  int latencyFrames() const override { return late; }
+  bool play(const Note* notes, std::size_t count, float* out, std::size_t frames) override {
+    std::vector<double> made(frames * 2);
+    std::size_t k = 0;
+    for (std::size_t i = 0; i < frames; ++i) {
+      for (; k < count && notes[k].offset <= static_cast<int>(i); ++k) {
+        heard.push_back({notes[k].on, notes[k].key, notes[k].velocity, at + static_cast<long>(i), notes[k].id});
+        down += notes[k].on ? 1 : -1;
+      }
+      made[i * 2] = made[i * 2 + 1] = down > 0 ? 0.2 : 0.0;
+    }
+    d.run(made.data(), frames);
+    for (std::size_t i = 0; i < frames * 2; ++i) out[i] = static_cast<float>(made[i]);
+    at += static_cast<long>(frames);
+    return true;
+  }
+};
+
 afx::AudioEffect fxOf(afx::AudioEffectKind kind) { return afx::audioEffectDefaults(kind); }
 afx::AudioEffect pluginFx(const std::string& id) {
   afx::AudioEffect fx = fxOf(afx::AudioEffectKind::Plugin);
@@ -471,6 +505,101 @@ int main(int argc, char** argv) {
       check(rack.takeMissing() == std::vector<std::string> {"vst3:/nowhere/Lost.vst3"}, "the desk is told which one is missing");
       rack.capture(p.song);
       check(p.song == s, "the song keeps the slot as it was");
+    }
+  }
+
+  // ------------------------------------------------ an instrument a plugin plays
+  {
+    Song s = base;
+    s.instruments[0].video.clear();
+    s.instruments[0].plugin = "vst3:/some/Synth.vst3";
+    s.instruments[0].pluginState = "A;b=1%\x01";
+    check(checkSong(s).empty(), "an instrument with a plugin and no file is sound", checkSong(s));
+    const ParseResult back = parseSong(formatSong(s));
+    check(back.ok() && back.song == s, "it reads back the same, its settings included", back.errors.empty() ? "" : back.errors[0]);
+    check(formatSong(base).find("plugin") == std::string::npos, "a song without one says nothing of plugins");
+
+    // Row 0 a note at half volume, row 8 its key-off, row 32 two notes in a row.
+    s.instruments[0].pluginState.clear();
+    s.patterns[0].rows[0][0].vol = 0x20;
+    s.patterns[0].rows[8][0].note = kKeyOff;
+    s.patterns[0].rows[36][0] = s.patterns[0].rows[32][0];
+    s.patterns[0].rows[36][0].note = 60;
+    const auto played = [&](std::shared_ptr<Keys> keys, double seconds, auto between) {
+      auto p = std::make_unique<Player>(s, sine(440, 1.0, 0.2f), click(0.1f));
+      p->rig([&](int kind, int which, int) -> std::shared_ptr<MixPlugin> { return kind == 3 && which == 0 ? keys : nullptr; });
+      p->e.play(Engine::Mode::Song);
+      p->render(seconds);
+      between(*p);
+      return p;
+    };
+    const auto nothing = [](Player&) {};
+    auto keys = std::make_shared<Keys>();
+    auto p = played(keys, 5.0, nothing);
+    const auto& h = keys->heard;
+    check(h.size() == 6 || h.size() == 5, "five or six keys in five seconds", std::to_string(h.size()));
+    // Channel 2 clicks on row 0 as well: that is where the key must go down.
+    Player clicks(base, click(0.0f), click(0.1f));
+    clicks.e.play(Engine::Mode::Song);
+    clicks.render(1.0);
+    const long row0 = firstPast(clicks.pcm, 0.01f);
+    if (h.size() >= 5) {
+      check(h[0].on && std::labs(firstPast(p->pcm, 0.01f) - row0) <= 1, "its key goes down on the row, to the frame", std::to_string(firstPast(p->pcm, 0.01f)) + " and " + std::to_string(row0));
+      check(h[0].key == 60 && std::fabs(h[0].velocity - 0.5f) < 0.01f, "C-4 is middle C, half volume half velocity", std::to_string(h[0].key) + " " + num(h[0].velocity));
+      check(!h[1].on && h[1].id == h[0].id && std::labs(h[1].frame - h[0].frame - 8 * 5760) <= 1, "a key-off lets it go on its row", std::to_string(h[1].frame - h[0].frame));
+      check(h[2].on && !h[3].on && h[4].on && h[3].frame == h[4].frame && h[3].id == h[2].id && h[4].key == 72,
+            "a new note on the channel lets the old one go first");
+    }
+    check(std::fabs(peak(p->pcm, 0.3, 0.8) - 0.2 * 0.55) < 0.002, "it is heard through the channel, struck and not turned down twice", num(peak(p->pcm, 0.3, 0.8)));
+
+    s.channels[0].strip.db = -20.0;
+    keys = std::make_shared<Keys>();
+    p = played(keys, 0.8, nothing);
+    check(std::fabs(peak(p->pcm, 0.3, 0.8) - 0.02 * 0.55) < 0.0005, "and through the channel's fader", num(peak(p->pcm, 0.3, 0.8)));
+    s.channels[0].strip.db = 0.0;
+
+    keys = std::make_shared<Keys>();
+    p = played(keys, 0.5, [](Player& q) { q.e.setMuted(0, true); q.render(0.3); });
+    check(peak(p->pcm, 0.6, 0.8) < 1e-6 && keys->down == 1, "a muted channel is silent while the plugin plays on", num(peak(p->pcm, 0.6, 0.8)));
+
+    keys = std::make_shared<Keys>();
+    p = played(keys, 0.5, [](Player& q) { q.e.stop(); q.render(0.1); });
+    check(keys->down == 0, "stopping the song lets its key go", std::to_string(keys->down));
+    keys = std::make_shared<Keys>();
+    p = played(keys, 0.5, [](Player& q) { q.e.kill(); q.render(0.1); });
+    check(keys->down == 0, "and so does cutting it dead", std::to_string(keys->down));
+
+    auto prompt = std::make_shared<Keys>(), tardy = std::make_shared<Keys>(1000);
+    const auto a = played(prompt, 1.5, nothing), b = played(tardy, 1.5, nothing);
+    check(maxDiff(a->pcm, b->pcm) < 1e-6, "one that answers 1000 samples late is played as much early", num(maxDiff(a->pcm, b->pcm)));
+
+    // The picture: its own sound for the tile, seen on the row it is heard.
+    const DrawList list = a->e.drawList(0.3, 108, 192);
+    check(!list.tiles.empty() && !list.tiles[0].bars.empty(), "its tile draws the sound it makes");
+  }
+  if (argc > 1) {
+    // A real one: Deckboy's own test synth, one sine a key.
+    std::string id;
+    for (const auto& d : deckboy::platform::audioplugin::scanAudioPlugins()) {
+      if (d.id.find("DeckboyTestSynth") != std::string::npos) id = d.id;
+    }
+    check(!id.empty(), "the test synth is found");
+    if (!id.empty()) {
+      Song s = base;
+      s.instruments[0].video.clear();
+      s.instruments[0].plugin = id;
+      PluginRack rack(48000.0, false);
+      Player p(s, nullptr, click(0.0f));
+      p.e.mixer().setRig(rack.build(p.song));
+      p.e.play(Engine::Mode::Song);
+      p.render(1.0);
+      int crossings = 0;
+      for (std::size_t i = 24000; i < 48000; ++i) crossings += p.pcm[i * 2 - 2] <= 0.0f && p.pcm[i * 2] > 0.0f;
+      check(std::abs(crossings - 131) <= 2, "it sings C-4 at 261.6 Hz", std::to_string(crossings * 2) + " Hz");
+      check(rack.state(StripRef {StripRef::Instrument, 0}, 0) == PluginRack::State::Running, "the rack knows it");
+      check(rack.plugin(StripRef {StripRef::Instrument, 0}, 0)->instance().descriptor().isInstrument, "it says it is an instrument");
+      rack.capture(p.song);
+      check(!p.song.instruments[0].pluginState.empty(), "its settings go into the song");
     }
   }
 

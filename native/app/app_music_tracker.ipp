@@ -81,6 +81,7 @@
     kMbMixOpen, kMbMixStrip, kMbMixAddSend, kMbMixDelSend, kMbMixSendName, kMbMixAdd, kMbMixPlugin, kMbMixOn,
     kMbMixDel, kMbMixLeft, kMbMixRight, kMbMixGain, kMbMixSend, kMbMixKnob, kMbMixView, kMbMixFader, kMbMixPan, kMbMixFeed,
     kMbPicShow, kMbPicAdd, kMbPicOn, kMbPicDel, kMbPicLeft, kMbPicRight, kMbPicKnob, kMbPicChoice, kMbPicWave,
+    kMbInstPlugin, kMbInstKnob,
   };
   enum MusicField : int {
     kMfName = 0, kMfFile, kMfTune, kMfVol, kMfRev, kMfStart, kMfEnd, kMfHit, kMfLoop, kMfLoopStart, kMfLoopEnd,
@@ -329,7 +330,7 @@
     auto& engine = live.engine();
     // Nothing here runs for a show that never used the music mode.
     const bool inUse = musicTrackerOpen() || engine.playing() || live.deckListening(now) || engine.activeVoices() > 0 ||
-                       engine.mixer().ringing() ||
+                       engine.ringing() ||
                        musicStream_ != nullptr;
     if (!inUse) return;
     musicNormalise();
@@ -350,7 +351,7 @@
       if (musicStream_) SDL_ClearAudioStream(musicStream_);
       return;
     }
-    const bool wantsSound = engine.playing() || engine.activeVoices() > 0 || engine.mixer().ringing();
+    const bool wantsSound = engine.playing() || engine.activeVoices() > 0 || engine.ringing();
     if (!wantsSound) {
       if (musicStream_ && !musicTrackerOpen() && now - musicLastAudioMs_ > 5000) {
         SDL_DestroyAudioStream(musicStream_);
@@ -1715,25 +1716,29 @@
         if (n == musicInst_) Primitives::fillRect(controlRenderer_, r, paletteMix(pal.dark, pal.mid, 0.45));
         std::string label = hex2(n) + " " + (I.name.empty() ? fs::path(I.video).stem().string() : I.name);
         const auto raw = musicRaw_.find(musicRawKey(musicFilePath(I.video), I.start));
-        const bool loading = raw == musicRaw_.end() || raw->second.loading;
-        const bool failed = raw != musicRaw_.end() && !raw->second.loading && !raw->second.error.empty();
+        const bool noFile = I.video.empty() && !I.plugin.empty();
+        const bool loading = !noFile && (raw == musicRaw_.end() || raw->second.loading);
+        const bool failed = (!noFile && raw != musicRaw_.end() && !raw->second.loading && !raw->second.error.empty()) || musicInstrumentFailed(n);
         if (loading) label += "  ...";
         drawTextSafe(controlRenderer_, mono, SDL_Rect {r.x + uiScaled(6), r.y, r.w - uiScaled(8), r.h},
                      ellipsizeToPixelWidth(mono, label, r.w - uiScaled(10)), failed ? pal.deleteBezel : ink, false);
         dashButtons_.push_back({r, QuickAction::TrackerMusic, "The instrument the note keys play (Shift+Up/Down)", musicParam(kMbInstSelect, n)});
       }
       int y = listTop + listSlots * lineH + uiScaled(2);
-      const int bw = (instRect.w - uiScaled(8)) / 4;
-      const struct { const char* l; int code; const char* tip; } ib[4] = {
+      const int bw = (instRect.w - uiScaled(12)) / 5;
+      const struct { const char* l; int code; const char* tip; } ib[5] = {
+        {"VST", kMbInstPlugin, "A new instrument played by a VST3 on this computer"},
         {"NEW", kMbInstNew, "New instruments from clips or sounds (or drop them here)"},
         {"LOAD", kMbInstLoad, "Another file for this instrument; how it sounds stays"},
         {"DUP", kMbInstDup, "Another instrument from the same file, to take another region"},
         {"DEL", kMbInstDel, "Delete this instrument, if no pattern uses it"}};
-      for (int i = 0; i < 4; ++i) {
+      for (int i = 0; i < 5; ++i) {
         musicButton(SDL_Rect {instRect.x + uiScaled(2) + i * (bw + uiScaled(2)), y, bw, uiScaled(22)}, ib[i].l, ib[i].code, 0, ib[i].tip);
       }
       y += uiScaled(26);
-      if (const Instrument* I = s.instrument(musicInst_)) {
+      if (const Instrument* I = s.instrument(musicInst_); I && !I->plugin.empty()) {
+        renderMusicPluginInstrument(SDL_Rect {instRect.x, y, instRect.w, instRect.y + instRect.h - uiScaled(28) - y}, lineH);
+      } else if (I) {
         char b[64];
         const auto row = [&](const char* label, const std::string& value, int field, const char* tip) {
           SDL_Rect r {instRect.x, y, instRect.w, lineH};
@@ -1880,7 +1885,7 @@
     std::vector<deckboy::music::InstrumentMedia> media;
     for (const auto& I : song->instruments) media.push_back(musicMediaFor(I));
     for (std::size_t i = 0; i < media.size(); ++i) {
-      if (!media[i].sound) {
+      if (!media[i].sound && !(song->instruments[i].video.empty() && !song->instruments[i].plugin.empty())) {
         if (why) *why = "instrument " + deckboy::music::hex2(static_cast<int>(i + 1)) + " is still being read";
         triggerToast("render: an instrument is still being read", ToastKind::Warning);
         return false;
@@ -2018,7 +2023,8 @@
       int loaded = 0;
       for (const auto& I : s.instruments) {
         const auto raw = musicRaw_.find(musicRawKey(musicFilePath(I.video), I.start));
-        if (raw != musicRaw_.end() && !raw->second.loading && raw->second.pcm) ++loaded;
+        if (I.video.empty() && !I.plugin.empty()) ++loaded;
+        else if (raw != musicRaw_.end() && !raw->second.loading && raw->second.pcm) ++loaded;
       }
       remoteCommandDetail_ = std::string("mode=") + (project_.trackerMusicMode ? "music" : "show") +
                              " state=" + (e.playing() ? (e.mode() == Engine::Mode::Song ? "song" : "pattern") : "stopped") +
@@ -2102,6 +2108,7 @@
     }
     if (sub == "INST") {
       const std::string a = parts.size() > 2 ? up(parts[2]) : std::string();
+      if (musicPluginInstrumentCommand(parts)) return;
       if (a == "ADD") {
         std::string path;
         for (std::size_t i = 3; i < parts.size(); ++i) path += (i > 3 ? " " : "") + parts[i];
@@ -2291,6 +2298,10 @@
     if (sub == "LOADED") {
       int loaded = 0, failed = 0;
       for (const auto& I : s.instruments) {
+        if (I.video.empty() && !I.plugin.empty()) {   // a plugin and no picture: there is no file
+          ++loaded;
+          continue;
+        }
         const auto raw = musicRaw_.find(musicRawKey(musicFilePath(I.video), I.start));
         if (raw == musicRaw_.end()) musicRequestRaw(musicFilePath(I.video), I.start);
         else if (!raw->second.loading && raw->second.pcm && raw->second.error.empty()) ++loaded;

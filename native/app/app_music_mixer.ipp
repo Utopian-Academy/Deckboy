@@ -26,6 +26,7 @@
   std::vector<deckboy::music::Strip> musicMixStrips_;
   std::vector<deckboy::music::SendTrack> musicMixSends_;
   deckboy::music::Strip musicMixMaster_;
+  std::vector<std::pair<std::string, std::string>> musicMixInstruments_;   // a plugin and its settings, by instrument
   int musicKnobDrag_ = 0;            // the button code of a knob being dragged
 
   // ---- the hand-over ---------------------------------------------------------
@@ -36,15 +37,21 @@
     using namespace deckboy::music;
     Song& s = musicSong();
     if (!musicRack_) {
-      if (!s.mixed()) return;
+      if (!s.mixed() && !s.plugged()) return;
       musicRack_ = std::make_unique<PluginRack>(48000.0, false);
     }
     auto& mixer = Live::get().engine().mixer();
     mixer.collect();
     bool same = musicMixStrips_.size() == s.channels.size() && musicMixSends_ == s.sends && musicMixMaster_ == s.master;
     for (std::size_t c = 0; same && c < s.channels.size(); ++c) same = musicMixStrips_[c] == s.channels[c].strip;
+    same = same && musicMixInstruments_.size() == s.instruments.size();
+    for (std::size_t i = 0; same && i < s.instruments.size(); ++i) {
+      same = musicMixInstruments_[i].first == s.instruments[i].plugin && musicMixInstruments_[i].second == s.instruments[i].pluginState;
+    }
     if (!same) {
       mixer.setRig(musicRack_->build(s));
+      musicMixInstruments_.clear();
+      for (const Instrument& i : s.instruments) musicMixInstruments_.emplace_back(i.plugin, i.pluginState);
       musicMixStrips_.clear();
       for (const Channel& c : s.channels) musicMixStrips_.push_back(c.strip);
       musicMixSends_ = s.sends;
@@ -305,6 +312,7 @@
         return;
       }
       case kMbPicShow: musicChainPicture_ = value != 0; return;
+      case kMbInstPlugin: musicChooseInstrumentPlugin(value, anchor); return;
       case kMbPicAdd: {
         const int ch = musicStrip_.which;
         openDropdown("tracker.music.pic.add", anchor, musicPictureChoices(), {}, [this, ch](const std::string& token) {
@@ -337,7 +345,7 @@
         });
         return;
       }
-      case kMbMixGain: case kMbMixSend: case kMbMixKnob: case kMbMixFader: case kMbMixPan: case kMbMixFeed: case kMbPicKnob:
+      case kMbMixGain: case kMbMixSend: case kMbMixKnob: case kMbMixFader: case kMbMixPan: case kMbMixFeed: case kMbPicKnob: case kMbInstKnob:
         // Pressed: it goes where it was pressed, and follows until let go.
         musicKnobDrag_ = musicParam(code, value);
         musicDragKnob(anchor, true);
@@ -382,6 +390,17 @@
       if (std::abs(pan - 0x80) < 8) pan = 0x80;   // it clicks into the middle
       song.channels[static_cast<std::size_t>(value)].pan = pan;
       musicChanged();
+      return;
+    }
+    if (code == kMbInstKnob) {
+      const auto plugin = musicInstrumentPlugin(musicInst_);
+      if (!plugin || value >= static_cast<int>(plugin->instance().parameters().size())) return;
+      if (first) {
+        musicCapturePlugins();
+        pushUndoSnapshot();
+      }
+      plugin->set(plugin->instance().parameters()[static_cast<std::size_t>(value)].id, std::round(at * 100.0) / 100.0);
+      musicInstKnobMoved_ = true;   // into the song when it is let go
       return;
     }
     if (code == kMbPicKnob) {
@@ -441,8 +460,15 @@
   // or the track is no longer on the screen.
   void musicMixEnd() {
     if (musicKnobDrag_ == 0) return;
-    if (musicDragNow_.w <= 0 || (SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON_LMASK) == 0) musicKnobDrag_ = 0;
-    else musicDragKnob(musicDragNow_, false);
+    if (musicDragNow_.w <= 0 || (SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON_LMASK) == 0) {
+      musicKnobDrag_ = 0;
+      if (std::exchange(musicInstKnobMoved_, false)) {
+        musicCapturePlugins();
+        musicChanged();
+      }
+    } else {
+      musicDragKnob(musicDragNow_, false);
+    }
   }
 
   static std::string musicDbText(double db) {
@@ -808,6 +834,215 @@
       const SDL_Rect add {panel.x + pad + n * cardW, y, addW - uiScaled(4), row + uiScaled(4)};
       musicButton(add, "+ EFFECT", kMbMixAdd, 0, "One of Deckboy's audio effects, or a VST3 plugin");
     }
+  }
+
+  // -- AN INSTRUMENT A PLUGIN PLAYS ----------------------------------------------
+  bool musicInstKnobMoved_ = false;
+  std::shared_ptr<deckboy::music::RackPlugin> musicInstrumentPlugin(int n) {
+    using namespace deckboy::music;
+    return musicRack_ ? musicRack_->plugin(StripRef {StripRef::Instrument, n - 1}, 0) : nullptr;
+  }
+  deckboy::music::PluginRack::State musicInstrumentState(int n) {
+    using namespace deckboy::music;
+    return musicRack_ ? musicRack_->state(StripRef {StripRef::Instrument, n - 1}, 0) : PluginRack::State::Empty;
+  }
+  bool musicInstrumentFailed(int n) {
+    using State = deckboy::music::PluginRack::State;
+    const State state = musicInstrumentState(n);
+    return state == State::Missing || state == State::Crashed || state == State::TooSlow;
+  }
+  static std::string musicPluginFileName(const std::string& id) {
+    const std::size_t slash = id.find_last_of("/\\");
+    return slash == std::string::npos ? id : id.substr(slash + 1);
+  }
+
+  // Instrument n plays this plugin from now on; n 0 is a new one. Its number,
+  // or 0 when the plugin will not load or is no instrument (why says which),
+  // and then nothing has changed.
+  std::set<std::string> musicEffectPlugins_;   // opened once here, and found to be effects
+  int musicSetInstrumentPlugin(int n, const std::string& id, std::string& why) {
+    using namespace deckboy::music;
+    auto& s = musicSong();
+    if (n == 0 && static_cast<int>(s.instruments.size()) >= kMaxInstruments) {
+      why = "a song has at most 255 instruments";
+      return 0;
+    }
+    std::string name;
+    if (!id.empty()) {
+      // Only an open plugin says what it is: a folder of them does not.
+      const auto probe = deckboy::platform::audioplugin::openAudioPlugin(id, 48000.0, 2048);
+      if (!probe) {
+        why = "could not load that plugin";
+        return 0;
+      }
+      name = probe->descriptor().name;
+      if (!probe->descriptor().isInstrument) {
+        musicEffectPlugins_.insert(id);
+        why = "that plugin is an effect: add it to a channel";
+        return 0;
+      }
+    }
+    musicCapturePlugins();
+    pushUndoSnapshot();
+    if (n == 0) {
+      Instrument I;
+      I.name = name.substr(0, 16);
+      I.end = kMaxInstrumentSeconds;
+      I.loopEnd = I.end;
+      s.instruments.push_back(I);
+      n = musicInst_ = static_cast<int>(s.instruments.size());
+    }
+    Instrument& I = s.instruments[static_cast<std::size_t>(n - 1)];
+    if (I.plugin != id) I.pluginState.clear();
+    I.plugin = id;
+    if (musicRack_) musicRack_->reopen(StripRef {StripRef::Instrument, n - 1}, 0);
+    musicMixInstruments_.clear();   // hand it over again, the same one that crashed included
+    musicChanged();
+    return n;
+  }
+
+  // From the list, without the ones already found to be effects.
+  void musicChooseInstrumentPlugin(int n, const SDL_Rect& anchor) {
+    std::vector<std::pair<std::string, std::string>> all, choices;
+    if (!audioPluginChoices(all)) return;
+    for (const auto& c : all) {
+      if (!c.first.empty() && !musicEffectPlugins_.count(c.first)) choices.push_back(c);
+    }
+    const auto* I = musicSong().instrument(n);
+    openDropdown("tracker.music.inst.plugin", anchor, choices, I ? I->plugin : std::string(), [this, n](const std::string& id) {
+      std::string why;
+      if (musicSetInstrumentPlugin(n, id, why) == 0) triggerToast(why, ToastKind::Warning, kToastReadableMs);
+    });
+  }
+
+  // Its rows, where a clip's region and envelope would be: the plugin has its
+  // own. Then its controls, as many as fit; MUSIC INST PARAM reaches the rest.
+  void renderMusicPluginInstrument(const SDL_Rect& area, int lineH) {
+    using namespace deckboy::music;
+    const Instrument* I = musicSong().instrument(musicInst_);
+    if (!I) return;
+    TTF_Font* mono = fontMono_ ? fontMono_ : fontSmall_;
+    const auto plugin = musicInstrumentPlugin(musicInst_);
+    int y = area.y;
+    const auto row = [&](const char* label, const std::string& value, int param, const char* tip, bool bad = false) {
+      const SDL_Rect r {area.x, y, area.w, lineH};
+      drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {r.x + uiScaled(6), r.y, uiScaled(64), r.h}, label, pal.fgSoft);
+      drawTextSafe(controlRenderer_, mono, SDL_Rect {r.x + uiScaled(72), r.y, r.w - uiScaled(76), r.h}, value, bad ? pal.deleteBezel : pal.light, false);
+      dashButtons_.push_back({r, QuickAction::TrackerMusic, tip, param});
+      y += lineH;
+    };
+    row("NAME", I->name, musicParam(kMbInstField, kMfName), "The instrument's name, shown on its tile");
+    row("VST3", plugin ? plugin->instance().descriptor().name : musicPluginFileName(I->plugin), musicParam(kMbInstPlugin, musicInst_),
+        "Which plugin plays it; the same one again starts it afresh", musicInstrumentFailed(musicInst_));
+    row("PICTURE", fs::path(I->video).filename().string(), musicParam(kMbInstField, kMfFile), "A clip for its tile to show; the plugin makes the sound");
+    row("VOL", hex2(I->vol), musicParam(kMbInstField, kMfVol), "The loudest this instrument gets, 00-40");
+    row("REV", hex2(I->reverb), musicParam(kMbInstField, kMfRev), "How much goes into the shared hall, 00-40");
+    if (!I->video.empty()) {
+      char b[32];
+      std::snprintf(b, sizeof(b), "%.3f", I->hit);
+      row("HIT", b, musicParam(kMbInstField, kMfHit), "Where the picture hits: a note's hit lands on its row");
+    }
+    y += uiScaled(4);
+    if (!plugin) return;
+    const auto& all = plugin->instance().parameters();
+    for (std::size_t i = 0; i < all.size() && y + lineH <= area.y + area.h; ++i) {
+      if (!all[i].automatable) continue;
+      const double v = plugin->instance().parameter(all[i].id);
+      musicBar(SDL_Rect {area.x + uiScaled(2), y, area.w - uiScaled(4), lineH - uiScaled(2)}, all[i].name, v,
+               std::to_string(static_cast<int>(std::lround(v * 100.0))), kMbInstKnob, static_cast<int>(i), "Press or drag: 0-100%", false);
+      y += lineH;
+    }
+  }
+
+  // MUSIC INST ADD PLUGIN <name> | INST <n> PLUGIN [<name>|OFF] | INST <n> PARAMS |
+  //   INST <n> PARAM <number or name> <0-100>. False: it was none of these.
+  bool musicPluginInstrumentCommand(const std::vector<std::string>& parts) {
+    using namespace deckboy::music;
+    const auto word = [&](std::size_t i) { return i < parts.size() ? deckboy::music::detail::upper(parts[i]) : std::string(); };
+    const bool add = word(2) == "ADD";
+    const std::string verb = word(3);
+    if (verb != "PLUGIN" && (add || (verb != "PARAMS" && verb != "PARAM"))) return false;
+    int n = 0;
+    if (!add) {
+      n = static_cast<int>(std::strtol(word(2).c_str(), nullptr, 16));
+      if (!musicSong().instrument(n)) {
+        failRemoteCommand("MUSIC INST: no such instrument");
+        return true;
+      }
+    }
+    const auto say = [&](int k) {
+      using State = PluginRack::State;
+      musicSyncMixer();
+      const Instrument& I = *musicSong().instrument(k);
+      const State state = musicInstrumentState(k);
+      const auto plugin = musicInstrumentPlugin(k);
+      remoteCommandDetail_ = "instrument " + hex2(k) + " plugin=\"" +
+                             (I.plugin.empty() ? std::string("none") : plugin ? plugin->instance().descriptor().name : musicPluginFileName(I.plugin)) + "\" state=" +
+                             (state == State::Running ? "running" : state == State::Missing ? "missing" : state == State::Crashed ? "crashed"
+                              : state == State::TooSlow ? "too-slow" : "empty");
+      if (plugin) remoteCommandDetail_ += " load=" + std::to_string(static_cast<int>(std::lround(plugin->load() * 100.0f))) + "%";
+    };
+    if (verb == "PLUGIN") {
+      std::string want;
+      for (std::size_t i = 4; i < parts.size(); ++i) want += (i > 4 ? " " : "") + parts[i];
+      if (want.empty() && !add) {
+        say(n);
+        return true;
+      }
+      if (!add && word(4) == "OFF" && parts.size() == 5) {
+        if (musicSong().instrument(n)->video.empty()) {
+          failRemoteCommand("MUSIC INST PLUGIN OFF: it has no clip to play instead");
+          return true;
+        }
+        std::string why;
+        musicSetInstrumentPlugin(n, {}, why);
+        remoteCommandDetail_ = "instrument " + hex2(n) + " plays its clip";
+        return true;
+      }
+      std::string id, why;
+      if (!findAudioPlugin(want, id, why)) {
+        failRemoteCommand("MUSIC INST PLUGIN: " + why);
+        return true;
+      }
+      const int made = musicSetInstrumentPlugin(n, id, why);
+      if (made == 0) {
+        failRemoteCommand("MUSIC INST PLUGIN: " + why);
+        return true;
+      }
+      say(made);
+      return true;
+    }
+    musicSyncMixer();
+    const auto plugin = musicInstrumentPlugin(n);
+    if (!plugin) {
+      failRemoteCommand("MUSIC INST " + verb + ": no plugin is running there");
+      return true;
+    }
+    const auto& all = plugin->instance().parameters();
+    if (verb == "PARAMS") {
+      for (std::size_t i = 0; i < all.size() && i < 128; ++i) {
+        remoteCommandDetail_ += (i ? "; " : "") + std::to_string(i + 1) + ":" + all[i].name + "=" +
+                                std::to_string(static_cast<int>(std::lround(plugin->instance().parameter(all[i].id) * 100.0)));
+      }
+      return true;
+    }
+    std::string name;
+    for (std::size_t i = 4; i + 1 < parts.size(); ++i) name += (i > 4 ? " " : "") + deckboy::music::detail::lower(parts[i]);
+    char* end = nullptr;
+    const double v = parts.size() > 5 ? std::strtod(parts.back().c_str(), &end) : -1.0;
+    for (std::size_t i = 0; i < all.size(); ++i) {
+      if (deckboy::music::detail::lower(all[i].name) != name && std::to_string(i + 1) != name) continue;
+      if (!end || *end || !(v >= 0.0 && v <= 100.0)) break;
+      musicCapturePlugins();
+      pushUndoSnapshot();
+      plugin->set(all[i].id, v / 100.0);
+      musicCapturePlugins();
+      musicChanged();
+      remoteCommandDetail_ = all[i].name + "=" + parts.back();
+      return true;
+    }
+    failRemoteCommand("MUSIC INST PARAM <number or name> <0-100>: PARAMS lists them");
+    return true;
   }
 
   // ---- the wire --------------------------------------------------------------------

@@ -691,8 +691,10 @@ class Engine {
         pan = p;
       }
     }
-    // A plugin's note: its key has gone down, and come up.
+    // A plugin's note: its key has gone down, and come up; and when the next
+    // note took its place, which the short fade of a clip's sound comes after.
     bool keyDown = false, keyUp = false;
+    double cutAt = kNever;
     void release(double t) {
       if (relT != kNever || cutT != kNever) return;
       t = std::max(t, start);
@@ -721,6 +723,7 @@ class Engine {
       pt(t, g);
       pt(t + fade, 0.0);
       cutT = t + fade;
+      cutAt = t;
     }
     // when this voice goes silent, as scheduled so far
     double silentFrom() const {
@@ -1244,7 +1247,7 @@ class Engine {
       for (int ch = 0; ch < kMaxChannels; ++ch) {
         for (Voice& v : voices_[static_cast<std::size_t>(ch)]) {
           if (v.inst != static_cast<int>(n) + 1 || v.I.plugin.empty()) continue;
-          const double on = std::max(v.hitT, v.start), off = std::min(v.relT, v.cutT);
+          const double on = std::max(v.hitT, v.start), off = std::min({v.relT, v.cutT, v.cutAt});
           const int key = std::clamp(v.note + 12, 0, 127);
           if (!v.keyDown && !v.keyUp && on - early < end) {
             if (off <= on) {
