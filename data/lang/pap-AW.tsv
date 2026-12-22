@@ -6407,6 +6407,8 @@ Shift+I phone control on / off   I pair a phone	Shift+I control pa telefon cende
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Remolino, Capanan (banda den banda, bula door di nan) of Dobla (cu plooi manera papel)
 0 swirl, 1 strata, 2 paint	0 remolino, 1 capanan, 2 pintura
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	Remolino, Capanan (layernan cu forma di buraco na 3D, bula atraves) of Pintura (color marmolá ta bira paden)
+0 swirl, 1 strata, 2 paint, 3 echo	0 remolino, 1 capanan, 2 pintura, 3 eco
+Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)	Remolino, Capanan (layernan cu forma di buraco na 3D, bula atraves), Pintura (color marmolá ta bira paden) of Eco (anillonan kibrá cu ta cai den e centro)
 - and + pick another machine; another cue shows the one on screen	- i + ta scoge otro mashin; otro cue ta mustra esun riba e pantaya
 50 is this machine as built	50 ta e mashin aki manera e ta traha
 Every control of this machine back to as built	Tur control di e mashin aki bek manera e ta traha
@@ -6431,3 +6433,30 @@ light sweep	pasada di luz
 once, from the take	un biaha, for di e take
 over and over	bez tras bez
 repeat	ripiti
+EDIT is on: the keys write notes	EDITA ta prendi: e tecla ta skirbi nota
+INSTRUMENTS	INSTRUMENTO
+MUSIC CELL: no such row or channel	MUSIC CELL: no tin e rij of canal ei
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: no tin lugar pa otro instrumento
+MUSIC INST ADD: no such file	MUSIC INST ADD: no tin e archivo ei
+MUSIC INST: no such instrument	MUSIC INST: no tin e instrumento ei
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: numbernan di patron na hex, p.e. 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 rij
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: maximo 256 patron
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: maximo 64 caracter
+Song title	Titulo di e cancion
+Z S X D C... play notes - Space: EDIT	Z S X D C... ta toca nota - Space: EDITA
+a deck plays this as the Tracker source	un deck ta toca esaki como fuente Tracker
+a parameter needs an effect: type its letter first	un parameter mester di un efecto: tecla su letter prome
+a song has at most 255 instruments	un cancion tin maximo 255 instrumento
+at most 64 characters	maximo 64 caracter
+could not write the sound	no por a skirbi e zonido
+drop a video or a sound here	laga un video of un zonido cai aki
+no clear pitch in this sound: the tune stays as it is	no tin un altura cla den e zonido aki: e afinacion ta keda manera e ta
+nothing could be read from it	no por a lesa nada for di dje
+pingpong: start to end to start	ping-pong: for di cuminsamento te final y bek
+that would leave C-0 to B-7	esey lo sali for di C-0 te B-7
+the instrument's file is still being read	ainda e archivo di e instrumento ta wordo lesa
+the tracker source fills its output's shape	e fuente tracker ta yena e forma di su salida
+the tracker source is 9:16, as PoopTracker's video	e fuente tracker ta 9:16, manera e video di PoopTracker
+there is no {1}xx effect here	no tin efecto {1}xx aki
+the demo song is not in this download	e cancion di demostracion no ta den e download aki

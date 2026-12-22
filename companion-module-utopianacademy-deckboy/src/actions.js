@@ -336,10 +336,14 @@ export function buildActions(self) {
 			],
 			callback: async ({ options }) => {
 				// Checked like every other number, but sent as typed, so a relative
-				// "+10" keeps its sign. A blank or text value sends nothing.
+				// "-5" keeps its sign. A blank or text value sends nothing.
+				// RELATIVE IS ALWAYS SIGNED. Deckboy reads a bare SEEK number as a
+				// time from the start, so the default "10" in Relative mode used
+				// to jump the cue to 0:10. It goes as "+10".
 				const secs = String(options.seconds ?? '').trim()
 				if (number(secs, 'Seconds') === null) return
-				await withDeck(options, options.mode === 'abs' ? `SEEKPOS ${secs}` : `SEEK ${secs}`)
+				const relative = /^[+-]/.test(secs) ? secs : `+${secs}`
+				await withDeck(options, options.mode === 'abs' ? `SEEKPOS ${secs}` : `SEEK ${relative}`)
 			},
 		},
 
@@ -1883,7 +1887,7 @@ export function buildActions(self) {
 		swirl_mode: {
 			name: 'Swirl: mode',
 			description:
-				'For the selected Swirl cue. Strata has cut-out layers in 3D, flown through. Paint is thick marbled colour that twists into the eye. Strata and Paint need Deckboy 0.99.436 or later.',
+				'For the selected Swirl cue. Strata has cut-out layers in 3D, flown through. Paint is thick marbled colour that twists into the eye. Echo is a trail of torn rings falling into the eye. Strata and Paint need Deckboy 0.99.436 or later, Echo the version after 0.99.437.',
 			options: [
 				{
 					type: 'dropdown',
@@ -1895,12 +1899,13 @@ export function buildActions(self) {
 						{ id: '0', label: 'Swirl' },
 						{ id: '1', label: 'Strata' },
 						{ id: '2', label: 'Paint' },
+						{ id: '3', label: 'Echo' },
 					],
 				},
 			],
 			callback: async ({ options }) => {
 				const mode = number(options.mode, 'Swirl mode', { integer: true })
-				if (mode !== null && mode >= 0 && mode <= 2) send(`SWIRL MODE ${mode}`)
+				if (mode !== null && mode >= 0 && mode <= 3) send(`SWIRL MODE ${mode}`)
 			},
 		},
 		swirl_palette: {

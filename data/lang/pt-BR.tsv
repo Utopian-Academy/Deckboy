@@ -6393,6 +6393,8 @@ Shift+I phone control on / off   I pair a phone	Shift+I controle por telefone li
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Redemoinho, Estratos (voo através de bandas aninhadas) ou Dobrado (vincado como papel)
 0 swirl, 1 strata, 2 paint	0 redemoinho, 1 estratos, 2 pintura
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	Redemoinho, Estratos (camadas recortadas em 3D, atravessadas em voo) ou Pintura (cor marmorizada girando para dentro)
+0 swirl, 1 strata, 2 paint, 3 echo	0 redemoinho, 1 estratos, 2 pintura, 3 eco
+Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)	Redemoinho, Estratos (camadas recortadas em 3D, atravessadas em voo), Pintura (cor marmorizada girando para dentro) ou Eco (anéis rasgados caindo para o centro)
 - and + pick another machine; another cue shows the one on screen	- e + escolhem outra máquina; outro cue mostra a da tela
 50 is this machine as built	50 é esta máquina como foi construída
 Every control of this machine back to as built	Todos os controles desta máquina de volta ao original
@@ -6417,3 +6419,30 @@ light sweep	varredura de luz
 once, from the take	uma vez, a partir do take
 over and over	sem parar
 repeat	repetir
+EDIT is on: the keys write notes	EDITAR está ligado: as teclas escrevem notas
+INSTRUMENTS	INSTRUMENTOS
+MUSIC CELL: no such row or channel	MUSIC CELL: essa linha ou canal não existe
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: não há espaço para outro instrumento
+MUSIC INST ADD: no such file	MUSIC INST ADD: esse arquivo não existe
+MUSIC INST: no such instrument	MUSIC INST: esse instrumento não existe
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: números de padrão em hex, ex. 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: de 1 a 256 linhas
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: no máximo 256 padrões
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: no máximo 64 caracteres
+Song title	Título da música
+Z S X D C... play notes - Space: EDIT	Z S X D C... tocam notas - Space: EDITAR
+a deck plays this as the Tracker source	um deck toca isto como fonte Tracker
+a parameter needs an effect: type its letter first	um parâmetro precisa de um efeito: digite a letra dele primeiro
+a song has at most 255 instruments	uma música tem no máximo 255 instrumentos
+at most 64 characters	no máximo 64 caracteres
+could not write the sound	não foi possível gravar o som
+drop a video or a sound here	solte um vídeo ou um som aqui
+no clear pitch in this sound: the tune stays as it is	nenhuma altura clara neste som: a afinação fica como está
+nothing could be read from it	nada pôde ser lido dele
+pingpong: start to end to start	pingue-pongue: do início ao fim e de volta ao início
+that would leave C-0 to B-7	isso sairia de C-0 a B-7
+the instrument's file is still being read	o arquivo do instrumento ainda está sendo lido
+the tracker source fills its output's shape	a fonte tracker preenche a forma da sua saída
+the tracker source is 9:16, as PoopTracker's video	a fonte tracker é 9:16, como o vídeo do PoopTracker
+there is no {1}xx effect here	não há efeito {1}xx aqui
+the demo song is not in this download	a música de demonstração não está neste download

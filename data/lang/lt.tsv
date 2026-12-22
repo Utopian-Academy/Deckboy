@@ -6168,6 +6168,8 @@ Shift+I phone control on / off   I pair a phone	Shift+I valdymas telefonu įj. /
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Sūkurys, Sluoksniai (įdėtinės juostos, pro kurias skrendama) arba Sulankstytas (sulenktas kaip popierius)
 0 swirl, 1 strata, 2 paint	0 sūkurys, 1 sluoksniai, 2 dažai
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	Sūkurys, Sluoksniai (iškirpti sluoksniai 3D erdvėje, skrendama pro juos) arba Dažai (marmurinė spalva, įsisukanti į vidų)
+0 swirl, 1 strata, 2 paint, 3 echo	0 sūkurys, 1 sluoksniai, 2 dažai, 3 aidas
+Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)	Sūkurys, Sluoksniai (iškirpti sluoksniai 3D erdvėje, skrendama pro juos), Dažai (marmurinė spalva, įsisukanti į vidų) arba Aidas (suplėšyti žiedai, krintantys į centrą)
 - and + pick another machine; another cue shows the one on screen	- ir + parenka kitą mašiną; kitas cue rodo esančią ekrane
 50 is this machine as built	50 – ši mašina tokia, kokia buvo sukurta
 Every control of this machine back to as built	Visi šios mašinos valdikliai grąžinami į pradinius
@@ -6192,3 +6194,31 @@ light sweep	šviesos perbraukimas
 once, from the take	vieną kartą, nuo paleidimo
 over and over	vėl ir vėl
 repeat	kartoti
+SUBTITLE: expected ON, OFF, TOGGLE, LOOK, CONVERT, FILE or CLEAR	SUBTITLE: tikėtasi ON, OFF, TOGGLE, LOOK, CONVERT, FILE arba CLEAR
+EDIT is on: the keys write notes	REDAGUOTI įjungta: klavišai rašo natas
+INSTRUMENTS	INSTRUMENTAI
+MUSIC CELL: no such row or channel	MUSIC CELL: tokios eilutės ar kanalo nėra
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: nėra vietos kitam instrumentui
+MUSIC INST ADD: no such file	MUSIC INST ADD: tokio failo nėra
+MUSIC INST: no such instrument	MUSIC INST: tokio instrumento nėra
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: šablonų numeriai šešioliktainiai, pvz. 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 eilučių
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: daugiausia 256 šablonai
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: daugiausia 64 simboliai
+Song title	Dainos pavadinimas
+Z S X D C... play notes - Space: EDIT	Z S X D C... groja natas - Space: REDAGUOTI
+a deck plays this as the Tracker source	rinkinys groja tai kaip Tracker šaltinį
+a parameter needs an effect: type its letter first	parametrui reikia efekto: pirmiausia įveskite jo raidę
+a song has at most 255 instruments	dainoje daugiausia 255 instrumentai
+at most 64 characters	daugiausia 64 simboliai
+could not write the sound	nepavyko įrašyti garso
+drop a video or a sound here	numeskite čia vaizdo įrašą arba garsą
+no clear pitch in this sound: the tune stays as it is	šiame garse nėra aiškaus aukščio: derinimas lieka toks, koks yra
+nothing could be read from it	iš jo nepavyko nieko perskaityti
+pingpong: start to end to start	pingpongas: nuo pradžios iki pabaigos ir atgal
+that would leave C-0 to B-7	tai išeitų už C-0 - B-7 ribų
+the instrument's file is still being read	instrumento failas dar skaitomas
+the tracker source fills its output's shape	trekerio šaltinis užpildo savo išvesties formą
+the tracker source is 9:16, as PoopTracker's video	trekerio šaltinis yra 9:16, kaip PoopTracker vaizdo įrašas
+there is no {1}xx effect here	čia nėra efekto {1}xx
+the demo song is not in this download	demonstracinės dainos šiame atsisiuntime nėra

@@ -129,6 +129,9 @@ class MediaEngine {
   void setSourcesOnGpu(bool on) { sourcesOnGpu_ = on; }
   bool sourcesOnGpu() const { return sourcesOnGpu_; }
   static bool patternMadeOnGpu(const std::string& patternPath);
+  // The same for one cue, which also knows its settings: a Swirl is made on
+  // the card in its Echo mode only (the other modes stay on the CPU).
+  static bool cueMadeOnGpu(const Cue& cue);
   // One frame's small inputs for runGpuSource, from the code the CPU builder
   // runs, for a picture `width` x `height`. False for a source with no GPU
   // version.
@@ -1340,6 +1343,7 @@ class MediaEngine {
   void queuePocketSyncAudio();                             // synthesize the pocket-test A/V sync pop
   void queueAvSyncAudio();                                 // the av-sync card's burst and channel idents
   void queueSurfMusic(const Cue& cue);                     // a Surf cue's song (MUSIC ON), the take chosen by its sky
+  void queueTrackerMusic();                                // the tracker's song (core/music_live.hpp) on this deck
   size_t queuedFrames();                                   // number of frames waiting in frameQueue_
   void stopDecoderThreads();                               // kill ffmpeg processes and join threads
   bool buildSourceCaptureArgs(const Cue& cue, int w, int h, std::vector<std::string>& args) const; // build ffmpeg args for source capture

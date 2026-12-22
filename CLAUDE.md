@@ -72,7 +72,7 @@ nowhere near done, and the README linked a release page that did not exist.
 | `native/core/project_file.ipp` | saveProject / loadProject — the whole `.deckboy` format. Included into anonymous namespaces in main.cpp and core/show_file.cpp. Both use core/show_helpers.ipp; non-desk consumers call deckboy::showfile::save/load from core/show_file.hpp. CTest show-file checks the standalone codec |
 | `native/engine/media_engine.cpp/hpp` | Core playback: decode, transport, fade, transition |
 | `native/engine/media_engine_patterns.ipp` | The static test patterns (bars, PLUGE, multiburst, the Pocket test card...), included by `media_engine.cpp` |
-| `native/engine/media_engine_generators.ipp` | Generated pictures (Swirl, moire, Lumia, Illusion, ISF, Portal) and the Portal and Shatter transitions, included by `media_engine.cpp` |
+| `native/engine/media_engine_generators.ipp` | Generated pictures (Swirl, moire, Lumia, Illusion, ISF, Portal), the Portal and Shatter transitions, the music tracker's frame and the GPU source plans, included by `media_engine.cpp` |
 | `native/core/types.hpp` | All domain types: `Cue`, `Deck`, `OutputTarget`, `Project` |
 | `native/core/numeric_params.hpp` | Shared source control metadata in `deckboy::params`: numeric IDs/specs, Cue read/write, conditional inspector rows and simple choices. Header-only; shader metadata comes from a host-installed `setShaderLookup` (the desk uses `isf::loadShader`). Theme-palette capture stays in the App wrapper. CTest `numeric_params` links no engine or main.cpp |
 | `native/core/audio_effects.hpp` | The per-cue AUDIO chain: nine ordinary effects, the five that read `AudioEffectContext` (the picture, the geometry, the length, the video clock, the hold), and eight BENDS (crush, word, skip, rail, resolution, scrub, short, ouroboros) that damage the signal the way a corrupted file does. Runs on the audio thread between the cue's gain and the peak limiter. Verify with `--audio-fx-check` |
@@ -90,9 +90,12 @@ nowhere near done, and the README linked a release page that did not exist.
 | `native/platform/integration_backend.cpp` | Backend catalog for ATEM/NDI/MTC/LTC/Art-Net |
 | `native/platform/capture_backend.cpp/hpp` | Source capture (camera/window/screen). Windows WINDOW capture is Windows.Graphics.Capture via ffmpeg's `gfxcapture` (DPI-correct, follows the window, ignores occlusion), selected by HWND; gdigrab is the desktop/region path and the automatic fallback. WGC is REPAINT-driven, so the engine's `serviceWindowCaptureWatchdog` nudges a silent window and swaps to the fallback if nothing ever arrives |
 | `native/platform/pdf_import.hpp/cpp` | Slide decks. A PDF imports as one image cue per page, rendered once at import via each platform's OWN engine -- `Windows.Data.Pdf` (Edge's), CoreGraphics (Preview's), `pdftoppm` on Linux -- so nothing is bundled and nothing during a show depends on a document renderer. PowerPoint flattens builds and drops transitions on export; capture it live with a window-source cue instead. CoreGraphics' `CGPDFPageGetDrawingTransform` only scales DOWN, so the Mac sets the scale itself (every Mac slide came in at a quarter width from v0.89.0 to 0.99.421); `pdftoppm` needs `-cropbox` and `-scale-dimension-before-rotation` to match the other two; `tools/check_pdf_render.py` renders known pages on all three in CI |
-| `native/app/app_render_settings.ipp` | Settings modal render + action handler |
+| `native/app/app_render_settings.ipp` | Settings modal render |
+| `native/app/app_settings_actions.ipp` | Settings action handler (`handleSettingsClick` and its Part2/Part3), included by `app_render_settings.ipp` |
 | `native/app/app_render_output.ipp` | Output compositor → window/NDI/DeckLink/Spout blit |
-| `native/app/app_output_mgmt.ipp` | Output lifecycle: windows, streams, NDI, DeckLink, Spout |
+| `native/app/app_output_mgmt.ipp` | Output lifecycle: windows, displays, audio devices and patching, LTC, runtimes, warp. Includes the two below where their code used to stand |
+| `native/app/app_output_egress.ipp` | Recording, SRT/RTMP streams, the ffmpeg stream writer, the preview tap, HDR readback, `sendOutputStreamFrame()` |
+| `native/app/app_output_network.ipp` | NDI (with key and tally), DeckLink, Spout, ST 2110 + PTP, the NMOS node |
 | `native/platform/output_backend.hpp/cpp` | Output backend catalog + route planning |
 | `native/platform/nmos_node.hpp/cpp` | NMOS IS-04 registration + Node API and IS-05 Connection API for the ST 2110 senders. Own HTTP server + registration threads. Tear down ONLY via `shutdownNmosNode()` — see DEVNOTES |
 | `native/platform/siphon_spout.hpp/cpp` | Spout (Windows) / Syphon (macOS) texture sharing |
@@ -119,13 +122,15 @@ nowhere near done, and the README linked a release page that did not exist.
 | `native/core/sdl_compat.hpp` | SDL3 compat layer: int-rect draw overloads, display-index helpers, `deckboyCreateTexture*` (nearest scale), audio pause helper |
 | `native/engine/libav_decoder.hpp/.cpp` | In-process libav decode pipelines (v0.78.0): d3d11va zero-copy video, audio→s16/48k, D3D11 interop helpers. Behind `DECKBOY_INPROC_DECODE` |
 | `native/app/app_overlays.ipp` | `renderDependencyPrompt()` + detection helpers (`ndiRuntimeAvailable` etc.) |
+| `native/app/app_music_tracker.ipp` | The tracker's MUSIC mode: screen, keys, drops, render, `MUSIC` remote verbs |
+| `native/core/music_tracker.hpp`, `music_engine.hpp`, `poop_import.hpp`, `music_live.hpp` | Music mode's song format, engine (sample clock, picture and sound from one timeline), `.poop` import, and the one live engine the desk and a deck share. SDL-free; checked by `tools/music_tracker_check.cpp` |
 | `native/app/app_colour_picker.ipp` | The effect colour picker: a chip on every colour row (`cueEffectParamIsHue` = a 0-1 hue slot, `cueEffectColourSlot` = the row carrying the effect's whole `CueEffect::colour`), the panel, typed colours (`core/named_colours.hpp`: hex, R G B, CSS, RAL, the operator's own CSVs in `stateDir()/colours`; NO Pantone is bundled), and PICK FROM SCREEN (`platform/screen_colour`: a low-level mouse hook + desktop DC on Windows, NSColorSampler on the Mac, X11 root or the desktop portal on Linux). `DECKBOY_TEST_SCREEN_PICK=#rrggbb` stands in for the screen in `tools/check_colour_picker.py`; `--colour-check` is the headless half. A new effect that draws a colour: return its row from `cueEffectColourSlot`, read `fx.colour`, keep white meaning what the effect did before, and add it to `COLOUR_EFFECTS` in `check_effects_offline.py` |
 | `companion-module-utopianacademy-deckboy/` | Bitfocus Companion module (Node/ESM). Polls `STATUS` for tally/feedbacks; `npm test` covers the parser against a captured reply |
 
 ## Program-Monitor Tap (v0.81.0)
 
 The control window's preview is sampled from the **output's** finished composite,
-not the decoder. `captureOutputPreviewTap()` (`app_output_mgmt.ipp`) renders
+not the decoder. `captureOutputPreviewTap()` (`app_output_egress.ipp`) renders
 `compositorTexture` into a small target on the output renderer and reads it back
 once per presented frame; `app_update.ipp` uploads it to `controlPreviewTex_`.
 Two invariants: the tap is taken **before** warp/AOI -- the monitor is the
@@ -352,7 +357,7 @@ and let the audit confirm it. Two constants sharing a value once killed the
 Processing sub-tab (634–637, v0.76.24); a value inside a block does the same
 thing to whichever handler runs second.
 
-Pattern: define constants → add UI in `app_render_settings.ipp` → handle in settings action handler.
+Pattern: define constants → add UI in `app_render_settings.ipp` → handle in the settings action handler (`app_settings_actions.ipp`).
 
 Recent additions (v0.76.14):
 - `kSettingsActionMascotToggle = 634` — flips `Project::splashCharacter` between `deckbot` and `deckgirl`; calls `refreshSplashAsset`.
@@ -480,7 +485,7 @@ Output destinations (window, stream, NDI, DeckLink, Spout) follow a catalog + ro
 2. `OutputBackendRouteRequest` in `output_backend.hpp` — built from `OutputTarget` fields (per-output enable flags)
 3. `planOutputBackendRoute()` — converts request → `OutputBackendRoutePlan` with ordered steps annotated with support status
 4. `OutputBackendRuntimeRoute` in `app_output_mgmt.ipp` — resolved at runtime, drives `*RouteActive` bools in the render loop
-5. Send/shutdown functions in `app_output_mgmt.ipp` — `sendOutputNdiFrame()`, `sendOutputDeckLinkFrame()`, `sendOutputSpoutFrame()`, etc.
+5. Send/shutdown functions in `app_output_network.ipp` — `sendOutputNdiFrame()`, `sendOutputDeckLinkFrame()`, `sendOutputSpoutFrame()`, etc.
 6. Render loop in `app_render_output.ipp` — checks `*RouteActive`, calls send functions, manages egress capture
 7. Settings UI in `app_render_settings.ipp` — toggle + config per backend in the Video Outputs tab
 8. Serialization in `main.cpp` — fields appended to OutputTarget record
@@ -509,7 +514,7 @@ to know about every kind, and each fails differently when one is missed:
 |-------|-------------------------|
 | `cueKindToken` (`core/utils.cpp`) | Saved as `"video"`, comes back a video cue pointed at a `timer://` path, racks and never plays |
 | `cueKindLabel` (`core/utils.cpp`) | The cue calls itself a Video everywhere in the UI |
-| The inspector's per-kind chain (`app_render_main.ipp`) | "no per-cue settings for this type" |
+| The inspector's per-kind chain (`app_render_inspector.ipp`) | "no per-cue settings for this type" |
 | `isSourceCueKind` / friends (`core/cue_helpers.hpp`) | Routed into the wrong capture backend, or out of one it needs |
 
 **There must be exactly one definition of each of those functions.** Both have

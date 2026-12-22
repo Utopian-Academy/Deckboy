@@ -6367,6 +6367,8 @@ Shift+I phone control on / off   I pair a phone	Shift+I contrôle par téléphon
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Tourbillon, Strates (bandes imbriquées traversées en vol) ou Plié (plissé comme du papier)
 0 swirl, 1 strata, 2 paint	0 tourbillon, 1 strates, 2 peinture
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	Tourbillon, Strates (calques ajourés en 3D, traversés en vol) ou Peinture (couleur marbrée qui entre en tournoyant)
+0 swirl, 1 strata, 2 paint, 3 echo	0 tourbillon, 1 strates, 2 peinture, 3 écho
+Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)	Tourbillon, Strates (calques ajourés en 3D, traversés en vol), Peinture (couleur marbrée qui entre en tournoyant) ou Écho (anneaux déchirés qui tombent vers le centre)
 - and + pick another machine; another cue shows the one on screen	- et + choisissent une autre machine ; un autre cue montre celle à l'écran
 50 is this machine as built	50, c'est cette machine telle qu'elle a été construite
 Every control of this machine back to as built	Tous les réglages de cette machine reviennent à l'origine
@@ -6391,3 +6393,29 @@ light sweep	balayage lumineux
 once, from the take	une fois, dès la prise
 over and over	encore et encore
 repeat	répétition
+EDIT is on: the keys write notes	MODIFIER est actif : les touches écrivent des notes
+MUSIC CELL: no such row or channel	MUSIC CELL : cette ligne ou ce canal n'existe pas
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD : plus de place pour un autre instrument
+MUSIC INST ADD: no such file	MUSIC INST ADD : ce fichier n'existe pas
+MUSIC INST: no such instrument	MUSIC INST : cet instrument n'existe pas
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER : numéros de motif en hexa, par ex. 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD : 1 à 256 lignes
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD : 256 motifs au plus
+MUSIC TITLE: at most 64 characters	MUSIC TITLE : 64 caractères au plus
+Song title	Titre du morceau
+Z S X D C... play notes - Space: EDIT	Z S X D C... jouent des notes - Space : MODIFIER
+a deck plays this as the Tracker source	un deck le joue comme source Tracker
+a parameter needs an effect: type its letter first	un paramètre demande un effet : tapez d'abord sa lettre
+a song has at most 255 instruments	un morceau a 255 instruments au plus
+at most 64 characters	64 caractères au plus
+could not write the sound	impossible d'écrire le son
+drop a video or a sound here	déposez une vidéo ou un son ici
+no clear pitch in this sound: the tune stays as it is	pas de hauteur nette dans ce son : l'accord reste tel quel
+nothing could be read from it	rien n'a pu en être lu
+pingpong: start to end to start	ping-pong : du début à la fin puis au début
+that would leave C-0 to B-7	cela sortirait de C-0 à B-7
+the instrument's file is still being read	le fichier de l'instrument est encore en lecture
+the tracker source fills its output's shape	la source tracker remplit la forme de sa sortie
+the tracker source is 9:16, as PoopTracker's video	la source tracker est en 9:16, comme la vidéo de PoopTracker
+there is no {1}xx effect here	il n'y a pas d'effet {1}xx ici
+the demo song is not in this download	le morceau de démonstration n'est pas dans ce téléchargement

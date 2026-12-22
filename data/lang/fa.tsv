@@ -6462,6 +6462,8 @@ Shift+I phone control on / off   I pair a phone	Shift+I کنترل با تلفن
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	گرداب، لایه‌ها (باندهای تودرتو که از میانشان پرواز می‌کنید) یا تاخورده (چین‌خورده مثل کاغذ)
 0 swirl, 1 strata, 2 paint	0 گرداب، 1 لایه‌ها، 2 رنگ‌آمیزی
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	گرداب، لایه‌ها (لایه‌های بریده در 3D که از میانشان پرواز می‌شود) یا رنگ‌آمیزی (رنگ مرمری که پیچان وارد می‌شود)
+0 swirl, 1 strata, 2 paint, 3 echo	0 گرداب، 1 لایه‌ها، 2 رنگ‌آمیزی، 3 پژواک
+Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)	گرداب، لایه‌ها (لایه‌های بریده در 3D که از میانشان پرواز می‌شود)، رنگ‌آمیزی (رنگ مرمری که پیچان وارد می‌شود) یا پژواک (حلقه‌های پاره که به سوی مرکز می‌افتند)
 - and + pick another machine; another cue shows the one on screen	- و + دستگاه دیگری را برمی‌گزینند؛ کیوی دیگر دستگاه روی صفحه را نشان می‌دهد
 50 is this machine as built	50 یعنی این دستگاه همان‌طور که ساخته شد
 Every control of this machine back to as built	همهٔ کنترل‌های این دستگاه به حالت ساخت برمی‌گردند
@@ -6486,3 +6488,30 @@ light sweep	گذر نور
 once, from the take	یک بار، از لحظهٔ پخش
 over and over	بارها و بارها
 repeat	تکرار
+EDIT is on: the keys write notes	ویرایش روشن است: کلیدها نت می‌نویسند
+INSTRUMENTS	سازها
+MUSIC CELL: no such row or channel	MUSIC CELL: چنین ردیف یا کانالی نیست
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: جایی برای ساز دیگر نیست
+MUSIC INST ADD: no such file	MUSIC INST ADD: چنین فایلی نیست
+MUSIC INST: no such instrument	MUSIC INST: چنین سازی نیست
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: شماره الگوها به هگز، مثلاً 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1 تا 256 ردیف
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: حداکثر 256 الگو
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: حداکثر 64 نویسه
+Song title	عنوان آهنگ
+Z S X D C... play notes - Space: EDIT	Z S X D C... نت می‌نوازند - Space: ویرایش
+a deck plays this as the Tracker source	یک دک این را به‌عنوان منبع ترکر پخش می‌کند
+a parameter needs an effect: type its letter first	پارامتر به افکت نیاز دارد: اول حرف آن را بزنید
+a song has at most 255 instruments	هر آهنگ حداکثر 255 ساز دارد
+at most 64 characters	حداکثر 64 نویسه
+could not write the sound	نوشتن صدا ممکن نشد
+drop a video or a sound here	ویدیو یا صدایی را اینجا رها کنید
+no clear pitch in this sound: the tune stays as it is	این صدا زیر و بمی روشنی ندارد: کوک همان‌طور می‌ماند
+nothing could be read from it	چیزی از آن خوانده نشد
+pingpong: start to end to start	رفت‌وبرگشت: از آغاز تا پایان و دوباره آغاز
+that would leave C-0 to B-7	این از C-0 تا B-7 بیرون می‌زند
+the instrument's file is still being read	فایل ساز هنوز در حال خواندن است
+the tracker source fills its output's shape	منبع ترکر شکل خروجی‌اش را پر می‌کند
+the tracker source is 9:16, as PoopTracker's video	منبع ترکر 9:16 است، مانند ویدیوی PoopTracker
+there is no {1}xx effect here	اینجا افکت {1}xx وجود ندارد
+the demo song is not in this download	آهنگ نمونه در این دانلود نیست
