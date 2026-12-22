@@ -512,6 +512,9 @@
     contextItems_.clear();
 
     contextItems_.push_back({deckLabel(deckIdx) + " goes to:", {0, 0, 0, 0}, nullptr});
+    // THE WHOLE SHOW AT ONCE (app_routing_map.ipp): every playlist and output.
+    contextItems_.push_back({"  see the whole routing map", SDL_Color {40, 90, 130, 255},
+                             [this]() { routingMapOpen_ = true; }});
 
     // ── EVERY OUTPUT, ITS WHOLE STACK, AND A SLOT BETWEEN EACH ──────────
     //

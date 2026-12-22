@@ -11,6 +11,9 @@
 - New: **Echo**, a fourth Swirl mode, after James's spiral clip: rings of strong colour laid down again and again, each one shrinking and turning into the eye, so they sweep into smooth spiral sheets with a fine lit line for every ring. Each sheet casts a shadow on the ones behind it and the deeper ones darken, so the eye reads as a tunnel. The colour walks through the palette and slowly round the wheel. Flow brings a second and third eye in now and then, folding the bands round them in marbled curls; twist sets how tightly the arms wind, zoom the size of the rings, speed how fast they fall. Echo is drawn per pixel with soft edges, at the output's full size on the graphics card (like Lumia, Illusion and the Tunneller), and on the CPU where there is no card, at up to 960 pixels across and stretched smoothly. Its picture is not made of cells, so **pixels** does not apply to it. Remote: `SWIRL MODE 3`. Companion: Echo in **Swirl: mode** and a SWIRL ECHO preset.
 - New: **Swirl's Strata and Paint are drawn on the graphics card** too, like Echo, with the same picture as on the CPU, cell for cell. The original Swirl mode stays on the CPU.
 
+### Outputs
+- New: **the routing map.** ROUTES draws every playlist, every output with the playlists it carries, and where each output goes, on one card over the desk. A playlist that reaches nothing and an output nothing reaches stand out. Open it from a playlist's routing menu, or with `ROUTES [OPEN|CLOSE|TOGGLE]`; plain `ROUTES` answers with the map as text. See MANUAL §12.
+
 ## 2026-12-20 - v0.99.437 (the Time Tunneller on the graphics card, its machines' own controls, see-through glow and styles, Light Sweep)
 
 ### The Sutekh Time Tunneller
