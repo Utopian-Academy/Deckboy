@@ -1130,6 +1130,11 @@ struct GpuEffects {
   };
   std::map<std::pair<const void*, int>, TrackerFrame> trackerFrames;
   std::size_t trackerBytes = 0;
+  // A CHANNEL'S PICTURE EFFECTS: its tile once they have run, for the ones
+  // this card has no version of (by slot and channel), and what those
+  // remember from one picture to the next.
+  std::map<int, SDL_Texture*> trackerTiles;
+  std::map<int, deckboy::music::PictureMemory> trackerMemory;
   std::uint64_t trackerClock = 0;
 #ifdef _WIN32
   ID3D11Device* device = nullptr;
@@ -1189,6 +1194,13 @@ static void dropTrackerSlot(GpuEffects* g, int slot) {
   if (auto it = g->trackerTargets.find(slot); it != g->trackerTargets.end()) {
     if (it->second) SDL_DestroyTexture(it->second);
     g->trackerTargets.erase(it);
+    for (int ch = 0; ch < deckboy::music::kMaxChannels; ++ch) {
+      if (auto tile = g->trackerTiles.find(slot * 16 + ch); tile != g->trackerTiles.end()) {
+        if (tile->second) SDL_DestroyTexture(tile->second);
+        g->trackerTiles.erase(tile);
+      }
+    }
+    g->trackerMemory.erase(slot);
   }
 }
 
@@ -1960,6 +1972,10 @@ void destroyGpuEffects(GpuEffects* g) {
     if (t) SDL_DestroyTexture(t);
   }
   g->trackerTargets.clear();
+  for (auto& [slot, t] : g->trackerTiles) {
+    if (t) SDL_DestroyTexture(t);
+  }
+  g->trackerTiles.clear();
   for (auto& [key, f] : g->trackerFrames) {
     if (f.texture) SDL_DestroyTexture(f.texture);
   }
@@ -3437,6 +3453,41 @@ void trackerTrim(GpuEffects* g) {
   }
 }
 
+// A CHANNEL'S TILE THROUGH ITS PICTURE EFFECTS, as a texture to put in the
+// frame: on the card when it has every effect in the chain, on the processor
+// when it does not -- the same picture either way, as a cue's own chain has.
+// The tile is drawn on the processor first, at its size on the output: the
+// card's effects take pixels, and ten tiles are one frame's worth of them.
+constexpr int kTrackerTileSlots = 1 << 16;   // the effect slots of tiles, clear of the decks' own
+SDL_Texture* trackerTileWithEffects(GpuEffects* g, int slot, const deckboy::music::DrawList& L,
+                                    const deckboy::music::TileDraw& D) {
+  namespace music = deckboy::music;
+  const int w = D.x1 - D.x0, h = D.y1 - D.y0;
+  if (w < 2 || h < 2) return nullptr;
+  const int key = slot * 16 + D.channel;
+  if (gpuEffectsSupportStack(*D.effects)) {
+    static thread_local std::vector<std::uint8_t> pixels;
+    music::rasterTileAlone(L, D, pixels);
+    if (SDL_Texture* done = runGpuEffects(g, kTrackerTileSlots + key, pixels.data(), w, h, *D.effects,
+                                          music::tileEffectContext(L, D))) {
+      return done;
+    }
+  }
+  const std::vector<std::uint8_t>& done = music::runTileEffects(L, D, g->trackerMemory[slot]);
+  SDL_Texture*& t = g->trackerTiles[key];
+  if (t) {
+    float tw = 0, th = 0;
+    SDL_GetTextureSize(t, &tw, &th);
+    if (static_cast<int>(tw) != w || static_cast<int>(th) != h) {
+      SDL_DestroyTexture(t);
+      t = nullptr;
+    }
+  }
+  if (!t) t = deckboyCreateTexture(g->renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STREAMING, w, h);
+  if (!t || !SDL_UpdateTexture(t, nullptr, done.data(), w * 4)) return nullptr;
+  return t;
+}
+
 SDL_Texture* drawTrackerOnCard(GpuEffects* g, int slot, const SourcePlan& plan) {
   if (!g->renderer || !plan.tracker) return nullptr;
   const deckboy::music::DrawList& L = *plan.tracker;
@@ -3453,6 +3504,13 @@ SDL_Texture* drawTrackerOnCard(GpuEffects* g, int slot, const SourcePlan& plan) 
   if (!target) {
     target = deckboyCreateTexture(r, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, plan.width, plan.height);
     if (!target) return nullptr;
+  }
+  // The tiles that have effects first, before the renderer is pointed here.
+  std::vector<SDL_Texture*> treated(L.tiles.size(), nullptr);
+  for (std::size_t i = 0; i < L.tiles.size(); ++i) {
+    if (L.tiles[i].effects && L.tiles[i].x1 > L.tiles[i].x0 && L.tiles[i].y1 > L.tiles[i].y0) {
+      treated[i] = trackerTileWithEffects(g, slot, L, L.tiles[i]);
+    }
   }
   // The renderer's state is the output's: put back what this changes.
   SDL_Texture* previous = SDL_GetRenderTarget(r);
@@ -3478,12 +3536,19 @@ SDL_Texture* drawTrackerOnCard(GpuEffects* g, int slot, const SourcePlan& plan) 
     SDL_RenderFillRect(r, &box);
   };
   std::vector<SDL_FRect> bars;
-  for (const deckboy::music::TileDraw& D : L.tiles) {
+  for (std::size_t tile = 0; tile < L.tiles.size(); ++tile) {
+    const deckboy::music::TileDraw& D = L.tiles[tile];
     if (D.x1 <= D.x0 || D.y1 <= D.y0) continue;
     const SDL_Rect clip {plan.trackerX + D.x0, plan.trackerY + D.y0, D.x1 - D.x0, D.y1 - D.y0};
     SDL_SetRenderClipRect(r, &clip);
     fill(static_cast<float>(D.x0), static_cast<float>(D.y0), static_cast<float>(D.x1), static_cast<float>(D.y1), 0, 1.0);
-    if (D.picture && D.frame >= 0 && static_cast<std::size_t>(D.frame) < D.picture->frames.size() &&
+    if (treated[tile]) {
+      SDL_SetTextureColorMod(treated[tile], 255, 255, 255);
+      SDL_SetTextureBlendMode(treated[tile], SDL_BLENDMODE_BLEND);   // over the black, where an effect cut it out
+      const SDL_FRect dst {static_cast<float>(clip.x), static_cast<float>(clip.y), static_cast<float>(clip.w),
+                           static_cast<float>(clip.h)};
+      SDL_RenderTexture(r, treated[tile], nullptr, &dst);
+    } else if (D.picture && D.frame >= 0 && static_cast<std::size_t>(D.frame) < D.picture->frames.size() &&
         D.dw > 0 && D.dh > 0) {
       if (SDL_Texture* t = trackerFrameTexture(g, D.picture, D.frame)) {
         const Uint8 b = static_cast<Uint8>(std::clamp(D.bright, 0.0, 1.0) * 255.0);
@@ -3512,7 +3577,7 @@ SDL_Texture* drawTrackerOnCard(GpuEffects* g, int slot, const SourcePlan& plan) 
         SDL_RenderFillRects(r, bars.data(), static_cast<int>(bars.size()));
       }
     }
-    if (D.invert > 0.0 && SDL_SetRenderDrawBlendMode(r, invertBlend)) {
+    if (D.invert > 0.0 && !treated[tile] && SDL_SetRenderDrawBlendMode(r, invertBlend)) {
       const Uint8 a = static_cast<Uint8>(std::clamp(D.invert, 0.0, 1.0) * 255.0);
       SDL_SetRenderDrawColor(r, a, a, a, a);
       const SDL_FRect box {static_cast<float>(clip.x), static_cast<float>(clip.y), static_cast<float>(clip.w),

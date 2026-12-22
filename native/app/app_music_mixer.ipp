@@ -20,6 +20,7 @@
   MusicView musicView_ = MusicView::Pattern;
   deckboy::music::StripRef musicStrip_ {deckboy::music::StripRef::Channel, 0};
   bool musicStripFollows_ = true;    // the panel shows the cursor's channel
+  bool musicChainPicture_ = false;   // the panel shows the channel's picture effects, not its sound's
   std::unique_ptr<deckboy::music::PluginRack> musicRack_;
   // The mix the engine was last given. Only its strips: notes do not matter.
   std::vector<deckboy::music::Strip> musicMixStrips_;
@@ -156,6 +157,46 @@
     return true;
   }
 
+  // -- THE CHANNEL'S PICTURE EFFECTS: a cue's own, on one channel's tile.
+  std::vector<deckboy::effects::CueEffect>* musicPictureStack(int ch) {
+    auto& s = musicSong();
+    return ch >= 0 && ch < s.channelCount() ? &s.channels[static_cast<std::size_t>(ch)].picture : nullptr;
+  }
+  template <typename Edit>
+  bool musicEditPicture(int ch, Edit edit, bool undo = true) {
+    if (!musicPictureStack(ch)) return false;
+    if (undo) pushUndoSnapshot();
+    edit(*musicPictureStack(ch));
+    musicChanged();
+    return true;
+  }
+  // The three that need the cue they are on: its file's own decoding, a clip
+  // that drives the motion, the desk's text drawing.
+  static bool musicPictureTakes(deckboy::effects::CueEffectKind kind) {
+    using K = deckboy::effects::CueEffectKind;
+    return kind != K::None && kind != K::Datamosh && kind != K::MotionPuppet && kind != K::TextMode;
+  }
+  std::vector<std::pair<std::string, std::string>> musicPictureChoices() {
+    auto choices = cueEffectChoices();
+    choices.erase(std::remove_if(choices.begin(), choices.end(), [](const auto& c) {
+      return !musicPictureTakes(deckboy::effects::cueEffectFromToken(c.first));
+    }), choices.end());
+    return choices;
+  }
+  int musicAddPicture(int ch, deckboy::effects::CueEffectKind kind) {
+    const auto* stack = musicPictureStack(ch);
+    if (!stack || !musicPictureTakes(kind)) return -1;
+    if (stack->size() >= static_cast<std::size_t>(deckboy::music::kMaxPictureFx)) {
+      triggerToast("picture chain full (6)", ToastKind::Warning);
+      return -1;
+    }
+    deckboy::effects::CueEffect fx;
+    fx.kind = kind;
+    deckboy::effects::applyCueEffectArrivalDefaults(fx);
+    musicEditPicture(ch, [&](auto& t) { t.push_back(fx); });
+    return static_cast<int>(stack->size()) - 1;
+  }
+
   // On and off; and for a plugin that crashed or fell behind, ON opens it again.
   void musicToggleEffect(deckboy::music::StripRef ref, int slot, bool on) {
     using State = deckboy::music::PluginRack::State;
@@ -266,7 +307,40 @@
         musicEditStrip(musicStrip_, [&](Strip& s) { std::swap(s.fx[static_cast<std::size_t>(slot)], s.fx[static_cast<std::size_t>(to)]); });
         return;
       }
-      case kMbMixGain: case kMbMixSend: case kMbMixKnob: case kMbMixFader: case kMbMixPan: case kMbMixFeed:
+      case kMbPicShow: musicChainPicture_ = value != 0; return;
+      case kMbPicAdd: {
+        const int ch = musicStrip_.which;
+        openDropdown("tracker.music.pic.add", anchor, musicPictureChoices(), {}, [this, ch](const std::string& token) {
+          musicAddPicture(ch, deckboy::effects::cueEffectFromToken(token));
+        });
+        return;
+      }
+      case kMbPicOn: case kMbPicDel: case kMbPicLeft: case kMbPicRight: case kMbPicChoice: case kMbPicWave: {
+        const int ch = musicStrip_.which;
+        const auto* stack = musicPictureStack(ch);
+        const auto at = static_cast<std::size_t>(slot);
+        if (musicStrip_.kind != StripRef::Channel || !stack || at >= stack->size()) return;
+        const int to = slot + (code == kMbPicLeft ? -1 : 1);
+        if ((code == kMbPicLeft || code == kMbPicRight) && (to < 0 || to >= static_cast<int>(stack->size()))) return;
+        musicEditPicture(ch, [&](auto& t) {
+          auto& fx = t[at];
+          if (code == kMbPicOn) fx.bypassed = !fx.bypassed;
+          else if (code == kMbPicDel) t.erase(t.begin() + slot);
+          else if (code == kMbPicChoice) {
+            const int count = static_cast<int>(deckboy::effects::cueEffectChoiceOptions(fx.kind, knob).size());
+            int& choice = knob == 0 ? fx.choiceA : fx.choiceB;
+            if (count > 0) choice = (choice + 1) % count;
+          } else if (code == kMbPicWave) {
+            // In time with the song, a bar long, until told otherwise on the wire.
+            auto& lfo = fx.lfo[knob == 7 ? 4 : deckboy::effects::cueEffectLfoIndex(knob)];
+            const bool fresh = lfo == deckboy::effects::ParamLfo {};
+            lfo.on = !lfo.on;
+            if (fresh) lfo.beatSync = true;
+          } else std::swap(t[at], t[static_cast<std::size_t>(to)]);
+        });
+        return;
+      }
+      case kMbMixGain: case kMbMixSend: case kMbMixKnob: case kMbMixFader: case kMbMixPan: case kMbMixFeed: case kMbPicKnob:
         // Pressed: it goes where it was pressed, and follows until let go.
         musicKnobDrag_ = musicParam(code, value);
         musicDragKnob(anchor, true);
@@ -311,6 +385,17 @@
       if (std::abs(pan - 0x80) < 8) pan = 0x80;   // it clicks into the middle
       song.channels[static_cast<std::size_t>(value)].pan = pan;
       musicChanged();
+      return;
+    }
+    if (code == kMbPicKnob) {
+      if (ref.kind != StripRef::Channel) return;
+      musicEditPicture(ref.which, [&](auto& t) {
+        const std::size_t slot = static_cast<std::size_t>(value >> 3);
+        if (slot >= t.size()) return;
+        const float v = static_cast<float>(std::round(at * 100.0) / 100.0);
+        if ((value & 7) == 7) t[slot].amount = v;
+        else deckboy::effects::cueEffectParam(t[slot], value & 7) = v;
+      }, first);
       return;
     }
     if (code == kMbMixFader) {
@@ -426,7 +511,7 @@
     const int top = area.y + uiScaled(28);
     const int height = area.y + area.h - top;
     const int colW = std::min(uiScaled(132), area.w / std::max(1, static_cast<int>(strips.size())));
-    const int slotRows = 4;
+    const int slotRows = 3, pictureRows = 2;
     for (std::size_t i = 0; i < strips.size(); ++i) {
       const StripRef ref = strips[i];
       const Strip& strip = *stripAt(s, ref);
@@ -458,6 +543,24 @@
           else label = audioPluginSlotLabel(fx);
           drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {slot.x + uiScaled(3), slot.y, slot.w - uiScaled(4), slot.h},
                        ellipsizeToPixelWidth(fontSmall_, label, slot.w - uiScaled(5)), fx.bypassed ? pal.mid : pal.light, false);
+        }
+        y += line - uiScaled(1);
+      }
+      // and its picture's, marked with a line down their left
+      for (int k = 0; k < pictureRows; ++k) {
+        if (channel) {
+          const auto& picture = s.channels[static_cast<std::size_t>(ref.which)].picture;
+          const SDL_Rect slot {in, y, w, line - uiScaled(3)};
+          Primitives::fillRect(controlRenderer_, slot, pal.deep);
+          Primitives::fillRect(controlRenderer_, SDL_Rect {slot.x, slot.y, uiScaled(2), slot.h}, pal.mid);
+          const int n = static_cast<int>(picture.size());
+          if (k < n) {
+            const auto& fx = picture[static_cast<std::size_t>(k)];
+            const std::string label = k == pictureRows - 1 && n > pictureRows
+              ? "+" + std::to_string(n - k) : deckboy::core::i18n::translate(deckboy::effects::cueEffectLabel(fx.kind));
+            drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {slot.x + uiScaled(5), slot.y, slot.w - uiScaled(6), slot.h},
+                         ellipsizeToPixelWidth(fontSmall_, label, slot.w - uiScaled(7)), fx.bypassed ? pal.mid : pal.light, false);
+          }
         }
         y += line - uiScaled(1);
       }
@@ -563,7 +666,98 @@
     }
     if (!mixer || musicStrip_.kind == StripRef::Send) y += line + pad;
 
-    // -- THE CHAIN, left to right
+    // -- THE CHAIN, left to right: the channel's sound, or its picture
+    if (musicStrip_.kind == StripRef::Channel) {
+      const int tabW = uiScaled(78);
+      const int count = static_cast<int>(s.channels[static_cast<std::size_t>(musicStrip_.which)].picture.size());
+      const auto tab = [&](int k, const char* label, int n, const char* tip) {
+        const SDL_Rect r {panel.x + pad, y + k * (line + uiScaled(6)), tabW - uiScaled(4), line + uiScaled(3)};
+        const bool lit = musicChainPicture_ == (k == 1);
+        drawUIPanel(r, paletteToggleFill(lit), pal.deep, pal.mid);
+        drawCenteredTextSafe(controlRenderer_, fontSmall_, r, deckboy::core::i18n::translate(label) + (n ? " " + std::to_string(n) : std::string()),
+                             paletteToggleInk(lit), false);
+        dashButtons_.push_back({r, QuickAction::TrackerMusic, tip, musicParam(kMbPicShow, k)});
+      };
+      tab(0, "SOUND", static_cast<int>(strip.fx.size()), "The effects this channel's sound goes through");
+      tab(1, "PICTURE", count, "The effects this channel's picture goes through");
+      const SDL_Rect cards {panel.x + tabW, y, panel.w - tabW, panel.y + panel.h - y};
+      if (musicChainPicture_) {
+        renderMusicPictureChain(cards);
+        return;
+      }
+      renderMusicSoundChain(cards);
+      return;
+    }
+    renderMusicSoundChain(SDL_Rect {panel.x, y, panel.w, panel.y + panel.h - y});
+  }
+
+  // The chosen channel's picture effects, one card each.
+  void renderMusicPictureChain(const SDL_Rect& panel) {
+    using namespace deckboy::effects;
+    const auto& stack = musicSong().channels[static_cast<std::size_t>(musicStrip_.which)].picture;
+    const int line = textLineHeight(fontSmall_) + uiScaled(6);
+    const int pad = uiScaled(4);
+    const int n = static_cast<int>(stack.size());
+    const int slots = std::max(5, std::min(deckboy::music::kMaxPictureFx, n + 1));
+    const int cardW = (panel.w - pad * 2) / slots;
+    const int cardH = panel.h - pad;
+    const int row = std::max(textLineHeight(fontSmall_) + uiScaled(1), std::min(line, cardH / 8));
+    for (int k = 0; k < n; ++k) {
+      const CueEffect& fx = stack[static_cast<std::size_t>(k)];
+      const SDL_Rect card {panel.x + pad + k * cardW, panel.y, cardW - uiScaled(4), cardH};
+      Primitives::fillRect(controlRenderer_, card, pal.deep);
+      Primitives::strokeRect(controlRenderer_, card, pal.mid);
+      const int b = uiScaled(20);
+      int cy = card.y + uiScaled(2);
+      musicButton(SDL_Rect {card.x + uiScaled(2), cy, uiScaled(30), row}, "ON", kMbPicOn, k << 3, "Off keeps its settings and its place", !fx.bypassed);
+      musicButton(SDL_Rect {card.x + card.w - b * 3 - uiScaled(6), cy, b, row}, "<", kMbPicLeft, k << 3, "Earlier in the chain");
+      musicButton(SDL_Rect {card.x + card.w - b * 2 - uiScaled(4), cy, b, row}, ">", kMbPicRight, k << 3, "Later in the chain");
+      musicButton(SDL_Rect {card.x + card.w - b - uiScaled(2), cy, b, row}, "x", kMbPicDel, k << 3, "Take this effect out");
+      cy += row + uiScaled(2);
+      drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {card.x + uiScaled(5), cy, card.w - uiScaled(8), row}, cueEffectLabel(fx.kind), pal.light);
+      cy += row;
+      for (int which = 0; which < 2; ++which) {
+        const auto options = cueEffectChoiceOptions(fx.kind, which);
+        const int at = which == 0 ? fx.choiceA : fx.choiceB;
+        if (options.empty() || cy + row > card.y + card.h) continue;
+        musicButton(SDL_Rect {card.x + uiScaled(2), cy, card.w - uiScaled(4), row - uiScaled(1)},
+                    options[static_cast<std::size_t>(std::clamp(at, 0, static_cast<int>(options.size()) - 1))], kMbPicChoice, (k << 3) | which,
+                    cueEffectChoiceLabel(fx.kind, which));
+        cy += row;
+      }
+      const int wave = uiScaled(16);
+      for (int knob = -1; knob < kCueEffectParamSlots; ++knob) {
+        if (cy + row > card.y + card.h) break;
+        const char* label = knob < 0 ? "AMOUNT" : cueEffectParamLabelFor(fx, knob);
+        if (!label || !*label) continue;
+        CueEffect copy = fx;
+        const float v = knob < 0 ? fx.amount : cueEffectParam(copy, knob);
+        const ParamLfo& lfo = fx.lfo[knob < 0 ? 4 : cueEffectLfoIndex(knob)];
+        const int value = (k << 3) | (knob < 0 ? 7 : knob);
+        musicBar(SDL_Rect {card.x + uiScaled(2), cy, card.w - uiScaled(5) - wave, row - uiScaled(2)}, label, v,
+                 std::to_string(static_cast<int>(std::lround(v * 100.0f))), kMbPicKnob, value, "Press or drag: 0-100%");
+        musicButton(SDL_Rect {card.x + card.w - wave - uiScaled(2), cy, wave, row - uiScaled(2)}, "~", kMbPicWave, value,
+                    "Moves by itself, in time with the song", lfo.on);
+        cy += row;
+      }
+    }
+    if (n < deckboy::music::kMaxPictureFx) {
+      const SDL_Rect add {panel.x + pad + n * cardW, panel.y, cardW - uiScaled(4), row + uiScaled(4)};
+      musicButton(add, "+ EFFECT", kMbPicAdd, 0, "One of Deckboy's picture effects, on this channel's picture alone");
+      if (n == 0) {
+        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {add.x + add.w + uiScaled(8), add.y + uiScaled(2), panel.w - add.w - uiScaled(16), add.h},
+                     "nothing on this picture: it shows as it was filmed", paletteMix(pal.mid, pal.deep, 0.35));
+      }
+    }
+  }
+
+  // The chosen strip's sound effects and plugins, one card each.
+  void renderMusicSoundChain(const SDL_Rect& panel) {
+    using namespace deckboy::music;
+    const Strip& strip = *stripAt(musicSong(), musicStrip_);
+    const int line = textLineHeight(fontSmall_) + uiScaled(6);
+    const int pad = uiScaled(4);
+    const int y = panel.y;
     const int n = static_cast<int>(strip.fx.size());
     const int slots = std::max(5, std::min(kMaxStripFx, n + 1));
     const int cardW = (panel.w - pad * 2) / slots;
@@ -648,10 +842,156 @@
     return out;
   }
 
+  // MUSIC PIC <1-10> [ADD <effect> [amount%] | CLEAR | <n> OFF | <n> BYPASS ON|OFF |
+  //   <n> MOVE <m> | <n> CHOICE <A|B> <name or number> | <n> COLOUR <#rrggbb> |
+  //   <n> LFO <A-G> <on|off|shape|rate|depth|sync|beats> [value] | <n> <amount%> [a b c d e f]]
+  // One channel's picture effects, spelt as MUSIC FX spells its sound's.
+  std::string musicDescribePicture(int ch) {
+    const auto* stack = musicPictureStack(ch);
+    std::string out = "channel " + std::to_string(ch + 1) + " picture";
+    if (!stack || stack->empty()) return out + ": no effects";
+    const auto pc = [](float v) { return static_cast<int>(std::lround(v * 100.0f)); };
+    for (std::size_t i = 0; i < stack->size(); ++i) {
+      const auto& fx = (*stack)[i];
+      char b[200];
+      std::snprintf(b, sizeof(b), "; %zu:%s amount=%d%% a=%d b=%d c=%d d=%d e=%d f=%d%s", i + 1, deckboy::effects::cueEffectToken(fx.kind),
+                    pc(fx.amount), pc(fx.paramA), pc(fx.paramB), pc(fx.paramC), pc(fx.paramD), pc(fx.paramE), pc(fx.paramF),
+                    fx.bypassed ? " BYPASSED" : "");
+      out += b;
+      std::string moving;
+      for (int k = 0; k < 7; ++k) {
+        if (fx.lfo[k].on) moving += static_cast<char>('A' + k);
+      }
+      if (!moving.empty()) out += " lfo=" + moving;
+    }
+    return out;
+  }
+  void musicPictureCommand(const std::vector<std::string>& parts) {
+    using namespace deckboy::effects;
+    const auto word = [&](std::size_t i) { return i < parts.size() ? toUpper(parts[i]) : std::string(); };
+    const auto number = [&](std::size_t i, double& out) {
+      if (i >= parts.size()) return false;
+      char* end = nullptr;
+      out = std::strtod(parts[i].c_str(), &end);
+      return end != parts[i].c_str() && (!*end || std::string(end) == "%") && std::isfinite(out);
+    };
+    const int ch = std::atoi(word(2).c_str()) - 1;
+    const auto* stack = musicPictureStack(ch);
+    if (!stack) {
+      failRemoteCommand("MUSIC PIC: a channel, 1-" + std::to_string(musicSong().channelCount()));
+      return;
+    }
+    const std::string verb = word(3);
+    double v = 0;
+    if (verb.empty()) {
+      remoteCommandDetail_ = musicDescribePicture(ch);
+      return;
+    }
+    if (verb == "CLEAR") {
+      musicEditPicture(ch, [](auto& t) { t.clear(); });
+      remoteCommandDetail_ = musicDescribePicture(ch);
+      return;
+    }
+    if (verb == "ADD") {
+      const auto kind = cueEffectFromToken(toLower(parts.size() > 4 ? parts[4] : std::string()));
+      if (!musicPictureTakes(kind)) {
+        failRemoteCommand(kind == CueEffectKind::None ? "MUSIC PIC ADD: unknown effect \"" + (parts.size() > 4 ? parts[4] : std::string()) + "\""
+                                                      : std::string("MUSIC PIC ADD: ") + cueEffectToken(kind) + " works on a whole cue only");
+        return;
+      }
+      const int at = musicAddPicture(ch, kind);
+      if (at < 0) {
+        failRemoteCommand("MUSIC PIC ADD: chain full (6)");
+        return;
+      }
+      if (number(5, v)) {
+        musicEditPicture(ch, [&](auto& t) { t[static_cast<std::size_t>(at)].amount = static_cast<float>(std::clamp(v / 100.0, 0.0, 1.0)); }, false);
+      }
+      remoteCommandDetail_ = musicDescribePicture(ch);
+      return;
+    }
+    double which = 0;
+    if (!number(3, which) || which < 1 || which > static_cast<double>(stack->size()) || parts.size() < 5) {
+      failRemoteCommand("MUSIC PIC <channel> ADD <effect> | CLEAR | <n> OFF|BYPASS|MOVE|CHOICE|COLOUR|LFO or <n> <amount> [a b c d e f]");
+      return;
+    }
+    const std::size_t at = static_cast<std::size_t>(which) - 1;
+    const CueEffectKind kind = (*stack)[at].kind;
+    const std::string act = word(4);
+    if (act == "OFF") {
+      musicEditPicture(ch, [&](auto& t) { t.erase(t.begin() + static_cast<std::ptrdiff_t>(at)); });
+    } else if (act == "BYPASS") {
+      const bool on = word(5) == "ON" || (word(5).empty() && !(*stack)[at].bypassed);
+      musicEditPicture(ch, [&](auto& t) { t[at].bypassed = on; });
+    } else if (act == "MOVE") {
+      if (!number(5, v) || v < 1 || v > static_cast<double>(stack->size())) {
+        failRemoteCommand("MUSIC PIC MOVE: to a place in the chain");
+        return;
+      }
+      musicEditPicture(ch, [&](auto& t) {
+        const auto fx = t[at];
+        t.erase(t.begin() + static_cast<std::ptrdiff_t>(at));
+        t.insert(t.begin() + static_cast<std::ptrdiff_t>(v) - 1, fx);
+      });
+    } else if (act == "CHOICE") {
+      const int w = word(5) == "A" ? 0 : word(5) == "B" ? 1 : -1;
+      const auto options = w < 0 ? std::vector<const char*> {} : cueEffectChoiceOptions(kind, w);
+      const std::string want = parts.size() > 6 ? toLower(joinParts(parts, 6)) : std::string();
+      int pick = -1;
+      std::string known;
+      for (std::size_t k = 0; k < options.size(); ++k) {
+        known += (known.empty() ? "" : ", ") + std::string(options[k]);
+        if (toLower(options[k]) == want || std::to_string(k) == want) pick = static_cast<int>(k);
+      }
+      if (pick < 0) {
+        failRemoteCommand(options.empty() ? std::string("MUSIC PIC CHOICE: ") + cueEffectToken(kind) + " has no such choice" : "MUSIC PIC CHOICE: one of " + known);
+        return;
+      }
+      musicEditPicture(ch, [&](auto& t) { (w == 0 ? t[at].choiceA : t[at].choiceB) = pick; });
+      remoteCommandDetail_ = options[static_cast<std::size_t>(pick)];
+      return;
+    } else if (act == "COLOUR") {
+      const auto rgb = parts.size() > 5 ? tryParseColor(parts[5]) : std::nullopt;
+      if (!rgb || cueEffectColourSlot(kind) < 0) {
+        failRemoteCommand(rgb ? std::string("MUSIC PIC COLOUR: ") + cueEffectToken(kind) + " has no colour of its own" : std::string("MUSIC PIC COLOUR: expected #rrggbb"));
+        return;
+      }
+      musicEditPicture(ch, [&](auto& t) {
+        t[at].colour = (static_cast<std::uint32_t>(rgb->r) << 16) | (static_cast<std::uint32_t>(rgb->g) << 8) | rgb->b;
+      });
+    } else if (act == "LFO") {
+      // The letters are FX LFO's: A-D, E the amount, F and G the fifth and sixth.
+      const std::string slot = word(5);
+      if (slot.size() != 1 || slot[0] < 'A' || slot[0] > 'G') {
+        failRemoteCommand("MUSIC PIC LFO: slot must be A-D, E for the amount, or F/G for the fifth and sixth sliders");
+        return;
+      }
+      ParamLfo lfo = (*stack)[at].lfo[slot[0] - 'A'];
+      if (!setLfoFromRemote(lfo, parts, 6, "MUSIC PIC LFO")) return;
+      musicEditPicture(ch, [&](auto& t) { t[at].lfo[slot[0] - 'A'] = lfo; });
+    } else {
+      double values[7] {};
+      int given = 0;
+      while (given < 7 && number(static_cast<std::size_t>(4 + given), values[given])) ++given;
+      if (given == 0) {
+        failRemoteCommand("MUSIC PIC <channel> <n>: OFF, BYPASS, MOVE, CHOICE, COLOUR, LFO or <amount> [a b c d e f]");
+        return;
+      }
+      musicEditPicture(ch, [&](auto& t) {
+        for (int i = 0; i < given; ++i) {
+          const float x = static_cast<float>(std::clamp(values[i] / 100.0, 0.0, 1.0));
+          if (i == 0) t[at].amount = x;
+          else cueEffectParam(t[at], i - 1) = x;
+        }
+      });
+    }
+    remoteCommandDetail_ = musicDescribePicture(ch);
+  }
+
   // True when `sub` was one of the mix's words, whether or not it worked.
   bool handleMusicMixCommand(const std::string& sub, const std::vector<std::string>& parts) {
     using namespace deckboy::music;
-    if (sub != "FX" && sub != "GAIN" && sub != "SEND" && sub != "SENDS" && sub != "VIEW" && sub != "PAN") return false;
+    if (sub != "FX" && sub != "GAIN" && sub != "SEND" && sub != "SENDS" && sub != "VIEW" && sub != "PAN" && sub != "PIC") return false;
     const auto word = [&](std::size_t i) { return i < parts.size() ? deckboy::music::detail::upper(parts[i]) : std::string(); };
     const auto rest = [&](std::size_t from, std::size_t to) {
       std::string t;
@@ -673,6 +1013,10 @@
       }
       musicView_ = v == "MIX" ? MusicView::Mix : v == "FX" ? MusicView::Fx : MusicView::Pattern;
       remoteCommandDetail_ = "view " + deckboy::music::detail::lower(v);
+      return true;
+    }
+    if (sub == "PIC") {
+      musicPictureCommand(parts);
       return true;
     }
     if (sub == "PAN") {

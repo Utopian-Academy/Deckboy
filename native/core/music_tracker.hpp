@@ -29,6 +29,7 @@
 #pragma once
 
 #include "core/audio_effects.hpp"
+#include "core/cue_effects_text.hpp"
 
 #include <algorithm>
 #include <array>
@@ -65,6 +66,7 @@ constexpr int kMaxTag = 24;
 constexpr std::size_t kMaxSource = 500;
 constexpr int kMaxSends = 4;
 constexpr int kMaxStripFx = 8;          // a chain is as long as a cue's
+constexpr int kMaxPictureFx = 6;    // picture effects on one channel
 constexpr double kStripOffDb = -60.0;   // a fader at the bottom is off
 constexpr double kStripTopDb = 12.0;
 
@@ -170,6 +172,9 @@ struct Channel {
   std::string name;
   int pan = 0x80;   // 00 left, 80 centre, FF right
   Strip strip;
+  // THE CHANNEL'S PICTURE goes through these before it is put in its tile:
+  // the cue's own picture effects (core/cue_effects.hpp), in order.
+  std::vector<effects::CueEffect> picture;
   bool operator==(const Channel&) const = default;
 };
 
@@ -247,6 +252,10 @@ struct Song {
   bool mixed() const {
     if (!sends.empty() || !master.plain()) return true;
     return std::any_of(channels.begin(), channels.end(), [](const Channel& c) { return !c.strip.plain(); });
+  }
+  // Has any channel picture effects?
+  bool pictured() const {
+    return std::any_of(channels.begin(), channels.end(), [](const Channel& c) { return !c.picture.empty(); });
   }
   bool empty() const {
     if (!instruments.empty()) return false;
@@ -966,13 +975,17 @@ inline std::string formatStrip(const Strip& s) {
 }
 
 inline std::string formatMix(const Song& S) {
-  if (!S.mixed()) return {};
+  if (!S.mixed() && !S.pictured()) return {};
   std::string o = "\n=== MIX ===\n";
   for (std::size_t k = 0; k < S.channels.size(); ++k) {
-    if (S.channels[k].strip.plain()) continue;
+    if (S.channels[k].strip.plain() && S.channels[k].picture.empty()) continue;
     o += "CH ";
     o += std::to_string(k + 1);
     o += formatStrip(S.channels[k].strip);
+    if (!S.channels[k].picture.empty()) {
+      o += ";pic=";
+      o += detail::esc(effects::serializeCueEffects(S.channels[k].picture));
+    }
     o += '\n';
   }
   for (std::size_t k = 0; k < S.sends.size(); ++k) {
@@ -1092,7 +1105,7 @@ inline void parsePatternLines(const std::vector<std::string>& rowsTxt, std::size
 }  // namespace detail
 
 // One line of the MIX section, into the song as read so far. False with why.
-inline bool parseMixLine(const std::string& L, std::map<int, Strip>& channels, std::map<int, SendTrack>& sends,
+inline bool parseMixLine(const std::string& L, std::map<int, Channel>& channels, std::map<int, SendTrack>& sends,
                          Strip& master, bool& masterSeen, std::string& why) {
   using namespace detail;
   std::vector<std::string> parts;
@@ -1104,6 +1117,7 @@ inline bool parseMixLine(const std::string& L, std::map<int, Strip>& channels, s
   const std::string who = parts.empty() ? std::string() : upper(parts[0]);
   SendTrack read;
   Strip& s = read.strip;
+  std::vector<effects::CueEffect> picture;
   for (std::size_t i = 1; i < parts.size(); ++i) {
     const std::size_t q = parts[i].find('=');
     const std::string key = q == std::string::npos ? "" : trim(parts[i].substr(0, q));
@@ -1123,10 +1137,16 @@ inline bool parseMixLine(const std::string& L, std::map<int, Strip>& channels, s
       s.sends[static_cast<std::size_t>(key[1] - '1')] = static_cast<int>(std::strtol(val.c_str(), nullptr, 16));
     } else if (key == "fx") {
       s.fx = audiofx::parseAudioEffects(unesc(val));
+    } else if (key == "pic" && who.rfind("CH ", 0) == 0) {
+      picture = effects::parseCueEffects(unesc(val));
+      if (picture.size() > static_cast<std::size_t>(kMaxPictureFx)) {
+        why = "at most " + std::to_string(kMaxPictureFx) + " picture effects on a channel";
+        return false;
+      }
     } else if (key == "name") {
       read.name = unesc(val);
     } else if (!parts[i].empty()) {
-      why = "'" + parts[i] + "' is invalid (fields: gain, s1-s4, fx, and name for a send)";
+      why = "'" + parts[i] + "' is invalid (fields: gain, s1-s4, fx, pic for a channel, and name for a send)";
       return false;
     }
   }
@@ -1155,7 +1175,10 @@ inline bool parseMixLine(const std::string& L, std::map<int, Strip>& channels, s
     return false;
   }
   if (send) sends[n] = read;
-  else channels[n] = s;
+  else {
+    channels[n].strip = s;
+    channels[n].picture = std::move(picture);
+  }
   return true;
 }
 
@@ -1182,7 +1205,7 @@ inline ParseResult parseSong(const std::string& text, const std::string& file = 
   std::vector<std::pair<Instrument, bool>> insts;
   std::map<int, std::pair<std::vector<std::string>, std::size_t>> patternText;
   enum class Sec { None, Channels, Instrument, Pattern, Mix, Skip } sec = Sec::None;
-  std::map<int, Strip> mixChannels;
+  std::map<int, Channel> mixChannels;
   std::map<int, SendTrack> mixSends;
   Strip mixMaster;
   bool masterSeen = false;
@@ -1344,8 +1367,11 @@ inline ParseResult parseSong(const std::string& text, const std::string& file = 
   for (const auto& [n, c] : channels) {
     if (n >= 1 && n <= nCh) S.channels[static_cast<std::size_t>(n - 1)] = c;
   }
-  for (const auto& [n, strip] : mixChannels) {
-    if (n <= S.channelCount()) S.channels[static_cast<std::size_t>(n - 1)].strip = strip;
+  for (const auto& [n, mix] : mixChannels) {
+    if (n <= S.channelCount()) {
+      S.channels[static_cast<std::size_t>(n - 1)].strip = mix.strip;
+      S.channels[static_cast<std::size_t>(n - 1)].picture = mix.picture;
+    }
     else err(file, mixLine, "mix: there is no channel " + std::to_string(n));
   }
   for (const auto& [n, send] : mixSends) {

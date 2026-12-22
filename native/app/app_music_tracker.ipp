@@ -47,6 +47,7 @@
   SDL_Texture* musicPreviewTex_ = nullptr;
   int musicPreviewTexW_ = 0, musicPreviewTexH_ = 0;
   std::vector<std::uint8_t> musicPreviewPixels_;
+  deckboy::music::PictureMemory musicPreviewMemory_;   // what this little picture's effects remember
   int musicPattern_ = 0;    // the pattern being edited
   int musicRow_ = 0;
   int musicCh_ = 0;
@@ -79,6 +80,7 @@
     // the mix panel (app_music_mixer.ipp)
     kMbMixOpen, kMbMixStrip, kMbMixAddSend, kMbMixDelSend, kMbMixSendName, kMbMixAdd, kMbMixPlugin, kMbMixOn,
     kMbMixDel, kMbMixLeft, kMbMixRight, kMbMixGain, kMbMixSend, kMbMixKnob, kMbMixView, kMbMixFader, kMbMixPan, kMbMixFeed,
+    kMbPicShow, kMbPicAdd, kMbPicOn, kMbPicDel, kMbPicLeft, kMbPicRight, kMbPicKnob, kMbPicChoice, kMbPicWave,
   };
   enum MusicField : int {
     kMfName = 0, kMfFile, kMfTune, kMfVol, kMfRev, kMfStart, kMfEnd, kMfHit, kMfLoop, kMfLoopStart, kMfLoopEnd,
@@ -1812,6 +1814,7 @@
         std::lock_guard<std::mutex> lock(live.mutex());
         ComposeOptions opt;
         opt.accent = (static_cast<std::uint32_t>(pal.mid.r) << 16) | (static_cast<std::uint32_t>(pal.mid.g) << 8) | pal.mid.b;
+        opt.memory = &musicPreviewMemory_;
         live.engine().compose(heardT, musicPreviewPixels_.data(), pw, ph, pw * 4, opt);
         tiles = live.engine().tiles(heardT, pw, ph);
         for (auto& t : tiles) {
@@ -1944,6 +1947,9 @@
         std::vector<float> sink(1600 * 2);
         std::vector<std::uint8_t> frame(static_cast<std::size_t>(w) * static_cast<std::size_t>(h) * 4u);
         const int frames = static_cast<int>(seconds * 30.0);
+        deckboy::music::PictureMemory memory;
+        deckboy::music::ComposeOptions picture;
+        picture.memory = &memory;
         for (int f = 0; f < frames && ok; ++f) {
           e.render(sink.data(), 1600);   // one frame's sound: 48000 / 30
           const double t = f / 30.0;
@@ -1951,7 +1957,7 @@
           for (std::size_t i = 3; i < frame.size(); i += 4) frame[i] = 255;
           int x = 0, y = 0, fw = w, fh = h;
           if (shape == 0) deckboy::music::fitNineSixteen(w, h, x, y, fw, fh);
-          e.compose(t, frame.data() + (static_cast<std::size_t>(y) * static_cast<std::size_t>(w) + static_cast<std::size_t>(x)) * 4u, fw, fh, w * 4);
+          e.compose(t, frame.data() + (static_cast<std::size_t>(y) * static_cast<std::size_t>(w) + static_cast<std::size_t>(x)) * 4u, fw, fh, w * 4, picture);
           ok = writeAllToFd(ff.writeFd, frame.data(), frame.size());
           if (!ok) error = "ffmpeg stopped taking frames";
         }

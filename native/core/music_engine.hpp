@@ -35,6 +35,7 @@
 #include <cstring>
 #include <deque>
 #include <limits>
+#include <map>
 #include <memory>
 #include <vector>
 
@@ -107,13 +108,36 @@ struct TileDraw {
   std::uint32_t accent = 0;                    // the hit flash's border
   double borderAlpha = 0.0;
   int borderW = 0;
+  // THE CHANNEL'S PICTURE EFFECTS, their oscillators already read for this
+  // moment. The tile as far as `invert` goes through them; a muted channel's
+  // dimming and the hit flash's border are drawn over what comes out.
+  std::shared_ptr<const std::vector<effects::CueEffect>> effects;
+  int channel = 0;
+  std::vector<float> trace;                    // its sound just now, for an effect that draws with it
 };
 
 struct DrawList {
   int w = 0, h = 0;
+  double seconds = 0.0;                        // the moment, on the song's clock
+  double pixelScale = 1.0;                     // this frame's pixels per pixel of a 1080 x 1920 one
   std::vector<TileDraw> tiles;
 };
-inline void rasterDrawList(const DrawList& L, std::uint8_t* rgba, int stride);
+
+// WHAT A CHANNEL'S EFFECTS REMEMBER from one picture to the next (feedback, a
+// slow phosphor), for ONE viewer: the desk's little picture, an output, a
+// render. Two viewers sharing one would each step it, and both run fast.
+struct PictureMemory {
+  struct Channel {
+    int w = 0, h = 0;
+    std::vector<effects::CueEffectKind> kinds;
+    std::vector<std::vector<std::uint8_t>> state;
+    std::uint64_t frame = 0;
+    bool any = false;
+    std::vector<std::uint8_t> pixels;          // the tile being worked on, kept to save making it again
+  };
+  std::map<int, Channel> channels;
+};
+inline void rasterDrawList(const DrawList& L, std::uint8_t* rgba, int stride, PictureMemory* memory = nullptr);
 
 // FT2's sample editor Volume: a gain from a% at the start to b% at the end,
 // clipped at full scale after each step (so 200-200 distorts, as in FT2).
@@ -273,6 +297,7 @@ struct ComposeOptions {
   bool hitFlash = true;              // the tile's border flashes on every hit
   bool muteDark = true;              // a muted channel's tile is darkened
   std::uint32_t accent = 0xFFB000;   // the flash colour, 0xRRGGBB
+  PictureMemory* memory = nullptr;   // this viewer's, for the effects that remember
 };
 
 class Engine {
@@ -548,7 +573,7 @@ class Engine {
       }
     }
     if (!song_) return;
-    rasterDrawList(drawList(t, w, h, opt), rgba, stride);
+    rasterDrawList(drawList(t, w, h, opt), rgba, stride, opt.memory);
   }
 
   // The moment t as a list of things to draw (see TileDraw): what compose
@@ -559,6 +584,8 @@ class Engine {
     L.h = h;
     if (!song_ || w <= 0 || h <= 0) return L;
     const double scale = std::min(w, h) / 540.0;
+    L.seconds = t;
+    L.pixelScale = std::min(w, h) / 1080.0;
     for (const Tile& T : tiles(t, w, h)) L.tiles.push_back(describeTile(T, t, w, h, scale, opt));
     return L;
   }
@@ -1203,6 +1230,35 @@ class Engine {
     }
   }
 
+  // The channel's picture effects as they stand at time t. An oscillator runs
+  // on the song's own seconds and beats, so a render moves as the desk did.
+  void describeEffects(int ch, double t, const Voice* v, TileDraw& D) const {
+    if (!song_ || ch >= song_->channelCount()) return;
+    const auto& stack = song_->channels[static_cast<std::size_t>(ch)].picture;
+    if (stack.empty() || !effects::cueEffectStackActive(stack)) return;
+    const bool draws = effects::cueEffectStackDrawsWithAudio(stack);
+    double level = 0.0;
+    if (v && v->sound && !v->sound->pcm.empty() && (draws || effects::cueEffectStackHasLfo(stack))) {
+      const Sound& S = *v->sound;
+      const double gain = v->gainAt(t) * v->I.vol / 64.0;
+      const long at = static_cast<long>(v->posAt(t) * S.rate);
+      const long from = at - 2048;
+      if (draws) D.trace.assign(2048, 0.0f);
+      double sum = 0.0;
+      for (long k = 0; k < 2048; ++k) {
+        const long i = from + k;
+        if (i < 0 || static_cast<std::size_t>(i) >= S.frames()) continue;
+        const double m = 0.5 * gain * (S.pcm[static_cast<std::size_t>(i) * 2] + S.pcm[static_cast<std::size_t>(i) * 2 + 1]);
+        sum += m * m;
+        if (draws) D.trace[static_cast<std::size_t>(k)] = static_cast<float>(m);
+      }
+      level = std::clamp(std::sqrt(sum / 2048.0) * 3.0, 0.0, 1.0);
+    }
+    auto now = std::make_shared<std::vector<effects::CueEffect>>();
+    if (!effects::modulateCueEffectStack(stack, t, t * song_->bpm / 60.0, *now, level)) *now = stack;
+    D.effects = std::move(now);
+  }
+
   // ONE TILE, described: what drawTile used to draw straight into the frame.
   // The CPU and the card each draw this (rasterTile / gpu_effects.cpp).
   TileDraw describeTile(const Tile& T, double t, int w, int h, double scale, const ComposeOptions& opt) const {
@@ -1275,6 +1331,8 @@ class Engine {
       }
     }
     D.invert = inv > 0.01 ? std::clamp(inv, 0.0, 1.0) : 0.0;
+    D.channel = ch;
+    describeEffects(ch, t, v, D);
     if (opt.muteDark && muted(ch)) D.dark = 0.75;
     if (opt.hitFlash) {
       double lastHit = -kNever;
@@ -1293,7 +1351,73 @@ class Engine {
 // A DRAW LIST ON THE CPU, into an RGBA frame already cleared to black. The
 // card draws the same list (gpu_effects.cpp, drawTrackerOnCard); keep the two
 // in step.
-inline void rasterDrawList(const DrawList& L, std::uint8_t* rgba, int stride) {
+// ONE TILE ON ITS OWN, as far as its effects see it: RGBA, opaque, the size
+// it is on the frame. The CPU and the card both start from this.
+inline void rasterTileAlone(const DrawList& L, const TileDraw& D, std::vector<std::uint8_t>& out) {
+  const int w = D.x1 - D.x0, h = D.y1 - D.y0;
+  DrawList one;
+  one.w = w;
+  one.h = h;
+  one.tiles.push_back(D);
+  TileDraw& t = one.tiles.front();
+  t.x0 = t.y0 = 0;
+  t.x1 = w;
+  t.y1 = h;
+  t.dx -= D.x0;
+  t.dy -= D.y0;
+  for (std::size_t i = 0; i + 2 < t.bars.size(); i += 3) {
+    t.bars[i] -= D.x0;
+    t.bars[i + 1] -= D.y0;
+    t.bars[i + 2] -= D.y0;
+  }
+  t.effects.reset();
+  t.dark = 0.0;
+  t.borderW = 0;
+  out.assign(static_cast<std::size_t>(w) * static_cast<std::size_t>(h) * 4u, 255);
+  rasterDrawList(one, out.data(), w * 4, nullptr);
+  (void) L;
+}
+
+// What the effects are told about that tile. They step thirty times a second
+// of the song whatever the desk or the output draws at, so a feedback trail is
+// as long on a 120 Hz screen as it is in the rendered file.
+inline effects::CueEffectContext tileEffectContext(const DrawList& L, const TileDraw& D) {
+  effects::CueEffectContext ctx;
+  ctx.width = D.x1 - D.x0;
+  ctx.height = D.y1 - D.y0;
+  ctx.frameIndex = static_cast<std::uint64_t>(std::max(0.0, std::floor(L.seconds * 30.0 + 1e-6)));
+  ctx.seconds = std::max(0.0, L.seconds);
+  ctx.pixelScale = L.pixelScale;
+  ctx.audioSamples = D.trace.empty() ? nullptr : D.trace.data();
+  ctx.audioSampleCount = D.trace.size();
+  return ctx;
+}
+
+// The tile through its effects on the processor, remembering for this viewer.
+inline const std::vector<std::uint8_t>& runTileEffects(const DrawList& L, const TileDraw& D, PictureMemory& memory) {
+  PictureMemory::Channel& m = memory.channels[D.channel];
+  effects::CueEffectContext ctx = tileEffectContext(L, D);
+  bool same = m.any && m.w == ctx.width && m.h == ctx.height && m.kinds.size() == D.effects->size() &&
+              ctx.frameIndex >= m.frame && ctx.frameIndex <= m.frame + 60;
+  for (std::size_t i = 0; same && i < m.kinds.size(); ++i) same = m.kinds[i] == (*D.effects)[i].kind;
+  if (!same) {
+    m.w = ctx.width;
+    m.h = ctx.height;
+    m.kinds.clear();
+    for (const auto& fx : *D.effects) m.kinds.push_back(fx.kind);
+    m.state.assign(D.effects->size(), {});
+    m.any = false;
+  }
+  ctx.effectState = &m.state;
+  ctx.stateHold = m.any && ctx.frameIndex == m.frame;
+  m.frame = ctx.frameIndex;
+  m.any = true;
+  rasterTileAlone(L, D, m.pixels);
+  effects::applyCueEffectStack(m.pixels, *D.effects, ctx);
+  return m.pixels;
+}
+
+inline void rasterDrawList(const DrawList& L, std::uint8_t* rgba, int stride, PictureMemory* memory) {
   const int w = L.w, h = L.h;
   const auto fill = [&](int x0, int y0, int x1, int y1, std::uint32_t rgb, double alpha) {
     x0 = std::max(0, x0);
@@ -1316,21 +1440,37 @@ inline void rasterDrawList(const DrawList& L, std::uint8_t* rgba, int stride) {
     if (cx1 <= cx0 || cy1 <= cy0) continue;
     // the tile cleared first: a grown tile covers what is under it
     fill(cx0, cy0, cx1, cy1, 0x000000, 1.0);
-    if (D.picture && D.frame >= 0 && static_cast<std::size_t>(D.frame) < D.picture->frames.size()) {
+    if (D.effects) {
+      PictureMemory once;
+      const std::vector<std::uint8_t>& done = runTileEffects(L, D, memory ? *memory : once);
+      for (int y = cy0; y < cy1; ++y) {
+        const std::uint8_t* s = done.data() + static_cast<std::size_t>(y - cy0) * static_cast<std::size_t>(cx1 - cx0) * 4u;
+        std::uint8_t* d = rgba + static_cast<std::size_t>(y) * static_cast<std::size_t>(stride) + static_cast<std::size_t>(cx0) * 4;
+        for (int x = cx0; x < cx1; ++x, s += 4, d += 4) {
+          for (int c = 0; c < 3; ++c) d[c] = s[3] == 255 ? s[c] : static_cast<std::uint8_t>(s[c] * s[3] / 255);
+        }
+      }
+    } else if (D.picture && D.frame >= 0 && static_cast<std::size_t>(D.frame) < D.picture->frames.size()) {
       const Picture::Frame& fr = D.picture->frames[static_cast<std::size_t>(D.frame)];
       if (fr.w > 0 && fr.h > 0 && fr.rgba.size() >= static_cast<std::size_t>(fr.w) * fr.h * 4) {
         const int b256 = static_cast<int>(D.bright * 256.0);
         const double kx = D.sw / D.dw, ky = D.sh / D.dh;
+        // which column of the clip each column of the tile shows, worked out once
+        std::vector<std::size_t> columns(static_cast<std::size_t>(cx1 - cx0));
+        for (int x = cx0; x < cx1; ++x) {
+          columns[static_cast<std::size_t>(x - cx0)] =
+            static_cast<std::size_t>(std::clamp(static_cast<int>(D.sx + (x + 0.5 - D.dx) * kx), 0, fr.w - 1)) * 4u;
+        }
         for (int y = cy0; y < cy1; ++y) {
           const int syi = std::clamp(static_cast<int>(D.sy + (y + 0.5 - D.dy) * ky), 0, fr.h - 1);
           const std::uint8_t* srow = fr.rgba.data() + static_cast<std::size_t>(syi) * static_cast<std::size_t>(fr.w) * 4;
           std::uint8_t* d = rgba + static_cast<std::size_t>(y) * static_cast<std::size_t>(stride) + static_cast<std::size_t>(cx0) * 4;
-          for (int x = cx0; x < cx1; ++x, d += 4) {
-            const int sxi = std::clamp(static_cast<int>(D.sx + (x + 0.5 - D.dx) * kx), 0, fr.w - 1);
-            const std::uint8_t* sp = srow + static_cast<std::size_t>(sxi) * 4;
+          for (const std::size_t column : columns) {
+            const std::uint8_t* sp = srow + column;
             d[0] = static_cast<std::uint8_t>((sp[0] * b256) >> 8);
             d[1] = static_cast<std::uint8_t>((sp[1] * b256) >> 8);
             d[2] = static_cast<std::uint8_t>((sp[2] * b256) >> 8);
+            d += 4;
           }
         }
       }
@@ -1340,7 +1480,7 @@ inline void rasterDrawList(const DrawList& L, std::uint8_t* rgba, int stride) {
         fill(D.bars[i], D.bars[i + 1], D.bars[i] + D.barW, D.bars[i + 2], D.colour, D.barAlpha);
       }
     }
-    if (D.invert > 0.0) {
+    if (D.invert > 0.0 && !D.effects) {
       const int a = static_cast<int>(D.invert * 256.0);
       for (int y = cy0; y < cy1; ++y) {
         std::uint8_t* d = rgba + static_cast<std::size_t>(y) * static_cast<std::size_t>(stride) + static_cast<std::size_t>(cx0) * 4;
