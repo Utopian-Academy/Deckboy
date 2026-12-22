@@ -12105,6 +12105,38 @@
                                " hosting deck " + std::to_string(host + 1);
         return;
       }
+      // OUTPUT SCOPES [DESK|WAVEFORM|PARADE|VECTOR|DIAMOND|HISTOGRAM|FALSECOLOUR]
+      //   -> what the focused SCOPES output shows: the desk's panels, or one alone
+      if (sub == "SCOPES") {
+        if (project_.outputs.empty()) {
+          failRemoteCommand("OUTPUT SCOPES: no outputs");
+          return;
+        }
+        if (parts.size() < 3) {
+          remoteCommandDetail_ = std::string("output ") + std::to_string(project_.focusedOutputIndex + 1) + " scopes " +
+                                 scopesPanelLabel(outputScopesPanel(project_.focusedOutputIndex));
+          return;
+        }
+        std::string want = toUpper(joinParts(parts, 2));
+        want.erase(std::remove(want.begin(), want.end(), ' '), want.end());
+        int panel = -2;
+        for (int p = -1; p <= kScopeFalseColour; ++p) {
+          std::string name = scopesPanelLabel(p);
+          name.erase(std::remove(name.begin(), name.end(), ' '), name.end());
+          if (want == name) panel = p;
+        }
+        if (want == "FALSECOLOR") panel = kScopeFalseColour;
+        if (panel == -2) {
+          failRemoteCommand("OUTPUT SCOPES: DESK, WAVEFORM, PARADE, VECTOR, DIAMOND, HISTOGRAM or FALSECOLOUR");
+          return;
+        }
+        focusedOutputMutable().scopesPanel = panel;
+        refreshFalseColourWanted();
+        markProjectDirty();
+        remoteCommandDetail_ = std::string("output ") + std::to_string(project_.focusedOutputIndex + 1) + " scopes " +
+                               scopesPanelLabel(panel);
+        return;
+      }
       // OUTPUT AOI                      -> the focused output's area of interest
       // OUTPUT AOI <WxH>|FULL [<x> <y>]  -> set its size (centred where it is,
       //                                     or at x,y in raster pixels)

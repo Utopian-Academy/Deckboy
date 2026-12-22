@@ -1570,6 +1570,32 @@
              "a multiview window can show the scopes");
       app.handleRemoteCommand("MULTIVIEW WINDOW 1 NOSUCH");
       expect(!app.remoteCommandError_.empty(), "a multiview window refuses an unknown feed");
+      // EACH SCOPES SCREEN'S OWN PANEL (OutputTarget::scopesPanel).
+      app.project_.focusedOutputIndex = scopesOut;
+      expect(app.outputScopesPanel(scopesOut) == -1, "a new scopes screen shows the desk's panels");
+      app.handleRemoteCommand("OUTPUT SCOPES VECTOR");
+      expect(app.remoteCommandError_.empty() && app.project_.outputs[static_cast<std::size_t>(scopesOut)].scopesPanel == App::kScopeVector &&
+             app.outputScopesPanel(0) == -1, "OUTPUT SCOPES VECTOR sets the focused scopes screen alone");
+      app.project_.outputs[static_cast<std::size_t>(scopesOut)].enabled = true;
+      app.handleRemoteCommand("OUTPUT SCOPES false colour");
+      expect(app.outputScopesPanel(scopesOut) == App::kScopeFalseColour && app.scopesFalseColourWanted_.load(),
+             "a scopes screen on false colour has it made, though the desk shows something else");
+      app.handleRemoteCommand("OUTPUT SCOPES NOSUCH");
+      expect(!app.remoteCommandError_.empty() && app.outputScopesPanel(scopesOut) == App::kScopeFalseColour,
+             "OUTPUT SCOPES refuses an unknown panel and changes nothing");
+      {
+        const fs::path showPath = fs::temp_directory_path() / "deckboy-scopes-panel-check.deckboy";
+        expect(saveProject(showPath, app.project_), "save a show with a scopes screen on its own panel");
+        const Project back = loadProject(showPath);
+        expect(static_cast<int>(back.outputs.size()) > scopesOut &&
+               back.outputs[static_cast<std::size_t>(scopesOut)].scopesPanel == App::kScopeFalseColour &&
+               back.outputs[0].scopesPanel == -1, "a scopes screen's own panel comes back from the show file");
+        std::error_code rmEc;
+        fs::remove(showPath, rmEc);
+      }
+      app.handleRemoteCommand("OUTPUT SCOPES DESK");
+      expect(app.outputScopesPanel(scopesOut) == -1 && !app.scopesFalseColourWanted_.load(),
+             "OUTPUT SCOPES DESK puts it back, and false colour is no longer made");
     }
 
     {

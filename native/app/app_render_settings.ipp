@@ -3599,6 +3599,16 @@
         settingsBtns_.push_back({typeBtn, kSettingsActionOutputTypeCycle,
                                  "Programme picture, a presenter view for the "
                                  "operator, a prompter for the talent, the picture scopes, or a stream"});
+        // A SCOPES SCREEN'S OWN PANEL: the desk's panels, or one alone, so a
+        // second scopes screen can show the vectorscope while the first shows
+        // the waveform.
+        if (outputTypeLabel == "scopes") {
+          SDL_Rect panelBtn = settingsRowIn(dLayout.takeFixed(kRowH), "Scope panel");
+          drawUIDropdownValue(panelBtn, scopesPanelLabel(outputScopesPanel(project_.focusedOutputIndex)),
+                              "settings.output_scopes_panel");
+          settingsBtns_.push_back({panelBtn, kSettingsActionOutputScopesPanel,
+                                   "What this scopes screen shows: the same as the desk, or one panel alone"});
+        }
         // WHAT A STREAM CARRIES. A stream, a recording or the Web Monitor is a
         // destination; this is the picture it is given -- programme, the
         // multiview, a presenter view, any other output.
