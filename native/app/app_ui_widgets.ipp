@@ -108,6 +108,11 @@
 // ═══════════════════════════════════════════════════════════════════════════════
 
   void handleRightClick(int x, int y) {
+    // NEW's own menu: what a new show starts from (app_show_templates.ipp).
+    if (!dashboardOverlayOpen_ && pointInRect(x, y, fileNewBtnRect_)) {
+      openNewShowMenu(x, y);
+      return;
+    }
     // THE DASHBOARD IS MODAL, for the right button too. Without this a
     // right-click on a tile went through to whatever the dashboard covers.
     if (dashboardOverlayOpen_) {

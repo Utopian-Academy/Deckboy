@@ -2296,8 +2296,14 @@
     resetTransientPreviewState();
     holdDeskSettings();
     project_ = Project {};
-    const bool fromDefaults = haveShowDefaults();
-    if (fromDefaults) {
+    // A template (app_show_templates.ipp) keeps its cues; the defaults never had any.
+    const fs::path templateFile = newShowTemplate_.empty() ? fs::path() : showTemplateFile(newShowTemplate_);
+    std::error_code templateEc;
+    const bool fromTemplate = !templateFile.empty() && fs::is_regular_file(templateFile, templateEc);
+    const bool fromDefaults = !fromTemplate && haveShowDefaults();
+    if (fromTemplate) {
+      project_ = loadProject(templateFile);
+    } else if (fromDefaults) {
       project_ = loadProject(showDefaultsFile());
       // Saved without cues; cleared again in case the file was edited by hand.
       for (auto& deck : project_.decks) deck.cues.clear();
@@ -2337,7 +2343,8 @@
     applyProjectNetworkSettings();
     projectDirty_ = false;
     if (withToast) {
-      triggerToast(fromDefaults ? "new show, from my defaults" : "new show");
+      triggerToast(fromTemplate ? deckboy::core::i18n::format("new show, from the template {1}", {newShowTemplate_})
+                   : fromDefaults ? std::string("new show, from my defaults") : std::string("new show"));
     }
     return true;
   }

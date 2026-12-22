@@ -233,6 +233,24 @@ on does not pass on your setup. Over the network: `DEFAULTS [STATUS] | SAVE |
 FORGET` (`RESET` still works), and `NEWSHOW` does what NEW does, sent twice
 within 2.5 seconds when something is live or unsaved.
 
+### Templates for new shows
+
+My defaults are one starting point, with no cues. A **template** is a whole
+show kept by name, cues and all: the walk-in loop, the holding slide and the
+countdown already in their playlists, the outputs patched, DASH laid out.
+Right-click **NEW**: **NEW SHOW FROM** lists my defaults (or factory settings)
+and every template, and **save this show as a template...** asks for a name
+(the same name replaces it). Starting from a template asks twice when the
+show that is open is live or unsaved, as NEW does, and never changes the
+template; save the new show under its own name. **forget** a template on the
+same menu by choosing it twice within a few seconds.
+
+Templates are kept on this computer beside the defaults, never in a show file.
+A template's cues point at their media where it was when you saved it, so keep
+that media where it is, or BUNDLE the show first. Over the network:
+`TEMPLATE [LIST] | SAVE <name> | NEW <name> | FORGET <name>` (NEW sent twice
+when something is live or unsaved, FORGET always sent twice).
+
 ---
 
 ## 4. Interface Layout

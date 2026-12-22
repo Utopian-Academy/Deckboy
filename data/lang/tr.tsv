@@ -6491,3 +6491,17 @@ the tracker source fills its output's shape	tracker kaynağı çıkışının ş
 the tracker source is 9:16, as PoopTracker's video	tracker kaynağı PoopTracker videosu gibi 9:16
 there is no {1}xx effect here	burada {1}xx efekti yok
 the demo song is not in this download	demo şarkı bu indirmede yok
+NEW SHOW FROM	YENİ GÖSTERİNİN KAYNAĞI
+TEMPLATES	ŞABLONLAR
+Save as template	Şablon olarak kaydet
+Template name	Şablon adı
+could not remove the template	şablon kaldırılamadı
+could not save the template	şablon kaydedilemedi
+forget the template {1}? press again	{1} şablonu unutulsun mu? tekrar basın
+my defaults	varsayılanlarım
+new show, from the template {1}	yeni gösteri, {1} şablonundan
+no template called {1}	{1} adında şablon yok
+save this show as a template...	bu gösteriyi şablon olarak kaydet...
+saved as the template {1}	{1} şablonu olarak kaydedildi
+template {1} forgotten	{1} şablonu unutuldu
+forget {1}	{1} öğesini unut

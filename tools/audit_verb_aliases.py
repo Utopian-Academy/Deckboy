@@ -47,6 +47,7 @@ CONFIRMED = {
     # (DECKOPACITY/PLAYLISTOPACITY), a platform pair (SYPHONCUE/SPOUTCUE), or
     # the same idea in two vocabularies (AUDITION/PFL).
     ("MTCEXT", "TIMECODEEXT"),
+    ("TEMPLATE", "TEMPLATES"),   # 2026-12-22: TEMPLATES alone lists them, as TEMPLATE does
     ("LTCEXT", "TIMECODELTC"),
     ("DECKPREV", "DECKPREVIOUS"),
     ("DECKADD", "NEWDECK"),

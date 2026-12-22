@@ -3006,3 +3006,7 @@ haw	Tracker
 fr	INSTRUMENTS
 *	demos
 *	tracker-demo.poop
+*	TEMPLATE: LIST | SAVE <name> | NEW <name> | FORGET <name>
+*	TEMPLATE NEW: something is live or unsaved -- send it again within 2.5 s
+*	TEMPLATE SAVE: could not save
+*	TEMPLATE FORGET: send it again within 2.5 s to forget it

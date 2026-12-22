@@ -690,7 +690,7 @@
       fileSaveAsBtnRect_ = {ax, ty, saveAsW, kTBtnH}; ax += saveAsW + kTGrpGap;
       fileBundleBtnRect_ = {ax, ty, bundleW, kTBtnH}; ax += bundleW + kTGrpGap;
       drawTBtn(fileNewBtnRect_,  "NEW", false, false,
-               "Start an empty show (the open one is left on disk)");
+               "Start an empty show (the open one is left on disk). Right-click: start from a template, or save this show as one");
       drawTBtn(fileOpenBtnRect_, "OPEN", false, false,
                "Open a .deckboy show file");
       drawTBtn(fileSaveBtnRect_, "SAVE", false, false,

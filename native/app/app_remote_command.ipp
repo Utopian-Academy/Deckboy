@@ -11667,6 +11667,10 @@
       remoteCommandDetail_ = had ? "dismissed" : "nothing was up";
       return;
     }
+    if (command == "TEMPLATE" || command == "TEMPLATES") {   // show templates (app_show_templates.ipp)
+      handleTemplateCommand(parts);
+      return;
+    }
     if (command == "INFO") {   // the info panel over the monitor (app_info_panel.ipp)
       handleInfoCommand(parts);
       return;

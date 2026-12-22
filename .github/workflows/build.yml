@@ -484,6 +484,11 @@ jobs:
       - name: Slides and PDFs render at full size
         run: python3 tools/check_pdf_render.py --exe ./build/Deckboy
 
+      # Templates for new shows: saved with their cues, started from with
+      # NEW's guard, left as they were, forgotten only on a second send.
+      - name: Show templates
+        run: python3 tools/check_show_templates.py --exe ./build/Deckboy
+
       # The bidi algorithm against Unicode's own conformance files, for the
       # Unicode version its tables were generated from: about 860,000 cases,
       # every one of which must pass. Fetched rather than kept in the repo --

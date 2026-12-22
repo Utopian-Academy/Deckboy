@@ -6496,3 +6496,17 @@ the tracker source fills its output's shape	追蹤器來源填滿輸出的形狀
 the tracker source is 9:16, as PoopTracker's video	追蹤器來源為 9:16, 與 PoopTracker 的影片相同
 there is no {1}xx effect here	這裡沒有 {1}xx 效果
 the demo song is not in this download	此下載中不含示範歌曲
+NEW SHOW FROM	新增演出，來自
+TEMPLATES	範本
+Save as template	儲存為範本
+Template name	範本名稱
+could not remove the template	無法移除範本
+could not save the template	無法儲存範本
+forget the template {1}? press again	要忘記範本 {1} 嗎？請再按一次
+my defaults	我的預設值
+new show, from the template {1}	新增演出，使用範本 {1}
+no template called {1}	沒有名為 {1} 的範本
+save this show as a template...	將此演出儲存為範本...
+saved as the template {1}	已儲存為範本 {1}
+template {1} forgotten	已忘記範本 {1}
+forget {1}	忘記 {1}
