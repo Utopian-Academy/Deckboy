@@ -582,19 +582,16 @@ People whose reports made Deckboy better. Thank you.
 - Multichannel audio files, up to 24 channels each, every channel routable
 - Object audio: place a cue in your speaker layout and move it across the room
 
-**DJ and sampling:**
+**DJ:**
 
 - Drop audio files straight into decks and mix them like a DJ: the tempo
   (BPM) of each track found and matched, decks synced to each other and to
   the video, and panning, mixing and EQ on every deck
-- Slicing, chopping, looping and sampling
 
 **Show control:**
 
-- Cue carts, and templates for new shows
 - A routing map: tap a deck's "to Out 1" tag to see where every deck, layer
   and output goes
-- A lighting dashboard, beyond the fixture patch
 - Live scoreboard data as a source: the clock, scores and fouls read off a
   venue's scoreboard by [OSO (Open Scoreboard OCR)](https://github.com/openscoreboardocr/OSO-Open-Scoreboard-OCR)
   and its XML/JSON feed, driving text and lower thirds on the outputs
