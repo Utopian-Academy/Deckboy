@@ -1676,6 +1676,16 @@ void MediaEngine::update() {
             avLastStepMs_ = clockDriftFast_ * 1000.0;
             std::cerr << "av step " << avStepCount_ << ": picture " << std::lround(clockDriftFast_ * 1000.0)
                       << " ms off the sound (raw " << std::lround(drift * 1000.0) << "), realigned" << std::endl;
+          } else {
+            // A BREAK: past 150 ms the picture is re-anchored at once, with
+            // no quarter-second hold. It is a realignment too, and was not
+            // counted anywhere, so a desk frozen for longer than that (a busy
+            // runner stretches check_av_step's 70 ms freeze) read as one that
+            // never realigned, though lip sync came straight back.
+            ++avBreakCount_;
+            avLastBreakMs_ = drift * 1000.0;
+            std::cerr << "av break " << avBreakCount_ << ": picture " << std::lround(drift * 1000.0)
+                      << " ms off the sound, re-anchored" << std::endl;
           }
           clockDriftOverSign_ = 0;
           clockDriftOverSinceMs_ = 0;
