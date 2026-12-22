@@ -31,3 +31,6 @@ m25c m25.webm 108.870 0.350 -Tabla_drums_demo.webm
 m27a m27.webm 41.450 0.370 -Geert_Bevin_-_The_Oval_-_
 m27b m27.webm 107.440 1.425 -Geert_Bevin_-_The_Oval_-_
 m27c m27.webm 118.565 0.705 -Geert_Bevin_-_The_Oval_-_
+m30a c-arp.ogv 262.910 0.600 -Arp_for_solo_marimba
+m31a ia-leporelo.mp4 569.440 0.520 -LEPORELO_for_marimba crop=384:216:110:150
+m31b ia-leporelo.mp4 571.210 1.150 -LEPORELO_for_marimba crop=384:216:110:150 fadeout=0.10
