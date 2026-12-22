@@ -1101,6 +1101,27 @@
              !run("SUTEKH SET 11 glow") && !run("SUTEKH RESET nobody"), "SUTEKH SET refuses what it cannot do");
       expect(run("SUTEKH KNOBS 11") && app.remoteCommandDetail_.find("line count=70 (short set)") != std::string::npos,
              "SUTEKH KNOBS lists a machine's controls");
+      {
+        // The ~ on one machine's own control, by remote (SUTEKH LFO <machine> <control> ...).
+        const NumericParam bendOfScanimate = deckboy::params::sutekhKnobParam(2, deckboy::sutekh::knobField("bend"));
+        auto knobLfo = [&]() -> const deckboy::effects::ParamLfo* {
+          const auto& lfos = app.project_.decks[0].cues[0].paramLfo;
+          const auto it = lfos.find(static_cast<int>(bendOfScanimate));
+          return it == lfos.end() ? nullptr : &it->second;
+        };
+        expect(run("SUTEKH LFO Scanimate bend ON") && knobLfo() && knobLfo()->on &&
+               run("SUTEKH LFO 3 BEND RATE 0.5") && knobLfo() && std::fabs(knobLfo()->rateHz - 0.5f) < 1e-6f &&
+               run("SUTEKH LFO 1968 bend OFF") && knobLfo() && !knobLfo()->on,
+               "SUTEKH LFO <machine> <control> moves one machine's own control");
+        expect(run("SUTEKH LFO 11 line count ON") &&
+               app.project_.decks[0].cues[0].paramLfo.count(static_cast<int>(
+                 deckboy::params::sutekhKnobParam(10, deckboy::sutekh::knobField("line count")))) == 1 &&
+               run("SUTEKH LFO 11 line count OFF"),
+               "a control whose name has a space takes an LFO by remote");
+        expect(run("SUTEKH LFO SPEED ON") && run("SUTEKH LFO SPEED OFF"), "SUTEKH LFO <control> still moves the global ones");
+        expect(!run("SUTEKH LFO 30 bend ON") && !run("SUTEKH LFO 3 warp ON") && !run("SUTEKH LFO 3 bend"),
+               "SUTEKH LFO <machine> refuses what it cannot do");
+      }
       expect(run("SUTEKH RESET 14") && knob(13, "mirror left/right") == 0.5f && knob(10, "line count") > 0.69f,
              "RESET puts one machine back as built");
       {

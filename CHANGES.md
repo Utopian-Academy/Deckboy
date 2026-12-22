@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### The Sutekh Time Tunneller
+- New: **each machine's own controls move by remote.** `SUTEKH LFO <machine> <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]` sets the **~** on one machine's control, the way `SUTEKH SET` sets its value: for example `SUTEKH LFO Scanimate bend ON`, then `SUTEKH LFO Scanimate bend RATE 0.25`. The global controls keep `SUTEKH LFO <control>`.
+
 ### Tracker
 - New: **the tracker has a music mode.** SHOW | MUSIC beside the TILES and TRACKER tabs switches it. SHOW is the master tracker as before. MUSIC is a tracker in the style of PoopTracker and FastTracker 2, where each note plays a stretch of a video or a sound file: pitched by speed, with a hit point that lands on the beat, loops, an ADSR envelope, pan, reverb and the FT2 effects, plus three for the picture (punch, invert and grow). Songs and `.poop` files from PoopTracker open in it. See MANUAL §11a.
 - New: **a demo song**, *Steel Circuit*: **DEMO** in the music tracker (remote: `MUSIC DEMO`) opens it, ready to play and take apart.
