@@ -592,8 +592,8 @@ class Hud {
           const std::string label = r.kind == HudState::BrowseRow::Up ? ".. " + r.name
                                     : r.kind == HudState::BrowseRow::Folder ? r.name + "/" : r.name;
           const std::string shown = fit(label, kInner - 2 - 2);
-          const char* tone = r.selected ? kTitleInk : r.kind == HudState::BrowseRow::File ? ink::kMid : ink::kDim;
-          row(std::string(tone) + mark + " " + shown + ink::kReset, 2 + columns(shown));
+          const char* browseInk = r.selected ? kTitleInk : r.kind == HudState::BrowseRow::File ? ink::kMid : ink::kDim;
+          row(std::string(browseInk) + mark + " " + shown + ink::kReset, 2 + columns(shown));
         } else {
           row("", 0);
         }
