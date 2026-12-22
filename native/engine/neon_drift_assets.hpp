@@ -700,7 +700,7 @@ inline bool bakeModel(std::vector<float> tris, std::vector<float>& field, std::s
   auto tri = [&](std::size_t t, int c) { const float* f = &tris[t * 9 + static_cast<std::size_t>(c) * 3]; return V3{f[0], f[1], f[2]}; };
   // 1. Near each triangle, the exact distance and which triangle.
   std::vector<float> dist(total, 1e30f);
-  std::vector<std::int32_t> near(total, -1);
+  std::vector<std::int32_t> nearTri(total, -1);
   auto cellOf = [&](float v) { return std::clamp(static_cast<int>(std::floor((v + 1.0f) / cell)), 0, n - 1); };
   for (std::size_t t = 0; t < triCount; ++t) {
     const V3 a = tri(t, 0), b = tri(t, 1), c = tri(t, 2);
@@ -713,7 +713,7 @@ inline bool bakeModel(std::vector<float> tris, std::vector<float>& field, std::s
           const V3 p = centre(x, y, z);
           const float d = len(p - closestOnTriangle(p, a, b, c));
           const std::size_t i = (static_cast<std::size_t>(z) * n + y) * n + x;
-          if (d < dist[i]) { dist[i] = d; near[i] = static_cast<std::int32_t>(t); }
+          if (d < dist[i]) { dist[i] = d; nearTri[i] = static_cast<std::int32_t>(t); }
         }
   }
   // 2. Out from there: each cell tries its neighbours' nearest triangles,
@@ -734,11 +734,11 @@ inline bool bakeModel(std::vector<float> tris, std::vector<float>& field, std::s
               for (int dx = -1; dx <= 1; ++dx) {
                 const int xx = x + dx, yy = y + dy, zz = z + dz;
                 if (xx < 0 || yy < 0 || zz < 0 || xx >= n || yy >= n || zz >= n) continue;
-                const std::int32_t t = near[(static_cast<std::size_t>(zz) * n + yy) * n + xx];
-                if (t < 0 || t == near[i]) continue;
+                const std::int32_t t = nearTri[(static_cast<std::size_t>(zz) * n + yy) * n + xx];
+                if (t < 0 || t == nearTri[i]) continue;
                 const float d = len(p - closestOnTriangle(p, tri(static_cast<std::size_t>(t), 0), tri(static_cast<std::size_t>(t), 1),
                                                            tri(static_cast<std::size_t>(t), 2)));
-                if (d < dist[i] - 1e-7f) { dist[i] = d; near[i] = t; changed = true; }
+                if (d < dist[i] - 1e-7f) { dist[i] = d; nearTri[i] = t; changed = true; }
               }
         }
       }
