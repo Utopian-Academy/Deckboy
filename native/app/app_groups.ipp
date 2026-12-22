@@ -22,11 +22,10 @@
   bool cueSectionGroupOpen_ = true;
 
   // THE TIMELINE EDITOR (James 2026-11-29, "Bars + a number"): a bar per cue
-  // on a time ruler in the GROUP section. The bars drawn this frame (screen
-  // rects, by cue id), the bar picked (its "starts at" row edits it), and a
-  // drag in progress: grabbed at grabX on a cue starting at grabStart, at a
-  // scale frozen for the drag so the bars do not slide under the pointer.
-  std::vector<std::pair<SDL_Rect, std::string>> timelineBarRects_;
+  // on a time ruler in the GROUP section. The bar picked (its "starts at" row
+  // edits it), and a drag in progress: grabbed at grabX on a cue starting at
+  // grabStart, at a scale frozen for the drag so the bars do not slide under
+  // the pointer.
   std::string timelinePickedId_;
   bool timelineDragActive_ = false;
   std::string timelineDragId_;

@@ -131,25 +131,12 @@
   }
 
   bool saveComputerMidiMap() {
-    std::error_code ec;
-    const auto path = midiMapComputerPath();
-    fs::create_directories(path.parent_path(), ec);
-    const auto temp = path.string() + ".tmp";
-    {
-      std::ofstream out(temp, std::ios::binary | std::ios::trunc);
-      if (!out) return false;
-      out << "# Deckboy MIDI map for this computer. One row per line; see MIDIMAP.\n";
-      for (const auto& row : midiMapComputerRows_) out << deckboy::midimap::rowToLine(row) << '\n';
-      if (!out) return false;
-    }
-    fs::rename(temp, path, ec);
-    if (ec) {
-      fs::remove(path, ec);
-      ec.clear();
-      fs::rename(temp, path, ec);
-    }
+    std::string text = "# Deckboy MIDI map for this computer. One row per line; see MIDIMAP.\n";
+    for (const auto& row : midiMapComputerRows_) text += deckboy::midimap::rowToLine(row) + '\n';
+    // Replaced whole or not at all: the old map stays if the file is held.
+    const bool saved = deckboy::core::replaceFileAtomically(midiMapComputerPath(), text);
     ++midiMapComputerVersion_;
-    return !ec;
+    return saved;
   }
 
   std::vector<deckboy::midimap::Row> showMidiMapRows() const {

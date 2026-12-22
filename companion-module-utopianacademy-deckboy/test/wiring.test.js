@@ -618,6 +618,15 @@ test('a blank seek sends nothing; a signed one is relative', async () => {
 	assert.deepEqual(self.sent, ['SEEK +10'])
 })
 
+test('a relative seek is always signed, so the desk never reads it as a time', async () => {
+	const self = stubInstance()
+	const built = buildActions(self)
+	await built.seek.callback({ options: { deck: 0, mode: 'rel', seconds: '10' } })
+	await built.seek.callback({ options: { deck: 0, mode: 'rel', seconds: '-5' } })
+	await built.seek.callback({ options: { deck: 0, mode: 'abs', seconds: '30' } })
+	assert.deepEqual(self.sent, ['SEEK +10', 'SEEK -5', 'SEEKPOS 30'])
+})
+
 test('a blank cue number is never live or selected', () => {
 	const self = stubInstance()
 	const built = buildFeedbacks(self)
@@ -823,6 +832,6 @@ test('Sutekh and Swirl send nothing for a value Deckboy would refuse', async () 
 	await acts.swirl_set.callback({ options: { control: 'bands', value: '2.5' } })
 	await acts.swirl_set.callback({ options: { control: 'zoom', value: '5' } })
 	await acts.swirl_set.callback({ options: { control: 'pixels', value: '' } })
-	await acts.swirl_mode.callback({ options: { mode: '3' } })
+	await acts.swirl_mode.callback({ options: { mode: '4' } })
 	assert.deepEqual(inst.sent, [], 'a refused value is not sent')
 })

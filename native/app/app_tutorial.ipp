@@ -2473,7 +2473,6 @@
   } nook_;
   std::shared_ptr<NookTake> nookTake_;
   SDL_AudioStream* nookStream_ = nullptr;
-  std::string nookSaveName_;   // kept alive while the save dialog is up
   static constexpr int kNookClose = 1000, kNookBack = 1001, kNookPrev = 1002, kNookNext = 1003;
 
   void openNookCard() {

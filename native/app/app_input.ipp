@@ -1350,13 +1350,6 @@
     return page || arrow;
   }
 
-  // A clicker's BLANK button sends a plain B, which is BLACKOUT here (a
-  // toggle). It is let through from a full-screen output like the other two.
-  static bool clickerBlankKey(SDL_Keycode key, Uint16 mod) {
-    return key == SDLK_B &&
-           (mod & (SDL_KMOD_SHIFT | SDL_KMOD_CTRL | SDL_KMOD_ALT | SDL_KMOD_GUI)) == 0;
-  }
-
   // One clicker press: the next or previous cue with its transition, or the
   // master sequence's GO / BACK while the clicker drives the tracker.
   void clickerStep(bool forward) {
@@ -1373,6 +1366,7 @@
   // of it that is typing.
   bool trackerPatternHasKeys() const {
     return dashboardOverlayOpen_ && project_.dashboardMode == 1 && !project_.trackerClassicView &&
+           !project_.trackerMusicMode &&
            !inlineEditor_.open && !settingsOpen_ && !dropdown_.open && !codeEditor_.open &&
            !shortcutsOverlayOpen_;
   }
@@ -1532,7 +1526,9 @@
     // scrolls the steps; on the tiles there is nothing to scroll, and it must
     // not reach the playlist underneath either way.
     if (dashboardOverlayOpen_) {
-      if (project_.dashboardMode == 1 && !project_.trackerClassicView) {
+      if (project_.dashboardMode == 1 && project_.trackerMusicMode) {
+        musicWheel(wheelY);
+      } else if (project_.dashboardMode == 1 && !project_.trackerClassicView) {
         // The pattern scrolls under its centre bar: the wheel moves the cursor.
         trackerCursorRow_ = std::max(0, trackerCursorRow_ - wheelY);
       } else if (project_.dashboardMode == 1) {
@@ -1941,6 +1937,7 @@
   }
 
   void handleKeyUp(SDL_Keycode key) {
+    if (handleMusicKeyUp(key)) return;   // a tracker note let go
     handleSynthKey(key, /*keyRepeat=*/false, /*down=*/false);
   }
 
@@ -2054,6 +2051,11 @@
       return;
     }
 
+    // The tracker's music mode has the keyboard while it is open: note keys,
+    // hex digits, F1-F8 octaves (app_music_tracker.ipp).
+    if (musicTrackerHasKeys() && handleMusicTrackerKey(key, mod, keyRepeat)) {
+      return;
+    }
     if (trackerPatternHasKeys() && handleTrackerPatternKey(key, mod, keyRepeat)) {
       return;
     }

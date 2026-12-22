@@ -115,7 +115,12 @@ def run(exe, work, show):
         print("  moving")
         db.send("FILL SET #ff0000")
         reply = db.send("FILL LFO HUE ON")
-        db.send("FILL LFO HUE RATE 0.5")
+        # Not 0.5 Hz: each sample below takes about a second (snapshot plus
+        # pause), half of a 0.5 Hz period, so on a runner with that rhythm
+        # every sample landed on one of two opposite phases (CI run
+        # 50223279911: red and cyan only, two colours against a gate of
+        # three). 0.37 Hz shares no short rhythm with the sampling.
+        db.send("FILL LFO HUE RATE 0.37")
         db.send("FILL LFO HUE DEPTH 1")
         time.sleep(0.8)
         seen = set()

@@ -329,7 +329,11 @@ void registration() {
   config.hostAddress = "127.0.0.1";
   config.nodePort = ntohs(nodeEndpoint.sin_port);
   config.registryUrl = "http://127.0.0.1:" + std::to_string(ntohs(endpoint.sin_port));
-  expect(node.start(config), "node starts with manual loopback registry");
+  // On a failed start, say why: macOS CI (job 156031068736) failed here
+  // on two commits with nothing to go on.
+  const bool started = node.start(config);
+  if (!started) std::cout << "  node.start: " << node.lastError() << '\n';
+  expect(started, "node starts with manual loopback registry");
   expect(waitFor([&] { return node.registered(); }, 2000) && node.registryUrl() == config.registryUrl &&
          node.discoveredRegistry().empty(), "manual URL wins and registers without a discovery result");
   const int initialResources = resources.load();

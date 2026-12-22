@@ -47,6 +47,7 @@ void deckboy::engine::DrmPrimeImporterDeleter::operator()(DrmPrimeImporter* impo
 #include "core/media_probe.hpp"
 #include <SDL3_ttf/SDL_ttf.h>
 #include "core/code_source.hpp"
+#include "core/music_live.hpp"
 #include "core/critter_card.hpp"
 #include <ctime>
 #include "core/fs.hpp"
@@ -1511,12 +1512,29 @@ void MediaEngine::update() {
     // transport state — if the lamp is flashing on the output, it pops;
     // STOP-dark clears the frame and silences it.
     // Surf's song the same way: while its picture is up, MUSIC ON.
+    if (activeCue_->kind == CueKind::Pattern &&
+        stripPatternMotionSuffix(normalizePatternTypeId(activeCue_->path)) == "tracker") {
+      auto& live = deckboy::music::Live::get();
+      live.deckSeen().flags.store(
+          (displayFrame_.has_value() ? 1 : 0) | (audioStream_ != nullptr ? 2 : 0) | (activeCue_->audioEnabled ? 4 : 0),
+          std::memory_order_relaxed);
+      // NO SOUND ON THIS DECK (no device, or the cue's sound off): the song
+      // still plays, its picture on the deck's outputs, on the wall clock.
+      if (displayFrame_.has_value() && (audioStream_ == nullptr || !activeCue_->audioEnabled)) {
+        std::lock_guard<std::mutex> lock(live.mutex());
+        const std::uint64_t now = SDL_GetTicks();
+        if (!live.deckListening(now)) live.deckTook(now);
+        else live.deckStillListening(now);
+        live.advanceSilently(now, deckboy::music::Live::Sink::Deck);
+      }
+    }
     if (displayFrame_.has_value() && audioStream_ != nullptr &&
         activeCue_->kind == CueKind::Pattern && activeCue_->audioEnabled) {
       const std::string type = stripPatternMotionSuffix(normalizePatternTypeId(activeCue_->path));
       if (type == "pocket-test") queuePocketSyncAudio();
       else if (type == "av-sync") queueAvSyncAudio();
       else if (type == "surf" && activeCue_->surf.music) queueSurfMusic(*activeCue_);
+      else if (type == "tracker") queueTrackerMusic();
     }
     serviceLoopSeam();
     if (duration_ > 0.0 && state_ == TransportState::Playing) {
@@ -5090,7 +5108,7 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
   // (gpuSutekhReady): a plan the card cannot draw would show the small picture.
   const bool cardCanDraw = stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) != "sutekh" ||
                            deckboy::gpu::gpuSutekhReady();
-  if (sourcesOnGpu_ && !lookOnCpu && cardCanDraw && patternMadeOnGpu(cue.path) && fallbackW >= 2 && fallbackH >= 2) {
+  if (sourcesOnGpu_ && !lookOnCpu && cardCanDraw && cueMadeOnGpu(cue) && fallbackW >= 2 && fallbackH >= 2) {
     auto plan = std::make_shared<deckboy::gpu::SourcePlan>();
     if (planGpuSource(cue, animTime, fallbackW, fallbackH, *plan)) {
       const int sw = std::min(fallbackW, 640);
@@ -5432,10 +5450,6 @@ void MediaEngine::stopNdiCapture() {
   ndiCapturing_ = false;
 }
 
-std::string MediaEngine::ndiCaptureError() const {
-  return ndiInput_ ? ndiInput_->lastError() : std::string();
-}
-
 bool MediaEngine::startSpoutCapture(const Cue& cue) {
   stopSpoutCapture();
 #if defined(DECKBOY_HAS_SPOUT)
@@ -5509,18 +5523,6 @@ void MediaEngine::stopSpoutCapture() {
     spoutInput_.reset();
   }
   spoutCapturing_ = false;
-}
-
-std::string MediaEngine::spoutCaptureError() const {
-  return spoutInput_ ? spoutInput_->lastError() : std::string();
-}
-
-int MediaEngine::deckLinkSignalWidth() const {
-  return deckLinkInput_ ? deckLinkInput_->detectedWidth() : 0;
-}
-
-int MediaEngine::deckLinkSignalHeight() const {
-  return deckLinkInput_ ? deckLinkInput_->detectedHeight() : 0;
 }
 
 void MediaEngine::pushBrowserFrame(const uint8_t* rgba, int w, int h) {
@@ -8200,6 +8202,62 @@ void MediaEngine::queueSurfMusic(const Cue& cue) {
   }
 }
 
+// THE TRACKER'S SONG on this deck (core/music_live.hpp). Taking the source
+// starts the song from the top unless it already plays; this deck's sound is
+// then the song's clock, so the picture on the outputs follows this deck. The
+// deck's volume, master, the cue's gain and pan, and its fades apply, as for
+// Surf's song. Queued a little ahead, as the other generated sounds are.
+void MediaEngine::queueTrackerMusic() {
+  deckboy::music::Live::get().deckSeen().asks.fetch_add(1, std::memory_order_relaxed);
+  const int rate = audioRate_;
+  const int bytesPerFrame = std::max(1, audioStreamBytesPerFrame());
+  double queuedSeconds = static_cast<double>(std::max(0, queuedAudioBytes())) / (rate * static_cast<double>(bytesPerFrame));
+  // Unpaused and counted as listening on EVERY call, full queue or not: a
+  // generator is held, not Playing, so nothing else starts this deck's sound,
+  // and a deck that only said so when it pulled looked gone while its queue
+  // drained -- and the song it had started was stopped under it.
+  setOutputPaused(false);
+  auto& live = deckboy::music::Live::get();
+  std::lock_guard<std::mutex> lock(live.mutex());
+  const std::uint64_t now = SDL_GetTicks();
+  if (!live.deckListening(now)) live.deckTook(now);
+  else live.deckStillListening(now);
+  if (queuedSeconds > 0.12) return;
+  const double gain = static_cast<double>(volume_.load()) * static_cast<double>(masterGain_.load()) *
+                      audioCueGain_.load(std::memory_order_relaxed) * audioFadeGainAt(fadeRidePositionSeconds()) * 32767.0;
+  const double pan = static_cast<double>(audioCuePan_.load(std::memory_order_relaxed));
+  const double panL = pan > 0.0 ? 1.0 - pan : 1.0;
+  const double panR = pan < 0.0 ? 1.0 + pan : 1.0;
+  const int engineRate = live.engine().rate();
+  constexpr int kChunkFrames = 1024;
+  // At the engine's own rate, then to the deck's (a deck at 44.1 or 96 kHz).
+  const int pull = rate == engineRate ? kChunkFrames
+                                      : static_cast<int>(std::ceil(kChunkFrames * static_cast<double>(engineRate) / rate)) + 1;
+  std::vector<float> song(static_cast<std::size_t>(pull) * 2);
+  std::vector<std::int16_t> samples(static_cast<std::size_t>(kChunkFrames) * 2);
+  auto clip = [](double v) { return static_cast<std::int16_t>(std::clamp(static_cast<int>(std::lround(v)), -32768, 32767)); };
+  for (int chunk = 0; chunk < 12 && queuedSeconds <= 0.12; ++chunk) {
+    live.pullForDeck(song.data(), pull, queuedSeconds, now);
+    for (int i = 0; i < kChunkFrames; ++i) {
+      double l = 0, r = 0;
+      if (rate == engineRate) {
+        l = song[static_cast<std::size_t>(i) * 2];
+        r = song[static_cast<std::size_t>(i) * 2 + 1];
+      } else {
+        const double at = i * static_cast<double>(engineRate) / rate;
+        const int a = std::min(pull - 2, static_cast<int>(at));
+        const double f = at - a;
+        l = song[static_cast<std::size_t>(a) * 2] * (1 - f) + song[static_cast<std::size_t>(a + 1) * 2] * f;
+        r = song[static_cast<std::size_t>(a) * 2 + 1] * (1 - f) + song[static_cast<std::size_t>(a + 1) * 2 + 1] * f;
+      }
+      samples[static_cast<std::size_t>(i) * 2] = clip(l * gain * panL);
+      samples[static_cast<std::size_t>(i) * 2 + 1] = clip(r * gain * panR);
+    }
+    queueDelayedAudio(samples);
+    queuedSeconds += static_cast<double>(kChunkFrames) / rate;
+  }
+}
+
 // Thread-safe query of the current frame queue depth. Used by update() to
 // detect when the decoder is starved (queue empty + EOF = playback finished).
 size_t MediaEngine::queuedFrames() {
@@ -9290,10 +9348,6 @@ void MediaEngine::setOutputPaused(bool paused) {
   std::lock_guard<std::mutex> lock(audioStreamMutex_);
   outputPaused_ = paused;
   if (externalSink_.pause) externalSink_.pause(paused);
-}
-
-bool MediaEngine::usingExternalAudioSink() const {
-  return static_cast<bool>(externalSink_.write);
 }
 
 void MediaEngine::putWideAudioToStream(const std::vector<std::int16_t>& wide,
@@ -10520,24 +10574,6 @@ void MediaEngine::fillPixelRect(DecodedFrame& frame, int x, int y, int w, int h,
   }
   for (int py = y0 + 1; py < y1; ++py) {
     std::memcpy(first + static_cast<std::size_t>(py - y0) * stride, first, bytes);
-  }
-}
-
-// Draw a filled heart shape using the implicit heart curve equation:
-//   (x² + y² - 1)³ - x²y³ ≤ 0
-// The radius parameter scales the heart. Used by the pocket-test pattern
-// as a decorative element. The equation produces a mathematically perfect
-// heart shape that fills solidly (no outline-only mode).
-void MediaEngine::drawHeart(DecodedFrame& frame, int centerX, int centerY, int radius, SDL_Color color) {
-  for (int y = -radius * 2; y <= radius * 2; ++y) {
-    for (int x = -radius * 2; x <= radius * 2; ++x) {
-      double fx = static_cast<double>(x) / static_cast<double>(radius);
-      double fy = static_cast<double>(y) / static_cast<double>(radius);
-      double equation = std::pow(fx * fx + fy * fy - 1.0, 3.0) - fx * fx * std::pow(fy, 3.0);
-      if (equation <= 0.0) {
-        writePixel(frame, centerX + x, centerY + y, color);
-      }
-    }
   }
 }
 
@@ -14257,10 +14293,20 @@ void fillSwirlCell(DecodedFrame& frame, int cw, int ch, int cx, int cy, const st
   }
 }
 
-void buildSwirlStrata(DecodedFrame& frame, double t, const SwirlSettings& settings) {
-  const int W = frame.width, H = frame.height;
-  const int cw = std::min(W, std::clamp(settings.cells, 64, 960));
-  const int ch = std::clamp((H * cw + W / 2) / W, 1, H);
+// One moment of Strata: its layers, each tabled once, and the view's shift.
+// The CPU picture and the card's plan (gpu_effects.hlsl swirlStrataMain)
+// both start from it.
+inline constexpr int kStrataLayers = 55, kStrataTable = 256;
+struct StrataLayer {
+  double c[3], n[3], e1[3], e2[3], z, rMin, rMax, rOut, inkw;
+  float col[3], light;
+  float radius[kStrataTable];
+};
+struct StrataFrame {
+  std::vector<StrataLayer> layers;
+  double shiftU = 0.0, shiftV = 0.0;
+};
+StrataFrame strataFrameFor(double t, const SwirlSettings& settings, int cw, int ch) {
   const int bands = std::clamp(settings.bands, 2, 8);
   const auto palette = swirlPalette(settings, bands);
   const double aspect = static_cast<double>(cw) / ch;
@@ -14269,19 +14315,16 @@ void buildSwirlStrata(DecodedFrame& frame, double t, const SwirlSettings& settin
   const double eyeU = (std::clamp(settings.centreX, 0.0, 1.0) - 0.5) * 2.0 * aspect;
   const double eyeV = (0.5 - std::clamp(settings.centreY, 0.0, 1.0)) * 2.0;
   const double ink = 2.3 / ch * 2.0;   // the ink line, in screen units near the camera
-  constexpr int kLayers = 55, kTable = 256;
+  constexpr int kLayers = kStrataLayers, kTable = kStrataTable;
   constexpr double kSpacing = 0.13;
   // The tunnel's winding centre line.
   auto path = [&](double w, double& px, double& py) {
     px = bend * (0.55 * std::sin(w * 0.23) + 0.25 * std::sin(w * 0.61 + 1.3));
     py = bend * (0.40 * std::cos(w * 0.19 + 0.4) + 0.22 * std::sin(w * 0.53 + 2.1));
   };
-  struct Layer {
-    double c[3], n[3], e1[3], e2[3], z, rMin, rMax, rOut, inkw;
-    float col[3], light;
-    float radius[kTable];
-  };
-  std::vector<Layer> layers;
+  using Layer = StrataLayer;
+  StrataFrame frame;
+  std::vector<Layer>& layers = frame.layers;
   layers.reserve(kLayers);
   const double travel = t * 0.55;
   double camX = 0.0, camY = 0.0;
@@ -14350,9 +14393,23 @@ void buildSwirlStrata(DecodedFrame& frame, double t, const SwirlSettings& settin
     L.light = static_cast<float>(lam * std::clamp(1.35 - z * 0.12, 0.35, 1.0));
     layers.push_back(L);
   }
-  const std::array<float, 3> inkColour {0.02f, 0.02f, 0.03f};
   const double yaw = bend * 0.42 * std::sin(t * 0.071 + 0.8), pitch = bend * 0.26 * std::sin(t * 0.053 + 2.2);
-  const double shiftU = 1.6 * std::tan(yaw), shiftV = 1.6 * std::tan(pitch);
+  frame.shiftU = 1.6 * std::tan(yaw);
+  frame.shiftV = 1.6 * std::tan(pitch);
+  return frame;
+}
+
+void buildSwirlStrata(DecodedFrame& frame, double t, const SwirlSettings& settings) {
+  const int W = frame.width, H = frame.height;
+  const int cw = std::min(W, std::clamp(settings.cells, 64, 960));
+  const int ch = std::clamp((H * cw + W / 2) / W, 1, H);
+  const double aspect = static_cast<double>(cw) / ch;
+  constexpr int kTable = kStrataTable;
+  using Layer = StrataLayer;
+  const StrataFrame strata = strataFrameFor(t, settings, cw, ch);
+  const std::vector<Layer>& layers = strata.layers;
+  const double shiftU = strata.shiftU, shiftV = strata.shiftV;
+  const std::array<float, 3> inkColour {0.02f, 0.02f, 0.03f};
   deckboy::effects::detail::parallelRows(ch, cw * 400, [&](int r0, int r1) {
     for (int cy = r0; cy < r1; ++cy) {
       const double v = 1.0 - (cy + 0.5) / ch * 2.0;
@@ -14464,6 +14521,440 @@ void buildSwirlPaint(DecodedFrame& frame, double t, const SwirlSettings& setting
     }
   });
 }
+
+// ECHO (James 12-21, after his spiral clip): a feedback trail into the eye.
+// A ragged ring of colour is laid down many times a second, and every copy
+// already laid shrinks toward the eye and turns a little, as a camera pointed
+// at its own monitor does. The copies sweep into smooth spiral sheets, each
+// copy's inside edge a fine lit line across the sheet; a sheet casts a shadow
+// on the ones behind it and the deeper ones darken, so the eye reads as a
+// tunnel. It keeps no frames: each pixel traces back to the copies that land
+// on it, newest first, so a seek or a second output draws the same picture.
+// Flow brings in a second and third eye now and then, which fold the bands
+// round themselves in marbled curls; twist sets how far each copy turns, zoom
+// the size of the ring, speed the fall.
+//
+// THE CARD DRAWS IT TOO (gpu_effects.hlsl swirlEchoMain, .metal the same,
+// MediaEngine::planGpuSource). Everything a frame works out once is in
+// EchoMoment, from echoMomentFor, which both use; a copy's cut at an angle is
+// echoStampAt and its colour echoCopyColour, which the kernels repeat step for
+// step. The CPU tables the cut at kEchoTable angles and the kernel works out
+// the same two table entries and blends them the same way, so the two agree.
+inline constexpr int kEchoCopies = 96, kEchoTable = 512;
+inline constexpr double kEchoRate = 33.0;      // copies laid per unit of the swirl's clock
+inline constexpr double kEchoShrink = 0.030;   // log radius each copy falls toward the eye
+// Every copy's cut lies inside these, in its own log radius (the sums of the
+// largest swings in echoStampAt), so a cell skips the copies that cannot reach it.
+inline constexpr double kEchoBandLo = 0.40, kEchoBandHi = 1.27;
+inline constexpr double kEchoTwoPi = 6.283185307179586;
+
+struct EchoMoment {
+  long long newest = 0;   // the newest copy's number
+  double frac = 0.0;      // how far it has fallen since it was laid, in copies
+  double turn = 0.0;      // radians each copy turns: how tightly the arms wind
+  double zoom = 1.0, eyeU = 0.0, eyeV = 0.0;
+  double marble = 0.0;    // the flowing warp's size
+  double spin = 0.0;      // the whole picture's turn, 0-2 pi
+  double phaseA = 0.0, phaseB = 0.0;   // the warp's two phases, 0-2 pi
+  double hueDrift = 0.0;  // sixths of the wheel, 0-6
+  double eye[2][4] = {};  // the other eyes: x, y, strength 0-1, which way round
+  int bands = 4;
+  float palette[8][3] = {};   // the bands' colours, 0-255
+};
+
+inline EchoMoment echoMomentFor(double t, const SwirlSettings& settings, int cw, int ch) {
+  EchoMoment m;
+  const double aspect = static_cast<double>(cw) / ch;
+  const double twist = std::clamp(settings.twist, 0.0, 4.0), flow = std::clamp(settings.flow, 0.0, 3.0);
+  const double f = t * kEchoRate;
+  m.newest = static_cast<long long>(std::floor(f));
+  m.frac = f - std::floor(f);
+  m.turn = kEchoShrink * (0.30 + 0.90 * twist);
+  m.zoom = std::clamp(settings.zoom, 0.25, 4.0);
+  m.eyeU = (std::clamp(settings.centreX, 0.0, 1.0) - 0.5) * 2.0 * aspect;
+  m.eyeV = (0.5 - std::clamp(settings.centreY, 0.0, 1.0)) * 2.0;
+  auto wrap = [](double v, double period) { return v - std::floor(v / period) * period; };
+  m.spin = wrap(t * 2.4, kEchoTwoPi);   // the whole picture turns, as the clip's does
+  m.phaseA = wrap(t * 0.37, kEchoTwoPi);
+  m.phaseB = wrap(t * 0.29, kEchoTwoPi);
+  m.hueDrift = wrap((t - 40.0) * 0.07, 6.0);   // a turn in about 95 s, from the palette as set
+  // FLOW: now and then a second and a third eye fade in beside the first,
+  // each on a slow orbit; their strength rises and falls, so nothing jumps.
+  auto eyeAt = [&](double* e, double phase, double speed, double orbit, double ang, double dir) {
+    const double bump = std::pow(std::max(0.0, std::sin(t * speed + phase)), 2.0);
+    e[0] = orbit * std::cos(ang);
+    e[1] = orbit * std::sin(ang);
+    e[2] = bump * std::min(flow, 1.0);
+    e[3] = dir;
+  };
+  eyeAt(m.eye[0], 2.99, 0.090, 0.80 + 0.15 * std::sin(t * 0.21), t * 0.11, 1.0);
+  eyeAt(m.eye[1], 3.74, 0.071, 0.70 + 0.15 * std::sin(t * 0.17 + 1.0), t * -0.09 + 2.5, -1.0);
+  m.marble = 0.12 * flow + 0.08 * (m.eye[0][2] + m.eye[1][2]);
+  m.bands = std::clamp(settings.bands, 2, 8);
+  const auto palette = swirlPalette(settings, m.bands);
+  for (int k = 0; k < m.bands; ++k)
+    for (int c = 0; c < 3; ++c) m.palette[k][c] = palette[static_cast<std::size_t>(k)][static_cast<std::size_t>(c)];
+  return m;
+}
+
+// One copy's cut at angle a: the log radius it starts at (lo) and ends at
+// (hi), how lit it is there (body, the band's rounded light), and how far
+// inside its cloth the angle is (open, about in radians: below 0 is a gap the
+// black shows through), so an edge can be drawn soft. The kernels repeat
+// this line for line, in float.
+inline void echoStampAt(double tau, double a, double& lo, double& hi, double& body, double& open) {
+  const double mid = 0.70078 + 0.18 * std::sin(tau * 0.71 + 0.4) + 0.08 * std::sin(tau * 1.9);   // log 2.0
+  const double thick = 0.16 + 0.08 * std::sin(tau * 0.53 + 2.0);
+  const double gate = -0.66 + 0.18 * std::sin(tau * 0.37 + 1.3);
+  const double g = 0.55 * std::cos(5 * a + tau * 0.90) + 0.35 * std::cos(3 * a - tau * 1.30 + 1.1) +
+                   0.25 * std::cos(2 * a - tau * 0.43 - 0.7);
+  // The ring is laid in beats, not all the time, so wide bands fall into the
+  // eye with black between them; slanted by the angle, they wind.
+  const double beat = std::sin(tau * 9.0 + 0.5 * std::cos(2 * a + tau * 0.8) + 0.3 * std::sin(3 * a - tau * 0.5));
+  open = std::min((g - gate) / 4.3, (beat + 0.80) / 1.3);
+  // Torn edges: a fine zigzag along the cut, the same from one copy to the
+  // next but sliding slowly, so the rims stack into parallel lines.
+  const double x1 = a * (38.0 / kEchoTwoPi) + tau * 0.06, x2 = a * (41.0 / kEchoTwoPi) - tau * 0.17;
+  const double tooth1 = std::fabs(x1 - std::floor(x1) - 0.5) * 2.0 - 0.5;
+  const double tooth2 = std::fabs(x2 - std::floor(x2) - 0.5) * 2.0 - 0.5;
+  // A narrow ring: only the newest copy shows whole, so the outside is a
+  // torn rim and not a flat field; the arms are the copies inside it.
+  lo = mid + 0.007 * tooth1 + 0.030 * std::sin(a * 9.0 + tau * 0.5);
+  hi = mid + thick * (0.35 + 0.65 * std::clamp((g - gate) * 2.5, 0.0, 1.0)) + 0.012 * tooth2 + 0.040 * std::sin(a * 7.0 - tau * 0.4);
+  // Each band is lit in its middle, darker toward its edges, with a gloss
+  // along its crest, so the arms read as rounded, shining tubes.
+  body = std::sqrt(std::clamp((beat + 0.80) / 1.80, 0.0, 1.0));
+}
+
+// One copy's colour, 0-1. It walks through the palette copy by copy, so an
+// arm runs from one colour to the next along its length, swings warm now and
+// then (orange through purple, as in the clip), is lifted to a strong colour
+// and turned slowly round the wheel.
+inline std::array<double, 3> echoCopyColour(const EchoMoment& m, double tau) {
+  double at = std::fmod(tau * 2.4, static_cast<double>(m.bands));
+  if (at < 0) at += m.bands;
+  const int k0 = static_cast<int>(at) % m.bands, k1 = (k0 + 1) % m.bands;
+  double fr = at - std::floor(at);
+  fr = fr * fr * (3 - 2 * fr);
+  double base[3];
+  for (int c = 0; c < 3; ++c)
+    base[c] = std::floor(m.palette[k0][c] + (m.palette[k1][c] - m.palette[k0][c]) * fr + 0.5) / 255.0;
+  const double seam = std::pow(std::max(0.0, std::sin(tau * 0.9 + 2.0 * std::sin(tau * 0.31))), 6.0);
+  const double r = base[0], g = base[1], b = base[2];
+  const double hiC = std::max({r, g, b}), loC = std::min({r, g, b}), delta = hiC - loC;
+  double h = 0.0;
+  if (delta > 0.0) h = hiC == r ? (g - b) / delta : hiC == g ? (b - r) / delta + 2 : (r - g) / delta + 4;
+  double s = hiC > 0.0 ? delta / hiC : 0.0;
+  if (s > 0.05) {
+    s = std::max(s, 0.90) * (0.93 + 0.07 * std::sin(tau * 1.7 + 0.5));   // strong, as the clip's neon
+    h += m.hueDrift + 1.2 * seam;
+  }
+  const double v = 0.74 + 0.26 * std::max(hiC, 0.5 + 0.5 * std::sin(tau * 0.9));
+  h = std::fmod(std::fmod(h, 6.0) + 6.0, 6.0);
+  const double fh = h - std::floor(h), p = v * (1 - s), q = v * (1 - s * fh), u = v * (1 - s * (1 - fh));
+  const int sector = static_cast<int>(h) % 6;
+  if (sector == 0) return {v, u, p};
+  if (sector == 1) return {q, v, p};
+  if (sector == 2) return {p, v, u};
+  if (sector == 3) return {p, q, v};
+  if (sector == 4) return {u, p, v};
+  return {v, p, q};
+}
+
+// One copy where a pixel's ray meets it: its cut there, blended between the
+// table's two angles, its colour and how far it has faded.
+struct EchoCut {
+  float lo = 0.0f, hi = 0.0f, body = 0.0f, open = 0.0f;
+  float col[3] = {};
+  float fade = 1.0f;
+};
+
+// How lit a copy still is at an age (in copies): a little less with every
+// copy, so the tunnel deepens, and to black over the last of them.
+inline float echoFadeAt(float age) {
+  return std::clamp((static_cast<float>(kEchoCopies) - age) / 36.0f, 0.0f, 1.0f) * (0.62f + 0.38f * std::exp(-age / 30.0f));
+}
+
+// The trail between two copies next to each other, as a pixel sees it: how
+// far inside the cloth the pixel is (in log radius, from the cut's inside
+// edge, its outside edge and its gaps) runs straight from one copy to the
+// next, so the copies sweep into one smooth sheet with no steps. peak is the
+// deepest the pixel gets on the way and at where along it (0 the newer copy,
+// 1 the older) the sheet first covers it, or its deepest point if it never does.
+inline void echoSweep(const float a[3], const float b[3], float& peak, float& at) {
+  auto deepest = [&](float s) {
+    return std::min({a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s, a[2] + (b[2] - a[2]) * s});
+  };
+  peak = std::min({a[0], a[1], a[2]});
+  at = 0.0f;
+  const float end = std::min({b[0], b[1], b[2]});
+  if (end > peak) {
+    peak = end;
+    at = 1.0f;
+  }
+  for (int i = 0; i < 3; ++i)
+    for (int j = i + 1; j < 3; ++j) {
+      const float slope = (b[i] - a[i]) - (b[j] - a[j]);
+      if (std::fabs(slope) < 1e-9f) continue;
+      const float s = (a[j] - a[i]) / slope;
+      if (s > 0.0f && s < 1.0f) {
+        const float d = deepest(s);
+        if (d > peak) {
+          peak = d;
+          at = s;
+        }
+      }
+    }
+  if (peak > 0.0f) {
+    float front = 0.0f;
+    for (int i = 0; i < 3; ++i)
+      if (a[i] <= 0.0f && b[i] > a[i]) front = std::max(front, -a[i] / (b[i] - a[i]));
+    at = front;
+  }
+}
+
+// One pixel at (u, v) (half the height is 1): the trail of copies that lands
+// on it, newest in front. cutAt(k, tableAngle, blend) gives copy k's cut, and
+// cutAt(-1, ...) the ring being laid this moment, the trail's front edge.
+// Between copies the trail sweeps smoothly (echoSweep), so its edges are soft
+// curves a pixel wide; each copy's inside edge is a fine lit line across it,
+// a sheet that hangs over another casts a shadow onto it, and copies darken
+// as they fall away into the eye. In float, as the kernels work it out
+// (gpu_effects.hlsl swirlEchoMain repeats this line for line).
+template <typename CutAt>
+void echoPixel(const EchoMoment& m, float u, float v, int H, CutAt cutAt, float rgb[3]) {
+  const float zoom = static_cast<float>(m.zoom), marble = static_cast<float>(m.marble);
+  float zx = (u - static_cast<float>(m.eyeU)) / zoom, zy = (v - static_cast<float>(m.eyeV)) / zoom;
+  if (marble > 0.0f) {
+    const float wx = zx + marble * std::sin(zy * 2.3f + static_cast<float>(m.phaseA));
+    zy += marble * std::cos(zx * 1.9f - static_cast<float>(m.phaseB));
+    zx = wx;
+  }
+  // The other eyes: a twist round each, harder toward its middle, then the
+  // log radius sinks toward it, half of log(r / (r + 0.4)), which is 0 far
+  // off and when it fades out.
+  float sink = 0.0f, steep = 0.0f;
+  for (const auto& e : m.eye) {
+    const float ex = static_cast<float>(e[0]), ey = static_cast<float>(e[1]);
+    const float come = static_cast<float>(e[2]), dir = static_cast<float>(e[3]);
+    if (come <= 1e-4f) continue;
+    const float dx = zx - ex, dy = zy - ey;
+    const float r = std::sqrt(dx * dx + dy * dy);
+    const float ang = dir * come * 2.4f * std::exp(-r * r / 0.25f) / (0.22f + r);
+    const float ca = std::cos(ang), sa = std::sin(ang);
+    zx = ex + dx * ca - dy * sa;
+    zy = ey + dx * sa + dy * ca;
+    sink += 0.5f * come * std::log(std::max(1e-12f, r / (r + 0.40f)));
+    steep += 0.5f * come * (1.0f / std::max(1e-6f, r) - 1.0f / (r + 0.40f));
+  }
+  const float rz = std::sqrt(zx * zx + zy * zy);
+  if (!(rz > 1e-9f) || sink < -27.0f) return;
+  const float U0 = std::log(rz) + sink;
+  const float A0 = std::atan2(zy, zx) + static_cast<float>(m.spin);
+  // A pixel's size in log radius (and in angle: the map keeps shapes), the
+  // width of every soft edge.
+  const float pix = std::max(1e-6f, (1.0f / rz + steep) * 2.0f / (static_cast<float>(H) * zoom));
+  // The lines are drawn while they are a few pixels apart, and fade into the
+  // band's own colour as they crowd toward the eye.
+  const float shrink = static_cast<float>(kEchoShrink), frac = static_cast<float>(m.frac);
+  const float turn = static_cast<float>(m.turn), perTurn = static_cast<float>(kEchoTable / kEchoTwoPi);
+  const float rimShow = std::clamp((shrink / pix - 2.0f) / 3.0f, 0.0f, 1.0f);
+  auto sample = [&](int k, EchoCut& c, float d[3]) {
+    const float age = k < 0 ? 0.0f : frac + static_cast<float>(k);
+    const float uu = U0 + age * shrink;
+    float at = (A0 + age * turn) * perTurn;
+    at -= std::floor(at / static_cast<float>(kEchoTable)) * static_cast<float>(kEchoTable);
+    c = cutAt(k, at, at - std::floor(at));
+    d[0] = uu - c.lo;
+    d[1] = c.hi - uu;
+    d[2] = c.open;
+    return uu;
+  };
+  // The first stretch of trail that can reach the pixel: before it, every
+  // copy is still too big; near the eye, past the last copy, there is none.
+  const float first = std::ceil((static_cast<float>(kEchoBandLo) - U0 - pix) / shrink - frac);
+  if (first >= static_cast<float>(kEchoCopies)) return;
+  int k = std::max(0, static_cast<int>(first));
+  EchoCut ca, cb;
+  float da[3], db[3];
+  float uuA = sample(k - 1, ca, da);
+  float cover = 0.0f, miss = 1e9f, lastNear = -1e9f, nearBefore = -1e9f;
+  bool inRun = false;
+  float runBest = 0.0f, runCol[3] = {0.0f, 0.0f, 0.0f};
+  auto lay = [&](float alpha) {
+    const float w = (1.0f - cover) * alpha;
+    for (int i = 0; i < 3; ++i) rgb[i] += w * runCol[i];
+    cover += w;
+  };
+  for (; k < kEchoCopies; ++k) {
+    if (uuA > static_cast<float>(kEchoBandHi) + pix) break;
+    sample(k, cb, db);
+    float peak = 0.0f, s = 0.0f;
+    echoSweep(da, db, peak, s);
+    if (peak > -0.5f * pix) {
+      if (!inRun) {
+        // The sheet starts here: its colour where it first covers the pixel.
+        inRun = true;
+        runBest = peak;
+        const float body = ca.body + (cb.body - ca.body) * s;
+        const float fade = ca.fade + (cb.fade - ca.fade) * s;
+        const float glow = std::clamp((body - 0.80f) / 0.20f, 0.0f, 1.0f);
+        const float gloss = 0.24f * glow * glow * fade;
+        // Toward a band's dark edges the colour deepens instead of greying.
+        const float deepen = 1.0f + 0.8f * (1.0f - body);
+        const float shade = (0.74f + 0.26f * body) * fade;
+        // A sheet that hangs just in front casts its shadow here.
+        const float shadow = 1.0f - 0.72f * std::exp(-miss / 0.05f);
+        // The copies' inside edges: a lit line where this pixel is within a
+        // pixel of either copy's edge.
+        const float edge = std::min(std::fabs(da[0]), std::fabs(db[0]));
+        const float rim = 0.30f * rimShow * fade * std::clamp(1.0f - edge / (0.9f * pix), 0.0f, 1.0f);
+        for (int i = 0; i < 3; ++i) {
+          const float col = ca.col[i] + (cb.col[i] - ca.col[i]) * s;
+          float e = std::pow(col, deepen) * shade * shadow;
+          e += (1.0f - e) * gloss;
+          e += (1.0f - e) * rim;
+          runCol[i] = e;
+        }
+      } else {
+        runBest = std::max(runBest, peak);
+      }
+      if (runBest >= 0.5f * pix) {
+        lay(1.0f);
+        break;
+      }
+    } else {
+      if (inRun) {
+        lay(std::clamp(runBest / pix + 0.5f, 0.0f, 1.0f));
+        inRun = false;
+        lastNear = nearBefore = -1e9f;
+        if (cover > 0.996f) break;
+      }
+      // How near this stretch of trail comes to covering the pixel, through
+      // its inside edge or a gap (not its outside edge). Where a sheet comes
+      // near and turns away again it hangs in front of whatever lies behind,
+      // and casts its shadow there; the sheet the pixel is about to meet
+      // only comes nearer, so it casts none on itself.
+      const float near0 = std::min(da[0], da[2]), near1 = std::min(db[0], db[2]);
+      float nearest = std::max(near0, near1);
+      const float slope = (db[0] - da[0]) - (db[2] - da[2]);
+      if (std::fabs(slope) > 1e-9f) {
+        const float x = (da[2] - da[0]) / slope;
+        if (x > 0.0f && x < 1.0f) nearest = std::max(nearest, da[0] + (db[0] - da[0]) * x);
+      }
+      if (nearest < lastNear && lastNear >= nearBefore && lastNear < 0.0f) miss = std::min(miss, -lastNear);
+      nearBefore = lastNear;
+      lastNear = nearest;
+    }
+    ca = cb;
+    for (int i = 0; i < 3; ++i) da[i] = db[i];
+    uuA = U0 + (frac + static_cast<float>(k)) * shrink;
+  }
+  if (inRun && cover < 1.0f) lay(std::clamp(runBest / pix + 0.5f, 0.0f, 1.0f));
+}
+
+// Echo is drawn per pixel, edges soft: unlike the other modes its picture is
+// not made of cells, so pixels does not apply. The card draws it at the
+// output's full size; here, above kEchoCpuWidth it is drawn at that width and
+// stretched smoothly, since every pixel here costs what a cell of the other
+// modes costs many times over.
+inline constexpr int kEchoCpuWidth = 960;
+void buildSwirlEchoAt(DecodedFrame& frame, double t, const SwirlSettings& settings);
+void buildSwirlEcho(DecodedFrame& frame, double t, const SwirlSettings& settings) {
+  if (frame.width <= kEchoCpuWidth) {
+    buildSwirlEchoAt(frame, t, settings);
+    return;
+  }
+  DecodedFrame small;
+  small.width = kEchoCpuWidth;
+  small.height = std::max(1, static_cast<int>(std::lround(static_cast<double>(frame.height) * kEchoCpuWidth / frame.width)));
+  small.format = FramePixelFormat::RGBA32;
+  small.pixels.resize(static_cast<std::size_t>(small.width) * small.height * 4u);
+  buildSwirlEchoAt(small, t, settings);
+  const int W = frame.width, H = frame.height, sw = small.width, sh = small.height;
+  deckboy::effects::detail::parallelRows(H, W * 8, [&](int r0, int r1) {
+    for (int y = r0; y < r1; ++y) {
+      const float fy = std::clamp((static_cast<float>(y) + 0.5f) * sh / H - 0.5f, 0.0f, static_cast<float>(sh - 1));
+      const int y0 = static_cast<int>(fy), y1 = std::min(y0 + 1, sh - 1);
+      const float ty = fy - static_cast<float>(y0);
+      std::uint8_t* out = frame.pixels.data() + static_cast<std::size_t>(y) * W * 4u;
+      for (int x = 0; x < W; ++x) {
+        const float fx = std::clamp((static_cast<float>(x) + 0.5f) * sw / W - 0.5f, 0.0f, static_cast<float>(sw - 1));
+        const int x0 = static_cast<int>(fx), x1 = std::min(x0 + 1, sw - 1);
+        const float tx = fx - static_cast<float>(x0);
+        const std::uint8_t* a = small.pixels.data() + (static_cast<std::size_t>(y0) * sw + x0) * 4u;
+        const std::uint8_t* b = small.pixels.data() + (static_cast<std::size_t>(y0) * sw + x1) * 4u;
+        const std::uint8_t* c = small.pixels.data() + (static_cast<std::size_t>(y1) * sw + x0) * 4u;
+        const std::uint8_t* d = small.pixels.data() + (static_cast<std::size_t>(y1) * sw + x1) * 4u;
+        for (int i = 0; i < 3; ++i) {
+          const float top = a[i] + (b[i] - a[i]) * tx, bottom = c[i] + (d[i] - c[i]) * tx;
+          out[x * 4 + i] = static_cast<std::uint8_t>(top + (bottom - top) * ty + 0.5f);
+        }
+        out[x * 4 + 3] = 255;
+      }
+    }
+  });
+}
+
+void buildSwirlEchoAt(DecodedFrame& frame, double t, const SwirlSettings& settings) {
+  const int W = frame.width, H = frame.height;
+  const float aspect = static_cast<float>(W) / static_cast<float>(H);
+  const EchoMoment m = echoMomentFor(t, settings, W, H);
+  struct Copy {
+    float lo[kEchoTable], hi[kEchoTable], body[kEchoTable], open[kEchoTable];
+    float col[3];
+    float fade;
+  };
+  // copies[0] is the ring being laid this moment, the trail's front edge;
+  // copies[k + 1] is copy k.
+  std::vector<Copy> copies(kEchoCopies + 1);
+  deckboy::effects::detail::parallelRows(kEchoCopies + 1, kEchoTable * 400, [&](int j0, int j1) {
+  for (int j = j0; j < j1; ++j) {
+    const int k = j - 1;
+    // In float, as the card works it out, so both cut the same copy.
+    const float tauF = k < 0 ? (static_cast<float>(m.newest) + static_cast<float>(m.frac)) / static_cast<float>(kEchoRate)
+                             : static_cast<float>(m.newest - k) / static_cast<float>(kEchoRate);
+    const double tau = tauF;
+    Copy& C = copies[static_cast<std::size_t>(j)];
+    for (int i = 0; i < kEchoTable; ++i) {
+      double lo = 0.0, hi = 0.0, body = 0.0, open = 0.0;
+      echoStampAt(tau, i * kEchoTwoPi / kEchoTable, lo, hi, body, open);
+      C.lo[i] = static_cast<float>(lo);
+      C.hi[i] = static_cast<float>(hi);
+      C.body[i] = static_cast<float>(body);
+      C.open[i] = static_cast<float>(open);
+    }
+    const auto col = echoCopyColour(m, tau);
+    for (int c = 0; c < 3; ++c) C.col[c] = static_cast<float>(col[static_cast<std::size_t>(c)]);
+    C.fade = echoFadeAt(k < 0 ? 0.0f : static_cast<float>(m.frac) + static_cast<float>(k));
+  }
+  });
+  deckboy::effects::detail::parallelRows(H, W * 40, [&](int r0, int r1) {
+    for (int py = r0; py < r1; ++py) {
+      std::uint8_t* row = frame.pixels.data() + static_cast<std::size_t>(py) * W * 4u;
+      const float v = 1.0f - (static_cast<float>(py) + 0.5f) / static_cast<float>(H) * 2.0f;
+      for (int px = 0; px < W; ++px) {
+        const float u = (static_cast<float>(px) + 0.5f) / static_cast<float>(H) * 2.0f - aspect;
+        float rgb[3] = {0.0f, 0.0f, 0.0f};
+        echoPixel(m, u, v, H, [&](int k, float at, float fa) {
+          const Copy& C = copies[static_cast<std::size_t>(k + 1)];
+          const int i0 = static_cast<int>(at) % kEchoTable, i1 = (i0 + 1) % kEchoTable;
+          EchoCut cut;
+          cut.lo = C.lo[i0] + (C.lo[i1] - C.lo[i0]) * fa;
+          cut.hi = C.hi[i0] + (C.hi[i1] - C.hi[i0]) * fa;
+          cut.body = C.body[i0] + (C.body[i1] - C.body[i0]) * fa;
+          cut.open = C.open[i0] + (C.open[i1] - C.open[i0]) * fa;
+          for (int c = 0; c < 3; ++c) cut.col[c] = C.col[c];
+          cut.fade = C.fade;
+          return cut;
+        }, rgb);
+        std::uint8_t* q = row + static_cast<std::size_t>(px) * 4u;
+        for (int c = 0; c < 3; ++c) q[c] = static_cast<std::uint8_t>(std::clamp(rgb[c], 0.0f, 1.0f) * 255.0f + 0.5f);
+        q[3] = 255;
+      }
+    }
+  });
+}
 }  // namespace
 
 void buildSwirl(DecodedFrame& frame, double seconds, const SwirlSettings& settings) {
@@ -14478,9 +14969,10 @@ void buildSwirl(DecodedFrame& frame, double seconds, const SwirlSettings& settin
   // A little slower than real time, and well into the motion from the start.
   // Negative speed runs the field backwards from the same starting point.
   const double t = seconds * 0.9 * std::clamp(settings.speed, -3.0, 3.0) + 40.0;
-  if (settings.mode == 1 || settings.mode == 2) {
+  if (settings.mode >= 1 && settings.mode <= 3) {
     if (settings.mode == 1) buildSwirlStrata(frame, t, settings);
-    else buildSwirlPaint(frame, t, settings);
+    else if (settings.mode == 2) buildSwirlPaint(frame, t, settings);
+    else buildSwirlEcho(frame, t, settings);
     return;
   }
   const double twist = std::clamp(settings.twist, 0.0, 4.0);
@@ -16396,12 +16888,65 @@ void MediaEngine::offerGpuSourceDesk(const std::vector<std::uint8_t>& rgba, int 
   gpuDeskMoment_ = moment;
 }
 
+// THE TRACKER'S SONG (core/music_live.hpp) on the CPU: the clips each channel
+// plays, tiled, at the moment its sound is coming out -- of this deck when
+// this deck carries it, which is the usual case. The desk's picture, the
+// file render's, and an output's when the card cannot draw it (planTracker).
+static void composeTrackerFrame(DecodedFrame& frame) {
+  auto& live = deckboy::music::Live::get();
+  std::lock_guard<std::mutex> lock(live.mutex());
+  const double t = live.heardTime(SDL_GetTicks());
+  frame.pixels.resize(static_cast<std::size_t>(frame.width) * static_cast<std::size_t>(frame.height) * 4u);
+  std::fill(frame.pixels.begin(), frame.pixels.end(), static_cast<std::uint8_t>(0));
+  for (std::size_t i = 3; i < frame.pixels.size(); i += 4) frame.pixels[i] = 255;
+  int x = 0, y = 0, fw = frame.width, fh = frame.height;
+  if (live.shape() == 0) deckboy::music::fitNineSixteen(frame.width, frame.height, x, y, fw, fh);
+  live.engine().compose(t, frame.pixels.data() + (static_cast<std::size_t>(y) * static_cast<std::size_t>(frame.width) +
+                                                   static_cast<std::size_t>(x)) * 4u,
+                        fw, fh, frame.width * 4);
+}
+
+// THE TRACKER'S SONG ON THE CARD (James, 2026-12-21: "All of these new things
+// need to be on gpu as well"): the same moment, as the list of tiles the
+// output's renderer draws at its full size (gpu_effects.cpp). The clip frames
+// go to the card once each and stay while they are used.
+static bool planTrackerSource(int width, int height, deckboy::gpu::SourcePlan& plan) {
+  static std::atomic<std::uint64_t> moments {0};
+  auto& live = deckboy::music::Live::get();
+  std::lock_guard<std::mutex> lock(live.mutex());
+  const double t = live.heardTime(SDL_GetTicks());
+  int x = 0, y = 0, fw = width, fh = height;
+  if (live.shape() == 0) deckboy::music::fitNineSixteen(width, height, x, y, fw, fh);
+  plan.kind = deckboy::gpu::SourcePlan::Tracker;
+  plan.width = width;
+  plan.height = height;
+  plan.srcW = width;
+  plan.srcH = height;
+  plan.moment = ++moments;
+  plan.tracker = std::make_shared<const deckboy::music::DrawList>(live.engine().drawList(t, fw, fh));
+  plan.trackerX = x;
+  plan.trackerY = y;
+  return true;
+}
+
 void MediaEngine::buildGpuSourceDeskPicture(DecodedFrame& frame, const Cue& cue, double animTime) {
+  if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "tracker") {
+    composeTrackerFrame(frame);
+    return;
+  }
   if (normalizePatternTypeId(cue.path) == "isf") {
     // A shader has no CPU version: until the card's own copy comes back the
     // desk shows black, not a card that says the shader cannot run.
     frame.pixels.assign(static_cast<std::size_t>(frame.width) * static_cast<std::size_t>(frame.height) * 4u, 0);
     for (std::size_t i = 3; i < frame.pixels.size(); i += 4) frame.pixels[i] = 255;
+    return;
+  }
+  if (normalizePatternTypeId(cue.path) == "swirl") {
+    // Swirl's Echo, as the CPU path draws it, on the same clock.
+    SwirlSettings swirl = cue.swirl;
+    const double swirlTime = moireFieldTime(cue.id + "#swirl", animTime, std::clamp(swirl.speed, -3.0, 3.0));
+    swirl.speed = 1.0;
+    buildSwirl(frame, swirlTime, swirl);
     return;
   }
   if (normalizePatternTypeId(cue.path) == "illusion") {
@@ -16419,7 +16964,113 @@ void MediaEngine::buildGpuSourceDeskPicture(DecodedFrame& frame, const Cue& cue,
 
 bool MediaEngine::patternMadeOnGpu(const std::string& patternPath) {
   const std::string base = stripPatternMotionSuffix(normalizePatternTypeId(patternPath));
-  return base == "lumia" || base == "isf" || base == "illusion" || base == "sutekh";
+  return base == "lumia" || base == "isf" || base == "illusion" || base == "sutekh" || base == "tracker";
+}
+
+bool MediaEngine::cueMadeOnGpu(const Cue& cue) {
+  if (patternMadeOnGpu(cue.path)) return true;
+  // Swirl's Strata, Paint and Echo; the original Swirl stays on the CPU.
+  return stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "swirl" && cue.swirl.mode >= 1 &&
+         cue.swirl.mode <= 3;
+}
+
+// planSwirlEchoSource - one moment of Swirl's Echo for the card
+// (gpu_effects.hlsl swirlEchoMain): echoMomentFor, the numbers the CPU
+// builder starts from, on the swirl's own clock (moireFieldTime, as the CPU
+// path keeps it). The kernel draws them per pixel at whatever size it is
+// asked for. tab: the frame's numbers, then the eyes and the palette
+// (swirlEchoMain has the layout); i: the newest copy, the cells (unused), the bands.
+static bool planSwirlEchoSource(const Cue& cue, double animTime, int width, int height,
+                                deckboy::gpu::SourcePlan& plan) {
+  static std::atomic<std::uint64_t> moments {0};
+  const double swirlTime = moireFieldTime(cue.id + "#swirl", animTime, std::clamp(cue.swirl.speed, -3.0, 3.0));
+  const double t = swirlTime * 0.9 + 40.0;   // buildSwirl's clock at speed 1
+  const EchoMoment m = echoMomentFor(t, cue.swirl, width, height);
+  plan.kind = deckboy::gpu::SourcePlan::SwirlEcho;
+  plan.width = width;
+  plan.height = height;
+  plan.srcW = 2;   // nothing traced: the runner's buffers stay a token size
+  plan.srcH = 2;
+  plan.moment = ++moments;
+  plan.i[0] = static_cast<std::int32_t>(m.newest);
+  plan.i[1] = cue.swirl.cells;
+  plan.i[2] = m.bands;
+  const double head[10] = {m.frac, m.turn, m.zoom, m.eyeU, m.eyeV, m.marble, m.spin, m.phaseA, m.phaseB, m.hueDrift};
+  for (int i = 0; i < 10; ++i) plan.tab[i] = static_cast<float>(head[i]);
+  for (int e = 0; e < 2; ++e)
+    for (int j = 0; j < 4; ++j) plan.tab[10 + e * 4 + j] = static_cast<float>(m.eye[e][j]);
+  for (int k = 0; k < m.bands; ++k)
+    for (int c = 0; c < 3; ++c) plan.tab[18 + k * 3 + c] = m.palette[k][c];
+  return true;
+}
+
+// planSwirlStrataSource - one moment of Swirl's Strata for the card
+// (gpu_effects.hlsl swirlStrataMain): strataFrameFor's layers, the numbers the
+// CPU picture starts from, laid in `data` STRATA_STRIDE float4s apiece; the
+// kernel traces each cell's ray through them as buildSwirlStrata does.
+static bool planSwirlStrataSource(const Cue& cue, double animTime, int width, int height,
+                                  deckboy::gpu::SourcePlan& plan) {
+  static std::atomic<std::uint64_t> moments {0};
+  constexpr int kStride = 5 + kStrataTable / 4;   // float4s a layer (STRATA_STRIDE)
+  const double swirlTime = moireFieldTime(cue.id + "#swirl", animTime, std::clamp(cue.swirl.speed, -3.0, 3.0));
+  const double t = swirlTime * 0.9 + 40.0;   // buildSwirl's clock at speed 1
+  const int cw = std::min(width, std::clamp(cue.swirl.cells, 64, 960));
+  const int ch = std::clamp((height * cw + width / 2) / width, 1, height);
+  const StrataFrame frame = strataFrameFor(t, cue.swirl, cw, ch);
+  plan.kind = deckboy::gpu::SourcePlan::SwirlStrata;
+  plan.width = width;
+  plan.height = height;
+  // lumiaA holds srcW x srcH float4s: room for every layer, the same size
+  // every moment so the buffers are made once.
+  plan.srcW = 64;
+  plan.srcH = (kStrataLayers * kStride + 63) / 64;
+  plan.moment = ++moments;
+  plan.i[0] = static_cast<std::int32_t>(frame.layers.size());
+  plan.i[1] = cue.swirl.cells;
+  plan.tab[0] = static_cast<float>(frame.shiftU);
+  plan.tab[1] = static_cast<float>(frame.shiftV);
+  plan.tab[2] = static_cast<float>(std::fmod(t * 0.35, 6.283185307179586));   // the light shafts' phase
+  plan.data.assign(frame.layers.size() * kStride * 4, 0.0f);
+  for (std::size_t k = 0; k < frame.layers.size(); ++k) {
+    const StrataLayer& L = frame.layers[k];
+    float* d = plan.data.data() + k * kStride * 4;
+    const double head[20] = {L.c[0],  L.c[1],  L.c[2],  L.rMin, L.n[0],   L.n[1],   L.n[2],   L.rMax,
+                             L.e1[0], L.e1[1], L.e1[2], L.rOut, L.e2[0],  L.e2[1],  L.e2[2],  L.inkw,
+                             L.col[0], L.col[1], L.col[2], L.light};
+    for (int i = 0; i < 20; ++i) d[i] = static_cast<float>(head[i]);
+    for (int i = 0; i < kStrataTable; ++i) d[20 + i] = L.radius[i];
+  }
+  return true;
+}
+
+// planSwirlPaintSource - one moment of Swirl's Paint for the card
+// (gpu_effects.hlsl swirlPaintMain): the palette, the controls and the
+// clock's phases; the kernel paints each cell as buildSwirlPaint does.
+static bool planSwirlPaintSource(const Cue& cue, double animTime, int width, int height,
+                                 deckboy::gpu::SourcePlan& plan) {
+  static std::atomic<std::uint64_t> moments {0};
+  const double swirlTime = moireFieldTime(cue.id + "#swirl", animTime, std::clamp(cue.swirl.speed, -3.0, 3.0));
+  const double t = swirlTime * 0.9 + 40.0;
+  const SwirlSettings& s = cue.swirl;
+  plan.kind = deckboy::gpu::SourcePlan::SwirlPaint;
+  plan.width = width;
+  plan.height = height;
+  plan.srcW = 2;   // nothing traced: the runner's buffers stay a token size
+  plan.srcH = 2;
+  plan.moment = ++moments;
+  plan.i[0] = s.cells;
+  plan.i[1] = std::clamp(s.bands, 2, 8);
+  const auto palette = swirlPalette(s, plan.i[1]);
+  for (int k = 0; k < plan.i[1]; ++k)
+    for (int c = 0; c < 3; ++c)
+      plan.tab[k * 3 + c] = palette[static_cast<std::size_t>(k)][static_cast<std::size_t>(c)];
+  constexpr double kTurn = 6.283185307179586;
+  const double at[10] = {std::clamp(s.zoom, 0.25, 4.0), std::clamp(s.twist, 0.0, 4.0), std::clamp(s.flow, 0.0, 3.0),
+                         std::clamp(s.centreX, 0.0, 1.0), std::clamp(s.centreY, 0.0, 1.0),
+                         std::fmod(t * 0.12, kTurn), std::fmod(t * 0.43, kTurn), std::fmod(t * 0.37, kTurn),
+                         std::fmod(t * 0.2, kTurn), std::fmod(t * 0.3, kTurn)};
+  for (int i = 0; i < 10; ++i) plan.tab[24 + i] = static_cast<float>(at[i]);
+  return true;
 }
 
 // A SHADER's plan (ISF): the compiled program, each input's value for this
@@ -16535,7 +17186,12 @@ static bool planSutekhSource(const Cue& cue, double animTime, int width, int hei
 // keeps its own, stepped by the same moments.
 bool MediaEngine::planGpuSource(const Cue& cue, double animTime, int width, int height,
                                 deckboy::gpu::SourcePlan& plan) {
-  if (!patternMadeOnGpu(cue.path) || width < 2 || height < 2) return false;
+  if (!cueMadeOnGpu(cue) || width < 2 || height < 2) return false;
+  if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "swirl") {
+    if (cue.swirl.mode == 1) return planSwirlStrataSource(cue, animTime, width, height, plan);
+    if (cue.swirl.mode == 2) return planSwirlPaintSource(cue, animTime, width, height, plan);
+    return planSwirlEchoSource(cue, animTime, width, height, plan);
+  }
   if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "isf") {
     return planIsfSource(cue, animTime, width, height, plan);
   }
@@ -16544,6 +17200,9 @@ bool MediaEngine::planGpuSource(const Cue& cue, double animTime, int width, int 
   }
   if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "sutekh") {
     return planSutekhSource(cue, animTime, width, height, plan);
+  }
+  if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "tracker") {
+    return planTrackerSource(width, height, plan);
   }
   const int q = height >= 600 ? 2 : 1;
   static std::mutex mutex;
@@ -19696,6 +20355,15 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
   // 39 fps on a 60 Hz 4K screen. Halved only while it divides evenly.
   // The Sutekh Time Tunneller draws on a raster of at most 540 rows and
   // scales up, so a 4K frame is four times the pixels of nothing new too.
+  // THE TRACKER'S SONG is clips no bigger than 512 pixels, tiled: drawn at
+  // no more than 720 rows and scaled up, so a 4K output costs the main thread
+  // a ninth of its pixels.
+  if (basePatternType == "tracker") {
+    while (sourceH > 720 && sourceW % 2 == 0 && sourceH % 2 == 0 && sourceW / 2 >= 320 && sourceH / 2 >= 180) {
+      sourceW /= 2;
+      sourceH /= 2;
+    }
+  }
   if (basePatternType == "swirl" || basePatternType == "fireside" || basePatternType == "sutekh") {
     // Never below the frame's 320x180 floor on either side: the floor clamps
     // each axis on its own, so 480x1920 halved to 240x960 came back 320x960
@@ -20020,6 +20688,8 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
         deckboy::draw::drawCritters(px, fw, fh, drawn, moment.strokes, moment.lastPoints, animTime, r0, r1);
       });
     }
+  } else if (basePatternType == "tracker") {
+    composeTrackerFrame(frame);
   } else if (basePatternType == "surf") {
     // SURF (core/surf.hpp): a particle sea kept per cue, stepped on the clock,
     // a new beach when the seed changes, and whatever has been thrown in.

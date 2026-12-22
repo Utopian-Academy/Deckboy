@@ -6450,6 +6450,8 @@ Shift+I phone control on / off   I pair a phone	Shift+I 電話操作オン / オ
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	渦、地層（入れ子のバンドの中を飛び抜ける）、または折り目（紙のように折れ目がつく）
 0 swirl, 1 strata, 2 paint	0 渦、1 地層、2 ペイント
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	渦、地層（3Dの切り抜きレイヤーの中を飛び抜ける）、またはペイント（マーブル状の色が渦を巻いて流れ込む）
+0 swirl, 1 strata, 2 paint, 3 echo	0 渦、1 地層、2 ペイント、3 エコー
+Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)	渦、地層（3Dの切り抜きレイヤーの中を飛び抜ける）、ペイント（マーブル状の色が渦を巻いて流れ込む）、またはエコー（破れた輪が中心へ落ちていく）
 - and + pick another machine; another cue shows the one on screen	- と + で別のマシンを選ぶ。別のキューでは画面のマシンに戻る
 50 is this machine as built	50 は作られたままのこのマシン
 Every control of this machine back to as built	このマシンのすべてのコントロールを元の状態に
@@ -6474,3 +6476,30 @@ light sweep	ライトスイープ
 once, from the take	1回、テイクから
 over and over	繰り返し
 repeat	リピート
+EDIT is on: the keys write notes	編集がオン: キーで音符を書き込みます
+INSTRUMENTS	楽器
+MUSIC CELL: no such row or channel	MUSIC CELL: その行またはチャンネルはありません
+MUSIC INST ADD: no room for another instrument	MUSIC INST ADD: これ以上楽器を追加できません
+MUSIC INST ADD: no such file	MUSIC INST ADD: そのファイルはありません
+MUSIC INST: no such instrument	MUSIC INST: その楽器はありません
+MUSIC ORDER: hex pattern numbers, e.g. 00 01 00	MUSIC ORDER: 16進のパターン番号、例 00 01 00
+MUSIC PATTERN ADD: 1-256 rows	MUSIC PATTERN ADD: 1-256 行
+MUSIC PATTERN ADD: at most 256 patterns	MUSIC PATTERN ADD: パターンは最大 256
+MUSIC TITLE: at most 64 characters	MUSIC TITLE: 最大 64 文字
+Song title	曲名
+Z S X D C... play notes - Space: EDIT	Z S X D C... で音符を鳴らす - Space: 編集
+a deck plays this as the Tracker source	デッキがこれをトラッカーソースとして再生します
+a parameter needs an effect: type its letter first	パラメーターにはエフェクトが必要です: 先にその文字を入力してください
+a song has at most 255 instruments	1 曲の楽器は最大 255
+at most 64 characters	最大 64 文字
+could not write the sound	音を書き出せませんでした
+drop a video or a sound here	ここに動画か音をドロップ
+no clear pitch in this sound: the tune stays as it is	この音にははっきりした音程がありません: チューニングはそのままです
+nothing could be read from it	何も読み取れませんでした
+pingpong: start to end to start	ピンポン: 始めから終わり、また始めへ
+that would leave C-0 to B-7	C-0 から B-7 の範囲を外れます
+the instrument's file is still being read	楽器のファイルはまだ読み込み中です
+the tracker source fills its output's shape	トラッカーソースは出力の形いっぱいに表示されます
+the tracker source is 9:16, as PoopTracker's video	トラッカーソースは PoopTracker の動画と同じ 9:16 です
+there is no {1}xx effect here	ここに {1}xx エフェクトはありません
+the demo song is not in this download	デモ曲はこのダウンロードに含まれていません

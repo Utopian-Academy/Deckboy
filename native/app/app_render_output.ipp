@@ -1905,11 +1905,6 @@
   // Jog requests in LINES, waiting for a frame that knows how tall a line is.
   std::map<int, double> prompterJog_;
 
-  double prompterScrollFor(int outputIndex) const {
-    const auto at = prompterScroll_.find(outputIndex);
-    return at == prompterScroll_.end() ? 0.0 : at->second;
-  }
-
   // The words this output is prompting: its own script, or the live cue's
   // notes when it has none.
   std::string prompterScriptFor(const OutputTarget& output, int deckIndex) const {
@@ -4332,7 +4327,7 @@
         laneParentDeck(deckIndex) >= static_cast<int>(project_.decks.size())) return false;
     const auto& cues = deckData(deckIndex).cues;   // a lane: its playlist's cues
     if (std::none_of(cues.begin(), cues.end(), [](const Cue& c) {
-          return c.kind == CueKind::Pattern && MediaEngine::patternMadeOnGpu(c.path);
+          return c.kind == CueKind::Pattern && MediaEngine::cueMadeOnGpu(c);
         })) {
       return false;
     }

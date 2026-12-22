@@ -1611,6 +1611,28 @@ if(BUILD_TESTING)
   endif()
   add_test(NAME mini-phone COMMAND deckboy-mini-phone-check "${CMAKE_CURRENT_BINARY_DIR}/mini-phone-state")
   set_tests_properties(mini-phone PROPERTIES TIMEOUT 15)
+  # The desk's SYNC line as Mini and Pocket read it (native/core/follow_sync.hpp).
+  add_executable(deckboy-follow-sync-check tools/follow_sync_check.cpp)
+  target_include_directories(deckboy-follow-sync-check PRIVATE native)
+  add_test(NAME follow-sync COMMAND deckboy-follow-sync-check)
+  set_tests_properties(follow-sync PROPERTIES TIMEOUT 15)
+  # The tracker's music mode (native/core/music_tracker.hpp, music_engine.hpp,
+  # poop_import.hpp): songs written and read back, and played into memory.
+  add_executable(deckboy-music-tracker-check tools/music_tracker_check.cpp)
+  target_include_directories(deckboy-music-tracker-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-music-tracker-check PRIVATE /W3 /EHsc /utf-8)
+  else()
+    target_compile_options(deckboy-music-tracker-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+    # GCC 12 at -O2 reports std::string operator+ on temporaries as an
+    # overlapping memcpy (GCC bug 105651, fixed in 13): a false alarm in the
+    # standard library's own code that -Werror turned into a failed build.
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 13)
+      target_compile_options(deckboy-music-tracker-check PRIVATE -Wno-restrict)
+    endif()
+  endif()
+  add_test(NAME music-tracker COMMAND deckboy-music-tracker-check ${CMAKE_SOURCE_DIR}/data/demos/tracker-demo.poop)
+  set_tests_properties(music-tracker PROPERTIES TIMEOUT 60)
   # Unicode's bidi conformance files against native/core/bidi.cpp. CI fetches
   # BidiTest.txt and BidiCharacterTest.txt for the Unicode version the tables
   # were generated from and runs this; see tools/bidi_check.cpp.

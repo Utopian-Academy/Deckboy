@@ -31,6 +31,7 @@
 #include "audio_effects.hpp"
 #include "vj_clock.hpp"
 #include "sampler.hpp"
+#include "music_tracker.hpp"
 #include "masks.hpp"
 #include "multiview_layout.hpp"
 #include "motion.hpp"
@@ -692,14 +693,15 @@ struct SwirlSettings {
   int palette = 0;        // 0 classic, 1 fire, 2 ice, 3 neon, 4 mono
   // 0 the original swirl; 1 STRATA, cut-out layers in 3D flown through;
   // 2 PAINT, thick marbled colour twisting into the eye (James 12-18; it
-  // replaced 12-17's FOLDED, so a show saved with Folded opens as Paint).
+  // replaced 12-17's FOLDED, so a show saved with Folded opens as Paint);
+  // 3 ECHO, a feedback trail of torn rings falling into the eye (12-21).
   // Appended: a show saved before it reads 0, the original.
   int mode = 0;
 };
 inline constexpr int kSwirlPaletteCount = 5;
-inline constexpr int kSwirlModeCount = 3;
+inline constexpr int kSwirlModeCount = 4;
 inline const char* swirlModeName(int mode) {
-  static const char* kNames[kSwirlModeCount] = {"swirl", "strata", "paint"};
+  static const char* kNames[kSwirlModeCount] = {"swirl", "strata", "paint", "echo"};
   return kNames[mode >= 0 && mode < kSwirlModeCount ? mode : 0];
 }
 inline const char* swirlPaletteName(int palette) {
@@ -1399,15 +1401,6 @@ inline const char* cueContinueModeToken(CueContinueMode mode) {
     case CueContinueMode::DoNotContinue: break;
   }
   return "none";
-}
-
-inline const char* cueContinueModeLabel(CueContinueMode mode) {
-  switch (mode) {
-    case CueContinueMode::AutoContinue: return "Auto-continue";
-    case CueContinueMode::AutoFollow:   return "Auto-follow";
-    case CueContinueMode::DoNotContinue: break;
-  }
-  return "Do not continue";
 }
 
 inline CueContinueMode cueContinueModeFromToken(const std::string& token) {
@@ -3380,6 +3373,18 @@ struct Project {
   // Which tracker the DASH shows: the FT2-style PATTERN view (James's design)
   // or the CLASSIC grid it grew from, kept while the new one proves itself.
   bool trackerClassicView = false;
+  // THE TRACKER'S MUSIC MODE (core/music_tracker.hpp, app/app_music_tracker.ipp):
+  // the tracker as a FastTracker 2 style tracker whose samples are clips, as
+  // PoopTracker's (James 2026-12-21: "I'd like deckboy's tracker to be both").
+  // SHOW is the mode every show had; MUSIC is opened by the switch beside the
+  // dashboard's tabs. The song is the show's, saved with it and undone with it.
+  bool trackerMusicMode = false;
+  deckboy::music::Song music = deckboy::music::newSong();
+  // The song's muted channels, a bit each (as the show tracker's columns).
+  std::uint32_t musicMuted = 0u;
+  // The "tracker" source's picture on an output: 0 = 9:16, PoopTracker's
+  // video, boxed into the output; 1 = the output's own shape.
+  int musicShape = 0;
   // THE TRACKER'S OWN STEPS. Each is a Master cue that lives here and in no
   // playlist: "the tracker IS the master cue. It can fire all decks (or not,
   // maybe just some)." A step kept in a playlist could not fire that
@@ -4368,7 +4373,10 @@ enum class QuickAction {
   SutekhKnobAllToggle,
   // Whether the layer styles go round the picture's box or its shape: auto,
   // the box, the shape, and round again (LayerStyle::shape).
-  StyleShapeCycle
+  StyleShapeCycle,
+  // THE TRACKER'S MUSIC MODE (appended): every control on its page is this
+  // one action, its param the control and its value (app_music_tracker.ipp).
+  TrackerMusic
 };
 
 // ---------------------------------------------------------------------------

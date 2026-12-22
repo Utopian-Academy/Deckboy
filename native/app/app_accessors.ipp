@@ -1193,29 +1193,6 @@
     return -1;
   }
 
-  int ensureOutputIndexForHostDeck(int hostDeckIndex, bool* created = nullptr) {
-    normalizeProject(project_);
-    if (created) {
-      *created = false;
-    }
-    int clampedHost = std::clamp(hostDeckIndex, 0, static_cast<int>(project_.decks.size()) - 1);
-    int existing = outputIndexForHostDeck(clampedHost);
-    if (existing >= 0) {
-      return existing;
-    }
-    OutputTarget output;
-    output.name = outputDefaultName(static_cast<int>(project_.outputs.size()));
-    output.hostDeckIndex = clampedHost;
-    output.displayIndex = std::max(0, project_.decks[clampedHost].outputDisplayIndex);
-    output.enabled = false;
-    output.outputId = makeOutputId(output, static_cast<int>(project_.outputs.size()));
-    project_.outputs.push_back(output);
-    if (created) {
-      *created = true;
-    }
-    return static_cast<int>(project_.outputs.size()) - 1;
-  }
-
   // -- THE MULTIVIEW'S WINDOWS --------------------------------------------
   //
   // The effective tile list: what the operator arranged, or -- while they
@@ -1720,17 +1697,6 @@
     return entries;
   }
 
-  std::string deckOutputRoutingLabel(int deckIndex) const {
-    if (deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size())) {
-      return "out:--";
-    }
-    auto outputIndex = primaryOutputIndexForDeck(deckIndex);
-    if (!outputIndex) {
-      return "out:--";
-    }
-    return "out:" + std::to_string(*outputIndex + 1);
-  }
-
   std::optional<int> parseDeckReferenceToken(const std::string& token) const {
     std::string trimmed = trim(token);
     if (trimmed.empty()) {
@@ -2004,18 +1970,6 @@
 
   bool assignFocusedDeckToFocusedOutput(std::optional<int> requestedLayer = std::nullopt) {
     return assignDeckToOutput(project_.focusedDeckIndex, project_.focusedOutputIndex, requestedLayer);
-  }
-
-  // How many destinations this deck reaches. Used to warn about a playlist
-  // that is running and going nowhere.
-  int enabledAssignmentCountForDeck(int deckIndex) const {
-    int count = 0;
-    for (int i = 0; i < static_cast<int>(project_.outputs.size()); ++i) {
-      if (assignmentIndexForDeckOutput(deckIndex, i)) {
-        ++count;
-      }
-    }
-    return count;
   }
 
   bool setDeckOutputAssignmentLayer(int deckIndex, int outputIndex, int layerIndex) {
