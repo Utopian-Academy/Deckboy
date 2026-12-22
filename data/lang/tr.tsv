@@ -6464,6 +6464,35 @@ light sweep	ışık süpürmesi
 once, from the take	bir kez, yayından itibaren
 over and over	tekrar tekrar
 repeat	tekrar
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 kaba, 1 normal, 2 ince. İncesi daha uzağı görür ve daha pahalıdır
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 kaba, 1 normal, 2 ince; incesi ekran kartını daha çok yorar
+0 flat, 1 360 (equirectangular)	0 düz, 1 360 (eşdikdörtgen)
+0-100%: 0 holds the camera still	0-100%: 0 kamerayı sabit tutar
+0-100%: flat view only, 60 to 130 degrees across	0-100%: yalnızca düz görünüm, 60 ile 130 derece genişlik
+0-100%: how big the things are	0-100%: nesnelerin ne kadar büyük olduğu
+0-100%: how far the camera leans into the bends	0-100%: kameranın virajlarda ne kadar yattığı
+0-100%: how fast each thing turns; 0 holds them	0-100%: her nesnenin ne kadar hızlı döndüğü; 0 onları durdurur
+0-100%: how full space is	0-100%: uzayın ne kadar dolu olduğu
+0-100%: how many ribbons wind round, 0 none	0-100%: kaç şeridin etrafta kıvrıldığı, 0 hiç
+0-100%: how much the path winds	0-100%: yolun ne kadar kıvrıldığı
+0-100%: the neon haze	0-100%: neon pusu
+Bank	Yatış
+Flat view only: 0 is 60 degrees across, 100 is 130	Yalnızca düz görünüm: 0 60 derece genişliktir, 100 ise 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Düz, bir mercekten; ya da 360, kameranın çevresindeki tüm küre tek karede (eşdikdörtgen), kubbeler, VR ve 360 oynatıcılar için
+How big the things are	Nesnelerin ne kadar büyük olduğu
+How far the camera leans into the bends	Kameranın virajlarda ne kadar yattığı
+How fast each thing turns on its own axis	Her nesnenin kendi ekseni etrafında ne kadar hızlı döndüğü
+How fast it flies. 0 holds the camera still while things turn	Ne kadar hızlı uçtuğu. 0, nesneler dönerken kamerayı sabit tutar
+How full space is	Uzayın ne kadar dolu olduğu
+How many striped ribbons wind round the path. 0 none	Yolun çevresinde kaç çizgili şeridin kıvrıldığı. 0 hiç
+How much the path winds. Things move aside to keep it clear	Yolun ne kadar kıvrıldığı. Nesneler yolu açık tutmak için kenara çekilir
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (neon uzayda bir uçuş, düz ya da 360)
+Ribbons	Şeritler
+The neon haze round everything lit	Işıklı her şeyin çevresindeki neon pus
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Kameranın baktığı yön: 0 ileri, 180 geri. Etrafa bakması için üzerine bir LFO koyun
+bank	yatış
+ribbons	şeritler
+select a Neon Drift cue first	önce bir Neon Drift cue seçin
 EDIT is on: the keys write notes	DÜZENLE açık: tuşlar nota yazar
 INSTRUMENTS	ENSTRÜMANLAR
 MUSIC CELL: no such row or channel	MUSIC CELL: böyle bir satır ya da kanal yok
@@ -6497,3 +6526,17 @@ this build has no plugin host	bu derlemede eklenti sunucusu yok
 at most 16 characters	en fazla 16 karakter
 MUSIC FX ADD: chain full (8)	MUSIC FX ADD: zincir tam (8)
 MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: bu eklenti yüklenemedi
+Colours	Renkler
+Objects	Nesneler
+Picture on	Resim nerede
+colours	renkler
+objects	nesneler
+picture on	resim nerede
+your colours	kendi renklerin
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 kulüp, 1 buz, 2 gün batımı, 3 asit, 4 mono, 5 şeker, 6 seninkiler
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 her şey, 1 şekiller, 2 ışıklar, 3 oyuncaklar, 4 yalnız seninkiler
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 kendi panoları, 1 ve ekranlar, 2 ve fenerler, 3 ve şeritler
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Renk takımı: kulüp, buz, gün batımı, asit, mono, şeker ya da seninkiler, aşağıda tek tek seçilir
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Neler uçup geçer: her şey, şekiller, ışıklar, oyuncaklar ya da yalnız kendi resmin, logon ve modellerin
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Resminin göründüğü yer: kendi panoları, sonra küplerin ekranları, fenerlerin camları ve şeritler de
+effect stack full (6)	efekt yığını dolu (6)

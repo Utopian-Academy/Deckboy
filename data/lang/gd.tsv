@@ -6463,6 +6463,37 @@ light sweep	sguabadh solais
 once, from the take	aon turas, on a’ chraoladh
 over and over	a-rithist ’s a-rithist
 repeat	ath-dhèan
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 garbh, 1 àbhaisteach, 2 mìn. Chì mìn nas fhaide air falbh is cosgaidh e barrachd
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 garbh, 1 àbhaisteach, 2 mìn; cosgaidh mìn barrachd den chairt ghrafaigeachd
+0 flat, 1 360 (equirectangular)	0 rèidh, 1 360 (co-cheart-cheàrnach)
+0-100%: 0 holds the camera still	0-100%: cumaidh 0 an camara na stad
+0-100%: flat view only, 60 to 130 degrees across	0-100%: sealladh rèidh a-mhàin, 60 gu 130 ceum de leud
+0-100%: how big the things are	0-100%: dè cho mòr ’s a tha na rudan
+0-100%: how far the camera leans into the bends	0-100%: dè cho fada ’s a lùbas an camara anns na lùban
+0-100%: how fast each thing turns; 0 holds them	0-100%: dè cho luath ’s a thionndaidheas gach rud; cumaidh 0 na stad iad
+0-100%: how full space is	0-100%: dè cho làn ’s a tha an rùm
+0-100%: how many ribbons wind round, 0 none	0-100%: co mheud rioban a shnìomhas mun cuairt, 0 gin
+0-100%: how much the path winds	0-100%: dè cho lùbach ’s a tha an t-slighe
+0-100%: the neon haze	0-100%: an ceò neon
+Bank	Claonadh
+Flat view only: 0 is 60 degrees across, 100 is 130	Sealladh rèidh a-mhàin: tha 0 60 ceum de leud, tha 100 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Rèidh, tro lionsa; no 360, an cruinne slàn mun camara air aon fhrèam (co-cheart-cheàrnach), airson cruinneachain, VR is cluicheadairean 360
+How big the things are	Dè cho mòr ’s a tha na rudan
+How far the camera leans into the bends	Dè cho fada ’s a lùbas an camara anns na lùban
+How fast each thing turns on its own axis	Dè cho luath ’s a thionndaidheas gach rud air a ghlais fhèin
+How fast it flies. 0 holds the camera still while things turn	Dè cho luath ’s a dh’itealaicheas e. Cumaidh 0 an camara na stad fhad ’s a thionndaidheas na rudan
+How full space is	Dè cho làn ’s a tha an rùm
+How many striped ribbons wind round the path. 0 none	Co mheud rioban stiallach a shnìomhas mun t-slighe. 0 gin
+How much the path winds. Things move aside to keep it clear	Dè cho lùbach ’s a tha an t-slighe. Gluaisidh na rudan à rathad gus a cumail fosgailte
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (itealadh tro rùm neon, rèidh no 360)
+Ribbons	Riobanan
+The neon haze round everything lit	An ceò neon mu gach rud a tha a’ deàrrsadh
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Dè an taobh a choimheadas an camara: 0 air adhart, 180 air ais. Cuir LFO air gus coimhead mun cuairt
+bank	claonadh
+ribbons	riobanan
+select a Neon Drift cue first	tagh cue Neon Drift an toiseach
+Look	Sealladh
+look	sealladh
 EDIT is on: the keys write notes	Tha DEASAICH air: sgrìobhaidh na h-iuchraichean pongan
 INSTRUMENTS	INNEALAN-CIÙIL
 MUSIC CELL: no such row or channel	MUSIC CELL: chan eil an sreath no an t-seanail sin ann
@@ -6496,3 +6527,17 @@ this build has no plugin host	chan eil òstair plugan sa bhuild seo
 at most 16 characters	16 caractar aig a' char as motha
 MUSIC FX ADD: chain full (8)	MUSIC FX ADD: sreath làn (8)
 MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: cha b' urrainn am plugan sin a luchdadh
+Colours	Dathan
+Objects	Rudan
+Picture on	Dealbh air
+colours	dathan
+objects	rudan
+picture on	dealbh air
+your colours	na dathan agad
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 club, 1 deigh, 2 laighe na grèine, 3 searbhag, 4 aon-dath, 5 siùcairean, 6 na agad fhèin
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 a h-uile càil, 1 cumaidhean, 2 solais, 3 dèideagan, 4 dìreach na agad fhèin
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 a phannalan fhèin, 1 agus na sgrìnichean, 2 agus na lanntairean, 3 agus na riobanan
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	An seata dhathan: club, deigh, laighe na grèine, searbhag, aon-dath, siùcairean, no na agad fhèin, air an taghadh fear seach fear gu h-ìosal
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Dè na seòrsaichean a dh'itealaicheas seachad: a h-uile càil, cumaidhean, solais, dèideagan, no dìreach an dealbh, an suaicheantas agus na modailean agad fhèin
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Far an nochd an dealbh agad: air a phannalan fhèin, an uairsin cuideachd air sgrìnichean nan ciùban, uinneagan nan lanntairean agus na riobanan
+effect stack full (6)	stac èifeachdan làn (6)

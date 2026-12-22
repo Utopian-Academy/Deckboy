@@ -6463,6 +6463,35 @@ light sweep	ljósstrok
 once, from the take	einu sinni, frá töku
 over and over	aftur og aftur
 repeat	endurtaka
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 gróft, 1 venjulegt, 2 fínt. Fínna sér lengra og kostar meira
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 gróft, 1 venjulegt, 2 fínt; fínna reynir meira á skjákortið
+0 flat, 1 360 (equirectangular)	0 flatt, 1 360 (jafnhyrnt)
+0-100%: 0 holds the camera still	0-100%: 0 heldur myndavélinni kyrri
+0-100%: flat view only, 60 to 130 degrees across	0-100%: aðeins flöt sýn, 60 til 130 gráður á breidd
+0-100%: how big the things are	0-100%: hversu stórir hlutirnir eru
+0-100%: how far the camera leans into the bends	0-100%: hversu mikið myndavélin hallar í beygjum
+0-100%: how fast each thing turns; 0 holds them	0-100%: hversu hratt hver hlutur snýst; 0 heldur þeim kyrrum
+0-100%: how full space is	0-100%: hversu fullt rýmið er
+0-100%: how many ribbons wind round, 0 none	0-100%: hversu mörg bönd vindast í kring, 0 engin
+0-100%: how much the path winds	0-100%: hversu mikið leiðin bugðast
+0-100%: the neon haze	0-100%: neonmóðan
+Bank	Halli
+Flat view only: 0 is 60 degrees across, 100 is 130	Aðeins flöt sýn: 0 er 60 gráður á breidd, 100 er 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Flatt, gegnum linsu; eða 360, öll kúlan í kringum myndavélina á einum ramma (jafnhyrnt), fyrir hvelfingar, VR og 360-spilara
+How big the things are	Hversu stórir hlutirnir eru
+How far the camera leans into the bends	Hversu mikið myndavélin hallar í beygjum
+How fast each thing turns on its own axis	Hversu hratt hver hlutur snýst um eigin ás
+How fast it flies. 0 holds the camera still while things turn	Hversu hratt hún flýgur. 0 heldur myndavélinni kyrri meðan hlutirnir snúast
+How full space is	Hversu fullt rýmið er
+How many striped ribbons wind round the path. 0 none	Hversu mörg röndótt bönd vindast um leiðina. 0 engin
+How much the path winds. Things move aside to keep it clear	Hversu mikið leiðin bugðast. Hlutirnir víkja til að halda henni auðri
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (flug um neonrými, flatt eða 360)
+Ribbons	Bönd
+The neon haze round everything lit	Neonmóðan um allt sem lýsir
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Hvert myndavélin horfir: 0 fram, 180 aftur. Settu LFO á það til að líta í kring
+bank	halli
+ribbons	bönd
+select a Neon Drift cue first	veldu fyrst Neon Drift-cue
 EDIT is on: the keys write notes	BREYTA er á: takkarnir skrifa nótur
 INSTRUMENTS	HLJÓÐFÆRI
 MUSIC CELL: no such row or channel	MUSIC CELL: engin slík röð eða rás
@@ -6496,3 +6525,17 @@ this build has no plugin host	þessi smíð hýsir ekki viðbætur
 at most 16 characters	í mesta lagi 16 stafir
 MUSIC FX ADD: chain full (8)	MUSIC FX ADD: keðjan full (8)
 MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: gat ekki hlaðið þessari viðbót
+Colours	Litir
+Objects	Hlutir
+Picture on	Mynd á
+colours	litir
+objects	hlutir
+picture on	mynd á
+your colours	þínir litir
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 klúbbur, 1 ís, 2 sólsetur, 3 sýra, 4 mónó, 5 sælgæti, 6 þínir
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 allt, 1 form, 2 ljós, 3 leikföng, 4 aðeins þitt
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 eigin spjöld, 1 og skjáirnir, 2 og luktirnar, 3 og böndin
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Litasettið: klúbbur, ís, sólsetur, sýra, mónó, sælgæti eða þínir, valdir einn í einu hér fyrir neðan
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Hvað flýgur hjá: allt, form, ljós, leikföng eða aðeins þín eigin mynd, merki og líkön
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Hvar myndin þín sést: á eigin spjöldum, og svo líka á skjám teninganna, rúðum luktanna og böndunum
+effect stack full (6)	áhrifastafli fullur (6)

@@ -191,7 +191,7 @@
     const auto* stack = musicPictureStack(ch);
     if (!stack || !musicPictureTakes(kind)) return -1;
     if (stack->size() >= static_cast<std::size_t>(deckboy::music::kMaxPictureFx)) {
-      triggerToast("picture chain full (6)", ToastKind::Warning);
+      triggerToast("effect stack full (6)", ToastKind::Warning);
       return -1;
     }
     deckboy::effects::CueEffect fx;
@@ -665,9 +665,11 @@
         const SDL_Rect r {panel.x + pad + static_cast<int>(i) * cellW, y, cellW - uiScaled(2), tabH};
         const bool chosen = ref == musicStrip_;
         drawUIPanel(r, paletteToggleFill(chosen), pal.deep, pal.mid);
-        drawCenteredTextSafe(controlRenderer_, fontSmall_, SDL_Rect {r.x, r.y, r.w, r.h - uiScaled(4)}, musicStripName(ref), paletteToggleInk(chosen), false);
+        drawCenteredTextSafe(controlRenderer_, fontSmall_, SDL_Rect {r.x, r.y, r.w, r.h - uiScaled(4)},
+                             ref.kind == StripRef::Send ? "S" + std::to_string(ref.which + 1) : ref.kind == StripRef::Master ? std::string("MST") : musicStripName(ref),
+                             paletteToggleInk(chosen), false);
         // a corner says it has effects
-        if (!stripAt(s, ref)->fx.empty()) {
+        if (!stripAt(s, ref)->fx.empty() || (ref.kind == StripRef::Channel && !s.channels[static_cast<std::size_t>(ref.which)].picture.empty())) {
           Primitives::fillRect(controlRenderer_, SDL_Rect {r.x + r.w - uiScaled(6), r.y + uiScaled(2), uiScaled(4), uiScaled(4)}, paletteToggleInk(chosen));
         }
         const int lit = static_cast<int>(std::lround(musicMeterAt(levels[i]) * (r.w - uiScaled(4))));

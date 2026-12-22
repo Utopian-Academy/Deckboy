@@ -6474,6 +6474,37 @@ light sweep	світловий прохід
 once, from the take	один раз, з виходу в ефір
 over and over	знову і знову
 repeat	повтор
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 грубо, 1 звичайно, 2 тонко. Тонше бачить далі й коштує більше
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 грубо, 1 звичайно, 2 тонко; тонше більше навантажує відеокарту
+0 flat, 1 360 (equirectangular)	0 плаский, 1 360 (рівнопроміжний)
+0-100%: 0 holds the camera still	0-100%: 0 тримає камеру на місці
+0-100%: flat view only, 60 to 130 degrees across	0-100%: лише плаский вигляд, від 60 до 130 градусів завширшки
+0-100%: how big the things are	0-100%: наскільки великі предмети
+0-100%: how far the camera leans into the bends	0-100%: наскільки камера нахиляється в поворотах
+0-100%: how fast each thing turns; 0 holds them	0-100%: як швидко обертається кожен предмет; 0 зупиняє їх
+0-100%: how full space is	0-100%: наскільки заповнений простір
+0-100%: how many ribbons wind round, 0 none	0-100%: скільки стрічок в’ється довкола, 0 жодної
+0-100%: how much the path winds	0-100%: наскільки звивається шлях
+0-100%: the neon haze	0-100%: неоновий серпанок
+Bank	Крен
+Flat view only: 0 is 60 degrees across, 100 is 130	Лише плаский вигляд: 0 — 60 градусів завширшки, 100 — 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Плаский, через об’єктив; або 360, уся сфера довкола камери в одному кадрі (рівнопроміжний), для куполів, VR і 360-плеєрів
+How big the things are	Наскільки великі предмети
+How far the camera leans into the bends	Наскільки камера нахиляється в поворотах
+How fast each thing turns on its own axis	Як швидко кожен предмет обертається довкола власної осі
+How fast it flies. 0 holds the camera still while things turn	Як швидко вона летить. 0 тримає камеру на місці, поки предмети обертаються
+How full space is	Наскільки заповнений простір
+How many striped ribbons wind round the path. 0 none	Скільки смугастих стрічок в’ється довкола шляху. 0 жодної
+How much the path winds. Things move aside to keep it clear	Наскільки звивається шлях. Предмети відступають, щоб він лишався вільним
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (політ крізь неоновий простір, плаский або 360)
+Ribbons	Стрічки
+The neon haze round everything lit	Неоновий серпанок довкола всього, що світиться
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Куди дивиться камера: 0 уперед, 180 назад. Поставте на це LFO, щоб вона роззиралася
+bank	крен
+ribbons	стрічки
+select a Neon Drift cue first	спершу виберіть cue Neon Drift
+Look	Погляд
+look	погляд
 EDIT is on: the keys write notes	РЕДАГУВАТИ увімкнено: клавіші пишуть ноти
 INSTRUMENTS	ІНСТРУМЕНТИ
 MUSIC CELL: no such row or channel	MUSIC CELL: немає такого рядка чи каналу
@@ -6507,3 +6538,17 @@ this build has no plugin host	у цій збірці немає хоста пл�
 at most 16 characters	щонайбільше 16 символи
 MUSIC FX ADD: chain full (8)	MUSIC FX ADD: ланцюг повний (8)
 MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: не вдалося завантажити цей плагін
+Colours	Кольори
+Objects	Об'єкти
+Picture on	Картинка на
+colours	кольори
+objects	об'єкти
+picture on	картинка на
+your colours	ваші кольори
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 клуб, 1 лід, 2 захід, 3 кислота, 4 моно, 5 цукерка, 6 ваші
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 усе, 1 фігури, 2 вогні, 3 іграшки, 4 тільки ваше
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 свої панелі, 1 і екрани, 2 і ліхтарі, 3 і стрічки
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Набір кольорів: клуб, лід, захід, кислота, моно, цукерка або ваші, вибрані по одному нижче
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Що пролітає повз: усе, фігури, вогні, іграшки або тільки ваша картинка, логотип і моделі
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Де видно вашу картинку: на своїх панелях, а також на екранах кубів, шибках ліхтарів і стрічках
+effect stack full (6)	стек ефектів повний (6)

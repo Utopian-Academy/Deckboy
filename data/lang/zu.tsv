@@ -6458,6 +6458,35 @@ light sweep	ukushanela kokukhanya
 once, from the take	kanye, kusukela ekuthatheni
 over and over	kaningi kaningi
 repeat	phinda
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 kumahhadlahhadla, 1 okujwayelekile, 2 okucolisekile. Okucolisekile kubona kude futhi kudla kakhulu
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 kumahhadlahhadla, 1 okujwayelekile, 2 okucolisekile; okucolisekile kudla kakhulu ikhadi lezithombe
+0 flat, 1 360 (equirectangular)	0 okuyisicaba, 1 360 (equirectangular)
+0-100%: 0 holds the camera still	0-100%: u-0 ugcina ikhamera imile
+0-100%: flat view only, 60 to 130 degrees across	0-100%: ukubuka okuyisicaba kuphela, ububanzi obungama-degree angu-60 kuya ku-130
+0-100%: how big the things are	0-100%: ukuthi izinto zinkulu kangakanani
+0-100%: how far the camera leans into the bends	0-100%: ukuthi ikhamera itsheka kangakanani emajikweni
+0-100%: how fast each thing turns; 0 holds them	0-100%: ukuthi into ngayinye iphenduka ngokushesha kangakanani; u-0 uyazimisa
+0-100%: how full space is	0-100%: ukuthi isikhala sigcwele kangakanani
+0-100%: how many ribbons wind round, 0 none	0-100%: mangaki amaribhoni ajikeleza, 0 akukho
+0-100%: how much the path winds	0-100%: ukuthi indlela iyajikajika kangakanani
+0-100%: the neon haze	0-100%: inkungu ye-neon
+Bank	Ukutsheka
+Flat view only: 0 is 60 degrees across, 100 is 130	Ukubuka okuyisicaba kuphela: u-0 ububanzi obungama-degree angu-60, u-100 ungu-130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Okuyisicaba, ngelensi; noma 360, lonke ibhola elizungeze ikhamera kufreyimu eyodwa (equirectangular), kwamadome, i-VR nezidlali ze-360
+How big the things are	Ukuthi izinto zinkulu kangakanani
+How far the camera leans into the bends	Ukuthi ikhamera itsheka kangakanani emajikweni
+How fast each thing turns on its own axis	Ukuthi into ngayinye iphenduka ngokushesha kangakanani ku-eksisi yayo
+How fast it flies. 0 holds the camera still while things turn	Ukuthi indiza ngokushesha kangakanani. U-0 ugcina ikhamera imile izinto zisaphenduka
+How full space is	Ukuthi isikhala sigcwele kangakanani
+How many striped ribbons wind round the path. 0 none	Mangaki amaribhoni anemigqa azungeza indlela. 0 akukho
+How much the path winds. Things move aside to keep it clear	Ukuthi indlela iyajikajika kangakanani. Izinto ziyasuka ukuze ihlale ivulekile
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (ukundiza esikhaleni se-neon, okuyisicaba noma 360)
+Ribbons	Amaribhoni
+The neon haze round everything lit	Inkungu ye-neon ezungeze konke okukhanyayo
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Ukuthi ikhamera ibheke kuphi: 0 phambili, 180 emuva. Faka i-LFO kuyo ukuze ibuke nxazonke
+bank	ukutsheka
+ribbons	amaribhoni
+select a Neon Drift cue first	khetha i-cue ye-Neon Drift kuqala
 EDIT is on: the keys write notes	HLELA kuvuliwe: okhiye babhala amanothi
 INSTRUMENTS	IZINSIMBI
 MUSIC CELL: no such row or channel	MUSIC CELL: awukho umugqa noma isiteshi esinjalo
@@ -6491,3 +6520,17 @@ this build has no plugin host	le nguqulo ayinaso isisingathi sama-plugin
 at most 16 characters	izinhlamvu ezingu-16 ubuningi
 MUSIC FX ADD: chain full (8)	MUSIC FX ADD: uchungechunge lugcwele (8)
 MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: ayikwazanga ukulayisha leyo i-plugin
+Colours	Imibala
+Objects	Izinto
+Picture on	Isithombe ku
+colours	imibala
+objects	izinto
+picture on	isithombe ku
+your colours	imibala yakho
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 iklabhu, 1 iqhwa, 2 ukushona kwelanga, 3 i-acid, 4 umbala owodwa, 5 uswidi, 6 eyakho
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 konke, 1 izimo, 2 izibani, 3 amathoyizi, 4 ezakho kuphela
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 amaphaneli ayo, 1 nezikrini, 2 namalambu, 3 nama-ribhoni
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Isethi yemibala: iklabhu, iqhwa, ukushona kwelanga, i-acid, umbala owodwa, uswidi, noma eyakho ekhethwe ngayinye ngezansi
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Yiziphi izinhlobo ezindizela ngakho: konke, izimo, izibani, amathoyizi, noma isithombe sakho, ilogo namamodeli akho kuphela
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Lapho isithombe sakho sivela khona: emaphanelini aso, bese nasezikrinini zamakhyubhu, ezingilazini zamalambu nasemaribhonini
+effect stack full (6)	isitaki semiphumela sigcwele (6)

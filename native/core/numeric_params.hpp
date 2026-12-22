@@ -203,7 +203,37 @@ enum class NumericParam : int {
   SutekhDetail,
   // Swirl's mode. At the END: oscillators are saved by number.
   SwirlMode,
+  // Neon Drift (NeonDriftSettings). At the END, as above.
+  NeonView,
+  NeonSpeed,
+  NeonDensity,
+  NeonSize,
+  NeonSpin,
+  NeonRibbons,
+  NeonWind,
+  NeonLook,
+  NeonRoll,
+  NeonGlow,
+  NeonFov,
+  NeonColour,
+  NeonBright,
+  NeonDetail,
+  // Neon Drift's swappable parts (2026-12-21): the colour set, the object
+  // set, where the picture shows, then MIX, one a kind from cubes to models.
+  NeonPalette,
+  NeonObjects,
+  NeonPictureOn,
+  NeonMixCubes, NeonMixFrames, NeonMixTriangles, NeonMixLanterns, NeonMixDiscs, NeonMixBalls,
+  NeonMixArrows, NeonMixLamps, NeonMixRings, NeonMixCrystals, NeonMixCages, NeonMixPills,
+  NeonMixStars, NeonMixDrums, NeonMixPictures, NeonMixLogos, NeonMixModels,
 };
+static_assert(static_cast<int>(NumericParam::NeonMixModels) - static_cast<int>(NumericParam::NeonMixCubes) + 1 ==
+              kNeonDriftMixKinds, "one MIX row a kind");
+// Neon Drift's MIX rows: which kind, or -1.
+inline int neonMixIndex(NumericParam id) {
+  const int k = static_cast<int>(id) - static_cast<int>(NumericParam::NeonMixCubes);
+  return k >= 0 && k < kNeonDriftMixKinds ? k : -1;
+}
 
 struct NumericParamSpec {
   const char* token;      // inline editor identity, so it can restore position
@@ -404,6 +434,25 @@ inline bool cueCarriesAlpha(const Cue& cue) {
 
 inline const NumericParamSpec* numericParamSpec(NumericParam id, const Cue* cue = nullptr) {
   if (const StyleParamEntry* e = styleParam(id)) return &e->spec;
+  if (const int k = neonMixIndex(id); k >= 0) {
+    // Neon Drift's MIX: how many of one kind fly past, 50 as built.
+    static const auto specs = [] {
+      static const char* kTokens[kNeonDriftMixKinds] = {
+          "neon.mix.cubes", "neon.mix.frames", "neon.mix.triangles", "neon.mix.lanterns", "neon.mix.discs",
+          "neon.mix.balls", "neon.mix.arrows", "neon.mix.lamps", "neon.mix.rings", "neon.mix.crystals",
+          "neon.mix.cages", "neon.mix.pills", "neon.mix.stars", "neon.mix.drums", "neon.mix.pictures",
+          "neon.mix.logos", "neon.mix.models"};
+      static const char* kLabels[kNeonDriftMixKinds] = {
+          "Cubes", "Frames", "Triangles", "Lanterns", "Discs", "Balls", "Arrows", "Lamps", "Rings",
+          "Crystals", "Cages", "Pills", "Stars", "Drums", "Pictures", "Logos", "Models"};
+      std::array<NumericParamSpec, kNeonDriftMixKinds> out {};
+      for (int i = 0; i < kNeonDriftMixKinds; ++i)
+        out[static_cast<std::size_t>(i)] =
+            NumericParamSpec {kTokens[i], kLabels[i], "0-100%: 0 none, 50 as built, 100 twice as many", 0, 100, 0, false, 2};
+      return out;
+    }();
+    return &specs[static_cast<std::size_t>(k)];
+  }
   switch (id) {
     case NumericParam::SubtitleSize: {
       static const NumericParamSpec s {"subtitle.size", "Size", "A line's height, 1-20% of the picture's height", 1, 20, 1, false, 0.5};
@@ -775,6 +824,75 @@ inline const NumericParamSpec* numericParamSpec(NumericParam id, const Cue* cue 
       static const NumericParamSpec s {"sutekh.detail", "Detail", "0 coarse, 1 normal, 2 fine; finer costs more of the processor", 0, 2, 0, true, 1};
       return &s;
     }
+    // Neon Drift: 0-100% each, but the view, the look (degrees) and the detail.
+    case NumericParam::NeonView: {
+      static const NumericParamSpec s {"neon.view", "View", "0 flat, 1 360 (equirectangular)", 0, kNeonDriftViewCount - 1, 0, true, 1};
+      return &s;
+    }
+    case NumericParam::NeonSpeed: {
+      static const NumericParamSpec s {"neon.speed", "Speed", "0-100%: 0 holds the camera still", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::NeonDensity: {
+      static const NumericParamSpec s {"neon.density", "Density", "0-100%: how full space is", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::NeonSize: {
+      static const NumericParamSpec s {"neon.size", "Size", "0-100%: how big the things are", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::NeonSpin: {
+      static const NumericParamSpec s {"neon.spin", "Spin", "0-100%: how fast each thing turns; 0 holds them", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::NeonRibbons: {
+      static const NumericParamSpec s {"neon.ribbons", "Ribbons", "0-100%: how many ribbons wind round, 0 none", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::NeonWind: {
+      static const NumericParamSpec s {"neon.wind", "Wind", "0-100%: how much the path winds", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::NeonLook: {
+      static const NumericParamSpec s {"neon.look", "Look", "Degrees, 0-360: which way the camera looks, 0 ahead", 0, 360, 0, false, 5};
+      return &s;
+    }
+    case NumericParam::NeonRoll: {
+      static const NumericParamSpec s {"neon.roll", "Bank", "0-100%: how far the camera leans into the bends", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::NeonGlow: {
+      static const NumericParamSpec s {"neon.glow", "Glow", "0-100%: the neon haze", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::NeonFov: {
+      static const NumericParamSpec s {"neon.fov", "Lens", "0-100%: flat view only, 60 to 130 degrees across", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::NeonColour: {
+      static const NumericParamSpec s {"neon.colour", "Colour", "0-100%: turns every colour round the wheel", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::NeonBright: {
+      static const NumericParamSpec s {"neon.bright", "Brightness", "0-100%: overall brightness", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::NeonDetail: {
+      static const NumericParamSpec s {"neon.detail", "Detail", "0 coarse, 1 normal, 2 fine; finer costs more of the graphics card", 0, 2, 0, true, 1};
+      return &s;
+    }
+    case NumericParam::NeonPalette: {
+      static const NumericParamSpec s {"neon.palette", "Colours", "0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours", 0, kNeonDriftPalettes - 1, 0, true, 1};
+      return &s;
+    }
+    case NumericParam::NeonObjects: {
+      static const NumericParamSpec s {"neon.objects", "Objects", "0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours", 0, kNeonDriftObjectSets - 1, 0, true, 1};
+      return &s;
+    }
+    case NumericParam::NeonPictureOn: {
+      static const NumericParamSpec s {"neon.pictureon", "Picture on", "0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons", 0, kNeonDriftPictureOns - 1, 0, true, 1};
+      return &s;
+    }
     case NumericParam::CodeWidth:
     case NumericParam::CodeHeight: {
       static const NumericParamSpec w {"code.width", "Render width", "Pixels, 64-3840", 64, 3840, 0, true, 64};
@@ -1018,6 +1136,11 @@ inline bool readNumericParam(const Cue& cue, NumericParam id, double& out) {
     out = cue.layerStyle.*(e->field) * e->scale;
     return true;
   }
+  if (const int k = neonMixIndex(id); k >= 0) {
+    if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "neondrift") return false;
+    out = cue.neonDrift.mix[static_cast<std::size_t>(k)] * 100.0;
+    return true;
+  }
   const VideoSynthSettings& v = cue.videoSynth;
   switch (id) {
     case NumericParam::SubtitleSize:
@@ -1236,6 +1359,47 @@ inline bool readNumericParam(const Cue& cue, NumericParam id, double& out) {
       }
       return true;
     }
+    case NumericParam::NeonView:
+    case NumericParam::NeonSpeed:
+    case NumericParam::NeonDensity:
+    case NumericParam::NeonSize:
+    case NumericParam::NeonSpin:
+    case NumericParam::NeonRibbons:
+    case NumericParam::NeonWind:
+    case NumericParam::NeonLook:
+    case NumericParam::NeonRoll:
+    case NumericParam::NeonGlow:
+    case NumericParam::NeonFov:
+    case NumericParam::NeonColour:
+    case NumericParam::NeonBright:
+    case NumericParam::NeonDetail:
+    case NumericParam::NeonPalette:
+    case NumericParam::NeonObjects:
+    case NumericParam::NeonPictureOn: {
+      if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "neondrift") return false;
+      const NeonDriftSettings& n = cue.neonDrift;
+      switch (id) {
+        case NumericParam::NeonView: out = n.view; break;
+        case NumericParam::NeonSpeed: out = n.speed * 100.0; break;
+        case NumericParam::NeonDensity: out = n.density * 100.0; break;
+        case NumericParam::NeonSize: out = n.size * 100.0; break;
+        case NumericParam::NeonSpin: out = n.spin * 100.0; break;
+        case NumericParam::NeonRibbons: out = n.ribbons * 100.0; break;
+        case NumericParam::NeonWind: out = n.wind * 100.0; break;
+        case NumericParam::NeonLook: out = n.look * 360.0; break;
+        case NumericParam::NeonRoll: out = n.roll * 100.0; break;
+        case NumericParam::NeonGlow: out = n.glow * 100.0; break;
+        case NumericParam::NeonFov: out = n.fov * 100.0; break;
+        case NumericParam::NeonColour: out = n.colour * 100.0; break;
+        case NumericParam::NeonBright: out = n.bright * 100.0; break;
+        case NumericParam::NeonDetail: out = n.detail; break;
+        case NumericParam::NeonPalette: out = n.palette; break;
+        case NumericParam::NeonObjects: out = n.objects; break;
+        case NumericParam::NeonPictureOn: out = n.pictureOn; break;
+        default: break;
+      }
+      return true;
+    }
     case NumericParam::CodeWidth:
     case NumericParam::CodeHeight:
       if (!cueIsCodeSource(cue)) return false;
@@ -1314,6 +1478,10 @@ inline bool readNumericParam(const Cue& cue, NumericParam id, double& out) {
 }
 
 inline void writeNumericParam(Cue& cue, NumericParam id, double value) {
+  if (const int k = neonMixIndex(id); k >= 0) {
+    cue.neonDrift.mix[static_cast<std::size_t>(k)] = std::clamp(value / 100.0, 0.0, 1.0);
+    return;
+  }
   if (const StyleParamEntry* e = styleParam(id)) {
     cue.layerStyle.*(e->field) = std::clamp(value, e->spec.lo, e->spec.hi) / e->scale;
     return;
@@ -1434,6 +1602,23 @@ inline void writeNumericParam(Cue& cue, NumericParam id, double value) {
     case NumericParam::SutekhListens: cue.sutekh.listens = std::clamp(value / 100.0, 0.0, 1.0); break;
     case NumericParam::SutekhBright: cue.sutekh.bright = std::clamp(value / 100.0, 0.0, 1.0); break;
     case NumericParam::SutekhDetail: cue.sutekh.detail = std::clamp(static_cast<int>(std::lround(value)), 0, 2); break;
+    case NumericParam::NeonView: cue.neonDrift.view = std::clamp(static_cast<int>(std::lround(value)), 0, kNeonDriftViewCount - 1); break;
+    case NumericParam::NeonSpeed: cue.neonDrift.speed = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::NeonDensity: cue.neonDrift.density = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::NeonSize: cue.neonDrift.size = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::NeonSpin: cue.neonDrift.spin = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::NeonRibbons: cue.neonDrift.ribbons = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::NeonWind: cue.neonDrift.wind = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::NeonLook: cue.neonDrift.look = std::clamp(value, 0.0, 360.0) / 360.0; break;
+    case NumericParam::NeonRoll: cue.neonDrift.roll = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::NeonGlow: cue.neonDrift.glow = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::NeonFov: cue.neonDrift.fov = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::NeonColour: cue.neonDrift.colour = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::NeonBright: cue.neonDrift.bright = std::clamp(value / 100.0, 0.0, 1.0); break;
+    case NumericParam::NeonDetail: cue.neonDrift.detail = std::clamp(static_cast<int>(std::lround(value)), 0, 2); break;
+    case NumericParam::NeonPalette: cue.neonDrift.palette = std::clamp(static_cast<int>(std::lround(value)), 0, kNeonDriftPalettes - 1); break;
+    case NumericParam::NeonObjects: cue.neonDrift.objects = std::clamp(static_cast<int>(std::lround(value)), 0, kNeonDriftObjectSets - 1); break;
+    case NumericParam::NeonPictureOn: cue.neonDrift.pictureOn = std::clamp(static_cast<int>(std::lround(value)), 0, kNeonDriftPictureOns - 1); break;
     case NumericParam::CodeWidth: cue.width = static_cast<int>(std::lround(value)); break;
     case NumericParam::CodeHeight: cue.height = static_cast<int>(std::lround(value)); break;
     case NumericParam::VsSpeed:      v.speed = value; break;
@@ -1513,6 +1698,33 @@ inline std::vector<ParamRow> paramRowsForCue(const Cue& cue, bool includeHeading
       {"brightness", NumericParam::SutekhBright, "Overall brightness"},
       {"detail", NumericParam::SutekhDetail, "0 coarse, 1 normal, 2 fine. Finer costs more of the processor"},
     };
+    return rows;
+  }
+
+  if (cue.kind == CueKind::Pattern && type == "neondrift") {
+    rows = {
+      {"view", NumericParam::NeonView, "Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players"},
+      {"speed", NumericParam::NeonSpeed, "How fast it flies. 0 holds the camera still while things turn"},
+      {"density", NumericParam::NeonDensity, "How full space is"},
+      {"size", NumericParam::NeonSize, "How big the things are"},
+      {"spin", NumericParam::NeonSpin, "How fast each thing turns on its own axis"},
+      {"ribbons", NumericParam::NeonRibbons, "How many striped ribbons wind round the path. 0 none"},
+      {"wind", NumericParam::NeonWind, "How much the path winds. Things move aside to keep it clear"},
+      {"look", NumericParam::NeonLook, "Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round"},
+      {"bank", NumericParam::NeonRoll, "How far the camera leans into the bends"},
+      {"glow", NumericParam::NeonGlow, "The neon haze round everything lit"},
+      {"lens", NumericParam::NeonFov, "Flat view only: 0 is 60 degrees across, 100 is 130"},
+      {"colour", NumericParam::NeonColour, "Turns every colour round the wheel"},
+      {"brightness", NumericParam::NeonBright, "Overall brightness"},
+      {"detail", NumericParam::NeonDetail, "0 coarse, 1 normal, 2 fine. Finer looks further and costs more"},
+      {"colours", NumericParam::NeonPalette, "The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below"},
+      {"objects", NumericParam::NeonObjects, "Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models"},
+      {"picture on", NumericParam::NeonPictureOn, "Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons"},
+    };
+    for (int k = 0; k < kNeonDriftMixKinds; ++k) {
+      rows.push_back({neonDriftKindName(k), static_cast<NumericParam>(static_cast<int>(NumericParam::NeonMixCubes) + k),
+                      "How many of these fly past: 0 none, 50 as built, 100 twice as many"});
+    }
     return rows;
   }
 
@@ -2187,6 +2399,10 @@ inline std::vector<ChoiceRow> choiceRowsForCue(const Cue& cue) {
     switch (row.id) {
       case NumericParam::SwirlPalette: count = 5; name = swirlPaletteName; break;
       case NumericParam::SwirlMode: count = kSwirlModeCount; name = swirlModeName; break;
+      case NumericParam::NeonView: count = kNeonDriftViewCount; name = neonDriftViewName; break;
+      case NumericParam::NeonPalette: count = kNeonDriftPalettes; name = neonDriftPaletteName; break;
+      case NumericParam::NeonObjects: count = kNeonDriftObjectSets; name = neonDriftObjectsName; break;
+      case NumericParam::NeonPictureOn: count = kNeonDriftPictureOns; name = neonDriftPictureOnName; break;
       case NumericParam::MoireShape: count = kMoireShapeCount; name = moireShapeName; break;
       case NumericParam::MoirePalette: count = kMoirePaletteCount; name = moirePaletteName; break;
       case NumericParam::LumiaPalette: count = kLumiaPaletteCount; name = lumiaPaletteName; break;

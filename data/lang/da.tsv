@@ -6403,6 +6403,35 @@ light sweep	lysstrøg
 once, from the take	én gang, fra take
 over and over	igen og igen
 repeat	gentag
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 grov, 1 normal, 2 fin. Finere ser længere og koster mere
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 grov, 1 normal, 2 fin; finere kræver mere af grafikkortet
+0 flat, 1 360 (equirectangular)	0 flad, 1 360 (ækvirektangulær)
+0-100%: 0 holds the camera still	0-100%: 0 holder kameraet stille
+0-100%: flat view only, 60 to 130 degrees across	0-100%: kun flad visning, 60 til 130 grader bred
+0-100%: how big the things are	0-100%: hvor store tingene er
+0-100%: how far the camera leans into the bends	0-100%: hvor meget kameraet læner sig ind i svingene
+0-100%: how fast each thing turns; 0 holds them	0-100%: hvor hurtigt hver ting drejer; 0 holder dem stille
+0-100%: how full space is	0-100%: hvor fyldt rummet er
+0-100%: how many ribbons wind round, 0 none	0-100%: hvor mange bånd der snor sig rundt, 0 ingen
+0-100%: how much the path winds	0-100%: hvor meget stien snor sig
+0-100%: the neon haze	0-100%: neondisen
+Bank	Krængning
+Flat view only: 0 is 60 degrees across, 100 is 130	Kun flad visning: 0 er 60 grader bred, 100 er 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Flad, gennem en linse; eller 360, hele kuglen omkring kameraet i ét billede (ækvirektangulær), til kupler, VR og 360-afspillere
+How big the things are	Hvor store tingene er
+How far the camera leans into the bends	Hvor meget kameraet læner sig ind i svingene
+How fast each thing turns on its own axis	Hvor hurtigt hver ting drejer om sin egen akse
+How fast it flies. 0 holds the camera still while things turn	Hvor hurtigt den flyver. 0 holder kameraet stille, mens tingene drejer
+How full space is	Hvor fyldt rummet er
+How many striped ribbons wind round the path. 0 none	Hvor mange stribede bånd der snor sig om stien. 0 ingen
+How much the path winds. Things move aside to keep it clear	Hvor meget stien snor sig. Tingene flytter sig for at holde den fri
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (en flyvetur gennem neonrummet, flad eller 360)
+Ribbons	Bånd
+The neon haze round everything lit	Neondisen omkring alt, der lyser
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Hvor kameraet kigger hen: 0 frem, 180 bagud. Sæt en LFO på for at kigge rundt
+bank	krængning
+ribbons	bånd
+select a Neon Drift cue first	vælg først en Neon Drift-cue
 EDIT is on: the keys write notes	REDIGER er slået til: tasterne skriver noder
 INSTRUMENTS	INSTRUMENTER
 MUSIC CELL: no such row or channel	MUSIC CELL: den række eller kanal findes ikke
@@ -6436,3 +6465,17 @@ this build has no plugin host	denne build har ingen plugin-host
 at most 16 characters	højst 16 tegn
 MUSIC FX ADD: chain full (8)	MUSIC FX ADD: kæden er fuld (8)
 MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: kunne ikke indlæse det plugin
+Colours	Farver
+Objects	Objekter
+Picture on	Billede på
+colours	farver
+objects	objekter
+picture on	billede på
+your colours	dine farver
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 klub, 1 is, 2 solnedgang, 3 syre, 4 mono, 5 slik, 6 dine
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 alt, 1 former, 2 lys, 3 legetøj, 4 kun dine
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 dets egne paneler, 1 og skærmene, 2 og lygterne, 3 og båndene
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Farvesættet: klub, is, solnedgang, syre, mono, slik eller dine, valgt én ad gangen herunder
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Hvad der flyver forbi: alt, former, lys, legetøj eller kun dit eget billede, logo og modeller
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Hvor dit billede vises: på dets egne paneler, og så også på kubernes skærme, lygternes ruder og båndene
+effect stack full (6)	effektstakken er fuld (6)

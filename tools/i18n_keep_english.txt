@@ -2988,6 +2988,17 @@ zu	STATUS | MACHINES | MACHINE|FROM|TO <1-29|year|name> | TRAVEL|LINGER|GLIDE|SP
 *	SET <machine> <control> <0-100> | RESET <machine|ALL> | KNOBS <machine> (a machine by 1-29, year or name; SUTEKH MACHINES lists them)
 *	STATUS | MACHINES | MACHINE|FROM|TO <1-29|year|name> | TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT <0-100> | BOUNCE ON|OFF | DETAIL <0-2|coarse|normal|fine> | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value] | SET <machine> <control> <0-100> | RESET <machine|ALL> | KNOBS <machine>
 *	STYLE SHAPE: AUTO, BOX or SHAPE
+# 2026-12-21: Neon Drift. The source's name stays English, as Lumia and the Sutekh
+# Time Tunneller do; its remote command syntax is typed as written.
+*	Neon Drift
+*	LFO <SPEED|DENSITY|SIZE|SPIN|RIBBONS|WIND|LOOK|BANK|GLOW|LENS|COLOUR|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]
+*	STATUS | VIEW FLAT|360 | SPEED|DENSITY|SIZE|SPIN|RIBBONS|WIND|BANK|GLOW|LENS|COLOUR|BRIGHT <0-100> | LOOK <0-360> | DETAIL <0-2|coarse|normal|fine> | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value] | PALETTE <club|ice|sunset|acid|mono|candy|yours> | PAINT <1-7> <colour> | OBJECTS <everything|shapes|lights|toys|yours> | MIX <kind> <0-100> | PICTUREON <panels|screens|lanterns|ribbons> | PICTURE <file|NONE> | LOGO <file|NONE> | MODEL ADD <file> | MODEL OFF | MODEL CLEAR
+*	PALETTE <club|ice|sunset|acid|mono|candy|yours>
+*	OBJECTS <everything|shapes|lights|toys|yours>
+*	PICTUREON <panels|screens|lanterns|ribbons>
+*	PAINT <1-7> <colour>: a hex, three numbers or a name
+*	MIX <cubes|frames|triangles|lanterns|discs|balls|arrows|lamps|rings|crystals|cages|pills|stars|drums|pictures|logos|models> <0-100>: 0 none, 50 as built, 100 twice as many
+*	MODEL ADD <file> | MODEL OFF | MODEL CLEAR
 kab	0 swirl, 1 strata, 2 paint, 3 echo
 kab	Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)
 lum	0 swirl, 1 strata, 2 paint, 3 echo
@@ -3017,3 +3028,12 @@ fr	INSTRUMENTS
 *	MUSIC SENDS ADD [name] | DEL <n> | NAME <n> <name>
 *	MUSIC SENDS ADD: at most 4 sends
 *	MUSIC VIEW: PATTERN, FX or MIX
+*	MST
+*	MUSIC PIC ADD: chain full (6)
+*	MUSIC PIC COLOUR: expected #rrggbb
+*	MUSIC PIC MOVE: to a place in the chain
+*	MUSIC PIC: a channel, 1-
+*	MUSIC VIEW FX|MIX [strip] [SOUND|PICTURE]
+*	MUSIC PIC <channel> ADD <effect> | CLEAR | <n> OFF|BYPASS|MOVE|CHOICE|COLOUR|LFO or <n> <amount> [a b c d e f]
+*	MUSIC PIC <channel> <n>: OFF, BYPASS, MOVE, CHOICE, COLOUR, LFO or <amount> [a b c d e f]
+*	MUSIC PIC LFO: slot must be A-D, E for the amount, or F/G for the fifth and sixth sliders
