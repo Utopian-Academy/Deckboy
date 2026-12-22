@@ -141,7 +141,9 @@ def main():
             before = None
             while step is not None:
                 time.sleep(3.0)   # the teachers' lines type themselves out
-                title = re.sub(r"[^a-z0-9]+", "-", reply.split(" says:")[0].split(" of %d " % count)[-1].lower()).strip("-")
+                _, _, reply = step_of(db)
+                words = re.search(r"step \d+ of \d+ ((?:[A-Z0-9'!.]+ ?)+)", reply)
+                title = re.sub(r"[^a-z0-9]+", "-", words.group(1).lower()).strip("-") if words else ""
                 snap(db, out, "lesson-%02d-%s" % (step, title or "card"))
                 if step == 4 and ffmpeg:
                     before = render(db, out, "lesson-before", ffmpeg)

@@ -1800,7 +1800,10 @@
          [this, musicRect] {
            if (!musicEdit_) return musicRect(kMbEdit, 0);
            return musicRect(kMbCell, 0);
-         }, nullptr},
+         },
+         // The song played on from FROM THE TOP and the page followed it:
+         // stop it and come back to pattern 00, where the swap is.
+         [this] { lessonTrackerToPatternZero(0); }},
         {"A NOTE OF YOUR OWN", nullptr,
          "Go to row 3B under Tune, onto the note, and press a key on the bottom two rows of your keyboard. They are a piano.",
          "Z is C, S is C sharp, X is D, and on up. The new note plays your soloist; I picked it in the instrument list for you.",
@@ -1819,6 +1822,7 @@
          },
          [musicRect] { return musicRect(kMbCell, 0x3B * 16); },
          [this, tuneCell, tuneNotes, notesBefore] {
+           lessonTrackerToPatternZero(musicRow_);
            *notesBefore = tuneNotes();
            if (const deckboy::music::Cell* c = tuneCell(0)) {
              if (c->inst > 0) musicInst_ = c->inst;
@@ -1831,7 +1835,10 @@
          [this] { return musicPlays_ > lessonCount_; },
          [this] { musicPlay(true); },
          [musicRect] { return musicRect(kMbPlayPattern, 0); },
-         [this] { lessonCount_ = musicPlays_; }},
+         [this] {
+           lessonTrackerToPatternZero(musicRow_);   // > PATTERN plays the one on the page
+           lessonCount_ = musicPlays_;
+         }},
         {"BRAVO", nullptr,
          "A tracker, a new soloist and a note of your own, skapi. The players are real musicians on film; their names are in CREDITS.txt, beside the clips.",
          "OPEN takes any PoopTracker song, and a clip dropped on the page becomes an instrument. Your whole show can be a band.",
