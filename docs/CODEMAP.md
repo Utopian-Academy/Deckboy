@@ -50,7 +50,9 @@ bodies of App**, not separate translation units. The whole app plus engine is
 | `app/app_cue_settings.ipp` | 1,500 | The selected cue's setters: end action, geometry, keying, markers, timers, direction (included by `app_cue_transport.ipp`) |
 | `app/app_render_main.ipp` | 2,800 | Control-window Program/Transport panel, timeline, inspector host, loading animations |
 | `app/app_project_state.ipp` | 2,600 | `saveProject`/`loadProject` (tab-delimited `.deckboy`), STATUS/STATE JSON snapshot builders, undo snapshots, workspace persistence |
-| `app/app_cue_mgmt.ipp` | 2,200 | Import (async ffprobe), add/delete/reorder cues, cue editing actions, clipboard |
+| `app/app_cue_mgmt.ipp` | 6,800 | Import (async ffprobe), add/delete/reorder cues, cue editing actions, clipboard |
+| `app/app_cue_import.ipp` | 1,300 | Surf, slide decks, M3U lists, notes into cues, watch folders, media browser (included by `app_cue_mgmt.ipp`) |
+| `app/app_media_convert.ipp` | 1,400 | The media converter, encoder catalog and settings, still of a frame, HAP/datamosh prep (included by `app_cue_mgmt.ipp`) |
 | `app/app_remote_command.ipp` | 2,100 | `handleRemoteCommand()` text-command dispatcher (Companion/OSC/HyperDeck all funnel here) |
 | `app/app_render_settings.ipp` | 5,500 | Settings modal render |
 | `app/app_settings_actions.ipp` | 3,000 | `handleSettingsClick` Part1/2/3 and the phone, sync and no-screen handlers (included by `app_render_settings.ipp`) |
