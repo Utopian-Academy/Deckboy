@@ -1572,7 +1572,10 @@ that channel's tile alone. **~** beside a knob makes it move by itself, a bar
 at a time with the song. **Sxx**, **Ixx** and **Gxy** still work: the picture
 punches and inverts first, then goes through the effects, and the tile grows
 with them on it. They are drawn on the graphics card where it has them, and
-they are in **RENDER** too. Datamosh, Motion Puppet and Text Mode need a whole
+they are in **RENDER** too. On a computer without that, ten channels of a heavy
+effect like **glow** at full size can ask for more than the processor has: use
+fewer, or RENDER the song and play the file, which is also how a song plays on
+Deckboy Mini. Datamosh, Motion Puppet and Text Mode need a whole
 cue, so they are not in this list; put them on the cue that plays the song.
 
 **Sends.** **+ SEND** makes a track of its own for an echo or a room, up to

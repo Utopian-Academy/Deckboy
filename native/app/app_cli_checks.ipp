@@ -1855,6 +1855,10 @@
           }
           std::snprintf(line, sizeof(line), "  its picture is %.2f of 255 from the processor's, on average", sum / (3.0 * w * h));
           std::cout << line << '\n';
+          if (sum / (3.0 * w * h) > 4.0) {
+            std::cout << "  FAIL: that is another picture\n";
+            result = 1;
+          }
         }
         SDL_DestroySurface(rgba);
         SDL_DestroySurface(read);

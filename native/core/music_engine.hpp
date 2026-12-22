@@ -1562,6 +1562,20 @@ inline const std::vector<std::uint8_t>& runTileEffects(const DrawList& L, const 
   return m.pixels;
 }
 
+// These tiles through their effects, side by side on the processor's cores.
+// (An effect that would split its own rows runs them itself when it is already
+// on one of those cores: RowPool.) The pixels are in the memory, by channel.
+inline void runTilesEffects(const DrawList& L, const std::vector<std::size_t>& which, PictureMemory& memory) {
+  for (const std::size_t i : which) (void) memory.channels[L.tiles[i].channel];   // made before anything reads the map
+  if (which.size() < 2) {
+    for (const std::size_t i : which) runTileEffects(L, L.tiles[i], memory);
+    return;
+  }
+  effects::detail::RowPool::instance().run(static_cast<int>(which.size()), [&](int k) {
+    runTileEffects(L, L.tiles[which[static_cast<std::size_t>(k)]], memory);
+  });
+}
+
 inline void rasterDrawList(const DrawList& L, std::uint8_t* rgba, int stride, PictureMemory* memory) {
   const int w = L.w, h = L.h;
   const auto fill = [&](int x0, int y0, int x1, int y1, std::uint32_t rgb, double alpha) {
@@ -1580,14 +1594,20 @@ inline void rasterDrawList(const DrawList& L, std::uint8_t* rgba, int stride, Pi
       }
     }
   };
+  PictureMemory once;   // no viewer of its own: nothing to remember
+  PictureMemory& remembered = memory ? *memory : once;
+  std::vector<std::size_t> treated;
+  for (std::size_t i = 0; i < L.tiles.size(); ++i) {
+    if (L.tiles[i].effects && L.tiles[i].x1 > L.tiles[i].x0 && L.tiles[i].y1 > L.tiles[i].y0) treated.push_back(i);
+  }
+  runTilesEffects(L, treated, remembered);
   for (const TileDraw& D : L.tiles) {
     const int cx0 = D.x0, cy0 = D.y0, cx1 = D.x1, cy1 = D.y1;
     if (cx1 <= cx0 || cy1 <= cy0) continue;
     // the tile cleared first: a grown tile covers what is under it
     fill(cx0, cy0, cx1, cy1, 0x000000, 1.0);
     if (D.effects) {
-      PictureMemory once;
-      const std::vector<std::uint8_t>& done = runTileEffects(L, D, memory ? *memory : once);
+      const std::vector<std::uint8_t>& done = remembered.channels[D.channel].pixels;
       for (int y = cy0; y < cy1; ++y) {
         const std::uint8_t* s = done.data() + static_cast<std::size_t>(y - cy0) * static_cast<std::size_t>(cx1 - cx0) * 4u;
         std::uint8_t* d = rgba + static_cast<std::size_t>(y) * static_cast<std::size_t>(stride) + static_cast<std::size_t>(cx0) * 4;

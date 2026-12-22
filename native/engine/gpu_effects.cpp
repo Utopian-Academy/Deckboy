@@ -3592,27 +3592,8 @@ void trackerTrim(GpuEffects* g) {
   }
 }
 
-// A CHANNEL'S TILE THROUGH ITS PICTURE EFFECTS, as a texture to put in the
-// frame: on the card when it has every effect in the chain, on the processor
-// when it does not -- the same picture either way, as a cue's own chain has.
-// The tile is drawn on the processor first, at its size on the output: the
-// card's effects take pixels, and ten tiles are one frame's worth of them.
-constexpr int kTrackerTileSlots = 1 << 16;   // the effect slots of tiles, clear of the decks' own
-SDL_Texture* trackerTileWithEffects(GpuEffects* g, int slot, const deckboy::music::DrawList& L,
-                                    const deckboy::music::TileDraw& D) {
-  namespace music = deckboy::music;
-  const int w = D.x1 - D.x0, h = D.y1 - D.y0;
-  if (w < 2 || h < 2) return nullptr;
-  const int key = slot * 16 + D.channel;
-  if (gpuEffectsSupportStack(*D.effects)) {
-    static thread_local std::vector<std::uint8_t> pixels;
-    music::rasterTileAlone(L, D, pixels);
-    if (SDL_Texture* done = runGpuEffects(g, kTrackerTileSlots + key, pixels.data(), w, h, *D.effects,
-                                          music::tileEffectContext(L, D))) {
-      return done;
-    }
-  }
-  const std::vector<std::uint8_t>& done = music::runTileEffects(L, D, g->trackerMemory[slot]);
+// A tile the processor made, in a texture of its own.
+SDL_Texture* trackerTileTexture(GpuEffects* g, int key, const std::vector<std::uint8_t>& done, int w, int h) {
   SDL_Texture*& t = g->trackerTiles[key];
   if (t) {
     float tw = 0, th = 0;
@@ -3625,6 +3606,41 @@ SDL_Texture* trackerTileWithEffects(GpuEffects* g, int slot, const deckboy::musi
   if (!t) t = deckboyCreateTexture(g->renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STREAMING, w, h);
   if (!t || !SDL_UpdateTexture(t, nullptr, done.data(), w * 4)) return nullptr;
   return t;
+}
+
+// A CHANNEL'S TILE THROUGH ITS PICTURE EFFECTS, as a texture to put in the
+// frame: on the card when it has every effect in the chain, on the processor
+// when it does not -- the same picture either way, as a cue's own chain has.
+// The tile is drawn on the processor first, at its size on the output: the
+// card's effects take pixels, and ten tiles are one frame's worth of them.
+constexpr int kTrackerTileSlots = 1 << 16;   // the effect slots of tiles, clear of the decks' own
+std::vector<SDL_Texture*> trackerTilesWithEffects(GpuEffects* g, int slot, const deckboy::music::DrawList& L) {
+  namespace music = deckboy::music;
+  std::vector<SDL_Texture*> out(L.tiles.size(), nullptr);
+  music::PictureMemory& memory = g->trackerMemory[slot];
+  std::vector<std::size_t> card, processor;
+  for (std::size_t i = 0; i < L.tiles.size(); ++i) {
+    const music::TileDraw& D = L.tiles[i];
+    if (!D.effects || D.x1 - D.x0 < 2 || D.y1 - D.y0 < 2) continue;
+    (gpuEffectsSupportStack(*D.effects) ? card : processor).push_back(i);
+    (void) memory.channels[D.channel];
+  }
+  fx::detail::RowPool::instance().run(static_cast<int>(card.size()), [&](int k) {
+    const music::TileDraw& D = L.tiles[card[static_cast<std::size_t>(k)]];
+    music::rasterTileAlone(L, D, memory.channels.at(D.channel).pixels);
+  });
+  for (const std::size_t i : card) {
+    const music::TileDraw& D = L.tiles[i];
+    out[i] = runGpuEffects(g, kTrackerTileSlots + slot * 16 + D.channel, memory.channels[D.channel].pixels.data(),
+                           D.x1 - D.x0, D.y1 - D.y0, *D.effects, music::tileEffectContext(L, D));
+    if (!out[i]) processor.push_back(i);   // the card would not: the processor's is the same picture
+  }
+  music::runTilesEffects(L, processor, memory);
+  for (const std::size_t i : processor) {
+    out[i] = trackerTileTexture(g, slot * 16 + L.tiles[i].channel, memory.channels[L.tiles[i].channel].pixels,
+                                L.tiles[i].x1 - L.tiles[i].x0, L.tiles[i].y1 - L.tiles[i].y0);
+  }
+  return out;
 }
 
 SDL_Texture* drawTrackerOnCard(GpuEffects* g, int slot, const SourcePlan& plan) {
@@ -3645,12 +3661,7 @@ SDL_Texture* drawTrackerOnCard(GpuEffects* g, int slot, const SourcePlan& plan) 
     if (!target) return nullptr;
   }
   // The tiles that have effects first, before the renderer is pointed here.
-  std::vector<SDL_Texture*> treated(L.tiles.size(), nullptr);
-  for (std::size_t i = 0; i < L.tiles.size(); ++i) {
-    if (L.tiles[i].effects && L.tiles[i].x1 > L.tiles[i].x0 && L.tiles[i].y1 > L.tiles[i].y0) {
-      treated[i] = trackerTileWithEffects(g, slot, L, L.tiles[i]);
-    }
-  }
+  const std::vector<SDL_Texture*> treated = trackerTilesWithEffects(g, slot, L);
   // The renderer's state is the output's: put back what this changes.
   SDL_Texture* previous = SDL_GetRenderTarget(r);
   Uint8 pr = 0, pg = 0, pb = 0, pa = 0;
