@@ -77,11 +77,25 @@ def pattern_line(song, row):
     return m.group(1).strip() if m else ""
 
 
-def render(db, out, name, ffmpeg):
+def wait_loaded(db, seconds=60.0):
+    """Every instrument's clip read: a render refuses while one is still loading."""
+    deadline = time.monotonic() + seconds
+    reply = ""
+    while time.monotonic() < deadline:
+        reply = db.send("MUSIC LOADED")
+        m = re.search(r"loaded=(\d+) failed=(\d+) of (\d+)", reply)
+        if m and int(m.group(1)) + int(m.group(2)) == int(m.group(3)) and int(m.group(3)) > 0:
+            return m.group(2) == "0", reply
+        time.sleep(0.5)
+    return False, reply
+
+
+def render(db, out, name, ffmpeg, seconds=7, size="540x960"):
     path = out / (name + ".mp4")
     if path.exists():
         path.unlink()
-    db.send("MUSIC RENDER %s 7 540x960" % path)
+    wait_loaded(db)
+    db.send("MUSIC RENDER %s %s %s" % (path, seconds, size))
     deadline = time.monotonic() + 90
     status = ""
     while time.monotonic() < deadline:
@@ -118,6 +132,12 @@ def main():
             note("...with the tune's instrument named once, on row 00",
                  pattern_line(song, 0).startswith("A-3 01") and pattern_line(song, 3).startswith("E-4 .."),
                  (pattern_line(song, 0), pattern_line(song, 3)))
+            ok, reply = wait_loaded(db)
+            note("every clip of the song is read", ok, reply)
+            if ffmpeg:
+                # The whole song as Deckboy renders it: the site's clip.
+                whole = render(db, out, "deckboy-collage-song", ffmpeg, 0, "720x1280")
+                note("the whole song renders to a file", bool(whole), whole)
             before = None
             while step is not None:
                 time.sleep(3.0)   # the teachers' lines type themselves out
