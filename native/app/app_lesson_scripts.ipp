@@ -1689,6 +1689,163 @@
       lessons_.push_back(std::move(l));
     }
 
+    // ── Prof. Video: The tracker (the found orchestra, Madame Hex) ────────
+    // James, 2026-12-22, on the Deckboy Collage demo song: "this will be part
+    // of the new lesson teaching the tracker?" So the song is the practice
+    // show: play it, swap a clip, write a note, hear the difference. The
+    // players are real musicians on film (data/demos/collage-*/CREDITS.txt;
+    // the import puts CREDITS.txt beside the clips it unpacks).
+    {
+      LessonDef l;
+      l.id = "tracker";
+      l.videoTrack = true;
+      l.title = "The tracker";
+      l.about = "The music tracker: play a song of clips, swap a player, write a note, hear the difference.";
+      l.show = "The found orchestra, with Madame Hex";
+      l.setup = [this] {
+        musicOpenDemo(nullptr, "tracker-collage.poop");
+        // The tune's first note names its instrument and the rest leave the
+        // column empty, as trackers allow: the channel keeps the instrument
+        // it last had. So one number swaps the whole line.
+        auto& s = musicSong();
+        if (!s.patterns.empty()) {
+          bool first = true;
+          for (auto& row : s.patterns[0].rows) {
+            if (row.empty() || row[0].note < 0) continue;
+            if (!first) row[0].inst = 0;
+            first = false;
+          }
+        }
+        project_.dashboardMode = 0;
+        project_.trackerMusicMode = false;
+        markProjectDirty();
+      };
+      auto musicRect = [this](int code, int value) {
+        const int want = musicParam(code, value);
+        for (const auto& b : dashButtons_) {
+          if (b.action == QuickAction::TrackerMusic && b.rect.w > 0 && b.param == want) return b.rect;
+        }
+        return SDL_Rect {};
+      };
+      auto trackerTabRect = [this] {
+        for (const auto& b : dashButtons_) {
+          if (b.action == QuickAction::TrackerToggle && b.rect.w > 0) return b.rect;
+        }
+        return SDL_Rect {};
+      };
+      auto tuneCell = [this](int row) -> deckboy::music::Cell* {
+        auto& s = musicSong();
+        if (s.patterns.empty() || row >= static_cast<int>(s.patterns[0].rows.size())) return nullptr;
+        auto& r = s.patterns[0].rows[static_cast<std::size_t>(row)];
+        return r.empty() ? nullptr : &r[0];
+      };
+      auto tuneNotes = [this] {
+        std::vector<int> notes;
+        const auto& s = musicSong();
+        if (!s.patterns.empty()) {
+          for (const auto& row : s.patterns[0].rows) notes.push_back(row.empty() ? -1 : row[0].note);
+        }
+        return notes;
+      };
+      auto notesBefore = std::make_shared<std::vector<int>>();
+      l.steps = {
+        {"THE FOUND ORCHESTRA", nullptr,
+         "An orchestra of strangers, skapi: players filmed all over the world, and a bandleader who counts in hex. Press START.",
+         "A tracker plays notes down a page. In its music mode every note plays a clip, its sound and its picture together.",
+         "MADAME HEX", "Zero-zero, zero-one, zero-two... Players! The page, please. From the top.",
+         none, nullptr, noTarget, nullptr},
+        {"THE TRACKER", "CTRL+D",
+         "Press DASH, then the TRACKER tab, then MUSIC.",
+         "SHOW is the tracker that fires cues. MUSIC is the one that plays them like instruments.",
+         "MADAME HEX", "Music. At last. The cues can wait in the corridor.",
+         [this] { return musicTrackerOpen(); },
+         [this] {
+           dashboardOverlayOpen_ = true;
+           project_.dashboardMode = 1;
+           project_.trackerMusicMode = true;
+           markProjectDirty();
+         },
+         [this, musicRect, trackerTabRect] {
+           if (!dashboardOverlayOpen_) return tutorialButtonRect("DASH");
+           if (project_.dashboardMode != 1) return trackerTabRect();
+           return project_.trackerMusicMode ? SDL_Rect {} : musicRect(kMbModeMusic, 0);
+         }, nullptr},
+        {"FROM THE TOP", "ENTER",
+         "Press > SONG. Each column is a channel, each line a row, and each player comes in when a note reaches them.",
+         "The tiles are the channels: a marimba, a reed, a brass grandfather of the tuba, and drums from three continents.",
+         "MADAME HEX", "Listen to the marimba. On the beat. Always on the beat.",
+         [this] { return musicPlays_ > lessonCount_; },
+         [this] { musicPlay(false); },
+         [musicRect] { return musicRect(kMbPlaySong, 0); },
+         [this] { lessonCount_ = musicPlays_; }},
+        {"SWAP A PLAYER", nullptr,
+         "Press EDIT. Click row 00 under Tune, move onto the 1 of 01 with the arrow keys, and type 5.",
+         "The two digits after a note say which instrument plays it. Left empty, the channel keeps the last one, so one digit swaps the whole tune.",
+         "MADAME HEX", "A new soloist! The log xylophone. The marimba may sit. Quietly.",
+         [tuneCell] {
+           const deckboy::music::Cell* c = tuneCell(0);
+           return c && c->inst > 0 && c->inst != 1;
+         },
+         [this, tuneCell] {
+           musicEdit_ = true;
+           musicRow_ = 0;
+           musicCh_ = 0;
+           musicField_ = 2;
+           if (deckboy::music::Cell* c = tuneCell(0)) {
+             pushUndoSnapshot();
+             c->inst = 5;
+             musicChanged();
+           }
+         },
+         [this, musicRect] {
+           if (!musicEdit_) return musicRect(kMbEdit, 0);
+           return musicRect(kMbCell, 0);
+         }, nullptr},
+        {"A NOTE OF YOUR OWN", nullptr,
+         "Go to row 3B under Tune, onto the note, and press a key on the bottom two rows of your keyboard. They are a piano.",
+         "Z is C, S is C sharp, X is D, and on up. The new note plays your soloist; I picked it in the instrument list for you.",
+         "MADAME HEX", "A different ending. Bold. I like bold.",
+         [tuneNotes, notesBefore] { return !notesBefore->empty() && tuneNotes() != *notesBefore; },
+         [this, tuneCell] {
+           musicEdit_ = true;
+           musicRow_ = 0x3B;
+           musicCh_ = 0;
+           musicField_ = 0;
+           if (deckboy::music::Cell* c = tuneCell(0x3B)) {
+             pushUndoSnapshot();
+             c->note = 5 * 12 + 4;   // E-5 (C-0 is 0): the tune now ends a fifth above its A
+             musicChanged();
+           }
+         },
+         [musicRect] { return musicRect(kMbCell, 0x3B * 16); },
+         [this, tuneCell, tuneNotes, notesBefore] {
+           *notesBefore = tuneNotes();
+           if (const deckboy::music::Cell* c = tuneCell(0)) {
+             if (c->inst > 0) musicInst_ = c->inst;
+           }
+         }},
+        {"HEAR IT", "CTRL+ENTER",
+         "Press > PATTERN to hear it again, with your soloist and your ending.",
+         "Same song, different players. The clips follow whatever you write.",
+         "MADAME HEX", "Again! From row zero-zero! With feeling!",
+         [this] { return musicPlays_ > lessonCount_; },
+         [this] { musicPlay(true); },
+         [musicRect] { return musicRect(kMbPlayPattern, 0); },
+         [this] { lessonCount_ = musicPlays_; }},
+        {"BRAVO", nullptr,
+         "A tracker, a new soloist and a note of your own, skapi. The players are real musicians on film; their names are in CREDITS.txt, beside the clips.",
+         "OPEN takes any PoopTracker song, and a clip dropped on the page becomes an instrument. Your whole show can be a band.",
+         "MADAME HEX", "Players, bow. You too. Everyone bow. Not the metronome.",
+         none, nullptr, noTarget, nullptr},
+      };
+      l.steps[3].react = [this, tuneCell]() -> const char* {
+        const deckboy::music::Cell* c = tuneCell(0);
+        if (!c || c->inst <= 1 || c->inst == 5) return nullptr;
+        return "That is not the xylophone. ...But it is brave. Keep it.";
+      };
+      lessons_.push_back(std::move(l));
+    }
+
     // ── Prof. Video: Reading the scopes (The Signal Files, again) ─────────
     {
       LessonDef l;

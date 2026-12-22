@@ -597,6 +597,13 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_tracker_music.py --exe ./build/Deckboy --out build/tracker-music
 
+      # The tracker lesson (the Collage song as its practice show): a picture
+      # of every card, the swap and the note read back from the song, and the
+      # first pattern rendered before and after them, uploaded with the above.
+      - name: The tracker lesson
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_lesson.py --exe ./build/Deckboy --out build/tracker-music
+
       - name: Upload the music mode's pictures and clips
         if: always() && matrix.features == 'all'
         continue-on-error: true

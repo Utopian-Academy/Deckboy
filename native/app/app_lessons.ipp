@@ -741,6 +741,9 @@
       lessonSpokenWas_.reset();
     }
     stopAllDecksForLesson();
+    // The tracker lesson's song: the music engine plays a copy of the show's
+    // song, and the practice show is about to be handed back.
+    musicStop();
     handDeskBack({tutorial_.returnTo, tutorial_.outputsWere, tutorial_.dimmerWas});
     tutorial_.lesson = 0;
     if (finished) {

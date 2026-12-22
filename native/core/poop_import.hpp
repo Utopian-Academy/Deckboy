@@ -202,6 +202,10 @@ struct PoopImport {
   ParseResult parsed;
   // instrument n (1-based) -> the bytes of its video, and the name it had
   std::map<int, std::pair<std::string, std::vector<std::uint8_t>>> videos;
+  // CREDITS.txt at the zip's root, if the song carries one: who filmed the
+  // clips and under what licence. It goes beside the clips when they are
+  // unpacked, so a CC BY credit travels with the files it is owed for.
+  std::string credits;
 };
 
 // A .poop's bytes to a song. Errors are in parsed.errors (zip trouble first).
@@ -238,6 +242,11 @@ inline PoopImport importPoop(const std::vector<std::uint8_t>& bytes) {
       continue;
     }
     R.videos[static_cast<int>(i + 1)] = {v, it->second};
+  }
+  for (const auto& [name, data] : zip) {
+    std::string lower = name;
+    for (char& c : lower) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    if (lower == "credits.txt") R.credits.assign(data.begin(), data.end());
   }
   return R;
 }

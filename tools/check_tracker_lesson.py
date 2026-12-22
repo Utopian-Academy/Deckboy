@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""The tracker lesson, card by card, with pictures and a before-and-after clip.
+
+WHY THIS EXISTS. James, 2026-12-22, on the Deckboy Collage demo song:
+"this will be part of the new lesson teaching the tracker?" The lesson plays
+the song, swaps the tune's player with one digit, writes a note, and plays the
+pattern again. check_lessons.py walks every lesson with SHOW ME; this one
+keeps a picture of each card for a person to look at, checks that the swap and
+the note landed in the song itself, and renders the first pattern before and
+after them, so the difference can be heard as well as read.
+
+    python tools/check_tracker_lesson.py --exe build/Deckboy --out build/tracker-music
+"""
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from example_show_runtime import Runtime  # noqa: E402
+
+SEED = "update_check\t0\nui_sounds\t0\nui_scale\t1.0\n"
+fails = []
+
+
+def note(name, ok, info=""):
+    print("  %-60s %s" % (name, "ok" if ok else "FAIL  " + str(info)[:240]), flush=True)
+    if not ok:
+        fails.append(name)
+
+
+def step_of(db):
+    reply = db.send("TUTORIAL STATUS")
+    found = re.search(r"step (\d+) of (\d+) (.*?)(?: says:|$)", reply)
+    return (int(found.group(1)), int(found.group(2)), reply) if found else (None, None, reply)
+
+
+def wait_file(path, seconds=20.0, min_size=1000):
+    deadline = time.monotonic() + seconds
+    last = -1
+    while time.monotonic() < deadline:
+        if path.exists() and path.stat().st_size >= min_size:
+            size = path.stat().st_size
+            if size == last:
+                return True
+            last = size
+        time.sleep(0.4)
+    return False
+
+
+def snap(db, out, name):
+    bmp = out / (name + ".bmp")
+    if bmp.exists():
+        bmp.unlink()
+    db.send("UISNAP %s" % bmp)
+    if not wait_file(bmp, 10.0):
+        return None
+    try:
+        from PIL import Image
+        png = bmp.with_suffix(".png")
+        Image.open(bmp).save(png)
+        bmp.unlink()
+        return png
+    except Exception:  # noqa: BLE001 -- a picture for people, never the verdict
+        return bmp
+
+
+def pattern_line(song, row):
+    """One row of pattern 00 from MUSIC SONG's reply ("RR | C-4 01 40 ... | ...")."""
+    m = re.search(r"(?:^|// )%02X \| ([^|/]*)" % row, song)
+    return m.group(1).strip() if m else ""
+
+
+def render(db, out, name, ffmpeg):
+    path = out / (name + ".mp4")
+    if path.exists():
+        path.unlink()
+    db.send("MUSIC RENDER %s 7 540x960" % path)
+    deadline = time.monotonic() + 90
+    status = ""
+    while time.monotonic() < deadline:
+        status = db.send("MUSIC")
+        if 'render="rendered' in status or 'render="failed' in status:
+            break
+        time.sleep(0.5)
+    ok = 'render="rendered' in status and wait_file(path, 10.0, 20000)
+    return path if ok else None
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--exe", required=True)
+    parser.add_argument("--out", default="tracker-music")
+    args = parser.parse_args()
+    out = Path(args.out).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    ffmpeg = shutil.which("ffmpeg")
+    work = Path(tempfile.mkdtemp(prefix="deckboy-tracker-lesson-"))
+    try:
+        folder = work / "show"
+        folder.mkdir()
+        show = folder / "show.deckboy"
+        show.write_text(SEED, encoding="utf8")
+        with Runtime(os.path.abspath(args.exe), folder / "run", show) as db:
+            time.sleep(1.0)
+            print("check: the tracker lesson, card by card")
+            db.send("LESSONS START tracker")
+            step, count, reply = step_of(db)
+            note("the tracker lesson starts on step 1", step == 1 and count == 7, reply)
+            song = db.send("MUSIC SONG")
+            note("its practice show holds the Deckboy Collage", "Deckboy Collage" in song, song[:200])
+            note("...with the tune's instrument named once, on row 00",
+                 pattern_line(song, 0).startswith("A-3 01") and pattern_line(song, 3).startswith("E-4 .."),
+                 (pattern_line(song, 0), pattern_line(song, 3)))
+            before = None
+            while step is not None:
+                time.sleep(3.0)   # the teachers' lines type themselves out
+                title = re.sub(r"[^a-z0-9]+", "-", reply.split(" says:")[0].split(" of %d " % count)[-1].lower()).strip("-")
+                snap(db, out, "lesson-%02d-%s" % (step, title or "card"))
+                if step == 4 and ffmpeg:
+                    before = render(db, out, "lesson-before", ffmpeg)
+                if step == count:
+                    break
+                db.send("TUTORIAL SHOWME")
+                deadline = time.monotonic() + 8
+                now = step
+                while time.monotonic() < deadline and now == step:
+                    time.sleep(0.2)
+                    now, _, reply = step_of(db)
+                note("step %d passes by what SHOW ME did" % step, now == step + 1, reply)
+                if now == step:
+                    break
+                if step in (3, 6):
+                    time.sleep(2.5)   # the song, then the new version, playing
+                    snap(db, out, "lesson-%02d-playing" % step)
+                step = now
+            song = db.send("MUSIC SONG")
+            note("the swap is in the song: row 00 plays instrument 05", pattern_line(song, 0).startswith("A-3 05"),
+                 pattern_line(song, 0))
+            note("the new note is in the song: row 3B is E-5", pattern_line(song, 0x3B).startswith("E-5"),
+                 pattern_line(song, 0x3B))
+            if ffmpeg:
+                after = render(db, out, "lesson-after", ffmpeg)
+                note("the first pattern rendered before and after", bool(before and after), (before, after))
+                if before and after:
+                    joined = out / "lesson-before-and-after.mp4"
+                    run = subprocess.run([ffmpeg, "-nostdin", "-loglevel", "error", "-y", "-i", str(before), "-i",
+                                          str(after), "-filter_complex",
+                                          "[0:v][0:a][1:v][1:a]concat=n=2:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]",
+                                          "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", str(joined)],
+                                         capture_output=True, text=True)
+                    note("...joined into one clip", run.returncode == 0 and joined.exists(), run.stderr[-300:])
+            db.send("TUTORIAL EXIT")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    print()
+    print("%d failed" % len(fails) if fails else "all passed")
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

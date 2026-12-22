@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from example_show_runtime import Runtime  # noqa: E402
 
 SEED = "update_check\t0\nui_sounds\t0\nui_scale\t1.0\n"
-LESSONS = ("effects", "datamosh", "draw", "masks", "warp", "multiview", "presets", "go", "words", "timers", "layers", "wrong", "transitions", "sound", "road", "scopes", "outside",
+LESSONS = ("effects", "datamosh", "draw", "masks", "warp", "multiview", "presets", "go", "words", "timers", "layers", "wrong", "transitions", "sound", "tracker", "road", "scopes", "outside",
            "groups", "outputs", "proplayer", "styles", "spoken")
 fails = []
 
@@ -143,7 +143,7 @@ def run(exe, work, keep):
                 note("the operator's NDI names are handed back unchanged", ndi_names(after) == ndi_names(before))
             motion = lambda t: next((l for l in t.splitlines() if l.startswith("motion\t")), "")
             note("the operator's show is handed back as it was", motion(after) == motion(before) and
-                 "Nebula ahead" not in after and "Look two" not in after and "Contestant" not in after and "Weather map" not in after and "The trunk" not in after and "souffle" not in after and "The planet" not in after and "The beat" not in after and "office PC" not in after and "evidence #2" not in after and "The replay" not in after and "The rocket" not in after and "capsule" not in after and "Saucer" not in after and "Student work" not in after and "STAIRLIFT" not in after and "ghost" not in after.lower(),
+                 "Nebula ahead" not in after and "Look two" not in after and "Contestant" not in after and "Weather map" not in after and "The trunk" not in after and "souffle" not in after and "The planet" not in after and "The beat" not in after and "office PC" not in after and "evidence #2" not in after and "The replay" not in after and "The rocket" not in after and "capsule" not in after and "Saucer" not in after and "Student work" not in after and "Deckboy Collage" not in after and "STAIRLIFT" not in after and "ghost" not in after.lower(),
                  (motion(before), motion(after)))
 
         print("  NDI practice names survive resume and older shows are rebuilt")
