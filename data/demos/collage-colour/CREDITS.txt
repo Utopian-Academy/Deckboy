@@ -1,72 +1,58 @@
 Collage (colour): footage credits
 
-Every clip is a short excerpt, with its own recorded sound, trimmed only.
-US public domain items are public domain in the United States. DVIDS: the appearance of U.S. Department of Defense
-visual information does not imply or constitute DoD endorsement.
-
-c01  farm-bell (from 01.webm, 3s + 5s)
+c01  farm-bell (from 01.webm, 2.280s + 5.000s)
      Farm Bell — Sounds of Changes; Antti Makkonen (sound and video), Työväenmuseo Werstas. Source: https://commons.wikimedia.org/wiki/File:Farm_Bell.webm. Licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/. Excerpt trimmed and sequenced for Deckboy's “Collage”; no endorsement implied.
 
-c02  smithy-hammer (from 11.webm, 5s + 3s)
+c02  smithy-hammer (from 11.webm, 4.340s + 3.000s)
      Smithy: steel forging (2) — Sounds of Changes; Museum of Municipal Engineering; Monika Widzicka (sound), Piotr Leszczyński (video). Source: https://commons.wikimedia.org/wiki/File:Smithy-_steel_forging_(2).webm. Licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/. Excerpt trimmed and sequenced for Deckboy's “Collage”; no endorsement implied.
 
-c03  pool-break (from 15.webm, 0s + 5.8s)
+c03  pool-break (from 15.webm, 2.380s + 2.510s)
      Quick Pool Break. CC0 1.0. https://commons.wikimedia.org/wiki/File:Quick_Pool_Break.webm
 
-c04  rain-on-pond (from 06.webm, 0.2s + 5s)
+c04  rain-on-pond (from 06.webm, 0.025s + 5.000s)
      Rain at the Duck Pond in Sonoma — Sarah Stierch. Source: https://commons.wikimedia.org/wiki/File:Rain_at_the_Duck_Pond_in_Sonoma_-_September_2022_-_Sarah_Stierch.webm. Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. Excerpt trimmed and sequenced for Deckboy's “Collage”; no endorsement implied.
 
-c05  glass-furnace (from 05.webm, 10s + 6s)
+c05  glass-furnace (from 05.webm, 11.535s + 4.965s)
      Glass-blowing II: forming the body — Sounds of Changes; Konrad Gutkowski and Jonathan Nicolai (sound and video). Source: https://commons.wikimedia.org/wiki/File:Glass_blowing_forming_the_body%2C_part2.webm. Licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/. Excerpt trimmed and sequenced for Deckboy's “Collage”; no endorsement implied.
 
-c06  voice-discovery (from 18.mp4, 355.38s + 4.39s)
-     Your Name Here — discovery. public domain. https://archive.org/details/YourName1960
-
-c07  voice-relax (from 20.mp4, 342.76s + 2.35s)
-     The Relaxed Wife — relaxation. public domain. https://archive.org/details/RelaxedW1957
-
-c08  glass-harp (from 02.webm, 30s + 5s)
+c08  glass-harp (from 02.webm, 30.470s + 5.000s)
      Hydrocrystallophone Demonstration — Attoparsec. Source: https://commons.wikimedia.org/wiki/File:Hydrocrystallophone_Demonstration.webm. Licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/. Excerpt trimmed and sequenced for Deckboy's “Collage”; no endorsement implied.
 
-c09  rs25-engine (from 16.webm, 12s + 6s)
+c09  rs25-engine (from 16.webm, 11.015s + 6.000s)
      NASA Stennis RS-25 full-duration test, 18 November 2026. public domain. https://commons.wikimedia.org/wiki/File:2026-11-18_-_RS-25_Engine_Test_-_Full_Duration_(2026-11-26_-_RS-25_Engine_Test_-_Full_Duration
 
-c10  ship-horn (from 03.mp4, 270s + 6s)
+c10  ship-horn (from 03.mp4, 269.305s + 6.000s)
      HNLMS de Ruyter departing — Trident Juncture 2018. public domain. https://www.dvidshub.net/video/635600/trident-juncture-2018-dutch-sailors-assigned-hnlms-de-ruyter-make-preparations-participate-nato-exercise-trident-juncture-18
 
-c11  mine-door (from 14.webm, 5s + 4s)
+c11  mine-door (from 14.webm, 7.710s + 1.790s)
      Idrija — opening and closing the mine door — Sounds of Changes. Source: https://commons.wikimedia.org/wiki/File:IDRIJA_ANTHONY%60S_SHAFT%3B_OPENING_AND_CLOSING_THE_DOOR_TO_THE_MINE.webm. Licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/. Excerpt trimmed and sequenced for Deckboy's “Collage”; no endorsement implied.
 
-c12  fireplace (from 07.webm, 0.5s + 6s)
+c12  fireplace (from 07.webm, 0.025s + 6.000s)
      ABOedit2015 fireplace. CC0 1.0. https://commons.wikimedia.org/wiki/File:ABOedit2015-Video-Fire.webm
 
-c13  waterfall (from 08.webm, 10s + 6s)
+c13  waterfall (from 08.webm, 9.000s + 6.000s)
      Pwll Uffern / Afon Pysgotwr. CC0 1.0. https://commons.wikimedia.org/wiki/File:Pwll_Uffern_Video_Afon_Pysgotwr.webm
 
-c14  market-murmur (from 10.webm, 10s + 6s)
-     Christmas market in Ljubljana, by day — Sounds of Changes; Dušan Oblak (sound), Barbara Rezar Grilc (video). Source: https://commons.wikimedia.org/wiki/File:Christmas_time_in_Ljubljana.webm. Licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/. Excerpt trimmed and sequenced for Deckboy's “Collage”; no endorsement implied.
-
-c15  sauna-splash (from 17.webm, 15s + 4s)
+c15  sauna-splash (from 17.webm, 14.440s + 4.000s)
      Finnish Sauna: Gathering Water — Sounds of Changes; Antti Makkonen (sound and video), Työväenmuseo Werstas. Source: https://commons.wikimedia.org/wiki/File:Finnish_Sauna_-_Gathering_Water.webm. Licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/. Excerpt trimmed and sequenced for Deckboy's “Collage”; no endorsement implied.
 
-c16  typewriter (from 13.webm, 5s + 3s)
+c16  typewriter (from 13.webm, 4.495s + 3.000s)
      Typewriter Optima M12 — typing — Sounds of Changes. Source: https://commons.wikimedia.org/wiki/File:Typewriter_Optima_M12_-_typing.webm. Licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/. Excerpt trimmed and sequenced for Deckboy's “Collage”; no endorsement implied.
 
-c17  printing-press (from 12.webm, 20s + 4s)
+c17  printing-press (from 12.webm, 19.000s + 4.000s)
      Printing the Paper — Vanuatu Daily Post. Source: https://commons.wikimedia.org/wiki/File:Printing_the_Paper.webm. Licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/. Excerpt trimmed and sequenced for Deckboy's “Collage”; no endorsement implied.
 
-c18  steam-locomotives (from 04.webm, 5s + 6s)
+c18  steam-locomotives (from 04.webm, 4.340s + 6.000s)
      Steam Locomotives VR1 665 and Tk3 1132 — Sounds of Changes; Antti Makkonen (sound and video). Source: https://commons.wikimedia.org/wiki/File:Steam_Locomotives_VR1_665_and_Tk3_1132.webm. Licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/. Excerpt trimmed and sequenced for Deckboy's “Collage”; no endorsement implied.
 
-c19  traction-engine (from 24.webm, 10s + 6s)
+c19  traction-engine (from 24.webm, 9.010s + 6.000s)
      H. Cegielski self-propelled traction engine (2) — Sounds of Changes; Museum of Municipal Engineering; Monika Widzicka (sound), Piotr Leszczyński (video). Source: https://commons.wikimedia.org/wiki/File:H._Cegielski_self-propelled_traction_engine_(2).webm. Licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/. Excerpt trimmed and sequenced for Deckboy's “Collage”; no endorsement implied.
 
-c20  air-valve (from 09.webm, 3s + 5s)
+c20  air-valve (from 09.webm, 2.000s + 5.000s)
      Coal Mining Museum of Slovenia — compressed-air valve — Sounds of Changes. Source: https://commons.wikimedia.org/wiki/File:The_Coal_Minig_Museum_of_Slovenia%2C_opening_valve_for_compressed_air_and_exhaust_sound.webm. Licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/. Excerpt trimmed and sequenced for Deckboy's “Collage”; no endorsement implied.
 
-c21  engine-room-splash (from 22.webm, 30s + 4s)
+c21  engine-room-splash (from 22.webm, 29.670s + 4.000s)
      2TE25KM engine room — water splash — D G. Source: https://commons.wikimedia.org/wiki/File:2TE25KM_engine_room_-_water_splash.webm. Licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/. Excerpt trimmed and sequenced for Deckboy's “Collage”; no endorsement implied.
 
-c22  locomotive-horn (from 23.webm, 3s + 6s)
+c22  locomotive-horn (from 23.webm, 2.015s + 6.000s)
      Locomotive, built 1956 (horn) — Sounds of Changes; Boštjan Troha (sound), Barbara Rezar Grilc (video), Irena Marušič (photo). Source: https://commons.wikimedia.org/wiki/File:Locomotive%2C_built_1956_(horn).webm. Licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/. Excerpt trimmed and sequenced for Deckboy's “Collage”; no endorsement implied.
-
