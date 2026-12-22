@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Deckboy Mini
+- New: **A browses for files** in Mini's terminal. The folder takes the list's place in the panel: arrows pick, typing narrows it (every word you type must be in the name), Enter opens a folder or adds a file and stays there, Left or Backspace goes up a folder, and Esc closes. Tab switches to typing a path, as A did before. Mini opens where you last browsed, or where the picked cue's file is.
+- The desk's media browser and Mini's now list a folder with the same code, so both show it the same way.
+
 ### Tracker
 - New: **the tracker has a music mode.** SHOW | MUSIC beside the TILES and TRACKER tabs switches it. SHOW is the master tracker as before. MUSIC is a tracker in the style of PoopTracker and FastTracker 2, where each note plays a stretch of a video or a sound file: pitched by speed, with a hit point that lands on the beat, loops, an ADSR envelope, pan, reverb and the FT2 effects, plus three for the picture (punch, invert and grow). Songs and `.poop` files from PoopTracker open in it. See MANUAL §11a.
 - New: **a demo song**, *Steel Circuit*: **DEMO** in the music tracker (remote: `MUSIC DEMO`) opens it, ready to play and take apart.

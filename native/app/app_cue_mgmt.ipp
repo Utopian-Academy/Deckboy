@@ -6379,48 +6379,25 @@
       return;
     }
 
-    std::vector<std::pair<std::string, std::string>> options;
-    const fs::path parent = folder.parent_path();
-    if (!parent.empty() && parent != folder) {
-      options.push_back({"dir:" + parent.string(), ".. up to " +
-                         (parent.filename().empty() ? parent.string()
-                                                    : parent.filename().string())});
-    }
-
-    std::vector<std::pair<std::string, std::string>> dirs;
-    std::vector<std::pair<std::string, std::string>> files;
-    std::error_code walkEc;
-    fs::directory_iterator it(folder, walkEc), end;
-    if (walkEc) {
+    // The listing is core/media_browser.hpp, shared with Deckboy Mini's
+    // browser, so both show a folder the same way.
+    const deckboy::core::browse::Listing listing = deckboy::core::browse::list(
+      folder, [](const fs::path& p) { return deckboy::core::media::isDeskImportablePath(p); });
+    if (!listing.error.empty()) {
       // A folder that cannot be read says so. Listing it as empty is the
       // difference between "there is nothing here" and "I could not look".
       triggerToast("browse: cannot read " + folder.filename().string() +
-                     " (" + walkEc.message() + ")",
+                     " (" + listing.error + ")",
                    ToastKind::Warning, kToastReadableMs);
       return;
     }
-    for (; it != end; it.increment(walkEc)) {
-      if (walkEc) break;
-      const fs::path entry = it->path();
-      const std::string name = entry.filename().string();
-      if (name.empty() || name[0] == '.') continue;   // hidden, and "." / ".."
-      std::error_code kindEc;
-      if (it->is_directory(kindEc)) {
-        dirs.push_back({"dir:" + entry.string(), "[ " + name + " ]"});
-      } else if (it->is_regular_file(kindEc) && deckboy::core::media::isDeskImportablePath(entry)) {
-        files.push_back({"file:" + entry.string(), name});
-      }
+    std::vector<std::pair<std::string, std::string>> options;
+    for (const auto& entry : listing.entries) {
+      using Kind = deckboy::core::browse::Entry::Kind;
+      if (entry.kind == Kind::Up) options.push_back({"dir:" + entry.path.string(), ".. up to " + entry.name});
+      else if (entry.kind == Kind::Folder) options.push_back({"dir:" + entry.path.string(), "[ " + entry.name + " ]"});
+      else options.push_back({"file:" + entry.path.string(), entry.name});
     }
-    // Case-insensitive, so a folder of episodes reads the way it does
-    // everywhere else rather than putting every capital letter first.
-    const auto byName = [](const std::pair<std::string, std::string>& a,
-                           const std::pair<std::string, std::string>& b) {
-      return toLower(a.second) < toLower(b.second);
-    };
-    std::sort(dirs.begin(), dirs.end(), byName);
-    std::sort(files.begin(), files.end(), byName);
-    options.insert(options.end(), dirs.begin(), dirs.end());
-    options.insert(options.end(), files.begin(), files.end());
 
     if (options.empty()) {
       triggerToast(folder.filename().string() + ": nothing playable here");

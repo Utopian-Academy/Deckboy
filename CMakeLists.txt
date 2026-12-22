@@ -1611,6 +1611,15 @@ if(BUILD_TESTING)
   endif()
   add_test(NAME mini-phone COMMAND deckboy-mini-phone-check "${CMAKE_CURRENT_BINARY_DIR}/mini-phone-state")
   set_tests_properties(mini-phone PROPERTIES TIMEOUT 15)
+  # The folder listing the desk's media browser and Mini's share
+  # (native/core/media_browser.hpp), on a real folder made for the run.
+  add_executable(deckboy-media-browser-check tools/media_browser_check.cpp)
+  target_include_directories(deckboy-media-browser-check PRIVATE native)
+  if(WIN32)
+    target_compile_definitions(deckboy-media-browser-check PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+  endif()
+  add_test(NAME media-browser COMMAND deckboy-media-browser-check "${CMAKE_CURRENT_BINARY_DIR}/media-browser-state")
+  set_tests_properties(media-browser PROPERTIES TIMEOUT 15)
   # The desk's SYNC line as Mini and Pocket read it (native/core/follow_sync.hpp).
   add_executable(deckboy-follow-sync-check tools/follow_sync_check.cpp)
   target_include_directories(deckboy-follow-sync-check PRIVATE native)

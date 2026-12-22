@@ -126,6 +126,14 @@ struct HudState {
   bool endAfter = false;    // E: stops when this cue ends
   double glide = 0.0;       // G: crossfade seconds; 0 is a cut
   bool phone = false;       // Shift+I: phone control is on
+  // A: the media browser (core/media_browser.hpp) in place of the list.
+  bool browsing = false;
+  struct BrowseRow {
+    enum Kind { Up, Folder, File } kind = File;
+    std::string name;
+    bool selected = false;
+  };
+  std::vector<BrowseRow> browseRows;  // the six around the pick
 };
 
 // Terminal-only containment. Own clock/RNG/state, with no reference to a cue,
@@ -576,7 +584,20 @@ class Hud {
        "G crossfade between cues: off .5 1 2 seconds"},
     };
     for (int i = 0; i < kListRows; ++i) {
-      if (s.help) {
+      if (s.browsing) {
+        // The browser: ".." up, folders with a separator after them, files.
+        if (i < static_cast<int>(s.browseRows.size())) {
+          const HudState::BrowseRow& r = s.browseRows[static_cast<std::size_t>(i)];
+          const std::string mark = r.selected ? glyph::kNext : " ";
+          const std::string label = r.kind == HudState::BrowseRow::Up ? ".. " + r.name
+                                    : r.kind == HudState::BrowseRow::Folder ? r.name + "/" : r.name;
+          const std::string shown = fit(label, kInner - 2 - 2);
+          const char* tone = r.selected ? kTitleInk : r.kind == HudState::BrowseRow::File ? ink::kMid : ink::kDim;
+          row(std::string(tone) + mark + " " + shown + ink::kReset, 2 + columns(shown));
+        } else {
+          row("", 0);
+        }
+      } else if (s.help) {
         const std::string text = fit(tr(kHelp[std::clamp(s.helpPage, 0, 4)][i]), kInner - 2);
         row(std::string(ink::kMid) + text + ink::kReset, columns(text));
       } else if (i < static_cast<int>(s.rows.size())) {
