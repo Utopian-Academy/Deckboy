@@ -6451,6 +6451,8 @@ Shift+I phone control on / off   I pair a phone	Shift+I फ़ोन निय�
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	भँवर, परतें (एक के भीतर एक बैंड, जिनके बीच से उड़ते हैं) या मुड़ा (कागज़ की तरह सिलवटें)
 0 swirl, 1 strata, 2 paint	0 भँवर, 1 परतें, 2 पेंट
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	भँवर, परतें (3D में छेद वाली लेयर, जिनके बीच से उड़ान) या पेंट (मार्बल जैसा रंग, भीतर घूमता हुआ)
+0 swirl, 1 strata, 2 paint, 3 echo	0 भँवर, 1 परतें, 2 पेंट, 3 प्रतिध्वनि
+Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)	भँवर, परतें (3D में छेद वाली लेयर, जिनके बीच से उड़ान), पेंट (मार्बल जैसा रंग, भीतर घूमता हुआ) या प्रतिध्वनि (फटे छल्ले, केंद्र की ओर गिरते हुए)
 - and + pick another machine; another cue shows the one on screen	- और + दूसरी मशीन चुनते हैं; दूसरा क्यू स्क्रीन वाली मशीन दिखाता है
 50 is this machine as built	50 यह मशीन है जैसी बनाई गई थी
 Every control of this machine back to as built	इस मशीन के सभी नियंत्रण वापस मूल रूप में

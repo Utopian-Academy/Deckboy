@@ -1226,8 +1226,9 @@
                                  worstAt + ")");
       }
     }
-    // SWIRL'S MODES (12-17): Strata and Folded each draw a picture of their
-    // own, unlike each other and the original, and keep flowing.
+    // SWIRL'S MODES (12-17): Strata, Paint (once Folded) and Echo (12-21)
+    // each draw a picture of their own, unlike each other and the original,
+    // and keep flowing.
     {
       Cue sw;
       sw.kind = CueKind::Pattern;
@@ -1246,11 +1247,16 @@
         return sum / (a.size() / 4 * 2.0);
       };
       const auto classic = frameFor(0, 2.0), strata = frameFor(1, 2.0), folded = frameFor(2, 2.0);
+      const auto echo = frameFor(3, 2.0);
       expect(change(classic, strata) > 8.0 && change(classic, folded) > 8.0 && change(strata, folded) > 8.0,
              "swirl: strata and paint each draw their own picture");
+      expect(change(classic, echo) > 8.0 && change(strata, echo) > 8.0 && change(folded, echo) > 8.0,
+             "swirl: echo draws its own picture");
       expect(change(strata, frameFor(1, 2.5)) > 1.0 && change(folded, frameFor(2, 2.5)) > 1.0,
              "swirl: strata and paint flow over half a second");
-      expect(!strata.empty() && !folded.empty(), "swirl: every mode draws");
+      expect(change(echo, frameFor(3, 2.5)) > 1.0, "swirl: echo flows over half a second");
+      expect(change(echo, frameFor(3, 2.0)) == 0.0, "swirl: echo draws the same moment the same way twice");
+      expect(!strata.empty() && !folded.empty() && !echo.empty(), "swirl: every mode draws");
     }
     // SCHEDULED STARTS AND A CLOCK THAT JUMPS (core/schedule_clock.hpp, the
     // 12-17 audit): what fires, as the date and time of day move.
@@ -7238,6 +7244,32 @@
           else if (key == "grey") m.grey = v;
           else if (key == "hue") m.hue = v;
         }
+      } else if (id == "swirl") {
+        // `swirl:echo,palette=3,flow=1` -- a mode by name, and any control
+        // by its stored value.
+        std::stringstream parts(variant);
+        std::string part;
+        while (std::getline(parts, part, ',')) {
+          SwirlSettings& sw = cue.swirl;
+          const std::size_t eq = part.find('=');
+          if (eq == std::string::npos) {
+            for (int k = 0; k < kSwirlModeCount; ++k) if (part == swirlModeName(k)) sw.mode = k;
+            continue;
+          }
+          const std::string key = part.substr(0, eq);
+          const double v = std::atof(part.substr(eq + 1).c_str());
+          if (key == "mode") sw.mode = std::clamp(static_cast<int>(v), 0, kSwirlModeCount - 1);
+          else if (key == "palette") sw.palette = std::clamp(static_cast<int>(v), 0, kSwirlPaletteCount - 1);
+          else if (key == "speed") sw.speed = v;
+          else if (key == "twist") sw.twist = v;
+          else if (key == "pixels") sw.cells = static_cast<int>(v);
+          else if (key == "colour") sw.hue = v;
+          else if (key == "zoom") sw.zoom = v;
+          else if (key == "flow") sw.flow = v;
+          else if (key == "cx") sw.centreX = v;
+          else if (key == "cy") sw.centreY = v;
+          else if (key == "bands") sw.bands = static_cast<int>(v);
+        }
       } else if (id == "illusion") {
         // `illusion:cafe,count=0.8,palette=2` -- a shape, form or flow by
         // name, and any control as its stored 0-1 value.
@@ -7349,7 +7381,7 @@
       }
     }
     if (gpu) {
-      if (!MediaEngine::patternMadeOnGpu(id)) {
+      if (!MediaEngine::cueMadeOnGpu(cue)) {
         std::cerr << "gpu-source-dump: " << id << " has no GPU version\n";
         return 2;
       }
