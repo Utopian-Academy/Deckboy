@@ -3897,7 +3897,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "sutekh: SUTEKH [STATUS] | MACHINES | MACHINE|FROM|TO <1-29|year|name> | BOUNCE ON|OFF | DETAIL <0-2>\n"
         "        SUTEKH TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT <0-100> | SUTEKH LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]\n"
         "        SUTEKH SET <machine> <control> <0-100> (50 as built) | SUTEKH RESET <machine|ALL> | SUTEKH KNOBS <machine>\n"
-        "swirl: SWIRL [STATUS] | MODE <0 swirl, 1 strata, 2 paint> | SPEED <-3-3> | TWIST <0-4> | PIXELS <64-960> | COLOUR <0-1> | ZOOM | FLOW | CENTREX | CENTREY | BANDS | PALETTE\n"
+        "swirl: SWIRL [STATUS] | MODE <0 swirl, 1 strata, 2 paint, 3 echo> | SPEED <-3-3> | TWIST <0-4> | PIXELS <64-960> | COLOUR <0-1> | ZOOM | FLOW | CENTREX | CENTREY | BANDS | PALETTE\n"
         "moire: MOIRE [STATUS] | SHAPE <0-5> | PALETTE <0-3> | DENSITY|SPEED|WARP|GREY|CENTREX|CENTREY <0-100>\n"
         "illusion: ILLUSION [STATUS] | SHAPE drift|ouchi|cafe|vanish|grid|dancer | FORM | FLOW | FLIP | PALETTE | SIZE|COUNT|EDGE|SPEED|CENTREX|CENTREY|GREY <0-100> | ROTATION <0-360>\n"
         "          ILLUSION HUE1|HUE2 <0-360> | ILLUSION LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]\n"

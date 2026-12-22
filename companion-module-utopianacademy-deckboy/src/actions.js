@@ -1887,7 +1887,7 @@ export function buildActions(self) {
 		swirl_mode: {
 			name: 'Swirl: mode',
 			description:
-				'For the selected Swirl cue. Strata has cut-out layers in 3D, flown through. Paint is thick marbled colour that twists into the eye. Strata and Paint need Deckboy 0.99.436 or later.',
+				'For the selected Swirl cue. Strata has cut-out layers in 3D, flown through. Paint is thick marbled colour that twists into the eye. Echo is a trail of torn rings falling into the eye. Strata and Paint need Deckboy 0.99.436 or later, Echo the version after 0.99.437.',
 			options: [
 				{
 					type: 'dropdown',
@@ -1899,12 +1899,13 @@ export function buildActions(self) {
 						{ id: '0', label: 'Swirl' },
 						{ id: '1', label: 'Strata' },
 						{ id: '2', label: 'Paint' },
+						{ id: '3', label: 'Echo' },
 					],
 				},
 			],
 			callback: async ({ options }) => {
 				const mode = number(options.mode, 'Swirl mode', { integer: true })
-				if (mode !== null && mode >= 0 && mode <= 2) send(`SWIRL MODE ${mode}`)
+				if (mode !== null && mode >= 0 && mode <= 3) send(`SWIRL MODE ${mode}`)
 			},
 		},
 		swirl_palette: {

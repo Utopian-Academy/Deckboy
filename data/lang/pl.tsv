@@ -6412,6 +6412,8 @@ Shift+I phone control on / off   I pair a phone	Shift+I sterowanie z telefonu w�
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Wir, Warstwy (przelot przez zagnieżdżone pasma) lub Zgięcia (zagięte jak papier)
 0 swirl, 1 strata, 2 paint	0 wir, 1 warstwy, 2 farba
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	Wir, Warstwy (wycięte warstwy w 3D, przelot przez nie) lub Farba (marmurkowy kolor wkręcający się do środka)
+0 swirl, 1 strata, 2 paint, 3 echo	0 wir, 1 warstwy, 2 farba, 3 echo
+Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)	Wir, Warstwy (wycięte warstwy w 3D, przelot przez nie), Farba (marmurkowy kolor wkręcający się do środka) lub Echo (postrzępione pierścienie spadające do środka)
 - and + pick another machine; another cue shows the one on screen	- i + wybierają inną maszynę; inny cue pokazuje tę na ekranie
 50 is this machine as built	50 to ta maszyna taka, jak ją zbudowano
 Every control of this machine back to as built	Każdy regulator tej maszyny z powrotem do stanu fabrycznego

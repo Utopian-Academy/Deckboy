@@ -2988,6 +2988,14 @@ zu	STATUS | MACHINES | MACHINE|FROM|TO <1-29|year|name> | TRAVEL|LINGER|GLIDE|SP
 *	SET <machine> <control> <0-100> | RESET <machine|ALL> | KNOBS <machine> (a machine by 1-29, year or name; SUTEKH MACHINES lists them)
 *	STATUS | MACHINES | MACHINE|FROM|TO <1-29|year|name> | TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT <0-100> | BOUNCE ON|OFF | DETAIL <0-2|coarse|normal|fine> | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value] | SET <machine> <control> <0-100> | RESET <machine|ALL> | KNOBS <machine>
 *	STYLE SHAPE: AUTO, BOX or SHAPE
+kab	0 swirl, 1 strata, 2 paint, 3 echo
+kab	Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)
+lum	0 swirl, 1 strata, 2 paint, 3 echo
+lum	Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)
+zgh	0 swirl, 1 strata, 2 paint, 3 echo
+zgh	Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)
+zu	0 swirl, 1 strata, 2 paint, 3 echo
+zu	Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)
 *	MUSIC CELL <pattern> <row> <channel> <note> <inst> <vol> <effect>
 *	MUSIC PATTERN ADD [rows] | MUSIC PATTERN <n> ROWS <rows>
 *	MUSIC RENDER <out.mp4> [seconds] [WxH]
