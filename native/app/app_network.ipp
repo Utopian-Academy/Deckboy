@@ -1961,9 +1961,33 @@
       }
       return;
     }
+    // A LISTENER THAT STOPPED WORKING is bound again, and so is one whose
+    // address went away and came back. The server is bound to one address,
+    // and a socket bound to an address that left with a Wi-Fi drop is not
+    // sure to work when the same address returns; that one was kept as it
+    // was, so phones could time out loading the page until the desk was
+    // restarted, while the card still showed them paired.
+    if (webMonitorListenerFailed_.exchange(false)) {
+      showLog("WEB", "the web server's listener stopped working: binding it again");
+      webServerAddressLost_ = false;
+      restartWebMonitorIfRunning();
+      return;
+    }
     if (!lan) return;
     const std::string address = webMonitorLanAddress();
-    if (address.empty() || address == webMonitorBoundLan_) return;   // no network just now: keep the old one
+    if (address.empty()) {   // no network just now: keep the old one, and bind again when it is back
+      webServerAddressLost_ = true;
+      return;
+    }
+    if (address == webMonitorBoundLan_) {
+      if (webServerAddressLost_) {
+        webServerAddressLost_ = false;
+        showLog("WEB", "the network is back on " + address + ": binding the web server again");
+        restartWebMonitorIfRunning();
+      }
+      return;
+    }
+    webServerAddressLost_ = false;
     showLog("WEB", "this computer's address changed from " + webMonitorBoundLan_ + " to " + address + ": moving the web server");
     restartWebMonitorIfRunning();
     if (webMonitorListen_ != kInvalidSocket && project_.webRemoteEnabled) {
@@ -2779,6 +2803,7 @@
   }
 
   void webMonitorLoop() {
+    int acceptFailures = 0;
     while (!webMonitorStop_.load()) {
       // Finished viewers are joined as they go, so a long show with phones
       // dropping in and out does not pile up threads.
@@ -2803,7 +2828,13 @@
       const int selected = select(nfds, &readFds, nullptr, nullptr, &tv);
       if (selected < 0) {
         // A listener whose address went away fails at once, every time: wait
-        // rather than spin a core until serviceWebServerAddress rebinds it.
+        // rather than spin a core, and have serviceWebServerAddress bind it
+        // again (it may come back on the same address, which alone would not
+        // move it).
+#ifndef _WIN32
+        if (errno == EINTR) continue;   // a signal, not the listener
+#endif
+        webMonitorListenerFailed_.store(true);
         std::this_thread::sleep_for(std::chrono::milliseconds(250));
         continue;
       }
@@ -2815,7 +2846,17 @@
       sockaddr_in clientAddress {};
       socklen_t clientLength = sizeof(clientAddress);
       SocketHandle client = accept(ready, reinterpret_cast<sockaddr*>(&clientAddress), &clientLength);
-      if (client == kInvalidSocket) continue;
+      if (client == kInvalidSocket) {
+        // One failed accept is a caller that gave up first. Readable and
+        // failing, again and again, is a listener that has stopped working.
+        if (++acceptFailures >= 20) {
+          acceptFailures = 0;
+          webMonitorListenerFailed_.store(true);
+          std::this_thread::sleep_for(std::chrono::milliseconds(250));
+        }
+        continue;
+      }
+      acceptFailures = 0;
       // Every connection gets a thread, up to the viewers the operator allows
       // (Settings > Network > Web Monitor, checked per stream when the
       // request says it is one) plus a budget for short requests. The two
@@ -3265,6 +3306,7 @@ html,body{width:100%;height:100%;overflow:hidden}
     webMonitorDirSyncedMs_ = 0;
     syncWebMonitorDirectory();
     webMonitorEncoder_ = std::thread([this]() { webMonitorEncodeLoop(); });
+    webMonitorListenerFailed_.store(false);   // a new listener starts healthy
     webMonitorThread_ = std::thread([this]() { webMonitorLoop(); });
     webMonitorReady_ = true;
     return true;
