@@ -55,12 +55,9 @@
                    ToastKind::Warning, kToastReadableMs);
     }
     for (const auto& [name, state] : musicRack_->takeFailed()) {
-      triggerToastTranslated(deckboy::core::i18n::format(
-                               state == PluginRack::State::Crashed
-                                 ? "{1} crashed: the song plays on without it. Turn it on to try again"
-                                 : "{1} is too slow here: the song plays on without it. Turn it on to try again",
-                               {name}),
-                             ToastKind::Warning, kToastReadableMs);
+      const char* const why = state == PluginRack::State::Crashed ? "{1} crashed: the song plays on without it"
+                                                                 : "{1} is too slow here: the song plays on without it";
+      triggerToastTranslated(deckboy::core::i18n::format(why, {name}), ToastKind::Warning, kToastReadableMs);
     }
   }
 
@@ -228,7 +225,7 @@
       case kMbMixSendName: {
         if (musicStrip_.kind != StripRef::Send || !strip) return;
         const int n = musicStrip_.which;
-        openInlineTextEditor("tracker.music.send", "Send name", "at most 16 characters", musicSong().sends[static_cast<std::size_t>(n)].name,
+        openInlineTextEditor("tracker.music.send", "S" + std::to_string(n + 1), "at most 16 characters", musicSong().sends[static_cast<std::size_t>(n)].name,
                              [this, n](const std::string& v) {
           if (n >= static_cast<int>(musicSong().sends.size())) return;
           pushUndoSnapshot();
@@ -342,7 +339,7 @@
     TTF_Font* mono = fontMono_ ? fontMono_ : fontSmall_;
     const int numberW = measuredWidthIn(mono, number) + uiScaled(8);
     drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {r.x + uiScaled(5), r.y + uiScaled(1), std::max(0, r.w - numberW - uiScaled(6)), r.h},
-                 localise ? name : ellipsizeToPixelWidth(fontSmall_, name, r.w - numberW - uiScaled(6)), pal.light, localise);
+                 name, pal.light, localise);
     drawTextSafe(controlRenderer_, mono, SDL_Rect {r.x + r.w - numberW, r.y + uiScaled(1), numberW, r.h}, number, pal.light, false);
     musicDragTrack(r, code, value, tip);
   }
@@ -442,7 +439,7 @@
       const int in = col.x + pad, w = col.w - pad * 2;
       int y = col.y + pad;
       drawUIPanel(SDL_Rect {in, y, w, line}, paletteToggleFill(chosen), pal.deep, pal.mid);
-      drawCenteredTextSafe(controlRenderer_, fontSmall_, SDL_Rect {in, y, w, line}, ellipsizeToPixelWidth(fontSmall_, musicStripName(ref), w - uiScaled(4)),
+      drawCenteredTextSafe(controlRenderer_, fontSmall_, SDL_Rect {in, y, w, line}, musicStripName(ref),
                            paletteToggleInk(chosen), false);
       y += line + pad;
       // its effects, by name
@@ -456,8 +453,7 @@
           if (k == slotRows - 1 && n > slotRows) label = "+" + std::to_string(n - k);
           else if (fx.kind != deckboy::audiofx::AudioEffectKind::Plugin) label = deckboy::core::i18n::translate(deckboy::audiofx::audioEffectLabel(fx.kind));
           else label = audioPluginSlotLabel(fx);
-          drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {slot.x + uiScaled(3), slot.y, slot.w - uiScaled(4), slot.h},
-                       ellipsizeToPixelWidth(fontSmall_, label, slot.w - uiScaled(5)), fx.bypassed ? pal.mid : pal.light, false);
+          drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {slot.x + uiScaled(3), slot.y, slot.w - uiScaled(4), slot.h}, label, fx.bypassed ? pal.mid : pal.light, false);
         }
         y += line - uiScaled(1);
       }
@@ -475,12 +471,17 @@
         const int pan = s.channels[static_cast<std::size_t>(ref.which)].pan;
         const SDL_Rect track {in, y, w, line - uiScaled(3)};
         Primitives::fillRect(controlRenderer_, track, paletteMix(pal.deep, pal.dark, 0.6));
-        const int mid = track.x + track.w / 2, at = track.x + pan * (track.w - 1) / 255;
+        // the travel on the left, its number clear of it on the right
+        const int numberW = measuredWidthIn(mono, "R100") + uiScaled(4);
+        const SDL_Rect rail {track.x, track.y, std::max(uiScaled(12), track.w - numberW), track.h};
+        const int mid = rail.x + rail.w / 2, at = rail.x + pan * (rail.w - 1) / 255;
+        Primitives::fillRect(controlRenderer_, SDL_Rect {mid, rail.y, 1, rail.h}, pal.mid);
         Primitives::fillRect(controlRenderer_, SDL_Rect {std::min(mid, at), track.y, std::abs(at - mid) + uiScaled(2), track.h}, paletteMix(pal.deep, pal.mid, 0.55));
         Primitives::fillRect(controlRenderer_, SDL_Rect {at, track.y, uiScaled(2), track.h}, pal.light);
         const int off = (pan - 0x80) * 100 / 128;
-        drawCenteredTextSafe(controlRenderer_, mono, track, off == 0 ? "C" : (off < 0 ? "L" : "R") + std::to_string(std::abs(off)), pal.light, false);
-        musicDragTrack(track, kMbMixPan, ref.which, "Where this channel stands, left to right");
+        drawCenteredTextSafe(controlRenderer_, mono, SDL_Rect {rail.x + rail.w, track.y, track.w - rail.w, track.h},
+                             off == 0 ? "C" : (off < 0 ? "L" : "R") + std::to_string(std::abs(off)), pal.light, false);
+        musicDragTrack(rail, kMbMixPan, ref.which, "Where this channel stands, left to right");
       }
       y += line;
       if (channel) {
@@ -535,9 +536,11 @@
         const SDL_Rect r {panel.x + pad + static_cast<int>(i) * cellW, y, cellW - uiScaled(2), tabH};
         const bool chosen = ref == musicStrip_;
         drawUIPanel(r, paletteToggleFill(chosen), pal.deep, pal.mid);
-        const std::string label = musicStripName(ref) + (stripAt(s, ref)->fx.empty() ? "" : " *");
-        drawCenteredTextSafe(controlRenderer_, fontSmall_, SDL_Rect {r.x, r.y, r.w, r.h - uiScaled(4)},
-                             ellipsizeToPixelWidth(fontSmall_, label, r.w - uiScaled(4)), paletteToggleInk(chosen), false);
+        drawCenteredTextSafe(controlRenderer_, fontSmall_, SDL_Rect {r.x, r.y, r.w, r.h - uiScaled(4)}, musicStripName(ref), paletteToggleInk(chosen), false);
+        // a corner says it has effects
+        if (!stripAt(s, ref)->fx.empty()) {
+          Primitives::fillRect(controlRenderer_, SDL_Rect {r.x + r.w - uiScaled(6), r.y + uiScaled(2), uiScaled(4), uiScaled(4)}, paletteToggleInk(chosen));
+        }
         const int lit = static_cast<int>(std::lround(musicMeterAt(levels[i]) * (r.w - uiScaled(4))));
         Primitives::fillRect(controlRenderer_, SDL_Rect {r.x + uiScaled(2), r.y + r.h - uiScaled(4), lit, uiScaled(2)}, pal.light);
         dashButtons_.push_back({r, QuickAction::TrackerMusic, "This strip's fader, sends and effects", musicParam(kMbMixStrip, (ref.kind << 8) | ref.which)});
@@ -565,8 +568,10 @@
 
     // -- THE CHAIN, left to right
     const int n = static_cast<int>(strip.fx.size());
-    const int slots = std::max(5, std::min(kMaxStripFx, n + 1));
-    const int cardW = (panel.w - pad * 2) / slots;
+    // The cards share the width three at a time or more, so a knob's name has
+    // room; the way to add one keeps its own place after them.
+    const int addW = n < kMaxStripFx ? uiScaled(92) : 0;
+    const int cardW = std::min(uiScaled(210), (panel.w - pad * 2 - addW) / std::max(3, n));
     const int cardH = panel.y + panel.h - pad - y;
     const int row = std::max(textLineHeight(fontSmall_) + uiScaled(1), std::min(line, cardH / 7));
     for (int k = 0; k < n; ++k) {
@@ -588,7 +593,7 @@
       if (plugin) {
         std::string label = audioPluginSlotLabel(fx);
         if (state == PluginRack::State::Running) label = musicRack_->plugin(musicStrip_, k)->instance().descriptor().name;
-        drawTextSafe(controlRenderer_, fontSmall_, name, ellipsizeToPixelWidth(fontSmall_, label, name.w), failed ? pal.deleteBezel : pal.light, fx.pluginId.empty());
+        drawTextSafe(controlRenderer_, fontSmall_, name, label, failed ? pal.deleteBezel : pal.light, fx.pluginId.empty());
         dashButtons_.push_back({name, QuickAction::TrackerMusic, "Which plugin: any VST3 on this computer", musicParam(kMbMixPlugin, k << 3)});
       } else {
         drawTextSafe(controlRenderer_, fontSmall_, name, deckboy::audiofx::audioEffectLabel(fx.kind), pal.light);
@@ -607,12 +612,8 @@
       }
     }
     if (n < kMaxStripFx) {
-      const SDL_Rect add {panel.x + pad + n * cardW, y, cardW - uiScaled(4), row + uiScaled(4)};
+      const SDL_Rect add {panel.x + pad + n * cardW, y, addW - uiScaled(4), row + uiScaled(4)};
       musicButton(add, "+ EFFECT", kMbMixAdd, 0, "One of Deckboy's audio effects, or a VST3 plugin");
-      if (n == 0) {
-        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {add.x + add.w + uiScaled(8), add.y + uiScaled(2), panel.w - add.w - uiScaled(16), add.h},
-                     "nothing on this strip: it sounds as the notes play it", paletteMix(pal.mid, pal.deep, 0.35));
-      }
     }
   }
 

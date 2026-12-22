@@ -6490,3 +6490,9 @@ the tracker source fills its output's shape	lìonaidh an tùs tracker cumadh an 
 the tracker source is 9:16, as PoopTracker's video	tha an tùs tracker 9:16, mar bhidio PoopTracker
 there is no {1}xx effect here	chan eil buaidh {1}xx an-seo
 the demo song is not in this download	chan eil an t-òran taisbeanaidh san luchdachadh a-nuas seo
+{1} crashed: the song plays on without it	Thuislich {1}: tha an t-òran a' leantainn às aonais
+{1} is too slow here: the song plays on without it	Tha {1} ro shlaodach an-seo: tha an t-òran a' leantainn às aonais
+this build has no plugin host	chan eil òstair plugan sa bhuild seo
+at most 16 characters	16 caractar aig a' char as motha
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: sreath làn (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: cha b' urrainn am plugan sin a luchdadh

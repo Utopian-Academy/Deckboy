@@ -6499,3 +6499,9 @@ the tracker source fills its output's shape	سەرچاوەی تراکەر شێو
 the tracker source is 9:16, as PoopTracker's video	سەرچاوەی تراکەر 9:16ە، وەک ڤیدیۆی PoopTracker
 there is no {1}xx effect here	کاریگەریی {1}xx لێرە نییە
 the demo song is not in this download	گۆرانیی نموونە لەم داگرتنەدا نییە
+{1} crashed: the song plays on without it	{1} تێکشکا: گۆرانییەکە بەبێ ئەو بەردەوامە
+{1} is too slow here: the song plays on without it	{1} لێرە زۆر خاوە: گۆرانییەکە بەبێ ئەو بەردەوامە
+this build has no plugin host	ئەم بنیاتنانە خانەخوێی پێوەکراوی نییە
+at most 16 characters	زۆرترین 16 پیت
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: زنجیرە پڕە (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: نەتوانرا ئەو پێوەکراوە بار بکرێت
