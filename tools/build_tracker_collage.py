@@ -132,7 +132,7 @@ ROOTS = ["F-", "G-", "A-", "E-"]
 
 # Each instrument's role sets how loud its window is made (dB, RMS), so the
 # mix stays even whatever the recordings' own levels were.
-LEVEL = {"lead": -14.0, "lead2": -16.0, "high": -21.0, "bass": -15.0, "arp": -19.0, "kick": -13.0,
+LEVEL = {"lead": -14.0, "lead2": -24.0, "high": -21.0, "bass": -15.0, "arp": -19.0, "kick": -13.0,
          "snare": -16.0, "tick": -24.0, "fill": -19.0, "crash": -17.0}
 
 
