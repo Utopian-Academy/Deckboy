@@ -41,7 +41,8 @@ bodies of App**, not separate translation units. The whole app plus engine is
 | File | ~Lines | Owns |
 |------|-------:|------|
 | `main.cpp` | 5,700 | App class decl, settings action constants, palette/theme, fonts, save/load field helpers (`escapeField`), `run()` loop, `WinMain`, all member state |
-| `app/app_output_mgmt.ipp` | 5,700 | Output runtime lifecycle: windows, fullscreen recovery, display selection/hot-plug, audio devices and patching, `OutputBackendRuntimeRoute` |
+| `app/app_output_mgmt.ipp` | 4,800 | Output runtime lifecycle: windows, fullscreen recovery, display selection/hot-plug, audio devices and patching, `OutputBackendRuntimeRoute` |
+| `app/app_output_audio.ipp` | 900 | System playback device, output limiter and card effects, LTC out and in, audio input (included by `app_output_mgmt.ipp`) |
 | `app/app_output_egress.ipp` | 4,500 | Recording, SRT/RTMP streams and the ffmpeg writer, preview tap, HDR readback (included by `app_output_mgmt.ipp`) |
 | `app/app_output_network.ipp` | 1,600 | NDI, DeckLink, Spout, ST 2110, NMOS (included by `app_output_mgmt.ipp`) |
 | `app/app_cue_transport.ipp` | 6,900 | Take/go/stop/seek, deck transitions, auto-advance, overlay (PIP/lower-third) runtimes, panic profiles |
