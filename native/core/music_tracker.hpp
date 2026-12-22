@@ -228,6 +228,10 @@ struct Instrument {
   std::vector<FocusKey> focus;
   std::string source;
   std::vector<std::string> tags;
+  // A PLUGIN PLAYS IT: the VST3 instrument its notes go to, and that plugin's
+  // own settings. The file is then only what the tile shows, and may be none.
+  std::string plugin;
+  std::string pluginState;
   bool operator==(const Instrument&) const = default;
 };
 
@@ -252,6 +256,10 @@ struct Song {
   bool mixed() const {
     if (!sends.empty() || !master.plain()) return true;
     return std::any_of(channels.begin(), channels.end(), [](const Channel& c) { return !c.strip.plain(); });
+  }
+  // Does any instrument play a plugin?
+  bool plugged() const {
+    return std::any_of(instruments.begin(), instruments.end(), [](const Instrument& i) { return !i.plugin.empty(); });
   }
   // Has any channel picture effects?
   bool pictured() const {
@@ -671,6 +679,8 @@ inline std::string formatInstrument(const Instrument& I, const std::string& vide
     }
   }
   if (!I.source.empty()) kv("src", esc(I.source));
+  if (!I.plugin.empty()) kv("plugin", esc(I.plugin));
+  if (!I.plugin.empty() && !I.pluginState.empty()) kv("pstate", esc(I.pluginState));
   return f;
 }
 
@@ -728,6 +738,8 @@ inline bool parseInstrument(const std::string& line, Instrument& out, std::strin
     }
     if (k == "name") I.name = unesc(v);
     else if (k == "video") I.video = unesc(v);
+    else if (k == "plugin") I.plugin = unesc(v);
+    else if (k == "pstate") I.pluginState = unesc(v);
     else if (k == "start" || k == "end" || k == "hit" || k == "ls" || k == "le") {
       double t = 0.0;
       if (!parseTime(v, t)) return bad(k, v, "seconds, e.g. 1.250");
@@ -1324,7 +1336,7 @@ inline ParseResult parseSong(const std::string& text, const std::string& file = 
         err(file, ln, why);
         insts.emplace_back(Instrument {}, false);
       } else {
-        if (I.video.empty()) err(file, ln, "instrument " + instNum + ": field 'video' is missing");
+        if (I.video.empty() && I.plugin.empty()) err(file, ln, "instrument " + instNum + ": field 'video' is missing");
         insts.emplace_back(I, true);
       }
     }

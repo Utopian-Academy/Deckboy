@@ -467,6 +467,9 @@ class GuardedInstance final : public AudioPluginInstance {
   }
   void noteOn(int channel, int key, double velocity) override { inner_->noteOn(channel, key, velocity); }
   void noteOff(int channel, int key) override { inner_->noteOff(channel, key); }
+  void noteAt(bool on, int key, double velocity, double cents, int offset, int id) override {
+    inner_->noteAt(on, key, velocity, cents, offset, id);
+  }
   std::string saveState() const override {
     std::string state;
     run([&] { state = inner_->saveState(); });

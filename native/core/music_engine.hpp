@@ -333,6 +333,8 @@ class Engine {
   // is made from the song by whoever owns the plugins (makeRig).
   Mixer& mixer() { return mixer_; }
   const Mixer& mixer() const { return mixer_; }
+  // An effect's tail, or a plugin's, still to be heard after the notes.
+  bool ringing() const { return mixer_.ringing() || pluginsRinging_; }
   // How late the finished sound is for the plugins' look-ahead, in seconds:
   // what render() hands out now was played this long before now().
   double latencySeconds() const { return static_cast<double>(mixer_.latencyFrames()) / rate_; }
@@ -689,6 +691,8 @@ class Engine {
         pan = p;
       }
     }
+    // A plugin's note: its key has gone down, and come up.
+    bool keyDown = false, keyUp = false;
     void release(double t) {
       if (relT != kNever || cutT != kNever) return;
       t = std::max(t, start);
@@ -1027,6 +1031,14 @@ class Engine {
     v.eD = envSeconds(I.d, td);
     v.eS = I.s / 64.0;
     v.eR = envSeconds(I.r, td);
+    if (!I.plugin.empty()) {
+      // The plugin has its own envelope and no end: the note is held until it
+      // is let go, and its tile stays a moment for the tail.
+      v.len = 1e9;
+      v.eA = v.eD = 0.0;
+      v.eS = 1.0;
+      v.eR = 1.0;
+    }
     const bool preroll = startPos < 0.0;
     // THE PRE-ROLL: start early so the hit lands exactly on hitT -- but only
     // in free time, never before the channel's previous note went silent.
@@ -1127,12 +1139,12 @@ class Engine {
     stems_.reset = cutDead_;
     cutDead_ = false;
     float* const send = stems_.hall.data();
+    std::array<double, kMaxChannels> busFrom {};
+    std::array<float, kMaxChannels> loud {};
     for (int ch = 0; ch < kMaxChannels; ++ch) {
       auto& list = voices_[static_cast<std::size_t>(ch)];
-      if (list.empty()) {
-        mixer_.noteChannel(ch, 0.0f, frames);
-        continue;
-      }
+      busFrom[static_cast<std::size_t>(ch)] = busGain_[static_cast<std::size_t>(ch)];
+      if (list.empty()) continue;
       const double target = muted_[static_cast<std::size_t>(ch)] ? 0.0 : 1.0;
       double bus = busGain_[static_cast<std::size_t>(ch)];
       const double busStep = (target - bus) / std::max(1, frames);
@@ -1142,7 +1154,7 @@ class Engine {
       // together here, in the order they always were.
       float* const into = rig.stems[static_cast<std::size_t>(ch)] ? stems_.channel[static_cast<std::size_t>(ch)].data() : stems_.straight.data();
       for (Voice& v : list) {
-        if (!v.started || !v.sound || v.sound->pcm.empty()) continue;
+        if (!v.started || !v.sound || v.sound->pcm.empty() || !v.I.plugin.empty()) continue;
         const double tEnd = now_ + frames * dt;
         if (v.start >= tEnd || v.silentFrom() <= now_) continue;
         const Sound& S = *v.sound;
@@ -1179,10 +1191,136 @@ class Engine {
         }
       }
       busGain_[static_cast<std::size_t>(ch)] = target;
-      if (!rig.stems[static_cast<std::size_t>(ch)]) mixer_.noteChannel(ch, loudest, frames);
+      loud[static_cast<std::size_t>(ch)] = loudest;
+    }
+    renderPlugins(rig, frames, busFrom, loud);
+    for (int ch = 0; ch < kMaxChannels; ++ch) {
+      if (!rig.stems[static_cast<std::size_t>(ch)]) mixer_.noteChannel(ch, loud[static_cast<std::size_t>(ch)], frames);
     }
     mixer_.mix(stems_, out, now_);
     now_ += frames * dt;
+  }
+
+  // -- THE INSTRUMENTS A PLUGIN PLAYS ------------------------------------------
+  // One plugin an instrument, however many channels its notes are on: what it
+  // makes goes to the channel that played it last, through that channel's pan,
+  // mute, effects and fader. A note is a voice like any other (so a new note on
+  // the channel ends it, and the tile shows it), and here it becomes the key
+  // going down and coming up, on the very frame.
+  struct PluginRun {
+    struct Key {
+      int voice = 0, key = 60;
+    };
+    std::vector<Key> held;
+    int channel = 0;
+    int voice = -1;             // the note its level follows
+    double onVol = 1.0;         // how hard that one was struck
+    double level = 1.0;
+    double quiet = 1e9;         // seconds since it last made a sound
+    std::vector<float> trace;   // a second of what it made, for the tile
+    std::int64_t traced = 0;    // the frame after the last one in it
+  };
+  std::vector<PluginRun> plugins_;
+  std::vector<MixPlugin::Note> pluginNotes_;
+  std::vector<float> pluginSound_;
+  bool pluginsRinging_ = false;
+
+  void renderPlugins(const Rig& rig, int frames, const std::array<double, kMaxChannels>& busFrom, std::array<float, kMaxChannels>& loud) {
+    pluginsRinging_ = false;
+    if (!song_ || rig.instruments.empty()) return;
+    const std::size_t count = std::min(rig.instruments.size(), song_->instruments.size());
+    if (plugins_.size() < count) plugins_.resize(count);
+    const double dt = 1.0 / rate_, end = now_ + frames * dt;
+    for (std::size_t n = 0; n < count; ++n) {
+      MixPlugin* const plugin = rig.instruments[n].get();
+      if (!plugin) continue;
+      const Instrument& I = song_->instruments[n];
+      PluginRun& run = plugins_[n];
+      // It answers this much late, so its keys go down this much early.
+      const double early = plugin->latencyFrames() * dt;
+      pluginNotes_.clear();
+      const auto at = [&](double t) { return std::clamp(static_cast<int>(std::lround((t - early - now_) * rate_)), 0, frames - 1); };
+      const Voice* leads = nullptr;
+      for (int ch = 0; ch < kMaxChannels; ++ch) {
+        for (Voice& v : voices_[static_cast<std::size_t>(ch)]) {
+          if (v.inst != static_cast<int>(n) + 1 || v.I.plugin.empty()) continue;
+          const double on = std::max(v.hitT, v.start), off = std::min(v.relT, v.cutT);
+          const int key = std::clamp(v.note + 12, 0, 127);
+          if (!v.keyDown && !v.keyUp && on - early < end) {
+            if (off <= on) {
+              v.keyUp = true;   // it was cut before it began
+              continue;
+            }
+            v.keyDown = true;
+            const double struck = std::clamp(v.gainAt(on), 0.0, 1.0);
+            pluginNotes_.push_back({true, key, static_cast<float>(std::max(struck, 1.0 / 127.0)), static_cast<float>(v.I.fine * 100.0 / 128.0), at(on), v.id});
+            run.held.push_back({v.id, key});
+            run.voice = v.id;
+            run.channel = ch;
+            run.onVol = std::max(struck, 1.0 / 127.0);
+          }
+          if (v.keyDown && !v.keyUp && off - early < end) {
+            v.keyUp = true;
+            pluginNotes_.push_back({false, key, 0.0f, 0.0f, at(off), v.id});
+            std::erase_if(run.held, [&](const auto& k) { return k.voice == v.id; });
+          }
+          if (v.id == run.voice) leads = &v;
+        }
+      }
+      // A key whose note is gone altogether (the song was cut dead) comes up.
+      for (const auto& k : run.held) {
+        bool there = false;
+        for (const auto& list : voices_) there = there || std::any_of(list.begin(), list.end(), [&](const Voice& v) { return v.id == k.voice; });
+        if (!there) pluginNotes_.push_back({false, k.key, 0.0f, 0.0f, 0, k.voice});
+      }
+      std::erase_if(run.held, [&](const auto& k) {
+        return std::any_of(pluginNotes_.begin(), pluginNotes_.end(), [&](const auto& note) { return !note.on && note.id == k.voice; });
+      });
+      if (pluginNotes_.empty() && run.held.empty() && run.quiet > 2.0) continue;   // silent, and left alone
+      std::stable_sort(pluginNotes_.begin(), pluginNotes_.end(), [](const auto& a, const auto& b) {
+        return a.offset != b.offset ? a.offset < b.offset : a.on < b.on;
+      });
+      pluginSound_.assign(static_cast<std::size_t>(frames) * 2, 0.0f);
+      if (!plugin->play(pluginNotes_.data(), pluginNotes_.size(), pluginSound_.data(), static_cast<std::size_t>(frames))) continue;
+      // Cxx, Axy and the volume column after the note: louder or quieter than
+      // it was struck. A key let go keeps the level it had.
+      const double from = run.level;
+      if (leads && !leads->keyUp) run.level = std::clamp(leads->gainAt(end), 0.0, 1.0) / run.onVol;
+      const std::size_t c = static_cast<std::size_t>(std::clamp(run.channel, 0, kMaxChannels - 1));
+      const double busTo = muted_[c] ? 0.0 : 1.0;
+      const double instGain = I.vol / 64.0, send01 = I.reverb / 64.0;
+      const int pan = leads ? leads->panAt(now_) : 0x80;
+      float* const into = rig.stems[c] ? stems_.channel[c].data() : stems_.straight.data();
+      if (run.trace.empty()) run.trace.assign(static_cast<std::size_t>(rate_), 0.0f);
+      std::int64_t traceAt = static_cast<std::int64_t>(std::llround(now_ * rate_));
+      float loudest = 0.0f;
+      for (int k = 0; k < frames; ++k) {
+        const double part = static_cast<double>(k) / frames;
+        const float g = static_cast<float>((from + (run.level - from) * part) * (busFrom[c] + (busTo - busFrom[c]) * part) * instGain);
+        float l = 0, r = 0;
+        const std::size_t i = static_cast<std::size_t>(k) * 2;
+        panStereo(pan, pluginSound_[i] * g, pluginSound_[i + 1] * g, l, r);
+        loudest = std::max({loudest, std::fabs(l), std::fabs(r)});
+        into[i] += l;
+        into[i + 1] += r;
+        stems_.hall[i] += static_cast<float>(l * send01);
+        stems_.hall[i + 1] += static_cast<float>(r * send01);
+        run.trace[static_cast<std::size_t>(traceAt++ % rate_)] = 0.5f * (l + r);
+      }
+      run.traced = traceAt;
+      busGain_[c] = busTo;
+      loud[c] = std::max(loud[c], loudest);
+      run.quiet = loudest > 1e-4f || !run.held.empty() ? 0.0 : run.quiet + frames * dt;
+      pluginsRinging_ = pluginsRinging_ || run.quiet < 0.5;
+    }
+  }
+  // What instrument n's plugin was making at time t, for its tile.
+  float pluginTrace(int inst, double t) const {
+    if (inst < 1 || static_cast<std::size_t>(inst) > plugins_.size()) return 0.0f;
+    const PluginRun& run = plugins_[static_cast<std::size_t>(inst) - 1];
+    const std::int64_t i = static_cast<std::int64_t>(std::llround(t * rate_));
+    if (run.trace.empty() || i < 0 || i >= run.traced || i < run.traced - rate_) return 0.0f;
+    return run.trace[static_cast<std::size_t>(i % rate_)];
   }
 
   // Forget what the picture can no longer show: it lags the sound by the
@@ -1298,7 +1436,7 @@ class Engine {
         D.dy = dy;
         D.dw = dw;
         D.dh = dh;
-      } else if (v->sound && !v->sound->pcm.empty()) {
+      } else if ((v->sound && !v->sound->pcm.empty()) || !v->I.plugin.empty()) {
         // A SOUND WITH NO PICTURE: its waveform around where it plays, in
         // the instrument's own colour, as bright as it sounds.
         const double hue = std::fmod(v->inst * 0.137, 1.0);
@@ -1312,16 +1450,20 @@ class Engine {
         D.wash = 0.12 * bright;
         D.barAlpha = bright;
         D.barW = 1;
-        const Sound& S = *v->sound;
+        const bool byPlugin = !v->I.plugin.empty();
         const int mid = (cy0 + cy1) / 2, half = std::max(1, (cy1 - cy0) / 2 - 2);
         const double span = 0.04;   // seconds across the tile
         const int thick = std::max(1, static_cast<int>(scale));
         D.bars.reserve(static_cast<std::size_t>(cx1 - cx0) * 3);
         for (int x = cx0; x < cx1; ++x) {
-          const double at = pos + ((x - cx0) / std::max(1.0, static_cast<double>(cx1 - cx0)) - 0.5) * span;
-          const long i = static_cast<long>(at * S.rate);
+          const double off = ((x - cx0) / std::max(1.0, static_cast<double>(cx1 - cx0)) - 0.5) * span;
           double sv = 0;
+          if (byPlugin) {
+            sv = pluginTrace(v->inst, t + off);
+          } else if (const Sound& S = *v->sound; true) {
+            const long i = static_cast<long>((pos + off) * S.rate);
           if (i >= 0 && static_cast<std::size_t>(i) < S.frames()) sv = 0.5 * (S.pcm[static_cast<std::size_t>(i) * 2] + S.pcm[static_cast<std::size_t>(i) * 2 + 1]);
+          }
           const int yy = mid - static_cast<int>(sv * half * 1.6);
           const int ya = std::min(mid, yy), yb = std::max(mid, yy) + 1;
           D.bars.push_back(x);

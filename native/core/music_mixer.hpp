@@ -67,6 +67,17 @@ class MixPlugin {
   // Interleaved stereo in place, all of it (no dry left), at the effects'
   // int16 scale. False: it did not run, and the samples are as they were.
   virtual bool run(double* samples, std::size_t frames) = 0;
+  // An instrument: these notes, then a block of what it makes of them, stereo
+  // at ±1. False: it made nothing.
+  struct Note {
+    bool on = false;
+    int key = 60;             // MIDI's numbering: middle C is 60
+    float velocity = 1.0f;    // 0-1
+    float cents = 0.0f;       // off its key
+    int offset = 0;           // frames into the block
+    int id = 0;               // the same in its on and its off
+  };
+  virtual bool play(const Note*, std::size_t, float*, std::size_t) { return false; }
   virtual int latencyFrames() const { return 0; }
 };
 
@@ -122,11 +133,12 @@ struct Rig {
   bool anything = false;              // false: the plain path, bit for bit
   bool hasPlugins = false;
   std::array<bool, kMaxChannels> stems {};   // the channels the engine renders apart
+  std::vector<std::shared_ptr<MixPlugin>> instruments;   // the ones a plugin plays, by instrument
 };
 
 // The song's strips and their plugins, ready to run at `rate`. `plugins` is
-// asked for each Plugin slot: (kind 0 channel / 1 send / 2 master, which,
-// slot) -> the instance, or null when this machine cannot run it.
+// asked for each Plugin slot: (kind 0 channel / 1 send / 2 master / 3 an
+// instrument, which, slot) -> the instance, or null when this machine cannot run it.
 template <typename PluginFor>
 inline std::shared_ptr<Rig> makeRig(const Song& song, double rate, PluginFor pluginFor) {
   auto rig = std::make_shared<Rig>();
@@ -191,6 +203,12 @@ inline std::shared_ptr<Rig> makeRig(const Song& song, double rate, PluginFor plu
   rig->busWait.size(slowestSend);
   rig->restWait.size(slowestChannel + slowestSend);
   rig->latency = slowestChannel + slowestSend + rig->master.latency;
+  rig->instruments.resize(song.instruments.size());
+  for (std::size_t i = 0; i < song.instruments.size(); ++i) {
+    if (song.instruments[i].plugin.empty()) continue;
+    rig->instruments[i] = pluginFor(3, static_cast<int>(i), 0);
+    rig->hasPlugins = rig->hasPlugins || rig->instruments[i];
+  }
   return rig;
 }
 

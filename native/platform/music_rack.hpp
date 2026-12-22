@@ -36,9 +36,10 @@ namespace deckboy::music {
 
 namespace ap = deckboy::platform::audioplugin;
 
-// Which chain: a channel's, a send's, or the master's.
+// Which chain: a channel's, a send's, or the master's; or a plugin that is an
+// instrument itself (which: 0 for the first), which has no strip of its own.
 struct StripRef {
-  enum Kind { Channel = 0, Send = 1, Master = 2 };
+  enum Kind { Channel = 0, Send = 1, Master = 2, Instrument = 3 };
   int kind = Channel;
   int which = 0;
   bool operator==(const StripRef&) const = default;
@@ -46,7 +47,7 @@ struct StripRef {
 
 inline Strip* stripAt(Song& song, StripRef ref) {
   if (ref.kind == StripRef::Master) return &song.master;
-  if (ref.which < 0) return nullptr;
+  if (ref.which < 0 || ref.kind == StripRef::Instrument) return nullptr;
   const std::size_t n = static_cast<std::size_t>(ref.which);
   if (ref.kind == StripRef::Send) return n < song.sends.size() ? &song.sends[n].strip : nullptr;
   return n < song.channels.size() ? &song.channels[n].strip : nullptr;
@@ -85,10 +86,38 @@ class RackPlugin final : public MixPlugin {
   }
 
   bool run(double* samples, std::size_t frames) override {
+    if (!timed(frames, [&] { return ap::applyPluginSlot(*instance_, 1.0, samples, frames, scratch_, kMaxBlock); })) return false;
+    for (std::size_t i = 0; i < frames * 2; ++i) {
+      if (!std::isfinite(samples[i])) return false;   // the mixer puts the sound back
+    }
+    return true;
+  }
+  bool play(const Note* notes, std::size_t count, float* out, std::size_t frames) override {
+    if (frames > static_cast<std::size_t>(kMaxBlock)) return false;
+    const bool ran = timed(frames, [&] {
+      for (std::size_t i = 0; i < count; ++i) {
+        const Note& n = notes[i];
+        instance_->noteAt(n.on, n.key, static_cast<double>(n.velocity), static_cast<double>(n.cents), n.offset, n.id);
+      }
+      std::fill(out, out + frames * 2, 0.0f);
+      return instance_->process(out, static_cast<int>(frames));
+    });
+    if (!ran) return false;
+    for (std::size_t i = 0; i < frames * 2; ++i) {
+      if (!std::isfinite(out[i])) return false;
+    }
+    return true;
+  }
+  int latencyFrames() const override { return instance_->latencyFrames(); }
+
+ private:
+  // One call into the plugin, with what it cost and whether it survived.
+  template <typename Call>
+  bool timed(std::size_t frames, Call call) {
     if (out_.load(std::memory_order_relaxed) != Out::No) return false;
     waiting_ = false;   // what set() put in goes with this block
     const auto started = std::chrono::steady_clock::now();
-    const bool ran = ap::applyPluginSlot(*instance_, 1.0, samples, frames, scratch_, kMaxBlock);
+    const bool ran = call();
     const double took = std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
     if (instance_->crashed()) {
       out_.store(Out::Crashed, std::memory_order_relaxed);
@@ -108,14 +137,10 @@ class RackPlugin final : public MixPlugin {
         return false;
       }
     }
-    if (!ran) return false;
-    for (std::size_t i = 0; i < frames * 2; ++i) {
-      if (!std::isfinite(samples[i])) return false;   // the mixer puts the sound back
-    }
-    return true;
+    return ran;
   }
-  int latencyFrames() const override { return instance_->latencyFrames(); }
 
+ public:
   // A control turned. The plugin hears of it with its next block.
   void set(std::uint32_t id, double value) {
     instance_->setParameter(id, value);
@@ -167,6 +192,10 @@ class PluginRack {
         if (fx.kind == audiofx::AudioEffectKind::Plugin && !fx.pluginId.empty()) next.push_back(Entry {ref, k, fx.pluginId, nullptr, {}});
       }
     });
+    for (int i = 0; i < static_cast<int>(song.instruments.size()); ++i) {
+      const std::string& id = song.instruments[static_cast<std::size_t>(i)].plugin;
+      if (!id.empty()) next.push_back(Entry {StripRef {StripRef::Instrument, i}, 0, id, nullptr, {}});
+    }
     const auto take = [&](auto same) {
       for (Entry& want : next) {
         if (want.claimed) continue;
@@ -182,9 +211,12 @@ class PluginRack {
     };
     take([](const Entry& a, const Entry& b) { return a.ref == b.ref && a.slot == b.slot; });
     take([](const Entry& a, const Entry& b) { return a.ref == b.ref; });
-    take([](const Entry&, const Entry&) { return true; });
+    // an effect stays an effect: the same plugin can be an instrument elsewhere
+    take([](const Entry& a, const Entry& b) { return (a.ref.kind == StripRef::Instrument) == (b.ref.kind == StripRef::Instrument); });
     for (Entry& e : next) {
-      const audiofx::AudioEffect& fx = stripAt(song, e.ref)->fx[static_cast<std::size_t>(e.slot)];
+      const bool instrument = e.ref.kind == StripRef::Instrument;
+      const audiofx::AudioEffect* fx = instrument ? nullptr : &stripAt(song, e.ref)->fx[static_cast<std::size_t>(e.slot)];
+      const std::string& kept = instrument ? song.instruments[static_cast<std::size_t>(e.ref.which)].pluginState : fx->pluginState;
       if (!e.claimed) {
         if (auto instance = ap::openAudioPlugin(e.id, rate_, RackPlugin::kMaxBlock)) {
           e.plugin = std::make_shared<RackPlugin>(std::move(instance), rate_, offline_);
@@ -195,11 +227,11 @@ class PluginRack {
       e.claimed = false;
       // The song's settings when they are not the ones it was last given: it
       // was just opened, or an undo or the wire put others in the song.
-      if (e.plugin && e.settings != fx.pluginState) {
-        if (!fx.pluginState.empty()) e.plugin->instance().loadState(fx.pluginState);
-        e.settings = fx.pluginState;
+      if (e.plugin && e.settings != kept) {
+        if (!kept.empty()) e.plugin->instance().loadState(kept);
+        e.settings = kept;
       }
-      if (e.plugin) pushKnobs(*e.plugin, fx);
+      if (e.plugin && fx) pushKnobs(*e.plugin, *fx);
     }
     entries_ = std::move(next);
     return makeRig(song, rate_, [this](int kind, int which, int slot) -> std::shared_ptr<MixPlugin> {
@@ -250,6 +282,13 @@ class PluginRack {
   void capture(Song& song) {
     for (Entry& e : entries_) {
       if (!e.plugin || e.plugin->out() != RackPlugin::Out::No) continue;
+      if (e.ref.kind == StripRef::Instrument) {
+        if (e.ref.which >= static_cast<int>(song.instruments.size())) continue;
+        Instrument& I = song.instruments[static_cast<std::size_t>(e.ref.which)];
+        if (I.plugin != e.id) continue;
+        if (std::string state = e.plugin->settings(); !state.empty()) e.settings = I.pluginState = std::move(state);
+        continue;
+      }
       Strip* strip = stripAt(song, e.ref);
       if (!strip || e.slot >= static_cast<int>(strip->fx.size())) continue;
       audiofx::AudioEffect& fx = strip->fx[static_cast<std::size_t>(e.slot)];
