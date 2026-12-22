@@ -52,6 +52,7 @@ NOTES = ["C-", "C#", "D-", "D#", "E-", "F-", "F#", "G-", "G#", "A-", "A#", "B-"]
 # Each clip: (folder under --media, file, where the tile looks: x, y, 0-1).
 CLIPS = {
     "marimba": ("collage-clean", "n03c-marimba.mp4", 0.28, 0.62),
+    "concert": ("collage-clean", "m30a-Arp_for_solo_marimba.mp4", 0.42, 0.55),
     "bombarde": ("collage-clean", "n14a-bombarde.mp4", 0.52, 0.45),
     "ophicleide": ("collage-clean", "n12a-ophicleide.mp4", 0.55, 0.45),
     "handpan": ("collage-clean", "m27a-Geert_Bevin_-_The_Oval_-_.mp4", 0.50, 0.55),
@@ -131,10 +132,20 @@ HOOK = [(0, "A-4", 3), (3, "E-5", 3), (6, "D-5", 3), (9, "C-5", 2), (11, "A-4", 
 ROOTS = ["F-", "G-", "A-", "E-"]
 
 
-# Each instrument's role sets how loud its window is made (dB, RMS), so the
-# mix stays even whatever the recordings' own levels were.
-LEVEL = {"lead": -14.0, "lead2": -24.0, "high": -21.0, "bass": -15.0, "arp": -19.0, "kick": -13.0,
+# Each instrument's role sets how loud its window is made (dB, RMS of the
+# sound weighted as the ear hears it: K-weighting, as loudness meters use), so
+# the mix stays even whatever the recordings' own levels were and a bright reed
+# is not louder to the ear than a marimba at the same RMS.
+LEVEL = {"lead": -14.0, "lead2": -19.0, "high": -21.0, "bass": -15.0, "arp": -19.0, "kick": -13.0,
          "snare": -16.0, "tick": -24.0, "fill": -19.0, "crash": -17.0}
+
+
+# A clip's own sound, shaped before it is levelled: the bombarde's reed is
+# bright and nasal, so its lowest rumble and its top are taken down a little;
+# the tuned percussion loses the room's rumble below its lowest note, which
+# only muddied the bass.
+TONE = {"bombarde": "highpass=f=180,highshelf=f=3000:g=-4,", "marimba": "highpass=f=90,", "concert": "highpass=f=90,",
+        "handpan": "highpass=f=70,", "logxylo": "highpass=f=120,"}
 
 
 def build():
@@ -145,8 +156,13 @@ def build():
     # (fine is 1/128 semitone). Only notes that hold their pitch made it in.
     # (Each window ends before the player's next stroke: the Ecuadorian marimba
     # strikes again at 0.28 s, the log xylophone at 0.18 s, the tabor at 0.32 s.)
-    I["marimba"] = song.inst("Marimba", "marimba", 0.00, 0.26, 0.01, base="A-4", fine=18, rel="1t")
-    I["bombarde"] = song.inst("Bombarde", "bombarde", 0.00, 0.90, 0.01, base="G#4", fine=88, a="1t", rel="1t")
+    # The concert marimba (rosewood, soft mallets) plays the tune: one E4 that
+    # rings for 0.6 s. The Ecuadorian marimba keeps the break.
+    I["concert"] = song.inst("Concert marimba", "concert", 0.00, 0.58, 0.01, base="E-4", fine=7, rel="2t")
+    I["marimba"] = song.inst("Marimba", "marimba", 0.00, 0.26, 0.01, base="A-4", fine=32, rel="1t")
+    # (The bombarde's clip is a phrase: its first note holds G#4 for 0.37 s,
+    # then the player moves to A. Only that first note is used.)
+    I["bombarde"] = song.inst("Bombarde", "bombarde", 0.00, 0.36, 0.01, base="G#4", fine=88, a="1t", rel="2t")
     # (The ophicleide's note swells for 0.3 s; its window starts where it speaks.)
     I["ophicleide"] = song.inst("Ophicleide", "ophicleide", 0.24, 2.00, 0.29, base="A-3", fine=96, a="1t", rel="1t")
     I["handpan"] = song.inst("Handpan", "handpan", 0.00, 0.38, 0.01, base="C-3", fine=6, rel="2t")
@@ -159,7 +175,7 @@ def build():
     I["metronome"] = song.inst("Metronome", "metronome", 0.00, 0.25, 0.01, rel="1t")
     I["typewriter"] = song.inst("Typewriter", "typewriter", 0.00, 0.12, 0.01, rel="1t")
     I["pool"] = song.inst("Pool break", "pool", 0.18, 0.70, 0.22, rev=0x10, rel="2t")   # the break itself is at 0.22 s
-    ROLE = {"marimba": "lead", "bombarde": "lead2", "ophicleide": "bass", "handpan": "arp",
+    ROLE = {"concert": "lead", "marimba": "lead", "bombarde": "lead2", "ophicleide": "bass", "handpan": "arp",
             "logxylo": "arp", "taiko": "kick", "tabor": "snare", "tabla": "fill", "tabla2": "fill",
             "metronome": "tick", "typewriter": "tick", "pool": "crash"}
     for key, n in I.items():
@@ -167,11 +183,13 @@ def build():
     TUNE, TUNE2, BASS, KICK, SNARE, TICK = range(6)
     CHORD = {"F-": (0, 4, 7), "G-": (0, 4, 7), "A-": (0, 3, 7), "E-": (0, 4, 7)}
 
-    def hook(rows, ch, inst, octave=0, vol=0x40, first_half=False):
+    def hook(rows, ch, inst, octave=0, vol=0x40, first_half=False, second_half=False):
         """The theme, note for note, each note cut at its length."""
         for at, n, ln in HOOK:
             if first_half and at >= 32:
                 break
+            if second_half and at < 32:
+                continue
             rows[at][ch] = cell(transpose(n, octave), inst, vol)
             end = at + ln
             if end < 64 and rows[end][ch].startswith("..."):
@@ -192,11 +210,14 @@ def build():
                 rows[b + 8][BASS] = cell(root + "3", I["ophicleide"], 0x38)
                 rows[b + 15][BASS] = OFF
 
-    def arps(rows, ch, inst, octave=2):
+    def arps(rows, ch, inst, octave=2, soft=False, open_fifths=False):
         for bar, root in enumerate(ROOTS):
             for k, row in enumerate(range(0, 16, 2)):
                 iv = CHORD[root][k % 3] + (12 if k >= 3 and k < 6 else 0)
-                rows[bar * 16 + row][ch] = cell(transpose(root + str(octave), iv), inst, 0x40 if k % 3 == 0 else 0x30)
+                if open_fifths:   # root, fifth, octave: no third to rub against the tune
+                    iv = (0, 7, 12, 7)[k % 4]
+                loud, quiet = (0x34, 0x28) if soft else (0x40, 0x30)
+                rows[bar * 16 + row][ch] = cell(transpose(root + str(octave), iv), inst, loud if k % 3 == 0 else quiet)
 
     def kit(rows, ticks=True, fills=False, bars=range(4)):
         for bar in bars:
@@ -216,52 +237,55 @@ def build():
     pats = []
     # 00 THE TUNE ALONE: the marimba plays the theme, the metronome counts.
     r = blank(6)
-    hook(r, TUNE, I["marimba"], -12)
+    hook(r, TUNE, I["concert"], -12)
     for q in range(0, 64, 4):
         r[q][TICK] = cell("C-4", I["metronome"], 0x40)
     pats.append(r)
     # 01 THE BAND: the ophicleide's bass, the taiko and the tabor.
     r = blank(6)
-    hook(r, TUNE, I["marimba"], -12)
+    hook(r, TUNE, I["concert"], -12)
     bass(r)
     kit(r)
     pats.append(r)
-    # 02 THE REED TAKES IT: the bombarde plays the tune, the marimba doubles it below.
+    # 02 THE REED TAKES IT: the bombarde plays the tune alone.
     r = blank(6)
     hook(r, TUNE, I["bombarde"], 0)
-    hook(r, TUNE2, I["marimba"], -12, 0x30)
     bass(r, walk=True)
     kit(r, fills=True)
     r[0][TICK] = cell("C-4", I["pool"], 0x40)
     pats.append(r)
-    # 03 THE BREAK: the handpan spells the chords, the log xylophone answers, the tune in half.
+    # 03 THE BREAK: the Ecuadorian marimba plays half the tune over the handpan.
     r = blank(6)
-    arps(r, TUNE2, I["handpan"])
-    hook(r, TUNE, I["logxylo"], -12, 0x38, first_half=True)
+    # Kept clear and consonant at the change: the Ecuadorian marimba has the
+    # tune, the handpan plays only roots, fifths and octaves softly under it
+    # (a chord's third rubbed against the tune's notes), and the bass is a
+    # short note on each bar rather than one held through it.
+    arps(r, TUNE2, I["handpan"], octave=2, soft=True, open_fifths=True)
+    hook(r, TUNE, I["marimba"], -12, 0x40, first_half=True)
     for bar in range(4):
         r[bar * 16][KICK] = cell("C-4", I["taiko"], 0x40)
-        r[bar * 16][BASS] = cell(ROOTS[bar] + "3", I["ophicleide"], 0x38)
-        r[bar * 16 + 15][BASS] = OFF
-    for q in range(32, 64, 4):
+        r[bar * 16][BASS] = cell(ROOTS[bar] + "3", I["ophicleide"], 0x30)
+        r[bar * 16 + 6][BASS] = OFF
+    for q in range(0, 64, 4):
         r[q][TICK] = cell("C-4", I["metronome"], 0x38)
     pats.append(r)
-    # 04 EVERYONE: the bombarde and the marimba an octave apart, the full kit.
+    # 04 EVERYONE: the bombarde asks, the concert marimba answers, the full kit.
     r = blank(6)
-    hook(r, TUNE, I["bombarde"], 0)
-    hook(r, TUNE2, I["marimba"], 0, 0x38)
+    hook(r, TUNE, I["bombarde"], 0, first_half=True)
+    hook(r, TUNE2, I["concert"], -12, second_half=True)
     bass(r, walk=True)
     kit(r, fills=True)
     r[0][TICK] = cell("C-4", I["pool"], 0x40)
     pats.append(r)
     # 05 HOME: the marimba once more over the bass, and it lands on A.
     r = blank(6)
-    hook(r, TUNE, I["marimba"], -12)
+    hook(r, TUNE, I["concert"], -12)
     bass(r)
     kit(r, ticks=False, bars=range(3))
     for row in range(56, 64):
         for ch in range(6):
             r[row][ch] = "... .. .. ..."
-    r[56][TUNE] = cell("A-3", I["marimba"], 0x40)
+    r[56][TUNE] = cell("A-3", I["concert"], 0x40)
     r[56][TUNE2] = cell("A-3", I["handpan"], 0x40)
     r[56][BASS] = cell("A-3", I["ophicleide"], 0x40)
     r[56][KICK] = cell("C-4", I["taiko"], 0x40)
@@ -304,12 +328,13 @@ def main():
                             "%.3f" % (hi - start), "-i", str(Path(args.media) / CLIPS[clip][0] / "media" / name),
                             "-map", "0:v:0", "-map", "0:a:0", "-vf", "scale=-2:432,fps=30",
                             "-c:v", "libx264", "-preset", "slow", "-crf", "29", "-pix_fmt", "yuv420p", "-g", "15",
-                            "-af", "afade=t=out:st=%.3f:d=0.03,loudnorm=I=-14:TP=-1.5:LRA=11" % max(0.0, hi - start - 0.03), "-ar", "48000", "-ac", "2", "-c:a", "aac",
+                            "-af", TONE.get(clip, "") + "afade=t=out:st=%.3f:d=0.03,loudnorm=I=-14:TP=-1.5:LRA=11" % max(0.0, hi - start - 0.03), "-ar", "48000", "-ac", "2", "-c:a", "aac",
                             "-b:a", "128k", "-movflags", "+faststart", str(cut)], check=True)
             entries.append(("videos/" + name, cut.read_bytes()))
             # The instrument's own level: its window's RMS, brought to its role's level.
             pcm = subprocess.run([args.ffmpeg, "-nostdin", "-loglevel", "error", "-i", str(cut), "-ac", "1",
-                                  "-ar", "48000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
+                                  "-af", "highpass=f=38,highshelf=f=1680:g=4", "-ar", "48000", "-f", "f32le", "-"],
+                                 capture_output=True, check=True).stdout
             levels[clip] = (np.frombuffer(pcm, dtype=np.float32), start)
         for I in song.instruments:
             x, start = levels[I["clip"]]

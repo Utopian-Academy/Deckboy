@@ -104,3 +104,12 @@ m27b  -Geert_Bevin_-_The_Oval_-_ (from m27.webm, 107.440s + 1.425s)
 m27c  -Geert_Bevin_-_The_Oval_-_ (from m27.webm, 118.565s + 0.705s)
      Geert Bevin. Geert Bevin - The Oval - First demo.webm. https://commons.wikimedia.org/wiki/File:Geert_Bevin_-_The_Oval_-_First_demo.webm. CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
 
+
+m30a  Arp for solo marimba (from c-arp.ogv, 262.910s + 0.600s)
+     Evert Van Eynde (composer and performer). Arp, for solo marimba, by Evert Van Eynde.ogv. https://commons.wikimedia.org/wiki/File:Arp,_for_solo_marimba,_by_Evert_Van_Eynde.ogv. CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+
+m31a  LEPORELO for marimba (from ia-leporelo.mp4, 569.440s + 0.520s; cropped to the player)
+     Pavel Kopecky. LEPORELO for marimba and EA sound (2022). Internet Archive: https://archive.org/details/leporelo-2022. Public Domain Mark 1.0 (applied by the uploader): https://creativecommons.org/publicdomain/mark/1.0/
+
+m31b  LEPORELO for marimba (from ia-leporelo.mp4, 571.210s + 1.150s; cropped to the player; 100 ms fade out)
+     Pavel Kopecky. LEPORELO for marimba and EA sound (2022). Internet Archive: https://archive.org/details/leporelo-2022. Public Domain Mark 1.0 (applied by the uploader): https://creativecommons.org/publicdomain/mark/1.0/
