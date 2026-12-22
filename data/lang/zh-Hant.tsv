@@ -1242,6 +1242,17 @@ hold last	保持末格
 end action	結束動作
 cue id	Cue ID
 goto target	跳轉目標
+goto	跳轉到
+end: goto. Now set its goto target	結束：跳轉到。請設定跳轉目標
+goto target: {1}. To go there at the end, set end action to goto	跳轉目標：{1}。要在結束時跳轉，請將結束動作設為「跳轉到」
+goto: no cue "{1}", so the playlist stopped here	跳轉到：沒有 cue「{1}」，播放清單已在此停下
+goto: no target set, so the playlist stopped here	跳轉到：未設定目標，播放清單已在此停下
+{1}: not at the end	{1}：結束時不跳轉
+{1}: no such cue	{1}：沒有這個 cue
+click to choose a cue	點擊選取 cue
+Cue to go to: its number, id or name (blank = none)	要跳轉到的 cue：編號、ID 或名稱（留空 = 無）
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION：應為 INHERIT、STOP、LOOP、HOLD、NEXT 或 GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION：此類 cue 沒有結束動作
 set	設定
 send	傳送
 run	執行

@@ -2037,6 +2037,17 @@ Toggle loop	Vula/vala i-loop
 Video Synth	I-synth yevidiyo
 audio meter	imitha yomsindo
 goto target	okuhlosiwe kwe-goto
+goto	iya ku
+end: goto. Now set its goto target	isiphetho: iya ku. Manje setha okuhlosiwe kwe-goto
+goto target: {1}. To go there at the end, set end action to goto	okuhlosiwe kwe-goto: {1}. Ukuze iye khona ekugcineni, setha isenzo sokugcina ku-"iya ku"
+goto: no cue "{1}", so the playlist stopped here	iya ku: ayikho i-cue "{1}", ngakho uhlu lume lapha
+goto: no target set, so the playlist stopped here	iya ku: akukho okuhlosiwe okusethiwe, ngakho uhlu lume lapha
+{1}: not at the end	{1}: hhayi ekugcineni
+{1}: no such cue	{1}: ayikho i-cue enjalo
+click to choose a cue	chofoza ukuze ukhethe i-cue
+Cue to go to: its number, id or name (blank = none)	I-cue ozoya kuyo: inombolo, id noma igama (akunalutho = ayikho)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: bekulindeleke INHERIT, STOP, LOOP, HOLD, NEXT noma GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: lolu hlobo lwe-cue alunaso isenzo sokugcina
 on the desk	edeskini
 tile height	ubude bethayela
 (no monitor)	(ayikho isiqaphi)

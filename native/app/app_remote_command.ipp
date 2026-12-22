@@ -8314,19 +8314,18 @@
       return;
     }
     if (command == "ENDACTION") {
-      // Only video and audio cues have an end action. On anything else this
-      // answered OK and changed nothing, and a word it did not know quietly
-      // meant INHERIT.
+      // Only a cue that plays for a length has an end action
+      // (cueKindHasEndAction). On anything else this answered OK and changed
+      // nothing, and a word it did not know quietly meant INHERIT.
+      // ENDACTION GOTO <cue> sets the goto target with it.
       const std::string endWord = parts.size() >= 2 ? toUpper(parts[1]) : std::string();
       if (!endWord.empty() && endWord != "INHERIT" && endWord != "STOP" && endWord != "LOOP" &&
-          endWord != "HOLD" && endWord != "NEXT") {
-        failRemoteCommand("ENDACTION: expected INHERIT, STOP, LOOP, HOLD or NEXT");
+          endWord != "HOLD" && endWord != "NEXT" && endWord != "GOTO") {
+        failRemoteCommand("ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO");
         return;
       }
-      if (!firstFocusedSelectedCueMutable([](const Cue& each) {
-            return each.kind == CueKind::Video || each.kind == CueKind::Audio;
-          })) {
-        failRemoteCommand(selectedCueMutable() ? "ENDACTION: only video and audio cues have an end action"
+      if (!firstFocusedSelectedCueMutable([](const Cue& each) { return cueKindHasEndAction(each.kind); })) {
+        failRemoteCommand(selectedCueMutable() ? "ENDACTION: this kind of cue has no end action"
                                                : "ENDACTION: select a cue first");
         return;
       }
@@ -8334,6 +8333,9 @@
         cycleSelectedEndAction();
       } else {
         setSelectedEndAction(parseCueEndAction(toLower(endWord)));
+        if (endWord == "GOTO" && parts.size() >= 3) {
+          setSelectedGotoTarget(joinParts(parts, 2));
+        }
       }
       return;
     }

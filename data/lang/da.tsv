@@ -1237,6 +1237,17 @@ hold last	hold sidste
 end action	sluthandling
 cue id	cue-id
 goto target	springmål
+goto	gå til
+end: goto. Now set its goto target	slut: gå til. Vælg nu springmålet
+goto target: {1}. To go there at the end, set end action to goto	springmål: {1}. Sæt sluthandling til "gå til" for at gå dertil ved slutningen
+goto: no cue "{1}", so the playlist stopped here	gå til: ingen cue "{1}", så playlisten stoppede her
+goto: no target set, so the playlist stopped here	gå til: intet mål valgt, så playlisten stoppede her
+{1}: not at the end	{1}: ikke ved slutningen
+{1}: no such cue	{1}: findes ikke
+click to choose a cue	klik for at vælge en cue
+Cue to go to: its number, id or name (blank = none)	Cue at gå til: nummer, id eller navn (tom = ingen)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: forventede INHERIT, STOP, LOOP, HOLD, NEXT eller GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: denne slags cue har ingen sluthandling
 set	indstil
 send	send
 run	kør

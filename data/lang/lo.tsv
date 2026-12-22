@@ -2012,6 +2012,17 @@ Toggle loop	ເປີດ/ປິດວົງ
 Video Synth	synth ວິດີໂອ
 audio meter	ມາດສຽງ
 goto target	ເປົ້າ goto
+goto	ໄປທີ່
+end: goto. Now set its goto target	ສິ້ນສຸດ: ໄປທີ່. ດຽວນີ້ຕັ້ງເປົ້າ goto
+goto target: {1}. To go there at the end, set end action to goto	ເປົ້າ goto: {1}. ເພື່ອໄປຫາຕອນຈົບ ໃຫ້ຕັ້ງການກະທຳສຸດທ້າຍເປັນ "ໄປທີ່"
+goto: no cue "{1}", so the playlist stopped here	ໄປທີ່: ບໍ່ມີ cue "{1}" ລາຍການຈຶ່ງຢຸດຢູ່ນີ້
+goto: no target set, so the playlist stopped here	ໄປທີ່: ບໍ່ໄດ້ຕັ້ງເປົ້າ ລາຍການຈຶ່ງຢຸດຢູ່ນີ້
+{1}: not at the end	{1}: ບໍ່ແມ່ນຕອນຈົບ
+{1}: no such cue	{1}: ບໍ່ມີ cue ນີ້
+click to choose a cue	ຄລິກເພື່ອເລືອກ cue
+Cue to go to: its number, id or name (blank = none)	cue ທີ່ຈະໄປ: ໝາຍເລກ, id ຫຼື ຊື່ (ຫວ່າງ = ບໍ່ມີ)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: ຕ້ອງເປັນ INHERIT, STOP, LOOP, HOLD, NEXT ຫຼື GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: cue ປະເພດນີ້ບໍ່ມີການກະທຳສຸດທ້າຍ
 on the desk	ເທິງໂຕະ
 tile height	ຄວາມສູງແຜ່ນ
 (no monitor)	(ບໍ່ມີຈໍຕິດຕາມ)

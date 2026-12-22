@@ -1247,6 +1247,17 @@ hold last	نگه‌داشتن آخرین
 end action	عمل پایان
 cue id	شناسه cue
 goto target	هدف پرش
+goto	برو به
+end: goto. Now set its goto target	پایان: برو به. حالا هدف پرش را تعیین کنید
+goto target: {1}. To go there at the end, set end action to goto	هدف پرش: {1}. برای رفتن به آن در پایان، عمل پایان را روی «برو به» بگذارید
+goto: no cue "{1}", so the playlist stopped here	برو به: کیوی "{1}" وجود ندارد، پس فهرست پخش اینجا ایستاد
+goto: no target set, so the playlist stopped here	برو به: هدفی تعیین نشده، پس فهرست پخش اینجا ایستاد
+{1}: not at the end	{1}: نه در پایان
+{1}: no such cue	{1}: چنین کیویی نیست
+click to choose a cue	برای انتخاب کیو کلیک کنید
+Cue to go to: its number, id or name (blank = none)	کیوی مقصد: شماره، شناسه یا نام آن (خالی = هیچ)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: یکی از INHERIT، STOP، LOOP، HOLD، NEXT یا GOTO لازم است
+ENDACTION: this kind of cue has no end action	ENDACTION: این نوع کیو عمل پایان ندارد
 set	تنظیم
 send	ارسال
 run	اجرا
