@@ -33,3 +33,19 @@ Rebuild with:
 ```bash
 python tools/build_tracker_demo.py
 ```
+
+- `tracker-collage.poop`: *Deckboy Collage*, the Deckboy theme as musique
+  concrete in colour, 90 BPM, about a minute. Every sound and picture is real
+  footage with its own recorded sound: a ship's horn slowed into a drone, a
+  glass harp playing the hook, a farm bell, a printing press for the pulse, a
+  hammer, a mine door, a typewriter, rain, a waterfall, fire, two 1950s voices
+  and an RS-25 engine test. Open it with OPEN in MUSIC mode. Its 22 clips are
+  public domain, CC0, CC BY 3.0 and CC BY 4.0, credited in
+  `collage-colour/CREDITS.txt` (and inside the song); `cuts.txt` there says
+  where each was cut.
+
+Rebuild with (the cut clips are on the branch `claude/collage-footage`):
+
+```bash
+python tools/build_tracker_collage.py --media <folder of the cut clips>
+```
