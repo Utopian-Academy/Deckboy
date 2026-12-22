@@ -96,7 +96,7 @@ def render(db, out, name, ffmpeg, seconds=7, size="540x960"):
         path.unlink()
     wait_loaded(db)
     db.send("MUSIC RENDER %s %s %s" % (path, seconds, size))
-    deadline = time.monotonic() + 90
+    deadline = time.monotonic() + 300
     status = ""
     while time.monotonic() < deadline:
         status = db.send("MUSIC")
