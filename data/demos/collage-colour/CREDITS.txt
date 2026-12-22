@@ -1,8 +1,5 @@
 Collage (colour): footage credits
 
-c01  farm-bell (from 01.webm, 2.280s + 5.000s)
-     Farm Bell — Sounds of Changes; Antti Makkonen (sound and video), Työväenmuseo Werstas. Source: https://commons.wikimedia.org/wiki/File:Farm_Bell.webm. Licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/. Excerpt trimmed and sequenced for Deckboy's “Collage”; no endorsement implied.
-
 c02  smithy-hammer (from 11.webm, 4.340s + 3.000s)
      Smithy: steel forging (2) — Sounds of Changes; Museum of Municipal Engineering; Monika Widzicka (sound), Piotr Leszczyński (video). Source: https://commons.wikimedia.org/wiki/File:Smithy-_steel_forging_(2).webm. Licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/. Excerpt trimmed and sequenced for Deckboy's “Collage”; no endorsement implied.
 
@@ -20,9 +17,6 @@ c08  glass-harp (from 02.webm, 30.470s + 5.000s)
 
 c09  rs25-engine (from 16.webm, 11.015s + 6.000s)
      NASA Stennis RS-25 full-duration test, 18 November 2026. public domain. https://commons.wikimedia.org/wiki/File:2026-11-18_-_RS-25_Engine_Test_-_Full_Duration_(2026-11-26_-_RS-25_Engine_Test_-_Full_Duration
-
-c10  ship-horn (from 03.mp4, 269.305s + 6.000s)
-     HNLMS de Ruyter departing — Trident Juncture 2018. public domain. https://www.dvidshub.net/video/635600/trident-juncture-2018-dutch-sailors-assigned-hnlms-de-ruyter-make-preparations-participate-nato-exercise-trident-juncture-18
 
 c11  mine-door (from 14.webm, 7.710s + 1.790s)
      Idrija — opening and closing the mine door — Sounds of Changes. Source: https://commons.wikimedia.org/wiki/File:IDRIJA_ANTHONY%60S_SHAFT%3B_OPENING_AND_CLOSING_THE_DOOR_TO_THE_MINE.webm. Licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/. Excerpt trimmed and sequenced for Deckboy's “Collage”; no endorsement implied.
