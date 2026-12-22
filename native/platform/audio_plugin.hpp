@@ -128,6 +128,16 @@ class AudioPluginInstance {
   // ahead reports it, and whoever keeps picture and sound together (or two
   // parallel paths) has to allow for it. Read when the plugin was opened.
   virtual int latencyFrames() const { return 0; }
+  // It crashed inside a call and is out of the chain for good: the call is
+  // guarded, so the show carries on without it. Its object is never deleted,
+  // because that would run more of the code that has just failed.
+  virtual bool crashed() const { return false; }
+  // For a render to a file: no clock to keep up with, so no budget, and the
+  // plugin is told so (some do more work then). Before the first process().
+  virtual void setOffline() {}
+  // False: the caller keeps its own time over many small blocks, where the
+  // budget for one block is too short to judge anything by.
+  virtual void setBudgeted(bool) {}
   virtual const PluginDescriptor& descriptor() const = 0;
 };
 

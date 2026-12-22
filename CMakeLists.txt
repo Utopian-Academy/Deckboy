@@ -1668,6 +1668,31 @@ if(BUILD_TESTING)
         LIBRARY_OUTPUT_DIRECTORY "$<1:${_vst3_dir}>")
     endforeach()
   endif()
+  # What a tracker channel goes through on its way out: effects, sends, the
+  # master, and a VST3 that is late, slow, missing or crashes
+  # (native/core/music_mixer.hpp, native/platform/music_rack.hpp).
+  add_executable(deckboy-music-mixer-check tools/music_mixer_check.cpp native/platform/audio_plugin.cpp)
+  target_include_directories(deckboy-music-mixer-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-music-mixer-check PRIVATE /W3 /EHsc /utf-8)
+  endif()
+  if(WIN32)
+    target_compile_definitions(deckboy-music-mixer-check PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    target_link_libraries(deckboy-music-mixer-check PRIVATE shell32 ole32)
+  elseif(APPLE)
+    target_link_libraries(deckboy-music-mixer-check PRIVATE "-framework CoreFoundation")
+  else()
+    target_link_libraries(deckboy-music-mixer-check PRIVATE ${CMAKE_DL_LIBS})
+  endif()
+  if(VST3_INCLUDE_DIR)
+    target_include_directories(deckboy-music-mixer-check SYSTEM PRIVATE ${VST3_INCLUDE_DIR})
+    target_compile_definitions(deckboy-music-mixer-check PRIVATE DECKBOY_HAS_VST3=1)
+    add_dependencies(deckboy-music-mixer-check DeckboyTestDelay DeckboyTestSynth)
+    add_test(NAME music-mixer COMMAND deckboy-music-mixer-check ${CMAKE_CURRENT_BINARY_DIR}/test-vst3)
+  else()
+    add_test(NAME music-mixer COMMAND deckboy-music-mixer-check)
+  endif()
+  set_tests_properties(music-mixer PROPERTIES TIMEOUT 60)
   # Unicode's bidi conformance files against native/core/bidi.cpp. CI fetches
   # BidiTest.txt and BidiCharacterTest.txt for the Unicode version the tables
   # were generated from and runs this; see tools/bidi_check.cpp.

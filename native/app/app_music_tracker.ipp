@@ -66,6 +66,7 @@
   std::uint64_t musicStreamRetryMs_ = 0;
   bool musicRendering_ = false;
   std::string musicRenderResult_;
+  std::shared_ptr<deckboy::music::PluginRack> musicRenderRack_;   // the render's own plugins
 
   enum MusicBtn : int {
     kMbModeShow = 1, kMbModeMusic, kMbPlaySong, kMbPlayPattern, kMbStop, kMbEdit, kMbFollow,
@@ -75,6 +76,9 @@
     kMbOrderPatDec, kMbOrderPatInc, kMbCell, kMbInstSelect, kMbInstNew, kMbInstLoad, kMbInstDel, kMbInstDup,
     kMbInstField, kMbInstAutoHit, kMbInstAutoTune, kMbInstFit, kMbInstPlayHit, kMbInstPlayStart, kMbImport, kMbDemo,
     kMbShape, kMbTitle, kMbRender,
+    // the mix panel (app_music_mixer.ipp)
+    kMbMixOpen, kMbMixStrip, kMbMixAddSend, kMbMixDelSend, kMbMixSendName, kMbMixAdd, kMbMixPlugin, kMbMixOn,
+    kMbMixDel, kMbMixLeft, kMbMixRight, kMbMixGain, kMbMixSend, kMbMixKnob,
   };
   enum MusicField : int {
     kMfName = 0, kMfFile, kMfTune, kMfVol, kMfRev, kMfStart, kMfEnd, kMfHit, kMfLoop, kMfLoopStart, kMfLoopEnd,
@@ -315,12 +319,15 @@
 
   // ---- the engine, once a tick --------------------------------------------------
   void serviceMusicTracker() {
+    musicSyncMixer();
+    if (musicRenderRack_ && !musicRendering_) musicRenderRack_.reset();   // its plugins close on this thread
     auto& live = deckboy::music::Live::get();
     const std::uint64_t now = SDL_GetTicks();
     std::lock_guard<std::mutex> lock(live.mutex());
     auto& engine = live.engine();
     // Nothing here runs for a show that never used the music mode.
     const bool inUse = musicTrackerOpen() || engine.playing() || live.deckListening(now) || engine.activeVoices() > 0 ||
+                       engine.mixer().ringing() ||
                        musicStream_ != nullptr;
     if (!inUse) return;
     musicNormalise();
@@ -341,7 +348,7 @@
       if (musicStream_) SDL_ClearAudioStream(musicStream_);
       return;
     }
-    const bool wantsSound = engine.playing() || engine.activeVoices() > 0;
+    const bool wantsSound = engine.playing() || engine.activeVoices() > 0 || engine.mixer().ringing();
     if (!wantsSound) {
       if (musicStream_ && !musicTrackerOpen() && now - musicLastAudioMs_ > 5000) {
         SDL_DestroyAudioStream(musicStream_);
@@ -1034,6 +1041,10 @@
         musicChanged();
       });
     };
+    if (code >= kMbMixOpen) {
+      handleMusicMixButton(code, value, lastInlineEditorAnchorRect_);
+      return;
+    }
     switch (code) {
       case kMbModeShow:
       case kMbModeMusic:
@@ -1553,6 +1564,12 @@
       }
     }
 
+    // -- THE MIX, under the pattern --------------------------------------------------
+    if (const int mixH = musicMixHeight(grid.h); mixH > 0) {
+      grid.h -= mixH;
+      renderMusicMix(SDL_Rect {grid.x, grid.y + grid.h, grid.w, mixH}, heardT);
+    }
+
     // -- THE PATTERN ------------------------------------------------------------------
     {
       Primitives::fillRect(controlRenderer_, grid, gridBg);
@@ -1579,6 +1596,7 @@
       musicButton(pplace(64), "LEN " + std::to_string(rows), kMbPatLen, 0, "Rows in this pattern, 1-256");
       musicButton(pplace(52), "+ CHN", kMbChanAdd, 0, "A channel at the end (up to 10)");
       musicButton(pplace(52), "- CHN", kMbChanDel, 0, "Delete the last channel, if it plays nothing");
+      musicButton(pplace(44), "MIX", kMbMixOpen, 0, "Effects, plugins and faders for each channel, the sends and the master", musicMixOpen_);
 
       const int top = grid.y + pbH + uiScaled(4);
       const int numW = uiScaled(34);
@@ -1845,6 +1863,7 @@
       return false;
     }
     // Everything it needs, copied now: the song may be edited while it renders.
+    musicCapturePlugins();
     auto song = std::make_shared<deckboy::music::Song>(project_.music);
     std::vector<deckboy::music::InstrumentMedia> media;
     for (const auto& I : song->instruments) media.push_back(musicMediaFor(I));
@@ -1860,11 +1879,20 @@
     w = std::clamp(w, 64, 3840) & ~1;
     h = std::clamp(h, 64, 3840) & ~1;
     const int shape = project_.musicShape;
+    // Plugins of its own, opened here and told there is no clock to keep up
+    // with, so the song on air does not share an echo with the file.
+    musicRenderRack_ = std::make_shared<deckboy::music::PluginRack>(48000.0, true);
+    std::shared_ptr<deckboy::music::Rig> rig = musicRenderRack_->build(*song);
+    std::string without;
+    for (const std::string& id : musicRenderRack_->takeMissing()) {
+      const std::size_t slash = id.find_last_of("/\\");
+      without += (without.empty() ? " without " : ", ") + (slash == std::string::npos ? id : id.substr(slash + 1));
+    }
     musicRendering_ = true;
-    musicRenderResult_ = "rendering";
+    musicRenderResult_ = "rendering" + without;
     triggerToast("rendering the song: " + std::to_string(static_cast<int>(seconds)) + " s");
     App* app = this;
-    std::thread([app, song, media, seconds, w, h, out, shape]() {
+    std::thread([app, song, media, seconds, w, h, out, shape, rig, without]() mutable {
       std::string error;
       const auto makeEngine = [&](deckboy::music::Engine& e) {
         e.setSong(song.get());
@@ -1875,12 +1903,19 @@
       const fs::path audio = fs::path(out).replace_extension(".tracker-audio.f32");
       {
         deckboy::music::Engine e(48000);
+        // The plugins' look-ahead is cut off the front, so the first note is
+        // where the picture has it.
+        int early = rig->latency;
+        e.mixer().setRig(std::move(rig));
         makeEngine(e);
         std::ofstream f(audio, std::ios::binary);
         std::vector<float> buf(4800 * 2);
-        for (int done = 0; done < static_cast<int>(seconds * 48000.0); done += 4800) {
+        for (int done = 0; done < static_cast<int>(seconds * 48000.0);) {
           e.render(buf.data(), 4800);
-          f.write(reinterpret_cast<const char*>(buf.data()), static_cast<std::streamsize>(buf.size() * sizeof(float)));
+          const int skip = std::min(early, 4800);
+          early -= skip;
+          done += 4800 - skip;
+          f.write(reinterpret_cast<const char*>(buf.data() + skip * 2), static_cast<std::streamsize>(static_cast<std::size_t>(4800 - skip) * 2 * sizeof(float)));
         }
         if (!f) error = "could not write the sound";
       }
@@ -1918,9 +1953,12 @@
       std::error_code ec;
       fs::remove(audio, ec);
       std::lock_guard<std::mutex> lock(app->sdlDialogMutex_);
-      app->sdlDialogActions_.emplace_back([app, error, out]() {
+      app->sdlDialogActions_.emplace_back([app, error, out, without]() mutable {
         app->musicRendering_ = false;
-        app->musicRenderResult_ = error.empty() ? "rendered " + out : "failed: " + error;
+        for (const auto& [name, state] : app->musicRenderRack_->takeFailed()) {
+          without += (without.empty() ? " without " : ", ") + name + (state == deckboy::music::PluginRack::State::Crashed ? " (crashed)" : "");
+        }
+        app->musicRenderResult_ = error.empty() ? "rendered " + out + without : "failed: " + error;
         if (error.empty()) app->triggerToast("song rendered: " + fs::path(out).filename().string());
         else app->triggerToast("render failed: " + error, ToastKind::Warning, kToastReadableMs);
       });
@@ -1978,9 +2016,11 @@
                              " deckseen=" + std::to_string(live.deckSeen().flags.load()) + "/" +
                              std::to_string(live.deckSeen().asks.load()) + "/" + std::to_string(live.deckSeen().pulls.load()) +
                              " desk_audio=" + (musicStream_ ? "1" : "0") +
+                             " latency=" + std::to_string(e.mixer().latencyFrames()) +
                              " render=\"" + musicRenderResult_ + "\"";
       return;
     }
+    if (handleMusicMixCommand(sub, parts)) return;
     if (sub == "MODE") {
       const std::string v = parts.size() > 2 ? up(parts[2]) : std::string();
       if (v != "SHOW" && v != "MUSIC") {

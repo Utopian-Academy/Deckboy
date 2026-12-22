@@ -1124,6 +1124,7 @@ struct AudioEffect {
   // design -- a plugin's state is the plugin's business, and the four mapped
   // parameters above are what Deckboy claims to understand.
   std::string pluginState;
+  bool operator==(const AudioEffect&) const = default;
 };
 
 // ── THE HOLE IN THE CHAIN ───────────────────────────────────────────────────
@@ -1292,6 +1293,7 @@ inline AudioEffect audioEffectDefaults(AudioEffectKind kind) {
       fx.amount = 1.0f;
       fx.paramA = fx.paramB = fx.paramC = fx.paramD = 0.5f;
       break;
+    case AudioEffectKind::Eq:   // returned above
     case AudioEffectKind::None:
     case AudioEffectKind::Count:
       break;

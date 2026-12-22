@@ -898,7 +898,7 @@ class Vst3Instance final : public AudioPluginInstance {
     }
 
     Vst::ProcessData data {};
-    data.processMode = Vst::kRealtime;
+    data.processMode = offline_ ? Vst::kOffline : Vst::kRealtime;
     data.symbolicSampleSize = Vst::kSample32;
     data.inputParameterChanges = changes_.empty() ? nullptr : &changes_;
     data.inputEvents = events_.empty() ? nullptr : &events_;
@@ -919,7 +919,7 @@ class Vst3Instance final : public AudioPluginInstance {
     // habit of them is a show full of clicks, so a plugin that keeps overrunning
     // is taken out of the chain and the operator is told.
     const double budgetMs = (static_cast<double>(frames) / sampleRate_) * 1000.0 * 0.6;
-    if (elapsedMs > budgetMs) {
+    if (budgeted_ && !offline_ && elapsedMs > budgetMs) {
       if (++overruns_ >= kOverrunsBeforeBypass) {
         bypassed_.store(true, std::memory_order_relaxed);
         return false;
@@ -1000,6 +1000,29 @@ class Vst3Instance final : public AudioPluginInstance {
 
   bool overran() const override { return bypassed_.load(std::memory_order_relaxed); }
   int latencyFrames() const override { return latency_; }
+  void setBudgeted(bool on) override { budgeted_ = on; }
+  // The mode is part of the setup, and the setup may only change while the
+  // plugin is not active.
+  void setOffline() override {
+    if (!processor_ || !component_ || offline_) {
+      return;
+    }
+    processor_->setProcessing(false);
+    component_->setActive(false);
+    Vst::ProcessSetup setup {};
+    setup.processMode = Vst::kOffline;
+    setup.symbolicSampleSize = Vst::kSample32;
+    setup.maxSamplesPerBlock = maxBlock_;
+    setup.sampleRate = sampleRate_;
+    offline_ = processor_->setupProcessing(setup) == kResultOk;
+    if (!offline_) {   // it will not: as it was, and only the budget goes
+      setup.processMode = Vst::kRealtime;
+      processor_->setupProcessing(setup);
+      budgeted_ = false;
+    }
+    component_->setActive(true);
+    processor_->setProcessing(true);
+  }
   const PluginDescriptor& descriptor() const override { return descriptor_; }
 
  private:
@@ -1043,6 +1066,8 @@ class Vst3Instance final : public AudioPluginInstance {
   double sampleRate_ = 48000.0;
   int maxBlock_ = 0;
   int latency_ = 0;
+  bool offline_ = false;
+  bool budgeted_ = true;
   bool hasInput_ = true;
   bool hasEventInput_ = false;
   bool ownsController_ = false;    // true only for a separately created one

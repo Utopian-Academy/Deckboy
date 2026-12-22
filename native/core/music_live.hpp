@@ -101,7 +101,7 @@ class Live {
   double heardTime(std::uint64_t wallMs, double latency = 0.02) const {
     if (sink_ == Sink::None) return engine_.now();
     const double since = std::max(0.0, static_cast<double>(wallMs - heardWallMs_) / 1000.0);
-    return std::min(engine_.now(), heardRendered_ - heardQueued_ + since - latency);
+    return std::min(engine_.now(), heardRendered_ - heardQueued_ - engine_.latencySeconds() + since - latency);
   }
 
   // The picture's shape on a deck: 0 = 9:16 as PoopTracker's video (letter-
