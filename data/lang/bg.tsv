@@ -6444,6 +6444,8 @@ Shift+I phone control on / off   I pair a phone	Shift+I управление о�
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Вихър, Пластове (вложени ленти, през които се лети) или Сгънато (с гънки като хартия)
 0 swirl, 1 strata, 2 paint	0 вихър, 1 пластове, 2 боя
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	Вихър, Пластове (слоеве с изрези в 3D, през които се лети) или Боя (мраморен цвят, който се завихря навътре)
+0 swirl, 1 strata, 2 paint, 3 echo	0 вихър, 1 пластове, 2 боя, 3 ехо
+Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)	Вихър, Пластове (слоеве с изрези в 3D, през които се лети), Боя (мраморен цвят, който се завихря навътре) или Ехо (разкъсани пръстени, които падат към центъра)
 - and + pick another machine; another cue shows the one on screen	- и + избират друга машина; друг кю показва тази на екрана
 50 is this machine as built	50 е тази машина, каквато е създадена
 Every control of this machine back to as built	Всички контроли на тази машина обратно както е създадена

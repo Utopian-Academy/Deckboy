@@ -6446,6 +6446,8 @@ Shift+I phone control on / off   I pair a phone	Shift+I کۆنترۆڵی تەل�
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	گێژاو، چینەکان (باندی لەناو یەکدا کە بەناویاندا دەفڕیت) یان نووشتاوە (وەک کاغەز قەدکراو)
 0 swirl, 1 strata, 2 paint	0 گێژاو، 1 چینەکان، 2 بۆیە
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	گێژاو، چینەکان (چینی کونکراو بە 3D، کە بەناویاندا دەفڕیت) یان بۆیە (ڕەنگی مەڕمەڕی کە بەرەو ناوەوە دەسووڕێتەوە)
+0 swirl, 1 strata, 2 paint, 3 echo	0 گێژاو، 1 چینەکان، 2 بۆیە، 3 دەنگدانەوە
+Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)	گێژاو، چینەکان (چینی کونکراو بە 3D، کە بەناویاندا دەفڕیت)، بۆیە (ڕەنگی مەڕمەڕی کە بەرەو ناوەوە دەسووڕێتەوە) یان دەنگدانەوە (ئەڵقەی دڕاو کە بەرەو ناوەڕاست دەکەون)
 - and + pick another machine; another cue shows the one on screen	- و + ئامێرێکی تر هەڵدەبژێرن؛ کیوێکی تر ئەوەی سەر شاشە پیشان دەدات
 50 is this machine as built	50 ئەم ئامێرەیە وەک دروستکراوە
 Every control of this machine back to as built	هەموو کۆنترۆڵەکانی ئەم ئامێرە بۆ وەک دروستکراو

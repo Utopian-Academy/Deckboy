@@ -320,6 +320,39 @@ int main(int argc, char** argv) {
       require(c.paramLfo.count(11) && c.paramLfo.at(11).lo == 0.1f, "off-but-limited: oscillator low limit lost");
       std::cout << "off-but-limited: an oscillator switched off keeps its limits\n";
     }
+    // A DAMAGED OSCILLATOR KEY IS DROPPED, NOT PUT ON PARAMETER 0. The key
+    // was read with atoi, so "1x" became 1 and "x1" became 0.
+    {
+      Project lfoShow;
+      lfoShow.decks.resize(1);
+      Cue cue;
+      cue.kind = CueKind::Pattern;
+      cue.name = "DamagedKey";
+      cue.path = "pattern://smpte-bars";
+      cue.paramLfo[11].on = true;
+      cue.paramLfo[11].rateHz = 1.5f;
+      lfoShow.decks[0].cues.push_back(cue);
+      const auto path = dir / "damaged-lfo-key.deckboy";
+      require(deckboy::showfile::save(path.string(), lfoShow), "save damaged-lfo-key");
+      std::string text;
+      {
+        std::ifstream in(path, std::ios::binary);
+        text.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+      }
+      const std::size_t at = text.find("11@");
+      require(at != std::string::npos, "damaged-lfo-key: the oscillator's key is not in the file");
+      text.replace(at, 3, "x1@");
+      {
+        std::ofstream out(path, std::ios::binary | std::ios::trunc);
+        out << text;
+      }
+      const Project back = deckboy::showfile::load(path.string());
+      require(!back.decks.empty() && !back.decks[0].cues.empty(), "damaged-lfo-key: cue lost");
+      const Cue& c = back.decks[0].cues[0];
+      require(c.paramLfo.empty(), "damaged-lfo-key: a damaged key came back as parameter " +
+              (c.paramLfo.empty() ? std::string() : std::to_string(c.paramLfo.begin()->first)));
+      std::cout << "damaged-lfo-key: a key that is not a number is dropped\n";
+    }
     // CODEX'S ROUND-TRIP FINDINGS, 12-17 (B2-2 .. B2-5): each comes back.
     {
       Project p;

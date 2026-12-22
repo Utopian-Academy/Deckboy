@@ -97,6 +97,11 @@ bool decodeStills(const std::string& source, const std::vector<double>& times, i
   struct FreeDec { AVCodecContext*& c; ~FreeDec() { avcodec_free_context(&c); } } freeDec {dec};
   AVFrame* frame = av_frame_alloc();
   AVPacket* pkt = av_packet_alloc();
+  if (!frame || !pkt) {   // out of memory: no stills, rather than a crash on the first read
+    av_frame_free(&frame);
+    av_packet_free(&pkt);
+    return false;
+  }
   SwsContext* sws = nullptr;
   const int64_t start = st->start_time != AV_NOPTS_VALUE ? st->start_time : 0;
   bool any = false;
@@ -350,6 +355,7 @@ RemuxResult bakeDirectionInProcess(const std::string& source, const std::string&
   AVStream* oa = nullptr;
   if (!played.empty()) {
     oa = avformat_new_stream(o.out, nullptr);
+    if (!oa) return fail("cannot make the copy's sound");   // checked like the picture's, above
     oa->codecpar->codec_type = AVMEDIA_TYPE_AUDIO;
     oa->codecpar->codec_id = AV_CODEC_ID_PCM_S16LE;
     oa->codecpar->sample_rate = kRate;

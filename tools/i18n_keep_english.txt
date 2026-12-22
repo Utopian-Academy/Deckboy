@@ -2999,6 +2999,14 @@ zu	STATUS | MACHINES | MACHINE|FROM|TO <1-29|year|name> | TRAVEL|LINGER|GLIDE|SP
 *	PAINT <1-7> <colour>: a hex, three numbers or a name
 *	MIX <cubes|frames|triangles|lanterns|discs|balls|arrows|lamps|rings|crystals|cages|pills|stars|drums|pictures|logos|models> <0-100>: 0 none, 50 as built, 100 twice as many
 *	MODEL ADD <file> | MODEL OFF | MODEL CLEAR
+kab	0 swirl, 1 strata, 2 paint, 3 echo
+kab	Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)
+lum	0 swirl, 1 strata, 2 paint, 3 echo
+lum	Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)
+zgh	0 swirl, 1 strata, 2 paint, 3 echo
+zgh	Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)
+zu	0 swirl, 1 strata, 2 paint, 3 echo
+zu	Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)
 *	MUSIC CELL <pattern> <row> <channel> <note> <inst> <vol> <effect>
 *	MUSIC PATTERN ADD [rows] | MUSIC PATTERN <n> ROWS <rows>
 *	MUSIC RENDER <out.mp4> [seconds] [WxH]

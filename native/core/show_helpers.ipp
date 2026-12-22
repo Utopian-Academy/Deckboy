@@ -804,9 +804,16 @@ std::map<int, deckboy::effects::ParamLfo> parseParamLfoMap(const std::string& te
     const std::string one = text.substr(at, semi == std::string::npos ? std::string::npos : semi - at);
     const std::size_t sep = one.find('@');
     if (sep != std::string::npos) {
-      deckboy::effects::ParamLfo lfo;
-      readParamLfo(one.substr(sep + 1), lfo);
-      out[std::atoi(one.substr(0, sep).c_str())] = lfo;
+      // The parameter's id, whole or not at all: atoi read a damaged key
+      // ("abc", "") as 0 and put its LFO on parameter 0.
+      const std::string key = one.substr(0, sep);
+      char* end = nullptr;
+      const long id = std::strtol(key.c_str(), &end, 10);
+      if (!key.empty() && end == key.c_str() + key.size() && id == static_cast<int>(id)) {
+        deckboy::effects::ParamLfo lfo;
+        readParamLfo(one.substr(sep + 1), lfo);
+        out[static_cast<int>(id)] = lfo;
+      }
     }
     if (semi == std::string::npos) break;
     at = semi + 1;

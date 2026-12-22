@@ -6440,6 +6440,8 @@ Shift+I phone control on / off   I pair a phone	Shift+I puhelinohjaus päällä 
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	Pyörre, Kerrostumat (sisäkkäiset kaistat, joiden läpi lennetään) tai Taitettu (taitteinen kuin paperi)
 0 swirl, 1 strata, 2 paint	0 pyörre, 1 kerrostumat, 2 maalaus
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	Pyörre, Kerrostumat (leikatut 3D-tasot, joiden läpi lennetään) tai Maalaus (marmoroitu väri kiertyy sisään)
+0 swirl, 1 strata, 2 paint, 3 echo	0 pyörre, 1 kerrostumat, 2 maalaus, 3 kaiku
+Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)	Pyörre, Kerrostumat (leikatut 3D-tasot, joiden läpi lennetään), Maalaus (marmoroitu väri kiertyy sisään) tai Kaiku (repaleiset renkaat putoavat keskelle)
 - and + pick another machine; another cue shows the one on screen	- ja + valitsevat toisen koneen; toinen cue näyttää ruudulla olevan
 50 is this machine as built	50 on tämä kone sellaisena kuin se rakennettiin
 Every control of this machine back to as built	Kaikki tämän koneen säätimet takaisin alkuperäisiksi

@@ -4327,7 +4327,7 @@
         laneParentDeck(deckIndex) >= static_cast<int>(project_.decks.size())) return false;
     const auto& cues = deckData(deckIndex).cues;   // a lane: its playlist's cues
     if (std::none_of(cues.begin(), cues.end(), [](const Cue& c) {
-          return c.kind == CueKind::Pattern && MediaEngine::patternMadeOnGpu(c.path);
+          return c.kind == CueKind::Pattern && MediaEngine::cueMadeOnGpu(c);
         })) {
       return false;
     }

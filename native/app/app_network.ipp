@@ -3907,7 +3907,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "            NEONDRIFT LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]\n"
         "            NEONDRIFT PALETTE club|ice|sunset|acid|mono|candy|yours | PAINT <1-7> <colour> | OBJECTS everything|shapes|lights|toys|yours\n"
         "            NEONDRIFT MIX <kind> <0-100> | PICTUREON panels|screens|lanterns|ribbons | PICTURE|LOGO <file|NONE> | MODEL ADD <file>|OFF|CLEAR\n"
-        "swirl: SWIRL [STATUS] | MODE <0 swirl, 1 strata, 2 paint> | SPEED <-3-3> | TWIST <0-4> | PIXELS <64-960> | COLOUR <0-1> | ZOOM | FLOW | CENTREX | CENTREY | BANDS | PALETTE\n"
+        "swirl: SWIRL [STATUS] | MODE <0 swirl, 1 strata, 2 paint, 3 echo> | SPEED <-3-3> | TWIST <0-4> | PIXELS <64-960> | COLOUR <0-1> | ZOOM | FLOW | CENTREX | CENTREY | BANDS | PALETTE\n"
         "moire: MOIRE [STATUS] | SHAPE <0-5> | PALETTE <0-3> | DENSITY|SPEED|WARP|GREY|CENTREX|CENTREY <0-100>\n"
         "illusion: ILLUSION [STATUS] | SHAPE drift|ouchi|cafe|vanish|grid|dancer | FORM | FLOW | FLIP | PALETTE | SIZE|COUNT|EDGE|SPEED|CENTREX|CENTREY|GREY <0-100> | ROTATION <0-360>\n"
         "          ILLUSION HUE1|HUE2 <0-360> | ILLUSION LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]\n"

@@ -117,14 +117,17 @@ SDL_Texture* runGpuTransition(GpuEffects* g, int slot, const TransitionSource& s
 
 // ---------------------------------------------------------------------------
 // GENERATED SOURCES MADE ON THE CARD. An Illusion is one pass (illusionMain,
-// from the numbers MediaEngine::planGpuSource takes from illusionStep). Lumia is traced and drawn here
+// from the numbers MediaEngine::planGpuSource takes from illusionStep), and so is
+// Swirl's Echo, Strata and Paint (swirlEchoMain, swirlStrataMain, swirlPaintMain;
+// Strata's layers go up in `data`). Lumia is traced and drawn here
 // (gpu_effects.hlsl lumia*Main, sourceMain); the CPU only works out each
 // moment's numbers -- MediaEngine::planGpuSource, from lumiaStep, the code its
 // CPU builder runs -- so the output never fills, uploads or traces a frame.
 // The CPU builder stays the reference: --gpu-source-dump against
 // --pattern-dump (tools/check_gpu_sources.py).
 struct SourcePlan {
-  enum Kind : int { None = 0, Lumia = 1, Isf = 2, Illusion = 3, Sutekh = 4, Tracker = 5, NeonDrift = 6 };
+  enum Kind : int { None = 0, Lumia = 1, Isf = 2, Illusion = 3, Sutekh = 4, Tracker = 5, SwirlEcho = 6,
+                    SwirlStrata = 7, SwirlPaint = 8, NeonDrift = 9 };
   int kind = None;
   int width = 0, height = 0;     // the picture to make
   int srcW = 0, srcH = 0;        // the traced source
@@ -161,6 +164,9 @@ struct SourcePlan {
   // (empty without a beam), drawn on the CPU and sent with the moment.
   std::uint32_t seed = 0;
   std::vector<float> beam;
+  // SWIRL'S STRATA (kind SwirlStrata): the frame's layers, laid in lumiaA from
+  // its start, float4s (gpu_effects.hlsl swirlStrataMain has the layout).
+  std::vector<float> data;
   // THE TRACKER'S SONG (kind Tracker): the moment as a list of tiles to draw
   // (core/music_engine.hpp), placed at (trackerX, trackerY) in the picture.
   // Drawn with the output's own renderer: textured quads, no kernel.

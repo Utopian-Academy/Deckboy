@@ -6443,6 +6443,8 @@ Shift+I phone control on / off   I pair a phone	Shift+I 手機控制開 / 關   
 Swirl, Strata (nested bands flown through) or Folded (creased like paper)	漩渦、層疊（穿越層層巢狀的頻帶）或摺疊（像紙一樣摺出摺痕）
 0 swirl, 1 strata, 2 paint	0 漩渦，1 層疊，2 彩繪
 Swirl, Strata (cut-out layers in 3D, flown through) or Paint (marbled colour twisting in)	漩渦、層疊（3D 鏤空圖層，鏡頭穿行其中）或彩繪（大理石紋色彩旋入）
+0 swirl, 1 strata, 2 paint, 3 echo	0 漩渦，1 層疊，2 彩繪，3 殘影
+Swirl, Strata (cut-out layers in 3D, flown through), Paint (marbled colour twisting in) or Echo (torn rings falling into the eye)	漩渦、層疊（3D 鏤空圖層，鏡頭穿行其中）、彩繪（大理石紋色彩旋入）或殘影（破碎的環墜入中心）
 - and + pick another machine; another cue shows the one on screen	- 和 + 選擇另一台機器；換一個提示則顯示螢幕上的那台
 50 is this machine as built	50 是這台機器的原樣
 Every control of this machine back to as built	這台機器的所有控制項恢復原樣

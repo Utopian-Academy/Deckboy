@@ -129,6 +129,9 @@ class MediaEngine {
   void setSourcesOnGpu(bool on) { sourcesOnGpu_ = on; }
   bool sourcesOnGpu() const { return sourcesOnGpu_; }
   static bool patternMadeOnGpu(const std::string& patternPath);
+  // The same for one cue, which also knows its settings: a Swirl is made on
+  // the card in its Echo mode only (the other modes stay on the CPU).
+  static bool cueMadeOnGpu(const Cue& cue);
   // One frame's small inputs for runGpuSource, from the code the CPU builder
   // runs, for a picture `width` x `height`. False for a source with no GPU
   // version.

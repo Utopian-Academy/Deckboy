@@ -53,7 +53,7 @@ enum GpuKind : std::uint32_t {
 enum Entry { E_POINT = 0, E_DOWN, E_BOX, E_STREAK, E_TILE, E_NV12, E_TRANS, E_STEREO, E_TAPE,
              E_MELT_INIT, E_MELT_STEP, E_MELT_SHOW, E_SOURCE,
              E_LUMIA_CLEAR, E_LUMIA_WATER, E_LUMIA_PRISM, E_LUMIA_RESOLVE, E_LUMIA_BLUR, E_LUMIA_TRAIL,
-             E_BEND, E_ILLUSION,
+             E_BEND, E_ILLUSION, E_SWIRL_ECHO, E_SWIRL_STRATA, E_SWIRL_PAINT,
              // Mega Ripple's three, with a THIRD texture (its water grid). Built
              // apart from the rest: their failure leaves Mega Ripple on the CPU and
              // nothing else (kCoreEntries is where the shared build loops stop).
@@ -85,7 +85,9 @@ const char* const kEntryNames[E_COUNT] = {"pointMain", "downMain", "boxMain", "s
                                           "transMain", "stereoMain", "tapeMain", "meltInitMain", "meltStepMain",
                                           "meltShowMain", "sourceMain", "lumiaClearMain", "lumiaWaterMain",
                                           "lumiaPrismMain", "lumiaResolveMain", "lumiaBlurMain",
-                                          "lumiaTrailMain", "bendMain", "illusionMain", "mripInitMain", "mripStepMain",
+                                          "lumiaTrailMain", "bendMain", "illusionMain", "swirlEchoMain", "swirlStrataMain",
+                                          "swirlPaintMain", "mripInitMain",
+                                          "mripStepMain",
                                           "mripShowMain", "sutekhClearMain", "sutekhLinesMain", "sutekhMainMain",
                                           "sutekhBrightMain", "sutekhBlurMain", "sutekhGlowMain",
                                           "sutekhCompositeMain", "sutekhDrawMain", "neonMain"};
@@ -1636,7 +1638,8 @@ bool sdlCreate(GpuEffects* g) {
     // Samsung's driver read through one and crashed Pocket (2026-11-27, Mega
     // Ripple as a fresh process's first effect; a reused command buffer held
     // a Lumia source's old handles otherwise). Direct3D 12 tolerated it.
-    const bool sourceKernel = (e >= E_SOURCE && e <= E_LUMIA_TRAIL) || e == E_ILLUSION ||
+    const bool sourceKernel = (e >= E_SOURCE && e <= E_LUMIA_TRAIL) || e == E_ILLUSION || e == E_SWIRL_ECHO ||
+                              e == E_SWIRL_STRATA || e == E_SWIRL_PAINT ||
                               (e >= E_SUTEKH_CLEAR && e <= E_SUTEKH_DRAW) || e == E_NEON;
     info.num_readwrite_storage_buffers = sourceKernel ? 5 : 0;
     info.num_uniform_buffers = 1;
@@ -2553,15 +2556,21 @@ std::vector<LumiaPass> lumiaPasses(const SourcePlan& plan, bool trace, bool clea
     out.push_back({E_NEON, draw, (plan.width + 7) / 8, (plan.height + 7) / 8});
     return out;
   }
-  // AN ILLUSION is the draw alone: nothing to trace, nothing kept.
-  if (plan.kind == SourcePlan::Illusion) {
+  // AN ILLUSION, or a SWIRL (Echo, Strata, Paint), is the draw alone: nothing to
+  // trace, nothing kept (Strata's layers are uploaded with the moment).
+  if (plan.kind == SourcePlan::Illusion || plan.kind == SourcePlan::SwirlEcho ||
+      plan.kind == SourcePlan::SwirlStrata || plan.kind == SourcePlan::SwirlPaint) {
     Params draw = lumiaBase(plan);
     draw.i0 = plan.i[0];
     draw.i1 = plan.i[1];
     draw.i2 = plan.i[2];
     draw.i3 = plan.i[3];
     std::copy(std::begin(plan.tab), std::end(plan.tab), std::begin(draw.tab));
-    out.push_back({E_ILLUSION, draw, (plan.width + 7) / 8, (plan.height + 7) / 8});
+    const Entry entry = plan.kind == SourcePlan::Illusion    ? E_ILLUSION
+                        : plan.kind == SourcePlan::SwirlEcho   ? E_SWIRL_ECHO
+                        : plan.kind == SourcePlan::SwirlStrata ? E_SWIRL_STRATA
+                                                               : E_SWIRL_PAINT;
+    out.push_back({entry, draw, (plan.width + 7) / 8, (plan.height + 7) / 8});
     return out;
   }
   const int gx = (plan.srcW + 7) / 8, gy = (plan.srcH + 7) / 8;
@@ -2852,6 +2861,20 @@ SDL_Texture* d3d11Source(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
       }
     }
   }
+  // Another source writes these buffers too (Lumia's trace, Strata's layers),
+  // so Neon Drift's are sent again when it comes back to this slot.
+  if (plan.kind != SourcePlan::NeonDrift) slot.neonWordsKey = slot.neonFloatsKey = 0;
+  // Swirl's Strata: its layers, into lumiaA from the start.
+  if (trace && plan.kind == SourcePlan::SwirlStrata && !plan.data.empty()) {
+    D3D11_BOX box {};
+    box.left = 0;
+    box.right = static_cast<UINT>((plan.data.size() + 3) / 4 * 16);
+    box.bottom = 1;
+    box.back = 1;
+    std::vector<float> padded((plan.data.size() + 3) / 4 * 4, 0.0f);
+    std::copy(plan.data.begin(), plan.data.end(), padded.begin());
+    g->context->UpdateSubresource(slot.lumiaBuf[LB_A], 0, &box, padded.data(), 0, 0);
+  }
 
   ID3D11UnorderedAccessView* uavs[1 + LB_COUNT] = {slot.buf[ALT].uav};
   for (int b = 0; b < LB_COUNT; ++b) uavs[1 + b] = slot.lumiaUav[b];
@@ -3083,9 +3106,13 @@ SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(g->gpu);
   if (!cmd) return nullptr;
   // A Tunneller's beam, drawn on the CPU: into lumiaA after the two feedback
-  // pictures, four floats an element (gpu_effects.hlsl).
-  if (trace && plan.kind == SourcePlan::Sutekh && !plan.beam.empty()) {
-    const Uint32 bytes = static_cast<Uint32>((plan.beam.size() + 3) / 4 * 16);
+  // pictures, four floats an element (gpu_effects.hlsl). Swirl's Strata's
+  // layers: into lumiaA from its start.
+  const bool upBeam = plan.kind == SourcePlan::Sutekh && !plan.beam.empty();
+  const bool upLayers = plan.kind == SourcePlan::SwirlStrata && !plan.data.empty();
+  if (trace && (upBeam || upLayers)) {
+    const std::vector<float>& upload = upBeam ? plan.beam : plan.data;
+    const Uint32 bytes = static_cast<Uint32>((upload.size() + 3) / 4 * 16);
     if (!slot.sutekhUp || slot.sutekhUpBytes < bytes) {
       if (slot.sutekhUp) SDL_ReleaseGPUTransferBuffer(g->gpu, slot.sutekhUp);
       SDL_GPUTransferBufferCreateInfo info {};
@@ -3100,7 +3127,7 @@ SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
       return nullptr;
     }
     std::memset(mapped, 0, bytes);
-    std::memcpy(mapped, plan.beam.data(), plan.beam.size() * sizeof(float));
+    std::memcpy(mapped, upload.data(), upload.size() * sizeof(float));
     SDL_UnmapGPUTransferBuffer(g->gpu, slot.sutekhUp);
     const Uint32 n = static_cast<Uint32>(plan.srcW) * static_cast<Uint32>(plan.srcH / 4);
     SDL_GPUCopyPass* up = SDL_BeginGPUCopyPass(cmd);
@@ -3108,11 +3135,14 @@ SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
     from.transfer_buffer = slot.sutekhUp;
     SDL_GPUBufferRegion to {};
     to.buffer = slot.lumiaBuf[LB_A];
-    to.offset = 2u * n * 16u;
+    to.offset = upBeam ? 2u * n * 16u : 0u;
     to.size = bytes;
     SDL_UploadToGPUBuffer(up, &from, &to, false);
     SDL_EndGPUCopyPass(up);
   }
+  // Another source writes these buffers too (Lumia's trace, Strata's layers),
+  // so Neon Drift's are sent again when it comes back to this slot.
+  if (plan.kind != SourcePlan::NeonDrift) slot.neonWordsKey = slot.neonFloatsKey = 0;
   // Neon Drift's own: the words and the floats, each when it has changed.
   if (plan.kind == SourcePlan::NeonDrift) {
     const Uint32 room = static_cast<Uint32>(plan.srcW) * static_cast<Uint32>(plan.srcH) * 16u;
