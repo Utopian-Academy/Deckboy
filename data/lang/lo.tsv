@@ -6407,3 +6407,54 @@ the tracker source fills its output's shape	ແຫຼ່ງ Tracker ເຕັມ
 the tracker source is 9:16, as PoopTracker's video	ແຫຼ່ງ Tracker ເປັນ 9:16 ຄື ວິດີໂອ ຂອງ PoopTracker
 there is no {1}xx effect here	ບໍ່ມີ ເອັບເຟັກ {1}xx ຢູ່ນີ້
 the demo song is not in this download	ການດາວໂຫຼດນີ້ບໍ່ມີເພງຕົວຢ່າງ
+sum	ຜົນບວກ
+logic	ຕັກກະ
+orbit	ວົງໂຄຈອນ
+trace	ຮອຍ
+echoes	ເງົາສະທ້ອນ
+figure	ຮູບຊົງ
+sprites	sprite
+echo gap	ຊ່ອງຫວ່າງເງົາສະທ້ອນ
+echo hue	ສີເງົາສະທ້ອນ
+multiply	ຄູນ
+tint red	ສີຍ້ອມແດງ
+beam turn	ໝຸນລຳແສງ
+key level	ລະດັບ key
+tint blue	ສີຍ້ອມຟ້າ
+difference	ຄວາມຕ່າງ
+line count	ຈຳນວນເສັ້ນ
+line width	ຄວາມກວ້າງເສັ້ນ
+monochrome	ສີດຽວ
+scan lines	ເສັ້ນສະແກນ
+tint green	ສີຍ້ອມຂຽວ
+figure size	ຂະໜາດຮູບຊົງ
+pattern A x	ຮູບແບບ A x
+pattern A y	ຮູບແບບ A y
+pattern B x	ຮູບແບບ B x
+pattern B y	ຮູບແບບ B y
+sprite grid	ຕາຂ່າຍ sprite
+twist speed	ຄວາມໄວບິດ
+wobble size	ຂະໜາດສັ່ນ
+beam ratio A	ອັດຕາສ່ວນລຳແສງ A
+beam ratio B	ອັດຕາສ່ວນລຳແສງ B
+colour cycle	ວົງຈອນສີ
+colour steps	ຂັ້ນສີ
+feedback hue	ສີສຽງສະທ້ອນ
+figure sides	ດ້ານຮູບຊົງ
+key softness	ຄວາມນຸ່ມ key
+screen lines	ເສັ້ນໜ້າຈໍ
+wobble speed	ຄວາມໄວສັ່ນ
+colour spread	ສີກະຈາຍ
+feedback turn	ໝຸນສຽງສະທ້ອນ
+pattern A size	ຂະໜາດຮູບແບບ A
+pattern B size	ຂະໜາດຮູບແບບ B
+composite smear	ລາກເລອະປະສົມ
+pattern A drift	ຮູບແບບ A ລອຍ
+pattern A rings	ວົງຮູບແບບ A
+pattern A shape	ຮູບຊົງຮູບແບບ A
+pattern B drift	ຮູບແບບ B ລອຍ
+pattern B rings	ວົງຮູບແບບ B
+pattern B shape	ຮູບຊົງຮູບແບບ B
+cross-modulation	ການມອດູເລດຂ້າມ
+mirror left/right	ກະຈົກ ຊ້າຍ/ຂວາ
+mirror top/bottom	ກະຈົກ ເທິງ/ລຸ່ມ

@@ -6501,3 +6501,55 @@ the tracker source fills its output's shape	джерело трекера зап
 the tracker source is 9:16, as PoopTracker's video	джерело трекера 9:16, як відео PoopTracker
 there is no {1}xx effect here	тут немає ефекту {1}xx
 the demo song is not in this download	демо-пісні немає в цьому завантаженні
+sum	сума
+bend	бенд
+logic	логіка
+orbit	орбіта
+trace	слід
+echoes	відлуння
+figure	фігура
+sprites	спрайти
+echo gap	проміжок відлуння
+echo hue	відтінок відлуння
+multiply	множення
+tint red	відтінок червоного
+beam turn	поворот променя
+key level	рівень кеїнгу
+tint blue	відтінок синього
+difference	різниця
+line count	кількість ліній
+line width	ширина лінії
+monochrome	монохром
+scan lines	лінії розгортки
+tint green	відтінок зеленого
+figure size	розмір фігури
+pattern A x	шаблон A x
+pattern A y	шаблон A y
+pattern B x	шаблон B x
+pattern B y	шаблон B y
+sprite grid	сітка спрайтів
+twist speed	швидкість скручування
+wobble size	розмір коливання
+beam ratio A	співвідношення променя A
+beam ratio B	співвідношення променя B
+colour cycle	цикл кольору
+colour steps	кроки кольору
+feedback hue	відтінок звор. зв'язку
+figure sides	сторони фігури
+key softness	м’якість кеїнгу
+screen lines	лінії екрана
+wobble speed	швидкість коливання
+colour spread	розкид кольору
+feedback turn	поворот звор. зв'язку
+pattern A size	розмір шаблону A
+pattern B size	розмір шаблону B
+composite smear	розмазування композиції
+pattern A drift	дрейф шаблону A
+pattern A rings	кільця шаблону A
+pattern A shape	форма шаблону A
+pattern B drift	дрейф шаблону B
+pattern B rings	кільця шаблону B
+pattern B shape	форма шаблону B
+cross-modulation	перехресна модуляція
+mirror left/right	дзеркало ліворуч/праворуч
+mirror top/bottom	дзеркало верх/низ

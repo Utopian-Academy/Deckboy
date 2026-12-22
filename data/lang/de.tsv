@@ -6448,3 +6448,53 @@ the tracker source fills its output's shape	die Tracker-Quelle füllt die Form i
 the tracker source is 9:16, as PoopTracker's video	die Tracker-Quelle ist 9:16, wie das Video von PoopTracker
 there is no {1}xx effect here	hier gibt es keinen {1}xx-Effekt
 the demo song is not in this download	der Demo-Song ist nicht in diesem Download
+sum	Summe
+logic	Logik
+orbit	Umlauf
+trace	Spur
+echoes	Echos
+figure	Figur
+echo gap	Echo-Lücke
+echo hue	Echo-Farbton
+multiply	Multiplizieren
+tint red	Tönung Rot
+beam turn	Strahldrehung
+key level	Key-Pegel
+tint blue	Tönung Blau
+difference	Differenz
+line count	Linienanzahl
+line width	Linienbreite
+monochrome	Monochrom
+scan lines	Scanzeilen
+tint green	Tönung Grün
+figure size	Figurgröße
+pattern A x	Testbild A x
+pattern A y	Testbild A y
+pattern B x	Testbild B x
+pattern B y	Testbild B y
+sprite grid	Sprite-Raster
+twist speed	Verdreh-Tempo
+wobble size	Wackelgröße
+beam ratio A	Strahlverhältnis A
+beam ratio B	Strahlverhältnis B
+colour cycle	Farbzyklus
+colour steps	Farbstufen
+feedback hue	Rückkopplungs-Farbton
+figure sides	Figurseiten
+key softness	Key-Weichheit
+screen lines	Bildschirmzeilen
+wobble speed	Wackeltempo
+colour spread	Farbspreizung
+feedback turn	Rückkopplungsdrehung
+pattern A size	Testbild-A-Größe
+pattern B size	Testbild-B-Größe
+composite smear	Kompositionsschmieren
+pattern A drift	Testbild-A-Drift
+pattern A rings	Testbild-A-Ringe
+pattern A shape	Testbild-A-Form
+pattern B drift	Testbild-B-Drift
+pattern B rings	Testbild-B-Ringe
+pattern B shape	Testbild-B-Form
+cross-modulation	Kreuzmodulation
+mirror left/right	Spiegeln links/rechts
+mirror top/bottom	Spiegeln oben/unten

@@ -6499,3 +6499,54 @@ the tracker source fills its output's shape	سەرچاوەی تراکەر شێو
 the tracker source is 9:16, as PoopTracker's video	سەرچاوەی تراکەر 9:16ە، وەک ڤیدیۆی PoopTracker
 there is no {1}xx effect here	کاریگەریی {1}xx لێرە نییە
 the demo song is not in this download	گۆرانیی نموونە لەم داگرتنەدا نییە
+sum	کۆ
+logic	لۆجیک
+orbit	سووڕانەوە
+trace	شوێن
+echoes	دەنگدانەوەکان
+figure	شێوە
+sprites	سپرایتەکان
+echo gap	بۆشایی دەنگدانەوە
+echo hue	ڕەنگی دەنگدانەوە
+multiply	لێکدان
+tint red	ڕەنگدانی سوور
+beam turn	سووڕانی تیشک
+key level	ئاستی key
+tint blue	ڕەنگدانی شین
+difference	جیاوازی
+line count	ژمارەی هێڵ
+line width	پانی هێڵ
+monochrome	یەک ڕەنگ
+scan lines	هێڵەکانی سکان
+tint green	ڕەنگدانی سەوز
+figure size	قەبارەی شێوە
+pattern A x	نەخش A x
+pattern A y	نەخش A y
+pattern B x	نەخش B x
+pattern B y	نەخش B y
+sprite grid	تۆڕی سپرایت
+twist speed	خێرایی پێچان
+wobble size	قەبارەی لەرزین
+beam ratio A	ڕێژەی تیشک A
+beam ratio B	ڕێژەی تیشک B
+colour cycle	سووڕی ڕەنگ
+colour steps	پلەکانی ڕەنگ
+feedback hue	ڕەنگی وەڵام
+figure sides	لاکانی شێوە
+key softness	نەرمی key
+screen lines	هێڵەکانی شاشە
+wobble speed	خێرایی لەرزین
+colour spread	بڵاوبوونەوەی ڕەنگ
+feedback turn	سووڕانی وەڵام
+pattern A size	قەبارەی نەخشی A
+pattern B size	قەبارەی نەخشی B
+composite smear	لکەکردنی تێکەڵ
+pattern A drift	خلیسکانی نەخشی A
+pattern A rings	بازنەکانی نەخشی A
+pattern A shape	شێوەی نەخشی A
+pattern B drift	خلیسکانی نەخشی B
+pattern B rings	بازنەکانی نەخشی B
+pattern B shape	شێوەی نەخشی B
+cross-modulation	مۆدیولەکردنی بەرانبەر
+mirror left/right	ئاوێنەی چەپ/ڕاست
+mirror top/bottom	ئاوێنەی سەرەوە/خوارەوە

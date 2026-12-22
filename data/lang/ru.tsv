@@ -6501,3 +6501,55 @@ the tracker source fills its output's shape	источник трекера за
 the tracker source is 9:16, as PoopTracker's video	источник трекера 9:16, как видео PoopTracker
 there is no {1}xx effect here	здесь нет эффекта {1}xx
 the demo song is not in this download	демо-песни нет в этой загрузке
+sum	сумма
+bend	бенд
+logic	логика
+orbit	орбита
+trace	след
+echoes	эхо
+figure	фигура
+sprites	спрайты
+echo gap	зазор эха
+echo hue	тон эха
+multiply	умножение
+tint red	оттенок красного
+beam turn	поворот луча
+key level	уровень ключа
+tint blue	оттенок синего
+difference	разница
+line count	количество линий
+line width	ширина линии
+monochrome	монохром
+scan lines	строки развёртки
+tint green	оттенок зелёного
+figure size	размер фигуры
+pattern A x	шаблон A x
+pattern A y	шаблон A y
+pattern B x	шаблон B x
+pattern B y	шаблон B y
+sprite grid	сетка спрайтов
+twist speed	скорость скручивания
+wobble size	размер дрожания
+beam ratio A	соотношение луча A
+beam ratio B	соотношение луча B
+colour cycle	цикл цвета
+colour steps	шаги цвета
+feedback hue	тон обр. связи
+figure sides	стороны фигуры
+key softness	мягкость ключа
+screen lines	строки экрана
+wobble speed	скорость дрожания
+colour spread	разброс цвета
+feedback turn	поворот обр. связи
+pattern A size	размер шаблона A
+pattern B size	размер шаблона B
+composite smear	размазывание композиции
+pattern A drift	дрейф шаблона A
+pattern A rings	кольца шаблона A
+pattern A shape	форма шаблона A
+pattern B drift	дрейф шаблона B
+pattern B rings	кольца шаблона B
+pattern B shape	форма шаблона B
+cross-modulation	перекрёстная модуляция
+mirror left/right	зеркало слева/справа
+mirror top/bottom	зеркало верх/низ

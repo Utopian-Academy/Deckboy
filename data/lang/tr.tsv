@@ -6491,3 +6491,54 @@ the tracker source fills its output's shape	tracker kaynağı çıkışının ş
 the tracker source is 9:16, as PoopTracker's video	tracker kaynağı PoopTracker videosu gibi 9:16
 there is no {1}xx effect here	burada {1}xx efekti yok
 the demo song is not in this download	demo şarkı bu indirmede yok
+sum	toplam
+logic	mantık
+orbit	yörünge
+trace	iz
+echoes	yankılar
+figure	şekil
+sprites	sprite'lar
+echo gap	yankı boşluğu
+echo hue	yankı renk tonu
+multiply	çarpma
+tint red	kırmızı renklendirme
+beam turn	ışın döndürme
+key level	kilit seviyesi
+tint blue	mavi renklendirme
+difference	fark
+line count	çizgi sayısı
+line width	çizgi genişliği
+monochrome	tek renk
+scan lines	tarama çizgileri
+tint green	yeşil renklendirme
+figure size	şekil boyutu
+pattern A x	desen A x
+pattern A y	desen A y
+pattern B x	desen B x
+pattern B y	desen B y
+sprite grid	sprite ızgarası
+twist speed	burgu hızı
+wobble size	salınım boyutu
+beam ratio A	ışın oranı A
+beam ratio B	ışın oranı B
+colour cycle	renk döngüsü
+colour steps	renk adımları
+feedback hue	geri besleme renk tonu
+figure sides	şekil kenarları
+key softness	kilit yumuşaklığı
+screen lines	ekran çizgileri
+wobble speed	salınım hızı
+colour spread	renk yayılımı
+feedback turn	geri besleme döndür
+pattern A size	desen A boyutu
+pattern B size	desen B boyutu
+composite smear	kompozit yayma
+pattern A drift	desen A sürüklenmesi
+pattern A rings	desen A halkaları
+pattern A shape	desen A şekli
+pattern B drift	desen B sürüklenmesi
+pattern B rings	desen B halkaları
+pattern B shape	desen B şekli
+cross-modulation	çapraz modülasyon
+mirror left/right	ayna sol/sağ
+mirror top/bottom	ayna üst/alt

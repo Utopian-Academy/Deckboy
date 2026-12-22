@@ -6501,3 +6501,55 @@ the tracker source fills its output's shape	트래커 소스가 출력 모양을
 the tracker source is 9:16, as PoopTracker's video	트래커 소스는 PoopTracker 영상처럼 9:16입니다
 there is no {1}xx effect here	여기에는 {1}xx 효과가 없습니다
 the demo song is not in this download	이 다운로드에는 데모 곡이 없습니다
+sum	합
+bend	벤드
+logic	논리
+orbit	공전
+trace	궤적
+echoes	에코
+figure	도형
+sprites	스프라이트
+echo gap	에코 간격
+echo hue	에코 색조
+multiply	곱하기
+tint red	틴트 빨강
+beam turn	빔 회전
+key level	키 레벨
+tint blue	틴트 파랑
+difference	차이
+line count	선 개수
+line width	선 너비
+monochrome	단색
+scan lines	주사선
+tint green	틴트 초록
+figure size	도형 크기
+pattern A x	패턴 A x
+pattern A y	패턴 A y
+pattern B x	패턴 B x
+pattern B y	패턴 B y
+sprite grid	스프라이트 격자
+twist speed	비틀기 속도
+wobble size	흔들림 크기
+beam ratio A	빔 비율 A
+beam ratio B	빔 비율 B
+colour cycle	색 순환
+colour steps	색 단계
+feedback hue	피드백 색조
+figure sides	도형 변 수
+key softness	키 부드러움
+screen lines	화면 선
+wobble speed	흔들림 속도
+colour spread	색 퍼짐
+feedback turn	피드백 돌리기
+pattern A size	패턴 A 크기
+pattern B size	패턴 B 크기
+composite smear	합성 번짐 효과
+pattern A drift	패턴 A 드리프트
+pattern A rings	패턴 A 고리
+pattern A shape	패턴 A 모양
+pattern B drift	패턴 B 드리프트
+pattern B rings	패턴 B 고리
+pattern B shape	패턴 B 모양
+cross-modulation	교차 변조
+mirror left/right	미러 왼쪽/오른쪽
+mirror top/bottom	미러 위/아래

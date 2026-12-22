@@ -6446,3 +6446,54 @@ the tracker source fills its output's shape	a fonte tracker preenche a forma da 
 the tracker source is 9:16, as PoopTracker's video	a fonte tracker é 9:16, como o vídeo do PoopTracker
 there is no {1}xx effect here	não há efeito {1}xx aqui
 the demo song is not in this download	a música de demonstração não está neste download
+sum	soma
+bend	distorção
+logic	lógica
+orbit	órbita
+trace	rastro
+echoes	ecos
+figure	figura
+echo gap	espaço do eco
+echo hue	matiz do eco
+multiply	multiplicar
+tint red	tonalização vermelha
+beam turn	giro do feixe
+key level	nível do key
+tint blue	tonalização azul
+difference	diferença
+line count	quantidade de linhas
+line width	largura da linha
+monochrome	monocromático
+scan lines	linhas de varredura
+tint green	tonalização verde
+figure size	tamanho da figura
+pattern A x	padrão A x
+pattern A y	padrão A y
+pattern B x	padrão B x
+pattern B y	padrão B y
+sprite grid	grade de sprites
+twist speed	velocidade de torção
+wobble size	tamanho do tremor
+beam ratio A	razão do feixe A
+beam ratio B	razão do feixe B
+colour cycle	ciclo de cor
+colour steps	passos de cor
+feedback hue	matiz da realimentação
+figure sides	lados da figura
+key softness	suavidade do key
+screen lines	linhas de tela
+wobble speed	velocidade do tremor
+colour spread	dispersão de cor
+feedback turn	giro de realimentação
+pattern A size	tamanho do padrão A
+pattern B size	tamanho do padrão B
+composite smear	arrasto de composição
+pattern A drift	deriva do padrão A
+pattern A rings	anéis do padrão A
+pattern A shape	forma do padrão A
+pattern B drift	deriva do padrão B
+pattern B rings	anéis do padrão B
+pattern B shape	forma do padrão B
+cross-modulation	modulação cruzada
+mirror left/right	espelhar esquerda/direita
+mirror top/bottom	espelhar cima/baixo

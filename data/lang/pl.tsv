@@ -6465,3 +6465,54 @@ the tracker source fills its output's shape	źródło trackera wypełnia kształ
 the tracker source is 9:16, as PoopTracker's video	źródło trackera ma 9:16, jak wideo PoopTrackera
 there is no {1}xx effect here	nie ma tu efektu {1}xx
 the demo song is not in this download	utworu demonstracyjnego nie ma w tym pobraniu
+sum	suma
+logic	logika
+orbit	orbita
+trace	ślad
+echoes	echa
+figure	figura
+sprites	sprite'y
+echo gap	odstęp echa
+echo hue	odcień echa
+multiply	mnożenie
+tint red	zabarwienie czerwone
+beam turn	obrót wiązki
+key level	poziom kluczowania
+tint blue	zabarwienie niebieskie
+difference	różnica
+line count	liczba linii
+line width	szerokość linii
+monochrome	monochrom
+scan lines	linie skanowania
+tint green	zabarwienie zielone
+figure size	rozmiar figury
+pattern A x	wzór A x
+pattern A y	wzór A y
+pattern B x	wzór B x
+pattern B y	wzór B y
+sprite grid	siatka sprite'ów
+twist speed	prędkość skrętu
+wobble size	rozmiar drgania
+beam ratio A	stosunek wiązki A
+beam ratio B	stosunek wiązki B
+colour cycle	cykl kolorów
+colour steps	kroki koloru
+feedback hue	odcień sprzężenia
+figure sides	boki figury
+key softness	miękkość kluczowania
+screen lines	linie ekranu
+wobble speed	prędkość drgania
+colour spread	rozrzut koloru
+feedback turn	obrót sprzężenia
+pattern A size	rozmiar wzoru A
+pattern B size	rozmiar wzoru B
+composite smear	smuga kompozycji
+pattern A drift	dryf wzoru A
+pattern A rings	pierścienie wzoru A
+pattern A shape	kształt wzoru A
+pattern B drift	dryf wzoru B
+pattern B rings	pierścienie wzoru B
+pattern B shape	kształt wzoru B
+cross-modulation	modulacja skrośna
+mirror left/right	lustro lewo/prawo
+mirror top/bottom	lustro góra/dół

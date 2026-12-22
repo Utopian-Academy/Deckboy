@@ -6504,3 +6504,55 @@ the tracker source fills its output's shape	Tracker स्रोत अपने
 the tracker source is 9:16, as PoopTracker's video	Tracker स्रोत 9:16 है, PoopTracker के वीडियो की तरह
 there is no {1}xx effect here	यहाँ {1}xx इफ़ेक्ट नहीं है
 the demo song is not in this download	डेमो गीत इस डाउनलोड में नहीं है
+sum	योग
+bend	बेंड
+logic	तर्क
+orbit	कक्षा
+trace	अनुरेख
+echoes	गूँज
+figure	आकृति
+sprites	स्प्राइट
+echo gap	गूँज अंतर
+echo hue	गूँज रंगत
+multiply	गुणा
+tint red	रंगत लाल
+beam turn	किरण घुमाव
+key level	कुंजी स्तर
+tint blue	रंगत नीला
+difference	भिन्नता
+line count	रेखा गिनती
+line width	रेखा चौड़ाई
+monochrome	एकवर्णी
+scan lines	स्कैन रेखाएँ
+tint green	रंगत हरा
+figure size	आकृति आकार
+pattern A x	पैटर्न A x
+pattern A y	पैटर्न A y
+pattern B x	पैटर्न B x
+pattern B y	पैटर्न B y
+sprite grid	स्प्राइट ग्रिड
+twist speed	ऐंठन गति
+wobble size	डोलना आकार
+beam ratio A	किरण अनुपात A
+beam ratio B	किरण अनुपात B
+colour cycle	रंग चक्र
+colour steps	रंग चरण
+feedback hue	फ़ीडबैक रंगत
+figure sides	आकृति भुजाएँ
+key softness	कुंजी कोमलता
+screen lines	स्क्रीन रेखाएँ
+wobble speed	डोलना गति
+colour spread	रंग फैलाव
+feedback turn	फ़ीडबैक घुमाएँ
+pattern A size	पैटर्न A आकार
+pattern B size	पैटर्न B आकार
+composite smear	संयोजन धब्बा
+pattern A drift	पैटर्न A बहाव
+pattern A rings	पैटर्न A वलय
+pattern A shape	पैटर्न A आकृति
+pattern B drift	पैटर्न B बहाव
+pattern B rings	पैटर्न B वलय
+pattern B shape	पैटर्न B आकृति
+cross-modulation	क्रॉस-मॉड्यूलेशन
+mirror left/right	मिरर बायाँ/दायाँ
+mirror top/bottom	मिरर ऊपर/नीचे

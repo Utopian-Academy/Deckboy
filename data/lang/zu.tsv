@@ -6485,3 +6485,55 @@ the tracker source fills its output's shape	umthombo we-tracker ugcwalisa isimo 
 the tracker source is 9:16, as PoopTracker's video	umthombo we-tracker ungu-9:16, njengevidiyo ye-PoopTracker
 there is no {1}xx effect here	awukho umphumela we-{1}xx lapha
 the demo song is not in this download	ingoma yesibonelo ayikho kulokhu okulandiwe
+sum	isamba
+bend	ukugoba
+logic	ingqondo
+orbit	ukuzungeza
+trace	umkhondo
+echoes	izinanelo
+figure	isimo
+sprites	ama-sprite
+echo gap	igebe lenanelo
+echo hue	umbala wenanelo
+multiply	phindaphinda
+tint red	umbala ogcotshiwe obomvu
+beam turn	ukujika komsebe
+key level	izinga lenkinobho
+tint blue	umbala ogcotshiwe okwesibhakabhaka
+difference	umehluko
+line count	inani lemigqa
+line width	ububanzi bomugqa
+monochrome	umbala owodwa
+scan lines	imigqa yokuskena
+tint green	umbala ogcotshiwe oluhlaza
+figure size	ubukhulu besimo
+pattern A x	iphethini A x
+pattern A y	iphethini A y
+pattern B x	iphethini B x
+pattern B y	iphethini B y
+sprite grid	igridi ye-sprite
+twist speed	isivinini sokusonta
+wobble size	ubukhulu bokunyakazisa
+beam ratio A	isilinganiso somsebe A
+beam ratio B	isilinganiso somsebe B
+colour cycle	umjikelezo wombala
+colour steps	izinyathelo zombala
+feedback hue	umbala wempendulo
+figure sides	izinhlangothi zesimo
+key softness	ubuthambile benkinobho
+screen lines	imigqa yesikrini
+wobble speed	isivinini sokunyakazisa
+colour spread	ukusabalala kombala
+feedback turn	ukujika kwempendulo
+pattern A size	ubukhulu bephethini A
+pattern B size	ubukhulu bephethini B
+composite smear	ukugcoba okuhlanganisiwe
+pattern A drift	ukuntanta kwephethini A
+pattern A rings	izindandatho zephethini A
+pattern A shape	isimo sephethini A
+pattern B drift	ukuntanta kwephethini B
+pattern B rings	izindandatho zephethini B
+pattern B shape	isimo sephethini B
+cross-modulation	ukumoduleta okuphambanayo
+mirror left/right	isibuko kwesobunxele/kwesokudla
+mirror top/bottom	isibuko phezulu/phansi
