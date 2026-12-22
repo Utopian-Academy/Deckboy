@@ -536,6 +536,150 @@ std::string serializeColourFill(const Cue::ColourFill& c) {
   return out.str();
 }
 
+// Neon Drift's controls, one field, in NeonDriftSettings' order:
+// "view|speed|density|size|spin|ribbons|wind|look|roll|glow|fov|colour|
+// bright|detail". A missing or unreadable part keeps its default, so a
+// control added later appends a part and old shows still read.
+// A path inside the Neon Drift field: '|', ';', ',' and '%' as %7C, %3B, %2C
+// and %25, so the parts and the list of models still split.
+std::string neonDriftPathOut(const std::string& path) {
+  std::string out;
+  for (char ch : path) {
+    if (ch == '|') out += "%7C";
+    else if (ch == ';') out += "%3B";
+    else if (ch == ',') out += "%2C";
+    else if (ch == '%') out += "%25";
+    else out.push_back(ch);
+  }
+  return out;
+}
+std::string neonDriftPathIn(const std::string& text) {
+  std::string out;
+  for (std::size_t i = 0; i < text.size(); ++i) {
+    if (text[i] == '%' && i + 2 < text.size()) {
+      const std::string code = text.substr(i + 1, 2);
+      const char ch = code == "7C" ? '|' : code == "3B" ? ';' : code == "2C" ? ',' : code == "25" ? '%' : '\0';
+      if (ch) { out.push_back(ch); i += 2; continue; }
+    }
+    out.push_back(text[i]);
+  }
+  return out;
+}
+
+// "view|speed|...|detail" (the first fourteen, as before), then the colour
+// set, its seven colours (hex, joined by ','), the object set, MIX (seventeen,
+// joined by ','), where the picture shows, the picture, the logo and the
+// models (joined by ';'). A part left off keeps its default.
+std::string serializeNeonDrift(const NeonDriftSettings& n) {
+  std::ostringstream out;
+  out << n.view << '|' << n.speed << '|' << n.density << '|' << n.size << '|' << n.spin << '|' << n.ribbons << '|'
+      << n.wind << '|' << n.look << '|' << n.roll << '|' << n.glow << '|' << n.fov << '|' << n.colour << '|'
+      << n.bright << '|' << n.detail;
+  const NeonDriftSettings fresh;
+  const bool own = n.palette != fresh.palette || n.colours != fresh.colours || n.objects != fresh.objects ||
+                   n.mix != fresh.mix || n.pictureOn != fresh.pictureOn || !n.picture.empty() || !n.logo.empty() ||
+                   !n.models.empty();
+  if (!own) return out.str();
+  out << '|' << n.palette << '|';
+  for (std::size_t i = 0; i < n.colours.size(); ++i) {
+    char hex[8];
+    std::snprintf(hex, sizeof hex, "%06X", static_cast<unsigned>(n.colours[i]) & 0xFFFFFFu);
+    out << (i ? "," : "") << hex;
+  }
+  out << '|' << n.objects << '|';
+  for (std::size_t i = 0; i < n.mix.size(); ++i) out << (i ? "," : "") << n.mix[i];
+  out << '|' << n.pictureOn << '|' << neonDriftPathOut(n.picture) << '|' << neonDriftPathOut(n.logo) << '|';
+  for (std::size_t i = 0; i < n.models.size(); ++i) out << (i ? ";" : "") << neonDriftPathOut(n.models[i]);
+  return out.str();
+}
+
+void parseNeonDrift(const std::string& field, NeonDriftSettings& n) {
+  if (field.empty()) return;
+  const NeonDriftSettings fresh;
+  double v[14] = {static_cast<double>(fresh.view), fresh.speed, fresh.density, fresh.size, fresh.spin, fresh.ribbons,
+                  fresh.wind, fresh.look, fresh.roll, fresh.glow, fresh.fov, fresh.colour, fresh.bright,
+                  static_cast<double>(fresh.detail)};
+  std::size_t at = 0;
+  for (int i = 0; i < 14 && at <= field.size(); ++i) {
+    const std::size_t bar = field.find('|', at);
+    const std::string part = field.substr(at, bar == std::string::npos ? std::string::npos : bar - at);
+    char* end = nullptr;
+    const double d = std::strtod(part.c_str(), &end);
+    if (!part.empty() && end && *end == '\0' && std::isfinite(d)) v[i] = d;
+    if (bar == std::string::npos) break;
+    at = bar + 1;
+  }
+  auto unit = [](double x) { return std::clamp(x, 0.0, 1.0); };
+  n.view = std::clamp(static_cast<int>(std::lround(v[0])), 0, kNeonDriftViewCount - 1);
+  n.speed = unit(v[1]);
+  n.density = unit(v[2]);
+  n.size = unit(v[3]);
+  n.spin = unit(v[4]);
+  n.ribbons = unit(v[5]);
+  n.wind = unit(v[6]);
+  n.look = unit(v[7]);
+  n.roll = unit(v[8]);
+  n.glow = unit(v[9]);
+  n.fov = unit(v[10]);
+  n.colour = unit(v[11]);
+  n.bright = unit(v[12]);
+  n.detail = std::clamp(static_cast<int>(std::lround(v[13])), 0, 2);
+  // The swappable parts, after the fourteenth bar.
+  std::vector<std::string> parts;
+  {
+    std::size_t from = 0;
+    for (;;) {
+      const std::size_t bar = field.find('|', from);
+      parts.push_back(field.substr(from, bar == std::string::npos ? std::string::npos : bar - from));
+      if (bar == std::string::npos) break;
+      from = bar + 1;
+    }
+  }
+  auto split = [](const std::string& text, char sep) {
+    std::vector<std::string> out;
+    if (text.empty()) return out;
+    std::size_t from = 0;
+    for (;;) {
+      const std::size_t cut = text.find(sep, from);
+      out.push_back(text.substr(from, cut == std::string::npos ? std::string::npos : cut - from));
+      if (cut == std::string::npos) break;
+      from = cut + 1;
+    }
+    return out;
+  };
+  auto number = [](const std::string& part, double& out) {
+    char* end = nullptr;
+    const double d = std::strtod(part.c_str(), &end);
+    if (part.empty() || !end || *end != '\0' || !std::isfinite(d)) return false;
+    out = d;
+    return true;
+  };
+  double d = 0.0;
+  if (parts.size() > 14 && number(parts[14], d)) n.palette = std::clamp(static_cast<int>(std::lround(d)), 0, kNeonDriftPalettes - 1);
+  if (parts.size() > 15) {
+    const auto hexes = split(parts[15], ',');
+    for (std::size_t i = 0; i < hexes.size() && i < n.colours.size(); ++i) {
+      char* end = nullptr;
+      const long c = std::strtol(hexes[i].c_str(), &end, 16);
+      if (!hexes[i].empty() && end && *end == '\0') n.colours[i] = static_cast<int>(c & 0xFFFFFF);
+    }
+  }
+  if (parts.size() > 16 && number(parts[16], d)) n.objects = std::clamp(static_cast<int>(std::lround(d)), 0, kNeonDriftObjectSets - 1);
+  if (parts.size() > 17) {
+    const auto mixes = split(parts[17], ',');
+    for (std::size_t i = 0; i < mixes.size() && i < n.mix.size(); ++i)
+      if (number(mixes[i], d)) n.mix[i] = std::clamp(d, 0.0, 1.0);
+  }
+  if (parts.size() > 18 && number(parts[18], d)) n.pictureOn = std::clamp(static_cast<int>(std::lround(d)), 0, kNeonDriftPictureOns - 1);
+  if (parts.size() > 19) n.picture = neonDriftPathIn(parts[19]);
+  if (parts.size() > 20) n.logo = neonDriftPathIn(parts[20]);
+  if (parts.size() > 21) {
+    n.models.clear();
+    for (const std::string& m : split(parts[21], ';'))
+      if (!m.empty() && n.models.size() < static_cast<std::size_t>(kNeonDriftMaxModels)) n.models.push_back(neonDriftPathIn(m));
+  }
+}
+
 // A Sutekh Time Tunneller's controls, one field, in SutekhSettings' order:
 // "machine|travel|linger|glide|from|to|bounce|speed|scale|colour|feedback|
 // listens|bright|detail". A missing or unreadable part keeps its default, so

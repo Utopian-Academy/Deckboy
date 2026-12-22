@@ -6466,6 +6466,37 @@ light sweep	valopyyhkäisy
 once, from the take	kerran, otosta alkaen
 over and over	yhä uudelleen
 repeat	toisto
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 karkea, 1 normaali, 2 hieno. Hienompi näkee kauemmas ja maksaa enemmän
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 karkea, 1 normaali, 2 hieno; hienompi kuormittaa näytönohjainta enemmän
+0 flat, 1 360 (equirectangular)	0 tasainen, 1 360 (ekvirektangulaarinen)
+0-100%: 0 holds the camera still	0-100%: 0 pitää kameran paikallaan
+0-100%: flat view only, 60 to 130 degrees across	0-100%: vain tasainen näkymä, 60–130 astetta leveä
+0-100%: how big the things are	0-100%: kuinka suuria esineet ovat
+0-100%: how far the camera leans into the bends	0-100%: kuinka paljon kamera kallistuu mutkissa
+0-100%: how fast each thing turns; 0 holds them	0-100%: kuinka nopeasti kukin esine pyörii; 0 pysäyttää ne
+0-100%: how full space is	0-100%: kuinka täynnä tila on
+0-100%: how many ribbons wind round, 0 none	0-100%: kuinka monta nauhaa kiertyy ympäri, 0 ei yhtään
+0-100%: how much the path winds	0-100%: kuinka paljon reitti mutkittelee
+0-100%: the neon haze	0-100%: neonusva
+Bank	Kallistus
+Flat view only: 0 is 60 degrees across, 100 is 130	Vain tasainen näkymä: 0 on 60 astetta leveä, 100 on 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Tasainen, objektiivin läpi; tai 360, koko pallo kameran ympärillä yhdessä kuvassa (ekvirektangulaarinen), kupoleille, VR:lle ja 360-soittimille
+How big the things are	Kuinka suuria esineet ovat
+How far the camera leans into the bends	Kuinka paljon kamera kallistuu mutkissa
+How fast each thing turns on its own axis	Kuinka nopeasti kukin esine pyörii oman akselinsa ympäri
+How fast it flies. 0 holds the camera still while things turn	Kuinka nopeasti se lentää. 0 pitää kameran paikallaan, kun esineet pyörivät
+How full space is	Kuinka täynnä tila on
+How many striped ribbons wind round the path. 0 none	Kuinka monta raidallista nauhaa kiertyy reitin ympäri. 0 ei yhtään
+How much the path winds. Things move aside to keep it clear	Kuinka paljon reitti mutkittelee. Esineet väistävät pitääkseen sen vapaana
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (lento neonavaruuden halki, tasainen tai 360)
+Ribbons	Nauhat
+The neon haze round everything lit	Neonusva kaiken valaistun ympärillä
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Mihin kamera katsoo: 0 eteen, 180 taakse. Laita siihen LFO, niin se katselee ympärilleen
+bank	kallistus
+ribbons	nauhat
+select a Neon Drift cue first	valitse ensin Neon Drift -cue
+Look	Katse
+look	katse
 EDIT is on: the keys write notes	MUOKKAA on päällä: näppäimet kirjoittavat nuotteja
 INSTRUMENTS	SOITTIMET
 MUSIC CELL: no such row or channel	MUSIC CELL: riviä tai kanavaa ei ole
@@ -6505,3 +6536,16 @@ find	etsi
 finding...	etsitään...
 tempo: {1} BPM	tempo: {1} BPM
 tempo	tempo
+Colours	Värit
+Objects	Esineet
+Picture on	Kuva
+colours	värit
+objects	esineet
+picture on	kuva
+your colours	omat värisi
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 klubi, 1 jää, 2 auringonlasku, 3 happo, 4 mono, 5 karkki, 6 omasi
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 kaikki, 1 muodot, 2 valot, 3 lelut, 4 vain omasi
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 sen omissa paneeleissa, 1 ja näytöissä, 2 ja lyhdyissä, 3 ja nauhoissa
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Värisarja: klubi, jää, auringonlasku, happo, mono, karkki tai omasi, valittuina yksitellen alla
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Mitä lentää ohi: kaikki, muodot, valot, lelut tai vain oma kuvasi, logosi ja mallisi
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Missä kuvasi näkyy: sen omissa paneeleissa, sitten myös kuutioiden näytöissä, lyhtyjen ruuduissa ja nauhoissa

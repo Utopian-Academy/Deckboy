@@ -1040,6 +1040,95 @@
     }
 
     {
+      // NEON DRIFT: the SOURCE entry, every control from the wire, the show
+      // file, and a picture in both views.
+      App app;
+      app.showSplashOverlay_ = false;
+      app.showStartupDialog_ = false;
+      app.project_.decks = {Deck {}};
+      expect(app.isKnownPatternType("neondrift") && patternTypeIsAnimated("neondrift") &&
+             patternTypeIsGenerator("neondrift") && normalizePatternTypeId("neon_drift") == "neondrift",
+             "neondrift is a known, animated source");
+      app.addGeneratorCue("neondrift");
+      expect(app.project_.decks[0].cues.size() == 1 &&
+             normalizePatternTypeId(app.project_.decks[0].cues[0].path) == "neondrift" &&
+             app.project_.decks[0].cues[0].name == "Neon Drift", "the SOURCE entry adds a Neon Drift");
+      app.project_.decks[0].selectedIndex = 0;
+      const auto run = [&](const std::string& line) {
+        app.handleRemoteCommand(line);
+        return app.remoteCommandError_.empty();
+      };
+      const NeonDriftSettings& n = app.project_.decks[0].cues[0].neonDrift;
+      expect(run("NEONDRIFT VIEW 360") && run("NEONDRIFT SPEED 40") && run("NEONDRIFT DENSITY 70") &&
+             run("NEONDRIFT SIZE 20") && run("NEONDRIFT SPIN 10") && run("NEONDRIFT RIBBONS 30") &&
+             run("NEONDRIFT WIND 90") && run("NEONDRIFT LOOK 180") && run("NEONDRIFT BANK 50") &&
+             run("NEONDRIFT GLOW 60") && run("NEONDRIFT LENS 80") && run("NEONDRIFT COLOUR 25") &&
+             run("NEONDRIFT BRIGHT 45") && run("NEONDRIFT DETAIL fine"),
+             "every NEONDRIFT control is accepted from the wire");
+      expect(n.view == 1 && std::fabs(n.speed - 0.4) < 1e-9 && std::fabs(n.density - 0.7) < 1e-9 &&
+             std::fabs(n.size - 0.2) < 1e-9 && std::fabs(n.spin - 0.1) < 1e-9 && std::fabs(n.ribbons - 0.3) < 1e-9 &&
+             std::fabs(n.wind - 0.9) < 1e-9 && std::fabs(n.look - 0.5) < 1e-9 && std::fabs(n.roll - 0.5) < 1e-9 &&
+             std::fabs(n.glow - 0.6) < 1e-9 && std::fabs(n.fov - 0.8) < 1e-9 && std::fabs(n.colour - 0.25) < 1e-9 &&
+             std::fabs(n.bright - 0.45) < 1e-9 && n.detail == 2, "NEONDRIFT values land in the cue");
+      expect(!run("NEONDRIFT SPEED 101") && !run("NEONDRIFT LOOK 361") && !run("NEONDRIFT VIEW sideways") &&
+             !run("NEONDRIFT WARP 5"), "NEONDRIFT refuses what is out of range or unknown");
+      expect(run("NEONDRIFT LFO LOOK ON") && app.project_.decks[0].cues[0].paramLfo.count(
+               static_cast<int>(deckboy::params::NumericParam::NeonLook)) == 1, "NEONDRIFT LFO puts an oscillator on a control");
+      // Its own colours, objects and files, from the wire. A path with the
+      // show file's separators in it has to come back as it went.
+      // (Windows takes no | in a file's name, so there it goes without one.)
+#ifdef _WIN32
+      const fs::path ownFile = fs::temp_directory_path() / "deckboy neon drift;own,file%.obj";
+#else
+      const fs::path ownFile = fs::temp_directory_path() / "deckboy neon|drift;own,file%.obj";
+#endif
+      { std::ofstream f(ownFile); f << "v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n"; }
+      expect(run("NEONDRIFT PALETTE yours") && run("NEONDRIFT PAINT 3 #123456") && run("NEONDRIFT OBJECTS toys") &&
+             run("NEONDRIFT MIX lanterns 80") && run("NEONDRIFT MIX model 100") && run("NEONDRIFT PICTUREON ribbons") &&
+             run("NEONDRIFT PICTURE " + ownFile.string()) && run("NEONDRIFT LOGO " + ownFile.string()) &&
+             run("NEONDRIFT MODEL ADD " + ownFile.string()) && run("NEONDRIFT MODEL ADD " + ownFile.string()) &&
+             run("NEONDRIFT MODEL OFF"),
+             "Neon Drift's colours, objects and files are accepted from the wire");
+      expect(n.palette == kNeonDriftPalettes - 1 && n.colours[2] == 0x123456 && n.objects == 3 &&
+             std::fabs(n.mix[3] - 0.8) < 1e-9 && std::fabs(n.mix[16] - 1.0) < 1e-9 && n.pictureOn == 3 &&
+             n.picture == ownFile.string() && n.logo == ownFile.string() && n.models.size() == 1,
+             "Neon Drift's colours, objects and files land in the cue");
+      expect(!run("NEONDRIFT PALETTE plaid") && !run("NEONDRIFT PAINT 8 red") && !run("NEONDRIFT MIX goats 50") &&
+             !run("NEONDRIFT MIX cubes 101") && !run("NEONDRIFT PICTURE /no/such/file.png"),
+             "Neon Drift refuses a colour set, colour, kind, amount or file it doesn't have");
+      expect(App::remoteVerbIsLocalOnly("NEONDRIFT PICTURE /tmp/a.png") &&
+             App::remoteVerbIsLocalOnly("neondrift model add /tmp/a.obj") &&
+             App::remoteVerbIsLocalOnly("DECK 1 NEONDRIFT LOGO /tmp/a.png") &&
+             !App::remoteVerbIsLocalOnly("NEONDRIFT PICTURE NONE") && !App::remoteVerbIsLocalOnly("NEONDRIFT MODEL OFF"),
+             "Neon Drift takes a file path only from this computer");
+      const fs::path showPath = fs::temp_directory_path() / "deckboy-neondrift-check.deckboy";
+      expect(saveProject(showPath, app.project_), "save a show with a Neon Drift");
+      const Project back = loadProject(showPath);
+      const NeonDriftSettings& b =
+        back.decks.empty() || back.decks[0].cues.empty() ? NeonDriftSettings {} : back.decks[0].cues[0].neonDrift;
+      expect(b == n, "Neon Drift's controls come back from the show file");
+      std::error_code rmEc;
+      fs::remove(showPath, rmEc);
+      fs::remove(ownFile, rmEc);
+      // A picture in each view: lit, and not the same picture.
+      std::vector<std::vector<std::uint8_t>> pictures;
+      for (int view = 0; view < 2; ++view) {
+        deckboy::neondrift::Controls c;
+        c.view = view;
+        c.detail = 0;
+        deckboy::neondrift::State st;
+        st.travel = 40.0;
+        std::vector<std::uint8_t> rgba(320u * 180u * 4u);
+        deckboy::neondrift::renderAt(st, c, 320, 180, rgba.data(), [](int rows, int, auto&& fn) { fn(0, rows); });
+        long long lit = 0;
+        for (std::size_t i = 0; i + 3 < rgba.size(); i += 4) lit += rgba[i] + rgba[i + 1] + rgba[i + 2] > 120;
+        expect(lit > 320 * 180 / 20, std::string("Neon Drift draws a lit picture, ") + (view ? "360" : "flat"));
+        pictures.push_back(rgba);
+      }
+      expect(pictures.size() == 2 && pictures[0] != pictures[1], "the flat and 360 views differ");
+    }
+
+    {
       // THE SUTEKH TIME TUNNELLER: the SOURCE entry, every control from the
       // wire, a machine by number, year and name, the show file, and a
       // picture from every machine.
@@ -3358,7 +3447,7 @@
           // Moire fields went in, only two of five checks were bumped, and the
           // other three trimmed nothing but Moire -- passing without testing
           // the show they were named for.
-          constexpr int kAfterTrackerFields = 99;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one), a Colour cue's colour (one), the separator flag (one), the output target (one), a group's mode and a cue's group (two), a cue's start in a timeline group (one), its own row picture (one), the subtitle look (five), the audio channel mode (one), three reserved (vs+239-241), an Illusion field's rotation (one), a picture's wiggle (one), its layer styles (one), a Sutekh Time Tunneller (one), a Tone's sweep and identify (one), a Swirl's mode (one), its tempo (one)
+          constexpr int kAfterTrackerFields = 100;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one), a Colour cue's colour (one), the separator flag (one), the output target (one), a group's mode and a cue's group (two), a cue's start in a timeline group (one), its own row picture (one), the subtitle look (five), the audio channel mode (one), three reserved (vs+239-241), an Illusion field's rotation (one), a picture's wiggle (one), its layer styles (one), a Sutekh Time Tunneller (one), a Tone's sweep and identify (one), a Swirl's mode (one), Neon Drift (one), its tempo (one)
           // A show from immediately before the fixture patch (one tail field
           // fewer) keeps its mic channel and has no fixture levels.
           {
@@ -3568,7 +3657,7 @@
         // the spine and trimming 3 stopped reaching preWaitSeconds -- the test
         // failed loudly, which is the only reason this comment exists rather
         // than a silent hole in the backward-compatibility check.
-        constexpr int kSpineTailFields = 192;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, the separator flag, the output target, then a group's mode and a cue's group, then a cue's start in a timeline group, then its own row picture, then the subtitle look (five), then the audio channel mode (one), then three reserved and an Illusion field's rotation (four), then a picture's wiggle, then its layer styles, then a Sutekh Time Tunneller, then a Tone's sweep and identify, then a Swirl's mode, then its tempo, added the last twenty-seven)
+        constexpr int kSpineTailFields = 193;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, the separator flag, the output target, then a group's mode and a cue's group, then a cue's start in a timeline group, then its own row picture, then the subtitle look (five), then the audio channel mode (one), then three reserved and an Illusion field's rotation (four), then a picture's wiggle, then its layer styles, then a Sutekh Time Tunneller, then a Tone's sweep and identify, then a Swirl's mode, then Neon Drift, then its tempo, added the last twenty-eight)
                                               // target id/deck/verb, armed, panel w/h,
                                               // fade secs/to/what/curve/stop,
                                               // fireside view, overlay lower-third

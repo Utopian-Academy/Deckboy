@@ -41,6 +41,8 @@
 #include "core/sdl_compat.hpp"
 #include <map>
 #include <memory>
+#include <algorithm>
+#include <array>
 #include <string>
 #include <vector>
 #include "constants.hpp"
@@ -934,6 +936,69 @@ struct SutekhSettings {
   bool operator==(const SutekhSettings&) const = default;
 };
 inline constexpr int kSutekhTweakStride = 80;   // engine/sutekh_tunneller.hpp kTweakStride
+
+// A NEON DRIFT source (engine/neon_drift.hpp): a flight in 3D through an
+// endless neon space of lit cubes, lanterns, spiral discs, rings, stars and
+// striped ribbons. `view` is 0 flat (a lens) or 1 360 (equirectangular). The
+// rest are 0-1 so an oscillator can swing them (Cue::paramLfo).
+inline constexpr int kNeonDriftViewCount = 2;
+inline const char* neonDriftViewName(int view) { return view == 1 ? "360" : "flat"; }
+constexpr int kNeonDriftMixKinds = 17;   // neondrift::kMixKinds
+constexpr int kNeonDriftPalettes = 7;
+constexpr int kNeonDriftObjectSets = 5;
+constexpr int kNeonDriftPictureOns = 4;
+constexpr int kNeonDriftMaxModels = 4;
+inline const char* neonDriftPaletteName(int i) {
+  static const char* kNames[kNeonDriftPalettes] = {"club", "ice", "sunset", "acid", "mono", "candy", "yours"};
+  return kNames[std::clamp(i, 0, kNeonDriftPalettes - 1)];
+}
+inline const char* neonDriftObjectsName(int i) {
+  static const char* kNames[kNeonDriftObjectSets] = {"everything", "shapes", "lights", "toys", "yours"};
+  return kNames[std::clamp(i, 0, kNeonDriftObjectSets - 1)];
+}
+inline const char* neonDriftPictureOnName(int i) {
+  static const char* kNames[kNeonDriftPictureOns] = {"panels", "+ screens", "+ lanterns", "+ ribbons"};
+  return kNames[std::clamp(i, 0, kNeonDriftPictureOns - 1)];
+}
+// MIX's kinds, in neondrift::Kind's order from cubes.
+inline const char* neonDriftKindName(int i) {
+  static const char* kNames[kNeonDriftMixKinds] = {"cubes", "frames", "triangles", "lanterns", "discs", "balls",
+                                                   "arrows", "lamps", "rings", "crystals", "cages", "pills",
+                                                   "stars", "drums", "pictures", "logos", "models"};
+  return kNames[std::clamp(i, 0, kNeonDriftMixKinds - 1)];
+}
+struct NeonDriftSettings {
+  int view = 0;           // 0 flat, 1 360
+  double speed = 0.35;    // how fast it flies
+  double density = 0.6;   // how full space is
+  double size = 0.6;      // how big the things are
+  double spin = 0.35;     // how fast each thing turns
+  double ribbons = 0.8;   // how many ribbons wind round the path
+  double wind = 0.4;      // how much the path winds
+  double look = 0.0;      // which way the camera looks, round the path (0-1 = 360 degrees)
+  double roll = 0.25;     // how far it banks into the bends
+  double glow = 0.5;      // the neon haze
+  double fov = 0.5;       // flat view: 60 to 130 degrees across
+  double colour = 0.0;    // turns every colour round the wheel
+  double bright = 0.5;
+  int detail = 1;         // 0 coarse, 1 normal, 2 fine (the march's steps; the CPU's raster)
+  // SWAPPABLE (James, 2026-12-21, all five): the colour set (0 club, 1 ice,
+  // 2 sunset, 3 acid, 4 mono, 5 candy, 6 your own `colours`), which kinds fly
+  // past (0 everything, 1 shapes, 2 lights, 3 toys, 4 only your own) and how
+  // many of each (MIX, 0.5 as built), and the operator's own files: a picture
+  // or clip (on its own panels, and with pictureOn 1 the cubes' screens, 2 the
+  // lanterns' panes, 3 the ribbons too), a logo, and up to four 3D models.
+  int palette = 0;
+  std::array<int, 7> colours {0x26FFE5, 0xFF33D2, 0x61F23D, 0xFF7A19, 0x801334, 0xFFCF26, 0x8D3DCC};
+  int objects = 0;
+  std::array<double, kNeonDriftMixKinds> mix {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5,
+                                              0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5};
+  int pictureOn = 1;
+  std::string picture;
+  std::string logo;
+  std::vector<std::string> models;
+  bool operator==(const NeonDriftSettings&) const = default;
+};
 
 struct PortalSettings {
   int blobs = 18;        // how many are alive at once, 3-48
@@ -2024,7 +2089,7 @@ struct Cue {
   double playbackSpeed = 1.0;             // speed multiplier (0.25–4.0; 1.0 = normal)
   // ITS TEMPO, for the DJ decks (app_dj_tempo.ipp): beats per minute and where
   // the first beat falls in the file, found from its sound (core/tempo_detect)
-  // or set by hand. 0 = not known. Saved at vs + 248 as "bpm|firstBeat".
+  // or set by hand. 0 = not known. Saved at vs + 249 as "bpm|firstBeat".
   double detectedBpm = 0.0;
   double firstBeatSeconds = 0.0;
   // Which of the file's sound tracks plays: 0 the first (what every cue did
@@ -2269,6 +2334,8 @@ struct Cue {
   SwirlSettings swirl;
   // A Sutekh Time Tunneller's controls. Only meaningful on a "sutekh" pattern cue.
   SutekhSettings sutekh;
+  // Neon Drift's controls. Only meaningful on a "neondrift" pattern cue.
+  NeonDriftSettings neonDrift;
   // A Moire source's controls. Only meaningful on a "moire-field" pattern cue.
   MoireSettings moire;
   LumiaSettings lumia;
@@ -4382,6 +4449,11 @@ enum class QuickAction {
   // THE TRACKER'S MUSIC MODE (appended): every control on its page is this
   // one action, its param the control and its value (app_music_tracker.ipp).
   TrackerMusic,
+  // NEON DRIFT'S OWN (appended): choose or clear the picture and the logo,
+  // add a model or take the last off, and one of your seven colours' chips
+  // (param: which colour), which opens the colour picker.
+  NeonPickPicture, NeonClearPicture, NeonPickLogo, NeonClearLogo, NeonAddModel, NeonRemoveModel,
+  NeonColourPick,
   // THE DJ DECKS' TEMPO (appended, app_dj_tempo.ipp): halve or double the
   // tempo a cue was found to have, find it, and sync the cue to the beat.
   TempoHalf, TempoDouble, TempoDetect, TempoSync

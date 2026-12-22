@@ -6433,6 +6433,37 @@ light sweep	pasada di luz
 once, from the take	un biaha, for di e take
 over and over	bez tras bez
 repeat	ripiti
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 brutu, 1 normal, 2 fini. Mas fini ta mira mas leu i ta kosta mas
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 brutu, 1 normal, 2 fini; mas fini ta pidi mas di e karchi grafiko
+0 flat, 1 360 (equirectangular)	0 plat, 1 360 (equirectangular)
+0-100%: 0 holds the camera still	0-100%: 0 ta tene e kamera ketu
+0-100%: flat view only, 60 to 130 degrees across	0-100%: djis bista plat, 60 te 130 grado di hanchura
+0-100%: how big the things are	0-100%: kon grandi e kosnan ta
+0-100%: how far the camera leans into the bends	0-100%: kuantu e kamera ta inkliná den e bueltanan
+0-100%: how fast each thing turns; 0 holds them	0-100%: kon lihé kada kos ta bira; 0 ta tene nan ketu
+0-100%: how full space is	0-100%: kon yen e espasio ta
+0-100%: how many ribbons wind round, 0 none	0-100%: kuantu cinta ta lora rònt, 0 ningun
+0-100%: how much the path winds	0-100%: kuantu e kaminda ta lora
+0-100%: the neon haze	0-100%: e newina di neon
+Bank	Inklinashon
+Flat view only: 0 is 60 degrees across, 100 is 130	Djis bista plat: 0 ta 60 grado di hanchura, 100 ta 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Plat, dor di un lensa; òf 360, henter e esfera rònt di e kamera riba un kuadro (equirectangular), pa kúpula, VR i tokadó 360
+How big the things are	Kon grandi e kosnan ta
+How far the camera leans into the bends	Kuantu e kamera ta inkliná den e bueltanan
+How fast each thing turns on its own axis	Kon lihé kada kos ta bira rònt di su mes eje
+How fast it flies. 0 holds the camera still while things turn	Kon lihé e ta bula. 0 ta tene e kamera ketu miéntras e kosnan ta bira
+How full space is	Kon yen e espasio ta
+How many striped ribbons wind round the path. 0 none	Kuantu cinta ku strepi ta lora rònt di e kaminda. 0 ningun
+How much the path winds. Things move aside to keep it clear	Kuantu e kaminda ta lora. E kosnan ta kita for di kaminda pa tene e liber
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (un buelo dor di espasio di neon, plat òf 360)
+Ribbons	Cintanan
+The neon haze round everything lit	E newina di neon rònt di tur loke ta bria
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Pa unda e kamera ta wak: 0 dilanti, 180 patras. Pone un LFO riba dje pa e wak rònt
+bank	inklinashon
+ribbons	cintanan
+select a Neon Drift cue first	skohe un cue di Neon Drift promé
+Look	Bista
+look	bista
 EDIT is on: the keys write notes	EDITA ta prendi: e tecla ta skirbi nota
 INSTRUMENTS	INSTRUMENTO
 MUSIC CELL: no such row or channel	MUSIC CELL: no tin e rij of canal ei
@@ -6472,3 +6503,16 @@ find	haña
 finding...	ta buska...
 tempo: {1} BPM	tempo: {1} BPM
 tempo	tempo
+Colours	Colornan
+Objects	Obheto
+Picture on	Potret riba
+colours	colornan
+objects	obheto
+picture on	potret riba
+your colours	bo colornan
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 club, 1 ijs, 2 solo baha, 3 acido, 4 mono, 5 dushi, 6 di bo
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 tur cos, 1 forma, 2 lus, 3 wega, 4 djis di bo
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 su mes panelnan, 1 i e scermnan, 2 i e lanternanan, 3 i e cintanan
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	E set di color: club, ijs, solo baha, acido, mono, dushi, of di bo, scogi un pa un aki bou
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Kico ta bula pasa: tur cos, forma, lus, wega, of djis bo mes potret, logo i modelonan
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Unda bo potret ta mustra: riba su mes panelnan, despues tambe riba e scermnan di e cubonan, e glasnan di e lanternanan i e cintanan

@@ -1325,7 +1325,10 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
                        : std::string())
         // vs + 247: a Swirl's mode (0 swirl, 1 strata, 2 paint, 3 echo)
         << '\t' << cue.swirl.mode
-        // vs + 248: its tempo, "bpm|firstBeat", empty when not known
+        // vs + 248: Neon Drift's controls; empty on every other cue
+        << '\t' << escapeField(cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "neondrift"
+                                   ? serializeNeonDrift(cue.neonDrift) : std::string())
+        // vs + 249: its tempo, "bpm|firstBeat", empty when not known
         << '\t' << (cue.detectedBpm > 0.0 ? std::to_string(cue.detectedBpm) + "|" + std::to_string(cue.firstBeatSeconds)
                                          : std::string())
         << '\n';
@@ -3548,6 +3551,9 @@ Project loadProject(const fs::path& projectFile,
         if (fields.size() >= static_cast<std::size_t>(vs + 248)) {
           cue.swirl.mode = std::clamp(safeInt(fields, vs + 247, 0), 0, kSwirlModeCount - 1);
         }
+        if (fields.size() >= static_cast<std::size_t>(vs + 249)) {
+          parseNeonDrift(safeString(fields, vs + 248), cue.neonDrift);
+        }
         if (fields.size() >= static_cast<std::size_t>(vs + 247)) {
           const std::string tone = safeString(fields, vs + 246);
           if (!tone.empty()) {
@@ -3565,8 +3571,8 @@ Project loadProject(const fs::path& projectFile,
             cue.tone.identifySecondsPerChannel = std::clamp(safeDouble(t, 3, cue.tone.identifySecondsPerChannel), 0.1, 60.0);
           }
         }
-        if (fields.size() >= static_cast<std::size_t>(vs + 249)) {
-          const std::string tempo = safeString(fields, vs + 248);
+        if (fields.size() >= static_cast<std::size_t>(vs + 250)) {
+          const std::string tempo = safeString(fields, vs + 249);
           const std::size_t bar = tempo.find('|');
           if (!tempo.empty()) {
             std::vector<std::string> t {tempo.substr(0, bar),
