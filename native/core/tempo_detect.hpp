@@ -214,12 +214,14 @@ inline Estimate estimate(const float* mono, std::size_t count, int sampleRate, c
   }
 
   // Confidence: the winner against the median candidate. A click track is near
-  // 1, steady music well above a half, noise near 0.
+  // 1 and steady music above 0.9; plain noise stays under 0.3, and speech or a
+  // film's sound with no beat around 0.45 (measured 2026-12-22), so under a
+  // half is no tempo at all.
   std::vector<double> sorted = scores;
   std::nth_element(sorted.begin(), sorted.begin() + static_cast<long>(sorted.size() / 2), sorted.end());
   const double median = sorted[sorted.size() / 2];
   result.confidence = std::clamp(1.0 - median / bestScore, 0.0, 1.0);
-  if (result.confidence < 0.15) return Estimate {0.0, 0.0, result.confidence};
+  if (result.confidence < 0.5) return Estimate {0.0, 0.0, result.confidence};
 
   result.bpm = std::round(fineBpm * 100.0) / 100.0;
   // 4. PHASE. The comb's phase is a beat; the FIRST beat is the first one on

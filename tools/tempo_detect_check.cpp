@@ -7,6 +7,7 @@
 // tempo: silence and plain noise. And syncSpeed's octave folding.
 #include "core/tempo_detect.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <random>
@@ -29,7 +30,14 @@ constexpr double kPi = 3.14159265358979323846;
 std::vector<float> track(double bpm, double seconds, double firstBeat, bool busy, unsigned seed) {
   std::vector<float> out(static_cast<std::size_t>(seconds * kRate), 0.0f);
   std::mt19937 rng(seed);
-  std::normal_distribution<float> noise(0.0f, 1.0f);
+  // Noise from mt19937's raw output (fixed by the standard), not from a
+  // distribution, which each standard library makes its own way: the same
+  // track on every compiler. Four uniforms summed are near enough a bell.
+  auto noise = [](std::mt19937& r) {
+    float sum = 0.0f;
+    for (int i = 0; i < 4; ++i) sum += static_cast<float>(r() >> 8) / 16777216.0f - 0.5f;
+    return sum * 1.7f;
+  };
   const double beat = 60.0 / bpm;
   auto add = [&](double at, double len, auto voice) {
     const std::size_t a = static_cast<std::size_t>(at * kRate);
@@ -107,13 +115,22 @@ int main() {
     const auto e = estimate(silence.data(), silence.size(), kRate);
     check(e.bpm == 0.0, "silence: no tempo", e.bpm, 0.0);
   }
+  // Plain noise, forty different ones. Made with mt19937's raw output, which
+  // the standard fixes, not a distribution, which each library makes its own
+  // way: MSVC's normal_distribution once gave a noise this check passed on
+  // Linux a tempo.
   {
-    std::mt19937 rng(7);
-    std::normal_distribution<float> n(0.0f, 0.3f);
-    std::vector<float> hiss(kRate * 30);
-    for (float& s : hiss) s = n(rng);
-    const auto e = estimate(hiss.data(), hiss.size(), kRate);
-    check(e.bpm == 0.0, "plain noise: no tempo", e.bpm, 0.0);
+    int found = 0;
+    double worst = 0.0;
+    for (unsigned seed = 1; seed <= 40; ++seed) {
+      std::mt19937 rng(seed);
+      std::vector<float> hiss(kRate * 30);
+      for (float& s : hiss) s = 0.6f * (static_cast<float>(rng() >> 8) / 16777216.0f - 0.5f);
+      const auto e = estimate(hiss.data(), hiss.size(), kRate);
+      if (e.bpm != 0.0) ++found;
+      worst = std::max(worst, e.confidence);
+    }
+    check(found == 0, "plain noise, forty kinds: no tempo in any", found, 0.0);
   }
   {
     const auto t = track(128.0, 5.0, 0.0, true, 1);
