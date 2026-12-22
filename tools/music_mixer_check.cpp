@@ -266,6 +266,9 @@ int main(int argc, char** argv) {
     const long hit = firstPast(fed, 0.02f);
     const double after = static_cast<double>(hit) / 48000.0 + 0.02;
     check(peak(fed, after, 2.0) > 0.02, "a channel that feeds the echo is heard again", num(peak(fed, after, 2.0)));
+    const auto dry = render(base, none, click(0.3f), quiet, 0.2);
+    check(std::fabs(peak(fed, 0.0, 0.2) - peak(dry, 0.0, 0.2)) < 1e-4, "the send adds its echo and no second copy of the dry",
+          num(peak(fed, 0.0, 0.2) / peak(dry, 0.0, 0.2)));
     check(peak(unfed, after, 2.0) < 1e-4, "one that does not is not", num(peak(unfed, after, 2.0)));
   }
 

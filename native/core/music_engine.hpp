@@ -321,6 +321,11 @@ class Engine {
   // comparison.
   void adoptSong(const Song& song) {
     if (song_ != &own_ || !(own_ == song)) {
+      // A channel's pan turned in the mixer is heard now, not at the next
+      // play: from there on the channel is where 8xx last put it, as before.
+      for (std::size_t c = 0; song_ == &own_ && c < song.channels.size() && c < own_.channels.size() && c < P_.chans.size(); ++c) {
+        if (song.channels[c].pan != own_.channels[c].pan) P_.chans[c].pan = song.channels[c].pan;
+      }
       own_ = song;
       song_ = &own_;
     }
@@ -1097,11 +1102,15 @@ class Engine {
     float* const send = stems_.hall.data();
     for (int ch = 0; ch < kMaxChannels; ++ch) {
       auto& list = voices_[static_cast<std::size_t>(ch)];
-      if (list.empty()) continue;
+      if (list.empty()) {
+        mixer_.noteChannel(ch, 0.0f, frames);
+        continue;
+      }
       const double target = muted_[static_cast<std::size_t>(ch)] ? 0.0 : 1.0;
       double bus = busGain_[static_cast<std::size_t>(ch)];
       const double busStep = (target - bus) / std::max(1, frames);
       const double busStart = bus;
+      float loudest = 0.0f;   // for the meter: it changes nothing that is heard
       // A channel with effects of its own is kept apart; the rest are added
       // together here, in the order they always were.
       float* const into = rig.stems[static_cast<std::size_t>(ch)] ? stems_.channel[static_cast<std::size_t>(ch)].data() : stems_.straight.data();
@@ -1133,6 +1142,7 @@ class Engine {
           const float g = static_cast<float>(v.gainAt(t) * instGain * bus);
           float ol = 0, orr = 0;
           panStereo(v.panAt(t), l * g, r * g, ol, orr);
+          loudest = std::max({loudest, std::fabs(ol), std::fabs(orr)});
           into[k * 2] += ol;
           into[k * 2 + 1] += orr;
           if (send01 > 0) {
@@ -1142,6 +1152,7 @@ class Engine {
         }
       }
       busGain_[static_cast<std::size_t>(ch)] = target;
+      if (!rig.stems[static_cast<std::size_t>(ch)]) mixer_.noteChannel(ch, loudest, frames);
     }
     mixer_.mix(stems_, out, now_);
     now_ += frames * dt;

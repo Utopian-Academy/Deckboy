@@ -78,7 +78,7 @@
     kMbShape, kMbTitle, kMbRender,
     // the mix panel (app_music_mixer.ipp)
     kMbMixOpen, kMbMixStrip, kMbMixAddSend, kMbMixDelSend, kMbMixSendName, kMbMixAdd, kMbMixPlugin, kMbMixOn,
-    kMbMixDel, kMbMixLeft, kMbMixRight, kMbMixGain, kMbMixSend, kMbMixKnob,
+    kMbMixDel, kMbMixLeft, kMbMixRight, kMbMixGain, kMbMixSend, kMbMixKnob, kMbMixView, kMbMixFader, kMbMixPan, kMbMixFeed,
   };
   enum MusicField : int {
     kMfName = 0, kMfFile, kMfTune, kMfVol, kMfRev, kMfStart, kMfEnd, kMfHit, kMfLoop, kMfLoopStart, kMfLoopEnd,
@@ -1534,7 +1534,7 @@
     SDL_Rect grid {orderRect.x + orderRect.w + gap, bodyY, std::max(uiScaled(160), instRect.x - gap - (orderRect.x + orderRect.w + gap)), bodyH};
 
     // -- THE ORDER LIST ---------------------------------------------------------------
-    {
+    if (musicView_ != MusicView::Mix) {
       Primitives::fillRect(controlRenderer_, orderRect, gridBg);
       const int lineH = monoH + uiScaled(4);
       drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {orderRect.x + uiScaled(6), orderRect.y + uiScaled(2), orderRect.w, lineH}, "ORDER", ink);
@@ -1564,14 +1564,22 @@
       }
     }
 
+    // A console wants the room: the mixer stands where the pattern, its order
+    // and the instruments do.
+    const bool mixer = musicView_ == MusicView::Mix;
+    if (mixer) grid = SDL_Rect {area.x, bodyY, outRect.x - gap - area.x, bodyH};
+
     // -- THE MIX, under the pattern --------------------------------------------------
+    musicMixBegin();
     if (const int mixH = musicMixHeight(grid.h); mixH > 0) {
       grid.h -= mixH;
-      renderMusicMix(SDL_Rect {grid.x, grid.y + grid.h, grid.w, mixH}, heardT);
+      renderMusicMix(SDL_Rect {grid.x, grid.y + grid.h, grid.w, mixH});
     }
+    if (mixer) renderMusicStrips(grid);
+    musicMixEnd();
 
     // -- THE PATTERN ------------------------------------------------------------------
-    {
+    if (!mixer) {
       Primitives::fillRect(controlRenderer_, grid, gridBg);
       const Pattern& P = s.patterns[static_cast<std::size_t>(musicPattern_)];
       const int rows = static_cast<int>(P.rows.size());
@@ -1596,7 +1604,8 @@
       musicButton(pplace(64), "LEN " + std::to_string(rows), kMbPatLen, 0, "Rows in this pattern, 1-256");
       musicButton(pplace(52), "+ CHN", kMbChanAdd, 0, "A channel at the end (up to 10)");
       musicButton(pplace(52), "- CHN", kMbChanDel, 0, "Delete the last channel, if it plays nothing");
-      musicButton(pplace(44), "MIX", kMbMixOpen, 0, "Effects, plugins and faders for each channel, the sends and the master", musicMixOpen_);
+      musicButton(pplace(36), "FX", kMbMixOpen, 0, "This channel's effects and plugins, under the pattern", musicView_ == MusicView::Fx);
+      musicButton(pplace(44), "MIX", kMbMixView, 0, "The mixer: every channel's fader, pan, sends and effects, the sends and the master");
 
       const int top = grid.y + pbH + uiScaled(4);
       const int numW = uiScaled(34);
@@ -1682,7 +1691,7 @@
     }
 
     // -- INSTRUMENTS --------------------------------------------------------------------
-    {
+    if (!mixer) {
       Primitives::fillRect(controlRenderer_, instRect, gridBg);
       const int lineH = textLineHeight(fontSmall_) + uiScaled(6);
       drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {instRect.x + uiScaled(6), instRect.y + uiScaled(2), instRect.w, lineH}, "INSTRUMENTS", ink);

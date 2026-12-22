@@ -100,6 +100,7 @@ struct StripRun {
   bool on = false;          // it has something of its own
   MixChain chain;
   double gain = 1.0;
+  bool returnsOnly = false; // a send: its echo and its room without the dry
   std::array<double, kMaxSends> sends {};
   int latency = 0;          // its plugins', together
   FrameDelay wait;          // holds it back to the slowest beside it
@@ -175,6 +176,7 @@ inline std::shared_ptr<Rig> makeRig(const Song& song, double rate, PluginFor plu
     rig->sends[s].sends = {};   // a send does not feed a send
     rig->sends[s].sendsNow = {};
     rig->sends[s].on = true;
+    rig->sends[s].returnsOnly = true;
     slowestSend = std::max(slowestSend, rig->sends[s].latency);
   }
   fill(rig->master, song.master, 2, 0);
@@ -262,6 +264,9 @@ class Mixer {
     }
     return *rig_;
   }
+
+  // How loud a channel is that has no strip of its own: the engine has it.
+  void noteChannel(int ch, float peak, int frames) { setMeter(ch, peak, static_cast<std::size_t>(frames)); }
 
   // The block's stems into `out` (stereo, ±1), through everything.
   void mix(const Stems& stems, float* out, double songSeconds) {
@@ -429,6 +434,7 @@ class Mixer {
     audiofx::AudioEffectContext ctx;
     ctx.sampleRate = rate_;
     ctx.position = songSeconds;
+    ctx.returnsOnly = run.returnsOnly;
     ctx.host = &host_;
     if (!offLate) {
       audiofx::applyAudioEffectStack(work_, run.chain.fx, run.state, ctx);
