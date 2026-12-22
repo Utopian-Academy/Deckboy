@@ -3028,3 +3028,12 @@ fr	INSTRUMENTS
 *	MUSIC SENDS ADD [name] | DEL <n> | NAME <n> <name>
 *	MUSIC SENDS ADD: at most 4 sends
 *	MUSIC VIEW: PATTERN, FX or MIX
+*	MST
+*	MUSIC PIC ADD: chain full (6)
+*	MUSIC PIC COLOUR: expected #rrggbb
+*	MUSIC PIC MOVE: to a place in the chain
+*	MUSIC PIC: a channel, 1-
+*	MUSIC VIEW FX|MIX [strip] [SOUND|PICTURE]
+*	MUSIC PIC <channel> ADD <effect> | CLEAR | <n> OFF|BYPASS|MOVE|CHOICE|COLOUR|LFO or <n> <amount> [a b c d e f]
+*	MUSIC PIC <channel> <n>: OFF, BYPASS, MOVE, CHOICE, COLOUR, LFO or <amount> [a b c d e f]
+*	MUSIC PIC LFO: slot must be A-D, E for the amount, or F/G for the fifth and sixth sliders

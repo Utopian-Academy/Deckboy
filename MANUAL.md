@@ -1565,6 +1565,16 @@ plugin shows its first four knobs here; the rest are set over the wire. A
 plugin that holds the sound back (a look-ahead limiter, say) does not put its
 channel late: the other channels wait for it, and so does the picture.
 
+**Effects on a channel's picture.** Every channel also has a chain for its
+picture: press **PICTURE** beside **SOUND** in either view. **+ EFFECT** adds
+one of the picture effects a cue can have, up to six in a row, and they work on
+that channel's tile alone. **~** beside a knob makes it move by itself, a bar
+at a time with the song. **Sxx**, **Ixx** and **Gxy** still work: the picture
+punches and inverts first, then goes through the effects, and the tile grows
+with them on it. They are drawn on the graphics card where it has them, and
+they are in **RENDER** too. Datamosh, Motion Puppet and Text Mode need a whole
+cue, so they are not in this list; put them on the cue that plays the song.
+
 **Sends.** **+ SEND** makes a track of its own for an echo or a room, up to
 four. Put a delay or a reverb on it and turn up **S1** on the channels that
 should have it. What a channel gives a send is taken after its fader, and only
@@ -1594,7 +1604,10 @@ channel (1-10), a send (S1-S4) or MASTER, and `MUSIC FX <strip> ADD <effect> [am
 `<n> PARAMS`, `<n> PARAM <name> <0-100>`, `<n> OFF` and `CLEAR` change it, as
 AUDIOFX does a cue's. `MUSIC GAIN <strip> <dB>`, `PAN <channel> <-100 to 100>`,
 `SEND <channel> <send> <00-40>`, `SENDS ADD [name]|DEL <n>|NAME <n> <name>`,
-and `VIEW PATTERN|FX|MIX`.
+and `VIEW PATTERN|FX|MIX [strip] [SOUND|PICTURE]`. A channel's picture effects:
+`MUSIC PIC <channel>` reads them, and `ADD <effect> [amount]`, `<n> <amount> [a b c d e f]`,
+`<n> BYPASS ON|OFF`, `<n> MOVE <place>`, `<n> CHOICE A|B <name>`, `<n> COLOUR #rrggbb`,
+`<n> LFO <A-G> ...` (as FX LFO), `<n> OFF` and `CLEAR` change them.
 
 **The multiview on a screen.** **MULTI** on the programme monitor shows every
 window you have arranged: the programme, each playlist, labels and level

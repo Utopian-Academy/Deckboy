@@ -605,6 +605,10 @@ jobs:
 
       # The mixer: faders, a VST3 on one channel, a send, the master, a plugin
       # that crashes and one that is missing -- each measured in the sound.
+      - name: The music tracker's picture effects
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_picture.py --exe ./build/Deckboy
+
       - name: The music tracker's mixer
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_tracker_mix.py --exe ./build/Deckboy
