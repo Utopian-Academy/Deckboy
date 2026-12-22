@@ -13564,11 +13564,13 @@
       if (parts.size() < 2) {
         // Toggle subtitles on active cue
         Cue* cue = activeCueMutable();
-        if (cue) {
-          cue->subtitleEnabled = !cue->subtitleEnabled;
-          triggerToast(cue->subtitleEnabled ? "subtitles on" : "subtitles off");
-          markProjectDirty();
+        if (!cue) {
+          failRemoteCommand("SUBTITLE: nothing live");
+          return;
         }
+        cue->subtitleEnabled = !cue->subtitleEnabled;
+        triggerToast(cue->subtitleEnabled ? "subtitles on" : "subtitles off");
+        markProjectDirty();
         return;
       }
       std::string sub = toUpper(parts[1]);
@@ -13640,13 +13642,15 @@
       }
       if (sub == "ON" || sub == "OFF" || sub == "TOGGLE") {
         Cue* cue = activeCueMutable();
-        if (cue) {
-          if (sub == "ON") cue->subtitleEnabled = true;
-          else if (sub == "OFF") cue->subtitleEnabled = false;
-          else cue->subtitleEnabled = !cue->subtitleEnabled;
-          triggerToast(cue->subtitleEnabled ? "subtitles on" : "subtitles off");
-          markProjectDirty();
+        if (!cue) {
+          failRemoteCommand("SUBTITLE: nothing live");
+          return;
         }
+        if (sub == "ON") cue->subtitleEnabled = true;
+        else if (sub == "OFF") cue->subtitleEnabled = false;
+        else cue->subtitleEnabled = !cue->subtitleEnabled;
+        triggerToast(cue->subtitleEnabled ? "subtitles on" : "subtitles off");
+        markProjectDirty();
         return;
       }
       // CONVERT: read the cue's caption file and write it out in whatever
@@ -13684,37 +13688,49 @@
           return;
         }
         out << text;
+        out.close();
+        if (!out) {   // a full disk or a pulled drive: said, not toasted as done
+          failRemoteCommand("SUBTITLE CONVERT: could not finish writing " + destination);
+          return;
+        }
         triggerToast("captions converted: " +
                      std::to_string(track.entries.size()) + " lines");
         return;
       }
-      if (sub == "FILE" || sub == "PATH" || sub == "SRT") {
+      if ((sub == "FILE" || sub == "PATH" || sub == "SRT") && parts.size() >= 3) {
         Cue* cue = selectedCueMutable();
-        if (cue && parts.size() >= 3) {
-          std::string subPath = joinParts(parts, 2);
-          // Reject absolute paths and path traversal from remote commands
-          if (subPath.find("..") != std::string::npos
-              || (!subPath.empty() && (subPath[0] == '/' || subPath[0] == '\\'))
-              || (subPath.size() >= 2 && subPath[1] == ':')) {
-            triggerToast("subtitle: path rejected (security)");
-          } else {
-            cue->subtitlePath = subPath;
-            triggerToast("subtitle file set");
-            markProjectDirty();
-          }
+        if (!cue) {
+          failRemoteCommand("no cue selected");
+          return;
         }
+        std::string subPath = joinParts(parts, 2);
+        // Reject absolute paths and path traversal from remote commands
+        if (subPath.find("..") != std::string::npos
+            || (!subPath.empty() && (subPath[0] == '/' || subPath[0] == '\\'))
+            || (subPath.size() >= 2 && subPath[1] == ':')) {
+          failRemoteCommand("subtitle: path rejected (security)");   // toasted by failRemoteCommand
+          return;
+        }
+        cue->subtitlePath = subPath;
+        triggerToast("subtitle file set");
+        markProjectDirty();
         return;
       }
       if (sub == "CLEAR" || sub == "NONE") {
         Cue* cue = selectedCueMutable();
-        if (cue) {
-          cue->subtitlePath.clear();
-          cue->subtitleStreamId.clear();
-          triggerToast("subtitles cleared");
-          markProjectDirty();
+        if (!cue) {
+          failRemoteCommand("no cue selected");
+          return;
         }
+        cue->subtitlePath.clear();
+        cue->subtitleStreamId.clear();
+        triggerToast("subtitles cleared");
+        markProjectDirty();
         return;
       }
+      // Every command answers (CLAUDE.md, Remote Protocol): an unknown word
+      // here used to come back OK having done nothing.
+      failRemoteCommand("SUBTITLE: expected ON, OFF, TOGGLE, LOOK, CONVERT, FILE or CLEAR");
       return;
     }
 
