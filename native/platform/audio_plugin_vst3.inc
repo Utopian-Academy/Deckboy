@@ -805,6 +805,10 @@ class Vst3Instance final : public AudioPluginInstance {
       return false;
     }
     processor_->setProcessing(true);
+    // Asked for after setActive, which is when the format promises an answer.
+    // Capped at ten seconds: past that it is a broken number, not a look-ahead.
+    latency_ = static_cast<int>(std::min<uint32>(processor_->getLatencySamples(),
+                                                 static_cast<uint32>(sampleRate * 10.0)));
 
     sampleRate_ = sampleRate;
     maxBlock_ = maxBlockFrames;
@@ -995,6 +999,7 @@ class Vst3Instance final : public AudioPluginInstance {
   }
 
   bool overran() const override { return bypassed_.load(std::memory_order_relaxed); }
+  int latencyFrames() const override { return latency_; }
   const PluginDescriptor& descriptor() const override { return descriptor_; }
 
  private:
@@ -1037,6 +1042,7 @@ class Vst3Instance final : public AudioPluginInstance {
   std::vector<float> left_, right_, outLeft_, outRight_;
   double sampleRate_ = 48000.0;
   int maxBlock_ = 0;
+  int latency_ = 0;
   bool hasInput_ = true;
   bool hasEventInput_ = false;
   bool ownsController_ = false;    // true only for a separately created one

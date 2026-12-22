@@ -96,6 +96,20 @@ std::vector<fs::path> vst3SearchPaths() {
     const char* v = std::getenv(name);
     return v ? std::string(v) : std::string();
   };
+  // A folder of the operator's own, before the format's: plugins kept on the
+  // show drive, or the ones a check brings with it (tools/test_vst3). Several
+  // are parted as PATH is.
+#if defined(_WIN32)
+  constexpr char kParting = ';';
+#else
+  constexpr char kParting = ':';
+#endif
+  const std::string own = env("DECKBOY_VST3_PATH");
+  for (std::size_t at = 0; at < own.size();) {
+    const std::size_t end = std::min(own.find(kParting, at), own.size());
+    if (end > at) paths.emplace_back(own.substr(at, end - at));
+    at = end + 1;
+  }
 #if defined(_WIN32)
   const std::string localAppData = env("LOCALAPPDATA");
   if (!localAppData.empty()) {

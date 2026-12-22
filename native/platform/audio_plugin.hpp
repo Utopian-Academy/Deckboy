@@ -124,6 +124,10 @@ class AudioPluginInstance {
   // True once the plugin has overrun its time budget often enough to be taken
   // out of the chain. The app reports it rather than letting a show click.
   virtual bool overran() const = 0;
+  // How many sample-frames its output is behind its input: a plugin that looks
+  // ahead reports it, and whoever keeps picture and sound together (or two
+  // parallel paths) has to allow for it. Read when the plugin was opened.
+  virtual int latencyFrames() const { return 0; }
   virtual const PluginDescriptor& descriptor() const = 0;
 };
 
