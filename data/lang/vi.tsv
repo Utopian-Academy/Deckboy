@@ -6452,6 +6452,37 @@ light sweep	quét sáng
 once, from the take	một lần, từ lúc phát
 over and over	lặp mãi
 repeat	lặp lại
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 thô, 1 thường, 2 mịn. Mịn hơn thì nhìn xa hơn và tốn hơn
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 thô, 1 thường, 2 mịn; mịn hơn thì tốn card đồ họa hơn
+0 flat, 1 360 (equirectangular)	0 phẳng, 1 360 (equirectangular)
+0-100%: 0 holds the camera still	0-100%: 0 giữ máy quay đứng yên
+0-100%: flat view only, 60 to 130 degrees across	0-100%: chỉ chế độ phẳng, rộng từ 60 đến 130 độ
+0-100%: how big the things are	0-100%: các vật to cỡ nào
+0-100%: how far the camera leans into the bends	0-100%: máy quay nghiêng vào khúc cua bao nhiêu
+0-100%: how fast each thing turns; 0 holds them	0-100%: mỗi vật xoay nhanh cỡ nào; 0 giữ chúng đứng yên
+0-100%: how full space is	0-100%: không gian đầy cỡ nào
+0-100%: how many ribbons wind round, 0 none	0-100%: bao nhiêu dải băng uốn quanh, 0 là không có
+0-100%: how much the path winds	0-100%: đường bay uốn lượn bao nhiêu
+0-100%: the neon haze	0-100%: làn sương neon
+Bank	Nghiêng
+Flat view only: 0 is 60 degrees across, 100 is 130	Chỉ chế độ phẳng: 0 là rộng 60 độ, 100 là 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Phẳng, qua một ống kính; hoặc 360, cả quả cầu quanh máy quay trên một khung hình (equirectangular), cho mái vòm, VR và trình phát 360
+How big the things are	Các vật to cỡ nào
+How far the camera leans into the bends	Máy quay nghiêng vào khúc cua bao nhiêu
+How fast each thing turns on its own axis	Mỗi vật xoay quanh trục của nó nhanh cỡ nào
+How fast it flies. 0 holds the camera still while things turn	Bay nhanh cỡ nào. 0 giữ máy quay đứng yên trong khi các vật xoay
+How full space is	Không gian đầy cỡ nào
+How many striped ribbons wind round the path. 0 none	Bao nhiêu dải băng sọc uốn quanh đường bay. 0 là không có
+How much the path winds. Things move aside to keep it clear	Đường bay uốn lượn bao nhiêu. Các vật dạt sang bên để giữ đường thông thoáng
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (một chuyến bay qua không gian neon, phẳng hoặc 360)
+Ribbons	Dải băng
+The neon haze round everything lit	Làn sương neon quanh mọi thứ phát sáng
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Máy quay nhìn về đâu: 0 phía trước, 180 phía sau. Gắn LFO vào để nhìn quanh
+bank	nghiêng
+ribbons	dải băng
+select a Neon Drift cue first	hãy chọn một cue Neon Drift trước
+Look	Hướng nhìn
+look	hướng nhìn
 EDIT is on: the keys write notes	SỬA đang bật: các phím ghi nốt
 INSTRUMENTS	NHẠC CỤ
 MUSIC CELL: no such row or channel	MUSIC CELL: không có hàng hoặc kênh đó
@@ -6485,3 +6516,16 @@ this build has no plugin host	bản dựng này không có bộ chạy trình c�
 at most 16 characters	tối đa 16 ký tự
 MUSIC FX ADD: chain full (8)	MUSIC FX ADD: chuỗi đầy (8)
 MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: không nạp được phần bổ trợ đó
+Colours	Màu
+Objects	Vật thể
+Picture on	Hình trên
+colours	màu
+objects	vật thể
+picture on	hình trên
+your colours	màu của bạn
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 club, 1 băng, 2 hoàng hôn, 3 acid, 4 đơn sắc, 5 kẹo, 6 của bạn
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 tất cả, 1 hình khối, 2 đèn, 3 đồ chơi, 4 chỉ của bạn
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 tấm riêng của nó, 1 và màn hình, 2 và đèn lồng, 3 và dải băng
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Bộ màu: club, băng, hoàng hôn, acid, đơn sắc, kẹo, hoặc màu của bạn chọn từng cái bên dưới
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Thứ gì bay qua: tất cả, hình khối, đèn, đồ chơi, hoặc chỉ hình, logo và mô hình của riêng bạn
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Hình của bạn hiện ở đâu: trên các tấm riêng của nó, rồi cả màn hình của khối lập phương, ô kính đèn lồng và dải băng

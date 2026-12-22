@@ -6476,6 +6476,35 @@ light sweep	ライトスイープ
 once, from the take	1回、テイクから
 over and over	繰り返し
 repeat	リピート
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 粗い、1 普通、2 細かい。細かいほど遠くまで見え、負荷も増える
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 粗い、1 普通、2 細かい。細かいほどグラフィックカードの負荷が増える
+0 flat, 1 360 (equirectangular)	0 フラット、1 360(正距円筒)
+0-100%: 0 holds the camera still	0-100%: 0 でカメラは止まる
+0-100%: flat view only, 60 to 130 degrees across	0-100%: フラット表示のみ、横 60〜130 度
+0-100%: how big the things are	0-100%: 物の大きさ
+0-100%: how far the camera leans into the bends	0-100%: カーブでカメラが傾く量
+0-100%: how fast each thing turns; 0 holds them	0-100%: 各物体の回転の速さ。0 で止まる
+0-100%: how full space is	0-100%: 空間の埋まり具合
+0-100%: how many ribbons wind round, 0 none	0-100%: 巻きつくリボンの数、0 でなし
+0-100%: how much the path winds	0-100%: 進路の曲がり具合
+0-100%: the neon haze	0-100%: ネオンのもや
+Bank	傾き
+Flat view only: 0 is 60 degrees across, 100 is 130	フラット表示のみ: 0 は横 60 度、100 は 130 度
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	フラットはレンズ越し。360 はカメラを囲む球全体を 1 フレームに(正距円筒)。ドーム、VR、360 プレーヤー向け
+How big the things are	物の大きさ
+How far the camera leans into the bends	カーブでカメラが傾く量
+How fast each thing turns on its own axis	各物体が自分の軸で回る速さ
+How fast it flies. 0 holds the camera still while things turn	飛ぶ速さ。0 ならカメラは止まったまま物だけが回る
+How full space is	空間の埋まり具合
+How many striped ribbons wind round the path. 0 none	進路に巻きつく縞模様のリボンの数。0 でなし
+How much the path winds. Things move aside to keep it clear	進路の曲がり具合。物は道をあけるために脇へよける
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift(ネオン空間を飛ぶ、フラットまたは 360)
+Ribbons	リボン
+The neon haze round everything lit	光るものすべてを包むネオンのもや
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	カメラの向き: 0 は前、180 は後ろ。LFO をかけると見回す
+bank	傾き
+ribbons	リボン
+select a Neon Drift cue first	先に Neon Drift キューを選択してください
 EDIT is on: the keys write notes	編集がオン: キーで音符を書き込みます
 INSTRUMENTS	楽器
 MUSIC CELL: no such row or channel	MUSIC CELL: その行またはチャンネルはありません
@@ -6509,3 +6538,16 @@ this build has no plugin host	このビルドにプラグインホストはあ�
 at most 16 characters	最大 16 文字
 MUSIC FX ADD: chain full (8)	MUSIC FX ADD：チェーンが満杯（8）
 MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: そのプラグインを読み込めませんでした
+Colours	色
+Objects	オブジェクト
+Picture on	映像の場所
+colours	色
+objects	オブジェクト
+picture on	映像の場所
+your colours	自分の色
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 クラブ、1 アイス、2 夕焼け、3 アシッド、4 モノ、5 キャンディ、6 自分の色
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 すべて、1 形、2 光、3 おもちゃ、4 自分のものだけ
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 専用パネル、1 とスクリーン、2 とランタン、3 とリボン
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	色のセット:クラブ、アイス、夕焼け、アシッド、モノ、キャンディ、または下で1色ずつ選ぶ自分の色
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	飛んでいくもの:すべて、形、光、おもちゃ、または自分の映像・ロゴ・モデルだけ
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	映像が映る場所:専用パネル、さらにキューブのスクリーン、ランタンの窓、リボンにも

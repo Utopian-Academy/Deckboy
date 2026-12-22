@@ -6393,6 +6393,37 @@ light sweep	balayage lumineux
 once, from the take	une fois, dès la prise
 over and over	encore et encore
 repeat	répétition
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 grossier, 1 normal, 2 fin. Plus fin voit plus loin et coûte plus
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 grossier, 1 normal, 2 fin ; plus fin demande plus à la carte graphique
+0 flat, 1 360 (equirectangular)	0 plat, 1 360 (équirectangulaire)
+0-100%: 0 holds the camera still	0-100% : 0 tient la caméra immobile
+0-100%: flat view only, 60 to 130 degrees across	0-100% : vue plate seulement, de 60 à 130 degrés de large
+0-100%: how big the things are	0-100% : la taille des objets
+0-100%: how far the camera leans into the bends	0-100% : combien la caméra penche dans les virages
+0-100%: how fast each thing turns; 0 holds them	0-100% : la vitesse de rotation de chaque objet ; 0 les fige
+0-100%: how full space is	0-100% : à quel point l’espace est rempli
+0-100%: how many ribbons wind round, 0 none	0-100% : combien de rubans s’enroulent, 0 aucun
+0-100%: how much the path winds	0-100% : combien le chemin serpente
+0-100%: the neon haze	0-100% : la brume néon
+Bank	Inclinaison
+Flat view only: 0 is 60 degrees across, 100 is 130	Vue plate seulement : 0 fait 60 degrés de large, 100 en fait 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Plat, à travers un objectif ; ou 360, toute la sphère autour de la caméra sur une seule image (équirectangulaire), pour dômes, VR et lecteurs 360
+How big the things are	La taille des objets
+How far the camera leans into the bends	Combien la caméra penche dans les virages
+How fast each thing turns on its own axis	La vitesse à laquelle chaque objet tourne sur son axe
+How fast it flies. 0 holds the camera still while things turn	La vitesse du vol. 0 tient la caméra immobile pendant que les objets tournent
+How full space is	À quel point l’espace est rempli
+How many striped ribbons wind round the path. 0 none	Combien de rubans rayés s’enroulent autour du chemin. 0 aucun
+How much the path winds. Things move aside to keep it clear	Combien le chemin serpente. Les objets s’écartent pour le laisser libre
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (un vol dans un espace néon, plat ou 360)
+Ribbons	Rubans
+The neon haze round everything lit	La brume néon autour de tout ce qui brille
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Où regarde la caméra : 0 devant, 180 derrière. Mettez-y un LFO pour regarder autour
+bank	inclinaison
+ribbons	rubans
+select a Neon Drift cue first	choisissez d’abord un cue Neon Drift
+Look	Regard
+look	regard
 EDIT is on: the keys write notes	MODIFIER est actif : les touches écrivent des notes
 MUSIC CELL: no such row or channel	MUSIC CELL : cette ligne ou ce canal n'existe pas
 MUSIC INST ADD: no room for another instrument	MUSIC INST ADD : plus de place pour un autre instrument
@@ -6425,3 +6456,16 @@ this build has no plugin host	cette version n'a pas d'hôte de plugin
 at most 16 characters	16 caractères au plus
 MUSIC FX ADD: chain full (8)	MUSIC FX ADD : chaîne pleine (8)
 MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: impossible de charger ce plugin
+Colours	Couleurs
+Objects	Objets
+Picture on	Image sur
+colours	couleurs
+objects	objets
+picture on	image sur
+your colours	vos couleurs
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 club, 1 glace, 2 couchant, 3 acide, 4 mono, 5 bonbon, 6 les vôtres
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 tout, 1 formes, 2 lumières, 3 jouets, 4 seulement les vôtres
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 ses propres panneaux, 1 et les écrans, 2 et les lanternes, 3 et les rubans
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Le jeu de couleurs : club, glace, couchant, acide, mono, bonbon ou les vôtres, choisies une à une ci-dessous
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Ce qui passe en volant : tout, formes, lumières, jouets, ou seulement votre image, votre logo et vos modèles
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Où votre image apparaît : sur ses propres panneaux, puis aussi sur les écrans des cubes, les vitres des lanternes et les rubans

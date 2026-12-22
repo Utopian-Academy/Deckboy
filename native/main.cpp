@@ -140,6 +140,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "engine/gpu_effects.hpp"
 #include "engine/motion_field.hpp"
 #include "engine/sutekh_tunneller.hpp"
+#include "engine/neon_drift.hpp"
 #include "platform/capture_backend.hpp"
 #include "platform/display_topology.hpp"
 #include "platform/audio_plugin.hpp"
@@ -4240,6 +4241,8 @@ class App {
 #include "app/app_shortcuts.ipp"
 #include "app/app_info_panel.ipp"
 #include "app/app_layer_style.ipp"
+  // Neon Drift's own files (picture, logo, models) and seven colours
+#include "app/app_neon_drift.ipp"
 #include "app/app_draw.ipp"
 #include "app/app_render_file.ipp"
 #include "app/app_slices.ipp"

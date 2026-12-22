@@ -540,6 +540,7 @@
       case QuickAction::CodeOpenEditor:     openCodeEditor(); return;
       case QuickAction::EffectLfoToggle:    effectLfoToggle(param); return;
       case QuickAction::EffectColourPick:   openColourPicker(param); return;
+      case QuickAction::NeonColourPick:     openNeonColourPicker(param); return;
       case QuickAction::CueBackdropPreset:  setCueBackdropPreset(param); return;
       case QuickAction::InfoOpenSettings:   openSettingsOnTab(param); return;
       case QuickAction::SubtitleColourPreset:   // CAPTIONS > LOOK: white (0) or yellow (1)
@@ -1000,6 +1001,12 @@
         toggleTimerFlag(&TimerSettings::chimeAtZero, "chime zero"); break;
       case QuickAction::TimerCycleChimeSound:   cycleTimerChimeSound(); break;
       case QuickAction::TimerPickLogo:          pickTimerLogo(); break;
+      case QuickAction::NeonPickPicture:        pickNeonDriftFile('P'); break;
+      case QuickAction::NeonClearPicture:       clearNeonDriftFile('P'); break;
+      case QuickAction::NeonPickLogo:           pickNeonDriftFile('L'); break;
+      case QuickAction::NeonClearLogo:          clearNeonDriftFile('L'); break;
+      case QuickAction::NeonAddModel:           pickNeonDriftFile('M'); break;
+      case QuickAction::NeonRemoveModel:        clearNeonDriftFile('M'); break;
       case QuickAction::CueSectionToneToggle:
         cueSectionToneOpen_ = !cueSectionToneOpen_; break;
       case QuickAction::ToneCycleWaveform: cycleToneWaveform(); break;
