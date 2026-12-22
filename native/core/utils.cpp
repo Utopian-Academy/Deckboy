@@ -363,6 +363,7 @@ std::string cueEndActionToken(CueEndAction a) {
     case CueEndAction::Loop:         return "loop";
     case CueEndAction::PauseOnLast:  return "hold";
     case CueEndAction::AutoNext:     return "next";
+    case CueEndAction::Goto:         return "goto";
     case CueEndAction::Inherit:
     default:                                return "inherit";
   }
@@ -375,6 +376,7 @@ std::string cueEndActionLabel(CueEndAction a) {
     case CueEndAction::Loop:         return "loop";
     case CueEndAction::PauseOnLast:  return "hold last";
     case CueEndAction::AutoNext:     return "auto next";
+    case CueEndAction::Goto:         return "goto";
     case CueEndAction::Inherit:
     default:                                return "inherit";
   }
@@ -386,6 +388,7 @@ CueEndAction parseCueEndAction(const std::string& s) {
   if (s == "loop")    return CueEndAction::Loop;
   if (s == "hold")    return CueEndAction::PauseOnLast;
   if (s == "next")    return CueEndAction::AutoNext;
+  if (s == "goto")    return CueEndAction::Goto;
   return CueEndAction::Inherit;
 }
 

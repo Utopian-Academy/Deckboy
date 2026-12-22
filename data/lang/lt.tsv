@@ -1037,6 +1037,17 @@ dot colour	taško spalva
 dye advect	dažų advekcija
 edge width	krašto plotis
 end action	veiksmas pabaigoje
+goto	eiti į
+end: goto. Now set its goto target	pabaiga: eiti į. Dabar nustatykite perėjimo tikslą
+goto target: {1}. To go there at the end, set end action to goto	perėjimo tikslas: {1}. Kad pabaigoje būtų pereita ten, veiksmą pabaigoje nustatykite į „eiti į“
+goto: no cue "{1}", so the playlist stopped here	eiti į: nėra ženklo „{1}“, todėl grojaraštis sustojo čia
+goto: no target set, so the playlist stopped here	eiti į: tikslas nenustatytas, todėl grojaraštis sustojo čia
+{1}: not at the end	{1}: ne pabaigoje
+{1}: no such cue	{1}: tokio ženklo nėra
+click to choose a cue	spustelėkite ir pasirinkite ženklą
+Cue to go to: its number, id or name (blank = none)	Į kurį ženklą eiti: numeris, id arba pavadinimas (tuščia = nėra)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: tikėtasi INHERIT, STOP, LOOP, HOLD, NEXT arba GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: šios rūšies ženklas neturi veiksmo pabaigoje
 ferrofluid	ferofluidas
 find: none	paieška: nėra
 fires cues	paleidžia ženklus

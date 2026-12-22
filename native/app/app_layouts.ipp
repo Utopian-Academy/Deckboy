@@ -515,7 +515,7 @@
       if (isLive) name = deckboy::core::i18n::format("LIVE  {1}", {name});
       else if (isNext) name = deckboy::core::i18n::format("NEXT  {1}", {name});
       columns(row.y, row.h, num, name, cueKindLabel(cue.kind), len > 0.0 ? formatSeconds(len) : "hold",
-              cueEndActionLabel(cue.endAction), cue.notes, fontBase_, ink, soft);
+              cueEndActionText(cue), cue.notes, fontBase_, ink, soft);
       layoutHit(row, LayoutHitKind::Row, deckIndex, i);
     }
     SDL_SetRenderClipRect(controlRenderer_, nullptr);
@@ -2223,7 +2223,7 @@
       const bool fileBacked = (cue.kind == CueKind::Video || cue.kind == CueKind::Image || cue.kind == CueKind::Audio) && !cue.path.empty();
       const std::string source = fileBacked ? dbfs::path(cue.path).filename().string() : cueTypeLabel(cue);
       row(r.y, r.h, page, cue.name, source, len > 0.0 ? formatSeconds(len) : "hold",
-          at >= 0.0 ? layoutClockText(at) : std::string("--"), status, statusFill, cueEndActionLabel(cue.endAction),
+          at >= 0.0 ? layoutClockText(at) : std::string("--"), status, statusFill, cueEndActionText(cue),
           fontBase_, ink, soft);
       layoutHit(r, LayoutHitKind::Row, deckIndex, i);
     }

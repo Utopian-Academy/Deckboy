@@ -1242,6 +1242,17 @@ hold last	保持末帧
 end action	结束动作
 cue id	Cue ID
 goto target	跳转目标
+goto	跳转到
+end: goto. Now set its goto target	结束：跳转到。请设置跳转目标
+goto target: {1}. To go there at the end, set end action to goto	跳转目标：{1}。要在结束时跳转，请将结束动作设为“跳转到”
+goto: no cue "{1}", so the playlist stopped here	跳转到：没有 cue“{1}”，播放列表已在此停下
+goto: no target set, so the playlist stopped here	跳转到：未设置目标，播放列表已在此停下
+{1}: not at the end	{1}：结束时不跳转
+{1}: no such cue	{1}：没有这个 cue
+click to choose a cue	点击选择 cue
+Cue to go to: its number, id or name (blank = none)	要跳转到的 cue：编号、ID 或名称（留空 = 无）
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION：应为 INHERIT、STOP、LOOP、HOLD、NEXT 或 GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION：此类 cue 没有结束动作
 set	设置
 send	发送
 run	运行

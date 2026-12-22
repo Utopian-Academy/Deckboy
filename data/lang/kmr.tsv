@@ -1902,6 +1902,17 @@ Toggle loop	Lûpê veke/bigire
 Video Synth	Synth a vîdyoyê
 audio meter	pîvana deng
 goto target	armanca goto
+goto	biçe
+end: goto. Now set its goto target	dawî: biçe. Niha armanca goto diyar bike
+goto target: {1}. To go there at the end, set end action to goto	armanca goto: {1}. Ji bo ku di dawiyê de biçe wir, çalakiya dawiyê bike "biçe"
+goto: no cue "{1}", so the playlist stopped here	biçe: cue "{1}" tune ye, loma lîste li vir sekinî
+goto: no target set, so the playlist stopped here	biçe: armanc nehatiye diyarkirin, loma lîste li vir sekinî
+{1}: not at the end	{1}: ne di dawiyê de
+{1}: no such cue	{1}: cue ya wisa tune
+click to choose a cue	ji bo hilbijartina cue bitikîne
+Cue to go to: its number, id or name (blank = none)	Biçe kîjan cue: hejmar, id an nav (vala = tune)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: INHERIT, STOP, LOOP, HOLD, NEXT an GOTO dihat payîn
+ENDACTION: this kind of cue has no end action	ENDACTION: çalakiya dawiyê ya vî cureyê cue tune ye
 on the desk	li ser maseyê
 tile height	bilindahiya kaşiyê
 (no monitor)	(çavdêr tune)

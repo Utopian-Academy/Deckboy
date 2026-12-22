@@ -680,7 +680,7 @@
           break;
         }
         openInlineTextEditor("cue.goto_target", "Cue Goto",
-                             "Target cue token on end (blank = next):", sel->gotoTarget,
+                             "Cue to go to: its number, id or name (blank = none)", sel->gotoTarget,
                              [this](const std::string& value) {
                                setSelectedGotoTarget(value);
                              });

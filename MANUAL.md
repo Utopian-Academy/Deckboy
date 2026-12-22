@@ -760,7 +760,43 @@ Each cue's **end action** decides what happens when it finishes:
 - **Loop** — repeat (respecting the loop count, 0 = infinite).
 - **Hold** — freeze on the last frame.
 - **Auto-Next** — advance to the next playable cue.
-- **Goto** — jump to a specific cue number.
+- **Goto** — play the cue you name (*after v0.99.437*).
+
+Click the inspector's **end action** row (or press **X**) to go round them. A
+new cue reads **inherit**, which follows its loop and hold switches: with
+Settings > Playlist > *Pause at end* on, as it is by default, that is hold.
+Clips, sounds, pictures, patterns, live sources and composites have an end
+action. A picture needs a duration to have an end.
+
+### Going to a cue
+
+1. In the inspector's PLAYBACK section, click **end action** until it reads
+   **goto**.
+2. On the **goto target** row right under it, click **edit** and type the cue:
+   its number in the list, its cue id (such as `Q12`) or part of its name. The
+   row then shows the cue it found.
+
+An id is safer than a number: move a cue and its number changes, but its id
+stays.
+
+A goto never plays any other cue in its place. If it has no target, or the cue
+it names has been deleted, the last picture stays up, a message says so, and
+the row shows it in red. **CHECK** lists both before the show (§9a). If the
+cue is there and its file is missing, the cue after it plays, as on
+auto-advance.
+
+**Auto-Next** follows a goto target too, when the cue has one. The other end
+actions do not go to it, and the row then reads *not at the end*. **SKIP** and
+a **continue** go to the target whatever the end action.
+
+**In v0.99.437 and earlier** End Action has no Goto. Set the end action to
+**auto next** and fill in **goto target**, further down the same section under
+*next xfade* (video cues). With the end action left on inherit, a cue that
+holds its last frame does not go anywhere. Shows made that way play the same
+in later versions.
+
+Remote: `ENDACTION GOTO <cue>` sets both, `ENDACTION
+INHERIT|STOP|LOOP|HOLD|NEXT|GOTO` the end action, `CUEGOTO <cue>` the target.
 
 Deck modes (toolbar toggles):
 
@@ -997,7 +1033,8 @@ Click it for the whole list; pick a line to go straight to that cue (or to
 the dashboard, for a tracker step). It finds:
 
 - media that is missing
-- a goto that points at a cue that no longer exists
+- a goto that points at a cue that no longer exists, and a goto end action
+  with no target
 - a master or target cue whose destination has gone, or that names a deck
   that does not exist
 - a MIDI cue with nothing to send, a DMX cue with no channels or with a

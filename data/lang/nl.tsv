@@ -1252,6 +1252,17 @@ hold last	laatste beeld
 end action	eindactie
 cue id	cue-ID
 goto target	sprongdoel
+goto	ga naar
+end: goto. Now set its goto target	einde: ga naar. Stel nu het sprongdoel in
+goto target: {1}. To go there at the end, set end action to goto	sprongdoel: {1}. Zet eindactie op "ga naar" om er aan het einde heen te gaan
+goto: no cue "{1}", so the playlist stopped here	ga naar: geen cue "{1}", dus de playlist is hier gestopt
+goto: no target set, so the playlist stopped here	ga naar: geen doel ingesteld, dus de playlist is hier gestopt
+{1}: not at the end	{1}: niet aan het einde
+{1}: no such cue	{1}: geen cue met die naam
+click to choose a cue	klik om een cue te kiezen
+Cue to go to: its number, id or name (blank = none)	Cue om heen te gaan: nummer, id of naam (leeg = geen)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: verwacht INHERIT, STOP, LOOP, HOLD, NEXT of GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: dit soort cue heeft geen eindactie
 set	instellen
 send	verzenden
 run	uitvoeren

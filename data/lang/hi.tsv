@@ -1237,6 +1237,17 @@ hold last	अंतिम फ़्रेम रोकें
 end action	अंतिम क्रिया
 cue id	cue ID
 goto target	जाने का लक्ष्य
+goto	यहाँ जाएँ
+end: goto. Now set its goto target	अंत: यहाँ जाएँ। अब जाने का लक्ष्य सेट करें
+goto target: {1}. To go there at the end, set end action to goto	जाने का लक्ष्य: {1}. अंत में वहाँ जाने के लिए अंतिम क्रिया को "यहाँ जाएँ" पर सेट करें
+goto: no cue "{1}", so the playlist stopped here	यहाँ जाएँ: "{1}" नाम का कोई क्यू नहीं, इसलिए प्लेलिस्ट यहीं रुक गई
+goto: no target set, so the playlist stopped here	यहाँ जाएँ: कोई लक्ष्य सेट नहीं, इसलिए प्लेलिस्ट यहीं रुक गई
+{1}: not at the end	{1}: अंत में नहीं
+{1}: no such cue	{1}: ऐसा कोई क्यू नहीं
+click to choose a cue	क्यू चुनने के लिए क्लिक करें
+Cue to go to: its number, id or name (blank = none)	किस क्यू पर जाएँ: उसका नंबर, id या नाम (खाली = कोई नहीं)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: INHERIT, STOP, LOOP, HOLD, NEXT या GOTO चाहिए
+ENDACTION: this kind of cue has no end action	ENDACTION: इस तरह के क्यू में अंतिम क्रिया नहीं होती
 set	तय करें
 send	भेजें
 run	चलाएँ
