@@ -18,9 +18,10 @@ the theme (docs/video/deckboy-theme.mp3; bass F, G, A minor, E). A marimba
 plays it first, alone, with a metronome; an ophicleide, a taiko and a tabor
 come in; a bombarde takes the tune with the marimba under it; a handpan
 spells the chords while a log xylophone plays half the tune; the bombarde
-and a xirula play it an octave apart over the full kit; and the marimba
+and the marimba play it an octave apart over the full kit; and the marimba
 brings it home to A. Every note is measured and tuned (base and fine), cut
-at its length, and set to one level for its part.
+at its length, played from its real first sound so it lands on the beat, and
+set to one level for its part.
 
 THE FOOTAGE: one note or hit a clip, cut by Windy from Wikimedia Commons
 (and a pool break and a typewriter from the colour set), public domain, CC0,
@@ -28,7 +29,8 @@ CC BY 3.0 and CC BY 4.0; the marimba is the Ecuadorian one (James: "except
 the shot with the menora. Please remove and replace that one"). Credited in data/demos/collage-clean/CREDITS.txt and
 data/demos/collage-colour/CREDITS.txt, which go into the song file too. The
 cut clips are on the branch claude/collage-footage, kept out of main for their
-size: pass that branch's data/demos as --media. Each clip is scaled to 432
+size: pass that branch's data/demos as --media. Each clip is cut at the end of its
+window with a 30 ms fade (so nothing clicks off the beat), scaled to 432
 lines and brought to one loudness before it goes into the .poop.
 
     python tools/build_tracker_collage.py --media <data/demos of claude/collage-footage>
@@ -51,7 +53,6 @@ NOTES = ["C-", "C#", "D-", "D#", "E-", "F-", "F#", "G-", "G#", "A-", "A#", "B-"]
 CLIPS = {
     "marimba": ("collage-clean", "n03c-marimba.mp4", 0.28, 0.62),
     "bombarde": ("collage-clean", "n14a-bombarde.mp4", 0.52, 0.45),
-    "xirula": ("collage-clean", "n02a-xirula.mp4", 0.55, 0.55),
     "ophicleide": ("collage-clean", "n12a-ophicleide.mp4", 0.55, 0.45),
     "handpan": ("collage-clean", "m27a-Geert_Bevin_-_The_Oval_-_.mp4", 0.50, 0.55),
     "logxylo": ("collage-clean", "m21b-Entara.webm.mp4", 0.45, 0.65),
@@ -142,21 +143,23 @@ def build():
     I = {}
     # TONES: each a single clean note, measured and played at its own pitch
     # (fine is 1/128 semitone). Only notes that hold their pitch made it in.
-    I["marimba"] = song.inst("Marimba", "marimba", 0.00, 0.40, 0.01, base="A-4", fine=18, rel="1t")
+    # (Each window ends before the player's next stroke: the Ecuadorian marimba
+    # strikes again at 0.28 s, the log xylophone at 0.18 s, the tabor at 0.32 s.)
+    I["marimba"] = song.inst("Marimba", "marimba", 0.00, 0.26, 0.01, base="A-4", fine=18, rel="1t")
     I["bombarde"] = song.inst("Bombarde", "bombarde", 0.00, 0.90, 0.01, base="G#4", fine=88, a="1t", rel="1t")
-    I["xirula"] = song.inst("Xirula", "xirula", 0.00, 0.80, 0.01, base="D-6", fine=-18, a="1t", rel="1t")
-    I["ophicleide"] = song.inst("Ophicleide", "ophicleide", 0.00, 2.00, 0.01, base="A-3", fine=96, a="1t", rel="1t")
+    # (The ophicleide's note swells for 0.3 s; its window starts where it speaks.)
+    I["ophicleide"] = song.inst("Ophicleide", "ophicleide", 0.24, 2.00, 0.29, base="A-3", fine=96, a="1t", rel="1t")
     I["handpan"] = song.inst("Handpan", "handpan", 0.00, 0.38, 0.01, base="C-3", fine=6, rel="2t")
-    I["logxylo"] = song.inst("Log xylophone", "logxylo", 0.00, 0.40, 0.01, base="D#4", fine=-40, rel="1t")
+    I["logxylo"] = song.inst("Log xylophone", "logxylo", 0.00, 0.16, 0.01, base="D#4", fine=-40, rel="1t")
     # THE KIT.
     I["taiko"] = song.inst("Taiko", "taiko", 0.00, 0.35, 0.01, rel="1t")
-    I["tabor"] = song.inst("Tabor", "tabor", 0.00, 0.40, 0.01, rel="1t")
+    I["tabor"] = song.inst("Tabor", "tabor", 0.00, 0.30, 0.01, rel="1t")
     I["tabla"] = song.inst("Tabla", "tabla", 0.00, 0.35, 0.01, rel="1t")
     I["tabla2"] = song.inst("Tabla (low)", "tabla2", 0.00, 0.35, 0.01, rel="1t")
     I["metronome"] = song.inst("Metronome", "metronome", 0.00, 0.25, 0.01, rel="1t")
     I["typewriter"] = song.inst("Typewriter", "typewriter", 0.00, 0.12, 0.01, rel="1t")
-    I["pool"] = song.inst("Pool break", "pool", 0.00, 0.60, 0.01, rev=0x10, rel="2t")
-    ROLE = {"marimba": "lead", "bombarde": "lead2", "xirula": "high", "ophicleide": "bass", "handpan": "arp",
+    I["pool"] = song.inst("Pool break", "pool", 0.18, 0.70, 0.22, rev=0x10, rel="2t")   # the break itself is at 0.22 s
+    ROLE = {"marimba": "lead", "bombarde": "lead2", "ophicleide": "bass", "handpan": "arp",
             "logxylo": "arp", "taiko": "kick", "tabor": "snare", "tabla": "fill", "tabla2": "fill",
             "metronome": "tick", "typewriter": "tick", "pool": "crash"}
     for key, n in I.items():
@@ -179,14 +182,14 @@ def build():
             b = bar * 16
             if walk:
                 for k, (row, s) in enumerate(((0, 0), (4, 0), (6, 7), (8, 12), (12, 7), (14, 0))):
-                    rows[b + row][BASS] = cell(transpose(root + "2", s), I["ophicleide"], 0x40 if k % 2 == 0 else 0x34)
+                    rows[b + row][BASS] = cell(transpose(root + "3", s - 12 if s >= 12 else s), I["ophicleide"], 0x40 if k % 2 == 0 else 0x34)
                     end = b + row + (2 if row in (4, 6, 12, 14) else 4) - 1
                     if rows[end][BASS].startswith("..."):
                         rows[end][BASS] = OFF
             else:
-                rows[b][BASS] = cell(root + "2", I["ophicleide"], 0x40)
+                rows[b][BASS] = cell(root + "3", I["ophicleide"], 0x40)
                 rows[b + 7][BASS] = OFF
-                rows[b + 8][BASS] = cell(root + "2", I["ophicleide"], 0x38)
+                rows[b + 8][BASS] = cell(root + "3", I["ophicleide"], 0x38)
                 rows[b + 15][BASS] = OFF
 
     def arps(rows, ch, inst, octave=2):
@@ -237,15 +240,15 @@ def build():
     hook(r, TUNE, I["logxylo"], -12, 0x38, first_half=True)
     for bar in range(4):
         r[bar * 16][KICK] = cell("C-4", I["taiko"], 0x40)
-        r[bar * 16][BASS] = cell(ROOTS[bar] + "2", I["ophicleide"], 0x38)
+        r[bar * 16][BASS] = cell(ROOTS[bar] + "3", I["ophicleide"], 0x38)
         r[bar * 16 + 15][BASS] = OFF
     for q in range(32, 64, 4):
         r[q][TICK] = cell("C-4", I["metronome"], 0x38)
     pats.append(r)
-    # 04 EVERYONE: the bombarde and the xirula an octave apart, the full kit.
+    # 04 EVERYONE: the bombarde and the marimba an octave apart, the full kit.
     r = blank(6)
     hook(r, TUNE, I["bombarde"], 0)
-    hook(r, TUNE2, I["xirula"], 12, 0x38)
+    hook(r, TUNE2, I["marimba"], 0, 0x38)
     bass(r, walk=True)
     kit(r, fills=True)
     r[0][TICK] = cell("C-4", I["pool"], 0x40)
@@ -260,7 +263,7 @@ def build():
             r[row][ch] = "... .. .. ..."
     r[56][TUNE] = cell("A-3", I["marimba"], 0x40)
     r[56][TUNE2] = cell("A-3", I["handpan"], 0x40)
-    r[56][BASS] = cell("A-2", I["ophicleide"], 0x40)
+    r[56][BASS] = cell("A-3", I["ophicleide"], 0x40)
     r[56][KICK] = cell("C-4", I["taiko"], 0x40)
     r[56][TICK] = cell("C-4", I["pool"], 0x38)
     pats.append(r)
@@ -298,10 +301,10 @@ def main():
             cut = Path(tmp) / name
             start = offsets[clip]
             subprocess.run([args.ffmpeg, "-nostdin", "-loglevel", "error", "-y", "-ss", "%.3f" % start, "-t",
-                            "%.3f" % (hi - start + 0.05), "-i", str(Path(args.media) / CLIPS[clip][0] / "media" / name),
+                            "%.3f" % (hi - start), "-i", str(Path(args.media) / CLIPS[clip][0] / "media" / name),
                             "-map", "0:v:0", "-map", "0:a:0", "-vf", "scale=-2:432,fps=30",
                             "-c:v", "libx264", "-preset", "slow", "-crf", "29", "-pix_fmt", "yuv420p", "-g", "15",
-                            "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-ac", "2", "-c:a", "aac",
+                            "-af", "afade=t=out:st=%.3f:d=0.03,loudnorm=I=-14:TP=-1.5:LRA=11" % max(0.0, hi - start - 0.03), "-ar", "48000", "-ac", "2", "-c:a", "aac",
                             "-b:a", "128k", "-movflags", "+faststart", str(cut)], check=True)
             entries.append(("videos/" + name, cut.read_bytes()))
             # The instrument's own level: its window's RMS, brought to its role's level.
@@ -313,6 +316,11 @@ def main():
             win = x[int((I["start"] - start) * 48000):int((I["end"] - start) * 48000)]
             rms = 20 * np.log10(np.sqrt(np.mean(win.astype(float) ** 2)) + 1e-9)
             I["vol"] = int(max(4, min(64, round(64 * 10 ** ((LEVEL[I["role"]] - rms) / 20)))))
+            # The hit point is where the sound really starts (its level first
+            # reaches 15% of its peak), so every clip lands on the beat however
+            # slowly it speaks; the engine starts it that much early.
+            env = np.sqrt(np.convolve(win.astype(float) ** 2, np.ones(96) / 96, "same"))
+            I["hit"] = I["start"] + float(np.argmax(env > env.max() * 0.15)) / 48000
         entries[0] = ("song.txt", song.text(offsets).encode())
         out = Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)

@@ -36,7 +36,7 @@ python tools/build_tracker_demo.py
 
 - `tracker-collage.poop`: *Deckboy Collage*, the Deckboy theme note for note
   at 145 BPM, played by people on film, each clip one clean note or hit with
-  its own recorded sound: a marimba, a bombarde, a xirula, a log xylophone and
+  its own recorded sound: a marimba, a bombarde, a log xylophone and
   a handpan for the tune, an ophicleide for the bass, and a taiko, a tabor,
   tabla, a metronome, a typewriter and a pool break for the beat. Open it with
   OPEN in MUSIC mode. Its clips are public domain, CC0, CC BY 3.0 and CC BY
