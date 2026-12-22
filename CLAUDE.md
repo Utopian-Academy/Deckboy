@@ -71,6 +71,8 @@ nowhere near done, and the README linked a release page that did not exist.
 | `native/main.cpp` | The App class, the CLI and the UI helpers. The show file used to live here too |
 | `native/core/project_file.ipp` | saveProject / loadProject — the whole `.deckboy` format. Included into anonymous namespaces in main.cpp and core/show_file.cpp. Both use core/show_helpers.ipp; non-desk consumers call deckboy::showfile::save/load from core/show_file.hpp. CTest show-file checks the standalone codec |
 | `native/engine/media_engine.cpp/hpp` | Core playback: decode, transport, fade, transition |
+| `native/engine/media_engine_patterns.ipp` | The static test patterns (bars, PLUGE, multiburst, the Pocket test card...), included by `media_engine.cpp` |
+| `native/engine/media_engine_generators.ipp` | Generated pictures (Swirl, moire, Lumia, Illusion, ISF, Portal), the Portal and Shatter transitions, the music tracker's frame and the GPU source plans, included by `media_engine.cpp` |
 | `native/core/types.hpp` | All domain types: `Cue`, `Deck`, `OutputTarget`, `Project` |
 | `native/core/numeric_params.hpp` | Shared source control metadata in `deckboy::params`: numeric IDs/specs, Cue read/write, conditional inspector rows and simple choices. Header-only; shader metadata comes from a host-installed `setShaderLookup` (the desk uses `isf::loadShader`). Theme-palette capture stays in the App wrapper. CTest `numeric_params` links no engine or main.cpp |
 | `native/core/audio_effects.hpp` | The per-cue AUDIO chain: nine ordinary effects, the five that read `AudioEffectContext` (the picture, the geometry, the length, the video clock, the hold), and eight BENDS (crush, word, skip, rail, resolution, scrub, short, ouroboros) that damage the signal the way a corrupted file does. Runs on the audio thread between the cue's gain and the peak limiter. Verify with `--audio-fx-check` |
@@ -95,7 +97,8 @@ nowhere near done, and the README linked a release page that did not exist.
 | `native/app/app_presenter_view.ipp` | The presenter screen and the prompter, included by `app_render_output.ipp` |
 | `native/app/app_render_titles.ipp` | Lower thirds and text cues drawn on an output, included by `app_render_output.ipp` |
 | `native/app/app_test_card.ipp` | The output test card and its movie export, included by `app_render_output.ipp` |
-| `native/app/app_output_mgmt.ipp` | Output lifecycle: windows, displays, audio devices and patching, LTC, runtimes, warp. Includes the two below where their code used to stand |
+| `native/app/app_output_mgmt.ipp` | Output lifecycle: windows, displays, audio devices and patching, runtimes, warp. Includes the three below where their code used to stand |
+| `native/app/app_output_audio.ipp` | The system playback device, the output limiter and card effects, the main audio device, LTC out and in, audio input |
 | `native/app/app_output_egress.ipp` | Recording, SRT/RTMP streams, the ffmpeg stream writer, the preview tap, HDR readback, `sendOutputStreamFrame()` |
 | `native/app/app_output_network.ipp` | NDI (with key and tally), DeckLink, Spout, ST 2110 + PTP, the NMOS node |
 | `native/platform/output_backend.hpp/cpp` | Output backend catalog + route planning |
