@@ -113,9 +113,17 @@ def main():
             time.sleep(0.3)
         check("\t120.000000|" in saved, "the tempo is written into the show file")
     finally:
-        desk.proc.kill()
+        # A clean quit, so the next start finds no crash marker to recover from.
+        desk.close()
 
-    desk = Desk(exe, root, port + 1, show, env)
+    try:
+        desk = Desk(exe, root, port + 1, show, env)
+    except OSError:
+        # Say why the second start never answered, from its own log.
+        logs = sorted(f for f in os.listdir(root) if f.startswith("log-"))
+        if logs:
+            print(open(os.path.join(root, logs[-1]), errors="replace").read()[-3000:])
+        raise
     try:
         time.sleep(1.0)
         send(port + 1, "STARTUP DISMISS")
@@ -128,7 +136,7 @@ def main():
         reply = send(port + 1, "TEMPO")
         check(not reply.startswith("OK"), "TEMPO on a pattern, which has no sound, is refused", reply)
     finally:
-        desk.proc.kill()
+        desk.close()
     print("all DJ tempo checks pass" if failures == 0 else "%d FAILED" % failures)
     return 1 if failures else 0
 
