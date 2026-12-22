@@ -6472,6 +6472,35 @@ light sweep	تێپەڕینی ڕووناکی
 once, from the take	یەک جار، لە کاتی پەخشەوە
 over and over	دووبارە و دووبارە
 repeat	دووبارەکردنەوە
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 زبر، 1 ئاسایی، 2 ورد. وردتر دوورتر دەبینێت و گرانترە
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 زبر، 1 ئاسایی، 2 ورد؛ وردتر زیاتر کارتی گرافیک بەکاردەهێنێت
+0 flat, 1 360 (equirectangular)	0 تەخت، 1 360 (یەکسان-لاکێشەیی)
+0-100%: 0 holds the camera still	0-100%: 0 کامێرا جێگیر دەهێڵێتەوە
+0-100%: flat view only, 60 to 130 degrees across	0-100%: تەنها دیمەنی تەخت، 60 بۆ 130 پلە پانی
+0-100%: how big the things are	0-100%: شتەکان چەند گەورەن
+0-100%: how far the camera leans into the bends	0-100%: کامێرا لە پێچەکاندا چەند لار دەبێتەوە
+0-100%: how fast each thing turns; 0 holds them	0-100%: هەر شتێک چەند خێرا دەسووڕێتەوە؛ 0 ڕایاندەگرێت
+0-100%: how full space is	0-100%: بۆشایی چەند پڕە
+0-100%: how many ribbons wind round, 0 none	0-100%: چەند پەتک بە دەوریدا دەپێچن، 0 هیچ
+0-100%: how much the path winds	0-100%: ڕێگاکە چەند پێچاوپێچە
+0-100%: the neon haze	0-100%: تەمی نیۆن
+Bank	لاری
+Flat view only: 0 is 60 degrees across, 100 is 130	تەنها دیمەنی تەخت: 0 واتە 60 پلە پانی، 100 واتە 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	تەخت، لە ڕێگەی لێنزەوە؛ یان 360، هەموو گۆکە بە دەوری کامێرادا لە یەک چوارچێوەدا (یەکسان-لاکێشەیی)، بۆ گومەز و VR و لێدەرەکانی 360
+How big the things are	شتەکان چەند گەورەن
+How far the camera leans into the bends	کامێرا لە پێچەکاندا چەند لار دەبێتەوە
+How fast each thing turns on its own axis	هەر شتێک چەند خێرا بە دەوری تەوەرەی خۆیدا دەسووڕێتەوە
+How fast it flies. 0 holds the camera still while things turn	چەند خێرا دەفڕێت. 0 کامێرا جێگیر دەهێڵێتەوە و شتەکان دەسووڕێنەوە
+How full space is	بۆشایی چەند پڕە
+How many striped ribbons wind round the path. 0 none	چەند پەتکی خەتدار بە دەوری ڕێگاکەدا دەپێچن. 0 هیچ
+How much the path winds. Things move aside to keep it clear	ڕێگاکە چەند پێچاوپێچە. شتەکان لادەدەن بۆ ئەوەی ڕێگاکە چۆڵ بێت
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (فڕینێک بە بۆشایی نیۆندا، تەخت یان 360)
+Ribbons	پەتکەکان
+The neon haze round everything lit	تەمی نیۆن بە دەوری هەموو شتێکی ڕووناکدا
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	کامێرا بەرەو کوێ دەڕوانێت: 0 پێشەوە، 180 دواوە. LFOیەکی لەسەر دابنێ بۆ ئەوەی بە دەوری خۆیدا بڕوانێت
+bank	لاری
+ribbons	پەتکەکان
+select a Neon Drift cue first	سەرەتا cueیەکی Neon Drift هەڵبژێرە
 EDIT is on: the keys write notes	دەستکاری چالاکە: کلیلەکان نۆتە دەنووسن
 INSTRUMENTS	ئامێرەکانی مۆسیقا
 MUSIC CELL: no such row or channel	MUSIC CELL: ڕیز یان کەناڵی وا نییە
@@ -6499,3 +6528,16 @@ the tracker source fills its output's shape	سەرچاوەی تراکەر شێو
 the tracker source is 9:16, as PoopTracker's video	سەرچاوەی تراکەر 9:16ە، وەک ڤیدیۆی PoopTracker
 there is no {1}xx effect here	کاریگەریی {1}xx لێرە نییە
 the demo song is not in this download	گۆرانیی نموونە لەم داگرتنەدا نییە
+Colours	ڕەنگەکان
+Objects	شتەکان
+Picture on	وێنە لەسەر
+colours	ڕەنگەکان
+objects	شتەکان
+picture on	وێنە لەسەر
+your colours	ڕەنگەکانی تۆ
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 کلەب، 1 سەهۆڵ، 2 خۆرئاوا، 3 ترش، 4 تاکڕەنگ، 5 شیرینی، 6 هی تۆ
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 هەموو شت، 1 شێوەکان، 2 ڕووناکییەکان، 3 یارییەکان، 4 تەنها هی تۆ
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 تەختەکانی خۆی، 1 و شاشەکان، 2 و فانۆسەکان، 3 و پەتکەکان
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	کۆمەڵە ڕەنگ: کلەب، سەهۆڵ، خۆرئاوا، ترش، تاکڕەنگ، شیرینی، یان هی تۆ کە لە خوارەوە یەک یەک هەڵدەبژێردرێن
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	چی بە تەنیشتدا دەفڕێت: هەموو شت، شێوەکان، ڕووناکییەکان، یارییەکان، یان تەنها وێنە و لۆگۆ و مۆدێلەکانی خۆت
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	وێنەکەت لە کوێ دەردەکەوێت: لەسەر تەختەکانی خۆی، پاشان لەسەر شاشەی چوارگۆشەکان و شووشەی فانۆسەکان و پەتکەکانیش

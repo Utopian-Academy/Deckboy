@@ -6463,6 +6463,35 @@ light sweep	şûştina ronahiyê
 once, from the take	carekê, ji weşanê ve
 over and over	dîsa û dîsa
 repeat	dubarekirin
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 qalind, 1 asayî, 2 zirav. Ziravtir dûrtir dibîne û bihatir e
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 qalind, 1 asayî, 2 zirav; ziravtir zêdetir karta grafîkê bi kar tîne
+0 flat, 1 360 (equirectangular)	0 rast, 1 360 (equirectangular)
+0-100%: 0 holds the camera still	0-100%: 0 kamerayê sabît dihêle
+0-100%: flat view only, 60 to 130 degrees across	0-100%: tenê dîmena rast, 60 heta 130 pile fireh
+0-100%: how big the things are	0-100%: tişt çiqas mezin in
+0-100%: how far the camera leans into the bends	0-100%: kamera di zivirînan de çiqas xwar dibe
+0-100%: how fast each thing turns; 0 holds them	0-100%: her tişt çiqas bilez dizivire; 0 wan radiwestîne
+0-100%: how full space is	0-100%: valahî çiqas tije ye
+0-100%: how many ribbons wind round, 0 none	0-100%: çend şerît li dorê dipêçin, 0 tune
+0-100%: how much the path winds	0-100%: rê çiqas çiv û xwar e
+0-100%: the neon haze	0-100%: mijê neonê
+Bank	Xwarbûn
+Flat view only: 0 is 60 degrees across, 100 is 130	Tenê dîmena rast: 0 yanî 60 pile fireh, 100 yanî 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Rast, bi lensê re; an 360, tevahiya gogê li dora kamerayê di yek çarçoveyê de (equirectangular), ji bo qube, VR û lîstikvanên 360
+How big the things are	Tişt çiqas mezin in
+How far the camera leans into the bends	Kamera di zivirînan de çiqas xwar dibe
+How fast each thing turns on its own axis	Her tişt li dora tewereya xwe çiqas bilez dizivire
+How fast it flies. 0 holds the camera still while things turn	Çiqas bilez difire. 0 kamerayê sabît dihêle dema tişt dizivirin
+How full space is	Valahî çiqas tije ye
+How many striped ribbons wind round the path. 0 none	Çend şerîtên xêzdar li dora rê dipêçin. 0 tune
+How much the path winds. Things move aside to keep it clear	Rê çiqas çiv û xwar e. Tişt diçin aliyekî da ku rê vala bimîne
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (firînek di valahiya neonê de, rast an 360)
+Ribbons	Şerît
+The neon haze round everything lit	Mijê neonê li dora her tiştê ronî
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Kamera li ku dinêre: 0 pêş, 180 paş. LFOyekê lê bike da ku li dora xwe binêre
+bank	xwarbûn
+ribbons	şerît
+select a Neon Drift cue first	pêşî cueyeke Neon Drift hilbijêre
 EDIT is on: the keys write notes	BIGUHERÎNE vekirî ye: biskok notayan dinivîsin
 INSTRUMENTS	AMÛR
 MUSIC CELL: no such row or channel	MUSIC CELL: rêz an kanalek wiha tune
@@ -6490,3 +6519,16 @@ the tracker source fills its output's shape	çavkaniya tracker şiklê derketina
 the tracker source is 9:16, as PoopTracker's video	çavkaniya tracker 9:16 e, wekî vîdyoya PoopTracker
 there is no {1}xx effect here	li vir bandora {1}xx tune
 the demo song is not in this download	strana nîşandanê di vê daxistinê de nîne
+Colours	Reng
+Objects	Tişt
+Picture on	Wêne li ser
+colours	reng
+objects	tişt
+picture on	wêne li ser
+your colours	rengên te
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 klûb, 1 cemed, 2 rojava, 3 asîd, 4 mono, 5 şekir, 6 yên te
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 her tişt, 1 şekil, 2 ronahî, 3 lîstok, 4 tenê yên te
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 panelên wî bi xwe, 1 û ekran, 2 û fener, 3 û şerît
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Koma rengan: klûb, cemed, rojava, asîd, mono, şekir, an yên te ku li jêr yek bi yek têne hilbijartin
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Çi di ber re difire: her tişt, şekil, ronahî, lîstok, an tenê wêne, logo û modelên te bi xwe
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Wêneyê te li ku xuya dibe: li ser panelên wî bi xwe, paşê li ser ekranên kûban, camên feneran û şerîtan jî

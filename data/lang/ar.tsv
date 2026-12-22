@@ -6486,6 +6486,35 @@ light sweep	مسحة ضوء
 once, from the take	مرة واحدة، من لحظة البث
 over and over	مرارًا وتكرارًا
 repeat	التكرار
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 خشن، 1 عادي، 2 دقيق. الأدق يرى أبعد ويكلّف أكثر
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 خشن، 1 عادي، 2 دقيق؛ الأدق يُثقل بطاقة الرسوميات أكثر
+0 flat, 1 360 (equirectangular)	0 مسطح، 1 360 (متساوي المستطيلات)
+0-100%: 0 holds the camera still	0-100%: 0 يُبقي الكاميرا ثابتة
+0-100%: flat view only, 60 to 130 degrees across	0-100%: للعرض المسطح فقط، من 60 إلى 130 درجة عرضًا
+0-100%: how big the things are	0-100%: حجم الأشياء
+0-100%: how far the camera leans into the bends	0-100%: مقدار ميل الكاميرا في المنعطفات
+0-100%: how fast each thing turns; 0 holds them	0-100%: سرعة دوران كل شيء؛ 0 يوقفها
+0-100%: how full space is	0-100%: مدى امتلاء الفضاء
+0-100%: how many ribbons wind round, 0 none	0-100%: عدد الأشرطة الملتفة، 0 لا شيء
+0-100%: how much the path winds	0-100%: مقدار تعرّج المسار
+0-100%: the neon haze	0-100%: ضباب النيون
+Bank	ميل
+Flat view only: 0 is 60 degrees across, 100 is 130	للعرض المسطح فقط: 0 يعني 60 درجة عرضًا، و100 يعني 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	مسطح عبر عدسة؛ أو 360، الكرة كاملة حول الكاميرا في إطار واحد (متساوي المستطيلات)، للقباب وVR ومشغلات 360
+How big the things are	حجم الأشياء
+How far the camera leans into the bends	مقدار ميل الكاميرا في المنعطفات
+How fast each thing turns on its own axis	سرعة دوران كل شيء حول محوره
+How fast it flies. 0 holds the camera still while things turn	سرعة الطيران. 0 يُبقي الكاميرا ثابتة بينما تدور الأشياء
+How full space is	مدى امتلاء الفضاء
+How many striped ribbons wind round the path. 0 none	عدد الأشرطة المخططة الملتفة حول المسار. 0 لا شيء
+How much the path winds. Things move aside to keep it clear	مقدار تعرّج المسار. تتنحّى الأشياء لتُبقيه خاليًا
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (طيران عبر فضاء النيون، مسطح أو 360)
+Ribbons	أشرطة
+The neon haze round everything lit	ضباب النيون حول كل ما يضيء
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	اتجاه نظر الكاميرا: 0 للأمام، 180 للخلف. ضع عليه LFO لتتلفّت حولها
+bank	ميل
+ribbons	أشرطة
+select a Neon Drift cue first	اختر cue من نوع Neon Drift أولًا
 EDIT is on: the keys write notes	تحرير مفعّل: المفاتيح تكتب النوتات
 INSTRUMENTS	الآلات
 MUSIC CELL: no such row or channel	MUSIC CELL: لا يوجد صف أو قناة بهذا الرقم
@@ -6513,3 +6542,16 @@ the tracker source fills its output's shape	مصدر المتتبع يملأ ش�
 the tracker source is 9:16, as PoopTracker's video	مصدر المتتبع بنسبة 9:16، مثل فيديو PoopTracker
 there is no {1}xx effect here	لا يوجد مؤثر {1}xx هنا
 the demo song is not in this download	أغنية العرض غير موجودة في هذا التنزيل
+Colours	الألوان
+Objects	الأشياء
+Picture on	الصورة على
+colours	الألوان
+objects	الأشياء
+picture on	الصورة على
+your colours	ألوانك
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 نادٍ، 1 جليد، 2 غروب، 3 حمضي، 4 أحادي، 5 حلوى، 6 ألوانك
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 كل شيء، 1 أشكال، 2 أضواء، 3 ألعاب، 4 أشياؤك فقط
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 لوحاتها الخاصة، 1 والشاشات، 2 والفوانيس، 3 والأشرطة
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	مجموعة الألوان: نادٍ، جليد، غروب، حمضي، أحادي، حلوى، أو ألوانك تختارها واحدًا واحدًا في الأسفل
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	ما الذي يطير مارًا: كل شيء، أشكال، أضواء، ألعاب، أو صورتك وشعارك ونماذجك فقط
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	أين تظهر صورتك: على لوحاتها الخاصة، ثم أيضًا على شاشات المكعبات وزجاج الفوانيس والأشرطة
