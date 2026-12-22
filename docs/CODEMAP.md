@@ -44,8 +44,10 @@ bodies of App**, not separate translation units. The whole app plus engine is
 | `app/app_output_mgmt.ipp` | 5,700 | Output runtime lifecycle: windows, fullscreen recovery, display selection/hot-plug, audio devices and patching, `OutputBackendRuntimeRoute` |
 | `app/app_output_egress.ipp` | 4,500 | Recording, SRT/RTMP streams and the ffmpeg writer, preview tap, HDR readback (included by `app_output_mgmt.ipp`) |
 | `app/app_output_network.ipp` | 1,600 | NDI, DeckLink, Spout, ST 2110, NMOS (included by `app_output_mgmt.ipp`) |
-| `app/app_cue_transport.ipp` | 6,900 | Take/go/stop/seek, deck transitions, auto-advance, overlay (PIP/lower-third) runtimes, panic profiles |
+| `app/app_cue_transport.ipp` | 5,800 | Take/go/stop/seek, deck transitions, auto-advance, overlay (PIP/lower-third) runtimes, panic profiles |
 | `app/app_control_cues.ipp` | 2,500 | MIDI, timecode, script, DMX, network cues, the audio matrix, MIDI files, presets, lower thirds (included by `app_cue_transport.ipp`) |
+| `app/app_effect_presets.ipp` | 450 | Effect chain presets: the preset files, saving, loading, the "..." menu (included by `app_cue_transport.ipp`) |
+| `app/app_pip_composite.ipp` | 700 | Picture-in-picture source, target, corner and size; attached overlays; composite cue slots (included by `app_cue_transport.ipp`) |
 | `app/app_cue_triggers.ipp` | 800 | Hotkey/MIDI/OSC/time triggers, timecode chase, integration events (included by `app_cue_transport.ipp`) |
 | `app/app_cue_settings.ipp` | 1,500 | The selected cue's setters: end action, geometry, keying, markers, timers, direction (included by `app_cue_transport.ipp`) |
 | `app/app_render_main.ipp` | 2,800 | Control-window Program/Transport panel, timeline, inspector host, loading animations |
