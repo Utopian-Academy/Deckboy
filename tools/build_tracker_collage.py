@@ -3,36 +3,34 @@
 # Copyright (C) 2026 Deckboy Contributors
 # This file is part of Deckboy, a cue deck for live events.
 # See LICENSE for details.
-"""Build "Deckboy Collage", a music tracker song made only of real footage and
-its own recorded sound: data/demos/tracker-collage.poop.
+"""Build "Deckboy Collage", the Deckboy theme played by people on film, every
+note a real recording: data/demos/tracker-collage.poop.
 
-WHY THIS EXISTS. James, 2026-12-21, on the first takes of a Books-style demo:
-"I wish these were real clips with real sounds, not manufactured graphics";
-then, on a black-and-white version: "I like neither the black and white
-footage, nor the sounds you've chosen it sounds a right mess ... And I love
-avant garde experimental music". So this is musique concrete in colour: one
-idea at a time, with room around each sound.
+WHY THIS EXISTS. James, 2026-12-21 to 22, on the takes before it: "I wish
+these were real clips with real sounds, not manufactured graphics"; "how is
+this the deckboy theme?"; "Feels weird and sloppy, not clean ... No talking";
+"I like neither the bell, nor the ship sound"; "Maybe more/different clips?".
+So: the theme note for note, in tune and on the beat, played only by clips
+that are one clean note or hit each.
 
-THE PIECE, 145 BPM, A minor, about 40 seconds: the Deckboy theme, note for
-note, as the site loop's lead plays it (James, 2026-12-22: "how is this the
-deckboy theme?", then "Feels weird and sloppy, not clean ... No talking"). It
-is played by the two steadiest pitches in the footage: a ship's horn (the
-tune, and slowed down the bass: F, G, A minor, E) and a farm bell. The beat is
-the cleanest hits: a smith's hammer, a bucket of water, a typewriter key and a
-pool break. Every note is cut at its length, and every window is brought to
-one level for its part, so nothing smears or jumps out. Rain opens it and an
-RS-25 engine test is the top; no voices.
+THE PIECE, 145 BPM, A minor, about 40 seconds, as the site loop's lead plays
+the theme (docs/video/deckboy-theme.mp3; bass F, G, A minor, E). A marimba
+plays it first, alone, with a metronome; an ophicleide, a taiko and a tabor
+come in; a bombarde takes the tune with the marimba under it; a handpan
+spells the chords while a log xylophone plays half the tune; the bombarde
+and a xirula play it an octave apart over the full kit; and the marimba
+brings it home to A. Every note is measured and tuned (base and fine), cut
+at its length, and set to one level for its part.
 
-THE FOOTAGE (22 excerpts, cut by Windy from Wikimedia Commons, the Prelinger
-Archives, NASA and DVIDS; public domain, CC0, CC BY 3.0 and CC BY 4.0) is
-credited in data/demos/collage-colour/CREDITS.txt, which goes into the song
-file too; cuts.txt says where each came from. The cut clips themselves are
-on the branch claude/collage-footage (data/demos/collage-colour/media), kept
-out of main for their size: pass that folder as --media. Each clip is
-trimmed to the part the song plays, scaled to 432 lines and brought to one
-loudness before it goes into the .poop.
+THE FOOTAGE: one note or hit a clip, cut by Windy from Wikimedia Commons
+(and a pool break and a typewriter from the colour set), public domain, CC0,
+CC BY 3.0 and CC BY 4.0, credited in data/demos/collage-clean/CREDITS.txt and
+data/demos/collage-colour/CREDITS.txt, which go into the song file too. The
+cut clips are on the branch claude/collage-footage, kept out of main for their
+size: pass that branch's data/demos as --media. Each clip is scaled to 432
+lines and brought to one loudness before it goes into the .poop.
 
-    python tools/build_tracker_collage.py --media <folder of c01-...mp4 files>
+    python tools/build_tracker_collage.py --media <data/demos of claude/collage-footage>
 """
 import argparse
 import shutil
@@ -48,42 +46,24 @@ SRC = ROOT / "data" / "demos" / "collage-colour"
 OUT = ROOT / "data" / "demos" / "tracker-collage.poop"
 NOTES = ["C-", "C#", "D-", "D#", "E-", "F-", "F#", "G-", "G#", "A-", "A#", "B-"]
 
-# Where in each picture the tile looks (x, y, 0-1): the bell, the hands, the ship.
-FOCUS = {
-    "horn": (0.55, 0.40),
-    "glass": (0.55, 0.62),
-    "bell": (0.19, 0.14),
-    "loco": (0.45, 0.55),
-    "door": (0.72, 0.50),
-    "furnace": (0.80, 0.45),
-    "press": (0.40, 0.50),
-    "traction": (0.35, 0.62),
-    "hammer": (0.42, 0.45),
-    "typewriter": (0.42, 0.45),
-    "pool": (0.55, 0.62),
-    "splash": (0.60, 0.60),
-    "sauna": (0.42, 0.55),
-    "rain": (0.55, 0.60),
-    "falls": (0.40, 0.72),
-    "fire": (0.50, 0.62),
-    "market": (0.50, 0.55),
-    "steam": (0.30, 0.60),
-    "valve": (0.75, 0.45),
-    "voice1": (0.55, 0.45),
-    "voice2": (0.55, 0.50),
-    "engine": (0.75, 0.50),
-}
-
+# Each clip: (folder under --media, file, where the tile looks: x, y, 0-1).
 CLIPS = {
-    "bell": "c01-farm-bell.mp4", "hammer": "c02-smithy-hammer.mp4", "pool": "c03-pool-break.mp4",
-    "rain": "c04-rain-on-pond.mp4", "furnace": "c05-glass-furnace.mp4", "voice1": "c06-voice-discovery.mp4",
-    "voice2": "c07-voice-relax.mp4", "glass": "c08-glass-harp.mp4", "engine": "c09-rs25-engine.mp4",
-    "horn": "c10-ship-horn.mp4", "door": "c11-mine-door.mp4", "fire": "c12-fireplace.mp4",
-    "falls": "c13-waterfall.mp4", "market": "c14-market-murmur.mp4", "sauna": "c15-sauna-splash.mp4",
-    "typewriter": "c16-typewriter.mp4", "press": "c17-printing-press.mp4", "steam": "c18-steam-locomotives.mp4",
-    "traction": "c19-traction-engine.mp4", "valve": "c20-air-valve.mp4", "splash": "c21-engine-room-splash.mp4",
-    "loco": "c22-locomotive-horn.mp4",
+    "marimba": ("collage-clean", "m22c-Hanukkah_Oh_Hanukkah_p.mp4", 0.62, 0.55),
+    "bombarde": ("collage-clean", "n14a-bombarde.mp4", 0.52, 0.45),
+    "xirula": ("collage-clean", "n02a-xirula.mp4", 0.55, 0.55),
+    "ophicleide": ("collage-clean", "n12a-ophicleide.mp4", 0.55, 0.45),
+    "handpan": ("collage-clean", "m27a-Geert_Bevin_-_The_Oval_-_.mp4", 0.50, 0.55),
+    "logxylo": ("collage-clean", "m21b-Entara.webm.mp4", 0.45, 0.65),
+    "taiko": ("collage-clean", "m23a-Yose-daiko_2026_Paris_tou.mp4", 0.50, 0.50),
+    "tabor": ("collage-clean", "m24a-Danbolina_-_Soinuenea_Fun.mp4", 0.55, 0.72),
+    "tabla": ("collage-clean", "m25a-Tabla_drums_demo.webm.mp4", 0.45, 0.65),
+    "tabla2": ("collage-clean", "m25c-Tabla_drums_demo.webm.mp4", 0.45, 0.65),
+    "metronome": ("collage-clean", "n06c-metronome.mp4", 0.50, 0.50),
+    "pool": ("collage-colour", "c03-pool-break.mp4", 0.55, 0.62),
+    "typewriter": ("collage-colour", "c16-typewriter.mp4", 0.42, 0.45),
 }
+CREDIT_FILES = [ROOT / "data" / "demos" / "collage-clean" / "CREDITS.txt",
+                ROOT / "data" / "demos" / "collage-colour" / "CREDITS.txt"]
 
 
 def midi(name):
@@ -123,8 +103,8 @@ class Song:
             lines += ["", "=== INSTRUMENT %02X ===" % (i + 1),
                       "TURD1;name=%s;video=videos/%s;start=%.3f;end=%.3f;hit=%.3f;base=%s;%svol=%02X;rev=%02X;"
                       "a=%s;d=0t;s=40;r=%s;loop=none;ls=%.3f;le=%.3f;av=0;focus=%.3f:%.2f,%.2f;src=%s"
-                      % (I["name"], CLIPS[I["clip"]], s, e, h, I["base"], ("fine=%d;" % I["fine"]) if I["fine"] else "",
-                         I["vol"], I["rev"], I["a"], I["rel"], s, e, s, FOCUS[I["clip"]][0], FOCUS[I["clip"]][1],
+                      % (I["name"], CLIPS[I["clip"]][1], s, e, h, I["base"], ("fine=%d;" % I["fine"]) if I["fine"] else "",
+                         I["vol"], I["rev"], I["a"], I["rel"], s, e, s, CLIPS[I["clip"]][2], CLIPS[I["clip"]][3],
                          "see CREDITS.txt")]
         return "\n".join(lines) + "\n"
 
@@ -150,35 +130,38 @@ ROOTS = ["F-", "G-", "A-", "E-"]
 
 
 # Each instrument's role sets how loud its window is made (dB, RMS), so the
-# mix stays even whatever the films' own levels were.
-LEVEL = {"lead": -17.0, "bass": -19.0, "bell": -20.0, "kick": -15.0, "snare": -19.0, "hat": -27.0,
-         "air": -32.0, "engine": -24.0, "accent": -20.0}
+# mix stays even whatever the recordings' own levels were.
+LEVEL = {"lead": -14.0, "lead2": -16.0, "high": -21.0, "bass": -15.0, "arp": -19.0, "kick": -13.0,
+         "snare": -16.0, "tick": -24.0, "fill": -19.0, "crash": -17.0}
 
 
 def build():
-    song = Song("Deckboy Collage (the Deckboy theme, in found sound)", 145,
-                [("Bass", 0x78), ("Tune", 0x88), ("Bell", 0x68), ("Beat", 0x80), ("Hat", 0x98), ("Air", 0x70)])
+    song = Song("Deckboy Collage (the Deckboy theme, played by people)", 145,
+                [("Tune", 0x88), ("Tune 2", 0x70), ("Bass", 0x80), ("Kick", 0x80), ("Snare", 0x70), ("Tick", 0x98)])
     I = {}
-    # THE TUNE AND THE BASS: the ship's horn, the steadiest pitch of all the
-    # films (F4 and a quarter, never more than a tenth of a semitone off), and
-    # the farm bell's hum (G5 and a quarter). The glass harp and the
-    # locomotive's horn drift too far to play a tune in tune, so they are out.
-    I["horn"] = song.inst("Ship horn", "horn", 0.20, 3.50, 0.20, base="F-4", fine=31, a="1t", rel="1t")
-    I["hornbass"] = song.inst("Ship horn (bass)", "horn", 0.20, 3.50, 0.20, base="F-4", fine=31, a="1t", rel="2t")
-    I["bell"] = song.inst("Farm bell", "bell", 0.33, 1.40, 0.34, base="G-5", fine=35, rev=0x10, rel="3t")
-    # THE BEAT: the cleanest hits in the footage, each a few frames.
-    I["kick"] = song.inst("Hammer (low)", "hammer", 2.21, 2.50, 2.22, rel="1t")
-    I["snare"] = song.inst("Bucket splash", "sauna", 1.04, 1.30, 1.05, rel="1t")
-    I["hat"] = song.inst("Typewriter", "typewriter", 1.27, 1.36, 1.28, rel="1t")
-    I["break"] = song.inst("Pool break", "pool", 2.35, 2.90, 2.36, rev=0x10, rel="2t")
-    # THE AIR: rain at the start, the engine test at the top.
-    I["rain"] = song.inst("Rain", "rain", 0.00, 5.00, a="4t", rel="6t")
-    I["engine"] = song.inst("RS-25", "engine", 0.00, 6.00, a="2t", rel="6t")
-    ROLE = {"horn": "lead", "hornbass": "bass", "bell": "bell", "kick": "kick", "snare": "snare", "hat": "hat",
-            "break": "accent", "rain": "air", "engine": "engine"}
+    # TONES: each a single clean note, measured and played at its own pitch
+    # (fine is 1/128 semitone). Only notes that hold their pitch made it in.
+    I["marimba"] = song.inst("Marimba", "marimba", 0.00, 0.66, 0.01, base="G-3", rel="1t")
+    I["bombarde"] = song.inst("Bombarde", "bombarde", 0.00, 0.90, 0.01, base="G#4", fine=88, a="1t", rel="1t")
+    I["xirula"] = song.inst("Xirula", "xirula", 0.00, 0.80, 0.01, base="D-6", fine=-18, a="1t", rel="1t")
+    I["ophicleide"] = song.inst("Ophicleide", "ophicleide", 0.00, 2.00, 0.01, base="A-3", fine=96, a="1t", rel="1t")
+    I["handpan"] = song.inst("Handpan", "handpan", 0.00, 0.38, 0.01, base="C-3", fine=6, rel="2t")
+    I["logxylo"] = song.inst("Log xylophone", "logxylo", 0.00, 0.40, 0.01, base="D#4", fine=-40, rel="1t")
+    # THE KIT.
+    I["taiko"] = song.inst("Taiko", "taiko", 0.00, 0.35, 0.01, rel="1t")
+    I["tabor"] = song.inst("Tabor", "tabor", 0.00, 0.40, 0.01, rel="1t")
+    I["tabla"] = song.inst("Tabla", "tabla", 0.00, 0.35, 0.01, rel="1t")
+    I["tabla2"] = song.inst("Tabla (low)", "tabla2", 0.00, 0.35, 0.01, rel="1t")
+    I["metronome"] = song.inst("Metronome", "metronome", 0.00, 0.25, 0.01, rel="1t")
+    I["typewriter"] = song.inst("Typewriter", "typewriter", 0.00, 0.12, 0.01, rel="1t")
+    I["pool"] = song.inst("Pool break", "pool", 0.00, 0.60, 0.01, rev=0x10, rel="2t")
+    ROLE = {"marimba": "lead", "bombarde": "lead2", "xirula": "high", "ophicleide": "bass", "handpan": "arp",
+            "logxylo": "arp", "taiko": "kick", "tabor": "snare", "tabla": "fill", "tabla2": "fill",
+            "metronome": "tick", "typewriter": "tick", "pool": "crash"}
     for key, n in I.items():
         song.instruments[n - 1]["role"] = ROLE[key]
-    BASS, TUNE, BELL, BEAT, HAT, AIR = range(6)
+    TUNE, TUNE2, BASS, KICK, SNARE, TICK = range(6)
+    CHORD = {"F-": (0, 4, 7), "G-": (0, 4, 7), "A-": (0, 3, 7), "E-": (0, 4, 7)}
 
     def hook(rows, ch, inst, octave=0, vol=0x40, first_half=False):
         """The theme, note for note, each note cut at its length."""
@@ -190,82 +173,95 @@ def build():
             if end < 64 and rows[end][ch].startswith("..."):
                 rows[end][ch] = OFF
 
-    def bass(rows, octave=2, eighths=False):
+    def bass(rows, walk=False):
         for bar, root in enumerate(ROOTS):
             b = bar * 16
-            if eighths:
-                for e in range(0, 16, 2):
-                    rows[b + e][BASS] = cell(root + str(octave + (1 if e % 4 == 2 else 0)), I["hornbass"], 0x40)
-                    rows[b + e + 1][BASS] = OFF
+            if walk:
+                for k, (row, s) in enumerate(((0, 0), (4, 0), (6, 7), (8, 12), (12, 7), (14, 0))):
+                    rows[b + row][BASS] = cell(transpose(root + "2", s), I["ophicleide"], 0x40 if k % 2 == 0 else 0x34)
+                    end = b + row + (2 if row in (4, 6, 12, 14) else 4) - 1
+                    if rows[end][BASS].startswith("..."):
+                        rows[end][BASS] = OFF
             else:
-                rows[b][BASS] = cell(root + str(octave), I["hornbass"], 0x40)
-                rows[b + 8][BASS] = cell(root + str(octave), I["hornbass"], 0x38)
+                rows[b][BASS] = cell(root + "2", I["ophicleide"], 0x40)
+                rows[b + 7][BASS] = OFF
+                rows[b + 8][BASS] = cell(root + "2", I["ophicleide"], 0x38)
                 rows[b + 15][BASS] = OFF
 
-    def beat(rows, hats=True, bars=range(4)):
+    def arps(rows, ch, inst, octave=2):
+        for bar, root in enumerate(ROOTS):
+            for k, row in enumerate(range(0, 16, 2)):
+                iv = CHORD[root][k % 3] + (12 if k >= 3 and k < 6 else 0)
+                rows[bar * 16 + row][ch] = cell(transpose(root + str(octave), iv), inst, 0x40 if k % 3 == 0 else 0x30)
+
+    def kit(rows, ticks=True, fills=False, bars=range(4)):
         for bar in bars:
             b = bar * 16
             for q in (0, 8):
-                rows[b + q][BEAT] = cell("F-3", I["kick"], 0x40)
+                rows[b + q][KICK] = cell("C-4", I["taiko"], 0x40)
+            rows[b + 10][KICK] = cell("C-4", I["taiko"], 0x30)
             for q in (4, 12):
-                rows[b + q][BEAT] = cell("C-4", I["snare"], 0x40)
-            rows[b + 10][BEAT] = cell("F-3", I["kick"], 0x30)
-            if hats:
-                for q in range(2, 16, 4):
-                    rows[b + q][HAT] = cell("C-4", I["hat"], 0x40)
+                rows[b + q][SNARE] = cell("C-4", I["tabor"], 0x40)
+            if ticks:
+                for q in range(0, 16, 2):
+                    rows[b + q][TICK] = cell("C-4", I["metronome" if q % 4 == 0 else "typewriter"], 0x40 if q % 4 == 0 else 0x30)
+            if fills and bar == 3:
+                for q, k in ((13, "tabla"), (14, "tabla2"), (15, "tabla")):
+                    rows[b + q][SNARE] = cell("C-4", I[k], 0x38)
 
     pats = []
-    # 00 THE TUNE ALONE: the bell plays the theme over a little rain.
+    # 00 THE TUNE ALONE: the marimba plays the theme, the metronome counts.
     r = blank(6)
-    r[0][AIR] = cell("C-4", I["rain"], 0x40)
-    hook(r, BELL, I["bell"])
+    hook(r, TUNE, I["marimba"], -12)
+    for q in range(0, 64, 4):
+        r[q][TICK] = cell("C-4", I["metronome"], 0x40)
     pats.append(r)
-    # 01 THE BAND: the ship's horn has the tune, its slowed twin the bass, the hits the beat.
+    # 01 THE BAND: the ophicleide's bass, the taiko and the tabor.
     r = blank(6)
-    hook(r, TUNE, I["horn"], -12)
+    hook(r, TUNE, I["marimba"], -12)
     bass(r)
-    beat(r, hats=False)
-    r[0][AIR] = cell("C-4", I["break"], 0x40)
+    kit(r)
     pats.append(r)
-    # 02 AGAIN, FULLER: the bell doubles the tune an octave up; the bass moves in eighths.
+    # 02 THE REED TAKES IT: the bombarde plays the tune, the marimba doubles it below.
     r = blank(6)
-    hook(r, TUNE, I["horn"], -12)
-    hook(r, BELL, I["bell"], 0, 0x30)
-    bass(r, eighths=True)
-    beat(r)
+    hook(r, TUNE, I["bombarde"], 0)
+    hook(r, TUNE2, I["marimba"], -12, 0x30)
+    bass(r, walk=True)
+    kit(r, fills=True)
+    r[0][TICK] = cell("C-4", I["pool"], 0x40)
     pats.append(r)
-    # 03 THE BREAK: the bell and the bass alone, the kick on each bar.
+    # 03 THE BREAK: the handpan spells the chords, the log xylophone answers, the tune in half.
     r = blank(6)
-    hook(r, BELL, I["bell"])
-    bass(r)
+    arps(r, TUNE2, I["handpan"])
+    hook(r, TUNE, I["logxylo"], -12, 0x38, first_half=True)
     for bar in range(4):
-        r[bar * 16][BEAT] = cell("F-3", I["kick"], 0x40)
+        r[bar * 16][KICK] = cell("C-4", I["taiko"], 0x40)
+        r[bar * 16][BASS] = cell(ROOTS[bar] + "2", I["ophicleide"], 0x38)
+        r[bar * 16 + 15][BASS] = OFF
+    for q in range(32, 64, 4):
+        r[q][TICK] = cell("C-4", I["metronome"], 0x38)
     pats.append(r)
-    # 04 THE TOP: the engine test under the full band.
+    # 04 EVERYONE: the bombarde and the xirula an octave apart, the full kit.
     r = blank(6)
-    hook(r, TUNE, I["horn"], -12)
-    hook(r, BELL, I["bell"], 0, 0x30)
-    bass(r, eighths=True)
-    beat(r, hats=False)
-    for bar in range(4):
-        for q in range(2, 16, 2):
-            r[bar * 16 + q][HAT] = cell("C-4", I["hat"], 0x38 if q % 4 == 2 else 0x28)
-    r[0][AIR] = cell("C-4", I["engine"], 0x40, "G40")
+    hook(r, TUNE, I["bombarde"], 0)
+    hook(r, TUNE2, I["xirula"], 12, 0x38)
+    bass(r, walk=True)
+    kit(r, fills=True)
+    r[0][TICK] = cell("C-4", I["pool"], 0x40)
     pats.append(r)
-    # 05 HOME: the tune once more, the beat drops away, and it ends on A.
+    # 05 HOME: the marimba once more over the bass, and it lands on A.
     r = blank(6)
-    hook(r, TUNE, I["horn"], -12)
+    hook(r, TUNE, I["marimba"], -12)
     bass(r)
-    beat(r, hats=False, bars=range(2))
+    kit(r, ticks=False, bars=range(3))
     for row in range(56, 64):
-        r[row][TUNE] = "... .. .. ..."
-        r[row][BELL] = "... .. .. ..."
-        r[row][BASS] = "... .. .. ..."
-    r[56][TUNE] = cell("A-3", I["horn"], 0x40)
-    r[56][BELL] = cell("A-4", I["bell"], 0x40)
-    r[56][BASS] = cell("A-2", I["hornbass"], 0x40)
-    r[56][BEAT] = cell("F-3", I["kick"], 0x40)
-    r[56][AIR] = cell("C-4", I["break"], 0x40)
+        for ch in range(6):
+            r[row][ch] = "... .. .. ..."
+    r[56][TUNE] = cell("A-3", I["marimba"], 0x40)
+    r[56][TUNE2] = cell("A-3", I["handpan"], 0x40)
+    r[56][BASS] = cell("A-2", I["ophicleide"], 0x40)
+    r[56][KICK] = cell("C-4", I["taiko"], 0x40)
+    r[56][TICK] = cell("C-4", I["pool"], 0x38)
     pats.append(r)
     song.order = list(range(len(pats)))
     return song, pats
@@ -277,7 +273,9 @@ def pattern_text(rows):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--media", required=True, help="the folder of cut clips (c01-farm-bell.mp4 ...)")
+    ap.add_argument("--media", required=True,
+                    help="the folder holding collage-clean/media and collage-colour/media (data/demos on the "
+                         "branch claude/collage-footage)")
     ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--ffmpeg", default=shutil.which("ffmpeg") or "ffmpeg")
     args = ap.parse_args()
@@ -291,15 +289,15 @@ def main():
     entries = [("song.txt", song.text(offsets).encode())]
     for i, rows in enumerate(pats):
         entries.append(("patterns/%02X.txt" % i, pattern_text(rows).encode()))
-    entries.append(("CREDITS.txt", (SRC / "CREDITS.txt").read_bytes()))
+    entries.append(("CREDITS.txt", b"\n".join(f.read_bytes() for f in CREDIT_FILES)))
     levels = {}
     with tempfile.TemporaryDirectory(prefix="tracker-collage-") as tmp:
         for clip, (lo, hi) in sorted(span.items()):
-            name = CLIPS[clip]
+            name = CLIPS[clip][1]
             cut = Path(tmp) / name
             start = offsets[clip]
             subprocess.run([args.ffmpeg, "-nostdin", "-loglevel", "error", "-y", "-ss", "%.3f" % start, "-t",
-                            "%.3f" % (hi - start + 0.05), "-i", str(Path(args.media) / name),
+                            "%.3f" % (hi - start + 0.05), "-i", str(Path(args.media) / CLIPS[clip][0] / "media" / name),
                             "-map", "0:v:0", "-map", "0:a:0", "-vf", "scale=-2:432,fps=30",
                             "-c:v", "libx264", "-preset", "slow", "-crf", "29", "-pix_fmt", "yuv420p", "-g", "15",
                             "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-ac", "2", "-c:a", "aac",

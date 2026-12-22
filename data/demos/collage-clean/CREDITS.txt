@@ -1,0 +1,106 @@
+Collage (clean notes): footage credits
+
+Each clip is one note, strike or short phrase, with its own recorded sound, cut from a video on Wikimedia
+Commons: started on its first sound (10 ms before), faded in 5 ms and out 40 ms (the three held sounds 30/100 ms),
+brought to an even level. The organ clip is cropped to the organist. Excerpts trimmed and sequenced for Deckboy's
+Collage; no endorsement implied.
+
+n02a  xirula (from n02.webm, 12.000s + 0.820s)
+     Soinuenea Fundazioa. Xirula - Soinuenea Fundazioa.webm. https://commons.wikimedia.org/wiki/File:Xirula_-_Soinuenea_Fundazioa.webm. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+n02b  xirula (from n02.webm, 12.830s + 0.365s)
+     Soinuenea Fundazioa. Xirula - Soinuenea Fundazioa.webm. https://commons.wikimedia.org/wiki/File:Xirula_-_Soinuenea_Fundazioa.webm. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+n02c  xirula (from n02.webm, 13.205s + 0.495s)
+     Soinuenea Fundazioa. Xirula - Soinuenea Fundazioa.webm. https://commons.wikimedia.org/wiki/File:Xirula_-_Soinuenea_Fundazioa.webm. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+n03a  marimba (from n03.webm, 19.190s + 0.430s)
+     KijadaStudio. Marimba ecuatoriana.webm. https://commons.wikimedia.org/wiki/File:Marimba_ecuatoriana.webm. CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+
+n03b  marimba (from n03.webm, 19.630s + 0.350s)
+     KijadaStudio. Marimba ecuatoriana.webm. https://commons.wikimedia.org/wiki/File:Marimba_ecuatoriana.webm. CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+
+n03c  marimba (from n03.webm, 19.940s + 0.400s)
+     KijadaStudio. Marimba ecuatoriana.webm. https://commons.wikimedia.org/wiki/File:Marimba_ecuatoriana.webm. CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+
+n06a  metronome (from n06.webm, 0.945s + 0.595s)
+     Daniel Eriksson. Metronome.webm. https://commons.wikimedia.org/wiki/File:Metronome.webm. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+n06b  metronome (from n06.webm, 1.550s + 0.630s)
+     Daniel Eriksson. Metronome.webm. https://commons.wikimedia.org/wiki/File:Metronome.webm. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+n06c  metronome (from n06.webm, 2.190s + 0.595s)
+     Daniel Eriksson. Metronome.webm. https://commons.wikimedia.org/wiki/File:Metronome.webm. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+n14a  bombarde (from n14.webm, 12.625s + 1.430s)
+     Soinuenea Fundazioa. Bombarde - Soinuenea Fundazioa.webm. https://commons.wikimedia.org/wiki/File:Bombarde_-_Soinuenea_Fundazioa.webm. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+n14b  bombarde (from n14.webm, 14.065s + 0.780s)
+     Soinuenea Fundazioa. Bombarde - Soinuenea Fundazioa.webm. https://commons.wikimedia.org/wiki/File:Bombarde_-_Soinuenea_Fundazioa.webm. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+n14c  bombarde (from n14.webm, 14.855s + 1.810s)
+     Soinuenea Fundazioa. Bombarde - Soinuenea Fundazioa.webm. https://commons.wikimedia.org/wiki/File:Bombarde_-_Soinuenea_Fundazioa.webm. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+n17a  organ (from n17.webm, 38.725s + 2.000s)
+     Raúl Prieto Ramírez. Saint-Saëns Rhapsodie Op.7 - 1 for organ played by Raúl Prieto Ramírez.webm. https://commons.wikimedia.org/wiki/File:Saint-Saëns_Rhapsodie_Op.7_-_1_for_organ_played_by_Raúl_Prieto_Ramírez.webm. CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+
+n01a  music-box (from n01.ogv, 5s + 2s)
+     Harke. Polyphon- Wilhelm Tell Ouverture (Gioachino Rossini).ogv. https://commons.wikimedia.org/wiki/File:Polyphon-_Wilhelm_Tell_Ouverture_(Gioachino_Rossini).ogv. CC0: https://creativecommons.org/publicdomain/zero/1.0/
+
+n12a  ophicleide (from n12.webm, 45s + 2s)
+     St Cecilia's Hall: all things musical instruments. Ophicleide by Charles Pace.webm. https://commons.wikimedia.org/wiki/File:Ophicleide_by_Charles_Pace.webm. CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+
+m21a  -Entara.webm (from m21.webm, 7.135s + 0.350s)
+     RelanceK. Entara.webm. https://commons.wikimedia.org/wiki/File:Entara.webm. CC0: https://creativecommons.org/publicdomain/zero/1.0/
+
+m21b  -Entara.webm (from m21.webm, 13.375s + 0.410s)
+     RelanceK. Entara.webm. https://commons.wikimedia.org/wiki/File:Entara.webm. CC0: https://creativecommons.org/publicdomain/zero/1.0/
+
+m21c  -Entara.webm (from m21.webm, 41.525s + 0.510s)
+     RelanceK. Entara.webm. https://commons.wikimedia.org/wiki/File:Entara.webm. CC0: https://creativecommons.org/publicdomain/zero/1.0/
+
+m22a  -Hanukkah_Oh_Hanukkah_p (from m22.webm, 31.930s + 1.500s)
+     David Irving, U.S. Pacific Fleet Band. "Hanukkah, Oh Hanukkah" played on xylophone and marimba by the U.S. Pacific Fleet Band (December 2020).webm. https://commons.wikimedia.org/wiki/File:"Hanukkah,_Oh_Hanukkah"_played_on_xylophone_and_marimba_by_the_U.S._Pacific_Fleet_Band_(December_2020).webm. Public domain (US public domain)
+
+m22b  -Hanukkah_Oh_Hanukkah_p (from m22.webm, 65.770s + 1.500s)
+     David Irving, U.S. Pacific Fleet Band. "Hanukkah, Oh Hanukkah" played on xylophone and marimba by the U.S. Pacific Fleet Band (December 2020).webm. https://commons.wikimedia.org/wiki/File:"Hanukkah,_Oh_Hanukkah"_played_on_xylophone_and_marimba_by_the_U.S._Pacific_Fleet_Band_(December_2020).webm. Public domain (US public domain)
+
+m22c  -Hanukkah_Oh_Hanukkah_p (from m22.webm, 68.085s + 0.650s)
+     David Irving, U.S. Pacific Fleet Band. "Hanukkah, Oh Hanukkah" played on xylophone and marimba by the U.S. Pacific Fleet Band (December 2020).webm. https://commons.wikimedia.org/wiki/File:"Hanukkah,_Oh_Hanukkah"_played_on_xylophone_and_marimba_by_the_U.S._Pacific_Fleet_Band_(December_2020).webm. Public domain (US public domain)
+
+m23a  -Yose-daiko_2026_Paris_tou (from m23.webm, 2.525s + 0.350s)
+     OtharLuin. Yose-daiko 2026 Paris tournament (pt 2).webm. https://commons.wikimedia.org/wiki/File:Yose-daiko_2026_Paris_tournament_(pt_2).webm. CC0: https://creativecommons.org/publicdomain/zero/1.0/
+
+m23b  -Yose-daiko_2026_Paris_tou (from m23.webm, 4.820s + 0.350s)
+     OtharLuin. Yose-daiko 2026 Paris tournament (pt 2).webm. https://commons.wikimedia.org/wiki/File:Yose-daiko_2026_Paris_tournament_(pt_2).webm. CC0: https://creativecommons.org/publicdomain/zero/1.0/
+
+m23c  -Yose-daiko_2026_Paris_tou (from m23.webm, 7.485s + 0.350s)
+     OtharLuin. Yose-daiko 2026 Paris tournament (pt 2).webm. https://commons.wikimedia.org/wiki/File:Yose-daiko_2026_Paris_tournament_(pt_2).webm. CC0: https://creativecommons.org/publicdomain/zero/1.0/
+
+m24a  -Danbolina_-_Soinuenea_Fun (from m24.webm, 10.495s + 0.395s)
+     Soinuenea Fundazioa. Danbolina - Soinuenea Fundazioa.webm. https://commons.wikimedia.org/wiki/File:Danbolina_-_Soinuenea_Fundazioa.webm. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+m24b  -Danbolina_-_Soinuenea_Fun (from m24.webm, 24.595s + 0.370s)
+     Soinuenea Fundazioa. Danbolina - Soinuenea Fundazioa.webm. https://commons.wikimedia.org/wiki/File:Danbolina_-_Soinuenea_Fundazioa.webm. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+m24c  -Danbolina_-_Soinuenea_Fun (from m24.webm, 52.710s + 0.390s)
+     Soinuenea Fundazioa. Danbolina - Soinuenea Fundazioa.webm. https://commons.wikimedia.org/wiki/File:Danbolina_-_Soinuenea_Fundazioa.webm. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+m25a  -Tabla_drums_demo.webm (from m25.webm, 47.440s + 0.350s)
+     tabladrumsonline. Tabla drums demo.webm. https://commons.wikimedia.org/wiki/File:Tabla_drums_demo.webm. CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+
+m25b  -Tabla_drums_demo.webm (from m25.webm, 49.980s + 0.390s)
+     tabladrumsonline. Tabla drums demo.webm. https://commons.wikimedia.org/wiki/File:Tabla_drums_demo.webm. CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+
+m25c  -Tabla_drums_demo.webm (from m25.webm, 108.870s + 0.350s)
+     tabladrumsonline. Tabla drums demo.webm. https://commons.wikimedia.org/wiki/File:Tabla_drums_demo.webm. CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+
+m27a  -Geert_Bevin_-_The_Oval_-_ (from m27.webm, 41.450s + 0.370s)
+     Geert Bevin. Geert Bevin - The Oval - First demo.webm. https://commons.wikimedia.org/wiki/File:Geert_Bevin_-_The_Oval_-_First_demo.webm. CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+
+m27b  -Geert_Bevin_-_The_Oval_-_ (from m27.webm, 107.440s + 1.425s)
+     Geert Bevin. Geert Bevin - The Oval - First demo.webm. https://commons.wikimedia.org/wiki/File:Geert_Bevin_-_The_Oval_-_First_demo.webm. CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+
+m27c  -Geert_Bevin_-_The_Oval_-_ (from m27.webm, 118.565s + 0.705s)
+     Geert Bevin. Geert Bevin - The Oval - First demo.webm. https://commons.wikimedia.org/wiki/File:Geert_Bevin_-_The_Oval_-_First_demo.webm. CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+
