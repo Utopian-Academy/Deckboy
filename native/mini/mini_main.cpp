@@ -1858,10 +1858,14 @@ class Mini {
     browseList_ = std::move(listing);
     browseFolder_ = browseList_.folder.string();
     browseText_.clear();
-    browsePick_ = 0;
-    // Coming back up, the folder just left is the one picked.
+    // The first folder or file, not "up"; coming back up, the folder just left.
+    browsePick_ = browseList_.entries.size() > 1 &&
+                  browseList_.entries[0].kind == deckboy::core::browse::Entry::Kind::Up ? 1 : 0;
     for (std::size_t i = 0; i < browseList_.entries.size(); ++i) {
-      if (!from.empty() && browseList_.entries[i].path.string() == from) browsePick_ = static_cast<int>(i);
+      if (!from.empty() && browseList_.entries[i].kind != deckboy::core::browse::Entry::Kind::Up &&
+          browseList_.entries[i].path.string() == from) {
+        browsePick_ = static_cast<int>(i);
+      }
     }
     browse_ = true;
     help_ = false;
@@ -3798,9 +3802,10 @@ class Mini {
     else if (browse_) {
       const std::string where = browseList_.folder.filename().empty() ? browseList_.folder.string()
                                                                       : browseList_.folder.filename().string();
+      // Short enough for the panel's width: the keys are in the manual and ?.
       s.prompt = browseText_.empty()
-        ? "A " + where + "   ENTER opens/adds  < up  TAB type a path  Esc closes   type to narrow"
-        : "A " + where + " / " + browseText_ + "   " + std::to_string(browseMatches().size()) + " shown   Esc clears";
+        ? where + "/  type to narrow  ENTER add  < up  TAB path  Esc"
+        : where + "/ " + browseText_ + "  (" + std::to_string(browseMatches().size()) + ")  Esc clears";
     }
     else if (jump_) {
       const std::size_t n = jumpMatches().size();
