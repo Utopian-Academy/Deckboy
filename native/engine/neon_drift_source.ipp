@@ -196,7 +196,7 @@ std::shared_ptr<NeonLoaded> neonDriftAsset(char kind, const std::string& path) {
   std::error_code ec;
   const auto stamp = dbfs::last_write_time(dbfs::u8path(path), ec);
   const std::string key = std::string(1, kind) + path + "@" +
-                          (ec ? std::string("?") : std::to_string(stamp.time_since_epoch().count()));
+                          (ec ? std::string("?") : std::to_string(static_cast<long long>(stamp.time_since_epoch().count())));
   std::lock_guard<std::mutex> lock(neonAssetMutex());
   auto& cache = neonAssetCache();
   auto it = cache.find(key);

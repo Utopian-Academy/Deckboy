@@ -1076,7 +1076,12 @@
                static_cast<int>(deckboy::params::NumericParam::NeonLook)) == 1, "NEONDRIFT LFO puts an oscillator on a control");
       // Its own colours, objects and files, from the wire. A path with the
       // show file's separators in it has to come back as it went.
+      // (Windows takes no | in a file's name, so there it goes without one.)
+#ifdef _WIN32
+      const fs::path ownFile = fs::temp_directory_path() / "deckboy neon drift;own,file%.obj";
+#else
       const fs::path ownFile = fs::temp_directory_path() / "deckboy neon|drift;own,file%.obj";
+#endif
       { std::ofstream f(ownFile); f << "v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n"; }
       expect(run("NEONDRIFT PALETTE yours") && run("NEONDRIFT PAINT 3 #123456") && run("NEONDRIFT OBJECTS toys") &&
              run("NEONDRIFT MIX lanterns 80") && run("NEONDRIFT MIX model 100") && run("NEONDRIFT PICTUREON ribbons") &&

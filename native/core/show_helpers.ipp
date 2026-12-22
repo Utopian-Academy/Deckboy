@@ -640,10 +640,10 @@ void parseNeonDrift(const std::string& field, NeonDriftSettings& n) {
     if (text.empty()) return out;
     std::size_t from = 0;
     for (;;) {
-      const std::size_t at = text.find(sep, from);
-      out.push_back(text.substr(from, at == std::string::npos ? std::string::npos : at - from));
-      if (at == std::string::npos) break;
-      from = at + 1;
+      const std::size_t cut = text.find(sep, from);
+      out.push_back(text.substr(from, cut == std::string::npos ? std::string::npos : cut - from));
+      if (cut == std::string::npos) break;
+      from = cut + 1;
     }
     return out;
   };
