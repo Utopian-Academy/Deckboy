@@ -24,7 +24,8 @@ at its length, and set to one level for its part.
 
 THE FOOTAGE: one note or hit a clip, cut by Windy from Wikimedia Commons
 (and a pool break and a typewriter from the colour set), public domain, CC0,
-CC BY 3.0 and CC BY 4.0, credited in data/demos/collage-clean/CREDITS.txt and
+CC BY 3.0 and CC BY 4.0; the marimba is the Ecuadorian one (James: "except
+the shot with the menora. Please remove and replace that one"). Credited in data/demos/collage-clean/CREDITS.txt and
 data/demos/collage-colour/CREDITS.txt, which go into the song file too. The
 cut clips are on the branch claude/collage-footage, kept out of main for their
 size: pass that branch's data/demos as --media. Each clip is scaled to 432
@@ -48,7 +49,7 @@ NOTES = ["C-", "C#", "D-", "D#", "E-", "F-", "F#", "G-", "G#", "A-", "A#", "B-"]
 
 # Each clip: (folder under --media, file, where the tile looks: x, y, 0-1).
 CLIPS = {
-    "marimba": ("collage-clean", "m22c-Hanukkah_Oh_Hanukkah_p.mp4", 0.62, 0.55),
+    "marimba": ("collage-clean", "n03c-marimba.mp4", 0.28, 0.62),
     "bombarde": ("collage-clean", "n14a-bombarde.mp4", 0.52, 0.45),
     "xirula": ("collage-clean", "n02a-xirula.mp4", 0.55, 0.55),
     "ophicleide": ("collage-clean", "n12a-ophicleide.mp4", 0.55, 0.45),
@@ -141,7 +142,7 @@ def build():
     I = {}
     # TONES: each a single clean note, measured and played at its own pitch
     # (fine is 1/128 semitone). Only notes that hold their pitch made it in.
-    I["marimba"] = song.inst("Marimba", "marimba", 0.00, 0.66, 0.01, base="G-3", rel="1t")
+    I["marimba"] = song.inst("Marimba", "marimba", 0.00, 0.40, 0.01, base="A-4", fine=18, rel="1t")
     I["bombarde"] = song.inst("Bombarde", "bombarde", 0.00, 0.90, 0.01, base="G#4", fine=88, a="1t", rel="1t")
     I["xirula"] = song.inst("Xirula", "xirula", 0.00, 0.80, 0.01, base="D-6", fine=-18, a="1t", rel="1t")
     I["ophicleide"] = song.inst("Ophicleide", "ophicleide", 0.00, 2.00, 0.01, base="A-3", fine=96, a="1t", rel="1t")
