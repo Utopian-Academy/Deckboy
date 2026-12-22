@@ -12593,6 +12593,8 @@ constexpr CliFlagHelp kCliModeHelp[] = {
      "one frame of one transition, composited, no window"},
     {"--effect-bench <token[:amt[:a[:b]]]> [WxH] [frames]",
      "time one effect per frame at a raster"},
+    {"--tracker-picture-bench <effect[,effect...]> [channels] [WxH] [frames]",
+     "time a chain of picture effects on every channel of the music tracker, processor and card"},
     {"--pdf-probe <file> [outdir] [width]",
      "rasterise a slide deck, no window"},
     {"--decode-bench <file> [seconds] [cli]", "decode a file, report gpu/cpu frame counts"},
@@ -12616,7 +12618,7 @@ constexpr CliFlagHelp kCliOptionHelp[] = {
 constexpr const char* kCliModeFlags[] = {
   "--version", "--self-check", "--smoke", "--autosave-check", "--sync-pop-test",
   "--pattern-bench", "--pattern-dump", "--code-dump", "--code-check",
-  "--effect-dump", "--gpu-effect-dump", "--effect-bench", "--image-check", "--transition-dump", "--gpu-transition-dump", "--gpu-source-dump",
+  "--effect-dump", "--gpu-effect-dump", "--effect-bench", "--tracker-picture-bench", "--image-check", "--transition-dump", "--gpu-transition-dump", "--gpu-source-dump",
   "--lower-third-bench",
   "--decode-bench", "--ltc-generate", "--synth-render", "--audio-fx-check", "--mtc-check", "--colour-check",
   "--hap-probe", "--asio-probe", "--asio-tone", "--sheet-probe", "--timer-dump",
@@ -13141,6 +13143,16 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
       if (n > 0) bframes = n;
     }
     return App::runEffectBench(ops[0], bw, bh, bframes);
+  }
+  if (mode == "--tracker-picture-bench") {
+    if (ops.empty()) return missing("<effect[,effect...]> [channels] [WxH] [frames]");
+    int bw = 1080, bh = 1920, channels = 10, frames = 60, seen = 0;
+    for (size_t i = 1; i < ops.size(); ++i) {
+      if (parseCliRaster(ops[i], bw, bh)) continue;
+      const int n = std::atoi(ops[i].c_str());
+      if (n > 0) (seen++ == 0 ? channels : frames) = n;
+    }
+    return App::runTrackerPictureBench(ops[0], channels, bw, bh, frames);
   }
   if (mode == "--transition-dump") {
     if (ops.size() < 4) {

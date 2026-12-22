@@ -456,7 +456,7 @@
   int musicMixHeight(int h) {
     if (musicView_ == MusicView::Pattern) return 0;
     const int line = textLineHeight(fontSmall_) + uiScaled(6);
-    return musicView_ == MusicView::Fx ? std::min(h * 3 / 5, line * 9 + uiScaled(16)) : std::min(h / 2, line * 8 + uiScaled(8));
+    return musicView_ == MusicView::Fx ? std::min(h * 3 / 5, line * 10 + uiScaled(20)) : std::min(h / 2, line * 8 + uiScaled(8));
   }
 
   // What shows how loud: -48 dB at the foot, full scale at the top.
@@ -671,10 +671,12 @@
 
     // -- THE CHAIN, left to right: the channel's sound, or its picture
     if (musicStrip_.kind == StripRef::Channel) {
-      const int tabW = uiScaled(78);
+      // Down the side in the mixer, across the top where the panel is narrow.
+      const int tabW = mixer ? uiScaled(92) : (panel.w - pad * 2) / 2;
       const int count = static_cast<int>(s.channels[static_cast<std::size_t>(musicStrip_.which)].picture.size());
       const auto tab = [&](int k, const char* label, int n, const char* tip) {
-        const SDL_Rect r {panel.x + pad, y + k * (line + uiScaled(6)), tabW - uiScaled(4), line + uiScaled(3)};
+        const SDL_Rect r = mixer ? SDL_Rect {panel.x + pad, y + k * (line + uiScaled(6)), tabW - uiScaled(4), line + uiScaled(3)}
+                                 : SDL_Rect {panel.x + pad + k * tabW, y, tabW - uiScaled(3), line - uiScaled(2)};
         const bool lit = musicChainPicture_ == (k == 1);
         drawUIPanel(r, paletteToggleFill(lit), pal.deep, pal.mid);
         drawCenteredTextSafe(controlRenderer_, fontSmall_, r, deckboy::core::i18n::translate(label) + (n ? " " + std::to_string(n) : std::string()),
@@ -683,7 +685,8 @@
       };
       tab(0, "SOUND", static_cast<int>(strip.fx.size()), "The effects this channel's sound goes through");
       tab(1, "PICTURE", count, "The effects this channel's picture goes through");
-      const SDL_Rect cards {panel.x + tabW, y, panel.w - tabW, panel.y + panel.h - y};
+      const int below = mixer ? 0 : line + pad;
+      const SDL_Rect cards {panel.x + (mixer ? tabW : 0), y + below, panel.w - (mixer ? tabW : 0), panel.y + panel.h - y - below};
       if (musicChainPicture_) {
         renderMusicPictureChain(cards);
         return;
@@ -701,8 +704,8 @@
     const int line = textLineHeight(fontSmall_) + uiScaled(6);
     const int pad = uiScaled(4);
     const int n = static_cast<int>(stack.size());
-    const int slots = std::max(5, std::min(deckboy::music::kMaxPictureFx, n + 1));
-    const int cardW = (panel.w - pad * 2) / slots;
+    const int addW = n < deckboy::music::kMaxPictureFx ? uiScaled(92) : 0;
+    const int cardW = std::min(uiScaled(210), (panel.w - pad * 2 - addW) / std::max(3, n));
     const int cardH = panel.h - pad;
     const int row = std::max(textLineHeight(fontSmall_) + uiScaled(1), std::min(line, cardH / 8));
     for (int k = 0; k < n; ++k) {
@@ -745,12 +748,8 @@
       }
     }
     if (n < deckboy::music::kMaxPictureFx) {
-      const SDL_Rect add {panel.x + pad + n * cardW, panel.y, cardW - uiScaled(4), row + uiScaled(4)};
+      const SDL_Rect add {panel.x + pad + n * cardW, panel.y, addW - uiScaled(4), row + uiScaled(4)};
       musicButton(add, "+ EFFECT", kMbPicAdd, 0, "One of Deckboy's picture effects, on this channel's picture alone");
-      if (n == 0) {
-        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {add.x + add.w + uiScaled(8), add.y + uiScaled(2), panel.w - add.w - uiScaled(16), add.h},
-                     "nothing on this picture: it shows as it was filmed", paletteMix(pal.mid, pal.deep, 0.35));
-      }
     }
   }
 
@@ -1012,7 +1011,23 @@
         failRemoteCommand("MUSIC VIEW: PATTERN, FX or MIX");
         return true;
       }
+      // MUSIC VIEW FX|MIX [strip] [SOUND|PICTURE]: which strip's effects, and which of its two chains.
+      StripRef chosen = musicStrip_;
+      bool picture = musicChainPicture_;
+      for (std::size_t i = 3; i < parts.size(); ++i) {
+        if (word(i) == "SOUND" || word(i) == "PICTURE") picture = word(i) == "PICTURE";
+        else if (!musicParseStrip(parts[i], chosen)) {
+          failRemoteCommand("MUSIC VIEW FX|MIX [strip] [SOUND|PICTURE]");
+          return true;
+        }
+      }
       musicView_ = v == "MIX" ? MusicView::Mix : v == "FX" ? MusicView::Fx : MusicView::Pattern;
+      musicStrip_ = chosen;
+      musicChainPicture_ = picture;
+      if (parts.size() > 3) {
+        musicStripFollows_ = chosen.kind == StripRef::Channel;
+        if (musicStripFollows_) musicCh_ = chosen.which;
+      }
       remoteCommandDetail_ = "view " + deckboy::music::detail::lower(v);
       return true;
     }
