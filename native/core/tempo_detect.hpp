@@ -180,17 +180,18 @@ inline Estimate estimate(const float* mono, std::size_t count, int sampleRate, c
     for (double r : {1.0, 2.0, 0.5, 1.5, 2.0 / 3.0, 4.0 / 3.0, 0.75}) {
       const double cand = bestBpm * r;
       if (cand < opt.minBpm - 0.5 || cand > opt.maxBpm + 0.5) continue;
-      // The best comb near the candidate, at quarter-BPM steps.
-      double near = -1.0, nearBpm = cand;
+      // The best comb close to the candidate, at quarter-BPM steps. (Not
+      // "near": windows.h defines it as nothing.)
+      double closest = -1.0, nearBpm = cand;
       for (double b = cand - 1.0; b <= cand + 1.0 + 1e-9; b += 0.25) {
         double ph = 0.0;
         const double c = detail::bestComb(env, 60.0 * fps / b, ph);
-        if (c > near) {
-          near = c;
+        if (c > closest) {
+          closest = c;
           nearBpm = b;
         }
       }
-      const double score = near * prior(nearBpm);
+      const double score = closest * prior(nearBpm);
       if (score > familyBest) {
         familyBest = score;
         familyBpm = nearBpm;
