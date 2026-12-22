@@ -5137,7 +5137,7 @@ class App {
 
   // END ACTION and its goto target: two rows, on every kind of cue that has an
   // end action. "inherit" says what it comes to, because on a new cue that is
-  // hold last (Settings > Playlist > Pause at end), not the next cue.
+  // hold last (Settings > System > Pause at end), not the next cue.
   int inspDrawEndActionRows(const InspectorCtx& ix, int rowY, const Cue& cue) {
     std::string label = cueEndActionLabel(cue.endAction);
     if (cue.endAction == CueEndAction::Inherit) {

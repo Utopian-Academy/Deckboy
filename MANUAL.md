@@ -764,7 +764,8 @@ Each cue's **end action** decides what happens when it finishes:
 
 Click the inspector's **end action** row (or press **X**) to go round them. A
 new cue reads **inherit**, which follows its loop and hold switches: with
-Settings > Playlist > *Pause at end* on, as it is by default, that is hold.
+Settings > System > PLAYLIST PREFERENCES > *Pause at end* on, as it is by
+default, that is hold.
 Clips, sounds, pictures, patterns, live sources and composites have an end
 action. A picture needs a duration to have an end.
 
