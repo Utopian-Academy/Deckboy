@@ -6417,3 +6417,15 @@ the tracker source fills its output's shape	de tracker-bron vult de vorm van zij
 the tracker source is 9:16, as PoopTracker's video	de tracker-bron is 9:16, zoals de video van PoopTracker
 there is no {1}xx effect here	hier bestaat geen {1}xx-effect
 the demo song is not in this download	het demonummer zit niet in deze download
+to {1} BPM	naar {1} BPM
+synced to {1} BPM: {2}x	gesynchroniseerd op {1} BPM: {2}x
+no steady beat found	geen vaste beat gevonden
+find its tempo first	zoek eerst het tempo
+select a clip or a sound to find its tempo	kies een clip of geluid om het tempo te vinden
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	Het tempo van de track, gevonden uit het geluid. Klik om het te vinden; - en + halveren en verdubbelen het
+Set the speed so it plays at the VJ tempo; the pitch stays	Zet de snelheid zo dat het op het VJ-tempo speelt; de toonhoogte blijft
+find	vinden
+finding...	zoeken...
+tempo: {1} BPM	tempo: {1} BPM
+tempo	tempo
+sync	sync

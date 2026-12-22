@@ -484,6 +484,10 @@ jobs:
       - name: Slides and PDFs render at full size
         run: python3 tools/check_pdf_render.py --exe ./build/Deckboy
 
+      # The DJ decks' tempo: found from a real song, synced, saved and reopened.
+      - name: DJ tempo and sync
+        run: python3 tools/check_dj_tempo.py --exe ./build/Deckboy
+
       # The bidi algorithm against Unicode's own conformance files, for the
       # Unicode version its tables were generated from: about 860,000 cases,
       # every one of which must pass. Fetched rather than kept in the repo --

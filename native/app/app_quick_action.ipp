@@ -735,6 +735,10 @@
       case QuickAction::LoopCountInc:    adjustSelectedLoopCount( 1); break;
       case QuickAction::SpeedDec:        adjustSelectedSpeed(-dragOr(0.25f, 0.01f)); break;
       case QuickAction::SpeedInc:        adjustSelectedSpeed(dragOr(0.25f, 0.01f)); break;
+      case QuickAction::TempoHalf:       scaleSelectedTempo(0.5); break;
+      case QuickAction::TempoDouble:     scaleSelectedTempo(2.0); break;
+      case QuickAction::TempoDetect:     detectSelectedTempo(); break;
+      case QuickAction::TempoSync:       syncSelectedTempo(); break;
       case QuickAction::DirectionPrev:   stepSelectedDirection(-1); break;
       case QuickAction::DirectionNext:   stepSelectedDirection(1); break;
       case QuickAction::AudioGainDec:    adjustSelectedAudioGain(-dragOr(1.0f, 0.1f)); break;

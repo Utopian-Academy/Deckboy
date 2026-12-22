@@ -1318,6 +1318,22 @@ with a mouse. QUANTISE 1, 2 and 4 are bars; ON keeps the length you had.
 LINK STATUS answers `off`, `on, 3 peers`, or `unavailable` in a build without
 Link.
 
+### A track's tempo, and SYNC
+
+For mixing like a DJ, a clip or a sound has a **tempo** row and a **sync**
+row under PLAYBACK. Click **tempo** and Deckboy listens to the file's first
+four minutes and finds its beats per minute and where its first beat falls; the
+row then reads, say, **120 BPM**, and the tempo is saved with the cue. The
+sound alone cannot tell a track at 87 from one at 174, so **-** halves the tempo
+and **+** doubles it. **sync** sets the cue's speed so it plays at the VJ tempo
+(TAP, a typed BPM or Ableton Link set it, as above); the pitch stays where it
+was. A track at 87 meets a desk at 174 at its own speed, not twice it.
+
+The tempo is found for a steady beat; a track that speeds up gets its average,
+and one with no steady beat says so. Remote:
+`TEMPO [STATUS] | DETECT | SET <bpm> | HALF | DOUBLE | SYNC` on the focused
+playlist's selected cues.
+
 ### Layer blend modes
 
 A playlist that is a layer on an output has a **blend**: how its picture

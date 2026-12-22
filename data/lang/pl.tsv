@@ -6465,3 +6465,15 @@ the tracker source fills its output's shape	źródło trackera wypełnia kształ
 the tracker source is 9:16, as PoopTracker's video	źródło trackera ma 9:16, jak wideo PoopTrackera
 there is no {1}xx effect here	nie ma tu efektu {1}xx
 the demo song is not in this download	utworu demonstracyjnego nie ma w tym pobraniu
+to {1} BPM	na {1} BPM
+synced to {1} BPM: {2}x	zsynchronizowano do {1} BPM: {2}x
+no steady beat found	nie znaleziono równego rytmu
+find its tempo first	najpierw znajdź tempo
+select a clip or a sound to find its tempo	wybierz klip lub dźwięk, aby znaleźć tempo
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	Tempo utworu, znalezione z dźwięku. Kliknij, aby je znaleźć; - i + dzielą je na pół i podwajają
+Set the speed so it plays at the VJ tempo; the pitch stays	Ustawia prędkość tak, by grało w tempie VJ; wysokość dźwięku zostaje
+sync	synchro
+find	znajdź
+finding...	szukam...
+tempo: {1} BPM	tempo: {1} BPM
+tempo	tempo

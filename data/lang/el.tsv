@@ -6489,3 +6489,15 @@ the tracker source fills its output's shape	η πηγή tracker γεμίζει �
 the tracker source is 9:16, as PoopTracker's video	η πηγή tracker είναι 9:16, όπως το βίντεο του PoopTracker
 there is no {1}xx effect here	δεν υπάρχει εφέ {1}xx εδώ
 the demo song is not in this download	το τραγούδι επίδειξης δεν περιλαμβάνεται σε αυτή τη λήψη
+to {1} BPM	σε {1} BPM
+tempo: {1} BPM	ρυθμός: {1} BPM
+synced to {1} BPM: {2}x	συγχρονίστηκε σε {1} BPM: {2}x
+no steady beat found	δεν βρέθηκε σταθερός ρυθμός
+find its tempo first	βρείτε πρώτα τον ρυθμό
+select a clip or a sound to find its tempo	επιλέξτε κλιπ ή ήχο για να βρείτε τον ρυθμό
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	Ο ρυθμός του κομματιού, από τον ήχο του. Κάντε κλικ για να τον βρείτε· - και + τον υποδιπλασιάζουν και τον διπλασιάζουν
+Set the speed so it plays at the VJ tempo; the pitch stays	Ρυθμίζει την ταχύτητα ώστε να παίζει στον ρυθμό του VJ· το τονικό ύψος μένει
+tempo	ρυθμός
+sync	συγχρ.
+find	εύρεση
+finding...	αναζήτηση...

@@ -6493,3 +6493,15 @@ the tracker source fills its output's shape	tracker-lähde täyttää ulostulons
 the tracker source is 9:16, as PoopTracker's video	tracker-lähde on 9:16, kuten PoopTrackerin video
 there is no {1}xx effect here	tässä ei ole efektiä {1}xx
 the demo song is not in this download	demokappale ei ole tässä latauksessa
+to {1} BPM	{1} BPM:ään
+synced to {1} BPM: {2}x	tahdistettu {1} BPM: {2}x
+no steady beat found	tasaista sykettä ei löytynyt
+find its tempo first	etsi ensin tempo
+select a clip or a sound to find its tempo	valitse klippi tai ääni tempon etsimiseksi
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	Kappaleen tempo äänestä etsittynä. Napsauta etsiäksesi; - ja + puolittavat ja tuplaavat sen
+Set the speed so it plays at the VJ tempo; the pitch stays	Aseta nopeus niin, että se soi VJ-tempossa; sävelkorkeus pysyy
+sync	tahdista
+find	etsi
+finding...	etsitään...
+tempo: {1} BPM	tempo: {1} BPM
+tempo	tempo

@@ -11,6 +11,11 @@
 - New: **Echo**, a fourth Swirl mode, after James's spiral clip: rings of strong colour laid down again and again, each one shrinking and turning into the eye, so they sweep into smooth spiral sheets with a fine lit line for every ring. Each sheet casts a shadow on the ones behind it and the deeper ones darken, so the eye reads as a tunnel. The colour walks through the palette and slowly round the wheel. Flow brings a second and third eye in now and then, folding the bands round them in marbled curls; twist sets how tightly the arms wind, zoom the size of the rings, speed how fast they fall. Echo is drawn per pixel with soft edges, at the output's full size on the graphics card (like Lumia, Illusion and the Tunneller), and on the CPU where there is no card, at up to 960 pixels across and stretched smoothly. Its picture is not made of cells, so **pixels** does not apply to it. Remote: `SWIRL MODE 3`. Companion: Echo in **Swirl: mode** and a SWIRL ECHO preset.
 - New: **Swirl's Strata and Paint are drawn on the graphics card** too, like Echo, with the same picture as on the CPU, cell for cell. The original Swirl mode stays on the CPU.
 
+### DJ decks
+- New: **a track's tempo.** A clip or a sound has a **tempo** row: click it and Deckboy finds the track's beats per minute and its first beat from its sound, and keeps them with the cue. **-** and **+** halve and double it, since the sound cannot tell 87 from 174. Remote: `TEMPO DETECT`, `TEMPO SET <bpm>`, `TEMPO HALF|DOUBLE`.
+- New: **sync.** The **sync** row sets the cue's speed so it plays at the VJ tempo (tap, typed BPM or Ableton Link), with its pitch kept. Remote: `TEMPO SYNC`.
+- New: **a sound cue shows its speed** under PLAYBACK, as a clip always did.
+
 ## 2026-12-20 - v0.99.437 (the Time Tunneller on the graphics card, its machines' own controls, see-through glow and styles, Light Sweep)
 
 ### The Sutekh Time Tunneller

@@ -6501,3 +6501,15 @@ the tracker source fills its output's shape	джерело трекера зап
 the tracker source is 9:16, as PoopTracker's video	джерело трекера 9:16, як відео PoopTracker
 there is no {1}xx effect here	тут немає ефекту {1}xx
 the demo song is not in this download	демо-пісні немає в цьому завантаженні
+to {1} BPM	на {1} BPM
+tempo: {1} BPM	темп: {1} BPM
+synced to {1} BPM: {2}x	синхронізовано на {1} BPM: {2}x
+no steady beat found	рівного ритму не знайдено
+find its tempo first	спершу визначте темп
+select a clip or a sound to find its tempo	виберіть кліп або звук, щоб визначити темп
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	Темп треку, визначений за звуком. Натисніть, щоб визначити; - і + ділять його навпіл і подвоюють
+Set the speed so it plays at the VJ tempo; the pitch stays	Задати швидкість так, щоб грав у темпі VJ; висота тону лишається
+tempo	темп
+sync	синхр.
+find	знайти
+finding...	пошук...

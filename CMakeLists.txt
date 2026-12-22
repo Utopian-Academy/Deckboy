@@ -1690,6 +1690,13 @@ if(BUILD_TESTING)
 endif()
 
 if(BUILD_TESTING)
+  # The DJ decks' tempo finder on made-up tracks with known answers: header-only.
+  add_executable(deckboy-tempo-detect-check tools/tempo_detect_check.cpp)
+  target_include_directories(deckboy-tempo-detect-check PRIVATE native)
+  add_test(NAME tempo-detect COMMAND deckboy-tempo-detect-check)
+endif()
+
+if(BUILD_TESTING)
   # Domain-only parameter contract: no main.cpp, media engine or shader compiler.
   add_executable(deckboy-numeric-params-check tools/numeric_params_check.cpp native/core/utils.cpp)
   add_dependencies(deckboy-numeric-params-check deckboy_generate_version)

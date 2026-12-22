@@ -6504,3 +6504,15 @@ the tracker source fills its output's shape	Tracker स्रोत अपने
 the tracker source is 9:16, as PoopTracker's video	Tracker स्रोत 9:16 है, PoopTracker के वीडियो की तरह
 there is no {1}xx effect here	यहाँ {1}xx इफ़ेक्ट नहीं है
 the demo song is not in this download	डेमो गीत इस डाउनलोड में नहीं है
+to {1} BPM	{1} BPM पर
+tempo: {1} BPM	टेम्पो: {1} BPM
+synced to {1} BPM: {2}x	{1} BPM से सिंक किया: {2}x
+no steady beat found	कोई स्थिर बीट नहीं मिली
+find its tempo first	पहले इसका टेम्पो ढूँढें
+select a clip or a sound to find its tempo	इसका टेम्पो ढूँढने के लिए कोई क्लिप या ध्वनि चुनें
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	ट्रैक का टेम्पो, उसकी ध्वनि से निकाला गया। ढूँढने के लिए क्लिक करें; - और + इसे आधा और दोगुना करते हैं
+Set the speed so it plays at the VJ tempo; the pitch stays	गति ऐसी सेट करता है कि यह VJ टेम्पो पर बजे; सुर वही रहता है
+tempo	टेम्पो
+sync	सिंक
+find	ढूँढें
+finding...	ढूँढ रहे हैं...

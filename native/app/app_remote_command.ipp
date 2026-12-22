@@ -11667,6 +11667,10 @@
       remoteCommandDetail_ = had ? "dismissed" : "nothing was up";
       return;
     }
+    if (command == "TEMPO") {   // a track's tempo and SYNC, for the DJ decks (app_dj_tempo.ipp)
+      handleTempoCommand(parts);
+      return;
+    }
     if (command == "INFO") {   // the info panel over the monitor (app_info_panel.ipp)
       handleInfoCommand(parts);
       return;

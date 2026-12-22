@@ -6513,3 +6513,15 @@ the tracker source fills its output's shape	مصدر المتتبع يملأ ش�
 the tracker source is 9:16, as PoopTracker's video	مصدر المتتبع بنسبة 9:16، مثل فيديو PoopTracker
 there is no {1}xx effect here	لا يوجد مؤثر {1}xx هنا
 the demo song is not in this download	أغنية العرض غير موجودة في هذا التنزيل
+to {1} BPM	إلى {1} BPM
+tempo: {1} BPM	الإيقاع: {1} BPM
+synced to {1} BPM: {2}x	تمت المزامنة مع {1} BPM: {2}x
+no steady beat found	لم يُعثر على إيقاع ثابت
+find its tempo first	اعثر على إيقاعه أولاً
+select a clip or a sound to find its tempo	اختر مقطعاً أو صوتاً لإيجاد إيقاعه
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	إيقاع المقطوعة، مستخرج من صوتها. انقر لإيجاده؛ - و + تنصّفانه وتضاعفانه
+Set the speed so it plays at the VJ tempo; the pitch stays	يضبط السرعة لتعمل على إيقاع الـVJ؛ تبقى طبقة الصوت
+tempo	الإيقاع
+sync	مزامنة
+find	إيجاد
+finding...	جارٍ البحث...

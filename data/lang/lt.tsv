@@ -6222,3 +6222,15 @@ the tracker source fills its output's shape	trekerio šaltinis užpildo savo iš
 the tracker source is 9:16, as PoopTracker's video	trekerio šaltinis yra 9:16, kaip PoopTracker vaizdo įrašas
 there is no {1}xx effect here	čia nėra efekto {1}xx
 the demo song is not in this download	demonstracinės dainos šiame atsisiuntime nėra
+to {1} BPM	į {1} BPM
+tempo: {1} BPM	tempas: {1} BPM
+synced to {1} BPM: {2}x	sinchronizuota su {1} BPM: {2}x
+no steady beat found	pastovaus ritmo nerasta
+find its tempo first	pirmiausia nustatykite tempą
+select a clip or a sound to find its tempo	pasirinkite klipą ar garsą, kad nustatytumėte tempą
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	Kūrinio tempas, nustatytas iš garso. Spustelėkite, kad nustatytumėte; - ir + jį perpus sumažina ir padvigubina
+Set the speed so it plays at the VJ tempo; the pitch stays	Nustato greitį, kad grotų VJ tempu; aukštis lieka
+tempo	tempas
+sync	sinchr.
+find	nustatyti
+finding...	ieškoma...

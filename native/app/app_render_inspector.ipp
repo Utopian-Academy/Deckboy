@@ -1224,6 +1224,20 @@
                      QuickAction::ToggleLoop, false, false, "Playback speed: 0.25–4.0×");
         rowCursor += 1;
 
+        // THE DJ DECKS (app_dj_tempo.ipp): the track's tempo, - and + halve and
+        // double it, a click finds it; SYNC plays it at the VJ tempo.
+        if (cueHasTempo(*selectedCue)) {
+          drawQuickRow(ry + kRowStep * rowCursor, "tempo", QuickAction::TempoHalf, cueTempoText(*selectedCue),
+                       QuickAction::TempoDouble, QuickAction::TempoDetect, false, false,
+                       "The track's tempo, found from its sound. Click to find it; - and + halve and double it");
+          rowCursor += 1;
+          drawQuickRow(ry + kRowStep * rowCursor, "sync", QuickAction::TempoSync,
+                       deckboy::core::i18n::format("to {1} BPM", {formatBpm(project_.vjTempoBpm)}),
+                       QuickAction::TempoSync, QuickAction::TempoSync, false, false,
+                       "Set the speed so it plays at the VJ tempo; the pitch stays");
+          rowCursor += 1;
+        }
+
         if (cueDirectionApplies(*selectedCue)) {
           drawQuickRow(ry + kRowStep * rowCursor, "direction", QuickAction::DirectionPrev,
                        cueDirectionStateText(*selectedCue), QuickAction::DirectionNext,
@@ -2651,6 +2665,21 @@
           drawQuickRow(playbackY, "repeats", QuickAction::LoopCountDec, loopStr, QuickAction::LoopCountInc,
                        QuickAction::ToggleLoop, false, false, "Fixed repeat count — 0 = infinite");
         }
+        playbackY += kRowStep;
+        // A SOUND'S SPEED AND TEMPO, for the DJ decks (app_dj_tempo.ipp). A
+        // sound cue always had a speed (the engine plays it), but no row for
+        // it, and SYNC changes it.
+        drawQuickRow(playbackY, "speed", QuickAction::SpeedDec, fmtFloat(selectedCue->playbackSpeed, 2) + "x",
+                     QuickAction::SpeedInc, QuickAction::ToggleLoop, false, false, "Playback speed: 0.25–4.0×");
+        playbackY += kRowStep;
+        drawQuickRow(playbackY, "tempo", QuickAction::TempoHalf, cueTempoText(*selectedCue),
+                     QuickAction::TempoDouble, QuickAction::TempoDetect, false, false,
+                     "The track's tempo, found from its sound. Click to find it; - and + halve and double it");
+        playbackY += kRowStep;
+        drawQuickRow(playbackY, "sync", QuickAction::TempoSync,
+                     deckboy::core::i18n::format("to {1} BPM", {formatBpm(project_.vjTempoBpm)}),
+                     QuickAction::TempoSync, QuickAction::TempoSync, false, false,
+                     "Set the speed so it plays at the VJ tempo; the pitch stays");
         playbackY += kRowStep;
       }
       finishInspectorSection(playbackSection, playbackY);

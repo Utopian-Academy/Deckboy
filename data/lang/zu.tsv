@@ -6485,3 +6485,15 @@ the tracker source fills its output's shape	umthombo we-tracker ugcwalisa isimo 
 the tracker source is 9:16, as PoopTracker's video	umthombo we-tracker ungu-9:16, njengevidiyo ye-PoopTracker
 there is no {1}xx effect here	awukho umphumela we-{1}xx lapha
 the demo song is not in this download	ingoma yesibonelo ayikho kulokhu okulandiwe
+to {1} BPM	ku {1} BPM
+tempo: {1} BPM	ijubane: {1} BPM
+synced to {1} BPM: {2}x	kuvumelaniswe ne-{1} BPM: {2}x
+no steady beat found	ayitholakalanga isigqi esizinzile
+find its tempo first	thola ijubane layo kuqala
+select a clip or a sound to find its tempo	khetha isiqeshana noma umsindo ukuze uthole ijubane
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	Ijubane lethrekhi, elitholwe emsindweni walo. Chofoza ukuze ulithole; - no-+ ziyalihhafa futhi ziliphindaphinde kabili
+Set the speed so it plays at the VJ tempo; the pitch stays	Setha ijubane ukuze idlale ngejubane le-VJ; iphimbo lihlala linjalo
+tempo	ijubane
+sync	vumelanisa
+find	thola
+finding...	iyathola...

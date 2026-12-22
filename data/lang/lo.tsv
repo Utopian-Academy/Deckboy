@@ -6407,3 +6407,15 @@ the tracker source fills its output's shape	ແຫຼ່ງ Tracker ເຕັມ
 the tracker source is 9:16, as PoopTracker's video	ແຫຼ່ງ Tracker ເປັນ 9:16 ຄື ວິດີໂອ ຂອງ PoopTracker
 there is no {1}xx effect here	ບໍ່ມີ ເອັບເຟັກ {1}xx ຢູ່ນີ້
 the demo song is not in this download	ການດາວໂຫຼດນີ້ບໍ່ມີເພງຕົວຢ່າງ
+to {1} BPM	ເປັນ {1} BPM
+tempo: {1} BPM	ຈັງຫວະ: {1} BPM
+synced to {1} BPM: {2}x	ຊິງກັບ {1} BPM ແລ້ວ: {2}x
+no steady beat found	ບໍ່ພົບຈັງຫວະທີ່ສະໝ່ຳສະເໝີ
+find its tempo first	ຊອກຈັງຫວະຂອງມັນກ່ອນ
+select a clip or a sound to find its tempo	ເລືອກຄລິບ ຫຼື ສຽງ ເພື່ອຊອກຈັງຫວະ
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	ຈັງຫວະຂອງເພງ, ຊອກຈາກສຽງ. ຄລິກເພື່ອຊອກ; - ແລະ + ຫານເຄິ່ງ ແລະ ເພີ່ມສອງເທົ່າ
+Set the speed so it plays at the VJ tempo; the pitch stays	ຕັ້ງຄວາມໄວໃຫ້ຫຼິ້ນຕາມຈັງຫວະ VJ; ລະດັບສຽງຄືເກົ່າ
+tempo	ຈັງຫວະ
+sync	ຊິງ
+find	ຊອກ
+finding...	ກຳລັງຊອກ...
