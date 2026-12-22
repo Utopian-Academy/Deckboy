@@ -91,6 +91,9 @@ nowhere near done, and the README linked a release page that did not exist.
 | `native/app/app_render_settings.ipp` | Settings modal render |
 | `native/app/app_settings_actions.ipp` | Settings action handler (`handleSettingsClick` and its Part2/Part3), included by `app_render_settings.ipp` |
 | `native/app/app_render_output.ipp` | Output compositor → window/NDI/DeckLink/Spout blit |
+| `native/app/app_presenter_view.ipp` | The presenter screen and the prompter, included by `app_render_output.ipp` |
+| `native/app/app_render_titles.ipp` | Lower thirds and text cues drawn on an output, included by `app_render_output.ipp` |
+| `native/app/app_test_card.ipp` | The output test card and its movie export, included by `app_render_output.ipp` |
 | `native/app/app_output_mgmt.ipp` | Output lifecycle: windows, displays, audio devices and patching, runtimes, warp. Includes the three below where their code used to stand |
 | `native/app/app_output_audio.ipp` | The system playback device, the output limiter and card effects, the main audio device, LTC out and in, audio input |
 | `native/app/app_output_egress.ipp` | Recording, SRT/RTMP streams, the ffmpeg stream writer, the preview tap, HDR readback, `sendOutputStreamFrame()` |

@@ -151,14 +151,14 @@ def audit_settings_ids(values):
 # `Base + decks.size()` reserves a slot for every deck there can ever be.
 def size_limits(root):
     constants = read(os.path.join(root, "native", "core", "constants.hpp"))
-    cue_mgmt = read(os.path.join(root, "native", "app", "app_cue_mgmt.ipp"))
+    media_convert = read(os.path.join(root, "native", "app", "app_media_convert.ipp"))
     limits = {}
     for name in ("kMaxDecks", "kMaxOutputs"):
         match = re.search(r"constexpr\s+int\s+%s\s*=\s*(\d+)" % name, constants)
         if match:
             limits[name] = int(match.group(1))
     catalog = re.search(r"encoderFormatCatalog\(\)\s*\{.*?kFormats\s*\{(.*?)\n\s*\};",
-                        cue_mgmt, re.S)
+                        media_convert, re.S)
     if catalog:
         limits["formats"] = len(re.findall(r"^\s*\{\"", catalog.group(1), re.M))
     main_cpp = read(os.path.join(root, "native", "main.cpp"))

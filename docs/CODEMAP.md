@@ -45,13 +45,17 @@ bodies of App**, not separate translation units. The whole app plus engine is
 | `app/app_output_audio.ipp` | 900 | System playback device, output limiter and card effects, LTC out and in, audio input (included by `app_output_mgmt.ipp`) |
 | `app/app_output_egress.ipp` | 4,500 | Recording, SRT/RTMP streams and the ffmpeg writer, preview tap, HDR readback (included by `app_output_mgmt.ipp`) |
 | `app/app_output_network.ipp` | 1,600 | NDI, DeckLink, Spout, ST 2110, NMOS (included by `app_output_mgmt.ipp`) |
-| `app/app_cue_transport.ipp` | 6,900 | Take/go/stop/seek, deck transitions, auto-advance, overlay (PIP/lower-third) runtimes, panic profiles |
+| `app/app_cue_transport.ipp` | 5,800 | Take/go/stop/seek, deck transitions, auto-advance, overlay (PIP/lower-third) runtimes, panic profiles |
 | `app/app_control_cues.ipp` | 2,500 | MIDI, timecode, script, DMX, network cues, the audio matrix, MIDI files, presets, lower thirds (included by `app_cue_transport.ipp`) |
+| `app/app_effect_presets.ipp` | 450 | Effect chain presets: the preset files, saving, loading, the "..." menu (included by `app_cue_transport.ipp`) |
+| `app/app_pip_composite.ipp` | 700 | Picture-in-picture source, target, corner and size; attached overlays; composite cue slots (included by `app_cue_transport.ipp`) |
 | `app/app_cue_triggers.ipp` | 800 | Hotkey/MIDI/OSC/time triggers, timecode chase, integration events (included by `app_cue_transport.ipp`) |
 | `app/app_cue_settings.ipp` | 1,500 | The selected cue's setters: end action, geometry, keying, markers, timers, direction (included by `app_cue_transport.ipp`) |
 | `app/app_render_main.ipp` | 2,800 | Control-window Program/Transport panel, timeline, inspector host, loading animations |
 | `app/app_project_state.ipp` | 2,600 | `saveProject`/`loadProject` (tab-delimited `.deckboy`), STATUS/STATE JSON snapshot builders, undo snapshots, workspace persistence |
-| `app/app_cue_mgmt.ipp` | 2,200 | Import (async ffprobe), add/delete/reorder cues, cue editing actions, clipboard |
+| `app/app_cue_mgmt.ipp` | 6,800 | Import (async ffprobe), add/delete/reorder cues, cue editing actions, clipboard |
+| `app/app_cue_import.ipp` | 1,300 | Surf, slide decks, M3U lists, notes into cues, watch folders, media browser (included by `app_cue_mgmt.ipp`) |
+| `app/app_media_convert.ipp` | 1,400 | The media converter, encoder catalog and settings, still of a frame, HAP/datamosh prep (included by `app_cue_mgmt.ipp`) |
 | `app/app_remote_command.ipp` | 2,100 | `handleRemoteCommand()` text-command dispatcher (Companion/OSC/HyperDeck all funnel here) |
 | `app/app_render_settings.ipp` | 5,500 | Settings modal render |
 | `app/app_settings_actions.ipp` | 3,000 | `handleSettingsClick` Part1/2/3 and the phone, sync and no-screen handlers (included by `app_render_settings.ipp`) |
@@ -60,7 +64,10 @@ bodies of App**, not separate translation units. The whole app plus engine is
 | `app/app_render_control.ipp` | 1,400 | Playlist column, cue rows, header/footer chrome |
 | `app/app_input.ipp` | 1,100 | Keyboard + mouse dispatch, hotkeys |
 | `app/app_ui_widgets.ipp` | 1,000 | Dropdowns, inline text editor, toasts, context menus |
-| `app/app_render_output.ipp` | 900 | Per-output compositor: deck layers → output texture → window present + egress capture (`SDL_RenderReadPixels` → convert) |
+| `app/app_render_output.ipp` | 3,800 | Per-output compositor: deck layers → output texture → window present + egress capture (`SDL_RenderReadPixels` → convert) |
+| `app/app_presenter_view.ipp` | 1,100 | Presenter screen (four panels, layouts, stills, notes) and the prompter (included by `app_render_output.ipp`) |
+| `app/app_render_titles.ipp` | 1,900 | Lower thirds and text cues on an output (included by `app_render_output.ipp`) |
+| `app/app_test_card.ipp` | 600 | The output test card and its movie export (included by `app_render_output.ipp`) |
 | `app/app_accessors.ipp` | 700 | Focused deck/output/cue accessors, small state helpers |
 | `app/app_smoke.ipp` | 700 | `--smoke` / `--self-check` harness |
 | `app/app_update.ipp` | 650 | Per-tick `update()`: event pump, async future polling, display poll, output recovery poll |
