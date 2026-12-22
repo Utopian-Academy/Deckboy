@@ -8273,6 +8273,7 @@ void MediaEngine::queueTrackerMusic() {
   // older than what was pulled, and the picture and the rows wait for it.
   const double chainSeconds =
     chain ? static_cast<double>(audioChainLatencyFrames_.load(std::memory_order_relaxed)) / rate : 0.0;
+  live.deckSeen().lateUs.store(static_cast<int>(std::lround(chainSeconds * 1e6)), std::memory_order_relaxed);
   if (chain) {
     limiterScratch_.resize(static_cast<std::size_t>(kChunkFrames) * 2);
     limiterFramePeak_.resize(static_cast<std::size_t>(kChunkFrames));
