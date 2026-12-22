@@ -301,6 +301,38 @@ NeonMoment neonDriftMoment(const NeonDriftSettings& set, double animTime, bool f
 // The CPU picture: at the frame's size, on the internal raster its detail
 // gives, scaled up. Only where the card cannot draw it (no card, or a look
 // on the cue the card does not carry) and for the desk's own copies.
+// A SLOW PROCESSOR (a Pi 3 has no card Deckboy can draw this on) would take
+// seconds over one frame at the detail's raster and hold the output still.
+// So each cue's raster follows how long its last frame took: down towards
+// 96 across while a frame takes longer than kNeonCpuBudgetMs, back up to the
+// detail's own raster when there is room. Off for the reference dumps, which
+// must draw at exactly the detail's raster (setNeonDriftAdaptive).
+static std::atomic<bool>& neonDriftAdaptive() {
+  static std::atomic<bool> on {true};
+  return on;
+}
+static constexpr double kNeonCpuBudgetMs = 40.0;
+static constexpr int kNeonCpuFloor = 96;
+
+static int neonDriftAcross(const std::string& cueId, int detail, double lastMs, bool update) {
+  static std::mutex mutex;
+  static std::unordered_map<std::string, int> across;
+  std::lock_guard<std::mutex> lock(mutex);
+  const int top = deckboy::neondrift::rasterAcross(detail);
+  auto it = across.find(cueId);
+  int now = it == across.end() ? top : std::min(it->second, top);
+  if (update && lastMs > 0.0) {
+    // The work goes with the raster's area, so its width with the root.
+    const double want = now * std::sqrt(kNeonCpuBudgetMs / lastMs);
+    const double eased = lastMs > kNeonCpuBudgetMs ? want : now + (want - now) * 0.25;
+    now = std::clamp(static_cast<int>(std::lround(eased)), kNeonCpuFloor, top);
+    across[cueId] = now;
+  }
+  return now;
+}
+
+void MediaEngine::setNeonDriftAdaptive(bool on) { neonDriftAdaptive().store(on); }
+
 void buildNeonDrift(DecodedFrame& frame, double animTime, const NeonDriftSettings& set, const std::string& cueId) {
   const int W = frame.width, H = frame.height;
   if (W <= 0 || H <= 0) return;
@@ -310,11 +342,18 @@ void buildNeonDrift(DecodedFrame& frame, double animTime, const NeonDriftSetting
   const deckboy::neondrift::Controls c = neonDriftControls(set, cueId);
   const NeonMoment own = neonDriftMoment(set, animTime, false);
   static thread_local std::vector<float> scratch;
+  const bool adapt = neonDriftAdaptive().load();
+  const int across = adapt ? neonDriftAcross(cueId, c.detail, 0.0, false) : 0;
+  const auto started = std::chrono::steady_clock::now();
   deckboy::neondrift::renderAt(st, c, W, H, frame.pixels.data(),
                                [](int height, int width, auto&& fn) {
                                  deckboy::effects::detail::parallelRows(height, width, fn);
                                },
-                               &scratch, &own.view);
+                               &scratch, &own.view, across);
+  if (adapt) {
+    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count();
+    neonDriftAcross(cueId, c.detail, ms, true);
+  }
 }
 
 // planNeonDriftSource - one moment of Neon Drift for the card (gpu_effects.hlsl

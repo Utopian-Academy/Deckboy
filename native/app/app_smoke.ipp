@@ -7486,6 +7486,8 @@
     cue.width = w;
     cue.height = h;
     // Neon Drift's own files load in the background: the dump waits for them.
+    // DECKBOY_NEON_ADAPTIVE=1 keeps the slow-processor raster on, to test it.
+    if (id == "neondrift") MediaEngine::setNeonDriftAdaptive(std::getenv("DECKBOY_NEON_ADAPTIVE") != nullptr);
     if (id == "neondrift" && !MediaEngine::awaitNeonDriftAssets(cue, 120000)) {
       std::cerr << "pattern-dump: Neon Drift's files did not load in time\n";
     }

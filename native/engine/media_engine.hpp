@@ -142,6 +142,10 @@ class MediaEngine {
   // timeoutMs, until every one has loaded or failed (a dump and a test, which
   // must not draw the moment before they arrive). True when all are in.
   static bool awaitNeonDriftAssets(const Cue& cue, int timeoutMs);
+  // Neon Drift's CPU picture lowers its raster while frames come slowly (a
+  // processor with no usable card). Off for reference dumps, which must draw
+  // at the detail's own raster.
+  static void setNeonDriftAdaptive(bool on);
   // The desk's small picture of a source made on the card, at frame's size
   // (set by the caller), traced on the CPU at a quarter of the rays.
   static void buildGpuSourceDeskPicture(DecodedFrame& frame, const Cue& cue, double animTime);

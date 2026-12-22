@@ -1151,9 +1151,10 @@ inline void packForCard(const Scene& S, int detail, float* tab) {
 }
 
 // The internal raster for an output size and detail.
-inline void rasterFor(int outW, int outH, int detail, int& iw, int& ih) {
-  const int across = detail <= 0 ? 480 : detail == 1 ? 800 : 1280;
-  iw = std::min(outW, across);
+inline int rasterAcross(int detail) { return detail <= 0 ? 480 : detail == 1 ? 800 : 1280; }
+inline void rasterFor(int outW, int outH, int detail, int& iw, int& ih, int across = 0) {
+  if (across <= 0) across = rasterAcross(detail);
+  iw = std::max(1, std::min(outW, across));
   ih = std::max(1, (outH * iw + outW / 2) / outW);
 }
 
@@ -1161,10 +1162,10 @@ inline void rasterFor(int outW, int outH, int detail, int& iw, int& ih) {
 // row-parallel helper: par(rows, work, [&](int y0, int y1) { ... }).
 template <typename Par>
 inline void renderAt(const State& st, const Controls& c, int outW, int outH, std::uint8_t* rgba, Par&& par,
-                     std::vector<float>* scratch = nullptr, const Assets* assets = nullptr) {
+                     std::vector<float>* scratch = nullptr, const Assets* assets = nullptr, int across = 0) {
   if (outW <= 0 || outH <= 0) return;
   int iw, ih;
-  rasterFor(outW, outH, c.detail, iw, ih);
+  rasterFor(outW, outH, c.detail, iw, ih, across);
   const Scene S = sceneFor(st, c, outW, outH, assets);
   const int steps = stepsFor(c.detail);
   std::vector<float> local;
