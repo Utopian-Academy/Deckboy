@@ -1713,14 +1713,14 @@ export function buildActions(self) {
 					disableAutoExpression: true,
 					label: 'View',
 					id: 'view',
-					default: 'FLAT',
+					default: 'flat',
 					choices: [
-						{ id: 'FLAT', label: 'Flat' },
+						{ id: 'flat', label: 'Flat' },
 						{ id: '360', label: '360' },
 					],
 				},
 			],
-			callback: async ({ options }) => send(`NEONDRIFT VIEW ${choice(options.view, 'FLAT')}`),
+			callback: async ({ options }) => send(`NEONDRIFT VIEW ${choice(options.view, 'flat')}`),
 		},
 		neondrift_set: {
 			name: 'Neon Drift: set a control',

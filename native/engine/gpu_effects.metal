@@ -1924,11 +1924,11 @@ static NdThing ndThingRaw(int ix, int iy, int iz, int layer, NdFrame F) {
     acc += ND_WEIGHTS[layer * ND_KINDS + k];
     if (pick <= acc) { kind = k; break; }
   }
-  const float half = kCell * 0.5f;
+  const float halfCell = kCell * 0.5f;
   float s = kCell * (layer == 0 ? 0.13f + 0.15f * ndDie(h, 2) : 0.12f + 0.12f * ndDie(h, 2)) * F.sizeK *
             (kind == 4 ? 1.15f : 1.0f);
-  s = min(s, half * 0.98f / ND_REACH[kind]);
-  const float room = max(0.0f, half - s * ND_REACH[kind]);
+  s = min(s, halfCell * 0.98f / ND_REACH[kind]);
+  const float room = max(0.0f, halfCell - s * ND_REACH[kind]);
   const float3 c = float3((float(ix) + 0.5f) * kCell + (ndDie(h, 3) - 0.5f) * 2.0f * room,
                           (float(iy) + 0.5f) * kCell + (ndDie(h, 4) - 0.5f) * 2.0f * room,
                           (float(iz) + 0.5f) * kCell + (ndDie(h, 5) - 0.5f) * 2.0f * room);
