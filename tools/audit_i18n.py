@@ -89,7 +89,8 @@ DRAW_HELPERS = [
 POCKET_HELPERS = ["button", "heading", "line", "drawTextEditor"]
 # Pocket's own sources: the app, and the parts of its class kept in files of
 # their own (pocket_main.cpp includes them inside the class).
-POCKET_FILES = ("pocket_main.cpp", "pocket_remote.ipp")
+POCKET_FILES = ("pocket_main.cpp", "pocket_remote.ipp", "pocket_camera.ipp", "pocket_face.ipp",
+                "pocket_map.ipp")
 # ...and its notices: a literal assigned to notice_ or camNotice_ is drawn
 # (text_.draw translates it). Not counted until 2026-11-26, so all 37 stayed
 # English in every language.
@@ -324,7 +325,7 @@ def option_labels():
 FACE_LINE_SOURCES = (
     ("native/core/pocket_face_lines.hpp", ("kPocketFaceLines",)),
     ("native/core/face.hpp", ("kLines", "kCheeky", "kTired", "kStressed")),
-    ("native/pocket/pocket_main.cpp", ("kDizzy", "kCross")),
+    ("native/pocket/pocket_face.ipp", ("kDizzy", "kCross")),
 )
 
 
