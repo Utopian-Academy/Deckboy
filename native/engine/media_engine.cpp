@@ -76,6 +76,7 @@ void deckboy::engine::DrmPrimeImporterDeleter::operator()(DrmPrimeImporter* impo
 #include "core/numeric_params.hpp"    // applyParamLfos: oscillators on any number
 #include "engine/sutekh_tunneller.hpp"  // the Sutekh Time Tunneller source
 #include "engine/neon_drift.hpp"        // the Neon Drift source
+#include "engine/neon_drift_assets.hpp" // its swappable picture, logo and models
 #include "core/paths.hpp"             // dataDir, for the bundled face
 #include "render/text_shaper.hpp"     // frame text: bidi, fallback faces, one baseline
 #include "core/pixel_effects.hpp"     // applyChromaKeyToPixels, applyColorControlsToPixels
@@ -16478,6 +16479,21 @@ static bool planTrackerSource(int width, int height, deckboy::gpu::SourcePlan& p
 }
 
 #include "engine/neon_drift_source.ipp"   // Neon Drift's clock, CPU picture and card plan
+
+bool MediaEngine::awaitNeonDriftAssets(const Cue& cue, int timeoutMs) {
+  const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs);
+  for (;;) {
+    const NeonMoment m = neonDriftMoment(cue.neonDrift, 0.0, false);
+    bool all = true;
+    auto done = [&](const std::shared_ptr<NeonLoaded>& a) { if (a && !a->done.load()) all = false; };
+    done(m.picture);
+    done(m.logo);
+    for (const auto& a : m.models) done(a);
+    if (all) return true;
+    if (std::chrono::steady_clock::now() >= until) return false;
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+  }
+}
 
 void MediaEngine::buildGpuSourceDeskPicture(DecodedFrame& frame, const Cue& cue, double animTime) {
   if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "tracker") {

@@ -1081,6 +1081,7 @@ struct D3DSlot : SlotBase {
   ID3D11UnorderedAccessView* lumiaUav[5] = {};
   int lumiaW = 0, lumiaH = 0;
   std::uint64_t lumiaMoment = 0;
+  std::uint64_t neonWordsKey = 0, neonFloatsKey = 0;   // Neon Drift's own, as sent
   // Its desk copy: drawn small, read back through two staging textures in
   // turn so a read never waits on the frame being drawn.
   D3DBuf desk;
@@ -1177,6 +1178,10 @@ struct GpuEffects {
     // A Tunneller's beam on its way up.
     SDL_GPUTransferBuffer* sutekhUp = nullptr;
     Uint32 sutekhUpBytes = 0;
+    // Neon Drift's own on their way up, and the keys of what the buffers hold.
+    SDL_GPUTransferBuffer* neonUp = nullptr;
+    Uint32 neonUpBytes = 0;
+    std::uint64_t neonWordsKey = 0, neonFloatsKey = 0;
     // Its desk copy (see the Direct3D 11 slot), read back behind fences.
     SDL_GPUTexture* deskTex = nullptr;
     int deskW = 0, deskH = 0;
@@ -1704,6 +1709,10 @@ void sdlReleaseSlot(GpuEffects* g, GpuEffects::SdlSlot& s) {
   s.sutekh = SutekhRun {};
   if (s.sutekhUp) SDL_ReleaseGPUTransferBuffer(g->gpu, s.sutekhUp);
   s.sutekhUp = nullptr;
+  if (s.neonUp) SDL_ReleaseGPUTransferBuffer(g->gpu, s.neonUp);
+  s.neonUp = nullptr;
+  s.neonUpBytes = 0;
+  s.neonWordsKey = s.neonFloatsKey = 0;
   s.sutekhUpBytes = 0;
   if (s.deskTex) SDL_ReleaseGPUTexture(g->gpu, s.deskTex);
   s.deskTex = nullptr;
@@ -2726,6 +2735,7 @@ void releaseLumia(D3DSlot& slot) {
   }
   slot.lumiaW = slot.lumiaH = 0;
   slot.lumiaMoment = 0;
+  slot.neonWordsKey = slot.neonFloatsKey = 0;
 }
 
 bool makeLumia(ID3D11Device* device, D3DSlot& slot, int w, int h) {
@@ -2816,6 +2826,31 @@ SDL_Texture* d3d11Source(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
     std::vector<float> padded((plan.beam.size() + 3) / 4 * 4, 0.0f);
     std::copy(plan.beam.begin(), plan.beam.end(), padded.begin());
     g->context->UpdateSubresource(slot.lumiaBuf[LB_A], 0, &box, padded.data(), 0, 0);
+  }
+  // Neon Drift's own: the words and the floats, each when it has changed.
+  if (plan.kind == SourcePlan::NeonDrift) {
+    const UINT room = static_cast<UINT>(plan.srcW) * static_cast<UINT>(plan.srcH) * 16u;
+    if (plan.neonWords && !plan.neonWords->empty() && plan.neonWordsKey != slot.neonWordsKey &&
+        plan.neonWords->size() * 4u <= room) {
+      D3D11_BOX box {};
+      box.right = static_cast<UINT>(plan.neonWords->size() * 4u);
+      box.bottom = 1;
+      box.back = 1;
+      g->context->UpdateSubresource(slot.lumiaBuf[LB_ACCUM], 0, &box, plan.neonWords->data(), 0, 0);
+      slot.neonWordsKey = plan.neonWordsKey;
+    }
+    if (plan.neonFloats && !plan.neonFloats->empty() && plan.neonFloatsKey != slot.neonFloatsKey) {
+      std::vector<float> padded((plan.neonFloats->size() + 3) / 4 * 4, 0.0f);
+      std::copy(plan.neonFloats->begin(), plan.neonFloats->end(), padded.begin());
+      if (padded.size() * 4u <= room) {
+        D3D11_BOX box {};
+        box.right = static_cast<UINT>(padded.size() * 4u);
+        box.bottom = 1;
+        box.back = 1;
+        g->context->UpdateSubresource(slot.lumiaBuf[LB_A], 0, &box, padded.data(), 0, 0);
+        slot.neonFloatsKey = plan.neonFloatsKey;
+      }
+    }
   }
 
   ID3D11UnorderedAccessView* uavs[1 + LB_COUNT] = {slot.buf[ALT].uav};
@@ -2982,6 +3017,7 @@ void releaseSdlLumia(GpuEffects* g, GpuEffects::SdlSlot& slot) {
   }
   slot.lumiaW = slot.lumiaH = 0;
   slot.lumiaMoment = 0;
+  slot.neonWordsKey = slot.neonFloatsKey = 0;
 }
 
 SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
@@ -3076,6 +3112,59 @@ SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
     to.size = bytes;
     SDL_UploadToGPUBuffer(up, &from, &to, false);
     SDL_EndGPUCopyPass(up);
+  }
+  // Neon Drift's own: the words and the floats, each when it has changed.
+  if (plan.kind == SourcePlan::NeonDrift) {
+    const Uint32 room = static_cast<Uint32>(plan.srcW) * static_cast<Uint32>(plan.srcH) * 16u;
+    const bool words = plan.neonWords && !plan.neonWords->empty() && plan.neonWordsKey != slot.neonWordsKey &&
+                       plan.neonWords->size() * 4u <= room;
+    const Uint32 floatBytes = plan.neonFloats ? static_cast<Uint32>((plan.neonFloats->size() + 3) / 4 * 16) : 0u;
+    const bool floats = plan.neonFloats && !plan.neonFloats->empty() && plan.neonFloatsKey != slot.neonFloatsKey &&
+                        floatBytes <= room;
+    const Uint32 wordBytes = words ? static_cast<Uint32>(plan.neonWords->size() * 4u) : 0u;
+    const Uint32 bytes = wordBytes + (floats ? floatBytes : 0u);
+    if (bytes > 0) {
+      if (!slot.neonUp || slot.neonUpBytes < bytes) {
+        if (slot.neonUp) SDL_ReleaseGPUTransferBuffer(g->gpu, slot.neonUp);
+        SDL_GPUTransferBufferCreateInfo info {};
+        info.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+        info.size = bytes;
+        slot.neonUp = SDL_CreateGPUTransferBuffer(g->gpu, &info);
+        slot.neonUpBytes = slot.neonUp ? bytes : 0;
+      }
+      auto* mapped = slot.neonUp ? static_cast<std::uint8_t*>(SDL_MapGPUTransferBuffer(g->gpu, slot.neonUp, true)) : nullptr;
+      if (!mapped) {
+        SDL_CancelGPUCommandBuffer(cmd);
+        return nullptr;
+      }
+      if (words) std::memcpy(mapped, plan.neonWords->data(), wordBytes);
+      if (floats) {
+        std::memset(mapped + wordBytes, 0, floatBytes);
+        std::memcpy(mapped + wordBytes, plan.neonFloats->data(), plan.neonFloats->size() * sizeof(float));
+      }
+      SDL_UnmapGPUTransferBuffer(g->gpu, slot.neonUp);
+      SDL_GPUCopyPass* up = SDL_BeginGPUCopyPass(cmd);
+      if (words) {
+        SDL_GPUTransferBufferLocation from {};
+        from.transfer_buffer = slot.neonUp;
+        SDL_GPUBufferRegion to {};
+        to.buffer = slot.lumiaBuf[LB_ACCUM];
+        to.size = wordBytes;
+        SDL_UploadToGPUBuffer(up, &from, &to, false);
+        slot.neonWordsKey = plan.neonWordsKey;
+      }
+      if (floats) {
+        SDL_GPUTransferBufferLocation from {};
+        from.transfer_buffer = slot.neonUp;
+        from.offset = wordBytes;
+        SDL_GPUBufferRegion to {};
+        to.buffer = slot.lumiaBuf[LB_A];
+        to.size = floatBytes;
+        SDL_UploadToGPUBuffer(up, &from, &to, false);
+        slot.neonFloatsKey = plan.neonFloatsKey;
+      }
+      SDL_EndGPUCopyPass(up);
+    }
   }
   SDL_GPUStorageTextureReadWriteBinding out {};
   out.texture = slot.buf[ALT];

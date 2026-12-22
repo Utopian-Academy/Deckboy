@@ -54,6 +54,15 @@ struct Controls {
   double bright = 0.5;
   int detail = 1;          // 0 coarse, 1 normal, 2 fine (the internal raster)
   std::uint32_t seed = 0;  // the cue's own dice: which thing is where
+  // SWAPPABLE (James, 2026-12-21: "this animation can be done with different
+  // swappable assets?" -- all five ways). The colour set, which things fly
+  // past and how many of each, and where the operator's own picture shows.
+  // The picture, logo and models themselves come in an Assets (below).
+  int palette = 0;         // kPaletteNames; kPaletteYours takes `colours`
+  std::uint32_t colours[7] = {0x26FFE5, 0xFF33D2, 0x61F23D, 0xFF7A19, 0x801334, 0xFFCF26, 0x8D3DCC};
+  int objects = 0;         // kObjectSetNames: which kinds may fly past
+  double mix[17] = {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5};
+  int pictureOn = 1;       // 0 its own panels, 1 and the cubes' screens, 2 and the lanterns, 3 and the ribbons
 };
 
 // State kept between frames, one per cue.
@@ -113,13 +122,65 @@ inline V3 hsv(float h, float s, float v) {
   }
 }
 constexpr int kColours = 7;
+// THE COLOUR SETS. Seven colours each, in the same parts: the first three
+// light the neon, the next three are the paint, the last the accent. Your own
+// is seven colours typed or picked (Controls::colours); HUE turns any of them.
+constexpr int kPalettes = 7;
+constexpr int kPaletteYours = 6;
+inline const char* paletteName(int i) {
+  static const char* kNames[kPalettes] = {"club", "ice", "sunset", "acid", "mono", "candy", "yours"};
+  return kNames[std::clamp(i, 0, kPalettes - 1)];
+}
+inline void paletteHsv(int set, int i, float& h, float& s, float& v) {
+  static const float kHsv[kPalettes - 1][kColours][3] = {
+      // club: teal, magenta, lime, orange, maroon, yellow, violet
+      {{0.48f, 0.85f, 1.00f}, {0.87f, 0.80f, 1.00f}, {0.30f, 0.75f, 0.95f}, {0.07f, 0.90f, 1.00f},
+       {0.95f, 0.85f, 0.50f}, {0.13f, 0.85f, 1.00f}, {0.76f, 0.70f, 0.80f}},
+      // ice: cyan, pale blue, mint, steel, navy, silver, lavender
+      {{0.52f, 0.75f, 1.00f}, {0.58f, 0.25f, 1.00f}, {0.42f, 0.50f, 0.95f}, {0.58f, 0.55f, 0.80f},
+       {0.63f, 0.80f, 0.45f}, {0.60f, 0.08f, 0.95f}, {0.72f, 0.40f, 0.90f}},
+      // sunset: hot pink, coral, gold, orange, deep purple, yellow, magenta
+      {{0.93f, 0.75f, 1.00f}, {0.02f, 0.65f, 1.00f}, {0.11f, 0.80f, 1.00f}, {0.06f, 0.90f, 1.00f},
+       {0.78f, 0.75f, 0.50f}, {0.14f, 0.80f, 1.00f}, {0.85f, 0.70f, 0.90f}},
+      // acid: lime, cyan, yellow, green, dark teal, chartreuse, magenta
+      {{0.25f, 0.90f, 1.00f}, {0.50f, 0.90f, 1.00f}, {0.16f, 0.90f, 1.00f}, {0.35f, 0.85f, 0.80f},
+       {0.48f, 0.85f, 0.45f}, {0.20f, 0.85f, 1.00f}, {0.88f, 0.85f, 1.00f}},
+      // mono: whites and greys
+      {{0.0f, 0.0f, 1.00f}, {0.0f, 0.0f, 0.90f}, {0.0f, 0.0f, 0.95f}, {0.0f, 0.0f, 0.70f},
+       {0.0f, 0.0f, 0.35f}, {0.0f, 0.0f, 0.85f}, {0.0f, 0.0f, 0.60f}},
+      // candy: pink, baby blue, mint, peach, lilac, lemon, rose
+      {{0.92f, 0.45f, 1.00f}, {0.55f, 0.45f, 1.00f}, {0.42f, 0.45f, 0.95f}, {0.07f, 0.45f, 1.00f},
+       {0.76f, 0.40f, 0.85f}, {0.15f, 0.50f, 1.00f}, {0.97f, 0.55f, 0.95f}}};
+  const int k = std::clamp(set, 0, kPalettes - 2), c = ((i % kColours) + kColours) % kColours;
+  h = kHsv[k][c][0];
+  s = kHsv[k][c][1];
+  v = kHsv[k][c][2];
+}
+inline void rgbToHsv(std::uint32_t rgb, float& h, float& s, float& v) {
+  const float r = ((rgb >> 16) & 255) / 255.0f, g = ((rgb >> 8) & 255) / 255.0f, b = (rgb & 255) / 255.0f;
+  const float mx = std::max(r, std::max(g, b)), mn = std::min(r, std::min(g, b)), d = mx - mn;
+  v = mx;
+  s = mx > 0.0f ? d / mx : 0.0f;
+  h = 0.0f;
+  if (d > 0.0f) {
+    h = mx == r ? (g - b) / d : mx == g ? (b - r) / d + 2.0f : (r - g) / d + 4.0f;
+    h = fract(h / 6.0f);
+  }
+}
+// The club set, turned by HUE (the look as first approved).
 inline V3 paletteColour(int i, float hueTurn) {
-  //                          teal    magenta  lime   orange  maroon  yellow  violet
-  static const float hues[kColours] = {0.48f, 0.87f, 0.30f, 0.07f, 0.95f, 0.13f, 0.76f};
-  static const float sats[kColours] = {0.85f, 0.80f, 0.75f, 0.90f, 0.85f, 0.85f, 0.70f};
-  static const float vals[kColours] = {1.00f, 1.00f, 0.95f, 1.00f, 0.50f, 1.00f, 0.80f};
-  const int k = ((i % kColours) + kColours) % kColours;
-  return hsv(hues[k] + hueTurn, sats[k], vals[k]);
+  float h, s, v;
+  paletteHsv(0, i, h, s, v);
+  return hsv(h + hueTurn, s, v);
+}
+// The frame's seven colours: the set's (or your own), turned by HUE.
+inline void resolvePalette(int set, const std::uint32_t* yours, float hueTurn, V3* out) {
+  for (int i = 0; i < kColours; ++i) {
+    float h, s, v;
+    if (set == kPaletteYours) rgbToHsv(yours[i], h, s, v);
+    else paletteHsv(set, i, h, s, v);
+    out[i] = hsv(h + hueTurn, s, v);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -152,7 +213,54 @@ inline void pathAt(float z, float wind, float& x, float& y) {
 // One cell's object, worked out once when a ray enters the cell.
 // ---------------------------------------------------------------------------
 enum Kind : int { Empty = 0, NeonCube, Frame, Triangle, Lantern, Disc, Marble, Arrow, Lamp,
-                  Torus, Crystal, Cage, Pill, Star, Drum, kKinds };
+                  Torus, Crystal, Cage, Pill, Star, Drum,
+                  Screen, Logo, Model,   // the operator's own: a picture panel, the logo, a 3D model
+                  kKinds };
+constexpr int kMixKinds = kKinds - 1;   // one MIX control a kind
+constexpr int kFirstOwn = Screen;
+inline const char* kindName(int k) {
+  static const char* kNames[kKinds] = {"", "cubes", "frames", "triangles", "lanterns", "discs", "balls", "arrows",
+                                       "lamps", "rings", "crystals", "cages", "pills", "stars", "drums",
+                                       "pictures", "logos", "models"};
+  return kNames[std::clamp(k, 0, kKinds - 1)];
+}
+// THE OBJECT SETS: which kinds may fly past at all (MIX sets how many of each).
+constexpr int kObjectSets = 5;
+inline const char* objectSetName(int i) {
+  static const char* kNames[kObjectSets] = {"everything", "shapes", "lights", "toys", "yours"};
+  return kNames[std::clamp(i, 0, kObjectSets - 1)];
+}
+inline bool objectSetHas(int set, int kind) {
+  switch (set) {
+    case 1: return kind == NeonCube || kind == Frame || kind == Triangle || kind == Crystal || kind == Star ||
+                   kind == Arrow || kind == Torus || kind >= kFirstOwn;
+    case 2: return kind == Lantern || kind == Lamp || kind == Cage || kind == Disc || kind == Torus ||
+                   kind == Frame || kind >= kFirstOwn;
+    case 3: return kind == Marble || kind == Pill || kind == Drum || kind == Arrow || kind == Star ||
+                   kind == Disc || kind >= kFirstOwn;
+    case 4: return kind >= kFirstOwn;
+    default: return true;
+  }
+}
+
+// THE OPERATOR'S OWN, as the march reads them (engine/neon_drift_assets.hpp
+// loads and makes them; the card gets the same numbers in two buffers).
+// Colours are RGBA bytes in a word, red lowest. Distances are in the shape's
+// own half-size, so a thing of any size reads the same field.
+constexpr int kLogoN = 128;      // the logo's field, kLogoN square, over [-1, 1]
+constexpr int kModelN = 48;      // a model's field, kModelN cubed, over [-1, 1]
+constexpr int kMaxModels = 4;
+constexpr int kPictureMax = 256; // the picture's longer side
+constexpr float kModelHalf = 1.2f; // a model's half-size, in the thing's size
+struct Assets {
+  const std::uint32_t* picture = nullptr;   // picW x picH, the frame showing now
+  int picW = 0, picH = 0;
+  const std::uint32_t* logoRgba = nullptr;  // kLogoN x kLogoN
+  const float* logoField = nullptr;         // kLogoN x kLogoN, negative inside
+  float logoAspect = 1.0f;                  // its width over its height
+  const float* models = nullptr;            // modelCount x kModelN^3, negative inside
+  int modelCount = 0;
+};
 
 struct Thing {
   int kind = Empty;
@@ -162,6 +270,7 @@ struct Thing {
   V3 dim{1, 1, 1};                              // a cube's half sides: slabs and pillars too
   int c0 = 0, c1 = 1, c2 = 2;                   // its colours, palette indices
   float phase = 0.0f;                           // its own pattern's offset
+  int model = 0;                                // a Model: which of the loaded ones
 };
 
 // The frame's turn and flow come round after these, with nothing jumping:
@@ -174,6 +283,14 @@ struct Frame3 {   // the frame's numbers, the same for every pixel
   float density, sizeK, wind, glowK, hueTurn, brightK, ribbonCount;
   float turn, flow;
   std::uint32_t seed;
+  V3 pal[7];                 // the colour set, turned by HUE
+  float cum[2][kKinds];      // each layer's kinds, as running totals to 1 (0: none at all)
+  float reachOwn[3];         // how far a picture panel, the logo and a model reach
+  float picHx, picHy;        // a picture panel's half sides, in its size
+  float logoHx, logoHy;      // the logo's
+  int pictureOn;             // -1 no picture; else Controls::pictureOn
+  int models;                // models loaded
+  const Assets* A;
 };
 
 inline void rotAxes(float a, float b, float c, V3& ax, V3& ay, V3& az) {
@@ -236,8 +353,22 @@ inline RibbonHit ribbonDistance(V3 p, float count, float wind) {
 }
 
 // How far each kind reaches from its centre, in its own size, however it turns.
+// The operator's own (the last three) reach as far as their shapes do: the
+// frame works them out (Frame3::reachOwn).
 constexpr float kReach[kKinds] = {0, 1.80f, 1.58f, 1.52f, 1.78f, 1.27f, 1.05f, 1.45f, 0.45f,
-                                  1.20f, 1.31f, 1.78f, 1.27f, 1.22f, 1.00f};
+                                  1.20f, 1.31f, 1.78f, 1.27f, 1.22f, 1.00f, 0, 0, 0};
+inline float reachOf(int kind, const Frame3& F) { return kind >= kFirstOwn ? F.reachOwn[kind - kFirstOwn] : kReach[kind]; }
+
+// Which thing, by layer. Big cells: cubes, lanterns, discs, balls, cages,
+// drums and the like. Small cells: lamps, frames, triangles, arrows, stars,
+// rings. The operator's own join when there is one to show.
+inline float baseWeight(int layer, int kind) {
+  //                                  cube  frame tri  lantn disc  ball  arrow lamp  torus cryst cage  pill  star  drum  pict  logo  model
+  static const float kWeights[kLayers][kKinds] = {
+      {0, 0.13f, 0.05f, 0.00f, 0.11f, 0.12f, 0.09f, 0.04f, 0.00f, 0.09f, 0.08f, 0.09f, 0.06f, 0.05f, 0.09f, 0.10f, 0.08f, 0.14f},
+      {0, 0.10f, 0.12f, 0.12f, 0.00f, 0.03f, 0.04f, 0.11f, 0.16f, 0.07f, 0.07f, 0.04f, 0.07f, 0.07f, 0.00f, 0.05f, 0.06f, 0.04f}};
+  return kWeights[layer][kind];
+}
 
 // The thing in one cell of one layer, on its own (thingIn adds the check
 // between the layers; the card has no recursion, so the two are apart).
@@ -247,32 +378,31 @@ inline Thing thingRaw(int ix, int iy, int iz, int layer, const Frame3& F) {
   const int wz = ((iz % kPeriodCells[layer]) + kPeriodCells[layer]) % kPeriodCells[layer];
   const std::uint32_t h = cellHash(ix, iy, wz, F.seed + static_cast<std::uint32_t>(layer) * 0x2545f491U);
   if (die(h, 0) > F.density * (layer == 0 ? 1.0f : 0.55f)) return t;
-  // Which thing. Big cells: cubes, lanterns, discs, balls, cages, drums and
-  // the like. Small cells: lamps, frames, triangles, arrows, stars, rings.
-  //                                  cube  frame tri  lantn disc  ball  arrow lamp  torus cryst cage  pill  star  drum
-  static const float weights[kLayers][kKinds] = {
-      {0, 0.13f, 0.05f, 0.00f, 0.11f, 0.12f, 0.09f, 0.04f, 0.00f, 0.09f, 0.08f, 0.09f, 0.06f, 0.05f, 0.09f},
-      {0, 0.10f, 0.12f, 0.12f, 0.00f, 0.03f, 0.04f, 0.11f, 0.16f, 0.07f, 0.07f, 0.04f, 0.07f, 0.07f, 0.00f}};
-  float pick = die(h, 1), acc = 0.0f;
-  int kind = NeonCube;
-  for (int k = 1; k < kKinds; ++k) { acc += weights[layer][k]; if (pick <= acc) { kind = k; break; } }
+  // Which thing: the frame's running totals (sceneFor, from the set and MIX).
+  const float pick = die(h, 1);
+  int kind = Empty;
+  for (int k = 1; k < kKinds; ++k) {
+    if (pick <= F.cum[layer][k] && F.cum[layer][k] > F.cum[layer][k - 1]) { kind = k; break; }
+  }
+  if (kind == Empty) return t;
+  const float reach = reachOf(kind, F);
   // A thing must stay inside its cell: a ray only looks at the cell it is in,
   // so anything reaching over the wall would be cut off by it.
   const float half = kCell * 0.5f;
   float s = kCell * (layer == 0 ? 0.13f + 0.15f * die(h, 2) : 0.12f + 0.12f * die(h, 2)) * F.sizeK *
             (kind == Lantern ? 1.15f : 1.0f);
-  s = std::min(s, half * 0.98f / kReach[kind]);
-  const float room = std::max(0.0f, half - s * kReach[kind]);
+  s = std::min(s, half * 0.98f / reach);
+  const float room = std::max(0.0f, half - s * reach);
   V3 c{(ix + 0.5f) * kCell + (die(h, 3) - 0.5f) * 2.0f * room,
        (iy + 0.5f) * kCell + (die(h, 4) - 0.5f) * 2.0f * room,
        (iz + 0.5f) * kCell + (die(h, 5) - 0.5f) * 2.0f * room};
   float px, py;
   pathAt(c.z, F.wind, px, py);
   const float off = std::sqrt((c.x - px) * (c.x - px) + (c.y - py) * (c.y - py));
-  if (off < kClear + s * kReach[kind]) return t;
+  if (off < kClear + s * reach) return t;
   // Nothing touches a ribbon: every ribbon there could be, at full width, so
   // turning RIBBONS up never runs one through a thing.
-  if (ribbonDistance(c, static_cast<float>(kMaxRibbons), F.wind).d < s * kReach[kind] + 0.15f) return t;
+  if (ribbonDistance(c, static_cast<float>(kMaxRibbons), F.wind).d < s * reach + 0.15f) return t;
   t.kind = kind;
   t.centre = c;
   t.s = s;
@@ -292,6 +422,7 @@ inline Thing thingRaw(int ix, int iy, int iz, int layer, const Frame3& F) {
   t.c1 = paints[static_cast<int>(die(h, 11) * 7.999f)];
   t.c2 = static_cast<int>(die(h, 12) * kColours);
   t.phase = die(h, 13) * 6.2832f;
+  t.model = F.models > 0 ? std::min(F.models - 1, static_cast<int>(die(h, 17) * F.models)) : 0;
   return t;
 }
 
@@ -303,9 +434,77 @@ inline Thing thingIn(int ix, int iy, int iz, int layer, const Frame3& F) {
     const Thing big = thingRaw(static_cast<int>(std::floor(t.centre.x / kCellOf[0])),
                                static_cast<int>(std::floor(t.centre.y / kCellOf[0])),
                                static_cast<int>(std::floor(t.centre.z / kCellOf[0])), 0, F);
-    if (big.kind != Empty && len(t.centre - big.centre) < t.s * kReach[t.kind] + big.s * kReach[big.kind] + 0.1f) t.kind = Empty;
+    if (big.kind != Empty && len(t.centre - big.centre) < t.s * reachOf(t.kind, F) + big.s * reachOf(big.kind, F) + 0.1f) t.kind = Empty;
   }
   return t;
+}
+
+// ---------------------------------------------------------------------------
+// Reading the operator's own. Bilinear (trilinear for a model) between the
+// stored samples, which sit at the centres of their cells; the card reads
+// them with the same arithmetic.
+// ---------------------------------------------------------------------------
+inline V3 unpackRgb(std::uint32_t c) {
+  return {static_cast<float>(c & 255u) / 255.0f, static_cast<float>((c >> 8) & 255u) / 255.0f,
+          static_cast<float>((c >> 16) & 255u) / 255.0f};
+}
+inline float unpackAlpha(std::uint32_t c) { return static_cast<float>((c >> 24) & 255u) / 255.0f; }
+// The picture at (u, v), each 0-1 across and down.
+inline V3 pictureAt(const Frame3& F, float u, float v) {
+  const int w = F.A->picW, h = F.A->picH;
+  const float x = std::clamp(u * w - 0.5f, 0.0f, static_cast<float>(w - 1));
+  const float y = std::clamp(v * h - 0.5f, 0.0f, static_cast<float>(h - 1));
+  const int x0 = static_cast<int>(x), y0 = static_cast<int>(y);
+  const int x1 = std::min(w - 1, x0 + 1), y1 = std::min(h - 1, y0 + 1);
+  const float fx = x - x0, fy = y - y0;
+  const std::uint32_t* P = F.A->picture;
+  const V3 a = mixv(unpackRgb(P[y0 * w + x0]), unpackRgb(P[y0 * w + x1]), fx);
+  const V3 b = mixv(unpackRgb(P[y1 * w + x0]), unpackRgb(P[y1 * w + x1]), fx);
+  return mixv(a, b, fy);
+}
+// The logo's grid cell for (x, y) over [-1, 1], and the weights.
+inline void logoCell(float x, float y, int& x0, int& y0, float& fx, float& fy) {
+  const float gx = std::clamp((x * 0.5f + 0.5f) * kLogoN - 0.5f, 0.0f, kLogoN - 1.001f);
+  const float gy = std::clamp((0.5f - y * 0.5f) * kLogoN - 0.5f, 0.0f, kLogoN - 1.001f);
+  x0 = static_cast<int>(gx);
+  y0 = static_cast<int>(gy);
+  fx = gx - x0;
+  fy = gy - y0;
+}
+// The logo's outline: the distance to its edge, in its half-size, at (x, y).
+inline float logoFieldAt(const Frame3& F, float x, float y) {
+  int x0, y0; float fx, fy;
+  logoCell(x, y, x0, y0, fx, fy);
+  const float* L = F.A->logoField;
+  const int i = y0 * kLogoN + x0;
+  const float a = mixf(L[i], L[i + 1], fx), b = mixf(L[i + kLogoN], L[i + kLogoN + 1], fx);
+  // Beyond the square the field goes on as far again.
+  const float ox = std::max(0.0f, std::fabs(x) - 1.0f), oy = std::max(0.0f, std::fabs(y) - 1.0f);
+  return mixf(a, b, fy) + std::sqrt(ox * ox + oy * oy);
+}
+inline V3 logoColourAt(const Frame3& F, float x, float y) {
+  int x0, y0; float fx, fy;
+  logoCell(x, y, x0, y0, fx, fy);
+  const std::uint32_t* L = F.A->logoRgba;
+  const int i = y0 * kLogoN + x0;
+  const V3 a = mixv(unpackRgb(L[i]), unpackRgb(L[i + 1]), fx), b = mixv(unpackRgb(L[i + kLogoN]), unpackRgb(L[i + kLogoN + 1]), fx);
+  return mixv(a, b, fy);
+}
+// A model's field at q over [-1, 1] cubed, in its half-size.
+inline float modelFieldAt(const Frame3& F, int m, V3 q) {
+  const float n = static_cast<float>(kModelN);
+  const float gx = std::clamp((q.x * 0.5f + 0.5f) * n - 0.5f, 0.0f, n - 1.001f);
+  const float gy = std::clamp((q.y * 0.5f + 0.5f) * n - 0.5f, 0.0f, n - 1.001f);
+  const float gz = std::clamp((q.z * 0.5f + 0.5f) * n - 0.5f, 0.0f, n - 1.001f);
+  const int x0 = static_cast<int>(gx), y0 = static_cast<int>(gy), z0 = static_cast<int>(gz);
+  const float fx = gx - x0, fy = gy - y0, fz = gz - z0;
+  const float* M = F.A->models + static_cast<std::size_t>(m) * kModelN * kModelN * kModelN;
+  auto at = [&](int x, int y, int z) { return M[(z * kModelN + y) * kModelN + x]; };
+  const float c00 = mixf(at(x0, y0, z0), at(x0 + 1, y0, z0), fx), c10 = mixf(at(x0, y0 + 1, z0), at(x0 + 1, y0 + 1, z0), fx);
+  const float c01 = mixf(at(x0, y0, z0 + 1), at(x0 + 1, y0, z0 + 1), fx), c11 = mixf(at(x0, y0 + 1, z0 + 1), at(x0 + 1, y0 + 1, z0 + 1), fx);
+  const float inside = mixf(mixf(c00, c10, fy), mixf(c01, c11, fy), fz);
+  const V3 o{std::max(0.0f, std::fabs(q.x) - 1.0f), std::max(0.0f, std::fabs(q.y) - 1.0f), std::max(0.0f, std::fabs(q.z) - 1.0f)};
+  return inside + len(o);
 }
 
 // Distance functions in the thing's own frame.
@@ -367,7 +566,7 @@ inline V3 toLocal(const Thing& t, V3 p) {
   return {dot(q, t.ax), dot(q, t.ay), dot(q, t.az)};
 }
 
-inline Hit thingDistance(const Thing& t, V3 p) {
+inline Hit thingDistance(const Thing& t, V3 p, const Frame3& F) {
   const V3 q = toLocal(t, p);
   const float s = t.s;
   switch (t.kind) {
@@ -442,6 +641,23 @@ inline Hit thingDistance(const Thing& t, V3 p) {
       const float d = std::min(std::max(dr, dz), 0.0f) + std::sqrt(std::max(dr, 0.0f) * std::max(dr, 0.0f) + std::max(dz, 0.0f) * std::max(dz, 0.0f));
       return {d, 1e9f};
     }
+    case Screen: {
+      // A thin panel the picture's shape, with a neon edge.
+      const V3 b{F.picHx * s, F.picHy * s, s * 0.05f};
+      return {sdBox(q, b) - s * 0.01f, sdBoxEdges(q, b, s * 0.05f)};
+    }
+    case Logo: {
+      // The logo's outline, pushed out to a slab.
+      const float k = std::max(F.logoHx, F.logoHy) * s;
+      const float dr = logoFieldAt(F, q.x / k, q.y / k) * k, dz = std::fabs(q.z) - s * 0.16f;
+      const float d = std::min(std::max(dr, dz), 0.0f) + std::sqrt(std::max(dr, 0.0f) * std::max(dr, 0.0f) + std::max(dz, 0.0f) * std::max(dz, 0.0f));
+      return {d, std::max(dr, dz) + s * 0.08f};
+    }
+    case Model: {
+      const float k = s * kModelHalf;
+      const float d = modelFieldAt(F, t.model, q * (1.0f / k)) * k;
+      return {d, 1e9f};
+    }
     default: return {1e9f, 1e9f};
   }
 }
@@ -449,21 +665,22 @@ inline Hit thingDistance(const Thing& t, V3 p) {
 // ---------------------------------------------------------------------------
 // Shading.
 // ---------------------------------------------------------------------------
-inline V3 stripes(float x, const int* cols, int n, float hueTurn) {
+inline V3 palOf(const Frame3& F, int i) { return F.pal[((i % kColours) + kColours) % kColours]; }
+inline V3 stripes(float x, const int* cols, int n, const Frame3& F) {
   // Bands of colour with a thin dark line between each.
   const float f = fract(x) * n;
   const int k = static_cast<int>(f);
   const float e = f - k;
   const float line = smooth(0.0f, 0.06f, e) * smooth(1.0f, 0.94f, e);
-  return paletteColour(cols[std::min(k, n - 1)], hueTurn) * (0.25f + 0.75f * line);
+  return palOf(F, cols[std::min(k, n - 1)]) * (0.25f + 0.75f * line);
 }
 
 // The colour of a thing's surface at local point q with local normal n,
 // split into what light falls on (albedo) and what it gives off (emit).
 inline void thingSurface(const Thing& t, V3 q, V3 n, const Frame3& F, V3& albedo, V3& emit) {
   const float s = t.s;
-  const V3 neon = paletteColour(t.c0, F.hueTurn);
-  const V3 paint = paletteColour(t.c1, F.hueTurn);
+  const V3 neon = palOf(F, t.c0);
+  const V3 paint = palOf(F, t.c1);
   emit = {0, 0, 0};
   switch (t.kind) {
     case NeonCube: {
@@ -473,11 +690,17 @@ inline void thingSurface(const Thing& t, V3 q, V3 n, const Frame3& F, V3& albedo
       // A face shows a smaller glowing rectangle inside it, like a screen.
       const V3 a{std::fabs(q.x) / t.dim.x, std::fabs(q.y) / t.dim.y, std::fabs(q.z) / t.dim.z};
       const float m = std::max(a.x, std::max(a.y, a.z));
-      float u, v;
-      if (m == a.x) { u = a.y; v = a.z; } else if (m == a.y) { u = a.x; v = a.z; } else { u = a.x; v = a.y; }
+      float u, v, su, sv;
+      if (m == a.x) { u = a.y; v = a.z; su = q.z / t.dim.z * (q.x > 0 ? -1.0f : 1.0f); sv = q.y / t.dim.y; }
+      else if (m == a.y) { u = a.x; v = a.z; su = q.x / t.dim.x; sv = q.z / t.dim.z * (q.y > 0 ? -1.0f : 1.0f); }
+      else { u = a.x; v = a.y; su = q.x / t.dim.x * (q.z > 0 ? 1.0f : -1.0f); sv = q.y / t.dim.y; }
       const float inner = std::fabs(std::max(u, v) - 0.55f) * s;
       const float sq = smooth(s * 0.05f, 0.0f, inner) * 0.5f;
       emit = neon * (2.2f * lit + sq);
+      // The operator's picture on the screen.
+      if (F.pictureOn >= 1 && std::max(u, v) < 0.55f) {
+        emit = emit + pictureAt(F, su / 1.1f + 0.5f, 0.5f - sv / 1.1f) * (1.3f * (1.0f - lit));
+      }
       break;
     }
     case Frame: case Triangle: {
@@ -500,10 +723,13 @@ inline void thingSurface(const Thing& t, V3 q, V3 n, const Frame3& F, V3& albedo
       const float bar = std::min(std::min(fu, 1.0f - fu), std::min(fv, 1.0f - fv));
       const float pane = smooth(0.06f, 0.14f, bar);
       const std::uint32_t ph = hash32(static_cast<std::uint32_t>(static_cast<int>(gu) + 16 * static_cast<int>(gv) + 256 * face) ^ static_cast<std::uint32_t>(t.phase * 1000.0f));
-      const float on = die(ph, 1) < 0.72f ? 1.0f : 0.15f;
+      const float on = F.pictureOn >= 2 || die(ph, 1) < 0.72f ? 1.0f : 0.15f;
       const int pc = die(ph, 2) < 0.5f ? 0 : (die(ph, 3) < 0.5f ? 5 : 1);
-      V3 paneC = paletteColour(pc, F.hueTurn);
+      V3 paneC = palOf(F, pc);
       paneC = mixv(paneC, V3{1, 1, 1}, 0.45f);   // warm white glass
+      // The operator's picture across each face, like a video wall.
+      const bool wall = F.pictureOn >= 2;
+      if (wall) paneC = pictureAt(F, u / (2.0f * s) + 0.5f, 0.5f - v / (2.0f * s)) * 1.15f;
       const float flicker = 0.85f + 0.15f * std::sin(F.flow * 2.0f + die(ph, 4) * 6.28f);
       const float edge = sdBoxEdges(q, {s, s, s}, s * 0.07f);
       const float gold = smooth(s * 0.04f, 0.0f, edge);
@@ -517,7 +743,7 @@ inline void thingSurface(const Thing& t, V3 q, V3 n, const Frame3& F, V3& albedo
       static const int cols[5] = {3, 4, 5, 0, 1};
       const float sp = r * 4.0f + ang * 1.0f - F.flow * 0.25f + t.phase;
       const bool rim = std::fabs(n.z) < 0.5f;
-      albedo = rim ? paint * 0.5f : stripes(sp, cols, 5, F.hueTurn);
+      albedo = rim ? paint * 0.5f : stripes(sp, cols, 5, F);
       const float ring = smooth(0.06f, 0.0f, std::fabs(r - 0.93f));
       emit = neon * (ring * 1.6f) + albedo * 0.35f;
       break;
@@ -528,13 +754,13 @@ inline void thingSurface(const Thing& t, V3 q, V3 n, const Frame3& F, V3& albedo
       const float w = p.y * 3.0f + 1.4f * std::sin(p.x * 3.1f + t.phase + F.flow * 0.3f)
                     + 0.9f * std::sin(p.z * 4.3f - p.y * 2.0f);
       static const int cols[4] = {6, 0, 1, 2};
-      albedo = stripes(w * 0.35f, cols, 4, F.hueTurn) * 1.1f;
+      albedo = stripes(w * 0.35f, cols, 4, F) * 1.1f;
       emit = albedo * 0.25f;
       break;
     }
     case Arrow: {
       static const int cols[4] = {5, 3, 4, 3};
-      albedo = std::fabs(n.z) > 0.5f ? stripes(q.x / (s * 2.6f) + 0.5f + t.phase, cols, 4, F.hueTurn) : paint * 0.4f;
+      albedo = std::fabs(n.z) > 0.5f ? stripes(q.x / (s * 2.6f) + 0.5f + t.phase, cols, 4, F) : paint * 0.4f;
       emit = albedo * 0.15f;
       break;
     }
@@ -543,13 +769,13 @@ inline void thingSurface(const Thing& t, V3 q, V3 n, const Frame3& F, V3& albedo
       const float ang = std::atan2(q.y, q.x) / 6.2832f;
       const float band = smooth(0.35f, 0.5f, std::fabs(fract(ang * 6.0f + F.flow * 0.1f) - 0.5f) * 2.0f);
       albedo = paint * 0.3f;
-      emit = mixv(neon, paletteColour(t.c2, F.hueTurn), band * 0.6f) * 1.5f;
+      emit = mixv(neon, palOf(F, t.c2), band * 0.6f) * 1.5f;
       break;
     }
     case Crystal: {
       // Each face its own colour, lit from inside a little.
       const int face = (q.x > 0 ? 1 : 0) + (q.y > 0 ? 2 : 0) + (q.z > 0 ? 4 : 0);
-      albedo = paletteColour(t.c2 + face, F.hueTurn) * 0.85f;
+      albedo = palOf(F, t.c2 + face) * 0.85f;
       emit = albedo * 0.3f;
       break;
     }
@@ -566,22 +792,54 @@ inline void thingSurface(const Thing& t, V3 q, V3 n, const Frame3& F, V3& albedo
     }
     case Pill: {
       static const int cols[4] = {3, 5, 4, 1};
-      albedo = stripes(q.x / (s * 1.25f) * 1.5f + t.phase * 0.2f, cols, 4, F.hueTurn) * 1.05f;
+      albedo = stripes(q.x / (s * 1.25f) * 1.5f + t.phase * 0.2f, cols, 4, F) * 1.05f;
       emit = albedo * 0.15f;
       break;
     }
     case Star: {
       const float face = std::fabs(n.z);
-      albedo = mixv(paletteColour(5, F.hueTurn), paletteColour(3, F.hueTurn), clamp01(len(V3{q.x, q.y, 0}) / (s * 1.2f)));
+      albedo = mixv(palOf(F, 5), palOf(F, 3), clamp01(len(V3{q.x, q.y, 0}) / (s * 1.2f)));
       emit = face > 0.5f ? albedo * 0.35f : neon * 1.6f;
       break;
     }
     case Drum: {
       static const int cols[5] = {4, 3, 5, 3, 6};
       const bool side = std::fabs(n.z) < 0.5f;
-      albedo = side ? stripes(q.z / (s * 1.1f) + 0.5f, cols, 5, F.hueTurn) : paint * 0.5f;
+      albedo = side ? stripes(q.z / (s * 1.1f) + 0.5f, cols, 5, F) : paint * 0.5f;
       const float r = std::sqrt(q.x * q.x + q.y * q.y) / (s * 0.8f);
       emit = side ? albedo * 0.1f : neon * (smooth(0.08f, 0.0f, std::fabs(r - 0.75f)) * 1.6f);
+      break;
+    }
+    case Screen: {
+      const float edge = sdBoxEdges(q, {F.picHx * s, F.picHy * s, s * 0.05f}, s * 0.05f);
+      const float lit = smooth(s * 0.06f, 0.0f, edge);
+      albedo = paint * 0.15f;
+      if (std::fabs(n.z) > 0.5f) {
+        const float u = q.x / (2.0f * F.picHx * s) + 0.5f, v = 0.5f - q.y / (2.0f * F.picHy * s);
+        emit = pictureAt(F, q.z > 0.0f ? u : 1.0f - u, v) * (1.3f * (1.0f - lit)) + neon * (2.0f * lit);
+      } else {
+        emit = neon * (2.0f * lit);
+      }
+      break;
+    }
+    case Logo: {
+      const float k = std::max(F.logoHx, F.logoHy) * s;
+      if (std::fabs(n.z) > 0.5f) {
+        const V3 c = logoColourAt(F, (q.z > 0.0f ? q.x : -q.x) / k, q.y / k);
+        albedo = c * 0.6f;
+        emit = c * 0.9f;
+      } else {
+        albedo = paint * 0.3f;
+        emit = neon * 1.5f;
+      }
+      break;
+    }
+    case Model: {
+      // Painted, with neon contour lines that climb it slowly.
+      const float c = fract(q.y / (s * kModelHalf) * 2.5f - F.flow * 0.1f);
+      const float contour = smooth(0.08f, 0.0f, std::min(c, 1.0f - c));
+      albedo = mixv(paint, palOf(F, t.c2), 0.3f) * 0.75f;
+      emit = neon * (contour * 1.8f) + albedo * 0.08f;
       break;
     }
     case Lamp: {
@@ -613,7 +871,7 @@ inline float sceneDistance(V3 p, const Thing* th, const Frame3& F, Hit* hits, in
   float best = rh.d;
   what = 2;
   for (int l = 0; l < kLayers; ++l) {
-    hits[l] = thingDistance(th[l], p);
+    hits[l] = thingDistance(th[l], p, F);
     if (hits[l].d < best) { best = hits[l].d; what = l; }
   }
   return best;
@@ -656,7 +914,7 @@ inline V3 shadeRay(const Scene& S, V3 ro, V3 rd, int maxSteps) {
       const Thing& th = thing[l];
       if (th.kind == Empty || hits[l].glow >= 1e8f) continue;
       const float g = 1.0f / (1.0f + hits[l].glow * hits[l].glow * 60.0f / (th.s * th.s));
-      const V3 gc = th.kind == Lantern ? V3{1.0f, 0.85f, 0.6f} : paletteColour(th.c0, F.hueTurn);
+      const V3 gc = th.kind == Lantern ? V3{1.0f, 0.85f, 0.6f} : palOf(F, th.c0);
       haze = haze + gc * (g * (th.kind == Lamp || th.kind == Cage ? 0.09f : 0.035f) * F.glowK);
     }
     if (d < 0.002f * t + 0.002f) { hit = true; break; }
@@ -682,8 +940,16 @@ inline V3 shadeRay(const Scene& S, V3 ro, V3 rd, int maxSteps) {
       static const int sets[kMaxRibbons][4] = {{3, 4, 5, 4}, {5, 4, 3, 0}, {1, 6, 0, 6}, {3, 5, 3, 4},
                                                {5, 3, 4, 3}, {3, 4, 0, 4}, {6, 1, 3, 4}};
       const int* cols = sets[rh.which % kMaxRibbons];
-      albedo = stripes(rh.across * 0.5f + 0.5f, cols, 4, F.hueTurn);
+      albedo = stripes(rh.across * 0.5f + 0.5f, cols, 4, F);
       emit = albedo * 0.12f;
+      if (F.pictureOn >= 3) {
+        // The operator's picture runs along the ribbon, tile after tile.
+        const float hw = ribbonHalfWidth(rh.which);
+        const float aspect = static_cast<float>(F.A->picW) / static_cast<float>(F.A->picH);
+        const V3 pc = pictureAt(F, fract(p.z / (2.0f * hw * aspect)), rh.across * 0.5f + 0.5f);
+        albedo = pc * 0.5f;
+        emit = pc * 0.9f;
+      }
     }
     // Light: a lamp on the camera and a coloured key from above.
     const V3 toEye = rd * -1.0f;
@@ -694,7 +960,7 @@ inline V3 shadeRay(const Scene& S, V3 ro, V3 rd, int maxSteps) {
     const float spec = std::pow(std::max(0.0f, dot(n, h)), 40.0f);
     const float rim = std::pow(1.0f - head, 3.0f);
     V3 lit = mul(albedo, V3{0.20f, 0.15f, 0.18f} + V3{1.0f, 0.82f, 0.62f} * (0.55f * head + 0.45f * diff))
-           + V3{1, 1, 1} * (spec * 0.35f) + paletteColour(6, F.hueTurn) * (rim * 0.25f);
+           + V3{1, 1, 1} * (spec * 0.35f) + palOf(F, 6) * (rim * 0.25f);
     col = lit + emit;
     // Far things fade into the dark.
     const float fog = std::exp(-t * 0.075f);
@@ -723,7 +989,57 @@ inline void advance(State& st, const Controls& c, double animTime) {
   st.flow += dt;
 }
 
-inline Scene sceneFor(const State& st, const Controls& c, int w, int h) {
+// An empty Assets, for a frame with none of the operator's own.
+inline const Assets& noAssets() {
+  static const Assets kNone;
+  return kNone;
+}
+
+// The colour set, the running totals of the kinds and the reach and shape of
+// the operator's own: the part of the frame the controls and assets decide.
+inline void ownFor(Frame3& F, const Controls& c, const Assets* A) {
+  F.A = A ? A : &noAssets();
+  resolvePalette(std::clamp(c.palette, 0, kPalettes - 1), c.colours, F.hueTurn, F.pal);
+  const bool picture = F.A->picture && F.A->picW > 0 && F.A->picH > 0;
+  const bool logo = F.A->logoField && F.A->logoRgba;
+  F.models = F.A->models ? std::clamp(F.A->modelCount, 0, kMaxModels) : 0;
+  F.pictureOn = picture ? std::clamp(c.pictureOn, 0, 3) : -1;
+  const float pa = picture ? static_cast<float>(F.A->picW) / static_cast<float>(F.A->picH) : 1.0f;
+  F.picHx = pa >= 1.0f ? 1.3f : 1.3f * pa;
+  F.picHy = pa >= 1.0f ? 1.3f / pa : 1.3f;
+  const float la = std::clamp(F.A->logoAspect, 0.05f, 20.0f);
+  F.logoHx = la >= 1.0f ? 1.3f : 1.3f * la;
+  F.logoHy = la >= 1.0f ? 1.3f / la : 1.3f;
+  F.reachOwn[0] = std::sqrt(F.picHx * F.picHx + F.picHy * F.picHy + 0.06f * 0.06f);
+  F.reachOwn[1] = std::sqrt(F.logoHx * F.logoHx + F.logoHy * F.logoHy + 0.16f * 0.16f);
+  F.reachOwn[2] = kModelHalf * 0.95f * 1.7321f;
+  for (int l = 0; l < kLayers; ++l) {
+    float w[kKinds] = {};
+    float total = 0.0f;
+    const int set = std::clamp(c.objects, 0, kObjectSets - 1);
+    for (int k = 1; k < kKinds; ++k) {
+      const bool have = k == Screen ? picture : k == Logo ? logo : k == Model ? F.models > 0 : true;
+      w[k] = have && objectSetHas(set, k) ? baseWeight(l, k) * static_cast<float>(std::clamp(c.mix[k - 1], 0.0, 1.0) * 2.0) : 0.0f;
+      total += w[k];
+    }
+    float acc = 0.0f;
+    F.cum[l][0] = 0.0f;
+    for (int k = 1; k < kKinds; ++k) {
+      acc += total > 0.0f ? w[k] / total : 0.0f;
+      F.cum[l][k] = acc;
+    }
+    if (total > 0.0f) {   // the last kind with any share ends at exactly 1
+      for (int k = kKinds - 1; k >= 1; --k) {
+        if (w[k] > 0.0f) {
+          for (int j = k; j < kKinds; ++j) F.cum[l][j] = 1.0f;
+          break;
+        }
+      }
+    }
+  }
+}
+
+inline Scene sceneFor(const State& st, const Controls& c, int w, int h, const Assets* A = nullptr) {
   Scene S;
   Frame3& F = S.F;
   F.density = static_cast<float>(0.08 + 0.72 * std::clamp(c.density, 0.0, 1.0));
@@ -736,6 +1052,7 @@ inline Scene sceneFor(const State& st, const Controls& c, int w, int h) {
   F.turn = static_cast<float>(std::fmod(st.turn, kTurnPeriod));
   F.flow = static_cast<float>(std::fmod(st.flow, kFlowPeriod));
   F.seed = hash32(c.seed + 0x51ed270bU);
+  ownFor(F, c, A);
   const float z = static_cast<float>(std::fmod(st.travel, static_cast<double>(kPeriod)));
   float x0, y0, x1, y1;
   pathAt(z, F.wind, x0, y0);
@@ -784,7 +1101,12 @@ inline int stepsFor(int detail) { return detail <= 0 ? 72 : detail == 1 ? 96 : 1
 // THE CARD'S NUMBERS (gpu_effects.hlsl neonMain): the frame's, laid out as
 // the kernel reads them. The cue's dice go apart, in Params.frame (a float
 // cannot hold them).
-constexpr int kCardFloats = 25;
+// 25-45 the colour set (rgb), 46-63 and 64-81 the layers' running totals,
+// 82 the picture's width, 83 its height, 84 where it shows (-1: none), 85 the
+// logo (0: none), 86-87 a picture panel's half sides, 88-89 the logo's,
+// 90-92 how far the operator's own reach, 93 models loaded, 94 where the
+// logo's colours start in the word buffer (after the picture).
+constexpr int kCardFloats = 95;
 inline void packForCard(const Scene& S, int detail, float* tab) {
   const V3 v[4] = {S.eye, S.right, S.up, S.fwd};
   for (int k = 0; k < 4; ++k) {
@@ -806,6 +1128,26 @@ inline void packForCard(const Scene& S, int detail, float* tab) {
   tab[22] = F.turn;
   tab[23] = F.flow;
   tab[24] = static_cast<float>(stepsFor(detail));
+  for (int i = 0; i < kColours; ++i) {
+    tab[25 + i * 3] = F.pal[i].x;
+    tab[26 + i * 3] = F.pal[i].y;
+    tab[27 + i * 3] = F.pal[i].z;
+  }
+  for (int l = 0; l < kLayers; ++l)
+    for (int k = 0; k < kKinds; ++k) tab[46 + l * kKinds + k] = F.cum[l][k];
+  tab[82] = static_cast<float>(F.pictureOn >= 0 ? F.A->picW : 0);
+  tab[83] = static_cast<float>(F.pictureOn >= 0 ? F.A->picH : 0);
+  tab[84] = static_cast<float>(F.pictureOn);
+  tab[85] = F.A->logoField ? 1.0f : 0.0f;
+  tab[86] = F.picHx;
+  tab[87] = F.picHy;
+  tab[88] = F.logoHx;
+  tab[89] = F.logoHy;
+  tab[90] = F.reachOwn[0];
+  tab[91] = F.reachOwn[1];
+  tab[92] = F.reachOwn[2];
+  tab[93] = static_cast<float>(F.models);
+  tab[94] = static_cast<float>(F.pictureOn >= 0 ? F.A->picW * F.A->picH : 0);
 }
 
 // The internal raster for an output size and detail.
@@ -819,11 +1161,11 @@ inline void rasterFor(int outW, int outH, int detail, int& iw, int& ih) {
 // row-parallel helper: par(rows, work, [&](int y0, int y1) { ... }).
 template <typename Par>
 inline void renderAt(const State& st, const Controls& c, int outW, int outH, std::uint8_t* rgba, Par&& par,
-                     std::vector<float>* scratch = nullptr) {
+                     std::vector<float>* scratch = nullptr, const Assets* assets = nullptr) {
   if (outW <= 0 || outH <= 0) return;
   int iw, ih;
   rasterFor(outW, outH, c.detail, iw, ih);
-  const Scene S = sceneFor(st, c, outW, outH);
+  const Scene S = sceneFor(st, c, outW, outH, assets);
   const int steps = stepsFor(c.detail);
   std::vector<float> local;
   std::vector<float>& img = scratch ? *scratch : local;
@@ -864,9 +1206,9 @@ inline void renderAt(const State& st, const Controls& c, int outW, int outH, std
 // keeps its own clock, one a cue, so every picture of a cue shows one place).
 template <typename Par>
 inline void render(State& st, const Controls& c, double animTime, int outW, int outH, std::uint8_t* rgba, Par&& par,
-                   std::vector<float>* scratch = nullptr) {
+                   std::vector<float>* scratch = nullptr, const Assets* assets = nullptr) {
   advance(st, c, animTime);
-  renderAt(st, c, outW, outH, rgba, par, scratch);
+  renderAt(st, c, outW, outH, rgba, par, scratch, assets);
 }
 
 }  // namespace deckboy::neondrift

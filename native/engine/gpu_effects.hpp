@@ -167,7 +167,14 @@ struct SourcePlan {
   std::shared_ptr<const deckboy::music::DrawList> tracker;
   int trackerX = 0, trackerY = 0;
   // NEON DRIFT (kind NeonDrift): tab holds the frame's numbers
-  // (neondrift::packForCard), seed the cue's dice. srcW x srcH is a token size.
+  // (neondrift::packForCard), seed the cue's dice. srcW x srcH is a token size,
+  // or, with the operator's own, as big as they need: words (the picture's
+  // frame, then the logo's colours) go to the word buffer and floats (the
+  // logo's outline, then the models' fields) to lumiaA, each sent only when
+  // its key changes.
+  std::shared_ptr<const std::vector<std::uint32_t>> neonWords;
+  std::shared_ptr<const std::vector<float>> neonFloats;
+  std::uint64_t neonWordsKey = 0, neonFloatsKey = 0;
 };
 
 // Whether this device can run a shader (ISF) and, when it cannot, why.

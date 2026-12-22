@@ -24,7 +24,49 @@ void expect(bool condition, const std::string& label) {
   }
 }
 
-nd::Frame3 frameFor(double wind, double size, double density, double turn, std::uint32_t seed) {
+// Stand-ins for the operator's own: a 16:9 picture, a round logo in a wide
+// frame, and two models (a ball and a box) that fill as much of their space
+// as a loaded model may (0.95 of it).
+struct OwnAssets {
+  std::vector<std::uint32_t> picture, logoRgba;
+  std::vector<float> logoField, models;
+  nd::Assets assets;
+  OwnAssets() {
+    picture.assign(160 * 90, 0xFF3366CCu);
+    logoRgba.assign(nd::kLogoN * nd::kLogoN, 0xFFFFFFFFu);
+    logoField.resize(nd::kLogoN * nd::kLogoN);
+    for (int y = 0; y < nd::kLogoN; ++y)
+      for (int x = 0; x < nd::kLogoN; ++x) {
+        const float fx = (x + 0.5f) / nd::kLogoN * 2.0f - 1.0f, fy = 1.0f - (y + 0.5f) / nd::kLogoN * 2.0f;
+        // A wide logo: an ellipse as wide as the square and half as tall.
+        logoField[y * nd::kLogoN + x] = std::sqrt(fx * fx + 4.0f * fy * fy) * 0.5f - 0.5f;
+      }
+    const int n = nd::kModelN;
+    models.resize(2u * n * n * n);
+    for (int m = 0; m < 2; ++m)
+      for (int z = 0; z < n; ++z)
+        for (int y = 0; y < n; ++y)
+          for (int x = 0; x < n; ++x) {
+            const nd::V3 q{(x + 0.5f) / n * 2 - 1, (y + 0.5f) / n * 2 - 1, (z + 0.5f) / n * 2 - 1};
+            models[((static_cast<std::size_t>(m) * n + z) * n + y) * n + x] =
+                m == 0 ? nd::len(q) - 0.95f : nd::sdBox(q, {0.95f, 0.95f, 0.95f});
+          }
+    assets.picture = picture.data();
+    assets.picW = 160;
+    assets.picH = 90;
+    assets.logoRgba = logoRgba.data();
+    assets.logoField = logoField.data();
+    assets.logoAspect = 2.0f;
+    assets.models = models.data();
+    assets.modelCount = 2;
+  }
+};
+OwnAssets& own() {
+  static OwnAssets o;
+  return o;
+}
+
+nd::Frame3 frameFor(double wind, double size, double density, double turn, std::uint32_t seed, int objects = -1) {
   nd::State st;
   st.turn = turn;
   nd::Controls c;
@@ -33,6 +75,11 @@ nd::Frame3 frameFor(double wind, double size, double density, double turn, std::
   c.density = density;
   c.ribbons = 1.0;
   c.seed = seed;
+  if (objects >= 0) {
+    c.objects = objects;
+    for (double& m : c.mix) m = 1.0;
+    return nd::sceneFor(st, c, 1920, 1080, &own().assets).F;
+  }
   return nd::sceneFor(st, c, 1920, 1080).F;
 }
 
@@ -55,7 +102,7 @@ void checkThings(const nd::Frame3& F, const char* label) {
           const nd::Thing t = nd::thingIn(ix, iy, iz, layer, F);
           if (t.kind == nd::Empty) continue;
           ++things;
-          const float r = t.s * nd::kReach[t.kind];
+          const float r = t.s * nd::reachOf(t.kind, F);
           const std::string at = std::string(label) + ": " + where(layer, ix, iy, iz, t);
           // Inside its own cell: the ray only looks in the cell it is in.
           const float lo[3] = {ix * kc, iy * kc, iz * kc};
@@ -68,7 +115,7 @@ void checkThings(const nd::Frame3& F, const char* label) {
           for (float dz = -r - 0.5f; dz <= r + 0.5f; dz += 0.05f) {
             float px, py;
             nd::pathAt(t.centre.z + dz, F.wind, px, py);
-            const nd::Hit h = nd::thingDistance(t, nd::V3{px, py, t.centre.z + dz});
+            const nd::Hit h = nd::thingDistance(t, nd::V3{px, py, t.centre.z + dz}, F);
             if (h.d < 0.3f) {
               expect(false, at + " comes within 0.3 of the camera's path");
               break;
@@ -83,7 +130,7 @@ void checkThings(const nd::Frame3& F, const char* label) {
                                                static_cast<int>(std::floor(t.centre.y / nd::kCellOf[0])),
                                                static_cast<int>(std::floor(t.centre.z / nd::kCellOf[0])), 0, F);
             if (big.kind != nd::Empty) {
-              expect(nd::len(t.centre - big.centre) >= r + big.s * nd::kReach[big.kind], at + " touches a big thing");
+              expect(nd::len(t.centre - big.centre) >= r + big.s * nd::reachOf(big.kind, F), at + " touches a big thing");
             }
           }
         }
@@ -109,7 +156,7 @@ void checkEye(const nd::Frame3& F, const char* label) {
         for (int dy = -1; dy <= 1; ++dy)
           for (int dx = -1; dx <= 1; ++dx) {
             const nd::Thing t = nd::thingIn(cx + dx, cy + dy, cz + dz, layer, F);
-            if (t.kind != nd::Empty) nearest = std::min(nearest, nd::thingDistance(t, eye).d);
+            if (t.kind != nd::Empty) nearest = std::min(nearest, nd::thingDistance(t, eye, F).d);
           }
     }
     if (nearest < 0.3f) {
@@ -160,14 +207,16 @@ void checkPeriod(const nd::Frame3& F) {
 
 int main() {
   checkRibbonsApart();
-  const struct { double wind, size, density, turn; std::uint32_t seed; const char* label; } settings[] = {
-      {0.4, 0.6, 1.0, 0.0, 1, "defaults, full"},
-      {0.0, 1.0, 1.0, 3.0, 7, "straight path, biggest things"},
-      {1.0, 1.0, 1.0, 11.0, 99, "most winding, biggest things"},
-      {1.0, 0.0, 0.6, 20.0, 12345, "most winding, smallest things"},
+  const struct { double wind, size, density, turn; std::uint32_t seed; int objects; const char* label; } settings[] = {
+      {0.4, 0.6, 1.0, 0.0, 1, -1, "defaults, full"},
+      {0.0, 1.0, 1.0, 3.0, 7, -1, "straight path, biggest things"},
+      {1.0, 1.0, 1.0, 11.0, 99, -1, "most winding, biggest things"},
+      {1.0, 0.0, 0.6, 20.0, 12345, -1, "most winding, smallest things"},
+      {1.0, 1.0, 1.0, 5.0, 31, 0, "your own among everything, biggest"},
+      {0.6, 1.0, 1.0, 9.0, 77, 4, "only your own, biggest"},
   };
   for (const auto& s : settings) {
-    const nd::Frame3 F = frameFor(s.wind, s.size, s.density, s.turn, s.seed);
+    const nd::Frame3 F = frameFor(s.wind, s.size, s.density, s.turn, s.seed, s.objects);
     checkThings(F, s.label);
     checkEye(F, s.label);
     checkPeriod(F);

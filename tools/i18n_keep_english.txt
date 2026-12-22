@@ -2992,7 +2992,13 @@ zu	STATUS | MACHINES | MACHINE|FROM|TO <1-29|year|name> | TRAVEL|LINGER|GLIDE|SP
 # Time Tunneller do; its remote command syntax is typed as written.
 *	Neon Drift
 *	LFO <SPEED|DENSITY|SIZE|SPIN|RIBBONS|WIND|LOOK|BANK|GLOW|LENS|COLOUR|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]
-*	STATUS | VIEW FLAT|360 | SPEED|DENSITY|SIZE|SPIN|RIBBONS|WIND|BANK|GLOW|LENS|COLOUR|BRIGHT <0-100> | LOOK <0-360> | DETAIL <0-2|coarse|normal|fine> | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]
+*	STATUS | VIEW FLAT|360 | SPEED|DENSITY|SIZE|SPIN|RIBBONS|WIND|BANK|GLOW|LENS|COLOUR|BRIGHT <0-100> | LOOK <0-360> | DETAIL <0-2|coarse|normal|fine> | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value] | PALETTE <club|ice|sunset|acid|mono|candy|yours> | PAINT <1-7> <colour> | OBJECTS <everything|shapes|lights|toys|yours> | MIX <kind> <0-100> | PICTUREON <panels|screens|lanterns|ribbons> | PICTURE <file|NONE> | LOGO <file|NONE> | MODEL ADD <file> | MODEL OFF | MODEL CLEAR
+*	PALETTE <club|ice|sunset|acid|mono|candy|yours>
+*	OBJECTS <everything|shapes|lights|toys|yours>
+*	PICTUREON <panels|screens|lanterns|ribbons>
+*	PAINT <1-7> <colour>: a hex, three numbers or a name
+*	MIX <cubes|frames|triangles|lanterns|discs|balls|arrows|lamps|rings|crystals|cages|pills|stars|drums|pictures|logos|models> <0-100>: 0 none, 50 as built, 100 twice as many
+*	MODEL ADD <file> | MODEL OFF | MODEL CLEAR
 *	MUSIC CELL <pattern> <row> <channel> <note> <inst> <vol> <effect>
 *	MUSIC PATTERN ADD [rows] | MUSIC PATTERN <n> ROWS <rows>
 *	MUSIC RENDER <out.mp4> [seconds] [WxH]

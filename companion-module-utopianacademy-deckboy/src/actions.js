@@ -142,6 +142,11 @@ const NEONDRIFT_SLIDERS = [
 	['bright', 'Brightness'],
 	['look', 'Look (degrees)'],
 ]
+// The kinds of thing whose numbers Neon Drift's MIX sets, as the remote names them.
+const NEONDRIFT_KINDS = [
+	'cubes', 'frames', 'triangles', 'lanterns', 'discs', 'balls', 'arrows', 'lamps', 'rings',
+	'crystals', 'cages', 'pills', 'stars', 'drums', 'pictures', 'logos', 'models',
+]
 // Its 0-100 controls, labelled as the desk's inspector labels them.
 const SUTEKH_SLIDERS = [
 	['travel', 'Travel'],
@@ -1747,6 +1752,145 @@ export function buildActions(self) {
 					return
 				}
 				send(`NEONDRIFT ${control} ${value}`)
+			},
+		},
+		neondrift_palette: {
+			name: 'Neon Drift: colour set',
+			description:
+				'For the selected Neon Drift cue: which colours things glow in. "Yours" uses its seven own colours (Neon Drift: one of your colours).',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Colours',
+					id: 'palette',
+					default: 'club',
+					choices: ['club', 'ice', 'sunset', 'acid', 'mono', 'candy', 'yours'].map((id) => ({
+						id,
+						label: id[0].toUpperCase() + id.slice(1),
+					})),
+				},
+			],
+			callback: async ({ options }) => send(`NEONDRIFT PALETTE ${choice(options.palette, 'club')}`),
+		},
+		neondrift_paint: {
+			name: 'Neon Drift: one of your colours',
+			description:
+				'For the selected Neon Drift cue: sets one of its seven own colours (a hex like #ff8800, three numbers, or a name). They show when the colour set is "yours".',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Which colour',
+					id: 'slot',
+					default: '1',
+					choices: ['1', '2', '3', '4', '5', '6', '7'].map((id) => ({ id, label: `Colour ${id}` })),
+				},
+				{ type: 'textinput', label: 'Colour', id: 'colour', default: '#ff33d2', useVariables: true },
+			],
+			callback: async ({ options }) => {
+				const colour = required(options.colour, 'Neon Drift colour')
+				if (colour) send(`NEONDRIFT PAINT ${choice(options.slot, '1')} ${colour}`)
+			},
+		},
+		neondrift_objects: {
+			name: 'Neon Drift: object set',
+			description:
+				'For the selected Neon Drift cue: which things fly past. "Yours" is only your picture, logo and models.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Objects',
+					id: 'objects',
+					default: 'everything',
+					choices: ['everything', 'shapes', 'lights', 'toys', 'yours'].map((id) => ({
+						id,
+						label: id[0].toUpperCase() + id.slice(1),
+					})),
+				},
+			],
+			callback: async ({ options }) => send(`NEONDRIFT OBJECTS ${choice(options.objects, 'everything')}`),
+		},
+		neondrift_mix: {
+			name: 'Neon Drift: how many of one kind',
+			description:
+				'For the selected Neon Drift cue: how many of one kind of thing fly past. 0 none, 50 as built, 100 twice as many.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Kind',
+					id: 'kind',
+					default: 'cubes',
+					choices: NEONDRIFT_KINDS.map((id) => ({ id, label: id[0].toUpperCase() + id.slice(1) })),
+				},
+				{ type: 'textinput', label: 'Amount (0-100)', id: 'value', default: '50', useVariables: true },
+			],
+			callback: async ({ options }) => {
+				const value = number(String(options.value ?? '').trim(), 'Neon Drift amount')
+				if (value === null) return
+				if (value < 0 || value > 100) {
+					self.log('warn', `Neon Drift amount ${value} is not 0 to 100 — nothing sent`)
+					return
+				}
+				send(`NEONDRIFT MIX ${choice(options.kind, 'cubes')} ${value}`)
+			},
+		},
+		neondrift_picture_on: {
+			name: 'Neon Drift: where your picture shows',
+			description:
+				'For the selected Neon Drift cue: your picture or clip on its own panels only, or on the cubes\' screens, the lanterns\' panes and the ribbons too.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Picture on',
+					id: 'on',
+					default: 'screens',
+					choices: [
+						{ id: 'panels', label: 'Its own panels' },
+						{ id: 'screens', label: '+ cube screens' },
+						{ id: 'lanterns', label: '+ lantern panes' },
+						{ id: 'ribbons', label: '+ ribbons' },
+					],
+				},
+			],
+			callback: async ({ options }) => send(`NEONDRIFT PICTUREON ${choice(options.on, 'screens')}`),
+		},
+		neondrift_file: {
+			name: 'Neon Drift: your picture, logo or model',
+			description:
+				'For the selected Neon Drift cue. Give the path on the Deckboy computer: a picture or clip, a logo, or a 3D model (OBJ, STL, glTF, GLB). Works only when Companion runs on that computer: Deckboy refuses a file path from another one. Clearing works from anywhere.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'What',
+					id: 'what',
+					default: 'picture',
+					choices: [
+						{ id: 'picture', label: 'Set the picture or clip' },
+						{ id: 'logo', label: 'Set the logo' },
+						{ id: 'model', label: 'Add a model' },
+						{ id: 'picture_none', label: 'Clear the picture' },
+						{ id: 'logo_none', label: 'Clear the logo' },
+						{ id: 'model_off', label: 'Take the last model off' },
+						{ id: 'model_clear', label: 'Take all models off' },
+					],
+				},
+				{ type: 'textinput', label: 'Path (to set or add)', id: 'path', default: '', useVariables: true },
+			],
+			callback: async ({ options }) => {
+				const what = String(options.what ?? 'picture')
+				if (what === 'picture_none') return send('NEONDRIFT PICTURE NONE')
+				if (what === 'logo_none') return send('NEONDRIFT LOGO NONE')
+				if (what === 'model_off') return send('NEONDRIFT MODEL OFF')
+				if (what === 'model_clear') return send('NEONDRIFT MODEL CLEAR')
+				const path = required(options.path, 'Neon Drift file')
+				if (!path) return
+				if (what === 'model') send(`NEONDRIFT MODEL ADD ${path}`)
+				else send(`NEONDRIFT ${what === 'logo' ? 'LOGO' : 'PICTURE'} ${path}`)
 			},
 		},
 		// -- Sutekh Time Tunneller (Deckboy 0.99.436) -------------------------

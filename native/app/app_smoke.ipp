@@ -1074,6 +1074,28 @@
              !run("NEONDRIFT WARP 5"), "NEONDRIFT refuses what is out of range or unknown");
       expect(run("NEONDRIFT LFO LOOK ON") && app.project_.decks[0].cues[0].paramLfo.count(
                static_cast<int>(deckboy::params::NumericParam::NeonLook)) == 1, "NEONDRIFT LFO puts an oscillator on a control");
+      // Its own colours, objects and files, from the wire. A path with the
+      // show file's separators in it has to come back as it went.
+      const fs::path ownFile = fs::temp_directory_path() / "deckboy neon|drift;own,file%.obj";
+      { std::ofstream f(ownFile); f << "v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n"; }
+      expect(run("NEONDRIFT PALETTE yours") && run("NEONDRIFT PAINT 3 #123456") && run("NEONDRIFT OBJECTS toys") &&
+             run("NEONDRIFT MIX lanterns 80") && run("NEONDRIFT MIX model 100") && run("NEONDRIFT PICTUREON ribbons") &&
+             run("NEONDRIFT PICTURE " + ownFile.string()) && run("NEONDRIFT LOGO " + ownFile.string()) &&
+             run("NEONDRIFT MODEL ADD " + ownFile.string()) && run("NEONDRIFT MODEL ADD " + ownFile.string()) &&
+             run("NEONDRIFT MODEL OFF"),
+             "Neon Drift's colours, objects and files are accepted from the wire");
+      expect(n.palette == kNeonDriftPalettes - 1 && n.colours[2] == 0x123456 && n.objects == 3 &&
+             std::fabs(n.mix[3] - 0.8) < 1e-9 && std::fabs(n.mix[16] - 1.0) < 1e-9 && n.pictureOn == 3 &&
+             n.picture == ownFile.string() && n.logo == ownFile.string() && n.models.size() == 1,
+             "Neon Drift's colours, objects and files land in the cue");
+      expect(!run("NEONDRIFT PALETTE plaid") && !run("NEONDRIFT PAINT 8 red") && !run("NEONDRIFT MIX goats 50") &&
+             !run("NEONDRIFT MIX cubes 101") && !run("NEONDRIFT PICTURE /no/such/file.png"),
+             "Neon Drift refuses a colour set, colour, kind, amount or file it doesn't have");
+      expect(App::remoteVerbIsLocalOnly("NEONDRIFT PICTURE /tmp/a.png") &&
+             App::remoteVerbIsLocalOnly("neondrift model add /tmp/a.obj") &&
+             App::remoteVerbIsLocalOnly("DECK 1 NEONDRIFT LOGO /tmp/a.png") &&
+             !App::remoteVerbIsLocalOnly("NEONDRIFT PICTURE NONE") && !App::remoteVerbIsLocalOnly("NEONDRIFT MODEL OFF"),
+             "Neon Drift takes a file path only from this computer");
       const fs::path showPath = fs::temp_directory_path() / "deckboy-neondrift-check.deckboy";
       expect(saveProject(showPath, app.project_), "save a show with a Neon Drift");
       const Project back = loadProject(showPath);
@@ -1082,6 +1104,7 @@
       expect(b == n, "Neon Drift's controls come back from the show file");
       std::error_code rmEc;
       fs::remove(showPath, rmEc);
+      fs::remove(ownFile, rmEc);
       // A picture in each view: lit, and not the same picture.
       std::vector<std::vector<std::uint8_t>> pictures;
       for (int view = 0; view < 2; ++view) {
@@ -7335,6 +7358,23 @@
           else if (key == "colour") nd.colour = v;
           else if (key == "bright") nd.bright = v;
           else if (key == "detail") nd.detail = std::clamp(static_cast<int>(v), 0, 2);
+          // The swappable parts: a colour set, an object set, MIX (mix1 to
+          // mix17), your own colours (c1 to c7 as hex), where the picture
+          // shows, and the operator's own files.
+          else if (key == "palette") nd.palette = std::clamp(static_cast<int>(v), 0, kNeonDriftPalettes - 1);
+          else if (key == "objects") nd.objects = std::clamp(static_cast<int>(v), 0, kNeonDriftObjectSets - 1);
+          else if (key == "on") nd.pictureOn = std::clamp(static_cast<int>(v), 0, kNeonDriftPictureOns - 1);
+          else if (key.size() > 3 && key.compare(0, 3, "mix") == 0) {
+            const int k = std::atoi(key.c_str() + 3);
+            if (k >= 1 && k <= kNeonDriftMixKinds) nd.mix[static_cast<std::size_t>(k - 1)] = std::clamp(v, 0.0, 1.0);
+          } else if (key.size() == 2 && key[0] == 'c' && key[1] >= '1' && key[1] <= '7') {
+            nd.colours[static_cast<std::size_t>(key[1] - '1')] =
+                static_cast<int>(std::strtol(part.substr(eq + 1).c_str(), nullptr, 16) & 0xFFFFFF);
+          } else if (key == "picture") nd.picture = part.substr(eq + 1);
+          else if (key == "logo") nd.logo = part.substr(eq + 1);
+          else if (key == "model" && nd.models.size() < static_cast<std::size_t>(kNeonDriftMaxModels)) {
+            nd.models.push_back(part.substr(eq + 1));
+          }
         }
       } else if (id == "sutekh") {
         // `sutekh:machine=10,detail=2,travel=0.4` -- any control by its
@@ -7408,6 +7448,10 @@
     cue.path = isfFile.empty() ? id : deckboy::isf::cuePathFor(isfFile);
     cue.width = w;
     cue.height = h;
+    // Neon Drift's own files load in the background: the dump waits for them.
+    if (id == "neondrift" && !MediaEngine::awaitNeonDriftAssets(cue, 120000)) {
+      std::cerr << "pattern-dump: Neon Drift's files did not load in time\n";
+    }
     std::optional<DecodedFrame> frame;
     if (gpu && !isfFile.empty()) {
       const auto shader = deckboy::isf::loadShader(isfFile);

@@ -218,7 +218,22 @@ enum class NumericParam : int {
   NeonColour,
   NeonBright,
   NeonDetail,
+  // Neon Drift's swappable parts (2026-12-21): the colour set, the object
+  // set, where the picture shows, then MIX, one a kind from cubes to models.
+  NeonPalette,
+  NeonObjects,
+  NeonPictureOn,
+  NeonMixCubes, NeonMixFrames, NeonMixTriangles, NeonMixLanterns, NeonMixDiscs, NeonMixBalls,
+  NeonMixArrows, NeonMixLamps, NeonMixRings, NeonMixCrystals, NeonMixCages, NeonMixPills,
+  NeonMixStars, NeonMixDrums, NeonMixPictures, NeonMixLogos, NeonMixModels,
 };
+static_assert(static_cast<int>(NumericParam::NeonMixModels) - static_cast<int>(NumericParam::NeonMixCubes) + 1 ==
+              kNeonDriftMixKinds, "one MIX row a kind");
+// Neon Drift's MIX rows: which kind, or -1.
+inline int neonMixIndex(NumericParam id) {
+  const int k = static_cast<int>(id) - static_cast<int>(NumericParam::NeonMixCubes);
+  return k >= 0 && k < kNeonDriftMixKinds ? k : -1;
+}
 
 struct NumericParamSpec {
   const char* token;      // inline editor identity, so it can restore position
@@ -419,6 +434,25 @@ inline bool cueCarriesAlpha(const Cue& cue) {
 
 inline const NumericParamSpec* numericParamSpec(NumericParam id, const Cue* cue = nullptr) {
   if (const StyleParamEntry* e = styleParam(id)) return &e->spec;
+  if (const int k = neonMixIndex(id); k >= 0) {
+    // Neon Drift's MIX: how many of one kind fly past, 50 as built.
+    static const auto specs = [] {
+      static const char* kTokens[kNeonDriftMixKinds] = {
+          "neon.mix.cubes", "neon.mix.frames", "neon.mix.triangles", "neon.mix.lanterns", "neon.mix.discs",
+          "neon.mix.balls", "neon.mix.arrows", "neon.mix.lamps", "neon.mix.rings", "neon.mix.crystals",
+          "neon.mix.cages", "neon.mix.pills", "neon.mix.stars", "neon.mix.drums", "neon.mix.pictures",
+          "neon.mix.logos", "neon.mix.models"};
+      static const char* kLabels[kNeonDriftMixKinds] = {
+          "Cubes", "Frames", "Triangles", "Lanterns", "Discs", "Balls", "Arrows", "Lamps", "Rings",
+          "Crystals", "Cages", "Pills", "Stars", "Drums", "Pictures", "Logos", "Models"};
+      std::array<NumericParamSpec, kNeonDriftMixKinds> out {};
+      for (int i = 0; i < kNeonDriftMixKinds; ++i)
+        out[static_cast<std::size_t>(i)] =
+            NumericParamSpec {kTokens[i], kLabels[i], "0-100%: 0 none, 50 as built, 100 twice as many", 0, 100, 0, false, 2};
+      return out;
+    }();
+    return &specs[static_cast<std::size_t>(k)];
+  }
   switch (id) {
     case NumericParam::SubtitleSize: {
       static const NumericParamSpec s {"subtitle.size", "Size", "A line's height, 1-20% of the picture's height", 1, 20, 1, false, 0.5};
@@ -847,6 +881,18 @@ inline const NumericParamSpec* numericParamSpec(NumericParam id, const Cue* cue 
       static const NumericParamSpec s {"neon.detail", "Detail", "0 coarse, 1 normal, 2 fine; finer costs more of the graphics card", 0, 2, 0, true, 1};
       return &s;
     }
+    case NumericParam::NeonPalette: {
+      static const NumericParamSpec s {"neon.palette", "Colours", "0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours", 0, kNeonDriftPalettes - 1, 0, true, 1};
+      return &s;
+    }
+    case NumericParam::NeonObjects: {
+      static const NumericParamSpec s {"neon.objects", "Objects", "0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours", 0, kNeonDriftObjectSets - 1, 0, true, 1};
+      return &s;
+    }
+    case NumericParam::NeonPictureOn: {
+      static const NumericParamSpec s {"neon.pictureon", "Picture on", "0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons", 0, kNeonDriftPictureOns - 1, 0, true, 1};
+      return &s;
+    }
     case NumericParam::CodeWidth:
     case NumericParam::CodeHeight: {
       static const NumericParamSpec w {"code.width", "Render width", "Pixels, 64-3840", 64, 3840, 0, true, 64};
@@ -1090,6 +1136,11 @@ inline bool readNumericParam(const Cue& cue, NumericParam id, double& out) {
     out = cue.layerStyle.*(e->field) * e->scale;
     return true;
   }
+  if (const int k = neonMixIndex(id); k >= 0) {
+    if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "neondrift") return false;
+    out = cue.neonDrift.mix[static_cast<std::size_t>(k)] * 100.0;
+    return true;
+  }
   const VideoSynthSettings& v = cue.videoSynth;
   switch (id) {
     case NumericParam::SubtitleSize:
@@ -1321,7 +1372,10 @@ inline bool readNumericParam(const Cue& cue, NumericParam id, double& out) {
     case NumericParam::NeonFov:
     case NumericParam::NeonColour:
     case NumericParam::NeonBright:
-    case NumericParam::NeonDetail: {
+    case NumericParam::NeonDetail:
+    case NumericParam::NeonPalette:
+    case NumericParam::NeonObjects:
+    case NumericParam::NeonPictureOn: {
       if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "neondrift") return false;
       const NeonDriftSettings& n = cue.neonDrift;
       switch (id) {
@@ -1339,6 +1393,9 @@ inline bool readNumericParam(const Cue& cue, NumericParam id, double& out) {
         case NumericParam::NeonColour: out = n.colour * 100.0; break;
         case NumericParam::NeonBright: out = n.bright * 100.0; break;
         case NumericParam::NeonDetail: out = n.detail; break;
+        case NumericParam::NeonPalette: out = n.palette; break;
+        case NumericParam::NeonObjects: out = n.objects; break;
+        case NumericParam::NeonPictureOn: out = n.pictureOn; break;
         default: break;
       }
       return true;
@@ -1421,6 +1478,10 @@ inline bool readNumericParam(const Cue& cue, NumericParam id, double& out) {
 }
 
 inline void writeNumericParam(Cue& cue, NumericParam id, double value) {
+  if (const int k = neonMixIndex(id); k >= 0) {
+    cue.neonDrift.mix[static_cast<std::size_t>(k)] = std::clamp(value / 100.0, 0.0, 1.0);
+    return;
+  }
   if (const StyleParamEntry* e = styleParam(id)) {
     cue.layerStyle.*(e->field) = std::clamp(value, e->spec.lo, e->spec.hi) / e->scale;
     return;
@@ -1555,6 +1616,9 @@ inline void writeNumericParam(Cue& cue, NumericParam id, double value) {
     case NumericParam::NeonColour: cue.neonDrift.colour = std::clamp(value / 100.0, 0.0, 1.0); break;
     case NumericParam::NeonBright: cue.neonDrift.bright = std::clamp(value / 100.0, 0.0, 1.0); break;
     case NumericParam::NeonDetail: cue.neonDrift.detail = std::clamp(static_cast<int>(std::lround(value)), 0, 2); break;
+    case NumericParam::NeonPalette: cue.neonDrift.palette = std::clamp(static_cast<int>(std::lround(value)), 0, kNeonDriftPalettes - 1); break;
+    case NumericParam::NeonObjects: cue.neonDrift.objects = std::clamp(static_cast<int>(std::lround(value)), 0, kNeonDriftObjectSets - 1); break;
+    case NumericParam::NeonPictureOn: cue.neonDrift.pictureOn = std::clamp(static_cast<int>(std::lround(value)), 0, kNeonDriftPictureOns - 1); break;
     case NumericParam::CodeWidth: cue.width = static_cast<int>(std::lround(value)); break;
     case NumericParam::CodeHeight: cue.height = static_cast<int>(std::lround(value)); break;
     case NumericParam::VsSpeed:      v.speed = value; break;
@@ -1653,7 +1717,14 @@ inline std::vector<ParamRow> paramRowsForCue(const Cue& cue, bool includeHeading
       {"colour", NumericParam::NeonColour, "Turns every colour round the wheel"},
       {"brightness", NumericParam::NeonBright, "Overall brightness"},
       {"detail", NumericParam::NeonDetail, "0 coarse, 1 normal, 2 fine. Finer looks further and costs more"},
+      {"colours", NumericParam::NeonPalette, "The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below"},
+      {"objects", NumericParam::NeonObjects, "Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models"},
+      {"picture on", NumericParam::NeonPictureOn, "Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons"},
     };
+    for (int k = 0; k < kNeonDriftMixKinds; ++k) {
+      rows.push_back({neonDriftKindName(k), static_cast<NumericParam>(static_cast<int>(NumericParam::NeonMixCubes) + k),
+                      "How many of these fly past: 0 none, 50 as built, 100 twice as many"});
+    }
     return rows;
   }
 
@@ -2329,6 +2400,9 @@ inline std::vector<ChoiceRow> choiceRowsForCue(const Cue& cue) {
       case NumericParam::SwirlPalette: count = 5; name = swirlPaletteName; break;
       case NumericParam::SwirlMode: count = kSwirlModeCount; name = swirlModeName; break;
       case NumericParam::NeonView: count = kNeonDriftViewCount; name = neonDriftViewName; break;
+      case NumericParam::NeonPalette: count = kNeonDriftPalettes; name = neonDriftPaletteName; break;
+      case NumericParam::NeonObjects: count = kNeonDriftObjectSets; name = neonDriftObjectsName; break;
+      case NumericParam::NeonPictureOn: count = kNeonDriftPictureOns; name = neonDriftPictureOnName; break;
       case NumericParam::MoireShape: count = kMoireShapeCount; name = moireShapeName; break;
       case NumericParam::MoirePalette: count = kMoirePaletteCount; name = moirePaletteName; break;
       case NumericParam::LumiaPalette: count = kLumiaPaletteCount; name = lumiaPaletteName; break;

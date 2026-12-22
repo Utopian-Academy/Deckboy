@@ -134,6 +134,11 @@ class MediaEngine {
   // version.
   static bool planGpuSource(const Cue& cue, double animTime, int width, int height,
                             deckboy::gpu::SourcePlan& plan);
+  // A Neon Drift cue's own files (its picture, logo and models) start loading
+  // in the background the first time they are drawn; this waits, up to
+  // timeoutMs, until every one has loaded or failed (a dump and a test, which
+  // must not draw the moment before they arrive). True when all are in.
+  static bool awaitNeonDriftAssets(const Cue& cue, int timeoutMs);
   // The desk's small picture of a source made on the card, at frame's size
   // (set by the caller), traced on the CPU at a quarter of the rays.
   static void buildGpuSourceDeskPicture(DecodedFrame& frame, const Cue& cue, double animTime);

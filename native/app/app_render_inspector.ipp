@@ -1817,6 +1817,12 @@
             char text[24];
             if (row.id == NumericParam::NeonView) {
               std::snprintf(text, sizeof(text), "%s", neonDriftViewName(static_cast<int>(value)));
+            } else if (row.id == NumericParam::NeonPalette) {
+              std::snprintf(text, sizeof(text), "%s", neonDriftPaletteName(static_cast<int>(value)));
+            } else if (row.id == NumericParam::NeonObjects) {
+              std::snprintf(text, sizeof(text), "%s", neonDriftObjectsName(static_cast<int>(value)));
+            } else if (row.id == NumericParam::NeonPictureOn) {
+              std::snprintf(text, sizeof(text), "%s", neonDriftPictureOnName(static_cast<int>(value)));
             } else if (row.id == NumericParam::NeonLook) {
               std::snprintf(text, sizeof(text), "%.0f deg", value);
             } else if (row.id == NumericParam::NeonDetail) {
@@ -1830,6 +1836,7 @@
               row.tip, true, QuickAction::EditNumericParam, static_cast<int>(row.id));
             ndY += kInspectorRowStep;
           }
+          ndY = inspDrawNeonDriftAssets(ix, ndY, *selectedCue);
         }
         finishInspectorSection(ndSection, ndY);
         ry = ndY + kInspectorSectionGap;
