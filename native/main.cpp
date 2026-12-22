@@ -27,6 +27,8 @@
 //      - Integration thread management (ATEM, NDI trigger, NMC, MTC, LTC, Art-Net)
 //      - .ipp file includes for modular organization of App methods:
 //          app_smoke.ipp        — startup self-test / smoke test
+//          app_cli_reports.ipp  — command-line reports and probes
+//          app_cli_checks.ipp   — command-line checks and benches
 //          app_accessors.ipp    — getters for deck/cue/output state
 //          app_network.ipp      — OSC server, Companion integration
 //          app_output_mgmt.ipp  — output window lifecycle, stream writer
@@ -4085,6 +4087,8 @@ class App {
 
   // ── Startup self-test ─────────────────────────────────────────────────────
 #include "app/app_smoke.ipp"
+#include "app/app_cli_reports.ipp"
+#include "app/app_cli_checks.ipp"
 
  private:
   struct BusyCritter;
