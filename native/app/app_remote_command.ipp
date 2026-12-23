@@ -7574,6 +7574,18 @@
           if (!hold) {
             endPatchScrub();
             endMotionZoneDrag();
+            // A value cell decides on the release too: a press that never
+            // moved is a click and runs the cell's own action (the exact-entry
+            // editor, or a row's KILL), as the real mouse-up does in
+            // app_update.ipp. Without this a click on a value did nothing
+            // over the wire, though it worked with a mouse.
+            if (valueScrubPending_ && !valueScrubEngaged_) {
+              valueScrubPending_ = false;
+              if (activeValueScrub_.hasClickAction) {
+                lastInlineEditorAnchorRect_ = activeValueScrub_.rect;
+                dispatchQuickAction(activeValueScrub_.clickAction, activeValueScrub_.param);
+              }
+            }
           }
         }
         // Reports WHICH modal was up afterwards. A click that lands on a
