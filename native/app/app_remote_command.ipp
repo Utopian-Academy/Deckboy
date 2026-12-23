@@ -8441,7 +8441,8 @@
         "STATUS | MACHINES | MACHINE|FROM|TO <1-29|year|name> | "
         "TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT <0-100> | BOUNCE ON|OFF | "
         "DETAIL <0-2|coarse|normal|fine> | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value] | "
-        "SET <machine> <control> <0-100> | RESET <machine|ALL> | KNOBS <machine>";
+        "SET <machine> <control> <0-100> | LFO <machine> <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value] | "
+        "RESET <machine|ALL> | KNOBS <machine>";
       const auto& machines = deckboy::sutekh::stations();
       const std::string sub = parts.size() > 1 ? toUpper(parts[1]) : "STATUS";
       if (sub == "MACHINES") {
@@ -8502,7 +8503,10 @@
       // built), RESET <machine|ALL>, KNOBS <machine>. The machine by number,
       // year or name; the control by its name as the inspector shows it,
       // spaces and case not counting (SUTEKH KNOBS lists them).
-      if (sub == "SET" || sub == "RESET" || sub == "KNOBS") {
+      // LFO <machine> <control> <verb> [value] moves one machine's own control.
+      // A word the global LFO knows (MACHINE, TRAVEL, ...) stays the global one.
+      const bool machineLfo = sub == "LFO" && parts.size() > 3 && controlId(toUpper(parts[2])) == NumericParam::None;
+      if (sub == "SET" || sub == "RESET" || sub == "KNOBS" || machineLfo) {
         auto squashed = [](const std::string& text) {
           std::string out;
           for (char ch : text) if (std::isalnum(static_cast<unsigned char>(ch))) out += static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
@@ -8522,6 +8526,56 @@
           }
           return -1;
         };
+        if (machineLfo) {
+          const int m = machineOf(parts[2]);
+          if (m < 0) {
+            failRemoteCommand("LFO <machine> <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS|AMOUNT [value] "
+                              "(a machine by 1-29, year or name; SUTEKH MACHINES lists them)");
+            return;
+          }
+          // The control's name runs up to the first word the oscillator takes.
+          static const char* const kLfoWords[] = {"ON", "OFF", "SYNC", "SHAPE", "AMOUNT", "ZONE", "CHANNEL",
+                                                  "CC", "LISTEN", "RATE", "DEPTH", "PHASE", "BEATS"};
+          std::size_t verbAt = 0;
+          for (std::size_t i = 4; i < parts.size() && verbAt == 0; ++i) {
+            const std::string word = toUpper(parts[i]);
+            for (const char* w : kLfoWords) {
+              if (word == w) { verbAt = i; break; }
+            }
+          }
+          if (verbAt == 0) {
+            failRemoteCommand("LFO " + parts[2] + " <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS|AMOUNT [value]");
+            return;
+          }
+          const std::string named = joinParts(std::vector<std::string>(parts.begin(), parts.begin() + static_cast<std::ptrdiff_t>(verbAt)), 3);
+          const std::string control = squashed(named);
+          int field = -1;
+          for (int f = 0; f < deckboy::sutekh::kRecipeFields && field < 0; ++f) {
+            if (squashed(deckboy::sutekh::knobLabel(f)) == control) field = f;
+          }
+          if (field < 0) {
+            failRemoteCommand("LFO: no control called " + named + " (SUTEKH KNOBS " + parts[2] + " lists them)");
+            return;
+          }
+          const NumericParam knob = deckboy::params::sutekhKnobParam(m, field);
+          deckboy::effects::ParamLfo* lfo = deckboy::params::paramLfoFor(*cue, knob);
+          if (!lfo) {
+            failRemoteCommand("LFO: this cue cannot move " + named);
+            return;
+          }
+          if (setLfoFromRemote(*lfo, parts, verbAt, "SUTEKH LFO")) {
+            // Every selected Tunneller moves the same way, as SET does.
+            const deckboy::effects::ParamLfo set = *lfo;
+            forEachFocusedSelectedCueMutable([&](Cue& each, int) {
+              if (&each == cue || !deckboy::params::isSutekhCue(each)) return;
+              if (deckboy::effects::ParamLfo* other = deckboy::params::paramLfoFor(each, knob)) *other = set;
+            });
+            markProjectDirty();
+            remoteCommandDetail_ = std::string(machines[static_cast<std::size_t>(m)].name) + " " +
+                                   deckboy::sutekh::knobLabel(field) + (lfo->on ? " moving" : " still");
+          }
+          return;
+        }
         if (sub == "RESET" && parts.size() == 3 && toUpper(parts[2]) == "ALL") {
           forEachFocusedSelectedCueMutable([&](Cue& each, int) {
             if (deckboy::params::isSutekhCue(each)) each.sutekh.tweak.clear();

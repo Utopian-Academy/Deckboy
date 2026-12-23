@@ -3876,7 +3876,10 @@ inspector says "made by Deckboy" in place of a pattern picker.
   or a name>`, `SUTEKH TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT <0-100>`,
   `SUTEKH BOUNCE ON|OFF`, `SUTEKH DETAIL <0-2 or coarse|normal|fine>` and
   `SUTEKH LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]`,
-  `SUTEKH SET <machine> <control> <0-100>`, `SUTEKH RESET <machine|ALL>` and
+  `SUTEKH SET <machine> <control> <0-100>`,
+  `SUTEKH LFO <machine> <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]`
+  (the **~** on one machine's own control, for example
+  `SUTEKH LFO Scanimate bend ON`), `SUTEKH RESET <machine|ALL>` and
   `SUTEKH KNOBS <machine>`. A year picks the first machine of that year.
 - **Shader** — a picture made by a small program that runs on the graphics
   card, in the ISF format (`.fs` files; see isf.video). SOURCE > MADE BY
