@@ -248,8 +248,9 @@
     if (!infoPanelOpen_ || area.w <= 0 || area.h <= 0) return;
     const auto lines = infoLines();
     SDL_SetRenderDrawBlendMode(controlRenderer_, SDL_BLENDMODE_BLEND);
-    SDL_SetRenderDrawColor(controlRenderer_, 8, 12, 6, 205);
-    SDL_RenderFillRect(controlRenderer_, &area);
+    // Through fillRect, which remembers what is behind the words: they were
+    // inked for the face's bright eyes under the panel, dark on dark.
+    Primitives::fillRect(controlRenderer_, area, SDL_Color {8, 12, 6, 228});
     SDL_SetRenderDrawBlendMode(controlRenderer_, SDL_BLENDMODE_NONE);
     const int pad = uiScaled(8);
     const int colW = (area.w - pad * 4) / 3;

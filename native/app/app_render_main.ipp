@@ -2956,16 +2956,27 @@
     
     // On a laptop's narrow monitor the row's roomy boxes ran into each other
     // and INFO covered LIVE; there each is only as wide as its word.
-    int hdrRoomy = uiScaled(54 + 70 + 76 + 56 + 40);
-    for (const char* word : {"DRAW", "MOTION"}) {
-      if (word[0] == 'D' ? drawCue() != nullptr : project_.motionEnabled) hdrRoomy += measuredTextWidth(fontSmall_, word) + uiScaled(28);
-    }
-    if (project_.decks.size() > 1) hdrRoomy += uiScaled(70);
-    if (normalizeOutputType(focusedOutput().outputType) == "presenter") hdrRoomy += uiScaled(90);
+    // In a long language (LIVE INFO MULTI MASKE VERZERREN) the space round the
+    // words goes too, before one of them is covered.
+    int hdrRoomy = uiScaled(54 + 70 + 76 + 56 + 40), hdrWords = 0, hdrCount = 0;
+    const auto hdrShows = [&](const char* word, bool shown, int roomy) {
+      if (!shown) return;
+      const int w = measuredTextWidth(fontSmall_, word);
+      hdrWords += w;
+      ++hdrCount;
+      if (roomy > 0) hdrRoomy += std::max(uiScaled(roomy), w + uiScaled(28));
+    };
+    for (const char* word : {"LIVE", "INFO", "MASK", "WARP"}) hdrShows(word, true, 0);
+    hdrShows("DRAW", drawCue() != nullptr, 68);
+    hdrShows("MOTION", project_.motionEnabled, 74);
+    hdrShows("MULTI", project_.decks.size() > 1, 70);
+    hdrShows("ARRANGE", normalizeOutputType(focusedOutput().outputType) == "presenter", 90);
     const bool hdrTight = programMonitorRect.w < hdrRoomy;
+    const bool hdrTightest = programMonitorRect.w < hdrWords + hdrCount * uiScaled(16) + uiScaled(12);
+    const auto hdrGap = [&](int roomy) { return uiScaled(hdrTightest ? 2 : roomy); };
     const auto hdrWord = [&](const char* word, int least, int padding) {
       const int w = measuredTextWidth(fontSmall_, word);
-      return hdrTight ? w + uiScaled(12) : std::max(uiScaled(least), w + uiScaled(padding));
+      return hdrTightest ? w + std::max(6, w / 5) : hdrTight ? w + uiScaled(12) : std::max(uiScaled(least), w + uiScaled(padding));
     };
     // Dominant LIVE badge
     SDL_Rect liveBadge {programMonitorRect.x + uiScaled(4), programMonitorRect.y + uiScaled(3),
@@ -2989,17 +3000,17 @@
     // ui?"
     const int hdrBtnY = liveBadge.y;
     const int hdrBtnH = liveBadge.h;
-    const int hdrPad = uiScaled(8);
+    const int hdrPad = hdrGap(8);
     const int hdrWarpW = hdrWord("WARP", 76, 28);
     const int hdrWarpX = programMonitorRect.x + programMonitorRect.w - hdrWarpW - hdrPad;
     // MASK sits flush against WARP: the two edit on the same monitor.
     const int hdrMaskW = hdrWord("MASK", 70, 28);
-    const int hdrMaskX = hdrWarpX - hdrMaskW - uiScaled(6);
+    const int hdrMaskX = hdrWarpX - hdrMaskW - hdrGap(6);
     const int hdrArrangeW = normalizeOutputType(focusedOutput().outputType) == "presenter"
       ? hdrWord("ARRANGE", 84, 20) : 0;
     const int hdrMultiW = project_.decks.size() > 1 ? hdrWord("MULTI", 66, 16) : 0;
-    const int hdrActionsLeft = hdrMaskX - (hdrArrangeW ? hdrArrangeW + uiScaled(6) : 0)
-      - (hdrMultiW ? hdrMultiW + uiScaled(4) : 0);
+    const int hdrActionsLeft = hdrMaskX - (hdrArrangeW ? hdrArrangeW + hdrGap(6) : 0)
+      - (hdrMultiW ? hdrMultiW + hdrGap(4) : 0);
     // Live sparkle — gentle pulsing star when output is active
     if (hasLiveVideo) {
       SDL_SetRenderDrawBlendMode(controlRenderer_, SDL_BLENDMODE_BLEND);
@@ -3068,7 +3079,7 @@
       drawEditBtnRect_ = SDL_Rect {};
       if (drawCue()) {
         const int drawW = hdrWord("DRAW", 64, 24);
-        warpBtnLeft -= drawW + uiScaled(4);
+        warpBtnLeft -= drawW + hdrGap(4);
         drawEditBtnRect_ = SDL_Rect {warpBtnLeft, hdrBtnY, drawW, hdrBtnH};
         const bool drawing = drawEditor_.open;
         drawUIPanel(drawEditBtnRect_, paletteToggleFill(drawing), pal.deep, pal.light);
@@ -3077,7 +3088,7 @@
       motionLampRect_ = SDL_Rect {};
       if (project_.motionEnabled) {
         const int lampW = hdrWord("MOTION", 70, 20);
-        warpBtnLeft -= lampW + uiScaled(4);
+        warpBtnLeft -= lampW + hdrGap(4);
         motionLampRect_ = SDL_Rect {warpBtnLeft, hdrBtnY, lampW, hdrBtnH};
         drawUIPanel(motionLampRect_, SDL_Color {120, 84, 14, 255}, pal.deep, SDL_Color {242, 179, 61, 255});
         drawCenteredTextSafe(controlRenderer_, fontSmall_, motionLampRect_, "MOTION",
@@ -3087,7 +3098,7 @@
       // and the panel is closed (James 2026-12-02).
       {
         const int infoW = hdrWord("INFO", 56, 20);
-        warpBtnLeft -= infoW + uiScaled(4);
+        warpBtnLeft -= infoW + hdrGap(4);
         infoButtonRect_ = SDL_Rect {warpBtnLeft, hdrBtnY, infoW, hdrBtnH};
         const bool red = !infoPanelOpen_ && infoWorstLevel(infoLines()) == InfoBad;
         if (red) {

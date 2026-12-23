@@ -54,6 +54,9 @@ int main() {
            "motion\tMOUVEMENT\n"
            "New media joins {1} by itself\t{1} PREND LES MEDIAS\n"
            "Apply\tAPPLIQUER\n"
+           "Save\tспеть ёлку\n"
+           "Size\tGröße {n} straße\n"
+           "Wave\tκύμα žđț ḥạ\n"
            "PATTERN\tMIRE\n"
            "PATTERN@tracker\tMOTIF\n";
   }
@@ -66,6 +69,11 @@ int main() {
   // A whole line, and the same line in another case, still come first.
   expect("Apply", "APPLIQUER");
   expect("APPLY", "APPLIQUER");
+  // A shouted word is answered in capitals, in any alphabet; a word is not.
+  expect("Save", "спеть ёлку");
+  expect("SAVE", "СПЕТЬ ЁЛКУ");
+  expect("SIZE", "GRÖSSE {n} STRASSE");
+  expect("WAVE", "ΚΥΜΑ ŽĐȚ ḤẠ");
   // Numbers: in order, reordered, decimals and times as one number.
   expect("Deck 2", "DECK-2");
   expect("Deck 12", "DECK-12");

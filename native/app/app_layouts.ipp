@@ -63,8 +63,12 @@
   // editing (and the bottom bar), EDIT brings the inspector and the bar back.
   // `stickerRoom`: the strip left of the pair is empty, so a skin's stickers
   // can go there (drawLayoutStickers). Rundown's holds the clock.
+  int modePairW(int least) {   // each half as wide as the longer of the two words
+    return std::max({uiScaled(least), measuredTextWidth(fontSmall_, "SHOW") + uiScaled(24),
+                     measuredTextWidth(fontSmall_, "EDIT") + uiScaled(24)});
+  }
   void drawLayoutModePair(const SDL_Rect& right, bool stickerRoom = true) {
-    const int segW = std::max(uiScaled(66), measuredTextWidth(fontSmall_, "SHOW") + uiScaled(24));
+    const int segW = modePairW(66);
     SDL_Rect editSeg {right.x + right.w - segW, right.y, segW, right.h};
     SDL_Rect showSeg {editSeg.x - segW, right.y, segW, right.h};
     if (stickerRoom) layoutStickerStrip_ = {right.x, right.y, std::max(0, showSeg.x - uiScaled(8) - right.x), right.h};
@@ -379,7 +383,7 @@
       sx += w + uiScaled(18);
     }
     // SHOW / EDIT, at the right end of the row.
-    const int segW = uiScaled(74);
+    const int segW = modePairW(74);
     const int segH = status.h - uiScaled(10);
     SDL_Rect showSeg {status.x + status.w - uiScaled(10) - segW * 2, status.y + uiScaled(5), segW, segH};
     SDL_Rect editSeg {showSeg.x + segW, showSeg.y, segW, segH};
@@ -940,7 +944,7 @@
       hx += w + uiScaled(20);
     }
     // SHOW / EDIT at the right end; the outputs between.
-    const int segW = uiScaled(70), segH = std::max(uiScaled(26), textLineHeight(fontSmall_) + uiScaled(10));
+    const int segW = modePairW(70), segH = std::max(uiScaled(26), textLineHeight(fontSmall_) + uiScaled(10));
     SDL_Rect editSeg {hud.x + hud.w - uiScaled(12) - segW, hud.y + (hud.h - segH) / 2, segW, segH};
     SDL_Rect showSeg {editSeg.x - segW - uiScaled(4), editSeg.y, segW, segH};
     fillGlass(showSeg, operatorEditMode_ ? 120 : 235);
@@ -2069,7 +2073,7 @@
       drawTextSafe(controlRenderer_, fontBase_, SDL_Rect {x, clockRow.y, endsW, clockRow.h}, ellipsizeToPixelWidth(fontBase_, ends, endsW), pal.fgSoft);
       x += endsW + gap;
       const int pillH = std::max(uiScaled(26), textLineHeight(fontSmall_) + uiScaled(10));
-      const int segW = std::max(uiScaled(66), measuredTextWidth(fontSmall_, "SHOW") + uiScaled(24));
+      const int segW = modePairW(66);
       drawLayoutModePair(SDL_Rect {clockRow.x, clockRow.y + (clockRow.h - pillH) / 2, clockRow.w, pillH}, false);
       // the live clip's transport, PlaybackPro's strip under the programme
       const int transEnd = clockRow.x + clockRow.w - segW * 2 - gap * 2;
@@ -3180,7 +3184,7 @@
     // the M/E select, when some banks are off the panel
     if (n > fit) {
       const int chipW = std::max(uiScaled(64), measuredTextWidth(fontSmall_, "M/E 88") + uiScaled(16));
-      const int segW = std::max(uiScaled(66), measuredTextWidth(fontSmall_, "SHOW") + uiScaled(24));
+      const int segW = modePairW(66);
       int x = panel.x + panel.w - pad - segW * 2 - uiScaled(16) - n * (chipW + uiScaled(4));
       for (int d = 0; d < n; ++d) {
         const bool on = std::find(shown.begin(), shown.end(), d) != shown.end();

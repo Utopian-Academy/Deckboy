@@ -535,6 +535,93 @@ bool passthrough() { return gActive == nullptr && gCypher == 0; }
 namespace {
 
 // An exact line, or the same line in another case. See translate().
+// All capitals, two letters or more: APPLY, not "A" or "Apply".
+bool isShouted(const std::string& s) {
+  int capitals = 0;
+  for (unsigned char c : s) {
+    if (c >= 'a' && c <= 'z') return false;
+    if (c >= 'A' && c <= 'Z') ++capitals;
+  }
+  return capitals >= 2;
+}
+
+// The capital of one letter, for the alphabets the catalogues are written in;
+// anything else comes back as it is. Greek loses its accents in capitals.
+char32_t capitalOf(char32_t c) {
+  if (c >= U'a' && c <= U'z') return c == U'i' && gCode == "tr" ? 0x130 : c - 32;
+  if (c < 0xB5) return c;
+  if (c == 0xFF) return 0x178;
+  if (c >= 0xE0 && c <= 0xFE && c != 0xF7) return c - 32;
+  if (c == 0x131) return U'I';
+  if (c == 0x17F) return U'S';
+  if ((c >= 0x139 && c <= 0x148) || (c >= 0x179 && c <= 0x17E)) return c % 2 == 0 ? c - 1 : c;   // ĺ ň ż ž
+  if (c >= 0x100 && c <= 0x177 && c != 0x138 && c != 0x149) return c % 2 == 1 ? c - 1 : c;      // ā č ğ š
+  if (c == 0x1A1 || c == 0x219 || c == 0x21B || c == 0x1E7) return c - 1;                       // ơ ș ț ǧ
+  if (c == 0x1B0) return 0x1AF;                                                                // ư
+  if (c == 0x25B) return 0x190;                                                                // ɛ
+  if (c == 0x263) return 0x194;                                                                // ɣ
+  if (c >= 0x1E00 && c <= 0x1EFF && !(c >= 0x1E95 && c <= 0x1E9F)) return c % 2 == 1 ? c - 1 : c;   // ḥ ạ ề
+  switch (c) {
+    case 0x3AC: return 0x391;
+    case 0x3AD: return 0x395;
+    case 0x3AE: return 0x397;
+    case 0x3AF: return 0x399;
+    case 0x3CC: return 0x39F;
+    case 0x3CD: return 0x3A5;
+    case 0x3CE: return 0x3A9;
+    case 0x390: return 0x3AA;
+    case 0x3B0: return 0x3AB;
+    case 0x3C2: return 0x3A3;
+    default: break;
+  }
+  if (c >= 0x3B1 && c <= 0x3CB) return c - 32;
+  if (c >= 0x430 && c <= 0x44F) return c - 32;
+  if (c >= 0x450 && c <= 0x45F) return c - 80;
+  if (c >= 0x48A && c <= 0x52F && c != 0x4C0 && c != 0x4CF && !(c >= 0x4C1 && c <= 0x4CE)) return c % 2 == 1 ? c - 1 : c;
+  return c;
+}
+
+std::string shouted(const std::string& s) {
+  if (gCode == "tlh") return s;   // Klingon's capitals are other letters
+  std::string out;
+  for (std::size_t i = 0; i < s.size();) {
+    const unsigned char lead = static_cast<unsigned char>(s[i]);
+    const std::size_t n = lead < 0x80 ? 1 : lead >= 0xF0 ? 4 : lead >= 0xE0 ? 3 : 2;
+    if (s[i] == '{') {   // {n}, {name}: a place, not a word
+      const std::size_t close = s.find('}', i);
+      if (close != std::string::npos) {
+        out.append(s, i, close + 1 - i);
+        i = close + 1;
+        continue;
+      }
+    }
+    if (n == 4 || i + n > s.size()) {
+      out.append(s, i, n);
+      i += n;
+      continue;
+    }
+    char32_t c = n == 1 ? lead : n == 2 ? lead & 0x1Fu : lead & 0x0Fu;
+    for (std::size_t k = 1; k < n; ++k) c = (c << 6) | (static_cast<unsigned char>(s[i + k]) & 0x3Fu);
+    i += n;
+    if (c == 0xDF) {   // ß
+      out += "SS";
+      continue;
+    }
+    c = capitalOf(c);
+    if (c < 0x80) {
+      out += static_cast<char>(c);
+    } else if (c < 0x800) {
+      out += static_cast<char>(0xC0 | (c >> 6));
+      out += static_cast<char>(0x80 | (c & 0x3F));
+    } else {
+      out += static_cast<char>(0xE0 | (c >> 12));
+      out += static_cast<char>(0x80 | ((c >> 6) & 0x3F));
+      out += static_cast<char>(0x80 | (c & 0x3F));
+    }
+  }
+  return out;
+}
+
 bool lookupHit(const std::string& source, std::string& out) {
   const auto at = gActive->find(source);
   if (at != gActive->end()) {
@@ -548,14 +635,12 @@ bool lookupHit(const std::string& source, std::string& out) {
   // of those a separate line for the translator to write twice, and about
   // half the untranslated list was a case variant of something already in it.
   //
-  // The stored value comes back AS WRITTEN rather than re-cased to match the
-  // source. Case is not a byte operation outside ASCII -- upper-casing "ä" or
-  // "я" one byte at a time corrupts it, and for Japanese it means nothing --
-  // so a German button reading "Anwenden" under an English "APPLY" is the
-  // right answer and "ANWENDEN" with a broken umlaut is not.
+  // It shouts back: a row of buttons read "BEARBEITEN folgen Laden" otherwise.
+  // shouted() works on letters, not bytes, and leaves a script without
+  // capitals (Japanese, Arabic) as it is.
   const auto caseHit = gActiveLower.find(lower(source));
   if (caseHit != gActiveLower.end()) {
-    out = caseHit->second;
+    out = isShouted(source) ? shouted(caseHit->second) : caseHit->second;
     return true;
   }
   return false;

@@ -935,6 +935,16 @@
     return "--- -- --";
   }
 
+  // The keys panel's lines, beside the show tracker's grid.
+  static constexpr const char* const kShowTrackerKeys[][2] = {
+    {"Up/Down", "move the cursor"},    {"Enter", "fire this row"},
+    {"Space", "play / stop"},          {"PgDn/Up", "GO / BACK (clicker)"},
+    {"Lt/Rt", "BACK / GO (clicker)"},  {"Shift+Lt/Rt", "cursor across"},
+    {"0-9", "type a cue number"},      {"S F V O", "stop, fade, vol, opacity"},
+    {"Del", "clear the cell"},         {"Ins", "insert a row"},
+    {"F9/F10", "mute / solo a column"},
+  };
+
   // -- THE PATTERN TRACKER (James's design, 2026-10-15) --------------------
   //
   // The same steps and cells as the classic grid, read the way a music
@@ -1044,7 +1054,13 @@
                    status, pal.fg);
     }
 
-    const int sideW = uiScaled(250);
+    // As wide as the longest line in KEYS, so none of them is cut.
+    int keyW = uiScaled(70), keyWordsW = 0;
+    for (const auto& key : kShowTrackerKeys) {
+      keyW = std::max(keyW, measuredTextWidth(fontSmall_, key[0]) + 18);
+      keyWordsW = std::max(keyWordsW, measuredTextWidth(fontSmall_, key[1]) + 18);
+    }
+    const int sideW = std::clamp(keyW + keyWordsW + uiScaled(20), uiScaled(250), std::max(uiScaled(250), fullArea.w / 3));
     SDL_Rect grid {fullArea.x, fullArea.y + barH + gap,
                    std::max(uiScaled(200), fullArea.w - sideW - gap),
                    std::max(0, fullArea.h - barH - gap)};
@@ -1311,30 +1327,20 @@
                               "Start a section at the cursor's row (or rename the one there)"});
       Primitives::strokeRect(controlRenderer_, panel, pal.deep);
 
-      static const char* const kKeys[][2] = {
-        {"Up/Down", "move the cursor"},    {"Enter", "fire this row"},
-        {"Space", "play / stop"},          {"PgDn/Up", "GO / BACK (clicker)"},
-        {"Lt/Rt", "BACK / GO (clicker)"},  {"Shift+Lt/Rt", "cursor across"},
-        {"0-9", "type a cue number"},      {"S F V O", "stop, fade, vol, opacity"},
-        {"Del", "clear the cell"},         {"Ins", "insert a row"},
-        {"F9/F10", "mute / solo a column"},
-      };
-      const int keysCount = static_cast<int>(sizeof(kKeys) / sizeof(kKeys[0]));
+      const int keysCount = static_cast<int>(sizeof(kShowTrackerKeys) / sizeof(kShowTrackerKeys[0]));
       const int keyLineH = textLineHeight(fontSmall_) + uiScaled(2);
       SDL_Rect keys {side.x, panel.y + panel.h + gap, side.w, keyLineH * (keysCount + 2) + uiScaled(8)};
       if (keys.y + keys.h <= side.y + side.h - viewH - gap) {
         drawTextSafe(controlRenderer_, fontSmall_,
                      SDL_Rect {keys.x + uiScaled(10), keys.y + uiScaled(4), keys.w - uiScaled(20), keyLineH}, "KEYS",
                      pal.fg);
-        int keyW = uiScaled(70);
-        for (int k = 0; k < keysCount; ++k) keyW = std::max(keyW, measuredTextWidth(fontSmall_, kKeys[k][0]) + 18);
         for (int k = 0; k < keysCount; ++k) {
           const int ky = keys.y + uiScaled(4) + keyLineH * (k + 1);
-          drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {keys.x + uiScaled(10), ky, keyW, keyLineH}, kKeys[k][0],
+          drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {keys.x + uiScaled(10), ky, keyW, keyLineH}, kShowTrackerKeys[k][0],
                        pal.fg);
           drawTextSafe(controlRenderer_, fontSmall_,
                        SDL_Rect {keys.x + uiScaled(10) + keyW, ky, keys.w - keyW - uiScaled(20), keyLineH},
-                       kKeys[k][1], pal.fgSoft);
+                       kShowTrackerKeys[k][1], pal.fgSoft);
         }
         drawTextSafe(controlRenderer_, fontSmall_,
                      SDL_Rect {keys.x + uiScaled(10), keys.y + uiScaled(4) + keyLineH * (keysCount + 1),

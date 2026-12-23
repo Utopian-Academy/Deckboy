@@ -60,7 +60,7 @@ MUSIC SEND 1 1 20
 MUSIC PAN 2 -30
 MUSIC GAIN 3 -7.5
 MUSIC FX 1 ADD delay 40
-MUSIC FX MASTER ADD compressor 50
+MUSIC FX MASTER ADD comp 50
 MUSIC PIC 2 ADD kaleidoscope 60
 MUSIC PIC 2 1 LFO A ON
 MUSIC KNOB 1 J fx1.amount
@@ -116,33 +116,34 @@ def main():
         check("nothing is broken in it", "nothing broken" in db.send("CHECK"), db.send("CHECK"))
         shutil.copytree(os.path.dirname(db.show), kept)
 
-        again = deckboy_harness.Deckboy(args, "deckboy-whole-show-2-", port=args.port + 1)
-        shutil.copytree(kept, os.path.dirname(again.show), dirs_exist_ok=True)
-        with again as two:
-            time.sleep(1.5)
-            second = two.saved_show(8)
-            a, b = first.splitlines(), second.splitlines()
-            differ = [(x, y) for x, y in zip(a, b) if x != y and not x.startswith(EXPECTED)]
-            check("opened again, it saves the same %d lines" % len(a), len(a) == len(b) and not differ,
-                  "%d and %d lines; first: %r" % (len(a), len(b), [(x[:160], y[:160]) for x, y in differ[:2]]))
+    # The first one is closed: one Deckboy at a time on a computer.
+    again = deckboy_harness.Deckboy(args, "deckboy-whole-show-2-", port=args.port + 1)
+    shutil.copytree(kept, os.path.dirname(again.show), dirs_exist_ok=True)
+    with again as two:
+        time.sleep(1.5)
+        second = two.saved_show(8)
+        a, b = first.splitlines(), second.splitlines()
+        differ = [(x, y) for x, y in zip(a, b) if x != y and not x.startswith(EXPECTED)]
+        check("opened again, it saves the same %d lines" % len(a), len(a) == len(b) and not differ,
+              "%d and %d lines; first: %r" % (len(a), len(b), [(x[:160], y[:160]) for x, y in differ[:2]]))
 
-            # The night before: things have been moved off this computer.
-            os.remove(scores)
-            os.remove(picture)
-            gone = 0
-            for folder, _, files in os.walk(os.path.dirname(again.show)):
-                for name in files:
-                    if name == "kick.mp4":
-                        os.remove(os.path.join(folder, name))
-                        gone += 1
-            check("the song brought its clips along", gone > 0, "no kick.mp4 beside the show")
-            time.sleep(1.0)
-            reply = two.send("CHECK")
-            check("CHECK names the instrument whose clip is gone", "song instrument" in reply and "clip is missing" in reply, reply)
-            check("CHECK names the scoreboard", "scoreboard feed" in reply, reply)
-            check("CHECK names the turntable's picture", "turntable" in reply, reply)
-            info = two.send("INFO")
-            check("INFO says the scoreboard is quiet", "warn Scoreboard" in info, info[-300:])
+        # The night before: things have been moved off this computer.
+        os.remove(scores)
+        os.remove(picture)
+        gone = 0
+        for folder, _, files in os.walk(os.path.dirname(again.show)):
+            for name in files:
+                if name == "kick.mp4":
+                    os.remove(os.path.join(folder, name))
+                    gone += 1
+        check("the song brought its clips along", gone > 0, "no kick.mp4 beside the show")
+        time.sleep(1.0)
+        reply = two.send("CHECK")
+        check("CHECK names the instrument whose clip is gone", "song instrument" in reply and "clip is missing" in reply, reply)
+        check("CHECK names the scoreboard", "scoreboard feed" in reply, reply)
+        check("CHECK names the turntable's picture", "turntable" in reply, reply)
+        info = two.send("INFO")
+        check("INFO says the scoreboard is quiet", "warn Scoreboard" in info, info[-300:])
     if failures:
         print("%d failed" % len(failures))
         return 1
