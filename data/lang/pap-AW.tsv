@@ -6612,3 +6612,8 @@ find	haña
 finding...	ta buska...
 tempo: {1} BPM	tempo: {1} BPM
 tempo	tempo
+Encryption	Enkriptashon
+HTTPS port	Port HTTPS
+HTTPS port: invalid	Port HTTPS: invalido
+encryption off	enkriptashon pagá
+port number (default 8443)	number di port (predetermina 8443)

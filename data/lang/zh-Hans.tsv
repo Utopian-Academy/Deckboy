@@ -6648,3 +6648,8 @@ tempo	速度
 sync	同步
 find	查找
 finding...	正在查找...
+Encryption	加密
+HTTPS port	HTTPS端口
+HTTPS port: invalid	HTTPS端口：无效
+encryption off	加密已关闭
+port number (default 8443)	端口号（默认8443）

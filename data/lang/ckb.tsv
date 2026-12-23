@@ -6650,3 +6650,8 @@ tempo	ڕیتم
 sync	هاوکات
 find	دۆزینەوە
 finding...	دەدۆزرێتەوە...
+Encryption	شاردنەوە
+HTTPS port	پۆرتی HTTPS
+HTTPS port: invalid	پۆرتی HTTPS: نادروستە
+encryption off	شاردنەوە کوژاوەتەوە
+port number (default 8443)	ژمارەی پۆرت (بنەڕەتی 8443)

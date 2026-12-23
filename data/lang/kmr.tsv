@@ -6641,3 +6641,8 @@ find	bibîne
 finding...	tê lêgerîn...
 tempo: {1} BPM	tempo: {1} BPM
 tempo	tempo
+Encryption	Şîfrekirin
+HTTPS port	Porta HTTPS
+HTTPS port: invalid	Porta HTTPS: nederbasdar
+encryption off	şîfrekirin girtî ye
+port number (default 8443)	hejmara portê (standard 8443)

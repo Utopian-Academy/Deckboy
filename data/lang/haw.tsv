@@ -6547,3 +6547,8 @@ tempo	māmā
 sync	hoʻolike
 find	ʻimi
 finding...	ke ʻimi nei...
+Encryption	Hoʻopāʻālua
+HTTPS port	Puka HTTPS
+HTTPS port: invalid	awa HTTPS: kūpono ʻole
+encryption off	pio ka hoʻopāʻālua
+port number (default 8443)	helu awa (maʻamau 8443)

@@ -6618,3 +6618,8 @@ find	znajdź
 finding...	szukam...
 tempo: {1} BPM	tempo: {1} BPM
 tempo	tempo
+Encryption	Szyfrowanie
+HTTPS port	Port HTTPS
+HTTPS port: invalid	port HTTPS: nieprawidłowy
+encryption off	szyfrowanie wyłączone
+port number (default 8443)	numer portu (domyślnie 8443)

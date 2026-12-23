@@ -6643,3 +6643,8 @@ tempo	luaths
 sync	sioncronaich
 find	lorg
 finding...	a' lorg...
+Encryption	Crioptachadh
+HTTPS port	Port HTTPS
+HTTPS port: invalid	port HTTPS: mì-dhligheach
+encryption off	crioptachadh dheth
+port number (default 8443)	àireamh puirt (bun-roghainn 8443)

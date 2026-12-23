@@ -6655,3 +6655,8 @@ tempo	темп
 sync	синхр.
 find	знайти
 finding...	пошук...
+Encryption	Шифрування
+HTTPS port	Порт HTTPS
+HTTPS port: invalid	порт HTTPS: недійсний
+encryption off	шифрування вимкнено
+port number (default 8443)	номер порту (типово 8443)

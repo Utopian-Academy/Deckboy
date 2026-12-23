@@ -6558,3 +6558,8 @@ tempo	ຈັງຫວະ
 sync	ຊິງ
 find	ຊອກ
 finding...	ກຳລັງຊອກ...
+Encryption	ການເຂົ້າລະຫັດ
+HTTPS port	ພອດ HTTPS
+HTTPS port: invalid	ພອດ HTTPS: ບໍ່ຖືກຕ້ອງ
+encryption off	ປິດການເຂົ້າລະຫັດ
+port number (default 8443)	ໝາຍເລກພອດ (ຄ່າເລີ່ມຕົ້ນ 8443)

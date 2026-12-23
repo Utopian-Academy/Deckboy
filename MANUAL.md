@@ -4918,9 +4918,9 @@ This is a confidence view rather than a low-latency production return.
   needed. **OPEN STREAM** provides the playlist for a compatible HLS player.
   TV browser support depends on the model and firmware.
 - Network mode listens only on the selected private Ethernet/Wi-Fi address,
-  and serves at most the **Connections at once** limit. HTTP is unencrypted;
-  use a trusted LAN or a VPN you control, and do not forward this port to the
-  public internet.
+  and serves at most the **Connections at once** limit. Plain HTTP is
+  unencrypted: turn on **Encryption** (below), or use a trusted LAN or a VPN
+  you control, and do not forward this port to the public internet.
 - `/outputs` opens the individual output thumbnails. Click one for a full
   window view. Picture-only thumbnails run at up to 20 frames a second and
   about 960 pixels wide; they are captured only while somebody watches.
@@ -4930,7 +4930,8 @@ Over the network: `WEBMONITOR` (the address), `WEBMONITOR ON|OFF`,
 `WEBMONITOR SHARE ON|OFF`, `WEBMONITOR SOURCE PROGRAMME|<output>`,
 `WEBMONITOR LATENCY LOW|NORMAL`, `WEBMONITOR CLIENTS <n>`,
 `WEBMONITOR QR [ON|OFF]` (the QR code on the desk),
-`WEBMONITOR PORT <n>`, `WEBMONITOR PIN <pin>|OFF`.
+`WEBMONITOR PORT <n>`, `WEBMONITOR PIN <pin>|OFF`, and from this computer
+only `WEBMONITOR HTTPS ...` (see Encryption, below).
 
 ### Phone and tablet control
 
@@ -4996,9 +4997,42 @@ does not let anyone else's phone in. Changing the passphrase does not unpair
 phones; FORGET ALL does.
 
 Phone control listens on this computer's private Ethernet/Wi-Fi address;
-turning it off takes it off the network unless the Web Monitor is shared. HTTP
-is unencrypted, so use a trusted private network and never forward the port to
-the public internet.
+turning it off takes it off the network unless the Web Monitor is shared.
+Plain HTTP is unencrypted: turn on **Encryption** (below), or use a trusted
+private network, and never forward the port to the public internet.
+
+#### Encryption (HTTPS)
+
+**Settings → Network → WEB MONITOR → Encryption: HTTPS** serves the Web
+Monitor, phone control and the crew pages over HTTPS too, on a port of their
+own (**HTTPS port**, 8443 unless you change it), so the passphrase and every
+command are encrypted on the network. Once it is on:
+
+- The addresses on both cards, and the QR codes, are `https://` addresses.
+- A phone or browser on the network that asks over plain HTTP is sent to the
+  same page over HTTPS. A command sent over plain HTTP from the network is
+  refused, not passed on, since it has already crossed the network in the
+  clear. This computer itself can still use plain HTTP.
+- The first time, the phone or browser warns that it does not know the
+  certificate. That is expected: the certificate is this desk's own, made the
+  first time encryption is turned on. To check it is this desk's, compare the
+  fingerprint the browser shows with the one on the **HTTPS port** row (its
+  first letters) or in `WEBMONITOR HTTPS` (all of it), then accept it. A
+  browser remembers the choice for that address.
+- The certificate names this computer's address, its `.local` name and
+  `localhost`. When the address changes to one it does not name, Deckboy makes
+  a new one, and phones ask again.
+- To use a certificate that phones already trust, such as the one
+  `tailscale cert` makes for this computer's Tailscale name, give Deckboy the
+  certificate and its key (PEM files): `WEBMONITOR HTTPS CERT <cert.pem>
+  <key.pem>`. They are copied into the desk's own settings folder. The key is
+  readable by your user account only and never goes into the show file.
+  `WEBMONITOR HTTPS OWN` goes back to the desk's own.
+
+Deckboy uses TLS 1.2, which every browser the pages work in speaks. From this
+computer only: `WEBMONITOR HTTPS [ON|OFF|PORT <n>|CERT <cert.pem> <key.pem>|OWN]`;
+bare `WEBMONITOR HTTPS` answers whether it is on, the port, and the
+certificate's fingerprint.
 
 #### From anywhere, with Tailscale
 

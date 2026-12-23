@@ -3106,3 +3106,5 @@ zgh	sprites
 *	URL: an http:// or https:// address
 *	STATUS | FILE <path> | URL <address> | OFF | SET <field> <value> | CLEAR | FIELDS | TEXT
 *	URL
+*	HTTPS
+*	HTTPS: STATUS | ON | OFF | PORT <n> | CERT <cert.pem> <key.pem> | OWN

@@ -6664,3 +6664,8 @@ tempo	الإيقاع
 sync	مزامنة
 find	إيجاد
 finding...	جارٍ البحث...
+Encryption	التشفير
+HTTPS port	منفذ HTTPS
+HTTPS port: invalid	منفذ HTTPS: غير صالح
+encryption off	التشفير متوقف
+port number (default 8443)	رقم المنفذ (الافتراضي 8443)

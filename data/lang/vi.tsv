@@ -6630,3 +6630,8 @@ tempo	nhịp độ
 sync	đồng bộ
 find	tìm
 finding...	đang tìm...
+Encryption	Mã hóa
+HTTPS port	Cổng HTTPS
+HTTPS port: invalid	cổng HTTPS: không hợp lệ
+encryption off	đã tắt mã hóa
+port number (default 8443)	số cổng (mặc định 8443)

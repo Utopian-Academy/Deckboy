@@ -1112,21 +1112,23 @@
   std::string webRemoteUrl() const {
     const std::string host = webMonitorLanAddress();
     if (host.empty()) return "LAN unavailable (no active private Ethernet/Wi-Fi address)";
-    return "http://" + host + ":" + std::to_string(project_.webMonitorPort) + "/remote";
+    return webScheme() + host + ":" + std::to_string(webPublicPort()) + "/remote";
   }
 
   // Where a phone on the same Tailscale network opens the controller, or
   // empty when this computer is not on one (or phone control is off).
   std::string webRemoteTailnetUrl() const {
     if (webRemoteTailnetAddress_.empty() || !webMonitorReady_) return {};
-    return "http://" + webRemoteTailnetAddress_ + ":" + std::to_string(project_.webMonitorPort) + "/remote";
+    return webScheme() + webRemoteTailnetAddress_ + ":" + std::to_string(webPublicPort()) + "/remote";
   }
 
   std::string webMonitorUrl() const {
     const std::string host = webServerOnNetwork() ? webMonitorLanAddress() : std::string("localhost");
     if (host.empty()) return "LAN unavailable (no active private Ethernet/Wi-Fi address)";
-    return "http://" + host +
-           ":" + std::to_string(project_.webMonitorPort) + "/";
+    // This computer alone: plain HTTP stays, since nothing crosses the network.
+    const bool secure = webHttpsServing() && webServerOnNetwork();
+    return (secure ? "https://" : "http://") + host +
+           ":" + std::to_string(secure ? webPublicPort() : project_.webMonitorPort) + "/";
   }
 
   // Refreshed from the main thread about once a second: the names of the
@@ -1569,7 +1571,9 @@
   // drive the show, so they are TRUST's kind of verb, not a controller's.
   static bool webMonitorSubWidensAccess(const std::string& sub) {
     const std::string s = toUpper(sub);
-    return s == "SHARE" || s == "PIN" || s == "CONTROL";
+    // HTTPS too: turning it off sends the passphrase in the clear again, and
+    // CERT reads files at a path the caller names.
+    return s == "SHARE" || s == "PIN" || s == "CONTROL" || s == "HTTPS";
   }
 
   // Verbs another machine may never use: they write files at a path it names,
@@ -1704,8 +1708,8 @@
 
   std::string crewPagesStatus() const {
     const std::string address = webMonitorLanAddress();
-    const std::string url = "http://" + (address.empty() ? std::string("127.0.0.1") : address) + ":" +
-                            std::to_string(project_.webMonitorPort) + "/crew";
+    const std::string url = webScheme() + (address.empty() ? std::string("127.0.0.1") : address) + ":" +
+                            std::to_string(webPublicPort()) + "/crew";
     if (project_.crewPagesEnabled && !webMonitorReady_)
       return deckboy::core::i18n::format("Crew pages waiting for the phone server: {1}", {url});
     return deckboy::core::i18n::format(project_.crewPagesEnabled ? "Crew pages on: {1}" : "Crew pages off: {1}", {url});
@@ -1934,13 +1938,16 @@
       return;
     }
     const std::string base = tailnet ? webRemoteTailnetUrl() : webRemoteUrl();
-    if (base.rfind("http://", 0) != 0) {
+    if (base.rfind("http://", 0) != 0 && base.rfind("https://", 0) != 0) {
       triggerToast("phone control: " + base, ToastKind::Warning, kToastReadableMs);
       return;
     }
     const std::string token = mintPhonePairToken();
     showQrOverlay(base + "#pair=" + token, base,
-                  "Point a phone camera at the code: it connects, no typing. Works once, for 2 minutes");
+                  webHttpsServing() && webHttpsOwnCertificate_
+                    ? "Point a phone camera at the code. The first time, the phone asks about this desk's certificate: "
+                      "accept it. Works once, for 2 minutes"
+                    : "Point a phone camera at the code: it connects, no typing. Works once, for 2 minutes");
   }
 
   // Tailscale coming up or going down after phone control started: rebuild
@@ -2134,8 +2141,7 @@
       crewLastRequestMs_.store(SDL_GetTicks(), std::memory_order_relaxed);
     }
     sockaddr_in peer {};
-    socklen_t peerSize = sizeof(peer);
-    if (getpeername(client, reinterpret_cast<sockaddr*>(&peer), &peerSize) != 0) return;
+    if (!webPeerAddress(client, peer)) return;
     const std::uint32_t peerIp = ntohl(peer.sin_addr.s_addr);
     if ((peerIp >> 24) != 127 && (peerIp >> 24) != 10 &&
         (peerIp >> 20) != 0xAC1 && (peerIp >> 16) != 0xC0A8 &&
@@ -2197,7 +2203,8 @@
           if (at != std::string::npos) port = webHelloSnapshot_.substr(at + 7, webHelloSnapshot_.find('}', at) - at - 7);
         }
         webMonitorSendPage(client, "200 OK", page->contentType, page->body(), {},
-                           port.empty() ? std::string() : "http://*:" + port);
+                           port.empty() ? std::string()
+                           : "http://*:" + port + (webHttpsServing() ? " https://*:" + std::to_string(webHttpsLivePort_.load()) : std::string()));
       } else {
         webMonitorSendPage(client, "404 Not Found", "text/plain; charset=utf-8", "not found\n");
       }
@@ -2298,8 +2305,7 @@
     // Literal host addresses prevent DNS rebinding. Compare the browser Origin
     // with the actual listener address, not with a caller-supplied Host alone.
     sockaddr_in local {};
-    socklen_t localSize = sizeof(local);
-    if (getsockname(client, reinterpret_cast<sockaddr*>(&local), &localSize) != 0) return;
+    if (!webLocalAddress(client, local)) return;
     const std::string address = socketAddressToString(local);
     const std::string port = ":" + std::to_string(ntohs(local.sin_port));
     const std::string host = toLower(headers["host"]);
@@ -2315,7 +2321,8 @@
     }();
     const bool ownName = !ownLocal.empty() && host == ownLocal + port;
     if (!(host == address + port || (port == ":80" && host == address) || localHost || ownName) ||
-        (headers.count("origin") && toLower(headers["origin"]) != "http://" + host) ||
+        (headers.count("origin") &&
+         toLower(headers["origin"]) != (webConnectionIsHttps(client) ? "https://" : "http://") + host) ||
         (headers.count("sec-fetch-site") && headers["sec-fetch-site"] != "same-origin")) {
       reply("403 Forbidden", "ERR remote: same-origin LAN access required"); return;
     }
@@ -2518,6 +2525,8 @@
     }
     const std::size_t lineEnd = request.find("\r\n");
     const auto parts = splitWhitespace(lineEnd == std::string::npos ? request : request.substr(0, lineEnd));
+    // Encryption on: the network goes over HTTPS (app_web_https.ipp).
+    if (parts.size() == 3 && webRedirectToHttps(client, parts[0], parts[1])) return;
     if (parts.size() == 3 && (parts[1].rfind("/remote", 0) == 0 || parts[1] == "/crew" || parts[1].rfind("/crew/", 0) == 0)) {
       handleWebRemoteClient(client, parts[0], parts[1], std::move(request));
       // An early rejection can leave a POST body in the receive buffer. Send
@@ -2561,11 +2570,9 @@
       // This computer: loopback, or its own address (the server is bound to
       // the LAN address alone while phone control is on).
       sockaddr_in viewer {}, self {};
-      socklen_t viewerSize = sizeof(viewer), selfSize = sizeof(self);
-      const bool loopback = getpeername(client, reinterpret_cast<sockaddr*>(&viewer), &viewerSize) == 0 &&
+      const bool loopback = webPeerAddress(client, viewer) &&
         ((ntohl(viewer.sin_addr.s_addr) >> 24) == 127 ||
-         (getsockname(client, reinterpret_cast<sockaddr*>(&self), &selfSize) == 0 &&
-          self.sin_addr.s_addr == viewer.sin_addr.s_addr));
+         (webLocalAddress(client, self) && self.sin_addr.s_addr == viewer.sin_addr.s_addr));
       if (!monitorOn) {
         webMonitorSendPage(client, "404 Not Found", "text/plain; charset=utf-8",
                            "The Web Monitor is off. Phone control is at /remote\n");
@@ -2620,9 +2627,7 @@
     bool pinLocked = false;
     if (!pin.empty()) {
       sockaddr_in peer {};
-      socklen_t peerSize = sizeof(peer);
-      const std::uint32_t peerIp = getpeername(client, reinterpret_cast<sockaddr*>(&peer), &peerSize) == 0
-                                     ? ntohl(peer.sin_addr.s_addr) : 0u;
+      const std::uint32_t peerIp = webPeerAddress(client, peer) ? ntohl(peer.sin_addr.s_addr) : 0u;
       std::lock_guard<std::mutex> lock(webMonitorDirMutex_);
       const auto now = std::chrono::steady_clock::now();
       pinLocked = webPinLockedLocked(peerIp, now);
@@ -2827,10 +2832,17 @@
       watchFd(webMonitorListen_, &readFds);
       const SocketHandle tailnet = webMonitorTailnetListen_;
       if (tailnet != kInvalidSocket) watchFd(tailnet, &readFds);
+      // The HTTPS port, and its tailnet twin (app_web_https.ipp).
+      const SocketHandle secure = webHttpsListen_;
+      const SocketHandle secureTailnet = webHttpsTailnetListen_;
+      if (secure != kInvalidSocket) watchFd(secure, &readFds);
+      if (secureTailnet != kInvalidSocket) watchFd(secureTailnet, &readFds);
       timeval tv {};
       tv.tv_usec = 250000;
-      const int nfds = std::max(selectNfds(webMonitorListen_),
-                                tailnet != kInvalidSocket ? selectNfds(tailnet) : 0);
+      const int nfds = std::max({selectNfds(webMonitorListen_),
+                                 tailnet != kInvalidSocket ? selectNfds(tailnet) : 0,
+                                 secure != kInvalidSocket ? selectNfds(secure) : 0,
+                                 secureTailnet != kInvalidSocket ? selectNfds(secureTailnet) : 0});
       const int selected = select(nfds, &readFds, nullptr, nullptr, &tv);
       if (selected < 0) {
         // A listener whose address went away fails at once, every time: wait
@@ -2847,7 +2859,10 @@
       if (selected == 0) {
         continue;
       }
-      const SocketHandle ready = (tailnet != kInvalidSocket && FD_ISSET(tailnet, &readFds)) ? tailnet
+      const bool encrypted = (secure != kInvalidSocket && FD_ISSET(secure, &readFds)) ||
+                             (secureTailnet != kInvalidSocket && FD_ISSET(secureTailnet, &readFds));
+      const SocketHandle ready = encrypted ? ((secure != kInvalidSocket && FD_ISSET(secure, &readFds)) ? secure : secureTailnet)
+                               : (tailnet != kInvalidSocket && FD_ISSET(tailnet, &readFds)) ? tailnet
                                : webMonitorListen_;
       sockaddr_in clientAddress {};
       socklen_t clientLength = sizeof(clientAddress);
@@ -2889,8 +2904,12 @@
 #endif
 #endif
       auto done = std::make_shared<std::atomic<bool>>(false);
-      webMonitorClients_.push_back({std::thread([this, client, done]() {
-        handleWebMonitorClient(client);
+      webMonitorClients_.push_back({std::thread([this, client, done, encrypted]() {
+        if (encrypted) {
+          serveWebHttpsClient(client);
+        } else {
+          handleWebMonitorClient(client);
+        }
         closeSocket(client);
         done->store(true);
       }), done});
@@ -3144,7 +3163,7 @@ html,body{width:100%;height:100%;overflow:hidden}
       return;
     }
     const std::string url = webMonitorUrl();
-    if (url.rfind("http://", 0) != 0) {
+    if (url.rfind("http://", 0) != 0 && url.rfind("https://", 0) != 0) {
       triggerToast("web monitor: " + url, ToastKind::Warning, kToastReadableMs);
       return;
     }
@@ -3302,6 +3321,8 @@ html,body{width:100%;height:100%;overflow:hidden}
                                                    webRemoteTailnetAddress_);
       if (webMonitorTailnetListen_ == kInvalidSocket) webRemoteTailnetAddress_.clear();
     }
+    // HTTPS beside it, when Encryption is on (app_web_https.ipp).
+    openWebHttps(lan, lanAddress);
     if (project_.webMonitorEnabled && !ensureWebMonitorProgrammeOutput()) {
       closeSocket(webMonitorListen_);
       webMonitorListen_ = kInvalidSocket;
@@ -3341,6 +3362,7 @@ html,body{width:100%;height:100%;overflow:hidden}
       if (viewer.thread.joinable()) viewer.thread.join();
     }
     webMonitorClients_.clear();
+    closeWebHttps();
     if (webMonitorEncoder_.joinable()) webMonitorEncoder_.join();
     webMonitorReady_ = false;
   }
@@ -3979,6 +4001,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "          (key+fill sends the picture and its matte down two cards)\n"
         "webmonitor: WEBMONITOR | WEBMONITOR ON|OFF (programme with sound) | SHARE ON|OFF | SOURCE PROGRAMME|<n> | QR [ON|OFF] | PORT <n> | PIN <pin>|OFF\n"
         "            WEBMONITOR CONTROL ON|OFF (PIN-protected phone controls at /remote)\n"
+        "            WEBMONITOR HTTPS [ON|OFF|PORT <n>|CERT <cert.pem> <key.pem>|OWN] (encryption for both, this computer only)\n"
         "fixtures: FIXTURE LIST | FIXTURE ADD <name> dimmer|rgb|rgbw|rgba|drgb|dcct <universe> [<address>]\n"
         "          FIXTURE FIND <name> | FIXTURE REMOVE <name> | FIXTURE DIP <name> <%>|LEAVE\n"
         "          VIDEODIP [ON|OFF] | VIDEODIP FADE <seconds> (dip marked fixtures while a video rolls)\n"

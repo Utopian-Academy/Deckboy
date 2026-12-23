@@ -6642,3 +6642,8 @@ tempo	taktur
 sync	samstilla
 find	finna
 finding...	leita...
+Encryption	Dulkóðun
+HTTPS port	HTTPS-gátt
+HTTPS port: invalid	HTTPS-gátt: ógilt
+encryption off	dulkóðun af
+port number (default 8443)	gáttarnúmer (sjálfgefið 8443)

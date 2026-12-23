@@ -6649,3 +6649,8 @@ tempo	темпо
 sync	синхр.
 find	намери
 finding...	търсене...
+Encryption	Криптиране
+HTTPS port	HTTPS порт
+HTTPS port: invalid	HTTPS порт: невалиден
+encryption off	криптирането е изключено
+port number (default 8443)	номер на порт (по подразбиране 8443)

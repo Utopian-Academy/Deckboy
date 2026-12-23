@@ -6667,3 +6667,8 @@ tempo	تمپو
 sync	همگام
 find	یافتن
 finding...	در حال یافتن...
+Encryption	رمزگذاری
+HTTPS port	درگاه HTTPS
+HTTPS port: invalid	درگاه HTTPS: نامعتبر
+encryption off	رمزگذاری خاموش
+port number (default 8443)	شمارهٔ درگاه (پیش‌فرض 8443)

@@ -6642,3 +6642,8 @@ find	bul
 finding...	aranıyor...
 tempo: {1} BPM	tempo: {1} BPM
 tempo	tempo
+Encryption	Şifreleme
+HTTPS port	HTTPS portu
+HTTPS port: invalid	HTTPS portu: geçersiz
+encryption off	şifreleme kapalı
+port number (default 8443)	port numarası (varsayılan 8443)

@@ -6378,3 +6378,8 @@ tempo	tempas
 sync	sinchr.
 find	nustatyti
 finding...	ieškoma...
+Encryption	Šifravimas
+HTTPS port	HTTPS prievadas
+HTTPS port: invalid	HTTPS prievadas: netinkamas
+encryption off	šifravimas išjungtas
+port number (default 8443)	prievado numeris (numatytasis 8443)

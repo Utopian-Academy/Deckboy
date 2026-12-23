@@ -6656,3 +6656,8 @@ tempo	टेम्पो
 sync	सिंक
 find	ढूँढें
 finding...	ढूँढ रहे हैं...
+Encryption	एन्क्रिप्शन
+HTTPS port	HTTPS पोर्ट
+HTTPS port: invalid	HTTPS पोर्ट: अमान्य
+encryption off	एन्क्रिप्शन बंद
+port number (default 8443)	पोर्ट संख्या (डिफ़ॉल्ट 8443)

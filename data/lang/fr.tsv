@@ -6569,3 +6569,8 @@ sync	synchro
 find	trouver
 finding...	recherche...
 tempo	tempo
+Encryption	Chiffrement
+HTTPS port	Port HTTPS
+HTTPS port: invalid	port HTTPS : invalide
+encryption off	chiffrement désactivé
+port number (default 8443)	numéro de port (par défaut 8443)

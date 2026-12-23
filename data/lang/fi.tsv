@@ -6647,3 +6647,8 @@ find	etsi
 finding...	etsitään...
 tempo: {1} BPM	tempo: {1} BPM
 tempo	tempo
+Encryption	Salaus
+HTTPS port	HTTPS-portti
+HTTPS port: invalid	HTTPS-portti: virheellinen
+encryption off	salaus pois
+port number (default 8443)	porttinumero (oletus 8443)

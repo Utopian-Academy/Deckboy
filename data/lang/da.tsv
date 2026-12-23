@@ -6579,3 +6579,8 @@ finding...	finder...
 tempo: {1} BPM	tempo: {1} BPM
 tempo	tempo
 find	find
+Encryption	Kryptering
+HTTPS port	HTTPS-port
+HTTPS port: invalid	HTTPS-port: ugyldig
+encryption off	kryptering slået fra
+port number (default 8443)	portnummer (standard 8443)

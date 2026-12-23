@@ -6606,3 +6606,8 @@ find	averiguar
 finding...	buscando...
 tempo: {1} BPM	tempo: {1} BPM
 tempo	tempo
+Encryption	Cifrado
+HTTPS port	Puerto HTTPS
+HTTPS port: invalid	puerto HTTPS: no válido
+encryption off	cifrado apagado
+port number (default 8443)	número de puerto (predeterminado 8443)

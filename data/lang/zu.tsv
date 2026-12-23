@@ -6637,3 +6637,8 @@ tempo	ijubane
 sync	vumelanisa
 find	thola
 finding...	iyathola...
+Encryption	Ukubethela
+HTTPS port	Imbobo ye-HTTPS
+HTTPS port: invalid	imbobo ye-HTTPS: ayivumelekile
+encryption off	ukubethela kuvaliwe
+port number (default 8443)	inombolo yembobo (okuzenzakalelayo 8443)

@@ -6600,3 +6600,8 @@ tempo	Tempo
 sync	Sync
 find	ermitteln
 finding...	ermittle...
+Encryption	Verschlüsselung
+HTTPS port	HTTPS-Port
+HTTPS port: invalid	HTTPS-Port: ungültig
+encryption off	Verschlüsselung aus
+port number (default 8443)	Portnummer (Standard 8443)

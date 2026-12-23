@@ -6603,3 +6603,8 @@ find	trova
 finding...	ricerca...
 tempo: {1} BPM	tempo: {1} BPM
 tempo	tempo
+Encryption	Crittografia
+HTTPS port	Porta HTTPS
+HTTPS port: invalid	porta HTTPS: non valida
+encryption off	crittografia disattivata
+port number (default 8443)	numero porta (predefinito 8443)

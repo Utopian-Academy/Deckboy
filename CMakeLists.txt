@@ -1267,6 +1267,45 @@ else()
   message(STATUS "ISF shaders: off (DECKBOY_ISF=OFF)")
 endif()
 
+# HTTPS for the Web Monitor and the phone remote (core/web_tls.cpp): Mbed TLS,
+# fetched at a pinned release and checked against its hash, with only its
+# libraries built. Mbed TLS is Apache-2.0 (or GPL-2.0-or-later), compatible
+# with GPL-3.0. TLS 1.2 only: cmake/mbedtls_deckboy_config.h says why. With
+# DECKBOY_HTTPS=OFF the pages are served over HTTP alone and Settings says so.
+option(DECKBOY_HTTPS "Serve the Web Monitor and phone remote over HTTPS too (Mbed TLS, fetched)" ON)
+target_sources(deckboy-native PRIVATE native/core/web_tls.cpp)
+if(DECKBOY_HTTPS)
+  include(FetchContent)
+  set(FETCHCONTENT_QUIET ON)
+  set(ENABLE_PROGRAMS OFF CACHE BOOL "" FORCE)
+  set(ENABLE_TESTING OFF CACHE BOOL "" FORCE)
+  set(MBEDTLS_FATAL_WARNINGS OFF CACHE BOOL "" FORCE)
+  set(USE_SHARED_MBEDTLS_LIBRARY OFF CACHE BOOL "" FORCE)
+  set(USE_STATIC_MBEDTLS_LIBRARY ON CACHE BOOL "" FORCE)
+  set(DISABLE_PACKAGE_CONFIG_AND_INSTALL ON CACHE BOOL "" FORCE)
+  set(MBEDTLS_USER_CONFIG_FILE "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mbedtls_deckboy_config.h" CACHE FILEPATH "" FORCE)
+  # tools/flatpak's manifest carries this at the same release, because a
+  # Flatpak build has no network. Change both places together.
+  FetchContent_Declare(mbedtls
+    URL https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.5/mbedtls-3.6.5.tar.bz2
+    URL_HASH SHA256=4a11f1777bb95bf4ad96721cac945a26e04bf19f57d905f241fe77ebeddf46d8
+    DOWNLOAD_EXTRACT_TIMESTAMP ON)
+  FetchContent_MakeAvailable(mbedtls)
+  foreach(_tls_target mbedtls mbedx509 mbedcrypto everest p256m)
+    if(TARGET ${_tls_target})
+      if(MSVC)
+        target_compile_options(${_tls_target} PRIVATE /w)
+      else()
+        target_compile_options(${_tls_target} PRIVATE -w)
+      endif()
+    endif()
+  endforeach()
+  target_link_libraries(deckboy-native PRIVATE mbedtls mbedx509 mbedcrypto)
+  target_compile_definitions(deckboy-native PRIVATE DECKBOY_HTTPS=1)
+else()
+  message(STATUS "HTTPS: off (DECKBOY_HTTPS=OFF)")
+endif()
+
 # (A companion executable that used to be built here was retired in v0.81.5.)
 
 if(UNIX AND NOT APPLE)
@@ -1802,6 +1841,22 @@ if(BUILD_TESTING)
   add_executable(deckboy-score-feed-check tools/score_feed_check.cpp)
   target_include_directories(deckboy-score-feed-check PRIVATE native)
   add_test(NAME score-feed COMMAND deckboy-score-feed-check)
+
+  if(DECKBOY_HTTPS)
+    # The desk's own certificate for HTTPS, and the relay (with --serve, which
+    # tools/check_https.py drives with Python's TLS client).
+    add_executable(deckboy-web-tls-check tools/web_tls_check.cpp native/core/web_tls.cpp)
+    target_include_directories(deckboy-web-tls-check PRIVATE native)
+    target_compile_definitions(deckboy-web-tls-check PRIVATE DECKBOY_HTTPS=1)
+    target_link_libraries(deckboy-web-tls-check PRIVATE mbedtls mbedx509 mbedcrypto)
+    if(WIN32)
+      target_link_libraries(deckboy-web-tls-check PRIVATE ws2_32)
+    else()
+      find_package(Threads REQUIRED)
+      target_link_libraries(deckboy-web-tls-check PRIVATE Threads::Threads)
+    endif()
+    add_test(NAME web-tls COMMAND deckboy-web-tls-check)
+  endif()
 
   # Domain-only parameter contract: no main.cpp, media engine or shader compiler.
   add_executable(deckboy-numeric-params-check tools/numeric_params_check.cpp native/core/utils.cpp)

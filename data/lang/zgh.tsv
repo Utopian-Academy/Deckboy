@@ -6584,3 +6584,8 @@ tempo	ⴰⵔⵓⵔⴷ
 sync	ⵎⵙⴰⵙⴰ
 find	ⴰⴼ
 finding...	ⴰⵔⵣⵣⵓ...
+Encryption	ⴰⵙⵏⴼⵍⵓⵙ
+HTTPS port	ⵜⴰⵡⵡⵓⵔⵜ HTTPS
+HTTPS port: invalid	ⵜⴰⵡⵡⵓⵔⵜ HTTPS: ⵓⵔ ⵉⵣⴷⵉ
+encryption off	ⴰⵙⵏⴼⵍⵓⵙ ⵉⵎⵎⵓⵜⵜⴼ
+port number (default 8443)	ⵓⵟⵟⵓⵏ ⵏ ⵜⵡⵡⵓⵔⵜ (ⴰⵎⵣⵡⴰⵔⵓ 8443)

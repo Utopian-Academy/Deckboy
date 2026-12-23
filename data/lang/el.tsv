@@ -6640,3 +6640,8 @@ tempo	ρυθμός
 sync	συγχρ.
 find	εύρεση
 finding...	αναζήτηση...
+Encryption	Κρυπτογράφηση
+HTTPS port	Θύρα HTTPS
+HTTPS port: invalid	Θύρα HTTPS: μη έγκυρη
+encryption off	κρυπτογράφηση ανενεργή
+port number (default 8443)	αριθμός θύρας (προεπιλογή 8443)

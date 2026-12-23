@@ -6653,3 +6653,8 @@ tempo	템포
 sync	싱크
 find	찾기
 finding...	찾는 중...
+Encryption	암호화
+HTTPS port	HTTPS 포트
+HTTPS port: invalid	HTTPS 포트: 올바르지 않아요
+encryption off	암호화 꺼짐
+port number (default 8443)	포트 번호(기본 8443)

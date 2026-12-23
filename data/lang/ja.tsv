@@ -6655,3 +6655,8 @@ tempo	テンポ
 sync	同期
 find	調べる
 finding...	調べています...
+Encryption	暗号化
+HTTPS port	HTTPSポート
+HTTPS port: invalid	HTTPSポート：無効
+encryption off	暗号化オフ
+port number (default 8443)	ポート番号 (既定8443)

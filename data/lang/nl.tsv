@@ -6569,3 +6569,8 @@ finding...	zoeken...
 tempo: {1} BPM	tempo: {1} BPM
 tempo	tempo
 sync	sync
+Encryption	Versleuteling
+HTTPS port	HTTPS-poort
+HTTPS port: invalid	HTTPS-poort: ongeldig
+encryption off	versleuteling uit
+port number (default 8443)	poortnummer (standaard 8443)

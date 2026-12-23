@@ -6599,3 +6599,8 @@ tempo	andamento
 sync	sincronizar
 find	descobrir
 finding...	procurando...
+Encryption	Criptografia
+HTTPS port	Porta HTTPS
+HTTPS port: invalid	porta HTTPS: inválida
+encryption off	criptografia desligada
+port number (default 8443)	número da porta (padrão 8443)
