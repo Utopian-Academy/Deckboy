@@ -718,6 +718,7 @@ class Mini {
     // display run on a Pi 3 coincided with the Pi locking up, cause not yet known.
     engine_->setZeroCopyImport(zeroCopyRequested());
     engine_->setDrawsOwnTexture(true);   // Mini draws with render()
+    engine_->setAnimatedPatternTakesHeld(true);   // serviceAnimatedPattern builds them
     engine_->setVolume(static_cast<float>(opt_.volume) / 100.0f);
 
     listen_ = createBoundSocket(SOCK_STREAM, opt_.port, true, !opt_.remote);
@@ -811,10 +812,7 @@ class Mini {
   // waits for one; a pattern the machine cannot keep up with changes less
   // often. A drawing and a still pattern with a moving number (a parameter
   // LFO) keep the engine's own rebuild, which has their change detection.
-  static bool builtOnWorker(const Cue& c) {
-    if (c.kind != CueKind::Pattern || !patternTypeIsAnimated(c.path)) return false;
-    return stripPatternMotionSuffix(normalizePatternTypeId(c.path)) != "draw";
-  }
+  static bool builtOnWorker(const Cue& c) { return MediaEngine::patternBuiltOnWorker(c); }
 
   void serviceAnimatedPattern() {
     const Cue* c = engine_->activeCue();
@@ -1411,6 +1409,7 @@ class Mini {
     engine_ = std::make_unique<MediaEngine>(renderer_, audio_);
     engine_->setZeroCopyImport(zeroCopyRequested());
     engine_->setDrawsOwnTexture(true);
+    engine_->setAnimatedPatternTakesHeld(true);
     applyVolume();
     if (active_ >= 0) {
       engine_->loadCue(&cues_[static_cast<std::size_t>(active_)], playing);

@@ -7794,8 +7794,34 @@ void MediaEngine::loadStillFrame(const Cue& cue) {
 // Called once on cue load for pattern cues. For animated patterns,
 // rebuildPatternFrame() is called each frame to update the animation.
 // animTime=0.0 gives the initial static state of the pattern.
+bool MediaEngine::patternBuiltOnWorker(const Cue& cue) {
+  if (cue.kind != CueKind::Pattern || !patternTypeIsAnimated(cue.path)) return false;
+  return stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) != "draw";
+}
+
 void MediaEngine::loadPatternFrame(const Cue& cue) {
   auto [fallbackW, fallbackH] = currentOutputSizeHint();
+  if (animatedPatternTakesHeld_ && patternBuiltOnWorker(cue)) {
+    // The player builds this one (setAnimatedPatternTakesHeld): hold the
+    // outgoing picture, so a pattern taken again under a loop does not flash,
+    // or put up black when there is none (or it lives on the card).
+    DecodedFrame f;
+    if (heldFrame_ && !heldFrame_->pixels.empty() && !heldFrame_->isGpu() &&
+        heldFrame_->format == FramePixelFormat::RGBA32) {
+      f = *heldFrame_;
+    } else {
+      f.width = std::max(2, fallbackW);
+      f.height = std::max(2, fallbackH);
+      f.format = FramePixelFormat::RGBA32;
+      f.pixels.assign(static_cast<std::size_t>(f.width) * static_cast<std::size_t>(f.height) * 4u, 0);
+      for (std::size_t i = 3; i < f.pixels.size(); i += 4) f.pixels[i] = 255;
+      f.placeholder = true;
+    }
+    f.index = ++displayFrameSerial_;
+    displayFrame_ = std::move(f);
+    uploadFrame(*displayFrame_);
+    return;
+  }
   auto frame = buildPatternFrame(cue, 0.0, fallbackW, fallbackH);
   if (frame) {
     frame->index = ++displayFrameSerial_;

@@ -276,6 +276,17 @@ class MediaEngine {
   // on a worker thread): shown as it is, without the pixel hook. Swaps
   // buffers, so `frame` comes back holding the previous one for reuse.
   void showBuiltFrame(DecodedFrame& frame);
+  // A PLAYER THAT BUILDS ITS ANIMATED PATTERNS ITSELF (Mini, on a worker:
+  // mini_main.cpp serviceAnimatedPattern) does not want the engine to build
+  // one on the take as well. That build ran on the caller's thread, and for
+  // Neon Drift on a Pi 3 it held the loop, the picture and the remote about
+  // 0.7 s on every take, every five seconds under --loop. With this on, a
+  // take of such a pattern shows the outgoing picture (or black, on the
+  // first take) until the player's first frame replaces it.
+  void setAnimatedPatternTakesHeld(bool on) { animatedPatternTakesHeld_ = on; }
+  // The patterns such a player builds: animated, and not a drawing (whose
+  // clock and change detection live in rebuildPatternFrame).
+  static bool patternBuiltOnWorker(const Cue& cue);
   // Sound from outside the engine for the cue on air (Pocket: the phone's
   // microphone under a camera cue): interleaved stereo 16-bit at
   // audioRate(), through the same level, fades, effects, limiter, meters and
@@ -1356,6 +1367,7 @@ class MediaEngine {
   PixelHook pixelHook_;
   Uint64 pixelHookRanAt_ = 0;
   bool skipPixelHook_ = false;   // showBuiltFrame: the look is already on it
+  bool animatedPatternTakesHeld_ = false;   // setAnimatedPatternTakesHeld
   SDL_Texture* lookTexture_ = nullptr;
   TransitionLayerHook transitionLayerHook_;
   std::uint64_t transitionSeed_ = 0;
