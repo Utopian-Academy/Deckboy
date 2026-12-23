@@ -6390,6 +6390,37 @@ light sweep	lichtveeg
 once, from the take	één keer, vanaf de take
 over and over	steeds weer
 repeat	herhalen
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 grof, 1 normaal, 2 fijn. Fijner kijkt verder en kost meer
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 grof, 1 normaal, 2 fijn; fijner vraagt meer van de grafische kaart
+0 flat, 1 360 (equirectangular)	0 plat, 1 360 (equirectangulair)
+0-100%: 0 holds the camera still	0-100%: 0 houdt de camera stil
+0-100%: flat view only, 60 to 130 degrees across	0-100%: alleen platte weergave, 60 tot 130 graden breed
+0-100%: how big the things are	0-100%: hoe groot de dingen zijn
+0-100%: how far the camera leans into the bends	0-100%: hoe ver de camera in de bochten helt
+0-100%: how fast each thing turns; 0 holds them	0-100%: hoe snel elk ding draait; 0 houdt ze stil
+0-100%: how full space is	0-100%: hoe vol de ruimte is
+0-100%: how many ribbons wind round, 0 none	0-100%: hoeveel linten er rondkronkelen, 0 geen
+0-100%: how much the path winds	0-100%: hoeveel het pad kronkelt
+0-100%: the neon haze	0-100%: de neonwaas
+Bank	Helling
+Flat view only: 0 is 60 degrees across, 100 is 130	Alleen platte weergave: 0 is 60 graden breed, 100 is 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Plat, door een lens; of 360, de hele bol rond de camera in één beeld (equirectangulair), voor koepels, VR en 360-spelers
+How big the things are	Hoe groot de dingen zijn
+How far the camera leans into the bends	Hoe ver de camera in de bochten helt
+How fast each thing turns on its own axis	Hoe snel elk ding om zijn eigen as draait
+How fast it flies. 0 holds the camera still while things turn	Hoe snel hij vliegt. 0 houdt de camera stil terwijl de dingen draaien
+How full space is	Hoe vol de ruimte is
+How many striped ribbons wind round the path. 0 none	Hoeveel gestreepte linten rond het pad kronkelen. 0 geen
+How much the path winds. Things move aside to keep it clear	Hoeveel het pad kronkelt. Dingen gaan opzij om het vrij te houden
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (een vlucht door neonruimte, plat of 360)
+Ribbons	Linten
+The neon haze round everything lit	De neonwaas rond alles wat licht geeft
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Waar de camera naartoe kijkt: 0 vooruit, 180 achteruit. Zet er een LFO op om rond te kijken
+bank	helling
+ribbons	linten
+select a Neon Drift cue first	kies eerst een Neon Drift-cue
+Look	Blik
+look	blik
 EDIT is on: the keys write notes	BEWERKEN staat aan: de toetsen schrijven noten
 INSTRUMENTS	INSTRUMENTEN
 MUSIC CELL: no such row or channel	MUSIC CELL: die rij of dat kanaal bestaat niet
@@ -6417,3 +6448,16 @@ the tracker source fills its output's shape	de tracker-bron vult de vorm van zij
 the tracker source is 9:16, as PoopTracker's video	de tracker-bron is 9:16, zoals de video van PoopTracker
 there is no {1}xx effect here	hier bestaat geen {1}xx-effect
 the demo song is not in this download	het demonummer zit niet in deze download
+Colours	Kleuren
+Objects	Objecten
+Picture on	Beeld op
+colours	kleuren
+objects	objecten
+picture on	beeld op
+your colours	jouw kleuren
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 club, 1 ijs, 2 zonsondergang, 3 acid, 4 mono, 5 snoep, 6 jouw eigen
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 alles, 1 vormen, 2 lichten, 3 speelgoed, 4 alleen jouw eigen
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 zijn eigen panelen, 1 en de schermen, 2 en de lantaarns, 3 en de linten
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	De kleurenset: club, ijs, zonsondergang, acid, mono, snoep of jouw eigen, hieronder één voor één gekozen
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Wat er voorbij vliegt: alles, vormen, lichten, speelgoed, of alleen je eigen beeld, logo en modellen
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Waar je beeld te zien is: op zijn eigen panelen, en dan ook op de schermen van de kubussen, de ruitjes van de lantaarns en de linten

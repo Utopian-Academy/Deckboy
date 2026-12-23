@@ -554,7 +554,9 @@
                << " av_err_ms=" << std::lround(engine->avSyncErrorSeconds() * 10000.0) / 10.0
                << " clock_trim_ppm=" << std::lround((engine->clockTrimRatio() - 1.0) * 1e7) / 10.0
                << " av_steps=" << engine->avStepCount()
-               << " av_last_step_ms=" << std::lround(engine->avLastStepMs() * 10.0) / 10.0;
+               << " av_last_step_ms=" << std::lround(engine->avLastStepMs() * 10.0) / 10.0
+               << " av_breaks=" << engine->avBreakCount()
+               << " av_last_break_ms=" << std::lround(engine->avLastBreakMs() * 10.0) / 10.0;
       }
       output << '\n';
     }
@@ -779,7 +781,9 @@
              << " av_err_ms=" << std::lround(engine->avSyncErrorSeconds() * 10000.0) / 10.0
              << " clock_trim_ppm=" << std::lround((engine->clockTrimRatio() - 1.0) * 1e7) / 10.0
              << " av_steps=" << engine->avStepCount()
-             << " av_last_step_ms=" << std::lround(engine->avLastStepMs() * 10.0) / 10.0;
+             << " av_last_step_ms=" << std::lround(engine->avLastStepMs() * 10.0) / 10.0
+             << " av_breaks=" << engine->avBreakCount()
+             << " av_last_break_ms=" << std::lround(engine->avLastBreakMs() * 10.0) / 10.0;
     }
     output << '\n';
     return output.str();
@@ -3964,6 +3968,8 @@
       const std::string type = stripPatternMotionSuffix(normalizePatternTypeId(cue.path));
       if (type == "sutekh") {
         key << '|' << serializeSutekh(cue.sutekh);
+      } else if (type == "neondrift") {
+        key << '|' << serializeNeonDrift(cue.neonDrift);
       } else if (type == "swirl") {
         // Every control that changes the picture, the mode first: a
         // thumbnail keyed on fewer kept a Strata swirl's picture as Swirl's.

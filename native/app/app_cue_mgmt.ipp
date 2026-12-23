@@ -3338,6 +3338,12 @@
       {0, 0, 0, 0},
       [this]() { addGeneratorCue("sutekh"); }
     });
+    // Neon Drift: a flight in 3D through neon space, flat or 360 (engine/neon_drift.hpp).
+    contextItems_.push_back({
+      "  Neon Drift (a flight through neon space, flat or 360)",
+      {0, 0, 0, 0},
+      [this]() { addGeneratorCue("neondrift"); }
+    });
     contextItems_.push_back({
       "  Video Synth (oscillators, mirrors, feedback)",
       {0, 0, 0, 0},
@@ -3659,6 +3665,7 @@
       list.emplace_back("tracker",        "Tracker (the music tracker's song)");
       list.emplace_back("lumia",          "Lumia (laser light and mirrors)");
       list.emplace_back("sutekh",         "Sutekh Time Tunneller (video synths, 1962 to 2026)");
+      list.emplace_back("neondrift",      "Neon Drift (a flight through neon space, flat or 360)");
       list.emplace_back("isf",            "Shader (an ISF .fs file)");
       list.emplace_back("code",           "Code (live expression)");
       for (const auto& extra : deckboy::extras::generators()) list.emplace_back(extra.id, extra.name);

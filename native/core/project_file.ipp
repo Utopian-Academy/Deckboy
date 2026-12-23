@@ -1326,6 +1326,9 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
                        : std::string())
         // vs + 247: a Swirl's mode (0 swirl, 1 strata, 2 paint, 3 echo)
         << '\t' << cue.swirl.mode
+        // vs + 248: Neon Drift's controls; empty on every other cue
+        << '\t' << escapeField(cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "neondrift"
+                                   ? serializeNeonDrift(cue.neonDrift) : std::string())
         << '\n';
   };
   for (size_t deckIndex = 0; deckIndex < project.decks.size(); ++deckIndex) {
@@ -3550,6 +3553,9 @@ Project loadProject(const fs::path& projectFile,
         }
         if (fields.size() >= static_cast<std::size_t>(vs + 248)) {
           cue.swirl.mode = std::clamp(safeInt(fields, vs + 247, 0), 0, kSwirlModeCount - 1);
+        }
+        if (fields.size() >= static_cast<std::size_t>(vs + 249)) {
+          parseNeonDrift(safeString(fields, vs + 248), cue.neonDrift);
         }
         if (fields.size() >= static_cast<std::size_t>(vs + 247)) {
           const std::string tone = safeString(fields, vs + 246);
