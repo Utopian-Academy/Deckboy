@@ -124,6 +124,20 @@ class AudioPluginInstance {
   // True once the plugin has overrun its time budget often enough to be taken
   // out of the chain. The app reports it rather than letting a show click.
   virtual bool overran() const = 0;
+  // How many sample-frames its output is behind its input: a plugin that looks
+  // ahead reports it, and whoever keeps picture and sound together (or two
+  // parallel paths) has to allow for it.
+  virtual int latencyFrames() const { return 0; }
+  // It is not a constant: a limiter's look-ahead or its oversampling is a
+  // setting, and turning it moves the sound. Both on the main thread.
+  //
+  // settle(): with nobody in process(). What was set since is taken in, the
+  // plugin is stopped and started, which is when the format lets the number
+  // change, and asked again. For one just opened and given its settings.
+  virtual void settle() {}
+  // latencyMoved(): safe beside process(). True once after the plugin said its
+  // number changed, or answers another one, which latencyFrames() then gives.
+  virtual bool latencyMoved() { return false; }
   virtual const PluginDescriptor& descriptor() const = 0;
 };
 

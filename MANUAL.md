@@ -1547,6 +1547,10 @@ never heard twice. The picture is 9:16 in the middle of the output, as
 PoopTracker's video is; **9:16 / FILL** under the instruments makes it fill
 the output instead. **RENDER** writes the song to an MP4 file.
 
+The cue's **AUDIO FX** (in the inspector) treat the whole song on its way out,
+your own VST3 plugins included: a limiter or a room over everything, on this
+cue only. They are the cue's, so the desk's preview and RENDER do not have them.
+
 Over the wire: `TRACKER MODE SHOW|MUSIC`, and `MUSIC PLAY [PATTERN]`, `STOP`,
 `BPM <n>`, `SPEED <n>`, `CHANNELS <1-10>`, `TITLE <text>`,
 `INST ADD <file>`, `INST <n> SET <key=value ...>`, `INST <n> DEL`,
@@ -3384,7 +3388,12 @@ one runs against a time budget: a plugin that cannot keep up with the block it
 was handed is taken out of the chain and the operator is told, rather than
 clicking through the PA. A show that opens on a machine missing one of its
 plugins keeps the slot, the settings and the name, and says which plugin it
-cannot find.
+cannot find. A plugin that looks ahead (a linear-phase EQ, a look-ahead
+limiter) says how late its sound comes back, and the picture waits for it.
+
+Set `DECKBOY_VST3_PATH` to a folder of your own to have it searched as well,
+before the usual ones (several, with `;` between them on Windows and `:`
+elsewhere).
 
 `--plugins` lists what the machine has and the folders searched — run it before
 believing "Deckboy cannot see my reverb". `--plugin-chain-check` runs one in a

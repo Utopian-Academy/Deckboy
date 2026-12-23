@@ -1977,6 +1977,7 @@
                              " deck=" + (live.deckListening(SDL_GetTicks()) ? "1" : "0") +
                              " deckseen=" + std::to_string(live.deckSeen().flags.load()) + "/" +
                              std::to_string(live.deckSeen().asks.load()) + "/" + std::to_string(live.deckSeen().pulls.load()) +
+                             " cue_fx_late_ms=" + std::to_string(live.deckSeen().lateUs.load() / 1000) +
                              " desk_audio=" + (musicStream_ ? "1" : "0") +
                              " render=\"" + musicRenderResult_ + "\"";
       return;

@@ -149,6 +149,7 @@ class Live {
     std::atomic<std::uint64_t> asks {0};    // queueTrackerMusic entered
     std::atomic<std::uint64_t> pulls {0};   // sound pulled for the deck
     std::atomic<int> flags {0};             // 1 a picture, 2 an audio stream, 4 the cue's sound on
+    std::atomic<int> lateUs {0};            // how long the picture waits for the cue's plugins
   };
   DeckSeen& deckSeen() { return deckSeen_; }
 
