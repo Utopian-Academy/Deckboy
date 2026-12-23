@@ -4,6 +4,7 @@
 
 ### Turntables
 - New: **a deck can be a turntable.** In the Clip Grid, TURNTABLE on a deck's picture puts a record there. Hold it with the mouse, a finger or a DJ controller's jog wheel, pull it back, push it on, spin it back and let go: the clip's picture and sound follow it both ways, from one place, with the pitch following the speed. Push the platter's edge to bend the speed. Remote: `TURNTABLE`. See MANUAL, *Turntables*.
+- New: **a turntable deck can follow a control record.** NEEDLE beside the platter picks the sound input, SET UP listens to the record and finds its make and direction, and a scope shows what the needle hears. Lift the needle and the clip plays on; INTERNAL takes over at any time. Relative only: the needle's place on the record is not read. **Tested with a simulated record only; no real turntable has been tried.** Remote: `TURNTABLE A NEEDLE`.
 - New: **the records have looks**, one per deck, saved with the show: black, colour, marble, splatter, split, smoke, your own picture, or the clip playing on the record itself; a label with the clip's name, rings, a target or your picture; ten ready-made ones.
 - Clips that can only be played forwards get a scratch copy (Motion JPEG, at most 1920 pixels on the longest side) in `_converted/` the first time they are live on a turntable.
 - New in the MIDI map: a **jog wheel** way of reading, whose steps add up into `{value}`, and a ready-made map for the platters of the Pioneer DDJ-400 and DDJ-FLX4 (from published numbers, not yet tried on one).

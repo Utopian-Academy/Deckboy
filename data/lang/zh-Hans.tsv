@@ -6563,3 +6563,19 @@ jog wheel	慢速转盘
 turns	转动
 Vinyl colour	唱片颜色
 Label colour	唱片标颜色
+NEEDLE	唱针
+INTERNAL	内部
+SET UP	设置唱片
+CHOOSE AN INPUT	选择输入
+listening	正在聆听
+play the record at 33	以 33 转播放唱片
+held still	按住不动
+needle up: playing on	唱针抬起：继续播放
+nothing heard	没有听到声音
+no input chosen	未选择输入
+that input is not there	该输入不存在
+too loud: turn it down	太响：请调低
+very quiet: use a phono input	太轻：请使用唱机输入
+one channel is missing	缺少一个声道
+only decks A and B take a turntable	只有 A 和 B 卡座可接唱盘
+the turntable's input is gone; the deck plays on by itself	唱盘输入已断开；卡座自行继续播放

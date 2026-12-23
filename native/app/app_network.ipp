@@ -3876,6 +3876,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "layout: LAYOUT [CLASSIC|OPERATOR|SHOWPIECE|RUNDOWN|CLIPGRID|CUESTACK|CONSOLE|COMPACT|THEATRE] | LAYOUT SHOW|EDIT | LAYOUT SPLIT <divider> <0-1>|RESET   (where the desk's pieces go; Operator's SHOW/EDIT)\n"
         "turntable: TURNTABLE [A|B|<n>] ON|OFF|STATUS | HOLD|RELEASE | JOG <steps> [steps a turn] | MOVE <seconds> | NUDGE <turns>\n"
         "           TURNTABLE PRESSING <name> | RECORD <style> | LABEL <style> | COLOUR <1-4> <rrggbb> | PICTURE|LABELPICTURE <file>   (a playlist's record, picture and sound under a hand)\n"
+        "           TURNTABLE A|B NEEDLE ON|OFF|SETUP|INPUTS|INPUT <name>|CHANNELS <1-7>|TONE <hz>|REVERSE|STATUS   (a real turntable's control record)\n"
         "vj: VJ ON|OFF|TOGGLE | VJ MIX <0-1> | VJ BLEND [mode]\n"
         "    blends: dissolve add screen multiply lighten darken subtract\n"
         "            undercut infiltrate ember   (no argument cycles)\n"
@@ -8044,7 +8045,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
     if (verb == "TURNTABLE") {   // a hand on the record is playing, sixty times a second
       const std::string third = words.size() > 2 ? toUpper(words[2]) : std::string();
       for (const std::string& sub : {second, third}) {
-        if (sub == "HOLD" || sub == "RELEASE" || sub == "JOG" || sub == "MOVE" || sub == "NUDGE" || sub == "STATUS") return {};
+        if (sub == "HOLD" || sub == "RELEASE" || sub == "JOG" || sub == "MOVE" || sub == "NUDGE" || sub == "NEEDLE" || sub == "STATUS") return {};
       }
     }
     // A bare question ("AUDIOGAIN", "FX") edits nothing either; the serial

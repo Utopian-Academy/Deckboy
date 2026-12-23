@@ -1150,6 +1150,9 @@
       expect(!run("TURNTABLE 2 RECORD plaid") && !run("TURNTABLE 2 COLOUR 5 #123456") && !run("TURNTABLE 9 ON") &&
              !run("TURNTABLE 1 HOLD") && !run("TURNTABLE 2 HOLD") && !run("TURNTABLE 2 JOG fast"),
              "what it does not know, or cannot hold, is refused");
+      expect(!run("TURNTABLE A NEEDLE CHANNELS 9") && !run("TURNTABLE A NEEDLE TONE 440") && !run("TURNTABLE A NEEDLE SIDEWAYS") &&
+               run("TURNTABLE A NEEDLE STATUS"),
+             "TURNTABLE NEEDLE refuses channels, tones and words there are not");
       expect(App::remoteVerbIsLocalOnly("TURNTABLE PICTURE /tmp/a.png") &&
              App::remoteVerbIsLocalOnly("turntable b labelpicture /tmp/a.png") &&
              App::remoteVerbIsLocalOnly("DECK 1 TURNTABLE 2 PICTURE /tmp/a.png") && !App::remoteVerbIsLocalOnly("TURNTABLE A HOLD"),

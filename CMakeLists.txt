@@ -639,6 +639,7 @@ add_executable(deckboy-native
   # red for months.
   native/engine/hap_decoder.cpp
   native/engine/scratch_deck.cpp
+  native/engine/record_input.cpp
   # Always compiled: the recording readback is a RENDERER concern, and
   # living in libav_decoder.cpp meant a build with in-process decode off
   # did not have it at all.
@@ -1583,6 +1584,15 @@ if(BUILD_TESTING)
     target_compile_options(deckboy-vinyl-check PRIVATE -Wall -Wextra -Wshadow -Werror)
   endif()
   add_test(NAME vinyl COMMAND deckboy-vinyl-check)
+  # A control record read from a simulated pickup: followed, held, lifted.
+  add_executable(deckboy-control-record-check tools/control_record_check.cpp)
+  target_include_directories(deckboy-control-record-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-control-record-check PRIVATE /W4 /WX)
+  else()
+    target_compile_options(deckboy-control-record-check PRIVATE -O2 -Wall -Wextra -Wshadow -Werror)
+  endif()
+  add_test(NAME control-record COMMAND deckboy-control-record-check)
   set_tests_properties(scopes PROPERTIES TIMEOUT 30)
   # The GPU analyser against the CPU one, bin for bin, on a real renderer.
   # Needs a GPU (or WARP) and a window, so CI runs it as a step, not a CTest.

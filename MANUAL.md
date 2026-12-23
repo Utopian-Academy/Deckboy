@@ -1377,6 +1377,50 @@ maker), then learn its touch, read it as **press + release** and give it
 bends the speed. The ready-made map follows published numbers and has not been
 tried on the controllers themselves.
 
+**A real turntable.** A deck can follow a **control record**: a vinyl record
+(or CD) with a steady tone in its groove, which tells Deckboy how fast and
+which way it turns. Picture and sound follow the needle.
+
+> This has been tested with a simulated record only: a made-up needle signal,
+> played into Deckboy's sound input. No real turntable, cartridge or control
+> record has been tried yet. Try yours before a show.
+
+You need a turntable, a control record and a sound card with a **phono** input
+(or a phono preamp in front of a line input). Deckboy comes with no record and
+no tone; it reads the ones sold for other DJ software, by their tone alone.
+
+1. Press **NEEDLE** by the platter, then **CHOOSE AN INPUT**, and pick the
+   sound card. This list belongs to the computer, not to the show.
+2. **CH** picks the pair of channels the turntable is on. Deck A starts on 1-2
+   and deck B on 3-4, for one card with four channels. If your card shows up as
+   two inputs, give each deck its own, both on 1-2.
+3. Play the record at 33 and press **SET UP**. Deckboy listens for a second,
+   tells which kind of record it is and which way it turns, and starts to
+   follow it. If the cables are crossed, that is put right too.
+
+| Tone | Records |
+|------|---------|
+| 1000 Hz | Serato, rekordbox |
+| 1300 Hz | MixVibes |
+| 2000 Hz | Traktor |
+| 2500 Hz | Traktor MK2 |
+
+The **scope** shows what the needle hears. A clean record draws a round ring, a
+lifted needle a dot. A flat line means one channel is missing; "very quiet"
+usually means the phono preamp is not in the path.
+
+- **NEEDLE** and **INTERNAL** choose who turns the deck: the record, or
+  Deckboy's own motor. You can switch in the middle of a clip and it plays on.
+- **Lift the needle and the clip plays on** at the speed it had. The same goes
+  for a cable pulled out: the deck carries on by itself and says so.
+- Hold the record still and the clip is still.
+- **Where you put the needle down makes no difference.** The clip carries on from
+  where it is and follows the movement (what DJ software calls relative mode).
+  To jump, use the cues or SEEK.
+- PLAY still takes the clip live, and the first look at a long clip still waits
+  for its scratch copy. SEEK works as on any deck.
+- Records turned at 45 are followed at their true speed, 1.35x. Set up at 33.
+
 | Command | Does |
 |---------|------|
 | `TURNTABLE [A\|B\|<n>] ON\|OFF\|TOGGLE` | Makes a playlist a turntable, or an ordinary deck. A and B are the crossfader's decks, a number is a playlist, and neither is the focused one |
@@ -1387,6 +1431,11 @@ tried on the controllers themselves.
 | `TURNTABLE RECORD <style>` · `TURNTABLE LABEL <style>` · `TURNTABLE COLOUR <1-4> <rrggbb>` | The look, piece by piece |
 | `TURNTABLE PICTURE <file>` · `TURNTABLE LABELPICTURE <file>` | Your picture on the record, or on the label |
 | `TURNTABLE STATUS` | Whether it is ready, held, how fast it goes and where it is |
+| `TURNTABLE A NEEDLE ON\|OFF` | The control record leads deck A (or B), or its own motor does |
+| `TURNTABLE A NEEDLE INPUTS` · `TURNTABLE A NEEDLE INPUT <name>\|DEFAULT\|NONE` | The sound inputs there are; the one the turntables are on |
+| `TURNTABLE A NEEDLE SETUP` | Listens to the record, which should be turning at 33 |
+| `TURNTABLE A NEEDLE CHANNELS <1-7>` · `TURNTABLE A NEEDLE TONE <1000\|1300\|2000\|2500>` · `TURNTABLE A NEEDLE REVERSE` | The same by hand: the left channel of the pair, the kind of record, the way round |
+| `TURNTABLE A NEEDLE STATUS` | What it hears |
 
 ### Layer blend modes
 

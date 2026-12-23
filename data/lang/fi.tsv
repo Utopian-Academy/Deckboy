@@ -6563,3 +6563,19 @@ jog wheel	jog-pyörä
 turns	pyörii
 Vinyl colour	Vinyylin väri
 Label colour	Etiketin väri
+NEEDLE	NEULA
+INTERNAL	SISÄINEN
+SET UP	ASETA
+CHOOSE AN INPUT	VALITSE TULO
+listening	kuuntelee
+play the record at 33	soita levyä nopeudella 33
+held still	pidetään paikallaan
+needle up: playing on	neula ylhäällä: soitto jatkuu
+nothing heard	mitään ei kuulu
+no input chosen	tuloa ei ole valittu
+that input is not there	sitä tuloa ei ole
+too loud: turn it down	liian kovalla: hiljennä
+very quiet: use a phono input	hyvin hiljainen: käytä phono-tuloa
+one channel is missing	yksi kanava puuttuu
+only decks A and B take a turntable	vain dekit A ja B voivat olla levysoittimia
+the turntable's input is gone; the deck plays on by itself	levysoittimen tulo katosi; dekki jatkaa itsekseen

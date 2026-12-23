@@ -365,6 +365,9 @@ class MediaEngine {
   void vinylRelease();
   void vinylNudge(double turns);
   bool vinylEngaged() const { return vinylEngaged_; }
+  // A control record leads this deck, or (null) its own motor does. With one,
+  // the cue goes onto the platter by itself as soon as it can. Every frame.
+  void vinylFollow(const std::shared_ptr<deckboy::vinyl::Platter::Lead>& lead);
   // The file the live cue's picture and sound are read from: its reversed or
   // bounced copy when that is what plays, else `resolved`, the cue's own.
   std::string vinylFileFor(const Cue& cue, const std::string& resolved) const {
@@ -1946,6 +1949,7 @@ class MediaEngine {
   double streamRatio() const { return vinylEngaged_ ? 1.0 : tapeSpeed_; }
   std::unique_ptr<deckboy::engine::ScratchDeck> scratch_;
   bool vinylEngaged_ = false;
+  std::shared_ptr<deckboy::vinyl::Platter::Lead> vinylLead_;
   std::uint64_t vinylLapsSeen_ = 0;
   std::uint64_t vinylFrames_ = 0;
   static constexpr std::uint64_t kVinylFrameBase = std::uint64_t {1} << 48;   // never a decoder's number

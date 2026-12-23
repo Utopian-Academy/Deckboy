@@ -52,6 +52,7 @@
     double turnedByHand = 0.0;        // since the last tick
     Uint64 tickNs = 0;
     bool lookOpen = false;
+    bool needleOpen = false;          // the control record's panel (app_control_record.ipp)
   };
   std::map<std::uint64_t, std::unique_ptr<Turntable>> turntables_;
   std::array<SDL_Texture*, deckboy::vinyl::kPressings.size()> pressingTextures_ {};
@@ -627,6 +628,7 @@
   enum TurntableButton {
     kTurntableToggle, kTurntableLook, kTurntableRecordPrev, kTurntableRecordNext, kTurntableLabelPrev, kTurntableLabelNext,
     kTurntablePickRecord, kTurntablePickLabel, kTurntableColour, kTurntableColour2, kTurntablePaper, kTurntableInk,
+    kTurntableNeedle, kTurntableInput, kTurntableChannels, kTurntableSetUp, kTurntableInternal, kTurntableFollow,
     kTurntablePressing = 100
   };
 
@@ -714,7 +716,17 @@
     }
     switch (button) {
       case kTurntableToggle: setTurntable(deckIndex, !project_.decks[static_cast<std::size_t>(deckIndex)].turntable); break;
-      case kTurntableLook: if (Turntable* t = turntableOf(deckIndex)) t->lookOpen = !t->lookOpen; closeColourPicker(); break;
+      case kTurntableLook: case kTurntableNeedle:
+        if (Turntable* t = turntableOf(deckIndex)) {
+          const bool look = button == kTurntableLook;
+          t->lookOpen = look && !t->lookOpen;
+          t->needleOpen = !look && !t->needleOpen;
+        }
+        closeColourPicker();
+        break;
+      case kTurntableInput: case kTurntableChannels: case kTurntableSetUp: case kTurntableInternal: case kTurntableFollow:
+        needleButton(deckIndex, button);
+        break;
       case kTurntableRecordPrev: case kTurntableRecordNext:
         changeVinyl(deckIndex, [&](VinylLook& v) { v.record = stepStyle(deckboy::vinyl::kRecordStyles, v.record, button == kTurntableRecordNext ? 1 : -1); });
         break;
@@ -797,13 +809,20 @@
     const int labelH = textLineHeight(fontSmall_) + uiScaled(2);
     // the foot: the look, and back to the plain picture
     const SDL_Rect foot {side.x, side.y + side.h - rowH, side.w, rowH};
-    const int half = (foot.w - gap) / 2;
-    const SDL_Rect lookBtn {foot.x, foot.y, half, rowH}, offBtn {foot.x + half + gap, foot.y, foot.w - half - gap, rowH};
+    const int third = (foot.w - gap * 2) / 3;
+    const SDL_Rect lookBtn {foot.x, foot.y, third, rowH}, needleBtn {foot.x + third + gap, foot.y, third, rowH};
+    const SDL_Rect offBtn {foot.x + (third + gap) * 2, foot.y, foot.w - (third + gap) * 2, rowH};
     drawLayoutButton(lookBtn, "LOOK", "", paletteToggleFill(t->lookOpen), pal.deep, fontSmall_);
+    drawLayoutButton(needleBtn, "NEEDLE", "", paletteToggleFill(t->needleOpen), pal.deep, fontSmall_);
+    layoutHit(needleBtn, LayoutHitKind::Turntable, deckIndex, kTurntableNeedle);
     drawLayoutButton(offBtn, "PICTURE", "", pal.tile, pal.deep, fontSmall_);
     layoutHit(lookBtn, LayoutHitKind::Turntable, deckIndex, kTurntableLook);
     layoutHit(offBtn, LayoutHitKind::Turntable, deckIndex, kTurntableToggle);
     SDL_Rect room {side.x, side.y, side.w, std::max(0, side.h - rowH - gap)};
+    if (t->needleOpen) {
+      drawNeedlePanel(deckIndex, room);
+      return;
+    }
     if (!t->lookOpen) {
       const int h = std::min(room.h, room.w * 9 / 16 + uiScaled(6));
       MultiviewTile feed;
@@ -879,7 +898,7 @@
     // alone until one is open.
     const Turntable* t = turntableOf(deckIndex);
     const int rowH = std::max(uiScaled(26), textLineHeight(fontSmall_) + uiScaled(10));
-    const bool open = t && t->lookOpen;
+    const bool open = t && (t->lookOpen || t->needleOpen);
     const int underH = open ? std::min(std::clamp(area.h * 42 / 100, uiScaled(220), uiScaled(320)), area.h * 6 / 10) : rowH;
     drawTurntable(deckIndex, SDL_Rect {area.x, area.y, area.w, std::max(0, area.h - underH - gap)});
     drawTurntableSide(deckIndex, SDL_Rect {area.x, area.y + area.h - underH, area.w, underH});
@@ -925,6 +944,10 @@
       failRemoteCommand("TURNTABLE: playlist " + std::to_string(d + 1) + " is not a turntable; TURNTABLE ON first");
       return false;
     };
+    if (verb == "NEEDLE") {
+      handleNeedleCommand(d, parts, at + 1);
+      return;
+    }
     if (verb == "ON" || verb == "OFF" || verb == "TOGGLE") {
       setTurntable(d, verb == "TOGGLE" ? !deck.turntable : verb == "ON");
     } else if (verb == "HOLD") {
@@ -983,7 +1006,7 @@
     } else if (verb == "PICTURE" || verb == "LABELPICTURE") {
       setVinylPicture(d, verb == "LABELPICTURE", arg);
     } else if (verb != "STATUS") {
-      failRemoteCommand("TURNTABLE: ON, OFF, HOLD, RELEASE, JOG, MOVE, NUDGE, PRESSING, RECORD, LABEL, COLOUR, PICTURE, LABELPICTURE or STATUS");
+      failRemoteCommand("TURNTABLE: ON, OFF, HOLD, RELEASE, JOG, MOVE, NUDGE, PRESSING, RECORD, LABEL, COLOUR, PICTURE, LABELPICTURE, NEEDLE or STATUS");
       return;
     }
     char text[256];

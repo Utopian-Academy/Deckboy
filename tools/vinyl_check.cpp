@@ -3,6 +3,8 @@
 #include "core/platter.hpp"
 
 #include <cstdio>
+#include <functional>
+#include <random>
 #include <vector>
 
 using deckboy::vinyl::Platter;
@@ -207,6 +209,84 @@ int main() {
     r.platter.setMotor(false);
     r.run(0.5);
     expect(std::fabs(r.platter.velocity()) < 1e-4, "the motor off, it stops", r.platter.velocity());
+  }
+  {
+    // A CONTROL RECORD in place of the motor: its blocks come a little early
+    // and a little late, as a thread's do, and a steady one must not warble.
+    Rig r;
+    r.sine(1000.0, 60.0);
+    r.platter.jump(20.0);
+    r.platter.setMotor(true);
+    r.platter.startAtSpeed();
+    r.platter.follow(true);
+    std::minstd_rand gen(3);
+    std::uniform_real_distribution<double> late(0.0, 0.003);
+    double clock = 0.0, record = 0.0, told = 0.0, due = 0.0, lagWorst = 0.0;
+    std::function<double(double)> speed = [](double) { return 1.02; };
+    auto turn = [&](double seconds) {
+      const double end = clock + seconds;
+      while (clock < end - 1e-9) {
+        record += speed(clock) * 128.0 / kRate;
+        clock += 128.0 / kRate;
+        if (clock >= due) {
+          r.platter.recordMoved(record - told, speed(clock));
+          told = record;
+          due = clock + 0.005 + late(gen);
+        }
+        r.run(128.0 / kRate);
+      }
+    };
+    const double at = r.platter.position();
+    turn(3.0);
+    r.forget();
+    turn(1.0);
+    double lo = 1e9, hi = -1e9;
+    for (std::size_t i = 0; i + 480 < r.places.size(); i += 480) {
+      const double v = (r.places[i + 480] - r.places[i]) * kRate / 480.0;
+      lo = std::min(lo, v);
+      hi = std::max(hi, v);
+    }
+    expect(hi - lo < 0.002, "a steady control record does not warble (speed ripple)", hi - lo);
+    expect(std::fabs(r.platter.position() - at - record) < 0.012, "and the clip is with it, in s", r.platter.position() - at - record);
+    // scratched, three times a second
+    const double base = clock;
+    speed = [&](double t) { return 2.6 * std::sin(2.0 * deckboy::vinyl::kPi * 3.0 * (t - base)); };
+    const double off = r.platter.position() - record;
+    for (int k = 0; k < 200; ++k) {
+      turn(0.010);
+      if (k > 20) lagWorst = std::max(lagWorst, std::fabs(r.platter.position() - off - record));
+    }
+    expect(lagWorst < 0.030, "scratched, it is never far from the record, in s", lagWorst);
+    speed = [](double) { return 0.0; };
+    turn(0.5);
+    r.forget();
+    turn(0.2);
+    expect(level(r.out) < 1.0, "held still, it is silent", level(r.out));
+    expect(std::fabs(r.platter.position() - off - record) < 0.003, "where the record is, in s", r.platter.position() - off - record);
+    // The cable out: on at the speed it had, not a stop.
+    speed = [](double) { return 1.0; };
+    turn(1.5);
+    r.run(1.0);
+    expect(std::fabs(r.platter.velocity() - 1.0) < 0.01, "the input gone, it plays on", r.platter.velocity());
+    speed = [](double) { return 0.0; };
+    turn(0.4);
+    // PAUSE: the record turns, the clip does not.
+    r.platter.setMotor(false);
+    turn(0.3);
+    const double paused = r.platter.position();
+    speed = [](double) { return 1.0; };
+    turn(1.0);
+    expect(std::fabs(r.platter.position() - paused) < 1e-6, "paused, the record moves nothing", r.platter.position() - paused);
+    r.platter.setMotor(true);
+    turn(0.5);
+    expect(std::fabs(r.platter.velocity() - 1.0) < 0.02, "and playing again it does", r.platter.velocity());
+    // Internal: the motor again, without a jump.
+    r.forget();
+    r.platter.follow(false);
+    r.run(0.5);
+    double worst = 0.0;
+    for (std::size_t i = 1; i < r.places.size(); ++i) worst = std::max(worst, std::fabs(r.places[i] - r.places[i - 1]) * kRate);
+    expect(worst < 1.05 && std::fabs(r.platter.velocity() - 1.0) < 1e-6, "back on the motor without a step", worst);
   }
   std::printf(failures ? "%d FAILED\n" : "all vinyl checks pass\n", failures);
   return failures ? 1 : 0;
