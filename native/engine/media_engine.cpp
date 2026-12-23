@@ -538,11 +538,12 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
     return;
   }
 
-  // Spout on Windows. The platform capture backend reports this kind as
-  // scaffold-only, and the engine then drew a striped placeholder -- so a
-  // Syphon/Spout cue has never shown a picture. Received natively here, the
-  // way NDI and DeckLink are, because no ffmpeg build can do it either.
-#if defined(DECKBOY_HAS_SPOUT)
+  // Spout on Windows, Syphon on macOS. The platform capture backend reports
+  // this kind as scaffold-only, and the engine then drew a striped
+  // placeholder -- so a Syphon/Spout cue had never shown a picture. Received
+  // natively here, the way NDI and DeckLink are, because no ffmpeg build can
+  // do it either.
+#if defined(DECKBOY_HAS_SPOUT) || defined(DECKBOY_HAS_SYPHON_INPUT)
   if (cue->kind == CueKind::Syphon) {
     if (startSpoutCapture(*cue)) {
       return;
@@ -5465,12 +5466,43 @@ void MediaEngine::stopNdiCapture() {
   ndiCapturing_ = false;
 }
 
+void MediaEngine::pushAppTextureFrame(const std::uint8_t* bgra, int w, int h, int stride) {
+  if (!bgra || w <= 0 || h <= 0) {
+    return;
+  }
+  const std::size_t need = static_cast<std::size_t>(w) * h * 4;
+  if (spoutRgba_.size() != need) {
+    spoutRgba_.assign(need, 0);
+  }
+  for (int y = 0; y < h; ++y) {
+    const std::uint8_t* src = bgra + static_cast<std::size_t>(y) * stride;
+    std::uint8_t* dst = spoutRgba_.data() + static_cast<std::size_t>(y) * w * 4;
+    for (int x = 0; x < w; ++x) {
+      dst[0] = src[2];
+      dst[1] = src[1];
+      dst[2] = src[0];
+      dst[3] = 255;
+      src += 4;
+      dst += 4;
+    }
+  }
+  DecodedFrame frame;
+  frame.width = w;
+  frame.height = h;
+  frame.format = FramePixelFormat::RGBA32;
+  frame.index = spoutFrameIdx_++;
+  frame.pixels = spoutRgba_;
+  std::lock_guard<std::mutex> lock(frameMutex_);
+  while (frameQueue_.size() >= 2) frameQueue_.pop_front();
+  frameQueue_.push_back(std::move(frame));
+}
+
 bool MediaEngine::startSpoutCapture(const Cue& cue) {
   stopSpoutCapture();
-#if defined(DECKBOY_HAS_SPOUT)
-  // source://spout/<sender name>, written by addSourceCue. An empty name is
-  // legitimate and means "whatever is sending", which is what a receiver with
-  // nothing chosen should do.
+#if defined(DECKBOY_HAS_SPOUT) || defined(DECKBOY_HAS_SYPHON_INPUT)
+  // source://spout/<sender name> (or source://syphon/<server>), written by
+  // addSourceCue. An empty name is legitimate and means "whatever is
+  // sending", which is what a receiver with nothing chosen should do.
   std::string senderName;
   const std::string prefix = "source://";
   if (cue.path.rfind(prefix, 0) == 0) {
@@ -5482,41 +5514,26 @@ bool MediaEngine::startSpoutCapture(const Cue& cue) {
   if (senderName == "default-bus" || senderName == "default") {
     senderName.clear();
   }
+  auto onFrame = [this](const std::uint8_t* bgra, int w, int h, int stride) {
+    pushAppTextureFrame(bgra, w, h, stride);
+  };
+#if defined(DECKBOY_HAS_SPOUT)
   spoutInput_ = std::make_unique<deckboy::platform::video::SpoutInput>();
-  spoutInput_->onFrame([this](const std::uint8_t* bgra, int w, int h, int stride) {
-    if (!bgra || w <= 0 || h <= 0) {
-      return;
-    }
-    const std::size_t need = static_cast<std::size_t>(w) * h * 4;
-    if (spoutRgba_.size() != need) {
-      spoutRgba_.assign(need, 0);
-    }
-    for (int y = 0; y < h; ++y) {
-      const std::uint8_t* src = bgra + static_cast<std::size_t>(y) * stride;
-      std::uint8_t* dst = spoutRgba_.data() + static_cast<std::size_t>(y) * w * 4;
-      for (int x = 0; x < w; ++x) {
-        dst[0] = src[2];
-        dst[1] = src[1];
-        dst[2] = src[0];
-        dst[3] = 255;
-        src += 4;
-        dst += 4;
-      }
-    }
-    DecodedFrame frame;
-    frame.width = w;
-    frame.height = h;
-    frame.format = FramePixelFormat::RGBA32;
-    frame.index = spoutFrameIdx_++;
-    frame.pixels = spoutRgba_;
-    std::lock_guard<std::mutex> lock(frameMutex_);
-    while (frameQueue_.size() >= 2) frameQueue_.pop_front();
-    frameQueue_.push_back(std::move(frame));
-  });
+  spoutInput_->onFrame(onFrame);
   if (!spoutInput_->start(senderName)) {
     spoutInput_.reset();
     return false;
   }
+#else
+  // macOS: Syphon. A server that is not there yet is waited for, so this
+  // starts; the cue shows nothing new until frames arrive, like a camera.
+  syphonInput_ = std::make_unique<deckboy::platform::video::SyphonInput>();
+  syphonInput_->onFrame(onFrame);
+  if (!syphonInput_->start(senderName)) {
+    syphonInput_.reset();
+    return false;
+  }
+#endif
   spoutCapturing_ = true;
   // See startNdiCapture: a live input is shown as it arrives rather than paced
   // against a clock it has no relationship to.
@@ -5537,6 +5554,12 @@ void MediaEngine::stopSpoutCapture() {
     spoutInput_->stop();
     spoutInput_.reset();
   }
+#if defined(DECKBOY_HAS_SYPHON_INPUT)
+  if (syphonInput_) {
+    syphonInput_->stop();
+    syphonInput_.reset();
+  }
+#endif
   spoutCapturing_ = false;
 }
 
