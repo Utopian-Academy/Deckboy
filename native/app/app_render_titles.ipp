@@ -102,8 +102,9 @@
                                   const SDL_Rect& target, double seconds,
                                   double outStartedAt) {
     const LowerThirdDesign& d = cue.lowerThird;
-    // The words: the first two lines of the body.
-    std::string title = cue.textBody;
+    // The words: the first two lines of the body, with any {{field}} filled
+    // from the scoreboard's data (app_score_feed.ipp).
+    std::string title = scoreFeedExpand(cue.textBody);
     std::string subtitle;
     if (const std::size_t nl = title.find('\n'); nl != std::string::npos) {
       subtitle = title.substr(nl + 1);
@@ -1672,7 +1673,7 @@
 
     std::vector<std::string> lines;
     {
-      std::string body = cue.textBody;
+      std::string body = scoreFeedExpand(cue.textBody);
       std::size_t start = 0;
       while (start <= body.size()) {
         std::size_t nlPos = body.find('\n', start);

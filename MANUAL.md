@@ -3289,6 +3289,55 @@ TAKE
 `TEXTCUE OUT` plays the way out on whichever lower third is on air.
 `LOWERTEXT` and `LOWERSUB` set the two lines as well.
 
+### Live scores from a scoreboard
+
+A lower third or text cue can show live data: write a field's name in double
+braces, such as `LIONS {{Home Score}} - {{Away Score}} BEARS` on the first line
+and `Q{{Period}}  {{Clock}}` on the second, and the words on air carry the
+field's current value. The Scoreboard look suits this, but every look works.
+
+The data comes from a small document that something else keeps up to date:
+a scoreboard reader such as OSO or ScoreSight, a scoring console's software,
+or a script. Point Deckboy at it over the control port:
+
+```
+SCOREFEED FILE C:\Scores\scoreboard.json
+SCOREFEED URL http://192.168.1.20:18099/json
+```
+
+A file is read again whenever it changes. A web address (http or https) is
+read twice a second; if it stops answering, the last scores stay on air and
+`SCOREFEED STATUS` says why. A file caught empty part-way through being
+written also keeps the last scores. The show file keeps the source.
+
+Deckboy reads the common shapes these tools write:
+
+- JSON, flat or nested: `{"HomeScore": "21", "Clock": "12:34"}`, or
+  `{"home": {"score": 21}}`, which gives both `{{home.score}}` and `{{score}}`
+- ScoreSight's web answer: `[{"name": "Home Score", "text": "21"}, ...]`
+- XML: `<HomeScore>21</HomeScore>`, `<field name="Clock">12:34</field>`, or
+  `<data HomeScore="21"/>`
+- CSV: ScoreSight's `Name,Text,...` rows, or one header row and one row of
+  values
+- Plain lines: `Home Score = 21` or `Clock: 12:34`
+
+Field names ignore case, spaces and punctuation, so `{{Home Score}}`,
+`{{home_score}}` and `{{HOMESCORE}}` are the same field. Away, guest and
+visitor stand for each other, as do clock and time, and period, half and
+quarter. A field the feed has not sent shows as nothing.
+
+```
+SCOREFEED                      where the data comes from, and how old it is
+SCOREFEED FIELDS               every field and its value
+SCOREFEED SET Home_Score 3     a value by hand, over the feed's
+SCOREFEED CLEAR                back to the feed's values
+SCOREFEED TEXT                 the selected cue's words as they go on air
+SCOREFEED OFF                  stop reading
+```
+
+Nothing is sent into Deckboy over the web: Deckboy only reads from the
+address you give it, and a field set by hand comes through the control port.
+
 ---
 
 ## 17. Audio

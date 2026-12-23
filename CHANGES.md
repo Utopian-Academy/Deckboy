@@ -19,6 +19,9 @@
 - New: **colours** picks a colour set (club, ice, sunset, acid, mono, candy) or **yours**: seven colours, each picked with the colour picker. **objects** picks which kinds fly past (everything, shapes, lights, toys, or only yours), and a number for each kind sets how many: 0 none, 50 as built, 100 twice as many.
 - Remote: `NEONDRIFT` (`STATUS`, `VIEW FLAT|360`, a control and a value, `LFO`, `PALETTE`, `PAINT`, `OBJECTS`, `MIX`, `PICTUREON`, and `PICTURE`, `LOGO` and `MODEL`, which take a file path only from this computer). Companion: Neon Drift add, view, set, colour set, one of your colours, object set, how many of one kind, where your picture shows, and your picture, logo or model.
 
+### Lower thirds
+- New: **live scores in lower thirds and text cues.** Write a field in double braces, such as `LIONS {{Home Score}} - {{Away Score}} BEARS`, and the words on air carry its current value from a scoreboard feed: a file (read again when it changes) or an http or https address (read twice a second). It reads the shapes scoreboard readers like OSO and ScoreSight write: JSON (flat, nested, or ScoreSight's name and text list), XML, CSV and plain `name = value` lines. Names ignore case and spaces, and away, guest and visitor stand for each other, as do clock and time. If the feed stops or a file is caught half-written, the last scores stay on air. The show file keeps the source. Remote: `SCOREFEED` (`FILE`, `URL`, `OFF`, `SET`, `CLEAR`, `FIELDS`, `TEXT`). See MANUAL §16.
+
 ## 2026-12-20 - v0.99.437 (the Time Tunneller on the graphics card, its machines' own controls, see-through glow and styles, Light Sweep)
 
 ### The Sutekh Time Tunneller
