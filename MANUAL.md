@@ -4096,6 +4096,14 @@ is on. The footer says what is measured, as on the desk. The picture is drawn
 up to 1600 pixels wide and up to about 25 times a second, then scaled to the
 screen.
 
+**Each scopes screen picks its own panel.** Under **Shows**, a SCOPES output
+has **Scope panel**: **DESK** shows the same panels as the desk, or pick one
+panel to fill that screen alone (**WAVEFORM**, **PARADE**, **VECTOR**,
+**DIAMOND**, **HISTOGRAM** or **FALSE COLOUR**), so two scopes screens can
+show the waveform and the vectorscope side by side. The panel is saved with the
+show. Every screen still reads the same signal, the one **SOURCE** picks. Over
+the wire, for the selected output: `OUTPUT SCOPES [DESK|WAVEFORM|PARADE|VECTOR|DIAMOND|HISTOGRAM|FALSECOLOUR]`.
+
 **Scopes over NDI.** An output set to SCOPES is a picture like any other, so
 its **NDI** switch sends it: turn NDI on for that output, and any NDI monitor
 on the network shows the scopes. A stream, a recording or the Web Monitor can

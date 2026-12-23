@@ -3864,6 +3864,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "        OUTPUT MONITOR [<n> | PLAYLIST] - which output's picture the desk's monitor shows; PLAYLIST is the playlist's own output\n"
         "        OUTPUT NAME <text> - rename the selected output; NAME <text> renames the focused playlist (DECK <n> NAME <text>); blank: the default\n"
         "        OUTPUT AOI [<WxH>|FULL [<x> <y>]] | OUTPUT AOI MODE PIXEL|FILL - send just this region, e.g. one 256x256 LED tile\n"
+        "        OUTPUT SCOPES [DESK|WAVEFORM|PARADE|VECTOR|DIAMOND|HISTOGRAM|FALSECOLOUR] - what the selected SCOPES output shows\n"
         "        OUTPUT HDR ON|OFF|AUTO|STATUS | WHITE <nits> | SIGNAL PQ|HLG - HDR on this output, and how it leaves as a signal\n"
         "        STREAM HDR SDR|PQ|HLG - what the selected stream cue's feed carries (a stream is never probed)\n"
         "super deckboy: DECKADD - another playlist | DECKREMOVE [<n>] - take one away (UNDO brings it back)\n"

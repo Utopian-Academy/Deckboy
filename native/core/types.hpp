@@ -2958,6 +2958,11 @@ struct OutputTarget {
   int noScreenWidth = 1920;
   int noScreenHeight = 1080;
   double noScreenRateHz = 0.0;
+  // A SCOPES output's own panel (roadmap: "each scopes screen picks its own
+  // panel"): -1 shows what the desk's scopes show; otherwise one picture
+  // panel alone (app_scopes.ipp ScopePanel: waveform 0, parade 1, vector 2,
+  // diamond 3, histogram 4, false colour 5). Saved as "output_scopes".
+  int scopesPanel = -1;
 };
 
 

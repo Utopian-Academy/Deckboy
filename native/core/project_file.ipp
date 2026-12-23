@@ -832,6 +832,7 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
       << '\t' << outputTarget.noScreenWidth                  // 122-124: its own raster and rate
       << '\t' << outputTarget.noScreenHeight
       << '\t' << outputTarget.noScreenRateHz
+      << '\t' << outputTarget.scopesPanel                    // 125: a SCOPES output's own panel, -1 the desk's
       << '\n';
   }
   // ONE CUE RECORD, shared by the playlists and the tracker's own steps
@@ -2394,6 +2395,11 @@ bool applyProjectScalarLinePart2(Project& project, const std::vector<std::string
       outputTarget.noScreenWidth = std::clamp(safeInt(fields, 122, 1920), 16, 8192);
       outputTarget.noScreenHeight = std::clamp(safeInt(fields, 123, 1080), 16, 8192);
       outputTarget.noScreenRateHz = std::clamp(safeDouble(fields, 124, 0.0), 0.0, 240.0);
+    }
+    if (fields.size() >= 126) {
+      // -1 (the desk's panels) or one picture panel, 0-5; anything else is the desk's.
+      const int panel = safeInt(fields, 125, -1);
+      outputTarget.scopesPanel = panel >= 0 && panel <= 5 ? panel : -1;
     }
   } else if (fields[0] == "layer_assignment" || fields[0] == "group_preset" ||
              fields[0] == "group_slot" || fields[0] == "group_preset_meta") {
