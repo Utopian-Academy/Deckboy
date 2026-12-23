@@ -6529,3 +6529,54 @@ your colours	twoje kolory
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Zestaw kolorów: klub, lód, zachód słońca, kwas, mono, cukierek lub twoje, wybierane pojedynczo poniżej
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Co przelatuje obok: wszystko, kształty, światła, zabawki lub tylko twój własny obraz, logo i modele
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Gdzie widać twój obraz: na jego własnych panelach, a potem też na ekranach sześcianów, szybkach lampionów i wstęgach
+sum	suma
+logic	logika
+orbit	orbita
+trace	ślad
+echoes	echa
+figure	figura
+sprites	sprite'y
+echo gap	odstęp echa
+echo hue	odcień echa
+multiply	mnożenie
+tint red	zabarwienie czerwone
+beam turn	obrót wiązki
+key level	poziom kluczowania
+tint blue	zabarwienie niebieskie
+difference	różnica
+line count	liczba linii
+line width	szerokość linii
+monochrome	monochrom
+scan lines	linie skanowania
+tint green	zabarwienie zielone
+figure size	rozmiar figury
+pattern A x	wzór A x
+pattern A y	wzór A y
+pattern B x	wzór B x
+pattern B y	wzór B y
+sprite grid	siatka sprite'ów
+twist speed	prędkość skrętu
+wobble size	rozmiar drgania
+beam ratio A	stosunek wiązki A
+beam ratio B	stosunek wiązki B
+colour cycle	cykl kolorów
+colour steps	kroki koloru
+feedback hue	odcień sprzężenia
+figure sides	boki figury
+key softness	miękkość kluczowania
+screen lines	linie ekranu
+wobble speed	prędkość drgania
+colour spread	rozrzut koloru
+feedback turn	obrót sprzężenia
+pattern A size	rozmiar wzoru A
+pattern B size	rozmiar wzoru B
+composite smear	smuga kompozycji
+pattern A drift	dryf wzoru A
+pattern A rings	pierścienie wzoru A
+pattern A shape	kształt wzoru A
+pattern B drift	dryf wzoru B
+pattern B rings	pierścienie wzoru B
+pattern B shape	kształt wzoru B
+cross-modulation	modulacja skrośna
+mirror left/right	lustro lewo/prawo
+mirror top/bottom	lustro góra/dół

@@ -6561,3 +6561,54 @@ your colours	ڕەنگەکانی تۆ
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	کۆمەڵە ڕەنگ: کلەب، سەهۆڵ، خۆرئاوا، ترش، تاکڕەنگ، شیرینی، یان هی تۆ کە لە خوارەوە یەک یەک هەڵدەبژێردرێن
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	چی بە تەنیشتدا دەفڕێت: هەموو شت، شێوەکان، ڕووناکییەکان، یارییەکان، یان تەنها وێنە و لۆگۆ و مۆدێلەکانی خۆت
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	وێنەکەت لە کوێ دەردەکەوێت: لەسەر تەختەکانی خۆی، پاشان لەسەر شاشەی چوارگۆشەکان و شووشەی فانۆسەکان و پەتکەکانیش
+sum	کۆ
+logic	لۆجیک
+orbit	سووڕانەوە
+trace	شوێن
+echoes	دەنگدانەوەکان
+figure	شێوە
+sprites	سپرایتەکان
+echo gap	بۆشایی دەنگدانەوە
+echo hue	ڕەنگی دەنگدانەوە
+multiply	لێکدان
+tint red	ڕەنگدانی سوور
+beam turn	سووڕانی تیشک
+key level	ئاستی key
+tint blue	ڕەنگدانی شین
+difference	جیاوازی
+line count	ژمارەی هێڵ
+line width	پانی هێڵ
+monochrome	یەک ڕەنگ
+scan lines	هێڵەکانی سکان
+tint green	ڕەنگدانی سەوز
+figure size	قەبارەی شێوە
+pattern A x	نەخش A x
+pattern A y	نەخش A y
+pattern B x	نەخش B x
+pattern B y	نەخش B y
+sprite grid	تۆڕی سپرایت
+twist speed	خێرایی پێچان
+wobble size	قەبارەی لەرزین
+beam ratio A	ڕێژەی تیشک A
+beam ratio B	ڕێژەی تیشک B
+colour cycle	سووڕی ڕەنگ
+colour steps	پلەکانی ڕەنگ
+feedback hue	ڕەنگی وەڵام
+figure sides	لاکانی شێوە
+key softness	نەرمی key
+screen lines	هێڵەکانی شاشە
+wobble speed	خێرایی لەرزین
+colour spread	بڵاوبوونەوەی ڕەنگ
+feedback turn	سووڕانی وەڵام
+pattern A size	قەبارەی نەخشی A
+pattern B size	قەبارەی نەخشی B
+composite smear	لکەکردنی تێکەڵ
+pattern A drift	خلیسکانی نەخشی A
+pattern A rings	بازنەکانی نەخشی A
+pattern A shape	شێوەی نەخشی A
+pattern B drift	خلیسکانی نەخشی B
+pattern B rings	بازنەکانی نەخشی B
+pattern B shape	شێوەی نەخشی B
+cross-modulation	مۆدیولەکردنی بەرانبەر
+mirror left/right	ئاوێنەی چەپ/ڕاست
+mirror top/bottom	ئاوێنەی سەرەوە/خوارەوە

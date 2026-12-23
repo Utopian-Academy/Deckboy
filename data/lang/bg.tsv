@@ -6559,3 +6559,55 @@ your colours	вашите цветове
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Наборът цветове: клуб, лед, залез, киселина, моно, бонбон или вашите, избрани един по един отдолу
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Какво прелита: всичко, фигури, светлини, играчки или само вашата картина, лого и модели
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Къде се вижда картината ви: на собствените панели, после и на екраните на кубовете, стъклата на фенерите и лентите
+sum	сума
+bend	огъване
+logic	логика
+orbit	орбита
+trace	следа
+echoes	ехо
+figure	фигура
+sprites	спрайтове
+echo gap	пролука на ехото
+echo hue	нюанс на ехото
+multiply	умножение
+tint red	червен оттенък
+beam turn	завъртане на лъча
+key level	ниво на кея
+tint blue	син оттенък
+difference	разлика
+line count	брой линии
+line width	ширина на линията
+monochrome	монохромно
+scan lines	линии на сканиране
+tint green	зелен оттенък
+figure size	размер на фигурата
+pattern A x	шаблон A x
+pattern A y	шаблон A y
+pattern B x	шаблон B x
+pattern B y	шаблон B y
+sprite grid	мрежа от спрайтове
+twist speed	скорост на усукване
+wobble size	размер на клатене
+beam ratio A	съотношение на лъча A
+beam ratio B	съотношение на лъча B
+colour cycle	цикъл на цвета
+colour steps	цветови стъпки
+feedback hue	нюанс на обр. връзка
+figure sides	страни на фигурата
+key softness	мекота на кея
+screen lines	линии на екрана
+wobble speed	скорост на клатене
+colour spread	разпръскване на цвят
+feedback turn	завъртане на обр. връзка
+pattern A size	размер на шаблон A
+pattern B size	размер на шаблон B
+composite smear	размазване на композиция
+pattern A drift	дрейф на шаблон A
+pattern A rings	пръстени на шаблон A
+pattern A shape	форма на шаблон A
+pattern B drift	дрейф на шаблон B
+pattern B rings	пръстени на шаблон B
+pattern B shape	форма на шаблон B
+cross-modulation	кръстосана модулация
+mirror left/right	огледало ляво/дясно
+mirror top/bottom	огледало горе/долу

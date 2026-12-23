@@ -6551,3 +6551,54 @@ your colours	τα χρώματά σας
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Η σειρά χρωμάτων: κλαμπ, πάγος, ηλιοβασίλεμα, οξύ, μονό, καραμέλα ή δικά σας, που διαλέγετε ένα ένα παρακάτω
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Τι περνά πετώντας: όλα, σχήματα, φώτα, παιχνίδια ή μόνο η δική σας εικόνα, λογότυπο και μοντέλα
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Πού φαίνεται η εικόνα σας: στα δικά του πάνελ, και μετά και στις οθόνες των κύβων, στα τζάμια των φαναριών και στις κορδέλες
+sum	άθροισμα
+bend	κάμψη
+logic	λογική
+orbit	τροχιά
+trace	ίχνος
+echoes	ηχώ
+figure	σχήμα
+echo gap	διάκενο ηχούς
+echo hue	απόχρωση ηχούς
+multiply	πολλαπλασιασμός
+tint red	κόκκινος χρωματισμός
+beam turn	στροφή δέσμης
+key level	στάθμη key
+tint blue	μπλε χρωματισμός
+difference	διαφορά
+line count	πλήθος γραμμών
+line width	πλάτος γραμμής
+monochrome	μονόχρωμο
+scan lines	γραμμές σάρωσης
+tint green	πράσινος χρωματισμός
+figure size	μέγεθος σχήματος
+pattern A x	μοτίβο A x
+pattern A y	μοτίβο A y
+pattern B x	μοτίβο B x
+pattern B y	μοτίβο B y
+sprite grid	πλέγμα sprite
+twist speed	ταχύτητα συστροφής
+wobble size	μέγεθος ταλάντευσης
+beam ratio A	αναλογία δέσμης A
+beam ratio B	αναλογία δέσμης B
+colour cycle	κύκλος χρώματος
+colour steps	βήματα χρώματος
+feedback hue	απόχρωση ανάδρασης
+figure sides	πλευρές σχήματος
+key softness	απαλότητα key
+screen lines	γραμμές οθόνης
+wobble speed	ταχύτητα ταλάντευσης
+colour spread	διασπορά χρώματος
+feedback turn	στροφή ανάδρασης
+pattern A size	μέγεθος μοτίβου A
+pattern B size	μέγεθος μοτίβου B
+composite smear	μουτζούρωμα σύνθεσης
+pattern A drift	ολίσθηση μοτίβου A
+pattern A rings	δακτύλιοι μοτίβου A
+pattern A shape	σχήμα μοτίβου A
+pattern B drift	ολίσθηση μοτίβου B
+pattern B rings	δακτύλιοι μοτίβου B
+pattern B shape	σχήμα μοτίβου B
+cross-modulation	διασταυρούμενη διαμόρφωση
+mirror left/right	καθρέφτης αριστερά/δεξιά
+mirror top/bottom	καθρέφτης πάνω/κάτω

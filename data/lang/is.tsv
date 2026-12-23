@@ -6552,3 +6552,55 @@ your colours	þínir litir
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Litasettið: klúbbur, ís, sólsetur, sýra, mónó, sælgæti eða þínir, valdir einn í einu hér fyrir neðan
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Hvað flýgur hjá: allt, form, ljós, leikföng eða aðeins þín eigin mynd, merki og líkön
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Hvar myndin þín sést: á eigin spjöldum, og svo líka á skjám teninganna, rúðum luktanna og böndunum
+sum	summa
+bend	beygja
+logic	rökvísi
+orbit	sporbraut
+trace	slóð
+echoes	bergmál
+figure	mynd
+sprites	sprite-myndir
+echo gap	bergmálsbil
+echo hue	bergmálslitblær
+multiply	margfalda
+tint red	litun rautt
+beam turn	geislasnúningur
+key level	lykilstig
+tint blue	litun blátt
+difference	mismunur
+line count	línufjöldi
+line width	línubreidd
+monochrome	einlita
+scan lines	skannlínur
+tint green	litun grænt
+figure size	myndastærð
+pattern A x	mynstur A x
+pattern A y	mynstur A y
+pattern B x	mynstur B x
+pattern B y	mynstur B y
+sprite grid	sprite-hnitanet
+twist speed	vindunarhraði
+wobble size	vaggstærð
+beam ratio A	geislahlutfall A
+beam ratio B	geislahlutfall B
+colour cycle	litahringrás
+colour steps	litþrep
+feedback hue	endurgjafarlitblær
+figure sides	myndhliðar
+key softness	lykilmýkt
+screen lines	skjálínur
+wobble speed	vagghraði
+colour spread	litadreifing
+feedback turn	snúa endurgjöf
+pattern A size	stærð mynsturs A
+pattern B size	stærð mynsturs B
+composite smear	smurning samsetningar
+pattern A drift	rek mynsturs A
+pattern A rings	hringir mynsturs A
+pattern A shape	lögun mynsturs A
+pattern B drift	rek mynsturs B
+pattern B rings	hringir mynsturs B
+pattern B shape	lögun mynsturs B
+cross-modulation	krossmótun
+mirror left/right	spegill vinstri/hægri
+mirror top/bottom	spegill efst/neðst

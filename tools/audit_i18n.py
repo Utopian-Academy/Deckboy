@@ -539,6 +539,9 @@ SPOKEN_LISTS = [
     ("native/app/app_rat_dad.ipp", r"kTales\s*=\s*\{"),
     # Mini's key reference, five pages of six lines (mini_hud.hpp kHelp).
     ("native/mini/mini_hud.hpp", r"kHelp\[\d+\]\[\d+\]\s*=\s*\{"),
+    # The Time Tunneller's per-machine controls: knobLabel(field) is drawn as
+    # each MACHINE row's label (app_render_inspector.ipp, inspDrawQuickRow).
+    ("native/engine/sutekh_tunneller.hpp", r"static const Knob k\[\]\s*=\s*\{"),
     # Pocket's Magic 8 Ball answers, drawn translated (buildMagic8Ball).
     ("native/core/magic_8_ball.hpp", r"kAnswers\[\]\s*=\s*\{"),
 ]

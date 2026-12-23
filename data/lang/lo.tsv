@@ -6469,3 +6469,54 @@ your colours	ສີຂອງທ່ານ
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	ຊຸດສີ: ຄລັບ, ນ້ຳກ້ອນ, ຕາເວັນຕົກ, ແອຊິດ, ສີດຽວ, ເຂົ້າໜົມ, ຫຼື ສີຂອງທ່ານທີ່ເລືອກເທື່ອລະອັນຢູ່ລຸ່ມນີ້
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	ສິ່ງທີ່ບິນຜ່ານ: ທັງໝົດ, ຮູບຊົງ, ແສງ, ເຄື່ອງຫຼິ້ນ, ຫຼື ສະເພາະຮູບ, ໂລໂກ ແລະ ແບບຈຳລອງຂອງທ່ານເອງ
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	ຮູບຂອງທ່ານສະແດງຢູ່ໃສ: ເທິງແຜ່ນຂອງມັນເອງ, ແລ້ວຍັງເທິງຈໍຂອງກ້ອນ, ແກ້ວຂອງໂຄມ ແລະ ໂບ
+sum	ຜົນບວກ
+logic	ຕັກກະ
+orbit	ວົງໂຄຈອນ
+trace	ຮອຍ
+echoes	ເງົາສະທ້ອນ
+figure	ຮູບຊົງ
+sprites	sprite
+echo gap	ຊ່ອງຫວ່າງເງົາສະທ້ອນ
+echo hue	ສີເງົາສະທ້ອນ
+multiply	ຄູນ
+tint red	ສີຍ້ອມແດງ
+beam turn	ໝຸນລຳແສງ
+key level	ລະດັບ key
+tint blue	ສີຍ້ອມຟ້າ
+difference	ຄວາມຕ່າງ
+line count	ຈຳນວນເສັ້ນ
+line width	ຄວາມກວ້າງເສັ້ນ
+monochrome	ສີດຽວ
+scan lines	ເສັ້ນສະແກນ
+tint green	ສີຍ້ອມຂຽວ
+figure size	ຂະໜາດຮູບຊົງ
+pattern A x	ຮູບແບບ A x
+pattern A y	ຮູບແບບ A y
+pattern B x	ຮູບແບບ B x
+pattern B y	ຮູບແບບ B y
+sprite grid	ຕາຂ່າຍ sprite
+twist speed	ຄວາມໄວບິດ
+wobble size	ຂະໜາດສັ່ນ
+beam ratio A	ອັດຕາສ່ວນລຳແສງ A
+beam ratio B	ອັດຕາສ່ວນລຳແສງ B
+colour cycle	ວົງຈອນສີ
+colour steps	ຂັ້ນສີ
+feedback hue	ສີສຽງສະທ້ອນ
+figure sides	ດ້ານຮູບຊົງ
+key softness	ຄວາມນຸ່ມ key
+screen lines	ເສັ້ນໜ້າຈໍ
+wobble speed	ຄວາມໄວສັ່ນ
+colour spread	ສີກະຈາຍ
+feedback turn	ໝຸນສຽງສະທ້ອນ
+pattern A size	ຂະໜາດຮູບແບບ A
+pattern B size	ຂະໜາດຮູບແບບ B
+composite smear	ລາກເລອະປະສົມ
+pattern A drift	ຮູບແບບ A ລອຍ
+pattern A rings	ວົງຮູບແບບ A
+pattern A shape	ຮູບຊົງຮູບແບບ A
+pattern B drift	ຮູບແບບ B ລອຍ
+pattern B rings	ວົງຮູບແບບ B
+pattern B shape	ຮູບຊົງຮູບແບບ B
+cross-modulation	ການມອດູເລດຂ້າມ
+mirror left/right	ກະຈົກ ຊ້າຍ/ຂວາ
+mirror top/bottom	ກະຈົກ ເທິງ/ລຸ່ມ

@@ -6553,3 +6553,54 @@ your colours	kendi renklerin
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Renk takımı: kulüp, buz, gün batımı, asit, mono, şeker ya da seninkiler, aşağıda tek tek seçilir
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Neler uçup geçer: her şey, şekiller, ışıklar, oyuncaklar ya da yalnız kendi resmin, logon ve modellerin
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Resminin göründüğü yer: kendi panoları, sonra küplerin ekranları, fenerlerin camları ve şeritler de
+sum	toplam
+logic	mantık
+orbit	yörünge
+trace	iz
+echoes	yankılar
+figure	şekil
+sprites	sprite'lar
+echo gap	yankı boşluğu
+echo hue	yankı renk tonu
+multiply	çarpma
+tint red	kırmızı renklendirme
+beam turn	ışın döndürme
+key level	kilit seviyesi
+tint blue	mavi renklendirme
+difference	fark
+line count	çizgi sayısı
+line width	çizgi genişliği
+monochrome	tek renk
+scan lines	tarama çizgileri
+tint green	yeşil renklendirme
+figure size	şekil boyutu
+pattern A x	desen A x
+pattern A y	desen A y
+pattern B x	desen B x
+pattern B y	desen B y
+sprite grid	sprite ızgarası
+twist speed	burgu hızı
+wobble size	salınım boyutu
+beam ratio A	ışın oranı A
+beam ratio B	ışın oranı B
+colour cycle	renk döngüsü
+colour steps	renk adımları
+feedback hue	geri besleme renk tonu
+figure sides	şekil kenarları
+key softness	kilit yumuşaklığı
+screen lines	ekran çizgileri
+wobble speed	salınım hızı
+colour spread	renk yayılımı
+feedback turn	geri besleme döndür
+pattern A size	desen A boyutu
+pattern B size	desen B boyutu
+composite smear	kompozit yayma
+pattern A drift	desen A sürüklenmesi
+pattern A rings	desen A halkaları
+pattern A shape	desen A şekli
+pattern B drift	desen B sürüklenmesi
+pattern B rings	desen B halkaları
+pattern B shape	desen B şekli
+cross-modulation	çapraz modülasyon
+mirror left/right	ayna sol/sağ
+mirror top/bottom	ayna üst/alt

@@ -6565,3 +6565,55 @@ your colours	自分の色
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	色のセット:クラブ、アイス、夕焼け、アシッド、モノ、キャンディ、または下で1色ずつ選ぶ自分の色
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	飛んでいくもの:すべて、形、光、おもちゃ、または自分の映像・ロゴ・モデルだけ
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	映像が映る場所:専用パネル、さらにキューブのスクリーン、ランタンの窓、リボンにも
+sum	加算
+bend	ベンド
+logic	論理
+orbit	周回
+trace	軌跡
+echoes	エコー
+figure	図形
+sprites	スプライト
+echo gap	エコー間隔
+echo hue	エコー色相
+multiply	乗算
+tint red	色付け赤
+beam turn	ビーム回転
+key level	キーレベル
+tint blue	色付け青
+difference	差分
+line count	線の数
+line width	線の幅
+monochrome	モノクロ
+scan lines	走査線
+tint green	色付け緑
+figure size	図形サイズ
+pattern A x	パターンA x
+pattern A y	パターンA y
+pattern B x	パターンB x
+pattern B y	パターンB y
+sprite grid	スプライトグリッド
+twist speed	ねじれ速度
+wobble size	揺れサイズ
+beam ratio A	ビーム比率A
+beam ratio B	ビーム比率B
+colour cycle	カラーサイクル
+colour steps	色の階調数
+feedback hue	フィードバック色相
+figure sides	図形の辺数
+key softness	キーの柔らかさ
+screen lines	画面の線
+wobble speed	揺れ速度
+colour spread	色の広がり
+feedback turn	フィードバックを回す
+pattern A size	パターンAのサイズ
+pattern B size	パターンBのサイズ
+composite smear	合成のにじませ
+pattern A drift	パターンAのドリフト
+pattern A rings	パターンAのリング数
+pattern A shape	パターンAの形状
+pattern B drift	パターンBのドリフト
+pattern B rings	パターンBのリング数
+pattern B shape	パターンBの形状
+cross-modulation	クロスモジュレーション
+mirror left/right	ミラー 左/右
+mirror top/bottom	ミラー 上/下
