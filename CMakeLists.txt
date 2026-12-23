@@ -638,6 +638,8 @@ add_executable(deckboy-native
   # small frozen format and a per-platform dep is exactly what kept this CI
   # red for months.
   native/engine/hap_decoder.cpp
+  native/engine/scratch_deck.cpp
+  native/engine/record_input.cpp
   # Always compiled: the recording readback is a RENDERER concern, and
   # living in libav_decoder.cpp meant a build with in-process decode off
   # did not have it at all.
@@ -972,7 +974,7 @@ endif()
 
 if(DECKBOY_INPROC_DECODE_ACTIVE)
   target_sources(deckboy-native PRIVATE native/engine/libav_decoder.cpp native/engine/direction_remux.cpp
-                 native/engine/direction_inproc.cpp)
+                 native/engine/direction_inproc.cpp native/engine/scratch_copy.cpp)
   target_include_directories(deckboy-native PRIVATE ${DECKBOY_AVCODEC_INCLUDE_DIR})
   target_link_libraries(deckboy-native PRIVATE
     ${DECKBOY_AVCODEC_LIBRARY}
@@ -1573,6 +1575,24 @@ if(BUILD_TESTING)
     target_compile_options(deckboy-bugswat-check PRIVATE -Wall -Wextra -Wshadow -Werror)
   endif()
   add_test(NAME bugswat COMMAND deckboy-bugswat-check)
+  # A deck as a record: the platter under a motor and a hand, and its sound.
+  add_executable(deckboy-vinyl-check tools/vinyl_check.cpp)
+  target_include_directories(deckboy-vinyl-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-vinyl-check PRIVATE /W4 /WX)
+  else()
+    target_compile_options(deckboy-vinyl-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+  endif()
+  add_test(NAME vinyl COMMAND deckboy-vinyl-check)
+  # A control record read from a simulated pickup: followed, held, lifted.
+  add_executable(deckboy-control-record-check tools/control_record_check.cpp)
+  target_include_directories(deckboy-control-record-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-control-record-check PRIVATE /W4 /WX)
+  else()
+    target_compile_options(deckboy-control-record-check PRIVATE -O2 -Wall -Wextra -Wshadow -Werror)
+  endif()
+  add_test(NAME control-record COMMAND deckboy-control-record-check)
   set_tests_properties(scopes PROPERTIES TIMEOUT 30)
   # The GPU analyser against the CPU one, bin for bin, on a real renderer.
   # Needs a GPU (or WARP) and a window, so CI runs it as a step, not a CTest.
@@ -1735,4 +1755,26 @@ if(BUILD_TESTING AND DECKBOY_INPROC_DECODE_ACTIVE)
   if(MSVC)
     target_compile_options(deckboy-audio-decode-check PRIVATE /EHsc /utf-8)
   endif()
+  # The scratch copy and the deck that plays it, on a clip it makes itself.
+  add_executable(deckboy-scratch-deck-check tools/scratch_deck_check.cpp
+    native/engine/scratch_deck.cpp native/engine/scratch_copy.cpp
+    native/engine/libav_decoder.cpp native/engine/hap_decoder.cpp)
+  target_include_directories(deckboy-scratch-deck-check PRIVATE native
+    "${CMAKE_CURRENT_BINARY_DIR}/generated" ${DECKBOY_AVCODEC_INCLUDE_DIR} ${DECKBOY_SDL_INCLUDE_DIRS})
+  target_compile_definitions(deckboy-scratch-deck-check PRIVATE DECKBOY_INPROC_DECODE=1)
+  add_dependencies(deckboy-scratch-deck-check deckboy_generate_version)
+  target_link_libraries(deckboy-scratch-deck-check PRIVATE
+    ${DECKBOY_SDL_TARGET} ${DECKBOY_SDL_LINK_LIBS}
+    ${DECKBOY_AVCODEC_LIBRARY} ${DECKBOY_AVFORMAT_LIBRARY} ${DECKBOY_AVUTIL_LIBRARY}
+    ${DECKBOY_AVFILTER_LIBRARY} ${DECKBOY_SWSCALE_LIBRARY} ${DECKBOY_SWRESAMPLE_LIBRARY})
+  if(WIN32)
+    target_compile_definitions(deckboy-scratch-deck-check PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(deckboy-scratch-deck-check PRIVATE d3d11 dxgi)
+  elseif(APPLE)
+    target_link_libraries(deckboy-scratch-deck-check PRIVATE "-framework CoreVideo")
+  endif()
+  if(MSVC)
+    target_compile_options(deckboy-scratch-deck-check PRIVATE /EHsc /utf-8)
+  endif()
+  add_test(NAME scratch-deck COMMAND deckboy-scratch-deck-check "${CMAKE_CURRENT_BINARY_DIR}/scratch-deck-check")
 endif()

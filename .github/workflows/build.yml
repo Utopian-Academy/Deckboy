@@ -585,6 +585,21 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_colour_fill.py --exe ./build/Deckboy
 
+      # A playlist as a turntable: a clip that carries its own place in picture
+      # and sound, held, pulled back, pushed on and let go over the wire and
+      # from a jog wheel's MIDI, then read back from a recording.
+      - name: A turntable, picture and sound under a hand
+        if: matrix.features == 'all'
+        env:
+          SDL_AUDIO_DRIVER: dummy
+        run: xvfb-run -a python3 tools/check_turntable.py --exe ./build/Deckboy
+
+      # A record on a real turntable, as far as a runner can have one: the
+      # needle's signal made up, and played into the sound input.
+      - name: A control record leads the deck
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_control_record.py --exe ./build/Deckboy
+
       - name: NDI metadata triggers, as text and as XML, on their own switch
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_ndi_event.py --exe ./build/Deckboy

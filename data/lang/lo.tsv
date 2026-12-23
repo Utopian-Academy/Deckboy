@@ -6449,3 +6449,44 @@ your colours	ສີຂອງທ່ານ
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	ຊຸດສີ: ຄລັບ, ນ້ຳກ້ອນ, ຕາເວັນຕົກ, ແອຊິດ, ສີດຽວ, ເຂົ້າໜົມ, ຫຼື ສີຂອງທ່ານທີ່ເລືອກເທື່ອລະອັນຢູ່ລຸ່ມນີ້
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	ສິ່ງທີ່ບິນຜ່ານ: ທັງໝົດ, ຮູບຊົງ, ແສງ, ເຄື່ອງຫຼິ້ນ, ຫຼື ສະເພາະຮູບ, ໂລໂກ ແລະ ແບບຈຳລອງຂອງທ່ານເອງ
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	ຮູບຂອງທ່ານສະແດງຢູ່ໃສ: ເທິງແຜ່ນຂອງມັນເອງ, ແລ້ວຍັງເທິງຈໍຂອງກ້ອນ, ແກ້ວຂອງໂຄມ ແລະ ໂບ
+TURNTABLE	ເຄື່ອງຫຼິ້ນແຜ່ນສຽງ
+PICTURE	ຮູບພາບ
+VINYL	ແຜ່ນສຽງ
+LABEL	ປ້າຍ
+MARBLE	ລາຍຫິນອ່ອນ
+SPLATTER	ລາຍສາດສີ
+SPLIT	ສອງສີ
+SMOKE	ຄວັນ
+YOUR PICTURE	ຮູບຂອງທ່ານ
+THE CLIP	ຄລິບ
+NAME	ຊື່
+RINGS	ວົງແຫວນ
+TARGET	ເປົ້າ
+getting ready	ກຳລັງກຽມ
+getting ready {1}%	ກຳລັງກຽມ {1}%
+nothing on the platter	ບໍ່ມີຫຍັງຢູ່ເທິງຈານໝຸນ
+only clips and sounds can be scratched	ສະແຄຣດໄດ້ສະເພາະຄລິບ ແລະ ສຽງ
+this clip cannot be scratched	ຄລິບນີ້ສະແຄຣດບໍ່ໄດ້
+longer than 20 minutes	ຍາວກວ່າ 20 ນາທີ
+the disk is full	ດິສເຕັມ
+the deck is dark; play it first	deck ມືດຢູ່; ຫຼິ້ນກ່ອນ
+jog wheel	ລໍ້ jog
+turns	ໝຸນ
+Vinyl colour	ສີແຜ່ນສຽງ
+Label colour	ສີປ້າຍ
+NEEDLE	ເຂັມ
+INTERNAL	ພາຍໃນ
+SET UP	ຕັ້ງຄ່າ
+CHOOSE AN INPUT	ເລືອກຂາເຂົ້າ
+listening	ກຳລັງຟັງ
+play the record at 33	ຫຼິ້ນແຜ່ນທີ່ 33
+held still	ຈັບຢູ່ນິ່ງ
+needle up: playing on	ເຂັມຍົກຂຶ້ນ: ຫຼິ້ນຕໍ່
+nothing heard	ບໍ່ໄດ້ຍິນຫຍັງ
+no input chosen	ຍັງບໍ່ໄດ້ເລືອກຂາເຂົ້າ
+that input is not there	ບໍ່ມີຂາເຂົ້ານັ້ນ
+too loud: turn it down	ດັງເກີນໄປ: ຫຼຸດລົງ
+very quiet: use a phono input	ຄ່ອຍຫຼາຍ: ໃຊ້ຂາເຂົ້າ phono
+one channel is missing	ຂາດໄປໜຶ່ງຊ່ອງ
+only decks A and B take a turntable	ມີແຕ່ deck A ແລະ B ທີ່ໃຊ້ເຄື່ອງຫຼິ້ນແຜ່ນສຽງໄດ້
+the turntable's input is gone; the deck plays on by itself	ຂາເຂົ້າຂອງເຄື່ອງຫຼິ້ນແຜ່ນສຽງຫາຍໄປ; deck ຫຼິ້ນຕໍ່ເອງ

@@ -1598,6 +1598,13 @@
       if (sub == "PICTURE" || sub == "LOGO") return toUpper(joinParts(parts, 2)) != "NONE";
       if (sub == "MODEL" && toUpper(parts[2]) == "ADD") return true;
     }
+    // The same: a picture on a turntable's record, with a deck named or not.
+    if (verb == "TURNTABLE") {
+      for (std::size_t i = 1; i < parts.size() && i < 3; ++i) {
+        const std::string sub = toUpper(parts[i]);
+        if (sub == "PICTURE" || sub == "LABELPICTURE") return true;
+      }
+    }
     if (verb == "DRAW" && parts.size() > 1 && toUpper(parts[1]) == "SAVE") return true;
     if (verb == "RENDER" && parts.size() > 1 && toUpper(parts[1]) == "START") return true;
     // Test input into the Screens window, like CLICK into the desk.
@@ -3663,7 +3670,7 @@ html,body{width:100%;height:100%;overflow:hidden}
     // without something saying so.
     if (upper == "HELP ALL" || upper == "HELP FULL" || upper == "?? ") {
       sendSnapshot(
-        "DECKBOY_0.01 every verb (437)\n"
+        "DECKBOY_0.01 every verb (438)\n"
         "ADDTIMER ALLGO ALLPAUSE ALLPLAY ALLSTOP ALLTAKE ANIM ANIMATION ARM AUDITION\n"
         "ARTNET ARTNETEVENT ARTNETPORT ART_NET_PORT ASCII ATEM ATEMEVENT\n"
         "ATEMTRIGGER AUDIO AUDIOCUE AUDIOENABLED AUDIOFX AUDIOGAIN AUDIOMONO\n"
@@ -3674,7 +3681,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "AUTOID AUTONEXT AVJUMP BLACKOUT CONTROLLERS CUT CREW CUEGROUP CUEOUTPUT CUEPICTURE DEFAULTS DESKNAME FLY DESKSETTINGS NEWSHOW SEPARATOR TBAR WAIT LIMITER OUTPUTFX OUTPUTS PATCH\n"
         "BACKDROP BLEND BROKEN BROWSE BROWSER CAMERACUE CANVAS CC CHECK CHIP CLEAR CLEAROVERLAY CODE COLOR\n"
         "CROSSFADE COLORTAG COMPOSITE CONTINUE CONVERT CUEAUDIO CUEAUTOID CUEFIND CUEFINDCLEAR\n"
-        "DISARM DMXCUE FADE FADECUE MATRIX AUDIOALSO MIDICUE MIDIFILE MULTI MULTIVIEW NETCUE PFL PRELOAD SCRIPTCUE TARGET TARGETCUE TCCUE TEXTCUE TIMECODECUE\n"
+        "DISARM DMXCUE FADE FADECUE MATRIX AUDIOALSO MIDICUE MIDIFILE MULTI MULTIVIEW NETCUE PFL PRELOAD SCRIPTCUE TARGET TARGETCUE TCCUE TEXTCUE TIMECODECUE TURNTABLE\n"
         "CUEFINDNEXT CUEFINDPREV CUEFINDSTATUS CUEFINDTAKE CUEGOTO CUEID\n"
         "CUEIDSHORT CUENOTES CUESHORTID CUEXNEXT DATAMOSH DECK DECKADD DECKDEL DIRECTION\n"
         "DECKAUTOFADE DECKDIM DECKFADE DECKLINK DECKNEXT DECKOPACITY DECKREMOVE\n"
@@ -3867,6 +3874,9 @@ html,body{width:100%;height:100%;overflow:hidden}
         "           DASH SHOW|HIDE|TOGGLE | DASH TRACKER|TILES   (put the page, or one view of it, on screen)\n"
         "        FULLSCREEN DISPLAY <n> TC <hh:mm:ss:ff>   (OUT is trim-out)\n"
         "layout: LAYOUT [CLASSIC|OPERATOR|SHOWPIECE|RUNDOWN|CLIPGRID|CUESTACK|CONSOLE|COMPACT|THEATRE] | LAYOUT SHOW|EDIT | LAYOUT SPLIT <divider> <0-1>|RESET   (where the desk's pieces go; Operator's SHOW/EDIT)\n"
+        "turntable: TURNTABLE [A|B|<n>] ON|OFF|STATUS | HOLD|RELEASE | JOG <steps> [steps a turn] | MOVE <seconds> | NUDGE <turns>\n"
+        "           TURNTABLE PRESSING <name> | RECORD <style> | LABEL <style> | COLOUR <1-4> <rrggbb> | PICTURE|LABELPICTURE <file>   (a playlist's record, picture and sound under a hand)\n"
+        "           TURNTABLE A|B NEEDLE ON|OFF|SETUP|INPUTS|INPUT <name>|CHANNELS <1-7>|TONE <hz>|REVERSE|STATUS   (a real turntable's control record)\n"
         "vj: VJ ON|OFF|TOGGLE | VJ MIX <0-1> | VJ BLEND [mode]\n"
         "    blends: dissolve add screen multiply lighten darken subtract\n"
         "            undercut infiltrate ember   (no argument cycles)\n"
@@ -8031,6 +8041,12 @@ bool looksLikeHttpRequestLine(const std::string& line) {
     if (verb == "OUTPUT" && (second == "ON" || second == "OFF" || second == "SELECT" || second == "TOGGLE" ||
                              second.empty())) {
       return {};
+    }
+    if (verb == "TURNTABLE") {   // a hand on the record is playing, sixty times a second
+      const std::string third = words.size() > 2 ? toUpper(words[2]) : std::string();
+      for (const std::string& sub : {second, third}) {
+        if (sub == "HOLD" || sub == "RELEASE" || sub == "JOG" || sub == "MOVE" || sub == "NUDGE" || sub == "NEEDLE" || sub == "STATUS") return {};
+      }
     }
     // A bare question ("AUDIOGAIN", "FX") edits nothing either; the serial
     // check catches it anyway, this only saves the copy.

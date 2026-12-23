@@ -17,7 +17,7 @@
 
   // One clickable piece of a layout. Layouts draw immediate-mode like the rest
   // of the desk; the press handler walks this list (handleLayoutClick).
-  enum class LayoutHitKind { Go, Back, Hold, Skip, Transition, HotCue, Black, Row, ModeShow, ModeEdit, Fader, Cut, Clip, StopDeck, Quick, Crossfade, VjOn, PauseAll, Panic, HotCut, Style, Duration, Ftb, Tab, DeckPlay, DeckSkip, Column, Page, BankCut, BankAuto, BankShow, Seek, Pro, ProSlider };
+  enum class LayoutHitKind { Go, Back, Hold, Skip, Transition, HotCue, Black, Row, ModeShow, ModeEdit, Fader, Cut, Clip, StopDeck, Quick, Crossfade, VjOn, PauseAll, Panic, HotCut, Style, Duration, Ftb, Tab, DeckPlay, DeckSkip, Column, Page, BankCut, BankAuto, BankShow, Seek, Pro, ProSlider, Turntable };
   struct LayoutHit {
     SDL_Rect rect {};
     LayoutHitKind kind = LayoutHitKind::Go;
@@ -705,6 +705,10 @@
           }
           break;
         case LayoutHitKind::Tab: compactTab_ = hit.a; break;
+        case LayoutHitKind::Turntable:
+          turntableChip_ = hit.rect;
+          turntableButton(hit.a, hit.b);
+          break;
         case LayoutHitKind::Back: layoutMoveNext(-1); break;
         case LayoutHitKind::Skip: layoutMoveNext(+1); break;
         case LayoutHitKind::Hold: toggleTransport(); break;
@@ -2382,9 +2386,21 @@
       const int progH = std::max(uiScaled(30), textLineHeight(big) + uiScaled(6));
       SDL_Rect pic {inner.x, inner.y + headH + uiScaled(6), inner.w,
                     std::max(0, inner.h - headH - progH - btnH - uiScaled(6) - gap * 2)};
-      MultiviewTile feed;
-      feed.source = "deck:" + std::to_string(d);
-      drawMonitorTile(pic, feed, d, false, 0, 0);
+      if (dk.turntable && turntableOf(d)) {
+        drawTurntablePanel(d, pic);
+      } else {
+        MultiviewTile feed;
+        feed.source = "deck:" + std::to_string(d);
+        drawMonitorTile(pic, feed, d, false, 0, 0);
+        // Its picture, or a record (app_turntable.ipp).
+        const std::string word = deckboy::core::i18n::translate("TURNTABLE");
+        const int tw = measuredTextWidth(fontSmall_, word) + uiScaled(16), th = labelH + uiScaled(8);
+        if (tw + uiScaled(12) < pic.w && th * 3 < pic.h) {
+          const SDL_Rect r {pic.x + pic.w - tw - uiScaled(6), pic.y + uiScaled(6), tw, th};
+          drawLayoutButton(r, word, "", pal.tile, pal.deep, fontSmall_);
+          layoutHit(r, LayoutHitKind::Turntable, d, kTurntableToggle);
+        }
+      }
       // progress: a bar of the clip with the playhead, the time left in big type
       double frac = 0.0;
       const double left = layoutDeckRemaining(d, &frac);

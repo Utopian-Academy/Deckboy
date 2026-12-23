@@ -103,6 +103,8 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/cue_helpers.hpp"
 #include "core/direction_bake.hpp"
 #include "engine/direction_remux.hpp"
+#include "engine/scratch_copy.hpp"
+#include "core/turntable_art.hpp"
 #include "core/pixel_effects.hpp"
 #include "core/pattern_helpers.hpp"
 #include "core/av_sync_analyser.hpp"
@@ -121,6 +123,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/test_card.hpp"
 #include "core/system_browser.hpp"
 #include "engine/media_engine.hpp"
+#include "engine/record_input.hpp"
 #include "core/isf_cue.hpp"
 #include "core/sha256.hpp"
 #include "core/seal.hpp"
@@ -2916,8 +2919,10 @@ class App {
       SDL_DestroyTexture(scanlineOverlay_);
       scanlineOverlay_ = nullptr;
     }
+    for (ControlRecordSide& side : controlRecords_) closeRecordInput(side);
     if (controlRenderer_) {
       purgeTextTextureCache(controlRenderer_);
+      destroyTurntables();
       releasePreviewTransitionRuntime();
       Primitives::forgetChromeRenderer(controlRenderer_); SDL_DestroyRenderer(controlRenderer_);
       controlRenderer_ = nullptr;
@@ -4238,6 +4243,8 @@ class App {
 #include "app/app_controllers.ipp"
 #include "app/app_shortcuts.ipp"
 #include "app/app_info_panel.ipp"
+#include "app/app_turntable.ipp"
+#include "app/app_control_record.ipp"
 #include "app/app_layer_style.ipp"
   // Neon Drift's own files (picture, logo, models) and seven colours
 #include "app/app_neon_drift.ipp"

@@ -1129,6 +1129,55 @@
     }
 
     {
+      // TURNTABLES: a playlist's record and its look, from the wire and back
+      // from the show file. The scratching itself: tools/check_turntable.py.
+      App app;
+      app.showSplashOverlay_ = false;
+      app.showStartupDialog_ = false;
+      app.project_.decks = {Deck {}, Deck {}};
+      const auto run = [&](const std::string& line) {
+        app.handleRemoteCommand(line);
+        return app.remoteCommandError_.empty();
+      };
+      expect(run("TURNTABLE 2 ON") && !app.project_.decks[0].turntable && app.project_.decks[1].turntable,
+             "TURNTABLE makes the playlist it names a turntable");
+      expect(run("TURNTABLE 2 PRESSING ocean") && run("TURNTABLE 2 RECORD split") && run("TURNTABLE 2 LABEL name") &&
+             run("TURNTABLE 2 COLOUR 1 #123456") && run("TURNTABLE 2 PICTURE /tmp/a cover, 7\".png"),
+             "every part of a record's look is accepted from the wire");
+      const VinylLook& v = app.project_.decks[1].vinyl;
+      expect(v.record == "picture" && v.label == "name" && v.colour == 0x123456 && v.picture == "/tmp/a cover, 7\".png",
+             "and lands in the playlist");
+      expect(!run("TURNTABLE 2 RECORD plaid") && !run("TURNTABLE 2 COLOUR 5 #123456") && !run("TURNTABLE 9 ON") &&
+             !run("TURNTABLE 1 HOLD") && !run("TURNTABLE 2 HOLD") && !run("TURNTABLE 2 JOG fast"),
+             "what it does not know, or cannot hold, is refused");
+      expect(!run("TURNTABLE A NEEDLE CHANNELS 9") && !run("TURNTABLE A NEEDLE TONE 440") && !run("TURNTABLE A NEEDLE SIDEWAYS") &&
+               run("TURNTABLE A NEEDLE STATUS"),
+             "TURNTABLE NEEDLE refuses channels, tones and words there are not");
+      expect(App::remoteVerbIsLocalOnly("TURNTABLE PICTURE /tmp/a.png") &&
+             App::remoteVerbIsLocalOnly("turntable b labelpicture /tmp/a.png") &&
+             App::remoteVerbIsLocalOnly("DECK 1 TURNTABLE 2 PICTURE /tmp/a.png") && !App::remoteVerbIsLocalOnly("TURNTABLE A HOLD"),
+             "a turntable takes a file path only from this computer");
+      const fs::path showPath = fs::temp_directory_path() / "deckboy-turntable-check.deckboy";
+      expect(saveProject(showPath, app.project_), "save a show with a turntable");
+      const Project back = loadProject(showPath);
+      expect(back.decks.size() == 2 && !back.decks[0].turntable && back.decks[1].turntable && back.decks[1].vinyl == v,
+             "the turntable and its look come back from the show file");
+      // Bundled, the picture travels with the show.
+      std::error_code rmEc;
+      const fs::path folder = fs::temp_directory_path() / "deckboy-turntable-bundle";
+      fs::create_directories(folder / "away", rmEc);
+      const std::vector<std::uint8_t> pixels(4 * 4 * 4, 200);
+      std::string error;
+      expect(writeRgbaPng(utf8OfPath(folder / "sleeve.png"), pixels, 4, 4, error), "a sleeve picture is written");
+      app.project_.decks[1].vinyl.labelPicture = utf8OfPath(folder / "sleeve.png");
+      expect(app.exportProjectBundleTo(folder / "away" / "show.deckboy", false) &&
+             loadProject(folder / "away" / "show.deckboy").decks[1].vinyl.labelPicture == "Thumbnails/record-2-label.png" &&
+             fs::exists(folder / "away" / "Thumbnails" / "record-2-label.png", rmEc), "a record's picture goes into the bundle");
+      fs::remove_all(folder, rmEc);
+      fs::remove(showPath, rmEc);
+    }
+
+    {
       // THE SUTEKH TIME TUNNELLER: the SOURCE entry, every control from the
       // wire, a machine by number, year and name, the show file, and a
       // picture from every machine.

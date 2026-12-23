@@ -1070,7 +1070,15 @@
     } else {
       // s16le carries no header, so the rate and layout must be stated or
       // ffmpeg guesses and the audio plays at the wrong speed.
-      args.insert(args.end(), {"-ar", "48000", "-ac", "2", "-i", audioInputPath});
+      //
+      // And with all of that stated there is nothing left to probe for. Left to
+      // itself ffmpeg reads the sound ahead before it reads any more picture:
+      // MEASURED on 6.1.1 (Ubuntu 24.04's own), two blocks of 16384 bytes,
+      // 768 bytes more than the ten frames of sound that fit in front of a
+      // full picture queue at 60 fps. It waited for sound, the sound waited for
+      // the picture queue, and every take was a 0-byte file.
+      args.insert(args.end(), {"-probesize", "32", "-analyzeduration", "0",
+                               "-ar", "48000", "-ac", "2", "-i", audioInputPath});
     }
     args.insert(args.end(), {"-map", "0:v:0", "-map", "1:a:0"});
     if (!hdrRecord) {
