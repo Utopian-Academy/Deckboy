@@ -99,6 +99,9 @@
 ### Web Monitor and phone control
 - New: **encryption (HTTPS).** **Settings → Network → WEB MONITOR → Encryption** serves the Web Monitor, phone control and the crew pages over HTTPS on a port of their own (8443 unless you change it), so a phone's passphrase and its commands are encrypted on the network. The addresses and QR codes become `https://`, a phone on the network that asks over plain HTTP is sent to HTTPS, and a command sent over plain HTTP from the network is refused. The certificate is the desk's own (a browser warns once; the fingerprint on the HTTPS port row is how to check it), or one you give it, such as `tailscale cert` makes, which phones already trust. Its key stays in the desk's settings folder, never in the show file. Remote, from this computer only: `WEBMONITOR HTTPS [ON|OFF|PORT|CERT|OWN]`. See MANUAL §22. Mbed TLS (Apache-2.0) does the encryption.
 
+### The face
+- New: **make the little companion yours.** **Settings → System → FACE** sets its eyes (bars, dots, wide, sleepy), mouth (smile, grin, flat, oh), size (60% to 150%, never past what fits), colour (the theme's or one of ten), its stars, how much it moves (still to lively), whether it tires over the hours and reacts to pokes, and what it talks about: the tips, lines you write for it, both in turn, or nothing. It starts as the familiar face, and **Start again** puts it back. The face is the desk's setting, never the show's, and changes nothing about playback, routing or outputs. Remote: `FACE`. See MANUAL §21.
+
 ## 2026-12-20 - v0.99.437 (the Time Tunneller on the graphics card, its machines' own controls, see-through glow and styles, Light Sweep)
 
 ### The Sutekh Time Tunneller

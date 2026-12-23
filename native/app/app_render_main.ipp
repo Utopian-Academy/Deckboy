@@ -993,8 +993,10 @@
     // at a stressed annoyed tired deckboy" past 24 hours -- and nothing at all
     // for the first few (deckboy::face::moodFor). 4:20: heavy lids, slow and
     // easy, and smiling about it -- the tired face without any of the fed-up.
-    const bool mellow = isFourTwenty();
-    const deckboy::face::Mood faceMood = deckboy::face::moodFor(mascotUptimeHours(), mellow);
+    // Moods off (Settings > System > FACE): the same face at every hour.
+    const bool mellow = project_.face.moods && isFourTwenty();
+    const deckboy::face::Mood faceMood =
+      project_.face.moods ? deckboy::face::moodFor(mascotUptimeHours(), mellow) : deckboy::face::Mood {};
     const double mood = faceMood.level;
     if (mellow && !fourTwentyGreeted_ && SDL_GetTicks() < 120000) {
       fourTwentyGreeted_ = true;
@@ -1005,7 +1007,7 @@
     // THE FACE ITSELF -- the hover, the rock, the blink and the wink, the
     // moods, noticing you, flinching from a poke, leaving -- is worked out in
     // core/face.hpp, so Pocket draws the same face. Here it is drawn.
-    deckboy::face::Pokes pokes;
+    deckboy::face::Pokes pokes;   // all zero with Pokes off (app_face.ipp clears them)
     pokes.count = mascotPokes_;
     pokes.atMs = mascotPokeAtMs_;
     pokes.dx = mascotPokeDx_;
@@ -1015,11 +1017,11 @@
     pokes.pointerX = mascotPointerX_;
     pokes.pointerY = mascotPointerY_;
     const deckboy::face::Frame face =
-        deckboy::face::layout({area.x, area.y, area.w, area.h}, nowMs, faceMood, pokes);
+        deckboy::face::layout({area.x, area.y, area.w, area.h}, nowMs, faceMood, pokes, 18, 64, faceStyle());
     if (face.gone) {
       return;
     }
-    const SDL_Color glow = pal.light;
+    const SDL_Color glow = faceInk();   // the theme's ink, or the colour you picked
     for (const deckboy::face::Box& b : face.solid) {
       Primitives::fillRect(controlRenderer_, SDL_Rect{b.x, b.y, b.w, b.h}, glow);
     }
@@ -1096,12 +1098,20 @@
       if (moodTurn) {
         full = deckboy::face::moodLine(faceMood, tipIdx / 10);
       }
+      // WHAT IT TALKS ABOUT, as you set it (app_face.ipp): the tips, your own
+      // lines, both in turn, or nothing. Your lines are yours: not translated.
+      bool ownLine = false;
+      if (project_.face.talk != 0 && (!moodTurn || project_.face.talk != 2)) {
+        const auto said = faceLineForTurn(tipIdx, full);
+        full = said.first;
+        ownLine = said.second;
+      }
       // TRANSLATE THE LINE, THEN TYPE IT. Drawing translates what it is given,
       // but what it was given here was half a sentence -- "Press I to im" --
       // which no catalogue has, so the face spoke English in every language.
       // A cypher is the exception: it works letter by letter at draw time
       // already, and applying it twice would undo ROT13.
-      if (!deckboy::core::i18n::passthrough() && !deckboy::core::i18n::activeIsCypher()) {
+      if (!ownLine && !deckboy::core::i18n::passthrough() && !deckboy::core::i18n::activeIsCypher()) {
         full = deckboy::core::i18n::translate(full);
       }
       // Typed by CHARACTER, not by byte: cutting a UTF-8 line mid-character

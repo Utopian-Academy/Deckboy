@@ -4813,6 +4813,40 @@ brightness, so labels stay as readable as the theme drew them, and the danger
 red does not turn. **Rainbow Road** is the theme that ships with it: one lap
 every two minutes.
 
+### The face
+
+Deckboy's little companion waits in the empty programme monitor until the
+first clip goes on, and fronts the encoder and the lessons. **Settings →
+System → FACE** makes it yours. It starts as the familiar face, and each row
+changes only what it names; click a row to step through its choices and watch
+the monitor change.
+
+| Row | What it does |
+|-----|--------------|
+| **Eyes** | BARS (the familiar ones), DOTS, WIDE or SLEEPY |
+| **Mouth** | SMILE (familiar), GRIN, FLAT or OH |
+| **Size** | 60% to 150%. It never grows past what fits the monitor |
+| **Colour** | THEME (the theme's own glow) or one of ten colours |
+| **Stars** | the three stars that orbit it |
+| **Movement** | STILL, CALM, NORMAL (familiar) or LIVELY: how much it hovers, rocks and drifts. It still blinks when still |
+| **Moods** | ON: it gets cheeky, then tired, then fed up over a long day (and mellow at 4:20). OFF: the same face at every hour |
+| **Pokes** | ON: click it and it reacts, and poked enough it leaves. OFF: it ignores the mouse |
+| **Talks about** | TIPS (familiar), YOUR LINES, BOTH (taking turns) or QUIET |
+| **Your lines** | how many lines you have written; click to add one (up to 120 characters, 64 lines) |
+| **Clear your lines** | takes your lines away |
+| **Start again** | the familiar face, every row back as it was |
+
+Your lines are said exactly as you wrote them, in any language. With
+**YOUR LINES** and none written, it says nothing.
+
+The face belongs to this computer, like the theme: it is kept with the desk's
+own settings, so a show never brings a face with it, and it changes nothing
+about playback, routing or outputs. Deckboy Pocket keeps the familiar face.
+
+Over the control port: `FACE` (how it is set), `FACE EYES|MOUTH|SIZE|COLOUR|
+MOVEMENT|TALK <value>`, `FACE STARS|MOODS|POKES ON|OFF`, `FACE LINE ADD <text>`,
+`FACE LINE CLEAR`, `FACE LINES` and `FACE RESET`.
+
 ---
 
 ## 21a. Languages

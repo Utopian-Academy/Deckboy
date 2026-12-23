@@ -279,6 +279,15 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
   output << "midi_clock_slave\t" << (project.midiClockSlave ? 1 : 0) << '\n';
   output << "ui_transitions\t" << (project.uiTransitionsEnabled ? 1 : 0) << '\n';
   output << "splash_character\t" << escapeField(project.splashCharacter) << '\n';
+  {
+    const auto& f = project.face;
+    output << "face\t" << f.eyes << '\t' << f.mouth << '\t' << f.sizePercent << '\t' << (f.stars ? 1 : 0) << '\t'
+           << f.motion << '\t' << (f.moods ? 1 : 0) << '\t' << (f.pokes ? 1 : 0) << '\t' << f.talk << '\t'
+           << f.colour << '\n';
+    std::string joined;
+    for (const auto& line : f.lines) joined += (joined.empty() ? "" : "\n") + line;
+    output << "face_lines\t" << escapeField(joined) << '\n';
+  }
   output << "beast_mode\t" << (project.beastMode ? 1 : 0) << '\n';
   output << "multiview\t" << project.multiviewMode << '\n';
   output << "multiview_layout\t" << deckboy::multiview::layoutToken(project.multiviewLayout) << '\n';
@@ -508,7 +517,7 @@ inline const std::vector<std::string>& deskSettingKeyList() {
     // how the desk looks and sounds
     "theme", "ui_scale", "language", "ui_sounds", "hover_tips", "row_pictures", "ui_transitions", "miami_cursor",
     "controller_maps", "controller_rumble", "key_profile", "key_profiles", "seal_b", "seal_t", "seal_m",
-    "splash_character", "beast_mode", "creatures", "creatures_while_live", "interaction_mode",
+    "splash_character", "face", "face_lines", "beast_mode", "creatures", "creatures_while_live", "interaction_mode",
     "desk_layout", "desk_layout_splits", "clock_mode", "lesson_voice", "dashboard_mode",
     // how you work
     "space_takes", "go_guard_ms", "geometry_aspect_link", "synth_keyboard", "synth_octave",
@@ -1686,6 +1695,28 @@ bool applyProjectScalarLine(Project& project, const std::vector<std::string>& fi
     project.recordingSegmentMegabytes = safeInt(fields, 1, 0);
   } else if (fields[0] == "recording_remux") {
     project.recordingRemuxOnStop = safeBool(fields, 1, true);
+  } else if (fields[0] == "face") {
+    auto& f = project.face;
+    f.eyes = std::clamp(safeInt(fields, 1, 0), 0, 3);
+    f.mouth = std::clamp(safeInt(fields, 2, 0), 0, 3);
+    f.sizePercent = std::clamp(safeInt(fields, 3, 100), 60, 150);
+    f.stars = safeBool(fields, 4, true);
+    f.motion = std::clamp(safeInt(fields, 5, 2), 0, 3);
+    f.moods = safeBool(fields, 6, true);
+    f.pokes = safeBool(fields, 7, true);
+    f.talk = std::clamp(safeInt(fields, 8, 0), 0, 3);
+    f.colour = std::clamp(safeInt(fields, 9, -1), -1, 9);
+  } else if (fields[0] == "face_lines") {
+    project.face.lines.clear();
+    const std::string joined = safeString(fields, 1);
+    std::size_t at = 0;
+    while (at <= joined.size() && !joined.empty()) {
+      const std::size_t nl = joined.find('\n', at);
+      std::string line = joined.substr(at, nl == std::string::npos ? std::string::npos : nl - at);
+      if (!line.empty() && project.face.lines.size() < 64) project.face.lines.push_back(line.substr(0, 120));
+      if (nl == std::string::npos) break;
+      at = nl + 1;
+    }
   } else if (fields[0] == "splash_character") {
     std::string v = safeString(fields, 1);
     project.splashCharacter = v.empty() ? std::string("deckbot") : v;

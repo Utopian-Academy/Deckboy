@@ -1319,6 +1319,11 @@
       handleScoreFeedCommand(parts);
       return;
     }
+    // FACE ... -> Deckboy's little companion, your way (app_face.ipp)
+    if (command == "FACE") {
+      handleFaceCommand(parts);
+      return;
+    }
     if (command == "MEDIAMTX") {
       const std::string sub = parts.size() > 1 ? toUpper(parts[1]) : std::string();
       if (sub == "HOST") {

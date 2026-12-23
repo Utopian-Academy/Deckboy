@@ -3213,6 +3213,26 @@ struct Project {
   // .png when the matching file exists, keeping the swap surface stable.
   std::string splashCharacter = "deckbot";
   bool beastMode = false;  // saved, and changes nothing. On purpose (James).
+  // THE FACE, as you made it (app_face.ipp, Settings > System > FACE): how
+  // the little companion in an empty monitor looks, moves and what it says.
+  // A desk setting, never the show's. Every default is the face as built.
+  struct FaceSettings {
+    int eyes = 0;          // deckboy::face::Style::eyes
+    int mouth = 0;         // deckboy::face::Style::mouth
+    int sizePercent = 100; // 60-150
+    bool stars = true;
+    int motion = 2;        // 0 still, 1 calm, 2 as built, 3 lively
+    bool moods = true;     // tires and gets cheeky over the hours
+    bool pokes = true;     // reacts to being poked, and in the end leaves
+    int talk = 0;          // 0 tips (as built), 1 your lines, 2 both, 3 quiet
+    int colour = -1;       // -1 the theme's ink, else a lowerThirdColour index
+    std::vector<std::string> lines;   // what you wrote for it to say
+    bool familiar() const {
+      return eyes == 0 && mouth == 0 && sizePercent == 100 && stars && motion == 2 && moods && pokes &&
+             talk == 0 && colour < 0 && lines.empty();
+    }
+  };
+  FaceSettings face;
 
   // Where program recordings are written. Deliberately SEPARATE from the
   // encoder's output directory: an operator recording a live show usually

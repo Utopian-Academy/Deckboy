@@ -323,7 +323,7 @@
     // not return: the click still does whatever it would have done, because an
     // easter egg must not take anything away.
     if (!mascotHidden_ && !warpEditMode_ && mascotFaceRadius_ > 0 &&
-        mascotFleeStartedMs_ == 0) {
+        mascotFleeStartedMs_ == 0 && project_.face.pokes) {
       const double dx = static_cast<double>(x - mascotFaceCx_);
       const double dy = static_cast<double>(y - mascotFaceCy_);
       const double r = static_cast<double>(mascotFaceRadius_);
