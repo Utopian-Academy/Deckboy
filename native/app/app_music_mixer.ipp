@@ -572,7 +572,7 @@
       bx += r.w + uiScaled(3);
       return r;
     };
-    musicButton(place(80), "PATTERN", kMbMixView, 0, "Back to the pattern");
+    musicButton(place(80), deckboy::core::i18n::translateFor("tracker", "PATTERN"), kMbMixView, 0, "Back to the pattern", false, false);
     if (s.sends.size() < static_cast<std::size_t>(kMaxSends)) {
       musicButton(place(68), "+ SEND", kMbMixAddSend, 0, "A send: one echo or room that any channel can feed");
     }

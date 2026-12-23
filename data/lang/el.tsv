@@ -2271,6 +2271,7 @@ pan	pan
 deck	deck
 arcade	arcade
 TRACKER	TRACKER
+PATTERN@tracker	PATTERN
 25 fps (PAL/EBU)	25 fps (PAL/EBU)
 DECKLINK SDI / HDMI	DECKLINK SDI / HDMI
 SELECT DECK 2	ΕΠΙΛΕΞΕ DECK 2

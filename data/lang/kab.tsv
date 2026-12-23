@@ -693,7 +693,7 @@ An orchestra of strangers, skapi, on a tracker Prof. Video invented himself. He 
 My tracker! I built it, and I am so glad you are here. Notes go down a page, and every note plays a clip: its sound and its picture, together.	Ameḍfar-iw! Nekk i t-yebnan, yerna feṛḥeɣ aṭas imi telliḍ da. Tinutin ttadrent deg usebter, yal tanut tesselɣay afmiz: ameslaw-is d tugna-s, akk.
 Yes, Professor, we know you invented it. Players! The page, please. From zero-zero.	Ih, a Lustad, neẓra d kečč i t-id-yesnulfan. Imeẓlayen! Asebter, ma ulac aɣilif. Seg ilem-ilem.
 THE TRACKER	AMEḌFAR
-Press DASH, then the TRACKER tab, then MUSIC.	Sit ɣef DASH, syin ɣef ugalis TRACKER, syin ɣef MUSIC.
+Press DASH, then the TRACKER tab, then MUSIC.	Sit ɣef DASH, syin ɣef ugalis AMEḌFAR, syin ɣef MUSIC.
 SHOW is the tracker that fires cues. MUSIC is my pride and joy: it plays them like instruments.	SHOW d ameḍfar i yesseddayen cue. MUSIC d tamɣart-iw: yesselɣay-iten am yiɣawasen n uẓawan.
 Music. At last. The cues can wait in the corridor.	Aẓawan. Tagara. Cue zemren ad rjun deg tefrit.
 FROM THE TOP	SEG TAZWARA
@@ -721,7 +721,7 @@ The same orchestra, skapi, and now the desk their sound goes through. Prof. Vide
 The desk! Every channel in my tracker has a strip: a fader, sends, effects for its sound, and effects for its picture.	Ṭṭabla! Yal abadu deg umeḍfar-iw ɣur-s tafeggagt: afader, tuzna, isemdan i umeslaw-is d isemdan i tugna-s.
 The players play. The desk decides how they sound. Both are music.	Imeẓlayen ttirarent. Ṭṭabla tettgen amek ad slen. Akk d aẓawan.
 THE MIXER	AMSEMLIL
-Press DASH, then the TRACKER tab, then MUSIC, then MIX.	Sit ɣef DASH, syin ɣef ugalis TRACKER, syin ɣef MUSIC, syin ɣef MIX.
+Press DASH, then the TRACKER tab, then MUSIC, then MIX.	Sit ɣef DASH, syin ɣef ugalis AMEḌFAR, syin ɣef MUSIC, syin ɣef MIX.
 MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX ibeddel asebter s ṭṭabla n usemlili meṛṛa, PATTERN deg ufella yerra-d asebter. Yal tafeggagt d nekk i tt-isunuɣen.
 Six strips, one for each player. Mind the faders. They are shy.	Sḍis n tfeggagin, yiwet i yal ameẓlay. Ḥader ifaderen. Ttnuzun.
 A LOW PASS ON THE BASS	ASFAY N WADDA ƔEF BASS
@@ -2250,6 +2250,7 @@ plugin	asiɣzef
 signal	asɣal
 ticket	tikiṭ
 TRACKER	AMEḌFAR
+PATTERN@tracker	PATTERN
 capsule	tasefsit
 circuit	abrid n tzunin
 dossier	afaylu

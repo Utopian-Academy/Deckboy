@@ -2274,6 +2274,7 @@ Buffer	Buffer
 arcade	arcade
 plugin	plugin
 TRACKER	TRACKER
+PATTERN@tracker	PATTERN
 terminal	terminal
 crossfade	crossfade
 cue "{n}"	cue "{n}"

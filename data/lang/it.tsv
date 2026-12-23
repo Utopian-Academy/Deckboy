@@ -2281,6 +2281,7 @@ STEREO	STEREO
 arcade	arcade
 plugin	plugin
 TRACKER	TRACKER
+PATTERN@tracker	PATTERN
 dossier	dossier
 routing	routing
 dateline	dateline

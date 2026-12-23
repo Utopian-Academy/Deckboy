@@ -2267,6 +2267,7 @@ STEREO	STEREO
 plugin	plugin
 signal	signal
 TRACKER	TRACKER
+PATTERN@tracker	PATTERN
 dossier	dossier
 routing	routing
 bulletin	bulletin

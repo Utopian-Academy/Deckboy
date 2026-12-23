@@ -2267,7 +2267,8 @@ trans	ukushintsha
 arcade	i-arcade
 plugin	i-plugin
 ticket	ithikithi
-TRACKER	UMLANDELELI
+TRACKER	TRACKER
+PATTERN@tracker	PATTERN
 capsule	i-capsule
 circuit	isekhethi
 dossier	ifayela

@@ -1082,7 +1082,7 @@ An orchestra of strangers, skapi, on a tracker Prof. Video invented himself. He 
 My tracker! I built it, and I am so glad you are here. Notes go down a page, and every note plays a clip: its sound and its picture, together.	내 트래커야! 내가 만들었어, 네가 와서 정말 기뻐. 음표가 페이지를 따라 내려가고, 음표마다 클립을 하나씩 틀어: 그 소리와 영상을 함께.
 Yes, Professor, we know you invented it. Players! The page, please. From zero-zero.	네, 교수님, 교수님이 발명하신 거 다 알아요. 연주자들! 페이지 주세요. 영영부터.
 THE TRACKER	트래커
-Press DASH, then the TRACKER tab, then MUSIC.	DASH를 누르고, TRACKER 탭, 그다음 MUSIC을 눌러.
+Press DASH, then the TRACKER tab, then MUSIC.	DASH를 누르고, 트래커 탭, 그다음 MUSIC을 눌러.
 SHOW is the tracker that fires cues. MUSIC is my pride and joy: it plays them like instruments.	SHOW는 큐를 쏘는 트래커야. MUSIC은 내 자랑이지: 큐를 악기처럼 연주하거든.
 Music. At last. The cues can wait in the corridor.	음악. 드디어. 큐들은 복도에서 기다려도 돼요.
 FROM THE TOP	처음부터
@@ -1110,8 +1110,8 @@ The same orchestra, skapi, and now the desk their sound goes through. Prof. Vide
 The desk! Every channel in my tracker has a strip: a fader, sends, effects for its sound, and effects for its picture.	콘솔이야! 내 트래커의 채널마다 스트립이 있어: 페이더, 센드, 소리용 이펙트, 그리고 영상용 이펙트.
 The players play. The desk decides how they sound. Both are music.	연주자는 연주해요. 콘솔은 그 소리를 정하고요. 둘 다 음악이에요.
 THE MIXER	믹서
-Press DASH, then the TRACKER tab, then MUSIC, then MIX.	DASH를 누르고, TRACKER 탭, 그다음 MUSIC, 그다음 MIX를 눌러.
-MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX는 페이지를 통째로 믹싱 콘솔로 바꾸고, 위쪽의 PATTERN이 페이지를 되돌려. 스트립은 하나하나 내가 직접 그렸어.
+Press DASH, then the TRACKER tab, then MUSIC, then MIX.	DASH를 누르고, 트래커 탭, 그다음 MUSIC, 그다음 MIX를 눌러.
+MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX는 페이지를 통째로 믹싱 콘솔로 바꾸고, 위쪽의 패턴이 페이지를 되돌려. 스트립은 하나하나 내가 직접 그렸어.
 Six strips, one for each player. Mind the faders. They are shy.	스트립 여섯 개, 연주자마다 하나씩. 페이더 조심해요. 수줍음이 많아요.
 A LOW PASS ON THE BASS	베이스에 로우패스
 Click the Bass strip, then + EFFECT under it, and pick Low pass.	Bass 스트립을 클릭하고, 그 아래 + EFFECT를 눌러 로우패스를 골라.
@@ -1126,7 +1126,7 @@ Press PICTURE on the Bass strip, then + EFFECT, and pick Kaleidoscope.	Bass 스�
 PICTURE holds effects for the channel's tile: any of Deckboy's picture effects, on this player alone. Sound and picture side by side, as I always meant them to be.	PICTURE에는 채널 타일용 이펙트가 들어가: Deckboy의 어떤 영상 이펙트든, 이 연주자에게만. 소리와 영상을 나란히, 내가 늘 바라던 대로.
 Now he is seen from every side. An ophicleide deserves it.	이제 사방에서 보이네요. 오피클라이드라면 그럴 자격이 있죠.
 THE PATTERN TURNS IT	패턴이 돌린다
-Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	PATTERN을 누르고, EDIT를 눌러. Bass 열에서 00행 끝에 J20, 20행 끝에 JFF를 입력해.
+Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	패턴을 누르고, EDIT를 눌러. Bass 열에서 00행 끝에 J20, 20행 끝에 JFF를 입력해.
 Watch this: the filter starts nearly shut and opens wide on row 20. Mark the rows between two and press Ctrl+I, and it slides open instead.	잘 봐: 필터가 거의 닫힌 채로 시작해서 20행에서 활짝 열려. 둘 사이의 행을 선택하고 Ctrl+I를 누르면 미끄러지듯 열려.
 Closed... closed... closed... and then, the sun.	닫혀... 닫혀... 닫혀... 그리고, 태양.
 Press > PATTERN. The bass is muffled until row 20, then it opens, in a kaleidoscope.	> PATTERN을 눌러. 베이스는 20행까지 먹먹하다가, 거기서 열려, 만화경 속에서.
@@ -2267,6 +2267,7 @@ Syphon / Spout	Syphon / Spout
 NDI® NETWORK	NDI® NETWORK
 AMWA NMOS  IS-04 / IS-05	AMWA NMOS  IS-04 / IS-05
 TRACKER	트래커
+PATTERN@tracker	패턴
 Motion: Bug Swat	모션: Bug Swat
 Passphrase (shared)	암호 문구 (공유)
 , — skip to previous cue	, — 이전 큐로

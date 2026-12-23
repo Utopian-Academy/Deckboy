@@ -1082,7 +1082,7 @@ An orchestra of strangers, skapi, on a tracker Prof. Video invented himself. He 
 My tracker! I built it, and I am so glad you are here. Notes go down a page, and every note plays a clip: its sound and its picture, together.	Мій трекер! Я його збудував, і я такий радий, що ти тут. Ноти йдуть униз сторінкою, і кожна нота грає кліп: його звук і його зображення, разом.
 Yes, Professor, we know you invented it. Players! The page, please. From zero-zero.	Так, Професоре, ми знаємо, що ви його винайшли. Музиканти! Сторінку, будь ласка. З нуль-нуль.
 THE TRACKER	ТРЕКЕР
-Press DASH, then the TRACKER tab, then MUSIC.	Натисни DASH, потім вкладку TRACKER, потім MUSIC.
+Press DASH, then the TRACKER tab, then MUSIC.	Натисни DASH, потім вкладку ТРЕКЕР, потім MUSIC.
 SHOW is the tracker that fires cues. MUSIC is my pride and joy: it plays them like instruments.	SHOW — це трекер, що запускає cue. MUSIC — моя гордість: він грає їх як інструменти.
 Music. At last. The cues can wait in the corridor.	Музика. Нарешті. Cue почекають у коридорі.
 FROM THE TOP	З ПОЧАТКУ
@@ -1110,8 +1110,8 @@ The same orchestra, skapi, and now the desk their sound goes through. Prof. Vide
 The desk! Every channel in my tracker has a strip: a fader, sends, effects for its sound, and effects for its picture.	Пульт! Кожен канал мого трекера має лінійку: фейдер, посили, ефекти для звуку й ефекти для зображення.
 The players play. The desk decides how they sound. Both are music.	Музиканти грають. Пульт вирішує, як вони звучать. І те, й інше — музика.
 THE MIXER	МІКШЕР
-Press DASH, then the TRACKER tab, then MUSIC, then MIX.	Натисни DASH, потім вкладку TRACKER, потім MUSIC, потім MIX.
-MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX міняє сторінку на цілий мікшерний пульт, а PATTERN угорі повертає сторінку. Кожну лінійку я намалював сам.
+Press DASH, then the TRACKER tab, then MUSIC, then MIX.	Натисни DASH, потім вкладку ТРЕКЕР, потім MUSIC, потім MIX.
+MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX міняє сторінку на цілий мікшерний пульт, а ПАТЕРН угорі повертає сторінку. Кожну лінійку я намалював сам.
 Six strips, one for each player. Mind the faders. They are shy.	Шість лінійок, по одній на музиканта. Обережно з фейдерами. Вони сором'язливі.
 A LOW PASS ON THE BASS	ФНЧ НА БАСУ
 Click the Bass strip, then + EFFECT under it, and pick Low pass.	Клацни лінійку Bass, потім + EFFECT під нею й вибери ФНЧ.
@@ -1126,7 +1126,7 @@ Press PICTURE on the Bass strip, then + EFFECT, and pick Kaleidoscope.	Нати�
 PICTURE holds effects for the channel's tile: any of Deckboy's picture effects, on this player alone. Sound and picture side by side, as I always meant them to be.	PICTURE містить ефекти для плитки каналу: будь-який ефект зображення Deckboy, лише на цьому музиканті. Звук і зображення поруч, як я завжди й задумував.
 Now he is seen from every side. An ophicleide deserves it.	Тепер його видно з усіх боків. Офіклеїд на це заслуговує.
 THE PATTERN TURNS IT	ПАТЕРН КРУТИТЬ РУЧКУ
-Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	Натисни PATTERN, потім EDIT. У колонці Bass набери J20 в кінці рядка 00, потім JFF в кінці рядка 20.
+Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	Натисни ПАТЕРН, потім EDIT. У колонці Bass набери J20 в кінці рядка 00, потім JFF в кінці рядка 20.
 Watch this: the filter starts nearly shut and opens wide on row 20. Mark the rows between two and press Ctrl+I, and it slides open instead.	Дивись: фільтр майже закритий і широко відкривається на рядку 20. Виділи рядки між ними й натисни Ctrl+I, і він відкриється плавно.
 Closed... closed... closed... and then, the sun.	Закрито... закрито... закрито... а потім — сонце.
 Press > PATTERN. The bass is muffled until row 20, then it opens, in a kaleidoscope.	Натисни > PATTERN. Бас приглушений до рядка 20, а потім розкривається, у калейдоскопі.
@@ -2267,6 +2267,7 @@ NDI® NETWORK	NDI® NETWORK
 AMWA NMOS  IS-04 / IS-05	AMWA NMOS  IS-04 / IS-05
 trans	перехід
 TRACKER	ТРЕКЕР
+PATTERN@tracker	ПАТЕРН
 Motion: Bug Swat	Рух: Bug Swat
 Passphrase (shared)	Парольна фраза (спільна)
 , — skip to previous cue	, — до попереднього cue

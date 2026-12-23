@@ -1094,7 +1094,7 @@ An orchestra of strangers, skapi, on a tracker Prof. Video invented himself. He 
 My tracker! I built it, and I am so glad you are here. Notes go down a page, and every note plays a clip: its sound and its picture, together.	متتبعي! أنا بنيته، ويسعدني جدًا أنك هنا. تنزل النغمات على صفحة، وكل نغمة تشغّل مقطعًا: صوته وصورته معًا.
 Yes, Professor, we know you invented it. Players! The page, please. From zero-zero.	نعم يا بروفيسور، نعرف أنك اخترعته. أيها العازفون! الصفحة من فضلكم. من صفر-صفر.
 THE TRACKER	المتتبع
-Press DASH, then the TRACKER tab, then MUSIC.	اضغط DASH، ثم لسان TRACKER، ثم MUSIC.
+Press DASH, then the TRACKER tab, then MUSIC.	اضغط DASH، ثم لسان المتتبع، ثم MUSIC.
 SHOW is the tracker that fires cues. MUSIC is my pride and joy: it plays them like instruments.	SHOW هو المتتبع الذي يطلق الإشارات. أما MUSIC فهو فخري: يعزفها كأنها آلات.
 Music. At last. The cues can wait in the corridor.	موسيقى. أخيرًا. الإشارات تستطيع الانتظار في الممر.
 FROM THE TOP	من البداية
@@ -1122,8 +1122,8 @@ The same orchestra, skapi, and now the desk their sound goes through. Prof. Vide
 The desk! Every channel in my tracker has a strip: a fader, sends, effects for its sound, and effects for its picture.	الطاولة! لكل قناة في متتبعي شريط: منزلق، وإرسالات، ومؤثرات لصوتها ومؤثرات لصورتها.
 The players play. The desk decides how they sound. Both are music.	العازفون يعزفون. والطاولة تقرر كيف يبدو صوتهم. كلاهما موسيقى.
 THE MIXER	المازج
-Press DASH, then the TRACKER tab, then MUSIC, then MIX.	اضغط DASH، ثم لسان TRACKER، ثم MUSIC، ثم MIX.
-MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	يستبدل MIX الصفحة بطاولة مزج كاملة، ويعيد PATTERN في أعلاها الصفحة. رسمت كل شريط فيها بنفسي.
+Press DASH, then the TRACKER tab, then MUSIC, then MIX.	اضغط DASH، ثم لسان المتتبع، ثم MUSIC، ثم MIX.
+MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	يستبدل MIX الصفحة بطاولة مزج كاملة، ويعيد النمط في أعلاها الصفحة. رسمت كل شريط فيها بنفسي.
 Six strips, one for each player. Mind the faders. They are shy.	ستة أشرطة، واحد لكل عازف. انتبه للمنزلقات. إنها خجولة.
 A LOW PASS ON THE BASS	تمرير منخفض على الباص
 Click the Bass strip, then + EFFECT under it, and pick Low pass.	انقر شريط Bass، ثم + EFFECT تحته، واختر تمرير منخفض.
@@ -1138,7 +1138,7 @@ Press PICTURE on the Bass strip, then + EFFECT, and pick Kaleidoscope.	اضغط 
 PICTURE holds effects for the channel's tile: any of Deckboy's picture effects, on this player alone. Sound and picture side by side, as I always meant them to be.	يحمل PICTURE مؤثرات مربع القناة: أي مؤثر صورة في Deckboy، على هذا العازف وحده. الصوت والصورة جنبًا إلى جنب، كما أردتهما دائمًا.
 Now he is seen from every side. An ophicleide deserves it.	الآن يُرى من كل جهة. الأوفيكليد يستحق ذلك.
 THE PATTERN TURNS IT	النمط يديره
-Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	اضغط PATTERN، ثم EDIT. في عمود Bass اكتب J20 في نهاية الصف 00، ثم JFF في نهاية الصف 20.
+Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	اضغط النمط، ثم EDIT. في عمود Bass اكتب J20 في نهاية الصف 00، ثم JFF في نهاية الصف 20.
 Watch this: the filter starts nearly shut and opens wide on row 20. Mark the rows between two and press Ctrl+I, and it slides open instead.	انظر: يبدأ المرشح شبه مغلق وينفتح على مصراعيه في الصف 20. حدد الصفوف بين الاثنين واضغط Ctrl+I، فينفتح تدريجيًا.
 Closed... closed... closed... and then, the sun.	مغلق... مغلق... مغلق... ثم، الشمس.
 Press > PATTERN. The bass is muffled until row 20, then it opens, in a kaleidoscope.	اضغط > PATTERN. الباص مكتوم حتى الصف 20، ثم ينفتح، داخل مشكال.
@@ -2280,6 +2280,7 @@ NDI® NETWORK	NDI® NETWORK
 AMWA NMOS  IS-04 / IS-05	AMWA NMOS  IS-04 / IS-05
 trans	انتقال
 TRACKER	المتتبع
+PATTERN@tracker	النمط
 Motion: Bug Swat	الحركة: Bug Swat
 Passphrase (shared)	عبارة المرور (مشتركة)
 , — skip to previous cue	, — انتقل إلى الكيو السابق

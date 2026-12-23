@@ -2270,6 +2270,7 @@ TA-DA	TA-DA
 STEREO	STEREO
 arcade	arcade
 TRACKER	TRACKER
+PATTERN@tracker	PATTERN
 cue "{n}"	cue "{n}"
 Bork bork BORK!	Bork bork BORK!
 25 fps (PAL/EBU)	25 fps (PAL/EBU)

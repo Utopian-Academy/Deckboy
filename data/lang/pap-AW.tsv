@@ -2237,7 +2237,8 @@ gain	ganancia
 rail	riel
 index	indice
 trans	transicion
-TRACKER	RASTREADOR
+TRACKER	TRACKER
+PATTERN@tracker	PATTERN
 capsule	capsula
 circuit	circuito
 palette	paleta

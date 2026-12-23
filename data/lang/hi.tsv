@@ -1082,7 +1082,7 @@ An orchestra of strangers, skapi, on a tracker Prof. Video invented himself. He 
 My tracker! I built it, and I am so glad you are here. Notes go down a page, and every note plays a clip: its sound and its picture, together.	मेरा ट्रैकर! मैंने इसे बनाया है, और मुझे बहुत ख़ुशी है कि आप यहाँ हैं। सुर एक पन्ने पर नीचे चलते हैं, और हर सुर एक क्लिप बजाता है: उसकी आवाज़ और उसका चित्र, साथ-साथ।
 Yes, Professor, we know you invented it. Players! The page, please. From zero-zero.	जी हाँ, प्रोफ़ेसर, हम जानते हैं कि आपने इसे ईजाद किया। वादको! पन्ना, कृपया। शून्य-शून्य से।
 THE TRACKER	ट्रैकर
-Press DASH, then the TRACKER tab, then MUSIC.	DASH दबाएँ, फिर TRACKER टैब, फिर MUSIC।
+Press DASH, then the TRACKER tab, then MUSIC.	DASH दबाएँ, फिर ट्रैकर टैब, फिर MUSIC।
 SHOW is the tracker that fires cues. MUSIC is my pride and joy: it plays them like instruments.	SHOW वह ट्रैकर है जो क्यू चलाता है। MUSIC मेरा गौरव है: वह उन्हें वाद्यों की तरह बजाता है।
 Music. At last. The cues can wait in the corridor.	संगीत। आख़िरकार। क्यू गलियारे में इंतज़ार कर सकते हैं।
 FROM THE TOP	शुरू से
@@ -1110,8 +1110,8 @@ The same orchestra, skapi, and now the desk their sound goes through. Prof. Vide
 The desk! Every channel in my tracker has a strip: a fader, sends, effects for its sound, and effects for its picture.	डेस्क! मेरे ट्रैकर के हर चैनल की एक स्ट्रिप है: एक फ़ेडर, सेंड, उसकी आवाज़ के इफ़ेक्ट और उसके चित्र के इफ़ेक्ट।
 The players play. The desk decides how they sound. Both are music.	वादक बजाते हैं। डेस्क तय करता है कि वे कैसे सुनाई दें। दोनों संगीत हैं।
 THE MIXER	मिक्सर
-Press DASH, then the TRACKER tab, then MUSIC, then MIX.	DASH दबाएँ, फिर TRACKER टैब, फिर MUSIC, फिर MIX।
-MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX पन्ने की जगह पूरा मिक्सिंग डेस्क ले आता है, और ऊपर का PATTERN पन्ना वापस लाता है। हर स्ट्रिप मैंने ख़ुद बनाई है।
+Press DASH, then the TRACKER tab, then MUSIC, then MIX.	DASH दबाएँ, फिर ट्रैकर टैब, फिर MUSIC, फिर MIX।
+MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX पन्ने की जगह पूरा मिक्सिंग डेस्क ले आता है, और ऊपर का पैटर्न पन्ना वापस लाता है। हर स्ट्रिप मैंने ख़ुद बनाई है।
 Six strips, one for each player. Mind the faders. They are shy.	छह स्ट्रिप, हर वादक की एक। फ़ेडरों से सावधान। वे शर्मीले हैं।
 A LOW PASS ON THE BASS	बेस पर लो पास
 Click the Bass strip, then + EFFECT under it, and pick Low pass.	Bass स्ट्रिप पर क्लिक करें, फिर उसके नीचे + EFFECT, और लो पास चुनें।
@@ -1126,7 +1126,7 @@ Press PICTURE on the Bass strip, then + EFFECT, and pick Kaleidoscope.	Bass स�
 PICTURE holds effects for the channel's tile: any of Deckboy's picture effects, on this player alone. Sound and picture side by side, as I always meant them to be.	PICTURE चैनल की टाइल के इफ़ेक्ट रखता है: Deckboy का कोई भी चित्र इफ़ेक्ट, सिर्फ़ इस वादक पर। आवाज़ और चित्र साथ-साथ, जैसा मैं हमेशा चाहता था।
 Now he is seen from every side. An ophicleide deserves it.	अब वह हर तरफ़ से दिखता है। ओफ़िक्लाइड इसका हक़दार है।
 THE PATTERN TURNS IT	पैटर्न उसे घुमाता है
-Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	PATTERN दबाएँ, फिर EDIT। Bass कॉलम में पंक्ति 00 के अंत में J20, फिर पंक्ति 20 के अंत में JFF टाइप करें।
+Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	पैटर्न दबाएँ, फिर EDIT। Bass कॉलम में पंक्ति 00 के अंत में J20, फिर पंक्ति 20 के अंत में JFF टाइप करें।
 Watch this: the filter starts nearly shut and opens wide on row 20. Mark the rows between two and press Ctrl+I, and it slides open instead.	देखिए: फ़िल्टर लगभग बंद शुरू होता है और पंक्ति 20 पर पूरा खुल जाता है। दोनों के बीच की पंक्तियाँ चुनकर Ctrl+I दबाएँ, तो वह धीरे-धीरे खुलेगा।
 Closed... closed... closed... and then, the sun.	बंद... बंद... बंद... और फिर, सूरज।
 Press > PATTERN. The bass is muffled until row 20, then it opens, in a kaleidoscope.	> PATTERN दबाएँ। बेस पंक्ति 20 तक दबा हुआ है, फिर खुल जाता है, एक बहुरूपदर्शक में।
@@ -2265,6 +2265,7 @@ NDI® NETWORK	NDI® NETWORK
 AMWA NMOS  IS-04 / IS-05	AMWA NMOS  IS-04 / IS-05
 trans	संक्रमण
 TRACKER	ट्रैकर
+PATTERN@tracker	पैटर्न
 Motion: Bug Swat	गति: Bug Swat
 Passphrase (shared)	पासफ़्रेज़ (साझा)
 , — skip to previous cue	, — पिछले क्यू पर जाएँ

@@ -2266,6 +2266,7 @@ signal	signal
 ticket	ticket
 Message	Message
 TRACKER	TRACKER
+PATTERN@tracker	PATTERN
 capsule	capsule
 circuit	circuit
 dossier	dossier

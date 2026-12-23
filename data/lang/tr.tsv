@@ -2259,7 +2259,8 @@ Syphon / Spout	Syphon / Spout
 NDI® NETWORK	NDI® NETWORK
 AMWA NMOS  IS-04 / IS-05	AMWA NMOS  IS-04 / IS-05
 trans	geçiş
-TRACKER	İZLEYİCİ
+TRACKER	TRACKER
+PATTERN@tracker	PATTERN
 Motion: Bug Swat	Hareket: Bug Swat
 Passphrase (shared)	Parola cümlesi (paylaşılan)
 , — skip to previous cue	, — önceki cue'ya git

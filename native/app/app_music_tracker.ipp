@@ -1463,9 +1463,12 @@
     }
   }
 
-  void musicButton(SDL_Rect r, const std::string& label, int code, int value, const char* tip, bool lit = false) {
+  // localise false: the label is already in the operator's language (a word
+  // the trackers say differently from the desk, i18n::translateFor).
+  void musicButton(SDL_Rect r, const std::string& label, int code, int value, const char* tip, bool lit = false,
+                   bool localise = true) {
     drawUIPanel(r, paletteToggleFill(lit), pal.deep, pal.mid);
-    drawCenteredTextSafe(controlRenderer_, fontSmall_, r, label, paletteToggleInk(lit));
+    drawCenteredTextSafe(controlRenderer_, fontSmall_, r, label, paletteToggleInk(lit), localise);
     dashButtons_.push_back({r, QuickAction::TrackerMusic, tip, musicParam(code, value)});
   }
 

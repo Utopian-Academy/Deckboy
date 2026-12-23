@@ -1112,7 +1112,7 @@ The desk! Every channel in my tracker has a strip: a fader, sends, effects for i
 The players play. The desk decides how they sound. Both are music.	Spilararnir spila. Borðið ræður hvernig þeir hljóma. Hvort tveggja er tónlist.
 THE MIXER	MIXERINN
 Press DASH, then the TRACKER tab, then MUSIC, then MIX.	Ýttu á DASH, svo flipann TRACKER, svo MUSIC, svo MIX.
-MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX skiptir síðunni út fyrir heilt hljóðborð, og PATTERN efst sækir síðuna aftur. Ég teiknaði hverja rönd sjálfur.
+MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX skiptir síðunni út fyrir heilt hljóðborð, og MYNSTUR efst sækir síðuna aftur. Ég teiknaði hverja rönd sjálfur.
 Six strips, one for each player. Mind the faders. They are shy.	Sex randir, ein fyrir hvern spilara. Farðu varlega með sleðana. Þeir eru feimnir.
 A LOW PASS ON THE BASS	LÁGTÍÐNISÍA Á BASSANN
 Click the Bass strip, then + EFFECT under it, and pick Low pass.	Smelltu á röndina Bass, svo + EFFECT undir henni, og veldu Lágtíðnisía.
@@ -1127,7 +1127,7 @@ Press PICTURE on the Bass strip, then + EFFECT, and pick Kaleidoscope.	Ýttu á 
 PICTURE holds effects for the channel's tile: any of Deckboy's picture effects, on this player alone. Sound and picture side by side, as I always meant them to be.	PICTURE geymir áhrif fyrir flís rásarinnar: hvaða myndáhrif Deckboy sem er, á þessum spilara einum. Hljóð og mynd hlið við hlið, eins og ég ætlaði alltaf.
 Now he is seen from every side. An ophicleide deserves it.	Nú sést hann frá öllum hliðum. Ófíkleíður á það skilið.
 THE PATTERN TURNS IT	MYNSTRIÐ SNÝR HONUM
-Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	Ýttu á PATTERN, svo EDIT. Í dálkinum Bass skaltu slá inn J20 aftast í röð 00, svo JFF aftast í röð 20.
+Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	Ýttu á MYNSTUR, svo EDIT. Í dálkinum Bass skaltu slá inn J20 aftast í röð 00, svo JFF aftast í röð 20.
 Watch this: the filter starts nearly shut and opens wide on row 20. Mark the rows between two and press Ctrl+I, and it slides open instead.	Sjáðu: sían byrjar næstum lokuð og opnast upp á gátt í röð 20. Merktu raðirnar á milli tveggja og ýttu á Ctrl+I, og hún rennur upp í staðinn.
 Closed... closed... closed... and then, the sun.	Lokað... lokað... lokað... og svo, sólin.
 Press > PATTERN. The bass is muffled until row 20, then it opens, in a kaleidoscope.	Ýttu á > PATTERN. Bassinn er deyfður að röð 20, svo opnast hann, í kaleidóskóp.
@@ -2262,7 +2262,8 @@ NDI® NETWORK	NDI® NETWORK
 AMWA NMOS  IS-04 / IS-05	AMWA NMOS  IS-04 / IS-05
 pan	hliðrun
 trans	yfirf.
-TRACKER	RAKNARI
+TRACKER	TRACKER
+PATTERN@tracker	MYNSTUR
 Motion: Bug Swat	Hreyfing: Bug Swat
 Passphrase (shared)	Aðgangsorð (sameiginlegt)
 , — skip to previous cue	, — fara í fyrra cue

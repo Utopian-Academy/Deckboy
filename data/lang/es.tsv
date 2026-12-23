@@ -1119,7 +1119,7 @@ The desk! Every channel in my tracker has a strip: a fader, sends, effects for i
 The players play. The desk decides how they sound. Both are music.	Los músicos tocan. La mesa decide cómo suenan. Las dos cosas son música.
 THE MIXER	LA MESA
 Press DASH, then the TRACKER tab, then MUSIC, then MIX.	Pulsa DASH, luego la pestaña TRACKER, luego MUSIC, luego MIX.
-MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX cambia la página por toda una mesa de mezclas, y PATTERN, arriba, trae la página de vuelta. Dibujé cada canal de la mesa yo mismo.
+MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX cambia la página por toda una mesa de mezclas, y PATRÓN, arriba, trae la página de vuelta. Dibujé cada canal de la mesa yo mismo.
 Six strips, one for each player. Mind the faders. They are shy.	Seis canales, uno por músico. Cuidado con los faders. Son tímidos.
 A LOW PASS ON THE BASS	UN PASO BAJO EN EL BAJO
 Click the Bass strip, then + EFFECT under it, and pick Low pass.	Haz clic en el canal Bass, luego en + EFFECT debajo, y elige Paso bajo.
@@ -1134,7 +1134,7 @@ Press PICTURE on the Bass strip, then + EFFECT, and pick Kaleidoscope.	Pulsa PIC
 PICTURE holds effects for the channel's tile: any of Deckboy's picture effects, on this player alone. Sound and picture side by side, as I always meant them to be.	PICTURE guarda los efectos del mosaico del canal: cualquier efecto de imagen de Deckboy, solo en este músico. Sonido e imagen lado a lado, como siempre quise.
 Now he is seen from every side. An ophicleide deserves it.	Ahora se le ve desde todos los lados. Un oficleido se lo merece.
 THE PATTERN TURNS IT	EL PATRÓN LA GIRA
-Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	Pulsa PATTERN, luego EDIT. En la columna Bass escribe J20 al final de la fila 00, y luego JFF al final de la fila 20.
+Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	Pulsa PATRÓN, luego EDIT. En la columna Bass escribe J20 al final de la fila 00, y luego JFF al final de la fila 20.
 Watch this: the filter starts nearly shut and opens wide on row 20. Mark the rows between two and press Ctrl+I, and it slides open instead.	Mira esto: el filtro empieza casi cerrado y se abre del todo en la fila 20. Marca las filas entre dos y pulsa Ctrl+I, y se abre deslizándose.
 Closed... closed... closed... and then, the sun.	Cerrado... cerrado... cerrado... y luego, el sol.
 Press > PATTERN. The bass is muffled until row 20, then it opens, in a kaleidoscope.	Pulsa > PATTERN. El bajo suena apagado hasta la fila 20, y luego se abre, en un caleidoscopio.
@@ -2277,6 +2277,7 @@ arcade	arcade
 plugin	plugin
 ticket	ticket
 TRACKER	TRACKER
+PATTERN@tracker	PATRÓN
 dossier	dossier
 terminal	terminal
 Motion: Bug Swat	Motion: Bug Swat

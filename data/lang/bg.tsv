@@ -1081,7 +1081,7 @@ An orchestra of strangers, skapi, on a tracker Prof. Video invented himself. He 
 My tracker! I built it, and I am so glad you are here. Notes go down a page, and every note plays a clip: its sound and its picture, together.	Моят тракер! Аз го построих и толкова се радвам, че си тук. Нотите вървят надолу по страницата и всяка нота пуска клип: звука и картината му, заедно.
 Yes, Professor, we know you invented it. Players! The page, please. From zero-zero.	Да, професоре, знаем, че вие сте го изобретили. Музиканти! Страницата, моля. От нула-нула.
 THE TRACKER	ТРАКЕРЪТ
-Press DASH, then the TRACKER tab, then MUSIC.	Натисни DASH, после раздела TRACKER, после MUSIC.
+Press DASH, then the TRACKER tab, then MUSIC.	Натисни DASH, после раздела ТРАКЕР, после MUSIC.
 SHOW is the tracker that fires cues. MUSIC is my pride and joy: it plays them like instruments.	SHOW е тракерът, който пуска cue. MUSIC е моята гордост: свири ги като инструменти.
 Music. At last. The cues can wait in the corridor.	Музика. Най-сетне. Cue-тата могат да почакат в коридора.
 FROM THE TOP	ОТ НАЧАЛОТО
@@ -1109,8 +1109,8 @@ The same orchestra, skapi, and now the desk their sound goes through. Prof. Vide
 The desk! Every channel in my tracker has a strip: a fader, sends, effects for its sound, and effects for its picture.	Пултът! Всеки канал в моя тракер има лента: фейдър, посили, ефекти за звука и ефекти за картината.
 The players play. The desk decides how they sound. Both are music.	Музикантите свирят. Пултът решава как звучат. И двете са музика.
 THE MIXER	МИКСЕРЪТ
-Press DASH, then the TRACKER tab, then MUSIC, then MIX.	Натисни DASH, после раздела TRACKER, после MUSIC, после MIX.
-MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX сменя страницата с цял миксерски пулт, а PATTERN горе връща страницата. Всяка лента я нарисувах сам.
+Press DASH, then the TRACKER tab, then MUSIC, then MIX.	Натисни DASH, после раздела ТРАКЕР, после MUSIC, после MIX.
+MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX сменя страницата с цял миксерски пулт, а ПАТЕРН горе връща страницата. Всяка лента я нарисувах сам.
 Six strips, one for each player. Mind the faders. They are shy.	Шест ленти, по една за всеки музикант. Внимавай с фейдърите. Срамежливи са.
 A LOW PASS ON THE BASS	НИСКОЧЕСТОТЕН ФИЛТЪР НА БАСА
 Click the Bass strip, then + EFFECT under it, and pick Low pass.	Щракни лентата Bass, после + EFFECT под нея и избери Нискочестотен.
@@ -1125,7 +1125,7 @@ Press PICTURE on the Bass strip, then + EFFECT, and pick Kaleidoscope.	Нати�
 PICTURE holds effects for the channel's tile: any of Deckboy's picture effects, on this player alone. Sound and picture side by side, as I always meant them to be.	PICTURE държи ефекти за плочката на канала: всеки ефект за картина на Deckboy, само на този музикант. Звук и картина един до друг, както винаги съм ги замислял.
 Now he is seen from every side. An ophicleide deserves it.	Сега се вижда от всички страни. Офиклеидът го заслужава.
 THE PATTERN TURNS IT	ПАТЕРНЪТ ГО ВЪРТИ
-Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	Натисни PATTERN, после EDIT. В колоната Bass напиши J20 в края на ред 00, после JFF в края на ред 20.
+Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	Натисни ПАТЕРН, после EDIT. В колоната Bass напиши J20 в края на ред 00, после JFF в края на ред 20.
 Watch this: the filter starts nearly shut and opens wide on row 20. Mark the rows between two and press Ctrl+I, and it slides open instead.	Гледай: филтърът започва почти затворен и се отваря широко на ред 20. Маркирай редовете между двата и натисни Ctrl+I, и той ще се отвори плавно.
 Closed... closed... closed... and then, the sun.	Затворено... затворено... затворено... и после, слънцето.
 Press > PATTERN. The bass is muffled until row 20, then it opens, in a kaleidoscope.	Натисни > PATTERN. Басът е приглушен до ред 20, после се отваря, в калейдоскоп.
@@ -2266,6 +2266,7 @@ NDI® NETWORK	NDI® NETWORK
 AMWA NMOS  IS-04 / IS-05	AMWA NMOS  IS-04 / IS-05
 trans	преход
 TRACKER	ТРАКЕР
+PATTERN@tracker	ПАТЕРН
 Motion: Bug Swat	Движение: Bug Swat
 Passphrase (shared)	Парола-фраза (споделена)
 , — skip to previous cue	, — към предишния cue

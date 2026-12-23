@@ -703,7 +703,7 @@ An orchestra of strangers, skapi, on a tracker Prof. Video invented himself. He 
 My tracker! I built it, and I am so glad you are here. Notes go down a page, and every note plays a clip: its sound and its picture, together.	تراکەرەکەی من! خۆم دروستم کرد، و زۆر دڵخۆشم کە لێرەیت. نۆتەکان بە پەڕەیەکدا دادەبەزن، و هەر نۆتێک کلیپێک لێدەدات: دەنگ و وێنەکەی، پێکەوە.
 Yes, Professor, we know you invented it. Players! The page, please. From zero-zero.	بەڵێ پرۆفیسۆر، دەزانین تۆ دایهێناوە. ژەنیاران! پەڕەکە، تکایە. لە سفر-سفرەوە.
 THE TRACKER	تراکەر
-Press DASH, then the TRACKER tab, then MUSIC.	DASH دابگرە، پاشان تابی TRACKER، پاشان MUSIC.
+Press DASH, then the TRACKER tab, then MUSIC.	DASH دابگرە، پاشان تابی تراکەر، پاشان MUSIC.
 SHOW is the tracker that fires cues. MUSIC is my pride and joy: it plays them like instruments.	SHOW ئەو تراکەرەیە کە cue دەتەقێنێت. MUSIC شانازیی منە: وەک ئامێر لێیان دەدات.
 Music. At last. The cues can wait in the corridor.	مۆسیقا. لە کۆتاییدا. cueکان دەتوانن لە ڕاڕەوەکەدا چاوەڕێ بکەن.
 FROM THE TOP	لە سەرەتاوە
@@ -731,8 +731,8 @@ The same orchestra, skapi, and now the desk their sound goes through. Prof. Vide
 The desk! Every channel in my tracker has a strip: a fader, sends, effects for its sound, and effects for its picture.	مێزەکە! هەر کەناڵێکی تراکەرەکەم پارچەیەکی هەیە: فەیدەرێک، ناردنەکان، ئەفێکت بۆ دەنگەکەی و ئەفێکت بۆ وێنەکەی.
 The players play. The desk decides how they sound. Both are music.	ژەنیاران دەژەنن. مێزەکە بڕیار دەدات چۆن دەنگ بدەنەوە. هەردووکیان مۆسیقان.
 THE MIXER	میکسەر
-Press DASH, then the TRACKER tab, then MUSIC, then MIX.	DASH دابگرە، پاشان تابی TRACKER، پاشان MUSIC، پاشان MIX.
-MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX پەڕەکە بە مێزێکی تێکەڵکردنی تەواو دەگۆڕێت، و PATTERN لە سەرەوە پەڕەکە دەگەڕێنێتەوە. هەموو پارچەکانم خۆم کێشاون.
+Press DASH, then the TRACKER tab, then MUSIC, then MIX.	DASH دابگرە، پاشان تابی تراکەر، پاشان MUSIC، پاشان MIX.
+MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX پەڕەکە بە مێزێکی تێکەڵکردنی تەواو دەگۆڕێت، و پاتێرن لە سەرەوە پەڕەکە دەگەڕێنێتەوە. هەموو پارچەکانم خۆم کێشاون.
 Six strips, one for each player. Mind the faders. They are shy.	شەش پارچە، یەک بۆ هەر ژەنیارێک. ئاگات لە فەیدەرەکان بێت. شەرمنن.
 A LOW PASS ON THE BASS	پاڵاوتنی نزم لەسەر باس
 Click the Bass strip, then + EFFECT under it, and pick Low pass.	کرتە لە پارچەی Bass بکە، پاشان + EFFECT لە ژێریدا، و پاڵاوتنی نزم هەڵبژێرە.
@@ -747,7 +747,7 @@ Press PICTURE on the Bass strip, then + EFFECT, and pick Kaleidoscope.	PICTURE �
 PICTURE holds effects for the channel's tile: any of Deckboy's picture effects, on this player alone. Sound and picture side by side, as I always meant them to be.	PICTURE ئەفێکتەکانی خانەی کەناڵەکە هەڵدەگرێت: هەر ئەفێکتێکی وێنەی Deckboy، تەنها لەسەر ئەم ژەنیارە. دەنگ و وێنە شان بە شان، وەک هەمیشە ویستوومە.
 Now he is seen from every side. An ophicleide deserves it.	ئێستا لە هەموو لایەکەوە دەبینرێت. ئۆفیکلاید شایەنی ئەمەیە.
 THE PATTERN TURNS IT	پاتێرنەکە دەیسوڕێنێت
-Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	PATTERN دابگرە، پاشان EDIT. لە ستوونی Bass لە کۆتایی ڕیزی 00 بنووسە J20، پاشان لە کۆتایی ڕیزی 20 بنووسە JFF.
+Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	پاتێرن دابگرە، پاشان EDIT. لە ستوونی Bass لە کۆتایی ڕیزی 00 بنووسە J20، پاشان لە کۆتایی ڕیزی 20 بنووسە JFF.
 Watch this: the filter starts nearly shut and opens wide on row 20. Mark the rows between two and press Ctrl+I, and it slides open instead.	سەیر بکە: پاڵاوتنەکە نزیکەی داخراو دەست پێدەکات و لە ڕیزی 20 بە تەواوی دەکرێتەوە. ڕیزەکانی نێوان هەردووکیان دیاری بکە و Ctrl+I دابگرە، بە نەرمی دەکرێتەوە.
 Closed... closed... closed... and then, the sun.	داخراو... داخراو... داخراو... و پاشان، خۆر.
 Press > PATTERN. The bass is muffled until row 20, then it opens, in a kaleidoscope.	> PATTERN دابگرە. باسەکە تا ڕیزی 20 کپە، پاشان دەکرێتەوە، لە ناو کالەیدۆسکۆپێکدا.
@@ -2235,7 +2235,8 @@ trans	گواستنەوە
 arcade	ئارکەید
 plugin	پێوەکراو
 ticket	بلیت
-TRACKER	بەدواداچوو
+TRACKER	تراکەر
+PATTERN@tracker	پاتێرن
 capsule	کەپسوول
 circuit	بازنە
 dossier	دۆسیە

@@ -2266,7 +2266,8 @@ Syphon / Spout	Syphon / Spout
 NDI® NETWORK	NDI® NETWORK
 AMWA NMOS  IS-04 / IS-05	AMWA NMOS  IS-04 / IS-05
 deck	卡座
-TRACKER	追蹤器
+TRACKER	TRACKER
+PATTERN@tracker	PATTERN
 Passphrase (shared)	通關密語 (共用)
 , — skip to previous cue	, — 跳到上一個 cue
 --- -- --  does nothing on that playlist  -  (M) the step's own playlist	--- -- --  對該播放清單不起作用  -  (M) 該步驟自己的播放清單

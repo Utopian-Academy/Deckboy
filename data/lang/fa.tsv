@@ -1091,7 +1091,7 @@ An orchestra of strangers, skapi, on a tracker Prof. Video invented himself. He 
 My tracker! I built it, and I am so glad you are here. Notes go down a page, and every note plays a clip: its sound and its picture, together.	ترکر من! خودم ساختمش و خیلی خوشحالم که اینجایی. نت‌ها در صفحه پایین می‌روند و هر نت یک کلیپ پخش می‌کند: صدا و تصویرش، با هم.
 Yes, Professor, we know you invented it. Players! The page, please. From zero-zero.	بله پروفسور، می‌دانیم شما اختراعش کرده‌اید. نوازنده‌ها! صفحه، لطفاً. از صفر-صفر.
 THE TRACKER	ترکر
-Press DASH, then the TRACKER tab, then MUSIC.	DASH را بزن، بعد زبانه TRACKER، بعد MUSIC.
+Press DASH, then the TRACKER tab, then MUSIC.	DASH را بزن، بعد زبانه ترکر، بعد MUSIC.
 SHOW is the tracker that fires cues. MUSIC is my pride and joy: it plays them like instruments.	SHOW ترکری است که کیوها را شلیک می‌کند. MUSIC مایه افتخار من است: آن‌ها را مثل ساز می‌نوازد.
 Music. At last. The cues can wait in the corridor.	موسیقی. بالاخره. کیوها می‌توانند در راهرو منتظر بمانند.
 FROM THE TOP	از اول
@@ -1119,8 +1119,8 @@ The same orchestra, skapi, and now the desk their sound goes through. Prof. Vide
 The desk! Every channel in my tracker has a strip: a fader, sends, effects for its sound, and effects for its picture.	میز! هر کانال ترکر من یک نوار دارد: یک فیدر، ارسال‌ها، افکت‌های صدا و افکت‌های تصویر.
 The players play. The desk decides how they sound. Both are music.	نوازنده‌ها می‌نوازند. میز تصمیم می‌گیرد چطور به گوش برسند. هر دو موسیقی است.
 THE MIXER	میکسر
-Press DASH, then the TRACKER tab, then MUSIC, then MIX.	DASH را بزن، بعد زبانه TRACKER، بعد MUSIC، بعد MIX.
-MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX صفحه را با یک میز میکس کامل عوض می‌کند و PATTERN در بالا صفحه را برمی‌گرداند. همه نوارها را خودم کشیده‌ام.
+Press DASH, then the TRACKER tab, then MUSIC, then MIX.	DASH را بزن، بعد زبانه ترکر، بعد MUSIC، بعد MIX.
+MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX صفحه را با یک میز میکس کامل عوض می‌کند و الگو در بالا صفحه را برمی‌گرداند. همه نوارها را خودم کشیده‌ام.
 Six strips, one for each player. Mind the faders. They are shy.	شش نوار، یکی برای هر نوازنده. مراقب فیدرها باش. خجالتی‌اند.
 A LOW PASS ON THE BASS	پایین‌گذر روی باس
 Click the Bass strip, then + EFFECT under it, and pick Low pass.	روی نوار Bass کلیک کن، بعد + EFFECT زیرش، و پایین‌گذر را انتخاب کن.
@@ -1135,7 +1135,7 @@ Press PICTURE on the Bass strip, then + EFFECT, and pick Kaleidoscope.	روی ن
 PICTURE holds effects for the channel's tile: any of Deckboy's picture effects, on this player alone. Sound and picture side by side, as I always meant them to be.	PICTURE افکت‌های کاشی کانال را نگه می‌دارد: هر افکت تصویر Deckboy، فقط روی این نوازنده. صدا و تصویر کنار هم، همان‌طور که همیشه می‌خواستم.
 Now he is seen from every side. An ophicleide deserves it.	حالا از هر طرف دیده می‌شود. اوفیکلئید لیاقتش را دارد.
 THE PATTERN TURNS IT	الگو آن را می‌چرخاند
-Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	PATTERN را بزن، بعد EDIT. در ستون Bass در انتهای ردیف 00 بنویس J20، بعد در انتهای ردیف 20 بنویس JFF.
+Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	الگو را بزن، بعد EDIT. در ستون Bass در انتهای ردیف 00 بنویس J20، بعد در انتهای ردیف 20 بنویس JFF.
 Watch this: the filter starts nearly shut and opens wide on row 20. Mark the rows between two and press Ctrl+I, and it slides open instead.	نگاه کن: فیلتر تقریباً بسته شروع می‌شود و در ردیف 20 کاملاً باز می‌شود. ردیف‌های میان این دو را انتخاب کن و Ctrl+I را بزن، تا آرام‌آرام باز شود.
 Closed... closed... closed... and then, the sun.	بسته... بسته... بسته... و بعد، خورشید.
 Press > PATTERN. The bass is muffled until row 20, then it opens, in a kaleidoscope.	> PATTERN را بزن. باس تا ردیف 20 خفه است، بعد باز می‌شود، در یک کالیدوسکوپ.
@@ -2276,7 +2276,8 @@ Syphon / Spout	Syphon / Spout
 NDI® NETWORK	NDI® NETWORK
 AMWA NMOS  IS-04 / IS-05	AMWA NMOS  IS-04 / IS-05
 trans	گذار
-TRACKER	ردیاب
+TRACKER	ترکر
+PATTERN@tracker	الگو
 Motion: Bug Swat	حرکت: Bug Swat
 Passphrase (shared)	عبارت عبور (مشترک)
 , — skip to previous cue	, — رفتن به کیوی پیشین
