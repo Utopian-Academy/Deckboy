@@ -16,6 +16,8 @@
 #include "core/music_engine.hpp"
 #include "platform/music_rack.hpp"
 
+#include <thread>
+#include <chrono>
 #include <atomic>
 #include <cmath>
 #include <cstdio>
@@ -200,6 +202,19 @@ afx::AudioEffect pluginFx(const std::string& id) {
   return fx;
 }
 }  // namespace
+
+// A LIVE RACK OPENS ITS PLUGINS ON THREADS OF THEIR OWN (PluginOpener): the
+// first build plays without one that is still opening, as the desk's show
+// does, and a later build takes it in. The desk builds again when one is
+// ready; this does the same, waiting at most ten seconds.
+std::shared_ptr<deckboy::music::Rig> settled(deckboy::music::PluginRack& rack, deckboy::music::Song& song) {
+  auto rig = rack.build(song);
+  for (int i = 0; i < 1000 && rack.waiting(); ++i) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    rig = rack.build(song);
+  }
+  return rig;
+}
 
 int main(int argc, char** argv) {
   const Song base = twoChannels();
@@ -427,9 +442,23 @@ int main(int argc, char** argv) {
     };
     const double full = peak(render(base, none, sine(440, 1.0, 0.2f), quiet, 1.0), 0.3, 0.9);
     if (!id.empty()) {
+      // THE SHOW DOES NOT WAIT for a plugin to open: the build comes straight
+      // back, the slot says it is loading, and a later build has it running.
+      PluginRack fresh(48000.0, false);
+      Song first = withPlugin(0.25f, 0, 0);
+      const auto t0 = std::chrono::steady_clock::now();
+      fresh.build(first);
+      const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+      const auto now = fresh.state(StripRef {StripRef::Channel, 0}, 0);
+      check(ms < 50.0 && (now == PluginRack::State::Loading || now == PluginRack::State::Running),
+            "the show does not wait for a plugin to open", num(ms) + " ms");
+      settled(fresh, first);
+      check(fresh.state(StripRef {StripRef::Channel, 0}, 0) == PluginRack::State::Running, "and a later build has it running");
+    }
+    if (!id.empty()) {
       PluginRack rack(48000.0, false);
       Player p(withPlugin(0.25f, 0, 0), sine(440, 1.0, 0.2f), quiet);
-      p.e.mixer().setRig(rack.build(p.song));
+      p.e.mixer().setRig(settled(rack, p.song));
       const StripRef one {StripRef::Channel, 0};
       check(rack.state(one, 0) == PluginRack::State::Running, "the plugin runs in the rack");
       p.e.play(Engine::Mode::Song);
@@ -438,10 +467,10 @@ int main(int argc, char** argv) {
       check(std::fabs(p.e.latencySeconds() - 0.05) < 1e-9, "its look-ahead is known", num(p.e.latencySeconds()));
       // A look-ahead is a setting: turned, the others wait for it anew.
       p.song.channels[0].strip.fx[0].paramD = 1.0f;
-      p.e.mixer().setRig(rack.build(p.song));
+      p.e.mixer().setRig(settled(rack, p.song));
       p.render(0.05);
       check(rack.latencyMoved(), "a plugin says that its look-ahead was turned");
-      p.e.mixer().setRig(rack.build(p.song));
+      p.e.mixer().setRig(settled(rack, p.song));
       p.render(0.05);
       check(std::fabs(p.e.latencySeconds() - 0.1) < 1e-9 && !rack.latencyMoved(), "and the song knows it is later now", num(p.e.latencySeconds()));
       {
@@ -454,12 +483,12 @@ int main(int argc, char** argv) {
       // Moved along the chain, and to another strip: the same one, still open.
       const auto was = rack.plugin(one, 0);
       p.song.channels[0].strip.fx.insert(p.song.channels[0].strip.fx.begin(), fxOf(afx::AudioEffectKind::HighPass));
-      rack.build(p.song);
+      settled(rack, p.song);
       check(rack.plugin(one, 1) == was, "a plugin moved along its chain stays open");
       p.song.sends = {SendTrack {"S", {}}};
       p.song.sends[0].strip.fx = {p.song.channels[0].strip.fx[1]};
       p.song.channels[0].strip.fx.pop_back();
-      rack.build(p.song);
+      settled(rack, p.song);
       check(rack.plugin(StripRef {StripRef::Send, 0}, 0) == was, "and one moved to a send");
       rack.capture(p.song);
       check(p.song.sends[0].strip.fx[0].pluginState.rfind("DBT1", 0) == 0, "its settings go into the song");
@@ -469,29 +498,29 @@ int main(int argc, char** argv) {
       // IT CRASHES, in the middle of the song.
       PluginRack rack(48000.0, false);
       Player p(withPlugin(1.0f, 0, 0), sine(440, 1.0, 0.2f), quiet);
-      p.e.mixer().setRig(rack.build(p.song));
+      p.e.mixer().setRig(settled(rack, p.song));
       p.e.play(Engine::Mode::Song);
       p.render(0.5);
       p.song.channels[0].strip.fx[0].paramB = 1.0f;
-      p.e.mixer().setRig(rack.build(p.song));
+      p.e.mixer().setRig(settled(rack, p.song));
       p.render(0.5);
       check(rack.state(StripRef {StripRef::Channel, 0}, 0) == PluginRack::State::Crashed, "a plugin that crashes is out");
       check(std::fabs(peak(p.pcm, 0.7, 0.95) - full) < full * 0.05, "and the song goes on without it", num(peak(p.pcm, 0.7, 0.95) / full));
       const auto failed = rack.takeFailed();
       check(failed.size() == 1 && failed[0].first.find("Delay") != std::string::npos, "the desk is told which", failed.empty() ? "nothing" : failed[0].first);
       check(rack.takeFailed().empty(), "once");
-      rack.build(p.song);
+      settled(rack, p.song);
       check(rack.takeFailed().empty(), "and not again when a knob is turned");
       p.song.channels[0].strip.fx[0].paramB = 0.0f;
       rack.reopen(StripRef {StripRef::Channel, 0}, 0);
-      rack.build(p.song);
+      settled(rack, p.song);
       check(rack.state(StripRef {StripRef::Channel, 0}, 0) == PluginRack::State::Running, "it can be put back");
     }
     if (!id.empty()) {
       // IT IS FAR TOO SLOW: 40 ms over every block.
       PluginRack rack(48000.0, false);
       Player p(withPlugin(1.0f, 0, 1.0f), sine(440, 1.0, 0.2f), quiet);
-      p.e.mixer().setRig(rack.build(p.song));
+      p.e.mixer().setRig(settled(rack, p.song));
       p.e.play(Engine::Mode::Song);
       for (int i = 0; i < 40 && rack.state(StripRef {StripRef::Channel, 0}, 0) == PluginRack::State::Running; ++i) p.render(0.02);
       check(rack.state(StripRef {StripRef::Channel, 0}, 0) == PluginRack::State::TooSlow, "a plugin that cannot keep up is out");
@@ -512,7 +541,7 @@ int main(int argc, char** argv) {
       Song s = base;
       s.channels[0].strip.fx = {pluginFx("vst3:/nowhere/Lost.vst3")};
       Player p(s, sine(440, 1.0, 0.1f), sine(3000, 1.0, 0.1f));
-      p.e.mixer().setRig(rack.build(p.song));
+      p.e.mixer().setRig(settled(rack, p.song));
       p.e.play(Engine::Mode::Song);
       p.render(1.5);
       check(rack.state(StripRef {StripRef::Channel, 0}, 0) == PluginRack::State::Missing, "a plugin that is not here is missing");
@@ -605,7 +634,7 @@ int main(int argc, char** argv) {
       s.instruments[0].plugin = id;
       PluginRack rack(48000.0, false);
       Player p(s, nullptr, click(0.0f));
-      p.e.mixer().setRig(rack.build(p.song));
+      p.e.mixer().setRig(settled(rack, p.song));
       p.e.play(Engine::Mode::Song);
       p.render(1.0);
       int crossings = 0;
@@ -783,7 +812,7 @@ int main(int argc, char** argv) {
     s.channels[1].strip.db = -60.0;
     Player p(s, nullptr, sine(3000, 1.0, 0.1f));
     PluginRack rack(48000.0, true);
-    p.e.mixer().setRig(rack.build(p.song));
+    p.e.mixer().setRig(settled(rack, p.song));
     rack.capture(p.song);
     const std::string set = p.song.instruments[0].pluginState;
     p.e.play(Engine::Mode::Song);

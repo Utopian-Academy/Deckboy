@@ -6544,3 +6544,8 @@ effect stack full (6)	stac èifeachdan làn (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: chan eil cliop aige fhèin
 that plugin is an effect: add it to a channel	’s e buaidh a th’ anns a’ phlugan sin: cuir ri sianal e
 to slide, the first and the last row need the same effect	airson sleamhnachadh, feumaidh a’ chiad ràgh agus an ràgh mu dheireadh an aon bhuaidh
+{1}: loading	{1}: a' luchdadh
+opening the plugin...	a' fosgladh a' phlugain...
+the plugin has loaded: choose it again for this cue	tha am plugan air luchdadh: tagh a-rithist e airson a' cue seo
+the plugin has loaded: its slot has changed, choose it again	tha am plugan air luchdadh: dh'atharraich an slot aige, tagh a-rithist e
+{1} is still loading: it may be waiting on a window of its own	tha {1} fhathast a' luchdadh: 's dòcha gu bheil e a' feitheamh ri uinneag dha fhèin

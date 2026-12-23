@@ -6514,3 +6514,8 @@ effect stack full (6)	stack di efectonan yen (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: e no tin su mes clip
 that plugin is an effect: add it to a channel	e plugin ey ta un efecto: agrege na un canal
 to slide, the first and the last row need the same effect	pa slip, e prome y e ultimo rij mester tin e mesun efecto
+{1}: loading	{1}: ta carga
+opening the plugin...	ta habri e plugin...
+the plugin has loaded: choose it again for this cue	e plugin a carga: cohe e di nobo pa e cue aki
+the plugin has loaded: its slot has changed, choose it again	e plugin a carga: su luga a cambia, cohe e di nobo
+{1} is still loading: it may be waiting on a window of its own	{1} ta carga ainda: kisas e ta warda su mes bentana

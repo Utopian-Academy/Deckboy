@@ -6542,3 +6542,8 @@ effect stack full (6)	stûna efektan tije ye (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: klîba wê bi xwe tune ye
 that plugin is an effect: add it to a channel	ew pêvek bandor e: wê li kanalekê zêde bike
 to slide, the first and the last row need the same effect	ji bo şemitînê, divê rêza yekem û ya dawî heman bandorê hebin
+{1}: loading	{1}: tê barkirin
+opening the plugin...	pêvek tê vekirin...
+the plugin has loaded: choose it again for this cue	pêvek hate barkirin: ji bo vê cue dîsa hilbijêre
+the plugin has loaded: its slot has changed, choose it again	pêvek hate barkirin: slota wê guherî, dîsa hilbijêre
+{1} is still loading: it may be waiting on a window of its own	{1} hîn tê barkirin: dibe ku li benda pencereya xwe be

@@ -6567,3 +6567,8 @@ effect stack full (6)	پشته افکت پر است (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: کلیپی از خود ندارد
 that plugin is an effect: add it to a channel	آن افزونه یک افکت است: آن را به یک کانال اضافه کنید
 to slide, the first and the last row need the same effect	برای لغزش، ردیف اول و آخر باید یک افکت داشته باشند
+{1}: loading	{1}: در حال بارگذاری
+opening the plugin...	در حال باز کردن افزونه...
+the plugin has loaded: choose it again for this cue	افزونه بارگذاری شد: آن را دوباره برای این کیو انتخاب کنید
+the plugin has loaded: its slot has changed, choose it again	افزونه بارگذاری شد: اسلات آن تغییر کرده، دوباره انتخابش کنید
+{1} is still loading: it may be waiting on a window of its own	{1} هنوز در حال بارگذاری است: شاید منتظر پنجرهٔ خودش باشد

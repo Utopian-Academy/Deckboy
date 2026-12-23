@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Tracker
+- Fixed: **adding a VST3 no longer freezes the desk.** A plugin opens on a thread of its own: the desk, the outputs and the remote carry on, its slot says "loading" until it is ready, and the song plays without it until then. One that is still loading after four seconds is named, in case it is waiting on a window of its own. The same for a plugin on a cue's own sound. A render still waits for its plugins.
 - New: **the tracker has a music mode.** SHOW | MUSIC beside the TILES and TRACKER tabs switches it. SHOW is the master tracker as before. MUSIC is a tracker in the style of PoopTracker and FastTracker 2, where each note plays a stretch of a video or a sound file: pitched by speed, with a hit point that lands on the beat, loops, an ADSR envelope, pan, reverb and the FT2 effects, plus three for the picture (punch, invert and grow). Songs and `.poop` files from PoopTracker open in it. See MANUAL §11a.
 - New: **a demo song**, *Steel Circuit*: **DEMO** in the music tracker (remote: `MUSIC DEMO`) opens it, ready to play and take apart.
 - New: **Tracker** in a playlist's source list plays the song on air, picture and sound, 9:16 in the middle of the output or filling it. RENDER writes the song to an MP4. Remote: `TRACKER MODE SHOW|MUSIC` and `MUSIC`. Where the outputs draw generated sources on the graphics card, the song is drawn there too: its clip frames go to the card once and each moment is drawn as textured tiles.

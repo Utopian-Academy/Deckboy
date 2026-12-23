@@ -6502,3 +6502,8 @@ effect stack full (6)	Effektstapel voll (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: es hat keinen eigenen Clip
 that plugin is an effect: add it to a channel	dieses Plugin ist ein Effekt: füge es einem Kanal hinzu
 to slide, the first and the last row need the same effect	zum Gleiten brauchen die erste und die letzte Zeile denselben Effekt
+{1}: loading	{1}: wird geladen
+opening the plugin...	Plugin wird geöffnet...
+the plugin has loaded: choose it again for this cue	das Plugin ist geladen: wähle es für diesen Cue erneut
+the plugin has loaded: its slot has changed, choose it again	das Plugin ist geladen: sein Slot hat sich geändert, wähle es erneut
+{1} is still loading: it may be waiting on a window of its own	{1} lädt noch: es wartet vielleicht auf ein eigenes Fenster

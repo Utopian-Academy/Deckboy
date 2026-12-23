@@ -6504,3 +6504,8 @@ effect stack full (6)	pila effetti piena (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: non ha una clip propria
 that plugin is an effect: add it to a channel	quel plugin è un effetto: aggiungilo a un canale
 to slide, the first and the last row need the same effect	per scivolare, la prima e l'ultima riga devono avere lo stesso effetto
+{1}: loading	{1}: caricamento
+opening the plugin...	apertura del plugin...
+the plugin has loaded: choose it again for this cue	il plugin è stato caricato: sceglilo di nuovo per questo cue
+the plugin has loaded: its slot has changed, choose it again	il plugin è stato caricato: il suo slot è cambiato, sceglilo di nuovo
+{1} is still loading: it may be waiting on a window of its own	{1} sta ancora caricando: forse aspetta una sua finestra

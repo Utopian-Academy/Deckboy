@@ -6551,3 +6551,8 @@ effect stack full (6)	کەڵەکەی کاریگەری پڕە (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: کلیپی خۆی نییە
 that plugin is an effect: add it to a channel	ئەو پێوەکراوە کاریگەرییە: بیخەرە سەر کەناڵێک
 to slide, the first and the last row need the same effect	بۆ خلیسکان، دەبێت ڕیزی یەکەم و کۆتایی هەمان کاریگەرییان هەبێت
+{1}: loading	{1}: بار دەکرێت
+opening the plugin...	کردنەوەی پێوەکراو...
+the plugin has loaded: choose it again for this cue	پێوەکراوەکە بارکرا: دووبارە هەڵیبژێرەوە بۆ ئەم cue یە
+the plugin has loaded: its slot has changed, choose it again	پێوەکراوەکە بارکرا: شوێنەکەی گۆڕا، دووبارە هەڵیبژێرەوە
+{1} is still loading: it may be waiting on a window of its own	{1} هێشتا بار دەکرێت: لەوانەیە چاوەڕێی پەنجەرەیەکی خۆی بێت

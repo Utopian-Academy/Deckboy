@@ -13400,8 +13400,16 @@
           // Opened HERE so a bad plugin fails the command rather than the
           // show: the operator gets an error now instead of a silent slot
           // when the cue goes.
+          // It opens on a thread of its own: still opening, the answer says
+          // so and the slot takes it when it has opened.
           deckboy::audiofx::AudioEffect seeded;
-          if (!seedPluginSlot(seeded, id, name)) {
+          bool opening = false;
+          if (!seedPluginSlot(seeded, id, name, opening)) {
+            if (opening) {
+              audioEffectStackPutPlugin(static_cast<int>(index), id);
+              remoteCommandDetail_ = "loading " + id;
+              return;
+            }
             failRemoteCommand("AUDIOFX PLUGIN: " + id + " would not load");
             return;
           }

@@ -6542,3 +6542,8 @@ effect stack full (6)	áhrifastafli fullur (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: það á enga eigin klippu
 that plugin is an effect: add it to a channel	þessi viðbót er brella: bættu henni við rás
 to slide, the first and the last row need the same effect	til að renna þurfa fyrsta og síðasta röðin sama brellu
+{1}: loading	{1}: hleður
+opening the plugin...	opna viðbótina...
+the plugin has loaded: choose it again for this cue	viðbótin er hlaðin: veldu hana aftur fyrir þetta cue
+the plugin has loaded: its slot has changed, choose it again	viðbótin er hlaðin: raufin hennar breyttist, veldu hana aftur
+{1} is still loading: it may be waiting on a window of its own	{1} er enn að hlaðast: bíður mögulega eftir eigin glugga

@@ -6565,3 +6565,8 @@ effect stack full (6)	حزمة المؤثرات ممتلئة (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: ليس لها مقطع خاص بها
 that plugin is an effect: add it to a channel	تلك الإضافة مؤثر: أضفها إلى قناة
 to slide, the first and the last row need the same effect	للانزلاق يجب أن يكون للصف الأول والأخير المؤثر نفسه
+{1}: loading	{1}: جارٍ التحميل
+opening the plugin...	جارٍ فتح الإضافة...
+the plugin has loaded: choose it again for this cue	تم تحميل الإضافة: اخترها مجددًا لهذا الكيو
+the plugin has loaded: its slot has changed, choose it again	تم تحميل الإضافة: تغيّرت خانتها، اخترها مجددًا
+{1} is still loading: it may be waiting on a window of its own	{1} ما زال قيد التحميل: ربما ينتظر نافذة خاصة به

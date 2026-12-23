@@ -697,6 +697,8 @@
     pumpProbeQueue();
     pumpNormalizeQueue();
 
+    // Plugins that were opening when they were asked for (PluginOpener).
+    servicePendingPluginOpens();
     // Poll async media conversion jobs
     for (auto it = conversionJobs_.begin(); it != conversionJobs_.end(); ) {
       if (it->state != ConversionState::Running) {
