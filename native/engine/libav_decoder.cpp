@@ -1404,7 +1404,7 @@ struct MonoAudioJoin {
     for (unsigned i = 0; i < format->nb_streams; ++i) {
       const auto* par = format->streams[i]->codecpar;
       if (par->codec_type != AVMEDIA_TYPE_AUDIO) continue;
-      if (par->ch_layout.nb_channels != 1 || tracks.size() == 8) return false;
+      if (par->ch_layout.nb_channels != 1 || tracks.size() == static_cast<std::size_t>(kMaxCueAudioSources)) return false;
       const AVCodec* codec = avcodec_find_decoder(par->codec_id);
       AVCodecContext* decoder = codec ? avcodec_alloc_context3(codec) : nullptr;
       if (!decoder) return false;
@@ -1447,20 +1447,30 @@ struct MonoAudioJoin {
         + std::to_string(p.sampleRate) + ":async=1:first_pts=0,apad=whole_dur="
         + std::to_string(duration) + ",atrim=start=" + std::to_string(p.startSeconds)
         + ":end=" + std::to_string(duration)
-        + ",asetpts=PTS-STARTPTS,asetnsamples=n=1024:p=1[a" + std::to_string(i) + "];";
+        + ",asetpts=PTS-STARTPTS,asetnsamples=n=1024:p=1"
+        // amerge (more than eight, below) needs each input's layout named.
+        + (tracks.size() > 8 ? ",aformat=channel_layouts=mono" : "") + "[a" + std::to_string(i) + "];";
     }
-    AVChannelLayout layout {};
-    av_channel_layout_default(&layout, static_cast<int>(tracks.size()));
-    char layoutName[128] {};
-    av_channel_layout_describe(&layout, layoutName, sizeof(layoutName));
     for (std::size_t i = 0; i < tracks.size(); ++i) chain += "[a" + std::to_string(i) + "]";
-    chain += "join=inputs=" + std::to_string(tracks.size()) + ":channel_layout=" + layoutName + ":map=";
-    for (std::size_t i = 0; i < tracks.size(); ++i) {
-      char channel[32] {};
-      av_channel_name(channel, sizeof(channel), av_channel_layout_channel_from_index(&layout, static_cast<unsigned>(i)));
-      chain += (i ? "|" : "") + std::to_string(i) + ".0-" + channel;
+    if (tracks.size() <= 8) {
+      AVChannelLayout layout {};
+      av_channel_layout_default(&layout, static_cast<int>(tracks.size()));
+      char layoutName[128] {};
+      av_channel_layout_describe(&layout, layoutName, sizeof(layoutName));
+      chain += "join=inputs=" + std::to_string(tracks.size()) + ":channel_layout=" + layoutName + ":map=";
+      for (std::size_t i = 0; i < tracks.size(); ++i) {
+        char channel[32] {};
+        av_channel_name(channel, sizeof(channel), av_channel_layout_channel_from_index(&layout, static_cast<unsigned>(i)));
+        chain += (i ? "|" : "") + std::to_string(i) + ".0-" + channel;
+      }
+      av_channel_layout_uninit(&layout);
+    } else {
+      // MORE THAN EIGHT: most counts have no named layout (9, 11, 13...),
+      // so join has no channel names to map onto. amerge lays the tracks
+      // side by side in order without one; every track is padded to the
+      // same length above, so none is cut short.
+      chain += "amerge=inputs=" + std::to_string(tracks.size());
     }
-    av_channel_layout_uninit(&layout);
     // Equal-sized input blocks keep join from losing the last partial block of
     // a shorter/resampled track. Remove that block's padding after the join.
     chain += ",atrim=duration=" + std::to_string(duration - p.startSeconds);
@@ -1662,7 +1672,7 @@ struct AudioPipeline::Impl {
     }
     outputChannels = params.preserveChannels
       ? fmtCtx->streams[streamIndex]->codecpar->ch_layout.nb_channels : 2;
-    if (outputChannels < 1 || outputChannels > 8) return false;
+    if (outputChannels < 1 || outputChannels > kMaxCueAudioSources) return false;
     timeBase = fmtCtx->streams[streamIndex]->time_base;
     codecCtx = avcodec_alloc_context3(codec);
     if (!codecCtx ||

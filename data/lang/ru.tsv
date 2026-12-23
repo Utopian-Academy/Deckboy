@@ -5875,7 +5875,7 @@ Keep source channels ({1})	Сохранить каналы источника ({
 All mono tracks ({1} channels)	Все дорожки моно (каналов: {1})
 MATRIX SET: source channel is out of range	MATRIX SET: канал источника вне диапазона
 AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: недоступная дорожка или режим каналов
-MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: ожидается <source 1-8> <dest> <0-100>
+MATRIX SET: expected <source 1-24> <dest> <0-100>	MATRIX SET: ожидается <source 1-24> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	Выберите звуковую дорожку, все дорожки моно или каналы источника выбранной дорожки
 Click to open the matrix, starting from exactly this routing	Щёлкните, чтобы открыть матрицу, исходя именно из этой маршрутизации
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: управление с телефона выключено

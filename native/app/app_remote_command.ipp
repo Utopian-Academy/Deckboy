@@ -1099,7 +1099,7 @@
           dest = std::stoi(parts[3]);
           pct = std::stod(parts[4]);
         } catch (...) {
-          failRemoteCommand("MATRIX SET: expected <source 1-8> <dest> <0-100>");
+          failRemoteCommand("MATRIX SET: expected <source 1-24> <dest> <0-100>");
           return;
         }
         // ONE-BASED ON THE WIRE, both of them, because that is how an operator

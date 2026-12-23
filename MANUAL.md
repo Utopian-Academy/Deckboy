@@ -3640,8 +3640,14 @@ columns are the named outputs instead of channel numbers.
 ### Mono tracks as one source
 
 A file whose channels are separate mono tracks can play them as one
-multichannel source, and a surround track keeps its channels. Route up to eight
-source channels with the cue matrix; the desk hears a stereo mix.
+multichannel source, and a surround or multichannel track keeps its channels.
+Up to 24 source channels each: a 24-track recording, a 22.2 or 7.1.4 mix, or
+anything in between, in the track's own order. Route each one with the cue
+matrix; the desk hears a stereo mix. The **track** row cycles through the
+file's tracks, then **Keep source channels** for a track with more than two,
+and **All mono tracks** for a file of two to 24 mono tracks.
+Remote: `AUDIOTRACK [NEXT | <n> | CHANNELS | ALL]`, and
+`MATRIX SET <source 1-24> <dest> <0-100>`.
 
 ### Named outputs and the patch
 

@@ -8819,9 +8819,9 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
       }
       streams = *info;
       if (cue.audioChannelMode == 1) {
-        if (streams.size() > 8 || !std::all_of(streams.begin(), streams.end(),
-              [](const auto& stream) { return stream.channels == 1; })) {
-          latchAudioStartFailure("all mono tracks requires 1 to 8 mono streams"); return;
+        if (streams.size() > static_cast<std::size_t>(kMaxCueAudioSources) ||
+            !std::all_of(streams.begin(), streams.end(), [](const auto& stream) { return stream.channels == 1; })) {
+          latchAudioStartFailure("all mono tracks requires 1 to 24 mono streams"); return;
         }
         sourceChannels = static_cast<int>(streams.size());
       } else {
@@ -8829,8 +8829,8 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
           latchAudioStartFailure("selected audio stream is unavailable"); return;
         }
         sourceChannels = streams[cue.audioTrack].channels;
-        if (sourceChannels < 1 || sourceChannels > 8) {
-          latchAudioStartFailure("discrete audio supports 1 to 8 channels"); return;
+        if (sourceChannels < 1 || sourceChannels > kMaxCueAudioSources) {
+          latchAudioStartFailure("discrete audio supports 1 to 24 channels"); return;
         }
       }
     }
@@ -8857,12 +8857,20 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
         graph += "[0:a:" + std::to_string(c) + "]aresample=" + std::to_string(audioRate_)
           + ":async=1:first_pts=0,apad=whole_dur=" + std::to_string(end)
           + ",atrim=start=" + std::to_string(mediaStartSeconds) + ":end=" + std::to_string(end)
-          + ",asetpts=PTS-STARTPTS,asetnsamples=n=1024:p=1[a" + std::to_string(c) + "];";
+          + ",asetpts=PTS-STARTPTS,asetnsamples=n=1024:p=1"
+          // amerge (more than eight, below) needs each input's layout named.
+          + (sourceChannels > 8 ? ",aformat=channel_layouts=mono" : "") + "[a" + std::to_string(c) + "];";
       }
       for (int c = 0; c < sourceChannels; ++c) graph += "[a" + std::to_string(c) + "]";
-      graph += "join=inputs=" + std::to_string(sourceChannels) + ":channel_layout=" + layouts[sourceChannels] + ":map=";
-      for (int c = 0; c < sourceChannels; ++c)
-        graph += (c ? "|" : "") + std::to_string(c) + ".0-" + lanes[sourceChannels][c];
+      if (sourceChannels <= 8) {
+        graph += "join=inputs=" + std::to_string(sourceChannels) + ":channel_layout=" + layouts[sourceChannels] + ":map=";
+        for (int c = 0; c < sourceChannels; ++c)
+          graph += (c ? "|" : "") + std::to_string(c) + ".0-" + lanes[sourceChannels][c];
+      } else {
+        // More than eight have no named layout to join onto: amerge keeps
+        // them in order (each padded to the same length above).
+        graph += "amerge=inputs=" + std::to_string(sourceChannels);
+      }
       graph += ",atrim=duration=" + std::to_string(std::max(0.0, end - mediaStartSeconds)) + tempo + "[out]";
       audioArgs.insert(audioArgs.end(), {"-filter_complex", graph, "-map", "[out]"});
     } else {
