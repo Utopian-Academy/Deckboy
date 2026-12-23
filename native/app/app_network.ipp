@@ -3663,7 +3663,7 @@ html,body{width:100%;height:100%;overflow:hidden}
     // without something saying so.
     if (upper == "HELP ALL" || upper == "HELP FULL" || upper == "?? ") {
       sendSnapshot(
-        "DECKBOY_0.01 every verb (437)\n"
+        "DECKBOY_0.01 every verb (438)\n"
         "ADDTIMER ALLGO ALLPAUSE ALLPLAY ALLSTOP ALLTAKE ANIM ANIMATION ARM AUDITION\n"
         "ARTNET ARTNETEVENT ARTNETPORT ART_NET_PORT ASCII ATEM ATEMEVENT\n"
         "ATEMTRIGGER AUDIO AUDIOCUE AUDIOENABLED AUDIOFX AUDIOGAIN AUDIOMONO\n"
@@ -3707,7 +3707,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "TIMECODEEXT FOLLOW UNFOLLOW SYNC TIME\n"
         "TIMECODELTC TIMECODEMARK TIMEOVERLAY TIMER TIMERCUE TOGGLE\n"
         "TRANSITION TRANSITIONSTYLE TRANSITIONTONEXT TRIM TRIMIN TRIMOUT\n"
-        "TUTORIAL TRACKER SEQUENCE MUSIC GEOLFO UNDO REDO TRIGGER MIDINOTE MIDIMAP MIDIIN OSCTRIGGER MEMOCUE MEMO DEVAMP CAPTIONS MEDIAMTX AUDIOTRACK MIC FIXTURE VIDEODIP\n"
+        "TUTORIAL TRACKER SEQUENCE MUSIC GEOLFO UNDO REDO TRIGGER MIDINOTE MIDIMAP MIDIIN OSCTRIGGER MEMOCUE MEMO DEVAMP CAPTIONS MEDIAMTX SCOREFEED AUDIOTRACK MIC FIXTURE VIDEODIP\n"
         "UPDATE VIDEO VIEW VJ VMIX VOICE VOLUME WARP WATCH WEBMONITOR WHEEL WIDTH WIGGLE WINDOWSOURCE XFADE\n"
         "cue indices are 1-based; every command answers OK or ERR.\n"
       );
@@ -3828,6 +3828,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "edit: UNDO | REDO - the same as ctrl+z / ctrl+y on the desk\n"
         "interface: LANGUAGE [<code>] - the desk's language (en, ar, fa, ja, zh-Hans ...); no code answers the current one\n"
         "mediamtx: MEDIAMTX [HOST <host> | ADD <stream> | PUBLISH [name]] - the media router: its streams as cues, the programme out through it\n"
+        "scoreboard: SCOREFEED [STATUS | FILE <path> | URL <address> | OFF | SET <field> <value> | CLEAR | FIELDS] - live scores for {{Home Score}} in lower thirds\n"
         "captions: CAPTIONS [STATUS|ON|OFF|GENERATE [model]] - make captions on this computer (first time: a one-off model download)\n"
         "devamp: DEVAMP [<deck>] - the looping cue plays out this pass, then ends as if it had not looped\n"
         "audio track: AUDIOTRACK [NEXT|<n>] - which of the selected cue's sound tracks plays (a second language, a commentary)\n"

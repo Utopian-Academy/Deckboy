@@ -3017,3 +3017,8 @@ haw	Tracker
 fr	INSTRUMENTS
 *	demos
 *	tracker-demo.poop
+*	SCOREFEED FILE: a file path
+*	SCOREFEED SET: a field name and a value
+*	SCOREFEED URL: an http:// or https:// address
+*	SCOREFEED: STATUS | FILE <path> | URL <address> | OFF | SET <field> <value> | CLEAR | FIELDS
+*	URL

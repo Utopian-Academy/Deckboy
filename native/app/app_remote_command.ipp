@@ -1314,6 +1314,11 @@
     // MEDIAMTX HOST <host>     -> where it runs (empty: this computer)
     // MEDIAMTX ADD <name>      -> one of its streams as a stream cue
     // MEDIAMTX PUBLISH [name]  -> the focused output's programme to it
+    // SCOREFEED ... -> the scoreboard's data, for {{fields}} in lower thirds (app_score_feed.ipp)
+    if (command == "SCOREFEED") {
+      handleScoreFeedCommand(parts);
+      return;
+    }
     if (command == "MEDIAMTX") {
       const std::string sub = parts.size() > 1 ? toUpper(parts[1]) : std::string();
       if (sub == "HOST") {

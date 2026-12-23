@@ -1310,6 +1310,7 @@
     ++motionDriverFrameCounter_;
     serviceVjLink();
     serviceVjQuantisedTake();
+    serviceScoreFeed();
     // A and B preview textures, from each deck's own decoded frame.
     //
     // This is the only picture of an individual deck the control window can

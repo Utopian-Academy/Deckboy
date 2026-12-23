@@ -231,6 +231,8 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
            << '\n';
   }
   output << "mediamtx_host\t" << escapeField(project.mediamtxHost) << '\n';
+  // Where the scoreboard's data comes from (app_score_feed.ipp); only when set.
+  if (!project.scoreFeedSource.empty()) output << "score_feed\t" << escapeField(project.scoreFeedSource) << '\n';
   output << "captions_model\t" << escapeField(project.captionsModel) << '\n';
   output << "live_captions\t" << (project.liveCaptionsEnabled ? 1 : 0) << '\n';
   output << "live_captions_source\t" << escapeField(project.liveCaptionsSource) << '\n';
@@ -1757,6 +1759,8 @@ bool applyProjectScalarLine(Project& project, const std::vector<std::string>& fi
     project.hdrSdrWhiteNits = std::clamp(safeInt(fields, 1, 203), 80, 500);
   } else if (fields[0] == "mediamtx_host") {
     project.mediamtxHost = safeString(fields, 1);
+  } else if (fields[0] == "score_feed") {
+    project.scoreFeedSource = safeString(fields, 1);
   } else if (fields[0] == "update_check") {
     project.updateCheckEnabled = safeBool(fields, 1, false);
   } else if (fields[0] == "sync_lead") {
