@@ -5422,7 +5422,7 @@ This table is generated from the list the app itself draws on **Ctrl+/**, and
 | `Shift+B` | Add browser cue |
 | `Delete` / `Bksp` | Delete selected cue(s) |
 | `Ctrl+Shift+R` | Renumber cues |
-| `Ctrl+Z` | Undo |
+| `Ctrl+Z` | Undo the last edit (a fader, the master and what is on air stay as they are) |
 | `Ctrl+Shift+Z` | Redo |
 | `Ctrl+C` | Copy selected cue settings |
 | `Ctrl+V` | Paste cue settings to selection |

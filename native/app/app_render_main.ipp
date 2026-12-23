@@ -3368,7 +3368,7 @@
         warpResetBtnRect_ = {};
       }
     }
-    int monitorLabelX = monitorTelemetryEndX + uiScaled(8);
+    int monitorLabelX = monitorTelemetryEndX + (hasLiveVideo && monitorTelemetryEndX <= liveBadge.x + liveBadge.w ? 16 : uiScaled(8));   // clear of the live star
     {
       int monitorLabelAvailW = std::max(0, infoButtonRect_.x - monitorLabelX - uiScaled(4));   // left of INFO, which it covered
       TTF_Font* monitorLabelFont = fontPixelSmall_ ? fontPixelSmall_ : fontSmall_;

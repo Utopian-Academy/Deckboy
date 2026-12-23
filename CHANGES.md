@@ -46,6 +46,10 @@
 ### Fixed
 - Recordings no longer stall at the start with ffmpeg 6.1, the version Ubuntu 24.04 installs: every take there was an empty file.
 - A clip in Motion JPEG converts its colours with one scaler for the whole clip, not a new one for every frame.
+- Fixed: **Undo leaves the faders where they are.** Ctrl+Z after renaming a cue also put the crossfader, the decks' EQ and KILLs, a playlist's level, the master volume and the dimmer back where they stood at the rename, on air. Moving a fader is not an edit, and Undo no longer touches one.
+- Fixed: in Lao, Persian and Sorani, IMPORT, SOURCE, PATTERN and CLEAR in the bottom bar were cut to English letters ("I...", "P..."). They read whole, in the desk's language.
+- Fixed: buttons in capitals stay in capitals in every language with capital letters. A row could read "BEARBEITEN folgen Laden".
+- Fixed: the program monitor's PROGRAM button covered INFO on a narrow monitor, and INFO's words were dark over the face's eyes.
 - Fixed: **a path the computer can't look up no longer ends Deckboy**: a file name that is too long, a folder nobody may read, a network drive that has gone away. A command that goes wrong now answers ERR.
 - Fixed: a remote that sends "nan" or a word where a number belongs is answered with ERR. `VJ MIX`, `MATRIX SET`, `TIMER SET` and others took it as 0 and said OK; `TIMER SET 1:30` set one second.
 - Fixed: a script that opens a new connection for every command could be turned away without a word after 32 of them in a second, and more than eight at once made some answer a second late.
