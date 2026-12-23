@@ -6427,6 +6427,37 @@ light sweep	barrido de luz
 once, from the take	una vez, desde la toma
 over and over	una y otra vez
 repeat	repetir
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 tosco, 1 normal, 2 fino. Más fino ve más lejos y cuesta más
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 tosco, 1 normal, 2 fino; más fino exige más a la tarjeta gráfica
+0 flat, 1 360 (equirectangular)	0 plano, 1 360 (equirrectangular)
+0-100%: 0 holds the camera still	0-100%: 0 deja la cámara quieta
+0-100%: flat view only, 60 to 130 degrees across	0-100%: solo vista plana, de 60 a 130 grados de ancho
+0-100%: how big the things are	0-100%: el tamaño de los objetos
+0-100%: how far the camera leans into the bends	0-100%: cuánto se inclina la cámara en las curvas
+0-100%: how fast each thing turns; 0 holds them	0-100%: qué tan rápido gira cada objeto; 0 los detiene
+0-100%: how full space is	0-100%: qué tan lleno está el espacio
+0-100%: how many ribbons wind round, 0 none	0-100%: cuántas cintas se enroscan, 0 ninguna
+0-100%: how much the path winds	0-100%: cuánto serpentea el camino
+0-100%: the neon haze	0-100%: la neblina de neón
+Bank	Inclinación
+Flat view only: 0 is 60 degrees across, 100 is 130	Solo vista plana: 0 son 60 grados de ancho, 100 son 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Plano, a través de un objetivo; o 360, toda la esfera alrededor de la cámara en un solo cuadro (equirrectangular), para cúpulas, VR y reproductores 360
+How big the things are	El tamaño de los objetos
+How far the camera leans into the bends	Cuánto se inclina la cámara en las curvas
+How fast each thing turns on its own axis	Qué tan rápido gira cada objeto sobre su propio eje
+How fast it flies. 0 holds the camera still while things turn	Qué tan rápido vuela. 0 deja la cámara quieta mientras los objetos giran
+How full space is	Qué tan lleno está el espacio
+How many striped ribbons wind round the path. 0 none	Cuántas cintas a rayas se enroscan alrededor del camino. 0 ninguna
+How much the path winds. Things move aside to keep it clear	Cuánto serpentea el camino. Los objetos se apartan para dejarlo libre
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (un vuelo por un espacio de neón, plano o 360)
+Ribbons	Cintas
+The neon haze round everything lit	La neblina de neón alrededor de todo lo que brilla
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Hacia dónde mira la cámara: 0 al frente, 180 atrás. Ponle un LFO para mirar alrededor
+bank	inclinación
+ribbons	cintas
+select a Neon Drift cue first	elige primero un cue de Neon Drift
+Look	Mirada
+look	mirada
 EDIT is on: the keys write notes	EDITAR está activo: las teclas escriben notas
 INSTRUMENTS	INSTRUMENTOS
 MUSIC CELL: no such row or channel	MUSIC CELL: no existe esa fila o canal
@@ -6454,3 +6485,16 @@ the tracker source fills its output's shape	la fuente tracker llena la forma de 
 the tracker source is 9:16, as PoopTracker's video	la fuente tracker es 9:16, como el vídeo de PoopTracker
 there is no {1}xx effect here	aquí no hay efecto {1}xx
 the demo song is not in this download	la canción de demostración no está en esta descarga
+Colours	Colores
+Objects	Objetos
+Picture on	Imagen en
+colours	colores
+objects	objetos
+picture on	imagen en
+your colours	tus colores
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 club, 1 hielo, 2 atardecer, 3 ácido, 4 mono, 5 caramelo, 6 los tuyos
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 todo, 1 formas, 2 luces, 3 juguetes, 4 solo los tuyos
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 sus propios paneles, 1 y las pantallas, 2 y los farolillos, 3 y las cintas
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	El juego de colores: club, hielo, atardecer, ácido, mono, caramelo o los tuyos, elegidos uno a uno abajo
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Qué pasa volando: todo, formas, luces, juguetes o solo tu propia imagen, logo y modelos
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Dónde se ve tu imagen: en sus propios paneles, y luego también en las pantallas de los cubos, los cristales de los farolillos y las cintas

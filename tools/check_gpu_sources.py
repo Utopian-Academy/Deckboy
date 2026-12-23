@@ -66,6 +66,22 @@ CASES = [
     ("sutekh:machine=25", 3),
     ("sutekh:machine=27,detail=0", 3),
     ("sutekh:machine=28,feedback=1,colour=0.3", 3),
+    # Neon Drift, on the CPU's full raster (detail 2): flat and 360, a long
+    # flight, the most winding path with the biggest things, no ribbons, and
+    # every colour turned.
+    ("neondrift:detail=2", 3),
+    ("neondrift:360,detail=2", 3),
+    ("neondrift:detail=2,speed=1,look=0.3", 20),
+    ("neondrift:360,detail=2,wind=1,size=1,density=1", 5),
+    ("neondrift:detail=2,ribbons=0,colour=0.5,lens=1,bank=1", 4),
+    ("neondrift:360,detail=2,speed=1", 900),   # far down the path: the float clock still agrees
+    # The operator's own things (made by own_assets below, in the work
+    # folder): a model among everything, only yours with three models, a
+    # colour set and yours. The logo and the picture need ffmpeg to decode.
+    ("neondrift:detail=2,model={octa},mix17=1,palette=3", 6),
+    ("neondrift:360,detail=2,objects=4,model={octa},model={knot},model={box},density=1,size=1", 4),
+    ("neondrift:detail=2,palette=6,c1=ff0000,c2=00ff00,c3=0000ff,objects=1,mix1=1,mix3=0", 5),
+    ("neondrift:detail=2,logo={logo},picture={picture},on=3,mix15=1,mix16=1,palette=5", 7),
     # Swirl's Echo: the newest rings, the extra eyes coming in, a tight wind
     # zoomed out, and big rings in mono with no flow.
     ("swirl:echo,palette=3", 2),
@@ -116,12 +132,86 @@ def compare(a, b):
     return total / (n * 3), far * 100.0 / n
 
 
+def own_assets(work):
+    """Small files of the operator's own kind for Neon Drift's cases: an OBJ
+    octahedron, a knotted tube (OBJ), an STL box, a logo (a PPM ring on a
+    flat corner colour, so it is keyed by that colour) and a picture (PPM)."""
+    import math
+    import shutil
+    out = {}
+    octa = work / "nd-octa.obj"
+    octa.write_text("v 1 0 0\nv -1 0 0\nv 0 1 0\nv 0 -1 0\nv 0 0 1\nv 0 0 -1\n"
+                    "f 1 3 5\nf 3 2 5\nf 2 4 5\nf 4 1 5\nf 3 1 6\nf 2 3 6\nf 4 2 6\nf 1 4 6\n")
+    out["octa"] = str(octa)
+    lines, n, m = [], 96, 12
+    for i in range(n):
+        t = 2 * math.pi * i / n
+        c = ((2 + math.cos(3 * t)) * math.cos(2 * t), (2 + math.cos(3 * t)) * math.sin(2 * t), math.sin(3 * t))
+        for j in range(m):
+            a = 2 * math.pi * j / m
+            lines.append("v %.4f %.4f %.4f" % (c[0] + 0.4 * math.cos(a) * math.cos(2 * t),
+                                                c[1] + 0.4 * math.cos(a) * math.sin(2 * t), c[2] + 0.4 * math.sin(a)))
+    for i in range(n):
+        for j in range(m):
+            a, b = i * m + j + 1, i * m + (j + 1) % m + 1
+            c2, d = ((i + 1) % n) * m + (j + 1) % m + 1, ((i + 1) % n) * m + j + 1
+            lines.append("f %d %d %d %d" % (a, b, c2, d))
+    knot = work / "nd-knot.obj"
+    knot.write_text("\n".join(lines) + "\n")
+    out["knot"] = str(knot)
+    tris = []
+    for ax in range(3):
+        for sgn in (-1, 1):
+            q = [[0, 0, 0] for _ in range(4)]
+            u, v = (ax + 1) % 3, (ax + 2) % 3
+            for k, (du, dv) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
+                q[k][ax], q[k][u], q[k][v] = sgn * 0.6, du * 1.0, dv * 0.4
+            if sgn < 0:
+                q.reverse()
+            tris += [(q[0], q[1], q[2]), (q[0], q[2], q[3])]
+    stl = ["solid box"]
+    for t in tris:
+        stl.append("facet normal 0 0 0\nouter loop")
+        stl += ["vertex %g %g %g" % tuple(p) for p in t]
+        stl.append("endloop\nendfacet")
+    stl.append("endsolid box")
+    box = work / "nd-box.stl"
+    box.write_text("\n".join(stl) + "\n")
+    out["box"] = str(box)
+    if shutil.which("ffmpeg"):
+        w, h = 120, 60
+        px = bytearray()
+        for y in range(h):
+            for x in range(w):
+                r = math.hypot((x - w / 2) / (w / 2), (y - h / 2) / (h / 2))
+                px += bytes((255, 200, 40)) if 0.55 < r < 0.9 else bytes((10, 10, 10))
+        logo = work / "nd-logo.ppm"
+        logo.write_bytes(b"P6 %d %d 255\n" % (w, h) + bytes(px))
+        out["logo"] = str(logo)
+        w, h = 160, 90
+        px = bytearray()
+        for y in range(h):
+            for x in range(w):
+                px += bytes(((x * 255) // w, (y * 255) // h, 255 if (x // 20 + y // 15) % 2 else 60))
+        picture = work / "nd-picture.ppm"
+        picture.write_bytes(b"P6 %d %d 255\n" % (w, h) + bytes(px))
+        out["picture"] = str(picture)
+    return out
+
+
 def offline(exe, work, only=None):
     failures = 0
+    own = own_assets(work)
     for pattern, t in CASES:
         if only and not pattern.startswith(only):
             continue
-        tag = re.sub(r"[^a-z0-9]+", "_", pattern)
+        if "{" in pattern:
+            try:
+                pattern = pattern.format(**own)
+            except KeyError as missing:
+                print("SKIP  %-48s needs %s (no ffmpeg here)" % (pattern[:48], missing))
+                continue
+        tag = re.sub(r"[^a-z0-9]+", "_", pattern)[-80:]
         cpu, gpu = work / (tag + "-cpu.ppm"), work / (tag + "-gpu.ppm")
         env = dict(os.environ, SDL_AUDIODRIVER="dummy")
         subprocess.run([exe, "--pattern-dump", pattern, str(cpu), "960x540", str(t)], env=env,

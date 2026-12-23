@@ -2,10 +2,11 @@
 """Every line the tutorials say, for the translation catalogues.
 
 The basics tour (app_tutorial.ipp), part two's lessons and the lesson list
-(app_lessons.ipp) and Bug Swat (app_bugswat.ipp) are translated a whole line
-at a time (lessonText), so a catalogue entry has to be the exact English line.
-This lists them, so a catalogue can be written from the list and checked
-against it as the lessons change.
+(app_lessons.ipp and the app_lesson_*.ipp files it includes) and Bug Swat
+(app_bugswat.ipp) are translated a whole line at a time (lessonText), so a
+catalogue entry has to be the exact English line. This lists them, so a
+catalogue can be written from the list and checked against it as the lessons
+change.
 
     py -3 tools/lesson_strings.py                 # every line, one per row
     py -3 tools/lesson_strings.py --check de      # what data/lang/de.tsv lacks
@@ -23,6 +24,16 @@ ROOT = Path(__file__).resolve().parents[1]
 LIT = re.compile(r'"((?:[^"\\]|\\.)*)"')
 NEWLINE = "\n"
 ESCAPED_NEWLINE = "\\" + "n"
+
+
+def lessons_source():
+    """app_lessons.ipp with the files it includes put back where they stand."""
+    folder = ROOT / "native/app"
+    out = []
+    for line in (folder / "app_lessons.ipp").read_text(encoding="utf-8").split("\n"):
+        m = re.match(r'#include "(app_lesson_[a-z_]+\.ipp)"$', line)
+        out.append((folder / m.group(1)).read_text(encoding="utf-8") if m else line)
+    return "\n".join(out)
 
 
 def unescape(text):
@@ -81,7 +92,7 @@ def collect():
 
     # The guests' names stay English wherever they appear: the faces table in
     # the lessons, and the voices cast for them in the tour's file.
-    lessons_src = strip_comments((ROOT / "native/app/app_lessons.ipp").read_text(encoding="utf-8"))
+    lessons_src = strip_comments(lessons_source())
     faces_at = lessons_src.index("static const GuestFace kFaces[] = {")
     faces_end = lessons_src.index("if (!name) return nullptr;", faces_at)
     guest_names = set(re.findall(r'\{"([^"]+)",\s*\{', lessons_src[faces_at:faces_end]))
@@ -109,7 +120,7 @@ def collect():
         if prose(m.group(1)) or (title(m.group(1)) and not m.group(1).startswith("TEST ")):
             add(m.group(1))
 
-    lessons = strip_comments((ROOT / "native/app/app_lessons.ipp").read_text(encoding="utf-8"))
+    lessons = strip_comments(lessons_source())
     # The guests' faces carry no words; their names stay English.
     faces_from = lessons.index("static const GuestFace kFaces[] = {")
     faces_to = lessons.index("if (!name) return nullptr;", faces_from)

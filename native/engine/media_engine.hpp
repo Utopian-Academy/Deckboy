@@ -137,6 +137,15 @@ class MediaEngine {
   // version.
   static bool planGpuSource(const Cue& cue, double animTime, int width, int height,
                             deckboy::gpu::SourcePlan& plan);
+  // A Neon Drift cue's own files (its picture, logo and models) start loading
+  // in the background the first time they are drawn; this waits, up to
+  // timeoutMs, until every one has loaded or failed (a dump and a test, which
+  // must not draw the moment before they arrive). True when all are in.
+  static bool awaitNeonDriftAssets(const Cue& cue, int timeoutMs);
+  // Neon Drift's CPU picture lowers its raster while frames come slowly (a
+  // processor with no usable card). Off for reference dumps, which must draw
+  // at the detail's own raster.
+  static void setNeonDriftAdaptive(bool on);
   // The desk's small picture of a source made on the card, at frame's size
   // (set by the caller), traced on the CPU at a quarter of the rays.
   static void buildGpuSourceDeskPicture(DecodedFrame& frame, const Cue& cue, double animTime);
@@ -820,6 +829,11 @@ class MediaEngine {
   // real pause steps by about its own length; a misreading would sit just
   // over the 30 ms line.
   double avLastStepMs() const { return avLastStepMs_; }
+  // Times the picture was re-anchored at once because it was more than
+  // 150 ms off the sound (a break: a long pause, a device dropout, the start
+  // of playback), and how far off it was the last time (raw, ms).
+  std::uint64_t avBreakCount() const { return avBreakCount_; }
+  double avLastBreakMs() const { return avLastBreakMs_; }
   bool reachedEnd();                      // true once playback reached the end
   // The cue is in a SEQUENCE group: a hold at its end still signals the end,
   // so the group goes on to its next cue. Cleared by every loadCue.
@@ -2004,6 +2018,8 @@ class MediaEngine {
   Uint64 clockDriftOverSinceMs_ = 0;
   std::uint64_t avStepCount_ = 0;
   double avLastStepMs_ = 0.0;
+  std::uint64_t avBreakCount_ = 0;
+  double avLastBreakMs_ = 0.0;
   double clockDriftFast_ = 0.0;   // the error smoothed over 0.1 s, for the step
   bool clockDriftFastPrimed_ = false;
   std::chrono::steady_clock::time_point clockDriftFastTick_{};
