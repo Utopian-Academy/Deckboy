@@ -132,6 +132,12 @@ class RackPlugin final : public MixPlugin {
     return instance_->saveState();
   }
 
+  // What it was given is taken in, and it is asked again how late it is.
+  void settle() {
+    instance_->settle();
+    waiting_ = false;
+  }
+
   Out out() const { return out_.load(std::memory_order_relaxed); }
   // The share of the time there is that it takes, 0-1, over the last half second.
   float load() const { return load_.load(std::memory_order_relaxed); }
@@ -192,20 +198,39 @@ class PluginRack {
           newlyMissing_.push_back(e.id);
         }
       }
+      bool given = !e.claimed;   // just opened
       e.claimed = false;
       // The song's settings when they are not the ones it was last given: it
       // was just opened, or an undo or the wire put others in the song.
       if (e.plugin && e.settings != fx.pluginState) {
         if (!fx.pluginState.empty()) e.plugin->instance().loadState(fx.pluginState);
         e.settings = fx.pluginState;
+        given = true;
       }
       if (e.plugin) pushKnobs(*e.plugin, fx);
+      if (e.plugin && given) e.plugin->settle();   // how late it is depends on them
     }
     entries_ = std::move(next);
+    for (Entry& e : entries_) e.latency = e.plugin ? e.plugin->latencyFrames() : 0;
     return makeRig(song, rate_, [this](int kind, int which, int slot) -> std::shared_ptr<MixPlugin> {
       const Entry* e = find(StripRef {kind, which}, slot);
       return e ? e->plugin : nullptr;
     });
+  }
+
+  // A plugin whose look-ahead was turned is stopped and started, as the format
+  // has it. True when one is late by another amount now: the rig has to be
+  // built again, or its strip is out of step with the others. On the thread
+  // that mixes, between blocks.
+  bool latencyMoved() {
+    bool moved = false;
+    for (const Entry& e : entries_) {
+      if (!e.plugin || e.plugin->out() != RackPlugin::Out::No) continue;
+      const int was = e.latency;
+      if (e.plugin->instance().latencyMoved()) e.plugin->settle();
+      moved |= e.plugin->latencyFrames() != was;
+    }
+    return moved;
   }
 
   // Forget which plugins were not found, so they are looked for again.
@@ -268,6 +293,7 @@ class PluginRack {
     std::string id;
     std::shared_ptr<RackPlugin> plugin;   // null: not on this machine
     std::string settings;                 // the state it was last given, or gave
+    int latency = 0;                      // as the rig in use has it
     bool claimed = false;
     bool told = false;
   };
