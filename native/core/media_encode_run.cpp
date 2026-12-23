@@ -453,7 +453,7 @@ EncodeResult encodeMedia(const EncodeJob& job, const Progress& progress, const C
 }
 
 Trial tryEncode(const std::string& source, const Settings& settings, const std::string& stateDir, double at, bool detail,
-                int maxWidth, int maxHeight, const Cancel& cancel) {
+                int maxWidth, int maxHeight, const Cancel& cancel, const TrialSoFar& soFar) {
   Trial t;
   t.source = probeFacts(source);
   if (stopped(cancel)) return t;
@@ -485,9 +485,16 @@ Trial tryEncode(const std::string& source, const Settings& settings, const std::
   const Range& first = stretches.front();
   const double inside = std::clamp(look - first.start, 0.0, std::max(0.0, first.seconds - 0.1));
   if (t.source.video) t.before = stillOf(source, t.source, first.start + inside, machine.lutFile, detail, maxWidth, maxHeight, cancel);
+  if (soFar && !stopped(cancel)) soFar(t);
 
   double seconds = 0.0, took = 0.0;
   double bytes = 0.0;
+  auto reckon = [&]() {
+    if (seconds <= 0.0) return;
+    t.bytes = static_cast<std::uint64_t>(bytes / seconds * length);
+    // The check afterwards reads the file back: about a tenth again.
+    t.encodeSeconds = took / seconds * length * 1.1 + 1.0;
+  };
   for (std::size_t i = 0; i < stretches.size() && !stopped(cancel); ++i) {
     const Plan piece = planEncode(t.source, settings, machine, source, "OUT", stretches[i]);
     const fs::path file = piece.sequence ? dir / ("try-" + mark) : dir / ("try-" + mark + "." + piece.extension);
@@ -525,14 +532,11 @@ Trial tryEncode(const std::string& source, const Settings& settings, const std::
     }
     removeQuietly(file);
     if (!ok) break;
+    reckon();
+    if (i == 0 && soFar && !stopped(cancel)) soFar(t);
   }
   fs::remove(log, ec);
   if (stopped(cancel)) return t;
-  if (seconds > 0.0) {
-    t.bytes = static_cast<std::uint64_t>(bytes / seconds * length);
-    // The check afterwards reads the file back: about a tenth again.
-    t.encodeSeconds = took / seconds * length * 1.1 + 1.0;
-  }
   t.done = true;
   return t;
 }

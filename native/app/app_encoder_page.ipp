@@ -442,9 +442,15 @@
     return false;
   }
 
+  // ONE MEASUREMENT AT A TIME: a play test, a trial or the queue. Two at once
+  // each run at half speed, and a clip that plays well would be called heavy.
+  bool encoderQueueRuns() const {
+    return std::any_of(conversionJobs_.begin(), conversionJobs_.end(), [](const auto& job) { return job.state == ConversionState::Running; });
+  }
+
   void servicePlayTests() {
     if (playTestRun_.valid()) {
-      if (anythingPlaying() && playTestCancel_) playTestCancel_->store(true);
+      if ((anythingPlaying() || encoderQueueRuns()) && playTestCancel_) playTestCancel_->store(true);
       if (playTestRun_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
       const double speed = playTestRun_.get();
       const bool cancelled = playTestCancel_ && playTestCancel_->load();
@@ -459,10 +465,7 @@
       }
       return;
     }
-    if (playTests_.empty() || !probeFutures_.empty() || !probeQueue_.empty() || anythingPlaying()) return;
-    for (const auto& job : conversionJobs_) {
-      if (job.state == ConversionState::Running) return;
-    }
+    if (playTests_.empty() || !probeFutures_.empty() || !probeQueue_.empty() || anythingPlaying() || encoderTrialRun_.valid() || encoderQueueRuns()) return;
     for (auto& [path, test] : playTests_) {
       if (test.done) continue;
       playTestPath_ = path;
@@ -525,7 +528,9 @@
   bool encoderLookClose_ = false;     // its own pixels instead of the whole picture
   std::future<deckboy::encode::Trial> encoderTrialRun_;
   std::shared_ptr<std::atomic<bool>> encoderTrialCancel_;
-  deckboy::encode::Trial encoderTrial_;
+  deckboy::encode::Trial encoderTrial_;      // not `done` while the rest of it is still being tried
+  struct EncoderTrialNews { std::mutex mutex; bool fresh = false; deckboy::encode::Trial trial; };
+  std::shared_ptr<EncoderTrialNews> encoderTrialNews_;
   std::string encoderTrialKey_, encoderTrialRunningKey_, encoderTrialWantedKey_;
   Uint64 encoderTrialWantedAt_ = 0;
   Uint64 encoderPageDrawnAt_ = 0;
@@ -544,15 +549,26 @@
     SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND);
   }
 
+  void takeEncoderTrial(deckboy::encode::Trial&& t) {
+    encoderTrial_ = std::move(t);
+    encoderTrialKey_ = encoderTrialRunningKey_;
+    showEncoderStill(encoderBeforeTex_, encoderBeforeSize_, encoderTrial_.before);
+    showEncoderStill(encoderAfterTex_, encoderAfterSize_, encoderTrial_.after);
+  }
+
   void serviceEncoderTrial() {
+    // What it has found so far: the picture before shows at once, and the one
+    // after as soon as the first stretch is made.
+    if (encoderTrialRun_.valid() && encoderTrialNews_ && !encoderTrialCancel_->load()) {
+      std::lock_guard<std::mutex> lock(encoderTrialNews_->mutex);
+      if (encoderTrialNews_->fresh) takeEncoderTrial(std::move(encoderTrialNews_->trial));
+      encoderTrialNews_->fresh = false;
+    }
     if (encoderTrialRun_.valid() && encoderTrialRun_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
       deckboy::encode::Trial t = encoderTrialRun_.get();
       const bool cancelled = encoderTrialCancel_ && encoderTrialCancel_->load();
       if (t.done && !cancelled) {
-        encoderTrial_ = std::move(t);
-        encoderTrialKey_ = encoderTrialRunningKey_;
-        showEncoderStill(encoderBeforeTex_, encoderBeforeSize_, encoderTrial_.before);
-        showEncoderStill(encoderAfterTex_, encoderAfterSize_, encoderTrial_.after);
+        takeEncoderTrial(std::move(t));
         if (encoderTrial_.bytes > 0) {
           const std::string measured = encoderTrialRunningKey_.substr(0, encoderTrialRunningKey_.rfind("|@"));
           encoderMeasured_[measured] = {encoderTrial_.bytes, encoderTrial_.encodeSeconds};
@@ -573,21 +589,22 @@
       encoderTrialWantedAt_ = now;
     }
     if (encoderTrialRun_.valid()) {
-      if (want != encoderTrialRunningKey_ && encoderTrialCancel_) encoderTrialCancel_->store(true);
+      if ((want != encoderTrialRunningKey_ || encoderQueueRuns()) && encoderTrialCancel_) encoderTrialCancel_->store(true);
       return;
     }
-    // Settled for a moment, not already shown, and not while the queue works:
-    // two encodes at once would each be measured at half speed.
-    if (want.empty() || want == encoderTrialKey_ || now - encoderTrialWantedAt_ < 400) return;
-    for (const auto& job : conversionJobs_) {
-      if (job.state == ConversionState::Running) return;
-    }
+    // Settled for a moment, not already shown, and nothing else at work.
+    if (want.empty() || (want == encoderTrialKey_ && encoderTrial_.done) || now - encoderTrialWantedAt_ < 400 || playTestRun_.valid() || encoderQueueRuns()) return;
     encoderTrialRunningKey_ = want;
     encoderTrialCancel_ = std::make_shared<std::atomic<bool>>(false);
+    encoderTrialNews_ = std::make_shared<EncoderTrialNews>();
     encoderTrialRun_ = std::async(std::launch::async,
       [file = encoderSubject_, settings = encoderSettingsFor(encoderSubject_), state = Paths::stateDir().string(),
-       at = encoderLookAt_, close = encoderLookClose_, cancel = encoderTrialCancel_]() {
-        return deckboy::encode::tryEncode(file, settings, state, at, close, 640, 360, cancel);
+       at = encoderLookAt_, close = encoderLookClose_, cancel = encoderTrialCancel_, news = encoderTrialNews_]() {
+        return deckboy::encode::tryEncode(file, settings, state, at, close, 640, 360, cancel, [&news](const deckboy::encode::Trial& soFar) {
+          std::lock_guard<std::mutex> lock(news->mutex);
+          news->trial = soFar;
+          news->fresh = true;
+        });
       });
   }
 
