@@ -222,7 +222,7 @@ if (Test-Path $DataSrc) {
     # whisper-cli someone placed by hand. None of it is the package's. And the
     # colour tables an operator added for the effect colour picker: theirs,
     # possibly licensed (a Pantone table), never the package's.
-    foreach ($StaleDir in @("models", "captions", "captions-work", "whisper", "colours")) {
+    foreach ($StaleDir in @("models", "captions", "captions-work", "whisper", "colours", "upscaler")) {
         $StaleState = Join-Path (Join-Path $StageDir "data") $StaleDir
         if (Test-Path $StaleState) {
             Remove-Item $StaleState -Recurse -Force

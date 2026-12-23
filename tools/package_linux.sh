@@ -202,7 +202,7 @@ if [ -d "$REPO_ROOT/data" ]; then
   # whisper-cli someone placed by hand. None of it is the package's. And the
   # colour tables an operator added for the effect colour picker: theirs,
   # possibly licensed (a Pantone table), never the package's.
-  for stale_dir in models captions captions-work whisper colours; do
+  for stale_dir in models captions captions-work whisper colours upscaler; do
     if [ -d "$STAGE_DIR/data/$stale_dir" ]; then
       rm -rf "$STAGE_DIR/data/$stale_dir"
       echo "  - stripped data/$stale_dir/ (build-machine state)"
