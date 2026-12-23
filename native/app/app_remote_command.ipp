@@ -5931,6 +5931,9 @@
       } else if (sub == "ON" || sub == "OFF") {
         setWebMonitorEnabled(sub == "ON");
         report();
+      } else if (sub == "HTTPS") {
+        // Encryption for the monitor and phone control (app_web_https.ipp).
+        handleWebHttpsCommand(parts);
       } else if (sub == "SHARE" && parts.size() > 2) {
         setWebMonitorShare(toUpper(parts[2]) == "ON");
         report();

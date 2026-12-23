@@ -3564,6 +3564,10 @@ struct Project {
   // switch on by accident. An optional PIN gates every page.
   bool webMonitorEnabled = false;
   int webMonitorPort = 8090;
+  // ENCRYPTION (app_web_https.ipp): the same pages and phone control over
+  // HTTPS on a port of their own, and the network sent there from plain HTTP.
+  bool webHttpsEnabled = false;
+  int webHttpsPort = 8443;
   bool webMonitorShareLan = false;
   std::string webMonitorPin;
   int webMonitorMaxHeight = 1080;       // encoded maximum picture height; 2160 is available
