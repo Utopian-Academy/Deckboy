@@ -2553,15 +2553,16 @@ export function buildActions(self) {
 					disableAutoExpression: true,
 					label: 'Do',
 					id: 'what',
-					default: 'PLAY',
+					default: 'play',
 					choices: [
-						{ id: 'PLAY', label: 'Play the song' },
-						{ id: 'PLAY PATTERN', label: 'Loop the pattern' },
-						{ id: 'STOP', label: 'Stop' },
+						{ id: 'play', label: 'Play the song' },
+						{ id: 'pattern', label: 'Loop the pattern' },
+						{ id: 'stop', label: 'Stop' },
 					],
 				},
 			],
-			callback: ({ options }) => send(`MUSIC ${options.what ?? 'PLAY'}`),
+			callback: ({ options }) =>
+				send(options.what === 'stop' ? 'MUSIC STOP' : options.what === 'pattern' ? 'MUSIC PLAY PATTERN' : 'MUSIC PLAY'),
 		},
 		tracker_channel: {
 			name: 'Music tracker: mute / solo a channel',
@@ -2610,10 +2611,10 @@ export function buildActions(self) {
 					disableAutoExpression: true,
 					label: 'Chain',
 					id: 'chain',
-					default: 'FX',
+					default: 'fx',
 					choices: [
-						{ id: 'FX', label: 'Sound' },
-						{ id: 'PIC', label: 'Picture' },
+						{ id: 'fx', label: 'Sound' },
+						{ id: 'pic', label: 'Picture' },
 					],
 				},
 				{ type: 'textinput', label: 'Channel, or for sound a send or MASTER', id: 'strip', default: '1', useVariables: true },
@@ -2631,7 +2632,7 @@ export function buildActions(self) {
 				},
 			],
 			callback: async ({ options }) => {
-				const picture = options.chain === 'PIC'
+				const picture = options.chain === 'pic'
 				const strip = String(options.strip ?? '').trim().toUpperCase()
 				const effect = Math.min(8, Math.max(1, Math.round(Number(options.effect) || 1)))
 				if (!(picture ? /^([1-9]|10)$/ : /^([1-9]|10|S[1-4]|MASTER)$/).test(strip)) return
