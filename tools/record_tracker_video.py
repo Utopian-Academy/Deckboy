@@ -21,11 +21,19 @@ sound. Run it again whenever the tracker's page changes:
     --crop      the page's part of the desk, as fractions x0,y0,x1,y1 of the
                 UI snapshot (default: the pattern, its row numbers and first
                 three channels at the desk's default size)
+    --commands  a file of remote commands sent once the song is loaded, one a
+                line (a mix: MUSIC FX, SEND, KNOB, CELL ...); # starts a note
+    --players   the players' size, WxH (default 1080x960)
+    --no-page   only the players and the timing file: for a video that draws
+                its own picture of the notes (tools/lanes_tracker_video.py)
 
-Writes tracker-at-work.mp4 (1080 x 1920: the page above, the players below)
-and tracker-at-work-page.png, a whole-desk picture to check the crop against.
+Writes tracker-at-work.mp4 (1080 x 1920: the page above, the players below),
+tracker-at-work-page.png, a whole-desk picture to check the crop against, and
+tracker-at-work.json: where each row of the song falls in the video, for
+tools/annotate_tracker_video.py to put its notes on.
 """
 import argparse
+import json
 import os
 import re
 import shutil
@@ -33,6 +41,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,6 +50,22 @@ from example_show_runtime import Runtime  # noqa: E402
 
 SEED = "update_check\t0\nui_sounds\t0\nui_scale\t1.0\n"
 SLOW = 4    # the song is pictured at a quarter of its tempo
+
+
+def write_timing(out, players, ffmpeg, song, bpm, speed, row_s, size, lead=None):
+    """Where each row of the song falls in the video, for the notes drawn over it."""
+    if lead is None:
+        probe = subprocess.run([ffmpeg, "-nostdin", "-i", str(players), "-af", "silencedetect=n=-45dB:d=0.02",
+                                "-f", "null", "-"], capture_output=True, text=True).stderr
+        m = re.search(r"silence_end: ([\d.]+)", probe)
+        lead = float(m.group(1)) if m and float(m.group(1)) < 1.0 else 0.0
+    pw, ph = (int(v) for v in size.lower().split("x"))
+    (out / "tracker-at-work.json").write_text(json.dumps({
+        "lead": lead, "row_seconds": row_s, "bpm": bpm, "speed": speed,
+        "rows": [len(p) for p in song["patterns"]], "order": song["order"],
+        "views": {"drums": "rows 32-63 of the middle patterns", "tune": "the rest"},
+        "size": [pw, 960 + ph], "page": [0, 0, pw, 960], "players": [0, 960, pw, ph],
+        "players_file": str(players)}, indent=1))
 
 
 def music(db):
@@ -67,6 +92,9 @@ def main():
     ap.add_argument("--out", default="tracker-music")
     ap.add_argument("--song", default=str(ROOT / "data" / "demos" / "tracker-collage.poop"))
     ap.add_argument("--crop", default="0.288,0.314,0.512,0.745")
+    ap.add_argument("--commands", default=None)
+    ap.add_argument("--players", default="1080x960", help="the players' render, WxH")
+    ap.add_argument("--no-page", action="store_true", help="the players and the timing only, no page")
     args = ap.parse_args()
     from PIL import Image
     out = Path(args.out).resolve()
@@ -92,6 +120,24 @@ def main():
                 if m and int(m.group(1)) + int(m.group(2)) == int(m.group(3)):
                     break
                 time.sleep(0.5)
+            if args.commands:
+                for line in Path(args.commands).read_text(encoding="utf-8").splitlines():
+                    line = line.split("#", 1)[0].strip() if not line.lstrip().startswith("MUSIC CELL") else line.strip()
+                    if not line:
+                        continue
+                    reply = db.send(line)
+                    if not reply.startswith("OK"):
+                        print("  %s -> %s" % (line, reply))
+            # The order as it is now, and each pattern's rows from the file
+            # (a pattern the commands added has the default 64).
+            m = re.search(r"order=([0-9A-Fa-f ]+)", db.send("MUSIC SONG"))
+            db_song = {"order": [int(x, 16) for x in m.group(1).split()] if m else [], "patterns": []}
+            with zipfile.ZipFile(args.song) as z:
+                for name in sorted(n for n in z.namelist() if re.match(r"patterns/[0-9A-Fa-f]{2}\.txt$", n)):
+                    db_song["patterns"].append([ln for ln in z.read(name).decode("utf-8", "replace").splitlines()
+                                                if re.match(r"[0-9A-F]{2} \|", ln)])
+            while len(db_song["patterns"]) <= max(db_song["order"] or [0]):
+                db_song["patterns"].append([""] * 64)
             st = music(db)
             bpm = int(st.get("bpm", "145"))
             speed = int(st.get("speed", "6"))
@@ -101,11 +147,15 @@ def main():
             players = out / "tracker-at-work-players.mp4"
             if players.exists():
                 players.unlink()
-            db.send("MUSIC RENDER %s 0 1080x960" % players)
+            db.send("MUSIC RENDER %s 0 %s" % (players, args.players))
             deadline = time.monotonic() + 300
             while time.monotonic() < deadline and 'render="rendered' not in db.send("MUSIC"):
                 time.sleep(0.5)
             db.send("MUSIC SHAPE 916")
+            if args.no_page:
+                row_s = speed * 2.5 / bpm
+                write_timing(out, players, ffmpeg, db_song, bpm, speed, row_s, args.players)
+                return 0
             # The page, a picture at a time, at a quarter of the tempo.
             db.send("MUSIC BPM %d" % max(32, bpm // SLOW))
             db.send("UISNAP %s" % (out / "tracker-at-work-page.bmp"))
@@ -195,6 +245,7 @@ def main():
                         "[p][1:v]vstack=2,format=yuv420p[v]" % lead,
                         "-map", "[v]", "-map", "1:a", "-shortest", "-c:v", "libx264", "-crf", "23", "-preset", "slow",
                         "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(final)], check=True)
+        write_timing(out, players, ffmpeg, db_song, bpm, speed, row_s, args.players, lead=lead)
         print("wrote %s (page lead %.3f s)" % (final, lead))
         return 0
     finally:
