@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The tracker lesson, card by card, with pictures and a before-and-after clip.
+"""The tracker lessons, card by card, with pictures and a before-and-after clip.
 
 WHY THIS EXISTS. James, 2026-12-22, on the Deckboy Collage demo song:
 "this will be part of the new lesson teaching the tracker?" The lesson plays
@@ -8,6 +8,11 @@ pattern again. check_lessons.py walks every lesson with SHOW ME; this one
 keeps a picture of each card for a person to look at, checks that the swap and
 the note landed in the song itself, and renders the first pattern before and
 after them, so the difference can be heard as well as read.
+
+The second lesson, The mixer (trackermix), is walked the same way: a low pass
+on the bass's strip, J for its frequency, a kaleidoscope on its picture, and
+J written in pattern 01, each read back from the song, and the first two
+patterns rendered before and after.
 
     python tools/check_tracker_lesson.py --exe build/Deckboy --out build/tracker-music
 """
@@ -107,6 +112,85 @@ def render(db, out, name, ffmpeg, seconds=7, size="540x960"):
     return path if ok else None
 
 
+def bass_line(song, pattern, row):
+    """The Bass channel (the third) of one row, from MUSIC SONG's reply."""
+    part = song.split("=== PATTERN %02X ===" % pattern, 1)
+    if len(part) < 2:
+        return ""
+    m = re.search(r"(?:^|// )%02X \| [^|]*\|[^|]*\| ([^|/]*)" % row, part[1].split("=== PATTERN", 1)[0])
+    return m.group(1).strip() if m else ""
+
+
+def walk(db, out, prefix, renders, after=None):
+    """Every card with SHOW ME, a picture of each; renders[step] runs on arriving
+    there, after[step] once SHOW ME has passed it."""
+    step, count, reply = step_of(db)
+    while step is not None:
+        time.sleep(3.0)
+        _, _, reply = step_of(db)
+        words = re.search(r"step \d+ of \d+ ((?:[A-Z0-9'!.+]+ ?)+)", reply)
+        title = re.sub(r"[^a-z0-9]+", "-", words.group(1).lower()).strip("-") if words else ""
+        snap(db, out, "%s-%02d-%s" % (prefix, step, title or "card"))
+        if step in renders:
+            renders[step]()
+        if step == count:
+            break
+        db.send("TUTORIAL SHOWME")
+        deadline = time.monotonic() + 8
+        now = step
+        while time.monotonic() < deadline and now == step:
+            time.sleep(0.2)
+            now, _, reply = step_of(db)
+        note("%s: step %d passes by what SHOW ME did" % (prefix, step), now == step + 1, reply)
+        if now == step:
+            break
+        if after and step in after:
+            after[step]()
+        step = now
+    return step, count
+
+
+def mixer(db, out, ffmpeg):
+    print("check: the mixer lesson, card by card")
+    db.send("LESSONS START trackermix")
+    step, count, reply = step_of(db)
+    note("the mixer lesson starts on step 1 of 8", step == 1 and count == 8, reply)
+    ok, reply = wait_loaded(db)
+    note("its song's clips are read", ok, reply)
+    took = {}
+
+    def before():
+        if ffmpeg:
+            took["before"] = render(db, out, "mixer-before", ffmpeg, 14)
+
+    def playing():
+        time.sleep(3.0)   # past row 20 (2.1 s in), where the filter opens
+        snap(db, out, "mixer-07-playing")
+
+    step, count = walk(db, out, "mixer", {2: before}, {7: playing})
+    note("the mixer lesson reaches its last card", step == count, step)
+    song = db.send("MUSIC SONG")
+    chain, knobs, picture = db.send("MUSIC FX 3"), db.send("MUSIC KNOB 3"), db.send("MUSIC PIC 3")
+    note("the bass's strip has a low pass", "lpf" in chain, chain[:300])
+    note("J turns its frequency", "J:fx1.a" in knobs, knobs[:300])
+    note("the bass's picture has a kaleidoscope", "kaleidoscope" in picture, picture[:300])
+    note("J20 on row 00 of pattern 01", bass_line(song, 1, 0).endswith("J20"), bass_line(song, 1, 0))
+    note("JFF on row 20 of pattern 01", bass_line(song, 1, 0x20).endswith("JFF"), bass_line(song, 1, 0x20))
+    if ffmpeg:
+        db.send("MUSIC STOP")
+        after = render(db, out, "mixer-after", ffmpeg, 14)
+        ok = bool(took.get("before") and after)
+        note("the first two patterns rendered before and after", ok, (took.get("before"), after))
+        if ok:
+            joined = out / "mixer-before-and-after.mp4"
+            run = subprocess.run([ffmpeg, "-nostdin", "-loglevel", "error", "-y", "-i", str(took["before"]), "-i",
+                                  str(after), "-filter_complex", "[0:v][0:a][1:v][1:a]concat=n=2:v=1:a=1[v][a]",
+                                  "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac",
+                                  str(joined)], capture_output=True, text=True)
+            note("...joined into one clip", run.returncode == 0 and joined.exists(), run.stderr[-300:])
+    db.send("TUTORIAL EXIT")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--exe", required=True)
@@ -179,6 +263,8 @@ def main():
                                          capture_output=True, text=True)
                     note("...joined into one clip", run.returncode == 0 and joined.exists(), run.stderr[-300:])
             db.send("TUTORIAL EXIT")
+            time.sleep(1.0)
+            mixer(db, out, ffmpeg)
     finally:
         shutil.rmtree(work, ignore_errors=True)
     print()

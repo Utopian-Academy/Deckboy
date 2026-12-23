@@ -958,7 +958,13 @@
       std::ofstream f(folder / "CREDITS.txt", std::ios::binary);
       f.write(imp.credits.data(), static_cast<std::streamsize>(imp.credits.size()));
     }
-    musicStop();
+    {
+      auto& live = deckboy::music::Live::get();
+      std::lock_guard<std::mutex> lock(live.mutex());
+      live.engine().forgetVoices();
+      live.clearStartedByDeck();
+    }
+    musicPreviewMemory_ = {};
     pushUndoSnapshot();
     project_.music = imp.parsed.song;
     project_.musicMuted = 0;

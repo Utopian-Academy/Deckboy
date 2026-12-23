@@ -411,6 +411,14 @@ class Engine {
     for (auto& ev : visEv_) ev.clear();
     forgetKnobs();
   }
+  // A new song: stopped, and nothing of the old one left to show. stop() lets
+  // the last voices fade and keeps them, so a stopped page still shows the
+  // last picture each channel played; after another song is opened that
+  // picture belongs to a song that is gone.
+  void forgetVoices() {
+    stop();
+    for (auto& list : voices_) list.clear();
+  }
 
   // Silence now, no fade: a new song, or a reset.
   void kill() {
