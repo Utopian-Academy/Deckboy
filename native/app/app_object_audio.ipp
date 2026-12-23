@@ -247,7 +247,7 @@
   int inspDrawObjectRoom(const InspectorCtx& ix, int rowY, const Cue& cue) {
     // As wide and as deep as the room, in proportion, the longer side the
     // pad's full size.
-    const int side = std::min(ix.ctrlW - ix.inset * 2, uiScaled(240));
+    const int side = std::min(ix.ctrlW - ix.inset * 2, uiScaled(300));
     const float aspect = std::clamp(project_.audioRoomWidthM / std::max(1.0f, project_.audioRoomDepthM), 0.25f, 4.0f);
     const int padW = aspect >= 1.0f ? side : std::max(uiScaled(60), static_cast<int>(side * aspect));
     const int padH = aspect >= 1.0f ? std::max(uiScaled(60), static_cast<int>(side / aspect)) : side;
@@ -299,7 +299,6 @@
     // when it plays none of it, to the lightest, twice the size, when it
     // plays all of it. One the playlist is not patched to stays small and dim.
     const int box = std::max(5, uiScaled(7));
-    const int labelW = std::max(uiScaled(56), pad.w * 2 / 5);
     auto mix = [](SDL_Color a, SDL_Color b, float t) {
       auto ch = [t](Uint8 x, Uint8 y) { return static_cast<Uint8>(std::lround(x + (y - x) * t)); };
       return SDL_Color {ch(a.r, b.r), ch(a.g, b.g), ch(a.b, b.b), 255};
@@ -313,20 +312,27 @@
       const SDL_Color fill = mix(pal.mid, pal.light, patched[i] ? 0.35f + 0.65f * level : 0.0f);
       SDL_SetRenderDrawColor(controlRenderer_, fill.r, fill.g, fill.b, patched[i] ? 255 : 140);
       SDL_RenderFillRect(controlRenderer_, &sq);
-      std::string label = owners[i]->name;
-      if (owners[i]->width >= 2) label += channels[i] == 0 ? " L" : " R";
+      // Two lines: the name, which may be shortened, and what must not be:
+      // which side of the pair, and its level.
+      std::string side = owners[i]->width >= 2 ? (channels[i] == 0 ? "L" : "R") : "";
       // Its share in dB, as a spatial desk shows each speaker's level: what
       // a sound at the pair's level arrives at on this speaker.
       if (patched[i]) {
         const double db = 20.0 * std::log10(std::max(1e-4, static_cast<double>(level) * 1.41421356 * trims[i]));
         char t[16];
         std::snprintf(t, sizeof(t), "  %+.0f", db);
-        label += std::string(t) == "  -0" || std::string(t) == "  +0" ? std::string("  0") : std::string(t);
+        side += std::string(t) == "  -0" || std::string(t) == "  +0" ? std::string("  0 dB") : std::string(t) + " dB";
       }
-      SDL_Rect text {std::clamp(p.x - labelW / 2, pad.x + 2, pad.x + pad.w - labelW - 2),
-                     p.y + box + 1, labelW, uiScaled(14)};
-      if (text.y + text.h > pad.y + pad.h) text.y = p.y - box - text.h - 1;
-      drawCenteredTextSafe(controlRenderer_, ix.labelFont, text, label, fill);
+      const int lineH = textLineHeight(fontSmall_);
+      int ly = p.y + box + 1;
+      if (ly + lineH * (side.empty() ? 1 : 2) > pad.y + pad.h) ly = p.y - box - 1 - lineH * (side.empty() ? 1 : 2);
+      for (const std::string& line : {owners[i]->name, side}) {
+        if (line.empty()) continue;
+        const int w = std::min(measuredWidthIn(fontSmall_, line) + 18, pad.w / 2 - 4);
+        const SDL_Rect text {std::clamp(p.x - w / 2, pad.x + 1, pad.x + pad.w - w - 1), ly, w, lineH};
+        drawCenteredTextSafe(controlRenderer_, fontSmall_, text, line, fill, false);
+        ly += lineH;
+      }
     }
 
     // What the other playlists have in the room now: a small ring each, with
@@ -340,6 +346,7 @@
       const int size = std::max(uiScaled(16), textLineHeight(fontSmall_));
       const SDL_Rect chip {std::clamp(p.x - size / 2, pad.x + 1, pad.x + pad.w - size - 1),
                            std::clamp(p.y - size / 2, pad.y + 1, pad.y + pad.h - size - 1), size, size};
+      Primitives::fillRect(controlRenderer_, chip, pal.deep);
       SDL_SetRenderDrawColor(controlRenderer_, pal.mid.r, pal.mid.g, pal.mid.b, 255);
       SDL_RenderRect(controlRenderer_, &chip);
       drawCenteredTextSafe(controlRenderer_, fontSmall_, chip, std::to_string(d + 1), pal.mid, false);

@@ -599,7 +599,9 @@
           // outputs (app_object_audio.ipp).
           if (!project_.namedAudioOutputs.empty()) {
             drawQuickRow(ay, "room", QuickAction::AudioObjectToggle,
-                         selectedCue->audioObject.on ? "on" : "off",
+                         selectedCue->audioObject.on
+                           ? deckboy::core::i18n::translate("on") + "  " + roomPointLabel(selectedCue->audioObject.x, selectedCue->audioObject.y)
+                           : std::string("off"),
                          QuickAction::AudioObjectToggle, QuickAction::AudioObjectToggle, true,
                          selectedCue->audioObject.on,
                          "Place this cue in the room the named outputs make, and move it across it");
