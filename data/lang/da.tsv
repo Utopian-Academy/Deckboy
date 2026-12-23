@@ -6430,3 +6430,15 @@ the tracker source fills its output's shape	tracker-kilden fylder sin udgangs fo
 the tracker source is 9:16, as PoopTracker's video	tracker-kilden er 9:16 ligesom PoopTrackers video
 there is no {1}xx effect here	der er ingen {1}xx-effekt her
 the demo song is not in this download	demosangen er ikke i denne download
+This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back	Denne playlistes EQ, 3 dB pr. trin; klik på værdien for KILL og igen for at hente den tilbage
+bass	bas
+mid	mellem
+treble	diskant
+deck bass	deck-bas
+deck mid	deck-mellem
+deck treble	deck-diskant
+SOUND: off	LYD: fra
+SOUND: smooth	LYD: blød
+SOUND: cut	LYD: cut
+What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	Hvad crossfaderen gør ved lyden: fra lader begge decks stå fuldt, blød fader med jævn lydstyrke, cut skærer først helt ude i enderne
+KILL	KILL

@@ -6499,3 +6499,15 @@ the tracker source fills its output's shape	سەرچاوەی تراکەر شێو
 the tracker source is 9:16, as PoopTracker's video	سەرچاوەی تراکەر 9:16ە، وەک ڤیدیۆی PoopTracker
 there is no {1}xx effect here	کاریگەریی {1}xx لێرە نییە
 the demo song is not in this download	گۆرانیی نموونە لەم داگرتنەدا نییە
+This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back	ئیکوەلایزەری ئەم لیستە، هەر هەنگاوێک 3 dB؛ کرتە لە بەها بکە بۆ KILL و دووبارە بۆ گەڕاندنەوەی
+bass	بەم
+mid	ناوەند
+treble	زیل
+deck bass	بەمی دێک
+deck mid	ناوەندی دێک
+deck treble	زیلی دێک
+SOUND: off	دەنگ: کوژاوە
+SOUND: smooth	دەنگ: نەرم
+SOUND: cut	دەنگ: بڕین
+What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	کراسفەیدەر چی بە دەنگ دەکات: کوژاوە هەردوو دێک بە تەواوی دەهێڵێتەوە، نەرم بە دەنگێکی یەکسان تێکەڵ دەکات، بڕین تەنها لە کۆتاییەکان دەبڕێت
+KILL	KILL

@@ -6515,3 +6515,15 @@ the tracker source fills its output's shape	منبع ترکر شکل خروجی�
 the tracker source is 9:16, as PoopTracker's video	منبع ترکر 9:16 است، مانند ویدیوی PoopTracker
 there is no {1}xx effect here	اینجا افکت {1}xx وجود ندارد
 the demo song is not in this download	آهنگ نمونه در این دانلود نیست
+This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back	اکولایزر این فهرست، هر گام 3 دسی‌بل؛ برای KILL روی مقدار بزنید و دوباره برای بازگرداندن
+bass	بم
+mid	میانه
+treble	زیر
+deck bass	بم دک
+deck mid	میانه دک
+deck treble	زیر دک
+SOUND: off	صدا: خاموش
+SOUND: smooth	صدا: نرم
+SOUND: cut	صدا: برش
+What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	کراس‌فیدر با صدا چه می‌کند: خاموش هر دو دک را کامل نگه می‌دارد، نرم با بلندی یکنواخت می‌آمیزد، برش فقط در دو سر می‌بُرد
+KILL	KILL

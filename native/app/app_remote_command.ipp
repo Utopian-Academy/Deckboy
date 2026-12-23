@@ -5380,7 +5380,12 @@
     // The mixer over the wire, so it can be driven from a controller and
     // tested from a script. A crossfader is a fader, and a fader is the one
     // control nobody wants to be reaching for with a mouse.
+    if (command == "DECKEQ") {   // the focused playlist's isolator EQ (app_dj_mix.ipp)
+      handleDeckEqCommand(parts);
+      return;
+    }
     if (command == "VJ") {
+      if (handleVjSoundCommand(parts)) return;   // VJ SOUND: the crossfader on sound (app_dj_mix.ipp)
       const std::string sub = parts.size() < 2 ? std::string("STATUS") : toUpper(parts[1]);
       if (sub == "ON" || sub == "OFF") {
         setVjMode(sub == "ON");

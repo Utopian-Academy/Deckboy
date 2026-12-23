@@ -4237,6 +4237,7 @@ class App {
 #include "app/app_controllers.ipp"
 #include "app/app_shortcuts.ipp"
 #include "app/app_info_panel.ipp"
+#include "app/app_dj_mix.ipp"
 #include "app/app_layer_style.ipp"
 #include "app/app_draw.ipp"
 #include "app/app_render_file.ipp"

@@ -3006,3 +3006,7 @@ haw	Tracker
 fr	INSTRUMENTS
 *	demos
 *	tracker-demo.poop
+*	DECKEQ: STATUS | LOW|MID|HIGH <-6..6 dB>|KILL | FLAT
+*	DECKEQ: a level from -6 to 6 dB, or KILL
+*	DECKEQ: no playlist
+*	VJ SOUND: OFF, SMOOTH or CUT

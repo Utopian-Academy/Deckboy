@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/show_file.hpp"
+#include "core/dj_mix.hpp"
 #include "core/constants.hpp"
 #include "core/utils.hpp"
 #include "core/cue_helpers.hpp"

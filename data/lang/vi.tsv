@@ -6479,3 +6479,15 @@ the tracker source fills its output's shape	nguồn tracker lấp đầy hình d
 the tracker source is 9:16, as PoopTracker's video	nguồn tracker là 9:16, như video của PoopTracker
 there is no {1}xx effect here	không có hiệu ứng {1}xx ở đây
 the demo song is not in this download	bài hát mẫu không có trong bản tải này
+This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back	EQ của danh sách này, mỗi bước 3 dB; nhấn vào giá trị để KILL và nhấn lại để trả về
+bass	trầm
+mid	trung
+treble	bổng
+deck bass	trầm của deck
+deck mid	trung của deck
+deck treble	bổng của deck
+SOUND: off	ÂM: tắt
+SOUND: smooth	ÂM: mượt
+SOUND: cut	ÂM: cắt
+What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	Bộ crossfader làm gì với âm thanh: tắt giữ cả hai deck ở mức đầy, mượt chuyển với độ to đều, cắt chỉ cắt ở hai đầu
+KILL	KILL

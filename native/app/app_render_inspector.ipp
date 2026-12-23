@@ -1223,6 +1223,16 @@
         drawQuickRow(ry + kRowStep * rowCursor, "speed", QuickAction::SpeedDec, fmtFloat(selectedCue->playbackSpeed, 2) + "x", QuickAction::SpeedInc,
                      QuickAction::ToggleLoop, false, false, "Playback speed: 0.25–4.0×");
         rowCursor += 1;
+        // THE DECK'S EQ (DJ decks, app_dj_mix.ipp): bass, mid and treble of the
+        // playlist this cue is on; a click on the value is KILL.
+        rowCursor += drawDeckEqRows(ry + kRowStep * rowCursor, kRowStep,
+                                    [&](int y, const char* label, QuickAction dec, const std::string& value,
+                                        QuickAction inc, QuickAction kill, bool killed) {
+                                      (void)killed;
+                                      drawQuickRow(y, label, dec, value, inc, QuickAction::ToggleLoop, false, false,
+                                                   "This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back",
+                                                   true, kill);
+                                    });
 
         if (cueDirectionApplies(*selectedCue)) {
           drawQuickRow(ry + kRowStep * rowCursor, "direction", QuickAction::DirectionPrev,
@@ -2652,6 +2662,15 @@
                        QuickAction::ToggleLoop, false, false, "Fixed repeat count — 0 = infinite");
         }
         playbackY += kRowStep;
+        // THE DECK'S EQ (DJ decks, app_dj_mix.ipp), as for a clip.
+        playbackY += kRowStep * drawDeckEqRows(playbackY, kRowStep,
+                                               [&](int y, const char* label, QuickAction dec, const std::string& value,
+                                                   QuickAction inc, QuickAction kill, bool killed) {
+                                                 (void)killed;
+                                                 drawQuickRow(y, label, dec, value, inc, QuickAction::ToggleLoop, false, false,
+                                                              "This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back",
+                                                              true, kill);
+                                               });
       }
       finishInspectorSection(playbackSection, playbackY);
 

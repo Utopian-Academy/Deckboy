@@ -403,6 +403,7 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
   // Appended after vj_quantise: a show from before Link has neither line and
   // loads as beat-long takes with Link off; an older build skips both.
   output << "vj_quantise_beats\t" << project.vjQuantiseBeats << '\n';
+  output << "vj_sound\t" << project.vjSoundCurve << '\n';
   output << "vj_link\t" << (project.vjLinkEnabled ? 1 : 0) << '\n';
   output << "interaction_mode\t" << escapeField(project.interactionMode) << '\n';
   output << "allow_remote_network\t" << (project.allowRemoteNetwork ? 1 : 0) << '\n';
@@ -1398,6 +1399,9 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
     if (!deck.phoneName.empty()) {
       output << "deck_phone\t" << deckIndex << '\t' << escapeField(deck.phoneName) << '\n';
     }
+    if (deck.eqLowDb != 0.0 || deck.eqMidDb != 0.0 || deck.eqHighDb != 0.0) {
+      output << "deck_eq\t" << deckIndex << '\t' << deck.eqLowDb << '\t' << deck.eqMidDb << '\t' << deck.eqHighDb << '\n';
+    }
     if (const std::string modes = deckboy::sampler::encodeModes(deck.sampler); !modes.empty()) {
       output << "deck_pads\t" << deckIndex << '\t' << escapeField(modes) << '\n';
     }
@@ -1978,6 +1982,8 @@ bool applyProjectScalarLinePart2(Project& project, const std::vector<std::string
     project.vjTempoBpm = std::clamp(safeDouble(fields, 1, 120.0), 20.0, 300.0);
   } else if (fields[0] == "vj_quantise") {
     project.vjQuantiseTakes = safeBool(fields, 1, false);
+  } else if (fields[0] == "vj_sound") {
+    project.vjSoundCurve = deckboy::core::djmix::curveName(deckboy::core::djmix::curveFromName(safeString(fields, 1)));
   } else if (fields[0] == "vj_quantise_beats") {
     project.vjQuantiseBeats = deckboy::vjclock::sanitiseQuantiseBeats(safeInt(fields, 1, 1));
   } else if (fields[0] == "vj_link") {
@@ -2678,6 +2684,16 @@ Project loadProject(const fs::path& projectFile,
         deckboy::sampler::decodePattern(patDeck.sampler.patterns[static_cast<std::size_t>(slot)],
                                         safeInt(fields, 3, 2), safeString(fields, 4));
       }
+    } else if (fields[0] == "deck_eq") {
+      Deck& eqDeck = ensureDeck(safeInt(fields, 1, 0));
+      auto band = [&](std::size_t i) {
+        const double db = safeDouble(fields, i, 0.0);
+        return db <= deckboy::core::djmix::kKillDb ? deckboy::core::djmix::kKillDb
+                                                   : std::clamp(db, -6.0, deckboy::core::djmix::kMaxDb);
+      };
+      eqDeck.eqLowDb = band(2);
+      eqDeck.eqMidDb = band(3);
+      eqDeck.eqHighDb = band(4);
     } else if (fields[0] == "deck_phone") {
       Deck& phoneDeck = ensureDeck(safeInt(fields, 1, 0));
       phoneDeck.phoneName = safeString(fields, 2);

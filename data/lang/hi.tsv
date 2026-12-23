@@ -6504,3 +6504,15 @@ the tracker source fills its output's shape	Tracker स्रोत अपने
 the tracker source is 9:16, as PoopTracker's video	Tracker स्रोत 9:16 है, PoopTracker के वीडियो की तरह
 there is no {1}xx effect here	यहाँ {1}xx इफ़ेक्ट नहीं है
 the demo song is not in this download	डेमो गीत इस डाउनलोड में नहीं है
+This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back	इस प्लेलिस्ट का EQ, हर कदम 3 dB; KILL के लिए मान पर क्लिक करें, वापस लाने के लिए फिर से
+bass	बास
+mid	मध्य
+treble	ट्रेबल
+deck bass	डेक बास
+deck mid	डेक मध्य
+deck treble	डेक ट्रेबल
+SOUND: off	ध्वनि: बंद
+SOUND: smooth	ध्वनि: सहज
+SOUND: cut	ध्वनि: कट
+What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	क्रॉसफ़ेडर ध्वनि के साथ क्या करता है: बंद दोनों डेक को पूरा रखता है, सहज बराबर तेज़ी से मिलाता है, कट केवल सिरों पर काटता है
+KILL	KILL
