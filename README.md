@@ -586,19 +586,16 @@ People whose reports made Deckboy better. Thank you.
 - Multichannel audio files, up to 24 channels each, every channel routable
 - Object audio: place a cue in your speaker layout and move it across the room
 
-**DJ and sampling:**
+**DJ:**
 
 - Drop audio files straight into decks and mix them like a DJ: the tempo
   (BPM) of each track found and matched, decks synced to each other and to
   the video, and panning, mixing and EQ on every deck
-- Slicing, chopping, looping and sampling
 
 **Show control:**
 
-- Cue carts, and templates for new shows
 - A routing map: tap a deck's "to Out 1" tag to see where every deck, layer
   and output goes
-- A lighting dashboard, beyond the fixture patch
 - Live scoreboard data as a source: the clock, scores and fouls read off a
   venue's scoreboard by [OSO (Open Scoreboard OCR)](https://github.com/openscoreboardocr/OSO-Open-Scoreboard-OCR)
   and its XML/JSON feed, driving text and lower thirds on the outputs
@@ -628,9 +625,9 @@ People whose reports made Deckboy better. Thank you.
   NDI's separately licensed Advanced SDK), and HDR input on macOS and Linux
 - Local AI upscaling: an upscale job that turns a clip into a sharper, bigger
   file, and real-time upscaling on the GPU where the hardware offers it
-- Drawing on the picture: a pen that draws over the output live, the way a
-  sports telestrator does, and paint cues drawn ahead of time that take, fade
-  and layer like any other cue
+- Screens at different refresh rates on Windows: each output shown at its own
+  screen's rate, not the desktop's (today a 59.94 Hz screen beside a 60 Hz main
+  screen drops or repeats a frame about every 15 seconds)
 
 **Scopes:**
 
@@ -641,10 +638,11 @@ People whose reports made Deckboy better. Thank you.
 - A media browser in the terminal: browse folders, filter by typing and add clips
   without leaving the keyboard, shared with the desk's own browser
 
-**Deckboy Pocket (iOS and Android):**
+**Deckboy Pocket:**
 
-- Deckboy on a phone or tablet: build and run a show from the touch screen, and
-  play it to a screen over USB-C HDMI, AirPlay or NDI
+- Pocket on iPhone and iPad (Android is out now), playing to a screen over
+  USB-C HDMI or AirPlay
+- Pocket sending its picture over NDI
 - A backup machine that fits in your pocket: carry the show, take over if the
   main computer stops
 
