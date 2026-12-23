@@ -293,7 +293,7 @@ def main():
         # Undo takes back edits, not a move a tracker made since.
         db.send("RENAME first name")
         ask(db, "OBJECT AT 0 0")
-        db.send("DUPLICATE")
+        db.send("PATTERN ADD smpte-bars")
         ask(db, "OBJECT PLAYLIST 1 AT 70 30")
         db.send("UNDO")
         time.sleep(0.3)

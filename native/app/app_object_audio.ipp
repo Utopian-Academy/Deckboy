@@ -313,20 +313,20 @@
       SDL_SetRenderDrawColor(controlRenderer_, fill.r, fill.g, fill.b, patched[i] ? 255 : 140);
       SDL_RenderFillRect(controlRenderer_, &sq);
       // Two lines: the name, which may be shortened, and what must not be:
-      // which side of the pair, and its level.
-      std::string side = owners[i]->width >= 2 ? (channels[i] == 0 ? "L" : "R") : "";
+      // which foot of the pair, and its level.
+      std::string foot = owners[i]->width >= 2 ? (channels[i] == 0 ? "L" : "R") : "";
       // Its share in dB, as a spatial desk shows each speaker's level: what
       // a sound at the pair's level arrives at on this speaker.
       if (patched[i]) {
         const double db = 20.0 * std::log10(std::max(1e-4, static_cast<double>(level) * 1.41421356 * trims[i]));
         char t[16];
         std::snprintf(t, sizeof(t), "  %+.0f", db);
-        side += std::string(t) == "  -0" || std::string(t) == "  +0" ? std::string("  0 dB") : std::string(t) + " dB";
+        foot += std::string(t) == "  -0" || std::string(t) == "  +0" ? std::string("  0 dB") : std::string(t) + " dB";
       }
       const int lineH = textLineHeight(fontSmall_);
       int ly = p.y + box + 1;
-      if (ly + lineH * (side.empty() ? 1 : 2) > pad.y + pad.h) ly = p.y - box - 1 - lineH * (side.empty() ? 1 : 2);
-      for (const std::string& line : {owners[i]->name, side}) {
+      if (ly + lineH * (foot.empty() ? 1 : 2) > pad.y + pad.h) ly = p.y - box - 1 - lineH * (foot.empty() ? 1 : 2);
+      for (const std::string& line : {owners[i]->name, foot}) {
         if (line.empty()) continue;
         const int w = std::min(measuredWidthIn(fontSmall_, line) + 18, pad.w / 2 - 4);
         const SDL_Rect text {std::clamp(p.x - w / 2, pad.x + 1, pad.x + pad.w - w - 1), ly, w, lineH};
