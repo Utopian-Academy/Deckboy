@@ -142,7 +142,8 @@ modules:
     # app walking up from its own directory. /app is read-only, so shows and
     # settings go to the user's data directory, which is the app's fallback.
     no-make-install: true
-    # The shader source (ISF) needs glslang and SPIRV-Cross. CMakeLists.txt
+    # The shader source (ISF) needs glslang and SPIRV-Cross, and HTTPS needs
+    # Mbed TLS. CMakeLists.txt
     # fetches them while it configures, but a Flatpak build has no network:
     # 0.99.428's build stopped there and came out with no Flatpak. They come
     # in as sources here instead, at the same tags CMakeLists.txt pins, and
@@ -154,6 +155,7 @@ modules:
       - -DENABLE_MIDI=ON
       - -DFETCHCONTENT_SOURCE_DIR_GLSLANG=/run/build/deckboy/flatpak-deps/glslang
       - -DFETCHCONTENT_SOURCE_DIR_SPIRV_CROSS=/run/build/deckboy/flatpak-deps/spirv_cross
+      - -DFETCHCONTENT_SOURCE_DIR_MBEDTLS=/run/build/deckboy/flatpak-deps/mbedtls
     sources:
       - type: dir
         path: ../..
@@ -167,6 +169,10 @@ modules:
         tag: vulkan-sdk-1.4.350.1
         commit: 1a6169566c73d3da552748fc372fe2bbb856e46e
         dest: flatpak-deps/spirv_cross
+      - type: archive
+        url: https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.5/mbedtls-3.6.5.tar.bz2
+        sha256: 4a11f1777bb95bf4ad96721cac945a26e04bf19f57d905f241fe77ebeddf46d8
+        dest: flatpak-deps/mbedtls
     post-install:
       - install -Dm755 "$(find /run/build/deckboy -name Deckboy -type f -perm -u+x | head -1)" /app/lib/deckboy/bin/Deckboy
       - cp -R data /app/lib/deckboy/data

@@ -150,6 +150,7 @@
       if (handleFixtureSettingsClick(sb.action)) continue;
       if (handleMidiMapSettingsClick(sb)) continue;
       if (handleNoScreenSettingsClick(sb)) continue;
+      if (handleWebHttpsSettingsClick(sb)) continue;   // app_web_https.ipp, off the C1061 chain
       if (sb.action == kSettingsActionEncoderConvertAll) { convertAllFlaggedCues(); continue; }
       if (sb.action == kSettingsActionEncoderPresetDelivery) { setEncoderPreset(EncoderPreset::DeliveryH264); continue; }
       if (sb.action == kSettingsActionEncoderPresetProxy)    { setEncoderPreset(EncoderPreset::Proxy); continue; }

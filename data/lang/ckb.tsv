@@ -6541,3 +6541,8 @@ your colours	ڕەنگەکانی تۆ
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	کۆمەڵە ڕەنگ: کلەب، سەهۆڵ، خۆرئاوا، ترش، تاکڕەنگ، شیرینی، یان هی تۆ کە لە خوارەوە یەک یەک هەڵدەبژێردرێن
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	چی بە تەنیشتدا دەفڕێت: هەموو شت، شێوەکان، ڕووناکییەکان، یارییەکان، یان تەنها وێنە و لۆگۆ و مۆدێلەکانی خۆت
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	وێنەکەت لە کوێ دەردەکەوێت: لەسەر تەختەکانی خۆی، پاشان لەسەر شاشەی چوارگۆشەکان و شووشەی فانۆسەکان و پەتکەکانیش
+Encryption	شاردنەوە
+HTTPS port	پۆرتی HTTPS
+HTTPS port: invalid	پۆرتی HTTPS: نادروستە
+encryption off	شاردنەوە کوژاوەتەوە
+port number (default 8443)	ژمارەی پۆرت (بنەڕەتی 8443)

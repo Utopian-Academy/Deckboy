@@ -6461,3 +6461,8 @@ your colours	jouw kleuren
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	De kleurenset: club, ijs, zonsondergang, acid, mono, snoep of jouw eigen, hieronder één voor één gekozen
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Wat er voorbij vliegt: alles, vormen, lichten, speelgoed, of alleen je eigen beeld, logo en modellen
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Waar je beeld te zien is: op zijn eigen panelen, en dan ook op de schermen van de kubussen, de ruitjes van de lantaarns en de linten
+Encryption	Versleuteling
+HTTPS port	HTTPS-poort
+HTTPS port: invalid	HTTPS-poort: ongeldig
+encryption off	versleuteling uit
+port number (default 8443)	poortnummer (standaard 8443)
