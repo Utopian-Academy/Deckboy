@@ -191,7 +191,8 @@ def main():
         final = out / "tracker-at-work.mp4"
         subprocess.run([ffmpeg, "-nostdin", "-loglevel", "error", "-y", "-i", str(page),
                         "-i", str(players), "-filter_complex",
-                        "[0:v]tpad=start_duration=%.3f:start_mode=clone[p];[p][1:v]vstack=2,format=yuv420p[v]" % lead,
+                        "[0:v]tpad=start_duration=%.3f:start_mode=clone:stop_duration=5:stop_mode=clone[p];"
+                        "[p][1:v]vstack=2,format=yuv420p[v]" % lead,
                         "-map", "[v]", "-map", "1:a", "-shortest", "-c:v", "libx264", "-crf", "23", "-preset", "slow",
                         "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(final)], check=True)
         print("wrote %s (page lead %.3f s)" % (final, lead))
