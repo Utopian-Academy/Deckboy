@@ -23,12 +23,19 @@
 #include "platform/audio_plugin.hpp"
 
 #include <algorithm>
+#include <atomic>
+#include <csetjmp>
+#include <csignal>
 #include <cstdlib>
 #include "core/fs.hpp"
+#include <memory>
+#include <mutex>
 #include <system_error>
+#include <type_traits>
+#include <utility>
 
 #if defined(_WIN32)
-// For the structured-exception guard around opening a plugin. Included HERE
+// For the structured-exception guard around a plugin's code. Included HERE
 // rather than relied upon: the VST3 backend also includes it, so a build WITH
 // the SDK compiled fine and a build WITHOUT it -- which is what CI builds, and
 // what anyone without the SDK builds -- did not. The guard is in the file
@@ -96,6 +103,20 @@ std::vector<fs::path> vst3SearchPaths() {
     const char* v = std::getenv(name);
     return v ? std::string(v) : std::string();
   };
+  // A folder of the operator's own, before the format's: plugins kept on the
+  // show drive, or the ones a check brings with it (tools/test_vst3). Several
+  // are parted as PATH is.
+#if defined(_WIN32)
+  constexpr char kParting = ';';
+#else
+  constexpr char kParting = ':';
+#endif
+  const std::string own = env("DECKBOY_VST3_PATH");
+  for (std::size_t at = 0; at < own.size();) {
+    const std::size_t end = std::min(own.find(kParting, at), own.size());
+    if (end > at) paths.emplace_back(own.substr(at, end - at));
+    at = end + 1;
+  }
 #if defined(_WIN32)
   const std::string localAppData = env("LOCALAPPDATA");
   if (!localAppData.empty()) {
@@ -309,6 +330,7 @@ bool audioPluginsSupported() {
 
 namespace {
 
+#if defined(DECKBOY_HAS_VST3)
 // ── A PLUGIN THAT CRASHES MUST NOT TAKE THE SHOW WITH IT ────────────────────
 //
 // Loading a plugin runs somebody else's initialisation: it reads files, talks
@@ -318,48 +340,167 @@ namespace {
 // perfectly on their own. Whatever the interaction is, the host cannot be the
 // thing that disappears over it.
 //
-// So on Windows the open runs inside a structured-exception guard, and an
-// access violation in a plugin's own DLL becomes "that plugin would not load"
-// -- the same answer as any other refusal, reported the same way. The guard is
+// So the open runs inside a guard (guardedThunk below), and an access violation
+// in a plugin's own code becomes "that plugin would not load" -- the same
+// answer as any other refusal, reported the same way. On Windows the guard is
 // its own function with no C++ objects in the frame, because __try cannot
 // coexist with unwinding.
 //
 // This is not a substitute for scanning out of process, which is what a DAW
 // does and what this should become. It is the difference between one plugin
 // being unavailable and the operator's deck vanishing mid-show.
+//
+// ── AND NOT WHILE IT PLAYS EITHER ───────────────────────────────────────────
+//
+// The same promise for every later call. A fault in a plugin's own code while
+// it processes a block (or is handed a knob, or asked for its settings) is
+// caught on the thread it happened on, that plugin is out of the chain, and
+// the block goes on as it came in.
+//
+// Windows: a structured-exception frame round the call. Everywhere else: our
+// own signal handler, put in front of the desk's crash handler the first time
+// a plugin is opened. It jumps back only for a thread that is inside a guarded
+// call; any other fault gets the handler that was there before, and with it
+// the crash log, as if this were not here.
+//
+// What it cannot do: a plugin that has written over somebody else's memory, or
+// run off the end of the stack, can still take the desk with it. Only a
+// process of its own would stop that.
 #if defined(_WIN32)
-struct OpenRequest {
-  const std::string* reference;
-  double sampleRate;
-  int maxBlockFrames;
-  std::unique_ptr<AudioPluginInstance>* out;
-  std::unique_ptr<AudioPluginInstance> (*open)(const std::string&, double, int);
-};
-
-int invokeOpen(void* raw) {
-  OpenRequest* request = static_cast<OpenRequest*>(raw);
-  *request->out = request->open(*request->reference, request->sampleRate,
-                                request->maxBlockFrames);
-  return 0;
-}
-
-bool guardedOpen(std::unique_ptr<AudioPluginInstance> (*open)(const std::string&,
-                                                              double, int),
-                 const std::string& reference, double sampleRate,
-                 int maxBlockFrames,
-                 std::unique_ptr<AudioPluginInstance>& out) {
-  OpenRequest request {&reference, sampleRate, maxBlockFrames, &out, open};
+int guardedThunk(void (*call)(void*), void* context) {
   __try {
-    invokeOpen(&request);
-    return true;
+    call(context);
+    return 1;
   } __except (EXCEPTION_EXECUTE_HANDLER) {
-    // The instance is abandoned rather than deleted: whatever state the plugin
-    // left behind, running more of its code is not the way out of it.
-    (void)out.release();
-    return false;
+    return 0;
   }
 }
+#else
+constexpr int kGuardedSignals[] = {SIGSEGV, SIGBUS, SIGFPE, SIGILL, SIGABRT};
+struct sigaction gPreviousActions[5] {};
+thread_local sigjmp_buf* tGuard = nullptr;
+
+void onGuardedSignal(int sig, siginfo_t*, void*) {
+  if (tGuard) {
+    siglongjmp(*tGuard, 1);
+  }
+  for (int i = 0; i < 5; ++i) {
+    if (kGuardedSignals[i] == sig) {
+      sigaction(sig, &gPreviousActions[i], nullptr);
+    }
+  }
+  raise(sig);   // blocked until we return, then it is the old handler's
+}
+
+void installGuard() {
+  static std::once_flag once;
+  std::call_once(once, [] {
+    for (int i = 0; i < 5; ++i) {
+      struct sigaction sa {};
+      sa.sa_sigaction = onGuardedSignal;
+      sigemptyset(&sa.sa_mask);
+      sa.sa_flags = SA_SIGINFO;
+      sigaction(kGuardedSignals[i], &sa, &gPreviousActions[i]);
+    }
+  });
+}
+
+int guardedThunk(void (*call)(void*), void* context) {
+  sigjmp_buf here;
+  sigjmp_buf* const outer = tGuard;
+  if (sigsetjmp(here, 1) != 0) {
+    tGuard = outer;
+    return 0;
+  }
+  tGuard = &here;
+  call(context);
+  tGuard = outer;
+  return 1;
+}
 #endif
+
+// A callable through the guard. Exceptions are the plugin's failure too.
+template <typename Call>
+bool guarded(Call&& call) {
+  struct Box {
+    std::remove_reference_t<Call>* call;
+    bool threw = false;
+  } box {&call};
+  const int returned = guardedThunk(
+    [](void* raw) {
+      Box* b = static_cast<Box*>(raw);
+      try {
+        (*b->call)();
+      } catch (...) {
+        b->threw = true;
+      }
+    },
+    &box);
+  return returned != 0 && !box.threw;
+}
+
+// Any format's instance, with every call that runs its code guarded.
+class GuardedInstance final : public AudioPluginInstance {
+ public:
+  explicit GuardedInstance(std::unique_ptr<AudioPluginInstance> inner) : inner_(std::move(inner)) {}
+  ~GuardedInstance() override {
+    if (crashed_.load(std::memory_order_acquire)) {
+      (void) inner_.release();
+      return;
+    }
+    AudioPluginInstance* raw = inner_.release();
+    guarded([raw] { delete raw; });
+  }
+  bool process(float* interleavedStereo, int frames) override {
+    bool ran = false;
+    run([&] { ran = inner_->process(interleavedStereo, frames); });
+    return ran && !crashed();
+  }
+  const std::vector<PluginParameter>& parameters() const override { return inner_->parameters(); }
+  void setParameter(std::uint32_t id, double normalised) override {
+    run([&] { inner_->setParameter(id, normalised); });
+  }
+  double parameter(std::uint32_t id) const override {
+    double value = 0.0;
+    run([&] { value = inner_->parameter(id); });
+    return value;
+  }
+  void noteOn(int channel, int key, double velocity) override { inner_->noteOn(channel, key, velocity); }
+  void noteOff(int channel, int key) override { inner_->noteOff(channel, key); }
+  std::string saveState() const override {
+    std::string state;
+    run([&] { state = inner_->saveState(); });
+    return crashed() ? std::string() : state;
+  }
+  bool loadState(const std::string& state) override {
+    bool loaded = false;
+    run([&] { loaded = inner_->loadState(state); });
+    return loaded && !crashed();
+  }
+  bool overran() const override { return inner_->overran(); }
+  bool crashed() const override { return crashed_.load(std::memory_order_acquire); }
+  int latencyFrames() const override { return inner_->latencyFrames(); }
+  void settle() override { run([&] { inner_->settle(); }); }
+  bool latencyMoved() override {
+    bool moved = false;
+    run([&] { moved = inner_->latencyMoved(); });
+    return moved && !crashed();
+  }
+  void setOffline() override { run([&] { inner_->setOffline(); }); }
+  void setBudgeted(bool on) override { inner_->setBudgeted(on); }
+  const PluginDescriptor& descriptor() const override { return inner_->descriptor(); }
+
+ private:
+  template <typename Call>
+  void run(Call&& call) const {
+    if (!crashed() && !guarded(call)) {
+      crashed_.store(true, std::memory_order_release);
+    }
+  }
+  std::unique_ptr<AudioPluginInstance> inner_;
+  mutable std::atomic<bool> crashed_ {false};
+};
+#endif  // DECKBOY_HAS_VST3
 
 }  // namespace
 
@@ -391,14 +532,19 @@ std::unique_ptr<AudioPluginInstance> openAudioPlugin(const std::string& id,
     return nullptr;
   }
   std::unique_ptr<AudioPluginInstance> instance;
-#if defined(_WIN32)
-  if (!guardedOpen(opener, reference, sampleRate, maxBlockFrames, instance)) {
-    return nullptr;   // it crashed on the way up; that is a refusal
-  }
-#else
-  instance = opener(reference, sampleRate, maxBlockFrames);
+#if !defined(_WIN32)
+  installGuard();
 #endif
-  return instance;
+  // Abandoned rather than deleted when it crashes on the way up: whatever
+  // state the plugin left behind, running more of its code is not the way out.
+  if (!guarded([&] { instance = opener(reference, sampleRate, maxBlockFrames); })) {
+    (void) instance.release();
+    return nullptr;
+  }
+  if (!instance) {
+    return nullptr;
+  }
+  return std::make_unique<GuardedInstance>(std::move(instance));
 #else
   (void)id;
   return nullptr;

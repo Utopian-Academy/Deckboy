@@ -6525,6 +6525,12 @@ the tracker source fills its output's shape	追蹤器來源填滿輸出的形狀
 the tracker source is 9:16, as PoopTracker's video	追蹤器來源為 9:16, 與 PoopTracker 的影片相同
 there is no {1}xx effect here	這裡沒有 {1}xx 效果
 the demo song is not in this download	此下載中不含示範歌曲
+{1} crashed: the song plays on without it	{1} 當掉了：歌曲會在沒有它的情況下繼續播放
+{1} is too slow here: the song plays on without it	{1} 在這裡太慢：歌曲會在沒有它的情況下繼續播放
+this build has no plugin host	此組建沒有外掛宿主
+at most 16 characters	最多 16 個字元
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD：鏈已滿 (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: 無法載入該外掛
 Colours	顏色
 Objects	物體
 Picture on	畫面位置

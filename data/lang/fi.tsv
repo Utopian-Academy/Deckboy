@@ -6524,6 +6524,12 @@ the tracker source fills its output's shape	tracker-lähde täyttää ulostulons
 the tracker source is 9:16, as PoopTracker's video	tracker-lähde on 9:16, kuten PoopTrackerin video
 there is no {1}xx effect here	tässä ei ole efektiä {1}xx
 the demo song is not in this download	demokappale ei ole tässä latauksessa
+{1} crashed: the song plays on without it	{1} kaatui: kappale jatkuu ilman sitä
+{1} is too slow here: the song plays on without it	{1} on liian hidas täällä: kappale jatkuu ilman sitä
+this build has no plugin host	tässä versiossa ei ole liitännäisalustaa
+at most 16 characters	enintään 16 merkkiä
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: ketju täynnä (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: liitännäistä ei voitu ladata
 Colours	Värit
 Objects	Esineet
 Picture on	Kuva

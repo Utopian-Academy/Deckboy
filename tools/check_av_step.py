@@ -26,6 +26,10 @@ On a clip whose beep is on its flash:
     without the step's hold -- and one second later the engine's own error
     (av_err_ms) under the 30 ms line that starts one -- the old steering
     still had +48 ms then; the analyser's readings within EBU R37.
+    A busy machine has the sound up to 20 ms EARLY before the freeze (here
+    with 8 busy loops on 4 cores: -11.7 before, +15.1 one second after, and
+    rightly no step: the line was never crossed. CI, 2026-12-23: +16.0).
+    The lateness adds up, so the next freeze crosses it: up to three.
 
 Usage: python tools/check_av_step.py [--exe build/windows/Release/Deckboy.exe]
 """
@@ -42,6 +46,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_desk_name import free_port  # noqa: E402
 
+FREEZES = 3
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 failures = 0
 
@@ -130,13 +135,20 @@ def main():
         check(count >= 5 and -40 <= median <= 60, "steady playback: the analyser within EBU R37", "%+.1f ms" % median)
 
         broke = breaks()
-        freeze(db.proc.pid, 0.070)
-        db.send("SCOPES AVSYNC RESET")
-        time.sleep(1.0)
-        err, after = engine()
-        broke_after = breaks()
-        check(broke >= 0 and (after >= steps + 1 or broke_after >= broke + 1), "a 70 ms freeze: realigned",
-              "av_steps %d -> %d, av_breaks %d -> %d" % (steps, after, broke, broke_after))
+        before = []
+        for _ in range(FREEZES):
+            before.append(engine()[0])
+            freeze(db.proc.pid, 0.070)
+            db.send("SCOPES AVSYNC RESET")
+            time.sleep(1.0)
+            err, after = engine()
+            broke_after = breaks()
+            realigned = after >= steps + 1 or broke_after >= broke + 1
+            if realigned or abs(err) > 30:
+                break   # past the line and still there is a failure, however often it is frozen
+        check(broke >= 0 and realigned, "a 70 ms freeze: realigned",
+              "av_steps %d -> %d, av_breaks %d -> %d; freeze %d, the error before each: %s ms"
+              % (steps, after, broke, broke_after, len(before), ", ".join("%+.1f" % b for b in before)))
         check(abs(err) <= 30, "one second after, the engine's error under the 30 ms line", "%+.1f ms" % err)
         # Three readings (one a second; a starved machine gives fewer, so up to 8 s).
         end = time.time() + 8.0

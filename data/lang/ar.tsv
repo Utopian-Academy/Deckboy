@@ -6542,6 +6542,12 @@ the tracker source fills its output's shape	مصدر المتتبع يملأ ش�
 the tracker source is 9:16, as PoopTracker's video	مصدر المتتبع بنسبة 9:16، مثل فيديو PoopTracker
 there is no {1}xx effect here	لا يوجد مؤثر {1}xx هنا
 the demo song is not in this download	أغنية العرض غير موجودة في هذا التنزيل
+{1} crashed: the song plays on without it	تعطّل {1}: تستمر الأغنية بدونه
+{1} is too slow here: the song plays on without it	{1} بطيء جدًا هنا: تستمر الأغنية بدونه
+this build has no plugin host	لا يحتوي هذا الإصدار على مضيف إضافات
+at most 16 characters	16 حرفًا على الأكثر
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: السلسلة كاملة (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: تعذّر تحميل تلك الإضافة
 Colours	الألوان
 Objects	الأشياء
 Picture on	الصورة على

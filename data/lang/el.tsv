@@ -6518,6 +6518,12 @@ the tracker source fills its output's shape	η πηγή tracker γεμίζει �
 the tracker source is 9:16, as PoopTracker's video	η πηγή tracker είναι 9:16, όπως το βίντεο του PoopTracker
 there is no {1}xx effect here	δεν υπάρχει εφέ {1}xx εδώ
 the demo song is not in this download	το τραγούδι επίδειξης δεν περιλαμβάνεται σε αυτή τη λήψη
+{1} crashed: the song plays on without it	Το {1} κατέρρευσε: το τραγούδι συνεχίζει χωρίς αυτό
+{1} is too slow here: the song plays on without it	Το {1} είναι πολύ αργό εδώ: το τραγούδι συνεχίζει χωρίς αυτό
+this build has no plugin host	αυτή η έκδοση δεν έχει host πρόσθετων
+at most 16 characters	το πολύ 16 χαρακτήρες
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: η αλυσίδα είναι πλήρης (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: δεν ήταν δυνατή η φόρτωση αυτού του πρόσθετου
 Colours	Χρώματα
 Objects	Αντικείμενα
 Picture on	Εικόνα σε

@@ -6533,6 +6533,12 @@ the tracker source fills its output's shape	Tracker स्रोत अपने
 the tracker source is 9:16, as PoopTracker's video	Tracker स्रोत 9:16 है, PoopTracker के वीडियो की तरह
 there is no {1}xx effect here	यहाँ {1}xx इफ़ेक्ट नहीं है
 the demo song is not in this download	डेमो गीत इस डाउनलोड में नहीं है
+{1} crashed: the song plays on without it	{1} क्रैश हो गया: गाना इसके बिना जारी है
+{1} is too slow here: the song plays on without it	{1} यहाँ बहुत धीमा है: गाना इसके बिना जारी है
+this build has no plugin host	इस बिल्ड में प्लगइन होस्ट नहीं
+at most 16 characters	अधिकतम 16 अक्षर
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: चेन भरी है (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: वह प्लगइन लोड नहीं हो सका
 Colours	रंग
 Objects	वस्तुएँ
 Picture on	तस्वीर कहाँ

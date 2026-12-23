@@ -6520,6 +6520,12 @@ the tracker source fills its output's shape	tracker kaynağı çıkışının ş
 the tracker source is 9:16, as PoopTracker's video	tracker kaynağı PoopTracker videosu gibi 9:16
 there is no {1}xx effect here	burada {1}xx efekti yok
 the demo song is not in this download	demo şarkı bu indirmede yok
+{1} crashed: the song plays on without it	{1} çöktü: şarkı onsuz devam ediyor
+{1} is too slow here: the song plays on without it	{1} burada çok yavaş: şarkı onsuz devam ediyor
+this build has no plugin host	bu derlemede eklenti sunucusu yok
+at most 16 characters	en fazla 16 karakter
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: zincir tam (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: bu eklenti yüklenemedi
 Colours	Renkler
 Objects	Nesneler
 Picture on	Resim nerede
