@@ -66,7 +66,7 @@ def main():
     ap.add_argument("--exe", required=True)
     ap.add_argument("--out", default="tracker-music")
     ap.add_argument("--song", default=str(ROOT / "data" / "demos" / "tracker-collage.poop"))
-    ap.add_argument("--crop", default="0.288,0.300,0.512,0.745")
+    ap.add_argument("--crop", default="0.288,0.314,0.512,0.745")
     args = ap.parse_args()
     from PIL import Image
     out = Path(args.out).resolve()

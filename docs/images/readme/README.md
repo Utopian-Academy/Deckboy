@@ -68,7 +68,7 @@ retains its original credits. These captures are not a replacement trailer.
 
 | Files in `tracker/` | What they show |
 | --- | --- |
-| `deckboy-collage.mp4`, `.jpg`, `.gif` | The *Deckboy Collage* demo song, `data/demos/tracker-collage.poop`, rendered by Deckboy's own `MUSIC RENDER` at 720 x 1280 in CI (`tools/check_tracker_lesson.py`); the MP4 re-encoded smaller, the JPG one frame at 28 s, the GIF 6 s at 12 fps |
+| `deckboy-collage.mp4`, `.jpg`, `.gif` | The music tracker playing the *Deckboy Collage* demo song, `data/demos/tracker-collage.poop`, 1080 x 1920, from `tools/record_tracker_video.py` in CI: the page from the desk's UI snapshots (one a row, taken at a quarter of the tempo and laid at the song's own), the output and sound from `MUSIC RENDER`. The MP4 re-encoded smaller, the JPG one frame at 21 s, the GIF 6 s at 10 fps. **Record it again** with that script whenever the tracker's page changes (the mixer and per-channel effects are still being built) |
 
 Every clip is credited in `data/demos/collage-clean/CREDITS.txt` and
 `data/demos/collage-colour/CREDITS.txt`; the site and README carry the CC BY
