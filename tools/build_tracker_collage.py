@@ -14,12 +14,15 @@ So: the theme note for note, in tune and on the beat, played only by clips
 that are one clean note or hit each.
 
 THE PIECE, 145 BPM, A minor, about 40 seconds, as the site loop's lead plays
-the theme (docs/video/deckboy-theme.mp3; bass F, G, A minor, E). A marimba
-plays it first, alone, with a metronome; an ophicleide, a taiko and a tabor
-come in; a bombarde takes the tune with the marimba under it; a handpan
-spells the chords while a log xylophone plays half the tune; the bombarde
-and the marimba play it an octave apart over the full kit; and the marimba
-brings it home to A. Every note is measured and tuned (base and fine), cut
+the theme (docs/video/deckboy-theme.mp3; bass F, G, A minor, E). A concert
+marimba plays it first, alone, with a metronome; an ophicleide, a taiko and a
+tabor come in; a bombarde takes the tune alone; in the break an Ecuadorian
+marimba plays half the tune while a log xylophone rings roots and fifths
+above it; the bombarde asks and the concert marimba answers over the full
+kit; and the concert marimba brings it home to A. No clip plays on two
+channels, so no player is ever on screen twice at once (James, 2026-12-23:
+"I don't like seeing the same marimba clip in two places simultaneously"),
+and the handpan is gone ("I swear it is not in tune"). Every note is measured and tuned (base and fine), cut
 at its length, played from its real first sound so it lands on the beat, and
 set to one level for its part.
 
@@ -55,7 +58,6 @@ CLIPS = {
     "concert": ("collage-clean", "m30a-Arp_for_solo_marimba.mp4", 0.42, 0.55),
     "bombarde": ("collage-clean", "n14a-bombarde.mp4", 0.52, 0.45),
     "ophicleide": ("collage-clean", "n12a-ophicleide.mp4", 0.55, 0.45),
-    "handpan": ("collage-clean", "m27a-Geert_Bevin_-_The_Oval_-_.mp4", 0.50, 0.55),
     "logxylo": ("collage-clean", "m21b-Entara.webm.mp4", 0.45, 0.65),
     "taiko": ("collage-clean", "m23a-Yose-daiko_2026_Paris_tou.mp4", 0.50, 0.50),
     "tabor": ("collage-clean", "m24a-Danbolina_-_Soinuenea_Fun.mp4", 0.55, 0.72),
@@ -145,7 +147,7 @@ LEVEL = {"lead": -14.0, "lead2": -19.0, "high": -21.0, "bass": -15.0, "arp": -19
 # the tuned percussion loses the room's rumble below its lowest note, which
 # only muddied the bass.
 TONE = {"bombarde": "highpass=f=180,highshelf=f=3000:g=-4,", "marimba": "highpass=f=90,", "concert": "highpass=f=90,",
-        "handpan": "highpass=f=70,", "logxylo": "highpass=f=120,"}
+        "logxylo": "highpass=f=120,"}
 
 
 def build():
@@ -165,8 +167,7 @@ def build():
     I["bombarde"] = song.inst("Bombarde", "bombarde", 0.00, 0.36, 0.01, base="G#4", fine=88, a="1t", rel="2t")
     # (The ophicleide's note swells for 0.3 s; its window starts where it speaks.)
     I["ophicleide"] = song.inst("Ophicleide", "ophicleide", 0.24, 2.00, 0.29, base="A-3", fine=96, a="1t", rel="1t")
-    I["handpan"] = song.inst("Handpan", "handpan", 0.00, 0.38, 0.01, base="C-3", fine=6, rel="2t")
-    I["logxylo"] = song.inst("Log xylophone", "logxylo", 0.00, 0.16, 0.01, base="D#4", fine=-40, rel="1t")
+    I["logxylo"] = song.inst("Log xylophone", "logxylo", 0.00, 0.16, 0.01, base="D#4", fine=-58, rel="1t")
     # THE KIT.
     I["taiko"] = song.inst("Taiko", "taiko", 0.00, 0.35, 0.01, rel="1t")
     I["tabor"] = song.inst("Tabor", "tabor", 0.00, 0.30, 0.01, rel="1t")
@@ -175,7 +176,7 @@ def build():
     I["metronome"] = song.inst("Metronome", "metronome", 0.00, 0.25, 0.01, rel="1t")
     I["typewriter"] = song.inst("Typewriter", "typewriter", 0.00, 0.12, 0.01, rel="1t")
     I["pool"] = song.inst("Pool break", "pool", 0.18, 0.70, 0.22, rev=0x10, rel="2t")   # the break itself is at 0.22 s
-    ROLE = {"concert": "lead", "marimba": "lead", "bombarde": "lead2", "ophicleide": "bass", "handpan": "arp",
+    ROLE = {"concert": "lead", "marimba": "lead", "bombarde": "lead2", "ophicleide": "bass",
             "logxylo": "arp", "taiko": "kick", "tabor": "snare", "tabla": "fill", "tabla2": "fill",
             "metronome": "tick", "typewriter": "tick", "pool": "crash"}
     for key, n in I.items():
@@ -214,8 +215,8 @@ def build():
         for bar, root in enumerate(ROOTS):
             for k, row in enumerate(range(0, 16, 2)):
                 iv = CHORD[root][k % 3] + (12 if k >= 3 and k < 6 else 0)
-                if open_fifths:   # root, fifth, octave: no third to rub against the tune
-                    iv = (0, 7, 12, 7)[k % 4]
+                if open_fifths:   # root and fifth: no third to rub against the tune,
+                    iv = (0, 7)[k % 2]   # and no note sped up far past the clip's own pitch
                 loud, quiet = (0x34, 0x28) if soft else (0x40, 0x30)
                 rows[bar * 16 + row][ch] = cell(transpose(root + str(octave), iv), inst, loud if k % 3 == 0 else quiet)
 
@@ -254,13 +255,13 @@ def build():
     kit(r, fills=True)
     r[0][TICK] = cell("C-4", I["pool"], 0x40)
     pats.append(r)
-    # 03 THE BREAK: the Ecuadorian marimba plays half the tune over the handpan.
+    # 03 THE BREAK: the Ecuadorian marimba plays half the tune, the log xylophone rings above.
     r = blank(6)
     # Kept clear and consonant at the change: the Ecuadorian marimba has the
-    # tune, the handpan plays only roots, fifths and octaves softly under it
+    # tune, the log xylophone plays only roots, fifths and octaves softly over it
     # (a chord's third rubbed against the tune's notes), and the bass is a
     # short note on each bar rather than one held through it.
-    arps(r, TUNE2, I["handpan"], octave=2, soft=True, open_fifths=True)
+    arps(r, TUNE2, I["logxylo"], octave=4, soft=True, open_fifths=True)
     hook(r, TUNE, I["marimba"], -12, 0x40, first_half=True)
     for bar in range(4):
         r[bar * 16][KICK] = cell("C-4", I["taiko"], 0x40)
@@ -269,10 +270,11 @@ def build():
     for q in range(0, 64, 4):
         r[q][TICK] = cell("C-4", I["metronome"], 0x38)
     pats.append(r)
-    # 04 EVERYONE: the bombarde asks, the concert marimba answers, the full kit.
+    # 04 EVERYONE: the bombarde asks, the concert marimba answers (on the same
+    # channel, so one tile hands over to the other), the full kit.
     r = blank(6)
     hook(r, TUNE, I["bombarde"], 0, first_half=True)
-    hook(r, TUNE2, I["concert"], -12, second_half=True)
+    hook(r, TUNE, I["concert"], -12, second_half=True)
     bass(r, walk=True)
     kit(r, fills=True)
     r[0][TICK] = cell("C-4", I["pool"], 0x40)
@@ -286,11 +288,20 @@ def build():
         for ch in range(6):
             r[row][ch] = "... .. .. ..."
     r[56][TUNE] = cell("A-3", I["concert"], 0x40)
-    r[56][TUNE2] = cell("A-3", I["handpan"], 0x40)
+    r[56][TUNE2] = cell("A-4", I["logxylo"], 0x30)
     r[56][BASS] = cell("A-3", I["ophicleide"], 0x40)
     r[56][KICK] = cell("C-4", I["taiko"], 0x40)
     r[56][TICK] = cell("C-4", I["pool"], 0x38)
     pats.append(r)
+    # One channel a clip: a player is never on screen twice at once.
+    used = {}
+    for rows in pats:
+        for cells in rows:
+            for ch, c in enumerate(cells):
+                if c[4:6] not in ("..", "  ") and c[:3] != "===":
+                    used.setdefault(int(c[4:6], 16), set()).add(ch)
+    twice = {n: chs for n, chs in used.items() if len(chs) > 1}
+    assert not twice, "a clip on two channels: %r" % twice
     song.order = list(range(len(pats)))
     return song, pats
 
