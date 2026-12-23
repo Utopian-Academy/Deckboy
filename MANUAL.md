@@ -1518,7 +1518,7 @@ the effects for volume, pan, delay, cut and retrigger, and `Sxx`, `Ixx` and
 plugin at the note it was given. If the plugin is not on this computer the song
 plays without it and says so.
 
-**The clip editor.** **CLIP**, at the end of the row of VST, NEW, LOAD, DUP and DEL, opens the
+**The clip editor.** Pressing **REGION** in the instrument's panel opens the
 instrument's file where the order and the pattern were, with the instrument's
 own panel still beside it. Across the top is the **whole file**, thin, with the
 instrument's stretch in green and the other instruments from the same file
