@@ -6535,6 +6535,7 @@ nothing could be read from it	ekkert var hægt að lesa úr því
 pingpong: start to end to start	pingpong: frá upphafi til enda og aftur til upphafs
 that would leave C-0 to B-7	það færi út fyrir C-0 til B-7
 the instrument's file is still being read	enn er verið að lesa skrá hljóðfærisins
+REGION	SVÆÐI
 no notes found here: try a higher sensitivity	engar nótur fundust hér: prófaðu meira næmi
 reading the whole file...	les alla skrána...
 stop the song to hear a note on its own	stöðvaðu lagið til að heyra eina nótu eina og sér

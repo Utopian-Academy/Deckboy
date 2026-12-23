@@ -6497,6 +6497,7 @@ nothing could be read from it	non è stato possibile leggerne nulla
 pingpong: start to end to start	ping-pong: dall'inizio alla fine e di nuovo all'inizio
 that would leave C-0 to B-7	si uscirebbe da C-0 a B-7
 the instrument's file is still being read	il file dello strumento è ancora in lettura
+REGION	REGIONE
 no notes found here: try a higher sensitivity	nessuna nota trovata qui: prova una sensibilità più alta
 reading the whole file...	lettura dell'intero file...
 stop the song to hear a note on its own	ferma il brano per sentire una nota da sola

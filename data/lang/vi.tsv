@@ -6526,6 +6526,7 @@ nothing could be read from it	không đọc được gì từ nó
 pingpong: start to end to start	ping-pong: từ đầu đến cuối rồi về đầu
 that would leave C-0 to B-7	như vậy sẽ ra ngoài C-0 đến B-7
 the instrument's file is still being read	tệp của nhạc cụ vẫn đang được đọc
+REGION	VÙNG
 no notes found here: try a higher sensitivity	không tìm thấy nốt nào ở đây: hãy thử độ nhạy cao hơn
 reading the whole file...	đang đọc toàn bộ tệp...
 stop the song to hear a note on its own	dừng bài hát để nghe riêng một nốt

@@ -6558,6 +6558,7 @@ nothing could be read from it	تعذّرت قراءة أي شيء منه
 pingpong: start to end to start	ذهاب وإياب: من البداية إلى النهاية ثم إلى البداية
 that would leave C-0 to B-7	سيخرج ذلك عن C-0 إلى B-7
 the instrument's file is still being read	ما زال ملف الآلة قيد القراءة
+REGION	المقطع
 no notes found here: try a higher sensitivity	لم يُعثر على نغمات هنا: جرّب حساسية أعلى
 reading the whole file...	جارٍ قراءة الملف كاملًا...
 stop the song to hear a note on its own	أوقف الأغنية لتسمع نغمة وحدها

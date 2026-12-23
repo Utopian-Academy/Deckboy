@@ -6536,6 +6536,7 @@ nothing could be read from it	ondan hiçbir şey okunamadı
 pingpong: start to end to start	pinpon: baştan sona ve yeniden başa
 that would leave C-0 to B-7	bu C-0 ile B-7 aralığının dışına çıkar
 the instrument's file is still being read	enstrümanın dosyası hâlâ okunuyor
+REGION	BÖLGE
 no notes found here: try a higher sensitivity	burada nota bulunamadı: daha yüksek bir hassasiyet deneyin
 reading the whole file...	dosyanın tamamı okunuyor...
 stop the song to hear a note on its own	tek bir notayı duymak için şarkıyı durdurun

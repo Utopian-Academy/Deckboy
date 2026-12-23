@@ -6548,6 +6548,7 @@ nothing could be read from it	из него ничего не удалось п�
 pingpong: start to end to start	пинг-понг: от начала к концу и обратно к началу
 that would leave C-0 to B-7	тогда выйдет за пределы C-0 - B-7
 the instrument's file is still being read	файл инструмента ещё читается
+REGION	ОБЛАСТЬ
 no notes found here: try a higher sensitivity	здесь ноты не найдены: попробуйте чувствительность выше
 reading the whole file...	читается весь файл...
 stop the song to hear a note on its own	остановите песню, чтобы услышать одну ноту отдельно

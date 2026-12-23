@@ -6541,6 +6541,7 @@ nothing could be read from it	無法從中讀取任何內容
 pingpong: start to end to start	往返: 從頭到尾再回到頭
 that would leave C-0 to B-7	那會超出 C-0 到 B-7
 the instrument's file is still being read	樂器的檔案仍在讀取
+REGION	區段
 no notes found here: try a higher sensitivity	這裡沒有找到音符：試試更高的靈敏度
 reading the whole file...	正在讀取整個檔案...
 stop the song to hear a note on its own	停止歌曲以單獨聆聽一個音符

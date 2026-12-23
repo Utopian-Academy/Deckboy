@@ -6501,6 +6501,7 @@ nothing could be read from it	no se pudo leer nada
 pingpong: start to end to start	ping-pong: del inicio al final y al inicio
 that would leave C-0 to B-7	eso se saldría de C-0 a B-7
 the instrument's file is still being read	el archivo del instrumento todavía se está leyendo
+REGION	REGIÓN
 no notes found here: try a higher sensitivity	no se encontraron notas aquí: prueba una sensibilidad más alta
 reading the whole file...	leyendo el archivo completo...
 stop the song to hear a note on its own	detén la canción para oír una nota sola

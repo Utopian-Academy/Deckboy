@@ -6267,6 +6267,7 @@ nothing could be read from it	iš jo nepavyko nieko perskaityti
 pingpong: start to end to start	pingpongas: nuo pradžios iki pabaigos ir atgal
 that would leave C-0 to B-7	tai išeitų už C-0 - B-7 ribų
 the instrument's file is still being read	instrumento failas dar skaitomas
+REGION	SRITIS
 no notes found here: try a higher sensitivity	čia natų nerasta: bandykite didesnį jautrumą
 reading the whole file...	skaitomas visas failas...
 stop the song to hear a note on its own	sustabdykite dainą, kad išgirstumėte vieną natą atskirai
