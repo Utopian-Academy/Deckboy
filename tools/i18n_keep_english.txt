@@ -3055,3 +3055,29 @@ vi	sprites
 zgh	bend
 zgh	sprites
 *	ROUTES: OPEN, CLOSE, TOGGLE or nothing
+*	> <00-40, hex>
+*	MUSIC FX <strip> <n>: OFF, BYPASS, MOVE, PLUGIN, PARAMS, PARAM or <amount> [a b c d]
+*	MUSIC FX <strip> ADD <effect> | CLEAR | <n> OFF|BYPASS|MOVE|PLUGIN|PARAMS|PARAM or <n> <amount> [a b c d]
+*	MUSIC FX MOVE: to a place in the chain
+*	MUSIC FX PARAM <number or name> <0-100>: PARAMS lists them
+*	MUSIC GAIN <strip> <-60 to 12 dB>
+*	MUSIC PAN <channel> <-100 left to 100 right>
+*	MUSIC SEND <channel> <send, 1-
+*	MUSIC SENDS ADD [name] | DEL <n> | NAME <n> <name>
+*	MUSIC SENDS ADD: at most 4 sends
+*	MUSIC VIEW: PATTERN, FX or MIX
+*	MST
+*	MUSIC PIC ADD: chain full (6)
+*	MUSIC PIC COLOUR: expected #rrggbb
+*	MUSIC PIC MOVE: to a place in the chain
+*	MUSIC PIC: a channel, 1-
+*	MUSIC VIEW FX|MIX [strip] [SOUND|PICTURE]
+*	MUSIC PIC <channel> ADD <effect> | CLEAR | <n> OFF|BYPASS|MOVE|CHOICE|COLOUR|LFO or <n> <amount> [a b c d e f]
+*	MUSIC PIC <channel> <n>: OFF, BYPASS, MOVE, CHOICE, COLOUR, LFO or <amount> [a b c d e f]
+*	MUSIC PIC LFO: slot must be A-D, E for the amount, or F/G for the fifth and sixth sliders
+*	MUSIC INST <n> PARAM <number or name> <0-100>
+*	MUSIC KNOB <channel> <letter> <knob>|OFF | CLEAR
+*	MUSIC KNOB: J M N U V W Y Z
+*	MUSIC KNOB: fx<n>.amount|a-d, pic<n>.amount|a-f, gain, send<n>, s<n>.gain, master.gain, inst<nn>.<n>
+*	MUSIC SLIDE <pattern> <first row> <last row> <channel>
+*	MUSIC KNOB: a channel, 1-

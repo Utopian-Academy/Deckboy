@@ -6605,3 +6605,13 @@ pattern B shape	cumadh pàtran B
 cross-modulation	tar-mhodaladh
 mirror left/right	sgàthan clì/deas
 mirror top/bottom	sgàthan barr/bonn
+{1} crashed: the song plays on without it	Thuislich {1}: tha an t-òran a' leantainn às aonais
+{1} is too slow here: the song plays on without it	Tha {1} ro shlaodach an-seo: tha an t-òran a' leantainn às aonais
+this build has no plugin host	chan eil òstair plugan sa bhuild seo
+at most 16 characters	16 caractar aig a' char as motha
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: sreath làn (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: cha b' urrainn am plugan sin a luchdadh
+effect stack full (6)	stac èifeachdan làn (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: chan eil cliop aige fhèin
+that plugin is an effect: add it to a channel	’s e buaidh a th’ anns a’ phlugan sin: cuir ri sianal e
+to slide, the first and the last row need the same effect	airson sleamhnachadh, feumaidh a’ chiad ràgh agus an ràgh mu dheireadh an aon bhuaidh

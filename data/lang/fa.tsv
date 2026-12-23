@@ -6629,3 +6629,13 @@ pattern B shape	شکل الگوی B
 cross-modulation	مدولاسیون متقاطع
 mirror left/right	آینه چپ/راست
 mirror top/bottom	آینه بالا/پایین
+{1} crashed: the song plays on without it	{1} از کار افتاد: آهنگ بدون آن ادامه دارد
+{1} is too slow here: the song plays on without it	{1} اینجا خیلی کند است: آهنگ بدون آن ادامه دارد
+this build has no plugin host	این نسخه میزبان افزونه ندارد
+at most 16 characters	حداکثر 16 نویسه
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: زنجیره پر است (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: آن افزونه بارگذاری نشد
+effect stack full (6)	پشته افکت پر است (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: کلیپی از خود ندارد
+that plugin is an effect: add it to a channel	آن افزونه یک افکت است: آن را به یک کانال اضافه کنید
+to slide, the first and the last row need the same effect	برای لغزش، ردیف اول و آخر باید یک افکت داشته باشند

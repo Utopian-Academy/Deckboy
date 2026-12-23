@@ -6626,3 +6626,13 @@ pattern B shape	شكل نمط اختبار B
 cross-modulation	تعديل متبادل
 mirror left/right	مرآة يسار/يمين
 mirror top/bottom	مرآة أعلى/أسفل
+{1} crashed: the song plays on without it	تعطّل {1}: تستمر الأغنية بدونه
+{1} is too slow here: the song plays on without it	{1} بطيء جدًا هنا: تستمر الأغنية بدونه
+this build has no plugin host	لا يحتوي هذا الإصدار على مضيف إضافات
+at most 16 characters	16 حرفًا على الأكثر
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: السلسلة كاملة (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: تعذّر تحميل تلك الإضافة
+effect stack full (6)	حزمة المؤثرات ممتلئة (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: ليس لها مقطع خاص بها
+that plugin is an effect: add it to a channel	تلك الإضافة مؤثر: أضفها إلى قناة
+to slide, the first and the last row need the same effect	للانزلاق يجب أن يكون للصف الأول والأخير المؤثر نفسه

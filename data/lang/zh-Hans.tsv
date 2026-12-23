@@ -6610,3 +6610,13 @@ pattern B shape	图案 B 形状
 cross-modulation	交叉调制
 mirror left/right	镜像 左/右
 mirror top/bottom	镜像 上/下
+{1} crashed: the song plays on without it	{1} 崩溃了：歌曲将在没有它的情况下继续播放
+{1} is too slow here: the song plays on without it	{1} 在此处太慢：歌曲将在没有它的情况下继续播放
+this build has no plugin host	此构建没有插件宿主
+at most 16 characters	最多 16 个字符
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD：链已满 (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: 无法加载该插件
+effect stack full (6)	效果堆栈已满 (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: 它没有自己的片段
+that plugin is an effect: add it to a channel	该插件是效果器：请把它加到某个通道
+to slide, the first and the last row need the same effect	要滑动，第一行和最后一行需要相同的效果

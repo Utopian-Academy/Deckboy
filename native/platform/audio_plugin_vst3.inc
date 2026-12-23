@@ -805,6 +805,10 @@ class Vst3Instance final : public AudioPluginInstance {
       return false;
     }
     processor_->setProcessing(true);
+    // Asked for after setActive, which is when the format promises an answer.
+    // Capped at ten seconds: past that it is a broken number, not a look-ahead.
+    latency_ = static_cast<int>(std::min<uint32>(processor_->getLatencySamples(),
+                                                 static_cast<uint32>(sampleRate * 10.0)));
 
     sampleRate_ = sampleRate;
     maxBlock_ = maxBlockFrames;
@@ -859,10 +863,10 @@ class Vst3Instance final : public AudioPluginInstance {
       }
     }
 
-    // Every note the main thread played since the last block. Pinned to the
-    // start of the block rather than placed by sample offset: the keyboard,
-    // MIDI and the wire all arrive asynchronously, so there is no offset to
-    // honour that would be more truthful than "as soon as possible".
+    // Every note the main thread played since the last block. One from the
+    // keyboard, MIDI or the wire is at the start of the block: they arrive
+    // asynchronously, so there is no offset to honour that would be more
+    // truthful than "as soon as possible". A sequencer's (noteAt) has its own.
     events_.reset();
     const unsigned notesWritten = noteWrite_.load(std::memory_order_acquire);
     if (notesWritten - noteRead_ > kRingSize) {
@@ -872,29 +876,30 @@ class Vst3Instance final : public AudioPluginInstance {
       const PendingNote& n = noteRing_[noteRead_ % kRingSize];
       Vst::Event e {};
       e.busIndex = 0;
-      e.sampleOffset = 0;
-      e.flags = Vst::Event::kIsLive;   // it IS live: somebody pressed a key
+      e.sampleOffset = std::clamp(n.offset, 0, frames - 1);
+      // Live when somebody pressed a key; a sequencer's note is not.
+      e.flags = n.id < 0 ? Vst::Event::kIsLive : 0;
       if (n.on) {
         e.type = Vst::Event::kNoteOnEvent;
         e.noteOn.channel = static_cast<int16>(n.channel);
         e.noteOn.pitch = static_cast<int16>(n.key);
         e.noteOn.velocity = static_cast<float>(n.velocity);
         e.noteOn.length = 0;
-        e.noteOn.noteId = -1;
-        e.noteOn.tuning = 0.0f;
+        e.noteOn.noteId = n.id;
+        e.noteOn.tuning = static_cast<float>(n.cents);
       } else {
         e.type = Vst::Event::kNoteOffEvent;
         e.noteOff.channel = static_cast<int16>(n.channel);
         e.noteOff.pitch = static_cast<int16>(n.key);
         e.noteOff.velocity = 0.0f;
-        e.noteOff.noteId = -1;
+        e.noteOff.noteId = n.id;
         e.noteOff.tuning = 0.0f;
       }
       events_.addEvent(e);
     }
 
     Vst::ProcessData data {};
-    data.processMode = Vst::kRealtime;
+    data.processMode = offline_ ? Vst::kOffline : Vst::kRealtime;
     data.symbolicSampleSize = Vst::kSample32;
     data.inputParameterChanges = changes_.empty() ? nullptr : &changes_;
     data.inputEvents = events_.empty() ? nullptr : &events_;
@@ -915,7 +920,7 @@ class Vst3Instance final : public AudioPluginInstance {
     // habit of them is a show full of clicks, so a plugin that keeps overrunning
     // is taken out of the chain and the operator is told.
     const double budgetMs = (static_cast<double>(frames) / sampleRate_) * 1000.0 * 0.6;
-    if (elapsedMs > budgetMs) {
+    if (budgeted_ && !offline_ && elapsedMs > budgetMs) {
       if (++overruns_ >= kOverrunsBeforeBypass) {
         bypassed_.store(true, std::memory_order_relaxed);
         return false;
@@ -964,6 +969,9 @@ class Vst3Instance final : public AudioPluginInstance {
   void noteOff(int channel, int key) override {
     pushNote(false, channel, key, 0.0);
   }
+  void noteAt(bool on, int key, double velocity, double cents, int offset, int id) override {
+    pushNote(on, 0, key, velocity, offset, id, cents);
+  }
 
   // THE PROCESSOR'S STATE, not the editor's. A plugin keeps both, and the one
   // that decides what a show sounds like is the component's -- the controller
@@ -995,6 +1003,30 @@ class Vst3Instance final : public AudioPluginInstance {
   }
 
   bool overran() const override { return bypassed_.load(std::memory_order_relaxed); }
+  int latencyFrames() const override { return latency_; }
+  void setBudgeted(bool on) override { budgeted_ = on; }
+  // The mode is part of the setup, and the setup may only change while the
+  // plugin is not active.
+  void setOffline() override {
+    if (!processor_ || !component_ || offline_) {
+      return;
+    }
+    processor_->setProcessing(false);
+    component_->setActive(false);
+    Vst::ProcessSetup setup {};
+    setup.processMode = Vst::kOffline;
+    setup.symbolicSampleSize = Vst::kSample32;
+    setup.maxSamplesPerBlock = maxBlock_;
+    setup.sampleRate = sampleRate_;
+    offline_ = processor_->setupProcessing(setup) == kResultOk;
+    if (!offline_) {   // it will not: as it was, and only the budget goes
+      setup.processMode = Vst::kRealtime;
+      processor_->setupProcessing(setup);
+      budgeted_ = false;
+    }
+    component_->setActive(true);
+    processor_->setProcessing(true);
+  }
   const PluginDescriptor& descriptor() const override { return descriptor_; }
 
  private:
@@ -1037,6 +1069,9 @@ class Vst3Instance final : public AudioPluginInstance {
   std::vector<float> left_, right_, outLeft_, outRight_;
   double sampleRate_ = 48000.0;
   int maxBlock_ = 0;
+  int latency_ = 0;
+  bool offline_ = false;
+  bool budgeted_ = true;
   bool hasInput_ = true;
   bool hasEventInput_ = false;
   bool ownsController_ = false;    // true only for a separately created one
@@ -1064,15 +1099,18 @@ class Vst3Instance final : public AudioPluginInstance {
     int channel = 0;
     int key = 0;
     double velocity = 0.0;
+    int offset = 0;
+    int id = -1;
+    double cents = 0.0;
   };
   PendingNote noteRing_[kRingSize] {};
   std::atomic<unsigned> noteWrite_ {0};
   unsigned noteRead_ = 0;          // audio thread only
   HostEventList events_;           // audio thread only, preallocated
 
-  void pushNote(bool on, int channel, int key, double velocity) {
+  void pushNote(bool on, int channel, int key, double velocity, int offset = 0, int id = -1, double cents = 0.0) {
     const unsigned slot = noteWrite_.load(std::memory_order_relaxed);
-    noteRing_[slot % kRingSize] = PendingNote {on, channel, key, velocity};
+    noteRing_[slot % kRingSize] = PendingNote {on, channel, key, velocity, offset, id, cents};
     noteWrite_.store(slot + 1, std::memory_order_release);
   }
 };

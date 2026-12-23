@@ -6615,3 +6615,13 @@ pattern B shape	패턴 B 모양
 cross-modulation	교차 변조
 mirror left/right	미러 왼쪽/오른쪽
 mirror top/bottom	미러 위/아래
+{1} crashed: the song plays on without it	{1}이(가) 멈췄어요: 노래는 이것 없이 계속돼요
+{1} is too slow here: the song plays on without it	{1}이(가) 여기서는 너무 느려요: 노래는 이것 없이 계속돼요
+this build has no plugin host	이 빌드에 플러그인 호스트가 없음
+at most 16 characters	최대 16자
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: 체인이 가득 찼어요 (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: 해당 플러그인을 불러올 수 없어요
+effect stack full (6)	효과 스택 가득 참 (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: 자체 클립이 없습니다
+that plugin is an effect: add it to a channel	그 플러그인은 이펙트입니다: 채널에 추가하세요
+to slide, the first and the last row need the same effect	슬라이드하려면 첫 행과 마지막 행의 이펙트가 같아야 합니다

@@ -6617,3 +6617,13 @@ pattern B shape	パターンBの形状
 cross-modulation	クロスモジュレーション
 mirror left/right	ミラー 左/右
 mirror top/bottom	ミラー 上/下
+{1} crashed: the song plays on without it	{1}がクラッシュしました。曲はこれなしで続きます
+{1} is too slow here: the song plays on without it	{1}はここでは遅すぎます。曲はこれなしで続きます
+this build has no plugin host	このビルドにプラグインホストはありません
+at most 16 characters	最大 16 文字
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD：チェーンが満杯（8）
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: そのプラグインを読み込めませんでした
+effect stack full (6)	エフェクトスタックが満杯（6）
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: 自分のクリップがありません
+that plugin is an effect: add it to a channel	そのプラグインはエフェクトです: チャンネルに追加してください
+to slide, the first and the last row need the same effect	スライドするには、最初の行と最後の行に同じエフェクトが必要です

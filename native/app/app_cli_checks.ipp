@@ -1702,6 +1702,180 @@
   }
 
   // ---------------------------------------------------------------------------
+  // runTrackerPictureBench -- `--tracker-picture-bench <effect[,effect...]>
+  // [channels] [WxH] [frames]`
+  //
+  // The music tracker's picture with the same chain of picture effects on every
+  // channel: what a frame costs with none, on the processor, and on the card,
+  // and how far the card's picture is from the processor's. The output's own
+  // path throughout -- Engine::drawList, then rasterDrawList or runGpuSource.
+  // ---------------------------------------------------------------------------
+  static int runTrackerPictureBench(const std::string& chain, int channels, int w, int h, int frames) {
+    using namespace deckboy::music;
+    std::vector<deckboy::effects::CueEffect> stack;
+    std::stringstream tokens(chain);
+    for (std::string token; std::getline(tokens, token, ',');) {
+      deckboy::effects::CueEffect fx;
+      fx.kind = deckboy::effects::cueEffectFromToken(token);
+      if (!musicPictureTakes(fx.kind)) {
+        std::cerr << "tracker-picture-bench: no picture effect \"" << token << "\" for a channel\n";
+        return 2;
+      }
+      deckboy::effects::applyCueEffectArrivalDefaults(fx);
+      stack.push_back(fx);
+    }
+    channels = std::clamp(channels, 1, kMaxChannels);
+    frames = std::clamp(frames, 5, 3600);
+    // Two seconds of a clip at the size the tracker keeps them, moving, so no
+    // two frames of the test are the same picture.
+    auto picture = std::make_shared<Picture>();
+    for (int f = 0; f < 60; ++f) {
+      Picture::Frame frame;
+      frame.t = f / 30.0;
+      frame.w = 480;
+      frame.h = 480;
+      frame.rgba.resize(480u * 480u * 4u);
+      for (int y = 0; y < 480; ++y) {
+        for (int x = 0; x < 480; ++x) {
+          std::uint8_t* p = &frame.rgba[(static_cast<std::size_t>(y) * 480u + static_cast<std::size_t>(x)) * 4u];
+          p[0] = static_cast<std::uint8_t>((x + f * 3) & 255);
+          p[1] = static_cast<std::uint8_t>((y * 2 + f) & 255);
+          p[2] = static_cast<std::uint8_t>(((x ^ y) + f * 5) & 255);
+          p[3] = 255;
+        }
+      }
+      picture->frames.push_back(std::move(frame));
+    }
+    auto sound = std::make_shared<Sound>();
+    sound->rate = 48000;
+    sound->pcm.assign(48000u * 2u * 2u, 0.1f);
+    Song song;
+    Instrument inst;
+    inst.name = "bench";
+    inst.end = 2.0;
+    song.instruments.push_back(inst);
+    song.channels.assign(static_cast<std::size_t>(channels), Channel {});
+    Pattern pattern;
+    pattern.rows.assign(64, std::vector<Cell>(static_cast<std::size_t>(channels)));
+    for (Cell& c : pattern.rows[0]) {
+      c.note = 60;
+      c.inst = 1;
+    }
+    song.patterns.assign(1, pattern);
+    song.order.assign(1, 0);
+    const auto median = [](std::vector<double> t) {
+      std::sort(t.begin(), t.end());
+      return t.empty() ? 0.0 : t[t.size() / 2];
+    };
+    const auto lists = [&](bool effects) {
+      for (Channel& c : song.channels) c.picture = effects ? stack : std::vector<deckboy::effects::CueEffect> {};
+      Engine engine(48000);
+      engine.adoptSong(song);
+      engine.setMedia(1, {sound, picture});
+      engine.play(Engine::Mode::Song);
+      std::vector<float> out(1600u * 2u);
+      std::vector<std::shared_ptr<const DrawList>> made;
+      for (int f = 0; f < frames; ++f) {
+        engine.render(out.data(), 1600);
+        made.push_back(std::make_shared<const DrawList>(engine.drawList(std::fmod(f / 30.0, 1.9), w, h)));
+      }
+      return made;
+    };
+    std::vector<std::uint8_t> pixels(static_cast<std::size_t>(w) * static_cast<std::size_t>(h) * 4u, 255);
+    const auto onProcessor = [&](const std::vector<std::shared_ptr<const DrawList>>& made) {
+      PictureMemory memory;
+      std::vector<double> times;
+      for (const auto& list : made) {
+        const auto t0 = std::chrono::steady_clock::now();
+        rasterDrawList(*list, pixels.data(), w * 4, &memory);
+        times.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+      }
+      return median(times);
+    };
+    const auto plain = lists(false), treated = lists(true);
+    if (treated.empty() || treated.back()->tiles.empty() || !treated.back()->tiles[0].effects || !treated.back()->tiles[0].picture) {
+      std::cerr << "tracker-picture-bench: the song made no treated tile\n";
+      return 1;
+    }
+    char line[240];
+    std::snprintf(line, sizeof(line), "tracker-picture-bench: %s on %d channels at %dx%d, median of %d frames", chain.c_str(), channels, w, h, frames);
+    std::cout << line << '\n';
+    const auto say = [&](const char* what, double ms) {
+      std::snprintf(line, sizeof(line), "  %-34s %7.2f ms  (%.0f%% of a frame at 30 a second)", what, ms, ms * 3.0);
+      std::cout << line << '\n';
+    };
+    say("processor, no effects", onProcessor(plain));
+    say("processor, with them", onProcessor(treated));
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
+      std::cout << "  card: no video here (" << SDL_GetError() << ")\n";
+      return 0;
+    }
+    SDL_Window* window = SDL_CreateWindow("tracker-picture-bench", 64, 64, SDL_WINDOW_HIDDEN);
+    const char* forced = std::getenv("DECKBOY_OUTPUT_RENDERER");
+    SDL_Renderer* renderer = !window ? nullptr : (forced && *forced) ? SDL_CreateRenderer(window, forced) : deckboyCreateRenderer(window);
+    deckboy::gpu::GpuEffects* g = renderer ? deckboy::gpu::createGpuEffects(renderer) : nullptr;
+    if (!g) {
+      std::cout << "  card: none of the effects run on this one\n";
+      if (renderer) SDL_DestroyRenderer(renderer);
+      if (window) SDL_DestroyWindow(window);
+      return 0;
+    }
+    int result = 0;
+    const auto onCard = [&](const std::vector<std::shared_ptr<const DrawList>>& made) {
+      std::vector<double> times;
+      for (std::size_t f = 0; f < made.size(); ++f) {
+        const auto t0 = std::chrono::steady_clock::now();
+        deckboy::gpu::SourcePlan plan;
+        plan.kind = deckboy::gpu::SourcePlan::Tracker;
+        plan.width = plan.srcW = w;
+        plan.height = plan.srcH = h;
+        plan.moment = f + 1;
+        plan.tracker = made[f];
+        SDL_Texture* done = deckboy::gpu::runGpuSource(g, 0, plan);
+        if (!done) {
+          std::cout << "  card: it would not draw\n";
+          result = 1;
+          break;
+        }
+        SDL_RenderTexture(renderer, done, static_cast<const SDL_FRect*>(nullptr), static_cast<const SDL_FRect*>(nullptr));
+        SDL_RenderPresent(renderer);
+        times.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+        if (f + 1 < made.size()) continue;
+        // The last frame read back, against the processor's.
+        SDL_SetRenderTarget(renderer, done);
+        SDL_Surface* read = SDL_RenderReadPixels(renderer, nullptr);
+        SDL_SetRenderTarget(renderer, nullptr);
+        SDL_Surface* rgba = read ? SDL_ConvertSurface(read, SDL_PIXELFORMAT_RGBA32) : nullptr;
+        if (rgba && rgba->w == w && rgba->h == h) {
+          double sum = 0;
+          for (int y = 0; y < h; ++y) {
+            const auto* a = static_cast<const std::uint8_t*>(rgba->pixels) + static_cast<std::size_t>(y) * static_cast<std::size_t>(rgba->pitch);
+            const std::uint8_t* b = pixels.data() + static_cast<std::size_t>(y) * static_cast<std::size_t>(w) * 4u;
+            for (int x = 0; x < w * 4; ++x) sum += (x & 3) == 3 ? 0 : std::abs(a[x] - b[x]);
+          }
+          std::snprintf(line, sizeof(line), "  its picture is %.2f of 255 from the processor's, on average", sum / (3.0 * w * h));
+          std::cout << line << '\n';
+          if (sum / (3.0 * w * h) > 4.0) {
+            std::cout << "  FAIL: that is another picture\n";
+            result = 1;
+          }
+        }
+        SDL_DestroySurface(rgba);
+        SDL_DestroySurface(read);
+      }
+      return median(times);
+    };
+    std::cout << "  card: " << deckboy::gpu::gpuEffectsBackend(g) << (deckboy::gpu::gpuEffectsSupportStack(stack) ? "" : ", without these effects: they run on the processor") << '\n';
+    const double with = onCard(treated);
+    say("card, with them", with);
+    say("card, no effects", onCard(plain));
+    deckboy::gpu::destroyGpuEffects(g);
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    return result;
+  }
+
+  // ---------------------------------------------------------------------------
   // runEffectBench — `--effect-bench <token[:amount[:a[:b]]]> [WxH] [frames]`
   //
   // What one effect costs per frame at a given raster, and what fraction of a

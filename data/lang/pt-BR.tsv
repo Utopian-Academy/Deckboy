@@ -6561,3 +6561,13 @@ pattern B shape	forma do padrão B
 cross-modulation	modulação cruzada
 mirror left/right	espelhar esquerda/direita
 mirror top/bottom	espelhar cima/baixo
+{1} crashed: the song plays on without it	{1} travou: a música continua sem ele
+{1} is too slow here: the song plays on without it	{1} é lento demais aqui: a música continua sem ele
+this build has no plugin host	esta compilação não tem host de plugins
+at most 16 characters	no máximo 16 caracteres
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: cadeia cheia (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: não foi possível carregar esse plugin
+effect stack full (6)	pilha de efeitos cheia (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: não tem clipe próprio
+that plugin is an effect: add it to a channel	esse plugin é um efeito: adicione-o a um canal
+to slide, the first and the last row need the same effect	para deslizar, a primeira e a última linha precisam do mesmo efeito

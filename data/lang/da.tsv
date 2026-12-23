@@ -6541,3 +6541,13 @@ pattern B shape	mønster B-form
 cross-modulation	krydsmodulation
 mirror left/right	spejl venstre/højre
 mirror top/bottom	spejl top/bund
+{1} crashed: the song plays on without it	{1} gik ned: sangen spiller videre uden det
+{1} is too slow here: the song plays on without it	{1} er for langsomt her: sangen spiller videre uden det
+this build has no plugin host	denne build har ingen plugin-host
+at most 16 characters	højst 16 tegn
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: kæden er fuld (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: kunne ikke indlæse det plugin
+effect stack full (6)	effektstakken er fuld (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: det har intet eget klip
+that plugin is an effect: add it to a channel	det plugin er en effekt: føj det til en kanal
+to slide, the first and the last row need the same effect	for at glide skal den første og den sidste række have samme effekt

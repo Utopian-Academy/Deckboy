@@ -6604,3 +6604,13 @@ pattern B shape	lögun mynsturs B
 cross-modulation	krossmótun
 mirror left/right	spegill vinstri/hægri
 mirror top/bottom	spegill efst/neðst
+{1} crashed: the song plays on without it	{1} hrundi: lagið heldur áfram án þess
+{1} is too slow here: the song plays on without it	{1} er of hægt hér: lagið heldur áfram án þess
+this build has no plugin host	þessi smíð hýsir ekki viðbætur
+at most 16 characters	í mesta lagi 16 stafir
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: keðjan full (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: gat ekki hlaðið þessari viðbót
+effect stack full (6)	áhrifastafli fullur (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: það á enga eigin klippu
+that plugin is an effect: add it to a channel	þessi viðbót er brella: bættu henni við rás
+to slide, the first and the last row need the same effect	til að renna þurfa fyrsta og síðasta röðin sama brellu

@@ -1411,6 +1411,8 @@ class MediaEngine {
   // both the CLI pipe thread and the in-process thread so the audio-master
   // clock semantics stay identical.
   void applyGainAndQueueAudio(std::vector<std::int16_t>& samples, double& audioTime, int channels = 2);
+  // The cue's AUDIO FX over limiterScratch_ (see the .cpp).
+  void runCueAudioChain(std::size_t frames, int channels, double positionSeconds, bool ownClock = false);
   // Peak limiter, applied in place to the gained float scratch between the
   // gain stage and int16 quantisation. See media_engine.cpp for the design.
   void applyPeakLimiter(int channels = 2);
@@ -2202,6 +2204,7 @@ class MediaEngine {
   std::vector<AudioPluginRef> audioPluginsActive_;    // audio thread only
   std::vector<AudioPluginRef> audioPluginRetired_;    // audio hands back, main frees
   std::vector<float> audioPluginScratch_;             // audio thread only
+  std::atomic<int> audioChainLatencyFrames_ {0};      // what the chain's plugins hold back (audio writes, clock reads)
   std::atomic<bool> audioPluginOverran_ {false};      // a plugin took itself out
   std::string missingAudioPlugin_;                    // main thread only
 

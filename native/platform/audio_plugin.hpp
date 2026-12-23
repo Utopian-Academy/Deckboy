@@ -116,6 +116,14 @@ class AudioPluginInstance {
   // A note for an instrument. Ignored by effects.
   virtual void noteOn(int channel, int key, double velocity) = 0;
   virtual void noteOff(int channel, int key) = 0;
+  // A note from a sequencer, for the next process(): at a frame of it, so many
+  // cents off its key, with an id that its off gives again (two channels can
+  // hold the same key).
+  virtual void noteAt(bool on, int key, double velocity, double cents, int offset, int id) {
+    (void) cents; (void) offset; (void) id;
+    if (on) noteOn(0, key, velocity);
+    else noteOff(0, key);
+  }
 
   // The plugin's own state, for saving in the show. Opaque and plugin-defined.
   virtual std::string saveState() const = 0;
@@ -124,6 +132,20 @@ class AudioPluginInstance {
   // True once the plugin has overrun its time budget often enough to be taken
   // out of the chain. The app reports it rather than letting a show click.
   virtual bool overran() const = 0;
+  // How many sample-frames its output is behind its input: a plugin that looks
+  // ahead reports it, and whoever keeps picture and sound together (or two
+  // parallel paths) has to allow for it. Read when the plugin was opened.
+  virtual int latencyFrames() const { return 0; }
+  // It crashed inside a call and is out of the chain for good: the call is
+  // guarded, so the show carries on without it. Its object is never deleted,
+  // because that would run more of the code that has just failed.
+  virtual bool crashed() const { return false; }
+  // For a render to a file: no clock to keep up with, so no budget, and the
+  // plugin is told so (some do more work then). Before the first process().
+  virtual void setOffline() {}
+  // False: the caller keeps its own time over many small blocks, where the
+  // budget for one block is too short to judge anything by.
+  virtual void setBudgeted(bool) {}
   virtual const PluginDescriptor& descriptor() const = 0;
 };
 

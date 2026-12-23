@@ -6531,3 +6531,13 @@ pattern B shape	vorm testbeeld B
 cross-modulation	kruismodulatie
 mirror left/right	spiegelen links/rechts
 mirror top/bottom	spiegelen boven/onder
+{1} crashed: the song plays on without it	{1} is gecrasht: het nummer speelt verder zonder
+{1} is too slow here: the song plays on without it	{1} is hier te traag: het nummer speelt verder zonder
+this build has no plugin host	deze build heeft geen plug-inhost
+at most 16 characters	hoogstens 16 tekens
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: keten vol (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: Kon die plug-in niet laden
+effect stack full (6)	effectenstapel vol (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: het heeft geen eigen clip
+that plugin is an effect: add it to a channel	die plug-in is een effect: voeg hem toe aan een kanaal
+to slide, the first and the last row need the same effect	om te glijden hebben de eerste en de laatste rij hetzelfde effect nodig

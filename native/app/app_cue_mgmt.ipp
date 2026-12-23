@@ -680,6 +680,11 @@
     }
     const SDL_Rect anchor = hit->rect;
     lastInlineEditorAnchorRect_ = anchor;
+    // A knob of the music tracker: which letter of the pattern turns it.
+    if (hit->action == QuickAction::TrackerMusic) {
+      musicKnobMenu(hit->param >> 16, hit->param & 0xFFFF, anchor);
+      return;
+    }
     if (hit->action == QuickAction::DashSlotFire ||
         hit->action == QuickAction::DashSlotEdit ||
         hit->action == QuickAction::DashSlotColor ||

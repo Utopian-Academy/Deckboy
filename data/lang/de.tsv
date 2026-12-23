@@ -6562,3 +6562,13 @@ pattern B shape	Testbild-B-Form
 cross-modulation	Kreuzmodulation
 mirror left/right	Spiegeln links/rechts
 mirror top/bottom	Spiegeln oben/unten
+{1} crashed: the song plays on without it	{1} ist abgestürzt: Der Song läuft ohne weiter
+{1} is too slow here: the song plays on without it	{1} ist hier zu langsam: Der Song läuft ohne weiter
+this build has no plugin host	dieser Build hat keinen Plugin-Host
+at most 16 characters	höchstens 16 Zeichen
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: Kette voll (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: dieses Plugin ließ sich nicht laden
+effect stack full (6)	Effektstapel voll (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: es hat keinen eigenen Clip
+that plugin is an effect: add it to a channel	dieses Plugin ist ein Effekt: füge es einem Kanal hinzu
+to slide, the first and the last row need the same effect	zum Gleiten brauchen die erste und die letzte Zeile denselben Effekt
