@@ -6757,3 +6757,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	takarḍa-agi n tugniwin ur d-tettak ara amsemɣer i yezmer ad yessuter Deckboy (yesteqsay tikarḍiwin NVIDIA d Intel)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	tugna ur tbeddel ara: rmed Video Super Resolution deg usnas NVIDIA (Anagraw > Tavidyut). Yeḥwaǧ takarḍa n tugniwin RTX
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Ma tettwasuneɣ ugar n tiddi-ines, tugna tɛeddi s umsemɣer n tkarḍa n tugniwin mi ara tettwaurar: RTX Video Super Resolution n NVIDIA neɣ win n Intel, deg Windows. Tavidyut 8-bit SDR war isemda
+spread	tehri
+lay out speakers	sbadu imsenṭaq
+0 a point; 100 fills a side of the room	0 d tanqiḍt; 100 teččur yiwen n tama n texxamt
+Place this cue in the room the named outputs make, and move it across it	Sers cue-agi deg texxamt i xeddmen yimuffaɣen s yisem, u smutti-t deg-s
+cue audio: placed in the room	imesli n cue: yettwasers deg texxamt
+cue audio: the patch's own pairs	imesli n cue: tiyuga n patch s yiman-is
+no speakers placed	ulac imsenṭaq yettwasersen
+speakers: laid out round the room	imsenṭaq: ttwasbedden i tezzi n texxamt
+Put every named output round the room: the first pair in front, the rest behind	Sbadu akk imuffaɣen s yisem i tezzi n texxamt: tayuga tamezwarut sdat, wiyaḍ deffir
+Where this cue stands in the room, the stage at the top: drag to move it	Anda yella cue-agi deg texxamt, asayes s ufella: zuɣer akken ad t-tesmuttiḍ

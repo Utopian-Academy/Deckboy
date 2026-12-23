@@ -6785,3 +6785,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	e carchi grafico aki no ta ofrece un upscaler cu Deckboy por pidi (e ta puntra carchi di NVIDIA i Intel)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	e portret no a cambia: cende Video Super Resolution den e app di NVIDIA (Sistema > Video). E mester un carchi grafico RTX
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Dibuha mas grandi cu su tamaño mes, e portret ta pasa door di e upscaler di e carchi grafico mes mientras e ta toca: RTX Video Super Resolution di NVIDIA of esun di Intel, riba Windows. Video SDR 8-bit sin efectonan
+spread	amplitud
+lay out speakers	pone boxnan
+0 a point; 100 fills a side of the room	0 un punto; 100 ta yena un banda di e sala
+Place this cue in the room the named outputs make, and move it across it	Pone e cue aki den e sala cu e salidanan cu nomber ta forma, y move'le den dje
+cue audio: placed in the room	audio di cue: poni den e sala
+cue audio: the patch's own pairs	audio di cue: e parnan propio di e patch
+no speakers placed	ningun boxna poni
+speakers: laid out round the room	boxnan: poni rond di e sala
+Put every named output round the room: the first pair in front, the rest behind	Pone tur salida cu nomber rond di e sala: e prome par dilanti, e resto patras
+Where this cue stands in the room, the stage at the top: drag to move it	Unda e cue aki ta para den e sala, e palco ariba: hala pa move'le

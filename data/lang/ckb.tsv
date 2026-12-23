@@ -6825,3 +6825,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	ئەم کارتی گرافیکە هیچ گەورەکەرێک پێشکەش ناکات کە Deckboy بتوانێت داوای بکات (لە کارتەکانی NVIDIA و Intel دەپرسێت)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	وێنەکە نەگۆڕا: Video Super Resolution لە ئەپی NVIDIA هەڵبکە (سیستەم > ڤیدیۆ). پێویستی بە کارتی گرافیکی RTX هەیە
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	کێشراو گەورەتر لە قەبارەی خۆی، وێنەکە لە کاتی لێدان بە گەورەکەری خودی کارتی گرافیکدا تێدەپەڕێت: RTX Video Super Resolution ی NVIDIA یان هی Intel، لەسەر Windows. ڤیدیۆی 8-bit SDR بێ کاریگەری
+spread	بڵاوبوونەوە
+lay out speakers	ڕێکخستنی بڵندگۆکان
+0 a point; 100 fills a side of the room	0 خاڵێک؛ 100 لایەکی هۆڵەکە پڕ دەکاتەوە
+Place this cue in the room the named outputs make, and move it across it	ئەم cueـە بخە ناو ئەو هۆڵەی دەرچوە ناودارەکان دروستی دەکەن و تێیدا بیجوڵێنە
+cue audio: placed in the room	دەنگی cue: لە هۆڵەکەدا دانرا
+cue audio: the patch's own pairs	دەنگی cue: جووتەکانی خودی patch
+no speakers placed	هیچ بڵندگۆیەک دانەنراوە
+speakers: laid out round the room	بڵندگۆکان: بە دەوری هۆڵەکەدا ڕێکخران
+Put every named output round the room: the first pair in front, the rest behind	هەموو دەرچوە ناودارەکان بە دەوری هۆڵەکەدا ڕێکبخە: جووتی یەکەم لە پێشەوە، ئەوانی تر لە دواوە
+Where this cue stands in the room, the stage at the top: drag to move it	ئەم cueـە لە کوێی هۆڵەکەدایە، شانۆ لە سەرەوە: ڕایبکێشە بۆ جوڵاندنی

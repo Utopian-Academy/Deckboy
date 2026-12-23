@@ -6559,3 +6559,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	ši grafikos kortelė nesiūlo didinimo funkcijos, kurios Deckboy galėtų paprašyti (jis klausia NVIDIA ir Intel kortelių)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	vaizdas nepasikeitė: įjunk Video Super Resolution NVIDIA programėlėje (System > Video). Reikia RTX grafikos kortelės
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Pieštas didesnis nei savo dydis, vaizdas grojant eina per pačios grafikos kortelės didinimo funkciją: NVIDIA RTX Video Super Resolution arba Intel, sistemoje Windows. 8-bit SDR vaizdas be efektų
+spread	plotis
+lay out speakers	išdėstyti garsiakalbius
+0 a point; 100 fills a side of the room	0 taškas; 100 užpildo vieną salės pusę
+Place this cue in the room the named outputs make, and move it across it	Pastatyti šį cue į salę, kurią sudaro pavadinti išėjimai, ir judinti jį po ją
+cue audio: placed in the room	cue garsas: pastatytas salėje
+cue audio: the patch's own pairs	cue garsas: paties patch poros
+no speakers placed	garsiakalbių neišdėstyta
+speakers: laid out round the room	garsiakalbiai: išdėstyti aplink salę
+Put every named output round the room: the first pair in front, the rest behind	Išdėstyti visus pavadintus išėjimus aplink salę: pirmoji pora priekyje, kiti už jos
+Where this cue stands in the room, the stage at the top: drag to move it	Kur šis cue yra salėje, scena viršuje: vilkite, kad perkeltumėte

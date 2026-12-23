@@ -6722,3 +6722,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	ʻaʻohe mea hoʻonui ma kēia kāleka kiʻi e hiki ai iā Deckboy ke noi (nīnau ʻo ia i nā kāleka NVIDIA a me Intel)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	ʻaʻole i loli ke kiʻi: e hoʻā iā Video Super Resolution ma ka polokalamu NVIDIA (ʻŌnaehana > Wikiō). Pono he kāleka kiʻi RTX
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Ke kahakiʻi ʻia ma mua o kona nui ponoʻī, hele ke kiʻi ma o ka mea hoʻonui ponoʻī o ke kāleka kiʻi i kona hoʻokani ʻana: ka RTX Video Super Resolution o NVIDIA a i ʻole ko Intel, ma Windows. Wikiō 8-bit SDR me ka ʻole o nā hopena
+spread	ka hohola
+lay out speakers	hoʻonohonoho i nā leo hoʻonui
+0 a point; 100 fills a side of the room	0 he kiko hoʻokahi; 100 e hoʻopiha i kekahi ʻaoʻao o ka lumi
+Place this cue in the room the named outputs make, and move it across it	E kau i kēia cue i ka lumi i haku ʻia e nā puka i kapa ʻia, a e neʻe iā ia ma laila
+cue audio: placed in the room	leo o ka cue: ua kau ʻia i ka lumi
+cue audio: the patch's own pairs	leo o ka cue: nā pālua ponoʻī o ka patch
+no speakers placed	ʻaʻohe leo hoʻonui i kau ʻia
+speakers: laid out round the room	nā leo hoʻonui: ua hoʻonohonoho ʻia a puni ka lumi
+Put every named output round the room: the first pair in front, the rest behind	E hoʻonohonoho i nā puka i kapa ʻia a pau a puni ka lumi: ka pālua mua ma mua, ke koena ma hope
+Where this cue stands in the room, the stage at the top: drag to move it	Ma hea kēia cue i ka lumi, ke kahua ma luna: kauo e neʻe iā ia

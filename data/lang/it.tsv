@@ -6776,3 +6776,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	questa scheda grafica non offre un upscaler che Deckboy possa richiedere (interroga schede NVIDIA e Intel)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	l'immagine non è cambiata: attiva Video Super Resolution nell'app NVIDIA (Sistema > Video). Richiede una scheda grafica RTX
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Disegnata più grande della sua dimensione, l'immagine passa per l'upscaler della scheda grafica mentre suona: RTX Video Super Resolution di NVIDIA o quello di Intel, su Windows. Video 8-bit SDR senza effetti
+spread	ampiezza
+lay out speakers	disponi gli altoparlanti
+0 a point; 100 fills a side of the room	0 un punto; 100 riempie un lato della sala
+Place this cue in the room the named outputs make, and move it across it	Colloca questo cue nella sala formata dalle uscite con nome e spostalo al suo interno
+cue audio: placed in the room	audio del cue: collocato nella sala
+cue audio: the patch's own pairs	audio del cue: le coppie del patch
+no speakers placed	nessun altoparlante collocato
+speakers: laid out round the room	altoparlanti: disposti nella sala
+Put every named output round the room: the first pair in front, the rest behind	Disponi tutte le uscite con nome nella sala: la prima coppia davanti, le altre dietro
+Where this cue stands in the room, the stage at the top: drag to move it	Dove si trova questo cue nella sala, il palco in alto: trascina per spostarlo

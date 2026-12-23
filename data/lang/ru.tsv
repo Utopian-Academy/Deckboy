@@ -6831,3 +6831,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	эта видеокарта не предлагает апскейлер, который может запросить Deckboy (он опрашивает видеокарты NVIDIA и Intel)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	изображение не изменилось: включите Video Super Resolution в приложении NVIDIA (Система > Видео). Нужна видеокарта RTX
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Нарисованное крупнее своего размера, изображение проходит через собственный апскейлер видеокарты, пока играет: RTX Video Super Resolution от NVIDIA или аналог Intel, в Windows. 8-бит SDR-видео без эффектов
+spread	ширина
+lay out speakers	расставить колонки
+0 a point; 100 fills a side of the room	0 точка; 100 заполняет одну сторону зала
+Place this cue in the room the named outputs make, and move it across it	Поставить этот cue в зал, который образуют именованные выходы, и двигать его по залу
+cue audio: placed in the room	звук cue: поставлен в зал
+cue audio: the patch's own pairs	звук cue: собственные пары патча
+no speakers placed	колонки не расставлены
+speakers: laid out round the room	колонки: расставлены по залу
+Put every named output round the room: the first pair in front, the rest behind	Расставить все именованные выходы по залу: первая пара спереди, остальные сзади
+Where this cue stands in the room, the stage at the top: drag to move it	Где этот cue стоит в зале, сцена сверху: перетащите, чтобы сдвинуть

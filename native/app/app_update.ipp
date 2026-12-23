@@ -241,6 +241,7 @@
               drag_.cueIndex = -1;
               proSliderDragging_ = -1;
               proScrubDragging_ = false;
+              endObjectPadDrag();
               masterFaderDragActive_ = false;
               motionDriverScrubActive_ = false;
               lfoDrawActive_ = false;
@@ -524,6 +525,7 @@
     // The patch: crosspoint levels go to the engines, and a playlist whose
     // interfaces changed is reopened on the new ones.
     servicePatchRouting();
+    serviceObjectGlides();
     // TCP network cues answer from their own thread; this is where their
     // answers become toasts.
     drainNetworkResults();

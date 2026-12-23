@@ -6823,3 +6823,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	此图形卡没有 Deckboy 可调用的放大器（它询问 NVIDIA 和 Intel 卡）
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	画面未改变：请在 NVIDIA 应用中打开 Video Super Resolution（System > Video）。需要 RTX 图形卡
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	画面以大于原尺寸显示时，会在播放中经过图形卡自带的放大器：NVIDIA 的 RTX Video Super Resolution 或 Intel 的，仅限 Windows。8-bit SDR 视频，无效果
+spread	扩散
+lay out speakers	布置扬声器
+0 a point; 100 fills a side of the room	0 为一个点；100 铺满房间一侧
+Place this cue in the room the named outputs make, and move it across it	把这个 cue 放进命名输出组成的房间，并在其中移动
+cue audio: placed in the room	cue 音频：已放进房间
+cue audio: the patch's own pairs	cue 音频：跳线自己的成对输出
+no speakers placed	没有放置扬声器
+speakers: laid out round the room	扬声器：已布置在房间四周
+Put every named output round the room: the first pair in front, the rest behind	把所有命名输出布置在房间四周：第一对在前，其余在后
+Where this cue stands in the room, the stage at the top: drag to move it	这个 cue 在房间中的位置，舞台在上方：拖动来移动

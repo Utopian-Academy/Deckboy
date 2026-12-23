@@ -6819,3 +6819,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	chan eil meudachair aig a' chairt grafaigs seo as urrainn do Deckboy iarraidh (faighnichidh e de chairtean NVIDIA is Intel)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	cha do dh'atharraich an dealbh: cuir Video Super Resolution air ann an aplacaid NVIDIA (Siostam > Bhideo). Feumaidh e cairt grafaigs RTX
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Nuair a thèid a tharraing nas motha na a mheud fhèin, thèid an dealbh tro mheudachair na cairt grafaigs fhèin fhad 's a chluicheas e: RTX Video Super Resolution aig NVIDIA no fear Intel, air Windows. Bhideo SDR 8-bit gun èifeachdan
+spread	sgaoileadh
+lay out speakers	cuir na glaodhairean an òrdugh
+0 a point; 100 fills a side of the room	0 aon phuing; 100 a’ lìonadh aon taobh dhen rùm
+Place this cue in the room the named outputs make, and move it across it	Cuir an cue seo san rùm a nì na h-às-chuiridhean ainmichte is gluais e air feadh
+cue audio: placed in the room	fuaim a’ chue: air a chur san rùm
+cue audio: the patch's own pairs	fuaim a’ chue: na paidhrichean aig a’ phatch fhèin
+no speakers placed	cha deach glaodhaire a chur
+speakers: laid out round the room	glaodhairean: air an cur mun cuairt an rùim
+Put every named output round the room: the first pair in front, the rest behind	Cuir gach às-chur ainmichte mun cuairt an rùim: a’ chiad phaidhir air beulaibh, càch air an cùlaibh
+Where this cue stands in the room, the stage at the top: drag to move it	Càite a bheil an cue seo san rùm, an àrd-ùrlar gu h-àrd: slaod gus a ghluasad

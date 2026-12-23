@@ -6828,3 +6828,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	이 그래픽 카드에는 Deckboy가 요청할 수 있는 업스케일러가 없음 (NVIDIA와 Intel 카드에 요청함)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	영상이 바뀌지 않음: NVIDIA 앱에서 Video Super Resolution을 켜세요 (System > Video). RTX 그래픽 카드가 필요합니다
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	원래 크기보다 크게 그리기: 영상이 재생되는 동안 그래픽 카드 자체 업스케일러를 거칩니다. Windows의 NVIDIA RTX Video Super Resolution 또는 Intel 업스케일러. 효과 없는 8-bit SDR 비디오
+spread	퍼짐
+lay out speakers	스피커 배치
+0 a point; 100 fills a side of the room	0은 한 점, 100은 공간 한쪽 전체
+Place this cue in the room the named outputs make, and move it across it	이 큐를 이름 붙은 출력이 만드는 공간에 놓고 그 안에서 움직입니다
+cue audio: placed in the room	큐 오디오: 공간에 배치됨
+cue audio: the patch's own pairs	큐 오디오: 패치 자체의 페어
+no speakers placed	배치된 스피커 없음
+speakers: laid out round the room	스피커: 공간 둘레에 배치됨
+Put every named output round the room: the first pair in front, the rest behind	이름 붙은 출력을 모두 공간 둘레에 배치: 첫 페어는 앞, 나머지는 뒤
+Where this cue stands in the room, the stage at the top: drag to move it	이 큐가 공간에서 있는 위치, 무대는 위쪽: 드래그해서 옮기기

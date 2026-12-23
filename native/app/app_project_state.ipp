@@ -2651,6 +2651,21 @@
       project_.vjDeckA = live.vjDeckA;
       project_.vjDeckB = live.vjDeckB;
     }
+    // Nor a sound a tracker or a remote has moved in the room.
+    if (!objectsMovedLive_.empty()) {
+      std::unordered_map<std::string, const Cue*> moved;
+      for (const Deck& deck : live.decks) {
+        for (const Cue& cue : deck.cues) {
+          if (objectsMovedLive_.count(cue.id) != 0) moved.emplace(cue.id, &cue);
+        }
+      }
+      for (Deck& deck : project_.decks) {
+        for (Cue& cue : deck.cues) {
+          const auto at = moved.find(cue.id);
+          if (at != moved.end()) cue.audioObject = at->second->audioObject;
+        }
+      }
+    }
     // WHAT IS ON AIR, PLAYLIST BY PLAYLIST -- matched by key, because an undo
     // that puts a removed playlist back moves every one after it, and by
     // position the restored playlist 2 would take playlist 3's cue on air.

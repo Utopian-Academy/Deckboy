@@ -6750,3 +6750,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	dette grafikkort tilbyder ingen opskalering, Deckboy kan bede om (den spørger NVIDIA- og Intel-kort)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	billedet ændrede sig ikke: slå Video Super Resolution til i NVIDIA-appen (System > Video). Det kræver et RTX-grafikkort
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Tegnet større end sin egen størrelse går billedet gennem grafikkortets egen opskalering, mens det spiller: NVIDIAs RTX Video Super Resolution eller Intels, på Windows. 8-bit SDR-video uden effekter
+spread	spredning
+lay out speakers	placer højttalere
+0 a point; 100 fills a side of the room	0 ét punkt; 100 fylder en side af rummet
+Place this cue in the room the named outputs make, and move it across it	Placér dette cue i rummet, som de navngivne udgange danner, og flyt det rundt i det
+cue audio: placed in the room	cue-lyd: placeret i rummet
+cue audio: the patch's own pairs	cue-lyd: patchens egne par
+no speakers placed	ingen højttalere placeret
+speakers: laid out round the room	højttalere: placeret rundt i rummet
+Put every named output round the room: the first pair in front, the rest behind	Placér alle navngivne udgange rundt i rummet: det første par foran, resten bagved
+Where this cue stands in the room, the stage at the top: drag to move it	Hvor dette cue står i rummet, scenen øverst: træk for at flytte det

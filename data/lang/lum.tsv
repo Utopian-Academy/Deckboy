@@ -6841,3 +6841,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	gravekaku kara nakae va seni vakissetwia Deckboy pel holseni (holseni karaku NVIDIA so Intel)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	veka vaseti: lumi Video Super Resolution dora NVIDIA janakar (System > Video). Peni gravekaku kara RTX
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Grato vakiso dop koro tama, veka soni dor koro vakissetwia gravekaku kara: NVIDIA RTX Video Super Resolution nu Intel, kae Windows. 8-bit SDR veka va so setapataku
+spread	kwalamuka
+lay out speakers	teka mabeyi
+0 a point; 100 fills a side of the room	0 kadingi kamo; 100 kuyulisa ku luseke lumo lwa nzubo
+Place this cue in the room the named outputs make, and move it across it	Teka cue eyi mu nzubo yalongwa ku bipuma bya majina, ne kuyisendakaja momo
+cue audio: placed in the room	diwi dya cue: diteka mu nzubo
+cue audio: the patch's own pairs	diwi dya cue: bibidi bya patch byonka
+no speakers placed	kakudi mabeyi ateka
+speakers: laid out round the room	mabeyi: ateka ku nshiko ya nzubo
+Put every named output round the room: the first pair in front, the rest behind	Teka bipuma byonso bya majina ku nshiko ya nzubo: bibidi bitanshi kumpala, bikwabo kunyuma
+Where this cue stands in the room, the stage at the top: drag to move it	Kudi cue eyi mu nzubo, kipandwa kulu: kokela pa kuyisendakaja

@@ -595,6 +595,27 @@
                        QuickAction::ToggleCueMono, QuickAction::ToggleCueMono, true,
                        selectedCue->audioMono, "Downmix this cue to mono (mono sources / mono PA)");
           ay += kInspectorRowStep;
+          // OBJECT AUDIO: only where there is a room to stand in, the named
+          // outputs (app_object_audio.ipp).
+          if (!project_.namedAudioOutputs.empty()) {
+            drawQuickRow(ay, "room", QuickAction::AudioObjectToggle,
+                         selectedCue->audioObject.on ? "on" : "off",
+                         QuickAction::AudioObjectToggle, QuickAction::AudioObjectToggle, true,
+                         selectedCue->audioObject.on,
+                         "Place this cue in the room the named outputs make, and move it across it");
+            ay += kInspectorRowStep;
+            if (selectedCue->audioObject.on) {
+              ay = inspDrawObjectRoom(ix, ay, *selectedCue);
+              drawQuickRow(ay, "spread", QuickAction::AudioObjectSpreadDec,
+                           std::to_string(static_cast<int>(std::lround(selectedCue->audioObject.spread * 100.0f))),
+                           QuickAction::AudioObjectSpreadInc, QuickAction::ToggleLoop, false, false,
+                           "0 a point; 100 fills a side of the room");
+              ay += kInspectorRowStep;
+              ay = drawInspectorActionRow(ay, "lay out speakers", QuickAction::AudioObjectLayout,
+                                          "Put every named output round the room: the first pair in front, "
+                                          "the rest behind");
+            }
+          }
           if (focusedDeck().audioOutputChannels > 2 && !selectedCue->audioChannelMode) {
             std::string outsLabel = std::to_string(selectedCue->audioOutputPair * 2 + 1)
               + "-" + std::to_string(selectedCue->audioOutputPair * 2 + 2);

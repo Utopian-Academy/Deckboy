@@ -6733,3 +6733,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	ກາດກຣາຟິກນີ້ບໍ່ມີຕົວຂະຫຍາຍທີ່ Deckboy ຂໍໃຊ້ໄດ້ (ມັນຖາມກາດ NVIDIA ແລະ Intel)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	ຮູບບໍ່ປ່ຽນ: ເປີດ Video Super Resolution ໃນແອັບ NVIDIA (System > Video). ຕ້ອງມີກາດກຣາຟິກ RTX
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	ເມື່ອແຕ້ມໃຫຍ່ກວ່າຂະໜາດຂອງມັນເອງ, ຮູບຈະຜ່ານຕົວຂະຫຍາຍຂອງກາດກຣາຟິກເອງຂະນະຫຼິ້ນ: RTX Video Super Resolution ຂອງ NVIDIA ຫຼື ຂອງ Intel, ເທິງ Windows. ວິດີໂອ 8-bit SDR ທີ່ບໍ່ມີເອັບເຟັກ
+spread	ການກະຈາຍ
+lay out speakers	ຈັດລຳໂພງ
+0 a point; 100 fills a side of the room	0 ຈຸດດຽວ; 100 ເຕັມຂ້າງໜຶ່ງຂອງຫ້ອງ
+Place this cue in the room the named outputs make, and move it across it	ວາງ cue ນີ້ໃນຫ້ອງທີ່ທາງອອກທີ່ມີຊື່ສ້າງຂຶ້ນ ແລະເລື່ອນມັນໄປມາໃນນັ້ນ
+cue audio: placed in the room	ສຽງ cue: ວາງໃນຫ້ອງແລ້ວ
+cue audio: the patch's own pairs	ສຽງ cue: ຄູ່ຂອງ patch ເອງ
+no speakers placed	ບໍ່ໄດ້ວາງລຳໂພງ
+speakers: laid out round the room	ລຳໂພງ: ຈັດອ້ອມຫ້ອງແລ້ວ
+Put every named output round the room: the first pair in front, the rest behind	ຈັດທາງອອກທີ່ມີຊື່ທັງໝົດອ້ອມຫ້ອງ: ຄູ່ທຳອິດຢູ່ໜ້າ, ທີ່ເຫຼືອຢູ່ຫຼັງ
+Where this cue stands in the room, the stage at the top: drag to move it	cue ນີ້ຢູ່ໃສໃນຫ້ອງ, ເວທີຢູ່ເທິງ: ລາກເພື່ອເລື່ອນ

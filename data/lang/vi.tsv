@@ -6806,3 +6806,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	card đồ họa này không có bộ phóng to nào Deckboy hỏi được (Deckboy hỏi card NVIDIA và Intel)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	hình ảnh không đổi: hãy bật Video Super Resolution trong ứng dụng NVIDIA (System > Video). Cần card đồ họa RTX
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Khi được vẽ lớn hơn kích thước gốc, hình ảnh đi qua bộ phóng to riêng của card đồ họa trong lúc phát: RTX Video Super Resolution của NVIDIA hoặc của Intel, trên Windows. Video SDR 8-bit không có hiệu ứng
+spread	độ lan
+lay out speakers	xếp loa
+0 a point; 100 fills a side of the room	0 là một điểm; 100 phủ một bên phòng
+Place this cue in the room the named outputs make, and move it across it	Đặt cue này vào căn phòng do các đầu ra có tên tạo thành và di chuyển nó trong đó
+cue audio: placed in the room	âm thanh cue: đã đặt vào phòng
+cue audio: the patch's own pairs	âm thanh cue: các cặp riêng của patch
+no speakers placed	chưa đặt loa nào
+speakers: laid out round the room	loa: đã xếp quanh phòng
+Put every named output round the room: the first pair in front, the rest behind	Xếp mọi đầu ra có tên quanh phòng: cặp đầu ở phía trước, còn lại phía sau
+Where this cue stands in the room, the stage at the top: drag to move it	Cue này đứng ở đâu trong phòng, sân khấu ở trên: kéo để di chuyển

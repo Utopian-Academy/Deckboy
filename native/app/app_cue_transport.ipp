@@ -4395,6 +4395,18 @@
         out.push_back({d, -1, "the turntable's picture is missing"});
       }
     }
+    // A sound placed in the room that no speaker there can play: it goes out
+    // on the patch's own pairs instead, and nobody hears it move.
+    for (int d = 0; d < static_cast<int>(project_.decks.size()); ++d) {
+      const Deck& deck = project_.decks[static_cast<std::size_t>(d)];
+      const bool heard = std::any_of(project_.namedAudioOutputs.begin(), project_.namedAudioOutputs.end(),
+                                     [&](const NamedAudioOutput& o) { return o.placed && audioPatchPoint(deck, o.name); });
+      for (int c = 0; !heard && c < static_cast<int>(deck.cues.size()); ++c) {
+        if (deck.cues[static_cast<std::size_t>(c)].audioObject.on) {
+          out.push_back({d, c, "it stands in the room, but none of its playlist's outputs is a speaker there"});
+        }
+      }
+    }
     // Scores nobody is sending: the lower third keeps the last ones it had.
     if (!project_.scoreFeedSource.empty() && scoreFeedState_ != "ok" && scoreFeedState_ != "waiting") {
       out.push_back({kScoreFeedProblem, -1, scoreFeedState_});

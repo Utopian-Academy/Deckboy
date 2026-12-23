@@ -6816,3 +6816,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	bu grafik kartı Deckboy'un isteyebileceği bir büyütücü sunmuyor (NVIDIA ve Intel kartlarına sorar)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	resim değişmedi: NVIDIA uygulamasında Video Super Resolution'ı açın (Sistem > Video). RTX grafik kartı gerekir
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Kendi boyutundan büyük çizilen resim, çalarken grafik kartının kendi büyütücüsünden geçer: NVIDIA'nın RTX Video Super Resolution'ı veya Intel'inki, Windows'ta. Efektsiz 8-bit SDR video
+spread	yayılım
+lay out speakers	hoparlörleri yerleştir
+0 a point; 100 fills a side of the room	0 bir nokta; 100 salonun bir yanını doldurur
+Place this cue in the room the named outputs make, and move it across it	Bu cue'yu adlandırılmış çıkışların oluşturduğu salona yerleştir ve içinde gezdir
+cue audio: placed in the room	cue sesi: salona yerleştirildi
+cue audio: the patch's own pairs	cue sesi: patch'in kendi çiftleri
+no speakers placed	yerleştirilmiş hoparlör yok
+speakers: laid out round the room	hoparlörler: salonun çevresine yerleştirildi
+Put every named output round the room: the first pair in front, the rest behind	Tüm adlandırılmış çıkışları salonun çevresine yerleştir: ilk çift önde, kalanlar arkada
+Where this cue stands in the room, the stage at the top: drag to move it	Bu cue salonda nerede duruyor, sahne üstte: taşımak için sürükle

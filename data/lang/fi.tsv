@@ -6823,3 +6823,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	tämä grafiikkakortti ei tarjoa skaalainta, jota Deckboy osaa pyytää (se kysyy NVIDIA- ja Intel-korteilta)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	kuva ei muuttunut: kytke Video Super Resolution päälle NVIDIA-sovelluksessa (Järjestelmä > Video). Se vaatii RTX-grafiikkakortin
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Kun kuva piirretään omaa kokoaan suuremmaksi, se kulkee soittaessaan grafiikkakortin oman skaalaimen läpi: NVIDIAn RTX Video Super Resolution tai Intelin vastaava, Windowsissa. 8-bittinen SDR-video ilman tehosteita
+spread	leveys
+lay out speakers	sijoita kaiuttimet
+0 a point; 100 fills a side of the room	0 yksi piste; 100 täyttää huoneen yhden sivun
+Place this cue in the room the named outputs make, and move it across it	Sijoita tämä cue nimettyjen lähtöjen muodostamaan huoneeseen ja liikuta sitä siinä
+cue audio: placed in the room	cuen ääni: sijoitettu huoneeseen
+cue audio: the patch's own pairs	cuen ääni: patchin omat parit
+no speakers placed	ei sijoitettuja kaiuttimia
+speakers: laid out round the room	kaiuttimet: sijoitettu huoneen ympäri
+Put every named output round the room: the first pair in front, the rest behind	Sijoita kaikki nimetyt lähdöt huoneen ympäri: ensimmäinen pari eteen, loput taakse
+Where this cue stands in the room, the stage at the top: drag to move it	Missä tämä cue on huoneessa, lava ylhäällä: vedä siirtääksesi

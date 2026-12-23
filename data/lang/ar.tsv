@@ -6839,3 +6839,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	بطاقة الرسوميات هذه لا تقدم مكبّراً يمكن لـDeckboy طلبه (يسأل بطاقات NVIDIA وIntel)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	لم تتغير الصورة: فعّل Video Super Resolution في تطبيق NVIDIA (النظام > فيديو). يتطلب بطاقة رسوميات RTX
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	مرسومةً أكبر من حجمها الأصلي، تمر الصورة عبر مكبّر بطاقة الرسوميات نفسها بينما تعزف: RTX Video Super Resolution من NVIDIA أو مكبّر Intel، على Windows. فيديو 8-bit SDR بلا مؤثرات
+spread	الانتشار
+lay out speakers	توزيع السماعات
+0 a point; 100 fills a side of the room	0 نقطة؛ 100 يملأ جانبًا من القاعة
+Place this cue in the room the named outputs make, and move it across it	ضع هذا الـ cue في القاعة التي تكوّنها المخارج المسمّاة وحرّكه فيها
+cue audio: placed in the room	صوت الـ cue: موضوع في القاعة
+cue audio: the patch's own pairs	صوت الـ cue: أزواج الـ patch نفسها
+no speakers placed	لا سماعات موضوعة
+speakers: laid out round the room	السماعات: موزّعة حول القاعة
+Put every named output round the room: the first pair in front, the rest behind	وزّع كل المخارج المسمّاة حول القاعة: الزوج الأول في الأمام والباقي خلفه
+Where this cue stands in the room, the stage at the top: drag to move it	مكان هذا الـ cue في القاعة، والمسرح في الأعلى: اسحب لتحريكه

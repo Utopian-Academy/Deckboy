@@ -6842,3 +6842,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	این کارت گرافیک بزرگ‌نمایی ندارد که Deckboy بتواند درخواست کند (از کارت‌های NVIDIA و Intel می‌پرسد)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	تصویر تغییر نکرد: Video Super Resolution را در برنامهٔ NVIDIA روشن کن (سیستم > ویدیو). به کارت گرافیک RTX نیاز دارد
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	وقتی تصویر بزرگ‌تر از اندازهٔ خودش ترسیم شود، هنگام پخش از بزرگ‌نمای خودِ کارت گرافیک می‌گذرد: RTX Video Super Resolution از NVIDIA یا نمونهٔ Intel، روی Windows. ویدیوی SDR هشت‌بیتی بدون افکت
+spread	گستره
+lay out speakers	چیدن بلندگوها
+0 a point; 100 fills a side of the room	0 یک نقطه؛ 100 یک سمت سالن را پر می‌کند
+Place this cue in the room the named outputs make, and move it across it	این cue را در سالنی که خروجی‌های نام‌دار می‌سازند بگذارید و در آن جابه‌جا کنید
+cue audio: placed in the room	صدای cue: در سالن گذاشته شد
+cue audio: the patch's own pairs	صدای cue: جفت‌های خود patch
+no speakers placed	هیچ بلندگویی گذاشته نشده
+speakers: laid out round the room	بلندگوها: دور سالن چیده شدند
+Put every named output round the room: the first pair in front, the rest behind	همهٔ خروجی‌های نام‌دار را دور سالن بچینید: جفت اول جلو، بقیه پشت سر
+Where this cue stands in the room, the stage at the top: drag to move it	جای این cue در سالن، صحنه در بالا: برای جابه‌جایی بکشید

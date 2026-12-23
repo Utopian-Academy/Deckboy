@@ -6831,3 +6831,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	यह ग्राफ़िक्स कार्ड ऐसा कोई अपस्केलर नहीं देता जिसे Deckboy माँग सके (यह NVIDIA और Intel कार्ड से पूछता है)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	चित्र नहीं बदला: NVIDIA ऐप में Video Super Resolution चालू करो (सिस्टम > वीडियो)। इसे RTX ग्राफ़िक्स कार्ड चाहिए
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	अपने आकार से बड़ा खींचा गया चित्र बजते समय ग्राफ़िक्स कार्ड के अपने अपस्केलर से गुज़रता है: Windows पर NVIDIA का RTX Video Super Resolution या Intel का। प्रभावों के बिना 8-bit SDR वीडियो
+spread	फैलाव
+lay out speakers	स्पीकर सजाएँ
+0 a point; 100 fills a side of the room	0 एक बिंदु; 100 हॉल की एक तरफ़ भर देता है
+Place this cue in the room the named outputs make, and move it across it	इस cue को नामित आउटपुट से बने हॉल में रखें और उसमें घुमाएँ
+cue audio: placed in the room	cue ऑडियो: हॉल में रखा गया
+cue audio: the patch's own pairs	cue ऑडियो: patch की अपनी जोड़ियाँ
+no speakers placed	कोई स्पीकर नहीं रखा गया
+speakers: laid out round the room	स्पीकर: हॉल के चारों ओर सजाए गए
+Put every named output round the room: the first pair in front, the rest behind	हर नामित आउटपुट को हॉल के चारों ओर रखें: पहली जोड़ी आगे, बाक़ी पीछे
+Where this cue stands in the room, the stage at the top: drag to move it	यह cue हॉल में कहाँ है, मंच ऊपर: हिलाने के लिए खींचें

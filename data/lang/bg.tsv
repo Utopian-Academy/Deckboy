@@ -6824,3 +6824,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	тази графична карта не предлага мащабиране, което Deckboy може да поиска (пита карти на NVIDIA и Intel)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	картината не се промени: включете Video Super Resolution в приложението на NVIDIA (Система > Видео). Нужна е графична карта RTX
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Рисувана по-голяма от собствения си размер, картината минава през мащабирането на самата графична карта, докато свири: RTX Video Super Resolution на NVIDIA или това на Intel, под Windows. 8-битово SDR видео без ефекти
+spread	ширина
+lay out speakers	разположи тонколоните
+0 a point; 100 fills a side of the room	0 точка; 100 запълва една страна на залата
+Place this cue in the room the named outputs make, and move it across it	Постави този cue в залата, която образуват именуваните изходи, и го движи из нея
+cue audio: placed in the room	звук на cue: поставен в залата
+cue audio: the patch's own pairs	звук на cue: собствените двойки на пача
+no speakers placed	няма поставени тонколони
+speakers: laid out round the room	тонколони: разположени из залата
+Put every named output round the room: the first pair in front, the rest behind	Разположи всички именувани изходи из залата: първата двойка отпред, останалите отзад
+Where this cue stands in the room, the stage at the top: drag to move it	Къде стои този cue в залата, сцената е горе: плъзнете, за да го преместите

@@ -6759,3 +6759,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	ⵜⴰⴽⴰⵔⴹⴰ ⴰⴷ ⵏ ⵜⵉⵡⵍⴰⴼⵉⵏ ⵓⵔ ⵖⵓⵔⵙ ⴰⵙⵙⵎⵖⵔ ⵏⵏⴰ ⵉⵣⵎⵔ Deckboy ⴰⴷ ⵜ ⵉⵙⵇⵙⴰ (ⵉⵙⵇⵙⴰ ⵜⵉⴽⴰⵔⴹⵉⵡⵉⵏ ⵏ NVIDIA ⴷ Intel)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	ⵜⴰⵡⵍⴰⴼⵜ ⵓⵔ ⵜⵏⴼⵍ: ⵙⵙⵔⵎⴷ Video Super Resolution ⵖ ⵓⵙⵏⵙ ⵏ NVIDIA (System > Video). ⵉⵃⵡⴰⵊ ⵜⴰⴽⴰⵔⴹⴰ ⵏ ⵜⵉⵡⵍⴰⴼⵉⵏ RTX
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	ⵎⵍⵎⵉ ⵜⵜⵓⵙⵓⵏⵖ ⵙ ⵜⵉⴷⴷⵉ ⵢⵓⴳⵔⵏ ⵜⵉⵏⵏⵙ, ⵜⴰⵡⵍⴰⴼⵜ ⵜⵜⵣⵔⵉ ⵙⴳ ⵓⵙⵙⵎⵖⵔ ⵏ ⵜⴽⴰⵔⴹⴰ ⵏ ⵜⵉⵡⵍⴰⴼⵉⵏ ⵎⵍⵎⵉ ⵜⵜⵖⵔⴰ: RTX Video Super Resolution ⵏ NVIDIA ⵏⵖ ⵡⵉⵏ Intel, ⵖ Windows. ⴰⴱⵉⴷⵢⵓ SDR 8-bit ⴱⵍⴰ ⵉⵙⵏⴼⴰⵍⵏ
+spread	ⵜⴰⵔⵡⴰⵍⵜ
+lay out speakers	ⵙⴱⴷⴷ ⵉⵎⵙⵖⵔⴰⴷ
+0 a point; 100 fills a side of the room	0 ⵜⴰⵏⵇⵉⴹⵜ; 100 ⵜⵙⵎⵓⵔ ⵢⴰⵏ ⵓⵙⴰⵔⴰⴳ ⵏ ⵜⵙⵓⵔⵜ
+Place this cue in the room the named outputs make, and move it across it	ⵙⵔⵙ ⴰⵙ ⴰⴷ ⴳ ⵜⵙⵓⵔⵜ ⵏ ⵉⵎⵓⴼⴼⵖⵏ ⵙ ⵉⵙⵎ, ⵙⵎⵓⵜⵜⵉ ⵜ ⴳⵉⵙ
+cue audio: placed in the room	ⴰⵎⵙⵍⵉ ⵏ ⵓⵙ: ⵉⵜⵜⵓⵙⵔⵙ ⴳ ⵜⵙⵓⵔⵜ
+cue audio: the patch's own pairs	ⴰⵎⵙⵍⵉ ⵏ ⵓⵙ: ⵜⵉⵢⵓⴳⴰ ⵏ patch
+no speakers placed	ⵓⵔ ⵉⵍⵍⵉ ⵓⵎⵙⵖⵔⴰⴷ ⵉⵜⵜⵓⵙⵔⵙⵏ
+speakers: laid out round the room	ⵉⵎⵙⵖⵔⴰⴷ: ⵜⵜⵓⵙⴱⴷⴷⵏ ⴳ ⵜⵙⵓⵔⵜ
+Put every named output round the room: the first pair in front, the rest behind	ⵙⴱⴷⴷ ⴰⴽⴽ ⵉⵎⵓⴼⴼⵖⵏ ⵙ ⵉⵙⵎ ⴳ ⵜⵙⵓⵔⵜ: ⵜⴰⵢⵓⴳⴰ ⵜⴰⵎⵣⵡⴰⵔⵓⵜ ⴷⴰⵜ, ⵢⴰⴹⵏ ⴹⴰⵔ
+Where this cue stands in the room, the stage at the top: drag to move it	ⵎⴰⵏⵉ ⵉⵍⵍⴰ ⵓⵙ ⴰⴷ ⴳ ⵜⵙⵓⵔⵜ, ⴰⵙⴰⵢⵙ ⵙ ⵓⴼⵍⵍⴰ: ⵣⵓⵖⵔ ⴰⴷ ⵜ ⵜⵙⵎⵓⵜⵜⵉⴷ

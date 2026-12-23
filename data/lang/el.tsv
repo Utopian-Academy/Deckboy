@@ -6815,3 +6815,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	αυτή η κάρτα γραφικών δεν προσφέρει κλιμάκωση που να μπορεί να ζητήσει το Deckboy (ρωτά κάρτες NVIDIA και Intel)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	η εικόνα δεν άλλαξε: ενεργοποιήστε το Video Super Resolution στην εφαρμογή NVIDIA (Σύστημα > Βίντεο). Χρειάζεται κάρτα γραφικών RTX
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Σχεδιασμένη μεγαλύτερη από το δικό της μέγεθος, η εικόνα περνά από την κλιμάκωση της ίδιας της κάρτας γραφικών καθώς παίζει: το RTX Video Super Resolution της NVIDIA ή της Intel, στα Windows. Βίντεο 8-bit SDR χωρίς εφέ
+spread	εύρος
+lay out speakers	τοποθέτηση ηχείων
+0 a point; 100 fills a side of the room	0 ένα σημείο· 100 γεμίζει μια πλευρά της αίθουσας
+Place this cue in the room the named outputs make, and move it across it	Τοποθέτησε αυτό το cue στην αίθουσα που σχηματίζουν οι ονομασμένες έξοδοι και μετακίνησέ το μέσα της
+cue audio: placed in the room	ήχος cue: τοποθετήθηκε στην αίθουσα
+cue audio: the patch's own pairs	ήχος cue: τα ζεύγη του patch
+no speakers placed	δεν έχουν τοποθετηθεί ηχεία
+speakers: laid out round the room	ηχεία: τοποθετήθηκαν γύρω από την αίθουσα
+Put every named output round the room: the first pair in front, the rest behind	Τοποθέτησε όλες τις ονομασμένες εξόδους γύρω από την αίθουσα: το πρώτο ζεύγος μπροστά, τα υπόλοιπα πίσω
+Where this cue stands in the room, the stage at the top: drag to move it	Πού βρίσκεται αυτό το cue στην αίθουσα, η σκηνή επάνω: σύρε για να το μετακινήσεις

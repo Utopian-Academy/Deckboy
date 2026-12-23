@@ -6830,3 +6830,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	このグラフィックスカードには Deckboy が使えるアップスケーラーがありません (NVIDIA と Intel のカードに問い合わせます)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	映像は変わりませんでした: NVIDIA アプリ (システム > ビデオ) で Video Super Resolution をオンにしてください。RTX グラフィックスカードが必要です
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	元のサイズより大きく描くと、映像は演奏中にグラフィックスカード自身のアップスケーラーを通ります: Windows の NVIDIA RTX Video Super Resolution または Intel のもの。エフェクトなしの 8-bit SDR ビデオ
+spread	広がり
+lay out speakers	スピーカーを配置
+0 a point; 100 fills a side of the room	0 で一点、100 でルームの片側全体
+Place this cue in the room the named outputs make, and move it across it	このキューを名前付き出力が作るルームに置き、その中で動かします
+cue audio: placed in the room	キューの音声：ルームに配置
+cue audio: the patch's own pairs	キューの音声：パッチ本来のペア
+no speakers placed	配置されたスピーカーはありません
+speakers: laid out round the room	スピーカー：ルームの周りに配置しました
+Put every named output round the room: the first pair in front, the rest behind	名前付き出力をすべてルームの周りに配置：最初のペアを前に、残りを後ろに
+Where this cue stands in the room, the stage at the top: drag to move it	このキューのルーム内の位置（上がステージ）：ドラッグで移動

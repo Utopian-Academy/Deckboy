@@ -6812,3 +6812,13 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	leli khadi lemidwebo alinaso isikhulisi i-Deckboy engasicela (ibuza amakhadi e-NVIDIA ne-Intel)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	isithombe asishintshanga: vula i-Video Super Resolution kuhlelo lwe-NVIDIA (System > Video). Kudinga ikhadi lemidwebo le-RTX
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Uma sidwetshwe sikhulu kunobukhulu baso, isithombe sidlula esikhulisini sekhadi lemidwebo ngesikhathi sidlala: i-RTX Video Super Resolution ye-NVIDIA noma eye-Intel, ku-Windows. Ividiyo ye-SDR ye-8-bit engenamiphumela
+spread	ukusabalala
+lay out speakers	hlela izipikha
+0 a point; 100 fills a side of the room	0 iphuzu elilodwa; 100 kugcwalisa uhlangothi olulodwa lwekamelo
+Place this cue in the room the named outputs make, and move it across it	Beka le cue ekamelweni elakhiwa yiziphumo eziqanjwe amagama, uyihambise kulo
+cue audio: placed in the room	umsindo we-cue: ubekwe ekamelweni
+cue audio: the patch's own pairs	umsindo we-cue: amapheya e-patch uqobo
+no speakers placed	azikho izipikha ezibekiwe
+speakers: laid out round the room	izipikha: zihlelwe zizungeze ikamelo
+Put every named output round the room: the first pair in front, the rest behind	Hlela zonke iziphumo eziqanjwe amagama zizungeze ikamelo: ipheya lokuqala ngaphambili, ezinye ngemuva
+Where this cue stands in the room, the stage at the top: drag to move it	Lapho le cue ime khona ekamelweni, isiteji phezulu: hudula ukuze uyihambise

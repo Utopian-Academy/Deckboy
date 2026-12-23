@@ -756,6 +756,14 @@
       case QuickAction::AudioPanDec:     adjustSelectedAudioPan(-dragOr(0.05f, 0.01f)); break;
       case QuickAction::AudioPanInc:     adjustSelectedAudioPan(dragOr(0.05f, 0.01f)); break;
       case QuickAction::ToggleCueMono:   toggleSelectedCueMono(); break;
+      case QuickAction::AudioObjectToggle:    toggleSelectedCueObject(); break;
+      case QuickAction::AudioObjectSpreadDec: adjustSelectedObjectSpread(-dragOr(0.05f, 0.01f)); break;
+      case QuickAction::AudioObjectSpreadInc: adjustSelectedObjectSpread(dragOr(0.05f, 0.01f)); break;
+      case QuickAction::AudioObjectPad:       return;   // a drag, claimed in app_input.ipp
+      case QuickAction::AudioObjectLayout:
+        layOutSpeakers(true);
+        triggerToast("speakers: laid out round the room");
+        break;
       case QuickAction::NormalizeCueAudio: normalizeSelectedCueAudio(); break;
       case QuickAction::CycleNormalizeTarget: cycleNormalizeTarget(); break;
       case QuickAction::AudioFadeInDec:  adjustSelectedAudioFade(true,  -dragOr(0.25f, 0.05f)); break;
