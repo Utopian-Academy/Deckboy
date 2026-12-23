@@ -150,6 +150,7 @@
       if (handleFixtureSettingsClick(sb.action)) continue;
       if (handleMidiMapSettingsClick(sb)) continue;
       if (handleNoScreenSettingsClick(sb)) continue;
+      if (handleWebHttpsSettingsClick(sb)) continue;   // app_web_https.ipp, off the C1061 chain
       if (sb.action == kSettingsActionEncoderConvertAll) { convertAllFlaggedCues(); continue; }
       if (sb.action == kSettingsActionEncoderPresetDelivery) { setEncoderPreset(EncoderPreset::DeliveryH264); continue; }
       if (sb.action == kSettingsActionEncoderPresetProxy)    { setEncoderPreset(EncoderPreset::Proxy); continue; }
@@ -673,8 +674,6 @@
         }
       } else if (sb.action == kSettingsActionWebMonitorShareToggle) {
         setWebMonitorShare(!project_.webMonitorShareLan);
-      } else if (sb.action == kSettingsActionWebHttpsToggle) {
-        setWebHttpsEnabled(!project_.webHttpsEnabled);
       } else if (sb.action == kSettingsActionWebMonitorQualityDropdown) {
         std::vector<std::pair<std::string, std::string>> choices {
           {"720", "720p (lower bandwidth)"},
@@ -713,18 +712,6 @@
                                } catch (...) {
                                }
                                triggerToast("web monitor port: invalid");
-                             });
-      } else if (sb.action == kSettingsActionWebHttpsPortPrompt) {
-        settingsOpen_ = false;
-        openInlineTextEditor("settings.web_https_port", "HTTPS port",
-                             "port number (default 8443)", std::to_string(project_.webHttpsPort),
-                             [this](const std::string& value) {
-                               try {
-                                 const int p = std::stoi(trim(value));
-                                 if (p > 0 && p < 65536) { setWebHttpsPort(p); return; }
-                               } catch (...) {
-                               }
-                               triggerToast("HTTPS port: invalid");
                              });
       } else if (sb.action == kSettingsActionWebMonitorPinPrompt) {
         settingsOpen_ = false;
