@@ -192,7 +192,11 @@ def main():
 
         def take(seconds=4.0):
             path = app.record(seconds)
-            return path, (sound_of(ffmpeg, path) if path else [])
+            pcm = sound_of(ffmpeg, path) if path else []
+            # Whole beats only, from the end. Four seconds hold four beeps or
+            # five as the take happens to fall, and that alone is a decibel.
+            beat = int(0.96 * RATE)
+            return path, (pcm[-(max(1, len(pcm) // beat - 1) * beat):] if len(pcm) > beat else pcm)
 
         plain, pcm = take()
         low0, top0 = db(band_level(pcm, 440)), db(band_level(pcm, 6000))
