@@ -551,7 +551,10 @@
     // remote MASTERVOL, project load, undo — can miss it.
     for (int deckIndex = 0; deckIndex < static_cast<int>(project_.decks.size()); ++deckIndex) {
       if (MediaEngine* engine = mediaEngineForDeck(deckIndex)) {
-        engine->setMasterGain(syncHoldsOutputsDark() ? 0.0f : static_cast<float>(project_.masterVolume));
+        // The master volume, and the crossfader when it mixes sound too, and
+        // the deck's EQ (DJ decks, app_dj_mix.ipp).
+        engine->setMasterGain(deckSoundGain(deckIndex));
+        publishDeckEq(*engine, deckIndex);
         engine->setAudioDelayMs(project_.audioDelayMs);
         // The rate, published the same way and for the same reason: it is a
         // project setting the engine has to act on, and this is the one tick

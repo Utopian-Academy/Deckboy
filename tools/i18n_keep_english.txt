@@ -3081,3 +3081,7 @@ zgh	sprites
 *	MUSIC KNOB: fx<n>.amount|a-d, pic<n>.amount|a-f, gain, send<n>, s<n>.gain, master.gain, inst<nn>.<n>
 *	MUSIC SLIDE <pattern> <first row> <last row> <channel>
 *	MUSIC KNOB: a channel, 1-
+*	DECKEQ: STATUS | LOW|MID|HIGH <-6..6 dB>|KILL | FLAT
+*	DECKEQ: a level from -6 to 6 dB, or KILL
+*	DECKEQ: no playlist
+*	VJ SOUND: OFF, SMOOTH or CUT

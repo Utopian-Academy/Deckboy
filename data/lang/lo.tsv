@@ -6456,6 +6456,18 @@ the tracker source fills its output's shape	ແຫຼ່ງ Tracker ເຕັມ
 the tracker source is 9:16, as PoopTracker's video	ແຫຼ່ງ Tracker ເປັນ 9:16 ຄື ວິດີໂອ ຂອງ PoopTracker
 there is no {1}xx effect here	ບໍ່ມີ ເອັບເຟັກ {1}xx ຢູ່ນີ້
 the demo song is not in this download	ການດາວໂຫຼດນີ້ບໍ່ມີເພງຕົວຢ່າງ
+This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back	EQ ຂອງລາຍການນີ້, ຂັ້ນລະ 3 dB; ຄລິກຄ່າເພື່ອ KILL ແລະ ຄລິກອີກເພື່ອເອົາຄືນ
+bass	ສຽງທຸ້ມ
+mid	ສຽງກາງ
+treble	ສຽງແຫຼມ
+deck bass	ສຽງທຸ້ມຂອງເດັກ
+deck mid	ສຽງກາງຂອງເດັກ
+deck treble	ສຽງແຫຼມຂອງເດັກ
+SOUND: off	ສຽງ: ປິດ
+SOUND: smooth	ສຽງ: ນຸ້ມ
+SOUND: cut	ສຽງ: ຕັດ
+What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	ຄຣອສເຟດເດີເຮັດຫຍັງກັບສຽງ: ປິດ ໃຫ້ທັງສອງເດັກເຕັມ, ນຸ້ມ ປະສົມດ້ວຍຄວາມດັງສະເໝີ, ຕັດ ຕັດແຕ່ສຸດປາຍ
+KILL	KILL
 Colours	ສີ
 Objects	ວັດຖຸ
 Picture on	ຮູບຢູ່ເທິງ

@@ -6350,3 +6350,15 @@ effect stack full (6)	efektų rinkinys pilnas (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: jis neturi savo klipo
 that plugin is an effect: add it to a channel	tas įskiepis yra efektas: pridėkite jį prie kanalo
 to slide, the first and the last row need the same effect	slinkimui pirmoje ir paskutinėje eilutėje turi būti tas pats efektas
+This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back	Šio grojaraščio EQ, po 3 dB; spustelėkite reikšmę KILL ir dar kartą, kad grąžintumėte
+bass	žemi
+mid	vidutiniai
+treble	aukšti
+deck bass	deko žemi
+deck mid	deko vidutiniai
+deck treble	deko aukšti
+SOUND: off	GARSAS: išj.
+SOUND: smooth	GARSAS: tolygus
+SOUND: cut	GARSAS: kirpimas
+What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	Ką krosfaderis daro su garsu: išj. abu dekai lieka pilni, tolygus pereina vienodu garsumu, kirpimas kerpa tik pačiuose galuose
+KILL	KILL

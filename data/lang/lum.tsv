@@ -6563,6 +6563,18 @@ the tracker source fills its output's shape	munga Tirwia tami pata senadoraso
 the tracker source is 9:16, as PoopTracker's video	munga Tirwia 9:16, so veka PoopTracker
 there is no {1}xx effect here	vaala patakora {1}xx kae sa
 the demo song is not in this download	sonamira va na retatiri
+This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back	Sonaseta vekaku nakae, 3 dB per gra; bati luma go KILL so novtok go halsoni
+bass	sona niro
+mid	sona mena
+treble	sona lumo
+deck bass	dek sona niro
+deck mid	dek sona mena
+deck treble	dek sona lumo
+SOUND: off	SONA: vaso
+SOUND: smooth	SONA: kisi
+SOUND: cut	SONA: ranko
+What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	Tamsona gru sona: vaso hali dua dek tam, kisi mesi so sona halo, ranko rani muna ranaku
+KILL	KILL
 Colours	Lumaku
 Objects	Kaku
 Picture on	Veka lan

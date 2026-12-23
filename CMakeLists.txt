@@ -1769,6 +1769,13 @@ if(BUILD_TESTING)
 endif()
 
 if(BUILD_TESTING)
+  # The DJ decks' crossfader law and isolator EQ on sine waves: header-only.
+  add_executable(deckboy-dj-mix-check tools/dj_mix_check.cpp)
+  target_include_directories(deckboy-dj-mix-check PRIVATE native)
+  add_test(NAME dj-mix COMMAND deckboy-dj-mix-check)
+endif()
+
+if(BUILD_TESTING)
   # Domain-only parameter contract: no main.cpp, media engine or shader compiler.
   add_executable(deckboy-numeric-params-check tools/numeric_params_check.cpp native/core/utils.cpp)
   add_dependencies(deckboy-numeric-params-check deckboy_generate_version)

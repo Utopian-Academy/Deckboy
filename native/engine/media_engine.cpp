@@ -9132,6 +9132,20 @@ void MediaEngine::applyGainAndQueueAudio(std::vector<std::int16_t>& scaled, doub
   if (!audioEffectsActive_.empty()) {
     runCueAudioChain(frames, channels, chunkStartTime);
   }
+  // Stage 1b: THE DECK'S ISOLATOR EQ (DJ decks, core/dj_mix.hpp), after the
+  // cue's own effects and before the limiter, so a boosted band is still
+  // held under the ceiling. Idle, and the sound untouched, until a band is
+  // first moved.
+  deckEq_.setGains(deckEqLowDb_.load(std::memory_order_relaxed), deckEqMidDb_.load(std::memory_order_relaxed),
+                   deckEqHighDb_.load(std::memory_order_relaxed));
+  if (deckEq_.engaged() && frames > 0) {
+    deckEq_.process(limiterScratch_.data(), frames, channels, static_cast<double>(std::max(1, audioRate_)));
+    for (std::size_t f = 0; f < frames; ++f) {
+      limiterFramePeak_[f] = 0.0;
+      for (int c = 0; c < channels; ++c)
+        limiterFramePeak_[f] = std::max(limiterFramePeak_[f], std::fabs(limiterScratch_[f * channels + c]));
+    }
+  }
   // Stage 2: hold the peaks under the ceiling by reducing gain, not by
   // truncating the waveform.
   applyPeakLimiter(channels);

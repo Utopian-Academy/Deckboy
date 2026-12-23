@@ -53,6 +53,10 @@
 ### Outputs
 - New: **the routing map.** ROUTES draws every playlist, every output with the playlists it carries, and where each output goes, on one card over the desk. A playlist that reaches nothing and an output nothing reaches stand out. Open it from a playlist's routing menu, or with `ROUTES [OPEN|CLOSE|TOGGLE]`; plain `ROUTES` answers with the map as text. See MANUAL §12.
 
+### DJ decks
+- New: **the crossfader on sound.** The **SOUND** button under the VJ bar sets what the crossfader does to deck A's and deck B's sound: **off** (both at full, as before), **smooth** (an even-loudness fade) or **cut** (full until the last tenth of the fader). Saved with the show. Remote: `VJ SOUND [OFF|SMOOTH|CUT]`.
+- New: **each playlist's EQ**: bass, mid and treble, from -6 to +6 dB in 3 dB steps, and a KILL for each, in the inspector. A playlist whose EQ was never moved passes its sound untouched. Saved with the show. Remote: `DECKEQ`.
+
 ### Neon Drift
 - New: **Neon Drift**, under SOURCE > MADE BY DECKBOY. A flight in 3D through an endless neon space: dark cubes, slabs and pillars with glowing edges and screens, neon frames and triangles, lanterns of lit window panes in brass, spiral discs, marbled balls, rings, crystals, brass cages with a lit core, striped pills, stars, drums, arrows and lamps, each turning on its own axis, with striped ribbons winding round the path. Nothing ever touches the camera, a ribbon or another thing.
 - **view** is flat (a lens, 60 to 130 degrees across with **lens**) or **360**: the whole sphere round the camera on one frame (equirectangular), for domes, VR headsets and 360 players. **look** turns the camera round the path (0 ahead, 180 behind). Also **speed**, **density**, **size**, **spin**, **ribbons**, **wind** (how much the path winds), **bank**, **glow**, **colour**, **brightness** and **detail**. Each number has a ~ control.

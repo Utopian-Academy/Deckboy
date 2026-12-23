@@ -6511,6 +6511,18 @@ the tracker source fills its output's shape	e fuente tracker ta yena e forma di 
 the tracker source is 9:16, as PoopTracker's video	e fuente tracker ta 9:16, manera e video di PoopTracker
 there is no {1}xx effect here	no tin efecto {1}xx aki
 the demo song is not in this download	e cancion di demostracion no ta den e download aki
+This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back	E EQ di e lista aki, 3 dB pa paso; klik riba e balor pa KILL i atrobe pa bolbe
+bass	bas
+mid	mei
+treble	haltu
+deck bass	bas di deck
+deck mid	mei di deck
+deck treble	haltu di deck
+SOUND: off	ZONIDO: paga
+SOUND: smooth	ZONIDO: suave
+SOUND: cut	ZONIDO: kòrta
+What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	Kiko e crossfader ta hasi ku e zonido: paga ta laga tur dos deck na maksimo, suave ta mezcla ku volumen igual, kòrta ta kòrta solamente na e puntanan
+KILL	KILL
 Colours	Colornan
 Objects	Obheto
 Picture on	Potret riba

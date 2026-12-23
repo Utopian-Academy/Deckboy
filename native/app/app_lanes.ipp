@@ -348,7 +348,8 @@
         if (!lane.rt || !lane.rt->mediaEngine) continue;
         const int laneIndex = laneIndexFor(d, entry.first);
         MediaEngine& engine = *lane.rt->mediaEngine;
-        engine.setMasterGain(syncHoldsOutputsDark() ? 0.0f : static_cast<float>(project_.masterVolume));
+        engine.setMasterGain(deckSoundGain(d));
+        publishDeckEq(engine, d);
         if (parent.mediaEngine) {
           engine.setVolume(parent.mediaEngine->volume());
           engine.setMonitorMuted(parent.mediaEngine->monitorMuted());
