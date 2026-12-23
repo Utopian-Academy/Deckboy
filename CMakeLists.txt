@@ -1649,7 +1649,8 @@ if(BUILD_TESTING)
       target_compile_options(deckboy-music-tracker-check PRIVATE -Wno-restrict)
     endif()
   endif()
-  add_test(NAME music-tracker COMMAND deckboy-music-tracker-check ${CMAKE_SOURCE_DIR}/data/demos/tracker-demo.poop)
+  add_test(NAME music-tracker COMMAND deckboy-music-tracker-check ${CMAKE_SOURCE_DIR}/data/demos/tracker-demo.poop
+           ${CMAKE_SOURCE_DIR}/data/demos/tracker-collage.poop)
   set_tests_properties(music-tracker PROPERTIES TIMEOUT 60)
   # Two VST3s of Deckboy's own whose every sample is known (tools/test_vst3),
   # so hosting is checked on a runner with no plugins. Laid out as each platform

@@ -547,10 +547,11 @@ int main(int argc, char** argv) {
   // data/demos/tracker-demo.poop, made by tools/build_tracker_demo.py: CMake
   // passes its path. It must open, every instrument must have its clip, and
   // the song must be sound.
-  if (argc > 1) {
-    std::ifstream in(argv[1], std::ios::binary);
+  // The demo songs that ship (data/demos/*.poop), one an argument.
+  for (int arg = 1; arg < argc; ++arg) {
+    std::ifstream in(argv[arg], std::ios::binary);
     const std::vector<std::uint8_t> bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-    check(!bytes.empty(), "the demo song is there", argv[1]);
+    check(!bytes.empty(), "the demo song is there", argv[arg]);
     const PoopImport demo = importPoop(bytes);
     check(demo.parsed.ok(), "the demo song opens", demo.parsed.errors.empty() ? "" : demo.parsed.errors[0]);
     check(demo.videos.size() == demo.parsed.song.instruments.size() && !demo.videos.empty(),

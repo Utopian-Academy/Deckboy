@@ -398,6 +398,10 @@ class Engine {
     schedule();
   }
 
+  // A render plays the song once: at the end of the order (or a jump back to
+  // an earlier position) no new row starts, and the last notes ring out.
+  void playOnce(bool on) { once_ = on; }
+
   void stop() {
     playing_ = false;
     uiQueue_.clear();
@@ -848,6 +852,7 @@ class Engine {
   Song own_;
   std::vector<InstrumentMedia> media_;
   bool playing_ = false;
+  bool once_ = false;   // the song stops at the end of its order (playOnce)
   Seq P_;
   int loopPattern_ = 0;
   int nextId_ = 1;
@@ -954,6 +959,11 @@ class Engine {
     S.nextRowTime = t0 + td * S.speed;
     const int orders = std::max(1, static_cast<int>(song_->order.size()));
     if (jumpOrder >= 0 || breakRow >= 0) {
+      // Played once, a jump back is where the song would go round again.
+      if (once_ && !sim && S.mode == Mode::Song && jumpOrder >= 0 && jumpOrder % orders <= S.ord) {
+        playing_ = false;
+        return;
+      }
       if (S.mode == Mode::Song) {
         S.ord = jumpOrder >= 0 ? jumpOrder % orders : (S.ord + 1) % orders;
         int nextPat = 0;
@@ -968,7 +978,15 @@ class Engine {
     }
     if (++S.row >= static_cast<int>(pat->rows.size())) {
       S.row = 0;
-      if (S.mode == Mode::Song) S.ord = (S.ord + 1) % orders;
+      if (S.mode == Mode::Song) {
+        // Played once (a render): the end of the order is the end, and what
+        // is still sounding rings out instead of the song starting again.
+        if (once_ && !sim && S.ord + 1 >= orders) {
+          playing_ = false;
+          return;
+        }
+        S.ord = (S.ord + 1) % orders;
+      }
     }
   }
 
