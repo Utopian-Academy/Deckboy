@@ -1238,16 +1238,34 @@ bool findAudioPlugin(const std::string& wanted, std::string& id, std::string& wh
     return false;
   }
   const std::string lowered = toLower(wanted);
-  const deckboy::platform::audioplugin::PluginDescriptor* match = nullptr;
+  using Descriptor = deckboy::platform::audioplugin::PluginDescriptor;
+  // TWO PLUGINS WITH ONE NAME: a .vst3 bundle before a bare .dll. Installers
+  // leave old VST2 copies in the VST3 folder itself ("VST3/JUPITER-8.dll"
+  // beside "VST3/Roland Cloud/JUPITER-8.vst3"), the scan lists both, and the
+  // .dll came first, so JUPITER-8, Neutron 3 and RC-20 "could not load" by
+  // name while each loaded by its .vst3 path (Windy, 2026-12-23). A .dll
+  // there is only possibly a VST3 (iZotope ship some that way, so it stays
+  // in the list); the bundle certainly is one.
+  const auto bundle = [](const Descriptor& d) {
+    const std::string p = toLower(d.path);
+    return p.size() >= 5 && p.compare(p.size() - 5, 5, ".vst3") == 0;
+  };
+  const auto better = [&](const Descriptor* had, const Descriptor& d) { return !had || (!bundle(*had) && bundle(d)); };
+  const Descriptor* exact = nullptr;
+  const Descriptor* partial = nullptr;
   for (const auto& d : catalog) {
-    if (d.id == wanted || toLower(d.name) == lowered) {
-      match = &d;
-      break;
+    if (d.id == wanted) {
+      id = d.id;
+      return true;
     }
-    if (!match && toLower(d.name).find(lowered) != std::string::npos) {
-      match = &d;   // keep looking for an exact one
+    const std::string name = toLower(d.name);
+    if (name == lowered) {
+      if (better(exact, d)) exact = &d;
+    } else if (name.find(lowered) != std::string::npos && better(partial, d)) {
+      partial = &d;   // used only when no name matches exactly
     }
   }
+  const Descriptor* match = exact ? exact : partial;
   if (!match) {
     why = "no plugin matching '" + wanted + "' among " + std::to_string(catalog.size()) + " installed";
     return false;
