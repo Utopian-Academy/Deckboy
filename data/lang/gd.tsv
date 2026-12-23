@@ -5863,7 +5863,7 @@ Keep source channels ({1})	Cùm seanailean an tùis ({1})
 All mono tracks ({1} channels)	Gach slighe aon-seanail ({1} seanailean)
 MATRIX SET: source channel is out of range	MATRIX SET: tha seanail an tùis taobh a-muigh raoin
 AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: chan eil an t-slighe no am modh seanail ri fhaighinn
-MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: tha dùil ri <source 1-8> <dest> <0-100>
+MATRIX SET: expected <source 1-24> <dest> <0-100>	MATRIX SET: tha dùil ri <source 1-24> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	Tagh slighe fuaime, gach slighe aon-seanail no seanailean tùis na slighe taghte
 Click to open the matrix, starting from exactly this routing	Briog gus am maitris fhosgladh, a' tòiseachadh bhon dearbh shlighe seo
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: tha smachd fòn dheth

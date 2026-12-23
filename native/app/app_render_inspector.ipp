@@ -3559,7 +3559,11 @@
                                      SDL_Rect {box.x + uiScaled(2),
                                                box.y + box.h - uiScaled(2) - fill,
                                                box.w - uiScaled(4), fill},
-                                     gain > 0.85f ? pal.light : pal.mid);
+                                     // INK ON THE TILE, the pairing every theme keeps
+                                     // legible. pal.light was the tile's own colour on
+                                     // the default theme (screen_tile defaults to
+                                     // screen_light), so a full cell drew nothing.
+                                     gain > 0.85f ? pal.deep : pal.dark);
               }
               // Every cell is a control, so every cell is registered as one.
               // By name the cell is output * 2 + its channel (cycleCueMatrixCell).
