@@ -234,7 +234,9 @@ class RackPlugin final : public MixPlugin {
 
 class PluginRack {
  public:
-  enum class State { Empty, Running, Missing, Crashed, TooSlow };
+  // Loading: being opened on a thread of its own (ap::PluginOpener); the song
+  // plays on without it until it is ready.
+  enum class State { Empty, Running, Missing, Crashed, TooSlow, Loading };
 
   PluginRack(double rate, bool offline) : rate_(rate), offline_(offline) {}
 
@@ -261,6 +263,7 @@ class PluginRack {
           want.plugin = have.plugin;
           want.settings = have.settings;
           want.told = have.told;
+          want.loading = have.loading;
           want.claimed = have.claimed = true;
           break;
         }
@@ -274,15 +277,32 @@ class PluginRack {
       const bool instrument = e.ref.kind == StripRef::Instrument;
       const audiofx::AudioEffect* fx = instrument ? nullptr : &stripAt(song, e.ref)->fx[static_cast<std::size_t>(e.slot)];
       const std::string& kept = instrument ? song.instruments[static_cast<std::size_t>(e.ref.which)].pluginState : fx->pluginState;
-      if (!e.claimed) {
-        if (auto instance = ap::openAudioPlugin(e.id, rate_, RackPlugin::kMaxBlock)) {
+      bool given = false;   // just opened
+      if (!e.claimed || (!e.plugin && e.loading)) {
+        std::unique_ptr<ap::AudioPluginInstance> instance;
+        if (offline_) {
+          // A RENDER waits for its plugins: it is a job, not the show.
+          instance = ap::openAudioPlugin(e.id, rate_, RackPlugin::kMaxBlock);
+        } else {
+          // THE SHOW DOES NOT WAIT. Opened on a thread of its own; this build
+          // plays without it, and the build after it is ready takes it.
+          auto& opener = ap::PluginOpener::get();
+          instance = opener.take(e.id, rate_, RackPlugin::kMaxBlock);
+          if (!instance) {
+            const auto status = opener.request(e.id, rate_, RackPlugin::kMaxBlock);
+            if (status == ap::PluginOpener::Status::Ready) instance = opener.take(e.id, rate_, RackPlugin::kMaxBlock);
+            e.loading = status == ap::PluginOpener::Status::Opening;
+          }
+        }
+        if (instance) {
           e.plugin = std::make_shared<RackPlugin>(std::move(instance), rate_, offline_);
           e.plugin->setInstrument(instrument);
-        } else {
+          e.loading = false;
+          given = true;
+        } else if (!e.loading) {
           newlyMissing_.push_back(e.id);
         }
       }
-      bool given = !e.claimed;   // just opened
       e.claimed = false;
       // The song's settings when they are not the ones it was last given: it
       // was just opened, or an undo or the wire put others in the song.
@@ -319,7 +339,18 @@ class PluginRack {
 
   // Forget which plugins were not found, so they are looked for again.
   void retryMissing() {
-    std::erase_if(entries_, [](const Entry& e) { return !e.plugin; });
+    for (const Entry& e : entries_) {
+      if (!e.plugin && !e.loading) ap::PluginOpener::get().forget(e.id, rate_, RackPlugin::kMaxBlock);
+    }
+    std::erase_if(entries_, [](const Entry& e) { return !e.plugin && !e.loading; });
+  }
+
+  // A plugin is still being opened: the caller builds again when one is ready.
+  bool waiting() const {
+    for (const Entry& e : entries_) {
+      if (!e.plugin && e.loading) return true;
+    }
+    return false;
   }
 
   // Put a plugin that crashed or was too slow back: a fresh one next build.
@@ -330,7 +361,7 @@ class PluginRack {
   State state(StripRef ref, int slot) const {
     const Entry* e = find(ref, slot);
     if (!e) return State::Empty;
-    if (!e->plugin) return State::Missing;
+    if (!e->plugin) return e->loading ? State::Loading : State::Missing;
     switch (e->plugin->out()) {
       case RackPlugin::Out::Crashed: return State::Crashed;
       case RackPlugin::Out::TooSlow: return State::TooSlow;
@@ -387,6 +418,7 @@ class PluginRack {
     int latency = 0;                      // as the rig in use has it
     bool claimed = false;
     bool told = false;
+    bool loading = false;                 // being opened (ap::PluginOpener)
   };
   const Entry* find(StripRef ref, int slot) const {
     for (const Entry& e : entries_) {

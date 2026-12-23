@@ -179,6 +179,45 @@ std::unique_ptr<AudioPluginInstance> openAudioPlugin(const std::string& id,
 // showing an empty list that looks like "you own no plugins".
 bool audioPluginsSupported();
 
+// ── OPENING ONE WITHOUT WAITING FOR IT ──────────────────────────────────────
+//
+// openAudioPlugin is a LoadLibrary, a factory, an initialise and often a
+// licence check, all on the caller's thread. On the desk's main thread that
+// froze the whole desk: Pigments 6.8 s, ZENOLOGY up to 10 s, and chipsounds
+// for over five minutes, waiting on a window of its own nobody could see
+// (Windy, 2026-12-23). PluginOpener opens each one on a thread of its own and
+// hands the instance over when it is ready, so the caller asks again on a later
+// frame instead of waiting. One that never finishes holds only its own thread.
+//
+// Keyed by id, rate and block: the same key from two callers (the slot that
+// reads a plugin's defaults, then the chain that plays it) opens it once, the
+// first giving the instance back for the second to take.
+class PluginOpener {
+ public:
+  enum class Status { Idle, Opening, Ready, Failed };
+  static PluginOpener& get();
+
+  // Start opening it, unless it is already opening, ready or failed. The status.
+  Status request(const std::string& id, double rate, int block);
+  Status status(const std::string& id, double rate, int block) const;
+  // The opened instance, handed over once; null while opening or failed.
+  std::unique_ptr<AudioPluginInstance> take(const std::string& id, double rate, int block);
+  // An instance a caller only looked at, for the next caller to take.
+  void giveBack(const std::string& id, double rate, int block, std::unique_ptr<AudioPluginInstance> instance);
+  // Forget a failure, so the next request tries again (a plugin installed since).
+  void forget(const std::string& id, double rate, int block);
+  // How long it has been opening, in seconds; 0 when it is not.
+  double openingSeconds(const std::string& id, double rate, int block) const;
+  // Bumped every time an open finishes: a caller with nothing to do until one
+  // does compares this rather than asking about each id every frame.
+  std::uint64_t finished() const;
+
+ private:
+  PluginOpener() = default;
+  struct Impl;
+  Impl& impl() const;
+};
+
 // ── PROCESSING ONE SLOT: THE ONLY IMPLEMENTATION ────────────────────────────
 //
 // Unit conversion, the plugin call, and the dry/wet mix, in one place used by

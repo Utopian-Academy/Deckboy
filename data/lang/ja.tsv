@@ -6555,3 +6555,8 @@ effect stack full (6)	エフェクトスタックが満杯（6）
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: 自分のクリップがありません
 that plugin is an effect: add it to a channel	そのプラグインはエフェクトです: チャンネルに追加してください
 to slide, the first and the last row need the same effect	スライドするには、最初の行と最後の行に同じエフェクトが必要です
+{1}: loading	{1}: 読み込み中
+opening the plugin...	プラグインを開いています...
+the plugin has loaded: choose it again for this cue	プラグインを読み込みました: このキュー用にもう一度選択してください
+the plugin has loaded: its slot has changed, choose it again	プラグインを読み込みました: スロットが変わったので、もう一度選択してください
+{1} is still loading: it may be waiting on a window of its own	{1}はまだ読み込み中です: 専用のウィンドウを待っている可能性があります

@@ -6274,3 +6274,8 @@ effect stack full (6)	efektų rinkinys pilnas (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: jis neturi savo klipo
 that plugin is an effect: add it to a channel	tas įskiepis yra efektas: pridėkite jį prie kanalo
 to slide, the first and the last row need the same effect	slinkimui pirmoje ir paskutinėje eilutėje turi būti tas pats efektas
+{1}: loading	{1}: įkeliama
+opening the plugin...	atidaromas papildinys...
+the plugin has loaded: choose it again for this cue	papildinys įkeltas: dar kartą pasirinkite jį šiam signalui
+the plugin has loaded: its slot has changed, choose it again	papildinys įkeltas: pasikeitė jo lizdas, pasirinkite jį dar kartą
+{1} is still loading: it may be waiting on a window of its own	{1} vis dar įkeliamas: galbūt laukia savo lango

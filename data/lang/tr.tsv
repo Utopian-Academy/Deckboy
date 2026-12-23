@@ -6543,3 +6543,8 @@ effect stack full (6)	efekt yığını dolu (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: kendine ait klibi yok
 that plugin is an effect: add it to a channel	o eklenti bir efekt: onu bir kanala ekleyin
 to slide, the first and the last row need the same effect	kaydırmak için ilk ve son satırda aynı efekt olmalı
+{1}: loading	{1}: yükleniyor
+opening the plugin...	eklenti açılıyor...
+the plugin has loaded: choose it again for this cue	eklenti yüklendi: bu cue için tekrar seç
+the plugin has loaded: its slot has changed, choose it again	eklenti yüklendi: yuvası değişti, tekrar seç
+{1} is still loading: it may be waiting on a window of its own	{1} hâlâ yükleniyor: kendi penceresini bekliyor olabilir

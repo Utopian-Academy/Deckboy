@@ -29,6 +29,7 @@
   std::vector<std::pair<std::string, std::string>> musicMixInstruments_;   // a plugin and its settings, by instrument
   std::vector<std::vector<deckboy::music::KnobLink>> musicMixKnobs_;        // the letters, by channel
   int musicKnobDrag_ = 0;            // the button code of a knob being dragged
+  std::uint64_t musicOpenerSeen_ = 0;  // PluginOpener::finished() when the rack was last built
 
   // ---- the hand-over ---------------------------------------------------------
   // An edited mix reaches the engine here, once a frame, before the song's
@@ -52,7 +53,12 @@
     for (std::size_t i = 0; same && i < s.instruments.size(); ++i) {
       same = musicMixInstruments_[i].first == s.instruments[i].plugin && musicMixInstruments_[i].second == s.instruments[i].pluginState;
     }
+    // A plugin the last build was still waiting on has finished opening (or
+    // failed): build again to take it in.
+    const std::uint64_t opened = deckboy::platform::audioplugin::PluginOpener::get().finished();
+    if (same && musicRack_->waiting() && opened != musicOpenerSeen_) same = false;
     if (!same) {
+      musicOpenerSeen_ = opened;
       mixer.setRig(musicRack_->build(s));
       musicMixInstruments_.clear();
       for (const Instrument& i : s.instruments) musicMixInstruments_.emplace_back(i.plugin, i.pluginState);
@@ -160,7 +166,23 @@
     deckboy::audiofx::AudioEffect fx = strip->fx[static_cast<std::size_t>(slot)];
     fx.kind = deckboy::audiofx::AudioEffectKind::Plugin;
     std::string name;
-    if (!seedPluginSlot(fx, id, name)) {
+    bool opening = false;
+    if (!seedPluginSlot(fx, id, name, opening)) {
+      if (opening) {
+        // Done when it has opened, if the slot is still the one it was asked
+        // for (the same kind of effect, or the same plugin slot).
+        const auto kind = strip->fx[static_cast<std::size_t>(slot)].kind;
+        triggerToast("opening the plugin...");
+        waitForPlugin(id, [this, ref, slot, id, kind] {
+          const deckboy::music::Strip* now = deckboy::music::stripAt(musicSong(), ref);
+          if (!now || slot >= static_cast<int>(now->fx.size()) || now->fx[static_cast<std::size_t>(slot)].kind != kind) {
+            triggerToast("the plugin has loaded: its slot has changed, choose it again");
+            return;
+          }
+          musicSetPlugin(ref, slot, id);
+        });
+        return true;
+      }
       triggerToast("could not load that plugin", ToastKind::Warning);
       return false;
     }
@@ -867,6 +889,7 @@
       if (plugin) {
         std::string label = audioPluginSlotLabel(fx);
         if (state == PluginRack::State::Running) label = musicRack_->plugin(musicStrip_, k)->instance().descriptor().name;
+        if (state == PluginRack::State::Loading) label = deckboy::core::i18n::format("{1}: loading", {label});
         drawTextSafe(controlRenderer_, fontSmall_, name, label, failed ? pal.deleteBezel : pal.light, fx.pluginId.empty());
         dashButtons_.push_back({name, QuickAction::TrackerMusic, "Which plugin: any VST3 on this computer", musicParam(kMbMixPlugin, k << 3)});
       } else {
@@ -924,14 +947,28 @@
     }
     std::string name;
     if (!id.empty()) {
-      // Only an open plugin says what it is: a folder of them does not.
-      const auto probe = deckboy::platform::audioplugin::openAudioPlugin(id, 48000.0, 2048);
-      if (!probe) {
+      // Only an open plugin says what it is: a folder of them does not. It
+      // opens on a thread of its own; still opening, this is done again when
+      // it has (-1: coming).
+      std::unique_ptr<deckboy::platform::audioplugin::AudioPluginInstance> probe;
+      const PluginProbe got = probeAudioPlugin(id, probe);
+      if (got == PluginProbe::Opening) {
+        why = "opening the plugin...";
+        triggerToast(why);
+        waitForPlugin(id, [this, n, id] {
+          std::string later;
+          if (musicSetInstrumentPlugin(n, id, later) == 0 && !later.empty()) triggerToast(later, ToastKind::Warning, kToastReadableMs);
+        });
+        return -1;
+      }
+      if (got == PluginProbe::Failed) {
         why = "could not load that plugin";
         return 0;
       }
       name = probe->descriptor().name;
-      if (!probe->descriptor().isInstrument) {
+      const bool instrument = probe->descriptor().isInstrument;
+      giveBackProbe(id, std::move(probe));   // the rack takes this one
+      if (!instrument) {
         musicEffectPlugins_.insert(id);
         why = "that plugin is an effect: add it to a channel";
         return 0;
@@ -1034,7 +1071,7 @@
       remoteCommandDetail_ = "instrument " + hex2(k) + " plugin=\"" +
                              (I.plugin.empty() ? std::string("none") : plugin ? plugin->instance().descriptor().name : musicPluginFileName(I.plugin)) + "\" state=" +
                              (state == State::Running ? "running" : state == State::Missing ? "missing" : state == State::Crashed ? "crashed"
-                              : state == State::TooSlow ? "too-slow" : "empty");
+                              : state == State::TooSlow ? "too-slow" : state == State::Loading ? "loading" : "empty");
       if (plugin) remoteCommandDetail_ += " load=" + std::to_string(static_cast<int>(std::lround(plugin->load() * 100.0f))) + "%";
     };
     if (verb == "PLUGIN") {
@@ -1062,6 +1099,10 @@
       const int made = musicSetInstrumentPlugin(n, id, why);
       if (made == 0) {
         failRemoteCommand("MUSIC INST PLUGIN: " + why);
+        return true;
+      }
+      if (made < 0) {
+        remoteCommandDetail_ = "loading " + musicPluginFileName(id) + ": the instrument is added when it has opened";
         return true;
       }
       say(made);
@@ -1123,7 +1164,7 @@
       const auto plugin = musicRack_ ? musicRack_->plugin(ref, static_cast<int>(i)) : nullptr;
       out += " plugin=\"" + (fx.pluginId.empty() ? std::string("none") : plugin ? plugin->instance().descriptor().name : audioPluginSlotLabel(fx)) + "\"";
       out += std::string(" state=") + (state == State::Running ? "running" : state == State::Missing ? "missing" : state == State::Crashed ? "crashed"
-                                       : state == State::TooSlow ? "too-slow" : "empty");
+                                       : state == State::TooSlow ? "too-slow" : state == State::Loading ? "loading" : "empty");
       if (plugin && state == State::Running) {
         std::snprintf(b, sizeof(b), " latency=%d load=%d%%", plugin->latencyFrames(), static_cast<int>(std::lround(plugin->load() * 100.0f)));
         out += b;
