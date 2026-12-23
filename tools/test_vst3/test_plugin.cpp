@@ -11,7 +11,9 @@
 //     sound back by kLatency frames, says so (getLatencySamples), and
 //     multiplies it by Level. Two more controls misbehave on purpose:
 //     Crash (past half: reads through a null pointer inside process) and
-//     Stall (past half: takes 40 ms over every block).
+//     Stall (past half: takes 40 ms over every block). Ahead (past half: twice
+//     the delay) is a look-ahead as the format has it: the host is told that
+//     it moved, and it moves when the host stops and starts the plugin.
 //   DECKBOY_TEST_VST3_SYNTH=1  "Deckboy Test Synth", an instrument: one sine
 //     a note at its own pitch, as loud as its velocity, starting and stopping
 //     on the exact sample it was told, with no envelope at all.
@@ -61,8 +63,8 @@ namespace {
 
 constexpr bool kSynth = DECKBOY_TEST_VST3_SYNTH != 0;
 constexpr int kLatency = 2400;   // 50 ms at 48 kHz: half a frame would hide
-constexpr int kParams = kSynth ? 2 : 3;
-const char* const kEffectNames[3] = {"Level", "Crash", "Stall"};
+constexpr int kParams = kSynth ? 2 : 4;
+const char* const kEffectNames[4] = {"Level", "Crash", "Stall", "Ahead"};
 const char* const kSynthNames[2] = {"Level", "Octave"};
 // A class id each: the first byte is the only difference.
 const TUID kClassId = INLINE_UID(0xDEC4B001u + DECKBOY_TEST_VST3_SYNTH, 0x7E57A001, 0x90A1B2C3, 0xD4E5F607);
@@ -124,7 +126,8 @@ class TestPlugin final : public Vst::IComponent, public Vst::IAudioProcessor, pu
   tresult PLUGIN_API getRoutingInfo(Vst::RoutingInfo&, Vst::RoutingInfo&) override { return kNotImplemented; }
   tresult PLUGIN_API activateBus(Vst::MediaType, Vst::BusDirection, int32, TBool) override { return kResultOk; }
   tresult PLUGIN_API setActive(TBool) override {
-    line_.assign(static_cast<std::size_t>(kLatency) * 2, 0.0f);
+    late_ = !kSynth && values_[3] > 0.5 ? kLatency * 2 : kLatency;
+    line_.assign(static_cast<std::size_t>(late_) * 2, 0.0f);
     at_ = 0;
     for (Note& n : notes_) n = Note {};
     return kResultOk;
@@ -161,7 +164,7 @@ class TestPlugin final : public Vst::IComponent, public Vst::IAudioProcessor, pu
     return kResultOk;
   }
   tresult PLUGIN_API canProcessSampleSize(int32 size) override { return size == Vst::kSample32 ? kResultTrue : kResultFalse; }
-  uint32 PLUGIN_API getLatencySamples() override { return kSynth ? 0 : kLatency; }
+  uint32 PLUGIN_API getLatencySamples() override { return kSynth ? 0 : static_cast<uint32>(late_); }
   tresult PLUGIN_API setupProcessing(Vst::ProcessSetup& setup) override {
     rate_ = setup.sampleRate;
     return kResultOk;
@@ -185,6 +188,7 @@ class TestPlugin final : public Vst::IComponent, public Vst::IAudioProcessor, pu
           Vst::ParamValue v = 0;
           if (queue->getPoint(k, offset, v) != kResultOk || id >= static_cast<Vst::ParamID>(kParams)) continue;
           values_[id] = v;
+          tellAhead(id, v);
           if (id == 0) std::fill(level.begin() + std::clamp<int32>(offset, 0, n), level.end(), static_cast<float>(v));
         }
       }
@@ -219,7 +223,7 @@ class TestPlugin final : public Vst::IComponent, public Vst::IAudioProcessor, pu
       const float outL = line_[at_ * 2], outR = line_[at_ * 2 + 1];
       line_[at_ * 2] = inL ? inL[i] : 0.0f;
       line_[at_ * 2 + 1] = inR ? inR[i] : 0.0f;
-      if (++at_ >= static_cast<std::size_t>(kLatency)) at_ = 0;
+      if (++at_ >= static_cast<std::size_t>(late_)) at_ = 0;
       L[i] = outL * level[static_cast<std::size_t>(i)];
       R[i] = outR * level[static_cast<std::size_t>(i)];
     }
@@ -259,11 +263,19 @@ class TestPlugin final : public Vst::IComponent, public Vst::IAudioProcessor, pu
     shown_[id] = v;
     return kResultOk;
   }
-  tresult PLUGIN_API setComponentHandler(Vst::IComponentHandler*) override { return kResultOk; }
+  tresult PLUGIN_API setComponentHandler(Vst::IComponentHandler* handler) override {
+    handler_ = handler;
+    return kResultOk;
+  }
   IPlugView* PLUGIN_API createView(FIDString) override { return nullptr; }
 
  private:
   virtual ~TestPlugin() = default;
+
+  void tellAhead(Vst::ParamID id, double v) {
+    if (kSynth || id != 3 || (v > 0.5 ? kLatency * 2 : kLatency) == late_) return;
+    if (Vst::IComponentHandler* const host = handler_) host->restartComponent(Vst::kLatencyChanged);
+  }
 
   struct Note {
     bool on = false;
@@ -304,8 +316,10 @@ class TestPlugin final : public Vst::IComponent, public Vst::IAudioProcessor, pu
   }
 
   std::atomic<int> refs_ {1};
-  std::array<std::atomic<double>, 3> values_ {};
-  std::array<std::atomic<double>, 3> shown_ {-1.0, -1.0, -1.0};
+  std::array<std::atomic<double>, 4> values_ {};
+  std::array<std::atomic<double>, 4> shown_ {-1.0, -1.0, -1.0, -1.0};
+  std::atomic<Vst::IComponentHandler*> handler_ {nullptr};
+  std::atomic<int> late_ {kLatency};
   std::array<Note, 32> notes_ {};
   std::vector<float> line_ = std::vector<float>(static_cast<std::size_t>(kLatency) * 2, 0.0f);
   std::size_t at_ = 0;

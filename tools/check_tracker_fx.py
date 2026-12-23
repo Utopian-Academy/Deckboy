@@ -254,6 +254,16 @@ def main():
         note("  flash and beep stay a pair", step is not None and abs(step) < 0.120, said)
         notes.append("a plugin 50 ms late moved sound against picture by " + said)
 
+        # A look-ahead is a setting, and moves with the settings the plugin is
+        # opened with.
+        app.send("AUDIOFX 1 100 100 0 0 100")
+        app.send("STOP")
+        time.sleep(0.5)
+        app.send("TAKE")
+        time.sleep(1.5)
+        late = re.search(r"cue_fx_late_ms=(\d+)", app.send("MUSIC"))
+        note("4 and for 100 ms when the plugin is set to that", bool(late) and late.group(1) == "100", late and late.group(0))
+
         app.send("AUDIOFX CLEAR")
         app.send("AUDIOFX ADD lpf 100")
         app.send("AUDIOFX 1 100 20 0 0 0")

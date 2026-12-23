@@ -5979,7 +5979,7 @@ void MediaEngine::syncAudioFadeParams() {
              // change from one reverb to another.
              a.pluginId == b.pluginId;
     }
-    if (!same || plugins != audioPluginsPending_) {
+    if (!same || plugins != audioPluginsPending_ || audioPluginLatencyMoved_) {
       audioEffectsPending_ = want;
       audioPluginsPending_ = std::move(plugins);
       audioEffectsGeneration_.fetch_add(1, std::memory_order_release);
@@ -6002,6 +6002,8 @@ MediaEngine::reconcileAudioPlugins(const Cue* cue) {
   namespace ap = deckboy::platform::audioplugin;
   std::vector<AudioPluginRef> next;
   std::vector<std::string> nextIds;
+  std::vector<AudioPluginRef> opened;
+  audioPluginLatencyMoved_ = false;
   if (!cue) {
     audioPluginPendingIds_.clear();
     return next;
@@ -6022,6 +6024,10 @@ MediaEngine::reconcileAudioPlugins(const Cue* cue) {
         audioPluginPendingIds_[i] == fx.pluginId &&
         i < audioPluginsPending_.size() && audioPluginsPending_[i]) {
       next[i] = audioPluginsPending_[i];
+      // The audio thread is in it, so it is not stopped for this: a plugin
+      // that only changes its look-ahead when restarted keeps the one it has
+      // until the cue is loaded again, and says so.
+      audioPluginLatencyMoved_ |= next[i]->latencyMoved();
       continue;
     }
     // A BLOCK BIG ENOUGH FOR THE BIGGEST CHUNK THIS ENGINE QUEUES. A plugin
@@ -6040,6 +6046,7 @@ MediaEngine::reconcileAudioPlugins(const Cue* cue) {
       instance->loadState(fx.pluginState);
     }
     next[i] = std::move(instance);
+    opened.push_back(next[i]);
   }
   // The four mapped controls, pushed from HERE rather than from the audio
   // thread: setting a parameter is a plugin call like any other and may
@@ -6067,6 +6074,10 @@ MediaEngine::reconcileAudioPlugins(const Cue* cue) {
       }
       ++taken;
     }
+  }
+  // Its settings are in, and nobody hears it yet: how late is it like this?
+  for (const AudioPluginRef& instance : opened) {
+    instance->settle();
   }
   audioPluginPendingIds_ = std::move(nextIds);
   return next;
