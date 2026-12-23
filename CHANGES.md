@@ -19,6 +19,9 @@
 - New: **colours** picks a colour set (club, ice, sunset, acid, mono, candy) or **yours**: seven colours, each picked with the colour picker. **objects** picks which kinds fly past (everything, shapes, lights, toys, or only yours), and a number for each kind sets how many: 0 none, 50 as built, 100 twice as many.
 - Remote: `NEONDRIFT` (`STATUS`, `VIEW FLAT|360`, a control and a value, `LFO`, `PALETTE`, `PAINT`, `OBJECTS`, `MIX`, `PICTUREON`, and `PICTURE`, `LOGO` and `MODEL`, which take a file path only from this computer). Companion: Neon Drift add, view, set, colour set, one of your colours, object set, how many of one kind, where your picture shows, and your picture, logo or model.
 
+### The face
+- New: **make the little companion yours.** **Settings → System → FACE** sets its eyes (bars, dots, wide, sleepy), mouth (smile, grin, flat, oh), size (60% to 150%, never past what fits), colour (the theme's or one of ten), its stars, how much it moves (still to lively), whether it tires over the hours and reacts to pokes, and what it talks about: the tips, lines you write for it, both in turn, or nothing. It starts as the familiar face, and **Start again** puts it back. The face is the desk's setting, never the show's, and changes nothing about playback, routing or outputs. Remote: `FACE`. See MANUAL §21.
+
 ## 2026-12-20 - v0.99.437 (the Time Tunneller on the graphics card, its machines' own controls, see-through glow and styles, Light Sweep)
 
 ### The Sutekh Time Tunneller
