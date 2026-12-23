@@ -9,6 +9,7 @@ dropped in as a cue:
   - HALF and DOUBLE halve and double it;
   - SET takes a typed tempo and refuses one out of range;
   - the tempo is written into the show file (autosave), and comes back and comes back when it is opened again;
+  - a quantised take in VJ mode starts the track on one of its own beats;
   - TEMPO on a cue with no sound (a pattern) is refused.
 
     python3 tools/check_dj_tempo.py [--exe build/linux/Deckboy]
@@ -132,6 +133,24 @@ def main():
         check(field(reply, "bpm") == "120", "the tempo comes back with the show", reply)
         sp = field(reply, "speed")
         check(sp is not None and abs(float(sp) - 128.0 / 120.0) < 0.002, "and so does the synced speed", reply)
+        first = float(field(reply, "first_beat") or 0.0)
+
+        # A quantised take in VJ mode starts the track on its matching beat.
+        desk.cmd("VJ ON")
+        desk.cmd("DECK 1")
+        desk.cmd("SELECT 1")
+        desk.cmd("VJ QUANTISE beat")
+        desk.cmd("TAKE")
+        time.sleep(1.2)   # held to the next beat at 128, under half a second
+        reply = send(port + 1, "TEMPO")
+        start = field(reply, "beat_start")
+        beats = (float(start) - first) / 0.5 if start is not None else -1.0
+        # Up to a frame late, so within a tenth of a beat of a whole one.
+        check(start is not None and beats >= -0.01 and abs(beats - round(beats)) < 0.1,
+              "a quantised take starts it on one of its own beats", reply)
+        pos = field(send(port + 1, "PROPLAYER PROGRAM STATUS"), "position")
+        check(start is not None and pos is not None and float(pos) >= float(start) - 0.01,
+              "and the deck plays from there", pos)
         desk.cmd("PATTERN ADD fireside")
         reply = send(port + 1, "TEMPO")
         check(not reply.startswith("OK"), "TEMPO on a pattern, which has no sound, is refused", reply)

@@ -3642,6 +3642,8 @@
     if (outgoingTail) {
       engine = runtimeForDeck(deckIndex)->mediaEngine.get();
     }
+    lastBeatStart_ = beatAlignedStartFor(cue);
+    if (lastBeatStart_ >= 0.0) engine->setNextStartOffset(lastBeatStart_);
     engine->loadCue(
       &cue,
       effectiveAutoplay,
@@ -3730,7 +3732,11 @@
       }
     }
     const int taken = focusedDeck().selectedIndex;
+    // On a boundary of the desk's clock (quantised): a track with a known
+    // tempo starts on its matching beat (app_dj_tempo.ipp).
+    beatTakeNow_ = project_.vjModeEnabled && project_.vjQuantiseTakes;
     takeSelected(jumpTriggersPlayback(), project_.jumpTransitionEnabled);
+    beatTakeNow_ = false;
     if (operatorTakeAdvances_ || (vjTakeFiring_ && vjTakeAdvances_)) selectNextAfterTake(taken);
   }
 
