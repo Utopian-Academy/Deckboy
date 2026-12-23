@@ -6531,3 +6531,15 @@ effect stack full (6)	piha ka hōʻuluʻulu hopena (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: ʻaʻohe ona kiʻiʻoniʻoni ponoʻī
 that plugin is an effect: add it to a channel	he hopena kēlā pākuʻi: hoʻohui iā ia i kekahi kahawai
 to slide, the first and the last row need the same effect	no ka paheʻe ʻana, pono e like ka hopena o ka lālani mua a me ka lālani hope
+to {1} BPM	i {1} BPM
+tempo: {1} BPM	ka māmā: {1} BPM
+synced to {1} BPM: {2}x	ua like me {1} BPM: {2}x
+no steady beat found	ʻaʻohe paʻi kūpaʻa i loaʻa
+find its tempo first	e ʻimi mua i kona māmā
+select a clip or a sound to find its tempo	e koho i kekahi kiʻiʻoniʻoni a i ʻole leo e ʻimi i kona māmā
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	Ka māmā o ke mele, mai kona leo mai. Kaomi e ʻimi; hapalua a pāpālua ʻo - a me +
+Set the speed so it plays at the VJ tempo; the pitch stays	Hoʻonoho i ka māmā e pāʻani ai ma ka māmā VJ; mau ka leo kiʻekiʻe
+tempo	māmā
+sync	hoʻolike
+find	ʻimi
+finding...	ke ʻimi nei...

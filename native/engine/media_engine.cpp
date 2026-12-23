@@ -235,6 +235,9 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
                            TransitionStyle transitionStyle, bool suppressFadeIn) {
   // ONCE counts from here (deckboy::effects::noteLfoCueTaken).
   if (cue && autoplay) deckboy::effects::noteLfoCueTaken(cue->id, deckboy::effects::readLfoClock().seconds);
+  // Asked for this load only (setNextStartOffset), whatever kind of cue it is.
+  const double requestedStartOffset = nextStartOffset_;
+  nextStartOffset_ = 0.0;
   sourceAwaiting_ = false;    // set again below if this cue is a source taken on air
   devampRequested_ = false;   // a devamp belonged to the cue it was aimed at
   externalAudioTime_ = 0.0;   // outside sound's fades count from this take
@@ -632,11 +635,16 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
     }
     return;
   }
-  startDecoderThreads(*cue, cueInPointSeconds_, 0.0);
+  // A beat-aligned take starts past the in point (setNextStartOffset); kept
+  // inside the played range so a stale offset can never start beyond the end.
+  const double startOffset =
+    duration_ > 0.02 ? std::clamp(requestedStartOffset, 0.0, std::max(0.0, duration_ - 0.01)) : 0.0;
+  startDecoderThreads(*cue, cueInPointSeconds_ + startOffset, startOffset);
   state_ = autoplay ? TransportState::Playing : TransportState::Paused;
   playbackClockStart_ = std::chrono::steady_clock::now();
-  playbackStartPosition_ = 0.0;
-  pausedPosition_ = 0.0;
+  playbackStartPosition_ = startOffset;
+  pausedPosition_ = startOffset;
+  currentPosition_ = startOffset;
   if (audioStream_) {
     // NOT RELEASED HERE ANY MORE on a playing file cue -- see
     // kAudioPrimeDeadlineMs. The device was unpaused the instant the decoder

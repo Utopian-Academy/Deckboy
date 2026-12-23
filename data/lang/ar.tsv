@@ -6648,3 +6648,15 @@ effect stack full (6)	حزمة المؤثرات ممتلئة (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: ليس لها مقطع خاص بها
 that plugin is an effect: add it to a channel	تلك الإضافة مؤثر: أضفها إلى قناة
 to slide, the first and the last row need the same effect	للانزلاق يجب أن يكون للصف الأول والأخير المؤثر نفسه
+to {1} BPM	إلى {1} BPM
+tempo: {1} BPM	الإيقاع: {1} BPM
+synced to {1} BPM: {2}x	تمت المزامنة مع {1} BPM: {2}x
+no steady beat found	لم يُعثر على إيقاع ثابت
+find its tempo first	اعثر على إيقاعه أولاً
+select a clip or a sound to find its tempo	اختر مقطعاً أو صوتاً لإيجاد إيقاعه
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	إيقاع المقطوعة، مستخرج من صوتها. انقر لإيجاده؛ - و + تنصّفانه وتضاعفانه
+Set the speed so it plays at the VJ tempo; the pitch stays	يضبط السرعة لتعمل على إيقاع الـVJ؛ تبقى طبقة الصوت
+tempo	الإيقاع
+sync	مزامنة
+find	إيجاد
+finding...	جارٍ البحث...

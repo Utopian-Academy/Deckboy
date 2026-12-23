@@ -6639,3 +6639,15 @@ effect stack full (6)	エフェクトスタックが満杯（6）
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: 自分のクリップがありません
 that plugin is an effect: add it to a channel	そのプラグインはエフェクトです: チャンネルに追加してください
 to slide, the first and the last row need the same effect	スライドするには、最初の行と最後の行に同じエフェクトが必要です
+to {1} BPM	{1} BPM に
+tempo: {1} BPM	テンポ: {1} BPM
+synced to {1} BPM: {2}x	{1} BPM に同期: {2}x
+no steady beat found	一定のビートが見つかりません
+find its tempo first	先にテンポを調べてください
+select a clip or a sound to find its tempo	テンポを調べるクリップかサウンドを選んでください
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	サウンドから調べた曲のテンポ。クリックで調べます。- と + で半分と倍にします
+Set the speed so it plays at the VJ tempo; the pitch stays	VJ テンポで再生されるよう速度を設定します。音程は変わりません
+tempo	テンポ
+sync	同期
+find	調べる
+finding...	調べています...

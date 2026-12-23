@@ -6632,3 +6632,15 @@ effect stack full (6)	效果堆疊已滿 (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: 它沒有自己的片段
 that plugin is an effect: add it to a channel	該外掛是效果器：請把它加到某個聲道
 to slide, the first and the last row need the same effect	要滑動，第一列和最後一列需要相同的效果
+to {1} BPM	到 {1} BPM
+tempo: {1} BPM	速度：{1} BPM
+synced to {1} BPM: {2}x	已同步到 {1} BPM：{2}x
+no steady beat found	找不到穩定的節拍
+find its tempo first	請先找出它的速度
+select a clip or a sound to find its tempo	選擇一個片段或聲音來找出它的速度
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	從聲音中找出的曲目速度。按一下即可尋找；- 和 + 將其減半和加倍
+Set the speed so it plays at the VJ tempo; the pitch stays	調整速度使其按 VJ 速度播放；音高不變
+tempo	速度
+sync	同步
+find	尋找
+finding...	尋找中...

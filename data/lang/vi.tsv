@@ -6614,3 +6614,15 @@ effect stack full (6)	chồng hiệu ứng đã đầy (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: nó không có clip riêng
 that plugin is an effect: add it to a channel	plugin đó là hiệu ứng: hãy thêm nó vào một kênh
 to slide, the first and the last row need the same effect	để trượt, hàng đầu và hàng cuối cần có cùng một hiệu ứng
+to {1} BPM	về {1} BPM
+tempo: {1} BPM	nhịp độ: {1} BPM
+synced to {1} BPM: {2}x	đã đồng bộ về {1} BPM: {2}x
+no steady beat found	không tìm thấy nhịp đều
+find its tempo first	hãy tìm nhịp độ trước
+select a clip or a sound to find its tempo	chọn một clip hoặc âm thanh để tìm nhịp độ
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	Nhịp độ của bài, tìm từ âm thanh. Nhấn để tìm; - và + giảm một nửa và gấp đôi
+Set the speed so it plays at the VJ tempo; the pitch stays	Đặt tốc độ để phát theo nhịp độ VJ; cao độ giữ nguyên
+tempo	nhịp độ
+sync	đồng bộ
+find	tìm
+finding...	đang tìm...

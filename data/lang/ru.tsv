@@ -6639,3 +6639,15 @@ effect stack full (6)	стек эффектов заполнен (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: у него нет своего клипа
 that plugin is an effect: add it to a channel	этот плагин — эффект: добавьте его на канал
 to slide, the first and the last row need the same effect	для плавного перехода в первой и последней строке нужен один и тот же эффект
+to {1} BPM	на {1} BPM
+tempo: {1} BPM	темп: {1} BPM
+synced to {1} BPM: {2}x	синхронизировано на {1} BPM: {2}x
+no steady beat found	ровный ритм не найден
+find its tempo first	сначала определите темп
+select a clip or a sound to find its tempo	выберите клип или звук, чтобы определить темп
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	Темп трека, определённый по звуку. Нажмите, чтобы определить; - и + делят его пополам и удваивают
+Set the speed so it plays at the VJ tempo; the pitch stays	Задать скорость так, чтобы играл в темпе VJ; высота тона сохраняется
+tempo	темп
+sync	синхр.
+find	найти
+finding...	поиск...

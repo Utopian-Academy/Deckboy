@@ -6637,3 +6637,15 @@ effect stack full (6)	효과 스택 가득 참 (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: 자체 클립이 없습니다
 that plugin is an effect: add it to a channel	그 플러그인은 이펙트입니다: 채널에 추가하세요
 to slide, the first and the last row need the same effect	슬라이드하려면 첫 행과 마지막 행의 이펙트가 같아야 합니다
+to {1} BPM	{1} BPM으로
+tempo: {1} BPM	템포: {1} BPM
+synced to {1} BPM: {2}x	{1} BPM에 동기화: {2}x
+no steady beat found	일정한 비트를 찾지 못했습니다
+find its tempo first	먼저 템포를 찾으세요
+select a clip or a sound to find its tempo	템포를 찾을 클립이나 사운드를 선택하세요
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	소리에서 찾은 트랙의 템포. 클릭하면 찾습니다. - 와 + 로 절반과 두 배로 바꿉니다
+Set the speed so it plays at the VJ tempo; the pitch stays	VJ 템포로 재생되도록 속도를 맞춥니다. 음정은 그대로입니다
+tempo	템포
+sync	싱크
+find	찾기
+finding...	찾는 중...

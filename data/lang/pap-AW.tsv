@@ -6596,3 +6596,15 @@ effect stack full (6)	stack di efectonan yen (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: e no tin su mes clip
 that plugin is an effect: add it to a channel	e plugin ey ta un efecto: agrege na un canal
 to slide, the first and the last row need the same effect	pa slip, e prome y e ultimo rij mester tin e mesun efecto
+to {1} BPM	na {1} BPM
+synced to {1} BPM: {2}x	sinkronisá na {1} BPM: {2}x
+no steady beat found	no a haña un ritmo fiho
+find its tempo first	haña su tempo promé
+select a clip or a sound to find its tempo	skohe un clip of un zonido pa haña su tempo
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	E tempo di e kanshon, hañá for di su zonido. Klik pa haña; - i + ta parti e na dos i dobl'é
+Set the speed so it plays at the VJ tempo; the pitch stays	Pone e velosidat pa e toka na e tempo di VJ; e tono ta keda
+sync	sinkronisá
+find	haña
+finding...	ta buska...
+tempo: {1} BPM	tempo: {1} BPM
+tempo	tempo

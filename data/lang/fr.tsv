@@ -6553,3 +6553,15 @@ effect stack full (6)	pile d'effets pleine (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: il n'a pas de clip à lui
 that plugin is an effect: add it to a channel	cette extension est un effet : ajoutez-la à un canal
 to slide, the first and the last row need the same effect	pour glisser, la première et la dernière ligne doivent avoir le même effet
+to {1} BPM	à {1} BPM
+tempo: {1} BPM	tempo : {1} BPM
+synced to {1} BPM: {2}x	synchronisé à {1} BPM : {2}x
+no steady beat found	aucun rythme régulier trouvé
+find its tempo first	trouvez d'abord son tempo
+select a clip or a sound to find its tempo	choisissez un clip ou un son pour trouver son tempo
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	Le tempo du morceau, trouvé à partir de son son. Cliquez pour le trouver ; - et + le divisent par deux et le doublent
+Set the speed so it plays at the VJ tempo; the pitch stays	Régler la vitesse pour jouer au tempo VJ ; la hauteur reste
+sync	synchro
+find	trouver
+finding...	recherche...
+tempo	tempo

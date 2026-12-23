@@ -3750,7 +3750,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "TIMECODELTC TIMECODEMARK TIMEOVERLAY TIMER TIMERCUE TOGGLE\n"
         "TRANSITION TRANSITIONSTYLE TRANSITIONTONEXT TRIM TRIMIN TRIMOUT\n"
         "TUTORIAL TRACKER SEQUENCE MUSIC GEOLFO UNDO REDO TRIGGER MIDINOTE MIDIMAP MIDIIN OSCTRIGGER MEMOCUE MEMO DEVAMP CAPTIONS MEDIAMTX AUDIOTRACK MIC FIXTURE VIDEODIP\n"
-        "UPDATE VIDEO VIEW VJ VMIX VOICE VOLUME WARP WATCH WEBMONITOR WHEEL WIDTH WIGGLE WINDOWSOURCE XFADE\n"
+        "TEMPO UPDATE VIDEO VIEW VJ VMIX VOICE VOLUME WARP WATCH WEBMONITOR WHEEL WIDTH WIGGLE WINDOWSOURCE XFADE\n"
         "cue indices are 1-based; every command answers OK or ERR.\n"
       );
       return true;
@@ -3949,6 +3949,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "game controllers: CONTROLLERS [LIST] | MAP <n> READY|OFF|OWN | RUMBLE ON|OFF | VIRTUAL ADD <vendor> <product> <buttons> <axes> <hats> [GAMEPAD] | VIRTUAL BUTTON|AXIS|HAT <i> <value> | VIRTUAL REMOVE\n"
         "fly the picture: FLY ON|OFF|TOGGLE | X|Y|TURN <-1..1> (moves the picture on air while on; OFF puts it back)\n"
         "subtitles' look (selected cue): SUBTITLE LOOK [SIZE <1-20> | PLACE BOTTOM|TOP | EDGE <0-45> | STYLE BOX|OUTLINE|SHADOW | COLOUR <colour>] - sizes are a percent of the picture's height\n"
+        "tempo:     TEMPO [STATUS] | DETECT | SET <bpm> | HALF | DOUBLE | SYNC - the selected cue's BPM, found from its sound; SYNC sets its speed (pitch kept) to the VJ tempo\n"
         "info panel: INFO [OPEN|CLOSE|TOGGLE] - every reading of the info panel over the monitor: column, ok|warn|bad|off, label=value (why)\n"
         "routing map: ROUTES [OPEN|CLOSE|TOGGLE] - where every playlist, layer and output goes: deck -> outputs and layers | output <- its stack -> where it leaves\n"
         "keyboard shortcuts: SHORTCUTS SHOW|HIDE|TOGGLE (the sheet) | LIST | PROFILE [<name>|FACTORY] | SET <action> <1|2> <key|NONE> (a key another action has moves) | NEW <name> | RENAME <name> | DELETE | RESET | EXPORT <file> | IMPORT <file>\n"

@@ -2093,6 +2093,11 @@ struct Cue {
   double stillDurationSeconds = 0.0;      // display time for Image/Pattern/Browser cues
   double cueTransitionSeconds = -1.0;     // per-cue transition duration override (-1 = inherit)
   double playbackSpeed = 1.0;             // speed multiplier (0.25–4.0; 1.0 = normal)
+  // ITS TEMPO, for the DJ decks (app_dj_tempo.ipp): beats per minute and where
+  // the first beat falls in the file, found from its sound (core/tempo_detect)
+  // or set by hand. 0 = not known. Saved at vs + 249 as "bpm|firstBeat".
+  double detectedBpm = 0.0;
+  double firstBeatSeconds = 0.0;
   // Which of the file's sound tracks plays: 0 the first (what every cue did
   // before this), 1 the second -- a film with a commentary or a second
   // language. Out of range falls back to the first rather than going silent.
@@ -4475,7 +4480,10 @@ enum class QuickAction {
   VjCycleSound,
   DeckEqLowDec, DeckEqLowInc, DeckEqLowKill,
   DeckEqMidDec, DeckEqMidInc, DeckEqMidKill,
-  DeckEqHighDec, DeckEqHighInc, DeckEqHighKill
+  DeckEqHighDec, DeckEqHighInc, DeckEqHighKill,
+  // THE DJ DECKS' TEMPO (appended, app_dj_tempo.ipp): halve or double the
+  // tempo a cue was found to have, find it, and sync the cue to the beat.
+  TempoHalf, TempoDouble, TempoDetect, TempoSync
 };
 
 // ---------------------------------------------------------------------------

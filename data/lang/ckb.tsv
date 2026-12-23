@@ -6634,3 +6634,15 @@ effect stack full (6)	کەڵەکەی کاریگەری پڕە (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: کلیپی خۆی نییە
 that plugin is an effect: add it to a channel	ئەو پێوەکراوە کاریگەرییە: بیخەرە سەر کەناڵێک
 to slide, the first and the last row need the same effect	بۆ خلیسکان، دەبێت ڕیزی یەکەم و کۆتایی هەمان کاریگەرییان هەبێت
+to {1} BPM	بۆ {1} BPM
+tempo: {1} BPM	خێرایی ڕیتم: {1} BPM
+synced to {1} BPM: {2}x	هاوکات کرا لەگەڵ {1} BPM: {2}x
+no steady beat found	هیچ ڕیتمێکی جێگیر نەدۆزرایەوە
+find its tempo first	سەرەتا خێرایی ڕیتمەکەی بدۆزەوە
+select a clip or a sound to find its tempo	کلیپێک یان دەنگێک هەڵبژێرە بۆ دۆزینەوەی خێرایی ڕیتمەکەی
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	خێرایی ڕیتمی تراکەکە، لە دەنگەکەیەوە. کرتە بکە بۆ دۆزینەوەی؛ - و + نیوەی دەکەن و دووقاتی دەکەن
+Set the speed so it plays at the VJ tempo; the pitch stays	خێرایی ڕێکدەخات بۆ ئەوەی بە ڕیتمی VJ لێبدات؛ بەرزی دەنگ دەمێنێتەوە
+tempo	ڕیتم
+sync	هاوکات
+find	دۆزینەوە
+finding...	دەدۆزرێتەوە...

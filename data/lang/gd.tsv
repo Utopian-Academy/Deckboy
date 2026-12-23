@@ -6627,3 +6627,15 @@ effect stack full (6)	stac èifeachdan làn (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: chan eil cliop aige fhèin
 that plugin is an effect: add it to a channel	’s e buaidh a th’ anns a’ phlugan sin: cuir ri sianal e
 to slide, the first and the last row need the same effect	airson sleamhnachadh, feumaidh a’ chiad ràgh agus an ràgh mu dheireadh an aon bhuaidh
+to {1} BPM	gu {1} BPM
+tempo: {1} BPM	luaths: {1} BPM
+synced to {1} BPM: {2}x	sioncronaichte ri {1} BPM: {2}x
+no steady beat found	cha deach buille chunbhalach a lorg
+find its tempo first	lorg a luaths an toiseach
+select a clip or a sound to find its tempo	tagh criomag no fuaim gus a luaths a lorg
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	Luaths a' chlàir, air a lorg on fhuaim. Briog gus a lorg; nì - is + leth is dùbailt dheth
+Set the speed so it plays at the VJ tempo; the pitch stays	Suidhich an astar gus an cluich e aig luaths an VJ; mairidh an gleus
+tempo	luaths
+sync	sioncronaich
+find	lorg
+finding...	a' lorg...

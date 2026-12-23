@@ -6542,3 +6542,15 @@ effect stack full (6)	ສະແຕັກເອັບເຟັກເຕັມ (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: ມັນບໍ່ມີຄລິບຂອງມັນເອງ
 that plugin is an effect: add it to a channel	ປລັກອິນນັ້ນແມ່ນເອັບເຟັກ: ເພີ່ມມັນໃສ່ຊ່ອງ
 to slide, the first and the last row need the same effect	ເພື່ອເລື່ອນ, ແຖວທຳອິດ ແລະ ແຖວສຸດທ້າຍຕ້ອງມີເອັບເຟັກດຽວກັນ
+to {1} BPM	ເປັນ {1} BPM
+tempo: {1} BPM	ຈັງຫວະ: {1} BPM
+synced to {1} BPM: {2}x	ຊິງກັບ {1} BPM ແລ້ວ: {2}x
+no steady beat found	ບໍ່ພົບຈັງຫວະທີ່ສະໝ່ຳສະເໝີ
+find its tempo first	ຊອກຈັງຫວະຂອງມັນກ່ອນ
+select a clip or a sound to find its tempo	ເລືອກຄລິບ ຫຼື ສຽງ ເພື່ອຊອກຈັງຫວະ
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	ຈັງຫວະຂອງເພງ, ຊອກຈາກສຽງ. ຄລິກເພື່ອຊອກ; - ແລະ + ຫານເຄິ່ງ ແລະ ເພີ່ມສອງເທົ່າ
+Set the speed so it plays at the VJ tempo; the pitch stays	ຕັ້ງຄວາມໄວໃຫ້ຫຼິ້ນຕາມຈັງຫວະ VJ; ລະດັບສຽງຄືເກົ່າ
+tempo	ຈັງຫວະ
+sync	ຊິງ
+find	ຊອກ
+finding...	ກຳລັງຊອກ...

@@ -6563,3 +6563,15 @@ effect stack full (6)	effektstakken er fuld (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: det har intet eget klip
 that plugin is an effect: add it to a channel	det plugin er en effekt: føj det til en kanal
 to slide, the first and the last row need the same effect	for at glide skal den første og den sidste række have samme effekt
+to {1} BPM	til {1} BPM
+synced to {1} BPM: {2}x	synkroniseret til {1} BPM: {2}x
+no steady beat found	ingen jævn beat fundet
+find its tempo first	find tempoet først
+select a clip or a sound to find its tempo	vælg et klip eller en lyd for at finde tempoet
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	Nummerets tempo, fundet ud fra lyden. Klik for at finde det; - og + halverer og fordobler det
+Set the speed so it plays at the VJ tempo; the pitch stays	Sæt hastigheden, så det spiller i VJ-tempoet; tonehøjden bliver
+sync	synk
+finding...	finder...
+tempo: {1} BPM	tempo: {1} BPM
+tempo	tempo
+find	find

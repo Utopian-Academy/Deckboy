@@ -6583,3 +6583,15 @@ effect stack full (6)	pilha de efeitos cheia (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: não tem clipe próprio
 that plugin is an effect: add it to a channel	esse plugin é um efeito: adicione-o a um canal
 to slide, the first and the last row need the same effect	para deslizar, a primeira e a última linha precisam do mesmo efeito
+to {1} BPM	a {1} BPM
+tempo: {1} BPM	andamento: {1} BPM
+synced to {1} BPM: {2}x	sincronizado a {1} BPM: {2}x
+no steady beat found	nenhuma batida constante encontrada
+find its tempo first	descubra o andamento primeiro
+select a clip or a sound to find its tempo	escolha um clipe ou um som para descobrir o andamento
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	O andamento da faixa, tirado do som. Clique para descobrir; - e + dividem por dois e dobram
+Set the speed so it plays at the VJ tempo; the pitch stays	Ajusta a velocidade para tocar no andamento do VJ; o tom continua
+tempo	andamento
+sync	sincronizar
+find	descobrir
+finding...	procurando...

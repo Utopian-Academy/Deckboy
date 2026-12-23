@@ -6553,3 +6553,15 @@ effect stack full (6)	effectenstapel vol (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: het heeft geen eigen clip
 that plugin is an effect: add it to a channel	die plug-in is een effect: voeg hem toe aan een kanaal
 to slide, the first and the last row need the same effect	om te glijden hebben de eerste en de laatste rij hetzelfde effect nodig
+to {1} BPM	naar {1} BPM
+synced to {1} BPM: {2}x	gesynchroniseerd op {1} BPM: {2}x
+no steady beat found	geen vaste beat gevonden
+find its tempo first	zoek eerst het tempo
+select a clip or a sound to find its tempo	kies een clip of geluid om het tempo te vinden
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	Het tempo van de track, gevonden uit het geluid. Klik om het te vinden; - en + halveren en verdubbelen het
+Set the speed so it plays at the VJ tempo; the pitch stays	Zet de snelheid zo dat het op het VJ-tempo speelt; de toonhoogte blijft
+find	vinden
+finding...	zoeken...
+tempo: {1} BPM	tempo: {1} BPM
+tempo	tempo
+sync	sync

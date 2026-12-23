@@ -228,6 +228,11 @@ class MediaEngine {
                double transitionSeconds = 0.0,
                TransitionStyle transitionStyle = TransitionStyle::Cut,
                bool suppressFadeIn = false);
+  // Start the NEXT loadCue this far past the cue's in point (file seconds),
+  // once: a beat-aligned take (DJ decks, app_dj_tempo.ipp) starts a track on
+  // its beat rather than at its in point. Ignored by every cue that is not
+  // decoded from a file, and cleared by that loadCue either way.
+  void setNextStartOffset(double fileSeconds) { nextStartOffset_ = std::max(0.0, fileSeconds); }
   // Re-read runtime params (speed, in/out, pause points) and restart decode.
   // Pass the app's current cue so the engine's owned snapshot is refreshed
   // first — the engine never keeps pointers into Deck::cues (see below).
@@ -1937,6 +1942,7 @@ class MediaEngine {
   double currentPosition_ = 0.0;            // current playback position (seconds)
   double pausedPosition_ = 0.0;             // position at last pause (for resume)
   double playbackStartPosition_ = 0.0;      // position when play() was called
+  double nextStartOffset_ = 0.0;            // setNextStartOffset, consumed by loadCue
   double duration_ = 0.0;                   // effective duration (outPoint - inPoint)
   double cueInPointSeconds_ = 0.0;          // trim start (from Cue::inPointSeconds)
   double cueOutPointSeconds_ = 0.0;         // trim end (from Cue::outPointSeconds)
