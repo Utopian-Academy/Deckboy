@@ -5422,7 +5422,7 @@ This table is generated from the list the app itself draws on **Ctrl+/**, and
 | `Shift+B` | Add browser cue |
 | `Delete` / `Bksp` | Delete selected cue(s) |
 | `Ctrl+Shift+R` | Renumber cues |
-| `Ctrl+Z` | Undo the last edit (a fader, the master and what is on air stay as they are) |
+| `Ctrl+Z` | Undo |
 | `Ctrl+Shift+Z` | Redo |
 | `Ctrl+C` | Copy selected cue settings |
 | `Ctrl+V` | Paste cue settings to selection |
@@ -5455,6 +5455,9 @@ This table is generated from the list the app itself draws on **Ctrl+/**, and
 | `Esc` | Desk, then clear output, then quit |
 | `Shift+Left` / `Right` | Step a paused video one frame (Ctrl: 10, Alt: 1 s) |
 | `Shift+drag` | Snap warp corners to grid |
+
+Undo takes back edits. Faders, the crossfader, the EQ, the master levels and
+what is on air stay as they are.
 
 ## 25. Command-Line Flags
 
