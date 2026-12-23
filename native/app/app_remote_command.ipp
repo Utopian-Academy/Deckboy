@@ -11948,6 +11948,10 @@
       handleInfoCommand(parts);
       return;
     }
+    if (command == "ROUTES") {   // the routing map over the monitor (app_routing_map.ipp)
+      handleRoutesCommand(parts);
+      return;
+    }
     if (command == "SHORTCUTS" || command == "KEYS") {
       if (handleShortcutsRemote(parts)) {
         return;

@@ -3705,7 +3705,7 @@ html,body{width:100%;height:100%;overflow:hidden}
     // without something saying so.
     if (upper == "HELP ALL" || upper == "HELP FULL" || upper == "?? ") {
       sendSnapshot(
-        "DECKBOY_0.01 every verb (437)\n"
+        "DECKBOY_0.01 every verb (438)\n"
         "ADDTIMER ALLGO ALLPAUSE ALLPLAY ALLSTOP ALLTAKE ANIM ANIMATION ARM AUDITION\n"
         "ARTNET ARTNETEVENT ARTNETPORT ART_NET_PORT ASCII ATEM ATEMEVENT\n"
         "ATEMTRIGGER AUDIO AUDIOCUE AUDIOENABLED AUDIOFX AUDIOGAIN AUDIOMONO\n"
@@ -3740,7 +3740,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "PATTERN PAUSE PAUSEATBEGIN PAUSEATEND PAUSEBEGIN PAUSEEND PHONE POSTWAIT PREWAIT\n"
         "PAD PAUSEALL PAUSESTART PENDING PING PIP PLAY PLAYLISTAUTOFADE PLAYLISTFADE PLAYLISTLOOP\n"
         "PLAYLISTOPACITY PRESET PREV PREVIOUS PROPLAYER REC RECCODEC RESUMEALL RECFORMAT RECORD\n"
-        "RECSEGMENT RECTC RENAME RENUMBER RERACK ROUTE SCALE SCALEMODE SCALEX SCALEY SCENE\n"
+        "RECSEGMENT RECTC RENAME RENUMBER RERACK ROUTE ROUTES SCALE SCALEMODE SCALEX SCALEY SCENE\n"
         "SCHEDULE SECTION SEEK SEEKPOS SELECT SELECTALL SELECTID SFX SHORTID SHUFFLE\n"
         "SHORTCUTS SKIP SKIPBACK SKIPEND SOURCE SPEED SPOKEN SPOUTCUE SRC ST2110\n"
         "STANDBY STARTUP STILL STILLDUR STOPALL STING STREAM SYNTH KEYS NOTESTEP PRESENTER SPLITNOTES PROMPTER\n"
@@ -3940,6 +3940,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "fly the picture: FLY ON|OFF|TOGGLE | X|Y|TURN <-1..1> (moves the picture on air while on; OFF puts it back)\n"
         "subtitles' look (selected cue): SUBTITLE LOOK [SIZE <1-20> | PLACE BOTTOM|TOP | EDGE <0-45> | STYLE BOX|OUTLINE|SHADOW | COLOUR <colour>] - sizes are a percent of the picture's height\n"
         "info panel: INFO [OPEN|CLOSE|TOGGLE] - every reading of the info panel over the monitor: column, ok|warn|bad|off, label=value (why)\n"
+        "routing map: ROUTES [OPEN|CLOSE|TOGGLE] - where every playlist, layer and output goes: deck -> outputs and layers | output <- its stack -> where it leaves\n"
         "keyboard shortcuts: SHORTCUTS SHOW|HIDE|TOGGLE (the sheet) | LIST | PROFILE [<name>|FACTORY] | SET <action> <1|2> <key|NONE> (a key another action has moves) | NEW <name> | RENAME <name> | DELETE | RESET | EXPORT <file> | IMPORT <file>\n"
         "row pictures: CUEPICTURE [STATUS] | AUTO | FILE <path> | FRAME | ROWS [ON|OFF] - the selected cue's own picture, or the automatic one\n"
         "group cues: CUEGROUP [STATUS] | MAKE [<first> <last>] (else the selection) | UNGROUP | MODE SEQUENCE|LAYERS|MOSAIC|TIMELINE|MULTIOUT | LAYOUT GRID|2UP|7030|QUAD | START <seconds> (a cue in a TIMELINE group) | FOLD | OPEN\n"
@@ -8065,7 +8066,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
     static const std::unordered_set<std::string> kNotEdits {
       "UNDO", "REDO", "TAKE", "GO", "GOTO", "NEXT", "PREV", "PREVIOUS", "BACK", "PLAY", "PAUSE",
       "RESUME", "STOP", "SEEK", "JUMP", "SCRUB", "SELECT", "FOCUS", "DECK", "PANIC", "BLACKOUT",
-      "BLACK", "MASTERVOL", "MASTERVOLUME", "DIMMER", "VOLUME", "STATUS", "STATE", "INFO", "HELP",
+      "BLACK", "MASTERVOL", "MASTERVOLUME", "DIMMER", "VOLUME", "STATUS", "STATE", "INFO", "ROUTES", "HELP",
       "PING", "VERSION", "OUTPROBE", "OUTSNAP", "UISNAP", "SNAP", "SCOPES", "VIEW", "DASH", "KEY",
       "CLICK", "MOUSE", "WHEEL", "SCROLL", "RECORD", "REC", "AVSYNC", "TALLY", "AUTH", "FOLLOW",
       "TIME", "SYNC", "TESTAUDIOSTALL", "INPUTMONITOR", "LESSON", "TOUR", "SAVE", "OPEN", "NEW",

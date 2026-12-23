@@ -1709,6 +1709,41 @@
     }
 
     {
+      // THE ROUTING MAP (app_routing_map.ipp): every playlist, layer and output.
+      App app;
+      app.showSplashOverlay_ = false;
+      app.showStartupDialog_ = false;
+      app.project_.decks = {Deck {}, Deck {}, Deck {}};
+      app.project_.outputs = {OutputTarget {}, OutputTarget {}};
+      app.project_.outputs[0].hostDeckIndex = 0;
+      app.project_.outputs[0].enabled = true;
+      app.project_.outputs[0].ndiEnabled = true;
+      app.project_.outputs[0].ndiSourceName = "Wall";
+      app.project_.outputs[1].hostDeckIndex = 0;
+      app.project_.outputs[1].outputType = "scopes";
+      app.assignDeckToOutput(1, 0, 1);
+      const std::vector<std::pair<int, int>> stack0 = app.outputStack(0);
+      expect(stack0.size() == 2 && stack0[0] == std::make_pair(0, 0) && stack0[1] == std::make_pair(1, 1),
+             "the map reads an output's stack, base first");
+      expect(app.outputStack(1).empty(), "an output that draws the scopes holds no playlists");
+      app.handleRemoteCommand("ROUTES");
+      const std::string map = app.remoteCommandDetail_;
+      expect(app.remoteCommandError_.empty() && map.find("open=0") == 0 &&
+             map.find("deck 1 ") != std::string::npos && map.find("-> out 1 base") != std::string::npos &&
+             map.find("-> out 1 over B") != std::string::npos && map.find("-> no output") != std::string::npos,
+             "ROUTES says where each playlist goes, and which goes nowhere: " + map);
+      expect(map.find("NDI Wall") != std::string::npos && map.find("[scopes]") != std::string::npos &&
+             map.find("<- base deck 1, over B deck 2") != std::string::npos,
+             "ROUTES says what each output is made of and where it leaves");
+      app.handleRemoteCommand("ROUTES OPEN");
+      expect(app.routingMapOpen_ && app.remoteCommandDetail_.find("open=1") == 0, "ROUTES OPEN opens the map");
+      app.handleRemoteCommand("ROUTES TOGGLE");
+      expect(!app.routingMapOpen_, "ROUTES TOGGLE closes it");
+      app.handleRemoteCommand("ROUTES SIDEWAYS");
+      expect(!app.remoteCommandError_.empty(), "ROUTES refuses what it does not know");
+    }
+
+    {
       // Headless integration of the same core exercised by scopes_check.cpp.
       namespace scopes = deckboy::core::scopes;
       const std::array<std::uint8_t, 16> rgba{
