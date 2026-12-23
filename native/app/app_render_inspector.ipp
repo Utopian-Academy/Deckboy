@@ -3489,7 +3489,10 @@
           // ── THE GRID ──────────────────────────────────────────────────
           const int inset = ctrl.x + kInspectorInset;
           const int avail = kCtrlW - kInspectorInset * 2;
-          const int labelW = measuredTextWidth(fontSmall_, "R") + uiScaled(10);
+          // Wide enough for the widest row label: R, or a source number up to 24.
+          const int labelW = measuredTextWidth(fontSmall_, selectedCue->audioChannelMode
+                                                             ? std::to_string(cueAudioSourceCount(*selectedCue))
+                                                             : std::string("R")) + uiScaled(10);
           // Square-ish cells that fit the panel. Eight across is the common
           // case and gets generous cells; a 64-out interface gets small ones
           // rather than a grid that runs off the side of the window. Named

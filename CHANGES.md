@@ -19,6 +19,9 @@
 - New: **colours** picks a colour set (club, ice, sunset, acid, mono, candy) or **yours**: seven colours, each picked with the colour picker. **objects** picks which kinds fly past (everything, shapes, lights, toys, or only yours), and a number for each kind sets how many: 0 none, 50 as built, 100 twice as many.
 - Remote: `NEONDRIFT` (`STATUS`, `VIEW FLAT|360`, a control and a value, `LFO`, `PALETTE`, `PAINT`, `OBJECTS`, `MIX`, `PICTUREON`, and `PICTURE`, `LOGO` and `MODEL`, which take a file path only from this computer). Companion: Neon Drift add, view, set, colour set, one of your colours, object set, how many of one kind, where your picture shows, and your picture, logo or model.
 
+### Audio
+- New: **up to 24 channels from one file.** A multichannel track kept whole, or a file's mono tracks played as one source, can now bring in up to 24 channels (it was eight), each routable on its own row of the cue's matrix: a 24-track recording, a 22.2 or 7.1.4 mix. Remote: `MATRIX SET <source 1-24> <dest> <0-100>`.
+
 ## 2026-12-20 - v0.99.437 (the Time Tunneller on the graphics card, its machines' own controls, see-through glow and styles, Light Sweep)
 
 ### The Sutekh Time Tunneller

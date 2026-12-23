@@ -407,7 +407,7 @@ class MediaEngine {
   // there a matrix at all" question is one more atomic so the common case
   // (no matrix, use the pair) costs a single load.
   static constexpr int kMaxAudioMatrixOuts = kMaxAudioOutputs;
-  static constexpr int kAudioMatrixSources = 8;
+  static constexpr int kAudioMatrixSources = kMaxCueAudioSources;
 
   // Install the extra destinations. UNDER THE AUDIO LOCK, like the primary:
   // the audio thread holds it for a whole write, so once this returns it can

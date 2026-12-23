@@ -28,10 +28,10 @@
 
 inline int cueAudioSourceCount(const Cue& cue) {
   if (cue.audioChannelMode == 0) return 2;
-  if (cue.audioChannelMode == 1) return std::clamp(cue.audioTrackCount, 1, 8);
+  if (cue.audioChannelMode == 1) return std::clamp(cue.audioTrackCount, 1, kMaxCueAudioSources);
   if (cue.audioTrack >= 0 && cue.audioTrack < static_cast<int>(cue.audioStreamChannels.size()))
-    return std::clamp(cue.audioStreamChannels[cue.audioTrack], 1, 8);
-  return std::clamp(cue.audioChannels, 1, 8);
+    return std::clamp(cue.audioStreamChannels[cue.audioTrack], 1, kMaxCueAudioSources);
+  return std::clamp(cue.audioChannels, 1, kMaxCueAudioSources);
 }
 
 #include "utils.hpp"
