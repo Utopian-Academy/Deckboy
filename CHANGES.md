@@ -56,9 +56,7 @@
 
 ### DJ decks
 - New: **the crossfader on sound.** The **SOUND** button under the VJ bar sets what the crossfader does to deck A's and deck B's sound: **off** (both at full, as before), **smooth** (an even-loudness fade) or **cut** (full until the last tenth of the fader). Saved with the show. Remote: `VJ SOUND [OFF|SMOOTH|CUT]`.
-- New: **each playlist's EQ**: bass, mid and treble, from -6 to +6 dB in 3 dB steps, and a KILL for each, in the inspector. A playlist whose EQ was never moved passes its sound untouched. Saved with the show. Remote: `DECKEQ`.
-
-### DJ decks
+- New: **each playlist's EQ**: bass, mid and treble, from -6 to +6 dB in 3 dB steps, and a KILL for each, in the inspector. It works on clips, sounds and the music tracker's song. A playlist whose EQ was never moved passes its sound untouched. Saved with the show. Remote: `DECKEQ`.
 - New: **a track's tempo.** A clip or a sound has a **tempo** row: click it and Deckboy finds the track's beats per minute and its first beat from its sound, and keeps them with the cue. **-** and **+** halve and double it, since the sound cannot tell 87 from 174. Remote: `TEMPO DETECT`, `TEMPO SET <bpm>`, `TEMPO HALF|DOUBLE`.
 - New: **sync.** The **sync** row sets the cue's speed so it plays at the VJ tempo (tap, typed BPM or Ableton Link), with its pitch kept. Remote: `TEMPO SYNC`.
 - New: **a sound cue shows its speed** under PLAYBACK, as a clip always did.

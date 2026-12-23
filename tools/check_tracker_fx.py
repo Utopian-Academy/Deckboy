@@ -15,6 +15,7 @@ this measures the programme, never the reply:
      picture and sound apart: the flash in the clip and its beep stay as far
      apart on the programme as they were without it.
   5. A plugin this machine does not have is named, and the song still plays.
+  6. The playlist's own EQ (DECKEQ, the DJ decks) works on the song too.
 
 The plugins are Deckboy's own test ones (tools/test_vst3), built beside the
 app. Their folder is <build>/test-vst3 unless --vst3 says otherwise.
@@ -263,6 +264,16 @@ def main():
         note("3 a low pass takes the 6 kHz off and leaves the 440 Hz", top0 - top > 20 and low0 - low < 9,
              "440 %.1f -> %.1f, 6k %.1f -> %.1f dB" % (low0, low, top0, top))
         app.send("AUDIOFX CLEAR")
+
+        # The playlist's own EQ (DJ decks) reaches the song too, with no chain.
+        reply = app.send("DECKEQ HIGH KILL")
+        note("DECKEQ is taken", reply.startswith("OK"), reply)
+        time.sleep(1.0)
+        _, pcm = take()
+        low, top = db(band_level(pcm, 440)), db(band_level(pcm, 6000))
+        note("6 the deck's EQ, treble killed, takes the 6 kHz off the song", top0 - top > 20 and abs(low0 - low) < 1.5,
+             "440 %.1f -> %.1f, 6k %.1f -> %.1f dB" % (low0, low, top0, top))
+        app.send("DECKEQ FLAT")
 
         # 5: the show opened on a machine without the plugin.
         app.send("AUDIOFX ADD plugin 100")

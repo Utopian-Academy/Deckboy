@@ -116,7 +116,7 @@ struct LR4 {
 
 inline constexpr double kLowSplitHz = 250.0;
 inline constexpr double kHighSplitHz = 2500.0;
-inline constexpr int kMaxChannels = 16;
+inline constexpr int kMaxChannels = 24;   // as many as a cue can have (kMaxCueAudioSources; the engine asserts it)
 
 class Isolator {
  public:
@@ -134,7 +134,7 @@ class Isolator {
   void process(Sample* samples, std::size_t frames, int channels, double rate) {
     if (!engaged_ || channels <= 0 || rate <= 0.0) return;
     const std::size_t stride = static_cast<std::size_t>(channels);
-    channels = std::min(channels, kMaxChannels);   // past sixteen, the rest pass through
+    channels = std::min(channels, kMaxChannels);   // past that, the rest pass through
     if (rate != rate_) configure(rate);
     const double glide = 1.0 - std::exp(-1.0 / (0.005 * rate));
     for (std::size_t f = 0; f < frames; ++f) {

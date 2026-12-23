@@ -1935,7 +1935,12 @@ class MediaEngine {
   std::atomic<float> deckEqLowDb_ {0.0f};    // the deck's isolator (setDeckEq)
   std::atomic<float> deckEqMidDb_ {0.0f};
   std::atomic<float> deckEqHighDb_ {0.0f};
-  deckboy::core::djmix::Isolator deckEq_;   // audio thread only
+  // On whichever thread makes this deck's sound: the decoder's, or the tick for
+  // the tracker's song, which has no decoder.
+  deckboy::core::djmix::Isolator deckEq_;
+  static_assert(deckboy::core::djmix::kMaxChannels >= kMaxCueAudioSources, "the deck EQ must reach every channel a cue can have");
+  bool deckEqWanted();
+  void runDeckEq(std::size_t frames, int channels);
 
   // -- State: transport --------------------------------------------------------
   TransportState state_ = TransportState::Stopped;

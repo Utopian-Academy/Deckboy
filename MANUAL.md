@@ -1408,7 +1408,8 @@ from -6 to +6 dB; click its level to **KILL** the band and click again to bring
 it back. A band moves over a few milliseconds, so it does not click. Until a
 band is first moved the sound passes through untouched, and with every band
 back at 0 dB it is within a tenth of a dB of the original from 40 Hz to 12 kHz.
-The EQ is saved with the show.
+The EQ works on clips, sounds (all 24 channels of one) and the music tracker's
+song. The EQ is saved with the show.
 
 Remote: `VJ SOUND [OFF|SMOOTH|CUT]`, and on the focused playlist
 `DECKEQ [STATUS] | LOW|MID|HIGH <-6..6>|KILL | FLAT`.

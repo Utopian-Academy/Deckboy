@@ -8276,10 +8276,11 @@ void MediaEngine::queueSurfMusic(const Cue& cue) {
 // Surf's song. Queued a little ahead, as the other generated sounds are.
 //
 // THE CUE'S AUDIO FX apply too, in the place they have for a decoded file:
-// after the gain, before the peak limiter. Until 2026-12-22 the inspector
+// after the gain, before the peak limiter, and the deck's EQ after them. Until 2026-12-22 the inspector
 // offered the chain on a Tracker cue and this function never ran it, so a
 // plugin put there was drawn and not heard. With an empty chain the samples
-// are the ones they always were, bit for bit (no limiter either).
+// are the ones they always were, bit for bit (no limiter either), until the
+// deck's EQ is first moved.
 void MediaEngine::queueTrackerMusic() {
   deckboy::music::Live::get().deckSeen().asks.fetch_add(1, std::memory_order_relaxed);
   const int rate = audioRate_;
@@ -8311,12 +8312,14 @@ void MediaEngine::queueTrackerMusic() {
   auto clip = [](double v) { return static_cast<std::int16_t>(std::clamp(static_cast<int>(std::lround(v)), -32768, 32767)); };
   refreshAudioEffectStack();
   const bool chain = !audioEffectsActive_.empty();
+  const bool deckEq = deckEqWanted();
+  const bool shaped = chain || deckEq;   // through the scratch buffer and the limiter
   // A plugin that looks ahead delays the song: what is heard is that much
   // older than what was pulled, and the picture and the rows wait for it.
   const double chainSeconds =
     chain ? static_cast<double>(audioChainLatencyFrames_.load(std::memory_order_relaxed)) / rate : 0.0;
   live.deckSeen().lateUs.store(static_cast<int>(std::lround(chainSeconds * 1e6)), std::memory_order_relaxed);
-  if (chain) {
+  if (shaped) {
     limiterScratch_.resize(static_cast<std::size_t>(kChunkFrames) * 2);
     limiterFramePeak_.resize(static_cast<std::size_t>(kChunkFrames));
   }
@@ -8335,7 +8338,7 @@ void MediaEngine::queueTrackerMusic() {
         l = song[static_cast<std::size_t>(a) * 2] * (1 - f) + song[static_cast<std::size_t>(a + 1) * 2] * f;
         r = song[static_cast<std::size_t>(a) * 2 + 1] * (1 - f) + song[static_cast<std::size_t>(a + 1) * 2 + 1] * f;
       }
-      if (chain) {
+      if (shaped) {
         limiterScratch_[static_cast<std::size_t>(i) * 2] = l * gain * panL;
         limiterScratch_[static_cast<std::size_t>(i) * 2 + 1] = r * gain * panR;
       } else {
@@ -8343,8 +8346,9 @@ void MediaEngine::queueTrackerMusic() {
         samples[static_cast<std::size_t>(i) * 2 + 1] = clip(r * gain * panR);
       }
     }
-    if (chain) {
-      runCueAudioChain(static_cast<std::size_t>(kChunkFrames), 2, songTime, /*ownClock=*/true);
+    if (shaped) {
+      if (chain) runCueAudioChain(static_cast<std::size_t>(kChunkFrames), 2, songTime, /*ownClock=*/true);
+      if (deckEq) runDeckEq(static_cast<std::size_t>(kChunkFrames), 2);
       applyPeakLimiter(2);
       for (std::size_t i = 0; i < samples.size(); ++i) samples[i] = clip(limiterScratch_[i]);
     }
@@ -9082,6 +9086,26 @@ void MediaEngine::runCueAudioChain(std::size_t frames, int channels, double posi
   }
 }
 
+// THE DECK'S ISOLATOR EQ (DJ decks, core/dj_mix.hpp). Idle, and the sound
+// untouched, until a band is first moved: ask first, then run it over one
+// chunk of limiterScratch_. Called by everything that ends in the limiter,
+// decoded sound and the tracker's song, as runCueAudioChain is.
+bool MediaEngine::deckEqWanted() {
+  deckEq_.setGains(deckEqLowDb_.load(std::memory_order_relaxed), deckEqMidDb_.load(std::memory_order_relaxed),
+                   deckEqHighDb_.load(std::memory_order_relaxed));
+  return deckEq_.engaged();
+}
+
+void MediaEngine::runDeckEq(std::size_t frames, int channels) {
+  if (frames == 0) return;
+  deckEq_.process(limiterScratch_.data(), frames, channels, static_cast<double>(std::max(1, audioRate_)));
+  for (std::size_t f = 0; f < frames; ++f) {
+    limiterFramePeak_[f] = 0.0;
+    for (int c = 0; c < channels; ++c)
+      limiterFramePeak_[f] = std::max(limiterFramePeak_[f], std::fabs(limiterScratch_[f * channels + c]));
+  }
+}
+
 void MediaEngine::applyGainAndQueueAudio(std::vector<std::int16_t>& scaled, double& audioTime, int channels) {
   const double cueGain = audioCueGain_.load(std::memory_order_relaxed);
   const double pan = static_cast<double>(audioCuePan_.load(std::memory_order_relaxed));
@@ -9140,20 +9164,9 @@ void MediaEngine::applyGainAndQueueAudio(std::vector<std::int16_t>& scaled, doub
   if (!audioEffectsActive_.empty()) {
     runCueAudioChain(frames, channels, chunkStartTime);
   }
-  // Stage 1b: THE DECK'S ISOLATOR EQ (DJ decks, core/dj_mix.hpp), after the
-  // cue's own effects and before the limiter, so a boosted band is still
-  // held under the ceiling. Idle, and the sound untouched, until a band is
-  // first moved.
-  deckEq_.setGains(deckEqLowDb_.load(std::memory_order_relaxed), deckEqMidDb_.load(std::memory_order_relaxed),
-                   deckEqHighDb_.load(std::memory_order_relaxed));
-  if (deckEq_.engaged() && frames > 0) {
-    deckEq_.process(limiterScratch_.data(), frames, channels, static_cast<double>(std::max(1, audioRate_)));
-    for (std::size_t f = 0; f < frames; ++f) {
-      limiterFramePeak_[f] = 0.0;
-      for (int c = 0; c < channels; ++c)
-        limiterFramePeak_[f] = std::max(limiterFramePeak_[f], std::fabs(limiterScratch_[f * channels + c]));
-    }
-  }
+  // Stage 1b: the deck's EQ, after the cue's own effects and before the
+  // limiter, so a boosted band is still held under the ceiling.
+  if (deckEqWanted()) runDeckEq(frames, channels);
   // Stage 2: hold the peaks under the ceiling by reducing gain, not by
   // truncating the waveform.
   applyPeakLimiter(channels);

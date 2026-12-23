@@ -113,6 +113,7 @@ int main() {
   check(std::fabs(levelDb(60.0, 6.0, 0.0, 0.0) - 6.0) < 0.5, "bass +6 dB: 60 Hz up 6 dB", levelDb(60.0, 6.0, 0.0, 0.0));
   check(std::fabs(levelDb(8000.0, 0.0, 0.0, -6.0) + 6.0) < 0.5, "treble -6 dB: 8 kHz down 6 dB", levelDb(8000.0, 0.0, 0.0, -6.0));
   check(levelDb(60.0, kKillDb, 0.0, 0.0, 6) < -30.0, "six channels: the last one is filtered too", levelDb(60.0, kKillDb, 0.0, 0.0, 6));
+  check(levelDb(60.0, kKillDb, 0.0, 0.0, 24) < -30.0, "twenty-four channels: the last one is filtered too", levelDb(60.0, kKillDb, 0.0, 0.0, 24));
 
   std::printf("%s\n", failures == 0 ? "all dj mix checks pass" : "DJ MIX CHECKS FAILED");
   return failures == 0 ? 0 : 1;
