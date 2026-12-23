@@ -1700,7 +1700,7 @@
       l.id = "tracker";
       l.videoTrack = true;
       l.title = "The tracker";
-      l.about = "The music tracker: play a song of clips, swap a player, write a note, hear the difference.";
+      l.about = "Prof. Video's own invention, the music tracker: play a song of clips, swap a player, write a note, hear the difference.";
       l.show = "The found orchestra, with Madame Hex";
       l.setup = [this] {
         musicOpenDemo(nullptr, "tracker-collage.poop");
@@ -1750,13 +1750,13 @@
       auto notesBefore = std::make_shared<std::vector<int>>();
       l.steps = {
         {"THE FOUND ORCHESTRA", nullptr,
-         "An orchestra of strangers, skapi: players filmed all over the world, and a bandleader who counts in hex. Press START.",
-         "A tracker plays notes down a page. In its music mode every note plays a clip, its sound and its picture together.",
-         "MADAME HEX", "Zero-zero, zero-one, zero-two... Players! The page, please. From the top.",
+         "An orchestra of strangers, skapi, on a tracker Prof. Video invented himself. He has talked of nothing else all week. Press START.",
+         "My tracker! I built it, and I am so glad you are here. Notes go down a page, and every note plays a clip: its sound and its picture, together.",
+         "MADAME HEX", "Yes, Professor, we know you invented it. Players! The page, please. From zero-zero.",
          none, nullptr, noTarget, nullptr},
         {"THE TRACKER", "CTRL+D",
          "Press DASH, then the TRACKER tab, then MUSIC.",
-         "SHOW is the tracker that fires cues. MUSIC is the one that plays them like instruments.",
+         "SHOW is the tracker that fires cues. MUSIC is my pride and joy: it plays them like instruments.",
          "MADAME HEX", "Music. At last. The cues can wait in the corridor.",
          [this] { return musicTrackerOpen(); },
          [this] {
@@ -1772,7 +1772,7 @@
          }, nullptr},
         {"FROM THE TOP", "ENTER",
          "Press > SONG. Each column is a channel, each line a row, and each player comes in when a note reaches them.",
-         "The tiles are the channels: a marimba, a reed, a brass grandfather of the tuba, and drums from three continents.",
+         "Every tile is a channel, all playing at once: a marimba, a reed, a brass grandfather of the tuba, drums from three continents. Listen to them go!",
          "MADAME HEX", "Listen to the marimba. On the beat. Always on the beat.",
          [this] { return musicPlays_ > lessonCount_; },
          [this] { musicPlay(false); },
@@ -1780,7 +1780,7 @@
          [this] { lessonCount_ = musicPlays_; }},
         {"SWAP A PLAYER", nullptr,
          "Press EDIT. Click row 00 under Tune, move onto the 1 of 01 with the arrow keys, and type 5.",
-         "The two digits after a note say which instrument plays it. Left empty, the channel keeps the last one, so one digit swaps the whole tune.",
+         "The two digits after a note name its instrument. Left empty, the channel keeps the last one, so one digit swaps the whole tune. Isn't that beautiful?",
          "MADAME HEX", "A new soloist! The log xylophone. The marimba may sit. Quietly.",
          [tuneCell] {
            const deckboy::music::Cell* c = tuneCell(0);
@@ -1806,7 +1806,7 @@
          [this] { lessonTrackerToPatternZero(0); }},
         {"A NOTE OF YOUR OWN", nullptr,
          "Go to row 3B under Tune, onto the note, and press a key on the bottom two rows of your keyboard. They are a piano.",
-         "Z is C, S is C sharp, X is D, and on up. The new note plays your soloist; I picked it in the instrument list for you.",
+         "Z is C, S is C sharp, X is D, and on up. I picked your soloist in the instrument list for you. Go on, write something new!",
          "MADAME HEX", "A different ending. Bold. I like bold.",
          [tuneNotes, notesBefore] { return !notesBefore->empty() && tuneNotes() != *notesBefore; },
          [this, tuneCell] {
@@ -1830,7 +1830,7 @@
          }},
         {"HEAR IT", "CTRL+ENTER",
          "Press > PATTERN to hear it again, with your soloist and your ending.",
-         "Same song, different players. The clips follow whatever you write.",
+         "Same song, different players! The clips follow whatever you write. This is exactly what I dreamed it would do.",
          "MADAME HEX", "Again! From row zero-zero! With feeling!",
          [this] { return musicPlays_ > lessonCount_; },
          [this] { musicPlay(true); },
@@ -1841,7 +1841,7 @@
          }},
         {"BRAVO", nullptr,
          "A tracker, a new soloist and a note of your own, skapi. The players are real musicians on film; their names are in CREDITS.txt, beside the clips.",
-         "OPEN takes any PoopTracker song, and a clip dropped on the page becomes an instrument. Your whole show can be a band.",
+         "OPEN takes any PoopTracker song, and a clip dropped on the page becomes an instrument. Your whole show can be a band. I could not be prouder.",
          "MADAME HEX", "Players, bow. You too. Everyone bow. Not the metronome.",
          none, nullptr, noTarget, nullptr},
       };
@@ -1948,13 +1948,13 @@
       };
       l.steps = {
         {"THE MIXING DESK", nullptr,
-         "The same orchestra, skapi, and now the desk their sound goes through. Press START.",
-         "Every channel has a strip: a fader, sends, effects for its sound, and effects for its picture.",
+         "The same orchestra, skapi, and now the desk their sound goes through. Prof. Video has been looking forward to this one. Press START.",
+         "The desk! Every channel in my tracker has a strip: a fader, sends, effects for its sound, and effects for its picture.",
          "MADAME HEX", "The players play. The desk decides how they sound. Both are music.",
          none, nullptr, noTarget, nullptr},
         {"THE MIXER", "CTRL+D",
          "Press DASH, then the TRACKER tab, then MUSIC, then MIX.",
-         "MIX puts a mixing desk where the pattern was. PATTERN, at its top, brings the page back.",
+         "MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.",
          "MADAME HEX", "Six strips, one for each player. Mind the faders. They are shy.",
          [this] { return musicTrackerOpen() && musicView_ == MusicView::Mix; },
          [this] {
@@ -1970,7 +1970,7 @@
          }, nullptr},
         {"A LOW PASS ON THE BASS", nullptr,
          "Click the Bass strip, then + EFFECT under it, and pick Low pass.",
-         "A low pass lets the low notes through and takes the top off. Turned right down, the bass sounds as if it plays next door.",
+         "A low pass lets the low notes through and takes the top off. Turned right down, the bass sounds as if it plays next door. Marvellous.",
          "MADAME HEX", "The ophicleide. A big brass serpent. Let us put a blanket over him.",
          [lowPass] { return lowPass() >= 0; },
          [this, bass] {
@@ -1988,7 +1988,7 @@
          }, nullptr},
         {"A LETTER FOR THE KNOB", nullptr,
          "Right-click the low pass's frequency and pick J.",
-         "From now on J in the Bass's effect column turns that knob: 00 all the way down, FF all the way up.",
+         "Now my favourite part: J in the Bass's effect column turns that knob. 00 all the way down, FF all the way up.",
          "MADAME HEX", "J. The old tracker effects never used it, so now it is ours.",
          [frequencyLetter] { return frequencyLetter() == 'J'; },
          [this, lowPass] {
@@ -2011,7 +2011,7 @@
          }, nullptr},
         {"A PICTURE EFFECT", nullptr,
          "Press PICTURE on the Bass strip, then + EFFECT, and pick Kaleidoscope.",
-         "PICTURE holds effects for the channel's tile: any of Deckboy's picture effects, on this player alone.",
+         "PICTURE holds effects for the channel's tile: any of Deckboy's picture effects, on this player alone. Sound and picture side by side, as I always meant them to be.",
          "MADAME HEX", "Now he is seen from every side. An ophicleide deserves it.",
          [kaleidoscope] { return kaleidoscope(); },
          [this, bass] {
@@ -2028,7 +2028,7 @@
          }, nullptr},
         {"THE PATTERN TURNS IT", nullptr,
          "Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.",
-         "The filter starts nearly shut and opens wide on row 20. Mark the rows between two and press Ctrl+I, and it slides open instead.",
+         "Watch this: the filter starts nearly shut and opens wide on row 20. Mark the rows between two and press Ctrl+I, and it slides open instead.",
          "MADAME HEX", "Closed... closed... closed... and then, the sun.",
          [turns] { return turns() > 0; },
          [this, writeTurn] {
@@ -2050,7 +2050,7 @@
          [this] { lessonTrackerToPattern(1, 0, kBass); }},
         {"HEAR IT", "CTRL+ENTER",
          "Press > PATTERN. The bass is muffled until row 20, then it opens, in a kaleidoscope.",
-         "The effects belong to the channel, so they follow it into every pattern, and into RENDER.",
+         "There it is! The effects belong to the channel, so they follow it into every pattern, and into RENDER.",
          "MADAME HEX", "From the dark, the brass! Again!",
          [this] { return musicPlays_ > lessonCount_; },
          [this] { musicPlay(true); },
@@ -2061,8 +2061,8 @@
          }},
         {"BRAVO", nullptr,
          "A low pass, a letter, a kaleidoscope, and a pattern that turns a knob, skapi.",
-         "+ SEND makes an echo or a room any channel can feed, and + EFFECT also lists the VST3 plugins on this computer.",
-         "MADAME HEX", "The sound person takes a bow too. Nobody ever claps for the sound person.",
+         "+ SEND makes an echo or a room any channel can feed, and + EFFECT also lists the VST3 plugins on this computer. I cannot wait to hear what you make.",
+         "MADAME HEX", "The sound person takes a bow. So does the professor. He will take two.",
          none, nullptr, noTarget, nullptr},
       };
       l.steps[3].react = [frequencyLetter]() -> const char* {
