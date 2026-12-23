@@ -862,6 +862,14 @@ std::string translate(const std::string& source) {
   return source;
 }
 
+std::string translateFor(const std::string& context, const std::string& source) {
+  if (gCypher == 0 && gActive && !source.empty()) {
+    const auto at = gActive->find(source + "@" + context);
+    if (at != gActive->end()) return at->second;
+  }
+  return translate(source);
+}
+
 std::string format(const std::string& tmpl, const std::vector<std::string>& args) {
   return substitute(translate(tmpl), args);
 }

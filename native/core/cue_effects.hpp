@@ -1218,6 +1218,7 @@ struct CueEffect {
   // are paramE and paramF: added after the amount, which keeps index 4 where
   // every saved show put it (cueEffectLfoIndex).
   ParamLfo lfo[7];
+  bool operator==(const CueEffect&) const = default;
 };
 
 // The six parameter slots by number (0-5 = A-F), and the LFO each one uses.
