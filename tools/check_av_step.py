@@ -21,7 +21,9 @@ On a clip whose beep is on its flash:
     (every unloaded run here, 40 s; 60 s on a real sound card, 2026-12-12) --
     proven there, not on CI;
   - the whole desk frozen for 70 ms (ntdll on Windows, SIGSTOP elsewhere):
-    a realignment, and one second later the engine's own error
+    a realignment -- a step (av_steps), or a break (av_breaks) when a busy
+    runner stretches the freeze past 150 ms and the picture is re-anchored
+    without the step's hold -- and one second later the engine's own error
     (av_err_ms) under the 30 ms line that starts one -- the old steering
     still had +48 ms then; the analyser's readings within EBU R37.
 
@@ -102,6 +104,10 @@ def main():
             steps = re.search(r"av_steps=(\d+)", status)
             return (float(err.group(1)) if err else 999.0), (int(steps.group(1)) if steps else -1)
 
+        def breaks():
+            found = re.search(r"av_breaks=(\d+)", db.send("STATUS"))
+            return int(found.group(1)) if found else -1
+
         def analyser():
             reply = db.send("SCOPES AVSYNC")
             values = {k: float(v) for k, v in re.findall(r"(\w+)=([+-]?[\d.]+)", reply)}
@@ -123,11 +129,14 @@ def main():
         median, count = analyser()
         check(count >= 5 and -40 <= median <= 60, "steady playback: the analyser within EBU R37", "%+.1f ms" % median)
 
+        broke = breaks()
         freeze(db.proc.pid, 0.070)
         db.send("SCOPES AVSYNC RESET")
         time.sleep(1.0)
         err, after = engine()
-        check(after >= steps + 1, "a 70 ms freeze: realigned", "av_steps %d -> %d" % (steps, after))
+        broke_after = breaks()
+        check(broke >= 0 and (after >= steps + 1 or broke_after >= broke + 1), "a 70 ms freeze: realigned",
+              "av_steps %d -> %d, av_breaks %d -> %d" % (steps, after, broke, broke_after))
         check(abs(err) <= 30, "one second after, the engine's error under the 30 ms line", "%+.1f ms" % err)
         # Three readings (one a second; a starved machine gives fewer, so up to 8 s).
         end = time.time() + 8.0

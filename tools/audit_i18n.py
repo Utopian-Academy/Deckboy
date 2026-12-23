@@ -82,11 +82,15 @@ DRAW_HELPERS = [
     r"text_\.draw",
 ]
 
-# Deckboy Pocket's own label helpers, matched in pocket_main.cpp only (the
+# Deckboy Pocket's own label helpers, matched in Pocket's own files only (the
 # names are too common to match anywhere else). Its MENU pages draw almost
 # every label through these, and until 2026-11-25 none was counted: a phone in
 # German showed German titles over English buttons.
 POCKET_HELPERS = ["button", "heading", "line", "drawTextEditor"]
+# Pocket's own sources: the app, and the parts of its class kept in files of
+# their own (pocket_main.cpp includes them inside the class).
+POCKET_FILES = ("pocket_main.cpp", "pocket_remote.ipp", "pocket_camera.ipp", "pocket_face.ipp",
+                "pocket_map.ipp")
 # ...and its notices: a literal assigned to notice_ or camNotice_ is drawn
 # (text_.draw translates it). Not counted until 2026-11-26, so all 37 stayed
 # English in every language.
@@ -164,7 +168,7 @@ def drawn_strings():
                                   # "spare (also spare)" broke the check that it stays as written
                 path = os.path.join(dirpath, name)
                 text = open(path, encoding="utf-8", errors="replace").read()
-                if name == "pocket_main.cpp":
+                if name in POCKET_FILES:
                     for m in POCKET_PRESETS.finditer(text):
                         for lit in literal.finditer(m.group(1)):
                             s = lit.group(1)
@@ -177,7 +181,7 @@ def drawn_strings():
                             if len(s) < 2 or TOKENISH.match(s) or FORMATTY.search(s) or not is_prose(s):
                                 continue
                             found.setdefault(s, os.path.relpath(path, ROOT).replace("\\", "/"))
-                for m in (pocket_call if name == "pocket_main.cpp" else call).finditer(text):
+                for m in (pocket_call if name in POCKET_FILES else call).finditer(text):
                     # Take the call's argument list by matching brackets, so a
                     # nested call's literals are still seen but a following
                     # statement's are not.
@@ -321,7 +325,7 @@ def option_labels():
 FACE_LINE_SOURCES = (
     ("native/core/pocket_face_lines.hpp", ("kPocketFaceLines",)),
     ("native/core/face.hpp", ("kLines", "kCheeky", "kTired", "kStressed")),
-    ("native/pocket/pocket_main.cpp", ("kDizzy", "kCross")),
+    ("native/pocket/pocket_face.ipp", ("kDizzy", "kCross")),
 )
 
 

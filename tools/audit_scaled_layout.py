@@ -34,9 +34,14 @@ UI_FILES = [
     "native/app/app_render_settings.ipp",
     "native/app/app_settings_actions.ipp",
     "native/app/app_render_output.ipp",
+    "native/app/app_presenter_view.ipp",
+    "native/app/app_render_titles.ipp",
+    "native/app/app_test_card.ipp",
     "native/app/app_overlays.ipp",
     "native/app/app_ui_widgets.ipp",
     "native/app/app_cue_mgmt.ipp",
+    "native/app/app_cue_import.ipp",
+    "native/app/app_media_convert.ipp",
 ]
 
 # A rect brace: SDL_Rect name {a, b, c, d} or SDL_Rect {a, b, c, d}

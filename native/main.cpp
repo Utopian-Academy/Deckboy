@@ -27,6 +27,8 @@
 //      - Integration thread management (ATEM, NDI trigger, NMC, MTC, LTC, Art-Net)
 //      - .ipp file includes for modular organization of App methods:
 //          app_smoke.ipp        — startup self-test / smoke test
+//          app_cli_reports.ipp  — command-line reports and probes
+//          app_cli_checks.ipp   — command-line checks and benches
 //          app_accessors.ipp    — getters for deck/cue/output state
 //          app_network.ipp      — OSC server, Companion integration
 //          app_output_mgmt.ipp  — output window lifecycle, stream writer
@@ -137,6 +139,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "engine/gpu_effects.hpp"
 #include "engine/motion_field.hpp"
 #include "engine/sutekh_tunneller.hpp"
+#include "engine/neon_drift.hpp"
 #include "platform/capture_backend.hpp"
 #include "platform/display_topology.hpp"
 #include "platform/audio_plugin.hpp"
@@ -4084,6 +4087,8 @@ class App {
 
   // ── Startup self-test ─────────────────────────────────────────────────────
 #include "app/app_smoke.ipp"
+#include "app/app_cli_reports.ipp"
+#include "app/app_cli_checks.ipp"
 
  private:
   struct BusyCritter;
@@ -4234,6 +4239,8 @@ class App {
 #include "app/app_shortcuts.ipp"
 #include "app/app_info_panel.ipp"
 #include "app/app_layer_style.ipp"
+  // Neon Drift's own files (picture, logo, models) and seven colours
+#include "app/app_neon_drift.ipp"
 #include "app/app_draw.ipp"
 #include "app/app_render_file.ipp"
 #include "app/app_slices.ipp"
