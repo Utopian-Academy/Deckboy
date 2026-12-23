@@ -11076,6 +11076,12 @@ class App {
   // with this computer's (serviceWebServerAddress).
   std::string webMonitorBoundLan_;
   Uint64 webServerAddressCheckedMs_ = 0;
+  // The bound address went away (Wi-Fi dropped) since the last check: when it
+  // comes back, even the same address, the server is bound again.
+  bool webServerAddressLost_ = false;
+  // Set by the accept thread when a listener stops working (select or
+  // accept fails); the main thread binds the server again.
+  std::atomic<bool> webMonitorListenerFailed_ {false};
   std::atomic<bool> webMonitorStop_ {true};
   SocketHandle webMonitorListen_ = kInvalidSocket;
   SocketHandle webMonitorTailnetListen_ = kInvalidSocket;   // phone control on the Tailscale address

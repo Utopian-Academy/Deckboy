@@ -76,7 +76,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--exe", default=str(ROOT / "build/windows/Release/Deckboy.exe"))
     parser.add_argument("--viewers", type=int, default=12)
+    parser.add_argument("--address-only", action="store_true",
+                        help="only the server following this computer's address (Linux: 127.0.0.x)")
     args = parser.parse_args()
+    (ROOT / "build").mkdir(exist_ok=True)
+    if args.address_only:
+        results = moving_address(args.exe)
+        print("%d/%d passed" % (sum(results), len(results)))
+        return 0 if all(results) else 1
     (ROOT / "build").mkdir(exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="web-load-", dir=ROOT / "build"))
     populate(str(work))
@@ -315,6 +322,19 @@ def moving_address(exe):
         address_file.write_text("", encoding="utf-8")
         time.sleep(4)
         check(answers("127.0.0.3", 2), "the network blinks off: phone control stays where it was")
+        # Back on the same address: bound again, because a socket on an
+        # address that went away is not sure to work when it returns (a phone
+        # then timed out loading the page until the desk restarted).
+        address_file.write_text("127.0.0.3", encoding="utf-8")
+        show_log = work / "state" / "deckboy-show.log"
+        rebound = False
+        for _ in range(40):
+            if show_log.exists() and "binding the web server again" in show_log.read_text(encoding="utf-8", errors="replace"):
+                rebound = True
+                break
+            time.sleep(0.25)
+        check(rebound, "the network comes back on the same address: phone control is bound again")
+        check(answers("127.0.0.3", 8), "and answers there")
     finally:
         try:
             command(port, "QUIT", 3)
