@@ -3166,7 +3166,7 @@ FX PARAM: slot must be A-F	FX PARAM: слот должен быть A-F
 FX LFO: slot must be A-D, E for the amount, or F/G for the fifth and sixth sliders	FX LFO: слот должен быть A-D, E для силы или F/G для пятого и шестого ползунков
 playlist 2 is ready: you built one in the magic show	плейлист 2 готов: ты создал его на шоу фокусов
 FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR	FX: используй LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR
-BLACK	чёрный
+BLACK	ЧЁРНЫЙ
 COACH MARV	COACH MARV
 JUNE O'NEIL	JUNE O'NEIL
 TURNIP TOP	TURNIP TOP

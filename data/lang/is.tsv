@@ -3166,7 +3166,7 @@ FX PARAM: slot must be A-F	FX PARAM: rauf verður að vera A–F
 FX LFO: slot must be A-D, E for the amount, or F/G for the fifth and sixth sliders	FX LFO: rauf verður að vera A–D, E fyrir magn, eða F/G fyrir fimmta og sjötta sleðann
 playlist 2 is ready: you built one in the magic show	spilunarlisti 2 er tilbúinn: þú bjóst til einn í töfrasýningunni
 FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR	FX: notaðu LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR
-BLACK	svart
+BLACK	SVART
 COACH MARV	COACH MARV
 JUNE O'NEIL	JUNE O'NEIL
 TURNIP TOP	TURNIP TOP

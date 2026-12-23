@@ -3209,7 +3209,7 @@ FX PARAM: slot must be A-F	FX PARAM: paikan on oltava A-F
 FX LFO: slot must be A-D, E for the amount, or F/G for the fifth and sixth sliders	FX LFO: paikan on oltava A-D, E määrälle tai F/G viidennelle ja kuudennelle liukusäätimelle
 playlist 2 is ready: you built one in the magic show	soittolista 2 on valmis: loit sen taikashow'ssa
 FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR	FX: käytä LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR
-BLACK	musta
+BLACK	MUSTA
 COACH MARV	COACH MARV
 JUNE O'NEIL	JUNE O'NEIL
 TURNIP TOP	TURNIP TOP

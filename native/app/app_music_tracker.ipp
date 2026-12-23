@@ -1903,10 +1903,18 @@
           {"> HIT", kMbInstPlayHit, "Play it from its hit"}, {"AUTO", kMbInstAutoHit, "Find the hit in its sound"},
           {"TUNE", kMbInstAutoTune, "Find its pitch, so the notes sound as written"},
           {"FIT", kMbInstFit, "A loop that lasts a whole number of rows at C-4"}};
-        const auto abAt = musicRow(SDL_Rect {instRect.x + uiScaled(2), y + uiScaled(2), instRect.w - uiScaled(4), uiScaled(22)},
-                                   {ab[0].l, ab[1].l, ab[2].l, ab[3].l}, uiScaled(2));
-        for (std::size_t i = 0; i < 4; ++i) musicButton(abAt[i], ab[i].l, ab[i].code, 0, ab[i].tip);
-        y += uiScaled(28);
+        // One row, or two of two where the named are long and there is room.
+        const SDL_Rect abRow {instRect.x + uiScaled(2), y + uiScaled(2), instRect.w - uiScaled(4), uiScaled(22)};
+        int abW = uiScaled(6);
+        for (const auto& button : ab) abW += musicLabelW(button.l);
+        const std::size_t perRow = abW > abRow.w && y + lineH * 4 + uiScaled(52) < instRect.y + instRect.h - uiScaled(28) ? 2 : 4;
+        for (std::size_t from = 0; from < 4; from += perRow) {
+          std::vector<std::string> named;
+          for (std::size_t i = from; i < from + perRow; ++i) named.push_back(ab[i].l);
+          const auto at = musicRow(SDL_Rect {abRow.x, y + uiScaled(2), abRow.w, abRow.h}, named, uiScaled(2));
+          for (std::size_t i = 0; i < perRow; ++i) musicButton(at[i], ab[from + i].l, ab[from + i].code, 0, ab[from + i].tip);
+          y += uiScaled(perRow == 4 || from == 2 ? 28 : 24);
+        }
         // the envelope's other three, and the A/V offset, a row each when there is room
         if (y + lineH * 4 < instRect.y + instRect.h - uiScaled(28)) {
           std::snprintf(b, sizeof(b), "%d%s", I->d.v, I->d.ms ? "ms" : "t");

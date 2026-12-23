@@ -3161,7 +3161,7 @@ FX PARAM: slot must be A-F	FX PARAM: slot phải là A-F
 FX LFO: slot must be A-D, E for the amount, or F/G for the fifth and sixth sliders	FX LFO: slot phải là A-D, E cho mức, hoặc F/G cho thanh trượt thứ năm và thứ sáu
 playlist 2 is ready: you built one in the magic show	playlist 2 đã sẵn sàng: bạn đã tạo nó trong màn ảo thuật
 FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR	FX: dùng LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR
-BLACK	đen
+BLACK	ĐEN
 COACH MARV	COACH MARV
 JUNE O'NEIL	JUNE O'NEIL
 TURNIP TOP	TURNIP TOP

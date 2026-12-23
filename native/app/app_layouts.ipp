@@ -299,6 +299,17 @@
     // and a narrow window must not turn AUTO into "AU...".
     font = layoutFitFont(font, label, r.w - uiScaled(12));
     if (subtitle.empty()) {
+      const std::string shown = shownText(label);
+      const int smallLineH = textLineHeight(fontSmall_);
+      if (shown.find(' ') != std::string::npos && measuredWidthIn(font, shown) > r.w - uiScaled(12) && r.h >= smallLineH * 2) {
+        const std::vector<std::string> lines = onTwoLines(fontSmall_, shown, r.w - uiScaled(12));
+        int y = r.y + (r.h - smallLineH * static_cast<int>(lines.size())) / 2;
+        for (const std::string& line : lines) {
+          drawCenteredTextSafe(controlRenderer_, fontSmall_, SDL_Rect {r.x, y, r.w, smallLineH}, line, ink, false);
+          y += smallLineH;
+        }
+        return;
+      }
       drawCenteredTextSafe(controlRenderer_, font, r, label, ink);
       return;
     }

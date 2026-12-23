@@ -3206,7 +3206,7 @@ FX PARAM: slot must be A-F	FX PARAM: feumaidh an slot a bhith A-F
 FX LFO: slot must be A-D, E for the amount, or F/G for the fifth and sixth sliders	FX LFO: feumaidh an slot a bhith A-D, E airson an uiread, no F/G airson a' chòigeamh agus an t-siathamh sleamhnag
 playlist 2 is ready: you built one in the magic show	tha liosta-cluiche 2 deiseil: rinn thu fear san taisbeanadh draoidheachd
 FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR	FX: cleachd LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR
-BLACK	dubh
+BLACK	DUBH
 COACH MARV	COACH MARV
 JUNE O'NEIL	JUNE O'NEIL
 TURNIP TOP	TURNIP TOP

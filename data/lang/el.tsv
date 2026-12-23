@@ -3192,7 +3192,7 @@ FX PARAM: slot must be A-F	FX PARAM: το slot πρέπει να είναι A-F
 FX LFO: slot must be A-D, E for the amount, or F/G for the fifth and sixth sliders	FX LFO: το slot πρέπει να είναι A-D, E για την ποσότητα ή F/G για το πέμπτο και το έκτο slider
 playlist 2 is ready: you built one in the magic show	η λίστα αναπαραγωγής 2 είναι έτοιμη: έφτιαξες μία στην παράσταση μαγείας
 FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR	FX: χρησιμοποίησε LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR
-BLACK	μαύρο
+BLACK	ΜΑΥΡΟ
 COACH MARV	COACH MARV
 JUNE O'NEIL	JUNE O'NEIL
 TURNIP TOP	TURNIP TOP

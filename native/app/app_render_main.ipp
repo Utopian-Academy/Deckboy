@@ -2976,7 +2976,9 @@
     const auto hdrGap = [&](int roomy) { return uiScaled(hdrTightest ? 2 : roomy); };
     const auto hdrWord = [&](const char* word, int least, int padding) {
       const int w = measuredTextWidth(fontSmall_, word);
-      return hdrTightest ? w + std::max(6, w / 5) : hdrTight ? w + uiScaled(12) : std::max(uiScaled(least), w + uiScaled(padding));
+      // The room left, shared by the words' widths: they ease down a size together.
+      if (hdrTightest) return std::min(w + std::max(6, w / 5), w * (programMonitorRect.w - uiScaled(8) - uiScaled(2) * hdrCount) / std::max(1, hdrWords));
+      return hdrTight ? w + uiScaled(12) : std::max(uiScaled(least), w + uiScaled(padding));
     };
     // Dominant LIVE badge
     SDL_Rect liveBadge {programMonitorRect.x + uiScaled(4), programMonitorRect.y + uiScaled(3),

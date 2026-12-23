@@ -5115,9 +5115,9 @@ class App {
                           const std::string& label, const std::string& value,
                           QuickAction action, const std::string& tip,
                           SDL_Color valueColor) {
-    int kEditW = ix.ellipsize ? 60 : 56;
     int kGap = ix.ellipsize ? 8 : 6;
     int contentW = ix.ctrlW - ix.inset * 2;
+    const int kEditW = std::clamp(measuredTextWidth(fontSmall_, "edit") + 18, ix.ellipsize ? 60 : 56, std::max(60, contentW / 3));
     int minValueW = ix.ellipsize ? 84 : 72;
     int labelW = inspLabelColumnWidth(ix, contentW, kEditW + kGap * 2);
     int valueW = std::max(minValueW, contentW - labelW - kEditW - kGap * 2);

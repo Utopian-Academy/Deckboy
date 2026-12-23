@@ -3500,7 +3500,7 @@
           // to be positioned from the card frame with its own height, which put
           // it over the plate's right end and through the card border.
           SDL_Rect plate = sectionHeaderRect(dispListSection);
-          int idW = std::min(uiScaled(96), std::max(0, plate.w - uiScaled(12)));
+          int idW = std::min(std::max(uiScaled(96), measuredTextWidth(fontSmall_, "IDENTIFY") + uiScaled(20)), std::max(0, plate.w / 2));
           SDL_Rect idBtn {plate.x + plate.w - idW - uiScaled(3), plate.y + uiScaled(2),
                           idW, std::max(1, plate.h - uiScaled(4))};
           Primitives::drawFramedPanel(controlRenderer_, idBtn, pal.mid, pal.deep, pal.light);

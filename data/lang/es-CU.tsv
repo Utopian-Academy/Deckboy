@@ -3204,7 +3204,7 @@ FX PARAM: slot must be A-F	FX PARAM: la ranura debe ser A-F
 FX LFO: slot must be A-D, E for the amount, or F/G for the fifth and sixth sliders	FX LFO: la ranura debe ser A-D, E para la cantidad, o F/G para los sliders quinto y sexto
 playlist 2 is ready: you built one in the magic show	la playlist 2 está lista: creaste una en el espectáculo de magia
 FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR	FX: usa LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR
-BLACK	negro
+BLACK	NEGRO
 COACH MARV	COACH MARV
 JUNE O'NEIL	JUNE O'NEIL
 TURNIP TOP	TURNIP TOP

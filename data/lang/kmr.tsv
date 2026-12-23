@@ -3161,7 +3161,7 @@ FX PARAM: slot must be A-F	FX PARAM: slot divê A heta F be
 FX LFO: slot must be A-D, E for the amount, or F/G for the fifth and sixth sliders	FX LFO: slot divê A heta D be, E ji bo mîqdarê, an jî F/G ji bo slîdera pêncem û şeşem
 playlist 2 is ready: you built one in the magic show	lîsteya lêxistinê 2 amade ye: te yek di şanoya sêrbaziyê de çêkir
 FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR	FX: bi kar bîne LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR
-BLACK	reş
+BLACK	REŞ
 COACH MARV	COACH MARV
 JUNE O'NEIL	JUNE O'NEIL
 TURNIP TOP	TURNIP TOP

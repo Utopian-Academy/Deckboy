@@ -3171,7 +3171,7 @@ FX PARAM: slot must be A-F	FX PARAM: slot ilaq ad yili seg A ɣer F
 FX LFO: slot must be A-D, E for the amount, or F/G for the fifth and sixth sliders	FX LFO: slot ilaq ad yili seg A ɣer D, E i tanecta, neɣ F/G i wis-semmus d wis-sdis n yisemlalen
 playlist 2 is ready: you built one in the magic show	tabdart 2 tewjed: tesnulfaḍ yiwet deg uskan n tesḥart
 FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR	FX: seqdec LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR
-BLACK	aberkan
+BLACK	ABERKAN
 COACH MARV	COACH MARV
 JUNE O'NEIL	JUNE O'NEIL
 TURNIP TOP	TURNIP TOP

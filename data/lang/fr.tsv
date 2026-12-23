@@ -3197,7 +3197,7 @@ Stop masking this. The mask stays in the show's library, to put back from the me
 Delete this mask from the show, and from every cue, playlist and output using it. Undo brings it back	Supprimer ce masque du spectacle, et de chaque cue, playlist et sortie qui l'utilise. Annuler le rétablit
 FX PARAM: slot must be A-F	FX PARAM : l'emplacement doit être A-F
 FX LFO: slot must be A-D, E for the amount, or F/G for the fifth and sixth sliders	FX LFO : l'emplacement doit être A-D, E pour la quantité, ou F/G pour les cinquième et sixième curseurs
-BLACK	noir
+BLACK	NOIR
 COACH MARV	COACH MARV
 JUNE O'NEIL	JUNE O'NEIL
 TURNIP TOP	TURNIP TOP

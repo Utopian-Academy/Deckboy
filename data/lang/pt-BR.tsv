@@ -3164,7 +3164,7 @@ FX PARAM: slot must be A-F	FX PARAM: o slot deve ser A-F
 FX LFO: slot must be A-D, E for the amount, or F/G for the fifth and sixth sliders	FX LFO: o slot deve ser A-D, E para a intensidade ou F/G para o quinto e o sexto controle deslizante
 playlist 2 is ready: you built one in the magic show	a playlist 2 está pronta: você criou uma no show de mágica
 FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR	FX: utilize LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR
-BLACK	preto
+BLACK	PRETO
 COACH MARV	COACH MARV
 JUNE O'NEIL	JUNE O'NEIL
 TURNIP TOP	TURNIP TOP

@@ -1431,7 +1431,11 @@
       if (rcFont) {
         textSizeShown(rcFont, routing.c_str(), routing.size(), &txtW, nullptr);
       }
-      routingChipW = std::max(uiScaled(44), txtW + uiScaled(18));
+      // The playlist's name comes first: a long "no output" gives way to it.
+      int nameW = 0;
+      const std::string name = playlistColumnTitle(deckIndex);
+      if (rcFont) textSizeShown(rcFont, name.c_str(), name.size(), &nameW, nullptr);
+      routingChipW = std::max(uiScaled(44), std::min(txtW + uiScaled(18), colHeader.w - nameW - uiScaled(34)));
       SDL_Rect chip {colHeader.x + colHeader.w - routingChipW - uiScaled(6),
                      colHeader.y + uiScaled(3), routingChipW,
                      colHeader.h - uiScaled(6)};

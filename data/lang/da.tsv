@@ -3198,7 +3198,7 @@ FX PARAM: slot must be A-F	FX PARAM: slot skal være A-F
 FX LFO: slot must be A-D, E for the amount, or F/G for the fifth and sixth sliders	FX LFO: slot skal være A-D, E for mængden eller F/G for den femte og sjette skyder
 playlist 2 is ready: you built one in the magic show	playliste 2 er klar: du lavede en i trylleshowet
 FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR	FX: brug LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR
-BLACK	sort
+BLACK	SORT
 COACH MARV	COACH MARV
 JUNE O'NEIL	JUNE O'NEIL
 TURNIP TOP	TURNIP TOP

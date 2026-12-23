@@ -3190,7 +3190,7 @@ FX PARAM: slot must be A-F	FX PARAM: isilothi kumele sibe ngu-A kuya ku-F
 FX LFO: slot must be A-D, E for the amount, or F/G for the fifth and sixth sliders	FX LFO: isilothi kumele sibe ngu-A kuya ku-D, u-E wenani, noma u-F/G wezilayidi zesihlanu nezesithupha
 playlist 2 is ready: you built one in the magic show	uhlu lokudlala 2 selulungile: ulwenzile embukisweni wemilingo
 FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR	FX: sebenzisa LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR
-BLACK	mnyama
+BLACK	MNYAMA
 COACH MARV	COACH MARV
 JUNE O'NEIL	JUNE O'NEIL
 TURNIP TOP	TURNIP TOP
