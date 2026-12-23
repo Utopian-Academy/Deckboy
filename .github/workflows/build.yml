@@ -627,6 +627,12 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_tracker_slow_plugins.py --exe ./build/Deckboy
 
+      # A song rendered at full size while it plays on an output: the desk
+      # answers, the render yields, and the file is the same.
+      - name: The music tracker's RENDER beside a live output
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_render_live.py --exe ./build/Deckboy
+
       - name: Upload the music mode's pictures and clips
         if: always() && matrix.features == 'all'
         continue-on-error: true

@@ -1577,7 +1577,8 @@ off and keeps its settings, **<** and **>** move it, and **x** takes it out. A
 plugin shows its first four knobs here; the rest are set over the wire. While a
 plugin loads its slot says so and the song plays without it; knobs you turn
 meanwhile are kept. RENDER waits up to a minute for a plugin and then goes on
-without it, and says which one is missing. A
+without it, and says which one is missing. You can RENDER during a show: the
+outputs go first, and the render takes the processor time they leave. A
 plugin that holds the sound back (a look-ahead limiter, say) does not put its
 channel late: the other channels wait for it, and so does the picture.
 
