@@ -60,17 +60,28 @@ def db(x):
 
 def band_level(pcm, hz):
     """How much of one frequency there is, by Goertzel over tenths of a
-    second, the loudest tenth: a song has rests."""
+    second, the loudest tenth: a song has rests.
+
+    The loudest is found on a grid, then looked for round it in small steps. A
+    beep a tenth of a second long that falls across two tenths of the grid
+    reads up to a decibel low otherwise, and where it falls differs from one
+    recording to the next."""
     n = RATE // 10
     k = 2.0 * math.cos(2.0 * math.pi * hz / RATE)
-    best = 0.0
-    for at in range(0, len(pcm) - n, n):
+
+    def power(at):
         s1 = s2 = 0.0
         for v in pcm[at:at + n]:
             s0 = v + k * s1 - s2
             s2, s1 = s1, s0
-        best = max(best, s1 * s1 + s2 * s2 - k * s1 * s2)
-    return math.sqrt(best) * 2.0 / n
+        return s1 * s1 + s2 * s2 - k * s1 * s2
+
+    last = len(pcm) - n
+    if last < 0:
+        return 0.0
+    _, near = max((power(at), at) for at in range(0, last + 1, n))
+    best = max(power(at) for at in range(max(0, near - n), min(last, near + n) + 1, n // 20))
+    return math.sqrt(max(0.0, best)) * 2.0 / n
 
 
 def rises(values, threshold, per_second, gap=0.4):
@@ -192,11 +203,7 @@ def main():
 
         def take(seconds=4.0):
             path = app.record(seconds)
-            pcm = sound_of(ffmpeg, path) if path else []
-            # Whole beats only, from the end. Four seconds hold four beeps or
-            # five as the take happens to fall, and that alone is a decibel.
-            beat = int(0.96 * RATE)
-            return path, (pcm[-(max(1, len(pcm) // beat - 1) * beat):] if len(pcm) > beat else pcm)
+            return path, (sound_of(ffmpeg, path) if path else [])
 
         plain, pcm = take()
         low0, top0 = db(band_level(pcm, 440)), db(band_level(pcm, 6000))
