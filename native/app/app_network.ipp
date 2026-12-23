@@ -3828,7 +3828,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "edit: UNDO | REDO - the same as ctrl+z / ctrl+y on the desk\n"
         "interface: LANGUAGE [<code>] - the desk's language (en, ar, fa, ja, zh-Hans ...); no code answers the current one\n"
         "mediamtx: MEDIAMTX [HOST <host> | ADD <stream> | PUBLISH [name]] - the media router: its streams as cues, the programme out through it\n"
-        "scoreboard: SCOREFEED [STATUS | FILE <path> | URL <address> | OFF | SET <field> <value> | CLEAR | FIELDS] - live scores for {{Home Score}} in lower thirds\n"
+        "scoreboard: SCOREFEED [STATUS | FILE <path> | URL <address> | OFF | SET <field> <value> | CLEAR | FIELDS | TEXT] - live scores for {{Home Score}} in lower thirds\n"
         "captions: CAPTIONS [STATUS|ON|OFF|GENERATE [model]] - make captions on this computer (first time: a one-off model download)\n"
         "devamp: DEVAMP [<deck>] - the looping cue plays out this pass, then ends as if it had not looped\n"
         "audio track: AUDIOTRACK [NEXT|<n>] - which of the selected cue's sound tracks plays (a second language, a commentary)\n"

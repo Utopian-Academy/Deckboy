@@ -13,7 +13,7 @@
   // port (SCOREFEED SET), which is how a simulated scoreboard is driven.
   //
   // Remote: SCOREFEED [STATUS] | FILE <path> | URL <http(s)://...> | OFF |
-  //         SET <field> <value> | CLEAR | FIELDS
+  //         SET <field> <value> | CLEAR | FIELDS | TEXT (the selected cue's words, filled)
 
   deckboy::scorefeed::Fields scoreFeedFields_;        // what the source last said
   deckboy::scorefeed::Fields scoreFeedManual_;        // SCOREFEED SET, over the source
@@ -147,8 +147,8 @@
     if (sub == "FILE" || sub == "URL") {
       const std::string where = parts.size() > 2 ? trim(joinParts(parts, 2)) : std::string();
       if (where.empty() || (sub == "URL") != scoreFeedIsUrl(where)) {
-        failRemoteCommand(sub == "URL" ? "SCOREFEED URL: an http:// or https:// address"
-                                       : "SCOREFEED FILE: a file path");
+        failRemoteCommand(sub == "URL" ? "URL: an http:// or https:// address"
+                                       : "FILE: a file path");
         return;
       }
       project_.scoreFeedSource = where;
@@ -166,7 +166,7 @@
       // SET <field> <value>: the field's name is one word (Home_Score and
       // HomeScore both match {{Home Score}}); the rest is the value.
       if (parts.size() < 3) {
-        failRemoteCommand("SCOREFEED SET: a field name and a value");
+        failRemoteCommand("SET: a field name and a value");
         return;
       }
       const std::string value = parts.size() > 3 ? joinParts(parts, 3) : std::string();
@@ -189,5 +189,17 @@
       remoteCommandDetail_ = out.empty() ? "none" : out;
       return;
     }
-    failRemoteCommand("SCOREFEED: STATUS | FILE <path> | URL <address> | OFF | SET <field> <value> | CLEAR | FIELDS");
+    if (sub == "TEXT") {
+      // The selected cue's words as they go on air now.
+      const Cue* cue = selectedCueMutable();
+      if (cue == nullptr) {
+        failRemoteCommand("no cue selected");
+        return;
+      }
+      std::string text = scoreFeedExpand(cue->textBody);
+      std::replace(text.begin(), text.end(), '\n', '|');
+      remoteCommandDetail_ = text;
+      return;
+    }
+    failRemoteCommand("STATUS | FILE <path> | URL <address> | OFF | SET <field> <value> | CLEAR | FIELDS | TEXT");
   }
