@@ -6479,6 +6479,18 @@ the tracker source fills its output's shape	die Tracker-Quelle füllt die Form i
 the tracker source is 9:16, as PoopTracker's video	die Tracker-Quelle ist 9:16, wie das Video von PoopTracker
 there is no {1}xx effect here	hier gibt es keinen {1}xx-Effekt
 the demo song is not in this download	der Demo-Song ist nicht in diesem Download
+to {1} BPM	auf {1} BPM
+tempo: {1} BPM	Tempo: {1} BPM
+synced to {1} BPM: {2}x	synchron zu {1} BPM: {2}x
+no steady beat found	kein gleichmäßiger Beat gefunden
+find its tempo first	erst das Tempo ermitteln
+select a clip or a sound to find its tempo	einen Clip oder Ton wählen, um sein Tempo zu ermitteln
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	Das Tempo des Tracks, aus seinem Klang ermittelt. Klicken zum Ermitteln; - und + halbieren und verdoppeln es
+Set the speed so it plays at the VJ tempo; the pitch stays	Die Geschwindigkeit so setzen, dass er im VJ-Tempo spielt; die Tonhöhe bleibt
+tempo	Tempo
+sync	Sync
+find	ermitteln
+finding...	ermittle...
 Colours	Farben
 Objects	Objekte
 Picture on	Bild auf

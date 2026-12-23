@@ -6510,6 +6510,18 @@ the tracker source fills its output's shape	nguồn tracker lấp đầy hình d
 the tracker source is 9:16, as PoopTracker's video	nguồn tracker là 9:16, như video của PoopTracker
 there is no {1}xx effect here	không có hiệu ứng {1}xx ở đây
 the demo song is not in this download	bài hát mẫu không có trong bản tải này
+to {1} BPM	về {1} BPM
+tempo: {1} BPM	nhịp độ: {1} BPM
+synced to {1} BPM: {2}x	đã đồng bộ về {1} BPM: {2}x
+no steady beat found	không tìm thấy nhịp đều
+find its tempo first	hãy tìm nhịp độ trước
+select a clip or a sound to find its tempo	chọn một clip hoặc âm thanh để tìm nhịp độ
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	Nhịp độ của bài, tìm từ âm thanh. Nhấn để tìm; - và + giảm một nửa và gấp đôi
+Set the speed so it plays at the VJ tempo; the pitch stays	Đặt tốc độ để phát theo nhịp độ VJ; cao độ giữ nguyên
+tempo	nhịp độ
+sync	đồng bộ
+find	tìm
+finding...	đang tìm...
 Colours	Màu
 Objects	Vật thể
 Picture on	Hình trên

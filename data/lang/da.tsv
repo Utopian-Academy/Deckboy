@@ -6459,6 +6459,18 @@ the tracker source fills its output's shape	tracker-kilden fylder sin udgangs fo
 the tracker source is 9:16, as PoopTracker's video	tracker-kilden er 9:16 ligesom PoopTrackers video
 there is no {1}xx effect here	der er ingen {1}xx-effekt her
 the demo song is not in this download	demosangen er ikke i denne download
+to {1} BPM	til {1} BPM
+synced to {1} BPM: {2}x	synkroniseret til {1} BPM: {2}x
+no steady beat found	ingen jævn beat fundet
+find its tempo first	find tempoet først
+select a clip or a sound to find its tempo	vælg et klip eller en lyd for at finde tempoet
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	Nummerets tempo, fundet ud fra lyden. Klik for at finde det; - og + halverer og fordobler det
+Set the speed so it plays at the VJ tempo; the pitch stays	Sæt hastigheden, så det spiller i VJ-tempoet; tonehøjden bliver
+sync	synk
+finding...	finder...
+tempo: {1} BPM	tempo: {1} BPM
+tempo	tempo
+find	find
 Colours	Farver
 Objects	Objekter
 Picture on	Billede på

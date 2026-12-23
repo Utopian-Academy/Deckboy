@@ -6519,6 +6519,18 @@ the tracker source fills its output's shape	tracker-uppsprettan fyllir lögun ú
 the tracker source is 9:16, as PoopTracker's video	tracker-uppsprettan er 9:16, eins og myndskeið PoopTracker
 there is no {1}xx effect here	hér eru engin {1}xx-áhrif
 the demo song is not in this download	kynningarlagið er ekki í þessu niðurhali
+to {1} BPM	í {1} BPM
+tempo: {1} BPM	taktur: {1} BPM
+synced to {1} BPM: {2}x	samstillt við {1} BPM: {2}x
+no steady beat found	enginn jafn taktur fannst
+find its tempo first	finndu taktinn fyrst
+select a clip or a sound to find its tempo	veldu myndskeið eða hljóð til að finna taktinn
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	Taktur lagsins, fundinn úr hljóðinu. Smelltu til að finna hann; - og + helminga og tvöfalda hann
+Set the speed so it plays at the VJ tempo; the pitch stays	Stillir hraðann svo það spili á VJ-taktinum; tónhæðin helst
+tempo	taktur
+sync	samstilla
+find	finna
+finding...	leita...
 Colours	Litir
 Objects	Hlutir
 Picture on	Mynd á

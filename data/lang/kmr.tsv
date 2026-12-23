@@ -6519,6 +6519,18 @@ the tracker source fills its output's shape	çavkaniya tracker şiklê derketina
 the tracker source is 9:16, as PoopTracker's video	çavkaniya tracker 9:16 e, wekî vîdyoya PoopTracker
 there is no {1}xx effect here	li vir bandora {1}xx tune
 the demo song is not in this download	strana nîşandanê di vê daxistinê de nîne
+to {1} BPM	bo {1} BPM
+synced to {1} BPM: {2}x	bi {1} BPM re hevdem bû: {2}x
+no steady beat found	rîtmek domdar nehat dîtin
+find its tempo first	pêşî tempoya wê bibîne
+select a clip or a sound to find its tempo	klîpek an dengek hilbijêre da ku tempoya wê bibînî
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	Tempoya stranê, ji dengê wê hatiye dîtin. Ji bo dîtinê bitikîne; - û + wê nîv dikin û ducar dikin
+Set the speed so it plays at the VJ tempo; the pitch stays	Lezê wisa saz dike ku bi tempoya VJ bilîze; bilindiya deng dimîne
+sync	hevdem
+find	bibîne
+finding...	tê lêgerîn...
+tempo: {1} BPM	tempo: {1} BPM
+tempo	tempo
 Colours	Reng
 Objects	Tişt
 Picture on	Wêne li ser

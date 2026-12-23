@@ -1328,6 +1328,9 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
         // vs + 248: Neon Drift's controls; empty on every other cue
         << '\t' << escapeField(cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "neondrift"
                                    ? serializeNeonDrift(cue.neonDrift) : std::string())
+        // vs + 249: its tempo, "bpm|firstBeat", empty when not known
+        << '\t' << (cue.detectedBpm > 0.0 ? std::to_string(cue.detectedBpm) + "|" + std::to_string(cue.firstBeatSeconds)
+                                         : std::string())
         << '\n';
   };
   for (size_t deckIndex = 0; deckIndex < project.decks.size(); ++deckIndex) {
@@ -3566,6 +3569,17 @@ Project loadProject(const fs::path& projectFile,
             cue.tone.sweepHighHz = std::clamp(safeDouble(t, 1, cue.tone.sweepHighHz), 1.0, 24000.0);
             cue.tone.sweepSeconds = std::clamp(safeDouble(t, 2, cue.tone.sweepSeconds), 0.1, 3600.0);
             cue.tone.identifySecondsPerChannel = std::clamp(safeDouble(t, 3, cue.tone.identifySecondsPerChannel), 0.1, 60.0);
+          }
+        }
+        if (fields.size() >= static_cast<std::size_t>(vs + 250)) {
+          const std::string tempo = safeString(fields, vs + 249);
+          const std::size_t bar = tempo.find('|');
+          if (!tempo.empty()) {
+            std::vector<std::string> t {tempo.substr(0, bar),
+                                        bar == std::string::npos ? std::string() : tempo.substr(bar + 1)};
+            const double bpm = safeDouble(t, 0, 0.0);
+            cue.detectedBpm = (bpm >= 20.0 && bpm <= 400.0) ? bpm : 0.0;
+            cue.firstBeatSeconds = cue.detectedBpm > 0.0 ? std::clamp(safeDouble(t, 1, 0.0), 0.0, 86400.0) : 0.0;
           }
         }
       }
