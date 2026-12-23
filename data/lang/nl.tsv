@@ -6444,6 +6444,7 @@ nothing could be read from it	er kon niets uit gelezen worden
 pingpong: start to end to start	pingpong: van begin naar eind naar begin
 that would leave C-0 to B-7	dan valt het buiten C-0 tot B-7
 the instrument's file is still being read	het bestand van het instrument wordt nog gelezen
+REGION	BEREIK
 no notes found here: try a higher sensitivity	hier geen noten gevonden: probeer een hogere gevoeligheid
 reading the whole file...	het hele bestand wordt gelezen...
 stop the song to hear a note on its own	stop het nummer om één noot los te horen

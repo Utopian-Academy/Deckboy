@@ -6455,6 +6455,7 @@ nothing could be read from it	intet kunne læses fra den
 pingpong: start to end to start	pingpong: fra start til slut til start
 that would leave C-0 to B-7	det ville gå uden for C-0 til B-7
 the instrument's file is still being read	instrumentets fil bliver stadig læst
+REGION	OMRÅDE
 no notes found here: try a higher sensitivity	ingen toner fundet her: prøv en højere følsomhed
 reading the whole file...	læser hele filen...
 stop the song to hear a note on its own	stop sangen for at høre en tone for sig selv

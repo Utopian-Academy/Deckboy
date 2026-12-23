@@ -6540,6 +6540,7 @@ nothing could be read from it	چیزی از آن خوانده نشد
 pingpong: start to end to start	رفت‌وبرگشت: از آغاز تا پایان و دوباره آغاز
 that would leave C-0 to B-7	این از C-0 تا B-7 بیرون می‌زند
 the instrument's file is still being read	فایل ساز هنوز در حال خواندن است
+REGION	ناحیه
 no notes found here: try a higher sensitivity	هیچ نتی اینجا پیدا نشد: حساسیت بالاتری را امتحان کنید
 reading the whole file...	در حال خواندن کل فایل...
 stop the song to hear a note on its own	آهنگ را متوقف کنید تا یک نت را به‌تنهایی بشنوید

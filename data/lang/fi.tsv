@@ -6520,6 +6520,7 @@ nothing could be read from it	siitä ei voitu lukea mitään
 pingpong: start to end to start	pingpong: alusta loppuun ja takaisin alkuun
 that would leave C-0 to B-7	se menisi alueen C-0 - B-7 ulkopuolelle
 the instrument's file is still being read	soittimen tiedostoa luetaan vielä
+REGION	ALUE
 no notes found here: try a higher sensitivity	täältä ei löytynyt säveliä: kokeile suurempaa herkkyyttä
 reading the whole file...	luetaan koko tiedostoa...
 stop the song to hear a note on its own	pysäytä kappale kuullaksesi sävelen yksinään

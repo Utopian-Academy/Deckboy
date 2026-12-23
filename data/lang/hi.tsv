@@ -6529,6 +6529,7 @@ nothing could be read from it	इससे कुछ भी पढ़ा नह�
 pingpong: start to end to start	पिंगपोंग: शुरू से अंत तक और फिर शुरू तक
 that would leave C-0 to B-7	इससे यह C-0 से B-7 के बाहर चला जाएगा
 the instrument's file is still being read	वाद्य की फ़ाइल अभी पढ़ी जा रही है
+REGION	क्षेत्र
 no notes found here: try a higher sensitivity	यहाँ कोई सुर नहीं मिला: अधिक संवेदनशीलता आज़माएँ
 reading the whole file...	पूरी फ़ाइल पढ़ी जा रही है...
 stop the song to hear a note on its own	एक सुर अकेले सुनने के लिए गाना रोकें

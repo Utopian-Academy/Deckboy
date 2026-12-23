@@ -6514,6 +6514,7 @@ nothing could be read from it	δεν διαβάστηκε τίποτα από α
 pingpong: start to end to start	πινγκ-πονγκ: από την αρχή στο τέλος και πίσω
 that would leave C-0 to B-7	έτσι θα έβγαινε εκτός C-0 έως B-7
 the instrument's file is still being read	το αρχείο του οργάνου διαβάζεται ακόμη
+REGION	ΠΕΡΙΟΧΗ
 no notes found here: try a higher sensitivity	δεν βρέθηκαν νότες εδώ: δοκιμάστε μεγαλύτερη ευαισθησία
 reading the whole file...	διαβάζεται ολόκληρο το αρχείο...
 stop the song to hear a note on its own	σταματήστε το τραγούδι για να ακούσετε μια νότα μόνη της

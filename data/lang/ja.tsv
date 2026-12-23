@@ -6528,6 +6528,7 @@ nothing could be read from it	何も読み取れませんでした
 pingpong: start to end to start	ピンポン: 始めから終わり、また始めへ
 that would leave C-0 to B-7	C-0 から B-7 の範囲を外れます
 the instrument's file is still being read	楽器のファイルはまだ読み込み中です
+REGION	範囲
 no notes found here: try a higher sensitivity	ここでは音が見つかりません: 感度を上げてみてください
 reading the whole file...	ファイル全体を読み込み中...
 stop the song to hear a note on its own	1つの音だけを聴くには曲を止めてください
