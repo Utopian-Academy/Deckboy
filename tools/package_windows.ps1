@@ -208,7 +208,7 @@ if (Test-Path $DataSrc) {
                              "deckboy-live-frame.bmp", "paired-phones.txt", "web-https-cert.pem", "web-https-key.pem", "web-https-given.txt",
                              "mini-paired-phones.txt", "mini-phone-control.txt", "mini-forget-phones-seen", "deckboy-forget-phones",
                              "tutorial-practice.deckboy", "tutorial-progress.txt",
-                             "lessons.txt", "midi_map.tsv", "lesson-road", "lesson-road-bundle",
+                             "lessons.txt", "midi_map.tsv", "control_records.tsv", "lesson-road", "lesson-road-bundle",
                              "bugswat-highscore.txt", "bugswat-practice.deckboy", "sealed", "cache",
                              "desk-id", "desk-settings.deckboy", "spoken-countdown.txt", "control_records.tsv")) {
         $StaleState = Join-Path (Join-Path $StageDir "data") $StaleName
