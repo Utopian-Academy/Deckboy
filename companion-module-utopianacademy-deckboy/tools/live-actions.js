@@ -7,7 +7,7 @@
  *
  * It changes the show that is open, so it wants a spare one:
  * tools/check_companion_live.py (in the Deckboy repository) starts a desk of
- * its own with two playlists, a tone on each and a Lower Third.
+ * its own, with two playlists and a clip on air on the first.
  */
 
 import net from 'node:net'
@@ -113,8 +113,11 @@ await press('turntable', { deck: 1, what: 'on' })
 await press('turntable_look', { deck: 1, pressing: 'cherry' })
 await press('turntable_nudge', { deck: 1, turns: 0.02 })
 await reads('a turntable', { deck1_turntable: /^(on|held)$/ })
-await press('turntable', { deck: 1, what: 'hold' }, /dark|play it first|ready|making|sound/i)
+await new Promise((resolve) => setTimeout(resolve, 6000)) // the clip is made ready for the platter
+await press('turntable', { deck: 1, what: 'hold' })
+await reads('held', { deck1_turntable: 'held' })
 await press('turntable', { deck: 1, what: 'release' })
+await reads('let go', { deck1_turntable: 'on' })
 await press('turntable', { deck: 1, what: 'needle_on' }, /input/i)
 await press('turntable', { deck: 1, what: 'needle_off' })
 await press('turntable', { deck: 1, what: 'off' })

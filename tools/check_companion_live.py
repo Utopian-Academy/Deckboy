@@ -3,7 +3,7 @@
 
 The module's own tests say what each action sends. Only the desk can say
 whether it takes it, and whether STATUS then lights the button. So this starts
-a desk with two playlists and a tone on each, and has the module's own code
+a desk with two playlists, a clip on air on the first, and has the module's own code
 press its buttons (companion-module-utopianacademy-deckboy/tools/
 live-actions.js): the DJ decks, the turntable, the music tracker, scores, end
 actions and the rest. Then again with Encryption (HTTPS) on, which must not
@@ -18,6 +18,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 
 import deckboy_harness as harness
 
@@ -33,11 +34,22 @@ def main():
         return 1
     with harness.Deckboy(args, "companion-live-") as desk:
         desk.send("DECKADD")
-        for deck in (1, 2):
-            desk.send("DECK %d" % deck)
-            desk.send("TONECUE")
-            desk.send("SELECT LAST")
+        desk.send("DECK 2")
+        desk.send("TONECUE")
         desk.send("DECK 1")
+        clip = os.path.join(desk.root, "clip.mp4")
+        subprocess.run([harness.find_ffmpeg(args.exe, getattr(args, "ffmpeg", "")), "-v", "error", "-y",
+                        "-f", "lavfi", "-i", "testsrc2=s=320x180:r=30:d=60",
+                        "-f", "lavfi", "-i", "aevalsrc='0.4*sin(2*PI*880*t)*lt(mod(t,0.5),0.06)':s=48000:d=60",
+                        "-c:v", "libx264", "-preset", "veryfast", "-g", "15", "-c:a", "aac", clip], check=True)
+        drop = os.path.join(desk.root, "drop.txt")
+        with open(drop, "w") as f:
+            f.write(clip + "\n")
+        desk.send("DROPTEST " + drop)
+        time.sleep(1.5)
+        desk.send("SELECT LAST")
+        desk.send("TAKE")
+        time.sleep(0.5)
         for https in ("OFF", "ON"):
             reply = desk.send("WEBMONITOR HTTPS " + https)
             print("Encryption %s: %s" % (https, reply[:80]))
