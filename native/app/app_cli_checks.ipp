@@ -1757,9 +1757,13 @@
     song.channels.assign(static_cast<std::size_t>(channels), Channel {});
     Pattern pattern;
     pattern.rows.assign(64, std::vector<Cell>(static_cast<std::size_t>(channels)));
-    for (Cell& c : pattern.rows[0]) {
-      c.note = 60;
-      c.inst = 1;
+    // A note every 16 rows (1.92 s at the default 125 BPM, speed 6), inside
+    // the clip's two seconds, so a tile is up at every moment the bench draws.
+    for (int r = 0; r < 64; r += 16) {
+      for (Cell& c : pattern.rows[static_cast<std::size_t>(r)]) {
+        c.note = 60;
+        c.inst = 1;
+      }
     }
     song.patterns.assign(1, pattern);
     song.order.assign(1, 0);
@@ -1777,7 +1781,12 @@
       std::vector<std::shared_ptr<const DrawList>> made;
       for (int f = 0; f < frames; ++f) {
         engine.render(out.data(), 1600);
-        made.push_back(std::make_shared<const DrawList>(engine.drawList(std::fmod(f / 30.0, 1.9), w, h)));
+        // The moment just rendered, as a player draws it. A fixed wrap
+        // (fmod(f / 30, 1.9)) drew 0.0-0.07 s for the last of 58 to 60 frames,
+        // before the first note sounds (0.1 s), and past ten seconds asked for
+        // moments the engine had already forgotten (it keeps about a second):
+        // either way the bench said "the song made no treated tile".
+        made.push_back(std::make_shared<const DrawList>(engine.drawList((f + 1) * 1600.0 / 48000.0 - 0.05, w, h)));
       }
       return made;
     };
@@ -1868,6 +1877,11 @@
     std::cout << "  card: " << deckboy::gpu::gpuEffectsBackend(g) << (deckboy::gpu::gpuEffectsSupportStack(stack) ? "" : ", without these effects: they run on the processor") << '\n';
     const double with = onCard(treated);
     say("card, with them", with);
+    // The card's plain picture is held against the processor's PLAIN one:
+    // `pixels` still held the treated picture, so this compared a picture
+    // without effects with one with them and failed every time (21 of 255
+    // with ten channels of glow).
+    onProcessor(plain);
     say("card, no effects", onCard(plain));
     deckboy::gpu::destroyGpuEffects(g);
     SDL_DestroyRenderer(renderer);
