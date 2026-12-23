@@ -1036,4 +1036,8 @@
                   deck.vinyl.record.c_str(), deck.vinyl.label.c_str());
     remoteCommandDetail_ = text;
     if (!says.empty()) remoteCommandDetail_ += " says=\"" + says + "\"";
+    if (engine && deck.turntable) {   // how long a picture took to reach the hand, since last asked
+      std::snprintf(text, sizeof text, " slowest_picture_ms=%.1f", engine->vinylSlowestPictureMs());
+      remoteCommandDetail_ += text;
+    }
   }

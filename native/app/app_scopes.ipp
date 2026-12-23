@@ -1873,16 +1873,6 @@
     }
   }
 
-  // The focused output's panel, one step on: the desk's, then each picture panel.
-  void cycleOutputScopesPanel() {
-    if (project_.outputs.empty()) return;
-    OutputTarget& out = focusedOutputMutable();
-    const int now = out.scopesPanel >= kScopeWaveform && out.scopesPanel <= kScopeFalseColour ? out.scopesPanel : -1;
-    out.scopesPanel = now >= kScopeFalseColour ? -1 : now + 1;
-    refreshFalseColourWanted();
-    markProjectDirty();
-  }
-
   void setScopeBig(int panel) {
     scopesBig_ = panel;
     const bool wanted = falseColourLookedAt(panel);

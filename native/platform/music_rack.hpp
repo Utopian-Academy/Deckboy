@@ -362,14 +362,6 @@ class PluginRack {
     }
   }
 
-  // Forget which plugins were not found, so they are looked for again.
-  void retryMissing() {
-    for (const Entry& e : entries_) {
-      if (!e.plugin && !e.loading) ap::PluginOpener::get().forget(e.id, rate_, RackPlugin::kMaxBlock);
-    }
-    std::erase_if(entries_, [](const Entry& e) { return !e.plugin && !e.loading; });
-  }
-
   // A plugin is still being opened: the caller builds again when one is ready.
   bool waiting() const {
     for (const Entry& e : entries_) {

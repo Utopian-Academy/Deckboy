@@ -81,11 +81,6 @@ class ControlRecord {
     hz_ = std::max(100.0, toneHz);
     way_ = rightLeads ? 1.0 : -1.0;
   }
-  // The other way round, for a pickup wired left to right.
-  void setTone(double toneHz, bool rightLeads) {
-    hz_ = std::max(100.0, toneHz);
-    way_ = rightLeads ? 1.0 : -1.0;
-  }
 
   // One sample of each channel, -1 to 1.
   void feed(double left, double right) {

@@ -91,7 +91,6 @@ class ScratchDeck {
   bool takePicture(DecodedFramePtr& out);
   // For tests and the bug report: the slowest fetch since the last call, ms.
   double takeSlowestFetchMs() { return slowestMs_.exchange(0.0); }
-  std::uint64_t picturesFetched() const { return fetched_.load(); }
 
  private:
   void loadThread();
@@ -120,7 +119,6 @@ class ScratchDeck {
   std::mutex freshMutex_;
   DecodedFramePtr fresh_;
   std::atomic<double> slowestMs_ {0.0};
-  std::atomic<std::uint64_t> fetched_ {0};
 };
 
 }  // namespace deckboy::engine

@@ -180,7 +180,6 @@ void ScratchDeck::pictureThread() {
       const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - from).count();
       if (ms > slowestMs_.load()) slowestMs_.store(ms);
       fetchTakes += (ms / 1000.0 - fetchTakes) * 0.2;
-      fetched_.fetch_add(1);
       pictures_->keptBytes += made->pixels.size();
       kept.push_front({want, made});
       while (kept.size() > 2 && pictures_->keptBytes > kKeptBytes) {
