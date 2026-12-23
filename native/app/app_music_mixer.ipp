@@ -40,7 +40,8 @@
     }
     auto& mixer = Live::get().engine().mixer();
     mixer.collect();
-    bool same = musicMixStrips_.size() == s.channels.size() && musicMixSends_ == s.sends && musicMixMaster_ == s.master;
+    const bool moved = musicRack_->latencyMoved();
+    bool same = !moved && musicMixStrips_.size() == s.channels.size() && musicMixSends_ == s.sends && musicMixMaster_ == s.master;
     for (std::size_t c = 0; same && c < s.channels.size(); ++c) same = musicMixStrips_[c] == s.channels[c].strip;
     if (!same) {
       mixer.setRig(musicRack_->build(s));
