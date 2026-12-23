@@ -246,8 +246,9 @@
   // moves the cue there. Returns the row under it.
   int inspDrawObjectRoom(const InspectorCtx& ix, int rowY, const Cue& cue) {
     // As wide and as deep as the room, in proportion, the longer side the
-    // pad's full size.
-    const int side = std::min(ix.ctrlW - ix.inset * 2, uiScaled(300));
+    // pad's full size: never taller than what shows, so all of it is in sight.
+    const int side = std::min({ix.ctrlW - ix.inset * 2, uiScaled(300),
+                               std::max(uiScaled(180), cueSettingsViewportRect_.h - uiScaled(20))});
     const float aspect = std::clamp(project_.audioRoomWidthM / std::max(1.0f, project_.audioRoomDepthM), 0.25f, 4.0f);
     const int padW = aspect >= 1.0f ? side : std::max(uiScaled(60), static_cast<int>(side * aspect));
     const int padH = aspect >= 1.0f ? std::max(uiScaled(60), static_cast<int>(side / aspect)) : side;
