@@ -613,6 +613,12 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_tracker_mix.py --exe ./build/Deckboy
 
+      # The clip editor on a take of six known notes: found, cut, tuned,
+      # dragged, levelled and framed.
+      - name: The music tracker's clip editor
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_clip.py --exe ./build/Deckboy
+
       - name: Upload the music mode's pictures and clips
         if: always() && matrix.features == 'all'
         continue-on-error: true

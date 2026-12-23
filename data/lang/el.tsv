@@ -6514,6 +6514,10 @@ nothing could be read from it	δεν διαβάστηκε τίποτα από α
 pingpong: start to end to start	πινγκ-πονγκ: από την αρχή στο τέλος και πίσω
 that would leave C-0 to B-7	έτσι θα έβγαινε εκτός C-0 έως B-7
 the instrument's file is still being read	το αρχείο του οργάνου διαβάζεται ακόμη
+no notes found here: try a higher sensitivity	δεν βρέθηκαν νότες εδώ: δοκιμάστε μεγαλύτερη ευαισθησία
+reading the whole file...	διαβάζεται ολόκληρο το αρχείο...
+stop the song to hear a note on its own	σταματήστε το τραγούδι για να ακούσετε μια νότα μόνη της
+this instrument has no file yet	αυτό το όργανο δεν έχει ακόμη αρχείο
 the tracker source fills its output's shape	η πηγή tracker γεμίζει το σχήμα της εξόδου της
 the tracker source is 9:16, as PoopTracker's video	η πηγή tracker είναι 9:16, όπως το βίντεο του PoopTracker
 there is no {1}xx effect here	δεν υπάρχει εφέ {1}xx εδώ

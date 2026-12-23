@@ -6524,6 +6524,10 @@ nothing could be read from it	هیچ شتێک لێی نەخوێندرایەوە
 pingpong: start to end to start	چوون و هاتنەوە: لە سەرەتاوە بۆ کۆتایی و بۆ سەرەتا
 that would leave C-0 to B-7	ئەوە لە C-0 تا B-7 دەردەچێت
 the instrument's file is still being read	پەڕگەی ئامێرەکە هێشتا دەخوێندرێتەوە
+no notes found here: try a higher sensitivity	هیچ نۆتێک لێرە نەدۆزرایەوە: هەستیاریی بەرزتر تاقی بکەرەوە
+reading the whole file...	هەموو پەڕگەکە دەخوێندرێتەوە...
+stop the song to hear a note on its own	گۆرانییەکە ڕابگرە بۆ ئەوەی نۆتێک بە تەنها ببیستیت
+this instrument has no file yet	ئەم ئامێرە هێشتا پەڕگەی نییە
 the tracker source fills its output's shape	سەرچاوەی تراکەر شێوەی دەرچوونەکەی پڕ دەکاتەوە
 the tracker source is 9:16, as PoopTracker's video	سەرچاوەی تراکەر 9:16ە، وەک ڤیدیۆی PoopTracker
 there is no {1}xx effect here	کاریگەریی {1}xx لێرە نییە

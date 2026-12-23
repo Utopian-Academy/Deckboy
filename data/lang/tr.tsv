@@ -6516,6 +6516,10 @@ nothing could be read from it	ondan hiçbir şey okunamadı
 pingpong: start to end to start	pinpon: baştan sona ve yeniden başa
 that would leave C-0 to B-7	bu C-0 ile B-7 aralığının dışına çıkar
 the instrument's file is still being read	enstrümanın dosyası hâlâ okunuyor
+no notes found here: try a higher sensitivity	burada nota bulunamadı: daha yüksek bir hassasiyet deneyin
+reading the whole file...	dosyanın tamamı okunuyor...
+stop the song to hear a note on its own	tek bir notayı duymak için şarkıyı durdurun
+this instrument has no file yet	bu enstrümanın henüz dosyası yok
 the tracker source fills its output's shape	tracker kaynağı çıkışının şeklini doldurur
 the tracker source is 9:16, as PoopTracker's video	tracker kaynağı PoopTracker videosu gibi 9:16
 there is no {1}xx effect here	burada {1}xx efekti yok

@@ -6455,6 +6455,10 @@ nothing could be read from it	intet kunne læses fra den
 pingpong: start to end to start	pingpong: fra start til slut til start
 that would leave C-0 to B-7	det ville gå uden for C-0 til B-7
 the instrument's file is still being read	instrumentets fil bliver stadig læst
+no notes found here: try a higher sensitivity	ingen toner fundet her: prøv en højere følsomhed
+reading the whole file...	læser hele filen...
+stop the song to hear a note on its own	stop sangen for at høre en tone for sig selv
+this instrument has no file yet	dette instrument har ingen fil endnu
 the tracker source fills its output's shape	tracker-kilden fylder sin udgangs form
 the tracker source is 9:16, as PoopTracker's video	tracker-kilden er 9:16 ligesom PoopTrackers video
 there is no {1}xx effect here	der er ingen {1}xx-effekt her

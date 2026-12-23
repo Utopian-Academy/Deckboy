@@ -3037,3 +3037,12 @@ fr	INSTRUMENTS
 *	MUSIC PIC <channel> ADD <effect> | CLEAR | <n> OFF|BYPASS|MOVE|CHOICE|COLOUR|LFO or <n> <amount> [a b c d e f]
 *	MUSIC PIC <channel> <n>: OFF, BYPASS, MOVE, CHOICE, COLOUR, LFO or <amount> [a b c d e f]
 *	MUSIC PIC LFO: slot must be A-D, E for the amount, or F/G for the fifth and sixth sliders
+*	MUSIC CLIP DRAG: S, H, E, [ or ], then a time
+*	MUSIC CLIP FIND: still being read
+*	MUSIC CLIP FOCUS: not changed
+*	MUSIC CLIP LEVEL: still being read
+*	MUSIC CLIP MAKE: nothing found (MUSIC CLIP FIND)
+*	MUSIC CLIP OPEN: no such instrument
+*	MUSIC CLIP OPEN: the instrument has no file
+*	MUSIC CLIP: OPEN <n>, CLOSE, VIEW <from> <to>, HEAD <t>, FIND [0-100], MAKE, LEVEL [<n>|ALL], FOCUS <x> <y>, KEY, HEAR <k>
+*	MUSIC CLIP: open the clip editor first (MUSIC CLIP OPEN <n>)

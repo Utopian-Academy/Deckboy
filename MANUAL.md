@@ -1506,6 +1506,48 @@ lasts a whole number of rows. A **.poop** file
 from PoopTracker opens with **OPEN** or by dropping it. Its videos are
 copied into a folder beside the show.
 
+**The clip editor.** **CLIP**, beside NEW, LOAD, DUP and DEL, opens the
+instrument's file where the order and the pattern were, with the instrument's
+own panel still beside it. Across the top is the **whole file**, thin, with the
+instrument's stretch in green and the other instruments from the same file
+marked under it: press or drag there to look elsewhere. Under it, a strip of
+pictures along what the waveform shows, then the **waveform** with the
+instrument's markers: **S** its start, **H** its hit, **E** its end, and **[ ]**
+its loop when it has one. Drag a marker to move it; it lands on the
+millisecond, keeps the hit inside the stretch and the stretch to 8 seconds,
+and is one undo when let go. Press anywhere else to look at that moment:
+the picture at the right shows it, with **Left** and **Right** a frame at a
+time. The wheel zooms round the pointer; **+** and **-** zoom, **REGION**
+shows the stretch and **ALL** the whole file. **> HIT** (Space) and **> START**
+play it.
+
+- **Framing.** The picture shows the box of it the instrument's tile will
+  show, for the song's channels and shape. Drag in it to move the box.
+  **+ KEY** adds a framing key at the moment shown: with two or more, the box
+  moves from one to the next as the clip plays, and a drag moves the key
+  nearest the moment shown.
+- **Finding the notes.** **FIND** finds every note or hit in what the waveform
+  shows (show **ALL** for the whole file), each with a stretch of its own: from
+  10 ms before its hit to where it has died away or the next note starts,
+  whichever is first. **SENSITIVITY** says how soft a note may be and still be
+  found. Press a note's number to hear it as it would be made (with the song
+  stopped). **MAKE** makes an instrument of each, from the same file, named
+  after this one and tuned where it has a pitch; **CLEAR** forgets them.
+- **Level.** **LEVEL** sets the volume (and, for a quiet clip, a gain up to
+  200%) so the first 400 ms after the hit are as loud to the ear as every
+  other levelled instrument; **LEVEL ALL** does every instrument at once.
+  Loud to the ear means weighted as people hear (ITU-R BS.1770): a high
+  ringing note and a low thud of the same level are not the same loudness.
+  An instrument whose gain is a ramp keeps it, and only its volume changes.
+- **AUTO**, **TUNE** and **LOOP** do what they do on the instrument's panel.
+  **< BACK** or **Esc** goes back to the pattern. While the editor is open, the
+  note keys write nothing.
+
+Remote: `MUSIC CLIP OPEN <n>`, `CLOSE`, `VIEW <from> <to>`, `HEAD <t>`,
+`FIND [sensitivity 0-100]`, `HEAR <k>`, `MAKE`, `DRAG S|H|E|[|] <t>`,
+`LEVEL [<n>|ALL]`, `FOCUS <x> <y>`, `KEY`, and `MUSIC CLIP` alone for what it
+shows (the notes found as start/hit/end).
+
 **The demo song.** **DEMO** opens *Steel Circuit*, a 31-second song that comes
 with Deckboy: a kick, a bass and a lead that are clips, a snare and hats that
 are sound alone, and two moments of *Tears of Steel* that punch in on the bar.
