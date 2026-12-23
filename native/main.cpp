@@ -4241,6 +4241,7 @@ class App {
 #include "app/app_layer_style.ipp"
   // Neon Drift's own files (picture, logo, models) and seven colours
 #include "app/app_neon_drift.ipp"
+#include "app/app_face.ipp"
 #include "app/app_draw.ipp"
 #include "app/app_render_file.ipp"
 #include "app/app_slices.ipp"
@@ -9193,6 +9194,7 @@ class App {
   static constexpr int kSettingsActionDefaultsReset = 737;
   static constexpr int kSettingsActionDeskSettingsReset = 60509;   // RESET DESK SETTINGS, same card
   static constexpr int kSettingsActionDeskNamePrompt = 60510;      // Network > THIS DESK
+  static constexpr int kSettingsActionFaceBase = 60530;            // System > FACE: 60530-60541, a row each
   // OUTPUT LIMITER card (Settings > Audio): 736, 738 and 739 came free when the
   // encoder rows moved to 1540+. audit_actions.py check 4 is what says so.
   static constexpr int kSettingsActionOutputLimiterToggle = 736;

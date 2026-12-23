@@ -952,6 +952,13 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_audio_patch.py --exe ./build/Deckboy
 
+      # The little companion, your way: every FACE setting answers, a colour
+      # and a size show in the picture, your lines are kept, and the face is
+      # the desk's setting, never the show's.
+      - name: The face, your way
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_face.py --exe ./build/Deckboy
+
       # The Web Monitor keeps two minutes for its player's PAUSE and BACK 10 S
       # (dvr.m3u8) while OPEN STREAM stays the live window. The browser half
       # (--browser) needs Edge or Chrome and websocket-client, so it runs locally.

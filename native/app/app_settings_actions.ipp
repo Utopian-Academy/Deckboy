@@ -2499,6 +2499,10 @@
           triggerToast("clock off");
         }
         markProjectDirty();
+      } else if (sb.action >= kSettingsActionFaceBase && sb.action < kSettingsActionFaceBase + 12) {
+        static_assert(kFaceSettingRows == 12, "the FACE card's rows: change the range above with them");
+        // FACE (app_face.ipp): a row of the card.
+        handleFaceSettingsRow(sb.action - kSettingsActionFaceBase);
       } else if (sb.action == kSettingsActionCreaturesToggle) {
         // off -> when idle -> always -> off
         if (!project_.creaturesEnabled) {
