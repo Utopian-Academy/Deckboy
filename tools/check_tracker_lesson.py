@@ -121,8 +121,9 @@ def bass_line(song, pattern, row):
     return m.group(1).strip() if m else ""
 
 
-def walk(db, out, prefix, renders):
-    """Every card with SHOW ME, a picture of each; renders[step] runs on arriving there."""
+def walk(db, out, prefix, renders, after=None):
+    """Every card with SHOW ME, a picture of each; renders[step] runs on arriving
+    there, after[step] once SHOW ME has passed it."""
     step, count, reply = step_of(db)
     while step is not None:
         time.sleep(3.0)
@@ -143,6 +144,8 @@ def walk(db, out, prefix, renders):
         note("%s: step %d passes by what SHOW ME did" % (prefix, step), now == step + 1, reply)
         if now == step:
             break
+        if after and step in after:
+            after[step]()
         step = now
     return step, count
 
@@ -161,10 +164,10 @@ def mixer(db, out, ffmpeg):
             took["before"] = render(db, out, "mixer-before", ffmpeg, 14)
 
     def playing():
-        time.sleep(3.5)   # into row 20, where the filter opens
+        time.sleep(3.0)   # past row 20 (2.1 s in), where the filter opens
         snap(db, out, "mixer-07-playing")
 
-    step, count = walk(db, out, "mixer", {2: before, 7: playing})
+    step, count = walk(db, out, "mixer", {2: before}, {7: playing})
     note("the mixer lesson reaches its last card", step == count, step)
     song = db.send("MUSIC SONG")
     chain, knobs, picture = db.send("MUSIC FX 3"), db.send("MUSIC KNOB 3"), db.send("MUSIC PIC 3")
