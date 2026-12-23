@@ -6655,3 +6655,28 @@ upscaled copy ready, after the original	büyütülmüş kopya hazır, orijinalin
 UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: model GENERAL veya ANIMATION
 UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] veya STATUS
 the frames need about {1} GB free beside the show	kareler için gösterinin yanında yaklaşık {1} GB boş alan gerekir
+TURNTABLE	PİKAP
+PICTURE	GÖRÜNTÜ
+VINYL	PLAK
+LABEL	ETİKET
+MARBLE	MERMER
+SPLATTER	SIÇRAMA
+SPLIT	İKİYE BÖLÜNMÜŞ
+SMOKE	DUMAN
+YOUR PICTURE	KENDİ RESMİN
+THE CLIP	KLİP
+NAME	AD
+RINGS	HALKALAR
+TARGET	HEDEF
+getting ready	hazırlanıyor
+getting ready {1}%	hazırlanıyor %{1}
+nothing on the platter	platoda bir şey yok
+only clips and sounds can be scratched	yalnızca klipler ve sesler scratch yapılabilir
+this clip cannot be scratched	bu klip scratch yapılamaz
+longer than 20 minutes	20 dakikadan uzun
+the disk is full	disk dolu
+the deck is dark; play it first	deck karanlık; önce oynatın
+jog wheel	jog tekerleği
+turns	döner
+Vinyl colour	Plak rengi
+Label colour	Etiket rengi

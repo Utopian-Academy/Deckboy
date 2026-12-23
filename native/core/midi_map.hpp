@@ -45,7 +45,11 @@ namespace deckboy::midimap {
 enum class Source { Note, Cc, PitchBend, Program, Osc, Pressure, PolyPressure,
                     PadButton, PadAxis, PadStick, JoyButton, JoyAxis, JoyHat, JoyStick };
 // Repeat: a press, then again while it is held (a D-pad stepping a list).
-enum class Read { Knob, Encoder, Fine, Press, Hold, PressRelease, Play, Repeat };
+// Jog: a DJ controller's platter or jog wheel. Its STEPS go into {value}, as
+// many as came this frame, so the command turns something by what the hand did
+// (TURNTABLE JOG {value}); an endless encoder walks one value up and down its
+// range instead, and stops at the ends.
+enum class Read { Knob, Encoder, Fine, Press, Hold, PressRelease, Play, Repeat, Jog };
 
 inline bool isControllerSource(Source s) {
   return s == Source::PadButton || s == Source::PadAxis || s == Source::PadStick || s == Source::JoyButton ||
@@ -149,6 +153,7 @@ inline const char* readToken(Read r) {
     case Read::PressRelease: return "pressrelease";
     case Read::Play: return "play";
     case Read::Repeat: return "repeat";
+    case Read::Jog: return "jog";
     case Read::Knob: break;
   }
   return "knob";
@@ -162,6 +167,7 @@ inline std::optional<Read> readFromToken(const std::string& t) {
   if (t == "pressrelease") return Read::PressRelease;
   if (t == "play") return Read::Play;
   if (t == "repeat") return Read::Repeat;
+  if (t == "jog") return Read::Jog;
   return std::nullopt;
 }
 // What the MAP page calls each way of reading.
@@ -174,6 +180,7 @@ inline const char* readLabel(Read r) {
     case Read::PressRelease: return "press + release";
     case Read::Play: return "play";
     case Read::Repeat: return "press, repeats";
+    case Read::Jog: return "jog wheel";
     case Read::Knob: break;
   }
   return "knob 0-127";
@@ -422,7 +429,7 @@ inline std::string rowToLine(const Row& r) {
   if (!r.oscAddress.empty()) add("osc", r.oscAddress);
   add("read", readToken(r.read));
   if (r.read == Read::Hold) add("hold", formatNumber(r.holdSeconds));
-  if (r.read == Read::Encoder) add("enc", encoderToken(r.encoder));
+  if (r.read == Read::Encoder || r.read == Read::Jog) add("enc", encoderToken(r.encoder));
   add("cmd", r.command);
   if (!r.releaseCommand.empty()) add("release", r.releaseCommand);
   if (isContinuous(r.read) || r.source == Source::Osc || continuousSource(r.source)) {
@@ -1062,6 +1069,29 @@ inline std::vector<ControllerMap> controllerMaps() {
     m.rows.push_back(presetRow(Source::Note, 0, 97, Read::Press, "DECKPREV"));
     maps.push_back(std::move(m));
   }
+  // Pioneer DDJ-400 and DDJ-FLX4: the two PLATTERS, for playlists that are
+  // turntables (deck 1 is DJ deck A, deck 2 is B). Numbers from Mixxx's own
+  // mappings of both (read 2026-12-23): on channel 1 and 2, CC 34 the platter
+  // with VINYL on, CC 35 with it off, CC 33 the outer ring, all counted from
+  // 64; note 54 a hand on the platter; 720 steps a turn. Not tried on a unit
+  // here. The rest of the controller is left for LEARN.
+  {
+    ControllerMap m {"ddj400", "Pioneer DDJ-400 / DDJ-FLX4 (platters)", {}};
+    for (int deck = 0; deck < 2; ++deck) {
+      const std::string which = deck == 0 ? "TURNTABLE A " : "TURNTABLE B ";
+      Row touch = presetRow(Source::Note, deck + 1, 54, Read::PressRelease, which + "HOLD");
+      touch.releaseCommand = which + "RELEASE";
+      touch.feedback = false;
+      m.rows.push_back(touch);
+      for (const int cc : {34, 35, 33}) {
+        Row turn = presetRow(Source::Cc, deck + 1, cc, Read::Jog, which + "JOG {value} 720");
+        turn.encoder = EncoderMode::Offset64;
+        turn.feedback = false;
+        m.rows.push_back(turn);
+      }
+    }
+    maps.push_back(std::move(m));
+  }
   return maps;
 }
 
@@ -1080,6 +1110,7 @@ struct Action {
   std::string note;            // for the monitor: why nothing ran, or what waits
   double value = 0.0;          // continuous rows: the number sent
   bool continuous = false;
+  int steps = 0;               // a jog wheel's: how far it turned this frame
 };
 
 // What a row's target is worth right now, in the command's own units, when
@@ -1109,6 +1140,7 @@ class Engine {
                               const std::vector<int>& claimedNotes = {}) {
     std::vector<Action> out;
     std::map<std::pair<int, int>, std::size_t> latest;  // continuous row -> slot in out
+    std::map<std::pair<int, int>, std::size_t> turned;  // jog row -> slot in out
     for (int mi = 0; mi < static_cast<int>(messages.size()); ++mi) {
       const Message& m = messages[static_cast<std::size_t>(mi)];
       // A note a cue's own TRIGGERS took is answered, even if no row is.
@@ -1138,6 +1170,22 @@ class Engine {
           std::optional<Action> a = handle(o, i, r, m, nowSec, current);
           if (!a) continue;
           a->message = mi;
+          if (a->steps != 0) {
+            // A wheel's steps ADD UP: forty messages are one turn of forty.
+            const auto key = std::make_pair(static_cast<int>(o), i);
+            const auto it = turned.find(key);
+            if (it != turned.end()) {
+              a->steps += out[it->second].steps;
+              a->value = a->steps;
+              a->command = expandCommand(r.command, m, std::to_string(a->steps));
+              out[it->second] = *a;
+              continue;
+            }
+            turned[key] = out.size();
+            out.push_back(*a);
+            continue;
+          }
+          if (!a->continuous) turned.clear();  // a hand on or off the wheel keeps its place among the steps
           if (a->continuous) {
             const auto key = std::make_pair(static_cast<int>(o), i);
             auto it = latest.find(key);
@@ -1212,6 +1260,7 @@ class Engine {
     bool holdFired = false;
     Message holdMessage;       // a hold's or a repeat's message
     double repeatNext = -1.0;  // when a held Repeat row runs again, -1 when let go
+    EncoderMode wheel = EncoderMode::Auto;  // a jog wheel's way of counting, once it has shown it
   };
   static constexpr double kRepeatFirst = 0.40;
   static constexpr double kRepeatEvery = 0.12;
@@ -1222,6 +1271,18 @@ class Engine {
     Action a;
     a.origin = o;
     a.row = i;
+    if (r.read == Read::Jog) {
+      if (m.source != Source::Cc) return std::nullopt;
+      // A wheel spun hard sends steps far past the ones "auto" can tell apart,
+      // so the first slow ones say how it counts and the rest are read so.
+      if (r.encoder == EncoderMode::Auto && st.wheel == EncoderMode::Auto) st.wheel = guessEncoder({m.value});
+      const int d = encoderDelta(r.encoder == EncoderMode::Auto ? st.wheel : r.encoder, m.value);
+      if (d == 0) return std::nullopt;
+      a.steps = d;
+      a.value = d;
+      a.command = expandCommand(r.command, m, std::to_string(d));
+      return a;
+    }
     // Keys first.
     if (!isContinuous(r.read) && !continuousSource(r.source)) {
       const bool press = m.source == Source::Note ? m.on

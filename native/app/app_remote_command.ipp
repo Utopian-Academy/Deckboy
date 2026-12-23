@@ -5430,6 +5430,10 @@
       handleDeckEqCommand(parts);
       return;
     }
+    if (command == "TURNTABLE") {   // a playlist's record, held and moved (app_turntable.ipp)
+      handleTurntableCommand(parts);
+      return;
+    }
     if (command == "VJ") {
       if (handleVjSoundCommand(parts)) return;   // VJ SOUND: the crossfader on sound (app_dj_mix.ipp)
       const std::string sub = parts.size() < 2 ? std::string("STATUS") : toUpper(parts[1]);
@@ -7579,6 +7583,7 @@
         endMotionZoneDrag();
         endDrawEditorDrag();
         endMaskEditorDrag();
+        liftFromTurntable(0);
         // A cue row held by CLICK HOLD: let go where HOVER left it, as a real
         // mouse-up does (app_update.ipp) -- over the monitor, into the Surf.
         if (drag_.active && drag_.moving && drag_.cueIndex >= 0) {
@@ -7635,6 +7640,7 @@
                 dispatchQuickAction(activeValueScrub_.clickAction, activeValueScrub_.param);
               }
             }
+            liftFromTurntable(0);
           }
         }
         // Reports WHICH modal was up afterwards. A click that lands on a

@@ -6661,3 +6661,28 @@ upscaled copy ready, after the original	放大副本已就绪，位于原片之�
 UPSCALE: the model is GENERAL or ANIMATION	UPSCALE：模型为 GENERAL 或 ANIMATION
 UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] 或 STATUS
 the frames need about {1} GB free beside the show	帧数所需：演出旁约 {1} GB 可用空间
+TURNTABLE	唱盘
+PICTURE	画面
+VINYL	唱片
+LABEL	唱片标
+MARBLE	大理石纹
+SPLATTER	泼溅
+SPLIT	双拼
+SMOKE	烟雾
+YOUR PICTURE	你的图片
+THE CLIP	片段
+NAME	名称
+RINGS	圆环
+TARGET	靶心
+getting ready	准备中
+getting ready {1}%	准备中 {1}%
+nothing on the platter	唱盘上没有内容
+only clips and sounds can be scratched	只有片段和声音可以搓碟
+this clip cannot be scratched	此片段无法搓碟
+longer than 20 minutes	超过 20 分钟
+the disk is full	磁盘已满
+the deck is dark; play it first	该唱机没有画面；请先播放
+jog wheel	慢速转盘
+turns	转动
+Vinyl colour	唱片颜色
+Label colour	唱片标颜色

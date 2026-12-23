@@ -107,6 +107,8 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/direction_bake.hpp"
 #include "core/upscale_job.hpp"
 #include "engine/direction_remux.hpp"
+#include "engine/scratch_copy.hpp"
+#include "core/turntable_art.hpp"
 #include "core/pixel_effects.hpp"
 #include "core/pattern_helpers.hpp"
 #include "core/av_sync_analyser.hpp"
@@ -2925,6 +2927,7 @@ class App {
     }
     if (controlRenderer_) {
       purgeTextTextureCache(controlRenderer_);
+      destroyTurntables();
       releasePreviewTransitionRuntime();
       Primitives::forgetChromeRenderer(controlRenderer_); SDL_DestroyRenderer(controlRenderer_);
       controlRenderer_ = nullptr;
@@ -4251,6 +4254,7 @@ class App {
 #include "app/app_routing_map.ipp"
 #include "app/app_dj_mix.ipp"
 #include "app/app_dj_tempo.ipp"
+#include "app/app_turntable.ipp"
 #include "app/app_layer_style.ipp"
   // Neon Drift's own files (picture, logo, models) and seven colours
 #include "app/app_neon_drift.ipp"

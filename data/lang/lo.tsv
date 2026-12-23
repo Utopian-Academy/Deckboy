@@ -6571,3 +6571,28 @@ upscaled copy ready, after the original	ສຳເນົາຂະຫຍາຍພ�
 UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: ໂມເດວແມ່ນ GENERAL ຫຼື ANIMATION
 UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] ຫຼື STATUS
 the frames need about {1} GB free beside the show	ເຟຣມຕ້ອງການພື້ນທີ່ຫວ່າງປະມານ {1} GB ຂ້າງໂຊ
+TURNTABLE	ເຄື່ອງຫຼິ້ນແຜ່ນສຽງ
+PICTURE	ຮູບພາບ
+VINYL	ແຜ່ນສຽງ
+LABEL	ປ້າຍ
+MARBLE	ລາຍຫິນອ່ອນ
+SPLATTER	ລາຍສາດສີ
+SPLIT	ສອງສີ
+SMOKE	ຄວັນ
+YOUR PICTURE	ຮູບຂອງທ່ານ
+THE CLIP	ຄລິບ
+NAME	ຊື່
+RINGS	ວົງແຫວນ
+TARGET	ເປົ້າ
+getting ready	ກຳລັງກຽມ
+getting ready {1}%	ກຳລັງກຽມ {1}%
+nothing on the platter	ບໍ່ມີຫຍັງຢູ່ເທິງຈານໝຸນ
+only clips and sounds can be scratched	ສະແຄຣດໄດ້ສະເພາະຄລິບ ແລະ ສຽງ
+this clip cannot be scratched	ຄລິບນີ້ສະແຄຣດບໍ່ໄດ້
+longer than 20 minutes	ຍາວກວ່າ 20 ນາທີ
+the disk is full	ດິສເຕັມ
+the deck is dark; play it first	deck ມືດຢູ່; ຫຼິ້ນກ່ອນ
+jog wheel	ລໍ້ jog
+turns	ໝຸນ
+Vinyl colour	ສີແຜ່ນສຽງ
+Label colour	ສີປ້າຍ

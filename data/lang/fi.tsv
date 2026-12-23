@@ -6660,3 +6660,29 @@ upscaled copy ready, after the original	skaalattu kopio valmis, alkuperäisen j�
 UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: malli on GENERAL tai ANIMATION
 UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] tai STATUS
 the frames need about {1} GB free beside the show	ruudut tarvitsevat noin {1} GB vapaata tilaa esityksen vieressä
+TURNTABLE	LEVYSOITIN
+LOOK	ULKOASU
+PICTURE	KUVA
+VINYL	VINYYLI
+LABEL	ETIKETTI
+MARBLE	MARMORI
+SPLATTER	ROISKE
+SPLIT	JAETTU
+SMOKE	SAVU
+YOUR PICTURE	OMA KUVA
+THE CLIP	KLIPPI
+NAME	NIMI
+RINGS	RENKAAT
+TARGET	MAALITAULU
+getting ready	valmistellaan
+getting ready {1}%	valmistellaan {1}%
+nothing on the platter	lautasella ei ole mitään
+only clips and sounds can be scratched	vain klippejä ja ääniä voi skrätsätä
+this clip cannot be scratched	tätä klippiä ei voi skrätsätä
+longer than 20 minutes	yli 20 minuuttia
+the disk is full	levy on täynnä
+the deck is dark; play it first	dekki on pimeä; toista se ensin
+jog wheel	jog-pyörä
+turns	pyörii
+Vinyl colour	Vinyylin väri
+Label colour	Etiketin väri

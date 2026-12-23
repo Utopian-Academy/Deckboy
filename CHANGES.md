@@ -36,6 +36,16 @@
 ### AI upscale
 - New: **a sharper, bigger copy of a video cue**, made by Real-ESRGAN in the encoder queue. `UPSCALE 2|3|4 [GENERAL|ANIMATION]` on the selected cue: **general** is for film and camera pictures, **animation** for drawn ones. The copy arrives as a new cue right after the original, which keeps its own file, with the original's sound. It is never made bigger than 3840x2160, and a job the drive has no room for is refused before it starts. Real-ESRGAN's realesrgan-ncnn-vulkan goes in an `upscaler` folder beside Deckboy (or `DECKBOY_UPSCALER`); `UPSCALE STATUS` says whether it was found.
 
+### Turntables
+- New: **a deck can be a turntable.** In the Clip Grid, TURNTABLE on a deck's picture puts a record there. Hold it with the mouse, a finger or a DJ controller's jog wheel, pull it back, push it on, spin it back and let go: the clip's picture and sound follow it both ways, from one place, with the pitch following the speed. Push the platter's edge to bend the speed. Remote: `TURNTABLE`. See MANUAL, *Turntables*.
+- New: **the records have looks**, one per deck, saved with the show: black, colour, marble, splatter, split, smoke, your own picture, or the clip playing on the record itself; a label with the clip's name, rings, a target or your picture; ten ready-made ones.
+- Clips that can only be played forwards get a scratch copy (Motion JPEG, at most 1920 pixels on the longest side) in `_converted/` the first time they are live on a turntable.
+- New in the MIDI map: a **jog wheel** way of reading, whose steps add up into `{value}`, and a ready-made map for the platters of the Pioneer DDJ-400 and DDJ-FLX4 (from published numbers, not yet tried on one).
+
+### Fixed
+- Recordings no longer stall at the start with ffmpeg 6.1, the version Ubuntu 24.04 installs: every take there was an empty file.
+- A clip in Motion JPEG converts its colours with one scaler for the whole clip, not a new one for every frame.
+
 ### Tracker
 - New: **the music tracker's clip editor.** Pressing an instrument's **REGION** opens its whole file: a waveform with a strip of pictures, where its start, hit, end and loop are dragged and heard, and the tile's framing is dragged on the picture (with keys, to move as it plays). **FIND** finds every note or hit in a long take, each cut from just before its hit to before the next, and **MAKE** turns them into instruments, tuned. **LEVEL** and **LEVEL ALL** bring instruments to one loudness, to the ear. Remote: `MUSIC CLIP`. See MANUAL §11a, The clip editor.
 - New: **the tracker has a music mode.** SHOW | MUSIC beside the TILES and TRACKER tabs switches it. SHOW is the master tracker as before. MUSIC is a tracker in the style of PoopTracker and FastTracker 2, where each note plays a stretch of a video or a sound file: pitched by speed, with a hit point that lands on the beat, loops, an ADSR envelope, pan, reverb and the FT2 effects, plus three for the picture (punch, invert and grow). Songs and `.poop` files from PoopTracker open in it. See MANUAL §11a.

@@ -834,6 +834,15 @@ void MediaEngine::refreshActiveCueRuntime(const Cue* updatedCue) {
     return;
   }
 
+  if (vinylEngaged_) {
+    // A new speed only: the platter takes it on its next turn (updateVinyl).
+    double in = 0.0, out = 0.0;
+    playedRangeFor(*activeCue_, in, out);
+    if (std::abs(in - cueInPointSeconds_) < 0.0004 && std::abs(out - cueOutPointSeconds_) < 0.0004) {
+      return;
+    }
+  }
+
   double absoluteSeconds = cueInPointSeconds_ + position();
   playedRangeFor(*activeCue_, cueInPointSeconds_, cueOutPointSeconds_);
   duration_ = std::max(0.01, cueOutPointSeconds_ - cueInPointSeconds_);
@@ -935,7 +944,7 @@ void MediaEngine::applyActiveCueTrimEdit(const Cue& cue) {
   // (audit 2026-12-12, F1; the ffmpeg path was fine). Re-planned the way an
   // in-point move is: the decode restarts where it is, the picture held.
   const bool seamlessPassPlanned = loopAtPassEnd_.load() && decodersRunning_ && loopPassSeconds_ > 0.0;
-  if (inMoved || (outMoved && seamlessPassPlanned)) {
+  if (inMoved || (outMoved && seamlessPassPlanned) || vinylEngaged_) {
     refreshActiveCueRuntime(&cue);
     return;
   }
@@ -964,8 +973,8 @@ void MediaEngine::setAudioDevice(SDL_AudioStream* stream, int channels) {
       audioDeviceChannels_.store(std::clamp(channels, 2, kMaxAudioMatrixOuts));
     }
   }
-  if (audioStream_ && tapeSpeed_ != 1.0) {
-    SDL_SetAudioStreamFrequencyRatio(audioStream_, static_cast<float>(tapeSpeed_));
+  if (audioStream_ && streamRatio() != 1.0) {
+    SDL_SetAudioStreamFrequencyRatio(audioStream_, static_cast<float>(streamRatio()));
   }
   if (audioStream_) {
     SDL_ClearAudioStream(audioStream_);
@@ -1015,6 +1024,12 @@ void MediaEngine::detachAudioDevice() {
 
 void MediaEngine::play() {
   if (!activeCue_) return;
+  if (vinylEngaged_) {
+    state_ = TransportState::Playing;
+    scratch_->platter().setMotor(true);
+    setOutputPaused(false);
+    return;
+  }
   // A cue racked and then started: ONCE counts from the start.
   if (state_ != TransportState::Playing && state_ != TransportState::Paused)
     deckboy::effects::noteLfoCueTaken(activeCue_->id, deckboy::effects::readLfoClock().seconds);
@@ -1066,6 +1081,13 @@ void MediaEngine::play() {
 // For video/audio, this pauses the SDL audio device and freezes the clock.
 void MediaEngine::pause() {
   if (!activeCue_) return;
+  if (vinylEngaged_) {
+    // The motor stops and the record with it; the sound stays open, for a hand.
+    state_ = TransportState::Paused;
+    pausedPosition_ = currentPosition_;
+    scratch_->platter().setMotor(false);
+    return;
+  }
   if (isSourceCueKind(activeCue_->kind)) {
     if (isSourceCapturing_) {
       stopDecoderThreads();
@@ -1224,6 +1246,10 @@ void MediaEngine::stop(bool clearVisual) {
   pausedPosition_ = 0.0;
   currentPosition_ = 0.0;
   applyVisualClear();
+  if (vinylEngaged_) {
+    scratch_->platter().setMotor(false);
+    return;
+  }
   if (audioStream_) {
     setOutputPaused(true);
   }
@@ -1267,6 +1293,10 @@ void MediaEngine::seek(double seconds, bool clearVisualFrame) {
   while (nextPausePointIdx_ < pausePoints_.size() && pausePoints_[nextPausePointIdx_] <= clamped) {
     ++nextPausePointIdx_;
   }
+  if (vinylEngaged_ && !clearVisualFrame) {
+    scratch_->platter().jump(clamped);   // no decoder to start again
+    return;
+  }
   clearTransitionTexture();
   if (clearVisualFrame) {
     clearTexture();
@@ -1300,6 +1330,8 @@ void MediaEngine::seek(double seconds, bool clearVisualFrame) {
   }
 }
 
+#include "media_engine_vinyl.ipp"
+
 // Set the playback volume (0.0–1.0). Atomic store — safe to call from any thread.
 // The audio decode thread reads this each sample pair via volume_.load() to scale PCM output.
 void MediaEngine::setVolume(float value) {
@@ -1326,6 +1358,9 @@ void MediaEngine::setPausePoints(std::vector<double> points) {
 double MediaEngine::position() const {
   if (!activeCue_) {
     return 0.0;
+  }
+  if (vinylEngaged_) {
+    return std::clamp(scratch_->heardPlace(), 0.0, duration_);
   }
   if (state_ == TransportState::Playing) {
     auto now = std::chrono::steady_clock::now();
@@ -1498,6 +1533,10 @@ void MediaEngine::update() {
   }
 
   if (!activeCue_) {
+    return;
+  }
+  if (vinylEngaged_) {
+    updateVinyl();
     return;
   }
 
@@ -8452,6 +8491,12 @@ void MediaEngine::stopDecoderThreads() {
   if (audioThread_.joinable()) {
     audioThread_.join();
   }
+  if (vinylEngaged_) {
+    // Whatever starts next is the ordinary decoders, at the ordinary ratio.
+    scratch_->stopPictures();
+    vinylEngaged_ = false;
+    applyTapeRatio();
+  }
 
   videoProcess_.stop();  // now safe to close readFd
   audioProcess_.stop();
@@ -9520,7 +9565,7 @@ void MediaEngine::setExternalAudioSink(ExternalAudioSink sink) {
   // would let the paused cue play on.
   if (externalSink_.pause) externalSink_.pause(outputPaused_);
   // And at the deck's speed, or arming mid-ramp would play it at 1x.
-  if (externalSink_.ratio) externalSink_.ratio(tapeSpeed_);
+  if (externalSink_.ratio) externalSink_.ratio(streamRatio());
 }
 
 void MediaEngine::setOutputPaused(bool paused) {
@@ -9789,14 +9834,14 @@ void MediaEngine::applyEffectiveTapeSpeed(double speed) {
     playbackClockStart_ = std::chrono::steady_clock::now();
   }
   tapeSpeed_ = speed;
-  tapeSpeedAudio_.store(speed, std::memory_order_relaxed);
   applyTapeRatio();
 }
 
 // Every stream this deck writes plays at the ratio: SDL resamples on the way
 // out, which is what moves the pitch. Main thread, which owns the streams.
 void MediaEngine::applyTapeRatio() {
-  const float ratio = static_cast<float>(tapeSpeed_);
+  tapeSpeedAudio_.store(streamRatio(), std::memory_order_relaxed);
+  const float ratio = static_cast<float>(streamRatio());
   if (audioStream_) {
     SDL_SetAudioStreamFrequencyRatio(audioStream_, ratio);
   }
@@ -9810,7 +9855,7 @@ void MediaEngine::applyTapeRatio() {
   }
   // And through ASIO, where the driver's converter for this engine does it.
   if (externalSink_.ratio) {
-    externalSink_.ratio(tapeSpeed_);
+    externalSink_.ratio(streamRatio());
   }
 }
 

@@ -39,6 +39,8 @@
     int styleColour = -1;       // a layer style's colour (deckboy::style::StyleColour), not an effect
     int isfInput = -1;          // a shader cue's colour input (app_isf.ipp), not an effect
     int neonColour = -1;        // one of a Neon Drift cue's seven own colours (app_neon_drift.ipp)
+    int vinylColour = -1;       // one of a turntable's four colours (app_turntable.ipp)
+    std::uint64_t vinylDeck = 0;   // on the playlist with this key
     SDL_Rect anchor {};         // the chip that opened it
     SDL_Rect panel {};
     bool sampling = false;
@@ -214,6 +216,7 @@
     }
     if (colourPicker_.isfInput >= 0) return isfColourTarget() != nullptr;
     if (colourPicker_.neonColour >= 0) return neonColourTarget() != nullptr;
+    if (colourPicker_.vinylColour >= 0) return vinylColourTarget() != nullptr;
     if (colourPicker_.colourFill) {
       Cue* cue = selectedCueMutable();
       return cue && cue == colourPicker_.cue && cueIsColourFill(*cue);
@@ -231,6 +234,7 @@
       return set ? set->name : std::string("colour");
     }
     if (colourPicker_.neonColour >= 0) return "colour " + std::to_string(colourPicker_.neonColour + 1);
+    if (colourPicker_.vinylColour >= 0) return colourPicker_.vinylColour < 2 ? "Vinyl colour" : "Label colour";
     if (colourPicker_.backdrop) return "backdrop";
     if (colourPicker_.colourFill) return "colour";
     if (colourPicker_.subtitle) return "subtitles";
@@ -245,6 +249,7 @@
   std::string colourPickerTitle() {
     if (colourPicker_.isfInput >= 0) return "Shader - " + colourPickerLabel();
     if (colourPicker_.neonColour >= 0) return "Neon Drift - " + colourPickerLabel();
+    if (colourPicker_.vinylColour >= 0) return colourPickerLabel();
     if (colourPicker_.colourFill) return "Colour";
     if (colourPicker_.subtitle) return "Subtitles - colour";
     if (colourPicker_.styleColour >= 0) return "Style - " + colourPickerLabel();
@@ -368,6 +373,20 @@
       markProjectDirty();
       return true;
     }
+    if (colourPicker_.vinylColour >= 0) {
+      std::uint32_t* field = vinylColourTarget();
+      if (!field) {
+        closeColourPicker();
+        return false;
+      }
+      pushUndoSnapshot();
+      *field = rgb;
+      recentColours_.erase(std::remove(recentColours_.begin(), recentColours_.end(), rgb), recentColours_.end());
+      recentColours_.insert(recentColours_.begin(), rgb);
+      if (recentColours_.size() > 10) recentColours_.resize(10);
+      markProjectDirty();
+      return true;
+    }
     if (colourPicker_.styleColour >= 0) {
       pushUndoSnapshot();
       const auto which = static_cast<deckboy::style::StyleColour>(colourPicker_.styleColour);
@@ -438,6 +457,10 @@
     if (colourPicker_.neonColour >= 0) {
       const int* field = neonColourTarget();
       return field ? static_cast<std::uint32_t>(*field) & 0xFFFFFF : 0xFFFFFF;
+    }
+    if (colourPicker_.vinylColour >= 0) {
+      const std::uint32_t* field = vinylColourTarget();
+      return field ? *field & 0xFFFFFF : 0xFFFFFF;
     }
     if (colourPicker_.backdrop) {
       Cue* cue = selectedCueMutable();

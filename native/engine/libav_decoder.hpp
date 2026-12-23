@@ -117,6 +117,11 @@ struct VideoOpenParams {
   // valid reference are driver-dependent (may smear, may error, may reset),
   // and the error run would trip kMaxConsecutiveErrors and kill the decode.
   bool datamosh = false;
+  // Any frame at any moment (frameAt below), for a deck under a hand. Only
+  // for a file whose every frame stands alone. Decoded in software, with the
+  // threads inside one frame: frame threads hand a picture over several
+  // pictures late, which is no use to a hand.
+  bool randomAccess = false;
 };
 
 class VideoPipeline {
@@ -140,6 +145,11 @@ class VideoPipeline {
   // starts the clip again. False when the stream cannot seek; the caller
   // reopens instead.
   bool rewind();
+
+  // The frame on screen at `seconds`, wherever the last one was, with
+  // VideoOpenParams::randomAccess. False when it cannot be read; the pipeline
+  // stays usable for the next one.
+  bool frameAt(double seconds, DecodedFrame& out);
 
   bool zeroCopyActive() const;         // frames carry GPU payloads
   void* device() const;                // ID3D11Device* in use (null in CPU/sw mode)

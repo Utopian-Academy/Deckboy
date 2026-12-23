@@ -534,6 +534,33 @@ struct VideoPipeline::Impl {
     return true;
   }
 
+  // See VideoOpenParams::randomAccess.
+  bool frameAt(double seconds, DecodedFrame& out) {
+    if (interrupt.load() || !fmtCtx || streamIndex < 0) {
+      return false;
+    }
+    const int64_t ts = static_cast<int64_t>(std::max(0.0, seconds) / av_q2d(timeBase));
+    if (av_seek_frame(fmtCtx, streamIndex, ts, AVSEEK_FLAG_BACKWARD) < 0) {
+      return false;
+    }
+    drainSent = false;
+    finished = false;
+    havePending = false;
+    consecutiveErrors = 0;
+    if (hapMode) {
+      return readHapFrame(out);
+    }
+    avcodec_flush_buffers(codecCtx);
+    dropBeforeSeconds = std::max(0.0, seconds);
+    for (int budget = 0; budget < 64; ++budget) {
+      const int produced = pumpOnce(out);
+      if (produced != 0) {
+        return produced > 0;
+      }
+    }
+    return false;
+  }
+
   // Pull one HAP packet and expand it. Output is ordinary RGBA32 in the same
   // DecodedFrame the rest of the engine already handles, so nothing downstream
   // needs to know this cue came from HAP.
@@ -611,6 +638,12 @@ struct VideoPipeline::Impl {
     streamIndex = av_find_best_stream(fmtCtx, AVMEDIA_TYPE_VIDEO, -1, -1, &codec, 0);
     if (streamIndex < 0 || !codec) {
       return false;
+    }
+    if (params.randomAccess) {
+      tryHw = false;
+      for (unsigned i = 0; i < fmtCtx->nb_streams; ++i) {
+        if (static_cast<int>(i) != streamIndex) fmtCtx->streams[i]->discard = AVDISCARD_ALL;
+      }
     }
     AVStream* stream = fmtCtx->streams[streamIndex];
     if (streamHasRotation(stream)) {
@@ -766,6 +799,10 @@ struct VideoPipeline::Impl {
     }
     codecCtx->get_format = &pickDecodeFormat;
     codecCtx->thread_count = decodeThreadCount(useHw);
+    if (params.randomAccess) {
+      codecCtx->thread_type = FF_THREAD_SLICE;
+      codecCtx->flags |= AV_CODEC_FLAG_LOW_DELAY;
+    }
     if (avcodec_open2(codecCtx, codec, nullptr) < 0) {
       return false;
     }
@@ -1270,7 +1307,14 @@ struct VideoPipeline::Impl {
 
     const AVPixelFormat dstFormat =
       params.format == FramePixelFormat::NV12 ? AV_PIX_FMT_NV12 : AV_PIX_FMT_RGBA;
-    swsCtx = sws_getCachedContext(swsCtx, src->width, src->height, srcFormat,
+    // A JPEG's own formats (YUVJ...) are the plain ones, full range, and the
+    // range is set below. The scaler renames them inside itself, so asked for
+    // one by that name its cached context never matched, and every frame of a
+    // Motion JPEG clip built a new one.
+    const AVPixelFormat plainFormat = srcFormat == AV_PIX_FMT_YUVJ420P ? AV_PIX_FMT_YUV420P
+                                    : srcFormat == AV_PIX_FMT_YUVJ422P ? AV_PIX_FMT_YUV422P
+                                    : srcFormat == AV_PIX_FMT_YUVJ444P ? AV_PIX_FMT_YUV444P : srcFormat;
+    swsCtx = sws_getCachedContext(swsCtx, src->width, src->height, plainFormat,
                                   dstW, dstH, dstFormat, SWS_FAST_BILINEAR,
                                   nullptr, nullptr, nullptr);
     if (!swsCtx) {
@@ -1352,6 +1396,8 @@ void* VideoPipeline::device() const {
 }
 
 bool VideoPipeline::rewind() { return impl_->rewind(); }
+
+bool VideoPipeline::frameAt(double seconds, DecodedFrame& out) { return impl_->frameAt(seconds, out); }
 
 void VideoPipeline::requestStop() { impl_->interrupt.store(true); }
 

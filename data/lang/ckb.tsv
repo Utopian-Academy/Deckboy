@@ -6663,3 +6663,28 @@ upscaled copy ready, after the original	کۆپیی گەورەکراو ئاماد
 UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: مۆدێل دەبێت GENERAL یان ANIMATION بێت
 UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] یان STATUS
 the frames need about {1} GB free beside the show	چوارچێوەکان نزیکەی {1} GB شوێنی بەتاڵیان پێویستە لە تەنیشت نمایشەکە
+TURNTABLE	سەکۆی قەوان
+PICTURE	وێنە
+VINYL	قەوان
+LABEL	لەیبڵ
+MARBLE	مەڕمەڕ
+SPLATTER	پرژە
+SPLIT	دوو بەش
+SMOKE	دووکەڵ
+YOUR PICTURE	وێنەی تۆ
+THE CLIP	کلیپەکە
+NAME	ناو
+RINGS	ئەڵقەکان
+TARGET	ئامانج
+getting ready	ئامادە دەکرێت
+getting ready {1}%	ئامادە دەکرێت {1}%
+nothing on the platter	هیچ لەسەر قەوانەکە نییە
+only clips and sounds can be scratched	تەنها کلیپ و دەنگ دەتوانرێت سکراچ بکرێن
+this clip cannot be scratched	ئەم کلیپە ناتوانرێت سکراچ بکرێت
+longer than 20 minutes	درێژترە لە 20 خولەک
+the disk is full	دیسکەکە پڕە
+the deck is dark; play it first	دێکەکە تاریکە؛ سەرەتا لێی بدە
+jog wheel	چەرخی جۆگ
+turns	دەسووڕێت
+Vinyl colour	ڕەنگی قەوان
+Label colour	ڕەنگی لەیبڵ

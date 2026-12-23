@@ -1068,6 +1068,7 @@
       case mm::Read::Hold: return midiMapTr("hold {n} s", mm::formatNumber(r.holdSeconds));
       case mm::Read::PressRelease: return "press + release";
       case mm::Read::Play: return "plays";
+      case mm::Read::Jog: return "turns";
       case mm::Read::Press:
         if (!mm::continuousSource(r.source) && !(r.source == mm::Source::Osc)) return "on press";
         break;
@@ -1276,7 +1277,7 @@
       SDL_Rect readBtn = settingsRow(bx, bw, by, rowH, "Read as", gap);
       drawUIValueControl(readBtn, mm::readLabel(r.read));
       settingsBtns_.push_back({readBtn, kSettingsActionMidiMapRead, "midimap_read"});
-      if (r.read == mm::Read::Encoder) {
+      if (r.read == mm::Read::Encoder || r.read == mm::Read::Jog) {
         SDL_Rect encBtn = settingsRow(bx, bw, by, rowH, "Encoder", gap);
         drawUIValueControl(encBtn, mm::encoderToken(r.encoder));
         settingsBtns_.push_back({encBtn, kSettingsActionMidiMapEncoder, "midimap_encoder"});
@@ -1485,13 +1486,17 @@
       case kSettingsActionMidiMapRead: {
         std::vector<std::pair<std::string, std::string>> choices;
         for (mm::Read k : {mm::Read::Knob, mm::Read::Encoder, mm::Read::Fine, mm::Read::Press,
-                           mm::Read::Hold, mm::Read::PressRelease, mm::Read::Play}) {
+                           mm::Read::Hold, mm::Read::PressRelease, mm::Read::Play, mm::Read::Jog}) {
           choices.push_back({mm::readToken(k), mm::readLabel(k)});
         }
         openDropdown("midimap.read", sb.rect, choices, mm::readToken(row->read), [this](const std::string& v) {
           midiMapEditRow([&](mm::Row& r) {
             if (auto k = mm::readFromToken(v)) {
               r.read = *k;
+              // A jog wheel turns something: the turntable, until told otherwise.
+              if (r.read == mm::Read::Jog && r.command.rfind("TURNTABLE", 0) != 0) {
+                r.command = "TURNTABLE JOG {value}";
+              }
               // Play is a keyboard: give it the synth's two commands.
               if (r.read == mm::Read::Play && r.releaseCommand.empty()) {
                 r.command = "SYNTHNOTEON {note} {velocity}";
