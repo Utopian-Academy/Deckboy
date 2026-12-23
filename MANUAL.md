@@ -280,7 +280,8 @@ they look, so every theme works with every layout. Pick one in
 - **Theatre**: GO and the cue standing by (pre-wait, action, post-wait, what
   follows) with its notes; the cue list in dense rows; every cue running now.
 - **Clip Grid**: for VJs, laid out as DJ software is: deck A and deck B with
-  the mixer between them, and the clips as a grid.
+  the mixer between them, and the clips as a grid. Either deck can be a
+  turntable you scratch (see *Turntables*).
 - **Cue Stack**: GO, the cue standing by and the running cue's countdown; big
   rows with pre-wait, action, post-wait and continue; the stage manager's notes.
 - **Console**: a vision mixer: a PROGRAM bus that cuts, a PRESET bus that picks
@@ -903,7 +904,8 @@ with another row, or with a cue's own TRIGGERS note; both answer.
   itself.
 - **READY-MADE...** adds rows for a KORG nanoKONTROL2, a Novation Launch
   Control XL (factory template 1), an AKAI APC mini mk2 or an AKAI APC40 mkII
-  (generic mode), in their factory layouts. Strips 1–8 are playlists 1–8. A
+  (generic mode), in their factory layouts, and for the platters of a Pioneer
+  DDJ-400 or DDJ-FLX4 (see *Turntables*). Strips 1–8 are playlists 1–8. A
   built-in row on one of the same controls (CC 7 is a fader on most of these)
   is switched off, and the toast says so.
 
@@ -914,6 +916,8 @@ Choose a row to edit it, in three steps:
    - **knob 0-127** — 64 is the exact centre.
    - **endless encoder** — one step left or right per message; *auto* reads
      the two common kinds.
+   - **jog wheel** — a DJ controller's platter: `{value}` is how many steps it
+     turned, so it is for `TURNTABLE JOG {value}` (see *Turntables*).
    - **14-bit** — a fader that sends CC *n* and CC *n+32*.
    - **press**, **hold** (fires only once held for the time you set, for
      PANIC and the like), **press + release** (two commands, for momentary
@@ -980,13 +984,13 @@ Over the control port:
 | `MIDIMAP SET COMPUTER\|SHOW <row> <fields>` · `MIDIMAP REMOVE COMPUTER\|SHOW <row>` | Changes or removes one |
 | `MIDIMAP CLEAR COMPUTER\|SHOW` · `MIDIMAP RESET` | Empties a map; puts this computer's back to the built-in rows |
 | `MIDIMAP LEARN` · `MIDIMAP LEARNED` | Learns the next message; reads it back as fields |
-| `MIDIMAP PRESET [nanokontrol2\|launchcontrolxl\|apcminimk2\|apc40mk2]` | Adds a ready-made map |
+| `MIDIMAP PRESET [nanokontrol2\|launchcontrolxl\|apcminimk2\|apc40mk2\|ddj400]` | Adds a ready-made map |
 | `MIDIMAP FEEDBACK` | What the controller's lights were last told |
 | `MIDIIN NOTE\|NOTEOFF\|CC\|PITCH\|PRESSURE\|KEYPRESSURE\|PROGRAM ... [CH n]` · `MIDIIN OSC <address> [n]` | What a controller would send, from this computer |
 
 Fields: `src` (note, cc, pitch, program, pressure, polypressure, osc), `ch`,
 `num`, `to_num`, `osc`, `port`, `read` (knob, encoder, fine, press, hold,
-pressrelease, play), `hold`, `enc`, `cmd`, `release`, `from`, `centre`, `to`,
+pressrelease, play, jog), `hold`, `enc`, `cmd`, `release`, `from`, `centre`, `to`,
 `dec`, `pickup`, `target` (desk, selected, onair, cue), `playlist`, `cue`,
 `on`, `feedback`, `led_on`, `led_off`.
 
@@ -1317,6 +1321,72 @@ over the wire, because a fader is the one control nobody wants to reach for
 with a mouse. QUANTISE 1, 2 and 4 are bars; ON keeps the length you had.
 LINK STATUS answers `off`, `on, 3 peers`, or `unavailable` in a build without
 Link.
+
+### Turntables
+
+Either deck can be a **turntable**: a record you hold, pull back and let go,
+and the clip's **picture and sound move with it**, both ways.
+
+In **LAYOUT > CLIP GRID**, press **TURNTABLE** on a deck's picture. Its record
+takes the picture's place, with the picture small beside it. **PICTURE** puts
+the big picture back.
+
+- **Hold the record** with the mouse or a finger and it stops under your hand.
+  Turn it and the clip follows: back, forward, slow or fast. Let go and the
+  motor brings it back to speed. Throw it backwards and it spins back by
+  itself before it catches.
+- **Push the edge** of the platter to bend the speed for a moment, as you
+  would to line up two records.
+- On a touch screen, a second finger can hold the other deck's record.
+- Pitch follows speed, as on a real record.
+- SEEK moves the needle, PAUSE stops the motor, and a looped clip goes round.
+  A clip that has played to its end can be pulled back.
+
+A deck is an ordinary deck until the first time a hand touches its record.
+From then on, until that cue leaves the deck, its sound is stereo, played from
+memory, and the time stretcher (pitch kept at another speed) is off.
+
+**Getting ready.** Most video files can only be played forwards: each frame
+is built from the ones before it. For those Deckboy makes a **scratch copy**
+the first time the clip is live on a turntable, in `_converted/` beside the
+show, where every frame stands alone. The clip plays as usual meanwhile, and
+the platter says how far it has got. A copy is at most 1920 pixels on its
+longest side, so a 4K clip is shown at that size while it is on the record.
+It takes disk space: about 400 MB for each minute of 1080p (measured on one
+clip; a busy picture takes more). Files that already work that way (ProRes, DNxHD, Motion JPEG) and
+sounds need no copy. Clips longer than 20 minutes cannot be scratched; trim
+them first. Stills, cameras, streams and generated sources cannot be either.
+
+**The look of the record.** **LOOK** opens it, for each deck on its own:
+
+- **VINYL**: black, colour, marble, splatter, split, smoke (you see the platter
+  through it), your picture, or **the clip**, which plays on the record itself
+  as it turns.
+- **LABEL**: the clip's name, rings, a target, or your picture.
+- The colour chips open the colour picker, and the ten small records are
+  ready-made looks.
+
+The look is saved with the show, and BUNDLE takes your pictures along.
+
+**A DJ controller.** Its jog wheels work through the MIDI map (see *The MIDI
+map*). READY-MADE has the platters of the Pioneer DDJ-400 and DDJ-FLX4. For any
+other, learn the wheel, read it as **jog wheel** and give it
+`TURNTABLE A JOG {value} 720` (720 is the wheel's steps in one turn, from its
+maker), then learn its touch, read it as **press + release** and give it
+`TURNTABLE A HOLD` and `TURNTABLE A RELEASE`. A wheel turned without a touch
+bends the speed. The ready-made map follows published numbers and has not been
+tried on the controllers themselves.
+
+| Command | Does |
+|---------|------|
+| `TURNTABLE [A\|B\|<n>] ON\|OFF\|TOGGLE` | Makes a playlist a turntable, or an ordinary deck. A and B are the crossfader's decks, a number is a playlist, and neither is the focused one |
+| `TURNTABLE HOLD` · `TURNTABLE RELEASE` | A hand on the record, and off it |
+| `TURNTABLE JOG <steps> [steps a turn]` | Turns it by a jog wheel's steps (720 a turn unless you say) |
+| `TURNTABLE MOVE <seconds>` · `TURNTABLE NUDGE <turns>` | Moves the held record by clip seconds; pushes the edge |
+| `TURNTABLE PRESSING <name>` | A ready-made look: classic, cherry, ocean, confetti, halves, seaglass, sunset, lime, midnight, clip |
+| `TURNTABLE RECORD <style>` · `TURNTABLE LABEL <style>` · `TURNTABLE COLOUR <1-4> <rrggbb>` | The look, piece by piece |
+| `TURNTABLE PICTURE <file>` · `TURNTABLE LABELPICTURE <file>` | Your picture on the record, or on the label |
+| `TURNTABLE STATUS` | Whether it is ready, held, how fast it goes and where it is |
 
 ### Layer blend modes
 

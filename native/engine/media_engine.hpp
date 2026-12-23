@@ -64,6 +64,7 @@
 #include "core/subprocess.hpp"
 #include "core/code_source.hpp"
 #include "core/types.hpp"
+#include "engine/scratch_deck.hpp"
 
 namespace deckboy::gpu { struct TransitionPlan; struct SourcePlan; }
 #if DECKBOY_INPROC_DECODE
@@ -350,6 +351,31 @@ class MediaEngine {
   // tape machine does. Main thread. Back to 1x for every new cue.
   void setTapeSpeed(double speed);
   double tapeSpeed() const { return userTapeSpeed_; }
+
+  // ── ON THE PLATTER (media_engine_vinyl.ipp) ───────────────────────────────
+  // The live cue under a hand: grabbed, moved either way, let go, nudged.
+  // Main thread. setVinylClip gives the engine what the app made ready.
+  enum class VinylReady { No, Loading, Yes, Failed };
+  void setVinylClip(const deckboy::engine::ScratchDeck::Clip& clip);
+  void clearVinylClip();
+  VinylReady vinylReady() const;
+  std::string vinylProblem() const;
+  bool vinylGrab();
+  void vinylMove(double seconds, double interval);   // seconds of clip; the time since the last move
+  void vinylRelease();
+  void vinylNudge(double turns);
+  bool vinylEngaged() const { return vinylEngaged_; }
+  // The file the live cue's picture and sound are read from: its reversed or
+  // bounced copy when that is what plays, else `resolved`, the cue's own.
+  std::string vinylFileFor(const Cue& cue, const std::string& resolved) const {
+    const std::string copy = directionCopyFor(cue);
+    return copy.empty() ? resolved : copy;
+  }
+  void vinylRange(double& in, double& out) const { in = cueInPointSeconds_; out = cueOutPointSeconds_; }
+  bool vinylLoops() const;                           // is it going round at its end?
+  bool vinylHeld() const;
+  double vinylSpeed() const;                         // clip seconds a second, backwards below 0
+  double vinylSlowestPictureMs() { return scratch_ ? scratch_->takeSlowestFetchMs() : 0.0; }
   // How many seconds of the file play in one second of the room: the cue's
   // speed (Cue::playbackSpeed) times the tape speed (with lock-to-screen's
   // trim). position() and duration() are FILE seconds; divide by this for
@@ -419,8 +445,8 @@ class MediaEngine {
     for (int i = 0; i < kMaxExtraAudioOuts; ++i) {
       SDL_AudioStream* s = (i < static_cast<int>(streams.size())) ? streams[i] : nullptr;
       extraAudioStreams_[static_cast<std::size_t>(i)].store(s, std::memory_order_release);
-      if (s && tapeSpeed_ != 1.0) {
-        SDL_SetAudioStreamFrequencyRatio(s, static_cast<float>(tapeSpeed_));
+      if (s && streamRatio() != 1.0) {
+        SDL_SetAudioStreamFrequencyRatio(s, static_cast<float>(streamRatio()));
       }
     }
   }
@@ -476,8 +502,8 @@ class MediaEngine {
   // because a bool is not a pointer.
   void setMonitorStream(SDL_AudioStream* stream) {
     monitorStream_.store(stream, std::memory_order_release);
-    if (stream && tapeSpeed_ != 1.0) {
-      SDL_SetAudioStreamFrequencyRatio(stream, static_cast<float>(tapeSpeed_));
+    if (stream && streamRatio() != 1.0) {
+      SDL_SetAudioStreamFrequencyRatio(stream, static_cast<float>(streamRatio()));
     }
   }
   void setMonitorMuted(bool muted) {
@@ -1916,6 +1942,18 @@ class MediaEngine {
   bool playerTapeMode_ = true;
   bool previewEditsStaged_ = false;
   double tapeSpeed_ = 1.0;
+  // What the streams are told: on the platter the speed is already in the samples.
+  double streamRatio() const { return vinylEngaged_ ? 1.0 : tapeSpeed_; }
+  std::unique_ptr<deckboy::engine::ScratchDeck> scratch_;
+  bool vinylEngaged_ = false;
+  std::uint64_t vinylLapsSeen_ = 0;
+  std::uint64_t vinylFrames_ = 0;
+  static constexpr std::uint64_t kVinylFrameBase = std::uint64_t {1} << 48;   // never a decoder's number
+  bool putOnVinyl();
+  void putVinylAway();
+  void dropQueuedAudio();
+  void vinylAudioThread();
+  void updateVinyl();
   std::atomic<double> tapeSpeedAudio_ {1.0};   // the same, for the tap on the audio thread
   // tapeSpeed_ is the product of these two: the operator's (setTapeSpeed) and
   // lock-to-screen's trim (set by the cadence scheduler), which never shows as a speed.

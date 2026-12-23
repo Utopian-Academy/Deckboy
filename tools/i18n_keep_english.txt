@@ -3017,3 +3017,15 @@ haw	Tracker
 fr	INSTRUMENTS
 *	demos
 *	tracker-demo.poop
+*	TURNTABLE COLOUR: 1 vinyl, 2 the second colour, 3 label, 4 ink, then rrggbb
+*	TURNTABLE LABEL: name, rings, target or picture
+*	TURNTABLE RECORD: black, colour, marble, splatter, split, smoke, picture or video
+*	TURNTABLE: ON, OFF, HOLD, RELEASE, JOG, MOVE, NUDGE, PRESSING, RECORD, LABEL, COLOUR, PICTURE, LABELPICTURE or STATUS
+*	TURNTABLE: no such playlist
+da	VINYL
+de	VINYL
+de	NAME
+it	jog wheel
+nl	VINYL
+nl	LABEL
+pt-BR	jog wheel

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Turntables
+- New: **a deck can be a turntable.** In the Clip Grid, TURNTABLE on a deck's picture puts a record there. Hold it with the mouse, a finger or a DJ controller's jog wheel, pull it back, push it on, spin it back and let go: the clip's picture and sound follow it both ways, from one place, with the pitch following the speed. Push the platter's edge to bend the speed. Remote: `TURNTABLE`. See MANUAL, *Turntables*.
+- New: **the records have looks**, one per deck, saved with the show: black, colour, marble, splatter, split, smoke, your own picture, or the clip playing on the record itself; a label with the clip's name, rings, a target or your picture; ten ready-made ones.
+- Clips that can only be played forwards get a scratch copy (Motion JPEG, at most 1920 pixels on the longest side) in `_converted/` the first time they are live on a turntable.
+- New in the MIDI map: a **jog wheel** way of reading, whose steps add up into `{value}`, and a ready-made map for the platters of the Pioneer DDJ-400 and DDJ-FLX4 (from published numbers, not yet tried on one).
+
+### Fixed
+- Recordings no longer stall at the start with ffmpeg 6.1, the version Ubuntu 24.04 installs: every take there was an empty file.
+- A clip in Motion JPEG converts its colours with one scaler for the whole clip, not a new one for every frame.
+
 ### Tracker
 - New: **the tracker has a music mode.** SHOW | MUSIC beside the TILES and TRACKER tabs switches it. SHOW is the master tracker as before. MUSIC is a tracker in the style of PoopTracker and FastTracker 2, where each note plays a stretch of a video or a sound file: pitched by speed, with a hit point that lands on the beat, loops, an ADSR envelope, pan, reverb and the FT2 effects, plus three for the picture (punch, invert and grow). Songs and `.poop` files from PoopTracker open in it. See MANUAL §11a.
 - New: **a demo song**, *Steel Circuit*: **DEMO** in the music tracker (remote: `MUSIC DEMO`) opens it, ready to play and take apart.
