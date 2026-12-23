@@ -41,7 +41,8 @@ bodies of App**, not separate translation units. The whole app plus engine is
 | File | ~Lines | Owns |
 |------|-------:|------|
 | `main.cpp` | 5,700 | App class decl, settings action constants, palette/theme, fonts, save/load field helpers (`escapeField`), `run()` loop, `WinMain`, all member state |
-| `app/app_output_mgmt.ipp` | 5,700 | Output runtime lifecycle: windows, fullscreen recovery, display selection/hot-plug, audio devices and patching, `OutputBackendRuntimeRoute` |
+| `app/app_output_mgmt.ipp` | 4,800 | Output runtime lifecycle: windows, fullscreen recovery, display selection/hot-plug, audio devices and patching, `OutputBackendRuntimeRoute` |
+| `app/app_output_audio.ipp` | 900 | System playback device, output limiter and card effects, LTC out and in, audio input (included by `app_output_mgmt.ipp`) |
 | `app/app_output_egress.ipp` | 4,500 | Recording, SRT/RTMP streams and the ffmpeg writer, preview tap, HDR readback (included by `app_output_mgmt.ipp`) |
 | `app/app_output_network.ipp` | 1,600 | NDI, DeckLink, Spout, ST 2110, NMOS (included by `app_output_mgmt.ipp`) |
 | `app/app_cue_transport.ipp` | 5,800 | Take/go/stop/seek, deck transitions, auto-advance, overlay (PIP/lower-third) runtimes, panic profiles |
@@ -79,7 +80,9 @@ bodies of App**, not separate translation units. The whole app plus engine is
 | File | ~Lines | Owns |
 |------|-------:|------|
 | `core/sdl_compat.hpp` | ~200 | SDL3 compat layer: int-rect draw overloads, SDL2-style display indices, nearest-scale texture creation, audio pause helper (v0.77.0) |
-| `engine/media_engine.cpp/.hpp` | 3,300 | One instance per deck. Decode via in-process libav (v0.78.0, file cues) with ffmpeg-subprocess pipe fallback (live streams, break-glass); frames → `frameQueue_`, audio → SDL stream; stills/patterns/browser/source frames, transport, fades, transitions. Threading model documented in the .hpp header |
+| `engine/media_engine.cpp/.hpp` | 14,500 | One instance per deck. Decode via in-process libav (v0.78.0, file cues) with ffmpeg-subprocess pipe fallback (live streams, break-glass); frames → `frameQueue_`, audio → SDL stream; stills/patterns/browser/source frames, transport, fades, transitions. Threading model documented in the .hpp header |
+| `engine/media_engine_patterns.ipp` | 2,100 | Static test patterns (included by `media_engine.cpp`) |
+| `engine/media_engine_generators.ipp` | 4,600 | Generated pictures, the Portal/Shatter transitions and the GPU source plans (included by `media_engine.cpp`) |
 | `engine/libav_decoder.cpp/.hpp` | 1,100 | In-process libav\* pipelines (`DECKBOY_INPROC_DECODE`, v0.78.0): VideoPipeline (d3d11va zero-copy on the output renderer's device, or CPU frames), AudioPipeline (s16/48k stereo, atempo speed), D3D11 interop helpers for the compositor's GPU bridge. Pimpl — header is libav-free |
 
 ### Core (freestanding utilities)
