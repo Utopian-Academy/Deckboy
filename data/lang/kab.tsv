@@ -6481,3 +6481,9 @@ upscaled copy ready, after the original	anɣel yettwasimɣren iheyya, deffir n u
 UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: tamudemt d GENERAL neɣ ANIMATION
 UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] neɣ STATUS
 the frames need about {1} GB free beside the show	tugniwin ḥwaǧent azal n {1} GB ilelli ɣer yidis n uskan
+making {1}%	la yettwaxdam {1}%
+no upscaler	ulac amsimɣer
+upscale copy	simɣer anɣel
+upscale queued: the copy arrives as a new cue after this one	asimɣer deg uraǧu: anɣel ad d-yas d cue amaynut deffir n wayagi
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Anɣel ibanen ugar, yemɣer ugar, i yexdem Real-ESRGAN deg uraǧu n usettengal. Ad d-yas d cue amaynut deffir n wayagi, ara yeḥrezen afaylu-ines
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Asimɣer yesra Real-ESRGAN: seg github.com/xinntao/Real-ESRGAN, Releases, awi zip realesrgan-ncnn-vulkan i uselkim-agi, sers ahil d ukaram-is models deg {1}

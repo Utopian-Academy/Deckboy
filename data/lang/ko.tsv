@@ -6551,3 +6551,9 @@ upscaled copy ready, after the original	업스케일 복사본 준비됨, 원본
 UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: 모델은 GENERAL 또는 ANIMATION
 UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] 또는 STATUS
 the frames need about {1} GB free beside the show	프레임용으로 쇼 옆에 약 {1} GB의 여유 공간이 필요합니다
+making {1}%	{1}% 생성 중
+no upscaler	업스케일러 없음
+upscale copy	업스케일 복사본 만들기
+upscale queued: the copy arrives as a new cue after this one	업스케일 대기 중: 복사본은 이 큐 다음에 새 큐로 추가됨
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	인코더 대기열에서 Real-ESRGAN이 만드는 더 선명하고 큰 복사본. 이 큐 다음에 새 큐로 추가되며, 이 큐는 파일을 유지합니다
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	업스케일에는 Real-ESRGAN이 필요합니다: github.com/xinntao/Real-ESRGAN의 Releases에서 이 컴퓨터용 realesrgan-ncnn-vulkan zip을 받아 프로그램과 models 폴더를 {1}에 넣으세요

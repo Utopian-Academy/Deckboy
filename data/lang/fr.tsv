@@ -6470,3 +6470,10 @@ upscaled copy ready, after the original	copie agrandie prête, après l'original
 UPSCALE: the model is GENERAL or ANIMATION	UPSCALE : le modèle est GENERAL ou ANIMATION
 UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] ou STATUS
 the frames need about {1} GB free beside the show	les images demandent environ {1} Go libres à côté du spectacle
+making {1}%	création {1}%
+no upscaler	pas d'agrandisseur
+upscale copy	copie agrandie
+upscale queued: the copy arrives as a new cue after this one	agrandissement en file : la copie arrive comme nouveau cue après celui-ci
+How much bigger the upscaled copy is (2, 3 or 4 times), and for what: camera pictures (general) or drawn ones (animation)	Combien la copie agrandie est plus grande (2, 3 ou 4 fois), et pour quoi : images de caméra (général) ou tracées (animation)
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Une copie plus nette et plus grande faite par Real-ESRGAN dans la file de l'encodeur. Elle arrive comme nouveau cue après celui-ci, qui garde son fichier
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	L'agrandissement nécessite Real-ESRGAN : sur github.com/xinntao/Real-ESRGAN, Releases, prends le zip realesrgan-ncnn-vulkan pour cet ordinateur et mets le programme et son dossier models dans {1}

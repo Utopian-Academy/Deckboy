@@ -6547,3 +6547,9 @@ upscaled copy ready, after the original	увеличеното копие е г�
 UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: моделът е GENERAL или ANIMATION
 UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] или STATUS
 the frames need about {1} GB free beside the show	кадрите изискват около {1} GB свободно място до шоуто
+making {1}%	създаване {1}%
+no upscaler	няма увеличител
+upscale copy	увеличено копие
+upscale queued: the copy arrives as a new cue after this one	увеличението е на опашка: копието идва като нов cue след този
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	По-рязко, по-голямо копие, направено от Real-ESRGAN в опашката на кодера. Идва като нов cue след този, който запазва файла си
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Увеличението изисква Real-ESRGAN: от github.com/xinntao/Real-ESRGAN, Releases, вземи zip файла realesrgan-ncnn-vulkan за този компютър и сложи програмата и папката ѝ models в {1}

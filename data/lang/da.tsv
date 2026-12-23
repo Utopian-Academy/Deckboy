@@ -6479,3 +6479,10 @@ upscaled copy ready, after the original	opskaleret kopi klar, efter originalen
 UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: modellen er GENERAL eller ANIMATION
 UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] eller STATUS
 the frames need about {1} GB free beside the show	billederne kræver ca. {1} GB fri plads ved siden af showet
+making {1}%	laver {1}%
+no upscaler	ingen opskalerer
+upscale copy	opskaleret kopi
+upscale queued: the copy arrives as a new cue after this one	opskalering i kø: kopien kommer som ny cue efter denne
+How much bigger the upscaled copy is (2, 3 or 4 times), and for what: camera pictures (general) or drawn ones (animation)	Hvor meget større den opskalerede kopi er (2, 3 eller 4 gange), og til hvad: kamerabilleder (generel) eller tegnede (animation)
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	En skarpere, større kopi lavet af Real-ESRGAN i koderens kø. Den kommer som ny cue efter denne, som beholder sin fil
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Opskalering kræver Real-ESRGAN: fra github.com/xinntao/Real-ESRGAN, Releases, hent realesrgan-ncnn-vulkan-zip'en til denne computer, og læg programmet og dets models-mappe i {1}

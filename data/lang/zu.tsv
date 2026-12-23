@@ -6535,3 +6535,9 @@ upscaled copy ready, after the original	ikhophi ekhulisiwe isilungile, ngemuva k
 UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: imodeli ingu-GENERAL noma ANIMATION
 UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] noma STATUS
 the frames need about {1} GB free beside the show	ozimele badinga cishe u-{1} GB wesikhala esingenalutho eduze kombukiso
+making {1}%	kwenziwa {1}%
+no upscaler	asikho isikhulisi
+upscale copy	yenza ikhophi ekhulisiwe
+upscale queued: the copy arrives as a new cue after this one	ukukhulisa kulayini: ikhophi izofika njenge-cue entsha ngemva kwale
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Ikhophi ecace kakhulu, enkulu, eyenziwa yi-Real-ESRGAN kulayini wesibhali. Ifika njenge-cue entsha ngemva kwale, egcina ifayela layo
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Ukukhulisa kudinga i-Real-ESRGAN: kusuka ku-github.com/xinntao/Real-ESRGAN, ku-Releases, thatha i-zip ye-realesrgan-ncnn-vulkan yale khompyutha bese ufaka uhlelo nefolda yalo ye-models ku-{1}

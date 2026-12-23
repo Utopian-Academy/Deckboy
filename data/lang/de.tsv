@@ -6500,3 +6500,9 @@ upscaled copy ready, after the original	hochskalierte Kopie bereit, nach dem Ori
 UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: Modell ist GENERAL oder ANIMATION
 UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] oder STATUS
 the frames need about {1} GB free beside the show	die Bilder brauchen etwa {1} GB frei neben der Show
+making {1}%	wird erstellt {1}%
+no upscaler	kein Upscaler
+upscale copy	hochskalierte Kopie
+upscale queued: the copy arrives as a new cue after this one	Hochskalierung eingereiht: Die Kopie kommt als neuer Cue nach diesem
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Eine schärfere, größere Kopie, erstellt von Real-ESRGAN in der Encoder-Warteschlange. Sie kommt als neuer Cue nach diesem, der seine Datei behält
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Hochskalieren braucht Real-ESRGAN: Auf github.com/xinntao/Real-ESRGAN unter Releases das realesrgan-ncnn-vulkan-Zip für diesen Computer laden und das Programm samt seinem models-Ordner in {1} legen

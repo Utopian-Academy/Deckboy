@@ -6546,3 +6546,9 @@ upscaled copy ready, after the original	放大副本已就绪，位于原片之�
 UPSCALE: the model is GENERAL or ANIMATION	UPSCALE：模型为 GENERAL 或 ANIMATION
 UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] 或 STATUS
 the frames need about {1} GB free beside the show	帧数所需：演出旁约 {1} GB 可用空间
+making {1}%	正在生成 {1}%
+no upscaler	无放大程序
+upscale copy	生成放大副本
+upscale queued: the copy arrives as a new cue after this one	已加入放大队列：副本将作为新 cue 出现在此 cue 之后
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	由 Real-ESRGAN 在编码器队列中生成的更清晰、更大的副本。它会作为新 cue 出现在此 cue 之后，此 cue 保留原文件
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	放大需要 Real-ESRGAN：在 github.com/xinntao/Real-ESRGAN 的 Releases 中，下载适用于这台电脑的 realesrgan-ncnn-vulkan zip，把程序和它的 models 文件夹放到 {1}

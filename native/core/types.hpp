@@ -3911,6 +3911,7 @@ enum class QuickAction {
   // -- Playback speed ------
   SpeedDec, SpeedInc,
   DirectionPrev, DirectionNext,   // forward / reverse / bounce (Cue::playDirection)
+  UpscalePrev, UpscaleNext, UpscaleMake,   // the AI upscale row (core/upscale_job.hpp)
   // -- Per-cue audio -------
   AudioGainDec, AudioGainInc,
   AudioPanDec, AudioPanInc,
