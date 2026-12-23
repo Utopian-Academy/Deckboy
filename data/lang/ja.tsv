@@ -6840,3 +6840,4 @@ no speakers placed	配置されたスピーカーはありません
 speakers: laid out round the room	スピーカー：ルームの周りに配置しました
 Put every named output round the room: the first pair in front, the rest behind	名前付き出力をすべてルームの周りに配置：最初のペアを前に、残りを後ろに
 Where this cue stands in the room, the stage at the top: drag to move it	このキューのルーム内の位置（上がステージ）：ドラッグで移動
+this build receives neither Syphon nor Spout	このビルドはSyphonもSpoutも受信できません

@@ -333,7 +333,7 @@ Remote: `PROPLAYER PREVIEW|PROGRAM <action>`.
 | **Browser** | A live web page, rendered inside the programme rather than in a browser window on your desktop |
 | **Window / Screen** | A window on this machine, or a whole screen. A window arrives at full resolution whatever the display scaling is set to, follows the window as it moves and resizes, and is not interrupted by anything in front of it |
 | **Camera** | A capture device |
-| **Syphon / Spout** | A shared GPU texture from another app, through Spout on Windows. Syphon receive on macOS is not built yet |
+| **Syphon / Spout** | A shared GPU texture from another app: a Spout sender on Windows, a Syphon server on macOS. Name it as `SYPHON LIST` spells it ("App - Server" on the Mac), or leave the name empty to take the first one. A server that is not running yet is taken when it starts |
 | **Stream (SRT)** | A live network input — `cue.path` is the full URL (`srt://`, `rtmp://`, `rtsp://`, `udp://`) |
 | **NDI Source** | An NDI receive input — `ndi://SOURCE_NAME` |
 | **DeckLink Source** | A Blackmagic card's SDI or HDMI input, captured through the DeckLink SDK rather than through FFmpeg |

@@ -62,6 +62,9 @@
 #include "platform/decklink.hpp"
 #include "platform/ndi_input.hpp"
 #include "platform/spout_input.hpp"
+#if defined(DECKBOY_HAS_SYPHON_INPUT)
+#include "platform/syphon_input.hpp"
+#endif
 #include "core/row_workers.hpp"
 #include "core/subprocess.hpp"
 #include "core/code_source.hpp"
@@ -850,8 +853,11 @@ class MediaEngine {
 
   // Spout input, received natively for the same reason NDI is: no ffmpeg can
   // do it, and the platform capture backend has only ever been a scaffold.
+  // A Syphon/Spout source cue: Spout on Windows, Syphon on macOS.
   bool startSpoutCapture(const Cue& cue);
   void stopSpoutCapture();
+  // One received BGRA frame (either receiver's thread) into the queue as RGBA.
+  void pushAppTextureFrame(const std::uint8_t* bgra, int w, int h, int stride);
 
   // -- Source capture interface (called from platform/capture_backend.*) --------
   bool startSourceCapture(const Cue& cue);
@@ -2491,6 +2497,9 @@ class MediaEngine {
   std::uint64_t ndiFrameIdx_ = 0;
   std::vector<std::uint8_t> ndiRgba_;        // BGRA -> RGBA scratch, reused
   std::unique_ptr<deckboy::platform::video::SpoutInput> spoutInput_;
+#if defined(DECKBOY_HAS_SYPHON_INPUT)
+  std::unique_ptr<deckboy::platform::video::SyphonInput> syphonInput_;
+#endif
   bool spoutCapturing_ = false;
   std::uint64_t spoutFrameIdx_ = 0;
   std::vector<std::uint8_t> spoutRgba_;      // BGRA -> RGBA scratch, reused
