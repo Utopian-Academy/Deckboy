@@ -47,7 +47,7 @@
       "step": [
         { "@type": "HowToStep", "name": "Stream Deck", "text": "Double-click the .streamDeckPlugin file that ships with every Deckboy release." },
         { "@type": "HowToStep", "name": "Companion", "text": "Unzip the Companion module from the release somewhere permanent and point Companion's developer modules path at the folder containing it. Requires Companion 5." },
-        { "@type": "HowToStep", "name": "Connect", "text": "Add a Deckboy connection. The default port is 5510; turn on REMOTE in Deckboy to accept a Companion on another machine." }
+        { "@type": "HowToStep", "name": "Connect", "text": "Add a Deckboy connection. The default port is 5510; in Deckboy, set Settings → Control → Listen on to ALL INTERFACES to accept a Companion on another machine." }
       ]
     }
     </script>
@@ -102,8 +102,8 @@
             beside the downloads for each platform.</li>
             <li><b>Install the one you use</b> (both work at once).</li>
             <li><b>Connect</b> to Deckboy's control port, <code>5510</code> by default. Deckboy
-            listens only to its own machine until you turn on <b>REMOTE</b> in its network
-            settings, which is what lets a Companion on another computer in.</li>
+            listens only to its own machine until you set <b>Settings → Control → Listen on</b> to
+            ALL INTERFACES, which is what lets a Companion on another computer in.</li>
             <li><b>Drag in a preset</b>: transport, a now-playing button with a countdown, output
             controls, and a cue button with tally to duplicate for each cue.</li>
         </ol>

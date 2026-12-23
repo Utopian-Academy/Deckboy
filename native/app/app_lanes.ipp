@@ -192,7 +192,9 @@
     if (parseTransitionStyleToken(out.transitionMode) == TransitionStyle::Cut) return 0.0;
     return takeSeconds > 0.0001 ? out.transitionSeconds : 0.0;   // STOP and CLEAR still end at once
   }
-  void endLanesOfDeck(int deckIndex, double fadeSeconds = 0.0) {
+  // `cueFades`: STOP, where a lane goes down over its own cue's fade-out, and
+  // one already leaving is cut.
+  void endLanesOfDeck(int deckIndex, double fadeSeconds = 0.0, bool cueFades = false) {
     if (deckIndex < 0 || deckIndex >= static_cast<int>(deckRuntimes_.size())) return;
     DeckRuntime& runtime = deckRuntimes_[static_cast<std::size_t>(deckIndex)];
     runtime.orderIndex = -1;
@@ -202,7 +204,12 @@
     runtime.timelinePausedAtMs = 0;
     if (runtime.lanes.empty()) return;
     for (auto it = runtime.lanes.begin(); it != runtime.lanes.end();) {
-      const double secs = isLayerKey(it->first) ? fadeSeconds : outputLeaveSeconds(it->first, fadeSeconds);
+      double secs = isLayerKey(it->first) ? fadeSeconds : outputLeaveSeconds(it->first, fadeSeconds);
+      if (cueFades && !it->second.leaving && it->second.rt && it->second.rt->mediaEngine) {
+        const MediaEngine& engine = *it->second.rt->mediaEngine;
+        const Cue* cue = engine.activeCue();
+        if (cue && engine.state() != TransportState::Stopped) secs = cue->fadeOutSeconds;
+      }
       if (secs > 0.0001 && it->second.rt && (isLayerKey(it->first) || it->second.cueIndex >= 0)) {
         if (!it->second.leaving) retireLane(it->second, secs);
         ++it;

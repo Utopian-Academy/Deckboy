@@ -701,6 +701,17 @@ hold last	ⴹⴹⴼ ⵜⴰⵎⴳⴳⴰⵔⵓⵜ
 end action	ⴰⵙⴽⴰⵔ ⵏ ⵜⴳⴳⴰⵔⴰ
 cue id	ⴰⵙⵎⴰⴳ ⵏ cue
 goto target	ⴰⵏⵉⵛⵛⴰ
+goto	ⴷⴷⵓ ⵖⵔ
+end: goto. Now set its goto target	ⵜⴰⴳⴳⴰⵔⴰ: ⴷⴷⵓ ⵖⵔ. ⵖⵉⵍⴰ ⵙⴱⴷⴷ ⴰⵏⵉⵛⵛⴰ
+goto target: {1}. To go there at the end, set end action to goto	ⴰⵏⵉⵛⵛⴰ: {1}. ⴰⴼⴰⴷ ⴰⴷ ⵉⴷⴷⵓ ⵖⵔⵙ ⵖ ⵜⴳⴳⴰⵔⴰ, ⵙⴱⴷⴷ ⴰⵙⴽⴰⵔ ⵏ ⵜⴳⴳⴰⵔⴰ ⴼ "ⴷⴷⵓ ⵖⵔ"
+goto: no cue "{1}", so the playlist stopped here	ⴷⴷⵓ ⵖⵔ: ⵓⵔ ⵉⵍⵍⵉ cue "{1}", ⵜⴱⴷⴷ ⵜⴱⴷⴰⵔⵜ ⵖⵉⴷ
+goto: no target set, so the playlist stopped here	ⴷⴷⵓ ⵖⵔ: ⵓⵔ ⵉⵍⵍⵉ ⵓⵏⵉⵛⵛⴰ, ⵜⴱⴷⴷ ⵜⴱⴷⴰⵔⵜ ⵖⵉⴷ
+{1}: not at the end	{1}: ⵓⵔ ⵉⴳⵉ ⵖ ⵜⴳⴳⴰⵔⴰ
+{1}: no such cue	{1}: ⵓⵔ ⵉⵍⵍⵉ cue ⴰⵎ ⴰⴷ
+click to choose a cue	ⵙⵉⵜ ⵉ ⵓⵙⵜⵉ ⵏ cue
+Cue to go to: its number, id or name (blank = none)	cue ⵎⵉ ⵔⴰⴷ ⵜⴷⴷⵓⵜ: ⵓⵟⵟⵓⵏ, id ⵏⵖ ⵉⵙⴻⵎ (ⵉⵅⵡⴰ = ⵡⴰⵍⵓ)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: ⵉⵅⵚⵚⴰ INHERIT, STOP, LOOP, HOLD, NEXT ⵏⵖ GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: ⴰⵏⴰⵡ ⴰⴷ ⵏ cue ⵓⵔ ⵖⵓⵔⵙ ⴰⵙⴽⴰⵔ ⵏ ⵜⴳⴳⴰⵔⴰ
 set	ⵙⴱⴷⴷ
 send	ⴰⵣⵏ
 run	ⵙⵙⵍⴽⵎ
@@ -1478,6 +1489,15 @@ Add slot sources in the cue inspector	ⵔⵏⵓ ⵉⵖⴱⵓⵍⴰ ⵖ ⵓⵎⵙ
 all driven by the cue's own transport	ⴰⴽⴽ ⵉⴷⴷⵓ ⵙ ⵓⵙⵏⵖⵍ ⵏ cue ⵙ ⵢⵉⵎⴰⵏ ⵏⵏⵙ
 Ask GitHub; never installs on its own	ⵙⵇⵙⴰ GitHub; ⵓⵔ ⵉⵜⵜⵙⴱⴷⴷⵉ ⵡⴰⵃⴷⵓⵜ
 Fixed repeat count — 0 = loop forever	ⴰⵎⴹⴰⵏ ⵏ ⵜⵓⵣⵣⵢⴰ — 0 = ⴱⵍⴰ ⴰⵃⴱⴰⵙ
+fading out	ⴰⵔ ⵉⵜⵜⵓⵙⴼⵙⴰⵢ
+{1} is disarmed	{1} ⴱⵍⴰ ⴰⵙⵎⵙⵍⵉ
+{1} starts in {2} s	{1} ⴰⴷ ⵉⴱⴷⵓ ⵖ {2} s
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: cue ⴰⴷ ⵓⵔ ⴷⴰⵔⵙ ⴰⵍⵍⴰⵙ
+skip to start	ⵏⴳⵉⵣ ⵙ ⵓⴱⴷⵓ
+skip back 10s	10s ⵙ ⴷⴼⴼⵉⵔ
+skip forward 10s	10s ⵙ ⵣⵣⴰⵜ
+Settings > Control: Listen on ALL INTERFACES,	ⵜⵉⵙⵖⴰⵍ > ⴰⵙⵏⵇⴷ: ⵙⴼⵍⴷ ⵖ ⵉⵎⴰⵡⴰⵍⵏ ⴰⴽⴽ,
+once	ⵢⴰⵜ ⵜⵉⴽⴽⵍⵜ
 Import or click a cue in the playlist	ⵙⵙⵏⴽⵔ ⵏⵖ ⵙⵉⵜ ⵖ cue ⵖ ⵜⴱⴷⴰⵔⵜ
 Keep counting past zero, or stop dead	ⴽⵎⵎⵍ ⴰⵙⵉⴹⴰⵏ ⴷⴼⴼⵉⵔ 0, ⵏⵖ ⵃⴱⵙ
 LISTENS: the figure follows the sound	ⵉⵙⴼⵍⴷ: ⵜⴰⵍⵖⴰ ⵜⴷⴼⵔ ⵉⵎⵙⵍⵉ

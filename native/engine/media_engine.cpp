@@ -354,6 +354,7 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   clearVisualOnReachedEnd_ = false;
   signalEndOnHold_ = false;   // a new cue: set again by the app if it is in a sequence
   endTailFade();              // a cue faded out by a group: this one plays at full
+  endStopFade();              // a cue STOP was fading out
   // Per-cue fadeInSeconds/fadeOutSeconds apply uniformly to all cue kinds via
   // `currentVisualFadeGain()` → bridge texture alpha in `renderDeckLayerIntoOutput`.
   // Previously this branched on cue kind to avoid "double-fading" the crossfade
@@ -1108,6 +1109,7 @@ void MediaEngine::toggle() {
 // DARK (visual cleared, pipes released); play() revives the pipes from the
 // reracked position, TAKE reloads as usual.
 void MediaEngine::stop(bool clearVisual) {
+  endStopFade();
   if (!activeCue_) {
     return;
   }
@@ -1223,6 +1225,7 @@ void MediaEngine::stop(bool clearVisual) {
 void MediaEngine::clear() {
   stopAll();
   endTailFade();
+  endStopFade();
 }
 
 // Seek to a specific position (in seconds relative to the cue's in-point).
@@ -5854,6 +5857,7 @@ double MediaEngine::visualFadeGainAt(double positionSeconds) const {
     double remaining = std::max(0.0, duration_ - positionSeconds);
     gain = std::min(gain, std::clamp(remaining / activeCue_->fadeOutSeconds, 0.0, 1.0));
   }
+  gain *= stopFadeGain(stopFadePictureNs_);
   return std::clamp(gain, 0.0, 1.0);
 }
 
@@ -6292,6 +6296,7 @@ double MediaEngine::audioFadeGainAt(double positionSeconds) const {
     double remaining = std::max(0.0, duration - positionSeconds);
     gain = std::min(gain, std::clamp(remaining / fadeOut, 0.0, 1.0));
   }
+  gain *= stopFadeGain(stopFadeSoundNs_);
   return std::clamp(gain, 0.0, 1.0);
 }
 
@@ -6502,6 +6507,30 @@ void MediaEngine::feedLiveOutgoingFrame(const DecodedFrame& frame) {
   // from the incoming cue's first frame (renderDeckLayerIntoOutput), and the
   // pixel buffer's capacity is reused frame to frame.
   *heldFrame_ = frame;
+}
+
+void MediaEngine::beginStopFade(double pictureSeconds, double soundSeconds) {
+  const auto ns = [](double seconds) { return static_cast<std::int64_t>(std::max(0.0, seconds) * 1e9); };
+  stopFadePictureNs_.store(ns(pictureSeconds), std::memory_order_relaxed);
+  stopFadeSoundNs_.store(ns(soundSeconds), std::memory_order_relaxed);
+  stopFadeStartNs_.store(std::max<std::int64_t>(1, steadyNowNs()), std::memory_order_release);
+}
+
+double MediaEngine::stopFadeGain(const std::atomic<std::int64_t>& lengthNs) const {
+  const std::int64_t start = stopFadeStartNs_.load(std::memory_order_acquire);
+  if (start == 0) return 1.0;
+  const std::int64_t length = lengthNs.load(std::memory_order_relaxed);
+  if (length <= 0) return 1.0;
+  return std::clamp(1.0 - static_cast<double>(steadyNowNs() - start) / static_cast<double>(length), 0.0, 1.0);
+}
+
+bool MediaEngine::stopFadeFinished() const {
+  const std::int64_t start = stopFadeStartNs_.load(std::memory_order_acquire);
+  if (start == 0) return false;
+  // A little past the end, so the last of the sound already queued plays out.
+  constexpr std::int64_t kSoundQueuedNs = 120000000;
+  return steadyNowNs() - start >= std::max(stopFadePictureNs_.load(std::memory_order_relaxed),
+                                           stopFadeSoundNs_.load(std::memory_order_relaxed)) + kSoundQueuedNs;
 }
 
 void MediaEngine::endTailFade() {

@@ -1237,6 +1237,17 @@ hold last	κράτα τελευταίο
 end action	ενέργεια τέλους
 cue id	ID cue
 goto target	στόχος μετάβασης
+goto	μετάβαση
+end: goto. Now set its goto target	τέλος: μετάβαση. Όρισε τώρα τον στόχο μετάβασης
+goto target: {1}. To go there at the end, set end action to goto	στόχος μετάβασης: {1}. Για να πάει εκεί στο τέλος, βάλε «μετάβαση» στην ενέργεια τέλους
+goto: no cue "{1}", so the playlist stopped here	μετάβαση: δεν υπάρχει cue "{1}", γι' αυτό η λίστα σταμάτησε εδώ
+goto: no target set, so the playlist stopped here	μετάβαση: δεν ορίστηκε στόχος, γι' αυτό η λίστα σταμάτησε εδώ
+{1}: not at the end	{1}: όχι στο τέλος
+{1}: no such cue	{1}: δεν υπάρχει τέτοιο cue
+click to choose a cue	κλικ για επιλογή cue
+Cue to go to: its number, id or name (blank = none)	Σε ποιο cue: αριθμός, id ή όνομα (κενό = κανένα)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: αναμενόταν INHERIT, STOP, LOOP, HOLD, NEXT ή GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: αυτό το είδος cue δεν έχει ενέργεια τέλους
 set	ορισμός
 send	αποστολή
 run	εκτέλεση
@@ -1501,6 +1512,15 @@ first available	το πρώτο ελεύθερο
 Fit/Fill/Stretch/Unscaled	Προσαρμογή/Γέμισμα/Τέντωμα/Χωρίς κλίμακα
 Fixed repeat count — 0 = infinite	Σταθερός αριθμός επαναλήψεων: 0 = άπειρες
 Fixed repeat count — 0 = loop forever	Σταθερός αριθμός επαναλήψεων: 0 = χωρίς τέλος
+fading out	σβήνει
+{1} is disarmed	{1}: αφοπλισμένο
+{1} starts in {2} s	{1}: ξεκινά σε {2} δλ
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: αυτό το cue δεν έχει επαναλήψεις
+skip to start	στην αρχή
+skip back 10s	10 δλ πίσω
+skip forward 10s	10 δλ μπροστά
+Settings > Control: Listen on ALL INTERFACES,	Ρυθμίσεις > Έλεγχος: Ακρόαση σε «ΟΛΕΣ ΟΙ ΔΙΕΠΑΦΕΣ»,
+once	μία φορά
 FIXED!	ΔΙΟΡΘΩΘΗΚΕ!
 flag	σημαία
 FORGET MY DEFAULTS	ΞΕΧΑΣΕ ΤΙΣ ΠΡΟΕΠΙΛΟΓΕΣ ΜΟΥ

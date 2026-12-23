@@ -1246,6 +1246,17 @@ hold last	garder la fin
 end action	action de fin
 cue id	ID du cue
 goto target	cible du saut
+goto	aller à
+end: goto. Now set its goto target	fin : aller à. Réglez maintenant la cible du saut
+goto target: {1}. To go there at the end, set end action to goto	cible du saut : {1}. Pour y aller à la fin, réglez l'action de fin sur « aller à »
+goto: no cue "{1}", so the playlist stopped here	aller à : aucun cue "{1}", la playlist s'est donc arrêtée ici
+goto: no target set, so the playlist stopped here	aller à : aucune cible réglée, la playlist s'est donc arrêtée ici
+{1}: not at the end	{1} : pas à la fin
+{1}: no such cue	{1} : ce cue n'existe pas
+click to choose a cue	cliquez pour choisir un cue
+Cue to go to: its number, id or name (blank = none)	Cue où aller : son numéro, son id ou son nom (vide = aucun)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION : attendu INHERIT, STOP, LOOP, HOLD, NEXT ou GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION : ce type de cue n'a pas d'action de fin
 set	définir
 send	envoyer
 run	exécuter
@@ -1502,6 +1513,15 @@ first available	premier libre
 Fit/Fill/Stretch/Unscaled	Ajuster/Remplir/Étirer/Sans échelle
 Fixed repeat count — 0 = infinite	Répétitions fixes : 0 = infini
 Fixed repeat count — 0 = loop forever	Répétitions fixes : 0 = sans fin
+fading out	fondu de sortie
+{1} is disarmed	{1} est désarmé
+{1} starts in {2} s	{1} démarre dans {2} s
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: ce cue n'a pas de répétitions
+skip to start	aller au départ
+skip back 10s	reculer de 10 s
+skip forward 10s	avancer de 10 s
+Settings > Control: Listen on ALL INTERFACES,	Réglages > Contrôle : Écouter sur TOUTES LES INTERFACES,
+once	une fois
 FIXED!	RÉPARÉ !
 flag	drapeau
 FORGET MY DEFAULTS	OUBLIER MES RÉGLAGES

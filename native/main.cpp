@@ -936,7 +936,7 @@ constexpr std::array<OscQueryEndpointDoc, 41> kOscQueryEndpoints {{
   {"/cue/pausebegin", "CUEPAUSEBEGIN [on|off]", "toggle", "Per-cue pause at beginning"},
   {"/cue/pauseend", "CUEPAUSEEND [on|off]", "toggle", "Per-cue pause at end"},
   {"/cue/transition", "CUENEXTTRANS [on|off]", "toggle", "Per-cue transition-to-next"},
-  {"/cue/goto", "CUEGOTO [target]", "string", "Per-cue goto target token"},
+  {"/cue/goto", "CUEGOTO [target]", "string", "Per-cue goto target: a cue number, id or name"},
   {"/jumpmode", "JUMPMODE [TRIGGER|LOAD]", "string", "Jump behavior"},
   {"/panic", "PANIC [profile]", "string", "Run panic profile"},
   {"/output", "OUTPUT <index> ...", "string", "Output command namespace"},
@@ -4692,7 +4692,7 @@ class App {
                                  "opened just to listen when Settings has none open"
                                : motionShape
                                ? "Which part of the camera's picture it follows: the whole picture, "
-                                 "or a zone drawn in Settings > Control > Motion"
+                                 "or a zone drawn in Settings > Audio > MOTION CONTROL"
                                : midiShape
                                ? (lfo.shape == deckboy::effects::LfoShape::MidiCc
                                     ? "Which CC it follows"
@@ -5097,6 +5097,58 @@ class App {
     drawCenteredTextSafe(controlRenderer_, fontSmall_, editRect, "edit", pal.fg);
     quickButtons_.push_back({editRect, action, tip});
     return rowY + ix.rowStep;
+  }
+
+  // THE GOTO TARGET, right under the end action that uses it. It used to sit a
+  // section further down, under next xfade, and on a video cue only: the
+  // manual listed Goto with the end actions, and a user looked there and could
+  // not find it (discussion #63). The value names the cue it lands on, and
+  // says so when the cue will not go there, or cannot. The whole row opens the
+  // editor, since that is where "click to choose a cue" gets clicked.
+  int inspDrawGotoTargetRow(const InspectorCtx& ix, int rowY, const Cue& cue) {
+    const SDL_Color warn {140, 40, 20, 255};
+    const std::string target = trim(cue.gotoTarget);
+    const bool playsAnother = cueAdvancesWhenFinished(cue);
+    std::string value;
+    SDL_Color ink = pal.deep;
+    if (target.empty()) {
+      if (cueGoesToTargetAtEnd(cue)) {
+        value = "click to choose a cue";
+        ink = warn;
+      } else {
+        value = playsAnother ? "(next cue)" : "(none)";
+      }
+    } else if (const auto index = gotoTargetIndex(focusedDeck(), cue); !index) {
+      value = deckboy::core::i18n::format("{1}: no such cue", {target});
+      ink = warn;
+    } else if (!playsAnother) {
+      value = deckboy::core::i18n::format("{1}: not at the end", {target});
+      ink = colorFromRgba(kScreenInkSoftColor);
+    } else {
+      const std::string& name = focusedDeck().cues[static_cast<std::size_t>(*index)].name;
+      value = name.empty() || toUpper(name) == toUpper(target) ? target : target + "  " + name;
+    }
+    const std::string tip = "The cue to go to: click, then type its number, id or name. End action goto plays it "
+                            "at the end, and so does auto next. SKIP and a continue use it too";
+    const int next = inspDrawEditableRow(ix, rowY, "goto target", value, QuickAction::EditGotoTarget, tip, ink);
+    const int left = ix.ctrl.x + ix.inset;
+    const int editX = quickButtons_.back().rect.x;
+    quickButtons_.push_back({SDL_Rect {left, rowY, std::max(1, editX - left - 2), ix.rowH},
+                             QuickAction::EditGotoTarget, tip});
+    return next;
+  }
+
+  // END ACTION and its goto target: two rows, on every kind of cue that has an
+  // end action. "inherit" says what it comes to, because on a new cue that is
+  // hold last (Settings > System > Pause at end), not the next cue.
+  int inspDrawEndActionRows(const InspectorCtx& ix, int rowY, const Cue& cue) {
+    std::string label = cueEndActionLabel(cue.endAction);
+    if (cue.endAction == CueEndAction::Inherit) {
+      label += " (" + cueEndActionLabel(resolvedCueEndAction(cue)) + ")";
+    }
+    inspDrawValueRow(ix, rowY, "end action", label, QuickAction::CycleEndAction,
+                     "X — cycle end action: stop, loop, hold last, auto next, or goto the cue in the row below");
+    return inspDrawGotoTargetRow(ix, rowY + ix.rowStep, cue);
   }
 
   int inspDrawStatusRow(const InspectorCtx& ix, int rowY,
@@ -11389,6 +11441,7 @@ class App {
     double duration = 0.0;
     double stillDurationSeconds = 0.0;
     CueEndAction endAction = CueEndAction::Inherit;
+    std::string gotoTarget;
     int width = 0;
     int height = 0;
     bool pathEmpty = true;

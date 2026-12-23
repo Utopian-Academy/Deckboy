@@ -4152,8 +4152,8 @@
       // Widths scaled with the row: raw pixels here overflowed a column drawn
       // at 0.75x and left the trailing note no room at all.
       drawTCtrl("<|", uiScaled(36), QuickAction::TransportSkipPrev, ", — skip to previous cue");
-      drawTCtrl("|<", uiScaled(36), QuickAction::TransportSkipStart, "Home — skip to start", &uiBtnRerack_);
-      drawTCtrl("<<", uiScaled(42), QuickAction::TransportSkipBack, "Left — skip back 10s");
+      drawTCtrl("|<", uiScaled(36), QuickAction::TransportSkipStart, "skip to start", &uiBtnRerack_);
+      drawTCtrl("<<", uiScaled(42), QuickAction::TransportSkipBack, "skip back 10s");
       bool transportPlaying = false;
       if (MediaEngine* eng = focusedMediaEngine()) {
         transportPlaying = (eng->state() == TransportState::Playing);
@@ -4163,7 +4163,7 @@
       drawTCtrl(transportPlaying ? "||" : "\xe2\x96\xba", uiScaled(52), QuickAction::TransportPlayPause,
                 transportPlaying ? "Space — pause" : "Space — play",
                 transportPlaying ? &uiBtnPause_ : &uiBtnPlay_);
-      drawTCtrl(">>", uiScaled(42), QuickAction::TransportSkipForward, "Right — skip forward 10s");
+      drawTCtrl(">>", uiScaled(42), QuickAction::TransportSkipForward, "skip forward 10s");
       drawTCtrl(">|", uiScaled(36), QuickAction::TransportSkipNext, ". — skip to next cue");
       drawTCtrl("-30", uiScaled(46), QuickAction::GotoMinus30, "-30 seconds from end");
       drawTCtrl("-20", uiScaled(46), QuickAction::GotoMinus20, "-20 seconds from end");

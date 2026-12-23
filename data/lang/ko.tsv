@@ -1241,6 +1241,17 @@ hold last	마지막 유지
 end action	종료 동작
 cue id	큐 ID
 goto target	이동 대상
+goto	지정 큐로
+end: goto. Now set its goto target	종료: 지정 큐로. 이제 이동 대상을 설정하세요
+goto target: {1}. To go there at the end, set end action to goto	이동 대상: {1}. 끝날 때 이동하려면 종료 동작을 "지정 큐로"로 설정하세요
+goto: no cue "{1}", so the playlist stopped here	지정 큐로: "{1}" 큐가 없어 플레이리스트가 여기서 멈췄습니다
+goto: no target set, so the playlist stopped here	지정 큐로: 대상이 설정되지 않아 플레이리스트가 여기서 멈췄습니다
+{1}: not at the end	{1}: 끝날 때는 이동 안 함
+{1}: no such cue	{1}: 해당 큐 없음
+click to choose a cue	클릭하여 큐 선택
+Cue to go to: its number, id or name (blank = none)	이동할 큐: 번호, id 또는 이름 (비우면 없음)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: INHERIT, STOP, LOOP, HOLD, NEXT, GOTO 중 하나여야 합니다
+ENDACTION: this kind of cue has no end action	ENDACTION: 이 종류의 큐에는 종료 동작이 없습니다
 set	설정
 send	전송
 run	실행
@@ -1509,6 +1520,15 @@ first available	첫 번째 빈 것
 Fit/Fill/Stretch/Unscaled	맞춤/채움/늘림/원본
 Fixed repeat count — 0 = infinite	고정 반복: 0 = 무한
 Fixed repeat count — 0 = loop forever	고정 반복: 0 = 계속 반복
+fading out	페이드 아웃 중
+{1} is disarmed	{1}: 무장 해제됨
+{1} starts in {2} s	{1}: {2}초 후 시작
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: 이 큐에는 반복이 없습니다
+skip to start	처음으로
+skip back 10s	10초 뒤로
+skip forward 10s	10초 앞으로
+Settings > Control: Listen on ALL INTERFACES,	설정 > 컨트롤: 수신 주소를 모든 인터페이스로,
+once	한 번
 FIXED!	고침!
 flag	깃발
 FORGET MY DEFAULTS	내 기본값 잊기

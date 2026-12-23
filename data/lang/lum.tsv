@@ -1638,6 +1638,15 @@ channels on your interfaces, by name	kanku kae janku tu, sov hol
 nothing set - this cue sends nothing	vana seti - veka nakae va seni
 over budget - video will drop frames	ala veka - veka tira kistok
 Fixed repeat count — 0 = loop forever	Tal novtok — 0 = tokrana ala
+fading out	lum klui
+{1} is disarmed	{1} vapona hali
+{1} starts in {2} s	{1} dopa nov {2} s
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: veka na hali retok
+skip to start	dopa muna
+skip back 10s	tok 10s dopa
+skip forward 10s	tok 10s mun
+Settings > Control: Listen on ALL INTERFACES,	Setaku > Seta: Lisi kae ALA RETADORA,
+once	unatok
 Keep counting past zero, or stop dead	Tali dop vana, nu hali
 LISTENS: the figure follows the sound	LISI: forma tiri sona
 Move the height on its own oscillator	Tiriseti alka kae mirkora sova
@@ -2047,6 +2056,17 @@ Raster mode	Forma raster
 Toggle loop	Fesi/klui tokrana
 Video Synth	Synth veka
 goto target	kae goto
+goto	tiri kae
+end: goto. Now set its goto target	rana: tiri kae. Novtok seti kae goto
+goto target: {1}. To go there at the end, set end action to goto	kae goto: {1}. Go tiri kae rana, seti halpatakora "tiri kae"
+goto: no cue "{1}", so the playlist stopped here	tiri kae: vaveka "{1}", vekaku halo nakae
+goto: no target set, so the playlist stopped here	tiri kae: vana kae seti, vekaku halo nakae
+{1}: not at the end	{1}: va kae rana
+{1}: no such cue	{1}: veka hen
+click to choose a cue	bati go piki veka
+Cue to go to: its number, id or name (blank = none)	Veka go tiri: numa, id va hola (vana = vaala)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: INHERIT, STOP, LOOP, HOLD, NEXT va GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: veka nakae vana halpatakora
 on the desk	kae deka
 tile height	alka kara
 Checkerboard	Kara lumnira
