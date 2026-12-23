@@ -878,6 +878,7 @@ test('the rest of the new actions say what Deckboy takes', async () => {
 	assert.deepEqual(await press('score_set', { field: ' ', value: '14' }), [])
 	assert.deepEqual(await press('score_clear', {}), ['SCOREFEED CLEAR'])
 	assert.deepEqual(await press('upscale', { deck: 0, scale: '4', model: 'animation' }), ['UPSCALE 4 ANIMATION'])
+	assert.deepEqual(await press('live_upscale', { deck: 0, state: 'off' }), ['LIVEUPSCALE OFF'])
 	assert.deepEqual(await press('routing_map', { state: 'open' }), ['ROUTES OPEN'])
 	assert.deepEqual(await press('output_scopes', { panel: 'falsecolour' }), ['OUTPUT SCOPES FALSECOLOUR'])
 	assert.deepEqual(await press('end_action', { deck: 0, action: 'goto', target: 'Act 2' }), ['ENDACTION GOTO Act 2'])

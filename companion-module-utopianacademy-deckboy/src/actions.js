@@ -2962,6 +2962,28 @@ export function buildActions(self) {
 				await withDeck(options, `UPSCALE ${scale} ${choice(options.model, 'general')}`)
 			},
 		},
+		live_upscale: {
+			name: 'Live upscale the selected clip',
+			description:
+				'The graphics card sharpens the clip as it plays, where an output draws it bigger than its own size. Windows with an NVIDIA RTX or Intel Xe card. Needs the Deckboy version after 0.99.437.',
+			options: [
+				deckOption,
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'State',
+					id: 'state',
+					default: 'on',
+					choices: [
+						{ id: 'on', label: 'On' },
+						{ id: 'off', label: 'Off' },
+					],
+				},
+			],
+			callback: async ({ options }) => {
+				await withDeck(options, `LIVEUPSCALE ${choice(options.state, 'on')}`)
+			},
+		},
 		routing_map: {
 			name: 'Routing map',
 			description: 'Where every playlist and output goes, over the desk’s monitor. Needs the Deckboy version after 0.99.437.',

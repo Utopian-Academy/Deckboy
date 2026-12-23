@@ -60,6 +60,7 @@ New in 1.3.0, for the Deckboy version after 0.99.437:
   scoreboard.
 - **End action:** what the selected cue does at its end, **Goto** a cue included.
 - **AI upscale:** a sharper, bigger copy of the selected clip.
+- **Live upscale:** the graphics card sharpens the selected clip as it plays.
 - **Routing map**, the panel a **Scopes screen** shows, an LFO on **one Sutekh machine's own
   control**, and **the little companion** (quiet for the show, for one).
 
