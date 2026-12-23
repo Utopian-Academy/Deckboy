@@ -603,6 +603,185 @@ int main(int argc, char** argv) {
     }
   }
 
+  // ---------------------------------------------------- knobs the pattern turns
+  {
+    const auto link = [](Song& song, int ch, char letter, const char* target) {
+      KnobLink k;
+      check(parseKnobTarget(target, k), std::string("the knob ") + target + " is one");
+      check(knobTarget(k) == target, std::string("and is written ") + target, knobTarget(k));
+      setKnob(song.channels[static_cast<std::size_t>(ch)], letter, &k);
+    };
+    const auto turn = [](Song& song, int row, int ch, char letter, int value) {
+      Cell& c = song.patterns[0].rows[static_cast<std::size_t>(row)][static_cast<std::size_t>(ch)];
+      c.fx = fxIndex(letter);
+      c.param = value;
+    };
+    const auto played = [&](const Song& song, auto plugins, double seconds) {
+      auto p = std::make_unique<Player>(song, sine(440, 4.0, 0.1f), sine(3000, 4.0, 0.1f));
+      p->song.instruments[0].end = p->song.instruments[1].end = 4.0;
+      p->rig(plugins);
+      p->e.play(Engine::Mode::Song);
+      p->render(seconds);
+      return p;
+    };
+    // Row 0 is heard at 0.1 s and a row lasts 0.12 s.
+    const auto at = [](int row) { return 0.1 + row * 0.12; };
+    const auto db = [](double a, double b) { return 20.0 * std::log10(std::max(1e-9, a) / std::max(1e-9, b)); };
+
+    for (const char* bad : {"fx9.a", "fx1.e", "pic7.a", "pic1.g", "send5", "s5.gain", "master.send1", "inst00.1", "volume", ""}) {
+      KnobLink k;
+      check(!parseKnobTarget(bad, k), std::string("the knob '") + bad + "' is refused");
+    }
+
+    Song s = base;
+    s.channels[1].strip.db = -60.0;   // only channel 1 is heard
+    link(s, 0, 'J', "gain");
+    link(s, 1, 'M', "master.fx1.amount");
+    link(s, 1, 'Z', "inst02.3");
+    link(s, 0, 'N', "pic2.c");
+    link(s, 0, 'U', "send3");
+    link(s, 0, 'V', "s1.fx2.d");
+    check(knobAt(s.channels[0], 'J') && !knobAt(s.channels[0], 'M'), "a letter is its channel's own");
+    const ParseResult back = parseSong(formatSong(s));
+    check(back.ok() && back.song == s, "the letters read back the same", back.errors.empty() ? "" : back.errors[0]);
+    check(!parseSong(formatSong(base) + "\n=== MIX ===\nCH 1;knobs=K:gain\n").ok(), "a letter that is not one of the eight is refused");
+    check(formatSong(base).find("knobs") == std::string::npos, "a song without them does not say so");
+
+    // the fader: 40 is 6 dB down, 00 is off, 80 is as it was
+    turn(s, 8, 0, 'J', 0x40);
+    turn(s, 16, 0, 'J', 0x00);
+    turn(s, 24, 0, 'J', 0x80);
+    s.patterns[0].rows[32][0] = Cell {};
+    auto p = played(s, none, 4.0);
+    const double before = peak(p->pcm, at(4), at(7));
+    check(std::fabs(db(peak(p->pcm, at(9), at(15)), before) + 6.02) < 0.1, "J40 turns the fader 6 dB down",
+          num(db(peak(p->pcm, at(9), at(15)), before)));
+    check(peak(p->pcm, at(17), at(23)) < 1e-5, "J00 turns it off");
+    check(std::fabs(db(peak(p->pcm, at(25), at(30)), before)) < 0.1, "J80 is 0 dB");
+    check(p->e.knobValue(0, 0, p->e.now()) > 0.5 && p->e.knobValue(0, 1, p->e.now()) < 0.0, "the engine says where a letter stands");
+    p->e.stop();
+    check(p->e.knobValue(0, 0, p->e.now()) < 0.0, "stopped, the pattern lets go of it");
+
+    // an effect's knob, found where it is, and put back afterwards
+    Song f = base;
+    f.channels[1].strip.db = -60.0;
+    f.channels[0].strip.fx = {fxOf(afx::AudioEffectKind::HighPass)};
+    f.channels[0].strip.fx[0].amount = 0.0f;
+    f.channels[0].strip.fx[0].paramA = 1.0f;
+    link(f, 0, 'W', "fx1.amount");
+    turn(f, 8, 0, 'W', 0xFF);
+    turn(f, 16, 0, 'W', 0x00);
+    p = played(f, none, 2.6);
+    check(db(peak(p->pcm, at(10), at(15)), peak(p->pcm, at(4), at(7))) < -12.0, "WFF opens a high pass over a 440 Hz tone",
+          num(db(peak(p->pcm, at(10), at(15)), peak(p->pcm, at(4), at(7)))));
+    check(std::fabs(db(peak(p->pcm, at(18), at(20)), peak(p->pcm, at(4), at(7)))) < 0.5, "and W00 shuts it");
+
+    // started in the middle: the knob stands where it was left
+    Song m = s;
+    m.patterns.push_back(newPattern(16, 2));
+    m.patterns[1].rows[0][0].note = 48;
+    m.patterns[1].rows[0][0].inst = 1;
+    m.order = {0, 1};
+    turn(m, 24, 0, 'J', 0x40);
+    {
+      Player q(m, sine(440, 4.0, 0.1f), sine(3000, 4.0, 0.1f));
+      q.rig(none);
+      q.e.play(Engine::Mode::Song, 1);
+      q.render(1.5);
+      check(std::fabs(q.e.knobValue(0, 0, q.e.now()) - 0x40 / 255.0) < 1e-6, "started at position 01, J is where pattern 00 left it",
+            num(q.e.knobValue(0, 0, q.e.now())));
+    }
+
+    // a plugin's control: told on the block of its row, and given back
+    struct Told final : MixPlugin {
+      std::vector<std::pair<int, double>> all;
+      bool run(double*, std::size_t) override { return true; }
+      void automate(int c, double v) override { all.emplace_back(c, v); }
+    };
+    auto told = std::make_shared<Told>();
+    Song v = base;
+    v.channels[0].strip.fx = {pluginFx("x")};
+    link(v, 0, 'Y', "fx1.b");
+    turn(v, 4, 0, 'Y', 0xFF);
+    p = played(v, [&](int kind, int, int) -> std::shared_ptr<MixPlugin> { return kind == 0 ? told : nullptr; }, 1.0);
+    check(!told->all.empty() && told->all.back().first == 1 && told->all.back().second > 0.999, "Y turns a plugin's second knob");
+    p->e.stop();
+    check(!told->all.empty() && told->all.back().second < 0.0, "and lets go of it when the song stops");
+
+    // the glide: from one value to the next without a jump
+    Song g = s;
+    turn(g, 8, 0, 'J', 0x80);
+    turn(g, 9, 0, 'J', 0x00);
+    p = played(g, none, 1.0);
+    double jump = 0;
+    // (rows are heard 0.1 s on; the last render reached row 7)
+    p->render(0.6);
+    for (std::size_t i = static_cast<std::size_t>(at(8) * 48000) * 2; i + 2 < p->pcm.size(); i += 2) jump = std::max(jump, static_cast<double>(std::fabs(p->pcm[i + 2] - p->pcm[i])));
+    check(jump < 0.02, "a fader shut on a row does not click", num(jump));
+
+    // the picture: the same letter on a tile's effect, seen in the draw list
+    Song t = base;
+    deckboy::effects::CueEffect mosaic;
+    mosaic.kind = deckboy::effects::CueEffectKind::Mosaic;
+    mosaic.amount = 0.25f;
+    t.channels[0].picture = {mosaic};
+    link(t, 0, 'N', "pic1.amount");
+    turn(t, 4, 0, 'N', 0xFF);
+    p = played(t, none, 1.0);
+    const auto amount = [&](double when) {
+      const DrawList L = p->e.drawList(when, 90, 160);
+      for (const TileDraw& D : L.tiles) {
+        if (D.channel == 0 && D.effects) return static_cast<double>((*D.effects)[0].amount);
+      }
+      return -1.0;
+    };
+    check(std::fabs(amount(at(3)) - 0.25) < 1e-6 && std::fabs(amount(at(5)) - 1.0) < 1e-6, "N turns a picture effect on the row that is seen",
+          num(amount(at(3))) + " " + num(amount(at(5))));
+
+    // effects moved and taken out, and a send that goes: the letters follow
+    Song k = base;
+    k.channels[0].strip.fx = {fxOf(afx::AudioEffectKind::Delay), fxOf(afx::AudioEffectKind::HighPass)};
+    k.sends = {SendTrack {"A", {}}, SendTrack {"B", {}}};
+    link(k, 0, 'J', "fx1.a");
+    link(k, 0, 'M', "fx2.b");
+    link(k, 1, 'J', "fx1.a");
+    link(k, 1, 'M', "send2");
+    link(k, 1, 'N', "s2.gain");
+    moveKnobs(k, 0, KnobLink::Sound, 0, {1, 0});
+    check(knobTarget(*knobAt(k.channels[0], 'J')) == "fx2.a" && knobTarget(*knobAt(k.channels[0], 'M')) == "fx1.b", "two effects swapped, their letters go with them");
+    check(knobTarget(*knobAt(k.channels[1], 'J')) == "fx1.a", "and another channel's stay");
+    moveKnobs(k, 0, KnobLink::Sound, 0, {-1, 0});
+    check(!knobAt(k.channels[0], 'M') && knobTarget(*knobAt(k.channels[0], 'J')) == "fx1.a", "an effect taken out takes its letter");
+    moveKnobs(k, 0, KnobLink::Send, 0, {-1, 0}, false);
+    check(knobTarget(*knobAt(k.channels[1], 'M')) == "send1" && knobTarget(*knobAt(k.channels[1], 'N')) == "s1.gain", "a send gone, the next one's letters follow it");
+  }
+  if (argc > 1) {
+    // the real test synth: its level turned by the pattern, and saved as it was set
+    Song s = base;
+    s.instruments[0].plugin = std::string("vst3:") + argv[1] + "/DeckboyTestSynth.vst3";
+    s.instruments[0].video.clear();
+    KnobLink k;
+    parseKnobTarget("inst01.1", k);
+    setKnob(s.channels[0], 'J', &k);
+    s.patterns[0].rows[4][0].fx = fxIndex('J');
+    s.patterns[0].rows[4][0].param = 0x40;
+    s.channels[1].strip.db = -60.0;
+    Player p(s, nullptr, sine(3000, 1.0, 0.1f));
+    PluginRack rack(48000.0, true);
+    p.e.mixer().setRig(rack.build(p.song));
+    rack.capture(p.song);
+    const std::string set = p.song.instruments[0].pluginState;
+    p.e.play(Engine::Mode::Song);
+    p.render(1.2);
+    const double full = peak(p.pcm, 0.3, 0.55), low = peak(p.pcm, 0.7, 1.1);
+    check(full > 0.01 && low < full * 0.35 && low > full * 0.15, "J40 turns a real plugin's level to a quarter", num(full) + " -> " + num(low));
+    rack.capture(p.song);
+    check(p.song.instruments[0].pluginState == set, "and what is saved is what was set by hand");
+    p.e.stop();
+    check(rack.plugin(StripRef {StripRef::Instrument, 0}, 0)->instance().parameter(rack.plugin(StripRef {StripRef::Instrument, 0}, 0)->instance().parameters()[0].id) > 0.99,
+          "stopped, its knob is back");
+  }
+
   std::cout << "music mixer: " << (checks - failures) << "/" << checks << " checks pass" << std::endl;
   return failures == 0 ? 0 : 1;
 }

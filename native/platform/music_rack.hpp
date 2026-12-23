@@ -143,12 +143,57 @@ class RackPlugin final : public MixPlugin {
  public:
   // A control turned. The plugin hears of it with its next block.
   void set(std::uint32_t id, double value) {
+    for (Turned& t : turned_) {
+      if (t.id == id) t.base = value;   // where it goes back to
+    }
+    instance_->setParameter(id, value);
+    waiting_ = true;
+  }
+  // The pattern turns one: what it was is kept, for when the pattern lets go
+  // and for what is saved. instrument: any control by number; an effect: A-D.
+  void setInstrument(bool yes) { instrument_ = yes; }
+  void automate(int control, double value) override {
+    const auto& all = instance_->parameters();
+    int at = control;
+    if (!instrument_) {
+      at = -1;
+      for (int i = 0, seen = 0; i < static_cast<int>(all.size()); ++i) {
+        if (all[static_cast<std::size_t>(i)].automatable && seen++ == control) {
+          at = i;
+          break;
+        }
+      }
+    }
+    if (at < 0 || at >= static_cast<int>(all.size())) return;
+    const std::uint32_t id = all[static_cast<std::size_t>(at)].id;
+    const auto held = std::find_if(turned_.begin(), turned_.end(), [&](const Turned& t) { return t.id == id; });
+    if (value < 0.0) {
+      if (held == turned_.end()) return;
+      instance_->setParameter(id, held->base);
+      waiting_ = true;
+      turned_.erase(held);
+      return;
+    }
+    if (held == turned_.end()) turned_.push_back({id, instance_->parameter(id), value});
+    else if (std::fabs(held->now - value) < 1e-5 && std::fabs(instance_->parameter(id) - value) < 1e-3) return;
+    else held->now = value;
     instance_->setParameter(id, value);
     waiting_ = true;
   }
   // Its settings now. Stopped, no block has carried the last knobs over, so a
   // short silent one does.
   std::string settings() {
+    if (!turned_.empty()) {
+      // What is saved is what was set by hand, not where the pattern has it.
+      const std::vector<Turned> turned = std::exchange(turned_, {});
+      for (const Turned& t : turned) instance_->setParameter(t.id, t.base);
+      waiting_ = true;
+      std::string state = settings();
+      for (const Turned& t : turned) instance_->setParameter(t.id, t.now);
+      waiting_ = true;
+      turned_ = turned;
+      return state;
+    }
     if (waiting_) {
       std::fill(scratch_.begin(), scratch_.begin() + 128, 0.0f);
       instance_->process(scratch_.data(), 64);
@@ -171,6 +216,12 @@ class RackPlugin final : public MixPlugin {
   double spent_ = 0.0, made_ = 0.0;
   int slow_ = 0;
   bool waiting_ = false;
+  struct Turned {
+    std::uint32_t id = 0;
+    double base = 0.0, now = 0.0;
+  };
+  std::vector<Turned> turned_;
+  bool instrument_ = false;
   std::atomic<Out> out_ {Out::No};
   std::atomic<float> load_ {0.0f};
 };
@@ -220,6 +271,7 @@ class PluginRack {
       if (!e.claimed) {
         if (auto instance = ap::openAudioPlugin(e.id, rate_, RackPlugin::kMaxBlock)) {
           e.plugin = std::make_shared<RackPlugin>(std::move(instance), rate_, offline_);
+          e.plugin->setInstrument(instrument);
         } else {
           newlyMissing_.push_back(e.id);
         }

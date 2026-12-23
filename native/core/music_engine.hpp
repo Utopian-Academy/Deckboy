@@ -388,6 +388,12 @@ class Engine {
     if (mode == Mode::Pattern) P_.row = std::max(0, fromRow);
     // room for the longest pre-roll, so even the very first note gets its wind-up
     P_.nextRowTime = now_ + 0.1 + maxPreroll() * 1.2;
+    // started in the middle: the knobs stand where the rows before left them
+    for (std::size_t ch = 0; ch < P_.chans.size() && ch < knobAt_.size(); ++ch) {
+      for (std::size_t k = 0; k < kKnobLetterCount; ++k) {
+        if (P_.chans[ch].knobs[k] >= 0) knobAt_[ch][k].push_back({now_, P_.chans[ch].knobs[k] / 255.0});
+      }
+    }
     playing_ = true;
     schedule();
   }
@@ -399,6 +405,7 @@ class Engine {
       for (Voice& v : list) v.cut(now_, 0.006);
     }
     for (auto& ev : visEv_) ev.clear();
+    forgetKnobs();
   }
 
   // Silence now, no fade: a new song, or a reset.
@@ -407,7 +414,25 @@ class Engine {
     uiQueue_.clear();
     for (auto& list : voices_) list.clear();
     for (auto& ev : visEv_) ev.clear();
+    forgetKnobs();
     cutDead_ = true;
+  }
+
+  // Where the pattern has channel ch's letter (0-7) at time t, 0-1, or -1 when
+  // it has not touched it since the song began.
+  double knobValue(int ch, int letter, double t) const {
+    if (ch < 0 || ch >= kMaxChannels || letter < 0 || letter >= kKnobLetterCount) return -1.0;
+    const auto& all = knobAt_[static_cast<std::size_t>(ch)][static_cast<std::size_t>(letter)];
+    for (std::size_t i = all.size(); i-- > 0;) {
+      if (all[i].t > t) continue;
+      const double u = (t - all[i].t) / kKnobGlide;
+      return u >= 1.0 || i == 0 ? all[i].v : all[i - 1].v + (all[i].v - all[i - 1].v) * u;
+    }
+    return -1.0;
+  }
+  // The knob was taken in hand: the pattern lets go of it until it turns it again.
+  void releaseKnob(int ch, int letter) {
+    if (ch >= 0 && ch < kMaxChannels && letter >= 0 && letter < kKnobLetterCount) knobAt_[static_cast<std::size_t>(ch)][static_cast<std::size_t>(letter)].clear();
   }
 
   bool playing() const { return playing_; }
@@ -802,6 +827,7 @@ class Engine {
     int m3 = 0, mA = 0, m1 = 0, m2 = 0;
     int span = -1;
     int note = kNoNote;
+    std::array<int, kKnobLetterCount> knobs = [] { std::array<int, kKnobLetterCount> a; a.fill(-1); return a; }();   // 00-FF, -1 untouched
   };
   struct Seq {
     Mode mode = Mode::Song;
@@ -827,6 +853,24 @@ class Engine {
   int nextId_ = 1;
   std::array<std::vector<Voice>, kMaxChannels> voices_;
   std::array<std::deque<VisEv>, kMaxChannels> visEv_;
+  // Where the pattern put each letter's knob, and when: the last seconds of
+  // it, because the picture and a plugin that looks ahead ask about the past.
+  struct KnobAt {
+    double t;
+    double v;
+  };
+  std::array<std::array<std::deque<KnobAt>, kKnobLetterCount>, kMaxChannels> knobAt_;
+  static constexpr double kKnobGlide = 0.02;   // it gets there in this long: a turn, not a click
+  void forgetKnobs() {
+    bool any = false;
+    for (auto& channel : knobAt_) {
+      for (auto& k : channel) {
+        any = any || !k.empty();
+        k.clear();
+      }
+    }
+    if (any) mixer_.letKnobsGo();
+  }
   std::array<bool, kMaxChannels> muted_ {};
   std::array<double, kMaxChannels> busGain_ {1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
   std::array<int, kMaxChannels> preview_ {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
@@ -964,6 +1008,10 @@ class Engine {
         if (cell.vol >= 0) C.vol = std::min(64, cell.vol);
         if (f == FC) C.vol = std::min(64, p);
         if (f == F8) C.pan = p;
+        if (const int k = knobLetterIndex(f); k >= 0) {
+          C.knobs[static_cast<std::size_t>(k)] = p;
+          if (!sim && ch < kMaxChannels) knobAt_[static_cast<std::size_t>(ch)][static_cast<std::size_t>(k)].push_back({t, p / 255.0});
+        }
         if (hasNote) {
           Voice* cur = sim ? nullptr : voiceById(ch, C.voice);
           // A plugin has no pitch of its own to slide, so 3xx strikes the key.
@@ -1197,6 +1245,7 @@ class Engine {
       busGain_[static_cast<std::size_t>(ch)] = target;
       loud[static_cast<std::size_t>(ch)] = loudest;
     }
+    mixer_.turnKnobs(frames, now_, [this](int ch, int k, double t) { return knobValue(ch, k, t); });
     renderPlugins(rig, frames, busFrom, loud);
     for (int ch = 0; ch < kMaxChannels; ++ch) {
       if (!rig.stems[static_cast<std::size_t>(ch)]) mixer_.noteChannel(ch, loud[static_cast<std::size_t>(ch)], frames);
@@ -1356,6 +1405,9 @@ class Engine {
       }
       auto& ev = visEv_[static_cast<std::size_t>(ch)];
       while (!ev.empty() && ev.front().t < now_ - 3.0) ev.pop_front();
+      for (auto& k : knobAt_[static_cast<std::size_t>(ch)]) {
+        while (k.size() > 2 && k[2].t < now_ - 3.0) k.pop_front();   // the one that holds stays, and the one it came from
+      }
     }
     while (!uiQueue_.empty() && uiQueue_.size() > 2 && uiQueue_[1].t < horizon) uiQueue_.pop_front();
   }
@@ -1376,8 +1428,19 @@ class Engine {
   // on the song's own seconds and beats, so a render moves as the desk did.
   void describeEffects(int ch, double t, const Voice* v, TileDraw& D) const {
     if (!song_ || ch >= song_->channelCount()) return;
-    const auto& stack = song_->channels[static_cast<std::size_t>(ch)].picture;
-    if (stack.empty() || !effects::cueEffectStackActive(stack)) return;
+    const auto& set = song_->channels[static_cast<std::size_t>(ch)].picture;
+    if (set.empty()) return;
+    std::vector<effects::CueEffect> turned;   // as the pattern has it, when it has
+    for (const KnobLink& k : song_->channels[static_cast<std::size_t>(ch)].knobs) {
+      if (k.where != KnobLink::Picture || k.slot < 0 || static_cast<std::size_t>(k.slot) >= set.size()) continue;
+      const double at = knobValue(ch, knobLetterIndex(fxIndex(k.letter)), t);
+      if (at < 0.0) continue;
+      if (turned.empty()) turned = set;
+      effects::CueEffect& fx = turned[static_cast<std::size_t>(k.slot)];
+      (k.param == 0 ? fx.amount : effects::cueEffectParam(fx, k.param - 1)) = static_cast<float>(at);
+    }
+    const auto& stack = turned.empty() ? set : turned;
+    if (!effects::cueEffectStackActive(stack)) return;
     const bool draws = effects::cueEffectStackDrawsWithAudio(stack);
     double level = 0.0;
     if (v && v->sound && !v->sound->pcm.empty() && (draws || effects::cueEffectStackHasLfo(stack))) {
