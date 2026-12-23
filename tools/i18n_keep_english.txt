@@ -3057,3 +3057,49 @@ zgh	x{1} {2}
 zh-Hans	x{1} {2}
 zh-Hant	x{1} {2}
 zu	x{1} {2}
+*	CPU
+*	AMD
+*	Apple
+*	NVIDIA
+*	Intel Quick Sync
+*	VAAPI
+*	AV1
+*	DNxHR
+*	FFV1
+*	GIF
+*	H.265
+*	HAP
+*	MJPEG
+*	MPEG-1
+*	MPEG-2
+*	MPEG-4
+*	ProRes
+*	8-bit SDR
+*	WMV
+*	ENCODEGOAL play | alpha | scratch | editor | small | sound
+*	ENCODESET format|rate|quality|kbps|audio|fps|size|shape|colour|depth|maker|after <value>
+da	Format
+de	Format
+fr	Format
+haw	Format
+kmr	Format
+pl	Format
+da	PAUSE
+de	PAUSE
+fr	PAUSE
+da	ORIGINAL
+de	ORIGINAL
+es-CU	ORIGINAL
+es	ORIGINAL
+fr	ORIGINAL
+pap-AW	ORIGINAL
+pt-BR	ORIGINAL
+es-CU	Color
+es	Color
+pap-AW	Color
+it	Preset
+pap-AW	Preset
+pl	Preset
+*	VP8
+*	VP9
+*	Animation

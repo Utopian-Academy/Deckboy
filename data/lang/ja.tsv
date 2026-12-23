@@ -6559,3 +6559,151 @@ upscale copy	アップスケールコピー
 upscale queued: the copy arrives as a new cue after this one	アップスケールを待機列に追加: コピーはこのキューの後に新しいキューとして届きます
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	エンコーダーの待機列でReal-ESRGANが作る、より鮮明で大きなコピー。このキューの後に新しいキューとして届き、このキューは元のファイルを保持します
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	アップスケールにはReal-ESRGANが必要です: github.com/xinntao/Real-ESRGAN の Releases から、このコンピューター用の realesrgan-ncnn-vulkan zip を取得し、プログラムと models フォルダーを {1} に置いてください
+the encoder's settings could not be saved	エンコーダーの設定を保存できませんでした
+ffmpeg stopped without saying why	ffmpegが理由を示さずに停止しました
+The copy was thrown away: {1}	コピーは破棄しました: {1}
+{1} was not converted: {2}	{1}は変換できませんでした: {2}
+{1} by {2}, {3} to {4}, checked	{1}、{2}で作成、{3}から{4}、確認済み
+{1} is ready and checked	{1}の準備と確認が完了
+{1} (converted)	{1}（変換済み）
+this cue plays its original file	このキューは元のファイルを再生しています
+the original file is not there any more	元のファイルが見つかりません
+the cue is on air: try again when it has stopped	キューはオンエア中です。停止してからもう一度
+back to the original file; the copy is kept	元のファイルに戻しました。コピーは残ります
+"{1}" may not play smoothly here: see Settings > Encoder	「{1}」はここでは滑らかに再生できないかもしれません: 設定 > エンコーダー
+not in the show	ショーにありません
+that is in the queue already	すでに待ち行列にあります
+All files	すべてのファイル
+set by the format	形式で決まります
+Automatic	自動
+type a number...	数値を入力...
+Quality	品質
+0 to 100, or a bitrate like 12 Mbps	0から100、または12 Mbpsのようなビットレート
+this output's: {1}	この出力のサイズ: {1}
+type a size...	サイズを入力...
+like 1920x1080	例: 1920x1080
+The job picks	目的に合わせる
+this ffmpeg cannot make that format	このffmpegはその形式を作成できません
+save these settings...	この設定を保存...
+delete {1}	{1}を削除
+Preset	プリセット
+a name for these settings	この設定の名前
+watch a folder...	フォルダーを監視...
+stop watching {1}	{1}の監視をやめる
+What lands in the folder is converted by itself	フォルダーに入ったファイルは自動で変換されます
+Pick what you need. Every copy is checked against the original before a cue uses it.	目的を選んでください。どのコピーも、キューが使う前に元と照合します。
+NEEDS IT	変換が必要
+ALL CLIPS	すべてのクリップ
+QUEUE	待ち行列
+pick a clip	クリップを選択
+waits for the queue	待ち行列の終了待ち
+trying a few seconds of it...	数秒を試しています...
+BEFORE	前
+AFTER	後
+WHOLE PICTURE	全体
+CLOSE UP	拡大
+about {1}	約{1}
+about {1} to make, by {2}; {3} free on the drive	作成に約{1}、{2}を使用。ドライブの空き{3}
+No output here is HDR: "HDR to SDR" makes an easier file	HDRの出力がありません。「HDRをSDRに」なら軽いファイルになります
+Format	形式
+Whole picture, no bars	全体を表示、帯なし
+Whole picture, black bars	全体を表示、黒帯あり
+Fill it, cut the edges	画面を埋める、端を切る
+Stretch it	引き伸ばす
+Keep HDR and 10-bit	HDRと10ビットを保つ
+HDR to SDR	HDRをSDRに
+Always 10-bit	常に10ビット
+The cue plays the copy	キューがコピーを再生
+A new cue after it	後ろに新しいキュー
+Only make the file	ファイルの作成のみ
+Shape	収め方
+Frame rate	フレームレート
+Color	色
+Graphics card	グラフィックカード
+Made by	処理
+Then	その後
+Save in	保存先
+Beside the show	ショーと同じ場所
+choose a folder...	フォルダーを選択...
+Settings for	設定の対象
+EVERY CLIP	すべてのクリップ
+ONLY THIS CLIP	このクリップだけ
+CONVERT THIS CLIP	このクリップを変換
+CONVERT ALL THAT NEED IT ({1})	必要なものをすべて変換 ({1})
+ADD FILES...	ファイルを追加...
+WATCH A FOLDER	フォルダーを監視
+RESUME	再開
+PAUSE	一時停止
+{1} left	残り{1}
+Every clip plays well here.	どのクリップもここで問題なく再生できます。
+Nothing is waiting.	待っているものはありません。
+Nothing has been made yet.	まだ何も作成していません。
+No video clips yet: ADD FILES, or import some.	動画クリップがまだありません: ファイルを追加、または読み込んでください。
+starting	開始中
+held	保留
+waiting	待機中
+checking it against the original	元と照合しています
+take it off the list	一覧から外す
+release this job	このジョブの保留を解除
+hold this job	このジョブを保留
+move earlier in the queue	順番を早める
+RETRY	やり直す
+USE ORIGINAL	元に戻す
+The cue goes back to its first file; the copy is kept	キューは最初のファイルに戻ります。コピーは残ります
+USE COPY	コピーを使う
+ready; the cue changes when it leaves the air	準備完了。オンエアが終わるとキューが切り替わります
+plays its copy	コピーを再生中
+in the queue	待ち行列にあり
+ffmpeg cannot read this file	ffmpegはこのファイルを読めません
+there is no picture in this file	このファイルに映像がありません
+there is no sound in this file	このファイルに音声がありません
+This format has no transparency: see-through parts turn black.	この形式に透明はありません。透明な部分は黒になります。
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDRは、DeckboyがSDR画面で見せるとおりのSDRになります。
+This format cannot hold HDR: it becomes SDR.	この形式はHDRを扱えません。SDRになります。
+the folder cannot be written to	フォルダーに書き込めません
+This format is 8-bit: smooth gradients may show steps.	この形式は8ビットです。なめらかな階調に段差が見えることがあります。
+The clip is interlaced: the two fields are joined into whole frames.	インターレースのクリップです。2つのフィールドを1フレームにまとめます。
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	クリップのフレームレートがスマホのように揺れています。コピーは一定です。
+Bigger than the original: this adds size, not detail.	元より大きいサイズです。大きくなるだけで、細部は増えません。
+DNxHR needs a picture of at least 256x120	DNxHRには256x120以上の映像が必要です
+Only the first sound track goes into this format.	この形式に入るのは最初の音声トラックだけです。
+This format holds two sound channels: the others are mixed into them.	この形式の音声は2チャンネルです。ほかはその中にミックスします。
+No graphics card here can encode this: the CPU does it.	ここのグラフィックカードではエンコードできません。CPUが行います。
+the new file cannot be read	新しいファイルを読めません
+the picture is {1}, not {2}	映像が{2}ではなく{1}です
+it is {1} long, and the original is {2}	長さが{1}で、元は{2}です
+it has {1} frames, and {2} were expected	フレーム数が{1}で、想定は{2}です
+it runs at {1} fps, not {2}	{2} fpsではなく{1} fpsです
+the transparency was lost	透明が失われました
+the ten-bit picture came out as eight	10ビットの映像が8ビットになりました
+the HDR was lost	HDRが失われました
+the sound is missing	音声がありません
+it has {1} sound tracks, not {2}	音声トラックが{2}ではなく{1}です
+sound track {1} has {2} channels, not {3}	音声トラック{1}が{3}ではなく{2}チャンネルです
+the sound is {1} long, and the original's is {2}	音声の長さが{1}で、元は{2}です
+the picture does not match the original	映像が元と一致しません
+the drive is full	ドライブがいっぱいです
+Deckboy is not allowed to write there, or to read the clip	Deckboyにそこへの書き込み、またはクリップの読み取りの権限がありません
+the clip is incomplete: it is still being copied, or its recording was cut off	クリップが不完全です。コピー中か、録画が途中で切れています
+the clip is not there any more	クリップが見つかりません
+the clip is damaged, or ffmpeg does not know its codec	クリップが壊れているか、ffmpegが知らないコーデックです
+the computer ran out of memory	コンピューターのメモリが足りません
+the drive stopped answering	ドライブが応答しません
+the graphics card would not encode it	グラフィックカードがエンコードできませんでした
+ffmpeg said: {1}	ffmpegのメッセージ: {1}
+the drive has {1} free, and this needs about {2}	ドライブの空きは{1}、必要なのは約{2}です
+PLAY SMOOTHLY	滑らかに再生
+The easiest file for any computer to play	どのコンピューターでも再生しやすいファイル
+KEEP TRANSPARENCY	透明を保つ
+See-through parts stay see-through	透けた部分は透けたまま
+JUMP AND REVERSE	ジャンプと逆再生
+Every frame whole: instant seeks, reverse	全フレーム完全: 即ジャンプ、逆再生
+SEND TO AN EDITOR	編集に渡す
+ProRes, full quality, all sound tracks	ProRes、最高品質、すべての音声トラック
+SMALL FILE	小さいファイル
+To send or post: 1080p at most	送信や投稿に: 最大1080p
+SOUND ONLY	音声だけ
+A 24-bit WAV of the clip's sound	クリップの音声を24ビットWAVに
+ORIGINAL	元に戻す
+decodes at {1}x here, and needs 2x	ここでは{1}xでデコード、必要なのは2x
+As it is	元のまま

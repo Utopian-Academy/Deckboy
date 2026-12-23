@@ -6537,3 +6537,151 @@ upscale copy	tạo bản sao phóng to
 upscale queued: the copy arrives as a new cue after this one	đã xếp hàng phóng to: bản sao sẽ thành cue mới sau cue này
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Bản sao lớn hơn, nét hơn do Real-ESRGAN tạo trong hàng đợi bộ mã hóa. Nó thành cue mới sau cue này, cue này vẫn giữ tệp của mình
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Phóng to cần Real-ESRGAN: từ github.com/xinntao/Real-ESRGAN, mục Releases, tải tệp zip realesrgan-ncnn-vulkan cho máy này rồi đặt chương trình và thư mục models của nó vào {1}
+the encoder's settings could not be saved	không lưu được cài đặt của bộ mã hóa
+ffmpeg stopped without saying why	ffmpeg đã dừng mà không nói lý do
+The copy was thrown away: {1}	Bản sao đã bị bỏ: {1}
+{1} was not converted: {2}	{1} chưa được chuyển đổi: {2}
+{1} by {2}, {3} to {4}, checked	{1} bằng {2}, {3} thành {4}, đã kiểm tra
+{1} is ready and checked	{1} đã xong và đã kiểm tra
+{1} (converted)	{1} (đã chuyển đổi)
+this cue plays its original file	cue này đang phát tệp gốc
+the original file is not there any more	tệp gốc không còn ở đó nữa
+the cue is on air: try again when it has stopped	cue đang phát sóng: hãy thử lại khi nó đã dừng
+back to the original file; the copy is kept	trở về tệp gốc; bản sao vẫn được giữ
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" có thể không chạy mượt ở đây: xem Cài đặt > Bộ mã hóa
+not in the show	không có trong show
+that is in the queue already	mục đó đã ở trong hàng đợi
+All files	Mọi tệp
+set by the format	do định dạng quyết định
+Automatic	Tự động
+type a number...	nhập một số...
+Quality	Chất lượng
+0 to 100, or a bitrate like 12 Mbps	0 đến 100, hoặc tốc độ bit như 12 Mbps
+this output's: {1}	của ngõ ra này: {1}
+type a size...	nhập kích thước...
+like 1920x1080	ví dụ 1920x1080
+The job picks	Theo công việc
+this ffmpeg cannot make that format	ffmpeg này không tạo được định dạng đó
+save these settings...	lưu các cài đặt này...
+delete {1}	xóa {1}
+Preset	Mẫu sẵn
+a name for these settings	tên cho các cài đặt này
+watch a folder...	theo dõi một thư mục...
+stop watching {1}	ngừng theo dõi {1}
+What lands in the folder is converted by itself	Tệp nào vào thư mục sẽ tự được chuyển đổi
+Pick what you need. Every copy is checked against the original before a cue uses it.	Chọn thứ bạn cần. Mỗi bản sao được so với bản gốc trước khi cue dùng nó.
+NEEDS IT	CẦN
+ALL CLIPS	MỌI CLIP
+QUEUE	HÀNG ĐỢI
+pick a clip	chọn một clip
+waits for the queue	chờ hàng đợi
+trying a few seconds of it...	đang thử vài giây...
+BEFORE	TRƯỚC
+AFTER	SAU
+WHOLE PICTURE	TOÀN HÌNH
+CLOSE UP	CẬN CẢNH
+about {1}	khoảng {1}
+about {1} to make, by {2}; {3} free on the drive	khoảng {1} để làm, bằng {2}; còn trống {3} trên ổ
+No output here is HDR: "HDR to SDR" makes an easier file	Không ngõ ra nào ở đây là HDR: "HDR sang SDR" cho tệp nhẹ hơn
+Format	Định dạng
+Whole picture, no bars	Toàn hình, không viền
+Whole picture, black bars	Toàn hình, viền đen
+Fill it, cut the edges	Lấp đầy, cắt mép
+Stretch it	Kéo giãn
+Keep HDR and 10-bit	Giữ HDR và 10 bit
+HDR to SDR	HDR sang SDR
+Always 10-bit	Luôn 10 bit
+The cue plays the copy	Cue phát bản sao
+A new cue after it	Một cue mới sau nó
+Only make the file	Chỉ tạo tệp
+Shape	Khung hình
+Frame rate	Tốc độ khung
+Color	Màu
+Graphics card	Card đồ họa
+Made by	Thực hiện bởi
+Then	Sau đó
+Save in	Lưu vào
+Beside the show	Cạnh show
+choose a folder...	chọn thư mục...
+Settings for	Cài đặt cho
+EVERY CLIP	MỌI CLIP
+ONLY THIS CLIP	CHỈ CLIP NÀY
+CONVERT THIS CLIP	CHUYỂN ĐỔI CLIP NÀY
+CONVERT ALL THAT NEED IT ({1})	CHUYỂN ĐỔI MỌI CLIP CẦN ({1})
+ADD FILES...	THÊM TỆP...
+WATCH A FOLDER	THEO DÕI THƯ MỤC
+RESUME	TIẾP TỤC
+PAUSE	TẠM DỪNG
+{1} left	còn {1}
+Every clip plays well here.	Mọi clip đều chạy tốt ở đây.
+Nothing is waiting.	Không có gì đang chờ.
+Nothing has been made yet.	Chưa tạo gì cả.
+No video clips yet: ADD FILES, or import some.	Chưa có clip video: THÊM TỆP, hoặc nhập vài clip.
+starting	đang bắt đầu
+held	đang giữ
+waiting	đang chờ
+checking it against the original	đang so với bản gốc
+take it off the list	bỏ khỏi danh sách
+release this job	thả việc này
+hold this job	giữ việc này lại
+move earlier in the queue	đưa lên trước trong hàng đợi
+RETRY	THỬ LẠI
+USE ORIGINAL	DÙNG BẢN GỐC
+The cue goes back to its first file; the copy is kept	Cue trở về tệp đầu tiên; bản sao vẫn được giữ
+USE COPY	DÙNG BẢN SAO
+ready; the cue changes when it leaves the air	đã xong; cue sẽ đổi khi hết phát sóng
+plays its copy	đang phát bản sao
+in the queue	trong hàng đợi
+ffmpeg cannot read this file	ffmpeg không đọc được tệp này
+there is no picture in this file	tệp này không có hình
+there is no sound in this file	tệp này không có tiếng
+This format has no transparency: see-through parts turn black.	Định dạng này không có độ trong suốt: phần trong suốt sẽ thành đen.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR thành SDR, đúng như Deckboy hiển thị trên màn hình SDR.
+This format cannot hold HDR: it becomes SDR.	Định dạng này không chứa được HDR: nó thành SDR.
+the folder cannot be written to	không ghi được vào thư mục
+This format is 8-bit: smooth gradients may show steps.	Định dạng này là 8 bit: chuyển màu mịn có thể lộ bậc.
+The clip is interlaced: the two fields are joined into whole frames.	Clip quét xen kẽ: hai trường được ghép thành khung hình trọn vẹn.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	Tốc độ khung của clip không đều, như điện thoại: của bản sao thì đều.
+Bigger than the original: this adds size, not detail.	Lớn hơn bản gốc: thêm kích thước, không thêm chi tiết.
+DNxHR needs a picture of at least 256x120	DNxHR cần hình ít nhất 256x120
+Only the first sound track goes into this format.	Định dạng này chỉ chứa track tiếng đầu tiên.
+This format holds two sound channels: the others are mixed into them.	Định dạng này có hai kênh tiếng: các kênh khác được trộn vào.
+No graphics card here can encode this: the CPU does it.	Không card đồ họa nào ở đây mã hóa được: CPU sẽ làm.
+the new file cannot be read	không đọc được tệp mới
+the picture is {1}, not {2}	hình là {1}, không phải {2}
+it is {1} long, and the original is {2}	nó dài {1}, còn bản gốc {2}
+it has {1} frames, and {2} were expected	nó có {1} khung hình, đúng ra phải là {2}
+it runs at {1} fps, not {2}	nó chạy {1} fps, không phải {2}
+the transparency was lost	độ trong suốt đã mất
+the ten-bit picture came out as eight	hình 10 bit ra thành 8 bit
+the HDR was lost	HDR đã mất
+the sound is missing	thiếu tiếng
+it has {1} sound tracks, not {2}	nó có {1} track tiếng, không phải {2}
+sound track {1} has {2} channels, not {3}	track tiếng {1} có {2} kênh, không phải {3}
+the sound is {1} long, and the original's is {2}	tiếng dài {1}, còn của bản gốc {2}
+the picture does not match the original	hình không khớp bản gốc
+the drive is full	ổ đĩa đã đầy
+Deckboy is not allowed to write there, or to read the clip	Deckboy không được phép ghi vào đó, hoặc đọc clip
+the clip is incomplete: it is still being copied, or its recording was cut off	clip chưa trọn: vẫn đang được sao chép, hoặc bản ghi bị cắt ngang
+the clip is not there any more	clip không còn ở đó nữa
+the clip is damaged, or ffmpeg does not know its codec	clip bị hỏng, hoặc ffmpeg không biết codec của nó
+the computer ran out of memory	máy tính hết bộ nhớ
+the drive stopped answering	ổ đĩa không còn phản hồi
+the graphics card would not encode it	card đồ họa không chịu mã hóa
+ffmpeg said: {1}	ffmpeg báo: {1}
+the drive has {1} free, and this needs about {2}	ổ còn trống {1}, mà cần khoảng {2}
+PLAY SMOOTHLY	PHÁT MƯỢT
+The easiest file for any computer to play	Tệp dễ phát nhất cho mọi máy tính
+KEEP TRANSPARENCY	GIỮ TRONG SUỐT
+See-through parts stay see-through	Phần trong suốt vẫn trong suốt
+JUMP AND REVERSE	NHẢY VÀ TUA NGƯỢC
+Every frame whole: instant seeks, reverse	Mỗi khung trọn vẹn: nhảy tức thì, phát ngược
+SEND TO AN EDITOR	ĐỂ DỰNG PHIM
+ProRes, full quality, all sound tracks	ProRes, chất lượng đầy đủ, mọi track tiếng
+SMALL FILE	TỆP NHỎ
+To send or post: 1080p at most	Để gửi hoặc đăng: tối đa 1080p
+SOUND ONLY	CHỈ TIẾNG
+A 24-bit WAV of the clip's sound	WAV 24 bit của tiếng trong clip
+ORIGINAL	BẢN GỐC
+decodes at {1}x here, and needs 2x	giải mã {1}x ở đây, mà cần 2x
+As it is	Giữ nguyên

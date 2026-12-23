@@ -6557,3 +6557,151 @@ upscale copy	업스케일 복사본 만들기
 upscale queued: the copy arrives as a new cue after this one	업스케일 대기 중: 복사본은 이 큐 다음에 새 큐로 추가됨
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	인코더 대기열에서 Real-ESRGAN이 만드는 더 선명하고 큰 복사본. 이 큐 다음에 새 큐로 추가되며, 이 큐는 파일을 유지합니다
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	업스케일에는 Real-ESRGAN이 필요합니다: github.com/xinntao/Real-ESRGAN의 Releases에서 이 컴퓨터용 realesrgan-ncnn-vulkan zip을 받아 프로그램과 models 폴더를 {1}에 넣으세요
+the encoder's settings could not be saved	인코더 설정을 저장하지 못했습니다
+ffmpeg stopped without saying why	ffmpeg가 이유 없이 멈췄습니다
+The copy was thrown away: {1}	복사본을 버렸습니다: {1}
+{1} was not converted: {2}	{1} 변환 안 됨: {2}
+{1} by {2}, {3} to {4}, checked	{1}, {2}(으)로 만듦, {3}에서 {4}(으)로, 확인함
+{1} is ready and checked	{1} 준비 및 확인 완료
+{1} (converted)	{1} (변환됨)
+this cue plays its original file	이 큐는 원본 파일을 재생합니다
+the original file is not there any more	원본 파일이 더 이상 없습니다
+the cue is on air: try again when it has stopped	큐가 송출 중입니다. 멈춘 뒤 다시 시도하세요
+back to the original file; the copy is kept	원본 파일로 돌아감. 복사본은 보관됨
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}"이(가) 여기서 매끄럽지 않을 수 있음: 설정 > 인코더 참고
+not in the show	쇼에 없음
+that is in the queue already	이미 대기열에 있습니다
+All files	모든 파일
+set by the format	포맷이 정함
+Automatic	자동
+type a number...	숫자 입력...
+Quality	품질
+0 to 100, or a bitrate like 12 Mbps	0~100 또는 12 Mbps 같은 비트레이트
+this output's: {1}	이 출력의 크기: {1}
+type a size...	크기 입력...
+like 1920x1080	예: 1920x1080
+The job picks	작업에 맞춤
+this ffmpeg cannot make that format	이 ffmpeg는 그 포맷을 만들 수 없습니다
+save these settings...	이 설정 저장...
+delete {1}	{1} 삭제
+Preset	프리셋
+a name for these settings	이 설정의 이름
+watch a folder...	폴더 감시...
+stop watching {1}	{1} 감시 중지
+What lands in the folder is converted by itself	폴더에 들어온 파일은 저절로 변환됩니다
+Pick what you need. Every copy is checked against the original before a cue uses it.	필요한 것을 고르세요. 모든 복사본은 큐가 쓰기 전에 원본과 대조합니다.
+NEEDS IT	변환 필요
+ALL CLIPS	모든 클립
+QUEUE	대기열
+pick a clip	클립 선택
+waits for the queue	대기열을 기다리는 중
+trying a few seconds of it...	몇 초를 시험하는 중...
+BEFORE	이전
+AFTER	이후
+WHOLE PICTURE	전체 화면
+CLOSE UP	확대
+about {1}	약 {1}
+about {1} to make, by {2}; {3} free on the drive	만드는 데 약 {1}, {2} 사용. 드라이브 여유 {3}
+No output here is HDR: "HDR to SDR" makes an easier file	여기 HDR 출력이 없음: "HDR을 SDR로"가 더 가벼운 파일을 만듦
+Format	포맷
+Whole picture, no bars	전체 화면, 띠 없음
+Whole picture, black bars	전체 화면, 검은 띠
+Fill it, cut the edges	채우기, 가장자리 자름
+Stretch it	늘이기
+Keep HDR and 10-bit	HDR과 10비트 유지
+HDR to SDR	HDR을 SDR로
+Always 10-bit	항상 10비트
+The cue plays the copy	큐가 복사본 재생
+A new cue after it	뒤에 새 큐 추가
+Only make the file	파일만 만들기
+Shape	맞춤
+Frame rate	프레임 속도
+Color	색
+Graphics card	그래픽 카드
+Made by	처리
+Then	그다음
+Save in	저장 위치
+Beside the show	쇼 옆
+choose a folder...	폴더 선택...
+Settings for	설정 대상
+EVERY CLIP	모든 클립
+ONLY THIS CLIP	이 클립만
+CONVERT THIS CLIP	이 클립 변환
+CONVERT ALL THAT NEED IT ({1})	필요한 것 모두 변환 ({1})
+ADD FILES...	파일 추가...
+WATCH A FOLDER	폴더 감시
+RESUME	계속
+PAUSE	일시 정지
+{1} left	{1} 남음
+Every clip plays well here.	모든 클립이 여기서 잘 재생됩니다.
+Nothing is waiting.	기다리는 것이 없습니다.
+Nothing has been made yet.	아직 만든 것이 없습니다.
+No video clips yet: ADD FILES, or import some.	아직 비디오 클립이 없습니다: 파일 추가 또는 가져오기.
+starting	시작 중
+held	보류
+waiting	대기 중
+checking it against the original	원본과 대조하는 중
+take it off the list	목록에서 빼기
+release this job	이 작업 보류 해제
+hold this job	이 작업 보류
+move earlier in the queue	대기열에서 앞으로
+RETRY	다시 시도
+USE ORIGINAL	원본 사용
+The cue goes back to its first file; the copy is kept	큐가 첫 파일로 돌아갑니다. 복사본은 보관됩니다
+USE COPY	복사본 사용
+ready; the cue changes when it leaves the air	준비됨. 송출이 끝나면 큐가 바뀝니다
+plays its copy	복사본 재생 중
+in the queue	대기열에 있음
+ffmpeg cannot read this file	ffmpeg가 이 파일을 읽을 수 없습니다
+there is no picture in this file	이 파일에 영상이 없습니다
+there is no sound in this file	이 파일에 소리가 없습니다
+This format has no transparency: see-through parts turn black.	이 포맷에는 투명도가 없습니다. 투명한 부분은 검게 됩니다.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR은 Deckboy가 SDR 화면에 보여 주는 그대로 SDR이 됩니다.
+This format cannot hold HDR: it becomes SDR.	이 포맷은 HDR을 담을 수 없어 SDR이 됩니다.
+the folder cannot be written to	폴더에 쓸 수 없습니다
+This format is 8-bit: smooth gradients may show steps.	이 포맷은 8비트입니다. 부드러운 그러데이션에 단이 보일 수 있습니다.
+The clip is interlaced: the two fields are joined into whole frames.	인터레이스 클립입니다. 두 필드를 온전한 프레임으로 합칩니다.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	클립의 프레임 속도가 휴대폰처럼 흔들립니다. 복사본은 일정합니다.
+Bigger than the original: this adds size, not detail.	원본보다 큽니다. 크기만 늘고 세부는 늘지 않습니다.
+DNxHR needs a picture of at least 256x120	DNxHR에는 최소 256x120 영상이 필요합니다
+Only the first sound track goes into this format.	이 포맷에는 첫 번째 사운드 트랙만 들어갑니다.
+This format holds two sound channels: the others are mixed into them.	이 포맷은 사운드가 두 채널입니다. 나머지는 그 안에 믹스됩니다.
+No graphics card here can encode this: the CPU does it.	여기 그래픽 카드로는 인코딩할 수 없어 CPU가 합니다.
+the new file cannot be read	새 파일을 읽을 수 없습니다
+the picture is {1}, not {2}	영상이 {2}이(가) 아니라 {1}입니다
+it is {1} long, and the original is {2}	길이가 {1}이고, 원본은 {2}입니다
+it has {1} frames, and {2} were expected	프레임이 {1}개이고, 예상은 {2}개입니다
+it runs at {1} fps, not {2}	{2}이(가) 아니라 {1} fps입니다
+the transparency was lost	투명도가 사라졌습니다
+the ten-bit picture came out as eight	10비트 영상이 8비트로 나왔습니다
+the HDR was lost	HDR이 사라졌습니다
+the sound is missing	소리가 없습니다
+it has {1} sound tracks, not {2}	사운드 트랙이 {2}개가 아니라 {1}개입니다
+sound track {1} has {2} channels, not {3}	사운드 트랙 {1}의 채널이 {3}개가 아니라 {2}개입니다
+the sound is {1} long, and the original's is {2}	소리 길이가 {1}이고, 원본은 {2}입니다
+the picture does not match the original	영상이 원본과 맞지 않습니다
+the drive is full	드라이브가 가득 찼습니다
+Deckboy is not allowed to write there, or to read the clip	Deckboy에 그곳에 쓰거나 클립을 읽을 권한이 없습니다
+the clip is incomplete: it is still being copied, or its recording was cut off	클립이 불완전합니다. 아직 복사 중이거나 녹화가 끊겼습니다
+the clip is not there any more	클립이 더 이상 없습니다
+the clip is damaged, or ffmpeg does not know its codec	클립이 손상되었거나 ffmpeg가 코덱을 모릅니다
+the computer ran out of memory	컴퓨터 메모리가 부족합니다
+the drive stopped answering	드라이브가 응답하지 않습니다
+the graphics card would not encode it	그래픽 카드가 인코딩하지 못했습니다
+ffmpeg said: {1}	ffmpeg 메시지: {1}
+the drive has {1} free, and this needs about {2}	드라이브 여유는 {1}, 필요한 공간은 약 {2}입니다
+PLAY SMOOTHLY	매끄럽게 재생
+The easiest file for any computer to play	어느 컴퓨터에서나 가장 재생하기 쉬운 파일
+KEEP TRANSPARENCY	투명도 유지
+See-through parts stay see-through	투명한 부분은 그대로 투명하게
+JUMP AND REVERSE	점프와 역재생
+Every frame whole: instant seeks, reverse	모든 프레임 온전: 즉시 이동, 역재생
+SEND TO AN EDITOR	편집용으로 보내기
+ProRes, full quality, all sound tracks	ProRes, 최고 품질, 모든 사운드 트랙
+SMALL FILE	작은 파일
+To send or post: 1080p at most	보내거나 올릴 때: 최대 1080p
+SOUND ONLY	소리만
+A 24-bit WAV of the clip's sound	클립 소리를 24비트 WAV로
+ORIGINAL	원본
+decodes at {1}x here, and needs 2x	여기서 {1}x로 디코딩, 2x가 필요함
+As it is	그대로

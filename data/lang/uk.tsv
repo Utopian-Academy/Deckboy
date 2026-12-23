@@ -6559,3 +6559,151 @@ upscale copy	збільшена копія
 upscale queued: the copy arrives as a new cue after this one	збільшення в черзі: копія з'явиться новим cue після цього
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Чіткіша й більша копія від Real-ESRGAN у черзі кодувальника. Вона з'явиться новим cue після цього, а цей збереже свій файл
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Для збільшення потрібен Real-ESRGAN: на github.com/xinntao/Real-ESRGAN, у Releases, візьміть zip realesrgan-ncnn-vulkan для цього комп'ютера і покладіть програму та її теку models у {1}
+the encoder's settings could not be saved	не вдалося зберегти налаштування кодувальника
+ffmpeg stopped without saying why	ffmpeg зупинився і не сказав чому
+The copy was thrown away: {1}	Копію викинуто: {1}
+{1} was not converted: {2}	{1}: не перетворено: {2}
+{1} by {2}, {3} to {4}, checked	{1}, кодував {2}, {3} у {4}, перевірено
+{1} is ready and checked	{1}: готово й перевірено
+{1} (converted)	{1} (перетворено)
+this cue plays its original file	цей cue грає свій початковий файл
+the original file is not there any more	початкового файлу там більше немає
+the cue is on air: try again when it has stopped	cue в ефірі: спробуй знову, коли він зупиниться
+back to the original file; the copy is kept	знову початковий файл; копію збережено
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" може йти тут неплавно: дивись Налаштування > Кодувальник
+not in the show	немає в шоу
+that is in the queue already	це вже в черзі
+All files	Усі файли
+set by the format	задає формат
+Automatic	Автоматично
+type a number...	введи число...
+Quality	Якість
+0 to 100, or a bitrate like 12 Mbps	0-100 або бітрейт, наприклад 12 Mbps
+this output's: {1}	як у цього виходу: {1}
+type a size...	введи розмір...
+like 1920x1080	наприклад 1920x1080
+The job picks	Вирішує завдання
+this ffmpeg cannot make that format	цей ffmpeg не вміє створювати такий формат
+save these settings...	зберегти ці налаштування...
+delete {1}	видалити {1}
+Preset	Пресет
+a name for these settings	назва для цих налаштувань
+watch a folder...	стежити за текою...
+stop watching {1}	не стежити за {1}
+What lands in the folder is converted by itself	Усе, що потрапляє в теку, перетворюється саме
+Pick what you need. Every copy is checked against the original before a cue uses it.	Обери, що потрібно. Кожну копію звіряють з оригіналом, перш ніж її візьме cue.
+NEEDS IT	ПОТРІБНО
+ALL CLIPS	УСІ КЛІПИ
+QUEUE	ЧЕРГА
+pick a clip	вибери кліп
+waits for the queue	чекає на чергу
+trying a few seconds of it...	проба кількох секунд...
+BEFORE	ДО
+AFTER	ПІСЛЯ
+WHOLE PICTURE	УВЕСЬ КАДР
+CLOSE UP	ЗБЛИЗЬКА
+about {1}	близько {1}
+about {1} to make, by {2}; {3} free on the drive	близько {1} роботи, кодує {2}; вільно на диску {3}
+No output here is HDR: "HDR to SDR" makes an easier file	Тут немає виходів HDR: "HDR у SDR" дасть легший файл
+Format	Формат
+Whole picture, no bars	Увесь кадр, без полів
+Whole picture, black bars	Увесь кадр, чорні поля
+Fill it, cut the edges	Заповнити, обрізати краї
+Stretch it	Розтягнути
+Keep HDR and 10-bit	Зберегти HDR і 10 біт
+HDR to SDR	HDR у SDR
+Always 10-bit	Завжди 10 біт
+The cue plays the copy	Cue грає копію
+A new cue after it	Новий cue після нього
+Only make the file	Лише створити файл
+Shape	Вписування
+Frame rate	Частота кадрів
+Color	Колір
+Graphics card	Відеокарта
+Made by	Кодує
+Then	Потім
+Save in	Зберегти в
+Beside the show	Поруч із шоу
+choose a folder...	вибрати теку...
+Settings for	Налаштування для
+EVERY CLIP	УСІХ КЛІПІВ
+ONLY THIS CLIP	ЛИШЕ ЦЬОГО
+CONVERT THIS CLIP	ПЕРЕТВОРИТИ ЦЕЙ КЛІП
+CONVERT ALL THAT NEED IT ({1})	ПЕРЕТВОРИТИ ВСІ ПОТРІБНІ ({1})
+ADD FILES...	ДОДАТИ...
+WATCH A FOLDER	СТЕЖИТИ ЗА ТЕКОЮ
+RESUME	ДАЛІ
+PAUSE	ПАУЗА
+{1} left	лишилося {1}
+Every clip plays well here.	Усі кліпи йдуть тут добре.
+Nothing is waiting.	Ніщо не чекає.
+Nothing has been made yet.	Поки нічого не зроблено.
+No video clips yet: ADD FILES, or import some.	Відеокліпів поки немає: ДОДАТИ або імпортуй.
+starting	запускається
+held	притримано
+waiting	чекає
+checking it against the original	звіряється з оригіналом
+take it off the list	прибрати зі списку
+release this job	відпустити це завдання
+hold this job	притримати це завдання
+move earlier in the queue	посунути вперед у черзі
+RETRY	ПОВТОРИТИ
+USE ORIGINAL	ПОВЕРНУТИ ОРИГІНАЛ
+The cue goes back to its first file; the copy is kept	Cue повернеться до першого файлу; копія збережеться
+USE COPY	УЗЯТИ КОПІЮ
+ready; the cue changes when it leaves the air	готово; cue змінить файл, коли вийде з ефіру
+plays its copy	грає свою копію
+in the queue	у черзі
+ffmpeg cannot read this file	ffmpeg не може прочитати цей файл
+there is no picture in this file	у цьому файлі немає зображення
+there is no sound in this file	у цьому файлі немає звуку
+This format has no transparency: see-through parts turn black.	У цьому форматі немає прозорості: прозоре стане чорним.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR стане SDR так, як Deckboy показує його на екрані SDR.
+This format cannot hold HDR: it becomes SDR.	Цей формат не вміщує HDR: він стане SDR.
+the folder cannot be written to	у теку не можна записати
+This format is 8-bit: smooth gradients may show steps.	Цей формат 8-бітний: на плавних переходах можуть бути видні сходинки.
+The clip is interlaced: the two fields are joined into whole frames.	Кліп черезрядковий: два поля з'єднуються в цілі кадри.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	Частота кадрів кліпу плаває, як у телефона: у копії вона рівна.
+Bigger than the original: this adds size, not detail.	Більше за оригінал: росте розмір, а не деталі.
+DNxHR needs a picture of at least 256x120	для DNxHR потрібне зображення не менше 256x120
+Only the first sound track goes into this format.	У цей формат увійде лише перша звукова доріжка.
+This format holds two sound channels: the others are mixed into them.	У цьому форматі два звукові канали: решту зводять у них.
+No graphics card here can encode this: the CPU does it.	Жодна відеокарта тут цього не кодує: працює CPU.
+the new file cannot be read	новий файл не читається
+the picture is {1}, not {2}	зображення {1}, а не {2}
+it is {1} long, and the original is {2}	довжина {1}, а в оригіналу {2}
+it has {1} frames, and {2} were expected	кадрів {1}, а очікувалося {2}
+it runs at {1} fps, not {2}	іде {1} fps, а не {2}
+the transparency was lost	прозорість втрачено
+the ten-bit picture came out as eight	10-бітне зображення вийшло 8-бітним
+the HDR was lost	HDR втрачено
+the sound is missing	немає звуку
+it has {1} sound tracks, not {2}	звукових доріжок {1}, а не {2}
+sound track {1} has {2} channels, not {3}	у звуковій доріжці {1} каналів {2}, а не {3}
+the sound is {1} long, and the original's is {2}	довжина звуку {1}, а в оригіналу {2}
+the picture does not match the original	зображення не збігається з оригіналом
+the drive is full	диск заповнений
+Deckboy is not allowed to write there, or to read the clip	Deckboy не дозволено писати туди або читати кліп
+the clip is incomplete: it is still being copied, or its recording was cut off	кліп неповний: він ще копіюється, або запис обірвався
+the clip is not there any more	кліпу там більше немає
+the clip is damaged, or ffmpeg does not know its codec	кліп пошкоджений, або ffmpeg не знає його кодек
+the computer ran out of memory	на комп'ютері скінчилася пам'ять
+the drive stopped answering	диск перестав відповідати
+the graphics card would not encode it	відеокарта відмовилася це кодувати
+ffmpeg said: {1}	ffmpeg повідомляє: {1}
+the drive has {1} free, and this needs about {2}	на диску вільно {1}, а потрібно близько {2}
+PLAY SMOOTHLY	ГРАТИ ПЛАВНО
+The easiest file for any computer to play	Найлегший файл для будь-якого комп'ютера
+KEEP TRANSPARENCY	ЗБЕРЕГТИ ПРОЗОРІСТЬ
+See-through parts stay see-through	Прозоре лишається прозорим
+JUMP AND REVERSE	СТРИБКИ Й РЕВЕРС
+Every frame whole: instant seeks, reverse	Кожен кадр цілий: стрибки одразу, зворотний хід
+SEND TO AN EDITOR	ДЛЯ МОНТАЖУ
+ProRes, full quality, all sound tracks	ProRes, повна якість, усі звукові доріжки
+SMALL FILE	МАЛЕНЬКИЙ ФАЙЛ
+To send or post: 1080p at most	Надіслати чи викласти: не більше 1080p
+SOUND ONLY	ЛИШЕ ЗВУК
+A 24-bit WAV of the clip's sound	24-бітний WAV зі звуком кліпу
+ORIGINAL	ОРИГІНАЛ
+decodes at {1}x here, and needs 2x	декодується тут у {1}x, а потрібно 2x
+As it is	Як є

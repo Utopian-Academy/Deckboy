@@ -6278,3 +6278,148 @@ upscale copy	padidinta kopija
 upscale queued: the copy arrives as a new cue after this one	padidinimas eilėje: kopija atsiras kaip naujas ženklas po šio
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Ryškesnė, didesnė kopija, kurią Real-ESRGAN sukuria koduotuvo eilėje. Ji atsiras kaip naujas ženklas po šio, kuris išlaiko savo failą
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Didinimui reikia Real-ESRGAN: iš github.com/xinntao/Real-ESRGAN, Releases, atsisiųskite realesrgan-ncnn-vulkan zip šiam kompiuteriui ir įdėkite programą bei jos models aplanką į {1}
+the encoder's settings could not be saved	nepavyko išsaugoti koduotuvo nuostatų
+ffmpeg stopped without saying why	ffmpeg sustojo nepasakęs kodėl
+The copy was thrown away: {1}	Kopija išmesta: {1}
+{1} was not converted: {2}	{1} nekonvertuota: {2}
+{1} by {2}, {3} to {4}, checked	{1}, atliko {2}, {3} į {4}, patikrinta
+{1} is ready and checked	{1} parengta ir patikrinta
+{1} (converted)	{1} (konvertuota)
+this cue plays its original file	šis signalas groja savo originalų failą
+the original file is not there any more	originalaus failo ten nebėra
+the cue is on air: try again when it has stopped	signalas eteryje: bandykite dar kartą, kai jis sustos
+back to the original file; the copy is kept	grįžta originalus failas; kopija išsaugoma
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" čia gali būti atkuriama nesklandžiai: žr. Nuostatos > Koduotuvas
+not in the show	nėra šou
+that is in the queue already	tai jau yra eilėje
+All files	Visi failai
+set by the format	nustato formatas
+Automatic	Automatiškai
+type a number...	įveskite skaičių...
+Quality	Kokybė
+0 to 100, or a bitrate like 12 Mbps	0-100 arba sparta, pvz., 12 Mbps
+this output's: {1}	šios išvesties: {1}
+type a size...	įveskite dydį...
+like 1920x1080	pvz., 1920x1080
+The job picks	Parenka užduotis
+this ffmpeg cannot make that format	šis ffmpeg negali sukurti tokio formato
+save these settings...	išsaugoti šias nuostatas...
+delete {1}	ištrinti {1}
+Preset	Šablonas
+a name for these settings	šių nuostatų pavadinimas
+watch a folder...	stebėti aplanką...
+stop watching {1}	nebestebėti {1}
+What lands in the folder is converted by itself	Kas patenka į aplanką, konvertuojama savaime
+Pick what you need. Every copy is checked against the original before a cue uses it.	Pasirinkite, ko reikia. Kiekviena kopija palyginama su originalu, prieš ją naudojant signalui.
+NEEDS IT	REIKIA
+ALL CLIPS	VISI KLIPAI
+QUEUE	EILĖ
+pick a clip	pasirinkite klipą
+waits for the queue	laukia eilės
+trying a few seconds of it...	bandomos kelios sekundės...
+BEFORE	PRIEŠ
+AFTER	PO
+WHOLE PICTURE	VISAS VAIZDAS
+CLOSE UP	IŠ ARTI
+about {1}	apie {1}
+about {1} to make, by {2}; {3} free on the drive	apie {1} darbo, atliks {2}; diske laisva {3}
+No output here is HDR: "HDR to SDR" makes an easier file	Nė viena išvestis čia nėra HDR: "HDR į SDR" duos lengvesnį failą
+Format	Formatas
+Whole picture, no bars	Visas vaizdas, be juostų
+Whole picture, black bars	Visas vaizdas, juodos juostos
+Fill it, cut the edges	Užpildyti, nukirpti kraštus
+Stretch it	Ištempti
+Keep HDR and 10-bit	Išlaikyti HDR ir 10 bitų
+HDR to SDR	HDR į SDR
+Always 10-bit	Visada 10 bitų
+The cue plays the copy	Signalas groja kopiją
+A new cue after it	Naujas signalas po jo
+Only make the file	Tik sukurti failą
+Frame rate	Kadrai/s
+Color	Spalva
+Graphics card	Vaizdo plokštė
+Made by	Atlieka
+Then	Tada
+Save in	Įrašyti į
+Beside the show	Šalia šou
+choose a folder...	pasirinkti aplanką...
+Settings for	Nuostatos
+EVERY CLIP	VISIEMS KLIPAMS
+ONLY THIS CLIP	TIK ŠIAM KLIPUI
+CONVERT THIS CLIP	KONVERTUOTI ŠĮ KLIPĄ
+CONVERT ALL THAT NEED IT ({1})	KONVERTUOTI, KAM REIKIA ({1})
+ADD FILES...	PRIDĖTI...
+WATCH A FOLDER	STEBĖTI APLANKĄ
+{1} left	liko {1}
+Every clip plays well here.	Visi klipai čia groja gerai.
+Nothing is waiting.	Niekas nelaukia.
+Nothing has been made yet.	Dar nieko nesukurta.
+No video clips yet: ADD FILES, or import some.	Vaizdo klipų dar nėra: PRIDĖTI arba importuokite.
+starting	pradedama
+held	sulaikyta
+waiting	laukia
+checking it against the original	lyginama su originalu
+take it off the list	išimti iš sąrašo
+release this job	paleisti šią užduotį
+hold this job	sulaikyti šią užduotį
+move earlier in the queue	perkelti eilėje anksčiau
+RETRY	KARTOTI
+USE ORIGINAL	NAUDOTI ORIGINALĄ
+The cue goes back to its first file; the copy is kept	Signalui grąžinamas pirmasis failas; kopija išsaugoma
+USE COPY	NAUDOTI KOPIJĄ
+ready; the cue changes when it leaves the air	parengta; signalas pasikeis, kai išeis iš eterio
+plays its copy	groja savo kopiją
+in the queue	eilėje
+ffmpeg cannot read this file	ffmpeg negali perskaityti šio failo
+there is no picture in this file	šiame faile nėra vaizdo
+there is no sound in this file	šiame faile nėra garso
+This format has no transparency: see-through parts turn black.	Šiame formate nėra skaidrumo: skaidrios dalys taps juodos.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR tampa SDR taip, kaip Deckboy jį rodo SDR ekrane.
+This format cannot hold HDR: it becomes SDR.	Šis formatas netalpina HDR: jis tampa SDR.
+the folder cannot be written to	į aplanką negalima rašyti
+This format is 8-bit: smooth gradients may show steps.	Šis formatas yra 8 bitų: švelniuose perėjimuose gali matytis laipteliai.
+The clip is interlaced: the two fields are joined into whole frames.	Klipas persipynęs: du laukai sujungiami į vientisus kadrus.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	Klipo kadrų dažnis svyruoja, kaip telefono: kopijos jis pastovus.
+Bigger than the original: this adds size, not detail.	Didesnis už originalą: daugiau dydžio, ne detalių.
+DNxHR needs a picture of at least 256x120	DNxHR reikia bent 256x120 vaizdo
+Only the first sound track goes into this format.	Į šį formatą telpa tik pirmas garso takelis.
+This format holds two sound channels: the others are mixed into them.	Šis formatas turi du garso kanalus: kiti įmaišomi į juos.
+No graphics card here can encode this: the CPU does it.	Jokia vaizdo plokštė čia to nekoduoja: tai atlieka CPU.
+the new file cannot be read	naujo failo negalima perskaityti
+the picture is {1}, not {2}	vaizdas yra {1}, ne {2}
+it is {1} long, and the original is {2}	trukmė {1}, o originalo {2}
+it has {1} frames, and {2} were expected	kadrų yra {1}, o tikėtasi {2}
+it runs at {1} fps, not {2}	veikia {1} fps, ne {2}
+the transparency was lost	skaidrumas prarastas
+the ten-bit picture came out as eight	10 bitų vaizdas tapo 8 bitų
+the HDR was lost	HDR prarastas
+the sound is missing	trūksta garso
+it has {1} sound tracks, not {2}	garso takelių yra {1}, ne {2}
+sound track {1} has {2} channels, not {3}	garso takelis {1} turi {2} kan., ne {3}
+the sound is {1} long, and the original's is {2}	garso trukmė {1}, o originalo {2}
+the picture does not match the original	vaizdas neatitinka originalo
+the drive is full	diskas pilnas
+Deckboy is not allowed to write there, or to read the clip	Deckboy neleidžiama ten rašyti arba skaityti klipo
+the clip is incomplete: it is still being copied, or its recording was cut off	klipas nepilnas: jis dar kopijuojamas arba įrašas nutrūko
+the clip is not there any more	klipo ten nebėra
+the clip is damaged, or ffmpeg does not know its codec	klipas sugadintas arba ffmpeg nežino jo kodeko
+the computer ran out of memory	kompiuteriui pritrūko atminties
+the drive stopped answering	diskas nebeatsako
+the graphics card would not encode it	vaizdo plokštė atsisakė tai koduoti
+ffmpeg said: {1}	ffmpeg sako: {1}
+the drive has {1} free, and this needs about {2}	diske laisva {1}, o reikia apie {2}
+PLAY SMOOTHLY	GROTI SKLANDŽIAI
+The easiest file for any computer to play	Lengviausias failas bet kuriam kompiuteriui
+KEEP TRANSPARENCY	IŠLAIKYTI SKAIDRUMĄ
+See-through parts stay see-through	Kas skaidru, lieka skaidru
+JUMP AND REVERSE	ŠUOLIAI IR ATGAL
+Every frame whole: instant seeks, reverse	Kiekvienas kadras visas: šuoliai iškart, atbulai
+SEND TO AN EDITOR	MONTAŽUI
+ProRes, full quality, all sound tracks	ProRes, visa kokybė, visi garso takeliai
+SMALL FILE	MAŽAS FAILAS
+To send or post: 1080p at most	Siųsti ar skelbti: ne daugiau kaip 1080p
+SOUND ONLY	TIK GARSAS
+A 24-bit WAV of the clip's sound	24 bitų WAV su klipo garsu
+ORIGINAL	ORIGINALAS
+decodes at {1}x here, and needs 2x	čia dekoduoja {1}x, o reikia 2x
+As it is	Kaip yra

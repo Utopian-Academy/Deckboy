@@ -221,7 +221,7 @@ Check compareWithOriginal(const EncodeJob& job, const Plan& plan, const Facts& s
     }
     if (loud > 0 && lost == loud) {
       Check c;
-      c.problem = phrase("the sound came out silent");
+      c.problem = phrase("the sound is missing");
       return c;
     }
   }
@@ -336,7 +336,7 @@ EncodeResult encodeMedia(const EncodeJob& job, const Progress& progress, const C
 
   const fs::path outDir(job.outputDir);
   fs::create_directories(outDir, ec);
-  if (ec || !fs::is_directory(outDir, ec)) return fail(phrase("the folder cannot be made: {1}", {job.outputDir}));
+  if (ec || !fs::is_directory(outDir, ec)) return fail(phrase("the folder cannot be written to"));
   // ONE PART-FILE A JOB, named by the clock: two copies of a clip in the queue,
   // or one left by a desk that lost its power, never share one.
   const std::string mark = std::to_string(std::chrono::system_clock::now().time_since_epoch().count() % 100000000000ll);
@@ -434,7 +434,7 @@ EncodeResult encodeMedia(const EncodeJob& job, const Progress& progress, const C
     fs::rename(part, dest, ec);
     if (ec) {
       removeQuietly(part);
-      return fail(phrase("the finished file could not be given its name ({1})", {ec.message()}));
+      return fail(phrase("the folder cannot be written to"));
     }
     r.dest = dest.string();
   }

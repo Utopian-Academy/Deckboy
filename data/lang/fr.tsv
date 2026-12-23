@@ -6477,3 +6477,148 @@ upscale queued: the copy arrives as a new cue after this one	agrandissement en f
 How much bigger the upscaled copy is (2, 3 or 4 times), and for what: camera pictures (general) or drawn ones (animation)	Combien la copie agrandie est plus grande (2, 3 ou 4 fois), et pour quoi : images de caméra (général) ou tracées (animation)
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Une copie plus nette et plus grande faite par Real-ESRGAN dans la file de l'encodeur. Elle arrive comme nouveau cue après celui-ci, qui garde son fichier
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	L'agrandissement nécessite Real-ESRGAN : sur github.com/xinntao/Real-ESRGAN, Releases, prends le zip realesrgan-ncnn-vulkan pour cet ordinateur et mets le programme et son dossier models dans {1}
+the encoder's settings could not be saved	les réglages de l'encodeur n'ont pas pu être enregistrés
+ffmpeg stopped without saying why	ffmpeg s'est arrêté sans dire pourquoi
+The copy was thrown away: {1}	La copie a été jetée : {1}
+{1} was not converted: {2}	{1} n'a pas été converti : {2}
+{1} by {2}, {3} to {4}, checked	{1} par {2}, de {3} à {4}, vérifié
+{1} is ready and checked	{1} est prêt et vérifié
+{1} (converted)	{1} (converti)
+this cue plays its original file	ce cue lit son fichier d'origine
+the original file is not there any more	le fichier d'origine n'est plus là
+the cue is on air: try again when it has stopped	le cue est à l'antenne : réessayez quand il sera arrêté
+back to the original file; the copy is kept	retour au fichier d'origine ; la copie est gardée
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" risque de ne pas être fluide ici : voir Réglages > Encodeur
+not in the show	pas dans le show
+that is in the queue already	c'est déjà dans la file
+All files	Tous les fichiers
+set by the format	fixé par le format
+Automatic	Automatique
+type a number...	saisir un nombre...
+Quality	Qualité
+0 to 100, or a bitrate like 12 Mbps	0 à 100, ou un débit comme 12 Mbps
+this output's: {1}	celle de cette sortie : {1}
+type a size...	saisir une taille...
+like 1920x1080	par exemple 1920x1080
+The job picks	Selon l'usage
+this ffmpeg cannot make that format	ce ffmpeg ne sait pas créer ce format
+save these settings...	enregistrer ces réglages...
+delete {1}	supprimer {1}
+Preset	Préréglage
+a name for these settings	un nom pour ces réglages
+watch a folder...	surveiller un dossier...
+stop watching {1}	ne plus surveiller {1}
+What lands in the folder is converted by itself	Ce qui arrive dans le dossier est converti tout seul
+Pick what you need. Every copy is checked against the original before a cue uses it.	Choisissez ce qu'il vous faut. Chaque copie est comparée à l'original avant qu'un cue l'utilise.
+NEEDS IT	À CONVERTIR
+ALL CLIPS	TOUS LES CLIPS
+QUEUE	FILE
+pick a clip	choisissez un clip
+waits for the queue	attend la file
+trying a few seconds of it...	essai de quelques secondes...
+BEFORE	AVANT
+AFTER	APRÈS
+WHOLE PICTURE	IMAGE ENTIÈRE
+CLOSE UP	GROS PLAN
+about {1}	environ {1}
+about {1} to make, by {2}; {3} free on the drive	environ {1} de travail, par {2} ; {3} libres sur le disque
+No output here is HDR: "HDR to SDR" makes an easier file	Aucune sortie ici n'est HDR : "HDR vers SDR" donne un fichier plus léger
+Whole picture, no bars	Image entière, sans bandes
+Whole picture, black bars	Image entière, bandes noires
+Fill it, cut the edges	Remplir, couper les bords
+Stretch it	Étirer
+Keep HDR and 10-bit	Garder le HDR et le 10 bits
+HDR to SDR	HDR vers SDR
+Always 10-bit	Toujours 10 bits
+The cue plays the copy	Le cue lit la copie
+A new cue after it	Un nouveau cue après
+Only make the file	Créer le fichier seulement
+Shape	Cadrage
+Frame rate	Images/s
+Color	Couleur
+Graphics card	Carte graphique
+Made by	Encodé par
+Then	Ensuite
+Save in	Dossier
+Beside the show	À côté du show
+choose a folder...	choisir un dossier...
+Settings for	Réglages pour
+EVERY CLIP	TOUS LES CLIPS
+ONLY THIS CLIP	CE CLIP SEULEMENT
+CONVERT THIS CLIP	CONVERTIR CE CLIP
+CONVERT ALL THAT NEED IT ({1})	CONVERTIR CE QUI DOIT L'ÊTRE ({1})
+ADD FILES...	AJOUTER...
+WATCH A FOLDER	SURVEILLER UN DOSSIER
+RESUME	REPRENDRE
+{1} left	reste {1}
+Every clip plays well here.	Tous les clips passent bien ici.
+Nothing is waiting.	Rien en attente.
+Nothing has been made yet.	Rien n'a encore été créé.
+No video clips yet: ADD FILES, or import some.	Pas encore de clip vidéo : AJOUTER, ou importez-en.
+starting	démarrage
+held	suspendu
+waiting	en attente
+checking it against the original	comparaison avec l'original
+take it off the list	retirer de la liste
+release this job	libérer ce travail
+hold this job	suspendre ce travail
+move earlier in the queue	avancer dans la file
+RETRY	RÉESSAYER
+USE ORIGINAL	REPRENDRE L'ORIGINAL
+The cue goes back to its first file; the copy is kept	Le cue retrouve son premier fichier ; la copie est gardée
+USE COPY	UTILISER LA COPIE
+ready; the cue changes when it leaves the air	prêt ; le cue change dès qu'il quitte l'antenne
+plays its copy	lit sa copie
+in the queue	dans la file
+ffmpeg cannot read this file	ffmpeg ne peut pas lire ce fichier
+there is no picture in this file	il n'y a pas d'image dans ce fichier
+there is no sound in this file	il n'y a pas de son dans ce fichier
+This format has no transparency: see-through parts turn black.	Ce format n'a pas de transparence : le transparent devient noir.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	Le HDR devient SDR, comme Deckboy le montre sur un écran SDR.
+This format cannot hold HDR: it becomes SDR.	Ce format ne peut pas contenir de HDR : il devient SDR.
+the folder cannot be written to	impossible d'écrire dans le dossier
+This format is 8-bit: smooth gradients may show steps.	Ce format est en 8 bits : les dégradés doux peuvent montrer des paliers.
+The clip is interlaced: the two fields are joined into whole frames.	Le clip est entrelacé : ses deux trames sont réunies en images entières.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	La cadence du clip varie, comme sur un téléphone : celle de la copie est régulière.
+Bigger than the original: this adds size, not detail.	Plus grand que l'original : on gagne en taille, pas en détail.
+DNxHR needs a picture of at least 256x120	le DNxHR demande une image d'au moins 256x120
+Only the first sound track goes into this format.	Seule la première piste son entre dans ce format.
+This format holds two sound channels: the others are mixed into them.	Ce format a deux canaux son : les autres y sont mélangés.
+No graphics card here can encode this: the CPU does it.	Aucune carte graphique ici ne sait l'encoder : le CPU s'en charge.
+the new file cannot be read	le nouveau fichier est illisible
+the picture is {1}, not {2}	l'image fait {1}, pas {2}
+it is {1} long, and the original is {2}	il dure {1}, et l'original {2}
+it has {1} frames, and {2} were expected	il a {1} images, et il en fallait {2}
+it runs at {1} fps, not {2}	il tourne à {1} i/s, pas {2}
+the transparency was lost	la transparence a été perdue
+the ten-bit picture came out as eight	l'image 10 bits est devenue 8 bits
+the HDR was lost	le HDR a été perdu
+the sound is missing	le son manque
+it has {1} sound tracks, not {2}	il a {1} pistes son, pas {2}
+sound track {1} has {2} channels, not {3}	la piste son {1} a {2} canaux, pas {3}
+the sound is {1} long, and the original's is {2}	le son dure {1}, et celui de l'original {2}
+the picture does not match the original	l'image ne correspond pas à l'original
+the drive is full	le disque est plein
+Deckboy is not allowed to write there, or to read the clip	Deckboy n'a pas le droit d'écrire là, ou de lire le clip
+the clip is incomplete: it is still being copied, or its recording was cut off	le clip est incomplet : la copie est en cours, ou l'enregistrement a été coupé
+the clip is not there any more	le clip n'est plus là
+the clip is damaged, or ffmpeg does not know its codec	le clip est abîmé, ou ffmpeg ne connaît pas son codec
+the computer ran out of memory	l'ordinateur n'a plus de mémoire
+the drive stopped answering	le disque ne répond plus
+the graphics card would not encode it	la carte graphique n'a pas voulu l'encoder
+ffmpeg said: {1}	ffmpeg dit : {1}
+the drive has {1} free, and this needs about {2}	le disque a {1} libres, et il en faut environ {2}
+PLAY SMOOTHLY	LECTURE FLUIDE
+The easiest file for any computer to play	Le fichier le plus facile à lire partout
+KEEP TRANSPARENCY	GARDER LA TRANSPARENCE
+See-through parts stay see-through	Le transparent reste transparent
+JUMP AND REVERSE	SAUTS ET MARCHE ARRIÈRE
+Every frame whole: instant seeks, reverse	Chaque image entière : sauts immédiats, lecture inversée
+SEND TO AN EDITOR	POUR LE MONTAGE
+ProRes, full quality, all sound tracks	ProRes, pleine qualité, toutes les pistes son
+SMALL FILE	PETIT FICHIER
+To send or post: 1080p at most	À envoyer ou publier : 1080p au plus
+SOUND ONLY	SON SEUL
+A 24-bit WAV of the clip's sound	Un WAV 24 bits du son du clip
+decodes at {1}x here, and needs 2x	décode à {1}x ici, il faut 2x
+As it is	Tel quel

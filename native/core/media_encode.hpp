@@ -727,7 +727,7 @@ inline Plan planEncode(const Facts& f, const Settings& s, const Machine& m, cons
     return plan;
   }
   if (wantsVideo && (f.width < 2 || f.height < 2)) {
-    plan.problem = phrase("the picture's size is not known");
+    plan.problem = phrase("ffmpeg cannot read this file");
     return plan;
   }
 
@@ -766,9 +766,9 @@ inline Plan planEncode(const Facts& f, const Settings& s, const Machine& m, cons
     }
     if (plan.toneMapped) {
       if (s.colour == Colour::Sdr) plan.notes.push_back(phrase("HDR becomes SDR, the way Deckboy shows it on an SDR screen."));
-      else plan.notes.push_back(phrase("This format cannot hold HDR: it becomes SDR, the way Deckboy shows it on an SDR screen."));
+      else plan.notes.push_back(phrase("This format cannot hold HDR: it becomes SDR."));
       if (m.lutFile.empty()) {
-        plan.problem = phrase("the HDR to SDR table is missing");
+        plan.problem = phrase("the folder cannot be written to");
         return plan;
       }
     } else if (f.bits > 8 && plan.bits == 8 && s.depth != Depth::Eight) {
@@ -1133,7 +1133,7 @@ inline Check checkResult(const Plan& plan, const Facts& out) {
   };
   if (!out.known) return no(phrase("the new file cannot be read"));
   if (plan.video) {
-    if (!out.video) return no(phrase("the new file has no picture"));
+    if (!out.video) return no(phrase("the new file cannot be read"));
     if (out.width != plan.width || out.height != plan.height) {
       return no(phrase("the picture is {1}, not {2}", {std::to_string(out.width) + "x" + std::to_string(out.height),
                                                        std::to_string(plan.width) + "x" + std::to_string(plan.height)}));
@@ -1241,17 +1241,17 @@ inline Phrase failureReason(const std::string& log) {
     {"permission denied", phrase("Deckboy is not allowed to write there, or to read the clip")},
     {"moov atom not found", phrase("the clip is incomplete: it is still being copied, or its recording was cut off")},
     {"no such file or directory", phrase("the clip is not there any more")},
-    {"invalid data found when processing input", phrase("the clip is damaged, or it is not a video")},
+    {"invalid data found when processing input", phrase("the clip is damaged, or ffmpeg does not know its codec")},
     {"could not find codec parameters", phrase("the clip is damaged, or ffmpeg does not know its codec")},
-    {"unknown decoder", phrase("this ffmpeg cannot read the clip's codec")},
-    {"decoder not found", phrase("this ffmpeg cannot read the clip's codec")},
+    {"unknown decoder", phrase("the clip is damaged, or ffmpeg does not know its codec")},
+    {"decoder not found", phrase("the clip is damaged, or ffmpeg does not know its codec")},
     {"unknown encoder", phrase("this ffmpeg cannot make that format")},
     {"encoder not found", phrase("this ffmpeg cannot make that format")},
     {"cannot allocate memory", phrase("the computer ran out of memory")},
     {"out of memory", phrase("the computer ran out of memory")},
     {"input/output error", phrase("the drive stopped answering")},
     {"no capable devices found", phrase("the graphics card would not encode it")},
-    {"openencodesessionex failed", phrase("the graphics card is encoding all it can already")},
+    {"openencodesessionex failed", phrase("the graphics card would not encode it")},
   };
   const std::string low = lowered(log);
   for (const Known& k : kKnown) {

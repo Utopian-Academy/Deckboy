@@ -4491,7 +4491,7 @@
       else if (v == "MATCH")                setEncoderPreset("match");
       else if (v == "DATAMOSH" || v == "MOSH") setEncoderPreset("datamosh");
       else if (!useEncoderPresetNamed(name)) {
-        failRemoteCommand("preset: delivery | proxy | match | datamosh, or one you saved");
+        failRemoteCommand("preset: delivery | proxy | match | datamosh");
       }
       return;
     }
@@ -4527,7 +4527,7 @@
       for (const int i : selectedCueIndices(deck)) {
         if (i >= 0 && i < static_cast<int>(deck.cues.size())) ids.push_back(deck.cues[static_cast<std::size_t>(i)].id);
       }
-      if (ids.empty()) failRemoteCommand("ENCODEBACK: select a cue");
+      if (ids.empty()) failRemoteCommand("select a cue first");
       for (const auto& id : ids) {
         if (const std::string why = useOriginalFile(id); !why.empty()) failRemoteCommand("ENCODEBACK: " + why);
       }

@@ -6546,3 +6546,151 @@ upscale copy	uppskala afrit
 upscale queued: the copy arrives as a new cue after this one	uppskölun í biðröð: afritið kemur sem nýtt cue á eftir þessu
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Skarpara, stærra afrit sem Real-ESRGAN gerir í biðröð kóðarans. Það kemur sem nýtt cue á eftir þessu, sem heldur skránni sinni
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Uppskölun þarf Real-ESRGAN: á github.com/xinntao/Real-ESRGAN, undir Releases, taktu realesrgan-ncnn-vulkan zip-skrána fyrir þessa tölvu og settu forritið og models-möppuna þess í {1}
+the encoder's settings could not be saved	ekki tókst að vista stillingar kóðarans
+ffmpeg stopped without saying why	ffmpeg stöðvaðist án skýringar
+The copy was thrown away: {1}	Afritinu var hent: {1}
+{1} was not converted: {2}	{1} var ekki umbreytt: {2}
+{1} by {2}, {3} to {4}, checked	{1} með {2}, {3} í {4}, yfirfarið
+{1} is ready and checked	{1} er tilbúið og yfirfarið
+{1} (converted)	{1} (umbreytt)
+this cue plays its original file	þetta cue spilar upprunalegu skrána sína
+the original file is not there any more	upprunalega skráin er ekki lengur þar
+the cue is on air: try again when it has stopped	cue-ið er í loftinu: reyndu aftur þegar það hefur stöðvast
+back to the original file; the copy is kept	aftur í upprunalegu skrána; afritið er geymt
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" spilast kannski ekki mjúklega hér: sjá Stillingar > Kóðari
+not in the show	ekki í sýningunni
+that is in the queue already	það er þegar í biðröðinni
+All files	Allar skrár
+set by the format	ákveðið af sniðinu
+Automatic	Sjálfvirkt
+type a number...	sláðu inn tölu...
+Quality	Gæði
+0 to 100, or a bitrate like 12 Mbps	0 til 100, eða bitahraði eins og 12 Mbps
+this output's: {1}	þessa útgangs: {1}
+type a size...	sláðu inn stærð...
+like 1920x1080	eins og 1920x1080
+The job picks	Verkið velur
+this ffmpeg cannot make that format	þetta ffmpeg getur ekki búið til það snið
+save these settings...	vista þessar stillingar...
+delete {1}	eyða {1}
+Preset	Forstilling
+a name for these settings	nafn á þessar stillingar
+watch a folder...	fylgjast með möppu...
+stop watching {1}	hætta að fylgjast með {1}
+What lands in the folder is converted by itself	Það sem lendir í möppunni umbreytist af sjálfu sér
+Pick what you need. Every copy is checked against the original before a cue uses it.	Veldu það sem þú þarft. Hvert afrit er borið saman við frumritið áður en cue notar það.
+NEEDS IT	ÞARF
+ALL CLIPS	ALLAR KLIPPUR
+QUEUE	BIÐRÖÐ
+pick a clip	veldu klippu
+waits for the queue	bíður eftir biðröðinni
+trying a few seconds of it...	prófa nokkrar sekúndur...
+BEFORE	FYRIR
+AFTER	EFTIR
+WHOLE PICTURE	ÖLL MYNDIN
+CLOSE UP	NÆRMYND
+about {1}	um {1}
+about {1} to make, by {2}; {3} free on the drive	um {1} í vinnslu, með {2}; {3} laus á drifinu
+No output here is HDR: "HDR to SDR" makes an easier file	Enginn útgangur hér er HDR: "HDR í SDR" gefur léttari skrá
+Format	Snið
+Whole picture, no bars	Öll myndin, engar rendur
+Whole picture, black bars	Öll myndin, svartar rendur
+Fill it, cut the edges	Fylla, skera jaðrana
+Stretch it	Teygja
+Keep HDR and 10-bit	Halda HDR og 10 bitum
+HDR to SDR	HDR í SDR
+Always 10-bit	Alltaf 10 bita
+The cue plays the copy	Cue-ið spilar afritið
+A new cue after it	Nýtt cue á eftir
+Only make the file	Búa aðeins til skrána
+Shape	Lögun
+Frame rate	Rammatíðni
+Color	Litur
+Graphics card	Skjákort
+Made by	Búið til með
+Then	Síðan
+Save in	Vista í
+Beside the show	Við hlið sýningarinnar
+choose a folder...	velja möppu...
+Settings for	Stillingar fyrir
+EVERY CLIP	ALLAR KLIPPUR
+ONLY THIS CLIP	AÐEINS ÞESSA KLIPPU
+CONVERT THIS CLIP	UMBREYTA ÞESSARI KLIPPU
+CONVERT ALL THAT NEED IT ({1})	UMBREYTA ÖLLUM SEM ÞURFA ({1})
+ADD FILES...	BÆTA VIÐ...
+WATCH A FOLDER	FYLGJAST MEÐ MÖPPU
+RESUME	HALDA ÁFRAM
+PAUSE	HLÉ
+{1} left	{1} eftir
+Every clip plays well here.	Allar klippur spilast vel hér.
+Nothing is waiting.	Ekkert bíður.
+Nothing has been made yet.	Ekkert hefur verið búið til enn.
+No video clips yet: ADD FILES, or import some.	Engar myndklippur enn: BÆTA VIÐ, eða flyttu einhverjar inn.
+starting	byrjar
+held	í bið
+waiting	bíður
+checking it against the original	borið saman við frumritið
+take it off the list	taka af listanum
+release this job	sleppa þessu verki
+hold this job	halda þessu verki
+move earlier in the queue	færa framar í biðröðina
+RETRY	REYNA AFTUR
+USE ORIGINAL	NOTA FRUMRITIÐ
+The cue goes back to its first file; the copy is kept	Cue-ið fær fyrstu skrána sína aftur; afritið er geymt
+USE COPY	NOTA AFRITIÐ
+ready; the cue changes when it leaves the air	tilbúið; cue-ið skiptir þegar það fer úr loftinu
+plays its copy	spilar afritið sitt
+in the queue	í biðröðinni
+ffmpeg cannot read this file	ffmpeg getur ekki lesið þessa skrá
+there is no picture in this file	engin mynd er í þessari skrá
+there is no sound in this file	ekkert hljóð er í þessari skrá
+This format has no transparency: see-through parts turn black.	Þetta snið hefur ekkert gegnsæi: gegnsæir hlutar verða svartir.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR verður SDR, eins og Deckboy sýnir það á SDR-skjá.
+This format cannot hold HDR: it becomes SDR.	Þetta snið rúmar ekki HDR: það verður SDR.
+the folder cannot be written to	ekki er hægt að skrifa í möppuna
+This format is 8-bit: smooth gradients may show steps.	Þetta snið er 8 bita: mjúkir litstiglar geta sýnt þrep.
+The clip is interlaced: the two fields are joined into whole frames.	Klippan er fléttuð: sviðin tvö eru sameinuð í heila ramma.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	Rammatíðni klippunnar sveiflast, eins og hjá síma: afritsins er jöfn.
+Bigger than the original: this adds size, not detail.	Stærri en frumritið: það bætir við stærð, ekki smáatriðum.
+DNxHR needs a picture of at least 256x120	DNxHR þarf mynd sem er að minnsta kosti 256x120
+Only the first sound track goes into this format.	Aðeins fyrsta hljóðrásin fer í þetta snið.
+This format holds two sound channels: the others are mixed into them.	Þetta snið hefur tvær hljóðrásir: hinum er blandað í þær.
+No graphics card here can encode this: the CPU does it.	Ekkert skjákort hér getur kóðað þetta: örgjörvinn sér um það.
+the new file cannot be read	ekki er hægt að lesa nýju skrána
+the picture is {1}, not {2}	myndin er {1}, ekki {2}
+it is {1} long, and the original is {2}	hún er {1} löng, og frumritið {2}
+it has {1} frames, and {2} were expected	hún hefur {1} ramma, og búist var við {2}
+it runs at {1} fps, not {2}	hún keyrir á {1} fps, ekki {2}
+the transparency was lost	gegnsæið glataðist
+the ten-bit picture came out as eight	10 bita myndin kom út sem 8
+the HDR was lost	HDR glataðist
+the sound is missing	hljóðið vantar
+it has {1} sound tracks, not {2}	hún hefur {1} hljóðrásir, ekki {2}
+sound track {1} has {2} channels, not {3}	hljóðrás {1} hefur {2} rásir, ekki {3}
+the sound is {1} long, and the original's is {2}	hljóðið er {1} langt, og frumritsins {2}
+the picture does not match the original	myndin passar ekki við frumritið
+the drive is full	drifið er fullt
+Deckboy is not allowed to write there, or to read the clip	Deckboy má ekki skrifa þar, eða lesa klippuna
+the clip is incomplete: it is still being copied, or its recording was cut off	klippan er ófullgerð: enn er verið að afrita hana, eða upptakan rofnaði
+the clip is not there any more	klippan er ekki lengur þar
+the clip is damaged, or ffmpeg does not know its codec	klippan er skemmd, eða ffmpeg þekkir ekki merkjamál hennar
+the computer ran out of memory	tölvan varð uppiskroppa með minni
+the drive stopped answering	drifið svarar ekki lengur
+the graphics card would not encode it	skjákortið vildi ekki kóða þetta
+ffmpeg said: {1}	ffmpeg segir: {1}
+the drive has {1} free, and this needs about {2}	drifið hefur {1} laus, og þetta þarf um {2}
+PLAY SMOOTHLY	SPILA MJÚKLEGA
+The easiest file for any computer to play	Auðveldasta skráin fyrir hvaða tölvu sem er
+KEEP TRANSPARENCY	HALDA GEGNSÆI
+See-through parts stay see-through	Það sem er gegnsætt helst gegnsætt
+JUMP AND REVERSE	STÖKKVA OG AFTURÁBAK
+Every frame whole: instant seeks, reverse	Hver rammi heill: stökk strax, afturábak
+SEND TO AN EDITOR	FYRIR KLIPPINGU
+ProRes, full quality, all sound tracks	ProRes, full gæði, allar hljóðrásir
+SMALL FILE	LÍTIL SKRÁ
+To send or post: 1080p at most	Til að senda eða birta: mest 1080p
+SOUND ONLY	AÐEINS HLJÓÐ
+A 24-bit WAV of the clip's sound	24 bita WAV af hljóði klippunnar
+ORIGINAL	FRUMRIT
+decodes at {1}x here, and needs 2x	afkóðar á {1}x hér, og þarf 2x
+As it is	Eins og það er

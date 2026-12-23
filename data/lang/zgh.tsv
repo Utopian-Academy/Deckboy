@@ -6490,3 +6490,151 @@ upscale copy	ⵙⴽⵔ ⴰⵏⵖⴰⵍ ⵉⵜⵜⵓⵙⵎⵖⵔⵏ
 upscale queued: the copy arrives as a new cue after this one	ⴰⵙⵎⵖⵔ ⵖ ⵜⴱⴷⴰⵔⵜ ⵏ ⵓⵔⴰⵊⵓ: ⴰⵏⵖⴰⵍ ⴰⴷ ⵢⴰⵡⴹ ⵙ cue ⴰⵎⴰⵢⵏⵓ ⴷⴼⴼⵉⵔ cue ⴰⴷ
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	ⴰⵏⵖⴰⵍ ⵉⵎⵇⵇⵓⵔⵏ, ⵉⴼⴼⵓⵖⵏ ⵓⴳⴳⴰⵔ, ⵉⵙⴽⵔ ⵜ Real-ESRGAN ⵖ ⵜⴱⴷⴰⵔⵜ ⵏ ⵓⵔⴰⵊⵓ ⵏ ⵓⵙⵏⴳⵍⵎ. ⴰⵔ ⵢⴰⵡⵜ ⵙ cue ⴰⵎⴰⵢⵏⵓ ⴷⴼⴼⵉⵔ cue ⴰⴷ, ⵍⵍⵉ ⵉⵃⴹⴰⵏ ⴰⴼⴰⵢⵍⵓ ⵏⵏⵙ
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	ⴰⵙⵎⵖⵔ ⵉⵅⵚⵚⴰ ⴰⵙ Real-ESRGAN: ⵣⵖ github.com/xinntao/Real-ESRGAN, Releases, ⴰⵙⵉ zip realesrgan-ncnn-vulkan ⵉ ⵓⵙⵍⴽⵉⵎ ⴰⴷ ⵜⵙⵔⵙⴷ ⴰⵖⴰⵡⴰⵙ ⴷ ⵓⴽⴰⵔⴰⵎ ⵏⵏⵙ models ⵖ {1}
+the encoder's settings could not be saved	ⵓⵔ ⵉⵥⴹⴰⵕ ⵓⵃⵟⵟⵓ ⵏ ⵉⵙⵖⵡⴰⵏ ⵏ ⵓⵙⵏⴳⵍⵎ
+ffmpeg stopped without saying why	ⵉⴱⴷⴷ ffmpeg ⴱⵍⴰ ⴰⴷ ⵉⵏⵉ ⵎⴰⵅ
+The copy was thrown away: {1}	ⵜⵜⵓⴳⵔ ⵜⵎⵏⵖⵍⵜ: {1}
+{1} was not converted: {2}	ⵓⵔ ⵉⵜⵜⵓⵙⵎⵓⵜⵜⵉ {1}: {2}
+{1} by {2}, {3} to {4}, checked	{1} ⵙ {2}, {3} ⵖⵔ {4}, ⵉⵜⵜⵓⵙⵙⵉⴽⴷ
+{1} is ready and checked	{1} ⵢⵓⵊⴷ ⴷ ⵉⵜⵜⵓⵙⵙⵉⴽⴷ
+{1} (converted)	{1} (ⵉⵜⵜⵓⵙⵎⵓⵜⵜⵉ)
+this cue plays its original file	ⴰⵔ ⵉⵙⵡⵓⵔⵉ cue ⴰⴷ ⴰⴼⴰⵢⵍⵓ ⵏⵏⵙ ⴰⵏⵚⵍⵉ
+the original file is not there any more	ⴰⴼⴰⵢⵍⵓ ⴰⵏⵚⵍⵉ ⵓⵔ ⵙⵓⵍ ⴷⵉⵏⵏⴰ
+the cue is on air: try again when it has stopped	cue ⵉⵍⵍⴰ ⴳ ⵓⵣⵡⵓ: ⴰⵔⵎ ⴷⴰⵖ ⴰⴷⴷⴰⵢ ⵉⴱⴷⴷ
+back to the original file; the copy is kept	ⴰⵖⵓⵍ ⵖⵔ ⵓⴼⴰⵢⵍⵓ ⴰⵏⵚⵍⵉ; ⵜⴰⵎⵏⵖⵍⵜ ⵜⵇⵇⵉⵎⴰ
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" ⵉⵖⵢ ⴰⴷ ⵓⵔ ⵉⵍⴳⴳⵡⵉⵖ ⴷⴰ: ⵥⵕ ⵉⵙⵖⵡⴰⵏ > ⴰⵙⵏⴳⵍⵎ
+not in the show	ⵓⵔ ⵉⵍⵍⵉ ⴳ show
+that is in the queue already	ⵉⵍⵍⴰ ⵢⴰⴷ ⴳ ⵜⵎⵏⵜⵉⵍⵜ
+All files	ⴰⴽⴽ ⵉⴼⴰⵢⵍⵓⵜⵏ
+set by the format	ⵜⵙⵜⵉ ⵜ ⵜⴰⵍⵖⴰ
+Automatic	ⴰⵡⵓⵔⵎⴰⵏ
+type a number...	ⴰⵔⴰ ⴰⵎⴹⴰⵏ...
+Quality	ⵜⴰⵖⴰⵔⴰ
+0 to 100, or a bitrate like 12 Mbps	0 ⴰⵔ 100, ⵏⵖⴷ ⴰⵙⵙⵉⵖ ⴰⵎ 12 Mbps
+this output's: {1}	ⵡⵉⵏ ⵜⵓⴼⴼⵓⵖⵜ ⴰⴷ: {1}
+type a size...	ⴰⵔⴰ ⵜⵉⴷⴷⵉ...
+like 1920x1080	ⴰⵎ 1920x1080
+The job picks	ⵜⵙⵜⵉ ⵜⵡⵓⵔⵉ
+this ffmpeg cannot make that format	ffmpeg ⴰⴷ ⵓⵔ ⵉⵖⵉⵢ ⴰⴷ ⵉⵙⴽⵔ ⵜⴰⵍⵖⴰ ⴰⵏⵏ
+save these settings...	ⵃⴹⵓ ⵉⵙⵖⵡⴰⵏ ⴰⴷ...
+delete {1}	ⴽⴽⵙ {1}
+Preset	ⴰⵙⵖⵡⴰⵏ ⵉⵣⵡⴰⵔⵏ
+a name for these settings	ⵉⵙⵎ ⵉ ⵉⵙⵖⵡⴰⵏ ⴰⴷ
+watch a folder...	ⴷⴰⵔⵉ ⵢⴰⵏ ⵓⵙⴷⴰⵡ...
+stop watching {1}	ⴱⴷⴷ ⴰⴷⴰⵔⵉ ⵏ {1}
+What lands in the folder is converted by itself	ⴰⵢⵏⵏⴰ ⵉⴽⵛⵎⵏ ⴰⵙⴷⴰⵡ ⴰⵔ ⵉⵜⵜⵓⵙⵎⵓⵜⵜⵉ ⵡⴰⵃⴷⵓⵜ
+Pick what you need. Every copy is checked against the original before a cue uses it.	ⵙⵜⵉ ⴰⵢⵏⵏⴰ ⵜⵔⵉⴷ. ⴽⵓ ⵜⴰⵎⵏⵖⵍⵜ ⴰⵔ ⵜⵜⵓⵙⵎⵣⴰⵣⴰⵍ ⴷ ⵓⵏⵚⵍⵉ ⴷⴰⵜ ⴰⴷ ⵜⵜ ⵉⵙⵙⵎⵔⵙ cue.
+NEEDS IT	ⵉⵅⵚⵚⴰ
+ALL CLIPS	ⴰⴽⴽ ⵉⴽⵍⵉⴱⵏ
+QUEUE	ⵜⴰⵎⵏⵜⵉⵍⵜ
+pick a clip	ⵙⵜⵉ ⴰⴽⵍⵉⴱ
+waits for the queue	ⴰⵔ ⵉⵜⵜⵇⵍ ⵜⴰⵎⵏⵜⵉⵍⵜ
+trying a few seconds of it...	ⴰⵔⴰⵎ ⵏ ⴽⵔⴰ ⵏ ⵜⵙⵉⵏⵉⵏ...
+BEFORE	ⴷⴰⵜ
+AFTER	ⴷⴼⴼⵉⵔ
+WHOLE PICTURE	ⵜⴰⵡⵍⴰⴼⵜ ⵎⴰⵕⵕⴰ
+CLOSE UP	ⵙ ⵓⵏⴰⵎⴰⵙ
+about {1}	ⴰⵣⴰⵍ ⵏ {1}
+about {1} to make, by {2}; {3} free on the drive	ⴰⵣⴰⵍ ⵏ {1} ⵉ ⵓⵙⴽⴰⵔ, ⵙ {2}; {3} ⵢⵓⵔⴰⵏ ⴳ ⵓⴹⴱⵙⵉ
+No output here is HDR: "HDR to SDR" makes an easier file	ⵓⵔ ⵜⵍⵍⵉ ⵜⵓⴼⴼⵓⵖⵜ HDR ⴷⴰ: "HDR ⵖⵔ SDR" ⴰⵔ ⵉⵙⴽⴰⵔ ⴰⴼⴰⵢⵍⵓ ⵉⴼⵙⵓⵙⵏ
+Format	ⵜⴰⵍⵖⴰ
+Whole picture, no bars	ⵜⴰⵡⵍⴰⴼⵜ ⵎⴰⵕⵕⴰ, ⴱⵍⴰ ⵉⵎⵓⴽⴰⵏ
+Whole picture, black bars	ⵜⴰⵡⵍⴰⴼⵜ ⵎⴰⵕⵕⴰ, ⵉⵎⵓⴽⴰⵏ ⵉⴱⵔⴽⴰⵏⵏ
+Fill it, cut the edges	ⴽⴽⵜⵓⵔ, ⴱⴱⵉ ⵜⵉⵎⴰ
+Stretch it	ⵙⵙⵉⵖⵣⴼ
+Keep HDR and 10-bit	ⵃⴹⵓ HDR ⴷ 10-bit
+HDR to SDR	HDR ⵖⵔ SDR
+Always 10-bit	ⴰⴱⴷⴰ 10-bit
+The cue plays the copy	cue ⴰⵔ ⵉⵙⵡⵓⵔⵉ ⵜⴰⵎⵏⵖⵍⵜ
+A new cue after it	cue ⴰⵎⴰⵢⵏⵓ ⴷⴼⴼⵉⵔ ⴰⵙ
+Only make the file	ⵙⴽⵔ ⵖⴰⵙ ⴰⴼⴰⵢⵍⵓ
+Shape	ⴰⴽⵙⴰⵢ
+Frame rate	ⵜⵉⵡⵍⴰⴼⵉⵏ/ⵙ
+Color	ⴰⴽⵯⵍⵓ
+Graphics card	ⵜⴰⴽⴰⵕⴹⴰ ⵏ ⵓⴷⵍⵉⴼ
+Made by	ⵉⵙⴽⵔ ⵜ
+Then	ⵙⵉⵏ
+Save in	ⵃⴹⵓ ⴳ
+Beside the show	ⵜⴰⵎⴰ ⵏ show
+choose a folder...	ⵙⵜⵉ ⴰⵙⴷⴰⵡ...
+Settings for	ⵉⵙⵖⵡⴰⵏ ⵉ
+EVERY CLIP	ⴽⵓ ⴰⴽⵍⵉⴱ
+ONLY THIS CLIP	ⵖⴰⵙ ⴰⴽⵍⵉⴱ ⴰⴷ
+CONVERT THIS CLIP	ⵙⵎⵓⵜⵜⵉ ⴰⴽⵍⵉⴱ ⴰⴷ
+CONVERT ALL THAT NEED IT ({1})	ⵙⵎⵓⵜⵜⵉ ⴰⵢⵏⵏⴰ ⵉⵅⵚⵚⴰⵏ ({1})
+ADD FILES...	ⵔⵏⵓ...
+WATCH A FOLDER	ⴷⴰⵔⵉ ⴰⵙⴷⴰⵡ
+RESUME	ⴽⵎⵎⵍ
+PAUSE	ⵙⴳⵓⵏⴼⵓ
+{1} left	ⵇⵇⵉⵎⵏ {1}
+Every clip plays well here.	ⴰⴽⴽ ⵉⴽⵍⵉⴱⵏ ⴼⵓⵍⴽⵉⵏ ⴷⴰ.
+Nothing is waiting.	ⵓⵔ ⵉⵍⵍⵉ ⵎⴰ ⵉⵜⵜⵇⵍⵏ.
+Nothing has been made yet.	ⵓⵔ ⵜⴰ ⵉⵜⵜⵓⵙⴽⴰⵔ ⵢⴰⵜ.
+No video clips yet: ADD FILES, or import some.	ⵓⵔ ⵜⴰ ⵍⵍⵉⵏ ⵉⴽⵍⵉⴱⵏ ⵏ ⵓⴱⵉⴷⵢⵓ: ⵔⵏⵓ, ⵏⵖⴷ ⴰⵡⵉ ⴷ ⴽⵔⴰ.
+starting	ⴰⵔ ⵉⴱⴷⴷⵓ
+held	ⵉⵜⵜⵓⴰⵟⵟⴼ
+waiting	ⴰⵔ ⵉⵜⵜⵇⵍ
+checking it against the original	ⴰⵔ ⵉⵜⵜⵓⵙⵎⵣⴰⵣⴰⵍ ⴷ ⵓⵏⵚⵍⵉ
+take it off the list	ⴽⴽⵙ ⵜ ⵙⴳ ⵜⵍⴳⴰⵎⵜ
+release this job	ⵔⵥⵎ ⵜⴰⵡⵓⵔⵉ ⴰⴷ
+hold this job	ⴰⵟⵟⴼ ⵜⴰⵡⵓⵔⵉ ⴰⴷ
+move earlier in the queue	ⴰⵡⵉ ⵜ ⵖⵔ ⴷⴰⵜ ⴳ ⵜⵎⵏⵜⵉⵍⵜ
+RETRY	ⴰⵔⵎ ⴷⴰⵖ
+USE ORIGINAL	ⵙⵙⵎⵔⵙ ⴰⵏⵚⵍⵉ
+The cue goes back to its first file; the copy is kept	cue ⴰⴷ ⵉⴰⵖⵓⵍ ⵖⵔ ⵓⴼⴰⵢⵍⵓ ⵏⵏⵙ ⴰⵎⵣⵡⴰⵔⵓ; ⵜⴰⵎⵏⵖⵍⵜ ⵜⵇⵇⵉⵎⴰ
+USE COPY	ⵙⵙⵎⵔⵙ ⵜⴰⵎⵏⵖⵍⵜ
+ready; the cue changes when it leaves the air	ⵢⵓⵊⴷ; ⴰⴷ ⵉⵏⴼⵍ cue ⴰⴷⴷⴰⵢ ⵉⴼⴼⵖ ⵙⴳ ⵓⵣⵡⵓ
+plays its copy	ⴰⵔ ⵉⵙⵡⵓⵔⵉ ⵜⴰⵎⵏⵖⵍⵜ ⵏⵏⵙ
+in the queue	ⴳ ⵜⵎⵏⵜⵉⵍⵜ
+ffmpeg cannot read this file	ffmpeg ⵓⵔ ⵉⵖⵉⵢ ⴰⴷ ⵉⵖⵔ ⴰⴼⴰⵢⵍⵓ ⴰⴷ
+there is no picture in this file	ⵓⵔ ⵜⵍⵍⵉ ⵜⵡⵍⴰⴼⵜ ⴳ ⵓⴼⴰⵢⵍⵓ ⴰⴷ
+there is no sound in this file	ⵓⵔ ⵉⵍⵍⵉ ⵉⵎⵙⵍⵉ ⴳ ⵓⴼⴰⵢⵍⵓ ⴰⴷ
+This format has no transparency: see-through parts turn black.	ⵜⴰⵍⵖⴰ ⴰⴷ ⵓⵔ ⴷⴰⵔⵙ ⵜⴰⴼⵔⴰⵡⵜ: ⴰⵢⵏⵏⴰ ⵉⴼⵔⴰⵡⵏ ⴰⵔ ⵉⵜⵜⵓⵖⴰⵍ ⴷ ⴰⴱⵔⴽⴰⵏ.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR ⴰⵔ ⵉⵜⵜⵓⵖⴰⵍ ⴷ SDR, ⴰⵎⵎ ⵎⴰⴷ ⵜ ⵉⵙⵎⴰⵍ Deckboy ⴳ ⵓⴳⴷⵉⵍ SDR.
+This format cannot hold HDR: it becomes SDR.	ⵜⴰⵍⵖⴰ ⴰⴷ ⵓⵔ ⴰⵔ ⵜⴰⵟⵟⴼ HDR: ⴰⵔ ⵉⵜⵜⵓⵖⴰⵍ ⴷ SDR.
+the folder cannot be written to	ⵓⵔ ⵉⵖⵉⵢ ⵓⵎⴰⵔⴰ ⴳ ⵓⵙⴷⴰⵡ
+This format is 8-bit: smooth gradients may show steps.	ⵜⴰⵍⵖⴰ ⴰⴷ 8-bit: ⵖⵉⵏⵜ ⴰⴷ ⴱⴰⵏⵏⵜ ⵜⵙⴽⴰⵍⵉⵏ ⴳ ⵉⴽⵯⵍⴰ ⵉⵍⴳⴳⵡⴰⵖⵏ.
+The clip is interlaced: the two fields are joined into whole frames.	ⴰⴽⵍⵉⴱ ⵉⵣⴷⵉ: ⵙⵉⵏ ⵉⴳⵔⴰⵏ ⴰⵔ ⵜⵜⵎⵓⵏⵓⵏ ⴳ ⵜⵡⵍⴰⴼⵉⵏ ⵉⵙⵎⴷⵏ.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	ⴰⵙⵙⵉⵖ ⵏ ⵜⵡⵍⴰⴼⵉⵏ ⵏ ⵓⴽⵍⵉⴱ ⴰⵔ ⵉⵜⵜⵏⴼⴰⵍ ⴰⵎ ⵓⵜⵉⵍⵉⴼⵓⵏ: ⵡⵉⵏ ⵜⵎⵏⵖⵍⵜ ⵉⵣⴳⴰ.
+Bigger than the original: this adds size, not detail.	ⵢⴰⴳⵔ ⴰⵏⵚⵍⵉ: ⴰⵔ ⵉⵔⵏⵏⵓ ⵜⵉⴷⴷⵉ, ⵎⴰⵛⵉ ⵜⵉⴼⵔⵓⵔⵉⵏ.
+DNxHR needs a picture of at least 256x120	DNxHR ⵉⵔⴰ ⵜⴰⵡⵍⴰⴼⵜ ⵏ 256x120 ⴷ ⴰⴼⵍⵍⴰ
+Only the first sound track goes into this format.	ⵖⴰⵙ ⴰⴱⵔⵉⴷ ⴰⵎⵣⵡⴰⵔⵓ ⵏ ⵉⵎⵙⵍⵉ ⴰⵢⴷ ⵉⴽⵛⵛⵎⵏ ⴳ ⵜⴰⵍⵖⴰ ⴰⴷ.
+This format holds two sound channels: the others are mixed into them.	ⵜⴰⵍⵖⴰ ⴰⴷ ⴷⴰⵔⵙ ⵙⵉⵏ ⵉⴱⵓⴷⴰ ⵏ ⵉⵎⵙⵍⵉ: ⵡⵉⵢⵢⴰⴹ ⴰⵔ ⵜⵜⵓⵙⵎⵔⵡⴰⵙⵏ ⴳⵉⵙⵏ.
+No graphics card here can encode this: the CPU does it.	ⵓⵔ ⵜⵍⵍⵉ ⵜⴽⴰⵕⴹⴰ ⵏ ⵓⴷⵍⵉⴼ ⴷⴰ ⵉⵖⵉⵏ ⵉ ⵎⴰⵢⴰⴷ: ⴷ CPU ⴰⵢⴷ ⵜ ⵉⵙⴽⴰⵔⵏ.
+the new file cannot be read	ⴰⴼⴰⵢⵍⵓ ⴰⵎⴰⵢⵏⵓ ⵓⵔ ⵉⵖⵉⵢ ⴰⴷ ⵉⵜⵜⵓⵖⵔ
+the picture is {1}, not {2}	ⵜⴰⵡⵍⴰⴼⵜ {1}, ⵎⴰⵛⵉ {2}
+it is {1} long, and the original is {2}	ⵜⵉⵖⵣⵉ ⵏⵏⵙ {1}, ⵜⵉⵏ ⵓⵏⵚⵍⵉ {2}
+it has {1} frames, and {2} were expected	ⴷⴰⵔⵙ {1} ⵏ ⵜⵡⵍⴰⴼⵉⵏ, ⵏⵇⵇⵍ ⵉ {2}
+it runs at {1} fps, not {2}	ⴰⵔ ⵉⵜⵜⴰⵣⵣⵍ ⵙ {1} fps, ⵎⴰⵛⵉ {2}
+the transparency was lost	ⵜⴷⴷⴰ ⵜⴼⵔⴰⵡⵜ
+the ten-bit picture came out as eight	ⵜⴰⵡⵍⴰⴼⵜ 10-bit ⵜⴼⴼⵖ ⴷ ⴷ 8
+the HDR was lost	ⵉⴷⴷⴰ HDR
+the sound is missing	ⵓⵔ ⵉⵍⵍⵉ ⵉⵎⵙⵍⵉ
+it has {1} sound tracks, not {2}	ⴷⴰⵔⵙ {1} ⵏ ⵉⴱⵔⴷⴰⵏ ⵏ ⵉⵎⵙⵍⵉ, ⵎⴰⵛⵉ {2}
+sound track {1} has {2} channels, not {3}	ⴰⴱⵔⵉⴷ ⵏ ⵉⵎⵙⵍⵉ {1} ⴷⴰⵔⵙ {2} ⵏ ⵉⴱⵓⴷⴰ, ⵎⴰⵛⵉ {3}
+the sound is {1} long, and the original's is {2}	ⵜⵉⵖⵣⵉ ⵏ ⵉⵎⵙⵍⵉ {1}, ⵜⵉⵏ ⵓⵏⵚⵍⵉ {2}
+the picture does not match the original	ⵜⴰⵡⵍⴰⴼⵜ ⵓⵔ ⵜⵎⵙⴰⵙⴰ ⴷ ⵓⵏⵚⵍⵉ
+the drive is full	ⵉⴽⵜⵓⵔ ⵓⴹⴱⵙⵉ
+Deckboy is not allowed to write there, or to read the clip	Deckboy ⵓⵔ ⵉⵙⵓⵔⵉⴳ ⴰⴷ ⵢⴰⵔⴰ ⴷⵉⵏⵏⴰ, ⵏⵖⴷ ⴰⴷ ⵉⵖⵔ ⴰⴽⵍⵉⴱ
+the clip is incomplete: it is still being copied, or its recording was cut off	ⴰⴽⵍⵉⴱ ⵓⵔ ⵉⵙⵎⵉⴷ: ⵙⵓⵍ ⴰⵔ ⵉⵜⵜⵓⵏⵖⴰⵍ, ⵏⵖⴷ ⵉⴱⴱⵉ ⵓⵙⴽⵍⵙ ⵏⵏⵙ
+the clip is not there any more	ⴰⴽⵍⵉⴱ ⵓⵔ ⵙⵓⵍ ⴷⵉⵏⵏⴰ
+the clip is damaged, or ffmpeg does not know its codec	ⴰⴽⵍⵉⴱ ⵉⵅⵙⵔ, ⵏⵖⴷ ffmpeg ⵓⵔ ⵉⵙⵙⵉⵏ codec ⵏⵏⵙ
+the computer ran out of memory	ⵜⵙⵎⴷ ⵜⴽⵜⵉⵜ ⵏ ⵓⵎⵙⵙⵓⴷⵙ
+the drive stopped answering	ⵉⴱⴷⴷ ⵓⴹⴱⵙⵉ ⵓⵔ ⴰⵔ ⵉⵜⵜⵔⴰⵔ
+the graphics card would not encode it	ⵜⵓⴳⵉ ⵜⴽⴰⵕⴹⴰ ⵏ ⵓⴷⵍⵉⴼ ⴰⴷ ⵜ ⵜⵙⵏⴳⵍⵎ
+ffmpeg said: {1}	ⵉⵏⵏⴰ ffmpeg: {1}
+the drive has {1} free, and this needs about {2}	ⴰⴹⴱⵙⵉ ⴷⴰⵔⵙ {1} ⵢⵓⵔⴰⵏ, ⵉⵅⵚⵚⴰ ⴰⵣⴰⵍ ⵏ {2}
+PLAY SMOOTHLY	ⴰⵙⵡⵓⵔⵉ ⵉⵍⴳⴳⵡⴰⵖⵏ
+The easiest file for any computer to play	ⴰⴼⴰⵢⵍⵓ ⵉⵔⵅⴰⵏ ⴽⵉⴳⴰⵏ ⵉ ⴽⵓ ⴰⵎⵙⵙⵓⴷⵙ
+KEEP TRANSPARENCY	ⵃⴹⵓ ⵜⴰⴼⵔⴰⵡⵜ
+See-through parts stay see-through	ⴰⵢⵏⵏⴰ ⵉⴼⵔⴰⵡⵏ ⴰⴷ ⵉⵇⵇⵉⵎ ⵉⴼⵔⵡ
+JUMP AND REVERSE	ⵏⴹⵓ ⴷ ⵓⵖⵓⵍ
+Every frame whole: instant seeks, reverse	ⴽⵓ ⵜⴰⵡⵍⴰⴼⵜ ⵜⵙⵎⴷ: ⴰⵏⴹⵡ ⵙⵉⵎⵣⵡⴰⵔ, ⴰⵖⵓⵍ
+SEND TO AN EDITOR	ⵉ ⵓⵙⵏⴼⵍ
+ProRes, full quality, all sound tracks	ProRes, ⵜⴰⵖⴰⵔⴰ ⵉⵙⵎⴷⵏ, ⴰⴽⴽ ⵉⴱⵔⴷⴰⵏ ⵏ ⵉⵎⵙⵍⵉ
+SMALL FILE	ⴰⴼⴰⵢⵍⵓ ⵎⵥⵥⵉⵢⵏ
+To send or post: 1080p at most	ⵉ ⵜⵓⵣⵏⵜ ⵏⵖⴷ ⴰⴼⵙⵔ: 1080p ⴷ ⵓⴳⴳⴰⵔ
+SOUND ONLY	ⵉⵎⵙⵍⵉ ⵖⴰⵙ
+A 24-bit WAV of the clip's sound	WAV 24-bit ⵏ ⵉⵎⵙⵍⵉ ⵏ ⵓⴽⵍⵉⴱ
+ORIGINAL	ⴰⵏⵚⵍⵉ
+decodes at {1}x here, and needs 2x	ⴰⵔ ⵉⵙⴽⵙⵓ ⵙ {1}x ⴷⴰ, ⵉⵅⵚⵚⴰ 2x
+As it is	ⴰⵎⵎ ⵎⴰⴷ ⵉⵍⵍⴰ

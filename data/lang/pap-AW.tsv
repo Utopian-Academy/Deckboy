@@ -6517,3 +6517,148 @@ upscale copy	copia agranda
 upscale queued: the copy arrives as a new cue after this one	agrandamento den fila: e copia ta yega como un cue nobo despues di esaki
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Un copia mas skerpi i mas grandi traha pa Real-ESRGAN den e fila di Codificado. E ta yega como un cue nobo despues di esaki, cu ta keda cu su archivo
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Pa agranda bo mester di Real-ESRGAN: for di github.com/xinntao/Real-ESRGAN, Releases, tuma e zip realesrgan-ncnn-vulkan pa e computer aki i pone e programa i su caha models paden {1}
+the encoder's settings could not be saved	no por a warda e ajustenan di e codificado
+ffmpeg stopped without saying why	ffmpeg a para sin bisa pakico
+The copy was thrown away: {1}	A tira e copia afo: {1}
+{1} was not converted: {2}	{1} no a wordo converti: {2}
+{1} by {2}, {3} to {4}, checked	{1} cu {2}, {3} pa {4}, controla
+{1} is ready and checked	{1} ta cla y controla
+{1} (converted)	{1} (converti)
+this cue plays its original file	e cue aki ta toca su file original
+the original file is not there any more	e file original no t'ei mas
+the cue is on air: try again when it has stopped	e cue ta na aire: purba atrobe ora e para
+back to the original file; the copy is kept	bek na e file original; e copia ta keda warda
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" por no cana suave aki: mira Ajuste > Codificado
+not in the show	no ta den e show
+that is in the queue already	esey ta den cola caba
+All files	Tur file
+set by the format	e formato ta decidi
+Automatic	Automatico
+type a number...	skirbi un number...
+Quality	Calidad
+0 to 100, or a bitrate like 12 Mbps	0 pa 100, of un bitrate manera 12 Mbps
+this output's: {1}	esun di e salida aki: {1}
+type a size...	skirbi un tamaño...
+like 1920x1080	manera 1920x1080
+The job picks	E trabou ta scoge
+this ffmpeg cannot make that format	e ffmpeg aki no por traha e formato ey
+save these settings...	warda e ajustenan aki...
+delete {1}	kita {1}
+a name for these settings	un nomber pa e ajustenan aki
+watch a folder...	vigila un map...
+stop watching {1}	stop di vigila {1}
+What lands in the folder is converted by itself	Loke yega den e map ta converti di su mes
+Pick what you need. Every copy is checked against the original before a cue uses it.	Scoge loke bo mester. Ta compara cada copia cu e original prome cu un cue uz'e.
+NEEDS IT	MESTER
+ALL CLIPS	TUR CLIP
+QUEUE	COLA
+pick a clip	scoge un clip
+waits for the queue	ta warda riba cola
+trying a few seconds of it...	ta purba un par di seconde...
+BEFORE	PROME
+AFTER	DESPUES
+WHOLE PICTURE	HENTER IMAGEN
+CLOSE UP	DI CERCA
+about {1}	mas o menos {1}
+about {1} to make, by {2}; {3} free on the drive	mas o menos {1} pa traha, cu {2}; {3} liber riba e drive
+No output here is HDR: "HDR to SDR" makes an easier file	Ningun salida aki ta HDR: "HDR pa SDR" ta traha un file mas liher
+Format	Formato
+Whole picture, no bars	Henter imagen, sin bara
+Whole picture, black bars	Henter imagen, bara preto
+Fill it, cut the edges	Yena, corta e rantnan
+Stretch it	Rek e
+Keep HDR and 10-bit	Tene HDR y 10-bit
+HDR to SDR	HDR pa SDR
+Always 10-bit	Semper 10-bit
+The cue plays the copy	E cue ta toca e copia
+A new cue after it	Un cue nobo su tras
+Only make the file	Solamente traha e file
+Shape	Forma
+Frame rate	Frame pa seconde
+Graphics card	Kaarchi grafico
+Made by	Traha pa
+Then	Despues
+Save in	Warda den
+Beside the show	Banda di e show
+choose a folder...	scoge un map...
+Settings for	Ajuste pa
+EVERY CLIP	CADA CLIP
+ONLY THIS CLIP	SOLO E CLIP AKI
+CONVERT THIS CLIP	CONVERTI E CLIP AKI
+CONVERT ALL THAT NEED IT ({1})	CONVERTI TUR CU MESTER ({1})
+ADD FILES...	AGREGA FILE...
+WATCH A FOLDER	VIGILA UN MAP
+RESUME	SIGUI
+PAUSE	PAUSA
+{1} left	{1} ta falta
+Every clip plays well here.	Tur clip ta cana bon aki.
+Nothing is waiting.	Nada ta warda.
+Nothing has been made yet.	Ainda no a traha nada.
+No video clips yet: ADD FILES, or import some.	Ainda no tin clip di video: AGREGA FILE, of importa algun.
+starting	ta cuminsa
+held	teni
+waiting	ta warda
+checking it against the original	ta compara cu e original
+take it off the list	kita e for di lista
+release this job	laga e trabou aki sigui
+hold this job	tene e trabou aki
+move earlier in the queue	move p'e prome den cola
+RETRY	PURBA ATROBE
+USE ORIGINAL	USA ORIGINAL
+The cue goes back to its first file; the copy is kept	E cue ta haya su prome file bek; e copia ta keda warda
+USE COPY	USA COPIA
+ready; the cue changes when it leaves the air	cla; e cue ta cambia ora e sali for di aire
+plays its copy	ta toca su copia
+in the queue	den cola
+ffmpeg cannot read this file	ffmpeg no por lesa e file aki
+there is no picture in this file	no tin imagen den e file aki
+there is no sound in this file	no tin zonido den e file aki
+This format has no transparency: see-through parts turn black.	E formato aki no tin transparencia: loke ta transparente ta bira preto.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR ta bira SDR, manera Deckboy ta mustr'e riba un pantaya SDR.
+This format cannot hold HDR: it becomes SDR.	E formato aki no por tene HDR: e ta bira SDR.
+the folder cannot be written to	no por skirbi den e map
+This format is 8-bit: smooth gradients may show steps.	E formato aki ta 8-bit: gradiente suave por mustra trapi.
+The clip is interlaced: the two fields are joined into whole frames.	E clip ta interlaced: e dos fieldnan ta wordo uni den frame completo.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	E frame rate di e clip ta varia, manera di un telefon: esun di e copia ta stabiel.
+Bigger than the original: this adds size, not detail.	Mas grandi cu e original: e ta agrega tamaño, no detaye.
+DNxHR needs a picture of at least 256x120	DNxHR mester un imagen di por lo menos 256x120
+Only the first sound track goes into this format.	Solamente e prome track di zonido ta drenta den e formato aki.
+This format holds two sound channels: the others are mixed into them.	E formato aki tin dos canal di zonido: e otronan ta mix aden.
+No graphics card here can encode this: the CPU does it.	Ningun kaarchi grafico aki por codifica esaki: CPU ta haci'e.
+the new file cannot be read	no por lesa e file nobo
+the picture is {1}, not {2}	e imagen ta {1}, no {2}
+it is {1} long, and the original is {2}	e ta dura {1}, y e original {2}
+it has {1} frames, and {2} were expected	e tin {1} frame, y tabata spera {2}
+it runs at {1} fps, not {2}	e ta cana na {1} fps, no {2}
+the transparency was lost	e transparencia a perde
+the ten-bit picture came out as eight	e imagen di 10-bit a sali como 8
+the HDR was lost	HDR a perde
+the sound is missing	e zonido ta falta
+it has {1} sound tracks, not {2}	e tin {1} track di zonido, no {2}
+sound track {1} has {2} channels, not {3}	track di zonido {1} tin {2} canal, no {3}
+the sound is {1} long, and the original's is {2}	e zonido ta dura {1}, y di e original {2}
+the picture does not match the original	e imagen no ta cuadra cu e original
+the drive is full	e drive ta yen
+Deckboy is not allowed to write there, or to read the clip	Deckboy no tin permiso pa skirbi ey, of pa lesa e clip
+the clip is incomplete: it is still being copied, or its recording was cut off	e clip ta incompleto: ta copi'e ainda, of e grabacion a corta
+the clip is not there any more	e clip no t'ei mas
+the clip is damaged, or ffmpeg does not know its codec	e clip ta daña, of ffmpeg no conoce su codec
+the computer ran out of memory	e computer no tin memoria mas
+the drive stopped answering	e drive a stop di contesta
+the graphics card would not encode it	e kaarchi grafico no kier a codific'e
+ffmpeg said: {1}	ffmpeg ta bisa: {1}
+the drive has {1} free, and this needs about {2}	e drive tin {1} liber, y mester di mas o menos {2}
+PLAY SMOOTHLY	TOCA SUAVE
+The easiest file for any computer to play	E file mas facil pa cualkier computer
+KEEP TRANSPARENCY	TENE TRANSPARENCIA
+See-through parts stay see-through	Loke ta transparente ta keda transparente
+JUMP AND REVERSE	BULA Y ATRAS
+Every frame whole: instant seeks, reverse	Cada frame completo: bula mesora, toca p'atras
+SEND TO AN EDITOR	PA EDIT
+ProRes, full quality, all sound tracks	ProRes, full calidad, tur track di zonido
+SMALL FILE	FILE CHIKITO
+To send or post: 1080p at most	Pa manda of post: maximo 1080p
+SOUND ONLY	SOLO ZONIDO
+A 24-bit WAV of the clip's sound	Un WAV di 24-bit di e zonido di e clip
+decodes at {1}x here, and needs 2x	ta decodifica na {1}x aki, y mester 2x
+As it is	Manera e ta

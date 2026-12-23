@@ -6555,3 +6555,151 @@ upscale copy	کۆپیی گەورەکراو
 upscale queued: the copy arrives as a new cue after this one	گەورەکردن لە ڕیزدایە: کۆپییەکە وەک cue یەکی نوێ دوای ئەم cue یە دێت
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	کۆپییەکی ڕوونتر و گەورەتر کە Real-ESRGAN لە ڕیزی کۆدکەردا دروستی دەکات. وەک cue یەکی نوێ دوای ئەم cue یە دێت، کە پەڕگەکەی خۆی دەهێڵێتەوە
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	گەورەکردن پێویستی بە Real-ESRGAN هەیە: لە github.com/xinntao/Real-ESRGAN، Releases، zipی realesrgan-ncnn-vulkan بۆ ئەم کۆمپیوتەرە وەربگرە و بەرنامەکە و بوخچەی models ەکەی لە {1} دابنێ
+the encoder's settings could not be saved	ڕێکخستنەکانی کۆدکەر پاشەکەوت نەکران
+ffmpeg stopped without saying why	ffmpeg بەبێ وتنی هۆکار وەستا
+The copy was thrown away: {1}	کۆپییەکە فڕێدرا: {1}
+{1} was not converted: {2}	{1} نەگۆڕدرا: {2}
+{1} by {2}, {3} to {4}, checked	{1} بە {2}، {3} بۆ {4}، پشکنرا
+{1} is ready and checked	{1} ئامادەیە و پشکنراوە
+{1} (converted)	{1} (گۆڕدراو)
+this cue plays its original file	ئەم cueیە فایلی ئەسڵی خۆی لێدەدات
+the original file is not there any more	فایلە ئەسڵییەکە چیتر لەوێ نییە
+the cue is on air: try again when it has stopped	cueەکە لەسەر هەوایە: کاتێک وەستا دووبارە هەوڵبدەرەوە
+back to the original file; the copy is kept	گەڕایەوە بۆ فایلە ئەسڵییەکە؛ کۆپییەکە پارێزراوە
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" لەوانەیە لێرە بە نەرمی کار نەکات: بڕوانە ڕێکخستنەکان > کۆدکەر
+not in the show	لە نمایشەکەدا نییە
+that is in the queue already	ئەوە پێشتر لە ڕیزدایە
+All files	هەموو فایلەکان
+set by the format	فۆرماتەکە دیاری دەکات
+Automatic	خۆکار
+type a number...	ژمارەیەک بنووسە...
+Quality	کوالێتی
+0 to 100, or a bitrate like 12 Mbps	0 تا 100، یان بیتڕەیتێک وەک 12 Mbps
+this output's: {1}	هی ئەم دەرچوونە: {1}
+type a size...	قەبارەیەک بنووسە...
+like 1920x1080	وەک 1920x1080
+The job picks	کارەکە هەڵیدەبژێرێت
+this ffmpeg cannot make that format	ئەم ffmpeg ـە ناتوانێت ئەو فۆرماتە دروست بکات
+save these settings...	ئەم ڕێکخستنانە پاشەکەوت بکە...
+delete {1}	{1} بسڕەوە
+Preset	ڕێکخستنی ئامادە
+a name for these settings	ناوێک بۆ ئەم ڕێکخستنانە
+watch a folder...	چاودێری بوخچەیەک بکە...
+stop watching {1}	چاودێریی {1} بوەستێنە
+What lands in the folder is converted by itself	هەرچی بگاتە بوخچەکە خۆی دەگۆڕدرێت
+Pick what you need. Every copy is checked against the original before a cue uses it.	ئەوەی پێویستتە هەڵیبژێرە. هەر کۆپییەک پێش ئەوەی cue بەکاری بهێنێت لەگەڵ ئەسڵەکەدا بەراورد دەکرێت.
+NEEDS IT	پێویستیانە
+ALL CLIPS	هەموو کلیپەکان
+QUEUE	ڕیز
+pick a clip	کلیپێک هەڵبژێرە
+waits for the queue	چاوەڕێی ڕیزە
+trying a few seconds of it...	چەند چرکەیەک تاقیدەکرێتەوە...
+BEFORE	پێش
+AFTER	دوای
+WHOLE PICTURE	هەموو وێنەکە
+CLOSE UP	لە نزیکەوە
+about {1}	نزیکەی {1}
+about {1} to make, by {2}; {3} free on the drive	نزیکەی {1} بۆ دروستکردن، بە {2}؛ {3} لەسەر درایڤ بەتاڵە
+No output here is HDR: "HDR to SDR" makes an easier file	هیچ دەرچوونێک لێرە HDR نییە: "HDR بۆ SDR" فایلێکی سووکتر دروست دەکات
+Format	فۆرمات
+Whole picture, no bars	هەموو وێنەکە، بێ هێڵ
+Whole picture, black bars	هەموو وێنەکە، هێڵی ڕەش
+Fill it, cut the edges	پڕیبکەوە، لێوارەکان ببڕە
+Stretch it	ڕایبکێشە
+Keep HDR and 10-bit	HDR و 10-بیت بپارێزە
+HDR to SDR	HDR بۆ SDR
+Always 10-bit	هەمیشە 10-بیت
+The cue plays the copy	cue کۆپییەکە لێدەدات
+A new cue after it	cueێکی نوێ لە دوای
+Only make the file	تەنها فایلەکە دروست بکە
+Shape	گونجاندن
+Frame rate	ڕێژەی چوارچێوە
+Color	ڕەنگ
+Graphics card	کارتی گرافیک
+Made by	دروستکەر
+Then	پاشان
+Save in	پاشەکەوت لە
+Beside the show	لە تەنیشت نمایشەکە
+choose a folder...	بوخچەیەک هەڵبژێرە...
+Settings for	ڕێکخستن بۆ
+EVERY CLIP	هەر کلیپێک
+ONLY THIS CLIP	تەنها ئەم کلیپە
+CONVERT THIS CLIP	ئەم کلیپە بگۆڕە
+CONVERT ALL THAT NEED IT ({1})	هەموو پێویستەکان بگۆڕە ({1})
+ADD FILES...	فایل زیادبکە...
+WATCH A FOLDER	چاودێری بوخچە
+RESUME	بەردەوامبە
+PAUSE	ڕاگرتن
+{1} left	{1} ماوە
+Every clip plays well here.	هەموو کلیپەکان لێرە باش کار دەکەن.
+Nothing is waiting.	هیچ شتێک چاوەڕێ نییە.
+Nothing has been made yet.	هێشتا هیچ دروست نەکراوە.
+No video clips yet: ADD FILES, or import some.	هێشتا کلیپی ڤیدیۆ نییە: فایل زیادبکە، یان هەندێک بهێنە.
+starting	دەست پێدەکات
+held	ڕاگیراو
+waiting	چاوەڕێ
+checking it against the original	لەگەڵ ئەسڵەکە بەراورد دەکرێت
+take it off the list	لە لیستەکە لایبە
+release this job	ئەم کارە ئازاد بکە
+hold this job	ئەم کارە ڕابگرە
+move earlier in the queue	لە ڕیزدا بیهێنە پێشەوە
+RETRY	دووبارە هەوڵبدە
+USE ORIGINAL	ئەسڵەکە بەکاربهێنە
+The cue goes back to its first file; the copy is kept	cue دەگەڕێتەوە بۆ یەکەم فایلی؛ کۆپییەکە دەپارێزرێت
+USE COPY	کۆپییەکە بەکاربهێنە
+ready; the cue changes when it leaves the air	ئامادەیە؛ cue کاتێک لە هەوا دەرچوو دەگۆڕێت
+plays its copy	کۆپییەکەی لێدەدات
+in the queue	لە ڕیزدا
+ffmpeg cannot read this file	ffmpeg ناتوانێت ئەم فایلە بخوێنێتەوە
+there is no picture in this file	لەم فایلەدا وێنە نییە
+there is no sound in this file	لەم فایلەدا دەنگ نییە
+This format has no transparency: see-through parts turn black.	ئەم فۆرماتە ڕوونیی نییە: بەشە ڕوونەکان ڕەش دەبن.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR دەبێتە SDR، وەک ئەوەی Deckboy لەسەر شاشەی SDR پیشانی دەدات.
+This format cannot hold HDR: it becomes SDR.	ئەم فۆرماتە ناتوانێت HDR هەڵبگرێت: دەبێتە SDR.
+the folder cannot be written to	ناتوانرێت لە بوخچەکەدا بنووسرێت
+This format is 8-bit: smooth gradients may show steps.	ئەم فۆرماتە 8-بیتە: لە تێکەڵبوونی نەرمدا لەوانەیە پلە دەربکەوێت.
+The clip is interlaced: the two fields are joined into whole frames.	کلیپەکە تێکهەڵکێشە: دوو بوارەکە دەبنە چوارچێوەی تەواو.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	ڕێژەی چوارچێوەی کلیپەکە وەک هی مۆبایل دەگۆڕێت: هی کۆپییەکە جێگیرە.
+Bigger than the original: this adds size, not detail.	لە ئەسڵەکە گەورەترە: قەبارە زیاد دەکات، نەک وردەکاری.
+DNxHR needs a picture of at least 256x120	DNxHR وێنەیەکی لانیکەم 256x120 دەوێت
+Only the first sound track goes into this format.	تەنها یەکەم تراکی دەنگ دەچێتە ئەم فۆرماتەوە.
+This format holds two sound channels: the others are mixed into them.	ئەم فۆرماتە دوو کەناڵی دەنگی هەیە: ئەوانی تر تێیاندا تێکەڵ دەکرێن.
+No graphics card here can encode this: the CPU does it.	هیچ کارتێکی گرافیک لێرە ناتوانێت ئەمە کۆد بکات: CPU دەیکات.
+the new file cannot be read	فایلە نوێیەکە ناخوێنرێتەوە
+the picture is {1}, not {2}	وێنەکە {1}ـە، نەک {2}
+it is {1} long, and the original is {2}	درێژییەکەی {1}ـە، و ئەسڵەکە {2}
+it has {1} frames, and {2} were expected	{1} چوارچێوەی هەیە، و چاوەڕوانی {2} دەکرا
+it runs at {1} fps, not {2}	بە {1} fps کار دەکات، نەک {2}
+the transparency was lost	ڕوونییەکە لەدەستچوو
+the ten-bit picture came out as eight	وێنەی 10-بیت بە 8 دەرچوو
+the HDR was lost	HDR لەدەستچوو
+the sound is missing	دەنگ نییە
+it has {1} sound tracks, not {2}	{1} تراکی دەنگی هەیە، نەک {2}
+sound track {1} has {2} channels, not {3}	تراکی دەنگی {1}، {2} کەناڵی هەیە، نەک {3}
+the sound is {1} long, and the original's is {2}	درێژیی دەنگ {1}ـە، و هی ئەسڵەکە {2}
+the picture does not match the original	وێنەکە لەگەڵ ئەسڵەکە ناگونجێت
+the drive is full	درایڤەکە پڕە
+Deckboy is not allowed to write there, or to read the clip	Deckboy ڕێگەپێنەدراوە لەوێ بنووسێت، یان کلیپەکە بخوێنێتەوە
+the clip is incomplete: it is still being copied, or its recording was cut off	کلیپەکە ناتەواوە: هێشتا کۆپی دەکرێت، یان تۆمارکردنەکەی بڕاوە
+the clip is not there any more	کلیپەکە چیتر لەوێ نییە
+the clip is damaged, or ffmpeg does not know its codec	کلیپەکە تێکچووە، یان ffmpeg کۆدێکەکەی ناناسێت
+the computer ran out of memory	میمۆریی کۆمپیوتەرەکە تەواو بوو
+the drive stopped answering	درایڤەکە لە وەڵامدانەوە وەستا
+the graphics card would not encode it	کارتی گرافیک ئەوەی کۆد نەکرد
+ffmpeg said: {1}	ffmpeg دەڵێت: {1}
+the drive has {1} free, and this needs about {2}	درایڤەکە {1} بەتاڵی هەیە، و نزیکەی {2} پێویستە
+PLAY SMOOTHLY	بە نەرمی لێیبدە
+The easiest file for any computer to play	ئاسانترین فایل بۆ هەر کۆمپیوتەرێک
+KEEP TRANSPARENCY	ڕوونی بپارێزە
+See-through parts stay see-through	بەشە ڕوونەکان ڕوون دەمێننەوە
+JUMP AND REVERSE	بازدان و پێچەوانە
+Every frame whole: instant seeks, reverse	هەر چوارچێوەیەک تەواو: بازی دەستبەجێ، پێچەوانە
+SEND TO AN EDITOR	بۆ مۆنتاژ
+ProRes, full quality, all sound tracks	ProRes، کوالێتیی تەواو، هەموو تراکەکانی دەنگ
+SMALL FILE	فایلی بچووک
+To send or post: 1080p at most	بۆ ناردن یان بڵاوکردنەوە: ئەوپەڕی 1080p
+SOUND ONLY	تەنها دەنگ
+A 24-bit WAV of the clip's sound	WAVێکی 24-بیتی دەنگی کلیپەکە
+ORIGINAL	ئەسڵ
+decodes at {1}x here, and needs 2x	لێرە بە {1}x شیدەکاتەوە، و 2x پێویستە
+As it is	وەک خۆی

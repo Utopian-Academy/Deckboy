@@ -6548,3 +6548,151 @@ upscale copy	lethbhreac meudaichte
 upscale queued: the copy arrives as a new cue after this one	meudachadh sa chiudha: thig an lethbhreac mar chue ùr às dèidh a' chue seo
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Lethbhreac nas gèire is nas motha a nì Real-ESRGAN ann an ciudha a' chòdaiche. Thig e mar chue ùr às dèidh a' chue seo, a chumas am faidhle aige
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Feumaidh meudachadh Real-ESRGAN: bho github.com/xinntao/Real-ESRGAN, Releases, faigh am zip realesrgan-ncnn-vulkan airson a' choimpiutair seo is cuir am prògram agus am pasgan models aige ann an {1}
+the encoder's settings could not be saved	cha b' urrainn roghainnean a' chòdaiche a shàbhaladh
+ffmpeg stopped without saying why	stad ffmpeg gun innse carson
+The copy was thrown away: {1}	Chaidh an lethbhreac a thilgeil air falbh: {1}
+{1} was not converted: {2}	Cha deach {1} iompachadh: {2}
+{1} by {2}, {3} to {4}, checked	{1} le {2}, {3} gu {4}, air a dhearbhadh
+{1} is ready and checked	Tha {1} deiseil is air a dhearbhadh
+{1} (converted)	{1} (air iompachadh)
+this cue plays its original file	tha an cue seo a' cluich an fhaidhle thùsail aige
+the original file is not there any more	chan eil am faidhle tùsail ann tuilleadh
+the cue is on air: try again when it has stopped	tha an cue air an adhar: feuch a-rithist nuair a stadas e
+back to the original file; the copy is kept	air ais dhan fhaidhle thùsail; tha an lethbhreac air a chumail
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}": dh'fhaoidte nach cluich e gu rèidh an-seo: faic Roghainnean > Còdaiche
+not in the show	chan eil e san taisbeanadh
+that is in the queue already	tha sin sa chiudha mu thràth
+All files	A h-uile faidhle
+set by the format	suidhichte leis an fhòrmat
+Automatic	Fèin-obrachail
+type a number...	sgrìobh àireamh...
+Quality	Càileachd
+0 to 100, or a bitrate like 12 Mbps	0 gu 100, no reat bhiotaichean mar 12 Mbps
+this output's: {1}	an às-chur seo: {1}
+type a size...	sgrìobh meud...
+like 1920x1080	mar 1920x1080
+The job picks	Taghaidh an obair
+this ffmpeg cannot make that format	chan urrainn dhan ffmpeg seo am fòrmat sin a dhèanamh
+save these settings...	sàbhail na roghainnean seo...
+delete {1}	sguab às {1}
+Preset	Ro-shuidheachadh
+a name for these settings	ainm airson nan roghainnean seo
+watch a folder...	cùm sùil air pasgan...
+stop watching {1}	na cùm sùil air {1} tuilleadh
+What lands in the folder is converted by itself	Thèid na thig dhan phasgan iompachadh leis fhèin
+Pick what you need. Every copy is checked against the original before a cue uses it.	Tagh na tha a dhìth ort. Thèid gach lethbhreac a choimeas ris an tùsail mus cleachd cue e.
+NEEDS IT	FEUMACH
+ALL CLIPS	A H-UILE CLIOP
+QUEUE	CIUDHA
+pick a clip	tagh cliop
+waits for the queue	a' feitheamh ris a' chiudha
+trying a few seconds of it...	a' feuchainn beagan dhiogan...
+BEFORE	ROIMHE
+AFTER	AN DÈIDH
+WHOLE PICTURE	AN DEALBH GU LÈIR
+CLOSE UP	FAISG
+about {1}	mu {1}
+about {1} to make, by {2}; {3} free on the drive	mu {1} ri dhèanamh, le {2}; {3} saor air an draibh
+No output here is HDR: "HDR to SDR" makes an easier file	Chan eil às-chur HDR an-seo: nì "HDR gu SDR" faidhle nas aotruime
+Format	Fòrmat
+Whole picture, no bars	An dealbh gu lèir, gun bhàraichean
+Whole picture, black bars	An dealbh gu lèir, bàraichean dubha
+Fill it, cut the edges	Lìon e, geàrr na h-oirean
+Stretch it	Sìn e
+Keep HDR and 10-bit	Cùm HDR is 10-biod
+HDR to SDR	HDR gu SDR
+Always 10-bit	10-biod an-còmhnaidh
+The cue plays the copy	Cluichidh an cue an lethbhreac
+A new cue after it	Cue ùr às a dhèidh
+Only make the file	Dèan am faidhle a-mhàin
+Shape	Cumadh
+Frame rate	Reat fhrèamaichean
+Color	Dath
+Graphics card	Cairt ghrafaigeachd
+Made by	Dèante le
+Then	An uair sin
+Save in	Sàbhail ann an
+Beside the show	Ri taobh an taisbeanaidh
+choose a folder...	tagh pasgan...
+Settings for	Roghainnean airson
+EVERY CLIP	GACH CLIOP
+ONLY THIS CLIP	AN CLIOP SEO A-MHÀIN
+CONVERT THIS CLIP	IOMPAICH AN CLIOP SEO
+CONVERT ALL THAT NEED IT ({1})	IOMPAICH NA THA FEUMACH ({1})
+ADD FILES...	CUIR RIS...
+WATCH A FOLDER	CÙM SÙIL AIR PASGAN
+RESUME	LEAN AIR
+PAUSE	STAD
+{1} left	{1} air fhàgail
+Every clip plays well here.	Cluichidh gach cliop gu math an-seo.
+Nothing is waiting.	Chan eil dad a' feitheamh.
+Nothing has been made yet.	Cha deach dad a dhèanamh fhathast.
+No video clips yet: ADD FILES, or import some.	Chan eil cliop bhidio ann fhathast: CUIR RIS, no thoir a-steach feadhainn.
+starting	a' tòiseachadh
+held	air a chumail
+waiting	a' feitheamh
+checking it against the original	ga choimeas ris an tùsail
+take it off the list	thoir far na liosta e
+release this job	leig às an obair seo
+hold this job	cùm an obair seo air ais
+move earlier in the queue	gluais air adhart sa chiudha
+RETRY	FEUCH A-RITHIST
+USE ORIGINAL	CLEACHD AN TÙSAIL
+The cue goes back to its first file; the copy is kept	Thèid an cue air ais dhan chiad fhaidhle; tha an lethbhreac air a chumail
+USE COPY	CLEACHD AN LETHBHREAC
+ready; the cue changes when it leaves the air	deiseil; atharraichidh an cue nuair a thig e far an adhair
+plays its copy	a' cluich an lethbhric aige
+in the queue	sa chiudha
+ffmpeg cannot read this file	chan urrainn dha ffmpeg am faidhle seo a leughadh
+there is no picture in this file	chan eil dealbh san fhaidhle seo
+there is no sound in this file	chan eil fuaim san fhaidhle seo
+This format has no transparency: see-through parts turn black.	Chan eil trìd-shoilleireachd san fhòrmat seo: thig pàirtean trìd-shoilleir dubh.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	Thig HDR gu SDR mar a sheallas Deckboy e air sgrìn SDR.
+This format cannot hold HDR: it becomes SDR.	Cha chùm am fòrmat seo HDR: thig e gu SDR.
+the folder cannot be written to	cha ghabh sgrìobhadh dhan phasgan
+This format is 8-bit: smooth gradients may show steps.	Tha am fòrmat seo 8-biod: dh'fhaoidte gum faicear ceumannan ann an caiseadan mìne.
+The clip is interlaced: the two fields are joined into whole frames.	Tha an cliop eadar-fhighte: thèid an dà raon a chur còmhla nam frèamaichean slàna.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	Tha reat fhrèamaichean a' chliop a' gluasad, mar air fòn: tha an lethbhreac cunbhalach.
+Bigger than the original: this adds size, not detail.	Nas motha na an tùsail: cuiridh seo ri meud, chan ann ri mion-fhiosrachadh.
+DNxHR needs a picture of at least 256x120	tha DNxHR feumach air dealbh 256x120 air a' char as lugha
+Only the first sound track goes into this format.	Cha tèid ach a' chiad traca fuaime san fhòrmat seo.
+This format holds two sound channels: the others are mixed into them.	Tha dà sheanail fuaime san fhòrmat seo: thèid càch a mheasgachadh annta.
+No graphics card here can encode this: the CPU does it.	Chan urrainn do chairt ghrafaigeachd an-seo seo a chòdachadh: nì an CPU e.
+the new file cannot be read	cha ghabh am faidhle ùr a leughadh
+the picture is {1}, not {2}	is e {1} an dealbh, chan e {2}
+it is {1} long, and the original is {2}	tha e {1} a dh'fhaid, agus an tùsail {2}
+it has {1} frames, and {2} were expected	tha {1} frèamaichean ann, is bha dùil ri {2}
+it runs at {1} fps, not {2}	tha e a' ruith aig {1} fps, chan ann {2}
+the transparency was lost	chaidh an trìd-shoilleireachd air chall
+the ten-bit picture came out as eight	thàinig an dealbh 10-biod a-mach mar 8
+the HDR was lost	chaidh an HDR air chall
+the sound is missing	tha an fhuaim a dhìth
+it has {1} sound tracks, not {2}	tha {1} tracaichean fuaime ann, chan e {2}
+sound track {1} has {2} channels, not {3}	tha {2} seanailean ann an traca fuaime {1}, chan e {3}
+the sound is {1} long, and the original's is {2}	tha an fhuaim {1} a dh'fhaid, agus an tùsail {2}
+the picture does not match the original	chan eil an dealbh a' freagairt ris an tùsail
+the drive is full	tha an draibh làn
+Deckboy is not allowed to write there, or to read the clip	chan eil cead aig Deckboy sgrìobhadh an-sin, no an cliop a leughadh
+the clip is incomplete: it is still being copied, or its recording was cut off	chan eil an cliop slàn: tha e ga chopaigeadh fhathast, no chaidh a chlàradh a ghearradh
+the clip is not there any more	chan eil an cliop ann tuilleadh
+the clip is damaged, or ffmpeg does not know its codec	tha an cliop millte, no chan aithne do ffmpeg an codec aige
+the computer ran out of memory	ruith an coimpiutair a-mach à cuimhne
+the drive stopped answering	sguir an draibh de fhreagairt
+the graphics card would not encode it	cha chòdaicheadh a' chairt ghrafaigeachd e
+ffmpeg said: {1}	thuirt ffmpeg: {1}
+the drive has {1} free, and this needs about {2}	tha {1} saor air an draibh, is tha mu {2} a dhìth
+PLAY SMOOTHLY	CLUICH GU RÈIDH
+The easiest file for any computer to play	Am faidhle as fhasa do choimpiutair sam bith
+KEEP TRANSPARENCY	CÙM TRÌD-SHOILLEIREACHD
+See-through parts stay see-through	Fuirichidh na tha trìd-shoilleir mar sin
+JUMP AND REVERSE	LEUM IS AIR AIS
+Every frame whole: instant seeks, reverse	Gach frèam slàn: leum sa bhad, cluich air ais
+SEND TO AN EDITOR	AIRSON DEASACHADH
+ProRes, full quality, all sound tracks	ProRes, làn-chàileachd, a h-uile traca fuaime
+SMALL FILE	FAIDHLE BEAG
+To send or post: 1080p at most	Airson cur no postadh: 1080p aig a' char as motha
+SOUND ONLY	FUAIM A-MHÀIN
+A 24-bit WAV of the clip's sound	WAV 24-biod de dh'fhuaim a' chliop
+ORIGINAL	TÙSAIL
+decodes at {1}x here, and needs 2x	a' dì-chòdachadh aig {1}x an-seo, is tha 2x a dhìth
+As it is	Mar a tha e
