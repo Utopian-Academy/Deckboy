@@ -36,6 +36,7 @@
 #include "core/paths.hpp"
 #include "core/subtitle_parser.hpp"
 #include "core/watch_folder.hpp"
+#include "core/media_browser.hpp"
 #include "core/atomic_file.hpp"
 #include "engine/media_engine.hpp"
 #include "engine/stage_timings.hpp"
@@ -119,7 +120,7 @@ const char* kUsage =
   "  Space go (play/pause, or take)   Enter take the selected or typed cue\n"
   "  Up/Down pick a cue   Left/Right take previous/next   0-9 type a cue number\n"
   "  [ ] seek 10s   - + volume   S stop   B blackout   L loop   F fullscreen\n"
-  "  H status bar on the output   A add files   : command line   ? help   Q Q quit\n"
+  "  H status bar on the output   A browse and add files   : command line   ? help   Q Q quit\n"
   "  I pair a phone: the code on the output (only when nothing is playing)\n"
   "  Shift+I phone control on / off (Mini remembers)\n"
   "Editing the list, in this terminal:\n"
@@ -1825,6 +1826,133 @@ class Mini {
     return out;
   }
 
+  // ── The media browser (A) ──
+  //
+  // A folder listed in the panel where the cue list is: arrows pick, typing
+  // narrows it (every word in the name), Enter opens a folder or adds a file
+  // and stays, Left or Backspace with nothing typed goes up a folder, Tab
+  // switches to the typed ADD line in this folder (paths, completion), Esc
+  // closes. The listing is core/media_browser.hpp, the desk's own, so both
+  // show a folder the same way.
+
+  std::string browseStartFolder() const {
+    std::error_code ec;
+    if (!browseFolder_.empty() && fs::is_directory(browseFolder_, ec)) return browseFolder_;
+    // Then where the picked cue's file is: browsing means "more of this".
+    for (int i : {selected_, active_}) {
+      if (!validIndex(i)) continue;
+      const fs::path parent = fs::path(cues_[static_cast<std::size_t>(i)].path).parent_path();
+      if (!parent.empty() && fs::is_directory(parent, ec)) return parent.string();
+    }
+    return fs::current_path(ec).string();
+  }
+
+  void openBrowse(const fs::path& folder) {
+    deckboy::core::browse::Listing listing = deckboy::core::browse::list(
+      folder, [](const fs::path& p) { return playable(p) || isPlaylistPath(p); });
+    if (!listing.error.empty()) {
+      hud_.log(say("cannot open {1}: {2}", {folder.string(), listing.error}));
+      return;                       // and stay where it was, browsing or not
+    }
+    const std::string from = browseList_.folder.string();
+    browseList_ = std::move(listing);
+    browseFolder_ = browseList_.folder.string();
+    browseText_.clear();
+    // The first folder or file, not "up"; coming back up, the folder just left.
+    browsePick_ = browseList_.entries.size() > 1 &&
+                  browseList_.entries[0].kind == deckboy::core::browse::Entry::Kind::Up ? 1 : 0;
+    for (std::size_t i = 0; i < browseList_.entries.size(); ++i) {
+      if (!from.empty() && browseList_.entries[i].kind != deckboy::core::browse::Entry::Kind::Up &&
+          browseList_.entries[i].path.string() == from) {
+        browsePick_ = static_cast<int>(i);
+      }
+    }
+    browse_ = true;
+    help_ = false;
+    if (browseList_.error.empty() && browseList_.folders() == 0 && browseList_.files() == 0) {
+      hud_.log(say("nothing playable in {1}", {browseFolder_}));
+    } else if (!hud_.fancy()) {
+      hud_.log(browseFolder_);   // a plain log has no panel: the folder, then each pick
+    }
+  }
+
+  std::vector<int> browseMatches() const { return deckboy::core::browse::matches(browseList_, browseText_); }
+
+  void browseKey(const mini::Key& key) {
+    using mini::Key;
+    using Kind = deckboy::core::browse::Entry::Kind;
+    const std::vector<int> found = browseMatches();
+    const int count = static_cast<int>(found.size());
+    const deckboy::core::browse::Entry* picked =
+      count > 0 ? &browseList_.entries[static_cast<std::size_t>(found[static_cast<std::size_t>(std::clamp(browsePick_, 0, count - 1))])]
+                : nullptr;
+    auto up = [&]() {
+      const fs::path parent = browseList_.folder.parent_path();
+      if (!parent.empty() && parent != browseList_.folder) openBrowse(parent);
+    };
+    auto announce = [&]() {
+      if (hud_.fancy()) return;
+      const std::vector<int> now = browseMatches();
+      if (now.empty()) { hud_.log(say("nothing matches {1}", {"\"" + browseText_ + "\""})); return; }
+      const auto& e = browseList_.entries[static_cast<std::size_t>(now[static_cast<std::size_t>(std::clamp(browsePick_, 0, static_cast<int>(now.size()) - 1))])];
+      hud_.log(std::string(e.kind == Kind::Up ? ".. " : "") + e.name + (e.kind == Kind::Folder ? "/" : ""));
+    };
+    switch (key.kind) {
+      case Key::Escape:
+        if (!browseText_.empty()) { browseText_.clear(); browsePick_ = 0; return; }
+        browse_ = false;
+        return;
+      case Key::Up: browsePick_ = std::max(0, browsePick_ - 1); announce(); return;
+      case Key::Down: browsePick_ = std::min(std::max(0, count - 1), browsePick_ + 1); announce(); return;
+      case Key::Left: up(); return;
+      case Key::Right:
+        if (picked && picked->kind != Kind::File) openBrowse(picked->path);
+        return;
+      case Key::Backspace:
+        if (!browseText_.empty()) { browseText_.pop_back(); browsePick_ = 0; }
+        else up();
+        return;
+      case Key::DeleteWord:
+        while (!browseText_.empty() && browseText_.back() == ' ') browseText_.pop_back();
+        while (!browseText_.empty() && browseText_.back() != ' ') browseText_.pop_back();
+        browsePick_ = 0;
+        return;
+      case Key::Tab: {
+        // The typed line, for a path the list cannot reach (another drive, a
+        // share): ADD in this folder, with Tab completing as before.
+        browse_ = false;
+        std::string here = browseList_.folder.string();
+        if (!here.empty() && here.back() != '/' && here.back() != '\\') here += static_cast<char>(fs::path::preferred_separator);
+        openCommand("ADD " + here);
+        return;
+      }
+      case Key::Enter:
+        if (!picked) {
+          hud_.log(say("nothing matches {1}", {"\"" + browseText_ + "\""}));
+          return;
+        }
+        if (picked->kind != Kind::File) {
+          openBrowse(picked->path);
+          return;
+        }
+        // Added, and the browser stays, so six clips are six Enters.
+        addInputsAndStart({picked->path}, "added");
+        browsePick_ = std::min(std::max(0, count - 1), browsePick_ + 1);
+        return;
+      case Key::Char:
+        if (key.ch >= 32 && key.ch < 127) {
+          browseText_ += key.ch;
+          browsePick_ = 0;
+          // Past "up": the first real match is what Enter takes.
+          const std::vector<int> now = browseMatches();
+          if (now.size() > 1 && browseList_.entries[static_cast<std::size_t>(now[0])].kind == Kind::Up) browsePick_ = 1;
+          announce();
+        }
+        return;
+      default: return;
+    }
+  }
+
   void openJump() {
     jump_ = true;
     jumpText_.clear();
@@ -1861,6 +1989,7 @@ class Mini {
     using mini::Key;
     if (command_) { commandKey(key); return; }
     if (jump_) { jumpKey(key); return; }
+    if (browse_) { browseKey(key); return; }
     const bool quitWasPending = quitPending();
     quitArmedAt_ = {};
     const bool removeWasPending = removePending() && key.kind == Key::Char &&
@@ -2011,7 +2140,7 @@ class Mini {
         break;
       case 'z': setShuffle(!shuffle_); break;
       case 'g': cycleGlide(); break;                          // crossfade between cues
-      case 'a': if (fromTerminal) openCommand("ADD "); else hud_.log(say("A works in the terminal; drop files here instead")); break;
+      case 'a': if (fromTerminal) openBrowse(browseStartFolder()); else hud_.log(say("A works in the terminal; drop files here instead")); break;
       case 'q':
         // TWICE, because the output is live: one stray Q in the middle of a
         // show would take the picture off the wall.
@@ -3642,6 +3771,21 @@ class Mini {
       const int first = std::clamp(selected_ - rows / 2, 0, std::max(0, count - rows));
       for (int i = first; i < std::min(count, first + rows); ++i) rowFor(i, i == selected_);
     }
+    if (browse_) {
+      s.browsing = true;
+      const std::vector<int> found = browseMatches();
+      const int count = static_cast<int>(found.size());
+      const int pick = std::clamp(browsePick_, 0, std::max(0, count - 1));
+      const int first = std::clamp(pick - rows / 2, 0, std::max(0, count - rows));
+      for (int k = first; k < std::min(count, first + rows); ++k) {
+        const auto& e = browseList_.entries[static_cast<std::size_t>(found[static_cast<std::size_t>(k)])];
+        using Kind = deckboy::core::browse::Entry::Kind;
+        s.browseRows.push_back({e.kind == Kind::Up ? mini::HudState::BrowseRow::Up
+                                : e.kind == Kind::Folder ? mini::HudState::BrowseRow::Folder
+                                                         : mini::HudState::BrowseRow::File,
+                                e.name, k == pick});
+      }
+    }
     s.remaining = showRemaining_;
     s.shuffle = shuffle_;
     s.phone = phoneListen_ != kInvalidSocket;
@@ -3655,6 +3799,14 @@ class Mini {
     s.outputOn = outputOn_;
     s.soundName = soundName_;
     if (command_) s.prompt = ": " + commandText_;
+    else if (browse_) {
+      const std::string where = browseList_.folder.filename().empty() ? browseList_.folder.string()
+                                                                      : browseList_.folder.filename().string();
+      // Short enough for the panel's width: the keys are in the manual and ?.
+      s.prompt = browseText_.empty()
+        ? where + "/  type to narrow  ENTER add  < up  TAB path  Esc"
+        : where + "/ " + browseText_ + "  (" + std::to_string(browseMatches().size()) + ")  Esc clears";
+    }
     else if (jump_) {
       const std::size_t n = jumpMatches().size();
       s.prompt = "/ " + jumpText_ + "   " + std::to_string(n) + (n == 1 ? " match" : " matches") +
@@ -4185,6 +4337,12 @@ class Mini {
   bool jump_ = false;                  // /: typing narrows the list
   std::string jumpText_;
   int jumpPick_ = 0;                   // which of the matches Enter takes
+  // A: the media browser (core/media_browser.hpp, shared with the desk's).
+  bool browse_ = false;
+  deckboy::core::browse::Listing browseList_;
+  std::string browseText_;             // typing narrows the folder
+  int browsePick_ = 0;                 // among the matches
+  std::string browseFolder_;           // where A opens next: the last folder browsed
 };
 
 }  // namespace

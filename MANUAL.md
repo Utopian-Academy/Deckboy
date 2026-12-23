@@ -5026,8 +5026,8 @@ deckboy-mini show.m3u8                        # a playlist saved from Mini (W)
 
 **Started with nothing** -- double-clicked, or run with no files named -- Mini
 opens in a window with an empty list and says how to give it something: drop
-videos, pictures or a folder on the window, or press A in the terminal and type a
-path. The first thing it is given starts playing, as the first file on the
+videos, pictures or a folder on the window, or press A in the terminal and pick
+from the folder it shows. The first thing it is given starts playing, as the first file on the
 command line would.
 
 **On Windows, in PowerShell, start it as `.\deckboy-mini`** from its folder.
@@ -5081,7 +5081,7 @@ the keyboard there, over SSH included; the same keys work in the output window.
 | `-` / `+` | Volume down / up |
 | S, B, L | Stop, blackout, loop |
 | H, F | The status bar on the output, fullscreen |
-| A | Add files: Tab completes the path |
+| A | Browse for files: the folder takes the list's place in the panel. Arrows pick, typing narrows it (every word you type must be in the name), Enter opens a folder or adds a file and stays, Left or Backspace goes up, Tab switches to typing a path (Tab then completes it), Esc closes. The same listing as the desk's media browser |
 | `:` | The command line: any remote command, Up recalls the last |
 | `?` | The keys, in the panel: five pages (show, editing, output and sound, playing a file, running order), `?` steps on |
 | Q Q | Quit (twice, so one stray key cannot end a show) |
