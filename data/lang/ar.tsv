@@ -6669,3 +6669,11 @@ HTTPS port	منفذ HTTPS
 HTTPS port: invalid	منفذ HTTPS: غير صالح
 encryption off	التشفير متوقف
 port number (default 8443)	رقم المنفذ (الافتراضي 8443)
+general	عام
+animation	رسوم متحركة
+{1} (upscaled x{2})	{1} (مُكبَّر x{2})
+could not make the upscaled copy	تعذّر إنشاء النسخة المُكبَّرة
+upscaled copy ready, after the original	النسخة المُكبَّرة جاهزة، بعد الأصل
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: النموذج GENERAL أو ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] أو STATUS
+the frames need about {1} GB free beside the show	تحتاج الإطارات إلى نحو {1} GB من المساحة الحرة بجوار العرض

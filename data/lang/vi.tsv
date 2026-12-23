@@ -6635,3 +6635,11 @@ HTTPS port	Cổng HTTPS
 HTTPS port: invalid	cổng HTTPS: không hợp lệ
 encryption off	đã tắt mã hóa
 port number (default 8443)	số cổng (mặc định 8443)
+general	tổng quát
+animation	hoạt hình
+{1} (upscaled x{2})	{1} (phóng to x{2})
+could not make the upscaled copy	không thể tạo bản sao phóng to
+upscaled copy ready, after the original	bản sao phóng to đã sẵn sàng, nằm sau bản gốc
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: mô hình là GENERAL hoặc ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] hoặc STATUS
+the frames need about {1} GB free beside the show	các khung hình cần khoảng {1} GB trống cạnh show

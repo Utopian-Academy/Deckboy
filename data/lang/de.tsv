@@ -6605,3 +6605,11 @@ HTTPS port	HTTPS-Port
 HTTPS port: invalid	HTTPS-Port: ungültig
 encryption off	Verschlüsselung aus
 port number (default 8443)	Portnummer (Standard 8443)
+general	allgemein
+animation	Animation
+{1} (upscaled x{2})	{1} (hochskaliert x{2})
+could not make the upscaled copy	hochskalierte Kopie konnte nicht erstellt werden
+upscaled copy ready, after the original	hochskalierte Kopie bereit, nach dem Original
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: Modell ist GENERAL oder ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] oder STATUS
+the frames need about {1} GB free beside the show	die Bilder brauchen etwa {1} GB frei neben der Show

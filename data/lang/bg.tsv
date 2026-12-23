@@ -6654,3 +6654,11 @@ HTTPS port	HTTPS порт
 HTTPS port: invalid	HTTPS порт: невалиден
 encryption off	криптирането е изключено
 port number (default 8443)	номер на порт (по подразбиране 8443)
+general	общ
+animation	анимация
+{1} (upscaled x{2})	{1} (увеличено x{2})
+could not make the upscaled copy	неуспешно създаване на увеличеното копие
+upscaled copy ready, after the original	увеличеното копие е готово, след оригинала
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: моделът е GENERAL или ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] или STATUS
+the frames need about {1} GB free beside the show	кадрите изискват около {1} GB свободно място до шоуто

@@ -6648,3 +6648,11 @@ HTTPS port	Port HTTPS
 HTTPS port: invalid	port HTTPS: mì-dhligheach
 encryption off	crioptachadh dheth
 port number (default 8443)	àireamh puirt (bun-roghainn 8443)
+general	coitcheann
+animation	beòthachadh
+{1} (upscaled x{2})	{1} (air a mheudachadh x{2})
+could not make the upscaled copy	cha b’ urrainn dhuinn an lethbhreac meudaichte a dhèanamh
+upscaled copy ready, after the original	lethbhreac meudaichte deiseil, às dèidh an tùsail
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: 's e GENERAL no ANIMATION am modail
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] no STATUS
+the frames need about {1} GB free beside the show	feumaidh na frèamaichean mu {1} GB saor ri taobh an taisbeanaidh

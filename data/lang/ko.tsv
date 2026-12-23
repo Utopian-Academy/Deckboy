@@ -6658,3 +6658,11 @@ HTTPS port	HTTPS 포트
 HTTPS port: invalid	HTTPS 포트: 올바르지 않아요
 encryption off	암호화 꺼짐
 port number (default 8443)	포트 번호(기본 8443)
+general	일반
+animation	애니메이션
+{1} (upscaled x{2})	{1} (업스케일 x{2})
+could not make the upscaled copy	업스케일 복사본을 만들지 못했습니다
+upscaled copy ready, after the original	업스케일 복사본 준비됨, 원본 다음에 배치
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: 모델은 GENERAL 또는 ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] 또는 STATUS
+the frames need about {1} GB free beside the show	프레임용으로 쇼 옆에 약 {1} GB의 여유 공간이 필요합니다

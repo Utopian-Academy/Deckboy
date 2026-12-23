@@ -6611,3 +6611,10 @@ HTTPS port	Puerto HTTPS
 HTTPS port: invalid	puerto HTTPS: no válido
 encryption off	cifrado apagado
 port number (default 8443)	número de puerto (predeterminado 8443)
+animation	animación
+{1} (upscaled x{2})	{1} (reescalado x{2})
+could not make the upscaled copy	no se pudo hacer la copia reescalada
+upscaled copy ready, after the original	copia reescalada lista, después del original
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: el modelo es GENERAL o ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] o STATUS
+the frames need about {1} GB free beside the show	los fotogramas necesitan unos {1} GB libres junto al show

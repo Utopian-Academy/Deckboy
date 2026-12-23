@@ -6661,3 +6661,11 @@ HTTPS port	HTTPS पोर्ट
 HTTPS port: invalid	HTTPS पोर्ट: अमान्य
 encryption off	एन्क्रिप्शन बंद
 port number (default 8443)	पोर्ट संख्या (डिफ़ॉल्ट 8443)
+general	सामान्य
+animation	एनिमेशन
+{1} (upscaled x{2})	{1} (x{2} अपस्केल)
+could not make the upscaled copy	अपस्केल की गई कॉपी नहीं बन सकी
+upscaled copy ready, after the original	अपस्केल की गई कॉपी तैयार, मूल के बाद
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: मॉडल GENERAL या ANIMATION है
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] या STATUS
+the frames need about {1} GB free beside the show	फ़्रेम के लिए शो के बगल में लगभग {1} GB खाली जगह चाहिए

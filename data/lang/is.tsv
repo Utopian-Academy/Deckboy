@@ -6647,3 +6647,11 @@ HTTPS port	HTTPS-gátt
 HTTPS port: invalid	HTTPS-gátt: ógilt
 encryption off	dulkóðun af
 port number (default 8443)	gáttarnúmer (sjálfgefið 8443)
+general	almennt
+animation	hreyfimyndir
+{1} (upscaled x{2})	{1} (uppskalað x{2})
+could not make the upscaled copy	ekki tókst að búa til uppskalað afrit
+upscaled copy ready, after the original	uppskalað afrit tilbúið, á eftir frumritinu
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: líkanið er GENERAL eða ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] eða STATUS
+the frames need about {1} GB free beside the show	rammarnir þurfa um {1} GB laus við hlið sýningarinnar

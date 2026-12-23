@@ -6563,3 +6563,11 @@ HTTPS port	ພອດ HTTPS
 HTTPS port: invalid	ພອດ HTTPS: ບໍ່ຖືກຕ້ອງ
 encryption off	ປິດການເຂົ້າລະຫັດ
 port number (default 8443)	ໝາຍເລກພອດ (ຄ່າເລີ່ມຕົ້ນ 8443)
+general	ທົ່ວໄປ
+animation	ອະນິເມຊັນ
+{1} (upscaled x{2})	{1} (ຂະຫຍາຍ x{2})
+could not make the upscaled copy	ບໍ່ສາມາດສ້າງສຳເນົາຂະຫຍາຍໄດ້
+upscaled copy ready, after the original	ສຳເນົາຂະຫຍາຍພ້ອມແລ້ວ, ຢູ່ຫຼັງຕົ້ນສະບັບ
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: ໂມເດວແມ່ນ GENERAL ຫຼື ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] ຫຼື STATUS
+the frames need about {1} GB free beside the show	ເຟຣມຕ້ອງການພື້ນທີ່ຫວ່າງປະມານ {1} GB ຂ້າງໂຊ

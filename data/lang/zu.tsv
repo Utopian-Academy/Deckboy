@@ -6642,3 +6642,11 @@ HTTPS port	Imbobo ye-HTTPS
 HTTPS port: invalid	imbobo ye-HTTPS: ayivumelekile
 encryption off	ukubethela kuvaliwe
 port number (default 8443)	inombolo yembobo (okuzenzakalelayo 8443)
+general	okuvamile
+animation	opopayi
+{1} (upscaled x{2})	{1} (ikhulisiwe x{2})
+could not make the upscaled copy	ayikwazanga ukwenza ikhophi ekhulisiwe
+upscaled copy ready, after the original	ikhophi ekhulisiwe isilungile, ngemuva kweyokuqala
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: imodeli ingu-GENERAL noma ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] noma STATUS
+the frames need about {1} GB free beside the show	ozimele badinga cishe u-{1} GB wesikhala esingenalutho eduze kombukiso

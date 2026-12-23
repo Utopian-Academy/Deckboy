@@ -6660,3 +6660,11 @@ HTTPS port	Порт HTTPS
 HTTPS port: invalid	порт HTTPS: недійсний
 encryption off	шифрування вимкнено
 port number (default 8443)	номер порту (типово 8443)
+general	загальна
+animation	анімація
+{1} (upscaled x{2})	{1} (збільшено x{2})
+could not make the upscaled copy	не вдалося створити збільшену копію
+upscaled copy ready, after the original	збільшену копію готово, після оригіналу
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: модель — GENERAL або ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] або STATUS
+the frames need about {1} GB free beside the show	кадрам потрібно близько {1} GB вільного місця поруч із шоу

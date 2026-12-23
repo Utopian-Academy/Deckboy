@@ -6672,3 +6672,11 @@ HTTPS port	درگاه HTTPS
 HTTPS port: invalid	درگاه HTTPS: نامعتبر
 encryption off	رمزگذاری خاموش
 port number (default 8443)	شمارهٔ درگاه (پیش‌فرض 8443)
+general	عمومی
+animation	انیمیشن
+{1} (upscaled x{2})	{1} (بزرگ‌شده x{2})
+could not make the upscaled copy	ساخت نسخهٔ بزرگ‌شده ممکن نشد
+upscaled copy ready, after the original	نسخهٔ بزرگ‌شده آماده است، بعد از نسخهٔ اصلی
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: مدل GENERAL یا ANIMATION است
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] یا STATUS
+the frames need about {1} GB free beside the show	فریم‌ها حدود {1} GB فضای خالی کنار نمایش لازم دارند

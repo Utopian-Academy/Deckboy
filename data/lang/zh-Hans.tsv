@@ -6653,3 +6653,11 @@ HTTPS port	HTTPS端口
 HTTPS port: invalid	HTTPS端口：无效
 encryption off	加密已关闭
 port number (default 8443)	端口号（默认8443）
+general	通用
+animation	动画
+{1} (upscaled x{2})	{1}（放大 x{2}）
+could not make the upscaled copy	无法生成放大副本
+upscaled copy ready, after the original	放大副本已就绪，位于原片之后
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE：模型为 GENERAL 或 ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] 或 STATUS
+the frames need about {1} GB free beside the show	帧数所需：演出旁约 {1} GB 可用空间

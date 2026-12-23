@@ -6655,3 +6655,11 @@ HTTPS port	پۆرتی HTTPS
 HTTPS port: invalid	پۆرتی HTTPS: نادروستە
 encryption off	شاردنەوە کوژاوەتەوە
 port number (default 8443)	ژمارەی پۆرت (بنەڕەتی 8443)
+general	گشتی
+animation	ئەنیمەیشن
+{1} (upscaled x{2})	{1} (گەورەکراو x{2})
+could not make the upscaled copy	نەتوانرا کۆپیی گەورەکراو دروست بکرێت
+upscaled copy ready, after the original	کۆپیی گەورەکراو ئامادەیە، دوای ئەسڵەکە
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: مۆدێل دەبێت GENERAL یان ANIMATION بێت
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] یان STATUS
+the frames need about {1} GB free beside the show	چوارچێوەکان نزیکەی {1} GB شوێنی بەتاڵیان پێویستە لە تەنیشت نمایشەکە

@@ -6584,3 +6584,10 @@ HTTPS port	HTTPS-port
 HTTPS port: invalid	HTTPS-port: ugyldig
 encryption off	kryptering slået fra
 port number (default 8443)	portnummer (standard 8443)
+general	generel
+{1} (upscaled x{2})	{1} (opskaleret x{2})
+could not make the upscaled copy	kunne ikke lave den opskalerede kopi
+upscaled copy ready, after the original	opskaleret kopi klar, efter originalen
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: modellen er GENERAL eller ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] eller STATUS
+the frames need about {1} GB free beside the show	billederne kræver ca. {1} GB fri plads ved siden af showet

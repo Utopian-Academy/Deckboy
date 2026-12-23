@@ -3108,3 +3108,8 @@ zgh	sprites
 *	URL
 *	HTTPS
 *	HTTPS: STATUS | ON | OFF | PORT <n> | CERT <cert.pem> <key.pem> | OWN
+da	animation
+es-CU	general
+es	general
+fr	animation
+pap-AW	general

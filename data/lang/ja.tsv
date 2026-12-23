@@ -6660,3 +6660,11 @@ HTTPS port	HTTPSポート
 HTTPS port: invalid	HTTPSポート：無効
 encryption off	暗号化オフ
 port number (default 8443)	ポート番号 (既定8443)
+general	汎用
+animation	アニメ
+{1} (upscaled x{2})	{1} (x{2} アップスケール)
+could not make the upscaled copy	アップスケールしたコピーを作成できませんでした
+upscaled copy ready, after the original	アップスケールしたコピーの準備完了。元の後ろに配置
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: モデルは GENERAL または ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] または STATUS
+the frames need about {1} GB free beside the show	フレームにはショーと同じ場所に約{1} GBの空きが必要です

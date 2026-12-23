@@ -6623,3 +6623,11 @@ HTTPS port	Port HTTPS
 HTTPS port: invalid	port HTTPS: nieprawidłowy
 encryption off	szyfrowanie wyłączone
 port number (default 8443)	numer portu (domyślnie 8443)
+general	ogólny
+animation	animacja
+{1} (upscaled x{2})	{1} (powiększone x{2})
+could not make the upscaled copy	nie udało się utworzyć powiększonej kopii
+upscaled copy ready, after the original	powiększona kopia gotowa, za oryginałem
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: model to GENERAL lub ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] lub STATUS
+the frames need about {1} GB free beside the show	klatki potrzebują ok. {1} GB wolnego miejsca obok spektaklu

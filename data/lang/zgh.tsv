@@ -6589,3 +6589,11 @@ HTTPS port	ⵜⴰⵡⵡⵓⵔⵜ HTTPS
 HTTPS port: invalid	ⵜⴰⵡⵡⵓⵔⵜ HTTPS: ⵓⵔ ⵉⵣⴷⵉ
 encryption off	ⴰⵙⵏⴼⵍⵓⵙ ⵉⵎⵎⵓⵜⵜⴼ
 port number (default 8443)	ⵓⵟⵟⵓⵏ ⵏ ⵜⵡⵡⵓⵔⵜ (ⴰⵎⵣⵡⴰⵔⵓ 8443)
+general	ⴰⵎⴰⵜⴰⵢ
+animation	ⴰⵙⵎⵓⵙⵙⵓ
+{1} (upscaled x{2})	{1} (ⵉⵜⵜⵓⵙⵎⵖⵔ x{2})
+could not make the upscaled copy	ⵓⵔ ⵉⵣⵎⵉⵔ ⴰⴷ ⵉⵙⴽⵔ ⴰⵏⵖⴰⵍ ⵉⵜⵜⵓⵙⵎⵖⵔⵏ
+upscaled copy ready, after the original	ⴰⵏⵖⴰⵍ ⵉⵜⵜⵓⵙⵎⵖⵔⵏ ⵢⵓⵊⴷ, ⴷⴼⴼⵉⵔ ⵓⵏⵚⵍⵉ
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: ⴰⵎⴷⵢⴰ ⵉⴳⴰ GENERAL ⵏⵖ ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] ⵏⵖ STATUS
+the frames need about {1} GB free beside the show	ⵜⵓⴳⵏⵉⵡⵉⵏ ⵔⴰⵏ ⵣⵓⴷ {1} GB ⵉⵅⵡⴰⵏ ⵖⵔ ⵓⵙⴰⵖⵓⵏ ⵏ ⵓⵙⵙⴽⴰⵏ

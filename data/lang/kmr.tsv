@@ -6646,3 +6646,11 @@ HTTPS port	Porta HTTPS
 HTTPS port: invalid	Porta HTTPS: nederbasdar
 encryption off	şîfrekirin girtî ye
 port number (default 8443)	hejmara portê (standard 8443)
+general	giştî
+animation	anîmasyon
+{1} (upscaled x{2})	{1} (mezinkirî x{2})
+could not make the upscaled copy	kopiya mezinkirî nehat çêkirin
+upscaled copy ready, after the original	kopiya mezinkirî amade ye, li pey ya orjînal
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: modela GENERAL an jî ANIMATION e
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] an jî STATUS
+the frames need about {1} GB free beside the show	çarçove nêzîkî {1} GB cihê vala li kêleka pêşandanê dixwazin

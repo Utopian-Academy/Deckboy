@@ -6383,3 +6383,11 @@ HTTPS port	HTTPS prievadas
 HTTPS port: invalid	HTTPS prievadas: netinkamas
 encryption off	šifravimas išjungtas
 port number (default 8443)	prievado numeris (numatytasis 8443)
+general	bendras
+animation	animacija
+{1} (upscaled x{2})	{1} (padidinta x{2})
+could not make the upscaled copy	nepavyko sukurti padidintos kopijos
+upscaled copy ready, after the original	padidinta kopija parengta, po originalo
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: modelis yra GENERAL arba ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] arba STATUS
+the frames need about {1} GB free beside the show	kadrams reikia apie {1} GB laisvos vietos šalia šou

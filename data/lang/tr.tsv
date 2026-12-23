@@ -6647,3 +6647,11 @@ HTTPS port	HTTPS portu
 HTTPS port: invalid	HTTPS portu: geçersiz
 encryption off	şifreleme kapalı
 port number (default 8443)	port numarası (varsayılan 8443)
+general	genel
+animation	animasyon
+{1} (upscaled x{2})	{1} (x{2} büyütülmüş)
+could not make the upscaled copy	büyütülmüş kopya oluşturulamadı
+upscaled copy ready, after the original	büyütülmüş kopya hazır, orijinalin ardında
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: model GENERAL veya ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] veya STATUS
+the frames need about {1} GB free beside the show	kareler için gösterinin yanında yaklaşık {1} GB boş alan gerekir
