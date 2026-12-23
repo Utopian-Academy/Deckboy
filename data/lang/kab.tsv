@@ -6404,6 +6404,35 @@ light sweep	azerri n tafat
 once, from the take	yiwet n tikkelt, seg usuffeɣ
 over and over	tikkelt deffir tayeḍ
 repeat	ales
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 d azuran, 1 d amagnu, 2 d arqaq. Arqaq yettwali ugar s ambeɛd yerna yesɛa ugar n ssuma
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 d azuran, 1 d amagnu, 2 d arqaq; arqaq yesseqdac ugar takarḍa n tugniwin
+0 flat, 1 360 (equirectangular)	0 d aqerqur, 1 d 360 (equirectangular)
+0-100%: 0 holds the camera still	0-100%: 0 yerra takamiṛat ur tettembiwil ara
+0-100%: flat view only, 60 to 130 degrees across	0-100%: i tmeẓri taqerqurt kan, seg 60 ar 130 n tfesniwin di tehri
+0-100%: how big the things are	0-100%: acḥal meqqrit tɣawsiwin
+0-100%: how far the camera leans into the bends	0-100%: acḥal tettmal tkamiṛat deg yiẓnan
+0-100%: how fast each thing turns; 0 holds them	0-100%: acḥal i tezzi yal taɣawsa s tazzla; 0 yessebded-itent
+0-100%: how full space is	0-100%: acḥal yeččur yigenni
+0-100%: how many ribbons wind round, 0 none	0-100%: acḥal n tseɣwan i yettezzin, 0 ulac
+0-100%: how much the path winds	0-100%: acḥal i yettɛawaj ubrid
+0-100%: the neon haze	0-100%: tagut n neon
+Bank	Amalu
+Flat view only: 0 is 60 degrees across, 100 is 130	I tmeẓri taqerqurt kan: 0 d 60 n tfesniwin di tehri, 100 d 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Aqerqur, s tmlalt; neɣ 360, akk tazgert ɣef tkamiṛat deg yiwet n tugna (equirectangular), i tqubbatin, VR akked yimeɣriyen n 360
+How big the things are	Acḥal meqqrit tɣawsiwin
+How far the camera leans into the bends	Acḥal tettmal tkamiṛat deg yiẓnan
+How fast each thing turns on its own axis	Acḥal i tezzi yal taɣawsa ɣef tejdit-is s tazzla
+How fast it flies. 0 holds the camera still while things turn	Acḥal i tettafeg s tazzla. 0 yerra takamiṛat ur tettembiwil ara mi ara zzint tɣawsiwin
+How full space is	Acḥal yeččur yigenni
+How many striped ribbons wind round the path. 0 none	Acḥal n tseɣwan s yizirig i yettezzin ɣef ubrid. 0 ulac
+How much the path winds. Things move aside to keep it clear	Acḥal i yettɛawaj ubrid. Tiɣawsiwin ttmektant akken ad yeqqim ilem
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (afrag deg yigenni n neon, aqerqur neɣ 360)
+Ribbons	Tiseɣwan
+The neon haze round everything lit	Tagut n neon ɣef kra yettfeǧǧiǧen
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Anida tmuqqel tkamiṛat: 0 sdat, 180 deffir. Rnu LFO fell-as akken ad tmuqqel di tama
+bank	amalu
+ribbons	tiseɣwan
+select a Neon Drift cue first	fren cue n Neon Drift di tazwara
 EDIT is on: the keys write notes	ẒREG yermed: tisura ttarunt tinotiwin
 INSTRUMENTS	IMEẒLA
 MUSIC CELL: no such row or channel	MUSIC CELL: ulac izirig neɣ abadu-a
@@ -6443,3 +6472,16 @@ SOUND: cut	IMESLI: agzam
 What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	D acu ixeddem crossfader i yimesli: yensa yeǧǧa sin yidekken ččuren, aleggaɣ yesdukkul s yiwet n tɣect, agzam yegzem kan deg yixfawen
 bass	bass
 KILL	KILL
+Colours	Initen
+Objects	Tiɣawsiwin
+Picture on	Tugna ɣef
+colours	initen
+objects	tiɣawsiwin
+picture on	tugna ɣef
+your colours	initen-ik
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 kelleb, 1 adfel, 2 tafukt teɣli, 3 asid, 4 yiwen n yini, 5 tikarmusin, 6 inek
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 kullec, 1 talɣiwin, 2 tafatin, 3 imsuraren, 4 ala inek
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 igalisen-ines, 1 akked igdilen, 2 akked lfenarat, 3 akked tiseɣwan
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Agraw n yiniten: kelleb, adfel, tafukt teɣli, asid, yiwen n yini, tikarmusin, neɣ inek, yettwafernen yiwen yiwen ddaw-a
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Acu i yettafgen: kullec, talɣiwin, tafatin, imsuraren, neɣ ala tugna-k, ulugu-k d yimudam-ik
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Anida i d-tettban tugna-k: ɣef yigalisen-ines, syin ɣef yigdilen n yigumbas, iẓuran n lfenarat akked tiseɣwan

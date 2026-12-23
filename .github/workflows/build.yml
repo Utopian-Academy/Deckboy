@@ -1301,12 +1301,14 @@ jobs:
 
       # The effects' and generated sources' Metal shader is compiled from source
       # at run time too, and one error in it leaves every GPU effect on the CPU.
-      # Compile it here, then the Time Tunneller on the card against the CPU
+      # Compile it here, then the Time Tunneller and Neon Drift on the card against the CPU
       # (a skip on a runner with no Metal device that runs it).
       - name: Effects and sources on Metal
         run: |
           xcrun -sdk macosx metal -c native/engine/gpu_effects.metal -o "$RUNNER_TEMP/gpu_effects.air"
           python3 tools/check_gpu_sources.py --exe ./build/Deckboy --skip-app --only sutekh \
+            --work "$RUNNER_TEMP/gpu-sources"
+          python3 tools/check_gpu_sources.py --exe ./build/Deckboy --skip-app --only neondrift \
             --work "$RUNNER_TEMP/gpu-sources"
 
       # CoreGraphics only ever scales a PDF page down; every slide imported on
@@ -2297,6 +2299,9 @@ jobs:
           python tools/check_gpu_sources.py --exe build\Release\Deckboy.exe --skip-app --only sutekh `
             --work "$env:RUNNER_TEMP/gpu-sources"
           if ($LASTEXITCODE -ne 0) { Fail-Check "the Time Tunneller on Direct3D 11 failed" }
+          python tools/check_gpu_sources.py --exe build\Release\Deckboy.exe --skip-app --only neondrift `
+            --work "$env:RUNNER_TEMP/gpu-sources"
+          if ($LASTEXITCODE -ne 0) { Fail-Check "Neon Drift on Direct3D 11 failed" }
           Remove-Item Env:DECKBOY_OUTPUT_RENDERER
           # A lead on the dissolve above, printed, not judged: any Deckboy or
           # ffmpeg still running once every check here has closed its own.

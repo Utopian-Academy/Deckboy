@@ -1592,6 +1592,12 @@
     if (verb == "MASK" && parts.size() > 1 && toUpper(parts[1]) == "IMPORT") return true;
     // Reads a file at a path the caller names, and its reply says what was in it.
     if (verb == "SHADER" && parts.size() > 1 && toUpper(parts[1]) == "LOAD") return true;
+    // Reads a file at a path the caller names and shows it on the outputs.
+    if (verb == "NEONDRIFT" && parts.size() > 2) {
+      const std::string sub = toUpper(parts[1]);
+      if (sub == "PICTURE" || sub == "LOGO") return toUpper(joinParts(parts, 2)) != "NONE";
+      if (sub == "MODEL" && toUpper(parts[2]) == "ADD") return true;
+    }
     if (verb == "DRAW" && parts.size() > 1 && toUpper(parts[1]) == "SAVE") return true;
     if (verb == "RENDER" && parts.size() > 1 && toUpper(parts[1]) == "START") return true;
     // Test input into the Screens window, like CLICK into the desk.
@@ -3657,7 +3663,7 @@ html,body{width:100%;height:100%;overflow:hidden}
     // without something saying so.
     if (upper == "HELP ALL" || upper == "HELP FULL" || upper == "?? ") {
       sendSnapshot(
-        "DECKBOY_0.01 every verb (437)\n"
+        "DECKBOY_0.01 every verb (438)\n"
         "ADDTIMER ALLGO ALLPAUSE ALLPLAY ALLSTOP ALLTAKE ANIM ANIMATION ARM AUDITION\n"
         "ARTNET ARTNETEVENT ARTNETPORT ART_NET_PORT ASCII ATEM ATEMEVENT\n"
         "ATEMTRIGGER AUDIO AUDIOCUE AUDIOENABLED AUDIOFX AUDIOGAIN AUDIOMONO\n"
@@ -3696,7 +3702,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "SCHEDULE SECTION SEEK SEEKPOS SELECT SELECTALL SELECTID SFX SHORTID SHUFFLE\n"
         "SHORTCUTS SKIP SKIPBACK SKIPEND SOURCE SPEED SPOKEN SPOUTCUE SRC ST2110\n"
         "STANDBY STARTUP STILL STILLDUR STOPALL STING STREAM SYNTH KEYS NOTESTEP PRESENTER SPLITNOTES PROMPTER\n"
-        "STOP STYLE SUB SUBTITLE SUBTITLES FILL SWIRL SUTEKH MOIRE ILLUSION LUMIA SHADER SYNCGO SYNCTAKE SYNTHNOTEOFF\n"
+        "STOP STYLE SUB SUBTITLE SUBTITLES FILL SWIRL SUTEKH NEONDRIFT MOIRE ILLUSION LUMIA SHADER SYNCGO SYNCTAKE SYNTHNOTEOFF\n"
         "SYNTHNOTEON SYPHONCUE TAKE TAKEID TALLYEVENT TC TCMARK TIMECODE TONECUE\n"
         "TIMECODEEXT FOLLOW UNFOLLOW SYNC TIME\n"
         "TIMECODELTC TIMECODEMARK TIMEOVERLAY TIMER TIMERCUE TOGGLE\n"
@@ -3898,6 +3904,10 @@ html,body{width:100%;height:100%;overflow:hidden}
         "sutekh: SUTEKH [STATUS] | MACHINES | MACHINE|FROM|TO <1-29|year|name> | BOUNCE ON|OFF | DETAIL <0-2>\n"
         "        SUTEKH TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT <0-100> | SUTEKH LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]\n"
         "        SUTEKH SET <machine> <control> <0-100> (50 as built) | SUTEKH RESET <machine|ALL> | SUTEKH KNOBS <machine>\n"
+        "neon drift: NEONDRIFT [STATUS] | VIEW FLAT|360 | SPEED|DENSITY|SIZE|SPIN|RIBBONS|WIND|BANK|GLOW|LENS|COLOUR|BRIGHT <0-100> | LOOK <0-360> | DETAIL <0-2>\n"
+        "            NEONDRIFT LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]\n"
+        "            NEONDRIFT PALETTE club|ice|sunset|acid|mono|candy|yours | PAINT <1-7> <colour> | OBJECTS everything|shapes|lights|toys|yours\n"
+        "            NEONDRIFT MIX <kind> <0-100> | PICTUREON panels|screens|lanterns|ribbons | PICTURE|LOGO <file|NONE> | MODEL ADD <file>|OFF|CLEAR\n"
         "swirl: SWIRL [STATUS] | MODE <0 swirl, 1 strata, 2 paint, 3 echo> | SPEED <-3-3> | TWIST <0-4> | PIXELS <64-960> | COLOUR <0-1> | ZOOM | FLOW | CENTREX | CENTREY | BANDS | PALETTE\n"
         "moire: MOIRE [STATUS] | SHAPE <0-5> | PALETTE <0-3> | DENSITY|SPEED|WARP|GREY|CENTREX|CENTREY <0-100>\n"
         "illusion: ILLUSION [STATUS] | SHAPE drift|ouchi|cafe|vanish|grid|dancer | FORM | FLOW | FLIP | PALETTE | SIZE|COUNT|EDGE|SPEED|CENTREX|CENTREY|GREY <0-100> | ROTATION <0-360>\n"

@@ -6462,6 +6462,35 @@ light sweep	σάρωση φωτός
 once, from the take	μία φορά, από τη μετάδοση
 over and over	ξανά και ξανά
 repeat	επανάληψη
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 χοντρό, 1 κανονικό, 2 λεπτό. Το λεπτότερο βλέπει πιο μακριά και κοστίζει περισσότερο
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 χοντρό, 1 κανονικό, 2 λεπτό· το λεπτότερο ζητά περισσότερα από την κάρτα γραφικών
+0 flat, 1 360 (equirectangular)	0 επίπεδο, 1 360 (ισοορθογώνιο)
+0-100%: 0 holds the camera still	0-100%: το 0 κρατά την κάμερα ακίνητη
+0-100%: flat view only, 60 to 130 degrees across	0-100%: μόνο επίπεδη προβολή, από 60 έως 130 μοίρες πλάτος
+0-100%: how big the things are	0-100%: πόσο μεγάλα είναι τα αντικείμενα
+0-100%: how far the camera leans into the bends	0-100%: πόσο γέρνει η κάμερα στις στροφές
+0-100%: how fast each thing turns; 0 holds them	0-100%: πόσο γρήγορα γυρίζει κάθε αντικείμενο· το 0 τα σταματά
+0-100%: how full space is	0-100%: πόσο γεμάτος είναι ο χώρος
+0-100%: how many ribbons wind round, 0 none	0-100%: πόσες κορδέλες τυλίγονται γύρω, 0 καμία
+0-100%: how much the path winds	0-100%: πόσο φιδογυρίζει η διαδρομή
+0-100%: the neon haze	0-100%: η αχλή νέον
+Bank	Κλίση
+Flat view only: 0 is 60 degrees across, 100 is 130	Μόνο επίπεδη προβολή: 0 είναι 60 μοίρες πλάτος, 100 είναι 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Επίπεδο, μέσα από φακό· ή 360, όλη η σφαίρα γύρω από την κάμερα σε ένα καρέ (ισοορθογώνιο), για θόλους, VR και προγράμματα 360
+How big the things are	Πόσο μεγάλα είναι τα αντικείμενα
+How far the camera leans into the bends	Πόσο γέρνει η κάμερα στις στροφές
+How fast each thing turns on its own axis	Πόσο γρήγορα γυρίζει κάθε αντικείμενο γύρω από τον άξονά του
+How fast it flies. 0 holds the camera still while things turn	Πόσο γρήγορα πετά. Το 0 κρατά την κάμερα ακίνητη ενώ τα αντικείμενα γυρίζουν
+How full space is	Πόσο γεμάτος είναι ο χώρος
+How many striped ribbons wind round the path. 0 none	Πόσες ριγέ κορδέλες τυλίγονται γύρω από τη διαδρομή. 0 καμία
+How much the path winds. Things move aside to keep it clear	Πόσο φιδογυρίζει η διαδρομή. Τα αντικείμενα παραμερίζουν για να μένει ελεύθερη
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (πτήση μέσα σε χώρο νέον, επίπεδο ή 360)
+Ribbons	Κορδέλες
+The neon haze round everything lit	Η αχλή νέον γύρω από ό,τι φωτίζεται
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Πού κοιτά η κάμερα: 0 μπροστά, 180 πίσω. Βάλτε ένα LFO για να κοιτάζει γύρω
+bank	κλίση
+ribbons	κορδέλες
+select a Neon Drift cue first	επιλέξτε πρώτα ένα cue Neon Drift
 EDIT is on: the keys write notes	Η ΕΠΕΞΕΡΓΑΣΙΑ είναι ενεργή: τα πλήκτρα γράφουν νότες
 INSTRUMENTS	ΟΡΓΑΝΑ
 MUSIC CELL: no such row or channel	MUSIC CELL: δεν υπάρχει τέτοια γραμμή ή κανάλι
@@ -6501,3 +6530,16 @@ SOUND: smooth	ΗΧΟΣ: ομαλά
 SOUND: cut	ΗΧΟΣ: κόψιμο
 What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	Τι κάνει το crossfader στον ήχο: όχι αφήνει και τα δύο deck στο φουλ, ομαλά μίσγει με σταθερή ένταση, κόψιμο κόβει μόνο στα άκρα
 KILL	KILL
+Colours	Χρώματα
+Objects	Αντικείμενα
+Picture on	Εικόνα σε
+colours	χρώματα
+objects	αντικείμενα
+picture on	εικόνα σε
+your colours	τα χρώματά σας
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 κλαμπ, 1 πάγος, 2 ηλιοβασίλεμα, 3 οξύ, 4 μονό, 5 καραμέλα, 6 δικά σας
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 όλα, 1 σχήματα, 2 φώτα, 3 παιχνίδια, 4 μόνο δικά σας
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 τα δικά του πάνελ, 1 και οι οθόνες, 2 και τα φανάρια, 3 και οι κορδέλες
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Η σειρά χρωμάτων: κλαμπ, πάγος, ηλιοβασίλεμα, οξύ, μονό, καραμέλα ή δικά σας, που διαλέγετε ένα ένα παρακάτω
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Τι περνά πετώντας: όλα, σχήματα, φώτα, παιχνίδια ή μόνο η δική σας εικόνα, λογότυπο και μοντέλα
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Πού φαίνεται η εικόνα σας: στα δικά του πάνελ, και μετά και στις οθόνες των κύβων, στα τζάμια των φαναριών και στις κορδέλες

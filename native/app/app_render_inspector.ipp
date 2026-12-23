@@ -1814,6 +1814,44 @@
         ry = kmY + kInspectorSectionGap;
       }
       if (selectedCue->kind == CueKind::Pattern &&
+          normalizePatternTypeId(selectedCue->path) == "neondrift") {
+        // NEON DRIFT (engine/neon_drift.hpp). Shares the Moire section flag,
+        // as the Tunneller does (a cue is one or the other).
+        auto ndSection = beginInspectorSection(ry, "NEON DRIFT", cueSectionMoireOpen_,
+          QuickAction::CueSectionMoireToggle, "Collapse/expand Neon Drift's controls");
+        int ndY = ndSection.bodyStartY;
+        if (cueSectionMoireOpen_) {
+          for (const auto& row : deckboy::params::paramRowsForCue(*selectedCue)) {
+            double value = 0.0;
+            readNumericParam(*selectedCue, row.id, value);
+            char text[24];
+            if (row.id == NumericParam::NeonView) {
+              std::snprintf(text, sizeof(text), "%s", neonDriftViewName(static_cast<int>(value)));
+            } else if (row.id == NumericParam::NeonPalette) {
+              std::snprintf(text, sizeof(text), "%s", neonDriftPaletteName(static_cast<int>(value)));
+            } else if (row.id == NumericParam::NeonObjects) {
+              std::snprintf(text, sizeof(text), "%s", neonDriftObjectsName(static_cast<int>(value)));
+            } else if (row.id == NumericParam::NeonPictureOn) {
+              std::snprintf(text, sizeof(text), "%s", neonDriftPictureOnName(static_cast<int>(value)));
+            } else if (row.id == NumericParam::NeonLook) {
+              std::snprintf(text, sizeof(text), "%.0f deg", value);
+            } else if (row.id == NumericParam::NeonDetail) {
+              static const char* kDetail[3] = {"coarse", "normal", "fine"};
+              std::snprintf(text, sizeof(text), "%s", kDetail[std::clamp(static_cast<int>(value), 0, 2)]);
+            } else {
+              std::snprintf(text, sizeof(text), "%.0f%%", value);
+            }
+            ndY += inspDrawQuickRow(ix, ndY, row.key, QuickAction::NumericParamDec, text,
+              QuickAction::NumericParamInc, QuickAction::ToggleLoop, false, false,
+              row.tip, true, QuickAction::EditNumericParam, static_cast<int>(row.id));
+            ndY += kInspectorRowStep;
+          }
+          ndY = inspDrawNeonDriftAssets(ix, ndY, *selectedCue);
+        }
+        finishInspectorSection(ndSection, ndY);
+        ry = ndY + kInspectorSectionGap;
+      }
+      if (selectedCue->kind == CueKind::Pattern &&
           normalizePatternTypeId(selectedCue->path) == "swirl") {
         auto swSection = beginInspectorSection(ry, "SWIRL", cueSectionSwirlOpen_,
           QuickAction::CueSectionSwirlToggle, "Collapse/expand the swirl's controls");

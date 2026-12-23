@@ -6421,6 +6421,37 @@ light sweep	Lichtschweif
 once, from the take	einmal, ab dem Take
 over and over	immer wieder
 repeat	Wiederholen
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 grob, 1 normal, 2 fein. Feiner sieht weiter und kostet mehr
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 grob, 1 normal, 2 fein; feiner kostet mehr Grafikkarte
+0 flat, 1 360 (equirectangular)	0 flach, 1 360 (equirektangular)
+0-100%: 0 holds the camera still	0-100%: 0 hält die Kamera still
+0-100%: flat view only, 60 to 130 degrees across	0-100%: nur flache Ansicht, 60 bis 130 Grad breit
+0-100%: how big the things are	0-100%: wie groß die Dinge sind
+0-100%: how far the camera leans into the bends	0-100%: wie weit sich die Kamera in die Kurven legt
+0-100%: how fast each thing turns; 0 holds them	0-100%: wie schnell sich jedes Ding dreht; 0 hält sie still
+0-100%: how full space is	0-100%: wie voll der Raum ist
+0-100%: how many ribbons wind round, 0 none	0-100%: wie viele Bänder sich herumwinden, 0 keine
+0-100%: how much the path winds	0-100%: wie stark sich der Weg windet
+0-100%: the neon haze	0-100%: der Neondunst
+Bank	Schräglage
+Flat view only: 0 is 60 degrees across, 100 is 130	Nur flache Ansicht: 0 ist 60 Grad breit, 100 ist 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Flach, durch ein Objektiv; oder 360, die ganze Kugel um die Kamera in einem Bild (equirektangular), für Kuppeln, VR und 360-Player
+How big the things are	Wie groß die Dinge sind
+How far the camera leans into the bends	Wie weit sich die Kamera in die Kurven legt
+How fast each thing turns on its own axis	Wie schnell sich jedes Ding um die eigene Achse dreht
+How fast it flies. 0 holds the camera still while things turn	Wie schnell sie fliegt. 0 hält die Kamera still, während sich die Dinge drehen
+How full space is	Wie voll der Raum ist
+How many striped ribbons wind round the path. 0 none	Wie viele gestreifte Bänder sich um den Weg winden. 0 keine
+How much the path winds. Things move aside to keep it clear	Wie stark sich der Weg windet. Die Dinge weichen aus, damit er frei bleibt
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (ein Flug durch Neonraum, flach oder 360)
+Ribbons	Bänder
+The neon haze round everything lit	Der Neondunst um alles, was leuchtet
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Wohin die Kamera schaut: 0 nach vorn, 180 nach hinten. Ein LFO darauf lässt sie sich umsehen
+bank	Schräglage
+ribbons	Bänder
+select a Neon Drift cue first	zuerst einen Neon-Drift-Cue wählen
+Look	Blick
+look	Blick
 EDIT is on: the keys write notes	BEARBEITEN ist an: die Tasten schreiben Noten
 INSTRUMENTS	INSTRUMENTE
 MUSIC CELL: no such row or channel	MUSIC CELL: diese Zeile oder dieser Kanal existiert nicht
@@ -6460,3 +6491,16 @@ SOUND: smooth	TON: weich
 SOUND: cut	TON: Cut
 What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	Was der Crossfader mit dem Ton macht: aus lässt beide Decks voll, weich blendet bei gleicher Lautheit, Cut schneidet erst ganz am Ende
 KILL	KILL
+Colours	Farben
+Objects	Objekte
+Picture on	Bild auf
+colours	Farben
+objects	Objekte
+picture on	Bild auf
+your colours	deine Farben
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 Club, 1 Eis, 2 Sonnenuntergang, 3 Acid, 4 Mono, 5 Bonbon, 6 deine
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 alles, 1 Formen, 2 Lichter, 3 Spielzeug, 4 nur deine
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 seine eigenen Tafeln, 1 und die Bildschirme, 2 und die Laternen, 3 und die Bänder
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Der Farbsatz: Club, Eis, Sonnenuntergang, Acid, Mono, Bonbon oder deine, unten einzeln gewählt
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Welche Arten vorbeifliegen: alles, Formen, Lichter, Spielzeug oder nur dein eigenes Bild, Logo und Modelle
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Wo dein Bild erscheint: auf seinen eigenen Tafeln, dann auch auf den Bildschirmen der Würfel, den Scheiben der Laternen und den Bändern

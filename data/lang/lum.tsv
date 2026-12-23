@@ -6487,6 +6487,35 @@ light sweep	luma tiri
 once, from the take	UNATOK, kae TAKE
 over and over	novtoki novtoki
 repeat	Novtoki
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 kiso, 1 halo, 2 tamo. Tamo miri muna leu so tali ala
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 kiso, 1 halo, 2 tamo; tamo tiri ala vekakora
+0 flat, 1 360 (equirectangular)	0 plano, 1 360 (equirectangular)
+0-100%: 0 holds the camera still	0-100%: 0 hali mirjana
+0-100%: flat view only, 60 to 130 degrees across	0-100%: plano veka kan, 60 go 130 grada
+0-100%: how big the things are	0-100%: tal kisa so maga
+0-100%: how far the camera leans into the bends	0-100%: tal mirjana dopi ranaku
+0-100%: how fast each thing turns; 0 holds them	0-100%: zar setoro so maga; 0 hali maga
+0-100%: how full space is	0-100%: tal kaea tamo
+0-100%: how many ribbons wind round, 0 none	0-100%: tal retaku torori, 0 vaala
+0-100%: how much the path winds	0-100%: tal dora torori
+0-100%: the neon haze	0-100%: neon lumnira
+Bank	Dopa
+Flat view only: 0 is 60 degrees across, 100 is 130	Plano veka kan: 0 esa 60 grada, 100 esa 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Plano, so mirluma; o 360, tam lumkara rònt mirjana go una veka (equirectangular), go kupulaku, VR o 360 vekijanaku
+How big the things are	Tal kisa so maga
+How far the camera leans into the bends	Tal mirjana dopi ranaku
+How fast each thing turns on its own axis	Zar setoro so maga sov mun dora
+How fast it flies. 0 holds the camera still while things turn	Zar fluti. 0 hali mirjana o maga setori
+How full space is	Tal kaea tamo
+How many striped ribbons wind round the path. 0 none	Tal retaku strepo torori dora. 0 vaala
+How much the path winds. Things move aside to keep it clear	Tal dora torori. Maga tiriseti go fesa dora
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (fluta so neon kaea, plano o 360)
+Ribbons	Retaku
+The neon haze round everything lit	Neon lumnira rònt ala lumo
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Mirjana miri go: 0 dopa, 180 novdopa. Lani LFO go miri rònt
+bank	dopa
+ribbons	retaku
+select a Neon Drift cue first	pik Neon Drift cue muna
 EDIT is on: the keys write notes	SETI lumo: batku grai sonakaeku
 INSTRUMENTS	SONAJANAKU
 MUSIC CELL: no such row or channel	MUSIC CELL: vaala rana o kana so num
@@ -6526,3 +6555,16 @@ SOUND: smooth	SONA: kisi
 SOUND: cut	SONA: ranko
 What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	Tamsona gru sona: vaso hali dua dek tam, kisi mesi so sona halo, ranko rani muna ranaku
 KILL	KILL
+Colours	Lumaku
+Objects	Kaku
+Picture on	Veka lan
+colours	lumaku
+objects	kaku
+picture on	veka lan
+your colours	tu lumaku
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 tamdeka, 1 kisnira, 2 lumtokran, 3 zarluma, 4 una luma, 5 kisveka, 6 tu
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 ala, 1 patku, 2 lumaku, 3 pikaku, 4 tu ana
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 deka mira, 1 e vekadekaku, 2 e lumkaraku, 3 e retaku
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Lumaseti: tamdeka, kisnira, lumtokran, zarluma, una luma, kisveka, o tu, piki una una nira
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Kaku zartiri: ala, patku, lumaku, pikaku, o tu veka, lumdeka e patku ana
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Kae tu veka mira: deka mira, e kaku vekadekaku, lumkara fenaku e retaku

@@ -6474,6 +6474,37 @@ light sweep	световой проход
 once, from the take	один раз, с выхода в эфир
 over and over	снова и снова
 repeat	повтор
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 грубо, 1 нормально, 2 тонко. Тоньше видит дальше и стоит дороже
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 грубо, 1 нормально, 2 тонко; тоньше сильнее нагружает видеокарту
+0 flat, 1 360 (equirectangular)	0 плоский, 1 360 (равнопромежуточный)
+0-100%: 0 holds the camera still	0-100%: 0 держит камеру на месте
+0-100%: flat view only, 60 to 130 degrees across	0-100%: только плоский вид, от 60 до 130 градусов в ширину
+0-100%: how big the things are	0-100%: насколько велики предметы
+0-100%: how far the camera leans into the bends	0-100%: насколько камера кренится в поворотах
+0-100%: how fast each thing turns; 0 holds them	0-100%: как быстро вращается каждый предмет; 0 останавливает их
+0-100%: how full space is	0-100%: насколько заполнено пространство
+0-100%: how many ribbons wind round, 0 none	0-100%: сколько лент вьётся вокруг, 0 ни одной
+0-100%: how much the path winds	0-100%: насколько петляет путь
+0-100%: the neon haze	0-100%: неоновая дымка
+Bank	Крен
+Flat view only: 0 is 60 degrees across, 100 is 130	Только плоский вид: 0 — 60 градусов в ширину, 100 — 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Плоский, через объектив; или 360, вся сфера вокруг камеры в одном кадре (равнопромежуточный), для куполов, VR и 360-плееров
+How big the things are	Насколько велики предметы
+How far the camera leans into the bends	Насколько камера кренится в поворотах
+How fast each thing turns on its own axis	Как быстро каждый предмет вращается вокруг своей оси
+How fast it flies. 0 holds the camera still while things turn	Как быстро она летит. 0 держит камеру на месте, пока предметы вращаются
+How full space is	Насколько заполнено пространство
+How many striped ribbons wind round the path. 0 none	Сколько полосатых лент вьётся вокруг пути. 0 ни одной
+How much the path winds. Things move aside to keep it clear	Насколько петляет путь. Предметы расступаются, чтобы он оставался свободным
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (полёт сквозь неоновое пространство, плоский или 360)
+Ribbons	Ленты
+The neon haze round everything lit	Неоновая дымка вокруг всего светящегося
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Куда смотрит камера: 0 вперёд, 180 назад. Поставьте на это LFO, чтобы она оглядывалась
+bank	крен
+ribbons	ленты
+select a Neon Drift cue first	сначала выберите cue Neon Drift
+Look	Взгляд
+look	взгляд
 EDIT is on: the keys write notes	ПРАВКА включена: клавиши пишут ноты
 INSTRUMENTS	ИНСТРУМЕНТЫ
 MUSIC CELL: no such row or channel	MUSIC CELL: нет такой строки или канала
@@ -6513,3 +6544,16 @@ SOUND: smooth	ЗВУК: плавно
 SOUND: cut	ЗВУК: срез
 What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	Что кроссфейдер делает со звуком: выкл. оставляет обе деки на полную, плавно сводит при ровной громкости, срез режет только у самых краёв
 KILL	KILL
+Colours	Цвета
+Objects	Объекты
+Picture on	Картинка на
+colours	цвета
+objects	объекты
+picture on	картинка на
+your colours	ваши цвета
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 клуб, 1 лёд, 2 закат, 3 кислота, 4 моно, 5 конфета, 6 ваши
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 всё, 1 фигуры, 2 огни, 3 игрушки, 4 только ваше
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 свои панели, 1 и экраны, 2 и фонари, 3 и ленты
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Набор цветов: клуб, лёд, закат, кислота, моно, конфета или ваши, выбранные по одному ниже
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Что пролетает мимо: всё, фигуры, огни, игрушки или только ваша картинка, логотип и модели
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Где видна ваша картинка: на своих панелях, а также на экранах кубов, стёклах фонарей и лентах

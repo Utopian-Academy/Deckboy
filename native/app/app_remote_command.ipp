@@ -8677,6 +8677,227 @@
       markProjectDirty();
       return;
     }
+    // NEONDRIFT: the selected Neon Drift. STATUS; a control and a value in
+    // the units the inspector shows; VIEW FLAT|360; DETAIL; or
+    // LFO <control> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC ...>.
+    if (command == "NEONDRIFT") {
+      static const char* kUsage =
+        "STATUS | VIEW FLAT|360 | SPEED|DENSITY|SIZE|SPIN|RIBBONS|WIND|BANK|GLOW|LENS|COLOUR|BRIGHT <0-100> | "
+        "LOOK <0-360> | DETAIL <0-2|coarse|normal|fine> | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value] | "
+        "PALETTE <club|ice|sunset|acid|mono|candy|yours> | PAINT <1-7> <colour> | "
+        "OBJECTS <everything|shapes|lights|toys|yours> | MIX <kind> <0-100> | "
+        "PICTUREON <panels|screens|lanterns|ribbons> | PICTURE <file|NONE> | LOGO <file|NONE> | "
+        "MODEL ADD <file> | MODEL OFF | MODEL CLEAR";
+      const std::string sub = parts.size() > 1 ? toUpper(parts[1]) : "STATUS";
+      Cue* cue = selectedCueMutable();
+      if (!cue || cue->kind != CueKind::Pattern || normalizePatternTypeId(cue->path) != "neondrift") {
+        failRemoteCommand("select a Neon Drift cue first");
+        return;
+      }
+      auto controlId = [](const std::string& name) {
+        return name == "VIEW" ? NumericParam::NeonView
+             : name == "SPEED" ? NumericParam::NeonSpeed
+             : name == "DENSITY" ? NumericParam::NeonDensity
+             : name == "SIZE" ? NumericParam::NeonSize
+             : name == "SPIN" ? NumericParam::NeonSpin
+             : name == "RIBBONS" ? NumericParam::NeonRibbons
+             : name == "WIND" ? NumericParam::NeonWind
+             : name == "LOOK" ? NumericParam::NeonLook
+             : name == "BANK" || name == "ROLL" ? NumericParam::NeonRoll
+             : name == "GLOW" ? NumericParam::NeonGlow
+             : name == "LENS" || name == "FOV" ? NumericParam::NeonFov
+             : name == "COLOUR" || name == "COLOR" ? NumericParam::NeonColour
+             : name == "BRIGHT" || name == "BRIGHTNESS" ? NumericParam::NeonBright
+             : name == "DETAIL" ? NumericParam::NeonDetail : NumericParam::None;
+      };
+      if (sub == "STATUS" && parts.size() <= 2) {
+        const NeonDriftSettings& n = cue->neonDrift;
+        std::ostringstream status;
+        status << "neondrift view=" << neonDriftViewName(n.view) << " speed=" << std::lround(n.speed * 100)
+               << " density=" << std::lround(n.density * 100) << " size=" << std::lround(n.size * 100)
+               << " spin=" << std::lround(n.spin * 100) << " ribbons=" << std::lround(n.ribbons * 100)
+               << " wind=" << std::lround(n.wind * 100) << " look=" << std::lround(n.look * 360)
+               << " bank=" << std::lround(n.roll * 100) << " glow=" << std::lround(n.glow * 100)
+               << " lens=" << std::lround(n.fov * 100) << " colour=" << std::lround(n.colour * 100)
+               << " bright=" << std::lround(n.bright * 100) << " detail=" << n.detail
+               << " palette=" << neonDriftPaletteName(n.palette) << " objects=" << neonDriftObjectsName(n.objects)
+               << " pictureon=" << (n.pictureOn == 0 ? "panels" : neonDriftPictureOnName(n.pictureOn) + 2)
+               << " picture=" << (n.picture.empty() ? 0 : 1) << " logo=" << (n.logo.empty() ? 0 : 1)
+               << " models=" << n.models.size();
+        remoteCommandDetail_ = status.str();
+        return;
+      }
+      if (sub == "LFO") {
+        const NumericParam lfoId = parts.size() > 2 ? controlId(toUpper(parts[2])) : NumericParam::None;
+        const NumericParamSpec* lfoSpec = numericParamSpec(lfoId);
+        deckboy::effects::ParamLfo* lfo = (lfoSpec && !lfoSpec->integral) ? deckboy::params::paramLfoFor(*cue, lfoId) : nullptr;
+        if (!lfo) {
+          failRemoteCommand("LFO <SPEED|DENSITY|SIZE|SPIN|RIBBONS|WIND|LOOK|BANK|GLOW|LENS|COLOUR|BRIGHT> "
+                            "<ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]");
+          return;
+        }
+        if (setLfoFromRemote(*lfo, parts, 3, "NEONDRIFT LFO")) {
+          markProjectDirty();
+          remoteCommandDetail_ = toLower(parts[2]) + (lfo->on ? " moving" : " still");
+        }
+        return;
+      }
+      // A choice by its name or its number: PALETTE, OBJECTS, PICTUREON.
+      auto byName = [&](const char* (*nameOf)(int), int count, const std::string& word) -> int {
+        const std::string w = toLower(word);
+        for (int i = 0; i < count; ++i) {
+          std::string name = nameOf(i);
+          if (name.rfind("+ ", 0) == 0) name = name.substr(2);
+          if (w == name) return i;
+        }
+        if (!w.empty() && std::all_of(w.begin(), w.end(), [](unsigned char c) { return std::isdigit(c) != 0; })) {
+          const int n = std::atoi(w.c_str());
+          if (n >= 0 && n < count) return n;
+        }
+        return -1;
+      };
+      if (sub == "PALETTE" || sub == "COLOURS" || sub == "COLORS" || sub == "OBJECTS" || sub == "PICTUREON") {
+        const bool palette = sub == "PALETTE" || sub == "COLOURS" || sub == "COLORS";
+        const bool objects = sub == "OBJECTS";
+        const int pick = parts.size() > 2
+                           ? byName(palette ? neonDriftPaletteName : objects ? neonDriftObjectsName : neonDriftPictureOnName,
+                                    palette ? kNeonDriftPalettes : objects ? kNeonDriftObjectSets : kNeonDriftPictureOns,
+                                    joinParts(parts, 2))
+                           : -1;
+        if (pick < 0) {
+          failRemoteCommand(palette ? "PALETTE <club|ice|sunset|acid|mono|candy|yours>"
+                            : objects ? "OBJECTS <everything|shapes|lights|toys|yours>"
+                                      : "PICTUREON <panels|screens|lanterns|ribbons>");
+          return;
+        }
+        const NumericParam which = palette ? NumericParam::NeonPalette
+                                 : objects ? NumericParam::NeonObjects : NumericParam::NeonPictureOn;
+        forEachFocusedSelectedCueMutable([&](Cue& each, int) {
+          double ignored = 0.0;
+          if (readNumericParam(each, which, ignored)) writeNumericParam(each, which, pick);
+        });
+        markProjectDirty();
+        remoteCommandDetail_ = palette ? neonDriftPaletteName(pick) : objects ? neonDriftObjectsName(pick)
+                                                                            : neonDriftPictureOnName(pick);
+        return;
+      }
+      if (sub == "PAINT") {
+        const int slot = parts.size() > 2 ? std::atoi(parts[2].c_str()) : 0;
+        const std::string wanted = parts.size() > 3 ? joinParts(parts, 3) : std::string();
+        std::optional<deckboy::colours::ColourMatch> match;
+        if (!wanted.empty()) match = deckboy::colours::findColour(wanted, colourLibraries_);
+        if (slot < 1 || slot > 7 || !match) {
+          failRemoteCommand("PAINT <1-7> <colour>: a hex, three numbers or a name");
+          return;
+        }
+        pushUndoSnapshot();
+        cue->neonDrift.colours[static_cast<std::size_t>(slot - 1)] = static_cast<int>(match->rgb & 0xFFFFFF);
+        markProjectDirty();
+        remoteCommandDetail_ = "colour " + std::to_string(slot) + " " + hexOfColour(match->rgb & 0xFFFFFF) +
+                               (cue->neonDrift.palette == kNeonDriftPalettes - 1 ? "" : " (shows with PALETTE yours)");
+        return;
+      }
+      if (sub == "MIX") {
+        int kind = -1;
+        const std::string word = parts.size() > 2 ? toLower(parts[2]) : std::string();
+        for (int k = 0; k < kNeonDriftMixKinds; ++k) {
+          const std::string name = neonDriftKindName(k);
+          if (word == name || word + "s" == name) kind = k;
+        }
+        const std::optional<double> amount = parts.size() > 3 ? parseNumber(3) : std::nullopt;
+        if (kind < 0 || !amount || !std::isfinite(*amount) || *amount < 0 || *amount > 100) {
+          failRemoteCommand("MIX <cubes|frames|triangles|lanterns|discs|balls|arrows|lamps|rings|crystals|cages|"
+                            "pills|stars|drums|pictures|logos|models> <0-100>: 0 none, 50 as built, 100 twice as many");
+          return;
+        }
+        const auto mixId = static_cast<NumericParam>(static_cast<int>(NumericParam::NeonMixCubes) + kind);
+        forEachFocusedSelectedCueMutable([&](Cue& each, int) {
+          double ignored = 0.0;
+          if (readNumericParam(each, mixId, ignored)) writeNumericParam(each, mixId, *amount);
+        });
+        markProjectDirty();
+        return;
+      }
+      if (sub == "PICTURE" || sub == "LOGO") {
+        const std::string path = parts.size() > 2 ? joinParts(parts, 2) : std::string();
+        if (path.empty()) {
+          failRemoteCommand(sub + " <file|NONE>");
+          return;
+        }
+        const bool none = toUpper(path) == "NONE";
+        if (!none) {
+          std::error_code ec;
+          if (!dbfs::is_regular_file(dbfs::u8path(path), ec)) {
+            failRemoteCommand(sub + ": no file at " + path);
+            return;
+          }
+        }
+        if (setNeonDriftFile(sub == "PICTURE" ? 'P' : 'L', none ? std::string() : path))
+          remoteCommandDetail_ = toLower(sub) + " " + (none ? std::string("none") : neonDriftFileName(path));
+        return;
+      }
+      if (sub == "MODEL") {
+        const std::string how = parts.size() > 2 ? toUpper(parts[2]) : std::string();
+        if (how == "ADD" && parts.size() > 3) {
+          const std::string path = joinParts(parts, 3);
+          std::error_code ec;
+          if (!dbfs::is_regular_file(dbfs::u8path(path), ec)) {
+            failRemoteCommand("MODEL ADD: no file at " + path);
+            return;
+          }
+          if (setNeonDriftFile('M', path)) remoteCommandDetail_ = "model " + neonDriftFileName(path);
+          return;
+        }
+        if (how == "OFF") {
+          clearNeonDriftFile('M');
+          remoteCommandDetail_ = std::to_string(cue->neonDrift.models.size()) + " models";
+          return;
+        }
+        if (how == "CLEAR") {
+          if (!cue->neonDrift.models.empty()) {
+            pushUndoSnapshot();
+            cue->neonDrift.models.clear();
+            markProjectDirty();
+          }
+          remoteCommandDetail_ = "0 models";
+          return;
+        }
+        failRemoteCommand("MODEL ADD <file> | MODEL OFF | MODEL CLEAR");
+        return;
+      }
+      const NumericParam id = controlId(sub);
+      const NumericParamSpec* spec = numericParamSpec(id);
+      if (!spec || parts.size() < 3) {
+        failRemoteCommand(kUsage);
+        return;
+      }
+      const std::string arg = joinParts(parts, 2);
+      std::optional<double> value;
+      if (id == NumericParam::NeonView) {
+        const std::string word = toUpper(arg);
+        if (word == "FLAT" || word == "0") value = 0.0;
+        else if (word == "360" || word == "1" || word == "EQUIRECT" || word == "EQUIRECTANGULAR") value = 1.0;
+      } else if (id == NumericParam::NeonDetail) {
+        const std::string word = toLower(arg);
+        if (word == "coarse") value = 0.0;
+        else if (word == "normal") value = 1.0;
+        else if (word == "fine") value = 2.0;
+        else value = parseNumber(2);
+      } else {
+        value = parseNumber(2);
+      }
+      if (!value || !std::isfinite(*value) || *value < spec->lo || *value > spec->hi ||
+          (spec->integral && std::floor(*value) != *value)) {
+        failRemoteCommand(sub + ": " + spec->hint);
+        return;
+      }
+      forEachFocusedSelectedCueMutable([&](Cue& each, int) {
+        double ignored = 0.0;
+        if (readNumericParam(each, id, ignored)) writeNumericParam(each, id, *value);
+      });
+      markProjectDirty();
+      return;
+    }
     if (command == "SWIRL") {
       Cue* cue = selectedCueMutable();
       if (!cue || cue->kind != CueKind::Pattern || normalizePatternTypeId(cue->path) != "swirl") {

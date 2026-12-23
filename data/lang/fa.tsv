@@ -6488,6 +6488,35 @@ light sweep	گذر نور
 once, from the take	یک بار، از لحظهٔ پخش
 over and over	بارها و بارها
 repeat	تکرار
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 زبر، 1 معمولی، 2 ریز. ریزتر دورتر را می‌بیند و پرهزینه‌تر است
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 زبر، 1 معمولی، 2 ریز؛ ریزتر کارت گرافیک را بیشتر درگیر می‌کند
+0 flat, 1 360 (equirectangular)	0 تخت، 1 360 (هم‌مستطیلی)
+0-100%: 0 holds the camera still	0-100%: 0 دوربین را ثابت نگه می‌دارد
+0-100%: flat view only, 60 to 130 degrees across	0-100%: فقط نمای تخت، از 60 تا 130 درجه پهنا
+0-100%: how big the things are	0-100%: اندازهٔ چیزها
+0-100%: how far the camera leans into the bends	0-100%: میزان کج شدن دوربین در پیچ‌ها
+0-100%: how fast each thing turns; 0 holds them	0-100%: سرعت چرخش هر چیز؛ 0 آن‌ها را نگه می‌دارد
+0-100%: how full space is	0-100%: میزان پر بودن فضا
+0-100%: how many ribbons wind round, 0 none	0-100%: شمار نوارهایی که دور می‌پیچند، 0 هیچ
+0-100%: how much the path winds	0-100%: میزان پیچ‌وخم مسیر
+0-100%: the neon haze	0-100%: مه نئونی
+Bank	کجی
+Flat view only: 0 is 60 degrees across, 100 is 130	فقط نمای تخت: 0 یعنی 60 درجه پهنا، 100 یعنی 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	تخت، از پشت عدسی؛ یا 360، کل کره دور دوربین در یک فریم (هم‌مستطیلی)، برای گنبدها، VR و پخش‌کننده‌های 360
+How big the things are	اندازهٔ چیزها
+How far the camera leans into the bends	میزان کج شدن دوربین در پیچ‌ها
+How fast each thing turns on its own axis	سرعت چرخش هر چیز به دور محور خودش
+How fast it flies. 0 holds the camera still while things turn	سرعت پرواز. 0 دوربین را ثابت نگه می‌دارد و چیزها می‌چرخند
+How full space is	میزان پر بودن فضا
+How many striped ribbons wind round the path. 0 none	شمار نوارهای راه‌راهی که دور مسیر می‌پیچند. 0 هیچ
+How much the path winds. Things move aside to keep it clear	میزان پیچ‌وخم مسیر. چیزها کنار می‌روند تا مسیر باز بماند
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (پروازی در فضای نئونی، تخت یا 360)
+Ribbons	نوارها
+The neon haze round everything lit	مه نئونی دور هر چیز روشن
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	جهت نگاه دوربین: 0 جلو، 180 پشت. یک LFO رویش بگذارید تا دور و بر را نگاه کند
+bank	کجی
+ribbons	نوارها
+select a Neon Drift cue first	اول یک cue از نوع Neon Drift انتخاب کنید
 EDIT is on: the keys write notes	ویرایش روشن است: کلیدها نت می‌نویسند
 INSTRUMENTS	سازها
 MUSIC CELL: no such row or channel	MUSIC CELL: چنین ردیف یا کانالی نیست
@@ -6527,3 +6556,16 @@ SOUND: smooth	صدا: نرم
 SOUND: cut	صدا: برش
 What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	کراس‌فیدر با صدا چه می‌کند: خاموش هر دو دک را کامل نگه می‌دارد، نرم با بلندی یکنواخت می‌آمیزد، برش فقط در دو سر می‌بُرد
 KILL	KILL
+Colours	رنگ‌ها
+Objects	اشیا
+Picture on	تصویر روی
+colours	رنگ‌ها
+objects	اشیا
+picture on	تصویر روی
+your colours	رنگ‌های شما
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 کلاب، 1 یخ، 2 غروب، 3 اسیدی، 4 تک‌رنگ، 5 آب‌نبات، 6 مال شما
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 همه چیز، 1 شکل‌ها، 2 چراغ‌ها، 3 اسباب‌بازی‌ها، 4 فقط مال شما
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 صفحه‌های خودش، 1 و نمایشگرها، 2 و فانوس‌ها، 3 و نوارها
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	دسته رنگ: کلاب، یخ، غروب، اسیدی، تک‌رنگ، آب‌نبات، یا رنگ‌های شما که پایین یکی‌یکی انتخاب می‌شوند
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	چه چیزهایی از کنار پرواز می‌کنند: همه چیز، شکل‌ها، چراغ‌ها، اسباب‌بازی‌ها، یا فقط تصویر، لوگو و مدل‌های خودتان
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	تصویرتان کجا دیده می‌شود: روی صفحه‌های خودش، و بعد روی نمایشگرهای مکعب‌ها، شیشه‌های فانوس‌ها و نوارها هم
