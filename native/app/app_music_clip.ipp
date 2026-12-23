@@ -618,10 +618,12 @@
       return 1;
     }
     // In LEVEL ALL: one undo for all of them, taken by the caller.
-    std::string line = formatInstrument(*I, I->video);
-    Instrument next;
-    std::string why;
-    if (!parseInstrument(line + ";" + fields, next, why)) return 0;
+    Instrument next = *I;
+    next.vol = fx.vol;
+    if (flat) {
+      if (fx.amp != 100) next.amp.assign(1, AmpStep {fx.amp, fx.amp});
+      else next.amp.clear();
+    }
     musicSong().instruments[static_cast<std::size_t>(n - 1)] = next;
     return 1;
   }
