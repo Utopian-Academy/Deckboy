@@ -6521,10 +6521,21 @@ nothing could be read from it	无法从中读取任何内容
 pingpong: start to end to start	往返: 从头到尾再回到头
 that would leave C-0 to B-7	那会超出 C-0 到 B-7
 the instrument's file is still being read	乐器的文件仍在读取
+REGION	区段
+no notes found here: try a higher sensitivity	这里没有找到音符：试试更高的灵敏度
+reading the whole file...	正在读取整个文件...
+stop the song to hear a note on its own	停止歌曲以单独聆听一个音符
+this instrument has no file yet	此乐器还没有文件
 the tracker source fills its output's shape	追踪器源填满输出的形状
 the tracker source is 9:16, as PoopTracker's video	追踪器源为 9:16, 与 PoopTracker 的视频相同
 there is no {1}xx effect here	这里没有 {1}xx 效果
 the demo song is not in this download	此下载中不含示范歌曲
+{1} crashed: the song plays on without it	{1} 崩溃了：歌曲将在没有它的情况下继续播放
+{1} is too slow here: the song plays on without it	{1} 在此处太慢：歌曲将在没有它的情况下继续播放
+this build has no plugin host	此构建没有插件宿主
+at most 16 characters	最多 16 个字符
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD：链已满 (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: 无法加载该插件
 Colours	颜色
 Objects	物体
 Picture on	画面位置
@@ -6538,3 +6549,7 @@ your colours	你的颜色
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	颜色组:夜店、冰、日落、迷幻、单色、糖果,或在下方逐个挑选的你的颜色
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	飞过的东西:全部、形状、灯光、玩具,或只有你自己的画面、标志和模型
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	你的画面出现在哪里:自己的面板上,还有立方体的屏幕、灯笼的窗格和彩带上
+effect stack full (6)	效果堆栈已满 (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: 它没有自己的片段
+that plugin is an effect: add it to a channel	该插件是效果器：请把它加到某个通道
+to slide, the first and the last row need the same effect	要滑动，第一行和最后一行需要相同的效果

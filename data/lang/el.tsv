@@ -6514,10 +6514,21 @@ nothing could be read from it	δεν διαβάστηκε τίποτα από α
 pingpong: start to end to start	πινγκ-πονγκ: από την αρχή στο τέλος και πίσω
 that would leave C-0 to B-7	έτσι θα έβγαινε εκτός C-0 έως B-7
 the instrument's file is still being read	το αρχείο του οργάνου διαβάζεται ακόμη
+REGION	ΠΕΡΙΟΧΗ
+no notes found here: try a higher sensitivity	δεν βρέθηκαν νότες εδώ: δοκιμάστε μεγαλύτερη ευαισθησία
+reading the whole file...	διαβάζεται ολόκληρο το αρχείο...
+stop the song to hear a note on its own	σταματήστε το τραγούδι για να ακούσετε μια νότα μόνη της
+this instrument has no file yet	αυτό το όργανο δεν έχει ακόμη αρχείο
 the tracker source fills its output's shape	η πηγή tracker γεμίζει το σχήμα της εξόδου της
 the tracker source is 9:16, as PoopTracker's video	η πηγή tracker είναι 9:16, όπως το βίντεο του PoopTracker
 there is no {1}xx effect here	δεν υπάρχει εφέ {1}xx εδώ
 the demo song is not in this download	το τραγούδι επίδειξης δεν περιλαμβάνεται σε αυτή τη λήψη
+{1} crashed: the song plays on without it	Το {1} κατέρρευσε: το τραγούδι συνεχίζει χωρίς αυτό
+{1} is too slow here: the song plays on without it	Το {1} είναι πολύ αργό εδώ: το τραγούδι συνεχίζει χωρίς αυτό
+this build has no plugin host	αυτή η έκδοση δεν έχει host πρόσθετων
+at most 16 characters	το πολύ 16 χαρακτήρες
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: η αλυσίδα είναι πλήρης (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: δεν ήταν δυνατή η φόρτωση αυτού του πρόσθετου
 Colours	Χρώματα
 Objects	Αντικείμενα
 Picture on	Εικόνα σε
@@ -6531,3 +6542,7 @@ your colours	τα χρώματά σας
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Η σειρά χρωμάτων: κλαμπ, πάγος, ηλιοβασίλεμα, οξύ, μονό, καραμέλα ή δικά σας, που διαλέγετε ένα ένα παρακάτω
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Τι περνά πετώντας: όλα, σχήματα, φώτα, παιχνίδια ή μόνο η δική σας εικόνα, λογότυπο και μοντέλα
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Πού φαίνεται η εικόνα σας: στα δικά του πάνελ, και μετά και στις οθόνες των κύβων, στα τζάμια των φαναριών και στις κορδέλες
+effect stack full (6)	η στοίβα εφέ είναι γεμάτη (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: δεν έχει δικό του κλιπ
+that plugin is an effect: add it to a channel	αυτό το πρόσθετο είναι εφέ: προσθέστε το σε ένα κανάλι
+to slide, the first and the last row need the same effect	για ολίσθηση, η πρώτη και η τελευταία σειρά χρειάζονται το ίδιο εφέ

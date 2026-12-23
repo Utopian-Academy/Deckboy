@@ -6538,10 +6538,21 @@ nothing could be read from it	تعذّرت قراءة أي شيء منه
 pingpong: start to end to start	ذهاب وإياب: من البداية إلى النهاية ثم إلى البداية
 that would leave C-0 to B-7	سيخرج ذلك عن C-0 إلى B-7
 the instrument's file is still being read	ما زال ملف الآلة قيد القراءة
+REGION	المقطع
+no notes found here: try a higher sensitivity	لم يُعثر على نغمات هنا: جرّب حساسية أعلى
+reading the whole file...	جارٍ قراءة الملف كاملًا...
+stop the song to hear a note on its own	أوقف الأغنية لتسمع نغمة وحدها
+this instrument has no file yet	هذه الآلة ليس لها ملف بعد
 the tracker source fills its output's shape	مصدر المتتبع يملأ شكل مخرجه
 the tracker source is 9:16, as PoopTracker's video	مصدر المتتبع بنسبة 9:16، مثل فيديو PoopTracker
 there is no {1}xx effect here	لا يوجد مؤثر {1}xx هنا
 the demo song is not in this download	أغنية العرض غير موجودة في هذا التنزيل
+{1} crashed: the song plays on without it	تعطّل {1}: تستمر الأغنية بدونه
+{1} is too slow here: the song plays on without it	{1} بطيء جدًا هنا: تستمر الأغنية بدونه
+this build has no plugin host	لا يحتوي هذا الإصدار على مضيف إضافات
+at most 16 characters	16 حرفًا على الأكثر
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: السلسلة كاملة (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: تعذّر تحميل تلك الإضافة
 Colours	الألوان
 Objects	الأشياء
 Picture on	الصورة على
@@ -6555,3 +6566,7 @@ your colours	ألوانك
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	مجموعة الألوان: نادٍ، جليد، غروب، حمضي، أحادي، حلوى، أو ألوانك تختارها واحدًا واحدًا في الأسفل
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	ما الذي يطير مارًا: كل شيء، أشكال، أضواء، ألعاب، أو صورتك وشعارك ونماذجك فقط
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	أين تظهر صورتك: على لوحاتها الخاصة، ثم أيضًا على شاشات المكعبات وزجاج الفوانيس والأشرطة
+effect stack full (6)	حزمة المؤثرات ممتلئة (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: ليس لها مقطع خاص بها
+that plugin is an effect: add it to a channel	تلك الإضافة مؤثر: أضفها إلى قناة
+to slide, the first and the last row need the same effect	للانزلاق يجب أن يكون للصف الأول والأخير المؤثر نفسه

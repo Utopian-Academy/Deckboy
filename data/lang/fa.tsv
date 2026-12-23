@@ -6540,10 +6540,21 @@ nothing could be read from it	چیزی از آن خوانده نشد
 pingpong: start to end to start	رفت‌وبرگشت: از آغاز تا پایان و دوباره آغاز
 that would leave C-0 to B-7	این از C-0 تا B-7 بیرون می‌زند
 the instrument's file is still being read	فایل ساز هنوز در حال خواندن است
+REGION	ناحیه
+no notes found here: try a higher sensitivity	هیچ نتی اینجا پیدا نشد: حساسیت بالاتری را امتحان کنید
+reading the whole file...	در حال خواندن کل فایل...
+stop the song to hear a note on its own	آهنگ را متوقف کنید تا یک نت را به‌تنهایی بشنوید
+this instrument has no file yet	این ساز هنوز فایلی ندارد
 the tracker source fills its output's shape	منبع ترکر شکل خروجی‌اش را پر می‌کند
 the tracker source is 9:16, as PoopTracker's video	منبع ترکر 9:16 است، مانند ویدیوی PoopTracker
 there is no {1}xx effect here	اینجا افکت {1}xx وجود ندارد
 the demo song is not in this download	آهنگ نمونه در این دانلود نیست
+{1} crashed: the song plays on without it	{1} از کار افتاد: آهنگ بدون آن ادامه دارد
+{1} is too slow here: the song plays on without it	{1} اینجا خیلی کند است: آهنگ بدون آن ادامه دارد
+this build has no plugin host	این نسخه میزبان افزونه ندارد
+at most 16 characters	حداکثر 16 نویسه
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: زنجیره پر است (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: آن افزونه بارگذاری نشد
 Colours	رنگ‌ها
 Objects	اشیا
 Picture on	تصویر روی
@@ -6557,3 +6568,7 @@ your colours	رنگ‌های شما
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	دسته رنگ: کلاب، یخ، غروب، اسیدی، تک‌رنگ، آب‌نبات، یا رنگ‌های شما که پایین یکی‌یکی انتخاب می‌شوند
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	چه چیزهایی از کنار پرواز می‌کنند: همه چیز، شکل‌ها، چراغ‌ها، اسباب‌بازی‌ها، یا فقط تصویر، لوگو و مدل‌های خودتان
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	تصویرتان کجا دیده می‌شود: روی صفحه‌های خودش، و بعد روی نمایشگرهای مکعب‌ها، شیشه‌های فانوس‌ها و نوارها هم
+effect stack full (6)	پشته افکت پر است (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: کلیپی از خود ندارد
+that plugin is an effect: add it to a channel	آن افزونه یک افکت است: آن را به یک کانال اضافه کنید
+to slide, the first and the last row need the same effect	برای لغزش، ردیف اول و آخر باید یک افکت داشته باشند

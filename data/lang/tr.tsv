@@ -6516,10 +6516,21 @@ nothing could be read from it	ondan hiçbir şey okunamadı
 pingpong: start to end to start	pinpon: baştan sona ve yeniden başa
 that would leave C-0 to B-7	bu C-0 ile B-7 aralığının dışına çıkar
 the instrument's file is still being read	enstrümanın dosyası hâlâ okunuyor
+REGION	BÖLGE
+no notes found here: try a higher sensitivity	burada nota bulunamadı: daha yüksek bir hassasiyet deneyin
+reading the whole file...	dosyanın tamamı okunuyor...
+stop the song to hear a note on its own	tek bir notayı duymak için şarkıyı durdurun
+this instrument has no file yet	bu enstrümanın henüz dosyası yok
 the tracker source fills its output's shape	tracker kaynağı çıkışının şeklini doldurur
 the tracker source is 9:16, as PoopTracker's video	tracker kaynağı PoopTracker videosu gibi 9:16
 there is no {1}xx effect here	burada {1}xx efekti yok
 the demo song is not in this download	demo şarkı bu indirmede yok
+{1} crashed: the song plays on without it	{1} çöktü: şarkı onsuz devam ediyor
+{1} is too slow here: the song plays on without it	{1} burada çok yavaş: şarkı onsuz devam ediyor
+this build has no plugin host	bu derlemede eklenti sunucusu yok
+at most 16 characters	en fazla 16 karakter
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: zincir tam (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: bu eklenti yüklenemedi
 Colours	Renkler
 Objects	Nesneler
 Picture on	Resim nerede
@@ -6533,3 +6544,7 @@ your colours	kendi renklerin
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Renk takımı: kulüp, buz, gün batımı, asit, mono, şeker ya da seninkiler, aşağıda tek tek seçilir
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Neler uçup geçer: her şey, şekiller, ışıklar, oyuncaklar ya da yalnız kendi resmin, logon ve modellerin
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Resminin göründüğü yer: kendi panoları, sonra küplerin ekranları, fenerlerin camları ve şeritler de
+effect stack full (6)	efekt yığını dolu (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: kendine ait klibi yok
+that plugin is an effect: add it to a channel	o eklenti bir efekt: onu bir kanala ekleyin
+to slide, the first and the last row need the same effect	kaydırmak için ilk ve son satırda aynı efekt olmalı

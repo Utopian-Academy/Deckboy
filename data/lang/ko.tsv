@@ -6526,10 +6526,21 @@ nothing could be read from it	아무것도 읽을 수 없습니다
 pingpong: start to end to start	핑퐁: 처음에서 끝으로, 다시 처음으로
 that would leave C-0 to B-7	그러면 C-0 ~ B-7 범위를 벗어납니다
 the instrument's file is still being read	악기 파일을 아직 읽는 중입니다
+REGION	구간
+no notes found here: try a higher sensitivity	여기서 음을 찾지 못했습니다: 감도를 더 높여 보세요
+reading the whole file...	파일 전체를 읽는 중...
+stop the song to hear a note on its own	음 하나만 들으려면 곡을 멈추세요
+this instrument has no file yet	이 악기에는 아직 파일이 없습니다
 the tracker source fills its output's shape	트래커 소스가 출력 모양을 채웁니다
 the tracker source is 9:16, as PoopTracker's video	트래커 소스는 PoopTracker 영상처럼 9:16입니다
 there is no {1}xx effect here	여기에는 {1}xx 효과가 없습니다
 the demo song is not in this download	이 다운로드에는 데모 곡이 없습니다
+{1} crashed: the song plays on without it	{1}이(가) 멈췄어요: 노래는 이것 없이 계속돼요
+{1} is too slow here: the song plays on without it	{1}이(가) 여기서는 너무 느려요: 노래는 이것 없이 계속돼요
+this build has no plugin host	이 빌드에 플러그인 호스트가 없음
+at most 16 characters	최대 16자
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: 체인이 가득 찼어요 (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: 해당 플러그인을 불러올 수 없어요
 Colours	색
 Objects	오브젝트
 Picture on	그림 위치
@@ -6543,3 +6554,7 @@ your colours	내 색
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	색 세트: 클럽, 아이스, 노을, 애시드, 모노, 캔디, 또는 아래에서 하나씩 고르는 내 색
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	지나가는 것: 전부, 도형, 빛, 장난감, 또는 내 그림·로고·모델만
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	그림이 보이는 곳: 전용 패널, 그리고 큐브의 화면, 등불의 창, 리본에도
+effect stack full (6)	효과 스택 가득 참 (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: 자체 클립이 없습니다
+that plugin is an effect: add it to a channel	그 플러그인은 이펙트입니다: 채널에 추가하세요
+to slide, the first and the last row need the same effect	슬라이드하려면 첫 행과 마지막 행의 이펙트가 같아야 합니다

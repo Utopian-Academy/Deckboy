@@ -6473,10 +6473,21 @@ nothing could be read from it	nada pôde ser lido dele
 pingpong: start to end to start	pingue-pongue: do início ao fim e de volta ao início
 that would leave C-0 to B-7	isso sairia de C-0 a B-7
 the instrument's file is still being read	o arquivo do instrumento ainda está sendo lido
+REGION	REGIÃO
+no notes found here: try a higher sensitivity	nenhuma nota encontrada aqui: tente uma sensibilidade maior
+reading the whole file...	lendo o arquivo inteiro...
+stop the song to hear a note on its own	pare a música para ouvir uma nota sozinha
+this instrument has no file yet	este instrumento ainda não tem arquivo
 the tracker source fills its output's shape	a fonte tracker preenche a forma da sua saída
 the tracker source is 9:16, as PoopTracker's video	a fonte tracker é 9:16, como o vídeo do PoopTracker
 there is no {1}xx effect here	não há efeito {1}xx aqui
 the demo song is not in this download	a música de demonstração não está neste download
+{1} crashed: the song plays on without it	{1} travou: a música continua sem ele
+{1} is too slow here: the song plays on without it	{1} é lento demais aqui: a música continua sem ele
+this build has no plugin host	esta compilação não tem host de plugins
+at most 16 characters	no máximo 16 caracteres
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: cadeia cheia (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: não foi possível carregar esse plugin
 Colours	Cores
 Objects	Objetos
 Picture on	Imagem em
@@ -6490,3 +6501,7 @@ your colours	suas cores
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	O conjunto de cores: club, gelo, pôr do sol, ácido, mono, bala ou as suas, escolhidas uma a uma abaixo
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	O que passa voando: tudo, formas, luzes, brinquedos ou só sua própria imagem, logo e modelos
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Onde sua imagem aparece: nos próprios painéis, e também nas telas dos cubos, nos vidros das lanternas e nas fitas
+effect stack full (6)	pilha de efeitos cheia (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: não tem clipe próprio
+that plugin is an effect: add it to a channel	esse plugin é um efeito: adicione-o a um canal
+to slide, the first and the last row need the same effect	para deslizar, a primeira e a última linha precisam do mesmo efeito

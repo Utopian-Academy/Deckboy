@@ -6539,10 +6539,21 @@ nothing could be read from it	vaala miri mun sa
 pingpong: start to end to start	tiriseta: tiri a ranatoka a tiri
 that would leave C-0 to B-7	sa ranai C-0 a B-7
 the instrument's file is still being read	gurka sonajanaso pen miri
+REGION	KAEA
+no notes found here: try a higher sensitivity	vaala sonaku mira sa: lumo lisi novtok
+reading the whole file...	tamo gurka pen miri...
+stop the song to hear a note on its own	sona kluni, sonaka una lisi
+this instrument has no file yet	sonajana va gurka halpi
 the tracker source fills its output's shape	munga Tirwia tami pata senadoraso
 the tracker source is 9:16, as PoopTracker's video	munga Tirwia 9:16, so veka PoopTracker
 there is no {1}xx effect here	vaala patakora {1}xx kae sa
 the demo song is not in this download	sonamira va na retatiri
+this build has no plugin host	ni patanova va novpatakora halwia
+at most 16 characters	tam 16 holaku
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: rana tamo (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: Novjana nakae vatiri
+{1} crashed: the song plays on without it	{1} halo: sona novtiri va nakae
+{1} is too slow here: the song plays on without it	{1} tam vazaro: sona novtiri va nakae
 Colours	Lumaku
 Objects	Kaku
 Picture on	Veka lan
@@ -6556,3 +6567,7 @@ your colours	tu lumaku
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Lumaseti: tamdeka, kisnira, lumtokran, zarluma, una luma, kisveka, o tu, piki una una nira
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Kaku zartiri: ala, patku, lumaku, pikaku, o tu veka, lumdeka e patku ana
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Kae tu veka mira: deka mira, e kaku vekadekaku, lumkara fenaku e retaku
+effect stack full (6)	setapataku bufa tamo (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: vaala vekisa sova
+that plugin is an effect: add it to a channel	sa novjana patakora: lani kae kana
+to slide, the first and the last row need the same effect	tisa, rana una o rana fina pel tama patakora

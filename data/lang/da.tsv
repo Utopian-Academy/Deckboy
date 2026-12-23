@@ -6455,10 +6455,21 @@ nothing could be read from it	intet kunne læses fra den
 pingpong: start to end to start	pingpong: fra start til slut til start
 that would leave C-0 to B-7	det ville gå uden for C-0 til B-7
 the instrument's file is still being read	instrumentets fil bliver stadig læst
+REGION	OMRÅDE
+no notes found here: try a higher sensitivity	ingen toner fundet her: prøv en højere følsomhed
+reading the whole file...	læser hele filen...
+stop the song to hear a note on its own	stop sangen for at høre en tone for sig selv
+this instrument has no file yet	dette instrument har ingen fil endnu
 the tracker source fills its output's shape	tracker-kilden fylder sin udgangs form
 the tracker source is 9:16, as PoopTracker's video	tracker-kilden er 9:16 ligesom PoopTrackers video
 there is no {1}xx effect here	der er ingen {1}xx-effekt her
 the demo song is not in this download	demosangen er ikke i denne download
+{1} crashed: the song plays on without it	{1} gik ned: sangen spiller videre uden det
+{1} is too slow here: the song plays on without it	{1} er for langsomt her: sangen spiller videre uden det
+this build has no plugin host	denne build har ingen plugin-host
+at most 16 characters	højst 16 tegn
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: kæden er fuld (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: kunne ikke indlæse det plugin
 Colours	Farver
 Objects	Objekter
 Picture on	Billede på
@@ -6472,3 +6483,7 @@ your colours	dine farver
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Farvesættet: klub, is, solnedgang, syre, mono, slik eller dine, valgt én ad gangen herunder
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Hvad der flyver forbi: alt, former, lys, legetøj eller kun dit eget billede, logo og modeller
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Hvor dit billede vises: på dets egne paneler, og så også på kubernes skærme, lygternes ruder og båndene
+effect stack full (6)	effektstakken er fuld (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: det har intet eget klip
+that plugin is an effect: add it to a channel	det plugin er en effekt: føj det til en kanal
+to slide, the first and the last row need the same effect	for at glide skal den første og den sidste række have samme effekt

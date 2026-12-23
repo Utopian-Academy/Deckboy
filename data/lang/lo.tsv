@@ -6432,10 +6432,21 @@ nothing could be read from it	ອ່ານ ຫຍັງ ຈາກ ມັນ ບ�
 pingpong: start to end to start	ໄປ-ກັບ: ຈາກ ຕົ້ນ ຫາ ທ້າຍ ແລ້ວ ກັບ ຫາ ຕົ້ນ
 that would leave C-0 to B-7	ແບບນັ້ນ ຈະ ອອກ ນອກ C-0 ຫາ B-7
 the instrument's file is still being read	ໄຟລ໌ ຂອງ ເຄື່ອງດົນຕີ ຍັງ ກຳລັງ ອ່ານ
+REGION	ຂອບເຂດ
+no notes found here: try a higher sensitivity	ບໍ່ ພົບ ໂນດ ຢູ່ ນີ້: ລອງ ຄວາມ ອ່ອນໄຫວ ທີ່ ສູງ ກວ່າ
+reading the whole file...	ກຳລັງ ອ່ານ ໄຟລ໌ ທັງໝົດ...
+stop the song to hear a note on its own	ຢຸດ ເພງ ເພື່ອ ຟັງ ໂນດ ດຽວ
+this instrument has no file yet	ເຄື່ອງດົນຕີ ນີ້ ຍັງ ບໍ່ມີ ໄຟລ໌
 the tracker source fills its output's shape	ແຫຼ່ງ Tracker ເຕັມ ຮູບຮ່າງ ຂອງ ເອົາພຸດ ຂອງມັນ
 the tracker source is 9:16, as PoopTracker's video	ແຫຼ່ງ Tracker ເປັນ 9:16 ຄື ວິດີໂອ ຂອງ PoopTracker
 there is no {1}xx effect here	ບໍ່ມີ ເອັບເຟັກ {1}xx ຢູ່ນີ້
 the demo song is not in this download	ການດາວໂຫຼດນີ້ບໍ່ມີເພງຕົວຢ່າງ
+{1} crashed: the song plays on without it	{1} ຂັດຂ້ອງ: ເພງຫຼິ້ນຕໍ່ໂດຍບໍ່ມີມັນ
+{1} is too slow here: the song plays on without it	{1} ຊ້າເກີນໄປຢູ່ນີ້: ເພງຫຼິ້ນຕໍ່ໂດຍບໍ່ມີມັນ
+this build has no plugin host	ລຸ້ນນີ້ບໍ່ມີໂຮສສຳລັບ plugin
+at most 16 characters	ຫຼາຍສຸດ 16 ຕົວອັກສອນ
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: ສາຍເຕັມ (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: ໂຫຼດ plugin ນັ້ນບໍ່ໄດ້
 Colours	ສີ
 Objects	ວັດຖຸ
 Picture on	ຮູບຢູ່ເທິງ
@@ -6449,3 +6460,7 @@ your colours	ສີຂອງທ່ານ
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	ຊຸດສີ: ຄລັບ, ນ້ຳກ້ອນ, ຕາເວັນຕົກ, ແອຊິດ, ສີດຽວ, ເຂົ້າໜົມ, ຫຼື ສີຂອງທ່ານທີ່ເລືອກເທື່ອລະອັນຢູ່ລຸ່ມນີ້
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	ສິ່ງທີ່ບິນຜ່ານ: ທັງໝົດ, ຮູບຊົງ, ແສງ, ເຄື່ອງຫຼິ້ນ, ຫຼື ສະເພາະຮູບ, ໂລໂກ ແລະ ແບບຈຳລອງຂອງທ່ານເອງ
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	ຮູບຂອງທ່ານສະແດງຢູ່ໃສ: ເທິງແຜ່ນຂອງມັນເອງ, ແລ້ວຍັງເທິງຈໍຂອງກ້ອນ, ແກ້ວຂອງໂຄມ ແລະ ໂບ
+effect stack full (6)	ສະແຕັກເອັບເຟັກເຕັມ (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: ມັນບໍ່ມີຄລິບຂອງມັນເອງ
+that plugin is an effect: add it to a channel	ປລັກອິນນັ້ນແມ່ນເອັບເຟັກ: ເພີ່ມມັນໃສ່ຊ່ອງ
+to slide, the first and the last row need the same effect	ເພື່ອເລື່ອນ, ແຖວທຳອິດ ແລະ ແຖວສຸດທ້າຍຕ້ອງມີເອັບເຟັກດຽວກັນ
