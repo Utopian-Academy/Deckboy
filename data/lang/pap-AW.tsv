@@ -6491,6 +6491,12 @@ the tracker source fills its output's shape	e fuente tracker ta yena e forma di 
 the tracker source is 9:16, as PoopTracker's video	e fuente tracker ta 9:16, manera e video di PoopTracker
 there is no {1}xx effect here	no tin efecto {1}xx aki
 the demo song is not in this download	e cancion di demostracion no ta den e download aki
+{1} crashed: the song plays on without it	{1} a crash: e cancion ta sigui sin dje
+{1} is too slow here: the song plays on without it	{1} ta mucho slow aki: e cancion ta sigui sin dje
+this build has no plugin host	e version aki no tin host di plugin
+at most 16 characters	maximo 16 caracter
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: cadena completo (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: No por a carga e plugin ei
 Colours	Colornan
 Objects	Obheto
 Picture on	Potret riba
@@ -6504,3 +6510,4 @@ your colours	bo colornan
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	E set di color: club, ijs, solo baha, acido, mono, dushi, of di bo, scogi un pa un aki bou
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Kico ta bula pasa: tur cos, forma, lus, wega, of djis bo mes potret, logo i modelonan
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Unda bo potret ta mustra: riba su mes panelnan, despues tambe riba e scermnan di e cubonan, e glasnan di e lanternanan i e cintanan
+effect stack full (6)	stack di efectonan yen (6)
