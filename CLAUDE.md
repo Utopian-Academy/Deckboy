@@ -188,6 +188,21 @@ explicit 59.94 Hz mode were both measured not to help. `deckboy-output-flip-lab`
 (`tools/output_flip_lab.cpp`) tries the remaining candidates on the real screens
 in about two minutes and says which one keeps the screen's own clock.
 
+PRESENT WHEN READY (2026-12-23, `outputReadyForFrame` in app_update.ipp): an
+output Windows flips straight to its screen (STATUS `dxgi_mode=overlay|none`)
+draws only once its last present is ON the screen (the swap chain's shown
+present count has reached that present's number) and otherwise skips the
+pass, while the loop sleeps to its next vblank (`waitForReadyOutputs`), so
+its present never waits and it keeps its screen's clock beside a desk on
+DWM's. STATUS `ready_skips=` counts the skipped passes. A COMPOSED output
+keeps the plain present: on Windy (every output composed) four gating rules
+were measured -- the shown count, the vblank stamps, DWM's vblank, the
+return of a waiting present -- and each raised the desk from 39 to 46-50 fps
+but cost the output 33-73 missed frames in 40 s against 11, because DWM
+holds more frames than the swap chain admits and its statistics go stale.
+`DECKBOY_PRESENT_WHEN_READY=0` is the A/B; `tools/check_present_when_ready.py`
+runs it and judges a flipped output.
+
 ## Writing an effect (`native/core/cue_effects.hpp`)
 
 Three rules, all of them learned by measuring:

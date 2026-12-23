@@ -746,6 +746,16 @@ struct OutputRuntime {
   // rate). Judged against the rate it MEASURED, an output stuck at 56 on a
   // 60 Hz screen took every 17.9 ms gap as on time and reported no hitches.
   Uint64 lastPresentNs = 0;
+  // PRESENT WHEN READY (Windows, Direct3D 11, an output flipped straight to
+  // its screen; app_update.ipp outputReadyForFrame). The number of its last
+  // present, which the screen's shown present count must reach before it
+  // draws again; between, it skips the pass and the loop sleeps to its next
+  // vblank.
+  bool readyGateKnown = false;
+  std::uint32_t readyGatePresentNumber = 0;
+  Uint64 readyGatePresentNs = 0;
+  std::int64_t readyGateWakeQpc = 0;      // when to look again, while skipped
+  std::uint64_t readyGateSkips = 0;       // passes skipped (STATUS ready_skips=)
   std::uint64_t presentsCounted = 0;
   std::uint64_t presentHitches = 0;
   std::uint64_t presentsMissed = 0;

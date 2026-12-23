@@ -1793,6 +1793,125 @@
 #endif
   }
 
+  // PRESENT WHEN READY (Windows, Direct3D 11), for an output FLIPPED
+  // STRAIGHT TO ITS SCREEN. Every renderer keeps one frame in flight, so a
+  // present waits until the frame before has been taken, and while it waits
+  // the whole loop waits. An output flipped to a 59.94 Hz screen and a desk
+  // composed by DWM at 60 then take turns waiting on two clocks, and the
+  // output misses a refresh every ~17 s (2026-11-01, the README's known
+  // issue). So such an output draws only once its last frame is ON its
+  // screen -- the swap chain's frame statistics, which are fresh at every
+  // vblank of a flipped window, show its present count -- and otherwise
+  // skips the pass; the loop sleeps to its next predicted vblank
+  // (waitForReadyOutputs). It no longer waits in its present, and keeps its
+  // screen's own clock.
+  //
+  // NOT FOR A COMPOSED WINDOW (measured on Windy, 2026-12-23, where every
+  // output is composed): DWM keeps more frames than the swap chain admits,
+  // its statistics go stale for several frames at a time, and no rule tried
+  // (the present count, the vblank stamps, DWM's own vblank, the moment a
+  // waiting present returns) told when a present would not wait. Each gave
+  // the desk 46-50 fps instead of 39 but the output 33-73 missed frames in
+  // 40 s instead of 11. A composed window keeps the plain present: every
+  // composed window is on DWM's one clock anyway.
+  // DECKBOY_PRESENT_WHEN_READY=0 turns it off (the A/B).
+  static bool presentWhenReadyOn() {
+    static const bool on = [] {
+      const char* e = std::getenv("DECKBOY_PRESENT_WHEN_READY");
+      return !(e && *e == '0');
+    }();
+    return on;
+  }
+
+  void* outputSwapChainForGate(const OutputRuntime& rt) const {
+    if (!rt.outputRenderer || !rt.outputWindow || SDL_GetRenderWindow(rt.outputRenderer) != rt.outputWindow ||
+        (SDL_GetWindowFlags(rt.outputWindow) & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED)) != 0) {
+      return nullptr;
+    }
+    return SDL_GetPointerProperty(SDL_GetRendererProperties(rt.outputRenderer),
+                                  SDL_PROP_RENDERER_D3D11_SWAPCHAIN_POINTER, nullptr);
+  }
+
+  // Whether output `outputIndex` may draw this pass. True whenever the gate
+  // does not apply or cannot tell: no swap chain, a composed or unknown
+  // presentation mode, no statistics, turned off. The output then presents
+  // as it always has.
+  bool outputReadyForFrame(int outputIndex) {
+#ifdef _WIN32
+    if (!presentWhenReadyOn()) return true;
+    OutputRuntime* rt = runtimeForOutput(outputIndex);
+    if (!rt || !rt->readyGateKnown) return true;
+    // Flipped to its screen: overlay or no composition at all (1, 2). Composed
+    // (0), a composition failure (3) and unknown (-1) keep the plain present.
+    const int mode = rt->presentPath.dxgiMode;
+    if (mode != 1 && mode != 2) return true;
+    void* swapChain = outputSwapChainForGate(*rt);
+    if (!swapChain) return true;
+    const deckboy::platform::PresentStats stats = deckboy::platform::queryPresentStats(swapChain);
+    if (!stats.valid) return true;
+    // Its last frame is on the screen: the present count shown has reached
+    // the number of its last present.
+    if (static_cast<std::int32_t>(stats.presentCount - rt->readyGatePresentNumber) >= 0) return true;
+    // Never starve an output: a present every 50 ms whatever the statistics say.
+    if (SDL_GetTicksNS() - rt->readyGatePresentNs > 50000000ULL) return true;
+    // Look again just after its next vblank, from the swap chain's stamp.
+    const double freq = static_cast<double>(SDL_GetPerformanceFrequency());
+    const double hz = rt->presentTargetHz > 1.0 ? rt->presentTargetHz : 60.0;
+    const double period = freq / hz;
+    const std::int64_t nowQpc = static_cast<std::int64_t>(SDL_GetPerformanceCounter());
+    std::int64_t wake = nowQpc + static_cast<std::int64_t>(freq * 0.001);
+    if (stats.syncQpcTime > 0 && stats.syncQpcTime <= nowQpc) {
+      const double since = static_cast<double>(nowQpc - stats.syncQpcTime);
+      wake = stats.syncQpcTime + static_cast<std::int64_t>((std::floor(since / period) + 1.0) * period + freq * 0.0005);
+    }
+    rt->readyGateWakeQpc = wake;
+    ++rt->readyGateSkips;
+    return false;
+#else
+    (void) outputIndex;
+    return true;
+#endif
+  }
+
+  // After an output's present: the number of that present, which the screen's
+  // present count must reach before the next.
+  void noteOutputPresentForGate(OutputRuntime& rt) {
+#ifdef _WIN32
+    rt.readyGateKnown = false;
+    rt.readyGateWakeQpc = 0;
+    if (!presentWhenReadyOn()) return;
+    void* swapChain = outputSwapChainForGate(rt);
+    if (!swapChain) return;
+    const deckboy::platform::PresentStats stats = deckboy::platform::queryPresentStats(swapChain);
+    if (stats.lastPresentCount == 0) return;
+    rt.readyGateKnown = true;
+    rt.readyGatePresentNumber = stats.lastPresentCount;
+    rt.readyGatePresentNs = SDL_GetTicksNS();
+#else
+    (void) rt;
+#endif
+  }
+
+  // The loop's sleep when an output skipped its pass: to the earliest time a
+  // skipped output should be looked at again, at most 20 ms. Nothing waits
+  // when every output drew (a present that blocked has done the waiting).
+  void waitForReadyOutputs(bool anySkipped) {
+#ifdef _WIN32
+    if (!anySkipped) return;
+    std::int64_t wake = 0;
+    for (const OutputRuntime& rt : outputRuntimes_) {
+      if (rt.readyGateWakeQpc != 0 && (wake == 0 || rt.readyGateWakeQpc < wake)) wake = rt.readyGateWakeQpc;
+    }
+    if (wake == 0) return;
+    const std::int64_t nowQpc = static_cast<std::int64_t>(SDL_GetPerformanceCounter());
+    if (wake <= nowQpc) return;
+    const double ns = static_cast<double>(wake - nowQpc) * 1.0e9 / static_cast<double>(SDL_GetPerformanceFrequency());
+    SDL_DelayPrecise(static_cast<Uint64>(std::min(ns, 20.0e6)));
+#else
+    (void) anySkipped;
+#endif
+  }
+
   // The first output window that is up paces the loop, else the desk.
   void choosePacingWindow() {
     pacedThisPass_ = false;
@@ -1876,6 +1995,7 @@
                                                     : std::string("from an output that is on, or the playlist alone"))
                 << std::endl;
     }
+    bool anyOutputWaiting = false;
     for (int outputIndex = 0; outputIndex < static_cast<int>(project_.outputs.size()); ++outputIndex) {
       if (!project_.outputs[outputIndex].enabled) {
         // Disabling an output must also stop its EGRESS, not just black its
@@ -1909,8 +2029,15 @@
           ++rt->noScreenFramesDrawn;
         }
       }
+      // PRESENT WHEN READY: a window whose last frame is not on its screen yet
+      // sits this pass out instead of blocking the loop in its present.
+      if (!outputReadyForFrame(outputIndex)) {
+        anyOutputWaiting = true;
+        continue;
+      }
       renderOutputWindow(outputIndex);
     }
+    waitForReadyOutputs(anyOutputWaiting);
 
     renderDisplayIdentify();
     // A pass in which the pacing window drew nothing (the desk skipping a
