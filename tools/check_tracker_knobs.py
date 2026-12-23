@@ -154,13 +154,13 @@ def main():
         # the picture of channel 1's tile only: on top, with two channels
         picture, _ = render(app)
         base = frame(picture, 1.8)
-        send(app, "MUSIC PIC 2 ADD mosaic 0", "MUSIC KNOB 2 Z pic1.amount", "MUSIC CELL 00 08 2 ... .. .. Z60")
+        send(app, "MUSIC PIC 2 ADD mosaic 0", "MUSIC KNOB 2 Z pic1.amount", "MUSIC CELL 00 08 2 ... .. .. ZFF")
         picture, _ = render(app)
-        after, before = frame(picture, 1.8), frame(picture, 0.6)
-        first, _ = render(app)
-        note("3 a letter turns a picture effect of its tile", apart(base, after, False) > 2, "%.2f" % apart(base, after, False))
-        note("3 and leaves the other tile", 0 <= apart(base, after, True) < 0.6, "%.2f" % apart(base, after, True))
-        del before, first
+        after = frame(picture, 1.8)
+        own, other = apart(base, after, False), apart(base, after, True)
+        note("3 a letter turns a picture effect of its tile", own > 5, "%.2f" % own)
+        # The file is compressed whole, so the other tile's grain moves a little.
+        note("3 and leaves the other tile", 0 <= other < 1.5 and other * 5 < own, "%.2f, its own %.2f" % (other, own))
 
         # a plugin instrument's control, live as well
         send(app, "MUSIC INST ADD PLUGIN DeckboyTestSynth", "MUSIC CELL 00 00 1 A-4 03 20 ...", "MUSIC KNOB 1 CLEAR",
