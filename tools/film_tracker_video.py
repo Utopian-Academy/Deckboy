@@ -45,7 +45,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 from example_show_runtime import Runtime  # noqa: E402
 from annotate_tracker_video import AMBER, font, position, read_song  # noqa: E402
 
-SLOW_BPM = 32
+SLOW_BPM, SLOW_SPEED = 32, 12   # a row lasts about a second, longer than a snapshot takes, so every row is pictured
+PHASE_S = 0.06  # how long into each row it is pictured
 W = 1080
 TOP_H, PLAYERS_H = 960, 960
 
@@ -74,6 +75,8 @@ def main():
     ap.add_argument("--film", default=str(ROOT / "tools" / "tracker_film.json"))
     ap.add_argument("--ui-scale", default="1.5")
     ap.add_argument("--players", default=None, help="a players render to use instead of making one")
+    ap.add_argument("--clips", default=None, help="the folder of the film file's filmed clips (a view with \"clip\")")
+    ap.add_argument("--frames", default=None, help="keep the views' pictures here, and film again only a view whose setup or crop changed")
     args = ap.parse_args()
     from PIL import Image, ImageDraw
 
@@ -82,8 +85,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     ffmpeg = shutil.which("ffmpeg")
     work = Path(tempfile.mkdtemp(prefix="deckboy-tracker-film-"))
-    frames = work / "frames"
-    frames.mkdir()
+    frames = Path(args.frames) if args.frames else work / "frames"
+    frames.mkdir(parents=True, exist_ok=True)
     try:
         folder = work / "show"
         folder.mkdir()
@@ -120,52 +123,97 @@ def main():
                     time.sleep(0.5)
                 db.send("MUSIC SHAPE 916")
             db.send("MUSIC BPM %d" % SLOW_BPM)
+            db.send("MUSIC SPEED %d" % SLOW_SPEED)
             n = 0
             # one pass for each view the film uses
             for view in film["views"]:
-                name, setup = view["name"], view["setup"]
+                name, setup = view["name"], view.get("setup", [])
+                if "clip" in view:
+                    continue   # filmed elsewhere: see below
+                stamp = frames / (name + ".view.json")
+                if args.frames and stamp.exists() and json.loads(stamp.read_text()) == dict(view, slow_bpm=SLOW_BPM, slow_speed=SLOW_SPEED, phase=PHASE_S) and any(frames.glob(name + "_*.png")):
+                    seen[name] = {True: True}
+                    continue
+                for old in frames.glob(name + "_*.png"):
+                    old.unlink()
                 db.send("MUSIC VIEW PATTERN")
                 for cmd in setup:
                     db.send(cmd)
                 time.sleep(0.4)
                 seen[name] = {}
                 db.send("MUSIC PLAY SONG")
-                last_order = -1
+                # each row is pictured the same short time after it starts, so meters and moving knobs
+                # stand where they stand that long into the row at the real tempo, not wherever the
+                # snapshot happened to fall in a row that lasts a second here
+                last_order, prev = -1, None
                 while True:
+                    at = music(db)
+                    if at.get("state") == "stopped" or "row" not in at or "order" not in at:
+                        if at.get("state") == "stopped":
+                            break
+                        time.sleep(0.005)
+                        continue
+                    pos = (int(at["order"], 16), int(at["row"], 16))
+                    if pos == prev:
+                        time.sleep(0.005)
+                        continue
+                    if pos[0] < last_order:
+                        break
+                    prev, last_order = pos, pos[0]
+                    time.sleep(PHASE_S)
                     bmp = frames / ("f%05d.bmp" % n)
-                    before = music(db)
                     db.send("UISNAP %s" % bmp)
                     if not wait_file(bmp, 5.0):
                         break
-                    after = music(db)
-                    if before.get("state") == "stopped" or after.get("state") == "stopped":
-                        bmp.unlink()
-                        break
-                    at = before if before.get("row") == after.get("row") else after
-                    if "row" in at and "order" in at:
-                        order, row = int(at["order"], 16), int(at["row"], 16)
-                        if order < last_order:
-                            bmp.unlink()
-                            break
-                        last_order = order
-                        if (order, row) not in seen[name]:
-                            img = Image.open(bmp)
-                            w, h = img.size
-                            c = view["crop"]
-                            img = img.crop((int(c[0] * w), int(c[1] * h), int(c[2] * w), int(c[3] * h)))
-                            img.convert("RGB").resize((W, TOP_H), Image.LANCZOS).save(frames / ("%s_%03d_%02d.png" % (name, order, row)))
-                            seen[name][(order, row)] = True
+                    if pos not in seen[name]:
+                        img = Image.open(bmp)
+                        w, h = img.size
+                        c = view["crop"]
+                        img = img.crop((int(c[0] * w), int(c[1] * h), int(c[2] * w), int(c[3] * h)))
+                        img.convert("RGB").resize((W, TOP_H), Image.LANCZOS).save(frames / ("%s_%03d_%02d.png" % (name, pos[0], pos[1])))
+                        seen[name][pos] = True
                     bmp.unlink()
                     n += 1
                 db.send("MUSIC STOP")
                 time.sleep(0.5)
+                stamp.write_text(json.dumps(dict(view, slow_bpm=SLOW_BPM, slow_speed=SLOW_SPEED, phase=PHASE_S)))
             db.send("MUSIC VIEW PATTERN")
             db.send("MUSIC BPM %d" % bpm)
+            db.send("MUSIC SPEED %d" % speed)
 
         # the song's rows, in order, and which view and caption each gets
         pats, names, order = read_song(args.song, args.commands)
         rows = {p: len(r) for p, r in pats.items()}
         order = [o for o in order if o in rows] or order
+
+        # a view filmed elsewhere (the mixer with VST3s, on a computer that has them): a clip at the real tempo,
+        # silent, starting at the song position "clip_from"; each row gets the frame the clip shows at its time
+        for view in film["views"]:
+            if "clip" not in view:
+                continue
+            name = view["name"]
+            clip = Path(args.clips or ".") / view["clip"]
+            seen[name] = {}
+            if not clip.exists():
+                print("  no %s: the shots of view %s show the first view instead" % (clip, name))
+                continue
+            dump = work / ("clip_" + name)
+            dump.mkdir()
+            subprocess.run([ffmpeg, "-nostdin", "-loglevel", "error", "-i", str(clip), "-vf", "fps=60", str(dump / "c%05d.png")], check=True)
+            got = sorted(dump.glob("c*.png"))
+            start = position(view["clip_from"], order, rows)
+            flat = [(o, r) for o in order for r in range(rows.get(o, 64))]
+            real_row = speed * 2.5 / bpm
+            for i, (o, r) in enumerate(flat[start:]):
+                f = int(round(i * real_row * 60))
+                if f >= len(got):
+                    break
+                img = Image.open(got[f])
+                w, h = img.size
+                c = view["crop"]
+                img = img.crop((int(c[0] * w), int(c[1] * h), int(c[2] * w), int(c[3] * h)))
+                img.convert("RGB").resize((W, TOP_H), Image.LANCZOS).save(frames / ("%s_%03d_%02d.png" % (name, o, r)))
+                seen[name][(o, r)] = True
         total = sum(rows.get(o, 64) for o in order)
         shots = [(position(s["from"], order, rows), position(s["to"], order, rows), s) for s in film["shots"]]
         caps = [(position(c["from"], order, rows), position(c["to"], order, rows), c["text"]) for c in film.get("captions", [])]
@@ -246,13 +294,13 @@ def main():
             d = ImageDraw.Draw(img)
             if cap:
                 # a dark band over the top of the picture, as tall as the words, which wrap to two lines at most
-                words, lines = cap.split(), [""]
-                for wd in words:
-                    t = (lines[-1] + " " + wd).strip()
-                    if d.textlength(t, font=cap_f) <= W - 80 or not lines[-1]:
-                        lines[-1] = t
-                    else:
-                        lines.append(wd)
+                words = cap.split()
+                lines = [cap]
+                if d.textlength(cap, font=cap_f) > W - 80:
+                    # two lines of about the same width, never one word left alone
+                    cut = min(range(1, len(words)), key=lambda i: max(d.textlength(" ".join(words[:i]), font=cap_f),
+                                                                     d.textlength(" ".join(words[i:]), font=cap_f)))
+                    lines = [" ".join(words[:cut]), " ".join(words[cut:])]
                 band = Image.new("RGBA", (W, 24 + 58 * len(lines)), (0, 0, 0, 205))
                 img.alpha_composite(band, (0, 0))
                 d = ImageDraw.Draw(img)
