@@ -151,6 +151,13 @@
       if (handleMidiMapSettingsClick(sb)) continue;
       if (handleNoScreenSettingsClick(sb)) continue;
       if (handleWebHttpsSettingsClick(sb)) continue;   // app_web_https.ipp, off the C1061 chain
+      // FACE (app_face.ipp): a row of the card. Ahead of the click chain,
+      // which is at MSVC's nesting limit (C1061).
+      if (sb.action >= kSettingsActionFaceBase && sb.action < kSettingsActionFaceBase + 12) {
+        static_assert(kFaceSettingRows == 12, "the FACE card's rows: change the range above with them");
+        handleFaceSettingsRow(sb.action - kSettingsActionFaceBase);
+        continue;
+      }
       if (sb.action == kSettingsActionEncoderConvertAll) { convertAllFlaggedCues(); continue; }
       if (sb.action == kSettingsActionEncoderPresetDelivery) { setEncoderPreset(EncoderPreset::DeliveryH264); continue; }
       if (sb.action == kSettingsActionEncoderPresetProxy)    { setEncoderPreset(EncoderPreset::Proxy); continue; }
@@ -2514,10 +2521,6 @@
           triggerToast("clock off");
         }
         markProjectDirty();
-      } else if (sb.action >= kSettingsActionFaceBase && sb.action < kSettingsActionFaceBase + 12) {
-        static_assert(kFaceSettingRows == 12, "the FACE card's rows: change the range above with them");
-        // FACE (app_face.ipp): a row of the card.
-        handleFaceSettingsRow(sb.action - kSettingsActionFaceBase);
       } else if (sb.action == kSettingsActionCreaturesToggle) {
         // off -> when idle -> always -> off
         if (!project_.creaturesEnabled) {
