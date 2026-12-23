@@ -74,7 +74,7 @@ def main():
         part, parts = (int(n) for n in os.environ.get("DECKBOY_PART", "1/1").split("/"))
         heads = heads[part - 1::parts]
         ready()
-        sent, silent, odd, slow = 0, [], [], []
+        sent, silent, odd, slow, late = 0, [], [], [], []
         # One connection each, all at once: the desk answers what has arrived
         # once a frame, so ten together take the time of one.
         with ThreadPoolExecutor(len(BAD)) as pool:
@@ -90,11 +90,14 @@ def main():
                 took = time.time() - began
                 if os.environ.get("DECKBOY_PART"):
                     print("     %5.2f s  %s" % (took, head), flush=True)
+                if took > 0.95:   # a second is the system trying again at a full door
+                    late.append("%s (%.1f s)" % (head, took))
                 if took > 4:
                     slow.append("%s (%.1f s)" % (head, took))
         check("%d senseless commands are all answered" % sent, not silent, "; ".join(silent[:8]))
         check("each answer is OK or ERR", not odd, "; ".join(odd[:8]))
         check("none holds the desk up", not slow, "; ".join(slow[:8]))
+        print("     %d of %d groups took about a second" % (len(late), len(heads)))
         check("the desk still draws", "DECKBOY" in db.send("STATUS"), "no STATUS")
 
         # A script that opens a connection for each command, faster than the desk

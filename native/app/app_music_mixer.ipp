@@ -932,7 +932,7 @@
       Primitives::strokeRect(controlRenderer_, card, pal.mid);
       const int b = uiScaled(20);
       int cy = card.y + uiScaled(2);
-      musicButton(SDL_Rect {card.x + uiScaled(2), cy, uiScaled(30), row}, "ON", kMbPicOn, k << 3, "Off keeps its settings and its place", !fx.bypassed);
+      musicButton(SDL_Rect {card.x + uiScaled(2), cy, std::max(uiScaled(30), std::min(musicLabelW("ON") - uiScaled(8), card.w - uiScaled(76))), row}, "ON", kMbPicOn, k << 3, "Off keeps its settings and its place", !fx.bypassed);
       musicButton(SDL_Rect {card.x + card.w - b * 3 - uiScaled(6), cy, b, row}, "<", kMbPicLeft, k << 3, "Earlier in the chain");
       musicButton(SDL_Rect {card.x + card.w - b * 2 - uiScaled(4), cy, b, row}, ">", kMbPicRight, k << 3, "Later in the chain");
       musicButton(SDL_Rect {card.x + card.w - b - uiScaled(2), cy, b, row}, "x", kMbPicDel, k << 3, "Take this effect out");
@@ -994,7 +994,7 @@
       Primitives::strokeRect(controlRenderer_, card, failed ? pal.deleteBezel : pal.mid);
       const int b = uiScaled(20);
       int cy = card.y + uiScaled(2);
-      musicButton(SDL_Rect {card.x + uiScaled(2), cy, uiScaled(30), row}, "ON", kMbMixOn, k << 3, "Off keeps its settings and its place", !fx.bypassed && !failed);
+      musicButton(SDL_Rect {card.x + uiScaled(2), cy, std::max(uiScaled(30), std::min(musicLabelW("ON") - uiScaled(8), card.w - uiScaled(76))), row}, "ON", kMbMixOn, k << 3, "Off keeps its settings and its place", !fx.bypassed && !failed);
       musicButton(SDL_Rect {card.x + card.w - b * 3 - uiScaled(6), cy, b, row}, "<", kMbMixLeft, k << 3, "Earlier in the chain");
       musicButton(SDL_Rect {card.x + card.w - b * 2 - uiScaled(4), cy, b, row}, ">", kMbMixRight, k << 3, "Later in the chain");
       musicButton(SDL_Rect {card.x + card.w - b - uiScaled(2), cy, b, row}, "x", kMbMixDel, k << 3, "Take this effect out");

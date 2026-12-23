@@ -7769,7 +7769,7 @@ class App {
     const SDL_Color fill = paletteToggleFill(active);
     const SDL_Color dropInk = paletteToggleInk(active);
     drawUIPanel(rect, fill, pal.deep, active ? pal.mid : pal.light);
-    const int chevW = std::min(uiScaled(18), std::max(8, rect.w / 6));
+    const int chevW = std::min(uiScaled(26), std::max(8, rect.w / 6));
     SDL_Rect labelRect {rect.x + 4, rect.y, std::max(4, rect.w - chevW - 6), rect.h};
     SDL_Rect chevronRect {rect.x + rect.w - chevW - 2, rect.y, chevW, rect.h};
     drawUILabel(labelRect, value, dropInk, fontSmall_);

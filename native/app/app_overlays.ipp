@@ -1000,7 +1000,7 @@
       };
       int bx = fullArea.x;
       for (const TransportButton& b : buttons) {
-        SDL_Rect r {bx, fullArea.y, uiScaled(b.w), barH};
+        SDL_Rect r {bx, fullArea.y, std::max(uiScaled(b.w), musicLabelW(b.label)), barH};
         drawUIPanel(r, paletteToggleFill(b.lit), pal.deep, pal.mid);
         drawCenteredTextSafe(controlRenderer_, fontSmall_, r, b.label, paletteToggleInk(b.lit));
         dashButtons_.push_back({r, b.action, b.tip});
@@ -1326,7 +1326,8 @@
         drawTextSafe(controlRenderer_, fontSmall_,
                      SDL_Rect {keys.x + uiScaled(10), keys.y + uiScaled(4), keys.w - uiScaled(20), keyLineH}, "KEYS",
                      pal.fg);
-        const int keyW = uiScaled(70);
+        int keyW = uiScaled(70);
+        for (int k = 0; k < keysCount; ++k) keyW = std::max(keyW, measuredTextWidth(fontSmall_, kKeys[k][0]) + 18);
         for (int k = 0; k < keysCount; ++k) {
           const int ky = keys.y + uiScaled(4) + keyLineH * (k + 1);
           drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {keys.x + uiScaled(10), ky, keyW, keyLineH}, kKeys[k][0],
@@ -1390,7 +1391,7 @@
       };
       int bx = fullArea.x;
       for (const TransportButton& b : buttons) {
-        SDL_Rect r {bx, fullArea.y, uiScaled(b.w), barH};
+        SDL_Rect r {bx, fullArea.y, std::max(uiScaled(b.w), musicLabelW(b.label)), barH};
         drawUIPanel(r, b.lit ? pal.dark : pal.mid, pal.deep, pal.light);
         // PATTERN here is the tracker's page of steps, not the desk's test
         // pattern, which the catalogues' "PATTERN" means.
@@ -1796,8 +1797,9 @@
       // "there is no way to edit or remove a button" was the report -- with
       // both controls on screen. EDIT says what it does; right-click on the
       // tile reaches the same things for anyone who never spots them.
-      SDL_Rect editBtn {tile.x + tile.w - uiScaled(44), tile.y + tile.h - uiScaled(24),
-                        uiScaled(40), uiScaled(20)};
+      const int editW = std::clamp(musicLabelW("EDIT") - uiScaled(8), uiScaled(40), tile.w - uiScaled(40));
+      SDL_Rect editBtn {tile.x + tile.w - editW - uiScaled(4), tile.y + tile.h - uiScaled(24),
+                        editW, uiScaled(20)};
       SDL_Rect colBtn {tile.x + uiScaled(4), tile.y + tile.h - uiScaled(24),
                        uiScaled(24), uiScaled(20)};
       std::string tileTip = slot.command.empty()

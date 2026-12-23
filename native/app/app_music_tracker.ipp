@@ -1482,7 +1482,7 @@
 
   // The width a button's label asks for, in the language it is shown in.
   int musicLabelW(const std::string& label, bool localise = true) const {
-    return (localise ? measuredTextWidth(fontSmall_, label) : measuredWidthIn(fontSmall_, label)) + uiScaled(14);
+    return (localise ? measuredTextWidth(fontSmall_, label) : measuredWidthIn(fontSmall_, label)) + uiScaled(18);
   }
 
   // A row shared by the length of each label, whatever the language, so that
@@ -1605,7 +1605,7 @@
     // -- COLUMNS: order | pattern | instruments | output ----------------------------
     const int bodyY = area.y + barH + gap;
     const int bodyH = std::max(0, area.y + area.h - bodyY);
-    const int orderW = uiScaled(80);
+    const int orderW = std::clamp(musicLabelW("ORDER"), uiScaled(80), uiScaled(110));
     const int instW = uiScaled(256);
     int outH = std::max(uiScaled(200), bodyH - uiScaled(60));
     int outW = project_.musicShape == 0 ? outH * 9 / 16 : std::min(uiScaled(420), outH * 16 / 9);
@@ -1614,7 +1614,7 @@
     {
       const int need = uiScaled(34) + s.channelCount() * (measuredWidthIn(mono, "0") * 13 + uiScaled(10));
       const int have = area.w - orderW - instW - outW - gap * 3;
-      const int less = std::clamp(need - have, 0, outW * 2 / 5);
+      const int less = musicView_ == MusicView::Mix ? 0 : std::clamp(need - have, 0, outW * 2 / 5);
       outH = outH * (outW - less) / std::max(1, outW);
       outW -= less;
     }
@@ -1721,7 +1721,8 @@
       const int gridH = textLineHeight(gridFont);
       const int numW = uiScaled(34);
       const int charW = std::max(1, measuredWidthIn(gridFont, "0"));
-      const int colW = columnW(gridFont);
+      // Room to spare goes between the channels.
+      const int colW = std::clamp((grid.w - numW) / std::max(1, nch), columnW(gridFont), columnW(gridFont) + uiScaled(28));
       const int visibleCols = std::max(1, (grid.w - numW) / colW);
       if (musicCh_ < musicFirstCh_) musicFirstCh_ = musicCh_;
       if (musicCh_ >= musicFirstCh_ + visibleCols) musicFirstCh_ = musicCh_ - visibleCols + 1;
@@ -1777,6 +1778,12 @@
           }
         }
         if (r == musicRow_) Primitives::strokeRect(controlRenderer_, rowRect, cursorInk);
+      }
+      // A red frame while the keys write notes, seen from across the room (as in Renoise).
+      if (musicEdit_) {
+        for (int k = 0; k < uiScaled(2); ++k) {
+          Primitives::strokeRect(controlRenderer_, SDL_Rect {grid.x + k, top + k, grid.w - k * 2, grid.y + grid.h - top - k * 2}, pal.deleteBezel);
+        }
       }
       if (nch > visibleCols) {
         drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {grid.x + uiScaled(2), top + uiScaled(4), numW, gridH},
@@ -1958,15 +1965,38 @@
         const SDL_FRect dst = deckboyToFRect(outRect);
         SDL_RenderTexture(controlRenderer_, musicPreviewTex_, nullptr, &dst);
       }
-      for (const auto& [r, label] : musicTileLabels_) {
-        const SDL_Rect tag {r.x + uiScaled(4), r.y + r.h - monoH - uiScaled(6), std::min(r.w - uiScaled(8), measuredWidthIn(mono, label) + uiScaled(8)), monoH + uiScaled(2)};
+      // One size for every tile's label: the largest at which the longest fits.
+      TTF_Font* tagFont = mono;
+      if (const auto ladder = fontLadders_.find(mono); ladder != fontLadders_.end()) {
+        const auto allFit = [&]() {
+          return std::all_of(musicTileLabels_.begin(), musicTileLabels_.end(), [&](const auto& t) {
+            return measuredWidthIn(tagFont, t.second) + 16 <= t.first.w - uiScaled(8);
+          });
+        };
+        for (int size = ladder->second.baseSize - 1; size >= std::max(9, ladder->second.baseSize * 4 / 5) && !allFit(); --size) {
+          if (TTF_Font* smaller = fontAtSize(mono, size)) tagFont = smaller;
+        }
+      }
+      const int tagH = textLineHeight(tagFont);
+      for (auto& [r, label] : musicTileLabels_) {
+        // Still too long: the name gives way, the note stays.
+        const std::size_t note = label.rfind(' ');
+        while (note != std::string::npos && label.size() > 8 && measuredWidthIn(tagFont, label) + 16 > r.w - uiScaled(8)) {
+          std::size_t at = label.rfind(' ');
+          if (at <= 3) break;
+          do { label.erase(--at, 1); } while (at > 0 && (static_cast<unsigned char>(label[at - 1]) & 0xC0) == 0x80);
+        }
+        const SDL_Rect tag {r.x + uiScaled(4), r.y + r.h - tagH - uiScaled(6), std::min(r.w - uiScaled(8), measuredWidthIn(tagFont, label) + 16), tagH + uiScaled(2)};
         Primitives::fillRect(controlRenderer_, tag, SDL_Color {0, 0, 0, 160});
-        drawTextSafe(controlRenderer_, mono, SDL_Rect {tag.x + uiScaled(4), tag.y, tag.w - uiScaled(4), tag.h}, label, white, false);
+        drawTextSafe(controlRenderer_, tagFont, tag, label, white, false);
       }
       musicTileLabels_.clear();
       Primitives::strokeRect(controlRenderer_, outRect, pal.mid);
-      drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {outRect.x, outRect.y + outRect.h + uiScaled(4), outRect.w, textLineHeight(fontSmall_)},
-                   "a deck plays this as the Tracker source", inkDim);
+      int captionY = outRect.y + outRect.h + uiScaled(4);
+      for (const std::string& l : onTwoLines(fontSmall_, shownText("a deck plays this as the Tracker source"), outRect.w - 16)) {
+        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {outRect.x, captionY, outRect.w, textLineHeight(fontSmall_)}, l, inkDim, false);
+        captionY += textLineHeight(fontSmall_);
+      }
     }
   }
   std::vector<std::pair<SDL_Rect, std::string>> musicTileLabels_;

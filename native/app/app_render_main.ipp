@@ -1186,7 +1186,7 @@
     // was one. (Before that it was drawing as mojibake, which is how the
     // unscaled rect stayed hidden: nobody was looking for a missing arrow
     // while there was a scramble of characters in its place.)
-    const int chevW = std::min(uiScaled(18), std::max(8, styleBtn.w / 6));
+    const int chevW = std::min(uiScaled(26), std::max(8, styleBtn.w / 6));
     drawTextSafe(controlRenderer_, fontSmall_,
                  SDL_Rect {styleBtn.x + uiScaled(6), styleBtn.y,
                            std::max(uiScaled(4), styleBtn.w - chevW - uiScaled(8)),
@@ -4178,8 +4178,13 @@
       const int kTBtnGap = uiScaled(4);
       int btnY = transportRowY;
       int btnX = x;
+      // The nine buttons side by side; on a narrow desk all give way alike,
+      // where the last one stood out past the column.
+      const double rowGive = std::min(1.0, (innerW - kTBtnGap * 8) /
+                                             static_cast<double>(uiScaled(36 + 36 + 42 + 52 + 42 + 36 + 46 * 3)));
       auto drawTCtrl = [&](const std::string& label, int width, QuickAction action,
                            const std::string& tip, UiImageAsset* icon = nullptr) {
+        width = static_cast<int>(width * rowGive);
         SDL_Rect btn {btnX, btnY, width, kTBtnH};
         drawUIPanel(btn, pal.light, pal.deep, pal.mid);
         if (icon && icon->texture) {

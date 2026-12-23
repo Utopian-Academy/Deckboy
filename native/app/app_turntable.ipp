@@ -618,15 +618,7 @@
       // On two lines where one is too short: this is why the record won't turn.
       const std::string all = shownText(says);
       const int most = area.w - uiScaled(24);
-      std::vector<std::string> lines {all};
-      if (measuredWidthIn(fontSmall_, all) > most) {
-        std::size_t cut = std::string::npos;
-        for (std::size_t at = all.find(' '); at != std::string::npos; at = all.find(' ', at + 1)) {
-          if (measuredWidthIn(fontSmall_, all.substr(0, at)) > most) break;
-          cut = at;
-        }
-        if (cut != std::string::npos) lines = {all.substr(0, cut), all.substr(cut + 1)};
-      }
+      const std::vector<std::string> lines = onTwoLines(fontSmall_, all, most);
       int w = 0;
       for (const auto& l : lines) w = std::max(w, std::min(most, measuredWidthIn(fontSmall_, l)) + uiScaled(16));
       const int lineH = textLineHeight(fontSmall_), h = lineH * static_cast<int>(lines.size()) + uiScaled(6);
@@ -825,16 +817,20 @@
     const int rowH = std::max(uiScaled(26), textLineHeight(fontSmall_) + uiScaled(10));
     const int labelH = textLineHeight(fontSmall_) + uiScaled(2);
     // the foot: the look, and back to the plain picture
-    const SDL_Rect foot {side.x, side.y + side.h - rowH, side.w, rowH};
-    const auto footAt = musicRow(foot, {"LOOK", "NEEDLE", "PICTURE"}, uiScaled(3));
-    const SDL_Rect lookBtn = footAt[0], needleBtn = footAt[1], offBtn = footAt[2];
+    // On two rows where one is too short for the three words.
+    const int footGap = uiScaled(3);
+    const bool twoRows = musicLabelW("LOOK") + musicLabelW("NEEDLE") + musicLabelW("PICTURE") + footGap * 2 > side.w;
+    const SDL_Rect foot {side.x, side.y + side.h - rowH * (twoRows ? 2 : 1) - (twoRows ? footGap : 0), side.w, rowH};
+    const auto footAt = twoRows ? musicRow(foot, {"LOOK", "NEEDLE"}, footGap) : musicRow(foot, {"LOOK", "NEEDLE", "PICTURE"}, footGap);
+    const SDL_Rect lookBtn = footAt[0], needleBtn = footAt[1];
+    const SDL_Rect offBtn = twoRows ? SDL_Rect {foot.x, foot.y + rowH + footGap, foot.w, rowH} : footAt[2];
     drawLayoutButton(lookBtn, "LOOK", "", paletteToggleFill(t->lookOpen), pal.deep, fontSmall_);
     drawLayoutButton(needleBtn, "NEEDLE", "", paletteToggleFill(t->needleOpen), pal.deep, fontSmall_);
     layoutHit(needleBtn, LayoutHitKind::Turntable, deckIndex, kTurntableNeedle);
     drawLayoutButton(offBtn, "PICTURE", "", pal.tile, pal.deep, fontSmall_);
     layoutHit(lookBtn, LayoutHitKind::Turntable, deckIndex, kTurntableLook);
     layoutHit(offBtn, LayoutHitKind::Turntable, deckIndex, kTurntableToggle);
-    SDL_Rect room {side.x, side.y, side.w, std::max(0, side.h - rowH - gap)};
+    SDL_Rect room {side.x, side.y, side.w, std::max(0, foot.y - side.y - gap)};
     if (t->needleOpen) {
       drawNeedlePanel(deckIndex, room);
       return;

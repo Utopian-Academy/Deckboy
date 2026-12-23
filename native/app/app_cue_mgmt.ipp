@@ -6717,6 +6717,20 @@
     return measuredWidthIn(font, shownText(text));
   }
 
+  // `shown` (already in the operator's language) on one line, or on two when
+  // one is too short, parted between words. What still does not fit is cut by
+  // the drawing, on the second line.
+  std::vector<std::string> onTwoLines(TTF_Font* font, const std::string& shown, int width) const {
+    if (measuredWidthIn(font, shown) <= width) return {shown};
+    std::size_t cut = std::string::npos;
+    for (std::size_t at = shown.find(' '); at != std::string::npos; at = shown.find(' ', at + 1)) {
+      if (measuredWidthIn(font, shown.substr(0, at)) > width) break;
+      cut = at;
+    }
+    if (cut == std::string::npos || cut == 0) return {shown};
+    return {shown.substr(0, cut), shown.substr(cut + 1)};
+  }
+
   // `localise` false draws the text as it is: for what is the SHOW's rather
   // than the desk's -- a presenter's notes, the prompter's script -- which no
   // catalogue may reword and no cypher may scramble on the screen somebody

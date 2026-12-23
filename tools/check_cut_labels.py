@@ -21,10 +21,13 @@ import deckboy_harness
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # English texts that may be shortened: what the operator typed, not a label.
-KNOWN = ()
+KNOWN = ("Test Tone 1kHz",)
 
 # A label cut below this share of the width it wanted has lost its meaning.
 STUMP = 0.6
+# Longer than this is a sentence (the face's greetings), not a label: its start
+# still says what it is.
+SENTENCE = 380
 
 SIZE = ("1440", "900")
 
@@ -50,7 +53,8 @@ RUNS = [
                   ("tracker effects", ("MUSIC VIEW FX 1 SOUND",)),
                   ("tracker picture effects", ("MUSIC VIEW FX 1 PICTURE",)),
                   ("tracker mixer", ("MUSIC VIEW MIX",)),
-                  ("turntables", ("LAYOUT console",)),
+                  ("console", ("LAYOUT console",)),
+                  ("turntables", ("LAYOUT clipgrid",)),
                   ("desk, edit", ("LAYOUT classic", "LAYOUT edit"))]),
 ] + [("settings %s" % tab, ("--settings", tab), [("settings %s" % tab, ())])
      for tab in ("0", "1", "2", "3.0", "3.1", "3.2", "3.3", "3.4", "4", "5", "6")]
@@ -98,7 +102,7 @@ def main():
         for (place, text), (wanted, had) in sorted(found[lang].items()):
             if text in KNOWN:
                 continue
-            stump = had < STUMP * wanted
+            stump = had < STUMP * wanted and wanted < SENTENCE
             if lang == "en" or stump:
                 failed += 1
                 print("FAIL %-8s %-24s %4d of %4d  %s" % (lang, place, had, wanted, text[:90]))

@@ -58,6 +58,11 @@
 #endif
 
 namespace deckboy::platform {
+// Callers that may wait at the door at once. At 8 the ninth was dropped by the
+// system and tried again a whole second later: a button pressed on a busy desk
+// came a second late.
+inline constexpr int kListenBacklog = 64;
+
 inline std::string socketAddressToString(const sockaddr_in& address);
 inline std::string ipv4AddressToString(const sockaddr_in& address) {
   const auto* octets = reinterpret_cast<const unsigned char*>(&address.sin_addr.s_addr);
@@ -283,7 +288,7 @@ inline SocketHandle createBoundSocket(int type, int port, bool shouldListen, boo
     return kInvalidSocket;
   }
 
-  if (shouldListen && listen(socketHandle, 8) != 0) {
+  if (shouldListen && listen(socketHandle, kListenBacklog) != 0) {
     closeSocket(socketHandle);
     return kInvalidSocket;
   }
@@ -365,7 +370,7 @@ inline SocketHandle createBoundSocket(int type, int port, bool shouldListen, boo
     return kInvalidSocket;
   }
 
-  if (shouldListen && ::listen(s, 8) != 0) {
+  if (shouldListen && ::listen(s, kListenBacklog) != 0) {
     closesocket(s);
     return kInvalidSocket;
   }

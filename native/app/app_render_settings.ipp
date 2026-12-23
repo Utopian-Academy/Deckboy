@@ -2437,7 +2437,7 @@
       // card here is ever found to drift the way that one did.
       // Two columns of about the same height on each tab.
       // THIS DESK: the name row and the line saying where it is used.
-      const int thisDeskH = stackH({sRowH, sLineH});
+      const int thisDeskH = stackH({sRowH, sLineH, sLineH});
       // The fixture patch: a row a fixture, the ADD row and a note.
       const int fixturesH = stackH({sLineH, sRowH, sRowH}) +
                             static_cast<int>(project_.fixtures.size()) * (sRowH + sGap);
@@ -2517,9 +2517,10 @@
                              named ? project_.deskName : std::string("not set (Deckboy)"),
                              settingsStateInk(named));
         settingsBtns_.push_back({nameRow, kSettingsActionDeskNamePrompt, "desk_name"});
-        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect{tdX, tdY, tdW, sLineH},
-                     "Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.",
-                     pal.inkSoft);
+        for (const std::string& l : onTwoLines(fontSmall_, shownText("Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change."), tdW - 16)) {
+          drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect{tdX, tdY, tdW, sLineH}, l, pal.inkSoft, false);
+          tdY += sLineH;
+        }
       }
       }   // NETWORK: this desk
       if (controlTab) {   // CONTROL: MIDI, remote control, OSC query, vMix
