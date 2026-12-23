@@ -6538,3 +6538,17 @@ your colours	你的顏色
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	顏色組:夜店、冰、日落、迷幻、單色、糖果,或在下方逐一挑選的你的顏色
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	飛過的東西:全部、形狀、燈光、玩具,或只有你自己的畫面、標誌和模型
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	你的畫面出現在哪裡:自己的面板上,還有立方體的螢幕、燈籠的窗格和彩帶上
+general	通用
+animation	動畫
+{1} (upscaled x{2})	{1}（放大 x{2}）
+could not make the upscaled copy	無法產生放大副本
+upscaled copy ready, after the original	放大副本已就緒，位於原片之後
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE：模型為 GENERAL 或 ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] 或 STATUS
+the frames need about {1} GB free beside the show	影格數所需：演出旁約 {1} GB 可用空間
+making {1}%	正在產生 {1}%
+no upscaler	無放大程式
+upscale copy	產生放大副本
+upscale queued: the copy arrives as a new cue after this one	已加入放大佇列：副本會作為新 cue 出現在此 cue 之後
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	由 Real-ESRGAN 在編碼器佇列中產生的更清晰、更大的副本。它會作為新 cue 出現在此 cue 之後，此 cue 保留原檔案
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	放大需要 Real-ESRGAN：在 github.com/xinntao/Real-ESRGAN 的 Releases 中，下載適用於這台電腦的 realesrgan-ncnn-vulkan zip，把程式和它的 models 資料夾放到 {1}

@@ -6556,3 +6556,17 @@ your colours	tu lumaku
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Lumaseti: tamdeka, kisnira, lumtokran, zarluma, una luma, kisveka, o tu, piki una una nira
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Kaku zartiri: ala, patku, lumaku, pikaku, o tu veka, lumdeka e patku ana
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Kae tu veka mira: deka mira, e kaku vekadekaku, lumkara fenaku e retaku
+general	alo
+animation	setveka
+{1} (upscaled x{2})	{1} (vakiso x{2})
+could not make the upscaled copy	Va pel grali vakisvela
+upscaled copy ready, after the original	vakisvela pono, novtok munveka
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: pata GENERAL | ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] | STATUS
+the frames need about {1} GB free beside the show	vekaku peni ~{1} GB feso kaea vekarana ran
+making {1}%	grali {1}%
+no upscaler	va vakiswia
+upscale copy	vakisveli
+upscale queued: the copy arrives as a new cue after this one	vakisvela dora penrana: vela lani novo veka dop nakae
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Rano vakiso vela, Real-ESRGAN grali dora Grawiapenrana. Lani novo veka dop nakae; veka nakae guri ta gura
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Va pel vakisveli va Real-ESRGAN: mun github.com/xinntao/Real-ESRGAN, Releases, tiri realesrgan-ncnn-vulkan zip go jana nakae so lani janagra so ta models kara dora {1}

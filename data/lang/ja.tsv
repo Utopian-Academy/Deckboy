@@ -6545,3 +6545,17 @@ your colours	自分の色
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	色のセット:クラブ、アイス、夕焼け、アシッド、モノ、キャンディ、または下で1色ずつ選ぶ自分の色
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	飛んでいくもの:すべて、形、光、おもちゃ、または自分の映像・ロゴ・モデルだけ
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	映像が映る場所:専用パネル、さらにキューブのスクリーン、ランタンの窓、リボンにも
+general	汎用
+animation	アニメ
+{1} (upscaled x{2})	{1} (x{2} アップスケール)
+could not make the upscaled copy	アップスケールしたコピーを作成できませんでした
+upscaled copy ready, after the original	アップスケールしたコピーの準備完了。元の後ろに配置
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: モデルは GENERAL または ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] または STATUS
+the frames need about {1} GB free beside the show	フレームにはショーと同じ場所に約{1} GBの空きが必要です
+making {1}%	作成中 {1}%
+no upscaler	アップスケーラーなし
+upscale copy	アップスケールコピー
+upscale queued: the copy arrives as a new cue after this one	アップスケールを待機列に追加: コピーはこのキューの後に新しいキューとして届きます
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	エンコーダーの待機列でReal-ESRGANが作る、より鮮明で大きなコピー。このキューの後に新しいキューとして届き、このキューは元のファイルを保持します
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	アップスケールにはReal-ESRGANが必要です: github.com/xinntao/Real-ESRGAN の Releases から、このコンピューター用の realesrgan-ncnn-vulkan zip を取得し、プログラムと models フォルダーを {1} に置いてください

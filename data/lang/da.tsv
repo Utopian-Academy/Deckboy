@@ -6472,3 +6472,17 @@ your colours	dine farver
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Farvesættet: klub, is, solnedgang, syre, mono, slik eller dine, valgt én ad gangen herunder
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Hvad der flyver forbi: alt, former, lys, legetøj eller kun dit eget billede, logo og modeller
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Hvor dit billede vises: på dets egne paneler, og så også på kubernes skærme, lygternes ruder og båndene
+general	generel
+{1} (upscaled x{2})	{1} (opskaleret x{2})
+could not make the upscaled copy	kunne ikke lave den opskalerede kopi
+upscaled copy ready, after the original	opskaleret kopi klar, efter originalen
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: modellen er GENERAL eller ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] eller STATUS
+the frames need about {1} GB free beside the show	billederne kræver ca. {1} GB fri plads ved siden af showet
+making {1}%	laver {1}%
+no upscaler	ingen opskalerer
+upscale copy	opskaleret kopi
+upscale queued: the copy arrives as a new cue after this one	opskalering i kø: kopien kommer som ny cue efter denne
+How much bigger the upscaled copy is (2, 3 or 4 times), and for what: camera pictures (general) or drawn ones (animation)	Hvor meget større den opskalerede kopi er (2, 3 eller 4 gange), og til hvad: kamerabilleder (generel) eller tegnede (animation)
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	En skarpere, større kopi lavet af Real-ESRGAN i koderens kø. Den kommer som ny cue efter denne, som beholder sin fil
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Opskalering kræver Real-ESRGAN: fra github.com/xinntao/Real-ESRGAN, Releases, hent realesrgan-ncnn-vulkan-zip'en til denne computer, og læg programmet og dets models-mappe i {1}

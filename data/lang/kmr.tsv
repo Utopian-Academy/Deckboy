@@ -6532,3 +6532,17 @@ your colours	rengên te
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Koma rengan: klûb, cemed, rojava, asîd, mono, şekir, an yên te ku li jêr yek bi yek têne hilbijartin
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Çi di ber re difire: her tişt, şekil, ronahî, lîstok, an tenê wêne, logo û modelên te bi xwe
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Wêneyê te li ku xuya dibe: li ser panelên wî bi xwe, paşê li ser ekranên kûban, camên feneran û şerîtan jî
+general	giştî
+animation	anîmasyon
+{1} (upscaled x{2})	{1} (mezinkirî x{2})
+could not make the upscaled copy	kopiya mezinkirî nehat çêkirin
+upscaled copy ready, after the original	kopiya mezinkirî amade ye, li pey ya orjînal
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: modela GENERAL an jî ANIMATION e
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] an jî STATUS
+the frames need about {1} GB free beside the show	çarçove nêzîkî {1} GB cihê vala li kêleka pêşandanê dixwazin
+making {1}%	tê çêkirin {1}%
+no upscaler	mezinker tune
+upscale copy	kopiya mezinkirî çêke
+upscale queued: the copy arrives as a new cue after this one	mezinkirin ket rêzê: kopî wekî cueyeke nû piştî vê tê
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Kopiyeke tûjtir û mezintir ku Real-ESRGAN di rêza kodkerê de çêdike. Wekî cueyeke nû piştî vê tê, ku pelê xwe diparêze
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Ji bo mezinkirinê Real-ESRGAN pêwîst e: ji github.com/xinntao/Real-ESRGAN, Releases, zip-a realesrgan-ncnn-vulkan ji bo vê kompîterê bigire û bernameyê û peldanka wê ya models têxe {1}

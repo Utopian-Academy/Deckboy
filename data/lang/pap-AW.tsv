@@ -6504,3 +6504,16 @@ your colours	bo colornan
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	E set di color: club, ijs, solo baha, acido, mono, dushi, of di bo, scogi un pa un aki bou
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Kico ta bula pasa: tur cos, forma, lus, wega, of djis bo mes potret, logo i modelonan
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Unda bo potret ta mustra: riba su mes panelnan, despues tambe riba e scermnan di e cubonan, e glasnan di e lanternanan i e cintanan
+animation	animacion
+{1} (upscaled x{2})	{1} (agranda x{2})
+could not make the upscaled copy	no por a traha e copia agranda
+upscaled copy ready, after the original	copia agranda cla, despues di e original
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: e modelo ta GENERAL of ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] of STATUS
+the frames need about {1} GB free beside the show	e frame-nan mester mas o menos {1} GB liber banda di e show
+making {1}%	ta traha {1}%
+no upscaler	sin agrandador
+upscale copy	copia agranda
+upscale queued: the copy arrives as a new cue after this one	agrandamento den fila: e copia ta yega como un cue nobo despues di esaki
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Un copia mas skerpi i mas grandi traha pa Real-ESRGAN den e fila di Codificado. E ta yega como un cue nobo despues di esaki, cu ta keda cu su archivo
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Pa agranda bo mester di Real-ESRGAN: for di github.com/xinntao/Real-ESRGAN, Releases, tuma e zip realesrgan-ncnn-vulkan pa e computer aki i pone e programa i su caha models paden {1}

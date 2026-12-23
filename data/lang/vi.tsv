@@ -6523,3 +6523,17 @@ your colours	màu của bạn
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Bộ màu: club, băng, hoàng hôn, acid, đơn sắc, kẹo, hoặc màu của bạn chọn từng cái bên dưới
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Thứ gì bay qua: tất cả, hình khối, đèn, đồ chơi, hoặc chỉ hình, logo và mô hình của riêng bạn
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Hình của bạn hiện ở đâu: trên các tấm riêng của nó, rồi cả màn hình của khối lập phương, ô kính đèn lồng và dải băng
+general	tổng quát
+animation	hoạt hình
+{1} (upscaled x{2})	{1} (phóng to x{2})
+could not make the upscaled copy	không thể tạo bản sao phóng to
+upscaled copy ready, after the original	bản sao phóng to đã sẵn sàng, nằm sau bản gốc
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: mô hình là GENERAL hoặc ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] hoặc STATUS
+the frames need about {1} GB free beside the show	các khung hình cần khoảng {1} GB trống cạnh show
+making {1}%	đang tạo {1}%
+no upscaler	không có bộ phóng to
+upscale copy	tạo bản sao phóng to
+upscale queued: the copy arrives as a new cue after this one	đã xếp hàng phóng to: bản sao sẽ thành cue mới sau cue này
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Bản sao lớn hơn, nét hơn do Real-ESRGAN tạo trong hàng đợi bộ mã hóa. Nó thành cue mới sau cue này, cue này vẫn giữ tệp của mình
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Phóng to cần Real-ESRGAN: từ github.com/xinntao/Real-ESRGAN, mục Releases, tải tệp zip realesrgan-ncnn-vulkan cho máy này rồi đặt chương trình và thư mục models của nó vào {1}

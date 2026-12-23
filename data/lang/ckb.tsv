@@ -6541,3 +6541,17 @@ your colours	ڕەنگەکانی تۆ
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	کۆمەڵە ڕەنگ: کلەب، سەهۆڵ، خۆرئاوا، ترش، تاکڕەنگ، شیرینی، یان هی تۆ کە لە خوارەوە یەک یەک هەڵدەبژێردرێن
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	چی بە تەنیشتدا دەفڕێت: هەموو شت، شێوەکان، ڕووناکییەکان، یارییەکان، یان تەنها وێنە و لۆگۆ و مۆدێلەکانی خۆت
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	وێنەکەت لە کوێ دەردەکەوێت: لەسەر تەختەکانی خۆی، پاشان لەسەر شاشەی چوارگۆشەکان و شووشەی فانۆسەکان و پەتکەکانیش
+general	گشتی
+animation	ئەنیمەیشن
+{1} (upscaled x{2})	{1} (گەورەکراو x{2})
+could not make the upscaled copy	نەتوانرا کۆپیی گەورەکراو دروست بکرێت
+upscaled copy ready, after the original	کۆپیی گەورەکراو ئامادەیە، دوای ئەسڵەکە
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: مۆدێل دەبێت GENERAL یان ANIMATION بێت
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] یان STATUS
+the frames need about {1} GB free beside the show	چوارچێوەکان نزیکەی {1} GB شوێنی بەتاڵیان پێویستە لە تەنیشت نمایشەکە
+making {1}%	دروستکردن {1}%
+no upscaler	گەورەکەر نییە
+upscale copy	کۆپیی گەورەکراو
+upscale queued: the copy arrives as a new cue after this one	گەورەکردن لە ڕیزدایە: کۆپییەکە وەک cue یەکی نوێ دوای ئەم cue یە دێت
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	کۆپییەکی ڕوونتر و گەورەتر کە Real-ESRGAN لە ڕیزی کۆدکەردا دروستی دەکات. وەک cue یەکی نوێ دوای ئەم cue یە دێت، کە پەڕگەکەی خۆی دەهێڵێتەوە
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	گەورەکردن پێویستی بە Real-ESRGAN هەیە: لە github.com/xinntao/Real-ESRGAN، Releases، zipی realesrgan-ncnn-vulkan بۆ ئەم کۆمپیوتەرە وەربگرە و بەرنامەکە و بوخچەی models ەکەی لە {1} دابنێ

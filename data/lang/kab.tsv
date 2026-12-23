@@ -6473,3 +6473,17 @@ your colours	initen-ik
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Agraw n yiniten: kelleb, adfel, tafukt teɣli, asid, yiwen n yini, tikarmusin, neɣ inek, yettwafernen yiwen yiwen ddaw-a
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Acu i yettafgen: kullec, talɣiwin, tafatin, imsuraren, neɣ ala tugna-k, ulugu-k d yimudam-ik
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Anida i d-tettban tugna-k: ɣef yigalisen-ines, syin ɣef yigdilen n yigumbas, iẓuran n lfenarat akked tiseɣwan
+general	amatu
+animation	asmussu
+{1} (upscaled x{2})	{1} (yettwasimɣer x{2})
+could not make the upscaled copy	ur izmir ara ad yexdem anɣel yettwasimɣren
+upscaled copy ready, after the original	anɣel yettwasimɣren iheyya, deffir n uneṣli
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: tamudemt d GENERAL neɣ ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] neɣ STATUS
+the frames need about {1} GB free beside the show	tugniwin ḥwaǧent azal n {1} GB ilelli ɣer yidis n uskan
+making {1}%	la yettwaxdam {1}%
+no upscaler	ulac amsimɣer
+upscale copy	simɣer anɣel
+upscale queued: the copy arrives as a new cue after this one	asimɣer deg uraǧu: anɣel ad d-yas d cue amaynut deffir n wayagi
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Anɣel ibanen ugar, yemɣer ugar, i yexdem Real-ESRGAN deg uraǧu n usettengal. Ad d-yas d cue amaynut deffir n wayagi, ara yeḥrezen afaylu-ines
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Asimɣer yesra Real-ESRGAN: seg github.com/xinntao/Real-ESRGAN, Releases, awi zip realesrgan-ncnn-vulkan i uselkim-agi, sers ahil d ukaram-is models deg {1}
