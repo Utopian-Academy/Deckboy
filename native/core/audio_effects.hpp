@@ -595,6 +595,11 @@ struct AudioEffectContext {
   // the desk runs at unless the operator chooses otherwise.
   double sampleRate = 48000.0;
 
+  // A SEND TRACK gives back only what its echo or its room makes: the dry
+  // sound is already in the mix from the channel that fed it, and a second
+  // copy would just make that channel louder. False everywhere else.
+  bool returnsOnly = false;
+
   // ── The picture, as the frame the audio is playing under ──
   float luma = 0.5f;          // 0-1, the frame's average brightness
   float motion = 0.0f;        // 0-1, how much of it changed since the last one
@@ -1124,6 +1129,7 @@ struct AudioEffect {
   // design -- a plugin's state is the plugin's business, and the four mapped
   // parameters above are what Deckboy claims to understand.
   std::string pluginState;
+  bool operator==(const AudioEffect&) const = default;
 };
 
 // ── THE HOLE IN THE CHAIN ───────────────────────────────────────────────────
@@ -1292,6 +1298,7 @@ inline AudioEffect audioEffectDefaults(AudioEffectKind kind) {
       fx.amount = 1.0f;
       fx.paramA = fx.paramB = fx.paramC = fx.paramD = 0.5f;
       break;
+    case AudioEffectKind::Eq:   // returned above
     case AudioEffectKind::None:
     case AudioEffectKind::Count:
       break;
@@ -1934,8 +1941,8 @@ inline void applyAudioEffectStack(std::vector<double>& samples,
           // meant amount 100% removed the speaker entirely and left only the
           // echo, and with a one-second time and a half-second cue that is a
           // cue which plays silence.
-          samples[i * 2] += wet * dl;
-          samples[i * 2 + 1] += wet * dr;
+          samples[i * 2] = (ctx.returnsOnly ? 0.0 : samples[i * 2]) + wet * dl;
+          samples[i * 2 + 1] = (ctx.returnsOnly ? 0.0 : samples[i * 2 + 1]) + wet * dr;
         }
         break;
       }
@@ -1972,7 +1979,7 @@ inline void applyAudioEffectStack(std::vector<double>& samples,
             slot.line[slot.writeAt * 2 + c] = samples[i * 2 + c] + sum * 0.7;
             // A send, for the same reason the delay is one: putting a source
             // in a room does not mean removing the source.
-            samples[i * 2 + c] += wet * sum;
+            samples[i * 2 + c] = (ctx.returnsOnly ? 0.0 : samples[i * 2 + c]) + wet * sum;
           }
           slot.writeAt = (slot.writeAt + 1) % maxDelay;
         }
