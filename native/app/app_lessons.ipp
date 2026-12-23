@@ -210,6 +210,16 @@
     return SDL_Rect {};
   }
 
+  // The tracker lesson works on pattern 00: the page there, the music
+  // stopped (it followed the song on past 00), the cursor on the Tune channel.
+  void lessonTrackerToPatternZero(int row) {
+    if (musicPlaying()) musicStop();
+    musicPattern_ = 0;
+    musicOrderPos_ = 0;
+    musicRow_ = row;
+    musicCh_ = 0;
+  }
+
   // The LAST control registered for an action: where a readout and a button
   // share one (the timer's clock face and its START/STOP both run the clock),
   // the button is drawn after, and the card says "press START".
@@ -741,6 +751,9 @@
       lessonSpokenWas_.reset();
     }
     stopAllDecksForLesson();
+    // The tracker lesson's song: the music engine plays a copy of the show's
+    // song, and the practice show is about to be handed back.
+    musicStop();
     handDeskBack({tutorial_.returnTo, tutorial_.outputsWere, tutorial_.dimmerWas});
     tutorial_.lesson = 0;
     if (finished) {

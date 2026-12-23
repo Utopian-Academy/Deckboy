@@ -64,6 +64,7 @@
   std::map<SDL_Keycode, int> musicHeldKeys_;   // a note key held -> its channel
   std::uint64_t musicLastAudioMs_ = 0;
   std::uint64_t musicStreamRetryMs_ = 0;
+  int musicPlays_ = 0;   // every start, song or pattern
   bool musicRendering_ = false;
   std::string musicRenderResult_;
 
@@ -390,6 +391,7 @@
   // ---- transport ---------------------------------------------------------------
   void musicPlay(bool pattern, bool fromCursor = false) {
     musicNormalise();
+    ++musicPlays_;   // the tracker lesson's "press > SONG" sees a new start
     auto& live = deckboy::music::Live::get();
     std::lock_guard<std::mutex> lock(live.mutex());
     live.clearStartedByDeck();
@@ -881,8 +883,9 @@
   // and inside a Mac app bundle writing there breaks the signature -- so they
   // go beside the show, or, for a show never saved, where the example shows
   // go: Documents/Deckboy Examples.
-  bool musicOpenDemo(std::string* why = nullptr) {
-    const fs::path demo = Paths::dataDir() / "demos" / "tracker-demo.poop";
+  // file: which of data/demos' songs (the tracker lesson opens the Collage).
+  bool musicOpenDemo(std::string* why = nullptr, const char* file = "tracker-demo.poop") {
+    const fs::path demo = Paths::dataDir() / "demos" / file;
     std::error_code ec;
     if (!fs::exists(demo, ec)) {
       if (why) *why = "the demo song is not in this download";
@@ -929,6 +932,10 @@
         const fs::path rel = fs::relative(out, currentProjectFile_.parent_path(), ec);
         if (!ec && !rel.empty()) I.video = rel.generic_string();
       }
+    }
+    if (!imp.credits.empty()) {
+      std::ofstream f(folder / "CREDITS.txt", std::ios::binary);
+      f.write(imp.credits.data(), static_cast<std::streamsize>(imp.credits.size()));
     }
     musicStop();
     pushUndoSnapshot();
@@ -1855,7 +1862,7 @@
         return false;
       }
     }
-    if (seconds <= 0.0) seconds = musicSongSeconds() + 1.0;
+    if (seconds <= 0.0) seconds = musicSongSeconds() + 2.0;   // the song once, and its last notes ringing out
     seconds = std::clamp(seconds, 0.5, 600.0);
     w = std::clamp(w, 64, 3840) & ~1;
     h = std::clamp(h, 64, 3840) & ~1;
@@ -1869,6 +1876,7 @@
       const auto makeEngine = [&](deckboy::music::Engine& e) {
         e.setSong(song.get());
         for (std::size_t i = 0; i < media.size(); ++i) e.setMedia(static_cast<int>(i + 1), media[i]);
+        e.playOnce(true);   // the file ends where the song does, not a second into its start
         e.play(deckboy::music::Engine::Mode::Song);
       };
       // the sound

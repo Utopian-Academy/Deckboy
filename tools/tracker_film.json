@@ -1,0 +1,172 @@
+{
+  "about": "The shots of tools/film_tracker_video.py: which view of Deckboy each part of the song shows, and the feature each caption names while its shot shows it. Positions are ORDER:ROW in hex; END is the song's end. Crops are fractions x0,y0,x1,y1 of the desk's snapshot at ui_scale 1.5 on a 1920x1080 screen (a 2400x1350 snapshot), each 1080x960 when scaled. A view with \"clip\" is a silent clip filmed elsewhere at the real tempo, from tools/film_tracker_video.py --clips; its crop is of the clip's frame.",
+  "views": [
+    {
+      "name": "tune",
+      "setup": [],
+      "crop": [
+        0.1857,
+        0.3237,
+        0.514,
+        0.8425
+      ]
+    },
+    {
+      "name": "drums",
+      "setup": [
+        "KEY Tab",
+        "KEY Tab",
+        "KEY Tab",
+        "KEY Tab",
+        "KEY Tab"
+      ],
+      "crop": [
+        0.1857,
+        0.3237,
+        0.514,
+        0.8425
+      ]
+    },
+    {
+      "name": "mixer",
+      "setup": [
+        "MUSIC VIEW MIX"
+      ],
+      "crop": [
+        0.1217,
+        0.1719,
+        0.4383,
+        0.6726
+      ]
+    },
+    {
+      "name": "render",
+      "setup": [],
+      "crop": [
+        0.1857,
+        0.176,
+        0.6541,
+        0.916
+      ]
+    },
+    {
+      "name": "vst",
+      "clip": "tracker-mixer-vst.mp4",
+      "clip_from": "04:00",
+      "about": "Filmed on a PC with the VST3s (Windy, 2026-12-23, branch claude/site-shot-mixer, promo/site-video): the mixer with the VST mix loaded, 1920x1080 at ui scale 1.5, framed on the selected strip's chain, which names PSP VintageWarmer2 in full.",
+      "crop": [
+        0.051,
+        0.1074,
+        0.5927,
+        0.963
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "from": "00:00",
+      "to": "00:3F",
+      "view": "tune"
+    },
+    {
+      "from": "01:00",
+      "to": "01:1F",
+      "view": "tune"
+    },
+    {
+      "from": "01:20",
+      "to": "01:3F",
+      "view": "mixer"
+    },
+    {
+      "from": "02:00",
+      "to": "02:1F",
+      "view": "tune"
+    },
+    {
+      "from": "02:20",
+      "to": "02:3F",
+      "view": "drums"
+    },
+    {
+      "from": "03:00",
+      "to": "03:1F",
+      "view": "mixer"
+    },
+    {
+      "from": "03:20",
+      "to": "03:3F",
+      "view": "tune"
+    },
+    {
+      "from": "04:00",
+      "to": "04:1F",
+      "view": "vst"
+    },
+    {
+      "from": "04:20",
+      "to": "04:3F",
+      "view": "drums"
+    },
+    {
+      "from": "05:00",
+      "to": "05:2F",
+      "view": "render"
+    },
+    {
+      "from": "05:30",
+      "to": "END",
+      "view": "tune"
+    }
+  ],
+  "lanes": {
+    "from": "00:10",
+    "to": "00:2F",
+    "columns": [
+      [
+        95,
+        375
+      ],
+      [
+        408,
+        688
+      ],
+      [
+        720,
+        1074
+      ]
+    ]
+  },
+  "captions": [
+    {
+      "from": "00:00",
+      "to": "00:2F",
+      "text": "Every note plays a video clip, picture and sound together"
+    },
+    {
+      "from": "01:00",
+      "to": "01:1F",
+      "text": "Automate effects from the pattern"
+    },
+    {
+      "from": "01:20",
+      "to": "01:3F",
+      "text": "Fader, pan and sends on every channel"
+    },
+    {
+      "from": "03:00",
+      "to": "03:1F",
+      "text": "Video effects on every channel"
+    },
+    {
+      "from": "04:00",
+      "to": "04:1F",
+      "text": "VST3 effects and instruments"
+    },
+    {
+      "from": "05:00",
+      "to": "05:2F",
+      "text": "Render the song to a video file"
+    }
+  ]
+}

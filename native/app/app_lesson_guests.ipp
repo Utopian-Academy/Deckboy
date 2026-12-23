@@ -21,7 +21,8 @@
   // ("do we NEED a 2nd sports themed thing?"); Donna Wheel (Vanna White),
   // June O'Neil (April O'Neil), Wallis and Grommet (Wallace and Gromit; a
   // grommet is also what a cable goes through), Turnip Top (Carrot Top),
-  // Chef Bork (the Swedish Chef), Optimus Primetime (Optimus Prime) and Deft
+  // Chef Bork (the Swedish Chef), Madame Hex (nobody: the tracker
+  // lesson's bandleader, who counts in hexadecimal), Optimus Primetime (Optimus Prime) and Deft
   // Funk (Daft Punk, who speak only in visor text). Sixteen by
   // twenty, in the teachers' letters and the theme's inks, so they sit on the
   // card beside Dr. Pixel and the Professor on every colourway. A off-white
@@ -619,6 +620,29 @@
          "RKKKKKKKKKKKKKKR",
          "KKKKKKKKKKKKKKKK"},
         7, {4, 5, 10, 11, -1, -1}, 10, {6, 7, 8, 9}},
+      {"MADAME HEX",
+        {
+         "......AAAA......",
+         ".....AAAAAA.....",
+         "......AAAA......",
+         "...AAAAAAAAAA...",
+         "..AAAAAAAAAAAA..",
+         "..AASSSSSSSSAA..",
+         "..ASSSSSSSSSSA..",
+         "..AGGGGSSGGGGA..",
+         "..AGWEGGGGWEGA..",
+         "..AGGGGSSGGGGA..",
+         "...SSSSDDSSSS...",
+         "...SSSSSSSSSS...",
+         "....SSRRRRSS....",
+         ".....SSSSSS...Y.",
+         "......SSSS...Y..",
+         "..KKKKCCCCKKSS..",
+         ".KKKKKCRRCKKKK..",
+         "KKKKKKCCCCKKKKK.",
+         "KKKKKKKCCKKKKKKK",
+         "KKKKKKKKKKKKKKKK"},
+        8, {4, 5, 10, 11, -1, -1}, 12, {6, 7, 8, 9}},
     };
     if (!name) return nullptr;
     for (const GuestFace& face : kFaces) {
