@@ -3188,7 +3188,7 @@ class Mini {
       if (arg.empty() || upper(arg) == "NEXT") { cycleGlide(); return ok(); }
       try {
         size_t used = 0;
-        const double sec = std::stod(arg, &used);
+        const double sec = deckboy::core::utils::finiteStod(arg, &used);
         if (used != arg.size() || !(sec >= 0.0 && sec <= 10.0)) return err("seconds, 0-10 (0 is a cut)");
         glideSeconds_ = sec;
         return ok();
@@ -3302,7 +3302,7 @@ class Mini {
     }
     if (verb == "SPEED") {
       double v = 0.0;
-      try { v = std::stod(arg); } catch (...) { return err("SPEED 0.25-4"); }
+      try { v = deckboy::core::utils::finiteStod(arg); } catch (...) { return err("SPEED 0.25-4"); }
       if (v < 0.25 || v > 4.0) return err("SPEED 0.25-4");
       setSpeed(v);
       return ok();
@@ -3323,7 +3323,7 @@ class Mini {
       const std::string a = upper(arg);
       if (a == "OFF") { abA_ = abB_ = -1.0; return ok(); }
       if (parts.size() >= 3) {
-        try { abA_ = std::stod(parts[1]); abB_ = std::stod(parts[2]); } catch (...) { return err("ABLOOP <a> <b> | OFF"); }
+        try { abA_ = deckboy::core::utils::finiteStod(parts[1]); abB_ = deckboy::core::utils::finiteStod(parts[2]); } catch (...) { return err("ABLOOP <a> <b> | OFF"); }
         if (abB_ <= abA_) { abA_ = abB_ = -1.0; return err("B must come after A"); }
         engine_->seek(abA_);
         return ok();
@@ -3381,7 +3381,7 @@ class Mini {
       auto n = cueArg();
       if (!n || parts.size() < 3) return err("STILL <cue> <seconds>");
       double secs = 0.0;
-      try { secs = std::stod(parts[2]); } catch (...) { return err("STILL <cue> <seconds>"); }
+      try { secs = deckboy::core::utils::finiteStod(parts[2]); } catch (...) { return err("STILL <cue> <seconds>"); }
       if (secs <= 0.0) return err("seconds must be more than 0");
       Cue& c = cues_[static_cast<std::size_t>(*n)];
       if (c.kind != CueKind::Image) return err("cue " + arg + " is not a still");

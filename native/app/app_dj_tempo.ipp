@@ -220,7 +220,7 @@
       return;
     }
     if (sub == "SET") {
-      const double bpm = parts.size() > 2 ? std::atof(parts[2].c_str()) : 0.0;
+      const double bpm = parts.size() > 2 ? deckboy::core::utils::finiteAtofD(parts[2].c_str()) : 0.0;
       if (bpm < 20.0 || bpm > 400.0) {
         failRemoteCommand("TEMPO SET: a BPM from 20 to 400");
         return;

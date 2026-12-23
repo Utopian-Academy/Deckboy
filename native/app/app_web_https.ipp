@@ -337,7 +337,9 @@
       setWebHttpsEnabled(sub == "ON");
       report();
     } else if (sub == "PORT" && parts.size() > 3) {
-      const int port = std::atoi(parts[3].c_str());
+      const bool digits = !parts[3].empty() && parts[3].size() <= 5 &&
+        parts[3].find_first_not_of("0123456789") == std::string::npos;
+      const int port = digits ? std::atoi(parts[3].c_str()) : 0;
       if (port < 1 || port > 65535) {
         failRemoteCommand("PORT: 1-65535");
         return;

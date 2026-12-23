@@ -615,11 +615,28 @@
     // What it is waiting for, over the foot of the platter.
     const std::string says = cue ? turntableSays(deckIndex) : std::string();
     if (!says.empty()) {
-      const std::string text = ellipsizeToPixelWidth(fontSmall_, deckboy::core::i18n::translate(says), area.w - uiScaled(24));
-      const int h = textLineHeight(fontSmall_) + uiScaled(6), w = measuredTextWidth(fontSmall_, text) + uiScaled(16);
+      // On two lines where one is too short: this is why the record won't turn.
+      const std::string all = shownText(says);
+      const int most = area.w - uiScaled(24);
+      std::vector<std::string> lines {all};
+      if (measuredWidthIn(fontSmall_, all) > most) {
+        std::size_t cut = std::string::npos;
+        for (std::size_t at = all.find(' '); at != std::string::npos; at = all.find(' ', at + 1)) {
+          if (measuredWidthIn(fontSmall_, all.substr(0, at)) > most) break;
+          cut = at;
+        }
+        if (cut != std::string::npos) lines = {all.substr(0, cut), all.substr(cut + 1)};
+      }
+      int w = 0;
+      for (const auto& l : lines) w = std::max(w, std::min(most, measuredWidthIn(fontSmall_, l)) + uiScaled(16));
+      const int lineH = textLineHeight(fontSmall_), h = lineH * static_cast<int>(lines.size()) + uiScaled(6);
       const SDL_Rect plate {static_cast<int>(c.x) - w / 2, area.y + area.h - h - uiScaled(6), w, h};
       drawUIPanel(plate, pal.tile, pal.deep, pal.mid);
-      drawCenteredTextSafe(controlRenderer_, fontSmall_, plate, text, paletteInkOnFill(pal.tile));
+      for (std::size_t i = 0; i < lines.size(); ++i) {
+        drawCenteredTextSafe(controlRenderer_, fontSmall_,
+                             SDL_Rect {plate.x, plate.y + uiScaled(3) + lineH * static_cast<int>(i), plate.w, lineH},
+                             lines[i], paletteInkOnFill(pal.tile), false);
+      }
     }
   }
 
@@ -809,9 +826,8 @@
     const int labelH = textLineHeight(fontSmall_) + uiScaled(2);
     // the foot: the look, and back to the plain picture
     const SDL_Rect foot {side.x, side.y + side.h - rowH, side.w, rowH};
-    const int third = (foot.w - gap * 2) / 3;
-    const SDL_Rect lookBtn {foot.x, foot.y, third, rowH}, needleBtn {foot.x + third + gap, foot.y, third, rowH};
-    const SDL_Rect offBtn {foot.x + (third + gap) * 2, foot.y, foot.w - (third + gap) * 2, rowH};
+    const auto footAt = musicRow(foot, {"LOOK", "NEEDLE", "PICTURE"}, uiScaled(3));
+    const SDL_Rect lookBtn = footAt[0], needleBtn = footAt[1], offBtn = footAt[2];
     drawLayoutButton(lookBtn, "LOOK", "", paletteToggleFill(t->lookOpen), pal.deep, fontSmall_);
     drawLayoutButton(needleBtn, "NEEDLE", "", paletteToggleFill(t->needleOpen), pal.deep, fontSmall_);
     layoutHit(needleBtn, LayoutHitKind::Turntable, deckIndex, kTurntableNeedle);
@@ -936,7 +952,7 @@
     auto number = [&](std::size_t i, double fallback) {
       if (parts.size() <= i) return fallback;
       char* end = nullptr;
-      const double v = std::strtod(parts[i].c_str(), &end);
+      const double v = deckboy::core::utils::finiteStrtod(parts[i].c_str(), &end);
       return end != parts[i].c_str() ? v : std::numeric_limits<double>::quiet_NaN();
     };
     auto needOn = [&]() {
@@ -1004,6 +1020,11 @@
       *field = *rgb & 0xffffff;
       markProjectDirty();
     } else if (verb == "PICTURE" || verb == "LABELPICTURE") {
+      // Said now, not found out from a blank record later.
+      if (!arg.empty() && !deckboy::pathExists(vinylPicturePath(arg))) {
+        failRemoteCommand("TURNTABLE " + verb + ": no such file");
+        return;
+      }
       setVinylPicture(d, verb == "LABELPICTURE", arg);
     } else if (verb != "STATUS") {
       failRemoteCommand("TURNTABLE: ON, OFF, HOLD, RELEASE, JOG, MOVE, NUDGE, PRESSING, RECORD, LABEL, COLOUR, PICTURE, LABELPICTURE, NEEDLE or STATUS");

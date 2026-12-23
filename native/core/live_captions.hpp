@@ -60,7 +60,7 @@ namespace deckboy::captioning {
 // Empty on a system too old to run it (captionsNeedNewerSystem).
 inline fs::path listenPath() {
   if (captionsNeedNewerSystem()) return {};
-  if (const char* env = std::getenv("DECKBOY_LISTEN"); env && *env && fs::exists(env)) return fs::path(env);
+  if (const char* env = std::getenv("DECKBOY_LISTEN"); env && *env && deckboy::pathExists(env)) return fs::path(env);
   const fs::path exeDir = deckboy::core::Paths::executablePath().parent_path();
   const std::string name = exeName("deckboy-listen");
   for (const fs::path& candidate : {exeDir / name, exeDir / "whisper" / name,
@@ -141,7 +141,7 @@ class LiveCaptioner {
              const fs::path& transcript, std::string& why) {
     stop();
     if (engine.empty()) { why = "live captions are not installed here (deckboy-listen was not found)"; return false; }
-    if (!fs::exists(model)) { why = "the caption model has not been downloaded yet"; return false; }
+    if (!deckboy::pathExists(model)) { why = "the caption model has not been downloaded yet"; return false; }
     engine_ = engine;
     model_ = model;
     language_ = language;

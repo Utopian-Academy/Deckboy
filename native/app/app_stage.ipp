@@ -412,7 +412,7 @@
     const std::string what = parts.size() > 2 ? toUpper(parts[2]) : std::string("STATUS");
     if (what == "SET" && parts.size() >= 5) {
       const std::string key = toUpper(parts[3]);
-      const double v = std::atof(parts[4].c_str());
+      const double v = deckboy::core::utils::finiteAtofD(parts[4].c_str());
       if (key == "WIDTH") p.screenW = std::clamp(v, 0.5, 100.0);
       else if (key == "HEIGHT") p.screenH = std::clamp(v, 0.3, 50.0);
       else if (key == "LUMENS") p.lumens = std::clamp(v, 500.0, 60000.0);

@@ -1320,7 +1320,7 @@
         if (!target || !target->activeCue() || target->activeCue()->id != id) return;
         try {
           std::size_t used = 0;
-          const double speed = std::stod(text, &used);
+          const double speed = deckboy::core::utils::finiteStod(text, &used);
           if (used != text.size() || !target->setPlayerSpeed(speed, target->playerTapeMode()))
             triggerToast("Speed must be between 0.0001 and 10", ToastKind::Warning);
         } catch (...) { triggerToast("Speed must be between 0.0001 and 10", ToastKind::Warning); }
@@ -1406,7 +1406,7 @@
             else {
               try {
                 std::size_t consumed = 0;
-                const double seconds = std::stod(text, &consumed);
+                const double seconds = deckboy::core::utils::finiteStod(text, &consumed);
                 if (consumed != text.size() || !std::isfinite(seconds) || seconds < 0) {
                   triggerToast("Enter a non-negative number of seconds", ToastKind::Warning); return;
                 }
@@ -3097,7 +3097,7 @@
                  ellipsizeToPixelWidth(fontSmall_, title, inner.w - sideW), focused ? pal.light : pal.fgSoft);
     SDL_Rect right {inner.x + inner.w - sideW, inner.y, sideW, inner.h};
     SDL_Rect left {inner.x, inner.y + labelH + uiScaled(4), std::max(0, right.x - inner.x - gap), inner.h - labelH - uiScaled(4)};
-    const int busLabelW = std::max(uiScaled(80), measuredTextWidth(fontSmall_, "PROGRAM") + uiScaled(12));
+    const int busLabelW = std::max({uiScaled(80), measuredTextWidth(fontSmall_, "PROGRAM") + uiScaled(12), measuredTextWidth(fontSmall_, "NEXT TRANS") + uiScaled(18), measuredTextWidth(fontSmall_, "PRESET") + uiScaled(18)});
     const int rowH = std::max(uiScaled(26), (left.h - gap * 2) / 3);
     const int count = static_cast<int>(deck.cues.size());
     const int keys = std::clamp((left.w - busLabelW) / std::max(1, uiScaled(100)), 4, 12);
@@ -3256,7 +3256,7 @@
     const int bigW = std::clamp(panel.w * 15 / 100, uiScaled(150), uiScaled(300));
     SDL_Rect right {panel.x + panel.w - pad - bigW, panel.y + pillH + pad, bigW, panel.h - pillH - pad * 2};
     SDL_Rect left {panel.x + pad, panel.y + pillH + pad, std::max(0, right.x - panel.x - pad * 2), panel.h - pillH - pad * 2};
-    const int busLabelW = std::max(uiScaled(90), measuredTextWidth(fontSmall_, "PROGRAM") + uiScaled(16));
+    const int busLabelW = std::max({uiScaled(90), measuredTextWidth(fontSmall_, "PROGRAM") + uiScaled(16), measuredTextWidth(fontSmall_, "NEXT TRANS") + uiScaled(18), measuredTextWidth(fontSmall_, "PRESET") + uiScaled(18)});
     const int rowH = std::max(uiScaled(50), (left.h - gap * 3) / 3);
     const int count = static_cast<int>(deck.cues.size());
     const int keys = std::clamp((left.w - busLabelW) / std::max(1, uiScaled(110)), 4, 10);

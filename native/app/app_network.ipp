@@ -2073,7 +2073,7 @@
       if (words.size() != 4) return false;
       if (words[2] == "TAKE" || words[2] == "SELECT" || words[2] == "STANDBY") return number(words[3]);
       if (words[2] == "SEEK") return decimal(words[3]);
-      if (words[2] == "VOLUME") return decimal(words[3]) && std::atof(words[3].c_str()) <= 100.0;
+      if (words[2] == "VOLUME") return decimal(words[3]) && deckboy::core::utils::finiteAtofD(words[3].c_str()) <= 100.0;
       return false;
     }
     if (words.size() >= 3 && words[0] == "PAD" && number(words[1])) {
@@ -6366,6 +6366,16 @@ bool looksLikeHttpRequestLine(const std::string& line) {
 #endif
           std::lock_guard<std::mutex> lk(companionClientsMutex_);
           constexpr size_t kMaxCompanionClients = 32;
+          // A caller that has hung up lingers for its answer (kCompanionDrainMs)
+          // and holds a place meanwhile. A script that opens a connection per
+          // command filled all 32 with callers already gone, and the next
+          // command was turned away without a word. The one that hung up
+          // longest ago goes first; what it sent is already queued.
+          if (companionClients_.size() >= kMaxCompanionClients && !companionDrainingClients_.empty()) {
+            std::min_element(companionDrainingClients_.begin(), companionDrainingClients_.end(),
+                             [](const auto& a, const auto& b) { return a.second < b.second; })->second = 0;
+            retireDrainedCompanionClientsLocked();
+          }
           if (companionClients_.size() >= kMaxCompanionClients) {
             closeSocket(client);  // reject — too many connections
           } else {
@@ -7076,7 +7086,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       o << "LOST";
     } else {
       // Within two frames is what the phone holds to; more is worth a number.
-      const double drift = std::atof(get("drift").c_str());
+      const double drift = deckboy::core::utils::finiteAtofD(get("drift").c_str());
       if (drift <= 2.0) o << deckboy::core::i18n::translate("in step");
       else o << deckboy::core::i18n::format("{1} frames off", {std::to_string(static_cast<int>(drift + 0.5))});
     }
@@ -7385,7 +7395,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       const auto kind = f.find("kind");
       cue.kind = kind == f.end() ? CueKind::Video : cueKindFromSyncToken(kind->second);
       const auto dur = f.find("dur");
-      cue.duration = dur == f.end() ? 0.0 : std::max(0.0, std::atof(dur->second.c_str()));
+      cue.duration = dur == f.end() ? 0.0 : std::max(0.0, deckboy::core::utils::finiteAtofD(dur->second.c_str()));
       cues.push_back(std::move(cue));
     }
     bool same = cues.size() == deck.cues.size();
@@ -7504,7 +7514,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
     std::string text = std::to_string(phone->number) + " " + phone->name;
     if (deck.activeIndex >= 0 && deck.activeIndex < static_cast<int>(deck.cues.size())) {
       text += "  " + deck.cues[static_cast<std::size_t>(deck.activeIndex)].name;
-      const double pos = std::atof(get("pos").c_str()), dur = std::atof(get("dur").c_str());
+      const double pos = deckboy::core::utils::finiteAtofD(get("pos").c_str()), dur = deckboy::core::utils::finiteAtofD(get("dur").c_str());
       if (dur > 0.0 && pos <= dur) text += "  -" + formatSeconds(dur - pos);
     }
     if (get("black") == "1") text += "  BLACK";
@@ -7796,9 +7806,9 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       else if (k == "file") out.file = v;
       else if (k == "name") out.name = v;
       else if (k == "state") out.state = v;
-      else if (k == "pos") out.pos = std::atof(v.c_str());
+      else if (k == "pos") out.pos = deckboy::core::utils::finiteAtofD(v.c_str());
       else if (k == "at") out.at = std::strtoull(v.c_str(), nullptr, 10);
-      else if (k == "speed") out.speed = std::atof(v.c_str());
+      else if (k == "speed") out.speed = deckboy::core::utils::finiteAtofD(v.c_str());
     }
     return out.at != 0 && std::isfinite(out.pos) && std::isfinite(out.speed);
   }

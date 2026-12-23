@@ -1380,7 +1380,7 @@
                              return;
                            }
                            char* end = nullptr;
-                           const double v = std::strtod(t.c_str(), &end);
+                           const double v = deckboy::core::utils::finiteStrtod(t.c_str(), &end);
                            if (end == t.c_str()) {
                              triggerToast("not a number: " + t);
                              return;

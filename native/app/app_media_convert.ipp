@@ -1395,7 +1395,7 @@
         pending.erase(0, nl + 1);
         const std::size_t at = line.find("pts_time:");
         if (line.rfind("frame:", 0) != 0 || at == std::string::npos) continue;
-        const double t = std::atof(line.c_str() + at + 9);
+        const double t = deckboy::core::utils::finiteAtofD(line.c_str() + at + 9);
         // Not the opening frame (a keyframe anyway), not a cut's second
         // frame, and a ceiling so the command line stays well inside 32 KB.
         if (t < 0.05 || (last >= 0.0 && t - last < 0.15) || count >= 2000) continue;
@@ -1482,7 +1482,7 @@
             if (totalSeconds <= 0.0 || line.rfind("out_time_us=", 0) != 0) {
               continue;
             }
-            double us = std::atof(line.c_str() + 12);
+            double us = deckboy::core::utils::finiteAtofD(line.c_str() + 12);
             if (us >= 0.0) {
               progress->store(std::clamp((us / 1000000.0) / totalSeconds, 0.0, 1.0));
             }

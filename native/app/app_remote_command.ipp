@@ -77,7 +77,7 @@
     for (std::size_t i = 1; i < parts.size(); ++i) {
       try {
         std::size_t used = 0;
-        const double value = std::stod(parts[i], &used);
+        const double value = deckboy::core::utils::finiteStod(parts[i], &used);
         if (used != parts[i].size() || !std::isfinite(value)) {
           failRemoteCommand("expected finite numbers");
           return false;
@@ -100,7 +100,7 @@
                         const char* verb) {
     const std::string what = parts.size() > whatAt ? toUpper(parts[whatAt]) : std::string("ON");
     const std::string valueText = parts.size() > whatAt + 1 ? parts[whatAt + 1] : std::string();
-    const double value = std::atof(valueText.c_str());
+    const double value = deckboy::core::utils::finiteAtofD(valueText.c_str());
     if (what == "ON")       { lfo.on = true; }
     else if (what == "OFF") { lfo.on = false; }
     else if (what == "SYNC") {
@@ -129,7 +129,7 @@
       // The setting five shapes have: a pulse's width, how springy, how many
       // stairs, how often a stutter cuts, which clock hand. 0-100.
       char* end = nullptr;
-      const double v = std::strtod(valueText.c_str(), &end);
+      const double v = deckboy::core::utils::finiteStrtod(valueText.c_str(), &end);
       if (valueText.empty() || end == valueText.c_str() || *end != '\0' || v < 0.0 || v > 100.0) {
         failRemoteCommand(std::string(verb) + " AMOUNT: 0-100");
         return false;
@@ -200,7 +200,19 @@
     return true;
   }
 
+  // A COMMAND THAT GOES WRONG IS AN ERR, NEVER THE END OF THE SHOW. An
+  // exception out of any verb (a path the system refuses, a number too big)
+  // used to run to the top and end Deckboy, from one line sent by a remote.
   void handleRemoteCommand(const std::string& rawCommand) {
+    try {
+      dispatchRemoteCommand(rawCommand);
+    } catch (const std::exception& e) {
+      failRemoteCommand(std::string("that command failed: ") + e.what());
+      showLog("CONTROL-FAILED", rawCommand.substr(0, 80) + ": " + std::string(e.what()).substr(0, 200));
+    }
+  }
+
+  void dispatchRemoteCommand(const std::string& rawCommand) {
     // Cleared only by falling off the end of this function (see the note
     // there); processRemoteCommands reads it to answer the caller OK or ERR.
     // Set here rather than at the call site so a nested dispatch — "DECK 1 GO"
@@ -314,7 +326,7 @@
       }
       try {
         std::size_t consumed = 0;
-        const double value = std::stod(parts[tokenIndex], &consumed);
+        const double value = deckboy::core::utils::finiteStod(parts[tokenIndex], &consumed);
         const bool complete = consumed == parts[tokenIndex].size() ||
           (allowPercent && consumed + 1 == parts[tokenIndex].size() && parts[tokenIndex].back() == '%');
         if (complete && std::isfinite(value)) {
@@ -323,6 +335,21 @@
       } catch (...) {
       }
       failRemoteCommand(command + ": expected a finite number, got " + parts[tokenIndex]);
+      return std::nullopt;
+    };
+    // As above, but what follows the number is let be ("50%", "30s"), because
+    // the verbs that read with atof always took it. A word with no number in
+    // it is refused: atof made it 0, so VJ MIX with a mistyped level threw the
+    // fader to side A, and MATRIX SET silenced the screen's sound, with an OK.
+    auto leadingNumber = [&](size_t tokenIndex) -> std::optional<double> {
+      if (tokenIndex < parts.size()) {
+        const char* text = parts[tokenIndex].c_str();
+        char* end = nullptr;
+        const double value = deckboy::core::utils::finiteStrtod(text, &end);
+        if (end != text && *end != ':') return value;   // 1:30 is not 1
+      }
+      failRemoteCommand(command + ": expected a number, got " +
+                        (tokenIndex < parts.size() ? parts[tokenIndex].substr(0, 60) : std::string("nothing")));
       return std::nullopt;
     };
     auto parseToggleWord = [&](size_t tokenIndex) -> std::optional<bool> {
@@ -435,7 +462,7 @@
         addSeparatorCue(deckIndex, at, rest);
       } else {
         char* end = nullptr;
-        const double seconds = std::strtod(trim(rest).c_str(), &end);
+        const double seconds = deckboy::core::utils::finiteStrtod(trim(rest).c_str(), &end);
         if (trim(rest).empty() || !end || *end != '\0' || !(seconds > 0.0) || !std::isfinite(seconds)) {
           failRemoteCommand("WAIT: [BEFORE|AFTER] <seconds, more than 0>");
           return;
@@ -746,7 +773,7 @@
       try {
         // Clamped at zero rather than trusted: a negative pre-wait would ask
         // for a cue to start before its own GO.
-        field = std::max(0.0, std::stod(parts[1]));
+        field = std::max(0.0, deckboy::core::utils::finiteStod(parts[1]));
       } catch (...) {
         failRemoteCommand(command + ": expected seconds");
         return;
@@ -986,7 +1013,7 @@
         return;
       }
       char* end = nullptr;
-      const double db = std::strtod(parts.back().c_str(), &end);
+      const double db = deckboy::core::utils::finiteStrtod(parts.back().c_str(), &end);
       if (end == parts.back().c_str() || *end != '\0' || db < kAudioPatchMinDb || db > kAudioPatchMaxDb) {
         failRemoteCommand("PATCH: a level is dB from -48 to +6, or OFF");
         return;
@@ -1078,7 +1105,9 @@
           failRemoteCommand("MATRIX SET: this playlist is not in the patch, so it cannot reach " + name);
           return;
         }
-        const double pct = std::atof(parts.back().c_str());
+        const auto typedPct = leadingNumber(parts.size() - 1);
+        if (!typedPct) return;
+        const double pct = *typedPct;
         if (pct < 0.0 || pct > 100.0) {
           failRemoteCommand("MATRIX SET: level is a percent from 0 to 100");
           return;
@@ -1097,7 +1126,7 @@
         try {
           src = std::stoi(parts[2]);
           dest = std::stoi(parts[3]);
-          pct = std::stod(parts[4]);
+          pct = deckboy::core::utils::finiteStod(parts[4]);
         } catch (...) {
           failRemoteCommand("MATRIX SET: expected <source 1-24> <dest> <0-100>");
           return;
@@ -1157,7 +1186,7 @@
         }
         OscMessage osc;
         osc.address = parts[2];
-        if (parts.size() > 3) osc.args.push_back(static_cast<float>(std::atof(parts[3].c_str())));
+        if (parts.size() > 3) osc.args.push_back(static_cast<float>(deckboy::core::utils::finiteAtofD(parts[3].c_str())));
         queueOscForMidiMap(osc, false, "MIDIIN");
         remoteCommandDetail_ = "OSC " + parts[2];
         return;
@@ -1521,7 +1550,7 @@
           on = word == "ON";
         } else if (word == "CEILING" && i + 1 < parts.size()) {
           char* end = nullptr;
-          const double value = std::strtod(parts[++i].c_str(), &end);
+          const double value = deckboy::core::utils::finiteStrtod(parts[++i].c_str(), &end);
           if (!end || *end != '\0' || value < -40.0 || value > 0.0) {
             failRemoteCommand("LIMITER CEILING: a level from -40 to 0 dBFS");
             return;
@@ -1577,7 +1606,7 @@
       auto number = [&](std::size_t at, double& out) {
         if (at >= words.size()) return false;
         char* end = nullptr;
-        out = std::strtod(words[at].c_str(), &end);
+        out = deckboy::core::utils::finiteStrtod(words[at].c_str(), &end);
         return end && *end == '\0';
       };
       if (sub == "ADD") {
@@ -2450,7 +2479,9 @@
         project_.videoDipEnabled = sub == "ON";
         markProjectDirty();
       } else if (sub == "FADE") {
-        const double s = parts.size() > 2 ? std::atof(parts[2].c_str()) : -1.0;
+        const auto typedFade = parts.size() > 2 ? leadingNumber(2) : std::optional<double>(-1.0);
+        if (!typedFade) return;
+        const double s = *typedFade;
         if (parts.size() < 3 || s < 0.0 || s > 30.0) {
           failRemoteCommand("VIDEODIP FADE: 0-30 seconds");
           return;
@@ -2664,7 +2695,7 @@
             return;
           }
           char* end = nullptr;
-          const double pct = std::strtod(levelText.c_str(), &end);
+          const double pct = deckboy::core::utils::finiteStrtod(levelText.c_str(), &end);
           if (end == levelText.c_str() || pct < 0.0 || pct > 100.0) {
             failRemoteCommand("DMXCUE FIXTURE: level is 0-100 (%) or LEAVE");
             return;
@@ -2702,8 +2733,8 @@
         }
         deckboy::effects::ParamLfo& lfo = toUpper(rest[key]) == "LEVEL" ? it->intensityLfo : it->colourLfo;
         lfo.on = toUpper(rest[key + 1]) == "ON";
-        if (key + 2 < rest.size()) lfo.rateHz = std::clamp(static_cast<float>(std::atof(rest[key + 2].c_str())), 0.01f, 20.0f);
-        if (key + 3 < rest.size()) lfo.depth = std::clamp(static_cast<float>(std::atof(rest[key + 3].c_str()) / 100.0), 0.0f, 1.0f);
+        if (key + 2 < rest.size()) lfo.rateHz = std::clamp(static_cast<float>(deckboy::core::utils::finiteAtofD(rest[key + 2].c_str())), 0.01f, 20.0f);
+        if (key + 3 < rest.size()) lfo.depth = std::clamp(static_cast<float>(deckboy::core::utils::finiteAtofD(rest[key + 3].c_str()) / 100.0), 0.0f, 1.0f);
         markProjectDirty();
         remoteCommandDetail_ = name + " " + toLower(rest[key]) + " lfo " + (lfo.on ? "on" : "off");
         return;
@@ -3430,7 +3461,7 @@
         std::string text = parts[2];
         if (!text.empty() && (text.back() == 'x' || text.back() == 'X')) text.pop_back();
         char* end = nullptr;
-        const double speed = std::strtod(text.c_str(), &end);
+        const double speed = deckboy::core::utils::finiteStrtod(text.c_str(), &end);
         if (text.empty() || end == text.c_str() || *end != '\0' || speed < 0.25 || speed > 4.0) {
           failRemoteCommand("FADE TO: a speed from 0.25 to 4 (0.5 is half speed, an octave down)");
           return;
@@ -4357,12 +4388,18 @@
         markProjectDirty();
         remoteCommandDetail_ = timerColorLabel(cue->timer.colorBackground);
       } else if (sub == "ADD" || sub == "PLUS") {
-        timerNudge(parts.size() > 2 ? std::atof(parts[2].c_str()) : 60.0);
+        const auto by = parts.size() > 2 ? leadingNumber(2) : std::optional<double>(60.0);
+        if (!by) return;
+        timerNudge(*by);
       } else if (sub == "SUB" || sub == "MINUS") {
-        timerNudge(-(parts.size() > 2 ? std::atof(parts[2].c_str()) : 60.0));
+        const auto by = parts.size() > 2 ? leadingNumber(2) : std::optional<double>(60.0);
+        if (!by) return;
+        timerNudge(-*by);
       } else if (sub == "SET") {
         if (parts.size() > 2) {
-          timerSetRemaining(std::atof(parts[2].c_str()));
+          const auto left = leadingNumber(2);
+          if (!left) return;
+          timerSetRemaining(*left);
         } else {
           failRemoteCommand("timer set: needs seconds remaining");
         }
@@ -4930,7 +4967,7 @@
         }
         double share = -1.0;
         if (parts.size() >= 4) {
-          try { share = std::stod(parts[3]); } catch (...) { share = -1.0; }
+          try { share = deckboy::core::utils::finiteStod(parts[3]); } catch (...) { share = -1.0; }
         }
         if (parts.size() < 4 || share <= 0.0 || share >= 1.0) {
           failRemoteCommand("LAYOUT SPLIT: expected a divider and a share between 0 and 1, or RESET");
@@ -5058,7 +5095,9 @@
       // sign is the direction, and going back is as important as going on:
       // readers lose their place.
       if (sub == "SCROLL" || sub == "JOG") {
-        const double lines = parts.size() < 3 ? 1.0 : std::atof(parts[2].c_str());
+        const auto typedLines = parts.size() < 3 ? std::optional<double>(1.0) : leadingNumber(2);
+        if (!typedLines) return;
+        const double lines = *typedLines;
         // In LINES, spent by the next frame. A line's height depends on the
         // font and the screen, which only the renderer knows -- storing a
         // guess in pixels here would make a jog mean different distances on
@@ -5069,7 +5108,7 @@
       }
       if (sub == "SPEED" || sub == "PACE" || sub == "LPM") {
         if (parts.size() < 3) { report(); return; }
-        const double want = std::atof(parts[2].c_str());
+        const double want = deckboy::core::utils::finiteAtofD(parts[2].c_str());
         if (want < 10.0 || want > 600.0) {
           failRemoteCommand("prompter speed: expected 10-600 lines per minute, got " +
                             parts[2]);
@@ -5079,7 +5118,7 @@
       }
       if (sub == "SIZE" || sub == "SCALE") {
         if (parts.size() < 3) { report(); return; }
-        const double want = std::atof(parts[2].c_str());
+        const double want = deckboy::core::utils::finiteAtofD(parts[2].c_str());
         if (want < 0.5 || want > 8.0) {
           failRemoteCommand("prompter size: expected 0.5-8.0, got " + parts[2]);
           return;
@@ -5088,7 +5127,7 @@
       }
       if (sub == "LINE" || sub == "READLINE") {
         if (parts.size() < 3) { report(); return; }
-        const double want = std::atof(parts[2].c_str());
+        const double want = deckboy::core::utils::finiteAtofD(parts[2].c_str());
         if (want < 0.05 || want > 0.95) {
           failRemoteCommand("prompter line: expected 0.05-0.95 down the screen, got " +
                             parts[2]);
@@ -5228,7 +5267,7 @@
         double v[4] = {0, 0, 0, 0};
         for (int i = 0; i < 4; ++i) {
           try {
-            v[i] = std::stod(parts[static_cast<std::size_t>(3 + i)]);
+            v[i] = deckboy::core::utils::finiteStod(parts[static_cast<std::size_t>(3 + i)]);
           } catch (...) {
             failRemoteCommand("presenter panel: expected a number, got " +
                               parts[static_cast<std::size_t>(3 + i)]);
@@ -5295,7 +5334,7 @@
         }
         double want = 0.0;
         try {
-          want = std::stod(parts[2]);
+          want = deckboy::core::utils::finiteStod(parts[2]);
         } catch (...) {
           failRemoteCommand("presenter share: expected a number, got " + parts[2]);
           return;
@@ -5316,7 +5355,7 @@
         }
         double want = 0.0;
         try {
-          want = std::stod(parts[2]);
+          want = deckboy::core::utils::finiteStod(parts[2]);
         } catch (...) {
           failRemoteCommand("presenter scale: expected a number, got " + parts[2]);
           return;
@@ -5457,7 +5496,9 @@
         return;
       }
       if (sub == "MIX" && parts.size() >= 3) {
-        setVjMix(std::atof(parts[2].c_str()));
+        const auto mix = leadingNumber(2);
+        if (!mix) return;
+        setVjMix(*mix);
         return;
       }
       if (sub == "BLEND" && parts.size() >= 3) {
@@ -5489,7 +5530,9 @@
         return;
       }
       if (sub == "BPM" && parts.size() >= 3) {
-        setVjTempo(std::atof(parts[2].c_str()));
+        const auto bpm = leadingNumber(2);
+        if (!bpm) return;
+        setVjTempo(*bpm);
         return;
       }
       if (sub == "CLOCK") {
@@ -5546,8 +5589,10 @@
       }
       if (sub == "DECKS" && parts.size() >= 4) {
         const int deckCount = static_cast<int>(project_.decks.size());
-        project_.vjDeckA = std::clamp(std::atoi(parts[2].c_str()) - 1, 0, deckCount - 1);
-        project_.vjDeckB = std::clamp(std::atoi(parts[3].c_str()) - 1, 0, deckCount - 1);
+        const auto a = leadingNumber(2), b = leadingNumber(3);
+        if (!a || !b) return;
+        project_.vjDeckA = static_cast<int>(std::clamp(*a - 1.0, 0.0, static_cast<double>(deckCount - 1)));
+        project_.vjDeckB = static_cast<int>(std::clamp(*b - 1.0, 0.0, static_cast<double>(deckCount - 1)));
         markProjectDirty();
         return;
       }
@@ -5872,7 +5917,7 @@
       // an operator reaching for this wants to push one of them.
       if (sub == "GLITCH" && parts.size() >= 4) {
         auto num = [&](std::size_t i, double fallback) {
-          return parts.size() > i ? std::atof(parts[i].c_str()) : fallback;
+          return parts.size() > i ? deckboy::core::utils::finiteAtofD(parts[i].c_str()) : fallback;
         };
         cue->videoSynth.asciiZalgoUp = std::clamp(num(2, 0.0), 0.0, 1.0);
         cue->videoSynth.asciiZalgoDown = std::clamp(num(3, 0.0), 0.0, 1.0);
@@ -5886,7 +5931,9 @@
         return;
       }
       if (sub == "HOLD" && parts.size() >= 3) {
-        const double v = std::atof(parts[2].c_str());
+        const auto typed = leadingNumber(2);
+        if (!typed) return;
+        const double v = *typed;
         if (v < 0.0 || v > 60.0) {
           failRemoteCommand("ASCII HOLD: seconds, 0-60 (0 mutes the phrases)");
           return;
@@ -6428,10 +6475,10 @@
             return;
           }
         } else if (what == "rate" && parts.size() >= 6) {
-          lfo.rateHz = std::clamp(static_cast<float>(std::atof(parts[5].c_str())),
+          lfo.rateHz = std::clamp(static_cast<float>(deckboy::core::utils::finiteAtofD(parts[5].c_str())),
                                   0.001f, 20.0f);
         } else if (what == "depth" && parts.size() >= 6) {
-          lfo.depth = std::clamp(static_cast<float>(std::atof(parts[5].c_str())),
+          lfo.depth = std::clamp(static_cast<float>(deckboy::core::utils::finiteAtofD(parts[5].c_str())),
                                  0.0f, 1.0f);
         } else if (what == "zone" && parts.size() >= 6) {
           const int zone = std::atoi(parts[5].c_str());
@@ -6481,7 +6528,7 @@
         deckboy::effects::CueEffect fx;
         fx.kind = kind;
         fx.amount = parts.size() >= 4
-          ? std::clamp(static_cast<float>(std::atof(parts[3].c_str())), 0.0f, 1.0f) : 1.0f;
+          ? std::clamp(static_cast<float>(deckboy::core::utils::finiteAtofD(parts[3].c_str())), 0.0f, 1.0f) : 1.0f;
         deckboy::effects::applyCueEffectArrivalDefaults(fx);
         cue->effects.push_back(fx);
         markProjectDirty();
@@ -6516,8 +6563,9 @@
           return;
         }
         const bool wasNeeded = cueNeedsCpuPixelPath(*cue);
-        cue->effects[idx].amount =
-          std::clamp(static_cast<float>(std::atof(parts[3].c_str())), 0.0f, 1.0f);
+        const auto amount = leadingNumber(3);
+        if (!amount) return;
+        cue->effects[idx].amount = std::clamp(static_cast<float>(*amount), 0.0f, 1.0f);
         markProjectDirty();
         refreshLiveCueIfPixelPathChanged(wasNeeded);
         return;
@@ -6584,7 +6632,9 @@
         // Refused rather than clamped, the same as MASTERVOL: a value out of
         // range is a caller bug, and silently clamping it is how MASTERVOL hid
         // a unit mismatch for years.
-        const double value = std::atof(parts[4].c_str());
+        const auto typedValue = leadingNumber(4);
+        if (!typedValue) return;
+        const double value = *typedValue;
         if (value < 0.0 || value > 1.0) {
           failRemoteCommand("FX PARAM: value is 0-1");
           return;
@@ -6790,7 +6840,7 @@
         if (key != name) continue;
         char* end = nullptr;
         const std::string text = parts.size() > 3 ? parts[3] : std::string();
-        const double v = std::strtod(text.c_str(), &end);
+        const double v = deckboy::core::utils::finiteStrtod(text.c_str(), &end);
         const NumericParamSpec* spec = numericParamSpec(id);
         if (text.empty() || *end != '\0' || !spec || v < spec->lo || v > spec->hi) {
           failRemoteCommand("STYLE " + key + ": " + (spec ? spec->hint : "a number"));
@@ -6926,7 +6976,7 @@
         try {
           const std::string mode = parts.size() == 5 ? toUpper(parts[4]) : (engine->playerTapeMode() ? "TAPE" : "KEEP");
           std::size_t used = 0;
-          const double speed = std::stod(parts[3], &used);
+          const double speed = deckboy::core::utils::finiteStod(parts[3], &used);
           if ((mode != "TAPE" && mode != "KEEP") || used != parts[3].size() || !engine->setPlayerSpeed(speed, mode == "TAPE"))
             failRemoteCommand("Speed must be between 0.0001 and 10");
         } catch (...) { failRemoteCommand("Speed must be between 0.0001 and 10"); }
@@ -6934,7 +6984,7 @@
       }
       if (verb == "SEEK" && parts.size() == 4) {
         try {
-          std::size_t used = 0; const double at = std::stod(parts[3], &used);
+          std::size_t used = 0; const double at = deckboy::core::utils::finiteStod(parts[3], &used);
           if (used != parts[3].size() || !std::isfinite(at) || at < 0 || at > engine->duration()) {
             failRemoteCommand("Enter a non-negative number of seconds"); return;
           }
@@ -6960,7 +7010,7 @@
     if (command == "GOENDIN") {
       if (parts.size() != 2 || (parts[1] != "10" && parts[1] != "20" && parts[1] != "30")) {
         failRemoteCommand("GOENDIN: expected 10, 20 or 30");
-      } else if (!proGoEndIn(std::stod(parts[1]))) failRemoteCommand("This cue has no fixed end");
+      } else if (!proGoEndIn(deckboy::core::utils::finiteStod(parts[1]))) failRemoteCommand("This cue has no fixed end");
       return;
     }
     if (command == "GOEND" || command == "SKIPEND") {
@@ -7304,8 +7354,8 @@
         failRemoteCommand("OUTPROBE: that output has no compositor (is it on?)");
         return;
       }
-      const double fx = std::clamp(std::atof(parts[2].c_str()), 0.0, 1.0);
-      const double fy = std::clamp(std::atof(parts[3].c_str()), 0.0, 1.0);
+      const double fx = std::clamp(deckboy::core::utils::finiteAtofD(parts[2].c_str()), 0.0, 1.0);
+      const double fy = std::clamp(deckboy::core::utils::finiteAtofD(parts[3].c_str()), 0.0, 1.0);
       const SDL_Rect px {static_cast<int>(fx * (rt->compositorWidth - 1)),
                          static_cast<int>(fy * (rt->compositorHeight - 1)), 1, 1};
       SDL_Texture* previous = SDL_GetRenderTarget(rt->outputRenderer);
@@ -7364,8 +7414,8 @@
       // queue, so they live for the session. A test aid, not an operator path.
       static std::deque<std::string> held;
       const SDL_WindowID window = SDL_GetWindowID(controlWindow_);
-      const float x = parts.size() >= 4 ? static_cast<float>(std::atof(parts[2].c_str())) : 0.0f;
-      const float y = parts.size() >= 4 ? static_cast<float>(std::atof(parts[3].c_str())) : 0.0f;
+      const float x = parts.size() >= 4 ? static_cast<float>(deckboy::core::utils::finiteAtofD(parts[2].c_str())) : 0.0f;
+      const float y = parts.size() >= 4 ? static_cast<float>(deckboy::core::utils::finiteAtofD(parts[3].c_str())) : 0.0f;
       auto push = [&](SDL_EventType type, const char* data) {
         SDL_Event e {};
         e.type = type;
@@ -7677,7 +7727,7 @@
       double bpm = 0.0;
       int beats = 4;
       try {
-        bpm = std::stod(parts[2]);
+        bpm = deckboy::core::utils::finiteStod(parts[2]);
         if (parts.size() > 3) {
           beats = std::clamp(std::stoi(parts[3]), 1, 64);
         }
@@ -8001,7 +8051,7 @@
       auto number = [&](int at, float lo, float hi, float& into) {
         if (parts.size() <= static_cast<std::size_t>(at)) return false;
         try {
-          into = std::clamp(std::stof(parts[at]), lo, hi);
+          into = std::clamp(deckboy::core::utils::finiteStof(parts[at]), lo, hi);
           return true;
         } catch (...) { return false; }
       };
@@ -8591,7 +8641,7 @@
         };
         auto machineOf = [&](const std::string& arg) -> int {
           char* end = nullptr;
-          const double d = std::strtod(arg.c_str(), &end);
+          const double d = deckboy::core::utils::finiteStrtod(arg.c_str(), &end);
           if (!arg.empty() && end && *end == '\0' && std::isfinite(d) && std::floor(d) == d) {
             if (d >= 1 && d <= static_cast<double>(machines.size())) return static_cast<int>(d) - 1;
             for (std::size_t i = 0; i < machines.size(); ++i) if (machines[i].year == static_cast<int>(d)) return static_cast<int>(i);
@@ -8697,7 +8747,7 @@
           return;
         }
         char* end = nullptr;
-        const double v = std::strtod(parts.back().c_str(), &end);
+        const double v = deckboy::core::utils::finiteStrtod(parts.back().c_str(), &end);
         if (parts.back().empty() || !end || *end != '\0' || !std::isfinite(v) || v < 0.0 || v > 100.0) {
           failRemoteCommand("SET: a value 0-100, 50 being the machine as built");
           return;
@@ -8745,7 +8795,7 @@
         std::optional<double> n;
         {
           char* end = nullptr;
-          const double d = std::strtod(arg.c_str(), &end);
+          const double d = deckboy::core::utils::finiteStrtod(arg.c_str(), &end);
           if (!arg.empty() && end && *end == '\0') n = d;
         }
         if (n && std::isfinite(*n) && *n >= 1000) {
@@ -9716,7 +9766,7 @@
       }
       double dur = 0.0;
       try {
-        dur = std::stod(parts[1]);
+        dur = deckboy::core::utils::finiteStod(parts[1]);
       } catch (...) {
         failRemoteCommand("expected a number of seconds, got \"" + parts[1] + "\"");
         return;
@@ -10002,8 +10052,8 @@
         double fy = 0.5;
         try {
           if (parts.size() > 3) {
-            fx = std::stod(parts[2]);
-            fy = std::stod(parts[3]);
+            fx = deckboy::core::utils::finiteStod(parts[2]);
+            fy = deckboy::core::utils::finiteStod(parts[3]);
           }
         } catch (...) {
           failRemoteCommand("BROWSER CLICK: expected two fractions 0..1");
@@ -10150,7 +10200,7 @@
                 w = std::stoi(arg.substr(0, x));
                 h = std::stoi(arg.substr(x + 1));
               } else {
-                hz = std::stod(arg);
+                hz = deckboy::core::utils::finiteStod(arg);
               }
             } catch (...) {
               failRemoteCommand("DISPLAY NONE: '" + parts[i] + "' is not WIDTHxHEIGHT, a rate or AUTO");
@@ -10212,7 +10262,7 @@
         auto atPos = token.find('@');
         if (atPos != std::string::npos && atPos + 1 < token.size()) {
           try {
-            hzOverride = std::stod(token.substr(atPos + 1));
+            hzOverride = deckboy::core::utils::finiteStod(token.substr(atPos + 1));
           } catch (...) {
             hzOverride = -1.0;
           }
@@ -10618,7 +10668,7 @@
             return;
           }
           try {
-            double alpha = std::stod(parts[3]);
+            double alpha = deckboy::core::utils::finiteStod(parts[3]);
             if (alpha > 1.0) {
               alpha /= 100.0;
             }
@@ -11000,8 +11050,8 @@
         if (warpArg == "AT" && parts.size() >= 5) {
           char* endX = nullptr;
           char* endY = nullptr;
-          const float vx = std::strtof(parts[3].c_str(), &endX);
-          const float vy = std::strtof(parts[4].c_str(), &endY);
+          const float vx = deckboy::core::utils::finiteStrtof(parts[3].c_str(), &endX);
+          const float vy = deckboy::core::utils::finiteStrtof(parts[4].c_str(), &endY);
           if (endX == parts[3].c_str() || endY == parts[4].c_str()) {
             failRemoteCommand("WARP AT: expected two numbers");
             return;
@@ -11109,8 +11159,8 @@
           try {
             const int col = std::stoi(parts[3]) - 1;
             const int row = std::stoi(parts[4]) - 1;
-            const float dx = std::stof(parts[5]);
-            const float dy = std::stof(parts[6]);
+            const float dx = deckboy::core::utils::finiteStof(parts[5]);
+            const float dy = deckboy::core::utils::finiteStof(parts[6]);
             if (col < 0 || col >= out.warpGridCols || row < 0 || row >= out.warpGridRows) {
               failRemoteCommand("warp point: no point " + parts[3] + "," + parts[4]);
               return;
@@ -11139,8 +11189,8 @@
           return;
         }
         try {
-          float dx = static_cast<float>(std::stod(parts[deltaIndex]));
-          float dy = static_cast<float>(std::stod(parts[deltaIndex + 1]));
+          float dx = static_cast<float>(deckboy::core::utils::finiteStod(parts[deltaIndex]));
+          float dy = static_cast<float>(deckboy::core::utils::finiteStod(parts[deltaIndex + 1]));
           // "<n>%": a share of the output's own picture, for a controller
           // that does not know the projector's pixels (a phone's drag).
           const auto size = outputRenderSizeForOutput(project_.focusedOutputIndex);
@@ -11355,7 +11405,7 @@
           return;
         }
         try {
-          setOutputRefreshRate(std::stod(parts[2]));
+          setOutputRefreshRate(deckboy::core::utils::finiteStod(parts[2]));
         } catch (...) {
         }
         return;
@@ -11750,7 +11800,7 @@
       if (sub == "GAIN") {
         char* end = nullptr;
         const std::string value = parts.size() > 2 ? parts[2] : std::string();
-        const double db = std::strtod(value.c_str(), &end);
+        const double db = deckboy::core::utils::finiteStrtod(value.c_str(), &end);
         if (value.empty() || end == value.c_str() || db < kCueAudioGainMinDb || db > kCueAudioGainMaxDb) {
           failRemoteCommand("MIC GAIN: expected -40 to 40 (dB)");
           return;
@@ -11887,8 +11937,10 @@
           failRemoteCommand("CHIP ENV: expected <attack> <release> in seconds");
           return;
         }
-        cue->tone.synth.attackSeconds = std::clamp(std::atof(parts[2].c_str()), 0.0, 5.0);
-        cue->tone.synth.releaseSeconds = std::clamp(std::atof(parts[3].c_str()), 0.0, 10.0);
+        const auto attack = leadingNumber(2), release = leadingNumber(3);
+        if (!attack || !release) return;
+        cue->tone.synth.attackSeconds = std::clamp(*attack, 0.0, 5.0);
+        cue->tone.synth.releaseSeconds = std::clamp(*release, 0.0, 10.0);
       } else {
         failRemoteCommand("CHIP: expected voice|duty|noise|env|quantise, got " + parts[1]);
         return;
@@ -12405,7 +12457,7 @@
         const std::string word = toLower(parts[2]);
         auto secondsOf = [](const std::string& text, double& out) {
           char* end = nullptr;
-          const double v = std::strtod(text.c_str(), &end);
+          const double v = deckboy::core::utils::finiteStrtod(text.c_str(), &end);
           if (!end || *end != '\0' || !(v >= 0.0 && v <= 10.0)) return false;
           out = v;
           return true;
@@ -12675,7 +12727,7 @@
               fps = a;
             } else if (!word.empty() && std::all_of(word.begin(), word.end(), [](unsigned char ch) {
                          return std::isdigit(ch) || ch == '.'; })) {
-              seconds = std::atof(word.c_str());
+              seconds = deckboy::core::utils::finiteAtofD(word.c_str());
             } else {
               break;
             }
@@ -13123,7 +13175,7 @@
         if (rateTok == "PROGRAM" || rateTok == "PROGRAMME") {
           project_.recordingFps = 0.0;
         } else {
-          const double r = std::atof(parts[2].c_str());
+          const double r = deckboy::core::utils::finiteAtofD(parts[2].c_str());
           if (!(r > 0.0) || r > 120.0) {
             failRemoteCommand("recformat: bad rate '" + parts[2] + "'");
             return;
@@ -13280,7 +13332,7 @@
       if (token.size() > 1 && (token[0] == '+' || token[0] == '-')) {
         double step = 0.0;
         try {
-          step = std::stod(token);
+          step = deckboy::core::utils::finiteStod(token);
         } catch (...) {
           failRemoteCommand("master vol: not a number (" + parts[1] + ")");
           return;
@@ -13303,7 +13355,7 @@
       }
       double parsed = 0.0;
       try {
-        parsed = std::stod(token);
+        parsed = deckboy::core::utils::finiteStod(token);
       } catch (...) {
         failRemoteCommand("master vol: not a number (" + parts[1] + ")");
         return;
@@ -13935,7 +13987,7 @@
         pushUndoSnapshot();
         if (what == "SIZE" || what == "EDGE") {
           char* end = nullptr;
-          const double v = std::strtod(value.c_str(), &end);
+          const double v = deckboy::core::utils::finiteStrtod(value.c_str(), &end);
           const double hi = what == "SIZE" ? 20.0 : 45.0;
           const double lo = what == "SIZE" ? 1.0 : 0.0;
           if (end == value.c_str() || v < lo || v > hi) {

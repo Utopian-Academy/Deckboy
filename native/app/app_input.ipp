@@ -1029,7 +1029,7 @@
             float cx = 0.0f;
             float cy = 0.0f;
             char* end = nullptr;
-            const float typed = std::strtof(value.c_str(), &end);
+            const float typed = deckboy::core::utils::finiteStrtof(value.c_str(), &end);
             if (end == value.c_str() || !warpSelectedPointValue(cx, cy)) {
               triggerToast("warp: type a number");
               return;

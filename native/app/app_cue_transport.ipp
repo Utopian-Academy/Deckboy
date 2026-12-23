@@ -2967,7 +2967,7 @@
             run.waitingForGo = true;
             triggerToast("sequence waiting - press it again for GO");
           } else {
-            run.dueAtSeconds = now + std::atof(arg.c_str());
+            run.dueAtSeconds = now + deckboy::core::utils::finiteAtofD(arg.c_str());
           }
           continue;
         }

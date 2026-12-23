@@ -107,7 +107,7 @@
       // FOR TESTS: DECKBOY_TEST_DISK_FREE_GB stands in for the disk's free
       // space, so a check can make this line red without filling a disk.
       if (const char* fake = std::getenv("DECKBOY_TEST_DISK_FREE_GB"); fake && *fake) {
-        space.available = static_cast<std::uintmax_t>(std::max(0.0, std::atof(fake)) * 1e9);
+        space.available = static_cast<std::uintmax_t>(std::max(0.0, deckboy::core::utils::finiteAtofD(fake)) * 1e9);
         ec.clear();
       }
       if (ec) {

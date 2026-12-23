@@ -1480,6 +1480,38 @@
     dashButtons_.push_back({r, QuickAction::TrackerMusic, tip, musicParam(code, value)});
   }
 
+  // The width a button's label asks for, in the language it is shown in.
+  int musicLabelW(const std::string& label, bool localise = true) const {
+    return (localise ? measuredTextWidth(fontSmall_, label) : measuredWidthIn(fontSmall_, label)) + uiScaled(14);
+  }
+
+  // A row shared by the length of each label, whatever the language, so that
+  // one row reads in one size: equal boxes made LOAD smaller than DUP.
+  std::vector<SDL_Rect> musicRow(const SDL_Rect& row, const std::vector<std::string>& labels, int gap) const {
+    std::vector<int> want;
+    int total = gap * std::max(0, static_cast<int>(labels.size()) - 1);
+    for (const std::string& l : labels) total += want.emplace_back(musicLabelW(l));
+    std::vector<SDL_Rect> out;
+    const int n = std::max(1, static_cast<int>(labels.size()));
+    int x = row.x, spare = row.w - total;
+    for (int i = 0; i < static_cast<int>(want.size()); ++i) {
+      const int w = std::max(1, spare >= 0 ? want[static_cast<std::size_t>(i)] + spare / n
+                                           : want[static_cast<std::size_t>(i)] * row.w / std::max(1, total));
+      out.push_back(SDL_Rect {x, row.y, std::min(w, std::max(1, row.x + row.w - x)), row.h});
+      x += w + gap;
+    }
+    return out;
+  }
+
+  // The part of `text` in columns of the mono font, from exactly x: a letter
+  // of the pattern stands under the one above, so it is never shrunk or cut
+  // (drawTextSafe insets by up to 8 pixels, and a tight box made the notes
+  // smaller than the dots round them, off the cursor's box).
+  void musicGridText(TTF_Font* font, int x, int y, int h, const std::string& text, SDL_Color ink) {
+    const int w = measuredWidthIn(font, text) + 120;
+    drawTextSafe(controlRenderer_, font, SDL_Rect {x - 8, y, w, h}, text, ink, false);
+  }
+
   void renderMusicTracker(const SDL_Rect& area) {
     using namespace deckboy::music;
     musicNormalise();
@@ -1523,30 +1555,44 @@
     // -- THE TOP BAR -----------------------------------------------------------
     const int barH = std::max(uiScaled(30), textLineHeight(fontSmall_) + uiScaled(12));
     int bx = area.x;
-    auto place = [&](int w) {
-      SDL_Rect r {bx, area.y, uiScaled(w), barH};
+    // Each box is as wide as its word needs in the language on screen. Where
+    // the bar has no room for that, all the words give way alike.
+    static constexpr const char* kPlay[5] = {"> SONG", "> PATTERN", "STOP", "EDIT", "FOLLOW"};
+    static constexpr const char* kStep[4] = {"BPM", "SPD", "OCT", "STEP"};
+    int words = 0;
+    for (const char* w : kPlay) words += std::max(uiScaled(50), musicLabelW(w));
+    for (const char* w : kStep) words += musicLabelW(w);
+    const int boxes = uiScaled(4 * (22 + 40 + 22) + 21 * 4 + 8);
+    const int titleW = uiScaled(90);
+    const double give = std::min(1.0, std::max(0, area.w - boxes - titleW) / static_cast<double>(std::max(1, words)));
+    auto placePx = [&](int w) {
+      SDL_Rect r {bx, area.y, w, barH};
       bx += r.w + uiScaled(4);
       return r;
     };
-    musicButton(place(70), "> SONG", kMbPlaySong, 0, "Play the song from the start (Enter)", playing && songMode);
-    musicButton(place(86), "> PATTERN", kMbPlayPattern, 0, "Loop the pattern you are editing (Ctrl+Enter)");
-    musicButton(place(56), "STOP", kMbStop, 0, "Stop (Space while playing)");
-    musicButton(place(52), "EDIT", kMbEdit, 0, "The keys write into the pattern (Space while stopped)", musicEdit_);
-    musicButton(place(66), "FOLLOW", kMbFollow, 0, "The pattern follows the song while it plays", musicFollow_);
+    auto place = [&](int w) { return placePx(uiScaled(w)); };
+    auto placeWord = [&](const char* word, int least) {
+      return placePx(static_cast<int>(std::max(uiScaled(least), musicLabelW(word)) * give));
+    };
+    musicButton(placeWord(kPlay[0], 50), kPlay[0], kMbPlaySong, 0, "Play the song from the start (Enter)", playing && songMode);
+    musicButton(placeWord(kPlay[1], 50), kPlay[1], kMbPlayPattern, 0, "Loop the pattern you are editing (Ctrl+Enter)", playing && !songMode);
+    musicButton(placeWord(kPlay[2], 50), kPlay[2], kMbStop, 0, "Stop (Space while playing)");
+    musicButton(placeWord(kPlay[3], 50), kPlay[3], kMbEdit, 0, "The keys write into the pattern (Space while stopped)", musicEdit_);
+    musicButton(placeWord(kPlay[4], 50), kPlay[4], kMbFollow, 0, "The pattern follows the song while it plays", musicFollow_);
     bx += uiScaled(8);
     auto stepper = [&](const char* label, const std::string& value, int dec, int inc, int type, const char* tip) {
-      SDL_Rect l = place(44);
+      SDL_Rect l = placeWord(label, 0);
       drawTextSafe(controlRenderer_, fontSmall_, l, label, pal.fg);
       musicButton(place(22), "-", dec, 0, tip);
-      SDL_Rect v = place(36);
+      SDL_Rect v = place(40);
       drawCenteredTextSafe(controlRenderer_, mono, v, value, pal.fg, false);
       if (type) dashButtons_.push_back({v, QuickAction::TrackerMusic, tip, musicParam(type)});
       musicButton(place(22), "+", inc, 0, tip);
     };
-    stepper("BPM", std::to_string(s.bpm), kMbBpmDec, kMbBpmInc, kMbBpmType, "Tempo: one tick is 2.5 / BPM seconds");
-    stepper("SPD", std::to_string(s.speed), kMbSpeedDec, kMbSpeedInc, 0, "Ticks a row: lower plays the rows faster");
-    stepper("OCT", std::to_string(musicOctave_), kMbOctDec, kMbOctInc, 0, "The note keys' octave (F1-F8)");
-    stepper("STEP", std::to_string(musicStep_), kMbStepDec, kMbStepInc, 0, "Rows the cursor moves after a note (`)");
+    stepper(kStep[0], std::to_string(s.bpm), kMbBpmDec, kMbBpmInc, kMbBpmType, "Tempo: one tick is 2.5 / BPM seconds");
+    stepper(kStep[1], std::to_string(s.speed), kMbSpeedDec, kMbSpeedInc, 0, "Ticks a row: lower plays the rows faster");
+    stepper(kStep[2], std::to_string(musicOctave_), kMbOctDec, kMbOctInc, 0, "The note keys' octave (F1-F8)");
+    stepper(kStep[3], std::to_string(musicStep_), kMbStepDec, kMbStepInc, 0, "Rows the cursor moves after a note (`)");
     {
       const int restW = std::max(0, area.x + area.w - bx);
       SDL_Rect r {bx, area.y, restW, barH};
@@ -1559,10 +1605,19 @@
     // -- COLUMNS: order | pattern | instruments | output ----------------------------
     const int bodyY = area.y + barH + gap;
     const int bodyH = std::max(0, area.y + area.h - bodyY);
-    const int orderW = uiScaled(96);
-    const int instW = uiScaled(236);
-    const int outH = std::max(uiScaled(200), bodyH - uiScaled(60));
-    const int outW = project_.musicShape == 0 ? outH * 9 / 16 : std::min(uiScaled(420), outH * 16 / 9);
+    const int orderW = uiScaled(80);
+    const int instW = uiScaled(256);
+    int outH = std::max(uiScaled(200), bodyH - uiScaled(60));
+    int outW = project_.musicShape == 0 ? outH * 9 / 16 : std::min(uiScaled(420), outH * 16 / 9);
+    // The picture gives the pattern its room, down to 3/5 of its size: which
+    // channels are in sight matters more than how big the monitor is.
+    {
+      const int need = uiScaled(34) + s.channelCount() * (measuredWidthIn(mono, "0") * 13 + uiScaled(10));
+      const int have = area.w - orderW - instW - outW - gap * 3;
+      const int less = std::clamp(need - have, 0, outW * 2 / 5);
+      outH = outH * (outW - less) / std::max(1, outW);
+      outW -= less;
+    }
     SDL_Rect orderRect {area.x, bodyY, orderW, bodyH};
     SDL_Rect outRect {area.x + area.w - outW, bodyY, outW, outH};
     SDL_Rect instRect {outRect.x - gap - instW, bodyY, instW, bodyH};
@@ -1625,53 +1680,71 @@
       // pattern bar: < NN > NEW DUP DEL LEN, CHN + -
       const int pbH = uiScaled(24);
       int px = grid.x;
-      auto pplace = [&](int w) {
-        SDL_Rect r {px, grid.y, uiScaled(w), pbH};
+      const std::string len = "LEN " + std::to_string(rows);
+      const std::array<std::string, 8> barWords {"NEW", "DUP", "DEL", len, "+ CHN", "- CHN", "FX", "MIX"};
+      int barNeeds = uiScaled(22 * 2 + 64) + uiScaled(3) * 11;
+      for (const std::string& w : barWords) barNeeds += musicLabelW(w);
+      const double barGive = std::min(1.0, grid.w / static_cast<double>(std::max(1, barNeeds)));
+      auto pplacePx = [&](int w) {
+        SDL_Rect r {px, grid.y, static_cast<int>(w * barGive), pbH};
         px += r.w + uiScaled(3);
         return r;
       };
+      auto pplace = [&](int w) { return pplacePx(uiScaled(w)); };
+      auto pword = [&](std::size_t i) { return pplacePx(musicLabelW(barWords[i])); };
       musicButton(pplace(22), "<", kMbPatPrev, 0, "The pattern before");
       {
         SDL_Rect r = pplace(64);
         drawCenteredTextSafe(controlRenderer_, mono, r, "PAT " + hex2(musicPattern_), ink, false);
       }
       musicButton(pplace(22), ">", kMbPatNext, 0, "The pattern after");
-      musicButton(pplace(44), "NEW", kMbPatNew, 0, "A new empty pattern of the same length");
-      musicButton(pplace(44), "DUP", kMbPatDup, 0, "A copy of this pattern");
-      musicButton(pplace(44), "DEL", kMbPatDel, 0, "Delete this pattern, if the order does not use it");
-      musicButton(pplace(64), "LEN " + std::to_string(rows), kMbPatLen, 0, "Rows in this pattern, 1-256");
-      musicButton(pplace(52), "+ CHN", kMbChanAdd, 0, "A channel at the end (up to 10)");
-      musicButton(pplace(52), "- CHN", kMbChanDel, 0, "Delete the last channel, if it plays nothing");
-      musicButton(pplace(36), "FX", kMbMixOpen, 0, "This channel's effects and plugins, under the pattern", musicView_ == MusicView::Fx);
-      musicButton(pplace(44), "MIX", kMbMixView, 0, "The mixer: every channel's fader, pan, sends and effects, the sends and the master");
+      musicButton(pword(0), barWords[0], kMbPatNew, 0, "A new empty pattern of the same length");
+      musicButton(pword(1), barWords[1], kMbPatDup, 0, "A copy of this pattern");
+      musicButton(pword(2), barWords[2], kMbPatDel, 0, "Delete this pattern, if the order does not use it");
+      musicButton(pword(3), barWords[3], kMbPatLen, 0, "Rows in this pattern, 1-256");
+      musicButton(pword(4), barWords[4], kMbChanAdd, 0, "A channel at the end (up to 10)");
+      musicButton(pword(5), barWords[5], kMbChanDel, 0, "Delete the last channel, if it plays nothing");
+      musicButton(pword(6), barWords[6], kMbMixOpen, 0, "This channel's effects and plugins, under the pattern", musicView_ == MusicView::Fx);
+      musicButton(pword(7), barWords[7], kMbMixView, 0, "The mixer: every channel's fader, pan, sends and effects, the sends and the master");
 
       const int top = grid.y + pbH + uiScaled(4);
+      // The letters come down to 4/5 before a channel goes out of sight.
+      TTF_Font* gridFont = mono;
+      const auto columnW = [&](TTF_Font* f) { return measuredWidthIn(f, "0") * 13 + uiScaled(10); };
+      if (const auto ladder = fontLadders_.find(mono); ladder != fontLadders_.end()) {
+        const int full = ladder->second.baseSize;
+        for (int size = full - 1; size >= std::max(9, full * 4 / 5); --size) {
+          if (uiScaled(34) + nch * columnW(gridFont) <= grid.w) break;
+          if (TTF_Font* smaller = fontAtSize(mono, size)) gridFont = smaller;
+        }
+      }
+      const int gridH = textLineHeight(gridFont);
       const int numW = uiScaled(34);
-      const int charW = std::max(1, measuredWidthIn(mono, "0"));
-      const int colW = std::max(uiScaled(110), charW * 13 + uiScaled(14));
+      const int charW = std::max(1, measuredWidthIn(gridFont, "0"));
+      const int colW = columnW(gridFont);
       const int visibleCols = std::max(1, (grid.w - numW) / colW);
       if (musicCh_ < musicFirstCh_) musicFirstCh_ = musicCh_;
       if (musicCh_ >= musicFirstCh_ + visibleCols) musicFirstCh_ = musicCh_ - visibleCols + 1;
       musicFirstCh_ = std::clamp(musicFirstCh_, 0, std::max(0, nch - visibleCols));
       const int lastCh = std::min(nch, musicFirstCh_ + visibleCols);
-      const int headH = monoH + uiScaled(8);
+      const int headH = gridH + uiScaled(8);
       Primitives::fillRect(controlRenderer_, SDL_Rect {grid.x, top, grid.w, headH}, gridHead);
       for (int c = musicFirstCh_; c < lastCh; ++c) {
         const SDL_Rect head {grid.x + numW + (c - musicFirstCh_) * colW, top, colW, headH};
         const bool muted = (project_.musicMuted & (1u << c)) != 0u;
         const std::string name = std::to_string(c + 1) + (s.channels[static_cast<std::size_t>(c)].name.empty() ? std::string() : " " + s.channels[static_cast<std::size_t>(c)].name);
-        drawTextSafe(controlRenderer_, mono, SDL_Rect {head.x + uiScaled(6), head.y + uiScaled(4), head.w - uiScaled(56), monoH},
+        drawTextSafe(controlRenderer_, gridFont, SDL_Rect {head.x + uiScaled(6), head.y + uiScaled(4), head.w - uiScaled(56), gridH},
                      name, muted ? pal.deleteBezel : (c == musicCh_ ? inkPlay : ink), false);
         const int flagW = uiScaled(20);
-        SDL_Rect mRect {head.x + head.w - flagW * 2 - uiScaled(6), head.y + uiScaled(3), flagW, monoH};
-        SDL_Rect sRect {mRect.x + flagW + uiScaled(2), mRect.y, flagW, monoH};
+        SDL_Rect mRect {head.x + head.w - flagW * 2 - uiScaled(6), head.y + uiScaled(3), flagW, gridH};
+        SDL_Rect sRect {mRect.x + flagW + uiScaled(2), mRect.y, flagW, gridH};
         musicButton(mRect, "M", kMbChanMute, c, "Mute this channel (Shift+M)", muted);
         musicButton(sRect, "S", kMbChanSolo, c, "Hear only this channel; again: all");
       }
       const int bodyTop = top + headH;
       const int legendH = textLineHeight(fontSmall_) + uiScaled(8);
       const int bodyBottom = grid.y + grid.h - legendH;
-      const int rowH = monoH + uiScaled(4);
+      const int rowH = gridH + uiScaled(4);
       const int slots = std::max(1, (bodyBottom - bodyTop) / rowH);
       const int firstRow = musicRow_ - slots / 2;
       const int heardRow = haveHeard && heard.pattern == musicPattern_ ? heard.row : -1;
@@ -1683,7 +1756,7 @@
         const SDL_Rect rowRect {grid.x, y, grid.w, rowH};
         if (r == heardRow) Primitives::fillRect(controlRenderer_, rowRect, paletteMix(pal.dark, pal.mid, 0.45));
         else if (r % beat == 0) Primitives::fillRect(controlRenderer_, rowRect, gridBeat);
-        drawTextSafe(controlRenderer_, mono, SDL_Rect {grid.x + uiScaled(4), y, numW, rowH}, hex2(r), r == heardRow ? inkPlay : pal.mid, false);
+        musicGridText(gridFont, grid.x + uiScaled(6), y, rowH, hex2(r), r == heardRow ? inkPlay : pal.mid);
         for (int c = musicFirstCh_; c < lastCh; ++c) {
           const SDL_Rect cell {grid.x + numW + (c - musicFirstCh_) * colW, y, colW, rowH};
           Primitives::fillRect(controlRenderer_, SDL_Rect {cell.x, cell.y, 1, cell.h}, rule);
@@ -1692,10 +1765,9 @@
           const std::string text = formatCell(cl);
           const SDL_Color rowInk = r == heardRow ? inkPlay : ink;
           // the note, instrument and volume, then the effect in its own colour
-          drawTextSafe(controlRenderer_, mono, SDL_Rect {cell.x + uiScaled(6), y, charW * 10, rowH}, text.substr(0, 10),
-                       cl.empty() ? inkDim : rowInk, false);
-          drawTextSafe(controlRenderer_, mono, SDL_Rect {cell.x + uiScaled(6) + charW * 10, y, charW * 3 + 2, rowH}, text.substr(10),
-                       cl.fx < 0 ? inkDim : fxIsVideo(cl.fx) ? inkVideo : rowInk, false);
+          musicGridText(gridFont, cell.x + uiScaled(6), y, rowH, text.substr(0, 10), cl.empty() ? inkDim : rowInk);
+          musicGridText(gridFont, cell.x + uiScaled(6) + charW * 10, y, rowH, text.substr(10),
+                        cl.fx < 0 ? inkDim : fxIsVideo(cl.fx) ? inkVideo : rowInk);
           dashButtons_.push_back({cell, QuickAction::TrackerMusic, "Put the cursor here", musicParam(kMbCell, r * 16 + c)});
           if (r == musicRow_ && c == musicCh_) {
             static const int kStart[8] = {0, 4, 5, 7, 8, 10, 11, 12};
@@ -1707,7 +1779,7 @@
         if (r == musicRow_) Primitives::strokeRect(controlRenderer_, rowRect, cursorInk);
       }
       if (nch > visibleCols) {
-        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {grid.x + uiScaled(2), top + uiScaled(4), numW, monoH},
+        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {grid.x + uiScaled(2), top + uiScaled(4), numW, gridH},
                      std::to_string(musicFirstCh_ + 1) + "+", inkDim, false);
       }
       // -- the legend
@@ -1766,26 +1838,33 @@
         dashButtons_.push_back({r, QuickAction::TrackerMusic, "The instrument the note keys play (Shift+Up/Down)", musicParam(kMbInstSelect, n)});
       }
       int y = listTop + listSlots * lineH + uiScaled(2);
-      const int bw = (instRect.w - uiScaled(12)) / 5;
       const struct { const char* l; int code; const char* tip; } ib[5] = {
         {"VST", kMbInstPlugin, "A new instrument played by a VST3 on this computer"},
         {"NEW", kMbInstNew, "New instruments from clips or sounds (or drop them here)"},
         {"LOAD", kMbInstLoad, "Another file for this instrument; how it sounds stays"},
         {"DUP", kMbInstDup, "Another instrument from the same file, to take another region"},
         {"DEL", kMbInstDel, "Delete this instrument, if no pattern uses it"}};
-      for (int i = 0; i < 5; ++i) {
-        musicButton(SDL_Rect {instRect.x + uiScaled(2) + i * (bw + uiScaled(2)), y, bw, uiScaled(22)}, ib[i].l, ib[i].code, 0, ib[i].tip);
-      }
+      const auto ibAt = musicRow(SDL_Rect {instRect.x + uiScaled(2), y, instRect.w - uiScaled(4), uiScaled(22)},
+                                 {ib[0].l, ib[1].l, ib[2].l, ib[3].l, ib[4].l}, uiScaled(2));
+      for (std::size_t i = 0; i < 5; ++i) musicButton(ibAt[i], ib[i].l, ib[i].code, 0, ib[i].tip);
       y += uiScaled(26);
       if (const Instrument* I = s.instrument(musicInst_); I && !I->plugin.empty()) {
         renderMusicPluginInstrument(SDL_Rect {instRect.x, y, instRect.w, instRect.y + instRect.h - uiScaled(28) - y}, lineH);
       } else if (I) {
         char b[64];
+        // As wide as the longest word needs, so the words are one size.
+        int wordW = uiScaled(50);
+        for (const char* w : {"NAME", "FILE", "TUNE", "REGION", "LOOP", "ADSR", "DECAY", "SUSTAIN", "RELEASE", "A/V MS"}) {
+          wordW = std::max(wordW, musicLabelW(w));
+        }
+        wordW = std::min(wordW, instRect.w * 2 / 5);
+        const auto pair = [&](const SDL_Rect& r, const char* label, const std::string& value) {
+          drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {r.x + uiScaled(2), r.y, wordW, r.h}, label, pal.fgSoft);
+          drawTextSafe(controlRenderer_, mono, SDL_Rect {r.x + uiScaled(2) + wordW, r.y, r.w - wordW - uiScaled(4), r.h}, value, ink, false);
+        };
         const auto row = [&](const char* label, const std::string& value, int field, const char* tip) {
           SDL_Rect r {instRect.x, y, instRect.w, lineH};
-          drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {r.x + uiScaled(6), r.y, uiScaled(64), r.h}, label, pal.fgSoft);
-          drawTextSafe(controlRenderer_, mono, SDL_Rect {r.x + uiScaled(72), r.y, r.w - uiScaled(76), r.h},
-                       ellipsizeToPixelWidth(mono, value, r.w - uiScaled(78)), ink, false);
+          pair(r, label, value);
           dashButtons_.push_back({r, QuickAction::TrackerMusic, tip, musicParam(kMbInstField, field)});
           y += lineH;
         };
@@ -1795,34 +1874,31 @@
         row("TUNE", b, kMfTune, "At the base note the clip plays at its own speed");
         row("VOL", hex2(I->vol), kMfVol, "The loudest this instrument gets, 00-40");
         row("REV", hex2(I->reverb), kMfRev, "How much goes into the shared hall, 00-40");
-        std::snprintf(b, sizeof(b), "%.3f - %.3f", I->start, I->end);
+        std::snprintf(b, sizeof(b), "%.3f-%.3f", I->start, I->end);
         // The region opens the clip editor (app_music_clip.ipp), where it is
         // seen and dragged; its numbers can still be typed there.
         {
           SDL_Rect r {instRect.x, y, instRect.w, lineH};
-          drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {r.x + uiScaled(6), r.y, uiScaled(64), r.h}, "REGION", pal.fgSoft);
-          drawTextSafe(controlRenderer_, mono, SDL_Rect {r.x + uiScaled(72), r.y, r.w - uiScaled(76), r.h},
-                       ellipsizeToPixelWidth(mono, std::string(b) + "  >", r.w - uiScaled(78)), ink, false);
+          pair(r, "REGION", std::string(b) + " >");
           dashButtons_.push_back({r, QuickAction::TrackerMusic,
                                   "The part of the file it plays: open the clip editor to see it, drag it, find the notes in it", musicParam(kMcOpen)});
           y += lineH;
         }
         std::snprintf(b, sizeof(b), "%.3f", I->hit);
         row("HIT", b, kMfHit, "Where the sound hits: a note's hit lands on its row");
-        std::snprintf(b, sizeof(b), "%s %.3f-%.3f", I->loop == LoopMode::Forward ? "fwd" : I->loop == LoopMode::PingPong ? "pp" : "none",
-                      I->loopStart, I->loopEnd);
+        if (I->loop == LoopMode::None) std::snprintf(b, sizeof(b), "none");   // its points are not used
+        else std::snprintf(b, sizeof(b), "%s %.3f-%.3f", I->loop == LoopMode::Forward ? "fwd" : "pp", I->loopStart, I->loopEnd);
         row("LOOP", b, kMfLoop, "none, forward or pingpong");
         std::snprintf(b, sizeof(b), "%d%s %d%s %s %d%s", I->a.v, I->a.ms ? "ms" : "t", I->d.v, I->d.ms ? "ms" : "t", hex2(I->s).c_str(),
                       I->r.v, I->r.ms ? "ms" : "t");
         row("ADSR", b, kMfA, "Attack, decay, sustain level and release");
-        const int b4 = (instRect.w - uiScaled(8)) / 4;
         const struct { const char* l; int code; const char* tip; } ab[4] = {
           {"> HIT", kMbInstPlayHit, "Play it from its hit"}, {"AUTO", kMbInstAutoHit, "Find the hit in its sound"},
           {"TUNE", kMbInstAutoTune, "Find its pitch, so the notes sound as written"},
           {"FIT", kMbInstFit, "A loop that lasts a whole number of rows at C-4"}};
-        for (int i = 0; i < 4; ++i) {
-          musicButton(SDL_Rect {instRect.x + uiScaled(2) + i * (b4 + uiScaled(2)), y + uiScaled(2), b4, uiScaled(22)}, ab[i].l, ab[i].code, 0, ab[i].tip);
-        }
+        const auto abAt = musicRow(SDL_Rect {instRect.x + uiScaled(2), y + uiScaled(2), instRect.w - uiScaled(4), uiScaled(22)},
+                                   {ab[0].l, ab[1].l, ab[2].l, ab[3].l}, uiScaled(2));
+        for (std::size_t i = 0; i < 4; ++i) musicButton(abAt[i], ab[i].l, ab[i].code, 0, ab[i].tip);
         y += uiScaled(28);
         // the envelope's other three, and the A/V offset, a row each when there is room
         if (y + lineH * 4 < instRect.y + instRect.h - uiScaled(28)) {
@@ -1836,14 +1912,9 @@
       }
       // the song's own buttons, at the foot of the column
       const int fy = instRect.y + instRect.h - uiScaled(24);
-      // Shared by the length of each label (OPEN DEMO RENDER 9:16), so RENDER is not cut short.
-      static constexpr int kWeight[4] = {4, 4, 6, 4};
-      const int room = instRect.w - uiScaled(10);
-      const auto foot = [&](int i) {
-        int x = 0;
-        for (int k = 0; k < i; ++k) x += room * kWeight[k] / 18 + uiScaled(2);
-        return SDL_Rect {instRect.x + uiScaled(2) + x, fy, room * kWeight[i] / 18, uiScaled(22)};
-      };
+      const auto footAt = musicRow(SDL_Rect {instRect.x + uiScaled(2), fy, instRect.w - uiScaled(4), uiScaled(22)},
+                                   {"OPEN", "DEMO", "RENDER", project_.musicShape == 0 ? "9:16" : "FILL"}, uiScaled(2));
+      const auto foot = [&](std::size_t i) { return footAt[i]; };
       musicButton(foot(0), "OPEN", kMbImport, 0, "Open a PoopTracker song (.poop), or drop it here");
       musicButton(foot(1), "DEMO", kMbDemo, 0, "Open the demo song that comes with Deckboy");
       musicButton(foot(2), "RENDER", kMbRender, 0, "The song as a video file", musicRendering_);
@@ -1967,7 +2038,7 @@
         std::lock_guard<std::mutex> lock(app->sdlDialogMutex_);
         app->sdlDialogActions_.emplace_back(std::move(what));
       };
-      const double wait = limit ? std::strtod(limit, nullptr) : 60.0;
+      const double wait = limit ? deckboy::core::utils::finiteStrtod(limit, nullptr) : 60.0;
       const auto late = [&](const std::string& id) {
         say([app, id]() {
           app->triggerToastTranslated(deckboy::core::i18n::format("{1} has not opened: the render goes on without it", {pluginFileLabel(id)}),
@@ -2201,7 +2272,7 @@
       if (a == "ADD") {
         std::string path;
         for (std::size_t i = 3; i < parts.size(); ++i) path += (i > 3 ? " " : "") + parts[i];
-        if (path.empty() || !fs::exists(fs::path(path))) {
+        if (path.empty() || !deckboy::pathExists(fs::path(path))) {
           failRemoteCommand("MUSIC INST ADD: no such file");
           return;
         }
@@ -2357,7 +2428,7 @@
       }
       double seconds = 0.0;
       int w = 1080, h = 1920;
-      if (parts.size() > 3) seconds = std::atof(parts[3].c_str());
+      if (parts.size() > 3) seconds = deckboy::core::utils::finiteAtofD(parts[3].c_str());
       if (parts.size() > 4) {
         const std::size_t x = parts[4].find('x');
         if (x != std::string::npos) {

@@ -112,7 +112,7 @@
         const std::string field = chunk.substr(
           from, comma == std::string::npos ? std::string::npos : comma - from);
         try {
-          v[count++] = std::stod(trim(field));
+          v[count++] = deckboy::core::utils::finiteStod(trim(field));
         } catch (...) {
           break;
         }

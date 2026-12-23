@@ -519,7 +519,7 @@
       openInlineTextEditor("fixture.dipfade", "Video dip fade", "Seconds (0-30)",
                            fmtFloat(static_cast<float>(project_.videoDipFadeSeconds), 1),
                            [this](const std::string& value) {
-        const double s = std::atof(value.c_str());
+        const double s = deckboy::core::utils::finiteAtofD(value.c_str());
         if (trim(value).empty() || s < 0.0 || s > 30.0) {
           triggerToast("video dip fade: 0-30 seconds", ToastKind::Warning, kToastReadableMs);
           return;
@@ -2177,7 +2177,7 @@
                              seconds = *parsed;
                            } else {
                              try {
-                               seconds = std::stod(text);
+                               seconds = deckboy::core::utils::finiteStod(text);
                              } catch (...) {
                                triggerToast("jam: not a time");
                                return;

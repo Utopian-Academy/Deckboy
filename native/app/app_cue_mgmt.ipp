@@ -782,7 +782,7 @@
     } else if (step->continueMode == CueContinueMode::AutoContinue) {
       current = "type";
       for (const auto& option : kLengths) {
-        const double v = std::atof(option.first.c_str());
+        const double v = deckboy::core::utils::finiteAtofD(option.first.c_str());
         if (v > 0.0 && std::abs(v - step->postWaitSeconds) < 0.01) {
           current = option.first;
         }
@@ -812,14 +812,14 @@
         openInlineTextEditor("tracker.length", "Step length",
                              "seconds this step holds before PLAY moves on",
                              text, [apply](const std::string& value) {
-          const double seconds = std::atof(value.c_str());
+          const double seconds = deckboy::core::utils::finiteAtofD(value.c_str());
           if (seconds > 0.0) {
             apply(CueContinueMode::AutoContinue, std::min(seconds, 86400.0));
           }
         });
         return;
       } else {
-        apply(CueContinueMode::AutoContinue, std::atof(chosen.c_str()));
+        apply(CueContinueMode::AutoContinue, deckboy::core::utils::finiteAtofD(chosen.c_str()));
       }
       triggerToast("step " + std::to_string(row + 1) + ": " + trackerStepLengthLabel(row));
     });
@@ -1126,7 +1126,7 @@
           // lines above the summary can't win.
           size_t pos = out->rfind("I:");
           if (pos != std::string::npos) {
-            double lufs = std::strtod(out->c_str() + pos + 2, nullptr);
+            double lufs = deckboy::core::utils::finiteStrtod(out->c_str() + pos + 2, nullptr);
             if (std::isfinite(lufs) && lufs < 0.0 && lufs > -70.0) {
               result.measuredLufs = lufs;
               double gain = std::clamp(targetLufs - lufs,
@@ -1138,7 +1138,7 @@
               // Measured for REPORTING only — it does not hold the gain back.
               size_t peakPos = out->rfind("Peak:");
               if (peakPos != std::string::npos) {
-                double peakDb = std::strtod(out->c_str() + peakPos + 5, nullptr);
+                double peakDb = deckboy::core::utils::finiteStrtod(out->c_str() + peakPos + 5, nullptr);
                 // True peak legitimately exceeds 0 dBFS on hot masters
                 // (inter-sample peaks), so the window must not assume <= 0.
                 if (std::isfinite(peakDb) && peakDb < 24.0 && peakDb > -120.0) {
@@ -2424,7 +2424,7 @@
                            ss.str(),
                            [this, draft, applyDraft](const std::string& value) {
                              try {
-                               double next = std::clamp(std::stod(trim(value)), 0.0, 3600.0);
+                               double next = std::clamp(deckboy::core::utils::finiteStod(trim(value)), 0.0, 3600.0);
                                if (std::fabs(draft->playlistDefaultStillDurationSeconds - next) > 0.001) {
                                  draft->playlistDefaultStillDurationSeconds = next;
                                  draft->changed = true;
@@ -2445,7 +2445,7 @@
                            ss.str(),
                            [this, draft, openStillStep](const std::string& value) {
                              try {
-                               double next = std::clamp(std::stod(trim(value)), 0.0, 10.0);
+                               double next = std::clamp(deckboy::core::utils::finiteStod(trim(value)), 0.0, 10.0);
                                if (std::fabs(draft->playlistDefaultCueFadeSeconds - next) > 0.001) {
                                  draft->playlistDefaultCueFadeSeconds = next;
                                  draft->changed = true;
@@ -2474,7 +2474,7 @@
                                valid = true;
                              } else {
                                try {
-                                 parsed = std::max(0.0, std::stod(token));
+                                 parsed = std::max(0.0, deckboy::core::utils::finiteStod(token));
                                  valid = true;
                                } catch (...) {
                                  triggerToast("playlist start: invalid");
@@ -2498,7 +2498,7 @@
                            playlistTimebaseLabel(draft->playlistTimebaseFps),
                            [this, draft, openStartStep](const std::string& value) {
                              try {
-                               double next = normalizePlaylistTimebaseFps(std::stod(trim(value)));
+                               double next = normalizePlaylistTimebaseFps(deckboy::core::utils::finiteStod(trim(value)));
                                if (std::fabs(draft->playlistTimebaseFps - next) > 0.001) {
                                  draft->playlistTimebaseFps = next;
                                  draft->changed = true;
@@ -4830,7 +4830,7 @@
     openInlineTextEditor("cue.wait", "Wait", "seconds to wait, keeping the picture, before the next cue",
                          "5", [this, deckIndex, at](const std::string& value) {
       char* end = nullptr;
-      const double seconds = std::strtod(trim(value).c_str(), &end);
+      const double seconds = deckboy::core::utils::finiteStrtod(trim(value).c_str(), &end);
       // Any length a post-wait can be: no ceiling, as for every other continue.
       if (!end || *end != '\0' || !(seconds > 0.0) || !std::isfinite(seconds)) {
         triggerToast("wait: a number of seconds, more than 0", ToastKind::Warning, kToastReadableMs);

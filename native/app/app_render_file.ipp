@@ -493,7 +493,7 @@
       std::istringstream lines(keys.output);
       for (std::string line; std::getline(lines, line);) {
         char* end = nullptr;
-        const double at = std::strtod(line.c_str(), &end);
+        const double at = deckboy::core::utils::finiteStrtod(line.c_str(), &end);
         if (end != line.c_str() && at <= in + 1e-6) keyAt = std::max(keyAt, at);
       }
       out = (fs::temp_directory_path() / ("deckboy-" + cue.id + "-mosh.avi")).string();

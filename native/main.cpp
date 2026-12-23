@@ -399,6 +399,20 @@ void applyDeckboyWindowIcon(SDL_Window* window) {
 // Truncate text to fit within maxWidth pixels, appending "..." if clipped.
 // Used throughout the UI for labels, cue names, and file paths that may
 // exceed their allocated display width.
+// DECKBOY_CUT_LABELS=<file>: every text that had to be cut short is written
+// there once, with the width it wanted and the width it had. A picture shows
+// a person one cut label in one language; this lists them all
+// (tools/check_cut_labels.py).
+static void noteCutLabel(const std::string& text, int wanted, int had) {
+  static const char* const path = std::getenv("DECKBOY_CUT_LABELS");
+  if (!path || !*path) return;
+  static std::set<std::string> seen;
+  std::string line = std::to_string(wanted) + "\t" + std::to_string(had) + "\t" + text;
+  std::replace(line.begin(), line.end(), '\n', ' ');
+  if (!seen.insert(line).second) return;
+  std::ofstream(path, std::ios::app | std::ios::binary) << line << '\n';
+}
+
 std::string ellipsizeToPixelWidth(TTF_Font* font, const std::string& text, int maxWidth) {
   if (!font || maxWidth <= 0 || text.empty()) {
     return "";
@@ -413,6 +427,7 @@ std::string ellipsizeToPixelWidth(TTF_Font* font, const std::string& text, int m
   if (shaping::textSize(font, text.c_str(), text.size(), &textW, &textH) && textW <= maxWidth) {
     return text;
   }
+  noteCutLabel(text, textW, maxWidth);
 
   const std::string kEllipsis = "...";
   int ellipsisW = 0;
@@ -846,7 +861,7 @@ std::optional<double> parseLooseSecondsToken(const std::string& token) {
     return std::nullopt;
   }
   try {
-    double value = std::stod(token);
+    double value = deckboy::core::utils::finiteStod(token);
     if (!std::isfinite(value)) {
       return std::nullopt;
     }
@@ -1118,14 +1133,16 @@ std::optional<double> oscArgAsNumber(const OscArg& arg) {
     return static_cast<double>(std::get<std::int32_t>(arg));
   }
   if (std::holds_alternative<float>(arg)) {
-    return static_cast<double>(std::get<float>(arg));
+    const double value = std::get<float>(arg);
+    if (!std::isfinite(value)) return std::nullopt;  // a controller can send NaN as easily as text can say it
+    return value;
   }
   if (std::holds_alternative<bool>(arg)) {
     return std::get<bool>(arg) ? 1.0 : 0.0;
   }
   if (std::holds_alternative<std::string>(arg)) {
     try {
-      return std::stod(std::get<std::string>(arg));
+      return deckboy::core::utils::finiteStod(std::get<std::string>(arg));
     } catch (...) {
       return std::nullopt;
     }
@@ -2469,7 +2486,7 @@ class App {
       uiProfileEnabled_ = !(token == "0" || token == "false" || token == "off" || token == "no");
       // A NUMBER IS THE THRESHOLD in ms. 50 catches a frozen interface; a
       // 60Hz output that stutters misses by 17-35ms and never got logged.
-      const double asMs = std::atof(token.c_str());
+      const double asMs = deckboy::core::utils::finiteAtofD(token.c_str());
       if (asMs >= 2.0) {
         uiProfileSlowFrameMs_ = asMs;
       }
@@ -3265,7 +3282,7 @@ class App {
     if (ec) {
       resolved = projectPath;
     }
-    if (!fs::exists(resolved) && newerProjectRecoveryFile(resolved).empty()) {
+    if (!deckboy::pathExists(resolved) && newerProjectRecoveryFile(resolved).empty()) {
       triggerToast("show not found: " + resolved.filename().string());
       return;
     }
@@ -3394,7 +3411,7 @@ class App {
     contrastCheckDir_ = dir;
     std::error_code ec;
     for (const auto& entry : fs::directory_iterator(Paths::dataDir() / "themes", ec)) {
-      if (entry.is_directory() && fs::exists(entry.path() / "theme.txt")) {
+      if (entry.is_directory() && deckboy::pathExists(entry.path() / "theme.txt")) {
         contrastCheckThemes_.push_back(entry.path().filename().string());
       }
     }
@@ -7841,7 +7858,7 @@ class App {
       return false;
     }
     asset.attemptedLoad = true;
-    if (asset.path.empty() || !fs::exists(asset.path)) {
+    if (asset.path.empty() || !deckboy::pathExists(asset.path)) {
       return false;
     }
     // IN THIS PROCESS FIRST. The desk's artwork went through the ffprobe and
@@ -7961,7 +7978,7 @@ class App {
     std::string a, b, c;
     in >> a >> b >> c;
     auto num = [](const std::string& s, float fallback) {
-      try { return s.empty() ? fallback : std::stof(s); } catch (...) { return fallback; }
+      try { return s.empty() ? fallback : deckboy::core::utils::finiteStof(s); } catch (...) { return fallback; }
     };
     const std::string name = key.substr(6);
     if (name == "panel") {            // style_panel <shape> <radius>
@@ -8092,7 +8109,7 @@ class App {
       }
       else if (key == "hue_cycle") {
         // Seconds for the whole palette to turn once round the colour wheel.
-        try { themeHueCycleSeconds_ = std::clamp(std::stod(val), 10.0, 3600.0); }
+        try { themeHueCycleSeconds_ = std::clamp(deckboy::core::utils::finiteStod(val), 10.0, 3600.0); }
         catch (...) { themeHueCycleSeconds_ = 0.0; }
       }
     }
@@ -8174,7 +8191,7 @@ class App {
 
   void loadTheme(const std::string& name) {
     fs::path themePath = Paths::dataDir() / "themes" / name / "theme.txt";
-    if (!fs::exists(themePath)) {
+    if (!deckboy::pathExists(themePath)) {
       std::cerr << "Theme not found: " << themePath << '\n';
       return;
     }
@@ -8735,7 +8752,7 @@ class App {
       chosen = uiPackRoot_ / candidates.front();
       for (const auto& rel : candidates) {
         fs::path candidate = uiPackRoot_ / rel;
-        if (fs::exists(candidate)) {
+        if (deckboy::pathExists(candidate)) {
           chosen = candidate;
           break;
         }
@@ -8751,11 +8768,11 @@ class App {
   void initUiAssetPackPaths() {
     fs::path dataDir = Paths::dataDir();
     fs::path root = dataDir / kUiPackRelativePathV3;
-    if (!fs::exists(root)) {
+    if (!deckboy::pathExists(root)) {
       root = dataDir / kUiPackRelativePathV2;
     }
     uiPackRoot_ = root;
-    uiPackAvailable_ = fs::exists(root);
+    uiPackAvailable_ = deckboy::pathExists(root);
     if (!uiPackAvailable_) {
       return;
     }
@@ -8763,7 +8780,7 @@ class App {
     auto pick = [&](const std::vector<fs::path>& relativeCandidates) -> fs::path {
       for (const auto& rel : relativeCandidates) {
         fs::path candidate = root / rel;
-        if (fs::exists(candidate)) {
+        if (deckboy::pathExists(candidate)) {
           return candidate;
         }
       }
@@ -12841,7 +12858,7 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
     if (ops.size() > 4) {
       cfg.mode = static_cast<TimerMode>(std::clamp(std::atoi(ops[4].c_str()), 0, 2));
     }
-    const double elapsed = ops.size() > 2 ? std::atof(ops[2].c_str()) : 0.0;
+    const double elapsed = ops.size() > 2 ? deckboy::core::utils::finiteAtofD(ops[2].c_str()) : 0.0;
     cfg.blinkAtZero = false;
     DecodedFrame f;
     f.width = 960; f.height = 540;
@@ -12862,7 +12879,7 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
     // interface and makes noise through it, so it is never run automatically
     // and never runs unbounded.
     if (ops.empty()) return missing("<driver-name> [seconds] [channels] [two]");
-    const double seconds = ops.size() > 1 ? std::max(0.5, std::atof(ops[1].c_str())) : 2.0;
+    const double seconds = ops.size() > 1 ? std::max(0.5, deckboy::core::utils::finiteAtofD(ops[1].c_str())) : 2.0;
     const int chans = ops.size() > 2 ? std::max(1, std::atoi(ops[2].c_str())) : 2;
     // "two": a second source at 660Hz on its own thread, as two decks would
     // play at once -- the case one shared ring could not do. With
@@ -13041,7 +13058,7 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
     double dumpT = 30.0;
     for (size_t i = 2; i < ops.size(); ++i) {
       if (parseCliRaster(ops[i], dumpW, dumpH)) continue;
-      const double parsed = std::atof(ops[i].c_str());
+      const double parsed = deckboy::core::utils::finiteAtofD(ops[i].c_str());
       if (parsed >= 0.0) dumpT = parsed;
     }
     return App::runPatternDump(ops[0], ops[1], dumpW, dumpH, dumpT);
@@ -13052,7 +13069,7 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
     double dumpT = 30.0;
     for (size_t i = 2; i < ops.size(); ++i) {
       if (parseCliRaster(ops[i], dumpW, dumpH)) continue;
-      const double parsed = std::atof(ops[i].c_str());
+      const double parsed = deckboy::core::utils::finiteAtofD(ops[i].c_str());
       if (parsed >= 0.0) dumpT = parsed;
     }
     return App::runPatternDump(ops[0], ops[1], dumpW, dumpH, dumpT, true);
@@ -13067,7 +13084,7 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
     double codeT = 0.0;
     for (size_t i = 2; i < ops.size(); ++i) {
       if (parseCliRaster(ops[i], codeW, codeH)) continue;
-      const double parsed = std::atof(ops[i].c_str());
+      const double parsed = deckboy::core::utils::finiteAtofD(ops[i].c_str());
       if (parsed >= 0.0) codeT = parsed;
     }
     return App::runCodeDump(ops[0], ops[1], codeW, codeH, codeT);
@@ -13128,9 +13145,9 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
           else if (k == "mod") s.modulator = v == "off" ? FdsModulator::Off : v == "square" ? FdsModulator::Square
                                            : v == "vibrato" ? FdsModulator::Vibrato : v == "growl" ? FdsModulator::Growl : FdsModulator::Ramp;
           else if (k == "depth") s.modDepth = std::clamp(std::atoi(v.c_str()), 0, 63);
-          else if (k == "ratio") s.modRatio = std::atof(v.c_str());
-          else if (k == "attack") s.attackSeconds = std::atof(v.c_str());
-          else if (k == "release") s.releaseSeconds = std::atof(v.c_str());
+          else if (k == "ratio") s.modRatio = deckboy::core::utils::finiteAtofD(v.c_str());
+          else if (k == "attack") s.attackSeconds = deckboy::core::utils::finiteAtofD(v.c_str());
+          else if (k == "release") s.releaseSeconds = deckboy::core::utils::finiteAtofD(v.c_str());
         }
         if (!voices.count(name)) order.push_back(name);
         voices[name] = tone;
@@ -13252,8 +13269,8 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
     if (ops.size() < 4) {
       return missing("<style> <outgoing.ppm> <incoming.ppm> <dst.ppm> [progress] [seconds]");
     }
-    const double p = ops.size() > 4 ? std::atof(ops[4].c_str()) : 0.5;
-    const double secs = ops.size() > 5 ? std::atof(ops[5].c_str()) : 1.0;
+    const double p = ops.size() > 4 ? deckboy::core::utils::finiteAtofD(ops[4].c_str()) : 0.5;
+    const double secs = ops.size() > 5 ? deckboy::core::utils::finiteAtofD(ops[5].c_str()) : 1.0;
     return App::runTransitionDump(ops[0], ops[1], ops[2], ops[3], p, secs);
   }
   // The same through the GPU kernel (engine/gpu_effects, transMain) on a
@@ -13262,8 +13279,8 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
     if (ops.size() < 4) {
       return missing("<style> <outgoing.ppm> <incoming.ppm> <dst.ppm> [progress] [seconds]");
     }
-    const double p = ops.size() > 4 ? std::atof(ops[4].c_str()) : 0.5;
-    const double secs = ops.size() > 5 ? std::atof(ops[5].c_str()) : 1.0;
+    const double p = ops.size() > 4 ? deckboy::core::utils::finiteAtofD(ops[4].c_str()) : 0.5;
+    const double secs = ops.size() > 5 ? deckboy::core::utils::finiteAtofD(ops[5].c_str()) : 1.0;
     return App::runTransitionDump(ops[0], ops[1], ops[2], ops[3], p, secs, true);
   }
   if (mode == "--effect-dump") {
@@ -13458,7 +13475,7 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
         forceDownload = true;
         continue;
       }
-      const double parsed = std::atof(ops[i].c_str());
+      const double parsed = deckboy::core::utils::finiteAtofD(ops[i].c_str());
       if (parsed > 0.0) benchSeconds = parsed;
     }
     return App::runDecodeBench(ops[0], benchSeconds, forceCli, forceDownload);
@@ -13466,8 +13483,8 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
   if (mode == "--ltc-generate") {
     if (ops.empty()) return missing("<out.wav> [tc] [fps] [seconds]");
     const std::string startTc = ops.size() > 1 ? ops[1] : "10:00:00:00";
-    const double fps = ops.size() > 2 ? std::atof(ops[2].c_str()) : 30.0;
-    const double secs = ops.size() > 3 ? std::atof(ops[3].c_str()) : 2.0;
+    const double fps = ops.size() > 2 ? deckboy::core::utils::finiteAtofD(ops[2].c_str()) : 30.0;
+    const double secs = ops.size() > 3 ? deckboy::core::utils::finiteAtofD(ops[3].c_str()) : 2.0;
     return App::runLtcGenerate(ops[0], startTc, fps > 0.0 ? fps : 30.0,
                                secs > 0.0 ? secs : 2.0);
   }
@@ -13751,7 +13768,7 @@ int runDeckboyMain(int argc, char** argv) {
       // argument; default 24 h. Loops the loaded show (see tickSoak).
       soakMinutes = 1440.0;
       if (i + 1 < rest.size()) {
-        const double parsed = std::atof(rest[i + 1].c_str());
+        const double parsed = deckboy::core::utils::finiteAtofD(rest[i + 1].c_str());
         if (parsed > 0.0) {
           soakMinutes = parsed;
           ++i;

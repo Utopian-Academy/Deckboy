@@ -552,21 +552,21 @@
   static constexpr const char* kFirstExampleShow = "01-picture-on-screen.deckboy";
   void openExampleShows() {
     const fs::path source = Paths::dataDir() / "demos" / "starter-pack";
-    if (!fs::exists(source / kFirstExampleShow)) {
+    if (!deckboy::pathExists(source / kFirstExampleShow)) {
       triggerToast("the example shows are not in this download", ToastKind::Warning, kToastReadableMs);
       return;
     }
     fs::path home;
     bool inDocuments = false;
     if (const char* documents = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS)) home = fs::u8path(documents);
-    if (!home.empty() && fs::is_directory(home)) {
+    if (!home.empty() && deckboy::folderExists(home)) {
       inDocuments = true;
     } else {
       home = Paths::stateDir();
     }
     const fs::path target = home / "Deckboy Examples";
     std::error_code error;
-    if (!fs::exists(target / kFirstExampleShow)) {
+    if (!deckboy::pathExists(target / kFirstExampleShow)) {
       fs::create_directories(target, error);
       fs::copy(source, target, fs::copy_options::recursive | fs::copy_options::skip_existing, error);
       if (error) {
@@ -1632,8 +1632,11 @@
     // The pattern tracker wants the room its design was drawn at.
     const bool patternTracker =
       project_.dashboardMode == 1 && (!project_.trackerClassicView || project_.trackerMusicMode);
-    const int mw = std::min(uiScaled(patternTracker ? 1240 : 900), ww - 40);
-    const int mh = std::min(uiScaled(patternTracker ? 760 : 640), wh - 40);
+    // The music tracker takes the window: a song is written with all of its
+    // channels in sight, and at a laptop's size the old box showed three of six.
+    const bool musicTracker = project_.dashboardMode == 1 && project_.trackerMusicMode;
+    const int mw = std::min(uiScaled(musicTracker ? 1720 : patternTracker ? 1240 : 900), ww - (musicTracker ? 16 : 40));
+    const int mh = std::min(uiScaled(musicTracker ? 1040 : patternTracker ? 760 : 640), wh - (musicTracker ? 16 : 40));
     SDL_Rect modal {(ww - mw) / 2, (wh - mh) / 2, mw, mh};
     dashModalRect_ = modal;
     Primitives::drawFramedPanel(controlRenderer_, modal, pal.shellInner, pal.deep, pal.shellOuter);

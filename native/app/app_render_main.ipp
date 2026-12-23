@@ -885,7 +885,7 @@
   // overrides it so each stage can be looked at without waiting a day.
   double mascotUptimeHours() const {
     if (const char* forced = std::getenv("DECKBOY_MASCOT_UPTIME_HOURS")) {
-      return std::max(0.0, std::atof(forced));
+      return std::max(0.0, deckboy::core::utils::finiteAtofD(forced));
     }
     return static_cast<double>(SDL_GetTicks()) / 3600000.0;
   }
@@ -2954,9 +2954,22 @@
 
     drawUIPanel(programMonitorRect, programBg, pal.deep, programBorder);
     
+    // On a laptop's narrow monitor the row's roomy boxes ran into each other
+    // and INFO covered LIVE; there each is only as wide as its word.
+    int hdrRoomy = uiScaled(54 + 70 + 76 + 56 + 40);
+    for (const char* word : {"DRAW", "MOTION"}) {
+      if (word[0] == 'D' ? drawCue() != nullptr : project_.motionEnabled) hdrRoomy += measuredTextWidth(fontSmall_, word) + uiScaled(28);
+    }
+    if (project_.decks.size() > 1) hdrRoomy += uiScaled(70);
+    if (normalizeOutputType(focusedOutput().outputType) == "presenter") hdrRoomy += uiScaled(90);
+    const bool hdrTight = programMonitorRect.w < hdrRoomy;
+    const auto hdrWord = [&](const char* word, int least, int padding) {
+      const int w = measuredTextWidth(fontSmall_, word);
+      return hdrTight ? w + uiScaled(12) : std::max(uiScaled(least), w + uiScaled(padding));
+    };
     // Dominant LIVE badge
     SDL_Rect liveBadge {programMonitorRect.x + uiScaled(4), programMonitorRect.y + uiScaled(3),
-                        std::max(uiScaled(54), measuredTextWidth(fontSmall_, "LIVE") + uiScaled(16)),
+                        hdrWord("LIVE", 54, 16),
                         std::max(uiScaled(26), textLineHeight(fontSmall_) + uiScaled(6))};
     drawUIPanel(liveBadge, pal.dark, pal.deep, pal.mid);
     drawCenteredTextSafe(controlRenderer_, fontSmall_, liveBadge, "LIVE", pal.light);
@@ -2977,14 +2990,14 @@
     const int hdrBtnY = liveBadge.y;
     const int hdrBtnH = liveBadge.h;
     const int hdrPad = uiScaled(8);
-    const int hdrWarpW = std::max(uiScaled(76), measuredTextWidth(fontSmall_, "WARP") + uiScaled(28));
+    const int hdrWarpW = hdrWord("WARP", 76, 28);
     const int hdrWarpX = programMonitorRect.x + programMonitorRect.w - hdrWarpW - hdrPad;
     // MASK sits flush against WARP: the two edit on the same monitor.
-    const int hdrMaskW = std::max(uiScaled(70), measuredTextWidth(fontSmall_, "MASK") + uiScaled(28));
+    const int hdrMaskW = hdrWord("MASK", 70, 28);
     const int hdrMaskX = hdrWarpX - hdrMaskW - uiScaled(6);
     const int hdrArrangeW = normalizeOutputType(focusedOutput().outputType) == "presenter"
-      ? std::max(uiScaled(84), measuredTextWidth(fontSmall_, "ARRANGE") + uiScaled(20)) : 0;
-    const int hdrMultiW = project_.decks.size() > 1 ? uiScaled(66) : 0;
+      ? hdrWord("ARRANGE", 84, 20) : 0;
+    const int hdrMultiW = project_.decks.size() > 1 ? hdrWord("MULTI", 66, 16) : 0;
     const int hdrActionsLeft = hdrMaskX - (hdrArrangeW ? hdrArrangeW + uiScaled(6) : 0)
       - (hdrMultiW ? hdrMultiW + uiScaled(4) : 0);
     // Live sparkle — gentle pulsing star when output is active
@@ -3054,7 +3067,7 @@
       // left of MASK says so, and opens the card that switches it off.
       drawEditBtnRect_ = SDL_Rect {};
       if (drawCue()) {
-        const int drawW = std::max(uiScaled(64), measuredTextWidth(fontSmall_, "DRAW") + uiScaled(24));
+        const int drawW = hdrWord("DRAW", 64, 24);
         warpBtnLeft -= drawW + uiScaled(4);
         drawEditBtnRect_ = SDL_Rect {warpBtnLeft, hdrBtnY, drawW, hdrBtnH};
         const bool drawing = drawEditor_.open;
@@ -3063,7 +3076,7 @@
       }
       motionLampRect_ = SDL_Rect {};
       if (project_.motionEnabled) {
-        const int lampW = std::max(uiScaled(70), measuredTextWidth(fontSmall_, "MOTION") + uiScaled(20));
+        const int lampW = hdrWord("MOTION", 70, 20);
         warpBtnLeft -= lampW + uiScaled(4);
         motionLampRect_ = SDL_Rect {warpBtnLeft, hdrBtnY, lampW, hdrBtnH};
         drawUIPanel(motionLampRect_, SDL_Color {120, 84, 14, 255}, pal.deep, SDL_Color {242, 179, 61, 255});
@@ -3073,7 +3086,7 @@
       // INFO (app_info_panel.ipp): lit while open; RED while a line is red
       // and the panel is closed (James 2026-12-02).
       {
-        const int infoW = std::max(uiScaled(56), measuredTextWidth(fontSmall_, "INFO") + uiScaled(20));
+        const int infoW = hdrWord("INFO", 56, 20);
         warpBtnLeft -= infoW + uiScaled(4);
         infoButtonRect_ = SDL_Rect {warpBtnLeft, hdrBtnY, infoW, hdrBtnH};
         const bool red = !infoPanelOpen_ && infoWorstLevel(infoLines()) == InfoBad;
@@ -4208,7 +4221,13 @@
       std::string note = timelineCue == activeCue
         ? "live lane  |  I/O set trim  |  click or drag to seek"
         : "selected cue lane  |  TAKE to make it live";
-      drawTextSafe(controlRenderer_, fontSmall_, noteRect, note, pal.fg);
+      // Whole parts or none: "live lan..." told nobody anything.
+      note = shownText(note);
+      while (measuredWidthIn(fontSmall_, note) > safeTextRect(noteRect).w) {
+        const std::size_t bar = note.rfind("  |  ");
+        note.resize(bar == std::string::npos ? 0 : bar);
+      }
+      drawTextSafe(controlRenderer_, fontSmall_, noteRect, note, pal.fg, false);
     }
 
     renderInspectorBody(inspectorBody);

@@ -30,6 +30,7 @@
 
 #include "core/audio_effects.hpp"
 #include "core/cue_effects_text.hpp"
+#include "core/finite_number.hpp"
 
 #include <algorithm>
 #include <array>
@@ -1279,7 +1280,7 @@ inline bool parseMixLine(const std::string& L, std::map<int, Channel>& channels,
     const std::string val = q == std::string::npos ? "" : trim(parts[i].substr(q + 1));
     if (key == "gain") {
       char* end = nullptr;
-      s.db = std::strtod(val.c_str(), &end);
+      s.db = deckboy::core::utils::finiteStrtod(val.c_str(), &end);
       if (val.empty() || !end || *end) {
         why = "gain '" + val + "' is invalid (-60 to 12 dB)";
         return false;

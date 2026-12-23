@@ -692,15 +692,16 @@
     // the bar: back to the pattern, and another send
     int bx = area.x;
     const auto place = [&](int w) {
-      SDL_Rect r {bx, area.y, uiScaled(w), uiScaled(24)};
+      SDL_Rect r {bx, area.y, w, uiScaled(24)};
       bx += r.w + uiScaled(3);
       return r;
     };
-    musicButton(place(80), deckboy::core::i18n::translateFor("tracker", "PATTERN"), kMbMixView, 0, "Back to the pattern", false, false);
+    const std::string back = deckboy::core::i18n::translateFor("tracker", "PATTERN");
+    musicButton(place(musicLabelW(back, false)), back, kMbMixView, 0, "Back to the pattern", false, false);
     if (s.sends.size() < static_cast<std::size_t>(kMaxSends)) {
-      musicButton(place(68), "+ SEND", kMbMixAddSend, 0, "A send: one echo or room that any channel can feed");
+      musicButton(place(musicLabelW("+ SEND")), "+ SEND", kMbMixAddSend, 0, "A send: one echo or room that any channel can feed");
     }
-    musicButton(place(52), "+ CHN", kMbChanAdd, 0, "A channel at the end (up to 10)");
+    musicButton(place(musicLabelW("+ CHN")), "+ CHN", kMbChanAdd, 0, "A channel at the end (up to 10)");
     const std::vector<StripRef> strips = musicStrips();
     const std::vector<float> levels = musicLevels(strips);
     const int top = area.y + uiScaled(28);
@@ -800,7 +801,19 @@
       Primitives::fillRect(controlRenderer_, meter, pal.deep);
       const int lit = static_cast<int>(std::lround(musicMeterAt(levels[i]) * meter.h));
       Primitives::fillRect(controlRenderer_, SDL_Rect {meter.x, meter.y + meter.h - lit, meter.w, lit}, levels[i] > 0.9f ? pal.deleteBezel : pal.light);
+      // The meter's marks, so a level reads as a number across a room: 0, -6, -12, -24 and -36 dB.
+      for (const double mark : {0.0, -6.0, -12.0, -24.0, -36.0}) {
+        const int my = meter.y + static_cast<int>(std::lround((1.0 - musicMeterAt(std::pow(10.0, mark / 20.0))) * (meter.h - 1)));
+        Primitives::fillRect(controlRenderer_, SDL_Rect {meter.x - uiScaled(3), my, uiScaled(mark > -7.0 ? 3 : 2), 1}, pal.light);
+        Primitives::fillRect(controlRenderer_, SDL_Rect {meter.x, my, meter.w, 1}, paletteMix(pal.deep, pal.mid, 0.6));
+      }
       const int cx = rail.x + rail.w / 2;
+      // and the fader's: +12, +6, -6, -12, -24, -48 dB beside the slot, 0 across it
+      for (const double mark : {12.0, 6.0, -6.0, -12.0, -24.0, -48.0}) {
+        const int my = rail.y + static_cast<int>(std::lround((1.0 - musicFaderAt(mark)) * (rail.h - 1)));
+        Primitives::fillRect(controlRenderer_, SDL_Rect {cx - uiScaled(9), my, uiScaled(5), 1}, pal.mid);
+        Primitives::fillRect(controlRenderer_, SDL_Rect {cx + uiScaled(4), my, uiScaled(5), 1}, pal.mid);
+      }
       Primitives::fillRect(controlRenderer_, SDL_Rect {cx - uiScaled(2), rail.y, uiScaled(4), rail.h}, pal.deep);
       const int zero = rail.y + static_cast<int>(std::lround((1.0 - musicFaderAt(0.0)) * (rail.h - 1)));
       Primitives::fillRect(controlRenderer_, SDL_Rect {cx - rail.w / 3, zero, rail.w * 2 / 3, 1}, pal.mid);
@@ -1118,10 +1131,13 @@
     TTF_Font* mono = fontMono_ ? fontMono_ : fontSmall_;
     const auto plugin = musicInstrumentPlugin(musicInst_);
     int y = area.y;
+    int wordW = uiScaled(50);
+    for (const char* w : {"NAME", "VST3", "CLIP", "VOL", "REV"}) wordW = std::max(wordW, musicLabelW(w));
+    wordW = std::min(wordW, area.w * 2 / 5);
     const auto row = [&](const char* label, const std::string& value, int param, const char* tip, bool bad = false) {
       const SDL_Rect r {area.x, y, area.w, lineH};
-      drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {r.x + uiScaled(6), r.y, uiScaled(64), r.h}, label, pal.fgSoft);
-      drawTextSafe(controlRenderer_, mono, SDL_Rect {r.x + uiScaled(72), r.y, r.w - uiScaled(76), r.h}, value, bad ? pal.deleteBezel : pal.light, false);
+      drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {r.x + uiScaled(2), r.y, wordW, r.h}, label, pal.fgSoft);
+      drawTextSafe(controlRenderer_, mono, SDL_Rect {r.x + uiScaled(2) + wordW, r.y, r.w - wordW - uiScaled(4), r.h}, value, bad ? pal.deleteBezel : pal.light, false);
       dashButtons_.push_back({r, QuickAction::TrackerMusic, tip, param});
       y += lineH;
     };
@@ -1156,7 +1172,7 @@
     control.clear();
     for (std::size_t i = from; i + 1 < parts.size(); ++i) control += (i > from ? " " : "") + deckboy::music::detail::lower(parts[i]);
     char* end = nullptr;
-    value = std::strtod(parts.back().c_str(), &end);
+    value = deckboy::core::utils::finiteStrtod(parts.back().c_str(), &end);
     return end && end != parts.back().c_str() && !*end && value >= 0.0 && value <= 100.0;
   }
   // A control of a plugin that is still opening is turned when it has. What
@@ -1326,7 +1342,7 @@
     const auto number = [&](std::size_t i, double& out) {
       if (i >= parts.size()) return false;
       char* end = nullptr;
-      out = std::strtod(parts[i].c_str(), &end);
+      out = deckboy::core::utils::finiteStrtod(parts[i].c_str(), &end);
       return end != parts[i].c_str() && (!*end || std::string(end) == "%") && std::isfinite(out);
     };
     const int ch = std::atoi(word(2).c_str()) - 1;
@@ -1463,7 +1479,7 @@
     const auto number = [&](std::size_t i, double& out) {
       if (i >= parts.size()) return false;
       char* end = nullptr;
-      out = std::strtod(parts[i].c_str(), &end);
+      out = deckboy::core::utils::finiteStrtod(parts[i].c_str(), &end);
       return end != parts[i].c_str() && (!*end || std::string(end) == "%") && std::isfinite(out);
     };
     auto& s = musicSong();

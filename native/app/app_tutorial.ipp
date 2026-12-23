@@ -328,7 +328,7 @@
       return refuse(reason);
     };
     int step = readTutorialProgress();
-    if (step > 0 && fs::exists(practice)) {
+    if (step > 0 && deckboy::pathExists(practice)) {
       if (!alreadyPractice) {
         openProjectFromPath(practice);
         if (!fs::equivalent(currentProjectFile_, practice, ec) || ec) return backOut("the practice show would not open");

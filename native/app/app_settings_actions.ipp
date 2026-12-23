@@ -126,7 +126,7 @@
                      own > 1.0 ? formatRefreshRateLabel(own) : std::string("0"),
                      [this](const std::string& value) {
                        try {
-                         setFocusedNoScreenFormat(0, 0, std::stod(value));
+                         setFocusedNoScreenFormat(0, 0, deckboy::core::utils::finiteStod(value));
                        } catch (...) {
                        }
                      });
@@ -1016,7 +1016,7 @@
                                  return;
                                }
                                try {
-                                 setOutputRefreshRate(std::stod(rawValue));
+                                 setOutputRefreshRate(deckboy::core::utils::finiteStod(rawValue));
                                } catch (...) {
                                  triggerToast("refresh: invalid");
                                }
@@ -1110,7 +1110,7 @@
                              "Percent 0-100", std::to_string(initialPct),
                              [this](const std::string& value) {
                                try {
-                                 setFocusedOutputAlpha(static_cast<float>(std::stod(trim(value)) / 100.0));
+                                 setFocusedOutputAlpha(static_cast<float>(deckboy::core::utils::finiteStod(trim(value)) / 100.0));
                                } catch (...) {
                                  triggerToast("alpha: invalid");
                                }
@@ -1267,9 +1267,10 @@
         // Scan for available themes
         std::vector<std::pair<std::string, std::string>> choices;
         fs::path themesDir = Paths::dataDir() / "themes";
-        if (fs::is_directory(themesDir)) {
-          for (auto& entry : fs::directory_iterator(themesDir)) {
-            if (entry.is_directory() && fs::exists(entry.path() / "theme.txt")) {
+        if (deckboy::folderExists(themesDir)) {
+          std::error_code ec;
+          for (auto& entry : fs::directory_iterator(themesDir, ec)) {
+            if (deckboy::folderExists(entry.path()) && deckboy::pathExists(entry.path() / "theme.txt")) {
               std::string name = entry.path().filename().string();
               // The RENDERED skins (style_kit) are their own group, first.
               std::string label = name;
@@ -2115,7 +2116,7 @@
                      fmtFloat(project_.ltcOutputFps, 2),
                      [this](const std::string& value) {
                        try {
-                         project_.ltcOutputFps = std::clamp(std::stod(value), 23.0, 60.0);
+                         project_.ltcOutputFps = std::clamp(deckboy::core::utils::finiteStod(value), 23.0, 60.0);
                          stopLtcOutput();  // re-open at the new rate
                          markProjectDirty();
                        } catch (...) { triggerToast("ltc fps: invalid"); }
@@ -2570,7 +2571,7 @@
         openDropdown("settings.ui_scale", sb.rect, choices, current,
           [this](const std::string& value) {
             double v = 1.0;
-            try { v = std::stod(value); } catch (...) {}
+            try { v = deckboy::core::utils::finiteStod(value); } catch (...) {}
             // 0 is the sentinel for "follow the desktop"; anything else is an
             // explicit choice and is clamped to something legible.
             project_.uiScale = (v < 0.01) ? 0.0 : std::clamp(v, 0.75, 3.0);

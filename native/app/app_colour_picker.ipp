@@ -531,7 +531,7 @@
                          std::to_string(hue < 0.0 ? 0 : static_cast<int>(std::lround(hue * 360.0))),
                          [this](const std::string& typed) {
       char* end = nullptr;
-      const double degrees = std::strtod(typed.c_str(), &end);
+      const double degrees = deckboy::core::utils::finiteStrtod(typed.c_str(), &end);
       if (end == typed.c_str() || degrees < 0.0 || degrees > 360.0) {
         triggerToast("hue: expected 0-360, got " + typed, ToastKind::Warning, kToastReadableMs);
         return;

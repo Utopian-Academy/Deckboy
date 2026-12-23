@@ -77,7 +77,7 @@
       if (candidate.empty()) {
         continue;
       }
-      if (existingOnly && !fs::exists(candidate) && newerProjectRecoveryFile(candidate).empty()) {
+      if (existingOnly && !deckboy::pathExists(candidate) && newerProjectRecoveryFile(candidate).empty()) {
         continue;
       }
       bool seen = false;
@@ -108,7 +108,7 @@
   // unfiltered list, and every row would open the show one place above it.
   bool startupProjectAvailable() const {
     return !currentProjectFile_.empty() &&
-           (fs::exists(currentProjectFile_) || !pendingProjectRecoveryFile_.empty());
+           (deckboy::pathExists(currentProjectFile_) || !pendingProjectRecoveryFile_.empty());
   }
 
   std::vector<fs::path> startupRecentShows() const {
@@ -183,7 +183,7 @@
       std::string storedPath;
       std::getline(input, storedPath);
       fs::path remembered = normalizeProjectPath(trim(storedPath));
-      if (!remembered.empty() && (fs::exists(remembered) || !newerProjectRecoveryFile(remembered).empty())) {
+      if (!remembered.empty() && (deckboy::pathExists(remembered) || !newerProjectRecoveryFile(remembered).empty())) {
         std::ifstream marker(showOpeningMarkerFile(), std::ios::binary);
         std::string opening;
         if (marker && std::getline(marker, opening) &&
@@ -1683,7 +1683,7 @@
         if (!sourcePath || sourcePath->empty()) {
           continue;
         }
-        if (!fs::exists(*sourcePath)) {
+        if (!deckboy::pathExists(*sourcePath)) {
           ++missingCount;
           continue;
         }

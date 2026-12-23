@@ -680,7 +680,7 @@
         for (int i = 0; i < static_cast<int>(d.cues.size()); ++i) {
           if (d.cues[static_cast<std::size_t>(i)].id != id) continue;
           try {
-            setTimelineStart(deckIndex, i, std::stod(value));
+            setTimelineStart(deckIndex, i, deckboy::core::utils::finiteStod(value));
           } catch (...) {
             triggerToast("starts at: a number of seconds", ToastKind::Warning, kToastReadableMs);
           }
@@ -781,7 +781,7 @@
       }
       double seconds = -1.0;
       try {
-        seconds = parts.size() > 2 ? std::stod(parts[2]) : -1.0;
+        seconds = parts.size() > 2 ? deckboy::core::utils::finiteStod(parts[2]) : -1.0;
       } catch (...) {
         seconds = -1.0;
       }

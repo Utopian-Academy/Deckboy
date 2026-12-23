@@ -252,7 +252,7 @@
       std::size_t end = parts.size();
       const std::string& lastWord = parts.back();
       if (parts.size() > 3 && !lastWord.empty() && lastWord.back() == '%') {
-        x01 = std::clamp(static_cast<float>(std::atof(lastWord.c_str())) / 100.0f, 0.0f, 1.0f);
+        x01 = std::clamp(static_cast<float>(deckboy::core::utils::finiteAtofD(lastWord.c_str())) / 100.0f, 0.0f, 1.0f);
         --end;
       }
       std::string what;

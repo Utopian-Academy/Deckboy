@@ -180,7 +180,7 @@
       db = deckboy::core::djmix::kKillDb;
     } else {
       char* end = nullptr;
-      db = std::strtod(parts[2].c_str(), &end);
+      db = deckboy::core::utils::finiteStrtod(parts[2].c_str(), &end);
       if (end == parts[2].c_str() || db < -6.0 || db > deckboy::core::djmix::kMaxDb) {
         failRemoteCommand("DECKEQ: a level from -6 to 6 dB, or KILL");
         return;

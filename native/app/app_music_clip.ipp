@@ -101,15 +101,20 @@
                          SpawnOptions::pipedStdout()) &&
             fp.readFd >= 0) {
           const auto bytes = readAll(fp, 256);
-          seconds = std::min(600.0, std::atof(std::string(bytes.begin(), bytes.end()).c_str()));
+          seconds = std::min(600.0, deckboy::core::utils::finiteAtofD(std::string(bytes.begin(), bytes.end()).c_str()));
         }
         ov->seconds = std::max(0.0, seconds);
         ov->mono.assign(static_cast<std::size_t>(ov->seconds * 22050.0), 0.0f);
         deckboy::music::buildPeaks(*ov);
       }
       if (seconds > 0.0 && !isAudioPath(fs::path(file))) {
-        char fps[32];
-        std::snprintf(fps, sizeof(fps), "fps=%.4f,scale=-2:90", std::min(10.0, 400.0 / seconds));
+        // The framing is set on these pictures, so they are as big as 64 MB
+        // lets them be: a clip of a few seconds at up to 360 lines, ten
+        // minutes at 150. At a fixed 90 the picture being framed was blocks.
+        const double shots = std::max(1.0, std::min(400.0, seconds * 10.0));
+        const int lines = static_cast<int>(std::clamp(std::sqrt(64.0e6 / (shots * 4.0 * 16.0 / 9.0)), 90.0, 360.0)) / 2 * 2;
+        char fps[64];
+        std::snprintf(fps, sizeof(fps), "fps=%.4f,scale=-2:'min(%d,ih)'", std::min(10.0, 400.0 / seconds), lines);
         ChildProcess ff;
         if (spawnProcess(ff, {"ffmpeg", "-v", "error", "-t", "600", "-i", file, "-an", "-vf", fps, "-f", "image2pipe", "-vcodec", "ppm", "-"},
                          SpawnOptions::pipedStdout()) &&
@@ -676,7 +681,10 @@
     if (it != musicClipThumbTex_.end()) return it->second;
     const auto& th = ov.thumbs[static_cast<std::size_t>(index)];
     SDL_Texture* tex = deckboyCreateTexture(controlRenderer_, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC, th.w, th.h);
-    if (tex) SDL_UpdateTexture(tex, nullptr, th.rgba.data(), th.w * 4);
+    if (tex) {
+      SDL_UpdateTexture(tex, nullptr, th.rgba.data(), th.w * 4);
+      SDL_SetTextureScaleMode(tex, SDL_SCALEMODE_LINEAR);   // a film frame, not pixel art
+    }
     musicClipThumbTex_[index] = tex;
     return tex;
   }
@@ -978,7 +986,7 @@
     const auto num = [&](std::size_t i, double& out) {
       if (i >= parts.size()) return false;
       char* end = nullptr;
-      out = std::strtod(parts[i].c_str(), &end);
+      out = deckboy::core::utils::finiteStrtod(parts[i].c_str(), &end);
       return end != parts[i].c_str() && !(end && *end);
     };
     if (a.empty()) {
