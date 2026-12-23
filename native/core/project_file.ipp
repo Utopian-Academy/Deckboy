@@ -1401,6 +1401,12 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
     if (!deck.phoneName.empty()) {
       output << "deck_phone\t" << deckIndex << '\t' << escapeField(deck.phoneName) << '\n';
     }
+    if (deck.turntable || deck.vinyl != VinylLook {}) {
+      const VinylLook& v = deck.vinyl;
+      output << "deck_turntable\t" << deckIndex << '\t' << (deck.turntable ? 1 : 0) << '\t' << escapeField(v.record)
+             << '\t' << escapeField(v.label) << '\t' << v.colour << '\t' << v.colour2 << '\t' << v.paper << '\t' << v.ink
+             << '\t' << escapeField(v.picture) << '\t' << escapeField(v.labelPicture) << '\n';
+    }
     if (const std::string modes = deckboy::sampler::encodeModes(deck.sampler); !modes.empty()) {
       output << "deck_pads\t" << deckIndex << '\t' << escapeField(modes) << '\n';
     }
@@ -2681,6 +2687,18 @@ Project loadProject(const fs::path& projectFile,
         deckboy::sampler::decodePattern(patDeck.sampler.patterns[static_cast<std::size_t>(slot)],
                                         safeInt(fields, 3, 2), safeString(fields, 4));
       }
+    } else if (fields[0] == "deck_turntable") {
+      Deck& discDeck = ensureDeck(safeInt(fields, 1, 0));
+      discDeck.turntable = safeBool(fields, 2, false);
+      VinylLook& v = discDeck.vinyl;
+      v.record = safeString(fields, 3);
+      v.label = safeString(fields, 4);
+      std::uint32_t* const colours[4] = {&v.colour, &v.colour2, &v.paper, &v.ink};
+      for (std::size_t i = 0; i < 4; ++i) {
+        *colours[i] = static_cast<std::uint32_t>(std::clamp(safeInt(fields, 5 + i, static_cast<int>(*colours[i])), 0, 0xffffff));
+      }
+      v.picture = safeString(fields, 9);
+      v.labelPicture = safeString(fields, 10);
     } else if (fields[0] == "deck_phone") {
       Deck& phoneDeck = ensureDeck(safeInt(fields, 1, 0));
       phoneDeck.phoneName = safeString(fields, 2);

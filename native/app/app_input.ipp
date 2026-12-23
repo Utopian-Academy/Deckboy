@@ -1080,7 +1080,11 @@
     }
     }  // classicHits
 
-    // A desk layout's dividers, then its own controls (app_layouts.ipp).
+    // A record under the pointer (app_turntable.ipp); then a desk layout's
+    // dividers, and its own controls (app_layouts.ipp).
+    if (button == SDL_BUTTON_LEFT && pressTurntable(static_cast<float>(x), static_cast<float>(y), 0)) {
+      return;
+    }
     if (beginLayoutSplitDrag(x, y)) {
       return;
     }
@@ -1634,6 +1638,7 @@
   void handleMouseMotion(int x, int y) {
     if (proSliderDragging_ >= 0) { proSliderAt(x); return; }
     if (proScrubDragging_) { proScrubAt(x); return; }
+    if (dragTurntable(static_cast<float>(x), static_cast<float>(y), 0)) return;
     if (patchScrub_.active) {
       updatePatchScrub(x, y);
       return;

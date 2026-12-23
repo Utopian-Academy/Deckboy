@@ -96,6 +96,7 @@
       }
       noteDrawPenEvent(event);   // the pen's pressure, for the Draw source
       if (handleControllerEvent(event)) continue;   // a game controller (app_controllers.ipp)
+      if (turntableFinger(event)) continue;         // a second hand on a record (app_turntable.ipp)
       switch (event.type) {
         case SDL_EVENT_QUIT:
           // OS/app close request should quit immediately.
@@ -214,6 +215,7 @@
         case SDL_EVENT_MOUSE_BUTTON_UP:
           endScreensDrag();   // a drag in the Screens window ends wherever it is let go
           endLayoutPress();   // a held BLACK in a desk layout lets go
+          liftFromTurntable(0);   // and so does a hand on a record
           if (event.button.windowID == SDL_GetWindowID(controlWindow_)) {
               notePress(false, static_cast<int>(event.button.x), static_cast<int>(event.button.y));
               if (valueScrubPending_ || valueScrubEngaged_) {
@@ -576,6 +578,8 @@
       lastTimerPruneSec_ = SDL_GetTicks() / 1000;
       pruneTimerRuntimes();
     }
+    // The hands on the turntables, and what each has on (app_turntable.ipp).
+    serviceTurntables();
     // The MIDI map first: a knob's frame of values becomes one command here.
     serviceMidiMap();
     processRemoteCommands();

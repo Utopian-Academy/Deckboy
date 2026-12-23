@@ -1639,7 +1639,22 @@
     int reusedCount = 0;
     int missingCount = 0;
 
+    int recordNumber = 0;
     for (auto& deck : bundledProject.decks) {
+      ++recordNumber;
+      // The pictures on a turntable's record and label go along, in Thumbnails/ too.
+      for (std::string* picture : {&deck.vinyl.picture, &deck.vinyl.labelPicture}) {
+        const fs::path from = vinylPicturePath(*picture);
+        std::error_code picEc;
+        if (from.empty() || !fs::is_regular_file(from, picEc)) continue;
+        const fs::path relative = fs::path("Thumbnails") /
+          ("record-" + std::to_string(recordNumber) + (picture == &deck.vinyl.picture ? "" : "-label") + from.extension().string());
+        const fs::path into = bundleProjectFile.parent_path() / relative;
+        fs::create_directories(into.parent_path(), picEc);
+        std::error_code sameEc;
+        if (!fs::equivalent(from, into, sameEc)) fs::copy_file(from, into, fs::copy_options::overwrite_existing, picEc);
+        if (!picEc) *picture = relative.generic_string();
+      }
       for (auto& cue : deck.cues) {
         // A cue's OWN row picture (app_thumbnails.ipp) goes to the bundle's
         // Thumbnails/, under its own name, and the cue points there.

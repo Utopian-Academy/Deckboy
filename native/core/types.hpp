@@ -2460,8 +2460,27 @@ inline bool cueHasAnyLfo(const Cue& cue) {
 inline constexpr const char* kDefaultTransitionStyle = "crossfade";
 inline constexpr double kDefaultTransitionSeconds = 0.0;
 
+// THE RECORD A TURNTABLE SHOWS (core/turntable_art.hpp): the vinyl and its
+// label by name, their colours as 0xRRGGBB, and the operator's own pictures.
+struct VinylLook {
+  std::string record = "black";
+  std::string label = "rings";
+  std::uint32_t colour = 0x0a0a0c;    // the vinyl
+  std::uint32_t colour2 = 0xf2e8d2;   // what is mixed into it, and a target label's middle ring
+  std::uint32_t paper = 0xeb5a29;     // the label
+  std::uint32_t ink = 0xfaf0cc;
+  std::string picture;                // on the whole record
+  std::string labelPicture;
+  bool operator==(const VinylLook&) const = default;
+};
+
 struct Deck {
   std::string name = "Deck 1";            // operator-facing deck label
+  // A TURNTABLE (app_turntable.ipp): the clip on air can be held and moved by
+  // hand, and this is its record. Saved as a deck_turntable line once either
+  // is touched.
+  bool turntable = false;
+  VinylLook vinyl;
   // WHICH PLAYLIST THIS IS, as its engine knows it (App::reconcileDeckRuntimes):
   // the running engines are matched to playlists by this, not by position, so
   // removing playlist 2 of 4 stops only playlist 2 and undoing it finds 3 and 4

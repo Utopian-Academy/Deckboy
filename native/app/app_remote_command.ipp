@@ -5380,6 +5380,10 @@
     // The mixer over the wire, so it can be driven from a controller and
     // tested from a script. A crossfader is a fader, and a fader is the one
     // control nobody wants to be reaching for with a mouse.
+    if (command == "TURNTABLE") {   // a playlist's record, held and moved (app_turntable.ipp)
+      handleTurntableCommand(parts);
+      return;
+    }
     if (command == "VJ") {
       const std::string sub = parts.size() < 2 ? std::string("STATUS") : toUpper(parts[1]);
       if (sub == "ON" || sub == "OFF") {
@@ -7525,6 +7529,7 @@
         endMotionZoneDrag();
         endDrawEditorDrag();
         endMaskEditorDrag();
+        liftFromTurntable(0);
         // A cue row held by CLICK HOLD: let go where HOVER left it, as a real
         // mouse-up does (app_update.ipp) -- over the monitor, into the Surf.
         if (drag_.active && drag_.moving && drag_.cueIndex >= 0) {
@@ -7569,6 +7574,7 @@
           if (!hold) {
             endPatchScrub();
             endMotionZoneDrag();
+            liftFromTurntable(0);
           }
         }
         // Reports WHICH modal was up afterwards. A click that lands on a
