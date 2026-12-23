@@ -6540,6 +6540,10 @@ nothing could be read from it	siitä ei voitu lukea mitään
 pingpong: start to end to start	pingpong: alusta loppuun ja takaisin alkuun
 that would leave C-0 to B-7	se menisi alueen C-0 - B-7 ulkopuolelle
 the instrument's file is still being read	soittimen tiedostoa luetaan vielä
+no notes found here: try a higher sensitivity	täältä ei löytynyt säveliä: kokeile suurempaa herkkyyttä
+reading the whole file...	luetaan koko tiedostoa...
+stop the song to hear a note on its own	pysäytä kappale kuullaksesi sävelen yksinään
+this instrument has no file yet	tällä soittimella ei ole vielä tiedostoa
 the tracker source fills its output's shape	tracker-lähde täyttää ulostulonsa muodon
 the tracker source is 9:16, as PoopTracker's video	tracker-lähde on 9:16, kuten PoopTrackerin video
 there is no {1}xx effect here	tässä ei ole efektiä {1}xx

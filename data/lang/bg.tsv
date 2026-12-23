@@ -6542,6 +6542,10 @@ nothing could be read from it	нищо не можа да се прочете о
 pingpong: start to end to start	пинг-понг: от началото до края и обратно
 that would leave C-0 to B-7	така ще излезе извън C-0 до B-7
 the instrument's file is still being read	файлът на инструмента още се чете
+no notes found here: try a higher sensitivity	тук не са открити ноти: опитайте с по-висока чувствителност
+reading the whole file...	целият файл се чете...
+stop the song to hear a note on its own	спрете песента, за да чуете отделна нота
+this instrument has no file yet	този инструмент още няма файл
 the tracker source fills its output's shape	източникът на тракера запълва формата на изхода си
 the tracker source is 9:16, as PoopTracker's video	източникът на тракера е 9:16, като видеото на PoopTracker
 there is no {1}xx effect here	тук няма ефект {1}xx

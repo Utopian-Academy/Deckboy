@@ -132,6 +132,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "extras/tide/tide.hpp"
 #include "core/caroline_song.hpp"
 #include "core/music_live.hpp"
+#include "core/music_clip.hpp"
 #include "platform/music_rack.hpp"         // the plugins a tracker song has open
 #include "core/poop_import.hpp"
 #include "engine/stage_timings.hpp"
@@ -4120,6 +4121,7 @@ class App {
 #include "app/app_music_tracker.ipp"
 #include "app/app_music_mixer.ipp"
 #include "app/app_music_knobs.ipp"
+#include "app/app_music_clip.ipp"
   // The MIDI and OSC monitor: every message, and what Deckboy did with it
 #include "app/app_input_monitor.ipp"
 #include "app/app_midi_map.ipp"

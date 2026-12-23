@@ -6267,6 +6267,10 @@ nothing could be read from it	iš jo nepavyko nieko perskaityti
 pingpong: start to end to start	pingpongas: nuo pradžios iki pabaigos ir atgal
 that would leave C-0 to B-7	tai išeitų už C-0 - B-7 ribų
 the instrument's file is still being read	instrumento failas dar skaitomas
+no notes found here: try a higher sensitivity	čia natų nerasta: bandykite didesnį jautrumą
+reading the whole file...	skaitomas visas failas...
+stop the song to hear a note on its own	sustabdykite dainą, kad išgirstumėte vieną natą atskirai
+this instrument has no file yet	šis instrumentas dar neturi failo
 the tracker source fills its output's shape	trekerio šaltinis užpildo savo išvesties formą
 the tracker source is 9:16, as PoopTracker's video	trekerio šaltinis yra 9:16, kaip PoopTracker vaizdo įrašas
 there is no {1}xx effect here	čia nėra efekto {1}xx

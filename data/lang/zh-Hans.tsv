@@ -6541,6 +6541,10 @@ nothing could be read from it	无法从中读取任何内容
 pingpong: start to end to start	往返: 从头到尾再回到头
 that would leave C-0 to B-7	那会超出 C-0 到 B-7
 the instrument's file is still being read	乐器的文件仍在读取
+no notes found here: try a higher sensitivity	这里没有找到音符：试试更高的灵敏度
+reading the whole file...	正在读取整个文件...
+stop the song to hear a note on its own	停止歌曲以单独聆听一个音符
+this instrument has no file yet	此乐器还没有文件
 the tracker source fills its output's shape	追踪器源填满输出的形状
 the tracker source is 9:16, as PoopTracker's video	追踪器源为 9:16, 与 PoopTracker 的视频相同
 there is no {1}xx effect here	这里没有 {1}xx 效果

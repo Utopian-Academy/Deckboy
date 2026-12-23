@@ -3092,3 +3092,12 @@ zgh	sprites
 *	TEMPO: select a video or sound cue first
 *	TEMPO HALF: its tempo is not known yet (TEMPO DETECT)
 *	TEMPO DOUBLE: its tempo is not known yet (TEMPO DETECT)
+*	MUSIC CLIP DRAG: S, H, E, [ or ], then a time
+*	MUSIC CLIP FIND: still being read
+*	MUSIC CLIP FOCUS: not changed
+*	MUSIC CLIP LEVEL: still being read
+*	MUSIC CLIP MAKE: nothing found (MUSIC CLIP FIND)
+*	MUSIC CLIP OPEN: no such instrument
+*	MUSIC CLIP OPEN: the instrument has no file
+*	MUSIC CLIP: OPEN <n>, CLOSE, VIEW <from> <to>, HEAD <t>, FIND [0-100], MAKE, LEVEL [<n>|ALL], FOCUS <x> <y>, KEY, HEAR <k>
+*	MUSIC CLIP: open the clip editor first (MUSIC CLIP OPEN <n>)

@@ -641,6 +641,11 @@ jobs:
       - name: The knobs the music tracker's pattern turns
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_tracker_knobs.py --exe ./build/Deckboy
+      # The clip editor on a take of six known notes: found, cut, tuned,
+      # dragged, levelled and framed.
+      - name: The music tracker's clip editor
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_clip.py --exe ./build/Deckboy
 
       # The tracker lesson (the Collage song as its practice show): a picture
       # of every card, the swap and the note read back from the song, and the

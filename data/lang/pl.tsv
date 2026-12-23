@@ -6512,6 +6512,10 @@ nothing could be read from it	nie udało się z niego nic odczytać
 pingpong: start to end to start	ping-pong: od początku do końca i z powrotem
 that would leave C-0 to B-7	to wyszłoby poza zakres C-0 do B-7
 the instrument's file is still being read	plik instrumentu jest wciąż wczytywany
+no notes found here: try a higher sensitivity	nie znaleziono tu nut: spróbuj wyższej czułości
+reading the whole file...	wczytywanie całego pliku...
+stop the song to hear a note on its own	zatrzymaj utwór, aby usłyszeć pojedynczą nutę
+this instrument has no file yet	ten instrument nie ma jeszcze pliku
 the tracker source fills its output's shape	źródło trackera wypełnia kształt swojego wyjścia
 the tracker source is 9:16, as PoopTracker's video	źródło trackera ma 9:16, jak wideo PoopTrackera
 there is no {1}xx effect here	nie ma tu efektu {1}xx

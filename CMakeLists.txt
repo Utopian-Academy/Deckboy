@@ -1652,6 +1652,20 @@ if(BUILD_TESTING)
   add_test(NAME music-tracker COMMAND deckboy-music-tracker-check ${CMAKE_SOURCE_DIR}/data/demos/tracker-demo.poop
            ${CMAKE_SOURCE_DIR}/data/demos/tracker-collage.poop)
   set_tests_properties(music-tracker PROPERTIES TIMEOUT 60)
+  # The clip editor's sums: the notes found in a take, a stretch for each,
+  # and how loud each one is to the ear (native/core/music_clip.hpp).
+  add_executable(deckboy-music-clip-check tools/music_clip_check.cpp)
+  target_include_directories(deckboy-music-clip-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-music-clip-check PRIVATE /W3 /EHsc /utf-8)
+  else()
+    target_compile_options(deckboy-music-clip-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 13)
+      target_compile_options(deckboy-music-clip-check PRIVATE -Wno-restrict)
+    endif()
+  endif()
+  add_test(NAME music-clip COMMAND deckboy-music-clip-check)
+  set_tests_properties(music-clip PROPERTIES TIMEOUT 60)
   # Two VST3s of Deckboy's own whose every sample is known (tools/test_vst3),
   # so hosting is checked on a runner with no plugins. Laid out as each platform
   # lays a VST3 out: a bare module on Windows, a bundle elsewhere. Point

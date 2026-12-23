@@ -6537,6 +6537,10 @@ nothing could be read from it	cha b' urrainn dad a leughadh dheth
 pingpong: start to end to start	ping-pong: bhon toiseach chun na crìche 's air ais
 that would leave C-0 to B-7	bhiodh sin taobh a-muigh C-0 gu B-7
 the instrument's file is still being read	thathar fhathast a' leughadh faidhle an inneil-chiùil
+no notes found here: try a higher sensitivity	cha deach pong a lorg an-seo: feuch mothalachd nas àirde
+reading the whole file...	a' leughadh an fhaidhle air fad...
+stop the song to hear a note on its own	cuir stad air an òran gus pong leis fhèin a chluinntinn
+this instrument has no file yet	chan eil faidhle aig an inneal-chiùil seo fhathast
 the tracker source fills its output's shape	lìonaidh an tùs tracker cumadh an às-chuir aige
 the tracker source is 9:16, as PoopTracker's video	tha an tùs tracker 9:16, mar bhidio PoopTracker
 there is no {1}xx effect here	chan eil buaidh {1}xx an-seo

@@ -6452,6 +6452,10 @@ nothing could be read from it	ອ່ານ ຫຍັງ ຈາກ ມັນ ບ�
 pingpong: start to end to start	ໄປ-ກັບ: ຈາກ ຕົ້ນ ຫາ ທ້າຍ ແລ້ວ ກັບ ຫາ ຕົ້ນ
 that would leave C-0 to B-7	ແບບນັ້ນ ຈະ ອອກ ນອກ C-0 ຫາ B-7
 the instrument's file is still being read	ໄຟລ໌ ຂອງ ເຄື່ອງດົນຕີ ຍັງ ກຳລັງ ອ່ານ
+no notes found here: try a higher sensitivity	ບໍ່ ພົບ ໂນດ ຢູ່ ນີ້: ລອງ ຄວາມ ອ່ອນໄຫວ ທີ່ ສູງ ກວ່າ
+reading the whole file...	ກຳລັງ ອ່ານ ໄຟລ໌ ທັງໝົດ...
+stop the song to hear a note on its own	ຢຸດ ເພງ ເພື່ອ ຟັງ ໂນດ ດຽວ
+this instrument has no file yet	ເຄື່ອງດົນຕີ ນີ້ ຍັງ ບໍ່ມີ ໄຟລ໌
 the tracker source fills its output's shape	ແຫຼ່ງ Tracker ເຕັມ ຮູບຮ່າງ ຂອງ ເອົາພຸດ ຂອງມັນ
 the tracker source is 9:16, as PoopTracker's video	ແຫຼ່ງ Tracker ເປັນ 9:16 ຄື ວິດີໂອ ຂອງ PoopTracker
 there is no {1}xx effect here	ບໍ່ມີ ເອັບເຟັກ {1}xx ຢູ່ນີ້

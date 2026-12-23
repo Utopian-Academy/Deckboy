@@ -6466,6 +6466,10 @@ nothing could be read from it	rien n'a pu en être lu
 pingpong: start to end to start	ping-pong : du début à la fin puis au début
 that would leave C-0 to B-7	cela sortirait de C-0 à B-7
 the instrument's file is still being read	le fichier de l'instrument est encore en lecture
+no notes found here: try a higher sensitivity	aucune note trouvée ici : essayez une sensibilité plus élevée
+reading the whole file...	lecture du fichier entier...
+stop the song to hear a note on its own	arrêtez le morceau pour entendre une note seule
+this instrument has no file yet	cet instrument n'a pas encore de fichier
 the tracker source fills its output's shape	la source tracker remplit la forme de sa sortie
 the tracker source is 9:16, as PoopTracker's video	la source tracker est en 9:16, comme la vidéo de PoopTracker
 there is no {1}xx effect here	il n'y a pas d'effet {1}xx ici

@@ -564,6 +564,7 @@
     const bool ctrl = (mod & (SDL_KMOD_CTRL | SDL_KMOD_GUI)) != 0;
     const bool shift = (mod & SDL_KMOD_SHIFT) != 0;
     const bool alt = (mod & SDL_KMOD_ALT) != 0;
+    if (handleMusicClipKey(key, mod)) return true;
     musicNormalise();
     auto& s = musicSong();
     const int nch = s.channelCount();
@@ -825,7 +826,10 @@
     return true;
   }
 
-  void musicWheel(int wheelY) { musicMoveRow(-wheelY); }
+  void musicWheel(int wheelY) {
+    if (musicClipWheel(wheelY)) return;
+    musicMoveRow(-wheelY);
+  }
 
   // ---- instruments ------------------------------------------------------------------
   // A file becomes an instrument: the whole of it up to 8 s, its hit found when
@@ -1059,6 +1063,10 @@
         musicChanged();
       });
     };
+    if (code >= kMcFirst) {   // the clip editor's (app_music_clip.ipp)
+      handleMusicClipButton(code, value);
+      return;
+    }
     if (code >= kMbMixOpen) {
       handleMusicMixButton(code, value, lastInlineEditorAnchorRect_);
       return;
@@ -1552,7 +1560,7 @@
     SDL_Rect grid {orderRect.x + orderRect.w + gap, bodyY, std::max(uiScaled(160), instRect.x - gap - (orderRect.x + orderRect.w + gap)), bodyH};
 
     // -- THE ORDER LIST ---------------------------------------------------------------
-    if (musicView_ != MusicView::Mix) {
+    if (musicView_ != MusicView::Mix && !musicClipOpen_) {
       Primitives::fillRect(controlRenderer_, orderRect, gridBg);
       const int lineH = monoH + uiScaled(4);
       drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {orderRect.x + uiScaled(6), orderRect.y + uiScaled(2), orderRect.w, lineH}, "ORDER", ink);
@@ -1589,15 +1597,18 @@
 
     // -- THE MIX, under the pattern --------------------------------------------------
     musicMixBegin();
-    if (const int mixH = musicMixHeight(grid.h); mixH > 0) {
+    if (const int mixH = musicClipOpen_ ? 0 : musicMixHeight(grid.h); mixH > 0) {
       grid.h -= mixH;
       renderMusicMix(SDL_Rect {grid.x, grid.y + grid.h, grid.w, mixH});
     }
     if (mixer) renderMusicStrips(grid);
     musicMixEnd();
 
+    // -- THE CLIP EDITOR, where the order and the pattern were ---------------------------
+    if (musicClipOpen_ && !mixer) renderMusicClip(SDL_Rect {area.x, bodyY, instRect.x - gap - area.x, bodyH});
+
     // -- THE PATTERN ------------------------------------------------------------------
-    if (!mixer) {
+    if (!mixer && !musicClipOpen_) {
       Primitives::fillRect(controlRenderer_, grid, gridBg);
       const Pattern& P = s.patterns[static_cast<std::size_t>(musicPattern_)];
       const int rows = static_cast<int>(P.rows.size());
@@ -1776,7 +1787,17 @@
         row("VOL", hex2(I->vol), kMfVol, "The loudest this instrument gets, 00-40");
         row("REV", hex2(I->reverb), kMfRev, "How much goes into the shared hall, 00-40");
         std::snprintf(b, sizeof(b), "%.3f - %.3f", I->start, I->end);
-        row("REGION", b, kMfStart, "The part of the file it plays, in seconds (at most 8)");
+        // The region opens the clip editor (app_music_clip.ipp), where it is
+        // seen and dragged; its numbers can still be typed there.
+        {
+          SDL_Rect r {instRect.x, y, instRect.w, lineH};
+          drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {r.x + uiScaled(6), r.y, uiScaled(64), r.h}, "REGION", pal.fgSoft);
+          drawTextSafe(controlRenderer_, mono, SDL_Rect {r.x + uiScaled(72), r.y, r.w - uiScaled(76), r.h},
+                       ellipsizeToPixelWidth(mono, std::string(b) + "  >", r.w - uiScaled(78)), ink, false);
+          dashButtons_.push_back({r, QuickAction::TrackerMusic,
+                                  "The part of the file it plays: open the clip editor to see it, drag it, find the notes in it", musicParam(kMcOpen)});
+          y += lineH;
+        }
         std::snprintf(b, sizeof(b), "%.3f", I->hit);
         row("HIT", b, kMfHit, "Where the sound hits: a note's hit lands on its row");
         std::snprintf(b, sizeof(b), "%s %.3f-%.3f", I->loop == LoopMode::Forward ? "fwd" : I->loop == LoopMode::PingPong ? "pp" : "none",
@@ -2062,6 +2083,10 @@
                              " desk_audio=" + (musicStream_ ? "1" : "0") +
                              " latency=" + std::to_string(e.mixer().latencyFrames()) +
                              " render=\"" + musicRenderResult_ + "\"";
+      return;
+    }
+    if (sub == "CLIP") {
+      handleMusicClipCommand(parts);
       return;
     }
     if (handleMusicMixCommand(sub, parts)) return;

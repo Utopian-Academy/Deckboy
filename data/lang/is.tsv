@@ -6535,6 +6535,10 @@ nothing could be read from it	ekkert var hægt að lesa úr því
 pingpong: start to end to start	pingpong: frá upphafi til enda og aftur til upphafs
 that would leave C-0 to B-7	það færi út fyrir C-0 til B-7
 the instrument's file is still being read	enn er verið að lesa skrá hljóðfærisins
+no notes found here: try a higher sensitivity	engar nótur fundust hér: prófaðu meira næmi
+reading the whole file...	les alla skrána...
+stop the song to hear a note on its own	stöðvaðu lagið til að heyra eina nótu eina og sér
+this instrument has no file yet	þetta hljóðfæri er ekki enn með skrá
 the tracker source fills its output's shape	tracker-uppsprettan fyllir lögun úttaksins
 the tracker source is 9:16, as PoopTracker's video	tracker-uppsprettan er 9:16, eins og myndskeið PoopTracker
 there is no {1}xx effect here	hér eru engin {1}xx-áhrif

@@ -6546,6 +6546,10 @@ nothing could be read from it	아무것도 읽을 수 없습니다
 pingpong: start to end to start	핑퐁: 처음에서 끝으로, 다시 처음으로
 that would leave C-0 to B-7	그러면 C-0 ~ B-7 범위를 벗어납니다
 the instrument's file is still being read	악기 파일을 아직 읽는 중입니다
+no notes found here: try a higher sensitivity	여기서 음을 찾지 못했습니다: 감도를 더 높여 보세요
+reading the whole file...	파일 전체를 읽는 중...
+stop the song to hear a note on its own	음 하나만 들으려면 곡을 멈추세요
+this instrument has no file yet	이 악기에는 아직 파일이 없습니다
 the tracker source fills its output's shape	트래커 소스가 출력 모양을 채웁니다
 the tracker source is 9:16, as PoopTracker's video	트래커 소스는 PoopTracker 영상처럼 9:16입니다
 there is no {1}xx effect here	여기에는 {1}xx 효과가 없습니다
