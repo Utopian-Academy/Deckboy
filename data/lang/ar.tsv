@@ -6822,3 +6822,7 @@ upscale copy	نسخة مُكبَّرة
 upscale queued: the copy arrives as a new cue after this one	التكبير في الانتظار: تصل النسخة ككيو جديد بعد هذا الكيو
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	نسخة أوضح وأكبر يصنعها Real-ESRGAN في طابور المُرمِّز. تصل ككيو جديد بعد هذا الكيو، الذي يحتفظ بملفه
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	يحتاج التكبير إلى Real-ESRGAN: من github.com/xinntao/Real-ESRGAN، قسم Releases، نزّل ملف zip الخاص بـ realesrgan-ncnn-vulkan لهذا الحاسوب وضع البرنامج ومجلد models الخاص به في {1}
+{1}: loading	{1}: جارٍ التحميل
+opening the plugin...	جارٍ فتح الإضافة...
+{1} is still loading: it may be waiting on a window of its own	{1} ما زال قيد التحميل: ربما ينتظر نافذة خاصة به
+{1} has not opened: the render goes on without it	لم يُفتح {1}: يستمر التصيير بدونه

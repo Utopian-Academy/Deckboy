@@ -6759,3 +6759,7 @@ upscale copy	copia ingrandita
 upscale queued: the copy arrives as a new cue after this one	ingrandimento in coda: la copia arriva come nuovo cue dopo questo
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Una copia più nitida e grande creata da Real-ESRGAN nella coda del codificatore. Arriva come nuovo cue dopo questo, che mantiene il suo file
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	L'ingrandimento richiede Real-ESRGAN: da github.com/xinntao/Real-ESRGAN, Releases, prendi lo zip realesrgan-ncnn-vulkan per questo computer e metti il programma e la sua cartella models in {1}
+{1}: loading	{1}: caricamento
+opening the plugin...	apertura del plugin...
+{1} is still loading: it may be waiting on a window of its own	{1} sta ancora caricando: forse aspetta una sua finestra
+{1} has not opened: the render goes on without it	{1} non si è aperto: il rendering continua senza

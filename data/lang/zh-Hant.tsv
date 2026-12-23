@@ -6806,3 +6806,7 @@ upscale copy	產生放大副本
 upscale queued: the copy arrives as a new cue after this one	已加入放大佇列：副本會作為新 cue 出現在此 cue 之後
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	由 Real-ESRGAN 在編碼器佇列中產生的更清晰、更大的副本。它會作為新 cue 出現在此 cue 之後，此 cue 保留原檔案
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	放大需要 Real-ESRGAN：在 github.com/xinntao/Real-ESRGAN 的 Releases 中，下載適用於這台電腦的 realesrgan-ncnn-vulkan zip，把程式和它的 models 資料夾放到 {1}
+{1}: loading	{1}：載入中
+opening the plugin...	正在開啟外掛...
+{1} is still loading: it may be waiting on a window of its own	{1} 仍在載入：可能正在等待它自己的視窗
+{1} has not opened: the render goes on without it	{1} 沒有開啟：算圖會在沒有它的情況下繼續

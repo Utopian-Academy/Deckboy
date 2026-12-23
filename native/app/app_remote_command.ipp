@@ -13565,21 +13565,15 @@
             if (!wanted.empty()) wanted += " ";
             wanted += parts[at];
           }
-          std::string id, why, name;
+          std::string id, why;
           if (!findAudioPlugin(wanted, id, why)) {
             failRemoteCommand("AUDIOFX PLUGIN: " + why);
             return;
           }
-          // Opened HERE so a bad plugin fails the command rather than the
-          // show: the operator gets an error now instead of a silent slot
-          // when the cue goes.
-          deckboy::audiofx::AudioEffect seeded;
-          if (!seedPluginSlot(seeded, id, name)) {
-            failRemoteCommand("AUDIOFX PLUGIN: " + id + " would not load");
-            return;
-          }
-          audioEffectStackSetPlugin(index, seeded);
-          remoteCommandDetail_ = name;
+          // It opens on a thread of its own, and can take a while: AUDIOFX
+          // says that it is loading, and whether it did.
+          audioEffectStackPutPlugin(index, id);
+          remoteCommandDetail_ = "loading " + id;
           return;
         }
         if (verb == "BYPASS") {

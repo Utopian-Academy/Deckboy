@@ -6798,3 +6798,7 @@ upscale copy	kopiya mezinkirî çêke
 upscale queued: the copy arrives as a new cue after this one	mezinkirin ket rêzê: kopî wekî cueyeke nû piştî vê tê
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Kopiyeke tûjtir û mezintir ku Real-ESRGAN di rêza kodkerê de çêdike. Wekî cueyeke nû piştî vê tê, ku pelê xwe diparêze
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Ji bo mezinkirinê Real-ESRGAN pêwîst e: ji github.com/xinntao/Real-ESRGAN, Releases, zip-a realesrgan-ncnn-vulkan ji bo vê kompîterê bigire û bernameyê û peldanka wê ya models têxe {1}
+{1}: loading	{1}: tê barkirin
+opening the plugin...	pêvek tê vekirin...
+{1} is still loading: it may be waiting on a window of its own	{1} hîn tê barkirin: dibe ku li benda pencereya xwe be
+{1} has not opened: the render goes on without it	{1} venebû: renderkirin bêyî wê berdewam dike

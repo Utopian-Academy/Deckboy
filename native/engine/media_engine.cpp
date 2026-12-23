@@ -6084,14 +6084,26 @@ MediaEngine::reconcileAudioPlugins(const Cue* cue) {
     // A BLOCK BIG ENOUGH FOR THE BIGGEST CHUNK THIS ENGINE QUEUES. A plugin
     // set up for a smaller block refuses the buffer rather than growing one on
     // the audio thread, which would be silence in the middle of a show.
-    std::shared_ptr<ap::AudioPluginInstance> instance =
-      ap::openAudioPlugin(fx.pluginId, static_cast<double>(audioRate_),
-                          kMaxAudioPluginBlockFrames);
+    //
+    // OPENED ON A THREAD OF ITS OWN (ap::PluginOpener): this runs on the main
+    // thread every tick, and a plugin that takes seconds to open froze the
+    // whole desk for them. Until it has opened, the slot passes the sound
+    // through; this same walk takes it on the tick after it is ready.
+    auto& opener = ap::PluginOpener::get();
+    const double rate = static_cast<double>(audioRate_);
+    std::shared_ptr<ap::AudioPluginInstance> instance = opener.take(fx.pluginId, rate, kMaxAudioPluginBlockFrames);
     if (!instance) {
-      // The show keeps the id and the settings; it just cannot make the sound
-      // on this machine. Said once, by name.
-      missingAudioPlugin_ = fx.pluginId;
-      continue;
+      const auto status = opener.request(fx.pluginId, rate, kMaxAudioPluginBlockFrames);
+      if (status == ap::PluginOpener::Status::Ready) instance = opener.take(fx.pluginId, rate, kMaxAudioPluginBlockFrames);
+      if (!instance) {
+        // The show keeps the id and the settings; it just cannot make the
+        // sound on this machine. Said once, by name, when it has failed.
+        if (status == ap::PluginOpener::Status::Failed && !audioPluginsToldMissing_.count(fx.pluginId)) {
+          audioPluginsToldMissing_.insert(fx.pluginId);
+          missingAudioPlugin_ = fx.pluginId;
+        }
+        continue;
+      }
     }
     if (!fx.pluginState.empty()) {
       instance->loadState(fx.pluginState);
@@ -6116,6 +6128,10 @@ MediaEngine::reconcileAudioPlugins(const Cue* cue) {
       }
       if (taken >= 4) {
         break;
+      }
+      if (deckboy::audiofx::pluginKnobUnset(mapped[taken])) {
+        ++taken;   // nobody has set it: it stays where the plugin has it
+        continue;
       }
       const double want = static_cast<double>(mapped[taken]);
       // Only when it MOVED. Pushing four parameters sixty times a second would

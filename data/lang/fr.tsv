@@ -6727,3 +6727,7 @@ upscale queued: the copy arrives as a new cue after this one	agrandissement en f
 How much bigger the upscaled copy is (2, 3 or 4 times), and for what: camera pictures (general) or drawn ones (animation)	Combien la copie agrandie est plus grande (2, 3 ou 4 fois), et pour quoi : images de caméra (général) ou tracées (animation)
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Une copie plus nette et plus grande faite par Real-ESRGAN dans la file de l'encodeur. Elle arrive comme nouveau cue après celui-ci, qui garde son fichier
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	L'agrandissement nécessite Real-ESRGAN : sur github.com/xinntao/Real-ESRGAN, Releases, prends le zip realesrgan-ncnn-vulkan pour cet ordinateur et mets le programme et son dossier models dans {1}
+{1}: loading	{1} : chargement
+opening the plugin...	ouverture du plugin...
+{1} is still loading: it may be waiting on a window of its own	{1} est encore en chargement : il attend peut-être sa propre fenêtre
+{1} has not opened: the render goes on without it	{1} ne s'est pas ouvert : le rendu continue sans lui

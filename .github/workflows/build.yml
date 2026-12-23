@@ -681,6 +681,12 @@ jobs:
         continue-on-error: true
         run: xvfb-run -a python3 tools/record_tracker_video.py --exe ./build/Deckboy --out build/tracker-music
 
+      # Plugins that take three seconds to open, or never do: the desk and
+      # RENDER go on, and the slot keeps what was asked of it meanwhile.
+      - name: The music tracker and plugins that are slow to open
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_slow_plugins.py --exe ./build/Deckboy
+
       - name: Upload the music mode's pictures and clips
         if: always() && matrix.features == 'all'
         continue-on-error: true

@@ -27,8 +27,10 @@
 #include <atomic>
 #include <chrono>
 #include <cmath>
+#include <functional>
 #include <memory>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -234,7 +236,9 @@ class RackPlugin final : public MixPlugin {
 
 class PluginRack {
  public:
-  enum class State { Empty, Running, Missing, Crashed, TooSlow };
+  // Loading: being opened on a thread of its own (ap::PluginOpener); the song
+  // plays on without it until it is ready.
+  enum class State { Empty, Running, Missing, Crashed, TooSlow, Loading };
 
   PluginRack(double rate, bool offline) : rate_(rate), offline_(offline) {}
 
@@ -261,6 +265,7 @@ class PluginRack {
           want.plugin = have.plugin;
           want.settings = have.settings;
           want.told = have.told;
+          want.loading = have.loading;
           want.claimed = have.claimed = true;
           break;
         }
@@ -272,17 +277,30 @@ class PluginRack {
     take([](const Entry& a, const Entry& b) { return (a.ref.kind == StripRef::Instrument) == (b.ref.kind == StripRef::Instrument); });
     for (Entry& e : next) {
       const bool instrument = e.ref.kind == StripRef::Instrument;
-      const audiofx::AudioEffect* fx = instrument ? nullptr : &stripAt(song, e.ref)->fx[static_cast<std::size_t>(e.slot)];
+      audiofx::AudioEffect* fx = instrument ? nullptr : &stripAt(song, e.ref)->fx[static_cast<std::size_t>(e.slot)];
       const std::string& kept = instrument ? song.instruments[static_cast<std::size_t>(e.ref.which)].pluginState : fx->pluginState;
-      if (!e.claimed) {
-        if (auto instance = ap::openAudioPlugin(e.id, rate_, RackPlugin::kMaxBlock)) {
+      bool given = false;   // just opened
+      if (!e.claimed || (!e.plugin && e.loading)) {
+        // THE SHOW DOES NOT WAIT. Opened on a thread of its own; this build
+        // plays without it, and the build after it is ready takes it. A RENDER
+        // does wait, on its own thread and not for ever (buildWaiting).
+        auto& opener = ap::PluginOpener::get();
+        std::unique_ptr<ap::AudioPluginInstance> instance = opener.take(e.id, rate_, RackPlugin::kMaxBlock);
+        if (!instance) {
+          const auto status = opener.request(e.id, rate_, RackPlugin::kMaxBlock);
+          if (status == ap::PluginOpener::Status::Ready) instance = opener.take(e.id, rate_, RackPlugin::kMaxBlock);
+          // Taken by another since: it is opened again at the next build.
+          e.loading = status == ap::PluginOpener::Status::Opening || (status == ap::PluginOpener::Status::Ready && !instance);
+        }
+        if (instance) {
           e.plugin = std::make_shared<RackPlugin>(std::move(instance), rate_, offline_);
           e.plugin->setInstrument(instrument);
-        } else {
+          e.loading = false;
+          given = true;
+        } else if (!e.loading) {
           newlyMissing_.push_back(e.id);
         }
       }
-      bool given = !e.claimed;   // just opened
       e.claimed = false;
       // The song's settings when they are not the ones it was last given: it
       // was just opened, or an undo or the wire put others in the song.
@@ -291,7 +309,7 @@ class PluginRack {
         e.settings = kept;
         given = true;
       }
-      if (e.plugin && fx) pushKnobs(*e.plugin, *fx);
+      if (e.plugin && fx) pushKnobs(*e.plugin, *fx, kept.empty());
       if (e.plugin && given) e.plugin->settle();   // how late it is depends on them
     }
     entries_ = std::move(next);
@@ -317,20 +335,68 @@ class PluginRack {
     return moved;
   }
 
+  // Controls were turned in ones that nobody hears yet.
+  void settle() {
+    for (const Entry& e : entries_) {
+      if (e.plugin && e.plugin->out() == RackPlugin::Out::No) e.plugin->settle();
+    }
+  }
+
+  // build(), and then again until every plugin is in it: a RENDER's, on a
+  // thread that nothing waits for. One that has been opening for longer than
+  // `limit` seconds is given up, and told to `late`; the song is made without
+  // it, and takeMissing() names it with the ones that are not here.
+  std::shared_ptr<Rig> buildWaiting(Song& song, double limit, const std::function<void(const std::string&)>& late) {
+    for (;;) {
+      std::shared_ptr<Rig> rig = build(song);
+      while (waiting() && !opened()) {
+        for (Entry& e : entries_) {
+          if (e.plugin || !e.loading || ap::PluginOpener::get().openingSeconds(e.id, rate_, RackPlugin::kMaxBlock) <= limit) continue;
+          e.loading = false;   // and it is not asked for again: the slot is claimed
+          newlyMissing_.push_back(e.id);
+          if (late) late(e.id);
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+      }
+      if (!waiting()) return rig;
+    }
+  }
+
   // Forget which plugins were not found, so they are looked for again.
   void retryMissing() {
-    std::erase_if(entries_, [](const Entry& e) { return !e.plugin; });
+    for (const Entry& e : entries_) {
+      if (!e.plugin && !e.loading) ap::PluginOpener::get().forget(e.id, rate_, RackPlugin::kMaxBlock);
+    }
+    std::erase_if(entries_, [](const Entry& e) { return !e.plugin && !e.loading; });
+  }
+
+  // A plugin is still being opened: the caller builds again when one is ready.
+  bool waiting() const {
+    for (const Entry& e : entries_) {
+      if (!e.plugin && e.loading) return true;
+    }
+    return false;
+  }
+
+  // One of those has finished opening, or failed to: a build takes it in.
+  bool opened() const {
+    for (const Entry& e : entries_) {
+      if (!e.plugin && e.loading && ap::PluginOpener::get().status(e.id, rate_, RackPlugin::kMaxBlock) != ap::PluginOpener::Status::Opening) return true;
+    }
+    return false;
   }
 
   // Put a plugin that crashed or was too slow back: a fresh one next build.
+  // One that would not open is tried again too.
   void reopen(StripRef ref, int slot) {
+    if (const Entry* e = find(ref, slot); e && !e->plugin && !e->loading) ap::PluginOpener::get().forget(e->id, rate_, RackPlugin::kMaxBlock);
     std::erase_if(entries_, [&](const Entry& e) { return e.ref == ref && e.slot == slot; });
   }
 
   State state(StripRef ref, int slot) const {
     const Entry* e = find(ref, slot);
     if (!e) return State::Empty;
-    if (!e->plugin) return State::Missing;
+    if (!e->plugin) return e->loading ? State::Loading : State::Missing;
     switch (e->plugin->out()) {
       case RackPlugin::Out::Crashed: return State::Crashed;
       case RackPlugin::Out::TooSlow: return State::TooSlow;
@@ -387,6 +453,7 @@ class PluginRack {
     int latency = 0;                      // as the rig in use has it
     bool claimed = false;
     bool told = false;
+    bool loading = false;                 // being opened (ap::PluginOpener)
   };
   const Entry* find(StripRef ref, int slot) const {
     for (const Entry& e : entries_) {
@@ -394,12 +461,22 @@ class PluginRack {
     }
     return nullptr;
   }
-  static void pushKnobs(RackPlugin& plugin, const audiofx::AudioEffect& fx) {
-    const float knobs[4] = {fx.paramA, fx.paramB, fx.paramC, fx.paramD};
+  // The slot's four knobs into the plugin; and where nobody has set one yet,
+  // the other way: the slot shows where the plugin has it. fresh: it was
+  // opened with no settings of its own, so that is its default.
+  static void pushKnobs(RackPlugin& plugin, audiofx::AudioEffect& fx, bool fresh) {
+    float* const knobs[4] = {&fx.paramA, &fx.paramB, &fx.paramC, &fx.paramD};
     int k = 0;
     for (const auto& p : mappedParameters(plugin.instance())) {
-      const double want = static_cast<double>(knobs[k++]);
+      float& knob = *knobs[k++];
+      if (audiofx::pluginKnobUnset(knob)) {
+        knob = static_cast<float>(std::clamp(fresh ? p.defaultValue : plugin.instance().parameter(p.id), 0.0, 1.0));
+      }
+      const double want = static_cast<double>(knob);
       if (std::fabs(plugin.instance().parameter(p.id) - want) > 1e-6) plugin.set(p.id, want);
+    }
+    for (; k < 4; ++k) {
+      if (audiofx::pluginKnobUnset(*knobs[k])) *knobs[k] = 0.5f;   // it has fewer than four
     }
   }
 

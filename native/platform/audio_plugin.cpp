@@ -29,8 +29,11 @@
 #include <cstdlib>
 #include "core/fs.hpp"
 #include <memory>
+#include <chrono>
+#include <map>
 #include <mutex>
 #include <system_error>
+#include <thread>
 #include <type_traits>
 #include <utility>
 
@@ -41,6 +44,7 @@
 // what anyone without the SDK builds -- did not. The guard is in the file
 // whatever the SDK situation is, so its header has to be too.
 #include <windows.h>
+#include <objbase.h>   // CoInitializeEx, for PluginOpener's threads
 #endif
 
 namespace deckboy::platform::audioplugin {
@@ -552,6 +556,160 @@ std::unique_ptr<AudioPluginInstance> openAudioPlugin(const std::string& id,
   (void)id;
   return nullptr;
 #endif
+}
+
+// ── PluginOpener ─────────────────────────────────────────────────────────────
+struct PluginOpener::Impl {
+  struct Job {
+    PluginOpener::Status status = PluginOpener::Status::Idle;
+    std::unique_ptr<AudioPluginInstance> ready;
+    std::chrono::steady_clock::time_point started {};   // or, once ready, since when
+    bool told = false;
+    std::string id;
+  };
+  mutable std::mutex mutex;
+  std::map<std::string, Job> jobs;
+  std::atomic<std::uint64_t> finished {0};
+
+  static std::string key(const std::string& id, double rate, int block) {
+    return id + "|" + std::to_string(static_cast<long long>(rate)) + "|" + std::to_string(block);
+  }
+};
+
+PluginOpener& PluginOpener::get() {
+  static PluginOpener opener;
+  return opener;
+}
+
+PluginOpener::Impl& PluginOpener::impl() const {
+  // Never destroyed: a thread still inside a plugin that will not finish
+  // writes here when it does, possibly after the app has begun to exit.
+  static Impl* const shared = new Impl();
+  return *shared;
+}
+
+PluginOpener::Status PluginOpener::request(const std::string& id, double rate, int block) {
+  Impl& m = impl();
+  const std::string k = Impl::key(id, rate, block);
+  {
+    std::lock_guard<std::mutex> lock(m.mutex);
+    Impl::Job& job = m.jobs[k];
+    if (job.status != Status::Idle) return job.status;
+    job.status = Status::Opening;
+    job.started = std::chrono::steady_clock::now();
+    job.id = id;
+    job.told = false;
+  }
+  std::thread([&m, k, id, rate, block] {
+#if defined(_WIN32)
+    // Some plugins use COM while they start, and expect an apartment of their
+    // own, as a host's main thread has; a licence window runs its own loop.
+    const HRESULT com = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+#endif
+    std::unique_ptr<AudioPluginInstance> opened;
+    try {
+      opened = openAudioPlugin(id, rate, block);
+    } catch (...) {
+      opened.reset();
+    }
+    {
+      std::lock_guard<std::mutex> lock(m.mutex);
+      Impl::Job& job = m.jobs[k];
+      job.status = opened ? Status::Ready : Status::Failed;
+      job.ready = std::move(opened);
+      job.started = std::chrono::steady_clock::now();
+    }
+    m.finished.fetch_add(1);
+#if defined(_WIN32)
+    // Left initialised while an instance made here may still be in use on
+    // another thread: the apartment ends with this thread either way.
+    (void)com;
+#endif
+  }).detach();
+  return Status::Opening;
+}
+
+PluginOpener::Status PluginOpener::status(const std::string& id, double rate, int block) const {
+  Impl& m = impl();
+  std::lock_guard<std::mutex> lock(m.mutex);
+  const auto it = m.jobs.find(Impl::key(id, rate, block));
+  return it == m.jobs.end() ? Status::Idle : it->second.status;
+}
+
+std::unique_ptr<AudioPluginInstance> PluginOpener::take(const std::string& id, double rate, int block) {
+  Impl& m = impl();
+  std::lock_guard<std::mutex> lock(m.mutex);
+  const auto it = m.jobs.find(Impl::key(id, rate, block));
+  if (it == m.jobs.end() || it->second.status != Status::Ready) return nullptr;
+  std::unique_ptr<AudioPluginInstance> out = std::move(it->second.ready);
+  m.jobs.erase(it);   // taken: the next one asked for is opened afresh
+  return out;
+}
+
+void PluginOpener::giveBack(const std::string& id, double rate, int block, std::unique_ptr<AudioPluginInstance> instance) {
+  if (!instance) return;
+  Impl& m = impl();
+  std::unique_ptr<AudioPluginInstance> spare;
+  {
+    std::lock_guard<std::mutex> lock(m.mutex);
+    Impl::Job& job = m.jobs[Impl::key(id, rate, block)];
+    if (job.status == Status::Ready && job.ready) {
+      spare = std::move(instance);   // one is kept; this one closes, outside the lock
+    } else {
+      job.status = Status::Ready;
+      job.ready = std::move(instance);
+      job.started = std::chrono::steady_clock::now();
+    }
+  }
+}
+
+void PluginOpener::forget(const std::string& id, double rate, int block) {
+  Impl& m = impl();
+  std::lock_guard<std::mutex> lock(m.mutex);
+  const auto it = m.jobs.find(Impl::key(id, rate, block));
+  if (it != m.jobs.end() && it->second.status == Status::Failed) m.jobs.erase(it);
+}
+
+double PluginOpener::openingSeconds(const std::string& id, double rate, int block) const {
+  Impl& m = impl();
+  std::lock_guard<std::mutex> lock(m.mutex);
+  const auto it = m.jobs.find(Impl::key(id, rate, block));
+  if (it == m.jobs.end() || it->second.status != Status::Opening) return 0.0;
+  return std::chrono::duration<double>(std::chrono::steady_clock::now() - it->second.started).count();
+}
+
+std::vector<std::string> PluginOpener::slowerThan(double seconds) {
+  Impl& m = impl();
+  std::vector<std::string> out;
+  std::lock_guard<std::mutex> lock(m.mutex);
+  for (auto& [k, job] : m.jobs) {
+    if (job.status != Status::Opening || job.told) continue;
+    if (std::chrono::duration<double>(std::chrono::steady_clock::now() - job.started).count() <= seconds) continue;
+    job.told = true;
+    out.push_back(job.id);
+  }
+  return out;
+}
+
+void PluginOpener::closeUnclaimed(double seconds) {
+  Impl& m = impl();
+  std::vector<std::unique_ptr<AudioPluginInstance>> closing;   // outside the lock: closing one can take a while too
+  {
+    std::lock_guard<std::mutex> lock(m.mutex);
+    for (auto it = m.jobs.begin(); it != m.jobs.end();) {
+      const Impl::Job& job = it->second;
+      if (job.status == Status::Ready && std::chrono::duration<double>(std::chrono::steady_clock::now() - job.started).count() > seconds) {
+        closing.push_back(std::move(it->second.ready));
+        it = m.jobs.erase(it);
+      } else {
+        ++it;
+      }
+    }
+  }
+}
+
+std::uint64_t PluginOpener::finished() const {
+  return impl().finished.load();
 }
 
 }  // namespace deckboy::platform::audioplugin

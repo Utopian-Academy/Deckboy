@@ -6725,3 +6725,7 @@ upscale copy	opgeschaalde kopie
 upscale queued: the copy arrives as a new cue after this one	opschalen in de wachtrij: de kopie komt als nieuwe cue na deze
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Een scherpere, grotere kopie gemaakt door Real-ESRGAN in de encoderwachtrij. Die komt als nieuwe cue na deze, die zijn bestand houdt
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Opschalen vereist Real-ESRGAN: haal op github.com/xinntao/Real-ESRGAN, Releases, de realesrgan-ncnn-vulkan-zip voor deze computer en zet het programma en zijn models-map in {1}
+{1}: loading	{1}: laden
+opening the plugin...	plug-in openen...
+{1} is still loading: it may be waiting on a window of its own	{1} wordt nog geladen: wacht misschien op een eigen venster
+{1} has not opened: the render goes on without it	{1} is niet geopend: het renderen gaat verder zonder

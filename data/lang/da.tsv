@@ -6733,3 +6733,7 @@ upscale queued: the copy arrives as a new cue after this one	opskalering i kø: 
 How much bigger the upscaled copy is (2, 3 or 4 times), and for what: camera pictures (general) or drawn ones (animation)	Hvor meget større den opskalerede kopi er (2, 3 eller 4 gange), og til hvad: kamerabilleder (generel) eller tegnede (animation)
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	En skarpere, større kopi lavet af Real-ESRGAN i koderens kø. Den kommer som ny cue efter denne, som beholder sin fil
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Opskalering kræver Real-ESRGAN: fra github.com/xinntao/Real-ESRGAN, Releases, hent realesrgan-ncnn-vulkan-zip'en til denne computer, og læg programmet og dets models-mappe i {1}
+{1}: loading	{1}: indlæser
+opening the plugin...	åbner pluginnet...
+{1} is still loading: it may be waiting on a window of its own	{1} indlæser stadig: det venter måske på sit eget vindue
+{1} has not opened: the render goes on without it	{1} er ikke åbnet: renderingen fortsætter uden det

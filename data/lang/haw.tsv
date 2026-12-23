@@ -6705,3 +6705,7 @@ upscale copy	kope hoʻonui
 upscale queued: the copy arrives as a new cue after this one	aia i ka laina kali ka hoʻonui: hiki mai ke kope ma ke ʻano he cue hou ma hope o kēia
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	He kope maopopo aʻe, nui aʻe, i hana ʻia e Real-ESRGAN ma ka laina kali o ka Mea hoʻopāʻālua. Hiki mai ia ma ke ʻano he cue hou ma hope o kēia, e mālama ana kēia i kona waihona
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Pono ka hoʻonui ʻana iā Real-ESRGAN: mai github.com/xinntao/Real-ESRGAN, Releases, lawe i ka zip realesrgan-ncnn-vulkan no kēia kamepiula a waiho i ka polokalamu a me kona waihona models i loko o {1}
+{1}: loading	{1}: ke hoʻouka nei
+opening the plugin...	ke wehe nei i ka polokalamu hoʻohui...
+{1} is still loading: it may be waiting on a window of its own	ke hoʻouka mau nei ʻo {1}: ke kali paha ia i kona puka aniani ponoʻī
+{1} has not opened: the render goes on without it	ʻAʻole i wehe ʻo {1}: hoʻomau ka hoʻopuka me ka loaʻa ʻole ona

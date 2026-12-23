@@ -1950,17 +1950,46 @@
     // Plugins of its own, opened here and told there is no clock to keep up
     // with, so the song on air does not share an echo with the file.
     musicRenderRack_ = std::make_shared<deckboy::music::PluginRack>(48000.0, true);
-    std::shared_ptr<deckboy::music::Rig> rig = musicRenderRack_->build(*song);
-    std::string without;
-    for (const std::string& id : musicRenderRack_->takeMissing()) {
-      const std::size_t slash = id.find_last_of("/\\");
-      without += (without.empty() ? " without " : ", ") + (slash == std::string::npos ? id : id.substr(slash + 1));
-    }
     musicRendering_ = true;
-    musicRenderResult_ = "rendering" + without;
-    triggerToast("rendering the song: " + std::to_string(static_cast<int>(seconds)) + " s");
+    bool plugged = song->plugged();
+    deckboy::music::forEachStrip(*song, [&](deckboy::music::StripRef, const deckboy::music::Strip& strip) {
+      for (const auto& fx : strip.fx) plugged = plugged || !fx.pluginId.empty();
+    });
+    musicRenderResult_ = plugged ? "rendering: opening its plugins" : "rendering";
+    if (!plugged) triggerToast("rendering the song: " + std::to_string(static_cast<int>(seconds)) + " s");
     App* app = this;
-    std::thread([app, song, media, seconds, w, h, out, shape, rig, without]() mutable {
+    std::thread([app, song, media, seconds, w, h, out, shape, plugged, controls = musicWaitingControls_, rack = musicRenderRack_]() mutable {
+      // THE PLUGINS OPEN HERE, not on the desk's thread, and are waited for,
+      // though not for ever: one that is waiting on a window of its own never
+      // opens, and the song is then made without it, which is said.
+      const char* const limit = std::getenv("DECKBOY_RENDER_PLUGIN_WAIT_S");
+      const auto say = [app](std::function<void()> what) {
+        std::lock_guard<std::mutex> lock(app->sdlDialogMutex_);
+        app->sdlDialogActions_.emplace_back(std::move(what));
+      };
+      const double wait = limit ? std::strtod(limit, nullptr) : 60.0;
+      const auto late = [&](const std::string& id) {
+        say([app, id]() {
+          app->triggerToastTranslated(deckboy::core::i18n::format("{1} has not opened: the render goes on without it", {pluginFileLabel(id)}),
+                                      ToastKind::Warning, kToastReadableMs);
+        });
+      };
+      std::shared_ptr<deckboy::music::Rig> rig = rack->buildWaiting(*song, wait, late);
+      // Controls the show's own plugins were still to be given.
+      if (musicTurnWaiting(controls, *song, *rack)) {
+        rack->settle();
+        rig = rack->build(*song);
+      }
+      std::string without;
+      for (const std::string& id : rack->takeMissing()) {
+        const std::size_t slash = id.find_last_of("/\\");
+        without += (without.empty() ? " without " : ", ") + (slash == std::string::npos ? id : id.substr(slash + 1));
+      }
+      rack.reset();   // the desk closes its plugins, on its own thread
+      say([app, without, plugged, seconds]() {
+        app->musicRenderResult_ = "rendering" + without;
+        if (plugged) app->triggerToast("rendering the song: " + std::to_string(static_cast<int>(seconds)) + " s");
+      });
       std::string error;
       const auto makeEngine = [&](deckboy::music::Engine& e) {
         e.setSong(song.get());

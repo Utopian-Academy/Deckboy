@@ -108,6 +108,12 @@ def main():
         send(app, "TRACKER MODE MUSIC", "MUSIC NEW", "MUSIC CHANNELS 3", "MUSIC BPM 125", "MUSIC INST ADD %s" % tick)
         loaded(app, 1)
         said = app.send("MUSIC INST ADD PLUGIN %s" % SYNTH)
+        # A plugin opens on a thread of its own (PluginOpener): the answer can
+        # be "loading", and the instrument arrives when it has opened.
+        deadline = time.monotonic() + 15
+        while "state=running" not in said and time.monotonic() < deadline:
+            time.sleep(0.2)
+            said = app.send("MUSIC INST 02 PLUGIN")
         note("1 the synth is an instrument", "instrument 02" in said and "state=running" in said, said)
 
         send(app, "MUSIC CELL 00 00 1 A-4 02 20 ...", "MUSIC CELL 00 08 1 === .. .. ...", "MUSIC CELL 00 00 2 C-4 01 10 ...")

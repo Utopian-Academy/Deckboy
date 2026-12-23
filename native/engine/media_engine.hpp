@@ -48,6 +48,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <optional>
 #include <string>
 #include <thread>
@@ -1376,6 +1377,7 @@ class MediaEngine {
   // Main thread, from the same sync that publishes the stack.
   std::vector<std::shared_ptr<deckboy::platform::audioplugin::AudioPluginInstance>>
   reconcileAudioPlugins(const Cue* cue);
+  std::set<std::string> audioPluginsToldMissing_;   // reconcileAudioPlugins: said once each
   bool processAudioPluginSlot(std::size_t index,
                               const deckboy::audiofx::AudioEffect& fx,
                               double* samples, std::size_t frames);

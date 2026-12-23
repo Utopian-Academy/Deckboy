@@ -6824,3 +6824,7 @@ upscale copy	vakisveli
 upscale queued: the copy arrives as a new cue after this one	vakisvela dora penrana: vela lani novo veka dop nakae
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Rano vakiso vela, Real-ESRGAN grali dora Grawiapenrana. Lani novo veka dop nakae; veka nakae guri ta gura
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Va pel vakisveli va Real-ESRGAN: mun github.com/xinntao/Real-ESRGAN, Releases, tiri realesrgan-ncnn-vulkan zip go jana nakae so lani janagra so ta models kara dora {1}
+{1}: loading	{1}: tirpona
+opening the plugin...	fesi novjana...
+{1} is still loading: it may be waiting on a window of its own	{1} va pono: pel peni fena sova
+{1} has not opened: the render goes on without it	{1} vafesi: vekagra novtiri va nakae

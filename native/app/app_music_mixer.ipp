@@ -52,7 +52,9 @@
     for (std::size_t i = 0; same && i < s.instruments.size(); ++i) {
       same = musicMixInstruments_[i].first == s.instruments[i].plugin && musicMixInstruments_[i].second == s.instruments[i].pluginState;
     }
-    if (!same) {
+    // A plugin the last build was still waiting on has finished opening (or
+    // failed): build again to take it in.
+    if (!same || musicRack_->opened()) {
       mixer.setRig(musicRack_->build(s));
       musicMixInstruments_.clear();
       for (const Instrument& i : s.instruments) musicMixInstruments_.emplace_back(i.plugin, i.pluginState);
@@ -65,6 +67,7 @@
       musicMixSends_ = s.sends;
       musicMixMaster_ = s.master;
     }
+    musicPluginsOpened();
     for (const std::string& id : musicRack_->takeMissing()) {
       const std::size_t slash = id.find_last_of("/\\");
       triggerToast("plugin not installed here: " + (slash == std::string::npos ? id : id.substr(slash + 1)),
@@ -74,6 +77,107 @@
       const char* const why = state == PluginRack::State::Crashed ? "{1} crashed: the song plays on without it"
                                                                  : "{1} is too slow here: the song plays on without it";
       triggerToastTranslated(deckboy::core::i18n::format(why, {name}), ToastKind::Warning, kToastReadableMs);
+    }
+  }
+
+  // What was asked of a plugin before it had opened, done now that it has.
+  struct MusicWaitingControl {   // MUSIC FX PARAM and MUSIC INST PARAM
+    deckboy::music::StripRef ref;
+    int slot = 0;
+    std::string id, control;
+    double value = 0.0;
+  };
+  std::vector<MusicWaitingControl> musicWaitingControls_;
+  struct MusicNewInstrument {    // whether it is an instrument at all shows once it is open
+    int n = 0;
+    std::string id;
+    bool added = false;
+    std::string was, wasState;   // what played it before
+  };
+  std::vector<MusicNewInstrument> musicNewInstruments_;
+
+  // The plugin a slot of a song names; empty when there is none, or no slot.
+  static std::string musicPluginAt(deckboy::music::Song& s, deckboy::music::StripRef ref, int slot) {
+    using namespace deckboy::music;
+    if (ref.kind == StripRef::Instrument) {
+      const Instrument* I = s.instrument(ref.which + 1);
+      return I ? I->plugin : std::string();
+    }
+    const Strip* strip = stripAt(s, ref);
+    if (!strip || slot < 0 || slot >= static_cast<int>(strip->fx.size())) return {};
+    const auto& fx = strip->fx[static_cast<std::size_t>(slot)];
+    return fx.kind == deckboy::audiofx::AudioEffectKind::Plugin ? fx.pluginId : std::string();
+  }
+
+  // One control of an open plugin, by its number or its name, 0-1. One of the
+  // four on a slot's panel moves its knob there; any other goes to the plugin
+  // and is kept in its settings. The control's own name, or empty.
+  static std::string musicTurnControl(deckboy::music::RackPlugin& plugin, deckboy::audiofx::AudioEffect* fx, const std::string& control, double value) {
+    auto& instance = plugin.instance();
+    const auto& all = instance.parameters();
+    for (std::size_t i = 0; i < all.size(); ++i) {
+      if (deckboy::music::detail::lower(all[i].name) != control && std::to_string(i + 1) != control) continue;
+      const auto mapped = deckboy::music::mappedParameters(instance);
+      for (std::size_t k = 0; fx && k < mapped.size(); ++k) {
+        if (mapped[k].id == all[i].id) musicKnob(*fx, static_cast<int>(k)) = static_cast<float>(value);
+      }
+      plugin.set(all[i].id, value);
+      return all[i].name;
+    }
+    return {};
+  }
+
+  // In a rack whose plugins have opened: the controls waiting for them. True
+  // when one was turned. Those whose slot has another plugin by now are dropped.
+  static bool musicTurnWaiting(std::vector<MusicWaitingControl>& waiting, deckboy::music::Song& s, deckboy::music::PluginRack& rack) {
+    using namespace deckboy::music;
+    bool turned = false;
+    std::erase_if(waiting, [&](const MusicWaitingControl& w) {
+      if (musicPluginAt(s, w.ref, w.slot) != w.id) return true;
+      const auto state = rack.state(w.ref, w.slot);
+      if (state != PluginRack::State::Running) return state != PluginRack::State::Loading;
+      Strip* strip = w.ref.kind == StripRef::Instrument ? nullptr : stripAt(s, w.ref);
+      turned |= !musicTurnControl(*rack.plugin(w.ref, w.slot), strip ? &strip->fx[static_cast<std::size_t>(w.slot)] : nullptr, w.control, w.value).empty();
+      return true;
+    });
+    return turned;
+  }
+
+  void musicPluginsOpened() {
+    using namespace deckboy::music;
+    using State = PluginRack::State;
+    Song& s = musicSong();
+    if (!musicWaitingControls_.empty() && musicTurnWaiting(musicWaitingControls_, s, *musicRack_)) {
+      musicCapturePlugins();
+      musicChanged();
+    }
+    // A plugin chosen for an instrument that turns out to be an effect, or not
+    // to open: the instrument is as it was, or gone again if it was made for it.
+    for (std::size_t i = 0; i < musicNewInstruments_.size();) {
+      const MusicNewInstrument want = musicNewInstruments_[i];
+      Instrument* const I = s.instrument(want.n) ? &s.instruments[static_cast<std::size_t>(want.n - 1)] : nullptr;
+      const State state = I && I->plugin == want.id ? musicInstrumentState(want.n) : State::Empty;
+      if (state == State::Loading) {
+        ++i;
+        continue;
+      }
+      musicNewInstruments_.erase(musicNewInstruments_.begin() + static_cast<std::ptrdiff_t>(i));
+      const bool effect = state == State::Running && !musicInstrumentPlugin(want.n)->instance().descriptor().isInstrument;
+      if (state == State::Running && !effect) {
+        if (I->name == musicPluginShortName(want.id)) I->name = musicInstrumentPlugin(want.n)->instance().descriptor().name.substr(0, 16);
+        continue;
+      }
+      if (!effect && state != State::Missing) continue;   // it is another song's, or another plugin's by now
+      if (effect) musicEffectPlugins_.insert(want.id);
+      if (want.added && want.n == static_cast<int>(s.instruments.size())) {
+        s.instruments.pop_back();
+        musicInst_ = std::clamp(musicInst_, 1, std::max(1, static_cast<int>(s.instruments.size())));
+      } else {
+        I->plugin = want.was;
+        I->pluginState = want.wasState;
+      }
+      musicChanged();
+      triggerToast(effect ? "that plugin is an effect: add it to a channel" : "could not load that plugin", ToastKind::Warning, kToastReadableMs);
     }
   }
 
@@ -127,6 +231,17 @@
     return knob == 0 ? fx.paramA : knob == 1 ? fx.paramB : knob == 2 ? fx.paramC : fx.paramD;
   }
 
+  // What a slot is called: an open plugin by its own name, one on its way by
+  // its file's.
+  std::string musicSlotLabel(deckboy::music::StripRef ref, int slot, const deckboy::audiofx::AudioEffect& fx) {
+    using State = deckboy::music::PluginRack::State;
+    if (musicRack_ && !fx.pluginId.empty()) {
+      if (musicRack_->state(ref, slot) == State::Loading) return deckboy::core::i18n::format("{1}: loading", {musicPluginShortName(fx.pluginId)});
+      if (const auto plugin = musicRack_->plugin(ref, slot)) return plugin->instance().descriptor().name;
+    }
+    return audioPluginSlotLabel(fx);
+  }
+
   // ---- edits -------------------------------------------------------------------
   // One edit to one strip. undo: false for the later steps of a drag.
   template <typename Edit>
@@ -152,20 +267,28 @@
     return static_cast<int>(strip->fx.size()) - 1;
   }
 
-  // A plugin into a slot, its knobs where the plugin has them. False when it
-  // will not load, and then nothing has changed.
+  // A plugin into a slot, from now on: the rack opens it, and the slot says
+  // that it is loading. Its knobs are where the plugin has them once it has
+  // opened, but for those that were set meanwhile. Because the slot itself
+  // says which plugin it waits for, another choice, another song or an undo
+  // while it opens needs nothing more: what opens then is simply not wanted.
   bool musicSetPlugin(deckboy::music::StripRef ref, int slot, const std::string& id) {
     const deckboy::music::Strip* strip = deckboy::music::stripAt(musicSong(), ref);
     if (!strip || slot < 0 || slot >= static_cast<int>(strip->fx.size())) return false;
     deckboy::audiofx::AudioEffect fx = strip->fx[static_cast<std::size_t>(slot)];
     fx.kind = deckboy::audiofx::AudioEffectKind::Plugin;
-    std::string name;
-    if (!seedPluginSlot(fx, id, name)) {
-      triggerToast("could not load that plugin", ToastKind::Warning);
-      return false;
+    fx.pluginId = id;
+    // A different plugin's state means nothing to this one.
+    fx.pluginState.clear();
+    fx.paramA = fx.paramB = fx.paramC = fx.paramD = id.empty() ? 0.5f : deckboy::audiofx::kPluginKnobUnset;
+    if (musicRack_) {
+      using State = deckboy::music::PluginRack::State;
+      const State state = musicRack_->state(ref, slot);
+      if (state == State::Missing || state == State::Crashed || state == State::TooSlow) musicRack_->reopen(ref, slot);   // the same one again: try it again
     }
     musicEditStrip(ref, [&](deckboy::music::Strip& s) { s.fx[static_cast<std::size_t>(slot)] = fx; });
-    triggerToast(id.empty() ? "plugin slot cleared" : "loaded " + name);
+    musicMixStrips_.clear();   // hand it over, the same one included
+    triggerToast(id.empty() ? "plugin slot cleared" : "opening the plugin...");
     return true;
   }
 
@@ -612,7 +735,7 @@
           std::string label;
           if (k == slotRows - 1 && n > slotRows) label = "+" + std::to_string(n - k);
           else if (fx.kind != deckboy::audiofx::AudioEffectKind::Plugin) label = deckboy::core::i18n::translate(deckboy::audiofx::audioEffectLabel(fx.kind));
-          else label = audioPluginSlotLabel(fx);
+          else label = musicSlotLabel(ref, k, fx);
           drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {slot.x + uiScaled(3), slot.y, slot.w - uiScaled(4), slot.h}, label, fx.bypassed ? pal.mid : pal.light, false);
         }
         y += line - uiScaled(1);
@@ -865,8 +988,7 @@
       cy += row + uiScaled(2);
       const SDL_Rect name {card.x + uiScaled(5), cy, card.w - uiScaled(8), row};
       if (plugin) {
-        std::string label = audioPluginSlotLabel(fx);
-        if (state == PluginRack::State::Running) label = musicRack_->plugin(musicStrip_, k)->instance().descriptor().name;
+        const std::string label = musicSlotLabel(musicStrip_, k, fx);
         drawTextSafe(controlRenderer_, fontSmall_, name, label, failed ? pal.deleteBezel : pal.light, fx.pluginId.empty());
         dashButtons_.push_back({name, QuickAction::TrackerMusic, "Which plugin: any VST3 on this computer", musicParam(kMbMixPlugin, k << 3)});
       } else {
@@ -911,9 +1033,16 @@
     return slash == std::string::npos ? id : id.substr(slash + 1);
   }
 
+  static std::string musicPluginShortName(const std::string& id) {
+    std::string name = musicPluginFileName(id);
+    if (name.size() > 5 && deckboy::music::detail::lower(name.substr(name.size() - 5)) == ".vst3") name.resize(name.size() - 5);
+    return name.substr(0, 16);
+  }
+
   // Instrument n plays this plugin from now on; n 0 is a new one. Its number,
-  // or 0 when the plugin will not load or is no instrument (why says which),
-  // and then nothing has changed.
+  // or 0 when the plugin is known to be no instrument (why says so), and then
+  // nothing has changed. Only an open plugin says what it is, a folder of them
+  // does not: musicPluginsOpened takes it back if it turns out to be an effect.
   std::set<std::string> musicEffectPlugins_;   // opened once here, and found to be effects
   int musicSetInstrumentPlugin(int n, const std::string& id, std::string& why) {
     using namespace deckboy::music;
@@ -922,34 +1051,44 @@
       why = "a song has at most 255 instruments";
       return 0;
     }
-    std::string name;
-    if (!id.empty()) {
-      // Only an open plugin says what it is: a folder of them does not.
-      const auto probe = deckboy::platform::audioplugin::openAudioPlugin(id, 48000.0, 2048);
-      if (!probe) {
-        why = "could not load that plugin";
-        return 0;
-      }
-      name = probe->descriptor().name;
-      if (!probe->descriptor().isInstrument) {
-        musicEffectPlugins_.insert(id);
-        why = "that plugin is an effect: add it to a channel";
-        return 0;
-      }
+    if (musicEffectPlugins_.count(id)) {
+      why = "that plugin is an effect: add it to a channel";
+      return 0;
     }
     musicCapturePlugins();
     pushUndoSnapshot();
+    MusicNewInstrument wanted;
+    wanted.id = id;
     if (n == 0) {
       Instrument I;
-      I.name = name.substr(0, 16);
+      I.name = musicPluginShortName(id);
       I.end = kMaxInstrumentSeconds;
       I.loopEnd = I.end;
       s.instruments.push_back(I);
       n = musicInst_ = static_cast<int>(s.instruments.size());
+      wanted.added = true;
     }
     Instrument& I = s.instruments[static_cast<std::size_t>(n - 1)];
+    wanted.was = I.plugin;
+    wanted.wasState = I.pluginState;
+    // Chosen again while the last choice is still opening: what it goes back to
+    // is what was there before that one.
+    std::erase_if(musicNewInstruments_, [&](const MusicNewInstrument& last) {
+      if (last.n != n) return false;
+      if (last.id == I.plugin) {
+        wanted.was = last.was;
+        wanted.wasState = last.wasState;
+        wanted.added = last.added;
+      }
+      return true;
+    });
     if (I.plugin != id) I.pluginState.clear();
     I.plugin = id;
+    if (!id.empty()) {
+      wanted.n = n;
+      musicNewInstruments_.push_back(wanted);
+      triggerToast("opening the plugin...");
+    }
     if (musicRack_) musicRack_->reopen(StripRef {StripRef::Instrument, n - 1}, 0);
     musicMixInstruments_.clear();   // hand it over again, the same one that crashed included
     musicChanged();
@@ -987,7 +1126,9 @@
       y += lineH;
     };
     row("NAME", I->name, musicParam(kMbInstField, kMfName), "The instrument's name, shown on its tile");
-    row("VST3", plugin ? plugin->instance().descriptor().name : musicPluginFileName(I->plugin), musicParam(kMbInstPlugin, musicInst_),
+    row("VST3", plugin ? plugin->instance().descriptor().name
+        : musicInstrumentState(musicInst_) == PluginRack::State::Loading ? deckboy::core::i18n::format("{1}: loading", {musicPluginShortName(I->plugin)})
+                                                                         : musicPluginFileName(I->plugin), musicParam(kMbInstPlugin, musicInst_),
         "Which plugin plays it; the same one again starts it afresh", musicInstrumentFailed(musicInst_));
     row("CLIP", I->video.empty() ? std::string("-") : fs::path(I->video).filename().string(), musicParam(kMbInstField, kMfFile), "A clip for its tile to show; the plugin makes the sound");
     row("VOL", hex2(I->vol), musicParam(kMbInstField, kMfVol), "The loudest this instrument gets, 00-40");
@@ -1007,6 +1148,29 @@
                std::to_string(static_cast<int>(std::lround(v * 100.0))), kMbInstKnob, static_cast<int>(i), "Press or drag: 0-100%. Right-click: a letter the pattern turns it with", false);
       y += lineH;
     }
+  }
+
+  // "<number or name> <0-100>" at the end of a command.
+  static bool musicControlWords(const std::vector<std::string>& parts, std::size_t from, std::string& control, double& value) {
+    if (parts.size() < from + 2) return false;
+    control.clear();
+    for (std::size_t i = from; i + 1 < parts.size(); ++i) control += (i > from ? " " : "") + deckboy::music::detail::lower(parts[i]);
+    char* end = nullptr;
+    value = std::strtod(parts.back().c_str(), &end);
+    return end && end != parts.back().c_str() && !*end && value >= 0.0 && value <= 100.0;
+  }
+  // A control of a plugin that is still opening is turned when it has. What
+  // controls it has can only be said then.
+  void musicWaitForControl(deckboy::music::StripRef ref, int slot, const std::string& id, const std::vector<std::string>& parts, std::size_t from, const std::string& verb) {
+    MusicWaitingControl w {ref, slot, id, {}, 0.0};
+    if (verb != "PARAM" || !musicControlWords(parts, from, w.control, w.value)) {
+      failRemoteCommand("MUSIC: " + musicPluginFileName(id) + " is still loading");
+      return;
+    }
+    w.value /= 100.0;
+    remoteCommandDetail_ = w.control + "=" + parts.back() + " when " + musicPluginFileName(id) + " has opened";
+    std::erase_if(musicWaitingControls_, [&](const MusicWaitingControl& o) { return o.ref == ref && o.slot == slot && o.id == id && o.control == w.control; });
+    musicWaitingControls_.push_back(std::move(w));
   }
 
   // MUSIC INST ADD PLUGIN <name> | INST <n> PLUGIN [<name>|OFF] | INST <n> PARAMS |
@@ -1034,7 +1198,7 @@
       remoteCommandDetail_ = "instrument " + hex2(k) + " plugin=\"" +
                              (I.plugin.empty() ? std::string("none") : plugin ? plugin->instance().descriptor().name : musicPluginFileName(I.plugin)) + "\" state=" +
                              (state == State::Running ? "running" : state == State::Missing ? "missing" : state == State::Crashed ? "crashed"
-                              : state == State::TooSlow ? "too-slow" : "empty");
+                              : state == State::TooSlow ? "too-slow" : state == State::Loading ? "loading" : "empty");
       if (plugin) remoteCommandDetail_ += " load=" + std::to_string(static_cast<int>(std::lround(plugin->load() * 100.0f))) + "%";
     };
     if (verb == "PLUGIN") {
@@ -1070,7 +1234,9 @@
     musicSyncMixer();
     const auto plugin = musicInstrumentPlugin(n);
     if (!plugin) {
-      failRemoteCommand("MUSIC INST " + verb + ": no plugin is running there");
+      const std::string id = musicSong().instrument(n)->plugin;
+      if (musicInstrumentState(n) != PluginRack::State::Loading) failRemoteCommand("MUSIC INST " + verb + ": no plugin is running there");
+      else musicWaitForControl(StripRef {StripRef::Instrument, n - 1}, 0, id, parts, 4, verb);
       return true;
     }
     const auto& all = plugin->instance().parameters();
@@ -1081,20 +1247,18 @@
       }
       return true;
     }
-    std::string name;
-    for (std::size_t i = 4; i + 1 < parts.size(); ++i) name += (i > 4 ? " " : "") + deckboy::music::detail::lower(parts[i]);
-    char* end = nullptr;
-    const double v = parts.size() > 5 ? std::strtod(parts.back().c_str(), &end) : -1.0;
-    for (std::size_t i = 0; i < all.size(); ++i) {
-      if (deckboy::music::detail::lower(all[i].name) != name && std::to_string(i + 1) != name) continue;
-      if (!end || *end || !(v >= 0.0 && v <= 100.0)) break;
+    std::string control;
+    double v = 0;
+    if (musicControlWords(parts, 4, control, v)) {
       musicCapturePlugins();
       pushUndoSnapshot();
-      plugin->set(all[i].id, v / 100.0);
-      musicCapturePlugins();
-      musicChanged();
-      remoteCommandDetail_ = all[i].name + "=" + parts.back();
-      return true;
+      const std::string said = musicTurnControl(*plugin, nullptr, control, v / 100.0);
+      if (!said.empty()) {
+        musicCapturePlugins();
+        musicChanged();
+        remoteCommandDetail_ = said + "=" + parts.back();
+        return true;
+      }
     }
     failRemoteCommand("MUSIC INST <n> PARAM <number or name> <0-100>");
     return true;
@@ -1121,9 +1285,9 @@
       if (fx.kind != deckboy::audiofx::AudioEffectKind::Plugin) continue;
       const State state = musicRack_ ? musicRack_->state(ref, static_cast<int>(i)) : State::Empty;
       const auto plugin = musicRack_ ? musicRack_->plugin(ref, static_cast<int>(i)) : nullptr;
-      out += " plugin=\"" + (fx.pluginId.empty() ? std::string("none") : plugin ? plugin->instance().descriptor().name : audioPluginSlotLabel(fx)) + "\"";
+      out += " plugin=\"" + (fx.pluginId.empty() ? std::string("none") : plugin ? plugin->instance().descriptor().name : state == State::Loading ? musicPluginFileName(fx.pluginId) : audioPluginSlotLabel(fx)) + "\"";
       out += std::string(" state=") + (state == State::Running ? "running" : state == State::Missing ? "missing" : state == State::Crashed ? "crashed"
-                                       : state == State::TooSlow ? "too-slow" : "empty");
+                                       : state == State::TooSlow ? "too-slow" : state == State::Loading ? "loading" : "empty");
       if (plugin && state == State::Running) {
         std::snprintf(b, sizeof(b), " latency=%d load=%d%%", plugin->latencyFrames(), static_cast<int>(std::lround(plugin->load() * 100.0f)));
         out += b;
@@ -1480,7 +1644,8 @@
     } else if (act == "PARAMS" || act == "PARAM") {
       const auto plugin = musicRack_ ? musicRack_->plugin(ref, slot) : nullptr;
       if (!plugin) {
-        failRemoteCommand("MUSIC FX " + act + ": no plugin is running there");
+        if (!musicRack_ || musicRack_->state(ref, slot) != PluginRack::State::Loading) failRemoteCommand("MUSIC FX " + act + ": no plugin is running there");
+        else musicWaitForControl(ref, slot, strip.fx[at].pluginId, parts, 5, act);
         return true;
       }
       auto& instance = plugin->instance();
@@ -1492,28 +1657,15 @@
         }
         return true;
       }
-      const std::string name = deckboy::music::detail::lower(rest(5, parts.size() - 1));
-      const auto* found = static_cast<const deckboy::platform::audioplugin::PluginParameter*>(nullptr);
-      for (std::size_t i = 0; i < all.size() && !found; ++i) {
-        if (deckboy::music::detail::lower(all[i].name) == name || std::to_string(i + 1) == name) found = &all[i];
-      }
-      if (!found || !number(parts.size() - 1, v) || v < 0 || v > 100) {
+      std::string control;
+      if (!musicControlWords(parts, 5, control, v)) {
         failRemoteCommand("MUSIC FX PARAM <number or name> <0-100>: PARAMS lists them");
         return true;
       }
-      // One of the four on the panel moves its knob there; any other goes to
-      // the plugin and is kept in its settings.
-      const auto mapped = mappedParameters(instance);
-      int knob = -1;
-      for (std::size_t i = 0; i < mapped.size(); ++i) {
-        if (mapped[i].id == found->id) knob = static_cast<int>(i);
-      }
-      const std::string said = found->name;
-      if (knob < 0) plugin->set(found->id, v / 100.0);
-      musicEditStrip(ref, [&](Strip& t) {
-        if (knob >= 0) musicKnob(t.fx[at], knob) = static_cast<float>(v / 100.0);
-      });
-      remoteCommandDetail_ = said + "=" + parts.back();
+      std::string said;
+      musicEditStrip(ref, [&](Strip& t) { said = musicTurnControl(*plugin, &t.fx[at], control, v / 100.0); });
+      if (said.empty()) failRemoteCommand("MUSIC FX PARAM <number or name> <0-100>: PARAMS lists them");
+      else remoteCommandDetail_ = said + "=" + parts.back();
       return true;
     } else {
       double values[5] {};

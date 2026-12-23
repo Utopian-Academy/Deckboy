@@ -6813,3 +6813,7 @@ upscale copy	アップスケールコピー
 upscale queued: the copy arrives as a new cue after this one	アップスケールを待機列に追加: コピーはこのキューの後に新しいキューとして届きます
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	エンコーダーの待機列でReal-ESRGANが作る、より鮮明で大きなコピー。このキューの後に新しいキューとして届き、このキューは元のファイルを保持します
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	アップスケールにはReal-ESRGANが必要です: github.com/xinntao/Real-ESRGAN の Releases から、このコンピューター用の realesrgan-ncnn-vulkan zip を取得し、プログラムと models フォルダーを {1} に置いてください
+{1}: loading	{1}: 読み込み中
+opening the plugin...	プラグインを開いています...
+{1} is still loading: it may be waiting on a window of its own	{1}はまだ読み込み中です: 専用のウィンドウを待っている可能性があります
+{1} has not opened: the render goes on without it	{1}が開きませんでした。レンダリングはこれなしで続きます

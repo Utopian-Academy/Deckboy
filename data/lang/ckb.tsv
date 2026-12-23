@@ -6808,3 +6808,7 @@ upscale copy	کۆپیی گەورەکراو
 upscale queued: the copy arrives as a new cue after this one	گەورەکردن لە ڕیزدایە: کۆپییەکە وەک cue یەکی نوێ دوای ئەم cue یە دێت
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	کۆپییەکی ڕوونتر و گەورەتر کە Real-ESRGAN لە ڕیزی کۆدکەردا دروستی دەکات. وەک cue یەکی نوێ دوای ئەم cue یە دێت، کە پەڕگەکەی خۆی دەهێڵێتەوە
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	گەورەکردن پێویستی بە Real-ESRGAN هەیە: لە github.com/xinntao/Real-ESRGAN، Releases، zipی realesrgan-ncnn-vulkan بۆ ئەم کۆمپیوتەرە وەربگرە و بەرنامەکە و بوخچەی models ەکەی لە {1} دابنێ
+{1}: loading	{1}: بار دەکرێت
+opening the plugin...	کردنەوەی پێوەکراو...
+{1} is still loading: it may be waiting on a window of its own	{1} هێشتا بار دەکرێت: لەوانەیە چاوەڕێی پەنجەرەیەکی خۆی بێت
+{1} has not opened: the render goes on without it	{1} نەکرایەوە: ڕێندەر بەبێ ئەو بەردەوامە

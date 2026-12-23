@@ -18,6 +18,9 @@
 //     a note at its own pitch, as loud as its velocity, starting and stopping
 //     on the exact sample it was told, with no envelope at all.
 //
+// Either takes as long to open as DECKBOY_TEST_DELAY_OPENS_MS or
+// DECKBOY_TEST_SYNTH_OPENS_MS says, for the desk that must not wait for it.
+//
 // Built from the interface headers in native/extras/vst3-sdk (MIT) alone, the
 // same ones the host is built against.
 
@@ -37,6 +40,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <thread>
 #include <vector>
@@ -103,7 +107,11 @@ class TestPlugin final : public Vst::IComponent, public Vst::IAudioProcessor, pu
   }
 
   // ---- IPluginBase ----
-  tresult PLUGIN_API initialize(FUnknown*) override { return kResultOk; }
+  tresult PLUGIN_API initialize(FUnknown*) override {
+    const char* const ms = std::getenv(kSynth ? "DECKBOY_TEST_SYNTH_OPENS_MS" : "DECKBOY_TEST_DELAY_OPENS_MS");
+    if (ms) std::this_thread::sleep_for(std::chrono::milliseconds(std::atoi(ms)));
+    return kResultOk;
+  }
   tresult PLUGIN_API terminate() override { return kResultOk; }
 
   // ---- IComponent ----

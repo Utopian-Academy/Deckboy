@@ -6814,3 +6814,7 @@ upscale copy	збільшена копія
 upscale queued: the copy arrives as a new cue after this one	збільшення в черзі: копія з'явиться новим cue після цього
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Чіткіша й більша копія від Real-ESRGAN у черзі кодувальника. Вона з'явиться новим cue після цього, а цей збереже свій файл
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Для збільшення потрібен Real-ESRGAN: на github.com/xinntao/Real-ESRGAN, у Releases, візьміть zip realesrgan-ncnn-vulkan для цього комп'ютера і покладіть програму та її теку models у {1}
+{1}: loading	{1}: завантаження
+opening the plugin...	відкриття плагіна...
+{1} is still loading: it may be waiting on a window of its own	{1} досі завантажується: можливо, чекає на власне вікно
+{1} has not opened: the render goes on without it	{1} не відкрився: рендер триває далі без нього

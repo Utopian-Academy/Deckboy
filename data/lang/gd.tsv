@@ -6802,3 +6802,7 @@ upscale copy	lethbhreac meudaichte
 upscale queued: the copy arrives as a new cue after this one	meudachadh sa chiudha: thig an lethbhreac mar chue ùr às dèidh a' chue seo
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Lethbhreac nas gèire is nas motha a nì Real-ESRGAN ann an ciudha a' chòdaiche. Thig e mar chue ùr às dèidh a' chue seo, a chumas am faidhle aige
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Feumaidh meudachadh Real-ESRGAN: bho github.com/xinntao/Real-ESRGAN, Releases, faigh am zip realesrgan-ncnn-vulkan airson a' choimpiutair seo is cuir am prògram agus am pasgan models aige ann an {1}
+{1}: loading	{1}: a' luchdadh
+opening the plugin...	a' fosgladh a' phlugain...
+{1} is still loading: it may be waiting on a window of its own	tha {1} fhathast a' luchdadh: 's dòcha gu bheil e a' feitheamh ri uinneag dha fhèin
+{1} has not opened: the render goes on without it	Cha do dh'fhosgail {1}: tha an reandaradh a' leantainn às aonais

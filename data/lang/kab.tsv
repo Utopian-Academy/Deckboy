@@ -6740,3 +6740,7 @@ upscale copy	simɣer anɣel
 upscale queued: the copy arrives as a new cue after this one	asimɣer deg uraǧu: anɣel ad d-yas d cue amaynut deffir n wayagi
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Anɣel ibanen ugar, yemɣer ugar, i yexdem Real-ESRGAN deg uraǧu n usettengal. Ad d-yas d cue amaynut deffir n wayagi, ara yeḥrezen afaylu-ines
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Asimɣer yesra Real-ESRGAN: seg github.com/xinntao/Real-ESRGAN, Releases, awi zip realesrgan-ncnn-vulkan i uselkim-agi, sers ahil d ukaram-is models deg {1}
+{1}: loading	{1}: asali
+opening the plugin...	alday n usiɣzef...
+{1} is still loading: it may be waiting on a window of its own	{1} mazal yettali: ahat yettraǧu asfaylu-ines
+{1} has not opened: the render goes on without it	{1} ur yeldi ara: asuffeɣ yettkemmil war-s

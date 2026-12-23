@@ -6789,3 +6789,7 @@ upscale copy	tạo bản sao phóng to
 upscale queued: the copy arrives as a new cue after this one	đã xếp hàng phóng to: bản sao sẽ thành cue mới sau cue này
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Bản sao lớn hơn, nét hơn do Real-ESRGAN tạo trong hàng đợi bộ mã hóa. Nó thành cue mới sau cue này, cue này vẫn giữ tệp của mình
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Phóng to cần Real-ESRGAN: từ github.com/xinntao/Real-ESRGAN, mục Releases, tải tệp zip realesrgan-ncnn-vulkan cho máy này rồi đặt chương trình và thư mục models của nó vào {1}
+{1}: loading	{1}: đang tải
+opening the plugin...	đang mở phần bổ trợ...
+{1} is still loading: it may be waiting on a window of its own	{1} vẫn đang tải: có thể nó đang chờ một cửa sổ riêng
+{1} has not opened: the render goes on without it	{1} chưa mở được: việc kết xuất vẫn tiếp tục mà không có nó

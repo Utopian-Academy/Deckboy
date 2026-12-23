@@ -6814,3 +6814,7 @@ upscale copy	अपस्केल कॉपी
 upscale queued: the copy arrives as a new cue after this one	अपस्केल कतार में: कॉपी इस क्यू के बाद नए क्यू के रूप में आएगी
 A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	एनकोडर कतार में Real-ESRGAN द्वारा बनाई गई ज़्यादा साफ़, बड़ी कॉपी। यह इस क्यू के बाद नए क्यू के रूप में आती है, और यह क्यू अपनी फ़ाइल रखता है
 Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	अपस्केलिंग के लिए Real-ESRGAN चाहिए: github.com/xinntao/Real-ESRGAN पर Releases से इस कंप्यूटर के लिए realesrgan-ncnn-vulkan zip लें और प्रोग्राम व उसका models फ़ोल्डर {1} में रखें
+{1}: loading	{1}: लोड हो रहा है
+opening the plugin...	प्लगइन खुल रहा है...
+{1} is still loading: it may be waiting on a window of its own	{1} अब भी लोड हो रहा है: शायद यह अपनी विंडो का इंतज़ार कर रहा है
+{1} has not opened: the render goes on without it	{1} नहीं खुला: रेंडर इसके बिना जारी है
