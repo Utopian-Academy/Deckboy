@@ -6525,6 +6525,12 @@ the tracker source fills its output's shape	追蹤器來源填滿輸出的形狀
 the tracker source is 9:16, as PoopTracker's video	追蹤器來源為 9:16, 與 PoopTracker 的影片相同
 there is no {1}xx effect here	這裡沒有 {1}xx 效果
 the demo song is not in this download	此下載中不含示範歌曲
+{1} crashed: the song plays on without it	{1} 當掉了：歌曲會在沒有它的情況下繼續播放
+{1} is too slow here: the song plays on without it	{1} 在這裡太慢：歌曲會在沒有它的情況下繼續播放
+this build has no plugin host	此組建沒有外掛宿主
+at most 16 characters	最多 16 個字元
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD：鏈已滿 (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: 無法載入該外掛
 Colours	顏色
 Objects	物體
 Picture on	畫面位置
@@ -6538,3 +6544,11 @@ your colours	你的顏色
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	顏色組:夜店、冰、日落、迷幻、單色、糖果,或在下方逐一挑選的你的顏色
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	飛過的東西:全部、形狀、燈光、玩具,或只有你自己的畫面、標誌和模型
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	你的畫面出現在哪裡:自己的面板上,還有立方體的螢幕、燈籠的窗格和彩帶上
+effect stack full (6)	效果堆疊已滿 (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: 它沒有自己的片段
+that plugin is an effect: add it to a channel	該外掛是效果器：請把它加到某個聲道
+to slide, the first and the last row need the same effect	要滑動，第一列和最後一列需要相同的效果
+{1}: loading	{1}：載入中
+opening the plugin...	正在開啟外掛...
+{1} is still loading: it may be waiting on a window of its own	{1} 仍在載入：可能正在等待它自己的視窗
+{1} has not opened: the render goes on without it	{1} 沒有開啟：算圖會在沒有它的情況下繼續

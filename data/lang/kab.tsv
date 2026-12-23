@@ -6460,6 +6460,12 @@ the tracker source fills its output's shape	aɣbalu n uḍfar yeččur talɣa n 
 the tracker source is 9:16, as PoopTracker's video	aɣbalu n uḍfar d 9:16, am tvidyut n PoopTracker
 there is no {1}xx effect here	ulac asemdu {1}xx da
 the demo song is not in this download	ccna n usekni ulac-itt deg usader-agi
+{1} crashed: the song plays on without it	{1} yeɣli: taɣect tettkemmil war-s
+{1} is too slow here: the song plays on without it	{1} ẓẓay aṭas dagi: taɣect tettkemmil war-s
+this build has no plugin host	lqem-agi ulac deg-s amezdaɣ n yisiɣzaf
+at most 16 characters	16 n yisekkilen d afellay
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: tazrart tččur (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: ulamek ad yettwasali usiɣzef-nni
 Colours	Initen
 Objects	Tiɣawsiwin
 Picture on	Tugna ɣef
@@ -6473,3 +6479,11 @@ your colours	initen-ik
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Agraw n yiniten: kelleb, adfel, tafukt teɣli, asid, yiwen n yini, tikarmusin, neɣ inek, yettwafernen yiwen yiwen ddaw-a
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Acu i yettafgen: kullec, talɣiwin, tafatin, imsuraren, neɣ ala tugna-k, ulugu-k d yimudam-ik
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Anida i d-tettban tugna-k: ɣef yigalisen-ines, syin ɣef yigdilen n yigumbas, iẓuran n lfenarat akked tiseɣwan
+effect stack full (6)	tagrumma n yisemda teččur (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: ur yesɛi ara akliip-is
+that plugin is an effect: add it to a channel	azegrir-nni d asemdu: rnu-t ɣer ubadu
+to slide, the first and the last row need the same effect	i ucṛuḍu, izirig amezwaru d uneggaru ilaq ad sɛun yiwen n usemdu
+{1}: loading	{1}: asali
+opening the plugin...	alday n usiɣzef...
+{1} is still loading: it may be waiting on a window of its own	{1} mazal yettali: ahat yettraǧu asfaylu-ines
+{1} has not opened: the render goes on without it	{1} ur yeldi ara: asuffeɣ yettkemmil war-s

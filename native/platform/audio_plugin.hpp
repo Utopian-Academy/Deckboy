@@ -116,6 +116,14 @@ class AudioPluginInstance {
   // A note for an instrument. Ignored by effects.
   virtual void noteOn(int channel, int key, double velocity) = 0;
   virtual void noteOff(int channel, int key) = 0;
+  // A note from a sequencer, for the next process(): at a frame of it, so many
+  // cents off its key, with an id that its off gives again (two channels can
+  // hold the same key).
+  virtual void noteAt(bool on, int key, double velocity, double cents, int offset, int id) {
+    (void) cents; (void) offset; (void) id;
+    if (on) noteOn(0, key, velocity);
+    else noteOff(0, key);
+  }
 
   // The plugin's own state, for saving in the show. Opaque and plugin-defined.
   virtual std::string saveState() const = 0;
@@ -124,6 +132,30 @@ class AudioPluginInstance {
   // True once the plugin has overrun its time budget often enough to be taken
   // out of the chain. The app reports it rather than letting a show click.
   virtual bool overran() const = 0;
+  // How many sample-frames its output is behind its input: a plugin that looks
+  // ahead reports it, and whoever keeps picture and sound together (or two
+  // parallel paths) has to allow for it.
+  virtual int latencyFrames() const { return 0; }
+  // It is not a constant: a limiter's look-ahead or its oversampling is a
+  // setting, and turning it moves the sound. Both on the main thread.
+  //
+  // settle(): with nobody in process(). What was set since is taken in, the
+  // plugin is stopped and started, which is when the format lets the number
+  // change, and asked again. For one just opened and given its settings.
+  virtual void settle() {}
+  // latencyMoved(): safe beside process(). True once after the plugin said its
+  // number changed, or answers another one, which latencyFrames() then gives.
+  virtual bool latencyMoved() { return false; }
+  // It crashed inside a call and is out of the chain for good: the call is
+  // guarded, so the show carries on without it. Its object is never deleted,
+  // because that would run more of the code that has just failed.
+  virtual bool crashed() const { return false; }
+  // For a render to a file: no clock to keep up with, so no budget, and the
+  // plugin is told so (some do more work then). Before the first process().
+  virtual void setOffline() {}
+  // False: the caller keeps its own time over many small blocks, where the
+  // budget for one block is too short to judge anything by.
+  virtual void setBudgeted(bool) {}
   virtual const PluginDescriptor& descriptor() const = 0;
 };
 
@@ -146,6 +178,50 @@ std::unique_ptr<AudioPluginInstance> openAudioPlugin(const std::string& id,
 // False in a build without plugin support, so the UI can say so rather than
 // showing an empty list that looks like "you own no plugins".
 bool audioPluginsSupported();
+
+// ── OPENING ONE WITHOUT WAITING FOR IT ──────────────────────────────────────
+//
+// openAudioPlugin is a LoadLibrary, a factory, an initialise and often a
+// licence check, all on the caller's thread. On the desk's main thread that
+// froze the whole desk: Pigments 6.8 s, ZENOLOGY up to 10 s, and chipsounds
+// for over five minutes, waiting on a window of its own nobody could see
+// (Windy, 2026-12-23). PluginOpener opens each one on a thread of its own and
+// hands the instance over when it is ready, so the caller asks again on a later
+// frame instead of waiting. One that never finishes holds only its own thread.
+//
+// Keyed by id, rate and block: the same key from two callers (the slot that
+// reads a plugin's defaults, then the chain that plays it) opens it once, the
+// first giving the instance back for the second to take.
+class PluginOpener {
+ public:
+  enum class Status { Idle, Opening, Ready, Failed };
+  static PluginOpener& get();
+
+  // Start opening it, unless it is already opening, ready or failed. The status.
+  Status request(const std::string& id, double rate, int block);
+  Status status(const std::string& id, double rate, int block) const;
+  // The opened instance, handed over once; null while opening or failed.
+  std::unique_ptr<AudioPluginInstance> take(const std::string& id, double rate, int block);
+  // An instance a caller only looked at, for the next caller to take.
+  void giveBack(const std::string& id, double rate, int block, std::unique_ptr<AudioPluginInstance> instance);
+  // Forget a failure, so the next request tries again (a plugin installed since).
+  void forget(const std::string& id, double rate, int block);
+  // How long it has been opening, in seconds; 0 when it is not.
+  double openingSeconds(const std::string& id, double rate, int block) const;
+  // Those that have been opening for longer than this, each said once.
+  std::vector<std::string> slowerThan(double seconds);
+  // Close the ones that were opened and that nobody has taken since: the slot
+  // was given another plugin, or the song it was for is gone. Main thread.
+  void closeUnclaimed(double seconds);
+  // Bumped every time an open finishes: a caller with nothing to do until one
+  // does compares this rather than asking about each id every frame.
+  std::uint64_t finished() const;
+
+ private:
+  PluginOpener() = default;
+  struct Impl;
+  Impl& impl() const;
+};
 
 // ── PROCESSING ONE SLOT: THE ONLY IMPLEMENTATION ────────────────────────────
 //
