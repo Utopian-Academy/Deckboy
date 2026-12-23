@@ -649,6 +649,16 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_still_frame.py --exe ./build/Deckboy
 
+      # Every encoder format on awkward clips (odd sizes, alpha, HDR, ten-bit, a
+      # wandering frame rate, eight sound tracks), judged by the same rules the
+      # app uses, colour included. Then the encoder in the app: what a cue does
+      # when its copy is ready, broken, or ready while it is on air.
+      - name: The media encoder
+        if: matrix.features == 'all'
+        run: |
+          python3 tools/check_encode_formats.py --check-exe ./build/deckboy-media-encode-check
+          xvfb-run -a python3 tools/check_media_encoder.py --exe ./build/Deckboy
+
       - name: The tally "When taken off air" row changes the setting
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_tally_switch_off.py --exe ./build/Deckboy
@@ -1324,6 +1334,13 @@ jobs:
         if: matrix.features == 'all'
         timeout-minutes: 10
         run: python3 tools/check_programme_colour.py --exe ./build/Deckboy --renderer metal
+
+      # The media encoder on a Mac: VideoToolbox where this runner has it, and
+      # every copy still checked before a cue uses it.
+      - name: The media encoder
+        if: matrix.features == 'all'
+        timeout-minutes: 10
+        run: python3 tools/check_media_encoder.py --exe ./build/Deckboy
 
       # ProRes 4444's alpha through VideoToolbox (or, should a frame come down
       # without it, the software decode it falls back to), an Animation clip's
@@ -2268,6 +2285,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { Fail-Check "bug swat failed" }
           python tools/check_lessons.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { Fail-Check "the lessons failed" }
+          python tools/check_media_encoder.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the media encoder failed" }
           python tools/check_datamosh_cuts.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { Fail-Check "a datamosh cut without a keyframe" }
           python tools/check_midi_file_synth.py --exe build\Release\Deckboy.exe
