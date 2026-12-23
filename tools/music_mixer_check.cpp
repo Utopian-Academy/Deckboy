@@ -436,6 +436,21 @@ int main(int argc, char** argv) {
       p.render(1.0);
       check(std::fabs(20 * std::log10(peak(p.pcm, 0.4, 0.9) / full) + 12.04) < 0.1, "a VST3 on a channel does its work", num(peak(p.pcm, 0.4, 0.9) / full));
       check(std::fabs(p.e.latencySeconds() - 0.05) < 1e-9, "its look-ahead is known", num(p.e.latencySeconds()));
+      // A look-ahead is a setting: turned, the others wait for it anew.
+      p.song.channels[0].strip.fx[0].paramD = 1.0f;
+      p.e.mixer().setRig(rack.build(p.song));
+      p.render(0.05);
+      check(rack.latencyMoved(), "a plugin says that its look-ahead was turned");
+      p.e.mixer().setRig(rack.build(p.song));
+      p.render(0.05);
+      check(std::fabs(p.e.latencySeconds() - 0.1) < 1e-9 && !rack.latencyMoved(), "and the song knows it is later now", num(p.e.latencySeconds()));
+      {
+        PluginRack opened(48000.0, true);
+        rack.capture(p.song);
+        Song kept = p.song;
+        check(opened.build(kept)->latency == 4800, "opened with that setting, it is that late from the start");
+      }
+      p.song.channels[0].strip.fx[0].paramD = 0.0f;
       // Moved along the chain, and to another strip: the same one, still open.
       const auto was = rack.plugin(one, 0);
       p.song.channels[0].strip.fx.insert(p.song.channels[0].strip.fx.begin(), fxOf(afx::AudioEffectKind::HighPass));

@@ -125,6 +125,15 @@ def main():
             starts.append(next((i for i, v in enumerate(take) if abs(v) > 0.003), -1) * 1000.0 / RATE)
         note("3 the note still starts when it did", abs(starts[0] - starts[1]) < 3.0, "%.1f and %.1f ms" % tuple(starts))
 
+        send(app, "MUSIC FX 1 1 100 25 0 0 100")
+        time.sleep(0.5)
+        strip = app.send("MUSIC FX 1")
+        note("3 its look-ahead turned up, it is known to be later", "latency=4800" in strip, strip)
+        pcm, _ = render(app)
+        ahead = next((i for i, v in enumerate(pcm) if abs(v) > 0.003), -1) * 1000.0 / RATE
+        note("3 and the note still starts when it did", abs(starts[0] - ahead) < 3.0, "%.1f and %.1f ms" % (starts[0], ahead))
+        send(app, "MUSIC FX 1 1 100 25 0 0 0")
+
         # 6 before the rest: a knob of the plugin's own, saved and brought back.
         saved = app.saved_show()
         note("6 the show keeps the mix", "=== MIX ===" in saved.replace("\\n", "\n") or "MIX ===" in saved, saved.count("MIX"))
