@@ -1540,6 +1540,7 @@ Documents > Deckboy Examples). Press **> SONG** to hear it, then take it apart.
 | **Shift+Left / Right** | The order position before or after |
 | **Shift+M**, **Shift+U** | Mute the channel; unmute every channel |
 | **Alt+arrows**, **Ctrl+C / X / V** | Select a block, then copy, cut, paste |
+| **Ctrl+I** | Slide: fill the block from its first value to its last |
 | **Del** or **Backspace** | Clear the field under the cursor (with Shift, the whole cell) |
 | **Ins**, **Shift+Backspace** | Push the rows below down; pull them up |
 
@@ -1590,6 +1591,22 @@ fewer, or RENDER the song and play the file, which is also how a song plays on
 Deckboy Mini. Datamosh, Motion Puppet and Text Mode need a whole
 cue, so they are not in this list; put them on the cue that plays the song.
 
+**Knobs the pattern turns.** Right-click a knob, a fader or a send and pick one
+of eight letters: **J M N U V W Y Z**. From then on that letter in the channel's
+effect column turns the knob on its row, from `00` to `FF`: `J80` is half way.
+Every channel has its own eight, for its sound effects, its picture effects, its
+fader and what it feeds each send. A send's, the master's or a plugin
+instrument's knob takes a letter of the channel the cursor is on. The letter
+stands on the knob, and the knob moves with the song. A fader has `80` as 0 dB,
+`00` as off and `FF` as +6 dB. The knob stays where the pattern put it until the
+next one, and goes back to where you set it when the song stops.
+
+To write one by hand, type it like any effect. To play it in, turn **EDIT** on,
+play the song and drag the knob: each row that goes by is written down. To
+slide, write the first value and the last, select the rows from one to the
+other with **Alt+arrows** and press **Ctrl+I**: the rows between are filled in,
+except where another effect stands.
+
 **Sends.** **+ SEND** makes a track of its own for an echo or a room, up to
 four. Put a delay or a reverb on it and turn up **S1** on the channels that
 should have it. What a channel gives a send is taken after its fader, and only
@@ -1624,7 +1641,12 @@ AUDIOFX does a cue's. `MUSIC GAIN <strip> <dB>`, `PAN <channel> <-100 to 100>`,
 and `VIEW PATTERN|FX|MIX [strip] [SOUND|PICTURE]`. A channel's picture effects:
 `MUSIC PIC <channel>` reads them, and `ADD <effect> [amount]`, `<n> <amount> [a b c d e f]`,
 `<n> BYPASS ON|OFF`, `<n> MOVE <place>`, `<n> CHOICE A|B <name>`, `<n> COLOUR #rrggbb`,
-`<n> LFO <A-G> ...` (as FX LFO), `<n> OFF` and `CLEAR` change them.
+`<n> LFO <A-G> ...` (as FX LFO), `<n> OFF` and `CLEAR` change them. A letter for a
+knob: `MUSIC KNOB <channel> <letter> <knob>`, where the knob is `fx<n>.amount` or
+`fx<n>.a` to `.d`, `pic<n>.amount` or `pic<n>.a` to `.f`, `gain`, `send<n>`, `s<n>.gain`,
+`s<n>.fx<n>.a`, `master.gain`, `master.fx<n>.a` or `inst<nn>.<n>`; `<letter> OFF` and
+`CLEAR` take them back, and `MUSIC KNOB <channel>` says where each stands.
+`MUSIC SLIDE <pattern> <row> <row> <channel>` fills the rows between two values.
 
 **The multiview on a screen.** **MULTI** on the programme monitor shows every
 window you have arranged: the programme, each playlist, labels and level

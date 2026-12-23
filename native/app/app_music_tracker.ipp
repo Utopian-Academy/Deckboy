@@ -575,6 +575,13 @@
       if (key == SDLK_C) { musicCopy(false); return true; }
       if (key == SDLK_X) { musicCopy(true); return true; }
       if (key == SDLK_V) { musicPaste(); return true; }
+      if (key == SDLK_I && musicSelecting_) {
+        if (!musicSlide(musicPattern_, std::min(musicSelR0_, musicSelR1_), std::max(musicSelR0_, musicSelR1_),
+                        std::min(musicSelC0_, musicSelC1_), std::max(musicSelC0_, musicSelC1_))) {
+          triggerToast("to slide, the first and the last row need the same effect", ToastKind::Warning);
+        }
+        return true;
+      }
       return false;
     }
     // Alt + arrows: a block.
@@ -1007,6 +1014,7 @@
       }
     }
     pushUndoSnapshot();
+    deckboy::music::moveKnobs(s, 0, deckboy::music::KnobLink::Instrument, 0, musicWithout(s.instruments.size(), n - 1), false);
     s.instruments.erase(s.instruments.begin() + (n - 1));
     for (auto& p : s.patterns) {
       for (auto& row : p.rows) {
@@ -1684,6 +1692,12 @@
                                                : std::string("PLAYING"))
                                   : std::string("STOPPED");
       where += "  " + std::to_string(voices) + " VOICES";
+      // On a knob letter, stopped, the line says which knob it turns.
+      const Cell& under = P.rows[static_cast<std::size_t>(std::clamp(musicRow_, 0, rows - 1))][static_cast<std::size_t>(musicCh_)];
+      if (!playing && musicField_ >= 5 && knobLetterIndex(under.fx) >= 0) {
+        const KnobLink* link = knobAt(s.channels[static_cast<std::size_t>(musicCh_)], fxLetter(under.fx));
+        where = std::string(1, fxLetter(under.fx)) + "xx: " + (link ? musicKnobLinkName(*link, musicCh_) : std::string("-"));
+      }
       const int whereW = playing ? legend.w - uiScaled(16) : legend.w / 2;
       drawTextSafe(controlRenderer_, mono, SDL_Rect {legend.x + uiScaled(8), legend.y + uiScaled(4), whereW, legendH}, where, pal.fg, false);
       if (!playing) {

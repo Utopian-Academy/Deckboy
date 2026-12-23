@@ -27,6 +27,7 @@
   std::vector<deckboy::music::SendTrack> musicMixSends_;
   deckboy::music::Strip musicMixMaster_;
   std::vector<std::pair<std::string, std::string>> musicMixInstruments_;   // a plugin and its settings, by instrument
+  std::vector<std::vector<deckboy::music::KnobLink>> musicMixKnobs_;        // the letters, by channel
   int musicKnobDrag_ = 0;            // the button code of a knob being dragged
 
   // ---- the hand-over ---------------------------------------------------------
@@ -37,13 +38,15 @@
     using namespace deckboy::music;
     Song& s = musicSong();
     if (!musicRack_) {
-      if (!s.mixed() && !s.plugged()) return;
+      if (!s.mixed() && !s.plugged() && !s.linked()) return;
       musicRack_ = std::make_unique<PluginRack>(48000.0, false);
     }
     auto& mixer = Live::get().engine().mixer();
     mixer.collect();
     bool same = musicMixStrips_.size() == s.channels.size() && musicMixSends_ == s.sends && musicMixMaster_ == s.master;
     for (std::size_t c = 0; same && c < s.channels.size(); ++c) same = musicMixStrips_[c] == s.channels[c].strip;
+    same = same && musicMixKnobs_.size() == s.channels.size();
+    for (std::size_t c = 0; same && c < s.channels.size(); ++c) same = musicMixKnobs_[c] == s.channels[c].knobs;
     same = same && musicMixInstruments_.size() == s.instruments.size();
     for (std::size_t i = 0; same && i < s.instruments.size(); ++i) {
       same = musicMixInstruments_[i].first == s.instruments[i].plugin && musicMixInstruments_[i].second == s.instruments[i].pluginState;
@@ -53,7 +56,11 @@
       musicMixInstruments_.clear();
       for (const Instrument& i : s.instruments) musicMixInstruments_.emplace_back(i.plugin, i.pluginState);
       musicMixStrips_.clear();
-      for (const Channel& c : s.channels) musicMixStrips_.push_back(c.strip);
+      musicMixKnobs_.clear();
+      for (const Channel& c : s.channels) {
+        musicMixStrips_.push_back(c.strip);
+        musicMixKnobs_.push_back(c.knobs);
+      }
       musicMixSends_ = s.sends;
       musicMixMaster_ = s.master;
     }
@@ -232,6 +239,7 @@
     if (n < 0 || n >= static_cast<int>(s.sends.size())) return;
     pushUndoSnapshot();
     musicCapturePlugins();
+    moveKnobs(s, 0, KnobLink::Send, 0, musicWithout(s.sends.size(), n), false);
     s.sends.erase(s.sends.begin() + n);
     for (Channel& c : s.channels) {
       for (int k = n; k + 1 < kMaxSends; ++k) c.strip.sends[static_cast<std::size_t>(k)] = c.strip.sends[static_cast<std::size_t>(k + 1)];
@@ -303,12 +311,18 @@
       case kMbMixDel:
         if (!strip || slot >= static_cast<int>(strip->fx.size())) return;
         musicCapturePlugins();
-        musicEditStrip(musicStrip_, [&](Strip& s) { s.fx.erase(s.fx.begin() + slot); });
+        musicEditStrip(musicStrip_, [&](Strip& s) {
+          moveKnobs(musicSong(), musicStrip_.which, musicStrip_.kind, musicStrip_.which, musicWithout(s.fx.size(), slot));
+          s.fx.erase(s.fx.begin() + slot);
+        });
         return;
       case kMbMixLeft: case kMbMixRight: {
         const int to = slot + (code == kMbMixLeft ? -1 : 1);
         if (!strip || slot >= static_cast<int>(strip->fx.size()) || to < 0 || to >= static_cast<int>(strip->fx.size())) return;
-        musicEditStrip(musicStrip_, [&](Strip& s) { std::swap(s.fx[static_cast<std::size_t>(slot)], s.fx[static_cast<std::size_t>(to)]); });
+        musicEditStrip(musicStrip_, [&](Strip& s) {
+          moveKnobs(musicSong(), musicStrip_.which, musicStrip_.kind, musicStrip_.which, musicMoved(s.fx.size(), slot, to));
+          std::swap(s.fx[static_cast<std::size_t>(slot)], s.fx[static_cast<std::size_t>(to)]);
+        });
         return;
       }
       case kMbPicShow: musicChainPicture_ = value != 0; return;
@@ -330,7 +344,10 @@
         musicEditPicture(ch, [&](auto& t) {
           auto& fx = t[at];
           if (code == kMbPicOn) fx.bypassed = !fx.bypassed;
-          else if (code == kMbPicDel) t.erase(t.begin() + slot);
+          else if (code == kMbPicDel) {
+            moveKnobs(musicSong(), ch, KnobLink::Picture, 0, musicWithout(t.size(), slot));
+            t.erase(t.begin() + slot);
+          }
           else if (code == kMbPicChoice) {
             const int count = static_cast<int>(deckboy::effects::cueEffectChoiceOptions(fx.kind, knob).size());
             int& choice = knob == 0 ? fx.choiceA : fx.choiceB;
@@ -341,7 +358,10 @@
             const bool fresh = lfo == deckboy::effects::ParamLfo {};
             lfo.on = !lfo.on;
             if (fresh) lfo.beatSync = true;
-          } else std::swap(t[at], t[static_cast<std::size_t>(to)]);
+          } else {
+            moveKnobs(musicSong(), ch, KnobLink::Picture, 0, musicMoved(t.size(), slot, to));
+            std::swap(t[at], t[static_cast<std::size_t>(to)]);
+          }
         });
         return;
       }
@@ -401,6 +421,7 @@
       }
       plugin->set(plugin->instance().parameters()[static_cast<std::size_t>(value)].id, std::round(at * 100.0) / 100.0);
       musicInstKnobMoved_ = true;   // into the song when it is let go
+      musicKnobTurned(code, value, at);
       return;
     }
     if (code == kMbPicKnob) {
@@ -412,6 +433,7 @@
         if ((value & 7) == 7) t[slot].amount = v;
         else deckboy::effects::cueEffectParam(t[slot], value & 7) = v;
       }, first);
+      musicKnobTurned(code, value, at);
       return;
     }
     if (code == kMbMixFader) {
@@ -431,21 +453,44 @@
         else musicKnob(s.fx[slot], value & 3) = v;
       }
     }, first);
+    const Strip* now = stripAt(musicSong(), ref);
+    const bool fader = code == kMbMixGain || code == kMbMixFader;
+    musicKnobTurned(code, value, !fader || !now ? at : now->db <= kStripOffDb ? 0.0 : std::min(1.0, std::pow(10.0, now->db / 20.0) * 128.0 / 255.0));
   }
 
   // One value as a bar that can be pressed and dragged: its name on the left,
   // its number on the right.
-  void musicBar(const SDL_Rect& r, const std::string& name, double at, const std::string& number, int code, int value,
+  void musicBar(const SDL_Rect& r, std::string name, double at, std::string number, int code, int value,
                 const char* tip, bool localise = true) {
+    // One the pattern turns shows its letter, and where the pattern has it.
+    double now = -1.0;
+    const std::string tag = musicKnobTag(code, value, now);
+    if (now >= 0.0) {
+      const bool gain = code == kMbMixGain, feed = code == kMbMixSend || code == kMbMixFeed;
+      at = gain ? musicFaderAt(musicKnobDb(now)) : now;
+      number = gain ? musicDbText(std::round(musicKnobDb(now) * 10.0) / 10.0)
+                    : feed ? deckboy::music::hex2(static_cast<int>(std::lround(now * 64.0))) : std::to_string(static_cast<int>(std::lround(now * 100.0)));
+    }
     Primitives::fillRect(controlRenderer_, r, paletteMix(pal.deep, pal.dark, 0.6));
     const int fill = static_cast<int>(std::lround(std::clamp(at, 0.0, 1.0) * r.w));
     Primitives::fillRect(controlRenderer_, SDL_Rect {r.x, r.y, fill, r.h}, paletteMix(pal.deep, pal.mid, 0.55));
     TTF_Font* mono = fontMono_ ? fontMono_ : fontSmall_;
     const int numberW = measuredWidthIn(mono, number) + uiScaled(8);
-    drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {r.x + uiScaled(5), r.y + uiScaled(1), std::max(0, r.w - numberW - uiScaled(6)), r.h},
+    const int tagW = musicDrawTag(SDL_Rect {r.x, r.y, r.w, r.h}, tag);
+    drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {r.x + tagW + uiScaled(5), r.y + uiScaled(1), std::max(0, r.w - numberW - tagW - uiScaled(6)), r.h},
                  name, pal.light, localise);
     drawTextSafe(controlRenderer_, mono, SDL_Rect {r.x + r.w - numberW, r.y + uiScaled(1), numberW, r.h}, number, pal.light, false);
     musicDragTrack(r, code, value, tip);
+  }
+
+  // A knob's letter, at its left: how wide it is.
+  int musicDrawTag(const SDL_Rect& r, const std::string& tag) {
+    if (tag.empty()) return 0;
+    TTF_Font* mono = fontMono_ ? fontMono_ : fontSmall_;
+    const int w = measuredWidthIn(mono, tag) + uiScaled(6);
+    Primitives::fillRect(controlRenderer_, SDL_Rect {r.x, r.y, w, r.h}, pal.light);
+    drawCenteredTextSafe(controlRenderer_, mono, SDL_Rect {r.x, r.y, w, r.h}, tag, pal.deep, false);
+    return w;
   }
 
   // A track that can be pressed and dragged: where it is, remembered while it
@@ -455,7 +500,10 @@
     if (musicKnobDrag_ != 0 && musicKnobDrag_ == musicParam(code, value)) musicDragNow_ = r;
   }
   SDL_Rect musicDragNow_ {0, 0, 0, 0};
-  void musicMixBegin() { musicDragNow_ = SDL_Rect {0, 0, 0, 0}; }
+  void musicMixBegin() {
+    musicDragNow_ = SDL_Rect {0, 0, 0, 0};
+    musicReadKnobs();
+  }
   // The drag follows the pointer once a frame, and ends when the button is up
   // or the track is no longer on the screen.
   void musicMixEnd() {
@@ -633,12 +681,16 @@
       const int zero = rail.y + static_cast<int>(std::lround((1.0 - musicFaderAt(0.0)) * (rail.h - 1)));
       Primitives::fillRect(controlRenderer_, SDL_Rect {cx - rail.w / 3, zero, rail.w * 2 / 3, 1}, pal.mid);
       const int capH = uiScaled(12);
-      const int cap = rail.y + static_cast<int>(std::lround((1.0 - musicFaderAt(strip.db)) * (rail.h - 1)));
+      double turned = -1.0;
+      const std::string tag = musicKnobTag(kMbMixFader, code, turned);
+      const double db = turned >= 0.0 ? std::round(musicKnobDb(turned) * 10.0) / 10.0 : strip.db;
+      const int cap = rail.y + static_cast<int>(std::lround((1.0 - musicFaderAt(db)) * (rail.h - 1)));
       const SDL_Rect knob {rail.x + uiScaled(2), std::clamp(cap - capH / 2, rail.y, rail.y + rail.h - capH), rail.w - uiScaled(4), capH};
       drawUIPanel(knob, pal.mid, pal.deep, pal.light);
       Primitives::fillRect(controlRenderer_, SDL_Rect {knob.x + uiScaled(2), knob.y + capH / 2, knob.w - uiScaled(4), 1}, pal.deep);
       musicDragTrack(rail, kMbMixFader, code, "This strip's fader, after its effects: -60 (off) to +12 dB");
-      drawCenteredTextSafe(controlRenderer_, mono, SDL_Rect {in, foot, w, line}, musicDbText(strip.db), pal.light, false);
+      drawCenteredTextSafe(controlRenderer_, mono, SDL_Rect {in, foot, w, line}, musicDbText(db), pal.light, false);
+      musicDrawTag(SDL_Rect {in, foot, w, line - uiScaled(3)}, tag);
     }
   }
 
@@ -769,7 +821,7 @@
         const ParamLfo& lfo = fx.lfo[knob < 0 ? 4 : cueEffectLfoIndex(knob)];
         const int value = (k << 3) | (knob < 0 ? 7 : knob);
         musicBar(SDL_Rect {card.x + uiScaled(2), cy, card.w - uiScaled(5) - wave, row - uiScaled(2)}, label, v,
-                 std::to_string(static_cast<int>(std::lround(v * 100.0f))), kMbPicKnob, value, "Press or drag: 0-100%");
+                 std::to_string(static_cast<int>(std::lround(v * 100.0f))), kMbPicKnob, value, "Press or drag: 0-100%. Right-click: a letter the pattern turns it with");
         musicButton(SDL_Rect {card.x + card.w - wave - uiScaled(2), cy, wave, row - uiScaled(2)}, "~", kMbPicWave, value,
                     "Moves by itself, in time with the song", lfo.on);
         cy += row;
@@ -826,9 +878,9 @@
         const std::string label = knob < 0 ? std::string("AMOUNT") : musicKnobName(musicStrip_, k, fx, knob);
         if (label.empty()) continue;
         const float v = knob < 0 ? fx.amount : knob == 0 ? fx.paramA : knob == 1 ? fx.paramB : knob == 2 ? fx.paramC : fx.paramD;
-        const char* tip = knob < 0 || plugin ? "Press or drag: 0-100%" : deckboy::audiofx::audioEffectParamTip(fx.kind, knob);
+        const char* tip = knob < 0 || plugin ? "Press or drag: 0-100%. Right-click: a letter the pattern turns it with" : deckboy::audiofx::audioEffectParamTip(fx.kind, knob);
         musicBar(SDL_Rect {card.x + uiScaled(2), cy, card.w - uiScaled(4), row - uiScaled(2)}, label, v, percent(v), kMbMixKnob,
-                 (k << 3) | (knob < 0 ? 7 : knob), tip ? tip : "Press or drag: 0-100%", !plugin || knob < 0);
+                 (k << 3) | (knob < 0 ? 7 : knob), tip ? tip : "Press or drag: 0-100%. Right-click: a letter the pattern turns it with", !plugin || knob < 0);
         cy += row;
       }
     }
@@ -951,7 +1003,7 @@
       if (!all[i].automatable) continue;
       const double v = plugin->instance().parameter(all[i].id);
       musicBar(SDL_Rect {area.x + uiScaled(2), y, area.w - uiScaled(4), lineH - uiScaled(2)}, all[i].name, v,
-               std::to_string(static_cast<int>(std::lround(v * 100.0))), kMbInstKnob, static_cast<int>(i), "Press or drag: 0-100%", false);
+               std::to_string(static_cast<int>(std::lround(v * 100.0))), kMbInstKnob, static_cast<int>(i), "Press or drag: 0-100%. Right-click: a letter the pattern turns it with", false);
       y += lineH;
     }
   }
@@ -1125,7 +1177,10 @@
       return;
     }
     if (verb == "CLEAR") {
-      musicEditPicture(ch, [](auto& t) { t.clear(); });
+      musicEditPicture(ch, [&](auto& t) {
+        deckboy::music::moveKnobs(musicSong(), ch, deckboy::music::KnobLink::Picture, 0, std::vector<int>(t.size(), -1));
+        t.clear();
+      });
       remoteCommandDetail_ = musicDescribePicture(ch);
       return;
     }
@@ -1156,7 +1211,10 @@
     const CueEffectKind kind = (*stack)[at].kind;
     const std::string act = word(4);
     if (act == "OFF") {
-      musicEditPicture(ch, [&](auto& t) { t.erase(t.begin() + static_cast<std::ptrdiff_t>(at)); });
+      musicEditPicture(ch, [&](auto& t) {
+        deckboy::music::moveKnobs(musicSong(), ch, deckboy::music::KnobLink::Picture, 0, musicWithout(t.size(), static_cast<int>(at)));
+        t.erase(t.begin() + static_cast<std::ptrdiff_t>(at));
+      });
     } else if (act == "BYPASS") {
       const bool on = word(5) == "ON" || (word(5).empty() && !(*stack)[at].bypassed);
       musicEditPicture(ch, [&](auto& t) { t[at].bypassed = on; });
@@ -1167,6 +1225,7 @@
       }
       musicEditPicture(ch, [&](auto& t) {
         const auto fx = t[at];
+        deckboy::music::moveKnobs(musicSong(), ch, deckboy::music::KnobLink::Picture, 0, musicMoved(t.size(), static_cast<int>(at), static_cast<int>(v) - 1));
         t.erase(t.begin() + static_cast<std::ptrdiff_t>(at));
         t.insert(t.begin() + static_cast<std::ptrdiff_t>(v) - 1, fx);
       });
@@ -1228,7 +1287,8 @@
   // True when `sub` was one of the mix's words, whether or not it worked.
   bool handleMusicMixCommand(const std::string& sub, const std::vector<std::string>& parts) {
     using namespace deckboy::music;
-    if (sub != "FX" && sub != "GAIN" && sub != "SEND" && sub != "SENDS" && sub != "VIEW" && sub != "PAN" && sub != "PIC") return false;
+    if (sub != "FX" && sub != "GAIN" && sub != "SEND" && sub != "SENDS" && sub != "VIEW" && sub != "PAN" && sub != "PIC" &&
+        sub != "KNOB" && sub != "SLIDE") return false;
     const auto word = [&](std::size_t i) { return i < parts.size() ? deckboy::music::detail::upper(parts[i]) : std::string(); };
     const auto rest = [&](std::size_t from, std::size_t to) {
       std::string t;
@@ -1270,6 +1330,11 @@
     }
     if (sub == "PIC") {
       musicPictureCommand(parts);
+      return true;
+    }
+    if (sub == "KNOB" || sub == "SLIDE") {
+      if (sub == "KNOB") musicKnobCommand(parts);
+      else musicSlideCommand(parts);
       return true;
     }
     if (sub == "PAN") {
@@ -1344,7 +1409,10 @@
     }
     if (verb == "CLEAR") {
       musicCapturePlugins();
-      musicEditStrip(ref, [](Strip& t) { t.fx.clear(); });
+      musicEditStrip(ref, [&](Strip& t) {
+        moveKnobs(s, ref.which, ref.kind, ref.which, std::vector<int>(t.fx.size(), -1));
+        t.fx.clear();
+      });
       remoteCommandDetail_ = musicDescribeStrip(ref);
       return true;
     }
@@ -1378,7 +1446,10 @@
     double v = 0;
     if (act == "OFF") {
       musicCapturePlugins();
-      musicEditStrip(ref, [&](Strip& t) { t.fx.erase(t.fx.begin() + slot); });
+      musicEditStrip(ref, [&](Strip& t) {
+        moveKnobs(s, ref.which, ref.kind, ref.which, musicWithout(t.fx.size(), slot));
+        t.fx.erase(t.fx.begin() + slot);
+      });
     } else if (act == "BYPASS") {
       musicToggleEffect(ref, slot, word(5) == "OFF" || (word(5).empty() && strip.fx[at].bypassed));
     } else if (act == "MOVE") {
@@ -1389,6 +1460,7 @@
       const auto to = static_cast<std::size_t>(v) - 1;
       musicEditStrip(ref, [&](Strip& t) {
         const auto fx = t.fx[at];
+        moveKnobs(s, ref.which, ref.kind, ref.which, musicMoved(t.fx.size(), slot, static_cast<int>(to)));
         t.fx.erase(t.fx.begin() + slot);
         t.fx.insert(t.fx.begin() + static_cast<std::ptrdiff_t>(to), fx);
       });

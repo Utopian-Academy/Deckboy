@@ -3782,6 +3782,8 @@ html,body{width:100%;height:100%;overflow:hidden}
         "              | <n> PLUGIN <name> | <n> PARAMS | <n> PARAM <name> <0-100> | <n> <amount> [a b c d]] - a strip's effects\n"
         "           MUSIC GAIN <strip> <-60 to 12> | PAN <ch> <-100 to 100> | SEND <ch> <send> <00-40> - the mixer's faders\n"
         "           MUSIC SENDS ADD [name] | DEL <n> | NAME <n> <name> | VIEW PATTERN|FX|MIX [strip] [SOUND|PICTURE] - its send tracks, and what the desk shows\n"
+        "           MUSIC KNOB <1-10> [<J|M|N|U|V|W|Y|Z> <fx1.amount|pic1.a|gain|send1|master.gain|inst01.1>|OFF | CLEAR] - a knob the pattern turns\n"
+        "           MUSIC SLIDE <pattern> <row> <row> <channel> - from one value to another\n"
         "           MUSIC PIC <1-10> [ADD <effect> [amt] | CLEAR | <n> OFF | <n> BYPASS [ON|OFF] | <n> MOVE <m> | <n> CHOICE A|B <name>\n"
         "              | <n> COLOUR #rrggbb | <n> LFO <A-G> ... | <n> <amount> [a b c d e f]] - a channel's picture effects\n"
         "presenter: NOTESTEP [NEXT|PREV|FIRST|LAST|SCROLL <rows>|<n>|STATUS]   (a cue's note builds, split on a line of ---)\n"

@@ -6554,3 +6554,4 @@ Where your picture shows: its own panels, then also the cubes' screens, the lant
 effect stack full (6)	стек эффектов заполнен (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: у него нет своего клипа
 that plugin is an effect: add it to a channel	этот плагин — эффект: добавьте его на канал
+to slide, the first and the last row need the same effect	для плавного перехода в первой и последней строке нужен один и тот же эффект
