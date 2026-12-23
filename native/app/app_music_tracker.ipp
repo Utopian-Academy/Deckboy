@@ -1750,15 +1750,14 @@
         dashButtons_.push_back({r, QuickAction::TrackerMusic, "The instrument the note keys play (Shift+Up/Down)", musicParam(kMbInstSelect, n)});
       }
       int y = listTop + listSlots * lineH + uiScaled(2);
-      const int bw = (instRect.w - uiScaled(14)) / 6;
-      const struct { const char* l; int code; const char* tip; } ib[6] = {
+      const int bw = (instRect.w - uiScaled(12)) / 5;
+      const struct { const char* l; int code; const char* tip; } ib[5] = {
         {"VST", kMbInstPlugin, "A new instrument played by a VST3 on this computer"},
         {"NEW", kMbInstNew, "New instruments from clips or sounds (or drop them here)"},
         {"LOAD", kMbInstLoad, "Another file for this instrument; how it sounds stays"},
         {"DUP", kMbInstDup, "Another instrument from the same file, to take another region"},
-        {"DEL", kMbInstDel, "Delete this instrument, if no pattern uses it"},
-        {"CLIP", kMcOpen, "The clip editor: see the whole file, drag the stretch, find every note in it, frame and level it"}};
-      for (int i = 0; i < 6; ++i) {
+        {"DEL", kMbInstDel, "Delete this instrument, if no pattern uses it"}};
+      for (int i = 0; i < 5; ++i) {
         musicButton(SDL_Rect {instRect.x + uiScaled(2) + i * (bw + uiScaled(2)), y, bw, uiScaled(22)}, ib[i].l, ib[i].code, 0, ib[i].tip);
       }
       y += uiScaled(26);
@@ -1781,7 +1780,17 @@
         row("VOL", hex2(I->vol), kMfVol, "The loudest this instrument gets, 00-40");
         row("REV", hex2(I->reverb), kMfRev, "How much goes into the shared hall, 00-40");
         std::snprintf(b, sizeof(b), "%.3f - %.3f", I->start, I->end);
-        row("REGION", b, kMfStart, "The part of the file it plays, in seconds (at most 8)");
+        // The region opens the clip editor (app_music_clip.ipp), where it is
+        // seen and dragged; its numbers can still be typed there.
+        {
+          SDL_Rect r {instRect.x, y, instRect.w, lineH};
+          drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {r.x + uiScaled(6), r.y, uiScaled(64), r.h}, "REGION", pal.fgSoft);
+          drawTextSafe(controlRenderer_, mono, SDL_Rect {r.x + uiScaled(72), r.y, r.w - uiScaled(76), r.h},
+                       ellipsizeToPixelWidth(mono, std::string(b) + "  >", r.w - uiScaled(78)), ink, false);
+          dashButtons_.push_back({r, QuickAction::TrackerMusic,
+                                  "The part of the file it plays: open the clip editor to see it, drag it, find the notes in it", musicParam(kMcOpen)});
+          y += lineH;
+        }
         std::snprintf(b, sizeof(b), "%.3f", I->hit);
         row("HIT", b, kMfHit, "Where the sound hits: a note's hit lands on its row");
         std::snprintf(b, sizeof(b), "%s %.3f-%.3f", I->loop == LoopMode::Forward ? "fwd" : I->loop == LoopMode::PingPong ? "pp" : "none",

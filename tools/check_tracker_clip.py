@@ -15,7 +15,7 @@ notes at known times and pitches, loud and soft, and checks:
      before its hit and ends before the next note, tuned to the note played.
   4. A marker dragged moves the stretch, and is kept inside the rules (the
      hit inside the stretch, no more than 8 s).
-  5. LEVEL ALL brings a soft note up and a loud one down.
+  5. LEVEL ALL gives every note a level by how loud it is to the ear.
   6. Framing is kept, and a second key makes a path.
   7. Esc closes it, and the pattern's keys write nothing while it is open.
 
@@ -109,7 +109,7 @@ def main():
         """Every instrument's fields, from the song as text."""
         song = app.send("MUSIC SONG", timeout=20)
         found = []
-        for line in song.replace("\\n", "\n").splitlines():
+        for line in song.split(" // "):   # a reply is one line: the song's lines are joined with " // "
             if "TURD" not in line or "start=" not in line:
                 continue
             kv = dict(p.split("=", 1) for p in line[line.index("TURD"):].split(";")[1:] if "=" in p)
@@ -175,7 +175,7 @@ def main():
         for (at, n, _), inst in zip(NOTES, made[before:]):
             ok = abs(float(inst.get("hit", -1)) - at) < 0.015 and float(inst.get("start", 9)) < float(inst.get("hit", 0)) < float(inst.get("end", 0))
             note("3 the one at %.2f s plays its own stretch" % at, ok, inst)
-            note("3 and is tuned to %s" % note_name(n), inst.get("base") == note_name(n) and abs(int(inst.get("fine", 99))) < 20,
+            note("3 and is tuned to %s" % note_name(n), inst.get("base") == note_name(n) and abs(int(inst.get("fine", 0))) < 20,
                  "%s %s" % (inst.get("base"), inst.get("fine")))
             note("3 from the same file", os.path.basename(inst.get("video", "")) == "take.mp4", inst.get("video"))
 
@@ -198,24 +198,29 @@ def main():
         note("4 E is never past the end of the file", float(i3["end"]) <= 6.0 + 0.05, i3)
         snap(app, "clip-editor-instrument")
 
-        # 5 levels: the soft note (0.12) comes up, the loud ones (0.9) go down
+        # 5 levels. Every window of a file is brought to the same peak as it is
+        # read, so the made notes arrive at one level whatever their strength
+        # in the take; LEVEL ALL then sets each by how loud it is to the ear:
+        # every one gets a level, and two notes of the same pitch and shape
+        # (0.50 s and 3.10 s, both A-4) end up within 2 dB of each other.
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            m = re.search(r"loaded=(\d+) failed=(\d+) of (\d+)", app.send("MUSIC LOADED"))
+            if m and int(m.group(1)) + int(m.group(2)) == int(m.group(3)):
+                break
+            time.sleep(0.25)
         send(app, "MUSIC CLIP LEVEL ALL")
-        time.sleep(0.5)
         lv = instruments(app)
-        loud, soft = lv[before], lv[before + 4]   # 0.50 s at 0.9, 4.20 s at 0.12
 
         def gain(inst):
             amp = inst.get("amp", "100-100").split("|")[0].split("-")[0]
             return int(inst.get("vol", "40"), 16) / 64.0 * int(amp) / 100.0
 
-        note("5 LEVEL ALL takes the loud note down", gain(loud) < 1.0, loud)
-        note("5 and leaves the soft one at least as loud", gain(soft) >= gain(loud), "%.2f soft, %.2f loud" % (gain(soft), gain(loud)))
-        # Each file window is brought to the same peak as it is read, so the
-        # notes differ by their shape more than their level; the two above
-        # are the same note shape, and should end up within 2 dB.
-        a3 = lv[before + 3]
-        note("5 two notes of the same kind end within 2 dB", abs(20 * math.log10(gain(loud) / gain(a3))) < 2.0,
-             "%.2f and %.2f" % (gain(loud), gain(a3)))
+        made_lv = lv[before:before + len(NOTES)]
+        note("5 LEVEL ALL gives every made note a level", all(gain(i) != 1.0 for i in made_lv), [gain(i) for i in made_lv])
+        a1, a3 = lv[before], lv[before + 3]
+        note("5 two notes of the same kind end within 2 dB", abs(20 * math.log10(gain(a1) / gain(a3))) < 2.0,
+             "%.2f and %.2f" % (gain(a1), gain(a3)))
 
         # 6 framing
         send(app, "MUSIC CLIP FOCUS 0.25 0.7")

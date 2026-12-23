@@ -710,18 +710,19 @@
     // -- the bar: back, the instrument, play, zoom ----------------------------------
     const int barH = uiScaled(24);
     int bx = area.x;
-    auto place = [&](int w) {
-      SDL_Rect r {bx, area.y, uiScaled(w), barH};
-      bx += r.w + uiScaled(3);
-      return r;
+    // Each button as wide as its word, so none is cut short on a small desk.
+    auto fitted = [&](const char* label, int code, const char* tip) {
+      const int w = std::max(uiScaled(24), measuredWidthIn(fontSmall_, deckboy::core::i18n::translate(label)) + uiScaled(14));
+      musicButton(SDL_Rect {bx, area.y, w, barH}, label, code, 0, tip);
+      bx += w + uiScaled(3);
     };
-    musicButton(place(56), "< BACK", kMcClose, 0, "Back to the pattern (Esc)");
-    musicButton(place(50), "> HIT", kMcPlay, 0, "Hear the instrument from its hit (Space)");
-    musicButton(place(56), "> START", kMcPlayStart, 0, "Hear the instrument from its start");
-    musicButton(place(24), "-", kMcZoomOut, 0, "See more of the file (-, or the wheel)");
-    musicButton(place(24), "+", kMcZoomIn, 0, "See closer (+, or the wheel)");
-    musicButton(place(56), "REGION", kMcZoomRegion, 0, "See the instrument's stretch");
-    musicButton(place(36), "ALL", kMcZoomAll, 0, "See the whole file");
+    fitted("< BACK", kMcClose, "Back to the pattern (Esc)");
+    fitted("> HIT", kMcPlay, "Hear the instrument from its hit (Space)");
+    fitted("> START", kMcPlayStart, "Hear the instrument from its start");
+    fitted("-", kMcZoomOut, "See more of the file (-, or the wheel)");
+    fitted("+", kMcZoomIn, "See closer (+, or the wheel)");
+    fitted("REGION", kMcZoomRegion, "See the instrument's stretch");
+    fitted("ALL", kMcZoomAll, "See the whole file");
     {
       const auto fit = musicClipFiles_.find(file);
       std::string title = hex2(musicClipInst_) + " " + (I->name.empty() ? fs::path(I->video).stem().string() : I->name) + "  " +
@@ -912,11 +913,25 @@
     // -- the foot: what the markers say, then the tools ----------------------------------
     int fy = std::max(wr.y + wr.h, pic.y + pic.h) + uiScaled(4);
     {
-      char b[200];
-      std::snprintf(b, sizeof(b), "S %.3f   H %.3f   E %.3f   LEN %.3f   %s %+d   VOL %s%s", I->start, I->hit, I->end, I->end - I->start,
-                    noteName(I->baseNote).c_str(), I->fine, hex2(I->vol).c_str(),
-                    I->amp.size() == 1 && I->amp[0].a == I->amp[0].b && I->amp[0].a != 100 ? (" x" + std::to_string(I->amp[0].a) + "%").c_str() : "");
-      drawTextSafe(controlRenderer_, mono, SDL_Rect {area.x + uiScaled(4), fy, area.w - uiScaled(8), monoH}, b, ink, false);
+      // S, H and E pressed are typed, to the millisecond
+      int rx = area.x + uiScaled(4);
+      const auto part = [&](const std::string& text, int field, SDL_Color c) {
+        const int w = measuredWidthIn(mono, text) + uiScaled(12);
+        const SDL_Rect r {rx, fy, w, monoH};
+        drawTextSafe(controlRenderer_, mono, r, text, c, false);
+        if (field >= 0) dashButtons_.push_back({r, QuickAction::TrackerMusic, "Type it", musicParam(kMbInstField, field)});
+        rx += w;
+      };
+      char b[96];
+      std::snprintf(b, sizeof(b), "S %.3f", I->start);
+      part(b, kMfStart, cStart);
+      std::snprintf(b, sizeof(b), "H %.3f", I->hit);
+      part(b, kMfHit, cHit);
+      std::snprintf(b, sizeof(b), "E %.3f", I->end);
+      part(b, kMfEnd, cEnd);
+      const std::string amp = I->amp.size() == 1 && I->amp[0].a == I->amp[0].b && I->amp[0].a != 100 ? " x" + std::to_string(I->amp[0].a) + "%" : "";
+      std::snprintf(b, sizeof(b), "LEN %.3f   %s %+d   VOL %s%s", I->end - I->start, noteName(I->baseNote).c_str(), I->fine, hex2(I->vol).c_str(), amp.c_str());
+      part(b, -1, ink);
       fy += monoH + uiScaled(4);
     }
     const int bh = uiScaled(24);
