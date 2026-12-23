@@ -112,57 +112,70 @@ def main():
             wait_file(out / "tracker-at-work-page.bmp")
             Image.open(out / "tracker-at-work-page.bmp").save(out / "tracker-at-work-page.png")
             (out / "tracker-at-work-page.bmp").unlink()
-            db.send("MUSIC PLAY SONG")
-            seen = {}
+            seen = {"tune": {}, "drums": {}}
             n = 0
-            last_order = -1
-            while True:
-                bmp = frames / ("f%05d.bmp" % n)
-                before = music(db)
-                db.send("UISNAP %s" % bmp)
-                if not wait_file(bmp, 5.0):
-                    break
-                after = music(db)
-                if before.get("state") == "stopped" or after.get("state") == "stopped":
-                    break
-                # The row the picture shows: the one heard as it was asked for,
-                # unless the song moved on while it was taken.
-                at = before if before.get("row") == after.get("row") else after
-                if "row" in at and "order" in at:
-                    order, row = int(at["order"], 16), int(at["row"], 16)
-                    if order < last_order:
-                        break   # the song looped round
-                    last_order = order
-                    key = (order, row)
-                    if key not in seen:
-                        img = Image.open(bmp)
-                        w, h = img.size
-                        img.crop((int(crop[0] * w), int(crop[1] * h), int(crop[2] * w), int(crop[3] * h))).save(
-                            frames / ("r%03d_%02d.png" % key))
-                        seen[key] = True
-                bmp.unlink()
-                n += 1
-            db.send("MUSIC STOP")
+            # Two passes: the tune's channels (1-3), then the drums' (4-6),
+            # brought into view by moving the cursor to the last channel.
+            for view, tabs in (("tune", 0), ("drums", 5)):
+                for _ in range(tabs):
+                    db.send("KEY Tab")
+                db.send("MUSIC PLAY SONG")
+                last_order = -1
+                while True:
+                    bmp = frames / ("f%05d.bmp" % n)
+                    before = music(db)
+                    db.send("UISNAP %s" % bmp)
+                    if not wait_file(bmp, 5.0):
+                        break
+                    after = music(db)
+                    if before.get("state") == "stopped" or after.get("state") == "stopped":
+                        bmp.unlink()
+                        break
+                    # The row the picture shows: the one heard as it was asked
+                    # for, unless the song moved on while it was taken.
+                    at = before if before.get("row") == after.get("row") else after
+                    if "row" in at and "order" in at:
+                        order, row = int(at["order"], 16), int(at["row"], 16)
+                        if order < last_order:
+                            bmp.unlink()
+                            break   # the song looped round
+                        last_order = order
+                        key = (order, row)
+                        if key not in seen[view]:
+                            img = Image.open(bmp)
+                            w, h = img.size
+                            img.crop((int(crop[0] * w), int(crop[1] * h), int(crop[2] * w), int(crop[3] * h))).save(
+                                frames / ("%s_r%03d_%02d.png" % (view, order, row)))
+                            seen[view][key] = True
+                    bmp.unlink()
+                    n += 1
+                db.send("MUSIC STOP")
+                time.sleep(0.5)
             db.send("MUSIC BPM %d" % bpm)
-        if not seen:
+        if not seen["tune"]:
             print("no pictures of the page")
             return 1
-        print("pictured %d rows from %d snapshots" % (len(seen), n))
+        print("pictured %d rows of the tune and %d of the drums from %d snapshots" %
+              (len(seen["tune"]), len(seen["drums"]), n))
         # One picture a row at the real tempo; a row missed keeps the one before.
+        # The page shows the tune's channels, and in the middle patterns the
+        # drums' for their second half (James: "It should show the drums too,
+        # maybe switching back and forth").
         row_s = speed * 2.5 / bpm
-        keys = sorted(seen)
+        last = max(seen["tune"])
         listing = work / "page.txt"
         lines = []
-        prev = keys[0]
-        last = max(keys)
+        prev = {"tune": min(seen["tune"]), "drums": min(seen["drums"]) if seen["drums"] else None}
         for order in range(0, last[0] + 1):
             for row in range(64):
                 if (order, row) > last:
                     break
-                if (order, row) in seen:
-                    prev = (order, row)
-                lines.append("file '%s'\nduration %.6f\n" % (frames / ("r%03d_%02d.png" % prev), row_s))
-        lines.append("file '%s'\n" % (frames / ("r%03d_%02d.png" % prev)))
+                for view in ("tune", "drums"):
+                    if (order, row) in seen[view]:
+                        prev[view] = (order, row)
+                view = "drums" if seen["drums"] and 0 < order < last[0] and row >= 32 else "tune"
+                lines.append("file '%s'\nduration %.6f\n" % (frames / ("%s_r%03d_%02d.png" % ((view,) + prev[view])), row_s))
+        lines.append(lines[-1].split("\n")[0] + "\n")
         listing.write_text("".join(lines))
         page = work / "page.mp4"
         subprocess.run([ffmpeg, "-nostdin", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(listing),
