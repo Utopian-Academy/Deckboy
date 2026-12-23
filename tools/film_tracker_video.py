@@ -9,9 +9,12 @@ interface here is the real app, filmed: the tracker's page framed close enough
 to read on a phone, moved to the drums' channels when they matter, and Deckboy's
 own mixer when an effect comes in. The lanes appear once, for a bar or two near
 the start, laid over the real page as an explanation. The players are the
-song's own render, untouched. No captions: James, 2026-12-23, "I don't like
-the text in the video". A strip for them comes only with captions in the film
-file, and tracker_film.json has none, so the page sits right on the players.
+song's own render, untouched. The captions name features, not the moment:
+James, 2026-12-23, "I don't like the text in the video. Why in the world would
+you say the last hit?", then "Actual, really feature descriptive text would
+help". Each is laid over the top of the app's picture, on a dark band only as
+tall as its words, while that picture shows the feature; there is no strip
+between the app and the players, so nothing is left black when no line is up.
 
 HOW. As tools/record_tracker_video.py does: the song is played at a quarter of
 its tempo while the desk is pictured, once for each view (the tune's channels,
@@ -44,7 +47,7 @@ from annotate_tracker_video import AMBER, font, position, read_song  # noqa: E40
 
 SLOW_BPM = 32
 W = 1080
-TOP_H, STRIP_H, PLAYERS_H = 880, 80, 960
+TOP_H, PLAYERS_H = 960, 960
 
 
 def music(db):
@@ -166,7 +169,6 @@ def main():
         total = sum(rows.get(o, 64) for o in order)
         shots = [(position(s["from"], order, rows), position(s["to"], order, rows), s) for s in film["shots"]]
         caps = [(position(c["from"], order, rows), position(c["to"], order, rows), c["text"]) for c in film.get("captions", [])]
-        strip_h = STRIP_H if caps else 0
         lanes = film.get("lanes")
         lanes_at = (position(lanes["from"], order, rows), position(lanes["to"], order, rows)) if lanes else (1, 0)
         row_s = speed * 2.5 / bpm
@@ -236,17 +238,27 @@ def main():
             while j + 1 < total and sig_of[j + 1] == sig_of[k]:
                 j += 1
             pic, cap, lk = sig_of[k]
-            img = Image.new("RGBA", (W, TOP_H + strip_h), (0, 0, 0, 255))
+            img = Image.new("RGBA", (W, TOP_H), (0, 0, 0, 255))
             if pic and pic != "None":
                 img.paste(Image.open(pic).convert("RGBA"), (0, 0))
             if lk >= 0:
                 lanes_overlay(img, lk)
             d = ImageDraw.Draw(img)
-            if strip_h:
-                d.rectangle((0, TOP_H, W, TOP_H + strip_h), fill=(0, 0, 0, 255))
             if cap:
-                tw = d.textlength(cap, font=cap_f)
-                d.text(((W - tw) / 2, TOP_H + 12), cap, font=cap_f, fill=(255, 255, 255, 255))
+                # a dark band over the top of the picture, as tall as the words, which wrap to two lines at most
+                words, lines = cap.split(), [""]
+                for wd in words:
+                    t = (lines[-1] + " " + wd).strip()
+                    if d.textlength(t, font=cap_f) <= W - 80 or not lines[-1]:
+                        lines[-1] = t
+                    else:
+                        lines.append(wd)
+                band = Image.new("RGBA", (W, 24 + 58 * len(lines)), (0, 0, 0, 205))
+                img.alpha_composite(band, (0, 0))
+                d = ImageDraw.Draw(img)
+                for i, t in enumerate(lines):
+                    tw = d.textlength(t, font=cap_f)
+                    d.text(((W - tw) / 2, 10 + 58 * i), t, font=cap_f, fill=(255, 255, 255, 255))
             p = work / ("o%05d.png" % n_out)
             img.convert("RGB").save(p)
             dur = (j - k + 1) * row_s + (lead if k == 0 else 0.0)
