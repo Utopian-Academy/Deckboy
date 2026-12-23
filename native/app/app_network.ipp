@@ -3775,6 +3775,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "           TRACKER MODE SHOW|MUSIC - the show tracker, or the music tracker whose notes play clips\n"
         "music:     MUSIC [PLAY [SONG|PATTERN]|STOP|BPM <n>|SPEED <n>|CHANNELS <n>|TITLE <text>|SHAPE 916|FILL|LOADED|SONG|NEW]\n"
         "           MUSIC INST ADD <file> | INST <n> [SET key=value;...|DEL] - a clip or sound as an instrument (TURD1 keys)\n"
+        "           MUSIC INST ADD PLUGIN <name> | INST <n> PLUGIN [<name>|OFF] | PARAMS | PARAM <name> <0-100> - a VST3 instrument\n"
         "           MUSIC CELL <pat> <row> <ch> <note> <inst> <vol> <fx> | PATTERN ADD [rows] | PATTERN <n> ROWS <r> | ORDER <hex>...\n"
         "           MUSIC MUTE|SOLO <ch> | IMPORT <file.poop> | DEMO (the demo song) | RENDER <out.mp4> [seconds] [WxH] - the song as a video\n"
         "           MUSIC FX <1-10|S1-S4|MASTER> [ADD <effect> [amt] | CLEAR | <n> OFF | <n> BYPASS [ON|OFF] | <n> MOVE <m>\n"

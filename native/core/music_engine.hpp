@@ -966,7 +966,8 @@ class Engine {
         if (f == F8) C.pan = p;
         if (hasNote) {
           Voice* cur = sim ? nullptr : voiceById(ch, C.voice);
-          if (f == F3 && cur && cur->cutT == kNever) {
+          // A plugin has no pitch of its own to slide, so 3xx strikes the key.
+          if (f == F3 && cur && cur->cutT == kNever && cur->I.plugin.empty()) {
             C.target = cell.note;
           } else if (f == F3 && sim && C.voice >= 0) {
             C.target = cell.note;

@@ -613,6 +613,10 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_tracker_mix.py --exe ./build/Deckboy
 
+      - name: The music tracker's VST3 instruments
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_instrument.py --exe ./build/Deckboy
+
       - name: Upload the music mode's pictures and clips
         if: always() && matrix.features == 'all'
         continue-on-error: true

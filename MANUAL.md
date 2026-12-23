@@ -1506,6 +1506,18 @@ lasts a whole number of rows. A **.poop** file
 from PoopTracker opens with **OPEN** or by dropping it. Its videos are
 copied into a folder beside the show.
 
+**A plugin as an instrument.** **VST**, over the instruments, lists the VST3
+plugins on this computer. Pick a synth and it joins the list; the notes play it
+as they play a clip. **C-4** is middle C, the volume is how hard the key is
+struck, and `===` lets the key go. One synth can play on several channels at
+once, and what it plays goes through the effects and the fader of the channel
+that struck it last. Press it in the list to see its knobs and drag them; every
+setting is saved with the song. Its tile shows its name and level. It follows
+the effects for volume, pan, delay, cut and retrigger, and `Sxx`, `Ixx` and
+`Gxy` treat its tile. The ones that bend a clip's pitch (`0xy` to `6xy`) leave a
+plugin at the note it was given. If the plugin is not on this computer the song
+plays without it and says so.
+
 **The demo song.** **DEMO** opens *Steel Circuit*, a 31-second song that comes
 with Deckboy: a kick, a bass and a lead that are clips, a snare and hats that
 are sound alone, and two moments of *Tears of Steel* that punch in on the bar.
@@ -1597,6 +1609,8 @@ cue only. They are the cue's, so the desk's preview and RENDER do not have them.
 Over the wire: `TRACKER MODE SHOW|MUSIC`, and `MUSIC PLAY [PATTERN]`, `STOP`,
 `BPM <n>`, `SPEED <n>`, `CHANNELS <1-10>`, `TITLE <text>`,
 `INST ADD <file>`, `INST <n> SET <key=value ...>`, `INST <n> DEL`,
+`INST ADD PLUGIN <name>`, `INST <n> PLUGIN [<name>|OFF]`, `INST <n> PARAMS`,
+`INST <n> PARAM <name> <0-100>`,
 `CELL <pattern> <row> <channel> <note> <inst> <vol> <effect>`,
 `PATTERN ADD [rows]`, `PATTERN <n> ROWS <rows>`, `ORDER <hex ...>`,
 `MUTE|SOLO <channel>`, `IMPORT <file.poop>`, `DEMO`, `RENDER <out.mp4> [seconds] [WxH]`,

@@ -3037,3 +3037,4 @@ fr	INSTRUMENTS
 *	MUSIC PIC <channel> ADD <effect> | CLEAR | <n> OFF|BYPASS|MOVE|CHOICE|COLOUR|LFO or <n> <amount> [a b c d e f]
 *	MUSIC PIC <channel> <n>: OFF, BYPASS, MOVE, CHOICE, COLOUR, LFO or <amount> [a b c d e f]
 *	MUSIC PIC LFO: slot must be A-D, E for the amount, or F/G for the fifth and sixth sliders
+*	MUSIC INST <n> PARAM <number or name> <0-100>

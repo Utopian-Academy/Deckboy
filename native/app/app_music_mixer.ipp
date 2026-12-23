@@ -993,7 +993,7 @@
       }
       if (!add && word(4) == "OFF" && parts.size() == 5) {
         if (musicSong().instrument(n)->video.empty()) {
-          failRemoteCommand("MUSIC INST PLUGIN OFF: it has no clip to play instead");
+          failRemoteCommand("MUSIC INST PLUGIN OFF: it has no clip of its own");
           return true;
         }
         std::string why;
@@ -1043,7 +1043,7 @@
       remoteCommandDetail_ = all[i].name + "=" + parts.back();
       return true;
     }
-    failRemoteCommand("MUSIC INST PARAM <number or name> <0-100>: PARAMS lists them");
+    failRemoteCommand("MUSIC INST <n> PARAM <number or name> <0-100>");
     return true;
   }
 
