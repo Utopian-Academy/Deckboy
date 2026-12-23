@@ -1329,6 +1329,15 @@ and **+** doubles it. **sync** sets the cue's speed so it plays at the VJ tempo
 (TAP, a typed BPM or Ableton Link set it, as above); the pitch stays where it
 was. A track at 87 meets a desk at 174 at its own speed, not twice it.
 
+With QUANTISE on, a take lands on a beat of the desk's clock, and a track with
+a tempo then **starts on the matching beat of its own bar**: on the bar line it
+starts on its first beat, or on its first bar line after its in point; on the third
+beat it starts on its own third beat. With **sync** on both decks, their bars
+fall together. Deckboy counts a track's first beat as beat 1 of its bar, so a
+track that opens on an off-beat lands a beat or two out; set its in point on
+a downbeat and take it from there. A reversed or bounced cue starts at its in
+point as before.
+
 The tempo is found for a steady beat; a track that speeds up gets its average,
 and one with no steady beat says so. Remote:
 `TEMPO [STATUS] | DETECT | SET <bpm> | HALF | DOUBLE | SYNC` on the focused

@@ -15,6 +15,7 @@
 - New: **a track's tempo.** A clip or a sound has a **tempo** row: click it and Deckboy finds the track's beats per minute and its first beat from its sound, and keeps them with the cue. **-** and **+** halve and double it, since the sound cannot tell 87 from 174. Remote: `TEMPO DETECT`, `TEMPO SET <bpm>`, `TEMPO HALF|DOUBLE`.
 - New: **sync.** The **sync** row sets the cue's speed so it plays at the VJ tempo (tap, typed BPM or Ableton Link), with its pitch kept. Remote: `TEMPO SYNC`.
 - New: **a sound cue shows its speed** under PLAYBACK, as a clip always did.
+- New: **beat-aligned takes.** In VJ mode with QUANTISE on, a track with a tempo starts on the beat of its own bar that matches the desk's, so two synced decks' bars fall together. Remote: `TEMPO` reports where the last take started it.
 
 ### Neon Drift
 - New: **Neon Drift**, under SOURCE > MADE BY DECKBOY. A flight in 3D through an endless neon space: dark cubes, slabs and pillars with glowing edges and screens, neon frames and triangles, lanterns of lit window panes in brass, spiral discs, marbled balls, rings, crystals, brass cages with a lit core, striped pills, stars, drums, arrows and lamps, each turning on its own axis, with striped ribbons winding round the path. Nothing ever touches the camera, a ribbon or another thing.

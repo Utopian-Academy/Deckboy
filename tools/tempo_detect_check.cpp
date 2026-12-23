@@ -143,6 +143,29 @@ int main() {
   check(std::fabs(syncSpeed(140.0, 70.0) - 1.0) < 1e-9, "sync 140 to 70 plays at normal speed", syncSpeed(140.0, 70.0), 1.0);
   check(syncSpeed(0.0, 128.0) == 1.0, "no tempo found: normal speed", syncSpeed(0.0, 128.0), 1.0);
 
+  // Beat-aligned starts: 120 BPM (half a second a beat), first beat at 0.25 s.
+  {
+    auto same = [](double a, double b) { return std::fabs(a - b) < 1e-9; };
+    double v = beatAlignedStart(0.25, 120.0, 0.0, 30.0, 0);
+    check(same(v, 0.25), "from the top, on the bar line: its first beat", v, 0.25);
+    v = beatAlignedStart(0.25, 120.0, 0.0, 30.0, 2);
+    check(same(v, 1.25), "on the desk's third beat: its own third beat", v, 1.25);
+    v = beatAlignedStart(0.25, 120.0, 3.0, 30.0, 0);
+    check(same(v, 1.25), "in point at 3 s: the next bar line after it, 4.25 s", v, 1.25);
+    v = beatAlignedStart(0.25, 120.0, 3.0, 30.0, 1);
+    check(same(v, 1.75), "in point at 3 s, beat 2: 4.75 s", v, 1.75);
+    v = beatAlignedStart(2.0, 120.0, 0.5, 30.0, 0);
+    check(same(v, 1.5), "in point before the first beat: the first beat", v, 1.5);
+    v = beatAlignedStart(0.25, 120.0, 0.0, 30.0, 0, 0.02);
+    check(same(v, 0.27), "a take 20 ms late starts 20 ms further on", v, 0.27);
+    v = beatAlignedStart(0.25, 120.0, 0.0, 1.0, 3);
+    check(v < 0.0, "no such beat before the out point: not aligned", v, -1.0);
+    v = beatAlignedStart(0.25, 0.0, 0.0, 30.0, 0);
+    check(v < 0.0, "no tempo: not aligned", v, -1.0);
+    v = beatAlignedStart(0.25, 120.0, 0.0, 30.0, 6);
+    check(same(v, 1.25), "beat 6 of the bar counts as 2 (the third)", v, 1.25);
+  }
+
   std::printf("%s\n", failures == 0 ? "all tempo checks pass" : "TEMPO CHECKS FAILED");
   return failures == 0 ? 0 : 1;
 }

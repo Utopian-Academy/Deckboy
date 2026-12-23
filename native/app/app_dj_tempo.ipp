@@ -12,6 +12,26 @@
   // Remote: TEMPO [STATUS] | DETECT | SET <bpm> | HALF | DOUBLE | SYNC, on the
   // focused playlist's selected cues.
 
+  // BEAT-ALIGNED TAKES. A quantised take lands on a beat of the desk's clock;
+  // a track with a known tempo then starts on the same beat of its own bar
+  // (its first beat counted as beat 1), at or after its in point, rather than
+  // at the in point itself. With SYNC its beats then fall on the desk's, and
+  // on the other deck's if that is synced too. core::tempo::beatAlignedStart.
+  bool beatTakeNow_ = false;     // jumpSelectedCue: this take is on a boundary
+  double lastBeatStart_ = -1.0;  // where the last take started its track, past its in point; -1 not aligned
+
+  double beatAlignedStartFor(const Cue& cue) const {
+    if (!beatTakeNow_ || !cueHasTempo(cue) || cue.detectedBpm <= 0.0 || cueDirectionCopyFits(cue)) return -1.0;
+    const double count = vjBeatCount();
+    const double boundary = std::floor(count + 0.5);   // the beat it was taken on (or just before)
+    const double beatSeconds = 60.0 / std::clamp(project_.vjTempoBpm, 20.0, 300.0);
+    const double speed = cue.playbackSpeed > 0.0 ? cue.playbackSpeed : 1.0;
+    const double late = std::max(0.0, count - boundary) * beatSeconds * speed;
+    const double out = cue.outPointSeconds > 0.0 ? cue.outPointSeconds : cue.duration;
+    return deckboy::core::tempo::beatAlignedStart(cue.firstBeatSeconds, cue.detectedBpm, cue.inPointSeconds, out,
+                                                  deckboy::vjclock::beatInBar(boundary), late);
+  }
+
   std::map<std::string, std::future<deckboy::core::tempo::Estimate>> tempoFutures_;
   std::set<std::string> tempoToastFor_;   // paths whose result the operator is waiting to hear
 
@@ -183,6 +203,11 @@
       char speed[32];
       std::snprintf(speed, sizeof speed, "%.4f", c.playbackSpeed);
       out += std::string(" speed=") + speed + " desk_bpm=" + formatBpm(project_.vjTempoBpm);
+      if (lastBeatStart_ >= 0.0) {
+        char start[48];
+        std::snprintf(start, sizeof start, " beat_start=%.3f", lastBeatStart_);
+        out += start;
+      }
       return out;
     };
     if (sub == "STATUS") {

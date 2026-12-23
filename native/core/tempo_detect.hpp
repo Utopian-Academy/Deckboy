@@ -256,4 +256,31 @@ inline double syncSpeed(double trackBpm, double targetBpm) {
   return ratio;
 }
 
+// WHERE A BEAT-ALIGNED TAKE STARTS A TRACK, in the file's own seconds past
+// its in point, or a negative number when it cannot be aligned.
+//
+// The take lands on a beat of the desk's clock, `barBeat` of its bar (0 the
+// bar line). The track starts on the beat of its own grid that is the same
+// beat of its bar -- its first beat counts as beat 1 -- at or after its in
+// point, so its bars line up with the desk's. `lateFileSeconds` is how far
+// past the boundary the take fired, in file time (the start moves on by as
+// much). Not past the out point.
+inline double beatAlignedStart(double firstBeatSeconds, double bpm, double inPoint, double outPoint, int barBeat,
+                               double lateFileSeconds = 0.0) {
+  if (bpm <= 0.0 || firstBeatSeconds < 0.0) return -1.0;
+  const double period = 60.0 / bpm;
+  const int wantInBar = ((barBeat % 4) + 4) % 4;
+  // The first beat of the grid at or after the in point (a beat before the
+  // track's first counts back from it).
+  double n = std::ceil((inPoint - firstBeatSeconds) / period - 1e-9);
+  // Then on to the same beat of the bar as the desk.
+  const long long k = static_cast<long long>(n);
+  const int inBar = static_cast<int>(((k % 4) + 4) % 4);
+  n += static_cast<double>((wantInBar - inBar + 4) % 4);
+  const double start = firstBeatSeconds + n * period + std::max(0.0, lateFileSeconds);
+  if (start < inPoint - 1e-9) return -1.0;
+  if (outPoint > inPoint && start >= outPoint) return -1.0;
+  return start - inPoint;
+}
+
 }  // namespace deckboy::core::tempo
