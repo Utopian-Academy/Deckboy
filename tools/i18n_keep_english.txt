@@ -3017,3 +3017,8 @@ haw	Tracker
 fr	INSTRUMENTS
 *	demos
 *	tracker-demo.poop
+da	animation
+es-CU	general
+es	general
+fr	animation
+pap-AW	general

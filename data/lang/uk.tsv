@@ -6545,3 +6545,11 @@ your colours	ваші кольори
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Набір кольорів: клуб, лід, захід, кислота, моно, цукерка або ваші, вибрані по одному нижче
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Що пролітає повз: усе, фігури, вогні, іграшки або тільки ваша картинка, логотип і моделі
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Де видно вашу картинку: на своїх панелях, а також на екранах кубів, шибках ліхтарів і стрічках
+general	загальна
+animation	анімація
+{1} (upscaled x{2})	{1} (збільшено x{2})
+could not make the upscaled copy	не вдалося створити збільшену копію
+upscaled copy ready, after the original	збільшену копію готово, після оригіналу
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: модель — GENERAL або ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] або STATUS
+the frames need about {1} GB free beside the show	кадрам потрібно близько {1} GB вільного місця поруч із шоу

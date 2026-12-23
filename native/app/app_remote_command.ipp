@@ -4437,6 +4437,47 @@
                              (directionCopyReady(*cue) ? " path=" + cue->directionPath : std::string());
       return;
     }
+    // UPSCALE [2|3|4] [GENERAL|ANIMATION] | STATUS: a sharper, bigger copy of
+    // the selected video cue, made by Real-ESRGAN in the encoder queue, that
+    // arrives as a new cue after it (core/upscale_job.hpp).
+    if (command == "UPSCALE") {
+      const std::string v = parts.size() > 1 ? toUpper(parts[1]) : std::string("STATUS");
+      if (v == "STATUS") {
+        std::string tool, models;
+        const bool have = findUpscaler(tool, models);
+        int queued = 0;
+        double progress = -1.0;
+        for (const auto& job : conversionJobs_) {
+          if (!job.upscale) continue;
+          ++queued;
+          if (job.state == ConversionState::Running && job.progress) progress = job.progress->load();
+        }
+        char buf[64];
+        std::snprintf(buf, sizeof(buf), "%.3f", progress);
+        remoteCommandDetail_ = std::string("upscaler=") + (have ? "found" : "missing") + " jobs=" + std::to_string(queued) +
+                               " progress=" + buf + (have ? " path=" + tool : std::string());
+        return;
+      }
+      const int scale = v == "2" ? 2 : v == "3" ? 3 : v == "4" ? 4 : 0;
+      if (!scale) {
+        failRemoteCommand("UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS");
+        return;
+      }
+      const std::string m = parts.size() > 2 ? toUpper(parts[2]) : std::string("GENERAL");
+      if (m != "GENERAL" && m != "ANIMATION") {
+        failRemoteCommand("UPSCALE: the model is GENERAL or ANIMATION");
+        return;
+      }
+      const int d = project_.focusedDeckIndex;
+      const int c = d >= 0 && d < static_cast<int>(project_.decks.size()) ? project_.decks[d].selectedIndex : -1;
+      const std::string why = queueUpscaleForCue(d, c, scale, m == "GENERAL" ? "general" : "animation");
+      if (!why.empty()) {
+        failRemoteCommand("UPSCALE: " + why);
+        return;
+      }
+      remoteCommandDetail_ = "queued x" + std::to_string(scale) + " " + toLower(m);
+      return;
+    }
     if (command == "ENCODEPRESET") {
       if (parts.size() < 2) {
         failRemoteCommand("preset: delivery | proxy | match | datamosh");

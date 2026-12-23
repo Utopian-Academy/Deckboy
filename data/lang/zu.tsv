@@ -6527,3 +6527,11 @@ your colours	imibala yakho
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Isethi yemibala: iklabhu, iqhwa, ukushona kwelanga, i-acid, umbala owodwa, uswidi, noma eyakho ekhethwe ngayinye ngezansi
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Yiziphi izinhlobo ezindizela ngakho: konke, izimo, izibani, amathoyizi, noma isithombe sakho, ilogo namamodeli akho kuphela
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Lapho isithombe sakho sivela khona: emaphanelini aso, bese nasezikrinini zamakhyubhu, ezingilazini zamalambu nasemaribhonini
+general	okuvamile
+animation	opopayi
+{1} (upscaled x{2})	{1} (ikhulisiwe x{2})
+could not make the upscaled copy	ayikwazanga ukwenza ikhophi ekhulisiwe
+upscaled copy ready, after the original	ikhophi ekhulisiwe isilungile, ngemuva kweyokuqala
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: imodeli ingu-GENERAL noma ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] noma STATUS
+the frames need about {1} GB free beside the show	ozimele badinga cishe u-{1} GB wesikhala esingenalutho eduze kombukiso

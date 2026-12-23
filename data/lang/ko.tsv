@@ -6543,3 +6543,11 @@ your colours	내 색
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	색 세트: 클럽, 아이스, 노을, 애시드, 모노, 캔디, 또는 아래에서 하나씩 고르는 내 색
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	지나가는 것: 전부, 도형, 빛, 장난감, 또는 내 그림·로고·모델만
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	그림이 보이는 곳: 전용 패널, 그리고 큐브의 화면, 등불의 창, 리본에도
+general	일반
+animation	애니메이션
+{1} (upscaled x{2})	{1} (업스케일 x{2})
+could not make the upscaled copy	업스케일 복사본을 만들지 못했습니다
+upscaled copy ready, after the original	업스케일 복사본 준비됨, 원본 다음에 배치
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: 모델은 GENERAL 또는 ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] 또는 STATUS
+the frames need about {1} GB free beside the show	프레임용으로 쇼 옆에 약 {1} GB의 여유 공간이 필요합니다

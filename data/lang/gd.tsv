@@ -6534,3 +6534,11 @@ your colours	na dathan agad
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	An seata dhathan: club, deigh, laighe na grèine, searbhag, aon-dath, siùcairean, no na agad fhèin, air an taghadh fear seach fear gu h-ìosal
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Dè na seòrsaichean a dh'itealaicheas seachad: a h-uile càil, cumaidhean, solais, dèideagan, no dìreach an dealbh, an suaicheantas agus na modailean agad fhèin
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Far an nochd an dealbh agad: air a phannalan fhèin, an uairsin cuideachd air sgrìnichean nan ciùban, uinneagan nan lanntairean agus na riobanan
+general	coitcheann
+animation	beòthachadh
+{1} (upscaled x{2})	{1} (air a mheudachadh x{2})
+could not make the upscaled copy	cha b’ urrainn dhuinn an lethbhreac meudaichte a dhèanamh
+upscaled copy ready, after the original	lethbhreac meudaichte deiseil, às dèidh an tùsail
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: 's e GENERAL no ANIMATION am modail
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] no STATUS
+the frames need about {1} GB free beside the show	feumaidh na frèamaichean mu {1} GB saor ri taobh an taisbeanaidh

@@ -6531,3 +6531,11 @@ your colours	τα χρώματά σας
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Η σειρά χρωμάτων: κλαμπ, πάγος, ηλιοβασίλεμα, οξύ, μονό, καραμέλα ή δικά σας, που διαλέγετε ένα ένα παρακάτω
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Τι περνά πετώντας: όλα, σχήματα, φώτα, παιχνίδια ή μόνο η δική σας εικόνα, λογότυπο και μοντέλα
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Πού φαίνεται η εικόνα σας: στα δικά του πάνελ, και μετά και στις οθόνες των κύβων, στα τζάμια των φαναριών και στις κορδέλες
+general	γενικό
+animation	κινούμενα σχέδια
+{1} (upscaled x{2})	{1} (μεγέθυνση x{2})
+could not make the upscaled copy	δεν ήταν δυνατή η δημιουργία του μεγεθυμένου αντιγράφου
+upscaled copy ready, after the original	το μεγεθυμένο αντίγραφο είναι έτοιμο, μετά το πρωτότυπο
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: το μοντέλο είναι GENERAL ή ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] ή STATUS
+the frames need about {1} GB free beside the show	τα καρέ χρειάζονται περίπου {1} GB ελεύθερα δίπλα στην παράσταση

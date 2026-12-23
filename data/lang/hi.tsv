@@ -6546,3 +6546,11 @@ your colours	आपके रंग
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	रंगों का सेट: क्लब, बर्फ़, सूर्यास्त, एसिड, मोनो, कैंडी, या आपके, नीचे एक-एक करके चुने गए
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	क्या उड़कर गुज़रता है: सब कुछ, आकार, रोशनियाँ, खिलौने, या सिर्फ़ आपकी अपनी तस्वीर, लोगो और मॉडल
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	आपकी तस्वीर कहाँ दिखती है: उसके अपने पैनलों पर, फिर घनों की स्क्रीनों, लालटेनों के शीशों और रिबनों पर भी
+general	सामान्य
+animation	एनिमेशन
+{1} (upscaled x{2})	{1} (x{2} अपस्केल)
+could not make the upscaled copy	अपस्केल की गई कॉपी नहीं बन सकी
+upscaled copy ready, after the original	अपस्केल की गई कॉपी तैयार, मूल के बाद
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: मॉडल GENERAL या ANIMATION है
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] या STATUS
+the frames need about {1} GB free beside the show	फ़्रेम के लिए शो के बगल में लगभग {1} GB खाली जगह चाहिए

@@ -1049,6 +1049,158 @@
     pumpConversionQueue();
   }
 
+  // AI UPSCALE: where Real-ESRGAN's realesrgan-ncnn-vulkan is. DECKBOY_UPSCALER
+  // (the program or its folder), then an "upscaler" folder beside Deckboy, in
+  // the project's tools/ and in the state folder. Its "models" folder sits
+  // beside it, as the project's own release ships them. Nothing is fetched.
+  static bool findUpscaler(std::string& tool, std::string& models) {
+#ifdef _WIN32
+    const char* exe = "realesrgan-ncnn-vulkan.exe";
+#else
+    const char* exe = "realesrgan-ncnn-vulkan";
+#endif
+    std::vector<fs::path> dirs;
+    std::error_code ec;
+    if (const char* env = std::getenv("DECKBOY_UPSCALER"); env && *env) {
+      const fs::path p = fs::u8path(env);
+      dirs.push_back(fs::is_regular_file(p, ec) ? p.parent_path() : p);
+    }
+    const fs::path exePath = Paths::executablePath();
+    if (!exePath.empty()) dirs.push_back(exePath.parent_path() / "upscaler");
+    dirs.push_back(Paths::projectRoot() / "tools" / "upscaler");
+    dirs.push_back(Paths::stateDir() / "upscaler");
+    for (const auto& d : dirs) {
+      if (fs::is_regular_file(d / exe, ec) && fs::is_directory(d / "models", ec)) {
+        tool = (d / exe).string();
+        models = (d / "models").string();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // Queue a sharper, bigger copy of a video cue (scale 2-4, model "general" or
+  // "animation"). Returns why not, or empty when it is queued.
+  std::string queueUpscaleForCue(int deckIndex, int cueIndex, int scale, const std::string& model) {
+    if (deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size())) return "no such playlist";
+    Deck& deck = project_.decks[deckIndex];
+    if (cueIndex < 0 || cueIndex >= static_cast<int>(deck.cues.size())) return "no such cue";
+    const Cue& cue = deck.cues[cueIndex];
+    if (cue.kind != CueKind::Video || cue.path.empty()) return "select a video file cue first";
+    for (const auto& job : conversionJobs_) {
+      if (job.upscale && job.upscaleCueId == cue.id) return "an upscale of this cue is already coming";
+    }
+    deckboy::core::UpscaleInput in;
+    if (!findUpscaler(in.tool, in.modelDir)) in.tool.clear();
+    std::error_code ec;
+    const fs::path src(resolvedCueFilesystemPathString(cue, currentProjectFile_));
+    const fs::path outDir = convertedMediaDir();
+    fs::create_directories(outDir, ec);
+    const fs::path dst = outDir / (src.stem().string() + "_upscaled_" + model + "_x" + std::to_string(scale) + ".mp4");
+    in.source = src.string();
+    in.dest = dst.string();
+    in.workDir = (outDir / (dst.stem().string() + ".frames")).string();
+    in.model = model;
+    in.scale = scale;
+    in.width = cue.width;
+    in.height = cue.height;
+    in.fps = cue.fps;
+    in.seconds = cue.duration;
+    in.audio = cue.hasAudio;
+    const auto plan = deckboy::core::planUpscale(in);
+    if (!plan.problem.empty()) return plan.problem;
+    // REFUSE A JOB THE DRIVE CANNOT HOLD: the frames are PNGs, and both
+    // folders are full just before the join.
+    const auto space = fs::space(outDir, ec);
+    if (!ec && plan.diskBytes > 0 && space.available < plan.diskBytes + plan.diskBytes / 4) {
+      return deckboy::core::i18n::format("the frames need about {1} GB free beside the show",
+                                         {std::to_string(plan.diskBytes / 1000000000ull + 1)});
+    }
+    ConversionJob job;
+    job.deckIndex = deckIndex;
+    job.sourcePath = cue.path;
+    job.destPath = dst.string();
+    job.label = (cue.name.empty() ? src.filename().string() : cue.name) + " (" +
+                deckboy::core::i18n::translate("upscale") + " x" + std::to_string(scale) + ")";
+    job.progress = std::make_shared<std::atomic<double>>(-1.0);
+    job.cancel = std::make_shared<std::atomic<bool>>(false);
+    job.sourceSeconds = cue.duration;
+    job.state = ConversionState::Queued;
+    job.keepsOriginal = true;
+    job.upscale = true;
+    job.upscaleCueId = cue.id;
+    job.upscaleInput = in;
+    conversionJobs_.push_back(std::move(job));
+    pumpConversionQueue();
+    return {};
+  }
+
+  // Count the PNGs in a folder: the upscaler's progress is how many it wrote.
+  static long long countPngs(const fs::path& dir) {
+    long long n = 0;
+    std::error_code ec;
+    for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
+      if (it->path().extension() == ".png") ++n;
+    }
+    return n;
+  }
+
+  // The three steps of core/upscale_job.hpp. Progress: extracting 0-10%, the
+  // upscaler 10-90% by the frames it has written, the join the rest.
+  static bool runUpscale(const deckboy::core::UpscaleInput& input,
+                         const std::shared_ptr<std::atomic<double>>& progress,
+                         const std::shared_ptr<std::atomic<bool>>& cancel) {
+    const deckboy::core::UpscalePlan plan = deckboy::core::planUpscale(input);
+    if (!plan.problem.empty() || plan.steps.size() != 3) return false;
+    std::error_code ec;
+    const fs::path work = fs::u8path(input.workDir);
+    fs::remove_all(work, ec);
+    fs::create_directories(fs::u8path(plan.inDir), ec);
+    fs::create_directories(fs::u8path(plan.outDir), ec);
+    const auto finish = [&](bool ok) {
+      fs::remove_all(work, ec);
+      if (!ok) fs::remove(fs::u8path(input.dest), ec);
+      return ok;
+    };
+    progress->store(0.0);
+    if (!runFfmpegStep(plan.steps[0], cancel)) return finish(false);
+    const long long frames = countPngs(fs::u8path(plan.inDir));
+    if (frames <= 0) return finish(false);
+    progress->store(0.1);
+    {
+      // The upscaler reports a percentage per frame on stderr; the count of
+      // frames written is the steadier measure, so its output is only drained.
+      ChildProcess proc;
+      if (!spawnPipeProcess(proc, plan.steps[1])) return finish(false);
+      std::atomic<bool> done {false};
+      std::thread drain([&] {
+        std::array<char, 4096> chunk {};
+        while (readSome(proc.readFd, chunk.data(), chunk.size()) > 0) {}
+        done.store(true);
+      });
+      while (!done.load()) {
+        if (cancel->load()) {
+          proc.stop();
+          drain.join();
+          return finish(false);
+        }
+        const double made = static_cast<double>(countPngs(fs::u8path(plan.outDir))) / static_cast<double>(frames);
+        progress->store(0.1 + 0.8 * std::clamp(made, 0.0, 1.0));
+        std::this_thread::sleep_for(std::chrono::milliseconds(250));
+      }
+      drain.join();
+      if (!proc.finish(15000)) return finish(false);
+      if (countPngs(fs::u8path(plan.outDir)) < frames) return finish(false);
+    }
+    // The frames it read are no longer needed: free the room before the join.
+    fs::remove_all(fs::u8path(plan.inDir), ec);
+    progress->store(0.9);
+    if (!runFfmpegStep(plan.steps[2], cancel)) return finish(false);
+    const bool ok = fs::exists(fs::u8path(input.dest), ec) && fs::file_size(fs::u8path(input.dest), ec) > 1024;
+    if (ok) progress->store(1.0);
+    return finish(ok);
+  }
+
   bool directionCopyInFlight(const Cue& cue) const {
     const std::string key = cueDirectionKey(cue);
     for (const auto& job : conversionJobs_) {
@@ -1218,6 +1370,13 @@
       job.state = ConversionState::Running;
       job.future = std::async(std::launch::async, [input = job.directionInput, progress, cancel]() -> bool {
         return runDirectionBake(input, progress, cancel);
+      });
+      return;
+    }
+    if (job.upscale) {
+      job.state = ConversionState::Running;
+      job.future = std::async(std::launch::async, [input = job.upscaleInput, progress, cancel]() -> bool {
+        return runUpscale(input, progress, cancel);
       });
       return;
     }

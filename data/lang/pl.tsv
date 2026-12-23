@@ -6509,3 +6509,11 @@ your colours	twoje kolory
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Zestaw kolorów: klub, lód, zachód słońca, kwas, mono, cukierek lub twoje, wybierane pojedynczo poniżej
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Co przelatuje obok: wszystko, kształty, światła, zabawki lub tylko twój własny obraz, logo i modele
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Gdzie widać twój obraz: na jego własnych panelach, a potem też na ekranach sześcianów, szybkach lampionów i wstęgach
+general	ogólny
+animation	animacja
+{1} (upscaled x{2})	{1} (powiększone x{2})
+could not make the upscaled copy	nie udało się utworzyć powiększonej kopii
+upscaled copy ready, after the original	powiększona kopia gotowa, za oryginałem
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: model to GENERAL lub ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] lub STATUS
+the frames need about {1} GB free beside the show	klatki potrzebują ok. {1} GB wolnego miejsca obok spektaklu

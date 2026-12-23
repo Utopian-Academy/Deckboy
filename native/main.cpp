@@ -102,6 +102,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/single_instance_guard.hpp"
 #include "core/cue_helpers.hpp"
 #include "core/direction_bake.hpp"
+#include "core/upscale_job.hpp"
 #include "engine/direction_remux.hpp"
 #include "core/pixel_effects.hpp"
 #include "core/pattern_helpers.hpp"
@@ -11799,6 +11800,12 @@ class App {
     int direction = 0;
     std::string directionKey;
     deckboy::core::DirectionBakeInput directionInput;
+    // AI UPSCALE (core/upscale_job.hpp): a sharper, bigger copy made with
+    // Real-ESRGAN. Lands as a NEW cue after the one it was made from (by its
+    // id), which keeps its own file.
+    bool upscale = false;
+    std::string upscaleCueId;
+    deckboy::core::UpscaleInput upscaleInput;
     // 0..1 while encoding, <0 until ffmpeg reports anything. Shared rather than
     // held by value because the job is moved into the vector while the worker
     // thread writes it from the other side.

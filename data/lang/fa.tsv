@@ -6557,3 +6557,11 @@ your colours	رنگ‌های شما
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	دسته رنگ: کلاب، یخ، غروب، اسیدی، تک‌رنگ، آب‌نبات، یا رنگ‌های شما که پایین یکی‌یکی انتخاب می‌شوند
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	چه چیزهایی از کنار پرواز می‌کنند: همه چیز، شکل‌ها، چراغ‌ها، اسباب‌بازی‌ها، یا فقط تصویر، لوگو و مدل‌های خودتان
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	تصویرتان کجا دیده می‌شود: روی صفحه‌های خودش، و بعد روی نمایشگرهای مکعب‌ها، شیشه‌های فانوس‌ها و نوارها هم
+general	عمومی
+animation	انیمیشن
+{1} (upscaled x{2})	{1} (بزرگ‌شده x{2})
+could not make the upscaled copy	ساخت نسخهٔ بزرگ‌شده ممکن نشد
+upscaled copy ready, after the original	نسخهٔ بزرگ‌شده آماده است، بعد از نسخهٔ اصلی
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: مدل GENERAL یا ANIMATION است
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] یا STATUS
+the frames need about {1} GB free beside the show	فریم‌ها حدود {1} GB فضای خالی کنار نمایش لازم دارند

@@ -6498,3 +6498,10 @@ your colours	tus colores
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	El juego de colores: club, hielo, atardecer, ácido, mono, caramelo o los tuyos, elegidos uno a uno abajo
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Qué pasa volando: todo, formas, luces, juguetes o solo tu propia imagen, logo y modelos
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Dónde se ve tu imagen: en sus propios paneles, y luego también en las pantallas de los cubos, los cristales de los farolillos y las cintas
+animation	animación
+{1} (upscaled x{2})	{1} (reescalado x{2})
+could not make the upscaled copy	no se pudo crear la copia reescalada
+upscaled copy ready, after the original	copia reescalada lista, tras el original
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: el modelo es GENERAL o ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] o STATUS
+the frames need about {1} GB free beside the show	los fotogramas necesitan unos {1} GB libres junto al show

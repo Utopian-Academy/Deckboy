@@ -6523,3 +6523,11 @@ your colours	màu của bạn
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Bộ màu: club, băng, hoàng hôn, acid, đơn sắc, kẹo, hoặc màu của bạn chọn từng cái bên dưới
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Thứ gì bay qua: tất cả, hình khối, đèn, đồ chơi, hoặc chỉ hình, logo và mô hình của riêng bạn
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Hình của bạn hiện ở đâu: trên các tấm riêng của nó, rồi cả màn hình của khối lập phương, ô kính đèn lồng và dải băng
+general	tổng quát
+animation	hoạt hình
+{1} (upscaled x{2})	{1} (phóng to x{2})
+could not make the upscaled copy	không thể tạo bản sao phóng to
+upscaled copy ready, after the original	bản sao phóng to đã sẵn sàng, nằm sau bản gốc
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: mô hình là GENERAL hoặc ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] hoặc STATUS
+the frames need about {1} GB free beside the show	các khung hình cần khoảng {1} GB trống cạnh show

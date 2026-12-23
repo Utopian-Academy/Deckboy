@@ -6538,3 +6538,11 @@ your colours	你的颜色
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	颜色组:夜店、冰、日落、迷幻、单色、糖果,或在下方逐个挑选的你的颜色
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	飞过的东西:全部、形状、灯光、玩具,或只有你自己的画面、标志和模型
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	你的画面出现在哪里:自己的面板上,还有立方体的屏幕、灯笼的窗格和彩带上
+general	通用
+animation	动画
+{1} (upscaled x{2})	{1}（放大 x{2}）
+could not make the upscaled copy	无法生成放大副本
+upscaled copy ready, after the original	放大副本已就绪，位于原片之后
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE：模型为 GENERAL 或 ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] 或 STATUS
+the frames need about {1} GB free beside the show	帧数所需：演出旁约 {1} GB 可用空间

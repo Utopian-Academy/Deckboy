@@ -6555,3 +6555,11 @@ your colours	ألوانك
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	مجموعة الألوان: نادٍ، جليد، غروب، حمضي، أحادي، حلوى، أو ألوانك تختارها واحدًا واحدًا في الأسفل
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	ما الذي يطير مارًا: كل شيء، أشكال، أضواء، ألعاب، أو صورتك وشعارك ونماذجك فقط
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	أين تظهر صورتك: على لوحاتها الخاصة، ثم أيضًا على شاشات المكعبات وزجاج الفوانيس والأشرطة
+general	عام
+animation	رسوم متحركة
+{1} (upscaled x{2})	{1} (مُكبَّر x{2})
+could not make the upscaled copy	تعذّر إنشاء النسخة المُكبَّرة
+upscaled copy ready, after the original	النسخة المُكبَّرة جاهزة، بعد الأصل
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: النموذج GENERAL أو ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] أو STATUS
+the frames need about {1} GB free beside the show	تحتاج الإطارات إلى نحو {1} GB من المساحة الحرة بجوار العرض
