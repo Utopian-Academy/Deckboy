@@ -2632,6 +2632,24 @@
     project_.recordingWidth = live.recordingWidth;
     project_.recordingHeight = live.recordingHeight;
     project_.recordingFps = live.recordingFps;
+    // NOR A FADER. Moving one is not an edit (it makes no undo step), so an
+    // undo of a renamed cue used to put them all back where they stood at the
+    // rename: the crossfader jumped to the other playlist on air, a KILL came
+    // back up, the master went to its old level (12-23).
+    project_.masterVolume = live.masterVolume;
+    project_.masterDimmer = live.masterDimmer;
+    project_.vjModeEnabled = live.vjModeEnabled;
+    project_.vjMixPosition = live.vjMixPosition;
+    project_.vjBlendMode = live.vjBlendMode;
+    project_.vjSoundCurve = live.vjSoundCurve;
+    project_.vjTempoBpm = live.vjTempoBpm;
+    project_.vjQuantiseTakes = live.vjQuantiseTakes;
+    project_.vjQuantiseBeats = live.vjQuantiseBeats;
+    project_.vjLinkEnabled = live.vjLinkEnabled;
+    if (samePlaylists) {
+      project_.vjDeckA = live.vjDeckA;
+      project_.vjDeckB = live.vjDeckB;
+    }
     // WHAT IS ON AIR, PLAYLIST BY PLAYLIST -- matched by key, because an undo
     // that puts a removed playlist back moves every one after it, and by
     // position the restored playlist 2 would take playlist 3's cue on air.
@@ -2650,6 +2668,10 @@
       deck.activeIndex = -1;
       if (!match) continue;
       const Deck& before = *match;
+      deck.playlistOpacity = before.playlistOpacity;
+      deck.eqLowDb = before.eqLowDb;
+      deck.eqMidDb = before.eqMidDb;
+      deck.eqHighDb = before.eqHighDb;
       if (before.activeIndex >= 0 && before.activeIndex < static_cast<int>(before.cues.size())) {
         const std::string& onAir = before.cues[static_cast<std::size_t>(before.activeIndex)].id;
         for (int c = 0; c < static_cast<int>(deck.cues.size()); ++c) {

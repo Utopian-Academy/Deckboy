@@ -16,6 +16,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -83,16 +84,16 @@ def main():
             failures.append(name)
 
     work = deckboy_harness.Deckboy(args, "deckboy-whole-show-")
-    clip = os.path.join(work.root, "clip.mov")
+    media = tempfile.mkdtemp(prefix="deckboy-whole-show-media-")   # outlives the first desk
+    clip = os.path.join(media, "clip.mov")
     ffmpeg = deckboy_harness.find_ffmpeg(args.exe, args.ffmpeg)
     subprocess.run([ffmpeg, "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=320x180:r=25:d=2", "-f", "lavfi",
                     "-i", "sine=f=440:d=2", "-ac", "2", "-c:v", "mjpeg", "-c:a", "pcm_s16le", "-shortest", clip], check=True)
-    scores = os.path.join(work.root, "scores.json")
+    scores = os.path.join(media, "scores.json")
     with open(scores, "w", encoding="utf-8") as f:
         f.write('{"Home Score": 3, "Away Score": 2}')
-    picture = os.path.join(work.root, "label.png")
+    picture = os.path.join(media, "label.png")
     subprocess.run([ffmpeg, "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=red:s=64x64:d=0.1", "-frames:v", "1", picture], check=True)
-    kept = os.path.join(work.root, "kept")
     with work as db:
         refused = []
 
@@ -115,11 +116,11 @@ def main():
         time.sleep(1.0)
         first = db.saved_show(8)
         check("nothing is broken in it", "nothing broken" in db.send("CHECK"), db.send("CHECK"))
-        shutil.copytree(os.path.dirname(db.show), kept)
+        # One Deckboy at a time on a computer: the second opens when this one is
+        # closed, which clears its folder.
+        again = deckboy_harness.Deckboy(args, "deckboy-whole-show-2-", port=args.port + 1)
+        shutil.copytree(os.path.dirname(db.show), os.path.dirname(again.show), dirs_exist_ok=True)
 
-    # The first one is closed: one Deckboy at a time on a computer.
-    again = deckboy_harness.Deckboy(args, "deckboy-whole-show-2-", port=args.port + 1)
-    shutil.copytree(kept, os.path.dirname(again.show), dirs_exist_ok=True)
     with again as two:
         time.sleep(1.5)
         second = two.saved_show(8)
@@ -145,6 +146,7 @@ def main():
         check("CHECK names the turntable's picture", "turntable" in reply, reply)
         info = two.send("INFO")
         check("INFO says the scoreboard is quiet", "warn Scoreboard" in info, info[-300:])
+    shutil.rmtree(media, ignore_errors=True)
     if failures:
         print("%d failed" % len(failures))
         return 1

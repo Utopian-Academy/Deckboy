@@ -9,6 +9,8 @@ F12 and F13), each checked against the real app on a private desktop:
 2. An Undo stopped a running recording (starting one adds an output, and the
    restored step had no such output); Redo then began a second file.
 3. A deck layered onto an output after the restored step dropped off it.
+4. Every fader went back to where it stood at the restored step: the
+   crossfader jumped to the other playlist, a KILL came back up (12-23).
 
     py -3 tools/check_undo_live.py --exe build/windows/Release/Deckboy.exe
 """
@@ -133,6 +135,31 @@ def layer_survives_undo(exe, work):
     note("...and Undo leaves it there", undo.startswith("OK") and after < 20, (undo, f"{after:.0f}"))
 
 
+def faders_survive_undo(exe, work):
+    folder, path = show(work, "faders")
+    with Runtime(exe, folder / "run", path) as db:
+        db.commands("PATTERN ADD full-white", "DECKADD", "DECK 2", "PATTERN ADD full-black", "DECK 1", "SELECT 1")
+        renamed = db.send("RENAME opener")     # the edit Undo will take back
+        db.commands("VJ ON", "VJ MIX 0.75", "VJ SOUND CUT", "VJ BPM 131", "DECKEQ LOW KILL", "DECKEQ HIGH 3",
+                    "MASTERVOL 40", "DIMMER 60")
+        time.sleep(1.5)
+        asks = ("VJ STATUS", "DECKEQ STATUS", "STATUS JSON")
+        keep = ("masterVolume", "masterDimmer")
+
+        def levels():
+            out = [db.send(a).strip() for a in asks[:2]]
+            now = json.loads(db.send(asks[2]))
+            return out + [now.get(k) for k in keep]
+        before = levels()
+        undo = db.send("UNDO")
+        time.sleep(1.0)
+        after = levels()
+        name = state(db)["decks"][0].get("selectedCue", "")
+    note("the rename and its Undo are accepted", renamed.startswith("OK") and undo.startswith("OK"), (renamed, undo, name))
+    note("the crossfader, EQ, tempo and master stand where they were moved to",
+         "KILL" in before[1] and before == after, [x for x in zip(before, after) if x[0] != x[1]] or before)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--exe", default=str(ROOT / "build/windows/Release/Deckboy.exe"))
@@ -144,6 +171,7 @@ def main():
     pending_keeps_its_cue(exe, work, media)
     recording_survives_undo(exe, work, media)
     layer_survives_undo(exe, work)
+    faders_survive_undo(exe, work)
     print()
     print("%d FAILED" % len(fails) if fails else "all ok")
     return 1 if fails else 0
