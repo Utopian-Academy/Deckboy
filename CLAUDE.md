@@ -501,7 +501,7 @@ Spout uses `SpoutLibrary` DLL (vcpkg `spout2:x64-windows`). `SendImage()` accept
 
 ### handleSettingsClick split
 
-The settings click handler is split across three functions to stay under MSVC's C1061 block-nesting limit: `handleSettingsClick` → `handleSettingsClickPart2` → `handleSettingsClickPart3`. When adding new handlers, add to Part3 (or create Part4 if needed). The split point is a trailing `else { handleSettingsClickPartN(sb); }`.
+The settings click handler is split across three functions to stay under MSVC's C1061 block-nesting limit: `handleSettingsClick` → `handleSettingsClickPart2` → `handleSettingsClickPart3`. When adding new handlers, add to Part3 (or create Part4 if needed). The split point is a trailing `else { handleSettingsClickPartN(sb); }`. `tools/audit_nesting.py` (a CI source check) counts the nesting the way MSVC does and fails before a chain reaches the limit.
 
 ---
 

@@ -1037,52 +1037,6 @@
         setOutputCanvasMode(false);
       } else if (sb.action == 246) {
         setOutputCanvasMode(true, project_.outputCanvasWidth, project_.outputCanvasHeight);
-      } else if (sb.action == 247) {
-        std::string initial = std::to_string(project_.outputCanvasWidth) + "x" + std::to_string(project_.outputCanvasHeight);
-        openInlineTextEditor("settings.output_canvas", "Output Canvas",
-                             "WIDTHxHEIGHT (e.g. 5760x2160)", initial,
-                             [this](const std::string& rawValue) {
-                               std::string token = toUpper(trim(rawValue));
-                               auto xPos = token.find('X');
-                               if (xPos == std::string::npos || xPos == 0 || xPos + 1 >= token.size()) {
-                                 triggerToast("canvas: invalid");
-                                 return;
-                               }
-                               try {
-                                 int w = std::stoi(token.substr(0, xPos));
-                                 int h = std::stoi(token.substr(xPos + 1));
-                                 if (w > 0 && h > 0) {
-                                   setOutputCanvasMode(true, w, h);
-                                 } else {
-                                   triggerToast("canvas: invalid");
-                                 }
-                               } catch (...) {
-                                 triggerToast("canvas: invalid");
-                               }
-                             });
-      } else if (sb.action == 248) {
-        const Deck& deck = focusedDeck();
-        std::string initial = std::to_string(deck.canvasViewX) + "," + std::to_string(deck.canvasViewY);
-        openInlineTextEditor("settings.canvas_view", "Canvas View",
-                             "X,Y offset in pixels", initial,
-                             [this](const std::string& rawValue) {
-                               std::string token = trim(rawValue);
-                               size_t split = token.find(',');
-                               if (split == std::string::npos) {
-                                 split = token.find(' ');
-                               }
-                               if (split == std::string::npos || split == 0 || split + 1 >= token.size()) {
-                                 triggerToast("view: invalid");
-                                 return;
-                               }
-                               try {
-                                 int x = std::stoi(token.substr(0, split));
-                                 int y = std::stoi(token.substr(split + 1));
-                                 setFocusedDeckCanvasView(x, y);
-                               } catch (...) {
-                                 triggerToast("view: invalid");
-                               }
-                             });
       } else {
         handleSettingsClickPart2(sb);
       }
@@ -1096,7 +1050,53 @@
   // Second half of the settings-click handler, split off to keep the
   // if-else-if chain short enough for MSVC's block-nesting limit.
   void handleSettingsClickPart2(const SettingsButton& sb) {
-    if (sb.action == 251) {
+    if (sb.action == 247) {
+      std::string initial = std::to_string(project_.outputCanvasWidth) + "x" + std::to_string(project_.outputCanvasHeight);
+      openInlineTextEditor("settings.output_canvas", "Output Canvas",
+                           "WIDTHxHEIGHT (e.g. 5760x2160)", initial,
+                           [this](const std::string& rawValue) {
+                             std::string token = toUpper(trim(rawValue));
+                             auto xPos = token.find('X');
+                             if (xPos == std::string::npos || xPos == 0 || xPos + 1 >= token.size()) {
+                               triggerToast("canvas: invalid");
+                               return;
+                             }
+                             try {
+                               int w = std::stoi(token.substr(0, xPos));
+                               int h = std::stoi(token.substr(xPos + 1));
+                               if (w > 0 && h > 0) {
+                                 setOutputCanvasMode(true, w, h);
+                               } else {
+                                 triggerToast("canvas: invalid");
+                               }
+                             } catch (...) {
+                               triggerToast("canvas: invalid");
+                             }
+                           });
+    } else if (sb.action == 248) {
+      const Deck& deck = focusedDeck();
+      std::string initial = std::to_string(deck.canvasViewX) + "," + std::to_string(deck.canvasViewY);
+      openInlineTextEditor("settings.canvas_view", "Canvas View",
+                           "X,Y offset in pixels", initial,
+                           [this](const std::string& rawValue) {
+                             std::string token = trim(rawValue);
+                             size_t split = token.find(',');
+                             if (split == std::string::npos) {
+                               split = token.find(' ');
+                             }
+                             if (split == std::string::npos || split == 0 || split + 1 >= token.size()) {
+                               triggerToast("view: invalid");
+                               return;
+                             }
+                             try {
+                               int x = std::stoi(token.substr(0, split));
+                               int y = std::stoi(token.substr(split + 1));
+                               setFocusedDeckCanvasView(x, y);
+                             } catch (...) {
+                               triggerToast("view: invalid");
+                             }
+                           });
+    } else if (sb.action == 251) {
         std::vector<std::pair<std::string, std::string>> choices;
         for (int o = 0; o < static_cast<int>(project_.outputs.size()); ++o) {
           choices.emplace_back(std::to_string(o), outputLabel(o));

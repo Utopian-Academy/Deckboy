@@ -183,6 +183,11 @@ jobs:
       - name: Packagers strip everything the app writes
         run: python3 tools/audit_packager_strip.py
 
+      # MSVC refuses an else-if chain past about 125 links (C1061); gcc and
+      # clang don't mind. Said here in a second, not by the Windows build.
+      - name: No chain too long for the Windows compiler
+        run: python3 tools/audit_nesting.py
+
       # An enum that grew past the bound its loader clamps to loses its newest
       # members on reload -- the cue works all session and comes back as a
       # different thing. Two shipped that way: the 2A03 synth reopened as a
