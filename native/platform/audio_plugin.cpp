@@ -483,6 +483,12 @@ class GuardedInstance final : public AudioPluginInstance {
   bool overran() const override { return inner_->overran(); }
   bool crashed() const override { return crashed_.load(std::memory_order_acquire); }
   int latencyFrames() const override { return inner_->latencyFrames(); }
+  void settle() override { run([&] { inner_->settle(); }); }
+  bool latencyMoved() override {
+    bool moved = false;
+    run([&] { moved = inner_->latencyMoved(); });
+    return moved && !crashed();
+  }
   void setOffline() override { run([&] { inner_->setOffline(); }); }
   void setBudgeted(bool on) override { inner_->setBudgeted(on); }
   const PluginDescriptor& descriptor() const override { return inner_->descriptor(); }

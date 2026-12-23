@@ -56,6 +56,7 @@ namespace Vst {
 DEF_CLASS_IID(IComponent)
 DEF_CLASS_IID(IAudioProcessor)
 DEF_CLASS_IID(IEditController)
+DEF_CLASS_IID(IComponentHandler)
 DEF_CLASS_IID(IHostApplication)
 DEF_CLASS_IID(IParameterChanges)
 DEF_CLASS_IID(IParamValueQueue)
@@ -290,6 +291,36 @@ DeckboyHostContext& hostContext() {
   static DeckboyHostContext context;
   return context;
 }
+
+// ── WHAT A PLUGIN TELLS THE HOST ────────────────────────────────────────────
+//
+// One thing is listened for: that it now holds the sound back by another
+// amount. The plugin may say so from any thread it likes, whatever the format
+// asks, so it is only noted here; the main thread does something about it.
+class HostComponentHandler final : public Vst::IComponentHandler {
+ public:
+  tresult PLUGIN_API queryInterface(const TUID wantedIid, void** obj) override {
+    if (FUnknownPrivate::iidEqual(wantedIid, Vst::IComponentHandler::iid) ||
+        FUnknownPrivate::iidEqual(wantedIid, FUnknown::iid)) {
+      *obj = static_cast<Vst::IComponentHandler*>(this);
+      return kResultOk;
+    }
+    *obj = nullptr;
+    return kNoInterface;
+  }
+  uint32 PLUGIN_API addRef() override { return 1; }
+  uint32 PLUGIN_API release() override { return 1; }
+  tresult PLUGIN_API beginEdit(Vst::ParamID) override { return kResultOk; }
+  tresult PLUGIN_API performEdit(Vst::ParamID, Vst::ParamValue) override { return kResultOk; }
+  tresult PLUGIN_API endEdit(Vst::ParamID) override { return kResultOk; }
+  tresult PLUGIN_API restartComponent(int32 flags) override {
+    if (flags & (Vst::kLatencyChanged | Vst::kReloadComponent | Vst::kIoChanged)) {
+      latencyMoved.store(true, std::memory_order_release);
+    }
+    return kResultOk;
+  }
+  std::atomic<bool> latencyMoved {false};
+};
 
 // ── A KNOB REACHES THE PROCESSOR, NOT THE EDITOR ────────────────────────────
 //
@@ -691,6 +722,7 @@ class Vst3Instance final : public AudioPluginInstance {
       controllerPoint_->release();
     }
     if (controller_) {
+      controller_->setComponentHandler(nullptr);
       // TERMINATE ONLY WHAT WE CREATED. A single-component plugin hands back
       // the SAME object for the component and the controller, so terminating
       // both is terminating one object twice -- which is a crash on a good
@@ -741,6 +773,9 @@ class Vst3Instance final : public AudioPluginInstance {
           controller_->initialize(&hostContext());
         }
       }
+    }
+    if (controller_) {
+      controller_->setComponentHandler(&handler_);
     }
     // INTRODUCE THE TWO HALVES. A split plugin's processor and editor reach
     // each other only through a connection the host makes, and until it is
@@ -805,12 +840,8 @@ class Vst3Instance final : public AudioPluginInstance {
       return false;
     }
     processor_->setProcessing(true);
-    // Asked for after setActive, which is when the format promises an answer.
-    // Capped at ten seconds: past that it is a broken number, not a look-ahead.
-    latency_ = static_cast<int>(std::min<uint32>(processor_->getLatencySamples(),
-                                                 static_cast<uint32>(sampleRate * 10.0)));
-
     sampleRate_ = sampleRate;
+    askLatency();   // after setActive, which is when the format promises an answer
     maxBlock_ = maxBlockFrames;
     left_.assign(static_cast<std::size_t>(maxBlockFrames), 0.0f);
     right_.assign(static_cast<std::size_t>(maxBlockFrames), 0.0f);
@@ -1003,7 +1034,36 @@ class Vst3Instance final : public AudioPluginInstance {
   }
 
   bool overran() const override { return bypassed_.load(std::memory_order_relaxed); }
-  int latencyFrames() const override { return latency_; }
+  int latencyFrames() const override { return latency_.load(std::memory_order_relaxed); }
+  void settle() override {
+    if (!processor_ || !component_) {
+      return;
+    }
+    // Knobs and a state it was given reach the processor with a block, so
+    // silent ones carry them over. They say nothing about its speed.
+    const int overruns = overruns_;
+    const bool bypassed = bypassed_.load(std::memory_order_relaxed);
+    std::vector<float> quiet(128);
+    for (int blocks = 0; blocks < 8; ++blocks) {
+      std::fill(quiet.begin(), quiet.end(), 0.0f);
+      process(quiet.data(), std::min(64, maxBlock_));
+      if (ringRead_ == ringWrite_.load(std::memory_order_acquire)) {
+        break;
+      }
+    }
+    overruns_ = overruns;
+    bypassed_.store(bypassed, std::memory_order_relaxed);
+    processor_->setProcessing(false);
+    component_->setActive(false);
+    component_->setActive(true);
+    processor_->setProcessing(true);
+    handler_.latencyMoved.store(false, std::memory_order_relaxed);
+    askLatency();
+  }
+  bool latencyMoved() override {
+    const bool said = handler_.latencyMoved.exchange(false, std::memory_order_acq_rel);
+    return askLatency() || said;
+  }
   void setBudgeted(bool on) override { budgeted_ = on; }
   // The mode is part of the setup, and the setup may only change while the
   // plugin is not active.
@@ -1026,10 +1086,18 @@ class Vst3Instance final : public AudioPluginInstance {
     }
     component_->setActive(true);
     processor_->setProcessing(true);
+    askLatency();   // it may work further ahead with no clock to keep up with
   }
   const PluginDescriptor& descriptor() const override { return descriptor_; }
 
  private:
+  // Capped at ten seconds: past that it is a broken number, not a look-ahead.
+  bool askLatency() {
+    const int now = static_cast<int>(std::min<uint32>(processor_->getLatencySamples(),
+                                                      static_cast<uint32>(sampleRate_ * 10.0)));
+    return latency_.exchange(now, std::memory_order_relaxed) != now;
+  }
+
   void readParameters() {
     if (!controller_) {
       return;
@@ -1069,7 +1137,8 @@ class Vst3Instance final : public AudioPluginInstance {
   std::vector<float> left_, right_, outLeft_, outRight_;
   double sampleRate_ = 48000.0;
   int maxBlock_ = 0;
-  int latency_ = 0;
+  std::atomic<int> latency_ {0};
+  HostComponentHandler handler_;
   bool offline_ = false;
   bool budgeted_ = true;
   bool hasInput_ = true;
