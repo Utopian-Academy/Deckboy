@@ -6569,6 +6569,5 @@ that plugin is an effect: add it to a channel	آن افزونه یک افکت ا
 to slide, the first and the last row need the same effect	برای لغزش، ردیف اول و آخر باید یک افکت داشته باشند
 {1}: loading	{1}: در حال بارگذاری
 opening the plugin...	در حال باز کردن افزونه...
-the plugin has loaded: choose it again for this cue	افزونه بارگذاری شد: آن را دوباره برای این کیو انتخاب کنید
-the plugin has loaded: its slot has changed, choose it again	افزونه بارگذاری شد: اسلات آن تغییر کرده، دوباره انتخابش کنید
 {1} is still loading: it may be waiting on a window of its own	{1} هنوز در حال بارگذاری است: شاید منتظر پنجرهٔ خودش باشد
+{1} has not opened: the render goes on without it	{1} باز نشد: رندر بدون آن ادامه دارد

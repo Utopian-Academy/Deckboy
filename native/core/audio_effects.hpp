@@ -1132,6 +1132,15 @@ struct AudioEffect {
   bool operator==(const AudioEffect&) const = default;
 };
 
+// A PLUGIN'S KNOB THAT NOBODY HAS SET. What the plugin has it at is known only
+// once the plugin is open, and that can take minutes, while its slot has to be
+// in the show from the moment it is chosen. Until then a knob holds this: the
+// middle of its travel on every screen, but a value no hand and no command
+// gives (they come in whole per cents), and one that a saved show keeps. It is
+// never handed to a plugin; where the plugin has the knob takes its place.
+inline constexpr float kPluginKnobUnset = 0.5001f;
+inline bool pluginKnobUnset(float v) { return std::fabs(v - kPluginKnobUnset) < 1e-6f; }
+
 // ── THE HOLE IN THE CHAIN ───────────────────────────────────────────────────
 //
 // This file stays SDL-free, dlopen-free and SDK-free, which is what lets it be

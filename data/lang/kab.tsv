@@ -6485,6 +6485,5 @@ that plugin is an effect: add it to a channel	azegrir-nni d asemdu: rnu-t ɣer u
 to slide, the first and the last row need the same effect	i ucṛuḍu, izirig amezwaru d uneggaru ilaq ad sɛun yiwen n usemdu
 {1}: loading	{1}: asali
 opening the plugin...	alday n usiɣzef...
-the plugin has loaded: choose it again for this cue	asiɣzef yuli: fren-it tikkelt nniḍen i cue-agi
-the plugin has loaded: its slot has changed, choose it again	asiɣzef yuli: amkan-is ibeddel, fren-it tikkelt nniḍen
 {1} is still loading: it may be waiting on a window of its own	{1} mazal yettali: ahat yettraǧu asfaylu-ines
+{1} has not opened: the render goes on without it	{1} ur yeldi ara: asuffeɣ yettkemmil war-s

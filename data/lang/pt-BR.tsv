@@ -6502,6 +6502,5 @@ that plugin is an effect: add it to a channel	esse plugin é um efeito: adicione
 to slide, the first and the last row need the same effect	para deslizar, a primeira e a última linha precisam do mesmo efeito
 {1}: loading	{1}: carregando
 opening the plugin...	abrindo o plugin...
-the plugin has loaded: choose it again for this cue	o plugin carregou: escolha-o de novo para este cue
-the plugin has loaded: its slot has changed, choose it again	o plugin carregou: o slot mudou, escolha-o de novo
 {1} is still loading: it may be waiting on a window of its own	{1} ainda está carregando: pode estar esperando uma janela própria
+{1} has not opened: the render goes on without it	{1} não abriu: a renderização continua sem ele

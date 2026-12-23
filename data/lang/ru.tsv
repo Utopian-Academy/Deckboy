@@ -6557,6 +6557,5 @@ that plugin is an effect: add it to a channel	этот плагин — эффе
 to slide, the first and the last row need the same effect	для плавного перехода в первой и последней строке нужен один и тот же эффект
 {1}: loading	{1}: загрузка
 opening the plugin...	открытие плагина...
-the plugin has loaded: choose it again for this cue	плагин загружен: выберите его снова для этого cue
-the plugin has loaded: its slot has changed, choose it again	плагин загружен: его слот изменился, выберите его снова
 {1} is still loading: it may be waiting on a window of its own	{1} всё ещё загружается: возможно, ждёт своего окна
+{1} has not opened: the render goes on without it	{1} не открылся: рендер продолжается без него

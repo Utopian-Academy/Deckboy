@@ -563,7 +563,9 @@ struct PluginOpener::Impl {
   struct Job {
     PluginOpener::Status status = PluginOpener::Status::Idle;
     std::unique_ptr<AudioPluginInstance> ready;
-    std::chrono::steady_clock::time_point started {};
+    std::chrono::steady_clock::time_point started {};   // or, once ready, since when
+    bool told = false;
+    std::string id;
   };
   mutable std::mutex mutex;
   std::map<std::string, Job> jobs;
@@ -595,6 +597,8 @@ PluginOpener::Status PluginOpener::request(const std::string& id, double rate, i
     if (job.status != Status::Idle) return job.status;
     job.status = Status::Opening;
     job.started = std::chrono::steady_clock::now();
+    job.id = id;
+    job.told = false;
   }
   std::thread([&m, k, id, rate, block] {
 #if defined(_WIN32)
@@ -613,6 +617,7 @@ PluginOpener::Status PluginOpener::request(const std::string& id, double rate, i
       Impl::Job& job = m.jobs[k];
       job.status = opened ? Status::Ready : Status::Failed;
       job.ready = std::move(opened);
+      job.started = std::chrono::steady_clock::now();
     }
     m.finished.fetch_add(1);
 #if defined(_WIN32)
@@ -653,6 +658,7 @@ void PluginOpener::giveBack(const std::string& id, double rate, int block, std::
     } else {
       job.status = Status::Ready;
       job.ready = std::move(instance);
+      job.started = std::chrono::steady_clock::now();
     }
   }
 }
@@ -670,6 +676,36 @@ double PluginOpener::openingSeconds(const std::string& id, double rate, int bloc
   const auto it = m.jobs.find(Impl::key(id, rate, block));
   if (it == m.jobs.end() || it->second.status != Status::Opening) return 0.0;
   return std::chrono::duration<double>(std::chrono::steady_clock::now() - it->second.started).count();
+}
+
+std::vector<std::string> PluginOpener::slowerThan(double seconds) {
+  Impl& m = impl();
+  std::vector<std::string> out;
+  std::lock_guard<std::mutex> lock(m.mutex);
+  for (auto& [k, job] : m.jobs) {
+    if (job.status != Status::Opening || job.told) continue;
+    if (std::chrono::duration<double>(std::chrono::steady_clock::now() - job.started).count() <= seconds) continue;
+    job.told = true;
+    out.push_back(job.id);
+  }
+  return out;
+}
+
+void PluginOpener::closeUnclaimed(double seconds) {
+  Impl& m = impl();
+  std::vector<std::unique_ptr<AudioPluginInstance>> closing;   // outside the lock: closing one can take a while too
+  {
+    std::lock_guard<std::mutex> lock(m.mutex);
+    for (auto it = m.jobs.begin(); it != m.jobs.end();) {
+      const Impl::Job& job = it->second;
+      if (job.status == Status::Ready && std::chrono::duration<double>(std::chrono::steady_clock::now() - job.started).count() > seconds) {
+        closing.push_back(std::move(it->second.ready));
+        it = m.jobs.erase(it);
+      } else {
+        ++it;
+      }
+    }
+  }
 }
 
 std::uint64_t PluginOpener::finished() const {

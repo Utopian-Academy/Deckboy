@@ -6475,6 +6475,5 @@ that plugin is an effect: add it to a channel	cette extension est un effet : ajo
 to slide, the first and the last row need the same effect	pour glisser, la première et la dernière ligne doivent avoir le même effet
 {1}: loading	{1} : chargement
 opening the plugin...	ouverture du plugin...
-the plugin has loaded: choose it again for this cue	le plugin est chargé : choisissez-le à nouveau pour ce cue
-the plugin has loaded: its slot has changed, choose it again	le plugin est chargé : son emplacement a changé, choisissez-le à nouveau
 {1} is still loading: it may be waiting on a window of its own	{1} est encore en chargement : il attend peut-être sa propre fenêtre
+{1} has not opened: the render goes on without it	{1} ne s'est pas ouvert : le rendu continue sans lui

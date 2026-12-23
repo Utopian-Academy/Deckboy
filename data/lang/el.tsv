@@ -6543,6 +6543,5 @@ that plugin is an effect: add it to a channel	αυτό το πρόσθετο ε�
 to slide, the first and the last row need the same effect	για ολίσθηση, η πρώτη και η τελευταία σειρά χρειάζονται το ίδιο εφέ
 {1}: loading	{1}: φόρτωση
 opening the plugin...	άνοιγμα του πρόσθετου...
-the plugin has loaded: choose it again for this cue	το πρόσθετο φορτώθηκε: επίλεξέ το ξανά για αυτό το cue
-the plugin has loaded: its slot has changed, choose it again	το πρόσθετο φορτώθηκε: η θέση του άλλαξε, επίλεξέ το ξανά
 {1} is still loading: it may be waiting on a window of its own	το {1} φορτώνει ακόμα: ίσως περιμένει δικό του παράθυρο
+{1} has not opened: the render goes on without it	Το {1} δεν άνοιξε: η απόδοση συνεχίζει χωρίς αυτό

@@ -6461,6 +6461,5 @@ that plugin is an effect: add it to a channel	ປລັກອິນນັ້ນ�
 to slide, the first and the last row need the same effect	ເພື່ອເລື່ອນ, ແຖວທຳອິດ ແລະ ແຖວສຸດທ້າຍຕ້ອງມີເອັບເຟັກດຽວກັນ
 {1}: loading	{1}: ກຳລັງໂຫຼດ
 opening the plugin...	ກຳລັງເປີດ plugin...
-the plugin has loaded: choose it again for this cue	plugin ໂຫຼດແລ້ວ: ເລືອກມັນອີກເທື່ອສຳລັບ cue ນີ້
-the plugin has loaded: its slot has changed, choose it again	plugin ໂຫຼດແລ້ວ: ຊ່ອງຂອງມັນປ່ຽນແລ້ວ, ເລືອກມັນອີກເທື່ອ
 {1} is still loading: it may be waiting on a window of its own	{1} ຍັງກຳລັງໂຫຼດ: ມັນອາດລໍຖ້າໜ້າຕ່າງຂອງມັນເອງ
+{1} has not opened: the render goes on without it	{1} ບໍ່ໄດ້ເປີດ: ການສົ່ງອອກສືບຕໍ່ໂດຍບໍ່ມີມັນ

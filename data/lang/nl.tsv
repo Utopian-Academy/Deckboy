@@ -6473,6 +6473,5 @@ that plugin is an effect: add it to a channel	die plug-in is een effect: voeg he
 to slide, the first and the last row need the same effect	om te glijden hebben de eerste en de laatste rij hetzelfde effect nodig
 {1}: loading	{1}: laden
 opening the plugin...	plug-in openen...
-the plugin has loaded: choose it again for this cue	de plug-in is geladen: kies hem opnieuw voor deze cue
-the plugin has loaded: its slot has changed, choose it again	de plug-in is geladen: het slot is gewijzigd, kies hem opnieuw
 {1} is still loading: it may be waiting on a window of its own	{1} wordt nog geladen: wacht misschien op een eigen venster
+{1} has not opened: the render goes on without it	{1} is niet geopend: het renderen gaat verder zonder

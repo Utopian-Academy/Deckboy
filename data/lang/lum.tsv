@@ -6568,6 +6568,5 @@ that plugin is an effect: add it to a channel	sa novjana patakora: lani kae kana
 to slide, the first and the last row need the same effect	tisa, rana una o rana fina pel tama patakora
 {1}: loading	{1}: tirpona
 opening the plugin...	fesi novjana...
-the plugin has loaded: choose it again for this cue	novjana pono: piki novtok go veka nakae
-the plugin has loaded: its slot has changed, choose it again	novjana pono: kaea sova seto, piki novtok
 {1} is still loading: it may be waiting on a window of its own	{1} va pono: pel peni fena sova
+{1} has not opened: the render goes on without it	{1} vafesi: vekagra novtiri va nakae

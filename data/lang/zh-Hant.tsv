@@ -6550,6 +6550,5 @@ that plugin is an effect: add it to a channel	該外掛是效果器：請把它�
 to slide, the first and the last row need the same effect	要滑動，第一列和最後一列需要相同的效果
 {1}: loading	{1}：載入中
 opening the plugin...	正在開啟外掛...
-the plugin has loaded: choose it again for this cue	外掛已載入：請為此 cue 重新選擇
-the plugin has loaded: its slot has changed, choose it again	外掛已載入：其插槽已變更，請重新選擇
 {1} is still loading: it may be waiting on a window of its own	{1} 仍在載入：可能正在等待它自己的視窗
+{1} has not opened: the render goes on without it	{1} 沒有開啟：算圖會在沒有它的情況下繼續

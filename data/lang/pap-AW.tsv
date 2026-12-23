@@ -6516,6 +6516,5 @@ that plugin is an effect: add it to a channel	e plugin ey ta un efecto: agrege n
 to slide, the first and the last row need the same effect	pa slip, e prome y e ultimo rij mester tin e mesun efecto
 {1}: loading	{1}: ta carga
 opening the plugin...	ta habri e plugin...
-the plugin has loaded: choose it again for this cue	e plugin a carga: cohe e di nobo pa e cue aki
-the plugin has loaded: its slot has changed, choose it again	e plugin a carga: su luga a cambia, cohe e di nobo
 {1} is still loading: it may be waiting on a window of its own	{1} ta carga ainda: kisas e ta warda su mes bentana
+{1} has not opened: the render goes on without it	{1} no a habri: e render ta sigui sin dje

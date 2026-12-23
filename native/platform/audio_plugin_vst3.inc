@@ -1187,22 +1187,31 @@ class Vst3Instance final : public AudioPluginInstance {
 namespace {
 
 // Modules are shared: two cues using the same reverb load it once.
+// Each path has a lock of its own: a plugin that never gets through its own
+// loading holds up nobody but those that want the same one.
 std::shared_ptr<Vst3Module> moduleFor(const std::string& path) {
+  struct Shared {
+    std::mutex mutex;
+    std::weak_ptr<Vst3Module> module;
+  };
   static std::mutex mutex;
-  static std::vector<std::pair<std::string, std::weak_ptr<Vst3Module>>> cache;
-  std::lock_guard<std::mutex> lock(mutex);
-  for (auto& entry : cache) {
-    if (entry.first == path) {
-      if (auto live = entry.second.lock()) {
-        return live;
-      }
-    }
+  static std::map<std::string, std::shared_ptr<Shared>> cache;
+  std::shared_ptr<Shared> entry;
+  {
+    std::lock_guard<std::mutex> lock(mutex);
+    auto& known = cache[path];
+    if (!known) known = std::make_shared<Shared>();
+    entry = known;
+  }
+  std::lock_guard<std::mutex> lock(entry->mutex);
+  if (auto live = entry->module.lock()) {
+    return live;
   }
   auto module = std::make_shared<Vst3Module>(dbfs::path(path));
   if (!module->valid()) {
     return nullptr;
   }
-  cache.emplace_back(path, module);
+  entry->module = module;
   return module;
 }
 

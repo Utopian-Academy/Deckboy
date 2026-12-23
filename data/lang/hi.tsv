@@ -6558,6 +6558,5 @@ that plugin is an effect: add it to a channel	वह प्लगइन एक �
 to slide, the first and the last row need the same effect	स्लाइड के लिए पहली और आख़िरी पंक्ति में एक ही इफ़ेक्ट होना चाहिए
 {1}: loading	{1}: लोड हो रहा है
 opening the plugin...	प्लगइन खुल रहा है...
-the plugin has loaded: choose it again for this cue	प्लगइन लोड हो गया: इस क्यू के लिए इसे फिर चुनें
-the plugin has loaded: its slot has changed, choose it again	प्लगइन लोड हो गया: इसका स्लॉट बदल गया है, इसे फिर चुनें
 {1} is still loading: it may be waiting on a window of its own	{1} अब भी लोड हो रहा है: शायद यह अपनी विंडो का इंतज़ार कर रहा है
+{1} has not opened: the render goes on without it	{1} नहीं खुला: रेंडर इसके बिना जारी है

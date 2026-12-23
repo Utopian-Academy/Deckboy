@@ -1574,7 +1574,10 @@ and shows one strip under it: the channel the cursor is on, or any strip you
 press. **+ EFFECT** adds one of Deckboy's audio effects or a **VST3 plugin**, up
 to eight in a row. Press or drag a knob to set it. **ON** switches an effect
 off and keeps its settings, **<** and **>** move it, and **x** takes it out. A
-plugin shows its first four knobs here; the rest are set over the wire. A
+plugin shows its first four knobs here; the rest are set over the wire. While a
+plugin loads its slot says so and the song plays without it; knobs you turn
+meanwhile are kept. RENDER waits up to a minute for a plugin and then goes on
+without it, and says which one is missing. A
 plugin that holds the sound back (a look-ahead limiter, say) does not put its
 channel late: the other channels wait for it, and so does the picture.
 
@@ -3478,6 +3481,11 @@ clicking through the PA. A show that opens on a machine missing one of its
 plugins keeps the slot, the settings and the name, and says which plugin it
 cannot find. A plugin that looks ahead (a linear-phase EQ, a look-ahead
 limiter) says how late its sound comes back, and the picture waits for it.
+
+A plugin can take seconds to open. The desk carries on, the slot says
+**loading**, and the cue's sound passes through until the plugin is there. One
+that takes more than four seconds is named: some wait for an answer in a window
+of their own, a licence for instance.
 
 Set `DECKBOY_VST3_PATH` to a folder of your own to have it searched as well,
 before the usual ones (several, with `;` between them on Windows and `:`

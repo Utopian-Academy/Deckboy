@@ -453,6 +453,24 @@ int main(int argc, char** argv) {
       check(ms < 50.0 && (now == PluginRack::State::Loading || now == PluginRack::State::Running),
             "the show does not wait for a plugin to open", num(ms) + " ms");
       settled(fresh, first);
+      // A knob nobody has set is where the plugin has it; one that was, stays.
+      Song chosen = withPlugin(0.25f, 0, 0);
+      for (float* knob : {&chosen.channels[0].strip.fx[0].paramB, &chosen.channels[0].strip.fx[0].paramC, &chosen.channels[0].strip.fx[0].paramD}) *knob = afx::kPluginKnobUnset;
+      const Song kept = parseSong(formatSong(chosen)).song;
+      check(afx::pluginKnobUnset(kept.channels[0].strip.fx[0].paramB), "a knob nobody has set is that in the show file too", num(kept.channels[0].strip.fx[0].paramB));
+      PluginRack unset(48000.0, false);
+      settled(unset, chosen);
+      const auto& knobs = chosen.channels[0].strip.fx[0];
+      check(knobs.paramA == 0.25f && knobs.paramB == 0.0f && knobs.paramD == 0.0f, "and takes the plugin's own once it has opened", num(knobs.paramA) + " " + num(knobs.paramB));
+      // A RENDER waits, and gives one up that never opens.
+      PluginRack made(48000.0, true);
+      std::string late;
+      made.buildWaiting(chosen, 10.0, [&](const std::string& which) { late = which; });
+      check(made.state(StripRef {StripRef::Channel, 0}, 0) == PluginRack::State::Running && late.empty(), "a render waits for its plugins", late);
+      made.reopen(StripRef {StripRef::Channel, 0}, 0);
+      made.buildWaiting(chosen, -1.0, [&](const std::string& which) { late = which; });
+      check(made.state(StripRef {StripRef::Channel, 0}, 0) == PluginRack::State::Running || (late == id && made.takeMissing().size() == 1),
+            "and not longer than it is told to", late);
       check(fresh.state(StripRef {StripRef::Channel, 0}, 0) == PluginRack::State::Running, "and a later build has it running");
     }
     if (!id.empty()) {
@@ -477,7 +495,7 @@ int main(int argc, char** argv) {
         PluginRack opened(48000.0, true);
         rack.capture(p.song);
         Song kept = p.song;
-        check(opened.build(kept)->latency == 4800, "opened with that setting, it is that late from the start");
+        check(settled(opened, kept)->latency == 4800, "opened with that setting, it is that late from the start");
       }
       p.song.channels[0].strip.fx[0].paramD = 0.0f;
       // Moved along the chain, and to another strip: the same one, still open.
@@ -528,7 +546,7 @@ int main(int argc, char** argv) {
       PluginRack offline(48000.0, true);
       Song s = withPlugin(0.25f, 0, 1.0f);
       Player r(s, sine(440, 1.0, 0.2f), quiet);
-      r.e.mixer().setRig(offline.build(r.song));
+      r.e.mixer().setRig(settled(offline, r.song));
       r.e.play(Engine::Mode::Song);
       r.render(0.3);
       check(offline.state(StripRef {StripRef::Channel, 0}, 0) == PluginRack::State::Running &&

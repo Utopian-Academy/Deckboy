@@ -208,6 +208,11 @@ class PluginOpener {
   void forget(const std::string& id, double rate, int block);
   // How long it has been opening, in seconds; 0 when it is not.
   double openingSeconds(const std::string& id, double rate, int block) const;
+  // Those that have been opening for longer than this, each said once.
+  std::vector<std::string> slowerThan(double seconds);
+  // Close the ones that were opened and that nobody has taken since: the slot
+  // was given another plugin, or the song it was for is gone. Main thread.
+  void closeUnclaimed(double seconds);
   // Bumped every time an open finishes: a caller with nothing to do until one
   // does compares this rather than asking about each id every frame.
   std::uint64_t finished() const;

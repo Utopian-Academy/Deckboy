@@ -6550,6 +6550,5 @@ that plugin is an effect: add it to a channel	该插件是效果器：请把它�
 to slide, the first and the last row need the same effect	要滑动，第一行和最后一行需要相同的效果
 {1}: loading	{1}：正在加载
 opening the plugin...	正在打开插件...
-the plugin has loaded: choose it again for this cue	插件已加载：请为此 cue 重新选择
-the plugin has loaded: its slot has changed, choose it again	插件已加载：其插槽已更改，请重新选择
 {1} is still loading: it may be waiting on a window of its own	{1} 仍在加载：可能正在等待它自己的窗口
+{1} has not opened: the render goes on without it	{1} 没有打开：渲染将在没有它的情况下继续

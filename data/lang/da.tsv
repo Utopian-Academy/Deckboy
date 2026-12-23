@@ -6484,6 +6484,5 @@ that plugin is an effect: add it to a channel	det plugin er en effekt: føj det 
 to slide, the first and the last row need the same effect	for at glide skal den første og den sidste række have samme effekt
 {1}: loading	{1}: indlæser
 opening the plugin...	åbner pluginnet...
-the plugin has loaded: choose it again for this cue	pluginnet er indlæst: vælg det igen til denne cue
-the plugin has loaded: its slot has changed, choose it again	pluginnet er indlæst: dets slot er ændret, vælg det igen
 {1} is still loading: it may be waiting on a window of its own	{1} indlæser stadig: det venter måske på sit eget vindue
+{1} has not opened: the render goes on without it	{1} er ikke åbnet: renderingen fortsætter uden det

@@ -6549,6 +6549,5 @@ that plugin is an effect: add it to a channel	tuo liitännäinen on efekti: lis�
 to slide, the first and the last row need the same effect	liukuun ensimmäisellä ja viimeisellä rivillä on oltava sama efekti
 {1}: loading	{1}: ladataan
 opening the plugin...	avataan liitännäistä...
-the plugin has loaded: choose it again for this cue	liitännäinen on ladattu: valitse se uudelleen tälle cuelle
-the plugin has loaded: its slot has changed, choose it again	liitännäinen on ladattu: sen paikka on muuttunut, valitse se uudelleen
 {1} is still loading: it may be waiting on a window of its own	{1} latautuu yhä: se voi odottaa omaa ikkunaansa
+{1} has not opened: the render goes on without it	{1} ei avautunut: renderöinti jatkuu ilman sitä

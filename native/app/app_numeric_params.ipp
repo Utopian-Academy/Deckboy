@@ -1122,6 +1122,9 @@ std::string audioPluginSlotLabel(const deckboy::audiofx::AudioEffect& fx) {
   if (fx.pluginId.empty()) {
     return "choose...";
   }
+  if (deckboy::platform::audioplugin::PluginOpener::get().openingSeconds(fx.pluginId, 48000.0, 2048) > 0.0) {
+    return deckboy::core::i18n::format("{1}: loading", {pluginFileLabel(fx.pluginId)});
+  }
   for (const auto& d : audioPluginCatalog_) {
     if (d.id == fx.pluginId) {
       return d.vendor.empty() ? d.name : (d.vendor + " " + d.name);
@@ -1181,108 +1184,92 @@ bool audioPluginChoices(std::vector<std::pair<std::string, std::string>>& choice
   return true;
 }
 
-// A plugin into a slot, with its controls where the plugin has them. False
-// when it will not load. THE PARAMETERS COME FROM THE PLUGIN. Deckboy's own
-// effects arrive at audioEffectDefaults, but a plugin's idea of neutral is its
-// own -- a compressor at 50% threshold is not the same claim as a filter at
-// 50%. So the four mapped controls are seeded by opening the plugin once,
-// here, on the main thread, and reading what it says its defaults are.
+// THE KNOBS OF A PLUGIN IN A CUE. Deckboy's own effects arrive at
+// audioEffectDefaults, but a plugin's idea of neutral is its own -- a
+// compressor at 50% threshold is not the same claim as a filter at 50%. So the
+// four mapped controls come from the plugin, and it can take seconds, or for
+// ever, to open and say so.
 //
-// NOT ON THE MAIN THREAD ANY MORE (2026-12-23): the plugin is opened by the
-// PluginOpener on a thread of its own. Still opening: false with `opening`
-// set, and the caller asks again when it is ready (waitForPlugin). The probe
-// is given back afterwards, so the chain that plays it takes this instance
-// rather than opening the plugin a second time.
-enum class PluginProbe { Ready, Opening, Failed };
+// THE SLOT HOLDS ITS PLUGIN FROM THE MOMENT IT IS CHOSEN, with the knobs at
+// "nobody has set this" (audiofx::kPluginKnobUnset). Once the plugin is open
+// they are filled in, in every cue that has it, but for those that were set
+// meanwhile. Nothing is put anywhere later, so nothing can land in a slot that
+// was given another plugin since, or in another show.
 static constexpr double kProbeRate = 48000.0;
 static constexpr int kProbeBlock = 2048;   // the rack's and the engine's block, so the key is theirs
-PluginProbe probeAudioPlugin(const std::string& id,
-                             std::unique_ptr<deckboy::platform::audioplugin::AudioPluginInstance>& out) {
-  using Opener = deckboy::platform::audioplugin::PluginOpener;
-  auto& opener = Opener::get();
-  out = opener.take(id, kProbeRate, kProbeBlock);
-  if (out) return PluginProbe::Ready;
-  const auto status = opener.request(id, kProbeRate, kProbeBlock);
-  if (status == Opener::Status::Ready) out = opener.take(id, kProbeRate, kProbeBlock);
-  if (out) return PluginProbe::Ready;
-  if (status == Opener::Status::Failed) {
-    opener.forget(id, kProbeRate, kProbeBlock);   // asked for again, it is tried again
-    return PluginProbe::Failed;
-  }
-  return PluginProbe::Opening;
-}
-void giveBackProbe(const std::string& id, std::unique_ptr<deckboy::platform::audioplugin::AudioPluginInstance> probe) {
-  deckboy::platform::audioplugin::PluginOpener::get().giveBack(id, kProbeRate, kProbeBlock, std::move(probe));
+std::set<std::string> pluginKnobsWanted_;  // ids of plugins in cues whose knobs are not known yet
+
+static std::string pluginFileLabel(const std::string& id) {
+  const std::size_t slash = id.find_last_of("/\\");
+  std::string name = slash == std::string::npos ? id : id.substr(slash + 1);
+  if (name.size() > 5 && name.compare(name.size() - 5, 5, ".vst3") == 0) name.resize(name.size() - 5);
+  return name;
 }
 
-// Something to do once a plugin has finished opening (or failed to): it is
-// called again then, and this time the plugin is there. A plugin still opening
-// after four seconds is said once, by name: chipsounds sat for over five
-// minutes waiting on a window of its own.
-struct PendingPluginOpen {
-  std::string id;
-  std::function<void()> again;
-  bool told = false;
-};
-std::vector<PendingPluginOpen> pendingPluginOpens_;
-void waitForPlugin(const std::string& id, std::function<void()> again) {
-  pendingPluginOpens_.push_back(PendingPluginOpen {id, std::move(again), false});
+void fillPluginKnobs(const std::string& id, const std::vector<deckboy::platform::audioplugin::PluginParameter>& all) {
+  float defaults[4] = {0.5f, 0.5f, 0.5f, 0.5f};
+  int taken = 0;
+  for (const auto& p : all) {
+    if (!p.automatable) continue;
+    if (taken >= 4) break;
+    defaults[taken++] = static_cast<float>(std::clamp(p.defaultValue, 0.0, 1.0));
+  }
+  for (auto& deck : project_.decks) {
+    for (auto& cue : deck.cues) {
+      for (auto& fx : cue.audioEffects) {
+        if (fx.kind != deckboy::audiofx::AudioEffectKind::Plugin || fx.pluginId != id) continue;
+        float* const knobs[4] = {&fx.paramA, &fx.paramB, &fx.paramC, &fx.paramD};
+        for (int k = 0; k < 4; ++k) {
+          if (deckboy::audiofx::pluginKnobUnset(*knobs[k])) *knobs[k] = defaults[k];
+        }
+      }
+    }
+  }
 }
-void servicePendingPluginOpens() {
+
+// Once a frame: what has opened since, and what is taking its time.
+void servicePluginOpener() {
   using Opener = deckboy::platform::audioplugin::PluginOpener;
   auto& opener = Opener::get();
-  std::vector<std::function<void()>> ready;
-  for (auto it = pendingPluginOpens_.begin(); it != pendingPluginOpens_.end();) {
-    if (opener.status(it->id, kProbeRate, kProbeBlock) == Opener::Status::Opening) {
-      if (!it->told && opener.openingSeconds(it->id, kProbeRate, kProbeBlock) > 4.0) {
-        it->told = true;
-        std::string name = it->id.substr(it->id.find_last_of("/\\") == std::string::npos ? 0 : it->id.find_last_of("/\\") + 1);
-        if (name.size() > 5 && name.compare(name.size() - 5, 5, ".vst3") == 0) name.resize(name.size() - 5);
-        triggerToastTranslated(deckboy::core::i18n::format("{1} is still loading: it may be waiting on a window of its own", {name}),
-                               ToastKind::Warning, kToastReadableMs);
+  for (auto it = pluginKnobsWanted_.begin(); it != pluginKnobsWanted_.end();) {
+    const std::string id = *it;
+    // The cue on air may have taken it already: ask that one.
+    std::shared_ptr<deckboy::platform::audioplugin::AudioPluginInstance> live;
+    for (int d = 0; d < static_cast<int>(project_.decks.size()) && !live; ++d) {
+      MediaEngine* const engine = mediaEngineForDeck(d);
+      for (int slot = 0; engine && slot < 8 && !live; ++slot) {
+        auto one = engine->audioPluginForSlot(slot);
+        if (one && one->descriptor().id == id) live = one;
       }
+    }
+    if (live) {
+      fillPluginKnobs(id, live->parameters());
+      triggerToast("loaded " + live->descriptor().name);
+      it = pluginKnobsWanted_.erase(it);
+      continue;
+    }
+    const auto status = opener.request(id, kProbeRate, kProbeBlock);
+    if (status == Opener::Status::Opening) {
       ++it;
       continue;
     }
-    ready.push_back(std::move(it->again));
-    it = pendingPluginOpens_.erase(it);
-  }
-  for (auto& again : ready) again();   // after the loop: one may wait again
-}
-
-bool seedPluginSlot(deckboy::audiofx::AudioEffect& fx, const std::string& id, std::string& name, bool& opening) {
-  float seeded[4] = {0.5f, 0.5f, 0.5f, 0.5f};
-  name = "none";
-  opening = false;
-  if (!id.empty()) {
-    std::unique_ptr<deckboy::platform::audioplugin::AudioPluginInstance> probe;
-    const PluginProbe got = probeAudioPlugin(id, probe);
-    if (got != PluginProbe::Ready) {
-      opening = got == PluginProbe::Opening;
-      return false;
+    if (auto probe = opener.take(id, kProbeRate, kProbeBlock)) {
+      fillPluginKnobs(id, probe->parameters());
+      triggerToast("loaded " + probe->descriptor().name);
+      opener.giveBack(id, kProbeRate, kProbeBlock, std::move(probe));   // the cue that plays it takes this one
+    } else {
+      fillPluginKnobs(id, {});
+      triggerToast("could not load that plugin", ToastKind::Warning, kToastReadableMs);
     }
-    int taken = 0;
-    for (const auto& p : probe->parameters()) {
-      if (!p.automatable) {
-        continue;
-      }
-      if (taken >= 4) {
-        break;
-      }
-      seeded[taken++] = static_cast<float>(std::clamp(p.defaultValue, 0.0, 1.0));
-    }
-    name = probe->descriptor().name;
-    giveBackProbe(id, std::move(probe));   // the chain that plays it takes this one
+    it = pluginKnobsWanted_.erase(it);
   }
-  fx.pluginId = id;
-  // A different plugin's state means nothing to this one, and handing it over
-  // is how a plugin ends up in a state its own author never saw.
-  fx.pluginState.clear();
-  fx.paramA = seeded[0];
-  fx.paramB = seeded[1];
-  fx.paramC = seeded[2];
-  fx.paramD = seeded[3];
-  return true;
+  // Said once, by name: chipsounds sat for over five minutes waiting on a
+  // window of its own.
+  for (const std::string& id : opener.slowerThan(4.0)) {
+    triggerToastTranslated(deckboy::core::i18n::format("{1} is still loading: it may be waiting on a window of its own", {pluginFileLabel(id)}),
+                           ToastKind::Warning, kToastReadableMs);
+  }
+  opener.closeUnclaimed(60.0);
 }
 
 // The plugin a remote command means: its id, its name, or part of its name.
@@ -1334,30 +1321,17 @@ void audioEffectStackChoosePlugin(int index) {
                [this, index](const std::string& id) { audioEffectStackPutPlugin(index, id); });
 }
 
-// The plugin into slot `index` of the selected cues. Still opening: done when
-// it has opened, for the same cue only -- the operator may have moved on, and
-// putting it into whatever is selected by then would be a surprise.
-void audioEffectStackPutPlugin(int index, const std::string& id, const std::string& forCue = {}) {
-  const Cue* selected = selectedCueMutable();
-  const std::string cueId = selected ? selected->id : std::string();
-  if (!forCue.empty() && forCue != cueId) {
-    triggerToast("the plugin has loaded: choose it again for this cue");
-    return;
+// The plugin into slot `index` of the selected cues, from now on.
+void audioEffectStackPutPlugin(int index, const std::string& id) {
+  deckboy::audiofx::AudioEffect chosen;
+  chosen.pluginId = id;
+  chosen.paramA = chosen.paramB = chosen.paramC = chosen.paramD = id.empty() ? 0.5f : deckboy::audiofx::kPluginKnobUnset;
+  if (!id.empty()) {
+    deckboy::platform::audioplugin::PluginOpener::get().forget(id, kProbeRate, kProbeBlock);   // it would not open: try it again
+    pluginKnobsWanted_.insert(id);
   }
-  deckboy::audiofx::AudioEffect seeded;
-  std::string name;
-  bool opening = false;
-  if (!seedPluginSlot(seeded, id, name, opening)) {
-    if (opening) {
-      triggerToast("opening the plugin...");
-      waitForPlugin(id, [this, index, id, cueId] { audioEffectStackPutPlugin(index, id, cueId.empty() ? std::string("-") : cueId); });
-      return;
-    }
-    triggerToast("could not load that plugin");
-    return;
-  }
-  audioEffectStackSetPlugin(index, seeded);
-  triggerToast(id.empty() ? "plugin slot cleared" : ("loaded " + name));
+  audioEffectStackSetPlugin(index, chosen);
+  triggerToast(id.empty() ? "plugin slot cleared" : "opening the plugin...");
 }
 
 // The plugin and its four controls into that slot of every selected cue.

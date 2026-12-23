@@ -6449,6 +6449,5 @@ that plugin is an effect: add it to a channel	he hopena kēlā pākuʻi: hoʻohu
 to slide, the first and the last row need the same effect	no ka paheʻe ʻana, pono e like ka hopena o ka lālani mua a me ka lālani hope
 {1}: loading	{1}: ke hoʻouka nei
 opening the plugin...	ke wehe nei i ka polokalamu hoʻohui...
-the plugin has loaded: choose it again for this cue	ua hoʻouka ʻia ka polokalamu hoʻohui: e koho hou iā ia no kēia cue
-the plugin has loaded: its slot has changed, choose it again	ua hoʻouka ʻia ka polokalamu hoʻohui: ua loli kona wahi, e koho hou iā ia
 {1} is still loading: it may be waiting on a window of its own	ke hoʻouka mau nei ʻo {1}: ke kali paha ia i kona puka aniani ponoʻī
+{1} has not opened: the render goes on without it	ʻAʻole i wehe ʻo {1}: hoʻomau ka hoʻopuka me ka loaʻa ʻole ona

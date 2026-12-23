@@ -6539,6 +6539,5 @@ that plugin is an effect: add it to a channel	leyo plugin iwumphumela: yengeze e
 to slide, the first and the last row need the same effect	ukuze ushelele, umugqa wokuqala nowokugcina kudingeka ube nomphumela ofanayo
 {1}: loading	{1}: iyalayisha
 opening the plugin...	kuvulwa i-plugin...
-the plugin has loaded: choose it again for this cue	i-plugin ilayishiwe: yikhethe futhi kule cue
-the plugin has loaded: its slot has changed, choose it again	i-plugin ilayishiwe: isikhala sayo sishintshile, yikhethe futhi
 {1} is still loading: it may be waiting on a window of its own	{1} isalayisha: kungenzeka ilinde iwindi layo
+{1} has not opened: the render goes on without it	I-{1} ayizange ivuleke: ukukhipha kuyaqhubeka ngaphandle kwayo

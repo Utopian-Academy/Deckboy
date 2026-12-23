@@ -6078,6 +6078,10 @@ MediaEngine::reconcileAudioPlugins(const Cue* cue) {
       if (taken >= 4) {
         break;
       }
+      if (deckboy::audiofx::pluginKnobUnset(mapped[taken])) {
+        ++taken;   // nobody has set it: it stays where the plugin has it
+        continue;
+      }
       const double want = static_cast<double>(mapped[taken]);
       // Only when it MOVED. Pushing four parameters sixty times a second would
       // fight a plugin's own editor for control of them.
