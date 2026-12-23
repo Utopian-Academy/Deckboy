@@ -5380,7 +5380,12 @@
     // The mixer over the wire, so it can be driven from a controller and
     // tested from a script. A crossfader is a fader, and a fader is the one
     // control nobody wants to be reaching for with a mouse.
+    if (command == "DECKEQ") {   // the focused playlist's isolator EQ (app_dj_mix.ipp)
+      handleDeckEqCommand(parts);
+      return;
+    }
     if (command == "VJ") {
+      if (handleVjSoundCommand(parts)) return;   // VJ SOUND: the crossfader on sound (app_dj_mix.ipp)
       const std::string sub = parts.size() < 2 ? std::string("STATUS") : toUpper(parts[1]);
       if (sub == "ON" || sub == "OFF") {
         setVjMode(sub == "ON");
@@ -7569,6 +7574,18 @@
           if (!hold) {
             endPatchScrub();
             endMotionZoneDrag();
+            // A value cell decides on the release too: a press that never
+            // moved is a click and runs the cell's own action (the exact-entry
+            // editor, or a row's KILL), as the real mouse-up does in
+            // app_update.ipp. Without this a click on a value did nothing
+            // over the wire, though it worked with a mouse.
+            if (valueScrubPending_ && !valueScrubEngaged_) {
+              valueScrubPending_ = false;
+              if (activeValueScrub_.hasClickAction) {
+                lastInlineEditorAnchorRect_ = activeValueScrub_.rect;
+                dispatchQuickAction(activeValueScrub_.clickAction, activeValueScrub_.param);
+              }
+            }
           }
         }
         // Reports WHICH modal was up afterwards. A click that lands on a

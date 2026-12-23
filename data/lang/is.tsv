@@ -6519,6 +6519,18 @@ the tracker source fills its output's shape	tracker-uppsprettan fyllir lögun ú
 the tracker source is 9:16, as PoopTracker's video	tracker-uppsprettan er 9:16, eins og myndskeið PoopTracker
 there is no {1}xx effect here	hér eru engin {1}xx-áhrif
 the demo song is not in this download	kynningarlagið er ekki í þessu niðurhali
+This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back	Tónjafnari þessa lagalista, 3 dB í skrefi; smelltu á gildið fyrir KILL og aftur til að fá það til baka
+bass	bassi
+mid	miðja
+treble	diskant
+deck bass	bassi stokks
+deck mid	miðja stokks
+deck treble	diskant stokks
+SOUND: off	HLJÓÐ: af
+SOUND: smooth	HLJÓÐ: mjúkt
+SOUND: cut	HLJÓÐ: klippa
+What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	Hvað krossfaderinn gerir við hljóðið: af hefur báða stokka í botni, mjúkt dofnar með jöfnum styrk, klippa sker bara alveg við endana
+KILL	KILL
 Colours	Litir
 Objects	Hlutir
 Picture on	Mynd á

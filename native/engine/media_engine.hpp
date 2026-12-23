@@ -55,6 +55,7 @@
 #include <vector>
 
 #include "core/constants.hpp"
+#include "core/dj_mix.hpp"
 #include "platform/audio_plugin.hpp"     // AudioPluginInstance (plugin chain slots)
 #include "platform/capture_backend.hpp"  // SourceCapturePlan (window/camera capture)
 #include "platform/decklink.hpp"
@@ -386,6 +387,20 @@ class MediaEngine {
   // audio thread. Synced from Project::masterVolume every app tick so the
   // header fader affects all decks no matter which path changed it.
   void setMasterGain(float value) { masterGain_.store(std::clamp(value, 0.0f, 2.0f)); }
+  float masterGain() const { return masterGain_.load(std::memory_order_relaxed); }
+  // THE DECK'S ISOLATOR EQ, for the DJ decks (core/dj_mix.hpp): bass, mid and
+  // treble in dB, -40 being KILL. Published from the main thread every tick,
+  // read by the audio thread at the end of the gain stage.
+  void setDeckEq(float lowDb, float midDb, float highDb) {
+    deckEqLowDb_.store(lowDb, std::memory_order_relaxed);
+    deckEqMidDb_.store(midDb, std::memory_order_relaxed);
+    deckEqHighDb_.store(highDb, std::memory_order_relaxed);
+  }
+  // What the audio thread is told, for checks to read back (band 0 bass,
+  // 1 mid, 2 treble).
+  float deckEqDb(int band) const {
+    return (band == 0 ? deckEqLowDb_ : band == 1 ? deckEqMidDb_ : deckEqHighDb_).load(std::memory_order_relaxed);
+  }
   // Chain A/V offset: all queued audio is held back this long before it
   // reaches the SDL stream (0–1000 ms). Synced from Project::audioDelayMs
   // per tick like the master gain; applied in the audio-thread tail.
@@ -1895,6 +1910,10 @@ class MediaEngine {
   // -- State: audio ------------------------------------------------------------
   std::atomic<float> volume_ {1.0f};         // playback volume (0–1, thread-safe)
   std::atomic<float> masterGain_ {1.0f};     // show master volume (0–2, thread-safe)
+  std::atomic<float> deckEqLowDb_ {0.0f};    // the deck's isolator (setDeckEq)
+  std::atomic<float> deckEqMidDb_ {0.0f};
+  std::atomic<float> deckEqHighDb_ {0.0f};
+  deckboy::core::djmix::Isolator deckEq_;   // audio thread only
 
   // -- State: transport --------------------------------------------------------
   TransportState state_ = TransportState::Stopped;

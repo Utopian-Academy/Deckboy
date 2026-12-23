@@ -6518,6 +6518,18 @@ the tracker source fills its output's shape	η πηγή tracker γεμίζει �
 the tracker source is 9:16, as PoopTracker's video	η πηγή tracker είναι 9:16, όπως το βίντεο του PoopTracker
 there is no {1}xx effect here	δεν υπάρχει εφέ {1}xx εδώ
 the demo song is not in this download	το τραγούδι επίδειξης δεν περιλαμβάνεται σε αυτή τη λήψη
+This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back	Ο ισοσταθμιστής αυτής της λίστας, 3 dB ανά βήμα· κάντε κλικ στην τιμή για KILL και ξανά για επαναφορά
+bass	μπάσα
+mid	μεσαία
+treble	πρίμα
+deck bass	μπάσα deck
+deck mid	μεσαία deck
+deck treble	πρίμα deck
+SOUND: off	ΗΧΟΣ: όχι
+SOUND: smooth	ΗΧΟΣ: ομαλά
+SOUND: cut	ΗΧΟΣ: κόψιμο
+What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	Τι κάνει το crossfader στον ήχο: όχι αφήνει και τα δύο deck στο φουλ, ομαλά μίσγει με σταθερή ένταση, κόψιμο κόβει μόνο στα άκρα
+KILL	KILL
 Colours	Χρώματα
 Objects	Αντικείμενα
 Picture on	Εικόνα σε

@@ -6520,6 +6520,18 @@ the tracker source fills its output's shape	tracker kaynağı çıkışının ş
 the tracker source is 9:16, as PoopTracker's video	tracker kaynağı PoopTracker videosu gibi 9:16
 there is no {1}xx effect here	burada {1}xx efekti yok
 the demo song is not in this download	demo şarkı bu indirmede yok
+This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back	Bu çalma listesinin EQ'su, adım başına 3 dB; KILL için değere tıklayın, geri almak için yine tıklayın
+bass	bas
+mid	orta
+treble	tiz
+deck bass	deck bas
+deck mid	deck orta
+deck treble	deck tiz
+SOUND: off	SES: kapalı
+SOUND: smooth	SES: yumuşak
+SOUND: cut	SES: kesme
+What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	Crossfader'ın sese yaptığı: kapalı iki deck'i de tam bırakır, yumuşak eşit ses düzeyiyle geçer, kesme yalnızca uçlarda keser
+KILL	KILL
 Colours	Renkler
 Objects	Nesneler
 Picture on	Resim nerede

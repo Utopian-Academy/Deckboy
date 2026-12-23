@@ -6485,6 +6485,18 @@ the tracker source fills its output's shape	la fuente tracker llena la forma de 
 the tracker source is 9:16, as PoopTracker's video	la fuente tracker es 9:16, como el vídeo de PoopTracker
 there is no {1}xx effect here	aquí no hay efecto {1}xx
 the demo song is not in this download	la canción de demostración no está en esta descarga
+This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back	El EQ de esta lista, 3 dB por paso; pulsa el valor para KILL y otra vez para recuperarlo
+bass	graves
+mid	medios
+treble	agudos
+deck bass	graves del deck
+deck mid	medios del deck
+deck treble	agudos del deck
+SOUND: off	SONIDO: no
+SOUND: smooth	SONIDO: suave
+SOUND: cut	SONIDO: corte
+What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	Lo que el crossfader hace al sonido: no deja ambos decks al máximo, suave funde con volumen parejo, corte corta en los extremos
+KILL	KILL
 Colours	Colores
 Objects	Objetos
 Picture on	Imagen en

@@ -2462,6 +2462,12 @@ inline constexpr double kDefaultTransitionSeconds = 0.0;
 
 struct Deck {
   std::string name = "Deck 1";            // operator-facing deck label
+  // THE DECK'S ISOLATOR EQ (DJ decks, core/dj_mix.hpp): bass, mid and treble
+  // in dB, -6..+6 in 3 dB steps with -40 as KILL. Saved as a deck_eq line
+  // only when one is moved.
+  double eqLowDb = 0.0;
+  double eqMidDb = 0.0;
+  double eqHighDb = 0.0;
   // WHICH PLAYLIST THIS IS, as its engine knows it (App::reconcileDeckRuntimes):
   // the running engines are matched to playlists by this, not by position, so
   // removing playlist 2 of 4 stops only playlist 2 and undoing it finds 3 and 4
@@ -3528,6 +3534,10 @@ struct Project {
   // Join the Ableton Link session on the LAN: the tempo and the bar phase come
   // from it, and TAP or a typed BPM are proposed to it.
   bool vjLinkEnabled = false;
+  // THE CROSSFADER ON SOUND (DJ decks, core/dj_mix.hpp): "off" leaves both
+  // decks' sound at full, as every show before it; "smooth" is equal power,
+  // "cut" a scratch curve. Saved as vj_sound.
+  std::string vjSoundCurve = "off";
   // Geometry aspect link: editing a cue's output width also scales its
   // height proportionally (and vice versa). Toggleable from the GEOMETRY
   // inspector section, like the chain-link in most media software.
@@ -4448,7 +4458,13 @@ enum class QuickAction {
   // add a model or take the last off, and one of your seven colours' chips
   // (param: which colour), which opens the colour picker.
   NeonPickPicture, NeonClearPicture, NeonPickLogo, NeonClearLogo, NeonAddModel, NeonRemoveModel,
-  NeonColourPick
+  NeonColourPick,
+  // THE DJ DECKS' MIX (appended, app_dj_mix.ipp): the crossfader's law for
+  // sound, and each band of the focused deck's isolator down, up and KILL.
+  VjCycleSound,
+  DeckEqLowDec, DeckEqLowInc, DeckEqLowKill,
+  DeckEqMidDec, DeckEqMidInc, DeckEqMidKill,
+  DeckEqHighDec, DeckEqHighInc, DeckEqHighKill
 };
 
 // ---------------------------------------------------------------------------

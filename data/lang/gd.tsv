@@ -6521,6 +6521,18 @@ the tracker source fills its output's shape	lìonaidh an tùs tracker cumadh an 
 the tracker source is 9:16, as PoopTracker's video	tha an tùs tracker 9:16, mar bhidio PoopTracker
 there is no {1}xx effect here	chan eil buaidh {1}xx an-seo
 the demo song is not in this download	chan eil an t-òran taisbeanaidh san luchdachadh a-nuas seo
+This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back	EQ na liosta seo, 3 dB gach ceum; briog air an luach airson KILL is a-rithist ga thoirt air ais
+bass	beus
+mid	meadhan
+treble	àrd
+deck bass	beus an deic
+deck mid	meadhan an deic
+deck treble	àrd an deic
+SOUND: off	FUAIM: dheth
+SOUND: smooth	FUAIM: rèidh
+SOUND: cut	FUAIM: gearradh
+What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	Na nì an crossfader ris an fhuaim: dheth fàgaidh e an dà dheic làn, rèidh measgaichidh e le fuaim chothromach, gearradh gearraidh e aig na h-oirean a-mhàin
+KILL	KILL
 Colours	Dathan
 Objects	Rudan
 Picture on	Dealbh air

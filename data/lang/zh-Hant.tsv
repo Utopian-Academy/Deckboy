@@ -6525,6 +6525,18 @@ the tracker source fills its output's shape	追蹤器來源填滿輸出的形狀
 the tracker source is 9:16, as PoopTracker's video	追蹤器來源為 9:16, 與 PoopTracker 的影片相同
 there is no {1}xx effect here	這裡沒有 {1}xx 效果
 the demo song is not in this download	此下載中不含示範歌曲
+This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back	此播放清單的等化器，每步 3 dB；按一下數值切到 KILL，再按一下恢復
+bass	低音
+mid	中音
+treble	高音
+deck bass	播放台低音
+deck mid	播放台中音
+deck treble	播放台高音
+SOUND: off	聲音：關
+SOUND: smooth	聲音：平滑
+SOUND: cut	聲音：切
+What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	交叉推桿對聲音的作用：關時兩台都保持滿音量，平滑時以均勻響度漸變，切時只在兩端切換
+KILL	KILL
 Colours	顏色
 Objects	物體
 Picture on	畫面位置
