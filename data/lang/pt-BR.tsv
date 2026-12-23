@@ -6419,6 +6419,37 @@ light sweep	varredura de luz
 once, from the take	uma vez, a partir do take
 over and over	sem parar
 repeat	repetir
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 grosso, 1 normal, 2 fino. Mais fino enxerga mais longe e custa mais
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 grosso, 1 normal, 2 fino; mais fino exige mais da placa de vídeo
+0 flat, 1 360 (equirectangular)	0 plano, 1 360 (equirretangular)
+0-100%: 0 holds the camera still	0-100%: 0 mantém a câmera parada
+0-100%: flat view only, 60 to 130 degrees across	0-100%: só na vista plana, de 60 a 130 graus de largura
+0-100%: how big the things are	0-100%: o tamanho das coisas
+0-100%: how far the camera leans into the bends	0-100%: quanto a câmera se inclina nas curvas
+0-100%: how fast each thing turns; 0 holds them	0-100%: quão rápido cada coisa gira; 0 as deixa paradas
+0-100%: how full space is	0-100%: quão cheio está o espaço
+0-100%: how many ribbons wind round, 0 none	0-100%: quantas fitas se enrolam ao redor, 0 nenhuma
+0-100%: how much the path winds	0-100%: quanto o caminho serpenteia
+0-100%: the neon haze	0-100%: a névoa neon
+Bank	Inclinação
+Flat view only: 0 is 60 degrees across, 100 is 130	Só na vista plana: 0 é 60 graus de largura, 100 é 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Plano, através de uma lente; ou 360, a esfera inteira em volta da câmera num só quadro (equirretangular), para domos, VR e players 360
+How big the things are	O tamanho das coisas
+How far the camera leans into the bends	Quanto a câmera se inclina nas curvas
+How fast each thing turns on its own axis	Quão rápido cada coisa gira em torno do próprio eixo
+How fast it flies. 0 holds the camera still while things turn	Quão rápido ela voa. 0 mantém a câmera parada enquanto as coisas giram
+How full space is	Quão cheio está o espaço
+How many striped ribbons wind round the path. 0 none	Quantas fitas listradas se enrolam em volta do caminho. 0 nenhuma
+How much the path winds. Things move aside to keep it clear	Quanto o caminho serpenteia. As coisas se afastam para deixá-lo livre
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (um voo pelo espaço neon, plano ou 360)
+Ribbons	Fitas
+The neon haze round everything lit	A névoa neon em volta de tudo que brilha
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Para onde a câmera olha: 0 à frente, 180 atrás. Coloque um LFO nela para olhar em volta
+bank	inclinação
+ribbons	fitas
+select a Neon Drift cue first	selecione primeiro um cue Neon Drift
+Look	Olhar
+look	olhar
 EDIT is on: the keys write notes	EDITAR está ligado: as teclas escrevem notas
 INSTRUMENTS	INSTRUMENTOS
 MUSIC CELL: no such row or channel	MUSIC CELL: essa linha ou canal não existe
@@ -6446,3 +6477,26 @@ the tracker source fills its output's shape	a fonte tracker preenche a forma da 
 the tracker source is 9:16, as PoopTracker's video	a fonte tracker é 9:16, como o vídeo do PoopTracker
 there is no {1}xx effect here	não há efeito {1}xx aqui
 the demo song is not in this download	a música de demonstração não está neste download
+{1} crashed: the song plays on without it	{1} travou: a música continua sem ele
+{1} is too slow here: the song plays on without it	{1} é lento demais aqui: a música continua sem ele
+this build has no plugin host	esta compilação não tem host de plugins
+at most 16 characters	no máximo 16 caracteres
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: cadeia cheia (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: não foi possível carregar esse plugin
+Colours	Cores
+Objects	Objetos
+Picture on	Imagem em
+colours	cores
+objects	objetos
+picture on	imagem em
+your colours	suas cores
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 club, 1 gelo, 2 pôr do sol, 3 ácido, 4 mono, 5 bala, 6 as suas
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 tudo, 1 formas, 2 luzes, 3 brinquedos, 4 só os seus
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 os próprios painéis, 1 e as telas, 2 e as lanternas, 3 e as fitas
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	O conjunto de cores: club, gelo, pôr do sol, ácido, mono, bala ou as suas, escolhidas uma a uma abaixo
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	O que passa voando: tudo, formas, luzes, brinquedos ou só sua própria imagem, logo e modelos
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Onde sua imagem aparece: nos próprios painéis, e também nas telas dos cubos, nos vidros das lanternas e nas fitas
+effect stack full (6)	pilha de efeitos cheia (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: não tem clipe próprio
+that plugin is an effect: add it to a channel	esse plugin é um efeito: adicione-o a um canal
+to slide, the first and the last row need the same effect	para deslizar, a primeira e a última linha precisam do mesmo efeito

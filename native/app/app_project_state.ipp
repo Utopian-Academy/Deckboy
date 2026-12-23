@@ -1530,6 +1530,7 @@
   // disk. A cue that is not playing keeps the state it was loaded with, which
   // is the right answer: nothing has touched it.
   void captureLiveAudioPluginState() {
+    musicCapturePlugins();   // the tracker's song has its own (app_music_mixer.ipp)
     for (int deckIndex = 0; deckIndex < static_cast<int>(project_.decks.size());
          ++deckIndex) {
       Deck& deck = project_.decks[deckIndex];
@@ -3968,6 +3969,8 @@
       const std::string type = stripPatternMotionSuffix(normalizePatternTypeId(cue.path));
       if (type == "sutekh") {
         key << '|' << serializeSutekh(cue.sutekh);
+      } else if (type == "neondrift") {
+        key << '|' << serializeNeonDrift(cue.neonDrift);
       } else if (type == "swirl") {
         // Every control that changes the picture, the mode first: a
         // thumbnail keyed on fewer kept a Strata swirl's picture as Swirl's.

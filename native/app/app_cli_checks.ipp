@@ -374,6 +374,52 @@
           else if (key == "hue2") il.hue2 = v;
           else if (key == "angle") il.angle = v;
         }
+      } else if (id == "neondrift") {
+        // `neondrift:360,detail=2,wind=0.9` -- the view by name, and any
+        // control by its stored value (look 0-1, detail 0-2, the rest 0-1).
+        std::stringstream parts(variant);
+        std::string part;
+        while (std::getline(parts, part, ',')) {
+          NeonDriftSettings& nd = cue.neonDrift;
+          const std::size_t eq = part.find('=');
+          if (eq == std::string::npos) {
+            if (part == "360") nd.view = 1;
+            if (part == "flat") nd.view = 0;
+            continue;
+          }
+          const std::string key = part.substr(0, eq);
+          const double v = std::atof(part.substr(eq + 1).c_str());
+          if (key == "speed") nd.speed = v;
+          else if (key == "density") nd.density = v;
+          else if (key == "size") nd.size = v;
+          else if (key == "spin") nd.spin = v;
+          else if (key == "ribbons") nd.ribbons = v;
+          else if (key == "wind") nd.wind = v;
+          else if (key == "look") nd.look = v;
+          else if (key == "bank") nd.roll = v;
+          else if (key == "glow") nd.glow = v;
+          else if (key == "lens") nd.fov = v;
+          else if (key == "colour") nd.colour = v;
+          else if (key == "bright") nd.bright = v;
+          else if (key == "detail") nd.detail = std::clamp(static_cast<int>(v), 0, 2);
+          // The swappable parts: a colour set, an object set, MIX (mix1 to
+          // mix17), your own colours (c1 to c7 as hex), where the picture
+          // shows, and the operator's own files.
+          else if (key == "palette") nd.palette = std::clamp(static_cast<int>(v), 0, kNeonDriftPalettes - 1);
+          else if (key == "objects") nd.objects = std::clamp(static_cast<int>(v), 0, kNeonDriftObjectSets - 1);
+          else if (key == "on") nd.pictureOn = std::clamp(static_cast<int>(v), 0, kNeonDriftPictureOns - 1);
+          else if (key.size() > 3 && key.compare(0, 3, "mix") == 0) {
+            const int k = std::atoi(key.c_str() + 3);
+            if (k >= 1 && k <= kNeonDriftMixKinds) nd.mix[static_cast<std::size_t>(k - 1)] = std::clamp(v, 0.0, 1.0);
+          } else if (key.size() == 2 && key[0] == 'c' && key[1] >= '1' && key[1] <= '7') {
+            nd.colours[static_cast<std::size_t>(key[1] - '1')] =
+                static_cast<int>(std::strtol(part.substr(eq + 1).c_str(), nullptr, 16) & 0xFFFFFF);
+          } else if (key == "picture") nd.picture = part.substr(eq + 1);
+          else if (key == "logo") nd.logo = part.substr(eq + 1);
+          else if (key == "model" && nd.models.size() < static_cast<std::size_t>(kNeonDriftMaxModels)) {
+            nd.models.push_back(part.substr(eq + 1));
+          }
+        }
       } else if (id == "sutekh") {
         // `sutekh:machine=10,detail=2,travel=0.4` -- any control by its
         // stored value (machine 0-28, detail 0-2, the rest 0-1), and bounce.
@@ -446,6 +492,12 @@
     cue.path = isfFile.empty() ? id : deckboy::isf::cuePathFor(isfFile);
     cue.width = w;
     cue.height = h;
+    // Neon Drift's own files load in the background: the dump waits for them.
+    // DECKBOY_NEON_ADAPTIVE=1 keeps the slow-processor raster on, to test it.
+    if (id == "neondrift") MediaEngine::setNeonDriftAdaptive(std::getenv("DECKBOY_NEON_ADAPTIVE") != nullptr);
+    if (id == "neondrift" && !MediaEngine::awaitNeonDriftAssets(cue, 120000)) {
+      std::cerr << "pattern-dump: Neon Drift's files did not load in time\n";
+    }
     std::optional<DecodedFrame> frame;
     if (gpu && !isfFile.empty()) {
       const auto shader = deckboy::isf::loadShader(isfFile);
@@ -1647,6 +1699,180 @@
 
     std::cout << "audio-fx-check: " << failures << " failures\n";
     return failures == 0 ? 0 : 1;
+  }
+
+  // ---------------------------------------------------------------------------
+  // runTrackerPictureBench -- `--tracker-picture-bench <effect[,effect...]>
+  // [channels] [WxH] [frames]`
+  //
+  // The music tracker's picture with the same chain of picture effects on every
+  // channel: what a frame costs with none, on the processor, and on the card,
+  // and how far the card's picture is from the processor's. The output's own
+  // path throughout -- Engine::drawList, then rasterDrawList or runGpuSource.
+  // ---------------------------------------------------------------------------
+  static int runTrackerPictureBench(const std::string& chain, int channels, int w, int h, int frames) {
+    using namespace deckboy::music;
+    std::vector<deckboy::effects::CueEffect> stack;
+    std::stringstream tokens(chain);
+    for (std::string token; std::getline(tokens, token, ',');) {
+      deckboy::effects::CueEffect fx;
+      fx.kind = deckboy::effects::cueEffectFromToken(token);
+      if (!musicPictureTakes(fx.kind)) {
+        std::cerr << "tracker-picture-bench: no picture effect \"" << token << "\" for a channel\n";
+        return 2;
+      }
+      deckboy::effects::applyCueEffectArrivalDefaults(fx);
+      stack.push_back(fx);
+    }
+    channels = std::clamp(channels, 1, kMaxChannels);
+    frames = std::clamp(frames, 5, 3600);
+    // Two seconds of a clip at the size the tracker keeps them, moving, so no
+    // two frames of the test are the same picture.
+    auto picture = std::make_shared<Picture>();
+    for (int f = 0; f < 60; ++f) {
+      Picture::Frame frame;
+      frame.t = f / 30.0;
+      frame.w = 480;
+      frame.h = 480;
+      frame.rgba.resize(480u * 480u * 4u);
+      for (int y = 0; y < 480; ++y) {
+        for (int x = 0; x < 480; ++x) {
+          std::uint8_t* p = &frame.rgba[(static_cast<std::size_t>(y) * 480u + static_cast<std::size_t>(x)) * 4u];
+          p[0] = static_cast<std::uint8_t>((x + f * 3) & 255);
+          p[1] = static_cast<std::uint8_t>((y * 2 + f) & 255);
+          p[2] = static_cast<std::uint8_t>(((x ^ y) + f * 5) & 255);
+          p[3] = 255;
+        }
+      }
+      picture->frames.push_back(std::move(frame));
+    }
+    auto sound = std::make_shared<Sound>();
+    sound->rate = 48000;
+    sound->pcm.assign(48000u * 2u * 2u, 0.1f);
+    Song song;
+    Instrument inst;
+    inst.name = "bench";
+    inst.end = 2.0;
+    song.instruments.push_back(inst);
+    song.channels.assign(static_cast<std::size_t>(channels), Channel {});
+    Pattern pattern;
+    pattern.rows.assign(64, std::vector<Cell>(static_cast<std::size_t>(channels)));
+    for (Cell& c : pattern.rows[0]) {
+      c.note = 60;
+      c.inst = 1;
+    }
+    song.patterns.assign(1, pattern);
+    song.order.assign(1, 0);
+    const auto median = [](std::vector<double> t) {
+      std::sort(t.begin(), t.end());
+      return t.empty() ? 0.0 : t[t.size() / 2];
+    };
+    const auto lists = [&](bool effects) {
+      for (Channel& c : song.channels) c.picture = effects ? stack : std::vector<deckboy::effects::CueEffect> {};
+      Engine engine(48000);
+      engine.adoptSong(song);
+      engine.setMedia(1, {sound, picture});
+      engine.play(Engine::Mode::Song);
+      std::vector<float> out(1600u * 2u);
+      std::vector<std::shared_ptr<const DrawList>> made;
+      for (int f = 0; f < frames; ++f) {
+        engine.render(out.data(), 1600);
+        made.push_back(std::make_shared<const DrawList>(engine.drawList(std::fmod(f / 30.0, 1.9), w, h)));
+      }
+      return made;
+    };
+    std::vector<std::uint8_t> pixels(static_cast<std::size_t>(w) * static_cast<std::size_t>(h) * 4u, 255);
+    const auto onProcessor = [&](const std::vector<std::shared_ptr<const DrawList>>& made) {
+      PictureMemory memory;
+      std::vector<double> times;
+      for (const auto& list : made) {
+        const auto t0 = std::chrono::steady_clock::now();
+        rasterDrawList(*list, pixels.data(), w * 4, &memory);
+        times.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+      }
+      return median(times);
+    };
+    const auto plain = lists(false), treated = lists(true);
+    if (treated.empty() || treated.back()->tiles.empty() || !treated.back()->tiles[0].effects || !treated.back()->tiles[0].picture) {
+      std::cerr << "tracker-picture-bench: the song made no treated tile\n";
+      return 1;
+    }
+    char line[240];
+    std::snprintf(line, sizeof(line), "tracker-picture-bench: %s on %d channels at %dx%d, median of %d frames", chain.c_str(), channels, w, h, frames);
+    std::cout << line << '\n';
+    const auto say = [&](const char* what, double ms) {
+      std::snprintf(line, sizeof(line), "  %-34s %7.2f ms  (%.0f%% of a frame at 30 a second)", what, ms, ms * 3.0);
+      std::cout << line << '\n';
+    };
+    say("processor, no effects", onProcessor(plain));
+    say("processor, with them", onProcessor(treated));
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
+      std::cout << "  card: no video here (" << SDL_GetError() << ")\n";
+      return 0;
+    }
+    SDL_Window* window = SDL_CreateWindow("tracker-picture-bench", 64, 64, SDL_WINDOW_HIDDEN);
+    const char* forced = std::getenv("DECKBOY_OUTPUT_RENDERER");
+    SDL_Renderer* renderer = !window ? nullptr : (forced && *forced) ? SDL_CreateRenderer(window, forced) : deckboyCreateRenderer(window);
+    deckboy::gpu::GpuEffects* g = renderer ? deckboy::gpu::createGpuEffects(renderer) : nullptr;
+    if (!g) {
+      std::cout << "  card: none of the effects run on this one\n";
+      if (renderer) SDL_DestroyRenderer(renderer);
+      if (window) SDL_DestroyWindow(window);
+      return 0;
+    }
+    int result = 0;
+    const auto onCard = [&](const std::vector<std::shared_ptr<const DrawList>>& made) {
+      std::vector<double> times;
+      for (std::size_t f = 0; f < made.size(); ++f) {
+        const auto t0 = std::chrono::steady_clock::now();
+        deckboy::gpu::SourcePlan plan;
+        plan.kind = deckboy::gpu::SourcePlan::Tracker;
+        plan.width = plan.srcW = w;
+        plan.height = plan.srcH = h;
+        plan.moment = f + 1;
+        plan.tracker = made[f];
+        SDL_Texture* done = deckboy::gpu::runGpuSource(g, 0, plan);
+        if (!done) {
+          std::cout << "  card: it would not draw\n";
+          result = 1;
+          break;
+        }
+        SDL_RenderTexture(renderer, done, static_cast<const SDL_FRect*>(nullptr), static_cast<const SDL_FRect*>(nullptr));
+        SDL_RenderPresent(renderer);
+        times.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+        if (f + 1 < made.size()) continue;
+        // The last frame read back, against the processor's.
+        SDL_SetRenderTarget(renderer, done);
+        SDL_Surface* read = SDL_RenderReadPixels(renderer, nullptr);
+        SDL_SetRenderTarget(renderer, nullptr);
+        SDL_Surface* rgba = read ? SDL_ConvertSurface(read, SDL_PIXELFORMAT_RGBA32) : nullptr;
+        if (rgba && rgba->w == w && rgba->h == h) {
+          double sum = 0;
+          for (int y = 0; y < h; ++y) {
+            const auto* a = static_cast<const std::uint8_t*>(rgba->pixels) + static_cast<std::size_t>(y) * static_cast<std::size_t>(rgba->pitch);
+            const std::uint8_t* b = pixels.data() + static_cast<std::size_t>(y) * static_cast<std::size_t>(w) * 4u;
+            for (int x = 0; x < w * 4; ++x) sum += (x & 3) == 3 ? 0 : std::abs(a[x] - b[x]);
+          }
+          std::snprintf(line, sizeof(line), "  its picture is %.2f of 255 from the processor's, on average", sum / (3.0 * w * h));
+          std::cout << line << '\n';
+          if (sum / (3.0 * w * h) > 4.0) {
+            std::cout << "  FAIL: that is another picture\n";
+            result = 1;
+          }
+        }
+        SDL_DestroySurface(rgba);
+        SDL_DestroySurface(read);
+      }
+      return median(times);
+    };
+    std::cout << "  card: " << deckboy::gpu::gpuEffectsBackend(g) << (deckboy::gpu::gpuEffectsSupportStack(stack) ? "" : ", without these effects: they run on the processor") << '\n';
+    const double with = onCard(treated);
+    say("card, with them", with);
+    say("card, no effects", onCard(plain));
+    deckboy::gpu::destroyGpuEffects(g);
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    return result;
   }
 
   // ---------------------------------------------------------------------------

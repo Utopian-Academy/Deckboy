@@ -410,6 +410,7 @@ struct ParamLfo {
     }
     return c;
   }();
+  bool operator==(const ParamLfo&) const = default;
 };
 
 // The oscillator itself, 0-1 out.

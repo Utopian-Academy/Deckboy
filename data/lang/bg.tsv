@@ -6470,6 +6470,35 @@ light sweep	светлинен проблясък
 once, from the take	веднъж, от пускането
 over and over	отново и отново
 repeat	повтаряне
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 грубо, 1 нормално, 2 фино. По-фино вижда по-далеч и струва повече
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 грубо, 1 нормално, 2 фино; по-фино натоварва повече видеокартата
+0 flat, 1 360 (equirectangular)	0 плоско, 1 360 (равноъгълно)
+0-100%: 0 holds the camera still	0-100%: 0 държи камерата неподвижна
+0-100%: flat view only, 60 to 130 degrees across	0-100%: само плосък изглед, от 60 до 130 градуса ширина
+0-100%: how big the things are	0-100%: колко големи са предметите
+0-100%: how far the camera leans into the bends	0-100%: колко се накланя камерата в завоите
+0-100%: how fast each thing turns; 0 holds them	0-100%: колко бързо се върти всеки предмет; 0 ги спира
+0-100%: how full space is	0-100%: колко е пълно пространството
+0-100%: how many ribbons wind round, 0 none	0-100%: колко ленти се вият наоколо, 0 нито една
+0-100%: how much the path winds	0-100%: колко криволичи пътят
+0-100%: the neon haze	0-100%: неоновата мъгла
+Bank	Наклон
+Flat view only: 0 is 60 degrees across, 100 is 130	Само плосък изглед: 0 е 60 градуса ширина, 100 е 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Плоско, през обектив; или 360, цялата сфера около камерата в един кадър (равноъгълно), за куполи, VR и 360 плейъри
+How big the things are	Колко големи са предметите
+How far the camera leans into the bends	Колко се накланя камерата в завоите
+How fast each thing turns on its own axis	Колко бързо се върти всеки предмет около оста си
+How fast it flies. 0 holds the camera still while things turn	Колко бързо лети. 0 държи камерата неподвижна, докато предметите се въртят
+How full space is	Колко е пълно пространството
+How many striped ribbons wind round the path. 0 none	Колко раирани ленти се вият около пътя. 0 нито една
+How much the path winds. Things move aside to keep it clear	Колко криволичи пътят. Предметите се отместват, за да остане свободен
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (полет през неоново пространство, плоско или 360)
+Ribbons	Ленти
+The neon haze round everything lit	Неоновата мъгла около всичко светещо
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Накъде гледа камерата: 0 напред, 180 назад. Сложете LFO, за да се оглежда
+bank	наклон
+ribbons	ленти
+select a Neon Drift cue first	първо изберете cue Neon Drift
 EDIT is on: the keys write notes	РЕДАКТИРАЙ е включено: клавишите пишат ноти
 INSTRUMENTS	ИНСТРУМЕНТИ
 MUSIC CELL: no such row or channel	MUSIC CELL: няма такъв ред или канал
@@ -6497,3 +6526,26 @@ the tracker source fills its output's shape	източникът на траке
 the tracker source is 9:16, as PoopTracker's video	източникът на тракера е 9:16, като видеото на PoopTracker
 there is no {1}xx effect here	тук няма ефект {1}xx
 the demo song is not in this download	демо песента не е в това изтегляне
+{1} crashed: the song plays on without it	{1} се срина: песента продължава без него
+{1} is too slow here: the song plays on without it	{1} е твърде бавен тук: песента продължава без него
+this build has no plugin host	тази версия няма хост за плъгини
+at most 16 characters	най-много 16 знака
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: веригата е пълна (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: този плъгин не можа да се зареди
+Colours	Цветове
+Objects	Обекти
+Picture on	Картина на
+colours	цветове
+objects	обекти
+picture on	картина на
+your colours	вашите цветове
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 клуб, 1 лед, 2 залез, 3 киселина, 4 моно, 5 бонбон, 6 вашите
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 всичко, 1 фигури, 2 светлини, 3 играчки, 4 само вашите
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 собствените панели, 1 и екраните, 2 и фенерите, 3 и лентите
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Наборът цветове: клуб, лед, залез, киселина, моно, бонбон или вашите, избрани един по един отдолу
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Какво прелита: всичко, фигури, светлини, играчки или само вашата картина, лого и модели
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Къде се вижда картината ви: на собствените панели, после и на екраните на кубовете, стъклата на фенерите и лентите
+effect stack full (6)	стекът с ефекти е пълен (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: няма собствен клип
+that plugin is an effect: add it to a channel	този плъгин е ефект: добавете го към канал
+to slide, the first and the last row need the same effect	за плавен преход първият и последният ред трябва да имат един и същ ефект

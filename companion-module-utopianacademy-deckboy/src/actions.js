@@ -126,6 +126,27 @@ const SUTEKH_MACHINE_CHOICES = SUTEKH_MACHINES.map(([year, name], i) => ({
 	id: String(i + 1),
 	label: `${i + 1}  ${year} ${name}`,
 }))
+// Neon Drift's 0-100 controls, labelled as the desk's inspector labels them
+// (LOOK takes degrees, 0 to 360, so it is the last and checked apart).
+const NEONDRIFT_SLIDERS = [
+	['speed', 'Speed'],
+	['density', 'Density'],
+	['size', 'Size'],
+	['spin', 'Spin'],
+	['ribbons', 'Ribbons'],
+	['wind', 'Wind'],
+	['bank', 'Bank'],
+	['glow', 'Glow'],
+	['lens', 'Lens'],
+	['colour', 'Colour'],
+	['bright', 'Brightness'],
+	['look', 'Look (degrees)'],
+]
+// The kinds of thing whose numbers Neon Drift's MIX sets, as the remote names them.
+const NEONDRIFT_KINDS = [
+	'cubes', 'frames', 'triangles', 'lanterns', 'discs', 'balls', 'arrows', 'lamps', 'rings',
+	'crystals', 'cages', 'pills', 'stars', 'drums', 'pictures', 'logos', 'models',
+]
 // Its 0-100 controls, labelled as the desk's inspector labels them.
 const SUTEKH_SLIDERS = [
 	['travel', 'Travel'],
@@ -1679,6 +1700,199 @@ export function buildActions(self) {
 			},
 		},
 
+		// -- Neon Drift ---------------------------------------------------------
+		neondrift_add: {
+			name: 'Neon Drift: add a cue',
+			description:
+				'Adds a Neon Drift cue to the focused playlist: a flight in 3D through neon space, flat or 360. Needs the Deckboy release that adds Neon Drift.',
+			options: [],
+			callback: async () => send('PATTERN ADD neondrift'),
+		},
+		neondrift_view: {
+			name: 'Neon Drift: flat or 360',
+			description:
+				'For the selected Neon Drift cue. Flat looks through a lens; 360 puts the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'View',
+					id: 'view',
+					default: 'flat',
+					choices: [
+						{ id: 'flat', label: 'Flat' },
+						{ id: '360', label: '360' },
+					],
+				},
+			],
+			callback: async ({ options }) => send(`NEONDRIFT VIEW ${choice(options.view, 'flat')}`),
+		},
+		neondrift_set: {
+			name: 'Neon Drift: set a control',
+			description:
+				'For the selected Neon Drift cue. Look takes 0 to 360 degrees (0 ahead, 180 behind); the rest take 0 to 100.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Control',
+					id: 'control',
+					default: 'speed',
+					choices: NEONDRIFT_SLIDERS.map(([id, label]) => ({ id, label })),
+				},
+				{ type: 'textinput', label: 'Value', id: 'value', default: '50', useVariables: true },
+			],
+			callback: async ({ options }) => {
+				const control = choice(options.control, 'speed')
+				const value = number(String(options.value ?? '').trim(), 'Neon Drift value')
+				if (value === null) return
+				const top = control === 'LOOK' ? 360 : 100
+				if (value < 0 || value > top) {
+					self.log('warn', `Neon Drift ${control.toLowerCase()} ${value} is not 0 to ${top} — nothing sent`)
+					return
+				}
+				send(`NEONDRIFT ${control} ${value}`)
+			},
+		},
+		neondrift_palette: {
+			name: 'Neon Drift: colour set',
+			description:
+				'For the selected Neon Drift cue: which colours things glow in. "Yours" uses its seven own colours (Neon Drift: one of your colours).',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Colours',
+					id: 'palette',
+					default: 'club',
+					choices: ['club', 'ice', 'sunset', 'acid', 'mono', 'candy', 'yours'].map((id) => ({
+						id,
+						label: id[0].toUpperCase() + id.slice(1),
+					})),
+				},
+			],
+			callback: async ({ options }) => send(`NEONDRIFT PALETTE ${choice(options.palette, 'club')}`),
+		},
+		neondrift_paint: {
+			name: 'Neon Drift: one of your colours',
+			description:
+				'For the selected Neon Drift cue: sets one of its seven own colours (a hex like #ff8800, three numbers, or a name). They show when the colour set is "yours".',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Which colour',
+					id: 'slot',
+					default: '1',
+					choices: ['1', '2', '3', '4', '5', '6', '7'].map((id) => ({ id, label: `Colour ${id}` })),
+				},
+				{ type: 'textinput', label: 'Colour', id: 'colour', default: '#ff33d2', useVariables: true },
+			],
+			callback: async ({ options }) => {
+				const colour = required(options.colour, 'Neon Drift colour')
+				if (colour) send(`NEONDRIFT PAINT ${choice(options.slot, '1')} ${colour}`)
+			},
+		},
+		neondrift_objects: {
+			name: 'Neon Drift: object set',
+			description:
+				'For the selected Neon Drift cue: which things fly past. "Yours" is only your picture, logo and models.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Objects',
+					id: 'objects',
+					default: 'everything',
+					choices: ['everything', 'shapes', 'lights', 'toys', 'yours'].map((id) => ({
+						id,
+						label: id[0].toUpperCase() + id.slice(1),
+					})),
+				},
+			],
+			callback: async ({ options }) => send(`NEONDRIFT OBJECTS ${choice(options.objects, 'everything')}`),
+		},
+		neondrift_mix: {
+			name: 'Neon Drift: how many of one kind',
+			description:
+				'For the selected Neon Drift cue: how many of one kind of thing fly past. 0 none, 50 as built, 100 twice as many.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Kind',
+					id: 'kind',
+					default: 'cubes',
+					choices: NEONDRIFT_KINDS.map((id) => ({ id, label: id[0].toUpperCase() + id.slice(1) })),
+				},
+				{ type: 'textinput', label: 'Amount (0-100)', id: 'value', default: '50', useVariables: true },
+			],
+			callback: async ({ options }) => {
+				const value = number(String(options.value ?? '').trim(), 'Neon Drift amount')
+				if (value === null) return
+				if (value < 0 || value > 100) {
+					self.log('warn', `Neon Drift amount ${value} is not 0 to 100 — nothing sent`)
+					return
+				}
+				send(`NEONDRIFT MIX ${choice(options.kind, 'cubes')} ${value}`)
+			},
+		},
+		neondrift_picture_on: {
+			name: 'Neon Drift: where your picture shows',
+			description:
+				'For the selected Neon Drift cue: your picture or clip on its own panels only, or on the cubes\' screens, the lanterns\' panes and the ribbons too.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Picture on',
+					id: 'on',
+					default: 'screens',
+					choices: [
+						{ id: 'panels', label: 'Its own panels' },
+						{ id: 'screens', label: '+ cube screens' },
+						{ id: 'lanterns', label: '+ lantern panes' },
+						{ id: 'ribbons', label: '+ ribbons' },
+					],
+				},
+			],
+			callback: async ({ options }) => send(`NEONDRIFT PICTUREON ${choice(options.on, 'screens')}`),
+		},
+		neondrift_file: {
+			name: 'Neon Drift: your picture, logo or model',
+			description:
+				'For the selected Neon Drift cue. Give the path on the Deckboy computer: a picture or clip, a logo, or a 3D model (OBJ, STL, glTF, GLB). Works only when Companion runs on that computer: Deckboy refuses a file path from another one. Clearing works from anywhere.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'What',
+					id: 'what',
+					default: 'picture',
+					choices: [
+						{ id: 'picture', label: 'Set the picture or clip' },
+						{ id: 'logo', label: 'Set the logo' },
+						{ id: 'model', label: 'Add a model' },
+						{ id: 'picture_none', label: 'Clear the picture' },
+						{ id: 'logo_none', label: 'Clear the logo' },
+						{ id: 'model_off', label: 'Take the last model off' },
+						{ id: 'model_clear', label: 'Take all models off' },
+					],
+				},
+				{ type: 'textinput', label: 'Path (to set or add)', id: 'path', default: '', useVariables: true },
+			],
+			callback: async ({ options }) => {
+				const what = String(options.what ?? 'picture')
+				if (what === 'picture_none') return send('NEONDRIFT PICTURE NONE')
+				if (what === 'logo_none') return send('NEONDRIFT LOGO NONE')
+				if (what === 'model_off') return send('NEONDRIFT MODEL OFF')
+				if (what === 'model_clear') return send('NEONDRIFT MODEL CLEAR')
+				const path = required(options.path, 'Neon Drift file')
+				if (!path) return
+				if (what === 'model') send(`NEONDRIFT MODEL ADD ${path}`)
+				else send(`NEONDRIFT ${what === 'logo' ? 'LOGO' : 'PICTURE'} ${path}`)
+			},
+		},
 		// -- Sutekh Time Tunneller (Deckboy 0.99.436) -------------------------
 		sutekh_add: {
 			name: 'Sutekh Time Tunneller: add a cue',
@@ -2328,6 +2542,102 @@ export function buildActions(self) {
 			description: 'Drops rings into every Mega Ripple on air.',
 			options: [{ type: 'number', label: 'Rings', id: 'count', default: 1, min: 1, max: 8 }],
 			callback: ({ options }) => send(`RIPPLE DROP ${Math.min(8, Math.max(1, Number(options.count) || 1))}`),
+		},
+		// The music tracker's song and its mixer.
+		tracker_song: {
+			name: 'Music tracker: play / stop',
+			description: "The tracker's song, or the pattern being edited, on the desk or on the playlist that carries it.",
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Do',
+					id: 'what',
+					default: 'play',
+					choices: [
+						{ id: 'play', label: 'Play the song' },
+						{ id: 'pattern', label: 'Loop the pattern' },
+						{ id: 'stop', label: 'Stop' },
+					],
+				},
+			],
+			callback: ({ options }) =>
+				send(options.what === 'stop' ? 'MUSIC STOP' : options.what === 'pattern' ? 'MUSIC PLAY PATTERN' : 'MUSIC PLAY'),
+		},
+		tracker_channel: {
+			name: 'Music tracker: mute / solo a channel',
+			options: [
+				{ type: 'number', label: 'Channel', id: 'channel', default: 1, min: 1, max: 10, asInteger: true },
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Do',
+					id: 'what',
+					default: 'toggle',
+					choices: [
+						{ id: 'toggle', label: 'Mute on / off' },
+						{ id: 'on', label: 'Mute' },
+						{ id: 'off', label: 'Unmute' },
+						{ id: 'solo', label: 'Solo; again: all' },
+					],
+				},
+			],
+			callback: ({ options }) => {
+				const channel = Math.min(10, Math.max(1, Math.round(Number(options.channel) || 1)))
+				if (options.what === 'solo') send(`MUSIC SOLO ${channel}`)
+				else if (options.what === 'on' || options.what === 'off') send(`MUSIC MUTE ${channel} ${options.what.toUpperCase()}`)
+				else send(`MUSIC MUTE ${channel}`)
+			},
+		},
+		tracker_level: {
+			name: 'Music tracker: a fader',
+			description: "In the tracker's mixer: a channel (1-10), a send (S1-S4) or MASTER. -60 is off, 0 as recorded.",
+			options: [
+				{ type: 'textinput', label: 'Channel, send or MASTER', id: 'strip', default: '1', useVariables: true },
+				{ type: 'number', label: 'dB', id: 'db', default: 0, min: -60, max: 12, step: 0.5 },
+			],
+			callback: async ({ options }) => {
+				const strip = String(options.strip ?? '').trim().toUpperCase()
+				const db = Math.min(12, Math.max(-60, Number(options.db) || 0))
+				if (/^([1-9]|10|S[1-4]|MASTER)$/.test(strip)) send(`MUSIC GAIN ${strip} ${db}`)
+			},
+		},
+		tracker_effect: {
+			name: 'Music tracker: an effect on / off',
+			description: "One effect in a chain of the tracker's mixer, by its place in it. Off keeps its settings.",
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Chain',
+					id: 'chain',
+					default: 'fx',
+					choices: [
+						{ id: 'fx', label: 'Sound' },
+						{ id: 'pic', label: 'Picture' },
+					],
+				},
+				{ type: 'textinput', label: 'Channel, or for sound a send or MASTER', id: 'strip', default: '1', useVariables: true },
+				{ type: 'number', label: 'Effect', id: 'effect', default: 1, min: 1, max: 8, asInteger: true },
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'It is',
+					id: 'on',
+					default: 'on',
+					choices: [
+						{ id: 'on', label: 'On' },
+						{ id: 'off', label: 'Off' },
+					],
+				},
+			],
+			callback: async ({ options }) => {
+				const picture = options.chain === 'pic'
+				const strip = String(options.strip ?? '').trim().toUpperCase()
+				const effect = Math.min(8, Math.max(1, Math.round(Number(options.effect) || 1)))
+				if (!(picture ? /^([1-9]|10)$/ : /^([1-9]|10|S[1-4]|MASTER)$/).test(strip)) return
+				send(`MUSIC ${picture ? 'PIC' : 'FX'} ${strip} ${effect} BYPASS ${options.on === 'off' ? 'ON' : 'OFF'}`)
+			},
 		},
 		// Deckboy 0.99.432: each output its own transition, the monitor's
 		// output, group cues, the spoken countdown, crew pages and INFO.

@@ -6367,6 +6367,35 @@ light sweep	kahili kukui
 once, from the take	hoʻokahi manawa, mai ka hoʻolele ʻana
 over and over	pēlā mau
 repeat	hana hou
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 kalakala, 1 maʻamau, 2 maikaʻi. ʻIke ka maikaʻi i kahi mamao a ʻoi aku ke kumukūʻai
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 kalakala, 1 maʻamau, 2 maikaʻi; hoʻohana nui ka maikaʻi i ke kāleka kiʻi
+0 flat, 1 360 (equirectangular)	0 pālahalaha, 1 360 (equirectangular)
+0-100%: 0 holds the camera still	0-100%: hoʻopaʻa ʻo 0 i ka pahupaʻikiʻi
+0-100%: flat view only, 60 to 130 degrees across	0-100%: no ka ʻike pālahalaha wale nō, 60 a 130 kekelē ka laulā
+0-100%: how big the things are	0-100%: ka nui o nā mea
+0-100%: how far the camera leans into the bends	0-100%: ka hiō ʻana o ka pahupaʻikiʻi ma nā piko
+0-100%: how fast each thing turns; 0 holds them	0-100%: ka māmā o ka wili ʻana o kēlā me kēia mea; hoʻopaʻa ʻo 0 iā lākou
+0-100%: how full space is	0-100%: ka piha o ka lewa
+0-100%: how many ribbons wind round, 0 none	0-100%: ka nui o nā lipine e wili a puni, 0 ʻaʻohe
+0-100%: how much the path winds	0-100%: ka wili ʻana o ke ala
+0-100%: the neon haze	0-100%: ka ʻohu neon
+Bank	Hiō
+Flat view only: 0 is 60 degrees across, 100 is 130	No ka ʻike pālahalaha wale nō: he 60 kekelē ka laulā ʻo 0, he 130 ʻo 100
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	Pālahalaha, ma o ka aniani; a i ʻole 360, ka poepoe holoʻokoʻa a puni ka pahupaʻikiʻi ma hoʻokahi kiʻi (equirectangular), no nā kaupoku poepoe, VR a me nā mea pāʻani 360
+How big the things are	Ka nui o nā mea
+How far the camera leans into the bends	Ka hiō ʻana o ka pahupaʻikiʻi ma nā piko
+How fast each thing turns on its own axis	Ka māmā o ka wili ʻana o kēlā me kēia mea ma kona iho
+How fast it flies. 0 holds the camera still while things turn	Ka māmā o ka lele ʻana. Hoʻopaʻa ʻo 0 i ka pahupaʻikiʻi ʻoiai e wili ana nā mea
+How full space is	Ka piha o ka lewa
+How many striped ribbons wind round the path. 0 none	Ka nui o nā lipine kaha e wili a puni ke ala. 0 ʻaʻohe
+How much the path winds. Things move aside to keep it clear	Ka wili ʻana o ke ala. Neʻe nā mea i ka ʻaoʻao i mea e kaʻawale ai ke ala
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (he lele ma ka lewa neon, pālahalaha a i ʻole 360)
+Ribbons	Lipine
+The neon haze round everything lit	Ka ʻohu neon a puni nā mea ʻā a pau
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	Ke nānā ʻana o ka pahupaʻikiʻi: 0 i mua, 180 i hope. E kau i LFO ma luna e nānā a puni
+bank	hiō
+ribbons	lipine
+select a Neon Drift cue first	e koho mua i kahi cue Neon Drift
 EDIT is on: the keys write notes	Ua ā ʻo HOʻOPONOPONO: kākau nā pihi i nā leo mele
 INSTRUMENTS	NĀ MEA HOʻOKANI
 MUSIC CELL: no such row or channel	MUSIC CELL: ʻaʻohe lālani a kahawai paha pēlā
@@ -6395,3 +6424,26 @@ the tracker source is 9:16, as PoopTracker's video	he 9:16 ke kumu tracker, e li
 there is no {1}xx effect here	ʻaʻohe hopena {1}xx ma ʻaneʻi
 Tracker (the music tracker's song)	Tracker (ke mele o ka tracker)
 the demo song is not in this download	ʻaʻole i loko o kēia hoʻoiho ke mele hōʻike
+{1} crashed: the song plays on without it	Ua hāʻule ʻo {1}: hoʻomau ke mele me ka loaʻa ʻole ona
+{1} is too slow here: the song plays on without it	Lohi loa ʻo {1} ma ʻaneʻi: hoʻomau ke mele me ka loaʻa ʻole ona
+this build has no plugin host	ʻaʻohe hale polokalamu hoʻohui o kēia kūkulu
+at most 16 characters	16 hua ka nui loa
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: piha ke kaulahao (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: ʻaʻole hiki ke hoʻouka i kēlā plugin
+Colours	Nā waihoʻoluʻu
+Objects	Nā mea
+Picture on	Kiʻi ma
+colours	nā waihoʻoluʻu
+objects	nā mea
+picture on	kiʻi ma
+your colours	kou mau waihoʻoluʻu
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 kalapu, 1 hau, 2 napoʻo ʻana o ka lā, 3 ʻakika, 4 kahi kala, 5 kanakē, 6 kou
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 nā mea a pau, 1 nā kinona, 2 nā kukui, 3 nā mea pāʻani, 4 kou wale nō
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 kona mau papa ponoʻī, 1 a me nā pākū, 2 a me nā ipukukui, 3 a me nā lipine
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Ka hui waihoʻoluʻu: kalapu, hau, napoʻo ʻana o ka lā, ʻakika, kahi kala, kanakē, a i ʻole kou, i koho ʻia pākahi ma lalo
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Nā mea e lele ana ma mua: nā mea a pau, nā kinona, nā kukui, nā mea pāʻani, a i ʻole kou kiʻi, hōʻailona a me nā kumu hoʻohālike wale nō
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Ma hea e ʻike ʻia ai kou kiʻi: ma kona mau papa ponoʻī, a laila ma nā pākū o nā pahu, nā aniani o nā ipukukui a me nā lipine pū
+effect stack full (6)	piha ka hōʻuluʻulu hopena (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: ʻaʻohe ona kiʻiʻoniʻoni ponoʻī
+that plugin is an effect: add it to a channel	he hopena kēlā pākuʻi: hoʻohui iā ia i kekahi kahawai
+to slide, the first and the last row need the same effect	no ka paheʻe ʻana, pono e like ka hopena o ka lālani mua a me ka lālani hope

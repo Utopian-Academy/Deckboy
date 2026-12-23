@@ -1592,6 +1592,12 @@
     if (verb == "MASK" && parts.size() > 1 && toUpper(parts[1]) == "IMPORT") return true;
     // Reads a file at a path the caller names, and its reply says what was in it.
     if (verb == "SHADER" && parts.size() > 1 && toUpper(parts[1]) == "LOAD") return true;
+    // Reads a file at a path the caller names and shows it on the outputs.
+    if (verb == "NEONDRIFT" && parts.size() > 2) {
+      const std::string sub = toUpper(parts[1]);
+      if (sub == "PICTURE" || sub == "LOGO") return toUpper(joinParts(parts, 2)) != "NONE";
+      if (sub == "MODEL" && toUpper(parts[2]) == "ADD") return true;
+    }
     if (verb == "DRAW" && parts.size() > 1 && toUpper(parts[1]) == "SAVE") return true;
     if (verb == "RENDER" && parts.size() > 1 && toUpper(parts[1]) == "START") return true;
     // Test input into the Screens window, like CLICK into the desk.
@@ -3657,7 +3663,7 @@ html,body{width:100%;height:100%;overflow:hidden}
     // without something saying so.
     if (upper == "HELP ALL" || upper == "HELP FULL" || upper == "?? ") {
       sendSnapshot(
-        "DECKBOY_0.01 every verb (436)\n"
+        "DECKBOY_0.01 every verb (437)\n"
         "ADDTIMER ALLGO ALLPAUSE ALLPLAY ALLSTOP ALLTAKE ANIM ANIMATION ARM AUDITION\n"
         "ARTNET ARTNETEVENT ARTNETPORT ART_NET_PORT ASCII ATEM ATEMEVENT\n"
         "ATEMTRIGGER AUDIO AUDIOCUE AUDIOENABLED AUDIOFX AUDIOGAIN AUDIOMONO\n"
@@ -3696,7 +3702,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "SCHEDULE SECTION SEEK SEEKPOS SELECT SELECTALL SELECTID SFX SHORTID SHUFFLE\n"
         "SHORTCUTS SKIP SKIPBACK SKIPEND SOURCE SPEED SPOKEN SPOUTCUE SRC ST2110\n"
         "STANDBY STARTUP STILL STILLDUR STOPALL STING STREAM SYNTH KEYS NOTESTEP PRESENTER SPLITNOTES PROMPTER\n"
-        "STOP STYLE SUB SUBTITLE SUBTITLES FILL SWIRL SUTEKH MOIRE ILLUSION LUMIA SHADER SYNCGO SYNCTAKE SYNTHNOTEOFF\n"
+        "STOP STYLE SUB SUBTITLE SUBTITLES FILL SWIRL SUTEKH NEONDRIFT MOIRE ILLUSION LUMIA SHADER SYNCGO SYNCTAKE SYNTHNOTEOFF\n"
         "SYNTHNOTEON SYPHONCUE TAKE TAKEID TALLYEVENT TC TCMARK TIMECODE TONECUE\n"
         "TIMECODEEXT FOLLOW UNFOLLOW SYNC TIME\n"
         "TIMECODELTC TIMECODEMARK TIMEOVERLAY TIMER TIMERCUE TOGGLE\n"
@@ -3769,8 +3775,17 @@ html,body{width:100%;height:100%;overflow:hidden}
         "           TRACKER MODE SHOW|MUSIC - the show tracker, or the music tracker whose notes play clips\n"
         "music:     MUSIC [PLAY [SONG|PATTERN]|STOP|BPM <n>|SPEED <n>|CHANNELS <n>|TITLE <text>|SHAPE 916|FILL|LOADED|SONG|NEW]\n"
         "           MUSIC INST ADD <file> | INST <n> [SET key=value;...|DEL] - a clip or sound as an instrument (TURD1 keys)\n"
+        "           MUSIC INST ADD PLUGIN <name> | INST <n> PLUGIN [<name>|OFF] | PARAMS | PARAM <name> <0-100> - a VST3 instrument\n"
         "           MUSIC CELL <pat> <row> <ch> <note> <inst> <vol> <fx> | PATTERN ADD [rows] | PATTERN <n> ROWS <r> | ORDER <hex>...\n"
         "           MUSIC MUTE|SOLO <ch> | IMPORT <file.poop> | DEMO (the demo song) | RENDER <out.mp4> [seconds] [WxH] - the song as a video\n"
+        "           MUSIC FX <1-10|S1-S4|MASTER> [ADD <effect> [amt] | CLEAR | <n> OFF | <n> BYPASS [ON|OFF] | <n> MOVE <m>\n"
+        "              | <n> PLUGIN <name> | <n> PARAMS | <n> PARAM <name> <0-100> | <n> <amount> [a b c d]] - a strip's effects\n"
+        "           MUSIC GAIN <strip> <-60 to 12> | PAN <ch> <-100 to 100> | SEND <ch> <send> <00-40> - the mixer's faders\n"
+        "           MUSIC SENDS ADD [name] | DEL <n> | NAME <n> <name> | VIEW PATTERN|FX|MIX [strip] [SOUND|PICTURE] - its send tracks, and what the desk shows\n"
+        "           MUSIC KNOB <1-10> [<J|M|N|U|V|W|Y|Z> <fx1.amount|pic1.a|gain|send1|master.gain|inst01.1>|OFF | CLEAR] - a knob the pattern turns\n"
+        "           MUSIC SLIDE <pattern> <row> <row> <channel> - from one value to another\n"
+        "           MUSIC PIC <1-10> [ADD <effect> [amt] | CLEAR | <n> OFF | <n> BYPASS [ON|OFF] | <n> MOVE <m> | <n> CHOICE A|B <name>\n"
+        "              | <n> COLOUR #rrggbb | <n> LFO <A-G> ... | <n> <amount> [a b c d e f]] - a channel's picture effects\n"
         "presenter: NOTESTEP [NEXT|PREV|FIRST|LAST|SCROLL <rows>|<n>|STATUS]   (a cue's note builds, split on a line of ---)\n"
         "           PRESENTER LAYOUT wide|filmstrip|notes|custom | LIVE|PREV|NEXT|NOTES|CLOCK|TIMERS|BUILDS [on|off]\n"
         "           PRESENTER PANEL <live|prev|next|notes> <x> <y> <w> <h>   (percent; CAPTURE makes the current layout editable)\n"
@@ -3897,6 +3912,10 @@ html,body{width:100%;height:100%;overflow:hidden}
         "sutekh: SUTEKH [STATUS] | MACHINES | MACHINE|FROM|TO <1-29|year|name> | BOUNCE ON|OFF | DETAIL <0-2>\n"
         "        SUTEKH TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT <0-100> | SUTEKH LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]\n"
         "        SUTEKH SET <machine> <control> <0-100> (50 as built) | SUTEKH RESET <machine|ALL> | SUTEKH KNOBS <machine>\n"
+        "neon drift: NEONDRIFT [STATUS] | VIEW FLAT|360 | SPEED|DENSITY|SIZE|SPIN|RIBBONS|WIND|BANK|GLOW|LENS|COLOUR|BRIGHT <0-100> | LOOK <0-360> | DETAIL <0-2>\n"
+        "            NEONDRIFT LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]\n"
+        "            NEONDRIFT PALETTE club|ice|sunset|acid|mono|candy|yours | PAINT <1-7> <colour> | OBJECTS everything|shapes|lights|toys|yours\n"
+        "            NEONDRIFT MIX <kind> <0-100> | PICTUREON panels|screens|lanterns|ribbons | PICTURE|LOGO <file|NONE> | MODEL ADD <file>|OFF|CLEAR\n"
         "swirl: SWIRL [STATUS] | MODE <0 swirl, 1 strata, 2 paint, 3 echo> | SPEED <-3-3> | TWIST <0-4> | PIXELS <64-960> | COLOUR <0-1> | ZOOM | FLOW | CENTREX | CENTREY | BANDS | PALETTE\n"
         "moire: MOIRE [STATUS] | SHAPE <0-5> | PALETTE <0-3> | DENSITY|SPEED|WARP|GREY|CENTREX|CENTREY <0-100>\n"
         "illusion: ILLUSION [STATUS] | SHAPE drift|ouchi|cafe|vanish|grid|dancer | FORM | FLOW | FLIP | PALETTE | SIZE|COUNT|EDGE|SPEED|CENTREX|CENTREY|GREY <0-100> | ROTATION <0-360>\n"

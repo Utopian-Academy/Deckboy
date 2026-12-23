@@ -6477,6 +6477,35 @@ light sweep	रोशनी की लहर
 once, from the take	एक बार, टेक से
 over and over	बार-बार
 repeat	दोहराव
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 मोटा, 1 सामान्य, 2 बारीक। बारीक दूर तक देखता है और महँगा पड़ता है
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 मोटा, 1 सामान्य, 2 बारीक; बारीक ग्राफ़िक्स कार्ड पर ज़्यादा भार डालता है
+0 flat, 1 360 (equirectangular)	0 सपाट, 1 360 (इक्विरेक्टैंगुलर)
+0-100%: 0 holds the camera still	0-100%: 0 कैमरे को स्थिर रखता है
+0-100%: flat view only, 60 to 130 degrees across	0-100%: केवल सपाट दृश्य, 60 से 130 डिग्री चौड़ा
+0-100%: how big the things are	0-100%: चीज़ें कितनी बड़ी हैं
+0-100%: how far the camera leans into the bends	0-100%: मोड़ों में कैमरा कितना झुकता है
+0-100%: how fast each thing turns; 0 holds them	0-100%: हर चीज़ कितनी तेज़ घूमती है; 0 उन्हें रोक देता है
+0-100%: how full space is	0-100%: जगह कितनी भरी है
+0-100%: how many ribbons wind round, 0 none	0-100%: कितने रिबन चारों ओर लिपटते हैं, 0 कोई नहीं
+0-100%: how much the path winds	0-100%: रास्ता कितना घुमावदार है
+0-100%: the neon haze	0-100%: नियॉन धुंध
+Bank	झुकाव
+Flat view only: 0 is 60 degrees across, 100 is 130	केवल सपाट दृश्य: 0 यानी 60 डिग्री चौड़ा, 100 यानी 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	सपाट, लेंस से होकर; या 360, कैमरे के चारों ओर का पूरा गोला एक फ़्रेम में (इक्विरेक्टैंगुलर), गुंबदों, VR और 360 प्लेयरों के लिए
+How big the things are	चीज़ें कितनी बड़ी हैं
+How far the camera leans into the bends	मोड़ों में कैमरा कितना झुकता है
+How fast each thing turns on its own axis	हर चीज़ अपनी धुरी पर कितनी तेज़ घूमती है
+How fast it flies. 0 holds the camera still while things turn	यह कितनी तेज़ उड़ता है। 0 पर कैमरा स्थिर रहता है और चीज़ें घूमती रहती हैं
+How full space is	जगह कितनी भरी है
+How many striped ribbons wind round the path. 0 none	रास्ते के चारों ओर कितने धारीदार रिबन लिपटते हैं। 0 कोई नहीं
+How much the path winds. Things move aside to keep it clear	रास्ता कितना घुमावदार है। चीज़ें हटकर रास्ता खाली रखती हैं
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (नियॉन अंतरिक्ष में उड़ान, सपाट या 360)
+Ribbons	रिबन
+The neon haze round everything lit	हर चमकती चीज़ के चारों ओर नियॉन धुंध
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	कैमरा किधर देखता है: 0 आगे, 180 पीछे। चारों ओर देखने के लिए इस पर LFO लगाएँ
+bank	झुकाव
+ribbons	रिबन
+select a Neon Drift cue first	पहले एक Neon Drift क्यू चुनें
 EDIT is on: the keys write notes	संपादित करें चालू है: कुंजियाँ सुर लिखती हैं
 INSTRUMENTS	वाद्य
 MUSIC CELL: no such row or channel	MUSIC CELL: ऐसी कोई पंक्ति या चैनल नहीं
@@ -6504,3 +6533,26 @@ the tracker source fills its output's shape	Tracker स्रोत अपने
 the tracker source is 9:16, as PoopTracker's video	Tracker स्रोत 9:16 है, PoopTracker के वीडियो की तरह
 there is no {1}xx effect here	यहाँ {1}xx इफ़ेक्ट नहीं है
 the demo song is not in this download	डेमो गीत इस डाउनलोड में नहीं है
+{1} crashed: the song plays on without it	{1} क्रैश हो गया: गाना इसके बिना जारी है
+{1} is too slow here: the song plays on without it	{1} यहाँ बहुत धीमा है: गाना इसके बिना जारी है
+this build has no plugin host	इस बिल्ड में प्लगइन होस्ट नहीं
+at most 16 characters	अधिकतम 16 अक्षर
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: चेन भरी है (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: वह प्लगइन लोड नहीं हो सका
+Colours	रंग
+Objects	वस्तुएँ
+Picture on	तस्वीर कहाँ
+colours	रंग
+objects	वस्तुएँ
+picture on	तस्वीर कहाँ
+your colours	आपके रंग
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 क्लब, 1 बर्फ़, 2 सूर्यास्त, 3 एसिड, 4 मोनो, 5 कैंडी, 6 आपके
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 सब कुछ, 1 आकार, 2 रोशनियाँ, 3 खिलौने, 4 सिर्फ़ आपके
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 उसके अपने पैनल, 1 और स्क्रीनें, 2 और लालटेनें, 3 और रिबन
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	रंगों का सेट: क्लब, बर्फ़, सूर्यास्त, एसिड, मोनो, कैंडी, या आपके, नीचे एक-एक करके चुने गए
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	क्या उड़कर गुज़रता है: सब कुछ, आकार, रोशनियाँ, खिलौने, या सिर्फ़ आपकी अपनी तस्वीर, लोगो और मॉडल
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	आपकी तस्वीर कहाँ दिखती है: उसके अपने पैनलों पर, फिर घनों की स्क्रीनों, लालटेनों के शीशों और रिबनों पर भी
+effect stack full (6)	प्रभाव स्टैक भरा है (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: इसका अपना कोई क्लिप नहीं है
+that plugin is an effect: add it to a channel	वह प्लगइन एक इफ़ेक्ट है: उसे किसी चैनल में जोड़ें
+to slide, the first and the last row need the same effect	स्लाइड के लिए पहली और आख़िरी पंक्ति में एक ही इफ़ेक्ट होना चाहिए

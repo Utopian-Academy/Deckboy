@@ -680,6 +680,11 @@
     }
     const SDL_Rect anchor = hit->rect;
     lastInlineEditorAnchorRect_ = anchor;
+    // A knob of the music tracker: which letter of the pattern turns it.
+    if (hit->action == QuickAction::TrackerMusic) {
+      musicKnobMenu(hit->param >> 16, hit->param & 0xFFFF, anchor);
+      return;
+    }
     if (hit->action == QuickAction::DashSlotFire ||
         hit->action == QuickAction::DashSlotEdit ||
         hit->action == QuickAction::DashSlotColor ||
@@ -3338,6 +3343,12 @@
       {0, 0, 0, 0},
       [this]() { addGeneratorCue("sutekh"); }
     });
+    // Neon Drift: a flight in 3D through neon space, flat or 360 (engine/neon_drift.hpp).
+    contextItems_.push_back({
+      "  Neon Drift (a flight through neon space, flat or 360)",
+      {0, 0, 0, 0},
+      [this]() { addGeneratorCue("neondrift"); }
+    });
     contextItems_.push_back({
       "  Video Synth (oscillators, mirrors, feedback)",
       {0, 0, 0, 0},
@@ -3659,6 +3670,7 @@
       list.emplace_back("tracker",        "Tracker (the music tracker's song)");
       list.emplace_back("lumia",          "Lumia (laser light and mirrors)");
       list.emplace_back("sutekh",         "Sutekh Time Tunneller (video synths, 1962 to 2026)");
+      list.emplace_back("neondrift",      "Neon Drift (a flight through neon space, flat or 360)");
       list.emplace_back("isf",            "Shader (an ISF .fs file)");
       list.emplace_back("code",           "Code (live expression)");
       for (const auto& extra : deckboy::extras::generators()) list.emplace_back(extra.id, extra.name);

@@ -2745,16 +2745,27 @@ void MediaEngine::offerGpuSourceDesk(const std::vector<std::uint8_t>& rgba, int 
 // file render's, and an output's when the card cannot draw it (planTracker).
 static void composeTrackerFrame(DecodedFrame& frame) {
   auto& live = deckboy::music::Live::get();
-  std::lock_guard<std::mutex> lock(live.mutex());
-  const double t = live.heardTime(SDL_GetTicks());
   frame.pixels.resize(static_cast<std::size_t>(frame.width) * static_cast<std::size_t>(frame.height) * 4u);
   std::fill(frame.pixels.begin(), frame.pixels.end(), static_cast<std::uint8_t>(0));
   for (std::size_t i = 3; i < frame.pixels.size(); i += 4) frame.pixels[i] = 255;
   int x = 0, y = 0, fw = frame.width, fh = frame.height;
-  if (live.shape() == 0) deckboy::music::fitNineSixteen(frame.width, frame.height, x, y, fw, fh);
-  live.engine().compose(t, frame.pixels.data() + (static_cast<std::size_t>(y) * static_cast<std::size_t>(frame.width) +
-                                                   static_cast<std::size_t>(x)) * 4u,
-                        fw, fh, frame.width * 4);
+  // The moment is taken under the song's lock and drawn outside it: a chain of
+  // picture effects must not hold up the sound.
+  deckboy::music::DrawList moment;
+  {
+    std::lock_guard<std::mutex> lock(live.mutex());
+    if (live.shape() == 0) deckboy::music::fitNineSixteen(frame.width, frame.height, x, y, fw, fh);
+    moment = live.engine().drawList(live.heardTime(SDL_GetTicks()), fw, fh);
+  }
+  // What the effects remember, one for each size drawn: the desk's picture and
+  // an output's are different sizes, and each must see its own last frame.
+  static std::mutex memoryMutex;
+  static std::map<std::pair<int, int>, deckboy::music::PictureMemory> memories;
+  std::lock_guard<std::mutex> lock(memoryMutex);
+  if (memories.size() > 6 && !memories.count({fw, fh})) memories.clear();
+  deckboy::music::rasterDrawList(moment, frame.pixels.data() + (static_cast<std::size_t>(y) * static_cast<std::size_t>(frame.width) +
+                                                                 static_cast<std::size_t>(x)) * 4u,
+                                 frame.width * 4, &memories[{fw, fh}]);
 }
 
 // THE TRACKER'S SONG ON THE CARD (James, 2026-12-21: "All of these new things
@@ -2778,6 +2789,23 @@ static bool planTrackerSource(int width, int height, deckboy::gpu::SourcePlan& p
   plan.trackerX = x;
   plan.trackerY = y;
   return true;
+}
+
+#include "engine/neon_drift_source.ipp"   // Neon Drift's clock, CPU picture and card plan
+
+bool MediaEngine::awaitNeonDriftAssets(const Cue& cue, int timeoutMs) {
+  const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs);
+  for (;;) {
+    const NeonMoment m = neonDriftMoment(cue.neonDrift, 0.0, false);
+    bool all = true;
+    auto done = [&](const std::shared_ptr<NeonLoaded>& a) { if (a && !a->done.load()) all = false; };
+    done(m.picture);
+    done(m.logo);
+    for (const auto& a : m.models) done(a);
+    if (all) return true;
+    if (std::chrono::steady_clock::now() >= until) return false;
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+  }
 }
 
 void MediaEngine::buildGpuSourceDeskPicture(DecodedFrame& frame, const Cue& cue, double animTime) {
@@ -2810,12 +2838,18 @@ void MediaEngine::buildGpuSourceDeskPicture(DecodedFrame& frame, const Cue& cue,
     buildSutekh(frame, animTime, cue.sutekh, cue.id);
     return;
   }
+  if (normalizePatternTypeId(cue.path) == "neondrift") {
+    // The CPU's own picture at the desk's size, on the cue's one clock.
+    buildNeonDrift(frame, animTime, cue.neonDrift, cue.id);
+    return;
+  }
   buildLumiaAt(frame, animTime, cue.lumia, cue.id, 1);
 }
 
 bool MediaEngine::patternMadeOnGpu(const std::string& patternPath) {
   const std::string base = stripPatternMotionSuffix(normalizePatternTypeId(patternPath));
-  return base == "lumia" || base == "isf" || base == "illusion" || base == "sutekh" || base == "tracker";
+  return base == "lumia" || base == "isf" || base == "illusion" || base == "sutekh" || base == "tracker" ||
+         base == "neondrift";
 }
 
 bool MediaEngine::cueMadeOnGpu(const Cue& cue) {
@@ -3054,6 +3088,9 @@ bool MediaEngine::planGpuSource(const Cue& cue, double animTime, int width, int 
   }
   if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "tracker") {
     return planTrackerSource(width, height, plan);
+  }
+  if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "neondrift") {
+    return planNeonDriftSource(cue, animTime, width, height, plan);
   }
   const int q = height >= 600 ? 2 : 1;
   static std::mutex mutex;

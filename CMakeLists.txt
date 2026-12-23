@@ -1455,6 +1455,15 @@ if(BUILD_TESTING)
     target_compile_options(deckboy-masks-check PRIVATE -Wall -Wextra -Wshadow -Werror)
   endif()
   add_test(NAME masks COMMAND deckboy-masks-check)
+  # Neon Drift: over its whole world, nothing clips (engine/neon_drift.hpp).
+  add_executable(deckboy-neon-drift-check tools/neon_drift_check.cpp)
+  target_include_directories(deckboy-neon-drift-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-neon-drift-check PRIVATE /W4 /WX)
+  else()
+    target_compile_options(deckboy-neon-drift-check PRIVATE -O2 -Wall -Wextra -Wshadow -Werror)
+  endif()
+  add_test(NAME neon_drift COMMAND deckboy-neon-drift-check)
   # A program that never answers, for check_stuck_media_tool.py.
   add_executable(deckboy-silent-tool tools/silent_tool.cpp)
   target_link_libraries(deckboy-silent-tool PRIVATE Threads::Threads)
@@ -1634,6 +1643,66 @@ if(BUILD_TESTING)
   add_test(NAME music-tracker COMMAND deckboy-music-tracker-check ${CMAKE_SOURCE_DIR}/data/demos/tracker-demo.poop
            ${CMAKE_SOURCE_DIR}/data/demos/tracker-collage.poop)
   set_tests_properties(music-tracker PROPERTIES TIMEOUT 60)
+  # Two VST3s of Deckboy's own whose every sample is known (tools/test_vst3),
+  # so hosting is checked on a runner with no plugins. Laid out as each platform
+  # lays a VST3 out: a bare module on Windows, a bundle elsewhere. Point
+  # DECKBOY_VST3_PATH at <build>/test-vst3 to use them. Never packaged.
+  if(VST3_INCLUDE_DIR)
+    foreach(_vst3_kind IN ITEMS 0 1)
+      if(_vst3_kind EQUAL 0)
+        set(_vst3_name "DeckboyTestDelay")
+      else()
+        set(_vst3_name "DeckboyTestSynth")
+      endif()
+      add_library(${_vst3_name} MODULE tools/test_vst3/test_plugin.cpp)
+      target_include_directories(${_vst3_name} SYSTEM PRIVATE ${VST3_INCLUDE_DIR})
+      target_compile_definitions(${_vst3_name} PRIVATE DECKBOY_TEST_VST3_SYNTH=${_vst3_kind})
+      if(WIN32)
+        set(_vst3_dir "${CMAKE_CURRENT_BINARY_DIR}/test-vst3")
+        set(_vst3_suffix ".vst3")
+        target_compile_definitions(${_vst3_name} PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+      elseif(APPLE)
+        set(_vst3_dir "${CMAKE_CURRENT_BINARY_DIR}/test-vst3/${_vst3_name}.vst3/Contents/MacOS")
+        set(_vst3_suffix "")
+      else()
+        set(_vst3_arch "x86_64-linux")
+        if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
+          set(_vst3_arch "aarch64-linux")
+        endif()
+        set(_vst3_dir "${CMAKE_CURRENT_BINARY_DIR}/test-vst3/${_vst3_name}.vst3/Contents/${_vst3_arch}")
+        set(_vst3_suffix ".so")
+      endif()
+      set_target_properties(${_vst3_name} PROPERTIES
+        PREFIX "" SUFFIX "${_vst3_suffix}" CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON
+        # The generator expression keeps Visual Studio from adding /Release.
+        LIBRARY_OUTPUT_DIRECTORY "$<1:${_vst3_dir}>")
+    endforeach()
+  endif()
+  # What a tracker channel goes through on its way out: effects, sends, the
+  # master, and a VST3 that is late, slow, missing or crashes
+  # (native/core/music_mixer.hpp, native/platform/music_rack.hpp).
+  add_executable(deckboy-music-mixer-check tools/music_mixer_check.cpp native/platform/audio_plugin.cpp)
+  target_include_directories(deckboy-music-mixer-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-music-mixer-check PRIVATE /W3 /EHsc /utf-8)
+  endif()
+  if(WIN32)
+    target_compile_definitions(deckboy-music-mixer-check PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    target_link_libraries(deckboy-music-mixer-check PRIVATE shell32 ole32)
+  elseif(APPLE)
+    target_link_libraries(deckboy-music-mixer-check PRIVATE "-framework CoreFoundation")
+  else()
+    target_link_libraries(deckboy-music-mixer-check PRIVATE ${CMAKE_DL_LIBS})
+  endif()
+  if(VST3_INCLUDE_DIR)
+    target_include_directories(deckboy-music-mixer-check SYSTEM PRIVATE ${VST3_INCLUDE_DIR})
+    target_compile_definitions(deckboy-music-mixer-check PRIVATE DECKBOY_HAS_VST3=1)
+    add_dependencies(deckboy-music-mixer-check DeckboyTestDelay DeckboyTestSynth)
+    add_test(NAME music-mixer COMMAND deckboy-music-mixer-check ${CMAKE_CURRENT_BINARY_DIR}/test-vst3)
+  else()
+    add_test(NAME music-mixer COMMAND deckboy-music-mixer-check)
+  endif()
+  set_tests_properties(music-mixer PROPERTIES TIMEOUT 60)
   # Unicode's bidi conformance files against native/core/bidi.cpp. CI fetches
   # BidiTest.txt and BidiCharacterTest.txt for the Unicode version the tables
   # were generated from and runs this; see tools/bidi_check.cpp.

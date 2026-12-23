@@ -6407,6 +6407,35 @@ light sweep	ⴰⵣⵔⵔⵉ ⵏ ⵜⴰⴼⴰⵡⵜ
 once, from the take	ⵢⴰⵜ ⵜⵉⴽⴽⴰⵍⵜ, ⵙⴳ ⵓⵙⵙⵓⴼⵖ
 over and over	ⵜⵉⴽⴽⴰⵍⵜ ⴹⴼⵕ ⵜⴰⵢⴹ
 repeat	ⴰⵍⵙ
+0 coarse, 1 normal, 2 fine. Finer looks further and costs more	0 ⴰⵣⵓⵔⴰⵏ, 1 ⴰⵎⴰⴳⵏⵓ, 2 ⴰⵔⵇⵇⴰⵇ. ⴰⵔⵇⵇⴰⵇ ⵉⵜⵜⵥⵕⴰ ⵙ ⵓⴳⴳⴰⵔ ⵜⴰⵢⵓⴳⴰ ⴷ ⵉⵙⵡⴰ ⵓⴳⴳⴰⵔ
+0 coarse, 1 normal, 2 fine; finer costs more of the graphics card	0 ⴰⵣⵓⵔⴰⵏ, 1 ⴰⵎⴰⴳⵏⵓ, 2 ⴰⵔⵇⵇⴰⵇ; ⴰⵔⵇⵇⴰⵇ ⵉⵙⵙⵎⵔⴰⵙ ⵓⴳⴳⴰⵔ ⵜⴰⴽⴰⵕⴹⴰ ⵏ ⵡⵓⵍⴰⵖⵏ
+0 flat, 1 360 (equirectangular)	0 ⴰⵙⵓⵔⴰⴼ, 1 360 (equirectangular)
+0-100%: 0 holds the camera still	0-100%: 0 ⵉⵙⵙⴱⴷⴰⴷ ⵜⴰⴽⴰⵎⵉⵔⴰ
+0-100%: flat view only, 60 to 130 degrees across	0-100%: ⵉ ⵜⵎⵥⵕⵉ ⵜⴰⵙⵓⵔⴰⴼⵜ ⵖⴰⵙ, ⵙⴳ 60 ⴰⵔ 130 ⵏ ⵜⴼⵔⴽⵉⵡⵉⵏ ⴳ ⵓⵔⵓⵜ
+0-100%: how big the things are	0-100%: ⵎⵏⵛⴽ ⴰⴷ ⵎⵇⵇⵓⵔⵏⵜ ⵜⵖⴰⵡⵙⵉⵡⵉⵏ
+0-100%: how far the camera leans into the bends	0-100%: ⵎⵏⵛⴽ ⴰⴷ ⵜⵜⵎⵢⴰⵍ ⵜⴽⴰⵎⵉⵔⴰ ⴳ ⵉⵙⵓⵜⵔⴰ
+0-100%: how fast each thing turns; 0 holds them	0-100%: ⵎⵏⵛⴽ ⴰⴷ ⵜⵣⵣⵉ ⴽⵓ ⵜⴰⵖⴰⵡⵙⴰ ⵙ ⵜⴰⵣⵣⵍⴰ; 0 ⵉⵙⵙⴱⴷⴰⴷ ⵜⵏ
+0-100%: how full space is	0-100%: ⵎⵏⵛⴽ ⴰⴷ ⵉⵛⵛⵓⵔ ⵓⴳⵏⵏⴰ
+0-100%: how many ribbons wind round, 0 none	0-100%: ⵎⵏⵛⴽ ⵏ ⵜⵙⵖⵡⴰⵏ ⴰⵔ ⵜⵜⵣⵣⵉⵏⵜ, 0 ⵓⵍⴰ ⵢⴰⵜ
+0-100%: how much the path winds	0-100%: ⵎⵏⵛⴽ ⴰⴷ ⵉⵜⵜⵄⵡⴰⵊ ⵓⴱⵔⵉⴷ
+0-100%: the neon haze	0-100%: ⵜⴰⴳⵓⵜ ⵏ ⵏⵢⵓⵏ
+Bank	ⴰⵎⵢⴰⵍ
+Flat view only: 0 is 60 degrees across, 100 is 130	ⵉ ⵜⵎⵥⵕⵉ ⵜⴰⵙⵓⵔⴰⴼⵜ ⵖⴰⵙ: 0 ⴷ 60 ⵏ ⵜⴼⵔⴽⵉⵡⵉⵏ ⴳ ⵓⵔⵓⵜ, 100 ⴷ 130
+Flat, through a lens; or 360, the whole sphere round the camera on one frame (equirectangular), for domes, VR and 360 players	ⴰⵙⵓⵔⴰⴼ, ⵙ ⵜⵎⵍⴰⵍⵜ; ⵏⵖ 360, ⴰⴽⴽ ⵜⴰⴽⵔⵓⵔⵜ ⵅⴼ ⵜⴽⴰⵎⵉⵔⴰ ⴳ ⵢⴰⵏ ⵓⵍⴰⵖ (equirectangular), ⵉ ⵜⵇⵓⴱⴱⴰⵜⵉⵏ, VR ⴷ ⵉⵎⵖⵔⵉⵢⵏ ⵏ 360
+How big the things are	ⵎⵏⵛⴽ ⴰⴷ ⵎⵇⵇⵓⵔⵏⵜ ⵜⵖⴰⵡⵙⵉⵡⵉⵏ
+How far the camera leans into the bends	ⵎⵏⵛⴽ ⴰⴷ ⵜⵜⵎⵢⴰⵍ ⵜⴽⴰⵎⵉⵔⴰ ⴳ ⵉⵙⵓⵜⵔⴰ
+How fast each thing turns on its own axis	ⵎⵏⵛⴽ ⴰⴷ ⵜⵣⵣⵉ ⴽⵓ ⵜⴰⵖⴰⵡⵙⴰ ⵅⴼ ⵜⵉⴳⵊⴷⵉⵜ ⵏⵏⵙ
+How fast it flies. 0 holds the camera still while things turn	ⵎⵏⵛⴽ ⴰⴷ ⵜⵙⵙⴰⴼⴳ. 0 ⵉⵙⵙⴱⴷⴰⴷ ⵜⴰⴽⴰⵎⵉⵔⴰ ⵎⴰⵏⵉ ⵜⵣⵣⵉⵏⵜ ⵜⵖⴰⵡⵙⵉⵡⵉⵏ
+How full space is	ⵎⵏⵛⴽ ⴰⴷ ⵉⵛⵛⵓⵔ ⵓⴳⵏⵏⴰ
+How many striped ribbons wind round the path. 0 none	ⵎⵏⵛⴽ ⵏ ⵜⵙⵖⵡⴰⵏ ⵙ ⵉⵣⵔⵉⴳⵏ ⴰⵔ ⵜⵜⵣⵣⵉⵏⵜ ⵅⴼ ⵓⴱⵔⵉⴷ. 0 ⵓⵍⴰ ⵢⴰⵜ
+How much the path winds. Things move aside to keep it clear	ⵎⵏⵛⴽ ⴰⴷ ⵉⵜⵜⵄⵡⴰⵊ ⵓⴱⵔⵉⴷ. ⵜⵉⵖⴰⵡⵙⵉⵡⵉⵏ ⴰⵔ ⵜⵜⵎⵓⵜⵜⵓⵢⵏⵜ ⴰⴼⴰⴷ ⴰⴷ ⵉⵇⵇⵉⵎ ⵢⵓⵏⵙ
+Neon Drift (a flight through neon space, flat or 360)	Neon Drift (ⴰⴼⵔⴰⴳ ⴳ ⵓⴳⵏⵏⴰ ⵏ ⵏⵢⵓⵏ, ⴰⵙⵓⵔⴰⴼ ⵏⵖ 360)
+Ribbons	ⵜⵉⵙⵖⵡⴰⵏ
+The neon haze round everything lit	ⵜⴰⴳⵓⵜ ⵏ ⵏⵢⵓⵏ ⵅⴼ ⴽⵓⵍⵍⵓ ⵎⴰ ⵉⴼⴰⵡⵏ
+Which way the camera looks: 0 ahead, 180 behind. Put an LFO on it to look round	ⵎⴰⵏⵉ ⵜⵙⵎⵓⵇⵇⵓⵍ ⵜⴽⴰⵎⵉⵔⴰ: 0 ⵣⴷⴰⵜ, 180 ⴷⴼⴼⵉⵔ. ⵔⵏⵓ LFO ⴼⵍⵍⴰⵙ ⴰⴼⴰⴷ ⴰⴷ ⵜⵙⵎⵓⵇⵇⵍ ⵙ ⵜⵉⵙⴳⴰ
+bank	ⴰⵎⵢⴰⵍ
+ribbons	ⵜⵉⵙⵖⵡⴰⵏ
+select a Neon Drift cue first	ⵙⵜⵉ ⴰⵎⵣⵡⴰⵔⵓ ⵢⴰⵏ cue ⵏ Neon Drift
 EDIT is on: the keys write notes	ⵙⵏⴼⵍ ⵉⵔⵎⴷ: ⵜⵉⵙⵓⵔⴰ ⴰⵔ ⵜⴰⵔⵓⵏⵜ ⵜⵉⵏⵓⵜⵉⵡⵉⵏ
 INSTRUMENTS	ⵉⵎⵥⵍⴰ
 MUSIC CELL: no such row or channel	MUSIC CELL: ⵓⵔ ⵉⵍⵍⵉ ⵓⵣⵔⵉⴳ ⵏⵖ ⵓⴱⴰⴷⵓ ⴰⴷ
@@ -6434,3 +6463,26 @@ the tracker source fills its output's shape	ⴰⵙⴰⴳⵎ ⵏ ⵓⵎⴹⴼⴰ�
 the tracker source is 9:16, as PoopTracker's video	ⴰⵙⴰⴳⵎ ⵏ ⵓⵎⴹⴼⴰⵔ ⴷ 9:16, ⵥⵓⵏ ⵜⴰⴼⵉⴷⵢⵓⵜ ⵏ PoopTracker
 there is no {1}xx effect here	ⵓⵔ ⵉⵍⵍⵉ ⵓⵙⵎⴷⵓ {1}xx ⴷⴰ
 the demo song is not in this download	ⵜⵓⵖⵏⵉⵜ ⵏ ⵓⵙⴽⵏ ⵓⵔ ⵜⵍⵍⵉ ⴷⵉ ⵜⵙⵙⵉⴷⵔⵜ ⴰⴷ
+{1} crashed: the song plays on without it	{1} ⵉⴹⵔ: ⵉⵣⵍⵉ ⴰⵔ ⵉⵜⵜⴽⵎⵎⴰⵍ ⴱⵍⴰ ⵏⵜⵜⴰ
+{1} is too slow here: the song plays on without it	{1} ⵉⵣⴹⴰⵢ ⴱⴰⵀⵔⴰ ⴷⴰ: ⵉⵣⵍⵉ ⴰⵔ ⵉⵜⵜⴽⵎⵎⴰⵍ ⴱⵍⴰ ⵏⵜⵜⴰ
+this build has no plugin host	ⵜⵓⵏⵖⵉⵍⵜ ⴰ ⵓⵔ ⴷⴰⵔⵙ ⴰⵙⵏⴱⴳⵉ ⵏ ⵓⵙⵎⵍⵉⵍ
+at most 16 characters	16 ⵏ ⵉⵙⴽⴽⵉⵍⵏ ⵎⴰⵙⵙ
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: ⴰⵙⵎⵎⵏⴹ ⴰⴽⴽ (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: ⴰⵙⴰⵍⵉ ⵏ ⵓⵙⵎⵍⵉⵍ ⴰⵏⵏ ⵓⵔ ⵉⵙⵙⴽⵔ
+Colours	ⵉⵏⵉⵜⵏ
+Objects	ⵜⵉⵖⴰⵡⵙⵉⵡⵉⵏ
+Picture on	ⵜⴰⵡⵍⴰⴼⵜ ⵖⴼ
+colours	ⵉⵏⵉⵜⵏ
+objects	ⵜⵉⵖⴰⵡⵙⵉⵡⵉⵏ
+picture on	ⵜⴰⵡⵍⴰⴼⵜ ⵖⴼ
+your colours	ⵉⵏⵉⵜⵏ ⵏⵏⴽ
+0 club, 1 ice, 2 sunset, 3 acid, 4 mono, 5 candy, 6 yours	0 ⴽⵍⵓⴱ, 1 ⴰⴷⴼⵍ, 2 ⴰⵏⵖⵓⵍ ⵏ ⵜⴰⴼⵓⴽⵜ, 3 ⴰⵙⵉⴷ, 4 ⵢⴰⵏ ⵓⵏⵉ, 5 ⵜⴰⵎⵥⵥⵓⵖⵜ, 6 ⵏⵏⴽ
+0 everything, 1 shapes, 2 lights, 3 toys, 4 only yours	0 ⴽⵓⵍⵍⵓ, 1 ⵜⴰⵍⵖⵉⵡⵉⵏ, 2 ⵜⵉⴼⴰⵡⵉⵏ, 3 ⵉⵎⵙⵓⵔⴰⵔⵏ, 4 ⵖⴰⵙ ⵏⵏⴽ
+0 its own panels, 1 and the screens, 2 and the lanterns, 3 and the ribbons	0 ⵉⴼⵍⵍⵉⵙⵏ ⵏⵏⵙ, 1 ⴷ ⵉⴳⴷⵍⵏ, 2 ⴷ ⵜⵉⴼⵏⴰⵔⵉⵏ, 3 ⴷ ⵜⵉⵙⵖⵡⴰⵏ
+The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	ⴰⴳⵔⴰⵡ ⵏ ⵉⵏⵉⵜⵏ: ⴽⵍⵓⴱ, ⴰⴷⴼⵍ, ⴰⵏⵖⵓⵍ ⵏ ⵜⴰⴼⵓⴽⵜ, ⴰⵙⵉⴷ, ⵢⴰⵏ ⵓⵏⵉ, ⵜⴰⵎⵥⵥⵓⵖⵜ, ⵏⵖ ⵏⵏⴽ, ⵉⵜⵜⵓⵙⵜⴰⵢⵏ ⵢⴰⵏ ⵙ ⵢⴰⵏ ⴷⴷⴰⵡ
+Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	ⵎⴰⵢⴷ ⵉⵜⵜⴰⴼⴳⵏ: ⴽⵓⵍⵍⵓ, ⵜⴰⵍⵖⵉⵡⵉⵏ, ⵜⵉⴼⴰⵡⵉⵏ, ⵉⵎⵙⵓⵔⴰⵔⵏ, ⵏⵖ ⵖⴰⵙ ⵜⴰⵡⵍⴰⴼⵜ ⵏⵏⴽ, ⴰⵍⵓⴳⵓ ⵏⵏⴽ ⴷ ⵉⵎⵓⴷⵉⵍⵏ ⵏⵏⴽ
+Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	ⴰⵏⴷⴰ ⴷ ⵜⴱⴰⵢⵏ ⵜⴰⵡⵍⴰⴼⵜ ⵏⵏⴽ: ⵖⴼ ⵉⴼⵍⵍⵉⵙⵏ ⵏⵏⵙ, ⴷ ⵖⴼ ⵉⴳⴷⵍⵏ ⵏ ⵉⴽⵓⴱⵏ, ⵉⵙⵉⴽⵔⴰⵏ ⵏ ⵜⴼⵏⴰⵔⵉⵏ ⴷ ⵜⵉⵙⵖⵡⴰⵏ
+effect stack full (6)	stack ⵏ ⵉⵙⵏⴼⴰⵍⵏ ⵉⵎⵍⵍⴰ (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: ⵓⵔ ⵖⵓⵔⵙ ⵓⴽⵍⵉⴱ ⵏⵏⵙ
+that plugin is an effect: add it to a channel	ⴰⵙⵉⵔⴰ ⴰⵏⵏ ⴷ ⴰⵙⵎⵙⴽⵍ: ⵔⵏⵓ ⵜ ⵖⵔ ⵓⴱⴰⴷⵓ
+to slide, the first and the last row need the same effect	ⵉ ⵓⵛⵔⵓⴹⵓ, ⵉⵣⵉⵔⵉⴳ ⴰⵎⵣⵡⴰⵔⵓ ⴷ ⵓⵎⴳⴳⴰⵔⵓ ⵔⴰⴷ ⵖⵓⵔⵙⵏ ⵉⵍⵉ ⵢⴰⵏ ⵓⵙⵎⵙⴽⵍ

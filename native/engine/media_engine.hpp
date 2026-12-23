@@ -137,6 +137,15 @@ class MediaEngine {
   // version.
   static bool planGpuSource(const Cue& cue, double animTime, int width, int height,
                             deckboy::gpu::SourcePlan& plan);
+  // A Neon Drift cue's own files (its picture, logo and models) start loading
+  // in the background the first time they are drawn; this waits, up to
+  // timeoutMs, until every one has loaded or failed (a dump and a test, which
+  // must not draw the moment before they arrive). True when all are in.
+  static bool awaitNeonDriftAssets(const Cue& cue, int timeoutMs);
+  // Neon Drift's CPU picture lowers its raster while frames come slowly (a
+  // processor with no usable card). Off for reference dumps, which must draw
+  // at the detail's own raster.
+  static void setNeonDriftAdaptive(bool on);
   // The desk's small picture of a source made on the card, at frame's size
   // (set by the caller), traced on the CPU at a quarter of the rays.
   static void buildGpuSourceDeskPicture(DecodedFrame& frame, const Cue& cue, double animTime);
@@ -1393,6 +1402,8 @@ class MediaEngine {
   // both the CLI pipe thread and the in-process thread so the audio-master
   // clock semantics stay identical.
   void applyGainAndQueueAudio(std::vector<std::int16_t>& samples, double& audioTime, int channels = 2);
+  // The cue's AUDIO FX over limiterScratch_ (see the .cpp).
+  void runCueAudioChain(std::size_t frames, int channels, double positionSeconds, bool ownClock = false);
   // Peak limiter, applied in place to the gained float scratch between the
   // gain stage and int16 quantisation. See media_engine.cpp for the design.
   void applyPeakLimiter(int channels = 2);
@@ -2178,6 +2189,7 @@ class MediaEngine {
   std::vector<AudioPluginRef> audioPluginsActive_;    // audio thread only
   std::vector<AudioPluginRef> audioPluginRetired_;    // audio hands back, main frees
   std::vector<float> audioPluginScratch_;             // audio thread only
+  std::atomic<int> audioChainLatencyFrames_ {0};      // what the chain's plugins hold back (audio writes, clock reads)
   std::atomic<bool> audioPluginOverran_ {false};      // a plugin took itself out
   std::string missingAudioPlugin_;                    // main thread only
 

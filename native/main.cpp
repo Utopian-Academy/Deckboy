@@ -131,6 +131,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "extras/tide/tide.hpp"
 #include "core/caroline_song.hpp"
 #include "core/music_live.hpp"
+#include "platform/music_rack.hpp"         // the plugins a tracker song has open
 #include "core/poop_import.hpp"
 #include "engine/stage_timings.hpp"
 #include "engine/hap_decoder.hpp"
@@ -139,6 +140,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "engine/gpu_effects.hpp"
 #include "engine/motion_field.hpp"
 #include "engine/sutekh_tunneller.hpp"
+#include "engine/neon_drift.hpp"
 #include "platform/capture_backend.hpp"
 #include "platform/display_topology.hpp"
 #include "platform/audio_plugin.hpp"
@@ -4114,6 +4116,8 @@ class App {
 #include "app/app_overlays.ipp"
   // The tracker's music mode: notes that play clips, as PoopTracker
 #include "app/app_music_tracker.ipp"
+#include "app/app_music_mixer.ipp"
+#include "app/app_music_knobs.ipp"
   // The MIDI and OSC monitor: every message, and what Deckboy did with it
 #include "app/app_input_monitor.ipp"
 #include "app/app_midi_map.ipp"
@@ -4238,6 +4242,8 @@ class App {
 #include "app/app_shortcuts.ipp"
 #include "app/app_info_panel.ipp"
 #include "app/app_layer_style.ipp"
+  // Neon Drift's own files (picture, logo, models) and seven colours
+#include "app/app_neon_drift.ipp"
 #include "app/app_draw.ipp"
 #include "app/app_render_file.ipp"
 #include "app/app_slices.ipp"
@@ -12591,6 +12597,8 @@ constexpr CliFlagHelp kCliModeHelp[] = {
      "one frame of one transition, composited, no window"},
     {"--effect-bench <token[:amt[:a[:b]]]> [WxH] [frames]",
      "time one effect per frame at a raster"},
+    {"--tracker-picture-bench <effect[,effect...]> [channels] [WxH] [frames]",
+     "time a chain of picture effects on every channel of the music tracker, processor and card"},
     {"--pdf-probe <file> [outdir] [width]",
      "rasterise a slide deck, no window"},
     {"--decode-bench <file> [seconds] [cli]", "decode a file, report gpu/cpu frame counts"},
@@ -12614,7 +12622,7 @@ constexpr CliFlagHelp kCliOptionHelp[] = {
 constexpr const char* kCliModeFlags[] = {
   "--version", "--self-check", "--smoke", "--autosave-check", "--sync-pop-test",
   "--pattern-bench", "--pattern-dump", "--code-dump", "--code-check",
-  "--effect-dump", "--gpu-effect-dump", "--effect-bench", "--image-check", "--transition-dump", "--gpu-transition-dump", "--gpu-source-dump",
+  "--effect-dump", "--gpu-effect-dump", "--effect-bench", "--tracker-picture-bench", "--image-check", "--transition-dump", "--gpu-transition-dump", "--gpu-source-dump",
   "--lower-third-bench",
   "--decode-bench", "--ltc-generate", "--synth-render", "--audio-fx-check", "--mtc-check", "--colour-check",
   "--hap-probe", "--asio-probe", "--asio-tone", "--sheet-probe", "--timer-dump",
@@ -13139,6 +13147,16 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
       if (n > 0) bframes = n;
     }
     return App::runEffectBench(ops[0], bw, bh, bframes);
+  }
+  if (mode == "--tracker-picture-bench") {
+    if (ops.empty()) return missing("<effect[,effect...]> [channels] [WxH] [frames]");
+    int bw = 1080, bh = 1920, channels = 10, frames = 60, seen = 0;
+    for (size_t i = 1; i < ops.size(); ++i) {
+      if (parseCliRaster(ops[i], bw, bh)) continue;
+      const int n = std::atoi(ops[i].c_str());
+      if (n > 0) (seen++ == 0 ? channels : frames) = n;
+    }
+    return App::runTrackerPictureBench(ops[0], channels, bw, bh, frames);
   }
   if (mode == "--transition-dump") {
     if (ops.size() < 4) {

@@ -370,122 +370,12 @@ std::vector<MasterAssignment> parseMasterAssignments(const std::string& text) {
   return out;
 }
 
-// ONE OSCILLATOR, as the show file spells it: commas inside, and the caller
-// chooses what separates one from the next. Shared by the effect parameters
-// and the geometry, so the two cannot drift into two spellings of one thing.
-void writeParamLfo(std::ostream& one, const deckboy::effects::ParamLfo& lfo) {
-  one << (lfo.on ? 1 : 0) << ',' << static_cast<int>(lfo.shape) << ','
-      << lfo.rateHz << ',' << lfo.depth << ',' << lfo.phase << ','
-      << (lfo.beatSync ? 1 : 0) << ',' << lfo.beats;
-  // The drawn curve rides along ONLY when it is the shape in use, and
-  // only when it is not still the default ramp. Thirty-two numbers on
-  // every LFO of every effect of every cue would be most of a show file
-  // spent on curves nobody drew.
-  //
-  // Appended after `beats`, so a build that predates it reads the seven
-  // fields it knows and stops -- and a curve written by a newer build
-  // degrades to the shape token, which is the honest fallback.
-  if (lfo.shape == deckboy::effects::LfoShape::Drawn) {
-    for (int c = 0; c < deckboy::effects::ParamLfo::kLfoCurvePoints; ++c) {
-      one << ',' << lfo.curve[static_cast<std::size_t>(c)];
-    }
-  }
-  // A Motion shape's zone, in the place the curve would take: the two are
-  // never both in use. A build without Motion reads the shape as Audio and
-  // stops at the seventh field.
-  if (deckboy::effects::lfoShapeIsMotion(lfo.shape)) {
-    one << ',' << lfo.motionZone;
-  }
-  // A MIDI shape's channel and CC, in the same place, for the same reason.
-  if (deckboy::effects::lfoShapeIsMidi(lfo.shape)) {
-    one << ',' << lfo.midiChannel << ',' << lfo.midiNumber;
-  }
-  // An audio shape's source, in the same place, only when it is not AUTO:
-  // a build without it reads the shape and stops.
-  if (deckboy::effects::lfoShapeIsAudio(lfo.shape) && lfo.listen != 0) {
-    one << ',' << lfo.listen;
-  }
-  // The limits, last and TAGGED ("L<lo>~<hi>"), only when set: the fields
-  // before them vary with the shape, so a position could not say what they
-  // are. An older build reads the fields it knows and skips this one.
-  // "~", NOT ":" (12-17 audit, Codex B2-2): an effect's record is split on
-  // ":", so "L0.2:0.8" inside one cut its oscillators in two -- the limits
-  // lost, the next oscillator switched off, the effect's later settings
-  // moved up a place. readParamLfo takes both; parseCueEffects mends old ones.
-  if (lfo.lo > 0.0005f || lfo.hi < 0.9995f) {
-    one << ",L" << lfo.lo << '~' << lfo.hi;
-  }
-  // The shape's own setting (a pulse's width...), tagged "K", only on a
-  // shape that has one and only when it is not the middle.
-  if (deckboy::effects::lfoShapeUsesAmount(lfo.shape) && std::fabs(lfo.amount - 0.5f) > 0.0005f) {
-    one << ",K" << lfo.amount;
-  }
-}
-
-void readParamLfo(const std::string& one, deckboy::effects::ParamLfo& lfo) {
-  std::vector<std::string> f;
-  std::size_t c0 = 0;
-  for (;;) {
-    const std::size_t comma = one.find(',', c0);
-    f.push_back(one.substr(c0, comma == std::string::npos
-                                 ? std::string::npos : comma - c0));
-    if (comma == std::string::npos) break;
-    c0 = comma + 1;
-  }
-  // the shape's own setting, tagged, taken out the same way
-  for (std::size_t i = 1; i < f.size(); ++i) {
-    if (f[i].empty() || f[i][0] != 'K') continue;
-    lfo.amount = std::clamp(finiteAtof(f[i].c_str() + 1), 0.0f, 1.0f);
-    f.erase(f.begin() + static_cast<std::ptrdiff_t>(i));
-    break;
-  }
-  // the limits, tagged, taken out before the positional fields are read
-  for (std::size_t i = 1; i < f.size(); ++i) {
-    if (f[i].empty() || f[i][0] != 'L') continue;
-    // "~" since 12-17; ":" before (and still in geometry and other records).
-    const std::size_t colon = f[i].find_first_of(":~");
-    if (colon != std::string::npos) {
-      lfo.lo = std::clamp(finiteAtof(f[i].substr(1, colon - 1).c_str()), 0.0f, 1.0f);
-      lfo.hi = std::clamp(finiteAtof(f[i].substr(colon + 1).c_str()), 0.0f, 1.0f);
-    }
-    f.erase(f.begin() + static_cast<std::ptrdiff_t>(i));
-    break;
-  }
-  if (f.size() > 0) lfo.on = std::atoi(f[0].c_str()) != 0;
-  if (f.size() > 1) {
-    const int shape = std::atoi(f[1].c_str());
-    lfo.shape = static_cast<deckboy::effects::LfoShape>(
-      std::clamp(shape, 0,
-                 static_cast<int>(deckboy::effects::LfoShape::Count) - 1));
-  }
-  if (f.size() > 2) lfo.rateHz = finiteAtof(f[2].c_str());
-  if (f.size() > 3) lfo.depth = finiteAtof(f[3].c_str());
-  if (f.size() > 4) lfo.phase = finiteAtof(f[4].c_str());
-  if (f.size() > 5) lfo.beatSync = std::atoi(f[5].c_str()) != 0;
-  if (f.size() > 6) lfo.beats = finiteAtof(f[6].c_str());
-  if (deckboy::effects::lfoShapeIsMotion(lfo.shape)) {
-    lfo.motionZone = f.size() > 7 ? std::clamp(std::atoi(f[7].c_str()), 0, 8) : 0;
-    return;
-  }
-  if (deckboy::effects::lfoShapeIsMidi(lfo.shape)) {
-    lfo.midiChannel = f.size() > 7 ? std::clamp(std::atoi(f[7].c_str()), 0, 16) : 0;
-    lfo.midiNumber = f.size() > 8 ? std::clamp(std::atoi(f[8].c_str()), 0, 127) : 1;
-    return;
-  }
-  if (deckboy::effects::lfoShapeIsAudio(lfo.shape)) {
-    lfo.listen = f.size() > 7 ? std::clamp(std::atoi(f[7].c_str()), 0, 2) : 0;
-    return;
-  }
-  // The drawn curve, if this show carries one. A partial curve is
-  // read as far as it goes and the rest keeps the default ramp,
-  // rather than being rejected: half a curve still oscillates.
-  for (int c = 0; c < deckboy::effects::ParamLfo::kLfoCurvePoints; ++c) {
-    const std::size_t curveAt = static_cast<std::size_t>(7 + c);
-    if (f.size() <= curveAt) break;
-    lfo.curve[static_cast<std::size_t>(c)] =
-      std::clamp(finiteAtof(f[curveAt].c_str()), 0.0f, 1.0f);
-  }
-}
+// ONE OSCILLATOR and a chain of picture effects as the show file spells them:
+// core/cue_effects_text.hpp, because the tracker's song text keeps them too.
+using deckboy::effects::writeParamLfo;
+using deckboy::effects::readParamLfo;
+using deckboy::effects::serializeCueEffects;
+using deckboy::effects::parseCueEffects;
 
 // AN OSCILLATOR IS UNTOUCHED ONLY IF IT WRITES WHAT A FRESH ONE WRITES. The
 // savers below each kept their own list of "fields that mean it was set", and
@@ -534,6 +424,150 @@ std::string serializeColourFill(const Cue::ColourFill& c) {
   std::ostringstream out;
   out << c.hue << '|' << c.saturation << '|' << c.brightness;
   return out.str();
+}
+
+// Neon Drift's controls, one field, in NeonDriftSettings' order:
+// "view|speed|density|size|spin|ribbons|wind|look|roll|glow|fov|colour|
+// bright|detail". A missing or unreadable part keeps its default, so a
+// control added later appends a part and old shows still read.
+// A path inside the Neon Drift field: '|', ';', ',' and '%' as %7C, %3B, %2C
+// and %25, so the parts and the list of models still split.
+std::string neonDriftPathOut(const std::string& path) {
+  std::string out;
+  for (char ch : path) {
+    if (ch == '|') out += "%7C";
+    else if (ch == ';') out += "%3B";
+    else if (ch == ',') out += "%2C";
+    else if (ch == '%') out += "%25";
+    else out.push_back(ch);
+  }
+  return out;
+}
+std::string neonDriftPathIn(const std::string& text) {
+  std::string out;
+  for (std::size_t i = 0; i < text.size(); ++i) {
+    if (text[i] == '%' && i + 2 < text.size()) {
+      const std::string code = text.substr(i + 1, 2);
+      const char ch = code == "7C" ? '|' : code == "3B" ? ';' : code == "2C" ? ',' : code == "25" ? '%' : '\0';
+      if (ch) { out.push_back(ch); i += 2; continue; }
+    }
+    out.push_back(text[i]);
+  }
+  return out;
+}
+
+// "view|speed|...|detail" (the first fourteen, as before), then the colour
+// set, its seven colours (hex, joined by ','), the object set, MIX (seventeen,
+// joined by ','), where the picture shows, the picture, the logo and the
+// models (joined by ';'). A part left off keeps its default.
+std::string serializeNeonDrift(const NeonDriftSettings& n) {
+  std::ostringstream out;
+  out << n.view << '|' << n.speed << '|' << n.density << '|' << n.size << '|' << n.spin << '|' << n.ribbons << '|'
+      << n.wind << '|' << n.look << '|' << n.roll << '|' << n.glow << '|' << n.fov << '|' << n.colour << '|'
+      << n.bright << '|' << n.detail;
+  const NeonDriftSettings fresh;
+  const bool own = n.palette != fresh.palette || n.colours != fresh.colours || n.objects != fresh.objects ||
+                   n.mix != fresh.mix || n.pictureOn != fresh.pictureOn || !n.picture.empty() || !n.logo.empty() ||
+                   !n.models.empty();
+  if (!own) return out.str();
+  out << '|' << n.palette << '|';
+  for (std::size_t i = 0; i < n.colours.size(); ++i) {
+    char hex[8];
+    std::snprintf(hex, sizeof hex, "%06X", static_cast<unsigned>(n.colours[i]) & 0xFFFFFFu);
+    out << (i ? "," : "") << hex;
+  }
+  out << '|' << n.objects << '|';
+  for (std::size_t i = 0; i < n.mix.size(); ++i) out << (i ? "," : "") << n.mix[i];
+  out << '|' << n.pictureOn << '|' << neonDriftPathOut(n.picture) << '|' << neonDriftPathOut(n.logo) << '|';
+  for (std::size_t i = 0; i < n.models.size(); ++i) out << (i ? ";" : "") << neonDriftPathOut(n.models[i]);
+  return out.str();
+}
+
+void parseNeonDrift(const std::string& field, NeonDriftSettings& n) {
+  if (field.empty()) return;
+  const NeonDriftSettings fresh;
+  double v[14] = {static_cast<double>(fresh.view), fresh.speed, fresh.density, fresh.size, fresh.spin, fresh.ribbons,
+                  fresh.wind, fresh.look, fresh.roll, fresh.glow, fresh.fov, fresh.colour, fresh.bright,
+                  static_cast<double>(fresh.detail)};
+  std::size_t at = 0;
+  for (int i = 0; i < 14 && at <= field.size(); ++i) {
+    const std::size_t bar = field.find('|', at);
+    const std::string part = field.substr(at, bar == std::string::npos ? std::string::npos : bar - at);
+    char* end = nullptr;
+    const double d = std::strtod(part.c_str(), &end);
+    if (!part.empty() && end && *end == '\0' && std::isfinite(d)) v[i] = d;
+    if (bar == std::string::npos) break;
+    at = bar + 1;
+  }
+  auto unit = [](double x) { return std::clamp(x, 0.0, 1.0); };
+  n.view = std::clamp(static_cast<int>(std::lround(v[0])), 0, kNeonDriftViewCount - 1);
+  n.speed = unit(v[1]);
+  n.density = unit(v[2]);
+  n.size = unit(v[3]);
+  n.spin = unit(v[4]);
+  n.ribbons = unit(v[5]);
+  n.wind = unit(v[6]);
+  n.look = unit(v[7]);
+  n.roll = unit(v[8]);
+  n.glow = unit(v[9]);
+  n.fov = unit(v[10]);
+  n.colour = unit(v[11]);
+  n.bright = unit(v[12]);
+  n.detail = std::clamp(static_cast<int>(std::lround(v[13])), 0, 2);
+  // The swappable parts, after the fourteenth bar.
+  std::vector<std::string> parts;
+  {
+    std::size_t from = 0;
+    for (;;) {
+      const std::size_t bar = field.find('|', from);
+      parts.push_back(field.substr(from, bar == std::string::npos ? std::string::npos : bar - from));
+      if (bar == std::string::npos) break;
+      from = bar + 1;
+    }
+  }
+  auto split = [](const std::string& text, char sep) {
+    std::vector<std::string> out;
+    if (text.empty()) return out;
+    std::size_t from = 0;
+    for (;;) {
+      const std::size_t cut = text.find(sep, from);
+      out.push_back(text.substr(from, cut == std::string::npos ? std::string::npos : cut - from));
+      if (cut == std::string::npos) break;
+      from = cut + 1;
+    }
+    return out;
+  };
+  auto number = [](const std::string& part, double& out) {
+    char* end = nullptr;
+    const double d = std::strtod(part.c_str(), &end);
+    if (part.empty() || !end || *end != '\0' || !std::isfinite(d)) return false;
+    out = d;
+    return true;
+  };
+  double d = 0.0;
+  if (parts.size() > 14 && number(parts[14], d)) n.palette = std::clamp(static_cast<int>(std::lround(d)), 0, kNeonDriftPalettes - 1);
+  if (parts.size() > 15) {
+    const auto hexes = split(parts[15], ',');
+    for (std::size_t i = 0; i < hexes.size() && i < n.colours.size(); ++i) {
+      char* end = nullptr;
+      const long c = std::strtol(hexes[i].c_str(), &end, 16);
+      if (!hexes[i].empty() && end && *end == '\0') n.colours[i] = static_cast<int>(c & 0xFFFFFF);
+    }
+  }
+  if (parts.size() > 16 && number(parts[16], d)) n.objects = std::clamp(static_cast<int>(std::lround(d)), 0, kNeonDriftObjectSets - 1);
+  if (parts.size() > 17) {
+    const auto mixes = split(parts[17], ',');
+    for (std::size_t i = 0; i < mixes.size() && i < n.mix.size(); ++i)
+      if (number(mixes[i], d)) n.mix[i] = std::clamp(d, 0.0, 1.0);
+  }
+  if (parts.size() > 18 && number(parts[18], d)) n.pictureOn = std::clamp(static_cast<int>(std::lround(d)), 0, kNeonDriftPictureOns - 1);
+  if (parts.size() > 19) n.picture = neonDriftPathIn(parts[19]);
+  if (parts.size() > 20) n.logo = neonDriftPathIn(parts[20]);
+  if (parts.size() > 21) {
+    n.models.clear();
+    for (const std::string& m : split(parts[21], ';'))
+      if (!m.empty() && n.models.size() < static_cast<std::size_t>(kNeonDriftMaxModels)) n.models.push_back(neonDriftPathIn(m));
+  }
 }
 
 // A Sutekh Time Tunneller's controls, one field, in SutekhSettings' order:
@@ -879,139 +913,6 @@ std::string serializeCueDrawing(const Cue& cue) {
 std::array<deckboy::effects::ParamLfo, 2> parseToneLfos(const std::string& text) {
   const auto all = parseGeometryLfos(text);
   return {all[0], all[1]};
-}
-
-std::string serializeCueEffects(const std::vector<deckboy::effects::CueEffect>& stack) {
-  std::string out;
-  for (const auto& fx : stack) {
-    if (fx.kind == deckboy::effects::CueEffectKind::None) continue;
-    if (!out.empty()) out += '|';
-    std::ostringstream one;
-    // C and D go AFTER bypassed, not between B and it. Appending keeps every
-    // show ever saved readable, and keeps a show saved here readable by a build
-    // that predates them -- it just ignores the two extra fields.
-    one << deckboy::effects::cueEffectToken(fx.kind) << ':' << fx.amount
-        << ':' << fx.paramA << ':' << fx.paramB << ':' << (fx.bypassed ? 1 : 0)
-        << ':' << fx.paramC << ':' << fx.paramD;
-    // The LFOs go on the END, and only when at least one is armed.
-    //
-    // Appending keeps every show ever saved readable and keeps a show saved
-    // here readable by a build that predates them -- it stops at paramD and
-    // ignores the rest, which is exactly right, because an older build has no
-    // oscillators to run. Written only when armed so the format does not grow
-    // by seven numbers per parameter on every cue that never touched one.
-    //
-    // Semicolons between the LFOs and commas inside them: the colon and the
-    // pipe are already spoken for one and two levels up.
-    // ITS OWN LFOs, bypassed or not. This asked cueEffectStackHasLfo, which
-    // skips a bypassed effect (right for running the stack, wrong here), so a
-    // bypassed effect lost its LFOs at every save -- while BYPASS promises to
-    // keep the settings. Found by the round-trip smoke test, 2026-11-13.
-    const bool hasLfo = std::any_of(std::begin(fx.lfo), std::end(fx.lfo),
-                                    [](const deckboy::effects::ParamLfo& l) { return l.on; });
-    const bool hasColour = (fx.colour & 0xFFFFFF) != 0xFFFFFF;
-    // E and F (and their LFOs) after the colour, when either is in use. A
-    // build that predates them stops at the colour; one that predates the
-    // colour ignores an empty field there.
-    // The choices after E and F, so a choice also writes E and F.
-    const bool hasChoice = fx.choiceA != 0 || fx.choiceB != 0;
-    const bool hasEF = fx.paramE != 0.0f || fx.paramF != 0.0f || fx.lfo[5].on || fx.lfo[6].on || hasChoice;
-    if (hasLfo || hasColour || hasEF) {
-      one << ':';
-      if (hasLfo) {
-        // Seven when E or F carries one, five otherwise (as every show before them).
-        const int count = fx.lfo[5].on || fx.lfo[6].on ? 7 : 5;
-        for (int i = 0; i < count; ++i) {
-          if (i) one << ';';
-          writeParamLfo(one, fx.lfo[i]);
-        }
-      }
-    }
-    // The picked colour after the LFOs, and only when it is not the white
-    // every effect had before it. An empty LFO field before it reads as "no
-    // oscillators" here and in every build that predates the colour.
-    if (hasColour || hasEF) {
-      one << ':';
-      if (hasColour) {
-        char hex[8];
-        std::snprintf(hex, sizeof(hex), "%06x", static_cast<unsigned>(fx.colour & 0xFFFFFF));
-        one << hex;
-      }
-    }
-    if (hasEF) one << ':' << fx.paramE << ':' << fx.paramF;
-    if (hasChoice) one << ':' << fx.choiceA << ':' << fx.choiceB;
-    out += one.str();
-  }
-  return out;
-}
-
-std::vector<deckboy::effects::CueEffect> parseCueEffects(const std::string& text) {
-  std::vector<deckboy::effects::CueEffect> stack;
-  if (text.empty()) return stack;
-  std::size_t start = 0;
-  for (;;) {
-    const std::size_t bar = text.find('|', start);
-    const std::string item =
-      text.substr(start, bar == std::string::npos ? std::string::npos : bar - start);
-    if (!item.empty()) {
-      // MEND A RECORD SAVED BEFORE 12-17: an oscillator's limits were written
-      // "L<lo>:<hi>" inside this ":"-split record (Codex B2-2). ",L" opens only
-      // a limits tag (never another field), so its ":" becomes "~" here.
-      std::string mended = item;
-      for (std::size_t at = mended.find(",L"); at != std::string::npos; at = mended.find(",L", at + 2)) {
-        std::size_t k = at + 2;
-        while (k < mended.size() && (std::isdigit(static_cast<unsigned char>(mended[k])) || mended[k] == '.' ||
-                                     mended[k] == '-' || mended[k] == 'e' || mended[k] == '+')) ++k;
-        if (k > at + 2 && k < mended.size() && mended[k] == ':') mended[k] = '~';
-      }
-      const std::string& record = mended;
-      std::vector<std::string> parts;
-      std::size_t p0 = 0;
-      for (;;) {
-        const std::size_t colon = record.find(':', p0);
-        parts.push_back(
-          record.substr(p0, colon == std::string::npos ? std::string::npos : colon - p0));
-        if (colon == std::string::npos) break;
-        p0 = colon + 1;
-      }
-      deckboy::effects::CueEffect fx;
-      fx.kind = deckboy::effects::cueEffectFromToken(parts[0]);
-      // An unknown token means a show saved by a NEWER build. Skipping it
-      // keeps the rest of the stack rather than refusing the whole cue.
-      if (fx.kind != deckboy::effects::CueEffectKind::None) {
-        if (parts.size() > 1) fx.amount = finiteAtof(parts[1].c_str());
-        if (parts.size() > 2) fx.paramA = finiteAtof(parts[2].c_str());
-        if (parts.size() > 3) fx.paramB = finiteAtof(parts[3].c_str());
-        if (parts.size() > 4) fx.bypassed = std::atoi(parts[4].c_str()) != 0;
-        if (parts.size() > 5) fx.paramC = finiteAtof(parts[5].c_str());
-        if (parts.size() > 6) fx.paramD = finiteAtof(parts[6].c_str());
-        // The LFO block, when the show that wrote this had one. Absent on every
-        // older save, which leaves every oscillator off -- which is what those
-        // shows meant.
-        if (parts.size() > 7 && !parts[7].empty()) {
-          std::size_t at = 0;
-          for (int i = 0; i < 7 && at != std::string::npos; ++i) {
-            const std::size_t semi = parts[7].find(';', at);
-            readParamLfo(parts[7].substr(
-                           at, semi == std::string::npos ? std::string::npos : semi - at),
-                         fx.lfo[i]);
-            at = semi == std::string::npos ? std::string::npos : semi + 1;
-          }
-        }
-        if (parts.size() > 8 && parts[8].size() == 6) {
-          fx.colour = static_cast<std::uint32_t>(std::strtoul(parts[8].c_str(), nullptr, 16)) & 0xFFFFFF;
-        }
-        if (parts.size() > 9) fx.paramE = finiteAtof(parts[9].c_str());
-        if (parts.size() > 10) fx.paramF = finiteAtof(parts[10].c_str());
-        if (parts.size() > 11) fx.choiceA = std::max(0, std::atoi(parts[11].c_str()));
-        if (parts.size() > 12) fx.choiceB = std::max(0, std::atoi(parts[12].c_str()));
-        stack.push_back(fx);
-      }
-    }
-    if (bar == std::string::npos) break;
-    start = bar + 1;
-  }
-  return stack;
 }
 
 // A TAB IS THE SEPARATOR AND A NEWLINE IS THE RECORD, so a field containing
