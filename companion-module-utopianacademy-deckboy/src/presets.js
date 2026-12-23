@@ -181,6 +181,23 @@ function buildAll() {
 		{ feedbackId: 'vj_mode_on', options: {}, style: { bgcolor: GREEN, color: WHITE } },
 	])
 
+	// ── A sound in the room: nine places for deck 1, a two second glide ──
+	for (const [id, words, x, y] of [
+		['front_left', 'FRONT\\nLEFT', -80, 80],
+		['front', 'FRONT', 0, 100],
+		['front_right', 'FRONT\\nRIGHT', 80, 80],
+		['left', 'LEFT', -100, 0],
+		['middle', 'MIDDLE', 0, 0],
+		['right', 'RIGHT', 100, 0],
+		['back_left', 'BACK\\nLEFT', -80, -80],
+		['back', 'BACK', 0, -100],
+		['back_right', 'BACK\\nRIGHT', 80, -80],
+	]) {
+		const name = words.replace('\\n', ' ').toLowerCase()
+		button(`room_${id}`, 'Room', `Deck 1's sound glides to the ${name}`, words, 'room_place', { deck: 1, x, y, seconds: 2 }, [], '14')
+	}
+	button('room_off', 'Room', "Deck 1's sound to its own outputs", 'ROOM\\nOFF', 'room_state', { deck: 1, what: 'off' }, [], '14')
+
 	// ── The music tracker ──
 	const TRACKER = 'Music tracker'
 	button('tracker_play', TRACKER, 'Play the song', 'SONG\\nPLAY', 'tracker_song', { what: 'play' }, [

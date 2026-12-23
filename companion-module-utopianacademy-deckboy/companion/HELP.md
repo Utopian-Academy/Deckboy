@@ -60,6 +60,7 @@ New in 1.3.0, for the Deckboy version after 0.99.437:
   scoreboard.
 - **End action:** what the selected cue does at its end, **Goto** a cue included.
 - **AI upscale:** a sharper, bigger copy of the selected clip.
+- **Room:** place the sound on a deck in the room, at once or in a glide, and set how wide it is.
 - **Live upscale:** the graphics card sharpens the selected clip as it plays.
 - **Routing map**, the panel a **Scopes screen** shows, an LFO on **one Sutekh machine's own
   control**, and **the little companion** (quiet for the show, for one).
@@ -138,7 +139,8 @@ Global: `connected`, `version`, `focused_deck`, `deck_count`, `output_count`, `m
 Per deck (1–16): `deckN_name`, `deckN_status`, `deckN_cue`, `deckN_cue_id`, `deckN_selected`,
 `deckN_active`, `deckN_position`, `deckN_duration`, `deckN_remaining`,
 `deckN_remaining_seconds`, `deckN_volume`, `deckN_raster`, `deckN_audio_device`, `deckN_timecode`,
-`deckN_eq_low`, `deckN_eq_mid`, `deckN_eq_high`, `deckN_bpm`, `deckN_turntable`.
+`deckN_eq_low`, `deckN_eq_mid`, `deckN_eq_high`, `deckN_bpm`, `deckN_turntable`,
+`deckN_room`.
 
 Per output (1–16): `outputN_name`, `outputN_enabled`, `outputN_health`, `outputN_type`,
 `outputN_display`, `outputN_fps`.

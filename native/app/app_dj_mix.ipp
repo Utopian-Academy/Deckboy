@@ -233,7 +233,10 @@
     if (!cue) cue = selectedCuePtr(deckIndex);
     char bpm[32] = "";
     if (cue && cue->detectedBpm > 0.0) std::snprintf(bpm, sizeof bpm, "%.2f", cue->detectedBpm);
-    return text + " cue_bpm=" + bpm;
+    text += std::string(" cue_bpm=") + bpm;
+    // Where it stands in the room (app_object_audio.ipp), or off.
+    text += " room=" + (cue && cue->audioObject.on ? roomPointLabel(cue->audioObject.x, cue->audioObject.y) : std::string("off"));
+    return text;
   }
 
   // VJ SOUND [OFF|SMOOTH|CUT]: the crossfader's law for sound.

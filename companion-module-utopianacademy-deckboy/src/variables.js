@@ -63,6 +63,7 @@ export function buildVariableDefinitions() {
 			{ variableId: `deck${d}_eq_high`, name: `Deck ${d}: treble (dB, or kill)` },
 			{ variableId: `deck${d}_bpm`, name: `Deck ${d}: the track's tempo (BPM)` },
 			{ variableId: `deck${d}_turntable`, name: `Deck ${d}: turntable (off, on, held)` },
+			{ variableId: `deck${d}_room`, name: `Deck ${d}: place in the room (x,y or off)` },
 		)
 	}
 
@@ -138,6 +139,7 @@ export function buildVariableValues(state) {
 		values[`deck${d}_eq_high`] = f.eq_high ?? ''
 		values[`deck${d}_bpm`] = shortNumber(f.cue_bpm)
 		values[`deck${d}_turntable`] = f.turntable ?? ''
+		values[`deck${d}_room`] = f.room ?? ''
 	}
 
 	for (let o = 1; o <= MAX_OUTPUTS; o++) {

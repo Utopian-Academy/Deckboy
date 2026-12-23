@@ -243,6 +243,13 @@ export function buildActions(self) {
 		if (deck !== null) send(`TURNTABLE ${deck > 0 ? `${deck} ` : ''}${command}`)
 	}
 
+	// OBJECT names a playlist itself too: the cue playing on it. With none it is
+	// the focused playlist's selected cue.
+	const roomSend = (options, command) => {
+		const deck = number(options.deck ?? 0, 'Deck', { integer: true })
+		if (deck !== null) send(`OBJECT ${deck > 0 ? `PLAYLIST ${deck} ` : ''}${command}`)
+	}
+
 	// Cue numbers are 1-based positions. An empty one -- a cleared field, a
 	// variable with nothing in it -- used to send a bare SELECT, which Deckboy
 	// refused, and then TAKE anyway: whatever was selected went on air.
@@ -2961,6 +2968,56 @@ export function buildActions(self) {
 				const scale = ['2', '3', '4'].includes(String(options.scale)) ? options.scale : '2'
 				await withDeck(options, `UPSCALE ${scale} ${choice(options.model, 'general')}`)
 			},
+		},
+		room_place: {
+			name: 'Room: move a sound there',
+			description:
+				'Places the sound on a deck in the room its named outputs make, at once or gliding there. Needs the Deckboy version after 0.99.437.',
+			options: [
+				deckOption,
+				{ type: 'number', label: 'Left to right (-100 to 100)', id: 'x', default: 0, min: -100, max: 100 },
+				{ type: 'number', label: 'Back to stage (-100 to 100)', id: 'y', default: 100, min: -100, max: 100 },
+				{ type: 'number', label: 'Seconds to get there (0 is at once)', id: 'seconds', default: 2, min: 0, max: 3600, step: 0.1 },
+			],
+			callback: ({ options }) => {
+				const x = number(options.x, 'Left to right')
+				const y = number(options.y, 'Back to stage')
+				const seconds = number(options.seconds ?? 0, 'Seconds')
+				if (x === null || y === null || seconds === null) return
+				roomSend(options, `AT ${x} ${y}${seconds > 0 ? ` ${seconds}` : ''}`)
+			},
+		},
+		room_spread: {
+			name: 'Room: how wide a sound is',
+			description: '0 is a point, 100 fills a side of the room. Needs the Deckboy version after 0.99.437.',
+			options: [
+				deckOption,
+				{ type: 'number', label: 'Spread (0 to 100)', id: 'spread', default: 0, min: 0, max: 100 },
+			],
+			callback: ({ options }) => {
+				const spread = number(options.spread, 'Spread')
+				if (spread !== null) roomSend(options, `SPREAD ${Math.min(100, Math.max(0, spread))}`)
+			},
+		},
+		room_state: {
+			name: 'Room: on, off, or stop a glide',
+			description: 'Off sends the sound to its deck’s own outputs again. Needs the Deckboy version after 0.99.437.',
+			options: [
+				deckOption,
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Do',
+					id: 'what',
+					default: 'on',
+					choices: [
+						{ id: 'on', label: 'Place it in the room' },
+						{ id: 'off', label: 'Take it out of the room' },
+						{ id: 'stop', label: 'Stop a glide where it is' },
+					],
+				},
+			],
+			callback: ({ options }) => roomSend(options, choice(options.what, 'on')),
 		},
 		live_upscale: {
 			name: 'Live upscale the selected clip',

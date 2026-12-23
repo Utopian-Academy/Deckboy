@@ -113,7 +113,13 @@ await press('turntable', { deck: 1, what: 'on' })
 await press('turntable_look', { deck: 1, pressing: 'cherry' })
 await press('turntable_nudge', { deck: 1, turns: 0.02 })
 await reads('a turntable', { deck1_turntable: /^(on|held)$/ })
-await new Promise((resolve) => setTimeout(resolve, 6000)) // the clip is made ready for the platter
+for (let tries = 0; tries < 60; tries += 1) {
+	// the clip is made ready for the platter: longer on a busy machine
+	socket.write('TURNTABLE 1 STATUS\n')
+	const [reply] = await lines((have) => have.length > 0)
+	if (reply.includes('ready=yes')) break
+	await new Promise((resolve) => setTimeout(resolve, 500))
+}
 await press('turntable', { deck: 1, what: 'hold' })
 await reads('held', { deck1_turntable: 'held' })
 await press('turntable', { deck: 1, what: 'release' })
@@ -153,6 +159,18 @@ await press('output_scopes', { panel: 'desk' })
 await press('face', { what: 'talk_quiet' })
 await press('face', { what: 'talk_both' })
 await press('face', { what: 'moods_on' })
+// A sound in the room: two named outputs to make one
+for (const line of ['OUTPUTS ADD FRONT CH 1-2', 'PATCH 1 FRONT 0']) {
+	socket.write(`${line}\n`)
+	const [reply] = await lines((have) => have.length > 0)
+	if (!reply.startsWith('OK')) fail(`${line}: ${reply}`)
+}
+await press('room_place', { deck: 1, x: -40, y: 60, seconds: 0 })
+await reads('its place', { deck1_room: '-40,60' })
+await press('room_spread', { deck: 1, spread: 20 })
+await press('room_state', { deck: 1, what: 'stop' })
+await press('room_state', { deck: 1, what: 'off' })
+await reads('out of the room', { deck1_room: 'off' })
 await press('live_upscale', { deck: 1, state: 'on' }, /video file cue/i)
 await press('upscale', { deck: 1, scale: '2', model: 'animation' }, /upscal|video|Real-ESRGAN/i)
 await press('sutekh_add')
