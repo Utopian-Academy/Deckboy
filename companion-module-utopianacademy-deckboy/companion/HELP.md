@@ -38,6 +38,8 @@ computer under **Settings → Network → Trusted controllers**.
   manual under Per-Cue Effects
 - **Audio effects:** add, amount, bypass, remove, clear the chain
 - **Sources:** code source expression; video synth text mode, glyphs and phrases
+- **Music tracker:** play or stop its song; mute or solo a channel; a fader of its mixer; an effect
+  in one of its chains on or off, sound or picture
 - **Custom command:** sends any Deckboy command. The full list is in the manual under
   [Remote Control](https://utopian-academy.github.io/Deckboy/manual.html#remote-control).
 
