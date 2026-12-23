@@ -128,6 +128,77 @@ function buildAll() {
 		],
 	}
 
+	// ── DJ decks and turntables (the Deckboy version after 0.99.437) ──
+	for (const [deck, side] of [
+		[1, 'A'],
+		[2, 'B'],
+	]) {
+		for (const [band, word] of [
+			['low', 'BASS'],
+			['mid', 'MID'],
+			['high', 'TREBLE'],
+		]) {
+			button(
+				`dj_kill_${band}_${deck}`,
+				'DJ',
+				`Deck ${deck}: ${word.toLowerCase()} kill`,
+				`${side} ${word}\\nKILL`,
+				'deck_eq',
+				{ deck, band, what: 'toggle', db: 0 },
+				[{ feedbackId: 'deck_eq_killed', options: { deck, band }, style: { bgcolor: RED, color: WHITE } }],
+				'14',
+			)
+		}
+		button(
+			`dj_sync_${deck}`,
+			'DJ',
+			`Deck ${deck}: sync to the VJ tempo`,
+			`${side} SYNC\\n$(deckboy:deck${deck}_bpm)`,
+			'tempo',
+			{ deck, what: 'sync', bpm: 120 },
+			[],
+			'14',
+		)
+		// One key that is a hand: down holds the record, up lets it go.
+		sections.set('DJ', [...(sections.get('DJ') ?? []), `dj_hold_${deck}`])
+		presets[`dj_hold_${deck}`] = {
+			type: 'simple',
+			name: `Deck ${deck}: hold the record while pressed`,
+			style: { text: `${side} HOLD\\nRECORD`, size: '14', color: WHITE, bgcolor: DARK },
+			steps: [
+				{
+					down: [{ actionId: 'turntable', options: { deck, what: 'hold' } }],
+					up: [{ actionId: 'turntable', options: { deck, what: 'release' } }],
+				},
+			],
+			feedbacks: [
+				{ feedbackId: 'turntable_is', options: { deck, state: 'held' }, style: { bgcolor: AMBER, color: BLACK } },
+			],
+		}
+	}
+	button('dj_tap', 'DJ', 'Tap the VJ tempo', 'TAP\\n$(deckboy:vj_bpm)', 'vj_tap', {}, [], '14')
+	button('dj_mode', 'DJ', 'VJ mode on/off', 'VJ', 'vj_mode', { state: 'toggle' }, [
+		{ feedbackId: 'vj_mode_on', options: {}, style: { bgcolor: GREEN, color: WHITE } },
+	])
+
+	// ── The music tracker ──
+	const TRACKER = 'Music tracker'
+	button('tracker_play', TRACKER, 'Play the song', 'SONG\\nPLAY', 'tracker_song', { what: 'play' }, [
+		{ feedbackId: 'tracker_playing', options: { what: 'song' }, style: { bgcolor: GREEN, color: WHITE } },
+	])
+	button('tracker_pattern', TRACKER, 'Loop the pattern', 'LOOP\\nPATT', 'tracker_song', { what: 'pattern' }, [
+		{ feedbackId: 'tracker_playing', options: { what: 'pattern' }, style: { bgcolor: GREEN, color: WHITE } },
+	])
+	button('tracker_stop', TRACKER, 'Stop the music', 'SONG\\nSTOP', 'tracker_song', { what: 'stop' })
+	button('tracker_mute', TRACKER, 'Mute a channel (edit the number)', 'MUTE 1', 'tracker_channel', {
+		channel: 1,
+		what: 'toggle',
+	})
+	button('tracker_solo', TRACKER, 'Solo a channel (edit the number)', 'SOLO 1', 'tracker_channel', {
+		channel: 1,
+		what: 'solo',
+	})
+
 	// ── Sutekh Time Tunneller and Swirl (Deckboy 0.99.436): act on the selected cue ──
 	const SOURCES = 'Sutekh and Swirl'
 	button('sutekh_add', SOURCES, 'Add a Sutekh Time Tunneller cue', 'SUTEKH\\n+ CUE', 'sutekh_add', {}, [], '14')

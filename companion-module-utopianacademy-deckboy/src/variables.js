@@ -35,6 +35,11 @@ export function buildVariableDefinitions() {
 		{ variableId: 'panic_profile', name: 'Panic profile' },
 		{ variableId: 'find_token', name: 'Find: search token' },
 		{ variableId: 'find_matches', name: 'Find: match count' },
+		{ variableId: 'vj', name: 'VJ mode (on/off)' },
+		{ variableId: 'vj_mix', name: 'VJ crossfader (%, 0 is deck A)' },
+		{ variableId: 'vj_sound', name: 'VJ crossfader: sound (off, smooth, cut)' },
+		{ variableId: 'vj_bpm', name: 'VJ tempo (BPM)' },
+		{ variableId: 'tracker', name: 'Music tracker (stopped, song, pattern)' },
 	]
 
 	for (let d = 1; d <= MAX_DECKS; d++) {
@@ -53,6 +58,11 @@ export function buildVariableDefinitions() {
 			{ variableId: `deck${d}_raster`, name: `Deck ${d}: raster` },
 			{ variableId: `deck${d}_audio_device`, name: `Deck ${d}: audio device` },
 			{ variableId: `deck${d}_timecode`, name: `Deck ${d}: timecode` },
+			{ variableId: `deck${d}_eq_low`, name: `Deck ${d}: bass (dB, or kill)` },
+			{ variableId: `deck${d}_eq_mid`, name: `Deck ${d}: mid (dB, or kill)` },
+			{ variableId: `deck${d}_eq_high`, name: `Deck ${d}: treble (dB, or kill)` },
+			{ variableId: `deck${d}_bpm`, name: `Deck ${d}: the track's tempo (BPM)` },
+			{ variableId: `deck${d}_turntable`, name: `Deck ${d}: turntable (off, on, held)` },
 		)
 	}
 
@@ -74,6 +84,16 @@ export function buildVariableDefinitions() {
 	return Object.fromEntries(definitions.map(({ variableId, name }) => [variableId, { name }]))
 }
 
+// 128.00 reads 128 on a key, and 127.95 stays as it is.
+function shortNumber(text) {
+	const n = Number(text)
+	return text === undefined || text === '' || !Number.isFinite(n) ? '' : String(n)
+}
+function percent(text) {
+	const n = Number(text)
+	return text === undefined || text === '' || !Number.isFinite(n) ? '' : String(Math.round(n * 100))
+}
+
 /** Map the parsed status into the flat variable object Companion wants. */
 export function buildVariableValues(state) {
 	const g = state.global ?? {}
@@ -89,6 +109,11 @@ export function buildVariableValues(state) {
 		panic_profile: g.panic_profile ?? '',
 		find_token: g.find ?? '',
 		find_matches: g.find_matches ?? '',
+		vj: g.vj ?? '',
+		vj_mix: percent(g.vj_mix),
+		vj_sound: g.vj_sound ?? '',
+		vj_bpm: shortNumber(g.vj_bpm),
+		tracker: g.music ?? '',
 	}
 
 	for (let d = 1; d <= MAX_DECKS; d++) {
@@ -108,6 +133,11 @@ export function buildVariableValues(state) {
 		values[`deck${d}_raster`] = f.raster ?? ''
 		values[`deck${d}_audio_device`] = f.audio ?? ''
 		values[`deck${d}_timecode`] = f.tc ?? ''
+		values[`deck${d}_eq_low`] = f.eq_low ?? ''
+		values[`deck${d}_eq_mid`] = f.eq_mid ?? ''
+		values[`deck${d}_eq_high`] = f.eq_high ?? ''
+		values[`deck${d}_bpm`] = shortNumber(f.cue_bpm)
+		values[`deck${d}_turntable`] = f.turntable ?? ''
 	}
 
 	for (let o = 1; o <= MAX_OUTPUTS; o++) {

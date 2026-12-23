@@ -88,6 +88,19 @@ const STYLE_KINDS = [
 const STYLE_SETTINGS = ['size', 'distance', 'angle', 'softness', 'darkness', 'strength', 'radius']
 const STYLE_COLOURS = ['border', 'shadow', 'glow', 'inner-glow', 'overlay', 'gradient-from', 'gradient-to']
 const named = (ids) => ids.map((id) => ({ id, label: id[0].toUpperCase() + id.slice(1).replace('-', ' ') }))
+// The turntable's ready-made records (native/core/turntable_art.hpp, kPressings).
+const PRESSINGS = [
+	'classic',
+	'cherry',
+	'ocean',
+	'confetti',
+	'halves',
+	'seaglass',
+	'sunset',
+	'lime',
+	'midnight',
+	'clip',
+]
 const ILLUSION_NO_LFO = ['shape', 'form', 'flow', 'flip', 'palette']
 // The Sutekh Time Tunneller's machines, in Deckboy's order (native/engine/sutekh_tunneller.hpp).
 // Picked by number: several share a year.
@@ -221,6 +234,13 @@ export function buildActions(self) {
 		for (const command of commands) send(`DECK ${deck} ${command}`)
 		const focus = Number.parseInt(self.state.global?.focus, 10)
 		if (Number.isFinite(focus) && focus > 0 && focus !== deck) send(`DECK ${focus}`)
+	}
+
+	// TURNTABLE takes its playlist's number itself, so focus never moves; with
+	// none it means the focused one.
+	const turntableSend = (options, command) => {
+		const deck = number(options.deck ?? 0, 'Deck', { integer: true })
+		if (deck !== null) send(`TURNTABLE ${deck > 0 ? `${deck} ` : ''}${command}`)
 	}
 
 	// Cue numbers are 1-based positions. An empty one -- a cleared field, a
@@ -2007,6 +2027,36 @@ export function buildActions(self) {
 				send(`SUTEKH SET ${n} ${control} ${value}`)
 			},
 		},
+		sutekh_machine_lfo: {
+			name: "Sutekh Time Tunneller: one machine's control LFO",
+			description:
+				"For the selected Sutekh cue: hand one control of one machine to an oscillator. The control by its name in the desk's MACHINE section. Needs the Deckboy version after 0.99.437.",
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Machine',
+					id: 'machine',
+					default: '11',
+					choices: SUTEKH_MACHINE_CHOICES,
+				},
+				{ type: 'textinput', label: 'Control (as the desk names it)', id: 'control', default: 'glow', useVariables: true },
+				lfoSettingOption(),
+				{ type: 'textinput', label: 'Value (blank for on/off)', id: 'value', default: '', useVariables: true },
+			],
+			callback: async ({ options }) => {
+				const n = number(options.machine, 'Sutekh machine', { integer: true })
+				if (n === null) return
+				if (n < 1 || n > SUTEKH_MACHINES.length) {
+					self.log('warn', `Sutekh machine ${n} is not 1 to ${SUTEKH_MACHINES.length} — nothing sent`)
+					return
+				}
+				const control = required(options.control, 'Sutekh control').replace(/\s+/g, ' ')
+				if (!control) return
+				const value = String(options.value ?? '').trim()
+				send(`SUTEKH LFO ${n} ${control} ${choice(options.what, 'on')}${value ? ' ' + value : ''}`)
+			},
+		},
 		sutekh_machine_reset: {
 			name: 'Sutekh Time Tunneller: reset a machine',
 			description:
@@ -2600,6 +2650,7 @@ export function buildActions(self) {
 				const strip = String(options.strip ?? '').trim().toUpperCase()
 				const db = Math.min(12, Math.max(-60, Number(options.db) || 0))
 				if (/^([1-9]|10|S[1-4]|MASTER)$/.test(strip)) send(`MUSIC GAIN ${strip} ${db}`)
+				else self.log('warn', `"${strip}" is not a channel (1-10), a send (S1-S4) or MASTER — nothing sent`)
 			},
 		},
 		tracker_effect: {
@@ -2635,9 +2686,380 @@ export function buildActions(self) {
 				const picture = options.chain === 'pic'
 				const strip = String(options.strip ?? '').trim().toUpperCase()
 				const effect = Math.min(8, Math.max(1, Math.round(Number(options.effect) || 1)))
-				if (!(picture ? /^([1-9]|10)$/ : /^([1-9]|10|S[1-4]|MASTER)$/).test(strip)) return
+				if (!(picture ? /^([1-9]|10)$/ : /^([1-9]|10|S[1-4]|MASTER)$/).test(strip)) {
+					self.log('warn', `"${strip}" is not a strip with that chain — nothing sent`)
+					return
+				}
 				send(`MUSIC ${picture ? 'PIC' : 'FX'} ${strip} ${effect} BYPASS ${options.on === 'off' ? 'ON' : 'OFF'}`)
 			},
+		},
+		tracker_pan: {
+			name: 'Music tracker: pan a channel',
+			options: [
+				{ type: 'number', label: 'Channel', id: 'channel', default: 1, min: 1, max: 10, asInteger: true },
+				{ type: 'number', label: 'Pan (-100 left, 0 middle, 100 right)', id: 'pan', default: 0, min: -100, max: 100 },
+			],
+			callback: ({ options }) => {
+				const channel = number(options.channel, 'Channel', { integer: true })
+				const pan = number(options.pan, 'Pan')
+				if (channel !== null && pan !== null) send(`MUSIC PAN ${channel} ${Math.min(100, Math.max(-100, pan))}`)
+			},
+		},
+		tracker_send: {
+			name: 'Music tracker: how much of a channel goes to a send',
+			description: "One of the mixer's sends (an echo or a room that every channel can feed), from 0 to 100 %.",
+			options: [
+				{ type: 'number', label: 'Channel', id: 'channel', default: 1, min: 1, max: 10, asInteger: true },
+				{ type: 'number', label: 'Send', id: 'send', default: 1, min: 1, max: 4, asInteger: true },
+				{ type: 'number', label: 'Percent', id: 'value', default: 50, min: 0, max: 100 },
+			],
+			callback: ({ options }) => {
+				const channel = number(options.channel, 'Channel', { integer: true })
+				const bus = number(options.send, 'Send', { integer: true })
+				const percent = number(options.value, 'Percent')
+				if (channel === null || bus === null || percent === null) return
+				// The tracker counts a send from 00 to 40, in hex.
+				const amount = Math.round((Math.min(100, Math.max(0, percent)) * 64) / 100)
+				send(`MUSIC SEND ${channel} ${bus} ${amount.toString(16).toUpperCase().padStart(2, '0')}`)
+			},
+		},
+		tracker_view: {
+			name: 'Music tracker: what the desk shows',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Show',
+					id: 'view',
+					default: 'mix',
+					choices: [
+						{ id: 'pattern', label: 'The pattern' },
+						{ id: 'fx', label: 'Effects' },
+						{ id: 'mix', label: 'The mixer' },
+					],
+				},
+			],
+			callback: ({ options }) => send(`MUSIC VIEW ${choice(options.view, 'mix')}`),
+		},
+		tracker_bpm: {
+			name: "Music tracker: the song's tempo",
+			options: [{ type: 'number', label: 'BPM', id: 'value', default: 125, min: 32, max: 255, asInteger: true }],
+			callback: ({ options }) => {
+				const bpm = number(options.value, 'BPM', { integer: true })
+				if (bpm !== null) send(`MUSIC BPM ${Math.min(255, Math.max(32, bpm))}`)
+			},
+		},
+
+		// ── DJ decks, turntables, scores (the version after 0.99.437) ────────
+		deck_eq: {
+			name: 'DJ: a playlist’s EQ band',
+			description:
+				'Bass, mid or treble of one playlist. Kill on / off takes a band out and, pressed again, brings it back to 0 dB. Needs the Deckboy version after 0.99.437.',
+			options: [
+				deckOption,
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Band',
+					id: 'band',
+					default: 'low',
+					choices: [
+						{ id: 'low', label: 'Bass' },
+						{ id: 'mid', label: 'Mid' },
+						{ id: 'high', label: 'Treble' },
+					],
+				},
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Do',
+					id: 'what',
+					default: 'toggle',
+					choices: [
+						{ id: 'toggle', label: 'Kill on / off' },
+						{ id: 'kill', label: 'Kill' },
+						{ id: 'level', label: 'Set the level below' },
+					],
+				},
+				{ type: 'number', label: 'Level (dB, -6 to +6)', id: 'db', default: 0, min: -6, max: 6, step: 1 },
+			],
+			callback: async ({ options }) => {
+				const band = String(options.band ?? 'low')
+				let value = 'KILL'
+				if (options.what === 'level') {
+					const db = number(options.db, 'Level')
+					if (db === null) return
+					value = String(Math.min(6, Math.max(-6, db)))
+				} else if (options.what !== 'kill') {
+					const asked = Number(options.deck ?? 0)
+					const deck = asked > 0 ? asked : Number(self.state.global?.focus ?? 1)
+					if (self.state.decks.get(deck)?.[`eq_${band}`] === 'kill') value = '0'
+				}
+				await withDeck(options, `DECKEQ ${band.toUpperCase()} ${value}`)
+			},
+		},
+		deck_eq_flat: simple(
+			'DJ: a playlist’s EQ flat',
+			'DECKEQ FLAT',
+			'Every band back to 0 dB, kills included. Needs the Deckboy version after 0.99.437.',
+		),
+		tempo: {
+			name: 'DJ: a track’s tempo and sync',
+			description:
+				"For the selected clip or sound: find its BPM, correct it, or sync its speed (pitch kept) to the VJ tempo. Needs the Deckboy version after 0.99.437.",
+			options: [
+				deckOption,
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Do',
+					id: 'what',
+					default: 'sync',
+					choices: [
+						{ id: 'sync', label: 'Sync to the VJ tempo' },
+						{ id: 'detect', label: 'Find its tempo' },
+						{ id: 'half', label: 'Half the tempo found' },
+						{ id: 'double', label: 'Double the tempo found' },
+						{ id: 'set', label: 'Set the BPM below' },
+					],
+				},
+				{ type: 'number', label: 'BPM', id: 'bpm', default: 120, min: 20, max: 400 },
+			],
+			callback: async ({ options }) => {
+				if (options.what === 'set') {
+					const bpm = number(options.bpm, 'BPM')
+					if (bpm !== null) await withDeck(options, `TEMPO SET ${Math.min(400, Math.max(20, bpm))}`)
+					return
+				}
+				await withDeck(options, `TEMPO ${choice(options.what, 'sync')}`)
+			},
+		},
+		vj_sound: {
+			name: 'VJ crossfader: what it does to the sound',
+			description:
+				'Off leaves both decks at full. Smooth fades one into the other at an even loudness. Cut keeps both up until the ends. Needs the Deckboy version after 0.99.437.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Sound',
+					id: 'curve',
+					default: 'smooth',
+					choices: [
+						{ id: 'off', label: 'Off' },
+						{ id: 'smooth', label: 'Smooth' },
+						{ id: 'cut', label: 'Cut' },
+					],
+				},
+			],
+			callback: ({ options }) => send(`VJ SOUND ${choice(options.curve, 'smooth')}`),
+		},
+		turntable: {
+			name: 'Turntable: a deck as a record',
+			description:
+				'Hold and Let go want one button: Hold on its press, Let go on its release. The control record is for decks A and B, set up on the desk under NEEDLE. Needs the Deckboy version after 0.99.437.',
+			options: [
+				deckOption,
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Do',
+					id: 'what',
+					default: 'hold',
+					choices: [
+						{ id: 'hold', label: 'Hold the record' },
+						{ id: 'release', label: 'Let go' },
+						{ id: 'toggle', label: 'Turntable on / off' },
+						{ id: 'on', label: 'Turntable on' },
+						{ id: 'off', label: 'Turntable off' },
+						{ id: 'needle_on', label: 'Follow the control record' },
+						{ id: 'needle_off', label: 'Play on its own motor' },
+					],
+				},
+			],
+			callback: ({ options }) => turntableSend(options, String(options.what ?? 'hold').replace('_', ' ').toUpperCase()),
+		},
+		turntable_nudge: {
+			name: 'Turntable: nudge',
+			description: 'Push the record on or hold it back a little, as a finger on its edge does. Needs the Deckboy version after 0.99.437.',
+			options: [
+				deckOption,
+				{ type: 'number', label: 'Turns (minus is back)', id: 'turns', default: 0.02, min: -1, max: 1, step: 0.01 },
+			],
+			callback: ({ options }) => {
+				const turns = number(options.turns, 'Turns')
+				if (turns !== null) turntableSend(options, `NUDGE ${Math.min(1, Math.max(-1, turns))}`)
+			},
+		},
+		turntable_look: {
+			name: 'Turntable: the record’s look',
+			description: 'One of the ready-made pressings. Needs the Deckboy version after 0.99.437.',
+			options: [
+				deckOption,
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Pressing',
+					id: 'pressing',
+					default: 'classic',
+					choices: named(PRESSINGS),
+				},
+			],
+			callback: ({ options }) => turntableSend(options, `PRESSING ${String(options.pressing ?? 'classic')}`),
+		},
+		score_set: {
+			name: 'Scores: set a field by hand',
+			description:
+				'What {{Home Score}} and the like say in lower thirds and text cues, over what the scoreboard sends. Needs the Deckboy version after 0.99.437.',
+			options: [
+				{ type: 'textinput', label: 'Field, e.g. Home Score', id: 'field', default: 'Home Score', useVariables: true },
+				{ type: 'textinput', label: 'Value', id: 'value', default: '0', useVariables: true },
+			],
+			callback: async ({ options }) => {
+				// The field goes as one word; Deckboy matches HomeScore to {{Home Score}}.
+				const field = required(options.field, 'Field').replace(/\s+/g, '')
+				if (field) send(`SCOREFEED SET ${field} ${String(options.value ?? '').trim()}`.trim())
+			},
+		},
+		score_clear: {
+			name: 'Scores: back to the scoreboard',
+			description: 'Forgets every field set by hand. Needs the Deckboy version after 0.99.437.',
+			options: [],
+			callback: () => send('SCOREFEED CLEAR'),
+		},
+		upscale: {
+			name: 'AI upscale the selected clip',
+			description:
+				'A sharper, bigger copy, made in the encoder queue; it arrives as a new cue after the clip. Needs Real-ESRGAN on the Deckboy computer and the Deckboy version after 0.99.437.',
+			options: [
+				deckOption,
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'How much bigger',
+					id: 'scale',
+					default: '2',
+					choices: [
+						{ id: '2', label: '2 times' },
+						{ id: '3', label: '3 times' },
+						{ id: '4', label: '4 times' },
+					],
+				},
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'For',
+					id: 'model',
+					default: 'general',
+					choices: [
+						{ id: 'general', label: 'Camera pictures' },
+						{ id: 'animation', label: 'Animation' },
+					],
+				},
+			],
+			callback: async ({ options }) => {
+				const scale = ['2', '3', '4'].includes(String(options.scale)) ? options.scale : '2'
+				await withDeck(options, `UPSCALE ${scale} ${choice(options.model, 'general')}`)
+			},
+		},
+		routing_map: {
+			name: 'Routing map',
+			description: 'Where every playlist and output goes, over the desk’s monitor. Needs the Deckboy version after 0.99.437.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'State',
+					id: 'state',
+					default: 'toggle',
+					choices: [
+						{ id: 'toggle', label: 'Toggle' },
+						{ id: 'open', label: 'Open' },
+						{ id: 'close', label: 'Close' },
+					],
+				},
+			],
+			callback: ({ options }) => send(`ROUTES ${choice(options.state, 'toggle')}`),
+		},
+		output_scopes: {
+			name: 'Scopes screen: its panel',
+			description:
+				'For the focused output while it shows SCOPES: one panel filling it, or the same as the desk. Needs the Deckboy version after 0.99.437.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Panel',
+					id: 'panel',
+					default: 'desk',
+					choices: [
+						{ id: 'desk', label: 'As the desk' },
+						{ id: 'waveform', label: 'Waveform' },
+						{ id: 'parade', label: 'Parade' },
+						{ id: 'vector', label: 'Vectorscope' },
+						{ id: 'diamond', label: 'Diamond' },
+						{ id: 'histogram', label: 'Histogram' },
+						{ id: 'falsecolour', label: 'False colour' },
+					],
+				},
+			],
+			callback: ({ options }) => send(`OUTPUT SCOPES ${choice(options.panel, 'desk')}`),
+		},
+		end_action: {
+			name: 'End action of the selected cue',
+			description:
+				'What the cue does at its end. Goto takes the cue below: its number, id or part of its name. Goto needs the Deckboy version after 0.99.437.',
+			options: [
+				deckOption,
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'At its end',
+					id: 'action',
+					default: 'next',
+					choices: [
+						{ id: 'inherit', label: 'As the playlist says' },
+						{ id: 'stop', label: 'Stop' },
+						{ id: 'loop', label: 'Loop' },
+						{ id: 'hold', label: 'Hold the last picture' },
+						{ id: 'next', label: 'Next cue' },
+						{ id: 'goto', label: 'Goto the cue below' },
+					],
+				},
+				{ type: 'textinput', label: 'Goto cue (number, id or name)', id: 'target', default: '', useVariables: true },
+			],
+			callback: async ({ options }) => {
+				const action = choice(options.action, 'next')
+				const target = action === 'GOTO' ? required(options.target, 'Goto cue') : ''
+				if (action === 'GOTO' && !target) return
+				await withDeck(options, `ENDACTION ${action}${target ? ` ${target}` : ''}`)
+			},
+		},
+		face: {
+			name: 'The little companion',
+			description: 'What the desk’s face does. Quiet stops it talking during a show. Needs the Deckboy version after 0.99.437.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Set',
+					id: 'what',
+					default: 'talk_quiet',
+					choices: [
+						{ id: 'talk_quiet', label: 'Quiet' },
+						{ id: 'talk_tips', label: 'Says tips' },
+						{ id: 'talk_yours', label: 'Says your lines' },
+						{ id: 'talk_both', label: 'Says both' },
+						{ id: 'moods_on', label: 'Moods on' },
+						{ id: 'moods_off', label: 'Moods off' },
+						{ id: 'pokes_on', label: 'Can be poked' },
+						{ id: 'pokes_off', label: 'Cannot be poked' },
+						{ id: 'stars_on', label: 'Stars on' },
+						{ id: 'stars_off', label: 'Stars off' },
+					],
+				},
+			],
+			callback: ({ options }) => send(`FACE ${choice(options.what, 'talk_quiet').replace('_', ' ')}`),
 		},
 		// Deckboy 0.99.432: each output its own transition, the monitor's
 		// output, group cues, the spoken countdown, crew pages and INFO.

@@ -46,6 +46,23 @@ another computer, do that and add the computer under **Trusted controllers**, on
 Deck actions take a **Deck** number. `0` means whichever deck has focus; a button that names its
 deck always acts on that deck, and leaves focus where it was.
 
+New in 1.3.0, for the Deckboy version after 0.99.437:
+
+- **DJ:** kill a playlist's bass, mid or treble and bring it back with the same button, set a band's
+  level, or put the EQ flat. Find a track's tempo, halve, double or set it, and sync it to the VJ
+  tempo. Choose what the VJ crossfader does to the sound.
+- **Turntable:** make a playlist a record, hold it while a button is down and let go when it comes
+  up, nudge it, change its look, and follow a control record or not (decks A and B, set up on the
+  desk under NEEDLE).
+- **Music tracker:** pan, sends, the song's tempo, and what the desk shows: pattern, effects or
+  mixer.
+- **Scores:** set a field such as Home Score by hand, over the scoreboard, and go back to the
+  scoreboard.
+- **End action:** what the selected cue does at its end, **Goto** a cue included.
+- **AI upscale:** a sharper, bigger copy of the selected clip.
+- **Routing map**, the panel a **Scopes screen** shows, an LFO on **one Sutekh machine's own
+  control**, and **the little companion** (quiet for the show, for one).
+
 New for Deckboy 0.99.425 and later (Multiview windows can also show the Scopes):
 
 - **Multiview:** on or off, the layout, and what each window shows.
@@ -101,16 +118,26 @@ Deckboy does not report Link, Direction, Pad or Shader state in its status line 
 | Output armed                   | Green while the output is on                             |
 | Output health                  | Shows an output that lost its display or left fullscreen |
 | Blackout active                | Red while blacked out                                    |
+| VJ mode is on                  | Green while VJ mode is on                                |
+| VJ crossfader's sound is       | Which of off, smooth and cut is chosen                   |
+| DJ: an EQ band is killed       | Red while that band is out                               |
+| Turntable state                | Held, a turntable, or set to follow a control record     |
+| Music tracker is playing       | Green while the song or a pattern plays                  |
 | Deckboy unreachable            | Shows the connection is down                             |
+
+The VJ, DJ, turntable and tracker ones need the Deckboy version after 0.99.437; on an older one
+they stay dark.
 
 ### Variables
 
 Global: `connected`, `version`, `focused_deck`, `deck_count`, `output_count`, `master_volume`,
-`master_dimmer`, `blackout`, `panic_profile`, `find_token`, `find_matches`.
+`master_dimmer`, `blackout`, `panic_profile`, `find_token`, `find_matches`, `vj`, `vj_mix`,
+`vj_sound`, `vj_bpm`, `tracker`.
 
 Per deck (1–16): `deckN_name`, `deckN_status`, `deckN_cue`, `deckN_cue_id`, `deckN_selected`,
 `deckN_active`, `deckN_position`, `deckN_duration`, `deckN_remaining`,
-`deckN_remaining_seconds`, `deckN_volume`, `deckN_raster`, `deckN_audio_device`, `deckN_timecode`.
+`deckN_remaining_seconds`, `deckN_volume`, `deckN_raster`, `deckN_audio_device`, `deckN_timecode`,
+`deckN_eq_low`, `deckN_eq_mid`, `deckN_eq_high`, `deckN_bpm`, `deckN_turntable`.
 
 Per output (1–16): `outputN_name`, `outputN_enabled`, `outputN_health`, `outputN_type`,
 `outputN_display`, `outputN_fps`.
@@ -125,9 +152,11 @@ $(deckboy:deck1_remaining)
 ### Presets
 
 Ready-made buttons with their feedbacks already wired: **Transport**, **Status** (now playing
-with countdown, connection watchdog), **Output** (on/off, fullscreen, clear, blackout, PANIC) and
-**Cues** (a cue button with tally; duplicate it and change the cue number), and **Sutekh and Swirl**
-(add a Sutekh cue, travel or stay, go to 1962 or 2026, and Swirl's three modes).
+with countdown, connection watchdog), **Output** (on/off, fullscreen, clear, blackout, PANIC),
+**Cues** (a cue button with tally; duplicate it and change the cue number), **DJ** (EQ kills, sync
+and a hold-the-record button for decks 1 and 2, tap, VJ mode), **Music tracker** (play, loop, stop,
+mute, solo), and **Sutekh and Swirl**
+(add a Sutekh cue, travel or stay, go to 1962 or 2026, and Swirl's four modes).
 
 ### Security
 
@@ -140,6 +169,10 @@ is filled in. Five wrong passphrases end the connection.
 Anything trusted can drive the show — take cues, black the output, run PANIC. On a venue or hotel
 network, keep the trusted list short, set a passphrase, and leave **Listen on** at **LOCALHOST
 ONLY** when Companion runs on the same machine.
+
+Deckboy's **Encryption (HTTPS)** setting is for its web pages: the Web Monitor, phone control and
+the crew pages. This module does not use them, so it connects the same with Encryption on or off.
+Its own connection is not encrypted.
 
 ### If it will not connect
 

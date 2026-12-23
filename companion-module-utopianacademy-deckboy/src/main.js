@@ -437,7 +437,20 @@ function stateSignature(state) {
 		state.connected,
 		state.global?.focus,
 		state.global?.blackout,
-		[...state.decks].map(([index, d]) => [index, d?.status, d?.active, d?.selected]),
+		state.global?.vj,
+		state.global?.vj_sound,
+		state.global?.music,
+		[...state.decks].map(([index, d]) => [
+			index,
+			d?.status,
+			d?.active,
+			d?.selected,
+			d?.eq_low,
+			d?.eq_mid,
+			d?.eq_high,
+			d?.turntable,
+			d?.needle,
+		]),
 		[...state.outputs].map(([index, o]) => [index, o?.enabled, o?.health]),
 	])
 }

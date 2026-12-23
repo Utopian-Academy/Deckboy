@@ -191,6 +191,51 @@
     remoteCommandDetail_ = status();
   }
 
+  // ── STATUS, FOR A CONTROL SURFACE ──
+  // What a button needs to light by: the crossfader and its sound, the tempo,
+  // the music tracker's transport (header), and each playlist's EQ and record
+  // (its DECK line). New keys only, at the end: a reader skips what it does
+  // not know.
+  std::string djStatusFields() const {
+    char text[192];
+    const char* music = "stopped";
+    {
+      auto& live = deckboy::music::Live::get();
+      std::lock_guard<std::mutex> lock(live.mutex());
+      if (live.engine().playing()) {
+        music = live.engine().mode() == deckboy::music::Engine::Mode::Pattern ? "pattern" : "song";
+      }
+    }
+    const double mix = project_.outputs.empty() ? project_.vjMixPosition : focusedOutput().crossfadeMix;
+    std::snprintf(text, sizeof text, " vj=%s vj_mix=%.2f vj_a=%d vj_b=%d vj_sound=%s vj_bpm=%.2f music=%s", project_.vjModeEnabled ? "on" : "off",
+                  std::clamp(static_cast<double>(mix), 0.0, 1.0), project_.vjDeckA + 1, project_.vjDeckB + 1,
+                  project_.vjSoundCurve.c_str(), project_.vjTempoBpm, music);
+    return text;
+  }
+
+  std::string djDeckStatusFields(int deckIndex) const {
+    const Deck& d = project_.decks[static_cast<std::size_t>(deckIndex)];
+    auto band = [](double db) -> std::string {
+      if (db <= deckboy::core::djmix::kKillDb + 1e-9) return "kill";
+      return std::to_string(static_cast<int>(std::lround(db)));
+    };
+    std::string text = " eq_low=" + band(d.eqLowDb) + " eq_mid=" + band(d.eqMidDb) + " eq_high=" + band(d.eqHighDb) + " turntable=";
+    const auto it = turntables_.find(d.runtimeKey);
+    text += !d.turntable ? "off" : it != turntables_.end() && it->second && it->second->held ? "held" : "on";
+    text += " needle=";
+    bool needle = false;
+    for (int side = 0; side < 2; ++side) {
+      needle = needle || (controlRecordDeck(side) == deckIndex && controlRecords_[static_cast<std::size_t>(side)].follow);
+    }
+    text += needle ? "on" : "off";
+    // A track's tempo, once it is found: the cue on air, or the selected one.
+    const Cue* cue = activeCuePtr(deckIndex);
+    if (!cue) cue = selectedCuePtr(deckIndex);
+    char bpm[32] = "";
+    if (cue && cue->detectedBpm > 0.0) std::snprintf(bpm, sizeof bpm, "%.2f", cue->detectedBpm);
+    return text + " cue_bpm=" + bpm;
+  }
+
   // VJ SOUND [OFF|SMOOTH|CUT]: the crossfader's law for sound.
   bool handleVjSoundCommand(const std::vector<std::string>& parts) {
     if (parts.size() < 2 || toUpper(parts[1]) != "SOUND") return false;

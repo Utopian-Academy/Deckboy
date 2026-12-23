@@ -444,6 +444,7 @@
            << " master_dimmer=" << static_cast<int>(std::round(std::clamp(masterDimmerTarget_, 0.0, 1.0) * 100.0))
            << " blackout=" << (masterDimmerTarget_ <= 0.001 ? "on" : "off")
            << " master_vol=" << static_cast<int>(std::round(std::clamp(project_.masterVolume, 0.0, 2.0) * 100.0))
+           << djStatusFields()
            << stageTimingStatusFields()
            << '\n';
     for (int deckIndex = 0; deckIndex < static_cast<int>(project_.decks.size()); ++deckIndex) {
@@ -515,6 +516,7 @@
                << " out=" << formatSeconds(activeCue->outPointSeconds > 0.0 ? activeCue->outPointSeconds : activeCue->duration)
                << " tc_mark=" << (activeCue->triggerTimecodeSeconds >= 0.0 ? formatTimecode(activeCue->triggerTimecodeSeconds, deck.timecodeFps) : "--:--:--:--");
       }
+      output << djDeckStatusFields(deckIndex);
       if (engine) {
         output << " pos=" << formatSeconds(engine->position())
                << " dur=" << formatSeconds(engine->duration())

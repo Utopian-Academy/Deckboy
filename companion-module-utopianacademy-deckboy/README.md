@@ -63,7 +63,10 @@ Transport (`Take`, `GO`, `Play`, `Pause`, `Stop`, `Rerack`, `Skip ±`), cue
 selection (`Select`/`Take` by number, `Goto` by id or name), `Seek`, levels
 (master volume, master dimmer, deck fader), `Loop`, `Shuffle`, output control
 (`on/off`, `fullscreen`, `send to display`), `Clear`, `Blackout`, `PANIC`, and
-find (`set token`, `next`, `previous`, `take match`).
+find (`set token`, `next`, `previous`, `take match`). Since 1.3.0 also the DJ
+decks' EQ, tempo and sync, turntables, the music tracker's mixer, scores by
+hand, end actions and AI upscaling. Every action is in
+[`companion/HELP.md`](companion/HELP.md).
 
 Every deck-targeted action takes a **Deck** number, where `0` means "whichever
 deck has focus"; a button that names its deck acts on that deck regardless of
@@ -88,21 +91,25 @@ command — the full vocabulary is in the manual under
 | Output armed | Green while the output is on |
 | Output health | Catch an output that lost its display or dropped fullscreen |
 | Blackout active | Red while blacked out |
+| VJ mode / crossfader sound | What the VJ bar is doing |
+| DJ: an EQ band is killed | Red while that band is out |
+| Turntable state | Held, a turntable, or following a control record |
+| Music tracker is playing | Green while the song or a pattern plays |
 | Deckboy unreachable | The surface shows the desk is deaf, not silently dead |
 
 ## Variables
 
 Global: `connected`, `version`, `focused_deck`, `deck_count`, `output_count`,
 `master_volume`, `master_dimmer`, `blackout`, `panic_profile`, `find_token`,
-`find_matches`.
+`find_matches`, `vj`, `vj_mix`, `vj_sound`, `vj_bpm`, `tracker`.
 
-Per deck (slots 1–4 are defined; today only deck 1, and deck 2 in VJ mode,
-report anything): `deckN_name`, `deckN_status`, `deckN_cue`, `deckN_cue_id`,
+Per deck (1–16): `deckN_name`, `deckN_status`, `deckN_cue`, `deckN_cue_id`,
 `deckN_selected`, `deckN_active`, `deckN_position`, `deckN_duration`,
 `deckN_remaining`, `deckN_remaining_seconds`, `deckN_volume`, `deckN_raster`,
-`deckN_audio_device`, `deckN_timecode`.
+`deckN_audio_device`, `deckN_timecode`, `deckN_eq_low`, `deckN_eq_mid`,
+`deckN_eq_high`, `deckN_bpm`, `deckN_turntable`.
 
-Per output 1–4 (every output carries the same programme, or a presenter view):
+Per output (1–16; every output carries the same programme, or a presenter view):
 `outputN_name`, `outputN_enabled`, `outputN_health`,
 `outputN_type`, `outputN_display`, `outputN_fps`.
 
@@ -119,8 +126,9 @@ $(deckboy:deck1_remaining)
 Drag-and-drop buttons that arrive with their feedbacks already wired:
 **Transport** (take/go/pause/stop/rerack/skip/select), **Status** (now-playing
 with countdown, connection watchdog), **Output** (on-off, fullscreen, clear,
-blackout, PANIC) and **Cues** (a cue button with tally — duplicate it and change
-the cue number).
+blackout, PANIC), **Cues** (a cue button with tally — duplicate it and change
+the cue number), **DJ** (EQ kills, sync, hold the record), **Music tracker** and
+**Sutekh and Swirl**.
 
 ## Licence
 

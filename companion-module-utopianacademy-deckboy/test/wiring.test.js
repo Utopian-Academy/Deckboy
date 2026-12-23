@@ -835,3 +835,118 @@ test('Sutekh and Swirl send nothing for a value Deckboy would refuse', async () 
 	await acts.swirl_mode.callback({ options: { mode: '4' } })
 	assert.deepEqual(inst.sent, [], 'a refused value is not sent')
 })
+
+// ── The version after 0.99.437: DJ decks, turntables, scores, the mixer ────
+
+async function press(id, options, state = {}) {
+	const self = stubInstance()
+	Object.assign(self.state, state)
+	await buildActions(self)[id].callback({ options })
+	return self.sent
+}
+
+test('DJ EQ: a kill button brings a killed band back, on its own deck', async () => {
+	assert.deepEqual(await press('deck_eq', { deck: 0, band: 'low', what: 'toggle' }), ['DECKEQ LOW KILL'])
+	const killed = { decks: new Map([[2, { eq_low: 'kill', eq_high: '0' }]]) }
+	assert.deepEqual(await press('deck_eq', { deck: 2, band: 'low', what: 'toggle' }, killed), [
+		'DECK 2 DECKEQ LOW 0',
+		'DECK 1',
+	])
+	assert.deepEqual(await press('deck_eq', { deck: 2, band: 'high', what: 'toggle' }, killed), [
+		'DECK 2 DECKEQ HIGH KILL',
+		'DECK 1',
+	])
+	assert.deepEqual(await press('deck_eq', { deck: 0, band: 'mid', what: 'level', db: 9 }), ['DECKEQ MID 6'])
+})
+
+test('turntable: named by number, so focus never moves', async () => {
+	assert.deepEqual(await press('turntable', { deck: 2, what: 'hold' }), ['TURNTABLE 2 HOLD'])
+	assert.deepEqual(await press('turntable', { deck: 0, what: 'release' }), ['TURNTABLE RELEASE'])
+	assert.deepEqual(await press('turntable', { deck: 1, what: 'needle_on' }), ['TURNTABLE 1 NEEDLE ON'])
+	assert.deepEqual(await press('turntable_nudge', { deck: 1, turns: -0.02 }), ['TURNTABLE 1 NUDGE -0.02'])
+	assert.deepEqual(await press('turntable_look', { deck: 1, pressing: 'cherry' }), ['TURNTABLE 1 PRESSING cherry'])
+	const hold = presets.dj_hold_1.steps[0]
+	assert.equal(hold.down[0].options.what, 'hold')
+	assert.equal(hold.up[0].options.what, 'release')
+})
+
+test('the rest of the new actions say what Deckboy takes', async () => {
+	assert.deepEqual(await press('tempo', { deck: 0, what: 'sync' }), ['TEMPO SYNC'])
+	assert.deepEqual(await press('tempo', { deck: 0, what: 'set', bpm: 127.5 }), ['TEMPO SET 127.5'])
+	assert.deepEqual(await press('vj_sound', { curve: 'cut' }), ['VJ SOUND CUT'])
+	assert.deepEqual(await press('score_set', { field: 'Home Score', value: '14' }), ['SCOREFEED SET HomeScore 14'])
+	assert.deepEqual(await press('score_set', { field: ' ', value: '14' }), [])
+	assert.deepEqual(await press('score_clear', {}), ['SCOREFEED CLEAR'])
+	assert.deepEqual(await press('upscale', { deck: 0, scale: '4', model: 'animation' }), ['UPSCALE 4 ANIMATION'])
+	assert.deepEqual(await press('routing_map', { state: 'open' }), ['ROUTES OPEN'])
+	assert.deepEqual(await press('output_scopes', { panel: 'falsecolour' }), ['OUTPUT SCOPES FALSECOLOUR'])
+	assert.deepEqual(await press('end_action', { deck: 0, action: 'goto', target: 'Act 2' }), ['ENDACTION GOTO Act 2'])
+	assert.deepEqual(await press('end_action', { deck: 0, action: 'goto', target: '' }), [])
+	assert.deepEqual(await press('end_action', { deck: 0, action: 'hold', target: 'Act 2' }), ['ENDACTION HOLD'])
+	assert.deepEqual(await press('face', { what: 'talk_quiet' }), ['FACE TALK QUIET'])
+	assert.deepEqual(await press('tracker_pan', { channel: 3, pan: -40 }), ['MUSIC PAN 3 -40'])
+	assert.deepEqual(await press('tracker_send', { channel: 3, send: 1, value: 100 }), ['MUSIC SEND 3 1 40'])
+	assert.deepEqual(await press('tracker_send', { channel: 3, send: 2, value: 0 }), ['MUSIC SEND 3 2 00'])
+	assert.deepEqual(await press('tracker_view', { view: 'fx' }), ['MUSIC VIEW FX'])
+	assert.deepEqual(await press('tracker_bpm', { value: 140 }), ['MUSIC BPM 140'])
+	assert.deepEqual(await press('sutekh_machine_lfo', { machine: '11', control: 'glow', what: 'rate', value: '0.5' }), [
+		'SUTEKH LFO 11 glow RATE 0.5',
+	])
+})
+
+test('the new feedbacks read STATUS, and stay dark on a Deckboy that does not send it', () => {
+	const light = (id, options, state) => {
+		const self = stubInstance()
+		Object.assign(self.state, state)
+		return buildFeedbacks(self)[id].callback({ options })
+	}
+	const now = {
+		global: { focus: '1', vj: 'on', vj_sound: 'cut', music: 'pattern' },
+		decks: new Map([[1, { eq_low: 'kill', eq_mid: '0', turntable: 'held', needle: 'on' }]]),
+	}
+	const cases = [
+		['vj_mode_on', {}, true],
+		['vj_sound_is', { curve: 'cut' }, true],
+		['vj_sound_is', { curve: 'smooth' }, false],
+		['deck_eq_killed', { deck: 0, band: 'low' }, true],
+		['deck_eq_killed', { deck: 0, band: 'mid' }, false],
+		['turntable_is', { deck: 1, state: 'held' }, true],
+		['turntable_is', { deck: 1, state: 'on' }, true],
+		['turntable_is', { deck: 1, state: 'needle' }, true],
+		['tracker_playing', { what: 'any' }, true],
+		['tracker_playing', { what: 'song' }, false],
+	]
+	for (const [id, options, want] of cases) {
+		assert.equal(light(id, options, now), want, `${id} ${JSON.stringify(options)}`)
+		assert.equal(light(id, options, {}), false, `${id} with no word of it`)
+	}
+})
+
+// An operator's saved buttons name actions, feedbacks and options by id. One
+// that goes missing turns a button into nothing, on a page nobody is editing.
+test('no id that 1.2.7 had is gone', () => {
+	const had = (
+		'take go play pause stop rerack skip_next skip_prev select_next select_prev select_cue take_cue ' +
+		'goto_cue seek clear panic take_all dash_tile sequence sequence_stop blackout master_volume ' +
+		'master_dimmer deck_fader patch_point limiter output_fx_bypass loop shuffle focus_deck ' +
+		'output_enable output_fullscreen output_display find find_next find_prev find_take vj_mode vj_mix ' +
+		'vj_blend vj_tap vj_bpm vj_quantise vj_decks fx_add fx_amount fx_param fx_colour fx_choice fx_lfo ' +
+		'fx_clear audiofx_add audiofx_amount audiofx_bypass audiofx_remove audiofx_clear fx_copy_paste ' +
+		'code_set text_mode text_glyphs text_phrases multiview multiview_layout multiview_window motion ' +
+		'mask_assign mask_invert mask_opacity slice_enable screens_window draw_undo draw_clear ' +
+		'draw_playback midi_map_preset lessons bug_swat direction datamosh vj_link shader_load shader_set ' +
+		'shader_lfo lumia_set lumia_lfo style_switch style_set style_colour style_clear wiggle ' +
+		'geometry_spin pro_player illusion_set illusion_lfo neondrift_add neondrift_view neondrift_set ' +
+		'neondrift_palette neondrift_paint neondrift_objects neondrift_mix neondrift_picture_on ' +
+		'neondrift_file sutekh_add sutekh_machine sutekh_set sutekh_machine_set sutekh_machine_reset ' +
+		'sutekh_bounce sutekh_detail sutekh_lfo swirl_mode swirl_palette swirl_set voice_say ' +
+		'voice_character voice_mode voice_shape captions_live captions_source captions_show ' +
+		'captions_layout captions_generate subtitles pad_set pad_release pad_mode pad_assign pad_slot ' +
+		'render_control blend_row surf_drop surf_beach surf_clear surf_music surf_sky ripple_drop ' +
+		'output_transition output_no_screen output_monitor group_make group_ungroup group_mode spoken ' +
+		'crew info avsync_card avsync_screen avsync_measure output_flip layout playlist_name custom'
+	).split(' ')
+	for (const id of had) assert.ok(Object.hasOwn(actions, id), `action ${id} is gone`)
+	for (const id of 'deck_status deck_has_live_cue cue_is_live cue_is_selected deck_remaining_below output_enabled output_health blackout_active connection_lost'.split(' '))
+		assert.ok(Object.hasOwn(feedbacks, id), `feedback ${id} is gone`)
+})

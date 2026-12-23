@@ -4963,8 +4963,12 @@ All remote inputs normalise to plain-text commands.
 
 - **Companion** — port **5510** by default. Use the Deckboy module in
   `companion-module-utopianacademy-deckboy/`: as well as sending commands it polls Deckboy's
-  state, so Stream Deck keys show cue tally, transport colour, output health and
-  a countdown. The module is built on `@companion-module/base` 2.x and
+  state, so Stream Deck keys show cue tally, transport colour, output health,
+  a countdown, a killed EQ band, a held record and the music tracker playing.
+  Its ready-made **DJ** keys kill and bring back a playlist's bass, mid or treble
+  and hold a turntable's record for as long as the key is down. **Encryption
+  (HTTPS)** is for the web pages only: the module connects the same with it on or
+  off. The module is built on `@companion-module/base` 2.x and
   **requires Companion 5**; Companion 4.2 and earlier cannot load it, so stay
   on the module from an earlier Deckboy release until you have upgraded.
   A one-way *Generic TCP/UDP* mapping is still available in
