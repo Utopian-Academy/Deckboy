@@ -4228,8 +4228,9 @@
         if (v == "CHUNKY" || v == "CLASSIC") moshClassicLook_ = true;
         else if (v == "SMOOTH" || v == "MODERN") moshClassicLook_ = false;
         else { failRemoteCommand("moshlook: smooth | chunky"); return; }
-        if (encoderFormatId_ == "datamosh" || encoderFormatId_ == "datamosh_classic") {
-          encoderFormatId_ = activeMoshFormatId();
+        if (encoderSettings_.formatId == "datamosh" || encoderSettings_.formatId == "datamosh_classic") {
+          encoderSettings_.formatId = activeMoshFormatId();
+          saveEncoderSettings();
         }
       } else {
         toggleMoshLook();
@@ -4483,12 +4484,57 @@
         failRemoteCommand("preset: delivery | proxy | match | datamosh");
         return;
       }
-      std::string v = toUpper(parts[1]);
-      if (v == "DELIVERY" || v == "H264")   setEncoderPreset(EncoderPreset::DeliveryH264);
-      else if (v == "PROXY")                setEncoderPreset(EncoderPreset::Proxy);
-      else if (v == "MATCH")                setEncoderPreset(EncoderPreset::MatchSource);
-      else if (v == "DATAMOSH" || v == "MOSH") setEncoderPreset(EncoderPreset::DatamoshFriendly);
-      else failRemoteCommand("preset: delivery | proxy | match | datamosh");
+      std::string v = toUpper(parts[1]), name = parts[1];
+      for (std::size_t i = 2; i < parts.size(); ++i) name += " " + parts[i];
+      if (v == "DELIVERY" || v == "H264")   setEncoderPreset("delivery");
+      else if (v == "PROXY")                setEncoderPreset("proxy");
+      else if (v == "MATCH")                setEncoderPreset("match");
+      else if (v == "DATAMOSH" || v == "MOSH") setEncoderPreset("datamosh");
+      else if (!useEncoderPresetNamed(name)) {
+        failRemoteCommand("preset: delivery | proxy | match | datamosh, or one you saved");
+      }
+      return;
+    }
+    // ENCODEGOAL play|alpha|scratch|editor|small|sound: the job, as on the
+    // page's first row. ENCODESET <setting> <value>: one setting, by the names
+    // the settings are saved under. Not the folder: a remote does not choose
+    // where this computer writes. No argument answers what it is.
+    if (command == "ENCODEGOAL") {
+      const std::string id = parts.size() > 1 ? toLower(parts[1]) : std::string();
+      if (id.empty()) { remoteCommandDetail_ = "goal=" + encoderSettings_.goal; return; }
+      if (!deckboy::encode::goalById(id)) {
+        failRemoteCommand("ENCODEGOAL play | alpha | scratch | editor | small | sound");
+        return;
+      }
+      encoderSettings_ = deckboy::encode::settingsForGoal(id, encoderSettings_);
+      saveEncoderSettings();
+      return;
+    }
+    if (command == "ENCODESET") {
+      if (parts.size() < 2) { remoteCommandDetail_ = deckboy::encode::toText(encoderSettings_); return; }
+      const std::string name = toLower(parts[1]);
+      if (parts.size() < 3 || name == "dir" || !deckboy::encode::setByName(encoderSettings_, name, parts[2])) {
+        failRemoteCommand("ENCODESET format|rate|quality|kbps|audio|fps|size|shape|colour|depth|maker|after <value>");
+        return;
+      }
+      saveEncoderSettings();
+      return;
+    }
+    if (command == "ENCODEBACK") {
+      // The selected cues go back to the files they had before the encoder.
+      Deck& deck = focusedDeckMutable();
+      std::vector<std::string> ids;
+      for (const int i : selectedCueIndices(deck)) {
+        if (i >= 0 && i < static_cast<int>(deck.cues.size())) ids.push_back(deck.cues[static_cast<std::size_t>(i)].id);
+      }
+      if (ids.empty()) failRemoteCommand("ENCODEBACK: select a cue");
+      for (const auto& id : ids) {
+        if (const std::string why = useOriginalFile(id); !why.empty()) failRemoteCommand("ENCODEBACK: " + why);
+      }
+      return;
+    }
+    if (command == "ENCODECANCEL") {
+      cancelAllConversions();
       return;
     }
     if (command == "ENCODEPAUSE") {

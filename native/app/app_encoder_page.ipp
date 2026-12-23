@@ -1,0 +1,1390 @@
+// ============================================================================
+// app_encoder_page.ipp — the media encoder as the operator meets it.
+//
+// Settings > Encoder, and the services behind it: the settings and presets
+// kept on this computer, the trial that shows a clip before and after, the
+// test of what this computer plays, watch folders, what happened to each job,
+// and a cue changing to its new file and back.
+//
+// What a job becomes is decided in core/media_encode.hpp and run by
+// core/media_encode_run.cpp; the queue itself is in app_media_convert.ipp.
+//
+// Part of class App — included inside the class body by app_media_convert.ipp.
+// Do NOT compile it separately.
+// ============================================================================
+
+  // ── What is kept on this computer ────────────────────────────────────────
+  //
+  // Not in the show: how you like files made goes with the desk. One line a
+  // thing, in the state folder. A preset made by a newer Deckboy still reads
+  // (deckboy::encode::fromText skips what it does not know).
+  struct EncoderPresetRow {
+    std::string name;
+    deckboy::encode::Settings settings;
+  };
+  struct EncoderWatch {
+    std::string folder;
+    deckboy::encode::Settings settings;
+    std::unique_ptr<deckboy::core::WatchFolder> watch;
+  };
+  // One finished or failed job, until CLEAR.
+  struct EncoderDone {
+    std::string label, sourceFile, sourcePath, dest;
+    int deckIndex = -1;
+    bool inShow = false, ok = false;
+    std::string line;   // in the operator's language, made once
+    std::string reason; // the English one, for STATUS ENCODER
+    deckboy::encode::Settings settings;
+    // The cues it is for, and where they stand.
+    std::vector<std::string> cueIds;
+    enum class Use { None, Waiting, Switched, Original } use = Use::None;
+  };
+  struct PlayTest {
+    double seconds = 0.0;
+    double speed = 0.0;
+    bool done = false, toast = false;
+    std::string name, file;
+  };
+  static constexpr double kSmoothDecodeSpeed = 2.0;   // room for a second clip, and for everything else
+
+  std::vector<EncoderPresetRow> encoderPresets_;
+  std::vector<EncoderWatch> encoderWatches_;
+  std::vector<EncoderDone> encoderDone_;                                  // newest first
+  std::vector<std::string> encoderFiles_;                                 // added to convert, not in the show
+  std::map<std::string, deckboy::encode::Settings> encoderOwnSettings_;   // a clip's own, by its file
+  std::map<std::string, std::pair<std::uint64_t, double>> encoderMeasured_;   // a trial's bytes and seconds
+  std::map<std::string, double> encoderPace_;   // seconds of work for a megapixel, by format: what jobs took
+  std::map<std::string, PlayTest> playTests_;
+  std::future<double> playTestRun_;
+  std::string playTestPath_;
+  std::shared_ptr<std::atomic<bool>> playTestCancel_;
+
+  static fs::path encoderSettingsFile() { return Paths::stateDir() / "encoder-settings.deckboy"; }
+
+  void loadEncoderSettings() {
+    std::ifstream in(encoderSettingsFile(), std::ios::binary);
+    std::string line;
+    while (std::getline(in, line)) {
+      if (!line.empty() && line.back() == '\r') line.pop_back();
+      const std::vector<std::string> f = splitTabbed(line);
+      if (f.size() >= 2 && f[0] == "settings") {
+        encoderSettings_ = deckboy::encode::fromText(unescapeField(f[1]));
+      } else if (f.size() >= 3 && f[0] == "preset") {
+        encoderPresets_.push_back({unescapeField(f[1]), deckboy::encode::fromText(unescapeField(f[2]))});
+      } else if (f.size() >= 3 && f[0] == "watch") {
+        addEncoderWatch(unescapeField(f[1]), deckboy::encode::fromText(unescapeField(f[2])));
+      }
+    }
+  }
+
+  static std::vector<std::string> splitTabbed(const std::string& line) {
+    std::vector<std::string> out {""};
+    for (const char c : line) {
+      if (c == '\t') out.emplace_back();
+      else out.back() += c;
+    }
+    return out;
+  }
+
+  void saveEncoderSettings() {
+    std::error_code ec;
+    fs::create_directories(encoderSettingsFile().parent_path(), ec);
+    fs::path temp = encoderSettingsFile();
+    temp += ".tmp";
+    {
+      std::ofstream out(temp, std::ios::binary | std::ios::trunc);
+      out << "# Deckboy's encoder on this computer: the settings, your presets, the watched folders.\n";
+      out << "settings\t" << escapeField(deckboy::encode::toText(encoderSettings_)) << '\n';
+      for (const auto& p : encoderPresets_) {
+        out << "preset\t" << escapeField(p.name) << '\t' << escapeField(deckboy::encode::toText(p.settings)) << '\n';
+      }
+      for (const auto& w : encoderWatches_) {
+        out << "watch\t" << escapeField(w.folder) << '\t' << escapeField(deckboy::encode::toText(w.settings)) << '\n';
+      }
+      out.close();
+      if (!out) {
+        triggerToast("the encoder's settings could not be saved", ToastKind::Warning, kToastReadableMs);
+        return;
+      }
+    }
+    renameProjectWithRetry(temp, encoderSettingsFile(), false);
+  }
+
+  // The settings a clip will be made with: its own when it has them.
+  const deckboy::encode::Settings& encoderSettingsFor(const std::string& file) const {
+    const auto own = encoderOwnSettings_.find(file);
+    return own != encoderOwnSettings_.end() ? own->second : encoderSettings_;
+  }
+
+  static std::string encoderMeasureKey(const std::string& file, const deckboy::encode::Settings& settings) {
+    deckboy::encode::Settings s = settings;
+    s.outputDir.clear();
+    s.after = deckboy::encode::After::File;
+    return file + "|" + deckboy::encode::toText(s);
+  }
+
+  static std::string sayPhrase(const deckboy::encode::Phrase& p) {
+    if (p.values.empty()) return deckboy::core::i18n::translate(p.text);
+    return deckboy::core::i18n::format(p.text, p.values);
+  }
+
+  static std::string encoderBytes(std::uint64_t bytes) {
+    char buf[32];
+    const double b = static_cast<double>(bytes);
+    if (b >= 1e10) std::snprintf(buf, sizeof(buf), "%.0f GB", b / 1e9);
+    else if (b >= 1e9) std::snprintf(buf, sizeof(buf), "%.1f GB", b / 1e9);
+    else if (b >= 1e7) std::snprintf(buf, sizeof(buf), "%.0f MB", b / 1e6);
+    else if (b >= 1e6) std::snprintf(buf, sizeof(buf), "%.1f MB", b / 1e6);
+    else std::snprintf(buf, sizeof(buf), "%.0f KB", std::max(1.0, b / 1e3));
+    return buf;
+  }
+
+  // 0:42, 12:05, 1:03:20. A length of work, so no tenths.
+  static std::string encoderClock(double seconds) {
+    const long long s = std::llround(std::max(0.0, seconds));
+    char buf[32];
+    if (s >= 3600) std::snprintf(buf, sizeof(buf), "%lld:%02lld:%02lld", s / 3600, s / 60 % 60, s % 60);
+    else std::snprintf(buf, sizeof(buf), "%lld:%02lld", s / 60, s % 60);
+    return buf;
+  }
+
+  // What the rest of the world calls ffmpeg's names; anything else as it is.
+  static std::string encoderCodecName(const std::string& codec) {
+    static const std::map<std::string, std::string> kNames {
+      {"hevc", "H.265"}, {"h264", "H.264"}, {"mpeg2video", "MPEG-2"}, {"mpeg1video", "MPEG-1"}, {"mpeg4", "MPEG-4"},
+      {"prores", "ProRes"}, {"dnxhd", "DNxHR"}, {"av1", "AV1"}, {"vp9", "VP9"}, {"vp8", "VP8"}, {"hap", "HAP"},
+      {"mjpeg", "MJPEG"}, {"qtrle", "Animation"}, {"ffv1", "FFV1"}, {"rawvideo", "RGB"}, {"gif", "GIF"}, {"wmv3", "WMV"},
+    };
+    const auto it = kNames.find(toLower(codec));
+    return it != kNames.end() ? it->second : codec;
+  }
+
+  // 25, 29.97, 59.94
+  static std::string encoderFps(double fps) {
+    return fmtFloat(static_cast<float>(fps), std::abs(fps - std::round(fps)) < 0.005 ? 0 : 2);
+  }
+
+  // "3840x2160  H.265  25 fps  10-bit HDR"
+  static std::string encoderFactsLine(int w, int h, const std::string& codec, double fps, int bits, bool hdr, bool alpha) {
+    std::string t = std::to_string(w) + "x" + std::to_string(h);
+    if (!codec.empty()) t += "  " + encoderCodecName(codec);
+    if (fps > 0.0) t += "  " + encoderFps(fps) + " fps";
+    if (bits > 8) t += "  " + std::to_string(bits) + "-bit";
+    if (hdr) t += " HDR";
+    if (alpha) t += "  alpha";
+    return t;
+  }
+
+  // ── How long ──────────────────────────────────────────────────────────────
+
+  // Seconds a job still needs; below 0 when nothing says. A running one goes
+  // by what it has done, a waiting one by a trial of it, or by what the same
+  // format has taken on this computer.
+  double encoderSecondsLeft(std::size_t index) const {
+    if (index >= conversionJobs_.size()) return -1.0;
+    const auto& job = conversionJobs_[index];
+    const double done = job.progress ? job.progress->load() : -1.0;
+    if (job.state == ConversionState::Running && done > 0.02) {
+      const double spent = static_cast<double>(SDL_GetTicks() - job.startedAt) / 1000.0;
+      return spent * (1.0 - done) / done;
+    }
+    if (job.direction != 0 || job.upscale) return -1.0;
+    const auto seen = encoderMeasured_.find(encoderMeasureKey(job.sourceFile, job.settings));
+    if (seen != encoderMeasured_.end() && seen->second.second > 0.0) return seen->second.second;
+    const auto pace = encoderPace_.find(job.settings.goal + "/" + job.settings.formatId);
+    return pace != encoderPace_.end() && job.megapixels > 0.0 ? pace->second * job.megapixels : -1.0;
+  }
+
+  // The whole queue's; below 0 when any part of it is unknown.
+  double encoderQueueSecondsLeft() const {
+    double total = 0.0;
+    for (std::size_t i = 0; i < conversionJobs_.size(); ++i) {
+      if (conversionJobs_[i].held) continue;
+      const double left = encoderSecondsLeft(i);
+      if (left < 0.0) return -1.0;
+      total += left;
+    }
+    return conversionJobs_.empty() ? -1.0 : total;
+  }
+
+  // ── When a job ends ───────────────────────────────────────────────────────
+
+  Cue* cueById(const std::string& id, int* deckOut = nullptr, int* cueOut = nullptr) {
+    for (std::size_t d = 0; d < project_.decks.size(); ++d) {
+      for (std::size_t c = 0; c < project_.decks[d].cues.size(); ++c) {
+        if (project_.decks[d].cues[c].id != id) continue;
+        if (deckOut) *deckOut = static_cast<int>(d);
+        if (cueOut) *cueOut = static_cast<int>(c);
+        return &project_.decks[d].cues[c];
+      }
+    }
+    return nullptr;
+  }
+
+  bool cueIsOnAir(int deckIndex, int cueIndex) {
+    bool on = false;
+    forEachEngineOnCue(deckIndex, cueIndex, [&on](MediaEngine& engine) {
+      if (engine.state() != TransportState::Stopped) on = true;
+    });
+    return on;
+  }
+
+  // Point a cue at another file of the same clip. Its trim, look, sound and
+  // everything else stay: only the media is read again.
+  void setCueFile(int deckIndex, Cue& cue, const std::string& path) {
+    cue.path = path;
+    cue.width = 0;
+    cue.height = 0;   // which is what asks for the probe's answer
+    PendingProbe probe;
+    probe.deckIndex = deckIndex;
+    probe.path = path;
+    probe.future = std::async(std::launch::async, [path]() { return probeCue(fs::path(path)); });
+    probeFutures_.push_back(std::move(probe));
+    previewCueKey_.clear();   // a Preview window holding this cue opens the new file
+    markProjectDirty();
+  }
+
+  // The job at `index` has ended: what it made, or why it did not, goes on the
+  // page, and the cues it was for take it.
+  void finishConversion(std::size_t index) {
+    using deckboy::encode::After;
+    auto& job = conversionJobs_[index];
+    const deckboy::encode::EncodeResult r = job.result ? *job.result : deckboy::encode::EncodeResult {};
+    if (r.cancelled) return;
+    EncoderDone done;
+    done.label = job.label;
+    done.sourceFile = job.sourceFile;
+    done.sourcePath = job.sourcePath;
+    done.deckIndex = job.deckIndex;
+    done.inShow = job.inShow;
+    done.settings = job.settings;
+    done.ok = r.ok;
+    done.dest = r.dest;
+    if (!r.ok) {
+      const std::string why = sayPhrase(r.reason.empty() ? deckboy::encode::phrase("ffmpeg stopped without saying why") : r.reason);
+      done.reason = r.reason.english();
+      done.line = r.thrownAway ? deckboy::core::i18n::format("The copy was thrown away: {1}", {why}) : why;
+      triggerToastTranslated(deckboy::core::i18n::format("{1} was not converted: {2}", {job.label, why}), ToastKind::Warning,
+                             kToastReadableMs);
+      showLog("ENCODER", job.label + ": " + done.reason);
+      encoderDone_.insert(encoderDone_.begin(), std::move(done));
+      return;
+    }
+    const EncoderFormat* format = encoderFormatById(r.plan.formatId);
+    done.line = deckboy::core::i18n::format("{1} by {2}, {3} to {4}, checked", {format ? format->label : r.plan.formatId,
+                                            deckboy::encode::encoderName(r.encoder), encoderBytes(r.source.bytes), encoderBytes(r.bytes)});
+    if (job.megapixels > 0.0) encoderPace_[job.settings.goal + "/" + job.settings.formatId] = r.tookSeconds / job.megapixels;
+    showLog("ENCODER", job.label + " -> " + r.dest + " (" + r.encoder + ")");
+    if (!job.keepsOriginal) unreadablePaths_.erase(job.sourcePath);
+
+    if (job.keepsOriginal) {
+      // Datamosh: the prepared copy sits beside the original; the cue's own
+      // toggle swaps between them.
+      for (auto& deck : project_.decks) {
+        for (auto& cue : deck.cues) {
+          if (cue.path == job.sourcePath) cue.moshPath = r.dest;
+        }
+      }
+      markProjectDirty();
+    } else if (job.settings.after == After::Add) {
+      addConvertedCue(done);
+    } else if (job.settings.after == After::Switch && job.inShow && format && format->replaces) {
+      for (const auto& deck : project_.decks) {
+        for (const auto& cue : deck.cues) {
+          if (cue.path == job.sourcePath && cue.kind == CueKind::Video) done.cueIds.push_back(cue.id);
+        }
+      }
+      if (!done.cueIds.empty()) done.use = EncoderDone::Use::Waiting;
+    }
+    triggerToastTranslated(deckboy::core::i18n::format("{1} is ready and checked", {fs::path(r.dest).filename().string()}));
+    encoderDone_.insert(encoderDone_.begin(), std::move(done));
+    if (encoderDone_.size() > 200) encoderDone_.pop_back();
+    serviceCueSwitches();
+  }
+
+  // A NEW CUE FOR THE COPY, right after the one it was made from and with all
+  // of its settings; a file that was not in the show goes into the playlist
+  // being looked at.
+  void addConvertedCue(EncoderDone& done) {
+    for (std::size_t d = 0; done.inShow && d < project_.decks.size(); ++d) {
+      Deck& deck = project_.decks[d];
+      for (std::size_t c = 0; c < deck.cues.size(); ++c) {
+        if (deck.cues[c].path != done.sourcePath) continue;
+        pushUndoSnapshot();
+        Cue copy = deck.cues[c];
+        copy.id.clear();   // normalizeProject gives it its own
+        copy.name = deckboy::core::i18n::format("{1} (converted)", {done.label});
+        copy.moshPath.clear();
+        copy.directionPath.clear();
+        copy.directionKey.clear();
+        copy.originalPath.clear();
+        const int at = static_cast<int>(c) + 1;
+        deck.cues.insert(deck.cues.begin() + at, std::move(copy));
+        remapDeckCueIndices(static_cast<int>(d), [at](int index) { return index >= at ? index + 1 : index; });
+        normalizeProject(project_);
+        setCueFile(static_cast<int>(d), project_.decks[d].cues[static_cast<std::size_t>(at)], done.dest);
+        return;
+      }
+    }
+    pushUndoSnapshot();
+    importPaths({done.dest});
+  }
+
+  // CUES CHANGE FILE ONLY OFF AIR. A clip that finishes converting while it is
+  // playing goes on playing; the cue changes the moment it leaves the air.
+  void serviceCueSwitches() {
+    bool snapshot = false;
+    for (auto& done : encoderDone_) {
+      if (done.use != EncoderDone::Use::Waiting) continue;
+      bool waiting = false, any = false;
+      for (const auto& id : done.cueIds) {
+        int d = -1, c = -1;
+        Cue* cue = cueById(id, &d, &c);
+        if (!cue || cue->path != done.sourcePath) continue;   // deleted, or given another file meanwhile
+        any = true;
+        if (cueIsOnAir(d, c)) {
+          waiting = true;
+          continue;
+        }
+        if (!snapshot) {
+          pushUndoSnapshot();
+          snapshot = true;
+          cue = cueById(id, &d, &c);
+          if (!cue) continue;
+        }
+        if (cue->originalPath.empty()) cue->originalPath = cue->path;
+        setCueFile(d, *cue, done.dest);
+      }
+      if (!waiting) done.use = any ? EncoderDone::Use::Switched : EncoderDone::Use::None;
+    }
+  }
+
+  // THE WAY BACK, and forward again: `original` true gives the cue its first
+  // file, false the converted one. On air it waits its turn like the switch.
+  // Empty when it is done, else why not.
+  std::string useOriginalFile(const std::string& cueId) {
+    int d = -1, c = -1;
+    Cue* cue = cueById(cueId, &d, &c);
+    if (!cue || cue->originalPath.empty()) return "this cue plays its original file";
+    std::error_code ec;
+    if (!fs::exists(fs::path(cue->originalPath), ec)) return "the original file is not there any more";
+    if (cueIsOnAir(d, c)) return "the cue is on air: try again when it has stopped";
+    pushUndoSnapshot();
+    cue = cueById(cueId, &d, &c);
+    const std::string original = cue->originalPath, copy = cue->path;
+    cue->originalPath.clear();
+    setCueFile(d, *cue, original);
+    for (auto& done : encoderDone_) {
+      if (done.dest == copy && std::find(done.cueIds.begin(), done.cueIds.end(), cueId) != done.cueIds.end()) {
+        done.use = EncoderDone::Use::Original;
+      }
+    }
+    triggerToast("back to the original file; the copy is kept");
+    return {};
+  }
+
+  // One tap on a result's row: every cue it changed goes back, or forward.
+  void flipEncoderResult(std::size_t index) {
+    if (index >= encoderDone_.size()) return;
+    if (encoderDone_[index].use == EncoderDone::Use::Switched) {
+      const std::vector<std::string> ids = encoderDone_[index].cueIds;
+      for (const auto& id : ids) {
+        if (const std::string why = useOriginalFile(id); !why.empty()) triggerToast(why, ToastKind::Warning, kToastReadableMs);
+      }
+    } else if (encoderDone_[index].use == EncoderDone::Use::Original) {
+      encoderDone_[index].use = EncoderDone::Use::Waiting;
+      serviceCueSwitches();
+    }
+  }
+
+  void retryEncoderResult(std::size_t index) {
+    if (index >= encoderDone_.size()) return;
+    const EncoderDone done = encoderDone_[index];
+    encoderDone_.erase(encoderDone_.begin() + static_cast<std::ptrdiff_t>(index));
+    queueConversion(done.sourceFile, done.inShow ? done.sourcePath : std::string(), done.deckIndex, done.label, 0.0, done.settings);
+    pumpConversionQueue();
+  }
+
+  // ── Does it play here? ────────────────────────────────────────────────────
+  //
+  // A heavy-looking clip is decoded for three seconds, on this computer's own
+  // video chip where it has one, and only one that comes out under twice real
+  // time is called slow. One at a time, and never while something plays: the
+  // show comes first, and a busy computer would answer wrongly.
+  void askPlayTest(const Cue& cue, bool toast) {
+    if (cue.kind != CueKind::Video || cueLooksHeavy(cue).empty() || playTests_.count(cue.path)) return;
+    PlayTest test;
+    test.seconds = cue.duration;
+    test.toast = toast;
+    test.name = cue.name;
+    test.file = resolvedCueFilesystemPathString(cue, currentProjectFile_);
+    playTests_[cue.path] = std::move(test);
+  }
+
+  bool anythingPlaying() const {
+    for (const auto& runtime : deckRuntimes_) {
+      if (runtime.mediaEngine && runtime.mediaEngine->state() == TransportState::Playing) return true;
+      for (const auto& lane : runtime.lanes) {
+        if (lane.second.rt && lane.second.rt->mediaEngine &&
+            lane.second.rt->mediaEngine->state() == TransportState::Playing) return true;
+      }
+    }
+    return false;
+  }
+
+  void servicePlayTests() {
+    if (playTestRun_.valid()) {
+      if (anythingPlaying() && playTestCancel_) playTestCancel_->store(true);
+      if (playTestRun_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
+      const double speed = playTestRun_.get();
+      const bool cancelled = playTestCancel_ && playTestCancel_->load();
+      auto test = playTests_.find(playTestPath_);
+      if (test != playTests_.end() && !cancelled) {
+        test->second.done = true;
+        test->second.speed = speed;
+        if (test->second.toast && speed > 0.0 && speed < kSmoothDecodeSpeed) {
+          triggerToastTranslated(deckboy::core::i18n::format("\"{1}\" may not play smoothly here: see Settings > Encoder",
+                                                             {test->second.name}), ToastKind::Warning, kToastReadableMs);
+        }
+      }
+      return;
+    }
+    if (playTests_.empty() || !probeFutures_.empty() || !probeQueue_.empty() || anythingPlaying()) return;
+    for (const auto& job : conversionJobs_) {
+      if (job.state == ConversionState::Running) return;
+    }
+    for (auto& [path, test] : playTests_) {
+      if (test.done) continue;
+      playTestPath_ = path;
+      playTestCancel_ = std::make_shared<std::atomic<bool>>(false);
+      playTestRun_ = std::async(std::launch::async, [file = test.file, seconds = test.seconds, cancel = playTestCancel_]() {
+        return deckboy::encode::playbackSpeed(file, seconds, cancel);
+      });
+      return;
+    }
+  }
+
+  // ── Watch folders ─────────────────────────────────────────────────────────
+  //
+  // Anything that lands in the folder is converted into _converted inside it,
+  // with the settings the folder was given. A file whose result is already
+  // there is not made again when Deckboy starts.
+  void addEncoderWatch(const std::string& folder, const deckboy::encode::Settings& settings) {
+    if (folder.empty()) return;
+    for (const auto& w : encoderWatches_) {
+      if (w.folder == folder) return;
+    }
+    EncoderWatch row;
+    row.folder = folder;
+    row.settings = settings;
+    row.watch = std::make_unique<deckboy::core::WatchFolder>([](const dbfs::path& p) {
+      return p.filename().string().rfind(".", 0) != 0 && deckboy::core::media::isAcceptableMediaPath(p) &&
+             !deckboy::core::media::isImagePath(p) && !deckboy::platform::isPdfDocumentPath(p);
+    });
+    row.watch->setFolder(folder);
+    encoderWatches_.push_back(std::move(row));
+  }
+
+  void serviceEncoderWatches() {
+    const double now = nowSeconds();
+    for (auto& row : encoderWatches_) {
+      deckboy::encode::Settings settings = row.settings;
+      if (settings.outputDir.empty()) settings.outputDir = (fs::path(row.folder) / "_converted").string();
+      if (row.watch->needsSeed()) {
+        std::error_code ec;
+        std::set<std::string> made;
+        for (fs::directory_iterator it(fs::path(settings.outputDir), ec), end; !ec && it != end; it.increment(ec)) {
+          made.insert(it->path().stem().string());
+        }
+        std::vector<std::string> already;
+        for (fs::directory_iterator it(fs::path(row.folder), ec), end; !ec && it != end; it.increment(ec)) {
+          if (made.count(it->path().stem().string())) already.push_back(it->path().string());
+        }
+        row.watch->seed(already);
+      }
+      for (const auto& file : row.watch->poll(now)) queueConversion(file, "", -1, "", 0.0, settings);
+    }
+    if (!encoderWatches_.empty()) pumpConversionQueue();
+  }
+
+  // ── The trial: before and after ───────────────────────────────────────────
+
+  std::string encoderSubject_;        // the file the page is looking at
+  std::string encoderSubjectPath_;    // how the show names it; empty when it is not in the show
+  double encoderLookAt_ = 0.5;        // where in the clip
+  bool encoderLookClose_ = false;     // its own pixels instead of the whole picture
+  std::future<deckboy::encode::Trial> encoderTrialRun_;
+  std::shared_ptr<std::atomic<bool>> encoderTrialCancel_;
+  deckboy::encode::Trial encoderTrial_;
+  std::string encoderTrialKey_, encoderTrialRunningKey_, encoderTrialWantedKey_;
+  Uint64 encoderTrialWantedAt_ = 0;
+  Uint64 encoderPageDrawnAt_ = 0;
+  SDL_Texture* encoderBeforeTex_ = nullptr;
+  SDL_Texture* encoderAfterTex_ = nullptr;
+  SDL_Point encoderBeforeSize_ {0, 0}, encoderAfterSize_ {0, 0};
+
+  void showEncoderStill(SDL_Texture*& texture, SDL_Point& size, const deckboy::encode::Still& still) {
+    if (texture) SDL_DestroyTexture(texture);
+    texture = nullptr;
+    size = {still.width, still.height};
+    if (!still) return;
+    texture = SDL_CreateTexture(controlRenderer_, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC, still.width, still.height);
+    if (!texture) return;
+    SDL_UpdateTexture(texture, nullptr, still.rgba.data(), still.width * 4);
+    SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND);
+  }
+
+  void serviceEncoderTrial() {
+    if (encoderTrialRun_.valid() && encoderTrialRun_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+      deckboy::encode::Trial t = encoderTrialRun_.get();
+      const bool cancelled = encoderTrialCancel_ && encoderTrialCancel_->load();
+      if (t.done && !cancelled) {
+        encoderTrial_ = std::move(t);
+        encoderTrialKey_ = encoderTrialRunningKey_;
+        showEncoderStill(encoderBeforeTex_, encoderBeforeSize_, encoderTrial_.before);
+        showEncoderStill(encoderAfterTex_, encoderAfterSize_, encoderTrial_.after);
+        if (encoderTrial_.bytes > 0) {
+          const std::string measured = encoderTrialRunningKey_.substr(0, encoderTrialRunningKey_.rfind("|@"));
+          encoderMeasured_[measured] = {encoderTrial_.bytes, encoderTrial_.encodeSeconds};
+        }
+      }
+      encoderTrialRunningKey_.clear();
+    }
+    const Uint64 now = SDL_GetTicks();
+    const bool looking = settingsOpen_ && settingsTab_ == 5 && now - encoderPageDrawnAt_ < 1000;
+    std::string want;
+    if (looking && !encoderSubject_.empty()) {
+      char at[32];
+      std::snprintf(at, sizeof(at), "|@%.3f%s", encoderLookAt_, encoderLookClose_ ? "c" : "");
+      want = encoderMeasureKey(encoderSubject_, encoderSettingsFor(encoderSubject_)) + at;
+    }
+    if (want != encoderTrialWantedKey_) {
+      encoderTrialWantedKey_ = want;
+      encoderTrialWantedAt_ = now;
+    }
+    if (encoderTrialRun_.valid()) {
+      if (want != encoderTrialRunningKey_ && encoderTrialCancel_) encoderTrialCancel_->store(true);
+      return;
+    }
+    // Settled for a moment, not already shown, and not while the queue works:
+    // two encodes at once would each be measured at half speed.
+    if (want.empty() || want == encoderTrialKey_ || now - encoderTrialWantedAt_ < 400) return;
+    for (const auto& job : conversionJobs_) {
+      if (job.state == ConversionState::Running) return;
+    }
+    encoderTrialRunningKey_ = want;
+    encoderTrialCancel_ = std::make_shared<std::atomic<bool>>(false);
+    encoderTrialRun_ = std::async(std::launch::async,
+      [file = encoderSubject_, settings = encoderSettingsFor(encoderSubject_), state = Paths::stateDir().string(),
+       at = encoderLookAt_, close = encoderLookClose_, cancel = encoderTrialCancel_]() {
+        return deckboy::encode::tryEncode(file, settings, state, at, close, 640, 360, cancel);
+      });
+  }
+
+  // Once a tick, from the update loop.
+  void serviceEncoder() {
+    pumpConversionQueue();
+    serviceCueSwitches();
+    servicePlayTests();
+    serviceEncoderWatches();
+    serviceEncoderTrial();
+  }
+
+  // At exit: a worker left alone would hold the desk open until its ffmpeg ended.
+  void stopEncoderWorkers() {
+    if (encoderTrialCancel_) encoderTrialCancel_->store(true);
+    if (playTestCancel_) playTestCancel_->store(true);
+    for (auto& job : conversionJobs_) {
+      if (job.cancel) job.cancel->store(true);
+    }
+    if (encoderBeforeTex_) SDL_DestroyTexture(encoderBeforeTex_);
+    if (encoderAfterTex_) SDL_DestroyTexture(encoderAfterTex_);
+    encoderBeforeTex_ = encoderAfterTex_ = nullptr;
+  }
+
+  // ── The page ──────────────────────────────────────────────────────────────
+
+  // Everything pressable on the page: one block of ids, handed out in drawing
+  // order, each with what it does (kSettingsActionEncoderHitBase).
+  std::vector<std::function<void()>> encoderHits_;
+  void encoderHit(const SDL_Rect& rect, const std::string& tip, std::function<void()> press) {
+    if (static_cast<int>(encoderHits_.size()) >= kMaxEncoderHits) return;
+    settingsBtns_.push_back({rect, kSettingsActionEncoderHitBase + static_cast<int>(encoderHits_.size()), tip});
+    encoderHits_.push_back(std::move(press));
+  }
+  bool handleEncoderSettingsClick(const SettingsButton& sb) {
+    if (!(sb.action >= kSettingsActionEncoderHitBase && sb.action < kSettingsActionEncoderHitBase + kMaxEncoderHits)) return false;
+    const std::size_t i = static_cast<std::size_t>(sb.action - kSettingsActionEncoderHitBase);
+    if (i < encoderHits_.size()) {
+      const std::function<void()> press = encoderHits_[i];   // a copy: pressing may redraw the page
+      press();
+      playUiSound(UiSoundEffect::Toggle);
+    }
+    return true;
+  }
+
+  enum class EncoderList { Needs, All, Queue, Done };
+  EncoderList encoderList_ = EncoderList::Needs;
+  bool encoderListChosen_ = false;   // until somebody picks a list, the page picks
+  int encoderScroll_ = 0, encoderScrollMax_ = 0;
+  SDL_Rect encoderListRect_ {0, 0, 0, 0};
+
+  struct EncoderClip {
+    std::string file, path, name, facts, reason;
+    int deck = -1, cue = -1;
+    double seconds = 0.0;
+    double megapixels = 0.0;
+    bool converted = false;   // the cue plays a copy already
+  };
+
+  // Every clip the page can convert: the show's video cues, a file once
+  // however many cues use it, then the files added by hand.
+  std::vector<EncoderClip> encoderClips(bool onlyNeeding) {
+    std::vector<EncoderClip> out;
+    std::set<std::string> seen;
+    for (std::size_t d = 0; d < project_.decks.size(); ++d) {
+      for (std::size_t c = 0; c < project_.decks[d].cues.size(); ++c) {
+        const Cue& cue = project_.decks[d].cues[c];
+        if (cue.kind != CueKind::Video || cue.path.empty() || pathLooksLikeUri(cue.path) || seen.count(cue.path)) continue;
+        const auto why = cueConvertReason(cue);
+        if (onlyNeeding && !why) continue;
+        seen.insert(cue.path);
+        askPlayTest(cue, false);
+        EncoderClip clip;
+        clip.file = resolvedCueFilesystemPathString(cue, currentProjectFile_);
+        clip.path = cue.path;
+        clip.name = cue.name;
+        clip.deck = static_cast<int>(d);
+        clip.cue = static_cast<int>(c);
+        clip.seconds = cue.duration;
+        clip.megapixels = cue.width * static_cast<double>(cue.height) * std::max(1.0, cue.fps) * cue.duration / 1e6;
+        if (cue.width > 0) clip.facts = encoderFactsLine(cue.width, cue.height, cue.videoCodec, cue.fps, 8, false, cue.sourceHasAlpha);
+        clip.reason = why.value_or(std::string());
+        clip.converted = !cue.originalPath.empty();
+        out.push_back(std::move(clip));
+      }
+    }
+    for (const auto& file : encoderFiles_) {
+      EncoderClip clip;
+      clip.file = file;
+      clip.name = fs::path(file).filename().string();
+      clip.facts = deckboy::core::i18n::translate("not in the show");
+      out.push_back(std::move(clip));
+    }
+    return out;
+  }
+
+  // Where a change of a setting goes: a clip that has its own keeps it to
+  // itself, and everything else shares the desk's.
+  void changeEncoder(const std::function<void(deckboy::encode::Settings&)>& change) {
+    const auto own = encoderOwnSettings_.find(encoderSubject_);
+    if (own != encoderOwnSettings_.end()) {
+      change(own->second);
+      return;
+    }
+    change(encoderSettings_);
+    saveEncoderSettings();
+  }
+
+  void convertEncoderClip(const EncoderClip& clip) {
+    if (!queueConversion(clip.file, clip.path, clip.deck, clip.name, clip.seconds, encoderSettingsFor(clip.file))) {
+      triggerToast("that is in the queue already");
+      return;
+    }
+    conversionJobs_.back().megapixels = clip.megapixels;
+    encoderFiles_.erase(std::remove(encoderFiles_.begin(), encoderFiles_.end(), clip.file), encoderFiles_.end());
+    encoderList_ = EncoderList::Queue;
+    encoderScroll_ = 0;
+    pumpConversionQueue();
+  }
+
+  void addEncoderFiles() {
+    static const std::vector<SDL_DialogFileFilter> kFilters = {
+      {"Media files", "mp4;mov;m4v;mkv;avi;webm;mpg;mpeg;m2v;ts;m2ts;mxf;wmv;flv;ogv;gif;wav;mp3;aac;m4a;flac;ogg;aiff"},
+      {"All files", "*"},
+    };
+    showOpenFileDialog(kFilters, /*allowMany=*/true, [this](std::vector<std::string> files) { takeEncoderFiles(files); });
+  }
+  void takeEncoderFiles(const std::vector<std::string>& files) {
+    for (const auto& f : files) {
+      if (!f.empty() && std::find(encoderFiles_.begin(), encoderFiles_.end(), f) == encoderFiles_.end()) encoderFiles_.push_back(f);
+    }
+    if (files.empty()) return;
+    encoderList_ = EncoderList::All;
+    encoderListChosen_ = true;
+    encoderSubject_ = files.front();
+    encoderSubjectPath_.clear();
+  }
+
+  // The words for a choice, the same on the button and in its list.
+  std::string encoderQualityWord(const deckboy::encode::Settings& s, const std::string& formatId) const {
+    using deckboy::encode::Rate;
+    if (!formatId.empty() && !deckboy::encode::formatTakesRate(formatId)) return "set by the format";
+    if (s.rate == Rate::Bitrate) return s.videoKbps >= 1000 ? fmtFloat(static_cast<float>(s.videoKbps) / 1000.0f, s.videoKbps % 1000 ? 1 : 0) + " Mbps"
+                                                             : std::to_string(s.videoKbps) + " kbps";
+    if (s.rate == Rate::Quality) return std::to_string(s.quality) + " / 100";
+    return "Automatic";
+  }
+
+  void openEncoderQuality(const SDL_Rect& rect) {
+    using deckboy::encode::Rate;
+    const deckboy::encode::Settings& s = encoderSettingsFor(encoderSubject_);
+    const std::string now = s.rate == Rate::Quality ? "q" + std::to_string(s.quality)
+                          : s.rate == Rate::Bitrate ? "b" + std::to_string(s.videoKbps) : "auto";
+    openDropdown("encoder.quality", rect,
+                 {{"auto", "Automatic"}, {"q40", "40 / 100"}, {"q55", "55 / 100"}, {"q70", "70 / 100"}, {"q85", "85 / 100"},
+                  {"q95", "95 / 100"}, {"b5000", "5 Mbps"}, {"b10000", "10 Mbps"}, {"b20000", "20 Mbps"}, {"b50000", "50 Mbps"},
+                  {"type", "type a number..."}},
+                 now, [this](const std::string& v) {
+                   if (v == "type") {
+                     openInlineTextEditor("encoder.quality", "Quality", "0 to 100, or a bitrate like 12 Mbps", "",
+                                          [this](const std::string& raw) {
+                                            const std::string t = toLower(trim(raw));
+                                            const double n = std::atof(t.c_str());
+                                            if (t.find('m') != std::string::npos && n >= 0.1 && n <= 400.0) {
+                                              changeEncoder([n](auto& e) { e.rate = Rate::Bitrate; e.videoKbps = static_cast<int>(n * 1000.0); });
+                                            } else if (!t.empty() && t.find_first_not_of("0123456789") == std::string::npos && n <= 100.0) {
+                                              changeEncoder([n](auto& e) { e.rate = Rate::Quality; e.quality = static_cast<int>(n); });
+                                            } else {
+                                              triggerToast("a number from 0 to 100, or a bitrate like 12 Mbps");
+                                            }
+                                          });
+                     return;
+                   }
+                   changeEncoder([&v](auto& e) {
+                     if (v == "auto") e.rate = Rate::Auto;
+                     else if (v[0] == 'q') { e.rate = Rate::Quality; e.quality = std::atoi(v.c_str() + 1); }
+                     else { e.rate = Rate::Bitrate; e.videoKbps = std::atoi(v.c_str() + 1); }
+                   });
+                 });
+  }
+
+  void openEncoderSize(const SDL_Rect& rect) {
+    const deckboy::encode::Settings& s = encoderSettingsFor(encoderSubject_);
+    const auto [ow, oh] = outputRenderSizeForOutput(project_.focusedOutputIndex);
+    std::vector<std::pair<std::string, std::string>> options {{"source", "As it is"}};
+    if (ow > 0 && oh > 0) {
+      const std::string raster = std::to_string(ow) + "x" + std::to_string(oh);
+      options.push_back({raster, deckboy::core::i18n::format("this output's: {1}", {raster})});
+    }
+    for (const char* z : {"3840x2160", "2560x1440", "1920x1080", "1280x720", "854x480"}) {
+      if (options.size() < 2 || options[1].first != z) options.push_back({z, z});
+    }
+    options.push_back({"type", "type a size..."});
+    openDropdown("encoder.size", rect, options, s.width > 0 ? std::to_string(s.width) + "x" + std::to_string(s.height) : "source",
+                 [this](const std::string& v) {
+                   auto take = [this](const std::string& size) {
+                     bool ok = false;
+                     changeEncoder([&](auto& e) { ok = deckboy::encode::setByName(e, "size", size); });
+                     if (!ok) triggerToast("a size is like 1920x1080");
+                   };
+                   if (v == "type") openInlineTextEditor("encoder.size", "Size", "like 1920x1080", "", [take](const std::string& raw) { take(toLower(trim(raw))); });
+                   else take(v);
+                 });
+  }
+
+  // The dropdowns that only pick a word: a setting's name, its choices.
+  void openEncoderChoice(const char* name, const SDL_Rect& rect, const std::vector<std::pair<std::string, std::string>>& options,
+                         const std::string& now) {
+    openDropdown(std::string("encoder.") + name, rect, options, now, [this, name](const std::string& v) {
+      changeEncoder([&](auto& e) { deckboy::encode::setByName(e, name, v); });
+    });
+  }
+
+  void openEncoderFormat(const SDL_Rect& rect) {
+    std::vector<std::pair<std::string, std::string>> options {{"auto", "The job picks"}};
+    for (const EncoderFormat& f : encoderFormatCatalog()) {
+      const std::string id = f.id;
+      if (id == "h264_gpu" || id == "h265_gpu") continue;   // MADE BY says that now
+      options.push_back({id, encoderFormatAvailable(f) ? std::string(f.label) : std::string(f.label) + "  n/a"});
+    }
+    const deckboy::encode::Settings& s = encoderSettingsFor(encoderSubject_);
+    openDropdown("encoder.format", rect, options, s.formatId.empty() ? "auto" : s.formatId, [this](const std::string& v) {
+      if (v != "auto") {
+        const EncoderFormat* f = encoderFormatById(v);
+        const std::string problem = encoderListProblem();
+        if (!f || !problem.empty() || !encoderFormatAvailable(*f)) {
+          triggerToast(!problem.empty() ? problem : std::string("this ffmpeg cannot make that format"), ToastKind::Warning, kToastReadableMs);
+          return;
+        }
+      }
+      changeEncoder([&](auto& e) {
+        const std::string goal = e.goal;
+        e.formatId = v == "auto" ? std::string() : v;
+        if (v == "auto") { if (goal == "custom") e.goal = "play"; return; }
+        const EncoderFormat* f = encoderFormatById(v);
+        if (f && !f->replaces) e.after = deckboy::encode::After::File;
+      });
+    });
+  }
+
+  void openEncoderPresets(const SDL_Rect& rect) {
+    std::vector<std::pair<std::string, std::string>> options;
+    for (std::size_t i = 0; i < encoderPresets_.size(); ++i) options.push_back({"use" + std::to_string(i), encoderPresets_[i].name});
+    options.push_back({"save", "save these settings..."});
+    for (std::size_t i = 0; i < encoderPresets_.size(); ++i) {
+      options.push_back({"del" + std::to_string(i), deckboy::core::i18n::format("delete {1}", {encoderPresets_[i].name})});
+    }
+    openDropdown("encoder.preset", rect, options, encoderPresetNow(), [this](const std::string& v) {
+      if (v == "save") {
+        openInlineTextEditor("encoder.preset", "Preset", "a name for these settings", "", [this](const std::string& raw) { saveEncoderPreset(trim(raw)); });
+      } else if (v.rfind("use", 0) == 0) {
+        const std::size_t i = static_cast<std::size_t>(std::atoi(v.c_str() + 3));
+        if (i < encoderPresets_.size()) changeEncoder([&](auto& e) { e = encoderPresets_[i].settings; });
+      } else if (v.rfind("del", 0) == 0) {
+        const std::size_t i = static_cast<std::size_t>(std::atoi(v.c_str() + 3));
+        if (i < encoderPresets_.size()) encoderPresets_.erase(encoderPresets_.begin() + static_cast<std::ptrdiff_t>(i));
+        saveEncoderSettings();
+      }
+    });
+  }
+  std::string encoderPresetNow() const {
+    const deckboy::encode::Settings& s = encoderSettingsFor(encoderSubject_);
+    for (std::size_t i = 0; i < encoderPresets_.size(); ++i) {
+      if (encoderPresets_[i].settings == s) return "use" + std::to_string(i);
+    }
+    return {};
+  }
+  // One you saved, by its name (ENCODEPRESET).
+  bool useEncoderPresetNamed(const std::string& name) {
+    for (const auto& p : encoderPresets_) {
+      if (toLower(p.name) != toLower(name)) continue;
+      encoderSettings_ = p.settings;
+      saveEncoderSettings();
+      triggerToastTranslated(deckboy::core::i18n::format("encode preset: {1}", {p.name}));
+      return true;
+    }
+    return false;
+  }
+  bool saveEncoderPreset(const std::string& name) {
+    if (name.empty()) return false;
+    const deckboy::encode::Settings now = encoderSettingsFor(encoderSubject_);
+    for (auto& p : encoderPresets_) {
+      if (toLower(p.name) != toLower(name)) continue;
+      p.settings = now;
+      saveEncoderSettings();
+      return true;
+    }
+    encoderPresets_.push_back({name, now});
+    saveEncoderSettings();
+    return true;
+  }
+
+  void openEncoderFolders(const SDL_Rect& rect) {
+    std::vector<std::pair<std::string, std::string>> options {{"add", "watch a folder..."}};
+    for (std::size_t i = 0; i < encoderWatches_.size(); ++i) {
+      options.push_back({std::to_string(i), deckboy::core::i18n::format("stop watching {1}", {fs::path(encoderWatches_[i].folder).filename().string()})});
+    }
+    openDropdown("encoder.watch", rect, options, "", [this](const std::string& v) {
+      if (v == "add") {
+        showFolderDialog([this](std::vector<std::string> chosen) {
+          if (!chosen.empty()) watchEncoderFolder(chosen.front());
+        });
+        return;
+      }
+      const std::size_t i = static_cast<std::size_t>(std::atoi(v.c_str()));
+      if (i < encoderWatches_.size()) encoderWatches_.erase(encoderWatches_.begin() + static_cast<std::ptrdiff_t>(i));
+      saveEncoderSettings();
+    });
+  }
+  void watchEncoderFolder(const std::string& folder) {
+    if (folder.empty()) return;
+    deckboy::encode::Settings settings = encoderSettings_;
+    if (settings.after == deckboy::encode::After::Switch) settings.after = deckboy::encode::After::File;   // no cue to change
+    addEncoderWatch(folder, settings);
+    saveEncoderSettings();
+    triggerToast("watching: what lands there is converted with these settings");
+  }
+
+  // ── Drawing ──
+
+  // A picture in its frame, whole and unstretched; squares show through where
+  // the clip does.
+  void drawEncoderStill(const SDL_Rect& frame, const char* title, SDL_Texture* texture, SDL_Point size, const std::string& instead) {
+    drawUIPanel(frame, pal.deep, pal.deep, pal.mid);
+    const int lineH = std::max(uiScaled(16), textLineHeight(fontSmall_));
+    const SDL_Rect inside {frame.x + uiScaled(3), frame.y + uiScaled(3), frame.w - uiScaled(6), frame.h - uiScaled(6)};
+    if (texture && size.x > 0 && size.y > 0) {
+      const double k = std::min(inside.w / static_cast<double>(size.x), inside.h / static_cast<double>(size.y));
+      const int w = std::max(1, static_cast<int>(size.x * k)), h = std::max(1, static_cast<int>(size.y * k));
+      const SDL_Rect at {inside.x + (inside.w - w) / 2, inside.y + (inside.h - h) / 2, w, h};
+      const int square = uiScaled(8);
+      if (encoderTrial_.source.alpha) {
+        for (int y = 0; y < h; y += square) {
+          for (int x = 0; x < w; x += square) {
+            Primitives::fillRect(controlRenderer_, SDL_Rect {at.x + x, at.y + y, std::min(square, w - x), std::min(square, h - y)},
+                                 ((x / square + y / square) & 1) ? pal.mid : pal.dark);
+          }
+        }
+      }
+      const SDL_FRect to {static_cast<float>(at.x), static_cast<float>(at.y), static_cast<float>(at.w), static_cast<float>(at.h)};
+      SDL_RenderTexture(controlRenderer_, texture, nullptr, &to);
+    } else if (!instead.empty()) {
+      drawCenteredTextSafe(controlRenderer_, fontSmall_, inside, instead, paletteInkOnFill(pal.deep));
+    }
+    const int tagW = measuredTextWidth(fontSmall_, title) + uiScaled(12);
+    const SDL_Rect tag {frame.x + uiScaled(3), frame.y + uiScaled(3), tagW, lineH + uiScaled(2)};
+    Primitives::fillRect(controlRenderer_, tag, pal.dark);
+    drawCenteredTextSafe(controlRenderer_, fontSmall_, tag, title, paletteInkOnFill(pal.dark));
+  }
+
+  // A small button that is as wide as its words; returns the x after it.
+  int encoderButton(int x, int y, int h, const std::string& label, bool lit, const std::string& tip, std::function<void()> press) {
+    const SDL_Rect r {x, y, measuredTextWidth(fontSmall_, label) + uiScaled(18), h};
+    drawSettingsStateFill(r, lit);
+    drawCenteredTextSafe(controlRenderer_, fontSmall_, r, label, settingsStateInk(lit));
+    encoderHit(r, tip, std::move(press));
+    return r.x + r.w + uiScaled(6);
+  }
+
+  void drawEncoderPage(const SDL_Rect& content) {
+    using namespace deckboy::encode;
+    encoderPageDrawnAt_ = SDL_GetTicks();
+    encoderHits_.clear();
+    const int pad = uiScaled(8), gap = uiScaled(6);
+    const int lineH = std::max(uiScaled(16), textLineHeight(fontSmall_));
+    const int rowH = std::max(uiScaled(24), textLineHeight(fontSmall_) + uiScaled(9));
+    const SDL_Color ink = pal.fg, soft = pal.fgSoft;
+
+    const std::vector<EncoderClip> needing = encoderClips(true);
+    if (!encoderListChosen_) {
+      encoderList_ = !conversionJobs_.empty() ? EncoderList::Queue : !needing.empty() ? EncoderList::Needs : EncoderList::All;
+    }
+    const std::vector<EncoderClip> clips = encoderList_ == EncoderList::Needs ? needing : encoderClips(false);
+    // The clip being looked at: the one picked, else the selected cue, else the first.
+    auto subjectOf = [&](const std::vector<EncoderClip>& from) -> const EncoderClip* {
+      for (const auto& c : from) if (c.file == encoderSubject_) return &c;
+      return nullptr;
+    };
+    const EncoderClip* subject = subjectOf(clips);
+    std::vector<EncoderClip> everything;
+    if (!subject) {
+      everything = encoderClips(false);
+      subject = subjectOf(everything);
+      if (!subject && !clips.empty()) subject = &clips.front();
+      if (!subject && !everything.empty()) subject = &everything.front();
+      if (const Cue* cue = selectedCuePtr(); cue && encoderSubject_.empty()) {
+        for (const auto& c : needing.empty() ? everything : needing) if (c.path == cue->path) subject = &c;
+      }
+      encoderSubject_ = subject ? subject->file : std::string();
+      encoderSubjectPath_ = subject ? subject->path : std::string();
+    }
+    const bool own = encoderOwnSettings_.count(encoderSubject_) > 0;
+    const Settings s = encoderSettingsFor(encoderSubject_);
+
+    const SDL_Rect card {content.x + uiScaled(12), content.y + uiScaled(10), content.w - uiScaled(24), content.h - uiScaled(20)};
+    drawSettingsCard(card, "MEDIA ENCODER", "Pick what you need. Every copy is checked against the original before a cue uses it.");
+    const int x = card.x + pad, w = card.w - pad * 2;
+    int y = card.y + settingsHeaderHeight(fontBase_) + lineH + gap;
+    const int bottom = card.y + card.h - pad;
+
+    // ── 1. The job ──
+    {
+      const int n = static_cast<int>(goals().size());
+      const int cardW = (w - gap * (n - 1)) / n;
+      const int cardH = lineH * 3 + uiScaled(14);
+      int gx = x;
+      for (const Goal& g : goals()) {
+        const bool on = s.goal == g.id;
+        const SDL_Rect r {gx, y, cardW, cardH};
+        drawSettingsStateFill(r, on);
+        const SDL_Color inkOn = settingsStateInk(on);
+        drawCenteredTextSafe(controlRenderer_, fontSmall_, SDL_Rect {r.x + uiScaled(4), r.y + uiScaled(5), r.w - uiScaled(8), lineH}, g.title, inkOn);
+        drawWrappedLines(fontSmall_, deckboy::core::i18n::translate(g.line), r.x + uiScaled(8), r.y + uiScaled(6) + lineH,
+                         r.w - uiScaled(16), r.y + r.h, inkOn);
+        encoderHit(r, g.line, [this, id = std::string(g.id)]() { changeEncoder([&](auto& e) { e = settingsForGoal(id, e); }); });
+        gx += cardW + gap;
+      }
+      y += cardH + gap + uiScaled(2);
+    }
+
+    // ── 2. The clips, on the left ──
+    const int leftW = w * 37 / 100;
+    const int rightX = x + leftW + pad, rightW = w - leftW - pad;
+    const int actionH = rowH + uiScaled(2);
+    const int actionY = bottom - actionH;
+    {
+      int tx = x;
+      auto tab = [&](EncoderList list, const char* name, std::size_t count) {
+        const std::string label = deckboy::core::i18n::translate(name) + "  " + std::to_string(count);
+        tx = encoderButton(tx, y, rowH, label, encoderList_ == list, name, [this, list]() {
+          encoderList_ = list;
+          encoderListChosen_ = true;
+          encoderScroll_ = 0;
+        });
+      };
+      tab(EncoderList::Needs, "NEEDS IT", needing.size());
+      tab(EncoderList::All, "ALL CLIPS", encoderList_ == EncoderList::Needs ? encoderClips(false).size() : clips.size());
+      tab(EncoderList::Queue, "QUEUE", conversionJobs_.size());
+      tab(EncoderList::Done, "DONE", encoderDone_.size());
+    }
+    int ly = y + rowH + gap;
+    if (encoderList_ == EncoderList::Queue && !conversionJobs_.empty()) {
+      const SDL_Rect busy {x, ly, leftW, std::max(uiScaled(134), lineH * 6)};
+      drawEncoderBusyPanel(busy, animationNow_);
+      ly += busy.h + gap;
+    }
+    const SDL_Rect list {x, ly, leftW, std::max(rowH, actionY - gap - ly)};
+    drawUIPanel(list, pal.tile, pal.deep, pal.mid);
+    encoderListRect_ = list;
+    drawEncoderList(list, clips);
+
+    // ── 3. Before and after, on the right ──
+    int ry = y;
+    const bool trialShown = !encoderTrialKey_.empty() && encoderTrialKey_ == encoderTrialWantedKey_;
+    const bool working = encoderTrialRun_.valid();
+    bool queueWorks = false;
+    for (const auto& job : conversionJobs_) queueWorks = queueWorks || job.state == ConversionState::Running;
+    {
+      const int stillW = (rightW - gap) / 2;
+      const int stillH = std::min(stillW * 9 / 16, uiScaled(250));
+      const std::string wait = encoderSubject_.empty() ? std::string("pick a clip") : queueWorks ? "waits for the queue" : "trying a few seconds of it...";
+      const bool sameClip = encoderTrialKey_.rfind(encoderSubject_ + "|", 0) == 0;
+      drawEncoderStill(SDL_Rect {rightX, ry, stillW, stillH}, "BEFORE", sameClip ? encoderBeforeTex_ : nullptr, encoderBeforeSize_, wait);
+      drawEncoderStill(SDL_Rect {rightX + stillW + gap, ry, stillW, stillH}, "AFTER", trialShown ? encoderAfterTex_ : nullptr, encoderAfterSize_,
+                       trialShown && !encoderTrial_.problem.empty() ? sayPhrase(encoderTrial_.problem) : wait);
+      ry += stillH + uiScaled(4);
+      // Where in the clip, and how close.
+      const std::string close = encoderLookClose_ ? "WHOLE PICTURE" : "CLOSE UP";
+      const int closeW = measuredTextWidth(fontSmall_, close) + uiScaled(18);
+      const std::string moment = subject && subject->seconds > 0.0 ? encoderClock(subject->seconds * encoderLookAt_) : std::string();
+      const int momentW = moment.empty() ? 0 : measuredTextWidth(fontSmall_, "00:00:00") + uiScaled(8);
+      if (momentW > 0) drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {rightX, ry, momentW, rowH - uiScaled(4)}, moment, ink, false);
+      const SDL_Rect bar {rightX + momentW, ry, rightW - momentW - closeW - gap, rowH - uiScaled(4)};
+      drawUIPanel(bar, pal.mid, pal.deep, pal.light);
+      const int knobW = uiScaled(10);
+      const SDL_Rect knob {bar.x + uiScaled(2) + static_cast<int>((bar.w - knobW - uiScaled(4)) * encoderLookAt_), bar.y + uiScaled(2), knobW,
+                           bar.h - uiScaled(4)};
+      Primitives::fillRect(controlRenderer_, knob, pal.deep);
+      encoderHit(bar, "The moment the pictures show", [this, bar]() {
+        encoderLookAt_ = std::clamp((mouseX_ - bar.x) / static_cast<double>(std::max(1, bar.w)), 0.0, 1.0);
+      });
+      encoderButton(bar.x + bar.w + gap, ry, bar.h, close, encoderLookClose_, "The middle of the picture, pixel for pixel",
+                    [this]() { encoderLookClose_ = !encoderLookClose_; });
+      ry += rowH + uiScaled(2);
+    }
+    // What it is, what it becomes, and what that costs.
+    if (subject) {
+      const Trial& t = encoderTrial_;
+      if (trialShown && t.source.known) {
+        const Facts& f = t.source;
+        const Plan& p = t.plan;
+        const EncoderFormat* format = encoderFormatById(p.formatId);
+        const std::string was = f.video ? encoderFactsLine(f.width, f.height, f.codec, f.fps, f.bits, f.hdr(), f.alpha) : f.sound.empty() ? "" : f.sound[0].codec;
+        std::string becomes = format ? format->label : p.formatId;
+        if (p.video) becomes = encoderFactsLine(p.width, p.height, format ? format->label : "", p.fps, p.bits, p.hdr, p.alpha);
+        const int nameW = std::max(measuredTextWidth(fontSmall_, "BEFORE"), measuredTextWidth(fontSmall_, "AFTER")) + uiScaled(10);
+        auto line = [&](const char* name, const std::string& text) {
+          drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {rightX, ry, nameW, lineH}, name, soft);
+          drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {rightX + nameW, ry, rightW - nameW, lineH},
+                       ellipsizeToPixelWidth(fontSmall_, text, rightW - nameW), ink, false);
+          ry += lineH + uiScaled(1);
+        };
+        line("BEFORE", was + "  " + encoderBytes(f.bytes));
+        if (t.bytes > 0) {
+          line("AFTER", becomes + "  " + deckboy::core::i18n::format("about {1}", {encoderBytes(t.bytes)}));
+          std::error_code ec;
+          fs::path there = conversionFolder(s);
+          while (!there.empty() && !fs::exists(there, ec) && there.has_parent_path() && there != there.parent_path()) there = there.parent_path();
+          const auto space = fs::space(there, ec);
+          line("", deckboy::core::i18n::format("about {1} to make, by {2}; {3} free on the drive",
+                                               {encoderClock(t.encodeSeconds), encoderName(t.encoder), ec ? std::string("?") : encoderBytes(space.available)}));
+        }
+        std::vector<std::string> notes;
+        for (const auto& note : p.notes) notes.push_back(sayPhrase(note));
+        if (p.hdr && s.goal == "play" && (project_.hdrOutputs | project_.hdrAutoOutputs) == 0u) {
+          notes.push_back(deckboy::core::i18n::translate("No output here is HDR: \"HDR to SDR\" makes an easier file"));
+        }
+        for (std::size_t i = 0; i < notes.size() && i < 4; ++i) {
+          drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {rightX, ry, rightW, lineH},
+                       ellipsizeToPixelWidth(fontSmall_, "! " + notes[i], rightW), ink, false);
+          ry += lineH + uiScaled(1);
+        }
+      } else {
+        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {rightX, ry, rightW, lineH}, subject->facts, soft, false);
+        ry += lineH;
+      }
+      (void) working;
+    }
+
+    // ── 4. The settings ──
+    {
+      const std::string formatId = trialShown && !encoderTrial_.plan.formatId.empty() ? encoderTrial_.plan.formatId : s.formatId;
+      const EncoderFormat* format = encoderFormatById(formatId);
+      const int cols = 2;
+      const int cellW = (rightW - gap * (cols - 1)) / cols;
+      struct Cell { const char* name; const char* owner; std::string value; bool changed; std::function<void(const SDL_Rect&)> open; };
+      std::vector<Cell> cells;
+      const std::string shownFormat = s.formatId.empty()
+        ? (format ? deckboy::core::i18n::format("the job's: {1}", {format->label}) : deckboy::core::i18n::translate("The job picks"))
+        : (format ? std::string(format->label) : s.formatId);
+      cells.push_back({"Format", "encoder.format", shownFormat, !s.formatId.empty(), [this](const SDL_Rect& r) { openEncoderFormat(r); }});
+      cells.push_back({"Quality", "encoder.quality", encoderQualityWord(s, formatId), s.rate != Rate::Auto, [this](const SDL_Rect& r) { openEncoderQuality(r); }});
+      cells.push_back({"Size", "encoder.size", s.width > 0 ? std::to_string(s.width) + "x" + std::to_string(s.height) : std::string("As it is"), s.width > 0,
+                       [this](const SDL_Rect& r) { openEncoderSize(r); }});
+      static const std::vector<std::pair<std::string, std::string>> kShapes {
+        {"fit", "Whole picture, no bars"}, {"bars", "Whole picture, black bars"}, {"fill", "Fill it, cut the edges"}, {"stretch", "Stretch it"}};
+      static const std::vector<std::pair<std::string, std::string>> kColours {
+        {"auto", "Keep HDR and 10-bit"}, {"sdr", "HDR to SDR"}, {"8", "8-bit SDR"}, {"10", "Always 10-bit"}};
+      static const std::vector<std::pair<std::string, std::string>> kAfter {
+        {"switch", "The cue plays the copy"}, {"add", "A new cue after it"}, {"file", "Only make the file"}};
+      auto wordOf = [](const std::vector<std::pair<std::string, std::string>>& from, const std::string& id) {
+        for (const auto& [key, word] : from) if (key == id) return word;
+        return id;
+      };
+      cells.push_back({"Shape", "encoder.shape", wordOf(kShapes, token(s.shape)), s.shape != Shape::Fit,
+                       [this, now = std::string(token(s.shape))](const SDL_Rect& r) { openEncoderChoice("shape", r, kShapes, now); }});
+      cells.push_back({"Frame rate", "encoder.fps", s.fps > 0.0 ? encoderFps(s.fps) : std::string("As it is"), s.fps > 0.0, [this, fps = s.fps](const SDL_Rect& r) {
+        openEncoderChoice("fps", r, {{"source", "As it is"}, {"23.976", "23.98"}, {"24", "24"}, {"25", "25"}, {"29.97", "29.97"}, {"30", "30"},
+                                     {"50", "50"}, {"59.94", "59.94"}, {"60", "60"}}, fps > 0.0 ? number(fps, 3) : "source");
+      }});
+      const std::string colour = s.depth == Depth::Ten ? "10" : s.depth == Depth::Eight ? "8" : s.colour == Colour::Sdr ? "sdr" : "auto";
+      cells.push_back({"Color", "encoder.colour", wordOf(kColours, colour), colour != "auto", [this, colour](const SDL_Rect& r) {
+        openDropdown("encoder.colour", r, kColours, colour, [this](const std::string& v) {
+          changeEncoder([&](auto& e) {
+            e.colour = v == "sdr" || v == "8" ? Colour::Sdr : Colour::Auto;
+            e.depth = v == "8" ? Depth::Eight : v == "10" ? Depth::Ten : Depth::Auto;
+          });
+        });
+      }});
+      const HardwareEncoderAnswer card4 = ffmpegHardwareEncoder(HardwareCodec::H264);
+      const std::string cardName = trialShown && isCardEncoder(encoderTrial_.encoder) ? encoderName(encoderTrial_.encoder)
+                                   : card4.name.empty() ? std::string() : encoderName(card4.name);
+      const std::string cardWord = cardName.empty() ? deckboy::core::i18n::translate("Graphics card")
+                                                    : deckboy::core::i18n::format("Graphics card ({1})", {cardName});
+      cells.push_back({"Made by", "encoder.maker", s.maker == Maker::Card ? cardWord : s.maker == Maker::Cpu ? std::string("CPU") : std::string("Automatic"),
+                       s.maker != Maker::Auto, [this, cardWord, now = std::string(token(s.maker))](const SDL_Rect& r) {
+        openEncoderChoice("maker", r, {{"auto", "Automatic"}, {"card", cardWord}, {"cpu", "CPU"}}, now);
+      }});
+      cells.push_back({"Sound", "encoder.audio", s.audioKbps > 0 ? std::to_string(s.audioKbps) + " kbps" : std::string("Automatic"), s.audioKbps > 0,
+                       [this, now = s.audioKbps](const SDL_Rect& r) {
+        openEncoderChoice("audio", r, {{"0", "Automatic"}, {"96", "96 kbps"}, {"128", "128 kbps"}, {"192", "192 kbps"}, {"256", "256 kbps"},
+                                       {"320", "320 kbps"}}, std::to_string(now));
+      }});
+      cells.push_back({"Then", "encoder.after", wordOf(kAfter, token(s.after)), false,
+                       [this, now = std::string(token(s.after))](const SDL_Rect& r) { openEncoderChoice("after", r, kAfter, now); }});
+      cells.push_back({"Save in", "encoder.dir", s.outputDir.empty() ? std::string("Beside the show") : fs::path(s.outputDir).filename().string(), !s.outputDir.empty(),
+                       [this](const SDL_Rect& r) {
+        openDropdown("encoder.dir", r, {{"show", "Beside the show"}, {"pick", "choose a folder..."}}, "", [this](const std::string& v) {
+          if (v == "show") changeEncoder([](auto& e) { e.outputDir.clear(); });
+          else showFolderDialog([this](std::vector<std::string> chosen) {
+            if (!chosen.empty() && !chosen.front().empty()) changeEncoder([&](auto& e) { e.outputDir = chosen.front(); });
+          });
+        });
+      }});
+      const int rows = (static_cast<int>(cells.size()) + cols - 1) / cols;
+      const int blockH = rows * (rowH + uiScaled(3)) + rowH + gap;
+      int sy = std::max(ry + uiScaled(2), actionY - gap - blockH);
+      // Whose settings these are, and the presets.
+      int sx = rightX;
+      const std::string whose = deckboy::core::i18n::translate("Settings for");
+      const int whoseW = measuredTextWidth(fontSmall_, whose) + uiScaled(10);
+      drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {sx, sy, whoseW, rowH}, whose, soft, false);
+      sx += whoseW;
+      sx = encoderButton(sx, sy, rowH, "EVERY CLIP", !own, "The settings every clip shares", [this]() { encoderOwnSettings_.erase(encoderSubject_); });
+      if (!encoderSubject_.empty()) {
+        sx = encoderButton(sx, sy, rowH, "ONLY THIS CLIP", own, "Settings of its own for this clip", [this]() {
+          if (!encoderOwnSettings_.count(encoderSubject_)) encoderOwnSettings_[encoderSubject_] = encoderSettings_;
+        });
+      }
+      {
+        std::string preset = deckboy::core::i18n::translate("PRESETS");
+        if (const std::string now = encoderPresetNow(); !now.empty()) preset = encoderPresets_[static_cast<std::size_t>(std::atoi(now.c_str() + 3))].name;
+        const SDL_Rect r {sx, sy, std::max(uiScaled(90), rightX + rightW - sx), rowH};
+        drawUIDropdownValue(r, preset, "encoder.preset");
+        encoderHit(r, "Settings you saved", [this, r]() { openEncoderPresets(r); });
+      }
+      sy += rowH + gap;
+      for (std::size_t i = 0; i < cells.size(); ++i) {
+        const SDL_Rect cell {rightX + static_cast<int>(i % cols) * (cellW + gap), sy + static_cast<int>(i / cols) * (rowH + uiScaled(3)), cellW, rowH};
+        if (cell.y + cell.h > actionY) break;
+        const int nameW = std::min(cell.w * 2 / 5, uiScaled(92));
+        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {cell.x, cell.y, nameW, cell.h}, cells[i].name, cells[i].changed ? ink : soft);
+        const SDL_Rect value {cell.x + nameW, cell.y, cell.w - nameW, cell.h};
+        drawUIDropdownValue(value, cells[i].value, cells[i].owner);
+        encoderHit(value, cells[i].name, [open = cells[i].open, value]() { open(value); });
+      }
+    }
+
+    // ── 5. Go ──
+    {
+      int ax = x;
+      auto go = [&](const std::string& label, bool able, const std::string& tip, std::function<void()> press) {
+        const SDL_Rect r {ax, actionY, measuredTextWidth(fontSmall_, label) + uiScaled(26), actionH};
+        drawSettingsStateFill(r, able);
+        drawCenteredTextSafe(controlRenderer_, fontSmall_, r, label, settingsStateInk(able));
+        if (able) encoderHit(r, tip, std::move(press));
+        ax += r.w + gap;
+      };
+      const bool ready = subject && !encoderSubject_.empty();
+      go("CONVERT THIS CLIP", ready, "The clip in the pictures", [this, clip = ready ? *subject : EncoderClip {}]() { convertEncoderClip(clip); });
+      if (!needing.empty()) {
+        go(deckboy::core::i18n::format("CONVERT ALL THAT NEED IT ({1})", {std::to_string(needing.size())}), true, "", [this]() {
+          for (const auto& clip : encoderClips(true)) {
+            if (queueConversion(clip.file, clip.path, clip.deck, clip.name, clip.seconds, encoderSettingsFor(clip.file))) {
+              conversionJobs_.back().megapixels = clip.megapixels;
+            }
+          }
+          encoderFiles_.clear();
+          encoderList_ = EncoderList::Queue;
+          encoderScroll_ = 0;
+          pumpConversionQueue();
+        });
+      }
+      ax = encoderButton(ax, actionY, actionH, "ADD FILES...", false, "Convert files that are not in the show", [this]() { addEncoderFiles(); });
+      const std::string folders = encoderWatches_.empty() ? deckboy::core::i18n::translate("WATCH A FOLDER")
+                                                          : deckboy::core::i18n::format("WATCHING {1}", {std::to_string(encoderWatches_.size())});
+      const SDL_Rect fr {ax, actionY, measuredTextWidth(fontSmall_, folders) + uiScaled(18), actionH};
+      encoderButton(ax, actionY, actionH, folders, !encoderWatches_.empty(), "What lands in the folder is converted by itself", [this, fr]() { openEncoderFolders(fr); });
+      if (!conversionJobs_.empty()) {
+        const double left = encoderQueueSecondsLeft();
+        const std::string cancelAll = "CANCEL ALL", pause = encoderQueuePaused_ ? "RESUME QUEUE" : "PAUSE QUEUE";
+        int bx = x + w - measuredTextWidth(fontSmall_, cancelAll) - uiScaled(18);
+        encoderButton(bx, actionY, actionH, cancelAll, false, "", [this]() { cancelAllConversions(); });
+        bx -= measuredTextWidth(fontSmall_, pause) + uiScaled(18) + gap;
+        encoderButton(bx, actionY, actionH, pause, encoderQueuePaused_, "", [this]() { toggleEncoderQueuePaused(); });
+        if (left >= 0.0) {
+          const std::string text = deckboy::core::i18n::format("{1} left", {encoderClock(left)});
+          const int tw = measuredTextWidth(fontSmall_, text) + uiScaled(8);
+          if (bx - gap - tw > fr.x + fr.w) {
+            drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {bx - gap - tw, actionY, tw, actionH}, text, ink, false);
+          }
+        }
+      }
+    }
+  }
+
+  // The list's rows: two lines each, the name and what matters about it, with
+  // that row's own buttons at the right.
+  void drawEncoderList(const SDL_Rect& list, const std::vector<EncoderClip>& clips) {
+    const int lineH = std::max(uiScaled(16), textLineHeight(fontSmall_));
+    const int rowH = lineH * 2 + uiScaled(10);
+    const int pad = uiScaled(6);
+    const std::size_t count = encoderList_ == EncoderList::Queue ? conversionJobs_.size()
+                            : encoderList_ == EncoderList::Done ? encoderDone_.size() : clips.size();
+    encoderScrollMax_ = std::max(0, static_cast<int>(count) * rowH + uiScaled(4) - list.h);
+    encoderScroll_ = std::clamp(encoderScroll_, 0, encoderScrollMax_);
+    if (count == 0) {
+      const char* nothing = encoderList_ == EncoderList::Needs ? "Every clip plays well here."
+                          : encoderList_ == EncoderList::Queue ? "Nothing is waiting."
+                          : encoderList_ == EncoderList::Done ? "Nothing has been made yet." : "No video clips yet: ADD FILES, or import some.";
+      drawWrappedLines(fontSmall_, deckboy::core::i18n::translate(nothing), list.x + pad, list.y + pad, list.w - pad * 2, list.y + list.h, pal.fgSoft);
+      return;
+    }
+    SDL_Rect before {};
+    const bool clipped = SDL_RenderClipEnabled(controlRenderer_);
+    if (clipped) SDL_GetRenderClipRect(controlRenderer_, &before);
+    const SDL_Rect window {list.x + uiScaled(2), list.y + uiScaled(2), list.w - uiScaled(4), list.h - uiScaled(4)};
+    SDL_SetRenderClipRect(controlRenderer_, &window);
+    // A control half out of the window takes clicks only where it shows.
+    auto hit = [&](SDL_Rect r, const std::string& tip, std::function<void()> press) {
+      SDL_Rect seen {};
+      if (SDL_GetRectIntersection(&r, &window, &seen)) encoderHit(seen, tip, std::move(press));
+    };
+    const int scrollW = encoderScrollMax_ > 0 ? uiScaled(10) : 0;
+    for (std::size_t i = 0; i < count; ++i) {
+      const SDL_Rect row {window.x, window.y + static_cast<int>(i) * rowH - encoderScroll_, window.w - scrollW, rowH - uiScaled(2)};
+      if (row.y + row.h < window.y || row.y > window.y + window.h) continue;
+      std::string name, line;
+      bool picked = false;
+      int right = row.x + row.w - pad;
+      // Row buttons go in BEFORE the row itself: the first rect that holds the
+      // pointer wins only for hover, and a press runs every match, so the row's
+      // own rect stops where they begin.
+      auto button = [&](const std::string& label, const std::string& tip, std::function<void()> press) {
+        const int bw = std::max(uiScaled(22), measuredTextWidth(fontSmall_, label) + uiScaled(12));
+        const SDL_Rect r {right - bw, row.y + (row.h - lineH - uiScaled(6)) / 2, bw, lineH + uiScaled(6)};
+        drawSettingsStateFill(r, false);
+        drawCenteredTextSafe(controlRenderer_, fontSmall_, r, label, settingsStateInk(false));
+        hit(r, tip, std::move(press));
+        right = r.x - uiScaled(4);
+      };
+      if (encoderList_ == EncoderList::Queue) {
+        const auto& job = conversionJobs_[i];
+        const bool running = job.state == ConversionState::Running;
+        picked = running;
+        const double done = job.progress ? job.progress->load() : -1.0, left = encoderSecondsLeft(i);
+        name = job.label;
+        line = running ? (done >= 0.0 ? std::to_string(static_cast<int>(done * 100.0 + 0.5)) + "%" : deckboy::core::i18n::translate("starting"))
+             : job.held ? deckboy::core::i18n::translate("held") : deckboy::core::i18n::translate("waiting");
+        if (running && done >= 0.995) line = deckboy::core::i18n::translate("checking it against the original");
+        else if (left >= 0.0 && !job.held) line += "   " + deckboy::core::i18n::format("{1} left", {encoderClock(left)});
+        if (picked) drawUIPanel(row, pal.dark, pal.deep, pal.mid);
+        button("x", running ? "cancel this encode" : "remove from queue", [this, i]() { cancelConversionAt(i); });
+        button(job.held ? ">" : "=", job.held ? "release this job" : "hold this job", [this, i]() { toggleConversionHold(i); });
+        if (i > 0 && !running) button("^", "move earlier in the queue", [this, i]() { moveConversionJob(i, -1); });
+      } else if (encoderList_ == EncoderList::Done) {
+        const EncoderDone& done = encoderDone_[i];
+        name = (done.ok ? "" : "! ") + done.label;
+        line = done.line;
+        button("x", "take it off this list", [this, i]() { if (i < encoderDone_.size()) encoderDone_.erase(encoderDone_.begin() + static_cast<std::ptrdiff_t>(i)); });
+        if (!done.ok) button("RETRY", "", [this, i]() { retryEncoderResult(i); });
+        else if (done.use == EncoderDone::Use::Switched) button("USE ORIGINAL", "The cue goes back to its first file; the copy is kept", [this, i]() { flipEncoderResult(i); });
+        else if (done.use == EncoderDone::Use::Original) button("USE COPY", "", [this, i]() { flipEncoderResult(i); });
+        else if (done.use == EncoderDone::Use::Waiting) line = deckboy::core::i18n::translate("ready; the cue changes when it leaves the air");
+      } else {
+        const EncoderClip& clip = clips[i];
+        picked = clip.file == encoderSubject_;
+        name = clip.name;
+        line = clip.facts;
+        if (!clip.reason.empty()) line = deckboy::core::i18n::translate(clip.reason) + (line.empty() ? "" : "   " + line);
+        else if (clip.converted) line = deckboy::core::i18n::translate("plays its copy") + "   " + line;
+        if (*cueQueueStateLabel(clip.path.empty() ? clip.file : clip.path)) line = deckboy::core::i18n::translate("in the queue") + "   " + line;
+        if (picked) drawUIPanel(row, pal.dark, pal.deep, pal.mid);
+        if (clip.converted) {
+          const std::string id = clip.deck >= 0 ? project_.decks[static_cast<std::size_t>(clip.deck)].cues[static_cast<std::size_t>(clip.cue)].id : std::string();
+          button("USE ORIGINAL", "The cue goes back to its first file; the copy is kept", [this, id]() {
+            if (const std::string why = useOriginalFile(id); !why.empty()) triggerToast(why, ToastKind::Warning, kToastReadableMs);
+          });
+        }
+        hit(SDL_Rect {row.x, row.y, right - row.x, row.h}, "", [this, file = clip.file, path = clip.path]() {
+          encoderSubject_ = file;
+          encoderSubjectPath_ = path;
+        });
+      }
+      const SDL_Color rowInk = picked ? paletteInkOnFill(pal.dark) : pal.fg;
+      const int textW = right - row.x - pad;
+      drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {row.x + pad, row.y + uiScaled(3), textW, lineH}, ellipsizeToPixelWidth(fontSmall_, name, textW), rowInk, false);
+      drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {row.x + pad, row.y + uiScaled(4) + lineH, textW, lineH}, ellipsizeToPixelWidth(fontSmall_, line, textW),
+                   picked ? rowInk : pal.fgSoft, false);
+    }
+    SDL_SetRenderClipRect(controlRenderer_, clipped ? &before : nullptr);
+    if (encoderScrollMax_ > 0) drawSettingsScrollHint(list, encoderScroll_, encoderScrollMax_);
+  }
+
+  // The mascot at work: what the encoder is chewing on, with a real bar.
+  // Progress below 0 means ffmpeg has not said yet (it speaks about once a
+  // second), so that reads as a pulse and not a misleading 0%.
+  void drawEncoderBusyPanel(const SDL_Rect& area, Uint64 nowMs) {
+    drawUIPanel(area, pal.dark, pal.deep, pal.mid);
+    const int pad = uiScaled(6);
+    const int lineH = std::max(uiScaled(16), textLineHeight(fontSmall_));
+    const SDL_Color ink = paletteInkOnFill(pal.dark);
+    const SDL_Rect face {area.x + pad, area.y + pad, std::min(uiScaled(156), area.w * 2 / 5), area.h - pad * 2};
+    drawStartupMascot(face, nowMs, "");
+    const int rx = face.x + face.w + uiScaled(8), rw = area.x + area.w - rx - pad;
+    std::size_t at = 0;
+    while (at < conversionJobs_.size() && conversionJobs_[at].state != ConversionState::Running) ++at;
+    const bool running = at < conversionJobs_.size();
+    if (!running) at = 0;
+    const auto& job = conversionJobs_[at];
+    const double pct = running && job.progress ? job.progress->load() : -1.0;
+    int ry = area.y + pad;
+    drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {rx, ry, rw, lineH}, ellipsizeToPixelWidth(fontSmall_, job.label, rw), ink, false);
+    ry += lineH + uiScaled(4);
+    const SDL_Rect bar {rx, ry, rw, uiScaled(10)};
+    Primitives::fillRect(controlRenderer_, bar, pal.deep);
+    if (pct >= 0.0) {
+      Primitives::fillRect(controlRenderer_, SDL_Rect {bar.x, bar.y, static_cast<int>(bar.w * std::clamp(pct, 0.0, 1.0)), bar.h}, pal.light);
+    } else if (running) {
+      const int bw = std::max(uiScaled(24), bar.w / 6);
+      const double u = std::fmod(static_cast<double>(nowMs) / 1400.0, 1.0);
+      const int bx = bar.x + static_cast<int>((bar.w + bw) * u) - bw;
+      const SDL_Rect fill {std::max(bar.x, bx), bar.y, std::min(bw, bar.x + bar.w - std::max(bar.x, bx)), bar.h};
+      if (fill.w > 0) Primitives::fillRect(controlRenderer_, fill, pal.light);
+    }
+    ry += bar.h + uiScaled(5);
+    drawWrappedLines(fontSmall_, encoderQueuePaused_ && !running ? deckboy::core::i18n::translate("encoder queue paused")
+                                                                 : std::string(encoderWhimsyLine(nowMs)),
+                     rx, ry, rw, area.y + area.h - uiScaled(2), ink);
+  }
