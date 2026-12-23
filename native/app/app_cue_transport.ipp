@@ -89,24 +89,45 @@
     }
   }
 
+  // Where a cue's goto target points on its deck. Nothing when it has none,
+  // when no cue answers to it, or when it names an overlay (a lower third or a
+  // PIP), which a playlist never moves to.
+  std::optional<int> gotoTargetIndex(const Deck& deck, const Cue& cue) const {
+    const auto found = cueIndexByTokenInOverlayRole(deck, cue.gotoTarget, false);
+    if (!found || *found < 0 || *found >= static_cast<int>(deck.cues.size()) ||
+        cueIsOverlayOnly(deck.cues[static_cast<std::size_t>(*found)])) {
+      return std::nullopt;
+    }
+    return found;
+  }
+
+  // END ACTION GOTO WITH NOWHERE TO GO. Playing whatever comes next would put
+  // a cue nobody chose on air, and going to black looks like a fault, so the
+  // last picture stays up and the desk says what is missing. CHECK finds the
+  // same thing before the show.
+  void warnGotoHasNoCue(int deckIndex, int cueIndex, const Cue& cue) {
+    const std::string target = trim(cue.gotoTarget);
+    showLog("GOTO MISSED", showLogCueRef(deckIndex, cueIndex) + " target \"" + target + "\"");
+    triggerToast(target.empty()
+      ? std::string("goto: no target set, so the playlist stopped here")
+      : deckboy::core::i18n::format("goto: no cue \"{1}\", so the playlist stopped here", {target}),
+      ToastKind::Warning, kToastReadableMs);
+  }
+
   // Resolve where a deck's playback naturally goes after activeCue: goto
   // target first, then shuffle (when advancing), then the adjacent playable
-  // cue; finally a bounded walk past missing-media cues so one dead drive
-  // doesn't stop the show. Shared by end-of-cue auto-advance and manual SKIP.
+  // cue; finally a bounded walk past disarmed and missing-media cues so one of
+  // them doesn't stop the show. Shared by end-of-cue auto-advance and manual SKIP.
   int resolveAutoAdvanceIndex(Deck& deck, const Cue& activeCue, bool shouldAdvance) {
-    int nextIndex = -1;
-    if (!trim(activeCue.gotoTarget).empty()) {
-      if (auto resolved = cueIndexByTokenInOverlayRole(deck, activeCue.gotoTarget, false); resolved) {
-        if (!cueIsOverlayOnly(deck.cues[*resolved])) {
-          nextIndex = *resolved;
-        }
-      }
-    }
+    int nextIndex = gotoTargetIndex(deck, activeCue).value_or(-1);
     if (nextIndex < 0) {
       auto playableIndices = cueIndicesForOverlayRole(deck, false);
-      // A heading is never shuffled to (cueIsSeparator).
+      // A heading is never shuffled to (cueIsSeparator), nor a disarmed cue.
       playableIndices.erase(std::remove_if(playableIndices.begin(), playableIndices.end(),
-                                           [&deck](int i) { return cueIsSeparator(deck.cues[static_cast<std::size_t>(i)]); }),
+                                           [&deck](int i) {
+                                             const Cue& c = deck.cues[static_cast<std::size_t>(i)];
+                                             return cueIsSeparator(c) || !c.armed;
+                                           }),
                             playableIndices.end());
       if (deck.shuffle && shouldAdvance && !playableIndices.empty()) {
         std::vector<int> shuffleChoices;
@@ -127,13 +148,15 @@
         nextIndex = adjacentCueIndexForOverlayRole(deck, runningOrderIndex(deck), 1, false, deck.playlistLoop);
       }
     }
+    nextIndex = armedCueIndexFrom(deck, nextIndex, 1, deck.playlistLoop);
     if (nextIndex >= 0 && shouldAdvance) {
       int hops = 0;
       const int hopLimit = static_cast<int>(deck.cues.size());
       while (nextIndex >= 0 && hops < hopLimit &&
              !cueMediaAvailableForTake(deck.cues[nextIndex])) {
         triggerToast("skipped missing: " + deck.cues[nextIndex].name);
-        int following = adjacentCueIndexForOverlayRole(deck, nextIndex, 1, false, deck.playlistLoop);
+        const int following = armedCueIndexFrom(
+          deck, adjacentCueIndexForOverlayRole(deck, nextIndex, 1, false, deck.playlistLoop), 1, deck.playlistLoop);
         nextIndex = (following == nextIndex) ? -1 : following;
         ++hops;
       }
@@ -175,7 +198,7 @@
       useTransition = asTake || activeCue.transitionToNext;
     } else {
       // Nothing live: skip just takes whatever is queued next.
-      nextIndex = nextCueIndexForDeck(deckIndex);
+      nextIndex = armedCueIndexFrom(deck, nextCueIndexForDeck(deckIndex), 1, deck.playlistLoop);
     }
     if (nextIndex < 0 || nextIndex >= static_cast<int>(deck.cues.size())) {
       triggerToast("skip: nothing queued");
@@ -191,7 +214,7 @@
   }
 
   // Manual SKIP BACK: take the previous playable cue (playlist-loop aware,
-  // walks past missing media). Deliberately ignores goto/shuffle — "back"
+  // walks past disarmed cues and missing media). Deliberately ignores goto/shuffle — "back"
   // means the cue physically above this one. "," key / <| button / remote
   // SKIPBACK.
   void skipToPrevCue(bool asTake = false) {
@@ -214,13 +237,15 @@
       return;
     }
     int fromIndex = deck.activeIndex >= 0 ? deck.activeIndex : deck.selectedIndex;
-    int prevIndex = adjacentCueIndexForOverlayRole(deck, fromIndex, -1, false, deck.playlistLoop);
+    int prevIndex = armedCueIndexFrom(
+      deck, adjacentCueIndexForOverlayRole(deck, fromIndex, -1, false, deck.playlistLoop), -1, deck.playlistLoop);
     int hops = 0;
     const int hopLimit = static_cast<int>(deck.cues.size());
     while (prevIndex >= 0 && hops < hopLimit &&
            !cueMediaAvailableForTake(deck.cues[prevIndex])) {
       triggerToast("skipped missing: " + deck.cues[prevIndex].name);
-      int preceding = adjacentCueIndexForOverlayRole(deck, prevIndex, -1, false, deck.playlistLoop);
+      const int preceding = armedCueIndexFrom(
+        deck, adjacentCueIndexForOverlayRole(deck, prevIndex, -1, false, deck.playlistLoop), -1, deck.playlistLoop);
       prevIndex = (preceding == prevIndex) ? -1 : preceding;
       ++hops;
     }
@@ -307,6 +332,7 @@
       }
       return;
     }
+    engine->endStopFade();   // PLAY while STOP is fading it out: it stays up
     engine->play();
     pauseLanesOfDeck(project_.focusedDeckIndex, false);   // every output of the playlist
     triggerToast("rolling");
@@ -336,13 +362,18 @@
     playUiSound(UiSoundEffect::Toggle);
   }
 
-  void stopTransport() {
+  // STOP on a cue with a fade-out fades it over that time, picture and sound,
+  // and then stops it; a second STOP cuts. `fade` false is a stop with no fade:
+  // the end of a cue that has already been faded away.
+  void stopTransport(bool fade = true) {
     if (deckIsPhone(project_.focusedDeckIndex)) {
       sendToPhoneDeck(project_.focusedDeckIndex, "STOP");
       return;
     }
     showLog("STOP", showLogCueRef(project_.focusedDeckIndex, focusedDeck().activeIndex));
-    endLanesOfDeck(project_.focusedDeckIndex);   // STOP is every output of the playlist
+    // An audition or a preload is not on any output: nothing to fade.
+    fade = fade && !deckIsAuditioning(project_.focusedDeckIndex) && !deckIsPreloading(project_.focusedDeckIndex);
+    endLanesOfDeck(project_.focusedDeckIndex, 0.0, fade);   // STOP is every output of the playlist
     // STOP is a decision. Anything this deck was about to take -- a pre-wait
     // counting down, a continue waiting -- dies with it, or it fires seconds
     // later on top of an operator who thought they had stopped the show.
@@ -362,6 +393,11 @@
     DeckRuntime* runtime = focusedRuntime();
     const Cue* activeCue = activeCuePtr();
     if (!engine) {
+      return;
+    }
+    if (fade && activeCue && beginStopFade(*engine, *activeCue)) {
+      triggerToast("fading out");
+      playUiSound(UiSoundEffect::Stop);
       return;
     }
     if (activeCue && runtime && activeCue->kind == CueKind::Browser) {
@@ -390,6 +426,38 @@
     engine->stop(true);
     triggerToast("stopped - deck dark, reracked");
     playUiSound(UiSoundEffect::Stop);
+  }
+
+  // Whether STOP fades this cue, and if so the fade begun. False: cut. That is
+  // a cue with no fade-out, one already fading (the second STOP) and one with
+  // nothing up to fade. A Mic has its own (releaseMic).
+  bool beginStopFade(MediaEngine& engine, const Cue& cue) {
+    // A text cue's picture has its own way out and no fade-out row.
+    if (cue.kind == CueKind::Mic || cue.kind == CueKind::Text || engine.stopFading()) return false;
+    const bool up = engine.state() == TransportState::Playing ||
+                    (engine.state() == TransportState::Paused && engine.currentFrame() != nullptr);
+    if (!up) return false;
+    const double picture = cue.fadeOutSeconds;
+    const double sound = cue.audioFadeOutSeconds >= 0.0f ? static_cast<double>(cue.audioFadeOutSeconds)
+                                                         : cue.fadeOutSeconds;
+    if (std::max(picture, sound) <= 0.01) return false;
+    engine.beginStopFade(picture, sound);
+    return true;
+  }
+
+  // Each tick, for a deck STOP is fading out: stopped at the end of the fade,
+  // or at the end of the cue if that comes first. STOP has the last word, so
+  // the cue's end action does not play. True while this deck is one of those.
+  bool serviceStopFade(int deckIndex, MediaEngine& engine) {
+    if (!engine.stopFading()) return false;
+    const bool ended = engine.reachedEnd();
+    if (ended || engine.stopFadeFinished()) {
+      if (const Cue* cue = activeCuePtr(deckIndex); cue && cue->kind == CueKind::Browser) {
+        stopBrowserCue(deckIndex);
+      }
+      engine.stop(true);
+    }
+    return true;
   }
 
   // ── STANDBY ───────────────────────────────────────────────────────────
@@ -750,7 +818,8 @@
     // below it found itself as "next" and its continue never fired.
     if (cueKindNeverOnAir(cue.kind) && trim(cue.gotoTarget).empty() && !deck.shuffle &&
         deck.activeIndex != cueIndex) {
-      next = adjacentCueIndexForOverlayRole(deck, cueIndex, 1, false, deck.playlistLoop);
+      next = armedCueIndexFrom(deck, adjacentCueIndexForOverlayRole(deck, cueIndex, 1, false, deck.playlistLoop),
+                               1, deck.playlistLoop);
     }
     if (next < 0 || next == cueIndex) {
       return;                            // nowhere to go, or it would re-fire itself
@@ -2360,7 +2429,7 @@
     }
     const int savedFocus = project_.focusedDeckIndex;
     project_.focusedDeckIndex = deckIndex;
-    stopTransport();
+    stopTransport(false);   // the fade cue has just faded it
     project_.focusedDeckIndex = savedFocus;
   }
 
@@ -2433,6 +2502,30 @@
     return out.str();
   }
 
+  // What a deck is doing, over everything it has on: its own cue, a group's
+  // layers and the cues on outputs of their own. Playing if anything plays.
+  // The last two leave the deck with no cue of its own (activeIndex -1), and
+  // STOPALL used to pass over it. `leaving` counts those already fading out.
+  TransportState deckPlayState(int deckIndex, bool leaving) const {
+    bool playing = false;
+    bool paused = false;
+    const auto add = [&](const MediaEngine* engine) {
+      if (!engine) return;
+      playing = playing || engine->state() == TransportState::Playing;
+      paused = paused || engine->state() == TransportState::Paused;
+    };
+    if (project_.decks[static_cast<std::size_t>(deckIndex)].activeIndex >= 0) add(mediaEngineForDeck(deckIndex));
+    if (deckIndex < static_cast<int>(deckRuntimes_.size())) {
+      const DeckRuntime& runtime = deckRuntimes_[static_cast<std::size_t>(deckIndex)];
+      for (const auto& [key, lane] : runtime.lanes) {
+        if (lane.rt && (leaving || !lane.leaving)) add(lane.rt->mediaEngine.get());
+      }
+      // A timeline group with cues still to start.
+      if (!runtime.timelinePending.empty()) (lanesPaused(deckIndex) ? paused : playing) = true;
+    }
+    return playing ? TransportState::Playing : paused ? TransportState::Paused : TransportState::Stopped;
+  }
+
   // STOP / PAUSE / RESUME EVERY DECK. Each deck is stopped the way its own
   // STOP stops it (a cue with a fade-out fades), so "all" is nothing more
   // than the per-deck action applied to every deck that has something on.
@@ -2441,9 +2534,7 @@
     const int savedFocus = project_.focusedDeckIndex;
     int acted = 0;
     for (int d = 0; d < static_cast<int>(project_.decks.size()); ++d) {
-      const MediaEngine* engine = mediaEngineForDeck(d);
-      if (!engine || project_.decks[static_cast<std::size_t>(d)].activeIndex < 0) continue;
-      const TransportState state = engine->state();
+      const TransportState state = deckPlayState(d, verb == CueTargetVerb::StopAll);
       const bool playing = state == TransportState::Playing;
       const bool paused = state == TransportState::Paused;
       if (verb == CueTargetVerb::PauseAll && !playing) continue;
@@ -2452,7 +2543,8 @@
       project_.focusedDeckIndex = d;
       if (verb == CueTargetVerb::StopAll) stopTransport();
       else if (verb == CueTargetVerb::PauseAll) pauseTransport();
-      else playTransport();
+      else if (project_.decks[static_cast<std::size_t>(d)].activeIndex >= 0) playTransport();
+      else pauseLanesOfDeck(d, false);   // PLAY with no cue of its own could take the selected one
       ++acted;
     }
     project_.focusedDeckIndex = savedFocus;
@@ -4148,8 +4240,12 @@
         // A goto that points at nothing. The cue plays and then the show stops
         // where nobody expected it to, which is the hardest kind to find later.
         const std::string goto_ = trim(cue.gotoTarget);
-        if (!goto_.empty() && !cueIndexByTokenInOverlayRole(deck, goto_, false)) {
+        if (!goto_.empty() && !gotoTargetIndex(deck, cue)) {
           out.push_back({d, c, "goto \"" + goto_ + "\" matches no cue"});
+        }
+        // End action goto with no target: the cue holds at its end.
+        if (goto_.empty() && cueGoesToTargetAtEnd(cue)) {
+          out.push_back({d, c, "end action is goto, with no target"});
         }
 
         // A master pointing at a cue that has been deleted or moved to another
@@ -5167,52 +5263,8 @@
       }
     }
 
-    try {
-      int index = std::stoi(trimmed);
-      if (index >= 1 && index <= static_cast<int>(deck.cues.size())) {
-        return index - 1;
-      }
-    } catch (...) {
-    }
-
-    if (auto byId = cueIndexById(deck, trimmed); byId) {
-      return byId;
-    }
-
-    // Exact match on operator-facing short cue id / cue number
-    std::string needle = toUpper(trimmed);
-    for (int index = 0; index < static_cast<int>(deck.cues.size()); ++index) {
-      if (!deck.cues[index].cueId.empty() && toUpper(deck.cues[index].cueId) == needle) {
-        return index;
-      }
-      if (!deck.cues[index].cueNumber.empty() && toUpper(deck.cues[index].cueNumber) == needle) {
-        return index;
-      }
-    }
-
-    // Prefix match on short cue id / cue number (operator-friendly shorthand)
-    for (int index = 0; index < static_cast<int>(deck.cues.size()); ++index) {
-      if (!deck.cues[index].cueId.empty()) {
-        std::string cueIdShort = toUpper(deck.cues[index].cueId);
-        if (cueIdShort.rfind(needle, 0) == 0) {
-          return index;
-        }
-      }
-      if (!deck.cues[index].cueNumber.empty()) {
-        std::string cueNum = toUpper(deck.cues[index].cueNumber);
-        if (cueNum.rfind(needle, 0) == 0) {
-          return index;
-        }
-      }
-    }
-
-    // Partial match on name
-    for (int index = 0; index < static_cast<int>(deck.cues.size()); ++index) {
-      if (toUpper(deck.cues[index].name).find(needle) != std::string::npos) {
-        return index;
-      }
-    }
-    return std::nullopt;
+    // Its number, id, short id or part of its name: shared with Pocket.
+    return cueIndexForToken(deck.cues, trimmed);
   }
 
   std::optional<int> cueIndexByToken(const Deck& deck, const std::string& token) const {

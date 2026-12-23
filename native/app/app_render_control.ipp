@@ -2395,7 +2395,7 @@
     if (dc.groupSig != groupSig || dc.name != cue.name || dc.nameW != nameTextW || dc.cueId != cue.cueId || dc.outputLabel != rowOutputLabel
         || dc.cueNumber != cue.cueNumber || dc.index != index || dc.kind != cue.kind
         || dc.duration != cue.duration || dc.stillDurationSeconds != cue.stillDurationSeconds
-        || dc.endAction != cue.endAction || dc.width != cue.width || dc.height != cue.height
+        || dc.endAction != cue.endAction || dc.gotoTarget != cue.gotoTarget || dc.width != cue.width || dc.height != cue.height
         || dc.pathEmpty != cue.path.empty()) {
       dc.name = cue.name;
       dc.outputLabel = rowOutputLabel;
@@ -2408,6 +2408,7 @@
       dc.duration = cue.duration;
       dc.stillDurationSeconds = cue.stillDurationSeconds;
       dc.endAction = cue.endAction;
+      dc.gotoTarget = cue.gotoTarget;
       dc.width = cue.width;
       dc.height = cue.height;
       dc.pathEmpty = cue.path.empty();
@@ -2428,6 +2429,9 @@
       }
       if (!isProbing && cue.endAction != CueEndAction::Inherit && cue.endAction != CueEndAction::Stop) {
         dc.meta += "  " + toUpper(cueEndActionLabel(cue.endAction));
+        if (cue.endAction == CueEndAction::Goto) {
+          dc.meta += " " + (trim(cue.gotoTarget).empty() ? std::string("?") : trim(cue.gotoTarget));
+        }
       }
     }
 

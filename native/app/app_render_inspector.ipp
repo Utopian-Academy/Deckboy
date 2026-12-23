@@ -918,6 +918,14 @@
                      pal.inkSoft);
         ry += kRowStep;
 
+        auto drawGotoTargetForSelection = [&](int y) {
+          return inspDrawEditableRow(ix, y, "goto target",
+                                     stringMixedLabel([&](const Cue& cue) { return cue.gotoTarget; }, "(none)"),
+                                     QuickAction::EditGotoTarget,
+                                     "Set goto target for selected cues",
+                                     pal.deep);
+        };
+
         if (allVideoAudio) {
           drawQuickRow(ry, "fade in", QuickAction::FadeInDec,
                        stringMixedLabel([&](const Cue& cue) { return formatSeconds(cue.fadeInSeconds); }),
@@ -956,6 +964,7 @@
                            QuickAction::CycleEndAction,
                            "Cycle end action for selected cues");
           ry += kRowStep;
+          ry = drawGotoTargetForSelection(ry);
 
           drawQuickRow(ry, "repeats", QuickAction::LoopCountDec,
                        intMixedLabel([&](const Cue& cue) { return cue.loopCount; }, "x"),
@@ -1068,11 +1077,9 @@
                      "Toggle transition-to-next for selected cues");
         ry += kRowStep;
 
-        std::string gotoDisplay = stringMixedLabel([&](const Cue& cue) { return cue.gotoTarget; }, "(next cue)");
-        ry = inspDrawEditableRow(ix, ry, "goto target", gotoDisplay,
-                                 QuickAction::EditGotoTarget,
-                                 "Set goto target for selected cues",
-                                 pal.deep);
+        if (!allVideoAudio) {   // with sound and clips it is under the end action
+          ry = drawGotoTargetForSelection(ry);
+        }
 
         if (allLowerThird) {
           drawQuickRow(ry, "bg alpha", QuickAction::LowerBgDec,
@@ -1210,12 +1217,11 @@
       }
       // Slot 9: loop and hold now take a row each (7 and 8) instead of sharing
       // one, so everything below them moved down by one.
-      inspDrawValueRow(ix, ry + kRowStep * 9, "end action", cueEndActionLabel(selectedCue->endAction),
-                       QuickAction::CycleEndAction,
-                       "X — cycle end action: stop / next / loop");
+      // Slot 10: the end action's goto target, under it (discussion #63).
+      (void)inspDrawEndActionRows(ix, ry + kRowStep * 9, *selectedCue);
       {
-        int rowCursor = 10;
-        std::string loopStr = selectedCue->loopCount == 0 ? "inf" : std::to_string(selectedCue->loopCount) + "x";
+        int rowCursor = 11;
+        std::string loopStr = cueRepeatsText(*selectedCue);
         drawQuickRow(ry + kRowStep * rowCursor, "repeats", QuickAction::LoopCountDec, loopStr, QuickAction::LoopCountInc,
                      QuickAction::ToggleLoop, false, false, "Fixed repeat count — 0 = loop forever");
         rowCursor += 1;
@@ -1261,14 +1267,6 @@
                      "Use transition when auto-advancing or goto-taking next cue");
         rowCursor += 1;
 
-        int gotoY = ry + kRowStep * rowCursor;
-        std::string gotoDisplay = selectedCue->gotoTarget.empty() ? "(next cue)" : selectedCue->gotoTarget;
-        (void)inspDrawEditableRow(ix, gotoY, "goto target", gotoDisplay,
-         QuickAction::EditGotoTarget,
-         "Set cue token to jump to when cue ends",
-         pal.deep);
-        rowCursor += 1;
-
         std::string tagStr = selectedCue->colorTag.empty() ? "none" : selectedCue->colorTag;
         // The swatch IS the control, in the house row shape; the ink is picked
         // against the swatch because a tag can be any colour in the palette.
@@ -1286,8 +1284,8 @@
                                  0.0722 * tagFill.b) / 255.0;
           drawCenteredTextSafe(controlRenderer_, ix.valueFont, tagBtn, tagStr,
                                tagLum > 0.55 ? pal.deep : pal.light);
-          quickButtons_.push_back({tagBtn, QuickAction::CycleColorTag, "C - cycle cue color tag"});
-          quickButtons_.push_back({tagLabelRect, QuickAction::CycleColorTag, "C - cycle cue color tag"});
+          quickButtons_.push_back({tagBtn, QuickAction::CycleColorTag, "K — cycle cue color tag"});
+          quickButtons_.push_back({tagLabelRect, QuickAction::CycleColorTag, "K — cycle cue color tag"});
         }
         rowCursor += 1;
 
@@ -1445,10 +1443,7 @@
                      cueHoldsAtEnd(*selectedCue),
                      "Hold on the last composite frame when the scene ends");
         playbackY += kRowStep;
-        inspDrawValueRow(ix, playbackY, "end action", cueEndActionLabel(selectedCue->endAction),
-                         QuickAction::CycleEndAction,
-                         "X — cycle end action");
-        playbackY += kRowStep;
+        playbackY = inspDrawEndActionRows(ix, playbackY, *selectedCue);
       }
       finishInspectorSection(playbackSection, playbackY);
 
@@ -2464,12 +2459,9 @@
         // Two rows now, not one: loop and hold each take their own.
         playbackY += kRowStep * 2;
 
-        inspDrawValueRow(ix, playbackY, "end action", cueEndActionLabel(selectedCue->endAction),
-                         QuickAction::CycleEndAction,
-                         "X — cycle end action");
-        playbackY += kRowStep;
+        playbackY = inspDrawEndActionRows(ix, playbackY, *selectedCue);
 
-        std::string loopStr = selectedCue->loopCount == 0 ? "inf" : std::to_string(selectedCue->loopCount) + "x";
+        std::string loopStr = cueRepeatsText(*selectedCue);
         drawQuickRow(playbackY, "repeats", QuickAction::LoopCountDec, loopStr, QuickAction::LoopCountInc,
                      QuickAction::ToggleLoop, false, false, "Fixed repeat count — 0 = loop forever");
         playbackY += kRowStep;
@@ -2678,16 +2670,11 @@
         }
         // Two rows now, not one: loop and hold each take their own.
         playbackY += kRowStep * 2;
+        playbackY = inspDrawEndActionRows(ix, playbackY, *selectedCue);
         {
-          inspDrawValueRow(ix, playbackY, "end action", cueEndActionLabel(selectedCue->endAction),
-                           QuickAction::CycleEndAction,
-                           "X — cycle end action");
-        }
-        playbackY += kRowStep;
-        {
-          std::string loopStr = selectedCue->loopCount == 0 ? "inf" : std::to_string(selectedCue->loopCount) + "x";
+          std::string loopStr = cueRepeatsText(*selectedCue);
           drawQuickRow(playbackY, "repeats", QuickAction::LoopCountDec, loopStr, QuickAction::LoopCountInc,
-                       QuickAction::ToggleLoop, false, false, "Fixed repeat count — 0 = infinite");
+                       QuickAction::ToggleLoop, false, false, "Fixed repeat count — 0 = loop forever");
         }
         playbackY += kRowStep;
       }

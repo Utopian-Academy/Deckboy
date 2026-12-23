@@ -731,9 +731,18 @@ is not the same on all of them reads **mixed**.
 | Play / Pause (or TAKE: Settings → System → SHOW FLOW → Space key; then `Shift+Space` plays and pauses) | `Space` |
 | Stop active cue | `S` |
 | Rerack (rewind to first frame, hold) | `Ctrl+R` |
-| Skip ±10 s | `Left` / `Right` |
-| Skip to start / end | `Home` / `End` |
+| Take the next / previous cue | `Right` / `Left` (or a clicker's `PgDn` / `PgUp`) |
 | Set in / out point at playhead | `Ctrl+I` / `Ctrl+O` |
+
+Skipping within a cue has no key: use the `<<` and `>>` buttons under the
+monitor (10 seconds back or on), `|<` for the start, and `-30`, `-20` and `-10`
+for the end.
+
+**STOP fades a cue that has a fade out** (*after v0.99.437*): its picture and its
+sound go down over the cue's fade out, then the playlist stops and goes dark. A
+second STOP cuts at once, and PLAY during the fade brings the cue back. A cue
+with no fade out stops at once, as before. **CLEAR** and **PANIC** do not wait
+for it.
 
 Click or drag the timeline lanes to seek. When a cue has audio, the video
 position slaves to the audio device clock, so long-form and variable-frame-rate
@@ -756,11 +765,61 @@ setup belongs to the computer, not the show. Remote: `SPOKEN`.
 
 Each cue's **end action** decides what happens when it finishes:
 
-- **Stop** — go to black (or hold, if hold-last-frame is set).
-- **Loop** — repeat (respecting the loop count, 0 = infinite).
+- **Stop** — go to black, whatever the hold switch says.
+- **Loop** — repeat, for ever or as many times as **repeats** says (below).
 - **Hold** — freeze on the last frame.
 - **Auto-Next** — advance to the next playable cue.
-- **Goto** — jump to a specific cue number.
+- **Goto** — play the cue you name (*after v0.99.437*).
+
+Click the inspector's **end action** row (or press **X**) to go round them. A
+new cue reads **inherit**, which follows its loop and hold switches: with
+Settings > System > PLAYLIST PREFERENCES > *Pause at end* on, as it is by
+default, that is hold.
+Clips, sounds, pictures, patterns, live sources and composites have an end
+action. A picture needs a duration to have an end.
+
+### Going to a cue
+
+1. In the inspector's PLAYBACK section, click **end action** until it reads
+   **goto**.
+2. On the **goto target** row right under it, click **edit** and type the cue:
+   its number in the list, its cue id (such as `Q12`) or part of its name. The
+   row then shows the cue it found.
+
+An id is safer than a number: move a cue and its number changes, but its id
+stays.
+
+A goto never plays any other cue in its place. If it has no target, or the cue
+it names has been deleted, the last picture stays up, a message says so, and
+the row shows it in red. **CHECK** lists both before the show (§9a). If the
+cue is there and its file is missing, the cue after it plays, as on
+auto-advance.
+
+**Auto-Next** follows a goto target too, when the cue has one. The other end
+actions do not go to it, and the row then reads *not at the end*. **SKIP** and
+a **continue** go to the target whatever the end action.
+
+**In v0.99.437 and earlier** End Action has no Goto. Set the end action to
+**auto next** and fill in **goto target**, further down the same section under
+*next xfade* (video cues). With the end action left on inherit, a cue that
+holds its last frame does not go anywhere. Shows made that way play the same
+in later versions.
+
+Remote: `ENDACTION GOTO <cue>` sets both, `ENDACTION
+INHERIT|STOP|LOOP|HOLD|NEXT|GOTO` the end action, `CUEGOTO <cue>` the target.
+
+### Repeats
+
+The **repeats** row counts how many times a looping cue plays: **inf** is for
+ever, **3x** is three times. With no loop it reads **once**, and **+** turns
+the loop on. After the last pass, or a **Devamp** (§9b), the cue does what it
+would do with no loop: with **hold** on it keeps its last picture up, and with
+hold off the next cue plays. Pictures, patterns, live sources and composites
+repeat too, when they have a duration. Remote: `LOOPCOUNT <n>`, 0 for ever.
+
+**In v0.99.437 and earlier** a loop that ended with hold off went to black and
+stopped the playlist, the row did nothing on a picture, pattern or live source,
+and a number with loop off was not used.
 
 Deck modes (toolbar toggles):
 
@@ -769,7 +828,7 @@ Deck modes (toolbar toggles):
   seeded from a real entropy source at launch, so the order differs every run.
 
 Missing cues are skipped on auto-advance so a single missing file can't stop
-the show (see §20).
+the show (see §20), and so are disarmed cues (§9a).
 
 ---
 
@@ -842,8 +901,13 @@ is about what this cue does when its media runs out.
 ### Armed
 
 A cue that is not **armed** stays in the list with all its settings, does
-nothing, and is stepped over by GO and by the standby. The row is washed out so
-the list shows it. Disarm a cue to skip it tonight without deleting it.
+nothing, and is stepped over by GO, by the standby, and by everything that goes
+on by itself: auto-next, goto, a continue, shuffle, SKIP and a clicker. A goto
+to a disarmed cue plays the armed cue after it. The row is washed out so the
+list shows it. Disarm a cue to skip it tonight without deleting it.
+
+*In v0.99.437 and earlier* only GO and the standby stepped over it: auto-next,
+SKIP and a clicker stopped there.
 
 ### Audition and preload
 
@@ -997,7 +1061,8 @@ Click it for the whole list; pick a line to go straight to that cue (or to
 the dashboard, for a tracker step). It finds:
 
 - media that is missing
-- a goto that points at a cue that no longer exists
+- a goto that points at a cue that no longer exists, and a goto end action
+  with no target
 - a master or target cue whose destination has gone, or that names a deck
   that does not exist
 - a MIDI cue with nothing to send, a DMX cue with no channels or with a
@@ -1593,8 +1658,8 @@ the outputs you plan to send over it, AV Tools Pro's free [AVoIP bandwidth
 calculator](https://avtoolspro.com/bandwidth-calculator) works it out before
 the show. Each output is one of:
 
-- **Window** — a fullscreen (or windowed) display. Toggle the output window
-  with `N`, fullscreen with `F`. Fullscreen recovery automatically re-raises a
+- **Window** — a fullscreen (or windowed) display. Turn the output on and off
+  with the OUTPUT button above the monitor, and fullscreen with `F`. Fullscreen recovery automatically re-raises a
   program output that gets minimised or lost, with strike-based backoff.
 - **Stream** — push SRT/RTMP to a URL. It can run while the programme is
   recorded.
@@ -1750,8 +1815,8 @@ facility timing and interoperability need measurement on the intended network.
 
 In `Settings → Video Outputs → Devices`, turn **NMOS** on to publish the
 ST 2110 senders through AMWA IS-04 and control them through IS-05. Enable
-**REMOTE ON** in the Network settings so the registry can reach the node.
-**LOCAL ONLY** binds the Node and Connection APIs to loopback, so nothing on
+**Settings → Control → Listen on → ALL INTERFACES** so the registry can reach
+the node. **LOCALHOST ONLY** binds the Node and Connection APIs to loopback, so nothing on
 the network could open what Deckboy would publish. It turns off automatic
 discovery, with the status **NMOS: discovery needs the remote network
 allowed**, and it holds back a typed registry too, with the status **NMOS: NOT
@@ -4178,7 +4243,7 @@ Shows are `.deckboy` files (plain text, tab-delimited).
 | Action | Key |
 |--------|-----|
 | New show | `Ctrl+N` |
-| Open | `Ctrl+O` |
+| Open | `O` |
 | Save | `Ctrl+S` |
 | Export bundle | `Ctrl+Shift+E` |
 
@@ -4437,8 +4502,8 @@ All remote inputs normalise to plain-text commands.
   on the module from an earlier Deckboy release until you have upgraded.
   A one-way *Generic TCP/UDP* mapping is still available in
   `docs/streamdeck/` for setups that can't install a module.
-  **Deckboy listens on localhost only until Settings → Control → REMOTE is on** —
-  leave it off and only Companion on the same machine can connect.
+  **Deckboy listens on localhost only until Settings → Control → Listen on is
+  ALL INTERFACES**. Until then only Companion on the same machine can connect.
 
 ### Who may control Deckboy from another machine
 
@@ -5309,6 +5374,12 @@ or any language Deckboy has, which Pocket remembers), **HAPTICS** and the
 `MENU → SYNC` follows a Deckboy desk on the same network, and the phone plays in
 step. On the desk, the phone is an output you can point at any playlist, or a
 playlist of its own that the desk runs (see *Following a desk* in chapter 22).
+
+**A desk show on Pocket** keeps the desk's running order (*after v0.99.437*; §9a).
+A disarmed cue and a separator are stepped over, a pre-wait holds a cue back
+after GO, and a continue takes the next cue after its post-wait. A memo or a
+WAIT leaves the picture as it is. Cues that send MIDI, DMX, timecode or network
+messages, and fades, do nothing on Pocket.
 
 ### Remote control
 

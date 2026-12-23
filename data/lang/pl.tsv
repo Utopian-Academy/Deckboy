@@ -1246,6 +1246,17 @@ hold last	trzymaj ostatnią
 end action	akcja końcowa
 cue id	ID cue
 goto target	cel skoku
+goto	skocz do
+end: goto. Now set its goto target	koniec: skocz do. Teraz ustaw cel skoku
+goto target: {1}. To go there at the end, set end action to goto	cel skoku: {1}. Aby przejść tam na końcu, ustaw akcję końcową na „skocz do”
+goto: no cue "{1}", so the playlist stopped here	skocz do: nie ma cue "{1}", więc playlista zatrzymała się tutaj
+goto: no target set, so the playlist stopped here	skocz do: nie ustawiono celu, więc playlista zatrzymała się tutaj
+{1}: not at the end	{1}: nie na końcu
+{1}: no such cue	{1}: nie ma takiego cue
+click to choose a cue	kliknij, aby wybrać cue
+Cue to go to: its number, id or name (blank = none)	Cue, do którego przejść: numer, id lub nazwa (puste = brak)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: oczekiwano INHERIT, STOP, LOOP, HOLD, NEXT lub GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: ten rodzaj cue nie ma akcji końcowej
 set	ustaw
 send	wyślij
 run	wykonaj
@@ -1507,6 +1518,15 @@ first available	pierwszy wolny
 Fit/Fill/Stretch/Unscaled	Dopasuj/Wypełnij/Rozciągnij/Bez skali
 Fixed repeat count — 0 = infinite	Stała liczba powtórzeń: 0 = bez końca
 Fixed repeat count — 0 = loop forever	Stała liczba powtórzeń: 0 = bez końca
+fading out	wycisza się
+{1} is disarmed	{1}: rozbrojone
+{1} starts in {2} s	{1}: start za {2} s
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: to cue nie ma powtórzeń
+skip to start	na początek
+skip back 10s	10 s wstecz
+skip forward 10s	10 s naprzód
+Settings > Control: Listen on ALL INTERFACES,	Ustawienia > Sterowanie: Nasłuch na WSZYSTKIE INTERFEJSY,
+once	raz
 FIXED!	NAPRAWIONE!
 flag	flaga
 FORGET MY DEFAULTS	ZAPOMNIJ MOJE DOMYŚLNE

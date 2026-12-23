@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+### Cue endings
+- New: **Goto is an end action.** Click END ACTION (or press X) until it reads goto, and set the cue in the **goto target** row right under it: its number, id or part of its name. The row shows the cue it found. Works on clips, sounds, pictures, patterns, live sources and composites. Remote: `ENDACTION GOTO <cue>`. Thank you to visualcrespo-coder, who looked for it where the manual said it was (discussion #63).
+- Changed: the goto target row has moved up, from under next xfade to right under the end action, and sound cues, stills and composites have it too. It says when the end action will not go there, and when no cue answers to it.
+- Changed: an end action of inherit shows what it comes to, for example *inherit (hold last)*.
+- A goto with no target, or whose cue is gone, keeps the last picture up and says so. It never plays another cue instead. CHECK lists both.
+- Fixed: the end action row on a picture, a pattern, a live source and a composite did nothing when clicked.
+- Shows you already have play as they did: an auto next with a goto target still goes to it, and any other end action still does not.
+
+- **A look that changes in shows you already have: STOP now fades a cue that has a fade out**, picture and sound, over the cue's own fade out. It used to cut to black. A second STOP cuts, and PLAY during the fade brings the cue back. The STOP button, the S key, STOPALL, a target cue, Companion and MIDI all do the same. A cue with no fade out stops at once, as before, and CLEAR and PANIC do not wait for a fade.
+- Fixed: **a disarmed cue no longer stops the playlist.** Auto next, goto, a continue, shuffle, SKIP, the arrow keys and a clicker step over it, in both directions and in groups. They used to land on it, do nothing and stay there.
+- Fixed: a loop that has played its repeats, or was let out by Devamp, goes on to the next cue when its hold is off, as it would with no loop. It used to go to black and stop the playlist.
+- Fixed: **repeats** works on pictures, patterns, live sources and composites, where the row did nothing, and `LOOPCOUNT` works on sounds and those too. On a cue with no repeats it now answers with an error. A number turns loop on; with loop off the row reads *once*.
+- Fixed: **STOPALL stops a group that plays in layers.** STOPALL, a Stop all target cue and Ctrl+Shift+Space passed over a playlist whose group plays as layers, a mosaic or a timeline, or whose only cue plays on an output of its own. PAUSEALL and RESUMEALL did too. The playlist's own STOP worked.
+- Fixed: Pocket keeps a desk show's running order: it steps over disarmed cues and separators, and follows pre-waits, post-waits and continues.
+
+### Tips and manual
+- Fixed: the tips on the transport's `|<`, `<<` and `>>` buttons named the Home, Left and Right keys. Left and Right take the previous and the next cue, and Home does nothing there. The buttons have no key.
+- Fixed: the colour tag's tip on a video cue named C, which clears the show. The key is K.
+- Fixed: Companion's help and its connection error said Settings > Network > REMOTE. The setting is Settings > Control > **Listen on**, with the port, the passphrase and the trusted controllers beside it.
+- Fixed: the manual's keys for the output window and for Open, and what the end action Stop does with hold on.
+
 ### Tracker
 - New: **the tracker has a music mode.** SHOW | MUSIC beside the TILES and TRACKER tabs switches it. SHOW is the master tracker as before. MUSIC is a tracker in the style of PoopTracker and FastTracker 2, where each note plays a stretch of a video or a sound file: pitched by speed, with a hit point that lands on the beat, loops, an ADSR envelope, pan, reverb and the FT2 effects, plus three for the picture (punch, invert and grow). Songs and `.poop` files from PoopTracker open in it. See MANUAL §11a.
 - New: **a demo song**, *Steel Circuit*: **DEMO** in the music tracker (remote: `MUSIC DEMO`) opens it, ready to play and take apart.

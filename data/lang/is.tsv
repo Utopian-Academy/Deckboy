@@ -1239,6 +1239,17 @@ hold last	halda síðasta
 end action	lokaaðgerð
 cue id	cue-auðkenni
 goto target	stökkmark
+goto	fara í
+end: goto. Now set its goto target	endir: fara í. Settu nú stökkmarkið
+goto target: {1}. To go there at the end, set end action to goto	stökkmark: {1}. Til að fara þangað í lokin skaltu stilla lokaaðgerð á „fara í“
+goto: no cue "{1}", so the playlist stopped here	fara í: ekkert cue "{1}", svo spilunarlistinn stoppaði hér
+goto: no target set, so the playlist stopped here	fara í: ekkert mark valið, svo spilunarlistinn stoppaði hér
+{1}: not at the end	{1}: ekki í lokin
+{1}: no such cue	{1}: ekkert slíkt cue
+click to choose a cue	smelltu til að velja cue
+Cue to go to: its number, id or name (blank = none)	Cue til að fara í: númer, id eða nafn (autt = ekkert)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: átti von á INHERIT, STOP, LOOP, HOLD, NEXT eða GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: þessi gerð af cue hefur enga lokaaðgerð
 set	stilla
 send	senda
 run	keyra
@@ -1504,6 +1515,15 @@ first available	fyrsta lausa
 Fit/Fill/Stretch/Unscaled	Passa/Fylla/Teygja/Án kvarða
 Fixed repeat count — 0 = infinite	Fastur fjöldi endurtekninga: 0 = óendanlegt
 Fixed repeat count — 0 = loop forever	Fastur fjöldi endurtekninga: 0 = án enda
+fading out	deyfist út
+{1} is disarmed	{1} er afvopnað
+{1} starts in {2} s	{1} byrjar eftir {2} sek.
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: þetta cue hefur engar endurtekningar
+skip to start	í byrjun
+skip back 10s	10 sek. til baka
+skip forward 10s	10 sek. áfram
+Settings > Control: Listen on ALL INTERFACES,	Stillingar > Stýring: Hlusta á ÖLL NETKORT,
+once	einu sinni
 FIXED!	LAGAÐ!
 flag	fáni
 FORGET MY DEFAULTS	GLEYMA SJÁLFGEFNUM MÍNUM

@@ -988,6 +988,8 @@
     if (verb == "TAKE") {
       int n = selected_;
       if (!rest.empty() && !cueNumber(n)) return err("no cue " + rest);
+      if (!playsInOrder(n)) return err("cue " + std::to_string(n + 1) + " is disarmed");
+      cancelWaiting();
       take(n);
       select(n + 1);
       return ok();
@@ -1041,7 +1043,7 @@
     }
     if (verb == "STOP" || verb == "CLEAR" || verb == "PANIC") {
       engine_->clear();
-      active_ = -1;
+      active_ = -1; cancelWaiting();
       return ok();
     }
     // SEEKPOS is always a time from the start, as on the desk and Mini, so
@@ -1551,7 +1553,7 @@
   void applySync(const SyncLine& sync) {
     const Uint64 now = SDL_GetTicks();
     if (sync.cue == "-") {
-      if (active_ >= 0) { engine_->clear(); active_ = -1; }
+      if (active_ >= 0) { engine_->clear(); active_ = -1; cancelWaiting(); }
       syncCue_ = "-";
       missingCue_.clear();
       black_ = sync.state == "black";
@@ -1564,7 +1566,7 @@
         // Never show the wrong picture: go dark and say which cue is missing,
         // and fetch its media from the desk.
         missingCue_ = !sync.name.empty() ? sync.name : !sync.file.empty() ? sync.file : "cue " + std::to_string(sync.num);
-        if (active_ >= 0) { engine_->clear(); active_ = -1; }
+        if (active_ >= 0) { engine_->clear(); active_ = -1; cancelWaiting(); }
         startFetch(sync);
         return;
       }
@@ -1651,7 +1653,7 @@
       SDL_Log("pocket: the desk asked for cue %s, which is not in the list", arg.c_str());
     } else if (verb == "STOP") {
       engine_->clear();
-      active_ = -1;
+      active_ = -1; cancelWaiting();
     } else if (verb == "PLAY") {
       if (active_ >= 0) engine_->play();
     } else if (verb == "PAUSE") {
