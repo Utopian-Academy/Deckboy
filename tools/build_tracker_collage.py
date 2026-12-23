@@ -292,6 +292,11 @@ def build():
     r[56][BASS] = cell("A-3", I["ophicleide"], 0x40)
     r[56][KICK] = cell("C-4", I["taiko"], 0x40)
     r[56][TICK] = cell("C-4", I["pool"], 0x38)
+    # The song ends on that hit: the ophicleide's note swells after it, so it
+    # fades with the pool balls instead, and a render stops at the end of the
+    # order rather than going round again.
+    for row in range(57, 64):
+        r[row][BASS] = "... .. .. A02"
     pats.append(r)
     # One channel a clip: a player is never on screen twice at once.
     used = {}
