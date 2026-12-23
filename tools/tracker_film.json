@@ -1,5 +1,5 @@
 {
-  "about": "The shots of tools/film_tracker_video.py: which view of Deckboy each part of the song shows, and its few words of caption. Positions are ORDER:ROW in hex; END is the song's end. Crops are fractions x0,y0,x1,y1 of the desk's snapshot at ui_scale 1.5 on a 1920x1080 screen (a 2400x1350 snapshot), each 1080x880 when scaled.",
+  "about": "The shots of tools/film_tracker_video.py: which view of Deckboy each part of the song shows, and the feature each caption names while its shot shows it. Positions are ORDER:ROW in hex; END is the song's end. Crops are fractions x0,y0,x1,y1 of the desk's snapshot at ui_scale 1.5 on a 1920x1080 screen (a 2400x1350 snapshot), each 1080x960 when scaled.",
   "views": [
     {
       "name": "tune",
@@ -8,7 +8,7 @@
         0.1857,
         0.3237,
         0.514,
-        0.7993
+        0.8425
       ]
     },
     {
@@ -24,7 +24,7 @@
         0.1857,
         0.3237,
         0.514,
-        0.7993
+        0.8425
       ]
     },
     {
@@ -36,7 +36,17 @@
         0.1217,
         0.2133,
         0.4383,
-        0.6719
+        0.7136
+      ]
+    },
+    {
+      "name": "render",
+      "setup": [],
+      "crop": [
+        0.5167,
+        0.3297,
+        0.8817,
+        0.9067
       ]
     }
   ],
@@ -48,18 +58,13 @@
     },
     {
       "from": "01:00",
-      "to": "01:0F",
-      "view": "mixer"
-    },
-    {
-      "from": "01:10",
       "to": "01:1F",
       "view": "tune"
     },
     {
       "from": "01:20",
       "to": "01:3F",
-      "view": "drums"
+      "view": "mixer"
     },
     {
       "from": "02:00",
@@ -93,6 +98,11 @@
     },
     {
       "from": "05:00",
+      "to": "05:2F",
+      "view": "render"
+    },
+    {
+      "from": "05:30",
       "to": "END",
       "view": "tune"
     }
@@ -115,5 +125,31 @@
       ]
     ]
   },
-  "captions": []
+  "captions": [
+    {
+      "from": "00:00",
+      "to": "00:2F",
+      "text": "Every note plays a video clip, picture and sound together"
+    },
+    {
+      "from": "01:02",
+      "to": "01:1F",
+      "text": "Automate effects from the pattern"
+    },
+    {
+      "from": "01:22",
+      "to": "01:3F",
+      "text": "Fader, pan and sends on every channel"
+    },
+    {
+      "from": "03:02",
+      "to": "03:1F",
+      "text": "Video effects on every channel"
+    },
+    {
+      "from": "05:02",
+      "to": "05:2F",
+      "text": "Render the song to a video file"
+    }
+  ]
 }
