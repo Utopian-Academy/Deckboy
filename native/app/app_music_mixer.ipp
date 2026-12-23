@@ -936,7 +936,7 @@
     row("NAME", I->name, musicParam(kMbInstField, kMfName), "The instrument's name, shown on its tile");
     row("VST3", plugin ? plugin->instance().descriptor().name : musicPluginFileName(I->plugin), musicParam(kMbInstPlugin, musicInst_),
         "Which plugin plays it; the same one again starts it afresh", musicInstrumentFailed(musicInst_));
-    row("PICTURE", fs::path(I->video).filename().string(), musicParam(kMbInstField, kMfFile), "A clip for its tile to show; the plugin makes the sound");
+    row("CLIP", I->video.empty() ? std::string("-") : fs::path(I->video).filename().string(), musicParam(kMbInstField, kMfFile), "A clip for its tile to show; the plugin makes the sound");
     row("VOL", hex2(I->vol), musicParam(kMbInstField, kMfVol), "The loudest this instrument gets, 00-40");
     row("REV", hex2(I->reverb), musicParam(kMbInstField, kMfRev), "How much goes into the shared hall, 00-40");
     if (!I->video.empty()) {
