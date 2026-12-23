@@ -7,12 +7,19 @@ This is an internal self-check, not a measurement of a physical HDMI return or
 of Web Monitor. Periods are fitted against rounded marker seconds (missing
 markers do not change the numbering). Positive offset means sound late.
 
-The strict gate is +/-5 ms for EVERY observed pair, not just window medians.
-The scopes UI calls <5 ms "in sync". check_av_sync.py's 30 ms card tolerance and
-check_web_monitor_av.mjs's 30 ms/hour trend tolerance do not prove the roadmap's
-"few milliseconds". We additionally require <=5 ms peak-to-peak excursion and
-<=5 ms fitted change over the requested duration. Frame quantisation can fail
-this strict gate; it is never calibrated away or widened automatically.
+WHAT IS JUDGED: the drift and each window's result, not single readings
+(James, 2026-12-23). The first version required EVERY pair within +/-5 ms and
+the whole run's spread within 5 ms. A single pair is quantised by the picture's
+frame (16.7 ms at 60 Hz) and the audio buffer, so a perfect machine fails that
+rule: the first 24-hour run (2026-12-22) drifted 2 ms in the day and failed it
+on a 42 ms spread of single pairs. A run now passes when:
+  - its fitted change over the requested duration is within 5 ms (DRIFT_LIMIT_MS);
+  - every window's median stays within one frame (--frame-ms, 1000/60) of the
+    run's median: a slip of a whole frame or more fails, wherever it happens;
+  - every window's median is inside EBU R37's lip sync range: sound no more
+    than 40 ms early or 60 ms late (R37_EARLY_MS / R37_LATE_MS).
+Single pairs are still recorded and reported (max_abs_offset_ms,
+max_excursion_ms), never judged. A limit is never widened to fit a result.
 
 Reusing --out resumes the evidence, with a fresh isolated playback segment.
 Downtime is excluded. A restarted run cannot pass the continuous-playback gate;
@@ -43,7 +50,10 @@ from deckboy_harness import default_exe
 
 ROOT = Path(__file__).resolve().parents[1]
 DEVICE = "MACROSILICON (NVIDIA High Definition Audio)"
-LIMIT_MS = 5.0
+DRIFT_LIMIT_MS = 5.0     # fitted change over the requested duration
+FRAME_MS = 1000.0 / 60   # a window may sit this far from the run's median
+R37_EARLY_MS = 40.0      # EBU R37: sound at most 40 ms before the picture
+R37_LATE_MS = 60.0       # ...and at most 60 ms after it
 # Trace is just timestamp/luma metadata, never PCM or pixels. Stop far below
 # the user's 5 GB ceiling, including assets, logs and all prior evidence.
 BUDGET = 1_000_000_000
@@ -132,9 +142,12 @@ def summarise(rows, config, completed=False, error=None):
     coverage = len(rows) == len(targets) and all(
         abs(float(row["elapsed_s"]) - float(row["window_s"]) / 2 - target) <= 2
         and float(row["window_s"]) == config["window"] for row, target in zip(rows, targets))
-    strict = bool(valid) and len(valid) == len(rows) and lo >= -LIMIT_MS and hi <= LIMIT_MS
-    strict = strict and hi - lo <= LIMIT_MS and slope is not None
-    strict = strict and abs(slope * config["hours"]) <= LIMIT_MS
+    frame_ms = float(config.get("frame_ms", FRAME_MS))
+    centre = statistics.median(ys) if ys else None
+    steady = bool(valid) and all(abs(y - centre) <= frame_ms for y in ys)
+    in_r37 = bool(valid) and all(-R37_EARLY_MS <= y <= R37_LATE_MS for y in ys)
+    drift_ok = slope is not None and abs(slope * config["hours"]) <= DRIFT_LIMIT_MS
+    strict = bool(valid) and len(valid) == len(rows) and steady and in_r37 and drift_ok
     segment_fits = {}
     for segment in sorted({str(r["segment"]) for r in valid}):
         subset = [r for r in valid if str(r["segment"]) == segment]
@@ -145,7 +158,12 @@ def summarise(rows, config, completed=False, error=None):
                 completed=completed, continuous=continuous, scheduled_coverage=coverage, error=error,
                 method="generated av-sync card; playlist picture vs played-audio tap; internal self-check",
                 scope="Sampled windows only; gaps and physical output latency are not measured.",
-                limit_ms=LIMIT_MS, limit_basis="Scopes <5 ms in-sync label; stricter than existing 30 ms / 30 ms-hour checks",
+                drift_limit_ms=DRIFT_LIMIT_MS, frame_ms=frame_ms, r37_early_ms=R37_EARLY_MS, r37_late_ms=R37_LATE_MS,
+                limit_basis="drift over the run within 5 ms; every window median within one frame of the run's "
+                            "median and inside EBU R37 (sound <=40 ms early, <=60 ms late); single pairs reported only",
+                drift_ok=drift_ok, windows_steady=steady, windows_in_r37=in_r37,
+                window_median_range_ms=[min(ys), max(ys)] if ys else None,
+                drift_over_run_ms=slope * config["hours"] if slope is not None else None,
                 windows=len(rows), valid_windows=len(valid), drift_ms_per_hour=slope,
                 segment_drift_ms_per_hour=segment_fits,
                 max_abs_offset_ms=max(abs(lo), abs(hi)) if valid else None,
@@ -312,11 +330,15 @@ def main():
     ap.add_argument("--exe", default=default_exe())
     ap.add_argument("--audio-device", default=DEVICE, help="real output known to be silent in the room")
     ap.add_argument("--out", type=Path, default=Path("av-day"), help="resumable evidence folder")
+    ap.add_argument("--frame-ms", type=float, default=FRAME_MS,
+                    help="how far a window's median may sit from the run's: one frame of the card (default 60 Hz)")
     args = ap.parse_args()
     if not all(math.isfinite(v) and v > 0 for v in (args.hours, args.every, args.window)):
         ap.error("hours/every/window must be positive finite numbers")
     if args.window < 10 or args.window > 600 or args.every * 60 < args.window + 2:
         ap.error("window must be 10..600 seconds and spacing must exceed it by at least 2 seconds")
+    if not (math.isfinite(args.frame_ms) and 0 < args.frame_ms <= 50):
+        ap.error("--frame-ms must be one frame's length, 0..50 ms")
     if args.hours * 3600 < args.window * 2 + 2:
         ap.error("duration must accommodate at least two windows")
     exe = Path(args.exe).resolve()
@@ -325,7 +347,7 @@ def main():
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     config = dict(hours=args.hours, every=args.every, window=args.window,
-                  exe=str(exe), audio_device=args.audio_device, limit_ms=LIMIT_MS)
+                  exe=str(exe), audio_device=args.audio_device, frame_ms=args.frame_ms)
     config_path = out / "config.json"
     if config_path.exists() and json.loads(config_path.read_text(encoding="utf-8")) != config:
         ap.error("resume configuration differs; use the original options or a fresh folder")

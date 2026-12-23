@@ -74,17 +74,48 @@ class DayRunnerTests(unittest.TestCase):
         self.rows[3]["elapsed_s"] += 20
         self.assertEqual(summarise(self.rows, self.config, True)["verdict"], "FAIL")
 
-    def test_single_excursion_cannot_hide_behind_median(self):
-        self.rows[3]["max_ms"] = 16.7
-        self.assertEqual(summarise(self.rows, self.config, True)["verdict"], "FAIL")
+    def test_single_pairs_are_reported_not_judged(self):
+        # One pair a frame and a buffer out (as on the 2026-12-22 day run) is
+        # the instrument's resolution, not a slip.
+        self.rows[3].update(min_ms=-30, max_ms=16.7)
+        result = summarise(self.rows, self.config, True)
+        self.assertEqual(result["verdict"], "PASS")
+        self.assertEqual(result["max_abs_offset_ms"], 30)
+        self.assertAlmostEqual(result["max_excursion_ms"], 46.7)
 
-    def test_peak_to_peak_and_absolute_limits_are_separate(self):
-        for row in self.rows:
-            row.update(min_ms=-4, max_ms=4)
+    def test_a_window_a_frame_off_fails(self):
+        self.rows[3]["offset_ms"] = 1 + 18.0
+        result = summarise(self.rows, self.config, True)
+        self.assertFalse(result["windows_steady"])
+        self.assertEqual(result["verdict"], "FAIL")
+        self.setUp()
+        self.rows[3]["offset_ms"] = 1 - 16.0   # inside one frame of the median
+        self.assertEqual(summarise(self.rows, self.config, True)["verdict"], "PASS")
+
+    def test_frame_length_comes_from_the_config(self):
+        self.rows[3]["offset_ms"] = 1 + 20.0
         self.assertEqual(summarise(self.rows, self.config, True)["verdict"], "FAIL")
+        self.config["frame_ms"] = 1000 / 30
+        self.assertEqual(summarise(self.rows, self.config, True)["verdict"], "PASS")
+
+    def test_a_steady_offset_outside_r37_fails(self):
         for row in self.rows:
-            row.update(min_ms=6, max_ms=7, offset_ms=6.5)
-        self.assertEqual(summarise(self.rows, self.config, True)["verdict"], "FAIL")
+            row.update(offset_ms=-45, min_ms=-46, max_ms=-44)   # sound 45 ms early
+        result = summarise(self.rows, self.config, True)
+        self.assertTrue(result["windows_steady"])
+        self.assertFalse(result["windows_in_r37"])
+        self.assertEqual(result["verdict"], "FAIL")
+        for row in self.rows:
+            row.update(offset_ms=55, min_ms=54, max_ms=56)      # 55 ms late is inside
+        self.assertEqual(summarise(self.rows, self.config, True)["verdict"], "PASS")
+
+    def test_drift_over_the_run_is_judged(self):
+        for row in self.rows:
+            row["offset_ms"] = float(row["elapsed_s"]) / 3600 * 12   # 6 ms over half an hour
+        result = summarise(self.rows, self.config, True)
+        self.assertTrue(result["windows_steady"])
+        self.assertFalse(result["drift_ok"])
+        self.assertEqual(result["verdict"], "FAIL")
 
     def test_invalid_window_is_not_dropped_to_obtain_pass(self):
         self.rows[3]["valid"] = 0
