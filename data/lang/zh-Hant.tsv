@@ -6549,3 +6549,6 @@ The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by on
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	飛過的東西:全部、形狀、燈光、玩具,或只有你自己的畫面、標誌和模型
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	你的畫面出現在哪裡:自己的面板上,還有立方體的螢幕、燈籠的窗格和彩帶上
 effect stack full (6)	效果堆疊已滿 (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: 它沒有自己的片段
+that plugin is an effect: add it to a channel	該外掛是效果器：請把它加到某個聲道
+to slide, the first and the last row need the same effect	要滑動，第一列和最後一列需要相同的效果

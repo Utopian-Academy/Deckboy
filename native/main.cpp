@@ -4118,6 +4118,7 @@ class App {
   // The tracker's music mode: notes that play clips, as PoopTracker
 #include "app/app_music_tracker.ipp"
 #include "app/app_music_mixer.ipp"
+#include "app/app_music_knobs.ipp"
 #include "app/app_music_clip.ipp"
   // The MIDI and OSC monitor: every message, and what Deckboy did with it
 #include "app/app_input_monitor.ipp"

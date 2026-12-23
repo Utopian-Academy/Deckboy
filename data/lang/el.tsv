@@ -6542,3 +6542,6 @@ The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by on
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Τι περνά πετώντας: όλα, σχήματα, φώτα, παιχνίδια ή μόνο η δική σας εικόνα, λογότυπο και μοντέλα
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Πού φαίνεται η εικόνα σας: στα δικά του πάνελ, και μετά και στις οθόνες των κύβων, στα τζάμια των φαναριών και στις κορδέλες
 effect stack full (6)	η στοίβα εφέ είναι γεμάτη (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: δεν έχει δικό του κλιπ
+that plugin is an effect: add it to a channel	αυτό το πρόσθετο είναι εφέ: προσθέστε το σε ένα κανάλι
+to slide, the first and the last row need the same effect	για ολίσθηση, η πρώτη και η τελευταία σειρά χρειάζονται το ίδιο εφέ

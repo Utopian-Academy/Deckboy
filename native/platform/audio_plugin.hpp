@@ -116,6 +116,14 @@ class AudioPluginInstance {
   // A note for an instrument. Ignored by effects.
   virtual void noteOn(int channel, int key, double velocity) = 0;
   virtual void noteOff(int channel, int key) = 0;
+  // A note from a sequencer, for the next process(): at a frame of it, so many
+  // cents off its key, with an id that its off gives again (two channels can
+  // hold the same key).
+  virtual void noteAt(bool on, int key, double velocity, double cents, int offset, int id) {
+    (void) cents; (void) offset; (void) id;
+    if (on) noteOn(0, key, velocity);
+    else noteOff(0, key);
+  }
 
   // The plugin's own state, for saving in the show. Opaque and plugin-defined.
   virtual std::string saveState() const = 0;

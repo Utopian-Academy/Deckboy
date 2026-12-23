@@ -6544,3 +6544,6 @@ The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by on
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Neler uçup geçer: her şey, şekiller, ışıklar, oyuncaklar ya da yalnız kendi resmin, logon ve modellerin
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Resminin göründüğü yer: kendi panoları, sonra küplerin ekranları, fenerlerin camları ve şeritler de
 effect stack full (6)	efekt yığını dolu (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: kendine ait klibi yok
+that plugin is an effect: add it to a channel	o eklenti bir efekt: onu bir kanala ekleyin
+to slide, the first and the last row need the same effect	kaydırmak için ilk ve son satırda aynı efekt olmalı

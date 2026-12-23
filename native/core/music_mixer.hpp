@@ -67,7 +67,21 @@ class MixPlugin {
   // Interleaved stereo in place, all of it (no dry left), at the effects'
   // int16 scale. False: it did not run, and the samples are as they were.
   virtual bool run(double* samples, std::size_t frames) = 0;
+  // An instrument: these notes, then a block of what it makes of them, stereo
+  // at ±1. False: it made nothing.
+  struct Note {
+    bool on = false;
+    int key = 60;             // MIDI's numbering: middle C is 60
+    float velocity = 1.0f;    // 0-1
+    float cents = 0.0f;       // off its key
+    int offset = 0;           // frames into the block
+    int id = 0;               // the same in its on and its off
+  };
+  virtual bool play(const Note*, std::size_t, float*, std::size_t) { return false; }
   virtual int latencyFrames() const { return 0; }
+  // The pattern turns a control: knob 0-3 of an effect's four, or any control
+  // of an instrument by its number. Below 0 it goes back to where it was put.
+  virtual void automate(int, double) {}
 };
 
 struct MixChain {
@@ -102,6 +116,8 @@ struct StripRun {
   double gain = 1.0;
   bool returnsOnly = false; // a send: its echo and its room without the dry
   std::array<double, kMaxSends> sends {};
+  double gainSet = 1.0;     // the two as they were put by hand (turnKnobs)
+  std::array<double, kMaxSends> sendsSet {};
   int latency = 0;          // its plugins', together
   FrameDelay wait;          // holds it back to the slowest beside it
   // ---- the mixing thread's ----
@@ -109,6 +125,18 @@ struct StripRun {
   std::vector<FrameDelay> dry;        // a slot's own sound, as late as its plugin's
   double gainNow = 1.0;
   std::array<double, kMaxSends> sendsNow {};
+};
+
+// A knob the pattern turns (KnobLink), found in the arrangement. `late` is by
+// how much the sound that reaches the knob is late, so a knob turned on a row
+// turns under that row's sound.
+struct KnobRun {
+  int channel = 0, letter = 0;
+  KnobLink link;
+  double late = 0.0;
+  float base = 0.0f;                  // an effect's knob as it was put by hand
+  MixPlugin* plugin = nullptr;        // a plugin's control: the rig holds the plugin
+  int control = 0;
 };
 
 // Everything one arrangement needs. Made off the mixing thread.
@@ -122,11 +150,24 @@ struct Rig {
   bool anything = false;              // false: the plain path, bit for bit
   bool hasPlugins = false;
   std::array<bool, kMaxChannels> stems {};   // the channels the engine renders apart
+  std::vector<std::shared_ptr<MixPlugin>> instruments;   // the ones a plugin plays, by instrument
+  std::vector<KnobRun> knobs;
+
+  StripRun* strip(const KnobLink& k, int channel) {
+    if (k.where == KnobLink::Master) return &master;
+    if (k.where == KnobLink::Send) return static_cast<std::size_t>(k.which) < sends.size() ? &sends[static_cast<std::size_t>(k.which)] : nullptr;
+    return k.where == KnobLink::Sound ? &channels[static_cast<std::size_t>(channel)] : nullptr;
+  }
 };
 
+// An effect's amount (0) or one of its knobs a-d (1-4).
+inline float& effectKnob(audiofx::AudioEffect& fx, int param) {
+  return param == 0 ? fx.amount : param == 1 ? fx.paramA : param == 2 ? fx.paramB : param == 3 ? fx.paramC : fx.paramD;
+}
+
 // The song's strips and their plugins, ready to run at `rate`. `plugins` is
-// asked for each Plugin slot: (kind 0 channel / 1 send / 2 master, which,
-// slot) -> the instance, or null when this machine cannot run it.
+// asked for each Plugin slot: (kind 0 channel / 1 send / 2 master / 3 an
+// instrument, which, slot) -> the instance, or null when this machine cannot run it.
 template <typename PluginFor>
 inline std::shared_ptr<Rig> makeRig(const Song& song, double rate, PluginFor pluginFor) {
   auto rig = std::make_shared<Rig>();
@@ -149,6 +190,8 @@ inline std::shared_ptr<Rig> makeRig(const Song& song, double rate, PluginFor plu
       run.sends[static_cast<std::size_t>(s)] = s < static_cast<int>(song.sends.size()) ? strip.sends[static_cast<std::size_t>(s)] / 64.0 : 0.0;
     }
     run.sendsNow = run.sends;
+    run.gainSet = run.gain;
+    run.sendsSet = run.sends;
     // The delay and reverb lines are made on first use: use them now, on
     // silence, so the mixing thread finds them made.
     if (!run.chain.fx.empty()) {
@@ -164,8 +207,10 @@ inline std::shared_ptr<Rig> makeRig(const Song& song, double rate, PluginFor plu
     const Strip& strip = song.channels[static_cast<std::size_t>(ch)].strip;
     StripRun& run = rig->channels[static_cast<std::size_t>(ch)];
     fill(run, strip, 0, ch);
+    const std::vector<KnobLink>& links = song.channels[static_cast<std::size_t>(ch)].knobs;
     run.on = !strip.fx.empty() || strip.db != 0.0 ||
-             std::any_of(run.sends.begin(), run.sends.end(), [](double v) { return v > 0.0; });
+             std::any_of(run.sends.begin(), run.sends.end(), [](double v) { return v > 0.0; }) ||
+             std::any_of(links.begin(), links.end(), [](const KnobLink& k) { return k.where == KnobLink::Sound && k.slot < 0; });
     rig->stems[static_cast<std::size_t>(ch)] = run.on;
     rig->anything = rig->anything || run.on;
     slowestChannel = std::max(slowestChannel, run.latency);
@@ -191,6 +236,53 @@ inline std::shared_ptr<Rig> makeRig(const Song& song, double rate, PluginFor plu
   rig->busWait.size(slowestSend);
   rig->restWait.size(slowestChannel + slowestSend);
   rig->latency = slowestChannel + slowestSend + rig->master.latency;
+  rig->instruments.resize(song.instruments.size());
+  for (std::size_t i = 0; i < song.instruments.size(); ++i) {
+    if (song.instruments[i].plugin.empty()) continue;
+    rig->instruments[i] = pluginFor(3, static_cast<int>(i), 0);
+    rig->hasPlugins = rig->hasPlugins || rig->instruments[i];
+  }
+  // THE KNOBS THE PATTERN TURNS
+  for (int ch = 0; ch < song.channelCount() && ch < kMaxChannels; ++ch) {
+    for (const KnobLink& link : song.channels[static_cast<std::size_t>(ch)].knobs) {
+      KnobRun k;
+      k.channel = ch;
+      k.letter = knobLetterIndex(fxIndex(link.letter));
+      k.link = link;
+      if (link.where == KnobLink::Picture || k.letter < 0) continue;   // the engine's own
+      if (link.where == KnobLink::Instrument) {
+        const std::size_t n = static_cast<std::size_t>(link.which);
+        if (n >= rig->instruments.size() || !rig->instruments[n]) continue;
+        k.plugin = rig->instruments[n].get();
+        k.control = link.param;
+        // its notes are sent early to match, and so is this
+        k.late = -k.plugin->latencyFrames() / rate;
+        rig->knobs.push_back(k);
+        continue;
+      }
+      StripRun* const run = rig->strip(link, ch);
+      if (!run) continue;
+      int late = link.where == KnobLink::Sound ? 0 : link.where == KnobLink::Send ? slowestChannel : slowestChannel + slowestSend;
+      if (link.slot < 0) {
+        late += link.where == KnobLink::Sound ? slowestChannel : link.where == KnobLink::Send ? slowestSend : run->latency;
+        if (link.where == KnobLink::Master) rig->anything = true;
+      } else {
+        const std::size_t slot = static_cast<std::size_t>(link.slot);
+        if (slot >= run->chain.fx.size()) continue;
+        for (std::size_t before = 0; before < slot; ++before) {
+          if (run->chain.plugins[before]) late += run->chain.plugins[before]->latencyFrames();
+        }
+        k.base = effectKnob(run->chain.fx[slot], link.param);
+        if (run->chain.fx[slot].kind == audiofx::AudioEffectKind::Plugin && link.param > 0) {
+          k.plugin = run->chain.plugins[slot].get();
+          k.control = link.param - 1;
+          if (!k.plugin) continue;
+        }
+      }
+      k.late = late / rate;
+      rig->knobs.push_back(k);
+    }
+  }
   return rig;
 }
 
@@ -267,6 +359,44 @@ class Mixer {
 
   // How loud a channel is that has no strip of its own: the engine has it.
   void noteChannel(int ch, float peak, int frames) { setMeter(ch, peak, static_cast<std::size_t>(frames)); }
+
+  // Turn the knobs the pattern turns, for the `frames` from songSeconds on:
+  // before the engine asks the plugins that are instruments for their block.
+  // `at` says where a channel's letter stands at a time, 0-1, or below 0 when
+  // the pattern has not touched it.
+  template <typename At>
+  void turnKnobs(int frames, double songSeconds, At at) {
+    Rig& rig = *rig_;
+    if (rig.knobs.empty()) return;
+    const double end = songSeconds + static_cast<double>(frames) / rate_;
+    // Everything where it was put, then what the pattern says: of two letters
+    // on one knob, the one that says something has it.
+    for (KnobRun& k : rig.knobs) {
+      StripRun* const run = rig.strip(k.link, k.channel);
+      if (!run || k.plugin) continue;
+      if (k.link.slot >= 0) effectKnob(run->chain.fx[static_cast<std::size_t>(k.link.slot)], k.link.param) = k.base;
+      else if (k.link.param == 0) run->gain = run->gainSet;
+      else run->sends[static_cast<std::size_t>(k.link.param - 1)] = run->sendsSet[static_cast<std::size_t>(k.link.param - 1)];
+    }
+    for (KnobRun& k : rig.knobs) {
+      StripRun* const run = rig.strip(k.link, k.channel);
+      const double v = at(k.channel, k.letter, end - k.late);
+      if (k.plugin) {
+        if (v >= 0.0 || !sameControlTurned(rig, k, end, at)) k.plugin->automate(k.control, v);
+      } else if (run && v >= 0.0) {
+        if (k.link.slot >= 0) effectKnob(run->chain.fx[static_cast<std::size_t>(k.link.slot)], k.link.param) = static_cast<float>(v);
+        else if (k.link.param == 0) run->gain = knobGain(v);
+        else run->sends[static_cast<std::size_t>(k.link.param - 1)] = v;
+      }
+    }
+  }
+  // The song stopped: a plugin's controls go back now, since nothing may ask
+  // for another block. The rest go back with the next one.
+  void letKnobsGo() {
+    for (KnobRun& k : rig_->knobs) {
+      if (k.plugin) k.plugin->automate(k.control, -1.0);
+    }
+  }
 
   // The block's stems into `out` (stereo, ±1), through everything.
   void mix(const Stems& stems, float* out, double songSeconds) {
@@ -367,6 +497,13 @@ class Mixer {
   }
 
  private:
+  template <typename At>
+  static bool sameControlTurned(const Rig& rig, const KnobRun& k, double end, At at) {
+    for (const KnobRun& o : rig.knobs) {
+      if (&o != &k && o.plugin == k.plugin && o.control == k.control && at(o.channel, o.letter, end - o.late) >= 0.0) return true;
+    }
+    return false;
+  }
   // The echoes and filters of a chain that is the same shape carry over, so
   // turning a knob does not cut the tail it is turning.
   static bool sameShape(const StripRun& a, const StripRun& b) {

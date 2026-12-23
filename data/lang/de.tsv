@@ -6503,3 +6503,6 @@ The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by on
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Welche Arten vorbeifliegen: alles, Formen, Lichter, Spielzeug oder nur dein eigenes Bild, Logo und Modelle
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Wo dein Bild erscheint: auf seinen eigenen Tafeln, dann auch auf den Bildschirmen der Würfel, den Scheiben der Laternen und den Bändern
 effect stack full (6)	Effektstapel voll (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: es hat keinen eigenen Clip
+that plugin is an effect: add it to a channel	dieses Plugin ist ein Effekt: füge es einem Kanal hinzu
+to slide, the first and the last row need the same effect	zum Gleiten brauchen die erste und die letzte Zeile denselben Effekt

@@ -6566,3 +6566,6 @@ The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by on
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	ما الذي يطير مارًا: كل شيء، أشكال، أضواء، ألعاب، أو صورتك وشعارك ونماذجك فقط
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	أين تظهر صورتك: على لوحاتها الخاصة، ثم أيضًا على شاشات المكعبات وزجاج الفوانيس والأشرطة
 effect stack full (6)	حزمة المؤثرات ممتلئة (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: ليس لها مقطع خاص بها
+that plugin is an effect: add it to a channel	تلك الإضافة مؤثر: أضفها إلى قناة
+to slide, the first and the last row need the same effect	للانزلاق يجب أن يكون للصف الأول والأخير المؤثر نفسه

@@ -6550,3 +6550,6 @@ The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by on
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Какво прелита: всичко, фигури, светлини, играчки или само вашата картина, лого и модели
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Къде се вижда картината ви: на собствените панели, после и на екраните на кубовете, стъклата на фенерите и лентите
 effect stack full (6)	стекът с ефекти е пълен (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: няма собствен клип
+that plugin is an effect: add it to a channel	този плъгин е ефект: добавете го към канал
+to slide, the first and the last row need the same effect	за плавен преход първият и последният ред трябва да имат един и същ ефект

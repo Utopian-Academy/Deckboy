@@ -863,10 +863,10 @@ class Vst3Instance final : public AudioPluginInstance {
       }
     }
 
-    // Every note the main thread played since the last block. Pinned to the
-    // start of the block rather than placed by sample offset: the keyboard,
-    // MIDI and the wire all arrive asynchronously, so there is no offset to
-    // honour that would be more truthful than "as soon as possible".
+    // Every note the main thread played since the last block. One from the
+    // keyboard, MIDI or the wire is at the start of the block: they arrive
+    // asynchronously, so there is no offset to honour that would be more
+    // truthful than "as soon as possible". A sequencer's (noteAt) has its own.
     events_.reset();
     const unsigned notesWritten = noteWrite_.load(std::memory_order_acquire);
     if (notesWritten - noteRead_ > kRingSize) {
@@ -876,22 +876,23 @@ class Vst3Instance final : public AudioPluginInstance {
       const PendingNote& n = noteRing_[noteRead_ % kRingSize];
       Vst::Event e {};
       e.busIndex = 0;
-      e.sampleOffset = 0;
-      e.flags = Vst::Event::kIsLive;   // it IS live: somebody pressed a key
+      e.sampleOffset = std::clamp(n.offset, 0, frames - 1);
+      // Live when somebody pressed a key; a sequencer's note is not.
+      e.flags = n.id < 0 ? Vst::Event::kIsLive : 0;
       if (n.on) {
         e.type = Vst::Event::kNoteOnEvent;
         e.noteOn.channel = static_cast<int16>(n.channel);
         e.noteOn.pitch = static_cast<int16>(n.key);
         e.noteOn.velocity = static_cast<float>(n.velocity);
         e.noteOn.length = 0;
-        e.noteOn.noteId = -1;
-        e.noteOn.tuning = 0.0f;
+        e.noteOn.noteId = n.id;
+        e.noteOn.tuning = static_cast<float>(n.cents);
       } else {
         e.type = Vst::Event::kNoteOffEvent;
         e.noteOff.channel = static_cast<int16>(n.channel);
         e.noteOff.pitch = static_cast<int16>(n.key);
         e.noteOff.velocity = 0.0f;
-        e.noteOff.noteId = -1;
+        e.noteOff.noteId = n.id;
         e.noteOff.tuning = 0.0f;
       }
       events_.addEvent(e);
@@ -967,6 +968,9 @@ class Vst3Instance final : public AudioPluginInstance {
   }
   void noteOff(int channel, int key) override {
     pushNote(false, channel, key, 0.0);
+  }
+  void noteAt(bool on, int key, double velocity, double cents, int offset, int id) override {
+    pushNote(on, 0, key, velocity, offset, id, cents);
   }
 
   // THE PROCESSOR'S STATE, not the editor's. A plugin keeps both, and the one
@@ -1095,15 +1099,18 @@ class Vst3Instance final : public AudioPluginInstance {
     int channel = 0;
     int key = 0;
     double velocity = 0.0;
+    int offset = 0;
+    int id = -1;
+    double cents = 0.0;
   };
   PendingNote noteRing_[kRingSize] {};
   std::atomic<unsigned> noteWrite_ {0};
   unsigned noteRead_ = 0;          // audio thread only
   HostEventList events_;           // audio thread only, preallocated
 
-  void pushNote(bool on, int channel, int key, double velocity) {
+  void pushNote(bool on, int channel, int key, double velocity, int offset = 0, int id = -1, double cents = 0.0) {
     const unsigned slot = noteWrite_.load(std::memory_order_relaxed);
-    noteRing_[slot % kRingSize] = PendingNote {on, channel, key, velocity};
+    noteRing_[slot % kRingSize] = PendingNote {on, channel, key, velocity, offset, id, cents};
     noteWrite_.store(slot + 1, std::memory_order_release);
   }
 };

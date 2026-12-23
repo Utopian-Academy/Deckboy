@@ -6548,3 +6548,6 @@ The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by on
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Mitä lentää ohi: kaikki, muodot, valot, lelut tai vain oma kuvasi, logosi ja mallisi
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Missä kuvasi näkyy: sen omissa paneeleissa, sitten myös kuutioiden näytöissä, lyhtyjen ruuduissa ja nauhoissa
 effect stack full (6)	tehostepino täynnä (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: sillä ei ole omaa klippiä
+that plugin is an effect: add it to a channel	tuo liitännäinen on efekti: lisää se kanavalle
+to slide, the first and the last row need the same effect	liukuun ensimmäisellä ja viimeisellä rivillä on oltava sama efekti

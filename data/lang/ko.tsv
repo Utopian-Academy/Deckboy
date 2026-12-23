@@ -6554,3 +6554,6 @@ The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by on
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	지나가는 것: 전부, 도형, 빛, 장난감, 또는 내 그림·로고·모델만
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	그림이 보이는 곳: 전용 패널, 그리고 큐브의 화면, 등불의 창, 리본에도
 effect stack full (6)	효과 스택 가득 참 (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: 자체 클립이 없습니다
+that plugin is an effect: add it to a channel	그 플러그인은 이펙트입니다: 채널에 추가하세요
+to slide, the first and the last row need the same effect	슬라이드하려면 첫 행과 마지막 행의 이펙트가 같아야 합니다

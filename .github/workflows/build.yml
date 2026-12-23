@@ -613,6 +613,13 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_tracker_mix.py --exe ./build/Deckboy
 
+      - name: The music tracker's VST3 instruments
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_instrument.py --exe ./build/Deckboy
+
+      - name: The knobs the music tracker's pattern turns
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_knobs.py --exe ./build/Deckboy
       # The clip editor on a take of six known notes: found, cut, tuned,
       # dragged, levelled and framed.
       - name: The music tracker's clip editor

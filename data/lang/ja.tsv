@@ -6556,3 +6556,6 @@ The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by on
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	飛んでいくもの:すべて、形、光、おもちゃ、または自分の映像・ロゴ・モデルだけ
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	映像が映る場所:専用パネル、さらにキューブのスクリーン、ランタンの窓、リボンにも
 effect stack full (6)	エフェクトスタックが満杯（6）
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: 自分のクリップがありません
+that plugin is an effect: add it to a channel	そのプラグインはエフェクトです: チャンネルに追加してください
+to slide, the first and the last row need the same effect	スライドするには、最初の行と最後の行に同じエフェクトが必要です

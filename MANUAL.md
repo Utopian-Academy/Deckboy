@@ -1506,7 +1506,19 @@ lasts a whole number of rows. A **.poop** file
 from PoopTracker opens with **OPEN** or by dropping it. Its videos are
 copied into a folder beside the show.
 
-**The clip editor.** **CLIP**, beside NEW, LOAD, DUP and DEL, opens the
+**A plugin as an instrument.** **VST**, over the instruments, lists the VST3
+plugins on this computer. Pick a synth and it joins the list; the notes play it
+as they play a clip. **C-4** is middle C, the volume is how hard the key is
+struck, and `===` lets the key go. One synth can play on several channels at
+once, and what it plays goes through the effects and the fader of the channel
+that struck it last. Press it in the list to see its knobs and drag them; every
+setting is saved with the song. Its tile shows its name and level. It follows
+the effects for volume, pan, delay, cut and retrigger, and `Sxx`, `Ixx` and
+`Gxy` treat its tile. The ones that bend a clip's pitch (`0xy` to `6xy`) leave a
+plugin at the note it was given. If the plugin is not on this computer the song
+plays without it and says so.
+
+**The clip editor.** **CLIP**, at the end of the row of VST, NEW, LOAD, DUP and DEL, opens the
 instrument's file where the order and the pattern were, with the instrument's
 own panel still beside it. Across the top is the **whole file**, thin, with the
 instrument's stretch in green and the other instruments from the same file
@@ -1570,6 +1582,7 @@ Documents > Deckboy Examples). Press **> SONG** to hear it, then take it apart.
 | **Shift+Left / Right** | The order position before or after |
 | **Shift+M**, **Shift+U** | Mute the channel; unmute every channel |
 | **Alt+arrows**, **Ctrl+C / X / V** | Select a block, then copy, cut, paste |
+| **Ctrl+I** | Slide: fill the block from its first value to its last |
 | **Del** or **Backspace** | Clear the field under the cursor (with Shift, the whole cell) |
 | **Ins**, **Shift+Backspace** | Push the rows below down; pull them up |
 
@@ -1620,6 +1633,22 @@ fewer, or RENDER the song and play the file, which is also how a song plays on
 Deckboy Mini. Datamosh, Motion Puppet and Text Mode need a whole
 cue, so they are not in this list; put them on the cue that plays the song.
 
+**Knobs the pattern turns.** Right-click a knob, a fader or a send and pick one
+of eight letters: **J M N U V W Y Z**. From then on that letter in the channel's
+effect column turns the knob on its row, from `00` to `FF`: `J80` is half way.
+Every channel has its own eight, for its sound effects, its picture effects, its
+fader and what it feeds each send. A send's, the master's or a plugin
+instrument's knob takes a letter of the channel the cursor is on. The letter
+stands on the knob, and the knob moves with the song. A fader has `80` as 0 dB,
+`00` as off and `FF` as +6 dB. The knob stays where the pattern put it until the
+next one, and goes back to where you set it when the song stops.
+
+To write one by hand, type it like any effect. To play it in, turn **EDIT** on,
+play the song and drag the knob: each row that goes by is written down. To
+slide, write the first value and the last, select the rows from one to the
+other with **Alt+arrows** and press **Ctrl+I**: the rows between are filled in,
+except where another effect stands.
+
 **Sends.** **+ SEND** makes a track of its own for an echo or a room, up to
 four. Put a delay or a reverb on it and turn up **S1** on the channels that
 should have it. What a channel gives a send is taken after its fader, and only
@@ -1639,6 +1668,8 @@ cue only. They are the cue's, so the desk's preview and RENDER do not have them.
 Over the wire: `TRACKER MODE SHOW|MUSIC`, and `MUSIC PLAY [PATTERN]`, `STOP`,
 `BPM <n>`, `SPEED <n>`, `CHANNELS <1-10>`, `TITLE <text>`,
 `INST ADD <file>`, `INST <n> SET <key=value ...>`, `INST <n> DEL`,
+`INST ADD PLUGIN <name>`, `INST <n> PLUGIN [<name>|OFF]`, `INST <n> PARAMS`,
+`INST <n> PARAM <name> <0-100>`,
 `CELL <pattern> <row> <channel> <note> <inst> <vol> <effect>`,
 `PATTERN ADD [rows]`, `PATTERN <n> ROWS <rows>`, `ORDER <hex ...>`,
 `MUTE|SOLO <channel>`, `IMPORT <file.poop>`, `DEMO`, `RENDER <out.mp4> [seconds] [WxH]`,
@@ -1652,7 +1683,12 @@ AUDIOFX does a cue's. `MUSIC GAIN <strip> <dB>`, `PAN <channel> <-100 to 100>`,
 and `VIEW PATTERN|FX|MIX [strip] [SOUND|PICTURE]`. A channel's picture effects:
 `MUSIC PIC <channel>` reads them, and `ADD <effect> [amount]`, `<n> <amount> [a b c d e f]`,
 `<n> BYPASS ON|OFF`, `<n> MOVE <place>`, `<n> CHOICE A|B <name>`, `<n> COLOUR #rrggbb`,
-`<n> LFO <A-G> ...` (as FX LFO), `<n> OFF` and `CLEAR` change them.
+`<n> LFO <A-G> ...` (as FX LFO), `<n> OFF` and `CLEAR` change them. A letter for a
+knob: `MUSIC KNOB <channel> <letter> <knob>`, where the knob is `fx<n>.amount` or
+`fx<n>.a` to `.d`, `pic<n>.amount` or `pic<n>.a` to `.f`, `gain`, `send<n>`, `s<n>.gain`,
+`s<n>.fx<n>.a`, `master.gain`, `master.fx<n>.a` or `inst<nn>.<n>`; `<letter> OFF` and
+`CLEAR` take them back, and `MUSIC KNOB <channel>` says where each stands.
+`MUSIC SLIDE <pattern> <row> <row> <channel>` fills the rows between two values.
 
 **The multiview on a screen.** **MULTI** on the programme monitor shows every
 window you have arranged: the programme, each playlist, labels and level
