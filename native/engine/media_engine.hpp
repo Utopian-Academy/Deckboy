@@ -595,6 +595,15 @@ class MediaEngine {
   void releaseMic(double seconds);
   bool micReleasing() const { return micReleaseSeconds_.load(std::memory_order_relaxed) > 0.0; }
   bool micReleaseFinished() const { return micReleaseDone_.load(std::memory_order_relaxed); }
+  // STOP on a cue with a fade-out: its picture and its sound go down over their
+  // own fade-out times, from the level they are at, while it plays on. The app
+  // stops the deck once stopFadeFinished() is true. A fade of 0 holds that half
+  // where it is until the other is done, as at the cue's own end. stop(), a new
+  // cue and clear() end it.
+  void beginStopFade(double pictureSeconds, double soundSeconds);
+  void endStopFade() { stopFadeStartNs_.store(0, std::memory_order_release); }
+  bool stopFading() const { return stopFadeStartNs_.load(std::memory_order_acquire) != 0; }
+  bool stopFadeFinished() const;
   // The name that means "a generated test signal, not a device": 1 kHz on the
   // left at -18 dBFS, 500 Hz on the right at -24. Proves the cue's processing
   // without a microphone (and in CI, where there is none).
@@ -1782,6 +1791,12 @@ class MediaEngine {
   // True while heldFrame_ is fed from an outgoing tail (beginLiveOutgoing);
   // cleared by every take, which starts the held frame afresh.
   bool liveOutgoing_ = false;
+  // STOP's fade (beginStopFade): when it began, 0 for none, and how long the
+  // picture and the sound take. The audio thread reads the sound's.
+  std::atomic<std::int64_t> stopFadeStartNs_ {0};
+  std::atomic<std::int64_t> stopFadePictureNs_ {0};
+  std::atomic<std::int64_t> stopFadeSoundNs_ {0};
+  double stopFadeGain(const std::atomic<std::int64_t>& lengthNs) const;
   // The tail's sound fade (beginTailFade), read by the audio thread. Steady-
   // clock nanoseconds; a length of 0 means no fade, which is every engine
   // that is not a tail.

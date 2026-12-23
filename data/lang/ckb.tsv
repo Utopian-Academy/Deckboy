@@ -1473,6 +1473,15 @@ over budget - video will drop frames	زیاتر لە بودجە - ڤیدیۆ و�
 Add slot sources in the cue inspector	سەرچاوەکانی slot لە پشکنەری cue زیاد بکە
 Ask GitHub; never installs on its own	لە GitHub بپرسە؛ هەرگیز خۆی دانامەزرێنێت
 Fixed repeat count — 0 = loop forever	ژمارەی دووبارەکردنەوە — 0 = لووپی هەتاهەتایی
+fading out	کاڵ دەبێتەوە
+{1} is disarmed	{1} بێچەکە
+{1} starts in {2} s	{1} لە {2} چرکەدا دەست پێدەکات
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: ئەم cue ـە دووبارەبوونەوەی نییە
+skip to start	بڕۆ بۆ سەرەتا
+skip back 10s	10s گەڕانەوە
+skip forward 10s	10s بەرەو پێش
+Settings > Control: Listen on ALL INTERFACES,	ڕێکخستنەکان > کۆنترۆڵ: گوێگرتن لەسەر هەموو ڕووکارەکان،
+once	یەک جار
 Keep counting past zero, or stop dead	دوای سفر بەردەوام بژمێرە، یان بە تەواوی بوەستە
 LISTENS: the figure follows the sound	گوێدەگرێت: شێوەکە بەدوای دەنگدا دەڕوات
 Move the height on its own oscillator	بەرزی بخە سەر ئۆسیلەیتەری خۆی

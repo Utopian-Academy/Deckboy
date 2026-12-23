@@ -1524,6 +1524,15 @@ first available	ensimmäinen vapaa
 Fit/Fill/Stretch/Unscaled	Sovita/Täytä/Venytä/Skaalaamaton
 Fixed repeat count — 0 = infinite	Kiinteä toistomäärä: 0 = loputon
 Fixed repeat count — 0 = loop forever	Kiinteä toistomäärä: 0 = ilman loppua
+fading out	häivytetään ulos
+{1} is disarmed	{1} on aseistamaton
+{1} starts in {2} s	{1} alkaa {2} s kuluttua
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: tällä cuella ei ole toistoja
+skip to start	alkuun
+skip back 10s	10 s taakse
+skip forward 10s	10 s eteen
+Settings > Control: Listen on ALL INTERFACES,	Asetukset > Ohjaus: Kuuntele KAIKKI LIITÄNNÄT,
+once	kerran
 FIXED!	KORJATTU!
 flag	lippu
 FORGET MY DEFAULTS	UNOHDA OLETUKSENI

@@ -1520,6 +1520,15 @@ first available	第一个可用
 Fit/Fill/Stretch/Unscaled	适应/填充/拉伸/不缩放
 Fixed repeat count — 0 = infinite	固定重复：0 = 无限
 Fixed repeat count — 0 = loop forever	固定重复：0 = 永远循环
+fading out	淡出中
+{1} is disarmed	{1} 已解除
+{1} starts in {2} s	{1} 将在 {2} 秒后开始
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: 此 Cue 没有重复次数
+skip to start	跳到开头
+skip back 10s	后退 10 秒
+skip forward 10s	前进 10 秒
+Settings > Control: Listen on ALL INTERFACES,	设置 > 控制：监听于所有网络接口，
+once	一次
 FIXED!	已修复！
 flag	旗帜
 FORGET MY DEFAULTS	忘记我的默认值

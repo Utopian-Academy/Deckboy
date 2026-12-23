@@ -1642,6 +1642,15 @@ channels on your interfaces, by name	canalnan riba bo interfaznan, pa nomber
 nothing set - this cue sends nothing	nada pone - e cue aki no ta manda nada
 over budget - video will drop frames	riba presupuesto - video lo laga imagen cai
 Fixed repeat count — 0 = loop forever	Cantidad di repeticion — 0 = loop pa semper
+fading out	ta sali poco poco
+{1} is disarmed	{1} ta desarma
+{1} starts in {2} s	{1} ta cuminsa den {2} s
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: e cue aki no tin repeticion
+skip to start	bai na cuminsamento
+skip back 10s	bai atras 10s
+skip forward 10s	bai dilanti 10s
+Settings > Control: Listen on ALL INTERFACES,	Configuracion > Control: Scucha riba TUR INTERFASE,
+once	un biaha
 Keep counting past zero, or stop dead	Sigui conta pasa cero, of para mesora
 LISTENS: the figure follows the sound	TA SCUCHA: e figura ta sigui e zonido
 Move the height on its own oscillator	Move altura riba su mes oscilador

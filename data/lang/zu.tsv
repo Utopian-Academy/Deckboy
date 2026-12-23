@@ -1650,6 +1650,15 @@ channels on your interfaces, by name	iziteshi kuma-interface akho, ngegama
 nothing set - this cue sends nothing	akukho okusethiwe - le cue ayithumeli lutho
 over budget - video will drop frames	ngaphezu kwesabelomali - ividiyo izokwehlisa izithombe
 Fixed repeat count — 0 = loop forever	Inani lokuphinda — 0 = i-loop njalo
+fading out	iyafiphala
+{1} is disarmed	{1} ayilungisiwe
+{1} starts in {2} s	{1} iqala emizuzwaneni engu-{2}
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: le cue ayinakho ukuphinda
+skip to start	yeqela ekuqaleni
+skip back 10s	buyela emuva 10s
+skip forward 10s	eqela phambili 10s
+Settings > Control: Listen on ALL INTERFACES,	Izilungiselelo > Ukulawula: Lalela ku ZONKE IZIXHUMANISI,
+once	kanye
 Keep counting past zero, or stop dead	Qhubeka ubala ngale kuka-zero, noma ume
 LISTENS: the figure follows the sound	IYALALELA: isimo silandela umsindo
 Move the height on its own oscillator	Hambisa ubude ku-oscillator yawo

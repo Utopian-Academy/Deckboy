@@ -1513,6 +1513,15 @@ first available	ilk boş olan
 Fit/Fill/Stretch/Unscaled	Sığdır/Doldur/Uzat/Ölçeksiz
 Fixed repeat count — 0 = infinite	Sabit tekrar sayısı: 0 = sonsuz
 Fixed repeat count — 0 = loop forever	Sabit tekrar sayısı: 0 = sonsuza dek
+fading out	kararıyor
+{1} is disarmed	{1} silahsız
+{1} starts in {2} s	{1}, {2} sn sonra başlıyor
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: bu cue'da tekrar yok
+skip to start	başa
+skip back 10s	10 sn geri
+skip forward 10s	10 sn ileri
+Settings > Control: Listen on ALL INTERFACES,	Ayarlar > Denetim: Şurada dinle TÜM ARAYÜZLER,
+once	bir kez
 FIXED!	DÜZELDİ!
 flag	bayrak
 FORGET MY DEFAULTS	VARSAYILANLARIMI UNUT

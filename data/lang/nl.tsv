@@ -1513,6 +1513,15 @@ first available	de eerste vrije
 Fit/Fill/Stretch/Unscaled	Passend/Vullen/Uitrekken/Niet schalen
 Fixed repeat count — 0 = infinite	Vast aantal herhalingen: 0 = oneindig
 Fixed repeat count — 0 = loop forever	Vast aantal herhalingen: 0 = zonder einde
+fading out	fadet uit
+{1} is disarmed	{1} is ontwapend
+{1} starts in {2} s	{1} start over {2} s
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: deze cue heeft geen herhalingen
+skip to start	naar het begin
+skip back 10s	10 s terug
+skip forward 10s	10 s vooruit
+Settings > Control: Listen on ALL INTERFACES,	Instellingen > Bediening: Luisteren op ALLE INTERFACES,
+once	eenmaal
 FIXED!	OPGELOST!
 flag	vlag
 FORGET MY DEFAULTS	VERGEET MIJN STANDAARDEN

@@ -1515,6 +1515,15 @@ first available	fyrsta lausa
 Fit/Fill/Stretch/Unscaled	Passa/Fylla/Teygja/Án kvarða
 Fixed repeat count — 0 = infinite	Fastur fjöldi endurtekninga: 0 = óendanlegt
 Fixed repeat count — 0 = loop forever	Fastur fjöldi endurtekninga: 0 = án enda
+fading out	deyfist út
+{1} is disarmed	{1} er afvopnað
+{1} starts in {2} s	{1} byrjar eftir {2} sek.
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: þetta cue hefur engar endurtekningar
+skip to start	í byrjun
+skip back 10s	10 sek. til baka
+skip forward 10s	10 sek. áfram
+Settings > Control: Listen on ALL INTERFACES,	Stillingar > Stýring: Hlusta á ÖLL NETKORT,
+once	einu sinni
 FIXED!	LAGAÐ!
 flag	fáni
 FORGET MY DEFAULTS	GLEYMA SJÁLFGEFNUM MÍNUM

@@ -1576,6 +1576,15 @@ liquid, bottom	skystis, apačia
 lock to screen	fiksuoti prie ekrano
 lower text set	apatinis tekstas nustatytas
 mic fading out	mikrofonas nutildomas
+fading out	nutildoma
+{1} is disarmed	{1} išjungtas
+{1} starts in {2} s	{1} prasidės po {2} s
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: šis signalas neturi pakartojimų
+skip to start	į pradžią
+skip back 10s	atgal 10 s
+skip forward 10s	peršokti 10 s pirmyn
+Settings > Control: Listen on ALL INTERFACES,	Nustatymai > Valdymas: Klausytis per VISAS SĄSAJAS,
+once	vieną kartą
 midi cue added	MIDI įrašas pridėtas
 no audio track	nėra garso takelio
 none (instant)	nėra (iškart)

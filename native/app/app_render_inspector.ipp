@@ -1221,7 +1221,7 @@
       (void)inspDrawEndActionRows(ix, ry + kRowStep * 9, *selectedCue);
       {
         int rowCursor = 11;
-        std::string loopStr = selectedCue->loopCount == 0 ? "inf" : std::to_string(selectedCue->loopCount) + "x";
+        std::string loopStr = cueRepeatsText(*selectedCue);
         drawQuickRow(ry + kRowStep * rowCursor, "repeats", QuickAction::LoopCountDec, loopStr, QuickAction::LoopCountInc,
                      QuickAction::ToggleLoop, false, false, "Fixed repeat count — 0 = loop forever");
         rowCursor += 1;
@@ -1284,8 +1284,8 @@
                                  0.0722 * tagFill.b) / 255.0;
           drawCenteredTextSafe(controlRenderer_, ix.valueFont, tagBtn, tagStr,
                                tagLum > 0.55 ? pal.deep : pal.light);
-          quickButtons_.push_back({tagBtn, QuickAction::CycleColorTag, "C - cycle cue color tag"});
-          quickButtons_.push_back({tagLabelRect, QuickAction::CycleColorTag, "C - cycle cue color tag"});
+          quickButtons_.push_back({tagBtn, QuickAction::CycleColorTag, "K — cycle cue color tag"});
+          quickButtons_.push_back({tagLabelRect, QuickAction::CycleColorTag, "K — cycle cue color tag"});
         }
         rowCursor += 1;
 
@@ -2423,7 +2423,7 @@
 
         playbackY = inspDrawEndActionRows(ix, playbackY, *selectedCue);
 
-        std::string loopStr = selectedCue->loopCount == 0 ? "inf" : std::to_string(selectedCue->loopCount) + "x";
+        std::string loopStr = cueRepeatsText(*selectedCue);
         drawQuickRow(playbackY, "repeats", QuickAction::LoopCountDec, loopStr, QuickAction::LoopCountInc,
                      QuickAction::ToggleLoop, false, false, "Fixed repeat count — 0 = loop forever");
         playbackY += kRowStep;
@@ -2634,9 +2634,9 @@
         playbackY += kRowStep * 2;
         playbackY = inspDrawEndActionRows(ix, playbackY, *selectedCue);
         {
-          std::string loopStr = selectedCue->loopCount == 0 ? "inf" : std::to_string(selectedCue->loopCount) + "x";
+          std::string loopStr = cueRepeatsText(*selectedCue);
           drawQuickRow(playbackY, "repeats", QuickAction::LoopCountDec, loopStr, QuickAction::LoopCountInc,
-                       QuickAction::ToggleLoop, false, false, "Fixed repeat count — 0 = infinite");
+                       QuickAction::ToggleLoop, false, false, "Fixed repeat count — 0 = loop forever");
         }
         playbackY += kRowStep;
       }

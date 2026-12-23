@@ -1529,6 +1529,15 @@ first available	أول فارغ
 Fit/Fill/Stretch/Unscaled	ملاءمة/ملء/تمديد/بلا تحجيم
 Fixed repeat count — 0 = infinite	عدد تكرار ثابت: 0 = بلا نهاية
 Fixed repeat count — 0 = loop forever	عدد تكرار ثابت: 0 = بلا توقف
+fading out	يتلاشى
+{1} is disarmed	{1} منزوع التسليح
+{1} starts in {2} s	{1} يبدأ خلال {2} ث
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: هذا الكيو ليس له تكرارات
+skip to start	إلى البداية
+skip back 10s	10 ث للخلف
+skip forward 10s	10 ث للأمام
+Settings > Control: Listen on ALL INTERFACES,	الإعدادات > تحكم: الاستماع على كل الواجهات،
+once	مرة واحدة
 FIXED!	تم الإصلاح!
 flag	علم
 FORGET MY DEFAULTS	انسَ إعداداتي الافتراضية

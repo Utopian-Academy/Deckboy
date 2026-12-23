@@ -1534,6 +1534,15 @@ first available	erster freier
 Fit/Fill/Stretch/Unscaled	Einpassen/Füllen/Strecken/Unskaliert
 Fixed repeat count — 0 = infinite	Feste Wiederholungen: 0 = unendlich
 Fixed repeat count — 0 = loop forever	Feste Wiederholungen: 0 = endlos
+fading out	blendet aus
+{1} is disarmed	{1} ist gesperrt
+{1} starts in {2} s	{1} startet in {2} s
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: dieser Cue hat keine Wiederholungen
+skip to start	zum Anfang
+skip back 10s	10 s zurück
+skip forward 10s	10 s vor
+Settings > Control: Listen on ALL INTERFACES,	Einstellungen > Steuerung: Empfangen auf ALLE SCHNITTSTELLEN,
+once	einmal
 FIXED!	BEHOBEN!
 flag	Fahne
 FORGET MY DEFAULTS	MEINE STANDARDS VERGESSEN

@@ -1468,6 +1468,15 @@ over budget - video will drop frames	ji budceyê zêdetir - vîdyo dê wêneyan 
 Add slot sources in the cue inspector	Çavkaniyên slotê di kontrolkerê cue de zêde bike
 Ask GitHub; never installs on its own	Ji GitHub bipirse; qet bi xwe saz nake
 Fixed repeat count — 0 = loop forever	Hejmara dubarekirinê — 0 = her tim lûp
+fading out	hêdî derdikeve
+{1} is disarmed	{1} bêçek e
+{1} starts in {2} s	{1} di {2} s de dest pê dike
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: dubarekirina vê cueyê tune ye
+skip to start	biçe destpêkê
+skip back 10s	10s paş
+skip forward 10s	10s pêş
+Settings > Control: Listen on ALL INTERFACES,	Mîheng > Kontrol: Guhdarî li ser HEMÛ NAVRÛ,
+once	carek
 Keep counting past zero, or stop dead	Li dû sifirê bijmêre, an bi tevahî raweste
 LISTENS: the figure follows the sound	GUHDARÎ: şikil li pey deng diçe
 Move the height on its own oscillator	Bilindahiyê li ser osîlatora xwe bilivîne

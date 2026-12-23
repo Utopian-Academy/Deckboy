@@ -1467,6 +1467,15 @@ first available	ka mea mua i loaʻa
 Fit/Fill/Stretch/Unscaled	Kūpono/Piha/Kīkoʻo/Nui maoli
 Fixed repeat count — 0 = infinite	Helu hana hou paʻa — 0 = pau ʻole
 Fixed repeat count — 0 = loop forever	Helu hana hou paʻa — 0 = pōʻai mau loa
+fading out	ke hala aku nei
+{1} is disarmed	Wehe ʻia ka mākaukau o {1}
+{1} starts in {2} s	E hoʻomaka ʻo {1} i loko o {2} s
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: ʻaʻohe hana hou o kēia cue
+skip to start	lele i ka hoʻomaka
+skip back 10s	lele i hope 10s
+skip forward 10s	lele i mua 10s
+Settings > Control: Listen on ALL INTERFACES,	Kā hoʻonohonoho > Kāohi: Hoʻolohe ma NĀ MEA HOʻOPILI A PAU,
+once	hoʻokahi manawa
 flag	hae
 FORGET MY DEFAULTS	HOʻOPOINA I KAʻU MAU MAʻAMAU
 Frames a second	Nā kiʻi i ke kekona

@@ -1520,6 +1520,15 @@ first available	il primo libero
 Fit/Fill/Stretch/Unscaled	Adatta/Riempi/Allunga/Senza scala
 Fixed repeat count — 0 = infinite	Ripetizioni fisse: 0 = infinito
 Fixed repeat count — 0 = loop forever	Ripetizioni fisse: 0 = senza fine
+fading out	in dissolvenza
+{1} is disarmed	{1} è disarmato
+{1} starts in {2} s	{1} parte tra {2} s
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: questo cue non ha ripetizioni
+skip to start	all'inizio
+skip back 10s	indietro 10 s
+skip forward 10s	avanti 10 s
+Settings > Control: Listen on ALL INTERFACES,	Impostazioni > Controllo: In ascolto su TUTTE LE INTERFACCE,
+once	una volta
 FIXED!	RISOLTO!
 flag	bandiera
 FORGET MY DEFAULTS	DIMENTICA I MIEI PREDEFINITI

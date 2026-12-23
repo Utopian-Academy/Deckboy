@@ -1512,6 +1512,15 @@ first available	το πρώτο ελεύθερο
 Fit/Fill/Stretch/Unscaled	Προσαρμογή/Γέμισμα/Τέντωμα/Χωρίς κλίμακα
 Fixed repeat count — 0 = infinite	Σταθερός αριθμός επαναλήψεων: 0 = άπειρες
 Fixed repeat count — 0 = loop forever	Σταθερός αριθμός επαναλήψεων: 0 = χωρίς τέλος
+fading out	σβήνει
+{1} is disarmed	{1}: αφοπλισμένο
+{1} starts in {2} s	{1}: ξεκινά σε {2} δλ
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: αυτό το cue δεν έχει επαναλήψεις
+skip to start	στην αρχή
+skip back 10s	10 δλ πίσω
+skip forward 10s	10 δλ μπροστά
+Settings > Control: Listen on ALL INTERFACES,	Ρυθμίσεις > Έλεγχος: Ακρόαση σε «ΟΛΕΣ ΟΙ ΔΙΕΠΑΦΕΣ»,
+once	μία φορά
 FIXED!	ΔΙΟΡΘΩΘΗΚΕ!
 flag	σημαία
 FORGET MY DEFAULTS	ΞΕΧΑΣΕ ΤΙΣ ΠΡΟΕΠΙΛΟΓΕΣ ΜΟΥ

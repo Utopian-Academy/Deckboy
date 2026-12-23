@@ -1489,6 +1489,15 @@ Add slot sources in the cue inspector	ⵔⵏⵓ ⵉⵖⴱⵓⵍⴰ ⵖ ⵓⵎⵙ
 all driven by the cue's own transport	ⴰⴽⴽ ⵉⴷⴷⵓ ⵙ ⵓⵙⵏⵖⵍ ⵏ cue ⵙ ⵢⵉⵎⴰⵏ ⵏⵏⵙ
 Ask GitHub; never installs on its own	ⵙⵇⵙⴰ GitHub; ⵓⵔ ⵉⵜⵜⵙⴱⴷⴷⵉ ⵡⴰⵃⴷⵓⵜ
 Fixed repeat count — 0 = loop forever	ⴰⵎⴹⴰⵏ ⵏ ⵜⵓⵣⵣⵢⴰ — 0 = ⴱⵍⴰ ⴰⵃⴱⴰⵙ
+fading out	ⴰⵔ ⵉⵜⵜⵓⵙⴼⵙⴰⵢ
+{1} is disarmed	{1} ⴱⵍⴰ ⴰⵙⵎⵙⵍⵉ
+{1} starts in {2} s	{1} ⴰⴷ ⵉⴱⴷⵓ ⵖ {2} s
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: cue ⴰⴷ ⵓⵔ ⴷⴰⵔⵙ ⴰⵍⵍⴰⵙ
+skip to start	ⵏⴳⵉⵣ ⵙ ⵓⴱⴷⵓ
+skip back 10s	10s ⵙ ⴷⴼⴼⵉⵔ
+skip forward 10s	10s ⵙ ⵣⵣⴰⵜ
+Settings > Control: Listen on ALL INTERFACES,	ⵜⵉⵙⵖⴰⵍ > ⴰⵙⵏⵇⴷ: ⵙⴼⵍⴷ ⵖ ⵉⵎⴰⵡⴰⵍⵏ ⴰⴽⴽ,
+once	ⵢⴰⵜ ⵜⵉⴽⴽⵍⵜ
 Import or click a cue in the playlist	ⵙⵙⵏⴽⵔ ⵏⵖ ⵙⵉⵜ ⵖ cue ⵖ ⵜⴱⴷⴰⵔⵜ
 Keep counting past zero, or stop dead	ⴽⵎⵎⵍ ⴰⵙⵉⴹⴰⵏ ⴷⴼⴼⵉⵔ 0, ⵏⵖ ⵃⴱⵙ
 LISTENS: the figure follows the sound	ⵉⵙⴼⵍⴷ: ⵜⴰⵍⵖⴰ ⵜⴷⴼⵔ ⵉⵎⵙⵍⵉ

@@ -1630,6 +1630,15 @@ channels on your interfaces, by name	seanailean air na h-eadar-aghaidhean agad, 
 nothing set - this cue sends nothing	chan eil dad suidhichte - chan eil an cue seo a' cur dad
 over budget - video will drop frames	thar a' bhuidseit - leigidh am bhidio às frèaman
 Fixed repeat count — 0 = loop forever	Àireamh ath-dhèanaimh — 0 = lùb gu bràth
+fading out	a' fadadh a-mach
+{1} is disarmed	Tha {1} dì-armaichte
+{1} starts in {2} s	Tòisichidh {1} an ceann {2} s
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: chan eil ath-chluichean aig a' chue seo
+skip to start	leum gun toiseach
+skip back 10s	leum air ais 10s
+skip forward 10s	leum air adhart 10s
+Settings > Control: Listen on ALL INTERFACES,	Roghainnean > Smachd: Èist air NA H-UILE EADAR-AGHAIDH,
+once	aon turas
 Keep counting past zero, or stop dead	Cùm a' cunntas seachad air neoni, no stad marbh
 LISTENS: the figure follows the sound	ÈISTIDH: leanaidh am figear an fhuaim
 Move the height on its own oscillator	Gluais an àirde air an oscillator aige fhèin

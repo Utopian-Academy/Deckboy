@@ -1516,6 +1516,15 @@ first available	पहला खाली
 Fit/Fill/Stretch/Unscaled	फ़िट/भरें/खींचें/बिना स्केल
 Fixed repeat count — 0 = infinite	तय दोहराव: 0 = अनंत
 Fixed repeat count — 0 = loop forever	तय दोहराव: 0 = बिना अंत
+fading out	फ़ेड-आउट हो रहा है
+{1} is disarmed	{1} निष्क्रिय है
+{1} starts in {2} s	{1} {2} से. में शुरू होगा
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: इस क्यू में दोहराव नहीं है
+skip to start	शुरू पर
+skip back 10s	10 से. पीछे
+skip forward 10s	10 से. आगे
+Settings > Control: Listen on ALL INTERFACES,	सेटिंग्स > नियंत्रण: यहाँ सुनें सभी इंटरफ़ेस पर,
+once	एक बार
 FIXED!	ठीक हो गया!
 flag	झंडा
 FORGET MY DEFAULTS	मेरे डिफ़ॉल्ट भूल जाएँ

@@ -1554,10 +1554,16 @@
     int sample = 0;
     bool changed = false;
     forEachFocusedSelectedCueMutable([&](Cue& cue, int) {
-      if (cue.kind != CueKind::Video && cue.kind != CueKind::Audio) {
+      if (!cueKindHasEndAction(cue.kind)) {
         return;
       }
-      cue.loopCount = std::max(0, cue.loopCount + delta);
+      if (cueLoopsAtEnd(cue)) {
+        setCueRepeats(cue, cue.loopCount + delta);
+      } else if (delta > 0) {
+        setCueRepeats(cue, 2);   // it plays once with no loop: one more is twice
+      } else {
+        return;
+      }
       if (!changed) {
         sample = cue.loopCount;
       }

@@ -13539,11 +13539,14 @@
       auto value = parseNumber(1);
       if (value) {
         if (Cue* cue = selectedCueMutable()) {
-          if (cue->kind == CueKind::Video) {
-            cue->loopCount = std::max(0, static_cast<int>(*value));
-            triggerToast(cue->loopCount == 0 ? "repeats: inf" : "repeats: " + std::to_string(cue->loopCount));
-            markProjectDirty();
+          // Said OK and did nothing on anything but a video.
+          if (!cueKindHasEndAction(cue->kind)) {
+            failRemoteCommand("LOOPCOUNT: this cue has no repeats");
+            return;
           }
+          setCueRepeats(*cue, static_cast<int>(*value));
+          triggerToast("repeats: " + cueRepeatsText(*cue));
+          markProjectDirty();
         }
       }
       return;

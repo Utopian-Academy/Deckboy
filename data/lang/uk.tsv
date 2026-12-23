@@ -1517,6 +1517,15 @@ first available	перший вільний
 Fit/Fill/Stretch/Unscaled	Вмістити/Заповнити/Розтягти/Без масштабу
 Fixed repeat count — 0 = infinite	Фіксована кількість повторів: 0 = нескінченно
 Fixed repeat count — 0 = loop forever	Фіксована кількість повторів: 0 = без кінця
+fading out	згасає
+{1} is disarmed	{1}: роззброєно
+{1} starts in {2} s	{1}: старт через {2} с
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: цей cue не має повторів
+skip to start	на початок
+skip back 10s	10 с назад
+skip forward 10s	10 с уперед
+Settings > Control: Listen on ALL INTERFACES,	Налаштування > Керування: Слухати на ВСІ ІНТЕРФЕЙСИ,
+once	один раз
 FIXED!	ВИПРАВЛЕНО!
 flag	прапор
 FORGET MY DEFAULTS	ЗАБУТИ МОЇ ТИПОВІ

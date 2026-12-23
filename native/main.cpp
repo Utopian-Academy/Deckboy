@@ -4689,7 +4689,7 @@ class App {
                                  "opened just to listen when Settings has none open"
                                : motionShape
                                ? "Which part of the camera's picture it follows: the whole picture, "
-                                 "or a zone drawn in Settings > Control > Motion"
+                                 "or a zone drawn in Settings > Audio > MOTION CONTROL"
                                : midiShape
                                ? (lfo.shape == deckboy::effects::LfoShape::MidiCc
                                     ? "Which CC it follows"

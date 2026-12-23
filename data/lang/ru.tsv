@@ -1517,6 +1517,15 @@ first available	первый свободный
 Fit/Fill/Stretch/Unscaled	Вписать/Заполнить/Растянуть/Без масштаба
 Fixed repeat count — 0 = infinite	Фиксированные повторы: 0 = бесконечно
 Fixed repeat count — 0 = loop forever	Фиксированные повторы: 0 = без конца
+fading out	затухает
+{1} is disarmed	{1}: разоружён
+{1} starts in {2} s	{1}: старт через {2} с
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: у этого cue нет повторов
+skip to start	в начало
+skip back 10s	назад на 10 с
+skip forward 10s	вперёд на 10 с
+Settings > Control: Listen on ALL INTERFACES,	Настройки > Управление: Слушать на ВСЕ ИНТЕРФЕЙСЫ,
+once	один раз
 FIXED!	ИСПРАВЛЕНО!
 flag	флаг
 FORGET MY DEFAULTS	ЗАБЫТЬ МОИ НАСТРОЙКИ

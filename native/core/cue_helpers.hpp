@@ -288,6 +288,13 @@ inline bool cueAdvancesWhenFinished(const Cue& cue) {
   return act == CueEndAction::AutoNext || act == CueEndAction::Goto;
 }
 
+// A LOOP THAT HAS ENDED: its repeats are played, or it was devamped. It then
+// does what the cue does with no loop on it -- holds, or, with hold off, goes
+// on to the next cue. The engine only reports the end of a loop in those cases.
+inline bool cueAdvancesWhenLoopEnds(const Cue& cue) {
+  return resolvedCueEndAction(cue) == CueEndAction::Loop && !cue.pauseOnLastFrame;
+}
+
 // End action GOTO: only the cue it names may follow. Where that cue cannot be
 // found the caller holds the picture and says so, never the next cue instead.
 inline bool cueGoesToTargetAtEnd(const Cue& cue) {
@@ -371,6 +378,19 @@ inline void setCueLoopsAtEnd(Cue& cue, bool on) {
   } else if (cue.endAction == CueEndAction::Loop) {
     cue.endAction = CueEndAction::Inherit;
   }
+}
+
+// REPEATS counts the passes of a loop, 0 for ever. A number asks for a loop, so
+// it turns the loop on: with it off the number was shown and never read.
+inline void setCueRepeats(Cue& cue, int count) {
+  cue.loopCount = std::max(0, count);
+  if (cue.loopCount > 0 && !cueLoopsAtEnd(cue)) setCueLoopsAtEnd(cue, true);
+}
+
+// The repeats row: "once" with no loop, "inf" for a loop with no count, else "3x".
+inline std::string cueRepeatsText(const Cue& cue) {
+  if (!cueLoopsAtEnd(cue)) return "once";
+  return cue.loopCount == 0 ? "inf" : std::to_string(cue.loopCount) + "x";
 }
 
 inline void setCueHoldsAtEnd(Cue& cue, bool on) {

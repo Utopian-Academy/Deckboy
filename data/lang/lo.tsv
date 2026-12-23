@@ -1628,6 +1628,15 @@ channels on your interfaces, by name	ຊ່ອງໃນອິນເຕີເຟ�
 nothing set - this cue sends nothing	ບໍ່ມີຫຍັງຕັ້ງ - cue ນີ້ບໍ່ສົ່ງຫຍັງ
 over budget - video will drop frames	ເກີນງົບ - ວິດີໂອຈະຕົກເຟຣມ
 Fixed repeat count — 0 = loop forever	ຈຳນວນເທື່ອຊ້ຳ — 0 = ວົນຕະຫຼອດ
+fading out	ກຳລັງຄ່ອຍໆຈາງ
+{1} is disarmed	{1} ປົດອາວຸດແລ້ວ
+{1} starts in {2} s	{1} ຈະເລີ່ມໃນ {2} s
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: cue ນີ້ບໍ່ມີການເຮັດຊ້ຳ
+skip to start	ໄປຈຸດເລີ່ມ
+skip back 10s	ຖອຍຫຼັງ 10s
+skip forward 10s	ໄປໜ້າ 10s
+Settings > Control: Listen on ALL INTERFACES,	ຕັ້ງຄ່າ > ຄວບຄຸມ: ຟັງຢູ່ ທຸກເຄືອຂ່າຍ,
+once	ຄັ້ງດຽວ
 Keep counting past zero, or stop dead	ນັບຕໍ່ເກີນສູນ, ຫຼື ຢຸດທັນທີ
 LISTENS: the figure follows the sound	ການຟັງ: ຮູບຕາມສຽງ
 Move the height on its own oscillator	ຍ້າຍຄວາມສູງໃສ່ oscillator ຂອງມັນເອງ

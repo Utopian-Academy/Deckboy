@@ -1506,6 +1506,15 @@ first available	den første ledige
 Fit/Fill/Stretch/Unscaled	Tilpas/Fyld/Stræk/Uskaleret
 Fixed repeat count — 0 = infinite	Fast antal gentagelser: 0 = uendelig
 Fixed repeat count — 0 = loop forever	Fast antal gentagelser: 0 = uden ende
+fading out	toner ud
+{1} is disarmed	{1} er afvæbnet
+{1} starts in {2} s	{1} starter om {2} s
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: denne cue har ingen gentagelser
+skip to start	til start
+skip back 10s	10 s tilbage
+skip forward 10s	10 s frem
+Settings > Control: Listen on ALL INTERFACES,	Indstillinger > Styring: Lyt på ALLE GRÆNSEFLADER,
+once	én gang
 FIXED!	REPARERET!
 FORGET MY DEFAULTS	GLEM MINE STANDARDER
 Frames a second	Billeder i sekundet

@@ -1638,6 +1638,15 @@ channels on your interfaces, by name	kanku kae janku tu, sov hol
 nothing set - this cue sends nothing	vana seti - veka nakae va seni
 over budget - video will drop frames	ala veka - veka tira kistok
 Fixed repeat count — 0 = loop forever	Tal novtok — 0 = tokrana ala
+fading out	lum klui
+{1} is disarmed	{1} vapona hali
+{1} starts in {2} s	{1} dopa nov {2} s
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: veka na hali retok
+skip to start	dopa muna
+skip back 10s	tok 10s dopa
+skip forward 10s	tok 10s mun
+Settings > Control: Listen on ALL INTERFACES,	Setaku > Seta: Lisi kae ALA RETADORA,
+once	unatok
 Keep counting past zero, or stop dead	Tali dop vana, nu hali
 LISTENS: the figure follows the sound	LISI: forma tiri sona
 Move the height on its own oscillator	Tiriseti alka kae mirkora sova

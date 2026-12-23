@@ -1526,6 +1526,15 @@ first available	نخستین آزاد
 Fit/Fill/Stretch/Unscaled	جا دادن/پر کردن/کشیدن/بدون مقیاس
 Fixed repeat count — 0 = infinite	تعداد تکرار ثابت: 0 = بی‌پایان
 Fixed repeat count — 0 = loop forever	تعداد تکرار ثابت: 0 = بدون توقف
+fading out	در حال محو شدن
+{1} is disarmed	{1} خلع‌سلاح شده است
+{1} starts in {2} s	{1} تا {2} ثانیه دیگر آغاز می‌شود
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: این کیو تکرار ندارد
+skip to start	رفتن به آغاز
+skip back 10s	10 ثانیه عقب
+skip forward 10s	10 ثانیه جلو
+Settings > Control: Listen on ALL INTERFACES,	تنظیمات > کنترل: گوش دادن روی همهٔ رابط‌ها،
+once	یک بار
 FIXED!	درست شد!
 flag	پرچم
 FORGET MY DEFAULTS	پیش‌فرض‌هایم را فراموش کن

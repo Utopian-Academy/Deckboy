@@ -1650,6 +1650,15 @@ over budget - video will drop frames	ugar n ufus - tavidyut ad tesseɣli tugniwi
 Add slot sources in the cue inspector	Rnu iɣbula deg umsenqed n cue
 Ask GitHub; never installs on its own	Steqsi GitHub; ur yessebdad ara iman-is
 Fixed repeat count — 0 = loop forever	Amḍan n tikkal — 0 = tineḍt war taggara
+fading out	yettsader
+{1} is disarmed	{1} yettwakkes
+{1} starts in {2} s	{1} ad yebdu deg {2} s
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: cue-a ur yesɛi ara allus
+skip to start	ɣer tazwara
+skip back 10s	10s ɣer deffir
+skip forward 10s	10s ɣer zdat
+Settings > Control: Listen on ALL INTERFACES,	Iɣewwaren > Asenqed: Sefli ɣef AKK IGRUDMIWEN,
+once	tikkelt
 Import or click a cue in the playlist	Kter neɣ sit ɣef cue deg tbdart
 Keep counting past zero, or stop dead	Kemmel amḍan deffir n ulac, neɣ ḥbes
 LISTENS: the figure follows the sound	ISEFLI: talɣa teḍfer imesli

@@ -1520,6 +1520,15 @@ first available	첫 번째 빈 것
 Fit/Fill/Stretch/Unscaled	맞춤/채움/늘림/원본
 Fixed repeat count — 0 = infinite	고정 반복: 0 = 무한
 Fixed repeat count — 0 = loop forever	고정 반복: 0 = 계속 반복
+fading out	페이드 아웃 중
+{1} is disarmed	{1}: 무장 해제됨
+{1} starts in {2} s	{1}: {2}초 후 시작
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: 이 큐에는 반복이 없습니다
+skip to start	처음으로
+skip back 10s	10초 뒤로
+skip forward 10s	10초 앞으로
+Settings > Control: Listen on ALL INTERFACES,	설정 > 컨트롤: 수신 주소를 모든 인터페이스로,
+once	한 번
 FIXED!	고침!
 flag	깃발
 FORGET MY DEFAULTS	내 기본값 잊기
