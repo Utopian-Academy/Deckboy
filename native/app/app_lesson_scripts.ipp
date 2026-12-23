@@ -1853,6 +1853,226 @@
       lessons_.push_back(std::move(l));
     }
 
+    // ── Prof. Video: The mixer (the found orchestra, at the desk) ─────────
+    // Big Tex 2026-12-22, on the tracker lesson: the mixer and its effects
+    // want teaching too. The same song, the bass's strip: a low pass on its
+    // sound, the letter J for the low pass's frequency, a kaleidoscope on its
+    // picture, and J written in pattern 01 (the first the bass plays in), so
+    // the pattern opens the filter as the site's video shows.
+    {
+      LessonDef l;
+      l.id = "trackermix";
+      l.videoTrack = true;
+      l.title = "The mixer";
+      l.about = "The music tracker's mixer: an effect on one player, a knob the pattern turns, and an effect on the picture.";
+      l.show = "The found orchestra, at the mixing desk";
+      l.setup = [this] {
+        musicOpenDemo(nullptr, "tracker-collage.poop");
+        musicView_ = MusicView::Pattern;
+        musicChainPicture_ = false;
+        musicStrip_ = deckboy::music::StripRef {deckboy::music::StripRef::Channel, 0};
+        musicStripFollows_ = true;
+        project_.dashboardMode = 0;
+        project_.trackerMusicMode = false;
+        markProjectDirty();
+      };
+      static constexpr int kBass = 2;   // the Collage's third channel, the ophicleide
+      const deckboy::music::StripRef bass {deckboy::music::StripRef::Channel, kBass};
+      auto musicRect = [this](int code, int value) {
+        const int want = musicParam(code, value);
+        for (const auto& b : dashButtons_) {
+          if (b.action == QuickAction::TrackerMusic && b.rect.w > 0 && b.param == want) return b.rect;
+        }
+        return SDL_Rect {};
+      };
+      auto trackerTabRect = [this] {
+        for (const auto& b : dashButtons_) {
+          if (b.action == QuickAction::TrackerToggle && b.rect.w > 0) return b.rect;
+        }
+        return SDL_Rect {};
+      };
+      // The way to the bass's strip in the mixer: the dashboard, the tracker,
+      // MUSIC, MIX, the strip. Empty once there.
+      auto toBassStrip = [this, musicRect, trackerTabRect, bass]() -> SDL_Rect {
+        if (!dashboardOverlayOpen_) return tutorialButtonRect("DASH");
+        if (project_.dashboardMode != 1) return trackerTabRect();
+        if (!project_.trackerMusicMode) return musicRect(kMbModeMusic, 0);
+        if (musicView_ != MusicView::Mix) return musicRect(kMbMixView, 0);
+        if (!(musicStrip_ == bass)) return musicRect(kMbMixStrip, (bass.kind << 8) | bass.which);
+        return SDL_Rect {};
+      };
+      auto lowPass = [this]() -> int {
+        const auto& s = musicSong();
+        if (s.channelCount() <= kBass) return -1;
+        const auto& fx = s.channels[kBass].strip.fx;
+        for (std::size_t k = 0; k < fx.size(); ++k) {
+          if (fx[k].kind == deckboy::audiofx::AudioEffectKind::LowPass) return static_cast<int>(k);
+        }
+        return -1;
+      };
+      // The letter on the low pass's frequency, or 0.
+      auto frequencyLetter = [this, lowPass]() -> char {
+        const auto& s = musicSong();
+        const int slot = lowPass();
+        if (slot < 0) return 0;
+        for (const auto& k : s.channels[kBass].knobs) {
+          if (k.where == deckboy::music::KnobLink::Sound && k.slot == slot && k.param == 1) return k.letter;
+        }
+        return 0;
+      };
+      auto kaleidoscope = [this] {
+        const auto& s = musicSong();
+        if (s.channelCount() <= kBass) return false;
+        for (const auto& fx : s.channels[kBass].picture) {
+          if (fx.kind == deckboy::effects::CueEffectKind::Kaleidoscope) return true;
+        }
+        return false;
+      };
+      // J written in the bass's column of pattern 01.
+      auto turns = [this] {
+        const auto& s = musicSong();
+        if (s.patterns.size() < 2) return 0;
+        int n = 0;
+        for (const auto& row : s.patterns[1].rows) {
+          if (row.size() > kBass && row[kBass].fx == deckboy::music::fxIndex('J')) ++n;
+        }
+        return n;
+      };
+      auto writeTurn = [this](int row, int value) {
+        auto& s = musicSong();
+        if (s.patterns.size() < 2 || row >= static_cast<int>(s.patterns[1].rows.size())) return;
+        auto& r = s.patterns[1].rows[static_cast<std::size_t>(row)];
+        if (r.size() <= kBass) return;
+        r[kBass].fx = deckboy::music::fxIndex('J');
+        r[kBass].param = value;
+      };
+      l.steps = {
+        {"THE MIXING DESK", nullptr,
+         "The same orchestra, skapi, and now the desk their sound goes through. Press START.",
+         "Every channel has a strip: a fader, sends, effects for its sound, and effects for its picture.",
+         "MADAME HEX", "The players play. The desk decides how they sound. Both are music.",
+         none, nullptr, noTarget, nullptr},
+        {"THE MIXER", "CTRL+D",
+         "Press DASH, then the TRACKER tab, then MUSIC, then MIX.",
+         "MIX puts a mixing desk where the pattern was. PATTERN, at its top, brings the page back.",
+         "MADAME HEX", "Six strips, one for each player. Mind the faders. They are shy.",
+         [this] { return musicTrackerOpen() && musicView_ == MusicView::Mix; },
+         [this] {
+           dashboardOverlayOpen_ = true;
+           project_.dashboardMode = 1;
+           project_.trackerMusicMode = true;
+           musicView_ = MusicView::Mix;
+           markProjectDirty();
+         },
+         [toBassStrip, musicRect] {
+           const SDL_Rect r = toBassStrip();
+           return r.w > 0 ? r : musicRect(kMbMixView, 0);
+         }, nullptr},
+        {"A LOW PASS ON THE BASS", nullptr,
+         "Click the Bass strip, then + EFFECT under it, and pick Low pass.",
+         "A low pass lets the low notes through and takes the top off. Turned right down, the bass sounds as if it plays next door.",
+         "MADAME HEX", "The ophicleide. A big brass serpent. Let us put a blanket over him.",
+         [lowPass] { return lowPass() >= 0; },
+         [this, bass] {
+           musicView_ = MusicView::Mix;
+           musicStrip_ = bass;
+           musicStripFollows_ = true;
+           musicCh_ = kBass;
+           musicChainPicture_ = false;
+           musicAddEffect(bass, deckboy::audiofx::AudioEffectKind::LowPass);
+         },
+         [this, toBassStrip, musicRect] {
+           const SDL_Rect r = toBassStrip();
+           if (r.w > 0) return r;
+           return musicChainPicture_ ? musicRect(kMbPicShow, 0) : musicRect(kMbMixAdd, 0);
+         }, nullptr},
+        {"A LETTER FOR THE KNOB", nullptr,
+         "Right-click the low pass's frequency and pick J.",
+         "From now on J in the Bass's effect column turns that knob: 00 all the way down, FF all the way up.",
+         "MADAME HEX", "J. The old tracker effects never used it, so now it is ours.",
+         [frequencyLetter] { return frequencyLetter() == 'J'; },
+         [this, lowPass] {
+           const int slot = lowPass();
+           if (slot < 0) return;
+           deckboy::music::KnobLink link;
+           link.letter = 'J';
+           link.where = deckboy::music::KnobLink::Sound;
+           link.slot = slot;
+           link.param = 1;
+           pushUndoSnapshot();
+           deckboy::music::setKnob(musicSong().channels[kBass], 'J', &link);
+           musicChanged();
+         },
+         [this, toBassStrip, musicRect, lowPass] {
+           const SDL_Rect r = toBassStrip();
+           if (r.w > 0) return r;
+           if (musicChainPicture_) return musicRect(kMbPicShow, 0);
+           return musicRect(kMbMixKnob, std::max(0, lowPass()) << 3);
+         }, nullptr},
+        {"A PICTURE EFFECT", nullptr,
+         "Press PICTURE on the Bass strip, then + EFFECT, and pick Kaleidoscope.",
+         "PICTURE holds effects for the channel's tile: any of Deckboy's picture effects, on this player alone.",
+         "MADAME HEX", "Now he is seen from every side. An ophicleide deserves it.",
+         [kaleidoscope] { return kaleidoscope(); },
+         [this, bass] {
+           musicView_ = MusicView::Mix;
+           musicStrip_ = bass;
+           musicCh_ = kBass;
+           musicChainPicture_ = true;
+           musicAddPicture(kBass, deckboy::effects::CueEffectKind::Kaleidoscope);
+         },
+         [this, toBassStrip, musicRect] {
+           const SDL_Rect r = toBassStrip();
+           if (r.w > 0) return r;
+           return musicChainPicture_ ? musicRect(kMbPicAdd, 0) : musicRect(kMbPicShow, 1);
+         }, nullptr},
+        {"THE PATTERN TURNS IT", nullptr,
+         "Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.",
+         "The filter starts nearly shut and opens wide on row 20. Mark the rows between two and press Ctrl+I, and it slides open instead.",
+         "MADAME HEX", "Closed... closed... closed... and then, the sun.",
+         [turns] { return turns() > 0; },
+         [this, writeTurn] {
+           musicView_ = MusicView::Pattern;
+           musicEdit_ = true;
+           musicCh_ = kBass;
+           musicField_ = 5;
+           pushUndoSnapshot();
+           writeTurn(0x00, 0x20);
+           writeTurn(0x20, 0xFF);
+           musicChanged();
+         },
+         [this, musicRect] {
+           if (musicView_ == MusicView::Mix) return musicRect(kMbMixView, 0);
+           if (!musicEdit_) return musicRect(kMbEdit, 0);
+           return musicRect(kMbCell, kBass);
+         },
+         // The page on pattern 01, where the bass comes in, the cursor on it.
+         [this] { lessonTrackerToPattern(1, 0, kBass); }},
+        {"HEAR IT", "CTRL+ENTER",
+         "Press > PATTERN. The bass is muffled until row 20, then it opens, in a kaleidoscope.",
+         "The effects belong to the channel, so they follow it into every pattern, and into RENDER.",
+         "MADAME HEX", "From the dark, the brass! Again!",
+         [this] { return musicPlays_ > lessonCount_; },
+         [this] { musicPlay(true); },
+         [musicRect] { return musicRect(kMbPlayPattern, 0); },
+         [this] {
+           lessonTrackerToPattern(1, musicRow_, kBass);   // > PATTERN plays the one on the page
+           lessonCount_ = musicPlays_;
+         }},
+        {"BRAVO", nullptr,
+         "A low pass, a letter, a kaleidoscope, and a pattern that turns a knob, skapi.",
+         "+ SEND makes an echo or a room any channel can feed, and + EFFECT also lists the VST3 plugins on this computer.",
+         "MADAME HEX", "The sound person takes a bow too. Nobody ever claps for the sound person.",
+         none, nullptr, noTarget, nullptr},
+      };
+      l.steps[3].react = [frequencyLetter]() -> const char* {
+        const char has = frequencyLetter();
+        if (!has || has == 'J') return nullptr;
+        return "That letter works too. But the pattern I wrote says J. Humour me.";
+      };
+      lessons_.push_back(std::move(l));
+    }
+
     // ── Prof. Video: Reading the scopes (The Signal Files, again) ─────────
     {
       LessonDef l;
