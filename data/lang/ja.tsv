@@ -6545,3 +6545,8 @@ your colours	自分の色
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	色のセット:クラブ、アイス、夕焼け、アシッド、モノ、キャンディ、または下で1色ずつ選ぶ自分の色
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	飛んでいくもの:すべて、形、光、おもちゃ、または自分の映像・ロゴ・モデルだけ
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	映像が映る場所:専用パネル、さらにキューブのスクリーン、ランタンの窓、リボンにも
+Encryption	暗号化
+HTTPS port	HTTPSポート
+HTTPS port: invalid	HTTPSポート：無効
+encryption off	暗号化オフ
+port number (default 8443)	ポート番号 (既定8443)

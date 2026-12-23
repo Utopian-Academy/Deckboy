@@ -716,7 +716,7 @@
                              });
       } else if (sb.action == kSettingsActionWebHttpsPortPrompt) {
         settingsOpen_ = false;
-        openInlineTextEditor("settings.web_https_port", "HTTPS Port",
+        openInlineTextEditor("settings.web_https_port", "HTTPS port",
                              "port number (default 8443)", std::to_string(project_.webHttpsPort),
                              [this](const std::string& value) {
                                try {

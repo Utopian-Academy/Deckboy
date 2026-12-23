@@ -224,6 +224,23 @@
         const std::string reply = "HTTP/1.1 301 Moved Permanently\r\nLocation: " + where +
                                   "\r\nConnection: close\r\nContent-Length: 0\r\n\r\n";
         webMonitorSendAll(client, reply.data(), reply.size());
+        // Read what it sent before closing, or the close resets the
+        // connection and the browser never sees where to go.
+#ifdef _WIN32
+        ::shutdown(client, SD_SEND);
+#else
+        ::shutdown(client, SHUT_WR);
+#endif
+        char drain[2048];
+        const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(250);
+        while (std::chrono::steady_clock::now() < until) {
+          fd_set waitFds;
+          FD_ZERO(&waitFds);
+          watchFd(client, &waitFds);
+          timeval wait {0, 25000};
+          if (select(selectNfds(client), &waitFds, nullptr, nullptr, &wait) <= 0) continue;
+          if (recv(client, drain, sizeof(drain), 0) <= 0) break;
+        }
         return;
       }
     }

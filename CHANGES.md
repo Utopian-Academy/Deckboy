@@ -19,6 +19,9 @@
 - New: **colours** picks a colour set (club, ice, sunset, acid, mono, candy) or **yours**: seven colours, each picked with the colour picker. **objects** picks which kinds fly past (everything, shapes, lights, toys, or only yours), and a number for each kind sets how many: 0 none, 50 as built, 100 twice as many.
 - Remote: `NEONDRIFT` (`STATUS`, `VIEW FLAT|360`, a control and a value, `LFO`, `PALETTE`, `PAINT`, `OBJECTS`, `MIX`, `PICTUREON`, and `PICTURE`, `LOGO` and `MODEL`, which take a file path only from this computer). Companion: Neon Drift add, view, set, colour set, one of your colours, object set, how many of one kind, where your picture shows, and your picture, logo or model.
 
+### Web Monitor and phone control
+- New: **encryption (HTTPS).** **Settings → Network → WEB MONITOR → Encryption** serves the Web Monitor, phone control and the crew pages over HTTPS on a port of their own (8443 unless you change it), so a phone's passphrase and its commands are encrypted on the network. The addresses and QR codes become `https://`, a phone on the network that asks over plain HTTP is sent to HTTPS, and a command sent over plain HTTP from the network is refused. The certificate is the desk's own (a browser warns once; the fingerprint on the HTTPS port row is how to check it), or one you give it, such as `tailscale cert` makes, which phones already trust. Its key stays in the desk's settings folder, never in the show file. Remote, from this computer only: `WEBMONITOR HTTPS [ON|OFF|PORT|CERT|OWN]`. See MANUAL §22. Mbed TLS (Apache-2.0) does the encryption.
+
 ## 2026-12-20 - v0.99.437 (the Time Tunneller on the graphics card, its machines' own controls, see-through glow and styles, Light Sweep)
 
 ### The Sutekh Time Tunneller

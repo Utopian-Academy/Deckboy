@@ -6494,3 +6494,8 @@ your colours	i tuoi colori
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	La serie di colori: club, ghiaccio, tramonto, acido, mono, caramella o i tuoi, scelti uno per uno qui sotto
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Cosa passa in volo: tutto, forme, luci, giocattoli o solo la tua immagine, il tuo logo e i tuoi modelli
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Dove si vede la tua immagine: sui suoi pannelli, poi anche sugli schermi dei cubi, sui vetri delle lanterne e sui nastri
+Encryption	Crittografia
+HTTPS port	Porta HTTPS
+HTTPS port: invalid	porta HTTPS: non valida
+encryption off	crittografia disattivata
+port number (default 8443)	numero porta (predefinito 8443)

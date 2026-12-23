@@ -6555,3 +6555,8 @@ your colours	ألوانك
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	مجموعة الألوان: نادٍ، جليد، غروب، حمضي، أحادي، حلوى، أو ألوانك تختارها واحدًا واحدًا في الأسفل
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	ما الذي يطير مارًا: كل شيء، أشكال، أضواء، ألعاب، أو صورتك وشعارك ونماذجك فقط
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	أين تظهر صورتك: على لوحاتها الخاصة، ثم أيضًا على شاشات المكعبات وزجاج الفوانيس والأشرطة
+Encryption	التشفير
+HTTPS port	منفذ HTTPS
+HTTPS port: invalid	منفذ HTTPS: غير صالح
+encryption off	التشفير متوقف
+port number (default 8443)	رقم المنفذ (الافتراضي 8443)
