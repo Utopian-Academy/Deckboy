@@ -6828,3 +6828,16 @@ Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take
 opening the plugin...	fesi novjana...
 {1} is still loading: it may be waiting on a window of its own	{1} va pono: pel peni fena sova
 {1} has not opened: the render goes on without it	{1} vafesi: vekagra novtiri va nakae
+live upscale	vakisseta lumo
+Live upscale: {1}	Vakisseta lumo: {1}
+the driver refused {1}	janawia vapiki {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS nu PROBE
+Intel video super resolution	Intel vekatama vakiso
+needs the Direct3D 11 renderer	peni vekiwia Direct3D 11
+live upscale: video file cues only	vakisseta lumo: veka bufmuno una
+no output is open to ask its graphics card	vasenadora fesa go holseni gravekaku kara
+the picture did not change: Intel's upscaler needs Xe graphics or later	veka vaseti: Intel vakissetwia peni gravekaku Xe nu novo
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	vasento kae jana nakae: Deckboy holseni gravekaku karaku NVIDIA so Intel kae Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	gravekaku kara nakae va seni vakissetwia Deckboy pel holseni (holseni karaku NVIDIA so Intel)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	veka vaseti: lumi Video Super Resolution dora NVIDIA janakar (System > Video). Peni gravekaku kara RTX
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Grato vakiso dop koro tama, veka soni dor koro vakissetwia gravekaku kara: NVIDIA RTX Video Super Resolution nu Intel, kae Windows. 8-bit SDR veka va so setapataku

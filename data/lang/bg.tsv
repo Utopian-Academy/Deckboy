@@ -6811,3 +6811,16 @@ Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take
 opening the plugin...	отваряне на плъгина...
 {1} is still loading: it may be waiting on a window of its own	{1} още се зарежда: може да чака собствен прозорец
 {1} has not opened: the render goes on without it	{1} не се отвори: рендерът продължава без него
+live upscale	мащабиране на живо
+Live upscale: {1}	Мащабиране на живо: {1}
+the driver refused {1}	драйверът отказа {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS или PROBE
+Intel video super resolution	видео суперрезолюция на Intel
+needs the Direct3D 11 renderer	нужен е рендерерът Direct3D 11
+live upscale: video file cues only	мащабиране на живо: само видео cue от файл
+no output is open to ask its graphics card	няма отворен изход, чиято графична карта да се попита
+the picture did not change: Intel's upscaler needs Xe graphics or later	картината не се промени: мащабирането на Intel изисква графика Xe или по-нова
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	не се предлага на този компютър: Deckboy пита графичните карти на NVIDIA и Intel под Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	тази графична карта не предлага мащабиране, което Deckboy може да поиска (пита карти на NVIDIA и Intel)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	картината не се промени: включете Video Super Resolution в приложението на NVIDIA (Система > Видео). Нужна е графична карта RTX
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Рисувана по-голяма от собствения си размер, картината минава през мащабирането на самата графична карта, докато свири: RTX Video Super Resolution на NVIDIA или това на Intel, под Windows. 8-битово SDR видео без ефекти

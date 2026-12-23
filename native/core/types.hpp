@@ -2390,6 +2390,10 @@ struct Cue {
   // whose trim or direction has moved on plays forwards until the new copy
   // lands. directionSeconds is the copy's own length.
   int playDirection = 0;  // 0 forward, 1 reverse, 2 bounce
+  // LIVE UPSCALE: drawn bigger than its own size, the picture goes through the
+  // graphics card's own video upscaler (gpu::runGpuUpscaleDecoded) where the
+  // card offers one. Cue field vs + 250.
+  bool liveUpscale = false;
   // FLIP: the picture mirrored left-right and/or upside down (drawn by the
   // desk's compositor and the engine's own drawing alike).
   bool flipHorizontal = false;
@@ -4530,7 +4534,9 @@ enum class QuickAction {
   DeckEqHighDec, DeckEqHighInc, DeckEqHighKill,
   // THE DJ DECKS' TEMPO (appended, app_dj_tempo.ipp): halve or double the
   // tempo a cue was found to have, find it, and sync the cue to the beat.
-  TempoHalf, TempoDouble, TempoDetect, TempoSync
+  TempoHalf, TempoDouble, TempoDetect, TempoSync,
+  // LIVE UPSCALE (appended): a video cue's switch (Cue::liveUpscale).
+  ToggleLiveUpscale
 };
 
 // ---------------------------------------------------------------------------

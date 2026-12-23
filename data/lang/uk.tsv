@@ -6818,3 +6818,16 @@ Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take
 opening the plugin...	відкриття плагіна...
 {1} is still loading: it may be waiting on a window of its own	{1} досі завантажується: можливо, чекає на власне вікно
 {1} has not opened: the render goes on without it	{1} не відкрився: рендер триває далі без нього
+live upscale	апскейл в ефірі
+Live upscale: {1}	Апскейл в ефірі: {1}
+the driver refused {1}	драйвер відхилив {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS або PROBE
+Intel video super resolution	надроздільність відео Intel
+needs the Direct3D 11 renderer	потрібен рендерер Direct3D 11
+live upscale: video file cues only	апскейл в ефірі: лише відео-cue з файлу
+no output is open to ask its graphics card	немає відкритого виходу, щоб запитати його відеокарту
+the picture did not change: Intel's upscaler needs Xe graphics or later	зображення не змінилося: апскейлеру Intel потрібна графіка Xe або новіша
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	не пропонується на цьому комп'ютері: Deckboy опитує відеокарти NVIDIA та Intel у Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	ця відеокарта не пропонує апскейлер, який може запросити Deckboy (він опитує відеокарти NVIDIA та Intel)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	зображення не змінилося: увімкніть Video Super Resolution у застосунку NVIDIA (Система > Відео). Потрібна відеокарта RTX
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Намальоване більшим за власний розмір, зображення проходить через власний апскейлер відеокарти, поки грає: RTX Video Super Resolution від NVIDIA або аналог Intel, у Windows. 8-біт SDR-відео без ефектів

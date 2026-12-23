@@ -12697,6 +12697,7 @@ constexpr CliFlagHelp kCliModeHelp[] = {
   {"--contrast-check [dir]", "render every bundled theme with help and warning toasts; fail on an unreadable notice"},
   {"--slide-card [done/total]", "show the PDF import progress card, for --ui-dump"},
   {"--font-check", "open every UI face and render with it; names the step that fails"},
+  {"--live-upscale-check", "[outdir] [in.nv12 WxH]: ask every graphics card's own video upscaler; exit 0 if one works"},
   {"--colour-check", "check typed colours, the hue maths and the saved effect colour; no window"},
   {"--effect-dump <token[:amt[:a[:b]]]> <in.ppm> <out.ppm> [frame]",
      "apply one effect to one picture, no window"},
@@ -12734,7 +12735,7 @@ constexpr const char* kCliModeFlags[] = {
   "--decode-bench", "--ltc-generate", "--synth-render", "--audio-fx-check", "--mtc-check", "--colour-check",
   "--hap-probe", "--asio-probe", "--asio-tone", "--sheet-probe", "--timer-dump",
   "--motion-probe", "--pdf-probe", "--pdf-render", "--pptx-notes", "--atem-probe",
-  "--devices", "--plugins", "--plugin-chain-check", "--check-update", "--font-check",
+  "--devices", "--plugins", "--plugin-chain-check", "--check-update", "--font-check", "--live-upscale-check",
 };
 
 constexpr CliFlagHelp kCliEnvHelp[] = {
@@ -13213,6 +13214,31 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
     // reason --font-check does not: it stops at the decoded pixels, which is
     // the step that fails.
     return App::runImageCheck();
+  }
+  if (mode == "--live-upscale-check") {
+    // LIVE UPSCALE on every graphics card in the machine, not only the one the
+    // desk draws on: a test picture (or the NV12 file given) scaled 3x with the
+    // card's upscaler off and on. With an outdir, both pictures per card.
+    std::vector<std::uint8_t> nv12;
+    int w = 0, h = 0;
+    if (ops.size() >= 3) {
+      std::sscanf(ops[2].c_str(), "%dx%d", &w, &h);
+      std::ifstream in(fs::u8path(ops[1]), std::ios::binary);
+      nv12.assign(std::istreambuf_iterator<char>(in), {});
+    }
+    const auto reports = deckboy::gpu::liveUpscaleProbeEveryAdapter(ops.empty() ? std::string() : ops[0], nv12, w, h);
+    bool any = false;
+    for (std::size_t i = 0; i < reports.size(); ++i) {
+      const auto& r = reports[i];
+      std::printf("card %zu: %s\n  engine: %s\n  accepted: %s  works: %s  difference: %.3f  scale ms off/on: %.2f / %.2f\n",
+                  i, r.adapter.empty() ? "(none)" : r.adapter.c_str(),
+                  *deckboy::gpu::liveUpscaleEngineName(r.engine) ? deckboy::gpu::liveUpscaleEngineName(r.engine) : "none",
+                  r.accepted ? "yes" : "no", r.works ? "yes" : "no", r.difference, r.offMs, r.onMs);
+      if (!r.problem.empty()) std::printf("  why not: %s\n", r.problem.c_str());
+      any = any || r.works;
+    }
+    std::fflush(stdout);
+    return any ? 0 : 1;
   }
   if (mode == "--font-check") {
     // Needs no window and no GPU, so it runs over ssh on the machine that has

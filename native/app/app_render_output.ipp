@@ -1569,6 +1569,90 @@
     return held;
   }
 
+#if DECKBOY_INPROC_DECODE
+  // LIVE UPSCALE (Cue::liveUpscale): the decoder's slice scaled by the card's
+  // own upscaler to the size this output draws it, then placed like the
+  // frame. False, with the reason noted for the inspector row, whenever it
+  // does not apply: the caller then draws the frame as it always has.
+  bool drawLiveUpscaled(OutputRuntime& rt, int deckIndex, const Cue& cue, const DecodedFrame& frame,
+                        const SDL_Rect& target, const OutputLayer* layerWarp, int stackOutputIndex, int stackIndex,
+                        float fadeGain) {
+    if (deckboy::effects::cueEffectStackActive(cue.effects) || cueHasPixelEffects(cue) ||
+        cueAudioChainNeedsPicture(cue)) {
+      noteLiveUpscale(deckIndex, cue, LiveUpscaleSeen::Effects);
+      return false;
+    }
+    const SDL_TransferCharacteristics transfer = SDL_COLORSPACETRANSFER(frameColorspace(frame));
+    if (frame.format != FramePixelFormat::NV12 || transfer == SDL_TRANSFER_CHARACTERISTICS_PQ ||
+        transfer == SDL_TRANSFER_CHARACTERISTICS_HLG) {
+      noteLiveUpscale(deckIndex, cue, LiveUpscaleSeen::NotEightBit);
+      return false;
+    }
+    // How much bigger it is drawn: the tighter axis of the placed picture, or
+    // for a pinned or meshed layer (which can be stretched anywhere) the
+    // output's own size.
+    double scale = 1.0;
+    if ((layerWarp && layerWarp->warpEnabled) || (cue.meshEnabled && cue.meshHeight > 0.001f)) {
+      scale = std::min(static_cast<double>(target.w) / frame.width, static_cast<double>(target.h) / frame.height);
+    } else {
+      const CuePlacement placed = cuePlacementFor(&cue, frame.width, frame.height, target, 0);
+      if (placed.source.w > 0 && placed.source.h > 0) {
+        scale = std::min(static_cast<double>(placed.destination.w) / placed.source.w,
+                         static_cast<double>(placed.destination.h) / placed.source.h);
+      }
+    }
+    scale = std::min({scale, 3840.0 / frame.width, 2160.0 / frame.height});
+    if (scale < 1.1) {
+      noteLiveUpscale(deckIndex, cue, LiveUpscaleSeen::NotNeeded, scale);
+      return false;
+    }
+    if (!ensureGpuEffects(rt)) {
+      noteLiveUpscale(deckIndex, cue, LiveUpscaleSeen::NoUpscaler);
+      return false;
+    }
+    const deckboy::gpu::LiveUpscaleReport report = deckboy::gpu::liveUpscaleProbe(rt.gpuEffects);
+    if (!report.works) {
+      noteLiveUpscale(deckIndex, cue, LiveUpscaleSeen::NoUpscaler, 1.0, report.engine);
+      return false;
+    }
+    const int w = static_cast<int>(std::lround(frame.width * scale)) & ~1;
+    const int h = static_cast<int>(std::lround(frame.height * scale)) & ~1;
+    auto& ran = rt.layerGpuFxRan[deckIndex];
+    const std::string key =
+      "upscale:" + std::to_string(w) + "x" + std::to_string(h) + ":" + cuePreviewCacheKey(cue);
+    SDL_Texture* done = nullptr;
+    auto cached = rt.layerGpuFxTextures.find(deckIndex);
+    if (cached != rt.layerGpuFxTextures.end() && cached->second && ran.first == frame.index && ran.second == key) {
+      done = cached->second;
+    } else {
+      done = deckboy::gpu::runGpuUpscaleDecoded(rt.gpuEffects, deckIndex, frame.gpuTexture, frame.gpuSubresource,
+                                                frame.width, frame.height, w, h,
+                                                static_cast<unsigned>(frameColorspace(frame)));
+      if (done) {
+        rt.layerGpuFxTextures[deckIndex] = done;
+        ran = {frame.index, key};
+      }
+    }
+    if (!done) {
+      noteLiveUpscale(deckIndex, cue, LiveUpscaleSeen::Failed, 1.0, report.engine);
+      return false;
+    }
+    float opacity = layerOpacity(deckIndex);
+    SDL_BlendMode blend = SDL_BLENDMODE_BLEND;
+    opacity *= static_cast<float>(outputCrossfadeGain(stackOutputIndex, stackIndex, blend));
+    float doneW = 0.0f, doneH = 0.0f;
+    SDL_GetTextureSize(done, &doneW, &doneH);
+    SDL_SetTextureBlendMode(done, blend);
+    SDL_SetTextureAlphaMod(done, static_cast<Uint8>(std::lround(opacity * fadeGain * 255.0f)));
+    renderTextureWithCueGeometry(rt.outputRenderer, done, static_cast<int>(doneW), static_cast<int>(doneH), &cue,
+                                 target, blend, layerWarp, 0, frame.width, frame.height);
+    SDL_SetTextureBlendMode(done, SDL_BLENDMODE_BLEND);
+    SDL_SetTextureAlphaMod(done, 255);
+    noteLiveUpscale(deckIndex, cue, LiveUpscaleSeen::Upscaling, doneW / frame.width, report.engine);
+    return true;
+  }
+#endif
+
   void renderDeckLayerIntoOutput(int outputIndex, int sourceDeckIndex, const SDL_Rect& target,
                                  int layerSourceOutputIndex = -1) {
     OutputRuntime* outputRuntime = runtimeForOutput(outputIndex);
@@ -1726,6 +1810,15 @@
         // The wrap failed (not the Metal backend, or an unexpected buffer
         // type): fall through to the download below, which works for
         // everything.
+      }
+      // LIVE UPSCALE: drawn bigger than its own size, through the card's own
+      // upscaler, straight from the decoder's slice (Cue::liveUpscale).
+      if (sourceCue->liveUpscale && sourceFrame->gpuDevice &&
+          sourceFrame->gpuDevice == outputRuntime->rendererD3DDevice &&
+          drawLiveUpscaled(*outputRuntime, sourceDeckIndex, *sourceCue, *sourceFrame, target, layerWarp,
+                           stackOutputIndex, stackIndex,
+                           static_cast<float>(sourceRuntime->mediaEngine->currentVisualFadeGain()))) {
+        return;
       }
       if (sourceFrame->gpuDevice && sourceFrame->gpuDevice == outputRuntime->rendererD3DDevice) {
         // Zero-copy: GPU-copy the decoded slice into this output's wrapped
@@ -1896,6 +1989,7 @@
       }
     }
 #endif
+    if (sourceCue->liveUpscale) noteLiveUpscale(sourceDeckIndex, *sourceCue, LiveUpscaleSeen::NotOnCard);
     // AN NV12 PICTURE WITH EFFECTS. The decode stays NV12 when the effects can
     // run on the GPU (MediaEngine::setEffectsOnGpu); when they cannot run on
     // THIS output after all, it is converted here, so the CPU path below runs

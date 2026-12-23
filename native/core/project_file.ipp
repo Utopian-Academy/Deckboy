@@ -1347,6 +1347,8 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
         // vs + 249: its tempo, "bpm|firstBeat", empty when not known
         << '\t' << (cue.detectedBpm > 0.0 ? std::to_string(cue.detectedBpm) + "|" + std::to_string(cue.firstBeatSeconds)
                                          : std::string())
+        // vs + 250: LIVE UPSCALE, the graphics card's own upscaler on this cue
+        << '\t' << (cue.liveUpscale ? 1 : 0)
         << '\n';
   };
   for (size_t deckIndex = 0; deckIndex < project.decks.size(); ++deckIndex) {
@@ -3635,6 +3637,9 @@ Project loadProject(const fs::path& projectFile,
         }
         if (fields.size() >= static_cast<std::size_t>(vs + 249)) {
           parseNeonDrift(safeString(fields, vs + 248), cue.neonDrift);
+        }
+        if (fields.size() >= static_cast<std::size_t>(vs + 251)) {
+          cue.liveUpscale = safeBool(fields, vs + 250, false);
         }
         if (fields.size() >= static_cast<std::size_t>(vs + 247)) {
           const std::string tone = safeString(fields, vs + 246);

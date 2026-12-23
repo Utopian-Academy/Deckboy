@@ -6731,3 +6731,16 @@ Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take
 opening the plugin...	ouverture du plugin...
 {1} is still loading: it may be waiting on a window of its own	{1} est encore en chargement : il attend peut-être sa propre fenêtre
 {1} has not opened: the render goes on without it	{1} ne s'est pas ouvert : le rendu continue sans lui
+live upscale	mise à l'échelle en direct
+Live upscale: {1}	Mise à l'échelle en direct : {1}
+the driver refused {1}	le pilote a refusé {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS ou PROBE
+Intel video super resolution	Super-résolution vidéo Intel
+needs the Direct3D 11 renderer	nécessite le moteur de rendu Direct3D 11
+live upscale: video file cues only	mise à l'échelle en direct : cues de fichier vidéo uniquement
+no output is open to ask its graphics card	aucune sortie ouverte pour interroger sa carte graphique
+the picture did not change: Intel's upscaler needs Xe graphics or later	l'image n'a pas changé : la mise à l'échelle d'Intel nécessite des graphismes Xe ou plus récents
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	non proposé sur cet ordinateur : Deckboy interroge les cartes graphiques NVIDIA et Intel sous Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	cette carte graphique ne propose aucune mise à l'échelle que Deckboy puisse demander (il interroge les cartes NVIDIA et Intel)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	l'image n'a pas changé : active Video Super Resolution dans l'app NVIDIA (Système > Vidéo). Il faut une carte graphique RTX
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Affichée plus grande que sa taille, l'image passe par la mise à l'échelle de la carte graphique elle-même pendant qu'elle joue : RTX Video Super Resolution de NVIDIA ou celle d'Intel, sous Windows. Vidéo SDR 8 bits sans effets

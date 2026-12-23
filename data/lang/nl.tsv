@@ -6729,3 +6729,16 @@ Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take
 opening the plugin...	plug-in openen...
 {1} is still loading: it may be waiting on a window of its own	{1} wordt nog geladen: wacht misschien op een eigen venster
 {1} has not opened: the render goes on without it	{1} is niet geopend: het renderen gaat verder zonder
+live upscale	live opschalen
+Live upscale: {1}	Live opschalen: {1}
+the driver refused {1}	het stuurprogramma weigerde {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS of PROBE
+Intel video super resolution	Intel video-superresolutie
+needs the Direct3D 11 renderer	vereist de Direct3D 11-renderer
+live upscale: video file cues only	live opschalen: alleen videocues met bestand
+no output is open to ask its graphics card	geen uitgang open om de grafische kaart te vragen
+the picture did not change: Intel's upscaler needs Xe graphics or later	het beeld veranderde niet: de opschaler van Intel vereist Xe-graphics of nieuwer
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	niet beschikbaar op deze computer: Deckboy vraagt het aan grafische kaarten van NVIDIA en Intel onder Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	deze grafische kaart biedt geen opschaler die Deckboy kan vragen (het vraagt NVIDIA- en Intel-kaarten)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	het beeld veranderde niet: zet Video Super Resolution aan in de NVIDIA-app (System > Video). Vereist een grafische kaart met RTX
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Getekend groter dan zijn eigen grootte, gaat het beeld tijdens het spelen door de eigen opschaler van de grafische kaart: RTX Video Super Resolution van NVIDIA of die van Intel, onder Windows. 8-bit SDR-video zonder effecten

@@ -6810,3 +6810,16 @@ Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take
 opening the plugin...	正在開啟外掛...
 {1} is still loading: it may be waiting on a window of its own	{1} 仍在載入：可能正在等待它自己的視窗
 {1} has not opened: the render goes on without it	{1} 沒有開啟：算圖會在沒有它的情況下繼續
+live upscale	即時放大
+Live upscale: {1}	即時放大：{1}
+the driver refused {1}	驅動程式拒絕了 {1}
+ON, OFF, STATUS or PROBE	ON、OFF、STATUS 或 PROBE
+Intel video super resolution	Intel 視訊超解析度
+needs the Direct3D 11 renderer	需要 Direct3D 11 渲染器
+live upscale: video file cues only	即時放大：僅限檔案型視訊 cue
+no output is open to ask its graphics card	沒有開啟的輸出可詢問其圖形卡
+the picture did not change: Intel's upscaler needs Xe graphics or later	畫面未改變：Intel 的放大器需要 Xe 或更新的圖形晶片
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	此電腦不支援：Deckboy 只詢問 Windows 上的 NVIDIA 和 Intel 圖形卡
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	此圖形卡沒有 Deckboy 可呼叫的放大器（它詢問 NVIDIA 和 Intel 卡）
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	畫面未改變：請在 NVIDIA 應用程式中開啟 Video Super Resolution（System > Video）。需要 RTX 圖形卡
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	畫面以大於原尺寸顯示時，會在播放中經過圖形卡自帶的放大器：NVIDIA 的 RTX Video Super Resolution 或 Intel 的，限 Windows。8-bit SDR 視訊，無效果

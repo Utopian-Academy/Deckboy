@@ -3304,7 +3304,7 @@
         // Flush against WARP, from WARP's own geometry, so the gap between
         // the two stays the same at every scale.
         const int btnW = hdrArrangeW;
-        presenterLayoutBtnRect_ = {hdrMaskX - btnW - uiScaled(6), hdrBtnY, btnW, hdrBtnH};
+        presenterLayoutBtnRect_ = {hdrMaskX - btnW - hdrGap(6), hdrBtnY, btnW, hdrBtnH};
         const bool on = presenterLayoutEditMode_;
         drawUIPanel(presenterLayoutBtnRect_, paletteToggleFill(on), pal.deep,
                     pal.light);

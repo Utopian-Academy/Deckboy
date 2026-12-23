@@ -6746,3 +6746,16 @@ Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take
 opening the plugin...	ⴰⵔ ⵉⵜⵜⵓⵕⵥⵎ ⵓⵙⵎⵍⵉⵍ...
 {1} is still loading: it may be waiting on a window of its own	{1} ⵙⵓⵍ ⴰⵔ ⵉⵜⵜⵓⵙⴰⵍⴰ: ⵉⵖⵢ ⴰⴷ ⵉⵜⵜⵔⴰⵊⵓ ⴰⵙⴰⵜⵎ ⵏⵏⵙ
 {1} has not opened: the render goes on without it	{1} ⵓⵔ ⵉⵕⵥⵉⵎ: ⴰⵙⵙⵓⴼⵖ ⴰⵔ ⵉⵜⵜⴽⵎⵎⴰⵍ ⴱⵍⴰ ⵏⵜⵜⴰ
+live upscale	ⴰⵙⵙⵎⵖⵔ ⵙ ⵜⵓⴷⵔⵜ
+Live upscale: {1}	ⴰⵙⵙⵎⵖⵔ ⵙ ⵜⵓⴷⵔⵜ: {1}
+the driver refused {1}	ⴰⵏⴰⵀⴰⵍ ⵢⵓⴳⵉ {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS ⵏⵖ PROBE
+Intel video super resolution	ⵜⴰⴱⴰⴷⵓⵜ ⵜⴰⵎⵇⵔⴰⵏⵜ ⵏ ⵓⴱⵉⴷⵢⵓ ⵏ Intel
+needs the Direct3D 11 renderer	ⵉⵃⵡⴰⵊ ⴰⵎⵙⵙⴽⵏ Direct3D 11
+live upscale: video file cues only	ⴰⵙⵙⵎⵖⵔ ⵙ ⵜⵓⴷⵔⵜ: ⵖⴰⵙ cue ⵏ ⵓⴱⵉⴷⵢⵓ ⵏ ⵓⴼⴰⵢⵍⵓ
+no output is open to ask its graphics card	ⵓⵔ ⵜⵍⵍⵉ ⵜⵓⴼⴼⵖⴰ ⵉⵕⵥⵎⵏ ⴰⴷ ⵜⵙⵇⵙⴰ ⵜⴽⴰⵔⴹⴰ ⵏⵏⵙ ⵏ ⵜⵉⵡⵍⴰⴼⵉⵏ
+the picture did not change: Intel's upscaler needs Xe graphics or later	ⵜⴰⵡⵍⴰⴼⵜ ⵓⵔ ⵜⵏⴼⵍ: ⴰⵙⵙⵎⵖⵔ ⵏ Intel ⵉⵃⵡⴰⵊ ⵜⵉⵡⵍⴰⴼⵉⵏ Xe ⵏⵖ ⵎⴰ ⴷ ⵉⴹⴼⵔⵏ
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	ⵓⵔ ⵉⵜⵜⵓⴼⴽⴰ ⵖ ⵓⵙⵍⴽⵉⵎ ⴰⴷ: Deckboy ⵉⵙⵇⵙⴰ ⵜⵉⴽⴰⵔⴹⵉⵡⵉⵏ ⵏ ⵜⵉⵡⵍⴰⴼⵉⵏ ⵏ NVIDIA ⴷ Intel ⵖ Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	ⵜⴰⴽⴰⵔⴹⴰ ⴰⴷ ⵏ ⵜⵉⵡⵍⴰⴼⵉⵏ ⵓⵔ ⵖⵓⵔⵙ ⴰⵙⵙⵎⵖⵔ ⵏⵏⴰ ⵉⵣⵎⵔ Deckboy ⴰⴷ ⵜ ⵉⵙⵇⵙⴰ (ⵉⵙⵇⵙⴰ ⵜⵉⴽⴰⵔⴹⵉⵡⵉⵏ ⵏ NVIDIA ⴷ Intel)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	ⵜⴰⵡⵍⴰⴼⵜ ⵓⵔ ⵜⵏⴼⵍ: ⵙⵙⵔⵎⴷ Video Super Resolution ⵖ ⵓⵙⵏⵙ ⵏ NVIDIA (System > Video). ⵉⵃⵡⴰⵊ ⵜⴰⴽⴰⵔⴹⴰ ⵏ ⵜⵉⵡⵍⴰⴼⵉⵏ RTX
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	ⵎⵍⵎⵉ ⵜⵜⵓⵙⵓⵏⵖ ⵙ ⵜⵉⴷⴷⵉ ⵢⵓⴳⵔⵏ ⵜⵉⵏⵏⵙ, ⵜⴰⵡⵍⴰⴼⵜ ⵜⵜⵣⵔⵉ ⵙⴳ ⵓⵙⵙⵎⵖⵔ ⵏ ⵜⴽⴰⵔⴹⴰ ⵏ ⵜⵉⵡⵍⴰⴼⵉⵏ ⵎⵍⵎⵉ ⵜⵜⵖⵔⴰ: RTX Video Super Resolution ⵏ NVIDIA ⵏⵖ ⵡⵉⵏ Intel, ⵖ Windows. ⴰⴱⵉⴷⵢⵓ SDR 8-bit ⴱⵍⴰ ⵉⵙⵏⴼⴰⵍⵏ

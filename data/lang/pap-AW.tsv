@@ -6772,3 +6772,16 @@ Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take
 opening the plugin...	ta habri e plugin...
 {1} is still loading: it may be waiting on a window of its own	{1} ta carga ainda: kisas e ta warda su mes bentana
 {1} has not opened: the render goes on without it	{1} no a habri: e render ta sigui sin dje
+live upscale	agrandamento bibu
+Live upscale: {1}	Agrandamento bibu: {1}
+the driver refused {1}	e driver a nenga {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS of PROBE
+Intel video super resolution	super resolucion di video di Intel
+needs the Direct3D 11 renderer	mester e motor di render Direct3D 11
+live upscale: video file cues only	agrandamento bibu: solamente cue di video cu archivo
+no output is open to ask its graphics card	no tin output habri pa puntra su carchi grafico
+the picture did not change: Intel's upscaler needs Xe graphics or later	e portret no a cambia: e upscaler di Intel mester graficonan Xe of mas nobo
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	no ta ofrece riba e computer aki: Deckboy ta puntra carchi grafico di NVIDIA i Intel riba Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	e carchi grafico aki no ta ofrece un upscaler cu Deckboy por pidi (e ta puntra carchi di NVIDIA i Intel)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	e portret no a cambia: cende Video Super Resolution den e app di NVIDIA (Sistema > Video). E mester un carchi grafico RTX
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Dibuha mas grandi cu su tamaño mes, e portret ta pasa door di e upscaler di e carchi grafico mes mientras e ta toca: RTX Video Super Resolution di NVIDIA of esun di Intel, riba Windows. Video SDR 8-bit sin efectonan

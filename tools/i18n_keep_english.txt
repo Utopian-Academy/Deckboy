@@ -3174,3 +3174,108 @@ zgh	x{1} {2}
 zh-Hans	x{1} {2}
 zh-Hant	x{1} {2}
 zu	x{1} {2}
+ar	RTX
+ar	Intel
+ar	RTX Video Super Resolution
+bg	RTX
+bg	Intel
+bg	RTX Video Super Resolution
+ckb	RTX
+ckb	Intel
+ckb	RTX Video Super Resolution
+da	RTX
+da	Intel
+da	RTX Video Super Resolution
+de	RTX
+de	Intel
+de	RTX Video Super Resolution
+el	RTX
+el	Intel
+el	RTX Video Super Resolution
+es-CU	RTX
+es-CU	Intel
+es-CU	RTX Video Super Resolution
+es	RTX
+es	Intel
+es	RTX Video Super Resolution
+fa	RTX
+fa	Intel
+fa	RTX Video Super Resolution
+fi	RTX
+fi	Intel
+fi	RTX Video Super Resolution
+fr	RTX
+fr	Intel
+fr	RTX Video Super Resolution
+gd	RTX
+gd	Intel
+gd	RTX Video Super Resolution
+haw	RTX
+haw	Intel
+haw	RTX Video Super Resolution
+hi	RTX
+hi	Intel
+hi	RTX Video Super Resolution
+is	RTX
+is	Intel
+is	RTX Video Super Resolution
+it	RTX
+it	Intel
+it	RTX Video Super Resolution
+ja	RTX
+ja	Intel
+ja	RTX Video Super Resolution
+kab	RTX
+kab	Intel
+kab	RTX Video Super Resolution
+kmr	RTX
+kmr	Intel
+kmr	RTX Video Super Resolution
+ko	RTX
+ko	Intel
+ko	RTX Video Super Resolution
+lo	RTX
+lo	Intel
+lo	RTX Video Super Resolution
+lum	RTX
+lum	Intel
+lum	RTX Video Super Resolution
+nl	RTX
+nl	Intel
+nl	RTX Video Super Resolution
+lt	RTX
+lt	Intel
+lt	RTX Video Super Resolution
+pap-AW	RTX
+pap-AW	Intel
+pap-AW	RTX Video Super Resolution
+pl	RTX
+pl	Intel
+pl	RTX Video Super Resolution
+pt-BR	RTX
+pt-BR	Intel
+pt-BR	RTX Video Super Resolution
+ru	RTX
+ru	Intel
+ru	RTX Video Super Resolution
+tr	RTX
+tr	Intel
+tr	RTX Video Super Resolution
+uk	RTX
+uk	Intel
+uk	RTX Video Super Resolution
+vi	RTX
+vi	Intel
+vi	RTX Video Super Resolution
+zgh	RTX
+zgh	Intel
+zgh	RTX Video Super Resolution
+zh-Hans	RTX
+zh-Hans	Intel
+zh-Hans	RTX Video Super Resolution
+zh-Hant	RTX
+zh-Hant	Intel
+zh-Hant	RTX Video Super Resolution
+zu	RTX
+zu	Intel
+zu	RTX Video Super Resolution

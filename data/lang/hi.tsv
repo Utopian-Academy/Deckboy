@@ -6818,3 +6818,16 @@ Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take
 opening the plugin...	प्लगइन खुल रहा है...
 {1} is still loading: it may be waiting on a window of its own	{1} अब भी लोड हो रहा है: शायद यह अपनी विंडो का इंतज़ार कर रहा है
 {1} has not opened: the render goes on without it	{1} नहीं खुला: रेंडर इसके बिना जारी है
+live upscale	लाइव अपस्केल
+Live upscale: {1}	लाइव अपस्केल: {1}
+the driver refused {1}	ड्राइवर ने {1} अस्वीकार किया
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS या PROBE
+Intel video super resolution	Intel वीडियो सुपर रिज़ॉल्यूशन
+needs the Direct3D 11 renderer	Direct3D 11 रेंडरर चाहिए
+live upscale: video file cues only	लाइव अपस्केल: केवल वीडियो फ़ाइल क्यू
+no output is open to ask its graphics card	कोई आउटपुट खुला नहीं जिसके ग्राफ़िक्स कार्ड से पूछा जाए
+the picture did not change: Intel's upscaler needs Xe graphics or later	चित्र नहीं बदला: Intel के अपस्केलर को Xe ग्राफ़िक्स या नया चाहिए
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	इस कंप्यूटर पर उपलब्ध नहीं: Deckboy Windows पर NVIDIA और Intel ग्राफ़िक्स कार्ड से पूछता है
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	यह ग्राफ़िक्स कार्ड ऐसा कोई अपस्केलर नहीं देता जिसे Deckboy माँग सके (यह NVIDIA और Intel कार्ड से पूछता है)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	चित्र नहीं बदला: NVIDIA ऐप में Video Super Resolution चालू करो (सिस्टम > वीडियो)। इसे RTX ग्राफ़िक्स कार्ड चाहिए
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	अपने आकार से बड़ा खींचा गया चित्र बजते समय ग्राफ़िक्स कार्ड के अपने अपस्केलर से गुज़रता है: Windows पर NVIDIA का RTX Video Super Resolution या Intel का। प्रभावों के बिना 8-bit SDR वीडियो

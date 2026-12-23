@@ -6763,3 +6763,16 @@ Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take
 opening the plugin...	apertura del plugin...
 {1} is still loading: it may be waiting on a window of its own	{1} sta ancora caricando: forse aspetta una sua finestra
 {1} has not opened: the render goes on without it	{1} non si è aperto: il rendering continua senza
+live upscale	upscaling in onda
+Live upscale: {1}	Upscaling in onda: {1}
+the driver refused {1}	il driver ha rifiutato {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS o PROBE
+Intel video super resolution	Super risoluzione video Intel
+needs the Direct3D 11 renderer	richiede il renderer Direct3D 11
+live upscale: video file cues only	upscaling in onda: solo cue da file video
+no output is open to ask its graphics card	nessuna uscita è aperta per interrogarne la scheda grafica
+the picture did not change: Intel's upscaler needs Xe graphics or later	l'immagine non è cambiata: l'upscaler di Intel richiede grafica Xe o successiva
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	non disponibile su questo computer: Deckboy interroga le schede grafiche NVIDIA e Intel su Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	questa scheda grafica non offre un upscaler che Deckboy possa richiedere (interroga schede NVIDIA e Intel)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	l'immagine non è cambiata: attiva Video Super Resolution nell'app NVIDIA (Sistema > Video). Richiede una scheda grafica RTX
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Disegnata più grande della sua dimensione, l'immagine passa per l'upscaler della scheda grafica mentre suona: RTX Video Super Resolution di NVIDIA o quello di Intel, su Windows. Video 8-bit SDR senza effetti

@@ -6768,3 +6768,16 @@ Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take
 opening the plugin...	abriendo el plugin...
 {1} is still loading: it may be waiting on a window of its own	{1} sigue cargando: puede que esté esperando su propia ventana
 {1} has not opened: the render goes on without it	{1} no se ha abierto: el renderizado sigue sin él
+live upscale	escalado en vivo
+Live upscale: {1}	Escalado en vivo: {1}
+the driver refused {1}	el controlador rechazó {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS o PROBE
+Intel video super resolution	Superresolución de vídeo de Intel
+needs the Direct3D 11 renderer	necesita el renderizador Direct3D 11
+live upscale: video file cues only	escalado en vivo: solo cues de archivo de vídeo
+no output is open to ask its graphics card	no hay ninguna salida abierta para preguntar a su tarjeta gráfica
+the picture did not change: Intel's upscaler needs Xe graphics or later	la imagen no cambió: el escalador de Intel necesita gráficos Xe o posteriores
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	no disponible en este ordenador: Deckboy pregunta a tarjetas gráficas NVIDIA e Intel en Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	esta tarjeta gráfica no ofrece ningún escalador que Deckboy pueda pedir (pregunta a tarjetas NVIDIA e Intel)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	la imagen no cambió: activa Video Super Resolution en la app de NVIDIA (Sistema > Vídeo). Necesita una tarjeta gráfica RTX
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Si se dibuja más grande que su tamaño, la imagen pasa por el escalador de la propia tarjeta gráfica mientras toca: RTX Video Super Resolution de NVIDIA o el de Intel, en Windows. Vídeo SDR de 8 bits sin efectos

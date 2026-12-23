@@ -6709,3 +6709,16 @@ Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take
 opening the plugin...	ke wehe nei i ka polokalamu hoʻohui...
 {1} is still loading: it may be waiting on a window of its own	ke hoʻouka mau nei ʻo {1}: ke kali paha ia i kona puka aniani ponoʻī
 {1} has not opened: the render goes on without it	ʻAʻole i wehe ʻo {1}: hoʻomau ka hoʻopuka me ka loaʻa ʻole ona
+live upscale	hoʻonui ola
+Live upscale: {1}	Hoʻonui ola: {1}
+the driver refused {1}	ua hōʻole ka polokalamu hoʻokele iā {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS a i ʻole PROBE
+Intel video super resolution	Kikoʻī kiʻekiʻe wikiō o Intel
+needs the Direct3D 11 renderer	pono ka mea kaha kiʻi Direct3D 11
+live upscale: video file cues only	hoʻonui ola: nā cue faila wikiō wale nō
+no output is open to ask its graphics card	ʻaʻohe puka i wehe ʻia e nīnau ai i kona kāleka kiʻi
+the picture did not change: Intel's upscaler needs Xe graphics or later	ʻaʻole i loli ke kiʻi: pono ka mea hoʻonui o Intel i nā kiʻi Xe a i ʻole hou aku
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	ʻaʻole hāʻawi ʻia ma kēia kamepiula: nīnau ʻo Deckboy i nā kāleka kiʻi NVIDIA a me Intel ma Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	ʻaʻohe mea hoʻonui ma kēia kāleka kiʻi e hiki ai iā Deckboy ke noi (nīnau ʻo ia i nā kāleka NVIDIA a me Intel)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	ʻaʻole i loli ke kiʻi: e hoʻā iā Video Super Resolution ma ka polokalamu NVIDIA (ʻŌnaehana > Wikiō). Pono he kāleka kiʻi RTX
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Ke kahakiʻi ʻia ma mua o kona nui ponoʻī, hele ke kiʻi ma o ka mea hoʻonui ponoʻī o ke kāleka kiʻi i kona hoʻokani ʻana: ka RTX Video Super Resolution o NVIDIA a i ʻole ko Intel, ma Windows. Wikiō 8-bit SDR me ka ʻole o nā hopena

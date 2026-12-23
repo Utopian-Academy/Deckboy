@@ -6829,3 +6829,16 @@ Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take
 opening the plugin...	در حال باز کردن افزونه...
 {1} is still loading: it may be waiting on a window of its own	{1} هنوز در حال بارگذاری است: شاید منتظر پنجرهٔ خودش باشد
 {1} has not opened: the render goes on without it	{1} باز نشد: رندر بدون آن ادامه دارد
+live upscale	بزرگ‌نمایی زنده
+Live upscale: {1}	بزرگ‌نمایی زنده: {1}
+the driver refused {1}	درایور {1} را نپذیرفت
+ON, OFF, STATUS or PROBE	ON، OFF، STATUS یا PROBE
+Intel video super resolution	وضوح فوق‌العادهٔ ویدیوی Intel
+needs the Direct3D 11 renderer	به رندرکنندهٔ Direct3D 11 نیاز دارد
+live upscale: video file cues only	بزرگ‌نمایی زنده: فقط کیوهای فایل ویدیو
+no output is open to ask its graphics card	هیچ خروجی بازی نیست تا از کارت گرافیکش پرسیده شود
+the picture did not change: Intel's upscaler needs Xe graphics or later	تصویر تغییر نکرد: بزرگ‌نمای Intel به گرافیک Xe یا جدیدتر نیاز دارد
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	روی این رایانه ارائه نمی‌شود: Deckboy روی Windows از کارت‌های گرافیک NVIDIA و Intel می‌پرسد
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	این کارت گرافیک بزرگ‌نمایی ندارد که Deckboy بتواند درخواست کند (از کارت‌های NVIDIA و Intel می‌پرسد)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	تصویر تغییر نکرد: Video Super Resolution را در برنامهٔ NVIDIA روشن کن (سیستم > ویدیو). به کارت گرافیک RTX نیاز دارد
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	وقتی تصویر بزرگ‌تر از اندازهٔ خودش ترسیم شود، هنگام پخش از بزرگ‌نمای خودِ کارت گرافیک می‌گذرد: RTX Video Super Resolution از NVIDIA یا نمونهٔ Intel، روی Windows. ویدیوی SDR هشت‌بیتی بدون افکت

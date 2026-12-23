@@ -6802,3 +6802,16 @@ Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take
 opening the plugin...	άνοιγμα του πρόσθετου...
 {1} is still loading: it may be waiting on a window of its own	το {1} φορτώνει ακόμα: ίσως περιμένει δικό του παράθυρο
 {1} has not opened: the render goes on without it	Το {1} δεν άνοιξε: η απόδοση συνεχίζει χωρίς αυτό
+live upscale	ζωντανή κλιμάκωση
+Live upscale: {1}	Ζωντανή κλιμάκωση: {1}
+the driver refused {1}	το πρόγραμμα οδήγησης απέρριψε {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS ή PROBE
+Intel video super resolution	υπερανάλυση βίντεο της Intel
+needs the Direct3D 11 renderer	χρειάζεται τη μηχανή απόδοσης Direct3D 11
+live upscale: video file cues only	ζωντανή κλιμάκωση: μόνο cue αρχείων βίντεο
+no output is open to ask its graphics card	καμία έξοδος ανοιχτή για να ρωτηθεί η κάρτα γραφικών της
+the picture did not change: Intel's upscaler needs Xe graphics or later	η εικόνα δεν άλλαξε: η κλιμάκωση της Intel θέλει γραφικά Xe ή νεότερα
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	δεν προσφέρεται σε αυτόν τον υπολογιστή: το Deckboy ρωτά κάρτες γραφικών NVIDIA και Intel στα Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	αυτή η κάρτα γραφικών δεν προσφέρει κλιμάκωση που να μπορεί να ζητήσει το Deckboy (ρωτά κάρτες NVIDIA και Intel)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	η εικόνα δεν άλλαξε: ενεργοποιήστε το Video Super Resolution στην εφαρμογή NVIDIA (Σύστημα > Βίντεο). Χρειάζεται κάρτα γραφικών RTX
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Σχεδιασμένη μεγαλύτερη από το δικό της μέγεθος, η εικόνα περνά από την κλιμάκωση της ίδιας της κάρτας γραφικών καθώς παίζει: το RTX Video Super Resolution της NVIDIA ή της Intel, στα Windows. Βίντεο 8-bit SDR χωρίς εφέ

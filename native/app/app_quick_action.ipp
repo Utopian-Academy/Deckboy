@@ -672,6 +672,11 @@
         if (cue) setSelectedLockToScreen(!cue->lockToScreen);
         break;
       }
+      case QuickAction::ToggleLiveUpscale: {
+        const Cue* cue = selectedCuePtr();
+        if (cue) setSelectedLiveUpscale(!cue->liveUpscale);
+        break;
+      }
       case QuickAction::ToggleCueAudio:   toggleSelectedAudioEnabled(); break;
       case QuickAction::ToggleNextTransition: toggleSelectedTransitionToNext(); break;
       case QuickAction::ToggleFadeIn:    toggleSelectedFadeEnabled(true); break;

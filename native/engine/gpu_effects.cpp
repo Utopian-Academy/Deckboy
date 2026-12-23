@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <memory>
 #include <atomic>
+#include <chrono>
 #include <thread>
 #include <cmath>
 #include <cstdlib>
@@ -1059,6 +1060,7 @@ struct D3DSlot : SlotBase {
   int vpInW = 0, vpInH = 0, vpOutW = 0, vpOutH = 0;
   DXGI_FORMAT vpInFormat = DXGI_FORMAT_UNKNOWN;
   unsigned vpColorspace = 0;
+  int vpSuperRes = 0;                       // the card's own upscaler asked for on vp (LiveUpscaleEngine)
   ID3D11Texture2D* vpSource = nullptr;      // the decoder array the views below are of (borrowed)
   std::map<int, ID3D11VideoProcessorInputView*> vpInViews;   // by array slice
   ID3D11ShaderResourceView* nv12Luma = nullptr;
@@ -1153,6 +1155,10 @@ struct GpuEffects {
   ID3D11Buffer* constants = nullptr;
   std::map<int, D3DSlot> d3dSlots;
   std::map<std::uint64_t, IsfD3D> isfD3d;   // by shader id
+  // LIVE UPSCALE: what liveUpscaleProbe found on this device (probed once,
+  // and again when asked).
+  bool upscaleProbed = false;
+  LiveUpscaleReport upscale;
 #endif
 #if SDL_VERSION_ATLEAST(3, 4, 0)
   SDL_GPUDevice* gpu = nullptr;
@@ -1314,6 +1320,7 @@ void releaseVp(D3DSlot& s) {
   s.vpInW = s.vpInH = s.vpOutW = s.vpOutH = 0;
   s.vpInFormat = DXGI_FORMAT_UNKNOWN;
   s.vpColorspace = 0;
+  s.vpSuperRes = 0;
 }
 
 void releaseNv12Views(D3DSlot& s) {
@@ -2112,19 +2119,77 @@ DXGI_COLOR_SPACE_TYPE vpInputColorSpace(unsigned colorspace, int width) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// LIVE UPSCALE: the graphics card's own video super resolution, asked for on a
+// Direct3D 11 video processor through each maker's published extension (the
+// ones web browsers use). NVIDIA: RTX Video Super Resolution (RTX 20 series
+// and later; the NVIDIA app's System > Video > Video Super Resolution must be
+// on). Intel: its video super resolution (Xe graphics and later). A driver can
+// accept the request and still do nothing, so liveUpscaleProbe scales a test
+// picture with it off and on and says whether the picture changed.
+const GUID kNvidiaPpeGuid = {0xd43ce1b3, 0x1f4b, 0x48ac, {0xba, 0xee, 0xc3, 0xc2, 0x53, 0x75, 0xe6, 0xf7}};
+const GUID kIntelVpeGuid = {0xedd1d4b9, 0x8659, 0x4cbc, {0xa4, 0xd6, 0x98, 0x31, 0xa2, 0x16, 0x3a, 0xc3}};
+
+int superResEngineFor(ID3D11Device* device, std::string* adapterName = nullptr) {
+  IDXGIDevice* dxgi = nullptr;
+  IDXGIAdapter* adapter = nullptr;
+  DXGI_ADAPTER_DESC desc {};
+  int engine = static_cast<int>(LiveUpscaleEngine::None);
+  if (device && SUCCEEDED(device->QueryInterface(__uuidof(IDXGIDevice), reinterpret_cast<void**>(&dxgi))) &&
+      SUCCEEDED(dxgi->GetAdapter(&adapter)) && SUCCEEDED(adapter->GetDesc(&desc))) {
+    if (desc.VendorId == 0x10de) engine = static_cast<int>(LiveUpscaleEngine::Nvidia);
+    if (desc.VendorId == 0x8086) engine = static_cast<int>(LiveUpscaleEngine::Intel);
+    if (adapterName) {
+      char name[256] = {};
+      WideCharToMultiByte(CP_UTF8, 0, desc.Description, -1, name, sizeof(name) - 1, nullptr, nullptr);
+      *adapterName = name;
+    }
+  }
+  releaseCom(adapter);
+  releaseCom(dxgi);
+  return engine;
+}
+
+bool askSuperResolution(ID3D11VideoContext* videoContext, ID3D11VideoProcessor* vp, int engine) {
+  if (engine == static_cast<int>(LiveUpscaleEngine::Nvidia)) {
+    struct {
+      UINT version;   // 1
+      UINT method;    // 2: super resolution
+      UINT enable;
+    } ext {1, 2, 1};
+    return SUCCEEDED(videoContext->VideoProcessorSetStreamExtension(vp, 0, &kNvidiaPpeGuid, sizeof(ext), &ext));
+  }
+  if (engine == static_cast<int>(LiveUpscaleEngine::Intel)) {
+    struct {
+      UINT function;
+      void* param;
+    } ext {};
+    UINT version = 3;           // the interface version
+    UINT mode = 1;              // pre-processing
+    UINT scaling = 2;           // super resolution
+    ext = {0x01, &version};
+    if (FAILED(videoContext->VideoProcessorSetOutputExtension(vp, &kIntelVpeGuid, sizeof(ext), &ext))) return false;
+    ext = {0x20, &mode};
+    if (FAILED(videoContext->VideoProcessorSetOutputExtension(vp, &kIntelVpeGuid, sizeof(ext), &ext))) return false;
+    ext = {0x37, &scaling};
+    return SUCCEEDED(videoContext->VideoProcessorSetStreamExtension(vp, 0, &kIntelVpeGuid, sizeof(ext), &ext));
+  }
+  return false;
+}
+
 // Converts slice `subresource` of `source` into slot.vpOut (w x h, RGBA8).
-bool videoProcess(GpuEffects* g, D3DSlot& slot, ID3D11Texture2D* source, int subresource, DXGI_FORMAT format,
-                  int cw, int ch, int w, int h, unsigned colorspace) {
+bool videoProcessOn(ID3D11Device* device, ID3D11DeviceContext* context, D3DSlot& slot, ID3D11Texture2D* source, int subresource, DXGI_FORMAT format,
+                  int cw, int ch, int w, int h, unsigned colorspace, int superRes = 0) {
   ID3D11VideoDevice* videoDevice = nullptr;
   ID3D11VideoContext* videoContext = nullptr;
-  if (FAILED(g->device->QueryInterface(__uuidof(ID3D11VideoDevice), reinterpret_cast<void**>(&videoDevice))) ||
-      FAILED(g->context->QueryInterface(__uuidof(ID3D11VideoContext), reinterpret_cast<void**>(&videoContext)))) {
+  if (FAILED(device->QueryInterface(__uuidof(ID3D11VideoDevice), reinterpret_cast<void**>(&videoDevice))) ||
+      FAILED(context->QueryInterface(__uuidof(ID3D11VideoContext), reinterpret_cast<void**>(&videoContext)))) {
     releaseCom(videoDevice);
     return false;
   }
   bool ok = true;
   if (!slot.vp || slot.vpInW != cw || slot.vpInH != ch || slot.vpOutW != w || slot.vpOutH != h ||
-      slot.vpInFormat != format) {
+      slot.vpInFormat != format || slot.vpSuperRes != superRes) {
     releaseVp(slot);
     D3D11_VIDEO_PROCESSOR_CONTENT_DESC content {};
     content.InputFrameFormat = D3D11_VIDEO_FRAME_FORMAT_PROGRESSIVE;
@@ -2154,7 +2219,7 @@ bool videoProcess(GpuEffects* g, D3DSlot& slot, ID3D11Texture2D* source, int sub
       out.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
       D3D11_VIDEO_PROCESSOR_OUTPUT_VIEW_DESC outView {};
       outView.ViewDimension = D3D11_VPOV_DIMENSION_TEXTURE2D;
-      ok = SUCCEEDED(g->device->CreateTexture2D(&out, nullptr, &slot.vpOut)) &&
+      ok = SUCCEEDED(device->CreateTexture2D(&out, nullptr, &slot.vpOut)) &&
            SUCCEEDED(videoDevice->CreateVideoProcessorOutputView(slot.vpOut, slot.vpEnum, &outView, &slot.vpOutView));
     }
     if (ok) {
@@ -2170,9 +2235,11 @@ bool videoProcess(GpuEffects* g, D3DSlot& slot, ID3D11Texture2D* source, int sub
       videoContext->VideoProcessorSetStreamSourceRect(slot.vp, 0, TRUE, &sourceRect);
       videoContext->VideoProcessorSetStreamDestRect(slot.vp, 0, TRUE, &destRect);
       videoContext->VideoProcessorSetOutputTargetRect(slot.vp, TRUE, &destRect);
-    } else {
-      releaseVp(slot);
+      // The card's own upscaler: asked for once, on a processor of its own.
+      if (superRes != 0 && !askSuperResolution(videoContext, slot.vp, superRes)) ok = false;
+      slot.vpSuperRes = superRes;
     }
+    if (!ok) releaseVp(slot);
   }
   if (ok && slot.vpColorspace != colorspace) {
     ID3D11VideoContext1* videoContext1 = nullptr;
@@ -2227,6 +2294,11 @@ bool videoProcess(GpuEffects* g, D3DSlot& slot, ID3D11Texture2D* source, int sub
   releaseCom(videoDevice);
   return ok;
 }
+
+bool videoProcess(GpuEffects* g, D3DSlot& slot, ID3D11Texture2D* source, int subresource, DXGI_FORMAT format,
+                  int cw, int ch, int w, int h, unsigned colorspace, int superRes = 0) {
+  return videoProcessOn(g->device, g->context, slot, source, subresource, format, cw, ch, w, h, colorspace, superRes);
+}
 }  // namespace
 #endif
 
@@ -2263,6 +2335,342 @@ SDL_Texture* runGpuEffectsDecoded(GpuEffects* g, int slot, void* texture2D, int 
   (void) slot; (void) subresource; (void) shrink; (void) colorspace; (void) stack; (void) ctx;
   return nullptr;
 #endif
+}
+
+// ---------------------------------------------------------------------------
+// LIVE UPSCALE (see the header).
+const char* liveUpscaleEngineName(LiveUpscaleEngine engine) {
+  switch (engine) {
+    case LiveUpscaleEngine::Nvidia: return "RTX Video Super Resolution";
+    case LiveUpscaleEngine::Intel: return "Intel video super resolution";
+    default: return "";
+  }
+}
+
+#ifdef _WIN32
+namespace {
+constexpr int kProbeW = 640, kProbeH = 360, kProbeOutW = 1920, kProbeOutH = 1080;
+
+// A soft, video-like test picture: a gradient, discs, fine stripes and rows
+// of small blocks (like text), blurred a little, with a colour patch. Edges an
+// upscaler sharpens and a plain scale does not.
+std::vector<std::uint8_t> probePicture(int w, int h) {
+  std::vector<float> y(static_cast<std::size_t>(w) * h);
+  for (int j = 0; j < h; ++j) {
+    for (int i = 0; i < w; ++i) {
+      float v = 50.0f + 110.0f * static_cast<float>(i) / static_cast<float>(w);
+      const float discs[3][3] = {{0.22f, 0.35f, 0.12f}, {0.55f, 0.62f, 0.18f}, {0.82f, 0.30f, 0.08f}};
+      for (const auto& d : discs) {
+        const float dx = static_cast<float>(i) - d[0] * w, dy = static_cast<float>(j) - d[1] * h;
+        const float edge = d[2] * h - std::sqrt(dx * dx + dy * dy);
+        v += 90.0f * std::clamp(edge * 0.6f + 0.5f, 0.0f, 1.0f) * (v > 140.0f ? -1.0f : 1.0f);
+      }
+      if (i > w * 0.05f && i < w * 0.4f && j > h * 0.7f && j < h * 0.95f) {
+        v = 128.0f + 70.0f * std::sin(static_cast<float>(i + j) * 0.55f);
+      }
+      if (i > w * 0.5f && i < w * 0.95f && j > h * 0.78f && j < h * 0.93f && (i / 4) % 3 != 0 && (j / 5) % 2 == 0) {
+        v = 230.0f;
+      }
+      y[static_cast<std::size_t>(j) * w + i] = v;
+    }
+  }
+  std::vector<std::uint8_t> nv12(static_cast<std::size_t>(w) * h * 3 / 2, 128);
+  for (int j = 0; j < h; ++j) {
+    for (int i = 0; i < w; ++i) {
+      float sum = 0.0f;
+      int n = 0;
+      for (int b = -1; b <= 1; ++b) {
+        for (int a = -1; a <= 1; ++a) {
+          const int x = std::clamp(i + a, 0, w - 1), z = std::clamp(j + b, 0, h - 1);
+          sum += y[static_cast<std::size_t>(z) * w + x];
+          ++n;
+        }
+      }
+      nv12[static_cast<std::size_t>(j) * w + i] = static_cast<std::uint8_t>(std::clamp(sum / n, 16.0f, 235.0f));
+    }
+  }
+  std::uint8_t* uv = nv12.data() + static_cast<std::size_t>(w) * h;
+  for (int j = 0; j < h / 2; ++j) {
+    for (int i = 0; i < w / 2; ++i) {
+      if (i > w / 8 && i < w / 4 && j > h / 16 && j < h / 6) {
+        uv[static_cast<std::size_t>(j) * w + i * 2] = 90;
+        uv[static_cast<std::size_t>(j) * w + i * 2 + 1] = 190;
+      }
+    }
+  }
+  return nv12;
+}
+
+// Scales `nv12` (iw x ih) to kProbeOutW x kProbeOutH on `device` with the
+// card's upscaler off and on, and fills in the report. The two pictures go to
+// offOut / onOut (RGBA) when asked for.
+void probeOnDevice(ID3D11Device* device, ID3D11DeviceContext* context, LiveUpscaleReport& r,
+                   const std::vector<std::uint8_t>& nv12, int iw, int ih, std::vector<std::uint8_t>* offOut,
+                   std::vector<std::uint8_t>* onOut) {
+  r = {};
+  const int engine = superResEngineFor(device, &r.adapter);
+  r.engine = static_cast<LiveUpscaleEngine>(engine);
+  if (engine == static_cast<int>(LiveUpscaleEngine::None)) {
+    r.problem = "this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)";
+    return;
+  }
+  ID3D11VideoDevice* videoDevice = nullptr;
+  if (FAILED(device->QueryInterface(__uuidof(ID3D11VideoDevice), reinterpret_cast<void**>(&videoDevice)))) {
+    r.problem = "this graphics card's driver has no Direct3D 11 video processor";
+    return;
+  }
+  releaseCom(videoDevice);
+  D3D11_TEXTURE2D_DESC td {};
+  td.Width = static_cast<UINT>(iw);
+  td.Height = static_cast<UINT>(ih);
+  td.MipLevels = 1;
+  td.ArraySize = 1;
+  td.Format = DXGI_FORMAT_NV12;
+  td.SampleDesc.Count = 1;
+  td.Usage = D3D11_USAGE_DEFAULT;
+  td.BindFlags = D3D11_BIND_DECODER | D3D11_BIND_SHADER_RESOURCE;
+  D3D11_SUBRESOURCE_DATA init {nv12.data(), static_cast<UINT>(iw), 0};
+  ID3D11Texture2D* input = nullptr;
+  if (FAILED(device->CreateTexture2D(&td, &init, &input))) {
+    td.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+    if (FAILED(device->CreateTexture2D(&td, &init, &input))) {
+      r.problem = "the test picture could not be made on this graphics card";
+      return;
+    }
+  }
+  D3D11_TEXTURE2D_DESC sd {};
+  sd.Width = kProbeOutW;
+  sd.Height = kProbeOutH;
+  sd.MipLevels = 1;
+  sd.ArraySize = 1;
+  sd.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+  sd.SampleDesc.Count = 1;
+  sd.Usage = D3D11_USAGE_STAGING;
+  sd.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+  ID3D11Texture2D* staging = nullptr;
+  if (FAILED(device->CreateTexture2D(&sd, nullptr, &staging))) {
+    releaseCom(input);
+    r.problem = "the test picture could not be read back";
+    return;
+  }
+  std::vector<std::uint8_t> pictures[2];
+  bool ran[2] = {false, false};
+  for (int pass = 0; pass < 2; ++pass) {
+    D3DSlot slot;
+    const int superRes = pass == 0 ? 0 : engine;
+    bool ok = true;
+    double best = 1e9;
+    // A few times: a driver may set its upscaler up on the first frame.
+    for (int k = 0; k < 4 && ok; ++k) {
+      const auto t0 = std::chrono::steady_clock::now();
+      ok = videoProcessOn(device, context, slot, input, 0, DXGI_FORMAT_NV12, iw, ih, kProbeOutW, kProbeOutH,
+                          static_cast<unsigned>(SDL_COLORSPACE_BT709_LIMITED), superRes);
+      if (!ok) break;
+      context->CopyResource(staging, slot.vpOut);
+      D3D11_MAPPED_SUBRESOURCE mapped {};
+      if (FAILED(context->Map(staging, 0, D3D11_MAP_READ, 0, &mapped))) {
+        ok = false;
+        break;
+      }
+      if (k == 3) {
+        pictures[pass].resize(static_cast<std::size_t>(kProbeOutW) * kProbeOutH * 4);
+        for (int row = 0; row < kProbeOutH; ++row) {
+          std::memcpy(pictures[pass].data() + static_cast<std::size_t>(row) * kProbeOutW * 4,
+                      static_cast<const std::uint8_t*>(mapped.pData) + static_cast<std::size_t>(row) * mapped.RowPitch,
+                      static_cast<std::size_t>(kProbeOutW) * 4);
+        }
+      }
+      context->Unmap(staging, 0);
+      best = std::min(best, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+    }
+    releaseVp(slot);
+    ran[pass] = ok;
+    (pass == 0 ? r.offMs : r.onMs) = ok ? best : 0.0;
+  }
+  releaseCom(staging);
+  releaseCom(input);
+  if (!ran[0]) {
+    r.problem = "this graphics card's video processor would not scale the test picture";
+    return;
+  }
+  r.accepted = ran[1];
+  if (!r.accepted) {
+    r.problem = std::string("the driver refused ") + liveUpscaleEngineName(r.engine);
+    return;
+  }
+  double sum = 0.0;
+  const std::size_t n = pictures[0].size();
+  for (std::size_t i = 0; i < n; i += 4) {
+    for (int c = 0; c < 3; ++c) sum += std::abs(int(pictures[0][i + c]) - int(pictures[1][i + c]));
+  }
+  r.difference = n ? sum / (static_cast<double>(n) / 4.0 * 3.0) : 0.0;
+  r.works = r.difference > 0.05;
+  if (!r.works) {
+    r.problem = r.engine == LiveUpscaleEngine::Nvidia
+                  ? "the driver took the request but the picture did not change: turn on Video Super Resolution "
+                    "in the NVIDIA app (System > Video). It needs an RTX graphics card"
+                  : "the driver took the request but the picture did not change: Intel's upscaler needs Xe "
+                    "graphics or later";
+  }
+  if (offOut) *offOut = std::move(pictures[0]);
+  if (onOut) *onOut = std::move(pictures[1]);
+}
+
+bool writeProbePpm(const std::string& path, const std::vector<std::uint8_t>& rgba) {
+  if (rgba.size() != static_cast<std::size_t>(kProbeOutW) * kProbeOutH * 4) return false;
+  FILE* f = std::fopen(path.c_str(), "wb");
+  if (!f) return false;
+  std::fprintf(f, "P6\n%d %d\n255\n", kProbeOutW, kProbeOutH);
+  std::vector<std::uint8_t> row(static_cast<std::size_t>(kProbeOutW) * 3);
+  for (int y = 0; y < kProbeOutH; ++y) {
+    for (int x = 0; x < kProbeOutW; ++x) {
+      for (int c = 0; c < 3; ++c) row[x * 3 + c] = rgba[(static_cast<std::size_t>(y) * kProbeOutW + x) * 4 + c];
+    }
+    std::fwrite(row.data(), 1, row.size(), f);
+  }
+  return std::fclose(f) == 0;
+}
+}  // namespace
+#endif
+
+LiveUpscaleReport liveUpscaleProbe(GpuEffects* g, bool again) {
+  LiveUpscaleReport none;
+#ifdef _WIN32
+  if (!g || !g->device || !g->context) {
+    none.problem = "needs the Direct3D 11 renderer";
+    return none;
+  }
+  if (!g->upscaleProbed || again) {
+    if (g->renderer) SDL_FlushRenderer(g->renderer);
+    probeOnDevice(g->device, g->context, g->upscale, probePicture(kProbeW, kProbeH), kProbeW, kProbeH, nullptr,
+                  nullptr);
+    g->upscaleProbed = true;
+    // FOR A TEST ON A MACHINE WHOSE DESK CARD DOES NOT UPSCALE:
+    // DECKBOY_LIVE_UPSCALE_ASSUME=1 counts a card that took the request as
+    // working, so the draw path runs (with the processor's own scaling). It
+    // proves the plumbing, not the upscaler; tools/check_live_upscale.py says so.
+    const char* assume = std::getenv("DECKBOY_LIVE_UPSCALE_ASSUME");
+    if (assume && *assume == '1' && g->upscale.accepted && !g->upscale.works) {
+      g->upscale.works = true;
+      g->upscale.problem.clear();
+    }
+    std::cerr << "[live-upscale] " << g->upscale.adapter << ": "
+              << (g->upscale.works ? std::string(liveUpscaleEngineName(g->upscale.engine)) + " works"
+                                   : g->upscale.problem)
+              << " (difference " << g->upscale.difference << ")\n";
+  }
+  return g->upscale;
+#else
+  (void) g;
+  (void) again;
+  none.problem = "not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows";
+  return none;
+#endif
+}
+
+SDL_Texture* runGpuUpscaleDecoded(GpuEffects* g, int slot, void* texture2D, int subresource, int srcW, int srcH,
+                                  int w, int h, unsigned colorspace) {
+#ifdef _WIN32
+  if (!g || !g->device || !texture2D || srcW < 16 || srcH < 16) return nullptr;
+  const LiveUpscaleReport report = liveUpscaleProbe(g);
+  if (!report.works) return nullptr;
+  auto* source = static_cast<ID3D11Texture2D*>(texture2D);
+  ID3D11Device* sourceDevice = nullptr;
+  source->GetDevice(&sourceDevice);
+  const bool sameDevice = sourceDevice == g->device;
+  releaseCom(sourceDevice);
+  if (!sameDevice) return nullptr;
+  D3D11_TEXTURE2D_DESC desc {};
+  source->GetDesc(&desc);
+  if (desc.Format != DXGI_FORMAT_NV12) return nullptr;
+  const int cw = srcW & ~1;
+  const int ch = srcH & ~1;
+  w = std::clamp(w & ~1, cw, 3840);
+  h = std::clamp(h & ~1, ch, 2160);
+  dropTrackerSlot(g, slot);   // this slot's picture is no longer the tracker's
+  bool ok = true;
+  fx::CueEffectContext ctx;
+  ctx.width = w;
+  ctx.height = h;
+  const std::vector<Pass> plan = makePlan({}, w, h, ctx, ok);
+  if (!ok) return nullptr;
+  D3DSlot& s = g->d3dSlots[slot];
+  if (!videoProcess(g, s, source, subresource, desc.Format, cw, ch, w, h, colorspace,
+                    static_cast<int>(report.engine))) {
+    return nullptr;
+  }
+  return d3d11Run(g, slot, nullptr, w, h, plan, nullptr, nullptr, s.vpOut);
+#else
+  (void) g; (void) slot; (void) texture2D; (void) subresource; (void) srcW; (void) srcH; (void) w; (void) h;
+  (void) colorspace;
+  return nullptr;
+#endif
+}
+
+std::vector<LiveUpscaleReport> liveUpscaleProbeEveryAdapter(const std::string& outDir,
+                                                            const std::vector<std::uint8_t>& nv12In, int w, int h) {
+  std::vector<LiveUpscaleReport> reports;
+#ifdef _WIN32
+  std::vector<std::uint8_t> nv12 = nv12In;
+  if (nv12.empty() || w < 16 || h < 16 || nv12.size() < static_cast<std::size_t>(w) * h * 3 / 2) {
+    w = kProbeW;
+    h = kProbeH;
+    nv12 = probePicture(w, h);
+  }
+  using CreateFactory = HRESULT(WINAPI*)(REFIID, void**);
+  HMODULE dxgiLib = LoadLibraryW(L"dxgi.dll");
+  HMODULE d3dLib = LoadLibraryW(L"d3d11.dll");
+  auto createFactory = dxgiLib ? reinterpret_cast<CreateFactory>(GetProcAddress(dxgiLib, "CreateDXGIFactory1")) : nullptr;
+  auto createDevice = d3dLib ? reinterpret_cast<PFN_D3D11_CREATE_DEVICE>(GetProcAddress(d3dLib, "D3D11CreateDevice"))
+                             : nullptr;
+  IDXGIFactory1* factory = nullptr;
+  if (!createFactory || !createDevice ||
+      FAILED(createFactory(__uuidof(IDXGIFactory1), reinterpret_cast<void**>(&factory)))) {
+    LiveUpscaleReport r;
+    r.problem = "Direct3D 11 is not available";
+    reports.push_back(r);
+    return reports;
+  }
+  for (UINT i = 0;; ++i) {
+    IDXGIAdapter1* adapter = nullptr;
+    if (factory->EnumAdapters1(i, &adapter) != S_OK) break;
+    DXGI_ADAPTER_DESC1 desc {};
+    adapter->GetDesc1(&desc);
+    if (desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) {
+      releaseCom(adapter);
+      continue;
+    }
+    ID3D11Device* device = nullptr;
+    ID3D11DeviceContext* context = nullptr;
+    LiveUpscaleReport r;
+    if (SUCCEEDED(createDevice(adapter, D3D_DRIVER_TYPE_UNKNOWN, nullptr,
+                               D3D11_CREATE_DEVICE_VIDEO_SUPPORT | D3D11_CREATE_DEVICE_BGRA_SUPPORT, nullptr, 0,
+                               D3D11_SDK_VERSION, &device, nullptr, &context))) {
+      std::vector<std::uint8_t> off, on;
+      probeOnDevice(device, context, r, nv12, w, h, outDir.empty() ? nullptr : &off,
+                    outDir.empty() ? nullptr : &on);
+      if (!outDir.empty()) {
+        const std::string base = outDir + "/adapter" + std::to_string(i);
+        writeProbePpm(base + "-off.ppm", off);
+        writeProbePpm(base + "-on.ppm", on);
+      }
+    } else {
+      char name[256] = {};
+      WideCharToMultiByte(CP_UTF8, 0, desc.Description, -1, name, sizeof(name) - 1, nullptr, nullptr);
+      r.adapter = name;
+      r.problem = "no Direct3D 11 video device on this card";
+    }
+    releaseCom(context);
+    releaseCom(device);
+    releaseCom(adapter);
+    reports.push_back(r);
+  }
+  releaseCom(factory);
+#else
+  (void) outDir; (void) nv12In; (void) w; (void) h;
+  reports.push_back(liveUpscaleProbe(nullptr));
+#endif
+  return reports;
 }
 
 // ---------------------------------------------------------------------------

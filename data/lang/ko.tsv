@@ -6815,3 +6815,16 @@ Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take
 opening the plugin...	플러그인 여는 중...
 {1} is still loading: it may be waiting on a window of its own	{1} 아직 불러오는 중: 자체 창을 기다리는 중일 수 있습니다
 {1} has not opened: the render goes on without it	{1}이(가) 열리지 않았어요: 렌더링은 이것 없이 계속돼요
+live upscale	라이브 업스케일
+Live upscale: {1}	라이브 업스케일: {1}
+the driver refused {1}	드라이버가 {1}을(를) 거부함
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS 또는 PROBE
+Intel video super resolution	Intel 비디오 초해상도
+needs the Direct3D 11 renderer	Direct3D 11 렌더러 필요
+live upscale: video file cues only	라이브 업스케일: 비디오 파일 큐만 가능
+no output is open to ask its graphics card	그래픽 카드를 확인할 출력이 열려 있지 않음
+the picture did not change: Intel's upscaler needs Xe graphics or later	영상이 바뀌지 않음: Intel 업스케일러는 Xe 그래픽 이상이 필요함
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	이 컴퓨터에서는 지원 안 됨: Deckboy는 Windows에서 NVIDIA와 Intel 그래픽 카드에 요청함
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	이 그래픽 카드에는 Deckboy가 요청할 수 있는 업스케일러가 없음 (NVIDIA와 Intel 카드에 요청함)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	영상이 바뀌지 않음: NVIDIA 앱에서 Video Super Resolution을 켜세요 (System > Video). RTX 그래픽 카드가 필요합니다
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	원래 크기보다 크게 그리기: 영상이 재생되는 동안 그래픽 카드 자체 업스케일러를 거칩니다. Windows의 NVIDIA RTX Video Super Resolution 또는 Intel 업스케일러. 효과 없는 8-bit SDR 비디오

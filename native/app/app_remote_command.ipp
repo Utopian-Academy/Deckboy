@@ -4525,6 +4525,40 @@
       remoteCommandDetail_ = "queued x" + std::to_string(scale) + " " + toLower(m);
       return;
     }
+    // LIVEUPSCALE [ON|OFF|STATUS|PROBE] on the selected cue: the graphics
+    // card's own upscaler (Cue::liveUpscale). STATUS says what an output is
+    // doing with it; PROBE asks the card again (after a driver setting).
+    if (command == "LIVEUPSCALE") {
+      Cue* cue = selectedCueMutable();
+      if (!cue || !cueDirectionApplies(*cue)) {
+        failRemoteCommand("select a video file cue first");
+        return;
+      }
+      const std::string v = parts.size() > 1 ? toUpper(parts[1]) : std::string("STATUS");
+      if (v == "ON" || v == "OFF") {
+        setSelectedLiveUpscale(v == "ON");
+      } else if (v != "STATUS" && v != "PROBE") {
+        failRemoteCommand("ON, OFF, STATUS or PROBE");
+        return;
+      }
+      const deckboy::gpu::LiveUpscaleReport report = liveUpscaleReport(v == "PROBE");
+      const LiveUpscaleSeen seen = liveUpscaleSeenFor(*cue);
+      static const char* kStates[] = {"none", "upscaling", "not_needed", "no_upscaler", "effects",
+                                      "not_8bit_sdr", "not_on_card", "failed"};
+      char numbers[96];
+      std::snprintf(numbers, sizeof(numbers), " factor=%.2f difference=%.3f off_ms=%.2f on_ms=%.2f", seen.factor,
+                    report.difference, report.offMs, report.onMs);
+      std::string adapter = report.adapter;
+      std::replace(adapter.begin(), adapter.end(), ' ', '_');
+      remoteCommandDetail_ = std::string("live_upscale=") + (cue->liveUpscale ? "on" : "off") +
+                             " state=" + kStates[static_cast<int>(seen.state)] +
+                             " engine=" + (report.engine == deckboy::gpu::LiveUpscaleEngine::Nvidia ? "nvidia"
+                                           : report.engine == deckboy::gpu::LiveUpscaleEngine::Intel ? "intel"
+                                                                                                      : "none") +
+                             " works=" + (report.works ? "1" : "0") + numbers +
+                             " adapter=" + (adapter.empty() ? std::string("none") : adapter);
+      return;
+    }
     if (command == "ENCODEPRESET") {
       if (parts.size() < 2) {
         failRemoteCommand("preset: delivery | proxy | match | datamosh");
