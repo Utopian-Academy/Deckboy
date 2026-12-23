@@ -6816,3 +6816,9 @@ YOUR LINES	جملك
 QUIET	صامت
 Add a line	أضف جملة
 what Deckboy says, one line at a time	ما يقوله Deckboy، جملة في كل مرة
+making {1}%	جارٍ الإنشاء {1}%
+no upscaler	لا أداة تكبير
+upscale copy	نسخة مُكبَّرة
+upscale queued: the copy arrives as a new cue after this one	التكبير في الانتظار: تصل النسخة ككيو جديد بعد هذا الكيو
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	نسخة أوضح وأكبر يصنعها Real-ESRGAN في طابور المُرمِّز. تصل ككيو جديد بعد هذا الكيو، الذي يحتفظ بملفه
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	يحتاج التكبير إلى Real-ESRGAN: من github.com/xinntao/Real-ESRGAN، قسم Releases، نزّل ملف zip الخاص بـ realesrgan-ncnn-vulkan لهذا الحاسوب وضع البرنامج ومجلد models الخاص به في {1}

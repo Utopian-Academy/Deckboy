@@ -6757,3 +6757,9 @@ YOUR LINES	TUS FRASES
 QUIET	CALLADO
 Add a line	Añadir una frase
 what Deckboy says, one line at a time	lo que dice Deckboy, una frase a la vez
+making {1}%	creando {1}%
+no upscaler	sin reescalador
+upscale copy	copia reescalada
+upscale queued: the copy arrives as a new cue after this one	reescalado en cola: la copia llega como un cue nuevo después de este
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Una copia más nítida y grande que hace Real-ESRGAN en la cola del codificador. Llega como un cue nuevo después de este, que se queda con su archivo
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Para reescalar hace falta Real-ESRGAN: en github.com/xinntao/Real-ESRGAN, Releases, coge el zip realesrgan-ncnn-vulkan para este ordenador y pon el programa y su carpeta models en {1}

@@ -3139,3 +3139,38 @@ kmr	OH
 da	GRIN
 da	TIPS
 *	STATUS | EYES BARS|DOTS|WIDE|SLEEPY | MOUTH SMILE|GRIN|FLAT|OH | SIZE 60-150 | COLOUR THEME|<name> | STARS ON|OFF | MOVEMENT STILL|CALM|NORMAL|LIVELY | MOODS ON|OFF | POKES ON|OFF | TALK TIPS|YOURS|BOTH|QUIET | LINE ADD <text> | LINE CLEAR | LINES | RESET
+ar	x{1} {2}
+bg	x{1} {2}
+ckb	x{1} {2}
+da	x{1} {2}
+de	x{1} {2}
+el	x{1} {2}
+es-CU	x{1} {2}
+es	x{1} {2}
+fa	x{1} {2}
+fi	x{1} {2}
+fr	x{1} {2}
+gd	x{1} {2}
+haw	x{1} {2}
+hi	x{1} {2}
+is	x{1} {2}
+it	x{1} {2}
+ja	x{1} {2}
+kab	x{1} {2}
+kmr	x{1} {2}
+ko	x{1} {2}
+lo	x{1} {2}
+lum	x{1} {2}
+nl	x{1} {2}
+lt	x{1} {2}
+pap-AW	x{1} {2}
+pl	x{1} {2}
+pt-BR	x{1} {2}
+ru	x{1} {2}
+tr	x{1} {2}
+uk	x{1} {2}
+vi	x{1} {2}
+zgh	x{1} {2}
+zh-Hans	x{1} {2}
+zh-Hant	x{1} {2}
+zu	x{1} {2}

@@ -6710,3 +6710,9 @@ YOUR LINES	ປະໂຫຍກຂອງເຈົ້າ
 QUIET	ງຽບ
 Add a line	ເພີ່ມປະໂຫຍກ
 what Deckboy says, one line at a time	ສິ່ງທີ່ Deckboy ເວົ້າ, ເທື່ອລະປະໂຫຍກ
+making {1}%	ກຳລັງສ້າງ {1}%
+no upscaler	ບໍ່ມີຕົວຂະຫຍາຍ
+upscale copy	ສ້າງສຳເນົາຂະຫຍາຍ
+upscale queued: the copy arrives as a new cue after this one	ຂະຫຍາຍເຂົ້າແຖວລໍຖ້າແລ້ວ: ສຳເນົາຈະມາເປັນ cue ໃໝ່ຫຼັງ cue ນີ້
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	ສຳເນົາທີ່ຄົມ ແລະ ໃຫຍ່ຂຶ້ນ ສ້າງໂດຍ Real-ESRGAN ໃນແຖວລໍຖ້າຂອງຕົວເຂົ້າລະຫັດ. ມັນຈະມາເປັນ cue ໃໝ່ຫຼັງ cue ນີ້, ເຊິ່ງຍັງເກັບໄຟລ໌ຂອງມັນໄວ້
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	ການຂະຫຍາຍຕ້ອງໃຊ້ Real-ESRGAN: ຈາກ github.com/xinntao/Real-ESRGAN, Releases, ເອົາໄຟລ໌ zip realesrgan-ncnn-vulkan ສຳລັບຄອມພິວເຕີນີ້ ແລ້ວວາງໂປຣແກຣມ ແລະ ໂຟນເດີ models ຂອງມັນໄວ້ໃນ {1}

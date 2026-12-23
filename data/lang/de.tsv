@@ -6748,3 +6748,9 @@ YOUR LINES	DEINE SÄTZE
 QUIET	STUMM
 Add a line	Satz hinzufügen
 what Deckboy says, one line at a time	was Deckboy sagt, ein Satz nach dem anderen
+making {1}%	wird erstellt {1}%
+no upscaler	kein Upscaler
+upscale copy	hochskalierte Kopie
+upscale queued: the copy arrives as a new cue after this one	Hochskalierung eingereiht: Die Kopie kommt als neuer Cue nach diesem
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Eine schärfere, größere Kopie, erstellt von Real-ESRGAN in der Encoder-Warteschlange. Sie kommt als neuer Cue nach diesem, der seine Datei behält
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Hochskalieren braucht Real-ESRGAN: Auf github.com/xinntao/Real-ESRGAN unter Releases das realesrgan-ncnn-vulkan-Zip für diesen Computer laden und das Programm samt seinem models-Ordner in {1} legen

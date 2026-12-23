@@ -6529,3 +6529,9 @@ Add a line	Pridėti eilutę
 what Deckboy says, one line at a time	ką sako Deckboy, po vieną eilutę
 PATTERN@tracker	PATTERN
 TRACKER	TREKERIS
+making {1}%	kuriama {1}%
+no upscaler	nėra didintuvo
+upscale copy	padidinta kopija
+upscale queued: the copy arrives as a new cue after this one	padidinimas eilėje: kopija atsiras kaip naujas ženklas po šio
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Ryškesnė, didesnė kopija, kurią Real-ESRGAN sukuria koduotuvo eilėje. Ji atsiras kaip naujas ženklas po šio, kuris išlaiko savo failą
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Didinimui reikia Real-ESRGAN: iš github.com/xinntao/Real-ESRGAN, Releases, atsisiųskite realesrgan-ncnn-vulkan zip šiam kompiuteriui ir įdėkite programą bei jos models aplanką į {1}

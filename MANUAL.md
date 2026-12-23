@@ -660,6 +660,35 @@ Companion: `DIRECTION [FORWARD|REVERSE|BOUNCE|STATUS]` on the selected cue.
 STATUS answers with the direction, whether the copy is `ready`, `making` or
 `missing`, its length, the trim and the copy's file.
 
+### Upscale: a sharper, bigger copy
+
+A video cue's **upscale** rows make a sharper, bigger copy of its file with
+Real-ESRGAN, an AI upscaler that runs on the graphics card. **upscale** picks
+how much bigger (`x2`, `x3` or `x4`) and for what: **general** for camera and
+film pictures, **animation** for drawn ones. **upscale copy** makes it: the row
+says `queued`, then `making 40%`, and the copy arrives as a **new cue right
+after this one**, named `(upscaled x2)`. The original cue keeps its own file.
+The copy has the original's sound, every frame at the same rate, and is never
+bigger than 3840x2160. It is made in the encoder queue, in `_converted/` beside
+the show.
+
+An upscaler makes detail up rather than finding it: the copy looks much
+sharper than the same clip scaled up the ordinary way, and fine texture in it
+is the model's guess. It can also make motion blur look crisp. It takes time:
+a two-second clip at 320x180 took about twenty seconds on an RTX 4070 laptop.
+While it works, the frames wait on the drive as pictures; a job the drive has
+no room for is refused before it starts.
+
+Deckboy does not include Real-ESRGAN. If the row says `no upscaler`, click it:
+it says where to put it. From github.com/xinntao/Real-ESRGAN, under Releases,
+take the `realesrgan-ncnn-vulkan` zip for your computer (Windows, macOS or
+Ubuntu) and put the program and its `models` folder in a folder named
+`upscaler` beside Deckboy. `DECKBOY_UPSCALER` can name another place.
+
+Companion: `UPSCALE 2|3|4 [GENERAL|ANIMATION]` on the selected cue, and
+`UPSCALE STATUS`, which says whether the upscaler was found, how many jobs
+there are and how far the running one is.
+
 ### Lock to screen
 
 A clip a hair off the screen's rate (59.94 fps on a 60 Hz screen, 60 on 59.94,

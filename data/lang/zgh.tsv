@@ -6736,3 +6736,9 @@ YOUR LINES	ⵜⵉⴼⵔⴰⵙ ⵏⵏⴽ
 QUIET	ⵙⵙⵓⵙⵎ
 Add a line	ⵔⵏⵓ ⵜⴰⴼⵔⵓⵙⵜ
 what Deckboy says, one line at a time	ⴰⵢⵏⵏⴰ ⵉⵜⵜⵉⵏⵉ Deckboy, ⵢⴰⵜ ⵜⴰⴼⵔⵓⵙⵜ ⵙ ⵢⴰⵜ
+making {1}%	ⴰⵔ ⵉⵜⵜⵓⵙⴽⴰⵔ {1}%
+no upscaler	ⵓⵔ ⵉⵍⵍⵉ ⵓⵙⵎⵖⵔ
+upscale copy	ⵙⴽⵔ ⴰⵏⵖⴰⵍ ⵉⵜⵜⵓⵙⵎⵖⵔⵏ
+upscale queued: the copy arrives as a new cue after this one	ⴰⵙⵎⵖⵔ ⵖ ⵜⴱⴷⴰⵔⵜ ⵏ ⵓⵔⴰⵊⵓ: ⴰⵏⵖⴰⵍ ⴰⴷ ⵢⴰⵡⴹ ⵙ cue ⴰⵎⴰⵢⵏⵓ ⴷⴼⴼⵉⵔ cue ⴰⴷ
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	ⴰⵏⵖⴰⵍ ⵉⵎⵇⵇⵓⵔⵏ, ⵉⴼⴼⵓⵖⵏ ⵓⴳⴳⴰⵔ, ⵉⵙⴽⵔ ⵜ Real-ESRGAN ⵖ ⵜⴱⴷⴰⵔⵜ ⵏ ⵓⵔⴰⵊⵓ ⵏ ⵓⵙⵏⴳⵍⵎ. ⴰⵔ ⵢⴰⵡⵜ ⵙ cue ⴰⵎⴰⵢⵏⵓ ⴷⴼⴼⵉⵔ cue ⴰⴷ, ⵍⵍⵉ ⵉⵃⴹⴰⵏ ⴰⴼⴰⵢⵍⵓ ⵏⵏⵙ
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	ⴰⵙⵎⵖⵔ ⵉⵅⵚⵚⴰ ⴰⵙ Real-ESRGAN: ⵣⵖ github.com/xinntao/Real-ESRGAN, Releases, ⴰⵙⵉ zip realesrgan-ncnn-vulkan ⵉ ⵓⵙⵍⴽⵉⵎ ⴰⴷ ⵜⵙⵔⵙⴷ ⴰⵖⴰⵡⴰⵙ ⴷ ⵓⴽⴰⵔⴰⵎ ⵏⵏⵙ models ⵖ {1}

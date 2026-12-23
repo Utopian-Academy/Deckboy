@@ -6819,3 +6819,9 @@ YOUR LINES	جمله‌های تو
 QUIET	ساکت
 Add a line	افزودن جمله
 what Deckboy says, one line at a time	آنچه Deckboy می‌گوید، هر بار یک جمله
+making {1}%	در حال ساخت {1}%
+no upscaler	بدون بزرگ‌ساز
+upscale copy	نسخهٔ بزرگ‌شده
+upscale queued: the copy arrives as a new cue after this one	بزرگ‌سازی در صف: نسخه به‌صورت کیوی جدید پس از این کیو می‌آید
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	نسخه‌ای واضح‌تر و بزرگ‌تر که Real-ESRGAN در صف رمزگذار می‌سازد. به‌صورت کیوی جدید پس از این کیو می‌آید و این کیو فایل خود را نگه می‌دارد
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	بزرگ‌سازی به Real-ESRGAN نیاز دارد: از github.com/xinntao/Real-ESRGAN، بخش Releases، فایل zip ‏realesrgan-ncnn-vulkan را برای این رایانه بگیرید و برنامه و پوشهٔ models آن را در {1} بگذارید

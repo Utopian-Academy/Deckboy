@@ -6789,3 +6789,9 @@ YOUR LINES	IMIGQA YAKHO
 QUIET	THULA
 Add a line	Engeza umugqa
 what Deckboy says, one line at a time	lokho okushiwo uDeckboy, umugqa owodwa ngesikhathi
+making {1}%	kwenziwa {1}%
+no upscaler	asikho isikhulisi
+upscale copy	yenza ikhophi ekhulisiwe
+upscale queued: the copy arrives as a new cue after this one	ukukhulisa kulayini: ikhophi izofika njenge-cue entsha ngemva kwale
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Ikhophi ecace kakhulu, enkulu, eyenziwa yi-Real-ESRGAN kulayini wesibhali. Ifika njenge-cue entsha ngemva kwale, egcina ifayela layo
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Ukukhulisa kudinga i-Real-ESRGAN: kusuka ku-github.com/xinntao/Real-ESRGAN, ku-Releases, thatha i-zip ye-realesrgan-ncnn-vulkan yale khompyutha bese ufaka uhlelo nefolda yalo ye-models ku-{1}

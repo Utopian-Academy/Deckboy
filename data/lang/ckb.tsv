@@ -6802,3 +6802,9 @@ YOUR LINES	ڕستەکانی تۆ
 QUIET	بێدەنگ
 Add a line	ڕستەیەک زیاد بکە
 what Deckboy says, one line at a time	ئەوەی Deckboy دەیڵێت، هەر جارە ڕستەیەک
+making {1}%	دروستکردن {1}%
+no upscaler	گەورەکەر نییە
+upscale copy	کۆپیی گەورەکراو
+upscale queued: the copy arrives as a new cue after this one	گەورەکردن لە ڕیزدایە: کۆپییەکە وەک cue یەکی نوێ دوای ئەم cue یە دێت
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	کۆپییەکی ڕوونتر و گەورەتر کە Real-ESRGAN لە ڕیزی کۆدکەردا دروستی دەکات. وەک cue یەکی نوێ دوای ئەم cue یە دێت، کە پەڕگەکەی خۆی دەهێڵێتەوە
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	گەورەکردن پێویستی بە Real-ESRGAN هەیە: لە github.com/xinntao/Real-ESRGAN، Releases، zipی realesrgan-ncnn-vulkan بۆ ئەم کۆمپیوتەرە وەربگرە و بەرنامەکە و بوخچەی models ەکەی لە {1} دابنێ

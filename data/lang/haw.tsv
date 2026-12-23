@@ -6699,3 +6699,9 @@ QUIET	NAʻAUAO HĀMAU
 Add a line	Hoʻohui i laina
 what Deckboy says, one line at a time	ka mea a Deckboy e ʻōlelo ai, hoʻokahi laina i ka manawa
 PATTERN@tracker	PATTERN
+making {1}%	e hana ana {1}%
+no upscaler	ʻaʻohe mea hoʻonui
+upscale copy	kope hoʻonui
+upscale queued: the copy arrives as a new cue after this one	aia i ka laina kali ka hoʻonui: hiki mai ke kope ma ke ʻano he cue hou ma hope o kēia
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	He kope maopopo aʻe, nui aʻe, i hana ʻia e Real-ESRGAN ma ka laina kali o ka Mea hoʻopāʻālua. Hiki mai ia ma ke ʻano he cue hou ma hope o kēia, e mālama ana kēia i kona waihona
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Pono ka hoʻonui ʻana iā Real-ESRGAN: mai github.com/xinntao/Real-ESRGAN, Releases, lawe i ka zip realesrgan-ncnn-vulkan no kēia kamepiula a waiho i ka polokalamu a me kona waihona models i loko o {1}

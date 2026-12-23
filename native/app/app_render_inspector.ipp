@@ -1265,6 +1265,19 @@
           rowCursor += 1;
         }
 
+        if (selectedCue->kind == CueKind::Video && !selectedCue->path.empty()) {
+          drawQuickRow(ry + kRowStep * rowCursor, "upscale", QuickAction::UpscalePrev,
+                       upscaleChoiceText(), QuickAction::UpscaleNext, QuickAction::UpscaleNext, false, false,
+                       "How much bigger the upscaled copy is (2, 3 or 4 times), and for what: camera pictures "
+                       "(general) or drawn ones (animation)");
+          rowCursor += 1;
+          drawChoiceRow(ry + kRowStep * rowCursor, "upscale copy", cueUpscaleStateText(*selectedCue),
+                        QuickAction::UpscaleMake,
+                        "A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue "
+                        "after this one, which keeps its file");
+          rowCursor += 1;
+        }
+
         drawQuickRow(ry + kRowStep * rowCursor, "lock to screen", QuickAction::ToggleLockToScreen,
                      selectedCue->lockToScreen ? "on" : "off",
                      QuickAction::ToggleLockToScreen, QuickAction::ToggleLockToScreen, true,

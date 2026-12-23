@@ -6792,3 +6792,9 @@ YOUR LINES	ΟΙ ΦΡΑΣΕΙΣ ΣΟΥ
 QUIET	ΣΙΩΠΗ
 Add a line	Πρόσθεσε φράση
 what Deckboy says, one line at a time	τι λέει ο Deckboy, μία φράση τη φορά
+making {1}%	δημιουργία {1}%
+no upscaler	χωρίς μεγεθυντή
+upscale copy	μεγεθυμένο αντίγραφο
+upscale queued: the copy arrives as a new cue after this one	μεγέθυνση σε ουρά: το αντίγραφο έρχεται ως νέο cue μετά από αυτό
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Ένα πιο ευκρινές, μεγαλύτερο αντίγραφο από το Real-ESRGAN στην ουρά του κωδικοποιητή. Έρχεται ως νέο cue μετά από αυτό, που κρατά το αρχείο του
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Η μεγέθυνση χρειάζεται το Real-ESRGAN: από το github.com/xinntao/Real-ESRGAN, Releases, πάρε το zip realesrgan-ncnn-vulkan για αυτόν τον υπολογιστή και βάλε το πρόγραμμα και τον φάκελο models του στο {1}

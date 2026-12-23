@@ -1135,6 +1135,65 @@
     return {};
   }
 
+  // ── THE UPSCALE ROW (a video cue's inspector) ──
+  // "upscale  - make x2 general +": - and + step through the six choices,
+  // the value makes the copy. While one is coming it says how far along; with
+  // no upscaler on this machine it says so, and the click says what to get and
+  // where to put it. The choice is the desk's, not the cue's: it is a job to
+  // run, not a setting the show keeps.
+  int upscaleChoice_ = 0;   // 0-2 general x2-x4, 3-5 animation x2-x4
+  bool upscalerFound_ = false;
+  Uint64 upscalerLookedAt_ = 0;
+  bool upscalerHere() {
+    const Uint64 now = SDL_GetTicks();
+    if (upscalerLookedAt_ == 0 || now - upscalerLookedAt_ > 2000) {   // a few stats, not every frame
+      std::string tool, models;
+      upscalerFound_ = findUpscaler(tool, models);
+      upscalerLookedAt_ = now;
+    }
+    return upscalerFound_;
+  }
+  int upscaleChoiceScale() const { return 2 + upscaleChoice_ % 3; }
+  const char* upscaleChoiceModel() const { return upscaleChoice_ < 3 ? "general" : "animation"; }
+  void stepUpscaleChoice(int delta) { upscaleChoice_ = (upscaleChoice_ + delta + 6) % 6; }
+  std::string upscaleChoiceText() const {
+    return deckboy::core::i18n::format("x{1} {2}", {std::to_string(upscaleChoiceScale()),
+                                                    deckboy::core::i18n::translate(upscaleChoiceModel())});
+  }
+  std::string cueUpscaleStateText(const Cue& cue) {
+    for (const auto& job : conversionJobs_) {
+      if (!job.upscale || job.upscaleCueId != cue.id) continue;
+      const double p = job.progress ? job.progress->load() : -1.0;
+      if (job.state == ConversionState::Running && p >= 0.0) {
+        return deckboy::core::i18n::format("making {1}%", {std::to_string(static_cast<int>(p * 100.0))});
+      }
+      return deckboy::core::i18n::translate("queued");
+    }
+    if (!upscalerHere()) return deckboy::core::i18n::translate("no upscaler");
+    return deckboy::core::i18n::translate("make");
+  }
+  void makeSelectedUpscale() {
+    if (!upscalerHere()) {
+      const fs::path exePath = Paths::executablePath();
+      const std::string where = exePath.empty() ? std::string("upscaler") : (exePath.parent_path() / "upscaler").string();
+      triggerToastTranslated(deckboy::core::i18n::format(
+                               "Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the "
+                               "realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}",
+                               {where}),
+                             ToastKind::Warning, 9000);
+      upscalerLookedAt_ = 0;   // look again next time
+      return;
+    }
+    const int d = project_.focusedDeckIndex;
+    const int c = d >= 0 && d < static_cast<int>(project_.decks.size()) ? project_.decks[d].selectedIndex : -1;
+    const std::string why = queueUpscaleForCue(d, c, upscaleChoiceScale(), upscaleChoiceModel());
+    if (!why.empty()) {
+      triggerToast(why, ToastKind::Warning, kToastReadableMs);
+      return;
+    }
+    triggerToast(deckboy::core::i18n::translate("upscale queued: the copy arrives as a new cue after this one"));
+  }
+
   // Count the PNGs in a folder: the upscaler's progress is how many it wrote.
   static long long countPngs(const fs::path& dir) {
     long long n = 0;

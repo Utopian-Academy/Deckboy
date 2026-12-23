@@ -6793,3 +6793,9 @@ YOUR LINES	SENİN CÜMLELERİN
 QUIET	SESSİZ
 Add a line	Cümle ekle
 what Deckboy says, one line at a time	Deckboy'un söyledikleri, her seferinde bir cümle
+making {1}%	oluşturuluyor {1}%
+no upscaler	büyütücü yok
+upscale copy	büyütülmüş kopya
+upscale queued: the copy arrives as a new cue after this one	büyütme sırada: kopya bunun ardından yeni bir cue olarak gelir
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Kodlayıcı kuyruğunda Real-ESRGAN'ın yaptığı daha keskin, daha büyük bir kopya. Bu cue'nun ardından yeni bir cue olarak gelir; bu cue dosyasını korur
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Büyütme için Real-ESRGAN gerekir: github.com/xinntao/Real-ESRGAN adresinden, Releases bölümünde bu bilgisayar için realesrgan-ncnn-vulkan zip dosyasını alın ve programı ve models klasörünü {1} içine koyun

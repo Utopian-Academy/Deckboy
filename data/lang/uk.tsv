@@ -6808,3 +6808,9 @@ YOUR LINES	ВАШІ ФРАЗИ
 QUIET	МОВЧИТЬ
 Add a line	Додати фразу
 what Deckboy says, one line at a time	що каже Deckboy, по одній фразі
+making {1}%	створення {1}%
+no upscaler	немає апскейлера
+upscale copy	збільшена копія
+upscale queued: the copy arrives as a new cue after this one	збільшення в черзі: копія з'явиться новим cue після цього
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Чіткіша й більша копія від Real-ESRGAN у черзі кодувальника. Вона з'явиться новим cue після цього, а цей збереже свій файл
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Для збільшення потрібен Real-ESRGAN: на github.com/xinntao/Real-ESRGAN, у Releases, візьміть zip realesrgan-ncnn-vulkan для цього комп'ютера і покладіть програму та її теку models у {1}

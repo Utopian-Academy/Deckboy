@@ -743,6 +743,9 @@
       case QuickAction::TempoSync:       syncSelectedTempo(); break;
       case QuickAction::DirectionPrev:   stepSelectedDirection(-1); break;
       case QuickAction::DirectionNext:   stepSelectedDirection(1); break;
+      case QuickAction::UpscalePrev:     stepUpscaleChoice(-1); break;
+      case QuickAction::UpscaleNext:     stepUpscaleChoice(1); break;
+      case QuickAction::UpscaleMake:     makeSelectedUpscale(); break;
       case QuickAction::AudioGainDec:    adjustSelectedAudioGain(-dragOr(1.0f, 0.1f)); break;
       case QuickAction::AudioGainInc:    adjustSelectedAudioGain(dragOr(1.0f, 0.1f)); break;
       case QuickAction::AudioPanDec:     adjustSelectedAudioPan(-dragOr(0.05f, 0.01f)); break;

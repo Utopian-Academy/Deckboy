@@ -6794,3 +6794,9 @@ YOUR LINES	ÞÍNAR LÍNUR
 QUIET	ÞÖGULL
 Add a line	Bæta við línu
 what Deckboy says, one line at a time	það sem Deckboy segir, ein lína í einu
+making {1}%	bý til {1}%
+no upscaler	enginn uppskalari
+upscale copy	uppskala afrit
+upscale queued: the copy arrives as a new cue after this one	uppskölun í biðröð: afritið kemur sem nýtt cue á eftir þessu
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Skarpara, stærra afrit sem Real-ESRGAN gerir í biðröð kóðarans. Það kemur sem nýtt cue á eftir þessu, sem heldur skránni sinni
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Uppskölun þarf Real-ESRGAN: á github.com/xinntao/Real-ESRGAN, undir Releases, taktu realesrgan-ncnn-vulkan zip-skrána fyrir þessa tölvu og settu forritið og models-möppuna þess í {1}

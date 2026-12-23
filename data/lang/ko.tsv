@@ -6805,3 +6805,9 @@ YOUR LINES	내 대사
 QUIET	조용히
 Add a line	대사 추가
 what Deckboy says, one line at a time	Deckboy가 하는 말, 한 번에 한 줄
+making {1}%	{1}% 생성 중
+no upscaler	업스케일러 없음
+upscale copy	업스케일 복사본 만들기
+upscale queued: the copy arrives as a new cue after this one	업스케일 대기 중: 복사본은 이 큐 다음에 새 큐로 추가됨
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	인코더 대기열에서 Real-ESRGAN이 만드는 더 선명하고 큰 복사본. 이 큐 다음에 새 큐로 추가되며, 이 큐는 파일을 유지합니다
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	업스케일에는 Real-ESRGAN이 필요합니다: github.com/xinntao/Real-ESRGAN의 Releases에서 이 컴퓨터용 realesrgan-ncnn-vulkan zip을 받아 프로그램과 models 폴더를 {1}에 넣으세요

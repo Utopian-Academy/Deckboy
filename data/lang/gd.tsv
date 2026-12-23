@@ -6796,3 +6796,9 @@ YOUR LINES	NA LOIDHNICHEAN AGAD
 QUIET	SÀMHACH
 Add a line	Cuir loidhne ris
 what Deckboy says, one line at a time	na chanas Deckboy, loidhne aig an aon àm
+making {1}%	a' dèanamh {1}%
+no upscaler	gun inneal meudachaidh
+upscale copy	lethbhreac meudaichte
+upscale queued: the copy arrives as a new cue after this one	meudachadh sa chiudha: thig an lethbhreac mar chue ùr às dèidh a' chue seo
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Lethbhreac nas gèire is nas motha a nì Real-ESRGAN ann an ciudha a' chòdaiche. Thig e mar chue ùr às dèidh a' chue seo, a chumas am faidhle aige
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Feumaidh meudachadh Real-ESRGAN: bho github.com/xinntao/Real-ESRGAN, Releases, faigh am zip realesrgan-ncnn-vulkan airson a' choimpiutair seo is cuir am prògram agus am pasgan models aige ann an {1}

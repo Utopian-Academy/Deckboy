@@ -6800,3 +6800,9 @@ YOUR LINES	OMAT REPLIIKIT
 QUIET	HILJAA
 Add a line	Lisää repliikki
 what Deckboy says, one line at a time	mitä Deckboy sanoo, repliikki kerrallaan
+making {1}%	luodaan {1}%
+no upscaler	ei skaalainta
+upscale copy	skaalattu kopio
+upscale queued: the copy arrives as a new cue after this one	skaalaus jonossa: kopio tulee uutena cuena tämän jälkeen
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Terävämpi, suurempi kopio, jonka Real-ESRGAN tekee enkooderin jonossa. Se tulee uutena cuena tämän jälkeen, ja tämä cue säilyttää tiedostonsa
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Skaalaus tarvitsee Real-ESRGANin: hae github.com/xinntao/Real-ESRGAN-sivun kohdasta Releases tähän koneeseen sopiva realesrgan-ncnn-vulkan-zip ja laita ohjelma ja sen models-kansio kansioon {1}
