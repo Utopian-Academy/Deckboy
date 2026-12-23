@@ -1688,6 +1688,18 @@ first) and `OUTPUT TESTCARD ALL [ON|OFF]`; OSC `/testcard`.
 held pictures and overlays, and disarms every output. Use it when the desk
 must go dark and silent immediately.
 
+### The routing map
+
+**ROUTES** shows the whole show's routing on one card: every playlist on the
+left, every output in the middle with the playlists it carries (its base, then
+each layer over it as "over B", "over C"), and on the right where each output
+leaves: a screen, NDI, SDI, ST 2110, Spout, a stream, the recording or the Web
+Monitor. A playlist that reaches no output and an output that nothing reaches
+are drawn in the warning colour. Open it from a playlist's routing menu (**see
+the whole routing map**); click anywhere or press Esc to close it. Remote:
+`ROUTES [OPEN | CLOSE | TOGGLE]`; plain `ROUTES` answers with the same map as
+text.
+
 ### Screens at different refresh rates
 
 On Windows, the desktop is drawn at one refresh rate, usually your main

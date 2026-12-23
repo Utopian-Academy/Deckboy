@@ -4238,6 +4238,7 @@ class App {
 #include "app/app_controllers.ipp"
 #include "app/app_shortcuts.ipp"
 #include "app/app_info_panel.ipp"
+#include "app/app_routing_map.ipp"
 #include "app/app_layer_style.ipp"
   // Neon Drift's own files (picture, logo, models) and seven colours
 #include "app/app_neon_drift.ipp"
