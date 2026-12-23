@@ -108,8 +108,8 @@ int main(int argc, char** argv) {
           // Everything after vs + 238: #13's slot, the comment and section,
           // then Illusion's rotation, the wiggle, the layer styles, Sutekh's
           // controls and (12-17) the Tone's sweep and identify, a Swirl's mode,
-          // Neon Drift's controls and (12-22) its tempo.
-          for (int n = 0; n < 10; ++n) line.erase(line.find_last_of('\t'));
+          // Neon Drift's controls, (12-22) its tempo and (12-23) live upscale.
+          for (int n = 0; n < 11; ++n) line.erase(line.find_last_of('\t'));
         }
         old << line << '\n';
       }

@@ -1141,11 +1141,19 @@
       };
       expect(run("TURNTABLE 2 ON") && !app.project_.decks[0].turntable && app.project_.decks[1].turntable,
              "TURNTABLE makes the playlist it names a turntable");
+      // The picture has to be there: a mistyped path is refused.
+      const std::string cover = utf8OfPath(fs::temp_directory_path() / "a cover, 7 inch.png");
+      {
+        const std::vector<std::uint8_t> grey(4 * 4 * 4, 200);
+        std::string why;
+        expect(writeRgbaPng(cover, grey, 4, 4, why), "a cover picture is written");
+      }
+      expect(!run("TURNTABLE 2 PICTURE " + cover + ".gone"), "a picture that is not there is refused");
       expect(run("TURNTABLE 2 PRESSING ocean") && run("TURNTABLE 2 RECORD split") && run("TURNTABLE 2 LABEL name") &&
-             run("TURNTABLE 2 COLOUR 1 #123456") && run("TURNTABLE 2 PICTURE /tmp/a cover, 7\".png"),
+             run("TURNTABLE 2 COLOUR 1 #123456") && run("TURNTABLE 2 PICTURE " + cover),
              "every part of a record's look is accepted from the wire");
       const VinylLook& v = app.project_.decks[1].vinyl;
-      expect(v.record == "picture" && v.label == "name" && v.colour == 0x123456 && v.picture == "/tmp/a cover, 7\".png",
+      expect(v.record == "picture" && v.label == "name" && v.colour == 0x123456 && v.picture == cover,
              "and lands in the playlist");
       expect(!run("TURNTABLE 2 RECORD plaid") && !run("TURNTABLE 2 COLOUR 5 #123456") && !run("TURNTABLE 9 ON") &&
              !run("TURNTABLE 1 HOLD") && !run("TURNTABLE 2 HOLD") && !run("TURNTABLE 2 JOG fast"),
@@ -3607,7 +3615,7 @@
           // Moire fields went in, only two of five checks were bumped, and the
           // other three trimmed nothing but Moire -- passing without testing
           // the show they were named for.
-          constexpr int kAfterTrackerFields = 100;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one), a Colour cue's colour (one), the separator flag (one), the output target (one), a group's mode and a cue's group (two), a cue's start in a timeline group (one), its own row picture (one), the subtitle look (five), the audio channel mode (one), three reserved (vs+239-241), an Illusion field's rotation (one), a picture's wiggle (one), its layer styles (one), a Sutekh Time Tunneller (one), a Tone's sweep and identify (one), a Swirl's mode (one), Neon Drift (one), its tempo (one)
+          constexpr int kAfterTrackerFields = 101;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one), a Colour cue's colour (one), the separator flag (one), the output target (one), a group's mode and a cue's group (two), a cue's start in a timeline group (one), its own row picture (one), the subtitle look (five), the audio channel mode (one), three reserved (vs+239-241), an Illusion field's rotation (one), a picture's wiggle (one), its layer styles (one), a Sutekh Time Tunneller (one), a Tone's sweep and identify (one), a Swirl's mode (one), Neon Drift (one), its tempo (one), live upscale (one)
           // A show from immediately before the fixture patch (one tail field
           // fewer) keeps its mic channel and has no fixture levels.
           {
@@ -3817,7 +3825,7 @@
         // the spine and trimming 3 stopped reaching preWaitSeconds -- the test
         // failed loudly, which is the only reason this comment exists rather
         // than a silent hole in the backward-compatibility check.
-        constexpr int kSpineTailFields = 193;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, the separator flag, the output target, then a group's mode and a cue's group, then a cue's start in a timeline group, then its own row picture, then the subtitle look (five), then the audio channel mode (one), then three reserved and an Illusion field's rotation (four), then a picture's wiggle, then its layer styles, then a Sutekh Time Tunneller, then a Tone's sweep and identify, then a Swirl's mode, then Neon Drift, then its tempo, added the last twenty-eight)
+        constexpr int kSpineTailFields = 194;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, the separator flag, the output target, then a group's mode and a cue's group, then a cue's start in a timeline group, then its own row picture, then the subtitle look (five), then the audio channel mode (one), then three reserved and an Illusion field's rotation (four), then a picture's wiggle, then its layer styles, then a Sutekh Time Tunneller, then a Tone's sweep and identify, then a Swirl's mode, then Neon Drift, then its tempo, then live upscale, added the last twenty-nine)
                                               // target id/deck/verb, armed, panel w/h,
                                               // fade secs/to/what/curve/stop,
                                               // fireside view, overlay lower-third
