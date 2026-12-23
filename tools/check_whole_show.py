@@ -68,7 +68,15 @@ MUSIC PIC 2 1 LFO A ON
 MUSIC KNOB 1 J fx1.amount
 MUSIC BPM 140
 MUSIC MUTE 4
-DECK 1""".splitlines()
+OUTPUTS ADD FRONT CH 1-2
+OUTPUTS ADD REAR CH 3-4
+PATCH 1 FRONT 0
+PATCH 1 REAR -3
+DECK 1
+SELECT 1
+SPEAKER ROOM 20 12
+OBJECT AT -40 60
+OBJECT SPREAD 30""".splitlines()
 
 # Outputs come back off when a show opens, on purpose.
 EXPECTED = ("output_target\t",)

@@ -284,6 +284,23 @@ def main():
         got, want = measure("rear back", (0.0, 0.0))
         note("and back when it returns", close(got, want), (got, want))
 
+        # A word is not the middle of the room.
+        for line in ("OBJECT AT left 50", "OBJECT SPREAD wide", "OBJECT X nan", "SPEAKER FRONT AT 10 up", "SPEAKER ROOM big 10"):
+            why = refused(db, line)
+            note("refused, and it says why: " + line, "number" in why or "metres" in why, why)
+        note("...and nothing moved", ask(db, "OBJECT PLAYLIST 1").startswith("on at 0,0"), ask(db, "OBJECT PLAYLIST 1"))
+
+        # Undo takes back edits, not a move a tracker made since.
+        db.send("RENAME first name")
+        ask(db, "OBJECT AT 0 0")
+        db.send("DUPLICATE")
+        ask(db, "OBJECT PLAYLIST 1 AT 70 30")
+        db.send("UNDO")
+        time.sleep(0.3)
+        reply = ask(db, "OBJECT PLAYLIST 1")
+        note("Undo of an edit leaves a sound where a tracker moved it", reply.startswith("on at 70,30"), reply)
+        ask(db, "OBJECT PLAYLIST 1 AT 0 0")
+
         ask(db, "OBJECT OFF")
         got, _ = measure("off", (0.0, 0.0))
         note("off: the patch's own pairs again, both at -18",
@@ -319,6 +336,12 @@ def main():
             m = re.match(r"on at (-?\d+),(-?\d+)", reply)
             note("a press in the inspector's room moves the cue there (front right)",
                  bool(m) and 40 <= int(m.group(1)) <= 60 and 40 <= int(m.group(2)) <= 60, reply)
+            db.send("UNDO")
+            time.sleep(0.3)
+            reply = ask(db, "OBJECT")
+            note("and Undo takes that drag back", reply.startswith("on at 0,0"), reply)
+            db.send("REDO")
+            time.sleep(0.3)
             if args.picture:
                 db.send("UISNAP " + str(Path(args.picture).resolve()))
         else:
