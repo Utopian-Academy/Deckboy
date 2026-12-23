@@ -29,6 +29,7 @@
 ### Deckboy Mini
 - New: **A browses for files** in Mini's terminal. The folder takes the list's place in the panel: arrows pick, typing narrows it (every word you type must be in the name), Enter opens a folder or adds a file and stays there, Left or Backspace goes up a folder, and Esc closes. Tab switches to typing a path, as A did before. Mini opens where you last browsed, or where the picked cue's file is.
 - The desk's media browser and Mini's now list a folder with the same code, so both show it the same way.
+- Fixed: **animated patterns move in Mini.** Swirl, Neon Drift and the other moving patterns showed one still picture for the length of each take. They are now drawn on their own thread, as in Pocket, so a pattern a slow machine cannot keep up with changes less often and the remote and the keys stay live.
 
 ### Scopes
 - New: **each scopes screen picks its own panel.** An output set to SCOPES has **Scope panel** under **Shows**: DESK (the same panels as the desk) or one panel filling the screen alone (waveform, parade, vector, diamond, histogram or false colour). Two scopes screens can now show the waveform and the vectorscope at once. Saved with the show. Remote: `OUTPUT SCOPES [DESK|WAVEFORM|PARADE|VECTOR|DIAMOND|HISTOGRAM|FALSECOLOUR]`. Every screen still measures the one signal SOURCE picks.
@@ -43,7 +44,7 @@
 - Clips that can only be played forwards get a scratch copy (Motion JPEG, at most 1920 pixels on the longest side) in `_converted/` the first time they are live on a turntable.
 - New in the MIDI map: a **jog wheel** way of reading, whose steps add up into `{value}`, and a ready-made map for the platters of the Pioneer DDJ-400 and DDJ-FLX4 (from published numbers, not yet tried on one).
 
-### Fixed
+### The desk
 - Recordings no longer stall at the start with ffmpeg 6.1, the version Ubuntu 24.04 installs: every take there was an empty file.
 - A clip in Motion JPEG converts its colours with one scaler for the whole clip, not a new one for every frame.
 - Fixed: **Undo leaves the faders where they are.** Ctrl+Z after renaming a cue also put the crossfader, the decks' EQ and KILLs, a playlist's level, the master volume and the dimmer back where they stood at the rename, on air. Moving a fader is not an edit, and Undo no longer touches one.
@@ -106,9 +107,6 @@
 - New: **your own things fly past too.** **picture** puts a picture or a clip on panels of its own, and **picture on** adds it to the cubes' screens, the lanterns' panes and the ribbons. **logo** cuts a logo out by its see-through parts (or its corner colour) and flies it as a solid. **models** adds up to four 3D models (OBJ, STL, glTF or GLB). A clip plays up to 20 seconds and loops.
 - New: **colours** picks a colour set (club, ice, sunset, acid, mono, candy) or **yours**: seven colours, each picked with the colour picker. **objects** picks which kinds fly past (everything, shapes, lights, toys, or only yours), and a number for each kind sets how many: 0 none, 50 as built, 100 twice as many.
 - Remote: `NEONDRIFT` (`STATUS`, `VIEW FLAT|360`, a control and a value, `LFO`, `PALETTE`, `PAINT`, `OBJECTS`, `MIX`, `PICTUREON`, and `PICTURE`, `LOGO` and `MODEL`, which take a file path only from this computer). Companion: Neon Drift add, view, set, colour set, one of your colours, object set, how many of one kind, where your picture shows, and your picture, logo or model.
-
-### Mini
-- Fixed: **animated patterns move in Mini.** Swirl, Neon Drift and the other moving patterns showed one still picture for the length of each take. They are now drawn on their own thread, as in Pocket, so a pattern a slow machine cannot keep up with changes less often and the remote and the keys stay live.
 
 ### Audio
 - New: **up to 24 channels from one file.** A multichannel track kept whole, or a file's mono tracks played as one source, can now bring in up to 24 channels (it was eight), each routable on its own row of the cue's matrix: a 24-track recording, a 22.2 or 7.1.4 mix. Remote: `MATRIX SET <source 1-24> <dest> <0-100>`.
