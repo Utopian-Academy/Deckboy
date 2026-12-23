@@ -220,6 +220,25 @@ def main():
         tips = db.send("QUICKLIST")
         wrong = [t for t in ("C - cycle cue color tag", "Left — skip", "Right — skip", "Home — skip") if t in tips]
         note("no tip names a key that does something else", not wrong and "skip forward 10s" in tips, wrong)
+
+        # ── every playlist at once ──
+        # a group in layers leaves its playlist with no cue of its own
+        db.commands("STOP", "CUEGROUP MAKE 5 6", "CUEGROUP MODE LAYERS", "SELECT 5", "TAKE")   # the long clip over the picture
+        wait_for(lambda: light() > 200, 5)
+        paused = db.send("PAUSEALL"), db.send("PAUSEALL")
+        resumed = db.send("RESUMEALL"), db.send("RESUMEALL")
+        note("PAUSEALL and RESUMEALL reach a group in layers",
+             all("1 deck" in one and "0 decks" in two for one, two in (paused, resumed)), (paused, resumed))
+        up = light()
+        said = db.send("STOPALL")
+        note("STOPALL stops a group in layers", up > 200 and "1 deck" in said and wait_for(lambda: light() < 10, 3), (up, said, light()))
+        db.commands("SELECT 6", "FADEOUT 6", "SELECT 5", "TAKE")
+        wait_for(lambda: light() > 200, 5)
+        db.send("STOPALL")
+        time.sleep(1)
+        fading = light()
+        said = db.send("STOPALL")
+        note("...with its fade out, and a second one cuts", fading > 20 and wait_for(lambda: light() < 10, 3), (fading, said, light()))
     print()
     print("%d FAILED" % len(fails) if fails else "all ok")
     return 1 if fails else 0

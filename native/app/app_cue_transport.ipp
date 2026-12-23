@@ -2502,6 +2502,30 @@
     return out.str();
   }
 
+  // What a deck is doing, over everything it has on: its own cue, a group's
+  // layers and the cues on outputs of their own. Playing if anything plays.
+  // The last two leave the deck with no cue of its own (activeIndex -1), and
+  // STOPALL used to pass over it. `leaving` counts those already fading out.
+  TransportState deckPlayState(int deckIndex, bool leaving) const {
+    bool playing = false;
+    bool paused = false;
+    const auto add = [&](const MediaEngine* engine) {
+      if (!engine) return;
+      playing = playing || engine->state() == TransportState::Playing;
+      paused = paused || engine->state() == TransportState::Paused;
+    };
+    if (project_.decks[static_cast<std::size_t>(deckIndex)].activeIndex >= 0) add(mediaEngineForDeck(deckIndex));
+    if (deckIndex < static_cast<int>(deckRuntimes_.size())) {
+      const DeckRuntime& runtime = deckRuntimes_[static_cast<std::size_t>(deckIndex)];
+      for (const auto& [key, lane] : runtime.lanes) {
+        if (lane.rt && (leaving || !lane.leaving)) add(lane.rt->mediaEngine.get());
+      }
+      // A timeline group with cues still to start.
+      if (!runtime.timelinePending.empty()) (lanesPaused(deckIndex) ? paused : playing) = true;
+    }
+    return playing ? TransportState::Playing : paused ? TransportState::Paused : TransportState::Stopped;
+  }
+
   // STOP / PAUSE / RESUME EVERY DECK. Each deck is stopped the way its own
   // STOP stops it (a cue with a fade-out fades), so "all" is nothing more
   // than the per-deck action applied to every deck that has something on.
@@ -2510,9 +2534,7 @@
     const int savedFocus = project_.focusedDeckIndex;
     int acted = 0;
     for (int d = 0; d < static_cast<int>(project_.decks.size()); ++d) {
-      const MediaEngine* engine = mediaEngineForDeck(d);
-      if (!engine || project_.decks[static_cast<std::size_t>(d)].activeIndex < 0) continue;
-      const TransportState state = engine->state();
+      const TransportState state = deckPlayState(d, verb == CueTargetVerb::StopAll);
       const bool playing = state == TransportState::Playing;
       const bool paused = state == TransportState::Paused;
       if (verb == CueTargetVerb::PauseAll && !playing) continue;
@@ -2521,7 +2543,8 @@
       project_.focusedDeckIndex = d;
       if (verb == CueTargetVerb::StopAll) stopTransport();
       else if (verb == CueTargetVerb::PauseAll) pauseTransport();
-      else playTransport();
+      else if (project_.decks[static_cast<std::size_t>(d)].activeIndex >= 0) playTransport();
+      else pauseLanesOfDeck(d, false);   // PLAY with no cue of its own could take the selected one
       ++acted;
     }
     project_.focusedDeckIndex = savedFocus;

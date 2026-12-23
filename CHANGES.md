@@ -14,6 +14,7 @@
 - Fixed: **a disarmed cue no longer stops the playlist.** Auto next, goto, a continue, shuffle, SKIP, the arrow keys and a clicker step over it, in both directions and in groups. They used to land on it, do nothing and stay there.
 - Fixed: a loop that has played its repeats, or was let out by Devamp, goes on to the next cue when its hold is off, as it would with no loop. It used to go to black and stop the playlist.
 - Fixed: **repeats** works on pictures, patterns, live sources and composites, where the row did nothing, and `LOOPCOUNT` works on sounds and those too. On a cue with no repeats it now answers with an error. A number turns loop on; with loop off the row reads *once*.
+- Fixed: **STOPALL stops a group that plays in layers.** STOPALL, a Stop all target cue and Ctrl+Shift+Space passed over a playlist whose group plays as layers, a mosaic or a timeline, or whose only cue plays on an output of its own. PAUSEALL and RESUMEALL did too. The playlist's own STOP worked.
 - Fixed: Pocket keeps a desk show's running order: it steps over disarmed cues and separators, and follows pre-waits, post-waits and continues.
 
 ### Tips and manual
