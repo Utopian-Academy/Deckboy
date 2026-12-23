@@ -1990,6 +1990,10 @@
         app->musicRenderResult_ = "rendering" + without;
         if (plugged) app->triggerToast("rendering the song: " + std::to_string(static_cast<int>(seconds)) + " s");
       });
+      // From here on it takes only the time the show leaves over; its ffmpeg
+      // does the same. After the plugins: a thread of theirs, started from
+      // this one, would stay at this priority on Linux.
+      SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_LOW);
       std::string error;
       const auto makeEngine = [&](deckboy::music::Engine& e) {
         e.setSong(song.get());
@@ -2025,7 +2029,7 @@
                                     "-i", "-", "-f", "f32le", "-ar", "48000", "-ac", "2", "-i", audio.string(), "-c:v", "libx264",
                                     "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "veryfast", "-c:a", "aac", "-b:a", "192k",
                                     "-shortest", "-movflags", "+faststart", out},
-                               SpawnOptions::pipedStdin()) &&
+                               SpawnOptions::pipedStdinInBackground()) &&
                   ff.writeFd >= 0;
         if (!ok) error = "could not start ffmpeg";
         deckboy::music::Engine e(48000);
