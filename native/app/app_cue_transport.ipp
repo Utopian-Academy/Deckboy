@@ -4383,7 +4383,53 @@
     for (int s = 0; s < static_cast<int>(project_.trackerSteps.size()); ++s) {
       checkMaster(project_.trackerSteps[s], kTrackerStepsDeck, s);
     }
+    scanMusicForProblems(out);
+    // A turntable whose record or label is a picture that has gone.
+    for (int d = 0; d < static_cast<int>(project_.decks.size()); ++d) {
+      const Deck& deck = project_.decks[static_cast<std::size_t>(d)];
+      if (!deck.turntable) continue;
+      if ((deck.vinyl.record == "picture" && !deck.vinyl.picture.empty() &&
+           !deckboy::pathExists(vinylPicturePath(deck.vinyl.picture))) ||
+          (deck.vinyl.label == "picture" && !deck.vinyl.labelPicture.empty() &&
+           !deckboy::pathExists(vinylPicturePath(deck.vinyl.labelPicture)))) {
+        out.push_back({d, -1, "the turntable's picture is missing"});
+      }
+    }
+    // Scores nobody is sending: the lower third keeps the last ones it had.
+    if (!project_.scoreFeedSource.empty() && scoreFeedState_ != "ok" && scoreFeedState_ != "waiting") {
+      out.push_back({kScoreFeedProblem, -1, scoreFeedState_});
+    }
     return out;
+  }
+
+  // THE SONG: an instrument whose clip has gone, and a plugin (an instrument's
+  // or a strip's) that is not on this computer. The song plays on without
+  // them, so nobody hears it until the night.
+  static constexpr int kMusicProblem = 1 << 17;
+  static constexpr int kScoreFeedProblem = kMusicProblem + 1;
+  bool pluginInstalledHere(const std::string& id) {
+    if (!audioPluginCatalogScanned_) audioPluginCatalog();
+    return std::any_of(audioPluginCatalog_.begin(), audioPluginCatalog_.end(), [&](const auto& p) { return p.id == id; });
+  }
+  void scanMusicForProblems(std::vector<ShowProblem>& out) {
+    deckboy::music::Song& song = project_.music;
+    for (std::size_t i = 0; i < song.instruments.size(); ++i) {
+      const auto& I = song.instruments[i];
+      const int n = static_cast<int>(i) + 1;
+      if (!I.video.empty() && !deckboy::pathExists(fs::path(musicFilePath(I.video)))) {
+        out.push_back({kMusicProblem, n, "its clip is missing"});
+      }
+      if (!I.plugin.empty() && !pluginInstalledHere(I.plugin)) {
+        out.push_back({kMusicProblem, n, "plugin " + musicPluginFileName(I.plugin) + " is not installed here"});
+      }
+    }
+    std::set<std::string> said;
+    deckboy::music::forEachStrip(song, [&](deckboy::music::StripRef, const deckboy::music::Strip& strip) {
+      for (const auto& fx : strip.fx) {
+        if (fx.pluginId.empty() || pluginInstalledHere(fx.pluginId) || !said.insert(fx.pluginId).second) continue;
+        out.push_back({kMusicProblem, 0, "plugin " + musicPluginFileName(fx.pluginId) + " is not installed here"});
+      }
+    });
   }
 
   // Where a problem lives, for the operator: "deck 2 cue 5" or "tracker step 3".
@@ -4391,6 +4437,10 @@
     if (p.deckIndex == kTrackerStepsDeck) {
       return "tracker step " + std::to_string(p.cueIndex + 1);
     }
+    if (p.deckIndex == kMusicProblem) {
+      return p.cueIndex > 0 ? "song instrument " + deckboy::music::hex2(p.cueIndex) : std::string("song mixer");
+    }
+    if (p.deckIndex == kScoreFeedProblem) return "scoreboard feed";
     if (p.cueIndex < 0) {
       return "deck " + std::to_string(p.deckIndex + 1);   // the playlist itself
     }
@@ -4404,6 +4454,14 @@
       dashboardOverlayOpen_ = true;
       return;
     }
+    if (p.deckIndex == kMusicProblem) {
+      dashboardOverlayOpen_ = true;
+      project_.dashboardMode = 1;
+      project_.trackerMusicMode = true;
+      if (p.cueIndex > 0) musicInst_ = p.cueIndex;
+      return;
+    }
+    if (p.deckIndex == kScoreFeedProblem) return;
     setFocusedDeckIndex(p.deckIndex);
     if (p.cueIndex < 0) {
       return;

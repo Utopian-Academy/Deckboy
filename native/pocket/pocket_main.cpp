@@ -2822,7 +2822,7 @@ class Pocket {
       }
     } else {
       std::error_code ec;
-      for (const auto& f : std::filesystem::directory_iterator("data/lang", ec)) {
+      for (const auto& f : dbfs::directory_iterator("data/lang", ec)) {
         if (f.path().extension() == ".tsv") codes.push_back(f.path().stem().string());
       }
       std::sort(codes.begin(), codes.end());

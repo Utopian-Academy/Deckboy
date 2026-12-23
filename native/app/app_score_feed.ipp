@@ -21,7 +21,7 @@
   std::string scoreFeedReadFrom_;                     // the source the fields came from
   double scoreFeedNextPoll_ = 0.0;
   double scoreFeedLastOk_ = -1.0;
-  std::filesystem::file_time_type scoreFeedFileTime_ {};
+  fs::file_time_type scoreFeedFileTime_ {};
   std::uintmax_t scoreFeedFileSize_ = 0;
   std::future<std::pair<bool, std::string>> scoreFeedFetch_;
 
@@ -82,13 +82,13 @@
     if (now < scoreFeedNextPoll_) return;
     scoreFeedNextPoll_ = now + 0.2;
     std::error_code ec;
-    const std::filesystem::path path(source);
-    const auto when = std::filesystem::last_write_time(path, ec);
+    const fs::path path = fs::u8path(source);
+    const auto when = fs::last_write_time(path, ec);
     if (ec) {
       scoreFeedState_ = "no such file";
       return;
     }
-    const auto size = std::filesystem::file_size(path, ec);
+    const auto size = fs::file_size(path, ec);
     if (ec) return;
     if (when == scoreFeedFileTime_ && size == scoreFeedFileSize_ && scoreFeedLastOk_ >= 0.0) return;
     std::ifstream in(path, std::ios::binary);

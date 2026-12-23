@@ -2460,8 +2460,10 @@
       bool networkScrolls = settingsNetworkScrollMax_ > 0;
       int colTop = cy - settingsNetworkScroll_;
 
-      SDL_Rect leftCol {cx, colTop, leftW, colH};
-      SDL_Rect rightCol {cx + leftW + colGap, colTop, rightW, colH};
+      // The scroll bar stands beside the cards, not over their edge.
+      const int barRoom = networkScrolls ? uiScaled(12) : 0;
+      SDL_Rect leftCol {cx, colTop, leftW - barRoom / 2, colH};
+      SDL_Rect rightCol {cx + leftCol.w + colGap, colTop, rightW - barRoom + barRoom / 2, colH};
 
       SDL_Rect previousSettingsClip {};
       bool hadSettingsClip = SDL_RenderClipEnabled(controlRenderer_) == true;

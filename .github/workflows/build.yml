@@ -188,6 +188,11 @@ jobs:
       - name: No chain too long for the Windows compiler
         run: python3 tools/audit_nesting.py
 
+      # std::filesystem::exists throws on a path it cannot look up, and stod
+      # reads "nan": either ended or silenced a show from one remote line.
+      - name: Paths and numbers are read safely
+        run: python3 tools/audit_unsafe_reads.py
+
       # An enum that grew past the bound its loader clamps to loses its newest
       # members on reload -- the cue works all session and comes back as a
       # different thing. Two shipped that way: the 2A03 synth reopened as a
@@ -1087,6 +1092,32 @@ jobs:
       - name: The Companion module on a running desk
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_companion_live.py --exe ./build/Deckboy
+
+      # One show with every feature in it, saved, opened again and compared line
+      # for line; then CHECK with the song's clip, the scoreboard's file and a
+      # turntable's picture gone.
+      - name: A show with everything in it
+        if: matrix.features == 'all'
+        env:
+          SDL_AUDIO_DRIVER: dummy
+        run: xvfb-run -a python3 tools/check_whole_show.py --exe ./build/Deckboy
+
+      # 5,000 commands no sane remote would send, to every verb: each is
+      # answered and the desk is still running (a clip path too long to look up
+      # ended it; DECKEQ LOW nan reached the sound).
+      - name: Senseless commands
+        if: matrix.features == 'all'
+        env:
+          SDL_AUDIO_DRIVER: dummy
+        run: xvfb-run -a python3 tools/check_bad_commands.py --exe ./build/Deckboy
+
+      # Every text the desk had to shorten at a laptop's size, in every
+      # language: none in English, no stumps in the others.
+      - name: Labels cut short
+        if: matrix.features == 'all'
+        env:
+          SDL_AUDIO_DRIVER: dummy
+        run: xvfb-run -a -s "-screen 0 1920x1200x24" python3 tools/check_cut_labels.py --exe ./build/Deckboy
 
       # The Web Monitor keeps two minutes for its player's PAUSE and BACK 10 S
       # (dvr.m3u8) while OPEN STREAM stays the live window. The browser half
