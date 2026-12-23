@@ -6686,3 +6686,19 @@ jog wheel	慢速轉盤
 turns	轉動
 Vinyl colour	唱片顏色
 Label colour	圓標顏色
+NEEDLE	唱針
+INTERNAL	內部
+SET UP	設定唱片
+CHOOSE AN INPUT	選擇輸入
+listening	正在聆聽
+play the record at 33	以 33 轉播放唱片
+held still	按住不動
+needle up: playing on	唱針抬起：繼續播放
+nothing heard	沒有聽到聲音
+no input chosen	未選擇輸入
+that input is not there	該輸入不存在
+too loud: turn it down	太大聲：請調低
+very quiet: use a phono input	太小聲：請使用唱機輸入
+one channel is missing	缺少一個聲道
+only decks A and B take a turntable	只有 A 和 B 卡座可接唱盤
+the turntable's input is gone; the deck plays on by itself	唱盤輸入已中斷；卡座自行繼續播放

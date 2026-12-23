@@ -6693,3 +6693,19 @@ jog wheel	ジョグホイール
 turns	回転
 Vinyl colour	レコードの色
 Label colour	ラベルの色
+NEEDLE	針
+INTERNAL	内部
+SET UP	設定する
+CHOOSE AN INPUT	入力を選ぶ
+listening	聴いています
+play the record at 33	レコードを33回転で再生してください
+held still	止めて保持中
+needle up: playing on	針が上がっています：再生は続きます
+nothing heard	何も聞こえません
+no input chosen	入力が選ばれていません
+that input is not there	その入力はありません
+too loud: turn it down	大きすぎます：下げてください
+very quiet: use a phono input	とても小さい音です：フォノ入力を使ってください
+one channel is missing	片方のチャンネルがありません
+only decks A and B take a turntable	ターンテーブルはデッキAとBだけです
+the turntable's input is gone; the deck plays on by itself	ターンテーブルの入力がなくなりました。デッキはそのまま再生を続けます

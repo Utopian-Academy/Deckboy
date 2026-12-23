@@ -88,6 +88,15 @@ void MediaEngine::vinylNudge(double turns) {
   if (vinylEngaged_ || putOnVinyl()) scratch_->platter().nudge(turns);
 }
 
+void MediaEngine::vinylFollow(const std::shared_ptr<deckboy::vinyl::Platter::Lead>& lead) {
+  if (lead != vinylLead_) {
+    if (vinylLead_ && scratch_) vinylLead_->drop(&scratch_->platter());
+    vinylLead_ = lead;
+    if (vinylLead_ && vinylEngaged_) vinylLead_->lead(&scratch_->platter());
+  }
+  if (vinylLead_ && !vinylEngaged_ && state_ == TransportState::Playing) putOnVinyl();
+}
+
 bool MediaEngine::putOnVinyl() {
   if (vinylReady() != VinylReady::Yes || state_ == TransportState::Stopped) {
     if (vinylReady() != VinylReady::Yes || (!displayFrame_ && !playedToEnd_)) return false;
@@ -119,6 +128,7 @@ bool MediaEngine::putOnVinyl() {
   platter.setSpeed(speed);
   platter.setMotor(playing);
   if (playing) platter.startAtSpeed();
+  if (vinylLead_) vinylLead_->lead(&platter);
   scratch_->startSoundAt(at, playing ? speed : 0.0);
   scratch_->startPictures();
   vinylLapsSeen_ = platter.laps();

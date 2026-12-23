@@ -583,6 +583,7 @@
     }
     // The hands on the turntables, and what each has on (app_turntable.ipp).
     serviceTurntables();
+    serviceControlRecords();
     // The MIDI map first: a knob's frame of values becomes one command here.
     serviceMidiMap();
     processRemoteCommands();

@@ -127,6 +127,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/test_card.hpp"
 #include "core/system_browser.hpp"
 #include "engine/media_engine.hpp"
+#include "engine/record_input.hpp"
 #include "core/isf_cue.hpp"
 #include "core/sha256.hpp"
 #include "core/seal.hpp"
@@ -2925,6 +2926,7 @@ class App {
       SDL_DestroyTexture(scanlineOverlay_);
       scanlineOverlay_ = nullptr;
     }
+    for (ControlRecordSide& side : controlRecords_) closeRecordInput(side);
     if (controlRenderer_) {
       purgeTextTextureCache(controlRenderer_);
       destroyTurntables();
@@ -4255,6 +4257,7 @@ class App {
 #include "app/app_dj_mix.ipp"
 #include "app/app_dj_tempo.ipp"
 #include "app/app_turntable.ipp"
+#include "app/app_control_record.ipp"
 #include "app/app_layer_style.ipp"
   // Neon Drift's own files (picture, logo, models) and seven colours
 #include "app/app_neon_drift.ipp"

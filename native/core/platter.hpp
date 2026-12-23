@@ -93,10 +93,35 @@ class Platter {
     std::lock_guard<std::mutex> lock(mutex_);
     if (!held_ && std::isfinite(turns)) bend_ = std::clamp(bend_ + turns * 4.0, -0.5, 0.5);
   }
+  // ── a control record (core/control_record.hpp) in place of the motor ──────
+  // The clip goes where the record goes, by how far it MOVES, from wherever
+  // the clip is. A hand on the screen still wins while it is there, and with
+  // the motor off (PAUSE) the record turns freely and moves nothing.
+  void follow(bool on) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (following_ == on) return;
+    following_ = on;
+    behind_ = eased_ = 0.0;
+    record_ = steadyRecord_ = on ? vel_ : 0.0;
+    busy_ = 1.0;
+    unheard_ = 0.0;
+  }
+  bool follows() const { std::lock_guard<std::mutex> lock(mutex_); return following_; }
+  // The input's thread, a block at a time: how far the record went since the
+  // last call (seconds) and how fast it goes now (1 is 33 1/3 forwards).
+  void recordMoved(double seconds, double speed) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (!following_ || !std::isfinite(seconds) || !std::isfinite(speed)) return;
+    if (held_ || !motor_) { unheard_ = 0.0; return; }
+    behind_ += seconds * speed_;
+    record_ = speed * speed_;
+    unheard_ = 0.0;
+  }
   void jump(double position) {
     std::lock_guard<std::mutex> lock(mutex_);
     pos_ = clampPos(position);
     target_ = goal_ = pos_;
+    behind_ = 0.0;
   }
 
   bool loops() const { std::lock_guard<std::mutex> lock(mutex_); return loop_; }
@@ -112,6 +137,35 @@ class Platter {
     std::lock_guard<std::mutex> lock(mutex_);
     return !loop_ && !held_ && motor_ && length_ > 0.0 && pos_ >= length_ - 1e-3;
   }
+
+  // What a control record's input hands its movement to: whichever platter is
+  // on it now, or none. The input's thread calls moved(); the deck puts its
+  // platter on and takes it off, and neither waits for the other's life to end.
+  class Lead {
+   public:
+    void moved(double seconds, double speed) {
+      std::lock_guard<std::mutex> lock(mutex_);
+      if (platter_) platter_->recordMoved(seconds, speed);
+    }
+    void lead(Platter* platter) {
+      std::lock_guard<std::mutex> lock(mutex_);
+      if (platter_ == platter) return;
+      if (platter_) platter_->follow(false);
+      platter_ = platter;
+      if (platter_) platter_->follow(true);
+    }
+    // Off it, if it is still the one led: on a crossfade the next cue's
+    // platter has the record before the last one's is put away.
+    void drop(Platter* platter) {
+      std::lock_guard<std::mutex> lock(mutex_);
+      if (!platter || platter_ != platter) return;
+      platter_->follow(false);
+      platter_ = nullptr;
+    }
+   private:
+    std::mutex mutex_;
+    Platter* platter_ = nullptr;
+  };
 
   // ── the audio thread ──────────────────────────────────────────────────────
   // The place of each of the next `count` samples, `rate` of them a second.
@@ -132,6 +186,29 @@ class Platter {
         }
         const double accel = w * w * (target_ - pos_) - 2.0 * w * vel_;
         vel_ += accel * dt;
+        behind_ = 0.0;
+      } else if (following_ && motor_) {
+        // Its SPEED is used at once and its place caught up with gently: the
+        // blocks come when the input's thread gets to run, a millisecond early
+        // or late, and chasing each one would make a steady record warble.
+        // Gently means about a second while it turns steadily, and
+        // twenty milliseconds while a hand is at work on it.
+        steadyRecord_ += (record_ - steadyRecord_) * dt / 0.05;
+        const double change = std::fabs(record_ - steadyRecord_);
+        busy_ = std::max(std::min(1.0, change / 0.08), busy_ - dt / 0.25);
+        // The input gone quiet altogether (a cable, a card): on as it was.
+        unheard_ += dt;
+        if (unheard_ < 0.1) behind_ -= vel_ * dt;
+        else behind_ = eased_ = 0.0;
+        eased_ += (behind_ - eased_) * dt / 0.05;
+        double want = 0.0;
+        if (std::fabs(record_) < 0.002) {   // stopped: to its place, and silence there
+          want = std::fabs(behind_) < 0.0002 ? 0.0 : behind_ / 0.02;
+        } else {
+          const double speed = record_ + (steadyRecord_ - record_) * (1.0 - busy_);
+          want = speed + eased_ / 1.0 * (1.0 - busy_) + behind_ / 0.02 * busy_;
+        }
+        vel_ += (want - vel_) * std::min(1.0, dt / 0.001);
       } else {
         const double want = motor_ ? speed_ * (1.0 + bend_) : 0.0;
         // A record on a slipmat is dragged at a steady rate, however far off
@@ -144,6 +221,8 @@ class Platter {
       if (!loop_) {
         if (pos_ < 0.0) { pos_ = 0.0; vel_ = std::max(0.0, vel_); }
         if (pos_ > length_) { pos_ = length_; vel_ = std::min(0.0, vel_); }
+        // Past either end the record turns on alone; turned back, it is at once in the clip.
+        if (following_ && (pos_ <= 0.0 || pos_ >= length_)) behind_ = std::clamp(behind_, -0.02, 0.02);
       } else if (!held_ && length_ > 0.0 && (pos_ >= length_ || pos_ < 0.0)) {
         if (pos_ >= length_ && vel_ > 0.0) ++laps_;
         pos_ = wrap(pos_);
@@ -189,6 +268,13 @@ class Platter {
   double reach_ = 0.016;  // the time between the hand's reports
   double smooth_ = 0.008; // the spring's time, from the same
   double bend_ = 0.0;
+  bool following_ = false;
+  double behind_ = 0.0;        // how far the clip is behind the record
+  double eased_ = 0.0;         // the same, with the comings and goings of blocks smoothed out
+  double record_ = 0.0;        // the record's speed, as last heard
+  double steadyRecord_ = 0.0;  // and over the last twentieth of a second
+  double unheard_ = 0.0;       // seconds since the record was last heard from
+  double busy_ = 1.0;          // 1 while a hand is at work, 0 on a steady record
   std::uint64_t laps_ = 0;
 };
 

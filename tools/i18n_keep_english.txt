@@ -3116,7 +3116,7 @@ pap-AW	general
 *	TURNTABLE COLOUR: 1 vinyl, 2 the second colour, 3 label, 4 ink, then rrggbb
 *	TURNTABLE LABEL: name, rings, target or picture
 *	TURNTABLE RECORD: black, colour, marble, splatter, split, smoke, picture or video
-*	TURNTABLE: ON, OFF, HOLD, RELEASE, JOG, MOVE, NUDGE, PRESSING, RECORD, LABEL, COLOUR, PICTURE, LABELPICTURE or STATUS
+*	TURNTABLE: ON, OFF, HOLD, RELEASE, JOG, MOVE, NUDGE, PRESSING, RECORD, LABEL, COLOUR, PICTURE, LABELPICTURE, NEEDLE or STATUS
 *	TURNTABLE: no such playlist
 da	VINYL
 de	VINYL
@@ -3125,3 +3125,7 @@ it	jog wheel
 nl	VINYL
 nl	LABEL
 pt-BR	jog wheel
+*	TURNTABLE NEEDLE CHANNELS: the left one of the pair, 1 to 7
+*	TURNTABLE NEEDLE TONE: 1000, 1300, 2000 or 2500
+*	TURNTABLE NEEDLE: ON, OFF, SETUP, INPUT, INPUTS, CHANNELS, TONE, REVERSE or STATUS
+*	TURNTABLE NEEDLE: decks A and B only

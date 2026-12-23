@@ -8494,6 +8494,7 @@ void MediaEngine::stopDecoderThreads() {
   if (vinylEngaged_) {
     // Whatever starts next is the ordinary decoders, at the ordinary ratio.
     scratch_->stopPictures();
+    if (vinylLead_) vinylLead_->drop(&scratch_->platter());
     vinylEngaged_ = false;
     applyTapeRatio();
   }
