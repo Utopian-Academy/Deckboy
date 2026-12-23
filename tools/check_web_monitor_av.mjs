@@ -279,10 +279,23 @@ try {
     for (const suffix of ['', '?pin=wrong', '?pin=%ZZ']) {
       const response = await fetch(url + suffix, {signal:AbortSignal.timeout(5000)});
       await response.arrayBuffer();
-      if (response.status !== 401) throw new Error('Authentication failed for ' + new URL(url).pathname);
+      // 401, or 429 once the server's brute-force limit has seen enough wrong
+      // passphrases from this address: both refuse. Only an answer with content
+      // (or any other status) means the resource is open.
+      if (response.status !== 401 && response.status !== 429) throw new Error('Authentication failed for ' + new URL(url).pathname + ' (' + response.status + ')');
     }
   }
   console.log('HLS resources and passphrase authentication: passed');
+  // The wrong passphrases above set off the server's lockout for this address
+  // (2 s, doubling to 60 s), which refuses the right one too until it passes.
+  // Wait it out before the real requests.
+  for (let waited = 0; ; waited += 2) {
+    const response = await fetch(playlistUrl, {signal:AbortSignal.timeout(5000)});
+    await response.arrayBuffer();
+    if (response.status !== 429) break;
+    if (waited >= 90) throw new Error('Still locked out 90 s after the passphrase tests');
+    await new Promise(resolve => setTimeout(resolve, 2000));
+  }
   // Independently decode the native-player URL, not just the raw MP4 tap.
   run(['-v','error','-rw_timeout','15000000','-i',playlistUrl,'-t','3',
     '-map','0:v:0','-map','0:a:0','-f','null','-']);
