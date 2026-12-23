@@ -96,6 +96,10 @@ def main():
         send(app, "TRACKER MODE MUSIC", "MUSIC NEW", "MUSIC CHANNELS 2", "MUSIC BPM 125",
              "MUSIC INST ADD %s" % os.path.join(media, "one.mp4"), "MUSIC INST ADD %s" % os.path.join(media, "two.mp4"))
         loaded(app)
+        # The song starts early enough to run a clip up to its hit. The loudest
+        # moment of a steady tone is anyone's guess, and another ffmpeg guesses
+        # another one: say where it is, so the rows fall at the same times.
+        send(app, "MUSIC INST 1 SET hit=0.000", "MUSIC INST 2 SET hit=0.000")
         send(app, "MUSIC CELL 00 00 1 C-4 01 40 ...", "MUSIC CELL 00 00 2 C-4 02 40 ...")
         plain = render(app)
         same = apart(tile(plain, 0), tile(render(app), 0))
