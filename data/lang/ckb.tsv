@@ -6528,6 +6528,12 @@ the tracker source fills its output's shape	سەرچاوەی تراکەر شێو
 the tracker source is 9:16, as PoopTracker's video	سەرچاوەی تراکەر 9:16ە، وەک ڤیدیۆی PoopTracker
 there is no {1}xx effect here	کاریگەریی {1}xx لێرە نییە
 the demo song is not in this download	گۆرانیی نموونە لەم داگرتنەدا نییە
+{1} crashed: the song plays on without it	{1} تێکشکا: گۆرانییەکە بەبێ ئەو بەردەوامە
+{1} is too slow here: the song plays on without it	{1} لێرە زۆر خاوە: گۆرانییەکە بەبێ ئەو بەردەوامە
+this build has no plugin host	ئەم بنیاتنانە خانەخوێی پێوەکراوی نییە
+at most 16 characters	زۆرترین 16 پیت
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: زنجیرە پڕە (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: نەتوانرا ئەو پێوەکراوە بار بکرێت
 Colours	ڕەنگەکان
 Objects	شتەکان
 Picture on	وێنە لەسەر
@@ -6541,3 +6547,6 @@ your colours	ڕەنگەکانی تۆ
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	کۆمەڵە ڕەنگ: کلەب، سەهۆڵ، خۆرئاوا، ترش، تاکڕەنگ، شیرینی، یان هی تۆ کە لە خوارەوە یەک یەک هەڵدەبژێردرێن
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	چی بە تەنیشتدا دەفڕێت: هەموو شت، شێوەکان، ڕووناکییەکان، یارییەکان، یان تەنها وێنە و لۆگۆ و مۆدێلەکانی خۆت
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	وێنەکەت لە کوێ دەردەکەوێت: لەسەر تەختەکانی خۆی، پاشان لەسەر شاشەی چوارگۆشەکان و شووشەی فانۆسەکان و پەتکەکانیش
+effect stack full (6)	کەڵەکەی کاریگەری پڕە (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: کلیپی خۆی نییە
+that plugin is an effect: add it to a channel	ئەو پێوەکراوە کاریگەرییە: بیخەرە سەر کەناڵێک

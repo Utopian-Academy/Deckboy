@@ -25,6 +25,7 @@
 // voice is a few small vectors, pruned as the clock passes them.
 #pragma once
 
+#include "core/music_mixer.hpp"
 #include "core/music_tracker.hpp"
 
 #include <algorithm>
@@ -34,6 +35,7 @@
 #include <cstring>
 #include <deque>
 #include <limits>
+#include <map>
 #include <memory>
 #include <vector>
 
@@ -106,13 +108,36 @@ struct TileDraw {
   std::uint32_t accent = 0;                    // the hit flash's border
   double borderAlpha = 0.0;
   int borderW = 0;
+  // THE CHANNEL'S PICTURE EFFECTS, their oscillators already read for this
+  // moment. The tile as far as `invert` goes through them; a muted channel's
+  // dimming and the hit flash's border are drawn over what comes out.
+  std::shared_ptr<const std::vector<effects::CueEffect>> effects;
+  int channel = 0;
+  std::vector<float> trace;                    // its sound just now, for an effect that draws with it
 };
 
 struct DrawList {
   int w = 0, h = 0;
+  double seconds = 0.0;                        // the moment, on the song's clock
+  double pixelScale = 1.0;                     // this frame's pixels per pixel of a 1080 x 1920 one
   std::vector<TileDraw> tiles;
 };
-inline void rasterDrawList(const DrawList& L, std::uint8_t* rgba, int stride);
+
+// WHAT A CHANNEL'S EFFECTS REMEMBER from one picture to the next (feedback, a
+// slow phosphor), for ONE viewer: the desk's little picture, an output, a
+// render. Two viewers sharing one would each step it, and both run fast.
+struct PictureMemory {
+  struct Channel {
+    int w = 0, h = 0;
+    std::vector<effects::CueEffectKind> kinds;
+    std::vector<std::vector<std::uint8_t>> state;
+    std::uint64_t frame = 0;
+    bool any = false;
+    std::vector<std::uint8_t> pixels;          // the tile being worked on, kept to save making it again
+  };
+  std::map<int, Channel> channels;
+};
+inline void rasterDrawList(const DrawList& L, std::uint8_t* rgba, int stride, PictureMemory* memory = nullptr);
 
 // FT2's sample editor Volume: a gain from a% at the start to b% at the end,
 // clipped at full scale after each step (so 200-200 distorts, as in FT2).
@@ -272,6 +297,7 @@ struct ComposeOptions {
   bool hitFlash = true;              // the tile's border flashes on every hit
   bool muteDark = true;              // a muted channel's tile is darkened
   std::uint32_t accent = 0xFFB000;   // the flash colour, 0xRRGGBB
+  PictureMemory* memory = nullptr;   // this viewer's, for the effects that remember
 };
 
 class Engine {
@@ -298,13 +324,20 @@ class Engine {
     double lastHit = -kNever;
   };
 
-  explicit Engine(int rate = 48000) : rate_(std::max(8000, rate)) {
-    resetReverb();
-  }
+  explicit Engine(int rate = 48000) : rate_(std::max(8000, rate)), mixer_(rate_) {}
 
   int rate() const { return rate_; }
   // Seconds of sound rendered so far: the engine's clock.
   double now() const { return now_; }
+  // What the notes go through: chains, sends, the hall, the master. Its rig
+  // is made from the song by whoever owns the plugins (makeRig).
+  Mixer& mixer() { return mixer_; }
+  const Mixer& mixer() const { return mixer_; }
+  // An effect's tail, or a plugin's, still to be heard after the notes.
+  bool ringing() const { return mixer_.ringing() || pluginsRinging_; }
+  // How late the finished sound is for the plugins' look-ahead, in seconds:
+  // what render() hands out now was played this long before now().
+  double latencySeconds() const { return static_cast<double>(mixer_.latencyFrames()) / rate_; }
 
   // The song it plays, read every row (so an edit is heard on the next one).
   void setSong(const Song* song) { song_ = song; }
@@ -315,6 +348,11 @@ class Engine {
   // comparison.
   void adoptSong(const Song& song) {
     if (song_ != &own_ || !(own_ == song)) {
+      // A channel's pan turned in the mixer is heard now, not at the next
+      // play: from there on the channel is where 8xx last put it, as before.
+      for (std::size_t c = 0; song_ == &own_ && c < song.channels.size() && c < own_.channels.size() && c < P_.chans.size(); ++c) {
+        if (song.channels[c].pan != own_.channels[c].pan) P_.chans[c].pan = song.channels[c].pan;
+      }
       own_ = song;
       song_ = &own_;
     }
@@ -369,7 +407,7 @@ class Engine {
     uiQueue_.clear();
     for (auto& list : voices_) list.clear();
     for (auto& ev : visEv_) ev.clear();
-    resetReverb();
+    cutDead_ = true;
   }
 
   bool playing() const { return playing_; }
@@ -454,7 +492,7 @@ class Engine {
     while (done < frames) {
       // A block small enough that a row scheduled mid-block still lands within
       // a few milliseconds: rows are scheduled whole, ahead of the sound.
-      const int block = std::min(frames - done, 256);
+      const int block = std::min(frames - done, kMixBlock);
       if (playing_) schedule();
       renderBlock(out + static_cast<std::size_t>(done) * 2, block);
       done += block;
@@ -537,7 +575,7 @@ class Engine {
       }
     }
     if (!song_) return;
-    rasterDrawList(drawList(t, w, h, opt), rgba, stride);
+    rasterDrawList(drawList(t, w, h, opt), rgba, stride, opt.memory);
   }
 
   // The moment t as a list of things to draw (see TileDraw): what compose
@@ -548,6 +586,8 @@ class Engine {
     L.h = h;
     if (!song_ || w <= 0 || h <= 0) return L;
     const double scale = std::min(w, h) / 540.0;
+    L.seconds = t;
+    L.pixelScale = std::min(w, h) / 1080.0;
     for (const Tile& T : tiles(t, w, h)) L.tiles.push_back(describeTile(T, t, w, h, scale, opt));
     return L;
   }
@@ -651,6 +691,10 @@ class Engine {
         pan = p;
       }
     }
+    // A plugin's note: its key has gone down, and come up; and when the next
+    // note took its place, which the short fade of a clip's sound comes after.
+    bool keyDown = false, keyUp = false;
+    double cutAt = kNever;
     void release(double t) {
       if (relT != kNever || cutT != kNever) return;
       t = std::max(t, start);
@@ -679,6 +723,7 @@ class Engine {
       pt(t, g);
       pt(t + fade, 0.0);
       cutT = t + fade;
+      cutAt = t;
     }
     // when this voice goes silent, as scheduled so far
     double silentFrom() const {
@@ -787,21 +832,9 @@ class Engine {
   std::array<int, kMaxChannels> preview_ {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
   std::deque<RowAt> uiQueue_;
 
-  // the hall: a Freeverb-style room, shared by every channel's send
-  struct Comb {
-    std::vector<float> buf;
-    std::size_t i = 0;
-    float store = 0;
-  };
-  struct Allpass {
-    std::vector<float> buf;
-    std::size_t i = 0;
-  };
-  std::array<std::array<Comb, 8>, 2> combs_;
-  std::array<std::array<Allpass, 4>, 2> allpasses_;
-  std::vector<float> preDelay_;
-  std::size_t preIdx_ = 0;
-  double limEnv_ = 0.0;
+  Mixer mixer_;
+  Stems stems_;
+  bool cutDead_ = false;
 
   double maxPreroll() const {
     double m = 0.0;
@@ -933,7 +966,8 @@ class Engine {
         if (f == F8) C.pan = p;
         if (hasNote) {
           Voice* cur = sim ? nullptr : voiceById(ch, C.voice);
-          if (f == F3 && cur && cur->cutT == kNever) {
+          // A plugin has no pitch of its own to slide, so 3xx strikes the key.
+          if (f == F3 && cur && cur->cutT == kNever && cur->I.plugin.empty()) {
             C.target = cell.note;
           } else if (f == F3 && sim && C.voice >= 0) {
             C.target = cell.note;
@@ -1001,6 +1035,14 @@ class Engine {
     v.eD = envSeconds(I.d, td);
     v.eS = I.s / 64.0;
     v.eR = envSeconds(I.r, td);
+    if (!I.plugin.empty()) {
+      // The plugin has its own envelope and no end: the note is held until it
+      // is let go, and its tile stays a moment for the tail.
+      v.len = 1e9;
+      v.eA = v.eD = 0.0;
+      v.eS = 1.0;
+      v.eR = 1.0;
+    }
     const bool preroll = startPos < 0.0;
     // THE PRE-ROLL: start early so the hit lands exactly on hitT -- but only
     // in free time, never before the channel's previous note went silent.
@@ -1080,50 +1122,6 @@ class Engine {
   }
 
   // ---- the mix ----
-  void resetReverb() {
-    static const int combTune[8] = {1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617};
-    static const int apTune[4] = {556, 441, 341, 225};
-    const double k = rate_ / 44100.0;
-    for (int s = 0; s < 2; ++s) {
-      for (int i = 0; i < 8; ++i) {
-        combs_[static_cast<std::size_t>(s)][static_cast<std::size_t>(i)].buf.assign(
-          static_cast<std::size_t>((combTune[i] + s * 23) * k), 0.0f);
-        combs_[static_cast<std::size_t>(s)][static_cast<std::size_t>(i)].i = 0;
-        combs_[static_cast<std::size_t>(s)][static_cast<std::size_t>(i)].store = 0.0f;
-      }
-      for (int i = 0; i < 4; ++i) {
-        allpasses_[static_cast<std::size_t>(s)][static_cast<std::size_t>(i)].buf.assign(
-          static_cast<std::size_t>((apTune[i] + s * 23) * k), 0.0f);
-        allpasses_[static_cast<std::size_t>(s)][static_cast<std::size_t>(i)].i = 0;
-      }
-    }
-    preDelay_.assign(static_cast<std::size_t>(rate_ * 0.02) * 2 + 2, 0.0f);
-    preIdx_ = 0;
-  }
-
-  float reverbChannel(int s, float in) {
-    // a dark hall: long feedback, heavy damping
-    const float feedback = 0.89f, damp = 0.45f;
-    float out = 0.0f;
-    for (Comb& c : combs_[static_cast<std::size_t>(s)]) {
-      float& b = c.buf[c.i];
-      const float y = b;
-      c.store = y * (1.0f - damp) + c.store * damp;
-      b = in + c.store * feedback;
-      if (++c.i >= c.buf.size()) c.i = 0;
-      out += y;
-    }
-    for (Allpass& a : allpasses_[static_cast<std::size_t>(s)]) {
-      float& b = a.buf[a.i];
-      const float bo = b;
-      const float y = -out + bo;
-      b = out + bo * 0.5f;
-      if (++a.i >= a.buf.size()) a.i = 0;
-      out = y;
-    }
-    return out;
-  }
-
   // Web Audio's stereo panner on a stereo input, so a song sounds as it did.
   static void panStereo(int pan, float inL, float inR, float& outL, float& outR) {
     const double p = std::clamp((pan - 128) / 128.0, -1.0, 1.0);
@@ -1140,16 +1138,27 @@ class Engine {
 
   void renderBlock(float* out, int frames) {
     const double dt = 1.0 / rate_;
-    std::vector<float> send(static_cast<std::size_t>(frames) * 2, 0.0f);
+    const Rig& rig = mixer_.adopt();
+    stems_.begin(frames);
+    stems_.reset = cutDead_;
+    cutDead_ = false;
+    float* const send = stems_.hall.data();
+    std::array<double, kMaxChannels> busFrom {};
+    std::array<float, kMaxChannels> loud {};
     for (int ch = 0; ch < kMaxChannels; ++ch) {
       auto& list = voices_[static_cast<std::size_t>(ch)];
+      busFrom[static_cast<std::size_t>(ch)] = busGain_[static_cast<std::size_t>(ch)];
       if (list.empty()) continue;
       const double target = muted_[static_cast<std::size_t>(ch)] ? 0.0 : 1.0;
       double bus = busGain_[static_cast<std::size_t>(ch)];
       const double busStep = (target - bus) / std::max(1, frames);
       const double busStart = bus;
+      float loudest = 0.0f;   // for the meter: it changes nothing that is heard
+      // A channel with effects of its own is kept apart; the rest are added
+      // together here, in the order they always were.
+      float* const into = rig.stems[static_cast<std::size_t>(ch)] ? stems_.channel[static_cast<std::size_t>(ch)].data() : stems_.straight.data();
       for (Voice& v : list) {
-        if (!v.started || !v.sound || v.sound->pcm.empty()) continue;
+        if (!v.started || !v.sound || v.sound->pcm.empty() || !v.I.plugin.empty()) continue;
         const double tEnd = now_ + frames * dt;
         if (v.start >= tEnd || v.silentFrom() <= now_) continue;
         const Sound& S = *v.sound;
@@ -1176,8 +1185,9 @@ class Engine {
           const float g = static_cast<float>(v.gainAt(t) * instGain * bus);
           float ol = 0, orr = 0;
           panStereo(v.panAt(t), l * g, r * g, ol, orr);
-          out[k * 2] += ol;
-          out[k * 2 + 1] += orr;
+          loudest = std::max({loudest, std::fabs(ol), std::fabs(orr)});
+          into[k * 2] += ol;
+          into[k * 2 + 1] += orr;
           if (send01 > 0) {
             send[static_cast<std::size_t>(k) * 2] += static_cast<float>(ol * send01);
             send[static_cast<std::size_t>(k) * 2 + 1] += static_cast<float>(orr * send01);
@@ -1185,39 +1195,142 @@ class Engine {
         }
       }
       busGain_[static_cast<std::size_t>(ch)] = target;
+      loud[static_cast<std::size_t>(ch)] = loudest;
     }
-    // the hall, after a short pre-delay, then the master and its limiter
-    const std::size_t pd = preDelay_.size() / 2;
-    for (int k = 0; k < frames; ++k) {
-      const float inL = preDelay_[preIdx_ * 2], inR = preDelay_[preIdx_ * 2 + 1];
-      preDelay_[preIdx_ * 2] = send[static_cast<std::size_t>(k) * 2];
-      preDelay_[preIdx_ * 2 + 1] = send[static_cast<std::size_t>(k) * 2 + 1];
-      if (++preIdx_ >= pd) preIdx_ = 0;
-      const float mono = (inL + inR) * 0.5f * 0.015f;
-      const float wl = reverbChannel(0, mono + inL * 0.015f);
-      const float wr = reverbChannel(1, mono + inR * 0.015f);
-      double L = (out[k * 2] + wl * 1.4f) * 0.55;
-      double R = (out[k * 2 + 1] + wr * 1.4f) * 0.55;
-      // a limiter: -6 dB threshold, 12:1, 3 ms attack, 150 ms release
-      const double peak = std::max(std::fabs(L), std::fabs(R));
-      const double coef = peak > limEnv_ ? 1.0 - std::exp(-1.0 / (0.003 * rate_)) : 1.0 - std::exp(-1.0 / (0.15 * rate_));
-      limEnv_ += (peak - limEnv_) * coef;
-      const double thr = 0.501;   // -6 dBFS
-      double gain = 1.0;
-      if (limEnv_ > thr) {
-        const double overDb = 20.0 * std::log10(limEnv_ / thr);
-        gain = std::pow(10.0, -(overDb - overDb / 12.0) / 20.0);
-      }
-      out[k * 2] = static_cast<float>(std::clamp(L * gain, -1.0, 1.0));
-      out[k * 2 + 1] = static_cast<float>(std::clamp(R * gain, -1.0, 1.0));
+    renderPlugins(rig, frames, busFrom, loud);
+    for (int ch = 0; ch < kMaxChannels; ++ch) {
+      if (!rig.stems[static_cast<std::size_t>(ch)]) mixer_.noteChannel(ch, loud[static_cast<std::size_t>(ch)], frames);
     }
+    mixer_.mix(stems_, out, now_);
     now_ += frames * dt;
+  }
+
+  // -- THE INSTRUMENTS A PLUGIN PLAYS ------------------------------------------
+  // One plugin an instrument, however many channels its notes are on: what it
+  // makes goes to the channel that played it last, through that channel's pan,
+  // mute, effects and fader. A note is a voice like any other (so a new note on
+  // the channel ends it, and the tile shows it), and here it becomes the key
+  // going down and coming up, on the very frame.
+  struct PluginRun {
+    struct Key {
+      int voice = 0, key = 60;
+    };
+    std::vector<Key> held;
+    int channel = 0;
+    int voice = -1;             // the note its level follows
+    double onVol = 1.0;         // how hard that one was struck
+    double level = 1.0;
+    double quiet = 1e9;         // seconds since it last made a sound
+    std::vector<float> trace;   // a second of what it made, for the tile
+    std::int64_t traced = 0;    // the frame after the last one in it
+  };
+  std::vector<PluginRun> plugins_;
+  std::vector<MixPlugin::Note> pluginNotes_;
+  std::vector<float> pluginSound_;
+  bool pluginsRinging_ = false;
+
+  void renderPlugins(const Rig& rig, int frames, const std::array<double, kMaxChannels>& busFrom, std::array<float, kMaxChannels>& loud) {
+    pluginsRinging_ = false;
+    if (!song_ || rig.instruments.empty()) return;
+    const std::size_t count = std::min(rig.instruments.size(), song_->instruments.size());
+    if (plugins_.size() < count) plugins_.resize(count);
+    const double dt = 1.0 / rate_, end = now_ + frames * dt;
+    for (std::size_t n = 0; n < count; ++n) {
+      MixPlugin* const plugin = rig.instruments[n].get();
+      if (!plugin) continue;
+      const Instrument& I = song_->instruments[n];
+      PluginRun& run = plugins_[n];
+      // It answers this much late, so its keys go down this much early.
+      const double early = plugin->latencyFrames() * dt;
+      pluginNotes_.clear();
+      const auto at = [&](double t) { return std::clamp(static_cast<int>(std::lround((t - early - now_) * rate_)), 0, frames - 1); };
+      const Voice* leads = nullptr;
+      for (int ch = 0; ch < kMaxChannels; ++ch) {
+        for (Voice& v : voices_[static_cast<std::size_t>(ch)]) {
+          if (v.inst != static_cast<int>(n) + 1 || v.I.plugin.empty()) continue;
+          const double on = std::max(v.hitT, v.start), off = std::min({v.relT, v.cutT, v.cutAt});
+          const int key = std::clamp(v.note + 12, 0, 127);
+          if (!v.keyDown && !v.keyUp && on - early < end) {
+            if (off <= on) {
+              v.keyUp = true;   // it was cut before it began
+              continue;
+            }
+            v.keyDown = true;
+            const double struck = std::clamp(v.gainAt(on), 0.0, 1.0);
+            pluginNotes_.push_back({true, key, static_cast<float>(std::max(struck, 1.0 / 127.0)), static_cast<float>(v.I.fine * 100.0 / 128.0), at(on), v.id});
+            run.held.push_back({v.id, key});
+            run.voice = v.id;
+            run.channel = ch;
+            run.onVol = std::max(struck, 1.0 / 127.0);
+          }
+          if (v.keyDown && !v.keyUp && off - early < end) {
+            v.keyUp = true;
+            pluginNotes_.push_back({false, key, 0.0f, 0.0f, at(off), v.id});
+            std::erase_if(run.held, [&](const auto& k) { return k.voice == v.id; });
+          }
+          if (v.id == run.voice) leads = &v;
+        }
+      }
+      // A key whose note is gone altogether (the song was cut dead) comes up.
+      for (const auto& k : run.held) {
+        bool there = false;
+        for (const auto& list : voices_) there = there || std::any_of(list.begin(), list.end(), [&](const Voice& v) { return v.id == k.voice; });
+        if (!there) pluginNotes_.push_back({false, k.key, 0.0f, 0.0f, 0, k.voice});
+      }
+      std::erase_if(run.held, [&](const auto& k) {
+        return std::any_of(pluginNotes_.begin(), pluginNotes_.end(), [&](const auto& note) { return !note.on && note.id == k.voice; });
+      });
+      if (pluginNotes_.empty() && run.held.empty() && run.quiet > 2.0) continue;   // silent, and left alone
+      std::stable_sort(pluginNotes_.begin(), pluginNotes_.end(), [](const auto& a, const auto& b) {
+        return a.offset != b.offset ? a.offset < b.offset : a.on < b.on;
+      });
+      pluginSound_.assign(static_cast<std::size_t>(frames) * 2, 0.0f);
+      if (!plugin->play(pluginNotes_.data(), pluginNotes_.size(), pluginSound_.data(), static_cast<std::size_t>(frames))) continue;
+      // Cxx, Axy and the volume column after the note: louder or quieter than
+      // it was struck. A key let go keeps the level it had.
+      const double from = run.level;
+      if (leads && !leads->keyUp) run.level = std::clamp(leads->gainAt(end), 0.0, 1.0) / run.onVol;
+      const std::size_t c = static_cast<std::size_t>(std::clamp(run.channel, 0, kMaxChannels - 1));
+      const double busTo = muted_[c] ? 0.0 : 1.0;
+      const double instGain = I.vol / 64.0, send01 = I.reverb / 64.0;
+      const int pan = leads ? leads->panAt(now_) : 0x80;
+      float* const into = rig.stems[c] ? stems_.channel[c].data() : stems_.straight.data();
+      if (run.trace.empty()) run.trace.assign(static_cast<std::size_t>(rate_), 0.0f);
+      std::int64_t traceAt = static_cast<std::int64_t>(std::llround(now_ * rate_));
+      float loudest = 0.0f;
+      for (int k = 0; k < frames; ++k) {
+        const double part = static_cast<double>(k) / frames;
+        const float g = static_cast<float>((from + (run.level - from) * part) * (busFrom[c] + (busTo - busFrom[c]) * part) * instGain);
+        float l = 0, r = 0;
+        const std::size_t i = static_cast<std::size_t>(k) * 2;
+        panStereo(pan, pluginSound_[i] * g, pluginSound_[i + 1] * g, l, r);
+        loudest = std::max({loudest, std::fabs(l), std::fabs(r)});
+        into[i] += l;
+        into[i + 1] += r;
+        stems_.hall[i] += static_cast<float>(l * send01);
+        stems_.hall[i + 1] += static_cast<float>(r * send01);
+        run.trace[static_cast<std::size_t>(traceAt++ % rate_)] = 0.5f * (l + r);
+      }
+      run.traced = traceAt;
+      busGain_[c] = busTo;
+      loud[c] = std::max(loud[c], loudest);
+      run.quiet = loudest > 1e-4f || !run.held.empty() ? 0.0 : run.quiet + frames * dt;
+      pluginsRinging_ = pluginsRinging_ || run.quiet < 0.5;
+    }
+  }
+  // What instrument n's plugin was making at time t, for its tile.
+  float pluginTrace(int inst, double t) const {
+    if (inst < 1 || static_cast<std::size_t>(inst) > plugins_.size()) return 0.0f;
+    const PluginRun& run = plugins_[static_cast<std::size_t>(inst) - 1];
+    const std::int64_t i = static_cast<std::int64_t>(std::llround(t * rate_));
+    if (run.trace.empty() || i < 0 || i >= run.traced || i < run.traced - rate_) return 0.0f;
+    return run.trace[static_cast<std::size_t>(i % rate_)];
   }
 
   // Forget what the picture can no longer show: it lags the sound by the
   // device's buffer, so a second is plenty.
   void prune() {
-    const double horizon = now_ - 1.0;
+    const double horizon = now_ - 1.0 - latencySeconds();
     for (int ch = 0; ch < kMaxChannels; ++ch) {
       auto& list = voices_[static_cast<std::size_t>(ch)];
       // the newest voice stays while it is not cut: a clip that has played
@@ -1259,6 +1372,35 @@ class Engine {
     }
   }
 
+  // The channel's picture effects as they stand at time t. An oscillator runs
+  // on the song's own seconds and beats, so a render moves as the desk did.
+  void describeEffects(int ch, double t, const Voice* v, TileDraw& D) const {
+    if (!song_ || ch >= song_->channelCount()) return;
+    const auto& stack = song_->channels[static_cast<std::size_t>(ch)].picture;
+    if (stack.empty() || !effects::cueEffectStackActive(stack)) return;
+    const bool draws = effects::cueEffectStackDrawsWithAudio(stack);
+    double level = 0.0;
+    if (v && v->sound && !v->sound->pcm.empty() && (draws || effects::cueEffectStackHasLfo(stack))) {
+      const Sound& S = *v->sound;
+      const double gain = v->gainAt(t) * v->I.vol / 64.0;
+      const long at = static_cast<long>(v->posAt(t) * S.rate);
+      const long from = at - 2048;
+      if (draws) D.trace.assign(2048, 0.0f);
+      double sum = 0.0;
+      for (long k = 0; k < 2048; ++k) {
+        const long i = from + k;
+        if (i < 0 || static_cast<std::size_t>(i) >= S.frames()) continue;
+        const double m = 0.5 * gain * (S.pcm[static_cast<std::size_t>(i) * 2] + S.pcm[static_cast<std::size_t>(i) * 2 + 1]);
+        sum += m * m;
+        if (draws) D.trace[static_cast<std::size_t>(k)] = static_cast<float>(m);
+      }
+      level = std::clamp(std::sqrt(sum / 2048.0) * 3.0, 0.0, 1.0);
+    }
+    auto now = std::make_shared<std::vector<effects::CueEffect>>();
+    if (!effects::modulateCueEffectStack(stack, t, t * song_->bpm / 60.0, *now, level)) *now = stack;
+    D.effects = std::move(now);
+  }
+
   // ONE TILE, described: what drawTile used to draw straight into the frame.
   // The CPU and the card each draw this (rasterTile / gpu_effects.cpp).
   TileDraw describeTile(const Tile& T, double t, int w, int h, double scale, const ComposeOptions& opt) const {
@@ -1298,7 +1440,7 @@ class Engine {
         D.dy = dy;
         D.dw = dw;
         D.dh = dh;
-      } else if (v->sound && !v->sound->pcm.empty()) {
+      } else if ((v->sound && !v->sound->pcm.empty()) || !v->I.plugin.empty()) {
         // A SOUND WITH NO PICTURE: its waveform around where it plays, in
         // the instrument's own colour, as bright as it sounds.
         const double hue = std::fmod(v->inst * 0.137, 1.0);
@@ -1312,16 +1454,20 @@ class Engine {
         D.wash = 0.12 * bright;
         D.barAlpha = bright;
         D.barW = 1;
-        const Sound& S = *v->sound;
+        const bool byPlugin = !v->I.plugin.empty();
         const int mid = (cy0 + cy1) / 2, half = std::max(1, (cy1 - cy0) / 2 - 2);
         const double span = 0.04;   // seconds across the tile
         const int thick = std::max(1, static_cast<int>(scale));
         D.bars.reserve(static_cast<std::size_t>(cx1 - cx0) * 3);
         for (int x = cx0; x < cx1; ++x) {
-          const double at = pos + ((x - cx0) / std::max(1.0, static_cast<double>(cx1 - cx0)) - 0.5) * span;
-          const long i = static_cast<long>(at * S.rate);
+          const double off = ((x - cx0) / std::max(1.0, static_cast<double>(cx1 - cx0)) - 0.5) * span;
           double sv = 0;
+          if (byPlugin) {
+            sv = pluginTrace(v->inst, t + off);
+          } else if (const Sound& S = *v->sound; true) {
+            const long i = static_cast<long>((pos + off) * S.rate);
           if (i >= 0 && static_cast<std::size_t>(i) < S.frames()) sv = 0.5 * (S.pcm[static_cast<std::size_t>(i) * 2] + S.pcm[static_cast<std::size_t>(i) * 2 + 1]);
+          }
           const int yy = mid - static_cast<int>(sv * half * 1.6);
           const int ya = std::min(mid, yy), yb = std::max(mid, yy) + 1;
           D.bars.push_back(x);
@@ -1331,6 +1477,8 @@ class Engine {
       }
     }
     D.invert = inv > 0.01 ? std::clamp(inv, 0.0, 1.0) : 0.0;
+    D.channel = ch;
+    describeEffects(ch, t, v, D);
     if (opt.muteDark && muted(ch)) D.dark = 0.75;
     if (opt.hitFlash) {
       double lastHit = -kNever;
@@ -1349,7 +1497,87 @@ class Engine {
 // A DRAW LIST ON THE CPU, into an RGBA frame already cleared to black. The
 // card draws the same list (gpu_effects.cpp, drawTrackerOnCard); keep the two
 // in step.
-inline void rasterDrawList(const DrawList& L, std::uint8_t* rgba, int stride) {
+// ONE TILE ON ITS OWN, as far as its effects see it: RGBA, opaque, the size
+// it is on the frame. The CPU and the card both start from this.
+inline void rasterTileAlone(const DrawList& L, const TileDraw& D, std::vector<std::uint8_t>& out) {
+  const int w = D.x1 - D.x0, h = D.y1 - D.y0;
+  DrawList one;
+  one.w = w;
+  one.h = h;
+  one.tiles.push_back(D);
+  TileDraw& t = one.tiles.front();
+  t.x0 = t.y0 = 0;
+  t.x1 = w;
+  t.y1 = h;
+  t.dx -= D.x0;
+  t.dy -= D.y0;
+  for (std::size_t i = 0; i + 2 < t.bars.size(); i += 3) {
+    t.bars[i] -= D.x0;
+    t.bars[i + 1] -= D.y0;
+    t.bars[i + 2] -= D.y0;
+  }
+  t.effects.reset();
+  t.dark = 0.0;
+  t.borderW = 0;
+  out.assign(static_cast<std::size_t>(w) * static_cast<std::size_t>(h) * 4u, 255);
+  rasterDrawList(one, out.data(), w * 4, nullptr);
+  (void) L;
+}
+
+// What the effects are told about that tile. They step thirty times a second
+// of the song whatever the desk or the output draws at, so a feedback trail is
+// as long on a 120 Hz screen as it is in the rendered file.
+inline effects::CueEffectContext tileEffectContext(const DrawList& L, const TileDraw& D) {
+  effects::CueEffectContext ctx;
+  ctx.width = D.x1 - D.x0;
+  ctx.height = D.y1 - D.y0;
+  ctx.frameIndex = static_cast<std::uint64_t>(std::max(0.0, std::floor(L.seconds * 30.0 + 1e-6)));
+  ctx.seconds = std::max(0.0, L.seconds);
+  ctx.pixelScale = L.pixelScale;
+  ctx.audioSamples = D.trace.empty() ? nullptr : D.trace.data();
+  ctx.audioSampleCount = D.trace.size();
+  return ctx;
+}
+
+// The tile through its effects on the processor, remembering for this viewer.
+inline const std::vector<std::uint8_t>& runTileEffects(const DrawList& L, const TileDraw& D, PictureMemory& memory) {
+  PictureMemory::Channel& m = memory.channels[D.channel];
+  effects::CueEffectContext ctx = tileEffectContext(L, D);
+  bool same = m.any && m.w == ctx.width && m.h == ctx.height && m.kinds.size() == D.effects->size() &&
+              ctx.frameIndex >= m.frame && ctx.frameIndex <= m.frame + 60;
+  for (std::size_t i = 0; same && i < m.kinds.size(); ++i) same = m.kinds[i] == (*D.effects)[i].kind;
+  if (!same) {
+    m.w = ctx.width;
+    m.h = ctx.height;
+    m.kinds.clear();
+    for (const auto& fx : *D.effects) m.kinds.push_back(fx.kind);
+    m.state.assign(D.effects->size(), {});
+    m.any = false;
+  }
+  ctx.effectState = &m.state;
+  ctx.stateHold = m.any && ctx.frameIndex == m.frame;
+  m.frame = ctx.frameIndex;
+  m.any = true;
+  rasterTileAlone(L, D, m.pixels);
+  effects::applyCueEffectStack(m.pixels, *D.effects, ctx);
+  return m.pixels;
+}
+
+// These tiles through their effects, side by side on the processor's cores.
+// (An effect that would split its own rows runs them itself when it is already
+// on one of those cores: RowPool.) The pixels are in the memory, by channel.
+inline void runTilesEffects(const DrawList& L, const std::vector<std::size_t>& which, PictureMemory& memory) {
+  for (const std::size_t i : which) (void) memory.channels[L.tiles[i].channel];   // made before anything reads the map
+  if (which.size() < 2) {
+    for (const std::size_t i : which) runTileEffects(L, L.tiles[i], memory);
+    return;
+  }
+  effects::detail::RowPool::instance().run(static_cast<int>(which.size()), [&](int k) {
+    runTileEffects(L, L.tiles[which[static_cast<std::size_t>(k)]], memory);
+  });
+}
+
+inline void rasterDrawList(const DrawList& L, std::uint8_t* rgba, int stride, PictureMemory* memory) {
   const int w = L.w, h = L.h;
   const auto fill = [&](int x0, int y0, int x1, int y1, std::uint32_t rgb, double alpha) {
     x0 = std::max(0, x0);
@@ -1367,26 +1595,48 @@ inline void rasterDrawList(const DrawList& L, std::uint8_t* rgba, int stride) {
       }
     }
   };
+  PictureMemory once;   // no viewer of its own: nothing to remember
+  PictureMemory& remembered = memory ? *memory : once;
+  std::vector<std::size_t> treated;
+  for (std::size_t i = 0; i < L.tiles.size(); ++i) {
+    if (L.tiles[i].effects && L.tiles[i].x1 > L.tiles[i].x0 && L.tiles[i].y1 > L.tiles[i].y0) treated.push_back(i);
+  }
+  runTilesEffects(L, treated, remembered);
   for (const TileDraw& D : L.tiles) {
     const int cx0 = D.x0, cy0 = D.y0, cx1 = D.x1, cy1 = D.y1;
     if (cx1 <= cx0 || cy1 <= cy0) continue;
     // the tile cleared first: a grown tile covers what is under it
     fill(cx0, cy0, cx1, cy1, 0x000000, 1.0);
-    if (D.picture && D.frame >= 0 && static_cast<std::size_t>(D.frame) < D.picture->frames.size()) {
+    if (D.effects) {
+      const std::vector<std::uint8_t>& done = remembered.channels[D.channel].pixels;
+      for (int y = cy0; y < cy1; ++y) {
+        const std::uint8_t* s = done.data() + static_cast<std::size_t>(y - cy0) * static_cast<std::size_t>(cx1 - cx0) * 4u;
+        std::uint8_t* d = rgba + static_cast<std::size_t>(y) * static_cast<std::size_t>(stride) + static_cast<std::size_t>(cx0) * 4;
+        for (int x = cx0; x < cx1; ++x, s += 4, d += 4) {
+          for (int c = 0; c < 3; ++c) d[c] = s[3] == 255 ? s[c] : static_cast<std::uint8_t>(s[c] * s[3] / 255);
+        }
+      }
+    } else if (D.picture && D.frame >= 0 && static_cast<std::size_t>(D.frame) < D.picture->frames.size()) {
       const Picture::Frame& fr = D.picture->frames[static_cast<std::size_t>(D.frame)];
       if (fr.w > 0 && fr.h > 0 && fr.rgba.size() >= static_cast<std::size_t>(fr.w) * fr.h * 4) {
         const int b256 = static_cast<int>(D.bright * 256.0);
         const double kx = D.sw / D.dw, ky = D.sh / D.dh;
+        // which column of the clip each column of the tile shows, worked out once
+        std::vector<std::size_t> columns(static_cast<std::size_t>(cx1 - cx0));
+        for (int x = cx0; x < cx1; ++x) {
+          columns[static_cast<std::size_t>(x - cx0)] =
+            static_cast<std::size_t>(std::clamp(static_cast<int>(D.sx + (x + 0.5 - D.dx) * kx), 0, fr.w - 1)) * 4u;
+        }
         for (int y = cy0; y < cy1; ++y) {
           const int syi = std::clamp(static_cast<int>(D.sy + (y + 0.5 - D.dy) * ky), 0, fr.h - 1);
           const std::uint8_t* srow = fr.rgba.data() + static_cast<std::size_t>(syi) * static_cast<std::size_t>(fr.w) * 4;
           std::uint8_t* d = rgba + static_cast<std::size_t>(y) * static_cast<std::size_t>(stride) + static_cast<std::size_t>(cx0) * 4;
-          for (int x = cx0; x < cx1; ++x, d += 4) {
-            const int sxi = std::clamp(static_cast<int>(D.sx + (x + 0.5 - D.dx) * kx), 0, fr.w - 1);
-            const std::uint8_t* sp = srow + static_cast<std::size_t>(sxi) * 4;
+          for (const std::size_t column : columns) {
+            const std::uint8_t* sp = srow + column;
             d[0] = static_cast<std::uint8_t>((sp[0] * b256) >> 8);
             d[1] = static_cast<std::uint8_t>((sp[1] * b256) >> 8);
             d[2] = static_cast<std::uint8_t>((sp[2] * b256) >> 8);
+            d += 4;
           }
         }
       }
@@ -1396,7 +1646,7 @@ inline void rasterDrawList(const DrawList& L, std::uint8_t* rgba, int stride) {
         fill(D.bars[i], D.bars[i + 1], D.bars[i] + D.barW, D.bars[i + 2], D.colour, D.barAlpha);
       }
     }
-    if (D.invert > 0.0) {
+    if (D.invert > 0.0 && !D.effects) {
       const int a = static_cast<int>(D.invert * 256.0);
       for (int y = cy0; y < cy1; ++y) {
         std::uint8_t* d = rgba + static_cast<std::size_t>(y) * static_cast<std::size_t>(stride) + static_cast<std::size_t>(cx0) * 4;

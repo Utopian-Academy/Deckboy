@@ -6510,6 +6510,12 @@ the tracker source fills its output's shape	nguồn tracker lấp đầy hình d
 the tracker source is 9:16, as PoopTracker's video	nguồn tracker là 9:16, như video của PoopTracker
 there is no {1}xx effect here	không có hiệu ứng {1}xx ở đây
 the demo song is not in this download	bài hát mẫu không có trong bản tải này
+{1} crashed: the song plays on without it	{1} đã gặp sự cố: bài hát vẫn tiếp tục mà không có nó
+{1} is too slow here: the song plays on without it	{1} quá chậm ở đây: bài hát vẫn tiếp tục mà không có nó
+this build has no plugin host	bản dựng này không có bộ chạy trình cắm
+at most 16 characters	tối đa 16 ký tự
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: chuỗi đầy (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: không nạp được phần bổ trợ đó
 Colours	Màu
 Objects	Vật thể
 Picture on	Hình trên
@@ -6523,3 +6529,6 @@ your colours	màu của bạn
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Bộ màu: club, băng, hoàng hôn, acid, đơn sắc, kẹo, hoặc màu của bạn chọn từng cái bên dưới
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Thứ gì bay qua: tất cả, hình khối, đèn, đồ chơi, hoặc chỉ hình, logo và mô hình của riêng bạn
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Hình của bạn hiện ở đâu: trên các tấm riêng của nó, rồi cả màn hình của khối lập phương, ô kính đèn lồng và dải băng
+effect stack full (6)	chồng hiệu ứng đã đầy (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: nó không có clip riêng
+that plugin is an effect: add it to a channel	plugin đó là hiệu ứng: hãy thêm nó vào một kênh

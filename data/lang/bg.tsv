@@ -6526,6 +6526,12 @@ the tracker source fills its output's shape	източникът на траке
 the tracker source is 9:16, as PoopTracker's video	източникът на тракера е 9:16, като видеото на PoopTracker
 there is no {1}xx effect here	тук няма ефект {1}xx
 the demo song is not in this download	демо песента не е в това изтегляне
+{1} crashed: the song plays on without it	{1} се срина: песента продължава без него
+{1} is too slow here: the song plays on without it	{1} е твърде бавен тук: песента продължава без него
+this build has no plugin host	тази версия няма хост за плъгини
+at most 16 characters	най-много 16 знака
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: веригата е пълна (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: този плъгин не можа да се зареди
 Colours	Цветове
 Objects	Обекти
 Picture on	Картина на
@@ -6539,3 +6545,6 @@ your colours	вашите цветове
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Наборът цветове: клуб, лед, залез, киселина, моно, бонбон или вашите, избрани един по един отдолу
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Какво прелита: всичко, фигури, светлини, играчки или само вашата картина, лого и модели
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Къде се вижда картината ви: на собствените панели, после и на екраните на кубовете, стъклата на фенерите и лентите
+effect stack full (6)	стекът с ефекти е пълен (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: няма собствен клип
+that plugin is an effect: add it to a channel	този плъгин е ефект: добавете го към канал
