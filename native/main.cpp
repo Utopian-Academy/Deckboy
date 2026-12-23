@@ -1161,6 +1161,37 @@ std::optional<std::string> mapOscToRemoteCommand(const OscMessage& message) {
     return *number >= 0.5 ? "ON" : "OFF";
   };
 
+  // ADM-OSC (the object position protocol of L-ISA, Spacemap, SPAT Revolution
+  // and the trackers that drive them): object n is the cue playing on
+  // playlist n. Normalised coordinates, -1..+1, x to the right, y to the
+  // front; the wire's -100..100 is the same scale times a hundred. Height
+  // (z, elev) has no place in a room seen from above and is reported, not
+  // applied.
+  if (path.rfind("/ADM/OBJ/", 0) == 0) {
+    const std::string rest = path.substr(9);
+    const std::size_t slash = rest.find('/');
+    const std::string index = rest.substr(0, slash);
+    const std::string field = slash == std::string::npos ? std::string() : rest.substr(slash + 1);
+    if (index.empty() || index.find_first_not_of("0123456789") != std::string::npos) {
+      return std::nullopt;
+    }
+    const std::string target = "OBJECT PLAYLIST " + index;
+    auto pct = [](double v) { return std::to_string(v * 100.0); };
+    auto num = [&](size_t i) { return argNumber(i); };
+    if (field == "XYZ" && num(0) && num(1)) return target + " AT " + pct(*num(0)) + " " + pct(*num(1));
+    if (field == "XY" && num(0) && num(1)) return target + " AT " + pct(*num(0)) + " " + pct(*num(1));
+    if (field == "X" && num(0)) return target + " X " + pct(*num(0));
+    if (field == "Y" && num(0)) return target + " Y " + pct(*num(0));
+    if (field == "AED" && num(0) && num(2)) {
+      return target + " AED " + std::to_string(*num(0)) + " " + std::to_string(num(1).value_or(0.0)) + " " +
+             pct(*num(2));
+    }
+    if (field == "AZIM" && num(0)) return target + " AZIM " + std::to_string(*num(0));
+    if (field == "DIST" && num(0)) return target + " DIST " + pct(*num(0));
+    if (field == "W" && num(0)) return target + " SPREAD " + pct(*num(0));
+    return target;   // z, elev, gain, name and the rest: a report, nothing changed
+  }
+
   if (path == "/GO" || path == "/TOGGLE") {
     return "GO";
   }
@@ -4241,6 +4272,7 @@ class App {
 #include "app/app_layer_style.ipp"
   // Neon Drift's own files (picture, logo, models) and seven colours
 #include "app/app_neon_drift.ipp"
+#include "app/app_object_audio.ipp"
 #include "app/app_draw.ipp"
 #include "app/app_render_file.ipp"
 #include "app/app_slices.ipp"

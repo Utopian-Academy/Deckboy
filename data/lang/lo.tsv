@@ -6449,3 +6449,13 @@ your colours	ສີຂອງທ່ານ
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	ຊຸດສີ: ຄລັບ, ນ້ຳກ້ອນ, ຕາເວັນຕົກ, ແອຊິດ, ສີດຽວ, ເຂົ້າໜົມ, ຫຼື ສີຂອງທ່ານທີ່ເລືອກເທື່ອລະອັນຢູ່ລຸ່ມນີ້
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	ສິ່ງທີ່ບິນຜ່ານ: ທັງໝົດ, ຮູບຊົງ, ແສງ, ເຄື່ອງຫຼິ້ນ, ຫຼື ສະເພາະຮູບ, ໂລໂກ ແລະ ແບບຈຳລອງຂອງທ່ານເອງ
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	ຮູບຂອງທ່ານສະແດງຢູ່ໃສ: ເທິງແຜ່ນຂອງມັນເອງ, ແລ້ວຍັງເທິງຈໍຂອງກ້ອນ, ແກ້ວຂອງໂຄມ ແລະ ໂບ
+spread	ການກະຈາຍ
+lay out speakers	ຈັດລຳໂພງ
+0 a point; 100 fills a side of the room	0 ຈຸດດຽວ; 100 ເຕັມຂ້າງໜຶ່ງຂອງຫ້ອງ
+Place this cue in the room the named outputs make, and move it across it	ວາງ cue ນີ້ໃນຫ້ອງທີ່ທາງອອກທີ່ມີຊື່ສ້າງຂຶ້ນ ແລະເລື່ອນມັນໄປມາໃນນັ້ນ
+cue audio: placed in the room	ສຽງ cue: ວາງໃນຫ້ອງແລ້ວ
+cue audio: the patch's own pairs	ສຽງ cue: ຄູ່ຂອງ patch ເອງ
+no speakers placed	ບໍ່ໄດ້ວາງລຳໂພງ
+speakers: laid out round the room	ລຳໂພງ: ຈັດອ້ອມຫ້ອງແລ້ວ
+Put every named output round the room: the first pair in front, the rest behind	ຈັດທາງອອກທີ່ມີຊື່ທັງໝົດອ້ອມຫ້ອງ: ຄູ່ທຳອິດຢູ່ໜ້າ, ທີ່ເຫຼືອຢູ່ຫຼັງ
+Where this cue stands in the room, the stage at the top: drag to move it	cue ນີ້ຢູ່ໃສໃນຫ້ອງ, ເວທີຢູ່ເທິງ: ລາກເພື່ອເລື່ອນ

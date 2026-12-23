@@ -84,6 +84,28 @@ int main(int argc, char** argv) {
         cue.textBody = "First\tline\nSecond \\ line";
       }
     }
+    // OBJECT AUDIO: one cue placed in the room (its own line after the cue),
+    // and the speakers: a pair placed, one channel placed, one not.
+    project.decks[1].cues[0].audioObject = {true, 0.25f, -0.5f, 0.375f};
+    {
+      NamedAudioOutput foh;
+      foh.name = "FOH";
+      foh.placed = true;
+      foh.speakerX = {-0.75f, 0.5f};
+      foh.speakerY = {1.0f, 0.875f};
+      NamedAudioOutput sub;
+      sub.name = "SUB";
+      sub.firstChannel = 3;
+      sub.width = 1;
+      sub.placed = true;
+      sub.speakerX = {0.0f, 0.0f};
+      sub.speakerY = {-0.25f, 0.0f};
+      NamedAudioOutput mon;
+      mon.name = "MON";
+      mon.firstChannel = 4;
+      mon.width = 1;
+      project.namedAudioOutputs = {foh, sub, mon};
+    }
     project.outputs.resize(1);
     auto& output = project.outputs[0];
     output.aoiLeft = 0.125f;
@@ -124,6 +146,21 @@ int main(int argc, char** argv) {
       std::cout << "Pro Player: escaped metadata round trip and 3-field legacy tail pass\n";
     }
     require(loaded.title == project.title && loaded.decks.size() == 2, "title/decks preserved");
+    {
+      const Cue::AudioObject want {true, 0.25f, -0.5f, 0.375f};
+      require(loaded.decks[1].cues[0].audioObject == want, "a cue's place in the room preserved");
+      require(!loaded.decks[0].cues[0].audioObject.on && !loaded.decks[1].cues[1].audioObject.on,
+              "and only on the cue that has one");
+      require(loaded.namedAudioOutputs.size() == 3, "named outputs preserved");
+      const auto& foh = loaded.namedAudioOutputs[0];
+      const auto& sub = loaded.namedAudioOutputs[1];
+      require(foh.placed && foh.speakerX[0] == -0.75f && foh.speakerX[1] == 0.5f &&
+              foh.speakerY[0] == 1.0f && foh.speakerY[1] == 0.875f, "a pair's two speakers preserved");
+      require(sub.placed && sub.width == 1 && sub.speakerX[0] == 0.0f && sub.speakerY[0] == -0.25f,
+              "one channel's speaker preserved");
+      require(!loaded.namedAudioOutputs[2].placed, "an output never placed stays out of the room");
+      std::cout << "Object audio: a cue's place and the speakers round trip\n";
+    }
     const auto& loadedOutput = loaded.outputs.at(0);
     require(loadedOutput.aoiLeft == output.aoiLeft && loadedOutput.aoiTop == output.aoiTop &&
             loadedOutput.aoiRight == output.aoiRight && loadedOutput.aoiBottom == output.aoiBottom &&

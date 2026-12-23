@@ -9495,7 +9495,8 @@ void MediaEngine::putAudioToStream(const std::vector<std::int16_t>& stereo, int 
                                audioMatrixActive_.load(std::memory_order_acquire));
     if (throughGains) {
       mixThroughGains(stereo.data(), frames, sinkChannels, &audioMatrixGain_[0],
-                      &audioMatrixGain_[kMaxAudioMatrixOuts], wide.data(), sourceChannels);
+                      &audioMatrixGain_[kMaxAudioMatrixOuts], wide.data(), sourceChannels,
+                      appliedMatrixGain_.data());
     } else {
       int pair = audioCuePairOffset_.load(std::memory_order_relaxed);
       if (pair < 0 || pair * 2 + 1 >= sinkChannels) pair = 0;
@@ -9555,7 +9556,8 @@ void MediaEngine::putAudioToStream(const std::vector<std::int16_t>& stereo, int 
   std::vector<std::int16_t> wide(frames * deviceChannels, 0);
   if (matrix) {
     mixThroughGains(stereo.data(), frames, deviceChannels, &audioMatrixGain_[0],
-                    &audioMatrixGain_[kMaxAudioMatrixOuts], wide.data(), sourceChannels);
+                    &audioMatrixGain_[kMaxAudioMatrixOuts], wide.data(), sourceChannels,
+                    appliedMatrixGain_.data());
   } else {
     int offset = sourceChannels == 2 ? audioCuePairOffset_.load(std::memory_order_relaxed) * 2 : 0;
     if (offset < 0 || offset + sourceChannels > deviceChannels) offset = 0;
@@ -9699,14 +9701,28 @@ std::vector<std::int16_t> MediaEngine::tapAtTapeSpeed(std::vector<std::int16_t> 
 
 void MediaEngine::mixThroughGains(const std::int16_t* samples, std::size_t frames, int channels,
                                   const std::atomic<float>* gainL, const std::atomic<float>* gainR,
-                                  std::int16_t* out, int sourceChannels) {
+                                  std::int16_t* out, int sourceChannels, float* applied) {
   const auto stride = gainR - gainL;
+  constexpr int kMaxSources = kAudioMatrixSources;
+  const int sources = std::clamp(sourceChannels, 1, kMaxSources);
+  float from[kMaxSources];
+  float to[kMaxSources];
+  const float step = frames > 0 ? 1.0f / static_cast<float>(frames) : 1.0f;
   for (int dest = 0; dest < channels; ++dest) {
+    bool moving = false;
+    for (int source = 0; source < sources; ++source) {
+      const std::ptrdiff_t at = source * stride + dest;
+      to[source] = gainL[at].load(std::memory_order_relaxed);
+      from[source] = applied ? applied[at] : to[source];
+      moving = moving || from[source] != to[source];
+      if (applied) applied[at] = to[source];
+    }
     for (std::size_t frame = 0; frame < frames; ++frame) {
+      const float t = moving ? static_cast<float>(frame + 1) * step : 1.0f;
       float sum = 0.0f;
-      for (int source = 0; source < sourceChannels; ++source) {
-        sum += samples[frame * static_cast<std::size_t>(sourceChannels) + source] *
-          gainL[source * stride + dest].load(std::memory_order_relaxed);
+      for (int source = 0; source < sources; ++source) {
+        const float g = from[source] + (to[source] - from[source]) * t;
+        sum += samples[frame * static_cast<std::size_t>(sourceChannels) + source] * g;
       }
       out[frame * static_cast<std::size_t>(channels) + dest] =
         static_cast<std::int16_t>(std::clamp(static_cast<int>(std::lround(sum)), -32768, 32767));
@@ -9727,7 +9743,8 @@ void MediaEngine::queuePatched(const std::vector<std::int16_t>& stereo, int sour
                                     kMaxAudioMatrixOuts);
     std::vector<std::int16_t> wide(frames * static_cast<std::size_t>(channels), 0);
     mixThroughGains(stereo.data(), frames, channels, &audioMatrixGain_[0],
-                    &audioMatrixGain_[kMaxAudioMatrixOuts], wide.data(), sourceChannels);
+                    &audioMatrixGain_[kMaxAudioMatrixOuts], wide.data(), sourceChannels,
+                    appliedMatrixGain_.data());
     testStallIfAsked();
     SDL_PutAudioStreamData(audioStream_, wide.data(),
                            static_cast<int>(wide.size() * sizeof(std::int16_t)));
@@ -9742,7 +9759,7 @@ void MediaEngine::queuePatched(const std::vector<std::int16_t>& stereo, int sour
     const auto& gains = extraMatrixGain_[static_cast<std::size_t>(k)];
     std::vector<std::int16_t> wide(frames * static_cast<std::size_t>(channels), 0);
     mixThroughGains(stereo.data(), frames, channels, &gains[0], &gains[kMaxExtraMatrixChannels],
-                    wide.data(), sourceChannels);
+                    wide.data(), sourceChannels, appliedExtraGain_[static_cast<std::size_t>(k)].data());
     SDL_PutAudioStreamData(extra, wide.data(), static_cast<int>(wide.size() * sizeof(std::int16_t)));
     capturePatchBuffer(k + 1, wide.data(), frames, channels);
   }
@@ -9795,6 +9812,63 @@ void MediaEngine::publishPatchGains(const Cue* cue) {
     }
     return nullptr;
   };
+  // OBJECT AUDIO: the cue stands somewhere in the room, and every placed
+  // speaker the playlist is patched to plays it by how near it is. Ahead of
+  // the matrix and the patch's own pairs, which it replaces while it is on.
+  // With no speaker placed and patched there is no room to stand in, and the
+  // patch goes on as if it were off.
+  if (cue && cue->audioObject.on) {
+    struct Speaker { int dest; int channel; float level; };
+    std::vector<Speaker> speakers;
+    std::vector<deckboy::objectaudio::Point> points;
+    for (const PatchRouting::Output& o : patchRouting_.outputs) {
+      if (!o.on || !o.placed || o.dest < 0) continue;
+      const float level = static_cast<float>(std::pow(10.0, o.gainDb / 20.0));
+      for (int c = 0; c < o.width && c < 2; ++c) {
+        speakers.push_back({o.dest, o.firstChannel + c, level});
+        points.push_back({o.speakerX[static_cast<std::size_t>(c)], o.speakerY[static_cast<std::size_t>(c)]});
+      }
+    }
+    if (!speakers.empty()) {
+      const Cue::AudioObject& object = cue->audioObject;
+      const deckboy::objectaudio::Point at {deckboy::objectaudio::clampRoom(object.x),
+                                            deckboy::objectaudio::clampRoom(object.y)};
+      const int sources = std::clamp(cueAudioSourceCount(*cue), 1, kAudioMatrixSources);
+      if (cue->audioChannelMode && sources > 2) {
+        // A cue played by its own channels: all of them, folded to the one
+        // point, each at the power share that keeps their sum where it was.
+        const auto g = deckboy::objectaudio::gains(points, at, object.spread, patchRouting_.roomWidthM,
+                                                   patchRouting_.roomDepthM);
+        const float share = 1.0f / std::sqrt(static_cast<float>(sources));
+        for (int source = 0; source < sources; ++source) {
+          for (std::size_t i = 0; i < speakers.size(); ++i) {
+            add(speakers[i].dest, source, speakers[i].channel, g[i] * share * speakers[i].level);
+          }
+        }
+      } else {
+        // The playlist's pair: each side at its own point, the spread apart.
+        const float scale = deckboy::objectaudio::sideScale(object.spread);
+        for (int side = 0; side < 2; ++side) {
+          const auto g = deckboy::objectaudio::gains(
+            points, deckboy::objectaudio::sidePoint(at, side, object.spread), object.spread,
+            patchRouting_.roomWidthM, patchRouting_.roomDepthM);
+          for (std::size_t i = 0; i < speakers.size(); ++i) {
+            add(speakers[i].dest, side, speakers[i].channel, g[i] * scale * speakers[i].level);
+          }
+        }
+      }
+      for (std::size_t i = 0; i < mainGains.size(); ++i) {
+        audioMatrixGain_[i].store(std::min(mainGains[i], 4.0f), std::memory_order_relaxed);
+      }
+      for (std::size_t k = 0; k < extraGains.size(); ++k) {
+        for (std::size_t i = 0; i < extraGains[k].size(); ++i) {
+          extraMatrixGain_[k][i].store(std::min(extraGains[k][i], 4.0f), std::memory_order_relaxed);
+        }
+      }
+      audioMatrixActive_.store(true, std::memory_order_release);
+      return;
+    }
+  }
   bool byName = false;
   if (cue) {
     for (const AudioCrosspoint& p : cue->audioMatrix) {
@@ -9841,6 +9915,16 @@ void MediaEngine::publishPatchGains(const Cue* cue) {
   // The main stream goes through its gains in the patch even when they are
   // all zero: a playlist with nothing on that device puts silence there.
   audioMatrixActive_.store(true, std::memory_order_release);
+}
+
+void MediaEngine::moveAudioObject(const Cue::AudioObject& object) {
+  if (!activeCueSnapshot_ || activeCueSnapshot_->audioObject == object) {
+    return;
+  }
+  activeCueSnapshot_->audioObject = object;
+  if (patchRouting_.active) {
+    publishPatchGains(activeCue_);
+  }
 }
 
 void MediaEngine::setPatchCapture(const std::string& prefix) {

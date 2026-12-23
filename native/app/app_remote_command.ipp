@@ -996,6 +996,14 @@
                              audioPatchLevelLabel(static_cast<float>(db));
       return;
     }
+    if (command == "OBJECT") {        // app_object_audio.ipp
+      handleObjectCommand(parts);
+      return;
+    }
+    if (command == "SPEAKER") {
+      handleSpeakerCommand(parts);
+      return;
+    }
     if (command == "MATRIX") {
       // MATRIX                    -> report the selected cue's routing
       // MATRIX SET <src> <dest> <0-100>   src 1=L 2=R, dest is 1-based
@@ -7525,6 +7533,7 @@
         endMotionZoneDrag();
         endDrawEditorDrag();
         endMaskEditorDrag();
+        endObjectPadDrag();
         // A cue row held by CLICK HOLD: let go where HOVER left it, as a real
         // mouse-up does (app_update.ipp) -- over the monitor, into the Surf.
         if (drag_.active && drag_.moving && drag_.cueIndex >= 0) {
