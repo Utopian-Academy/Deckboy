@@ -1,34 +1,119 @@
 {
- "about": "The shots of tools/film_tracker_video.py: which view of Deckboy each part of the song shows, and its few words of caption. Positions are ORDER:ROW in hex; END is the song's end. Crops are fractions x0,y0,x1,y1 of the desk's snapshot at ui_scale 1.5 on a 1920x1080 screen (a 2400x1350 snapshot), each 1080x880 when scaled.",
- "views": [
-  {"name": "tune", "setup": [], "crop": [0.1857, 0.3237, 0.5140, 0.7993]},
-  {"name": "drums", "setup": ["KEY Tab", "KEY Tab", "KEY Tab", "KEY Tab", "KEY Tab"], "crop": [0.1857, 0.3237, 0.5140, 0.7993]},
-  {"name": "mixer", "setup": ["MUSIC VIEW MIX"], "crop": [0.1217, 0.2133, 0.4383, 0.6719]}
- ],
- "shots": [
-  {"from": "00:00", "to": "00:3F", "view": "tune"},
-  {"from": "01:00", "to": "01:0F", "view": "mixer"},
-  {"from": "01:10", "to": "01:1F", "view": "tune"},
-  {"from": "01:20", "to": "01:3F", "view": "drums"},
-  {"from": "02:00", "to": "02:1F", "view": "tune"},
-  {"from": "02:20", "to": "02:3F", "view": "drums"},
-  {"from": "03:00", "to": "03:1F", "view": "mixer"},
-  {"from": "03:20", "to": "03:3F", "view": "tune"},
-  {"from": "04:00", "to": "04:1F", "view": "tune"},
-  {"from": "04:20", "to": "04:3F", "view": "drums"},
-  {"from": "05:00", "to": "END", "view": "tune"}
- ],
- "lanes": {"from": "00:10", "to": "00:2F", "columns": [[95, 375], [408, 688], [720, 1074]]},
- "captions": [
-  {"from": "00:00", "to": "00:0F", "text": "Deckboy's music tracker"},
-  {"from": "00:10", "to": "00:2F", "text": "Each column is a player"},
-  {"from": "00:30", "to": "00:3F", "text": "Every note plays a clip"},
-  {"from": "01:00", "to": "01:0F", "text": "The pattern opens the bass's filter"},
-  {"from": "01:20", "to": "01:3F", "text": "The drums' channels"},
-  {"from": "02:00", "to": "02:1F", "text": "A new player takes the tune"},
-  {"from": "03:00", "to": "03:1F", "text": "Echo and trails on the marimba"},
-  {"from": "03:20", "to": "03:3F", "text": "The pattern turns the knobs"},
-  {"from": "04:20", "to": "04:3F", "text": "The snare drummer turns to outlines"},
-  {"from": "05:38", "to": "END", "text": "The last hit"}
- ]
+  "about": "The shots of tools/film_tracker_video.py: which view of Deckboy each part of the song shows, and its few words of caption. Positions are ORDER:ROW in hex; END is the song's end. Crops are fractions x0,y0,x1,y1 of the desk's snapshot at ui_scale 1.5 on a 1920x1080 screen (a 2400x1350 snapshot), each 1080x880 when scaled.",
+  "views": [
+    {
+      "name": "tune",
+      "setup": [],
+      "crop": [
+        0.1857,
+        0.3237,
+        0.514,
+        0.7993
+      ]
+    },
+    {
+      "name": "drums",
+      "setup": [
+        "KEY Tab",
+        "KEY Tab",
+        "KEY Tab",
+        "KEY Tab",
+        "KEY Tab"
+      ],
+      "crop": [
+        0.1857,
+        0.3237,
+        0.514,
+        0.7993
+      ]
+    },
+    {
+      "name": "mixer",
+      "setup": [
+        "MUSIC VIEW MIX"
+      ],
+      "crop": [
+        0.1217,
+        0.2133,
+        0.4383,
+        0.6719
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "from": "00:00",
+      "to": "00:3F",
+      "view": "tune"
+    },
+    {
+      "from": "01:00",
+      "to": "01:0F",
+      "view": "mixer"
+    },
+    {
+      "from": "01:10",
+      "to": "01:1F",
+      "view": "tune"
+    },
+    {
+      "from": "01:20",
+      "to": "01:3F",
+      "view": "drums"
+    },
+    {
+      "from": "02:00",
+      "to": "02:1F",
+      "view": "tune"
+    },
+    {
+      "from": "02:20",
+      "to": "02:3F",
+      "view": "drums"
+    },
+    {
+      "from": "03:00",
+      "to": "03:1F",
+      "view": "mixer"
+    },
+    {
+      "from": "03:20",
+      "to": "03:3F",
+      "view": "tune"
+    },
+    {
+      "from": "04:00",
+      "to": "04:1F",
+      "view": "tune"
+    },
+    {
+      "from": "04:20",
+      "to": "04:3F",
+      "view": "drums"
+    },
+    {
+      "from": "05:00",
+      "to": "END",
+      "view": "tune"
+    }
+  ],
+  "lanes": {
+    "from": "00:10",
+    "to": "00:2F",
+    "columns": [
+      [
+        95,
+        375
+      ],
+      [
+        408,
+        688
+      ],
+      [
+        720,
+        1074
+      ]
+    ]
+  },
+  "captions": []
 }

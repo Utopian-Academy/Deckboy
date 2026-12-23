@@ -9,8 +9,9 @@ interface here is the real app, filmed: the tracker's page framed close enough
 to read on a phone, moved to the drums' channels when they matter, and Deckboy's
 own mixer when an effect comes in. The lanes appear once, for a bar or two near
 the start, laid over the real page as an explanation. The players are the
-song's own render, untouched. A few words of caption sit in a strip of their
-own between the picture of the app and the players, clear of notes and faces.
+song's own render, untouched. No captions: James, 2026-12-23, "I don't like
+the text in the video". A strip for them comes only with captions in the film
+file, and tracker_film.json has none, so the page sits right on the players.
 
 HOW. As tools/record_tracker_video.py does: the song is played at a quarter of
 its tempo while the desk is pictured, once for each view (the tune's channels,
@@ -164,7 +165,8 @@ def main():
         order = [o for o in order if o in rows] or order
         total = sum(rows.get(o, 64) for o in order)
         shots = [(position(s["from"], order, rows), position(s["to"], order, rows), s) for s in film["shots"]]
-        caps = [(position(c["from"], order, rows), position(c["to"], order, rows), c["text"]) for c in film["captions"]]
+        caps = [(position(c["from"], order, rows), position(c["to"], order, rows), c["text"]) for c in film.get("captions", [])]
+        strip_h = STRIP_H if caps else 0
         lanes = film.get("lanes")
         lanes_at = (position(lanes["from"], order, rows), position(lanes["to"], order, rows)) if lanes else (1, 0)
         row_s = speed * 2.5 / bpm
@@ -234,13 +236,14 @@ def main():
             while j + 1 < total and sig_of[j + 1] == sig_of[k]:
                 j += 1
             pic, cap, lk = sig_of[k]
-            img = Image.new("RGBA", (W, TOP_H + STRIP_H), (0, 0, 0, 255))
+            img = Image.new("RGBA", (W, TOP_H + strip_h), (0, 0, 0, 255))
             if pic and pic != "None":
                 img.paste(Image.open(pic).convert("RGBA"), (0, 0))
             if lk >= 0:
                 lanes_overlay(img, lk)
             d = ImageDraw.Draw(img)
-            d.rectangle((0, TOP_H, W, TOP_H + STRIP_H), fill=(0, 0, 0, 255))
+            if strip_h:
+                d.rectangle((0, TOP_H, W, TOP_H + strip_h), fill=(0, 0, 0, 255))
             if cap:
                 tw = d.textlength(cap, font=cap_f)
                 d.text(((W - tw) / 2, TOP_H + 12), cap, font=cap_f, fill=(255, 255, 255, 255))
