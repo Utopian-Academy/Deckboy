@@ -6532,3 +6532,16 @@ your colours	þínir litir
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Litasettið: klúbbur, ís, sólsetur, sýra, mónó, sælgæti eða þínir, valdir einn í einu hér fyrir neðan
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Hvað flýgur hjá: allt, form, ljós, leikföng eða aðeins þín eigin mynd, merki og líkön
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Hvar myndin þín sést: á eigin spjöldum, og svo líka á skjám teninganna, rúðum luktanna og böndunum
+live upscale	uppskölun í beinni
+Live upscale: {1}	Uppskölun í beinni: {1}
+the driver refused {1}	rekillinn hafnaði {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS eða PROBE
+Intel video super resolution	Vídeó-ofurupplausn Intel
+needs the Direct3D 11 renderer	þarf Direct3D 11 teiknivélina
+live upscale: video file cues only	uppskölun í beinni: aðeins cue úr vídeóskrám
+no output is open to ask its graphics card	ekkert úttak er opið til að spyrja grafíkkortið þess
+the picture did not change: Intel's upscaler needs Xe graphics or later	myndin breyttist ekki: uppskölun Intel þarf Xe-grafík eða nýrri
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	ekki í boði á þessari tölvu: Deckboy spyr NVIDIA- og Intel-grafíkkort á Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	þetta grafíkkort býður enga uppskölun sem Deckboy getur beðið um (það spyr NVIDIA- og Intel-kort)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	myndin breyttist ekki: kveiktu á Video Super Resolution í NVIDIA-appinu (Kerfi > Vídeó). Það þarf RTX-grafíkkort
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Teiknuð stærri en eigin stærð fer myndin gegnum uppskölun grafíkkortsins meðan hún spilar: RTX Video Super Resolution frá NVIDIA eða frá Intel, á Windows. 8-bit SDR vídeó án áhrifa

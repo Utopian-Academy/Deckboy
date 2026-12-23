@@ -6545,3 +6545,16 @@ your colours	ваши цвета
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Набор цветов: клуб, лёд, закат, кислота, моно, конфета или ваши, выбранные по одному ниже
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Что пролетает мимо: всё, фигуры, огни, игрушки или только ваша картинка, логотип и модели
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Где видна ваша картинка: на своих панелях, а также на экранах кубов, стёклах фонарей и лентах
+live upscale	апскейл в эфире
+Live upscale: {1}	Апскейл в эфире: {1}
+the driver refused {1}	драйвер отклонил {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS или PROBE
+Intel video super resolution	сверхразрешение видео Intel
+needs the Direct3D 11 renderer	нужен рендерер Direct3D 11
+live upscale: video file cues only	апскейл в эфире: только видео-cue из файла
+no output is open to ask its graphics card	нет открытого выхода, чтобы спросить его видеокарту
+the picture did not change: Intel's upscaler needs Xe graphics or later	изображение не изменилось: апскейлеру Intel нужна графика Xe или новее
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	не предлагается на этом компьютере: Deckboy опрашивает видеокарты NVIDIA и Intel в Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	эта видеокарта не предлагает апскейлер, который может запросить Deckboy (он опрашивает видеокарты NVIDIA и Intel)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	изображение не изменилось: включите Video Super Resolution в приложении NVIDIA (Система > Видео). Нужна видеокарта RTX
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Нарисованное крупнее своего размера, изображение проходит через собственный апскейлер видеокарты, пока играет: RTX Video Super Resolution от NVIDIA или аналог Intel, в Windows. 8-бит SDR-видео без эффектов

@@ -1132,6 +1132,125 @@
     return fs::exists(fs::u8path(cue.directionPath), ec);
   }
 
+  // LIVE UPSCALE (Cue::liveUpscale). What an output found the last time it
+  // drew the cue, per playlist: the inspector row and LIVEUPSCALE STATUS read
+  // it, so the row says what is happening, not only what was asked for.
+  struct LiveUpscaleSeen {
+    enum State { None, Upscaling, NotNeeded, NoUpscaler, Effects, NotEightBit, NotOnCard, Failed };
+    std::string cueId;
+    State state = None;
+    double factor = 1.0;
+    deckboy::gpu::LiveUpscaleEngine engine = deckboy::gpu::LiveUpscaleEngine::None;
+    Uint64 at = 0;
+  };
+  std::unordered_map<int, LiveUpscaleSeen> liveUpscaleSeen_;
+
+  void noteLiveUpscale(int deckIndex, const Cue& cue, LiveUpscaleSeen::State state, double factor = 1.0,
+                       deckboy::gpu::LiveUpscaleEngine engine = deckboy::gpu::LiveUpscaleEngine::None) {
+    LiveUpscaleSeen& seen = liveUpscaleSeen_[deckIndex];
+    seen.cueId = cue.id;
+    seen.state = state;
+    seen.factor = factor;
+    seen.engine = engine;
+    seen.at = SDL_GetTicks();
+  }
+
+  // What an output last found for this cue; None when no output drew it in
+  // the last second and a half (not on air, or no output armed).
+  LiveUpscaleSeen liveUpscaleSeenFor(const Cue& cue) const {
+    for (const auto& [deck, seen] : liveUpscaleSeen_) {
+      (void) deck;
+      if (seen.cueId == cue.id && SDL_GetTicks() - seen.at < 1500) return seen;
+    }
+    return {};
+  }
+
+  // The card's upscaler, as the first output with one found it.
+  deckboy::gpu::LiveUpscaleReport liveUpscaleReport(bool again) {
+    deckboy::gpu::LiveUpscaleReport report;
+    report.problem = "no output is open to ask its graphics card";
+    for (auto& runtime : outputRuntimes_) {
+      if (!runtime.outputRenderer || !ensureGpuEffects(runtime)) continue;
+      report = deckboy::gpu::liveUpscaleProbe(runtime.gpuEffects, again);
+      if (report.works) break;
+    }
+    return report;
+  }
+
+  void setSelectedLiveUpscale(bool on) {
+    Cue* cue = selectedCueMutable();
+    if (!cue || !cueDirectionApplies(*cue)) {
+      failRemoteCommand("live upscale: video file cues only");
+      return;
+    }
+    if (cue->liveUpscale == on) return;
+    cue->liveUpscale = on;
+    markProjectDirty();
+    playUiSound(UiSoundEffect::Toggle);
+    if (!on) return;
+    // Asked afresh, so a setting turned on since (the NVIDIA app's) counts.
+    const deckboy::gpu::LiveUpscaleReport report = liveUpscaleReport(true);
+    if (!report.works && !outputRuntimes_.empty()) {
+      triggerToast(deckboy::core::i18n::format("Live upscale: {1}", {liveUpscaleProblemText(report)}),
+                   ToastKind::Warning, kToastReadableMs);
+    }
+  }
+
+  // Why the card's upscaler is not working, in the operator's language.
+  std::string liveUpscaleProblemText(const deckboy::gpu::LiveUpscaleReport& report) const {
+    namespace i18n = deckboy::core::i18n;
+    using deckboy::gpu::LiveUpscaleEngine;
+#ifndef _WIN32
+    (void) report;
+    return i18n::translate("not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows");
+#else
+    if (report.works) return std::string();
+    if (report.engine == LiveUpscaleEngine::None && report.adapter.empty()) {
+      return report.problem == "needs the Direct3D 11 renderer"
+               ? i18n::translate("needs the Direct3D 11 renderer")
+               : i18n::translate("no output is open to ask its graphics card");
+    }
+    if (report.engine == LiveUpscaleEngine::None) {
+      return i18n::translate("this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)");
+    }
+    if (!report.accepted) {
+      return i18n::format("the driver refused {1}", {deckboy::gpu::liveUpscaleEngineName(report.engine)});
+    }
+    if (report.engine == LiveUpscaleEngine::Nvidia) {
+      return i18n::translate("the picture did not change: turn on Video Super Resolution in the NVIDIA app "
+                             "(System > Video). It needs an RTX graphics card");
+    }
+    return i18n::translate("the picture did not change: Intel's upscaler needs Xe graphics or later");
+#endif
+  }
+
+  // The row's value: off, or on and what the output is doing with it.
+  std::string cueLiveUpscaleStateText(const Cue& cue) const {
+    namespace i18n = deckboy::core::i18n;
+    if (!cue.liveUpscale) return i18n::translate("off");
+#ifndef _WIN32
+    return i18n::translate("on: not offered");   // no upscaler to ask outside Windows (see the manual)
+#else
+    const LiveUpscaleSeen seen = liveUpscaleSeenFor(cue);
+    char factor[16];
+    std::snprintf(factor, sizeof(factor), "%.1f", seen.factor);
+    switch (seen.state) {
+      case LiveUpscaleSeen::Upscaling:
+        return i18n::format("on: {1} x{2}", {seen.engine == deckboy::gpu::LiveUpscaleEngine::Nvidia ? "RTX" : "Intel",
+                                             factor});
+      case LiveUpscaleSeen::NotNeeded: return i18n::translate("on: not needed");
+      case LiveUpscaleSeen::NoUpscaler:
+        return seen.engine == deckboy::gpu::LiveUpscaleEngine::Nvidia ? i18n::translate("on: see NVIDIA app")
+                                                                       : i18n::translate("on: not offered");
+      case LiveUpscaleSeen::Effects: return i18n::translate("on: not with effects");
+      case LiveUpscaleSeen::NotEightBit: return i18n::translate("on: 8-bit SDR only");
+      case LiveUpscaleSeen::NotOnCard: return i18n::translate("on: not offered");
+      case LiveUpscaleSeen::Failed: return i18n::translate("on: failed");
+      default: return i18n::translate("on");
+    }
+#endif
+  }
+
   // The row's value: the direction, and while its copy is not ready, what is
   // happening instead.
   std::string cueDirectionStateText(const Cue& cue) const {

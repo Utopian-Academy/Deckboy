@@ -6449,3 +6449,16 @@ your colours	ສີຂອງທ່ານ
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	ຊຸດສີ: ຄລັບ, ນ້ຳກ້ອນ, ຕາເວັນຕົກ, ແອຊິດ, ສີດຽວ, ເຂົ້າໜົມ, ຫຼື ສີຂອງທ່ານທີ່ເລືອກເທື່ອລະອັນຢູ່ລຸ່ມນີ້
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	ສິ່ງທີ່ບິນຜ່ານ: ທັງໝົດ, ຮູບຊົງ, ແສງ, ເຄື່ອງຫຼິ້ນ, ຫຼື ສະເພາະຮູບ, ໂລໂກ ແລະ ແບບຈຳລອງຂອງທ່ານເອງ
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	ຮູບຂອງທ່ານສະແດງຢູ່ໃສ: ເທິງແຜ່ນຂອງມັນເອງ, ແລ້ວຍັງເທິງຈໍຂອງກ້ອນ, ແກ້ວຂອງໂຄມ ແລະ ໂບ
+live upscale	ຂະຫຍາຍສົດ
+Live upscale: {1}	ຂະຫຍາຍສົດ: {1}
+the driver refused {1}	ໄດຣເວີປະຕິເສດ {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS ຫຼື PROBE
+Intel video super resolution	ການເພີ່ມຄວາມລະອຽດວິດີໂອຂອງ Intel
+needs the Direct3D 11 renderer	ຕ້ອງໃຊ້ຕົວສະແດງຜົນ Direct3D 11
+live upscale: video file cues only	ຂະຫຍາຍສົດ: ສະເພາະ video cue ທີ່ມີໄຟລ໌
+no output is open to ask its graphics card	ບໍ່ມີ output ເປີດຢູ່ເພື່ອຖາມກາດກຣາຟິກຂອງມັນ
+the picture did not change: Intel's upscaler needs Xe graphics or later	ຮູບບໍ່ປ່ຽນ: ຕົວຂະຫຍາຍຂອງ Intel ຕ້ອງການກຣາຟິກ Xe ຂຶ້ນໄປ
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	ບໍ່ຮອງຮັບໃນຄອມພິວເຕີນີ້: Deckboy ຖາມກາດກຣາຟິກ NVIDIA ແລະ Intel ເທິງ Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	ກາດກຣາຟິກນີ້ບໍ່ມີຕົວຂະຫຍາຍທີ່ Deckboy ຂໍໃຊ້ໄດ້ (ມັນຖາມກາດ NVIDIA ແລະ Intel)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	ຮູບບໍ່ປ່ຽນ: ເປີດ Video Super Resolution ໃນແອັບ NVIDIA (System > Video). ຕ້ອງມີກາດກຣາຟິກ RTX
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	ເມື່ອແຕ້ມໃຫຍ່ກວ່າຂະໜາດຂອງມັນເອງ, ຮູບຈະຜ່ານຕົວຂະຫຍາຍຂອງກາດກຣາຟິກເອງຂະນະຫຼິ້ນ: RTX Video Super Resolution ຂອງ NVIDIA ຫຼື ຂອງ Intel, ເທິງ Windows. ວິດີໂອ 8-bit SDR ທີ່ບໍ່ມີເອັບເຟັກ

@@ -6537,3 +6537,16 @@ your colours	omat värisi
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Värisarja: klubi, jää, auringonlasku, happo, mono, karkki tai omasi, valittuina yksitellen alla
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Mitä lentää ohi: kaikki, muodot, valot, lelut tai vain oma kuvasi, logosi ja mallisi
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Missä kuvasi näkyy: sen omissa paneeleissa, sitten myös kuutioiden näytöissä, lyhtyjen ruuduissa ja nauhoissa
+live upscale	suora skaalaus
+Live upscale: {1}	Suora skaalaus: {1}
+the driver refused {1}	ajuri hylkäsi {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS tai PROBE
+Intel video super resolution	Intelin videon superresoluutio
+needs the Direct3D 11 renderer	vaatii Direct3D 11 -renderöijän
+live upscale: video file cues only	suora skaalaus: vain videotiedosto-cuet
+no output is open to ask its graphics card	yhtään ulostuloa ei ole auki, jonka grafiikkakortilta kysyä
+the picture did not change: Intel's upscaler needs Xe graphics or later	kuva ei muuttunut: Intelin skaalain vaatii Xe-grafiikan tai uudemman
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	ei tarjolla tällä koneella: Deckboy kysyy NVIDIA- ja Intel-grafiikkakorteilta Windowsissa
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	tämä grafiikkakortti ei tarjoa skaalainta, jota Deckboy osaa pyytää (se kysyy NVIDIA- ja Intel-korteilta)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	kuva ei muuttunut: kytke Video Super Resolution päälle NVIDIA-sovelluksessa (Järjestelmä > Video). Se vaatii RTX-grafiikkakortin
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Kun kuva piirretään omaa kokoaan suuremmaksi, se kulkee soittaessaan grafiikkakortin oman skaalaimen läpi: NVIDIAn RTX Video Super Resolution tai Intelin vastaava, Windowsissa. 8-bittinen SDR-video ilman tehosteita

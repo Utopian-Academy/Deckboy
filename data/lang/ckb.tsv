@@ -6541,3 +6541,16 @@ your colours	ڕەنگەکانی تۆ
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	کۆمەڵە ڕەنگ: کلەب، سەهۆڵ، خۆرئاوا، ترش، تاکڕەنگ، شیرینی، یان هی تۆ کە لە خوارەوە یەک یەک هەڵدەبژێردرێن
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	چی بە تەنیشتدا دەفڕێت: هەموو شت، شێوەکان، ڕووناکییەکان، یارییەکان، یان تەنها وێنە و لۆگۆ و مۆدێلەکانی خۆت
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	وێنەکەت لە کوێ دەردەکەوێت: لەسەر تەختەکانی خۆی، پاشان لەسەر شاشەی چوارگۆشەکان و شووشەی فانۆسەکان و پەتکەکانیش
+live upscale	گەورەکردنی ڕاستەوخۆ
+Live upscale: {1}	گەورەکردنی ڕاستەوخۆ: {1}
+the driver refused {1}	درایڤەر {1} ی ڕەتکردەوە
+ON, OFF, STATUS or PROBE	ON، OFF، STATUS یان PROBE
+Intel video super resolution	ڕوونی بەرزی ڤیدیۆی Intel
+needs the Direct3D 11 renderer	پێویستی بە ڕێندەرەری Direct3D 11 هەیە
+live upscale: video file cues only	گەورەکردنی ڕاستەوخۆ: تەنها cue ی فایلی ڤیدیۆ
+no output is open to ask its graphics card	هیچ دەرچوونێک کراوە نییە بۆ پرسیارکردن لە کارتی گرافیکەکەی
+the picture did not change: Intel's upscaler needs Xe graphics or later	وێنەکە نەگۆڕا: گەورەکەرەکەی Intel پێویستی بە گرافیکی Xe یان نوێتر هەیە
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	لەسەر ئەم کۆمپیوتەرە پێشکەش ناکرێت: Deckboy لە کارتە گرافیکەکانی NVIDIA و Intel لەسەر Windows دەپرسێت
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	ئەم کارتی گرافیکە هیچ گەورەکەرێک پێشکەش ناکات کە Deckboy بتوانێت داوای بکات (لە کارتەکانی NVIDIA و Intel دەپرسێت)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	وێنەکە نەگۆڕا: Video Super Resolution لە ئەپی NVIDIA هەڵبکە (سیستەم > ڤیدیۆ). پێویستی بە کارتی گرافیکی RTX هەیە
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	کێشراو گەورەتر لە قەبارەی خۆی، وێنەکە لە کاتی لێدان بە گەورەکەری خودی کارتی گرافیکدا تێدەپەڕێت: RTX Video Super Resolution ی NVIDIA یان هی Intel، لەسەر Windows. ڤیدیۆی 8-bit SDR بێ کاریگەری

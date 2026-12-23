@@ -6539,3 +6539,16 @@ your colours	вашите цветове
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Наборът цветове: клуб, лед, залез, киселина, моно, бонбон или вашите, избрани един по един отдолу
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Какво прелита: всичко, фигури, светлини, играчки или само вашата картина, лого и модели
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Къде се вижда картината ви: на собствените панели, после и на екраните на кубовете, стъклата на фенерите и лентите
+live upscale	мащабиране на живо
+Live upscale: {1}	Мащабиране на живо: {1}
+the driver refused {1}	драйверът отказа {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS или PROBE
+Intel video super resolution	видео суперрезолюция на Intel
+needs the Direct3D 11 renderer	нужен е рендерерът Direct3D 11
+live upscale: video file cues only	мащабиране на живо: само видео cue от файл
+no output is open to ask its graphics card	няма отворен изход, чиято графична карта да се попита
+the picture did not change: Intel's upscaler needs Xe graphics or later	картината не се промени: мащабирането на Intel изисква графика Xe или по-нова
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	не се предлага на този компютър: Deckboy пита графичните карти на NVIDIA и Intel под Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	тази графична карта не предлага мащабиране, което Deckboy може да поиска (пита карти на NVIDIA и Intel)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	картината не се промени: включете Video Super Resolution в приложението на NVIDIA (Система > Видео). Нужна е графична карта RTX
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Рисувана по-голяма от собствения си размер, картината минава през мащабирането на самата графична карта, докато свири: RTX Video Super Resolution на NVIDIA или това на Intel, под Windows. 8-битово SDR видео без ефекти

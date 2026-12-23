@@ -6497,3 +6497,16 @@ your colours	tus colores
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	El juego de colores: club, hielo, atardecer, ácido, mono, caramelo o los tuyos, escogidos uno a uno abajo
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Qué pasa volando: todo, formas, luces, juguetes o nada más que tu imagen, tu logo y tus modelos
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Dónde sale tu imagen: en sus propios paneles, y después también en las pantallas de los cubos, los cristales de los farolitos y las cintas
+live upscale	escalado en vivo
+Live upscale: {1}	Escalado en vivo: {1}
+the driver refused {1}	el driver rechazó {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS o PROBE
+Intel video super resolution	Superresolución de video de Intel
+needs the Direct3D 11 renderer	necesita el renderizador Direct3D 11
+live upscale: video file cues only	escalado en vivo: solo cues de archivo de video
+no output is open to ask its graphics card	no hay ninguna salida abierta para preguntarle a su tarjeta de gráficos
+the picture did not change: Intel's upscaler needs Xe graphics or later	la imagen no cambió: el escalador de Intel necesita gráficos Xe o posteriores
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	no disponible en este ordenador: Deckboy les pregunta a tarjetas de gráficos NVIDIA e Intel en Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	esta tarjeta de gráficos no ofrece ningún escalador que Deckboy pueda pedir (pregunta a tarjetas NVIDIA e Intel)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	la imagen no cambió: activa Video Super Resolution en la app de NVIDIA (Sistema > Video). Necesita una tarjeta de gráficos RTX
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Si se dibuja más grande que su tamaño, la imagen pasa por el escalador de la propia tarjeta de gráficos mientras toca: RTX Video Super Resolution de NVIDIA o el de Intel, en Windows. Video SDR de 8 bits sin efectos
