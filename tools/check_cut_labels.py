@@ -24,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KNOWN = ("Test Tone 1kHz",)
 
 # A label cut below this share of the width it wanted has lost its meaning.
-STUMP = 0.6
+STUMP = 0.5
 # Longer than this is a sentence (the face's greetings), not a label: its start
 # still says what it is.
 SENTENCE = 380

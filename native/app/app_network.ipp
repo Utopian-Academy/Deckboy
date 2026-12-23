@@ -8253,7 +8253,9 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       if (!remoteCommandRecognized_) {
         reply = "ERR unknown command: " + verb;
       } else if (!remoteCommandError_.empty()) {
-        reply = "ERR " + verb + ": " + remoteCommandError_;
+        // Many refusals start with the verb already: said once.
+        reply = remoteCommandError_.rfind(verb + ":", 0) == 0 ? "ERR " + remoteCommandError_
+                                                              : "ERR " + verb + ": " + remoteCommandError_;
       } else if (!remoteCommandDetail_.empty()) {
         // A query that ran on the main thread and has something to SAY. The
         // bare "OK VERB" is honest but useless to a script asking what the

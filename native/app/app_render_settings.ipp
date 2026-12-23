@@ -4187,16 +4187,17 @@
           Primitives::drawFramedPanel(controlRenderer_, aoiSection, aoiFill, pal.deep, pal.light);
           SDL_Rect aoiHdr = settingsPlateRect(aoiSection, fontSmall_);
           Primitives::drawFramedPanel(controlRenderer_, aoiHdr, pal.dark, pal.deep, pal.mid);
+          const int aoiFullW = std::max(uiScaled(50), measuredTextWidth(fontSmall_, "FULL") + uiScaled(16));
           std::string aoiTitle = aoiActive
             ? "AREA OF INTEREST  " + std::to_string(aoi.w) + "x" + std::to_string(aoi.h)
               + " @ " + std::to_string(aoi.x) + "," + std::to_string(aoi.y)
             : "AREA OF INTEREST  full " + std::to_string(aoi.rasterW) + "x" + std::to_string(aoi.rasterH);
           drawTextSafe(controlRenderer_, fontSmall_,
                        SDL_Rect{aoiHdr.x + kCtlGap, aoiHdr.y,
-                                aoiHdr.w - uiScaled(72), aoiHdr.h},
+                                aoiHdr.w - aoiFullW - uiScaled(22), aoiHdr.h},
                        aoiTitle, pal.light);
-          SDL_Rect aoiResetBtn {aoiHdr.x + aoiHdr.w - uiScaled(54), aoiHdr.y + uiScaled(2),
-                                uiScaled(50), std::max(uiScaled(14), aoiHdr.h - uiScaled(4))};
+          SDL_Rect aoiResetBtn {aoiHdr.x + aoiHdr.w - aoiFullW - uiScaled(4), aoiHdr.y + uiScaled(2),
+                                aoiFullW, std::max(uiScaled(14), aoiHdr.h - uiScaled(4))};
           Primitives::drawFramedPanel(controlRenderer_, aoiResetBtn, pal.mid, pal.deep, pal.light);
           drawCenteredText(controlRenderer_, fontSmall_, "FULL", ink, aoiResetBtn);
           settingsBtns_.push_back({aoiResetBtn, kSettingsActionOutputAoiReset, "aoi_reset"});

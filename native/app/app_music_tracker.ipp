@@ -1455,7 +1455,7 @@
   // ---- the page ----------------------------------------------------------------------
   // SHOW | MUSIC beside the dashboard's TILES | TRACKER tabs.
   void renderTrackerModeSwitch(int rightEdge, int y, int h) {
-    const int w = uiScaled(72);
+    const int w = std::max({uiScaled(72), musicLabelW("SHOW"), musicLabelW("MUSIC")});
     const char* names[2] = {"SHOW", "MUSIC"};
     for (int i = 0; i < 2; ++i) {
       const bool lit = (i == 1) == project_.trackerMusicMode;

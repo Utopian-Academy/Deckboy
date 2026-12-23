@@ -6764,7 +6764,7 @@
     // to be told each time that it was already short enough.
     std::string clipped = (measuredWidthIn(font, text) <= safe.w)
                             ? text
-                            : ellipsizeToPixelWidth(font, text, safe.w);
+                            : cutToPixelWidth(font, text, safe.w);
     // NEVER NOTHING. An empty ellipsis means the measuring went wrong, not that
     // the label has no room: draw it whole and let the clip trim it. Issue #7
     // is a machine where every label vanished while every image drew.
@@ -6834,7 +6834,7 @@
     // to be told each time that it was already short enough.
     std::string clipped = (measuredWidthIn(font, text) <= safe.w)
                             ? text
-                            : ellipsizeToPixelWidth(font, text, safe.w);
+                            : cutToPixelWidth(font, text, safe.w);
     // NEVER NOTHING. An empty ellipsis means the measuring went wrong, not that
     // the label has no room: draw it whole and let the clip trim it. Issue #7
     // is a machine where every label vanished while every image drew.

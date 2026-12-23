@@ -413,7 +413,8 @@ static void noteCutLabel(const std::string& text, int wanted, int had) {
   std::ofstream(path, std::ios::app | std::ios::binary) << line << '\n';
 }
 
-std::string ellipsizeToPixelWidth(TTF_Font* font, const std::string& text, int maxWidth) {
+// `text` as it will be drawn (already in the operator's language), cut to fit.
+std::string cutToPixelWidth(TTF_Font* font, const std::string& text, int maxWidth) {
   if (!font || maxWidth <= 0 || text.empty()) {
     return "";
   }
@@ -479,6 +480,15 @@ std::string ellipsizeToPixelWidth(TTF_Font* font, const std::string& text, int m
     return kEllipsis;
   }
   return text.substr(0, stops[static_cast<std::size_t>(lo)]) + kEllipsis;
+}
+
+// The same for a label still in the source's English. One the catalogue
+// translates comes back whole: the drawing translates it and cuts THAT, where
+// a cut "IMPORT" ("I...") was no longer a word it could translate (Lao,
+// Persian, Sorani: four English stumps in the bottom bar, 12-23).
+std::string ellipsizeToPixelWidth(TTF_Font* font, const std::string& text, int maxWidth) {
+  if (font && maxWidth > 0 && !deckboy::core::i18n::passthrough() && deckboy::core::i18n::translate(text) != text) return text;
+  return cutToPixelWidth(font, text, maxWidth);
 }
 
 // Returns the human-readable display label for a CueKind (shown in UI).

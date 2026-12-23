@@ -2980,12 +2980,20 @@
       if (hdrTightest) return std::min(w + std::max(6, w / 5), w * (programMonitorRect.w - uiScaled(8) - uiScaled(2) * hdrCount) / std::max(1, hdrWords));
       return hdrTight ? w + uiScaled(12) : std::max(uiScaled(least), w + uiScaled(padding));
     };
-    // Dominant LIVE badge
+    // Dominant LIVE badge. Where even the words cannot stand side by side
+    // (Greek: 490 px of them in 320) it gives its place to the buttons.
+    const bool hdrNoBadge = hdrTightest && hdrWords * 4 / 5 > programMonitorRect.w - uiScaled(8) - uiScaled(2) * hdrCount;
+    if (hdrNoBadge) {
+      hdrWords -= measuredTextWidth(fontSmall_, "LIVE");
+      --hdrCount;
+    }
     SDL_Rect liveBadge {programMonitorRect.x + uiScaled(4), programMonitorRect.y + uiScaled(3),
-                        hdrWord("LIVE", 54, 16),
+                        hdrNoBadge ? 0 : hdrWord("LIVE", 54, 16),
                         std::max(uiScaled(26), textLineHeight(fontSmall_) + uiScaled(6))};
-    drawUIPanel(liveBadge, pal.dark, pal.deep, pal.mid);
-    drawCenteredTextSafe(controlRenderer_, fontSmall_, liveBadge, "LIVE", pal.light);
+    if (!hdrNoBadge) {
+      drawUIPanel(liveBadge, pal.dark, pal.deep, pal.mid);
+      drawCenteredTextSafe(controlRenderer_, fontSmall_, liveBadge, "LIVE", pal.light);
+    }
     // WHERE THE HEADER CHROME ACTUALLY ENDS, measured rather than assumed. The
     // picture's rect used to start at a raw `y + 28` while this badge, the
     // OUT/DEC/STR pills beside it and the caption at the foot were all sized
@@ -3014,7 +3022,7 @@
     const int hdrActionsLeft = hdrMaskX - (hdrArrangeW ? hdrArrangeW + hdrGap(6) : 0)
       - (hdrMultiW ? hdrMultiW + hdrGap(4) : 0);
     // Live sparkle — gentle pulsing star when output is active
-    if (hasLiveVideo) {
+    if (hasLiveVideo && !hdrNoBadge) {
       SDL_SetRenderDrawBlendMode(controlRenderer_, SDL_BLENDMODE_BLEND);
       double phase = static_cast<double>(animationNow_) * 0.003;
       SDL_Color liveStarC = pal.light;
@@ -3362,7 +3370,7 @@
     }
     int monitorLabelX = monitorTelemetryEndX + uiScaled(8);
     {
-      int monitorLabelAvailW = std::max(0, hdrActionsLeft - monitorLabelX - uiScaled(4));
+      int monitorLabelAvailW = std::max(0, infoButtonRect_.x - monitorLabelX - uiScaled(4));   // left of INFO, which it covered
       TTF_Font* monitorLabelFont = fontPixelSmall_ ? fontPixelSmall_ : fontSmall_;
       // THE MONITOR'S VIEW SWITCH, where its label was: PROGRAM, SCOPES
       // (the output measured, drawn over the picture) or BOTH.

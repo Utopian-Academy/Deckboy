@@ -1673,7 +1673,7 @@
     // view you were already in read as a label, and the tracker behind it
     // went unfound (James, 2026-10-16).
     {
-      const int tabW = uiScaled(96);
+      const int tabW = std::max({uiScaled(96), musicLabelW("TILES"), musicLabelW("TRACKER")});
       const int tabH = uiScaled(26);
       const int tabsX = modal.x + mw - hintW - 2 * tabW - uiScaled(20);
       const bool trackerOpen = project_.dashboardMode == 1;

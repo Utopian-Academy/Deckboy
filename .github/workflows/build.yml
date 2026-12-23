@@ -1102,6 +1102,12 @@ jobs:
           SDL_AUDIO_DRIVER: dummy
         run: xvfb-run -a python3 tools/check_whole_show.py --exe ./build/Deckboy
 
+      - name: The decks, a turntable and the tracker together
+        if: matrix.features == 'all'
+        env:
+          SDL_AUDIO_DRIVER: dummy
+        run: xvfb-run -a python3 tools/check_features_meet.py --exe ./build/Deckboy
+
       # 5,000 commands no sane remote would send, to every verb: each is
       # answered and the desk is still running (a clip path too long to look up
       # ended it; DECKEQ LOW nan reached the sound).
