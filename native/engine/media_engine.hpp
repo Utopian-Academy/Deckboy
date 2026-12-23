@@ -2189,6 +2189,7 @@ class MediaEngine {
   std::vector<AudioPluginRef> audioPluginsActive_;    // audio thread only
   std::vector<AudioPluginRef> audioPluginRetired_;    // audio hands back, main frees
   std::vector<float> audioPluginScratch_;             // audio thread only
+  bool audioPluginLatencyMoved_ = false;             // main thread: one of them holds the sound back by another amount
   std::atomic<int> audioChainLatencyFrames_ {0};      // what the chain's plugins hold back (audio writes, clock reads)
   std::atomic<bool> audioPluginOverran_ {false};      // a plugin took itself out
   std::string missingAudioPlugin_;                    // main thread only
