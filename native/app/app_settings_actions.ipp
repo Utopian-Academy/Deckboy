@@ -2455,6 +2455,20 @@
         // this only flips the intent and lets that decide what has to happen.
         setVjMode(!project_.vjModeEnabled);
         triggerToast(project_.vjModeEnabled ? "vj mode on" : "vj mode off");
+      } else if (sb.action == kSettingsActionOutputScopesPanel) {
+        std::vector<std::pair<std::string, std::string>> options;
+        for (int p = -1; p <= kScopeFalseColour; ++p) options.push_back({std::to_string(p), scopesPanelLabel(p)});
+        openDropdown("settings.output_scopes_panel", sb.rect, options,
+                     std::to_string(outputScopesPanel(project_.focusedOutputIndex)),
+                     [this](const std::string& chosen) {
+                       int p = -1;
+                       try { p = std::stoi(chosen); } catch (...) { return; }
+                       focusedOutputMutable().scopesPanel = p >= kScopeWaveform && p <= kScopeFalseColour ? p : -1;
+                       refreshFalseColourWanted();
+                       markProjectDirty();
+                       triggerToast(std::string("scope panel: ") + scopesPanelLabel(outputScopesPanel(project_.focusedOutputIndex)));
+                     });
+        return;
       } else if (sb.action == kSettingsActionOutputTypeCycle) {
         // NAMED, rather than a cycle that shows one at a time. The action id
         // keeps its old name so nothing that already fires it breaks.

@@ -1751,9 +1751,13 @@
     if (!runtime || !runtime->outputRenderer || !controlRenderer_ || bounds.w <= 0 || bounds.h <= 0) return;
     const int cw = std::min(bounds.w, 1600);
     const int ch = std::max(1, static_cast<int>(std::lround(static_cast<double>(bounds.h) * cw / bounds.w)));
-    // One texture per size, so a screen and a smaller window on it do not
-    // redraw each other every frame.
-    const std::string key = "scopes " + std::to_string(cw) + "x" + std::to_string(ch);
+    // THIS SCREEN'S PANEL: its own (OutputTarget::scopesPanel), or the desk's.
+    const int panel = outputScopesPanel(outputIndex);
+    // A show opened with a screen on false colour: make it from now on.
+    if (panel == kScopeFalseColour && !scopesFalseColourWanted_.load()) refreshFalseColourWanted();
+    // One texture per size and panel, so a screen and a smaller window on it,
+    // or two screens showing different panels, do not redraw each other.
+    const std::string key = "scopes " + std::to_string(cw) + "x" + std::to_string(ch) + " p" + std::to_string(panel);
     SDL_Texture* shown = ensureOverlayBridgeTexture(*runtime, key, cw, ch, SDL_PIXELFORMAT_RGBA32);
     if (!shown) return;
     ScopesBridge& bridge = scopesBridges_[std::to_string(outputIndex) + " " + key];
@@ -1775,7 +1779,12 @@
         if (hadClip) SDL_GetRenderClipRect(controlRenderer_, &savedClip);
         SDL_SetRenderTarget(controlRenderer_, target);
         SDL_SetRenderClipRect(controlRenderer_, nullptr);
+        // Drawn as the desk draws a panel shown alone, then the desk's own
+        // choice is put back before anything else reads it.
+        const int deskBig = scopesBig_;
+        if (panel >= 0) scopesBig_ = panel;
         drawScopesDisplay(SDL_Rect {0, 0, cw, ch});
+        scopesBig_ = deskBig;
         SDL_Surface* got = SDL_RenderReadPixels(controlRenderer_, nullptr);
         SDL_SetRenderTarget(controlRenderer_, savedTarget);
         SDL_SetRenderClipRect(controlRenderer_, hadClip ? &savedClip : nullptr);
@@ -1822,9 +1831,61 @@
   // FALSE COLOUR IS MADE BY THE ANALYSER, which only looks again when the
   // picture changes: on a still it would never be made at all. So asking for
   // it asks for a fresh look, the way changing the view already does.
+  // A SCOPES output's own panel, or -1 for the desk's. Only the picture
+  // panels: the sound and A/V sync panels read the desk's own playlist.
+  int outputScopesPanel(int outputIndex) const {
+    if (outputIndex < 0 || outputIndex >= static_cast<int>(project_.outputs.size())) return -1;
+    const int panel = project_.outputs[static_cast<std::size_t>(outputIndex)].scopesPanel;
+    return panel >= kScopeWaveform && panel <= kScopeFalseColour ? panel : -1;
+  }
+
+  // Someone looks at false colour: the desk, or a SCOPES screen set to it.
+  bool falseColourLookedAt(int deskPanel) const {
+    if (deskPanel == kScopeFalseColour) return true;
+    for (int i = 0; i < static_cast<int>(project_.outputs.size()); ++i) {
+      const OutputTarget& out = project_.outputs[static_cast<std::size_t>(i)];
+      if (out.enabled && outputShowsScopes(i) && outputScopesPanel(i) == kScopeFalseColour) return true;
+    }
+    return false;
+  }
+
+  // After a screen's panel changes: false colour is made only while someone
+  // looks at it.
+  void refreshFalseColourWanted() {
+    const bool wanted = falseColourLookedAt(scopesBig_);
+    if (wanted && !scopesFalseColourWanted_.load()) {
+      scopesFalseColourWanted_ = true;
+      releaseScopesCapture();
+    }
+    scopesFalseColourWanted_ = wanted;
+  }
+
+  // The panel names the wire and the settings row use, in ScopePanel order.
+  static const char* scopesPanelLabel(int panel) {
+    switch (panel) {
+      case kScopeWaveform: return "WAVEFORM";
+      case kScopeParade: return "PARADE";
+      case kScopeVector: return "VECTOR";
+      case kScopeDiamond: return "DIAMOND";
+      case kScopeHistogram: return "HISTOGRAM";
+      case kScopeFalseColour: return "FALSE COLOUR";
+      default: return "DESK";   // the same panels as the desk shows
+    }
+  }
+
+  // The focused output's panel, one step on: the desk's, then each picture panel.
+  void cycleOutputScopesPanel() {
+    if (project_.outputs.empty()) return;
+    OutputTarget& out = focusedOutputMutable();
+    const int now = out.scopesPanel >= kScopeWaveform && out.scopesPanel <= kScopeFalseColour ? out.scopesPanel : -1;
+    out.scopesPanel = now >= kScopeFalseColour ? -1 : now + 1;
+    refreshFalseColourWanted();
+    markProjectDirty();
+  }
+
   void setScopeBig(int panel) {
     scopesBig_ = panel;
-    const bool wanted = panel == kScopeFalseColour;
+    const bool wanted = falseColourLookedAt(panel);
     if (wanted && !scopesFalseColourWanted_.load()) {
       scopesFalseColourWanted_ = true;
       releaseScopesCapture();

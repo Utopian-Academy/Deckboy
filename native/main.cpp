@@ -9300,6 +9300,8 @@ class App {
   // in the interface: it was reachable only from the network protocol, so the
   // presenter view would have been a feature you could not switch on.
   static constexpr int kSettingsActionOutputTypeCycle = 791;
+  // A SCOPES output's own panel (OutputTarget::scopesPanel), as a list.
+  static constexpr int kSettingsActionOutputScopesPanel = 1108;
   // WHICH DECK AN OUTPUT SHOWS. The field has always been saved and there has
   // never been a control for it, because until now every output composited
   // deck 1 whatever it said -- so the control would have done nothing.
