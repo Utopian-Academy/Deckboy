@@ -46,6 +46,11 @@
 ### Fixed
 - Recordings no longer stall at the start with ffmpeg 6.1, the version Ubuntu 24.04 installs: every take there was an empty file.
 - A clip in Motion JPEG converts its colours with one scaler for the whole clip, not a new one for every frame.
+- Fixed: **a path the computer can't look up no longer ends Deckboy**: a file name that is too long, a folder nobody may read, a network drive that has gone away. A command that goes wrong now answers ERR.
+- Fixed: a remote that sends "nan" or a word where a number belongs is answered with ERR. `VJ MIX`, `MATRIX SET`, `TIMER SET` and others took it as 0 and said OK; `TIMER SET 1:30` set one second.
+- Fixed: a script that opens a new connection for every command could be turned away without a word after 32 of them in a second, and more than eight at once made some answer a second late.
+- New: CHECK, before doors, also finds a tracker instrument whose clip is gone, a plugin the song needs that isn't on this computer, a turntable whose picture is missing, and a scoreboard that has gone quiet. INFO has a scoreboard line while a show uses one.
+- Changed: on a laptop's screen INFO is one readable list, the worst first, instead of three columns of cut-off words; the LIVE sign no longer hides under INFO; and buttons and labels across the desk are as wide as their words need, in every language.
 
 ### Tracker
 - New: **the music tracker's clip editor.** Pressing an instrument's **REGION** opens its whole file: a waveform with a strip of pictures, where its start, hit, end and loop are dragged and heard, and the tile's framing is dragged on the picture (with keys, to move as it plays). **FIND** finds every note or hit in a long take, each cut from just before its hit to before the next, and **MAKE** turns them into instruments, tuned. **LEVEL** and **LEVEL ALL** bring instruments to one loudness, to the ear. Remote: `MUSIC CLIP`. See MANUAL §11a, The clip editor.
@@ -63,6 +68,8 @@
 - Fixed: **a Tracker cue's AUDIO FX now treat its song.** The chain was offered and saved but never ran. The song goes through it after the cue's gain and before the limiter, as a clip's sound does, plugins included. A song on a cue with an empty chain sounds exactly as it did.
 - Fixed: a plugin that looks ahead (a linear-phase EQ, a look-ahead limiter) gives its sound back late. Deckboy now asks each plugin by how much and holds the picture back to match, so the two stay together.
 - Fixed: in several languages the dashboard's **TRACKER** tab read as a GPS tracker, and the trackers' **PATTERN** (the music mixer's way back to the page, and the step tracker's pattern view) read as the desk's test pattern. They now use the trackers' own words; the desk's PATTERN cue is unchanged.
+- Changed: **the tracker takes the whole window.** On a laptop all six channels of a song are in sight, where three were; the letters come down a little before a channel is hidden, and the monitor gives the pattern its room. A red frame stands round the pattern while EDIT is on. The mixer's meters and faders have decibel marks.
+- Changed: the clip editor shows the picture you are framing sharp, up to 360 lines (it was 90).
 
 ### Companion 1.3.0
 - New buttons for a playlist's EQ (a kill and back on one key), a track's tempo and sync, the VJ crossfader's sound, turntables (hold the record while the key is down), the music tracker (play, loop and stop its song, mute, solo, faders, pan, sends, tempo, an effect on or off), scores set by hand, end actions with Goto, AI upscale, the routing map, a scopes screen's panel, one Sutekh machine's LFO, and the little companion.

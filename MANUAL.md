@@ -1107,8 +1107,12 @@ the dashboard, for a tracker step). It finds:
 - a tracker step that fires nothing, or names a deck or cue that has gone
 - a playlist set to a sound device that is not connected to this computer
 - a plugin a cue uses that is not installed on this computer
+- a music tracker instrument whose clip is missing, or a plugin the song needs
+  that is not installed on this computer
+- a turntable whose record or label is a picture that is missing
+- a scoreboard feed that has stopped, with the reason
 
-The last two are about the machine rather than the show, which is what a
+Devices and plugins are about the machine rather than the show, which is what a
 touring show meets in a new room. Over the control port, `CHECK` lists the
 problems and `CHECK <n>` goes to one.
 
@@ -1760,7 +1764,9 @@ song plays them. In the middle is the **pattern**: rows down, channels across
 (1 to 10), each cell a note, an instrument, a volume and an effect, written as
 `C-4 01 40 S40`. On the right are the **instruments** and, under them, the
 **output**: the song's picture as it will look, one tile per channel. Up to
-three channels stand in one column; four to ten use two.
+three channels stand in one column; four to ten use two. On a small screen the
+output and the pattern's letters come down a little before a channel is hidden.
+A red frame round the pattern says EDIT is on: the keys write into it.
 
 **Instruments.** Drop videos or sounds on the instruments list, or press
 **NEW** and pick them. **LOAD** swaps an instrument's file and keeps how it
@@ -5317,7 +5323,8 @@ Click **INFO** above the program monitor, or press Shift+I. Three columns:
 **OUTPUTS** (each output's refresh against its screen and its faults, the
 recording, each playlist's sound device) and **CONTROL** (MIDI, game
 controllers, remote clients, phone control, OSC, timecode chase, desks that
-follow this one). Each line has a light: green works, amber needs a look, red
+follow this one, and the scoreboard while the show uses one). On a small
+screen they are one list, the worst first. Each line has a light: green works, amber needs a look, red
 will stop the show, grey is off. Amber and red say why; click a line to open its
 settings. A playlist's sound line turns amber when its sound ran out: the sound
 device asked for sound and none was ready, so the room heard a short gap. It says
