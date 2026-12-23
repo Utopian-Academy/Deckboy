@@ -63,3 +63,13 @@ without autoplay. Screenshots and video frames have been reviewed before publica
 
 The separately hosted one-minute trailer remains the finished v0.99.397 film and
 retains its original credits. These captures are not a replacement trailer.
+
+## The music tracker's Deckboy Collage (`tracker/`)
+
+| Files in `tracker/` | What they show |
+| --- | --- |
+| `deckboy-collage.mp4`, `.jpg`, `.gif` | The music tracker playing the *Deckboy Collage* demo song, `data/demos/tracker-collage.poop`, 1080 x 1920, from `tools/record_tracker_video.py` in CI: the page from the desk's UI snapshots (one a row, taken at a quarter of the tempo and laid at the song's own), the output and sound from `MUSIC RENDER`. The MP4 re-encoded smaller, the JPG one frame at 21 s, the GIF 6 s at 10 fps. **Record it again** with that script whenever the tracker's page changes (the mixer and per-channel effects are still being built) |
+
+Every clip is credited in `data/demos/collage-clean/CREDITS.txt` and
+`data/demos/collage-colour/CREDITS.txt`; the site and README carry the CC BY
+credits beside the video.

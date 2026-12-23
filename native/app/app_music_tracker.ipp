@@ -65,6 +65,7 @@
   std::map<SDL_Keycode, int> musicHeldKeys_;   // a note key held -> its channel
   std::uint64_t musicLastAudioMs_ = 0;
   std::uint64_t musicStreamRetryMs_ = 0;
+  int musicPlays_ = 0;   // every start, song or pattern
   bool musicRendering_ = false;
   std::string musicRenderResult_;
   std::shared_ptr<deckboy::music::PluginRack> musicRenderRack_;   // the render's own plugins
@@ -400,6 +401,7 @@
   // ---- transport ---------------------------------------------------------------
   void musicPlay(bool pattern, bool fromCursor = false) {
     musicNormalise();
+    ++musicPlays_;   // the tracker lesson's "press > SONG" sees a new start
     auto& live = deckboy::music::Live::get();
     std::lock_guard<std::mutex> lock(live.mutex());
     live.clearStartedByDeck();
@@ -898,8 +900,9 @@
   // and inside a Mac app bundle writing there breaks the signature -- so they
   // go beside the show, or, for a show never saved, where the example shows
   // go: Documents/Deckboy Examples.
-  bool musicOpenDemo(std::string* why = nullptr) {
-    const fs::path demo = Paths::dataDir() / "demos" / "tracker-demo.poop";
+  // file: which of data/demos' songs (the tracker lesson opens the Collage).
+  bool musicOpenDemo(std::string* why = nullptr, const char* file = "tracker-demo.poop") {
+    const fs::path demo = Paths::dataDir() / "demos" / file;
     std::error_code ec;
     if (!fs::exists(demo, ec)) {
       if (why) *why = "the demo song is not in this download";
@@ -946,6 +949,10 @@
         const fs::path rel = fs::relative(out, currentProjectFile_.parent_path(), ec);
         if (!ec && !rel.empty()) I.video = rel.generic_string();
       }
+    }
+    if (!imp.credits.empty()) {
+      std::ofstream f(folder / "CREDITS.txt", std::ios::binary);
+      f.write(imp.credits.data(), static_cast<std::streamsize>(imp.credits.size()));
     }
     musicStop();
     pushUndoSnapshot();

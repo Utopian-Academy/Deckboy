@@ -161,6 +161,7 @@ choice is not final; the list remembers it, and a tab switches. It is always at
 | Warp, blend and slices | Prof. Video | a corner pin, two soft edges, the Screens window, three slices | the haunted lighthouse, with Keeper Rook |
 | Transitions | Prof. Video | an iris and a shatter, each with a time | the space-opera trailer, with Optimus Primetime |
 | Sound | Prof. Video | an audio effect, a bend, and where the patch lives | the robot DJs, with Deft Funk |
+| The tracker | Prof. Video | the music tracker: the Deckboy Collage song played, its tune given to another player with one digit, a note of your own, the pattern played again | the found orchestra, with Madame Hex |
 | Datamosh | Prof. Video | why a good mosh starts with a well-made source clip, DATAMOSH on a clip whose hard cuts land on the beat, the moshable copy | STAIRLIFT's music video, with Caroline Polkadot |
 | Reading the scopes | Prof. Video | an output on, the waveform, the vectorscope, false colour | The Signal Files: is the glow a craft? |
 | Two screens | Prof. Video | a cue for PLAYLIST'S on both outputs, a cue for Output 2 only, the encore taking both back, the red OUT 2! tag | a pop star's double life, with Hanna Montanya |
