@@ -78,6 +78,9 @@
 - New: **up to 24 channels from one file.** A multichannel track kept whole, or a file's mono tracks played as one source, can now bring in up to 24 channels (it was eight), each routable on its own row of the cue's matrix: a 24-track recording, a 22.2 or 7.1.4 mix. Remote: `MATRIX SET <source 1-24> <dest> <0-100>`.
 - Fixed: **the matrix's cells show their level** in the default colours. A full cell was filled with the same colour as an empty one, so a routed crosspoint looked unrouted.
 
+### Lower thirds
+- New: **live scores in lower thirds and text cues.** Write a field in double braces, such as `LIONS {{Home Score}} - {{Away Score}} BEARS`, and the words on air carry its current value from a scoreboard feed: a file (read again when it changes) or an http or https address (read twice a second). It reads the shapes scoreboard readers like OSO and ScoreSight write: JSON (flat, nested, or ScoreSight's name and text list), XML, CSV and plain `name = value` lines. Names ignore case and spaces, and away, guest and visitor stand for each other, as do clock and time. If the feed stops or a file is caught half-written, the last scores stay on air. The show file keeps the source. Remote: `SCOREFEED` (`FILE`, `URL`, `OFF`, `SET`, `CLEAR`, `FIELDS`, `TEXT`). See MANUAL §16.
+
 ## 2026-12-20 - v0.99.437 (the Time Tunneller on the graphics card, its machines' own controls, see-through glow and styles, Light Sweep)
 
 ### The Sutekh Time Tunneller

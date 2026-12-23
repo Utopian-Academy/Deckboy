@@ -1022,6 +1022,14 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_audio_24ch.py --exe ./build/Deckboy
 
+      # Live scores in a lower third from a simulated scoreboard: a JSON file,
+      # XML, ScoreSight's CSV and its /json web answer, SET over the feed, the
+      # last scores kept when the feed stops, and the programme's pixels
+      # following the score.
+      - name: Live scores in a lower third
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_score_feed.py --exe ./build/Deckboy
+
       # The Web Monitor keeps two minutes for its player's PAUSE and BACK 10 S
       # (dvr.m3u8) while OPEN STREAM stays the live window. The browser half
       # (--browser) needs Edge or Chrome and websocket-client, so it runs locally.

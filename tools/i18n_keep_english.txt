@@ -3101,3 +3101,8 @@ zgh	sprites
 *	MUSIC CLIP OPEN: the instrument has no file
 *	MUSIC CLIP: OPEN <n>, CLOSE, VIEW <from> <to>, HEAD <t>, FIND [0-100], MAKE, LEVEL [<n>|ALL], FOCUS <x> <y>, KEY, HEAR <k>
 *	MUSIC CLIP: open the clip editor first (MUSIC CLIP OPEN <n>)
+*	FILE: a file path
+*	SET: a field name and a value
+*	URL: an http:// or https:// address
+*	STATUS | FILE <path> | URL <address> | OFF | SET <field> <value> | CLEAR | FIELDS | TEXT
+*	URL

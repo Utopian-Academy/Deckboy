@@ -822,6 +822,22 @@ TEXTCUE SCALE 1.6
 TEXTCUE IN pop
 TAKE</code></pre>
         <p><code>TEXTCUE OUT</code> plays the way out on whichever lower third is on air. <code>LOWERTEXT</code> and <code>LOWERSUB</code> set the two lines as well.</p>
+        <h3 id="live-scores-from-a-scoreboard">Live scores from a scoreboard</h3>
+        <p>A lower third or text cue can show live data: write a field's name in double braces, such as <code>LIONS {{Home Score}} - {{Away Score}} BEARS</code> on the first line and <code>Q{{Period}}  {{Clock}}</code> on the second, and the words on air carry the field's current value. The Scoreboard look suits this, but every look works.</p>
+        <p>The data comes from a small document that something else keeps up to date: a scoreboard reader such as OSO or ScoreSight, a scoring console's software, or a script. Point Deckboy at it over the control port:</p>
+        <pre><code>SCOREFEED FILE C:\Scores\scoreboard.json
+SCOREFEED URL http://192.168.1.20:18099/json</code></pre>
+        <p>A file is read again whenever it changes. A web address (http or https) is read twice a second; if it stops answering, the last scores stay on air and <code>SCOREFEED STATUS</code> says why. A file caught empty part-way through being written also keeps the last scores. The show file keeps the source.</p>
+        <p>Deckboy reads the common shapes these tools write:</p>
+        <ul><li>JSON, flat or nested: <code>{"HomeScore": "21", "Clock": "12:34"}</code>, or <code>{"home": {"score": 21}}</code>, which gives both <code>{{home.score}}</code> and <code>{{score}}</code></li><li>ScoreSight's web answer: <code>[{"name": "Home Score", "text": "21"}, ...]</code></li><li>XML: <code>&lt;HomeScore&gt;21&lt;/HomeScore&gt;</code>, <code>&lt;field name="Clock"&gt;12:34&lt;/field&gt;</code>, or <code>&lt;data HomeScore="21"/&gt;</code></li><li>CSV: ScoreSight's <code>Name,Text,...</code> rows, or one header row and one row of values</li><li>Plain lines: <code>Home Score = 21</code> or <code>Clock: 12:34</code></li></ul>
+        <p>Field names ignore case, spaces and punctuation, so <code>{{Home Score}}</code>, <code>{{home_score}}</code> and <code>{{HOMESCORE}}</code> are the same field. Away, guest and visitor stand for each other, as do clock and time, and period, half and quarter. A field the feed has not sent shows as nothing.</p>
+        <pre><code>SCOREFEED                      where the data comes from, and how old it is
+SCOREFEED FIELDS               every field and its value
+SCOREFEED SET Home_Score 3     a value by hand, over the feed's
+SCOREFEED CLEAR                back to the feed's values
+SCOREFEED TEXT                 the selected cue's words as they go on air
+SCOREFEED OFF                  stop reading</code></pre>
+        <p>Nothing is sent into Deckboy over the web: Deckboy only reads from the address you give it, and a field set by hand comes through the control port.</p>
         <h2 id="audio"><a href="#audio" class="anchor">17. Audio</a></h2>
         <p>Video, audio, and browser cues play through the focused deck's selected audio device (<code>Settings → AUDIO OUTPUT</code>). UI click sounds use a separate device so they never touch the programme bus.</p>
         <h3 id="per-cue-audio-inspector-audio">Per-cue audio (inspector → AUDIO)</h3>

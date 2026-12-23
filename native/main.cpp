@@ -98,6 +98,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "deckboy_version.hpp"
 #include "core/paths.hpp"
 #include "core/subprocess.hpp"
+#include "core/score_feed.hpp"
 #include "core/palette.hpp"
 #include "core/expression_parser.hpp"
 #include "core/single_instance_guard.hpp"
@@ -4251,6 +4252,7 @@ class App {
 #include "app/app_layer_style.ipp"
   // Neon Drift's own files (picture, logo, models) and seven colours
 #include "app/app_neon_drift.ipp"
+#include "app/app_score_feed.ipp"
 #include "app/app_draw.ipp"
 #include "app/app_render_file.ipp"
 #include "app/app_slices.ipp"
