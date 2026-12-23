@@ -2293,6 +2293,7 @@ podium	podium
 ticket	ticket
 Limiter	Limiter
 TRACKER	TRACKER
+PATTERN@tracker	PATTERN
 capsule	capsule
 circuit	circuit
 dossier	dossier

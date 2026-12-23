@@ -1082,7 +1082,7 @@ An orchestra of strangers, skapi, on a tracker Prof. Video invented himself. He 
 My tracker! I built it, and I am so glad you are here. Notes go down a page, and every note plays a clip: its sound and its picture, together.	ແທຣັກເກີ ຂອງ ຂ້ອຍ! ຂ້ອຍ ສ້າງ ມັນ ເອງ, ແລະ ດີໃຈ ຫຼາຍ ທີ່ ເຈົ້າ ມາ. ໂນດ ລົງ ໄປ ຕາມ ໜ້າ, ແລະ ທຸກ ໂນດ ຫຼິ້ນ ຄລິບ: ສຽງ ແລະ ພາບ ຂອງ ມັນ, ພ້ອມກັນ.
 Yes, Professor, we know you invented it. Players! The page, please. From zero-zero.	ແມ່ນແລ້ວ ສາດສະດາຈານ, ພວກເຮົາ ຮູ້ ວ່າ ທ່ານ ປະດິດ ມັນ. ນັກດົນຕີ! ໜ້າ ເພງ, ກະລຸນາ. ຈາກ ສູນ-ສູນ.
 THE TRACKER	ແທຣັກເກີ
-Press DASH, then the TRACKER tab, then MUSIC.	ກົດ DASH, ແລ້ວ ແຖບ TRACKER, ແລ້ວ MUSIC.
+Press DASH, then the TRACKER tab, then MUSIC.	ກົດ DASH, ແລ້ວ ແຖບ ແທຣັກເກີ, ແລ້ວ MUSIC.
 SHOW is the tracker that fires cues. MUSIC is my pride and joy: it plays them like instruments.	SHOW ແມ່ນ ແທຣັກເກີ ທີ່ ຍິງ cue. MUSIC ແມ່ນ ຄວາມ ພູມໃຈ ຂອງ ຂ້ອຍ: ມັນ ຫຼິ້ນ ພວກມັນ ຄື ເຄື່ອງດົນຕີ.
 Music. At last. The cues can wait in the corridor.	ດົນຕີ. ໃນ ທີ່ສຸດ. cue ລໍຖ້າ ຢູ່ ທາງຍ່າງ ໄດ້.
 FROM THE TOP	ຈາກ ຕົ້ນ
@@ -1110,7 +1110,7 @@ The same orchestra, skapi, and now the desk their sound goes through. Prof. Vide
 The desk! Every channel in my tracker has a strip: a fader, sends, effects for its sound, and effects for its picture.	ໂຕະ! ທຸກ ຊ່ອງ ໃນ ແທຣັກເກີ ຂອງ ຂ້ອຍ ມີ ແຖບ: ເຟດເດີ, ການ ສົ່ງ, ເອັບເຟັກ ສຳລັບ ສຽງ ແລະ ເອັບເຟັກ ສຳລັບ ພາບ.
 The players play. The desk decides how they sound. Both are music.	ນັກດົນຕີ ຫຼິ້ນ. ໂຕະ ຕັດສິນ ວ່າ ພວກເຂົາ ສຽງ ເປັນ ແນວໃດ. ທັງ ສອງ ແມ່ນ ດົນຕີ.
 THE MIXER	ເຄື່ອງ ປະສົມ ສຽງ
-Press DASH, then the TRACKER tab, then MUSIC, then MIX.	ກົດ DASH, ແລ້ວ ແຖບ TRACKER, ແລ້ວ MUSIC, ແລ້ວ MIX.
+Press DASH, then the TRACKER tab, then MUSIC, then MIX.	ກົດ DASH, ແລ້ວ ແຖບ ແທຣັກເກີ, ແລ້ວ MUSIC, ແລ້ວ MIX.
 MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX ປ່ຽນ ໜ້າ ເປັນ ໂຕະ ປະສົມ ສຽງ ທັງ ໂຕະ, ແລະ PATTERN ຢູ່ ເທິງ ນຳ ໜ້າ ກັບ ມາ. ທຸກ ແຖບ ຂ້ອຍ ແຕ້ມ ເອງ.
 Six strips, one for each player. Mind the faders. They are shy.	ຫົກ ແຖບ, ໜຶ່ງ ແຖບ ຕໍ່ ນັກດົນຕີ. ລະວັງ ເຟດເດີ. ພວກມັນ ຂີ້ອາຍ.
 A LOW PASS ON THE BASS	ກອງຕ່ຳ ໃສ່ ເບສ
@@ -2255,7 +2255,8 @@ rail	ລາງ
 index	ດັດຊະນີ
 trans	ການປ່ຽນ
 ticket	ປີ້
-TRACKER	ຕົວຕິດຕາມ
+TRACKER	ແທຣັກເກີ
+PATTERN@tracker	PATTERN
 capsule	ແຄບຊູນ
 circuit	ວົງຈອນ
 dossier	ແຟ້ມ

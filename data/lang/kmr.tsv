@@ -2247,7 +2247,8 @@ index	pêrist
 trans	derbasbûn
 plugin	pêvek
 ticket	bilêt
-TRACKER	ŞOPÎNER
+TRACKER	TRACKER
+PATTERN@tracker	PATTERN
 capsule	kapsul
 circuit	çerx
 dossier	dosye

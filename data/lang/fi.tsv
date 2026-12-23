@@ -1093,7 +1093,7 @@ An orchestra of strangers, skapi, on a tracker Prof. Video invented himself. He 
 My tracker! I built it, and I am so glad you are here. Notes go down a page, and every note plays a clip: its sound and its picture, together.	Trackerini! Rakensin sen itse, ja olen niin iloinen, että olet täällä. Sävelet kulkevat sivua alas, ja jokainen sävel soittaa klipin: sen äänen ja kuvan, yhdessä.
 Yes, Professor, we know you invented it. Players! The page, please. From zero-zero.	Kyllä, professori, tiedämme että keksitte sen. Soittajat! Sivu, olkaa hyvä. Nolla-nollasta.
 THE TRACKER	TRACKERI
-Press DASH, then the TRACKER tab, then MUSIC.	Paina DASH, sitten välilehteä TRACKER, sitten MUSIC.
+Press DASH, then the TRACKER tab, then MUSIC.	Paina DASH, sitten välilehteä TRACKERI, sitten MUSIC.
 SHOW is the tracker that fires cues. MUSIC is my pride and joy: it plays them like instruments.	SHOW on trackeri, joka laukaisee cuet. MUSIC on ylpeyteni: se soittaa niitä kuin soittimia.
 Music. At last. The cues can wait in the corridor.	Musiikkia. Vihdoin. Cuet saavat odottaa käytävässä.
 FROM THE TOP	ALUSTA
@@ -1121,7 +1121,7 @@ The same orchestra, skapi, and now the desk their sound goes through. Prof. Vide
 The desk! Every channel in my tracker has a strip: a fader, sends, effects for its sound, and effects for its picture.	Pöytä! Trackerini jokaisella kanavalla on kanavalinja: häivytin, lähetykset, efektit äänelle ja efektit kuvalle.
 The players play. The desk decides how they sound. Both are music.	Soittajat soittavat. Pöytä päättää, miltä he kuulostavat. Molemmat ovat musiikkia.
 THE MIXER	MIKSERI
-Press DASH, then the TRACKER tab, then MUSIC, then MIX.	Paina DASH, sitten välilehteä TRACKER, sitten MUSIC, sitten MIX.
+Press DASH, then the TRACKER tab, then MUSIC, then MIX.	Paina DASH, sitten välilehteä TRACKERI, sitten MUSIC, sitten MIX.
 MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX vaihtaa sivun kokonaiseen miksauspöytään, ja PATTERN ylhäällä tuo sivun takaisin. Piirsin jokaisen linjan itse.
 Six strips, one for each player. Mind the faders. They are shy.	Kuusi linjaa, yksi kullekin soittajalle. Varo häivyttimiä. Ne ovat ujoja.
 A LOW PASS ON THE BASS	ALIPÄÄSTÖ BASSOLLE
@@ -2289,7 +2289,8 @@ AMWA NMOS  IS-04 / IS-05	AMWA NMOS  IS-04 / IS-05
 pan	panorointi
 trans	siirt.
 arcade	pelihalli
-TRACKER	SEURANTA
+TRACKER	TRACKERI
+PATTERN@tracker	PATTERN
 Motion: Bug Swat	Liike: Bug Swat
 Passphrase (shared)	Tunnuslause (jaettu)
 , — skip to previous cue	, — edelliseen cueen

@@ -1084,7 +1084,7 @@ An orchestra of strangers, skapi, on a tracker Prof. Video invented himself. He 
 My tracker! I built it, and I am so glad you are here. Notes go down a page, and every note plays a clip: its sound and its picture, together.	私のトラッカーだ！ 私が作ったんだ、君が来てくれて本当にうれしい。音符はページを下へ進み、どの音符もクリップを鳴らす：その音と映像を、いっしょに。
 Yes, Professor, we know you invented it. Players! The page, please. From zero-zero.	ええ、教授、あなたが発明したのは存じてます。奏者たち！ ページをどうぞ。ゼロゼロから。
 THE TRACKER	トラッカー
-Press DASH, then the TRACKER tab, then MUSIC.	DASHを押して、次にTRACKERタブ、次にMUSICを押して。
+Press DASH, then the TRACKER tab, then MUSIC.	DASHを押して、次にトラッカータブ、次にMUSICを押して。
 SHOW is the tracker that fires cues. MUSIC is my pride and joy: it plays them like instruments.	SHOWはキューを撃つトラッカー。MUSICは私の自慢だ：キューを楽器のように鳴らす。
 Music. At last. The cues can wait in the corridor.	音楽。ようやく。キューは廊下で待たせておきなさい。
 FROM THE TOP	頭から
@@ -1112,8 +1112,8 @@ The same orchestra, skapi, and now the desk their sound goes through. Prof. Vide
 The desk! Every channel in my tracker has a strip: a fader, sends, effects for its sound, and effects for its picture.	卓だ！ 私のトラッカーのどのチャンネルにもストリップがある：フェーダー、センド、音のエフェクト、そして映像のエフェクト。
 The players play. The desk decides how they sound. Both are music.	奏者が弾く。卓が鳴り方を決める。どちらも音楽よ。
 THE MIXER	ミキサー
-Press DASH, then the TRACKER tab, then MUSIC, then MIX.	DASHを押して、次にTRACKERタブ、次にMUSIC、次にMIXを押して。
-MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIXはページを丸ごとミキシング卓に替え、上のPATTERNでページに戻る。ストリップは一本残らず私が描いたんだ。
+Press DASH, then the TRACKER tab, then MUSIC, then MIX.	DASHを押して、次にトラッカータブ、次にMUSIC、次にMIXを押して。
+MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIXはページを丸ごとミキシング卓に替え、上のパターンでページに戻る。ストリップは一本残らず私が描いたんだ。
 Six strips, one for each player. Mind the faders. They are shy.	ストリップ6本、奏者ひとりに1本。フェーダーに気をつけて。人見知りなの。
 A LOW PASS ON THE BASS	ベースにローパス
 Click the Bass strip, then + EFFECT under it, and pick Low pass.	Bassのストリップをクリックし、その下の+ EFFECTを押してLow passを選んで。
@@ -1128,7 +1128,7 @@ Press PICTURE on the Bass strip, then + EFFECT, and pick Kaleidoscope.	Bassの�
 PICTURE holds effects for the channel's tile: any of Deckboy's picture effects, on this player alone. Sound and picture side by side, as I always meant them to be.	PICTUREはチャンネルのタイル用のエフェクト：Deckboyのどの映像エフェクトも、この奏者だけに。音と映像を並べて。ずっとそうしたかったんだ。
 Now he is seen from every side. An ophicleide deserves it.	これで四方から見える。オフィクレイドにはそれがふさわしい。
 THE PATTERN TURNS IT	パターンが回す
-Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	PATTERNを押して、次にEDIT。Bass列の00行の末尾にJ20、20行の末尾にJFFと打って。
+Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	パターンを押して、次にEDIT。Bass列の00行の末尾にJ20、20行の末尾にJFFと打って。
 Watch this: the filter starts nearly shut and opens wide on row 20. Mark the rows between two and press Ctrl+I, and it slides open instead.	見ていて：フィルターはほぼ閉じた状態から始まり、20行で大きく開く。2つの間の行を選んでCtrl+Iを押せば、滑らかに開くよ。
 Closed... closed... closed... and then, the sun.	閉じて…閉じて…閉じて…そして、太陽。
 Press > PATTERN. The bass is muffled until row 20, then it opens, in a kaleidoscope.	> PATTERNを押して。ベースは20行までこもっていて、そこで開く。万華鏡の中で。
@@ -2288,6 +2288,7 @@ Syphon / Spout	Syphon / Spout
 NDI® NETWORK	NDI® NETWORK
 AMWA NMOS  IS-04 / IS-05	AMWA NMOS  IS-04 / IS-05
 TRACKER	トラッカー
+PATTERN@tracker	パターン
 Passphrase (shared)	パスフレーズ (共有)
 , — skip to previous cue	, — 前のキューへ
 --- -- --  does nothing on that playlist  -  (M) the step's own playlist	--- -- --  そのプレイリストでは何もしない  -  (M) ステップ自身のプレイリスト

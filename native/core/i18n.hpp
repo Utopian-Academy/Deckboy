@@ -194,6 +194,12 @@ void addLines(const std::string& code, const std::vector<std::pair<std::string, 
 
 std::string translate(const std::string& source);
 
+// The same word in one place of the desk where the catalogue's usual word
+// for it would mean something else: "PATTERN" is a test pattern on the desk,
+// but a page of notes in the trackers. The catalogue holds "PATTERN@tracker"
+// for the second; with no such line, the usual translate(source).
+std::string translateFor(const std::string& context, const std::string& source);
+
 // A sentence with something the code fills in: `tmpl` is translated as a
 // line of its own, then "{1}".."{9}" (or "{n}" in order) are replaced by
 // `args`, which go in as given -- translate an arg first if it is the desk's

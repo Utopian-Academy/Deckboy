@@ -1088,7 +1088,7 @@ An orchestra of strangers, skapi, on a tracker Prof. Video invented himself. He 
 My tracker! I built it, and I am so glad you are here. Notes go down a page, and every note plays a clip: its sound and its picture, together.	Tirwia mi! Mi pati, so mi lumo-lumo tu kae. Sona-numku tiri go ran pena, so ala sona-num lisi veka: sona so veka, tamo.
 Yes, Professor, we know you invented it. Players! The page, please. From zero-zero.	Ja, Professor, mi isti tu novmuni. Sonawiaku! Pena, hupi. Mun nula-nula.
 THE TRACKER	TIRWIA
-Press DASH, then the TRACKER tab, then MUSIC.	Tiri DASH, novtok kara TRACKER, novtok MUSIC.
+Press DASH, then the TRACKER tab, then MUSIC.	Tiri DASH, novtok kara TIRWIA, novtok MUSIC.
 SHOW is the tracker that fires cues. MUSIC is my pride and joy: it plays them like instruments.	SHOW: tirwia so seni cue. MUSIC: lumo mi! Lisi cueku sui sonajana.
 Music. At last. The cues can wait in the corridor.	Sona. Fasto. Cueku peni kae dorkae.
 FROM THE TOP	MUN MUNA
@@ -1116,8 +1116,8 @@ The same orchestra, skapi, and now the desk their sound goes through. Prof. Vide
 The desk! Every channel in my tracker has a strip: a fader, sends, effects for its sound, and effects for its picture.	Kulakara! Ala kana kae tirwia mi: rana: tira, senaku, hupaku sona so hupaku veka.
 The players play. The desk decides how they sound. Both are music.	Sonawiaku lisi. Kulakara piki sona. Dua: sona.
 THE MIXER	KULA
-Press DASH, then the TRACKER tab, then MUSIC, then MIX.	Tiri DASH, novtok kara TRACKER, novtok MUSIC, novtok MIX.
-MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX seti pena go kulakara tam, so PATTERN kae muna seni pena kae. Ala rana mi grai sami.
+Press DASH, then the TRACKER tab, then MUSIC, then MIX.	Tiri DASH, novtok kara TIRWIA, novtok MUSIC, novtok MIX.
+MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX seti pena go kulakara tam, so PATA kae muna seni pena kae. Ala rana mi grai sami.
 Six strips, one for each player. Mind the faders. They are shy.	Rana tria-dua, una kae ala sonawia. Mira tiraku. Kisvo!
 A LOW PASS ON THE BASS	SONA NIRA DOR KAE BASS
 Click the Bass strip, then + EFFECT under it, and pick Low pass.	Tiri rana Bass, novtok + EFFECT kae niro, so piki Sona nira dor.
@@ -1132,7 +1132,7 @@ Press PICTURE on the Bass strip, then + EFFECT, and pick Kaleidoscope.	Tiri PICT
 PICTURE holds effects for the channel's tile: any of Deckboy's picture effects, on this player alone. Sound and picture side by side, as I always meant them to be.	PICTURE hal hupaku kae vekakara kana: ala veka-hupa Deckboy, kae sonawia una. Sona so veka dop, sui mi ala hali.
 Now he is seen from every side. An ophicleide deserves it.	Novtok mira mun ala ran. Ophicleide pel.
 THE PATTERN TURNS IT	PATA TIRI
-Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	Tiri PATTERN, novtok EDIT. Kae kanmira Bass gra J20 kae ran ranka 00, novtok JFF kae ran ranka 20.
+Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	Tiri PATA, novtok EDIT. Kae kanmira Bass gra J20 kae ran ranka 00, novtok JFF kae ran ranka 20.
 Watch this: the filter starts nearly shut and opens wide on row 20. Mark the rows between two and press Ctrl+I, and it slides open instead.	Mira: hupa klu muna so fesi tam kae ranka 20. Piki rankaku dop so tiri Ctrl+I, so fesi kiso-kiso.
 Closed... closed... closed... and then, the sun.	Klu... klu... klu... so novtok, lumtoka.
 Press > PATTERN. The bass is muffled until row 20, then it opens, in a kaleidoscope.	Tiri > PATTERN. Bass vasono go ranka 20, novtok fesi, kae Velamira.
@@ -2312,6 +2312,7 @@ arcade	sokakae
 plugin	novjana
 ticket	kara dor
 TRACKER	TIRWIA
+PATTERN@tracker	PATA
 capsule	karkis
 circuit	kora
 dossier	gura

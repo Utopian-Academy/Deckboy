@@ -6444,7 +6444,7 @@ An orchestra of strangers, skapi, on a tracker Prof. Video invented himself. He 
 My tracker! I built it, and I am so glad you are here. Notes go down a page, and every note plays a clip: its sound and its picture, together.	Mano trekeris! Pats jį sukūriau ir taip džiaugiuosi, kad tu čia. Natos eina žemyn puslapiu, o kiekviena nata groja klipą: jo garsą ir vaizdą, kartu.
 Yes, Professor, we know you invented it. Players! The page, please. From zero-zero.	Taip, profesoriau, žinome, kad jį išradote jūs. Muzikantai! Puslapį, prašau. Nuo nulis-nulis.
 THE TRACKER	TREKERIS
-Press DASH, then the TRACKER tab, then MUSIC.	Spausk DASH, tada skirtuką TRACKER, tada MUSIC.
+Press DASH, then the TRACKER tab, then MUSIC.	Spausk DASH, tada skirtuką TREKERIS, tada MUSIC.
 SHOW is the tracker that fires cues. MUSIC is my pride and joy: it plays them like instruments.	SHOW yra trekeris, kuris paleidžia cue. MUSIC yra mano pasididžiavimas: jis groja juos kaip instrumentus.
 Music. At last. The cues can wait in the corridor.	Muzika. Pagaliau. Cue gali palaukti koridoriuje.
 FROM THE TOP	NUO PRADŽIŲ
@@ -6472,7 +6472,7 @@ The same orchestra, skapi, and now the desk their sound goes through. Prof. Vide
 The desk! Every channel in my tracker has a strip: a fader, sends, effects for its sound, and effects for its picture.	Pultas! Kiekvienas mano trekerio kanalas turi juostą: slankiklį, siuntimus, efektus garsui ir efektus vaizdui.
 The players play. The desk decides how they sound. Both are music.	Muzikantai groja. Pultas sprendžia, kaip jie skamba. Abu yra muzika.
 THE MIXER	MIKŠERIS
-Press DASH, then the TRACKER tab, then MUSIC, then MIX.	Spausk DASH, tada skirtuką TRACKER, tada MUSIC, tada MIX.
+Press DASH, then the TRACKER tab, then MUSIC, then MIX.	Spausk DASH, tada skirtuką TREKERIS, tada MUSIC, tada MIX.
 MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX pakeičia puslapį visu mikšerio pultu, o PATTERN viršuje grąžina puslapį. Kiekvieną juostą nupiešiau pats.
 Six strips, one for each player. Mind the faders. They are shy.	Šešios juostos, po vieną kiekvienam muzikantui. Atsargiai su slankikliais. Jie drovūs.
 A LOW PASS ON THE BASS	ŽEMŲ DAŽNIŲ FILTRAS BOSUI
@@ -6527,3 +6527,5 @@ YOUR LINES	TAVO EILUTĖS
 QUIET	TYLUS
 Add a line	Pridėti eilutę
 what Deckboy says, one line at a time	ką sako Deckboy, po vieną eilutę
+PATTERN@tracker	PATTERN
+TRACKER	TREKERIS

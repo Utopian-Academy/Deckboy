@@ -1117,7 +1117,7 @@ The desk! Every channel in my tracker has a strip: a fader, sends, effects for i
 The players play. The desk decides how they sound. Both are music.	Cluichidh na cluicheadairean. Co-dhùinidh am bòrd ciamar a bhios iad a' fuaimneachadh. 'S e ceòl a th' anns an dà chuid.
 THE MIXER	AM MEASGADAIR
 Press DASH, then the TRACKER tab, then MUSIC, then MIX.	Brùth DASH, an uairsin an taba TRACKER, an uairsin MUSIC, an uairsin MIX.
-MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	Cuiridh MIX bòrd measgachaidh slàn an àite na duilleige, agus bheir PATTERN aig a' bharr an duilleag air ais. Tharraing mi fhìn gach stiall dheth.
+MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	Cuiridh MIX bòrd measgachaidh slàn an àite na duilleige, agus bheir PÀTRAN aig a' bharr an duilleag air ais. Tharraing mi fhìn gach stiall dheth.
 Six strips, one for each player. Mind the faders. They are shy.	Sia stiallan, tè airson gach cluicheadair. Thoir an aire do na faders. Tha iad diùid.
 A LOW PASS ON THE BASS	SÌOLADH ÌOSAL AIR A' BHEUS
 Click the Bass strip, then + EFFECT under it, and pick Low pass.	Briog air an stiall Bass, an uairsin + EFFECT fodha, is tagh Sìoladh ìosal.
@@ -1132,7 +1132,7 @@ Press PICTURE on the Bass strip, then + EFFECT, and pick Kaleidoscope.	Brùth PI
 PICTURE holds effects for the channel's tile: any of Deckboy's picture effects, on this player alone. Sound and picture side by side, as I always meant them to be.	Cumaidh PICTURE buaidhean airson leac an t-seanail: buaidh deilbh sam bith aig Deckboy, air a' chluicheadair seo a-mhàin. Fuaim is dealbh taobh ri taobh, mar a bha mi a-riamh airson.
 Now he is seen from every side. An ophicleide deserves it.	A-nis chithear e o gach taobh. Tha sin airidh air ophicleide.
 THE PATTERN TURNS IT	TIONNDAIDHIDH AM PÀTRAN E
-Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	Brùth PATTERN, an uairsin EDIT. Ann an colbh Bass, sgrìobh J20 aig deireadh sreath 00, an uairsin JFF aig deireadh sreath 20.
+Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	Brùth PÀTRAN, an uairsin EDIT. Ann an colbh Bass, sgrìobh J20 aig deireadh sreath 00, an uairsin JFF aig deireadh sreath 20.
 Watch this: the filter starts nearly shut and opens wide on row 20. Mark the rows between two and press Ctrl+I, and it slides open instead.	Coimhead air seo: tòisichidh an sìoladh cha mhòr dùinte agus fosglaidh e gu farsaing aig sreath 20. Comharraich na sreathan eadar an dà is brùth Ctrl+I, agus fosglaidh e gu mall.
 Closed... closed... closed... and then, the sun.	Dùinte... dùinte... dùinte... agus an uairsin, a' ghrian.
 Press > PATTERN. The bass is muffled until row 20, then it opens, in a kaleidoscope.	Brùth > PATTERN. Tha am beus mùchte gu sreath 20, an uairsin fosglaidh e, ann an caileidosgop.
@@ -2259,7 +2259,8 @@ trans	tar-chur
 arcade	arcàid
 plugin	plugan
 ticket	tiogaid
-TRACKER	LORGAIR
+TRACKER	TRACKER
+PATTERN@tracker	PÀTRAN
 capsule	capsal
 circuit	cuairt
 dossier	faidhle
