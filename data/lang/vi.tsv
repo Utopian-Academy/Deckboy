@@ -5838,7 +5838,7 @@ Keep source channels ({1})	Giữ kênh nguồn ({1})
 All mono tracks ({1} channels)	Tất cả đường đơn âm ({1} kênh)
 MATRIX SET: source channel is out of range	MATRIX SET: kênh nguồn ngoài phạm vi
 AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: đường âm hoặc chế độ kênh không khả dụng
-MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: cần <source 1-8> <dest> <0-100>
+MATRIX SET: expected <source 1-24> <dest> <0-100>	MATRIX SET: cần <source 1-24> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	Chọn một đường âm, tất cả đường đơn âm, hoặc các kênh nguồn của đường âm đang chọn
 Click to open the matrix, starting from exactly this routing	Bấm để mở ma trận, bắt đầu trực tiếp từ định tuyến này
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: điều khiển bằng điện thoại tắt
