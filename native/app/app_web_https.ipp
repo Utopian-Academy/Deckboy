@@ -375,3 +375,27 @@
       failRemoteCommand("HTTPS: STATUS | ON | OFF | PORT <n> | CERT <cert.pem> <key.pem> | OWN");
     }
   }
+
+  // The Settings rows: Encryption and HTTPS port. Their own function, called
+  // ahead of the click chain, which is at MSVC's nesting limit (C1061).
+  bool handleWebHttpsSettingsClick(const SettingsButton& sb) {
+    if (sb.action == kSettingsActionWebHttpsToggle) {
+      setWebHttpsEnabled(!project_.webHttpsEnabled);
+      return true;
+    }
+    if (sb.action == kSettingsActionWebHttpsPortPrompt) {
+      settingsOpen_ = false;
+      openInlineTextEditor("settings.web_https_port", "HTTPS port",
+                           "port number (default 8443)", std::to_string(project_.webHttpsPort),
+                           [this](const std::string& value) {
+                             try {
+                               const int p = std::stoi(trim(value));
+                               if (p > 0 && p < 65536) { setWebHttpsPort(p); return; }
+                             } catch (...) {
+                             }
+                             triggerToast("HTTPS port: invalid");
+                           });
+      return true;
+    }
+    return false;
+  }
