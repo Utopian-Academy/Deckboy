@@ -208,7 +208,10 @@ void MediaEngine::vinylAudioThread() {
     block.resize(kBlock * 2);
     double place = scratch_->platter().position();
     scratch_->renderSound(block.data(), kBlock);
-    scratch_->setSoundAhead(dead ? 0.0 : (queued + static_cast<double>(kBlock)) / rate);
+    // A plugin in the cue's chain that looks ahead holds the sound back by that
+    // much more, and the picture waits for it, as it does off the platter.
+    const int late = audioChainLatencyFrames_.load(std::memory_order_relaxed);
+    scratch_->setSoundAhead(dead ? 0.0 : (queued + late + static_cast<double>(kBlock)) / rate);
     if (!dead) {
       applyGainAndQueueAudio(block, place, 2);
       lastQueued = -1;                   // it has just grown: not a card that stopped
