@@ -335,6 +335,10 @@ std::optional<Cue> probeCue(const fs::path& mediaPath) {
   std::string lastCodecType;
   std::string pendingCodecName;
   bool pendingApplied = false;
+  // Keep one coherent description of the first picture and sound streams.
+  // Subsequent streams contribute to track counts, not the first stream's
+  // dimensions/rate/alpha or the initially selected sound track's format.
+  int videoTrackCount = 0;
   // Frames in the video stream, for the animated-GIF test below. A local
   // rather than a Cue field: nothing else wants it, and a field nothing reads
   // is the shape of problem the reachability audit exists to catch.
@@ -342,10 +346,10 @@ std::optional<Cue> probeCue(const fs::path& mediaPath) {
   auto tryApplyCodec = [&]() {
     if (pendingCodecName.empty() || lastCodecType.empty() || pendingApplied) return;
     pendingApplied = true;
-    if (lastCodecType == "video" && cue.videoCodec.empty()) {
+    if (lastCodecType == "video" && videoTrackCount == 1 && cue.videoCodec.empty()) {
       cue.videoCodec = pendingCodecName;
-    } else if (lastCodecType == "audio" && cue.audioCodec.empty()) {
-      cue.audioCodec = pendingCodecName;
+    } else if (lastCodecType == "audio") {
+      if (cue.audioTrackCount == 1 && cue.audioCodec.empty()) { cue.audioCodec = pendingCodecName; }
       cue.hasAudio = true;
     } else if (lastCodecType == "subtitle" && cue.subtitleStreamId.empty()) {
       cue.subtitleStreamId = "0:s:0";
@@ -359,7 +363,7 @@ std::optional<Cue> probeCue(const fs::path& mediaPath) {
     std::string key = line.substr(0, sep);
     std::string value = line.substr(sep + 1);
 
-    if (key == "pix_fmt" && lastCodecType == "video" && !cue.sourceHasAlpha) {
+    if (key == "pix_fmt" && lastCodecType == "video" && videoTrackCount == 1 && !cue.sourceHasAlpha) {
       // A format with an alpha channel: yuva*, rgba*, bgra*, argb, abgr,
       // gbrap*, ya8, ya16*.
       cue.sourceHasAlpha = value.rfind("yuva", 0) == 0 || value.rfind("rgba", 0) == 0 ||
@@ -378,8 +382,12 @@ std::optional<Cue> probeCue(const fs::path& mediaPath) {
         pendingApplied = false;
       }
       lastCodecType = value;
-      if (value == "audio") {
+      if (value == "video") {
+        ++videoTrackCount;
+      } else if (value == "audio") {
         ++cue.audioTrackCount;   // every sound track, so a player can offer the others
+        // A missing channels field must not shift every subsequent ordinal.
+        cue.audioStreamChannels.push_back(0);
       } else if (value == "subtitle") {
         ++cue.subtitleTrackCount;
       }
@@ -394,24 +402,25 @@ std::optional<Cue> probeCue(const fs::path& mediaPath) {
       pendingApplied = false;
       tryApplyCodec();
     } else if (key == "width") {
-      if (lastCodecType == "video" && cue.width == 0) {
+      if (lastCodecType == "video" && videoTrackCount == 1 && cue.width == 0) {
         cue.width = std::max(0, std::atoi(value.c_str()));
       }
     } else if (key == "height") {
-      if (lastCodecType == "video" && cue.height == 0) {
+      if (lastCodecType == "video" && videoTrackCount == 1 && cue.height == 0) {
         cue.height = std::max(0, std::atoi(value.c_str()));
       }
-    } else if (key == "r_frame_rate" && cue.kind == CueKind::Video) {
+    } else if (key == "r_frame_rate" && lastCodecType == "video" && videoTrackCount == 1 && cue.kind == CueKind::Video) {
       auto fps = parseFps(value);
       if (fps && *fps > 1.0) {
         cue.fps = *fps;
       }
-    } else if (key == "channels" && lastCodecType == "audio") {
-      cue.audioChannels = std::max(0, std::atoi(value.c_str()));
-      cue.audioStreamChannels.push_back(cue.audioChannels);
-    } else if (key == "sample_rate" && lastCodecType == "audio") {
+    } else if (key == "channels" && lastCodecType == "audio" && !cue.audioStreamChannels.empty()) {
+      const int channels = std::max(0, std::atoi(value.c_str()));
+      cue.audioStreamChannels.back() = channels;
+      if (cue.audioTrackCount == 1) { cue.audioChannels = channels; }
+    } else if (key == "sample_rate" && lastCodecType == "audio" && cue.audioTrackCount == 1) {
       cue.audioSampleRate = std::max(0, std::atoi(value.c_str()));
-    } else if (key == "nb_frames" && lastCodecType == "video") {
+    } else if (key == "nb_frames" && lastCodecType == "video" && videoTrackCount == 1) {
       // "N/A" for anything the demuxer cannot count without decoding, which is
       // most formats. A GIF is one of the few that reports honestly, and it is
       // the only one this is asked about.

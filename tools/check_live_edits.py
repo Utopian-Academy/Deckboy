@@ -43,6 +43,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_desk_name import free_port  # noqa: E402
+from build_example_shows import CUE_FIELDS  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 failures = 0
@@ -55,19 +56,23 @@ def check(ok, name, detail=""):
 
 
 def make_clip(path):
-    """20 s at 25 fps: red before 3 s, blue after. Track 1 a 440 Hz tone,
-    track 2 silence."""
+    """20 s at 25 fps: red before 3 s, blue after. Sound track 1 is a
+    48 kHz stereo tone, track 2 is 44.1 kHz mono silence. A second picture
+    stream is small, alpha-bearing and 50 fps, not the cue's picture."""
     subprocess.run([
         "ffmpeg", "-v", "error", "-y",
         "-f", "lavfi", "-i", "color=c=red:s=320x180:r=25:d=3",
         "-f", "lavfi", "-i", "color=c=blue:s=320x180:r=25:d=17",
         "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=20",
-        "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo:d=20",
+        "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono:d=20",
+        "-f", "lavfi", "-i", "color=c=green:s=32x32:r=50:d=20",
         "-filter_complex", "[0:v][1:v]concat=n=2:v=1:a=0[v];[2:a]aformat=channel_layouts=stereo[a1]",
-        "-map", "[v]", "-map", "[a1]", "-map", "3:a",
-        # The other track is the container's default, not the cue's selection.
+        "-map", "[v]", "-map", "[a1]", "-map", "4:v", "-map", "3:a",
+        "-disposition:v:0", "default", "-disposition:v:1", "0",
+        # The other sound track is the container's default, not the cue's selection.
         "-disposition:a:0", "0", "-disposition:a:1", "default",
-        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-g", "25", "-c:a", "pcm_s16le", "-t", "20", path],
+        "-c:v:0", "libx264", "-pix_fmt:v:0", "yuv420p", "-g:v:0", "25",
+        "-c:v:1", "qtrle", "-pix_fmt:v:1", "argb", "-c:a", "pcm_s16le", "-t", "20", path],
         check=True)
 
 
@@ -96,6 +101,22 @@ def main():
             if not reply.startswith("OK"):
                 print("    (%s -> %s)" % (text, reply[:80]))
             return reply
+
+        def saved_cue_values(names, expected):
+            # Metadata is written by the async autosave. Give it the same
+            # bounded opportunity to settle as the other live observations.
+            deadline = time.monotonic() + 5.0
+            actual = ()
+            while time.monotonic() < deadline:
+                line = next((ln for ln in db.saved_show(settle=0.1).splitlines() if ln.startswith("cue\t")), "")
+                fields = line.split("\t")
+                try:
+                    actual = tuple(float(fields[CUE_FIELDS[name]]) for name in names)
+                except (IndexError, ValueError):
+                    continue
+                if actual == expected:
+                    break
+            return actual
 
         def probe(output, x, y):
             reply = db.send("OUTPROBE %d %.2f %.2f" % (output, x, y))
@@ -196,6 +217,10 @@ def main():
         time.sleep(2.0)
         base = sound()
         check(base > -40, "playing: the tone sounds", "M=%.1f" % base)
+        first_fields = ("width", "height", "fps", "sourceHasAlpha", "audioTrack", "audioTrackCount", "audioChannels", "audioSampleRate")
+        first_expected = (320, 180, 25, 0, 0, 2, 2, 48000)
+        first = saved_cue_values(first_fields, first_expected)
+        check(first == first_expected, "probe describes the first picture and audio, not later streams", first)
 
         # Numeric input must be a whole, finite number. stod accepts NaN and
         # numeric prefixes unless its caller checks both explicitly.
@@ -228,9 +253,18 @@ def main():
         cmd("AUDIOTRACK 2")
         level = sound()
         check(base > -40 and level < -90, "AUDIOTRACK 2 (silent) while playing -> silent", "M=%.1f" % level)
+        audio_fields = ("audioTrack", "audioChannels", "audioSampleRate")
+        alternate = saved_cue_values(audio_fields, (1, 1, 44100))
+        check(alternate == (1, 1, 44100), "selected track 2 carries its own channels and rate", alternate)
         reply = cmd("UNDO")
         level = sound()
         check(reply.startswith("OK") and abs(level - base) < 3, "UNDO -> track 1 sounds again", "M=%.1f" % level)
+        reply = cmd("AUDIOTRACK NEXT")
+        alternate = saved_cue_values(audio_fields, (1, 1, 44100))
+        check(reply.startswith("OK") and alternate == (1, 1, 44100), "NEXT selects track 2 and its metadata", alternate)
+        reply = cmd("AUDIOTRACK 1")
+        original = saved_cue_values(audio_fields, (0, 2, 48000))
+        check(reply.startswith("OK") and original == (0, 2, 48000), "track 1 restores its own channels and rate", original)
 
         # From near the start: the 20 s clip loops, and a loop mid-measure
         # reads as the position going back (it did: -16 s).

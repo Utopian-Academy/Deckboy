@@ -208,10 +208,18 @@
     return std::to_string(cue.audioTrack + 1) + " of " + std::to_string(std::max(1, cue.audioTrackCount));
   }
 
-  bool selectAudioTrackMode(int track, int mode) {
+  bool selectAudioTrackMode(int track, int mode,
+                            const std::vector<deckboy::core::media::AudioStreamInfo>* streams = nullptr) {
     Cue* cue = selectedCueMutable();
     if (!cue) return false;
-    const auto streams = deckboy::core::media::probeAudioStreams(cue->path);
+    // Cycling has just read these streams to decide what comes next. Use that
+    // same answer for validation and application rather than opening the file
+    // a second time on the desk thread (and possibly seeing another version).
+    std::optional<std::vector<deckboy::core::media::AudioStreamInfo>> probed;
+    if (!streams) {
+      probed = deckboy::core::media::probeAudioStreams(cue->path);
+      if (probed) { streams = &*probed; }
+    }
     if (!streams || streams->empty() || track < 0 || track >= static_cast<int>(streams->size())) return false;
     if (mode == 1 && (streams->size() < 2 || streams->size() > static_cast<std::size_t>(kMaxCueAudioSources) ||
         !std::all_of(streams->begin(), streams->end(), [](const auto& stream) { return stream.channels == 1; }))) return false;
@@ -222,6 +230,7 @@
     cue->audioTrackCount = static_cast<int>(streams->size());
     cue->audioTrack = track;
     cue->audioChannels = (*streams)[track].channels;
+    cue->audioSampleRate = (*streams)[track].sampleRate;
     cue->audioChannelMode = mode;
     markProjectDirty();
     // On air anywhere -- the playlist's own engine or a lane -- the new
@@ -248,12 +257,12 @@
     const bool allMono = count >= 2 && count <= kMaxCueAudioSources && std::all_of(streams->begin(), streams->end(),
       [](const auto& stream) { return stream.channels == 1; });
     const int track = std::clamp(cue->audioTrack, 0, count - 1);
-    if (cue->audioChannelMode == 1) { selectAudioTrackMode(0, 0); return; }
+    if (cue->audioChannelMode == 1) { selectAudioTrackMode(0, 0, &*streams); return; }
     if (cue->audioChannelMode == 0 && (*streams)[track].channels > 2 && (*streams)[track].channels <= kMaxCueAudioSources) {
-      selectAudioTrackMode(track, 2); return;
+      selectAudioTrackMode(track, 2, &*streams); return;
     }
-    if (track == count - 1 && allMono) { selectAudioTrackMode(track, 1); return; }
-    selectAudioTrackMode((track + 1) % count, 0);
+    if (track == count - 1 && allMono) { selectAudioTrackMode(track, 1, &*streams); return; }
+    selectAudioTrackMode((track + 1) % count, 0, &*streams);
   }
 
   void setSelectedAudioEnabled(bool enabled) {
