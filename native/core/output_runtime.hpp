@@ -414,11 +414,18 @@ struct OutputRuntime {
   // switch rebuilds the texture instead of silently corrupting its sampler.
   std::map<int, SDL_Texture*> layerBridgeTextures;
   // AN HDR CLIP ON AN HDR OUTPUT (drawLayerHdrLinear): per playlist, a
-  // half-float linear-light texture and which frame it holds. A weak pointer,
-  // not the buffer's address: a freed frame's memory is often handed to the
-  // next one, and comparing addresses then kept the old picture up.
+  // half-float linear-light texture and which picture it holds. The buffer
+  // alone does not say: the decoder uses a buffer again once no frame holds it
+  // (LinearBufferPool), so on an output slower than its clip the next frame
+  // drawn often sits in the very buffer of the last one.
+  struct HdrPicture {
+    const void* buffer = nullptr;
+    std::uint64_t index = 0;
+    std::string cueKey;
+    bool operator==(const HdrPicture&) const = default;
+  };
   std::map<int, SDL_Texture*> layerHdrTextures;
-  std::map<int, std::weak_ptr<const std::vector<std::uint16_t>>> layerHdrBuffers;
+  std::map<int, HdrPicture> layerHdrBuffers;
   // LIVE UPSCALE TOO SLOW HERE (drawLiveUpscaled): per playlist, until when
   // this output draws it without the card's upscaler, and the cost that sent
   // it there (ms a frame on the card).
