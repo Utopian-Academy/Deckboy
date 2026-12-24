@@ -6291,3 +6291,30 @@ BACKUP: DARK, {1} FRAMES OFF	ATSARGINIS: TAMSU, {1} KADRŲ SKIRTUMAS
 Dark and silent, {1} frames from the desk	Tamsu ir tylu, {1} kadrų nuo pulto
 RE-ARM puts this phone back to dark, following the desk.	VĖL PARUOŠTI vėl patamsina šį telefoną ir seka pultą.
 RE-ARM waits for the desk to lead again.	VĖL PARUOŠTI laukia, kol pultas vėl vadovaus.
+Library: {1}	Biblioteka: {1}
+NDI library added ({1})	NDI biblioteka pridėta ({1})
+{1} watching	{1} žiūri
+{1} watching, ON PROGRAM	{1} žiūri, EFYRE
+{1} watching, on preview	{1} žiūri, peržiūroje
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Siųskite vaizdą ir garsą per NDI. Vieną kartą pridėkite NDI biblioteką: atsisiųskite nemokamą NDI SDK Androidui iš ndi.video ir pasirinkite libndi.so iš aplanko arm64-v8a.
+ADD NDI LIBRARY	PRIDĖTI NDI BIBLIOTEKĄ
+REPLACE NDI LIBRARY	PAKEISTI NDI BIBLIOTEKĄ
+NDI: ON	NDI: ĮJ.
+NDI: OFF	NDI: IŠJ.
+SIZE 1280x720	DYDIS 1280x720
+SIZE 1920x1080	DYDIS 1920x1080
+SIZE AS PROGRAM	DYDIS KAIP PROGRAMOS
+Sending as "{1}"	Siunčia kaip „{1}“
+No receiver yet: nothing is read back until one connects.	Imtuvo dar nėra: niekas neskaitoma atgal, kol kuris nors neprisijungs.
+added	pridėta
+This Pocket was built without NDI.	Šis Pocket sukurtas be NDI.
+no NDI library on this phone	šiame telefone nėra NDI bibliotekos
+That file is not a library.	Šis failas nėra biblioteka.
+That library is 32-bit: pick the one in arm64-v8a.	Ši biblioteka 32 bitų: pasirinkite esančią arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	Ši biblioteka ne šiam telefonui: pasirinkite esančią arm64-v8a.
+Could not read that file.	Nepavyko perskaityti failo.
+That file is too big to be NDI's library.	Failas per didelis būti NDI biblioteka.
+Could not keep the library.	Nepavyko išsaugoti bibliotekos.
+That is not NDI's library ({1}).	Tai ne NDI biblioteka ({1}).
+NDI could not make the sender	NDI nepavyko sukurti siųstuvo
+NDI ON PROGRAM	NDI EFYRE

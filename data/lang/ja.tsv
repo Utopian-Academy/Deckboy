@@ -6572,3 +6572,30 @@ BACKUP: DARK, {1} FRAMES OFF	バックアップ: 暗転、{1} フレームずれ
 Dark and silent, {1} frames from the desk	暗転・無音、操作卓から {1} フレームずれ
 RE-ARM puts this phone back to dark, following the desk.	再アームでこの電話は再び暗転し、操作卓に連動します。
 RE-ARM waits for the desk to lead again.	再アームは操作卓が再びリードするのを待ちます。
+Library: {1}	ライブラリ: {1}
+NDI library added ({1})	NDI ライブラリを追加しました ({1})
+{1} watching	{1} 台が受信中
+{1} watching, ON PROGRAM	{1} 台が受信中、オンエア
+{1} watching, on preview	{1} 台が受信中、プレビュー
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	映像と音声を NDI で送ります。NDI のライブラリを一度だけ追加してください: ndi.video から NDI の無料 Android SDK を入手し、その arm64-v8a フォルダの libndi.so を選びます。
+ADD NDI LIBRARY	NDI ライブラリを追加
+REPLACE NDI LIBRARY	NDI ライブラリを入れ替え
+NDI: ON	NDI: オン
+NDI: OFF	NDI: オフ
+SIZE 1280x720	サイズ 1280x720
+SIZE 1920x1080	サイズ 1920x1080
+SIZE AS PROGRAM	サイズ: プログラムと同じ
+Sending as "{1}"	「{1}」として送信中
+No receiver yet: nothing is read back until one connects.	受信機はまだありません: 接続されるまで読み出しはしません。
+added	追加済み
+This Pocket was built without NDI.	この Pocket は NDI なしでビルドされています。
+no NDI library on this phone	この電話に NDI ライブラリがありません
+That file is not a library.	このファイルはライブラリではありません。
+That library is 32-bit: pick the one in arm64-v8a.	このライブラリは 32 ビットです: arm64-v8a のものを選んでください。
+That library is not for this phone: pick the one in arm64-v8a.	このライブラリはこの電話用ではありません: arm64-v8a のものを選んでください。
+Could not read that file.	ファイルを読めませんでした。
+That file is too big to be NDI's library.	NDI のライブラリにしては大きすぎるファイルです。
+Could not keep the library.	ライブラリを保存できませんでした。
+That is not NDI's library ({1}).	これは NDI のライブラリではありません ({1})。
+NDI could not make the sender	NDI が送信側を作れませんでした
+NDI ON PROGRAM	NDI オンエア

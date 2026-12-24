@@ -6560,3 +6560,30 @@ BACKUP: DARK, {1} FRAMES OFF	YEDEK: KARANLIK, {1} KARE KAYMA
 Dark and silent, {1} frames from the desk	Karanlık ve sessiz, masadan {1} kare uzakta
 RE-ARM puts this phone back to dark, following the desk.	TEKRAR HAZIRLA bu telefonu yeniden karartır, masayı takip eder.
 RE-ARM waits for the desk to lead again.	TEKRAR HAZIRLA masanın yeniden yönetmesini bekler.
+Library: {1}	Kitaplık: {1}
+NDI library added ({1})	NDI kitaplığı eklendi ({1})
+{1} watching	{1} izliyor
+{1} watching, ON PROGRAM	{1} izliyor, YAYINDA
+{1} watching, on preview	{1} izliyor, önizlemede
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Görüntüyü ve sesi NDI ile gönderin. NDI'ın kitaplığını bir kez ekleyin: NDI'ın Android için ücretsiz SDK'sını ndi.video adresinden indirin ve arm64-v8a klasöründen libndi.so dosyasını seçin.
+ADD NDI LIBRARY	NDI KİTAPLIĞI EKLE
+REPLACE NDI LIBRARY	NDI KİTAPLIĞINI DEĞİŞTİR
+NDI: ON	NDI: AÇIK
+NDI: OFF	NDI: KAPALI
+SIZE 1280x720	BOYUT 1280x720
+SIZE 1920x1080	BOYUT 1920x1080
+SIZE AS PROGRAM	PROGRAM BOYUTU
+Sending as "{1}"	"{1}" olarak gönderiyor
+No receiver yet: nothing is read back until one connects.	Henüz alıcı yok: biri bağlanana kadar hiçbir şey geri okunmaz.
+added	eklendi
+This Pocket was built without NDI.	Bu Pocket NDI olmadan derlendi.
+no NDI library on this phone	bu telefonda NDI kitaplığı yok
+That file is not a library.	Bu dosya bir kitaplık değil.
+That library is 32-bit: pick the one in arm64-v8a.	Bu kitaplık 32 bit: arm64-v8a içindekini seçin.
+That library is not for this phone: pick the one in arm64-v8a.	Bu kitaplık bu telefon için değil: arm64-v8a içindekini seçin.
+Could not read that file.	Dosya okunamadı.
+That file is too big to be NDI's library.	Dosya NDI'ın kitaplığı olamayacak kadar büyük.
+Could not keep the library.	Kitaplık saklanamadı.
+That is not NDI's library ({1}).	Bu NDI'ın kitaplığı değil ({1}).
+NDI could not make the sender	NDI göndericiyi oluşturamadı
+NDI ON PROGRAM	NDI YAYINDA

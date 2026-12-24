@@ -6582,3 +6582,30 @@ BACKUP: DARK, {1} FRAMES OFF	احتياطي: معتم، فرق {1} إطارات
 Dark and silent, {1} frames from the desk	معتم وصامت، على بعد {1} إطارات من طاولة التحكم
 RE-ARM puts this phone back to dark, following the desk.	إعادة التجهيز تعيد هذا الهاتف معتمًا يتابع طاولة التحكم.
 RE-ARM waits for the desk to lead again.	إعادة التجهيز تنتظر أن تقود طاولة التحكم مجددًا.
+Library: {1}	المكتبة: {1}
+NDI library added ({1})	أُضيفت مكتبة NDI ({1})
+{1} watching	{1} يشاهدون
+{1} watching, ON PROGRAM	{1} يشاهدون، على الهواء
+{1} watching, on preview	{1} يشاهدون، في المعاينة
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	أرسل الصورة والصوت عبر NDI. أضف مكتبة NDI مرة واحدة: نزّل حزمة NDI المجانية لأندرويد من ndi.video ثم اختر libndi.so من مجلد arm64-v8a.
+ADD NDI LIBRARY	أضف مكتبة NDI
+REPLACE NDI LIBRARY	استبدل مكتبة NDI
+NDI: ON	NDI: تشغيل
+NDI: OFF	NDI: إيقاف
+SIZE 1280x720	الحجم 1280x720
+SIZE 1920x1080	الحجم 1920x1080
+SIZE AS PROGRAM	حجم البرنامج
+Sending as "{1}"	يُرسل باسم «{1}»
+No receiver yet: nothing is read back until one connects.	لا مستقبِل بعد: لا يُقرأ شيء حتى يتصل أحد.
+added	مُضافة
+This Pocket was built without NDI.	بُني هذا الـPocket دون NDI.
+no NDI library on this phone	لا توجد مكتبة NDI على هذا الهاتف
+That file is not a library.	هذا الملف ليس مكتبة.
+That library is 32-bit: pick the one in arm64-v8a.	هذه المكتبة 32 بت: اختر التي في arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	هذه المكتبة ليست لهذا الهاتف: اختر التي في arm64-v8a.
+Could not read that file.	تعذّرت قراءة الملف.
+That file is too big to be NDI's library.	الملف أكبر من أن يكون مكتبة NDI.
+Could not keep the library.	تعذّر الاحتفاظ بالمكتبة.
+That is not NDI's library ({1}).	هذه ليست مكتبة NDI ({1}).
+NDI could not make the sender	تعذّر على NDI إنشاء المرسِل
+NDI ON PROGRAM	NDI على الهواء

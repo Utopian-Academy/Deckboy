@@ -50,6 +50,7 @@
 #include "core/types.hpp"
 #include "core/utils.hpp"
 #include "engine/media_engine.hpp"
+#include "platform/ndi_api.hpp"   // guarded by DECKBOY_HAS_NDI_SDK
 #include "render/text_shaper.hpp"     // every label: bidi and fallback faces, as on the desk
 #include "core/audio_effects.hpp"
 #include "core/i18n.hpp"
@@ -821,6 +822,7 @@ class Pocket {
     engine_ = std::make_unique<MediaEngine>(renderer_, audio_,
                                             // The sound as it played, for A/V SYNC on a cue other than the camera.
                                             [this](const std::vector<std::int16_t>& played) {
+                                              offerNdiSound(played);   // and to NDI, while someone watches
                                               if (!avSyncTapOn_.load(std::memory_order_relaxed)) return;
                                               std::lock_guard<std::mutex> hold(avSyncLock_);
                                               if (avSyncFifo_.size() < 400) avSyncFifo_.push_back({played, SDL_GetTicksNS()});
@@ -891,6 +893,7 @@ class Pocket {
     loadThemes();
     loadFonts();
     loadSyncSettings();
+    loadNdiSettings();
     loadShells();
     loadDefaults();
     loadUnlocks();
@@ -1058,6 +1061,11 @@ class Pocket {
     if (dirThread_.joinable()) dirThread_.join();
     fetchStop_ = true;
     if (fetchThread_.joinable()) fetchThread_.join();
+    ndiStop(false);
+#if defined(DECKBOY_HAS_NDI_SDK)
+    ndiApi_.shutdown();
+#endif
+    if (ndiTex_) SDL_DestroyTexture(ndiTex_);
     dropFollowSocket();
     closePads();
     if (shellTex_) SDL_DestroyTexture(shellTex_);
@@ -1357,6 +1365,7 @@ class Pocket {
       holdRow_ = -1;
     }
     drawProgramTexture();
+    serviceNdi();
     prepareAreaPicture();
     const Uint64 t2 = SDL_GetPerformanceCounter();
     drawOutputScreen();
@@ -1709,11 +1718,11 @@ class Pocket {
         clock = timecode(std::max(0.0, at - cueIn(onAirCue)), onAirCue.fps) + " -" + timecode(std::max(0.0, cueOut(onAirCue) - at), onAirCue.fps);
       }
       text_.drawName(pixelSmall_, deckboy::core::i18n::translate(live ? "LIVE" : (black_ ? "BLACK" : "READY")) + "  " + onAirCue.name + "   " + clock +
-                                  (outputLabel_.empty() ? std::string() : "   " + outputLabel_),
+                                  (outputsLabel().empty() ? std::string() : "   " + outputsLabel()),
                  Ink {170, 170, 180}, title);
     } else {
       text_.draw(pixelSmall_, std::string(live ? "LIVE" : (black_ ? "BLACK" : "READY")) + "   " +
-                                  (outputLabel_.empty() ? std::string("NO OUTPUT") : outputLabel_),
+                                  (outputsLabel().empty() ? std::string("NO OUTPUT") : outputsLabel()),
                  Ink {170, 170, 180}, title);
     }
     const SDL_FRect lcd {program_.x + 2.5f * u, program_.y + 5 * u, program_.w - 5 * u, program_.h - 7.5f * u};
@@ -2454,8 +2463,8 @@ class Pocket {
         }
 #endif
       }
-      text_.draw(mono_, line, kDeep, {lx, y, lw, 4.5f * u});
-      y += 5.5f * u;
+      wrappedLine(line, kDeep, lx, lw, y);
+      y += u;
       const float bw = (lw - u) / 2;
       button({lx, y, bw, 5 * u}, testPattern_ ? "TEST PATTERN ON" : "TEST PATTERN", [this] { testPattern_ = !testPattern_; }, true, testPattern_);
       button({lx + bw + u, y, bw, 5 * u}, "IDENTIFY", [this] { identifyUntil_ = SDL_GetTicks() + 4000; });
@@ -2464,6 +2473,7 @@ class Pocket {
       item(warpOn() ? "MAP: CORNER PIN ON  >" : "MAP: CORNER PIN  >", [this] { menuTab_ = 9; }, warpOn());
       item("AREA  >", [this] { menuTab_ = 11; });
       item("A/V SYNC  >", [this] { menuTab_ = 12; });
+      drawNdiRows(lx, lw, y);
     }
 
     }
@@ -5011,6 +5021,7 @@ class Pocket {
   }
 
 #include "pocket_remote.ipp"
+#include "pocket_ndi.ipp"
 
   // MENU > LIST: how the list plays.
   // JUMP TO CUE: a number picks that cue (what GO takes next).
@@ -5776,6 +5787,19 @@ class Pocket {
       std::lock_guard<std::mutex> hold(pickLock_);
       if (!pickerOpen_ && !picks.empty()) { show = pickingShow_; pickingShow_ = false; }
       else if (!pickerOpen_) pickingShow_ = false;
+    }
+    bool ndi = false;
+    {
+      std::lock_guard<std::mutex> hold(pickLock_);
+      if (!pickerOpen_) { ndi = pickingNdi_ && !picks.empty(); pickingNdi_ = false; }
+    }
+    if (ndi) {   // NDI's library, picked in MENU > OUTPUT > NDI
+      const std::string problem = installNdiLibrary(picks.front());
+      notice_ = problem.empty() ? deckboy::core::i18n::format("NDI library added ({1})", {ndiVersion_})
+                                : deckboy::core::i18n::translate(problem);
+      noticeUntil_ = SDL_GetTicks() + 5000;
+      buzz(problem.empty() ? "lock" : "end");
+      return;
     }
     for (const std::string& uri : picks) {
       if (show) importShow(uri);
@@ -9362,6 +9386,29 @@ class Pocket {
   std::vector<std::string> picks_;
   bool pickerOpen_ = false;
   bool pickingShow_ = false;   // the open picker is choosing a show, not media
+  bool pickingNdi_ = false;    // ... or NDI's library
+  // NDI (pocket_ndi.ipp)
+#if defined(DECKBOY_HAS_NDI_SDK)
+  NdiApi ndiApi_;
+  NDIlib_send_instance_t ndiSender_ = nullptr;
+#else
+  void* ndiSender_ = nullptr;
+#endif
+  std::string ndiName_, ndiSentName_, ndiVersion_, ndiError_, ndiTally_;
+  int ndiSize_ = 720;          // 720, 1080, or 0: the program's own size
+  bool ndiWanted_ = false;
+  int ndiWatchers_ = 0;
+  std::atomic<bool> ndiWatched_ {false}, ndiSilent_ {false};
+  std::atomic<int> ndiFrames_ {0}, ndiAudioFrames_ {0};
+  Uint64 ndiPollAt_ = 0, ndiRetryAt_ = 0;
+  SDL_Texture* ndiTex_ = nullptr;
+  int ndiTexW_ = 0, ndiTexH_ = 0;
+  std::thread ndiThread_;
+  std::mutex ndiLock_;
+  std::condition_variable ndiCv_;
+  bool ndiQuit_ = false, ndiVideoReady_ = false;
+  NdiVideo ndiVideo_;
+  std::vector<std::int16_t> ndiAudio_;
   // the open show (see currentShow)
   Project show_;
   // ── A/V SYNC (core/av_sync_analyser.hpp, as the desk's Scopes) ──

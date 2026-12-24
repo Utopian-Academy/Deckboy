@@ -6488,3 +6488,30 @@ BACKUP: DARK, {1} FRAMES OFF	BACK-UP: DONKER, {1} FRAMES ERNAAST
 Dark and silent, {1} frames from the desk	Donker en stil, {1} frames van de regietafel
 RE-ARM puts this phone back to dark, following the desk.	OPNIEUW GEREED maakt deze telefoon weer donker en volgt de regietafel.
 RE-ARM waits for the desk to lead again.	OPNIEUW GEREED wacht tot de regietafel weer leidt.
+Library: {1}	Bibliotheek: {1}
+NDI library added ({1})	NDI-bibliotheek toegevoegd ({1})
+{1} watching	{1} kijken
+{1} watching, ON PROGRAM	{1} kijken, IN BEELD
+{1} watching, on preview	{1} kijken, in preview
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Stuur beeld en geluid via NDI. Voeg NDI's bibliotheek één keer toe: haal NDI's gratis SDK voor Android van ndi.video en kies libndi.so uit de map arm64-v8a.
+ADD NDI LIBRARY	NDI-BIBLIOTHEEK TOEVOEGEN
+REPLACE NDI LIBRARY	NDI-BIBLIOTHEEK VERVANGEN
+NDI: ON	NDI: AAN
+NDI: OFF	NDI: UIT
+SIZE 1280x720	FORMAAT 1280x720
+SIZE 1920x1080	FORMAAT 1920x1080
+SIZE AS PROGRAM	FORMAAT ALS PROGRAMMA
+Sending as "{1}"	Verstuurt als ‘{1}’
+No receiver yet: nothing is read back until one connects.	Nog geen ontvanger: er wordt niets teruggelezen tot er een verbindt.
+added	toegevoegd
+This Pocket was built without NDI.	Deze Pocket is zonder NDI gebouwd.
+no NDI library on this phone	geen NDI-bibliotheek op deze telefoon
+That file is not a library.	Dat bestand is geen bibliotheek.
+That library is 32-bit: pick the one in arm64-v8a.	Die bibliotheek is 32-bit: kies die uit arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	Die bibliotheek is niet voor deze telefoon: kies die uit arm64-v8a.
+Could not read that file.	Dat bestand kon niet worden gelezen.
+That file is too big to be NDI's library.	Dat bestand is te groot voor NDI's bibliotheek.
+Could not keep the library.	De bibliotheek kon niet worden bewaard.
+That is not NDI's library ({1}).	Dat is niet NDI's bibliotheek ({1}).
+NDI could not make the sender	NDI kon de zender niet maken
+NDI ON PROGRAM	NDI IN BEELD

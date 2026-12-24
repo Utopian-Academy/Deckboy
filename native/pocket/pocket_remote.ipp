@@ -200,6 +200,7 @@
              "AREA [L T R B | MIRROR H|V ON|OFF | TURN 0|90|180|270 | MATTE OFF|16:9|4:3|2.39:1|1.85:1|1:1|9:16 [opacity 0-1] | DELAY 0-5000 | RESET]\n"
              "SYNC FOLLOW <desk> [BACKUP|OUTPUT] SYNC STOP SYNC STATUS SYNC DRILL SYNC LIVE SYNC REARM SYNC TAKEOVER <ms>\n"
              "SENSORS [TILT|TURN|SHAKE|MIC <0..1> | LIVE] VALUE <cue> <number>\n"
+             "NDI [STATUS] | ON | OFF | NAME <name> | SIZE 720|1080|NATIVE | LIBRARY <path> | REMOVE\n"
              "LFO <cue> <number> ON|OFF [sine|tri|saw|ramp|square|steps|sound|tilt|turn|shake|mic] [Hz] [depth %]\n";
     }
     if (verb == "SENSORS") {
@@ -964,6 +965,7 @@
       return ok();
     }
     if (verb == "PADS") return padsCommand(rest);
+    if (verb == "NDI") return ndiCommand(rest);
     if (verb == "SYNC") {
       std::istringstream args(rest);
       std::string sub, host;

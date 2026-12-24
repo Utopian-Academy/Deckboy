@@ -6554,3 +6554,30 @@ BACKUP: DARK, {1} FRAMES OFF	ISIPELE: KUMNYAMA, UMEHLUKO WAMAFREYIMU ANGU-{1}
 Dark and silent, {1} frames from the desk	Kumnyama futhi kuthule, amafreyimu angu-{1} ukusuka edeskini
 RE-ARM puts this phone back to dark, following the desk.	I-LUNGISELELA FUTHI yenza le foni ibe mnyama futhi, ilandele ideski.
 RE-ARM waits for the desk to lead again.	I-LUNGISELELA FUTHI ilinda ideski liphinde lihole.
+Library: {1}	Umtapo: {1}
+NDI library added ({1})	Umtapo we-NDI wengeziwe ({1})
+{1} watching	{1} babukele
+{1} watching, ON PROGRAM	{1} babukele, KUSAKAZWA
+{1} watching, on preview	{1} babukele, ekubukezeni
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Thumela isithombe nomsindo nge-NDI. Engeza umtapo we-NDI kanye: landa i-SDK yamahhala ye-NDI ye-Android ku-ndi.video, bese ukhetha i-libndi.so kufolda yayo ethi arm64-v8a.
+ADD NDI LIBRARY	ENGEZA UMTAPO WE-NDI
+REPLACE NDI LIBRARY	SHINTSHA UMTAPO WE-NDI
+NDI: ON	NDI: VULIWE
+NDI: OFF	NDI: VALIWE
+SIZE 1280x720	USAYIZI 1280x720
+SIZE 1920x1080	USAYIZI 1920x1080
+SIZE AS PROGRAM	USAYIZI WOHLELO
+Sending as "{1}"	Ithumela njengo-"{1}"
+No receiver yet: nothing is read back until one connects.	Akukabi khona umamukeli: akukho okufundwa kuze kuxhume othile.
+added	kwengeziwe
+This Pocket was built without NDI.	Le Pocket yakhiwe ngaphandle kwe-NDI.
+no NDI library on this phone	awukho umtapo we-NDI kule foni
+That file is not a library.	Leli fayela akuwona umtapo.
+That library is 32-bit: pick the one in arm64-v8a.	Lo mtapo u-32-bit: khetha olusefolda ethi arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	Lo mtapo awusiwo owale foni: khetha olusefolda ethi arm64-v8a.
+Could not read that file.	Akukwazanga ukufunda ifayela.
+That file is too big to be NDI's library.	Ifayela likhulu kakhulu ukuba umtapo we-NDI.
+Could not keep the library.	Akukwazanga ukugcina umtapo.
+That is not NDI's library ({1}).	Lokhu akuwona umtapo we-NDI ({1}).
+NDI could not make the sender	I-NDI ayikwazanga ukwakha umthumeli
+NDI ON PROGRAM	NDI KUSAKAZWA

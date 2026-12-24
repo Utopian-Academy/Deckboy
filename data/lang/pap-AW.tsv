@@ -6531,3 +6531,30 @@ BACKUP: DARK, {1} FRAMES OFF	RESPALDO: SKUR, {1} CUADRO DI DIFERENSIA
 Dark and silent, {1} frames from the desk	Skur i ketu, {1} cuadro for di e mesa
 RE-ARM puts this phone back to dark, following the desk.	REARMA ta pone e telefon aki skur atrobe, siguiendo e mesa.
 RE-ARM waits for the desk to lead again.	REARMA ta warda te ora e mesa guia atrobe.
+Library: {1}	Biblioteca: {1}
+NDI library added ({1})	Biblioteca di NDI agrega ({1})
+{1} watching	{1} ta mira
+{1} watching, ON PROGRAM	{1} ta mira, NA AIRE
+{1} watching, on preview	{1} ta mira, den vista previo
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Manda e imagen i zonido via NDI. Agrega biblioteca di NDI un biaha: baha e SDK gratis di NDI pa Android for di ndi.video, despues scoge libndi.so for di su carpeta arm64-v8a.
+ADD NDI LIBRARY	AGREGA BIBLIOTECA NDI
+REPLACE NDI LIBRARY	KAMBIA BIBLIOTECA NDI
+NDI: ON	NDI: ENCENDI
+NDI: OFF	NDI: APAGA
+SIZE 1280x720	TAMAÑO 1280x720
+SIZE 1920x1080	TAMAÑO 1920x1080
+SIZE AS PROGRAM	TAMAÑO DI PROGRAMA
+Sending as "{1}"	Ta manda komo "{1}"
+No receiver yet: nothing is read back until one connects.	Ainda no tin recibidor: nada no ta wordo lesa bek te ora un konektá.
+added	agrega
+This Pocket was built without NDI.	E Pocket aki a wordo traha sin NDI.
+no NDI library on this phone	no tin biblioteca di NDI riba e telefon aki
+That file is not a library.	E archivo ei no ta un biblioteca.
+That library is 32-bit: pick the one in arm64-v8a.	E biblioteca ei ta di 32 bit: scoge esun den arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	E biblioteca ei no ta pa e telefon aki: scoge esun den arm64-v8a.
+Could not read that file.	No por a lesa e archivo.
+That file is too big to be NDI's library.	E archivo ta mucho grandi pa ta e biblioteca di NDI.
+Could not keep the library.	No por a warda e biblioteca.
+That is not NDI's library ({1}).	Esaki no ta e biblioteca di NDI ({1}).
+NDI could not make the sender	NDI no por a traha e manadó
+NDI ON PROGRAM	NDI NA AIRE

@@ -550,6 +550,15 @@ jobs:
           GALLIUM_DRIVER: softpipe
         run: xvfb-run -a python3 tools/check_pocket_backup.py --exe ./build/Deckboy --pocket ./build/deckboy-pocket
 
+      # Pocket over NDI, against a stand-in for NDI's library (tools/fake_ndi.cpp):
+      # the library check, nothing read back with no receiver, what goes out,
+      # lip sync, tally. On SDL's software renderer, which keeps a real frame rate.
+      - name: Pocket over NDI
+        if: matrix.features == 'all'
+        env:
+          SDL_RENDER_DRIVER: software
+        run: xvfb-run -a python3 tools/check_pocket_ndi.py --pocket ./build/deckboy-pocket
+
       # Removing an output beside a recording, STOP mid-dissolve, and what
       # an insert leaves selected (edges audit F14-F16).
       - name: Outputs, selection and STOP at the edges

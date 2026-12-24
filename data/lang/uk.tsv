@@ -6572,3 +6572,30 @@ BACKUP: DARK, {1} FRAMES OFF	РЕЗЕРВ: ТЕМНО, РОЗБІЖНІСТЬ {1
 Dark and silent, {1} frames from the desk	Темно й тихо, {1} кадр. від пульта
 RE-ARM puts this phone back to dark, following the desk.	ЗВЕСТИ ЗНОВУ знову гасить цей телефон, він слідує за пультом.
 RE-ARM waits for the desk to lead again.	ЗВЕСТИ ЗНОВУ чекає, поки пульт знову поведе.
+Library: {1}	Бібліотека: {1}
+NDI library added ({1})	Бібліотеку NDI додано ({1})
+{1} watching	Дивляться: {1}
+{1} watching, ON PROGRAM	Дивляться: {1}, В ЕФІРІ
+{1} watching, on preview	Дивляться: {1}, у прев'ю
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Надсилайте картинку й звук через NDI. Додайте бібліотеку NDI один раз: завантажте безкоштовний NDI SDK для Android з ndi.video і виберіть libndi.so з теки arm64-v8a.
+ADD NDI LIBRARY	ДОДАТИ БІБЛІОТЕКУ NDI
+REPLACE NDI LIBRARY	ЗАМІНИТИ БІБЛІОТЕКУ NDI
+NDI: ON	NDI: УВІМК.
+NDI: OFF	NDI: ВИМК.
+SIZE 1280x720	РОЗМІР 1280x720
+SIZE 1920x1080	РОЗМІР 1920x1080
+SIZE AS PROGRAM	РОЗМІР ЯК У ПРОГРАМИ
+Sending as "{1}"	Надсилає як «{1}»
+No receiver yet: nothing is read back until one connects.	Приймача ще немає: нічого не зчитується, доки хтось не під'єднається.
+added	додано
+This Pocket was built without NDI.	Цей Pocket зібрано без NDI.
+no NDI library on this phone	на цьому телефоні немає бібліотеки NDI
+That file is not a library.	Цей файл не бібліотека.
+That library is 32-bit: pick the one in arm64-v8a.	Це 32-бітна бібліотека: виберіть ту, що в arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	Ця бібліотека не для цього телефона: виберіть ту, що в arm64-v8a.
+Could not read that file.	Не вдалося прочитати файл.
+That file is too big to be NDI's library.	Файл завеликий для бібліотеки NDI.
+Could not keep the library.	Не вдалося зберегти бібліотеку.
+That is not NDI's library ({1}).	Це не бібліотека NDI ({1}).
+NDI could not make the sender	NDI не зміг створити відправник
+NDI ON PROGRAM	NDI В ЕФІРІ

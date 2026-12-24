@@ -6517,3 +6517,30 @@ BACKUP: DARK, {1} FRAMES OFF	RESERVA: APAGADA, {1} QUADROS FORA
 Dark and silent, {1} frames from the desk	Apagado e mudo, a {1} quadros da mesa
 RE-ARM puts this phone back to dark, following the desk.	REARMAR deixa este celular apagado de novo, seguindo a mesa.
 RE-ARM waits for the desk to lead again.	REARMAR espera a mesa voltar a liderar.
+Library: {1}	Biblioteca: {1}
+NDI library added ({1})	Biblioteca NDI adicionada ({1})
+{1} watching	{1} assistindo
+{1} watching, ON PROGRAM	{1} assistindo, NO AR
+{1} watching, on preview	{1} assistindo, em prévia
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Envie a imagem e o som por NDI. Adicione a biblioteca do NDI uma vez: baixe o SDK gratuito do NDI para Android em ndi.video e escolha libndi.so na pasta arm64-v8a.
+ADD NDI LIBRARY	ADICIONAR BIBLIOTECA NDI
+REPLACE NDI LIBRARY	TROCAR BIBLIOTECA NDI
+NDI: ON	NDI: LIGADO
+NDI: OFF	NDI: DESLIGADO
+SIZE 1280x720	TAMANHO 1280x720
+SIZE 1920x1080	TAMANHO 1920x1080
+SIZE AS PROGRAM	TAMANHO DO PROGRAMA
+Sending as "{1}"	Enviando como "{1}"
+No receiver yet: nothing is read back until one connects.	Nenhum receptor ainda: nada é lido de volta até um se conectar.
+added	adicionada
+This Pocket was built without NDI.	Este Pocket foi compilado sem NDI.
+no NDI library on this phone	nenhuma biblioteca NDI neste celular
+That file is not a library.	Esse arquivo não é uma biblioteca.
+That library is 32-bit: pick the one in arm64-v8a.	Essa biblioteca é de 32 bits: escolha a da arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	Essa biblioteca não é para este celular: escolha a da arm64-v8a.
+Could not read that file.	Não foi possível ler esse arquivo.
+That file is too big to be NDI's library.	Esse arquivo é grande demais para ser a biblioteca do NDI.
+Could not keep the library.	Não foi possível guardar a biblioteca.
+That is not NDI's library ({1}).	Essa não é a biblioteca do NDI ({1}).
+NDI could not make the sender	O NDI não conseguiu criar o emissor
+NDI ON PROGRAM	NDI NO AR

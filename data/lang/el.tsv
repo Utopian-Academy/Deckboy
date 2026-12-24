@@ -6558,3 +6558,30 @@ BACKUP: DARK, {1} FRAMES OFF	ΕΦΕΔΡΙΚΟ: ΣΚΟΤΕΙΝΟ, {1} ΚΑΡΕ Α
 Dark and silent, {1} frames from the desk	Σκοτεινό και σιωπηλό, {1} καρέ από την κονσόλα
 RE-ARM puts this phone back to dark, following the desk.	Η ΕΠΑΝΟΠΛΙΣΗ ξανασκοτεινιάζει το τηλέφωνο, ακολουθώντας την κονσόλα.
 RE-ARM waits for the desk to lead again.	Η ΕΠΑΝΟΠΛΙΣΗ περιμένει να οδηγήσει ξανά η κονσόλα.
+Library: {1}	Βιβλιοθήκη: {1}
+NDI library added ({1})	Προστέθηκε η βιβλιοθήκη NDI ({1})
+{1} watching	{1} παρακολουθούν
+{1} watching, ON PROGRAM	{1} παρακολουθούν, ΣΤΟΝ ΑΕΡΑ
+{1} watching, on preview	{1} παρακολουθούν, σε προεπισκόπηση
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Στείλτε εικόνα και ήχο μέσω NDI. Προσθέστε μία φορά τη βιβλιοθήκη του NDI: κατεβάστε το δωρεάν SDK του NDI για Android από το ndi.video και επιλέξτε το libndi.so από τον φάκελο arm64-v8a.
+ADD NDI LIBRARY	ΠΡΟΣΘΗΚΗ ΒΙΒΛΙΟΘΗΚΗΣ NDI
+REPLACE NDI LIBRARY	ΑΝΤΙΚΑΤΑΣΤΑΣΗ ΒΙΒΛΙΟΘΗΚΗΣ NDI
+NDI: ON	NDI: ΝΑΙ
+NDI: OFF	NDI: ΟΧΙ
+SIZE 1280x720	ΜΕΓΕΘΟΣ 1280x720
+SIZE 1920x1080	ΜΕΓΕΘΟΣ 1920x1080
+SIZE AS PROGRAM	ΜΕΓΕΘΟΣ ΠΡΟΓΡΑΜΜΑΤΟΣ
+Sending as "{1}"	Στέλνει ως «{1}»
+No receiver yet: nothing is read back until one connects.	Κανένας δέκτης ακόμα: τίποτα δεν διαβάζεται πίσω μέχρι να συνδεθεί κάποιος.
+added	προστέθηκε
+This Pocket was built without NDI.	Αυτό το Pocket φτιάχτηκε χωρίς NDI.
+no NDI library on this phone	δεν υπάρχει βιβλιοθήκη NDI σε αυτό το τηλέφωνο
+That file is not a library.	Αυτό το αρχείο δεν είναι βιβλιοθήκη.
+That library is 32-bit: pick the one in arm64-v8a.	Αυτή η βιβλιοθήκη είναι 32-bit: επιλέξτε αυτή του arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	Αυτή η βιβλιοθήκη δεν είναι για αυτό το τηλέφωνο: επιλέξτε αυτή του arm64-v8a.
+Could not read that file.	Δεν διαβάστηκε το αρχείο.
+That file is too big to be NDI's library.	Το αρχείο είναι πολύ μεγάλο για βιβλιοθήκη του NDI.
+Could not keep the library.	Δεν κρατήθηκε η βιβλιοθήκη.
+That is not NDI's library ({1}).	Αυτή δεν είναι η βιβλιοθήκη του NDI ({1}).
+NDI could not make the sender	Το NDI δεν μπόρεσε να φτιάξει τον πομπό
+NDI ON PROGRAM	NDI ΣΤΟΝ ΑΕΡΑ

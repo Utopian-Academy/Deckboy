@@ -3017,3 +3017,6 @@ haw	Tracker
 fr	INSTRUMENTS
 *	demos
 *	tracker-demo.poop
+*	NDI: {1}
+*	NDI® is a registered trademark of Vizrt NDI AB.
+*	That library is not for this computer (x86-64).

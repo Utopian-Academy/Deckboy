@@ -6536,3 +6536,30 @@ BACKUP: DARK, {1} FRAMES OFF	REZERWA: CIEMNO, {1} KLATEK RÓŻNICY
 Dark and silent, {1} frames from the desk	Ciemno i cicho, {1} klatek od pulpitu
 RE-ARM puts this phone back to dark, following the desk.	UZBRÓJ ZNÓW znów wygasza ten telefon, który podąża za pulpitem.
 RE-ARM waits for the desk to lead again.	UZBRÓJ ZNÓW czeka, aż pulpit znów poprowadzi.
+Library: {1}	Biblioteka: {1}
+NDI library added ({1})	Dodano bibliotekę NDI ({1})
+{1} watching	{1} ogląda
+{1} watching, ON PROGRAM	{1} ogląda, NA ANTENIE
+{1} watching, on preview	{1} ogląda, w podglądzie
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Wysyłaj obraz i dźwięk przez NDI. Dodaj raz bibliotekę NDI: pobierz darmowe SDK NDI dla Androida z ndi.video i wybierz libndi.so z folderu arm64-v8a.
+ADD NDI LIBRARY	DODAJ BIBLIOTEKĘ NDI
+REPLACE NDI LIBRARY	ZAMIEŃ BIBLIOTEKĘ NDI
+NDI: ON	NDI: WŁ.
+NDI: OFF	NDI: WYŁ.
+SIZE 1280x720	ROZMIAR 1280x720
+SIZE 1920x1080	ROZMIAR 1920x1080
+SIZE AS PROGRAM	ROZMIAR JAK PROGRAM
+Sending as "{1}"	Wysyła jako „{1}”
+No receiver yet: nothing is read back until one connects.	Nie ma jeszcze odbiornika: nic nie jest odczytywane, dopóki ktoś się nie połączy.
+added	dodana
+This Pocket was built without NDI.	Ten Pocket zbudowano bez NDI.
+no NDI library on this phone	brak biblioteki NDI na tym telefonie
+That file is not a library.	Ten plik nie jest biblioteką.
+That library is 32-bit: pick the one in arm64-v8a.	Ta biblioteka jest 32-bitowa: wybierz tę z arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	Ta biblioteka nie jest dla tego telefonu: wybierz tę z arm64-v8a.
+Could not read that file.	Nie udało się odczytać pliku.
+That file is too big to be NDI's library.	Plik jest za duży, by był biblioteką NDI.
+Could not keep the library.	Nie udało się zachować biblioteki.
+That is not NDI's library ({1}).	To nie jest biblioteka NDI ({1}).
+NDI could not make the sender	NDI nie mogło utworzyć nadajnika
+NDI ON PROGRAM	NDI NA ANTENIE

@@ -6550,3 +6550,30 @@ BACKUP: DARK, {1} FRAMES OFF	DỰ PHÒNG: TỐI, LỆCH {1} KHUNG
 Dark and silent, {1} frames from the desk	Tối và im, lệch bàn {1} khung
 RE-ARM puts this phone back to dark, following the desk.	SẴN SÀNG LẠI làm điện thoại này tối lại và theo bàn.
 RE-ARM waits for the desk to lead again.	SẴN SÀNG LẠI chờ bàn dẫn lại.
+Library: {1}	Thư viện: {1}
+NDI library added ({1})	Đã thêm thư viện NDI ({1})
+{1} watching	{1} đang xem
+{1} watching, ON PROGRAM	{1} đang xem, ĐANG PHÁT
+{1} watching, on preview	{1} đang xem, ở xem trước
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Gửi hình và tiếng qua NDI. Thêm thư viện của NDI một lần: tải SDK miễn phí của NDI cho Android từ ndi.video, rồi chọn libndi.so trong thư mục arm64-v8a.
+ADD NDI LIBRARY	THÊM THƯ VIỆN NDI
+REPLACE NDI LIBRARY	THAY THƯ VIỆN NDI
+NDI: ON	NDI: BẬT
+NDI: OFF	NDI: TẮT
+SIZE 1280x720	CỠ 1280x720
+SIZE 1920x1080	CỠ 1920x1080
+SIZE AS PROGRAM	CỠ NHƯ CHƯƠNG TRÌNH
+Sending as "{1}"	Đang gửi với tên "{1}"
+No receiver yet: nothing is read back until one connects.	Chưa có máy nhận: không đọc lại gì cho đến khi có máy kết nối.
+added	đã thêm
+This Pocket was built without NDI.	Pocket này được dựng không có NDI.
+no NDI library on this phone	không có thư viện NDI trên điện thoại này
+That file is not a library.	Tệp đó không phải thư viện.
+That library is 32-bit: pick the one in arm64-v8a.	Thư viện đó là 32-bit: hãy chọn cái trong arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	Thư viện đó không dành cho điện thoại này: hãy chọn cái trong arm64-v8a.
+Could not read that file.	Không đọc được tệp.
+That file is too big to be NDI's library.	Tệp quá lớn để là thư viện của NDI.
+Could not keep the library.	Không giữ được thư viện.
+That is not NDI's library ({1}).	Đó không phải thư viện của NDI ({1}).
+NDI could not make the sender	NDI không tạo được bên gửi
+NDI ON PROGRAM	NDI ĐANG PHÁT

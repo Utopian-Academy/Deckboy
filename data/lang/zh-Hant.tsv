@@ -6565,3 +6565,30 @@ BACKUP: DARK, {1} FRAMES OFF	備機：黑場，相差 {1} 格
 Dark and silent, {1} frames from the desk	黑場靜音，與控制台相差 {1} 格
 RE-ARM puts this phone back to dark, following the desk.	重新待命讓此手機再次黑場並跟隨控制台。
 RE-ARM waits for the desk to lead again.	重新待命會等控制台重新主導。
+Library: {1}	函式庫：{1}
+NDI library added ({1})	已加入 NDI 函式庫（{1}）
+{1} watching	{1} 個接收端在看
+{1} watching, ON PROGRAM	{1} 個接收端在看，正在播出
+{1} watching, on preview	{1} 個接收端在看，預監中
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	透過 NDI 傳送畫面和聲音。只需加入一次 NDI 的函式庫：從 ndi.video 下載 NDI 免費的 Android SDK，再從其 arm64-v8a 資料夾選擇 libndi.so。
+ADD NDI LIBRARY	加入 NDI 函式庫
+REPLACE NDI LIBRARY	更換 NDI 函式庫
+NDI: ON	NDI：開
+NDI: OFF	NDI：關
+SIZE 1280x720	尺寸 1280x720
+SIZE 1920x1080	尺寸 1920x1080
+SIZE AS PROGRAM	尺寸同節目
+Sending as "{1}"	以「{1}」傳送
+No receiver yet: nothing is read back until one connects.	還沒有接收端：有接收端連線前不讀回任何畫面。
+added	已加入
+This Pocket was built without NDI.	此 Pocket 建置時未包含 NDI。
+no NDI library on this phone	此手機上沒有 NDI 函式庫
+That file is not a library.	該檔案不是函式庫。
+That library is 32-bit: pick the one in arm64-v8a.	該函式庫是 32 位元的：請選 arm64-v8a 中的那個。
+That library is not for this phone: pick the one in arm64-v8a.	該函式庫不適用於此手機：請選 arm64-v8a 中的那個。
+Could not read that file.	無法讀取該檔案。
+That file is too big to be NDI's library.	該檔案太大，不可能是 NDI 的函式庫。
+Could not keep the library.	無法保存該函式庫。
+That is not NDI's library ({1}).	這不是 NDI 的函式庫（{1}）。
+NDI could not make the sender	NDI 無法建立傳送端
+NDI ON PROGRAM	NDI 正在播出

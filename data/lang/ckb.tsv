@@ -6568,3 +6568,30 @@ BACKUP: DARK, {1} FRAMES OFF	یەدەگ: تاریک، {1} فرەیم جیاوا�
 Dark and silent, {1} frames from the desk	تاریک و بێدەنگ، {1} فرەیم دوور لە مێزەکە
 RE-ARM puts this phone back to dark, following the desk.	ئامادەکردنەوە ئەم مۆبایلە دیسان تاریک دەکات و شوێن مێزەکە دەکەوێت.
 RE-ARM waits for the desk to lead again.	ئامادەکردنەوە چاوەڕێ دەکات تا مێزەکە دیسان ڕێبەری بکات.
+Library: {1}	کتێبخانە: {1}
+NDI library added ({1})	کتێبخانەی NDI زیادکرا ({1})
+{1} watching	{1} سەیر دەکەن
+{1} watching, ON PROGRAM	{1} سەیر دەکەن، لەسەر شاشە
+{1} watching, on preview	{1} سەیر دەکەن، لە پێشبینین
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	وێنە و دەنگ بە NDI بنێرە. کتێبخانەی NDI یەک جار زیاد بکە: SDKی بێبەرامبەری NDI بۆ ئەندرۆید لە ndi.video دابگرە و libndi.so لە بوخچەی arm64-v8a هەڵبژێرە.
+ADD NDI LIBRARY	زیادکردنی کتێبخانەی NDI
+REPLACE NDI LIBRARY	گۆڕینی کتێبخانەی NDI
+NDI: ON	NDI: کراوە
+NDI: OFF	NDI: داخراو
+SIZE 1280x720	قەبارە 1280x720
+SIZE 1920x1080	قەبارە 1920x1080
+SIZE AS PROGRAM	قەبارەی بەرنامە
+Sending as "{1}"	دەنێرێت وەک «{1}»
+No receiver yet: nothing is read back until one connects.	هێشتا وەرگر نییە: تا یەکێک پەیوەست نەبێت هیچ ناخوێنرێتەوە.
+added	زیادکرا
+This Pocket was built without NDI.	ئەم Pocketە بێ NDI دروستکراوە.
+no NDI library on this phone	کتێبخانەی NDI لەسەر ئەم مۆبایلە نییە
+That file is not a library.	ئەم فایلە کتێبخانە نییە.
+That library is 32-bit: pick the one in arm64-v8a.	ئەم کتێبخانەیە ٣٢ بیتە: ئەوەی arm64-v8a هەڵبژێرە.
+That library is not for this phone: pick the one in arm64-v8a.	ئەم کتێبخانەیە بۆ ئەم مۆبایلە نییە: ئەوەی arm64-v8a هەڵبژێرە.
+Could not read that file.	فایلەکە نەخوێندرایەوە.
+That file is too big to be NDI's library.	فایلەکە زۆر گەورەیە بۆ ئەوەی کتێبخانەی NDI بێت.
+Could not keep the library.	کتێبخانەکە هەڵنەگیرا.
+That is not NDI's library ({1}).	ئەمە کتێبخانەی NDI نییە ({1}).
+NDI could not make the sender	NDI نەیتوانی نێرەر دروست بکات
+NDI ON PROGRAM	NDI لەسەر شاشە
