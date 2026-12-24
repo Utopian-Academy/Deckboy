@@ -198,6 +198,9 @@ struct SpawnOptions {
   // If true, child is placed in its own process group / session so it
   // survives if the parent dies (and can be killed as a group).
   bool detached = false;
+  // Captured tools on POSIX can own a process group without becoming
+  // detached from our session. A timeout then stops their helpers too.
+  bool ownProcessGroup = false;
   // Let the child show its own windows. CREATE_NO_WINDOW is right for a
   // helper nobody should see, and wrong for anything the OPERATOR has to
   // interact with -- an installer spawned that way runs where nobody can

@@ -29,6 +29,7 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <cerrno>
 #include <cstring>
 #include <cstdlib>
 #include "fs.hpp"
@@ -42,6 +43,7 @@
 #include <io.h>          // _open_osfhandle, _read, _close
 #else
 #include <fcntl.h>       // O_RDONLY, O_WRONLY
+#include <poll.h>        // poll, timed pipe reads
 #include <signal.h>      // kill, SIGKILL
 #include <sys/resource.h>  // setpriority
 #include <sys/types.h>   // pid_t
@@ -715,6 +717,15 @@ bool spawnProcess(ChildProcess& process,
     }
   }
 
+  // A process can fork while another thread is in malloc. Prepare the
+  // argument vector on this side; the child only performs fd setup and exec.
+  std::vector<char*> argv;
+  argv.reserve(args.size() + 1);
+  for (const auto& arg : args) {
+    argv.push_back(const_cast<char*>(arg.c_str()));
+  }
+  argv.push_back(nullptr);
+
   pid_t childPid = fork();
   if (childPid < 0) {
     if (pipeFd[0] >= 0) { close(pipeFd[0]); close(pipeFd[1]); }
@@ -727,6 +738,8 @@ bool spawnProcess(ChildProcess& process,
 
     if (options.detached) {
       setsid();
+    } else if (options.ownProcessGroup) {
+      setpgid(0, 0);
     }
     if (options.background) {
       setpriority(PRIO_PROCESS, 0, 19);
@@ -765,13 +778,7 @@ bool spawnProcess(ChildProcess& process,
     }
     // StdioMode::Inherit → leave as-is
 
-    // exec
-    std::vector<char*> argv;
-    argv.reserve(args.size() + 1);
-    for (const auto& arg : args) {
-      argv.push_back(const_cast<char*>(arg.c_str()));
-    }
-    argv.push_back(nullptr);
+    // exec; the argument storage was prepared before fork.
     execvp(argv[0], argv.data());
     _exit(127);
   }
@@ -783,7 +790,13 @@ bool spawnProcess(ChildProcess& process,
   process.pid = childPid;
   process.readFd = pipeFd[0];         // -1 if no stdout pipe
   process.writeFd = stdinPipeFd[1];   // -1 if no stdin pipe
-  process.processGroup = options.detached;
+  // The child also calls setpgid before exec. Do it here as well so a
+  // timeout/cancellation can kill the group even before the child is scheduled.
+  if (options.ownProcessGroup && !options.detached) {
+    setpgid(childPid, childPid);
+  }
+  process.processGroup = options.detached ||
+                         (options.ownProcessGroup && getpgid(childPid) == childPid);
   return true;
 }
 
@@ -813,7 +826,9 @@ ProcessCapture runCaptured(const std::vector<std::string>& args, int timeoutMs,
   }
 
   ChildProcess proc;
-  if (!spawnProcess(proc, args, SpawnOptions::captureAll())) {
+  SpawnOptions options = SpawnOptions::captureAll();
+  options.ownProcessGroup = timeoutMs > 0 || cancel != nullptr;
+  if (!spawnProcess(proc, args, options)) {
     return result;
   }
   result.ran = true;
@@ -825,7 +840,7 @@ ProcessCapture runCaptured(const std::vector<std::string>& args, int timeoutMs,
   std::mutex watchMutex;
   std::condition_variable watchWake;
   bool watchDone = false;
-  bool watchFired = false;
+  std::atomic<bool> watchFired {false};
   std::thread watchdog;
   if (timeoutMs > 0 || cancel) {
     watchdog = std::thread([&]() {
@@ -838,8 +853,8 @@ ProcessCapture runCaptured(const std::vector<std::string>& args, int timeoutMs,
         if (watchWake.wait_for(lock, std::chrono::milliseconds(100), [&] { return watchDone; })) return;
         const bool cancelled = cancel && cancel->load();
         if (cancelled || (timeoutMs > 0 && std::chrono::steady_clock::now() >= deadline)) {
-          watchFired = true;
           proc.killProcessOnly();
+          watchFired.store(true);
           return;
         }
       }
@@ -853,46 +868,101 @@ ProcessCapture runCaptured(const std::vector<std::string>& args, int timeoutMs,
     }
     watchWake.notify_all();
     watchdog.join();
-    result.timedOut = watchFired;
+    result.timedOut = watchFired.load();
   };
 
   std::string& output = result.output;
   std::array<char, 4096> buffer{};
 
 #ifdef _WIN32
-  int bytesRead = 0;
-  while ((bytesRead = _read(proc.readFd, buffer.data(), static_cast<unsigned int>(buffer.size()))) > 0) {
+  for (;;) {
+    unsigned int want = static_cast<unsigned int>(buffer.size());
+    if (watchdog.joinable()) {
+      if (watchFired.load()) break;
+      // A helper's descendant can inherit its output pipe. Killing just
+      // the helper need not close that descendant's handle, so never leave
+      // a timed capture blocked indefinitely in _read waiting for EOF.
+      DWORD available = 0;
+      if (!PeekNamedPipe(reinterpret_cast<HANDLE>(_get_osfhandle(proc.readFd)),
+                         nullptr, 0, nullptr, &available, nullptr)) break;
+      if (available == 0) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        continue;
+      }
+      want = std::min(want, static_cast<unsigned int>(available));
+    }
+    const int bytesRead = _read(proc.readFd, buffer.data(), want);
+    if (bytesRead <= 0) break;
     output.append(buffer.data(), static_cast<size_t>(bytesRead));
   }
-  stopWatchdog();
   _close(proc.readFd);
   proc.readFd = -1;
 
-  WaitForSingleObject(proc.hProcess, INFINITE);
+  // EOF isn't process exit: a converter can close both output streams and
+  // then hang on cleanup. Keep the watchdog alive until the process exits.
+  const DWORD waited = WaitForSingleObject(proc.hProcess, INFINITE);
+  stopWatchdog();                         // join before closing the handle
   DWORD exitCode = 1;
-  GetExitCodeProcess(proc.hProcess, &exitCode);
+  if (waited == WAIT_OBJECT_0) {
+    GetExitCodeProcess(proc.hProcess, &exitCode);
+  }
   CloseHandle(proc.hProcess);
   proc.hProcess = INVALID_HANDLE_VALUE;
-
   result.exitCode = static_cast<int>(exitCode);
 #else
-  ssize_t bytesRead = 0;
-  while ((bytesRead = read(proc.readFd, buffer.data(), buffer.size())) > 0) {
-    output.append(buffer.data(), static_cast<size_t>(bytesRead));
+  for (;;) {
+    if (watchdog.joinable()) {
+      if (watchFired.load()) break;
+      // Even a descendant that started a new process group could still
+      // hold the pipe open. A timed read must stop after the watchdog fires.
+      pollfd ready {proc.readFd, POLLIN, 0};
+      const int polled = poll(&ready, 1, 50);
+      if (polled == 0 || (polled < 0 && errno == EINTR)) continue;
+      if (polled < 0 || (ready.revents & POLLNVAL)) break;
+    }
+    const ssize_t bytesRead = read(proc.readFd, buffer.data(), buffer.size());
+    if (bytesRead > 0) {
+      output.append(buffer.data(), static_cast<size_t>(bytesRead));
+    } else if (bytesRead < 0 && errno == EINTR) {
+      continue;
+    } else {
+      break;
+    }
   }
-  stopWatchdog();
   close(proc.readFd);
   proc.readFd = -1;
 
   int status = 0;
-  waitpid(proc.pid, &status, 0);
-  pid_t savedPid = proc.pid;
-  proc.pid = -1; // prevent double-kill in destructor
-
-  (void) savedPid;
-  // A process killed by a signal never "exited"; report it as failure rather
-  // than as whatever WEXITSTATUS makes of an undefined value.
-  result.exitCode = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+  bool reaped = false;
+  if (watchdog.joinable()) {
+    // EOF may precede exit. Keep the watchdog armed, and take the same lock
+    // as killProcessOnly while reaping and clearing the PID. A blocking
+    // waitpid under that lock would deadlock the watchdog; reaping outside
+    // it could let it kill an unrelated process reusing the reaped PID.
+    for (;;) {
+      {
+        std::lock_guard<std::mutex> lock(proc.handleMutex_);
+        const pid_t done = waitpid(proc.pid, &status, WNOHANG);
+        if (done == proc.pid || (done < 0 && errno != EINTR)) {
+          reaped = done == proc.pid;
+          proc.pid = -1;
+          proc.processGroup = false;
+          break;
+        }
+      }
+      std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+  } else {
+    pid_t done;
+    do { done = waitpid(proc.pid, &status, 0); } while (done < 0 && errno == EINTR);
+    reaped = done == proc.pid;
+    proc.pid = -1;
+    proc.processGroup = false;
+  }
+  stopWatchdog();
+  // A process killed by a signal or one we could not reap never "exited";
+  // don't accidentally report a successful zero from an unset status.
+  result.exitCode = reaped && WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 #endif
   return result;
 }
