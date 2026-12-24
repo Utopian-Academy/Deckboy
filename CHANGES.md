@@ -118,6 +118,7 @@
 - Fixed: Pocket validates the exact NDI library it was given before replacing the installed copy. A bad replacement no longer removes the working runtime or silently loads a different library on the system.
 
 ### Tracker
+- New: **RENDER shows how far it is**, in percent on its button and in the `MUSIC` answer. A long song at full size takes minutes, and the button only lit up.
 - New: **the music tracker's clip editor.** Pressing an instrument's **REGION** opens its whole file: a waveform with a strip of pictures, where its start, hit, end and loop are dragged and heard, and the tile's framing is dragged on the picture (with keys, to move as it plays). **FIND** finds every note or hit in a long take, each cut from just before its hit to before the next, and **MAKE** turns them into instruments, tuned. **LEVEL** and **LEVEL ALL** bring instruments to one loudness, to the ear. Remote: `MUSIC CLIP`. See MANUAL §11a, The clip editor.
 - Fixed: **plugin-only tracker instruments audition from the keyboard and Play/Play from start even without a decoded clip.** An optional clip can still load independently; ordinary sample instruments still wait for decoded audio.
 - Fixed: **a late-loading tracker instrument can no longer leave an expired or sub-sample note stuck.** Notes with no audible sample interval are skipped; valid held notes and retriggers retain their timing.

@@ -68,6 +68,7 @@
   int musicPlays_ = 0;   // every start, song or pattern
   bool musicRendering_ = false;
   std::string musicRenderResult_;
+  std::atomic<int> musicRenderPercent_ {-1};   // of the pictures; -1 until the first
   std::shared_ptr<deckboy::music::PluginRack> musicRenderRack_;   // the render's own plugins
 
   enum MusicBtn : int {
@@ -1932,7 +1933,10 @@
       const auto foot = [&](std::size_t i) { return footAt[i]; };
       musicButton(foot(0), "OPEN", kMbImport, 0, "Open a PoopTracker song (.poop), or drop it here");
       musicButton(foot(1), "DEMO", kMbDemo, 0, "Open the demo song that comes with Deckboy");
-      musicButton(foot(2), "RENDER", kMbRender, 0, "The song as a video file", musicRendering_);
+      // A long song at full size takes minutes: the button counts them down.
+      const int done = musicRendering_ ? musicRenderPercent_.load() : -1;
+      musicButton(foot(2), done < 0 ? "RENDER" : std::to_string(done) + "%", kMbRender, 0, "The song as a video file",
+                  musicRendering_, done < 0);
       musicButton(foot(3), project_.musicShape == 0 ? "9:16" : "FILL", kMbShape, 0,
                   "The tracker source's shape on an output: 9:16, or the output's own");
     }
@@ -2060,6 +2064,7 @@
     // with, so the song on air does not share an echo with the file.
     musicRenderRack_ = std::make_shared<deckboy::music::PluginRack>(48000.0, true);
     musicRendering_ = true;
+    musicRenderPercent_ = -1;
     bool plugged = song->plugged();
     deckboy::music::forEachStrip(*song, [&](deckboy::music::StripRef, const deckboy::music::Strip& strip) {
       for (const auto& fx : strip.fx) plugged = plugged || !fx.pluginId.empty();
@@ -2150,6 +2155,7 @@
         deckboy::music::ComposeOptions picture;
         picture.memory = &memory;
         for (int f = 0; f < frames && ok; ++f) {
+          app->musicRenderPercent_ = static_cast<int>(100LL * f / std::max(1, frames));
           e.render(sink.data(), 1600);   // one frame's sound: 48000 / 30
           const double t = f / 30.0;
           std::fill(frame.begin(), frame.end(), 0);
@@ -2233,7 +2239,8 @@
                              " cue_fx_late_ms=" + std::to_string(live.deckSeen().lateUs.load() / 1000) +
                              " desk_audio=" + (musicStream_ ? "1" : "0") +
                              " latency=" + std::to_string(e.mixer().latencyFrames()) +
-                             " render=\"" + musicRenderResult_ + "\"";
+                             " render=\"" + musicRenderResult_ +
+                             (musicRendering_ && musicRenderPercent_ >= 0 ? " " + std::to_string(musicRenderPercent_.load()) + "%" : std::string()) + "\"";
       return;
     }
     if (sub == "CLIP") {
