@@ -4576,10 +4576,11 @@
       const deckboy::gpu::LiveUpscaleReport report = liveUpscaleReport(v == "PROBE");
       const LiveUpscaleSeen seen = liveUpscaleSeenFor(*cue);
       static const char* kStates[] = {"none", "upscaling", "not_needed", "no_upscaler", "effects",
-                                      "not_8bit_sdr", "not_on_card", "failed"};
-      char numbers[96];
-      std::snprintf(numbers, sizeof(numbers), " factor=%.2f difference=%.3f off_ms=%.2f on_ms=%.2f", seen.factor,
-                    report.difference, report.offMs, report.onMs);
+                                      "not_8bit_sdr", "not_on_card", "failed", "too_slow"};
+      char numbers[160];
+      std::snprintf(numbers, sizeof(numbers),
+                    " factor=%.2f gpu_ms=%.2f frame_ms=%.2f difference=%.3f off_ms=%.2f on_ms=%.2f", seen.factor,
+                    seen.gpuMs, seen.frameMs, report.difference, report.offMs, report.onMs);
       std::string adapter = report.adapter;
       std::replace(adapter.begin(), adapter.end(), ' ', '_');
       remoteCommandDetail_ = std::string("live_upscale=") + (cue->liveUpscale ? "on" : "off") +

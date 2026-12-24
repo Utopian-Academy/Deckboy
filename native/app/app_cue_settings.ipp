@@ -1147,23 +1147,28 @@
   // drew the cue, per playlist: the inspector row and LIVEUPSCALE STATUS read
   // it, so the row says what is happening, not only what was asked for.
   struct LiveUpscaleSeen {
-    enum State { None, Upscaling, NotNeeded, NoUpscaler, Effects, NotEightBit, NotOnCard, Failed };
+    enum State { None, Upscaling, NotNeeded, NoUpscaler, Effects, NotEightBit, NotOnCard, Failed, TooSlow };
     std::string cueId;
     State state = None;
     double factor = 1.0;
     deckboy::gpu::LiveUpscaleEngine engine = deckboy::gpu::LiveUpscaleEngine::None;
     Uint64 at = 0;
+    double gpuMs = 0.0;      // what upscaling costs on the card, ms a frame (0: not measured)
+    double frameMs = 0.0;    // the output's frame, for comparison
   };
   std::unordered_map<int, LiveUpscaleSeen> liveUpscaleSeen_;
 
   void noteLiveUpscale(int deckIndex, const Cue& cue, LiveUpscaleSeen::State state, double factor = 1.0,
-                       deckboy::gpu::LiveUpscaleEngine engine = deckboy::gpu::LiveUpscaleEngine::None) {
+                       deckboy::gpu::LiveUpscaleEngine engine = deckboy::gpu::LiveUpscaleEngine::None,
+                       double gpuMs = 0.0, double frameMs = 0.0) {
     LiveUpscaleSeen& seen = liveUpscaleSeen_[deckIndex];
     seen.cueId = cue.id;
     seen.state = state;
     seen.factor = factor;
     seen.engine = engine;
     seen.at = SDL_GetTicks();
+    seen.gpuMs = gpuMs;
+    seen.frameMs = frameMs;
   }
 
   // What an output last found for this cue; None when no output drew it in
@@ -1257,6 +1262,7 @@
       case LiveUpscaleSeen::NotEightBit: return i18n::translate("on: 8-bit SDR only");
       case LiveUpscaleSeen::NotOnCard: return i18n::translate("on: not offered");
       case LiveUpscaleSeen::Failed: return i18n::translate("on: failed");
+      case LiveUpscaleSeen::TooSlow: return i18n::translate("on: too slow here");
       default: return i18n::translate("on");
     }
 #endif

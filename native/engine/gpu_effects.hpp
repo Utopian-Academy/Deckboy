@@ -97,6 +97,11 @@ LiveUpscaleReport liveUpscaleProbe(GpuEffects* g, bool again = false);
 // the frame as it always has.
 SDL_Texture* runGpuUpscaleDecoded(GpuEffects* g, int slot, void* texture2D, int subresource, int srcW, int srcH,
                                   int w, int h, unsigned colorspace);
+// What upscaling `slot`'s frames costs on the card, in ms a frame (smoothed;
+// 0 until measured). Timestamp queries, read frames later, never waited for.
+double liveUpscaleGpuMs(GpuEffects* g, int slot);
+// Measure afresh (after the output stopped upscaling a while).
+void resetLiveUpscaleGpuTime(GpuEffects* g, int slot);
 // For --live-upscale-check: the probe on EVERY graphics card in the machine
 // (not only the one the desk draws on), on `nv12` (w x h; empty: a built-in
 // test picture). With `outDir`, each card's two pictures are written there as

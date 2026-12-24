@@ -1615,6 +1615,19 @@
       noteLiveUpscale(deckIndex, cue, LiveUpscaleSeen::NoUpscaler, 1.0, report.engine);
       return false;
     }
+    // TOO SLOW HERE: the upscaler took more than half of this output's frame
+    // on the card, so the output draws the clip without it for 30 s, then
+    // tries again. An enhancement must never cost the show a frame.
+    const double frameMs = 1000.0 / (rt.presentTargetHz > 1.0 ? rt.presentTargetHz : 60.0);
+    if (auto until = rt.liveUpscaleBackoffUntilMs.find(deckIndex); until != rt.liveUpscaleBackoffUntilMs.end()) {
+      if (SDL_GetTicks() < until->second) {
+        noteLiveUpscale(deckIndex, cue, LiveUpscaleSeen::TooSlow, 1.0, report.engine,
+                        rt.liveUpscaleBackoffGpuMs[deckIndex], frameMs);
+        return false;
+      }
+      rt.liveUpscaleBackoffUntilMs.erase(until);   // try again, measured afresh
+      deckboy::gpu::resetLiveUpscaleGpuTime(rt.gpuEffects, deckIndex);
+    }
     const int w = static_cast<int>(std::lround(frame.width * scale)) & ~1;
     const int h = static_cast<int>(std::lround(frame.height * scale)) & ~1;
     auto& ran = rt.layerGpuFxRan[deckIndex];
@@ -1637,6 +1650,22 @@
       noteLiveUpscale(deckIndex, cue, LiveUpscaleSeen::Failed, 1.0, report.engine);
       return false;
     }
+    const double gpuMs = deckboy::gpu::liveUpscaleGpuMs(rt.gpuEffects, deckIndex);
+    if (gpuMs > frameMs * 0.5) {
+      rt.liveUpscaleBackoffUntilMs[deckIndex] = SDL_GetTicks() + 30000;
+      rt.liveUpscaleBackoffGpuMs[deckIndex] = gpuMs;
+      char cost[48];
+      std::snprintf(cost, sizeof(cost), "%.1f", gpuMs);
+      char period[48];
+      std::snprintf(period, sizeof(period), "%.1f", frameMs);
+      triggerToast(deckboy::core::i18n::format(
+                     "Live upscale: too slow here ({1} ms of each {2} ms frame on the graphics card). "
+                     "This output shows {3} without it; it tries again in 30 s.",
+                     {cost, period, cue.name}),
+                   ToastKind::Warning, kToastReadableMs);
+      std::cerr << "[live-upscale] " << cue.name << ": " << gpuMs << " ms a frame against " << frameMs
+                << " ms: off for 30 s on this output" << std::endl;
+    }
     float opacity = layerOpacity(deckIndex);
     SDL_BlendMode blend = SDL_BLENDMODE_BLEND;
     opacity *= static_cast<float>(outputCrossfadeGain(stackOutputIndex, stackIndex, blend));
@@ -1648,7 +1677,7 @@
                                  target, blend, layerWarp, 0, frame.width, frame.height);
     SDL_SetTextureBlendMode(done, SDL_BLENDMODE_BLEND);
     SDL_SetTextureAlphaMod(done, 255);
-    noteLiveUpscale(deckIndex, cue, LiveUpscaleSeen::Upscaling, doneW / frame.width, report.engine);
+    noteLiveUpscale(deckIndex, cue, LiveUpscaleSeen::Upscaling, doneW / frame.width, report.engine, gpuMs, frameMs);
     return true;
   }
 #endif

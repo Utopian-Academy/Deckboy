@@ -419,6 +419,11 @@ struct OutputRuntime {
   // next one, and comparing addresses then kept the old picture up.
   std::map<int, SDL_Texture*> layerHdrTextures;
   std::map<int, std::weak_ptr<const std::vector<std::uint16_t>>> layerHdrBuffers;
+  // LIVE UPSCALE TOO SLOW HERE (drawLiveUpscaled): per playlist, until when
+  // this output draws it without the card's upscaler, and the cost that sent
+  // it there (ms a frame on the card).
+  std::map<int, Uint64> liveUpscaleBackoffUntilMs;
+  std::map<int, double> liveUpscaleBackoffGpuMs;
   std::map<int, int> layerBridgeTextureWidths;
   std::map<int, int> layerBridgeTextureHeights;
   std::map<int, Uint32> layerBridgeTextureFormats;
