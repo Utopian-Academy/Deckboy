@@ -243,12 +243,15 @@ def main():
         made = lines(log, "C")
         note("NAME renames the source", reply.startswith("OK") and made and " ".join(made[-1][1:]) == "Stage left phone", made[-1:])
 
+        destroyed = len(lines(log, "D"))
         reply = pocket.send("NDI OFF")
         time.sleep(0.5)
         count = len(lines(log, "V"))
         time.sleep(1.5)
-        note("OFF destroys the sender and sending stops", reply.startswith("OK") and lines(log, "D") and len(lines(log, "V")) == count,
-             (reply, count, len(lines(log, "V"))))
+        # The replacement tests have already destroyed other senders. This
+        # OFF must destroy its own sender, not pass on an earlier log entry.
+        note("OFF destroys the sender and sending stops", reply.startswith("OK") and len(lines(log, "D")) == destroyed + 1 and
+             len(lines(log, "V")) == count, (reply, destroyed, len(lines(log, "D")), count, len(lines(log, "V"))))
         pocket.send("NDI ON")
         time.sleep(0.5)
     finally:
@@ -258,7 +261,8 @@ def main():
         time.sleep(2.0)
         st = ndi(pocket)
         note("after a restart: the library and NDI ON are still there",
-             st.get("library") == "yes" and st.get("on") == "yes" and st.get("name") == "Stage left phone", st)
+             st.get("library") == "yes" and st.get("on") == "yes" and st.get("name") == "Stage left phone" and
+             "replacement" in st.get("version", ""), st)
         reply = pocket.send("NDI REMOVE")
         note("REMOVE takes the library away", reply.startswith("OK") and ndi(pocket).get("library") == "no", reply)
     finally:
