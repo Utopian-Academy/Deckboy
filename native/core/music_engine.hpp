@@ -484,7 +484,10 @@ class Engine {
     if (ch < 0 || ch >= kMaxChannels || !song_) return;
     const Instrument* I = song_->instrument(inst);
     const InstrumentMedia* m = media(inst);
-    if (!I || !m || !m->sound) return;
+    if (!I || (I->plugin.empty() && (!m || !m->sound))) return;
+    // A VSTi makes its own sound; the optional clip is only for its tile.
+    static const InstrumentMedia none {};
+    const InstrumentMedia& mm = m ? *m : none;
     const double t = now_ + 0.005;
     auto& list = voices_[static_cast<std::size_t>(ch)];
     if (preview_[static_cast<std::size_t>(ch)] >= 0) {
@@ -492,7 +495,7 @@ class Engine {
         if (v.id == preview_[static_cast<std::size_t>(ch)]) v.cut(t, 0.006);
       }
     }
-    Voice v = makeVoice(*I, inst, *m, ch, t, rateFor(*I, note), 1.0, 0x80, note, tickSeconds(currentBpm()),
+    Voice v = makeVoice(*I, inst, mm, ch, t, rateFor(*I, note), 1.0, 0x80, note, tickSeconds(currentBpm()),
                         fromStart ? 0.0 : hitPos(*I), -kNever);
     preview_[static_cast<std::size_t>(ch)] = v.id;
     addVoice(ch, std::move(v));

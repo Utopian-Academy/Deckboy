@@ -350,6 +350,127 @@ void checkLatePluginNotes() {
   }
 }
 
+// The desktop calls this same entry point for tracker keyboard audition and
+// Play/Play from start. A plugin-only instrument has no decoded sample.
+void checkPluginPreviewNotes() {
+  {
+    LateNotePlayer p;
+    auto k = p.attach();
+    p.e.previewNote(1, 0, 48);
+    auto out = p.render(2400);
+    checkNoteTrace(k->heard.size() == 1 && k->heard[0].on && k->heard[0].key == 60 &&
+                   k->held.size() == 1 && !noteOutputSilent(out),
+                   "plugin-only instrument auditions without a media record", *k);
+    p.e.previewRelease(0);
+    p.render(4800);
+    checkNoteTrace(k->heard.size() == 2 && !k->heard[1].on &&
+                   k->heard[1].id == k->heard[0].id && k->held.empty() && k->orphanOff == 0,
+                   "plugin-only audition releases the same note ID", *k);
+  }
+  {
+    // App::musicMediaFor returns an empty record if the plugin has no clip.
+    LateNotePlayer p;
+    p.e.setMedia(1, InstrumentMedia {});
+    auto k = p.attach();
+    p.e.previewNote(1, 0, 48, true);
+    auto out = p.render(2400);
+    checkNoteTrace(k->heard.size() == 1 && k->heard[0].on &&
+                   k->held.size() == 1 && !noteOutputSilent(out),
+                   "plugin-only Play from start auditions with empty media", *k);
+    p.e.previewRelease(0);
+    p.render(4800);
+  }
+  {
+    // A plugin's optional video is not needed for its sound.
+    LateNotePlayer p;
+    p.s.instruments[0].video = "fixture-pending.mp4";
+    p.e.setMedia(1, InstrumentMedia {});
+    auto k = p.attach();
+    p.e.previewNote(1, 0, 48);
+    auto out = p.render(2400);
+    checkNoteTrace(k->heard.size() == 1 && k->held.size() == 1 && !noteOutputSilent(out),
+                   "VSTi auditions while its optional video is still being read", *k);
+    p.e.previewRelease(0);
+    p.render(4800);
+  }
+  {
+    // Press the audition key while the plugin opens, then attach while held.
+    LateNotePlayer p;
+    p.e.previewNote(1, 0, 48);
+    p.render(4800);
+    auto k = p.attach();
+    auto out = p.render(2400);
+    p.e.previewRelease(0);
+    p.render(4800);
+    checkNoteTrace(k->heard.size() == 2 && k->heard[0].on && !k->heard[1].on &&
+                   k->heard[0].id == k->heard[1].id && k->held.empty() &&
+                   k->orphanOff == 0 && !noteOutputSilent(out),
+                   "held audition plays when an instrument becomes available", *k);
+  }
+  {
+    LateNotePlayer p;
+    p.e.previewNote(1, 0, 48);
+    p.render(2400);
+    p.e.previewRelease(0);
+    p.render(4800);
+    auto k = p.attach();
+    auto out = p.render(2400);
+    checkNoteTrace(k->heard.empty() && k->held.empty() && noteOutputSilent(out),
+                   "released audition is not replayed when a plugin joins late", *k);
+  }
+  {
+    LateNotePlayer p;
+    auto k = p.attach();
+    p.e.previewNote(1, 0, 48);
+    p.render(2400);
+    p.e.previewNote(1, 0, 60);
+    p.render(2400);
+    p.e.previewRelease(0);
+    p.render(4800);
+    checkNoteTrace(k->heard.size() == 4 && k->heard[0].on && !k->heard[1].on &&
+                   k->heard[2].on && !k->heard[3].on &&
+                   k->heard[0].id == k->heard[1].id && k->heard[2].id == k->heard[3].id &&
+                   k->heard[1].frame == k->heard[2].frame &&
+                   k->held.empty() && k->orphanOff == 0,
+                   "plugin keyboard retrigger releases old ID before the new one", *k);
+  }
+  {
+    LateNotePlayer p;
+    auto k = p.attach();
+    p.e.previewNote(1, 0, 48);
+    p.e.previewRelease(0);
+    auto out = p.render(2400);
+    checkNoteTrace(k->heard.empty() && k->held.empty() && noteOutputSilent(out),
+                   "zero-duration keyboard tap does not strand a VSTi note", *k);
+  }
+  {
+    LateNotePlayer p;
+    p.s.instruments[0].plugin.clear();
+    p.s.instruments[0].video = "fixture-pending.mp4";
+    p.e.previewNote(1, 0, 48);
+    check(p.e.activeVoices() == 0 && noteOutputSilent(p.render(2400)),
+          "ordinary sample preview still waits for a media record");
+    p.e.setMedia(1, InstrumentMedia {});
+    p.e.previewNote(1, 0, 48);
+    check(p.e.activeVoices() == 0 && noteOutputSilent(p.render(2400)),
+          "ordinary sample preview still waits for decoded audio");
+  }
+  {
+    LateNotePlayer p;
+    p.s.instruments[0].plugin.clear();
+    p.s.instruments[0].video = "fixture-decoded.mp4";
+    auto sound = std::make_shared<Sound>();
+    sound->rate = kRate;
+    sound->pcm.assign(static_cast<std::size_t>(kRate) * 2, 0.1f);
+    p.e.setMedia(1, InstrumentMedia {sound, nullptr});
+    p.e.previewNote(1, 0, 48);
+    check(!noteOutputSilent(p.render(2400)), "decoded ordinary sample auditions as before");
+    p.e.previewRelease(0);
+    auto out = p.render(4800);
+    check(peakBetween(out, 0.04, 0.09) < 1e-6, "ordinary sample preview still releases");
+  }
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -743,6 +864,7 @@ int main(int argc, char** argv) {
   }
 
   checkLatePluginNotes();
+  checkPluginPreviewNotes();
 
   std::cout << (checks - failures) << " of " << checks << " music tracker checks passed\n";
   return failures == 0 ? 0 : 1;

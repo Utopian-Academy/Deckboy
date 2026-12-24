@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Tracker
+- Fixed: **plugin-only tracker instruments audition from the keyboard and Play/Play from start even without a decoded clip.** An optional clip can still load independently; ordinary sample instruments still wait for decoded audio.
 - Fixed: **a late-loading tracker instrument can no longer leave an expired or sub-sample note stuck.** Notes with no audible sample interval are skipped; valid held notes and retriggers retain their timing.
 - Fixed: **RENDER skips and names a VST3 that refuses both its offline and realtime setup, deactivation or reactivation.** It is no longer added to the render rack or included in its latency calculation. A plug-in that supports realtime fallback still renders normally.
 - Fixed: **VST3s that refuse initialization, setup or activation are closed only through their completed stages.** Optional failed controllers are released without terminating an uninitialized object, and only successful connection directions are disconnected. A partially opened plug-in can no longer receive invalid stop/deactivate calls just because its processor interface exists.
