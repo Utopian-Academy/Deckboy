@@ -26,7 +26,7 @@
       <p class="school-kicker"><span class="school-lamp" aria-hidden="true"></span> THE UTOPIAN ACADEMY / VIDEO CLASS 01</p>
       <h1>A brief history<br>of video<span class="school-pink">.</span></h1>
       <p>Every moving picture has a signal path. Come into the control room with Dr. Pixel and Prof. Video: follow that path from the first scanned image to the screen at the other end of the venue.</p>
-      <a class="school-button" href="#timeline">Start class <span aria-hidden="true">↓</span></a>
+      <a class="school-button" href="#timeline">Start class <span aria-hidden="true">↓</span></a> <a class="school-guide-link" href="#field-guide">Field guide →</a>
     </div>
     <div class="school-monitor">
       <div class="school-monitor-label"><span>PROGRAM / 01</span><span>● ON AIR</span></div>
@@ -175,8 +175,46 @@
     </div>
     <noscript><p>The illustrations above show their starting states. Enable JavaScript to use the four interactive models.</p></noscript>
   </section>
+  <section class="school-unit" id="field-guide" aria-labelledby="field-guide-title">
+    <p class="school-kicker">PART 03 / THE VIDEO OPERATOR'S FIELD GUIDE</p>
+    <h2 id="field-guide-title">Read the signal, not just the plug</h2>
+    <p class="school-lead">A cable's shape tells you how it connects. It does not, on its own, tell you what signal it carries, at what rate, or whether the other end can display it.</p>
+    <div class="school-signalpath" aria-label="A common video signal path">
+      <div><b>SOURCE</b><span>Camera / playback</span></div><span class="school-arrow" aria-hidden="true">→</span>
+      <div><b>TRANSPORT</b><span>Cable / network</span></div><span class="school-arrow" aria-hidden="true">→</span>
+      <div><b>PROCESS</b><span>Router / scaler</span></div><span class="school-arrow" aria-hidden="true">→</span>
+      <div><b>DESTINATION</b><span>Display / stage</span></div>
+    </div>
+    <h3 class="school-subhead">What is in the cable box?</h3>
+    <div class="school-guide-grid">
+      <article><p class="school-tag">BNC / SDI</p><h4>Broadcast coax</h4><p>The locking BNC connector is common on professional SDI equipment. Use the appropriate 75-ohm video cable and connector for the actual signal rate. 3G, 6G and 12G are different link-rate classes, not merely plug shapes.</p><p class="school-source"><a href="https://www.smpte.org/blog/sdi-ip-evolution-distribution">SMPTE</a> · <a href="https://www.belden.com/products/cable/broadcast-cable/sdi-video-coax-cable/4505rx5">Example rated coax</a></p></article>
+      <article><p class="school-tag">HDMI / TYPE A</p><h4>Source to screen</h4><p>Digital picture and audio, plus capability negotiation. Cable certification, source output and sink input all matter. The smallest connector or most expensive cable does not change what the connected devices support.</p><p class="school-source"><a href="https://www.hdmi.org/resource/cables">HDMI cable certification</a></p></article>
+      <article><p class="school-tag">DISPLAYPORT / USB-C</p><h4>The shape is not the signal</h4><p>DisplayPort is another digital display interface. USB-C can carry DisplayPort through Alt Mode on devices that implement it; a USB-C socket alone does not promise video output. A dock or converter can be another limitation in the path.</p><p class="school-source"><a href="https://www.displayport.org/faq/">VESA/DisplayPort FAQ</a></p></article>
+      <article><p class="school-tag">RJ45 / FIBRE / IP</p><h4>A network is a transport</h4><p>Network links can carry many streams. NDI and managed ST 2110 use different protocol and timing approaches; the same connector does not make them interchangeable. Capacity, congestion, clocking and multicast configuration all matter.</p><p class="school-source"><a href="https://www.smpte.org/standards/st2110">SMPTE ST 2110</a> · <a href="ndi.html">Deckboy NDI guide</a></p></article>
+      <article><p class="school-tag">VGA / DVI / LEGACY</p><h4>Adapt or convert?</h4><p>VGA carries analogue RGB with sync. DVI has digital and, on some variants, analogue signals. A passive adapter can only rearrange signals already present; changing analogue video to a digital protocol requires suitable conversion electronics.</p><p class="school-source"><a href="https://www.displayport.org/faq/">DisplayPort adapter guide</a></p></article>
+      <article><p class="school-tag">EDID / THE HANDSHAKE</p><h4>What the screen says it can do</h4><p>Extended Display Identification Data advertises a display's supported timings and capabilities to the source. A router, scaler or emulator can present an EDID instead. That influences mode selection; it is not proof of the actual active signal or display quality.</p><p class="school-source"><a href="https://www.extron.com/article/uedid">Extron's EDID explanation</a></p></article>
+    </div>
+    <aside class="school-takeaway"><b>DR. PIXEL:</b> A wall that is black isn't necessarily missing a cable. Start at the source, read its actual output mode, then check each receiver in order. Do not change EDID, routing or timing in the middle of a live show just to see what happens.</aside>
+    <h3 class="school-subhead">Read a spec sheet like a signal operator</h3>
+    <div class="school-spec"><p class="school-code">1920 × 1080p / 59.94 / 10-bit / Y′CbCr 4:2:2 / BT.709 / narrow</p>
+      <dl>
+        <div><dt>1920 × 1080</dt><dd>Active raster. How many picture samples fit across and down; not the physical size of the screen.</dd></div>
+        <div><dt>p / 59.94</dt><dd>Progressive scan, approximately 59.94 full pictures per second (60 ÷ 1.001). 60.000 is a separate rate. An interlaced system has fields; it does not necessarily deliver one full frame for each field.</dd></div>
+        <div><dt>10-bit</dt><dd>Quantization depth. More available code values than eight-bit, not automatically HDR and not a change in resolution.</dd></div>
+        <div><dt>4:2:2</dt><dd>Chroma subsampling. For this representation, horizontal colour-difference samples are spaced apart while luminance remains sampled at each picture position. 4:4:4 retains full chroma resolution; 4:2:0 also reduces vertical chroma sampling.</dd></div>
+        <div><dt>BT.709</dt><dd>HDTV picture and colour parameters. This is not a codec and not the name of a cable. BT.2100 defines HDR television parameters using PQ or HLG.</dd></div>
+        <div><dt>Narrow range</dt><dd>Nominal ten-bit luma black/white are code 64 and 940, rather than full-range 0–1023. Preserve the intended range across conversion to avoid crushed blacks or grey blacks.</dd></div>
+      </dl><p class="school-source">References: <a href="https://www.itu.int/rec/R-REC-BT.709">ITU-R BT.709</a> · <a href="https://www.itu.int/net/pressoffice/press_releases/2016/27.aspx">ITU-R BT.2100 HDR</a>.</p>
+    </div>
+    <h3 class="school-subhead">When the picture tricks your eye</h3>
+    <div class="school-guide-grid school-eye-grid">
+      <article><p class="school-tag">TIME / APPARENT MOTION</p><h4>Frames are still. Motion isn't.</h4><p>Successive images at different positions can be perceived as motion. The visual system interprets changes over space and time; it isn't simply a picture lingering in the eye. Lower frame rates, duplicated frames and uneven presentation change how movement feels.</p><p class="school-source"><a href="https://pubmed.ncbi.nlm.nih.gov/17685816/">Gepshtein and Kubovy, Journal of Vision (2007)</a></p></article>
+      <article><p class="school-tag">SPACE / MOIRÉ</p><h4>Two grids, one unexpected pattern</h4><p>A camera sensor sampling a closely spaced LED pixel grid can produce a larger interference pattern. Change framing, distance or optical focus deliberately; diagnose this separately from flicker, rolling shutter or LED scan timing.</p><p class="school-source"><a href="shooting-led.html">Shooting an LED wall</a> · <a href="led-wall.html">LED wall test patterns</a></p></article>
+    </div>
+    <p class="school-source">Explore next: <a href="screen-check.html">screen check</a> · <a href="latency.html">frame budget and latency</a> · <a href="specs.html">Deckboy specifications</a> · <a href="test-patterns.html">test patterns</a>.</p>
+  </section>
   <section class="school-unit school-next" aria-labelledby="next-title">
-    <p class="school-kicker">PART 03 / YOUR FIRST REAL SIGNAL PATH</p>
+    <p class="school-kicker">PART 04 / YOUR FIRST REAL SIGNAL PATH</p>
     <h2 id="next-title">Now open the desk.</h2>
     <div class="school-checks">
       <div><strong>1 / SOURCE</strong><p>Open Deckboy and create a built-in test pattern cue. Check the preview.</p></div>

@@ -115,3 +115,33 @@
   .school-testcard { min-height: 180px; }
 }
 @media (prefers-reduced-motion: reduce) { .school *, .school *::before, .school *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+.school-guide-link { display: inline-block; margin: 1rem 0 0 .5rem; font-size: .85rem; }
+.school-signalpath { display: grid; grid-template-columns: repeat(3,minmax(0,1fr) auto) minmax(0,1fr); align-items: center; gap: .5rem; margin: 1rem 0 1.75rem; }
+.school-signalpath div { background: #0b2412; border: 1px solid var(--school-border); padding: .65rem; min-width: 0; }
+.school-signalpath b { font-size: .78rem; display: block; color: var(--school-accent); }
+.school-signalpath div span { font-size: .76rem; display: block; color: var(--school-white); overflow-wrap: anywhere; }
+.school-arrow { font-weight: bold; color: var(--school-accent); }
+.school-subhead { font: bold clamp(1.15rem,2vw,1.4rem)/1.4 var(--mono); margin: 1.3rem 0 .7rem; color: var(--school-white); }
+.school-guide-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .8rem; margin: 1rem 0; }
+.school-guide-grid article { padding: 1rem; border: 1px solid var(--school-border); background: var(--school-panel); min-width: 0; }
+.school-guide-grid h4 { font: bold 1rem/1.4 var(--mono); margin: .35rem 0 .55rem; color: var(--school-white); }
+.school-guide-grid article p:not(.school-tag) { font-size: .86rem; margin: .5rem 0; }
+.school-guide-grid .school-tag { color: var(--school-accent); }
+.school-eye-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.school-spec { padding: 1rem; background: var(--school-panel); border-left: 3px solid var(--school-accent); }
+.school-code { color: var(--school-accent); font-weight: bold; overflow-wrap: anywhere; border-bottom: 1px solid var(--school-border); padding-bottom: .8rem; }
+.school-spec dl > div { display: grid; grid-template-columns: minmax(0,132px) minmax(0,1fr); gap: .8rem; border-bottom: 1px solid #648451; padding: .65rem 0; font-size: .88rem; }
+.school-spec dt { color: var(--school-accent); font-weight: bold; }
+.school-spec dd { color: var(--school-white); }
+.school-spec .school-source { margin-top: .8rem; }
+@media(max-width:760px) {
+  .school-guide-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .school-signalpath { grid-template-columns: 1fr; justify-items: stretch; }
+  .school-arrow { text-align: center; transform: rotate(90deg); }
+}
+@media(max-width:430px) {
+  .school-guide-grid { grid-template-columns: 1fr; }
+  .school-spec dl > div { grid-template-columns: 1fr; gap: .2rem; }
+  .school-guide-link { margin-left: 0; }
+}
