@@ -6580,3 +6580,7 @@ This backup is live: RE-ARM first	این پشتیبان زنده است: اول 
 Waiting for the desk's show	در انتظار نمایش میز
 The desk was silent for {1} s	میز {1} ث ساکت بود
 A backup fetches the media itself.	پشتیبان رسانه‌ها را خودش می‌آورد.
+BACKUP: DARK, {1} FRAMES OFF	پشتیبان: تاریک، {1} فریم اختلاف
+Dark and silent, {1} frames from the desk	تاریک و بی‌صدا، {1} فریم دور از میز
+RE-ARM puts this phone back to dark, following the desk.	آماده‌سازی مجدد این گوشی را دوباره تاریک می‌کند تا میز را دنبال کند.
+RE-ARM waits for the desk to lead again.	آماده‌سازی مجدد منتظر می‌ماند تا میز دوباره هدایت کند.

@@ -6568,3 +6568,7 @@ This backup is live: RE-ARM first	Цей резерв в ефірі: сперш�
 Waiting for the desk's show	Очікування шоу з пульта
 The desk was silent for {1} s	Пульт мовчав {1} с
 A backup fetches the media itself.	Резерв сам завантажує медіа.
+BACKUP: DARK, {1} FRAMES OFF	РЕЗЕРВ: ТЕМНО, РОЗБІЖНІСТЬ {1} КАДР.
+Dark and silent, {1} frames from the desk	Темно й тихо, {1} кадр. від пульта
+RE-ARM puts this phone back to dark, following the desk.	ЗВЕСТИ ЗНОВУ знову гасить цей телефон, він слідує за пультом.
+RE-ARM waits for the desk to lead again.	ЗВЕСТИ ЗНОВУ чекає, поки пульт знову поведе.

@@ -6527,3 +6527,7 @@ This backup is live: RE-ARM first	E respaldo aki ta bibu: REARMA promé
 Waiting for the desk's show	Ta warda e show di e mesa
 The desk was silent for {1} s	E mesa a keda ketu {1} s
 A backup fetches the media itself.	Un respaldo ta haña e media su mes.
+BACKUP: DARK, {1} FRAMES OFF	RESPALDO: SKUR, {1} CUADRO DI DIFERENSIA
+Dark and silent, {1} frames from the desk	Skur i ketu, {1} cuadro for di e mesa
+RE-ARM puts this phone back to dark, following the desk.	REARMA ta pone e telefon aki skur atrobe, siguiendo e mesa.
+RE-ARM waits for the desk to lead again.	REARMA ta warda te ora e mesa guia atrobe.

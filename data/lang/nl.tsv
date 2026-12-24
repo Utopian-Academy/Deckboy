@@ -6484,3 +6484,7 @@ This backup is live: RE-ARM first	Deze back-up is live: eerst OPNIEUW GEREED
 Waiting for the desk's show	Wacht op de show van de regietafel
 The desk was silent for {1} s	De regietafel was {1} s stil
 A backup fetches the media itself.	Een back-up haalt de media zelf op.
+BACKUP: DARK, {1} FRAMES OFF	BACK-UP: DONKER, {1} FRAMES ERNAAST
+Dark and silent, {1} frames from the desk	Donker en stil, {1} frames van de regietafel
+RE-ARM puts this phone back to dark, following the desk.	OPNIEUW GEREED maakt deze telefoon weer donker en volgt de regietafel.
+RE-ARM waits for the desk to lead again.	OPNIEUW GEREED wacht tot de regietafel weer leidt.

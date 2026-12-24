@@ -6546,3 +6546,7 @@ This backup is live: RE-ARM first	Bản dự phòng này đang trực tiếp: S�
 Waiting for the desk's show	Đang chờ show của bàn
 The desk was silent for {1} s	Bàn im lặng {1} giây
 A backup fetches the media itself.	Bản dự phòng tự lấy media.
+BACKUP: DARK, {1} FRAMES OFF	DỰ PHÒNG: TỐI, LỆCH {1} KHUNG
+Dark and silent, {1} frames from the desk	Tối và im, lệch bàn {1} khung
+RE-ARM puts this phone back to dark, following the desk.	SẴN SÀNG LẠI làm điện thoại này tối lại và theo bàn.
+RE-ARM waits for the desk to lead again.	SẴN SÀNG LẠI chờ bàn dẫn lại.

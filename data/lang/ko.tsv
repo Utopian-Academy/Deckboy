@@ -6566,3 +6566,7 @@ This backup is live: RE-ARM first	이 백업은 라이브 중: 먼저 재준비
 Waiting for the desk's show	콘솔의 쇼를 기다리는 중
 The desk was silent for {1} s	콘솔이 {1}초 동안 조용했습니다
 A backup fetches the media itself.	백업은 미디어를 스스로 가져옵니다.
+BACKUP: DARK, {1} FRAMES OFF	백업: 어둡게, {1}프레임 차이
+Dark and silent, {1} frames from the desk	어둡고 조용히, 콘솔과 {1}프레임 차이
+RE-ARM puts this phone back to dark, following the desk.	재준비하면 이 휴대폰이 다시 어두워지고 콘솔을 따릅니다.
+RE-ARM waits for the desk to lead again.	재준비는 콘솔이 다시 이끌 때까지 기다립니다.

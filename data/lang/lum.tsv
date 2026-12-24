@@ -6579,3 +6579,7 @@ This backup is live: RE-ARM first	Gurwia nakae lumo: NOVPONI prima
 Waiting for the desk's show	Spera vekarana dekadora
 The desk was silent for {1} s	Dekadora silen {1} s
 A backup fetches the media itself.	Gurwia tira medio sui.
+BACKUP: DARK, {1} FRAMES OFF	GURWIA: NOKTA, {1} KADRI FORA
+Dark and silent, {1} frames from the desk	Nokta e silen, {1} kadri da dekadora
+RE-ARM puts this phone back to dark, following the desk.	NOVPONI fa fonora nakae nokta ankor, seka dekadora.
+RE-ARM waits for the desk to lead again.	NOVPONI spera dekadora guida ankor.

@@ -6562,3 +6562,7 @@ This backup is live: RE-ARM first	Този резервен е на живо: п
 Waiting for the desk's show	Чака шоуто от пулта
 The desk was silent for {1} s	Пултът мълча {1} с
 A backup fetches the media itself.	Резервният сам изтегля медията.
+BACKUP: DARK, {1} FRAMES OFF	РЕЗЕРВЕН: ТЪМНО, {1} КАДЪРА РАЗЛИКА
+Dark and silent, {1} frames from the desk	Тъмно и тихо, на {1} кадъра от пулта
+RE-ARM puts this phone back to dark, following the desk.	ПРЕВЪОРЪЖИ пак затъмнява телефона и той следва пулта.
+RE-ARM waits for the desk to lead again.	ПРЕВЪОРЪЖИ чака пултът пак да води.

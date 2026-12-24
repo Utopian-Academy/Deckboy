@@ -6564,3 +6564,7 @@ This backup is live: RE-ARM first	ئەم یەدەگە ڕاستەوخۆیە: سە
 Waiting for the desk's show	چاوەڕوانی نمایشی مێزەکە
 The desk was silent for {1} s	مێزەکە {1} چ بێدەنگ بوو
 A backup fetches the media itself.	یەدەگ خۆی میدیاکە دەهێنێت.
+BACKUP: DARK, {1} FRAMES OFF	یەدەگ: تاریک، {1} فرەیم جیاوازی
+Dark and silent, {1} frames from the desk	تاریک و بێدەنگ، {1} فرەیم دوور لە مێزەکە
+RE-ARM puts this phone back to dark, following the desk.	ئامادەکردنەوە ئەم مۆبایلە دیسان تاریک دەکات و شوێن مێزەکە دەکەوێت.
+RE-ARM waits for the desk to lead again.	ئامادەکردنەوە چاوەڕێ دەکات تا مێزەکە دیسان ڕێبەری بکات.

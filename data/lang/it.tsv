@@ -6517,3 +6517,7 @@ This backup is live: RE-ARM first	Questo backup è in onda: prima RIARMA
 Waiting for the desk's show	In attesa dello show della console
 The desk was silent for {1} s	La console è rimasta muta per {1} s
 A backup fetches the media itself.	Un backup scarica da sé i media.
+BACKUP: DARK, {1} FRAMES OFF	BACKUP: AL BUIO, {1} FOTOGRAMMI FUORI
+Dark and silent, {1} frames from the desk	Buio e muto, a {1} fotogrammi dalla console
+RE-ARM puts this phone back to dark, following the desk.	RIARMA rimette al buio questo telefono, che segue la console.
+RE-ARM waits for the desk to lead again.	RIARMA aspetta che la console torni a guidare.

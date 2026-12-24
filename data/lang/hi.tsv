@@ -6569,3 +6569,7 @@ This backup is live: RE-ARM first	यह बैकअप लाइव है: �
 Waiting for the desk's show	डेस्क के शो का इंतज़ार
 The desk was silent for {1} s	डेस्क {1} से. चुप रहा
 A backup fetches the media itself.	बैकअप मीडिया ख़ुद लाता है।
+BACKUP: DARK, {1} FRAMES OFF	बैकअप: अंधेरा, {1} फ़्रेम का अंतर
+Dark and silent, {1} frames from the desk	अंधेरा और चुप, डेस्क से {1} फ़्रेम दूर
+RE-ARM puts this phone back to dark, following the desk.	फिर तैयार करें इस फ़ोन को फिर अंधेरा कर डेस्क के साथ लाता है।
+RE-ARM waits for the desk to lead again.	फिर तैयार करें डेस्क के फिर नेतृत्व करने का इंतज़ार करता है।

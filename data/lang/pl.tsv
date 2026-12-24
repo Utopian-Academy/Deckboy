@@ -6532,3 +6532,7 @@ This backup is live: RE-ARM first	Ta rezerwa jest na żywo: najpierw UZBRÓJ ZN�
 Waiting for the desk's show	Czeka na spektakl z pulpitu
 The desk was silent for {1} s	Pulpit milczał {1} s
 A backup fetches the media itself.	Rezerwa sama pobiera media.
+BACKUP: DARK, {1} FRAMES OFF	REZERWA: CIEMNO, {1} KLATEK RÓŻNICY
+Dark and silent, {1} frames from the desk	Ciemno i cicho, {1} klatek od pulpitu
+RE-ARM puts this phone back to dark, following the desk.	UZBRÓJ ZNÓW znów wygasza ten telefon, który podąża za pulpitem.
+RE-ARM waits for the desk to lead again.	UZBRÓJ ZNÓW czeka, aż pulpit znów poprowadzi.

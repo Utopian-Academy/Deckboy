@@ -6486,3 +6486,7 @@ This backup is live: RE-ARM first	Ce secours est en direct : RÉARMER d'abord
 Waiting for the desk's show	En attente du spectacle du pupitre
 The desk was silent for {1} s	Le pupitre est resté muet {1} s
 A backup fetches the media itself.	Un secours récupère lui-même les médias.
+BACKUP: DARK, {1} FRAMES OFF	SECOURS : SOMBRE, {1} IMAGES D'ÉCART
+Dark and silent, {1} frames from the desk	Sombre et muet, à {1} images du pupitre
+RE-ARM puts this phone back to dark, following the desk.	RÉARMER rend ce téléphone de nouveau sombre, à la suite du pupitre.
+RE-ARM waits for the desk to lead again.	RÉARMER attend que le pupitre mène de nouveau.

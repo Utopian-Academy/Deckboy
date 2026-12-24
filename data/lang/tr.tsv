@@ -6556,3 +6556,7 @@ This backup is live: RE-ARM first	Bu yedek canlı: önce TEKRAR HAZIRLA
 Waiting for the desk's show	Masanın gösterisi bekleniyor
 The desk was silent for {1} s	Masa {1} sn sessiz kaldı
 A backup fetches the media itself.	Yedek medyayı kendisi alır.
+BACKUP: DARK, {1} FRAMES OFF	YEDEK: KARANLIK, {1} KARE KAYMA
+Dark and silent, {1} frames from the desk	Karanlık ve sessiz, masadan {1} kare uzakta
+RE-ARM puts this phone back to dark, following the desk.	TEKRAR HAZIRLA bu telefonu yeniden karartır, masayı takip eder.
+RE-ARM waits for the desk to lead again.	TEKRAR HAZIRLA masanın yeniden yönetmesini bekler.
