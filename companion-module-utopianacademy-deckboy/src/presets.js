@@ -198,6 +198,12 @@ function buildAll() {
 	}
 	button('room_off', 'Room', "Deck 1's sound to its own outputs", 'ROOM\\nOFF', 'room_state', { deck: 1, what: 'off' }, [], '14')
 
+	// ── The media encoder ──
+	button('encode_selected', 'Encoder', 'Convert the selected cues', 'CON\\nVERT', 'encode_convert', { which: 'selected' }, [], '14')
+	button('encode_all', 'Encoder', 'Convert every clip that needs it', 'CONVERT\\nALL', 'encode_convert', { which: 'all' }, [], '14')
+	button('encode_pause', 'Encoder', 'Pause the queue, or go on', 'QUEUE\\nPAUSE', 'encode_queue', { what: 'pause' }, [], '14')
+	button('encode_back', 'Encoder', 'The selected cues play their original files', 'USE\\nORIGINAL', 'encode_back', {}, [], '14')
+
 	// ── The music tracker ──
 	const TRACKER = 'Music tracker'
 	button('tracker_play', TRACKER, 'Play the song', 'SONG\\nPLAY', 'tracker_song', { what: 'play' }, [

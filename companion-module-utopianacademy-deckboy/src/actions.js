@@ -2969,6 +2969,85 @@ export function buildActions(self) {
 				await withDeck(options, `UPSCALE ${scale} ${choice(options.model, 'general')}`)
 			},
 		},
+		encode_convert: {
+			name: 'Encoder: convert clips',
+			description:
+				"Queues the selected cues, or every clip this computer can't play smoothly, with the settings on the Encoder page. A cue on air changes to its copy once it is off.",
+			options: [
+				deckOption,
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Which',
+					id: 'which',
+					default: 'selected',
+					choices: [
+						{ id: 'selected', label: 'The selected cues' },
+						{ id: 'all', label: 'Every clip that needs it' },
+					],
+				},
+			],
+			callback: async ({ options }) => {
+				if (options.which === 'all') send('ENCODEALL')
+				else await withDeck(options, 'ENCODE')
+			},
+		},
+		encode_goal: {
+			name: 'Encoder: what the copies are for',
+			description: 'The first row of the Encoder page. Needs the Deckboy version after 0.99.437.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'For',
+					id: 'goal',
+					default: 'play',
+					choices: [
+						{ id: 'play', label: 'Playing smoothly' },
+						{ id: 'alpha', label: 'Keeping transparency' },
+						{ id: 'scratch', label: 'Jumping and reverse' },
+						{ id: 'editor', label: 'Sending to an editor' },
+						{ id: 'small', label: 'A small file' },
+						{ id: 'sound', label: 'Sound only' },
+					],
+				},
+			],
+			callback: ({ options }) => send(`ENCODEGOAL ${String(options.goal ?? 'play')}`),
+		},
+		encode_preset: {
+			name: 'Encoder: use a preset',
+			description: 'One of your own from the Encoder page (the Deckboy version after 0.99.437), or delivery, proxy, match or datamosh.',
+			options: [{ type: 'textinput', label: 'Preset name', id: 'name', default: 'delivery', useVariables: true }],
+			callback: ({ options }) => {
+				const name = required(options.name, 'Preset name')
+				if (name) send(`ENCODEPRESET ${name}`)
+			},
+		},
+		encode_queue: {
+			name: 'Encoder: the queue',
+			description: 'Cancel needs the Deckboy version after 0.99.437.',
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Do',
+					id: 'what',
+					default: 'pause',
+					choices: [
+						{ id: 'pause', label: 'Pause, or go on' },
+						{ id: 'cancel', label: 'Cancel every job' },
+					],
+				},
+			],
+			callback: ({ options }) => send(options.what === 'cancel' ? 'ENCODECANCEL' : 'ENCODEPAUSE'),
+		},
+		encode_back: {
+			name: 'Encoder: back to the original file',
+			description:
+				'The selected cues play the files they had before the encoder. Not while they are on air. Needs the Deckboy version after 0.99.437.',
+			options: [deckOption],
+			callback: ({ options }) => withDeck(options, 'ENCODEBACK'),
+		},
 		room_place: {
 			name: 'Room: move a sound there',
 			description:

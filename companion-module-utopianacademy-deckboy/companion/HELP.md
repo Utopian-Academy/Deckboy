@@ -60,6 +60,8 @@ New in 1.3.0, for the Deckboy version after 0.99.437:
   scoreboard.
 - **End action:** what the selected cue does at its end, **Goto** a cue included.
 - **AI upscale:** a sharper, bigger copy of the selected clip.
+- **Encoder:** convert the selected cues or every clip that needs it, say what the copies are for, use
+  a preset, pause or cancel the queue, and put a cue back on its original file.
 - **Room:** place the sound on a deck in the room, at once or in a glide, and set how wide it is.
 - **Live upscale:** the graphics card sharpens the selected clip as it plays.
 - **Routing map**, the panel a **Scopes screen** shows, an LFO on **one Sutekh machine's own
