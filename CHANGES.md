@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: the media encoder starts background FFmpeg work below the show’s priority, and software H.264 jobs cap their decode, filter and encode workers rather than starting automatic pools on every core. A job already running when the show starts keeps the same limits.
+
 - Fixed: reverse/bounce copies and scratch copies preserve the original picture's matrix and video range. A 709 clip no longer gets 601 colours by mistake, a same-sized limited-range 601 clip no longer loses its dark levels, and the JPEG scaler is reused rather than rebuilt for each frame.
 
 - Fixed: queued and running media probes follow their playlist when another playlist is removed. Playback receives the right clip's length, picture and sound metadata even after the playlist moves; old probes cannot update a different playlist or mark a new show's files as unreadable.

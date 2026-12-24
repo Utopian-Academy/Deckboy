@@ -253,6 +253,28 @@ int checks() {
     const std::string va = joined(plan(clip(1920, 1080, "yuv420p10le"), goal("play"), machine("", "hevc_vaapi")));
     check(has(va, "-vaapi_device") && has(va, "format=p010le") && has(va, "hwupload"), "VAAPI gets its device and its upload", va);
     check(has(joined(plan(hdrClip(), goal("play"), machine("", "hevc_nvenc"))), "-profile:v main10"), "10-bit on a card is Main10");
+    // The decoder, filter and software output limits have different ffmpeg
+    // scopes. A GPU attempt must keep its original command; the CPU fallback
+    // and a forced CPU job must both be bounded, even before a show starts.
+    Machine twelve = machine("h264_nvenc");
+    twelve.logicalCpus = 12;
+    const Plan bounded = plan(clip(), goal("play"), twelve);
+    const std::string software = joined(bounded, 1);
+    const auto inputAt = software.find("-i in.mov");
+    const auto decodeAt = software.find("-threads:v 1 ");
+    const auto encodeAt = software.find("-threads:v 3 ");
+    check(inputAt != std::string::npos && decodeAt < inputAt && encodeAt != std::string::npos &&
+              encodeAt > software.find("-c:v libx264 ") && encodeAt > inputAt && has(software, "-filter_threads 1"),
+          "CPU fallback caps decoder, filter and encoder in the correct scopes", software);
+    check(!has(joined(bounded), "-threads:v") && !has(joined(bounded), "-filter_threads"),
+          "hardware encoder is unaffected", joined(bounded));
+    const std::string forced = joined(plan(clip(), cpu, twelve));
+    check(has(forced, "-c:v libx264 ") && has(forced, "-threads:v 3 ") &&
+              forced.find("-threads:v 3 ") > forced.find("-c:v libx264 "),
+          "forcing CPU retains the worker budget");
+    check(x264WorkerBudget(0) == 1 && x264WorkerBudget(4) == 1 && x264WorkerBudget(8) == 2 &&
+              x264WorkerBudget(12) == 3 && x264WorkerBudget(32) == 4,
+          "CPU budget reserves cores on small and large desks");
     const Plan old = plan(clip(), format("h264_gpu"));
     check(old.attempts.size() == 1 && old.attempts[0].encoder == "libx264", "h264_gpu with no card still works");
   }
@@ -429,6 +451,7 @@ int main(int argc, char** argv) {
   }
   if (mode == "--plan" && argc == 7) {
     Machine m;
+    m.logicalCpus = std::thread::hardware_concurrency();
     m.lutFile = argv[6];
     const Plan p = planEncode(factsFromProbe(read(argv[2])), fromText(argv[3]), m, argv[4], argv[5]);
     if (!p.problem.empty()) {
