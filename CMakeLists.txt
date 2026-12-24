@@ -1607,6 +1607,8 @@ if(BUILD_TESTING)
   target_include_directories(deckboy-media-encode-check PRIVATE native)
   if(MSVC)
     target_compile_options(deckboy-media-encode-check PRIVATE /W4 /WX)
+    # core/mounts.hpp reads one environment variable.
+    target_compile_definitions(deckboy-media-encode-check PRIVATE _CRT_SECURE_NO_WARNINGS)
   else()
     target_compile_options(deckboy-media-encode-check PRIVATE -Wall -Wextra -Wshadow -Werror)
     # core/file_look.hpp asks the drives on threads of its own.

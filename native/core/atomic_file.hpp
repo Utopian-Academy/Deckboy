@@ -57,7 +57,7 @@ inline bool replacePreparedFileAtomically(const dbfs::path& prepared, const dbfs
 }
 
 inline bool replaceFileAtomically(const dbfs::path& file, const std::string& contents,
-                                  int attempts = 1, bool ownerOnly = false) {
+                                  int attempts = 1, [[maybe_unused]] bool ownerOnly = false) {
   std::error_code ec;
   if (file.has_parent_path()) dbfs::create_directories(file.parent_path(), ec);
   dbfs::path temp = file;
