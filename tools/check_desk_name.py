@@ -43,9 +43,19 @@ def check(ok, name, detail=""):
 
 
 def free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+    """A port free for TCP and for UDP: Deckboy listens on both. Windows keeps
+    ranges of each back for itself, and a port that was only tried for TCP could
+    be in one of UDP's ("could not bind", three checks in one run, 2026-12-24)."""
+    for _ in range(100):
+        with socket.socket() as tcp, socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
+            tcp.bind(("0.0.0.0", 0))
+            port = tcp.getsockname()[1]
+            try:
+                udp.bind(("0.0.0.0", port))
+            except OSError:
+                continue
+            return port
+    raise RuntimeError("no port is free for both TCP and UDP")
 
 
 def http(url, timeout=5.0):

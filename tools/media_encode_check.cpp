@@ -12,13 +12,18 @@
 //   deckboy-media-encode-check --cube pq|hlg OUT                  the table
 //   deckboy-media-encode-check --verify PROBE SETTINGS LUT RESULTPROBE
 
+#include "core/file_look.hpp"
 #include "core/media_encode.hpp"
 
+#include <atomic>
+#include <chrono>
 #include <cstdio>
 #include <fstream>
+#include <future>
 #include <iostream>
 #include <iterator>
 #include <string>
+#include <thread>
 
 using namespace deckboy::encode;
 
@@ -134,6 +139,37 @@ int checks() {
     check(!easier(uhd, format("h265"), format("h265"), plan(uhd, format("h265")), 0.5), "nor a format named by hand");
     check(has(joined(plan(clip(), play)), "-tune fastdecode") && !has(joined(plan(clip(), goal("small"))), "fastdecode"),
           "and it is made to decode fast");
+  }
+
+  std::puts("a drive that does not answer:");
+  {
+    using deckboy::core::FileLook;
+    std::promise<void> back;
+    const std::shared_future<void> comesBack = back.get_future().share();
+    std::atomic<int> asked {0};
+    FileLook look([&asked, comesBack](const std::string& path) {
+      ++asked;
+      if (path.rfind("/mnt/dead/", 0) == 0) comesBack.wait();
+      return FileLook::Found {path.find("gone") == std::string::npos, 42};
+    });
+    auto settles = [&look](const std::string& path, double now, FileLook::Answer to) {
+      for (int i = 0; i < 400; ++i) {
+        if (look.look(path, now) == to) return true;
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+      }
+      return false;
+    };
+    check(look.look("/mnt/dead/a.mov", 0.0) == FileLook::Answer::Waiting, "the caller does not wait for it");
+    for (int i = 0; i < 50; ++i) look.look("/mnt/dead/" + std::to_string(i) + ".mov", 0.1);
+    check(settles("/mnt/live/b.mov", 0.2, FileLook::Answer::There), "another drive still answers");
+    check(settles("/mnt/live/gone.mov", 0.2, FileLook::Answer::Gone), "and says what is not there");
+    check(look.room("/mnt/live/b.mov", 0.3) == 42, "and how much room it has");
+    check(look.look("/mnt/dead/a.mov", 3.0) == FileLook::Answer::Silent, "after two seconds it is called silent");
+    check(asked.load() == 3, "one thread waits on it, whatever is asked");
+    back.set_value();
+    check(settles("/mnt/dead/a.mov", 3.1, FileLook::Answer::There), "and it is believed again when it comes back");
+    check(FileLook::driveOf("Z:\\show\\a.mov") == "Z:" && FileLook::driveOf("\\\\nas\\media\\x\\a.mov") == "//nas/media" &&
+          FileLook::driveOf("/Volumes/Show/clips/a.mov") == "/Volumes/Show/clips", "what one drive is");
   }
 
   std::puts("who encodes:");

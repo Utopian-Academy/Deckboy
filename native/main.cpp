@@ -94,6 +94,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/utils.hpp"
 #include "core/media_probe.hpp"
 #include "core/watch_folder.hpp"
+#include "core/file_look.hpp"
 #include "core/media_encode_run.hpp"
 #include "deckboy_version.hpp"
 #include "core/paths.hpp"

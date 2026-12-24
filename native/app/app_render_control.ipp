@@ -727,7 +727,7 @@
       const Uint64 nowMs = SDL_GetTicks();
       if (nowMs - lastShowCheckMs_ > 4000) {
         lastShowCheckMs_ = nowMs;
-        showProblemCount_ = static_cast<int>(scanShowForProblems().size());
+        showProblemCount_ = static_cast<int>(scanShowForProblems(0.0).size());
       }
       if (showProblemCount_ > 0) {
         const std::string checkLabel = "CHECK " + std::to_string(showProblemCount_);

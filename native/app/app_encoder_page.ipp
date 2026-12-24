@@ -26,6 +26,7 @@
     std::string folder;
     deckboy::encode::Settings settings;
     std::unique_ptr<deckboy::core::WatchFolder> watch;
+    std::future<std::vector<std::string>> seeding;   // what was converted before, being listed
   };
   // One finished or failed job, until CLEAR.
   struct EncoderDone {
@@ -382,14 +383,22 @@
 
   // THE WAY BACK, and forward again: `original` true gives the cue its first
   // file, false the converted one. On air it waits its turn like the switch.
-  // Empty when it is done, else why not.
+  // Empty when it will be done, else why not. The file is asked for first, and
+  // not by this thread: the switch follows on the tick after the answer, which
+  // on a drive that is there is the next one (serviceWaysBack).
   std::string useOriginalFile(const std::string& cueId) {
     int d = -1, c = -1;
     Cue* cue = cueById(cueId, &d, &c);
     if (!cue || cue->originalPath.empty()) return "this cue plays its original file";
-    std::error_code ec;
-    if (!fs::exists(fs::path(cue->originalPath), ec)) return "the original file is not there any more";
     if (cueIsOnAir(d, c)) return "the cue is on air: try again when it has stopped";
+    switch (fileLook_.look(cue->originalPath, nowSeconds())) {
+      case FileLook::Answer::Gone: return "the original file is not there any more";
+      case FileLook::Answer::Silent: return "the drive stopped answering";
+      case FileLook::Answer::Waiting:
+        if (std::none_of(waysBack_.begin(), waysBack_.end(), [&](const std::string& id) { return id == cueId; })) waysBack_.push_back(cueId);
+        return {};
+      case FileLook::Answer::There: break;
+    }
     pushUndoSnapshot();
     cue = cueById(cueId, &d, &c);
     const std::string original = cue->originalPath, copy = cue->path;
@@ -402,6 +411,14 @@
     }
     triggerToast("back to the original file; the copy is kept");
     return {};
+  }
+
+  std::vector<std::string> waysBack_;   // cues whose first file has been asked for
+  void serviceWaysBack() {
+    const std::vector<std::string> waiting = std::exchange(waysBack_, {});
+    for (const auto& id : waiting) {
+      if (const std::string why = useOriginalFile(id); !why.empty()) triggerToast(why, ToastKind::Warning, kToastReadableMs);
+    }
   }
 
   // One tap on a result's row: every cue it changed goes back, or forward.
@@ -432,12 +449,33 @@
   // video chip where it has one, and only one that comes out under twice real
   // time is called slow. One at a time, and never while something plays: the
   // show comes first, and a busy computer would answer wrongly.
+
+  // NOTHING ON THIS PAGE ASKS A DRIVE ANYTHING ITSELF. A share that dropped out
+  // does not answer "no", it does not answer, and the desk would stand still
+  // with it (core/file_look.hpp). The same goes for the workers: they are let
+  // go of, not waited for, when their clip's drive falls silent.
+  using FileLook = deckboy::core::FileLook;
+  FileLook fileLook_;
+
+  // The cue's file as a full path, worked out from its name alone.
+  // resolvedCueFilesystemPathString walks the folders on the drive.
+  std::string encoderFileOf(const Cue& cue) const {
+    const std::string raw = trim(cue.path);
+    if (raw.empty() || pathLooksLikeUri(raw)) return raw;
+    try {
+      fs::path path(raw);
+      if (path.is_relative() && currentProjectFile_.has_parent_path()) path = currentProjectFile_.parent_path() / path;
+      return path.lexically_normal().string();
+    } catch (const std::exception&) {   // a name that is not UTF-8
+      return raw;
+    }
+  }
+
   // What a cue is converted FROM: its first file while that is still there. A
   // copy of a copy would lose a little more each time.
-  std::string encoderSourceOf(const Cue& cue) const {
-    std::error_code ec;
-    if (!cue.originalPath.empty() && fs::exists(fs::path(cue.originalPath), ec)) return cue.originalPath;
-    return resolvedCueFilesystemPathString(cue, currentProjectFile_);
+  std::string encoderSourceOf(const Cue& cue) {
+    if (!cue.originalPath.empty() && fileLook_.look(cue.originalPath, nowSeconds()) != FileLook::Answer::Gone) return cue.originalPath;
+    return encoderFileOf(cue);
   }
 
   void askPlayTest(const Cue& cue, bool toast) {
@@ -446,7 +484,7 @@
     test.seconds = cue.duration;
     test.toast = toast;
     test.name = cue.name;
-    test.file = resolvedCueFilesystemPathString(cue, currentProjectFile_);
+    test.file = encoderFileOf(cue);
     playTests_[cue.path] = std::move(test);
   }
 
@@ -470,6 +508,12 @@
   void servicePlayTests() {
     if (playTestRun_.valid()) {
       if ((anythingPlaying() || encoderQueueRuns()) && playTestCancel_) playTestCancel_->store(true);
+      if (const auto it = playTests_.find(playTestPath_);
+          it != playTests_.end() && fileLook_.look(it->second.file, nowSeconds()) == FileLook::Answer::Silent) {
+        playTestCancel_->store(true);
+        playTestRun_ = {};   // let go of; it ends when the drive does answer
+        return;
+      }
       if (playTestRun_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
       const double speed = playTestRun_.get();
       const bool cancelled = playTestCancel_ && playTestCancel_->load();
@@ -487,9 +531,12 @@
     if (playTests_.empty() || !probeFutures_.empty() || !probeQueue_.empty() || anythingPlaying() || encoderTrialRun_.valid() || encoderQueueRuns()) return;
     for (auto& [path, test] : playTests_) {
       if (test.done) continue;
+      const FileLook::Answer there = fileLook_.look(test.file, nowSeconds());
+      if (there == FileLook::Answer::Gone) test.done = true;
+      if (there != FileLook::Answer::There) continue;
       playTestPath_ = path;
       playTestCancel_ = std::make_shared<std::atomic<bool>>(false);
-      playTestRun_ = std::async(std::launch::async, [file = test.file, seconds = test.seconds, cancel = playTestCancel_]() {
+      playTestRun_ = deckboy::core::runDetached([file = test.file, seconds = test.seconds, cancel = playTestCancel_]() {
         return deckboy::encode::playbackSpeed(file, seconds, cancel);
       });
       return;
@@ -517,22 +564,35 @@
     encoderWatches_.push_back(std::move(row));
   }
 
+  // What the folder holds that was converted before this start.
+  static std::vector<std::string> alreadyConverted(const std::string& folder, const std::string& outputDir) {
+    std::error_code ec;
+    std::set<std::string> made;
+    for (fs::directory_iterator it(fs::path(outputDir), ec), end; !ec && it != end; it.increment(ec)) {
+      made.insert(it->path().stem().string());
+    }
+    std::vector<std::string> already;
+    for (fs::directory_iterator it(fs::path(folder), ec), end; !ec && it != end; it.increment(ec)) {
+      if (made.count(it->path().stem().string())) already.push_back(it->path().string());
+    }
+    return already;
+  }
+
   void serviceEncoderWatches() {
     const double now = nowSeconds();
     for (auto& row : encoderWatches_) {
       deckboy::encode::Settings settings = row.settings;
       if (settings.outputDir.empty()) settings.outputDir = (fs::path(row.folder) / "_converted").string();
       if (row.watch->needsSeed()) {
-        std::error_code ec;
-        std::set<std::string> made;
-        for (fs::directory_iterator it(fs::path(settings.outputDir), ec), end; !ec && it != end; it.increment(ec)) {
-          made.insert(it->path().stem().string());
+        if (!row.seeding.valid()) {
+          row.seeding = deckboy::core::runDetached([folder = row.folder, out = settings.outputDir]() { return alreadyConverted(folder, out); });
         }
-        std::vector<std::string> already;
-        for (fs::directory_iterator it(fs::path(row.folder), ec), end; !ec && it != end; it.increment(ec)) {
-          if (made.count(it->path().stem().string())) already.push_back(it->path().string());
+        if (row.seeding.wait_for(std::chrono::seconds(0)) != std::future_status::ready) continue;
+        try {
+          row.watch->seed(row.seeding.get());
+        } catch (const std::exception&) {
+          row.watch->seed({});
         }
-        row.watch->seed(already);
       }
       for (const auto& file : row.watch->poll(now)) queueConversion(file, "", -1, "", 0.0, settings);
     }
@@ -620,12 +680,19 @@
       encoderTrialWantedAt_ = now;
     }
     if (encoderTrialRun_.valid()) {
+      if (fileLook_.look(encoderTrialFile_, nowSeconds()) == FileLook::Answer::Silent) {
+        encoderTrialCancel_->store(true);
+        encoderTrialRun_ = {};   // let go of; it ends when the drive does answer
+        encoderTrialRunningKey_.clear();
+        return;
+      }
       if ((want != encoderTrialRunningKey_ || (encoderQueueRuns() && !encoderTrialLooks_)) && encoderTrialCancel_) encoderTrialCancel_->store(true);
       return;
     }
     // Settled for a moment, not already shown, and nothing else at work. While
     // the queue is, only the picture before: a trial would slow it and be wrong.
     if (want.empty() || (want == encoderTrialKey_ && encoderTrial_.done) || now - encoderTrialWantedAt_ < 400 || playTestRun_.valid()) return;
+    if (fileLook_.look(encoderSubject_, nowSeconds()) != FileLook::Answer::There) return;   // the page says which it is
     encoderTrialLooks_ = encoderQueueRuns();
     if (encoderTrialLooks_ && want == encoderTrialKey_) return;
     encoderTrialRunningKey_ = want;
@@ -646,7 +713,7 @@
     for (const auto& [path, test] : playTests_) {
       if (test.done && test.file == encoderSubject_) ask.playsNow = test.speed;
     }
-    encoderTrialRun_ = std::async(std::launch::async, [ask, cancel = encoderTrialCancel_, news = encoderTrialNews_]() {
+    encoderTrialRun_ = deckboy::core::runDetached([ask, cancel = encoderTrialCancel_, news = encoderTrialNews_]() {
       return deckboy::encode::tryEncode(ask, cancel, [&news](const deckboy::encode::Trial& soFar) {
         std::lock_guard<std::mutex> lock(news->mutex);
         news->trial = soFar;
@@ -655,10 +722,40 @@
     });
   }
 
+  // A running conversion whose clip or folder is on a drive that stopped
+  // answering has failed, and the queue goes on without it. Its worker is let
+  // go of: it clears up after itself when the drive comes back.
+  void letGoOfSilentJobs() {
+    const double now = nowSeconds();
+    for (std::size_t i = 0; i < conversionJobs_.size(); ++i) {
+      auto& job = conversionJobs_[i];
+      if (job.state != ConversionState::Running || job.direction != 0 || job.upscale) continue;
+      if (fileLook_.look(job.sourceFile, now) != FileLook::Answer::Silent &&
+          fileLook_.look(conversionFolder(job.settings).string(), now) != FileLook::Answer::Silent) continue;
+      if (job.cancel) job.cancel->store(true);
+      failConversion(i, deckboy::encode::phrase("the drive stopped answering"));
+    }
+  }
+
+  // Ends a job here and now. A result of its own, because a worker may still
+  // hold the old one.
+  void failConversion(std::size_t index, const deckboy::encode::Phrase& why) {
+    auto& job = conversionJobs_[index];
+    job.result = std::make_shared<deckboy::encode::EncodeResult>();
+    job.result->reason = why;
+    job.cancel = std::make_shared<std::atomic<bool>>(false);
+    std::promise<bool> ended;
+    ended.set_value(false);
+    job.future = ended.get_future();
+    job.state = ConversionState::Running;   // the update loop's poll takes it from here
+  }
+
   // Once a tick, from the update loop.
   void serviceEncoder() {
     encoderDeskPlays_->store(anythingPlaying());
+    letGoOfSilentJobs();
     pumpConversionQueue();
+    serviceWaysBack();
     serviceCueSwitches();
     servicePlayTests();
     serviceEncoderWatches();
@@ -671,6 +768,13 @@
     if (playTestCancel_) playTestCancel_->store(true);
     for (auto& job : conversionJobs_) {
       if (job.cancel) job.cancel->store(true);
+    }
+    // They end within moments, unless their drive is one that does not answer.
+    const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+    if (encoderTrialRun_.valid()) encoderTrialRun_.wait_until(until);
+    if (playTestRun_.valid()) playTestRun_.wait_until(until);
+    for (auto& job : conversionJobs_) {
+      if (job.future.valid()) job.future.wait_until(until);
     }
     if (encoderBeforeTex_) SDL_DestroyTexture(encoderBeforeTex_);
     if (encoderAfterTex_) SDL_DestroyTexture(encoderAfterTex_);
@@ -984,20 +1088,10 @@
     triggerToast("What lands in the folder is converted by itself");
   }
 
-  // The room where copies go, asked every two seconds.
-  std::string encoderFreeText_, encoderFreeFolder_;
-  Uint64 encoderFreeAt_ = 0;
-  const std::string& encoderFreeSpace(fs::path folder) {
-    const Uint64 now = SDL_GetTicks();
-    const std::string name = folder.string();
-    if (name == encoderFreeFolder_ && now - encoderFreeAt_ < 2000) return encoderFreeText_;
-    std::error_code ec;
-    while (!fs::exists(folder, ec) && folder.has_parent_path() && folder != folder.parent_path()) folder = folder.parent_path();
-    const auto space = fs::space(folder, ec);
-    encoderFreeText_ = ec ? std::string("?") : encoderBytes(space.available);
-    encoderFreeFolder_ = name;
-    encoderFreeAt_ = now;
-    return encoderFreeText_;
+  // The room where copies go.
+  std::string encoderFreeSpace(const fs::path& folder) {
+    const std::uint64_t free = fileLook_.room(folder.string(), nowSeconds());
+    return free > 0 ? encoderBytes(free) : std::string("?");
   }
 
   // ── Drawing ──
@@ -1104,6 +1198,26 @@
       x += r.w + gap;
     }
     return x;
+  }
+
+  // A name too long for its room, by its two ends: the end is where a clip's
+  // version and number are.
+  std::string shortenedInTheMiddle(const std::string& name, int w) const {
+    if (measuredTextWidth(fontSmall_, name) <= w) return name;
+    std::vector<std::string> letters;
+    for (const char c : name) {
+      if (letters.empty() || (static_cast<unsigned char>(c) & 0xC0) != 0x80) letters.emplace_back();
+      letters.back() += c;
+    }
+    std::string out = "...";
+    for (std::size_t keep = letters.size() / 2; keep > 0; --keep) {
+      out.clear();
+      for (std::size_t i = 0; i < keep; ++i) out += letters[i];
+      out += "...";
+      for (std::size_t i = letters.size() - keep; i < letters.size(); ++i) out += letters[i];
+      if (measuredTextWidth(fontSmall_, out) <= w) break;
+    }
+    return out;
   }
 
   // Words onto lines no wider than `w`. A word wider than that is cut where it
@@ -1249,10 +1363,14 @@
     {
       const int stillW = (rightW - gap) / 2;
       const int stillH = std::min(stillW * 9 / 16, uiScaled(250));
-      const std::string wait = encoderSubject_.empty() ? std::string("pick a clip") : queueWorks ? "waits for the queue" : "trying a few seconds of it...";
+      const FileLook::Answer there = encoderSubject_.empty() ? FileLook::Answer::There : fileLook_.look(encoderSubject_, nowSeconds());
+      const std::string wait = encoderSubject_.empty() ? std::string("pick a clip")
+                             : there == FileLook::Answer::Silent ? "the drive stopped answering"
+                             : there == FileLook::Answer::Gone ? "the clip is not there any more"
+                             : queueWorks ? "waits for the queue" : "trying a few seconds of it...";
       const bool sameClip = encoderTrialKey_.rfind(encoderSubject_ + "|", 0) == 0;
       // One large picture takes the room above the settings, less the words under it.
-      const int largeH = std::min(rightW * 9 / 16, actionY - gap - encoderSettingsHeight(rowH, gap) - ry - rowH - uiScaled(10) - 5 * (lineH + uiScaled(1)));
+      const int largeH = std::min(rightW * 9 / 16, actionY - gap - encoderSettingsHeight(rowH, gap) - ry - rowH - uiScaled(10) - 6 * (lineH + uiScaled(1)));
       const bool largeFits = largeH > stillH * 5 / 4;
       const bool large = encoderCompare_ && largeFits;
       SDL_Texture* before = sameClip ? encoderBeforeTex_ : nullptr;
@@ -1291,8 +1409,10 @@
       if (largeFits) encoderButton(bar.x + bar.w + gap + closeW + gap, ry, bar.h, view, large, "", [this]() { encoderCompare_ = !encoderCompare_; });
       ry += rowH + uiScaled(2);
     }
-    // What it is, what it becomes, and what that costs.
+    // Which clip, what it is, what it becomes, and what that costs.
     if (subject) {
+      drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {rightX, ry, rightW, lineH}, shortenedInTheMiddle(subject->name, rightW - uiScaled(16)), ink, false);
+      ry += lineH + uiScaled(1);
       const Trial& t = encoderTrial_;
       if (trialShown && t.source.known) {
         const Facts& f = t.source;
