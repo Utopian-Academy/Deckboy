@@ -382,10 +382,20 @@ def main():
 
         watcher = threading.Thread(target=until_closed)
         watcher.start()
+        # And the phone's own log says when it took over: a STATUS answer takes
+        # up to 0.2 s here, and two of them used up the whole limit.
+        phone_log = Path(pocket.log.name)
+        said = phone_log.stat().st_size
         db.proc.send_signal(signal.SIGKILL)
         killed = time.monotonic()
-        st = pocket.wait(lambda s: s["sync"].get("backup") == "live", 5)
+        while time.monotonic() - killed < 5:
+            with open(phone_log, "rb") as f:
+                f.seek(said)
+                if b"BACKUP TOOK OVER" in f.read():
+                    break
+            time.sleep(0.005)
         seen = time.monotonic()
+        st = pocket.status()
         watcher.join(5)
         watch.close()
         took = seen - (gone[0] if gone else killed)
