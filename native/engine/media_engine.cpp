@@ -71,6 +71,7 @@ void deckboy::engine::DrmPrimeImporterDeleter::operator()(DrmPrimeImporter* impo
 #include "core/io_utils.hpp"          // readExact, readSome (pipe I/O)
 #include "core/vocal_tract.hpp"       // the VOICE waveform
 #include <deque>
+#include <future>
 #include <thread>
 #include "core/pattern_helpers.hpp"   // normalizePatternTypeId, patternTypeIsAnimated
 #include "core/numeric_params.hpp"    // applyParamLfos: oscillators on any number
@@ -8911,7 +8912,10 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
                               hdrConverter, hdr420]() {
     deckboyReleaseSdlStateAtThreadExit();
     deckboy::core::hdr::LinearBufferPool linearPool;   // an HDR file's linear copies
-    std::vector<std::uint8_t> hdrRaw;                  // and what ffmpeg sent of it
+    std::array<std::shared_ptr<std::vector<std::uint8_t>>, 2> hdrRaw;   // what ffmpeg sent of it, by turns
+    std::size_t hdrRead = 0;
+    const auto hdrPixels = std::make_shared<PixelPool>();
+    std::deque<std::future<DecodedFrame>> hdrAhead;    // being converted
     std::uint64_t frameIndex = static_cast<std::uint64_t>(std::floor(cueStartSeconds * frameRate_));
     while (!decoderStop_.load()) {
       while (!decoderStop_.load()) {
@@ -8934,40 +8938,62 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
       frame.height = decodeH;
       frame.index = frameIndex++;
       frame.format = decodeFormat;
-      // An HDR frame is read into the same memory every time: 25 to 50 MB at
-      // 4K, which cost as much to make and clear as to fill.
-      std::vector<std::uint8_t>& raw = hdrConverter ? hdrRaw : frame.pixels;
+      // An HDR frame is read into the same memory again: 25 to 50 MB at 4K,
+      // which cost as much to make and clear as to fill. Two of them, so that
+      // the next is read from ffmpeg while one is converted: in turn, the two
+      // together took longer than a frame of a phone's 4K clip lasts.
+      std::shared_ptr<std::vector<std::uint8_t>> held;
+      if (hdrConverter) {
+        held = hdrRaw[hdrRead % hdrRaw.size()];
+        if (!held) held = hdrRaw[hdrRead % hdrRaw.size()] = std::make_shared<std::vector<std::uint8_t>>();
+        ++hdrRead;
+      }
+      std::vector<std::uint8_t>& raw = held ? *held : frame.pixels;
       raw.resize(frameBytes);
 
       if (!readExact(videoFd, raw.data(), frameBytes)) {
+        for (auto& f : hdrAhead) {   // the last ones on their way
+          DecodedFrame last = f.get();
+          std::lock_guard<std::mutex> lock(frameMutex_);
+          frameQueue_.push_back(std::move(last));
+        }
+        hdrAhead.clear();
         decoderEof_ = true;
         break;
       }
       if (hdrConverter) {
         // 4:2:0 or 16-bit 4:4:4 in, RGBA out (and the linear copy for an HDR output).
         const std::size_t plane = static_cast<std::size_t>(decodeW) * decodeH;
-        const auto* planes = reinterpret_cast<const std::uint16_t*>(raw.data());
         frame.format = FramePixelFormat::RGBA32;
         frame.colorspace = SDL_COLORSPACE_SRGB;
-        frame.pixels.resize(plane * 4);
+        frame.pixelHome = hdrPixels;
+        frame.pixels = hdrPixels->take(plane * 4);
         std::shared_ptr<std::vector<std::uint16_t>> linear;
         if (hdrLinearWanted_.load(std::memory_order_relaxed)) {
           linear = linearPool.take(plane * 4);
         }
-        std::uint16_t* const light = linear ? linear->data() : nullptr;
-        if (hdr420) {
-          deckboy::core::hdr::Converter::Planes420 in;
-          in.y = planes;
-          in.cb = planes + plane;
-          in.cr = in.cb + plane / 4;
-          in.yStride = decodeW;
-          in.cStride = decodeW / 2;
-          hdrConverter->convert420(in, decodeW, decodeH, frame.pixels.data(), decodeW * 4, light);
-        } else {
-          hdrConverter->convert(planes, planes + plane, planes + plane * 2, decodeW, decodeW, decodeH,
-                                frame.pixels.data(), decodeW * 4, light);
-        }
-        frame.hdrLinear = std::move(linear);
+        frame.hdrLinear = linear;
+        hdrAhead.push_back(std::async(std::launch::async, [frame = std::move(frame), held, linear, hdrConverter, hdr420, plane,
+                                                           decodeW, decodeH]() mutable {
+          const auto* planes = reinterpret_cast<const std::uint16_t*>(held->data());
+          std::uint16_t* const light = linear ? linear->data() : nullptr;
+          if (hdr420) {
+            deckboy::core::hdr::Converter::Planes420 in;
+            in.y = planes;
+            in.cb = planes + plane;
+            in.cr = in.cb + plane / 4;
+            in.yStride = decodeW;
+            in.cStride = decodeW / 2;
+            hdrConverter->convert420(in, decodeW, decodeH, frame.pixels.data(), decodeW * 4, light);
+          } else {
+            hdrConverter->convert(planes, planes + plane, planes + plane * 2, decodeW, decodeW, decodeH,
+                                  frame.pixels.data(), decodeW * 4, light);
+          }
+          return std::move(frame);
+        }));
+        if (hdrAhead.size() < hdrRaw.size() && hdrRead > 1) continue;   // the first goes on air at once
+        frame = hdrAhead.front().get();   // its raw memory is free for the next read
+        hdrAhead.pop_front();
       } else if (liveRgbaBridge_.load()) {
         bridgeFrameToRgba(frame);   // see adoptLookWithoutRestart
       }

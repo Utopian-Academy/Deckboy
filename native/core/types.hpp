@@ -42,6 +42,7 @@
 #include "core/sdl_compat.hpp"
 #include <map>
 #include <memory>
+#include <mutex>
 #include <algorithm>
 #include <array>
 #include <string>
@@ -3869,7 +3870,35 @@ enum class FramePixelFormat {
 // ---------------------------------------------------------------------------
 namespace deckboy::gpu { struct SourcePlan; }
 
-struct DecodedFrame {
+// The memory of a big CPU frame, used again. A 4K RGBA frame is 33 MB, and a new
+// one is given by the system a page at a time and cleared on the way: at 4K that
+// took as long as filling it. DecodedFrame hands its pixels back here.
+class PixelPool {
+ public:
+  std::vector<std::uint8_t> take(std::size_t bytes) {
+    std::vector<std::uint8_t> got;
+    {
+      std::lock_guard<std::mutex> hold(lock_);
+      if (!free_.empty()) {
+        got = std::move(free_.back());
+        free_.pop_back();
+      }
+    }
+    got.resize(bytes);   // the same size as before: nothing is cleared
+    return got;
+  }
+  void giveBack(std::vector<std::uint8_t>&& pixels) {
+    if (pixels.empty()) return;
+    std::lock_guard<std::mutex> hold(lock_);
+    if (free_.size() < 4) free_.push_back(std::move(pixels));
+  }
+
+ private:
+  std::mutex lock_;
+  std::vector<std::vector<std::uint8_t>> free_;
+};
+
+struct DecodedFrameFields {
   int width = 0;                       // frame width in pixels
   int height = 0;                      // frame height in pixels
   // THE PICTURE THIS FRAME STANDS IN FOR, when it is a reduced copy of a
@@ -3891,6 +3920,7 @@ struct DecodedFrame {
   FramePixelFormat format = FramePixelFormat::RGBA32;  // pixel layout for `pixels`
   SDL_Colorspace colorspace = SDL_COLORSPACE_UNKNOWN; // source colour interpretation
   std::vector<std::uint8_t> pixels;    // packed pixel data, layout per `format`
+  std::shared_ptr<PixelPool> pixelHome;   // where `pixels` go when the frame is done with, or null
 
   // ── GPU-RESIDENT PAYLOAD (in-process zero-copy decode) ────────────────
   //
@@ -3936,6 +3966,26 @@ struct DecodedFrame {
   // output is open (MediaEngine::setHdrLinearWanted); an HDR output draws it
   // instead of `pixels`. Shared, because frames are copied (the held frame).
   std::shared_ptr<const std::vector<std::uint16_t>> hdrLinear;
+};
+
+struct DecodedFrame : DecodedFrameFields {
+  DecodedFrame() = default;
+  DecodedFrame(const DecodedFrame&) = default;
+  DecodedFrame(DecodedFrame&&) = default;
+  DecodedFrame& operator=(const DecodedFrame&) = default;
+  DecodedFrame& operator=(DecodedFrame&& other) noexcept {
+    if (this != &other) {
+      letGo();
+      DecodedFrameFields::operator=(std::move(other));
+    }
+    return *this;
+  }
+  ~DecodedFrame() { letGo(); }
+
+ private:
+  void letGo() {
+    if (pixelHome) pixelHome->giveBack(std::move(pixels));
+  }
 };
 
 inline SDL_Colorspace frameColorspace(const DecodedFrame& frame) {

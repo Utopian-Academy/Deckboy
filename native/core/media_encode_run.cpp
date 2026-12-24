@@ -53,9 +53,10 @@ std::vector<std::uint8_t> bytesOf(const std::vector<std::string>& args, const Ca
 }
 
 // One ffmpeg to its end, its progress on stdout and its complaints in a file.
-// True only when it ended by itself and said it was happy.
+// True only when it ended by itself and said it was happy. `show` is set while a
+// deck plays: the encoder then keeps to half of the processor.
 bool runEncoder(std::vector<std::string> args, double totalSeconds, const std::string& logPath, const Progress& progress,
-                const Cancel& cancel) {
+                const Cancel& cancel, const Cancel& show) {
   args.insert(args.begin() + 1, {"-hide_banner", "-loglevel", "error", "-progress", "pipe:1"});
   SpawnOptions options = SpawnOptions::pipedStdout();
   options.stderrMode = StdioMode::File;
@@ -68,10 +69,16 @@ bool runEncoder(std::vector<std::string> args, double totalSeconds, const std::s
   proc.lowerPriority();
   std::string pending;
   std::array<char, 4096> chunk {};
+  bool roomMade = false;
   while (true) {
     if (stopped(cancel)) {
       proc.stop();
       return false;
+    }
+    // ffmpeg reports twice a second, so a TAKE is noticed within that.
+    if (const bool live = stopped(show); live || roomMade) {
+      proc.makeRoom(live);
+      roomMade = live;
     }
     const int n = readSome(proc.readFd, chunk.data(), chunk.size());
     if (n <= 0) break;   // it has ended, or is about to
@@ -103,13 +110,15 @@ bool runEncoder(std::vector<std::string> args, double totalSeconds, const std::s
 // the spacing drops. Run 160 px wide, so it costs about one decode.
 // Returns "t1,t2,..." in seconds for -force_key_frames; empty when there are
 // none, ffmpeg cannot run, or the job is cancelled.
-std::string findHardCuts(const std::string& src, const Cancel& cancel) {
+std::string findHardCuts(const std::string& src, const Cancel& cancel, const Cancel& show) {
   std::vector<std::string> args {"ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-i", src,
                                  "-an", "-sn", "-dn",
                                  "-vf", "scale=160:-2,select=gt(scene\\,0.20),metadata=print:file=-",
                                  "-f", "null", "-"};
   ChildProcess proc;
   if (!spawnPipeProcess(proc, args)) return {};
+  proc.lowerPriority();
+  proc.makeRoom(stopped(show));
   std::string cuts, pending;
   std::array<char, 4096> chunk {};
   double last = -1.0;
@@ -376,6 +385,7 @@ struct Samples {
   fs::path dir;
   std::string mark;
   const Cancel& cancel;
+  const Cancel& show;      // set while a deck plays
   std::string encoder;     // the one that worked the first time
   Phrase problem;
 
@@ -394,7 +404,7 @@ struct Samples {
       std::vector<std::string> args = attempt.args;
       args.back() = m.plan.sequence ? (m.file / "f_%05d.png").string() : m.file.string();
       const auto began = Clock::now();
-      m.ok = runEncoder(args, 0.0, log.string(), nullptr, cancel);
+      m.ok = runEncoder(args, 0.0, log.string(), nullptr, cancel, show);
       if (stopped(cancel)) break;
       if (m.ok) {
         encoder = attempt.encoder;
@@ -518,7 +528,7 @@ EncodeResult encodeMedia(const EncodeJob& job, const Progress& progress, const C
     if (whole.problem.empty()) {
       if (progress) progress->store(-1.0);
       const double each = std::min(whole.seconds, stretchSeconds(whole));
-      Samples samples {job.source, r.source, machine, workFolder(job.stateDir), "job-" + clockMark(), cancel, {}, {}};
+      Samples samples {job.source, r.source, machine, workFolder(job.stateDir), "job-" + clockMark(), cancel, job.busy, {}, {}};
       const Settled s = settle(samples, settings, {std::max(0.0, (whole.seconds - each) * 0.5), each},
                                quietSpeed(job.source, r.source.seconds, {job.busy, job.crowded}, cancel), {job.busy, job.crowded});
       removeQuietly(s.made.file);
@@ -552,7 +562,7 @@ EncodeResult encodeMedia(const EncodeJob& job, const Progress& progress, const C
   // so a clip with no cuts still moshes.
   std::string cuts;
   if (formatIsMosh(plan.formatId)) {
-    cuts = findHardCuts(job.source, cancel);
+    cuts = findHardCuts(job.source, cancel, job.busy);
     if (stopped(cancel)) return fail({});
   }
 
@@ -563,7 +573,7 @@ EncodeResult encodeMedia(const EncodeJob& job, const Progress& progress, const C
     std::vector<std::string> args = attempt.args;
     args.back() = outName;
     if (!cuts.empty()) args.insert(args.end() - 1, {"-force_key_frames", cuts});
-    made = runEncoder(args, plan.seconds, log.string(), progress, cancel);
+    made = runEncoder(args, plan.seconds, log.string(), progress, cancel, job.busy);
     if (stopped(cancel)) break;
     if (made) {
       // THE FILE ITSELF, read back.
@@ -677,7 +687,7 @@ Trial tryEncode(const TrialAsk& ask, const Cancel& cancel, const TrialSoFar& soF
     t.playsNow = quietSpeed(source, t.source.seconds, {ask.busy, ask.crowded}, cancel);
   }
 
-  Samples samples {source, t.source, machine, workFolder(ask.stateDir), clockMark(), cancel, {}, {}};
+  Samples samples {source, t.source, machine, workFolder(ask.stateDir), clockMark(), cancel, ask.busy, {}, {}};
   double seconds = 0.0, took = 0.0, bytes = 0.0;
   auto count = [&](const Samples::Made& made) {
     seconds += made.seconds;

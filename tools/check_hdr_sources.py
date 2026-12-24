@@ -173,7 +173,7 @@ def command(port, line, timeout=20):
         return data.decode().strip()
 
 
-def measure(snap, ps[name]):
+def measure(snap, ps):
     img = np.asarray(Image.open(snap).convert("RGB"), dtype=float)
     h, w, _ = img.shape
     got = []

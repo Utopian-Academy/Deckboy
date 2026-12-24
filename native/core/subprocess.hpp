@@ -87,6 +87,15 @@ struct ChildProcess {
   /// thread, and the threads ffmpeg starts later inherit the first one's.
   void lowerPriority();
 
+  /// HALF THE PROCESSOR FOR THE SHOW, while a show is on. Priority alone does
+  /// not keep a heavy encoder off a picture due in 16 ms: its threads hold every
+  /// core at the moment one is wanted, and the memory with them, and a laptop's
+  /// output lost 15 frames in 38 s to one x264. So while `room` is true the child
+  /// has the second half of the processors (the slow ones, on a chip with two
+  /// kinds), and all of them again after. Cheap enough to call twice a second:
+  /// threads that started since the last call are moved too.
+  void makeRoom(bool room);
+
   /// LET THE CHILD GO ON WITHOUT US.
   ///
   /// Forget the process without killing it: close our pipe ends, drop our

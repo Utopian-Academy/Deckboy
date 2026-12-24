@@ -44,6 +44,9 @@
 #else
 #include <fcntl.h>       // O_RDONLY, O_WRONLY
 #include <poll.h>        // poll, timed pipe reads
+#ifdef __linux__
+#include <sched.h>       // sched_setaffinity
+#endif
 #include <signal.h>      // kill, SIGKILL
 #include <sys/resource.h>  // setpriority
 #include <sys/types.h>   // pid_t
@@ -182,6 +185,46 @@ void ChildProcess::lowerPriority() {
   if (hProcess != INVALID_HANDLE_VALUE) SetPriorityClass(hProcess, BELOW_NORMAL_PRIORITY_CLASS);
 #else
   if (pid > 0) setpriority(PRIO_PROCESS, static_cast<id_t>(pid), 10);
+#endif
+}
+
+void ChildProcess::makeRoom(bool room) {
+#if defined(_WIN32)
+  DWORD_PTR now = 0, all = 0;
+  if (hProcess == INVALID_HANDLE_VALUE || !GetProcessAffinityMask(hProcess, &now, &all) || all == 0) return;
+  int count = 0;
+  for (DWORD_PTR bits = all; bits != 0; bits &= bits - 1) ++count;
+  DWORD_PTR want = all;
+  for (int drop = count / 2; room && drop > 0; --drop) want &= want - 1;   // the lowest processors go to the show
+  if (want != now) {
+    SetProcessAffinityMask(hProcess, want);
+    SetPriorityClass(hProcess, room ? IDLE_PRIORITY_CLASS : BELOW_NORMAL_PRIORITY_CLASS);
+  }
+#elif defined(__linux__)
+  if (pid <= 0) return;
+  cpu_set_t ours, want;
+  if (sched_getaffinity(0, sizeof(ours), &ours) != 0) return;
+  want = ours;
+  int drop = room ? CPU_COUNT(&ours) / 2 : 0;
+  for (int cpu = 0; cpu < CPU_SETSIZE && drop > 0; ++cpu) {
+    if (!CPU_ISSET(cpu, &want)) continue;
+    CPU_CLR(cpu, &want);
+    --drop;
+  }
+  // Both belong to a thread here, so each of them is told.
+  std::error_code ec;
+  for (fs::directory_iterator it("/proc/" + std::to_string(pid) + "/task", ec), end; !ec && it != end; it.increment(ec)) {
+    const pid_t thread = static_cast<pid_t>(std::atoi(it->path().filename().string().c_str()));
+    if (thread <= 0) continue;
+    sched_setaffinity(thread, sizeof(want), &want);
+    if (room) setpriority(PRIO_PROCESS, static_cast<id_t>(thread), 19);
+  }
+#elif defined(__APPLE__)
+  // No processors to choose here: a background process is given the efficient
+  // cores, or a small share where there are none.
+  if (pid > 0) setpriority(PRIO_DARWIN_PROCESS, static_cast<id_t>(pid), room ? PRIO_DARWIN_BG : 0);
+#else
+  (void)room;
 #endif
 }
 

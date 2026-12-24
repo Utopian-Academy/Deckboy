@@ -28,7 +28,10 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <deque>
+#include <future>
 #include <mutex>
+#include <utility>
 #include <vector>
 
 // d3d11.h must be included as C++ (it defines operator overloads) BEFORE the
@@ -485,7 +488,15 @@ struct VideoPipeline::Impl {
   // own HDR->SDR (core/hdr_to_sdr.hpp), rebuilt when the source's tags change.
   SwsContext* hdrSwsCtx = nullptr;
   std::vector<std::uint16_t> hdrPlanes;
-  std::unique_ptr<deckboy::core::hdr::Converter> hdrConverter;
+  std::shared_ptr<deckboy::core::hdr::Converter> hdrConverter;   // shared with the frames being converted
+  std::shared_ptr<PixelPool> hdrPixels = std::make_shared<PixelPool>();   // their RGBA pictures
+  // HDR frames being converted while the next one is decoded and brought off
+  // the card. One after the other, the two together took a 4K clip past its
+  // frame's time on a laptop, though neither did alone.
+  std::deque<std::future<DecodedFrame>> ahead;
+  bool mayRunAhead = false;   // nextFrame() is asking: a seek or a loop wants its frame now
+  bool ranAhead = false;      // the frame just decoded went to `ahead`
+  AVFrame* downloads[4] = {};   // what comes off the card, into the same memory again
   long long hdrConverterKey = -1;
   AVPacket* packet = nullptr;
   AVFrame* frame = nullptr;
@@ -514,7 +525,9 @@ struct VideoPipeline::Impl {
   void closeAll() {
     if (swsCtx) { sws_freeContext(swsCtx); swsCtx = nullptr; }
     if (hdrSwsCtx) { sws_freeContext(hdrSwsCtx); hdrSwsCtx = nullptr; }
-    if (swFrame) { av_frame_free(&swFrame); }
+    ahead.clear();   // waits for the frames being converted
+    for (AVFrame*& f : downloads) av_frame_free(&f);
+    swFrame = nullptr;
     if (frame) { av_frame_free(&frame); }
     if (packet) { av_packet_free(&packet); }
     if (codecCtx) { avcodec_free_context(&codecCtx); }
@@ -541,6 +554,7 @@ struct VideoPipeline::Impl {
     if (!seekStreamTo(fmtCtx, streamIndex, timeBase, params.startSeconds)) {
       return false;
     }
+    ahead.clear();
     if (codecCtx) {
       avcodec_flush_buffers(codecCtx);
     }
@@ -563,6 +577,7 @@ struct VideoPipeline::Impl {
     if (av_seek_frame(fmtCtx, streamIndex, ts, AVSEEK_FLAG_BACKWARD) < 0) {
       return false;
     }
+    ahead.clear();
     drainSent = false;
     finished = false;
     havePending = false;
@@ -834,8 +849,7 @@ struct VideoPipeline::Impl {
   bool finishOpen() {
     packet = av_packet_alloc();
     frame = av_frame_alloc();
-    swFrame = av_frame_alloc();
-    if (!packet || !frame || !swFrame) {
+    if (!packet || !frame) {
       return false;
     }
 
@@ -961,6 +975,35 @@ struct VideoPipeline::Impl {
       primaries, transfer, matrix, frame->chroma_location));
   }
 
+  // A frame to bring one off the card into: the last one's memory when nobody
+  // holds it (25 MB at 4K, slow to be given), else a new one.
+  AVFrame* downloadFrame() {
+    AVFrame* free = nullptr;
+    for (AVFrame*& f : downloads) {
+      if (!f && !(f = av_frame_alloc())) return nullptr;
+      if (f->buf[0] && !av_frame_is_writable(f)) continue;
+      free = f;
+      if (f->buf[0]) break;
+    }
+    if (!free) {
+      free = downloads[0];
+      av_frame_unref(free);
+    }
+    const auto* pool = reinterpret_cast<const AVHWFramesContext*>(frame->hw_frames_ctx->data);
+    if (free->buf[0] && (free->width != frame->width || free->height != frame->height || pool->sw_format != downloadFormat)) {
+      av_frame_unref(free);
+    }
+    downloadFormat = pool->sw_format;
+    // What the last picture carried beside its samples goes.
+    while (free->nb_side_data > 0) {
+      const int had = free->nb_side_data;
+      av_frame_remove_side_data(free, free->side_data[0]->type);
+      if (free->nb_side_data >= had) break;
+    }
+    return free;
+  }
+  AVPixelFormat downloadFormat = AV_PIX_FMT_NONE;
+
   // An HDR frame (already in system memory) to SDR RGBA at dstW x dstH:
   // swscale only reshapes it to 16-bit 4:4:4 Y'CbCr (no matrix, no range
   // change), then core/hdr_to_sdr.hpp does the colour.
@@ -982,7 +1025,7 @@ struct VideoPipeline::Impl {
                           (static_cast<long long>(frame->colorspace) << 16) |
                           (static_cast<long long>(source.fullRange) << 8) | source.bitDepth;
     if (!hdrConverter || key != hdrConverterKey) {
-      hdrConverter = std::make_unique<h::Converter>(source);
+      hdrConverter = std::make_shared<h::Converter>(source);
       hdrConverterKey = key;
     }
     // 4:2:0 at its own size, off a card (P010) or the processor: straight in.
@@ -1007,7 +1050,8 @@ struct VideoPipeline::Impl {
     }
     out.format = FramePixelFormat::RGBA32;
     out.colorspace = SDL_COLORSPACE_SRGB;
-    out.pixels.resize(plane * 4);
+    out.pixelHome = hdrPixels;
+    out.pixels = hdrPixels->take(plane * 4);
     // FOR AN HDR OUTPUT, the highlights too: the same pass also writes the
     // picture in linear light, which the HDR output draws instead of the SDR
     // pixels (everything else keeps those).
@@ -1025,6 +1069,20 @@ struct VideoPipeline::Impl {
       in.cStride = src->linesize[1] / 2;
       in.step = card ? 2 : 1;
       in.down = card ? 6 : 0;
+      if (mayRunAhead) {
+        if (AVFrame* held = av_frame_clone(src)) {   // the same samples, kept until they are read
+          out.hdrLinear = linear;
+          ahead.push_back(std::async(std::launch::async, [held, in, dstW, dstH, linear, converter = hdrConverter,
+                                                          made = std::move(out)]() mutable {
+            AVFrame* done = held;
+            converter->convert420(in, dstW, dstH, made.pixels.data(), dstW * 4, linear ? linear->data() : nullptr);
+            av_frame_free(&done);
+            return std::move(made);
+          }));
+          ranAhead = true;
+          return true;
+        }
+      }
       hdrConverter->convert420(in, dstW, dstH, out.pixels.data(), dstW * 4, linear ? linear->data() : nullptr);
     } else {
       hdrConverter->convert(hdrPlanes.data(), hdrPlanes.data() + plane, hdrPlanes.data() + plane * 2,
@@ -1244,8 +1302,10 @@ struct VideoPipeline::Impl {
 
     AVFrame* src = frame;
     if (frame->hw_frames_ctx) {
-      av_frame_unref(swFrame);
+      swFrame = downloadFrame();
+      if (!swFrame) return false;
       if (av_hwframe_transfer_data(swFrame, frame, 0) < 0) {
+        av_frame_unref(swFrame);
         return false;
       }
       if (sourceAlpha) {
@@ -1277,8 +1337,10 @@ struct VideoPipeline::Impl {
     out.format = params.format;
     out.colorspace = params.format == FramePixelFormat::NV12 ? sourceColorspace() : SDL_COLORSPACE_SRGB;
     out.presentationSeconds = ptsSeconds;
-    out.pixels.reserve(bytes + kScalerSlack);   // see kScalerSlack
-    out.pixels.resize(bytes);
+    if (!hdrSource) {   // an HDR frame's memory comes from its pool
+      out.pixels.reserve(bytes + kScalerSlack);   // see kScalerSlack
+      out.pixels.resize(bytes);
+    }
 
     if (hdrSource) {
       if (quarterTurns == 0) return convertHdrFrame(src, out, dstW, dstH);
@@ -1289,7 +1351,9 @@ struct VideoPipeline::Impl {
       const bool sideways = (quarterTurns % 2) == 1;
       const int sw = sideways ? dstH : dstW, sh = sideways ? dstW : dstH;
       DecodedFrame flat;
-      if (!convertHdrFrame(src, flat, sw, sh) || flat.pixels.size() < static_cast<std::size_t>(sw) * sh * 4) return false;
+      const bool wasAhead = std::exchange(mayRunAhead, false);   // it is turned below, here
+      const auto putBack = [&](bool ok) { mayRunAhead = wasAhead; return ok; };
+      if (!putBack(convertHdrFrame(src, flat, sw, sh)) || flat.pixels.size() < static_cast<std::size_t>(sw) * sh * 4) return false;
       out.format = flat.format;
       out.colorspace = flat.colorspace;
       out.pixels.assign(static_cast<std::size_t>(dstW) * dstH * 4, 0);
@@ -1432,8 +1496,28 @@ bool VideoPipeline::nextFrame(DecodedFrame& out) {
     return !impl_->finished && impl_->readHapFrame(out);
   }
   const auto started = std::chrono::steady_clock::now();
+  auto& ahead = impl_->ahead;
   while (!impl_->interrupt.load()) {
+    if (ahead.size() >= 2 || (impl_->finished && !ahead.empty())) {
+      out = ahead.front().get();
+      ahead.pop_front();
+      StageTimings& t = stageTimings();
+      t.decodeNs += static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+        std::chrono::steady_clock::now() - started).count());
+      t.decoded += 1;
+      return true;
+    }
+    impl_->mayRunAhead = true;
+    impl_->ranAhead = false;
     int produced = impl_->pumpOnce(out);
+    impl_->mayRunAhead = false;
+    if (impl_->ranAhead) continue;
+    if (produced > 0 && !ahead.empty()) {   // converted at once, but others are before it
+      std::promise<DecodedFrame> ready;
+      ready.set_value(std::move(out));
+      ahead.push_back(ready.get_future());
+      continue;
+    }
     if (produced > 0) {
       StageTimings& t = stageTimings();
       t.decodeNs += static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
@@ -1441,7 +1525,7 @@ bool VideoPipeline::nextFrame(DecodedFrame& out) {
       t.decoded += 1;
       return true;
     }
-    if (produced < 0) {
+    if (produced < 0 && ahead.empty()) {
       return false;
     }
   }
