@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed: Pocket’s Android build now includes the optional NDI integration by default. The operator still supplies the NDI runtime; the APK does not bundle it. Developers can build without NDI using `-DPOCKET_ENABLE_NDI=OFF`.
 - Fixed: Pocket validates the exact NDI library it was given before replacing the installed copy. A bad replacement no longer removes the working runtime or silently loads a different library on the system.
 
 ### Tracker

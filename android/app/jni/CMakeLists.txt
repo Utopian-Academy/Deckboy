@@ -33,10 +33,36 @@ endif()
 
 # Deckboy itself, with what a phone cannot have switched off. The desk target
 # is configured but never built: Gradle asks for "main" only.
-foreach(_off DECKBOY_BUILD_MINI BUILD_TESTING DECKBOY_ENABLE_NDI DECKBOY_ENABLE_ALSA_MTC
+# Pocket uses the very same header-only, dynamically loaded NDI API as the
+# desk. An APK does not contain the proprietary runtime: the operator adds it.
+# A separate Pocket option also repairs existing Gradle caches where the old
+# forced OFF value would otherwise persist. Explicit opt-out is still possible.
+option(POCKET_ENABLE_NDI "Compile Pocket's optional NDI integration" ON)
+set(DECKBOY_ENABLE_NDI ${POCKET_ENABLE_NDI} CACHE BOOL "" FORCE)
+if(POCKET_ENABLE_NDI AND NOT DECKBOY_NDI_INCLUDE_DIR)
+  # The Android toolchain restricts find_path to its target roots. These
+  # vendored, architecture-independent headers live in the source tree.
+  set(DECKBOY_NDI_INCLUDE_DIR
+      "${CMAKE_CURRENT_SOURCE_DIR}/../../../native/extras/ndi-sdk/include"
+      CACHE PATH "NDI SDK headers" FORCE)
+endif()
+if(POCKET_ENABLE_NDI AND NOT EXISTS "${DECKBOY_NDI_INCLUDE_DIR}/Processing.NDI.Lib.h")
+  message(FATAL_ERROR "Pocket NDI headers not found: ${DECKBOY_NDI_INCLUDE_DIR}. "
+                      "Restore the vendored headers or configure with -DPOCKET_ENABLE_NDI=OFF.")
+endif()
+foreach(_off DECKBOY_BUILD_MINI BUILD_TESTING DECKBOY_ENABLE_ALSA_MTC
              ENABLE_DECKLINK ENABLE_ASIO ENABLE_VST3 ENABLE_LINK ENABLE_MIDI ENABLE_CEF
              ENABLE_WEBVIEW ENABLE_SPOUT ENABLE_SIPHON DECKBOY_ISF)
   set(${_off} OFF CACHE BOOL "" FORCE)
 endforeach()
 set(DECKBOY_BUILD_POCKET ON CACHE BOOL "" FORCE)
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../.." deckboy)
+
+# Verify the actual Gradle target, not just an option that might be overwritten.
+# An APK with NDI silently compiled out cannot be repaired by adding a runtime.
+get_target_property(_pocket_definitions main COMPILE_DEFINITIONS)
+if(POCKET_ENABLE_NDI AND NOT "DECKBOY_HAS_NDI_SDK=1" IN_LIST _pocket_definitions)
+  message(FATAL_ERROR "Pocket NDI is enabled but missing from the native app target.")
+elseif(NOT POCKET_ENABLE_NDI AND "DECKBOY_HAS_NDI_SDK=1" IN_LIST _pocket_definitions)
+  message(FATAL_ERROR "Pocket NDI is disabled but present in the native app target.")
+endif()
