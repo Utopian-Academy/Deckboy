@@ -78,6 +78,8 @@ def main():
                 cmd += ['-map', f'{ch+1}:a', f'-metadata:s:a:{ch}', f'handler_name=Recorder {ch+1}']
             cmd += ['-c:v', 'mpeg4', '-c:a', 'pcm_s16le', path]
             run(cmd)
+            if channels == 2 and not offset_short:
+                print(run([decoder, '--cancel-check', path]).decode('utf-8', errors='replace').strip())
             for seek, speed, rewind in ((0, 1, 0), (1, 1, 0), (0, 1, 1), (0, 1.25, 0)):
                 raw = args.out / f'{name}-{seek}-{speed}-{rewind}.raw'
                 stats = json.loads(run([decoder, path, raw, 'mono', seek, speed, rewind]))

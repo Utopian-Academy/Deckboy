@@ -1388,6 +1388,9 @@ VideoPipeline::VideoPipeline() : impl_(std::make_unique<Impl>()) {}
 VideoPipeline::~VideoPipeline() { close(); }
 
 bool VideoPipeline::open(const VideoOpenParams& params) {
+  // The opening worker may not have started when the desk cancels it. Do
+  // not start any file or hardware work once this pipeline is stopped.
+  if (impl_->interrupt.load()) return false;
   impl_->params = params;
   // Must be set before openInternal: it decides hardware vs software decode.
   impl_->datamosh.store(params.datamosh);
@@ -1458,7 +1461,11 @@ void VideoPipeline::close() { impl_->closeAll(); }
 struct MonoAudioJoin {
   struct Track { int index; AVCodecContext* decoder; AVFilterContext* source; };
   AudioOpenParams params;
-  std::atomic<bool> interrupted {false};
+  // Belongs to the AudioPipeline, and outlives this join. Open/rewind may
+  // create or destroy a join while another thread requests cancellation;
+  // the canceller must not have to look at the join's object or its pointer.
+  const std::atomic<bool>& interrupted;
+  explicit MonoAudioJoin(const std::atomic<bool>& stop) : interrupted(stop) {}
   AVFormatContext* format = nullptr;
   AVFilterGraph* graph = nullptr;
   AVFilterContext* sink = nullptr;
@@ -1481,7 +1488,9 @@ struct MonoAudioJoin {
     pending.clear(); offset = 0; eof = false;
   }
   bool open(const AudioOpenParams& p) {
+    if (interrupted.load()) return false;
     close(); params = p;
+    if (interrupted.load()) return false;
     format = avformat_alloc_context();
     if (!format) return false;
     format->interrupt_callback = {[](void* ctx) {
@@ -1586,6 +1595,7 @@ struct MonoAudioJoin {
   }
   int read(std::int16_t* out, int maximum) {
     const int width = static_cast<int>(tracks.size());
+    if (interrupted.load() || width <= 0) return 0;
     maximum -= maximum % width;
     if (maximum <= 0) return 0;
     while (pending.empty() && !interrupted.load()) {
@@ -1614,6 +1624,9 @@ struct MonoAudioJoin {
         if (!ok) return -1;
       }
     }
+    // A stop may have ended the receive loop before it produced a frame.
+    // Do not form a pointer into an empty vector or release queued sound.
+    if (pending.empty() || interrupted.load()) return 0;
     const std::size_t count = std::min(pending.size() - offset, static_cast<std::size_t>(maximum));
     std::memcpy(out, pending.data() + offset, count * sizeof(*out));
     offset += count;
@@ -1623,9 +1636,11 @@ struct MonoAudioJoin {
 };
 
 struct AudioPipeline::Impl {
-  std::unique_ptr<MonoAudioJoin> monoJoin;
   AudioOpenParams params;
   std::atomic<bool> interrupt {false};
+  // Destruction order matters: the join's cancellation reference must
+  // remain valid until after the join itself has been destroyed.
+  std::unique_ptr<MonoAudioJoin> monoJoin;
 
   AVFormatContext* fmtCtx = nullptr;
   AVCodecContext* codecCtx = nullptr;
@@ -1695,8 +1710,9 @@ struct AudioPipeline::Impl {
   // or tempo chain starts clean: the previous pass's tail was flushed into
   // `staged` at its end, and anything still staged past a cut is discarded.
   bool rewind() {
+    if (interrupt.load()) return false;
     if (monoJoin) return monoJoin->open(params);
-    if (interrupt.load() || !fmtCtx || !codecCtx || streamIndex < 0) {
+    if (!fmtCtx || !codecCtx || streamIndex < 0) {
       return false;
     }
     if (!seekStreamTo(fmtCtx, streamIndex, timeBase, params.startSeconds)) {
@@ -1720,9 +1736,11 @@ struct AudioPipeline::Impl {
   }
 
   bool open() {
+    if (interrupt.load()) return false;
     closeAll();
+    if (interrupt.load()) return false;
     if (params.allMonoTracks) {
-      monoJoin = std::make_unique<MonoAudioJoin>();
+      monoJoin = std::make_unique<MonoAudioJoin>(interrupt);
       if (!monoJoin->open(params)) return false;
       outputChannels = static_cast<int>(monoJoin->tracks.size());
       return true;
@@ -2106,10 +2124,7 @@ int AudioPipeline::channels() const { return impl_->outputChannels; }
 
 bool AudioPipeline::rewind() { return impl_->rewind(); }
 
-void AudioPipeline::requestStop() {
-  impl_->interrupt.store(true);
-  if (impl_->monoJoin) impl_->monoJoin->interrupted.store(true);
-}
+void AudioPipeline::requestStop() { impl_->interrupt.store(true); }
 
 void AudioPipeline::close() { impl_->closeAll(); }
 
