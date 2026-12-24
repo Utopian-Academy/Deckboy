@@ -6543,3 +6543,6 @@ your colours	내 색
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	색 세트: 클럽, 아이스, 노을, 애시드, 모노, 캔디, 또는 아래에서 하나씩 고르는 내 색
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	지나가는 것: 전부, 도형, 빛, 장난감, 또는 내 그림·로고·모델만
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	그림이 보이는 곳: 전용 패널, 그리고 큐브의 화면, 등불의 창, 리본에도
+hard pixels	선명한 픽셀
+SMOOTH, HARD or STATUS	부드럽게, 선명하게 또는 상태
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	부드럽게는 비디오와 사진용입니다. 선명한 픽셀은 영상을 크게 또는 작게 그릴 때 모든 픽셀을 정사각형으로 유지합니다: 픽셀 아트용

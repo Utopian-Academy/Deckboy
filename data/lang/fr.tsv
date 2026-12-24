@@ -6463,3 +6463,6 @@ your colours	vos couleurs
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Le jeu de couleurs : club, glace, couchant, acide, mono, bonbon ou les vôtres, choisies une à une ci-dessous
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Ce qui passe en volant : tout, formes, lumières, jouets, ou seulement votre image, votre logo et vos modèles
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Où votre image apparaît : sur ses propres panneaux, puis aussi sur les écrans des cubes, les vitres des lanternes et les rubans
+hard pixels	pixels nets
+SMOOTH, HARD or STATUS	DOUX, NET ou ÉTAT
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Doux pour la vidéo et les photos. Pixels nets garde chaque pixel carré quand l'image est tracée plus grande ou plus petite : pour le pixel art
