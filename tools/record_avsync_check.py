@@ -76,8 +76,12 @@ def edges(path, kind):
         pattern = r"black_start:(\d+\.?\d*)"
         flag = "-vf"
     else:
-        filt = "silencedetect=n=-40dB:d=0.05"
-        pattern = r"silence_end: (\d+\.?\d*)"
+        # silencedetect logs a final silence_end when input ends in silence,
+        # although no beep follows it. Only a real transition has silence_end
+        # metadata attached to a decoded audio frame. The log-only EOF event
+        # could be paired with a nearby flash and produce a false sync outlier.
+        filt = "silencedetect=n=-40dB:d=0.05,ametadata=print:key=lavfi.silence_end"
+        pattern = r"lavfi\.silence_end=([+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)"
         flag = "-af"
     out = subprocess.run(["ffmpeg", "-v", "info", "-i", path, flag, filt,
                           "-f", "null", "-"],
