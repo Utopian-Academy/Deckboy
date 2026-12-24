@@ -625,7 +625,7 @@ jobs:
         if: matrix.features == 'all'
         run: python3 tools/check_plugin_opener_race.py
 
-      - name: VST3 teardown lifecycle ordering
+      - name: VST3 lifecycle ordering and partial initialization
         if: matrix.features == 'all'
         run: python3 tools/check_vst3_teardown.py
 

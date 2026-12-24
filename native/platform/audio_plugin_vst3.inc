@@ -698,16 +698,18 @@ class Vst3Instance final : public AudioPluginInstance {
     : module_(std::move(module)), descriptor_(std::move(descriptor)) {}
 
   ~Vst3Instance() override {
-    if (processor_) {
+    if (processor_ && processingNotified_) {
       processor_->setProcessing(false);
     }
-    if (component_) {
+    if (component_ && componentActivated_) {
       component_->setActive(false);
     }
     // The two halves must be disconnected while both are still initialized.
     // VST3 connection points cannot be called after terminate().
-    if (componentPoint_ && controllerPoint_) {
+    if (componentConnected_) {
       componentPoint_->disconnect(controllerPoint_);
+    }
+    if (controllerConnected_) {
       controllerPoint_->disconnect(componentPoint_);
     }
     if (componentPoint_) {
@@ -721,7 +723,7 @@ class Vst3Instance final : public AudioPluginInstance {
     if (controller_) {
       controller_->setComponentHandler(nullptr);
     }
-    if (component_) {
+    if (component_ && componentInitialized_) {
       component_->terminate();
     }
     // A separately created controller has its own lifetime; a single-component
@@ -759,8 +761,9 @@ class Vst3Instance final : public AudioPluginInstance {
     if (component_->initialize(&hostContext()) != kResultOk) {
       return false;
     }
+    componentInitialized_ = true;
     if (component_->queryInterface(Vst::IAudioProcessor::iid,
-                                   reinterpret_cast<void**>(&processor_)) != kResultOk) {
+                                   reinterpret_cast<void**>(&processor_)) != kResultOk || !processor_) {
       return false;
     }
     // A single-component plugin is its own controller; a split one names a
@@ -769,13 +772,21 @@ class Vst3Instance final : public AudioPluginInstance {
     // still processes audio, it just has no rows in the inspector.
     if (component_->queryInterface(Vst::IEditController::iid,
                                    reinterpret_cast<void**>(&controller_)) != kResultOk) {
+      controller_ = nullptr;
       TUID controllerId;
       if (component_->getControllerClassId(controllerId) == kResultOk) {
-        factory->createInstance(controllerId, Vst::IEditController::iid,
-                                reinterpret_cast<void**>(&controller_));
-        if (controller_) {
-          ownsController_ = true;
-          controller_->initialize(&hostContext());
+        if (factory->createInstance(controllerId, Vst::IEditController::iid,
+                                    reinterpret_cast<void**>(&controller_)) == kResultOk && controller_) {
+          if (controller_->initialize(&hostContext()) == kResultOk) {
+            ownsController_ = true;
+          } else {
+            // A failed initialize is paired with release, not terminate, and
+            // the controller is optional: the processor can still make sound.
+            controller_->release();
+            controller_ = nullptr;
+          }
+        } else {
+          controller_ = nullptr;
         }
       }
     }
@@ -796,8 +807,8 @@ class Vst3Instance final : public AudioPluginInstance {
         // Connected DIRECTLY to each other: the spec allows the host to relay
         // instead, and relaying buys nothing when both ends are in this
         // process and neither is on the audio thread yet.
-        componentPoint_->connect(controllerPoint_);
-        controllerPoint_->connect(componentPoint_);
+        componentConnected_ = componentPoint_->connect(controllerPoint_) == kResultOk;
+        controllerConnected_ = controllerPoint_->connect(componentPoint_) == kResultOk;
       }
       // And hand the editor the processor's state, so the values it shows are
       // the ones that will be heard rather than the factory defaults.
@@ -844,7 +855,11 @@ class Vst3Instance final : public AudioPluginInstance {
     if (component_->setActive(true) != kResultOk) {
       return false;
     }
+    componentActivated_ = true;
+    // This notification may return kNotImplemented in valid VST3 plugins.
+    // Preserve existing compatibility; just pair the call during cleanup.
     processor_->setProcessing(true);
+    processingNotified_ = true;
     sampleRate_ = sampleRate;
     askLatency();   // after setActive, which is when the format promises an answer
     maxBlock_ = maxBlockFrames;
@@ -1148,7 +1163,13 @@ class Vst3Instance final : public AudioPluginInstance {
   bool budgeted_ = true;
   bool hasInput_ = true;
   bool hasEventInput_ = false;
-  bool ownsController_ = false;    // true only for a separately created one
+  // Stage markers for cleanup if open() exits before fully starting.
+  bool componentInitialized_ = false;
+  bool componentActivated_ = false;
+  bool processingNotified_ = false;
+  bool ownsController_ = false;    // true only for a separately initialized one
+  bool componentConnected_ = false;
+  bool controllerConnected_ = false;
   Vst::IConnectionPoint* componentPoint_ = nullptr;
   Vst::IConnectionPoint* controllerPoint_ = nullptr;
   int overruns_ = 0;
