@@ -909,19 +909,7 @@ struct VideoPipeline::Impl {
   bool convertHdrFrame(AVFrame* src, DecodedFrame& out, int dstW, int dstH) {
     namespace h = deckboy::core::hdr;
     const auto srcFormat = static_cast<AVPixelFormat>(src->format);
-    hdrSwsCtx = sws_getCachedContext(hdrSwsCtx, src->width, src->height, srcFormat,
-                                     dstW, dstH, AV_PIX_FMT_YUV444P16LE, SWS_FAST_BILINEAR,
-                                     nullptr, nullptr, nullptr);
-    if (!hdrSwsCtx) return false;
     const std::size_t plane = static_cast<std::size_t>(dstW) * dstH;
-    hdrPlanes.reserve(plane * 3 + kScalerSlack);   // see kScalerSlack
-    hdrPlanes.resize(plane * 3);
-    std::uint8_t* planes[4] = {reinterpret_cast<std::uint8_t*>(hdrPlanes.data()),
-                               reinterpret_cast<std::uint8_t*>(hdrPlanes.data() + plane),
-                               reinterpret_cast<std::uint8_t*>(hdrPlanes.data() + plane * 2), nullptr};
-    int lines[4] = {dstW * 2, dstW * 2, dstW * 2, 0};
-    if (sws_scale(hdrSwsCtx, src->data, src->linesize, 0, src->height, planes, lines) != dstH) return false;
-
     h::Source source;
     source.transfer = frame->color_trc == AVCOL_TRC_SMPTE2084 ? h::Transfer::Pq : h::Transfer::Hlg;
     // An HDR tag with no primaries tag is BT.2020 in practice.
@@ -939,6 +927,26 @@ struct VideoPipeline::Impl {
       hdrConverter = std::make_unique<h::Converter>(source);
       hdrConverterKey = key;
     }
+    // 4:2:0 at its own size, off a card (P010) or the processor: straight in.
+    // Anything else (4:2:2, 4:4:4, another size) goes through swscale to
+    // 16-bit 4:4:4 first.
+    const bool card = srcFormat == AV_PIX_FMT_P010LE;
+    const bool straight = (card || srcFormat == AV_PIX_FMT_YUV420P10LE || srcFormat == AV_PIX_FMT_YUV420P12LE) &&
+                          src->width == dstW && src->height == dstH && src->linesize[0] > 0 && src->linesize[1] > 0 &&
+                          hdrConverter->takes420();
+    if (!straight) {
+      hdrSwsCtx = sws_getCachedContext(hdrSwsCtx, src->width, src->height, srcFormat,
+                                       dstW, dstH, AV_PIX_FMT_YUV444P16LE, SWS_FAST_BILINEAR,
+                                       nullptr, nullptr, nullptr);
+      if (!hdrSwsCtx) return false;
+      hdrPlanes.reserve(plane * 3 + kScalerSlack);   // see kScalerSlack
+      hdrPlanes.resize(plane * 3);
+      std::uint8_t* planes[4] = {reinterpret_cast<std::uint8_t*>(hdrPlanes.data()),
+                                 reinterpret_cast<std::uint8_t*>(hdrPlanes.data() + plane),
+                                 reinterpret_cast<std::uint8_t*>(hdrPlanes.data() + plane * 2), nullptr};
+      int lines[4] = {dstW * 2, dstW * 2, dstW * 2, 0};
+      if (sws_scale(hdrSwsCtx, src->data, src->linesize, 0, src->height, planes, lines) != dstH) return false;
+    }
     out.format = FramePixelFormat::RGBA32;
     out.colorspace = SDL_COLORSPACE_SRGB;
     out.pixels.resize(plane * 4);
@@ -949,8 +957,21 @@ struct VideoPipeline::Impl {
     if (hdrLinear.load(std::memory_order_relaxed)) {
       linear = linearPool.take(plane * 4);
     }
-    hdrConverter->convert(hdrPlanes.data(), hdrPlanes.data() + plane, hdrPlanes.data() + plane * 2,
-                          dstW, dstW, dstH, out.pixels.data(), dstW * 4, linear ? linear->data() : nullptr);
+    if (straight) {
+      auto samples = [src](int which) { return reinterpret_cast<const std::uint16_t*>(src->data[which]); };
+      h::Converter::Planes420 in;
+      in.y = samples(0);
+      in.cb = samples(1);
+      in.cr = card ? in.cb + 1 : samples(2);
+      in.yStride = src->linesize[0] / 2;
+      in.cStride = src->linesize[1] / 2;
+      in.step = card ? 2 : 1;
+      in.down = card ? 6 : 0;
+      hdrConverter->convert420(in, dstW, dstH, out.pixels.data(), dstW * 4, linear ? linear->data() : nullptr);
+    } else {
+      hdrConverter->convert(hdrPlanes.data(), hdrPlanes.data() + plane, hdrPlanes.data() + plane * 2,
+                            dstW, dstW, dstH, out.pixels.data(), dstW * 4, linear ? linear->data() : nullptr);
+    }
     out.hdrLinear = std::move(linear);
     return true;
   }
@@ -2461,7 +2482,8 @@ bool decodeAudioS16Stereo(const std::uint8_t* data, std::size_t size, int rate,
 // would unpack DXT to RGB on the CPU, which is the exact cost this path exists
 // to avoid. The codec id is used only to CONFIRM the stream is HAP.
 // ---------------------------------------------------------------------------
-int fileHdrTransfer(const std::string& path) {
+int fileHdrTransfer(const std::string& path, bool* tenBit420) {
+  if (tenBit420) *tenBit420 = false;
   AVFormatContext* ctx = nullptr;
   if (avformat_open_input(&ctx, path.c_str(), nullptr, nullptr) < 0) return 0;
   int transfer = 0;
@@ -2470,6 +2492,7 @@ int fileHdrTransfer(const std::string& path) {
     if (index >= 0) {
       const AVColorTransferCharacteristic trc = ctx->streams[index]->codecpar->color_trc;
       transfer = trc == AVCOL_TRC_SMPTE2084 ? 1 : trc == AVCOL_TRC_ARIB_STD_B67 ? 2 : 0;
+      if (tenBit420) *tenBit420 = ctx->streams[index]->codecpar->format == AV_PIX_FMT_YUV420P10LE;
     }
   }
   avformat_close_input(&ctx);

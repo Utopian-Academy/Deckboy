@@ -189,7 +189,8 @@ struct HapProbeResult {
 // A file's HDR transfer, read from its header: 1 PQ (HDR10), 2 HLG, 0 SDR or
 // unknown. For a file the desk decodes through the ffmpeg program (a rotated
 // phone clip), which otherwise hands over 8-bit with the curve still in it.
-int fileHdrTransfer(const std::string& path);
+// `tenBit420` says whether its picture is 4:2:0 at 10 bits, what a phone makes.
+int fileHdrTransfer(const std::string& path, bool* tenBit420 = nullptr);
 
 // Open `path`, confirm the video stream is HAP, and decode every frame to
 // blocks via the vendored decoder. Used by --hap-probe and the smoke suite to
