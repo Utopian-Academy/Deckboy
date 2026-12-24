@@ -111,7 +111,6 @@ CONFIRMED = {
     ("TIMECODE", "TC"),
     ("SYPHONCUE", "SPOUTCUE"),
 
-    ("SYPHON", "SPOUT"),   # 2026-12-23: the one feed list, Syphon on the Mac, Spout on Windows
     ("STILLDUR", "DURATION"),
     ("GRAPHIC", "LOWERTHIRD"),
     ("VIDEO", "OUTPUTMODE"),
