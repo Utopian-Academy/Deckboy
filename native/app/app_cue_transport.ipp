@@ -4108,8 +4108,9 @@
   // possible moment. The same checks, run across the whole show BEFORE doors,
   // are the difference between a surprise and a to-do list.
   //
-  // Everything here is derived. Nothing is cached and nothing is stored on the
-  // cue, so the list cannot go stale: fix the problem and it leaves.
+  // Everything here is derived. Nothing is stored on the cue, so the list cannot
+  // go stale: fix the problem and it leaves. (What a drive said about a file is
+  // the one thing kept, for two seconds: see fileLook_.)
   struct ShowProblem {
     int deckIndex = -1;
     int cueIndex = -1;

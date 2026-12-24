@@ -1503,6 +1503,9 @@ if(BUILD_TESTING)
     target_compile_options(deckboy-media-encode-check PRIVATE /W4 /WX)
   else()
     target_compile_options(deckboy-media-encode-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+    # core/file_look.hpp asks the drives on threads of its own.
+    find_package(Threads REQUIRED)
+    target_link_libraries(deckboy-media-encode-check PRIVATE Threads::Threads)
   endif()
   add_test(NAME media_encode COMMAND deckboy-media-encode-check)
   # The theme creatures: flocks, the pointer, the cat and the mouse, in fake time.
