@@ -5530,31 +5530,34 @@ void MediaEngine::stopNdiCapture() {
 }
 
 void MediaEngine::pushAppTextureFrame(const std::uint8_t* bgra, int w, int h, int stride) {
-  if (!bgra || w <= 0 || h <= 0) {
+  if (!bgra || w <= 0 || h <= 0 || stride < w * 4) {
     return;
   }
-  const std::size_t need = static_cast<std::size_t>(w) * h * 4;
-  if (spoutRgba_.size() != need) {
-    spoutRgba_.assign(need, 0);
-  }
-  for (int y = 0; y < h; ++y) {
-    const std::uint8_t* src = bgra + static_cast<std::size_t>(y) * stride;
-    std::uint8_t* dst = spoutRgba_.data() + static_cast<std::size_t>(y) * w * 4;
-    for (int x = 0; x < w; ++x) {
-      dst[0] = src[2];
-      dst[1] = src[1];
-      dst[2] = src[0];
-      dst[3] = 255;
-      src += 4;
-      dst += 4;
-    }
-  }
+  // Straight into the frame, a whole pixel at a time (red and blue swapped,
+  // alpha made opaque), the rows across the cores: once per received frame,
+  // 8 MB at 1080p and 33 MB at 4K. It went byte by byte into a scratch
+  // buffer and was then copied again into the frame.
   DecodedFrame frame;
   frame.width = w;
   frame.height = h;
   frame.format = FramePixelFormat::RGBA32;
   frame.index = spoutFrameIdx_++;
-  frame.pixels = spoutRgba_;
+  frame.pixels.resize(static_cast<std::size_t>(w) * h * 4);
+  std::uint8_t* out = frame.pixels.data();
+  deckboy::effects::detail::parallelRows(h, w, [=](int y0, int y1) {
+    for (int y = y0; y < y1; ++y) {
+      std::uint32_t row[1];
+      const std::uint8_t* src = bgra + static_cast<std::size_t>(y) * stride;
+      std::uint8_t* dst = out + static_cast<std::size_t>(y) * w * 4;
+      for (int x = 0; x < w; ++x) {
+        std::memcpy(row, src + x * 4, 4);   // B G R A, as one word
+        const std::uint32_t p = row[0];
+        const std::uint32_t q = (p & 0x0000ff00u) | ((p & 0x00ff0000u) >> 16) | ((p & 0x000000ffu) << 16) |
+                                0xff000000u;
+        std::memcpy(dst + x * 4, &q, 4);
+      }
+    }
+  });
   std::lock_guard<std::mutex> lock(frameMutex_);
   while (frameQueue_.size() >= 2) frameQueue_.pop_front();
   frameQueue_.push_back(std::move(frame));
