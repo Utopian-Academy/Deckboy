@@ -2375,7 +2375,6 @@ class MediaEngine {
 #endif
   bool spoutCapturing_ = false;
   std::uint64_t spoutFrameIdx_ = 0;
-  std::vector<std::uint8_t> spoutRgba_;      // BGRA -> RGBA scratch, reused
 
   // -- State: source capture ---------------------------------------------------
   bool isSourceCapturing_ = false;           // source capture is active
