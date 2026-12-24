@@ -22,11 +22,13 @@ folder of its own. The check walks what a backup has to do on a show:
     GALLIUM_DRIVER=softpipe xvfb-run -a python3 tools/check_pocket_backup.py --exe build/linux/Deckboy --pocket build/linux/deckboy-pocket
 """
 import argparse
+import hashlib
 import os
 import re
 import signal
 import socket
 import subprocess
+import struct
 import sys
 import tempfile
 import time
@@ -48,10 +50,19 @@ def note(name, ok, info=""):
 def clips(folder):
     out = []
     for i, colour in enumerate(("red", "lime", "blue")):
-        path = folder / f"{colour}.mp4"
+        # Two different clips deliberately have the same basename.
+        path = folder / colour / ("red.mp4" if colour == "blue" else f"{colour}.mp4")
+        path.parent.mkdir(exist_ok=True)
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"color=c={colour}:s=320x180:r=25:d=90",
                         "-f", "lavfi", "-i", f"sine=f={440 * (i + 1)}:r=48000:d=90", "-c:v", "libx264",
                         "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(path)], check=True)
+        if i == 0:
+            # A valid, unused MP4 free atom makes this file larger than a
+            # TCP send buffer without adding minutes of encoded content.
+            with path.open("ab") as f:
+                size = 16 * 1024 * 1024
+                f.write(struct.pack(">I4s", size, b"free"))
+                f.truncate(f.tell() + size - 8)
         out.append(path)
     return out
 
@@ -76,6 +87,33 @@ def ask(port, text, timeout=5.0):
         except socket.timeout:
             pass
     return data.decode(errors="replace")
+
+
+def stalled_media_requests(port, cue_id):
+    """Keep three real file transfers blocked without blocking the desk."""
+    peers = []
+    try:
+        for _ in range(3):
+            peer = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            peers.append(peer)
+            peer.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4096)
+            peer.settimeout(5)
+            peer.connect(("127.0.0.1", port))
+            peer.sendall(f"SYNC MEDIA {cue_id}\n".encode())
+            head = bytearray()
+            while not head.endswith(b"\n") and len(head) < 1024:
+                byte = peer.recv(1)
+                if not byte:
+                    break
+                head.extend(byte)
+            if not head.startswith(b"OK MEDIA "):
+                raise RuntimeError(f"transfer did not start: {head!r}")
+        note("a fourth media request is refused without blocking",
+             "three phones are already fetching" in ask(port, f"SYNC MEDIA {cue_id}"))
+        note("desk still answers remote control during blocked transfers", ask(port, "PING").startswith("OK"))
+    finally:
+        for peer in peers:
+            peer.close()
 
 
 def fields(line):
@@ -195,6 +233,7 @@ def main():
         while True:
             try:
                 db.send("SELECT 3")
+                db.send("RENAME blue")
                 break
             except RuntimeError:
                 if time.monotonic() > deadline:
@@ -212,15 +251,29 @@ def main():
 
         st = pocket.wait(lambda s: s["sync"].get("carry") == "3/3" and s["sync"].get("show", "-") != "-", 60)
         note("it carries the whole show: 3 of 3 files", st["sync"].get("carry") == "3/3", st["sync"])
-        carried = sorted(p.name for p in (home / "media" / "carried").glob("*.mp4"))
-        note("each clip is copied into the phone's own folder", carried == ["blue.mp4", "lime.mp4", "red.mp4"], carried)
+        carried = sorted((home / "media" / "carried").rglob("*.mp4"))
+        note("each clip is copied into the phone's own folder",
+             sorted(p.name for p in carried) == ["lime.mp4", "red.mp4", "red.mp4"], carried)
+        digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+        note("same-named clips remain distinct and match the desk bytes",
+             sorted(digest(p) for p in carried) == sorted(digest(p) for p in media))
         note("the copy is the phone's show", "Backup of" in st["show"].get("file", ""), st["show"])
         text = Path(st["show"]["file"]).read_text(errors="replace")
         note("the copy names the phone's files, not the desk's",
-             str(home / "media" / "carried") in text and str(work / "red.mp4") not in text)
+             str(home / "media" / "carried") in text and all(str(p) not in text for p in media))
+        linked = {parts[3]: Path(parts[2]) for line in text.splitlines()
+                  if line.startswith("cue\t") and len(parts := line.split("\t")) > 3}
+        note("the saved cue links point to their own exact media",
+             all(name in linked and linked[name].is_file() and digest(linked[name]) == digest(original)
+                 for name, original in zip(("red", "lime", "blue"), media)), linked)
         sent = [p.read_text(errors="replace") for p in (work / "run" / "state" / "carried").glob("*.deckboy")]
         note("the copy holds the playlists alone (no desk settings or passphrases)",
              sent and all("9731" not in t and "deck\t" in t for t in sent) and "9731" not in text, len(sent))
+        red_ids = [parts[19] for line in (sent[0] if sent else "").splitlines()
+                   if line.startswith("cue\t") and len(parts := line.split("\t")) > 19 and parts[3] == "red"]
+        note("the desk published the first cue for media fetch", bool(red_ids))
+        if red_ids:
+            stalled_media_requests(db.port, red_ids[0])
         note("output dark and sound at 0 before anything plays",
              st["output"].get("dark") == "on" and st["output"].get("sound") == "0", st["output"])
         deadline = time.monotonic() + 5

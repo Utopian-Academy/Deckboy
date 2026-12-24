@@ -22,8 +22,17 @@ void check(bool value, const char* name) {
 
 int main() {
   using deckboy::core::follow::SyncLine;
+  using deckboy::core::follow::carriedMediaKey;
   using deckboy::core::follow::parseSyncLine;
   try {
+    const auto key = carriedMediaKey("10.0.0.1:5050", "C:\\show A\\intro.mp4");
+    check(key.size() == 64 && key == carriedMediaKey("10.0.0.1:5050", "C:\\show A\\intro.mp4"),
+          "a source gets the same portable key on every fetch");
+    check(key != carriedMediaKey("10.0.0.1:5050", "C:\\show B\\intro.mp4"),
+          "same-named clips from different folders have separate keys");
+    check(key != carriedMediaKey("10.0.0.2:5050", "C:\\show A\\intro.mp4"),
+          "same source path on different desks has separate keys");
+    check(carriedMediaKey("abc", "d") != carriedMediaKey("ab", "cd"), "desk and path fields have a stable boundary");
     SyncLine s;
     check(parseSyncLine("SYNC deck=1 cue=c7 num=3 state=playing pos=12.5 at=987654321 speed=1.5 "
                         "trans=dissolve/0.8 name=\"Walk in, take 2\" file=\"a b.mp4\"", s),

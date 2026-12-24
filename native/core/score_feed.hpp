@@ -65,81 +65,149 @@ inline std::string trim(const std::string& s) {
 }
 
 // ── JSON: a small reader that only flattens. ────────────────────────────────
+inline void appendUtf8(std::string& out, unsigned long code) {
+  if (code <= 0x7f) {
+    out += static_cast<char>(code);
+  } else if (code <= 0x7ff) {
+    out += static_cast<char>(0xc0 | (code >> 6));
+    out += static_cast<char>(0x80 | (code & 0x3f));
+  } else if (code <= 0xffff) {
+    out += static_cast<char>(0xe0 | (code >> 12));
+    out += static_cast<char>(0x80 | ((code >> 6) & 0x3f));
+    out += static_cast<char>(0x80 | (code & 0x3f));
+  } else {
+    out += static_cast<char>(0xf0 | (code >> 18));
+    out += static_cast<char>(0x80 | ((code >> 12) & 0x3f));
+    out += static_cast<char>(0x80 | ((code >> 6) & 0x3f));
+    out += static_cast<char>(0x80 | (code & 0x3f));
+  }
+}
+
 struct Json {
   const std::string& s;
   std::size_t i = 0;
   Fields& out;
   int depth = 0;
-  void ws() { while (i < s.size() && std::isspace(static_cast<unsigned char>(s[i]))) ++i; }
-  bool str(std::string& v) {
-    if (i >= s.size() || s[i] != '"') return false;
-    ++i;
-    v.clear();
-    while (i < s.size() && s[i] != '"') {
-      char c = s[i++];
-      if (c == '\\' && i < s.size()) {
-        const char e = s[i++];
-        switch (e) {
-          case 'n': c = '\n'; break;
-          case 't': c = '\t'; break;
-          case 'r': c = '\r'; break;
-          case 'u':   // keep ASCII; anything else becomes '?'
-            if (i + 4 <= s.size()) {
-              const unsigned long code = std::strtoul(s.substr(i, 4).c_str(), nullptr, 16);
-              c = code < 0x80 ? static_cast<char>(code) : '?';
-              i += 4;
-            }
-            break;
-          default: c = e; break;
-        }
-      }
-      v += c;
-    }
-    if (i >= s.size()) return false;
+
+  void ws() {
+    while (i < s.size() && (s[i] == ' ' || s[i] == '\t' || s[i] == '\r' || s[i] == '\n')) ++i;
+  }
+  bool take(char c) {
+    if (i >= s.size() || s[i] != c) return false;
     ++i;
     return true;
   }
-  // A scalar as text: a string, a number, true/false/null.
+  bool hex4(unsigned long& code) {
+    code = 0;
+    if (s.size() - i < 4) return false;
+    for (int n = 0; n < 4; ++n) {
+      const char c = s[i++];
+      int digit;
+      if (c >= '0' && c <= '9') digit = c - '0';
+      else if (c >= 'a' && c <= 'f') digit = c - 'a' + 10;
+      else if (c >= 'A' && c <= 'F') digit = c - 'A' + 10;
+      else return false;
+      code = (code << 4) | static_cast<unsigned long>(digit);
+    }
+    return true;
+  }
+  bool unicode(std::string& v) {
+    unsigned long code;
+    if (!hex4(code)) return false;
+    if (code >= 0xd800 && code <= 0xdbff) {
+      // An astral character is a high and low UTF-16 surrogate, in that order.
+      unsigned long low;
+      if (!take('\\') || !take('u') || !hex4(low) || low < 0xdc00 || low > 0xdfff) return false;
+      code = 0x10000 + ((code - 0xd800) << 10) + low - 0xdc00;
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      return false;
+    }
+    appendUtf8(v, code);
+    return true;
+  }
+  bool str(std::string& v) {
+    if (!take('"')) return false;
+    v.clear();
+    while (i < s.size()) {
+      const unsigned char c = static_cast<unsigned char>(s[i++]);
+      if (c == '"') return true;
+      if (c < 0x20) return false;
+      if (c != '\\') {
+        v += static_cast<char>(c);
+        continue;
+      }
+      if (i >= s.size()) return false;
+      switch (s[i++]) {
+        case '"': v += '"'; break;
+        case '\\': v += '\\'; break;
+        case '/': v += '/'; break;
+        case 'b': v += '\b'; break;
+        case 'f': v += '\f'; break;
+        case 'n': v += '\n'; break;
+        case 't': v += '\t'; break;
+        case 'r': v += '\r'; break;
+        case 'u': if (!unicode(v)) return false; break;
+        default: return false;
+      }
+    }
+    return false;
+  }
+  bool digits() {
+    const std::size_t start = i;
+    while (i < s.size() && s[i] >= '0' && s[i] <= '9') ++i;
+    return i != start;
+  }
+  // A scalar as text: a string, a JSON number, true/false/null.
   bool scalar(std::string& v) {
     ws();
     if (i < s.size() && s[i] == '"') return str(v);
-    const std::size_t a = i;
-    while (i < s.size() && s[i] != ',' && s[i] != '}' && s[i] != ']' && !std::isspace(static_cast<unsigned char>(s[i]))) ++i;
-    v = s.substr(a, i - a);
-    if (v == "null") v.clear();
-    return i > a;
+    const std::size_t start = i;
+    for (const char* literal : {"true", "false", "null"}) {
+      const std::size_t length = std::char_traits<char>::length(literal);
+      if (s.compare(i, length, literal) == 0) {
+        i += length;
+        v = std::string(literal) == "null" ? std::string() : std::string(literal);
+        return true;
+      }
+    }
+    take('-');
+    if (!take('0') && !digits()) return false;
+    if (take('.') && !digits()) return false;
+    if (take('e') || take('E')) {
+      if (!take('+')) take('-');
+      if (!digits()) return false;
+    }
+    v = s.substr(start, i - start);
+    return true;
   }
   // Reads a value at `path`; a leaf is set under its own name and its path.
   bool value(const std::string& name, const std::string& path) {
     ws();
     if (i >= s.size() || ++depth > 32) return false;
-    bool ok = true;
-    if (s[i] == '{') {
-      ++i;
+    if (take('{')) {
       std::map<std::string, std::string> leaves;   // for a {name, text} pair
       ws();
-      if (i < s.size() && s[i] == '}') { ++i; --depth; return true; }
-      while (ok && i < s.size()) {
-        ws();
-        std::string key;
-        if (!str(key)) return false;
-        ws();
-        if (i >= s.size() || s[i] != ':') return false;
-        ++i;
-        ws();
-        if (i < s.size() && (s[i] == '{' || s[i] == '[')) {
-          ok = value(key, path.empty() ? key : path + "." + key);
-        } else {
-          std::string v;
-          ok = scalar(v);
-          leaves[normalizeKey(key)] = v;
-          out.set(key, v);
-          if (!path.empty()) out.set(path + "." + key, v);
+      if (!take('}')) {
+        for (;;) {
+          ws();
+          std::string key;
+          if (!str(key)) return false;
+          ws();
+          if (!take(':')) return false;
+          ws();
+          if (i < s.size() && (s[i] == '{' || s[i] == '[')) {
+            if (!value(key, path.empty() ? key : path + "." + key)) return false;
+          } else {
+            std::string v;
+            if (!scalar(v)) return false;
+            leaves[normalizeKey(key)] = v;
+            out.set(key, v);
+            if (!path.empty()) out.set(path + "." + key, v);
+          }
+          ws();
+          if (take('}')) break;
+          if (!take(',')) return false;
         }
-        ws();
-        if (i < s.size() && s[i] == ',') { ++i; continue; }
-        if (i < s.size() && s[i] == '}') { ++i; break; }
-        return false;
       }
       // {"name": "Home Score", "text": "2"} -- ScoreSight's items.
       const auto nameAt = leaves.find("name");
@@ -151,34 +219,33 @@ struct Json {
           }
         }
       }
-    } else if (s[i] == '[') {
-      ++i;
+    } else if (take('[')) {
       int index = 0;
       ws();
-      if (i < s.size() && s[i] == ']') { ++i; --depth; return true; }
-      while (ok && i < s.size()) {
-        ws();
-        const std::string here = path + "." + std::to_string(index);
-        if (i < s.size() && (s[i] == '{' || s[i] == '[')) {
-          ok = value(name, here);
-        } else {
-          std::string v;
-          ok = scalar(v);
-          out.set(here, v);
+      if (!take(']')) {
+        for (;;) {
+          ws();
+          const std::string here = path + "." + std::to_string(index);
+          if (i < s.size() && (s[i] == '{' || s[i] == '[')) {
+            if (!value(name, here)) return false;
+          } else {
+            std::string v;
+            if (!scalar(v)) return false;
+            out.set(here, v);
+          }
+          ++index;
+          ws();
+          if (take(']')) break;
+          if (!take(',')) return false;
         }
-        ++index;
-        ws();
-        if (i < s.size() && s[i] == ',') { ++i; continue; }
-        if (i < s.size() && s[i] == ']') { ++i; break; }
-        return false;
       }
     } else {
       std::string v;
-      ok = scalar(v);
+      if (!scalar(v)) return false;
       if (!name.empty()) out.set(name, v);
     }
     --depth;
-    return ok;
+    return true;
   }
 };
 
@@ -194,76 +261,131 @@ inline std::string xmlUnescape(std::string v) {
 }
 
 // Attributes of a start tag's body (after the tag name).
-inline std::map<std::string, std::string> xmlAttributes(const std::string& body) {
-  std::map<std::string, std::string> attrs;
+inline bool xmlAttributes(const std::string& body, std::map<std::string, std::string>& attrs) {
   std::size_t i = 0;
   while (i < body.size()) {
-    while (i < body.size() && (std::isspace(static_cast<unsigned char>(body[i])) || body[i] == '/')) ++i;
+    while (i < body.size() && std::isspace(static_cast<unsigned char>(body[i]))) ++i;
+    if (i == body.size()) break;
     const std::size_t a = i;
     while (i < body.size() && body[i] != '=' && !std::isspace(static_cast<unsigned char>(body[i]))) ++i;
     const std::string key = body.substr(a, i - a);
     while (i < body.size() && std::isspace(static_cast<unsigned char>(body[i]))) ++i;
-    if (i >= body.size() || body[i] != '=') { if (i == a) ++i; continue; }
+    if (key.empty() || i >= body.size() || body[i] != '=') return false;
     ++i;
     while (i < body.size() && std::isspace(static_cast<unsigned char>(body[i]))) ++i;
-    if (i >= body.size() || (body[i] != '"' && body[i] != '\'')) continue;
+    if (i >= body.size() || (body[i] != '"' && body[i] != '\'')) return false;
     const char q = body[i++];
     const std::size_t end = body.find(q, i);
-    if (end == std::string::npos) break;
-    if (!key.empty()) attrs[key] = xmlUnescape(body.substr(i, end - i));
+    if (end == std::string::npos || attrs.count(key)) return false;
+    attrs[key] = xmlUnescape(body.substr(i, end - i));
     i = end + 1;
   }
-  return attrs;
+  return true;
 }
 
-inline void parseXml(const std::string& s, Fields& out) {
-  // Leaf elements: <Tag ...>text</Tag>. Attributes of every element too.
+// A quoted attribute may itself contain '>'. Only an unquoted '>' ends the tag.
+inline std::size_t xmlTagEnd(const std::string& s, std::size_t i) {
+  char quote = 0;
+  for (; i < s.size(); ++i) {
+    const char c = s[i];
+    if (quote != 0) {
+      if (c == quote) quote = 0;
+    } else if (c == '"' || c == '\'') {
+      quote = c;
+    } else if (c == '>') {
+      return i;
+    } else if (c == '<') {
+      return std::string::npos;
+    }
+  }
+  return std::string::npos;
+}
+
+inline bool parseXml(const std::string& s, Fields& out) {
+  // Accept the common scoreboard shapes, including adjacent complete elements.
+  // Never publish a prefix of an XML file caught halfway through a write.
+  struct Element {
+    std::string tag, name, text;
+    bool child = false;
+  };
+  std::vector<Element> open;
   std::size_t i = 0;
-  while ((i = s.find('<', i)) != std::string::npos) {
-    if (s.compare(i, 4, "<!--") == 0) {
-      const std::size_t e = s.find("-->", i);
-      if (e == std::string::npos) return;
-      i = e + 3;
+  while (i < s.size()) {
+    if (s[i] != '<') {
+      std::size_t next = s.find('<', i);
+      if (next == std::string::npos) next = s.size();
+      const std::string text = s.substr(i, next - i);
+      if (open.empty()) {
+        if (!trim(text).empty()) return false;
+      } else {
+        open.back().text += xmlUnescape(text);
+      }
+      i = next;
       continue;
     }
-    if (i + 1 < s.size() && (s[i + 1] == '?' || s[i + 1] == '/' || s[i + 1] == '!')) { ++i; continue; }
-    const std::size_t close = s.find('>', i);
-    if (close == std::string::npos) return;
-    std::string inner = s.substr(i + 1, close - i - 1);
-    const bool selfClosing = !inner.empty() && inner.back() == '/';
+    if (s.compare(i, 4, "<!--") == 0) {
+      const std::size_t end = s.find("-->", i + 4);
+      if (end == std::string::npos) return false;
+      i = end + 3;
+      continue;
+    }
+    if (s.compare(i, 2, "<?") == 0) {
+      const std::size_t end = s.find("?>", i + 2);
+      if (end == std::string::npos) return false;
+      i = end + 2;
+      continue;
+    }
+    if (s.compare(i, 9, "<![CDATA[") == 0) {
+      const std::size_t end = s.find("]]>", i + 9);
+      if (end == std::string::npos || open.empty()) return false;
+      open.back().text += s.substr(i + 9, end - i - 9);
+      i = end + 3;
+      continue;
+    }
+    if (s.compare(i, 2, "<!") == 0) return false;   // no DTD or external entities
+    const std::size_t close = xmlTagEnd(s, i + 1);
+    if (close == std::string::npos) return false;
+    std::string inner = trim(s.substr(i + 1, close - i - 1));
+    if (inner.empty()) return false;
+    i = close + 1;
+    if (inner.front() == '/') {
+      if (open.empty() || trim(inner.substr(1)) != open.back().tag) return false;
+      const Element& element = open.back();
+      if (!element.child) {
+        out.set(element.name.empty() ? element.tag : element.name, trim(element.text));
+      }
+      open.pop_back();
+      continue;
+    }
+    const bool selfClosing = inner.back() == '/';
+    if (selfClosing) inner = trim(inner.substr(0, inner.size() - 1));
     std::size_t nameEnd = 0;
-    while (nameEnd < inner.size() && !std::isspace(static_cast<unsigned char>(inner[nameEnd])) && inner[nameEnd] != '/') ++nameEnd;
+    while (nameEnd < inner.size() && !std::isspace(static_cast<unsigned char>(inner[nameEnd]))) ++nameEnd;
     const std::string tag = inner.substr(0, nameEnd);
-    const auto attrs = xmlAttributes(inner.substr(nameEnd));
+    if (tag.empty() || tag.find_first_of("/=<>\"'") != std::string::npos) return false;
+    std::map<std::string, std::string> attrs;
+    if (!xmlAttributes(inner.substr(nameEnd), attrs)) return false;
     for (const auto& [k, v] : attrs) {
       if (normalizeKey(k) != "name") out.set(k, v);
     }
-    i = close + 1;
+    if (!open.empty()) open.back().child = true;
+    const auto n = attrs.find("name");
     if (selfClosing) {
       // <item name="Clock" value="12:34"/>
-      if (const auto n = attrs.find("name"); n != attrs.end()) {
+      if (n != attrs.end()) {
         for (const char* k : {"value", "text", "val"}) {
           if (const auto v = attrs.find(k); v != attrs.end()) { out.set(n->second, v->second); break; }
         }
       }
-      continue;
-    }
-    // A leaf: no child element before its own end tag.
-    const std::size_t next = s.find('<', i);
-    if (next == std::string::npos) return;
-    if (s.compare(next, 2 + tag.size(), "</" + tag) == 0) {
-      const std::string text = xmlUnescape(trim(s.substr(i, next - i)));
-      if (const auto n = attrs.find("name"); n != attrs.end()) {
-        out.set(n->second, text);            // <field name="Clock">12:34</field>
-      } else {
-        out.set(tag, text);                  // <Clock>12:34</Clock>
-      }
+    } else {
+      if (open.size() >= 32) return false;
+      open.push_back({tag, n == attrs.end() ? std::string() : n->second, {}, false});
     }
   }
+  return open.empty();
 }
 
-inline std::vector<std::string> csvRow(const std::string& line) {
-  std::vector<std::string> cells;
+inline bool csvRow(const std::string& line, std::vector<std::string>& cells) {
   std::string cell;
   bool quoted = false;
   for (std::size_t i = 0; i < line.size(); ++i) {
@@ -281,8 +403,9 @@ inline std::vector<std::string> csvRow(const std::string& line) {
       cell += c;
     }
   }
+  if (quoted) return false;
   cells.push_back(trim(cell));
-  return cells;
+  return true;
 }
 
 inline std::vector<std::string> lines(const std::string& s) {
@@ -302,8 +425,8 @@ inline std::vector<std::string> lines(const std::string& s) {
 inline bool parseCsv(const std::string& s, Fields& out) {
   const auto rows = lines(s);
   if (rows.size() < 2) return false;
-  const auto header = csvRow(rows[0]);
-  if (header.size() < 2) return false;
+  std::vector<std::string> header;
+  if (!csvRow(rows[0], header) || header.size() < 2) return false;
   int nameCol = -1, valueCol = -1;
   for (int c = 0; c < static_cast<int>(header.size()); ++c) {
     const std::string k = normalizeKey(header[static_cast<std::size_t>(c)]);
@@ -313,16 +436,16 @@ inline bool parseCsv(const std::string& s, Fields& out) {
   if (nameCol >= 0 && valueCol >= 0) {
     // Name,Text,... -- one field to a row (ScoreSight).
     for (std::size_t r = 1; r < rows.size(); ++r) {
-      const auto row = csvRow(rows[r]);
-      if (static_cast<int>(row.size()) > std::max(nameCol, valueCol)) {
-        out.set(row[static_cast<std::size_t>(nameCol)], row[static_cast<std::size_t>(valueCol)]);
-      }
+      std::vector<std::string> row;
+      if (!csvRow(rows[r], row) || static_cast<int>(row.size()) <= std::max(nameCol, valueCol)) return false;
+      out.set(row[static_cast<std::size_t>(nameCol)], row[static_cast<std::size_t>(valueCol)]);
     }
     return true;
   }
   // A header row and a row of values.
-  const auto values = csvRow(rows[1]);
-  for (std::size_t c = 0; c < header.size() && c < values.size(); ++c) out.set(header[c], values[c]);
+  std::vector<std::string> values;
+  if (!csvRow(rows[1], values) || values.size() != header.size()) return false;
+  for (std::size_t c = 0; c < header.size(); ++c) out.set(header[c], values[c]);
   return true;
 }
 
@@ -344,21 +467,26 @@ inline Fields parse(const std::string& text) {
   Fields out;
   std::size_t first = 0;
   while (first < text.size() && std::isspace(static_cast<unsigned char>(text[first]))) ++first;
-  if (first < text.size() && text.compare(first, 3, "\xEF\xBB\xBF") == 0) first += 3;   // a byte-order mark
+  if (first < text.size() && text.compare(first, 3, "\xEF\xBB\xBF") == 0) {
+    first += 3;   // a byte-order mark
+    while (first < text.size() && std::isspace(static_cast<unsigned char>(text[first]))) ++first;
+  }
   if (first >= text.size()) return out;
   const char c = text[first];
   if (c == '{' || c == '[') {
     const std::string body = text.substr(first);
     detail::Json reader {body, 0, out};
-    reader.value("", "");
+    if (!reader.value("", "")) return {};
+    reader.ws();
+    if (reader.i != body.size()) return {};   // no partial/concatenated snapshots on air
   } else if (c == '<') {
-    detail::parseXml(text.substr(first), out);
+    if (!detail::parseXml(text.substr(first), out)) return {};
   } else {
     const auto rows = detail::lines(text);
     if (rows.size() >= 2 && rows[0].find(',') != std::string::npos && rows[0].find('=') == std::string::npos) {
-      detail::parseCsv(text, out);
+      if (!detail::parseCsv(text.substr(first), out)) return {};
     } else {
-      detail::parseLines(text, out);
+      detail::parseLines(text.substr(first), out);
     }
   }
   return out;

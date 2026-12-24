@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+- Fixed: queued and running media probes follow their playlist when another playlist is removed. Playback receives the right clip's length, picture and sound metadata even after the playlist moves; old probes cannot update a different playlist or mark a new show's files as unreadable.
+
+- Fixed: FIND, FINDNEXT and FINDTAKE resolve their matches against the current playlist, not stale row numbers left after an edit. A deleted or renamed search hit cannot take a different cue or index past the end of the list; FINDTAKE with no match answers with an error.
+
+- Fixed: a watched folder now follows its own playlist when another playlist is removed. Previously undone arrivals do not reappear, and a newly opened show starts its own watch history even when it watches the same folder as the last show.
+
+- Fixed: in-points, loops and frame seeks in the in-process decoder use the file's time origin. Clips such as broadcast transport streams that begin at a nonzero timestamp no longer play the previous picture or untrimmed sound.
+
+- Fixed: STOP during an in-process decoder open cannot be lost when the all-mono audio join is created. Its open and rewind share the pipeline's cancellation flag, so the desk no longer races the join's lifetime when stopping a cue; a decoder cancelled before its worker begins will not open the media.
+
+- Fixed: a media probe keeps the first picture stream's size, frame rate and transparency together, and describes the first sound track's channels and sample rate rather than a later track's. Switching sound tracks updates both values; cycling uses the same probe answer instead of reading the file twice.
+
+- Fixed: selecting the first sound track now plays that track with the in-process decoder, even when the file marks a later language or clean feed as its default. The cue's track choice and actual sound agree with the pipe decoder.
+
+- Fixed: a silent mounted media drive no longer starts a separate blocked worker for each clip folder under the same conventional Linux or macOS mount. Windows drive and UNC root aliases also share the same worker. Other mounted drives can still answer while the lost drive is silent.
+
+- Fixed: the desk limits concurrent Pocket media transfers to three, even during a burst of requests. Refusals use the existing remote reply queue instead of creating transfer threads, and stalled filesystem reads no longer retain a destroyed desk at shutdown.
+
+- Fixed: Pocket backup keeps separate copies of clips with the same filename from different folders or desks, so a failover cannot silently play the other clip. In-flight downloads cannot replace a newer backup show, and a failed file replacement leaves the previous copy intact.
+
 ### Cue endings
 - New: **Goto is an end action.** Click END ACTION (or press X) until it reads goto, and set the cue in the **goto target** row right under it: its number, id or part of its name. The row shows the cue it found. Works on clips, sounds, pictures, patterns, live sources and composites. Remote: `ENDACTION GOTO <cue>`. Thank you to visualcrespo-coder, who looked for it where the manual said it was (discussion #63).
 - Changed: the goto target row has moved up, from under next xfade to right under the end action, and sound cues, stills and composites have it too. It says when the end action will not go there, and when no cue answers to it.
@@ -58,6 +78,7 @@
 - Fixed: a message no longer covers the X that closes Settings.
 - Fixed: **the offer to convert a show to HAP no longer opens over a live desk.** It came up in the middle of the window when a second video went on air, and took the next click. It now waits until nothing is playing.
 - Fixed: **a network drive that drops out no longer freezes the desk.** The check for missing files, TAKE and the encoder page asked the drive from the same thread that runs the show, and a lost share does not answer. They now ask on the side; the drive is reported as `the drive stopped answering`, a TAKE of a clip on it is refused after a quarter of a second, and an encode on it fails while the queue goes on.
+- Fixed: **an external tool that closes its output but does not exit no longer defeats its timeout or Cancel.** Timed captures stop waiting even if another process has kept their pipe open. Captured tools on macOS and Linux are stopped with the helpers in their own process group.
 
 ### AI upscale
 - New: **a sharper, bigger copy of a video cue**, made by Real-ESRGAN in the encoder queue. `UPSCALE 2|3|4 [GENERAL|ANIMATION]` on the selected cue: **general** is for film and camera pictures, **animation** for drawn ones. The copy arrives as a new cue right after the original, which keeps its own file, with the original's sound. It is never made bigger than 3840x2160, and a job the drive has no room for is refused before it starts. Real-ESRGAN's realesrgan-ncnn-vulkan goes in an `upscaler` folder beside Deckboy (or `DECKBOY_UPSCALER`); `UPSCALE STATUS` says whether it was found.
@@ -71,6 +92,7 @@
 
 ### The desk
 - Recordings no longer stall at the start with ffmpeg 6.1, the version Ubuntu 24.04 installs: every take there was an empty file.
+- Fixed: **the recording stays put if its post-take rewrite cannot be installed.** The finished copy is renamed over the original without deleting it first, keeps every picture and sound track and the recording timecode, and stays beside the recording if the original changed or is locked. Rapid take restarts get distinct names and refuse to overwrite existing files.
 - A clip in Motion JPEG converts its colours with one scaler for the whole clip, not a new one for every frame.
 - Fixed: **Undo leaves the faders where they are.** Ctrl+Z after renaming a cue also put the crossfader, the decks' EQ and KILLs, a playlist's level, the master volume and the dimmer back where they stood at the rename, on air. Moving a fader is not an edit, and Undo no longer touches one.
 - Fixed: in Lao, Persian and Sorani, IMPORT, SOURCE, PATTERN and CLEAR in the bottom bar were cut to English letters ("I...", "P..."). They read whole, in the desk's language.
@@ -158,6 +180,8 @@
 
 ### Lower thirds
 - New: **live scores in lower thirds and text cues.** Write a field in double braces, such as `LIONS {{Home Score}} - {{Away Score}} BEARS`, and the words on air carry its current value from a scoreboard feed: a file (read again when it changes) or an http or https address (read twice a second). It reads the shapes scoreboard readers like OSO and ScoreSight write: JSON (flat, nested, or ScoreSight's name and text list), XML, CSV and plain `name = value` lines. Names ignore case and spaces, and away, guest and visitor stand for each other, as do clock and time. If the feed stops or a file is caught half-written, the last scores stay on air. The show file keeps the source. Remote: `SCOREFEED` (`FILE`, `URL`, `OFF`, `SET`, `CLEAR`, `FIELDS`, `TEXT`). See MANUAL §16.
+
+- Fixed: **a scoreboard feed caught half-written keeps its last complete values.** Incomplete JSON, XML and CSV snapshots no longer put partial scores on air, escaped JSON team names keep their accents and Unicode characters, and a late reply from the old address cannot overwrite a newly selected feed. Reading a scoreboard file happens off the show thread, so a stalled share does not hold the desk. Oversized files are refused instead of truncated.
 
 ### Web Monitor and phone control
 - New: **encryption (HTTPS).** **Settings → Network → WEB MONITOR → Encryption** serves the Web Monitor, phone control and the crew pages over HTTPS on a port of their own (8443 unless you change it), so a phone's passphrase and its commands are encrypted on the network. The addresses and QR codes become `https://`, a phone on the network that asks over plain HTTP is sent to HTTPS, and a command sent over plain HTTP from the network is refused. The certificate is the desk's own (a browser warns once; the fingerprint on the HTTPS port row is how to check it), or one you give it, such as `tailscale cert` makes, which phones already trust. Its key stays in the desk's settings folder, never in the show file. Remote, from this computer only: `WEBMONITOR HTTPS [ON|OFF|PORT|CERT|OWN]`. See MANUAL §22. Mbed TLS (Apache-2.0) does the encryption.

@@ -23,11 +23,96 @@
   double scoreFeedLastOk_ = -1.0;
   fs::file_time_type scoreFeedFileTime_ {};
   std::uintmax_t scoreFeedFileSize_ = 0;
-  std::future<std::pair<bool, std::string>> scoreFeedFetch_;
+  struct ScoreFeedRead {
+    enum class Result { Updated, Unchanged, Failed };
+    Result result = Result::Failed;
+    deckboy::scorefeed::Fields fields;
+    std::string why;
+    fs::file_time_type when {};
+    std::uintmax_t size = 0;
+  };
+  struct ScoreFeedPending {
+    std::uint64_t generation = 0;
+    double began = 0.0;
+    std::future<ScoreFeedRead> read;
+  };
+  // One in-flight read per source. A lost network drive must neither freeze
+  // the show nor prevent the operator switching to another scoreboard.
+  std::map<std::string, ScoreFeedPending> scoreFeedPending_;
+  std::uint64_t scoreFeedGeneration_ = 0;
 
   static bool scoreFeedIsUrl(const std::string& source) {
     const std::string lower = toLower(source);
     return lower.rfind("http://", 0) == 0 || lower.rfind("https://", 0) == 0;
+  }
+
+  // Runs on a worker, never on the desk's show thread. Both the metadata
+  // lookup and the actual file read can wait indefinitely on a lost share.
+  static ScoreFeedRead readScoreFeed(const std::string& source, bool url,
+                                     fs::file_time_type knownWhen, std::uintmax_t knownSize,
+                                     bool haveSnapshot) {
+    constexpr std::uintmax_t kLimit = 1048576;
+    ScoreFeedRead answer;
+    std::string body;
+    if (url) {
+      const auto got = ::runCaptured({"curl", "-sS", "--fail", "--max-time", "2", "--max-filesize", "1048576", source},
+                                     4000);
+      if (!got.ok()) {
+        answer.why = trim(got.output);
+        if (answer.why.size() > 120) answer.why.resize(120);
+        if (answer.why.empty()) answer.why = "the address did not answer";
+        return answer;
+      }
+      body = got.output;
+    } else {
+      std::error_code ec;
+      const fs::path path = fs::u8path(source);
+      answer.when = fs::last_write_time(path, ec);
+      if (ec) {
+        answer.why = "no such file";
+        return answer;
+      }
+      answer.size = fs::file_size(path, ec);
+      if (ec || answer.size > kLimit) {
+        answer.why = "no fields in the file yet";
+        return answer;
+      }
+      if (haveSnapshot && answer.when == knownWhen && answer.size == knownSize) {
+        answer.result = ScoreFeedRead::Result::Unchanged;
+        return answer;
+      }
+      std::ifstream in(path, std::ios::binary);
+      if (!in) {
+        answer.why = "no such file";
+        return answer;
+      }
+      // Read only the measured size plus one byte. Do not parse a truncated
+      // prefix of an oversized file, and retry a file that changes as we read.
+      body.resize(static_cast<std::size_t>(answer.size) + 1);
+      in.read(body.data(), static_cast<std::streamsize>(body.size()));
+      if (in.bad() || in.gcount() != static_cast<std::streamsize>(answer.size)) {
+        answer.why = "no fields in the file yet";
+        return answer;
+      }
+      body.resize(static_cast<std::size_t>(answer.size));
+      const auto afterWhen = fs::last_write_time(path, ec);
+      if (ec || afterWhen != answer.when) {
+        answer.why = "no fields in the file yet";
+        return answer;
+      }
+      const auto afterSize = fs::file_size(path, ec);
+      if (ec || afterSize != answer.size) {
+        answer.why = "no fields in the file yet";
+        return answer;
+      }
+    }
+    if (body.size() <= kLimit) answer.fields = deckboy::scorefeed::parse(body);
+    if (answer.fields.empty()) {
+      answer.why = url ? "no fields in what the address sent" : "no fields in the file yet";
+    } else {
+      answer.result = ScoreFeedRead::Result::Updated;
+    }
+    return answer;
   }
 
   // Called every tick.
@@ -35,6 +120,7 @@
     const std::string& source = project_.scoreFeedSource;
     if (source != scoreFeedReadFrom_) {
       // A new source: what the old one said is not this one's.
+      ++scoreFeedGeneration_;
       scoreFeedReadFrom_ = source;
       scoreFeedFields_ = {};
       scoreFeedFileTime_ = {};
@@ -43,69 +129,61 @@
       scoreFeedNextPoll_ = 0.0;
       scoreFeedState_ = source.empty() ? "off" : "waiting";
     }
-    if (source.empty()) return;
     const double now = static_cast<double>(SDL_GetTicks()) / 1000.0;
-    if (scoreFeedIsUrl(source)) {
-      if (scoreFeedFetch_.valid()) {
-        if (scoreFeedFetch_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
-        const auto [ok, body] = scoreFeedFetch_.get();
-        if (ok) {
-          auto fields = deckboy::scorefeed::parse(body);
-          if (fields.empty()) {
-            scoreFeedState_ = "no fields in what the address sent";
-          } else {
-            scoreFeedFields_ = std::move(fields);
-            scoreFeedState_ = "ok";
-            scoreFeedLastOk_ = now;
-          }
-        } else {
-          scoreFeedState_ = body.empty() ? "the address did not answer" : body;
-        }
+    // Retire every completed job, including a job from a source just
+    // switched off. Its answer is only applicable to the original generation.
+    for (auto it = scoreFeedPending_.begin(); it != scoreFeedPending_.end();) {
+      if (it->second.read.wait_for(std::chrono::seconds(0)) != std::future_status::ready) {
+        ++it;
+        continue;
       }
-      if (now < scoreFeedNextPoll_) return;
-      scoreFeedNextPoll_ = now + 0.5;
-      const std::string url = source;
-      scoreFeedFetch_ = std::async(std::launch::async, [url]() -> std::pair<bool, std::string> {
-        // A two-second limit: a scoreboard that stops answering must not
-        // hold the next read back, and the last good values stay on air.
-        const auto got = ::runCaptured({"curl", "-sS", "--fail", "--max-time", "2", "--max-filesize", "1048576", url},
-                                       4000);
-        if (got.ok()) return {true, got.output};
-        std::string why = trim(got.output);
-        if (why.size() > 120) why.resize(120);
-        return {false, why};
-      });
+      const bool current = it->first == source && it->second.generation == scoreFeedGeneration_;
+      ScoreFeedRead answer;
+      try {
+        answer = it->second.read.get();
+      } catch (...) {
+        answer.why = scoreFeedIsUrl(it->first) ? "the address did not answer" : "no such file";
+      }
+      it = scoreFeedPending_.erase(it);
+      if (!current) continue;
+      if (answer.result == ScoreFeedRead::Result::Updated) {
+        scoreFeedFields_ = std::move(answer.fields);
+        scoreFeedFileTime_ = answer.when;
+        scoreFeedFileSize_ = answer.size;
+        scoreFeedState_ = "ok";
+        scoreFeedLastOk_ = now;
+      } else if (answer.result == ScoreFeedRead::Result::Unchanged) {
+        scoreFeedState_ = "ok";
+      } else if (answer.result == ScoreFeedRead::Result::Failed) {
+        // The last complete snapshot stays on air on any read/parse failure.
+        scoreFeedState_ = answer.why;
+      }
+    }
+    if (source.empty()) return;
+    const bool url = scoreFeedIsUrl(source);
+    if (auto pending = scoreFeedPending_.find(source); pending != scoreFeedPending_.end()) {
+      if (now - pending->second.began > (url ? 4.0 : 2.0)) {
+        scoreFeedState_ = url ? "the address did not answer" : "the drive stopped answering";
+      }
       return;
     }
-    // A file: read again when it changes (its time or size), checked five
-    // times a second.
     if (now < scoreFeedNextPoll_) return;
-    scoreFeedNextPoll_ = now + 0.2;
-    std::error_code ec;
-    const fs::path path = fs::u8path(source);
-    const auto when = fs::last_write_time(path, ec);
-    if (ec) {
-      scoreFeedState_ = "no such file";
+    scoreFeedNextPoll_ = now + (url ? 0.5 : 0.2);
+    // A malicious/accidental series of source changes must not leave an
+    // unbounded number of workers waiting on dead shares. A finished read
+    // makes space again; the desk itself never waits for one.
+    if (scoreFeedPending_.size() >= 8) {
+      scoreFeedState_ = "the drive stopped answering";
       return;
     }
-    const auto size = fs::file_size(path, ec);
-    if (ec) return;
-    if (when == scoreFeedFileTime_ && size == scoreFeedFileSize_ && scoreFeedLastOk_ >= 0.0) return;
-    std::ifstream in(path, std::ios::binary);
-    std::string body((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-    if (body.size() > 1048576) body.resize(1048576);
-    auto fields = deckboy::scorefeed::parse(body);
-    // A file caught half-written reads as nothing: keep the last values and
-    // look again next time rather than blanking the scores on air.
-    if (fields.empty()) {
-      if (scoreFeedLastOk_ < 0.0) scoreFeedState_ = "no fields in the file yet";
-      return;
-    }
-    scoreFeedFileTime_ = when;
-    scoreFeedFileSize_ = size;
-    scoreFeedFields_ = std::move(fields);
-    scoreFeedState_ = "ok";
-    scoreFeedLastOk_ = now;
+    const auto when = scoreFeedFileTime_;
+    const auto size = scoreFeedFileSize_;
+    const bool haveSnapshot = scoreFeedLastOk_ >= 0.0 && scoreFeedState_ == "ok";
+    scoreFeedPending_.emplace(source, ScoreFeedPending {
+      scoreFeedGeneration_, now, deckboy::core::runDetached([source, url, when, size, haveSnapshot]() {
+        return readScoreFeed(source, url, when, size, haveSnapshot);
+      })
+    });
   }
 
   // The fields a text cue's words are filled from: the source's, with any set

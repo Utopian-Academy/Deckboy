@@ -248,7 +248,7 @@
     cue.width = 0;
     cue.height = 0;   // which is what asks for the probe's answer
     PendingProbe probe;
-    probe.deckIndex = deckIndex;
+    probe.deckKey = project_.decks[deckIndex].runtimeKey;
     probe.path = path;
     probe.future = std::async(std::launch::async, [path]() { return probeCue(fs::path(path)); });
     probeFutures_.push_back(std::move(probe));

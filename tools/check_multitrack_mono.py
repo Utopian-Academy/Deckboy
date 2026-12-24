@@ -42,6 +42,56 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     decoder = args.decoder.resolve()
     results = []
+    # A file can declare a later language/feed as its default. The cue's
+    # explicit first sound track must still select the first, regardless of
+    # that default. Distinct lengths of silent tracks let us identify the
+    # decoded track exactly, without opening a device or making a sound.
+    path = args.out / 'later-default.mov'
+    run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=s=32x32:r=25:d=2',
+         '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo:d=1',
+         '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=mono:d=2',
+         '-map', '0:v', '-map', '1:a', '-map', '2:a', '-c:v', 'mpeg4', '-c:a', 'pcm_s16le',
+         '-disposition:a:0', '0', '-disposition:a:1', 'default', path])
+    for mode, frames, channels in (('legacy', 48000, 2), ('legacy:1', 96000, 2),
+                                    ('legacy:7', 96000, 2), ('keep:0', 48000, 2)):
+        raw = args.out / f'later-default-{mode.replace(":", "-")}.raw'
+        stats = json.loads(run([decoder, path, raw, mode, 0, 1, 0]))
+        assert stats['frames'] == frames and stats['channels'] == channels, (mode, stats)
+        results.append(dict(fixture='later-default', mode=mode, **stats))
+    # In-points are relative to the media, not absolute container PTS. MOV
+    # can start at +2 seconds and broadcast MPEG-TS typically starts at
+    # +1.4s. Both used to play all 3 seconds instead of the final 2.
+    # All-intra red then blue lets the CPU video reader verify not only
+    # length but that opening, looping and random access pick the right
+    # picture. The audio is silent; no audio device opens.
+    color_inputs = ['-f', 'lavfi', '-i', 'color=red:s=64x32:r=25:d=0.8',
+                    '-f', 'lavfi', '-i', 'color=blue:s=64x32:r=25:d=2.2']
+    for name, video, audio, offset, tolerance in (
+            ('shifted.mov', 'mpeg4', 'pcm_s16le', ['-output_ts_offset', '2'], 0),
+            ('shifted.ts', 'mpeg2video', 'mp2', ['-muxpreload', '0', '-muxdelay', '0.7'], 1152)):
+        path = args.out / name
+        run(['ffmpeg', '-v', 'error', '-y', *color_inputs,
+             '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo:d=3',
+             '-filter_complex', '[0:v][1:v]concat=n=2:v=1:a=0[v]', '-map', '[v]', '-map', '2:a',
+             '-c:v', video, '-g', '1', '-c:a', audio, *offset, path])
+        origin = float(run(['ffprobe', '-v', 'error', '-show_entries', 'format=start_time',
+                            '-of', 'default=nw=1:nk=1', path]))
+        assert origin > 1.0, (name, origin)
+        print(run([decoder, '--video-origin-check', path]).decode().strip())
+        for mode in ('legacy', 'keep'):
+            for rewind in (0, 1):
+                raw = args.out / f'{name}-{mode}-{rewind}.raw'
+                stats = json.loads(run([decoder, path, raw, mode, 1, 1, rewind]))
+                assert stats['channels'] == 2 and abs(stats['frames'] - 96000 * (1 + rewind)) <= tolerance * (1 + rewind), (name, stats)
+                results.append(dict(fixture=name, mode=mode, rewind=rewind, **stats))
+    # HAP has its own packet reader and seeks separately from libav's frame
+    # decoder. Not every system ffmpeg includes the optional HAP encoder.
+    if b' hap ' in run(['ffmpeg', '-hide_banner', '-encoders']):
+        path = args.out / 'shifted-hap.mov'
+        run(['ffmpeg', '-v', 'error', '-y', *color_inputs,
+             '-filter_complex', '[0:v][1:v]concat=n=2:v=1:a=0,format=rgba[v]',
+             '-map', '[v]', '-c:v', 'hap', '-output_ts_offset', '2', path])
+        print(run([decoder, '--video-origin-check', path]).decode().strip())
     # 12 and 24 have no named channel layout, so they take the other joining
     # path (amerge); 24 is the most a cue brings in (kMaxCueAudioSources).
     for channels in (2, 4, 8, 12, 24):
@@ -62,6 +112,8 @@ def main():
                 cmd += ['-map', f'{ch+1}:a', f'-metadata:s:a:{ch}', f'handler_name=Recorder {ch+1}']
             cmd += ['-c:v', 'mpeg4', '-c:a', 'pcm_s16le', path]
             run(cmd)
+            if channels == 2 and not offset_short:
+                print(run([decoder, '--cancel-check', path]).decode('utf-8', errors='replace').strip())
             for seek, speed, rewind in ((0, 1, 0), (1, 1, 0), (0, 1, 1), (0, 1.25, 0)):
                 raw = args.out / f'{name}-{seek}-{speed}-{rewind}.raw'
                 stats = json.loads(run([decoder, path, raw, 'mono', seek, speed, rewind]))

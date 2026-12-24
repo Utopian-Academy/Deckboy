@@ -7037,11 +7037,9 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       std::error_code ec;
       bool ok = file.string() == previous;   // nothing changed that the copy holds
       if (!ok) {
-        dbfs::create_directories(dir, ec);
-        std::ofstream out(file, std::ios::binary | std::ios::trunc);
-        out << body;
-        out.close();
-        ok = static_cast<bool>(out);
+        // A revision can recur (undo, then redo). Do not truncate a copy
+        // another phone may still have open for reading.
+        ok = deckboy::core::replaceFileAtomically(file, body, 3);
         // The one before stays a while for a phone part way through it.
         for (const auto& e : dbfs::directory_iterator(dir, ec)) {
           if (ok && e.path() != file && (previous.empty() || e.path() != dbfs::path(previous))) dbfs::remove(e.path(), ec);
@@ -7262,6 +7260,13 @@ bool looksLikeHttpRequestLine(const std::string& line) {
     syncMediaPaths_.swap(paths);
   }
 
+  struct SyncMediaState {
+    std::atomic<bool> stopping {false};
+    std::mutex lock;
+    std::condition_variable idle;
+    std::vector<SocketHandle> sockets;   // at most three media sends in flight
+  };
+
   // SYNC MEDIA <cue id>, on the network thread: the connection is taken out
   // of the remote server and handed to a thread of its own, which sends
   // "OK MEDIA <bytes> <file name>", the file, and closes. A phone opens a
@@ -7270,7 +7275,40 @@ bool looksLikeHttpRequestLine(const std::string& line) {
   // by the caller afterwards.
   void detachForMediaLocked(SocketHandle client, const std::string& cueId) {
     const auto found = syncMediaPaths_.find(cueId);
-    std::string path = found == syncMediaPaths_.end() ? std::string() : found->second;
+    const std::string path = found == syncMediaPaths_.end() ? std::string() : found->second;
+    auto refuse = [&](const std::string& why) {
+      // The network loop already has a bounded queue for small replies.
+      // A refusal is not a media transfer and must not start another thread.
+      queueCompanionReplyLocked(client, "ERR MEDIA: " + why + "\n");
+      companionDrainingClients_.try_emplace(client, SDL_GetTicks() + kCompanionDrainMs);
+    };
+    const auto state = syncMediaState_;
+    {
+      std::lock_guard<std::mutex> hold(state->lock);
+      if (state->stopping.load()) { refuse("the desk is closing; try again"); return; }
+      if (state->sockets.size() >= 3) { refuse("three phones are already fetching; try again"); return; }
+      if (path.empty()) { refuse("no cue " + cueId + " with a file in this show"); return; }
+      state->sockets.push_back(client);
+      try {
+        std::thread([state, client, path] {
+          try {
+            sendSyncMedia(state, client, path);
+          } catch (...) {
+            // Allocation or file/path failures must not terminate the desk.
+          }
+          {
+            std::lock_guard<std::mutex> hold(state->lock);
+            closeSocket(client);
+            state->sockets.erase(std::remove(state->sockets.begin(), state->sockets.end(), client), state->sockets.end());
+          }
+          state->idle.notify_all();
+        }).detach();
+      } catch (const std::system_error&) {
+        state->sockets.pop_back();
+        refuse("the desk is busy; try again");
+        return;
+      }
+    }
     companionClientReplies_.erase(client);
     companionClientGenerations_.erase(client);
     companionReplyStartedAt_.erase(client);
@@ -7285,45 +7323,28 @@ bool looksLikeHttpRequestLine(const std::string& line) {
     syncLists_.erase(client);
     syncPictures_.erase(client);
     companionClients_.erase(std::remove(companionClients_.begin(), companionClients_.end(), client), companionClients_.end());
-    if (syncMediaSending_.load() >= 3) path = "busy";
-    if (syncMediaStop_.load()) path.clear();
-    ++syncMediaSending_;
-    {
-      // Listed so a closing desk can shut it (stopSyncMedia): a send() that a
-      // stalled phone has blocked returns at once instead of outliving the App.
-      std::lock_guard<std::mutex> hold(syncMediaSocketsLock_);
-      syncMediaSockets_.push_back(client);
-    }
-    std::thread([this, client, path, cueId] {
-      sendSyncMedia(client, path, cueId);
-      {
-        std::lock_guard<std::mutex> hold(syncMediaSocketsLock_);
-        syncMediaSockets_.erase(std::remove(syncMediaSockets_.begin(), syncMediaSockets_.end(), client), syncMediaSockets_.end());
-      }
-      closeSocket(client);
-      --syncMediaSending_;   // last: stopSyncMedia waits for this to reach 0
-    }).detach();
   }
 
-  // At exit: stop every media send, unblock the ones a phone has stalled, and
-  // wait for their threads to finish -- they reach into the App.
+  // Close the socket side of every transfer. If a filesystem read is stuck,
+  // leave its worker with only shared transfer state, not a dangling App.
   void stopSyncMedia() {
-    syncMediaStop_ = true;
-    {
-      std::lock_guard<std::mutex> hold(syncMediaSocketsLock_);
-      for (SocketHandle s : syncMediaSockets_) {
+    const auto state = syncMediaState_;
+    std::unique_lock<std::mutex> hold(state->lock);
+    state->stopping = true;
+    for (SocketHandle s : state->sockets) {
 #ifdef _WIN32
-        ::shutdown(static_cast<SOCKET>(s), SD_BOTH);   // the socket call, not App::shutdown
+      ::shutdown(static_cast<SOCKET>(s), SD_BOTH);
 #else
-        ::shutdown(s, SHUT_RDWR);
+      ::shutdown(s, SHUT_RDWR);
 #endif
-      }
     }
-    for (int wait = 0; wait < 1000 && syncMediaSending_.load() > 0; ++wait) SDL_Delay(10);
-    if (syncMediaSending_.load() > 0) SDL_Log("sync: %d media sends still running at exit", syncMediaSending_.load());
+    if (!state->idle.wait_for(hold, std::chrono::seconds(10), [&] { return state->sockets.empty(); })) {
+      SDL_Log("sync: %zu media sends still running at exit", state->sockets.size());
+    }
   }
 
-  void sendSyncMedia(SocketHandle client, const std::string& path, const std::string& cueId) {
+  static void sendSyncMedia(const std::shared_ptr<SyncMediaState>& state, SocketHandle client, const std::string& path) {
+    if (state->stopping.load()) return;
 #ifdef _WIN32
     u_long off = 0;
     ioctlsocket(static_cast<SOCKET>(client), FIONBIO, &off);
@@ -7337,7 +7358,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
 #endif
     auto sendAll = [&](const char* data, std::size_t size) {
       while (size > 0) {
-        if (syncMediaStop_.load()) return false;
+        if (state->stopping.load()) return false;
         const int n = send(client, data, static_cast<int>(std::min<std::size_t>(size, 65536)), kSocketSendFlags);
         if (n <= 0) return false;
         data += n;
@@ -7349,23 +7370,21 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       const std::string line = "ERR MEDIA: " + why + "\n";
       sendAll(line.data(), line.size());
     };
-    if (path == "busy") { refuse("three phones are already fetching; try again"); return; }
-    if (path.empty()) { refuse("no cue " + cueId + " with a file in this show"); return; }
-    SDL_IOStream* in = SDL_IOFromFile(path.c_str(), "rb");
+    std::unique_ptr<SDL_IOStream, decltype(&SDL_CloseIO)> in(SDL_IOFromFile(path.c_str(), "rb"), SDL_CloseIO);
     if (!in) { refuse("cannot read the cue's file on the desk"); return; }
-    const Sint64 size = SDL_GetIOSize(in);
+    if (state->stopping.load()) return;
+    const Sint64 size = SDL_GetIOSize(in.get());
     std::string fileName = dbfs::path(path).filename().string();
     std::replace(fileName.begin(), fileName.end(), '\n', ' ');
     const std::string head = "OK MEDIA " + std::to_string(size) + " " + fileName + "\n";
-    if (size < 0 || !sendAll(head.data(), head.size())) { SDL_CloseIO(in); return; }
+    if (size < 0 || !sendAll(head.data(), head.size())) return;
     std::vector<char> buf(256 * 1024);
     Sint64 left = size;
-    while (left > 0) {
-      const std::size_t n = SDL_ReadIO(in, buf.data(), static_cast<std::size_t>(std::min<Sint64>(left, static_cast<Sint64>(buf.size()))));
+    while (left > 0 && !state->stopping.load()) {
+      const std::size_t n = SDL_ReadIO(in.get(), buf.data(), static_cast<std::size_t>(std::min<Sint64>(left, static_cast<Sint64>(buf.size()))));
       if (n == 0 || !sendAll(buf.data(), n)) break;
       left -= static_cast<Sint64>(n);
     }
-    SDL_CloseIO(in);
   }
 
   // OUTPUT PHONES | OUTPUT PHONE <name|number> PLAYS <FOCUS|DARK|playlist> | IDENTIFY

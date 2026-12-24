@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Undo puts back edits, never the live show.
 
-Three things Undo used to do to a running show (the 24 October edges audit,
-F12 and F13), each checked against the real app on a private desktop:
+Edits must not change the cue the operator meant to play (the 24 October
+edges audit, F12 and F13), checked against the real app on a private desktop:
 
 1. A cue waiting out its pre-wait fired the WRONG cue after an Undo that put
    a deleted cue back above it: the wait remembered a row, not the cue.
@@ -11,6 +11,8 @@ F12 and F13), each checked against the real app on a private desktop:
 3. A deck layered onto an output after the restored step dropped off it.
 4. Every fader went back to where it stood at the restored step: the
    crossfader jumped to the other playlist, a KILL came back up (12-23).
+5. FINDTAKE re-used old search result row numbers after a cue was removed
+   or renamed; it could put a different cue on air.
 
     py -3 tools/check_undo_live.py --exe build/windows/Release/Deckboy.exe
 """
@@ -72,6 +74,53 @@ def pending_keeps_its_cue(exe, work, media):
         deck = state(db)["decks"][0]
     note("Undo during a pre-wait is accepted", undo.startswith("OK"), undo)
     note("...and the cue asked for (blue) is what goes live", deck.get("cue") == "blue", deck.get("cue"))
+
+
+def findtake_resolves_live_list(exe, work):
+    folder, path = show(work, "findtake")
+    with Runtime(exe, folder / "run", path) as db:
+        def live_cue():
+            deck = state(db)["decks"][0]
+            return deck.get("cue") if deck.get("active", 0) > 0 else None
+
+        for i, (pattern, name) in enumerate((("full-red", "findtest-red"),
+                                             ("full-white", "findtest-target"),
+                                             ("full-blue", "findtest-blue")), 1):
+            db.commands("PATTERN ADD " + pattern, "SELECT " + str(i), "RENAME " + name)
+        db.commands("SELECT 1", "LOOP ON", "TAKE", "FIND findtest-target", "RENAME findtest-renamed")
+        try:
+            no_match = db.send("FINDTAKE findtest-target")
+        except RuntimeError as error:
+            no_match = str(error)
+        time.sleep(0.3)
+        live = live_cue()
+        note("FINDTAKE of a renamed search hit is refused, red stays on air",
+             "=> ERR" in no_match and live == "findtest-red", (no_match, live))
+        db.commands("SELECT 2", "RENAME findtest-target", "FIND findtest-target")
+        db.send("DELETE")   # target's old row is now blue
+        try:
+            no_match = db.send("FINDTAKE findtest-target")
+        except RuntimeError as error:
+            no_match = str(error)
+        time.sleep(0.3)
+        live = live_cue()
+        note("FINDTAKE of a deleted search hit is refused",
+             "=> ERR" in no_match, no_match)
+        note("...and the cue already on air stays red", live == "findtest-red", live)
+        db.send("UNDO")
+        db.send("FINDTAKE findtest-target")
+        time.sleep(0.3)
+        live = live_cue()
+        note("undo restores the target and FINDTAKE finds it again",
+             live == "findtest-target", live)
+        db.commands("FIND findtest-blue", "DELETE")  # last row -- stale index was out of range
+        try:
+            no_match = db.send("FINDTAKE findtest-blue")
+        except RuntimeError as error:
+            no_match = str(error)
+        live = live_cue()
+        note("FINDTAKE of a deleted last row is refused, desk stays live",
+             "=> ERR" in no_match and live == "findtest-target", (no_match, live))
 
 
 def recording_survives_undo(exe, work, media):
@@ -169,6 +218,7 @@ def main():
     media = clips(work)
     print("check: Undo puts back edits, not the live show\n")
     pending_keeps_its_cue(exe, work, media)
+    findtake_resolves_live_list(exe, work)
     recording_survives_undo(exe, work, media)
     layer_survives_undo(exe, work)
     faders_survive_undo(exe, work)

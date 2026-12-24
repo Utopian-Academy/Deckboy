@@ -11768,9 +11768,10 @@ class App {
   // count: whichever is hit first trims the least recently used quarter.
   static constexpr std::size_t kTextTextureMaxEntries = 1536;
   static constexpr std::size_t kTextTextureMaxBytes = 48u * 1024u * 1024u;
-  // Async cue probe futures (path → probed Cue)
+  // Async cue probes follow the playlist's runtime identity: a slot can
+  // belong to a different playlist by the time a disk probe answers.
   struct PendingProbe {
-    int deckIndex;
+    std::uint64_t deckKey = 0;
     std::string path;  // filesystem path, used to find cue in deck
     std::future<std::optional<Cue>> future;
   };
@@ -11783,7 +11784,7 @@ class App {
   // the freeze, not the cue-making. Same shape as the encoder queue below: a
   // waiting list, and a small number in flight.
   struct QueuedProbe {
-    int deckIndex = -1;
+    std::uint64_t deckKey = 0;
     std::string path;
   };
   std::vector<PendingProbe> probeFutures_;
@@ -12098,10 +12099,9 @@ class App {
   int carriedFiles_ = 0;
   std::thread carriedWriter_;   // writes the copy: a 5000-cue show takes a second
   std::atomic<bool> carriedWriting_ {false};
-  std::atomic<int> syncMediaSending_ {0};
-  std::atomic<bool> syncMediaStop_ {false};
-  std::mutex syncMediaSocketsLock_;
-  std::vector<SocketHandle> syncMediaSockets_;   // media sends in flight (stopSyncMedia)
+  // A disk or network-share read may outlive the shutdown deadline. Senders
+  // own this state, never the App, even after the desk has gone away.
+  std::shared_ptr<SyncMediaState> syncMediaState_ = std::make_shared<SyncMediaState>();
   // The Phones sub-tab's rows, by name, as last drawn (a click names its row).
   std::vector<std::string> settingsPhoneRows_;
   // SYNC follower (app_network.ipp): this desk following another desk.

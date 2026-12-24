@@ -12,6 +12,7 @@
 //   deckboy-media-encode-check --cube pq|hlg OUT                  the table
 //   deckboy-media-encode-check --verify PROBE SETTINGS LUT RESULTPROBE
 
+#include "core/atomic_file.hpp"
 #include "core/file_look.hpp"
 #include "core/media_encode.hpp"
 
@@ -22,6 +23,7 @@
 #include <future>
 #include <iostream>
 #include <iterator>
+#include <memory>
 #include <string>
 #include <thread>
 
@@ -141,14 +143,46 @@ int checks() {
           "and it is made to decode fast");
   }
 
+  std::puts("a completed recording's safe replacement:");
+  {
+    namespace fs = dbfs;
+    std::error_code ec;
+    const auto tmp = fs::temp_directory_path(ec);
+    const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
+    const fs::path dir = tmp / ("deckboy-safe-remux-check-" + std::to_string(stamp));
+    const bool made = !ec && fs::create_directory(dir, ec) && !ec;
+    check(made, "a private test directory is ready");
+    if (made) {
+      const fs::path original = dir / "recording.mov";
+      const fs::path staged = dir / "recording.remux.mov";
+      { std::ofstream out(original, std::ios::binary); out << "original take"; }
+      using deckboy::core::replacePreparedFileAtomically;
+      check(!replacePreparedFileAtomically(staged, original), "a missing prepared copy cannot replace the take");
+      check(read(original.string().c_str()) == "original take", "the failed rename leaves the original intact");
+      { std::ofstream out(staged, std::ios::binary); out << "complete rewritten take"; }
+      const fs::path obstructed = dir / "blocked.mov";
+      fs::create_directory(obstructed, ec);
+      { std::ofstream out(obstructed / "keep.txt"); out << "keep"; }
+      check(!replacePreparedFileAtomically(staged, obstructed), "a destination that cannot be replaced reports failure");
+      check(read(staged.string().c_str()) == "complete rewritten take" &&
+            read((obstructed / "keep.txt").string().c_str()) == "keep",
+            "a failed install keeps the completed rewrite and existing destination");
+      check(replacePreparedFileAtomically(staged, original), "a completed rewrite can replace the original atomically");
+      check(read(original.string().c_str()) == "complete rewritten take" && !fs::exists(staged, ec),
+            "the final recording is the whole rewritten file");
+      fs::remove_all(dir, ec);
+    }
+  }
+
   std::puts("a drive that does not answer:");
   {
     using deckboy::core::FileLook;
     std::promise<void> back;
     const std::shared_future<void> comesBack = back.get_future().share();
-    std::atomic<int> asked {0};
-    FileLook look([&asked, comesBack](const std::string& path) {
-      ++asked;
+    // Detached workers own their test state, even if a check fails.
+    const auto asked = std::make_shared<std::atomic<int>>(0);
+    FileLook look([asked, comesBack](const std::string& path) {
+      ++*asked;
       if (path.rfind("/mnt/dead/", 0) == 0) comesBack.wait();
       return FileLook::Found {path.find("gone") == std::string::npos, 42};
     });
@@ -160,16 +194,34 @@ int checks() {
       return false;
     };
     check(look.look("/mnt/dead/a.mov", 0.0) == FileLook::Answer::Waiting, "the caller does not wait for it");
-    for (int i = 0; i < 50; ++i) look.look("/mnt/dead/" + std::to_string(i) + ".mov", 0.1);
+    for (int i = 0; i < 50; ++i) {
+      look.look("/mnt/dead/folder" + std::to_string(i) + "/clip.mov", 0.1);
+    }
     check(settles("/mnt/live/b.mov", 0.2, FileLook::Answer::There), "another drive still answers");
     check(settles("/mnt/live/gone.mov", 0.2, FileLook::Answer::Gone), "and says what is not there");
     check(look.room("/mnt/live/b.mov", 0.3) == 42, "and how much room it has");
     check(look.look("/mnt/dead/a.mov", 3.0) == FileLook::Answer::Silent, "after two seconds it is called silent");
-    check(asked.load() == 3, "one thread waits on it, whatever is asked");
+    check(asked->load() == 3, "one worker waits on the dead mount, across fifty clip folders");
     back.set_value();
     check(settles("/mnt/dead/a.mov", 3.1, FileLook::Answer::There), "and it is believed again when it comes back");
-    check(FileLook::driveOf("Z:\\show\\a.mov") == "Z:" && FileLook::driveOf("\\\\nas\\media\\x\\a.mov") == "//nas/media" &&
-          FileLook::driveOf("/Volumes/Show/clips/a.mov") == "/Volumes/Show/clips", "what one drive is");
+    check(settles("/mnt/dead/folder49/clip.mov", 3.1, FileLook::Answer::There),
+          "queued clip folders recover when their drive answers");
+    check(FileLook::driveOf("Z:\\show\\a.mov") == "Z:" && FileLook::driveOf("z:/other/b.mov") == "Z:" &&
+          FileLook::driveOf("\\\\?\\Z:\\show\\a.mov") == "Z:", "Windows drive aliases have one worker key");
+    check(FileLook::driveOf("\\\\nas\\media\\x\\a.mov") == "//nas/media" &&
+          FileLook::driveOf("//nas/media") == "//nas/media" &&
+          FileLook::driveOf("//nas/media/") == "//nas/media" &&
+          FileLook::driveOf("//?/UNC/nas/media/show/a.mov") == "//nas/media" &&
+          FileLook::driveOf("//nas/other/a.mov") != "//nas/media", "one UNC share, including its root and long-path alias");
+    check(FileLook::driveOf("/Volumes/Show/clips/a.mov") == "/Volumes/Show" &&
+          FileLook::driveOf("/Volumes/Show/other/b.mov") == "/Volumes/Show" &&
+          FileLook::driveOf("/Volumes/Show") == "/Volumes/Show" &&
+          FileLook::driveOf("/Volumes/Other/clips/a.mov") == "/Volumes/Other", "one worker per macOS mounted volume");
+    check(FileLook::driveOf("/mnt/dead") == "/mnt/dead" &&
+          FileLook::driveOf("/mnt//dead/folder/a.mov") == "/mnt/dead" &&
+          FileLook::driveOf("/media/me/Show/folder/a.mov") == "/media/me/Show" &&
+          FileLook::driveOf("/run/media/me/Show/folder/a.mov") == "/run/media/me/Show", "Linux mount roots, not their clip folders");
+    check(FileLook::driveOf("clip.mov") == FileLook::driveOf("relative/clips/b.mov"), "relative paths share the working drive key");
   }
 
   std::puts("who encodes:");

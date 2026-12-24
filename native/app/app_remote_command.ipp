@@ -7222,12 +7222,12 @@
     if (command == "FINDTAKE" || command == "CUEFINDTAKE") {
       if (parts.size() < 2) {
         if (!lastCueFindToken_.empty()) {
-          findCueToken(lastCueFindToken_, 1, true);
+          if (!findCueToken(lastCueFindToken_, 1, true)) failRemoteCommand("find: none");
         } else {
-          triggerToast("find: token required");
+          failRemoteCommand("find: token required");
         }
       } else {
-        findCueToken(joinParts(parts, 1), 1, true);
+        if (!findCueToken(joinParts(parts, 1), 1, true)) failRemoteCommand("find: none");
       }
       return;
     }
