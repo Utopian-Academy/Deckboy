@@ -1569,6 +1569,67 @@
     return held;
   }
 
+  // An HDR clip's linear-light frame (half floats, BT.709, 1.0 = the 203-nit
+  // reference white) on an HDR output's float compositor, which holds the same
+  // units. False when it cannot (the caller then draws the SDR pixels as
+  // before).
+  bool drawLayerHdrLinear(OutputRuntime& rt, int deckIndex, const Cue& cue, const DecodedFrame& frame,
+                          const SDL_Rect& target, const OutputLayer* layerWarp, int stackOutputIndex,
+                          int stackIndex, float fadeGain) {
+    const auto& linear = *frame.hdrLinear;
+    if (frame.width <= 0 || frame.height <= 0 ||
+        linear.size() < static_cast<std::size_t>(frame.width) * frame.height * 4) {
+      return false;
+    }
+    SDL_Texture*& texture = rt.layerHdrTextures[deckIndex];
+    float tw = 0.0f, th = 0.0f;
+    if (texture) SDL_GetTextureSize(texture, &tw, &th);
+    if (!texture || static_cast<int>(tw) != frame.width || static_cast<int>(th) != frame.height) {
+      if (texture) SDL_DestroyTexture(texture);
+      const SDL_PropertiesID props = SDL_CreateProperties();
+      SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_FORMAT_NUMBER, SDL_PIXELFORMAT_RGBA64_FLOAT);
+      SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_ACCESS_NUMBER, SDL_TEXTUREACCESS_STREAMING);
+      SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_WIDTH_NUMBER, frame.width);
+      SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_HEIGHT_NUMBER, frame.height);
+      SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_COLORSPACE_NUMBER, SDL_COLORSPACE_SRGB_LINEAR);
+      // Headroom 1, as the compositor's: SDL then never tonemaps it and the
+      // values above 1 go through as they are. With PQ's headroom (49) SDL
+      // squeezed them into the compositor's 1 (measured: 4000 nits sent at
+      // 191, 203 at 100).
+      SDL_SetFloatProperty(props, SDL_PROP_TEXTURE_CREATE_SDR_WHITE_POINT_FLOAT, 1.0f);
+      SDL_SetFloatProperty(props, SDL_PROP_TEXTURE_CREATE_HDR_HEADROOM_FLOAT, 1.0f);
+      texture = SDL_CreateTextureWithProperties(rt.outputRenderer, props);
+      SDL_DestroyProperties(props);
+      rt.layerHdrBuffers.erase(deckIndex);
+      if (!texture) {
+        static bool told = false;
+        if (!told) {
+          told = true;
+          std::cerr << "hdr: this renderer will not make a half-float texture (" << SDL_GetError()
+                    << "): HDR clips decoded on the CPU are shown in SDR" << std::endl;
+        }
+        return false;
+      }
+      SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_LINEAR);
+    }
+    const void* buffer = linear.data();
+    auto held = rt.layerHdrBuffers.find(deckIndex);
+    if (held == rt.layerHdrBuffers.end() || held->second != buffer) {
+      if (!SDL_UpdateTexture(texture, nullptr, linear.data(), frame.width * 8)) return false;
+      rt.layerHdrBuffers[deckIndex] = buffer;
+    }
+    float opacity = layerOpacity(deckIndex);
+    SDL_BlendMode blend = SDL_BLENDMODE_BLEND;
+    opacity *= static_cast<float>(outputCrossfadeGain(stackOutputIndex, stackIndex, blend));
+    SDL_SetTextureBlendMode(texture, blend);
+    SDL_SetTextureAlphaMod(texture, static_cast<Uint8>(std::lround(opacity * fadeGain * 255.0f)));
+    renderTextureWithCueGeometry(rt.outputRenderer, texture, frame.width, frame.height, &cue, target, blend,
+                                 layerWarp);
+    SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND);
+    SDL_SetTextureAlphaMod(texture, 255);
+    return true;
+  }
+
   void renderDeckLayerIntoOutput(int outputIndex, int sourceDeckIndex, const SDL_Rect& target,
                                  int layerSourceOutputIndex = -1) {
     OutputRuntime* outputRuntime = runtimeForOutput(outputIndex);
@@ -1896,6 +1957,17 @@
       }
     }
 #endif
+    // AN HDR CLIP ON AN HDR OUTPUT keeps its highlights: its linear-light copy
+    // (DecodedFrame::hdrLinear) is drawn instead of its SDR pixels. Not with a
+    // grade, a key or effects: they work on the SDR pixels, and a cue is never
+    // drawn without its look.
+    if (outputRuntime->hdr && sourceFrame->hdrLinear && !cueHasPixelEffects(*sourceCue) &&
+        !deckboy::effects::cueEffectStackActive(sourceCue->effects) && !cueAudioChainNeedsPicture(*sourceCue) &&
+        drawLayerHdrLinear(*outputRuntime, sourceDeckIndex, *sourceCue, *sourceFrame, target, layerWarp,
+                           stackOutputIndex, stackIndex,
+                           static_cast<float>(sourceRuntime->mediaEngine->currentVisualFadeGain()))) {
+      return;
+    }
     // AN NV12 PICTURE WITH EFFECTS. The decode stays NV12 when the effects can
     // run on the GPU (MediaEngine::setEffectsOnGpu); when they cannot run on
     // THIS output after all, it is converted here, so the CPU path below runs

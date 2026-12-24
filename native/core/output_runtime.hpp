@@ -413,6 +413,11 @@ struct OutputRuntime {
   // Format tracks SDL_PixelFormat so an RGBA→NV12 (or vice-versa) cue
   // switch rebuilds the texture instead of silently corrupting its sampler.
   std::map<int, SDL_Texture*> layerBridgeTextures;
+  // AN HDR CLIP ON AN HDR OUTPUT (drawLayerHdrLinear): per playlist, a
+  // half-float linear-light texture and which frame buffer it holds (the
+  // buffer's address: a playlist that moves, or a new frame, uploads again).
+  std::map<int, SDL_Texture*> layerHdrTextures;
+  std::map<int, const void*> layerHdrBuffers;
   std::map<int, int> layerBridgeTextureWidths;
   std::map<int, int> layerBridgeTextureHeights;
   std::map<int, Uint32> layerBridgeTextureFormats;

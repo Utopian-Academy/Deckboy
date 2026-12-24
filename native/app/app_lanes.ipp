@@ -348,6 +348,7 @@
           engine.setMainDeviceMuted(parent.mediaEngine->mainDeviceMuted());
         }
         engine.setEffectsOnGpu(deckEffectsCanStayOnGpu(laneIndex));
+        engine.setHdrLinearWanted(anyOutputRunsHdr());
         engine.setSourcesOnGpu(deckSourcesCanStayOnGpu(laneIndex));
         engine.update();
         // Its pattern, timer or synth moves as the playlist's own does.

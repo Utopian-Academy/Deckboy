@@ -445,6 +445,8 @@ struct VideoPipeline::Impl {
   // keyframe after open or seek or it never produces a picture at all, so the
   // first one always passes and only later ones are dropped.
   std::atomic<bool> datamosh {false};
+  // An HDR output is open: HDR frames carry their linear-light copy too.
+  std::atomic<bool> hdrLinear {false};
   bool seenFirstKey = false;
 
   // HAP is demuxed, never sent to avcodec: its frames are already GPU-ready
@@ -939,8 +941,16 @@ struct VideoPipeline::Impl {
     out.format = FramePixelFormat::RGBA32;
     out.colorspace = SDL_COLORSPACE_SRGB;
     out.pixels.resize(plane * 4);
+    // FOR AN HDR OUTPUT, the highlights too: the same pass also writes the
+    // picture in linear light, which the HDR output draws instead of the SDR
+    // pixels (everything else keeps those).
+    std::shared_ptr<std::vector<std::uint16_t>> linear;
+    if (hdrLinear.load(std::memory_order_relaxed)) {
+      linear = std::make_shared<std::vector<std::uint16_t>>(plane * 4);
+    }
     hdrConverter->convert(hdrPlanes.data(), hdrPlanes.data() + plane, hdrPlanes.data() + plane * 2,
-                          dstW, dstW, dstH, out.pixels.data(), dstW * 4);
+                          dstW, dstW, dstH, out.pixels.data(), dstW * 4, linear ? linear->data() : nullptr);
+    out.hdrLinear = std::move(linear);
     return true;
   }
 
@@ -1327,6 +1337,7 @@ bool VideoPipeline::rewind() { return impl_->rewind(); }
 void VideoPipeline::requestStop() { impl_->interrupt.store(true); }
 
 void VideoPipeline::setDatamosh(bool enabled) { impl_->datamosh.store(enabled); }
+void VideoPipeline::setHdrLinear(bool enabled) { impl_->hdrLinear.store(enabled); }
 
 void VideoPipeline::close() { impl_->closeAll(); }
 
