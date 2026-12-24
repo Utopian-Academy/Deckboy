@@ -4,6 +4,7 @@
 // See LICENSE for details.
 
 #include "engine/scratch_copy.hpp"
+#include "engine/jpeg_scale.hpp"
 #include "engine/first_picture.hpp"
 
 #include <algorithm>
@@ -31,7 +32,7 @@ struct Copy {
   bool outOpened = false;
   AVCodecContext* dec = nullptr;
   AVCodecContext* enc = nullptr;
-  SwsContext* sws = nullptr;
+  JpegScaler jpegScaler;
   AVFrame* frame = av_frame_alloc();
   AVFrame* scaled = av_frame_alloc();
   AVPacket* pkt = av_packet_alloc();
@@ -44,7 +45,6 @@ struct Copy {
     if (in) avformat_close_input(&in);
     avcodec_free_context(&dec);
     avcodec_free_context(&enc);
-    sws_freeContext(sws);
     av_frame_free(&frame);
     av_frame_free(&scaled);
     av_packet_free(&pkt);
@@ -139,6 +139,7 @@ ScratchCopyResult makeScratchCopy(const std::string& source, const std::string& 
     c.enc->height = h;
     c.enc->pix_fmt = AV_PIX_FMT_YUVJ420P;
     c.enc->color_range = AVCOL_RANGE_JPEG;
+    c.enc->colorspace = AVCOL_SPC_SMPTE170M;
     c.enc->sample_aspect_ratio = c.dec->sample_aspect_ratio;
     c.enc->time_base = ist->time_base;
     c.enc->flags |= AV_CODEC_FLAG_QSCALE;
@@ -148,6 +149,8 @@ ScratchCopyResult makeScratchCopy(const std::string& source, const std::string& 
     c.enc->thread_count = threads;
     if (avcodec_open2(c.enc, mjpeg, nullptr) < 0) return fail("cannot start the JPEG encoder");
     c.scaled->format = AV_PIX_FMT_YUVJ420P;
+    c.scaled->color_range = AVCOL_RANGE_JPEG;
+    c.scaled->colorspace = AVCOL_SPC_SMPTE170M;
     c.scaled->width = w;
     c.scaled->height = h;
     if (av_frame_get_buffer(c.scaled, 0) < 0) return fail("out of memory");
@@ -187,19 +190,10 @@ ScratchCopyResult makeScratchCopy(const std::string& source, const std::string& 
       if (ts == AV_NOPTS_VALUE) ts = lastPts == AV_NOPTS_VALUE ? 0 : lastPts + 1;
       if (lastPts != AV_NOPTS_VALUE && ts <= lastPts) return true;
       lastPts = ts;
-      // YUV420P, not YUVJ: the scaler renames the J formats inside itself, so a
-      // context asked for with one never matches and is built again each frame.
-      c.sws = sws_getCachedContext(c.sws, f->width, f->height, static_cast<AVPixelFormat>(f->format), w, h,
-                                   AV_PIX_FMT_YUV420P, SWS_BILINEAR, nullptr, nullptr, nullptr);
-      if (!c.sws || av_frame_make_writable(c.scaled) < 0) { problem = "cannot convert the picture"; return false; }
-      // A JPEG IS BT.601, FULL RANGE, and every decoder takes it for that
-      // whatever the clip was. So the clip's own matrix is converted here;
-      // left alone, an HD clip's reds and greens shift in the copy.
-      const int matrix = f->colorspace == AVCOL_SPC_UNSPECIFIED
-        ? (f->height <= 576 ? SWS_CS_ITU601 : SWS_CS_ITU709) : static_cast<int>(f->colorspace);
-      sws_setColorspaceDetails(c.sws, sws_getCoefficients(matrix), f->color_range == AVCOL_RANGE_JPEG ? 1 : 0,
-                               sws_getCoefficients(SWS_CS_ITU601), 1, 0, 1 << 16, 1 << 16);
-      sws_scale(c.sws, f->data, f->linesize, 0, f->height, c.scaled->data, c.scaled->linesize);
+      if (!c.jpegScaler.convert(*f, *c.scaled, c.dec->colorspace, c.dec->color_range)) {
+        problem = "cannot convert the picture";
+        return false;
+      }
       c.scaled->pts = ts;
       c.scaled->quality = c.enc->global_quality;
       if (avcodec_send_frame(c.enc, c.scaled) < 0) { problem = "the JPEG encoder refused a frame"; return false; }

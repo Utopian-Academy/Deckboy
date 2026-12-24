@@ -2005,6 +2005,7 @@ if(BUILD_TESTING AND DECKBOY_INPROC_DECODE_ACTIVE)
   # The scratch copy and the deck that plays it, on a clip it makes itself.
   add_executable(deckboy-scratch-deck-check tools/scratch_deck_check.cpp
     native/engine/scratch_deck.cpp native/engine/scratch_copy.cpp
+    native/engine/direction_inproc.cpp
     native/engine/libav_decoder.cpp native/engine/hap_decoder.cpp)
   target_include_directories(deckboy-scratch-deck-check PRIVATE native
     "${CMAKE_CURRENT_BINARY_DIR}/generated" ${DECKBOY_AVCODEC_INCLUDE_DIR} ${DECKBOY_SDL_INCLUDE_DIRS})

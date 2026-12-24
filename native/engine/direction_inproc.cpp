@@ -4,6 +4,7 @@
 // See LICENSE for details.
 
 #include "engine/direction_inproc.hpp"
+#include "engine/jpeg_scale.hpp"
 #include "engine/first_picture.hpp"
 
 #include <algorithm>
@@ -35,7 +36,7 @@ struct Owned {
   AVCodecContext* vdec = nullptr;
   AVCodecContext* adec = nullptr;
   AVCodecContext* enc = nullptr;
-  SwsContext* sws = nullptr;
+  JpegScaler jpegScaler;
   SwrContext* swr = nullptr;
   AVFrame* frame = av_frame_alloc();
   AVFrame* scaled = av_frame_alloc();
@@ -54,7 +55,6 @@ struct Owned {
     avcodec_free_context(&vdec);
     avcodec_free_context(&adec);
     avcodec_free_context(&enc);
-    sws_freeContext(sws);
     swr_free(&swr);
     av_frame_free(&frame);
     av_frame_free(&scaled);
@@ -193,6 +193,7 @@ RemuxResult bakeDirectionInProcess(const std::string& source, const std::string&
   o.enc->height = h;
   o.enc->pix_fmt = AV_PIX_FMT_YUVJ420P;
   o.enc->color_range = AVCOL_RANGE_JPEG;
+  o.enc->colorspace = AVCOL_SPC_SMPTE170M;
   o.enc->time_base = av_inv_q(rate);
   o.enc->framerate = rate;
   o.enc->flags |= AV_CODEC_FLAG_QSCALE;
@@ -201,6 +202,8 @@ RemuxResult bakeDirectionInProcess(const std::string& source, const std::string&
   o.enc->qmax = 4;
   if (avcodec_open2(o.enc, mjpeg, nullptr) < 0) return fail("cannot start the JPEG encoder");
   o.scaled->format = AV_PIX_FMT_YUVJ420P;
+  o.scaled->color_range = AVCOL_RANGE_JPEG;
+  o.scaled->colorspace = AVCOL_SPC_SMPTE170M;
   o.scaled->width = w;
   o.scaled->height = h;
   if (av_frame_get_buffer(o.scaled, 0) < 0) return fail("out of memory");
@@ -237,10 +240,10 @@ RemuxResult bakeDirectionInProcess(const std::string& source, const std::string&
     const double t = ts == AV_NOPTS_VALUE ? in : vSeconds(ts);
     if (t < in - half) return true;
     if (t >= out - half) { videoDone = true; return true; }
-    o.sws = sws_getCachedContext(o.sws, f->width, f->height, static_cast<AVPixelFormat>(f->format), w, h,
-                                 AV_PIX_FMT_YUVJ420P, SWS_BILINEAR, nullptr, nullptr, nullptr);
-    if (!o.sws || av_frame_make_writable(o.scaled) < 0) { encodeError = "cannot convert the picture"; return false; }
-    sws_scale(o.sws, f->data, f->linesize, 0, f->height, o.scaled->data, o.scaled->linesize);
+    if (!o.jpegScaler.convert(*f, *o.scaled, o.vdec->colorspace, o.vdec->color_range)) {
+      encodeError = "cannot convert the picture";
+      return false;
+    }
     o.scaled->pts = static_cast<int64_t>(frames.size());
     if (avcodec_send_frame(o.enc, o.scaled) < 0) { encodeError = "the JPEG encoder refused a frame"; return false; }
     while (avcodec_receive_packet(o.enc, o.encoded) == 0) {
