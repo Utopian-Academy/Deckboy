@@ -7009,3 +7009,4 @@ on: not with effects	روشن: نه با جلوه‌ها
 on: 8-bit SDR only	روشن: فقط 8-bit SDR
 on: failed	روشن: ناموفق بود
 on: too slow here	روشن: اینجا خیلی کند است
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} تا پخش بعدی بدون بزرگ‌نمایی زنده پخش می‌شود: برای این کارت گرافیک خیلی کند است

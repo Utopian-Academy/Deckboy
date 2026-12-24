@@ -6995,3 +6995,4 @@ on: not with effects	켜짐: 효과와 함께 사용 불가
 on: 8-bit SDR only	켜짐: 8-bit SDR만
 on: failed	켜짐: 실패
 on: too slow here	켜짐: 여기서는 너무 느림
+{1} plays without live upscale until its next take: too slow for this graphics card	{1}은(는) 다음에 재생할 때까지 라이브 업스케일 없이 재생됩니다: 이 그래픽 카드에는 너무 느림

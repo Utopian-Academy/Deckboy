@@ -6945,3 +6945,4 @@ on: not with effects	activado: no con efectos
 on: 8-bit SDR only	activado: solo SDR de 8 bits
 on: failed	activado: falló
 on: too slow here	activado: muy lento aquí
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} va sin escalado en vivo hasta que se vuelva a lanzar: muy lento para esta tarjeta gráfica

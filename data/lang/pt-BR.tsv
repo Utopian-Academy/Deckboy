@@ -6938,3 +6938,4 @@ on: not with effects	ligado: não com efeitos
 on: 8-bit SDR only	ligado: só SDR de 8 bits
 on: failed	ligado: falhou
 on: too slow here	ligado: lento demais aqui
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} toca sem ampliação ao vivo até ser lançado de novo: lento demais para esta placa de vídeo

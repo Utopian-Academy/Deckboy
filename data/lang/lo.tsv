@@ -6900,3 +6900,4 @@ on: not with effects	ເປີດ: ໃຊ້ກັບເອັບເຟັກບ
 on: 8-bit SDR only	ເປີດ: ສະເພາະ 8-bit SDR
 on: failed	ເປີດ: ບໍ່ສຳເລັດ
 on: too slow here	ເປີດ: ຊ້າເກີນໄປຢູ່ນີ້
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} ຫຼິ້ນໂດຍບໍ່ມີຂະຫຍາຍສົດຈົນກວ່າຈະເລີ່ມໃໝ່: ຊ້າເກີນໄປສຳລັບການ໌ດຈໍນີ້

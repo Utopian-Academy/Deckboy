@@ -6983,3 +6983,4 @@ on: not with effects	açık: efektlerle olmaz
 on: 8-bit SDR only	açık: yalnızca 8-bit SDR
 on: failed	açık: başarısız
 on: too slow here	açık: burada çok yavaş
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} yeniden başlatılana kadar canlı büyütme olmadan oynatılıyor: bu ekran kartı için çok yavaş

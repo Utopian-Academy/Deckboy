@@ -6998,3 +6998,4 @@ on: not with effects	चालू: इफ़ेक्ट के साथ नह
 on: 8-bit SDR only	चालू: केवल 8-bit SDR
 on: failed	चालू: विफल
 on: too slow here	चालू: यहाँ बहुत धीमा
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} अगली बार चलाने तक लाइव अपस्केल के बिना चलेगा: इस ग्राफ़िक्स कार्ड के लिए बहुत धीमा

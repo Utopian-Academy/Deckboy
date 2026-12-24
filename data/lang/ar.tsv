@@ -7006,3 +7006,4 @@ on: not with effects	مفعّل: ليس مع المؤثرات
 on: 8-bit SDR only	مفعّل: 8-bit SDR فقط
 on: failed	مفعّل: فشل
 on: too slow here	مفعّل: بطيء جدًا هنا
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} يعمل من دون التكبير المباشر حتى التشغيل التالي: بطيء جدًا على بطاقة الرسوميات هذه

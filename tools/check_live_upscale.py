@@ -155,21 +155,34 @@ def app_run(exe, port, root, clip, keep, label, extra_env):
         send(port, "LOOP ON")
         send(port, "TAKE")
         time.sleep(3.0)
+        check(send(port, "LIVEUPSCALE ON").startswith("OK"), "%s: LIVEUPSCALE ON is accepted" % label)
+        # PLAYING, so new frames are upscaled and timed on the card (a paused
+        # frame is drawn from the cache and never timed again).
+        send(port, "PLAY")
+        time.sleep(2.5)
+        playing = send(port, "LIVEUPSCALE STATUS")
+        print("      playing: " + playing.strip())
+        if field(playing, "state") == "upscaling":
+            gpu_ms = float(field(playing, "gpu_ms", "0"))
+            frame_ms = float(field(playing, "frame_ms", "0"))
+            check(gpu_ms > 0.0, "%s: the upscale's cost on the card is measured while it plays (%.2f ms)" %
+                  (label, gpu_ms), playing)
+            check(0.0 < gpu_ms < frame_ms * 0.5, "%s: and it is within the budget, half of a %.1f ms frame" %
+                  (label, frame_ms), playing)
         send(port, "PAUSE")
         time.sleep(1.0)
-        off_png = outsnap(port, os.path.join(keep, "app-%s-off.bmp" % label))
-        check(off_png is not None, "%s: OUTSNAP with the row off" % label)
-        check(send(port, "LIVEUPSCALE ON").startswith("OK"), "%s: LIVEUPSCALE ON is accepted" % label)
-        time.sleep(1.5)
         status = send(port, "LIVEUPSCALE STATUS")
         print("      " + status.strip())
         on_png = outsnap(port, os.path.join(keep, "app-%s-on.bmp" % label))
         check(on_png is not None, "%s: OUTSNAP with the row on" % label)
+        # The same paused frame with the row off, to compare like with like.
+        check(send(port, "LIVEUPSCALE OFF").startswith("OK"), "%s: LIVEUPSCALE OFF is accepted" % label)
+        time.sleep(1.0)
+        off_png = outsnap(port, os.path.join(keep, "app-%s-off.bmp" % label))
+        check(off_png is not None, "%s: OUTSNAP with the row off" % label)
         if off_png and on_png:
             off_ppm = to_ppm(off_png, os.path.join(root, "%s-off.ppm" % label))
             on_ppm = to_ppm(on_png, os.path.join(root, "%s-on.ppm" % label))
-        check(send(port, "LIVEUPSCALE OFF").startswith("OK"), "%s: LIVEUPSCALE OFF is accepted" % label)
-        time.sleep(0.5)
         check("live_upscale=off" in send(port, "LIVEUPSCALE STATUS"), "%s: and the row is off again" % label)
     finally:
         try:
@@ -182,6 +195,59 @@ def app_run(exe, port, root, clip, keep, label, extra_env):
             proc.kill()
         log.close()
     return status, off_ppm, on_ppm
+
+
+def slow_run(exe, port, root, clip):
+    """A card that cannot keep up (DECKBOY_LIVE_UPSCALE_SLOW=1): the output
+    drops the upscaler once and leaves it off, through the clip's loops, until
+    the cue is taken again or the row is switched off and on."""
+    env = dict(os.environ, DECKBOY_ROOT=root, DECKBOY_COMPANION_PORT=str(port), DECKBOY_HIDE_WINDOWS="1",
+               DECKBOY_LIVE_UPSCALE_ASSUME="1", DECKBOY_LIVE_UPSCALE_SLOW="1")
+    path = os.path.join(root, "log-slow.txt")
+    log = open(path, "w")
+    proc = subprocess.Popen([exe, "--import", clip], env=env, cwd=os.path.dirname(exe), stdout=log,
+                            stderr=subprocess.STDOUT)
+
+    def drops():
+        with open(path, encoding="utf-8", errors="replace") as text:
+            return text.read().count("off on this output until the next take")
+
+    def dropped(count, seconds=10.0):
+        end = time.time() + seconds
+        while time.time() < end:
+            if drops() == count and field(send(port, "LIVEUPSCALE STATUS"), "state") == "too_slow":
+                return True
+            time.sleep(0.5)
+        return False
+
+    try:
+        for _ in range(120):
+            try:
+                send(port, "HELP", timeout=1.0)
+                break
+            except OSError:
+                time.sleep(0.5)
+        for line in ("MASTERVOL 0", "SELECT 1", "VIDEO 1920x1080", "OUTPUT ON", "LOOP ON", "LIVEUPSCALE ON", "TAKE"):
+            send(port, line)
+        check(dropped(1), "slow: the output drops the upscaler and says too_slow", send(port, "LIVEUPSCALE STATUS"))
+        time.sleep(35.0)   # it used to come back by itself after 30 s; the clip loops every 6
+        check(drops() == 1 and field(send(port, "LIVEUPSCALE STATUS"), "state") == "too_slow",
+              "slow: 35 s on, it has not come back by itself", (drops(), send(port, "LIVEUPSCALE STATUS")))
+        send(port, "TAKE")
+        check(dropped(2), "slow: the next take measures again", drops())
+        send(port, "LIVEUPSCALE OFF")
+        send(port, "LIVEUPSCALE ON")
+        check(dropped(3), "slow: and so does switching the row off and on", drops())
+    finally:
+        try:
+            send(port, "QUIT", timeout=2.0)
+        except OSError:
+            pass
+        try:
+            proc.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+        log.close()
 
 
 def main():
@@ -241,6 +307,9 @@ def main():
                 check(diff < 4.0, "assumed: the picture is in the same place and the same size", diff)
             except ImportError:
                 print("      (numpy missing: placement not compared)")
+    if status and field(status, "state") == "upscaling":
+        print("-- a card that cannot keep up (DECKBOY_LIVE_UPSCALE_SLOW=1)")
+        slow_run(exe, args.port, root, clip)
     shutil.rmtree(root, ignore_errors=True)   # --keep's folder is outside it
     print("%s: %d failure(s)" % ("PASS" if failures == 0 else "FAIL", failures))
     return 1 if failures else 0

@@ -1576,7 +1576,7 @@
   // does not apply: the caller then draws the frame as it always has.
   bool drawLiveUpscaled(OutputRuntime& rt, int deckIndex, const Cue& cue, const DecodedFrame& frame,
                         const SDL_Rect& target, const OutputLayer* layerWarp, int stackOutputIndex, int stackIndex,
-                        float fadeGain) {
+                        float fadeGain, std::chrono::steady_clock::time_point takenAt) {
     if (deckboy::effects::cueEffectStackActive(cue.effects) || cueHasPixelEffects(cue) ||
         cueAudioChainNeedsPicture(cue)) {
       noteLiveUpscale(deckIndex, cue, LiveUpscaleSeen::Effects);
@@ -1616,16 +1616,16 @@
       return false;
     }
     // TOO SLOW HERE: the upscaler took more than half of this output's frame
-    // on the card, so the output draws the clip without it for 30 s, then
-    // tries again. An enhancement must never cost the show a frame.
+    // on the card, so the output draws the clip without it until the next
+    // take. An enhancement must never cost the show a frame, and one that came
+    // back by itself would change the picture on air again and again.
     const double frameMs = 1000.0 / (rt.presentTargetHz > 1.0 ? rt.presentTargetHz : 60.0);
-    if (auto until = rt.liveUpscaleBackoffUntilMs.find(deckIndex); until != rt.liveUpscaleBackoffUntilMs.end()) {
-      if (SDL_GetTicks() < until->second) {
-        noteLiveUpscale(deckIndex, cue, LiveUpscaleSeen::TooSlow, 1.0, report.engine,
-                        rt.liveUpscaleBackoffGpuMs[deckIndex], frameMs);
+    if (auto off = rt.liveUpscaleOff.find(deckIndex); off != rt.liveUpscaleOff.end()) {
+      if (off->second.take == takenAt) {
+        noteLiveUpscale(deckIndex, cue, LiveUpscaleSeen::TooSlow, 1.0, report.engine, off->second.gpuMs, frameMs);
         return false;
       }
-      rt.liveUpscaleBackoffUntilMs.erase(until);   // try again, measured afresh
+      rt.liveUpscaleOff.erase(off);   // another take: measured afresh
       deckboy::gpu::resetLiveUpscaleGpuTime(rt.gpuEffects, deckIndex);
     }
     const int w = static_cast<int>(std::lround(frame.width * scale)) & ~1;
@@ -1652,19 +1652,13 @@
     }
     const double gpuMs = deckboy::gpu::liveUpscaleGpuMs(rt.gpuEffects, deckIndex);
     if (gpuMs > frameMs * 0.5) {
-      rt.liveUpscaleBackoffUntilMs[deckIndex] = SDL_GetTicks() + 30000;
-      rt.liveUpscaleBackoffGpuMs[deckIndex] = gpuMs;
-      char cost[48];
-      std::snprintf(cost, sizeof(cost), "%.1f", gpuMs);
-      char period[48];
-      std::snprintf(period, sizeof(period), "%.1f", frameMs);
-      triggerToast(deckboy::core::i18n::format(
-                     "Live upscale: too slow here ({1} ms of each {2} ms frame on the graphics card). "
-                     "This output shows {3} without it; it tries again in 30 s.",
-                     {cost, period, cue.name}),
-                   ToastKind::Warning, kToastReadableMs);
+      rt.liveUpscaleOff[deckIndex] = {takenAt, gpuMs};
+      triggerToastTranslated(deckboy::core::i18n::format(
+                               "{1} plays without live upscale until its next take: too slow for this graphics card",
+                               {cue.name}),
+                             ToastKind::Warning, kToastReadableMs);
       std::cerr << "[live-upscale] " << cue.name << ": " << gpuMs << " ms a frame against " << frameMs
-                << " ms: off for 30 s on this output" << std::endl;
+                << " ms: off on this output until the next take" << std::endl;
     }
     float opacity = layerOpacity(deckIndex);
     SDL_BlendMode blend = SDL_BLENDMODE_BLEND;
@@ -1907,7 +1901,8 @@
           sourceFrame->gpuDevice == outputRuntime->rendererD3DDevice &&
           drawLiveUpscaled(*outputRuntime, sourceDeckIndex, *sourceCue, *sourceFrame, target, layerWarp,
                            stackOutputIndex, stackIndex,
-                           static_cast<float>(sourceRuntime->mediaEngine->currentVisualFadeGain()))) {
+                           static_cast<float>(sourceRuntime->mediaEngine->currentVisualFadeGain()),
+                           sourceRuntime->mediaEngine->cueTakenAt())) {
         return;
       }
       if (sourceFrame->gpuDevice && sourceFrame->gpuDevice == outputRuntime->rendererD3DDevice) {

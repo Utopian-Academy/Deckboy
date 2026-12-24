@@ -6992,3 +6992,4 @@ on: not with effects	هەڵکراو: لەگەڵ کاریگەرییەکان نا
 on: 8-bit SDR only	هەڵکراو: تەنها 8-bit SDR
 on: failed	هەڵکراو: سەرکەوتوو نەبوو
 on: too slow here	هەڵکراو: لێرە زۆر خاوە
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} بەبێ گەورەکردنی ڕاستەوخۆ کاردەکات تا لێدانی داهاتوو: زۆر خاوە بۆ ئەم کارتی گرافیکە

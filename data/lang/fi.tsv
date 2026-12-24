@@ -6990,3 +6990,4 @@ on: not with effects	päällä: ei tehosteiden kanssa
 on: 8-bit SDR only	päällä: vain 8-bittinen SDR
 on: failed	päällä: epäonnistui
 on: too slow here	päällä: liian hidas täällä
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} toistetaan ilman suoraa skaalausta seuraavaan käynnistykseen asti: liian hidas tälle näytönohjaimelle

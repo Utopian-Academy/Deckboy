@@ -6990,3 +6990,4 @@ on: not with effects	開：不能與效果同用
 on: 8-bit SDR only	開：僅限 8-bit SDR
 on: failed	開：失敗
 on: too slow here	開：在這裡太慢
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} 在下次播放前不使用即時放大：對此顯示卡來說太慢

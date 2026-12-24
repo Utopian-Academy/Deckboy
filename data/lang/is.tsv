@@ -6984,3 +6984,4 @@ on: not with effects	kveikt: ekki með brellum
 on: 8-bit SDR only	kveikt: aðeins 8-bita SDR
 on: failed	kveikt: mistókst
 on: too slow here	kveikt: of hægt hér
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} spilast án uppskölunar í beinni þar til það er ræst næst: of hægt fyrir þetta skjákort

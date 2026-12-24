@@ -6908,3 +6908,4 @@ on: not with effects	activé : pas avec des effets
 on: 8-bit SDR only	activé : SDR 8 bits seulement
 on: failed	activé : échec
 on: too slow here	activé : trop lent ici
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} est lu sans mise à l'échelle en direct jusqu'à son prochain lancement : trop lent pour cette carte graphique

@@ -6973,3 +6973,4 @@ on: not with effects	bật: không dùng cùng hiệu ứng
 on: 8-bit SDR only	bật: chỉ SDR 8-bit
 on: failed	bật: thất bại
 on: too slow here	bật: quá chậm ở đây
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} phát mà không phóng to trực tiếp cho đến lần phát tiếp theo: quá chậm với card đồ họa này

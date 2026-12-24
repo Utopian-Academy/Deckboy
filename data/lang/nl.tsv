@@ -6909,3 +6909,4 @@ on: not with effects	aan: niet met effecten
 on: 8-bit SDR only	aan: alleen 8-bits SDR
 on: failed	aan: mislukt
 on: too slow here	aan: hier te traag
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} speelt zonder live opschalen tot de volgende start: te traag voor deze grafische kaart

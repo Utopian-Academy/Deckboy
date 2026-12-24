@@ -6997,3 +6997,4 @@ on: not with effects	オン: エフェクト使用中は不可
 on: 8-bit SDR only	オン: 8-bit SDRのみ
 on: failed	オン: 失敗
 on: too slow here	オン: ここでは遅すぎます
+{1} plays without live upscale until its next take: too slow for this graphics card	{1}は次に再生するまでライブアップスケールなしで再生します: このグラフィックスカードでは遅すぎます

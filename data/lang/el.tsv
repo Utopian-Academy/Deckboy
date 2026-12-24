@@ -6982,3 +6982,4 @@ on: not with effects	ναι: όχι με εφέ
 on: 8-bit SDR only	ναι: μόνο 8-bit SDR
 on: failed	ναι: απέτυχε
 on: too slow here	ναι: πολύ αργό εδώ
+{1} plays without live upscale until its next take: too slow for this graphics card	Το {1} παίζει χωρίς ζωντανή κλιμάκωση ως την επόμενη εκκίνηση: πολύ αργή για αυτή την κάρτα γραφικών

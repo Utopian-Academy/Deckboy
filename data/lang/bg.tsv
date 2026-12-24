@@ -6991,3 +6991,4 @@ on: not with effects	вкл.: не с ефекти
 on: 8-bit SDR only	вкл.: само 8-bit SDR
 on: failed	вкл.: неуспешно
 on: too slow here	вкл.: твърде бавно тук
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} се пуска без мащабиране на живо до следващото пускане: твърде бавно за тази видеокарта

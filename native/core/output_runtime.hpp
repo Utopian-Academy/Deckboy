@@ -28,6 +28,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <condition_variable>
 #include <cstdint>
 #include <deque>
@@ -426,11 +427,14 @@ struct OutputRuntime {
   };
   std::map<int, SDL_Texture*> layerHdrTextures;
   std::map<int, HdrPicture> layerHdrBuffers;
-  // LIVE UPSCALE TOO SLOW HERE (drawLiveUpscaled): per playlist, until when
-  // this output draws it without the card's upscaler, and the cost that sent
-  // it there (ms a frame on the card).
-  std::map<int, Uint64> liveUpscaleBackoffUntilMs;
-  std::map<int, double> liveUpscaleBackoffGpuMs;
+  // LIVE UPSCALE TOO SLOW HERE (drawLiveUpscaled): per playlist, the take this
+  // output draws without the card's upscaler, and the cost that sent it there
+  // (ms a frame on the card).
+  struct LiveUpscaleOff {
+    std::chrono::steady_clock::time_point take {};
+    double gpuMs = 0.0;
+  };
+  std::map<int, LiveUpscaleOff> liveUpscaleOff;
   std::map<int, int> layerBridgeTextureWidths;
   std::map<int, int> layerBridgeTextureHeights;
   std::map<int, Uint32> layerBridgeTextureFormats;

@@ -6942,3 +6942,4 @@ on: not with effects	attivo: non con gli effetti
 on: 8-bit SDR only	attivo: solo SDR a 8 bit
 on: failed	attivo: non riuscito
 on: too slow here	attivo: troppo lento qui
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} va senza upscaling in onda fino al prossimo avvio: troppo lento per questa scheda grafica
