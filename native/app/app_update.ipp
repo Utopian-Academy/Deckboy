@@ -599,10 +599,11 @@
     // Poll async cue probe futures
     for (auto it = probeFutures_.begin(); it != probeFutures_.end(); ) {
       if (it->future.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+        const int deckIndex = probeDeckIndex(it->deckKey);
         try {
           auto probed = it->future.get();
-          if (probed && it->deckIndex >= 0 && it->deckIndex < static_cast<int>(project_.decks.size())) {
-            Deck& deck = project_.decks[it->deckIndex];
+          if (probed && deckIndex >= 0) {
+            Deck& deck = project_.decks[deckIndex];
             for (auto& cue : deck.cues) {
               // A MIDI file cue is never a probe's to change: ffmpeg can read
               // a .mid as audio (importFiles says why).
@@ -647,7 +648,7 @@
                 // Start it again with what the probe found: a sound cue from
                 // the top, since all it has played is silence; anything else
                 // from where it is.
-                if (MediaEngine* engine = mediaEngineForDeck(it->deckIndex);
+                if (MediaEngine* engine = mediaEngineForDeck(deckIndex);
                     engine && engine->activeCue() && engine->activeCue()->id == cue.id &&
                     engine->state() != TransportState::Stopped &&
                     ((!hadSound && cue.hasAudio && cue.audioEnabled) || (hadLength <= 0.0 && cue.duration > 0.0))) {
@@ -675,7 +676,9 @@
               }
             }
           }
-          if (!probed) {
+          // Errors from a removed playlist (or a previous show) are not
+          // evidence that a path in the current show is unreadable.
+          if (!probed && deckIndex >= 0) {
             unreadablePaths_.insert(it->path);
             if (probeBatchTotal_ > 1) {
               ++probeBatchUnreadableCount_;
@@ -684,10 +687,12 @@
             }
           }
         } catch (...) {
-          if (probeBatchTotal_ > 1) {
-            ++probeBatchUnreadableCount_;
-          } else {
-            triggerToast("media probe failed");
+          if (deckIndex >= 0) {
+            if (probeBatchTotal_ > 1) {
+              ++probeBatchUnreadableCount_;
+            } else {
+              triggerToast("media probe failed");
+            }
           }
         }
         it = probeFutures_.erase(it);
@@ -750,7 +755,7 @@
                 normalizeProject(project_);
                 std::string probePath = it->destPath;
                 PendingProbe pp;
-                pp.deckIndex = d;
+                pp.deckKey = deck.runtimeKey;
                 pp.path = probePath;
                 pp.future = std::async(std::launch::async, [probePath]() { return probeCue(fs::path(probePath)); });
                 probeFutures_.push_back(std::move(pp));

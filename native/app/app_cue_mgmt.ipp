@@ -1901,8 +1901,18 @@
     return static_cast<int>(std::clamp<unsigned>(hw ? hw : 4u, 2u, 8u));
   }
 
+  // Resolve on the main thread, where the playlist order can change.
+  int probeDeckIndex(std::uint64_t key) const {
+    if (key == 0) return -1;
+    for (int d = 0; d < static_cast<int>(project_.decks.size()); ++d) {
+      if (project_.decks[d].runtimeKey == key) return d;
+    }
+    return -1;
+  }
+
   void enqueueProbe(int deckIndex, const std::string& path) {
-    probeQueue_.push_back(QueuedProbe{deckIndex, path});
+    if (deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size())) return;
+    probeQueue_.push_back(QueuedProbe{project_.decks[deckIndex].runtimeKey, path});
     probeBatchTotal_ += 1;
   }
 
@@ -1913,7 +1923,7 @@
       QueuedProbe next = std::move(probeQueue_.front());
       probeQueue_.pop_front();
       PendingProbe pp;
-      pp.deckIndex = next.deckIndex;
+      pp.deckKey = next.deckKey;
       pp.path = next.path;
       pp.future = std::async(std::launch::async, [path = next.path]() {
         return probeCue(fs::path(path));
@@ -2264,7 +2274,7 @@
           continue;
         }
         PendingProbe pp;
-        pp.deckIndex = deckIndex;
+        pp.deckKey = project_.decks[deckIndex].runtimeKey;
         pp.path = cue.path;
         std::string probePathStr = mediaPath.string();
         pp.future = std::async(std::launch::async, [probePathStr]() {

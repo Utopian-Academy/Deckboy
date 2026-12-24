@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: queued and running media probes follow their playlist when another playlist is removed. Playback receives the right clip's length, picture and sound metadata even after the playlist moves; old probes cannot update a different playlist or mark a new show's files as unreadable.
+
 - Fixed: FIND, FINDNEXT and FINDTAKE resolve their matches against the current playlist, not stale row numbers left after an edit. A deleted or renamed search hit cannot take a different cue or index past the end of the list; FINDTAKE with no match answers with an error.
 
 - Fixed: a watched folder now follows its own playlist when another playlist is removed. Previously undone arrivals do not reappear, and a newly opened show starts its own watch history even when it watches the same folder as the last show.
