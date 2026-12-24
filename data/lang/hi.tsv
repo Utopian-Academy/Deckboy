@@ -7038,3 +7038,30 @@ RE-ARM waits for the desk to lead again.	फिर तैयार करें 
 hard pixels	सख़्त पिक्सेल
 SMOOTH, HARD or STATUS	नरम, सख़्त या स्थिति
 Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	नरम वीडियो और फ़ोटो के लिए। सख़्त पिक्सेल चित्र को बड़ा या छोटा खींचे जाने पर हर पिक्सेल को वर्गाकार रखता है: पिक्सेल आर्ट के लिए
+Library: {1}	लाइब्रेरी: {1}
+NDI library added ({1})	NDI लाइब्रेरी जोड़ी गई ({1})
+{1} watching	{1} देख रहे हैं
+{1} watching, ON PROGRAM	{1} देख रहे हैं, ऑन एयर
+{1} watching, on preview	{1} देख रहे हैं, प्रीव्यू में
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	चित्र और आवाज़ NDI पर भेजें। NDI की लाइब्रेरी एक बार जोड़ें: ndi.video से Android के लिए NDI का मुफ़्त SDK लें, फिर उसके arm64-v8a फ़ोल्डर से libndi.so चुनें।
+ADD NDI LIBRARY	NDI लाइब्रेरी जोड़ें
+REPLACE NDI LIBRARY	NDI लाइब्रेरी बदलें
+NDI: ON	NDI: चालू
+NDI: OFF	NDI: बंद
+SIZE 1280x720	आकार 1280x720
+SIZE 1920x1080	आकार 1920x1080
+SIZE AS PROGRAM	प्रोग्राम जितना आकार
+Sending as "{1}"	"{1}" नाम से भेज रहा है
+No receiver yet: nothing is read back until one connects.	अभी कोई रिसीवर नहीं: किसी के जुड़ने तक कुछ वापस नहीं पढ़ा जाता।
+added	जोड़ी गई
+This Pocket was built without NDI.	यह Pocket बिना NDI के बना है।
+no NDI library on this phone	इस फ़ोन पर NDI लाइब्रेरी नहीं है
+That file is not a library.	यह फ़ाइल लाइब्रेरी नहीं है।
+That library is 32-bit: pick the one in arm64-v8a.	यह लाइब्रेरी 32-बिट है: arm64-v8a वाली चुनें।
+That library is not for this phone: pick the one in arm64-v8a.	यह लाइब्रेरी इस फ़ोन के लिए नहीं है: arm64-v8a वाली चुनें।
+Could not read that file.	फ़ाइल पढ़ी नहीं जा सकी।
+That file is too big to be NDI's library.	यह फ़ाइल NDI की लाइब्रेरी होने के लिए बहुत बड़ी है।
+Could not keep the library.	लाइब्रेरी रखी नहीं जा सकी।
+That is not NDI's library ({1}).	यह NDI की लाइब्रेरी नहीं है ({1})।
+NDI could not make the sender	NDI सेंडर नहीं बना सका
+NDI ON PROGRAM	NDI ऑन एयर

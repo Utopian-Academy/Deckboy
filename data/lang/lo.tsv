@@ -6940,3 +6940,30 @@ RE-ARM waits for the desk to lead again.	ກຽມຄືນ ລໍໃຫ້ໂ�
 hard pixels	ພິກເຊວແຂງ
 SMOOTH, HARD or STATUS	ລຽບ, ແຂງ ຫຼື ສະຖານະ
 Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	ລຽບ ສຳລັບວິດີໂອ ແລະ ຮູບຖ່າຍ. ພິກເຊວແຂງ ຮັກສາທຸກພິກເຊວໃຫ້ເປັນສີ່ຫຼ່ຽມ ເມື່ອແຕ້ມຮູບໃຫຍ່ຂຶ້ນ ຫຼື ນ້ອຍລົງ: ສຳລັບສິລະປະພິກເຊວ
+Library: {1}	ຫ້ອງສະໝຸດ: {1}
+NDI library added ({1})	ເພີ່ມຫ້ອງສະໝຸດ NDI ແລ້ວ ({1})
+{1} watching	{1} ກຳລັງເບິ່ງ
+{1} watching, ON PROGRAM	{1} ກຳລັງເບິ່ງ, ກຳລັງອອກອາກາດ
+{1} watching, on preview	{1} ກຳລັງເບິ່ງ, ໃນການເບິ່ງກ່ອນ
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	ສົ່ງພາບ ແລະ ສຽງຜ່ານ NDI. ເພີ່ມຫ້ອງສະໝຸດຂອງ NDI ເທື່ອດຽວ: ດາວໂຫຼດ SDK ຟຣີຂອງ NDI ສຳລັບ Android ຈາກ ndi.video ແລ້ວເລືອກ libndi.so ຈາກໂຟນເດີ arm64-v8a.
+ADD NDI LIBRARY	ເພີ່ມຫ້ອງສະໝຸດ NDI
+REPLACE NDI LIBRARY	ປ່ຽນຫ້ອງສະໝຸດ NDI
+NDI: ON	NDI: ເປີດ
+NDI: OFF	NDI: ປິດ
+SIZE 1280x720	ຂະໜາດ 1280x720
+SIZE 1920x1080	ຂະໜາດ 1920x1080
+SIZE AS PROGRAM	ຂະໜາດຕາມໂປຣແກຣມ
+Sending as "{1}"	ກຳລັງສົ່ງເປັນ "{1}"
+No receiver yet: nothing is read back until one connects.	ຍັງບໍ່ມີເຄື່ອງຮັບ: ບໍ່ອ່ານຫຍັງຄືນຈົນກວ່າຈະມີເຄື່ອງເຊື່ອມຕໍ່.
+added	ເພີ່ມແລ້ວ
+This Pocket was built without NDI.	Pocket ນີ້ສ້າງໂດຍບໍ່ມີ NDI.
+no NDI library on this phone	ບໍ່ມີຫ້ອງສະໝຸດ NDI ໃນໂທລະສັບນີ້
+That file is not a library.	ໄຟລ໌ນີ້ບໍ່ແມ່ນຫ້ອງສະໝຸດ.
+That library is 32-bit: pick the one in arm64-v8a.	ຫ້ອງສະໝຸດນີ້ເປັນ 32 ບິດ: ເລືອກອັນໃນ arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	ຫ້ອງສະໝຸດນີ້ບໍ່ແມ່ນສຳລັບໂທລະສັບນີ້: ເລືອກອັນໃນ arm64-v8a.
+Could not read that file.	ອ່ານໄຟລ໌ບໍ່ໄດ້.
+That file is too big to be NDI's library.	ໄຟລ໌ໃຫຍ່ເກີນກວ່າຈະເປັນຫ້ອງສະໝຸດຂອງ NDI.
+Could not keep the library.	ເກັບຫ້ອງສະໝຸດໄວ້ບໍ່ໄດ້.
+That is not NDI's library ({1}).	ນີ້ບໍ່ແມ່ນຫ້ອງສະໝຸດຂອງ NDI ({1}).
+NDI could not make the sender	NDI ສ້າງຕົວສົ່ງບໍ່ໄດ້
+NDI ON PROGRAM	NDI ກຳລັງອອກອາກາດ

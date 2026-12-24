@@ -6966,3 +6966,30 @@ RE-ARM waits for the desk to lead again.	ⵀⴳⴳ ⴷⴰⵖ ⴰⵔ ⵉⵔⴰⵊ
 hard pixels	ⵉⴱⵉⴽⵙⵉⵍⵏ ⵉⵇⵇⵓⵔⵏ
 SMOOTH, HARD or STATUS	ⵉⵍⴰⵏ, ⵉⵇⵇⵓⵔⵏ ⵏⵖ ⴰⴷⴷⴰⴷ
 Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	ⵉⵍⴰⵏ ⵉ ⵓⴱⵉⴷⵢⵓ ⴷ ⵜⵉⵡⵍⴰⴼⵉⵏ. ⵉⴱⵉⴽⵙⵉⵍⵏ ⵉⵇⵇⵓⵔⵏ ⴰⵔ ⵜⵜⴰⵊⵊⴰⵏ ⴽⵓ ⴰⴱⵉⴽⵙⵉⵍ ⴷ ⴰⵎⴽⵓⵥ ⵎⵍ ⵜⵜⵓⵙⵓⵏⵖ ⵜⵡⵍⴰⴼⵜ ⵙ ⵓⵎⵇⵇⵔⴰⵏ ⵏⵖ ⵙ ⵓⵎⵥⵥⵢⴰⵏ: ⵉ ⵜⵥⵓⵕⵉ ⵏ ⵉⴱⵉⴽⵙⵉⵍⵏ
+Library: {1}	ⵜⴰⵙⴷⵍⵉⵙⵜ: {1}
+NDI library added ({1})	ⵜⵜⵓⵔⵏⴰ ⵜⴰⵙⴷⵍⵉⵙⵜ NDI ({1})
+{1} watching	{1} ⴰⵔ ⵙⵎⴰⵏⴰⵢⵏ
+{1} watching, ON PROGRAM	{1} ⴰⵔ ⵙⵎⴰⵏⴰⵢⵏ, ⴳ ⵓⵙⵉⴼⴹ
+{1} watching, on preview	{1} ⴰⵔ ⵙⵎⴰⵏⴰⵢⵏ, ⴳ ⵜⵎⵓⴳⴳⵉⵜ
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	ⴰⵣⵏ ⵜⴰⵡⵍⴰⴼⵜ ⴷ ⵉⵎⵙⵍⵉ ⵙ NDI. ⵔⵏⵓ ⵜⴰⵙⴷⵍⵉⵙⵜ ⵏ NDI ⵢⴰⵜ ⵜⵉⴽⴽⵍⵜ: ⵙⵉⴷⵔ SDK ⵏ NDI ⵉ Android ⵙⴳ ndi.video, ⵜⵙⵜⵉⵜ libndi.so ⵙⴳ ⵓⴽⴰⵔⴰⵎ arm64-v8a.
+ADD NDI LIBRARY	ⵔⵏⵓ ⵜⴰⵙⴷⵍⵉⵙⵜ NDI
+REPLACE NDI LIBRARY	ⵙⵏⴼⵍ ⵜⴰⵙⴷⵍⵉⵙⵜ NDI
+NDI: ON	NDI: ⵉⵔⵎⴷ
+NDI: OFF	NDI: ⵉⵙⵙⴰ
+SIZE 1280x720	ⵜⵉⴷⴷⵉ 1280x720
+SIZE 1920x1080	ⵜⵉⴷⴷⵉ 1920x1080
+SIZE AS PROGRAM	ⵜⵉⴷⴷⵉ ⵏ ⵓⵖⴰⵡⴰⵙ
+Sending as "{1}"	ⴰⵔ ⵉⵜⵜⴰⵣⵏ ⵙ ⵢⵉⵙⵎ "{1}"
+No receiver yet: nothing is read back until one connects.	ⵓⵔ ⵍⵍⵉⵏ ⵉⵎⵓⵔⴰⵙⵏ: ⵓⵔ ⵉⵜⵜⵓⵖⵔⴰ ⴽⵔⴰ ⴰⵔ ⵢⴰⵇⵇⵏ ⵢⴰⵏ.
+added	ⵜⵜⵓⵔⵏⴰ
+This Pocket was built without NDI.	Pocket ⴰⴷ ⵉⵜⵜⵓⴱⵏⴰ ⴱⵍⴰ NDI.
+no NDI library on this phone	ⵓⵔ ⵜⵍⵍⵉ ⵜⴰⵙⴷⵍⵉⵙⵜ NDI ⴳ ⵜⵉⵍⵉⴼⵓⵏⵜ ⴰⴷ
+That file is not a library.	ⴰⴼⴰⵢⵍⵓ ⴰⴷ ⵓⵔ ⵉⴳⵉ ⵜⴰⵙⴷⵍⵉⵙⵜ.
+That library is 32-bit: pick the one in arm64-v8a.	ⵜⴰⵙⴷⵍⵉⵙⵜ ⴰⴷ ⴷ 32-bit: ⵙⵜⵉ ⵜⴰⵏⵏⴰ ⵍⵍⵉⵏ ⴳ arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	ⵜⴰⵙⴷⵍⵉⵙⵜ ⴰⴷ ⵓⵔ ⵜⴳⵉ ⵉ ⵜⵉⵍⵉⴼⵓⵏⵜ ⴰⴷ: ⵙⵜⵉ ⵜⴰⵏⵏⴰ ⵍⵍⵉⵏ ⴳ arm64-v8a.
+Could not read that file.	ⵓⵔ ⵉⵜⵜⵓⵖⵔⴰ ⵓⴼⴰⵢⵍⵓ.
+That file is too big to be NDI's library.	ⴰⴼⴰⵢⵍⵓ ⵉⵎⵇⵇⵓⵔ ⴰⵟⵟⴰⵚ ⴰⴷ ⵉⴳ ⵜⴰⵙⴷⵍⵉⵙⵜ ⵏ NDI.
+Could not keep the library.	ⵓⵔ ⵜⵜⵓⵃⵟⵟⴰ ⵜⵙⴷⵍⵉⵙⵜ.
+That is not NDI's library ({1}).	ⵜⴰⴷ ⵓⵔ ⵜⴳⵉ ⵜⴰⵙⴷⵍⵉⵙⵜ ⵏ NDI ({1}).
+NDI could not make the sender	NDI ⵓⵔ ⵉⵣⵎⵉⵔ ⴰⴷ ⵉⵙⴽⵔ ⴰⵎⴰⵣⴰⵏ
+NDI ON PROGRAM	NDI ⴳ ⵓⵙⵉⴼⴹ

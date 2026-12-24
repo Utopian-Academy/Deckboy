@@ -7048,3 +7048,30 @@ RE-ARM waits for the desk to lead again.	NOVPONI spera dekadora guida ankor.
 hard pixels	rano kisvekaku
 SMOOTH, HARD or STATUS	LUMISO, RANO vel MIRTIRA
 Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Lumiso go sonveka o vekaku. Rano kisvekaku guri ala kisvek kwararano tok veka grati vakiso vel kiso: go kisvekgra
+Library: {1}	Biblioteka: {1}
+NDI library added ({1})	Biblioteka NDI adita ({1})
+{1} watching	{1} vidae
+{1} watching, ON PROGRAM	{1} vidae, IN ETERO
+{1} watching, on preview	{1} vidae, in previda
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Mitta imago e sono per NDI. Adi biblioteka NDI uno volte: tira SDK libra NDI por Android da ndi.video, pois elekta libndi.so da sua kartela arm64-v8a.
+ADD NDI LIBRARY	ADI BIBLIOTEKA NDI
+REPLACE NDI LIBRARY	MUTA BIBLIOTEKA NDI
+NDI: ON	NDI: SI
+NDI: OFF	NDI: NO
+SIZE 1280x720	GRANDA 1280x720
+SIZE 1920x1080	GRANDA 1920x1080
+SIZE AS PROGRAM	GRANDA KOM PROGRAMA
+Sending as "{1}"	Mitta kom "{1}"
+No receiver yet: nothing is read back until one connects.	Nul resevora ankor: nulo leggata retro til uno konekta.
+added	adita
+This Pocket was built without NDI.	Pocket nakae fakta sin NDI.
+no NDI library on this phone	nul biblioteka NDI in fonora nakae
+That file is not a library.	Fila nakae no biblioteka.
+That library is 32-bit: pick the one in arm64-v8a.	Biblioteka nakae 32-bit: elekta ela in arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	Biblioteka nakae no por fonora nakae: elekta ela in arm64-v8a.
+Could not read that file.	No pote leggare fila.
+That file is too big to be NDI's library.	Fila tro granda por esse biblioteka NDI.
+Could not keep the library.	No pote tenere biblioteka.
+That is not NDI's library ({1}).	Nakae no biblioteka NDI ({1}).
+NDI could not make the sender	NDI no pote fakere mittora
+NDI ON PROGRAM	NDI IN ETERO

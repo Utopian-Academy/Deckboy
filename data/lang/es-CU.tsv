@@ -6985,3 +6985,30 @@ RE-ARM waits for the desk to lead again.	REARMAR espera a que la mesa vuelva a l
 hard pixels	píxeles duros
 SMOOTH, HARD or STATUS	SUAVE, DURO o ESTADO
 Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Suave para video y fotos. Píxeles duros mantiene cada píxel cuadrado cuando la imagen se dibuja más grande o más pequeña: para pixel art
+Library: {1}	Biblioteca: {1}
+NDI library added ({1})	Biblioteca NDI añadida ({1})
+{1} watching	{1} mirando
+{1} watching, ON PROGRAM	{1} mirando, EN EL AIRE
+{1} watching, on preview	{1} mirando, en previo
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Manda la imagen y el sonido por NDI. Pon la biblioteca de NDI una vez: baja el SDK gratis de NDI para Android de ndi.video y escoge libndi.so de su carpeta arm64-v8a.
+ADD NDI LIBRARY	PONER BIBLIOTECA NDI
+REPLACE NDI LIBRARY	CAMBIAR BIBLIOTECA NDI
+NDI: ON	NDI: SÍ
+NDI: OFF	NDI: NO
+SIZE 1280x720	TAMAÑO 1280x720
+SIZE 1920x1080	TAMAÑO 1920x1080
+SIZE AS PROGRAM	TAMAÑO DEL PROGRAMA
+Sending as "{1}"	Mandando como «{1}»
+No receiver yet: nothing is read back until one connects.	Todavía no hay receptor: no se lee nada hasta que alguien se conecte.
+added	puesta
+This Pocket was built without NDI.	Este Pocket se hizo sin NDI.
+no NDI library on this phone	no hay biblioteca NDI en este teléfono
+That file is not a library.	Ese archivo no es una biblioteca.
+That library is 32-bit: pick the one in arm64-v8a.	Esa biblioteca es de 32 bits: escoge la de arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	Esa biblioteca no es pa' este teléfono: escoge la de arm64-v8a.
+Could not read that file.	No se pudo leer ese archivo.
+That file is too big to be NDI's library.	Ese archivo es muy grande pa' ser la biblioteca de NDI.
+Could not keep the library.	No se pudo guardar la biblioteca.
+That is not NDI's library ({1}).	Esa no es la biblioteca de NDI ({1}).
+NDI could not make the sender	NDI no pudo crear el emisor
+NDI ON PROGRAM	NDI EN EL AIRE

@@ -7030,3 +7030,30 @@ RE-ARM waits for the desk to lead again.	重新待命会等控制台重新主导
 hard pixels	硬像素
 SMOOTH, HARD or STATUS	平滑、硬或状态
 Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	平滑适合视频和照片。硬像素在画面放大或缩小时让每个像素保持方形：适合像素画
+Library: {1}	库：{1}
+NDI library added ({1})	已添加 NDI 库（{1}）
+{1} watching	{1} 个接收端在看
+{1} watching, ON PROGRAM	{1} 个接收端在看，正在播出
+{1} watching, on preview	{1} 个接收端在看，预监中
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	通过 NDI 发送画面和声音。只需添加一次 NDI 的库：从 ndi.video 下载 NDI 免费的 Android SDK，再从其 arm64-v8a 文件夹中选择 libndi.so。
+ADD NDI LIBRARY	添加 NDI 库
+REPLACE NDI LIBRARY	替换 NDI 库
+NDI: ON	NDI：开
+NDI: OFF	NDI：关
+SIZE 1280x720	尺寸 1280x720
+SIZE 1920x1080	尺寸 1920x1080
+SIZE AS PROGRAM	尺寸同节目
+Sending as "{1}"	以“{1}”发送
+No receiver yet: nothing is read back until one connects.	还没有接收端：有接收端连接前不读回任何画面。
+added	已添加
+This Pocket was built without NDI.	此 Pocket 构建时未包含 NDI。
+no NDI library on this phone	此手机上没有 NDI 库
+That file is not a library.	该文件不是库。
+That library is 32-bit: pick the one in arm64-v8a.	该库是 32 位的：请选 arm64-v8a 中的那个。
+That library is not for this phone: pick the one in arm64-v8a.	该库不适用于此手机：请选 arm64-v8a 中的那个。
+Could not read that file.	无法读取该文件。
+That file is too big to be NDI's library.	该文件太大，不可能是 NDI 的库。
+Could not keep the library.	无法保存该库。
+That is not NDI's library ({1}).	这不是 NDI 的库（{1}）。
+NDI could not make the sender	NDI 无法创建发送端
+NDI ON PROGRAM	NDI 正在播出

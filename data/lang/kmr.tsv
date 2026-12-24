@@ -7021,3 +7021,30 @@ RE-ARM waits for the desk to lead again.	DÎSA AMADE BIKE li benda rêberiya mas
 hard pixels	pîkselên req
 SMOOTH, HARD or STATUS	NERM, REQ an REWŞ
 Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Nerm ji bo vîdyo û fotoyan. Pîkselên req her pîkselî çargoşe dihêlin dema wêne mezintir an biçûktir tê xêzkirin: ji bo hunera pîkselan
+Library: {1}	Pirtûkxane: {1}
+NDI library added ({1})	Pirtûkxaneya NDI hate zêdekirin ({1})
+{1} watching	{1} temaşe dikin
+{1} watching, ON PROGRAM	{1} temaşe dikin, LI WEŞANÊ
+{1} watching, on preview	{1} temaşe dikin, di pêşdîtinê de
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Wêne û deng bi NDI bişîne. Pirtûkxaneya NDI carekê zêde bike: SDK ya belaş a NDI ji bo Android ji ndi.video daxe û libndi.so ji peldanka arm64-v8a hilbijêre.
+ADD NDI LIBRARY	PIRTÛKXANEYA NDI ZÊDE BIKE
+REPLACE NDI LIBRARY	PIRTÛKXANEYA NDI BIGUHERE
+NDI: ON	NDI: VEKIRÎ
+NDI: OFF	NDI: GIRTÎ
+SIZE 1280x720	MEZINAHÎ 1280x720
+SIZE 1920x1080	MEZINAHÎ 1920x1080
+SIZE AS PROGRAM	MEZINAHIYA BERNAMEYÊ
+Sending as "{1}"	Wek "{1}" dişîne
+No receiver yet: nothing is read back until one connects.	Hêj wergir tune: heta yek girê nede tiştek nayê xwendin.
+added	hate zêdekirin
+This Pocket was built without NDI.	Ev Pocket bê NDI hatiye çêkirin.
+no NDI library on this phone	li ser vê telefonê pirtûkxaneya NDI tune
+That file is not a library.	Ev pel ne pirtûkxane ye.
+That library is 32-bit: pick the one in arm64-v8a.	Ev pirtûkxane 32-bit e: ya di arm64-v8a de hilbijêre.
+That library is not for this phone: pick the one in arm64-v8a.	Ev pirtûkxane ne ji bo vê telefonê ye: ya di arm64-v8a de hilbijêre.
+Could not read that file.	Pel nehat xwendin.
+That file is too big to be NDI's library.	Pel ji bo pirtûkxaneya NDI pir mezin e.
+Could not keep the library.	Pirtûkxane nehat parastin.
+That is not NDI's library ({1}).	Ev ne pirtûkxaneya NDI ye ({1}).
+NDI could not make the sender	NDI nekarî şandêr çêke
+NDI ON PROGRAM	NDI LI WEŞANÊ

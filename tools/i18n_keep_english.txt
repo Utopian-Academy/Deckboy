@@ -3334,3 +3334,6 @@ pl	Preset
 *	VP9
 *	Animation
 *	expected DELAY ON or OFF
+*	NDI: {1}
+*	NDI® is a registered trademark of Vizrt NDI AB.
+*	That library is not for this computer (x86-64).

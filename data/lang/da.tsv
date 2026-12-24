@@ -6954,3 +6954,30 @@ RE-ARM waits for the desk to lead again.	KLARGØR IGEN venter på, at pulten fø
 hard pixels	hårde pixel
 SMOOTH, HARD or STATUS	BLØD, HÅRD eller STATUS
 Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Blød til video og fotos. Hårde pixel holder hver pixel firkantet, når billedet tegnes større eller mindre: til pixelkunst
+Library: {1}	Bibliotek: {1}
+NDI library added ({1})	NDI-bibliotek tilføjet ({1})
+{1} watching	{1} ser med
+{1} watching, ON PROGRAM	{1} ser med, PÅ PROGRAM
+{1} watching, on preview	{1} ser med, i preview
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Send billede og lyd over NDI. Tilføj NDI's bibliotek én gang: hent NDI's gratis SDK til Android fra ndi.video, og vælg libndi.so fra dets mappe arm64-v8a.
+ADD NDI LIBRARY	TILFØJ NDI-BIBLIOTEK
+REPLACE NDI LIBRARY	ERSTAT NDI-BIBLIOTEK
+NDI: ON	NDI: TIL
+NDI: OFF	NDI: FRA
+SIZE 1280x720	STØRRELSE 1280x720
+SIZE 1920x1080	STØRRELSE 1920x1080
+SIZE AS PROGRAM	STØRRELSE SOM PROGRAM
+Sending as "{1}"	Sender som "{1}"
+No receiver yet: nothing is read back until one connects.	Ingen modtager endnu: intet læses tilbage, før en forbinder.
+added	tilføjet
+This Pocket was built without NDI.	Denne Pocket er bygget uden NDI.
+no NDI library on this phone	intet NDI-bibliotek på denne telefon
+That file is not a library.	Den fil er ikke et bibliotek.
+That library is 32-bit: pick the one in arm64-v8a.	Det bibliotek er 32-bit: vælg det fra arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	Det bibliotek er ikke til denne telefon: vælg det fra arm64-v8a.
+Could not read that file.	Kunne ikke læse filen.
+That file is too big to be NDI's library.	Filen er for stor til at være NDI's bibliotek.
+Could not keep the library.	Kunne ikke gemme biblioteket.
+That is not NDI's library ({1}).	Det er ikke NDI's bibliotek ({1}).
+NDI could not make the sender	NDI kunne ikke oprette senderen
+NDI ON PROGRAM	NDI PÅ PROGRAM

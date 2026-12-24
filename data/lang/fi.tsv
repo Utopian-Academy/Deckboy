@@ -7030,3 +7030,30 @@ RE-ARM waits for the desk to lead again.	VIRITÄ TAAS odottaa, että pöytä joh
 hard pixels	kovat pikselit
 SMOOTH, HARD or STATUS	PEHMEÄ, KOVA tai TILA
 Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Pehmeä videolle ja valokuville. Kovat pikselit pitää jokaisen pikselin neliönä, kun kuva piirretään suuremmaksi tai pienemmäksi: pikselitaiteelle
+Library: {1}	Kirjasto: {1}
+NDI library added ({1})	NDI-kirjasto lisätty ({1})
+{1} watching	{1} katsoo
+{1} watching, ON PROGRAM	{1} katsoo, LÄHETYKSESSÄ
+{1} watching, on preview	{1} katsoo, esikatselussa
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Lähetä kuva ja ääni NDI:n kautta. Lisää NDI:n kirjasto kerran: lataa NDI:n ilmainen Android-SDK osoitteesta ndi.video ja valitse libndi.so sen arm64-v8a-kansiosta.
+ADD NDI LIBRARY	LISÄÄ NDI-KIRJASTO
+REPLACE NDI LIBRARY	VAIHDA NDI-KIRJASTO
+NDI: ON	NDI: PÄÄLLÄ
+NDI: OFF	NDI: POIS
+SIZE 1280x720	KOKO 1280x720
+SIZE 1920x1080	KOKO 1920x1080
+SIZE AS PROGRAM	KOKO KUIN OHJELMA
+Sending as "{1}"	Lähettää nimellä ”{1}”
+No receiver yet: nothing is read back until one connects.	Ei vielä vastaanotinta: mitään ei lueta takaisin ennen kuin joku yhdistää.
+added	lisätty
+This Pocket was built without NDI.	Tämä Pocket on käännetty ilman NDI:tä.
+no NDI library on this phone	tässä puhelimessa ei ole NDI-kirjastoa
+That file is not a library.	Tiedosto ei ole kirjasto.
+That library is 32-bit: pick the one in arm64-v8a.	Kirjasto on 32-bittinen: valitse arm64-v8a-kansion kirjasto.
+That library is not for this phone: pick the one in arm64-v8a.	Kirjasto ei sovi tähän puhelimeen: valitse arm64-v8a-kansion kirjasto.
+Could not read that file.	Tiedostoa ei voitu lukea.
+That file is too big to be NDI's library.	Tiedosto on liian suuri ollakseen NDI:n kirjasto.
+Could not keep the library.	Kirjastoa ei voitu säilyttää.
+That is not NDI's library ({1}).	Tämä ei ole NDI:n kirjasto ({1}).
+NDI could not make the sender	NDI ei voinut luoda lähetintä
+NDI ON PROGRAM	NDI LÄHETYKSESSÄ

@@ -7026,3 +7026,30 @@ RE-ARM waits for the desk to lead again.	Fuirichidh ATH-ARMAICH gus an stiùir a
 hard pixels	piogsail chruaidh
 SMOOTH, HARD or STATUS	RÈIDH, CRUAIDH no STAID
 Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Rèidh airson bhidio is fotothan. Cumaidh piogsail chruaidh gach piogsail na cheàrnag nuair a tharraingear an dealbh nas motha no nas lugha: airson ealain phiogsail
+Library: {1}	Leabharlann: {1}
+NDI library added ({1})	Chaidh leabharlann NDI a chur ris ({1})
+{1} watching	{1} a' coimhead
+{1} watching, ON PROGRAM	{1} a' coimhead, AIR AN ADHAR
+{1} watching, on preview	{1} a' coimhead, ro-shealladh
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Cuir an dealbh is an fhuaim thar NDI. Cuir leabharlann NDI ris aon turas: luchdaich a-nuas SDK saor NDI airson Android o ndi.video, agus tagh libndi.so on phasgan arm64-v8a aige.
+ADD NDI LIBRARY	CUIR LEABHARLANN NDI RIS
+REPLACE NDI LIBRARY	CUIR LEABHARLANN NDI EILE
+NDI: ON	NDI: AIR
+NDI: OFF	NDI: DHETH
+SIZE 1280x720	MEUD 1280x720
+SIZE 1920x1080	MEUD 1920x1080
+SIZE AS PROGRAM	MEUD A' PHRÒGRAIM
+Sending as "{1}"	A' cur mar “{1}”
+No receiver yet: nothing is read back until one connects.	Chan eil glacadair ann fhathast: cha tèid càil a leughadh air ais gus an ceangail fear.
+added	air a chur ris
+This Pocket was built without NDI.	Chaidh am Pocket seo a thogail gun NDI.
+no NDI library on this phone	chan eil leabharlann NDI air an fhòn seo
+That file is not a library.	Chan e leabharlann a tha san fhaidhle sin.
+That library is 32-bit: pick the one in arm64-v8a.	'S e 32-biod a th' anns an leabharlann sin: tagh am fear ann an arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	Chan ann airson an fhòn seo a tha an leabharlann sin: tagh am fear ann an arm64-v8a.
+Could not read that file.	Cha b' urrainn dhuinn am faidhle a leughadh.
+That file is too big to be NDI's library.	Tha am faidhle ro mhòr airson leabharlann NDI.
+Could not keep the library.	Cha b' urrainn dhuinn an leabharlann a chumail.
+That is not NDI's library ({1}).	Chan e leabharlann NDI a tha seo ({1}).
+NDI could not make the sender	Cha b' urrainn do NDI an cuiridh a dhèanamh
+NDI ON PROGRAM	NDI AIR AN ADHAR

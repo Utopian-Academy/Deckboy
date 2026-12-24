@@ -6928,3 +6928,30 @@ RE-ARM waits for the desk to lead again.	Kali ʻo HOʻOMĀKAUKAU HOU a alakaʻi 
 hard pixels	nā kiko kiʻi paʻakikī
 SMOOTH, HARD or STATUS	MĀLIE, PAʻAKIKĪ a i ʻole KŪLANA
 Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Mālie no ka wikiō a me nā kiʻi paʻi. Mālama ʻo nā kiko kiʻi paʻakikī i kēlā me kēia kiko kiʻi he huinahā ke kahakiʻi ʻia ke kiʻi a nui a liʻiliʻi paha: no ke kiʻi kiko
+Library: {1}	Waihona: {1}
+NDI library added ({1})	Ua hoʻohui ʻia ka waihona NDI ({1})
+{1} watching	{1} e nānā ana
+{1} watching, ON PROGRAM	{1} e nānā ana, MA KA LEWA
+{1} watching, on preview	{1} e nānā ana, ma ka nānā mua
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	E hoʻouna i ke kiʻi a me ke kani ma o NDI. E hoʻohui i ka waihona o NDI hoʻokahi manawa: e kiʻi i ka SDK manuahi o NDI no Android mai ndi.video, a laila e koho i ka libndi.so mai kona waihona arm64-v8a.
+ADD NDI LIBRARY	HOʻOHUI I KA WAIHONA NDI
+REPLACE NDI LIBRARY	HOʻOKUAPAʻA I KA WAIHONA NDI
+NDI: ON	NDI: Ā
+NDI: OFF	NDI: PIO
+SIZE 1280x720	NUI 1280x720
+SIZE 1920x1080	NUI 1920x1080
+SIZE AS PROGRAM	NUI LIKE ME KA PAPAHANA
+Sending as "{1}"	Ke hoʻouna nei ma ka inoa "{1}"
+No receiver yet: nothing is read back until one connects.	ʻAʻohe mea hoʻokipa: ʻaʻohe mea e heluhelu hou ʻia a hiki i ka hoʻopili ʻana o kekahi.
+added	hoʻohui ʻia
+This Pocket was built without NDI.	Ua kūkulu ʻia kēia Pocket me ka ʻole o NDI.
+no NDI library on this phone	ʻaʻohe waihona NDI ma kēia kelepona
+That file is not a library.	ʻAʻole he waihona kēlā faila.
+That library is 32-bit: pick the one in arm64-v8a.	He 32-bit kēlā waihona: e koho i ka mea ma arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	ʻAʻole no kēia kelepona kēlā waihona: e koho i ka mea ma arm64-v8a.
+Could not read that file.	ʻAʻole hiki ke heluhelu i ka faila.
+That file is too big to be NDI's library.	Nui loa ka faila no ka waihona o NDI.
+Could not keep the library.	ʻAʻole hiki ke mālama i ka waihona.
+That is not NDI's library ({1}).	ʻAʻole kēia ka waihona o NDI ({1}).
+NDI could not make the sender	ʻAʻole hiki iā NDI ke hana i ka mea hoʻouna
+NDI ON PROGRAM	NDI MA KA LEWA

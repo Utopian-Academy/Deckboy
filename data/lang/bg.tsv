@@ -7031,3 +7031,30 @@ RE-ARM waits for the desk to lead again.	ПРЕВЪОРЪЖИ чака пулт�
 hard pixels	твърди пиксели
 SMOOTH, HARD or STATUS	МЕКО, ТВЪРДО или СЪСТОЯНИЕ
 Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Меко за видео и снимки. Твърди пиксели запазва всеки пиксел квадратен, когато картината се рисува по-голяма или по-малка: за пиксел арт
+Library: {1}	Библиотека: {1}
+NDI library added ({1})	Добавена NDI библиотека ({1})
+{1} watching	{1} гледат
+{1} watching, ON PROGRAM	{1} гледат, В ЕФИР
+{1} watching, on preview	{1} гледат, в преглед
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Изпращайте картина и звук по NDI. Добавете веднъж библиотеката на NDI: изтеглете безплатния NDI SDK за Android от ndi.video и изберете libndi.so от папката arm64-v8a.
+ADD NDI LIBRARY	ДОБАВИ NDI БИБЛИОТЕКА
+REPLACE NDI LIBRARY	СМЕНИ NDI БИБЛИОТЕКА
+NDI: ON	NDI: ВКЛ.
+NDI: OFF	NDI: ИЗКЛ.
+SIZE 1280x720	РАЗМЕР 1280x720
+SIZE 1920x1080	РАЗМЕР 1920x1080
+SIZE AS PROGRAM	РАЗМЕР КАТО ПРОГРАМАТА
+Sending as "{1}"	Изпраща като „{1}“
+No receiver yet: nothing is read back until one connects.	Още няма приемник: нищо не се чете обратно, докато не се свърже някой.
+added	добавена
+This Pocket was built without NDI.	Този Pocket е компилиран без NDI.
+no NDI library on this phone	няма NDI библиотека на този телефон
+That file is not a library.	Този файл не е библиотека.
+That library is 32-bit: pick the one in arm64-v8a.	Тази библиотека е 32-битова: изберете тази от arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	Тази библиотека не е за този телефон: изберете тази от arm64-v8a.
+Could not read that file.	Файлът не можа да се прочете.
+That file is too big to be NDI's library.	Файлът е твърде голям, за да е библиотеката на NDI.
+Could not keep the library.	Библиотеката не можа да се запази.
+That is not NDI's library ({1}).	Това не е библиотеката на NDI ({1}).
+NDI could not make the sender	NDI не можа да създаде предавателя
+NDI ON PROGRAM	NDI В ЕФИР

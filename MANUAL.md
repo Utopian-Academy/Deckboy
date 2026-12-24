@@ -6145,6 +6145,31 @@ A disarmed cue and a separator are stepped over, a pre-wait holds a cue back
 after GO, and a continue takes the next cue after its post-wait. A memo or a
 WAIT leaves the picture as it is. Cues that send MIDI, DMX, timecode or network
 messages, and fades, do nothing on Pocket.
+### NDI
+
+Pocket can send its picture and sound over NDI, to a switcher, a desk or any
+NDI receiver on the network. NDI's library is NDI's own, so Deckboy does not
+carry it; you add it once, as on the desk. Download NDI's free SDK for Android
+from ndi.video, then in `MENU → OUTPUT → NDI` press **ADD NDI LIBRARY** and pick
+`libndi.so` from the SDK's `arm64-v8a` folder. Pocket checks that the file is a
+64-bit ARM library, keeps a read-only copy in its own private folder and loads
+it from there; **REPLACE NDI LIBRARY** takes a newer one.
+
+**NDI: ON** sends as *Deckboy Pocket (the phone's name)* (`NDI NAME` changes
+it). Pocket reads the picture back from the graphics card only while a receiver
+is connected, so NDI costs nothing until someone watches. **SIZE** sends
+1280x720 (the default, which every phone keeps up with), 1920x1080, or the
+program's own size, at the program's frame rate, with the sound the phone
+plays (48 kHz stereo). NDI's compression runs on a thread of its own, so it
+never holds up a frame. What goes out is what an output shows: black under
+BLACK, and black and silent while the phone is a backup that has not taken
+over. The page and the headline say how many receivers are watching and light
+**ON PROGRAM** when a switcher takes Pocket to air. Picture and sound leave
+NDI as close together as Pocket plays them; `A/V SYNC` corrects both.
+
+Remote: `NDI [STATUS] | ON | OFF | NAME <name> | SIZE 720|1080|NATIVE |
+LIBRARY <path> | REMOVE` (LIBRARY and REMOVE from the phone itself only).
+NDI® is a registered trademark of Vizrt NDI AB.
 
 ### Remote control
 

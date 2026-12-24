@@ -7049,3 +7049,30 @@ RE-ARM waits for the desk to lead again.	آماده‌سازی مجدد منتظ
 hard pixels	پیکسل‌های سخت
 SMOOTH, HARD or STATUS	نرم، سخت یا وضعیت
 Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	نرم برای ویدیو و عکس. وقتی تصویر بزرگ‌تر یا کوچک‌تر رسم می‌شود، پیکسل‌های سخت هر پیکسل را مربعی نگه می‌دارد: برای پیکسل‌آرت
+Library: {1}	کتابخانه: {1}
+NDI library added ({1})	کتابخانهٔ NDI افزوده شد ({1})
+{1} watching	{1} نفر تماشا می‌کنند
+{1} watching, ON PROGRAM	{1} نفر تماشا می‌کنند، روی آنتن
+{1} watching, on preview	{1} نفر تماشا می‌کنند، در پیش‌نمایش
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	تصویر و صدا را با NDI بفرستید. کتابخانهٔ NDI را یک بار اضافه کنید: SDK رایگان NDI برای اندروید را از ndi.video بگیرید و libndi.so را از پوشهٔ arm64-v8a آن انتخاب کنید.
+ADD NDI LIBRARY	افزودن کتابخانهٔ NDI
+REPLACE NDI LIBRARY	جایگزینی کتابخانهٔ NDI
+NDI: ON	NDI: روشن
+NDI: OFF	NDI: خاموش
+SIZE 1280x720	اندازه 1280x720
+SIZE 1920x1080	اندازه 1920x1080
+SIZE AS PROGRAM	اندازهٔ برنامه
+Sending as "{1}"	ارسال با نام «{1}»
+No receiver yet: nothing is read back until one connects.	هنوز گیرنده‌ای نیست: تا کسی وصل نشود چیزی بازخوانی نمی‌شود.
+added	افزوده شد
+This Pocket was built without NDI.	این Pocket بدون NDI ساخته شده است.
+no NDI library on this phone	کتابخانهٔ NDI روی این گوشی نیست
+That file is not a library.	این فایل کتابخانه نیست.
+That library is 32-bit: pick the one in arm64-v8a.	این کتابخانه ۳۲ بیتی است: نسخهٔ arm64-v8a را انتخاب کنید.
+That library is not for this phone: pick the one in arm64-v8a.	این کتابخانه برای این گوشی نیست: نسخهٔ arm64-v8a را انتخاب کنید.
+Could not read that file.	فایل خوانده نشد.
+That file is too big to be NDI's library.	این فایل بزرگ‌تر از آن است که کتابخانهٔ NDI باشد.
+Could not keep the library.	کتابخانه نگه داشته نشد.
+That is not NDI's library ({1}).	این کتابخانهٔ NDI نیست ({1}).
+NDI could not make the sender	NDI نتوانست فرستنده را بسازد
+NDI ON PROGRAM	NDI روی آنتن

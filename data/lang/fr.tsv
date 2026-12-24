@@ -6948,3 +6948,30 @@ RE-ARM waits for the desk to lead again.	RÉARMER attend que le pupitre mène de
 hard pixels	pixels nets
 SMOOTH, HARD or STATUS	DOUX, NET ou ÉTAT
 Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Doux pour la vidéo et les photos. Pixels nets garde chaque pixel carré quand l'image est tracée plus grande ou plus petite : pour le pixel art
+Library: {1}	Bibliothèque : {1}
+NDI library added ({1})	Bibliothèque NDI ajoutée ({1})
+{1} watching	{1} regardent
+{1} watching, ON PROGRAM	{1} regardent, À L'ANTENNE
+{1} watching, on preview	{1} regardent, en préparation
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Envoyez l'image et le son en NDI. Ajoutez une fois la bibliothèque de NDI : téléchargez le SDK gratuit de NDI pour Android sur ndi.video, puis choisissez libndi.so dans son dossier arm64-v8a.
+ADD NDI LIBRARY	AJOUTER LA BIBLIOTHÈQUE NDI
+REPLACE NDI LIBRARY	REMPLACER LA BIBLIOTHÈQUE NDI
+NDI: ON	NDI : OUI
+NDI: OFF	NDI : NON
+SIZE 1280x720	TAILLE 1280x720
+SIZE 1920x1080	TAILLE 1920x1080
+SIZE AS PROGRAM	TAILLE DU PROGRAMME
+Sending as "{1}"	Envoie sous « {1} »
+No receiver yet: nothing is read back until one connects.	Aucun récepteur : rien n'est relu tant qu'aucun ne se connecte.
+added	ajoutée
+This Pocket was built without NDI.	Ce Pocket a été compilé sans NDI.
+no NDI library on this phone	aucune bibliothèque NDI sur ce téléphone
+That file is not a library.	Ce fichier n'est pas une bibliothèque.
+That library is 32-bit: pick the one in arm64-v8a.	Cette bibliothèque est en 32 bits : prenez celle d'arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	Cette bibliothèque n'est pas pour ce téléphone : prenez celle d'arm64-v8a.
+Could not read that file.	Impossible de lire ce fichier.
+That file is too big to be NDI's library.	Ce fichier est trop gros pour être la bibliothèque de NDI.
+Could not keep the library.	Impossible de garder la bibliothèque.
+That is not NDI's library ({1}).	Ce n'est pas la bibliothèque de NDI ({1}).
+NDI could not make the sender	NDI n'a pas pu créer l'émetteur
+NDI ON PROGRAM	NDI À L'ANTENNE

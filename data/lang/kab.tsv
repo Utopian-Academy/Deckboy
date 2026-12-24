@@ -6964,3 +6964,30 @@ RE-ARM waits for the desk to lead again.	ALES HEGGI yettraǧu ad tales ṭṭabl
 hard pixels	ipiksilen iqquranen
 SMOOTH, HARD or STATUS	LEQQAQ, IQQUR neɣ ADDAD
 Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Leqqaq i tvidyut d tewlafin. Ipiksilen iqquranen ttaǧǧan yal ipiksil d amkuẓ mi ara tettwasuneɣ tugna d tameqqrant neɣ d tamecṭuḥt: i taẓuri n yipiksilen
+Library: {1}	Tamkarḍit: {1}
+NDI library added ({1})	Tamkarḍit NDI tettwarna ({1})
+{1} watching	{1} ttwalin
+{1} watching, ON PROGRAM	{1} ttwalin, DEG TUFFƔA
+{1} watching, on preview	{1} ttwalin, deg tiskant
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Azen tugna d imesli s NDI. Rnu tamkarḍit n NDI tikkelt: sader SDK n baṭel n NDI i Android seg ndi.video, syin fren libndi.so seg ukaram-is arm64-v8a.
+ADD NDI LIBRARY	RNU TAMKARḌIT NDI
+REPLACE NDI LIBRARY	BEDDEL TAMKARḌIT NDI
+NDI: ON	NDI: YERMED
+NDI: OFF	NDI: YENSA
+SIZE 1280x720	TEƔZI 1280x720
+SIZE 1920x1080	TEƔZI 1920x1080
+SIZE AS PROGRAM	TEƔZI AM USAHIL
+Sending as "{1}"	Yettazen s yisem "{1}"
+No receiver yet: nothing is read back until one connects.	Ulac ameṭṭaf yakan: ulac ayen ara d-yettwaɣren alamma yeqqen yiwen.
+added	yettwarna
+This Pocket was built without NDI.	Pocket-a yettwabna war NDI.
+no NDI library on this phone	ulac tamkarḍit NDI deg tiliɣri-agi
+That file is not a library.	Afaylu-a mačči d tamkarḍit.
+That library is 32-bit: pick the one in arm64-v8a.	Tamkarḍit-a d 32-bit: fren tin yellan deg arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	Tamkarḍit-a mačči i tiliɣri-agi: fren tin yellan deg arm64-v8a.
+Could not read that file.	Ur yezmir ara ad yeɣri afaylu.
+That file is too big to be NDI's library.	Afaylu meqqer aṭas ad yili d tamkarḍit n NDI.
+Could not keep the library.	Ur tezmir ara ad tettwaḥrez tmkarḍit.
+That is not NDI's library ({1}).	Tagi mačči d tamkarḍit n NDI ({1}).
+NDI could not make the sender	NDI ur yezmir ara ad d-yesnulfu amazan
+NDI ON PROGRAM	NDI DEG TUFFƔA

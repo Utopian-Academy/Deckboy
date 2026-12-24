@@ -7038,3 +7038,30 @@ RE-ARM waits for the desk to lead again.	ПЕРЕВЗВЕСТИ ждёт, пок
 hard pixels	жёсткие пиксели
 SMOOTH, HARD or STATUS	ПЛАВНО, ЖЁСТКО или СОСТОЯНИЕ
 Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Плавно — для видео и фото. Жёсткие пиксели сохраняют каждый пиксель квадратом, когда изображение рисуется крупнее или мельче: для пиксель-арта
+Library: {1}	Библиотека: {1}
+NDI library added ({1})	Библиотека NDI добавлена ({1})
+{1} watching	Смотрят: {1}
+{1} watching, ON PROGRAM	Смотрят: {1}, В ЭФИРЕ
+{1} watching, on preview	Смотрят: {1}, в превью
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Отправляйте картинку и звук по NDI. Добавьте библиотеку NDI один раз: скачайте бесплатный NDI SDK для Android с ndi.video и выберите libndi.so из папки arm64-v8a.
+ADD NDI LIBRARY	ДОБАВИТЬ БИБЛИОТЕКУ NDI
+REPLACE NDI LIBRARY	ЗАМЕНИТЬ БИБЛИОТЕКУ NDI
+NDI: ON	NDI: ВКЛ.
+NDI: OFF	NDI: ВЫКЛ.
+SIZE 1280x720	РАЗМЕР 1280x720
+SIZE 1920x1080	РАЗМЕР 1920x1080
+SIZE AS PROGRAM	РАЗМЕР КАК У ПРОГРАММЫ
+Sending as "{1}"	Отправляет как «{1}»
+No receiver yet: nothing is read back until one connects.	Приёмника пока нет: ничего не считывается, пока кто-нибудь не подключится.
+added	добавлена
+This Pocket was built without NDI.	Этот Pocket собран без NDI.
+no NDI library on this phone	на этом телефоне нет библиотеки NDI
+That file is not a library.	Этот файл не библиотека.
+That library is 32-bit: pick the one in arm64-v8a.	Это 32-битная библиотека: выберите ту, что в arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	Эта библиотека не для этого телефона: выберите ту, что в arm64-v8a.
+Could not read that file.	Не удалось прочитать файл.
+That file is too big to be NDI's library.	Файл слишком велик для библиотеки NDI.
+Could not keep the library.	Не удалось сохранить библиотеку.
+That is not NDI's library ({1}).	Это не библиотека NDI ({1}).
+NDI could not make the sender	NDI не смог создать отправитель
+NDI ON PROGRAM	NDI В ЭФИРЕ

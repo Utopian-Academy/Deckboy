@@ -7035,3 +7035,30 @@ RE-ARM waits for the desk to lead again.	재준비는 콘솔이 다시 이끌 �
 hard pixels	선명한 픽셀
 SMOOTH, HARD or STATUS	부드럽게, 선명하게 또는 상태
 Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	부드럽게는 비디오와 사진용입니다. 선명한 픽셀은 영상을 크게 또는 작게 그릴 때 모든 픽셀을 정사각형으로 유지합니다: 픽셀 아트용
+Library: {1}	라이브러리: {1}
+NDI library added ({1})	NDI 라이브러리를 추가했습니다 ({1})
+{1} watching	{1}대 수신 중
+{1} watching, ON PROGRAM	{1}대 수신 중, 송출 중
+{1} watching, on preview	{1}대 수신 중, 프리뷰
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	영상과 소리를 NDI로 보냅니다. NDI 라이브러리를 한 번 추가하세요: ndi.video에서 NDI의 무료 Android SDK를 받아 arm64-v8a 폴더의 libndi.so를 고르세요.
+ADD NDI LIBRARY	NDI 라이브러리 추가
+REPLACE NDI LIBRARY	NDI 라이브러리 교체
+NDI: ON	NDI: 켬
+NDI: OFF	NDI: 끔
+SIZE 1280x720	크기 1280x720
+SIZE 1920x1080	크기 1920x1080
+SIZE AS PROGRAM	크기: 프로그램과 같게
+Sending as "{1}"	"{1}"(으)로 보내는 중
+No receiver yet: nothing is read back until one connects.	아직 수신기가 없습니다: 연결될 때까지 아무것도 읽어 오지 않습니다.
+added	추가됨
+This Pocket was built without NDI.	이 Pocket은 NDI 없이 빌드되었습니다.
+no NDI library on this phone	이 휴대폰에 NDI 라이브러리가 없습니다
+That file is not a library.	이 파일은 라이브러리가 아닙니다.
+That library is 32-bit: pick the one in arm64-v8a.	이 라이브러리는 32비트입니다: arm64-v8a에 있는 것을 고르세요.
+That library is not for this phone: pick the one in arm64-v8a.	이 라이브러리는 이 휴대폰용이 아닙니다: arm64-v8a에 있는 것을 고르세요.
+Could not read that file.	파일을 읽을 수 없습니다.
+That file is too big to be NDI's library.	NDI 라이브러리라기엔 파일이 너무 큽니다.
+Could not keep the library.	라이브러리를 보관할 수 없습니다.
+That is not NDI's library ({1}).	NDI의 라이브러리가 아닙니다 ({1}).
+NDI could not make the sender	NDI가 송신기를 만들지 못했습니다
+NDI ON PROGRAM	NDI 송출 중

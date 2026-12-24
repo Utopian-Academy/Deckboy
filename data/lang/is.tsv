@@ -7024,3 +7024,30 @@ RE-ARM waits for the desk to lead again.	ENDURVIRKJA bíður þar til borðið l
 hard pixels	harðir dílar
 SMOOTH, HARD or STATUS	MJÚKT, HART eða STAÐA
 Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Mjúkt fyrir vídeó og ljósmyndir. Harðir dílar halda hverjum díl ferningslaga þegar myndin er teiknuð stærri eða minni: fyrir dílalist
+Library: {1}	Safn: {1}
+NDI library added ({1})	NDI-safni bætt við ({1})
+{1} watching	{1} horfa
+{1} watching, ON PROGRAM	{1} horfa, Í ÚTSENDINGU
+{1} watching, on preview	{1} horfa, í forskoðun
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Sendu mynd og hljóð yfir NDI. Bættu safni NDI við einu sinni: sæktu ókeypis SDK NDI fyrir Android á ndi.video og veldu libndi.so úr möppunni arm64-v8a.
+ADD NDI LIBRARY	BÆTA VIÐ NDI-SAFNI
+REPLACE NDI LIBRARY	SKIPTA UM NDI-SAFN
+NDI: ON	NDI: Á
+NDI: OFF	NDI: AF
+SIZE 1280x720	STÆRÐ 1280x720
+SIZE 1920x1080	STÆRÐ 1920x1080
+SIZE AS PROGRAM	STÆRÐ EINS OG DAGSKRÁ
+Sending as "{1}"	Sendir sem „{1}“
+No receiver yet: nothing is read back until one connects.	Enginn móttakari enn: ekkert er lesið til baka fyrr en einn tengist.
+added	bætt við
+This Pocket was built without NDI.	Þessi Pocket var smíðaður án NDI.
+no NDI library on this phone	ekkert NDI-safn í þessum síma
+That file is not a library.	Þessi skrá er ekki safn.
+That library is 32-bit: pick the one in arm64-v8a.	Þetta safn er 32 bita: veldu það úr arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	Þetta safn er ekki fyrir þennan síma: veldu það úr arm64-v8a.
+Could not read that file.	Gat ekki lesið skrána.
+That file is too big to be NDI's library.	Skráin er of stór til að vera safn NDI.
+Could not keep the library.	Gat ekki geymt safnið.
+That is not NDI's library ({1}).	Þetta er ekki safn NDI ({1}).
+NDI could not make the sender	NDI gat ekki búið til sendinn
+NDI ON PROGRAM	NDI Í ÚTSENDINGU

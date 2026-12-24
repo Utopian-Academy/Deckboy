@@ -6982,3 +6982,30 @@ RE-ARM waits for the desk to lead again.	RIARMA aspetta che la console torni a g
 hard pixels	pixel duri
 SMOOTH, HARD or STATUS	MORBIDO, DURO o STATO
 Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Morbido per video e foto. Pixel duri mantiene ogni pixel quadrato quando l'immagine viene disegnata più grande o più piccola: per la pixel art
+Library: {1}	Libreria: {1}
+NDI library added ({1})	Libreria NDI aggiunta ({1})
+{1} watching	{1} guardano
+{1} watching, ON PROGRAM	{1} guardano, IN ONDA
+{1} watching, on preview	{1} guardano, in anteprima
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Invia immagine e suono via NDI. Aggiungi una volta la libreria di NDI: scarica l'SDK gratuito di NDI per Android da ndi.video e scegli libndi.so dalla sua cartella arm64-v8a.
+ADD NDI LIBRARY	AGGIUNGI LIBRERIA NDI
+REPLACE NDI LIBRARY	SOSTITUISCI LIBRERIA NDI
+NDI: ON	NDI: ACCESO
+NDI: OFF	NDI: SPENTO
+SIZE 1280x720	DIMENSIONE 1280x720
+SIZE 1920x1080	DIMENSIONE 1920x1080
+SIZE AS PROGRAM	DIMENSIONE DEL PROGRAMMA
+Sending as "{1}"	Invia come «{1}»
+No receiver yet: nothing is read back until one connects.	Ancora nessun ricevitore: non si rilegge nulla finché uno non si collega.
+added	aggiunta
+This Pocket was built without NDI.	Questo Pocket è stato compilato senza NDI.
+no NDI library on this phone	nessuna libreria NDI su questo telefono
+That file is not a library.	Quel file non è una libreria.
+That library is 32-bit: pick the one in arm64-v8a.	Quella libreria è a 32 bit: scegli quella in arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	Quella libreria non è per questo telefono: scegli quella in arm64-v8a.
+Could not read that file.	Impossibile leggere quel file.
+That file is too big to be NDI's library.	Quel file è troppo grande per essere la libreria di NDI.
+Could not keep the library.	Impossibile tenere la libreria.
+That is not NDI's library ({1}).	Quella non è la libreria di NDI ({1}).
+NDI could not make the sender	NDI non ha potuto creare il mittente
+NDI ON PROGRAM	NDI IN ONDA
