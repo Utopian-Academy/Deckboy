@@ -1061,6 +1061,18 @@ struct D3DSlot : SlotBase {
   DXGI_FORMAT vpInFormat = DXGI_FORMAT_UNKNOWN;
   unsigned vpColorspace = 0;
   int vpSuperRes = 0;                       // the card's own upscaler asked for on vp (LiveUpscaleEngine)
+  // LIVE UPSCALE'S COST ON THE CARD: timestamp queries round each upscaled
+  // frame, read a few frames later (never waited for), into upscaleGpuMs.
+  struct GpuTimer {
+    ID3D11Query* disjoint = nullptr;
+    ID3D11Query* begin = nullptr;
+    ID3D11Query* end = nullptr;
+    bool pending = false;
+  };
+  GpuTimer upscaleTimers[4];
+  int upscaleTimerNext = 0;
+  double upscaleGpuMs = 0.0;                // smoothed; 0 = not measured yet
+  int upscaleGpuSamples = 0;                // frames measured (the first ones carry the setup)
   ID3D11Texture2D* vpSource = nullptr;      // the decoder array the views below are of (borrowed)
   std::map<int, ID3D11VideoProcessorInputView*> vpInViews;   // by array slice
   ID3D11ShaderResourceView* nv12Luma = nullptr;
@@ -1294,6 +1306,17 @@ bool d3d11Create(GpuEffects* g) {
   return true;
 }
 
+void releaseUpscaleTimers(D3DSlot& s) {
+  for (auto& t : s.upscaleTimers) {
+    releaseCom(t.disjoint);
+    releaseCom(t.begin);
+    releaseCom(t.end);
+    t.pending = false;
+  }
+  s.upscaleGpuMs = 0.0;
+  s.upscaleGpuSamples = 0;
+}
+
 void releaseVp(D3DSlot& s) {
   for (auto& [slice, view] : s.vpInViews) {
     (void) slice;
@@ -1321,6 +1344,7 @@ void releaseNv12Views(D3DSlot& s) {
 void d3d11Destroy(GpuEffects* g) {
   for (auto& [slot, s] : g->d3dSlots) {
     releaseVp(s);
+    releaseUpscaleTimers(s);
     releaseNv12Views(s);
     for (auto& b : s.buf) releaseBuf(b);
     releaseCom(s.staging);
@@ -2579,15 +2603,90 @@ SDL_Texture* runGpuUpscaleDecoded(GpuEffects* g, int slot, void* texture2D, int 
   const std::vector<Pass> plan = makePlan({}, w, h, ctx, ok);
   if (!ok) return nullptr;
   D3DSlot& s = g->d3dSlots[slot];
+  // The frames timed before, now done on the card: into the smoothed cost.
+  for (auto& t : s.upscaleTimers) {
+    if (!t.pending) continue;
+    D3D11_QUERY_DATA_TIMESTAMP_DISJOINT dj {};
+    UINT64 t0 = 0, t1 = 0;
+    if (g->context->GetData(t.disjoint, &dj, sizeof(dj), D3D11_ASYNC_GETDATA_DONOTFLUSH) != S_OK ||
+        g->context->GetData(t.begin, &t0, sizeof(t0), D3D11_ASYNC_GETDATA_DONOTFLUSH) != S_OK ||
+        g->context->GetData(t.end, &t1, sizeof(t1), D3D11_ASYNC_GETDATA_DONOTFLUSH) != S_OK) {
+      continue;
+    }
+    t.pending = false;
+    if (dj.Disjoint || dj.Frequency == 0 || t1 < t0) continue;
+    const double ms = static_cast<double>(t1 - t0) * 1000.0 / static_cast<double>(dj.Frequency);
+    // The first frames carry the processor's setup: start from the fourth.
+    if (++s.upscaleGpuSamples <= 3) continue;
+    s.upscaleGpuMs = s.upscaleGpuMs > 0.0 ? s.upscaleGpuMs * 0.8 + ms * 0.2 : ms;
+  }
+  // This frame's, when a timer is free (one in flight per frame, four deep).
+  D3DSlot::GpuTimer* timer = &s.upscaleTimers[s.upscaleTimerNext];
+  if (timer->pending) {
+    timer = nullptr;
+  } else {
+    if (!timer->disjoint) {
+      D3D11_QUERY_DESC qd {D3D11_QUERY_TIMESTAMP_DISJOINT, 0};
+      D3D11_QUERY_DESC qt {D3D11_QUERY_TIMESTAMP, 0};
+      if (FAILED(g->device->CreateQuery(&qd, &timer->disjoint)) ||
+          FAILED(g->device->CreateQuery(&qt, &timer->begin)) || FAILED(g->device->CreateQuery(&qt, &timer->end))) {
+        releaseCom(timer->disjoint);
+        releaseCom(timer->begin);
+        releaseCom(timer->end);
+        timer = nullptr;
+      }
+    }
+    if (timer) {
+      g->context->Begin(timer->disjoint);
+      g->context->End(timer->begin);
+    }
+  }
   if (!videoProcess(g, s, source, subresource, desc.Format, cw, ch, w, h, colorspace,
                     static_cast<int>(report.engine))) {
+    if (timer) {
+      g->context->End(timer->end);
+      g->context->End(timer->disjoint);
+    }
     return nullptr;
   }
-  return d3d11Run(g, slot, nullptr, w, h, plan, nullptr, nullptr, s.vpOut);
+  SDL_Texture* done = d3d11Run(g, slot, nullptr, w, h, plan, nullptr, nullptr, s.vpOut);
+  if (timer) {
+    g->context->End(timer->end);
+    g->context->End(timer->disjoint);
+    timer->pending = true;
+    s.upscaleTimerNext = (s.upscaleTimerNext + 1) % 4;
+  }
+  return done;
 #else
   (void) g; (void) slot; (void) texture2D; (void) subresource; (void) srcW; (void) srcH; (void) w; (void) h;
   (void) colorspace;
   return nullptr;
+#endif
+}
+
+double liveUpscaleGpuMs(GpuEffects* g, int slot) {
+#ifdef _WIN32
+  if (!g) return 0.0;
+  auto it = g->d3dSlots.find(slot);
+  // Judged from the eighth frame measured: five after the setup's three.
+  return it == g->d3dSlots.end() || it->second.upscaleGpuSamples < 8 ? 0.0 : it->second.upscaleGpuMs;
+#else
+  (void) g;
+  (void) slot;
+  return 0.0;
+#endif
+}
+
+void resetLiveUpscaleGpuTime(GpuEffects* g, int slot) {
+#ifdef _WIN32
+  if (!g) return;
+  if (auto it = g->d3dSlots.find(slot); it != g->d3dSlots.end()) {
+    it->second.upscaleGpuMs = 0.0;
+    it->second.upscaleGpuSamples = 0;
+  }
+#else
+  (void) g;
+  (void) slot;
 #endif
 }
 
@@ -4370,6 +4469,7 @@ void releaseGpuEffectsSlot(GpuEffects* g, int slot) {
 #ifdef _WIN32
   if (auto it = g->d3dSlots.find(slot); it != g->d3dSlots.end()) {
     releaseVp(it->second);
+    releaseUpscaleTimers(it->second);
     releaseNv12Views(it->second);
     for (auto& b : it->second.buf) releaseBuf(b);
     releaseCom(it->second.staging);

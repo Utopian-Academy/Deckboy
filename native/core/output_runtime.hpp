@@ -413,6 +413,11 @@ struct OutputRuntime {
   // Format tracks SDL_PixelFormat so an RGBA→NV12 (or vice-versa) cue
   // switch rebuilds the texture instead of silently corrupting its sampler.
   std::map<int, SDL_Texture*> layerBridgeTextures;
+  // LIVE UPSCALE TOO SLOW HERE (drawLiveUpscaled): per playlist, until when
+  // this output draws it without the card's upscaler, and the cost that sent
+  // it there (ms a frame on the card).
+  std::map<int, Uint64> liveUpscaleBackoffUntilMs;
+  std::map<int, double> liveUpscaleBackoffGpuMs;
   std::map<int, int> layerBridgeTextureWidths;
   std::map<int, int> layerBridgeTextureHeights;
   std::map<int, Uint32> layerBridgeTextureFormats;
