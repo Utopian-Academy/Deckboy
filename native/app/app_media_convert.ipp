@@ -41,7 +41,10 @@
     const std::string looks = cueLooksHeavy(cue);
     if (looks.empty()) return std::nullopt;
     const auto test = playTests_.find(cue.path);
-    if (test == playTests_.end() || !test->second.done || test->second.speed <= 0.0) return looks;
+    if (test == playTests_.end() || !test->second.done || test->second.speed <= 0.0) {
+      // A copy made here is taken at its word until it has been tried.
+      return cue.originalPath.empty() ? std::optional<std::string>(looks) : std::nullopt;
+    }
     if (test->second.speed >= kSmoothDecodeSpeed) return std::nullopt;
     return deckboy::core::i18n::format("decodes at {1}x here, and needs 2x", {fmtFloat(test->second.speed, 1)});
   }
@@ -935,7 +938,7 @@
     if (cueIndex < 0 || cueIndex >= static_cast<int>(deck.cues.size())) return;
     const Cue& cue = deck.cues[cueIndex];
     if (cue.path.empty() || cue.kind != CueKind::Video || pathLooksLikeUri(cue.path)) return;
-    const std::string file = resolvedCueFilesystemPathString(cue, currentProjectFile_);
+    const std::string file = encoderSourceOf(cue);
     if (!queueConversion(file, cue.path, deckIndex, cue.name, cue.duration, with ? *with : encoderSettingsFor(file))) return;
     triggerToast("queued " + fs::path(file).filename().string());
     playUiSound(UiSoundEffect::Import);

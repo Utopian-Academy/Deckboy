@@ -172,6 +172,18 @@ def main():
         app.send("UNDO")
         note("4 undo gives the copy back", until(lambda: paths() and "_converted" in paths()[0]), paths())
 
+        # 4b. A converted cue is converted again from its first file: cue 2 plays
+        # a 320x180 copy, and what is made from it now has all 640x360.
+        select(app, 2)
+        app.send("ENCODE")
+        reply = drained(app)
+        again = re.search(r'ok=1 cue=copy name="[^"]*" file="([^"]*)"', reply)
+        size = again and subprocess.run([ffprobe, "-v", "error", "-select_streams", "v", "-show_entries", "stream=width,height",
+                                         "-of", "csv=p=0", again.group(1)], capture_output=True, text=True).stdout.strip()
+        note("4 a copy is never made from a copy", size == "640,360", "%s\n%s" % (size, reply))
+        note("4 and the way back still leads to the first file",
+             until(lambda: "cue_original\t" in show_of(app) and os.path.join("two", "clip.mp4") in show_of(app)), show_of(app)[-400:])
+
         # 3. On air.
         select(app, 3)
         app.send("TAKE")

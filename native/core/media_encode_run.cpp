@@ -453,7 +453,7 @@ EncodeResult encodeMedia(const EncodeJob& job, const Progress& progress, const C
 }
 
 Trial tryEncode(const std::string& source, const Settings& settings, const std::string& stateDir, double at, bool detail,
-                int maxWidth, int maxHeight, const Cancel& cancel, const TrialSoFar& soFar) {
+                int maxWidth, int maxHeight, const Cancel& cancel, const TrialSoFar& soFar, bool onlyBefore) {
   Trial t;
   t.source = probeFacts(source);
   if (stopped(cancel)) return t;
@@ -486,6 +486,7 @@ Trial tryEncode(const std::string& source, const Settings& settings, const std::
   const double inside = std::clamp(look - first.start, 0.0, std::max(0.0, first.seconds - 0.1));
   if (t.source.video) t.before = stillOf(source, t.source, first.start + inside, machine.lutFile, detail, maxWidth, maxHeight, cancel);
   if (soFar && !stopped(cancel)) soFar(t);
+  if (onlyBefore) return t;
 
   double seconds = 0.0, took = 0.0;
   double bytes = 0.0;

@@ -93,9 +93,10 @@ EncodeResult encodeMedia(const EncodeJob& job, const Progress& progress, const C
 // picture at its own size, where compression shows, instead of all of it.
 // `soFar` hears about it twice on the way (on the calling thread): with the
 // picture before, then with the first stretch's picture, size and speed.
+// `onlyBefore` stops there: a look at the clip while the queue has the machine.
 using TrialSoFar = std::function<void(const Trial&)>;
 Trial tryEncode(const std::string& source, const Settings& settings, const std::string& stateDir, double at, bool detail,
-                int maxWidth, int maxHeight, const Cancel& cancel, const TrialSoFar& soFar = {});
+                int maxWidth, int maxHeight, const Cancel& cancel, const TrialSoFar& soFar = {}, bool onlyBefore = false);
 
 // How many times faster than real time this computer decodes the clip, on its
 // video chip when it has one. 0 when it could not be measured.

@@ -421,6 +421,14 @@
   // video chip where it has one, and only one that comes out under twice real
   // time is called slow. One at a time, and never while something plays: the
   // show comes first, and a busy computer would answer wrongly.
+  // What a cue is converted FROM: its first file while that is still there. A
+  // copy of a copy would lose a little more each time.
+  std::string encoderSourceOf(const Cue& cue) const {
+    std::error_code ec;
+    if (!cue.originalPath.empty() && fs::exists(fs::path(cue.originalPath), ec)) return cue.originalPath;
+    return resolvedCueFilesystemPathString(cue, currentProjectFile_);
+  }
+
   void askPlayTest(const Cue& cue, bool toast) {
     if (cue.kind != CueKind::Video || cueLooksHeavy(cue).empty() || playTests_.count(cue.path)) return;
     PlayTest test;
@@ -531,6 +539,7 @@
   deckboy::encode::Trial encoderTrial_;      // not `done` while the rest of it is still being tried
   struct EncoderTrialNews { std::mutex mutex; bool fresh = false; deckboy::encode::Trial trial; };
   std::shared_ptr<EncoderTrialNews> encoderTrialNews_;
+  bool encoderTrialLooks_ = false;           // this run only fetches the picture before: the queue is at work
   std::string encoderTrialKey_, encoderTrialRunningKey_, encoderTrialWantedKey_;
   Uint64 encoderTrialWantedAt_ = 0;
   Uint64 encoderPageDrawnAt_ = 0;
@@ -589,22 +598,25 @@
       encoderTrialWantedAt_ = now;
     }
     if (encoderTrialRun_.valid()) {
-      if ((want != encoderTrialRunningKey_ || encoderQueueRuns()) && encoderTrialCancel_) encoderTrialCancel_->store(true);
+      if ((want != encoderTrialRunningKey_ || (encoderQueueRuns() && !encoderTrialLooks_)) && encoderTrialCancel_) encoderTrialCancel_->store(true);
       return;
     }
-    // Settled for a moment, not already shown, and nothing else at work.
-    if (want.empty() || (want == encoderTrialKey_ && encoderTrial_.done) || now - encoderTrialWantedAt_ < 400 || playTestRun_.valid() || encoderQueueRuns()) return;
+    // Settled for a moment, not already shown, and nothing else at work. While
+    // the queue is, only the picture before: a trial would slow it and be wrong.
+    if (want.empty() || (want == encoderTrialKey_ && encoderTrial_.done) || now - encoderTrialWantedAt_ < 400 || playTestRun_.valid()) return;
+    encoderTrialLooks_ = encoderQueueRuns();
+    if (encoderTrialLooks_ && want == encoderTrialKey_) return;
     encoderTrialRunningKey_ = want;
     encoderTrialCancel_ = std::make_shared<std::atomic<bool>>(false);
     encoderTrialNews_ = std::make_shared<EncoderTrialNews>();
     encoderTrialRun_ = std::async(std::launch::async,
       [file = encoderSubject_, settings = encoderSettingsFor(encoderSubject_), state = Paths::stateDir().string(),
-       at = encoderLookAt_, close = encoderLookClose_, cancel = encoderTrialCancel_, news = encoderTrialNews_]() {
+       at = encoderLookAt_, close = encoderLookClose_, cancel = encoderTrialCancel_, news = encoderTrialNews_, looks = encoderTrialLooks_]() {
         return deckboy::encode::tryEncode(file, settings, state, at, close, 640, 360, cancel, [&news](const deckboy::encode::Trial& soFar) {
           std::lock_guard<std::mutex> lock(news->mutex);
           news->trial = soFar;
           news->fresh = true;
-        });
+        }, looks);
       });
   }
 
@@ -692,7 +704,7 @@
         seen.insert(cue.path);
         askPlayTest(cue, false);
         EncoderClip clip;
-        clip.file = resolvedCueFilesystemPathString(cue, currentProjectFile_);
+        clip.file = encoderSourceOf(cue);
         clip.path = cue.path;
         clip.name = cue.name;
         clip.deck = static_cast<int>(d);
@@ -1373,7 +1385,9 @@
   // that row's own buttons at the right.
   void drawEncoderList(const SDL_Rect& list, const std::vector<EncoderClip>& clips) {
     const int lineH = std::max(uiScaled(16), textLineHeight(fontSmall_));
-    const int rowH = lineH * 2 + uiScaled(10);
+    // What came of a job is told in full: its reason is the part that matters.
+    const int says = encoderList_ == EncoderList::Done ? 2 : 1;
+    const int rowH = lineH * (1 + says) + uiScaled(10);
     const int pad = uiScaled(6);
     const std::size_t count = encoderList_ == EncoderList::Queue ? conversionJobs_.size()
                             : encoderList_ == EncoderList::Done ? encoderDone_.size() : clips.size();
@@ -1460,8 +1474,16 @@
       const SDL_Color rowInk = picked ? paletteInkOnFill(pal.dark) : pal.fg;
       const int textW = right - row.x - pad;
       drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {row.x + pad, row.y + uiScaled(3), textW, lineH}, ellipsizeToPixelWidth(fontSmall_, name, textW), rowInk, false);
-      drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {row.x + pad, row.y + uiScaled(4) + lineH, textW, lineH}, ellipsizeToPixelWidth(fontSmall_, line, textW),
-                   picked ? rowInk : pal.fgSoft, false);
+      std::vector<std::string> lines {line};
+      if (says > 1) lines = encoderWrap(line, textW);
+      if (lines.size() > static_cast<std::size_t>(says)) {
+        for (std::size_t k = static_cast<std::size_t>(says); k < lines.size(); ++k) lines[says - 1] += " " + lines[k];
+        lines.resize(says);
+      }
+      for (int k = 0; k < static_cast<int>(lines.size()); ++k) {
+        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {row.x + pad, row.y + uiScaled(4) + lineH * (k + 1), textW, lineH},
+                     ellipsizeToPixelWidth(fontSmall_, lines[k], textW), picked ? rowInk : pal.fgSoft, false);
+      }
     }
     SDL_SetRenderClipRect(controlRenderer_, clipped ? &before : nullptr);
     if (encoderScrollMax_ > 0) drawSettingsScrollHint(list, encoderScroll_, encoderScrollMax_);
