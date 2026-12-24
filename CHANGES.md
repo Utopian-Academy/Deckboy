@@ -113,6 +113,7 @@
 - New: `SYPHON LIST` (or `SPOUT LIST`) answers with the app feeds a source cue can name right now: Syphon servers on the Mac, Spout senders on Windows.
 
 ### HDR
+- Changed: **HDR video that the processor makes SDR takes under half the time it did.** That is every HDR clip on macOS and Linux, and on Windows HLG video and phone clips filmed upright; at 4K the conversion alone used to take longer than a 30 fps frame lasts. The picture is the same to within one step in 255.
 - Fixed: **HDR video decoded by the processor keeps its highlights on an HDR output.** On macOS and Linux, and on Windows for HLG video and any clip the graphics card does not decode, an HDR output showed the clip's SDR picture: everything above SDR white clipped at 203 nits, and the dark greys too bright (0.5 nits sent at 1.5). It now gets the picture in linear light, made in the same pass as the SDR picture: measured on Windows, through Direct3D 11 and through SDL's Vulkan renderer (the one an HDR output uses on Linux), every grey from 0.5 to 4000 nits arrives at its own brightness, PQ and HLG. HDR stream feeds (a stream cue's **HDR input**) too. A clip with a grade, a key or effects keeps its SDR picture.
 - Fixed: **a rotated HDR clip** (a phone's portrait HDR10 or HLG video) is no longer dim and grey. The desk decodes it through the ffmpeg program, which turns it upright, and it arrived as 8-bit with the HDR curve still in it, on every output. It is now converted like any HDR clip: right on an SDR output, highlights kept on an HDR one.
 
