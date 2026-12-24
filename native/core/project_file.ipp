@@ -312,10 +312,12 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
     }
     output << '\n';
   }
-  // The room the named outputs' speakers stand in, in metres: only when it
-  // is not the square of ten that every show without it opens as.
-  if (project.audioRoomWidthM != 10.0f || project.audioRoomDepthM != 10.0f) {
-    output << "audio_room\t" << project.audioRoomWidthM << '\t' << project.audioRoomDepthM << '\n';
+  // The room the named outputs' speakers stand in, in metres, and whether
+  // each speaker is delayed by its distance: only when it is not the square
+  // of ten with delays on that every show without it opens as.
+  if (project.audioRoomWidthM != 10.0f || project.audioRoomDepthM != 10.0f || !project.audioRoomDelays) {
+    output << "audio_room\t" << project.audioRoomWidthM << '\t' << project.audioRoomDepthM << '\t'
+           << (project.audioRoomDelays ? 1 : 0) << '\n';
   }
   for (const OutputLimiterSetting& limiter : project.outputLimiters) {
     output << "output_limiter\t" << (limiter.enabled ? 1 : 0) << '\t' << limiter.ceilingDb << '\t'
@@ -1730,6 +1732,7 @@ bool applyProjectScalarLine(Project& project, const std::vector<std::string>& fi
     const double w = safeDouble(fields, 1, 10.0), d = safeDouble(fields, 2, 10.0);
     project.audioRoomWidthM = std::isfinite(w) ? static_cast<float>(std::clamp(w, 1.0, 1000.0)) : 10.0f;
     project.audioRoomDepthM = std::isfinite(d) ? static_cast<float>(std::clamp(d, 1.0, 1000.0)) : 10.0f;
+    project.audioRoomDelays = safeBool(fields, 3, true);
   } else if (fields[0] == "output_limiter") {
     OutputLimiterSetting limiter;
     limiter.enabled = safeBool(fields, 1, false);

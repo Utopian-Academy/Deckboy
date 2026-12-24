@@ -3025,3 +3025,4 @@ fr	INSTRUMENTS
 *	no named outputs to make a room of (OUTPUTS ADD makes one)
 *	one channel takes <x> <y>
 *	the room is 1 to 1000 metres each way
+*	expected DELAY ON or OFF

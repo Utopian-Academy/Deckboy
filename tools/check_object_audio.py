@@ -100,6 +100,27 @@ def biggest_step(folder, mark, seconds):
     return worst
 
 
+def expected_delays(speakers, at, room=(10.0, 10.0), rate=48000):
+    """Each speaker's delay in samples: its extra distance from the cue over the
+    nearest speaker's, at 343 metres a second."""
+    hx, hy = room[0] / 2, room[1] / 2
+    metres = [math.hypot((sx - at[0]) * hx, (sy - at[1]) * hy) for sx, sy in speakers]
+    return [round((m - min(metres)) / 343.0 * rate) for m in metres]
+
+
+def onsets(folder, mark, seconds=1.0):
+    """Where each of outs 1-4 first reaches a quarter of its own loudest: the
+    same tone scaled on every out, so the onsets differ by the delays alone."""
+    path = patch_file(folder, 1)
+    channels, _, per = channel_samples(path, b"DBPC", 2, mark, seconds)
+    out = []
+    for c in range(min(4, channels)):
+        x = per[c]
+        peak = max((abs(v) for v in x), default=0.0)
+        out.append(next((i for i, v in enumerate(x) if peak > 0 and abs(v) >= 0.25 * peak), -1))
+    return out
+
+
 def levels(folder, mark, seconds=0.8):
     path = patch_file(folder, 1)
     channels, rate, _ = read_capture(path, b"DBPC", 2)
@@ -164,7 +185,7 @@ def main():
         speakers = ask(db, "SPEAKER")
         print("    " + speakers)
         note("the first object on laid the speakers out, each left on the left",
-             speakers == "FRONT: L -45,78 R 45,78 | REAR: L -45,-78 R 45,-78 | room 10 x 10 m", speakers)
+             speakers == "FRONT: L -45,78 R 45,78 | REAR: L -45,-78 R 45,-78 | room 10 x 10 m, delays on", speakers)
         reply = ask(db, "OBJECT")
         note("and the cue stands in the middle of four speakers", reply == "on at 0,0 spread 0, 4 speakers", reply)
         why = refused(db, "SPEAKER NOBODY AT 0 0")
@@ -189,7 +210,7 @@ def main():
         time.sleep(0.8)
         reply = ask(db, "OBJECT")
         note("the place came back with the show", reply == "on at 0,100 spread 0, 4 speakers", reply)
-        note("and so did the speakers", ask(db, "SPEAKER") == "FRONT: L -45,78 R 45,78 | REAR: L -45,-78 R 45,-78 | room 10 x 10 m")
+        note("and so did the speakers", ask(db, "SPEAKER") == "FRONT: L -45,78 R 45,78 | REAR: L -45,-78 R 45,-78 | room 10 x 10 m, delays on")
         db.send("TAKE")
         time.sleep(1.2)
 
@@ -283,6 +304,48 @@ def main():
         time.sleep(1.2)
         got, want = measure("rear back", (0.0, 0.0))
         note("and back when it returns", close(got, want), (got, want))
+
+        # Each speaker in its own time: the cue on the front left, the tone
+        # started from silence, and the outs' onsets apart by the extra paths.
+        ask(db, "OBJECT AT -100 100")
+        db.send("STOP")
+        time.sleep(0.8)
+        mark = size(folder)
+        db.send("TAKE")
+        time.sleep(1.4)
+        got = onsets(folder, mark, 1.2)
+        want = expected_delays(room, (-1.0, 1.0))
+        rel = [g - got[0] for g in got] if len(got) == 4 and min(got) >= 0 else got
+        print("    delays (samples)             got %s want %s" % (rel, want))
+        note("each speaker plays behind the nearest by its extra distance (within 2 samples)",
+             len(rel) == 4 and all(abs(a - b) <= 2 for a, b in zip(rel, want)) and max(want) > 200, (rel, want))
+        reply = db.send("PATCH ROUTE 1")
+        print("    " + reply)
+        said = [int(m) for m in re.findall(r"delay 0:\d=(\d+)", reply)]
+        note("the engine reports the same delays", said == [w for w in want if w > 0], (said, want))
+
+        # A move with the delays on: each crossfades, so still no click.
+        ask(db, "OBJECT AT -100 100")
+        time.sleep(0.4)
+        mark = size(folder)
+        ask(db, "OBJECT AT 100 -100")
+        time.sleep(0.8)
+        step = biggest_step(folder, mark, 0.6)
+        note("a jump with the delays crossfading does not click (largest step %.4f)" % step, step < 0.025, step)
+
+        # Off: level alone, every out starts together.
+        reply = ask(db, "SPEAKER DELAY OFF")
+        note("SPEAKER DELAY OFF says so", reply.endswith("delays off"), reply)
+        ask(db, "OBJECT AT -100 100")
+        db.send("STOP")
+        time.sleep(0.8)
+        mark = size(folder)
+        db.send("TAKE")
+        time.sleep(1.4)
+        got = onsets(folder, mark, 1.2)
+        note("with the delays off every out starts on the same sample",
+             len(got) == 4 and min(got) >= 0 and max(got) - min(got) <= 1, got)
+        ask(db, "SPEAKER DELAY ON")
 
         ask(db, "OBJECT OFF")
         got, _ = measure("off", (0.0, 0.0))

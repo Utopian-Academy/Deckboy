@@ -3567,11 +3567,22 @@ rest, not every step. Over the control port the same is
 `OBJECT PLAYLIST <n> ...`, and `OBJECT X|Y <v>`, `OBJECT AED <azimuth>
 <elevation> <distance>`, `OBJECT AZIM <degrees>`, `OBJECT DIST <0-100>`.
 
-A cue's place, the speakers' places and the room's size are saved with the
-show.
+A cue's place, the speakers' places, the room's size and whether speakers are
+delayed are saved with the show.
 
-Not done yet: per-speaker delays, which the largest spatial systems add so the
-nearest speaker is also heard first.
+**Each speaker in its own time.** Every speaker is also held back by how much
+further it is from the cue than the nearest speaker, at the speed of sound
+(about 3 ms a metre, in the room's size), so the nearest one is heard first and
+the ear places the sound there, as it would a real source on stage. The
+nearest speaker is not delayed at all, so the sound stays in step with the
+picture where it comes from; the others follow by their extra distance, up to
+100 ms. When the cue moves, each delay crossfades to the new one over 30 ms
+rather than sliding, so a moving sound neither clicks nor bends in pitch.
+The inspector shows each speaker's delay beside its level. `SPEAKER DELAY OFF`
+shares the sound by level alone (and `SPEAKER DELAY ON` brings it back);
+`SPEAKER` says which.
+
+Not done yet: height. The room is seen from above.
 
 ### Output effects and the limiter
 
