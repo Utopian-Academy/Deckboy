@@ -222,6 +222,19 @@ int checks() {
           FileLook::driveOf("/media/me/Show/folder/a.mov") == "/media/me/Show" &&
           FileLook::driveOf("/run/media/me/Show/folder/a.mov") == "/run/media/me/Show", "Linux mount roots, not their clip folders");
     check(FileLook::driveOf("clip.mov") == FileLook::driveOf("relative/clips/b.mov"), "relative paths share the working drive key");
+    using deckboy::core::Mount;
+    std::vector<Mount> table;
+    for (const char* line : {"/dev/sda1 / ext4 rw 0 0", "nas:/x /home/me/My\\040Show nfs4 rw 0 0",
+                             "/dev/sdb1 /home/me/My\\040Show/usb fuseblk rw 0 0", "me@box:/ /srv/clips fuse.sshfs rw 0 0", "short"}) {
+      Mount m;
+      if (deckboy::core::parseMountLine(line, m)) table.push_back(m);
+    }
+    auto on = [&table](const char* path) { return deckboy::core::mountIn(table, path); };
+    check(table.size() == 4 && on("/home/me/My Show/a/b/c.mov").at == "/home/me/My Show" && on("/home/me/My Show/a.mov").network &&
+          on("/home/me/My Shows/a.mov").at == "/", "a share mounted anywhere is known by the system's table");
+    check(!on("/home/me/My Show/usb/a.mov").network && on("/srv/clips/a.mov").network && !on("/srv/other.mov").network,
+          "the deepest mount wins, and a local disk is not a share");
+    check(!deckboy::core::isOnNetworkDrive("https://nas/a.mov") && !deckboy::core::isOnNetworkDrive(""), "an address is not a drive");
   }
 
   std::puts("who encodes:");

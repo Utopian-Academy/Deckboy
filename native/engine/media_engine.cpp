@@ -9023,7 +9023,7 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
     int sourceChannels = 2;
     std::vector<deckboy::core::media::AudioStreamInfo> streams;
     if (cue.audioChannelMode) {
-      const auto info = deckboy::core::media::probeAudioStreams(mediaPath);
+      const auto info = deckboy::core::media::probeAudioStreamsWithin(mediaPath, 2.0);
       if (!info || info->empty()) {
         latchAudioStartFailure("cannot read discrete audio streams"); return;
       }

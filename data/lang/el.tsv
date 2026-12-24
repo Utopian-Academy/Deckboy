@@ -6956,6 +6956,10 @@ the clip is not there any more	το κλιπ δεν είναι πια εκεί
 the clip is damaged, or ffmpeg does not know its codec	το κλιπ έχει βλάβη, ή το ffmpeg δεν ξέρει τον κωδικοποιητή του
 the computer ran out of memory	ο υπολογιστής έμεινε από μνήμη
 the drive stopped answering	ο δίσκος σταμάτησε να απαντά
+no fields in the file yet	δεν υπάρχουν ακόμη πεδία στο αρχείο
+no fields in what the address sent	δεν υπάρχουν πεδία σε όσα έστειλε η διεύθυνση
+no such file	δεν υπάρχει τέτοιο αρχείο
+the address did not answer	η διεύθυνση δεν απάντησε
 the graphics card would not encode it	η κάρτα γραφικών δεν το κωδικοποίησε
 ffmpeg said: {1}	το ffmpeg λέει: {1}
 the drive has {1} free, and this needs about {2}	ο δίσκος έχει {1} ελεύθερα, και χρειάζονται περίπου {2}

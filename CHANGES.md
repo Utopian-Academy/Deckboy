@@ -78,6 +78,9 @@
 - Fixed: a message no longer covers the X that closes Settings.
 - Fixed: **the offer to convert a show to HAP no longer opens over a live desk.** It came up in the middle of the window when a second video went on air, and took the next click. It now waits until nothing is playing.
 - Fixed: **a network drive that drops out no longer freezes the desk.** The check for missing files, TAKE and the encoder page asked the drive from the same thread that runs the show, and a lost share does not answer. They now ask on the side; the drive is reported as `the drive stopped answering`, a TAKE of a clip on it is refused after a quarter of a second, and an encode on it fails while the queue goes on.
+- Fixed: **nor does one that drops out under the clip on air.** The next TAKE, and STOP, waited for the lost drive to give its last read back, with every output standing still. Clips on a network drive are now read on a thread that can be left behind. Choosing another sound track of a clip on a silent drive is refused, not waited for.
+- Fixed: a share is known by the system's own list of mounts, whatever folder it is mounted in.
+- Fixed: a file with two video tracks plays the first in every decoder. The in-process one took the biggest, at the first one's size.
 - Fixed: **an external tool that closes its output but does not exit no longer defeats its timeout or Cancel.** Timed captures stop waiting even if another process has kept their pipe open. Captured tools on macOS and Linux are stopped with the helpers in their own process group.
 
 ### AI upscale

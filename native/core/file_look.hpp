@@ -24,6 +24,7 @@
 #include <chrono>
 #include <cstdint>
 #include "fs.hpp"
+#include "mounts.hpp"
 #include <functional>
 #include <future>
 #include <map>
@@ -118,11 +119,11 @@ class FileLook {
     return known == known_.end() ? 0 : known->second.found.free;
   }
 
-  // A lexical key only: discovering the filesystem's actual mount point here
-  // could itself hang the main thread. Use the conventional mount roots (not
-  // a fixed depth) so clips in different folders on the same dead drive
-  // cannot each start a worker. Retain the first-three-folders heuristic for
-  // other absolute paths, where the mount's layout is not known.
+  // The drive a path is on. Never asks the path itself, which could hang the
+  // main thread: for a network drive the system's table of mounts says
+  // (core/mounts.hpp), whatever folder it is mounted in. Anything else goes by
+  // the conventional mount roots, and by its first three folders where the
+  // layout is not known.
   static std::string driveOf(const std::string& path) {
     std::string p = path;
     std::replace(p.begin(), p.end(), '\\', '/');
@@ -147,6 +148,7 @@ class FileLook {
       return p.substr(0, 2);
     }
     if (p.empty() || p.front() != '/') return ".";
+    if (const Mount on = mountOf(p); on.network) return on.at;
     const bool share = p.rfind("//", 0) == 0;
     std::size_t at = share ? 1 : 0;
     const bool two = share || p.rfind("/mnt/", 0) == 0 || p.rfind("/Volumes/", 0) == 0;

@@ -6972,6 +6972,10 @@ the clip is not there any more	кліпу там більше немає
 the clip is damaged, or ffmpeg does not know its codec	кліп пошкоджений, або ffmpeg не знає його кодек
 the computer ran out of memory	на комп'ютері скінчилася пам'ять
 the drive stopped answering	диск перестав відповідати
+no fields in the file yet	у файлі ще немає полів
+no fields in what the address sent	у надісланому адресою немає полів
+no such file	немає такого файлу
+the address did not answer	адреса не відповіла
 the graphics card would not encode it	відеокарта відмовилася це кодувати
 ffmpeg said: {1}	ffmpeg повідомляє: {1}
 the drive has {1} free, and this needs about {2}	на диску вільно {1}, а потрібно близько {2}

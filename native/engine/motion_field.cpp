@@ -5,6 +5,7 @@
 #include <cstring>
 
 #if DECKBOY_INPROC_DECODE
+#include "engine/first_picture.hpp"
 extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
@@ -74,7 +75,7 @@ void* openMotionSource(const std::string& path, int cellPixels) {
   }
   const AVCodec* codec = nullptr;
   src->streamIndex =
-    av_find_best_stream(src->fmt, AVMEDIA_TYPE_VIDEO, -1, -1, &codec, 0);
+    deckboy::libav::findPicture(src->fmt, &codec);
   if (src->streamIndex < 0 || !codec) {
     closeMotionSource(src);
     return nullptr;

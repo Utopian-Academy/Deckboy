@@ -6964,6 +6964,10 @@ the clip is not there any more	片段已不在那裡
 the clip is damaged, or ffmpeg does not know its codec	片段已損壞，或ffmpeg不認識其編碼
 the computer ran out of memory	電腦記憶體不足
 the drive stopped answering	磁碟停止回應
+no fields in the file yet	檔案中還沒有欄位
+no fields in what the address sent	該位址傳來的內容中沒有欄位
+no such file	沒有這個檔案
+the address did not answer	該位址沒有回應
 the graphics card would not encode it	顯示卡無法編碼它
 ffmpeg said: {1}	ffmpeg提示：{1}
 the drive has {1} free, and this needs about {2}	磁碟剩餘 {1}，需要約 {2}

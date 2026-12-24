@@ -6971,6 +6971,10 @@ the clip is not there any more	クリップが見つかりません
 the clip is damaged, or ffmpeg does not know its codec	クリップが壊れているか、ffmpegが知らないコーデックです
 the computer ran out of memory	コンピューターのメモリが足りません
 the drive stopped answering	ドライブが応答しません
+no fields in the file yet	ファイルにまだ項目がありません
+no fields in what the address sent	アドレスから届いた内容に項目がありません
+no such file	ファイルがありません
+the address did not answer	アドレスが応答しませんでした
 the graphics card would not encode it	グラフィックカードがエンコードできませんでした
 ffmpeg said: {1}	ffmpegのメッセージ: {1}
 the drive has {1} free, and this needs about {2}	ドライブの空きは{1}、必要なのは約{2}です

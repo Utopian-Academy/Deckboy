@@ -6969,6 +6969,10 @@ the clip is not there any more	클립이 더 이상 없습니다
 the clip is damaged, or ffmpeg does not know its codec	클립이 손상되었거나 ffmpeg가 코덱을 모릅니다
 the computer ran out of memory	컴퓨터 메모리가 부족합니다
 the drive stopped answering	드라이브가 응답하지 않습니다
+no fields in the file yet	파일에 아직 필드가 없습니다
+no fields in what the address sent	주소가 보낸 내용에 필드가 없습니다
+no such file	파일이 없습니다
+the address did not answer	주소가 응답하지 않았습니다
 the graphics card would not encode it	그래픽 카드가 인코딩하지 못했습니다
 ffmpeg said: {1}	ffmpeg 메시지: {1}
 the drive has {1} free, and this needs about {2}	드라이브 여유는 {1}, 필요한 공간은 약 {2}입니다

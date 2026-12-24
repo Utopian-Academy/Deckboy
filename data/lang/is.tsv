@@ -6958,6 +6958,10 @@ the clip is not there any more	klippan er ekki lengur þar
 the clip is damaged, or ffmpeg does not know its codec	klippan er skemmd, eða ffmpeg þekkir ekki merkjamál hennar
 the computer ran out of memory	tölvan varð uppiskroppa með minni
 the drive stopped answering	drifið svarar ekki lengur
+no fields in the file yet	engir reitir í skránni enn
+no fields in what the address sent	engir reitir í því sem vistfangið sendi
+no such file	skráin er ekki til
+the address did not answer	vistfangið svaraði ekki
 the graphics card would not encode it	skjákortið vildi ekki kóða þetta
 ffmpeg said: {1}	ffmpeg segir: {1}
 the drive has {1} free, and this needs about {2}	drifið hefur {1} laus, og þetta þarf um {2}

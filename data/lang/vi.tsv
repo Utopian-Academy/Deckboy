@@ -6947,6 +6947,10 @@ the clip is not there any more	clip không còn ở đó nữa
 the clip is damaged, or ffmpeg does not know its codec	clip bị hỏng, hoặc ffmpeg không biết codec của nó
 the computer ran out of memory	máy tính hết bộ nhớ
 the drive stopped answering	ổ đĩa không còn phản hồi
+no fields in the file yet	chưa có trường nào trong tệp
+no fields in what the address sent	không có trường nào trong dữ liệu địa chỉ gửi
+no such file	không có tệp này
+the address did not answer	địa chỉ không phản hồi
 the graphics card would not encode it	card đồ họa không chịu mã hóa
 ffmpeg said: {1}	ffmpeg báo: {1}
 the drive has {1} free, and this needs about {2}	ổ còn trống {1}, mà cần khoảng {2}

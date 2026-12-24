@@ -6966,6 +6966,10 @@ the clip is not there any more	کلیپەکە چیتر لەوێ نییە
 the clip is damaged, or ffmpeg does not know its codec	کلیپەکە تێکچووە، یان ffmpeg کۆدێکەکەی ناناسێت
 the computer ran out of memory	میمۆریی کۆمپیوتەرەکە تەواو بوو
 the drive stopped answering	درایڤەکە لە وەڵامدانەوە وەستا
+no fields in the file yet	هێشتا هیچ خانەیەک لە فایلەکەدا نییە
+no fields in what the address sent	هیچ خانەیەک لەوەدا نییە کە ناونیشانەکە ناردی
+no such file	فایلی وا نییە
+the address did not answer	ناونیشانەکە وەڵامی نەدایەوە
 the graphics card would not encode it	کارتی گرافیک ئەوەی کۆد نەکرد
 ffmpeg said: {1}	ffmpeg دەڵێت: {1}
 the drive has {1} free, and this needs about {2}	درایڤەکە {1} بەتاڵی هەیە، و نزیکەی {2} پێویستە

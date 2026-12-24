@@ -6972,6 +6972,10 @@ the clip is not there any more	क्लिप अब वहाँ नहीं 
 the clip is damaged, or ffmpeg does not know its codec	क्लिप ख़राब है, या ffmpeg उसका कोडेक नहीं जानता
 the computer ran out of memory	कंप्यूटर की मेमोरी ख़त्म हो गई
 the drive stopped answering	ड्राइव ने जवाब देना बंद कर दिया
+no fields in the file yet	फ़ाइल में अभी कोई फ़ील्ड नहीं है
+no fields in what the address sent	पते ने जो भेजा उसमें कोई फ़ील्ड नहीं है
+no such file	ऐसी कोई फ़ाइल नहीं है
+the address did not answer	पते ने जवाब नहीं दिया
 the graphics card would not encode it	ग्राफ़िक्स कार्ड ने इसे एनकोड नहीं किया
 ffmpeg said: {1}	ffmpeg कहता है: {1}
 the drive has {1} free, and this needs about {2}	ड्राइव पर {1} खाली है, और लगभग {2} चाहिए

@@ -6883,6 +6883,10 @@ the clip is not there any more	de clip is er niet meer
 the clip is damaged, or ffmpeg does not know its codec	de clip is beschadigd, of ffmpeg kent de codec niet
 the computer ran out of memory	de computer heeft geen geheugen meer
 the drive stopped answering	de schijf reageert niet meer
+no fields in the file yet	nog geen velden in het bestand
+no fields in what the address sent	geen velden in wat het adres stuurde
+no such file	bestand bestaat niet
+the address did not answer	het adres antwoordde niet
 the graphics card would not encode it	de grafische kaart wilde het niet encoderen
 ffmpeg said: {1}	ffmpeg zegt: {1}
 the drive has {1} free, and this needs about {2}	de schijf heeft {1} vrij, en er is ongeveer {2} nodig

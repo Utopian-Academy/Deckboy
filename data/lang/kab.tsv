@@ -6898,6 +6898,10 @@ the clip is not there any more	aklip ur yelli ara dinna
 the clip is damaged, or ffmpeg does not know its codec	aklip yexṣer, neɣ ffmpeg ur yessin ara akudak-ines
 the computer ran out of memory	tekfa tkatut n uselkim
 the drive stopped answering	aḍebsi yeḥbes ur d-yettarra ara
+no fields in the file yet	ulac urtan deg ufaylu akka ar tura
+no fields in what the address sent	ulac urtan deg wayen i d-tuzen tansa
+no such file	ulac afaylu am wagi
+the address did not answer	tansa ur d-terri ara
 the graphics card would not encode it	takarḍa n udlif tugi ad t-tsettengel
 ffmpeg said: {1}	ffmpeg yenna-d: {1}
 the drive has {1} free, and this needs about {2}	aḍebsi yesɛa {1} d ilem, nesra azal n {2}

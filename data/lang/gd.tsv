@@ -6960,6 +6960,10 @@ the clip is not there any more	chan eil an cliop ann tuilleadh
 the clip is damaged, or ffmpeg does not know its codec	tha an cliop millte, no chan aithne do ffmpeg an codec aige
 the computer ran out of memory	ruith an coimpiutair a-mach à cuimhne
 the drive stopped answering	sguir an draibh de fhreagairt
+no fields in the file yet	chan eil raointean san fhaidhle fhathast
+no fields in what the address sent	chan eil raointean anns na chuir an seòladh
+no such file	chan eil faidhle mar sin ann
+the address did not answer	cha do fhreagair an seòladh
 the graphics card would not encode it	cha chòdaicheadh a' chairt ghrafaigeachd e
 ffmpeg said: {1}	thuirt ffmpeg: {1}
 the drive has {1} free, and this needs about {2}	tha {1} saor air an draibh, is tha mu {2} a dhìth

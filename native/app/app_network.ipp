@@ -7297,7 +7297,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
             // Allocation or file/path failures must not terminate the desk.
           }
           {
-            std::lock_guard<std::mutex> hold(state->lock);
+            std::lock_guard<std::mutex> ending(state->lock);
             closeSocket(client);
             state->sockets.erase(std::remove(state->sockets.begin(), state->sockets.end(), client), state->sockets.end());
           }

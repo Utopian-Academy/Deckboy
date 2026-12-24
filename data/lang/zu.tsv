@@ -6953,6 +6953,10 @@ the clip is not there any more	isiqeshana asisekho lapho
 the clip is damaged, or ffmpeg does not know its codec	isiqeshana sonakele, noma i-ffmpeg ayiyazi i-codec yaso
 the computer ran out of memory	inkumbulo yekhompyutha iphelile
 the drive stopped answering	idrayivu iyekile ukuphendula
+no fields in the file yet	azikho izinkambu efayelini okwamanje
+no fields in what the address sent	azikho izinkambu kulokho okuthunyelwe yikheli
+no such file	alikho ifayela elinjalo
+the address did not answer	ikheli aliphendulanga
 the graphics card would not encode it	ikhadi lezithombe alikubhalanga
 ffmpeg said: {1}	i-ffmpeg ithi: {1}
 the drive has {1} free, and this needs about {2}	idrayivu ino-{1} okhululekile, kudingeka cishe {2}

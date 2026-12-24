@@ -6924,6 +6924,10 @@ the clip is not there any more	e clip no t'ei mas
 the clip is damaged, or ffmpeg does not know its codec	e clip ta daña, of ffmpeg no conoce su codec
 the computer ran out of memory	e computer no tin memoria mas
 the drive stopped answering	e drive a stop di contesta
+no fields in the file yet	ainda no tin campo den e file
+no fields in what the address sent	no tin campo den loke e adres a manda
+no such file	e file no ta existi
+the address did not answer	e adres no a contesta
 the graphics card would not encode it	e kaarchi grafico no kier a codific'e
 ffmpeg said: {1}	ffmpeg ta bisa: {1}
 the drive has {1} free, and this needs about {2}	e drive tin {1} liber, y mester di mas o menos {2}

@@ -4,6 +4,7 @@
 // See LICENSE for details.
 
 #include "engine/direction_inproc.hpp"
+#include "engine/first_picture.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -89,7 +90,7 @@ bool decodeStills(const std::string& source, const std::vector<double>& times, i
   if (avformat_open_input(&in, source.c_str(), nullptr, nullptr) < 0) return false;
   struct Close { AVFormatContext*& f; ~Close() { avformat_close_input(&f); } } closeIn {in};
   if (avformat_find_stream_info(in, nullptr) < 0) return false;
-  const int v = av_find_best_stream(in, AVMEDIA_TYPE_VIDEO, -1, -1, nullptr, 0);
+  const int v = deckboy::libav::findPicture(in, nullptr);
   if (v < 0) return false;
   AVStream* st = in->streams[v];
   AVCodecContext* dec = openDecoder(st);
@@ -163,7 +164,7 @@ RemuxResult bakeDirectionInProcess(const std::string& source, const std::string&
   Owned o;
   if (avformat_open_input(&o.in, source.c_str(), nullptr, nullptr) < 0) return fail("cannot open the file");
   if (avformat_find_stream_info(o.in, nullptr) < 0) return fail("cannot read the file's streams");
-  const int v = av_find_best_stream(o.in, AVMEDIA_TYPE_VIDEO, -1, -1, nullptr, 0);
+  const int v = deckboy::libav::findPicture(o.in, nullptr);
   if (v < 0) return fail("no picture in the file");
   const int a = av_find_best_stream(o.in, AVMEDIA_TYPE_AUDIO, -1, v, nullptr, 0);
   AVStream* vst = o.in->streams[v];

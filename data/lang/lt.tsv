@@ -6697,6 +6697,10 @@ the clip is not there any more	klipo ten nebėra
 the clip is damaged, or ffmpeg does not know its codec	klipas sugadintas arba ffmpeg nežino jo kodeko
 the computer ran out of memory	kompiuteriui pritrūko atminties
 the drive stopped answering	diskas nebeatsako
+no fields in the file yet	faile dar nėra laukų
+no fields in what the address sent	adreso atsiųstuose duomenyse nėra laukų
+no such file	tokio failo nėra
+the address did not answer	adresas neatsakė
 the graphics card would not encode it	vaizdo plokštė atsisakė tai koduoti
 ffmpeg said: {1}	ffmpeg sako: {1}
 the drive has {1} free, and this needs about {2}	diske laisva {1}, o reikia apie {2}

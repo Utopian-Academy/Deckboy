@@ -6980,6 +6980,10 @@ the clip is not there any more	لم يعد المقطع موجوداً
 the clip is damaged, or ffmpeg does not know its codec	المقطع تالف، أو أن ffmpeg لا يعرف ترميزه
 the computer ran out of memory	نفدت ذاكرة الحاسوب
 the drive stopped answering	توقف القرص عن الاستجابة
+no fields in the file yet	لا توجد حقول في الملف بعد
+no fields in what the address sent	لا توجد حقول فيما أرسله العنوان
+no such file	لا يوجد ملف كهذا
+the address did not answer	لم يستجب العنوان
 the graphics card would not encode it	لم تقبل بطاقة الرسوميات ترميزه
 ffmpeg said: {1}	يقول ffmpeg: {1}
 the drive has {1} free, and this needs about {2}	المتاح على القرص {1}، والمطلوب نحو {2}

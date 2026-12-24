@@ -6983,6 +6983,10 @@ the clip is not there any more	کلیپ دیگر آنجا نیست
 the clip is damaged, or ffmpeg does not know its codec	کلیپ آسیب دیده، یا ffmpeg کدک آن را نمی‌شناسد
 the computer ran out of memory	حافظهٔ رایانه تمام شد
 the drive stopped answering	دیسک دیگر پاسخ نمی‌دهد
+no fields in the file yet	هنوز فیلدی در فایل نیست
+no fields in what the address sent	در آنچه نشانی فرستاد فیلدی نیست
+no such file	چنین فایلی نیست
+the address did not answer	نشانی پاسخ نداد
 the graphics card would not encode it	کارت گرافیک آن را رمز نکرد
 ffmpeg said: {1}	ffmpeg می‌گوید: {1}
 the drive has {1} free, and this needs about {2}	{1} روی دیسک آزاد است و حدود {2} لازم است

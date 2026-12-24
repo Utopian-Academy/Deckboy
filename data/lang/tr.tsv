@@ -6957,6 +6957,10 @@ the clip is not there any more	klip artık orada değil
 the clip is damaged, or ffmpeg does not know its codec	klip bozuk ya da ffmpeg kodeğini tanımıyor
 the computer ran out of memory	bilgisayarın belleği bitti
 the drive stopped answering	sürücü yanıt vermiyor
+no fields in the file yet	dosyada henüz alan yok
+no fields in what the address sent	adresin gönderdiğinde alan yok
+no such file	böyle bir dosya yok
+the address did not answer	adres yanıt vermedi
 the graphics card would not encode it	ekran kartı bunu kodlamadı
 ffmpeg said: {1}	ffmpeg diyor ki: {1}
 the drive has {1} free, and this needs about {2}	sürücüde {1} boş, yaklaşık {2} gerekiyor

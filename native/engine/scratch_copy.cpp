@@ -4,6 +4,7 @@
 // See LICENSE for details.
 
 #include "engine/scratch_copy.hpp"
+#include "engine/first_picture.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -84,7 +85,7 @@ ScratchNeed scratchNeed(const std::string& source, std::string* why) {
     if (why) *why = "cannot open the file";
     return ScratchNeed::Refused;
   }
-  const int v = av_find_best_stream(in, AVMEDIA_TYPE_VIDEO, -1, -1, nullptr, 0);
+  const int v = deckboy::libav::findPicture(in, nullptr);
   ScratchNeed need = ScratchNeed::NoPicture;
   if (v >= 0 && !(in->streams[v]->disposition & AV_DISPOSITION_ATTACHED_PIC)) need = needOf(in->streams[v], why);
   avformat_close_input(&in);
@@ -106,7 +107,7 @@ ScratchCopyResult makeScratchCopy(const std::string& source, const std::string& 
     if (avformat_open_input(&c.in, source.c_str(), nullptr, nullptr) < 0) return fail("cannot open the file");
     if (avformat_find_stream_info(c.in, nullptr) < 0) return fail("cannot read the file's streams");
     const AVCodec* codec = nullptr;
-    const int v = av_find_best_stream(c.in, AVMEDIA_TYPE_VIDEO, -1, -1, &codec, 0);
+    const int v = deckboy::libav::findPicture(c.in, &codec);
     if (v < 0 || !codec) return fail("no picture in the file");
     for (unsigned i = 0; i < c.in->nb_streams; ++i) {
       if (static_cast<int>(i) != v) c.in->streams[i]->discard = AVDISCARD_ALL;

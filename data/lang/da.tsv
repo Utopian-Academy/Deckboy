@@ -6889,6 +6889,10 @@ the clip is not there any more	klippet er der ikke længere
 the clip is damaged, or ffmpeg does not know its codec	klippet er beskadiget, eller ffmpeg kender ikke dets codec
 the computer ran out of memory	computeren løb tør for hukommelse
 the drive stopped answering	drevet svarer ikke længere
+no fields in the file yet	ingen felter i filen endnu
+no fields in what the address sent	ingen felter i det, adressen sendte
+no such file	filen findes ikke
+the address did not answer	adressen svarede ikke
 the graphics card would not encode it	grafikkortet ville ikke kode det
 ffmpeg said: {1}	ffmpeg siger: {1}
 the drive has {1} free, and this needs about {2}	drevet har {1} fri, og der skal bruges ca. {2}

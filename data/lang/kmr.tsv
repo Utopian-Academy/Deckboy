@@ -6955,6 +6955,10 @@ the clip is not there any more	klîp êdî ne li wir e
 the clip is damaged, or ffmpeg does not know its codec	klîp xerabûyî ye, an ffmpeg kodeka wê nas nake
 the computer ran out of memory	bîra kompîturê qediya
 the drive stopped answering	ajoker êdî bersivê nade
+no fields in the file yet	hêj qad di pelê de tune ne
+no fields in what the address sent	di tiştê ku navnîşanê şandî de qad tune ne
+no such file	pelek wisa tune
+the address did not answer	navnîşanê bersiv neda
 the graphics card would not encode it	karta grafîkê ew kod nekir
 ffmpeg said: {1}	ffmpeg dibêje: {1}
 the drive has {1} free, and this needs about {2}	li ser ajokerê {1} vala ye, û nêzî {2} hewce ye

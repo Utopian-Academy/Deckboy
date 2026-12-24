@@ -6964,6 +6964,10 @@ the clip is not there any more	leike ei ole enää paikallaan
 the clip is damaged, or ffmpeg does not know its codec	leike on vioittunut, tai ffmpeg ei tunne sen koodekkia
 the computer ran out of memory	tietokoneen muisti loppui
 the drive stopped answering	levy lakkasi vastaamasta
+no fields in the file yet	tiedostossa ei ole vielä kenttiä
+no fields in what the address sent	osoitteen lähettämässä ei ole kenttiä
+no such file	tiedostoa ei ole
+the address did not answer	osoite ei vastannut
 the graphics card would not encode it	näytönohjain ei suostunut koodaamaan sitä
 ffmpeg said: {1}	ffmpeg sanoo: {1}
 the drive has {1} free, and this needs about {2}	levyllä on vapaana {1}, ja tarvitaan noin {2}

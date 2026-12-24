@@ -216,6 +216,19 @@
     return std::to_string(cue.audioTrack + 1) + " of " + std::to_string(std::max(1, cue.audioTrackCount));
   }
 
+  // The file's sound tracks, as they are now. Asked of the drive first, for no
+  // longer than a TAKE asks: one that has gone silent is refused at once and not
+  // after the whole wait, and the show plays on.
+  std::optional<std::vector<deckboy::core::media::AudioStreamInfo>> audioStreamsNow(const std::string& path) {
+    fileLook_.refresh({path}, nowSeconds(), 0.25);
+    const auto answer = fileLook_.look(path, nowSeconds());
+    if (answer == deckboy::core::FileLook::Answer::Silent || answer == deckboy::core::FileLook::Answer::Waiting) {
+      triggerToast("the drive stopped answering", ToastKind::Warning, kToastReadableMs);
+      return std::nullopt;
+    }
+    return deckboy::core::media::probeAudioStreamsWithin(path, 1.5);
+  }
+
   bool selectAudioTrackMode(int track, int mode,
                             const std::vector<deckboy::core::media::AudioStreamInfo>* streams = nullptr) {
     Cue* cue = selectedCueMutable();
@@ -225,7 +238,7 @@
     // a second time on the desk thread (and possibly seeing another version).
     std::optional<std::vector<deckboy::core::media::AudioStreamInfo>> probed;
     if (!streams) {
-      probed = deckboy::core::media::probeAudioStreams(cue->path);
+      probed = audioStreamsNow(cue->path);
       if (probed) { streams = &*probed; }
     }
     if (!streams || streams->empty() || track < 0 || track >= static_cast<int>(streams->size())) return false;
@@ -259,7 +272,7 @@
   void cycleSelectedAudioTrack() {
     Cue* cue = selectedCueMutable();
     if (!cue) return;
-    const auto streams = deckboy::core::media::probeAudioStreams(cue->path);
+    const auto streams = audioStreamsNow(cue->path);
     if (!streams || streams->empty()) return;
     const int count = static_cast<int>(streams->size());
     const bool allMono = count >= 2 && count <= kMaxCueAudioSources && std::all_of(streams->begin(), streams->end(),

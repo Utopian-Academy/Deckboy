@@ -11,6 +11,8 @@
 #if DECKBOY_INPROC_DECODE
 
 #include "engine/libav_decoder.hpp"
+#include "engine/first_picture.hpp"
+#include "engine/guarded_file.hpp"
 #include "engine/hap_decoder.hpp"
 #include "engine/stage_timings.hpp"
 
@@ -472,6 +474,7 @@ struct VideoPipeline::Impl {
   bool hapMode = false;
   std::vector<std::uint8_t> hapRgba;
 
+  std::unique_ptr<GuardedFile> guard;   // the file, when it is on a network drive; closed after fmtCtx
   AVFormatContext* fmtCtx = nullptr;
   AVCodecContext* codecCtx = nullptr;
   AVBufferRef* hwDevice = nullptr;
@@ -516,6 +519,7 @@ struct VideoPipeline::Impl {
     if (packet) { av_packet_free(&packet); }
     if (codecCtx) { avcodec_free_context(&codecCtx); }
     if (fmtCtx) { avformat_close_input(&fmtCtx); }
+    guard.reset();
     if (hwDevice) { av_buffer_unref(&hwDevice); }
     streamIndex = -1;
     zeroCopy = false;
@@ -643,7 +647,7 @@ struct VideoPipeline::Impl {
     }
     fmtCtx->interrupt_callback.callback = &Impl::interruptCb;
     fmtCtx->interrupt_callback.opaque = this;
-    if (avformat_open_input(&fmtCtx, params.path.c_str(), nullptr, nullptr) < 0) {
+    if (openMedia(&fmtCtx, params.path, interrupt, guard) < 0) {
       fmtCtx = nullptr;  // avformat_open_input frees on failure
       return false;
     }
@@ -651,7 +655,7 @@ struct VideoPipeline::Impl {
       return false;
     }
     const AVCodec* codec = nullptr;
-    streamIndex = av_find_best_stream(fmtCtx, AVMEDIA_TYPE_VIDEO, -1, -1, &codec, 0);
+    streamIndex = findPicture(fmtCtx, &codec);
     if (streamIndex < 0 || !codec) {
       return false;
     }
@@ -1479,6 +1483,7 @@ struct MonoAudioJoin {
   // the canceller must not have to look at the join's object or its pointer.
   const std::atomic<bool>& interrupted;
   explicit MonoAudioJoin(const std::atomic<bool>& stop) : interrupted(stop) {}
+  std::unique_ptr<GuardedFile> guard;   // the file, when it is on a network drive; closed after format
   AVFormatContext* format = nullptr;
   AVFilterGraph* graph = nullptr;
   AVFilterContext* sink = nullptr;
@@ -1498,6 +1503,7 @@ struct MonoAudioJoin {
     avfilter_graph_free(&graph);
     sink = nullptr;
     avformat_close_input(&format);
+    guard.reset();
     pending.clear(); offset = 0; eof = false;
   }
   bool open(const AudioOpenParams& p) {
@@ -1509,7 +1515,7 @@ struct MonoAudioJoin {
     format->interrupt_callback = {[](void* ctx) {
       return static_cast<MonoAudioJoin*>(ctx)->interrupted.load() ? 1 : 0;
     }, this};
-    if (avformat_open_input(&format, p.path.c_str(), nullptr, nullptr) < 0 ||
+    if (openMedia(&format, p.path, interrupted, guard) < 0 ||
         avformat_find_stream_info(format, nullptr) < 0) return false;
     origin = format->start_time == AV_NOPTS_VALUE ? 0.0
       : static_cast<double>(format->start_time) / AV_TIME_BASE;
@@ -1655,6 +1661,7 @@ struct AudioPipeline::Impl {
   // remain valid until after the join itself has been destroyed.
   std::unique_ptr<MonoAudioJoin> monoJoin;
 
+  std::unique_ptr<GuardedFile> guard;   // the file, when it is on a network drive; closed after fmtCtx
   AVFormatContext* fmtCtx = nullptr;
   AVCodecContext* codecCtx = nullptr;
   AVPacket* packet = nullptr;
@@ -1708,6 +1715,7 @@ struct AudioPipeline::Impl {
     if (packet) { av_packet_free(&packet); }
     if (codecCtx) { avcodec_free_context(&codecCtx); }
     if (fmtCtx) { avformat_close_input(&fmtCtx); }
+    guard.reset();
     streamIndex = -1;
     drainSent = false;
     finished = false;
@@ -1764,7 +1772,7 @@ struct AudioPipeline::Impl {
     }
     fmtCtx->interrupt_callback.callback = &Impl::interruptCb;
     fmtCtx->interrupt_callback.opaque = this;
-    if (avformat_open_input(&fmtCtx, params.path.c_str(), nullptr, nullptr) < 0) {
+    if (openMedia(&fmtCtx, params.path, interrupt, guard) < 0) {
       fmtCtx = nullptr;
       return false;
     }
@@ -2601,7 +2609,7 @@ int fileHdrTransfer(const std::string& path, bool* tenBit420) {
   if (avformat_open_input(&ctx, path.c_str(), nullptr, nullptr) < 0) return 0;
   int transfer = 0;
   if (avformat_find_stream_info(ctx, nullptr) >= 0) {
-    const int index = av_find_best_stream(ctx, AVMEDIA_TYPE_VIDEO, -1, -1, nullptr, 0);
+    const int index = findPicture(ctx, nullptr);
     if (index >= 0) {
       const AVColorTransferCharacteristic trc = ctx->streams[index]->codecpar->color_trc;
       transfer = trc == AVCOL_TRC_SMPTE2084 ? 1 : trc == AVCOL_TRC_ARIB_STD_B67 ? 2 : 0;

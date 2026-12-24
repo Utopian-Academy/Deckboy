@@ -16,6 +16,7 @@
 #include <utility>
 #include <vector>
 
+#include "core/file_look.hpp"   // runDetached
 #include "core/subprocess.hpp"
 #include "core/utils.hpp"
 #include "platform/pdf_import.hpp"
@@ -291,6 +292,16 @@ std::optional<std::vector<AudioStreamInfo>> probeAudioStreams(const fs::path& pa
 #else
   return std::nullopt;
 #endif
+}
+
+std::optional<std::vector<AudioStreamInfo>> probeAudioStreamsWithin(const fs::path& path, double seconds) {
+  auto asked = deckboy::core::runDetached([path]() { return probeAudioStreams(path); });
+  if (asked.wait_for(std::chrono::duration<double>(seconds)) != std::future_status::ready) return std::nullopt;
+  try {
+    return asked.get();
+  } catch (...) {
+    return std::nullopt;
+  }
 }
 
 std::optional<Cue> probeCue(const fs::path& mediaPath) {

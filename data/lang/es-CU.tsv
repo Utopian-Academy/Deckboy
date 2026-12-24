@@ -6920,6 +6920,10 @@ the clip is not there any more	el clip ya no está
 the clip is damaged, or ffmpeg does not know its codec	el clip está dañado, o ffmpeg no conoce su códec
 the computer ran out of memory	la computadora se quedó sin memoria
 the drive stopped answering	el disco dejó de responder
+no fields in the file yet	todavía no hay campos en el archivo
+no fields in what the address sent	no hay campos en lo que mandó la dirección
+no such file	no existe ese archivo
+the address did not answer	la dirección no respondió
 the graphics card would not encode it	la tarjeta gráfica no quiso codificarlo
 ffmpeg said: {1}	ffmpeg dice: {1}
 the drive has {1} free, and this needs about {2}	el disco tiene {1} libres, y hacen falta unos {2}

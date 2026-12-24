@@ -6862,6 +6862,10 @@ the clip is not there any more	ʻaʻohe klipa ma laila i kēia manawa
 the clip is damaged, or ffmpeg does not know its codec	ua pōʻino ke klipa, a i ʻole ʻaʻole ʻike ʻo ffmpeg i kona codec
 the computer ran out of memory	ua pau ka hoʻomanaʻo o ke kamepiula
 the drive stopped answering	ua kū ka pane ʻana o ka pā
+no fields in the file yet	ʻaʻohe kahua i ka faila i kēia manawa
+no fields in what the address sent	ʻaʻohe kahua i ka mea i hoʻouna ʻia mai e ka helu wahi
+no such file	ʻaʻohe faila like
+the address did not answer	ʻaʻole i pane mai ka helu wahi
 the graphics card would not encode it	ʻaʻole i ʻae ka pepa kiʻi e hoʻopāʻālua
 ffmpeg said: {1}	ʻōlelo ʻo ffmpeg: {1}
 the drive has {1} free, and this needs about {2}	{1} i kaʻawale ma ka pā, a pono ma kahi o {2}

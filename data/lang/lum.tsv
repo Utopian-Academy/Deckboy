@@ -6982,6 +6982,10 @@ the clip is not there any more	vekisa va kae novt
 the clip is damaged, or ffmpeg does not know its codec	vekisa kruso, va ffmpeg va sovi kodek
 the computer ran out of memory	jana va guratama
 the drive stopped answering	tirasa va holi
+no fields in the file yet	va hola ni ni graka
+no fields in what the address sent	va hola ni ni muna da kaehola
+no such file	va graka
+the address did not answer	kaehola va holi
 the graphics card would not encode it	vekajana va grawi nakae
 ffmpeg said: {1}	ffmpeg holi: {1}
 the drive has {1} free, and this needs about {2}	tirasa halti {1} vano, ka holti kae {2}

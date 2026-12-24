@@ -6900,6 +6900,10 @@ the clip is not there any more	ⴰⴽⵍⵉⴱ ⵓⵔ ⵙⵓⵍ ⴷⵉⵏⵏⴰ
 the clip is damaged, or ffmpeg does not know its codec	ⴰⴽⵍⵉⴱ ⵉⵅⵙⵔ, ⵏⵖⴷ ffmpeg ⵓⵔ ⵉⵙⵙⵉⵏ codec ⵏⵏⵙ
 the computer ran out of memory	ⵜⵙⵎⴷ ⵜⴽⵜⵉⵜ ⵏ ⵓⵎⵙⵙⵓⴷⵙ
 the drive stopped answering	ⵉⴱⴷⴷ ⵓⴹⴱⵙⵉ ⵓⵔ ⴰⵔ ⵉⵜⵜⵔⴰⵔ
+no fields in the file yet	ⵓⵔ ⵜⴰ ⵍⵍⵉⵏⵜ ⵜⵖⵓⵍⵉⵡⵉⵏ ⴳ ⵓⴼⴰⵢⵍⵓ
+no fields in what the address sent	ⵓⵔ ⵍⵍⵉⵏⵜ ⵜⵖⵓⵍⵉⵡⵉⵏ ⴳ ⵎⴰⵢⴷ ⵜⵓⵣⵏ ⵜⴰⵏⵙⴰ
+no such file	ⵓⵔ ⵉⵍⵍⵉ ⵓⴼⴰⵢⵍⵓ ⴰⴷ
+the address did not answer	ⵓⵔ ⵜⵔⴰⵔ ⵜⴰⵏⵙⴰ
 the graphics card would not encode it	ⵜⵓⴳⵉ ⵜⴽⴰⵕⴹⴰ ⵏ ⵓⴷⵍⵉⴼ ⴰⴷ ⵜ ⵜⵙⵏⴳⵍⵎ
 ffmpeg said: {1}	ⵉⵏⵏⴰ ffmpeg: {1}
 the drive has {1} free, and this needs about {2}	ⴰⴹⴱⵙⵉ ⴷⴰⵔⵙ {1} ⵢⵓⵔⴰⵏ, ⵉⵅⵚⵚⴰ ⴰⵣⴰⵍ ⵏ {2}

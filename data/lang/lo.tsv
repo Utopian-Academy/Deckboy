@@ -6874,6 +6874,10 @@ the clip is not there any more	ຄລິບບໍ່ຢູ່ບ່ອນນັ�
 the clip is damaged, or ffmpeg does not know its codec	ຄລິບເສຍຫາຍ, ຫຼື ffmpeg ບໍ່ຮູ້ຈັກໂຄເດັກ
 the computer ran out of memory	ຄອມພິວເຕີໝົດໜ່ວຍຄວາມຈຳ
 the drive stopped answering	ໄດຣເຊົາຕອບ
+no fields in the file yet	ຍັງບໍ່ມີຊ່ອງຂໍ້ມູນໃນໄຟລ໌
+no fields in what the address sent	ບໍ່ມີຊ່ອງຂໍ້ມູນໃນສິ່ງທີ່ທີ່ຢູ່ສົ່ງມາ
+no such file	ບໍ່ມີໄຟລ໌ນີ້
+the address did not answer	ທີ່ຢູ່ບໍ່ໄດ້ຕອບ
 the graphics card would not encode it	ກາດຈໍບໍ່ຍອມເຂົ້າລະຫັດ
 ffmpeg said: {1}	ffmpeg ບອກວ່າ: {1}
 the drive has {1} free, and this needs about {2}	ໄດຣຫວ່າງ {1}, ຕ້ອງການປະມານ {2}

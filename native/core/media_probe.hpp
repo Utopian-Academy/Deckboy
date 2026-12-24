@@ -34,6 +34,9 @@ struct AudioStreamInfo {
   std::string name;
 };
 std::optional<std::vector<AudioStreamInfo>> probeAudioStreams(const dbfs::path& path);
+// The same for the main thread: gives up after `seconds`, so a drive that went
+// silent cannot hold the desk. The question carries on by itself and is dropped.
+std::optional<std::vector<AudioStreamInfo>> probeAudioStreamsWithin(const dbfs::path& path, double seconds);
 
 bool isImagePath(const dbfs::path& path);
 bool isMidiFilePath(const dbfs::path& path);

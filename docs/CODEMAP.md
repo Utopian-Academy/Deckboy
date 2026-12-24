@@ -58,6 +58,9 @@ bodies of App**, not separate translation units. The whole app plus engine is
 | `app/app_media_convert.ipp` | 1,150 | The media converter's queue, still of a frame, HAP/datamosh prep, direction and upscale jobs (included by `app_cue_mgmt.ipp`) |
 | `app/app_encoder_page.ipp` | 1,800 | Settings > Encoder: the page, its presets, watch folders, before and after, the play test, and what happens to a cue when its copy is ready (included by `app_cue_mgmt.ipp`) |
 | `core/file_look.hpp` | 200 | Is the file there, how big, how much room: asked on a thread per drive, so a share that dropped out cannot stop the desk (`fileLook_`) |
+| `core/mounts.hpp` | 150 | Which drive a path is on, from the system's table of mounts and never by asking the drive |
+| `engine/guarded_file.hpp` | 240 | The in-process decoders' reads of a file on a network drive, on a thread STOP and TAKE can leave behind |
+| `engine/first_picture.hpp` | 40 | Which of a file's video streams is its picture: the first, as in the ffmpeg pipe |
 | `app/app_remote_command.ipp` | 2,100 | `handleRemoteCommand()` text-command dispatcher (Companion/OSC/HyperDeck all funnel here) |
 | `app/app_render_settings.ipp` | 5,500 | Settings modal render |
 | `app/app_settings_actions.ipp` | 3,000 | `handleSettingsClick` Part1/2/3 and the phone, sync and no-screen handlers (included by `app_render_settings.ipp`) |
