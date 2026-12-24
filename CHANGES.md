@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: the desk limits concurrent Pocket media transfers to three, even during a burst of requests. Refusals use the existing remote reply queue instead of creating transfer threads, and stalled filesystem reads no longer retain a destroyed desk at shutdown.
+
 - Fixed: Pocket backup keeps separate copies of clips with the same filename from different folders or desks, so a failover cannot silently play the other clip. In-flight downloads cannot replace a newer backup show, and a failed file replacement leaves the previous copy intact.
 
 ### Cue endings

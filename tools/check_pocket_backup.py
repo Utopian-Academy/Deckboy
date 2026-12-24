@@ -28,6 +28,7 @@ import re
 import signal
 import socket
 import subprocess
+import struct
 import sys
 import tempfile
 import time
@@ -55,6 +56,13 @@ def clips(folder):
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"color=c={colour}:s=320x180:r=25:d=90",
                         "-f", "lavfi", "-i", f"sine=f={440 * (i + 1)}:r=48000:d=90", "-c:v", "libx264",
                         "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(path)], check=True)
+        if i == 0:
+            # A valid, unused MP4 free atom makes this file larger than a
+            # TCP send buffer without adding minutes of encoded content.
+            with path.open("ab") as f:
+                size = 16 * 1024 * 1024
+                f.write(struct.pack(">I4s", size, b"free"))
+                f.truncate(f.tell() + size - 8)
         out.append(path)
     return out
 
@@ -79,6 +87,33 @@ def ask(port, text, timeout=5.0):
         except socket.timeout:
             pass
     return data.decode(errors="replace")
+
+
+def stalled_media_requests(port, cue_id):
+    """Keep three real file transfers blocked without blocking the desk."""
+    peers = []
+    try:
+        for _ in range(3):
+            peer = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            peers.append(peer)
+            peer.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4096)
+            peer.settimeout(5)
+            peer.connect(("127.0.0.1", port))
+            peer.sendall(f"SYNC MEDIA {cue_id}\n".encode())
+            head = bytearray()
+            while not head.endswith(b"\n") and len(head) < 1024:
+                byte = peer.recv(1)
+                if not byte:
+                    break
+                head.extend(byte)
+            if not head.startswith(b"OK MEDIA "):
+                raise RuntimeError(f"transfer did not start: {head!r}")
+        note("a fourth media request is refused without blocking",
+             "three phones are already fetching" in ask(port, f"SYNC MEDIA {cue_id}"))
+        note("desk still answers remote control during blocked transfers", ask(port, "PING").startswith("OK"))
+    finally:
+        for peer in peers:
+            peer.close()
 
 
 def fields(line):
@@ -234,6 +269,11 @@ def main():
         sent = [p.read_text(errors="replace") for p in (work / "run" / "state" / "carried").glob("*.deckboy")]
         note("the copy holds the playlists alone (no desk settings or passphrases)",
              sent and all("9731" not in t and "deck\t" in t for t in sent) and "9731" not in text, len(sent))
+        red_ids = [parts[19] for line in (sent[0] if sent else "").splitlines()
+                   if line.startswith("cue\t") and len(parts := line.split("\t")) > 19 and parts[3] == "red"]
+        note("the desk published the first cue for media fetch", bool(red_ids))
+        if red_ids:
+            stalled_media_requests(db.port, red_ids[0])
         note("output dark and sound at 0 before anything plays",
              st["output"].get("dark") == "on" and st["output"].get("sound") == "0", st["output"])
         deadline = time.monotonic() + 5
