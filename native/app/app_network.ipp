@@ -3699,20 +3699,34 @@ html,body{width:100%;height:100%;overflow:hidden}
   // The encode queue, readable from a script or Companion. Progress is a
   // percentage, or "--" before ffmpeg has reported anything. MAIN THREAD ONLY:
   // it walks conversionJobs_.
+  static std::string encoderEtaToken(double seconds) {
+    return seconds < 0.0 ? std::string("--") : std::to_string(static_cast<long long>(std::ceil(seconds)));
+  }
   std::string buildEncoderStatusSnapshot() const {
     {
       std::string reply = "DECKBOY_0.01 encoder jobs=" +
                           std::to_string(static_cast<int>(conversionJobs_.size())) +
                           " concurrency=" + std::to_string(encoderConcurrency_) +
-                          (encoderQueuePaused_ ? " paused=on" : " paused=off") + "\n";
-      for (const auto& job : conversionJobs_) {
+                          (encoderQueuePaused_ ? " paused=on" : " paused=off") +
+                          " eta=" + encoderEtaToken(encoderQueueSecondsLeft()) + " goal=" + encoderSettings_.goal +
+                          " format=" + (encoderSettings_.formatId.empty() ? std::string("auto") : encoderSettings_.formatId) + "\n";
+      for (std::size_t i = 0; i < conversionJobs_.size(); ++i) {
+        const auto& job = conversionJobs_[i];
         double pct = job.progress ? job.progress->load() : -1.0;
         const char* st = job.state == ConversionState::Running ? "running"
                        : job.state == ConversionState::Queued  ? "queued" : "done";
         reply += std::string("JOB state=") + st + " progress=" +
                  (pct < 0.0 ? std::string("--")
                             : std::to_string(static_cast<int>(pct * 100.0 + 0.5))) +
-                 " name=\"" + job.label + "\"\n";
+                 " name=\"" + job.label + "\" eta=" + encoderEtaToken(encoderSecondsLeft(i)) + "\n";
+      }
+      // What came of the last ones, newest first.
+      for (std::size_t i = 0; i < encoderDone_.size() && i < 20; ++i) {
+        const EncoderDone& done = encoderDone_[i];
+        const char* use = done.use == EncoderDone::Use::Switched ? "copy" : done.use == EncoderDone::Use::Original ? "original"
+                        : done.use == EncoderDone::Use::Waiting ? "waiting" : "none";
+        reply += std::string("DONE ok=") + (done.ok ? "1" : "0") + " cue=" + use + " name=\"" + done.label + "\" " +
+                 (done.ok ? "file=\"" + done.dest : "reason=\"" + done.reason) + "\"\n";
       }
       return reply;
     }
@@ -3734,7 +3748,7 @@ html,body{width:100%;height:100%;overflow:hidden}
     // without something saying so.
     if (upper == "HELP ALL" || upper == "HELP FULL" || upper == "?? ") {
       sendSnapshot(
-        "DECKBOY_0.01 every verb (449)\n"
+        "DECKBOY_0.01 every verb (453)\n"
         "ADDTIMER ALLGO ALLPAUSE ALLPLAY ALLSTOP ALLTAKE ANIM ANIMATION ARM AUDITION\n"
         "ARTNET ARTNETEVENT ARTNETPORT ART_NET_PORT ASCII ATEM ATEMEVENT\n"
         "ATEMTRIGGER AUDIO AUDIOCUE AUDIOENABLED AUDIOFX AUDIOGAIN AUDIOMONO\n"
@@ -3750,7 +3764,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "CUEIDSHORT CUENOTES CUESHORTID CUEXNEXT DATAMOSH DECK DECKADD DECKDEL DIRECTION\n"
         "DECKAUTOFADE DECKDIM DECKFADE DECKLINK DECKNEXT DECKOPACITY DECKREMOVE\n"
         "DECKPREV DECKPREVIOUS DELETE DIMMER DISPLAY DMX DMXARTNET DMXPORT\n"
-        "DMX_ARTNET DURATION ENCODE ENCODEALL ENCODEFORMAT ENCODEPAUSE\n"
+        "DMX_ARTNET DURATION ENCODE ENCODEALL ENCODEBACK ENCODECANCEL ENCODEFORMAT ENCODEGOAL ENCODEPAUSE ENCODESET\n"
         "ENCODEPRESET ENDACTION FADEIN FADEOUT FIND FINDCLEAR FINDNEXT\n"
         "FINDPREV FINDPREVIOUS FINDRESET FINDSTATUS FINDTAKE FULLSCREEN FX\n"
         "GO GOEND GOENDIN ENDALL GOGUARD GOTO GOTOTARGET GRAPHIC GROUP GROUPPRESET HEIGHT HOLD\n"

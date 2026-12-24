@@ -95,6 +95,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/media_probe.hpp"
 #include "core/watch_folder.hpp"
 #include "core/media_browser.hpp"
+#include "core/media_encode_run.hpp"
 #include "deckboy_version.hpp"
 #include "core/paths.hpp"
 #include "core/subprocess.hpp"
@@ -1732,23 +1733,10 @@ static std::string browserCueStatusSummary(BrowserStartPhase phase, bool live, c
 // body ABOVE where members are declared, and a parameter type has to be
 // visible at declaration (function bodies are a complete-class context,
 // parameter lists are not).
-// One row of the encode format matrix. The catalog below is curated (ffmpeg
-// exposes ~200 encoders, most meaningless for a cue deck) but AVAILABILITY is
-// probed from the local ffmpeg at runtime, never assumed: a portable build, a
-// distro package and a Homebrew build all ship different encoder sets, and a
-// format that is offered but cannot run just fails silently into "conversion
-// failed" with no explanation.
-struct EncoderFormat {
-  const char* id;          // stable token, used by the remote verb
-  const char* label;       // what the operator sees
-  const char* encoder;     // ffmpeg -c:v name, "" for audio-only formats
-  const char* audioEncoder;// ffmpeg -c:a name
-  const char* container;   // output extension, without the dot
-  const char* note;        // one line of why you would pick it
-  bool alpha;              // carries an alpha channel
-};
+// One row of the encoder's format matrix (core/media_encode.hpp).
+using EncoderFormat = deckboy::encode::Format;
 
-// Live state of one Timer cue. File scope for the same reason EncoderPreset is:
+// Live state of one Timer cue. File scope for the same reason EncoderFormat is:
 // the .ipp files are included into the class body above where members are
 // declared, so a type used as a RETURN or PARAMETER type there must already be
 // visible (function bodies are a complete-class context; signatures are not).
@@ -1833,42 +1821,6 @@ inline int synthKeyToSemitone(SDL_Keycode key) {
     default: return -1;
   }
 }
-
-enum class EncoderPreset {
-  DeliveryH264,      // the historical behaviour: NVENC, libx264 fallback
-  Proxy,             // 720p, fast, for scrubbing on weak machines
-  MatchSource,       // same raster, high quality, CPU only
-  DatamoshFriendly,  // no B-frames, no scene-cut keyframes, single reference
-};
-
-// Operator overrides for a conversion. Everything here defaults to "leave it
-// alone", so the encoder behaves exactly as before until something is changed.
-//
-// File scope for the same reason EncoderPreset is: the .ipp files are included
-// into the class body above where members are declared, so a type used as a
-// RETURN or PARAMETER type there must already be visible.
-struct EncoderOverrides {
-  // There is no universal quality knob -- x264/x265 take -crf, NVENC -cq,
-  // MPEG-4/MJPEG -qscale:v, VP9/AV1 -crf alongside -b:v 0, and ProRes/DNxHR
-  // only take profiles. So the operator sets an intent and each codec maps it
-  // onto whatever it actually has; a single "CRF" field would be a lie on
-  // more than half the catalogue.
-  enum class Rate {
-    Auto,     // the per-format default
-    Quality,  // constant quality, mapped per codec from quality0to100
-    Bitrate,  // constant bitrate, -b:v
-  };
-  Rate rate = Rate::Auto;
-  int quality0to100 = 65;        // higher = better picture, bigger file
-  int videoBitrateKbps = 8000;
-  int audioBitrateKbps = 0;      // 0 = the format's own default
-  double fps = 0.0;              // 0 = keep the source rate
-  int width = 0;                 // 0 = keep the source raster
-  int height = 0;
-  std::string outputDir;         // empty = _converted beside the show
-
-  bool touchesVideoRate() const { return rate != Rate::Auto; }
-};
 
 // Per-deck runtime state: the playback engine, audio device, and browser renderer.
 // Each deck has its own MediaEngine instance that handles video/audio decode
@@ -2424,6 +2376,7 @@ class App {
       std::error_code ec;
       hiddenSourcesFound_ = fs::exists(Paths::stateDir() / "found-sources", ec);
     }
+    loadEncoderSettings();   // the encoder page's settings, presets and watched folders
 #ifdef __APPLE__
     // NO SPACES FULLSCREEN ON macOS. A Space is entered and left through an
     // animated transition, and Deckboy also uses a mode-changing fullscreen
@@ -2888,6 +2841,7 @@ class App {
       }
     }
     pipOverlayRuntimes_.clear();
+    stopEncoderWorkers();
     for (auto& runtime : deckRuntimes_) {
       destroyDeckRuntime(runtime);
     }
@@ -9193,38 +9147,11 @@ class App {
   static constexpr int kSettingsActionOutputHdrSignal = 867;
   static constexpr int kSettingsActionLearnBasics = 868;   // MENU > LEARN THE BASICS (the tour)
   static constexpr int kSettingsActionVideoSubTabBase = 642; // 642–646 for 5 sub-tabs
-  static constexpr int kSettingsActionEncoderConvertAll = 647;
-  static constexpr int kSettingsActionEncoderAddFile = 648;
-  // Preset chips. 715-718 (656-701 and 715+ were the free blocks; 720 and 750
-  // are taken, so this sits in the 715 gap). Grep before allocating more.
-  static constexpr int kSettingsActionEncoderPresetDelivery = 715;
-  static constexpr int kSettingsActionEncoderPresetProxy = 716;
-  static constexpr int kSettingsActionEncoderPresetMatch = 717;
-  static constexpr int kSettingsActionEncoderPresetDatamosh = 718;
-  static constexpr int kSettingsActionEncoderPauseToggle = 719;
-  static constexpr int kSettingsActionEncoderCancelAll = 730;
-  // Per-row cancel, move up and hold for the (max 4) jobs the busy panel
-  // shows: 1540..1543, 1544..1547, 1548..1551. They were 731, 736 and 741,
-  // and seven controls allocated later inside those blocks (ATEM, HyperDeck,
-  // RESET DEFAULTS, NMC) ran the encoder's handler instead of their own.
-  // tools/audit_actions.py reads every block's width from its handler now.
-  static constexpr int kSettingsActionEncoderCancelRowBase = 1540;
-  static constexpr int kSettingsActionEncoderUpRowBase = 1544;
-  static constexpr int kSettingsActionEncoderHoldRowBase = 1548;
-  static constexpr int kSettingsActionEncoderMoshLook = 721;
-  // Encoder output overrides. 760-768; 750 was already taken, so this block
-  // starts clear of it. Next free after this is 769+.
-  static constexpr int kSettingsActionEncoderRateMode   = 760;
-  static constexpr int kSettingsActionEncoderQualityDec = 761;
-  static constexpr int kSettingsActionEncoderQualityInc = 762;
-  static constexpr int kSettingsActionEncoderFpsCycle   = 763;
-  static constexpr int kSettingsActionEncoderSizeCycle  = 764;
-  static constexpr int kSettingsActionEncoderOutDirPick = 765;
-  static constexpr int kSettingsActionEncoderOutDirClear = 766;
-  static constexpr int kSettingsActionEncoderAudioRate  = 767;
-  // One id per catalog row. 1400 block: clear of 715-734, 750 and the 800/20000
-  // ranges. Grep before allocating near it.
-  static constexpr int kSettingsActionEncoderFormatBase = 1400;
+  // The Encoder page hands out one id for each thing it draws that can be
+  // pressed (encoderHit in app_encoder_page.ipp): 9000..9399, a gap nothing
+  // else uses. tools/audit_actions.py checks that it stays one.
+  static constexpr int kSettingsActionEncoderHitBase = 9000;
+  static constexpr int kMaxEncoderHits = 400;
   static constexpr int kSettingsActionAudioDelayDec = 649;
   static constexpr int kSettingsActionAudioDelayInc = 650;
   static constexpr int kSettingsActionAudioChannelsCycle = 651;
@@ -9495,7 +9422,7 @@ class App {
   //
   // 722, not 715: the 700s are NOT one contiguous block. The NMOS ids stop at
   // 714 and the ENCODER ids start again at 715, so "next after NMOS" landed
-  // straight on kSettingsActionEncoderPresetDelivery -- which is the
+  // straight on an encoder button -- which is the
   // double-allocation that once silently killed whichever handler ran second.
   // audit_actions.py caught it. GREP THE VALUE before allocating another.
   static constexpr int kSettingsActionVjModeToggle = 722;
@@ -11902,10 +11829,8 @@ class App {
   // that is currently draining. Reset to 0 when the queue empties.
   int probeBatchTotal_ = 0;
   // What a many-file probe run found wrong, said ONCE when the run ends
-  // rather than as a toast per cue -- which blipped once for every heavy file.
-  int probeBatchPoorCount_ = 0;
+  // rather than as a toast per cue.
   int probeBatchUnreadableCount_ = 0;
-  std::string probeBatchFirstPoor_;
   // Set while a folder drop is being walked on a worker thread. The count is
   // what the walk has found so far, so the card counts up as it goes.
   std::atomic<bool> importScanBusy_ {false};
@@ -11927,11 +11852,18 @@ class App {
     std::string destPath;
     std::string label;    // cue name, shown on the busy panel
     ConversionState state = ConversionState::Queued;
-    EncoderPreset preset = EncoderPreset::DeliveryH264;
+    // An ordinary conversion: the file itself, whether the show has cues on
+    // it, the settings as they stood when it was queued, and what came of it
+    // (written by the worker, read once its future is ready).
+    std::string sourceFile;
+    bool inShow = false;
+    deckboy::encode::Settings settings;
+    std::shared_ptr<deckboy::encode::EncodeResult> result;
+    Uint64 startedAt = 0;
+    double megapixels = 0.0;   // how much picture there is, for the time left
     // Datamosh output sits BESIDE the original (the effect swaps between the
     // two), so completion sets cue.moshPath instead of repointing cue.path.
     bool keepsOriginal = false;
-    std::string formatId;   // catalog row this job encodes with
     // Held jobs are skipped by the scheduler until released. Distinct from the
     // whole-queue pause: this parks ONE job while the rest continue.
     bool held = false;
@@ -11964,13 +11896,11 @@ class App {
   // One at a time by default: encoding must never outbid playback for CPU
   // or for the drive the media is streaming off during a show.
   int encoderConcurrency_ = 1;
-  EncoderPreset encoderPreset_ = EncoderPreset::DeliveryH264;
-  std::string encoderFormatId_ = "h264";   // selected row of the format matrix
+  deckboy::encode::Settings encoderSettings_;   // what a clip without its own settings is made with
   // Which datamosh flavour the DATAMOSH preset prepares. Both are moshable;
   // they differ only in how the smear looks (see the catalog comment).
   bool moshClassicLook_ = false;   // Encoder-tab manual converts only; cue
                                    // datamosh reads Cue::datamoshLook instead
-  EncoderOverrides encoderOverrides_;  // quality/bitrate/fps/size/destination
   bool encoderQueuePaused_ = false;
   std::set<std::string> unreadablePaths_;  // probe returned nothing → offer convert
   // Waveform analysis cache (path → peaks vector)

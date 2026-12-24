@@ -6826,3 +6826,150 @@ speakers: laid out round the room	bilindgo: li dora salonê hatin rêzkirin
 Put every named output round the room: the first pair in front, the rest behind	Hemû derketinên navdar li dora salonê rêz bike: cota yekem li pêş, yên din li paş
 Where this cue stands in the room, the stage at the top: drag to move it	Ev cue li ku derê salonê ye, sahne li jor: bikişîne da ku bilivînî
 this build receives neither Syphon nor Spout	vê avakirinê ne Syphon ne jî Spout werdigire
+the encoder's settings could not be saved	mîhengên kodkerê nehatin tomarkirin
+ffmpeg stopped without saying why	ffmpeg bêyî ku sedemê bêje rawestiya
+The copy was thrown away: {1}	Kopî hat avêtin: {1}
+{1} was not converted: {2}	{1} nehat veguhertin: {2}
+{1} by {2}, {3} to {4}, checked	{1} bi {2}, {3} bû {4}, hat kontrolkirin
+{1} is ready and checked	{1} amade ye û hatiye kontrolkirin
+{1} (converted)	{1} (veguhertî)
+this cue plays its original file	ev cue pelê xwe yê orjînal dilîze
+the original file is not there any more	pelê orjînal êdî ne li wir e
+the cue is on air: try again when it has stopped	cue li ser hewayê ye: gava raweste dîsa biceribîne
+back to the original file; the copy is kept	vegera pelê orjînal; kopî tê parastin
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" dibe ku li vir nerm nelîze: li Mîheng > Kodker binêre
+not in the show	ne di showê de ye
+that is in the queue already	ew jixwe di rêzê de ye
+All files	Hemû pel
+set by the format	format diyar dike
+Automatic	Xweber
+type a number...	hejmarekê binivîse...
+Quality	Kalîte
+0 to 100, or a bitrate like 12 Mbps	0 heta 100, an bitrateke wek 12 Mbps
+this output's: {1}	ya vê derketinê: {1}
+type a size...	mezinahiyekê binivîse...
+like 1920x1080	wek 1920x1080
+The job picks	Kar hildibijêre
+this ffmpeg cannot make that format	ev ffmpeg nikare wî formatî çêbike
+save these settings...	van mîhengan tomar bike...
+delete {1}	{1} jê bibe
+Preset	Pêşmîheng
+a name for these settings	navek ji bo van mîhengan
+watch a folder...	peldankekê bişopîne...
+stop watching {1}	şopandina {1} rawestîne
+What lands in the folder is converted by itself	Tiştê ku dikeve peldankê bi xwe tê veguhertin
+Pick what you need. Every copy is checked against the original before a cue uses it.	Ya ku hewce dikî hilbijêre. Her kopî berî ku cue bi kar bîne bi ya orjînal re tê berawirdkirin.
+NEEDS IT	HEWCE NE
+ALL CLIPS	HEMÛ KLÎP
+QUEUE	RÊZ
+pick a clip	klîpekê hilbijêre
+waits for the queue	li benda rêzê ye
+trying a few seconds of it...	çend saniye tên ceribandin...
+BEFORE	BERÎ
+AFTER	PIŞTÎ
+WHOLE PICTURE	TEVAHIYA WÊNEYÎ
+CLOSE UP	JI NÊZ VE
+about {1}	nêzî {1}
+about {1} to make, by {2}; {3} free on the drive	çêkirin nêzî {1}, bi {2}; li ser ajokerê {3} vala
+No output here is HDR: "HDR to SDR" makes an easier file	Li vir tu derketin ne HDR e: "HDR ber SDR" pelekî siviktir çêdike
+Whole picture, no bars	Tevahiya wêneyî, bê şerît
+Whole picture, black bars	Tevahiya wêneyî, şerîtên reş
+Fill it, cut the edges	Tije bike, qeraxan bibire
+Stretch it	Bikişîne
+Keep HDR and 10-bit	HDR û 10-bit biparêze
+HDR to SDR	HDR ber SDR
+Always 10-bit	Her tim 10-bit
+The cue plays the copy	Cue kopiyê dilîze
+A new cue after it	Cueyeke nû li pey wê
+Only make the file	Tenê pelî çêbike
+Shape	Şikil
+Frame rate	Rêjeya çarçoveyan
+Color	Reng
+Graphics card	Karta grafîkê
+Made by	Çêker
+Then	Paşê
+Save in	Tomar bike li
+Beside the show	Li cem showê
+choose a folder...	peldankekê hilbijêre...
+Settings for	Mîheng ji bo
+EVERY CLIP	HER KLÎP
+ONLY THIS CLIP	TENÊ EV KLÎP
+CONVERT THIS CLIP	VÊ KLÎPÊ VEGUHERÎNE
+CONVERT ALL THAT NEED IT ({1})	HEMÛ YÊN HEWCE VEGUHERÎNE ({1})
+ADD FILES...	PELAN LÊ ZÊDE BIKE...
+WATCH A FOLDER	PELDANKÊ BIŞOPÎNE
+RESUME	BIDOMÎNE
+PAUSE	RAWESTÎNE
+{1} left	{1} maye
+Every clip plays well here.	Hemû klîp li vir baş dilîzin.
+Nothing is waiting.	Tiştek ne li bendê ye.
+Nothing has been made yet.	Hê tiştek nehatiye çêkirin.
+No video clips yet: ADD FILES, or import some.	Hê klîpa vîdyoyê tune: PELAN LÊ ZÊDE BIKE, an hinekan bîne.
+starting	dest pê dike
+held	hatiye girtin
+waiting	li bendê ye
+checking it against the original	bi ya orjînal re tê berawirdkirin
+take it off the list	ji lîsteyê derxe
+release this job	vî karî berde
+hold this job	vî karî bigire
+move earlier in the queue	di rêzê de pêş bixe
+RETRY	DÎSA BICERIBÎNE
+USE ORIGINAL	ORJÎNAL BI KAR BÎNE
+The cue goes back to its first file; the copy is kept	Cue vedigere pelê xwe yê yekem; kopî tê parastin
+USE COPY	KOPIYÊ BI KAR BÎNE
+ready; the cue changes when it leaves the air	amade ye; cue gava ji hewayê derkeve diguhere
+plays its copy	kopiya xwe dilîze
+in the queue	di rêzê de
+ffmpeg cannot read this file	ffmpeg nikare vî pelî bixwîne
+there is no picture in this file	di vî pelî de wêne tune
+there is no sound in this file	di vî pelî de deng tune
+This format has no transparency: see-through parts turn black.	Di vî formatî de zelalî tune: beşên zelal reş dibin.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR dibe SDR, wek ku Deckboy li ser ekrana SDR nîşan dide.
+This format cannot hold HDR: it becomes SDR.	Ev format nikare HDR hilgire: dibe SDR.
+the folder cannot be written to	di peldankê de nayê nivîsandin
+This format is 8-bit: smooth gradients may show steps.	Ev format 8-bit e: di derbasbûnên nerm de dibe ku pêlik xuya bibin.
+The clip is interlaced: the two fields are joined into whole frames.	Klîp hevgirtî ye: her du qad dibin çarçoveyên tam.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	Rêjeya çarçoveyên klîpê wek ya telefonê diguhere: ya kopiyê sabît e.
+Bigger than the original: this adds size, not detail.	Ji ya orjînal mezintir: mezinahiyê zêde dike, ne hûrgiliyê.
+DNxHR needs a picture of at least 256x120	DNxHR wêneyekî herî kêm 256x120 dixwaze
+Only the first sound track goes into this format.	Tenê rêça dengî ya yekem dikeve vî formatî.
+This format holds two sound channels: the others are mixed into them.	Di vî formatî de du kanalên dengî hene: yên din tê de tên tevlihevkirin.
+No graphics card here can encode this: the CPU does it.	Li vir tu karta grafîkê nikare vê kod bike: CPU dike.
+the new file cannot be read	pelê nû nayê xwendin
+the picture is {1}, not {2}	wêne {1} e, ne {2}
+it is {1} long, and the original is {2}	dirêjiya wê {1} ye, ya orjînal {2}
+it has {1} frames, and {2} were expected	{1} çarçove tê de hene, {2} dihatin hêvîkirin
+it runs at {1} fps, not {2}	bi {1} fps dixebite, ne {2}
+the transparency was lost	zelalî winda bû
+the ten-bit picture came out as eight	wêneyê 10-bit wek 8 derket
+the HDR was lost	HDR winda bû
+the sound is missing	deng tune
+it has {1} sound tracks, not {2}	{1} rêçên dengî hene, ne {2}
+sound track {1} has {2} channels, not {3}	di rêça dengî {1} de {2} kanal hene, ne {3}
+the sound is {1} long, and the original's is {2}	dirêjiya dengî {1} ye, ya orjînal {2}
+the picture does not match the original	wêne bi ya orjînal re li hev nayê
+the drive is full	ajoker tije ye
+Deckboy is not allowed to write there, or to read the clip	destûra Deckboy tune ku li wir binivîse, an klîpê bixwîne
+the clip is incomplete: it is still being copied, or its recording was cut off	klîp ne temam e: hê tê kopîkirin, an tomarkirin qut bûye
+the clip is not there any more	klîp êdî ne li wir e
+the clip is damaged, or ffmpeg does not know its codec	klîp xerabûyî ye, an ffmpeg kodeka wê nas nake
+the computer ran out of memory	bîra kompîturê qediya
+the drive stopped answering	ajoker êdî bersivê nade
+the graphics card would not encode it	karta grafîkê ew kod nekir
+ffmpeg said: {1}	ffmpeg dibêje: {1}
+the drive has {1} free, and this needs about {2}	li ser ajokerê {1} vala ye, û nêzî {2} hewce ye
+PLAY SMOOTHLY	BI NERMÎ BILÎZE
+The easiest file for any computer to play	Pelê herî hêsan ji bo her kompîturê
+KEEP TRANSPARENCY	ZELALIYÊ BIPARÊZE
+See-through parts stay see-through	Beşên zelal zelal dimînin
+JUMP AND REVERSE	BAZ BIDE Û VEGERÎNE
+Every frame whole: instant seeks, reverse	Her çarçove tam: baza yekser, lîstina berepaş
+SEND TO AN EDITOR	JI BO MONTAJÊ
+ProRes, full quality, all sound tracks	ProRes, kalîteya tam, hemû rêçên dengî
+SMALL FILE	PELÊ BIÇÛK
+To send or post: 1080p at most	Ji bo şandin an weşandinê: herî zêde 1080p
+SOUND ONLY	TENÊ DENG
+A 24-bit WAV of the clip's sound	WAVeke 24-bit a dengê klîpê
+ORIGINAL	ORJÎNAL
+decodes at {1}x here, and needs 2x	li vir bi {1}x vedike, û 2x hewce ye
+As it is	Wek ku ye

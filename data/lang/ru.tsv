@@ -6842,3 +6842,151 @@ speakers: laid out round the room	колонки: расставлены по з
 Put every named output round the room: the first pair in front, the rest behind	Расставить все именованные выходы по залу: первая пара спереди, остальные сзади
 Where this cue stands in the room, the stage at the top: drag to move it	Где этот cue стоит в зале, сцена сверху: перетащите, чтобы сдвинуть
 this build receives neither Syphon nor Spout	эта сборка не принимает ни Syphon, ни Spout
+the encoder's settings could not be saved	не удалось сохранить настройки кодировщика
+ffmpeg stopped without saying why	ffmpeg остановился и не сказал почему
+The copy was thrown away: {1}	Копия выброшена: {1}
+{1} was not converted: {2}	{1}: не преобразовано: {2}
+{1} by {2}, {3} to {4}, checked	{1}, кодировал {2}, {3} в {4}, проверено
+{1} is ready and checked	{1}: готово и проверено
+{1} (converted)	{1} (преобразовано)
+this cue plays its original file	этот cue играет свой исходный файл
+the original file is not there any more	исходного файла там больше нет
+the cue is on air: try again when it has stopped	cue в эфире: повтори, когда он остановится
+back to the original file; the copy is kept	снова исходный файл; копия сохранена
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" может идти здесь неплавно: смотри Настройки > Кодировщик
+not in the show	нет в шоу
+that is in the queue already	это уже в очереди
+All files	Все файлы
+set by the format	задаёт формат
+Automatic	Автоматически
+type a number...	введи число...
+Quality	Качество
+0 to 100, or a bitrate like 12 Mbps	0-100 или битрейт, например 12 Mbps
+this output's: {1}	как у этого выхода: {1}
+type a size...	введи размер...
+like 1920x1080	например 1920x1080
+The job picks	Решает задача
+this ffmpeg cannot make that format	этот ffmpeg не умеет создавать такой формат
+save these settings...	сохранить эти настройки...
+delete {1}	удалить {1}
+Preset	Пресет
+a name for these settings	имя для этих настроек
+watch a folder...	следить за папкой...
+stop watching {1}	не следить за {1}
+What lands in the folder is converted by itself	Всё, что попадает в папку, преобразуется само
+Pick what you need. Every copy is checked against the original before a cue uses it.	Выбери, что нужно. Каждая копия сверяется с оригиналом, прежде чем её возьмёт cue.
+NEEDS IT	НУЖНО
+ALL CLIPS	ВСЕ КЛИПЫ
+QUEUE	ОЧЕРЕДЬ
+pick a clip	выбери клип
+waits for the queue	ждёт очередь
+trying a few seconds of it...	проба нескольких секунд...
+BEFORE	ДО
+AFTER	ПОСЛЕ
+WHOLE PICTURE	ВЕСЬ КАДР
+CLOSE UP	КРУПНО
+about {1}	около {1}
+about {1} to make, by {2}; {3} free on the drive	около {1} работы, кодирует {2}; свободно на диске {3}
+No output here is HDR: "HDR to SDR" makes an easier file	Здесь нет выходов HDR: "HDR в SDR" даст файл полегче
+Format	Формат
+Whole picture, no bars	Весь кадр, без полей
+Whole picture, black bars	Весь кадр, чёрные поля
+Fill it, cut the edges	Заполнить, обрезать края
+Stretch it	Растянуть
+Keep HDR and 10-bit	Сохранить HDR и 10 бит
+HDR to SDR	HDR в SDR
+Always 10-bit	Всегда 10 бит
+The cue plays the copy	Cue играет копию
+A new cue after it	Новый cue после него
+Only make the file	Только создать файл
+Shape	Вписывание
+Frame rate	Частота кадров
+Color	Цвет
+Graphics card	Видеокарта
+Made by	Кодирует
+Then	Потом
+Save in	Сохранить в
+Beside the show	Рядом с шоу
+choose a folder...	выбрать папку...
+Settings for	Настройки для
+EVERY CLIP	ВСЕХ КЛИПОВ
+ONLY THIS CLIP	ТОЛЬКО ЭТОГО
+CONVERT THIS CLIP	ПРЕОБРАЗОВАТЬ ЭТОТ КЛИП
+CONVERT ALL THAT NEED IT ({1})	ПРЕОБРАЗОВАТЬ ВСЕ НУЖНЫЕ ({1})
+ADD FILES...	ДОБАВИТЬ...
+WATCH A FOLDER	СЛЕДИТЬ ЗА ПАПКОЙ
+RESUME	ДАЛЬШЕ
+PAUSE	ПАУЗА
+{1} left	осталось {1}
+Every clip plays well here.	Все клипы идут здесь хорошо.
+Nothing is waiting.	Ничего не ждёт.
+Nothing has been made yet.	Пока ничего не сделано.
+No video clips yet: ADD FILES, or import some.	Видеоклипов пока нет: ДОБАВИТЬ или импортируй.
+starting	запускается
+held	придержано
+waiting	ждёт
+checking it against the original	сверяется с оригиналом
+take it off the list	убрать из списка
+release this job	отпустить это задание
+hold this job	придержать это задание
+move earlier in the queue	сдвинуть вперёд в очереди
+RETRY	ПОВТОРИТЬ
+USE ORIGINAL	ВЕРНУТЬ ОРИГИНАЛ
+The cue goes back to its first file; the copy is kept	Cue вернётся к первому файлу; копия сохранится
+USE COPY	ВЗЯТЬ КОПИЮ
+ready; the cue changes when it leaves the air	готово; cue сменит файл, когда уйдёт из эфира
+plays its copy	играет свою копию
+in the queue	в очереди
+ffmpeg cannot read this file	ffmpeg не может прочитать этот файл
+there is no picture in this file	в этом файле нет картинки
+there is no sound in this file	в этом файле нет звука
+This format has no transparency: see-through parts turn black.	В этом формате нет прозрачности: прозрачное станет чёрным.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR станет SDR так, как Deckboy показывает его на экране SDR.
+This format cannot hold HDR: it becomes SDR.	Этот формат не вмещает HDR: он станет SDR.
+the folder cannot be written to	в папку нельзя записать
+This format is 8-bit: smooth gradients may show steps.	Этот формат 8-битный: на плавных переходах могут быть видны ступени.
+The clip is interlaced: the two fields are joined into whole frames.	Клип чересстрочный: два поля соединяются в целые кадры.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	Частота кадров клипа плавает, как у телефона: у копии она ровная.
+Bigger than the original: this adds size, not detail.	Больше оригинала: растёт размер, а не детали.
+DNxHR needs a picture of at least 256x120	для DNxHR нужна картинка не меньше 256x120
+Only the first sound track goes into this format.	В этот формат войдёт только первая звуковая дорожка.
+This format holds two sound channels: the others are mixed into them.	В этом формате два звуковых канала: остальные сводятся в них.
+No graphics card here can encode this: the CPU does it.	Ни одна видеокарта здесь этого не кодирует: работает CPU.
+the new file cannot be read	новый файл не читается
+the picture is {1}, not {2}	картинка {1}, а не {2}
+it is {1} long, and the original is {2}	длина {1}, а у оригинала {2}
+it has {1} frames, and {2} were expected	кадров {1}, а ожидалось {2}
+it runs at {1} fps, not {2}	идёт {1} fps, а не {2}
+the transparency was lost	прозрачность потеряна
+the ten-bit picture came out as eight	10-битная картинка вышла 8-битной
+the HDR was lost	HDR потерян
+the sound is missing	нет звука
+it has {1} sound tracks, not {2}	звуковых дорожек {1}, а не {2}
+sound track {1} has {2} channels, not {3}	в звуковой дорожке {1} каналов {2}, а не {3}
+the sound is {1} long, and the original's is {2}	длина звука {1}, а у оригинала {2}
+the picture does not match the original	картинка не совпадает с оригиналом
+the drive is full	диск заполнен
+Deckboy is not allowed to write there, or to read the clip	Deckboy не разрешено писать туда или читать клип
+the clip is incomplete: it is still being copied, or its recording was cut off	клип неполный: он ещё копируется, или запись оборвалась
+the clip is not there any more	клипа там больше нет
+the clip is damaged, or ffmpeg does not know its codec	клип повреждён, или ffmpeg не знает его кодек
+the computer ran out of memory	на компьютере кончилась память
+the drive stopped answering	диск перестал отвечать
+the graphics card would not encode it	видеокарта отказалась это кодировать
+ffmpeg said: {1}	ffmpeg сообщает: {1}
+the drive has {1} free, and this needs about {2}	на диске свободно {1}, а нужно около {2}
+PLAY SMOOTHLY	ИГРАТЬ ПЛАВНО
+The easiest file for any computer to play	Самый лёгкий файл для любого компьютера
+KEEP TRANSPARENCY	СОХРАНИТЬ ПРОЗРАЧНОСТЬ
+See-through parts stay see-through	Прозрачное остаётся прозрачным
+JUMP AND REVERSE	ПРЫЖКИ И РЕВЕРС
+Every frame whole: instant seeks, reverse	Каждый кадр целый: прыжки сразу, обратный ход
+SEND TO AN EDITOR	ДЛЯ МОНТАЖА
+ProRes, full quality, all sound tracks	ProRes, полное качество, все звуковые дорожки
+SMALL FILE	МАЛЕНЬКИЙ ФАЙЛ
+To send or post: 1080p at most	Отправить или выложить: не больше 1080p
+SOUND ONLY	ТОЛЬКО ЗВУК
+A 24-bit WAV of the clip's sound	24-битный WAV со звуком клипа
+ORIGINAL	ОРИГИНАЛ
+decodes at {1}x here, and needs 2x	декодируется здесь в {1}x, а нужно 2x
+As it is	Как есть

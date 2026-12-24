@@ -460,6 +460,84 @@ running, `WATCH <deck> <folder>` to set one, `WATCH <deck> OFF` to stop.
 
 ---
 
+### The media encoder
+
+**Settings > Encoder** makes a new copy of a clip: one that plays smoothly, one
+that keeps its see-through parts, one for an editor. Start from the job, on the
+first row:
+
+| Job | What it makes |
+|-----|---------------|
+| **Play smoothly** | H.264 in an MP4, the easiest file for any computer. An HDR or ten-bit clip becomes ten-bit H.265 instead, so it stays HDR, and one with see-through parts keeps them |
+| **Keep transparency** | A clip with see-through parts, still see-through (ProRes 4444) |
+| **Jump and reverse** | Every frame a whole picture: seeks land at once, and reverse is instant |
+| **Send to an editor** | ProRes at full quality, with every sound track |
+| **Small file** | H.264, 1080p at most, to send or post |
+| **Sound only** | A 24-bit WAV of the clip's sound |
+
+**What needs it.** A clip that looks heavy (a demanding codec, or bigger than
+1920x1080) is decoded for a few seconds when nothing is playing. Only one that
+comes out under twice real time **on this computer** is listed under NEEDS IT,
+with the figure: `decodes at 1.2x here, and needs 2x`. ALL CLIPS lists the rest.
+ADD FILES takes files that are not in the show.
+
+**See it first.** BEFORE and AFTER show the same moment of the clip as it is and
+as it will be, from a real trial encode of a few seconds. Drag the bar to look at
+another moment; CLOSE UP shows the middle pixel for pixel. Under them: what the
+clip is, what it becomes, about how big, about how long, and how much room the
+drive has. A line that starts with `!` is something the format cannot keep, said
+before you start.
+
+**Every copy is checked before a cue uses it.** It is made under a hidden name
+beside its final place, and then compared with the original: its length, how many
+frames, the frame rate, the size and shape, ten-bit, HDR and transparency where
+they should be kept, the number of sound tracks and their channels, and the
+picture and sound themselves at five moments. A copy that fails is thrown away,
+and DONE says why in plain words, for instance `it is 0:05.5 long, and the
+original is 0:12.0`. No cue ever changes to it. A copy never takes another
+file's name: two clips called `intro.mp4` make two files.
+
+**Then** decides what happens to a good one: the cue plays the copy, a new cue
+goes in after it, or only the file is made. A cue that is **on air** plays on and
+changes when it stops. **USE ORIGINAL**, on the DONE list, in the clip list and as
+ORIGINAL in the cue inspector, gives the cue its first file back. That way back
+is saved with the show, and the copy is kept.
+
+**The settings.** Everything starts at a sensible automatic choice.
+
+- **Format**, **Quality** (0 to 100, or a bitrate), **Size** (with this output's
+  size first) and **Frame rate**.
+- **Shape**, when the size has other proportions: whole picture without bars,
+  with black bars, filled with the edges cut, or stretched.
+- **Color**: *Keep HDR and 10-bit*, *HDR to SDR* (the same conversion Deckboy
+  shows on an SDR output), *8-bit SDR* or *Always 10-bit*.
+- **Made by**: Automatic uses the graphics card where it can encode the format
+  (NVIDIA, Intel Quick Sync, AMD, Apple, or VAAPI on Linux) and the CPU where it
+  cannot. If a card refuses a clip, the CPU makes it instead.
+- **Sound**, **Then** and **Save in**: `_converted/` beside the show unless you
+  choose a folder.
+
+**EVERY CLIP** settings are shared and stay on this computer. **ONLY THIS CLIP**
+gives the clip you are looking at its own. **PRESETS** keeps a set under a name
+of yours.
+
+**WATCH A FOLDER** converts whatever lands in a folder, with the settings as they
+are when you add it, into `_converted` inside it. Watching goes on after a
+restart, and a file whose copy is already there is not made again.
+
+**The queue** makes one clip at a time, below everything else in priority, so a
+show comes first. Each job keeps the settings it was queued with. `^` moves one
+earlier, `=` holds it, `x` takes it off.
+
+Companion: `ENCODE` (the selected cues), `ENCODEALL` (everything that needs it),
+`ENCODEGOAL play|alpha|scratch|editor|small|sound`, `ENCODESET <setting> <value>`
+(`format`, `rate`, `quality`, `kbps`, `audio`, `fps`, `size`, `shape`, `colour`,
+`depth`, `maker` or `after`), `ENCODEPRESET <name>` (delivery, proxy, match,
+datamosh, or one of yours), `ENCODEFORMAT <id>`, `ENCODEBACK` (the selected cues
+go back to their originals), `ENCODEPAUSE` and `ENCODECANCEL`. `STATUS ENCODER`
+lists each job with its progress and the seconds left, then what came of the last
+ones.
+
 ### A still of this frame
 
 Right-click a video cue and select **still of this frame**. Deckboy keeps the

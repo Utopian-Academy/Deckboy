@@ -6782,3 +6782,148 @@ speakers: laid out round the room	Lautsprecher: im Raum angeordnet
 Put every named output round the room: the first pair in front, the rest behind	Alle benannten Ausgänge im Raum verteilen: das erste Paar vorne, der Rest dahinter
 Where this cue stands in the room, the stage at the top: drag to move it	Wo dieser Cue im Raum steht, die Bühne oben: ziehen, um ihn zu bewegen
 this build receives neither Syphon nor Spout	dieser Build empfängt weder Syphon noch Spout
+the encoder's settings could not be saved	die Einstellungen des Encoders konnten nicht gespeichert werden
+ffmpeg stopped without saying why	ffmpeg hat ohne Begründung abgebrochen
+The copy was thrown away: {1}	Die Kopie wurde verworfen: {1}
+{1} was not converted: {2}	{1} wurde nicht konvertiert: {2}
+{1} by {2}, {3} to {4}, checked	{1} mit {2}, {3} zu {4}, geprüft
+{1} is ready and checked	{1} ist fertig und geprüft
+{1} (converted)	{1} (konvertiert)
+this cue plays its original file	dieser Cue spielt seine Originaldatei
+the original file is not there any more	die Originaldatei ist nicht mehr da
+the cue is on air: try again when it has stopped	der Cue ist auf Sendung: noch einmal versuchen, wenn er gestoppt ist
+back to the original file; the copy is kept	zurück zur Originaldatei; die Kopie bleibt erhalten
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" läuft hier womöglich nicht flüssig: siehe Einstellungen > Encoder
+not in the show	nicht in der Show
+that is in the queue already	das ist schon in der Warteschlange
+All files	Alle Dateien
+set by the format	vom Format festgelegt
+Automatic	Automatisch
+type a number...	Zahl eingeben...
+Quality	Qualität
+0 to 100, or a bitrate like 12 Mbps	0 bis 100 oder eine Bitrate wie 12 Mbps
+this output's: {1}	die dieses Ausgangs: {1}
+type a size...	Größe eingeben...
+like 1920x1080	zum Beispiel 1920x1080
+The job picks	Wählt die Aufgabe
+this ffmpeg cannot make that format	dieses ffmpeg kann das Format nicht erzeugen
+save these settings...	diese Einstellungen speichern...
+delete {1}	{1} löschen
+Preset	Voreinstellung
+a name for these settings	ein Name für diese Einstellungen
+watch a folder...	einen Ordner überwachen...
+stop watching {1}	{1} nicht mehr überwachen
+What lands in the folder is converted by itself	Was in diesem Ordner landet, wird von selbst konvertiert
+Pick what you need. Every copy is checked against the original before a cue uses it.	Wähle, was du brauchst. Jede Kopie wird mit dem Original verglichen, bevor ein Cue sie benutzt.
+NEEDS IT	NÖTIG
+ALL CLIPS	ALLE CLIPS
+QUEUE	WARTESCHLANGE
+pick a clip	Clip auswählen
+waits for the queue	wartet auf die Warteschlange
+trying a few seconds of it...	ein paar Sekunden zur Probe...
+BEFORE	VORHER
+AFTER	NACHHER
+WHOLE PICTURE	GANZES BILD
+CLOSE UP	NAHANSICHT
+about {1}	etwa {1}
+about {1} to make, by {2}; {3} free on the drive	dauert etwa {1}, mit {2}; {3} frei auf dem Laufwerk
+No output here is HDR: "HDR to SDR" makes an easier file	Kein Ausgang hier ist HDR: "HDR zu SDR" ergibt eine leichtere Datei
+Whole picture, no bars	Ganzes Bild, keine Balken
+Whole picture, black bars	Ganzes Bild, schwarze Balken
+Fill it, cut the edges	Füllen, Ränder abschneiden
+Stretch it	Strecken
+Keep HDR and 10-bit	HDR und 10 Bit behalten
+HDR to SDR	HDR zu SDR
+Always 10-bit	Immer 10 Bit
+The cue plays the copy	Der Cue spielt die Kopie
+A new cue after it	Ein neuer Cue danach
+Only make the file	Nur die Datei erstellen
+Shape	Form
+Frame rate	Bildrate
+Color	Farbe
+Graphics card	Grafikkarte
+Made by	Erstellt mit
+Then	Danach
+Save in	Speichern in
+Beside the show	Neben der Show
+choose a folder...	Ordner wählen...
+Settings for	Einstellungen für
+EVERY CLIP	JEDEN CLIP
+ONLY THIS CLIP	NUR DIESEN CLIP
+CONVERT THIS CLIP	DIESEN CLIP KONVERTIEREN
+CONVERT ALL THAT NEED IT ({1})	ALLE NÖTIGEN KONVERTIEREN ({1})
+ADD FILES...	DATEIEN DAZU...
+WATCH A FOLDER	ORDNER ÜBERWACHEN
+RESUME	WEITER
+{1} left	noch {1}
+Every clip plays well here.	Jeder Clip läuft hier gut.
+Nothing is waiting.	Nichts wartet.
+Nothing has been made yet.	Noch nichts erstellt.
+No video clips yet: ADD FILES, or import some.	Noch keine Videoclips: DATEIEN DAZU oder welche importieren.
+starting	startet
+held	angehalten
+waiting	wartet
+checking it against the original	wird mit dem Original verglichen
+take it off the list	von der Liste nehmen
+release this job	diesen Auftrag freigeben
+hold this job	diesen Auftrag anhalten
+move earlier in the queue	in der Warteschlange nach vorn
+RETRY	NOCH EINMAL
+USE ORIGINAL	ORIGINAL NEHMEN
+The cue goes back to its first file; the copy is kept	Der Cue bekommt seine erste Datei zurück; die Kopie bleibt erhalten
+USE COPY	KOPIE NEHMEN
+ready; the cue changes when it leaves the air	fertig; der Cue wechselt, sobald er nicht mehr auf Sendung ist
+plays its copy	spielt seine Kopie
+in the queue	in der Warteschlange
+ffmpeg cannot read this file	ffmpeg kann diese Datei nicht lesen
+there is no picture in this file	diese Datei hat kein Bild
+there is no sound in this file	diese Datei hat keinen Ton
+This format has no transparency: see-through parts turn black.	Dieses Format kennt keine Transparenz: Durchsichtiges wird schwarz.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	Aus HDR wird SDR, so wie Deckboy es auf einem SDR-Bildschirm zeigt.
+This format cannot hold HDR: it becomes SDR.	Dieses Format kann kein HDR: Es wird zu SDR.
+the folder cannot be written to	in den Ordner kann nicht geschrieben werden
+This format is 8-bit: smooth gradients may show steps.	Dieses Format hat 8 Bit: Sanfte Verläufe können Stufen zeigen.
+The clip is interlaced: the two fields are joined into whole frames.	Der Clip ist interlaced: Die zwei Halbbilder werden zu ganzen Bildern.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	Die Bildrate des Clips schwankt wie bei einem Handy: Die der Kopie ist gleichmäßig.
+Bigger than the original: this adds size, not detail.	Größer als das Original: Das bringt Größe, keine Details.
+DNxHR needs a picture of at least 256x120	DNxHR braucht ein Bild von mindestens 256x120
+Only the first sound track goes into this format.	In dieses Format passt nur die erste Tonspur.
+This format holds two sound channels: the others are mixed into them.	Dieses Format hat zwei Tonkanäle: Die anderen werden hineingemischt.
+No graphics card here can encode this: the CPU does it.	Keine Grafikkarte hier kann das encodieren: Die CPU übernimmt es.
+the new file cannot be read	die neue Datei ist nicht lesbar
+the picture is {1}, not {2}	das Bild ist {1}, nicht {2}
+it is {1} long, and the original is {2}	sie ist {1} lang, das Original {2}
+it has {1} frames, and {2} were expected	sie hat {1} Bilder, erwartet waren {2}
+it runs at {1} fps, not {2}	sie läuft mit {1} fps, nicht {2}
+the transparency was lost	die Transparenz ging verloren
+the ten-bit picture came out as eight	aus dem 10-Bit-Bild wurden 8 Bit
+the HDR was lost	das HDR ging verloren
+the sound is missing	der Ton fehlt
+it has {1} sound tracks, not {2}	sie hat {1} Tonspuren, nicht {2}
+sound track {1} has {2} channels, not {3}	Tonspur {1} hat {2} Kanäle, nicht {3}
+the sound is {1} long, and the original's is {2}	der Ton ist {1} lang, der des Originals {2}
+the picture does not match the original	das Bild entspricht nicht dem Original
+the drive is full	das Laufwerk ist voll
+Deckboy is not allowed to write there, or to read the clip	Deckboy darf dort nicht schreiben oder den Clip nicht lesen
+the clip is incomplete: it is still being copied, or its recording was cut off	der Clip ist unvollständig: Er wird noch kopiert, oder die Aufnahme brach ab
+the clip is not there any more	der Clip ist nicht mehr da
+the clip is damaged, or ffmpeg does not know its codec	der Clip ist beschädigt, oder ffmpeg kennt seinen Codec nicht
+the computer ran out of memory	dem Computer ging der Speicher aus
+the drive stopped answering	das Laufwerk antwortet nicht mehr
+the graphics card would not encode it	die Grafikkarte wollte es nicht encodieren
+ffmpeg said: {1}	ffmpeg meldet: {1}
+the drive has {1} free, and this needs about {2}	auf dem Laufwerk sind {1} frei, gebraucht werden etwa {2}
+PLAY SMOOTHLY	FLÜSSIG ABSPIELEN
+The easiest file for any computer to play	Für jeden Computer am leichtesten abzuspielen
+KEEP TRANSPARENCY	TRANSPARENZ BEHALTEN
+See-through parts stay see-through	Durchsichtiges bleibt durchsichtig
+JUMP AND REVERSE	SPRINGEN, RÜCKWÄRTS
+Every frame whole: instant seeks, reverse	Jedes Bild ganz: springt sofort, läuft rückwärts
+SEND TO AN EDITOR	FÜR DEN SCHNITT
+ProRes, full quality, all sound tracks	ProRes, volle Qualität, alle Tonspuren
+SMALL FILE	KLEINE DATEI
+To send or post: 1080p at most	Zum Schicken oder Posten: höchstens 1080p
+SOUND ONLY	NUR TON
+A 24-bit WAV of the clip's sound	Ein 24-Bit-WAV vom Ton des Clips
+decodes at {1}x here, and needs 2x	decodiert hier mit {1}x, nötig sind 2x
+As it is	Wie es ist

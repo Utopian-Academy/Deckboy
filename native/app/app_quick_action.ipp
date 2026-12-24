@@ -662,6 +662,12 @@
       convertSelectedCueMedia();
       return;
     }
+    if (action == QuickAction::UseOriginalFile) {
+      if (const Cue* cue = selectedCuePtr()) {
+        if (const std::string why = useOriginalFile(cue->id); !why.empty()) triggerToast(why, ToastKind::Warning, kToastReadableMs);
+      }
+      return;
+    }
     pushUndoSnapshot();
     switch (action) {
       case QuickAction::ToggleLoop:      toggleSelectedLoop(); break;
@@ -1971,6 +1977,7 @@
       case QuickAction::PasteCueSettings:
       case QuickAction::ResetCueSettings:
       case QuickAction::ConvertCueMedia:
+      case QuickAction::UseOriginalFile:
         break;
       case QuickAction::AddPausePoint: {
         Cue* sel = selectedCueMutable();

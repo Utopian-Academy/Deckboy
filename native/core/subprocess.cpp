@@ -46,6 +46,7 @@
 #include <sys/resource.h>  // setpriority
 #include <sys/types.h>   // pid_t
 #include <sys/wait.h>    // waitpid
+#include <sys/resource.h>  // setpriority
 #include <unistd.h>      // fork, execvp, pipe, dup2, setsid, close
 #endif
 
@@ -172,6 +173,14 @@ bool ChildProcess::finish(int timeoutMs) {
 #endif
   stop();
   return clean;
+}
+
+void ChildProcess::lowerPriority() {
+#ifdef _WIN32
+  if (hProcess != INVALID_HANDLE_VALUE) SetPriorityClass(hProcess, BELOW_NORMAL_PRIORITY_CLASS);
+#else
+  if (pid > 0) setpriority(PRIO_PROCESS, static_cast<id_t>(pid), 10);
+#endif
 }
 
 void ChildProcess::release() {

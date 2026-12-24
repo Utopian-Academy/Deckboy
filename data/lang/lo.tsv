@@ -6744,3 +6744,151 @@ speakers: laid out round the room	ລຳໂພງ: ຈັດອ້ອມຫ້�
 Put every named output round the room: the first pair in front, the rest behind	ຈັດທາງອອກທີ່ມີຊື່ທັງໝົດອ້ອມຫ້ອງ: ຄູ່ທຳອິດຢູ່ໜ້າ, ທີ່ເຫຼືອຢູ່ຫຼັງ
 Where this cue stands in the room, the stage at the top: drag to move it	cue ນີ້ຢູ່ໃສໃນຫ້ອງ, ເວທີຢູ່ເທິງ: ລາກເພື່ອເລື່ອນ
 this build receives neither Syphon nor Spout	ລຸ້ນນີ້ບໍ່ຮັບທັງ Syphon ແລະ Spout
+the encoder's settings could not be saved	ບັນທຶກການຕັ້ງຄ່າຕົວເຂົ້າລະຫັດບໍ່ໄດ້
+ffmpeg stopped without saying why	ffmpeg ຢຸດໂດຍບໍ່ບອກສາເຫດ
+The copy was thrown away: {1}	ສຳເນົາຖືກຖິ້ມແລ້ວ: {1}
+{1} was not converted: {2}	{1} ບໍ່ໄດ້ຖືກແປງ: {2}
+{1} by {2}, {3} to {4}, checked	{1} ດ້ວຍ {2}, {3} ເປັນ {4}, ກວດແລ້ວ
+{1} is ready and checked	{1} ພ້ອມ ແລະ ກວດແລ້ວ
+{1} (converted)	{1} (ແປງແລ້ວ)
+this cue plays its original file	cue ນີ້ຫຼິ້ນໄຟລ໌ຕົ້ນສະບັບຂອງມັນ
+the original file is not there any more	ໄຟລ໌ຕົ້ນສະບັບບໍ່ຢູ່ບ່ອນນັ້ນແລ້ວ
+the cue is on air: try again when it has stopped	cue ກຳລັງອອກອາກາດ: ລອງໃໝ່ເມື່ອມັນຢຸດ
+back to the original file; the copy is kept	ກັບໄປໄຟລ໌ຕົ້ນສະບັບ; ສຳເນົາຍັງເກັບໄວ້
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" ອາດຫຼິ້ນບໍ່ລຽບຢູ່ນີ້: ເບິ່ງ ການຕັ້ງຄ່າ > ຕົວເຂົ້າລະຫັດ
+not in the show	ບໍ່ຢູ່ໃນ show
+that is in the queue already	ມັນຢູ່ໃນຄິວແລ້ວ
+All files	ໄຟລ໌ທັງໝົດ
+set by the format	ຟໍແມັດເປັນຜູ້ກຳນົດ
+Automatic	ອັດຕະໂນມັດ
+type a number...	ພິມຕົວເລກ...
+Quality	ຄຸນນະພາບ
+0 to 100, or a bitrate like 12 Mbps	0 ຫາ 100, ຫຼື ບິດເຣດ ເຊັ່ນ 12 Mbps
+this output's: {1}	ຂອງຊ່ອງອອກນີ້: {1}
+type a size...	ພິມຂະໜາດ...
+like 1920x1080	ເຊັ່ນ 1920x1080
+The job picks	ຕາມວຽກ
+this ffmpeg cannot make that format	ffmpeg ນີ້ສ້າງຟໍແມັດນັ້ນບໍ່ໄດ້
+save these settings...	ບັນທຶກການຕັ້ງຄ່ານີ້...
+delete {1}	ລຶບ {1}
+Preset	ຄ່າສຳເລັດຮູບ
+a name for these settings	ຊື່ສຳລັບການຕັ້ງຄ່ານີ້
+watch a folder...	ເຝົ້າເບິ່ງໂຟນເດີ...
+stop watching {1}	ເຊົາເຝົ້າເບິ່ງ {1}
+What lands in the folder is converted by itself	ສິ່ງທີ່ເຂົ້າມາໃນໂຟນເດີຈະຖືກແປງເອງ
+Pick what you need. Every copy is checked against the original before a cue uses it.	ເລືອກສິ່ງທີ່ຕ້ອງການ. ທຸກສຳເນົາຈະຖືກທຽບກັບຕົ້ນສະບັບກ່ອນ cue ຈະໃຊ້ມັນ.
+NEEDS IT	ຕ້ອງແປງ
+ALL CLIPS	ທຸກຄລິບ
+QUEUE	ຄິວ
+pick a clip	ເລືອກຄລິບ
+waits for the queue	ລໍຖ້າຄິວ
+trying a few seconds of it...	ກຳລັງລອງສອງສາມວິນາທີ...
+BEFORE	ກ່ອນ
+AFTER	ຫຼັງ
+WHOLE PICTURE	ພາບທັງໝົດ
+CLOSE UP	ໃກ້ໆ
+about {1}	ປະມານ {1}
+about {1} to make, by {2}; {3} free on the drive	ໃຊ້ເວລາປະມານ {1}, ດ້ວຍ {2}; ຫວ່າງ {3} ໃນໄດຣ
+No output here is HDR: "HDR to SDR" makes an easier file	ບໍ່ມີຊ່ອງອອກໃດຢູ່ນີ້ເປັນ HDR: "HDR ເປັນ SDR" ໄດ້ໄຟລ໌ທີ່ເບົາກວ່າ
+Format	ຟໍແມັດ
+Whole picture, no bars	ພາບທັງໝົດ, ບໍ່ມີແຖບ
+Whole picture, black bars	ພາບທັງໝົດ, ແຖບດຳ
+Fill it, cut the edges	ເຕັມຈໍ, ຕັດຂອບ
+Stretch it	ຢືດ
+Keep HDR and 10-bit	ຮັກສາ HDR ແລະ 10 ບິດ
+HDR to SDR	HDR ເປັນ SDR
+Always 10-bit	10 ບິດສະເໝີ
+The cue plays the copy	cue ຫຼິ້ນສຳເນົາ
+A new cue after it	cue ໃໝ່ຫຼັງຈາກມັນ
+Only make the file	ສ້າງໄຟລ໌ເທົ່ານັ້ນ
+Shape	ການພໍດີ
+Frame rate	ອັດຕາເຟຣມ
+Color	ສີ
+Graphics card	ກາດຈໍ
+Made by	ເຮັດໂດຍ
+Then	ຈາກນັ້ນ
+Save in	ບັນທຶກໃນ
+Beside the show	ຂ້າງ show
+choose a folder...	ເລືອກໂຟນເດີ...
+Settings for	ການຕັ້ງຄ່າສຳລັບ
+EVERY CLIP	ທຸກຄລິບ
+ONLY THIS CLIP	ສະເພາະຄລິບນີ້
+CONVERT THIS CLIP	ແປງຄລິບນີ້
+CONVERT ALL THAT NEED IT ({1})	ແປງທັງໝົດທີ່ຕ້ອງການ ({1})
+ADD FILES...	ເພີ່ມໄຟລ໌...
+WATCH A FOLDER	ເຝົ້າເບິ່ງໂຟນເດີ
+RESUME	ສືບຕໍ່
+PAUSE	ພັກ
+{1} left	ຍັງເຫຼືອ {1}
+Every clip plays well here.	ທຸກຄລິບຫຼິ້ນໄດ້ດີຢູ່ນີ້.
+Nothing is waiting.	ບໍ່ມີຫຍັງລໍຖ້າ.
+Nothing has been made yet.	ຍັງບໍ່ໄດ້ສ້າງຫຍັງ.
+No video clips yet: ADD FILES, or import some.	ຍັງບໍ່ມີຄລິບວິດີໂອ: ເພີ່ມໄຟລ໌, ຫຼື ນຳເຂົ້າ.
+starting	ກຳລັງເລີ່ມ
+held	ພັກໄວ້
+waiting	ລໍຖ້າ
+checking it against the original	ກຳລັງທຽບກັບຕົ້ນສະບັບ
+take it off the list	ເອົາອອກຈາກລາຍການ
+release this job	ປ່ອຍວຽກນີ້
+hold this job	ພັກວຽກນີ້ໄວ້
+move earlier in the queue	ຍ້າຍຂຶ້ນກ່ອນໃນຄິວ
+RETRY	ລອງໃໝ່
+USE ORIGINAL	ໃຊ້ຕົ້ນສະບັບ
+The cue goes back to its first file; the copy is kept	cue ກັບໄປໄຟລ໌ທຳອິດ; ສຳເນົາຍັງເກັບໄວ້
+USE COPY	ໃຊ້ສຳເນົາ
+ready; the cue changes when it leaves the air	ພ້ອມແລ້ວ; cue ຈະປ່ຽນເມື່ອອອກຈາກອາກາດ
+plays its copy	ຫຼິ້ນສຳເນົາຂອງມັນ
+in the queue	ຢູ່ໃນຄິວ
+ffmpeg cannot read this file	ffmpeg ອ່ານໄຟລ໌ນີ້ບໍ່ໄດ້
+there is no picture in this file	ບໍ່ມີພາບໃນໄຟລ໌ນີ້
+there is no sound in this file	ບໍ່ມີສຽງໃນໄຟລ໌ນີ້
+This format has no transparency: see-through parts turn black.	ຟໍແມັດນີ້ບໍ່ມີຄວາມໂປ່ງໃສ: ສ່ວນໂປ່ງໃສຈະກາຍເປັນສີດຳ.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR ກາຍເປັນ SDR, ຄືກັບທີ່ Deckboy ສະແດງໃນຈໍ SDR.
+This format cannot hold HDR: it becomes SDR.	ຟໍແມັດນີ້ເກັບ HDR ບໍ່ໄດ້: ມັນກາຍເປັນ SDR.
+the folder cannot be written to	ຂຽນໃສ່ໂຟນເດີບໍ່ໄດ້
+This format is 8-bit: smooth gradients may show steps.	ຟໍແມັດນີ້ແມ່ນ 8 ບິດ: ການໄລ່ສີນຸ້ມອາດເຫັນເປັນຂັ້ນ.
+The clip is interlaced: the two fields are joined into whole frames.	ຄລິບເປັນແບບສະຫຼັບເສັ້ນ: ສອງຟີວຖືກລວມເປັນເຟຣມເຕັມ.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	ອັດຕາເຟຣມຂອງຄລິບແກວ່ງຄືໂທລະສັບ: ຂອງສຳເນົາຄົງທີ່.
+Bigger than the original: this adds size, not detail.	ໃຫຍ່ກວ່າຕົ້ນສະບັບ: ເພີ່ມຂະໜາດ, ບໍ່ແມ່ນລາຍລະອຽດ.
+DNxHR needs a picture of at least 256x120	DNxHR ຕ້ອງການພາບຢ່າງໜ້ອຍ 256x120
+Only the first sound track goes into this format.	ຟໍແມັດນີ້ໃສ່ໄດ້ແຕ່ແທຣັກສຽງທຳອິດ.
+This format holds two sound channels: the others are mixed into them.	ຟໍແມັດນີ້ມີສອງຊ່ອງສຽງ: ຊ່ອງອື່ນຖືກປະສົມເຂົ້າ.
+No graphics card here can encode this: the CPU does it.	ບໍ່ມີກາດຈໍຢູ່ນີ້ເຂົ້າລະຫັດນີ້ໄດ້: CPU ເຮັດແທນ.
+the new file cannot be read	ອ່ານໄຟລ໌ໃໝ່ບໍ່ໄດ້
+the picture is {1}, not {2}	ພາບແມ່ນ {1}, ບໍ່ແມ່ນ {2}
+it is {1} long, and the original is {2}	ມັນຍາວ {1}, ຕົ້ນສະບັບ {2}
+it has {1} frames, and {2} were expected	ມັນມີ {1} ເຟຣມ, ຄາດໄວ້ {2}
+it runs at {1} fps, not {2}	ມັນແລ່ນທີ່ {1} fps, ບໍ່ແມ່ນ {2}
+the transparency was lost	ຄວາມໂປ່ງໃສເສຍໄປ
+the ten-bit picture came out as eight	ພາບ 10 ບິດອອກມາເປັນ 8
+the HDR was lost	HDR ເສຍໄປ
+the sound is missing	ບໍ່ມີສຽງ
+it has {1} sound tracks, not {2}	ມັນມີ {1} ແທຣັກສຽງ, ບໍ່ແມ່ນ {2}
+sound track {1} has {2} channels, not {3}	ແທຣັກສຽງ {1} ມີ {2} ຊ່ອງ, ບໍ່ແມ່ນ {3}
+the sound is {1} long, and the original's is {2}	ສຽງຍາວ {1}, ຂອງຕົ້ນສະບັບ {2}
+the picture does not match the original	ພາບບໍ່ກົງກັບຕົ້ນສະບັບ
+the drive is full	ໄດຣເຕັມ
+Deckboy is not allowed to write there, or to read the clip	Deckboy ບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ຂຽນບ່ອນນັ້ນ, ຫຼື ອ່ານຄລິບ
+the clip is incomplete: it is still being copied, or its recording was cut off	ຄລິບບໍ່ຄົບ: ຍັງກຳລັງສຳເນົາ, ຫຼື ການບັນທຶກຖືກຕັດ
+the clip is not there any more	ຄລິບບໍ່ຢູ່ບ່ອນນັ້ນແລ້ວ
+the clip is damaged, or ffmpeg does not know its codec	ຄລິບເສຍຫາຍ, ຫຼື ffmpeg ບໍ່ຮູ້ຈັກໂຄເດັກ
+the computer ran out of memory	ຄອມພິວເຕີໝົດໜ່ວຍຄວາມຈຳ
+the drive stopped answering	ໄດຣເຊົາຕອບ
+the graphics card would not encode it	ກາດຈໍບໍ່ຍອມເຂົ້າລະຫັດ
+ffmpeg said: {1}	ffmpeg ບອກວ່າ: {1}
+the drive has {1} free, and this needs about {2}	ໄດຣຫວ່າງ {1}, ຕ້ອງການປະມານ {2}
+PLAY SMOOTHLY	ຫຼິ້ນລຽບ
+The easiest file for any computer to play	ໄຟລ໌ທີ່ງ່າຍສຸດສຳລັບທຸກຄອມພິວເຕີ
+KEEP TRANSPARENCY	ຮັກສາຄວາມໂປ່ງໃສ
+See-through parts stay see-through	ສ່ວນໂປ່ງໃສຍັງຄົງໂປ່ງໃສ
+JUMP AND REVERSE	ໂດດ ແລະ ຫຼິ້ນກັບ
+Every frame whole: instant seeks, reverse	ທຸກເຟຣມເຕັມ: ໂດດທັນທີ, ຫຼິ້ນກັບຫຼັງ
+SEND TO AN EDITOR	ສຳລັບຕັດຕໍ່
+ProRes, full quality, all sound tracks	ProRes, ຄຸນນະພາບເຕັມ, ທຸກແທຣັກສຽງ
+SMALL FILE	ໄຟລ໌ນ້ອຍ
+To send or post: 1080p at most	ສຳລັບສົ່ງ ຫຼື ໂພສ: ສູງສຸດ 1080p
+SOUND ONLY	ສຽງເທົ່ານັ້ນ
+A 24-bit WAV of the clip's sound	WAV 24 ບິດຂອງສຽງໃນຄລິບ
+ORIGINAL	ຕົ້ນສະບັບ
+decodes at {1}x here, and needs 2x	ຖອດລະຫັດ {1}x ຢູ່ນີ້, ຕ້ອງການ 2x
+As it is	ຄືເກົ່າ

@@ -150,6 +150,7 @@
       if (handleFixtureSettingsClick(sb.action)) continue;
       if (handleMidiMapSettingsClick(sb)) continue;
       if (handleNoScreenSettingsClick(sb)) continue;
+      if (handleEncoderSettingsClick(sb)) continue;
       if (handleWebHttpsSettingsClick(sb)) continue;   // app_web_https.ipp, off the C1061 chain
       // FACE (app_face.ipp): a row of the card. Ahead of the click chain,
       // which is at MSVC's nesting limit (C1061).
@@ -158,14 +159,6 @@
         handleFaceSettingsRow(sb.action - kSettingsActionFaceBase);
         continue;
       }
-      if (sb.action == kSettingsActionEncoderConvertAll) { convertAllFlaggedCues(); continue; }
-      if (sb.action == kSettingsActionEncoderPresetDelivery) { setEncoderPreset(EncoderPreset::DeliveryH264); continue; }
-      if (sb.action == kSettingsActionEncoderPresetProxy)    { setEncoderPreset(EncoderPreset::Proxy); continue; }
-      if (sb.action == kSettingsActionEncoderPresetMatch)    { setEncoderPreset(EncoderPreset::MatchSource); continue; }
-      if (sb.action == kSettingsActionEncoderPresetDatamosh) { setEncoderPreset(EncoderPreset::DatamoshFriendly); continue; }
-      if (sb.action == kSettingsActionEncoderPauseToggle) { toggleEncoderQueuePaused(); continue; }
-      if (sb.action == kSettingsActionEncoderCancelAll)   { cancelAllConversions(); continue; }
-      if (sb.action == kSettingsActionEncoderMoshLook)    { toggleMoshLook(); continue; }
       if (sb.action == kSettingsActionRecordToggle)   { toggleRecording(); continue; }
       if (sb.action == kSettingsActionRenderFile) { settingsOpen_ = false; uiWatchdogPopupEvent("settings_modal", false); openRenderDialog(); continue; }
       // ── The five that were saved but unreachable ────────────────────────
@@ -251,44 +244,6 @@
         project_.recordingDir.clear();
         markProjectDirty();
         triggerToast("record folder: recordings/ beside the show");
-        continue;
-      }
-      if (sb.action == kSettingsActionEncoderRateMode)    { cycleEncoderRateMode(); continue; }
-      if (sb.action == kSettingsActionEncoderQualityDec)  { nudgeEncoderRate(-1); continue; }
-      if (sb.action == kSettingsActionEncoderQualityInc)  { nudgeEncoderRate(+1); continue; }
-      if (sb.action == kSettingsActionEncoderFpsCycle)    { cycleEncoderFps(); continue; }
-      if (sb.action == kSettingsActionEncoderSizeCycle)   { cycleEncoderSize(); continue; }
-      if (sb.action == kSettingsActionEncoderAudioRate)   { cycleEncoderAudioRate(); continue; }
-      if (sb.action == kSettingsActionEncoderOutDirPick)  { pickEncoderOutputDir(); continue; }
-      if (sb.action == kSettingsActionEncoderOutDirClear) {
-        encoderOverrides_.outputDir.clear();
-        triggerToast("encoder destination: _converted beside the show");
-        continue;
-      }
-      if (sb.action >= kSettingsActionEncoderFormatBase &&
-          sb.action < kSettingsActionEncoderFormatBase +
-                        static_cast<int>(encoderFormatCatalog().size())) {
-        setEncoderFormat(
-          encoderFormatCatalog()[sb.action - kSettingsActionEncoderFormatBase].id);
-        continue;
-      }
-      if (sb.action >= kSettingsActionEncoderUpRowBase &&
-          sb.action < kSettingsActionEncoderUpRowBase + 4) {
-        moveConversionJob(static_cast<std::size_t>(sb.action - kSettingsActionEncoderUpRowBase), -1);
-        continue;
-      }
-      if (sb.action >= kSettingsActionEncoderHoldRowBase &&
-          sb.action < kSettingsActionEncoderHoldRowBase + 4) {
-        toggleConversionHold(static_cast<std::size_t>(sb.action - kSettingsActionEncoderHoldRowBase));
-        continue;
-      }
-      if (sb.action >= kSettingsActionEncoderCancelRowBase &&
-          sb.action < kSettingsActionEncoderCancelRowBase + 4) {
-        cancelConversionAt(static_cast<std::size_t>(sb.action - kSettingsActionEncoderCancelRowBase));
-        continue;
-      }
-      if (sb.action == kSettingsActionEncoderAddFile) {
-        importWithPicker();  // native async dialog, same as the IMPORT button
         continue;
       }
       if (sb.action >= 100 && sb.action <= 106) {

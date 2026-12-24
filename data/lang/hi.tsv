@@ -6842,3 +6842,151 @@ speakers: laid out round the room	स्पीकर: हॉल के चार
 Put every named output round the room: the first pair in front, the rest behind	हर नामित आउटपुट को हॉल के चारों ओर रखें: पहली जोड़ी आगे, बाक़ी पीछे
 Where this cue stands in the room, the stage at the top: drag to move it	यह cue हॉल में कहाँ है, मंच ऊपर: हिलाने के लिए खींचें
 this build receives neither Syphon nor Spout	यह बिल्ड न Syphon प्राप्त करता है, न Spout
+the encoder's settings could not be saved	एनकोडर की सेटिंग सहेजी नहीं जा सकीं
+ffmpeg stopped without saying why	ffmpeg बिना कारण बताए रुक गया
+The copy was thrown away: {1}	कॉपी हटा दी गई: {1}
+{1} was not converted: {2}	{1} बदला नहीं गया: {2}
+{1} by {2}, {3} to {4}, checked	{1}, {2} से, {3} से {4}, जाँचा गया
+{1} is ready and checked	{1} तैयार है और जाँचा गया है
+{1} (converted)	{1} (बदला हुआ)
+this cue plays its original file	यह क्यू अपनी मूल फ़ाइल चला रहा है
+the original file is not there any more	मूल फ़ाइल अब वहाँ नहीं है
+the cue is on air: try again when it has stopped	क्यू ऑन एयर है: रुकने पर फिर कोशिश करें
+back to the original file; the copy is kept	मूल फ़ाइल वापस; कॉपी रखी गई है
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" यहाँ शायद सहज न चले: सेटिंग > एनकोडर देखें
+not in the show	शो में नहीं
+that is in the queue already	वह पहले से कतार में है
+All files	सभी फ़ाइलें
+set by the format	फ़ॉर्मेट तय करता है
+Automatic	अपने आप
+type a number...	संख्या लिखें...
+Quality	गुणवत्ता
+0 to 100, or a bitrate like 12 Mbps	0 से 100, या 12 Mbps जैसा बिटरेट
+this output's: {1}	इस आउटपुट का: {1}
+type a size...	आकार लिखें...
+like 1920x1080	जैसे 1920x1080
+The job picks	काम के अनुसार
+this ffmpeg cannot make that format	यह ffmpeg वह फ़ॉर्मेट नहीं बना सकता
+save these settings...	ये सेटिंग सहेजें...
+delete {1}	{1} हटाएँ
+Preset	प्रीसेट
+a name for these settings	इन सेटिंग का नाम
+watch a folder...	फ़ोल्डर पर नज़र रखें...
+stop watching {1}	{1} पर नज़र रखना बंद करें
+What lands in the folder is converted by itself	फ़ोल्डर में जो आता है, अपने आप बदल जाता है
+Pick what you need. Every copy is checked against the original before a cue uses it.	जो चाहिए वह चुनें। क्यू के इस्तेमाल से पहले हर कॉपी मूल से मिलाई जाती है।
+NEEDS IT	ज़रूरी
+ALL CLIPS	सभी क्लिप
+QUEUE	कतार
+pick a clip	क्लिप चुनें
+waits for the queue	कतार का इंतज़ार
+trying a few seconds of it...	कुछ सेकंड आज़मा रहे हैं...
+BEFORE	पहले
+AFTER	बाद
+WHOLE PICTURE	पूरी तस्वीर
+CLOSE UP	पास से
+about {1}	लगभग {1}
+about {1} to make, by {2}; {3} free on the drive	बनाने में लगभग {1}, {2} से; ड्राइव पर {3} खाली
+No output here is HDR: "HDR to SDR" makes an easier file	यहाँ कोई आउटपुट HDR नहीं: "HDR से SDR" हल्की फ़ाइल बनाता है
+Format	फ़ॉर्मेट
+Whole picture, no bars	पूरी तस्वीर, बिना पट्टी
+Whole picture, black bars	पूरी तस्वीर, काली पट्टी
+Fill it, cut the edges	भरें, किनारे काटें
+Stretch it	खींचें
+Keep HDR and 10-bit	HDR और 10-बिट रखें
+HDR to SDR	HDR से SDR
+Always 10-bit	हमेशा 10-बिट
+The cue plays the copy	क्यू कॉपी चलाए
+A new cue after it	उसके बाद नया क्यू
+Only make the file	सिर्फ़ फ़ाइल बनाएँ
+Shape	फ़िटिंग
+Frame rate	फ़्रेम दर
+Color	रंग
+Graphics card	ग्राफ़िक्स कार्ड
+Made by	किससे
+Then	फिर
+Save in	यहाँ सहेजें
+Beside the show	शो के पास
+choose a folder...	फ़ोल्डर चुनें...
+Settings for	सेटिंग किसके लिए
+EVERY CLIP	हर क्लिप
+ONLY THIS CLIP	सिर्फ़ यह क्लिप
+CONVERT THIS CLIP	यह क्लिप बदलें
+CONVERT ALL THAT NEED IT ({1})	सभी ज़रूरी बदलें ({1})
+ADD FILES...	फ़ाइलें जोड़ें...
+WATCH A FOLDER	फ़ोल्डर पर नज़र
+RESUME	जारी रखें
+PAUSE	ठहरें
+{1} left	{1} बाकी
+Every clip plays well here.	हर क्लिप यहाँ अच्छी चलती है।
+Nothing is waiting.	कुछ इंतज़ार में नहीं।
+Nothing has been made yet.	अभी तक कुछ नहीं बना।
+No video clips yet: ADD FILES, or import some.	अभी कोई वीडियो क्लिप नहीं: फ़ाइलें जोड़ें, या आयात करें।
+starting	शुरू हो रहा है
+held	रोका हुआ
+waiting	इंतज़ार में
+checking it against the original	मूल से मिलाया जा रहा है
+take it off the list	सूची से हटाएँ
+release this job	यह काम छोड़ें
+hold this job	यह काम रोकें
+move earlier in the queue	कतार में आगे लाएँ
+RETRY	फिर कोशिश
+USE ORIGINAL	मूल इस्तेमाल करें
+The cue goes back to its first file; the copy is kept	क्यू अपनी पहली फ़ाइल पर लौटता है; कॉपी रखी जाती है
+USE COPY	कॉपी इस्तेमाल करें
+ready; the cue changes when it leaves the air	तैयार; ऑफ़ एयर होते ही क्यू बदल जाएगा
+plays its copy	अपनी कॉपी चलाता है
+in the queue	कतार में
+ffmpeg cannot read this file	ffmpeg यह फ़ाइल नहीं पढ़ सकता
+there is no picture in this file	इस फ़ाइल में तस्वीर नहीं है
+there is no sound in this file	इस फ़ाइल में ध्वनि नहीं है
+This format has no transparency: see-through parts turn black.	इस फ़ॉर्मेट में पारदर्शिता नहीं: पारदर्शी हिस्से काले हो जाते हैं।
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR वैसे ही SDR बनता है जैसे Deckboy उसे SDR स्क्रीन पर दिखाता है।
+This format cannot hold HDR: it becomes SDR.	इस फ़ॉर्मेट में HDR नहीं आता: वह SDR बन जाता है।
+the folder cannot be written to	फ़ोल्डर में लिखा नहीं जा सकता
+This format is 8-bit: smooth gradients may show steps.	यह फ़ॉर्मेट 8-बिट है: हल्के ग्रेडिएंट में सीढ़ियाँ दिख सकती हैं।
+The clip is interlaced: the two fields are joined into whole frames.	क्लिप इंटरलेस्ड है: दोनों फ़ील्ड पूरे फ़्रेम में जोड़े जाते हैं।
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	क्लिप की फ़्रेम दर फ़ोन जैसी घटती-बढ़ती है: कॉपी की स्थिर है।
+Bigger than the original: this adds size, not detail.	मूल से बड़ा: आकार बढ़ता है, बारीकी नहीं।
+DNxHR needs a picture of at least 256x120	DNxHR को कम से कम 256x120 की तस्वीर चाहिए
+Only the first sound track goes into this format.	इस फ़ॉर्मेट में सिर्फ़ पहला ध्वनि ट्रैक जाता है।
+This format holds two sound channels: the others are mixed into them.	इस फ़ॉर्मेट में दो ध्वनि चैनल हैं: बाकी उन्हीं में मिलाए जाते हैं।
+No graphics card here can encode this: the CPU does it.	यहाँ कोई ग्राफ़िक्स कार्ड इसे एनकोड नहीं कर सकता: CPU करता है।
+the new file cannot be read	नई फ़ाइल पढ़ी नहीं जा सकती
+the picture is {1}, not {2}	तस्वीर {1} है, {2} नहीं
+it is {1} long, and the original is {2}	यह {1} लंबी है, और मूल {2}
+it has {1} frames, and {2} were expected	इसमें {1} फ़्रेम हैं, जबकि {2} होने चाहिए थे
+it runs at {1} fps, not {2}	यह {1} fps पर चलती है, {2} पर नहीं
+the transparency was lost	पारदर्शिता खो गई
+the ten-bit picture came out as eight	10-बिट तस्वीर 8-बिट निकली
+the HDR was lost	HDR खो गया
+the sound is missing	ध्वनि नहीं है
+it has {1} sound tracks, not {2}	इसमें {1} ध्वनि ट्रैक हैं, {2} नहीं
+sound track {1} has {2} channels, not {3}	ध्वनि ट्रैक {1} में {2} चैनल हैं, {3} नहीं
+the sound is {1} long, and the original's is {2}	ध्वनि {1} लंबी है, और मूल की {2}
+the picture does not match the original	तस्वीर मूल से मेल नहीं खाती
+the drive is full	ड्राइव भर गई है
+Deckboy is not allowed to write there, or to read the clip	Deckboy को वहाँ लिखने या क्लिप पढ़ने की अनुमति नहीं है
+the clip is incomplete: it is still being copied, or its recording was cut off	क्लिप अधूरी है: अभी कॉपी हो रही है, या रिकॉर्डिंग कट गई
+the clip is not there any more	क्लिप अब वहाँ नहीं है
+the clip is damaged, or ffmpeg does not know its codec	क्लिप ख़राब है, या ffmpeg उसका कोडेक नहीं जानता
+the computer ran out of memory	कंप्यूटर की मेमोरी ख़त्म हो गई
+the drive stopped answering	ड्राइव ने जवाब देना बंद कर दिया
+the graphics card would not encode it	ग्राफ़िक्स कार्ड ने इसे एनकोड नहीं किया
+ffmpeg said: {1}	ffmpeg कहता है: {1}
+the drive has {1} free, and this needs about {2}	ड्राइव पर {1} खाली है, और लगभग {2} चाहिए
+PLAY SMOOTHLY	सहज चलाएँ
+The easiest file for any computer to play	किसी भी कंप्यूटर के लिए सबसे आसान फ़ाइल
+KEEP TRANSPARENCY	पारदर्शिता रखें
+See-through parts stay see-through	पारदर्शी हिस्से पारदर्शी रहते हैं
+JUMP AND REVERSE	छलाँग और उल्टा
+Every frame whole: instant seeks, reverse	हर फ़्रेम पूरा: तुरंत छलाँग, उल्टा चलना
+SEND TO AN EDITOR	संपादन के लिए
+ProRes, full quality, all sound tracks	ProRes, पूरी गुणवत्ता, सभी ध्वनि ट्रैक
+SMALL FILE	छोटी फ़ाइल
+To send or post: 1080p at most	भेजने या पोस्ट करने को: अधिकतम 1080p
+SOUND ONLY	सिर्फ़ ध्वनि
+A 24-bit WAV of the clip's sound	क्लिप की ध्वनि का 24-बिट WAV
+ORIGINAL	मूल
+decodes at {1}x here, and needs 2x	यहाँ {1}x पर डिकोड होता है, और 2x चाहिए
+As it is	जैसा है

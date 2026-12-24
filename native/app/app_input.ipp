@@ -1605,6 +1605,11 @@
         0, settingsNetworkScrollMax_);
       return;
     }
+    if (settingsOpen_ && settingsTab_ == 5 && encoderScrollMax_ > 0 &&
+        pointInRect(mouseX_, mouseY_, encoderListRect_)) {
+      encoderScroll_ = std::clamp(encoderScroll_ - wheelY * wheelStepForPanel(), 0, encoderScrollMax_);
+      return;
+    }
     if (settingsOpen_ && settingsTab_ == 3 &&
         settingsVideoViewport_.w > 0 && settingsVideoViewport_.h > 0 &&
         pointInRect(mouseX_, mouseY_, settingsVideoViewport_) &&

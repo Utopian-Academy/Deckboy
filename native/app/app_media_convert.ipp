@@ -1,18 +1,36 @@
 // ============================================================================
 // app_media_convert.ipp — the built-in media converter and its encoders.
 //
-// Which cues to offer conversion, a still of the current frame, the encoder
-// catalog and its settings, HAP and datamosh preparation, the conversion
-// queue and its ffmpeg steps. The ASIO playback sink sits among the encoder
-// controls, where it has always stood.
+// Which cues to offer conversion, a still of the current frame, HAP and
+// datamosh preparation, the conversion queue and the steps that are not an
+// ordinary conversion (direction copies, upscales). What an ordinary one
+// becomes and how it is checked: core/media_encode.hpp. The page, presets and
+// what happens when a job ends: app_encoder_page.ipp. The ASIO playback sink
+// sits here too, where it has always stood.
 //
 // Part of class App — included inside the class body by app_cue_mgmt.ipp,
 // at the place these functions used to stand. Do NOT compile it separately.
 // ============================================================================
 
   // ── Built-in media converter ─────────────────────────────────────────────
-  // Reason a video cue should be offered conversion (unplayable or heavy), or
-  // nullopt if it's fine as-is.
+  // A clip that MIGHT be too much for a computer: a codec that takes work, or
+  // more than full HD. Whether it is too much for THIS one is measured
+  // (servicePlayTests), not assumed: a machine with a video chip plays 4K
+  // H.265 without noticing.
+  static std::string cueLooksHeavy(const Cue& cue) {
+    std::string c = toLower(cue.videoCodec);
+    for (const char* heavy : {"hevc", "h265", "av1", "vp9", "prores", "dnxhd"}) {
+      if (c.find(heavy) != std::string::npos) return "heavy codec (" + cue.videoCodec + ")";
+    }
+    if (cue.width > 1920 || cue.height > 1080) {
+      return "large frame (" + std::to_string(cue.width) + "x" + std::to_string(cue.height) + ")";
+    }
+    return {};
+  }
+
+  // Reason a video cue should be offered conversion (unplayable, or slow
+  // here), or nullopt if it's fine as-is. Until a heavy-looking clip has been
+  // tried, its looks are the reason.
   std::optional<std::string> cueConvertReason(const Cue& cue) const {
     if (cue.kind != CueKind::Video) {
       return std::nullopt;  // only file-backed video is a transcode candidate
@@ -20,33 +38,29 @@
     if (unreadablePaths_.count(cue.path)) {
       return std::string("unreadable");
     }
-    std::string c = cue.videoCodec;
-    std::transform(c.begin(), c.end(), c.begin(),
-                   [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
-    if (c.find("hevc") != std::string::npos || c.find("h265") != std::string::npos ||
-        c.find("av1") != std::string::npos || c.find("prores") != std::string::npos ||
-        c.find("dnxhd") != std::string::npos) {
-      return std::string("heavy codec (" + cue.videoCodec + ")");
+    const std::string looks = cueLooksHeavy(cue);
+    if (looks.empty()) return std::nullopt;
+    const auto test = playTests_.find(cue.path);
+    if (test == playTests_.end() || !test->second.done || test->second.speed <= 0.0) {
+      // A copy made here is taken at its word until it has been tried.
+      return cue.originalPath.empty() ? std::optional<std::string>(looks) : std::nullopt;
     }
-    if (cue.width > 1920 || cue.height > 1080) {
-      return std::string("large frame (" + std::to_string(cue.width) + "x" +
-                         std::to_string(cue.height) + ")");
-    }
-    return std::nullopt;
+    if (test->second.speed >= kSmoothDecodeSpeed) return std::nullopt;
+    return deckboy::core::i18n::format("decodes at {1}x here, and needs 2x", {fmtFloat(test->second.speed, 1)});
   }
 
-  fs::path convertedMediaDir() const {
-    // An explicit destination wins. Without one the output stays beside the
-    // show so it travels with it, falling back to stateDir() when no show is
-    // open -- never inside a macOS bundle, which the signature seals.
-    if (!encoderOverrides_.outputDir.empty()) {
-      return fs::path(encoderOverrides_.outputDir);
-    }
+  // Where converted media goes. An explicit destination wins. Without one the
+  // output stays beside the show so it travels with it, falling back to
+  // stateDir() when no show is open -- never inside a macOS bundle, which the
+  // signature seals.
+  fs::path conversionFolder(const deckboy::encode::Settings& settings) const {
+    if (!settings.outputDir.empty()) return fs::path(settings.outputDir);
     fs::path base = (!currentProjectFile_.empty() && currentProjectFile_.has_parent_path())
       ? currentProjectFile_.parent_path()
       : Paths::stateDir();
     return base / "_converted";
   }
+  fs::path convertedMediaDir() const { return conversionFolder(encoderSettings_); }
 
   // ── A STILL OF THIS FRAME ────────────────────────────────────────────────
   //
@@ -322,175 +336,6 @@
     pumpConversionQueue();
   }
 
-  // Build the ffmpeg args for a catalog format. Quality and stream handling are
-  // per-codec because there is no universal knob: x264/x265 take -crf, NVENC
-  // takes -cq, ProRes and DNxHD take profiles, VP9/AV1 want -b:v 0 alongside
-  // -crf, and the still/audio formats have to explicitly drop the stream they
-  // do not carry or ffmpeg errors out.
-  // Which rate-control knob a codec actually accepts. nullptr means the codec
-  // is PROFILE-driven (ProRes, DNxHR, HAP, FFV1, QT RLE, PNG) and has no
-  // continuous quality axis, so a quality/bitrate override cannot be honoured
-  // and must be reported rather than silently dropped.
-  static const char* rateFlagForFormat(const std::string& id) {
-    if (id == "h264" || id == "h265" || id == "proxy" || id == "datamosh" ||
-        id == "vp9" || id == "av1") return "-crf";
-    if (id == "h264_gpu" || id == "h265_gpu") return "-cq";
-    if (id == "mpeg4" || id == "mjpeg" || id == "datamosh_classic" ||
-        id == "datamosh_extreme") return "-qscale:v";
-    return nullptr;
-  }
-
-  // Map the operator's 0..100 intent onto the codec's own scale. Every one of
-  // these is inverted (lower number = better) and they do not share a range,
-  // which is exactly why the UI shows an intent rather than a raw number.
-  static int mapQualityForFlag(const std::string& id, const char* flag, int q) {
-    q = std::clamp(q, 0, 100);
-    auto lerp = [q](int worst, int best) {
-      return worst + (best - worst) * q / 100;
-    };
-    if (std::string(flag) == "-qscale:v") return lerp(31, 2);   // MPEG-4 / MJPEG
-    if (id == "vp9" || id == "av1")       return lerp(50, 10);  // wider CRF scale
-    return lerp(34, 10);                                        // x264/x265/NVENC
-  }
-
-  // Drop a flag and its value wherever it appears, so an override replaces the
-  // format default instead of sitting next to it. Two rate knobs on one command
-  // line is undefined at best and an ffmpeg error at worst.
-  static void stripArg(std::vector<std::string>& a, const std::string& flag) {
-    for (std::size_t i = 0; i + 1 < a.size();) {
-      if (a[i] == flag) a.erase(a.begin() + i, a.begin() + i + 2);
-      else ++i;
-    }
-  }
-
-  static std::vector<std::string> encodeArgsForFormat(const EncoderFormat& fmt,
-                                                      const std::string& src,
-                                                      const std::string& dst,
-                                                      const EncoderOverrides& ov) {
-    std::vector<std::string> a {"ffmpeg", "-y", "-i", src};
-    const std::string id = fmt.id;
-    auto add = [&](std::initializer_list<const char*> more) {
-      for (const char* s : more) a.push_back(s);
-    };
-
-    if (!fmt.encoder || !*fmt.encoder) {
-      add({"-vn"});                       // audio-only target
-    } else {
-      a.push_back("-c:v");
-      a.push_back(fmt.encoder);
-      if (id == "h264" || id == "h265")            add({"-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p"});
-      else if (id == "proxy")                      add({"-preset", "veryfast", "-crf", "26", "-vf", "scale=-2:720", "-pix_fmt", "yuv420p"});
-      else if (id == "h264_gpu" || id == "h265_gpu") add({"-preset", "p4", "-cq", "21", "-pix_fmt", "yuv420p"});
-      else if (id == "prores")                     add({"-profile:v", "3", "-pix_fmt", "yuv422p10le"});
-      else if (id == "prores4444")                 add({"-profile:v", "4444", "-pix_fmt", "yuva444p10le"});
-      else if (id == "dnxhr")                      add({"-profile:v", "dnxhr_hq", "-pix_fmt", "yuv422p"});
-      else if (id == "qtrle")                      add({"-pix_fmt", "argb"});
-      else if (id == "vp9")                        add({"-crf", "30", "-b:v", "0", "-pix_fmt", "yuv420p"});
-      else if (id == "av1")                        add({"-crf", "30", "-b:v", "0", "-cpu-used", "6", "-pix_fmt", "yuv420p"});
-      else if (id == "ffv1")                       add({"-level", "3", "-pix_fmt", "yuv422p"});
-      else if (id == "mpeg4")                      add({"-qscale:v", "3", "-bf", "0", "-g", "120", "-pix_fmt", "yuv420p"});
-      else if (id == "mjpeg")                      add({"-qscale:v", "3", "-pix_fmt", "yuvj420p"});
-      else if (id == "gif")                        add({"-vf", "fps=12,scale=480:-1:flags=lanczos", "-loop", "0"});
-      else if (id == "datamosh")
-        // Regular keyframes stay in the FILE for seeking; the decoder drops
-        // them at playback. -fps_mode cfr keeps this frame-for-frame swappable
-        // with the original. The three moshable copies DEINTERLACE frames that
-        // are flagged interlaced (yadif deint=interlaced leaves progressive
-        // ones alone, one frame out per frame in): a smear dragged across two
-        // fields combs.
-        add({"-preset", "medium", "-crf", "18", "-bf", "0", "-sc_threshold", "0",
-             "-refs", "1", "-g", "120", "-pix_fmt", "yuv420p", "-fps_mode", "cfr",
-             "-vf", "yadif=deint=interlaced"});
-      else if (id == "datamosh_classic")
-        // MPEG-4 ASP has no deblocking to soften the blocks, which is the
-        // whole point of this variant.
-        add({"-qscale:v", "3", "-bf", "0", "-sc_threshold", "0", "-g", "120",
-             "-pix_fmt", "yuv420p", "-fps_mode", "cfr", "-vf", "yadif=deint=interlaced"});
-      else if (id == "datamosh_extreme")
-        // Two knobs over CLASSIC, both of which the operator can SEE:
-        //   -g 24    one keyframe per ~second instead of per five, so a fresh
-        //            smear starts constantly rather than occasionally. This is
-        //            the setting that makes the effect feel continuous; a long
-        //            GOP is why the gentler recipes look like nothing is
-        //            happening for seconds at a time.
-        //   qscale 8 a coarse quantiser, so residuals are large and blocky and
-        //            the drag reads as hard 16x16 chunks.
-        // Do NOT push -g higher for "more" effect: the decoder keeps the first
-        // keyframe and drops the rest, so a file with only one keyframe has
-        // nothing to drop and does not mosh at all.
-        add({"-qscale:v", "8", "-bf", "0", "-sc_threshold", "0", "-g", "24",
-             "-pix_fmt", "yuv420p", "-fps_mode", "cfr", "-vf", "yadif=deint=interlaced"});
-      else if (id == "hap")                        add({"-format", "hap", "-chunks", "4"});
-      else if (id == "hap_alpha")                  add({"-format", "hap_alpha", "-chunks", "4"});
-      else if (id == "hap_q")                      add({"-format", "hap_q", "-chunks", "4"});
-      else if (id == "png_seq")                    add({"-pix_fmt", "rgba"});
-
-      // ---- operator overrides --------------------------------------------
-      // Applied AFTER the defaults so an untouched encoder produces byte-for-
-      // byte the same command line it always did.
-      if (const char* rateFlag = rateFlagForFormat(id)) {
-        if (ov.rate == EncoderOverrides::Rate::Quality) {
-          for (const char* f : {"-crf", "-cq", "-qscale:v", "-b:v"}) stripArg(a, f);
-          a.push_back(rateFlag);
-          a.push_back(std::to_string(mapQualityForFlag(id, rateFlag, ov.quality0to100)));
-          // VP9/AV1 read -crf as a CAP unless the bitrate is explicitly zeroed,
-          // so constant quality needs both.
-          if (id == "vp9" || id == "av1") add({"-b:v", "0"});
-        } else if (ov.rate == EncoderOverrides::Rate::Bitrate) {
-          for (const char* f : {"-crf", "-cq", "-qscale:v", "-b:v"}) stripArg(a, f);
-          a.push_back("-b:v");
-          a.push_back(std::to_string(std::max(1, ov.videoBitrateKbps)) + "k");
-        }
-      }
-      if (ov.fps > 0.0) {
-        a.push_back("-r");
-        a.push_back(fmtFloat(ov.fps, 3));
-      }
-      if (ov.width > 0 && ov.height > 0) {
-        // Merge with any filter the format already set (proxy scales, gif builds
-        // a palette) rather than replacing it -- a second -vf silently wins and
-        // would drop the format's own filtering.
-        std::string scale = "scale=" + std::to_string(ov.width) + ":" +
-                            std::to_string(ov.height) + ":flags=lanczos";
-        std::string existing;
-        for (std::size_t i = 0; i + 1 < a.size(); ++i) {
-          if (a[i] == "-vf") { existing = a[i + 1]; break; }
-        }
-        stripArg(a, "-vf");
-        a.push_back("-vf");
-        // Deinterlacing comes BEFORE any scaling: a scaler mixes the fields.
-        const bool deinterlaceFirst = existing.rfind("yadif", 0) == 0;
-        a.push_back(existing.empty() ? scale
-                    : deinterlaceFirst ? (existing + "," + scale) : (scale + "," + existing));
-      }
-    }
-
-    if (!fmt.audioEncoder || !*fmt.audioEncoder) {
-      add({"-an"});                       // GIF / image sequence carry no audio
-    } else {
-      a.push_back("-c:a");
-      a.push_back(fmt.audioEncoder);
-      const std::string ac = fmt.audioEncoder;
-      if (ac == "aac" || ac == "libmp3lame" || ac == "libopus") {
-        const int kbps = ov.audioBitrateKbps > 0 ? ov.audioBitrateKbps : 192;
-        a.push_back("-b:a");
-        a.push_back(std::to_string(kbps) + "k");
-      }
-    }
-
-    if (id == "png_seq") {
-      // image2 needs a numbered pattern, not a single filename.
-      fs::path stem = fs::path(dst).parent_path() / fs::path(dst).stem();
-      a.push_back(stem.string() + "_%05d.png");
-      return a;
-    }
-    if (std::string(fmt.container) == "mp4" || std::string(fmt.container) == "mov") {
-      add({"-movflags", "+faststart"});
-    }
-    a.push_back(dst);
-    return a;
-  }
-
   // Which encoders this ffmpeg actually has: asked on a worker at launch and
   // never waited for (ffmpegEncoderList in subprocess.hpp). Until the answer
   // is in, and when there is none, no format counts as available: the Encoder
@@ -529,47 +374,8 @@
     return ok(fmt.encoder) && ok(fmt.audioEncoder);
   }
 
-  // The format matrix. Order is roughly "most likely to least".
-  static const std::vector<EncoderFormat>& encoderFormatCatalog() {
-    static const std::vector<EncoderFormat> kFormats {
-      {"h264", "H.264 / MP4", "libx264", "aac", "mp4", "universal delivery", false},
-      {"proxy", "Proxy 720p", "libx264", "aac", "mp4", "fast, for scrubbing", false},
-      {"h265", "H.265 / MP4", "libx265", "aac", "mp4", "half the size, fussier playback", false},
-      {"h264_gpu", "H.264 (NVENC)", "h264_nvenc", "aac", "mp4", "fast GPU encode", false},
-      {"h265_gpu", "H.265 (NVENC)", "hevc_nvenc", "aac", "mp4", "fast GPU encode", false},
-      {"prores", "ProRes 422 / MOV", "prores_ks", "pcm_s16le", "mov", "edit + interchange master", false},
-      {"prores4444", "ProRes 4444 / MOV", "prores_ks", "pcm_s16le", "mov", "master WITH alpha", true},
-      {"dnxhr", "DNxHR / MXF", "dnxhd", "pcm_s16le", "mxf", "Avid + broadcast delivery", false},
-      {"qtrle", "QuickTime RLE / MOV", "qtrle", "pcm_s16le", "mov", "lossless alpha, big files", true},
-      {"vp9", "VP9 / WebM", "libvpx-vp9", "libopus", "webm", "web delivery", false},
-      {"av1", "AV1 / MKV", "libaom-av1", "libopus", "matroska", "smallest, slow to encode", false},
-      {"ffv1", "FFV1 / MKV", "ffv1", "flac", "matroska", "lossless archival", false},
-      // Three datamosh flavours, weakest to strongest. All are prepared for
-      // I-frame dropping at decode; see kDatamoshLook* in types.hpp for why
-      // they differ, which is measured rather than stylistic.
-      {"datamosh", "Datamosh - subtle (H.264)", "libx264", "aac", "mp4", "gentler; self-heals fast", false},
-      {"datamosh_classic", "Datamosh - classic (MPEG-4)", "mpeg4", "libmp3lame", "avi", "the full smeary effect", false},
-      {"datamosh_extreme", "Datamosh - extreme (MPEG-4)", "mpeg4", "libmp3lame", "avi", "chunkiest, smears constantly", false},
-      {"mpeg4", "MPEG-4 Part 2 / AVI", "mpeg4", "libmp3lame", "avi", "the classic datamosh look", false},
-      {"mjpeg", "Motion JPEG / AVI", "mjpeg", "pcm_s16le", "avi", "every frame a keyframe", false},
-      {"gif", "Animated GIF", "gif", "", "gif", "no audio, palette limited", false},
-      {"png_seq", "PNG sequence", "png", "", "image2", "frames as stills, alpha", true},
-      // HAP: GPU-native DXT/BC texture video, the live/VJ standard. ffmpeg
-      // DECODES it in most builds but only ENCODES with --enable-libsnappy, so
-      // these usually probe as unavailable - which is exactly why availability
-      // is probed rather than assumed.
-      // WARNING: playing HAP through the ordinary decode path decompresses DXT
-      // to RGB on the CPU and is SLOWER than H.264, for much larger files. Do
-      // not advertise HAP as fast until the GPU path in
-      // docs/HAP_PLAYBACK_PLAN.md exists.
-      {"hap", "HAP / MOV", "hap", "pcm_s16le", "mov", "GPU-native, many layers", false},
-      {"hap_alpha", "HAP Alpha / MOV", "hap", "pcm_s16le", "mov", "GPU-native WITH alpha", true},
-      {"hap_q", "HAP Q / MOV", "hap", "pcm_s16le", "mov", "GPU-native, higher quality", false},
-      {"wav", "WAV (audio only)", "", "pcm_s24le", "wav", "audio stem, 24-bit", false},
-      {"mp3", "MP3 (audio only)", "", "libmp3lame", "mp3", "audio stem, compressed", false},
-    };
-    return kFormats;
-  }
+  // The format matrix lives with the decisions (core/media_encode.hpp).
+  static const std::vector<EncoderFormat>& encoderFormatCatalog() { return deckboy::encode::formats(); }
 
   // Format id for a per-cue look. Clamps, because the value is serialized and
   // an older or newer show file may carry something outside the range.
@@ -581,7 +387,6 @@
     }
   }
 
-  // ---- Encoder override controls -------------------------------------------
   // Does this ffmpeg have the HAP encoder? Probed, not assumed -- suggesting a
   // conversion the machine cannot perform is worse than staying quiet.
   bool encoderHasHapSupport() {
@@ -591,21 +396,19 @@
     return false;
   }
 
-  // Queue every listed cue for HAP conversion. Uses the datamosh-style prep so
-  // the ORIGINAL survives: a show mid-run must not lose its media because a
-  // conversion was accepted, and HAP files are large enough that an operator
-  // may well want to undo the decision.
+  // Queue every listed cue for HAP conversion, with settings of its own: the
+  // page's are not touched. The original stays on the drive, and each cue has
+  // its way back to it (useOriginalFile).
   void convertCuesToHap(const std::vector<std::pair<int, int>>& targets) {
-    const EncoderPreset savedPreset = encoderPreset_;
-    const std::string savedFormat = encoderFormatId_;
-    encoderFormatId_ = "hap";
+    deckboy::encode::Settings settings;
+    settings.goal = "custom";
+    settings.formatId = "hap";
+    settings.outputDir = encoderSettings_.outputDir;
     int queued = 0;
     for (const auto& [deckIndex, cueIndex] : targets) {
-      convertCueMedia(deckIndex, cueIndex);
+      convertCueMedia(deckIndex, cueIndex, &settings);
       ++queued;
     }
-    encoderPreset_ = savedPreset;
-    encoderFormatId_ = savedFormat;
     triggerToast("queued " + std::to_string(queued) + " HAP conversion(s)");
     showLog("HAP CONVERT", std::to_string(queued) + " cue(s) queued");
   }
@@ -705,120 +508,6 @@
     return asioOutput_ ? asioOutput_->underruns() : 0;
   }
 
-  void cycleEncoderRateMode() {
-    using Rate = EncoderOverrides::Rate;
-    switch (encoderOverrides_.rate) {
-      case Rate::Auto:    encoderOverrides_.rate = Rate::Quality; break;
-      case Rate::Quality: encoderOverrides_.rate = Rate::Bitrate; break;
-      default:            encoderOverrides_.rate = Rate::Auto;    break;
-    }
-    // Say plainly when the choice cannot reach the selected format, rather than
-    // letting the operator set a number that will be discarded.
-    const EncoderFormat& fmt = selectedEncoderFormat();
-    if (encoderOverrides_.rate != Rate::Auto && !rateFlagForFormat(fmt.id)) {
-      triggerToast(std::string(fmt.label) + " is profile-based - rate ignored");
-    } else {
-      triggerToast(std::string("encoder rate: ") + encoderRateModeLabel());
-    }
-    playUiSound(UiSoundEffect::Toggle);
-  }
-
-  void nudgeEncoderRate(int direction) {
-    using Rate = EncoderOverrides::Rate;
-    if (encoderOverrides_.rate == Rate::Quality) {
-      encoderOverrides_.quality0to100 =
-        std::clamp(encoderOverrides_.quality0to100 + direction * 5, 0, 100);
-      triggerToast("quality " + std::to_string(encoderOverrides_.quality0to100));
-    } else if (encoderOverrides_.rate == Rate::Bitrate) {
-      // Step proportionally: 500k steps are meaningless at 50Mbps and far too
-      // coarse at 1Mbps.
-      const int step = encoderOverrides_.videoBitrateKbps >= 20000 ? 5000
-                     : encoderOverrides_.videoBitrateKbps >= 5000  ? 1000
-                                                                   : 250;
-      encoderOverrides_.videoBitrateKbps =
-        std::clamp(encoderOverrides_.videoBitrateKbps + direction * step, 250, 200000);
-      triggerToast(std::to_string(encoderOverrides_.videoBitrateKbps) + "k");
-    }
-  }
-
-  void cycleEncoderFps() {
-    // 0 means "keep the source". The rest are the rates a show actually runs
-    // at, including the film rates, so nobody has to type 23.976.
-    static const double kRates[] = {0.0, 23.976, 24.0, 25.0, 29.97, 30.0, 50.0, 59.94, 60.0};
-    const int n = static_cast<int>(sizeof(kRates) / sizeof(kRates[0]));
-    int i = 0;
-    for (; i < n; ++i) {
-      if (std::abs(kRates[i] - encoderOverrides_.fps) < 0.001) break;
-    }
-    encoderOverrides_.fps = kRates[(i + 1) % n];
-    triggerToast("encoder fps: " + encoderFpsLabel());
-    playUiSound(UiSoundEffect::Toggle);
-  }
-
-  void cycleEncoderSize() {
-    static const int kSizes[][2] = {
-      {0, 0}, {3840, 2160}, {2560, 1440}, {1920, 1080}, {1280, 720}, {854, 480},
-    };
-    const int n = static_cast<int>(sizeof(kSizes) / sizeof(kSizes[0]));
-    int i = 0;
-    for (; i < n; ++i) {
-      if (kSizes[i][0] == encoderOverrides_.width &&
-          kSizes[i][1] == encoderOverrides_.height) break;
-    }
-    const int next = (i >= n ? 0 : (i + 1) % n);
-    encoderOverrides_.width  = kSizes[next][0];
-    encoderOverrides_.height = kSizes[next][1];
-    triggerToast("encoder size: " + encoderSizeLabel());
-    playUiSound(UiSoundEffect::Toggle);
-  }
-
-  void cycleEncoderAudioRate() {
-    static const int kRates[] = {0, 96, 128, 192, 256, 320};
-    const int n = static_cast<int>(sizeof(kRates) / sizeof(kRates[0]));
-    int i = 0;
-    for (; i < n; ++i) {
-      if (kRates[i] == encoderOverrides_.audioBitrateKbps) break;
-    }
-    encoderOverrides_.audioBitrateKbps = kRates[(i >= n ? 0 : (i + 1) % n)];
-    triggerToast("audio: " + encoderAudioRateLabel());
-    playUiSound(UiSoundEffect::Toggle);
-  }
-
-  void pickEncoderOutputDir() {
-    showFolderDialog([this](std::vector<std::string> chosen) {
-      if (chosen.empty() || chosen.front().empty()) return;   // cancelled
-      encoderOverrides_.outputDir = chosen.front();
-      triggerToast("encoder destination set");
-    });
-  }
-
-  // ---- Encoder override labels ---------------------------------------------
-  // Each returns what is CURRENTLY in force, so a chip reading AUTO or SOURCE
-  // is stating a fact rather than offering a choice.
-  const char* encoderRateModeLabel() const {
-    switch (encoderOverrides_.rate) {
-      case EncoderOverrides::Rate::Quality: return "QUALITY";
-      case EncoderOverrides::Rate::Bitrate: return "BITRATE";
-      default:                              return "AUTO";
-    }
-  }
-
-  std::string encoderFpsLabel() const {
-    if (encoderOverrides_.fps <= 0.0) return "SOURCE";
-    return fmtFloat(encoderOverrides_.fps, 3);
-  }
-
-  std::string encoderSizeLabel() const {
-    if (encoderOverrides_.width <= 0 || encoderOverrides_.height <= 0) return "SOURCE";
-    return std::to_string(encoderOverrides_.width) + "x" +
-           std::to_string(encoderOverrides_.height);
-  }
-
-  std::string encoderAudioRateLabel() const {
-    if (encoderOverrides_.audioBitrateKbps <= 0) return "DEFAULT";
-    return std::to_string(encoderOverrides_.audioBitrateKbps) + "k";
-  }
-
   static const char* moshLookLabelFor(int look) {
     switch (look) {
       case kDatamoshLookSubtle:  return "SUBTLE";
@@ -842,58 +531,12 @@
     moshClassicLook_ = !moshClassicLook_;
     // If datamosh is the active format, follow the toggle immediately so the
     // next queued job uses the flavour actually shown.
-    if (encoderFormatId_ == "datamosh" || encoderFormatId_ == "datamosh_classic") {
-      encoderFormatId_ = activeMoshFormatId();
+    if (encoderSettings_.formatId == "datamosh" || encoderSettings_.formatId == "datamosh_classic") {
+      encoderSettings_.formatId = activeMoshFormatId();
     }
     triggerToast(moshClassicLook_ ? "datamosh: classic, full effect (MPEG-4)"
                                   : "datamosh: subtle, self-heals (H.264)");
     playUiSound(UiSoundEffect::Toggle);
-  }
-
-  // Attempts for a queued job. The datamosh preset resolves through the
-  // SMOOTH/CHUNKY toggle rather than a fixed recipe, so the chip and the encode
-  // can never disagree.
-  // What the queue actually runs. Resolves the FORMAT, always -- there is no
-  // second path that can quietly ignore it.
-  std::vector<std::vector<std::string>> attemptsForJob(const std::string& formatId,
-                                                       const std::string& src,
-                                                       const std::string& dst) {
-    const EncoderFormat* fmt = encoderFormatById(formatId);
-    if (!fmt) {
-      fmt = encoderFormatById("h264");
-    }
-    if (!fmt) {
-      return {};
-    }
-    if (std::string(fmt->id) == "h264_gpu") {
-      // The one format with a fallback: NVENC first for speed, libx264 if the
-      // machine has no NVIDIA encoder.
-      const EncoderFormat* cpu = encoderFormatById("h264");
-      std::vector<std::vector<std::string>> attempts {
-        encodeArgsForFormat(*fmt, src, dst, encoderOverrides_)};
-      if (cpu) {
-        attempts.push_back(encodeArgsForFormat(*cpu, src, dst, encoderOverrides_));
-      }
-      return attempts;
-    }
-    return { encodeArgsForFormat(*fmt, src, dst, encoderOverrides_) };
-  }
-
-  // Mastering codecs are enormous - ProRes 422 measured ~167 MB for 3 seconds,
-  // QuickTime RLE ~424 MB. Queueing one across a big playlist fills a drive,
-  // and the operator finds out when the disk dies mid-show rather than now.
-  static bool formatIsMastering(const std::string& id) {
-    return id == "prores" || id == "prores4444" || id == "dnxhr" ||
-           id == "qtrle"  || id == "ffv1"       || id == "png_seq";
-  }
-
-  void warnIfBulkMasteringEncode(int queuedCount) {
-    if (queuedCount < 5 || !formatIsMastering(encoderFormatId_)) {
-      return;
-    }
-    triggerToast(std::to_string(queuedCount) + " cues to " +
-                 selectedEncoderFormat().label + " - check free disk space");
-    playUiSound(UiSoundEffect::Error);
   }
 
   const EncoderFormat* encoderFormatById(const std::string& id) {
@@ -901,11 +544,6 @@
       if (id == f.id) return &f;
     }
     return nullptr;
-  }
-
-  const EncoderFormat& selectedEncoderFormat() {
-    if (const EncoderFormat* f = encoderFormatById(encoderFormatId_)) return *f;
-    return encoderFormatCatalog().front();
   }
 
   bool setEncoderFormat(const std::string& id) {
@@ -924,46 +562,39 @@
       playUiSound(UiSoundEffect::Error);
       return false;
     }
-    encoderFormatId_ = f->id;
+    nameEncoderFormat(f->id);
     triggerToast(std::string("format: ") + f->label);
     playUiSound(UiSoundEffect::Toggle);
     return true;
   }
 
-  // Presets are named entry points into the format matrix, not a parallel
-  // system. Selecting one selects a format, so there is exactly ONE thing that
-  // decides what the encoder runs. They used to be independent, which made the
-  // whole format picker a dead control: ENCODEFORMAT set a value nothing read,
-  // and every job silently encoded H.264 regardless.
-  const char* formatIdForPreset(EncoderPreset preset) const {
-    switch (preset) {
-      case EncoderPreset::Proxy:            return "proxy";
-      case EncoderPreset::MatchSource:      return "h264";
-      case EncoderPreset::DatamoshFriendly: return activeMoshFormatId();
-      case EncoderPreset::DeliveryH264:
-      default:                              return "h264_gpu";
-    }
+  // The desk's settings with one format named. What the format cannot do as a
+  // cue (a GIF, a sound file, a folder of pictures) stays a file; the rest go
+  // back to standing in for the clip.
+  void nameEncoderFormat(const std::string& id) {
+    using deckboy::encode::After;
+    const EncoderFormat* f = encoderFormatById(id);
+    if (!f) return;
+    encoderSettings_.goal = "custom";
+    encoderSettings_.formatId = f->id;
+    if (!f->replaces) encoderSettings_.after = After::File;
+    else if (encoderSettings_.after == After::File) encoderSettings_.after = After::Switch;
+    saveEncoderSettings();
   }
 
-  void setEncoderPreset(EncoderPreset preset) {
-    encoderPreset_ = preset;
-    encoderFormatId_ = formatIdForPreset(preset);
-    triggerToast(std::string("encode preset: ") + encoderPresetLabel(preset));
+  // ENCODEPRESET's four, kept for the buttons already built on them. Each is
+  // a format named and, for MATCH, the CPU asked for.
+  bool setEncoderPreset(const std::string& preset) {
+    using deckboy::encode::Maker;
+    const char* format = preset == "delivery" || preset == "match" ? "h264" : preset == "proxy" ? "proxy"
+                       : preset == "datamosh" ? activeMoshFormatId() : nullptr;
+    if (!format) return false;
+    nameEncoderFormat(format);
+    encoderSettings_.maker = preset == "match" ? Maker::Cpu : Maker::Auto;
+    saveEncoderSettings();
+    triggerToast(std::string("encode preset: ") + toUpper(preset));
     playUiSound(UiSoundEffect::Toggle);
-  }
-
-  static const char* encoderPresetLabel(EncoderPreset preset) {
-    switch (preset) {
-      case EncoderPreset::Proxy:            return "PROXY 720p";
-      case EncoderPreset::MatchSource:      return "MATCH SOURCE";
-      case EncoderPreset::DatamoshFriendly: return "DATAMOSH";
-      case EncoderPreset::DeliveryH264:
-      default:                              return "DELIVERY H.264";
-    }
-  }
-
-  static bool presetKeepsOriginal(EncoderPreset preset) {
-    return preset == EncoderPreset::DatamoshFriendly;
+    return true;
   }
 
   // "" when this cue has no job, otherwise whether it is actually encoding or
@@ -977,26 +608,18 @@
     return "";
   }
 
-  // Queue a datamosh prep for one cue WITHOUT disturbing the operator's
-  // selected encoder format. The toggle drives this, so it must not silently
-  // repoint the Encoder tab at DATAMOSH for the next manual convert.
+  // Queue a datamosh prep for one cue WITHOUT touching the settings on the
+  // Encoder page. The recipe comes from the CUE: this copy is for this clip's
+  // look and must survive a save and a reload.
   void queueDatamoshPrepForCue(int deckIndex, int cueIndex) {
-    // The recipe comes from the CUE, not the Encoder tab's chip: this prep is
-    // for this clip's look and must survive a save/reload.
-    int look = kDatamoshLookClassic;
-    if (deckIndex >= 0 && deckIndex < static_cast<int>(project_.decks.size())) {
-      const Deck& deck = project_.decks[deckIndex];
-      if (cueIndex >= 0 && cueIndex < static_cast<int>(deck.cues.size())) {
-        look = deck.cues[cueIndex].datamoshLook;
-      }
-    }
-    const EncoderPreset savedPreset = encoderPreset_;
-    const std::string savedFormat = encoderFormatId_;
-    encoderPreset_ = EncoderPreset::DatamoshFriendly;
-    encoderFormatId_ = moshFormatIdForLook(look);
-    convertCueMedia(deckIndex, cueIndex);
-    encoderPreset_ = savedPreset;
-    encoderFormatId_ = savedFormat;
+    if (deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size())) return;
+    const Deck& deck = project_.decks[deckIndex];
+    if (cueIndex < 0 || cueIndex >= static_cast<int>(deck.cues.size())) return;
+    deckboy::encode::Settings settings;
+    settings.goal = "custom";
+    settings.formatId = moshFormatIdForLook(deck.cues[cueIndex].datamoshLook);
+    settings.outputDir = encoderSettings_.outputDir;
+    convertCueMedia(deckIndex, cueIndex, &settings);
   }
 
   // DIRECTION: queue the reversed or bounced copy this cue needs, for the
@@ -1278,52 +901,46 @@
     return false;
   }
 
-  void convertCueMedia(int deckIndex, int cueIndex) {
-    if (deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size())) {
-      return;
+  // A conversion the same file and settings already have a place in the queue
+  // for. The same clip twice with DIFFERENT settings is two jobs.
+  bool conversionQueued(const std::string& file, const deckboy::encode::Settings& settings) const {
+    for (const auto& job : conversionJobs_) {
+      if (job.direction == 0 && !job.upscale && job.sourceFile == file && job.settings == settings) return true;
     }
-    Deck& deck = project_.decks[deckIndex];
-    if (cueIndex < 0 || cueIndex >= static_cast<int>(deck.cues.size())) {
-      return;
-    }
-    Cue& cue = deck.cues[cueIndex];
-    if (cue.path.empty() || cue.kind != CueKind::Video || isCueConverting(cue.path)) {
-      return;
-    }
-    std::error_code ec;
-    fs::path src(cue.path);
-    fs::path outDir = convertedMediaDir();
-    fs::create_directories(outDir, ec);
-    // Extension comes from the SELECTED FORMAT, not a hardcoded ".mp4" -- HAP
-    // and ProRes need .mov, VP9 .webm, FFV1 .mkv, and writing them all as .mp4
-    // produced files ffmpeg would refuse or mislabel.
-    const EncoderFormat& chosen = selectedEncoderFormat();
-    std::string container = chosen.container;
-    if (container == "matroska") container = "mkv";
-    if (container == "image2")   container = "png";
-    const std::string suffix = presetKeepsOriginal(encoderPreset_)
-                                 ? ("_mosh." + container)
-                                 : ("." + container);
-    fs::path dst = outDir / (src.stem().string() + suffix);
-    if (fs::exists(dst, ec) && fs::equivalent(dst, src, ec)) {
-      dst = outDir / (src.stem().string() + "_conv.mp4");
-    }
-    std::string srcStr = src.string();
-    std::string dstStr = dst.string();
+    return false;
+  }
+
+  // Queue one file. `cuePath` is how the show's cues name it (empty for a file
+  // that is not in the show). The settings are COPIED here: what the page says
+  // later is for later jobs.
+  bool queueConversion(const std::string& file, const std::string& cuePath, int deckIndex, const std::string& label,
+                       double seconds, const deckboy::encode::Settings& settings) {
+    if (file.empty() || conversionQueued(file, settings)) return false;
     ConversionJob job;
     job.deckIndex = deckIndex;
-    job.sourcePath = cue.path;
-    job.destPath = dstStr;
-    job.label = cue.name.empty() ? src.filename().string() : cue.name;
+    job.sourcePath = cuePath.empty() ? file : cuePath;
+    job.sourceFile = file;
+    job.inShow = !cuePath.empty();
+    job.settings = settings;
+    job.label = label.empty() ? fs::path(file).filename().string() : label;
     job.progress = std::make_shared<std::atomic<double>>(-1.0);
     job.cancel = std::make_shared<std::atomic<bool>>(false);
-    job.sourceSeconds = cue.duration > 0.0 ? cue.duration : 0.0;
-    job.state = ConversionState::Queued;
-    job.preset = encoderPreset_;
-    job.keepsOriginal = presetKeepsOriginal(encoderPreset_);
-    job.formatId = encoderFormatId_;
+    job.result = std::make_shared<deckboy::encode::EncodeResult>();
+    job.sourceSeconds = std::max(0.0, seconds);
+    job.keepsOriginal = deckboy::encode::formatIsMosh(settings.formatId);
     conversionJobs_.push_back(std::move(job));
-    triggerToast("queued " + src.filename().string());
+    return true;
+  }
+
+  void convertCueMedia(int deckIndex, int cueIndex, const deckboy::encode::Settings* with = nullptr) {
+    if (deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size())) return;
+    const Deck& deck = project_.decks[deckIndex];
+    if (cueIndex < 0 || cueIndex >= static_cast<int>(deck.cues.size())) return;
+    const Cue& cue = deck.cues[cueIndex];
+    if (cue.path.empty() || cue.kind != CueKind::Video || pathLooksLikeUri(cue.path)) return;
+    const std::string file = encoderSourceOf(cue);
+    if (!queueConversion(file, cue.path, deckIndex, cue.name, cue.duration, with ? *with : encoderSettingsFor(file))) return;
+    triggerToast("queued " + fs::path(file).filename().string());
     playUiSound(UiSoundEffect::Import);
     pumpConversionQueue();
   }
@@ -1351,178 +968,40 @@
     }
   }
 
-  static bool formatIsDatamosh(const std::string& id) {
-    return id == "datamosh" || id == "datamosh_classic" || id == "datamosh_extreme";
-  }
-
-  // A MOSH NEEDS A KEYFRAME AT EVERY CUT. Playback withholds keyframes, so a
-  // cut smears only where the moshable copy HAS one -- and the encoders' own
-  // scene detection keeps one at some cuts and codes the rest as frames that
-  // repair themselves: 6 of the 11 cuts on the Datamosh lesson's reel smeared,
-  // the other 5 cut clean (James 2026-11-15: "the moshing in v2 is
-  // inconsistent. this is meant to be a showcase"). So the cuts are found
-  // first, and the encode puts a keyframe on each.
-  //
-  // A cut is a frame whose scene-change score (ffmpeg's select filter: how far
-  // the picture is from the one before, 0 to 1) is over 0.20, at least 0.15 s
-  // after the last. Measured on both lesson reels: every hard cut scored 0.21
-  // to 0.87; the only other frames over 0.20 were a cut's second frame, which
-  // the spacing drops. Run 160 px wide, so it costs about one decode.
-  // Returns "t1,t2,..." in seconds for -force_key_frames; empty when there are
-  // none, ffmpeg cannot run, or the job is cancelled.
-  static std::string findHardCuts(const std::string& src, const std::shared_ptr<std::atomic<bool>>& cancel) {
-    std::vector<std::string> args {"ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-i", src,
-                                   "-an", "-sn", "-dn",
-                                   "-vf", "scale=160:-2,select=gt(scene\\,0.20),metadata=print:file=-",
-                                   "-f", "null", "-"};
-    ChildProcess proc;
-    if (!spawnPipeProcess(proc, args)) return {};
-    std::string cuts, pending;
-    std::array<char, 4096> chunk {};
-    double last = -1.0;
-    int count = 0;
-    while (true) {
-      if (cancel->load()) {
-        proc.stop();
-        return {};
-      }
-      const int n = readSome(proc.readFd, chunk.data(), chunk.size());
-      if (n <= 0) break;
-      pending.append(chunk.data(), static_cast<std::size_t>(n));
-      std::size_t nl;
-      while ((nl = pending.find('\n')) != std::string::npos) {
-        const std::string line = pending.substr(0, nl);
-        pending.erase(0, nl + 1);
-        const std::size_t at = line.find("pts_time:");
-        if (line.rfind("frame:", 0) != 0 || at == std::string::npos) continue;
-        const double t = deckboy::core::utils::finiteAtofD(line.c_str() + at + 9);
-        // Not the opening frame (a keyframe anyway), not a cut's second
-        // frame, and a ceiling so the command line stays well inside 32 KB.
-        if (t < 0.05 || (last >= 0.0 && t - last < 0.15) || count >= 2000) continue;
-        // -force_key_frames keys the first frame AT OR AFTER the time, so the
-        // time goes in a millisecond early: "%.3f" rounded 11.416667 up to
-        // 11.417 and keyed the frame after the cut, which then did not smear.
-        char buf[32];
-        std::snprintf(buf, sizeof(buf), "%.4f", std::max(0.0, t - 0.001));
-        if (!cuts.empty()) cuts += ',';
-        cuts += buf;
-        last = t;
-        ++count;
-      }
-    }
-    proc.stop();
-    return cuts;
-  }
-
   // Takes an index rather than a reference: ConversionJob is declared further
   // down the class body than this include, so it cannot name the type in a
   // parameter list (function bodies are fine - they are a complete-class
   // context, parameter types are not).
   void startConversionJob(std::size_t index) {
     auto& job = conversionJobs_[index];
-    const std::string srcStr = job.sourcePath;
-    const std::string dstStr = job.destPath;
     auto progress = job.progress;
     auto cancel = job.cancel;
-    const double totalSeconds = job.sourceSeconds;
+    job.state = ConversionState::Running;
+    job.startedAt = SDL_GetTicks();
     if (job.direction != 0) {
-      job.state = ConversionState::Running;
       job.future = std::async(std::launch::async, [input = job.directionInput, progress, cancel]() -> bool {
         return runDirectionBake(input, progress, cancel);
       });
       return;
     }
     if (job.upscale) {
-      job.state = ConversionState::Running;
       job.future = std::async(std::launch::async, [input = job.upscaleInput, progress, cancel]() -> bool {
         return runUpscale(input, progress, cancel);
       });
       return;
     }
-    const auto attempts = attemptsForJob(job.formatId, srcStr, dstStr);
-    const bool moshCuts = formatIsDatamosh(job.formatId);
-    job.state = ConversionState::Running;
-    job.future = std::async(std::launch::async,
-                            [srcStr, dstStr, progress, cancel, totalSeconds, attempts, moshCuts]() -> bool {
-      auto produced = [&]() {
-        std::error_code e;
-        return fs::exists(dstStr, e) && fs::file_size(dstStr, e) > 1024;
-      };
-      // Run one encode, streaming ffmpeg's own progress report back into the
-      // shared counter. `-progress pipe:1` emits key=value lines on stdout; the
-      // one that matters is out_time_us, which divided by the probed duration
-      // is the fraction encoded. Without a duration there is nothing to divide
-      // by, so the job stays indeterminate and the UI spins instead.
-      auto runEncode = [&](std::vector<std::string> args) {
-        args.insert(args.begin() + 1, "-nostdin");
-        args.insert(args.end() - 1, "-progress");
-        args.insert(args.end() - 1, "pipe:1");
-        ChildProcess proc;
-        if (!spawnPipeProcess(proc, args)) {
-          return;
-        }
-        std::string pending;
-        std::array<char, 4096> chunk {};
-        while (true) {
-          if (cancel->load()) {
-            proc.stop();
-            std::error_code ce;
-            fs::remove(dstStr, ce);  // a half-written file is not a usable cue
-            return;
-          }
-          int n = readSome(proc.readFd, chunk.data(), chunk.size());
-          if (n <= 0) {
-            break;  // ffmpeg closed stdout — it has exited or is about to
-          }
-          pending.append(chunk.data(), static_cast<size_t>(n));
-          size_t nl;
-          while ((nl = pending.find('\n')) != std::string::npos) {
-            std::string line = trim(pending.substr(0, nl));
-            pending.erase(0, nl + 1);
-            if (totalSeconds <= 0.0 || line.rfind("out_time_us=", 0) != 0) {
-              continue;
-            }
-            double us = deckboy::core::utils::finiteAtofD(line.c_str() + 12);
-            if (us >= 0.0) {
-              progress->store(std::clamp((us / 1000000.0) / totalSeconds, 0.0, 1.0));
-            }
-          }
-        }
-        proc.stop();
-      };
-
-      // A datamosh copy gets a keyframe on every hard cut (findHardCuts). The
-      // periodic ones stay, so a clip with no cuts still moshes.
-      std::vector<std::vector<std::string>> runs = attempts;
-      if (moshCuts) {
-        progress->store(-1.0);
-        const std::string cuts = findHardCuts(srcStr, cancel);
-        if (cancel->load()) {
-          return false;
-        }
-        if (!cuts.empty()) {
-          for (auto& args : runs) {
-            args.insert(args.end() - 1, "-force_key_frames");
-            args.insert(args.end() - 1, cuts);
-          }
-        }
-      }
-
-      // Try each attempt for this preset in turn; keep the first that lands.
-      for (std::size_t a = 0; a < runs.size(); ++a) {
-        if (a > 0) {
-          progress->store(-1.0);   // a fallback restarts from zero
-        }
-        runEncode(runs[a]);
-        if (cancel->load()) {
-          return false;
-        }
-        if (produced()) {
-          progress->store(1.0);
-          return true;
-        }
-      }
-      return false;
+    deckboy::encode::EncodeJob run;
+    run.source = job.sourceFile;
+    run.settings = job.settings;
+    run.outputDir = conversionFolder(job.settings).string();
+    run.stem = fs::path(job.sourceFile).stem().string() + (job.keepsOriginal ? "_mosh" : "");
+    run.stateDir = Paths::stateDir().string();
+    if (const auto seen = encoderMeasured_.find(encoderMeasureKey(job.sourceFile, job.settings)); seen != encoderMeasured_.end()) {
+      run.measuredBytes = seen->second.first;
+    }
+    job.future = std::async(std::launch::async, [run, progress, cancel, result = job.result]() -> bool {
+      *result = deckboy::encode::encodeMedia(run, progress, cancel);
+      return result->ok;
     });
   }
 
@@ -1635,11 +1114,7 @@
         }
       }
     }
-    if (started == 0) {
-      triggerToast("encoder: nothing to convert");
-    } else {
-      warnIfBulkMasteringEncode(started);
-    }
+    if (started == 0) triggerToast("encoder: nothing to convert");
     return started;
   }
 

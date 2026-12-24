@@ -6834,3 +6834,151 @@ speakers: laid out round the room	扬声器：已布置在房间四周
 Put every named output round the room: the first pair in front, the rest behind	把所有命名输出布置在房间四周：第一对在前，其余在后
 Where this cue stands in the room, the stage at the top: drag to move it	这个 cue 在房间中的位置，舞台在上方：拖动来移动
 this build receives neither Syphon nor Spout	此构建既不接收Syphon也不接收Spout
+the encoder's settings could not be saved	无法保存编码器的设置
+ffmpeg stopped without saying why	ffmpeg停止了，没有说明原因
+The copy was thrown away: {1}	副本已丢弃：{1}
+{1} was not converted: {2}	{1}未转换：{2}
+{1} by {2}, {3} to {4}, checked	{1}，由{2}制作，{3}变为{4}，已核对
+{1} is ready and checked	{1}已就绪并核对
+{1} (converted)	{1}（已转换）
+this cue plays its original file	此cue播放的是原始文件
+the original file is not there any more	原始文件已不在那里
+the cue is on air: try again when it has stopped	cue正在播出：停止后再试
+back to the original file; the copy is kept	已恢复原始文件；副本保留
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}"在这里可能不流畅：见 设置 > 编码器
+not in the show	不在演出中
+that is in the queue already	它已在队列中
+All files	所有文件
+set by the format	由格式决定
+Automatic	自动
+type a number...	输入数字...
+Quality	质量
+0 to 100, or a bitrate like 12 Mbps	0到100，或码率如12 Mbps
+this output's: {1}	此输出的大小：{1}
+type a size...	输入大小...
+like 1920x1080	例如 1920x1080
+The job picks	按任务选择
+this ffmpeg cannot make that format	此ffmpeg无法生成该格式
+save these settings...	保存这些设置...
+delete {1}	删除 {1}
+Preset	预设
+a name for these settings	为这些设置命名
+watch a folder...	监视文件夹...
+stop watching {1}	停止监视 {1}
+What lands in the folder is converted by itself	放进该文件夹的文件会自动转换
+Pick what you need. Every copy is checked against the original before a cue uses it.	选择你需要的。每个副本在cue使用前都会与原片核对。
+NEEDS IT	需要转换
+ALL CLIPS	所有片段
+QUEUE	队列
+pick a clip	选择片段
+waits for the queue	等待队列
+trying a few seconds of it...	正在试几秒...
+BEFORE	之前
+AFTER	之后
+WHOLE PICTURE	整个画面
+CLOSE UP	特写
+about {1}	约 {1}
+about {1} to make, by {2}; {3} free on the drive	制作约需 {1}，由{2}；驱动器剩余 {3}
+No output here is HDR: "HDR to SDR" makes an easier file	这里没有HDR输出："HDR转SDR"会得到更轻的文件
+Format	格式
+Whole picture, no bars	完整画面，无黑边
+Whole picture, black bars	完整画面，加黑边
+Fill it, cut the edges	填满，裁掉边缘
+Stretch it	拉伸
+Keep HDR and 10-bit	保留HDR和10位
+HDR to SDR	HDR转SDR
+Always 10-bit	始终10位
+The cue plays the copy	cue播放副本
+A new cue after it	在其后新建cue
+Only make the file	只生成文件
+Shape	适配
+Frame rate	帧率
+Color	颜色
+Graphics card	显卡
+Made by	编码方式
+Then	然后
+Save in	保存到
+Beside the show	演出旁边
+choose a folder...	选择文件夹...
+Settings for	设置对象
+EVERY CLIP	每个片段
+ONLY THIS CLIP	仅此片段
+CONVERT THIS CLIP	转换此片段
+CONVERT ALL THAT NEED IT ({1})	转换所有需要的 ({1})
+ADD FILES...	添加文件...
+WATCH A FOLDER	监视文件夹
+RESUME	继续
+PAUSE	暂停
+{1} left	剩余 {1}
+Every clip plays well here.	所有片段在这里都播放良好。
+Nothing is waiting.	没有等待的任务。
+Nothing has been made yet.	还没有生成任何文件。
+No video clips yet: ADD FILES, or import some.	还没有视频片段：添加文件，或导入一些。
+starting	正在开始
+held	已搁置
+waiting	等待中
+checking it against the original	正在与原片核对
+take it off the list	从列表移除
+release this job	放行此任务
+hold this job	搁置此任务
+move earlier in the queue	在队列中提前
+RETRY	重试
+USE ORIGINAL	使用原片
+The cue goes back to its first file; the copy is kept	cue恢复最初的文件；副本保留
+USE COPY	使用副本
+ready; the cue changes when it leaves the air	已就绪；cue停播后会切换
+plays its copy	播放其副本
+in the queue	在队列中
+ffmpeg cannot read this file	ffmpeg无法读取此文件
+there is no picture in this file	此文件没有画面
+there is no sound in this file	此文件没有声音
+This format has no transparency: see-through parts turn black.	此格式不支持透明：透明部分会变黑。
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR会变为SDR，与Deckboy在SDR屏幕上的显示一致。
+This format cannot hold HDR: it becomes SDR.	此格式无法容纳HDR：会变为SDR。
+the folder cannot be written to	无法写入该文件夹
+This format is 8-bit: smooth gradients may show steps.	此格式为8位：平滑渐变可能出现色阶。
+The clip is interlaced: the two fields are joined into whole frames.	片段是隔行的：两个场会合成完整的帧。
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	片段帧率像手机拍摄那样浮动：副本的帧率是稳定的。
+Bigger than the original: this adds size, not detail.	比原片大：只增加尺寸，不增加细节。
+DNxHR needs a picture of at least 256x120	DNxHR要求画面至少为256x120
+Only the first sound track goes into this format.	此格式只能放入第一条音轨。
+This format holds two sound channels: the others are mixed into them.	此格式只有两个声道：其余会混入其中。
+No graphics card here can encode this: the CPU does it.	这里没有显卡能编码它：由CPU完成。
+the new file cannot be read	新文件无法读取
+the picture is {1}, not {2}	画面是 {1}，而不是 {2}
+it is {1} long, and the original is {2}	它长 {1}，而原片长 {2}
+it has {1} frames, and {2} were expected	它有 {1} 帧，应为 {2} 帧
+it runs at {1} fps, not {2}	它以 {1} fps运行，而不是 {2}
+the transparency was lost	透明丢失了
+the ten-bit picture came out as eight	10位画面变成了8位
+the HDR was lost	HDR丢失了
+the sound is missing	没有声音
+it has {1} sound tracks, not {2}	它有 {1} 条音轨，而不是 {2}
+sound track {1} has {2} channels, not {3}	音轨 {1} 有 {2} 个声道，而不是 {3}
+the sound is {1} long, and the original's is {2}	声音长 {1}，而原片为 {2}
+the picture does not match the original	画面与原片不符
+the drive is full	驱动器已满
+Deckboy is not allowed to write there, or to read the clip	Deckboy无权写入那里，或无权读取该片段
+the clip is incomplete: it is still being copied, or its recording was cut off	片段不完整：仍在复制，或录制被中断
+the clip is not there any more	片段已不在那里
+the clip is damaged, or ffmpeg does not know its codec	片段已损坏，或ffmpeg不认识其编码
+the computer ran out of memory	电脑内存不足
+the drive stopped answering	驱动器停止响应
+the graphics card would not encode it	显卡无法编码它
+ffmpeg said: {1}	ffmpeg提示：{1}
+the drive has {1} free, and this needs about {2}	驱动器剩余 {1}，需要约 {2}
+PLAY SMOOTHLY	流畅播放
+The easiest file for any computer to play	任何电脑都最容易播放的文件
+KEEP TRANSPARENCY	保留透明
+See-through parts stay see-through	透明部分保持透明
+JUMP AND REVERSE	跳转与倒放
+Every frame whole: instant seeks, reverse	每帧完整：即时跳转，可倒放
+SEND TO AN EDITOR	交给剪辑
+ProRes, full quality, all sound tracks	ProRes，全质量，所有音轨
+SMALL FILE	小文件
+To send or post: 1080p at most	用于发送或发布：最高1080p
+SOUND ONLY	仅声音
+A 24-bit WAV of the clip's sound	片段声音的24位WAV
+ORIGINAL	原片
+decodes at {1}x here, and needs 2x	在这里解码为 {1}x，需要 2x
+As it is	保持原样

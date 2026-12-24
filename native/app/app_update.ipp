@@ -657,14 +657,7 @@
                     engine->refreshActiveCueRuntime(&cue);
                   }
                 }
-                if (auto convReason = cueConvertReason(cue)) {
-                  // One file says so now; a batch says so once, at the end.
-                  if (probeBatchTotal_ > 1) {
-                    if (probeBatchPoorCount_++ == 0) probeBatchFirstPoor_ = cue.name;
-                  } else {
-                    triggerToast("\"" + cue.name + "\" may play poorly (" + *convReason + ") - CONVERT in inspector");
-                  }
-                }
+                askPlayTest(cue, true);   // a heavy-looking clip is tried out, and said to be slow only if it is
                 break;
               }
               // Audio metadata repair (old saves): the cue is fully probed
@@ -799,45 +792,16 @@
           it = conversionJobs_.erase(it);
           continue;
         }
-        if (ok && it->deckIndex >= 0 && it->deckIndex < static_cast<int>(project_.decks.size())) {
-          Deck& deck = project_.decks[it->deckIndex];
-          for (auto& cue : deck.cues) {
-            if (cue.path != it->sourcePath) {
-              continue;
-            }
-            if (it->keepsOriginal) {
-              // Datamosh: remember the prepared copy, leave the original as
-              // the cue media. The per-cue toggle swaps between them.
-              cue.moshPath = it->destPath;
-              continue;
-            }
-            {
-              cue.path = it->destPath;
-              cue.width = 0;
-              cue.height = 0;  // force a re-probe of the converted file
-              std::string probePath = it->destPath;
-              PendingProbe pp;
-              pp.deckIndex = it->deckIndex;
-              pp.path = probePath;
-              pp.future = std::async(std::launch::async, [probePath]() {
-                return probeCue(fs::path(probePath));
-              });
-              probeFutures_.push_back(std::move(pp));
-            }
-          }
-          unreadablePaths_.erase(it->sourcePath);
-          triggerToast("converted -> " + fs::path(it->destPath).filename().string());
-          markProjectDirty();
-        } else {
-          triggerToast("conversion failed");
-        }
+        const std::size_t index = static_cast<std::size_t>(it - conversionJobs_.begin());
+        finishConversion(index);
         it = conversionJobs_.erase(it);
       } else {
         ++it;
       }
     }
-    // A slot may have just freed up - pull the next queued job in.
-    pumpConversionQueue();
+    // A slot may have just freed up - pull the next queued job in - and the
+    // encoder's other work: cues waiting to change file, trials, watch folders.
+    serviceEncoder();
     // DIRECTION COPIES for the cue being looked at and the one on air: once
     // a cue's direction and trim have held still for 1.5 s with no copy that
     // fits, queue one. A trim being dragged makes one copy where it stops, and

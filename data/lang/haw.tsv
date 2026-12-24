@@ -6733,3 +6733,150 @@ speakers: laid out round the room	nā leo hoʻonui: ua hoʻonohonoho ʻia a puni
 Put every named output round the room: the first pair in front, the rest behind	E hoʻonohonoho i nā puka i kapa ʻia a pau a puni ka lumi: ka pālua mua ma mua, ke koena ma hope
 Where this cue stands in the room, the stage at the top: drag to move it	Ma hea kēia cue i ka lumi, ke kahua ma luna: kauo e neʻe iā ia
 this build receives neither Syphon nor Spout	ʻaʻole ʻapo kēia kūkulu i ka Syphon, ʻaʻole hoʻi i ka Spout
+the encoder's settings could not be saved	ʻaʻole hiki ke mālama i nā koho o ka mea hoʻopāʻālua
+ffmpeg stopped without saying why	ua kū ʻo ffmpeg me ka ʻōlelo ʻole i ke kumu
+The copy was thrown away: {1}	Ua kiola ʻia ke kope: {1}
+{1} was not converted: {2}	ʻAʻole i hoʻololi ʻia ʻo {1}: {2}
+{1} by {2}, {3} to {4}, checked	{1} na {2}, {3} a i {4}, ua nānā ʻia
+{1} is ready and checked	Ua mākaukau a ua nānā ʻia ʻo {1}
+{1} (converted)	{1} (ua hoʻololi ʻia)
+this cue plays its original file	ke hoʻokani nei kēia cue i kāna faila kumu
+the original file is not there any more	ʻaʻohe faila kumu ma laila i kēia manawa
+the cue is on air: try again when it has stopped	aia ke cue ma ka lewa: e hoʻāʻo hou ke kū ia
+back to the original file; the copy is kept	ua hoʻi i ka faila kumu; ua mālama ʻia ke kope
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}": ʻaʻole paha e holo maikaʻi ma ʻaneʻi: e nānā iā Nā Koho > Mea Hoʻopāʻālua
+not in the show	ʻaʻole i loko o ka hōʻike
+that is in the queue already	aia nō ia ma ka laina
+All files	Nā faila a pau
+set by the format	na ke format e koho
+Automatic	ʻAkomi
+type a number...	e kikokiko i ka helu...
+Quality	Maikaʻi
+0 to 100, or a bitrate like 12 Mbps	0 a i 100, a i ʻole ka bitrate e like me 12 Mbps
+this output's: {1}	ko kēia puka: {1}
+type a size...	e kikokiko i ka nui...
+like 1920x1080	e like me 1920x1080
+The job picks	Na ka hana e koho
+this ffmpeg cannot make that format	ʻaʻole hiki i kēia ffmpeg ke hana i kēlā format
+save these settings...	e mālama i kēia mau koho...
+delete {1}	holoi iā {1}
+Preset	Koho mua
+a name for these settings	he inoa no kēia mau koho
+watch a folder...	e kiaʻi i kahi waihona...
+stop watching {1}	hoʻōki i ke kiaʻi ʻana iā {1}
+What lands in the folder is converted by itself	Hoʻololi ʻia nā mea a pau e komo i ka waihona
+Pick what you need. Every copy is checked against the original before a cue uses it.	E koho i kāu e pono ai. Hoʻohālikelike ʻia kēlā me kēia kope me ke kumu ma mua o ka hoʻohana ʻana o ke cue.
+NEEDS IT	PONO
+ALL CLIPS	NĀ KLIPA A PAU
+QUEUE	LAINA
+pick a clip	e koho i kahi klipa
+waits for the queue	ke kali nei i ka laina
+trying a few seconds of it...	ke hoʻāʻo nei i kekahi mau kekona...
+BEFORE	MA MUA
+AFTER	MA HOPE
+WHOLE PICTURE	KIʻI HOLOʻOKOʻA
+CLOSE UP	KOKOKE
+about {1}	ma kahi o {1}
+about {1} to make, by {2}; {3} free on the drive	ma kahi o {1} e hana ai, na {2}; {3} i kaʻawale ma ka pā
+No output here is HDR: "HDR to SDR" makes an easier file	ʻAʻohe puka HDR ma ʻaneʻi: hana ʻo "HDR i SDR" i faila māmā aʻe
+Whole picture, no bars	Kiʻi holoʻokoʻa, ʻaʻohe kaha
+Whole picture, black bars	Kiʻi holoʻokoʻa, kaha ʻeleʻele
+Fill it, cut the edges	Hoʻopiha, ʻoki i nā kaʻe
+Stretch it	Kīkoʻo
+Keep HDR and 10-bit	Mālama i ka HDR a me ka 10-bit
+HDR to SDR	HDR i SDR
+Always 10-bit	10-bit mau
+The cue plays the copy	Hoʻokani ke cue i ke kope
+A new cue after it	He cue hou ma hope
+Only make the file	Hana wale i ka faila
+Shape	Kino
+Frame rate	Ka wikiwiki mōlina
+Color	Waihoʻoluʻu
+Graphics card	Pepa kiʻi
+Made by	Hana ʻia e
+Then	A laila
+Save in	Mālama i loko o
+Beside the show	Ma ka ʻaoʻao o ka hōʻike
+choose a folder...	e koho i kahi waihona...
+Settings for	Nā koho no
+EVERY CLIP	NĀ KLIPA A PAU
+ONLY THIS CLIP	KĒIA KLIPA WALE NŌ
+CONVERT THIS CLIP	HOʻOLOLI I KĒIA KLIPA
+CONVERT ALL THAT NEED IT ({1})	HOʻOLOLI I NĀ MEA PONO ({1})
+ADD FILES...	HOʻOHUI...
+WATCH A FOLDER	KIAʻI I KA WAIHONA
+RESUME	HOʻOMAU
+PAUSE	HOʻOMAHA
+{1} left	{1} i koe
+Every clip plays well here.	Holo maikaʻi nā klipa a pau ma ʻaneʻi.
+Nothing is waiting.	ʻAʻohe mea e kali nei.
+Nothing has been made yet.	ʻAʻohe mea i hana ʻia i kēia manawa.
+No video clips yet: ADD FILES, or import some.	ʻAʻohe klipa wikiō i kēia manawa: HOʻOHUI, a i ʻole e lawe mai i kekahi.
+starting	ke hoʻomaka nei
+held	paʻa
+waiting	ke kali nei
+checking it against the original	ke hoʻohālikelike ʻia nei me ke kumu
+take it off the list	wehe mai ka papa inoa
+release this job	hoʻokuʻu i kēia hana
+hold this job	hoʻopaʻa i kēia hana
+move earlier in the queue	neʻe i mua ma ka laina
+RETRY	HOʻĀʻO HOU
+USE ORIGINAL	HOʻOHANA I KE KUMU
+The cue goes back to its first file; the copy is kept	Hoʻi ke cue i kāna faila mua; mālama ʻia ke kope
+USE COPY	HOʻOHANA I KE KOPE
+ready; the cue changes when it leaves the air	mākaukau; loli ke cue ke haʻalele i ka lewa
+plays its copy	ke hoʻokani nei i kāna kope
+in the queue	ma ka laina
+ffmpeg cannot read this file	ʻaʻole hiki iā ffmpeg ke heluhelu i kēia faila
+there is no picture in this file	ʻaʻohe kiʻi i loko o kēia faila
+there is no sound in this file	ʻaʻohe kani i loko o kēia faila
+This format has no transparency: see-through parts turn black.	ʻAʻohe ʻaniani o kēia format: lilo nā ʻāpana ʻaniani i ʻeleʻele.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	Lilo ka HDR i SDR, e like me ka hōʻike ʻana a Deckboy ma ka pakū SDR.
+This format cannot hold HDR: it becomes SDR.	ʻAʻole paʻa ka HDR i kēia format: lilo ia i SDR.
+the folder cannot be written to	ʻaʻole hiki ke kākau i ka waihona
+This format is 8-bit: smooth gradients may show steps.	He 8-bit kēia format: ʻike ʻia paha nā ʻanuʻu ma nā waihoʻoluʻu palupalu.
+The clip is interlaced: the two fields are joined into whole frames.	Hoʻopili ʻia ke klipa: hui ʻia nā kahua ʻelua i mau mōlina piha.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	Loli ka wikiwiki mōlina o ke klipa, e like me ko ke kelepona: paʻa ko ke kope.
+Bigger than the original: this adds size, not detail.	Nui aʻe ma mua o ke kumu: hoʻonui i ka nui, ʻaʻole i ke kikoʻī.
+DNxHR needs a picture of at least 256x120	Pono ka DNxHR i kiʻi ʻaʻole i emi iho i 256x120
+Only the first sound track goes into this format.	ʻO ke ala kani mua wale nō ke komo i kēia format.
+This format holds two sound channels: the others are mixed into them.	ʻElua ala leo o kēia format: hui ʻia nā mea ʻē aʻe i loko.
+No graphics card here can encode this: the CPU does it.	ʻAʻohe pepa kiʻi ma ʻaneʻi e hiki ke hana i kēia: na ka CPU.
+the new file cannot be read	ʻaʻole hiki ke heluhelu i ka faila hou
+the picture is {1}, not {2}	ʻo {1} ke kiʻi, ʻaʻole {2}
+it is {1} long, and the original is {2}	ʻo {1} kona lōʻihi, a ʻo {2} ko ke kumu
+it has {1} frames, and {2} were expected	he {1} mōlina, akā ua manaʻo ʻia he {2}
+it runs at {1} fps, not {2}	holo ia ma {1} fps, ʻaʻole {2}
+the transparency was lost	ua nalo ke ʻaniani
+the ten-bit picture came out as eight	ua puka ke kiʻi 10-bit ma ke ʻano he 8
+the HDR was lost	ua nalo ka HDR
+the sound is missing	ʻaʻohe kani
+it has {1} sound tracks, not {2}	he {1} ala kani, ʻaʻole {2}
+sound track {1} has {2} channels, not {3}	he {2} ala leo o ke ala kani {1}, ʻaʻole {3}
+the sound is {1} long, and the original's is {2}	ʻo {1} ka lōʻihi o ke kani, a ʻo {2} ko ke kumu
+the picture does not match the original	ʻaʻole like ke kiʻi me ke kumu
+the drive is full	ua piha ka pā
+Deckboy is not allowed to write there, or to read the clip	ʻaʻole ʻae ʻia ʻo Deckboy e kākau ma laila, a i ʻole e heluhelu i ke klipa
+the clip is incomplete: it is still being copied, or its recording was cut off	ʻaʻole piha ke klipa: ke kope ʻia nei nō, a i ʻole ua ʻoki ʻia ka hopu ʻana
+the clip is not there any more	ʻaʻohe klipa ma laila i kēia manawa
+the clip is damaged, or ffmpeg does not know its codec	ua pōʻino ke klipa, a i ʻole ʻaʻole ʻike ʻo ffmpeg i kona codec
+the computer ran out of memory	ua pau ka hoʻomanaʻo o ke kamepiula
+the drive stopped answering	ua kū ka pane ʻana o ka pā
+the graphics card would not encode it	ʻaʻole i ʻae ka pepa kiʻi e hoʻopāʻālua
+ffmpeg said: {1}	ʻōlelo ʻo ffmpeg: {1}
+the drive has {1} free, and this needs about {2}	{1} i kaʻawale ma ka pā, a pono ma kahi o {2}
+PLAY SMOOTHLY	HOLO MAIKAʻI
+The easiest file for any computer to play	Ka faila maʻalahi loa no nā kamepiula a pau
+KEEP TRANSPARENCY	MĀLAMA I KE ʻANIANI
+See-through parts stay see-through	Mau ke ʻaniani o nā ʻāpana ʻaniani
+JUMP AND REVERSE	LELE A HOʻI HOPE
+Every frame whole: instant seeks, reverse	Piha kēlā me kēia mōlina: lele koke, hoʻi hope
+SEND TO AN EDITOR	NO KA HOʻOPONOPONO
+ProRes, full quality, all sound tracks	ProRes, maikaʻi piha, nā ala kani a pau
+SMALL FILE	FAILA LIʻILIʻI
+To send or post: 1080p at most	No ka hoʻouna a i ʻole ke kau ʻana: 1080p ka nui loa
+SOUND ONLY	KANI WALE NŌ
+A 24-bit WAV of the clip's sound	He WAV 24-bit o ke kani o ke klipa
+ORIGINAL	KUMU
+decodes at {1}x here, and needs 2x	{1}x ka wehe ʻana ma ʻaneʻi, a pono ka 2x
+As it is	E like me ia

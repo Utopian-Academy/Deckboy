@@ -210,7 +210,7 @@ if (Test-Path $DataSrc) {
                              "tutorial-practice.deckboy", "tutorial-progress.txt",
                              "lessons.txt", "midi_map.tsv", "lesson-road", "lesson-road-bundle",
                              "bugswat-highscore.txt", "bugswat-practice.deckboy", "sealed", "cache",
-                             "desk-id", "desk-settings.deckboy", "spoken-countdown.txt", "control_records.tsv")) {
+                             "desk-id", "desk-settings.deckboy", "spoken-countdown.txt", "control_records.tsv", "encoder-settings.deckboy")) {
         $StaleState = Join-Path (Join-Path $StageDir "data") $StaleName
         if (Test-Path $StaleState) {
             Remove-Item $StaleState -Force -Recurse   # some are folders (plinth, lesson-road)
