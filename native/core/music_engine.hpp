@@ -1300,13 +1300,17 @@ class Engine {
           const double on = std::max(v.hitT, v.start), off = std::min({v.relT, v.cutT, v.cutAt});
           const int key = std::clamp(v.note + 12, 0, 127);
           if (!v.keyDown && !v.keyUp && on - early < end) {
-            if (off <= on) {
-              v.keyUp = true;   // it was cut before it began
+            const int onFrame = at(on);
+            // A plugin may join after a note has already ended, or the
+            // remaining note may round to zero samples. Sending both events
+            // then puts OFF before ON at the same frame and strands the key.
+            if (off <= on || (off - early < end && at(off) == onFrame)) {
+              v.keyUp = true;   // there is no audible interval to start
               continue;
             }
             v.keyDown = true;
             const double struck = std::clamp(v.gainAt(on), 0.0, 1.0);
-            pluginNotes_.push_back({true, key, static_cast<float>(std::max(struck, 1.0 / 127.0)), static_cast<float>(v.I.fine * 100.0 / 128.0), at(on), v.id});
+            pluginNotes_.push_back({true, key, static_cast<float>(std::max(struck, 1.0 / 127.0)), static_cast<float>(v.I.fine * 100.0 / 128.0), onFrame, v.id});
             run.held.push_back({v.id, key});
             run.voice = v.id;
             run.channel = ch;

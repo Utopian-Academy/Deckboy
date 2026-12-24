@@ -20,6 +20,7 @@
 #include <cstdio>
 #include <iostream>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -164,6 +165,189 @@ Song oneChannelSong(int rows = 16) {
   s.channels = std::vector<Channel>(1);
   s.patterns.push_back(newPattern(rows, 1));
   return s;
+}
+
+// A strict MIDI/VSTi receiver: an OFF for an unknown note ID is ignored,
+// as real instruments do. A counter alone would hide OFF-before-ON bugs.
+struct StrictKeys final : MixPlugin {
+  struct Heard {
+    bool on;
+    int key, id;
+    long frame;
+  };
+  std::vector<Heard> heard;
+  std::set<int> held;
+  long at = 0;
+  int orphanOff = 0, duplicates = 0;
+
+  bool run(double*, std::size_t) override { return false; }
+  bool play(const Note* notes, std::size_t count, float* out, std::size_t frames) override {
+    std::size_t k = 0;
+    for (std::size_t i = 0; i < frames; ++i) {
+      for (; k < count && notes[k].offset <= static_cast<int>(i); ++k) {
+        const auto& n = notes[k];
+        heard.push_back({n.on, n.key, n.id, at + static_cast<long>(i)});
+        if (n.on) {
+          if (!held.insert(n.id).second) ++duplicates;
+        } else if (!held.erase(n.id)) {
+          ++orphanOff;
+        }
+      }
+      out[i * 2] = out[i * 2 + 1] = held.empty() ? 0.0f : 0.2f;
+    }
+    at += static_cast<long>(frames);
+    return true;
+  }
+};
+
+struct LateNotePlayer {
+  Song s = newSong();
+  Engine e {kRate};
+  explicit LateNotePlayer(int bpm = 125, int channels = 1) {
+    s.bpm = bpm;
+    s.speed = 6;
+    s.channels.resize(channels);
+    fitChannels(s);
+    Instrument I;
+    I.name = "Strict note-id fixture";
+    I.video.clear();
+    I.plugin = "vst3:/fixture.vst3";
+    s.instruments.push_back(I);
+    e.setSong(&s);
+  }
+  void note(int row, int ch, int pitch) {
+    s.patterns[0].rows[row][ch].note = pitch;
+    s.patterns[0].rows[row][ch].inst = 1;
+  }
+  void off(int row, int ch) { s.patterns[0].rows[row][ch].note = kKeyOff; }
+  std::shared_ptr<StrictKeys> attach() {
+    auto keys = std::make_shared<StrictKeys>();
+    e.mixer().setRig(makeRig(s, kRate, [&](int kind, int which, int) -> std::shared_ptr<MixPlugin> {
+      return kind == 3 && which == 0 ? keys : nullptr;
+    }));
+    return keys;
+  }
+  std::vector<float> render(int count) {
+    std::vector<float> out(static_cast<std::size_t>(count) * 2);
+    e.render(out.data(), count);
+    return out;
+  }
+};
+
+void checkNoteTrace(bool ok, const char* label, const StrictKeys& k) {
+  std::string details = "events=" + std::to_string(k.heard.size()) + " held=" +
+                        std::to_string(k.held.size()) + " unmatched offs=" + std::to_string(k.orphanOff);
+  if (!ok) {
+    for (const auto& h : k.heard) {
+      details += std::string(h.on ? " ON " : " OFF ") + std::to_string(h.id) + "@" + std::to_string(h.frame);
+    }
+  }
+  check(ok, label, details);
+}
+
+bool noteOutputSilent(const std::vector<float>& a) {
+  for (float x : a) {
+    if (std::abs(x) > 1e-6) return false;
+  }
+  return true;
+}
+
+void checkLatePluginNotes() {
+  {
+    // The plugin joins well after a valid note ended: its voice remains in
+    // picture history, but it is no longer a key that should be held.
+    LateNotePlayer p;
+    p.note(0, 0, 48);
+    p.off(1, 0);
+    p.e.play(Engine::Mode::Song);
+    p.render(19200);
+    auto k = p.attach();
+    auto out = p.render(9600);
+    checkNoteTrace(k->heard.empty() && k->held.empty() && noteOutputSilent(out),
+                   "expired note on a late-loaded instrument", *k);
+  }
+  {
+    // Scheduling ahead followed by an immediate stop cuts the voice at start.
+    LateNotePlayer p;
+    p.note(0, 0, 48);
+    auto k = p.attach();
+    p.e.play(Engine::Mode::Song);
+    p.e.stop();
+    auto out = p.render(14400);
+    checkNoteTrace(k->heard.empty() && k->held.empty() && noteOutputSilent(out),
+                   "genuinely zero-duration note", *k);
+  }
+  {
+    // At 127 BPM row 1 is at frame 10469.2913. Joining at frame 10469
+    // leaves a positive sliver that rounds to the same sample as the ON.
+    LateNotePlayer p(127);
+    p.note(0, 0, 48);
+    p.off(1, 0);
+    p.e.play(Engine::Mode::Song);
+    p.render(10469);
+    auto k = p.attach();
+    auto out = p.render(32);
+    checkNoteTrace(k->heard.empty() && k->held.empty() && noteOutputSilent(out),
+                   "positive sub-sample remainder quantizes to zero", *k);
+  }
+  {
+    // One frame earlier, the residual note is audible and must be preserved.
+    LateNotePlayer p(127);
+    p.note(0, 0, 48);
+    p.off(1, 0);
+    p.e.play(Engine::Mode::Song);
+    p.render(10468);
+    auto k = p.attach();
+    auto out = p.render(32);
+    checkNoteTrace(k->heard.size() == 2 && k->heard[0].on && !k->heard[1].on &&
+                   k->heard[1].frame == k->heard[0].frame + 1 &&
+                   k->held.empty() && k->orphanOff == 0 && !noteOutputSilent(out),
+                   "one-frame late note retained", *k);
+  }
+  {
+    LateNotePlayer p;
+    p.note(0, 0, 48);
+    p.off(4, 0);
+    p.e.play(Engine::Mode::Song);
+    p.render(14400);
+    auto k = p.attach();
+    auto out = p.render(24000);
+    checkNoteTrace(k->heard.size() == 2 && k->heard[0].on && !k->heard[1].on &&
+                   k->heard[0].id == k->heard[1].id && k->heard[1].frame > k->heard[0].frame &&
+                   k->held.empty() && k->orphanOff == 0 && !noteOutputSilent(out),
+                   "late but held note plays and releases", *k);
+  }
+  {
+    // The old key goes UP before the new one goes DOWN on its retrigger row.
+    LateNotePlayer p;
+    p.note(0, 0, 48);
+    p.note(1, 0, 60);
+    p.off(2, 0);
+    auto k = p.attach();
+    p.e.play(Engine::Mode::Song);
+    p.render(28800);
+    checkNoteTrace(k->heard.size() == 4 && k->heard[0].on && !k->heard[1].on &&
+                   k->heard[2].on && !k->heard[3].on && k->heard[1].frame == k->heard[2].frame &&
+                   k->heard[0].id == k->heard[1].id && k->heard[2].id == k->heard[3].id &&
+                   k->held.empty() && k->orphanOff == 0,
+                   "old note off before new note on", *k);
+  }
+  {
+    // The same pitch on two channels has different IDs and independent offs.
+    LateNotePlayer p(125, 2);
+    p.note(0, 0, 48);
+    p.note(0, 1, 48);
+    p.off(1, 0);
+    p.off(2, 1);
+    auto k = p.attach();
+    p.e.play(Engine::Mode::Song);
+    p.render(28800);
+    checkNoteTrace(k->heard.size() == 4 && k->heard[0].on && k->heard[1].on &&
+                   !k->heard[2].on && !k->heard[3].on &&
+                   k->heard[0].id != k->heard[1].id && k->heard[0].key == k->heard[1].key &&
+                   k->held.empty() && k->orphanOff == 0 && k->duplicates == 0,
+                   "overlapping same-pitch notes retain note IDs", *k);
+  }
 }
 
 }  // namespace
@@ -557,6 +741,8 @@ int main(int argc, char** argv) {
           "...with every instrument's clip");
     check(checkSong(demo.parsed.song).empty(), "...and is a sound song", checkSong(demo.parsed.song));
   }
+
+  checkLatePluginNotes();
 
   std::cout << (checks - failures) << " of " << checks << " music tracker checks passed\n";
   return failures == 0 ? 0 : 1;
