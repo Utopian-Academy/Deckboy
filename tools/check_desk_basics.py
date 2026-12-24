@@ -12,6 +12,8 @@ with nothing to say if it broke again:
   - an exception nothing catches is named in deckboy-crash.log (Windows)
   - turning an ST 2110 output on and off many times never hangs the desk
     (it could, very rarely, while its sender stopped)
+  - the offer to convert a show's clips to HAP never opens over two videos on
+    air: it waits until both are stopped
 
 Every window hidden. The test inputs (KEY, CLICK, TESTTHROW) are local-only.
 
@@ -107,6 +109,40 @@ def escape_fullscreen(exe, work, show):
              status(db).get("settingsOpen"))
 
 
+def offer_waits(exe, work, show):
+    print("  the HAP offer and a running show")
+    import subprocess
+    from deckboy_harness import find_ffmpeg
+    ffmpeg = find_ffmpeg(str(exe))
+    if " hap " not in subprocess.run([ffmpeg, "-hide_banner", "-encoders"], capture_output=True, text=True).stdout:
+        print("  %-66s %s" % ("the offer waits for the show to stop", "n/a (this ffmpeg makes no HAP)"))
+        return
+    clips = []
+    for i, colour in enumerate(("red", "blue")):
+        clip = work / ("offer%d.mp4" % i)
+        subprocess.run([ffmpeg, "-v", "error", "-y", "-f", "lavfi", "-i", "color=%s:s=320x180:r=25:d=20" % colour,
+                        "-pix_fmt", "yuv420p", str(clip)], check=True)
+        clips.append(clip)
+    with Runtime(exe, work / "offer", show) as db:
+        def prompt():
+            line = db.send("STATUS")
+            return line.split(' prompt="', 1)[1].split('"', 1)[0] if ' prompt="' in line else "?"
+
+        for i, clip in enumerate(clips):
+            db.send("DECKADD")
+            listed = work / ("offer%d.txt" % i)
+            listed.write_text(str(clip) + "\n", encoding="utf-8")
+            db.send("DECK %d" % (i + 2))
+            db.send("DROPTEST " + str(listed))
+            time.sleep(1.0)
+            db.send("SELECT 1")
+            db.send("TAKE")
+        time.sleep(3.0)
+        note("two videos on air: nothing opens over the desk", prompt() == "", prompt())
+        db.send("STOPALL")
+        note("...and the offer comes once they have stopped", wait_for(lambda: "HAP" in prompt()), prompt())
+
+
 def crash_log(exe, work, show):
     print("  an exception nothing catches, named in deckboy-crash.log")
     run = work / "crash"
@@ -162,6 +198,7 @@ def main():
     try:
         title_and_chip(exe, work, show)
         escape_fullscreen(exe, work, show)
+        offer_waits(exe, work, show)
         if os.name == "nt":
             crash_log(exe, work, show)
         else:

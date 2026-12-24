@@ -226,24 +226,34 @@
   // Trigger: the operator has actually SEEN decode trouble (a stall), or is
   // running video on more than one deck at once. Never twice in a session, and
   // never again once dismissed.
+  //
+  // NEVER OVER A SHOW. It is a box in the middle of the desk that takes the
+  // next click, and it used to open at the very moment a second video went on
+  // air. What is seen during the show is remembered, and the offer waits until
+  // nothing plays or stands paused. The files are weighed on a thread of their
+  // own: a clip on a drive that dropped out would stop the desk, and then
+  // there is nothing to offer.
   void maybeSuggestHapConversion() {
     if (hapSuggestionShown_ || project_.hapSuggestionDismissed) return;
-    if (depPrompt_.active) return;
-    if (!encoderHasHapSupport()) return;
 
     int liveVideoDecks = 0;
-    for (const Deck& deck : project_.decks) {
+    bool onAir = false;
+    for (std::size_t d = 0; d < project_.decks.size() && d < deckRuntimes_.size(); ++d) {
+      const Deck& deck = project_.decks[d];
+      const auto& engine = deckRuntimes_[d].mediaEngine;
+      if (!engine || engine->state() == TransportState::Stopped) continue;
+      onAir = true;
       if (deck.activeIndex < 0 || deck.activeIndex >= static_cast<int>(deck.cues.size())) continue;
       const Cue& cue = deck.cues[deck.activeIndex];
       if (cue.kind == CueKind::Video && !cue.path.empty()) ++liveVideoDecks;
     }
-    const bool worthIt = hapStallSeen_ || liveVideoDecks >= 2;
-    if (!worthIt) return;
+    if (hapStallSeen_ || liveVideoDecks >= 2) hapWorthIt_ = true;
+    if (!hapWorthIt_ || onAir || anythingPlaying() || depPrompt_.active) return;
+    if (!encoderHasHapSupport()) return;
 
     // Count what would convert, and what it would cost on disk.
     std::vector<std::pair<int, int>> targets;   // deck, cue
-    std::uintmax_t sourceBytes = 0;
-    std::error_code ec;
+    std::vector<fs::path> files;
     for (std::size_t d = 0; d < project_.decks.size(); ++d) {
       const Deck& deck = project_.decks[d];
       for (std::size_t c = 0; c < deck.cues.size(); ++c) {
@@ -251,8 +261,7 @@
         if (cue.kind != CueKind::Video || cue.path.empty()) continue;
         const std::string ext = toLower(fs::path(cue.path).extension().string());
         if (ext == ".mov" && toLower(cue.videoCodec).find("hap") != std::string::npos) continue;
-        auto n = fs::file_size(fs::path(cue.path), ec);
-        if (!ec) sourceBytes += n;
+        files.emplace_back(cue.path);
         targets.emplace_back(static_cast<int>(d), static_cast<int>(c));
       }
     }
@@ -261,9 +270,23 @@
     // 4.3x measured, rounded up. If the disk cannot take it, say so and offer
     // nothing -- an offer that fills the operator's disk mid-show is worse
     // than no offer.
-    const std::uintmax_t needBytes = static_cast<std::uintmax_t>(sourceBytes * 4.5);
-    auto space = fs::space(convertedMediaDir().empty() ? Paths::stateDir() : convertedMediaDir(), ec);
-    const bool roomOnDisk = !ec && space.available > needBytes;
+    if (!hapCost_.valid()) {
+      const fs::path folder = convertedMediaDir().empty() ? Paths::stateDir() : convertedMediaDir();
+      hapCost_ = deckboy::core::runDetached([files, folder]() {
+        std::error_code ec;
+        std::uintmax_t bytes = 0;
+        for (const fs::path& file : files) {
+          const auto n = fs::file_size(file, ec);
+          if (!ec) bytes += n;
+        }
+        const std::uintmax_t need = static_cast<std::uintmax_t>(static_cast<double>(bytes) * 4.5);
+        const auto space = fs::space(folder, ec);
+        return std::pair<std::uintmax_t, bool> {need, !ec && space.available > need};
+      });
+      return;
+    }
+    if (hapCost_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
+    const auto [needBytes, roomOnDisk] = hapCost_.get();
 
     hapSuggestionShown_ = true;
     const int mb = static_cast<int>(needBytes / (1024 * 1024));

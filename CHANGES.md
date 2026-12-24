@@ -56,6 +56,7 @@
 ### The desk
 - Fixed: the tails of letters such as g and y were cut off by a pixel in many labels.
 - Fixed: a message no longer covers the X that closes Settings.
+- Fixed: **the offer to convert a show to HAP no longer opens over a live desk.** It came up in the middle of the window when a second video went on air, and took the next click. It now waits until nothing is playing.
 - Fixed: **a network drive that drops out no longer freezes the desk.** The check for missing files, TAKE and the encoder page asked the drive from the same thread that runs the show, and a lost share does not answer. They now ask on the side; the drive is reported as `the drive stopped answering`, a TAKE of a clip on it is refused after a quarter of a second, and an encode on it fails while the queue goes on.
 
 ### AI upscale

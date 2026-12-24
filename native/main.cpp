@@ -9313,6 +9313,8 @@ class App {
   bool hardwareEncoderRefused_ = false;
   std::string refusedTakePath_;   // its empty file, removed at the next take
   bool hapStallSeen_ = false;        // a decode actually struggled
+  bool hapWorthIt_ = false;          // seen during the show, offered after it
+  std::future<std::pair<std::uintmax_t, bool>> hapCost_;   // the bytes it takes, and whether there is room
   mutable std::string lastRecordingPath_;
   Uint64 recordingStartedMs_ = 0;
   static constexpr int kSettingsActionAudioInputDropdown = 778;
