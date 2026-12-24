@@ -6941,3 +6941,11 @@ SOUND ONLY	SOLO ZONIDO
 A 24-bit WAV of the clip's sound	Un WAV di 24-bit di e zonido di e clip
 decodes at {1}x here, and needs 2x	ta decodifica na {1}x aki, y mester 2x
 As it is	Manera e ta
+on: {1} x{2}	cendi: {1} x{2}
+on: not offered	cendi: no disponibel
+on: not needed	cendi: no ta necesario
+on: see NVIDIA app	cendi: wak e app di NVIDIA
+on: not with effects	cendi: no cu efecto
+on: 8-bit SDR only	cendi: solamente 8-bit SDR
+on: failed	cendi: a faya
+on: too slow here	cendi: mucho slow aki

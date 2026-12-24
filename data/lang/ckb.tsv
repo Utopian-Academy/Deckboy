@@ -6984,3 +6984,11 @@ A 24-bit WAV of the clip's sound	WAVێکی 24-بیتی دەنگی کلیپەکە
 ORIGINAL	ئەسڵ
 decodes at {1}x here, and needs 2x	لێرە بە {1}x شیدەکاتەوە، و 2x پێویستە
 As it is	وەک خۆی
+on: {1} x{2}	هەڵکراو: {1} x{2}
+on: not offered	هەڵکراو: بەردەست نییە
+on: not needed	هەڵکراو: پێویست نییە
+on: see NVIDIA app	هەڵکراو: بڕوانە بەرنامەی NVIDIA
+on: not with effects	هەڵکراو: لەگەڵ کاریگەرییەکان نا
+on: 8-bit SDR only	هەڵکراو: تەنها 8-bit SDR
+on: failed	هەڵکراو: سەرکەوتوو نەبوو
+on: too slow here	هەڵکراو: لێرە زۆر خاوە

@@ -6998,3 +6998,11 @@ A 24-bit WAV of the clip's sound	ملف WAV بدقة 24 بت لصوت المقط
 ORIGINAL	الأصل
 decodes at {1}x here, and needs 2x	يفك الترميز بسرعة {1}x هنا، ويحتاج 2x
 As it is	كما هو
+on: {1} x{2}	مفعّل: {1} x{2}
+on: not offered	مفعّل: غير متاح
+on: not needed	مفعّل: غير لازم
+on: see NVIDIA app	مفعّل: راجع تطبيق NVIDIA
+on: not with effects	مفعّل: ليس مع المؤثرات
+on: 8-bit SDR only	مفعّل: 8-bit SDR فقط
+on: failed	مفعّل: فشل
+on: too slow here	مفعّل: بطيء جدًا هنا

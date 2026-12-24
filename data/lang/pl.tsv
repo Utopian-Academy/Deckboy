@@ -6951,3 +6951,11 @@ A 24-bit WAV of the clip's sound	24-bitowy WAV z dźwiękiem klipu
 ORIGINAL	ORYGINAŁ
 decodes at {1}x here, and needs 2x	dekoduje tu {1}x, a potrzeba 2x
 As it is	Bez zmian
+on: {1} x{2}	wł.: {1} x{2}
+on: not offered	wł.: niedostępne
+on: not needed	wł.: niepotrzebne
+on: see NVIDIA app	wł.: zobacz aplikację NVIDIA
+on: not with effects	wł.: nie z efektami
+on: 8-bit SDR only	wł.: tylko 8-bitowy SDR
+on: failed	wł.: nie powiodło się
+on: too slow here	wł.: tu zbyt wolno

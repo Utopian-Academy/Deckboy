@@ -6987,3 +6987,11 @@ A 24-bit WAV of the clip's sound	클립 소리를 24비트 WAV로
 ORIGINAL	원본
 decodes at {1}x here, and needs 2x	여기서 {1}x로 디코딩, 2x가 필요함
 As it is	그대로
+on: {1} x{2}	켜짐: {1} x{2}
+on: not offered	켜짐: 지원 안 됨
+on: not needed	켜짐: 필요 없음
+on: see NVIDIA app	켜짐: NVIDIA 앱 확인
+on: not with effects	켜짐: 효과와 함께 사용 불가
+on: 8-bit SDR only	켜짐: 8-bit SDR만
+on: failed	켜짐: 실패
+on: too slow here	켜짐: 여기서는 너무 느림

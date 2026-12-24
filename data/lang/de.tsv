@@ -6927,3 +6927,11 @@ SOUND ONLY	NUR TON
 A 24-bit WAV of the clip's sound	Ein 24-Bit-WAV vom Ton des Clips
 decodes at {1}x here, and needs 2x	decodiert hier mit {1}x, nötig sind 2x
 As it is	Wie es ist
+on: {1} x{2}	an: {1} x{2}
+on: not offered	an: nicht angeboten
+on: not needed	an: nicht nötig
+on: see NVIDIA app	an: siehe NVIDIA-App
+on: not with effects	an: nicht mit Effekten
+on: 8-bit SDR only	an: nur 8-Bit-SDR
+on: failed	an: fehlgeschlagen
+on: too slow here	an: hier zu langsam

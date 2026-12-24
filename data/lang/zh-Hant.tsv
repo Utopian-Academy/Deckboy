@@ -6982,3 +6982,11 @@ A 24-bit WAV of the clip's sound	片段聲音的24位元WAV
 ORIGINAL	原片
 decodes at {1}x here, and needs 2x	在這裡解碼為 {1}x，需要 2x
 As it is	保持原樣
+on: {1} x{2}	開：{1} x{2}
+on: not offered	開：無法使用
+on: not needed	開：不需要
+on: see NVIDIA app	開：請查看 NVIDIA 應用程式
+on: not with effects	開：不能與效果同用
+on: 8-bit SDR only	開：僅限 8-bit SDR
+on: failed	開：失敗
+on: too slow here	開：在這裡太慢

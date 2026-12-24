@@ -6918,3 +6918,11 @@ A 24-bit WAV of the clip's sound	WAV 24-bit ⵏ ⵉⵎⵙⵍⵉ ⵏ ⵓⴽⵍⵉ
 ORIGINAL	ⴰⵏⵚⵍⵉ
 decodes at {1}x here, and needs 2x	ⴰⵔ ⵉⵙⴽⵙⵓ ⵙ {1}x ⴷⴰ, ⵉⵅⵚⵚⴰ 2x
 As it is	ⴰⵎⵎ ⵎⴰⴷ ⵉⵍⵍⴰ
+on: {1} x{2}	ⵉⵔⵎⴷ: {1} x{2}
+on: not offered	ⵉⵔⵎⴷ: ⵓⵔ ⵉⵍⵍⵉ
+on: not needed	ⵉⵔⵎⴷ: ⵓⵔ ⵉⵅⵚⵚⴰ
+on: see NVIDIA app	ⵉⵔⵎⴷ: ⵥⵕ ⵜⴰⵙⵏⵙⵉ NVIDIA
+on: not with effects	ⵉⵔⵎⴷ: ⵓⵔ ⴷ ⵉⵎⵉⵙⵏ
+on: 8-bit SDR only	ⵉⵔⵎⴷ: 8-bit SDR ⴽⴰⵏ
+on: failed	ⵉⵔⵎⴷ: ⵉⵣⴳⵍ
+on: too slow here	ⵉⵔⵎⴷ: ⵉⵣⴹⴰⵢ ⴱⴰⵀⵔⴰ ⴷⴰ

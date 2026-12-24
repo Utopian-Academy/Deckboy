@@ -6976,3 +6976,11 @@ A 24-bit WAV of the clip's sound	24 bita WAV af hljóði klippunnar
 ORIGINAL	FRUMRIT
 decodes at {1}x here, and needs 2x	afkóðar á {1}x hér, og þarf 2x
 As it is	Eins og það er
+on: {1} x{2}	kveikt: {1} x{2}
+on: not offered	kveikt: ekki í boði
+on: not needed	kveikt: ekki þörf á
+on: see NVIDIA app	kveikt: sjá NVIDIA-forritið
+on: not with effects	kveikt: ekki með brellum
+on: 8-bit SDR only	kveikt: aðeins 8-bita SDR
+on: failed	kveikt: mistókst
+on: too slow here	kveikt: of hægt hér

@@ -6971,3 +6971,11 @@ A 24-bit WAV of the clip's sound	I-WAV engu-24-bit yomsindo wesiqeshana
 ORIGINAL	EYANGEMPELA
 decodes at {1}x here, and needs 2x	ihumusha ngo-{1}x lapha, idinga 2x
 As it is	Njengoba kunjalo
+on: {1} x{2}	kuvuliwe: {1} x{2}
+on: not offered	kuvuliwe: akutholakali
+on: not needed	kuvuliwe: akudingeki
+on: see NVIDIA app	kuvuliwe: bheka uhlelo lwe-NVIDIA
+on: not with effects	kuvuliwe: hhayi nama-effect
+on: 8-bit SDR only	kuvuliwe: i-8-bit SDR kuphela
+on: failed	kuvuliwe: kwehlulekile
+on: too slow here	kuvuliwe: kuhamba kancane kakhulu lapha

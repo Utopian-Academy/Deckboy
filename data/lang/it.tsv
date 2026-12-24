@@ -6934,3 +6934,11 @@ A 24-bit WAV of the clip's sound	Un WAV a 24 bit dell'audio della clip
 ORIGINAL	ORIGINALE
 decodes at {1}x here, and needs 2x	decodifica a {1}x qui, e serve 2x
 As it is	Com'è
+on: {1} x{2}	attivo: {1} x{2}
+on: not offered	attivo: non disponibile
+on: not needed	attivo: non serve
+on: see NVIDIA app	attivo: vedi l'app NVIDIA
+on: not with effects	attivo: non con gli effetti
+on: 8-bit SDR only	attivo: solo SDR a 8 bit
+on: failed	attivo: non riuscito
+on: too slow here	attivo: troppo lento qui

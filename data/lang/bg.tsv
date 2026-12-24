@@ -6983,3 +6983,11 @@ A 24-bit WAV of the clip's sound	24-битов WAV от звука на клип
 ORIGINAL	ОРИГИНАЛ
 decodes at {1}x here, and needs 2x	декодира с {1}x тук, а трябва 2x
 As it is	Както е
+on: {1} x{2}	вкл.: {1} x{2}
+on: not offered	вкл.: не се предлага
+on: not needed	вкл.: не е нужно
+on: see NVIDIA app	вкл.: вижте NVIDIA app
+on: not with effects	вкл.: не с ефекти
+on: 8-bit SDR only	вкл.: само 8-bit SDR
+on: failed	вкл.: неуспешно
+on: too slow here	вкл.: твърде бавно тук

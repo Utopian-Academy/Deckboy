@@ -6906,3 +6906,11 @@ SOUND ONLY	KUN LYD
 A 24-bit WAV of the clip's sound	En 24-bit WAV af klippets lyd
 decodes at {1}x here, and needs 2x	afkoder med {1}x her, og kræver 2x
 As it is	Som det er
+on: {1} x{2}	til: {1} x{2}
+on: not offered	til: tilbydes ikke
+on: not needed	til: ikke nødvendigt
+on: see NVIDIA app	til: se NVIDIA-appen
+on: not with effects	til: ikke med effekter
+on: 8-bit SDR only	til: kun 8-bit SDR
+on: failed	til: mislykkedes
+on: too slow here	til: for langsomt her

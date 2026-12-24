@@ -6930,3 +6930,11 @@ SOUND ONLY	SÓ O SOM
 A 24-bit WAV of the clip's sound	Um WAV de 24 bits do som do clipe
 decodes at {1}x here, and needs 2x	decodifica a {1}x aqui, e precisa de 2x
 As it is	Como está
+on: {1} x{2}	ligado: {1} x{2}
+on: not offered	ligado: não disponível
+on: not needed	ligado: não precisa
+on: see NVIDIA app	ligado: veja o app da NVIDIA
+on: not with effects	ligado: não com efeitos
+on: 8-bit SDR only	ligado: só SDR de 8 bits
+on: failed	ligado: falhou
+on: too slow here	ligado: lento demais aqui

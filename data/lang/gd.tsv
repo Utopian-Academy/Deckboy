@@ -6978,3 +6978,11 @@ A 24-bit WAV of the clip's sound	WAV 24-biod de dh'fhuaim a' chliop
 ORIGINAL	TÙSAIL
 decodes at {1}x here, and needs 2x	a' dì-chòdachadh aig {1}x an-seo, is tha 2x a dhìth
 As it is	Mar a tha e
+on: {1} x{2}	air: {1} x{2}
+on: not offered	air: chan eil e ri fhaighinn
+on: not needed	air: chan eil feum air
+on: see NVIDIA app	air: faic aplacaid NVIDIA
+on: not with effects	air: chan ann le èifeachdan
+on: 8-bit SDR only	air: SDR 8-bit a-mhàin
+on: failed	air: dh'fhàillig e
+on: too slow here	air: ro shlaodach an-seo

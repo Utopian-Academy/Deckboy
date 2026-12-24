@@ -6901,3 +6901,11 @@ A 24-bit WAV of the clip's sound	Een 24-bits WAV van het geluid van de clip
 ORIGINAL	ORIGINEEL
 decodes at {1}x here, and needs 2x	decodeert hier op {1}x, en heeft 2x nodig
 As it is	Zoals het is
+on: {1} x{2}	aan: {1} x{2}
+on: not offered	aan: niet beschikbaar
+on: not needed	aan: niet nodig
+on: see NVIDIA app	aan: zie de NVIDIA-app
+on: not with effects	aan: niet met effecten
+on: 8-bit SDR only	aan: alleen 8-bits SDR
+on: failed	aan: mislukt
+on: too slow here	aan: hier te traag

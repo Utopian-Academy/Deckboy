@@ -6880,3 +6880,11 @@ A 24-bit WAV of the clip's sound	He WAV 24-bit o ke kani o ke klipa
 ORIGINAL	KUMU
 decodes at {1}x here, and needs 2x	{1}x ka wehe ʻana ma ʻaneʻi, a pono ka 2x
 As it is	E like me ia
+on: {1} x{2}	ʻā: {1} x{2}
+on: not offered	ʻā: ʻaʻole i hāʻawi ʻia
+on: not needed	ʻā: ʻaʻole pono
+on: see NVIDIA app	ʻā: e nānā i ka polokalamu NVIDIA
+on: not with effects	ʻā: ʻaʻole me nā hopena
+on: 8-bit SDR only	ʻā: 8-bit SDR wale nō
+on: failed	ʻā: ua hāʻule
+on: too slow here	ʻā: lohi loa ma ʻaneʻi

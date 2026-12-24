@@ -6916,3 +6916,11 @@ A 24-bit WAV of the clip's sound	WAV 24-bit n yimesli n uklip
 ORIGINAL	ANEṢLI
 decodes at {1}x here, and needs 2x	yesnaray s {1}x da, yesra 2x
 As it is	Akken yella
+on: {1} x{2}	yermed: {1} x{2}
+on: not offered	yermed: ulac-it
+on: not needed	yermed: ur yettwasra ara
+on: see NVIDIA app	yermed: wali asnas NVIDIA
+on: not with effects	yermed: mačči akked yisemda
+on: 8-bit SDR only	yermed: 8-bit SDR kan
+on: failed	yermed: yecceḍ
+on: too slow here	yermed: ẓẓay aṭas dagi

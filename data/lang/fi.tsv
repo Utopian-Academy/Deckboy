@@ -6982,3 +6982,11 @@ A 24-bit WAV of the clip's sound	24-bittinen WAV leikkeen äänestä
 ORIGINAL	ALKUPERÄINEN
 decodes at {1}x here, and needs 2x	purkautuu täällä {1}x, ja tarvitsee 2x
 As it is	Sellaisenaan
+on: {1} x{2}	päällä: {1} x{2}
+on: not offered	päällä: ei saatavilla
+on: not needed	päällä: ei tarpeen
+on: see NVIDIA app	päällä: katso NVIDIA-sovellus
+on: not with effects	päällä: ei tehosteiden kanssa
+on: 8-bit SDR only	päällä: vain 8-bittinen SDR
+on: failed	päällä: epäonnistui
+on: too slow here	päällä: liian hidas täällä

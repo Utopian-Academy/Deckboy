@@ -6989,3 +6989,11 @@ A 24-bit WAV of the clip's sound	クリップの音声を24ビットWAVに
 ORIGINAL	元に戻す
 decodes at {1}x here, and needs 2x	ここでは{1}xでデコード、必要なのは2x
 As it is	元のまま
+on: {1} x{2}	オン: {1} x{2}
+on: not offered	オン: 利用不可
+on: not needed	オン: 不要
+on: see NVIDIA app	オン: NVIDIAアプリを確認
+on: not with effects	オン: エフェクト使用中は不可
+on: 8-bit SDR only	オン: 8-bit SDRのみ
+on: failed	オン: 失敗
+on: too slow here	オン: ここでは遅すぎます

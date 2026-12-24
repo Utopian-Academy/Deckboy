@@ -6892,3 +6892,11 @@ A 24-bit WAV of the clip's sound	WAV 24 ບິດຂອງສຽງໃນຄລ�
 ORIGINAL	ຕົ້ນສະບັບ
 decodes at {1}x here, and needs 2x	ຖອດລະຫັດ {1}x ຢູ່ນີ້, ຕ້ອງການ 2x
 As it is	ຄືເກົ່າ
+on: {1} x{2}	ເປີດ: {1} x{2}
+on: not offered	ເປີດ: ບໍ່ມີໃຫ້ໃຊ້
+on: not needed	ເປີດ: ບໍ່ຈຳເປັນ
+on: see NVIDIA app	ເປີດ: ເບິ່ງແອັບ NVIDIA
+on: not with effects	ເປີດ: ໃຊ້ກັບເອັບເຟັກບໍ່ໄດ້
+on: 8-bit SDR only	ເປີດ: ສະເພາະ 8-bit SDR
+on: failed	ເປີດ: ບໍ່ສຳເລັດ
+on: too slow here	ເປີດ: ຊ້າເກີນໄປຢູ່ນີ້

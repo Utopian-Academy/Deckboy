@@ -6900,3 +6900,11 @@ SOUND ONLY	SON SEUL
 A 24-bit WAV of the clip's sound	Un WAV 24 bits du son du clip
 decodes at {1}x here, and needs 2x	décode à {1}x ici, il faut 2x
 As it is	Tel quel
+on: {1} x{2}	activé : {1} x{2}
+on: not offered	activé : non proposé
+on: not needed	activé : pas nécessaire
+on: see NVIDIA app	activé : voir l'app NVIDIA
+on: not with effects	activé : pas avec des effets
+on: 8-bit SDR only	activé : SDR 8 bits seulement
+on: failed	activé : échec
+on: too slow here	activé : trop lent ici

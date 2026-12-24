@@ -7000,3 +7000,11 @@ A 24-bit WAV of the clip's sound	24-bit WAV mun sona vekisa
 ORIGINAL	MUNGA
 decodes at {1}x here, and needs 2x	miri {1}x kae, ka holti 2x
 As it is	Kae munga
+on: {1} x{2}	pon: {1} x{2}
+on: not offered	pon: va
+on: not needed	pon: vazaro
+on: see NVIDIA app	pon: NVIDIA app piki
+on: not with effects	pon: va so setapataku
+on: 8-bit SDR only	pon: 8-bit SDR
+on: failed	pon: ni
+on: too slow here	pon: tam vazaro

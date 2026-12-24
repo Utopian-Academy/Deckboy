@@ -6990,3 +6990,11 @@ A 24-bit WAV of the clip's sound	क्लिप की ध्वनि का 2
 ORIGINAL	मूल
 decodes at {1}x here, and needs 2x	यहाँ {1}x पर डिकोड होता है, और 2x चाहिए
 As it is	जैसा है
+on: {1} x{2}	चालू: {1} x{2}
+on: not offered	चालू: उपलब्ध नहीं
+on: not needed	चालू: ज़रूरत नहीं
+on: see NVIDIA app	चालू: NVIDIA ऐप देखें
+on: not with effects	चालू: इफ़ेक्ट के साथ नहीं
+on: 8-bit SDR only	चालू: केवल 8-bit SDR
+on: failed	चालू: विफल
+on: too slow here	चालू: यहाँ बहुत धीमा

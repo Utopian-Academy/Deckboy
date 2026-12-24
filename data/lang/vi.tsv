@@ -6965,3 +6965,11 @@ A 24-bit WAV of the clip's sound	WAV 24 bit của tiếng trong clip
 ORIGINAL	BẢN GỐC
 decodes at {1}x here, and needs 2x	giải mã {1}x ở đây, mà cần 2x
 As it is	Giữ nguyên
+on: {1} x{2}	bật: {1} x{2}
+on: not offered	bật: không có sẵn
+on: not needed	bật: không cần
+on: see NVIDIA app	bật: xem ứng dụng NVIDIA
+on: not with effects	bật: không dùng cùng hiệu ứng
+on: 8-bit SDR only	bật: chỉ SDR 8-bit
+on: failed	bật: thất bại
+on: too slow here	bật: quá chậm ở đây

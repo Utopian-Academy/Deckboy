@@ -6975,3 +6975,11 @@ A 24-bit WAV of the clip's sound	Klibin sesinden 24 bit WAV
 ORIGINAL	ÖZGÜN
 decodes at {1}x here, and needs 2x	burada {1}x çözüyor, 2x gerekiyor
 As it is	Olduğu gibi
+on: {1} x{2}	açık: {1} x{2}
+on: not offered	açık: sunulmuyor
+on: not needed	açık: gerekmiyor
+on: see NVIDIA app	açık: NVIDIA uygulamasına bakın
+on: not with effects	açık: efektlerle olmaz
+on: 8-bit SDR only	açık: yalnızca 8-bit SDR
+on: failed	açık: başarısız
+on: too slow here	açık: burada çok yavaş

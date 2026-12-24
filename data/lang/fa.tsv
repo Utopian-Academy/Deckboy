@@ -7001,3 +7001,11 @@ A 24-bit WAV of the clip's sound	یک WAV بیست‌وچهار بیتی از ص
 ORIGINAL	اصل
 decodes at {1}x here, and needs 2x	اینجا با {1}x رمزگشایی می‌شود و 2x لازم است
 As it is	همان‌طور که هست
+on: {1} x{2}	روشن: {1} x{2}
+on: not offered	روشن: ارائه نمی‌شود
+on: not needed	روشن: لازم نیست
+on: see NVIDIA app	روشن: برنامهٔ NVIDIA را ببینید
+on: not with effects	روشن: نه با جلوه‌ها
+on: 8-bit SDR only	روشن: فقط 8-bit SDR
+on: failed	روشن: ناموفق بود
+on: too slow here	روشن: اینجا خیلی کند است

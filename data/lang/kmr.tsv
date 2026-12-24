@@ -6973,3 +6973,11 @@ A 24-bit WAV of the clip's sound	WAVeke 24-bit a dengê klîpê
 ORIGINAL	ORJÎNAL
 decodes at {1}x here, and needs 2x	li vir bi {1}x vedike, û 2x hewce ye
 As it is	Wek ku ye
+on: {1} x{2}	vekirî: {1} x{2}
+on: not offered	vekirî: nayê pêşkêşkirin
+on: not needed	vekirî: ne pêwîst e
+on: see NVIDIA app	vekirî: li sepana NVIDIA binêre
+on: not with effects	vekirî: ne bi bandoran re
+on: 8-bit SDR only	vekirî: tenê 8-bit SDR
+on: failed	vekirî: bi ser neket
+on: too slow here	vekirî: li vir pir hêdî ye

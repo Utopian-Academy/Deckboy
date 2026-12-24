@@ -6974,3 +6974,11 @@ A 24-bit WAV of the clip's sound	Ένα WAV 24 bit από τον ήχο του �
 ORIGINAL	ΠΡΩΤΟΤΥΠΟ
 decodes at {1}x here, and needs 2x	αποκωδικοποιεί {1}x εδώ, και χρειάζεται 2x
 As it is	Όπως είναι
+on: {1} x{2}	ναι: {1} x{2}
+on: not offered	ναι: δεν προσφέρεται
+on: not needed	ναι: δεν χρειάζεται
+on: see NVIDIA app	ναι: δείτε το NVIDIA app
+on: not with effects	ναι: όχι με εφέ
+on: 8-bit SDR only	ναι: μόνο 8-bit SDR
+on: failed	ναι: απέτυχε
+on: too slow here	ναι: πολύ αργό εδώ
