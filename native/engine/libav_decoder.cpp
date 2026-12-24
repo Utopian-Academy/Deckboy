@@ -83,6 +83,19 @@ constexpr int kMaxConsecutiveErrors = 40;
 // long GOPs + hw decoder latency, small enough to fail fast on garbage.
 constexpr int kPrimePacketBudget = 600;
 
+// Cue positions are relative to the beginning of the file, just like the
+// CLI's -ss. Transport streams (among others) often begin at a nonzero
+// timestamp. Use the common container origin, not each stream's own start,
+// so a delayed audio track keeps its offset relative to the picture.
+double mediaTimeOrigin(const AVFormatContext* fmt) {
+  return fmt->start_time == AV_NOPTS_VALUE ? 0.0
+    : static_cast<double>(fmt->start_time) / AV_TIME_BASE;
+}
+
+int64_t seekTimestamp(const AVFormatContext* fmt, AVRational timeBase, double seconds) {
+  return static_cast<int64_t>((mediaTimeOrigin(fmt) + seconds) / av_q2d(timeBase));
+}
+
 // Back to a stream's in-point (or its start), on the open demuxer: the seek
 // a LOOP makes, which used to be a whole new pipeline. Lands on the keyframe
 // at or before the target; the caller drops anything earlier.
@@ -92,7 +105,7 @@ bool seekStreamTo(AVFormatContext* fmt, int stream, AVRational timeBase, double 
   }
   const AVStream* st = fmt->streams[stream];
   const int64_t ts = startSeconds > 0.001
-    ? static_cast<int64_t>(startSeconds / av_q2d(timeBase))
+    ? seekTimestamp(fmt, timeBase, startSeconds)
     : (st->start_time != AV_NOPTS_VALUE ? st->start_time : 0);
   if (avformat_seek_file(fmt, stream, INT64_MIN, ts, ts, 0) >= 0) {
     return true;
@@ -542,7 +555,7 @@ struct VideoPipeline::Impl {
     if (interrupt.load() || !fmtCtx || streamIndex < 0) {
       return false;
     }
-    const int64_t ts = static_cast<int64_t>(std::max(0.0, seconds) / av_q2d(timeBase));
+    const int64_t ts = seekTimestamp(fmtCtx, timeBase, std::max(0.0, seconds));
     if (av_seek_frame(fmtCtx, streamIndex, ts, AVSEEK_FLAG_BACKWARD) < 0) {
       return false;
     }
@@ -673,7 +686,7 @@ struct VideoPipeline::Impl {
       }
       if (params.startSeconds > 0.001) {
         const int64_t ts =
-          static_cast<int64_t>(params.startSeconds / av_q2d(timeBase));
+          seekTimestamp(fmtCtx, timeBase, params.startSeconds);
         // HAP is all-intra, so any frame is a valid seek target: no need to
         // decode forward from a keyframe, and no dropBeforeSeconds pass.
         av_seek_frame(fmtCtx, streamIndex, ts, AVSEEK_FLAG_BACKWARD);
@@ -823,7 +836,7 @@ struct VideoPipeline::Impl {
     }
 
     if (params.startSeconds > 0.001) {
-      int64_t ts = static_cast<int64_t>(params.startSeconds / av_q2d(timeBase));
+      int64_t ts = seekTimestamp(fmtCtx, timeBase, params.startSeconds);
       if (av_seek_frame(fmtCtx, streamIndex, ts, AVSEEK_FLAG_BACKWARD) >= 0) {
         dropBeforeSeconds = params.startSeconds;
       }
@@ -1058,8 +1071,8 @@ struct VideoPipeline::Impl {
 
   bool convertFrame(DecodedFrame& out) {
     if (dropBeforeSeconds >= 0.0) {
-      double pts = streamTimeSeconds(frame->best_effort_timestamp, timeBase);
-      if (pts >= 0.0) {
+      if (frame->best_effort_timestamp != AV_NOPTS_VALUE) {
+        const double pts = streamTimeSeconds(frame->best_effort_timestamp, timeBase) - mediaTimeOrigin(fmtCtx);
         double durSec = frame->duration > 0
           ? static_cast<double>(frame->duration) * av_q2d(timeBase)
           : 0.0;
@@ -1797,7 +1810,7 @@ struct AudioPipeline::Impl {
       return false;
     }
     if (params.startSeconds > 0.001) {
-      int64_t ts = static_cast<int64_t>(params.startSeconds / av_q2d(timeBase));
+      int64_t ts = seekTimestamp(fmtCtx, timeBase, params.startSeconds);
       if (av_seek_frame(fmtCtx, streamIndex, ts, AVSEEK_FLAG_BACKWARD) >= 0) {
         trimPending = true;
       }
@@ -1889,8 +1902,8 @@ struct AudioPipeline::Impl {
       // First frame after the seek: figure out how much pre-in-point audio
       // the keyframe seek gave us and drop it in the output domain, so the
       // stream starts exactly at startSeconds — like the CLI's -ss.
-      double pts = streamTimeSeconds(input->best_effort_timestamp, timeBase);
-      if (pts >= 0.0) {
+      if (input->best_effort_timestamp != AV_NOPTS_VALUE) {
+        const double pts = streamTimeSeconds(input->best_effort_timestamp, timeBase) - mediaTimeOrigin(fmtCtx);
         double frameEnd = pts + static_cast<double>(input->nb_samples) /
                                 std::max(1, input->sample_rate);
         if (frameEnd <= params.startSeconds + 1e-9) {

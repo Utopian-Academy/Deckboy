@@ -9,6 +9,42 @@
 #include <thread>
 #include <vector>
 namespace {
+// No UI or GPU: a shifted-timestamp, all-intra red-then-blue fixture.
+int checkVideoOrigin(const std::string& path) {
+  using namespace deckboy::libav;
+  VideoOpenParams p;
+  p.path = path;
+  p.startSeconds = 1.0;
+  p.format = FramePixelFormat::RGBA32;
+  p.randomAccess = true;
+  VideoPipeline decoder;
+  if (!decoder.open(p)) return 30;
+  auto isBlue = [](const DecodedFrame& f) {
+    return f.pixels.size() >= 4 && f.pixels[0] < 32 && f.pixels[2] > 220;
+  };
+  for (int pass = 0; pass < 2; ++pass) {
+    if (pass && !decoder.rewind()) return 31;
+    DecodedFrame frame;
+    int frames = 0;
+    while (decoder.nextFrame(frame)) {
+      if (!isBlue(frame)) {
+        std::fprintf(stderr, "in-point/rewind decoded pre-roll at PTS %.6f\n", frame.presentationSeconds);
+        return 32;
+      }
+      ++frames;
+    }
+    if (frames < 49 || frames > 51) {
+      std::fprintf(stderr, "in-point/rewind decoded %d frames (expected 50)\n", frames);
+      return 33;
+    }
+  }
+  DecodedFrame frame;
+  if (!decoder.frameAt(0.2, frame) || frame.pixels.size() < 4 ||
+      frame.pixels[0] < 220 || frame.pixels[2] > 32) return 34;
+  if (!decoder.frameAt(1.5, frame) || !isBlue(frame)) return 35;
+  std::puts("video in-point, rewind and frame-at use the media time origin");
+  return 0;
+}
 int checkCancellation(const std::string& path) {
   using namespace deckboy::libav;
   // A pending decoder is constructed on the desk but opened on a worker.
@@ -77,6 +113,7 @@ int checkCancellation(const std::string& path) {
 }  // namespace
 
 int main(int argc, char** argv) {
+  if (argc == 3 && std::string(argv[1]) == "--video-origin-check") { return checkVideoOrigin(argv[2]); }
   if (argc == 3 && std::string(argv[1]) == "--cancel-check") { return checkCancellation(argv[2]); }
   // file, output.raw, mono|keep|legacy[:track], start, speed, rewind [max frames, tape 0|1]
   if (argc != 7 && argc != 9) return 2;

@@ -58,6 +58,40 @@ def main():
         stats = json.loads(run([decoder, path, raw, mode, 0, 1, 0]))
         assert stats['frames'] == frames and stats['channels'] == channels, (mode, stats)
         results.append(dict(fixture='later-default', mode=mode, **stats))
+    # In-points are relative to the media, not absolute container PTS. MOV
+    # can start at +2 seconds and broadcast MPEG-TS typically starts at
+    # +1.4s. Both used to play all 3 seconds instead of the final 2.
+    # All-intra red then blue lets the CPU video reader verify not only
+    # length but that opening, looping and random access pick the right
+    # picture. The audio is silent; no audio device opens.
+    color_inputs = ['-f', 'lavfi', '-i', 'color=red:s=64x32:r=25:d=0.8',
+                    '-f', 'lavfi', '-i', 'color=blue:s=64x32:r=25:d=2.2']
+    for name, video, audio, offset, tolerance in (
+            ('shifted.mov', 'mpeg4', 'pcm_s16le', ['-output_ts_offset', '2'], 0),
+            ('shifted.ts', 'mpeg2video', 'mp2', ['-muxpreload', '0', '-muxdelay', '0.7'], 1152)):
+        path = args.out / name
+        run(['ffmpeg', '-v', 'error', '-y', *color_inputs,
+             '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo:d=3',
+             '-filter_complex', '[0:v][1:v]concat=n=2:v=1:a=0[v]', '-map', '[v]', '-map', '2:a',
+             '-c:v', video, '-g', '1', '-c:a', audio, *offset, path])
+        origin = float(run(['ffprobe', '-v', 'error', '-show_entries', 'format=start_time',
+                            '-of', 'default=nw=1:nk=1', path]))
+        assert origin > 1.0, (name, origin)
+        print(run([decoder, '--video-origin-check', path]).decode().strip())
+        for mode in ('legacy', 'keep'):
+            for rewind in (0, 1):
+                raw = args.out / f'{name}-{mode}-{rewind}.raw'
+                stats = json.loads(run([decoder, path, raw, mode, 1, 1, rewind]))
+                assert stats['channels'] == 2 and abs(stats['frames'] - 96000 * (1 + rewind)) <= tolerance * (1 + rewind), (name, stats)
+                results.append(dict(fixture=name, mode=mode, rewind=rewind, **stats))
+    # HAP has its own packet reader and seeks separately from libav's frame
+    # decoder. Not every system ffmpeg includes the optional HAP encoder.
+    if b' hap ' in run(['ffmpeg', '-hide_banner', '-encoders']):
+        path = args.out / 'shifted-hap.mov'
+        run(['ffmpeg', '-v', 'error', '-y', *color_inputs,
+             '-filter_complex', '[0:v][1:v]concat=n=2:v=1:a=0,format=rgba[v]',
+             '-map', '[v]', '-c:v', 'hap', '-output_ts_offset', '2', path])
+        print(run([decoder, '--video-origin-check', path]).decode().strip())
     # 12 and 24 have no named channel layout, so they take the other joining
     # path (amerge); 24 is the most a cue brings in (kMaxCueAudioSources).
     for channels in (2, 4, 8, 12, 24):

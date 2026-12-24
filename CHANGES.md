@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: in-points, loops and frame seeks in the in-process decoder use the file's time origin. Clips such as broadcast transport streams that begin at a nonzero timestamp no longer play the previous picture or untrimmed sound.
+
 - Fixed: STOP during an in-process decoder open cannot be lost when the all-mono audio join is created. Its open and rewind share the pipeline's cancellation flag, so the desk no longer races the join's lifetime when stopping a cue; a decoder cancelled before its worker begins will not open the media.
 
 - Fixed: a media probe keeps the first picture stream's size, frame rate and transparency together, and describes the first sound track's channels and sample rate rather than a later track's. Switching sound tracks updates both values; cycling uses the same probe answer instead of reading the file twice.
