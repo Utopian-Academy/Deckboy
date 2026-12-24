@@ -570,6 +570,17 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_running_order.py --exe ./build/Deckboy
 
+      # Pocket as a backup: it carries the show (the playlists alone, and a
+      # copy of every file), stays dark and silent in step, is not taken over
+      # by a deliberate stop, and takes over a killed desk within a second.
+      # softpipe: Pocket's desktop build on a CPU renderer that every runner
+      # has; the check allows for its slower frames when it times a takeover.
+      - name: Pocket as a backup
+        if: matrix.features == 'all'
+        env:
+          GALLIUM_DRIVER: softpipe
+        run: xvfb-run -a python3 tools/check_pocket_backup.py --exe ./build/Deckboy --pocket ./build/deckboy-pocket
+
       # Removing an output beside a recording, STOP mid-dissolve, and what
       # an insert leaves selected (edges audit F14-F16).
       - name: Outputs, selection and STOP at the edges

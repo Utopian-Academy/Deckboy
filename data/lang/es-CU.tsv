@@ -6951,3 +6951,26 @@ plays at {1}x here	va a {1}x aquí
 Made smaller, so this computer plays it smoothly.	Más pequeño, para que esta computadora lo reproduzca fluido.
 Still slow here: pick a smaller size.	Sigue lento aquí: elige un tamaño menor.
 SIDE BY SIDE	LADO A LADO
+BACKUP LIVE	RESPALDO EN CANDELA
+BACKUP LIVE: {1}. This phone has the show.	RESPALDO EN CANDELA: {1}. Este teléfono tiene el show.
+BACKUP, dark	RESPALDO, apagado
+BACKUP: CARRYING {1} OF {2}	RESPALDO: LLEVA {1} DE {2}
+BACKUP: carrying {1} of {2} files	RESPALDO: lleva {1} de {2} archivos
+Carrying the whole show: {1} files	Lleva el show completo: {1} archivos
+Carrying {1} of {2} files	Lleva {1} de {2} archivos
+Dark and silent	Apagado y callado
+Dark and silent, in step	Apagado y callado, en sincronía
+FOLLOW the desk to carry its show.	SIGUE la mesa pa' llevar su show.
+Fetching the desk's show {1}%	Trayendo el show de la mesa {1}%
+GO and BACK run this phone's copy.	GO y BACK tocan la copia de este teléfono.
+PLAY ALONG	TOCAR A LA PAR
+Re-armed: dark again, following the desk	Rearmado: apagado otra vez, siguiendo la mesa
+TAKE OVER	COGER EL MANDO
+TAKE OVER AFTER {1} S QUIET	COGER EL MANDO TRAS {1} S DE SILENCIO
+Taken over by hand	Cogido a mano
+The desk is not leading yet: this phone stays live	La mesa todavía no lleva: este teléfono sigue en candela
+The desk stopped leading on purpose. This backup will not take over.	La mesa dejó de llevar a propósito. Este respaldo no va a coger el mando.
+This backup is live: RE-ARM first	Este respaldo está en candela: primero REARMAR
+Waiting for the desk's show	Esperando el show de la mesa
+The desk was silent for {1} s	La mesa estuvo callada {1} s
+A backup fetches the media itself.	El respaldo se trae los medios solo.

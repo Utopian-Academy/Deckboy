@@ -6989,3 +6989,26 @@ plays at {1}x here	burada {1}x oynuyor
 Made smaller, so this computer plays it smoothly.	Bu bilgisayar akıcı oynatsın diye küçültüldü.
 Still slow here: pick a smaller size.	Burada hâlâ yavaş: daha küçük bir boyut seçin.
 SIDE BY SIDE	YAN YANA
+BACKUP LIVE	YEDEK CANLI
+BACKUP LIVE: {1}. This phone has the show.	YEDEK CANLI: {1}. Gösteri bu telefonda.
+BACKUP, dark	YEDEK, karanlık
+BACKUP: CARRYING {1} OF {2}	YEDEK: {2} DOSYADAN {1} TAŞIYOR
+BACKUP: carrying {1} of {2} files	YEDEK: {2} dosyadan {1} taşıyor
+Carrying the whole show: {1} files	Tüm gösteriyi taşıyor: {1} dosya
+Carrying {1} of {2} files	{2} dosyadan {1} taşıyor
+Dark and silent	Karanlık ve sessiz
+Dark and silent, in step	Karanlık ve sessiz, senkron
+FOLLOW the desk to carry its show.	Gösterisini taşımak için masayı TAKİP ET.
+Fetching the desk's show {1}%	Masanın gösterisi alınıyor %{1}
+GO and BACK run this phone's copy.	GO ve BACK bu telefonun kopyasını oynatır.
+PLAY ALONG	BİRLİKTE ÇAL
+Re-armed: dark again, following the desk	Tekrar hazır: yine karanlık, masayı takip ediyor
+TAKE OVER	DEVRAL
+TAKE OVER AFTER {1} S QUIET	{1} SN SESSİZLİKTEN SONRA DEVRAL
+Taken over by hand	Elle devralındı
+The desk is not leading yet: this phone stays live	Masa henüz yönetmiyor: bu telefon canlı kalıyor
+The desk stopped leading on purpose. This backup will not take over.	Masa bilerek yönetmeyi bıraktı. Bu yedek devralmayacak.
+This backup is live: RE-ARM first	Bu yedek canlı: önce TEKRAR HAZIRLA
+Waiting for the desk's show	Masanın gösterisi bekleniyor
+The desk was silent for {1} s	Masa {1} sn sessiz kaldı
+A backup fetches the media itself.	Yedek medyayı kendisi alır.

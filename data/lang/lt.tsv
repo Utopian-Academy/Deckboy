@@ -6722,3 +6722,26 @@ plays at {1}x here	čia groja {1}x
 Made smaller, so this computer plays it smoothly.	Sumažinta, kad šis kompiuteris grotų sklandžiai.
 Still slow here: pick a smaller size.	Čia vis dar lėta: pasirinkite mažesnį dydį.
 SIDE BY SIDE	GRETA
+BACKUP LIVE	ATSARGINIS TIESIOGIAI
+BACKUP LIVE: {1}. This phone has the show.	ATSARGINIS TIESIOGIAI: {1}. Šou valdo šis telefonas.
+BACKUP, dark	ATSARGINIS, tamsu
+BACKUP: CARRYING {1} OF {2}	ATSARGINIS: NEŠA {1} IŠ {2}
+BACKUP: carrying {1} of {2} files	ATSARGINIS: neša {1} iš {2} failų
+Carrying the whole show: {1} files	Neša visą šou: {1} failai
+Carrying {1} of {2} files	Neša {1} iš {2} failų
+Dark and silent	Tamsu ir tylu
+Dark and silent, in step	Tamsu ir tylu, sinchroniškai
+FOLLOW the desk to carry its show.	SEK pultą, kad neštum jo šou.
+Fetching the desk's show {1}%	Parsisiunčiamas pulto šou {1}%
+GO and BACK run this phone's copy.	GO ir BACK groja šio telefono kopiją.
+PLAY ALONG	GROTI KARTU
+Re-armed: dark again, following the desk	Vėl paruošta: vėl tamsu, seka pultą
+TAKE OVER	PERIMTI
+TAKE OVER AFTER {1} S QUIET	PERIMTI PO {1} S TYLOS
+Taken over by hand	Perimta rankiniu būdu
+The desk is not leading yet: this phone stays live	Pultas dar nevadovauja: šis telefonas lieka tiesiogiai
+The desk stopped leading on purpose. This backup will not take over.	Pultas tyčia nustojo vadovauti. Šis atsarginis neperims.
+This backup is live: RE-ARM first	Šis atsarginis tiesiogiai: pirma VĖL PARUOŠTI
+Waiting for the desk's show	Laukiama pulto šou
+The desk was silent for {1} s	Pultas tylėjo {1} s
+A backup fetches the media itself.	Atsarginis pats parsisiunčia mediją.

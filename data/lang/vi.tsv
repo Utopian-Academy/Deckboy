@@ -6979,3 +6979,26 @@ plays at {1}x here	chạy {1}x ở đây
 Made smaller, so this computer plays it smoothly.	Đã thu nhỏ để máy này phát mượt.
 Still slow here: pick a smaller size.	Ở đây vẫn chậm: chọn kích thước nhỏ hơn.
 SIDE BY SIDE	CẠNH NHAU
+BACKUP LIVE	DỰ PHÒNG TRỰC TIẾP
+BACKUP LIVE: {1}. This phone has the show.	DỰ PHÒNG TRỰC TIẾP: {1}. Điện thoại này đang giữ show.
+BACKUP, dark	DỰ PHÒNG, tối
+BACKUP: CARRYING {1} OF {2}	DỰ PHÒNG: MANG {1}/{2}
+BACKUP: carrying {1} of {2} files	DỰ PHÒNG: mang {1}/{2} tệp
+Carrying the whole show: {1} files	Mang cả show: {1} tệp
+Carrying {1} of {2} files	Mang {1}/{2} tệp
+Dark and silent	Tối và im
+Dark and silent, in step	Tối và im, khớp nhịp
+FOLLOW the desk to carry its show.	THEO bàn để mang show của bàn.
+Fetching the desk's show {1}%	Đang lấy show của bàn {1}%
+GO and BACK run this phone's copy.	GO và BACK chạy bản sao trên điện thoại này.
+PLAY ALONG	CHƠI CÙNG
+Re-armed: dark again, following the desk	Sẵn sàng lại: tối lại, đang theo bàn
+TAKE OVER	TIẾP QUẢN
+TAKE OVER AFTER {1} S QUIET	TIẾP QUẢN SAU {1} GIÂY IM LẶNG
+Taken over by hand	Tiếp quản bằng tay
+The desk is not leading yet: this phone stays live	Bàn chưa dẫn: điện thoại này vẫn trực tiếp
+The desk stopped leading on purpose. This backup will not take over.	Bàn cố ý ngừng dẫn. Bản dự phòng này sẽ không tiếp quản.
+This backup is live: RE-ARM first	Bản dự phòng này đang trực tiếp: SẴN SÀNG LẠI trước
+Waiting for the desk's show	Đang chờ show của bàn
+The desk was silent for {1} s	Bàn im lặng {1} giây
+A backup fetches the media itself.	Bản dự phòng tự lấy media.

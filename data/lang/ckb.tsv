@@ -6998,3 +6998,26 @@ plays at {1}x here	لێرە بە {1}x کار دەکات
 Made smaller, so this computer plays it smoothly.	بچووک کرایەوە، تا ئەم کۆمپیوتەرە بە نەرمی لێیبدات.
 Still slow here: pick a smaller size.	هێشتا لێرە خاوە: قەبارەیەکی بچووکتر هەڵبژێرە.
 SIDE BY SIDE	لە تەنیشت یەک
+BACKUP LIVE	یەدەگ ڕاستەوخۆ
+BACKUP LIVE: {1}. This phone has the show.	یەدەگ ڕاستەوخۆ: {1}. نمایشەکە لای ئەم مۆبایلەیە.
+BACKUP, dark	یەدەگ، تاریک
+BACKUP: CARRYING {1} OF {2}	یەدەگ: {1} لە {2} هەڵدەگرێت
+BACKUP: carrying {1} of {2} files	یەدەگ: {1} لە {2} فایل هەڵدەگرێت
+Carrying the whole show: {1} files	هەموو نمایشەکە هەڵدەگرێت: {1} فایل
+Carrying {1} of {2} files	{1} لە {2} فایل هەڵدەگرێت
+Dark and silent	تاریک و بێدەنگ
+Dark and silent, in step	تاریک و بێدەنگ، هاوکات
+FOLLOW the desk to carry its show.	شوێن مێزەکە بکەوە بۆ هەڵگرتنی نمایشەکەی.
+Fetching the desk's show {1}%	هێنانی نمایشی مێزەکە {1}%
+GO and BACK run this phone's copy.	GO و BACK کۆپییەکەی ئەم مۆبایلە لێدەدەن.
+PLAY ALONG	پێکەوە لێبدە
+Re-armed: dark again, following the desk	ئامادەکرایەوە: دیسان تاریک، شوێن مێزەکە دەکەوێت
+TAKE OVER	وەرگرتن
+TAKE OVER AFTER {1} S QUIET	وەرگرتن دوای {1} چ بێدەنگی
+Taken over by hand	بە دەست وەرگیرا
+The desk is not leading yet: this phone stays live	مێزەکە هێشتا ڕێبەری ناکات: ئەم مۆبایلە ڕاستەوخۆ دەمێنێتەوە
+The desk stopped leading on purpose. This backup will not take over.	مێزەکە بە ئەنقەست وازی لە ڕێبەری هێنا. ئەم یەدەگە وەرناگرێت.
+This backup is live: RE-ARM first	ئەم یەدەگە ڕاستەوخۆیە: سەرەتا ئامادەکردنەوە
+Waiting for the desk's show	چاوەڕوانی نمایشی مێزەکە
+The desk was silent for {1} s	مێزەکە {1} چ بێدەنگ بوو
+A backup fetches the media itself.	یەدەگ خۆی میدیاکە دەهێنێت.

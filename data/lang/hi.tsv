@@ -7004,3 +7004,26 @@ plays at {1}x here	यहाँ {1}x पर चलती है
 Made smaller, so this computer plays it smoothly.	छोटा किया गया, ताकि यह कंप्यूटर इसे सहज चलाए।
 Still slow here: pick a smaller size.	यहाँ अब भी धीमी: छोटा आकार चुनें।
 SIDE BY SIDE	साथ-साथ
+BACKUP LIVE	बैकअप लाइव
+BACKUP LIVE: {1}. This phone has the show.	बैकअप लाइव: {1}। शो अब इस फ़ोन के पास है।
+BACKUP, dark	बैकअप, अंधेरा
+BACKUP: CARRYING {1} OF {2}	बैकअप: {2} में से {1} साथ
+BACKUP: carrying {1} of {2} files	बैकअप: {2} में से {1} फ़ाइलें साथ
+Carrying the whole show: {1} files	पूरा शो साथ: {1} फ़ाइलें
+Carrying {1} of {2} files	{2} में से {1} फ़ाइलें साथ
+Dark and silent	अंधेरा और चुप
+Dark and silent, in step	अंधेरा और चुप, ताल में
+FOLLOW the desk to carry its show.	डेस्क का शो साथ रखने के लिए उसे फ़ॉलो करें।
+Fetching the desk's show {1}%	डेस्क का शो ला रहे हैं {1}%
+GO and BACK run this phone's copy.	GO और BACK इस फ़ोन की कॉपी चलाते हैं।
+PLAY ALONG	साथ बजाएँ
+Re-armed: dark again, following the desk	फिर तैयार: फिर अंधेरा, डेस्क के साथ
+TAKE OVER	संभालें
+TAKE OVER AFTER {1} S QUIET	{1} से. चुप्पी के बाद संभालें
+Taken over by hand	हाथ से संभाला
+The desk is not leading yet: this phone stays live	डेस्क अभी नेतृत्व नहीं कर रहा: यह फ़ोन लाइव रहेगा
+The desk stopped leading on purpose. This backup will not take over.	डेस्क ने जानबूझकर नेतृत्व रोका। यह बैकअप नहीं संभालेगा।
+This backup is live: RE-ARM first	यह बैकअप लाइव है: पहले फिर तैयार करें
+Waiting for the desk's show	डेस्क के शो का इंतज़ार
+The desk was silent for {1} s	डेस्क {1} से. चुप रहा
+A backup fetches the media itself.	बैकअप मीडिया ख़ुद लाता है।

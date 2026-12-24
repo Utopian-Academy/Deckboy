@@ -6718,6 +6718,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
     std::string assignSent;    // the last SYNC ASSIGN this phone was sent
     std::uint64_t listSerial = 0, pictureSerial = 0;   // a phone as a deck: what was taken
     int blackSent = -1;        // a phone as a deck: the blackout it was last told
+    std::string carriedSent;   // a backup phone: the copy of the show it was last told of
   };
 
   bool companionClientAlive(SocketHandle client, std::uint64_t generation) {
@@ -6899,8 +6900,24 @@ bool looksLikeHttpRequestLine(const std::string& line) {
     if (anyDesk || anyPhone) {
       for (int d = 0; d < static_cast<int>(project_.decks.size()); ++d) deckLines.push_back(syncStateLine(d));
     }
+    bool anyBackupPhone = false;
+    for (const auto& f : syncFollowers_) anyBackupPhone = anyBackupPhone || followerIsBackupPhone(f);
+    if (anyBackupPhone) refreshCarriedShow();
     if (anyPhone && SDL_GetTicks() - syncMediaPathsMs_ > 1000) refreshSyncMediaPaths();
     if (anyPhone) servicePhoneDecks();
+    // A backup phone hears of a new copy of the show at once, not on the next state change.
+    std::string rev;
+    int files = 0;
+    if (anyBackupPhone) {
+      std::lock_guard<std::mutex> lk(companionClientsMutex_);
+      rev = carriedRev_;
+      files = carriedFiles_;
+    }
+    for (auto& f : syncFollowers_) {
+      if (!followerIsBackupPhone(f) || rev.empty() || f.carriedSent == rev) continue;
+      sendCompanionLine(f.socket, "SYNC SHOWREV " + rev + " files=" + std::to_string(files), f.generation);
+      f.carriedSent = rev;
+    }
     // The change test leaves out pos= and at=, which move every tick.
     auto keyOf = [](std::string key) {
       for (const char* field : {" pos=", " at="}) {
@@ -6929,7 +6946,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
           sendCompanionLine(f.socket, assign, f.generation);
           f.assignSent = assign;
         }
-        if (phonePlaysFor(f.name) == kPhoneOwnList) {
+        if (phonePlaysFor(f.name) == kPhoneOwnList && !followerIsBackupPhone(f)) {
           // Its own list: the desk sends GO, not a playlist. A heartbeat, so
           // the phone knows the desk is there, and the desk's blackout.
           sendCompanionLine(f.socket, "SYNC OWN at=" + std::to_string(SDL_GetTicksNS()), f.generation);
@@ -6941,7 +6958,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
           continue;
         }
         f.blackSent = -1;
-        const int deck = phoneDeckIndex(phonePlaysFor(f.name));
+        const int deck = phoneDeckIndex(phonePlaysOf(f));
         sendCompanionLine(f.socket, deck >= 0 && deck < static_cast<int>(deckLines.size()) ? deckLines[static_cast<std::size_t>(deck)]
                                                                                           : syncDarkLine(),
                           f.generation);
@@ -6962,6 +6979,87 @@ bool looksLikeHttpRequestLine(const std::string& line) {
   // once a second (SYNC REPORT), and fetches a cue's media it does not have
   // (SYNC MEDIA <cue id>, served on a thread of its own).
   static bool followerIsPhone(const SyncFollower& f) { return f.kind == "pocket"; }
+  static bool followerIsBackupPhone(const SyncFollower& f) { return followerIsPhone(f) && f.role == "backup"; }
+
+  // What a phone plays. A backup phone stands in for this desk, so it never
+  // runs a list of its own: set to its own list, it follows the focus.
+  int phonePlaysOf(const SyncFollower& f) const {
+    const int plays = phonePlaysFor(f.name);
+    return plays == kPhoneOwnList && followerIsBackupPhone(f) ? 0 : plays;
+  }
+
+  // ── A PHONE AS A BACKUP (FOLLOW <name> pocket backup) ──
+  //
+  // A backup phone carries the show: it fetches a copy of the playlists
+  // (SYNC MEDIA @show) and then every cue's media, and plays in step with its
+  // picture and sound held dark until this desk goes quiet. The copy holds the
+  // playlists alone: none of this desk's settings, stream keys or passphrases
+  // leave it. It is written again when the show changes (at most once a
+  // second), under a new name each time so a phone still reading the last one
+  // is never cut short, and SYNC SHOWREV tells each backup phone.
+  void refreshCarriedShow() {
+    const Uint64 now = SDL_GetTicks();
+    if (carriedWriting_.load()) return;
+    if (carriedWriter_.joinable()) carriedWriter_.join();
+    if (projectEditSerial_ == carriedSerial_ && !carriedPath_.empty()) return;
+    if (!carriedPath_.empty() && now - carriedWrittenMs_ < 1000) return;
+    carriedWrittenMs_ = now;
+    carriedSerial_ = projectEditSerial_;
+    // The copy is taken here; writing it out is a thread's job, so the
+    // heartbeat a backup listens for never waits behind a big show.
+    auto carried = std::make_shared<Project>();
+    carried->decks = project_.decks;
+    // What moves on every take or focus is left out, so a take never sends a
+    // new copy: the phone follows those from the SYNC lines.
+    for (Deck& deck : carried->decks) {
+      deck.selectedIndex = 0;
+      deck.activeIndex = -1;
+      deck.standbyIndex = -1;
+    }
+    std::string previous;
+    {
+      std::lock_guard<std::mutex> lk(companionClientsMutex_);
+      previous = carriedPath_;
+    }
+    carriedWriting_ = true;
+    carriedWriter_ = std::thread([this, carried, previous] {
+      std::ostringstream text;
+      writeProjectRecords(text, *carried);
+      const std::string body = text.str();
+      char rev[24];
+      std::snprintf(rev, sizeof rev, "%016llx", static_cast<unsigned long long>(std::hash<std::string> {}(body)));
+      int files = 0;
+      for (const Deck& deck : carried->decks) {
+        for (const Cue& cue : deck.cues) files += !cue.path.empty() && cue.path.find("://") == std::string::npos ? 1 : 0;
+      }
+      const dbfs::path dir = Paths::stateDir() / "carried";
+      const dbfs::path file = dir / (std::string(rev) + ".deckboy");
+      std::error_code ec;
+      bool ok = file.string() == previous;   // nothing changed that the copy holds
+      if (!ok) {
+        dbfs::create_directories(dir, ec);
+        std::ofstream out(file, std::ios::binary | std::ios::trunc);
+        out << body;
+        out.close();
+        ok = static_cast<bool>(out);
+        // The one before stays a while for a phone part way through it.
+        for (const auto& e : dbfs::directory_iterator(dir, ec)) {
+          if (ok && e.path() != file && (previous.empty() || e.path() != dbfs::path(previous))) dbfs::remove(e.path(), ec);
+        }
+      }
+      if (ok) {
+        std::lock_guard<std::mutex> lk(companionClientsMutex_);
+        carriedPath_ = file.string();
+        carriedRev_ = rev;
+        carriedFiles_ = files;
+        syncMediaPaths_["@show"] = carriedPath_;
+      } else {
+        SDL_Log("sync: could not write the show a backup phone carries");
+      }
+      carriedWriting_ = false;
+    });
+  }
+
 
   int phonePlaysFor(const std::string& name) const {
     for (const auto& p : project_.phonePlays) {
@@ -7038,7 +7136,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
   }
 
   std::string phoneAssignLine(const SyncFollower& f) const {
-    const int plays = phonePlaysFor(f.name);
+    const int plays = phonePlaysOf(f);
     const int deck = plays == kPhoneOwnList ? phoneDeckFor(f.name) : phoneDeckIndex(plays);
     std::string name = deck >= 0 ? project_.decks[static_cast<std::size_t>(deck)].name : std::string();
     std::replace(name.begin(), name.end(), '"', '\'');
@@ -7093,6 +7191,21 @@ bool looksLikeHttpRequestLine(const std::string& line) {
     auto get = [&](const char* k) { const auto it = r.find(k); return it == r.end() ? std::string() : it->second; };
     std::ostringstream o;
     const std::string fetch = get("fetch"), missing = get("missing");
+    if (get("role") == "backup") {
+      // A backup: whether it carries the whole show, and whether it is live.
+      const std::string backup = get("backup"), carry = get("carry");
+      if (backup == "live" || backup == "drill") {
+        warn = true;
+        return deckboy::core::i18n::translate(backup == "drill" ? "BACKUP LIVE (DRILL)" : "BACKUP LIVE");
+      }
+      const std::size_t slash = carry.find('/');
+      if (slash != std::string::npos && carry.substr(0, slash) != carry.substr(slash + 1)) {
+        warn = true;
+        o << deckboy::core::i18n::format("BACKUP: carrying {1} of {2} files", {carry.substr(0, slash), carry.substr(slash + 1)}) << "  ";
+      } else {
+        o << deckboy::core::i18n::translate("BACKUP, dark") << "  ";
+      }
+    }
     if (!fetch.empty() && fetch != "-1") {
       o << deckboy::core::i18n::format("fetching {1} {2}%", {missing, fetch});
     } else if (!missing.empty()) {
@@ -7124,7 +7237,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       PhoneTally t;
       t.state = phoneStateText(f, warn);
       t.label = std::to_string(f.number) + " " + f.name;
-      const int deck = phoneDeckIndex(phonePlaysFor(f.name));
+      const int deck = phoneDeckIndex(phonePlaysOf(f));
       const bool live = deck >= 0 && activeCuePtr(deck) != nullptr && masterDimmerTarget_ > 0.001;
       t.dot = warn ? SDL_Color {230, 170, 40, 255} : live ? SDL_Color {220, 50, 45, 255} : pal.inkSoft;
       out.push_back(std::move(t));
@@ -7145,6 +7258,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       }
     }
     std::lock_guard<std::mutex> lk(companionClientsMutex_);
+    if (!carriedPath_.empty()) paths["@show"] = carriedPath_;
     syncMediaPaths_.swap(paths);
   }
 
@@ -7262,9 +7376,9 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       for (auto& f : syncFollowers_) {
         if (!followerIsPhone(f)) continue;
         bool warn = false;
-        o << (n++ ? " " : "") << "[" << f.number << " " << f.name << " plays=" << phonePlaysLabel(phonePlaysFor(f.name))
-          << " " << phoneStateText(f, warn);
-        const int own = phonePlaysFor(f.name) == kPhoneOwnList ? phoneDeckFor(f.name) : -1;
+        o << (n++ ? " " : "") << "[" << f.number << " " << f.name << " plays=" << phonePlaysLabel(phonePlaysOf(f))
+          << (followerIsBackupPhone(f) ? " role=backup" : "") << " " << phoneStateText(f, warn);
+        const int own = phonePlaysOf(f) == kPhoneOwnList ? phoneDeckFor(f.name) : -1;
         if (own >= 0) {
           o << " playlist=" << (own + 1) << " cues=" << project_.decks[static_cast<std::size_t>(own)].cues.size()
             << " pictures=" << f.pictureSerial;
@@ -7336,7 +7450,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
     if (!deckIsPhone(deckIndex)) return nullptr;
     const std::string& name = project_.decks[static_cast<std::size_t>(deckIndex)].phoneName;
     for (auto& f : syncFollowers_) {
-      if (followerIsPhone(f) && f.name == name && phonePlaysFor(f.name) == kPhoneOwnList) return &f;
+      if (followerIsPhone(f) && !followerIsBackupPhone(f) && f.name == name && phonePlaysFor(f.name) == kPhoneOwnList) return &f;
     }
     return nullptr;
   }
@@ -7345,7 +7459,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
     if (!deckIsPhone(deckIndex)) return false;
     const std::string& name = project_.decks[static_cast<std::size_t>(deckIndex)].phoneName;
     for (const auto& f : syncFollowers_) {
-      if (followerIsPhone(f) && f.name == name && phonePlaysFor(f.name) == kPhoneOwnList) return true;
+      if (followerIsPhone(f) && !followerIsBackupPhone(f) && f.name == name && phonePlaysFor(f.name) == kPhoneOwnList) return true;
     }
     return false;
   }
@@ -7453,7 +7567,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
   // playlist, its rows, its live cue and its picture.
   void servicePhoneDecks() {
     for (auto& f : syncFollowers_) {
-      if (!followerIsPhone(f) || phonePlaysFor(f.name) != kPhoneOwnList) continue;
+      if (!followerIsPhone(f) || followerIsBackupPhone(f) || phonePlaysFor(f.name) != kPhoneOwnList) continue;
       const int d = ensurePhoneDeck(f.name);
       if (d < 0) continue;
       std::vector<std::string> lines;

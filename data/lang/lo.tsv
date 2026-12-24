@@ -6906,3 +6906,26 @@ plays at {1}x here	ຫຼິ້ນ {1}x ຢູ່ນີ້
 Made smaller, so this computer plays it smoothly.	ເຮັດໃຫ້ນ້ອຍລົງ ເພື່ອໃຫ້ຄອມພິວເຕີນີ້ຫຼິ້ນໄດ້ລຽບ.
 Still slow here: pick a smaller size.	ຍັງຊ້າຢູ່ນີ້: ເລືອກຂະໜາດນ້ອຍກວ່າ.
 SIDE BY SIDE	ຄຽງຂ້າງກັນ
+BACKUP LIVE	ສຳຮອງສົດ
+BACKUP LIVE: {1}. This phone has the show.	ສຳຮອງສົດ: {1}. ໂທລະສັບນີ້ຖືໂຊແລ້ວ.
+BACKUP, dark	ສຳຮອງ, ມືດ
+BACKUP: CARRYING {1} OF {2}	ສຳຮອງ: ຖື {1} ຈາກ {2}
+BACKUP: carrying {1} of {2} files	ສຳຮອງ: ຖື {1} ຈາກ {2} ໄຟລ໌
+Carrying the whole show: {1} files	ຖືໂຊທັງໝົດ: {1} ໄຟລ໌
+Carrying {1} of {2} files	ຖື {1} ຈາກ {2} ໄຟລ໌
+Dark and silent	ມືດ ແລະ ງຽບ
+Dark and silent, in step	ມືດ ແລະ ງຽບ, ຕົງຈັງຫວະ
+FOLLOW the desk to carry its show.	ຕິດຕາມໂຕະເພື່ອຖືໂຊຂອງມັນ.
+Fetching the desk's show {1}%	ກຳລັງດຶງໂຊຂອງໂຕະ {1}%
+GO and BACK run this phone's copy.	GO ແລະ BACK ຫຼິ້ນສຳເນົາໃນໂທລະສັບນີ້.
+PLAY ALONG	ຫຼິ້ນນຳ
+Re-armed: dark again, following the desk	ກຽມຄືນແລ້ວ: ມືດອີກ, ຕິດຕາມໂຕະ
+TAKE OVER	ຮັບແທນ
+TAKE OVER AFTER {1} S QUIET	ຮັບແທນຫຼັງງຽບ {1} ວິ
+Taken over by hand	ຮັບແທນດ້ວຍມື
+The desk is not leading yet: this phone stays live	ໂຕະຍັງບໍ່ນຳ: ໂທລະສັບນີ້ຍັງສົດຢູ່
+The desk stopped leading on purpose. This backup will not take over.	ໂຕະຢຸດນຳໂດຍເຈດຕະນາ. ສຳຮອງນີ້ຈະບໍ່ຮັບແທນ.
+This backup is live: RE-ARM first	ສຳຮອງນີ້ສົດຢູ່: ກຽມຄືນກ່ອນ
+Waiting for the desk's show	ກຳລັງລໍໂຊຂອງໂຕະ
+The desk was silent for {1} s	ໂຕະງຽບ {1} ວິ
+A backup fetches the media itself.	ສຳຮອງດຶງສື່ເອງ.

@@ -7003,3 +7003,26 @@ plays at {1}x here	ここでは{1}xで再生
 Made smaller, so this computer plays it smoothly.	このコンピューターで滑らかに再生できるよう、小さくしました。
 Still slow here: pick a smaller size.	ここではまだ重いです。小さいサイズを選んでください。
 SIDE BY SIDE	並べて表示
+BACKUP LIVE	バックアップ ライブ
+BACKUP LIVE: {1}. This phone has the show.	バックアップ ライブ: {1}。この電話がショーを担当します。
+BACKUP, dark	バックアップ、暗転
+BACKUP: CARRYING {1} OF {2}	バックアップ: {1}/{2} を保持
+BACKUP: carrying {1} of {2} files	バックアップ: {2} 件中 {1} 件のファイルを保持
+Carrying the whole show: {1} files	ショー全体を保持: {1} 件のファイル
+Carrying {1} of {2} files	{2} 件中 {1} 件のファイルを保持
+Dark and silent	暗転・無音
+Dark and silent, in step	暗転・無音、同期中
+FOLLOW the desk to carry its show.	ショーを持つには操作卓をフォローしてください。
+Fetching the desk's show {1}%	操作卓のショーを取得中 {1}%
+GO and BACK run this phone's copy.	GO と BACK はこの電話のコピーを再生します。
+PLAY ALONG	一緒に再生
+Re-armed: dark again, following the desk	再アーム: 再び暗転、操作卓に連動中
+TAKE OVER	引き継ぐ
+TAKE OVER AFTER {1} S QUIET	{1} 秒の無通信で引き継ぐ
+Taken over by hand	手動で引き継ぎ
+The desk is not leading yet: this phone stays live	操作卓はまだリードしていません: この電話はライブのままです
+The desk stopped leading on purpose. This backup will not take over.	操作卓が意図的にリードを止めました。このバックアップは引き継ぎません。
+This backup is live: RE-ARM first	このバックアップはライブ中: 先に再アーム
+Waiting for the desk's show	操作卓のショーを待っています
+The desk was silent for {1} s	操作卓が {1} 秒無通信でした
+A backup fetches the media itself.	バックアップはメディアを自分で取得します。

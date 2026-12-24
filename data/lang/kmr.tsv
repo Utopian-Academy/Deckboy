@@ -6987,3 +6987,26 @@ plays at {1}x here	li vir bi {1}x dilîze
 Made smaller, so this computer plays it smoothly.	Hat biçûkkirin, da ku ev kompîtur wê bi nermî bilîze.
 Still slow here: pick a smaller size.	Hê jî li vir hêdî ye: mezinahiyeke biçûktir hilbijêre.
 SIDE BY SIDE	LI KÊLEKA HEV
+BACKUP LIVE	YEDEK ZINDÎ
+BACKUP LIVE: {1}. This phone has the show.	YEDEK ZINDÎ: {1}. Pêşandan li ser vê telefonê ye.
+BACKUP, dark	YEDEK, tarî
+BACKUP: CARRYING {1} OF {2}	YEDEK: {1} JI {2} HILDIGIRE
+BACKUP: carrying {1} of {2} files	YEDEK: {1} ji {2} pelan hildigire
+Carrying the whole show: {1} files	Hemû pêşandanê hildigire: {1} pel
+Carrying {1} of {2} files	{1} ji {2} pelan hildigire
+Dark and silent	Tarî û bêdeng
+Dark and silent, in step	Tarî û bêdeng, hevdem
+FOLLOW the desk to carry its show.	Li pey maseyê HERE da ku pêşandana wê hilgirî.
+Fetching the desk's show {1}%	Pêşandana maseyê tê anîn {1}%
+GO and BACK run this phone's copy.	GO û BACK kopiya vê telefonê dilîzin.
+PLAY ALONG	BI HEV RE BILÎZE
+Re-armed: dark again, following the desk	Dîsa amade: dîsa tarî, li pey maseyê ye
+TAKE OVER	BIGIRE DESTAN
+TAKE OVER AFTER {1} S QUIET	PIŞTÎ {1} S BÊDENGIYÊ BIGIRE DESTAN
+Taken over by hand	Bi destan hate girtin
+The desk is not leading yet: this phone stays live	Mase hêj rêberiyê nake: ev telefon zindî dimîne
+The desk stopped leading on purpose. This backup will not take over.	Masê bi qestî rêberî rawestand. Ev yedek dê negire destan.
+This backup is live: RE-ARM first	Ev yedek zindî ye: pêşî DÎSA AMADE BIKE
+Waiting for the desk's show	Li benda pêşandana maseyê
+The desk was silent for {1} s	Mase {1} s bêdeng ma
+A backup fetches the media itself.	Yedek medyayê bi xwe tîne.

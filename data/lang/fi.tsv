@@ -6996,3 +6996,26 @@ plays at {1}x here	toistuu täällä {1}x
 Made smaller, so this computer plays it smoothly.	Pienennetty, jotta tämä tietokone toistaa sen sujuvasti.
 Still slow here: pick a smaller size.	Yhä hidas täällä: valitse pienempi koko.
 SIDE BY SIDE	VIEREKKÄIN
+BACKUP LIVE	VARALLA SUORANA
+BACKUP LIVE: {1}. This phone has the show.	VARALLA SUORANA: {1}. Tällä puhelimella on esitys.
+BACKUP, dark	VARALLA, pimeänä
+BACKUP: CARRYING {1} OF {2}	VARALLA: KANTAA {1}/{2}
+BACKUP: carrying {1} of {2} files	VARALLA: kantaa {1}/{2} tiedostoa
+Carrying the whole show: {1} files	Kantaa koko esityksen: {1} tiedostoa
+Carrying {1} of {2} files	Kantaa {1}/{2} tiedostoa
+Dark and silent	Pimeänä ja hiljaa
+Dark and silent, in step	Pimeänä ja hiljaa, tahdissa
+FOLLOW the desk to carry its show.	SEURAA pöytää kantaaksesi sen esityksen.
+Fetching the desk's show {1}%	Haetaan pöydän esitystä {1} %
+GO and BACK run this phone's copy.	GO ja BACK ajavat tämän puhelimen kopiota.
+PLAY ALONG	SOITA MUKANA
+Re-armed: dark again, following the desk	Viritetty taas: taas pimeänä, seuraa pöytää
+TAKE OVER	OTA OHJAT
+TAKE OVER AFTER {1} S QUIET	OTA OHJAT {1} S HILJAISUUDEN JÄLKEEN
+Taken over by hand	Otettu käsin
+The desk is not leading yet: this phone stays live	Pöytä ei vielä johda: tämä puhelin pysyy suorana
+The desk stopped leading on purpose. This backup will not take over.	Pöytä lopetti johtamisen tarkoituksella. Tämä varalla oleva ei ota ohjia.
+This backup is live: RE-ARM first	Tämä varalla oleva on suorana: VIRITÄ TAAS ensin
+Waiting for the desk's show	Odotetaan pöydän esitystä
+The desk was silent for {1} s	Pöytä oli hiljaa {1} s
+A backup fetches the media itself.	Varalla oleva hakee mediat itse.

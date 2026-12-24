@@ -227,6 +227,7 @@
 - Fixed: **phone control's address prefers Wi-Fi.** On a computer on both a wired network and Wi-Fi, the QR code and the phone server used the wired address, which a phone on the Wi-Fi cannot reach, so pairing failed.
 
 ### Pocket
+- New: **Pocket as a backup.** MENU > SYNC > BACKUP makes the phone a backup that fits in your pocket. It carries the show: it fetches the desk's playlists (never its settings or passphrases) and a copy of every cue's file, plays in step with its output dark and its sound silent, and takes over where it is if the desk is quiet for a second (0.5, 2 or 4) or its connection drops. It stays live until RE-ARM, which it takes only once the desk leads again; DRILL rehearses it and TAKE OVER does it by hand. The desk's Phones list shows each backup and whether it carries the whole show. Remote: `SYNC FOLLOW <desk> BACKUP|OUTPUT`, `SYNC DRILL`, `SYNC LIVE`, `SYNC REARM`, `SYNC TAKEOVER <ms>`. See MANUAL, *Following a desk*.
 - Fixed: **a tap while you type does not press the control under the text.** Setting the remote passphrase (MENU > PHONE), a tap to finish, or any tap after Android's Back had put the keyboard away, went through to the button underneath, such as < MENU, and the PHONE page was gone. A tap on the text brings the keyboard back; a tap anywhere else keeps what you typed, as Enter does. The same goes for the desk address and every name.
 
 ### Mini

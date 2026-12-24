@@ -6932,3 +6932,26 @@ plays at {1}x here	ⴰⵔ ⵉⵍⴳⴳⵡⵉ ⵙ {1}x ⴷⴰ
 Made smaller, so this computer plays it smoothly.	ⵉⵜⵜⵓⵙⵎⵥⵉ, ⴰⴼⴰⴷ ⴰⴷ ⵜ ⵉⵙⵡⵓⵔⵉ ⵓⵎⵙⵙⵓⴷⵙ ⴰⴷ ⵎⵣⵢⴰⵏ.
 Still slow here: pick a smaller size.	ⵙⵓⵍ ⵉⵥⵥⴰⵢ ⴷⴰ: ⵙⵜⵉ ⵜⵉⴷⴷⵉ ⵉⵎⵥⵥⵉⵏ.
 SIDE BY SIDE	ⵜⴰⵙⴳⴰ ⵙ ⵜⵙⴳⴰ
+BACKUP LIVE	ⴰⵃⵔⴰⵣ ⵙ ⵜⵓⴷⵔⵜ
+BACKUP LIVE: {1}. This phone has the show.	ⴰⵃⵔⴰⵣ ⵙ ⵜⵓⴷⵔⵜ: {1}. ⵜⵉⵍⵉⴼⵓⵏⵜ ⴰⴷ ⴰⵔ ⵜⵟⵟⴰⴼ ⴰⵙⵙⴽⴰⵏ.
+BACKUP, dark	ⴰⵃⵔⴰⵣ, ⵉⴹⵍⵎ
+BACKUP: CARRYING {1} OF {2}	ⴰⵃⵔⴰⵣ: ⵉⵟⵟⴼ {1} ⵙⴳ {2}
+BACKUP: carrying {1} of {2} files	ⴰⵃⵔⴰⵣ: ⵉⵟⵟⴼ {1} ⵙⴳ {2} ⵏ ⵉⴼⴰⵢⵍⵓⵜⵏ
+Carrying the whole show: {1} files	ⵉⵟⵟⴼ ⴰⵙⵙⴽⴰⵏ ⴰⴽⴽ: {1} ⵏ ⵉⴼⴰⵢⵍⵓⵜⵏ
+Carrying {1} of {2} files	ⵉⵟⵟⴼ {1} ⵙⴳ {2} ⵏ ⵉⴼⴰⵢⵍⵓⵜⵏ
+Dark and silent	ⵉⴹⵍⵎ ⵉⵙⵙⵓⵙⵎ
+Dark and silent, in step	ⵉⴹⵍⵎ ⵉⵙⵙⵓⵙⵎ, ⴳ ⵜⵉⵣⵉ
+FOLLOW the desk to carry its show.	ⴹⴼⵕ ⵜⴰⴼⵉⵍⵓⵜ ⴰⴷ ⵜⵟⵟⴼⴷ ⴰⵙⵙⴽⴰⵏ ⵏⵏⵙ.
+Fetching the desk's show {1}%	ⴰⵙⵉⵡⴹ ⵏ ⵓⵙⵙⴽⴰⵏ ⵏ ⵜⴼⵉⵍⵓⵜ {1}%
+GO and BACK run this phone's copy.	GO ⴷ BACK ⴰⵔ ⵙⵙⵓⵔⴰⵔⵏ ⵜⴰⵏⵖⵍⵜ ⵏ ⵜⵉⵍⵉⴼⵓⵏⵜ ⴰⴷ.
+PLAY ALONG	ⵓⵔⴰⵔ ⴰⴽⴷ
+Re-armed: dark again, following the desk	ⵉⵀⴳⴳⴰ ⴷⴰⵖ: ⵉⴹⵍⵎ ⴷⴰⵖ, ⵉⴹⴼⵕ ⵜⴰⴼⵉⵍⵓⵜ
+TAKE OVER	ⴰⵎⵥ
+TAKE OVER AFTER {1} S QUIET	ⴰⵎⵥ ⴷⴼⴼⵉⵔ {1} ⵏ ⵜⵙⵉⵏⵜ ⵏ ⵓⵙⵓⵙⵎ
+Taken over by hand	ⵉⵜⵜⵓⵎⵥ ⵙ ⵓⴼⵓⵙ
+The desk is not leading yet: this phone stays live	ⵜⴰⴼⵉⵍⵓⵜ ⵓⵔ ⵜⵙⵡⵓⵔⵉ ⴰⵡⴷ: ⵜⵉⵍⵉⴼⵓⵏⵜ ⴰⴷ ⴰⴷ ⵜⵇⵇⵉⵎ ⵙ ⵜⵓⴷⵔⵜ
+The desk stopped leading on purpose. This backup will not take over.	ⵜⴰⴼⵉⵍⵓⵜ ⵜⵙⴱⴷⴷ ⵙ ⵓⵏⵏⴰⵢ. ⴰⵃⵔⴰⵣ ⴰⴷ ⵓⵔ ⵔⴰⴷ ⵢⴰⵎⵥ.
+This backup is live: RE-ARM first	ⴰⵃⵔⴰⵣ ⴰⴷ ⵙ ⵜⵓⴷⵔⵜ: ⵀⴳⴳ ⴷⴰⵖ ⵜⵉⵣⵡⵓⵔⵉ
+Waiting for the desk's show	ⴰⵔⵉⵔⴰⵊⵓ ⵏ ⵓⵙⵙⴽⴰⵏ ⵏ ⵜⴼⵉⵍⵓⵜ
+The desk was silent for {1} s	ⵜⴰⴼⵉⵍⵓⵜ ⵜⵙⵓⵙⵎ {1} ⵏ ⵜⵙⵉⵏⵜ
+A backup fetches the media itself.	ⴰⵃⵔⴰⵣ ⵉⵜⵜⴰⵡⵉ ⵉⵎⵉⴷⵢⴰⵜⵏ ⵙ ⵉⵎⴰⵏ ⵏⵏⵙ.

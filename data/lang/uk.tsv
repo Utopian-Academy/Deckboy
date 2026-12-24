@@ -7004,3 +7004,26 @@ plays at {1}x here	йде тут у {1}x
 Made smaller, so this computer plays it smoothly.	Зменшено, щоб цей комп'ютер грав плавно.
 Still slow here: pick a smaller size.	Тут усе ще повільно: вибери менший розмір.
 SIDE BY SIDE	ПОРУЧ
+BACKUP LIVE	РЕЗЕРВ В ЕФІРІ
+BACKUP LIVE: {1}. This phone has the show.	РЕЗЕРВ В ЕФІРІ: {1}. Шоу веде цей телефон.
+BACKUP, dark	РЕЗЕРВ, темно
+BACKUP: CARRYING {1} OF {2}	РЕЗЕРВ: НЕСЕ {1} З {2}
+BACKUP: carrying {1} of {2} files	РЕЗЕРВ: несе {1} з {2} файлів
+Carrying the whole show: {1} files	Несе все шоу: {1} файлів
+Carrying {1} of {2} files	Несе {1} з {2} файлів
+Dark and silent	Темно й тихо
+Dark and silent, in step	Темно й тихо, синхронно
+FOLLOW the desk to carry its show.	СЛІДУЙТЕ за пультом, щоб нести його шоу.
+Fetching the desk's show {1}%	Завантаження шоу з пульта {1}%
+GO and BACK run this phone's copy.	GO і BACK грають копію на цьому телефоні.
+PLAY ALONG	ГРАТИ РАЗОМ
+Re-armed: dark again, following the desk	Зведено знову: знову темно, слідує за пультом
+TAKE OVER	ПЕРЕХОПИТИ
+TAKE OVER AFTER {1} S QUIET	ПЕРЕХОПИТИ ПІСЛЯ {1} С ТИШІ
+Taken over by hand	Перехоплено вручну
+The desk is not leading yet: this phone stays live	Пульт ще не веде: цей телефон лишається в ефірі
+The desk stopped leading on purpose. This backup will not take over.	Пульт навмисно перестав вести. Цей резерв не перехопить.
+This backup is live: RE-ARM first	Цей резерв в ефірі: спершу ЗВЕСТИ ЗНОВУ
+Waiting for the desk's show	Очікування шоу з пульта
+The desk was silent for {1} s	Пульт мовчав {1} с
+A backup fetches the media itself.	Резерв сам завантажує медіа.

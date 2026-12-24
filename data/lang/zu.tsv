@@ -6985,3 +6985,26 @@ plays at {1}x here	idlala ngo-{1}x lapha
 Made smaller, so this computer plays it smoothly.	Yenziwe yaba ncane, ukuze le khompyutha iyidlale kahle.
 Still slow here: pick a smaller size.	Isahamba kancane lapha: khetha usayizi omncane.
 SIDE BY SIDE	ECELENI KWENYE
+BACKUP LIVE	ISIPELE SIBUKHOMA
+BACKUP LIVE: {1}. This phone has the show.	ISIPELE SIBUKHOMA: {1}. Le foni liphethe umbukiso.
+BACKUP, dark	ISIPELE, kumnyama
+BACKUP: CARRYING {1} OF {2}	ISIPELE: SIPHETHE {1} KU-{2}
+BACKUP: carrying {1} of {2} files	ISIPELE: siphethe amafayela angu-{1} ku-{2}
+Carrying the whole show: {1} files	Siphethe umbukiso wonke: amafayela angu-{1}
+Carrying {1} of {2} files	Siphethe amafayela angu-{1} ku-{2}
+Dark and silent	Kumnyama futhi kuthule
+Dark and silent, in step	Kumnyama futhi kuthule, kuhambisana
+FOLLOW the desk to carry its show.	LANDELA ideski ukuze uphathe umbukiso walo.
+Fetching the desk's show {1}%	Kulandwa umbukiso wedeski {1}%
+GO and BACK run this phone's copy.	I-GO ne-BACK zidlala ikhophi yale foni.
+PLAY ALONG	DLALA NDAWONYE
+Re-armed: dark again, following the desk	Kulungiselelwe futhi: kumnyama futhi, kulandela ideski
+TAKE OVER	THATHA
+TAKE OVER AFTER {1} S QUIET	THATHA NGEMUVA KWEMIZUZWANA ENGU-{1} YOKUTHULA
+Taken over by hand	Kuthathwe ngesandla
+The desk is not leading yet: this phone stays live	Ideski alikaholi: le foni ihlala ibukhoma
+The desk stopped leading on purpose. This backup will not take over.	Ideski liyekile ukuhola ngamabomu. Lesi sipele ngeke sithathe.
+This backup is live: RE-ARM first	Lesi sipele sibukhoma: LUNGISELELA FUTHI kuqala
+Waiting for the desk's show	Kulindwe umbukiso wedeski
+The desk was silent for {1} s	Ideski lithule imizuzwana engu-{1}
+A backup fetches the media itself.	Isipele silanda imidiya ngokwaso.

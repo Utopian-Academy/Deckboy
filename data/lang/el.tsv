@@ -6988,3 +6988,26 @@ plays at {1}x here	παίζει {1}x εδώ
 Made smaller, so this computer plays it smoothly.	Μίκρυνε, ώστε να παίζει ομαλά σε αυτόν τον υπολογιστή.
 Still slow here: pick a smaller size.	Ακόμη αργό εδώ: διαλέξτε μικρότερο μέγεθος.
 SIDE BY SIDE	ΔΙΠΛΑ ΔΙΠΛΑ
+BACKUP LIVE	ΕΦΕΔΡΙΚΟ ΖΩΝΤΑΝΑ
+BACKUP LIVE: {1}. This phone has the show.	ΕΦΕΔΡΙΚΟ ΖΩΝΤΑΝΑ: {1}. Αυτό το τηλέφωνο έχει την παράσταση.
+BACKUP, dark	ΕΦΕΔΡΙΚΟ, σκοτεινό
+BACKUP: CARRYING {1} OF {2}	ΕΦΕΔΡΙΚΟ: ΚΟΥΒΑΛΑ {1} ΑΠΟ {2}
+BACKUP: carrying {1} of {2} files	ΕΦΕΔΡΙΚΟ: κουβαλά {1} από {2} αρχεία
+Carrying the whole show: {1} files	Κουβαλά όλη την παράσταση: {1} αρχεία
+Carrying {1} of {2} files	Κουβαλά {1} από {2} αρχεία
+Dark and silent	Σκοτεινό και σιωπηλό
+Dark and silent, in step	Σκοτεινό και σιωπηλό, συγχρονισμένο
+FOLLOW the desk to carry its show.	ΑΚΟΛΟΥΘΗΣΤΕ την κονσόλα για να κουβαλήσετε την παράστασή της.
+Fetching the desk's show {1}%	Λήψη της παράστασης της κονσόλας {1}%
+GO and BACK run this phone's copy.	Τα GO και BACK παίζουν το αντίγραφο αυτού του τηλεφώνου.
+PLAY ALONG	ΠΑΙΞΕ ΜΑΖΙ
+Re-armed: dark again, following the desk	Επανοπλίστηκε: ξανά σκοτεινό, ακολουθεί την κονσόλα
+TAKE OVER	ΑΝΑΛΑΒΕ
+TAKE OVER AFTER {1} S QUIET	ΑΝΑΛΑΒΕ ΜΕΤΑ ΑΠΟ {1} Δ ΣΙΩΠΗΣ
+Taken over by hand	Ανάληψη με το χέρι
+The desk is not leading yet: this phone stays live	Η κονσόλα δεν οδηγεί ακόμα: αυτό το τηλέφωνο μένει ζωντανά
+The desk stopped leading on purpose. This backup will not take over.	Η κονσόλα σταμάτησε να οδηγεί σκόπιμα. Αυτό το εφεδρικό δεν θα αναλάβει.
+This backup is live: RE-ARM first	Αυτό το εφεδρικό είναι ζωντανά: πρώτα ΕΠΑΝΟΠΛΙΣΗ
+Waiting for the desk's show	Αναμονή για την παράσταση της κονσόλας
+The desk was silent for {1} s	Η κονσόλα ήταν σιωπηλή για {1} δ
+A backup fetches the media itself.	Το εφεδρικό φέρνει μόνο του τα μέσα.

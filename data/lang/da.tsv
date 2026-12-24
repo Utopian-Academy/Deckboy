@@ -6920,3 +6920,26 @@ plays at {1}x here	kører {1}x her
 Made smaller, so this computer plays it smoothly.	Gjort mindre, så denne computer afspiller det jævnt.
 Still slow here: pick a smaller size.	Stadig langsomt her: vælg en mindre størrelse.
 SIDE BY SIDE	SIDE OM SIDE
+BACKUP LIVE	BACKUP DIREKTE
+BACKUP LIVE: {1}. This phone has the show.	BACKUP DIREKTE: {1}. Denne telefon har showet.
+BACKUP, dark	BACKUP, mørk
+BACKUP: CARRYING {1} OF {2}	BACKUP: BÆRER {1} AF {2}
+BACKUP: carrying {1} of {2} files	BACKUP: bærer {1} af {2} filer
+Carrying the whole show: {1} files	Bærer hele showet: {1} filer
+Carrying {1} of {2} files	Bærer {1} af {2} filer
+Dark and silent	Mørk og tavs
+Dark and silent, in step	Mørk og tavs, i takt
+FOLLOW the desk to carry its show.	FØLG pulten for at bære dens show.
+Fetching the desk's show {1}%	Henter pultens show {1}%
+GO and BACK run this phone's copy.	GO og BACK spiller denne telefons kopi.
+PLAY ALONG	SPIL MED
+Re-armed: dark again, following the desk	Klar igen: mørk igen, følger pulten
+TAKE OVER	OVERTAG
+TAKE OVER AFTER {1} S QUIET	OVERTAG EFTER {1} S STILHED
+Taken over by hand	Overtaget i hånden
+The desk is not leading yet: this phone stays live	Pulten fører ikke endnu: denne telefon forbliver direkte
+The desk stopped leading on purpose. This backup will not take over.	Pulten holdt bevidst op med at føre. Denne backup overtager ikke.
+This backup is live: RE-ARM first	Denne backup er direkte: KLARGØR IGEN først
+Waiting for the desk's show	Venter på pultens show
+The desk was silent for {1} s	Pulten var stille i {1} s
+A backup fetches the media itself.	En backup henter selv medierne.

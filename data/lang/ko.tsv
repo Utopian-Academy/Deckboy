@@ -7001,3 +7001,26 @@ plays at {1}x here	여기서 {1}x로 재생
 Made smaller, so this computer plays it smoothly.	이 컴퓨터에서 매끄럽게 재생되도록 크기를 줄였습니다.
 Still slow here: pick a smaller size.	여기서는 아직 느립니다. 더 작은 크기를 고르세요.
 SIDE BY SIDE	나란히
+BACKUP LIVE	백업 라이브
+BACKUP LIVE: {1}. This phone has the show.	백업 라이브: {1}. 이 휴대폰이 쇼를 맡습니다.
+BACKUP, dark	백업, 어둡게
+BACKUP: CARRYING {1} OF {2}	백업: {2}개 중 {1}개 보유
+BACKUP: carrying {1} of {2} files	백업: 파일 {2}개 중 {1}개 보유
+Carrying the whole show: {1} files	쇼 전체 보유: 파일 {1}개
+Carrying {1} of {2} files	파일 {2}개 중 {1}개 보유
+Dark and silent	어둡고 조용히
+Dark and silent, in step	어둡고 조용히, 동기 중
+FOLLOW the desk to carry its show.	쇼를 가져오려면 콘솔을 따르세요.
+Fetching the desk's show {1}%	콘솔의 쇼 가져오는 중 {1}%
+GO and BACK run this phone's copy.	GO와 BACK은 이 휴대폰의 사본을 재생합니다.
+PLAY ALONG	함께 재생
+Re-armed: dark again, following the desk	재준비: 다시 어둡게, 콘솔을 따름
+TAKE OVER	넘겨받기
+TAKE OVER AFTER {1} S QUIET	{1}초 조용하면 넘겨받기
+Taken over by hand	직접 넘겨받음
+The desk is not leading yet: this phone stays live	콘솔이 아직 이끌지 않습니다: 이 휴대폰은 라이브를 유지합니다
+The desk stopped leading on purpose. This backup will not take over.	콘솔이 일부러 이끌기를 멈췄습니다. 이 백업은 넘겨받지 않습니다.
+This backup is live: RE-ARM first	이 백업은 라이브 중: 먼저 재준비
+Waiting for the desk's show	콘솔의 쇼를 기다리는 중
+The desk was silent for {1} s	콘솔이 {1}초 동안 조용했습니다
+A backup fetches the media itself.	백업은 미디어를 스스로 가져옵니다.

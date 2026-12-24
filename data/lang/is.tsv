@@ -6990,3 +6990,26 @@ plays at {1}x here	spilast á {1}x hér
 Made smaller, so this computer plays it smoothly.	Minnkað, svo þessi tölva spili það mjúklega.
 Still slow here: pick a smaller size.	Enn hægt hér: veldu minni stærð.
 SIDE BY SIDE	HLIÐ VIÐ HLIÐ
+BACKUP LIVE	VARAVÉL Í BEINNI
+BACKUP LIVE: {1}. This phone has the show.	VARAVÉL Í BEINNI: {1}. Þessi sími er með sýninguna.
+BACKUP, dark	VARAVÉL, myrk
+BACKUP: CARRYING {1} OF {2}	VARAVÉL: BER {1} AF {2}
+BACKUP: carrying {1} of {2} files	VARAVÉL: ber {1} af {2} skrám
+Carrying the whole show: {1} files	Ber alla sýninguna: {1} skrár
+Carrying {1} of {2} files	Ber {1} af {2} skrám
+Dark and silent	Myrk og hljóð
+Dark and silent, in step	Myrk og hljóð, í takti
+FOLLOW the desk to carry its show.	FYLGDU borðinu til að bera sýningu þess.
+Fetching the desk's show {1}%	Sækir sýningu borðsins {1}%
+GO and BACK run this phone's copy.	GO og BACK spila afrit þessa síma.
+PLAY ALONG	SPILA MEÐ
+Re-armed: dark again, following the desk	Endurvirkjað: myrk aftur, fylgir borðinu
+TAKE OVER	TAKA VIÐ
+TAKE OVER AFTER {1} S QUIET	TAKA VIÐ EFTIR {1} S ÞÖGN
+Taken over by hand	Tekið við í höndunum
+The desk is not leading yet: this phone stays live	Borðið leiðir ekki enn: þessi sími helst í beinni
+The desk stopped leading on purpose. This backup will not take over.	Borðið hætti viljandi að leiða. Þessi varavél tekur ekki við.
+This backup is live: RE-ARM first	Þessi varavél er í beinni: ENDURVIRKJA fyrst
+Waiting for the desk's show	Bíður eftir sýningu borðsins
+The desk was silent for {1} s	Borðið var hljótt í {1} s
+A backup fetches the media itself.	Varavél sækir efnið sjálf.

@@ -6997,3 +6997,26 @@ plays at {1}x here	върви с {1}x тук
 Made smaller, so this computer plays it smoothly.	Направено по-малко, за да върви плавно на този компютър.
 Still slow here: pick a smaller size.	Все още е бавно тук: избери по-малък размер.
 SIDE BY SIDE	ЕДНО ДО ДРУГО
+BACKUP LIVE	РЕЗЕРВЕН НА ЖИВО
+BACKUP LIVE: {1}. This phone has the show.	РЕЗЕРВЕН НА ЖИВО: {1}. Шоуто е при този телефон.
+BACKUP, dark	РЕЗЕРВЕН, тъмно
+BACKUP: CARRYING {1} OF {2}	РЕЗЕРВЕН: НОСИ {1} ОТ {2}
+BACKUP: carrying {1} of {2} files	РЕЗЕРВЕН: носи {1} от {2} файла
+Carrying the whole show: {1} files	Носи цялото шоу: {1} файла
+Carrying {1} of {2} files	Носи {1} от {2} файла
+Dark and silent	Тъмно и тихо
+Dark and silent, in step	Тъмно и тихо, в синхрон
+FOLLOW the desk to carry its show.	СЛЕДВАЙТЕ пулта, за да носите шоуто му.
+Fetching the desk's show {1}%	Изтегля шоуто от пулта {1}%
+GO and BACK run this phone's copy.	GO и BACK пускат копието на този телефон.
+PLAY ALONG	СВИРИ ЗАЕДНО
+Re-armed: dark again, following the desk	Превъоръжен: пак тъмно, следва пулта
+TAKE OVER	ПОЕМИ
+TAKE OVER AFTER {1} S QUIET	ПОЕМИ СЛЕД {1} С ТИШИНА
+Taken over by hand	Поето на ръка
+The desk is not leading yet: this phone stays live	Пултът още не води: този телефон остава на живо
+The desk stopped leading on purpose. This backup will not take over.	Пултът спря да води нарочно. Този резервен няма да поеме.
+This backup is live: RE-ARM first	Този резервен е на живо: първо ПРЕВЪОРЪЖИ
+Waiting for the desk's show	Чака шоуто от пулта
+The desk was silent for {1} s	Пултът мълча {1} с
+A backup fetches the media itself.	Резервният сам изтегля медията.

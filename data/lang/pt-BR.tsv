@@ -6944,3 +6944,26 @@ plays at {1}x here	roda a {1}x aqui
 Made smaller, so this computer plays it smoothly.	Diminuído, para este computador rodar liso.
 Still slow here: pick a smaller size.	Ainda lento aqui: escolha um tamanho menor.
 SIDE BY SIDE	LADO A LADO
+BACKUP LIVE	RESERVA AO VIVO
+BACKUP LIVE: {1}. This phone has the show.	RESERVA AO VIVO: {1}. Este celular está com o show.
+BACKUP, dark	RESERVA, apagada
+BACKUP: CARRYING {1} OF {2}	RESERVA: LEVANDO {1} DE {2}
+BACKUP: carrying {1} of {2} files	RESERVA: levando {1} de {2} arquivos
+Carrying the whole show: {1} files	Levando o show inteiro: {1} arquivos
+Carrying {1} of {2} files	Levando {1} de {2} arquivos
+Dark and silent	Apagado e mudo
+Dark and silent, in step	Apagado e mudo, em sincronia
+FOLLOW the desk to carry its show.	SIGA a mesa para levar o show dela.
+Fetching the desk's show {1}%	Buscando o show da mesa {1}%
+GO and BACK run this phone's copy.	GO e BACK tocam a cópia deste celular.
+PLAY ALONG	TOCAR JUNTO
+Re-armed: dark again, following the desk	Rearmado: apagado de novo, seguindo a mesa
+TAKE OVER	ASSUMIR
+TAKE OVER AFTER {1} S QUIET	ASSUMIR APÓS {1} S DE SILÊNCIO
+Taken over by hand	Assumido à mão
+The desk is not leading yet: this phone stays live	A mesa ainda não está liderando: este celular continua ao vivo
+The desk stopped leading on purpose. This backup will not take over.	A mesa parou de liderar de propósito. Esta reserva não vai assumir.
+This backup is live: RE-ARM first	Esta reserva está ao vivo: REARMAR primeiro
+Waiting for the desk's show	Esperando o show da mesa
+The desk was silent for {1} s	A mesa ficou em silêncio por {1} s
+A backup fetches the media itself.	A reserva busca as mídias sozinha.

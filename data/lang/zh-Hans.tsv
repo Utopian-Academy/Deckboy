@@ -6996,3 +6996,26 @@ plays at {1}x here	在这里播放为 {1}x
 Made smaller, so this computer plays it smoothly.	已缩小，使这台电脑能流畅播放。
 Still slow here: pick a smaller size.	在这里仍然偏慢：请选更小的尺寸。
 SIDE BY SIDE	并排
+BACKUP LIVE	备机直播
+BACKUP LIVE: {1}. This phone has the show.	备机直播：{1}。演出由此手机掌控。
+BACKUP, dark	备机，黑场
+BACKUP: CARRYING {1} OF {2}	备机：已带 {1}/{2}
+BACKUP: carrying {1} of {2} files	备机：已带 {2} 个文件中的 {1} 个
+Carrying the whole show: {1} files	已带整场演出：{1} 个文件
+Carrying {1} of {2} files	已带 {2} 个文件中的 {1} 个
+Dark and silent	黑场静音
+Dark and silent, in step	黑场静音，同步中
+FOLLOW the desk to carry its show.	跟随控制台以带上它的演出。
+Fetching the desk's show {1}%	正在获取控制台的演出 {1}%
+GO and BACK run this phone's copy.	GO 和 BACK 播放此手机的副本。
+PLAY ALONG	一起播放
+Re-armed: dark again, following the desk	重新待命：再次黑场，跟随控制台
+TAKE OVER	接管
+TAKE OVER AFTER {1} S QUIET	静默 {1} 秒后接管
+Taken over by hand	手动接管
+The desk is not leading yet: this phone stays live	控制台尚未主导：此手机保持直播
+The desk stopped leading on purpose. This backup will not take over.	控制台有意停止主导。此备机不会接管。
+This backup is live: RE-ARM first	此备机正在直播：请先重新待命
+Waiting for the desk's show	等待控制台的演出
+The desk was silent for {1} s	控制台静默了 {1} 秒
+A backup fetches the media itself.	备机会自己获取媒体。
