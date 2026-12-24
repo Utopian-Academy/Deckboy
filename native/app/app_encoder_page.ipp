@@ -1338,7 +1338,9 @@
 
     // ── 4. The settings ──
     {
-      const std::string formatId = trialShown && !encoderTrial_.plan.formatId.empty() ? encoderTrial_.plan.formatId : s.formatId;
+      // What a job that must play smoothly picks is known once a copy was timed.
+      const bool picked = trialShown && (encoderTrial_.done || encoderTrial_.playsAfter > 0.0 || !mustPlayHere(s));
+      const std::string formatId = picked && !encoderTrial_.plan.formatId.empty() ? encoderTrial_.plan.formatId : s.formatId;
       const EncoderFormat* format = encoderFormatById(formatId);
       const int cols = 2;
       const int cellW = (rightW - gap * (cols - 1)) / cols;
