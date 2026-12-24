@@ -3109,6 +3109,12 @@
         deckboy::platform::video::SpoutInput::available(nullptr)) {
       probePlan.supported = true;
     }
+#if defined(DECKBOY_HAS_SYPHON_INPUT)
+    // And SYPHON on the Mac, received the same way (MediaEngine, SyphonInput).
+    if (kind == CueKind::Syphon && deckboy::platform::video::SyphonInput::available(nullptr)) {
+      probePlan.supported = true;
+    }
+#endif
     if (!probePlan.supported) {
       triggerToast(std::string("source cue added, but it will show a "
                                "placeholder: ") +
