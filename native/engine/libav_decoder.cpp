@@ -447,6 +447,7 @@ struct VideoPipeline::Impl {
   std::atomic<bool> datamosh {false};
   // An HDR output is open: HDR frames carry their linear-light copy too.
   std::atomic<bool> hdrLinear {false};
+  deckboy::core::hdr::LinearBufferPool linearPool;
   bool seenFirstKey = false;
 
   // HAP is demuxed, never sent to avcodec: its frames are already GPU-ready
@@ -946,7 +947,7 @@ struct VideoPipeline::Impl {
     // pixels (everything else keeps those).
     std::shared_ptr<std::vector<std::uint16_t>> linear;
     if (hdrLinear.load(std::memory_order_relaxed)) {
-      linear = std::make_shared<std::vector<std::uint16_t>>(plane * 4);
+      linear = linearPool.take(plane * 4);
     }
     hdrConverter->convert(hdrPlanes.data(), hdrPlanes.data() + plane, hdrPlanes.data() + plane * 2,
                           dstW, dstW, dstH, out.pixels.data(), dstW * 4, linear ? linear->data() : nullptr);
@@ -1188,18 +1189,29 @@ struct VideoPipeline::Impl {
       out.format = flat.format;
       out.colorspace = flat.colorspace;
       out.pixels.assign(static_cast<std::size_t>(dstW) * dstH * 4, 0);
+      // Turned the same way: the SDR pixels (4 bytes each) and, for an HDR
+      // output, the linear-light copy (8 bytes each).
+      std::shared_ptr<std::vector<std::uint16_t>> linear;
+      if (flat.hdrLinear && flat.hdrLinear->size() >= static_cast<std::size_t>(sw) * sh * 4) {
+        linear = linearPool.take(static_cast<std::size_t>(dstW) * dstH * 4);
+      }
       const auto* in = reinterpret_cast<const std::uint32_t*>(flat.pixels.data());
       auto* o = reinterpret_cast<std::uint32_t*>(out.pixels.data());
+      const auto* linIn = linear ? reinterpret_cast<const std::uint64_t*>(flat.hdrLinear->data()) : nullptr;
+      auto* linOut = linear ? reinterpret_cast<std::uint64_t*>(linear->data()) : nullptr;
       for (int y = 0; y < sh; ++y) {
-        const std::uint32_t* row = in + static_cast<std::size_t>(y) * sw;
+        const std::size_t rowAt = static_cast<std::size_t>(y) * sw;
         for (int x = 0; x < sw; ++x) {
           int ox = x, oy = y;
           if (quarterTurns == 1) { ox = sh - 1 - y; oy = x; }
           else if (quarterTurns == 2) { ox = sw - 1 - x; oy = sh - 1 - y; }
           else if (quarterTurns == 3) { ox = y; oy = sw - 1 - x; }
-          o[static_cast<std::size_t>(oy) * dstW + ox] = row[x];
+          const std::size_t at = static_cast<std::size_t>(oy) * dstW + ox;
+          o[at] = in[rowAt + x];
+          if (linOut) linOut[at] = linIn[rowAt + x];
         }
       }
+      out.hdrLinear = std::move(linear);
       return true;
     }
 
@@ -2449,6 +2461,21 @@ bool decodeAudioS16Stereo(const std::uint8_t* data, std::size_t size, int rate,
 // would unpack DXT to RGB on the CPU, which is the exact cost this path exists
 // to avoid. The codec id is used only to CONFIRM the stream is HAP.
 // ---------------------------------------------------------------------------
+int fileHdrTransfer(const std::string& path) {
+  AVFormatContext* ctx = nullptr;
+  if (avformat_open_input(&ctx, path.c_str(), nullptr, nullptr) < 0) return 0;
+  int transfer = 0;
+  if (avformat_find_stream_info(ctx, nullptr) >= 0) {
+    const int index = av_find_best_stream(ctx, AVMEDIA_TYPE_VIDEO, -1, -1, nullptr, 0);
+    if (index >= 0) {
+      const AVColorTransferCharacteristic trc = ctx->streams[index]->codecpar->color_trc;
+      transfer = trc == AVCOL_TRC_SMPTE2084 ? 1 : trc == AVCOL_TRC_ARIB_STD_B67 ? 2 : 0;
+    }
+  }
+  avformat_close_input(&ctx);
+  return transfer;
+}
+
 bool probeHapFile(const std::string& path, HapProbeResult& out, std::string& error) {
   AVFormatContext* fmt = nullptr;
   if (avformat_open_input(&fmt, path.c_str(), nullptr, nullptr) < 0) {

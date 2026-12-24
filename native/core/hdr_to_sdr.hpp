@@ -39,6 +39,7 @@
 #include <future>
 #include <thread>
 #include <limits>
+#include <memory>
 #include <vector>
 
 namespace deckboy::core::hdr {
@@ -58,27 +59,70 @@ inline double rolloff(double x) {
   return kKnee + room * (1.0 - std::exp(-(x - kKnee) / room));
 }
 
-// A float as an IEEE half (round to nearest). For the linear-light copy: its
-// values run from 0 to 10000 / 203 (about 49), well inside a half's range.
+// A float as an IEEE half, by two 512-entry tables indexed by the float's sign
+// and exponent (van der Zijp, "Fast Half Float Conversions"): no branches, a
+// table read and a shift a channel. Truncates the mantissa (at most one half
+// step, 0.1%). For the linear-light copy, whose values run from 0 to
+// 10000 / 203 (about 49), well inside a half's range. A branching version cost
+// 6-8 ms more a 4K frame (measured).
+struct HalfTables {
+  std::uint16_t base[512];
+  std::uint8_t shift[512];
+  HalfTables() {
+    for (int i = 0; i < 256; ++i) {
+      const int e = i - 127;
+      std::uint16_t b = 0;
+      std::uint8_t sh = 24;
+      if (e < -24) {            // too small: zero
+        b = 0x0000; sh = 24;
+      } else if (e < -14) {     // a half subnormal
+        b = static_cast<std::uint16_t>(0x0400 >> (-e - 14));
+        sh = static_cast<std::uint8_t>(-e - 1);
+      } else if (e <= 15) {     // a normal half
+        b = static_cast<std::uint16_t>((e + 15) << 10);
+        sh = 13;
+      } else if (e < 128) {     // too big: infinity
+        b = 0x7c00; sh = 24;
+      } else {                  // infinity and NaN stay so
+        b = 0x7c00; sh = 13;
+      }
+      base[i] = b;
+      base[i | 0x100] = static_cast<std::uint16_t>(b | 0x8000);
+      shift[i] = sh;
+      shift[i | 0x100] = sh;
+    }
+  }
+};
+
 inline std::uint16_t floatToHalf(float f) {
+  static const HalfTables tables;
   std::uint32_t x = 0;
   std::memcpy(&x, &f, sizeof(x));
-  const std::uint32_t sign = (x >> 16) & 0x8000u;
-  const int exponent = static_cast<int>((x >> 23) & 0xffu) - 127 + 15;
-  std::uint32_t mantissa = x & 0x7fffffu;
-  if (exponent <= 0) {
-    if (exponent < -10) return static_cast<std::uint16_t>(sign);
-    mantissa |= 0x800000u;
-    const int shift = 14 - exponent;
-    std::uint32_t h = mantissa >> shift;
-    if ((mantissa >> (shift - 1)) & 1u) ++h;
-    return static_cast<std::uint16_t>(sign | h);
-  }
-  if (exponent >= 31) return static_cast<std::uint16_t>(sign | 0x7c00u);
-  std::uint32_t h = sign | (static_cast<std::uint32_t>(exponent) << 10) | (mantissa >> 13);
-  if (mantissa & 0x1000u) ++h;
-  return static_cast<std::uint16_t>(h);
+  const std::uint32_t i = x >> 23;   // sign and exponent, 0..511
+  return static_cast<std::uint16_t>(tables.base[i] + ((x & 0x007fffffu) >> tables.shift[i]));
 }
+
+// Buffers for the linear-light copy, used again once no frame holds them: a
+// 4K copy is 66 MB, and making (and zeroing) a new one every frame cost about
+// as much as filling it. One pool per decode thread; a buffer is free when the
+// pool's is its only reference. Past eight in use, a frame gets one of its own.
+class LinearBufferPool {
+ public:
+  std::shared_ptr<std::vector<std::uint16_t>> take(std::size_t samples) {
+    for (auto& buffer : pool_) {
+      if (buffer.use_count() == 1) {
+        if (buffer->size() != samples) buffer->assign(samples, 0);   // a new size: once
+        return buffer;
+      }
+    }
+    auto buffer = std::make_shared<std::vector<std::uint16_t>>(samples);
+    if (pool_.size() < 8) pool_.push_back(buffer);
+    return buffer;
+  }
+
+ private:
+  std::vector<std::shared_ptr<std::vector<std::uint16_t>>> pool_;
+};
 
 inline double pqToNits(double e) {
   const double m1 = 2610.0 / 16384.0, m2 = 2523.0 / 4096.0 * 128.0;
