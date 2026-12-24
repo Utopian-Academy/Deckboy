@@ -7013,3 +7013,7 @@ This backup is live: RE-ARM first	Þessi varavél er í beinni: ENDURVIRKJA fyrs
 Waiting for the desk's show	Bíður eftir sýningu borðsins
 The desk was silent for {1} s	Borðið var hljótt í {1} s
 A backup fetches the media itself.	Varavél sækir efnið sjálf.
+BACKUP: DARK, {1} FRAMES OFF	VARAVÉL: MYRK, {1} RAMMAR FRÁ
+Dark and silent, {1} frames from the desk	Myrk og hljóð, {1} rammar frá borðinu
+RE-ARM puts this phone back to dark, following the desk.	ENDURVIRKJA gerir símann myrkan aftur og fylgir borðinu.
+RE-ARM waits for the desk to lead again.	ENDURVIRKJA bíður þar til borðið leiðir aftur.

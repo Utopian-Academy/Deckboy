@@ -7027,3 +7027,7 @@ This backup is live: RE-ARM first	Этот резерв в эфире: снач�
 Waiting for the desk's show	Ожидание шоу с пульта
 The desk was silent for {1} s	Пульт молчал {1} с
 A backup fetches the media itself.	Резерв сам загружает медиа.
+BACKUP: DARK, {1} FRAMES OFF	РЕЗЕРВ: ТЕМНО, РАСХОЖДЕНИЕ {1} КАДР.
+Dark and silent, {1} frames from the desk	Темно и тихо, {1} кадр. от пульта
+RE-ARM puts this phone back to dark, following the desk.	ПЕРЕВЗВЕСТИ снова гасит этот телефон, он следует за пультом.
+RE-ARM waits for the desk to lead again.	ПЕРЕВЗВЕСТИ ждёт, пока пульт снова поведёт.

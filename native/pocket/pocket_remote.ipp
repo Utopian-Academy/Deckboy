@@ -1906,6 +1906,9 @@
     beginCarryFetch(id, name, carryDir());
   }
 
+  // How far behind or ahead of the desk, in whole frames, for the labels.
+  std::string frameGap() const { return std::to_string(static_cast<int>(std::lround(std::fabs(driftFrames_)))); }
+
   std::string backupHeadline() const {
     if (backupLive_) return backupDrill_ ? "DRILL: BACKUP LIVE" : "BACKUP LIVE";
     if (follow_ != Follow::Following) return "BACKUP: LOST THE DESK";
@@ -1914,7 +1917,9 @@
       return deckboy::core::i18n::format("BACKUP: CARRYING {1} OF {2}", {std::to_string(carryTotal_ - carryMissing_), std::to_string(carryTotal_)});
     }
     if (!missingCue_.empty()) return "BACKUP: MISSING CUE";
-    return backupArmed_ ? "BACKUP: DARK, IN STEP" : "BACKUP: DARK";
+    if (backupInStep()) return "BACKUP: DARK, IN STEP";
+    if (backupArmed_) return deckboy::core::i18n::format("BACKUP: DARK, {1} FRAMES OFF", {frameGap()});
+    return "BACKUP: DARK";
   }
 
   // THE TAKEOVER: the phone is already playing in step, so taking over is
@@ -2257,7 +2262,8 @@
       << " backup=" << (!backupRole_ ? "-" : backupLive_ ? (backupDrill_ ? "drill" : "live") : "dark")
       << " output=" << (outputDark() ? "dark" : "on") << " takeover_ms=" << takeoverMs_
       << " carry=" << (carryTotal_ - carryMissing_) << "/" << carryTotal_ << " show=" << (carryHave_.empty() ? "-" : carryHave_)
-      << " why=\"" << backupWhy_ << "\"";
+      << " instep=" << (backupInStep() ? 1 : 0) << " why=\"" << backupWhy_ << "\""
+      << " headline=\"" << followHeadline() << "\"";
     return o.str();
   }
 

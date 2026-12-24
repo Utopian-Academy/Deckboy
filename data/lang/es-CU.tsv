@@ -6974,3 +6974,7 @@ This backup is live: RE-ARM first	Este respaldo está en candela: primero REARMA
 Waiting for the desk's show	Esperando el show de la mesa
 The desk was silent for {1} s	La mesa estuvo callada {1} s
 A backup fetches the media itself.	El respaldo se trae los medios solo.
+BACKUP: DARK, {1} FRAMES OFF	RESPALDO: APAGADO, {1} CUADROS CORRIDO
+Dark and silent, {1} frames from the desk	Apagado y callado, a {1} cuadros de la mesa
+RE-ARM puts this phone back to dark, following the desk.	REARMAR apaga otra vez este teléfono y sigue la mesa.
+RE-ARM waits for the desk to lead again.	REARMAR espera a que la mesa vuelva a llevar.

@@ -6745,3 +6745,7 @@ This backup is live: RE-ARM first	Šis atsarginis tiesiogiai: pirma VĖL PARUOŠ
 Waiting for the desk's show	Laukiama pulto šou
 The desk was silent for {1} s	Pultas tylėjo {1} s
 A backup fetches the media itself.	Atsarginis pats parsisiunčia mediją.
+BACKUP: DARK, {1} FRAMES OFF	ATSARGINIS: TAMSU, {1} KADRŲ SKIRTUMAS
+Dark and silent, {1} frames from the desk	Tamsu ir tylu, {1} kadrų nuo pulto
+RE-ARM puts this phone back to dark, following the desk.	VĖL PARUOŠTI vėl patamsina šį telefoną ir seka pultą.
+RE-ARM waits for the desk to lead again.	VĖL PARUOŠTI laukia, kol pultas vėl vadovaus.

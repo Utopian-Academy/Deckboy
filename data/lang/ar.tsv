@@ -7035,3 +7035,7 @@ This backup is live: RE-ARM first	هذا الاحتياطي مباشر: إعاد
 Waiting for the desk's show	بانتظار عرض طاولة التحكم
 The desk was silent for {1} s	صمتت طاولة التحكم {1} ث
 A backup fetches the media itself.	الاحتياطي يجلب الوسائط بنفسه.
+BACKUP: DARK, {1} FRAMES OFF	احتياطي: معتم، فرق {1} إطارات
+Dark and silent, {1} frames from the desk	معتم وصامت، على بعد {1} إطارات من طاولة التحكم
+RE-ARM puts this phone back to dark, following the desk.	إعادة التجهيز تعيد هذا الهاتف معتمًا يتابع طاولة التحكم.
+RE-ARM waits for the desk to lead again.	إعادة التجهيز تنتظر أن تقود طاولة التحكم مجددًا.

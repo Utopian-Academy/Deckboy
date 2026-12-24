@@ -7019,3 +7019,7 @@ This backup is live: RE-ARM first	此備機正在直播：請先重新待命
 Waiting for the desk's show	等待控制台的演出
 The desk was silent for {1} s	控制台靜默了 {1} 秒
 A backup fetches the media itself.	備機會自己取得媒體。
+BACKUP: DARK, {1} FRAMES OFF	備機：黑場，相差 {1} 格
+Dark and silent, {1} frames from the desk	黑場靜音，與控制台相差 {1} 格
+RE-ARM puts this phone back to dark, following the desk.	重新待命讓此手機再次黑場並跟隨控制台。
+RE-ARM waits for the desk to lead again.	重新待命會等控制台重新主導。

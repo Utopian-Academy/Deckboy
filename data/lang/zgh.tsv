@@ -6955,3 +6955,7 @@ This backup is live: RE-ARM first	ⴰⵃⵔⴰⵣ ⴰⴷ ⵙ ⵜⵓⴷⵔⵜ: �
 Waiting for the desk's show	ⴰⵔⵉⵔⴰⵊⵓ ⵏ ⵓⵙⵙⴽⴰⵏ ⵏ ⵜⴼⵉⵍⵓⵜ
 The desk was silent for {1} s	ⵜⴰⴼⵉⵍⵓⵜ ⵜⵙⵓⵙⵎ {1} ⵏ ⵜⵙⵉⵏⵜ
 A backup fetches the media itself.	ⴰⵃⵔⴰⵣ ⵉⵜⵜⴰⵡⵉ ⵉⵎⵉⴷⵢⴰⵜⵏ ⵙ ⵉⵎⴰⵏ ⵏⵏⵙ.
+BACKUP: DARK, {1} FRAMES OFF	ⴰⵃⵔⴰⵣ: ⵉⴹⵍⵎ, {1} ⵏ ⵜⵡⵍⴰⴼⵉⵏ ⵏ ⵓⵎⵣⴰⵔⴰⵢ
+Dark and silent, {1} frames from the desk	ⵉⴹⵍⵎ ⵉⵙⵙⵓⵙⵎ, {1} ⵏ ⵜⵡⵍⴰⴼⵉⵏ ⵙⴳ ⵜⴼⵉⵍⵓⵜ
+RE-ARM puts this phone back to dark, following the desk.	ⵀⴳⴳ ⴷⴰⵖ ⴰⴷ ⵢⴰⵍⵙ ⴰⴷ ⵉⴹⵍⵎ ⵜⵉⵍⵉⴼⵓⵏⵜ ⴰⴷ, ⴰⴷ ⵜⴹⴼⵕ ⵜⴰⴼⵉⵍⵓⵜ.
+RE-ARM waits for the desk to lead again.	ⵀⴳⴳ ⴷⴰⵖ ⴰⵔ ⵉⵔⴰⵊⵊⵓ ⴰⴷ ⵜⴰⵍⵙ ⵜⴼⵉⵍⵓⵜ ⴰⵙⵡⵓⵔⵉ.

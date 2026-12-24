@@ -7015,3 +7015,7 @@ This backup is live: RE-ARM first	Tha an cùl-taic seo beò: ATH-ARMAICH an tois
 Waiting for the desk's show	A' feitheamh ri taisbeanadh an deisg
 The desk was silent for {1} s	Bha an deasg sàmhach fad {1} d
 A backup fetches the media itself.	Faighidh cùl-taic na meadhanan e fhèin.
+BACKUP: DARK, {1} FRAMES OFF	CÙL-TAIC: DORCHA, {1} FRÈAMAICHEAN ÀS
+Dark and silent, {1} frames from the desk	Dorcha is sàmhach, {1} frèamaichean on deasg
+RE-ARM puts this phone back to dark, following the desk.	Nì ATH-ARMAICH am fòn seo dorcha a-rithist, a' leantainn an deisg.
+RE-ARM waits for the desk to lead again.	Fuirichidh ATH-ARMAICH gus an stiùir an deasg a-rithist.

@@ -6929,3 +6929,7 @@ This backup is live: RE-ARM first	ສຳຮອງນີ້ສົດຢູ່: �
 Waiting for the desk's show	ກຳລັງລໍໂຊຂອງໂຕະ
 The desk was silent for {1} s	ໂຕະງຽບ {1} ວິ
 A backup fetches the media itself.	ສຳຮອງດຶງສື່ເອງ.
+BACKUP: DARK, {1} FRAMES OFF	ສຳຮອງ: ມືດ, ຕ່າງ {1} ເຟຣມ
+Dark and silent, {1} frames from the desk	ມືດ ແລະ ງຽບ, ຫ່າງຈາກໂຕະ {1} ເຟຣມ
+RE-ARM puts this phone back to dark, following the desk.	ກຽມຄືນ ເຮັດໃຫ້ໂທລະສັບນີ້ມືດອີກ ແລະ ຕິດຕາມໂຕະ.
+RE-ARM waits for the desk to lead again.	ກຽມຄືນ ລໍໃຫ້ໂຕະນຳອີກ.

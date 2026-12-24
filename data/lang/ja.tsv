@@ -7026,3 +7026,7 @@ This backup is live: RE-ARM first	このバックアップはライブ中: 先�
 Waiting for the desk's show	操作卓のショーを待っています
 The desk was silent for {1} s	操作卓が {1} 秒無通信でした
 A backup fetches the media itself.	バックアップはメディアを自分で取得します。
+BACKUP: DARK, {1} FRAMES OFF	バックアップ: 暗転、{1} フレームずれ
+Dark and silent, {1} frames from the desk	暗転・無音、操作卓から {1} フレームずれ
+RE-ARM puts this phone back to dark, following the desk.	再アームでこの電話は再び暗転し、操作卓に連動します。
+RE-ARM waits for the desk to lead again.	再アームは操作卓が再びリードするのを待ちます。

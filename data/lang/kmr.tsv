@@ -7010,3 +7010,7 @@ This backup is live: RE-ARM first	Ev yedek zindî ye: pêşî DÎSA AMADE BIKE
 Waiting for the desk's show	Li benda pêşandana maseyê
 The desk was silent for {1} s	Mase {1} s bêdeng ma
 A backup fetches the media itself.	Yedek medyayê bi xwe tîne.
+BACKUP: DARK, {1} FRAMES OFF	YEDEK: TARÎ, {1} ÇARÇOVE CUDA
+Dark and silent, {1} frames from the desk	Tarî û bêdeng, {1} çarçove ji maseyê dûr
+RE-ARM puts this phone back to dark, following the desk.	DÎSA AMADE BIKE vê telefonê dîsa tarî dike û li pey maseyê diçe.
+RE-ARM waits for the desk to lead again.	DÎSA AMADE BIKE li benda rêberiya maseyê ya nû ye.

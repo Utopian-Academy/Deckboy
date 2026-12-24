@@ -7008,3 +7008,7 @@ This backup is live: RE-ARM first	Lesi sipele sibukhoma: LUNGISELELA FUTHI kuqal
 Waiting for the desk's show	Kulindwe umbukiso wedeski
 The desk was silent for {1} s	Ideski lithule imizuzwana engu-{1}
 A backup fetches the media itself.	Isipele silanda imidiya ngokwaso.
+BACKUP: DARK, {1} FRAMES OFF	ISIPELE: KUMNYAMA, UMEHLUKO WAMAFREYIMU ANGU-{1}
+Dark and silent, {1} frames from the desk	Kumnyama futhi kuthule, amafreyimu angu-{1} ukusuka edeskini
+RE-ARM puts this phone back to dark, following the desk.	I-LUNGISELELA FUTHI yenza le foni ibe mnyama futhi, ilandele ideski.
+RE-ARM waits for the desk to lead again.	I-LUNGISELELA FUTHI ilinda ideski liphinde lihole.

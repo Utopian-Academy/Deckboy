@@ -5217,6 +5217,41 @@ class Pocket {
     y += 6 * u;
   }
 
+  // A line of the SYNC page, wrapped onto as many rows as it needs: an
+  // address, a port or an error read whole, never cut off with dots.
+  void wrappedLine(const std::string& english, Ink ink, float lx, float lw, float& y) {
+    const float u = unit_;
+    const std::string t = deckboy::core::i18n::translate(english);
+    auto width = [&](const std::string& piece) {
+      int w = 0, h = 0;
+      if (mono_) deckboy::render::shaping::textSize(mono_, piece.c_str(), 0, &w, &h);
+      return static_cast<float>(w);
+    };
+    std::string row;
+    std::size_t at = 0;
+    while (at <= t.size()) {
+      std::size_t sp = t.find(' ', at);
+      if (sp == std::string::npos) sp = t.size();
+      const std::string word = t.substr(at, sp - at);
+      const std::string longer = row.empty() ? word : row + " " + word;
+      if (!row.empty() && width(longer) > lw) {
+        text_.drawName(mono_, row, ink, {lx, y, lw, 4 * u});
+        y += 4.4f * u;
+        row = word;
+      } else {
+        row = longer;
+      }
+      at = sp + 1;
+    }
+    if (!row.empty()) {
+      text_.drawName(mono_, row, ink, {lx, y, lw, 4 * u});
+      y += 4.4f * u;
+    }
+  }
+
+  // In step means within two frames of the desk, on the cue it is on.
+  bool backupInStep() const { return backupArmed_ && missingCue_.empty() && std::fabs(driftFrames_) <= 2.0; }
+
   void drawSyncTab(float lx, float lw, float& y) {
     const float u = unit_;
     text_.draw(pixelSmall_, "FOLLOW A DESK", kDark, {lx, y, lw, 3.5f * u});
@@ -5238,10 +5273,7 @@ class Pocket {
     button({lx, y, bw, 5 * u}, "PLAY ALONG", [this] { setBackupRole(false); }, !backupLive_, !backupRole_);
     button({lx + bw + u, y, bw, 5 * u}, "BACKUP", [this] { setBackupRole(true); }, !backupLive_, backupRole_);
     y += 6.5f * u;
-    auto line = [&](const std::string& t, Ink ink) {
-      text_.draw(mono_, t, ink, {lx, y, lw, 4 * u});
-      y += 4.4f * u;
-    };
+    auto line = [&](const std::string& t, Ink ink) { wrappedLine(t, ink, lx, lw, y); };
     std::string state;
     switch (follow_) {
       case Follow::Off: state = "Not following"; break;
@@ -5254,7 +5286,7 @@ class Pocket {
     if (!followError_.empty()) line(followError_, Ink {170, 40, 30});
     if (follow_ == Follow::Following) {
       char b[96];
-      std::snprintf(b, sizeof b, "Clock %+.1f ms, round trip %.1f ms", static_cast<double>(clockOffset_) / 1e6,
+      std::snprintf(b, sizeof b, "Clock %+.0f ms, round trip %.0f ms", static_cast<double>(clockOffset_) / 1e6,
                     static_cast<double>(clockRtt_) / 1e6);
       line(clockReady_ ? b : "Setting the clock...", kDeep);
       if (!missingCue_.empty()) {
@@ -5280,10 +5312,7 @@ class Pocket {
   void drawBackupRows(float lx, float lw, float& y) {
     const float u = unit_;
     const Ink red {170, 40, 30};
-    auto line = [&](const std::string& t, Ink ink) {
-      text_.draw(mono_, t, ink, {lx, y, lw, 4 * u});
-      y += 4.4f * u;
-    };
+    auto line = [&](const std::string& t, Ink ink) { wrappedLine(t, ink, lx, lw, y); };
     y += u;
     text_.draw(pixelSmall_, "BACKUP", kDark, {lx, y, lw, 3.5f * u});
     y += 4.2f * u;
@@ -5304,8 +5333,13 @@ class Pocket {
     if (backupLive_) {
       line(deckboy::core::i18n::format(backupDrill_ ? "DRILL: live ({1})" : "LIVE: {1}", {deckboy::core::i18n::translate(backupWhy_)}), red);
       line("GO and BACK run this phone's copy.", kDeep);
+      line(follow_ == Follow::Following ? "RE-ARM puts this phone back to dark, following the desk."
+                                        : "RE-ARM waits for the desk to lead again.", kDeep);
     } else if (follow_ != Follow::Off) {
-      line(backupArmed_ ? "Dark and silent, in step" : "Dark and silent", kDeep);
+      if (backupInStep()) line("Dark and silent, in step", kDeep);
+      else if (backupArmed_ && missingCue_.empty())
+        line(deckboy::core::i18n::format("Dark and silent, {1} frames from the desk", {frameGap()}), red);
+      else line("Dark and silent", kDeep);
     }
     const float bw = (lw - 2 * u) / 3;
     char after[64];

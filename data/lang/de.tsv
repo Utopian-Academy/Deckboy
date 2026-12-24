@@ -6964,3 +6964,7 @@ Waiting for the desk's show	Wartet auf die Show des Pults
 The desk was silent for {1} s	Das Pult war {1} s still
 BACKUP LIVE	BACKUP LIVE
 A backup fetches the media itself.	Ein Backup holt die Medien selbst.
+BACKUP: DARK, {1} FRAMES OFF	BACKUP: DUNKEL, {1} FRAMES DANEBEN
+Dark and silent, {1} frames from the desk	Dunkel und stumm, {1} Frames vom Pult entfernt
+RE-ARM puts this phone back to dark, following the desk.	WIEDER BEREIT macht dieses Telefon wieder dunkel und folgt dem Pult.
+RE-ARM waits for the desk to lead again.	WIEDER BEREIT wartet, bis das Pult wieder führt.

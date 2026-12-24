@@ -7011,3 +7011,7 @@ This backup is live: RE-ARM first	Αυτό το εφεδρικό είναι ζω
 Waiting for the desk's show	Αναμονή για την παράσταση της κονσόλας
 The desk was silent for {1} s	Η κονσόλα ήταν σιωπηλή για {1} δ
 A backup fetches the media itself.	Το εφεδρικό φέρνει μόνο του τα μέσα.
+BACKUP: DARK, {1} FRAMES OFF	ΕΦΕΔΡΙΚΟ: ΣΚΟΤΕΙΝΟ, {1} ΚΑΡΕ ΑΠΟΚΛΙΣΗ
+Dark and silent, {1} frames from the desk	Σκοτεινό και σιωπηλό, {1} καρέ από την κονσόλα
+RE-ARM puts this phone back to dark, following the desk.	Η ΕΠΑΝΟΠΛΙΣΗ ξανασκοτεινιάζει το τηλέφωνο, ακολουθώντας την κονσόλα.
+RE-ARM waits for the desk to lead again.	Η ΕΠΑΝΟΠΛΙΣΗ περιμένει να οδηγήσει ξανά η κονσόλα.

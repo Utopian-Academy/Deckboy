@@ -6967,3 +6967,7 @@ This backup is live: RE-ARM first	Esta reserva está ao vivo: REARMAR primeiro
 Waiting for the desk's show	Esperando o show da mesa
 The desk was silent for {1} s	A mesa ficou em silêncio por {1} s
 A backup fetches the media itself.	A reserva busca as mídias sozinha.
+BACKUP: DARK, {1} FRAMES OFF	RESERVA: APAGADA, {1} QUADROS FORA
+Dark and silent, {1} frames from the desk	Apagado e mudo, a {1} quadros da mesa
+RE-ARM puts this phone back to dark, following the desk.	REARMAR deixa este celular apagado de novo, seguindo a mesa.
+RE-ARM waits for the desk to lead again.	REARMAR espera a mesa voltar a liderar.

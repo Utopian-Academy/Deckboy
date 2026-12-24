@@ -6943,3 +6943,7 @@ This backup is live: RE-ARM first	Denne backup er direkte: KLARGØR IGEN først
 Waiting for the desk's show	Venter på pultens show
 The desk was silent for {1} s	Pulten var stille i {1} s
 A backup fetches the media itself.	En backup henter selv medierne.
+BACKUP: DARK, {1} FRAMES OFF	BACKUP: MØRK, {1} BILLEDER VED SIDEN AF
+Dark and silent, {1} frames from the desk	Mørk og tavs, {1} billeder fra pulten
+RE-ARM puts this phone back to dark, following the desk.	KLARGØR IGEN gør telefonen mørk igen, så den følger pulten.
+RE-ARM waits for the desk to lead again.	KLARGØR IGEN venter på, at pulten fører igen.

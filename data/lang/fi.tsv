@@ -7019,3 +7019,7 @@ This backup is live: RE-ARM first	Tämä varalla oleva on suorana: VIRITÄ TAAS 
 Waiting for the desk's show	Odotetaan pöydän esitystä
 The desk was silent for {1} s	Pöytä oli hiljaa {1} s
 A backup fetches the media itself.	Varalla oleva hakee mediat itse.
+BACKUP: DARK, {1} FRAMES OFF	VARALLA: PIMEÄNÄ, {1} KUVAA SIVUSSA
+Dark and silent, {1} frames from the desk	Pimeänä ja hiljaa, {1} kuvaa pöydästä
+RE-ARM puts this phone back to dark, following the desk.	VIRITÄ TAAS pimentää tämän puhelimen taas pöytää seuraamaan.
+RE-ARM waits for the desk to lead again.	VIRITÄ TAAS odottaa, että pöytä johtaa taas.

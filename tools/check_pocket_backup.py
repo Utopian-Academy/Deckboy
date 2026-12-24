@@ -107,6 +107,25 @@ class Pocket:
     def send(self, text):
         return ask(self.port, text).strip()
 
+    # Every STATUS read checks the label against the real offset: the phone
+    # says IN STEP only within two frames of the desk, and otherwise says how
+    # many frames off it is.
+    samples = 0
+    wrong = []
+
+    def audit(self, sync):
+        if sync.get("role") != "backup" or sync.get("backup") != "dark":
+            return
+        headline = sync.get("headline", "")
+        drift = abs(float(sync.get("drift_frames", "0")))
+        Pocket.samples += 1
+        if "IN STEP" in headline and (drift > 2.0 or sync.get("instep") != "1"):
+            Pocket.wrong.append((headline, drift))
+        if sync.get("instep") == "0" and sync.get("armed") == "1" and not sync.get("missing") \
+                and "FRAMES OFF" not in headline and "LOST" not in headline and "CARRYING" not in headline \
+                and "FETCHING" not in headline:
+            Pocket.wrong.append((headline, drift))
+
     def status(self):
         out = {}
         for line in self.send("STATUS").splitlines():
@@ -117,6 +136,7 @@ class Pocket:
                 out["output"] = fields(line)
             elif head == "SYNC":
                 out["sync"] = fields(line)
+                self.audit(out["sync"])
             elif head == "SHOW":
                 out["show"] = fields(line)
         return out
@@ -313,6 +333,9 @@ def main():
         note("RE-ARM is refused while the desk is gone", reply.startswith("ERR") and pocket.status()["sync"].get("backup") == "live", reply)
         reply = pocket.send(f"SYNC FOLLOW 127.0.0.1:{db.port} OUTPUT")
         note("PLAY ALONG is refused while live", reply.startswith("ERR"), reply)
+
+        note("the label says IN STEP only within two frames, else how far off",
+             Pocket.samples > 20 and not Pocket.wrong, "%d reads, wrong: %s" % (Pocket.samples, Pocket.wrong[:3]))
 
         pocket.send("SYNC STOP")
         reply = pocket.send(f"SYNC FOLLOW 127.0.0.1:{db.port} OUTPUT")
