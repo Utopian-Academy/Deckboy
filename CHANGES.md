@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: Pocket validates the exact NDI library it was given before replacing the installed copy. A bad replacement no longer removes the working runtime or silently loads a different library on the system.
+
 ### Tracker
 - New: **the tracker has a music mode.** SHOW | MUSIC beside the TILES and TRACKER tabs switches it. SHOW is the master tracker as before. MUSIC is a tracker in the style of PoopTracker and FastTracker 2, where each note plays a stretch of a video or a sound file: pitched by speed, with a hit point that lands on the beat, loops, an ADSR envelope, pan, reverb and the FT2 effects, plus three for the picture (punch, invert and grow). Songs and `.poop` files from PoopTracker open in it. See MANUAL §11a.
 - New: **a demo song**, *Steel Circuit*: **DEMO** in the music tracker (remote: `MUSIC DEMO`) opens it, ready to play and take apart.

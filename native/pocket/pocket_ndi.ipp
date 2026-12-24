@@ -97,62 +97,137 @@
   // A picked or named file becomes this phone's NDI library: checked, copied
   // in read-only, and loaded. "" when it worked, else what went wrong.
   std::string installNdiLibrary(const std::string& source) {
+#if !defined(DECKBOY_HAS_NDI_SDK)
+    (void) source;
+    return "This Pocket was built without NDI.";
+#else
     size_t n = 0;
     char* raw = static_cast<char*>(SDL_LoadFile(source.c_str(), &n));
     if (!raw) return "Could not read that file.";
+    if (n > 128u * 1024u * 1024u) {
+      SDL_free(raw);
+      return "That file is too big to be NDI's library.";
+    }
     std::string bytes(raw, n);
     SDL_free(raw);
-    if (n > 128u * 1024u * 1024u) return "That file is too big to be NDI's library.";
     if (std::string problem = ndiLibraryProblem(bytes); !problem.empty()) return problem;
+
+    std::error_code ec;
+    dbfs::create_directories(dbfs::path(ndiLibDir()), ec);
+    if (ec) return "Could not keep the library.";
+    const std::string target = ndiLibPath();
+    const std::string part = target + ".part";
+    const auto readonly = dbfs::perms::owner_read | dbfs::perms::group_read | dbfs::perms::others_read;
+    auto discard = [](const std::string& path) {
+      if (path.empty()) return;
+      std::error_code e;
+      dbfs::permissions(dbfs::path(path), dbfs::perms::owner_write, dbfs::perm_options::add, e);
+      dbfs::remove(dbfs::path(path), e);
+    };
+    discard(part);
+    if (!SDL_SaveFile(part.c_str(), bytes.data(), bytes.size())) {
+      discard(part);
+      return "No room for it on this phone.";
+    }
+    // Android must be able to load the staged code as read-only too.
+    dbfs::permissions(dbfs::path(part), readonly, dbfs::perm_options::replace, ec);
+    if (ec) {
+      discard(part);
+      return "Could not keep the library.";
+    }
+
+    // Only now interrupt the existing runtime. Test the new file by its
+    // exact path, before touching the old installed library. A candidate
+    // with a valid ELF header can still be the wrong shared object.
     const bool wasOn = ndiWanted_;
     ndiStop(false);
     ndiApi_.shutdown();
-    std::error_code ec;
-    dbfs::create_directories(dbfs::path(ndiLibDir()), ec);
-    const std::string target = ndiLibPath();
-    const std::string part = target + ".part";
-    dbfs::permissions(dbfs::path(target), dbfs::perms::owner_write, dbfs::perm_options::add, ec);
-    dbfs::remove(dbfs::path(part), ec);
-    if (!SDL_SaveFile(part.c_str(), bytes.data(), bytes.size())) return "No room for it on this phone.";
-    dbfs::remove(dbfs::path(target), ec);
+    auto resumePrevious = [&](const std::string& reason) {
+      ndiApi_.shutdown();
+      ndiVersion_.clear();
+      discard(part);
+      if (ndiLibHere()) ndiLoad();
+      if (wasOn) ndiStart(false);
+      return reason;
+    };
+    if (!ndiLoad(part)) {
+      const std::string why = ndiError_;
+      return resumePrevious(deckboy::core::i18n::format("That is not NDI's library ({1}).", {why}));
+    }
+    ndiApi_.shutdown();   // Windows cannot replace a loaded library
+
+    // Retain the previous file until the installed candidate actually
+    // initializes. Do not delete the target to make a rename succeed.
+    const bool hadOld = ndiLibHere();
+    std::string previous;
+    if (hadOld) {
+      previous = target + ".previous-" + std::to_string(SDL_GetTicksNS());
+      if (dbfs::exists(dbfs::path(previous), ec) || ec) {
+        return resumePrevious("Could not keep the library.");
+      }
+      if (!dbfs::copy_file(dbfs::path(target), dbfs::path(previous), ec) || ec) {
+        discard(previous);
+        return resumePrevious("Could not keep the library.");
+      }
+#if defined(_WIN32)
+      dbfs::permissions(dbfs::path(target), dbfs::perms::owner_write, dbfs::perm_options::add, ec);
+      if (ec) {
+        discard(previous);
+        return resumePrevious("Could not keep the library.");
+      }
+#endif
+    }
     dbfs::rename(dbfs::path(part), dbfs::path(target), ec);
-    if (ec) return "Could not keep the library.";
-    dbfs::permissions(dbfs::path(target), dbfs::perms::owner_read | dbfs::perms::group_read | dbfs::perms::others_read,
-                      dbfs::perm_options::replace, ec);
-    ndiVersion_.clear();
+    if (ec) {
+      discard(previous);
+      if (hadOld) dbfs::permissions(dbfs::path(target), readonly, dbfs::perm_options::replace, ec);
+      return resumePrevious("Could not keep the library.");
+    }
     if (!ndiLoad()) {
       const std::string why = ndiError_;
-      dbfs::permissions(dbfs::path(target), dbfs::perms::owner_write, dbfs::perm_options::add, ec);
-      dbfs::remove(dbfs::path(target), ec);
       ndiApi_.shutdown();
-      return deckboy::core::i18n::format("That is not NDI's library ({1}).", {why});
+      if (hadOld) {
+#if defined(_WIN32)
+        dbfs::permissions(dbfs::path(target), dbfs::perms::owner_write, dbfs::perm_options::add, ec);
+#endif
+        dbfs::rename(dbfs::path(previous), dbfs::path(target), ec);
+        if (ec) {
+          // Never discard the only good copy if the rollback is held open.
+          SDL_Log("pocket: previous NDI library kept at %s", previous.c_str());
+          return resumePrevious("Could not keep the library.");
+        }
+        dbfs::permissions(dbfs::path(target), readonly, dbfs::perm_options::replace, ec);
+      } else {
+        discard(target);
+      }
+      return resumePrevious(deckboy::core::i18n::format("That is not NDI's library ({1}).", {why}));
     }
+    discard(previous);
     SDL_Log("pocket: NDI library added (%s)", ndiVersion_.c_str());
     if (wasOn) ndiStart(false);
     return "";
+#endif
   }
 
   void removeNdiLibrary() {
     ndiStop(false);
+#if defined(DECKBOY_HAS_NDI_SDK)
     ndiApi_.shutdown();
+#endif
     ndiVersion_.clear();
     std::error_code ec;
     dbfs::permissions(dbfs::path(ndiLibPath()), dbfs::perms::owner_write, dbfs::perm_options::add, ec);
     dbfs::remove(dbfs::path(ndiLibPath()), ec);
   }
 
-  bool ndiLoad() {
+  bool ndiLoad(const std::string& selectedPath = {}) {
 #if defined(DECKBOY_HAS_NDI_SDK)
     if (ndiApi_.loaded) return true;
-    if (!ndiLibHere()) { ndiError_ = "no NDI library on this phone"; return false; }
+    if (selectedPath.empty() && !ndiLibHere()) { ndiError_ = "no NDI library on this phone"; return false; }
     ndiApi_.shutdown();   // a fresh attempt: the file may be new
-    const std::string path = ndiLibPath();
-#if defined(_WIN32)
-    _putenv_s("DECKBOY_NDI_LIB", path.c_str());
-#else
-    setenv("DECKBOY_NDI_LIB", path.c_str(), 1);
-#endif
-    if (!ndiApi_.ensureLoaded()) {
+    ndiVersion_.clear();
+    const std::string path = selectedPath.empty() ? ndiLibPath() : selectedPath;
+    if (!ndiApi_.ensureLoaded(path)) {
       ndiError_ = ndiApi_.loadError;
       return false;
     }
@@ -163,6 +238,7 @@
     ndiError_.clear();
     return true;
 #else
+    (void) selectedPath;
     ndiError_ = "This Pocket was built without NDI.";
     return false;
 #endif

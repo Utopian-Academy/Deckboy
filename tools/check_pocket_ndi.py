@@ -7,8 +7,11 @@ place and writes down what Pocket hands it. A desktop Pocket in a folder of
 its own, with a red clip that plays a tone:
 
 - with no library, NDI ON says so and nothing is sent;
-- a file that is not a library is refused, and nothing is kept;
+- a file that is not a library is refused, and nothing is kept, even if
+  another NDI library could be found by the system loader;
 - the stand-in is taken: copied into Pocket's own folder, read only, loaded;
+- a wrong replacement, or a candidate that fails final initialization, does
+  not lose the working library; a valid replacement takes its place;
 - NDI ON makes a sender named after the phone; with no receiver connected
   nothing is read back or sent;
 - with a receiver, pictures go out at 1280x720 RGBX at the program's rate,
@@ -28,6 +31,7 @@ its own, with a red clip that plays a tone:
 import argparse
 import os
 import re
+import shutil
 import stat
 import subprocess
 import sys
@@ -65,8 +69,36 @@ def main():
     args = ap.parse_args()
     work = Path(tempfile.mkdtemp(prefix="deckboy-pocket-ndi-"))
     fake = work / "libfake_ndi.so"
-    subprocess.run(["g++", "-shared", "-fPIC", "-O1", "-I", str(ROOT / "native/extras/ndi-sdk/include"),
+    include = str(ROOT / "native/extras/ndi-sdk/include")
+    subprocess.run(["g++", "-shared", "-fPIC", "-O1", "-I", include,
                     str(ROOT / "tools/fake_ndi.cpp"), "-o", str(fake)], check=True)
+    # A same-architecture ELF is not necessarily the NDI runtime. Put a valid
+    # stand-in in the normal search path to catch a false-positive fallback.
+    fallback = work / "fallback"
+    fallback.mkdir()
+    shutil.copyfile(fake, fallback / "libndi.so")
+    old_ld = os.environ.get("LD_LIBRARY_PATH")
+    os.environ["LD_LIBRARY_PATH"] = str(fallback) + (os.pathsep + old_ld if old_ld else "")
+    truncated = work / "truncated.so"
+    truncated.write_bytes(fake.read_bytes()[:64])  # right ELF header, dlopen must fail
+    wrong = work / "not-ndi.so"
+    subprocess.run(["g++", "-shared", "-fPIC", "-x", "c++", "-", "-o", str(wrong)],
+                   input='extern "C" int not_ndi() { return 1; }', text=True, check=True)
+    fake_source = (ROOT / "tools/fake_ndi.cpp").read_text()
+    fake2 = work / "libreplacement.so"
+    subprocess.run(["g++", "-shared", "-fPIC", "-O1", "-I", include, "-x", "c++", "-", "-o", str(fake2)],
+                   input=fake_source.replace("Fake NDI 6.0 (test)", "Fake NDI 6.1 (replacement)"),
+                   text=True, check=True)
+    failed_final = work / "libfail-final.so"
+    final_source = '#include <dlfcn.h>\n' + fake_source.replace(
+        "PROCESSINGNDILIB_API bool NDIlib_initialize(void) { return true; }",
+        """PROCESSINGNDILIB_API bool NDIlib_initialize(void) {
+  Dl_info info {};
+  return dladdr(reinterpret_cast<void*>(&NDIlib_initialize), &info) && info.dli_fname &&
+         std::string(info.dli_fname).find(".part") != std::string::npos;
+}""")
+    subprocess.run(["g++", "-shared", "-fPIC", "-O1", "-I", include, "-x", "c++", "-",
+                    "-ldl", "-o", str(failed_final)], input=final_source, text=True, check=True)
     log = work / "ndi.log"
     (work / "ndi.log.connections").write_text("0")
     (work / "ndi.log.tally").write_text("")
@@ -91,6 +123,9 @@ def main():
         junk.write_text("this is a text file, not NDI's library\n" * 4)
         reply = pocket.send(f"NDI LIBRARY {junk}")
         note("a file that is not a library is refused, nothing kept", reply.startswith("ERR") and ndi(pocket).get("library") == "no", reply)
+        reply = pocket.send(f"NDI LIBRARY {truncated}")
+        note("truncated ELF cannot fall back to the system library",
+             reply.startswith("ERR") and ndi(pocket).get("library") == "no", reply)
         reply = pocket.send(f"NDI LIBRARY {fake}")
         st = ndi(pocket)
         note("the library is taken and loaded", reply.startswith("OK") and st.get("library") == "yes" and "Fake NDI" in st.get("version", ""),
@@ -117,6 +152,27 @@ def main():
         note("as fast as the phone draws (within a frame a tick)", len(v) >= 0.5 * fps * 2.5, "%d in 3 s at %.0f fps" % (len(v), fps))
         note("with the tone, 48 kHz stereo", a and a[-1][1:3] == ["48000", "2"] and max(int(x[4]) for x in a) > 1000,
              a[-1] if a else None)
+
+        # The operator can choose the wrong shared library while sending NDI.
+        # Both validation failure and failure after replacing the pathname
+        # must keep the old copy and restore the live sender.
+        installed = home / "state" / "ndi" / "libndi.so"
+        for candidate, label in ((wrong, "wrong library"), (failed_final, "failed final initialization")):
+            old_contents = installed.read_bytes()
+            reply = pocket.send(f"NDI LIBRARY {candidate}")
+            time.sleep(.75)
+            st = ndi(pocket)
+            note(label + " leaves the working sender and file intact",
+                 reply.startswith("ERR") and st.get("on") == "yes" and st.get("library") == "yes" and
+                 installed.exists() and installed.read_bytes() == old_contents and
+                 not (installed.stat().st_mode & stat.S_IWUSR), (reply, st))
+        reply = pocket.send(f"NDI LIBRARY {fake2}")
+        time.sleep(.75)
+        st = ndi(pocket)
+        note("a valid replacement is installed read-only and sending",
+             reply.startswith("OK") and st.get("on") == "yes" and "replacement" in st.get("version", "") and
+             installed.read_bytes() == fake2.read_bytes() and not (installed.stat().st_mode & stat.S_IWUSR) and
+             list(installed.parent.iterdir()) == [installed], (reply, st))
 
         pocket.send("BLACK ON")
         time.sleep(1.5)

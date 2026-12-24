@@ -70,14 +70,17 @@ struct NdiApi {
   // machine can know it has just been put to air by a switcher two rooms away.
   bool (*sendTallyFn)(NDIlib_send_instance_t, NDIlib_tally_t*, uint32_t) = nullptr;
 
-  bool ensureLoaded() {
+  bool ensureLoaded(const std::string& exactPath = {}) {
     if (attempted) {
       return loaded;
     }
     attempted = true;
 
-    // The one list every NDI loader uses (ndi_runtime_paths.hpp).
-    std::vector<std::string> candidates = deckboy::platform::ndiRuntimeCandidates();
+    // The desk uses the common runtime search. Pocket installs a particular
+    // user-supplied file and must validate that exact file, never silently
+    // fall back to another copy already on the system.
+    std::vector<std::string> candidates = exactPath.empty()
+      ? deckboy::platform::ndiRuntimeCandidates() : std::vector<std::string>{exactPath};
     lib_ = deckboy::platform::DynamicLibrary(std::move(candidates));
     if (!lib_.load()) {
       loadError = lib_.error().empty() ? "unable to load libndi" : lib_.error();
@@ -126,6 +129,7 @@ struct NdiApi {
     sendVideoFn = nullptr;
     sendAudioInterleaved16sFn = nullptr;
     sendConnectionsFn = nullptr;
+    sendTallyFn = nullptr;
   }
 };
 
