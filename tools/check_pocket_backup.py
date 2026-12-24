@@ -22,6 +22,7 @@ folder of its own. The check walks what a backup has to do on a show:
     GALLIUM_DRIVER=softpipe xvfb-run -a python3 tools/check_pocket_backup.py --exe build/linux/Deckboy --pocket build/linux/deckboy-pocket
 """
 import argparse
+import hashlib
 import os
 import re
 import signal
@@ -48,7 +49,9 @@ def note(name, ok, info=""):
 def clips(folder):
     out = []
     for i, colour in enumerate(("red", "lime", "blue")):
-        path = folder / f"{colour}.mp4"
+        # Two different clips deliberately have the same basename.
+        path = folder / colour / ("red.mp4" if colour == "blue" else f"{colour}.mp4")
+        path.parent.mkdir(exist_ok=True)
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"color=c={colour}:s=320x180:r=25:d=90",
                         "-f", "lavfi", "-i", f"sine=f={440 * (i + 1)}:r=48000:d=90", "-c:v", "libx264",
                         "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(path)], check=True)
@@ -195,6 +198,7 @@ def main():
         while True:
             try:
                 db.send("SELECT 3")
+                db.send("RENAME blue")
                 break
             except RuntimeError:
                 if time.monotonic() > deadline:
@@ -212,12 +216,21 @@ def main():
 
         st = pocket.wait(lambda s: s["sync"].get("carry") == "3/3" and s["sync"].get("show", "-") != "-", 60)
         note("it carries the whole show: 3 of 3 files", st["sync"].get("carry") == "3/3", st["sync"])
-        carried = sorted(p.name for p in (home / "media" / "carried").glob("*.mp4"))
-        note("each clip is copied into the phone's own folder", carried == ["blue.mp4", "lime.mp4", "red.mp4"], carried)
+        carried = sorted((home / "media" / "carried").rglob("*.mp4"))
+        note("each clip is copied into the phone's own folder",
+             sorted(p.name for p in carried) == ["lime.mp4", "red.mp4", "red.mp4"], carried)
+        digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+        note("same-named clips remain distinct and match the desk bytes",
+             sorted(digest(p) for p in carried) == sorted(digest(p) for p in media))
         note("the copy is the phone's show", "Backup of" in st["show"].get("file", ""), st["show"])
         text = Path(st["show"]["file"]).read_text(errors="replace")
         note("the copy names the phone's files, not the desk's",
-             str(home / "media" / "carried") in text and str(work / "red.mp4") not in text)
+             str(home / "media" / "carried") in text and all(str(p) not in text for p in media))
+        linked = {parts[3]: Path(parts[2]) for line in text.splitlines()
+                  if line.startswith("cue\t") and len(parts := line.split("\t")) > 3}
+        note("the saved cue links point to their own exact media",
+             all(name in linked and linked[name].is_file() and digest(linked[name]) == digest(original)
+                 for name, original in zip(("red", "lime", "blue"), media)), linked)
         sent = [p.read_text(errors="replace") for p in (work / "run" / "state" / "carried").glob("*.deckboy")]
         note("the copy holds the playlists alone (no desk settings or passphrases)",
              sent and all("9731" not in t and "deck\t" in t for t in sent) and "9731" not in text, len(sent))

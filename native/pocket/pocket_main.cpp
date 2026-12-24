@@ -23,6 +23,7 @@
 // ============================================================================
 #define SDL_MAIN_USE_CALLBACKS 1
 #undef SDL_MAIN_HANDLED   // the desk's sources bring it; Pocket's main is SDL's
+#include "core/atomic_file.hpp"
 #include "core/av_sync_analyser.hpp"
 #include "core/follow_sync.hpp"
 #include "core/magic_8_ball.hpp"
@@ -2957,12 +2958,12 @@ class Pocket {
   }
 
   // The playlist in hand becomes playlist `d` of the open show.
-  void takePlaylist(int d, bool keepPicture = false) {
+  void takePlaylist(int d, bool keepPicture = false, bool looseRelink = true) {
     if (show_.decks.empty()) show_.decks.resize(1);
     showDeck_ = std::clamp(d, 0, static_cast<int>(show_.decks.size()) - 1);
     cues_ = show_.decks[static_cast<std::size_t>(showDeck_)].cues;
     for (Cue& c : cues_) {
-      relinkMedia(c);
+      if (looseRelink && !(backupRole_ && carryOpen())) relinkMedia(c);
       if (c.id.empty()) c.id = "pocket-" + std::to_string(++nextId_);
       if (c.id.rfind("pocket-", 0) == 0) nextId_ = std::max(nextId_, std::atoi(c.id.c_str() + 7));
     }
@@ -9611,6 +9612,9 @@ class Pocket {
   std::string carryRev_, carryHave_;        // the desk's copy of the show, and the one on this phone
   std::string beforeBackupShow_;            // the show that was open, back when the phone stops being a backup
   std::string carryError_;
+  std::string fetchCarryHost_, fetchCarryRev_, fetchCarryTarget_;
+  bool carryLegacy_ = false;                // old flat cache must be refreshed
+  bool fetchCarryObsolete_ = false;
   std::vector<std::string> carryQueue_, carryRefused_;   // cue ids whose file is still to fetch; ones the desk could not give
   int carryTotal_ = 0, carryMissing_ = 0;
   bool carryWantShow_ = false, fetchForCarry_ = false;

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: Pocket backup keeps separate copies of clips with the same filename from different folders or desks, so a failover cannot silently play the other clip. In-flight downloads cannot replace a newer backup show, and a failed file replacement leaves the previous copy intact.
+
 ### Cue endings
 - New: **Goto is an end action.** Click END ACTION (or press X) until it reads goto, and set the cue in the **goto target** row right under it: its number, id or part of its name. The row shows the cue it found. Works on clips, sounds, pictures, patterns, live sources and composites. Remote: `ENDACTION GOTO <cue>`. Thank you to visualcrespo-coder, who looked for it where the manual said it was (discussion #63).
 - Changed: the goto target row has moved up, from under next xfade to right under the end action, and sound cues, stills and composites have it too. It says when the end action will not go there, and when no cue answers to it.
