@@ -81,12 +81,40 @@ int main() {
     check(expand("no fields here {{", f) == "no fields here {{", "an unclosed {{ is left as written");
     check(placeholders("{{A}} and {{B}}").size() == 2, "placeholders lists what a text asks for");
   }
-  // Rubbish does not crash and gives nothing useful.
+  // A poll must be transactional: a half-written document must not put
+  // partial scores on air (the app leaves its last good snapshot in place).
   {
-    const auto f = parse("{\"a\": [1, 2, {\"b\": ");
-    check(true, "a cut-off JSON document is read without a crash");
-    (void)f;
+    for (const char* broken : {
+           R"({"HomeScore":28,"AwayScore":14,"Clock":)",
+           R"({"HomeScore":28,)",
+           R"([{"name":"Home Score","text":"28"},)",
+           R"({"HomeScore":28}garbage)",
+           R"({"HomeScore":not-json})",
+           R"({"HomeScore":02})",
+           R"({"HomeScore":1e})",
+           R"({"HomeTeamName":"M\u00zzchen"})",
+           R"({"HomeTeamName":"\ud83d"})",
+           R"({"HomeTeamName":"\ude80"})",
+           R"({"HomeTeamName":"\q"})",
+           R"(<scoreboard><HomeScore>28</HomeScore><AwayScore>)",
+           R"(<scoreboard><HomeScore>28</AwayScore></scoreboard>)",
+           R"(<scoreboard><HomeScore>28</HomeScore>)",
+           "HomeScore,AwayScore,Clock\n28,14\n",
+           "Name,Text\nHome Score,28\nAway Score,\"1",
+           "Name,Text\nHome Score,28\nAway Score",
+         }) {
+      check(parse(broken).empty(), "an incomplete/invalid scoreboard snapshot is refused", broken);
+    }
     check(parse("").empty() && parse("   ").empty(), "an empty document has no fields");
+    const auto f = parse(R"({"HomeTeamName":"M\u00fcnchen \ud83d\ude80","AwayTeamName":"S\u00e3o Paulo","HomeScore":-2.50e+1,"Clock":null})");
+    check(get(f, "HomeTeamName") == "M\xc3\xbcnchen \xf0\x9f\x9a\x80", "escaped Unicode team names decode to UTF-8", get(f, "HomeTeamName"));
+    check(get(f, "AwayTeamName") == "S\xc3\xa3o Paulo", "escaped accented letters decode to UTF-8", get(f, "AwayTeamName"));
+    check(get(f, "HomeScore") == "-2.50e+1" && get(f, "Clock").empty(), "JSON numbers and null remain supported");
+    check(get(parse("\xef\xbb\xbf\n {\"HomeScore\":28}"), "HomeScore") == "28", "JSON after UTF-8 BOM and whitespace");
+    check(get(parse("<data><field name=\"Team\"><![CDATA[A < B]]></field></data>"), "Team") == "A < B",
+          "XML CDATA contents stay text");
+    check(get(parse("<data Team=\"A > B\"/>"), "Team") == "A > B", "XML quoted > is not a tag boundary");
+    check(get(parse("Name,Text\nHomeTeamName,\"A, B\"\n"), "HomeTeamName") == "A, B", "CSV quoted comma still works");
   }
   std::printf("%s\n", failures == 0 ? "all score feed checks pass" : "SCORE FEED CHECKS FAILED");
   return failures == 0 ? 0 : 1;

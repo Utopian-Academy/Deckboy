@@ -58,6 +58,8 @@ class Board:
 
     def __init__(self):
         self.fields = {"Home Score": "0", "Away Score": "0", "Time": "15:00", "Period": "1"}
+        self.delay = 0.0
+        self.requested = threading.Event()
         board = self
 
         class Handler(http.server.BaseHTTPRequestHandler):
@@ -67,6 +69,9 @@ class Board:
                     self.end_headers()
                     return
                 body = json.dumps([{"name": k, "text": v} for k, v in board.fields.items()]).encode()
+                board.requested.set()
+                if board.delay:
+                    time.sleep(board.delay)
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(body)))
@@ -169,6 +174,21 @@ def main():
         time.sleep(0.8)
         got = db.send("SCOREFEED TEXT")
         note("an empty file mid-write keeps the last scores", got.endswith("LIONS 28 - 14 BEARS|Q2 09:58"), got)
+        # A nonempty prefix is no more a complete snapshot than an empty one.
+        for damaged in ('{"HomeScore":"99","AwayScore":', '<score><HomeScore>99</HomeScore>',
+                        'HomeScore,AwayScore,Clock,Period\n99,14', 'Name,Text\nHome Score,99\nAway Score,\"'):
+            write(feed, damaged)
+            time.sleep(0.8)
+            got = db.send("SCOREFEED TEXT")
+            note("a partial document keeps the last scores (" + damaged[:12] + ")",
+                 got.endswith("LIONS 28 - 14 BEARS|Q2 09:58"), got)
+        write(feed, sportzcast(99, 99, "00:00", 4) + " " * 1048576)
+        time.sleep(0.8)
+        got = db.send("SCOREFEED TEXT")
+        note("an oversized feed is refused, not truncated", got.endswith("LIONS 28 - 14 BEARS|Q2 09:58"), got)
+        write(feed, sportzcast(35, 14, "08:22", 2))
+        ok, got = text_becomes(db, "LIONS 35 - 14 BEARS|Q2 08:22")
+        note("a complete snapshot after an invalid one is accepted", ok, got)
 
         # 2. XML elements, then ScoreSight's CSV.
         xml = os.path.join(db.root, "scoreboard.xml")
@@ -212,6 +232,33 @@ def main():
         ok, got = text_becomes(db, "LIONS 3 - 1 BEARS|Q2 71:10")
         note("SCOREFEED CLEAR goes back to the feed's", ok, got)
         note("SCOREFEED URL refuses a file path", db.send("SCOREFEED URL /tmp/x").startswith("ERR"))
+
+        # A response started by the previous URL must never go on air after
+        # a new source is selected. The new board answers a little later to
+        # expose the old result even if it would otherwise only flash briefly.
+        old_board, new_board = Board(), Board()
+        try:
+            old_board.fields["Home Score"] = "99"
+            old_board.delay = 0.8
+            new_board.fields.update({"Home Score": "8", "Away Score": "2", "Time": "06:30", "Period": "3"})
+            new_board.delay = 1.2
+            db.send("SCOREFEED URL http://127.0.0.1:%d/json" % old_board.port)
+            note("the old address has a response pending", old_board.requested.wait(2.0))
+            db.send("SCOREFEED URL http://127.0.0.1:%d/json" % new_board.port)
+            leaked = False
+            got = ""
+            deadline = time.time() + 5.0
+            while time.time() < deadline:
+                got = db.send("SCOREFEED TEXT")
+                leaked |= "LIONS 99 -" in got
+                if got.endswith("LIONS 8 - 2 BEARS|Q3 06:30"):
+                    break
+                time.sleep(0.05)
+            note("a delayed old URL cannot overwrite the new feed", not leaked, got)
+            note("the new URL's values reach the desk", got.endswith("LIONS 8 - 2 BEARS|Q3 06:30"), got)
+        finally:
+            old_board.stop()
+            new_board.stop()
 
         # 5. The saved show keeps where the feed comes from.
         db.send("SCOREFEED FILE " + feed)
