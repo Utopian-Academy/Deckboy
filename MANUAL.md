@@ -4701,6 +4701,25 @@ desk's BLACK blacks it out too. The playlist's monitor shows a small picture of
 the phone's screen with the live cue and its time left. Editing the list stays
 on the phone; until the phone joins again its rows are greyed.
 
+**A phone as a backup.** On Pocket, `MENU → SYNC → BACKUP` (or
+`SYNC FOLLOW <desk> BACKUP`) makes the phone a backup that fits in your pocket.
+It carries the show: it fetches this desk's playlists (the playlists alone;
+none of the desk's settings or passphrases leave it) and a copy of every cue's
+file into its own media folder, and opens that copy as its show. Until the
+whole show is on the phone its row on the desk reads **BACKUP: carrying 3 of
+12 files**, in amber. An edit on the desk sends a new copy at once. The phone
+plays the desk's playlist in step with its output dark and its sound silent.
+If the desk is quiet for **TAKE OVER AFTER** (1 second, or 0.5, 2 or 4) or its
+connection drops, as it does when a desk crashes or loses power, the phone
+takes over where it is, already in step, and stays live until **RE-ARM**,
+which it takes only once the desk leads again. GO and BACK then run the phone's
+copy, and each cue's own end goes on to the next. **DRILL** rehearses a
+takeover and **TAKE OVER** takes the show by hand. A desk that stops leading on
+purpose is not taken over. While live, the phone cannot be switched back to
+**PLAY ALONG**; once it is, the show that was open before comes back.
+Remote on Pocket: `SYNC FOLLOW <desk> BACKUP|OUTPUT`, `SYNC DRILL`, `SYNC LIVE`,
+`SYNC REARM`, `SYNC TAKEOVER <ms>`.
+
 Remote: `FOLLOW`, `UNFOLLOW` and `SYNC STATUS` on the follower.
 
 ---
@@ -5309,6 +5328,8 @@ or any language Deckboy has, which Pocket remembers), **HAPTICS** and the
 `MENU → SYNC` follows a Deckboy desk on the same network, and the phone plays in
 step. On the desk, the phone is an output you can point at any playlist, or a
 playlist of its own that the desk runs (see *Following a desk* in chapter 22).
+**BACKUP** makes it the desk's backup instead: it carries the whole show,
+stays dark and silent in step, and takes over if the desk stops.
 
 ### Remote control
 

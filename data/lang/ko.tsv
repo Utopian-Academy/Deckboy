@@ -6543,3 +6543,26 @@ your colours	내 색
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	색 세트: 클럽, 아이스, 노을, 애시드, 모노, 캔디, 또는 아래에서 하나씩 고르는 내 색
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	지나가는 것: 전부, 도형, 빛, 장난감, 또는 내 그림·로고·모델만
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	그림이 보이는 곳: 전용 패널, 그리고 큐브의 화면, 등불의 창, 리본에도
+BACKUP LIVE	백업 라이브
+BACKUP LIVE: {1}. This phone has the show.	백업 라이브: {1}. 이 휴대폰이 쇼를 맡습니다.
+BACKUP, dark	백업, 어둡게
+BACKUP: CARRYING {1} OF {2}	백업: {2}개 중 {1}개 보유
+BACKUP: carrying {1} of {2} files	백업: 파일 {2}개 중 {1}개 보유
+Carrying the whole show: {1} files	쇼 전체 보유: 파일 {1}개
+Carrying {1} of {2} files	파일 {2}개 중 {1}개 보유
+Dark and silent	어둡고 조용히
+Dark and silent, in step	어둡고 조용히, 동기 중
+FOLLOW the desk to carry its show.	쇼를 가져오려면 콘솔을 따르세요.
+Fetching the desk's show {1}%	콘솔의 쇼 가져오는 중 {1}%
+GO and BACK run this phone's copy.	GO와 BACK은 이 휴대폰의 사본을 재생합니다.
+PLAY ALONG	함께 재생
+Re-armed: dark again, following the desk	재준비: 다시 어둡게, 콘솔을 따름
+TAKE OVER	넘겨받기
+TAKE OVER AFTER {1} S QUIET	{1}초 조용하면 넘겨받기
+Taken over by hand	직접 넘겨받음
+The desk is not leading yet: this phone stays live	콘솔이 아직 이끌지 않습니다: 이 휴대폰은 라이브를 유지합니다
+The desk stopped leading on purpose. This backup will not take over.	콘솔이 일부러 이끌기를 멈췄습니다. 이 백업은 넘겨받지 않습니다.
+This backup is live: RE-ARM first	이 백업은 라이브 중: 먼저 재준비
+Waiting for the desk's show	콘솔의 쇼를 기다리는 중
+The desk was silent for {1} s	콘솔이 {1}초 동안 조용했습니다
+A backup fetches the media itself.	백업은 미디어를 스스로 가져옵니다.

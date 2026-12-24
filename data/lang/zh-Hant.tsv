@@ -6538,3 +6538,26 @@ your colours	你的顏色
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	顏色組:夜店、冰、日落、迷幻、單色、糖果,或在下方逐一挑選的你的顏色
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	飛過的東西:全部、形狀、燈光、玩具,或只有你自己的畫面、標誌和模型
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	你的畫面出現在哪裡:自己的面板上,還有立方體的螢幕、燈籠的窗格和彩帶上
+BACKUP LIVE	備機直播
+BACKUP LIVE: {1}. This phone has the show.	備機直播：{1}。演出由此手機掌控。
+BACKUP, dark	備機，黑場
+BACKUP: CARRYING {1} OF {2}	備機：已帶 {1}/{2}
+BACKUP: carrying {1} of {2} files	備機：已帶 {2} 個檔案中的 {1} 個
+Carrying the whole show: {1} files	已帶整場演出：{1} 個檔案
+Carrying {1} of {2} files	已帶 {2} 個檔案中的 {1} 個
+Dark and silent	黑場靜音
+Dark and silent, in step	黑場靜音，同步中
+FOLLOW the desk to carry its show.	跟隨控制台以帶上它的演出。
+Fetching the desk's show {1}%	正在取得控制台的演出 {1}%
+GO and BACK run this phone's copy.	GO 和 BACK 播放此手機的副本。
+PLAY ALONG	一起播放
+Re-armed: dark again, following the desk	重新待命：再次黑場，跟隨控制台
+TAKE OVER	接管
+TAKE OVER AFTER {1} S QUIET	靜默 {1} 秒後接管
+Taken over by hand	手動接管
+The desk is not leading yet: this phone stays live	控制台尚未主導：此手機保持直播
+The desk stopped leading on purpose. This backup will not take over.	控制台有意停止主導。此備機不會接管。
+This backup is live: RE-ARM first	此備機正在直播：請先重新待命
+Waiting for the desk's show	等待控制台的演出
+The desk was silent for {1} s	控制台靜默了 {1} 秒
+A backup fetches the media itself.	備機會自己取得媒體。

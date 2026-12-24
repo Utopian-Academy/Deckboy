@@ -1,0 +1,338 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Pocket as a backup: it carries the show, stays dark in step, and takes over.
+
+A desk leads three clips; a desktop Pocket follows it as a BACKUP, each in a
+folder of its own. The check walks what a backup has to do on a show:
+
+- it fetches the desk's playlists (the playlists alone: none of the desk's
+  settings or passphrases reach the phone) and a copy of every clip into its own media
+  folder, and opens that copy as its show;
+- it plays the desk's cue in step with its output dark and its sound at 0;
+- an edit on the desk reaches it as a new copy;
+- DRILL lifts the dark at once, RE-ARM puts it back and it follows again;
+- a desk that stops leading on purpose (SYNC LEAD OFF) is not taken over;
+- a desk that freezes is taken over after the phone's TAKE OVER AFTER
+  (1 s), and RE-ARM puts it back once the desk answers again;
+- a desk that dies (killed, no goodbye) is taken over at once, on the same
+  cue and still playing, and GO then runs the phone's copy;
+- it cannot be switched back to PLAY ALONG while live; stopped, PLAY ALONG
+  brings back the show that was open before.
+
+    GALLIUM_DRIVER=softpipe xvfb-run -a python3 tools/check_pocket_backup.py --exe build/linux/Deckboy --pocket build/linux/deckboy-pocket
+"""
+import argparse
+import os
+import re
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from example_show_runtime import Runtime  # noqa: E402
+
+fails = []
+
+
+def note(name, ok, info=""):
+    print("  %-64s %s" % (name, "ok" if ok else "FAIL  " + str(info)), flush=True)
+    if not ok:
+        fails.append(name)
+
+
+def clips(folder):
+    out = []
+    for i, colour in enumerate(("red", "lime", "blue")):
+        path = folder / f"{colour}.mp4"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"color=c={colour}:s=320x180:r=25:d=90",
+                        "-f", "lavfi", "-i", f"sine=f={440 * (i + 1)}:r=48000:d=90", "-c:v", "libx264",
+                        "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(path)], check=True)
+        out.append(path)
+    return out
+
+
+def ask(port, text, timeout=5.0):
+    with socket.create_connection(("127.0.0.1", port), timeout) as s:
+        s.sendall((text + "\n").encode())
+        data = b""
+        s.settimeout(timeout)
+        while b"\n" not in data:
+            part = s.recv(65536)
+            if not part:
+                break
+            data += part
+        s.settimeout(0.15)
+        try:
+            while True:
+                part = s.recv(65536)
+                if not part:
+                    break
+                data += part
+        except socket.timeout:
+            pass
+    return data.decode(errors="replace")
+
+
+def fields(line):
+    out = {}
+    for k, v in re.findall(r'(\w+)=("[^"]*"|\S+)', line):
+        out[k] = v.strip('"')
+    return out
+
+
+class Pocket:
+    def __init__(self, exe, home, port):
+        self.port = port
+        env = dict(os.environ, DECKBOY_POCKET_HOME=str(home), DECKBOY_POCKET_PORT=str(port),
+                   DECKBOY_POCKET_WINDOW="480x1040", SDL_AUDIO_DRIVER="dummy", SDL_AUDIODRIVER="dummy",
+                   DECKBOY_POCKET_LANGUAGE="en", DECKBOY_POCKET_RASTER="640x360")
+        self.log = open(Path(home) / "pocket.log", "w")
+        command = [str(exe)]
+        if os.environ.get("POCKET_GDB"):
+            command = ["gdb", "-batch", "-ex", "handle SIGILL nostop noprint pass", "-ex", "handle SIGPIPE nostop noprint pass", "-ex", "run", "-ex", "thread apply all bt 12", str(exe)]
+        self.proc = subprocess.Popen(command, env=env, cwd=str(ROOT), stdout=self.log, stderr=self.log)
+        for _ in range(120):
+            try:
+                ask(port, "PING", 1.0)
+                return
+            except OSError:
+                time.sleep(0.25)
+        raise RuntimeError("Pocket did not answer")
+
+    def send(self, text):
+        return ask(self.port, text).strip()
+
+    def status(self):
+        out = {}
+        for line in self.send("STATUS").splitlines():
+            head = line.split(" ", 1)[0]
+            if head == "DECK":
+                out["deck"] = fields(line)
+            elif head == "OUTPUT":
+                out["output"] = fields(line)
+            elif head == "SYNC":
+                out["sync"] = fields(line)
+            elif head == "SHOW":
+                out["show"] = fields(line)
+        return out
+
+    def wait(self, predicate, seconds):
+        deadline = time.monotonic() + seconds
+        while True:
+            st = self.status()
+            if predicate(st) or time.monotonic() > deadline:
+                return st
+            time.sleep(0.1)
+
+    def close(self):
+        if self.proc.poll() is not None:
+            print("  (Pocket had exited with code %s)" % self.proc.returncode)
+        if self.proc.poll() is None:
+            self.proc.terminate()
+            try:
+                self.proc.wait(10)
+            except subprocess.TimeoutExpired:
+                self.proc.kill()
+        self.log.close()
+
+
+def rearm(pocket, seconds=10):
+    """RE-ARM is taken only while the desk leads: on a loaded runner the phone
+    can read it as quiet for a moment, so ask again until it is taken."""
+    deadline = time.monotonic() + seconds
+    while True:
+        reply = pocket.send("SYNC REARM")
+        if reply.startswith("OK") or time.monotonic() > deadline:
+            return reply
+        time.sleep(0.3)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--exe", default=str(ROOT / "build/linux/Deckboy"))
+    ap.add_argument("--pocket", default=str(ROOT / "build/linux/deckboy-pocket"))
+    ap.add_argument("--pocket-port", type=int, default=5847)
+    args = ap.parse_args()
+    work = Path(tempfile.mkdtemp(prefix="deckboy-pocket-backup-"))
+    show = work / "show.deckboy"
+    # The web monitor's PIN stands for the desk's settings: it must not reach the phone.
+    show.write_text("update_check\t0\nui_sounds\t0\nui_scale\t1.0\nweb_monitor_pin\t9731\n", encoding="utf8")
+    media = clips(work)
+    extra = tuple(x for p in media for x in ("--import", str(p)))
+    print("check: Pocket as a backup\n")
+    home = work / "pocket"
+    home.mkdir()
+    pocket = None
+    db = Runtime(Path(args.exe).resolve(), work / "run", show, extra)
+    db.__enter__()
+    try:
+        deadline = time.monotonic() + 20
+        while True:
+            try:
+                db.send("SELECT 3")
+                break
+            except RuntimeError:
+                if time.monotonic() > deadline:
+                    raise
+                time.sleep(0.3)
+        db.send("SYNC LEAD ON")
+        pocket = Pocket(Path(args.pocket).resolve(), home, args.pocket_port)
+        # A list of its own first: it must come back when the phone stops being a backup.
+        pocket.send("SHOW TOUR")
+        own = re.findall(r'CUE \d+ kind=\S+ end=\S+ name="([^"]*)"', pocket.send("STATUS"))
+        # A slow runner can stall the desk for a second; a frozen desk is tested below.
+        pocket.send("SYNC TAKEOVER 4000")
+        reply = pocket.send(f"SYNC FOLLOW 127.0.0.1:{db.port} BACKUP")
+        note("SYNC FOLLOW <desk> BACKUP", reply.startswith("OK"), reply)
+
+        st = pocket.wait(lambda s: s["sync"].get("carry") == "3/3" and s["sync"].get("show", "-") != "-", 60)
+        note("it carries the whole show: 3 of 3 files", st["sync"].get("carry") == "3/3", st["sync"])
+        carried = sorted(p.name for p in (home / "media" / "carried").glob("*.mp4"))
+        note("each clip is copied into the phone's own folder", carried == ["blue.mp4", "lime.mp4", "red.mp4"], carried)
+        note("the copy is the phone's show", "Backup of" in st["show"].get("file", ""), st["show"])
+        text = Path(st["show"]["file"]).read_text(errors="replace")
+        note("the copy names the phone's files, not the desk's",
+             str(home / "media" / "carried") in text and str(work / "red.mp4") not in text)
+        sent = [p.read_text(errors="replace") for p in (work / "run" / "state" / "carried").glob("*.deckboy")]
+        note("the copy holds the playlists alone (no desk settings or passphrases)",
+             sent and all("9731" not in t and "deck\t" in t for t in sent) and "9731" not in text, len(sent))
+        note("output dark and sound at 0 before anything plays",
+             st["output"].get("dark") == "on" and st["output"].get("sound") == "0", st["output"])
+        deadline = time.monotonic() + 5
+        while True:   # the phone reports once a second
+            phones = db.send("OUTPUT PHONES")
+            if "BACKUP, dark" in phones or time.monotonic() > deadline:
+                break
+            time.sleep(0.25)
+        note("the desk lists it as a backup that carries the show", "role=backup" in phones and "BACKUP, dark" in phones, phones)
+
+        db.send("TAKE 2")
+        st = pocket.wait(lambda s: s["sync"].get("armed") == "1" and s["deck"].get("cue") == "lime"
+                         and abs(float(s["sync"].get("drift_frames", 99))) <= 2, 20)
+        note("it plays the desk's cue in step, armed",
+             st["deck"].get("cue") == "lime" and st["sync"].get("armed") == "1", (st["deck"].get("cue"), st["sync"].get("drift_frames")))
+        note("still dark and silent while the desk leads",
+             st["output"].get("dark") == "on" and st["output"].get("sound") == "0", (st["output"], st["sync"]))
+
+        # An edit on the desk reaches the phone as a new copy.
+        rev = st["sync"].get("show")
+        time.sleep(1.5)
+        held = pocket.status()["deck"].get("pos", "")
+        db.send("RENAME Lime opener")        # the selected cue: the one on air
+        st = pocket.wait(lambda s: s["sync"].get("show") not in ("-", rev), 15)
+        note("an edit on the desk sends a new copy", st["sync"].get("show") not in ("-", rev), st["sync"].get("show"))
+        note("and the cue on air plays on through it, not reloaded",
+             st["deck"].get("status") == "Playing" and st["deck"].get("pos", "") >= held and held >= "00:00:01",
+             (st["deck"].get("status"), held, st["deck"].get("pos")))
+        names = re.findall(r'CUE \d+ kind=\S+ end=\S+ name="([^"]*)"', pocket.send("STATUS"))
+        note("the new copy has the edit", names == ["red", "Lime opener", "blue"], names)
+        st = pocket.wait(lambda s: s["deck"].get("cue") == "Lime opener" and s["sync"].get("armed") == "1", 10)
+        note("and the phone is back on the desk's cue, armed", st["deck"].get("cue") == "Lime opener" and st["sync"].get("armed") == "1",
+             (st["deck"].get("cue"), st["sync"].get("armed")))
+
+        # DRILL and RE-ARM.
+        reply = pocket.send("SYNC DRILL")
+        st = pocket.status()
+        note("DRILL: live at once, picture and sound up",
+             reply.startswith("OK") and st["sync"].get("backup") == "drill" and st["output"].get("dark") == "off"
+             and st["output"].get("sound") != "0", (reply, st["sync"].get("backup"), st["output"]))
+        reply = rearm(pocket)
+        st = pocket.wait(lambda s: s["sync"].get("armed") == "1" and s["deck"].get("cue") == "Lime opener", 10)
+        note("RE-ARM: dark again and back in step",
+             reply.startswith("OK") and st["output"].get("dark") == "on" and st["sync"].get("armed") == "1", (reply, st["sync"]))
+
+        # A deliberate stop on the desk is not taken over.
+        db.send("SYNC LEAD OFF")
+        time.sleep(3)
+        st = pocket.status()
+        note("SYNC LEAD OFF on the desk: no takeover", st["sync"].get("backup") == "dark" and st["output"].get("dark") == "on",
+             st["sync"])
+        db.send("SYNC LEAD ON")
+        st = pocket.wait(lambda s: s["sync"].get("armed") == "1", 15)
+        note("leading again: armed again", st["sync"].get("armed") == "1", st["sync"])
+
+        # The desk freezes: the connection stays open and goes quiet.
+        pocket.send("SYNC TAKEOVER 1000")
+        db.proc.send_signal(signal.SIGSTOP)
+        frozen = time.monotonic()
+        st = pocket.wait(lambda s: s["sync"].get("backup") == "live", 6)
+        took = time.monotonic() - frozen
+        # Measured from here, a takeover also waits for the phone's next
+        # frame and the next STATUS: on a phone that is a few ms, on a CPU
+        # renderer in a test runner much more, so allow four of its frames.
+        frame = 1.0 / max(1.0, float(st["deck"].get("fps", "60")))
+        # The silence the phone saw (the desk may already have been quiet a
+        # moment before it froze): at least its 1 s, and the takeover no
+        # later than that plus four of its frames.
+        heard = re.search(r"silent for ([\d.]+) s", st["sync"].get("why", ""))
+        quiet = float(heard.group(1)) if heard else 0.0
+        note("the desk frozen: the phone takes over after its 1 s of silence",
+             st["sync"].get("backup") == "live" and 1.0 <= quiet <= 1.05 + 4 * frame and took <= 1.3 + 4 * frame,
+             "%.2f s after the freeze, frames of %.0f ms: %s" % (took, frame * 1000, st["sync"].get("why")))
+        db.proc.send_signal(signal.SIGCONT)
+        st = pocket.wait(lambda s: s["sync"].get("follow") == "following", 15)
+        reply = rearm(pocket)
+        st = pocket.wait(lambda s: s["sync"].get("armed") == "1", 15)
+        note("the desk back: RE-ARM, and armed again", reply.startswith("OK") and st["sync"].get("armed") == "1", (reply, st["sync"]))
+        pocket.send("SYNC TAKEOVER 4000")
+
+        # The desk dies on a cue just taken: no goodbye, the connection drops.
+        rev = pocket.status()["sync"].get("show")
+        db.send("TAKE 1")
+        st = pocket.wait(lambda s: s["deck"].get("cue") == "red" and s["sync"].get("armed") == "1"
+                         and abs(float(s["sync"].get("drift_frames", 99))) <= 2, 15)
+        note("it follows the desk's next take, in step", st["deck"].get("cue") == "red" and st["sync"].get("armed") == "1",
+             (st["deck"], st["sync"]))
+        time.sleep(2.0)
+        note("a take on the desk sends no new copy of the show", pocket.status()["sync"].get("show") == rev, rev)
+        time.sleep(1.0)
+        before = pocket.status()["deck"]
+        db.proc.send_signal(signal.SIGKILL)
+        killed = time.monotonic()
+        st = pocket.wait(lambda s: s["sync"].get("backup") == "live", 5)
+        took = time.monotonic() - killed
+        frame = 1.0 / max(1.0, float(st["deck"].get("fps", "60")))
+        note("the desk killed: the phone takes over at once", st["sync"].get("backup") == "live" and took <= 0.3 + 4 * frame,
+             "%.2f s, frames of %.0f ms: %s" % (took, frame * 1000, st["sync"].get("why")))
+        note("picture and sound up", st["output"].get("dark") == "off" and st["output"].get("sound") == "80", st["output"])
+        note("on the same cue, still playing", st["deck"].get("cue") == before.get("cue") and st["deck"].get("status") == "Playing",
+             (before.get("cue"), st["deck"].get("cue"), st["deck"].get("status")))
+        time.sleep(1.2)
+        later = pocket.status()["deck"]
+        note("and it runs on by itself", later.get("pos", "") > st["deck"].get("pos", ""), (st["deck"].get("pos"), later.get("pos")))
+        reply = pocket.send("GO")
+        st = pocket.wait(lambda s: s["deck"].get("cue") == "Lime opener", 5)
+        note("GO runs the phone's copy: the next cue", reply.startswith("OK") and st["deck"].get("cue") == "Lime opener",
+             (reply, st["deck"].get("cue")))
+        reply = pocket.send("SYNC REARM")
+        note("RE-ARM is refused while the desk is gone", reply.startswith("ERR") and pocket.status()["sync"].get("backup") == "live", reply)
+        reply = pocket.send(f"SYNC FOLLOW 127.0.0.1:{db.port} OUTPUT")
+        note("PLAY ALONG is refused while live", reply.startswith("ERR"), reply)
+
+        pocket.send("SYNC STOP")
+        reply = pocket.send(f"SYNC FOLLOW 127.0.0.1:{db.port} OUTPUT")
+        pocket.send("SYNC STOP")
+        st = pocket.status()
+        back = re.findall(r'CUE \d+ kind=\S+ end=\S+ name="([^"]*)"', pocket.send("STATUS"))
+        note("stopped and set to PLAY ALONG: the list from before comes back", back == own and len(own) > 3, (own[:3], back[:3]))
+        note("and its output is its own again", st["output"].get("dark") == "off", st["output"])
+    finally:
+        if pocket:
+            pocket.close()
+        try:
+            db.__exit__(None, None, None)
+        except Exception:
+            pass
+    print("\n" + ("all passed" if not fails else "%d failed: %s" % (len(fails), ", ".join(fails))))
+    if fails:
+        print("work folder kept:", work)
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
