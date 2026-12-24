@@ -1009,6 +1009,7 @@
     run.stem = fs::path(job.sourceFile).stem().string() + (job.keepsOriginal ? "_mosh" : "");
     run.stateDir = Paths::stateDir().string();
     run.busy = encoderDeskPlays_;
+    run.crowded = encoderDeskReads_;
     if (const auto seen = encoderMeasured_.find(encoderMeasureKey(job.sourceFile, job.settings)); seen != encoderMeasured_.end()) {
       run.measuredBytes = seen->second.bytes;
       run.settledOn = seen->second.settledOn;

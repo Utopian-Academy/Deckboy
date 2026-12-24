@@ -53,6 +53,7 @@ struct EncodeJob {
   std::optional<Settings> settledOn;
   double plays = 0.0;
   Cancel busy;                   // set while a deck plays: then timings mean nothing
+  Cancel crowded;                // set while new clips are still being read: timings wait for it
 };
 
 struct EncodeResult {
@@ -116,6 +117,7 @@ struct TrialAsk {
   bool onlyBefore = false;
   double playsNow = 0.0;    // the original's speed, when a play test has it
   Cancel busy;              // set while a deck plays: then timings mean nothing
+  Cancel crowded;           // set while new clips are still being read: timings wait for it
 };
 Trial tryEncode(const TrialAsk& ask, const Cancel& cancel, const TrialSoFar& soFar = {});
 

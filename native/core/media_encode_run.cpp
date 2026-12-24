@@ -417,9 +417,19 @@ struct Samples {
   }
 };
 
+// What else the desk is doing.
+struct Desk { const Cancel& busy; const Cancel& crowded; };
+
 // The speed, or 0 when a deck played meanwhile: beside a running show every
-// clip is slow, and a picture must not be made smaller for that.
-double quietSpeed(const std::string& path, double seconds, const Cancel& busy, const Cancel& cancel) {
+// clip is slow, and a picture must not be made smaller for that. Right after an
+// import the sound of every new clip is being read: that passes, so it is
+// waited for (a clip that plays at 1.6x came out at 0.7x beside it).
+double quietSpeed(const std::string& path, double seconds, const Desk& desk, const Cancel& cancel) {
+  const Cancel& busy = desk.busy;
+  const auto asked = Clock::now();
+  while (stopped(desk.crowded) && !stopped(busy) && !stopped(cancel) && since(asked) < 30.0) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+  }
   if (stopped(busy)) return 0.0;
   const double speed = playbackSpeed(path, seconds, cancel);
   return stopped(busy) ? 0.0 : speed;
@@ -429,7 +439,7 @@ double quietSpeed(const std::string& path, double seconds, const Cancel& busy, c
 // on to the next easier copy until one is smooth or none is left. The
 // last one made is still on the drive.
 struct Settled { Settings settings; Samples::Made made; double plays = 0.0; };
-Settled settle(Samples& samples, const Settings& asked, const Range& stretch, double playsNow, const Cancel& busy,
+Settled settle(Samples& samples, const Settings& asked, const Range& stretch, double playsNow, const Desk& desk,
                const std::function<void(const Settled&, bool)>& tried = {}) {
   Settled s;
   s.settings = asked;
@@ -445,7 +455,7 @@ Settled settle(Samples& samples, const Settings& asked, const Range& stretch, do
   for (int step = 0; step < 6 && !stopped(samples.cancel); ++step) {
     s.made = samples.make(s.settings, stretch);
     if (!s.made.ok || !mustPlayHere(asked) || !s.made.plan.video) return s;
-    s.plays = quietSpeed(s.made.file.string(), stretch.seconds, busy, samples.cancel);
+    s.plays = quietSpeed(s.made.file.string(), stretch.seconds, desk, samples.cancel);
     const auto next = easier(samples.facts, asked, s.settings, s.made.plan, s.plays);
     if (tried) tried(s, next.has_value());
     if (!next || stopped(samples.cancel)) return s;
@@ -510,7 +520,7 @@ EncodeResult encodeMedia(const EncodeJob& job, const Progress& progress, const C
       const double each = std::min(whole.seconds, stretchSeconds(whole));
       Samples samples {job.source, r.source, machine, workFolder(job.stateDir), "job-" + clockMark(), cancel, {}, {}};
       const Settled s = settle(samples, settings, {std::max(0.0, (whole.seconds - each) * 0.5), each},
-                               quietSpeed(job.source, r.source.seconds, job.busy, cancel), job.busy);
+                               quietSpeed(job.source, r.source.seconds, {job.busy, job.crowded}, cancel), {job.busy, job.crowded});
       removeQuietly(s.made.file);
       if (stopped(cancel)) return fail({});
       settings = s.settings;
@@ -664,7 +674,7 @@ Trial tryEncode(const TrialAsk& ask, const Cancel& cancel, const TrialSoFar& soF
   if (soFar && !stopped(cancel)) soFar(t);
   if (ask.onlyBefore) return t;
   if (t.playsNow <= 0.0 && mustPlayHere(ask.settings) && t.source.video) {
-    t.playsNow = quietSpeed(source, t.source.seconds, ask.busy, cancel);
+    t.playsNow = quietSpeed(source, t.source.seconds, {ask.busy, ask.crowded}, cancel);
   }
 
   Samples samples {source, t.source, machine, workFolder(ask.stateDir), clockMark(), cancel, {}, {}};
@@ -689,7 +699,7 @@ Trial tryEncode(const TrialAsk& ask, const Cancel& cancel, const TrialSoFar& soF
       t.after = still(shown, probeFacts(shown), s.made.plan.sequence ? 0.0 : inside);
     }
   };
-  const Settled s = settle(samples, ask.settings, first, t.playsNow, ask.busy, [&](const Settled& tried, bool more) {
+  const Settled s = settle(samples, ask.settings, first, t.playsNow, {ask.busy, ask.crowded}, [&](const Settled& tried, bool more) {
     show(tried, more);
     if (soFar && !stopped(cancel)) soFar(t);
   });

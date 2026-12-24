@@ -63,6 +63,8 @@
   std::map<std::string, EncoderMeasured> encoderMeasured_;
   // Whether a deck plays, for the workers: a timing beside a show means nothing.
   std::shared_ptr<std::atomic<bool>> encoderDeskPlays_ = std::make_shared<std::atomic<bool>>(false);
+  std::shared_ptr<std::atomic<bool>> encoderDeskReads_ = std::make_shared<std::atomic<bool>>(false);
+  Uint64 encoderReadsSince_ = 0;
   std::map<std::string, double> encoderPace_;   // seconds of work for a megapixel, by format: what jobs took
   std::map<std::string, PlayTest> playTests_;
   std::future<double> playTestRun_;
@@ -505,6 +507,15 @@
     return std::any_of(conversionJobs_.begin(), conversionJobs_.end(), [](const auto& job) { return job.state == ConversionState::Running; });
   }
 
+  // New clips still being read, for their facts and their sound pictures. For a
+  // minute at most: one on a drive that dropped out is read for ever.
+  bool encoderDeskReads() {
+    const bool reads = !probeFutures_.empty() || !probeQueue_.empty() || !waveformFutures_.empty();
+    if (!reads) encoderReadsSince_ = 0;
+    else if (encoderReadsSince_ == 0) encoderReadsSince_ = std::max<Uint64>(1, SDL_GetTicks());
+    return reads && SDL_GetTicks() - encoderReadsSince_ < 60000;
+  }
+
   void servicePlayTests() {
     if (playTestRun_.valid()) {
       if ((anythingPlaying() || encoderQueueRuns()) && playTestCancel_) playTestCancel_->store(true);
@@ -528,7 +539,7 @@
       }
       return;
     }
-    if (playTests_.empty() || !probeFutures_.empty() || !probeQueue_.empty() || anythingPlaying() || encoderTrialRun_.valid() || encoderQueueRuns()) return;
+    if (playTests_.empty() || encoderDeskReads() || anythingPlaying() || encoderTrialRun_.valid() || encoderQueueRuns()) return;
     for (auto& [path, test] : playTests_) {
       if (test.done) continue;
       const FileLook::Answer there = fileLook_.look(test.file, nowSeconds());
@@ -710,6 +721,7 @@
     }
     ask.onlyBefore = encoderTrialLooks_;
     ask.busy = encoderDeskPlays_;
+    ask.crowded = encoderDeskReads_;
     for (const auto& [path, test] : playTests_) {
       if (test.done && test.file == encoderSubject_) ask.playsNow = test.speed;
     }
@@ -753,6 +765,7 @@
   // Once a tick, from the update loop.
   void serviceEncoder() {
     encoderDeskPlays_->store(anythingPlaying());
+    encoderDeskReads_->store(encoderDeskReads());
     letGoOfSilentJobs();
     pumpConversionQueue();
     serviceWaysBack();
