@@ -8688,6 +8688,7 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
                               hdrConverter]() {
     deckboyReleaseSdlStateAtThreadExit();
     deckboy::core::hdr::LinearBufferPool linearPool;   // an HDR file's linear copies
+    std::vector<std::uint8_t> hdrRaw;                  // and what ffmpeg sent of it
     std::uint64_t frameIndex = static_cast<std::uint64_t>(std::floor(cueStartSeconds * frameRate_));
     while (!decoderStop_.load()) {
       while (!decoderStop_.load()) {
@@ -8710,20 +8711,22 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
       frame.height = decodeH;
       frame.index = frameIndex++;
       frame.format = decodeFormat;
-      frame.pixels.resize(frameBytes);
+      // An HDR frame is read into the same memory every time: 50 MB of it at
+      // 4K, which cost as much to make and clear as to fill.
+      std::vector<std::uint8_t>& raw = hdrConverter ? hdrRaw : frame.pixels;
+      raw.resize(frameBytes);
 
-      if (!readExact(videoFd, frame.pixels.data(), frameBytes)) {
+      if (!readExact(videoFd, raw.data(), frameBytes)) {
         decoderEof_ = true;
         break;
       }
       if (hdrConverter) {
         // 16-bit 4:4:4 in, RGBA out (and the linear copy for an HDR output).
-        const std::vector<std::uint8_t> raw = std::move(frame.pixels);
         const std::size_t plane = static_cast<std::size_t>(decodeW) * decodeH;
         const auto* planes = reinterpret_cast<const std::uint16_t*>(raw.data());
         frame.format = FramePixelFormat::RGBA32;
         frame.colorspace = SDL_COLORSPACE_SRGB;
-        frame.pixels.assign(plane * 4, 0);
+        frame.pixels.resize(plane * 4);
         std::shared_ptr<std::vector<std::uint16_t>> linear;
         if (hdrLinearWanted_.load(std::memory_order_relaxed)) {
           linear = linearPool.take(plane * 4);
