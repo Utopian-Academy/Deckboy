@@ -829,6 +829,10 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_av_sync.py --exe ./build/Deckboy
 
+      - name: Recording A/V edge analyzer
+        if: matrix.features == 'all'
+        run: python3 tools/check_record_avsync_analyzer.py
+
       - name: Refused remote commands answer ERR
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_remote_answers.py --exe ./build/Deckboy
@@ -2428,6 +2432,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { Fail-Check "output transitions failed" }
           python tools/check_av_sync.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { Fail-Check "the A/V sync card or analyser failed" }
+          python tools/check_record_avsync_analyzer.py
+          if ($LASTEXITCODE -ne 0) { Fail-Check "recording A/V edge analyser failed" }
           python tools/check_av_step.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { Fail-Check "lip sync after a pause failed" }
           python tools/check_ndi_only.py --exe build\Release\Deckboy.exe
