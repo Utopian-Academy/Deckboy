@@ -7,6 +7,7 @@
 - New: **every copy is checked against its original before a cue uses it**: length, frames, frame rate, size, ten-bit, HDR, transparency, sound tracks, and the picture and sound at five moments. One that fails is thrown away and the page says why in plain words.
 - New: **the way back.** A cue that was given a copy has USE ORIGINAL on the page and ORIGINAL in its inspector, saved with the show. Remote: `ENCODEBACK`.
 - New: **before and after**, from a real trial of a few seconds, with the expected size, the time it will take and the room on the drive.
+- New: a cue that plays a copy is converted from its first file, never from the copy.
 - New: **only clips that are slow on this computer are flagged.** A heavy-looking clip is timed when nothing is playing, instead of being called poor for its codec.
 - New: HDR to SDR as Deckboy shows it, ten-bit kept where the format can, and fit, bars, fill or stretch when the shape changes.
 - New: the graphics card encodes with Intel, AMD, Apple and (on Linux) VAAPI cards as well as NVIDIA, and the CPU takes over when a card refuses.
