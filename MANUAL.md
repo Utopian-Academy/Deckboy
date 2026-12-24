@@ -657,6 +657,19 @@ Companion: `DIRECTION [FORWARD|REVERSE|BOUNCE|STATUS]` on the selected cue.
 STATUS answers with the direction, whether the copy is `ready`, `making` or
 `missing`, its length, the trim and the copy's file.
 
+### Scaling: smooth or hard pixels
+
+A picture drawn bigger or smaller than its own size is scaled **smoothly**,
+the way any video player does: a 640x360 clip on a 1080p screen looks soft
+rather than built of 3x3 blocks, and a 4K clip shrunk onto 1080p does not
+shimmer. A picture shown at exactly its own size is not changed at all.
+
+For pixel art, a game capture or anything meant to look blocky, set the cue's
+**scaling** row to **hard pixels**: every source pixel stays a sharp square,
+however big it is drawn.
+
+Companion: `SCALING [SMOOTH|HARD|STATUS]` on the selected cue.
+
 ### Lock to screen
 
 A clip a hair off the screen's rate (59.94 fps on a 60 Hz screen, 60 on 59.94,
