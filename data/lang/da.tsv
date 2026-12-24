@@ -6472,3 +6472,30 @@ your colours	dine farver
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Farvesættet: klub, is, solnedgang, syre, mono, slik eller dine, valgt én ad gangen herunder
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Hvad der flyver forbi: alt, former, lys, legetøj eller kun dit eget billede, logo og modeller
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Hvor dit billede vises: på dets egne paneler, og så også på kubernes skærme, lygternes ruder og båndene
+BACKUP LIVE	BACKUP DIREKTE
+BACKUP LIVE: {1}. This phone has the show.	BACKUP DIREKTE: {1}. Denne telefon har showet.
+BACKUP, dark	BACKUP, mørk
+BACKUP: CARRYING {1} OF {2}	BACKUP: BÆRER {1} AF {2}
+BACKUP: carrying {1} of {2} files	BACKUP: bærer {1} af {2} filer
+Carrying the whole show: {1} files	Bærer hele showet: {1} filer
+Carrying {1} of {2} files	Bærer {1} af {2} filer
+Dark and silent	Mørk og tavs
+Dark and silent, in step	Mørk og tavs, i takt
+FOLLOW the desk to carry its show.	FØLG pulten for at bære dens show.
+Fetching the desk's show {1}%	Henter pultens show {1}%
+GO and BACK run this phone's copy.	GO og BACK spiller denne telefons kopi.
+PLAY ALONG	SPIL MED
+Re-armed: dark again, following the desk	Klar igen: mørk igen, følger pulten
+TAKE OVER	OVERTAG
+TAKE OVER AFTER {1} S QUIET	OVERTAG EFTER {1} S STILHED
+Taken over by hand	Overtaget i hånden
+The desk is not leading yet: this phone stays live	Pulten fører ikke endnu: denne telefon forbliver direkte
+The desk stopped leading on purpose. This backup will not take over.	Pulten holdt bevidst op med at føre. Denne backup overtager ikke.
+This backup is live: RE-ARM first	Denne backup er direkte: KLARGØR IGEN først
+Waiting for the desk's show	Venter på pultens show
+The desk was silent for {1} s	Pulten var stille i {1} s
+A backup fetches the media itself.	En backup henter selv medierne.
+BACKUP: DARK, {1} FRAMES OFF	BACKUP: MØRK, {1} BILLEDER VED SIDEN AF
+Dark and silent, {1} frames from the desk	Mørk og tavs, {1} billeder fra pulten
+RE-ARM puts this phone back to dark, following the desk.	KLARGØR IGEN gør telefonen mørk igen, så den følger pulten.
+RE-ARM waits for the desk to lead again.	KLARGØR IGEN venter på, at pulten fører igen.

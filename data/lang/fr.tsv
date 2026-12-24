@@ -6463,3 +6463,30 @@ your colours	vos couleurs
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Le jeu de couleurs : club, glace, couchant, acide, mono, bonbon ou les vôtres, choisies une à une ci-dessous
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Ce qui passe en volant : tout, formes, lumières, jouets, ou seulement votre image, votre logo et vos modèles
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Où votre image apparaît : sur ses propres panneaux, puis aussi sur les écrans des cubes, les vitres des lanternes et les rubans
+BACKUP LIVE	SECOURS DIRECT
+BACKUP LIVE: {1}. This phone has the show.	SECOURS DIRECT : {1}. Ce téléphone tient le spectacle.
+BACKUP, dark	SECOURS, sombre
+BACKUP: CARRYING {1} OF {2}	SECOURS : PORTE {1} SUR {2}
+BACKUP: carrying {1} of {2} files	SECOURS : porte {1} fichiers sur {2}
+Carrying the whole show: {1} files	Porte tout le spectacle : {1} fichiers
+Carrying {1} of {2} files	Porte {1} fichiers sur {2}
+Dark and silent	Sombre et muet
+Dark and silent, in step	Sombre et muet, en phase
+FOLLOW the desk to carry its show.	SUIVEZ le pupitre pour porter son spectacle.
+Fetching the desk's show {1}%	Récupère le spectacle du pupitre {1} %
+GO and BACK run this phone's copy.	GO et BACK jouent la copie de ce téléphone.
+PLAY ALONG	JOUER EN SUIVANT
+Re-armed: dark again, following the desk	Réarmé : de nouveau sombre, suit le pupitre
+TAKE OVER	PRENDRE LA MAIN
+TAKE OVER AFTER {1} S QUIET	PRENDRE LA MAIN APRÈS {1} S DE SILENCE
+Taken over by hand	Pris en main manuellement
+The desk is not leading yet: this phone stays live	Le pupitre ne mène pas encore : ce téléphone reste en direct
+The desk stopped leading on purpose. This backup will not take over.	Le pupitre a cessé de mener exprès. Ce secours ne prendra pas la main.
+This backup is live: RE-ARM first	Ce secours est en direct : RÉARMER d'abord
+Waiting for the desk's show	En attente du spectacle du pupitre
+The desk was silent for {1} s	Le pupitre est resté muet {1} s
+A backup fetches the media itself.	Un secours récupère lui-même les médias.
+BACKUP: DARK, {1} FRAMES OFF	SECOURS : SOMBRE, {1} IMAGES D'ÉCART
+Dark and silent, {1} frames from the desk	Sombre et muet, à {1} images du pupitre
+RE-ARM puts this phone back to dark, following the desk.	RÉARMER rend ce téléphone de nouveau sombre, à la suite du pupitre.
+RE-ARM waits for the desk to lead again.	RÉARMER attend que le pupitre mène de nouveau.

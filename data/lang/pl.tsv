@@ -6509,3 +6509,30 @@ your colours	twoje kolory
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Zestaw kolorów: klub, lód, zachód słońca, kwas, mono, cukierek lub twoje, wybierane pojedynczo poniżej
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Co przelatuje obok: wszystko, kształty, światła, zabawki lub tylko twój własny obraz, logo i modele
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Gdzie widać twój obraz: na jego własnych panelach, a potem też na ekranach sześcianów, szybkach lampionów i wstęgach
+BACKUP LIVE	REZERWA NA ŻYWO
+BACKUP LIVE: {1}. This phone has the show.	REZERWA NA ŻYWO: {1}. Ten telefon prowadzi spektakl.
+BACKUP, dark	REZERWA, ciemno
+BACKUP: CARRYING {1} OF {2}	REZERWA: NIESIE {1} Z {2}
+BACKUP: carrying {1} of {2} files	REZERWA: niesie {1} z {2} plików
+Carrying the whole show: {1} files	Niesie cały spektakl: {1} plików
+Carrying {1} of {2} files	Niesie {1} z {2} plików
+Dark and silent	Ciemno i cicho
+Dark and silent, in step	Ciemno i cicho, w takt
+FOLLOW the desk to carry its show.	PODĄŻAJ za pulpitem, by nieść jego spektakl.
+Fetching the desk's show {1}%	Pobiera spektakl z pulpitu {1}%
+GO and BACK run this phone's copy.	GO i BACK grają kopię z tego telefonu.
+PLAY ALONG	GRAJ RAZEM
+Re-armed: dark again, following the desk	Uzbrojono znów: znów ciemno, podąża za pulpitem
+TAKE OVER	PRZEJMIJ
+TAKE OVER AFTER {1} S QUIET	PRZEJMIJ PO {1} S CISZY
+Taken over by hand	Przejęte ręcznie
+The desk is not leading yet: this phone stays live	Pulpit jeszcze nie prowadzi: ten telefon zostaje na żywo
+The desk stopped leading on purpose. This backup will not take over.	Pulpit celowo przestał prowadzić. Ta rezerwa nie przejmie.
+This backup is live: RE-ARM first	Ta rezerwa jest na żywo: najpierw UZBRÓJ ZNÓW
+Waiting for the desk's show	Czeka na spektakl z pulpitu
+The desk was silent for {1} s	Pulpit milczał {1} s
+A backup fetches the media itself.	Rezerwa sama pobiera media.
+BACKUP: DARK, {1} FRAMES OFF	REZERWA: CIEMNO, {1} KLATEK RÓŻNICY
+Dark and silent, {1} frames from the desk	Ciemno i cicho, {1} klatek od pulpitu
+RE-ARM puts this phone back to dark, following the desk.	UZBRÓJ ZNÓW znów wygasza ten telefon, który podąża za pulpitem.
+RE-ARM waits for the desk to lead again.	UZBRÓJ ZNÓW czeka, aż pulpit znów poprowadzi.

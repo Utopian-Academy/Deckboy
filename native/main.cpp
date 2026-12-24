@@ -2794,6 +2794,7 @@ class App {
     endSyncLead("the leading desk closed");
     // Phones fetching media: stop sending and give the threads a moment to close.
     stopSyncMedia();
+    if (carriedWriter_.joinable()) carriedWriter_.join();
     stopDeskFollow();
     stopAtemSwitcherClient();
     stopMidiInput();
@@ -12005,6 +12006,13 @@ class App {
   std::map<SocketHandle, PhonePicture> syncPictures_;
   std::map<std::string, std::string> syncMediaPaths_;
   std::uint64_t syncMediaPathsMs_ = 0;
+  // The show a backup phone carries (SYNC MEDIA @show): its playlists alone,
+  // written beside the state when the show changes. carriedRev_ names it.
+  std::string carriedRev_, carriedPath_;
+  std::uint64_t carriedSerial_ = ~0ull, carriedWrittenMs_ = 0;
+  int carriedFiles_ = 0;
+  std::thread carriedWriter_;   // writes the copy: a 5000-cue show takes a second
+  std::atomic<bool> carriedWriting_ {false};
   std::atomic<int> syncMediaSending_ {0};
   std::atomic<bool> syncMediaStop_ {false};
   std::mutex syncMediaSocketsLock_;

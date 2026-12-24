@@ -6492,3 +6492,30 @@ your colours	deine Farben
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Der Farbsatz: Club, Eis, Sonnenuntergang, Acid, Mono, Bonbon oder deine, unten einzeln gewählt
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Welche Arten vorbeifliegen: alles, Formen, Lichter, Spielzeug oder nur dein eigenes Bild, Logo und Modelle
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Wo dein Bild erscheint: auf seinen eigenen Tafeln, dann auch auf den Bildschirmen der Würfel, den Scheiben der Laternen und den Bändern
+BACKUP LIVE: {1}. This phone has the show.	BACKUP LIVE: {1}. Dieses Telefon hat die Show.
+BACKUP, dark	BACKUP, dunkel
+BACKUP: CARRYING {1} OF {2}	BACKUP: TRÄGT {1} VON {2}
+BACKUP: carrying {1} of {2} files	BACKUP: trägt {1} von {2} Dateien
+Carrying the whole show: {1} files	Trägt die ganze Show: {1} Dateien
+Carrying {1} of {2} files	Trägt {1} von {2} Dateien
+Dark and silent	Dunkel und stumm
+Dark and silent, in step	Dunkel und stumm, im Takt
+FOLLOW the desk to carry its show.	FOLLOW dem Pult, um seine Show zu tragen.
+Fetching the desk's show {1}%	Lädt die Show des Pults {1}%
+GO and BACK run this phone's copy.	GO und BACK spielen die Kopie dieses Telefons.
+PLAY ALONG	MITSPIELEN
+Re-armed: dark again, following the desk	Wieder bereit: wieder dunkel, folgt dem Pult
+TAKE OVER	ÜBERNEHMEN
+TAKE OVER AFTER {1} S QUIET	ÜBERNEHMEN NACH {1} S STILLE
+Taken over by hand	Von Hand übernommen
+The desk is not leading yet: this phone stays live	Das Pult führt noch nicht: dieses Telefon bleibt live
+The desk stopped leading on purpose. This backup will not take over.	Das Pult hat absichtlich aufgehört zu führen. Dieses Backup übernimmt nicht.
+This backup is live: RE-ARM first	Dieses Backup ist live: zuerst WIEDER BEREIT
+Waiting for the desk's show	Wartet auf die Show des Pults
+The desk was silent for {1} s	Das Pult war {1} s still
+BACKUP LIVE	BACKUP LIVE
+A backup fetches the media itself.	Ein Backup holt die Medien selbst.
+BACKUP: DARK, {1} FRAMES OFF	BACKUP: DUNKEL, {1} FRAMES DANEBEN
+Dark and silent, {1} frames from the desk	Dunkel und stumm, {1} Frames vom Pult entfernt
+RE-ARM puts this phone back to dark, following the desk.	WIEDER BEREIT macht dieses Telefon wieder dunkel und folgt dem Pult.
+RE-ARM waits for the desk to lead again.	WIEDER BEREIT wartet, bis das Pult wieder führt.
