@@ -3580,6 +3580,9 @@ struct Project {
   // so a wide, shallow room shares it as the room itself would.
   float audioRoomWidthM = 10.0f;
   float audioRoomDepthM = 10.0f;
+  // Each speaker held back by its extra distance from the sound, so the
+  // nearest is heard first (on by default; SPEAKER DELAY OFF for level alone).
+  bool audioRoomDelays = true;
   bool creaturesEnabled = true;
   // Whether they stay out while an output is live. Off by default: during a
   // show the only thing moving on this machine should be the show. On for

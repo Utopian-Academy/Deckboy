@@ -105,6 +105,9 @@ int main(int argc, char** argv) {
       mon.firstChannel = 4;
       mon.width = 1;
       project.namedAudioOutputs = {foh, sub, mon};
+      project.audioRoomWidthM = 24.5f;
+      project.audioRoomDepthM = 12.0f;
+      project.audioRoomDelays = false;
     }
     project.outputs.resize(1);
     auto& output = project.outputs[0];
@@ -159,6 +162,8 @@ int main(int argc, char** argv) {
       require(sub.placed && sub.width == 1 && sub.speakerX[0] == 0.0f && sub.speakerY[0] == -0.25f,
               "one channel's speaker preserved");
       require(!loaded.namedAudioOutputs[2].placed, "an output never placed stays out of the room");
+      require(loaded.audioRoomWidthM == 24.5f && loaded.audioRoomDepthM == 12.0f && !loaded.audioRoomDelays,
+              "the room's size and its delays switch preserved");
       std::cout << "Object audio: a cue's place and the speakers round trip\n";
     }
     const auto& loadedOutput = loaded.outputs.at(0);

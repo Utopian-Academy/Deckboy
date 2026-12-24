@@ -3841,7 +3841,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "matrix:    MATRIX [SET <src 1-2> <dest 1-128> <0-100>|SEED|CLEAR] - per-cue audio crosspoints; empty means the plain stereo pair\n"
         "           MATRIX SET <src 1-2> <output> [L|R] <0-100> - by name, on a playlist in the PATCH\n"
         "object:    OBJECT [PLAYLIST <n>] [ON|OFF|AT <x> <y> [<seconds>]|X|Y <v>|AED <az> <el> <dist>|SPREAD <0-100>|STOP] - the cue's place in the room the named outputs make, -100..100; OSC /adm/obj/<n>/xyz (ADM-OSC)\n"
-        "speaker:   SPEAKER [<name> AT <x> <y> [<x> <y>]|<name> OFF|LAYOUT|ROOM <width m> <depth m>] - where each named output stands in the room\n"
+        "speaker:   SPEAKER [<name> AT <x> <y> [<x> <y>]|<name> OFF|LAYOUT|ROOM <width m> <depth m>|DELAY ON|OFF] - where each named output stands in the room, and whether each is delayed by its distance\n"
         "outputs:   OUTPUTS [ADD <name> CH <n>|<n>-<n+1> [DEVICE <device>] | SET <name> ... | RENAME <name> TO <new> | REMOVE <name> | CLEAR]\n"
         "patch:     PATCH [<deck> <output> <dB -48..6>|OFF | <deck> CLEAR | ROUTE <deck>] - playlists into named outputs\n"
         "midi file: MIDIFILE [PORT <name>] - drop a .mid in the playlist and it plays out\n"

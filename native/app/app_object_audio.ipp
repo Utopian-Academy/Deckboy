@@ -74,7 +74,8 @@
   }
 
   std::string roomSizeLabel() const {
-    return "room " + metresLabel(project_.audioRoomWidthM) + " x " + metresLabel(project_.audioRoomDepthM) + " m";
+    return "room " + metresLabel(project_.audioRoomWidthM) + " x " + metresLabel(project_.audioRoomDepthM) + " m, " +
+           (project_.audioRoomDelays ? "delays on" : "delays off");
   }
 
   std::string speakersReport() const {
@@ -300,11 +301,16 @@
     // when it plays none of it, to the lightest, twice the size, when it
     // plays all of it. One the playlist is not patched to stays small and dim.
     const int box = std::max(5, uiScaled(7));
+    const int labelW = std::max(uiScaled(56), pad.w / 2);
     auto mix = [](SDL_Color a, SDL_Color b, float t) {
       auto ch = [t](Uint8 x, Uint8 y) { return static_cast<Uint8>(std::lround(x + (y - x) * t)); };
       return SDL_Color {ch(a.r, b.r), ch(a.g, b.g), ch(a.b, b.b), 255};
     };
     std::size_t li = 0;
+    std::vector<std::string> delayLabels(points.size());
+    struct Row { std::string name, level, delay; SDL_Color ink; };
+    std::vector<Row> table;
+    std::vector<SDL_Rect> labelsDrawn;
     for (std::size_t i = 0; i < points.size(); ++i) {
       const SDL_Point p = roomToPad(pad, points[i].x, points[i].y);
       const float level = patched[i] ? std::clamp(std::sqrt(share[li++]), 0.0f, 1.0f) : 0.0f;
@@ -313,26 +319,53 @@
       const SDL_Color fill = mix(pal.mid, pal.light, patched[i] ? 0.35f + 0.65f * level : 0.0f);
       SDL_SetRenderDrawColor(controlRenderer_, fill.r, fill.g, fill.b, patched[i] ? 255 : 140);
       SDL_RenderFillRect(controlRenderer_, &sq);
-      // Two lines: the name, which may be shortened, and what must not be:
-      // which foot of the pair, and its level.
-      std::string foot = owners[i]->width >= 2 ? (channels[i] == 0 ? "L" : "R") : "";
-      // Its share in dB, as a spatial desk shows each speaker's level: what
-      // a sound at the pair's level arrives at on this speaker.
+      std::string label = owners[i]->name;
+      if (owners[i]->width >= 2) label += channels[i] == 0 ? " L" : " R";
+      // Its share in dB, as a spatial desk shows each speaker's level (what a
+      // sound at the pair's level arrives at on this speaker), and its delay.
+      if (patched[i] && project_.audioRoomDelays) {
+        // And how far behind the nearest speaker it plays, as the engine
+        // works it out: the extra distance at the speed of sound.
+        const double hx = project_.audioRoomWidthM * 0.5, hy = project_.audioRoomDepthM * 0.5;
+        double nearest = 1e9;
+        for (std::size_t k = 0; k < points.size(); ++k) {
+          if (patched[k]) nearest = std::min(nearest, std::hypot((points[k].x - at.x) * hx, (points[k].y - at.y) * hy));
+        }
+        const double ms = (std::hypot((points[i].x - at.x) * hx, (points[i].y - at.y) * hy) - nearest) / 343.0 * 1000.0;
+        delayLabels[i] = ms >= 0.5 ? std::to_string(static_cast<int>(std::lround(std::min(ms, 100.0)))) + " ms" : std::string();
+      }
+      // The level in dB (what a sound at the pair's level arrives at on
+      // this speaker) and the delay go in the table under the room; in the
+      // room, only the name, where it does not cover another one.
       if (patched[i]) {
         const double db = 20.0 * std::log10(std::max(1e-4, static_cast<double>(level) * 1.41421356 * trims[i]));
         char t[16];
-        std::snprintf(t, sizeof(t), "  %+.0f", db);
-        foot += std::string(t) == "  -0" || std::string(t) == "  +0" ? std::string("  0 dB") : std::string(t) + " dB";
+        std::snprintf(t, sizeof(t), "%+.0f dB", db);
+        const std::string dbText = std::string(t).rfind("-0 ", 0) == 0 || std::string(t).rfind("+0 ", 0) == 0
+                                     ? std::string("0 dB") : std::string(t);
+        table.push_back({label, dbText, project_.audioRoomDelays ? (delayLabels[i].empty() ? std::string("0 ms")
+                                                                                          : delayLabels[i])
+                                                                 : std::string(), fill});
       }
-      const int lineH = textLineHeight(fontSmall_);
-      int ly = p.y + box + 1;
-      if (ly + lineH * (foot.empty() ? 1 : 2) > pad.y + pad.h) ly = p.y - box - 1 - lineH * (foot.empty() ? 1 : 2);
-      for (const std::string& line : {owners[i]->name, foot}) {
-        if (line.empty()) continue;
-        const int w = std::min(measuredWidthIn(fontSmall_, line) + 18, pad.w / 2 - 4);
-        const SDL_Rect text {std::clamp(p.x - w / 2, pad.x + 1, pad.x + pad.w - w - 1), ly, w, lineH};
-        drawCenteredTextSafe(controlRenderer_, fontSmall_, text, line, fill, false);
-        ly += lineH;
+      const int lineH = std::max(uiScaled(13), textLineHeight(ix.labelFont));
+      const int textW = std::min(labelW, measuredTextWidth(ix.labelFont, label) + uiScaled(4));
+      const SDL_Rect tries[4] = {
+        {p.x - textW / 2, p.y + box + 1, textW, lineH},           // below
+        {p.x - textW / 2, p.y - box - lineH - 1, textW, lineH},   // above
+        {p.x + box + 2, p.y - lineH / 2, textW, lineH},           // right
+        {p.x - box - 2 - textW, p.y - lineH / 2, textW, lineH},   // left
+      };
+      for (const SDL_Rect& r : tries) {
+        if (r.x < pad.x + 1 || r.y < pad.y + 1 || r.x + r.w > pad.x + pad.w - 1 || r.y + r.h > pad.y + pad.h - 1) continue;
+        bool clear = true;
+        for (const SDL_Rect& taken : labelsDrawn) {
+          SDL_Rect both;
+          if (SDL_GetRectIntersection(&r, &taken, &both)) { clear = false; break; }
+        }
+        if (!clear) continue;
+        drawCenteredTextSafe(controlRenderer_, ix.labelFont, r, label, fill);
+        labelsDrawn.push_back(r);
+        break;
       }
     }
 
@@ -378,7 +411,21 @@
     objectPadDrawnRect_ = pad;
     quickButtons_.push_back({pad, QuickAction::AudioObjectPad,
                              "Where this cue stands in the room, the stage at the top: drag to move it"});
-    return rowY + padH + uiScaled(6);
+    // THE TABLE: each speaker the cue plays on, its level and its delay, as
+    // a spatial desk lists its outputs. Three columns across the room's width.
+    int ty = rowY + padH + uiScaled(4);
+    const int rowH = std::max(uiScaled(16), (ix.labelFont ? TTF_GetFontHeight(ix.labelFont) : 0) + uiScaled(2));
+    const int colW = pad.w / 3;
+    for (const Row& row : table) {
+      const SDL_Rect name {pad.x + 2, ty, colW * 3 / 2, rowH};
+      const SDL_Rect level {pad.x + colW * 3 / 2, ty, colW * 3 / 4, rowH};
+      const SDL_Rect delay {pad.x + colW * 9 / 4, ty, colW * 3 / 4, rowH};
+      drawTextSafe(controlRenderer_, ix.labelFont, name, row.name, row.ink);
+      drawCenteredTextSafe(controlRenderer_, ix.labelFont, level, row.level, row.ink);
+      if (!row.delay.empty()) drawCenteredTextSafe(controlRenderer_, ix.labelFont, delay, row.delay, row.ink);
+      ty += rowH;
+    }
+    return ty + uiScaled(6);
   }
 
   // A press in the room, and the drag after it: the cue goes where the
@@ -422,11 +469,24 @@
   // SPEAKER <name> OFF                 -> out of the room
   // SPEAKER LAYOUT                     -> every output into the layout
   // SPEAKER ROOM [<width> <depth>]     -> the room's size, in metres
+  // SPEAKER DELAY [ON|OFF]             -> each speaker delayed by its distance
   // x and y run -100..100: left to right, and the back of the room to the stage.
   void handleSpeakerCommand(const std::vector<std::string>& parts) {
     const std::string sub = parts.size() > 1 ? toUpper(parts[1]) : std::string();
     if (sub.empty() || sub == "LIST") {
       remoteCommandDetail_ = speakersReport();
+      return;
+    }
+    if (sub == "DELAY" || sub == "DELAYS") {
+      const std::string to = parts.size() > 2 ? toUpper(parts[2]) : std::string();
+      if (to == "ON" || to == "OFF") {
+        project_.audioRoomDelays = to == "ON";
+        markProjectDirty();
+      } else if (!to.empty()) {
+        failRemoteCommand("expected DELAY ON or OFF");
+        return;
+      }
+      remoteCommandDetail_ = roomSizeLabel();
       return;
     }
     if (sub == "ROOM") {

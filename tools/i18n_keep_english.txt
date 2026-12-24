@@ -3333,3 +3333,4 @@ pl	Preset
 *	VP8
 *	VP9
 *	Animation
+*	expected DELAY ON or OFF

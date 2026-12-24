@@ -979,6 +979,13 @@
             out += cell;
           }
         }
+        // Object audio: each speaker's delay, in samples, where it has one.
+        for (int dest = 0; dest < MediaEngine::kMaxAudioDestinations; ++dest) {
+          for (int ch = 0; ch < 8; ++ch) {
+            const int delay = engine->speakerDelaySamples(dest, ch);
+            if (delay > 0) out += " delay " + std::to_string(dest) + ":" + std::to_string(ch + 1) + "=" + std::to_string(delay);
+          }
+        }
         for (const auto& o : plan.routing.outputs) {
           if (o.dest < 0) out += " " + o.name + "=unreached";
         }

@@ -519,6 +519,7 @@ class MediaEngine {
     bool active = false;
     float roomWidthM = 10.0f;        // the room the speakers stand in (object audio)
     float roomDepthM = 10.0f;
+    bool speakerDelays = true;       // each speaker held back by its extra distance
     std::vector<Output> outputs;
     std::vector<int> destChannels;   // what each destination was opened with
   };
@@ -1847,6 +1848,36 @@ class MediaEngine {
   static void mixThroughGains(const std::int16_t* stereo, std::size_t frames, int channels,
                               const std::atomic<float>* gainL, const std::atomic<float>* gainR,
                               std::int16_t* out, int sourceChannels = 2, float* applied = nullptr);
+  // PER-SPEAKER DELAY, for object audio: each destination channel held back
+  // by how much further its speaker is from the sound than the nearest one,
+  // so the nearest is heard first and the ear places the sound there (the
+  // precedence effect). The main thread publishes a target in samples per
+  // channel; the audio thread, under the lock, crossfades from the old delay
+  // to the new one over kSpeakerDelayFadeSeconds rather than sliding it, so a
+  // moving sound never clicks and never bends in pitch.
+  static constexpr double kSpeakerDelayMaxSeconds = 0.1;     // 34 metres of extra path
+  static constexpr double kSpeakerDelayFadeSeconds = 0.03;
+  static constexpr double kSpeedOfSound = 343.0;             // metres a second, at 20 C
+  struct SpeakerDelayLine {
+    std::vector<float> ring;
+    std::size_t write = 0;
+    int current = 0;      // samples
+    int from = 0;         // the delay being faded out
+    int fadeLeft = 0;     // samples of the crossfade still to go
+    int silentRun = 0;    // samples of silence in a row just written
+  };
+  std::array<std::array<std::atomic<int>, kMaxAudioMatrixOuts>, kMaxAudioDestinations> speakerDelayTarget_ {};
+  std::array<std::vector<SpeakerDelayLine>, kMaxAudioDestinations> speakerDelayLines_;   // audio thread
+  std::atomic<bool> speakerDelayOn_ {false};
+  void applySpeakerDelays(int dest, std::int16_t* data, std::size_t frames, int channels);
+public:
+  // The delay a destination channel is set to now, in samples (tests, reports).
+  int speakerDelaySamples(int dest, int channel) const {
+    if (dest < 0 || dest >= kMaxAudioDestinations || channel < 0 || channel >= kMaxAudioMatrixOuts) return 0;
+    return speakerDelayTarget_[static_cast<std::size_t>(dest)][static_cast<std::size_t>(channel)].load(
+      std::memory_order_relaxed);
+  }
+private:
   // The gains each buffer last ended on: the audio thread's own, under the lock.
   std::array<float, kAudioMatrixSources * kMaxAudioMatrixOuts> appliedMatrixGain_ {};
   std::array<std::array<float, kAudioMatrixSources * kMaxExtraMatrixChannels>, kMaxExtraAudioOuts>

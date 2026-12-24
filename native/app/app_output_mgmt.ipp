@@ -1568,6 +1568,7 @@
     }
     plan.routing.roomWidthM = project_.audioRoomWidthM;
     plan.routing.roomDepthM = project_.audioRoomDepthM;
+    plan.routing.speakerDelays = project_.audioRoomDelays;
 #if defined(DECKBOY_HAS_ASIO)
     const bool viaAsio = asioArmed();
 #else
@@ -1728,7 +1729,8 @@
       }
       key += '\n';
     }
-    key += "room " + std::to_string(project_.audioRoomWidthM) + 'x' + std::to_string(project_.audioRoomDepthM) + '\n';
+    key += "room " + std::to_string(project_.audioRoomWidthM) + 'x' + std::to_string(project_.audioRoomDepthM) +
+           (project_.audioRoomDelays ? " delays" : "") + '\n';
     for (const Deck& deck : project_.decks) {
       key += '|';
       for (const AudioPatchPoint& point : deck.audioPatch) {
