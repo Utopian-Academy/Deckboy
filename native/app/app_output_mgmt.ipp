@@ -946,6 +946,12 @@
       }
     }
     runtime.layerBridgeTextures.clear();
+    for (auto& [deckIndex, texture] : runtime.layerHdrTextures) {
+      (void) deckIndex;
+      if (texture) SDL_DestroyTexture(texture);
+    }
+    runtime.layerHdrTextures.clear();
+    runtime.layerHdrBuffers.clear();
     runtime.layerBridgeTextureWidths.clear();
     runtime.layerBridgeTextureHeights.clear();
     runtime.layerBridgeTextureFormats.clear();
@@ -3194,6 +3200,16 @@
       setOutputHealthState(outputIndex, OutputHealthState::Off);
     }
     return true;
+  }
+
+  // Whether any output runs HDR now (its float compositor and scRGB window
+  // were granted): HDR clips decoded on the CPU then carry their linear-light
+  // copy for it (MediaEngine::setHdrLinearWanted).
+  bool anyOutputRunsHdr() const {
+    for (const OutputRuntime& runtime : outputRuntimes_) {
+      if (runtime.hdr && runtime.outputRenderer) return true;
+    }
+    return false;
   }
 
   bool recreateOutputRuntime(int outputIndex) {

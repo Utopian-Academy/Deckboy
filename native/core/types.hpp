@@ -3915,6 +3915,14 @@ struct DecodedFrame {
   // full size. An output that runs GPU effects draws the plan at full size
   // (runGpuSource); any other consumer uses the small picture.
   std::shared_ptr<const deckboy::gpu::SourcePlan> gpuSource;
+
+  // AN HDR SOURCE FOR AN HDR OUTPUT: the same picture as `pixels` (which stay
+  // its SDR version, for the desk, effects, scopes and SDR outputs) in linear
+  // light -- RGBA half floats, BT.709 primaries, 1.0 = the 203-nit reference
+  // white, highlights above it. Made by the CPU decoder only while an HDR
+  // output is open (MediaEngine::setHdrLinearWanted); an HDR output draws it
+  // instead of `pixels`. Shared, because frames are copied (the held frame).
+  std::shared_ptr<const std::vector<std::uint16_t>> hdrLinear;
 };
 
 inline SDL_Colorspace frameColorspace(const DecodedFrame& frame) {

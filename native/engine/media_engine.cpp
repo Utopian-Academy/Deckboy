@@ -673,6 +673,14 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   }
 }
 
+void MediaEngine::setHdrLinearWanted(bool on) {
+  if (hdrLinearWanted_.load() == on) return;
+  hdrLinearWanted_.store(on);
+#if DECKBOY_INPROC_DECODE
+  if (videoPipeline_) videoPipeline_->setHdrLinear(on);
+#endif
+}
+
 void MediaEngine::setEffectsOnGpu(bool on) {
   if (effectsOnGpu_ == on) {
     return;
@@ -10272,7 +10280,9 @@ bool MediaEngine::startSrtDecoder(const Cue& cue, const std::string& mediaPath, 
   //    HLG becomes PQ on the way (zscale: the BT.2100 OOTF at 1000 nits),
   //    because SDL's HLG is dim (measured, check_hdr_sources).
   //  - Elsewhere, or HLG with no zscale: 16-bit 4:4:4 converted to SDR by
-  //    core/hdr_to_sdr.hpp, exactly as an HDR file is on those platforms.
+  //    core/hdr_to_sdr.hpp, exactly as an HDR file is on those platforms --
+  //    and, while an HDR output is open, to linear light too, which that
+  //    output draws (DecodedFrame::hdrLinear), so it keeps the highlights.
   // A cue that needs RGBA for its effects keeps the 8-bit path.
   namespace h = deckboy::core::hdr;
   const int hdrFeed = decodeFormat == FramePixelFormat::NV12 ? std::clamp(cue.liveHdrTransfer, 0, 2) : 0;
@@ -10365,8 +10375,15 @@ bool MediaEngine::startSrtDecoder(const Cue& cue, const std::string& mediaPath, 
         const auto* planes = reinterpret_cast<const std::uint16_t*>(data.data());
         frame.pixels.resize(plane * 4);
         frame.colorspace = SDL_COLORSPACE_SRGB;
+        // For an HDR output, the feed's highlights too, in the same pass (as
+        // an HDR file's: DecodedFrame::hdrLinear).
+        std::shared_ptr<std::vector<std::uint16_t>> linear;
+        if (hdrLinearWanted_.load(std::memory_order_relaxed)) {
+          linear = std::make_shared<std::vector<std::uint16_t>>(plane * 4);
+        }
         toSdr->convert(planes, planes + plane, planes + plane * 2, decodeW, decodeW, decodeH,
-                       frame.pixels.data(), decodeW * 4);
+                       frame.pixels.data(), decodeW * 4, linear ? linear->data() : nullptr);
+        frame.hdrLinear = std::move(linear);
       } else {
         frame.pixels = std::move(data);
         if (hdrP010) {
@@ -10537,6 +10554,7 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
   const bool wantVideo = cue.kind != CueKind::Audio;
   if (wantVideo) {
     videoPipeline_ = std::move(openedVideo);
+    videoPipeline_->setHdrLinear(hdrLinearWanted_.load());
     activeDecodeDevice_ = videoPipeline_->device();
     activeDecodeName_ = videoPipeline_->hardwareDecodeName();
     activeDecodeZeroCopy_ = videoPipeline_->zeroCopyActive();

@@ -413,6 +413,12 @@ struct OutputRuntime {
   // Format tracks SDL_PixelFormat so an RGBA→NV12 (or vice-versa) cue
   // switch rebuilds the texture instead of silently corrupting its sampler.
   std::map<int, SDL_Texture*> layerBridgeTextures;
+  // AN HDR CLIP ON AN HDR OUTPUT (drawLayerHdrLinear): per playlist, a
+  // half-float linear-light texture and which frame it holds. A weak pointer,
+  // not the buffer's address: a freed frame's memory is often handed to the
+  // next one, and comparing addresses then kept the old picture up.
+  std::map<int, SDL_Texture*> layerHdrTextures;
+  std::map<int, std::weak_ptr<const std::vector<std::uint16_t>>> layerHdrBuffers;
   std::map<int, int> layerBridgeTextureWidths;
   std::map<int, int> layerBridgeTextureHeights;
   std::map<int, Uint32> layerBridgeTextureFormats;

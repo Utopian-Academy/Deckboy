@@ -164,6 +164,9 @@ class VideoPipeline {
   // not clean the picture until the next keyframe arrives, which is why the
   // app swaps clips instead of relying on this mid-cue.
   void setDatamosh(bool enabled);
+  // While true, an HDR (PQ/HLG) frame converted on the CPU also carries its
+  // linear-light copy (DecodedFrame::hdrLinear) for an HDR output. Any thread.
+  void setHdrLinear(bool enabled);
 
   void close();
 

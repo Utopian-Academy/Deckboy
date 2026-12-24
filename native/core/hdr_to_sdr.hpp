@@ -23,7 +23,10 @@
 //  - BT.1886 (gamma 2.4) for the SDR display
 //
 // SDL-free. Input: 4:4:4 Y'CbCr at 16 bits per sample (the decoder's swscale
-// brings any 10/12-bit layout there first). Output: 8-bit RGBA.
+// brings any 10/12-bit layout there first). Output: 8-bit RGBA -- and, for an
+// HDR output, the same picture as LINEAR LIGHT too (half floats, BT.709
+// primaries, 1.0 = the 203-nit reference white, highlights kept above it: the
+// units an HDR output's float compositor holds), made in the same pass.
 // ============================================================================
 
 #pragma once
@@ -53,6 +56,28 @@ inline double rolloff(double x) {
   if (x <= kKnee) return x;
   const double room = 1.0 - kKnee;
   return kKnee + room * (1.0 - std::exp(-(x - kKnee) / room));
+}
+
+// A float as an IEEE half (round to nearest). For the linear-light copy: its
+// values run from 0 to 10000 / 203 (about 49), well inside a half's range.
+inline std::uint16_t floatToHalf(float f) {
+  std::uint32_t x = 0;
+  std::memcpy(&x, &f, sizeof(x));
+  const std::uint32_t sign = (x >> 16) & 0x8000u;
+  const int exponent = static_cast<int>((x >> 23) & 0xffu) - 127 + 15;
+  std::uint32_t mantissa = x & 0x7fffffu;
+  if (exponent <= 0) {
+    if (exponent < -10) return static_cast<std::uint16_t>(sign);
+    mantissa |= 0x800000u;
+    const int shift = 14 - exponent;
+    std::uint32_t h = mantissa >> shift;
+    if ((mantissa >> (shift - 1)) & 1u) ++h;
+    return static_cast<std::uint16_t>(sign | h);
+  }
+  if (exponent >= 31) return static_cast<std::uint16_t>(sign | 0x7c00u);
+  std::uint32_t h = sign | (static_cast<std::uint32_t>(exponent) << 10) | (mantissa >> 13);
+  if (mantissa & 0x1000u) ++h;
+  return static_cast<std::uint16_t>(h);
 }
 
 inline double pqToNits(double e) {
@@ -110,8 +135,10 @@ class Converter {
     cGain_ = static_cast<float>(1.0 / (s_.fullRange ? sampleMax : 224.0 * scale));
   }
 
-  // One output pixel from one Y'CbCr sample triple (16-bit).
-  void pixel(std::uint16_t y16, std::uint16_t cb16, std::uint16_t cr16, std::uint8_t* rgba) const {
+  // One output pixel from one Y'CbCr sample triple (16-bit). With `linear`,
+  // also the pixel as linear light before the roll-off (4 halves, RGBA).
+  void pixel(std::uint16_t y16, std::uint16_t cb16, std::uint16_t cr16, std::uint8_t* rgba,
+             std::uint16_t* linear = nullptr) const {
     const float y = (y16 * toCode_ - yOff_) * yGain_;
     const float cb = (cb16 * toCode_ - cOff_) * cGain_;
     const float cr = (cr16 * toCode_ - cOff_) * cGain_;
@@ -133,6 +160,12 @@ class Converter {
       r = r7; g = g7; b = b7;
     }
     r = std::max(r, 0.0f); g = std::max(g, 0.0f); b = std::max(b, 0.0f);  // outside BT.709: clipped
+    if (linear) {
+      linear[0] = floatToHalf(r);
+      linear[1] = floatToHalf(g);
+      linear[2] = floatToHalf(b);
+      linear[3] = 0x3c00;   // 1.0
+    }
     const float m = std::max({r, g, b});
     if (m > static_cast<float>(kKnee)) {
       const float k = static_cast<float>(rolloff(m) / m);
@@ -144,9 +177,11 @@ class Converter {
     rgba[3] = 255;
   }
 
-  // Planar 4:4:4, 16-bit; rows across the cores.
+  // Planar 4:4:4, 16-bit; rows across the cores. `linear` (width * 4 halves
+  // a row, tightly packed), when given, gets the linear-light copy too.
   void convert(const std::uint16_t* yPlane, const std::uint16_t* cbPlane, const std::uint16_t* crPlane,
-               int strideSamples, int width, int height, std::uint8_t* rgba, int rgbaStride) const {
+               int strideSamples, int width, int height, std::uint8_t* rgba, int rgbaStride,
+               std::uint16_t* linear = nullptr) const {
     const unsigned cores = std::max(1u, std::thread::hardware_concurrency());
     const int bands = std::clamp(static_cast<int>(cores) - 2, 1, 12);
     const int rows = (height + bands - 1) / bands;
@@ -157,7 +192,10 @@ class Converter {
         for (int y = y0; y < y1; ++y) {
           const std::size_t at = static_cast<std::size_t>(y) * strideSamples;
           std::uint8_t* out = rgba + static_cast<std::size_t>(y) * rgbaStride;
-          for (int x = 0; x < width; ++x) pixel(yPlane[at + x], cbPlane[at + x], crPlane[at + x], out + x * 4);
+          std::uint16_t* lin = linear ? linear + static_cast<std::size_t>(y) * width * 4 : nullptr;
+          for (int x = 0; x < width; ++x) {
+            pixel(yPlane[at + x], cbPlane[at + x], crPlane[at + x], out + x * 4, lin ? lin + x * 4 : nullptr);
+          }
         }
       }));
     }
