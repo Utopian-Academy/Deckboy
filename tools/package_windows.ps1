@@ -201,7 +201,7 @@ if (Test-Path $DataSrc) {
     #
     # The three packagers had also drifted apart — Linux stripped the crash and
     # soak logs and these two did not. One list, kept the same in all three.
-    foreach ($StaleName in @("last_project.txt", "opening_show.txt", "recent_projects.txt", "defaults.deckboy",
+    foreach ($StaleName in @("last_project.txt", "opening_show.txt", "recent_projects.txt", "encoder-settings.deckboy", "defaults.deckboy",
                              "default.deckboy", "deckboy-first-run", "found-sources", "plinth", "effect-chains", "logs",
                              "deckboy-crash.log", "deckboy-soak.log",
                              "deckboy-render.log", "deckboy-show.log",
@@ -239,7 +239,7 @@ if (Test-Path $DataSrc) {
     # output, gitignored, and never taught to ANY of the three packagers. Found
     # while building an isolated instance for demo capture -- a copied data/
     # brought both directories along.
-    foreach ($StaleDir in @("_converted", "recordings", "renders", "my-shaders", "updates", "test-cards")) {
+    foreach ($StaleDir in @("_converted", "recordings", "renders", "my-shaders", "updates", "test-cards", "encoder", "upscaler")) {
         $StaleDirPath = Join-Path (Join-Path $StageDir "data") $StaleDir
         if (Test-Path $StaleDirPath) {
             $StaleMB = [math]::Round(((Get-ChildItem $StaleDirPath -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum) / 1MB)

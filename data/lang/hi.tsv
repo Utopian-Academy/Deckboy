@@ -6999,3 +6999,8 @@ on: 8-bit SDR only	चालू: केवल 8-bit SDR
 on: failed	चालू: विफल
 on: too slow here	चालू: यहाँ बहुत धीमा
 {1} plays without live upscale until its next take: too slow for this graphics card	{1} अगली बार चलाने तक लाइव अपस्केल के बिना चलेगा: इस ग्राफ़िक्स कार्ड के लिए बहुत धीमा
+plays at {1}x now, {2}x after; 2x is smooth	अभी {1}x पर चलती है, बाद में {2}x; 2x सहज है
+plays at {1}x here	यहाँ {1}x पर चलती है
+Made smaller, so this computer plays it smoothly.	छोटा किया गया, ताकि यह कंप्यूटर इसे सहज चलाए।
+Still slow here: pick a smaller size.	यहाँ अब भी धीमी: छोटा आकार चुनें।
+SIDE BY SIDE	साथ-साथ

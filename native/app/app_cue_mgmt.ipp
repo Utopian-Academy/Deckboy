@@ -6785,8 +6785,12 @@
     if (hadClip) {
       SDL_GetRenderClipRect(renderer, &previousClip);
     }
-    int clipTop = std::min(rect.y, textY);
-    int clipBottom = std::max(rect.y + rect.h, textY + textH);
+    // A font's own height is not always all of its letters: Liberation Sans'
+    // g and y hang a pixel below it, and stacked marks reach above. The clip is
+    // there for the WIDTH, so it leaves them room.
+    const int hang = std::max(2, textH / 6);
+    int clipTop = std::min(rect.y, textY - hang);
+    int clipBottom = std::max(rect.y + rect.h, textY + textH + hang);
     SDL_Rect textClip { rect.x, clipTop, rect.w, std::max(0, clipBottom - clipTop) };
     if (hadClip) {
       SDL_Rect intersect {};
@@ -6856,8 +6860,9 @@
     if (hadClip) {
       SDL_GetRenderClipRect(renderer, &previousClip);
     }
-    int clipTop = std::min(rect.y, textY);
-    int clipBottom = std::max(rect.y + rect.h, textY + textH);
+    const int hang = std::max(2, textH / 6);
+    int clipTop = std::min(rect.y, textY - hang);
+    int clipBottom = std::max(rect.y + rect.h, textY + textH + hang);
     SDL_Rect textClip { rect.x, clipTop, rect.w, std::max(0, clipBottom - clipTop) };
     if (hadClip) {
       SDL_Rect intersect {};

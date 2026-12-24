@@ -45,7 +45,7 @@
       // A copy made here is taken at its word until it has been tried.
       return cue.originalPath.empty() ? std::optional<std::string>(looks) : std::nullopt;
     }
-    if (test->second.speed >= kSmoothDecodeSpeed) return std::nullopt;
+    if (test->second.speed >= deckboy::encode::kSmoothSpeed) return std::nullopt;
     return deckboy::core::i18n::format("decodes at {1}x here, and needs 2x", {fmtFloat(test->second.speed, 1)});
   }
 
@@ -996,8 +996,11 @@
     run.outputDir = conversionFolder(job.settings).string();
     run.stem = fs::path(job.sourceFile).stem().string() + (job.keepsOriginal ? "_mosh" : "");
     run.stateDir = Paths::stateDir().string();
+    run.busy = encoderDeskPlays_;
     if (const auto seen = encoderMeasured_.find(encoderMeasureKey(job.sourceFile, job.settings)); seen != encoderMeasured_.end()) {
-      run.measuredBytes = seen->second.first;
+      run.measuredBytes = seen->second.bytes;
+      run.settledOn = seen->second.settledOn;
+      run.plays = seen->second.plays;
     }
     job.future = std::async(std::launch::async, [run, progress, cancel, result = job.result]() -> bool {
       *result = deckboy::encode::encodeMedia(run, progress, cancel);

@@ -6960,3 +6960,8 @@ on: 8-bit SDR only	wł.: tylko 8-bitowy SDR
 on: failed	wł.: nie powiodło się
 on: too slow here	wł.: tu zbyt wolno
 {1} plays without live upscale until its next take: too slow for this graphics card	{1} gra bez skalowania na żywo do następnego uruchomienia: za wolno na tej karcie graficznej
+plays at {1}x now, {2}x after; 2x is smooth	gra teraz {1}x, potem {2}x; 2x to płynnie
+plays at {1}x here	gra tu {1}x
+Made smaller, so this computer plays it smoothly.	Zmniejszone, żeby ten komputer grał to płynnie.
+Still slow here: pick a smaller size.	Tu nadal za wolno: wybierz mniejszy rozmiar.
+SIDE BY SIDE	OBOK SIEBIE

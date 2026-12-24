@@ -6993,3 +6993,8 @@ on: 8-bit SDR only	هەڵکراو: تەنها 8-bit SDR
 on: failed	هەڵکراو: سەرکەوتوو نەبوو
 on: too slow here	هەڵکراو: لێرە زۆر خاوە
 {1} plays without live upscale until its next take: too slow for this graphics card	{1} بەبێ گەورەکردنی ڕاستەوخۆ کاردەکات تا لێدانی داهاتوو: زۆر خاوە بۆ ئەم کارتی گرافیکە
+plays at {1}x now, {2}x after; 2x is smooth	ئێستا بە {1}x کار دەکات، دواتر {2}x؛ 2x نەرمە
+plays at {1}x here	لێرە بە {1}x کار دەکات
+Made smaller, so this computer plays it smoothly.	بچووک کرایەوە، تا ئەم کۆمپیوتەرە بە نەرمی لێیبدات.
+Still slow here: pick a smaller size.	هێشتا لێرە خاوە: قەبارەیەکی بچووکتر هەڵبژێرە.
+SIDE BY SIDE	لە تەنیشت یەک

@@ -6991,3 +6991,8 @@ on: 8-bit SDR only	開：僅限 8-bit SDR
 on: failed	開：失敗
 on: too slow here	開：在這裡太慢
 {1} plays without live upscale until its next take: too slow for this graphics card	{1} 在下次播放前不使用即時放大：對此顯示卡來說太慢
+plays at {1}x now, {2}x after; 2x is smooth	現在播放為 {1}x，之後為 {2}x；2x 即流暢
+plays at {1}x here	在這裡播放為 {1}x
+Made smaller, so this computer plays it smoothly.	已縮小，使這台電腦能流暢播放。
+Still slow here: pick a smaller size.	在這裡仍然偏慢：請選較小的尺寸。
+SIDE BY SIDE	並排

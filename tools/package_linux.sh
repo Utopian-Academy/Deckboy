@@ -184,7 +184,7 @@ if [ -d "$REPO_ROOT/data" ]; then
   # packager's webcam cue).
   # recent_projects.txt (v0.99.331) is the splash's recent-shows list: one
   # absolute path per show opened on this machine. Same class as the rest.
-  for stale in last_project.txt opening_show.txt recent_projects.txt default.deckboy defaults.deckboy \
+  for stale in last_project.txt opening_show.txt recent_projects.txt encoder-settings.deckboy default.deckboy defaults.deckboy \
                deckboy-first-run found-sources plinth effect-chains logs deckboy-crash.log deckboy-soak.log \
                deckboy-render.log deckboy-show.log deckboy-live-frame.bmp paired-phones.txt \
                web-https-cert.pem web-https-key.pem web-https-given.txt \
@@ -215,7 +215,7 @@ if [ -d "$REPO_ROOT/data" ]; then
   # output. Only the Windows packager had learned _converted, and none of the
   # three had ever heard of recordings, so this is the same drift the list above
   # documents being fixed twice. Keep all three in step.
-  for stale_dir in _converted recordings renders my-shaders updates test-cards; do
+  for stale_dir in _converted recordings renders my-shaders updates test-cards encoder upscaler; do
     if [ -d "$STAGE_DIR/data/$stale_dir" ]; then
       stale_mb=$(du -sm "$STAGE_DIR/data/$stale_dir" 2>/dev/null | cut -f1)
       rm -rf "$STAGE_DIR/data/$stale_dir"

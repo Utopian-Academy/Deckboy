@@ -6998,3 +6998,8 @@ on: 8-bit SDR only	オン: 8-bit SDRのみ
 on: failed	オン: 失敗
 on: too slow here	オン: ここでは遅すぎます
 {1} plays without live upscale until its next take: too slow for this graphics card	{1}は次に再生するまでライブアップスケールなしで再生します: このグラフィックスカードでは遅すぎます
+plays at {1}x now, {2}x after; 2x is smooth	再生速度は現在{1}x、変換後{2}x。2xなら滑らか
+plays at {1}x here	ここでは{1}xで再生
+Made smaller, so this computer plays it smoothly.	このコンピューターで滑らかに再生できるよう、小さくしました。
+Still slow here: pick a smaller size.	ここではまだ重いです。小さいサイズを選んでください。
+SIDE BY SIDE	並べて表示

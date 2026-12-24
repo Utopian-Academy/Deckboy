@@ -6985,3 +6985,8 @@ on: 8-bit SDR only	kveikt: aðeins 8-bita SDR
 on: failed	kveikt: mistókst
 on: too slow here	kveikt: of hægt hér
 {1} plays without live upscale until its next take: too slow for this graphics card	{1} spilast án uppskölunar í beinni þar til það er ræst næst: of hægt fyrir þetta skjákort
+plays at {1}x now, {2}x after; 2x is smooth	spilast á {1}x núna, {2}x eftir; 2x er mjúkt
+plays at {1}x here	spilast á {1}x hér
+Made smaller, so this computer plays it smoothly.	Minnkað, svo þessi tölva spili það mjúklega.
+Still slow here: pick a smaller size.	Enn hægt hér: veldu minni stærð.
+SIDE BY SIDE	HLIÐ VIÐ HLIÐ

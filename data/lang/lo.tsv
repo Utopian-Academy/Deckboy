@@ -6901,3 +6901,8 @@ on: 8-bit SDR only	ເປີດ: ສະເພາະ 8-bit SDR
 on: failed	ເປີດ: ບໍ່ສຳເລັດ
 on: too slow here	ເປີດ: ຊ້າເກີນໄປຢູ່ນີ້
 {1} plays without live upscale until its next take: too slow for this graphics card	{1} ຫຼິ້ນໂດຍບໍ່ມີຂະຫຍາຍສົດຈົນກວ່າຈະເລີ່ມໃໝ່: ຊ້າເກີນໄປສຳລັບການ໌ດຈໍນີ້
+plays at {1}x now, {2}x after; 2x is smooth	ດຽວນີ້ຫຼິ້ນ {1}x, ຫຼັງຈາກນັ້ນ {2}x; 2x ຄືລຽບ
+plays at {1}x here	ຫຼິ້ນ {1}x ຢູ່ນີ້
+Made smaller, so this computer plays it smoothly.	ເຮັດໃຫ້ນ້ອຍລົງ ເພື່ອໃຫ້ຄອມພິວເຕີນີ້ຫຼິ້ນໄດ້ລຽບ.
+Still slow here: pick a smaller size.	ຍັງຊ້າຢູ່ນີ້: ເລືອກຂະໜາດນ້ອຍກວ່າ.
+SIDE BY SIDE	ຄຽງຂ້າງກັນ

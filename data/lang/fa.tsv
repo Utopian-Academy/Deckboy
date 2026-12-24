@@ -7010,3 +7010,8 @@ on: 8-bit SDR only	روشن: فقط 8-bit SDR
 on: failed	روشن: ناموفق بود
 on: too slow here	روشن: اینجا خیلی کند است
 {1} plays without live upscale until its next take: too slow for this graphics card	{1} تا پخش بعدی بدون بزرگ‌نمایی زنده پخش می‌شود: برای این کارت گرافیک خیلی کند است
+plays at {1}x now, {2}x after; 2x is smooth	اکنون {1}x پخش می‌شود، پس از آن {2}x؛ 2x روان است
+plays at {1}x here	اینجا {1}x پخش می‌شود
+Made smaller, so this computer plays it smoothly.	کوچک‌تر شد تا این رایانه روان پخشش کند.
+Still slow here: pick a smaller size.	هنوز اینجا کند است: اندازهٔ کوچک‌تری برگزینید.
+SIDE BY SIDE	کنار هم

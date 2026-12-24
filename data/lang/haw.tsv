@@ -6889,3 +6889,8 @@ on: 8-bit SDR only	ʻā: 8-bit SDR wale nō
 on: failed	ʻā: ua hāʻule
 on: too slow here	ʻā: lohi loa ma ʻaneʻi
 {1} plays without live upscale until its next take: too slow for this graphics card	Hoʻokani ʻia ʻo {1} me ka hoʻonui ola ʻole a hiki i ka hoʻomaka hou ʻana: lohi loa no kēia kāleka kiʻi
+plays at {1}x now, {2}x after; 2x is smooth	holo ma {1}x i kēia manawa, {2}x ma hope; maikaʻi ka 2x
+plays at {1}x here	holo ma {1}x ma ʻaneʻi
+Made smaller, so this computer plays it smoothly.	Hoʻemi ʻia, i holo maikaʻi ma kēia kamepiula.
+Still slow here: pick a smaller size.	Lohi nō ma ʻaneʻi: e koho i ka nui liʻiliʻi aʻe.
+SIDE BY SIDE	ʻAOʻAO MA KA ʻAOʻAO

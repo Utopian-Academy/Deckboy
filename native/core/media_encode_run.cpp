@@ -244,16 +244,23 @@ std::string shownFilter(const Facts& f, const std::string& table) {
 }
 
 Still stillOf(const std::string& path, const Facts& f, double at, const std::string& table, bool detail, int maxW, int maxH,
-              const Cancel& cancel) {
+              const Cancel& cancel, const Facts* like = nullptr) {
   Still s;
   if (f.width <= 0 || f.height <= 0) return s;
   std::string filter = shownFilter(f, table);
   if (!filter.empty()) filter += ',';
   const std::string matrix = f.rgb() || f.hdr() ? std::string() : ":in_color_matrix=" + readMatrix(f);
   if (detail && f.squarePixels) {
-    s.width = std::min(maxW, f.width);
-    s.height = std::min(maxH, f.height);
-    filter += "crop=" + std::to_string(s.width) + ":" + std::to_string(s.height) + ",scale=" + std::to_string(s.width) + ":" +
+    // The middle of the original at its own pixels, and of a copy that is a
+    // different size the same part, brought to the same size: side by side
+    // they have to show one thing.
+    const bool same = like && like->width > 0 && std::abs(like->width * static_cast<double>(f.height) / (like->height * static_cast<double>(f.width)) - 1.0) < 0.02;
+    const Facts& of = same ? *like : f;
+    s.width = std::min(maxW, of.width);
+    s.height = std::min(maxH, of.height);
+    const int cropW = std::clamp(static_cast<int>(std::lround(s.width * static_cast<double>(f.width) / of.width)), 1, f.width);
+    const int cropH = std::clamp(static_cast<int>(std::lround(s.height * static_cast<double>(f.height) / of.height)), 1, f.height);
+    filter += "crop=" + std::to_string(cropW) + ":" + std::to_string(cropH) + ",scale=" + std::to_string(s.width) + ":" +
               std::to_string(s.height) + ":out_range=full" + matrix;
   } else {
     const double k = std::min({1.0, static_cast<double>(maxW) / f.width, static_cast<double>(maxH) / f.height});
@@ -320,6 +327,150 @@ std::string hdrTable(const Facts& facts, const std::string& stateDir) {
   return ec ? std::string() : file.string();
 }
 
+double playbackSpeed(const std::string& path, double clipSeconds, const Cancel& cancel) {
+  const double each = clipSeconds > 0.0 ? std::min(3.0, clipSeconds) : 3.0;
+  const double start = clipSeconds > each ? (clipSeconds - each) * 0.4 : 0.0;
+  auto timed = [&](double seconds) {
+    const auto began = Clock::now();
+    ChildProcess proc;
+    if (!spawnPipeProcess(proc, {"ffmpeg", "-nostdin", "-v", "error", "-hwaccel", "auto", "-ss", number(start), "-t",
+                                 number(seconds), "-i", path, "-an", "-sn", "-dn", "-map", "0:v:0", "-f", "null", "-"})) {
+      return -1.0;
+    }
+    // At a playing clip's own priority, not an encode's: behind everything else
+    // on a busy desk it would come out several times slower than it plays.
+    std::array<char, 512> chunk {};
+    while (readSome(proc.readFd, chunk.data(), chunk.size()) > 0) {
+      if (stopped(cancel)) {
+        proc.stop();
+        return -1.0;
+      }
+    }
+    return proc.finish(15000) ? since(began) : -1.0;
+  };
+  // Opening the file and starting the video chip cost the same either way, so
+  // a very short run is taken off a longer one.
+  const double shortRun = timed(0.1);
+  if (shortRun < 0.0 || stopped(cancel)) return 0.0;
+  const double longRun = timed(each);
+  if (longRun < 0.0 || stopped(cancel)) return 0.0;
+  return (each - 0.1) / std::max(0.01, longRun - shortRun);
+}
+
+// ── Samples: a stretch of the clip made with the very same command ──
+
+namespace {
+
+struct Samples {
+  const std::string& source;
+  const Facts& facts;
+  const Machine& machine;
+  fs::path dir;
+  std::string mark;
+  const Cancel& cancel;
+  std::string encoder;     // the one that worked the first time
+  Phrase problem;
+
+  struct Made { bool ok = false; double seconds = 0.0, took = 0.0, bytes = 0.0; Plan plan; fs::path file; };
+
+  Made make(const Settings& settings, const Range& stretch) {
+    Made m;
+    std::error_code ec;
+    m.plan = planEncode(facts, settings, machine, source, "OUT", stretch);
+    m.seconds = stretch.seconds;
+    m.file = m.plan.sequence ? dir / ("try-" + mark) : dir / ("try-" + mark + "." + m.plan.extension);
+    const fs::path log = dir / ("try-" + mark + ".log");
+    for (const Attempt& attempt : m.plan.attempts) {
+      if (!encoder.empty() && attempt.encoder != encoder) continue;
+      if (m.plan.sequence) fs::create_directories(m.file, ec);
+      std::vector<std::string> args = attempt.args;
+      args.back() = m.plan.sequence ? (m.file / "f_%05d.png").string() : m.file.string();
+      const auto began = Clock::now();
+      m.ok = runEncoder(args, 0.0, log.string(), nullptr, cancel);
+      if (stopped(cancel)) break;
+      if (m.ok) {
+        encoder = attempt.encoder;
+        m.took = std::max(0.01, since(began) - 0.12);   // ffmpeg's own start, paid once and not a frame
+        break;
+      }
+      problem = failureReason(readFile(log));
+    }
+    fs::remove(log, ec);
+    if (!m.ok) return m;
+    problem = Phrase {};
+    if (m.plan.sequence) {
+      for (fs::directory_iterator it(m.file, ec), end; !ec && it != end; it.increment(ec)) {
+        m.bytes += static_cast<double>(fs::file_size(it->path(), ec));
+      }
+    } else {
+      m.bytes = static_cast<double>(fs::file_size(m.file, ec));
+    }
+    return m;
+  }
+};
+
+// The speed, or 0 when a deck played meanwhile: beside a running show every
+// clip is slow, and a picture must not be made smaller for that.
+double quietSpeed(const std::string& path, double seconds, const Cancel& busy, const Cancel& cancel) {
+  if (stopped(busy)) return 0.0;
+  const double speed = playbackSpeed(path, seconds, cancel);
+  return stopped(busy) ? 0.0 : speed;
+}
+
+// PLAY SMOOTHLY, KEPT: makes the stretch, times it on this computer, and goes
+// on to the next easier copy until one is smooth or none is left. The
+// last one made is still on the drive.
+struct Settled { Settings settings; Samples::Made made; double plays = 0.0; };
+Settled settle(Samples& samples, const Settings& asked, const Range& stretch, double playsNow, const Cancel& busy,
+               const std::function<void(const Settled&)>& tried = {}) {
+  Settled s;
+  s.settings = asked;
+  // The same codec at the same size plays like the original: when that is far
+  // from smooth there is no need to spend a slow encode on finding it out.
+  if (playsNow > 0.0 && playsNow < kSmoothSpeed * 0.7) {
+    const Plan same = planEncode(samples.facts, asked, samples.machine, samples.source, "OUT", stretch);
+    const std::string codec = same.formatId == "h265" ? "hevc" : same.formatId;
+    if (codec == samples.facts.codec && same.bits >= samples.facts.bits && same.width >= samples.facts.width) {
+      s.settings = easier(samples.facts, asked, asked, same, playsNow).value_or(asked);
+    }
+  }
+  for (int step = 0; step < 6 && !stopped(samples.cancel); ++step) {
+    s.made = samples.make(s.settings, stretch);
+    if (!s.made.ok || !mustPlayHere(asked) || !s.made.plan.video) return s;
+    s.plays = quietSpeed(s.made.file.string(), stretch.seconds, busy, samples.cancel);
+    if (tried) tried(s);
+    const auto next = easier(samples.facts, asked, s.settings, s.made.plan, s.plays);
+    if (!next || stopped(samples.cancel)) return s;
+    removeQuietly(s.made.file);
+    s.settings = *next;
+    samples.encoder.clear();   // another format, another encoder
+  }
+  return s;
+}
+
+// What settling changed, for the operator.
+void addSettledNotes(Plan& plan, const Settings& asked, const Settings& settled, double plays) {
+  if (settled.depth == Depth::Eight && asked.depth != Depth::Eight) {
+    plan.notes.insert(plan.notes.begin(), phrase("This format is 8-bit: smooth gradients may show steps."));
+  }
+  if (settled.width > 0 && asked.width <= 0) plan.notes.insert(plan.notes.begin(), phrase("Made smaller, so this computer plays it smoothly."));
+  if (plays > 0.0 && plays < kSmoothSpeed) plan.notes.insert(plan.notes.begin(), phrase("Still slow here: pick a smaller size."));
+}
+
+fs::path workFolder(const std::string& stateDir) {
+  std::error_code ec;
+  const fs::path dir = fs::path(stateDir) / "encoder";
+  fs::create_directories(dir, ec);
+  return dir;
+}
+
+std::string clockMark() { return std::to_string(Clock::now().time_since_epoch().count() % 100000000000ll); }
+
+// One second of a big picture says as much as two of a small one, and costs more.
+double stretchSeconds(const Plan& plan) { return plan.width * static_cast<double>(plan.height) > 3000000.0 ? 1.0 : 1.5; }
+
+}  // namespace
+
 EncodeResult encodeMedia(const EncodeJob& job, const Progress& progress, const Cancel& cancel) {
   EncodeResult r;
   const auto began = Clock::now();
@@ -341,9 +492,26 @@ EncodeResult encodeMedia(const EncodeJob& job, const Progress& progress, const C
   // or one left by a desk that lost its power, never share one.
   const std::string mark = std::to_string(std::chrono::system_clock::now().time_since_epoch().count() % 100000000000ll);
   const std::string partStem = ".deckboy-" + mark;
-  const Settings& settings = job.settings;
+  Settings settings = job.settledOn.value_or(job.settings);
+  r.plays = job.plays;
+  if (!job.settledOn && mustPlayHere(settings) && r.source.video && !stopped(job.busy)) {
+    // No trial has been here: a short stretch from the middle is timed first.
+    const Plan whole = planEncode(r.source, settings, machine, job.source, "OUT");
+    if (whole.problem.empty()) {
+      if (progress) progress->store(-1.0);
+      const double each = std::min(whole.seconds, stretchSeconds(whole));
+      Samples samples {job.source, r.source, machine, workFolder(job.stateDir), "job-" + clockMark(), cancel, {}, {}};
+      const Settled s = settle(samples, settings, {std::max(0.0, (whole.seconds - each) * 0.5), each},
+                               quietSpeed(job.source, r.source.seconds, job.busy, cancel), job.busy);
+      removeQuietly(s.made.file);
+      if (stopped(cancel)) return fail({});
+      settings = s.settings;
+      r.plays = s.plays;
+    }
+  }
   r.plan = planEncode(r.source, settings, machine, job.source, "OUT");
   if (!r.plan.problem.empty()) return fail(r.plan.problem);
+  addSettledNotes(r.plan, job.settings, settings, r.plays);
   const Plan& plan = r.plan;
 
   // ROOM ON THE DRIVE, before an hour is spent finding out. A measured size is
@@ -452,123 +620,88 @@ EncodeResult encodeMedia(const EncodeJob& job, const Progress& progress, const C
   return r;
 }
 
-Trial tryEncode(const std::string& source, const Settings& settings, const std::string& stateDir, double at, bool detail,
-                int maxWidth, int maxHeight, const Cancel& cancel, const TrialSoFar& soFar, bool onlyBefore) {
+Trial tryEncode(const TrialAsk& ask, const Cancel& cancel, const TrialSoFar& soFar) {
   Trial t;
+  const std::string& source = ask.source;
   t.source = probeFacts(source);
+  t.settled = ask.settings;
   if (stopped(cancel)) return t;
   Machine machine = thisMachine();
-  machine.lutFile = hdrTable(t.source, stateDir);
-  t.plan = planEncode(t.source, settings, machine, source, "OUT");
+  machine.lutFile = hdrTable(t.source, ask.stateDir);
+  t.plan = planEncode(t.source, ask.settings, machine, source, "OUT");
   if (!t.plan.problem.empty()) {
     t.problem = t.plan.problem;
     t.done = true;
     return t;
   }
   const double length = t.plan.seconds;
-  // THREE SHORT STRETCHES, the middle one where the operator is looking: one
+  // THREE SHORT STRETCHES, the first one where the operator is looking: one
   // place in a clip says little about its size. A short clip is tried whole.
   std::vector<Range> stretches;
-  const double look = std::clamp(at, 0.0, 1.0) * length;
-  if (length <= 5.0) {
+  const double look = std::clamp(ask.at, 0.0, 1.0) * length;
+  const double each = stretchSeconds(t.plan);
+  if (length <= each * 3.0) {
     stretches.push_back({0.0, length});
   } else {
-    const double each = t.plan.width * static_cast<double>(t.plan.height) > 3000000.0 ? 1.0 : 1.5;
     stretches.push_back({std::clamp(look, 0.0, length - each), each});
     for (const double m : {0.12, 0.62}) stretches.push_back({m * (length - each), each});
   }
-  std::error_code ec;
-  const fs::path dir = fs::path(stateDir) / "encoder";
-  fs::create_directories(dir, ec);
-  const std::string mark = std::to_string(Clock::now().time_since_epoch().count() % 100000000000ll);
-  const fs::path log = dir / ("try-" + mark + ".log");
   const Range& first = stretches.front();
   const double inside = std::clamp(look - first.start, 0.0, std::max(0.0, first.seconds - 0.1));
-  if (t.source.video) t.before = stillOf(source, t.source, first.start + inside, machine.lutFile, detail, maxWidth, maxHeight, cancel);
+  auto still = [&](const std::string& path, const Facts& facts, double at) {
+    return stillOf(path, facts, at, machine.lutFile, ask.detail, ask.maxWidth, ask.maxHeight, cancel, &t.source);
+  };
+  t.playsNow = ask.playsNow;
+  if (t.source.video) t.before = still(source, t.source, first.start + inside);
   if (soFar && !stopped(cancel)) soFar(t);
-  if (onlyBefore) return t;
+  if (ask.onlyBefore) return t;
+  if (t.playsNow <= 0.0 && mustPlayHere(ask.settings) && t.source.video) {
+    t.playsNow = quietSpeed(source, t.source.seconds, ask.busy, cancel);
+  }
 
-  double seconds = 0.0, took = 0.0;
-  double bytes = 0.0;
-  auto reckon = [&]() {
-    if (seconds <= 0.0) return;
+  Samples samples {source, t.source, machine, workFolder(ask.stateDir), clockMark(), cancel, {}, {}};
+  double seconds = 0.0, took = 0.0, bytes = 0.0;
+  auto count = [&](const Samples::Made& made) {
+    seconds += made.seconds;
+    took += made.took;
+    bytes += made.bytes;
     t.bytes = static_cast<std::uint64_t>(bytes / seconds * length);
     // The check afterwards reads the file back: about a tenth again.
     t.encodeSeconds = took / seconds * length * 1.1 + 1.0;
   };
-  for (std::size_t i = 0; i < stretches.size() && !stopped(cancel); ++i) {
-    const Plan piece = planEncode(t.source, settings, machine, source, "OUT", stretches[i]);
-    const fs::path file = piece.sequence ? dir / ("try-" + mark) : dir / ("try-" + mark + "." + piece.extension);
-    bool ok = false;
-    for (const Attempt& attempt : piece.attempts) {
-      if (!t.encoder.empty() && attempt.encoder != t.encoder) continue;   // the one that worked the first time
-      if (piece.sequence) fs::create_directories(file, ec);
-      std::vector<std::string> args = attempt.args;
-      args.back() = piece.sequence ? (file / "f_%05d.png").string() : file.string();
-      const auto began = Clock::now();
-      ok = runEncoder(args, 0.0, log.string(), nullptr, cancel);
-      if (stopped(cancel)) break;
-      if (ok) {
-        t.encoder = attempt.encoder;
-        took += std::max(0.01, since(began) - 0.12);   // ffmpeg's own start, paid once and not a frame
-        break;
-      }
-      t.problem = failureReason(readFile(log));
+  // Each copy that is tried shows while the next one is made.
+  auto show = [&](const Settled& s) {
+    t.settled = s.settings;
+    t.playsAfter = s.plays;
+    t.encoder = samples.encoder;
+    t.plan = planEncode(t.source, s.settings, machine, source, "OUT");
+    addSettledNotes(t.plan, ask.settings, s.settings, s.plays);
+    if (s.made.plan.video) {
+      const std::string shown = s.made.plan.sequence ? (s.made.file / "f_00001.png").string() : s.made.file.string();
+      t.after = still(shown, probeFacts(shown), s.made.plan.sequence ? 0.0 : inside);
     }
-    if (ok) {
-      t.problem.clear();
-      seconds += stretches[i].seconds;
-      if (piece.sequence) {
-        for (fs::directory_iterator it(file, ec), end; !ec && it != end; it.increment(ec)) {
-          bytes += static_cast<double>(fs::file_size(it->path(), ec));
-        }
-      } else {
-        bytes += static_cast<double>(fs::file_size(file, ec));
-      }
-      if (i == 0 && piece.video) {
-        const std::string shown = piece.sequence ? (file / "f_00001.png").string() : file.string();
-        const Facts made = probeFacts(shown);
-        t.after = stillOf(shown, made, piece.sequence ? 0.0 : inside, machine.lutFile, detail, maxWidth, maxHeight, cancel);
-      }
+  };
+  const Settled s = settle(samples, ask.settings, first, t.playsNow, ask.busy, [&](const Settled& tried) {
+    show(tried);
+    if (soFar && !stopped(cancel)) soFar(t);
+  });
+  if (s.made.ok) {
+    if (!mustPlayHere(ask.settings) || !s.made.plan.video) show(s);
+    count(s.made);
+    removeQuietly(s.made.file);
+    if (soFar && !stopped(cancel)) soFar(t);
+    for (std::size_t i = 1; i < stretches.size() && !stopped(cancel); ++i) {
+      const Samples::Made made = samples.make(s.settings, stretches[i]);
+      if (made.ok) count(made);
+      removeQuietly(made.file);
+      if (!made.ok) break;
     }
-    removeQuietly(file);
-    if (!ok) break;
-    reckon();
-    if (i == 0 && soFar && !stopped(cancel)) soFar(t);
   }
-  fs::remove(log, ec);
+  removeQuietly(s.made.file);
+  t.problem = samples.problem;
   if (stopped(cancel)) return t;
   t.done = true;
   return t;
-}
-
-double playbackSpeed(const std::string& path, double clipSeconds, const Cancel& cancel) {
-  const double each = clipSeconds > 0.0 ? std::min(3.0, clipSeconds) : 3.0;
-  const double start = clipSeconds > each ? (clipSeconds - each) * 0.4 : 0.0;
-  auto timed = [&](double seconds) {
-    const auto began = Clock::now();
-    ChildProcess proc;
-    if (!spawnPipeProcess(proc, {"ffmpeg", "-nostdin", "-v", "error", "-hwaccel", "auto", "-ss", number(start), "-t",
-                                 number(seconds), "-i", path, "-an", "-sn", "-dn", "-map", "0:v:0", "-f", "null", "-"})) {
-      return -1.0;
-    }
-    proc.lowerPriority();
-    std::array<char, 512> chunk {};
-    while (readSome(proc.readFd, chunk.data(), chunk.size()) > 0) {
-      if (stopped(cancel)) {
-        proc.stop();
-        return -1.0;
-      }
-    }
-    return proc.finish(15000) ? since(began) : -1.0;
-  };
-  // Opening the file and starting the video chip cost the same either way, so
-  // a very short run is taken off a longer one.
-  const double shortRun = timed(0.1);
-  if (shortRun < 0.0 || stopped(cancel)) return 0.0;
-  const double longRun = timed(each);
-  if (longRun < 0.0 || stopped(cancel)) return 0.0;
-  return (each - 0.1) / std::max(0.01, longRun - shortRun);
 }
 
 }  // namespace deckboy::encode

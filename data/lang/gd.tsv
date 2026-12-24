@@ -6987,3 +6987,8 @@ on: 8-bit SDR only	air: SDR 8-bit a-mhàin
 on: failed	air: dh'fhàillig e
 on: too slow here	air: ro shlaodach an-seo
 {1} plays without live upscale until its next take: too slow for this graphics card	Tha {1} a' cluich gun mheudachadh beò gus an tòisichear a-rithist e: ro shlaodach dhan chairt ghrafaigean seo
+plays at {1}x now, {2}x after; 2x is smooth	a' cluich aig {1}x an-dràsta, {2}x às dèidh; tha 2x rèidh
+plays at {1}x here	a' cluich aig {1}x an-seo
+Made smaller, so this computer plays it smoothly.	Air a dhèanamh nas lugha, gus an cluich an coimpiutair seo gu rèidh e.
+Still slow here: pick a smaller size.	Fhathast slaodach an-seo: tagh meud nas lugha.
+SIDE BY SIDE	TAOBH RI TAOBH

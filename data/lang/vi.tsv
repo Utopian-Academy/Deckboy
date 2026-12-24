@@ -6974,3 +6974,8 @@ on: 8-bit SDR only	bật: chỉ SDR 8-bit
 on: failed	bật: thất bại
 on: too slow here	bật: quá chậm ở đây
 {1} plays without live upscale until its next take: too slow for this graphics card	{1} phát mà không phóng to trực tiếp cho đến lần phát tiếp theo: quá chậm với card đồ họa này
+plays at {1}x now, {2}x after; 2x is smooth	chạy {1}x lúc này, {2}x sau đó; 2x là mượt
+plays at {1}x here	chạy {1}x ở đây
+Made smaller, so this computer plays it smoothly.	Đã thu nhỏ để máy này phát mượt.
+Still slow here: pick a smaller size.	Ở đây vẫn chậm: chọn kích thước nhỏ hơn.
+SIDE BY SIDE	CẠNH NHAU

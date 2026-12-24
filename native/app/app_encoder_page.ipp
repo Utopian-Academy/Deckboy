@@ -35,6 +35,7 @@
     std::string line;   // in the operator's language, made once
     std::string reason; // the English one, for STATUS ENCODER
     deckboy::encode::Settings settings;
+    double plays = 0.0; // how many times faster than real time the copy decodes here; 0 when not timed
     // The cues it is for, and where they stand.
     std::vector<std::string> cueIds;
     enum class Use { None, Waiting, Switched, Original } use = Use::None;
@@ -45,14 +46,22 @@
     bool done = false, toast = false;
     std::string name, file;
   };
-  static constexpr double kSmoothDecodeSpeed = 2.0;   // room for a second clip, and for everything else
 
   std::vector<EncoderPresetRow> encoderPresets_;
   std::vector<EncoderWatch> encoderWatches_;
   std::vector<EncoderDone> encoderDone_;                                  // newest first
   std::vector<std::string> encoderFiles_;                                 // added to convert, not in the show
   std::map<std::string, deckboy::encode::Settings> encoderOwnSettings_;   // a clip's own, by its file
-  std::map<std::string, std::pair<std::uint64_t, double>> encoderMeasured_;   // a trial's bytes and seconds
+  // What a trial found, by the clip and its settings.
+  struct EncoderMeasured {
+    std::uint64_t bytes = 0;
+    double seconds = 0.0;
+    std::optional<deckboy::encode::Settings> settledOn;   // what plays smoothly here, when that was timed
+    double plays = 0.0;
+  };
+  std::map<std::string, EncoderMeasured> encoderMeasured_;
+  // Whether a deck plays, for the workers: a timing beside a show means nothing.
+  std::shared_ptr<std::atomic<bool>> encoderDeskPlays_ = std::make_shared<std::atomic<bool>>(false);
   std::map<std::string, double> encoderPace_;   // seconds of work for a megapixel, by format: what jobs took
   std::map<std::string, PlayTest> playTests_;
   std::future<double> playTestRun_;
@@ -190,7 +199,7 @@
     }
     if (job.direction != 0 || job.upscale) return -1.0;
     const auto seen = encoderMeasured_.find(encoderMeasureKey(job.sourceFile, job.settings));
-    if (seen != encoderMeasured_.end() && seen->second.second > 0.0) return seen->second.second;
+    if (seen != encoderMeasured_.end() && seen->second.seconds > 0.0) return seen->second.seconds;
     const auto pace = encoderPace_.find(job.settings.goal + "/" + job.settings.formatId);
     return pace != encoderPace_.end() && job.megapixels > 0.0 ? pace->second * job.megapixels : -1.0;
   }
@@ -274,6 +283,8 @@
     const EncoderFormat* format = encoderFormatById(r.plan.formatId);
     done.line = deckboy::core::i18n::format("{1} by {2}, {3} to {4}, checked", {format ? format->label : r.plan.formatId,
                                             deckboy::encode::encoderName(r.encoder), encoderBytes(r.source.bytes), encoderBytes(r.bytes)});
+    done.plays = r.plays;
+    if (r.plays > 0.0) done.line += "; " + deckboy::core::i18n::format("plays at {1}x here", {fmtFloat(r.plays, 1)});
     if (job.megapixels > 0.0) encoderPace_[job.settings.goal + "/" + job.settings.formatId] = r.tookSeconds / job.megapixels;
     showLog("ENCODER", job.label + " -> " + r.dest + " (" + r.encoder + ")");
     if (!job.keepsOriginal) unreadablePaths_.erase(job.sourcePath);
@@ -466,7 +477,7 @@
       if (test != playTests_.end() && !cancelled) {
         test->second.done = true;
         test->second.speed = speed;
-        if (test->second.toast && speed > 0.0 && speed < kSmoothDecodeSpeed) {
+        if (test->second.toast && speed > 0.0 && speed < deckboy::encode::kSmoothSpeed) {
           triggerToastTranslated(deckboy::core::i18n::format("\"{1}\" may not play smoothly here: see Settings > Encoder",
                                                              {test->second.name}), ToastKind::Warning, kToastReadableMs);
         }
@@ -534,13 +545,16 @@
   std::string encoderSubjectPath_;    // how the show names it; empty when it is not in the show
   double encoderLookAt_ = 0.5;        // where in the clip
   bool encoderLookClose_ = false;     // its own pixels instead of the whole picture
+  bool encoderCompare_ = false;       // one large picture, the copy over the original, instead of two
+  double encoderSplit_ = 0.5;         // where the one ends and the other begins
+  SDL_Point encoderStillBox_ {640, 360};   // the room a picture has on the page
   std::future<deckboy::encode::Trial> encoderTrialRun_;
   std::shared_ptr<std::atomic<bool>> encoderTrialCancel_;
   deckboy::encode::Trial encoderTrial_;      // not `done` while the rest of it is still being tried
   struct EncoderTrialNews { std::mutex mutex; bool fresh = false; deckboy::encode::Trial trial; };
   std::shared_ptr<EncoderTrialNews> encoderTrialNews_;
   bool encoderTrialLooks_ = false;           // this run only fetches the picture before: the queue is at work
-  std::string encoderTrialKey_, encoderTrialRunningKey_, encoderTrialWantedKey_;
+  std::string encoderTrialKey_, encoderTrialRunningKey_, encoderTrialWantedKey_, encoderTrialFile_;
   Uint64 encoderTrialWantedAt_ = 0;
   Uint64 encoderPageDrawnAt_ = 0;
   SDL_Texture* encoderBeforeTex_ = nullptr;
@@ -578,9 +592,16 @@
       const bool cancelled = encoderTrialCancel_ && encoderTrialCancel_->load();
       if (t.done && !cancelled) {
         takeEncoderTrial(std::move(t));
+        for (auto& [path, test] : playTests_) {   // the play test this clip was still waiting for
+          if (test.done || test.file != encoderTrialFile_ || encoderTrial_.playsNow <= 0.0) continue;
+          test.done = true;
+          test.speed = encoderTrial_.playsNow;
+        }
         if (encoderTrial_.bytes > 0) {
           const std::string measured = encoderTrialRunningKey_.substr(0, encoderTrialRunningKey_.rfind("|@"));
-          encoderMeasured_[measured] = {encoderTrial_.bytes, encoderTrial_.encodeSeconds};
+          EncoderMeasured found {encoderTrial_.bytes, encoderTrial_.encodeSeconds, std::nullopt, encoderTrial_.playsAfter};
+          if (found.plays > 0.0) found.settledOn = encoderTrial_.settled;
+          encoderMeasured_[measured] = std::move(found);
         }
       }
       encoderTrialRunningKey_.clear();
@@ -589,8 +610,9 @@
     const bool looking = settingsOpen_ && settingsTab_ == 5 && now - encoderPageDrawnAt_ < 1000;
     std::string want;
     if (looking && !encoderSubject_.empty()) {
-      char at[32];
-      std::snprintf(at, sizeof(at), "|@%.3f%s", encoderLookAt_, encoderLookClose_ ? "c" : "");
+      char at[64];
+      std::snprintf(at, sizeof(at), "|@%.3f", encoderLookAt_);
+      if (encoderLookClose_) std::snprintf(at, sizeof(at), "|@%.3fc%dx%d", encoderLookAt_, encoderStillBox_.x, encoderStillBox_.y);
       want = encoderMeasureKey(encoderSubject_, encoderSettingsFor(encoderSubject_)) + at;
     }
     if (want != encoderTrialWantedKey_) {
@@ -609,19 +631,33 @@
     encoderTrialRunningKey_ = want;
     encoderTrialCancel_ = std::make_shared<std::atomic<bool>>(false);
     encoderTrialNews_ = std::make_shared<EncoderTrialNews>();
-    encoderTrialRun_ = std::async(std::launch::async,
-      [file = encoderSubject_, settings = encoderSettingsFor(encoderSubject_), state = Paths::stateDir().string(),
-       at = encoderLookAt_, close = encoderLookClose_, cancel = encoderTrialCancel_, news = encoderTrialNews_, looks = encoderTrialLooks_]() {
-        return deckboy::encode::tryEncode(file, settings, state, at, close, 640, 360, cancel, [&news](const deckboy::encode::Trial& soFar) {
-          std::lock_guard<std::mutex> lock(news->mutex);
-          news->trial = soFar;
-          news->fresh = true;
-        }, looks);
+    deckboy::encode::TrialAsk ask;
+    ask.source = encoderTrialFile_ = encoderSubject_;
+    ask.settings = encoderSettingsFor(encoderSubject_);
+    ask.stateDir = Paths::stateDir().string();
+    ask.at = encoderLookAt_;
+    ask.detail = encoderLookClose_;
+    if (encoderLookClose_) {   // pixel for pixel, so exactly what there is room for
+      ask.maxWidth = std::max(16, encoderStillBox_.x);
+      ask.maxHeight = std::max(16, encoderStillBox_.y);
+    }
+    ask.onlyBefore = encoderTrialLooks_;
+    ask.busy = encoderDeskPlays_;
+    for (const auto& [path, test] : playTests_) {
+      if (test.done && test.file == encoderSubject_) ask.playsNow = test.speed;
+    }
+    encoderTrialRun_ = std::async(std::launch::async, [ask, cancel = encoderTrialCancel_, news = encoderTrialNews_]() {
+      return deckboy::encode::tryEncode(ask, cancel, [&news](const deckboy::encode::Trial& soFar) {
+        std::lock_guard<std::mutex> lock(news->mutex);
+        news->trial = soFar;
+        news->fresh = true;
       });
+    });
   }
 
   // Once a tick, from the update loop.
   void serviceEncoder() {
+    encoderDeskPlays_->store(anythingPlaying());
     pumpConversionQueue();
     serviceCueSwitches();
     servicePlayTests();
@@ -968,32 +1004,68 @@
 
   // A picture in its frame, whole and unstretched; squares show through where
   // the clip does.
-  void drawEncoderStill(const SDL_Rect& frame, const char* title, SDL_Texture* texture, SDL_Point size, const std::string& instead) {
-    drawUIPanel(frame, pal.deep, pal.deep, pal.mid);
-    const int lineH = std::max(uiScaled(16), textLineHeight(fontSmall_));
-    const SDL_Rect inside {frame.x + uiScaled(3), frame.y + uiScaled(3), frame.w - uiScaled(6), frame.h - uiScaled(6)};
-    if (texture && size.x > 0 && size.y > 0) {
-      const double k = std::min(inside.w / static_cast<double>(size.x), inside.h / static_cast<double>(size.y));
-      const int w = std::max(1, static_cast<int>(size.x * k)), h = std::max(1, static_cast<int>(size.y * k));
-      const SDL_Rect at {inside.x + (inside.w - w) / 2, inside.y + (inside.h - h) / 2, w, h};
-      const int square = uiScaled(8);
-      if (encoderTrial_.source.alpha) {
-        for (int y = 0; y < h; y += square) {
-          for (int x = 0; x < w; x += square) {
-            Primitives::fillRect(controlRenderer_, SDL_Rect {at.x + x, at.y + y, std::min(square, w - x), std::min(square, h - y)},
-                                 ((x / square + y / square) & 1) ? pal.mid : pal.dark);
-          }
+  // One picture, fitted into `inside`, over the squares that mean see-through.
+  void drawEncoderPicture(const SDL_Rect& inside, SDL_Texture* texture, SDL_Point size) {
+    const double k = std::min(inside.w / static_cast<double>(size.x), inside.h / static_cast<double>(size.y));
+    const int w = std::max(1, static_cast<int>(size.x * k)), h = std::max(1, static_cast<int>(size.y * k));
+    const SDL_Rect at {inside.x + (inside.w - w) / 2, inside.y + (inside.h - h) / 2, w, h};
+    const int square = uiScaled(8);
+    if (encoderTrial_.source.alpha) {
+      for (int y = 0; y < h; y += square) {
+        for (int x = 0; x < w; x += square) {
+          Primitives::fillRect(controlRenderer_, SDL_Rect {at.x + x, at.y + y, std::min(square, w - x), std::min(square, h - y)},
+                               ((x / square + y / square) & 1) ? pal.mid : pal.dark);
         }
       }
-      const SDL_FRect to {static_cast<float>(at.x), static_cast<float>(at.y), static_cast<float>(at.w), static_cast<float>(at.h)};
-      SDL_RenderTexture(controlRenderer_, texture, nullptr, &to);
-    } else if (!instead.empty()) {
-      drawCenteredTextSafe(controlRenderer_, fontSmall_, inside, instead, paletteInkOnFill(pal.deep));
     }
+    const SDL_FRect to {static_cast<float>(at.x), static_cast<float>(at.y), static_cast<float>(at.w), static_cast<float>(at.h)};
+    SDL_RenderTexture(controlRenderer_, texture, nullptr, &to);
+  }
+
+  void drawEncoderTag(int x, int y, const char* title, bool fromRight) {
     const int tagW = measuredTextWidth(fontSmall_, title) + uiScaled(12);
-    const SDL_Rect tag {frame.x + uiScaled(3), frame.y + uiScaled(3), tagW, lineH + uiScaled(2)};
+    const SDL_Rect tag {fromRight ? x - tagW : x, y, tagW, std::max(uiScaled(16), textLineHeight(fontSmall_)) + uiScaled(2)};
     Primitives::fillRect(controlRenderer_, tag, pal.dark);
     drawCenteredTextSafe(controlRenderer_, fontSmall_, tag, title, paletteInkOnFill(pal.dark));
+  }
+
+  SDL_Rect encoderStillInside(const SDL_Rect& frame) const {
+    return SDL_Rect {frame.x + uiScaled(3), frame.y + uiScaled(3), frame.w - uiScaled(6), frame.h - uiScaled(6)};
+  }
+
+  void drawEncoderStill(const SDL_Rect& frame, const char* title, SDL_Texture* texture, SDL_Point size, const std::string& instead) {
+    drawUIPanel(frame, pal.deep, pal.deep, pal.mid);
+    const SDL_Rect inside = encoderStillInside(frame);
+    if (texture && size.x > 0 && size.y > 0) drawEncoderPicture(inside, texture, size);
+    else if (!instead.empty()) drawCenteredTextSafe(controlRenderer_, fontSmall_, inside, instead, paletteInkOnFill(pal.deep));
+    drawEncoderTag(inside.x, inside.y, title, false);
+  }
+
+  // The two in one place: the original left of the line, the copy right of it.
+  // The line goes where the pointer goes.
+  void drawEncoderCompare(const SDL_Rect& frame, SDL_Texture* before, SDL_Texture* after, const std::string& instead) {
+    drawUIPanel(frame, pal.deep, pal.deep, pal.mid);
+    const SDL_Rect inside = encoderStillInside(frame);
+    if (pointInRect(mouseX_, mouseY_, inside)) encoderSplit_ = (mouseX_ - inside.x) / static_cast<double>(std::max(1, inside.w));
+    const int line = inside.x + static_cast<int>(inside.w * std::clamp(encoderSplit_, 0.0, 1.0));
+    SDL_Rect outer {};
+    const bool clipped = SDL_RenderClipEnabled(controlRenderer_);
+    if (clipped) SDL_GetRenderClipRect(controlRenderer_, &outer);
+    const SDL_Rect left {inside.x, inside.y, line - inside.x, inside.h}, right {line, inside.y, inside.x + inside.w - line, inside.h};
+    if (before && encoderBeforeSize_.x > 0 && left.w > 0) {
+      SDL_SetRenderClipRect(controlRenderer_, &left);
+      drawEncoderPicture(inside, before, encoderBeforeSize_);
+    }
+    if (after && encoderAfterSize_.x > 0 && right.w > 0) {
+      SDL_SetRenderClipRect(controlRenderer_, &right);
+      drawEncoderPicture(inside, after, encoderAfterSize_);
+    }
+    SDL_SetRenderClipRect(controlRenderer_, clipped ? &outer : nullptr);
+    if (!before && left.w > uiScaled(40)) drawCenteredTextSafe(controlRenderer_, fontSmall_, left, instead, paletteInkOnFill(pal.deep));
+    if (!after && right.w > uiScaled(40)) drawCenteredTextSafe(controlRenderer_, fontSmall_, right, instead, paletteInkOnFill(pal.deep));
+    Primitives::fillRect(controlRenderer_, SDL_Rect {line - uiScaled(1), inside.y, uiScaled(2), inside.h}, pal.light);
+    drawEncoderTag(inside.x, inside.y, "BEFORE", false);
+    drawEncoderTag(inside.x + inside.w, inside.y, "AFTER", true);
   }
 
   // A small button that is as wide as its words; returns the x after it.
@@ -1062,6 +1134,9 @@
     }
     return lines;
   }
+
+  // The settings under the pictures: five rows of two, and the row above them.
+  int encoderSettingsHeight(int rowH, int gap) const { return 5 * (rowH + uiScaled(3)) + rowH + gap; }
 
   void drawEncoderPage(const SDL_Rect& content) {
     using namespace deckboy::encode;
@@ -1176,17 +1251,33 @@
       const int stillH = std::min(stillW * 9 / 16, uiScaled(250));
       const std::string wait = encoderSubject_.empty() ? std::string("pick a clip") : queueWorks ? "waits for the queue" : "trying a few seconds of it...";
       const bool sameClip = encoderTrialKey_.rfind(encoderSubject_ + "|", 0) == 0;
-      drawEncoderStill(SDL_Rect {rightX, ry, stillW, stillH}, "BEFORE", sameClip ? encoderBeforeTex_ : nullptr, encoderBeforeSize_, wait);
-      drawEncoderStill(SDL_Rect {rightX + stillW + gap, ry, stillW, stillH}, "AFTER", trialShown ? encoderAfterTex_ : nullptr, encoderAfterSize_,
-                       trialShown && !encoderTrial_.problem.empty() ? sayPhrase(encoderTrial_.problem) : wait);
-      ry += stillH + uiScaled(4);
+      // One large picture takes the room above the settings, less the words under it.
+      const int largeH = std::min(rightW * 9 / 16, actionY - gap - encoderSettingsHeight(rowH, gap) - ry - rowH - uiScaled(10) - 5 * (lineH + uiScaled(1)));
+      const bool largeFits = largeH > stillH * 5 / 4;
+      const bool large = encoderCompare_ && largeFits;
+      SDL_Texture* before = sameClip ? encoderBeforeTex_ : nullptr;
+      SDL_Texture* after = trialShown ? encoderAfterTex_ : nullptr;
+      const std::string noAfter = trialShown && !encoderTrial_.problem.empty() ? sayPhrase(encoderTrial_.problem) : wait;
+      const SDL_Rect both {rightX, ry, rightW, large ? largeH : stillH};
+      if (large) {
+        drawEncoderCompare(both, before, after, noAfter);
+      } else {
+        drawEncoderStill(SDL_Rect {rightX, ry, stillW, stillH}, "BEFORE", before, encoderBeforeSize_, wait);
+        drawEncoderStill(SDL_Rect {rightX + stillW + gap, ry, stillW, stillH}, "AFTER", after, encoderAfterSize_, noAfter);
+      }
+      const SDL_Rect room = encoderStillInside(large ? both : SDL_Rect {rightX, ry, stillW, stillH});
+      encoderStillBox_ = {room.w, room.h};
+      if (largeFits) encoderHit(both, large ? "SIDE BY SIDE" : "COMPARE", [this]() { encoderCompare_ = !encoderCompare_; });
+      ry += both.h + uiScaled(4);
       // Where in the clip, and how close.
       const std::string close = encoderLookClose_ ? "WHOLE PICTURE" : "CLOSE UP";
       const int closeW = measuredTextWidth(fontSmall_, close) + uiScaled(18);
       const std::string moment = subject && subject->seconds > 0.0 ? encoderClock(subject->seconds * encoderLookAt_) : std::string();
       const int momentW = moment.empty() ? 0 : measuredTextWidth(fontSmall_, "00:00:00") + uiScaled(8);
       if (momentW > 0) drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {rightX, ry, momentW, rowH - uiScaled(4)}, moment, ink, false);
-      const SDL_Rect bar {rightX + momentW, ry, rightW - momentW - closeW - gap, rowH - uiScaled(4)};
+      const std::string view = large ? "SIDE BY SIDE" : "COMPARE";
+      const int viewW = largeFits ? measuredTextWidth(fontSmall_, view) + uiScaled(18) + gap : 0;
+      const SDL_Rect bar {rightX + momentW, ry, rightW - momentW - closeW - gap - viewW, rowH - uiScaled(4)};
       drawUIPanel(bar, pal.mid, pal.deep, pal.light);
       const int knobW = uiScaled(10);
       const SDL_Rect knob {bar.x + uiScaled(2) + static_cast<int>((bar.w - knobW - uiScaled(4)) * encoderLookAt_), bar.y + uiScaled(2), knobW,
@@ -1197,6 +1288,7 @@
       });
       encoderButton(bar.x + bar.w + gap, ry, bar.h, close, encoderLookClose_, "",
                     [this]() { encoderLookClose_ = !encoderLookClose_; });
+      if (largeFits) encoderButton(bar.x + bar.w + gap + closeW + gap, ry, bar.h, view, large, "", [this]() { encoderCompare_ = !encoderCompare_; });
       ry += rowH + uiScaled(2);
     }
     // What it is, what it becomes, and what that costs.
@@ -1221,6 +1313,11 @@
           line("AFTER", becomes + "  " + deckboy::core::i18n::format("about {1}", {encoderBytes(t.bytes)}));
           line("", deckboy::core::i18n::format("about {1} to make, by {2}; {3} free on the drive",
                                                {encoderClock(t.encodeSeconds), encoderName(t.encoder), encoderFreeSpace(conversionFolder(s))}));
+        }
+        if (t.playsAfter > 0.0) {
+          const std::string after = fmtFloat(t.playsAfter, 1);
+          line("", t.playsNow > 0.0 ? deckboy::core::i18n::format("plays at {1}x now, {2}x after; 2x is smooth", {fmtFloat(t.playsNow, 1), after})
+                                    : deckboy::core::i18n::format("plays at {1}x here", {after}));
         }
         std::vector<std::string> notes;
         for (const auto& note : p.notes) notes.push_back(sayPhrase(note));
@@ -1252,7 +1349,12 @@
         : (format ? std::string(format->label) : s.formatId);
       cells.push_back({"Format", "encoder.format", shownFormat, !s.formatId.empty(), [this](const SDL_Rect& r) { openEncoderFormat(r); }});
       cells.push_back({"Quality", "encoder.quality", encoderQualityWord(s, formatId), s.rate != Rate::Auto, [this](const SDL_Rect& r) { openEncoderQuality(r); }});
-      cells.push_back({"Size", "encoder.size", s.width > 0 ? std::to_string(s.width) + "x" + std::to_string(s.height) : std::string("As it is"), s.width > 0,
+      // A size the job had to pick shows as its pick, not as what was asked.
+      std::string shownSize = s.width > 0 ? std::to_string(s.width) + "x" + std::to_string(s.height) : std::string("As it is");
+      if (s.width <= 0 && trialShown && encoderTrial_.settled.width > 0) {
+        shownSize = deckboy::core::i18n::translate("The job picks") + ": " + std::to_string(encoderTrial_.plan.width) + "x" + std::to_string(encoderTrial_.plan.height);
+      }
+      cells.push_back({"Size", "encoder.size", shownSize, s.width > 0,
                        [this](const SDL_Rect& r) { openEncoderSize(r); }});
       static const std::vector<std::pair<std::string, std::string>> kShapes {
         {"fit", "Whole picture, no bars"}, {"bars", "Whole picture, black bars"}, {"fill", "Fill it, cut the edges"}, {"stretch", "Stretch it"}};
@@ -1271,7 +1373,11 @@
                                      {"50", "50"}, {"59.94", "59.94"}, {"60", "60"}}, fps > 0.0 ? number(fps, 3) : "source");
       }});
       const std::string colour = s.depth == Depth::Ten ? "10" : s.depth == Depth::Eight ? "8" : s.colour == Colour::Sdr ? "sdr" : "auto";
-      cells.push_back({"Color", "encoder.colour", wordOf(kColours, colour), colour != "auto", [this, colour](const SDL_Rect& r) {
+      // Like the size: eight bits that the job settled on, not the setting it could not keep.
+      const bool settledOnEight = colour == "auto" && trialShown && encoderTrial_.settled.depth == Depth::Eight;
+      const std::string shownColour = settledOnEight ? deckboy::core::i18n::translate("The job picks") + ": " + deckboy::core::i18n::translate(wordOf(kColours, "8"))
+                                                     : wordOf(kColours, colour);
+      cells.push_back({"Color", "encoder.colour", shownColour, colour != "auto", [this, colour](const SDL_Rect& r) {
         openDropdown("encoder.colour", r, kColours, colour, [this](const std::string& v) {
           changeEncoder([&](auto& e) {
             e.colour = v == "sdr" || v == "8" ? Colour::Sdr : Colour::Auto;
@@ -1304,8 +1410,7 @@
           });
         });
       }});
-      const int rows = (static_cast<int>(cells.size()) + cols - 1) / cols;
-      const int blockH = rows * (rowH + uiScaled(3)) + rowH + gap;
+      const int blockH = encoderSettingsHeight(rowH, gap);
       int sy = std::max(ry + uiScaled(2), actionY - gap - blockH);
       // Whose settings these are, and the presets.
       int sx = rightX;
@@ -1381,6 +1486,34 @@
     }
   }
 
+  // The signs on a row's buttons, drawn rather than typed: a font's own arrow
+  // or pause mark is a different size in every language's face.
+  enum class EncoderSign { Earlier, Hold, Release, Remove };
+  void drawEncoderSign(const SDL_Rect& r, EncoderSign what, SDL_Color ink) {
+    const int n = std::max(3, std::min(r.w, r.h) * 5 / 22);   // half its size
+    const int cx = r.x + r.w / 2, cy = r.y + r.h / 2, thick = std::max(2, n / 2);
+    auto block = [&](int x, int y, int w, int h) { Primitives::fillRect(controlRenderer_, SDL_Rect {x, y, w, h}, ink); };
+    switch (what) {
+      case EncoderSign::Hold:
+        block(cx - n + 1, cy - n, thick, n * 2);
+        block(cx + n - 1 - thick, cy - n, thick, n * 2);
+        break;
+      case EncoderSign::Release:
+        for (int k = 0; k < n * 2; ++k) block(cx - n + k, cy - n + k / 2, 1, (n - k / 2) * 2);
+        break;
+      case EncoderSign::Earlier:
+        for (int k = 0; k <= n; ++k) block(cx - k, cy - n + k, k * 2 + 1, 1);
+        block(cx - thick / 2, cy, thick, n);
+        break;
+      case EncoderSign::Remove:
+        for (int k = -n; k < n; ++k) {
+          block(cx + k, cy + k, thick, 1);
+          block(cx - k - 1, cy + k, thick, 1);
+        }
+        break;
+    }
+  }
+
   // The list's rows: two lines each, the name and what matters about it, with
   // that row's own buttons at the right.
   void drawEncoderList(const SDL_Rect& list, const std::vector<EncoderClip>& clips) {
@@ -1428,6 +1561,14 @@
         hit(r, tip, std::move(press));
         right = r.x - uiScaled(4);
       };
+      auto sign = [&](EncoderSign what, const char* tip, std::function<void()> press) {
+        const int side = lineH + uiScaled(6);
+        const SDL_Rect r {right - side - uiScaled(4), row.y + (row.h - side) / 2, side + uiScaled(4), side};
+        drawSettingsStateFill(r, false);
+        drawEncoderSign(r, what, settingsStateInk(false));
+        hit(r, tip, std::move(press));
+        right = r.x - uiScaled(4);
+      };
       if (encoderList_ == EncoderList::Queue) {
         const auto& job = conversionJobs_[i];
         const bool running = job.state == ConversionState::Running;
@@ -1439,14 +1580,14 @@
         if (running && done >= 0.995) line = deckboy::core::i18n::translate("checking it against the original");
         else if (left >= 0.0 && !job.held) line += "   " + deckboy::core::i18n::format("{1} left", {encoderClock(left)});
         if (picked) drawUIPanel(row, pal.dark, pal.deep, pal.mid);
-        button("x", "take it off the list", [this, i]() { cancelConversionAt(i); });
-        button(job.held ? ">" : "=", job.held ? "release this job" : "hold this job", [this, i]() { toggleConversionHold(i); });
-        if (i > 0 && !running) button("^", "move earlier in the queue", [this, i]() { moveConversionJob(i, -1); });
+        sign(EncoderSign::Remove, "take it off the list", [this, i]() { cancelConversionAt(i); });
+        sign(job.held ? EncoderSign::Release : EncoderSign::Hold, job.held ? "release this job" : "hold this job", [this, i]() { toggleConversionHold(i); });
+        if (i > 0 && !running) sign(EncoderSign::Earlier, "move earlier in the queue", [this, i]() { moveConversionJob(i, -1); });
       } else if (encoderList_ == EncoderList::Done) {
         const EncoderDone& done = encoderDone_[i];
         name = (done.ok ? "" : "! ") + done.label;
         line = done.line;
-        button("x", "take it off the list", [this, i]() { if (i < encoderDone_.size()) encoderDone_.erase(encoderDone_.begin() + static_cast<std::ptrdiff_t>(i)); });
+        sign(EncoderSign::Remove, "take it off the list", [this, i]() { if (i < encoderDone_.size()) encoderDone_.erase(encoderDone_.begin() + static_cast<std::ptrdiff_t>(i)); });
         if (!done.ok) button("RETRY", "", [this, i]() { retryEncoderResult(i); });
         else if (done.use == EncoderDone::Use::Switched) button("USE ORIGINAL", "The cue goes back to its first file; the copy is kept", [this, i]() { flipEncoderResult(i); });
         else if (done.use == EncoderDone::Use::Original) button("USE COPY", "", [this, i]() { flipEncoderResult(i); });

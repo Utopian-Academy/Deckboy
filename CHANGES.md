@@ -38,7 +38,8 @@
 - New: **the Encoder page starts from the job**: play smoothly, keep transparency, jump and reverse, send to an editor, a small file, or sound only. The format, quality and the rest follow, and each can still be set by hand. See MANUAL §6.
 - New: **every copy is checked against its original before a cue uses it**: length, frames, frame rate, size, ten-bit, HDR, transparency, sound tracks, and the picture and sound at five moments. One that fails is thrown away and the page says why in plain words.
 - New: **the way back.** A cue that was given a copy has USE ORIGINAL on the page and ORIGINAL in its inspector, saved with the show. Remote: `ENCODEBACK`.
-- New: **before and after**, from a real trial of a few seconds, with the expected size, the time it will take and the room on the drive.
+- New: **PLAY SMOOTHLY proves it**: the copy is timed on this computer, and when it is not smooth an easier one is made (eight bits, then a smaller picture). The page shows how fast the clip plays now and after. `STATUS ENCODER` has it as `plays=`.
+- New: **before and after**, from a real trial of a few seconds, with the expected size, the time it will take and the room on the drive. COMPARE puts the two in one large picture with a line that follows the pointer.
 - New: a cue that plays a copy is converted from its first file, never from the copy.
 - New: **only clips that are slow on this computer are flagged.** A heavy-looking clip is timed when nothing is playing, instead of being called poor for its codec.
 - New: HDR to SDR as Deckboy shows it, ten-bit kept where the format can, and fit, bars, fill or stretch when the shape changes.
@@ -51,6 +52,10 @@
 - Fixed: converting to a sound file, a GIF or a PNG sequence put that in the video cue's place; a PNG sequence was always reported as failed.
 - Fixed: only the first sound track was kept in formats that hold more, clips with an odd width or height failed, and RGB clips came back with shifted colours.
 - Fixed: a waiting job took the settings on the page when it started, not those it was queued with.
+
+### The desk
+- Fixed: the tails of letters such as g and y were cut off by a pixel in many labels.
+- Fixed: a message no longer covers the X that closes Settings.
 
 ### AI upscale
 - New: **a sharper, bigger copy of a video cue**, made by Real-ESRGAN in the encoder queue. `UPSCALE 2|3|4 [GENERAL|ANIMATION]` on the selected cue: **general** is for film and camera pictures, **animation** for drawn ones. The copy arrives as a new cue right after the original, which keeps its own file, with the original's sound. It is never made bigger than 3840x2160, and a job the drive has no room for is refused before it starts. Real-ESRGAN's realesrgan-ncnn-vulkan goes in an `upscaler` folder beside Deckboy (or `DECKBOY_UPSCALER`); `UPSCALE STATUS` says whether it was found.

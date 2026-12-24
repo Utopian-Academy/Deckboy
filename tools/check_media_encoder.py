@@ -180,9 +180,11 @@ def main():
         again = re.search(r'ok=1 cue=copy name="[^"]*" file="([^"]*)"', reply)
         size = again and subprocess.run([ffprobe, "-v", "error", "-select_streams", "v", "-show_entries", "stream=width,height",
                                          "-of", "csv=p=0", again.group(1)], capture_output=True, text=True).stdout.strip()
+        note("4 a copy that must play smoothly was timed here", re.search(r" plays=\d+\.\d", reply) is not None, reply)
         note("4 a copy is never made from a copy", size == "640,360", "%s\n%s" % (size, reply))
         note("4 and the way back still leads to the first file",
-             until(lambda: "cue_original\t" in show_of(app) and os.path.join("two", "clip.mp4") in show_of(app)), show_of(app)[-400:])
+             until(lambda: "cue_original\t" in show_of(app) and os.path.join("two", "clip.mp4") in show_of(app).replace("\\\\", "\\")),
+             [line for line in show_of(app).splitlines() if line.startswith("cue_original")])
 
         # 3. On air.
         select(app, 3)
@@ -259,6 +261,7 @@ def main():
             return ok
 
         now = lambda: app.send("ENCODESET")
+        note("10 COMPARE makes one large picture, and back", press("COMPARE") and press("SIDE BY SIDE") and press("COMPARE") and press("SIDE BY SIDE"))
         note("10 the job cards set the job", press("ProRes, full quality, all sound tracks") and "goal=editor" in now(), now())
         note("10 a dropdown sets its setting", pick("Quality", 4) and "rate=quality;quality=85" in now(), now())
         note("10 the output's size is offered first", pick("Size", 1) and re.search(r"size=\d{3,}x\d{3,}", now()), now())

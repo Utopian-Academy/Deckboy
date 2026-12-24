@@ -6910,3 +6910,8 @@ on: 8-bit SDR only	aan: alleen 8-bits SDR
 on: failed	aan: mislukt
 on: too slow here	aan: hier te traag
 {1} plays without live upscale until its next take: too slow for this graphics card	{1} speelt zonder live opschalen tot de volgende start: te traag voor deze grafische kaart
+plays at {1}x now, {2}x after; 2x is smooth	speelt nu op {1}x, daarna op {2}x; 2x is vloeiend
+plays at {1}x here	speelt hier op {1}x
+Made smaller, so this computer plays it smoothly.	Verkleind, zodat deze computer het vloeiend afspeelt.
+Still slow here: pick a smaller size.	Hier nog traag: kies een kleiner formaat.
+SIDE BY SIDE	NAAST ELKAAR

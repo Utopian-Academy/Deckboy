@@ -6980,3 +6980,8 @@ on: 8-bit SDR only	kuvuliwe: i-8-bit SDR kuphela
 on: failed	kuvuliwe: kwehlulekile
 on: too slow here	kuvuliwe: kuhamba kancane kakhulu lapha
 {1} plays without live upscale until its next take: too slow for this graphics card	I-{1} idlala ngaphandle kokukhulisa bukhoma kuze kube iqala futhi: kuhamba kancane kakhulu kuleli khadi lemifanekiso
+plays at {1}x now, {2}x after; 2x is smooth	idlala ngo-{1}x manje, ngo-{2}x ngemva; u-2x uhamba kahle
+plays at {1}x here	idlala ngo-{1}x lapha
+Made smaller, so this computer plays it smoothly.	Yenziwe yaba ncane, ukuze le khompyutha iyidlale kahle.
+Still slow here: pick a smaller size.	Isahamba kancane lapha: khetha usayizi omncane.
+SIDE BY SIDE	ECELENI KWENYE

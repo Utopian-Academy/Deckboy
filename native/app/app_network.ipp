@@ -3726,7 +3726,8 @@ html,body{width:100%;height:100%;overflow:hidden}
         const char* use = done.use == EncoderDone::Use::Switched ? "copy" : done.use == EncoderDone::Use::Original ? "original"
                         : done.use == EncoderDone::Use::Waiting ? "waiting" : "none";
         reply += std::string("DONE ok=") + (done.ok ? "1" : "0") + " cue=" + use + " name=\"" + done.label + "\" " +
-                 (done.ok ? "file=\"" + done.dest : "reason=\"" + done.reason) + "\"\n";
+                 (done.ok ? "file=\"" + done.dest : "reason=\"" + done.reason) + "\"" +
+                 (done.plays > 0.0 ? " plays=" + fmtFloat(done.plays, 1) : std::string()) + "\n";
       }
       return reply;
     }

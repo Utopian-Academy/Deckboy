@@ -6999,3 +6999,8 @@ on: 8-bit SDR only	увімк.: лише 8-bit SDR
 on: failed	увімк.: помилка
 on: too slow here	увімк.: тут надто повільно
 {1} plays without live upscale until its next take: too slow for this graphics card	{1} грає без апскейлу в ефірі до наступного запуску: надто повільно для цієї відеокарти
+plays at {1}x now, {2}x after; 2x is smooth	йде зараз у {1}x, після у {2}x; 2x це плавно
+plays at {1}x here	йде тут у {1}x
+Made smaller, so this computer plays it smoothly.	Зменшено, щоб цей комп'ютер грав плавно.
+Still slow here: pick a smaller size.	Тут усе ще повільно: вибери менший розмір.
+SIDE BY SIDE	ПОРУЧ

@@ -6936,3 +6936,8 @@ on: 8-bit SDR only	an: nur 8-Bit-SDR
 on: failed	an: fehlgeschlagen
 on: too slow here	an: hier zu langsam
 {1} plays without live upscale until its next take: too slow for this graphics card	{1} läuft bis zum nächsten Start ohne Live-Hochskalierung: zu langsam für diese Grafikkarte
+plays at {1}x now, {2}x after; 2x is smooth	läuft jetzt mit {1}x, danach mit {2}x; ab 2x flüssig
+plays at {1}x here	läuft hier mit {1}x
+Made smaller, so this computer plays it smoothly.	Verkleinert, damit dieser Computer es flüssig abspielt.
+Still slow here: pick a smaller size.	Hier noch zu langsam: eine kleinere Größe wählen.
+SIDE BY SIDE	NEBENEINANDER

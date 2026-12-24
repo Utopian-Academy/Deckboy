@@ -6943,3 +6943,8 @@ on: 8-bit SDR only	attivo: solo SDR a 8 bit
 on: failed	attivo: non riuscito
 on: too slow here	attivo: troppo lento qui
 {1} plays without live upscale until its next take: too slow for this graphics card	{1} va senza upscaling in onda fino al prossimo avvio: troppo lento per questa scheda grafica
+plays at {1}x now, {2}x after; 2x is smooth	va a {1}x ora, a {2}x dopo; 2x è fluido
+plays at {1}x here	va a {1}x qui
+Made smaller, so this computer plays it smoothly.	Rimpicciolito, così questo computer lo riproduce fluido.
+Still slow here: pick a smaller size.	Ancora lento qui: scegli una dimensione più piccola.
+SIDE BY SIDE	AFFIANCATI

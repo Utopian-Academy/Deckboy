@@ -6991,3 +6991,8 @@ on: 8-bit SDR only	päällä: vain 8-bittinen SDR
 on: failed	päällä: epäonnistui
 on: too slow here	päällä: liian hidas täällä
 {1} plays without live upscale until its next take: too slow for this graphics card	{1} toistetaan ilman suoraa skaalausta seuraavaan käynnistykseen asti: liian hidas tälle näytönohjaimelle
+plays at {1}x now, {2}x after; 2x is smooth	toistuu nyt {1}x, jälkeen {2}x; 2x on sujuva
+plays at {1}x here	toistuu täällä {1}x
+Made smaller, so this computer plays it smoothly.	Pienennetty, jotta tämä tietokone toistaa sen sujuvasti.
+Still slow here: pick a smaller size.	Yhä hidas täällä: valitse pienempi koko.
+SIDE BY SIDE	VIEREKKÄIN

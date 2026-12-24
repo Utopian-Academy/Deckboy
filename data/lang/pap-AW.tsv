@@ -6950,3 +6950,8 @@ on: 8-bit SDR only	cendi: solamente 8-bit SDR
 on: failed	cendi: a faya
 on: too slow here	cendi: mucho slow aki
 {1} plays without live upscale until its next take: too slow for this graphics card	{1} ta toca sin agrandamento bibu te ora cu bo start e atrobe: mucho slow pa e tarheta grafico aki
+plays at {1}x now, {2}x after; 2x is smooth	ta cana na {1}x awor, {2}x despues; 2x ta suave
+plays at {1}x here	ta cana na {1}x aki
+Made smaller, so this computer plays it smoothly.	Haci mas chikito, pa e computer aki toca esaki suave.
+Still slow here: pick a smaller size.	Ainda pocopoco aki: scoge un tamaño mas chikito.
+SIDE BY SIDE	BANDA DI OTRO

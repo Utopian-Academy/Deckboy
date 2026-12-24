@@ -6915,3 +6915,8 @@ on: 8-bit SDR only	til: kun 8-bit SDR
 on: failed	til: mislykkedes
 on: too slow here	til: for langsomt her
 {1} plays without live upscale until its next take: too slow for this graphics card	{1} spiller uden direkte opskalering, til den startes igen: for langsomt på dette grafikkort
+plays at {1}x now, {2}x after; 2x is smooth	kører {1}x nu, {2}x bagefter; 2x er jævnt
+plays at {1}x here	kører {1}x her
+Made smaller, so this computer plays it smoothly.	Gjort mindre, så denne computer afspiller det jævnt.
+Still slow here: pick a smaller size.	Stadig langsomt her: vælg en mindre størrelse.
+SIDE BY SIDE	SIDE OM SIDE

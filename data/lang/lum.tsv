@@ -7009,3 +7009,8 @@ on: 8-bit SDR only	pon: 8-bit SDR
 on: failed	pon: ni
 on: too slow here	pon: tam vazaro
 {1} plays without live upscale until its next take: too slow for this graphics card	{1} novtiri va vakisseta lumo: tam vazaro
+plays at {1}x now, {2}x after; 2x is smooth	kori {1}x nu, {2}x posa; 2x lumiso
+plays at {1}x here	kori {1}x kae
+Made smaller, so this computer plays it smoothly.	Mini tama, ka kae kori lumiso.
+Still slow here: pick a smaller size.	Vapel lumiso kae: holti mini tama.
+SIDE BY SIDE	LATI A LATI

@@ -104,6 +104,38 @@ int checks() {
         "only the playing jobs change the cue");
   { Settings s = goal("play"); s.formatId = "vp9"; check(plan(clip(), s).formatId == "vp9", "a named format wins over the job's"); }
 
+  std::puts("a copy that must play smoothly here:");
+  {
+    const Facts uhd = clip(3840, 2160, "yuv420p10le");
+    const Settings play = goal("play");
+    const Plan first = plan(uhd, play);
+    check(!easier(uhd, play, play, first, 2.4), "a smooth one stays as it is");
+    check(!easier(uhd, play, play, first, 0.0), "and so does one nobody could time");
+    const auto eight = easier(uhd, play, play, first, 1.1);
+    check(eight && eight->width == 0 && plan(uhd, *eight).formatId == "h264" && plan(uhd, *eight).bits == 8, "a slow 10-bit one gives up its ten bits first");
+    const auto small = eight ? easier(uhd, play, *eight, plan(uhd, *eight), 1.0) : std::nullopt;
+    check(small && plan(uhd, *small).width == 2560 && plan(uhd, *small).height == 1440, "then size, by what is missing");
+    Settings ten = play;
+    ten.depth = Depth::Ten;
+    const auto kept = easier(uhd, ten, ten, plan(uhd, ten), 1.0);
+    check(kept && plan(uhd, *kept).bits == 10 && plan(uhd, *kept).width == 2560, "ten bits asked for by hand stay, and the size goes");
+    Settings big = play;
+    big.width = 3840;
+    big.height = 2160;
+    big.depth = Depth::Eight;
+    check(!easier(uhd, big, big, plan(uhd, big), 0.5), "a size asked for by hand stays");
+    const auto hdr = easier(hdrClip(), play, play, plan(hdrClip(), play), 1.0);
+    check(hdr && plan(hdrClip(), *hdr).hdr && plan(hdrClip(), *hdr).width < hdrClip().width, "HDR stays HDR, and gets smaller");
+    const Facts tall = clip(2160, 3840);
+    const auto upright = easier(tall, play, play, plan(tall, play), 1.0);
+    check(upright && plan(tall, *upright).height == 2560 && plan(tall, *upright).width == 1440, "a clip standing up stays so");
+    const Settings editor = goal("editor");
+    check(!easier(uhd, editor, editor, plan(uhd, editor), 0.5), "no other job is touched");
+    check(!easier(uhd, format("h265"), format("h265"), plan(uhd, format("h265")), 0.5), "nor a format named by hand");
+    check(has(joined(plan(clip(), play)), "-tune fastdecode") && !has(joined(plan(clip(), goal("small"))), "fastdecode"),
+          "and it is made to decode fast");
+  }
+
   std::puts("who encodes:");
   {
     const Plan p = plan(clip(), goal("play"), machine("h264_amf"));

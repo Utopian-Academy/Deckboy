@@ -6939,3 +6939,8 @@ on: 8-bit SDR only	ligado: só SDR de 8 bits
 on: failed	ligado: falhou
 on: too slow here	ligado: lento demais aqui
 {1} plays without live upscale until its next take: too slow for this graphics card	{1} toca sem ampliação ao vivo até ser lançado de novo: lento demais para esta placa de vídeo
+plays at {1}x now, {2}x after; 2x is smooth	roda a {1}x agora, a {2}x depois; 2x é liso
+plays at {1}x here	roda a {1}x aqui
+Made smaller, so this computer plays it smoothly.	Diminuído, para este computador rodar liso.
+Still slow here: pick a smaller size.	Ainda lento aqui: escolha um tamanho menor.
+SIDE BY SIDE	LADO A LADO

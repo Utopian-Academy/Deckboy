@@ -3610,6 +3610,9 @@
     SDL_Rect panel {0, uiScaled(36) + static_cast<int>((1.0 - visibility) * -uiScaled(24)),
                     panelW, panelH};
     panel.x = windowWidth - uiScaled(44) - static_cast<int>(panelW * visibility);
+    // Under an open Settings window's row of tabs: a message must not sit on
+    // the X that closes the window it is about.
+    if (settingsOpen_) panel.y += settingsCloseBtn_.y + settingsCloseBtn_.h + uiScaled(56) - uiScaled(36);
 
     const PaletteNotice look = paletteNotice(warning);
     // A drop shadow lifts it off whatever it floats over, as the hover tip's does.

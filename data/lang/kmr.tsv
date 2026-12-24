@@ -6982,3 +6982,8 @@ on: 8-bit SDR only	vekirî: tenê 8-bit SDR
 on: failed	vekirî: bi ser neket
 on: too slow here	vekirî: li vir pir hêdî ye
 {1} plays without live upscale until its next take: too slow for this graphics card	{1} heta destpêka din bê mezinkirina zindî dilîze: ji bo vê karta grafîkê pir hêdî ye
+plays at {1}x now, {2}x after; 2x is smooth	niha bi {1}x dilîze, paşê bi {2}x; 2x nerm e
+plays at {1}x here	li vir bi {1}x dilîze
+Made smaller, so this computer plays it smoothly.	Hat biçûkkirin, da ku ev kompîtur wê bi nermî bilîze.
+Still slow here: pick a smaller size.	Hê jî li vir hêdî ye: mezinahiyeke biçûktir hilbijêre.
+SIDE BY SIDE	LI KÊLEKA HEV
