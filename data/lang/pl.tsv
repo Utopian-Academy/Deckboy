@@ -6992,3 +6992,6 @@ BACKUP: DARK, {1} FRAMES OFF	REZERWA: CIEMNO, {1} KLATEK RÓŻNICY
 Dark and silent, {1} frames from the desk	Ciemno i cicho, {1} klatek od pulpitu
 RE-ARM puts this phone back to dark, following the desk.	UZBRÓJ ZNÓW znów wygasza ten telefon, który podąża za pulpitem.
 RE-ARM waits for the desk to lead again.	UZBRÓJ ZNÓW czeka, aż pulpit znów poprowadzi.
+hard pixels	twarde piksele
+SMOOTH, HARD or STATUS	MIĘKKIE, TWARDE lub STAN
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Miękkie dla wideo i zdjęć. Twarde piksele zachowują kwadratowy kształt każdego piksela, gdy obraz jest rysowany większy lub mniejszy: do pixel artu

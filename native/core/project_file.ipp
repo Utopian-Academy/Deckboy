@@ -1366,6 +1366,8 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
                                          : std::string())
         // vs + 250: LIVE UPSCALE, the graphics card's own upscaler on this cue
         << '\t' << (cue.liveUpscale ? 1 : 0)
+        // vs + 251: HARD PIXELS, square pixels when drawn bigger or smaller
+        << '\t' << (cue.hardPixels ? 1 : 0)
         << '\n';
       // WHERE IT STANDS IN THE ROOM, on a line of its own so the cue record
       // above keeps its length: "cue_object <x> <y> <spread>", for the cue
@@ -3705,6 +3707,9 @@ Project loadProject(const fs::path& projectFile,
         }
         if (fields.size() >= static_cast<std::size_t>(vs + 251)) {
           cue.liveUpscale = safeBool(fields, vs + 250, false);
+        }
+        if (fields.size() >= static_cast<std::size_t>(vs + 252)) {
+          cue.hardPixels = safeBool(fields, vs + 251, false);
         }
         if (fields.size() >= static_cast<std::size_t>(vs + 247)) {
           const std::string tone = safeString(fields, vs + 246);

@@ -7016,3 +7016,6 @@ BACKUP: DARK, {1} FRAMES OFF	YEDEK: KARANLIK, {1} KARE KAYMA
 Dark and silent, {1} frames from the desk	Karanlık ve sessiz, masadan {1} kare uzakta
 RE-ARM puts this phone back to dark, following the desk.	TEKRAR HAZIRLA bu telefonu yeniden karartır, masayı takip eder.
 RE-ARM waits for the desk to lead again.	TEKRAR HAZIRLA masanın yeniden yönetmesini bekler.
+hard pixels	sert piksel
+SMOOTH, HARD or STATUS	YUMUŞAK, SERT veya DURUM
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Video ve fotoğraflar için Yumuşak. Sert piksel, resim büyütülerek ya da küçültülerek çizildiğinde her pikseli kare tutar: pixel art için

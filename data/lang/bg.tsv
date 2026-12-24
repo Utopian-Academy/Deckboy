@@ -7024,3 +7024,6 @@ BACKUP: DARK, {1} FRAMES OFF	РЕЗЕРВЕН: ТЪМНО, {1} КАДЪРА РА
 Dark and silent, {1} frames from the desk	Тъмно и тихо, на {1} кадъра от пулта
 RE-ARM puts this phone back to dark, following the desk.	ПРЕВЪОРЪЖИ пак затъмнява телефона и той следва пулта.
 RE-ARM waits for the desk to lead again.	ПРЕВЪОРЪЖИ чака пултът пак да води.
+hard pixels	твърди пиксели
+SMOOTH, HARD or STATUS	МЕКО, ТВЪРДО или СЪСТОЯНИЕ
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Меко за видео и снимки. Твърди пиксели запазва всеки пиксел квадратен, когато картината се рисува по-голяма или по-малка: за пиксел арт

@@ -6979,3 +6979,6 @@ BACKUP: DARK, {1} FRAMES OFF	RESERVA: A OSCURAS, {1} FOTOGRAMAS DE DESFASE
 Dark and silent, {1} frames from the desk	A oscuras y en silencio, a {1} fotogramas de la mesa
 RE-ARM puts this phone back to dark, following the desk.	REARMAR vuelve a poner este teléfono a oscuras, siguiendo a la mesa.
 RE-ARM waits for the desk to lead again.	REARMAR espera a que la mesa vuelva a liderar.
+hard pixels	píxeles duros
+SMOOTH, HARD or STATUS	SUAVE, DURO o ESTADO
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Suave para vídeo y fotos. Píxeles duros mantiene cada píxel cuadrado cuando la imagen se dibuja más grande o más pequeña: para pixel art

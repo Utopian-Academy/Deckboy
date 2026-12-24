@@ -7006,3 +7006,6 @@ BACKUP: DARK, {1} FRAMES OFF	DỰ PHÒNG: TỐI, LỆCH {1} KHUNG
 Dark and silent, {1} frames from the desk	Tối và im, lệch bàn {1} khung
 RE-ARM puts this phone back to dark, following the desk.	SẴN SÀNG LẠI làm điện thoại này tối lại và theo bàn.
 RE-ARM waits for the desk to lead again.	SẴN SÀNG LẠI chờ bàn dẫn lại.
+hard pixels	điểm ảnh cứng
+SMOOTH, HARD or STATUS	MỀM, CỨNG hoặc TRẠNG THÁI
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Mềm cho video và ảnh. Điểm ảnh cứng giữ mọi điểm ảnh vuông khi hình được vẽ to hơn hoặc nhỏ hơn: dành cho pixel art

@@ -7023,3 +7023,6 @@ BACKUP: DARK, {1} FRAMES OFF	备机：黑场，相差 {1} 帧
 Dark and silent, {1} frames from the desk	黑场静音，与控制台相差 {1} 帧
 RE-ARM puts this phone back to dark, following the desk.	重新待命让此手机再次黑场并跟随控制台。
 RE-ARM waits for the desk to lead again.	重新待命会等控制台重新主导。
+hard pixels	硬像素
+SMOOTH, HARD or STATUS	平滑、硬或状态
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	平滑适合视频和照片。硬像素在画面放大或缩小时让每个像素保持方形：适合像素画

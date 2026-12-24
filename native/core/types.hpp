@@ -2425,6 +2425,12 @@ struct Cue {
   // desk's compositor and the engine's own drawing alike).
   bool flipHorizontal = false;
   bool flipVertical = false;
+  // HARD PIXELS: drawn bigger or smaller than its own size, the picture keeps
+  // square pixels (nearest neighbour) instead of being scaled smoothly --
+  // for pixel art and pictures meant to look blocky. Off by default: video
+  // and photos are scaled smoothly (renderTextureWithCueGeometry). Cue
+  // field vs + 251.
+  bool hardPixels = false;
   // WIGGLE: the Lower Third's slow bob and small tilt, on any picture
   // (deckboy::effects::geometryWiggleAt). Cue field vs + 243.
   bool geometryWiggle = false;
@@ -4585,7 +4591,9 @@ enum class QuickAction {
   // OBJECT AUDIO (appended, app_object_audio.ipp): the cue's place in the room
   // on or off, its spread (- and +), the room pad itself (a drag, claimed in
   // app_input.ipp), and every named output into the layout's ring.
-  AudioObjectToggle, AudioObjectSpreadDec, AudioObjectSpreadInc, AudioObjectPad, AudioObjectLayout
+  AudioObjectToggle, AudioObjectSpreadDec, AudioObjectSpreadInc, AudioObjectPad, AudioObjectLayout,
+  // SCALING (appended): a cue's smooth / hard pixels switch (Cue::hardPixels).
+  ToggleHardPixels
 };
 
 // ---------------------------------------------------------------------------

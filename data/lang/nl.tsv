@@ -6942,3 +6942,6 @@ BACKUP: DARK, {1} FRAMES OFF	BACK-UP: DONKER, {1} FRAMES ERNAAST
 Dark and silent, {1} frames from the desk	Donker en stil, {1} frames van de regietafel
 RE-ARM puts this phone back to dark, following the desk.	OPNIEUW GEREED maakt deze telefoon weer donker en volgt de regietafel.
 RE-ARM waits for the desk to lead again.	OPNIEUW GEREED wacht tot de regietafel weer leidt.
+hard pixels	harde pixels
+SMOOTH, HARD or STATUS	ZACHT, HARD of STATUS
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Zacht voor video en foto's. Met harde pixels blijft elke pixel vierkant als het beeld groter of kleiner wordt getekend: voor pixelart

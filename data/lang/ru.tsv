@@ -7031,3 +7031,6 @@ BACKUP: DARK, {1} FRAMES OFF	РЕЗЕРВ: ТЕМНО, РАСХОЖДЕНИЕ {1
 Dark and silent, {1} frames from the desk	Темно и тихо, {1} кадр. от пульта
 RE-ARM puts this phone back to dark, following the desk.	ПЕРЕВЗВЕСТИ снова гасит этот телефон, он следует за пультом.
 RE-ARM waits for the desk to lead again.	ПЕРЕВЗВЕСТИ ждёт, пока пульт снова поведёт.
+hard pixels	жёсткие пиксели
+SMOOTH, HARD or STATUS	ПЛАВНО, ЖЁСТКО или СОСТОЯНИЕ
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Плавно — для видео и фото. Жёсткие пиксели сохраняют каждый пиксель квадратом, когда изображение рисуется крупнее или мельче: для пиксель-арта

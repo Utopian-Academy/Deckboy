@@ -7042,3 +7042,6 @@ BACKUP: DARK, {1} FRAMES OFF	پشتیبان: تاریک، {1} فریم اختل�
 Dark and silent, {1} frames from the desk	تاریک و بی‌صدا، {1} فریم دور از میز
 RE-ARM puts this phone back to dark, following the desk.	آماده‌سازی مجدد این گوشی را دوباره تاریک می‌کند تا میز را دنبال کند.
 RE-ARM waits for the desk to lead again.	آماده‌سازی مجدد منتظر می‌ماند تا میز دوباره هدایت کند.
+hard pixels	پیکسل‌های سخت
+SMOOTH, HARD or STATUS	نرم، سخت یا وضعیت
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	نرم برای ویدیو و عکس. وقتی تصویر بزرگ‌تر یا کوچک‌تر رسم می‌شود، پیکسل‌های سخت هر پیکسل را مربعی نگه می‌دارد: برای پیکسل‌آرت

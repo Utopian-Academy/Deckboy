@@ -7041,3 +7041,6 @@ BACKUP: DARK, {1} FRAMES OFF	GURWIA: NOKTA, {1} KADRI FORA
 Dark and silent, {1} frames from the desk	Nokta e silen, {1} kadri da dekadora
 RE-ARM puts this phone back to dark, following the desk.	NOVPONI fa fonora nakae nokta ankor, seka dekadora.
 RE-ARM waits for the desk to lead again.	NOVPONI spera dekadora guida ankor.
+hard pixels	rano kisvekaku
+SMOOTH, HARD or STATUS	LUMISO, RANO vel MIRTIRA
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Lumiso go sonveka o vekaku. Rano kisvekaku guri ala kisvek kwararano tok veka grati vakiso vel kiso: go kisvekgra

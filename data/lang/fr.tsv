@@ -6941,3 +6941,6 @@ BACKUP: DARK, {1} FRAMES OFF	SECOURS : SOMBRE, {1} IMAGES D'ÉCART
 Dark and silent, {1} frames from the desk	Sombre et muet, à {1} images du pupitre
 RE-ARM puts this phone back to dark, following the desk.	RÉARMER rend ce téléphone de nouveau sombre, à la suite du pupitre.
 RE-ARM waits for the desk to lead again.	RÉARMER attend que le pupitre mène de nouveau.
+hard pixels	pixels nets
+SMOOTH, HARD or STATUS	DOUX, NET ou ÉTAT
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Doux pour la vidéo et les photos. Pixels nets garde chaque pixel carré quand l'image est tracée plus grande ou plus petite : pour le pixel art

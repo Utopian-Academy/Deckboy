@@ -7017,3 +7017,6 @@ BACKUP: DARK, {1} FRAMES OFF	VARAVÉL: MYRK, {1} RAMMAR FRÁ
 Dark and silent, {1} frames from the desk	Myrk og hljóð, {1} rammar frá borðinu
 RE-ARM puts this phone back to dark, following the desk.	ENDURVIRKJA gerir símann myrkan aftur og fylgir borðinu.
 RE-ARM waits for the desk to lead again.	ENDURVIRKJA bíður þar til borðið leiðir aftur.
+hard pixels	harðir dílar
+SMOOTH, HARD or STATUS	MJÚKT, HART eða STAÐA
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Mjúkt fyrir vídeó og ljósmyndir. Harðir dílar halda hverjum díl ferningslaga þegar myndin er teiknuð stærri eða minni: fyrir dílalist

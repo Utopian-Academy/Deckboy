@@ -7012,3 +7012,6 @@ BACKUP: DARK, {1} FRAMES OFF	ISIPELE: KUMNYAMA, UMEHLUKO WAMAFREYIMU ANGU-{1}
 Dark and silent, {1} frames from the desk	Kumnyama futhi kuthule, amafreyimu angu-{1} ukusuka edeskini
 RE-ARM puts this phone back to dark, following the desk.	I-LUNGISELELA FUTHI yenza le foni ibe mnyama futhi, ilandele ideski.
 RE-ARM waits for the desk to lead again.	I-LUNGISELELA FUTHI ilinda ideski liphinde lihole.
+hard pixels	amaphikiseli aqinile
+SMOOTH, HARD or STATUS	BUSHELELE, OKUQINILE noma ISIMO
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Bushelele kuvidiyo nezithombe. Amaphikiseli aqinile agcina iphikiseli ngayinye iyisikwele uma isithombe sidwetshwa sikhulu noma sincane: kobuciko bamaphikiseli

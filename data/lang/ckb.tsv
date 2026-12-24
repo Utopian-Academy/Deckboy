@@ -7025,3 +7025,6 @@ BACKUP: DARK, {1} FRAMES OFF	یەدەگ: تاریک، {1} فرەیم جیاوا�
 Dark and silent, {1} frames from the desk	تاریک و بێدەنگ، {1} فرەیم دوور لە مێزەکە
 RE-ARM puts this phone back to dark, following the desk.	ئامادەکردنەوە ئەم مۆبایلە دیسان تاریک دەکات و شوێن مێزەکە دەکەوێت.
 RE-ARM waits for the desk to lead again.	ئامادەکردنەوە چاوەڕێ دەکات تا مێزەکە دیسان ڕێبەری بکات.
+hard pixels	پیکسڵی ڕەق
+SMOOTH, HARD or STATUS	نەرم، ڕەق یان دۆخ
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	نەرم بۆ ڤیدیۆ و فۆتۆ. پیکسڵی ڕەق هەموو پیکسڵێک بە چوارگۆشەیی دەهێڵێتەوە کاتێک وێنەکە گەورەتر یان بچووکتر دەکێشرێت: بۆ هونەری پیکسڵ

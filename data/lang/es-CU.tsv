@@ -6978,3 +6978,6 @@ BACKUP: DARK, {1} FRAMES OFF	RESPALDO: APAGADO, {1} CUADROS CORRIDO
 Dark and silent, {1} frames from the desk	Apagado y callado, a {1} cuadros de la mesa
 RE-ARM puts this phone back to dark, following the desk.	REARMAR apaga otra vez este teléfono y sigue la mesa.
 RE-ARM waits for the desk to lead again.	REARMAR espera a que la mesa vuelva a llevar.
+hard pixels	píxeles duros
+SMOOTH, HARD or STATUS	SUAVE, DURO o ESTADO
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Suave para video y fotos. Píxeles duros mantiene cada píxel cuadrado cuando la imagen se dibuja más grande o más pequeña: para pixel art

@@ -7030,3 +7030,6 @@ BACKUP: DARK, {1} FRAMES OFF	バックアップ: 暗転、{1} フレームずれ
 Dark and silent, {1} frames from the desk	暗転・無音、操作卓から {1} フレームずれ
 RE-ARM puts this phone back to dark, following the desk.	再アームでこの電話は再び暗転し、操作卓に連動します。
 RE-ARM waits for the desk to lead again.	再アームは操作卓が再びリードするのを待ちます。
+hard pixels	くっきりピクセル
+SMOOTH, HARD or STATUS	なめらか、くっきり、またはステータス
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	なめらかはビデオと写真向け。くっきりピクセルは映像を拡大・縮小して描画しても各ピクセルを正方形に保ちます：ピクセルアート向け

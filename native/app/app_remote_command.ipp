@@ -4496,6 +4496,28 @@
       remoteCommandDetail_ = "feeds=" + std::to_string(feeds.size()) + (list.empty() ? "" : " names=" + list);
       return;
     }
+    // SCALING [SMOOTH|HARD|STATUS] on the selected cue (Cue::hardPixels).
+    if (command == "SCALING") {
+      Cue* cue = selectedCueMutable();
+      if (!cue) {
+        failRemoteCommand("select a cue first");
+        return;
+      }
+      const std::string v = parts.size() > 1 ? toUpper(parts[1]) : std::string("STATUS");
+      if (v == "SMOOTH" || v == "HARD") {
+        const bool hard = v == "HARD";
+        if (cue->hardPixels != hard) {
+          pushUndoSnapshot();
+          cue->hardPixels = hard;
+          markProjectDirty();
+        }
+      } else if (v != "STATUS") {
+        failRemoteCommand("SMOOTH, HARD or STATUS");
+        return;
+      }
+      remoteCommandDetail_ = std::string("scaling=") + (cue->hardPixels ? "hard" : "smooth");
+      return;
+    }
     // DIRECTION [FORWARD|REVERSE|BOUNCE|STATUS] on the selected cue.
     if (command == "DIRECTION") {
       Cue* cue = selectedCueMutable();

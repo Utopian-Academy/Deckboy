@@ -6749,3 +6749,6 @@ BACKUP: DARK, {1} FRAMES OFF	ATSARGINIS: TAMSU, {1} KADRŲ SKIRTUMAS
 Dark and silent, {1} frames from the desk	Tamsu ir tylu, {1} kadrų nuo pulto
 RE-ARM puts this phone back to dark, following the desk.	VĖL PARUOŠTI vėl patamsina šį telefoną ir seka pultą.
 RE-ARM waits for the desk to lead again.	VĖL PARUOŠTI laukia, kol pultas vėl vadovaus.
+hard pixels	ryškūs pikseliai
+SMOOTH, HARD or STATUS	GLOTNUS, RYŠKUS arba BŪSENA
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Glotnus – vaizdo įrašams ir nuotraukoms. Ryškūs pikseliai išlaiko kiekvieną pikselį kvadratinį, kai vaizdas piešiamas didesnis arba mažesnis: pikselių menui

@@ -683,6 +683,11 @@
         if (cue) setSelectedLiveUpscale(!cue->liveUpscale);
         break;
       }
+      case QuickAction::ToggleHardPixels: {
+        const Cue* cue = selectedCuePtr();
+        if (cue) setSelectedHardPixels(!cue->hardPixels);
+        break;
+      }
       case QuickAction::ToggleCueAudio:   toggleSelectedAudioEnabled(); break;
       case QuickAction::ToggleNextTransition: toggleSelectedTransitionToNext(); break;
       case QuickAction::ToggleFadeIn:    toggleSelectedFadeEnabled(true); break;

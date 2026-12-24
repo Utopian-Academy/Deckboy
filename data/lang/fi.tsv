@@ -7023,3 +7023,6 @@ BACKUP: DARK, {1} FRAMES OFF	VARALLA: PIMEÄNÄ, {1} KUVAA SIVUSSA
 Dark and silent, {1} frames from the desk	Pimeänä ja hiljaa, {1} kuvaa pöydästä
 RE-ARM puts this phone back to dark, following the desk.	VIRITÄ TAAS pimentää tämän puhelimen taas pöytää seuraamaan.
 RE-ARM waits for the desk to lead again.	VIRITÄ TAAS odottaa, että pöytä johtaa taas.
+hard pixels	kovat pikselit
+SMOOTH, HARD or STATUS	PEHMEÄ, KOVA tai TILA
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Pehmeä videolle ja valokuville. Kovat pikselit pitää jokaisen pikselin neliönä, kun kuva piirretään suuremmaksi tai pienemmäksi: pikselitaiteelle

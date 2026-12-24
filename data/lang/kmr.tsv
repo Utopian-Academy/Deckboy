@@ -7014,3 +7014,6 @@ BACKUP: DARK, {1} FRAMES OFF	YEDEK: TARÎ, {1} ÇARÇOVE CUDA
 Dark and silent, {1} frames from the desk	Tarî û bêdeng, {1} çarçove ji maseyê dûr
 RE-ARM puts this phone back to dark, following the desk.	DÎSA AMADE BIKE vê telefonê dîsa tarî dike û li pey maseyê diçe.
 RE-ARM waits for the desk to lead again.	DÎSA AMADE BIKE li benda rêberiya maseyê ya nû ye.
+hard pixels	pîkselên req
+SMOOTH, HARD or STATUS	NERM, REQ an REWŞ
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Nerm ji bo vîdyo û fotoyan. Pîkselên req her pîkselî çargoşe dihêlin dema wêne mezintir an biçûktir tê xêzkirin: ji bo hunera pîkselan

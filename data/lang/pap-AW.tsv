@@ -6982,3 +6982,6 @@ BACKUP: DARK, {1} FRAMES OFF	RESPALDO: SKUR, {1} CUADRO DI DIFERENSIA
 Dark and silent, {1} frames from the desk	Skur i ketu, {1} cuadro for di e mesa
 RE-ARM puts this phone back to dark, following the desk.	REARMA ta pone e telefon aki skur atrobe, siguiendo e mesa.
 RE-ARM waits for the desk to lead again.	REARMA ta warda te ora e mesa guia atrobe.
+hard pixels	pixelnan duro
+SMOOTH, HARD or STATUS	SUAVE, DURO of STATUS
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Suave pa video y foto. Pixelnan duro ta tene cada pixel cuadra ora e portret ta wordo dibuha mas grandi of mas chikito: pa pixel art

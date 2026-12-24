@@ -1327,6 +1327,13 @@
                      "Load the cue and hold first frame when taken");
         rowCursor += 1;
 
+        drawQuickRow(ry + kRowStep * rowCursor, "scaling", QuickAction::ToggleHardPixels,
+                     selectedCue->hardPixels ? "hard pixels" : "smooth",
+                     QuickAction::ToggleHardPixels, QuickAction::ToggleHardPixels, true, selectedCue->hardPixels,
+                     "Smooth for video and photos. Hard pixels keeps every pixel square when the picture is "
+                     "drawn bigger or smaller: for pixel art");
+        rowCursor += 1;
+
         // AUDIO is its own collapsible section (shared drawCueAudioSection).
         {
           int audioSecY = ry + kRowStep * rowCursor;

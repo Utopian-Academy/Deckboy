@@ -91,6 +91,14 @@
   }
 
   // LOCK TO THE SCREEN (Cue::lockToScreen) on every selected cue.
+  // Every selected cue, as the rows around it do.
+  void setSelectedHardPixels(bool hard) {
+    if (!selectedCueMutable()) return;
+    forEachFocusedSelectedCueMutable([&](Cue& each, int) { each.hardPixels = hard; });
+    playUiSound(UiSoundEffect::Toggle);
+    markProjectDirty();
+  }
+
   void setSelectedLockToScreen(bool enabled) {
     if (!selectedCueMutable()) {
       return;

@@ -6975,3 +6975,6 @@ BACKUP: DARK, {1} FRAMES OFF	BACKUP: AL BUIO, {1} FOTOGRAMMI FUORI
 Dark and silent, {1} frames from the desk	Buio e muto, a {1} fotogrammi dalla console
 RE-ARM puts this phone back to dark, following the desk.	RIARMA rimette al buio questo telefono, che segue la console.
 RE-ARM waits for the desk to lead again.	RIARMA aspetta che la console torni a guidare.
+hard pixels	pixel duri
+SMOOTH, HARD or STATUS	MORBIDO, DURO o STATO
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Morbido per video e foto. Pixel duri mantiene ogni pixel quadrato quando l'immagine viene disegnata più grande o più piccola: per la pixel art
