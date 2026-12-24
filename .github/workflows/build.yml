@@ -621,6 +621,10 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_tracker_knobs.py --exe ./build/Deckboy
 
+      - name: VST3 teardown lifecycle ordering
+        if: matrix.features == 'all'
+        run: python3 tools/check_vst3_teardown.py
+
       # Plugins that take three seconds to open, or never do: the desk and
       # RENDER go on, and the slot keeps what was asked of it meanwhile.
       - name: The music tracker and plugins that are slow to open

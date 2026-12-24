@@ -703,14 +703,9 @@ class Vst3Instance final : public AudioPluginInstance {
     }
     if (component_) {
       component_->setActive(false);
-      component_->terminate();
-      component_->release();
     }
-    if (processor_) {
-      processor_->release();
-    }
-    // Introduced, so they have to be parted -- a plugin whose two halves are
-    // still connected while one of them is being terminated is a crash.
+    // The two halves must be disconnected while both are still initialized.
+    // VST3 connection points cannot be called after terminate().
     if (componentPoint_ && controllerPoint_) {
       componentPoint_->disconnect(controllerPoint_);
       controllerPoint_->disconnect(componentPoint_);
@@ -721,18 +716,28 @@ class Vst3Instance final : public AudioPluginInstance {
     if (controllerPoint_) {
       controllerPoint_->release();
     }
+    // Clear the handler before terminating either object, including a plugin
+    // that implements both the component and controller on the same object.
     if (controller_) {
       controller_->setComponentHandler(nullptr);
-      // TERMINATE ONLY WHAT WE CREATED. A single-component plugin hands back
-      // the SAME object for the component and the controller, so terminating
-      // both is terminating one object twice -- which is a crash on a good
-      // plugin and undefined behaviour on the rest. Nothing caught this while
-      // instances were only ever opened and kept; the first thing that closed
-      // one segfaulted on the spot.
-      if (ownsController_) {
-        controller_->terminate();
-      }
+    }
+    if (component_) {
+      component_->terminate();
+    }
+    // A separately created controller has its own lifetime; a single-component
+    // controller must not cause the component to be terminated twice.
+    if (controller_ && ownsController_) {
+      controller_->terminate();
+    }
+    // Keep every interface alive through disconnection and termination.
+    if (processor_) {
+      processor_->release();
+    }
+    if (controller_) {
       controller_->release();
+    }
+    if (component_) {
+      component_->release();
     }
   }
 
